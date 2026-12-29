@@ -534,7 +534,7 @@ async function main() {
       try { got = m.four ? await aFour(boot) : m.off ? await byDefault(boot) : m.falls ? await fallsBothPaths(boot) : m.late ? await longThenShort(boot) : m.first ? await firstHunt(boot) : m.end ? await depthAtTheEnd(boot) : m.whole ? await fullParty(boot) : await bothPaths(boot); } catch (e) { got = ['THREW ' + String(e && e.message).slice(0, 200)]; }
       clearTimeout(hung);
       const booted = await closeReplays();
-      const rss = await settledRss();
+      const rss = await settledRss(i < WARM ? Infinity : base + RSS_GROWTH_MB * 1048576 / 2);
       if (i < WARM) base = Math.max(base, rss);
       if (got.some((p) => /HARNESS/.test(p))) { console.log('  HARNESS ' + m.name + ': ' + got[0]); process.exitCode = 2; return; }
       const hit = got.some((p) => m.want.test(p));

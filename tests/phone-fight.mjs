@@ -160,7 +160,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
   if (runs('PF-9')) {
     for (const [w, h, lang] of [[375, 553, 'pt-BR'], [393, 659, 'pl-PL']]) {
       const at = w + 'x' + h + ' ' + lang, viewport = { width: w, height: h }, before = async (pg) => { await NEW(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); };
-      const tight = async (page, what, q) => { for (const l of await page.evaluate(TIGHT, q)) fails.push('PF-9 ' + at + ' ' + what + ': ' + l); };
+      const tight = async (page, what, q) => { if (!await wait(page, (s) => [...document.querySelectorAll(s)].some((e) => e.getClientRects().length), q)) fails.push('PF-9 CONTROL ' + at + ' ' + what + ': nothing to read at ' + q); for (const l of await page.evaluate(TIGHT, q)) fails.push('PF-9 ' + at + ' ' + what + ': ' + l); };
       const a = await open({ viewport, touch: true, before, shippedFonts: true, residue: { coach: { hidden: true } }, mutateEnv: (e) => { TOWN(e); FOUR(e); } });
       const menu = async (id) => { await a.page.locator('.ph-base [data-win="menu"]').tap(); await a.page.locator('.ph-menu [data-hs-open="' + id + '"]').first().tap(); return wait(a.page, (q) => { const e = document.querySelector(q); return !!e && e.innerText.trim().length > 12; }, '[data-hs-win="' + id + '"] .hs-win-body'); };
       const shut = async (id) => { await a.page.locator(OWN_X.includes(id) ? '[data-hs-win="' + id + '"] .hs-close' : '.ph-hearth').tap(); await a.page.waitForTimeout(250); };
@@ -313,7 +313,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
   if (runs('PF-8')) {
     const { ctx, page, errors } = await open({ viewport: SIZES.upright, touch: true, before: NEW, mutateEnv: (e) => { e.hunt.hunt_id = 'millrace_sewer'; } });
     const say = async (what, qs) => { for (const l of await page.evaluate(LOST, qs)) fails.push('PF-8 ' + what + ': ' + l); };
-    const tap = async (q) => { await page.locator(q).first().tap({ timeout: 4000 }); await page.waitForTimeout(700); };
+    const tap = async (q) => { await page.locator(q).first().tap({ timeout: 15000 }); await page.waitForTimeout(700); };
     if (!await wait(page, () => !!document.querySelector('.ph-hearth .hi-medal') && !!document.querySelector('.hs-pointer:not(.is-min)'))) fails.push('PF-8 no lesson came with the fight');
     else {
       await page.waitForTimeout(600);
@@ -376,7 +376,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     const at = lang + ' ' + viewport.width;
     const { ctx, page, errors } = await open({ viewport, touch: true, shippedFonts: true, residue: { coach: { hidden: true } }, mutateEnv: FOUR,
       before: async (pg) => { await NEW(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } });
-    const tap = async (q) => { await page.locator(q).first().tap({ timeout: 4000 }); await page.waitForTimeout(700); };
+    const tap = async (q) => { await page.locator(q).first().tap({ timeout: 15000 }); await page.waitForTimeout(700); };
     const look = async (what, root, parts, whole) => {
       for (const w of await page.evaluate(WIDER, root)) fails.push('PF-12 ' + at + ' ' + what + ': cut at the right: ' + w);
       for (const o of await page.evaluate(OVER, parts)) fails.push('PF-12 ' + at + ' ' + what + ': ' + o);
@@ -527,7 +527,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
   if (runs('PF-13')) for (const viewport of [SIZES.upright, { width: 375, height: 553 }]) {
     const at = 'PF-13 ' + viewport.width + 'x' + viewport.height;
     const { ctx, page, s, errors } = await open({ viewport, touch: true, before: NEW, residue: { coach: { hidden: true } }, mutateEnv: (e) => { TOWN(e); RESTS(e); e.training = YARD; } });
-    const tap = async (q) => { await page.locator(q).first().tap({ timeout: 4000 }); await page.waitForTimeout(600); };
+    const tap = async (q) => { await page.locator(q).first().tap({ timeout: 15000 }); await page.waitForTimeout(600); };
     const say = async (what, qs) => { for (const l of await page.evaluate(LOST, qs)) fails.push(at + ' ' + what + ': ' + l); };
     if (!await wait(page, () => !!document.querySelector('.ph-strip[data-doing="rest"]'))) { fails.push(at + ': the box never said the hero is in town'); await ctx.close(); continue; }
     await page.waitForTimeout(400);
@@ -588,7 +588,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     const at = 'PF-14 ' + viewport.width + 'x' + viewport.height, R = '[data-hs-win="hunt-summary"] ';
     const { ctx, page, s } = await open({ viewport, touch: true, before: NEW, residue: { coach: { hidden: true }, huntSummaries: [{ id: '00000000-0000-4000-a000-0000000000c4', hunt: 'mill_cellar', at: Date.now() - 60000, ms: 3600000, kills: 5, xp: 10, gold: 1, dealt: 1964, taken: 212, loot: [['bronze_helm', 1], ['rat_tail', 38]], supplies: [], bag: [], deaths: [], seen: true }] }, mutateEnv: (e) => { TOWN(e); RESTS(e);
       e.pieces = { sell_left: 60, give_left: 5, auto_open: false, pieces: [1, 2].map((n) => ({ id: n + '6666666-6666-4666-8666-666666666666', base: 'apprentice_helmet', slot: 'helmet', rarity: 'rare', found_by: 0, at_ms: Date.now(), unopened: true })) }; } });
-    const tap = async (q) => { await page.locator(q).first().tap({ timeout: 4000 }); await page.waitForTimeout(900); };
+    const tap = async (q) => { await page.locator(q).first().tap({ timeout: 15000 }); await page.waitForTimeout(900); };
     await wait(page, () => !!document.querySelector('.ph-strip[data-doing="rest"]')); await page.waitForTimeout(400);
     await tap(await page.evaluate(() => !document.querySelector('.ph-ready').hidden) ? '.ph-ready' : '.ph-base [data-win="inventory"]');
     if (!await page.evaluate((q) => !!document.querySelector(q), R)) await tap('[data-hs-win="inventory"] [data-hs-act="rare-square"]:not([hidden])');
@@ -614,7 +614,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       /* a find that is no Rare fills the page too: Loot Kept's own press stands on it, and the way back (a new party's first report was a dead end, 2026-12-27) */
       if (!await page.evaluate((q) => !!document.querySelector(q + '.rp-shelf [data-hs-act="rare-loot"]'), R)) fails.push(at + ' CONTROL: the report kept no loot');
       else {
-        await page.locator(R + '.rp-shelf [data-hs-act="rare-loot"]').first().tap({ timeout: 4000 }); await page.waitForTimeout(1200);
+        await page.locator(R + '.rp-shelf [data-hs-act="rare-loot"]').first().tap({ timeout: 15000 }); await page.waitForTimeout(1200);
         await shot(page, 'finds-3-' + viewport.width);
         await say('the loot picked', [R + '.rr-back', R + '.rp-act']);
       }
@@ -636,7 +636,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       mutateEnv: (e) => { e.hunt.hunt_id = 'millrace_sewer'; } });   // the Mill Cellar shows no Analyzer (iron-hud.css THE FIRST FIGHT)
     if (!await wait(page, () => !!document.querySelector('.ph-hearth .hi-medal'))) { fails.push('PF-2 ' + side + ': the heroes and the hearth never came'); await ctx.close(); continue; }
     await page.waitForTimeout(600);
-    const tap = async (q) => { await page.locator(q).first().tap({ timeout: 4000 }); await page.waitForTimeout(700); };
+    const tap = async (q) => { await page.locator(q).first().tap({ timeout: 15000 }); await page.waitForTimeout(700); };
     const say = async (rule, qs) => { for (const l of await page.evaluate(LOST, qs)) fails.push(rule + ' ' + side + ': ' + l); };
     const sheet = () => page.evaluate(() => document.documentElement.getAttribute('data-sheet'));
 

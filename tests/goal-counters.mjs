@@ -1036,7 +1036,7 @@ async function mutate() {
     try { await run(null); }
     catch (e) { problems.push(`threw: ${String(e?.message || e).split('\n')[0]}`); }
     finally { computeAccrualFn = realEngine; engineMod = null; goalsMod = realGoals; }
-    const rssMb = await settledRss() / 1048576;
+    const rssMb = await settledRss(RUN_RSS_CEILING_MB * 1048576) / 1048576;
     if (rssMb > RUN_RSS_CEILING_MB) {
       escapes.push(`RSS ${rssMb.toFixed(0)} MB after ${m.name.split(' ')[0]} exceeds ${RUN_RSS_CEILING_MB} MB — an arm is leaking its database`);
       break;

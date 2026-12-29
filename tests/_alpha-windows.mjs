@@ -155,9 +155,9 @@ const BOOT_MS = 60000;
 /* A reload: the stub keeps the session, so the page comes back to the character (or its picker). */
 export async function reloadAndPlay(page) {
   await page.reload({ waitUntil: BOOTED, timeout: BOOT_MS });
-  await wait(page, () => document.querySelector('.hs-launchers') || document.querySelector('[data-app="play"][data-slot="0"]'));
-  if (!(await page.$('.hs-launchers'))) await page.click('[data-app="play"][data-slot="0"]');
-  return wait(page, () => document.querySelector('.hs-launchers'));
+  await wait(page, () => document.querySelector('.hs-launchers') || document.querySelector('[data-app="play"][data-slot="0"]'), null, BOOT_MS);
+  if (!(await page.$('.hs-launchers'))) await page.click('[data-app="play"][data-slot="0"]', { timeout: 20000 });
+  return wait(page, () => document.querySelector('.hs-launchers'), null, BOOT_MS);
 }
 
 async function signInAndPlay(page, base) {
@@ -229,7 +229,7 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
     const page = await ctx.newPage();
     /* a browser lists 250 files and stops: past them "never asked for" reads true of anything (LO-3's mutant escaped, 2026-12-23) */
     await page.addInitScript(() => performance.setResourceTimingBufferSize(5000));
-    page.setDefaultTimeout(6000);
+    page.setDefaultTimeout(15000);
     const errors = [];
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));

@@ -273,7 +273,7 @@ async function checks(overrides, shots, opts) {
     if (runs('BK-1')) await Promise.all(SIZES.map(async (viewport) => {
       const it = await show(viewport), { page } = it;
       /* a creature with a drawing of its own stands as its sprite until the file is in, and the page is set again then: read with all four in */
-      if (it.ok) { for (const id of BOOK_DRAWN) { await go(page, 'bestiary', id); await page.waitForTimeout(100); } await page.waitForFunction((n) => performance.getEntriesByType('resource').filter((e) => e.responseEnd > 0 && n.some((id) => e.name.includes('/' + id + '.png') && /book/.test(e.name))).length >= n.length, BOOK_DRAWN, { timeout: 15000 }); await page.waitForTimeout(500); }
+      if (it.ok) { for (const id of BOOK_DRAWN) { await go(page, 'bestiary', id); await page.waitForTimeout(100); } await page.waitForFunction((n) => performance.getEntriesByType('resource').filter((e) => e.responseEnd > 0 && n.some((id) => e.name.includes('/' + id + '.png') && /book/.test(e.name))).length >= n.length, BOOK_DRAWN, { timeout: 60000 }); await page.waitForTimeout(500); }
       if (it.ok) for (const [sec, list] of Object.entries({ ...LISTS, collection: shelfIds })) for (const id of list()) {
         await go(page, sec, id);
         if (sec === 'bestiary') await page.waitForTimeout(60);

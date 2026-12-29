@@ -779,7 +779,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         env.hunt.session = Object.assign({}, env.hunt.session, { end_reason: 'stamina', ended_at: new Date(env.hunt_server_now_ms - HOURS).toISOString() });
         env.stamina = Object.assign({}, env.stamina, { ms: 2 * HOURS, hunting: false });
       };
-      for (const [w, h] of [[1440, 900], [922, 423]]) {
+      for (const [w, h] of [[1440, 900], [750, 342]]) {
         const at = w + 'x' + h;
         /* home from the hunt: the town mounts (the hunt screen's bar never comes, so signIn's answer is not the control here) */
         const { ctx, page, s, errors } = await open(back, { width: w, height: h });

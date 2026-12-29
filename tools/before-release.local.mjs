@@ -80,8 +80,9 @@ export function minutesFor(plan, jobs, needs = needsFor) {
 /** The fewest machines whose every part ends in time. */
 export function machinesFor(plan, { jobs = 3, minutes = PLANNED, needs = needsFor } = {}) {
   const memo = new Map(); const need = (r) => { if (!memo.has(r)) memo.set(r, needs(r)); return memo.get(r); };
-  const most = Math.max(minutes, ...plan.map((r) => minutesFor([r], jobs, need)));   // one check longer than that is alone at best
-  for (let n = MACHINES.least; n < MACHINES.most; n++) if (Array.from({ length: n }, (_, i) => minutesFor(shardOf(plan, i + 1, n), jobs, need)).every((m) => m <= most)) return n;
+  /* one check longer than that is alone at best, and what must share a machine is together at best */
+  const most = (part) => Math.max(minutes, minutesFor(part.filter((r) => r.need), jobs, need), ...part.map((r) => minutesFor([r], jobs, need)));
+  for (let n = MACHINES.least; n < MACHINES.most; n++) if (Array.from({ length: n }, (_, i) => shardOf(plan, i + 1, n, need)).every((part) => minutesFor(part, jobs, need) <= most(part))) return n;
   return MACHINES.most;
 }
 /* Exit 1 until the release's server part is live (exit 2 is a file it cannot read, a red like any other: 3590, 2026-12-28), by design (tests/live-hash-drift.baseline.json is written after the apply): said, not counted. */
@@ -104,9 +105,22 @@ export const limitOf = (s) => Math.max(900, s * 5);
 /* 95,000 source pictures, a minute and 1.3 GB a clone: linked from the repository, never copied. Tests read them; none plants there. */
 const HEAVY = 'art/world-src';
 /* pg17: where tools/pg-replay.mjs looks for a server; node26: what tools/qa/local-world.mjs asks for (type stripping) */
-const met = (need) => (need === 'node26' ? Number(process.versions.node.split('.')[0]) >= 24 : [process.env.HR_PG_BIN, 'C:/Program Files/PostgreSQL/17/bin', '/usr/lib/postgresql/17/bin'].some((p) => p && existsSync(p)));
+const met = (need) => (need === 'parts' ? true : need === 'node26' ? Number(process.versions.node.split('.')[0]) >= 24 : [process.env.HR_PG_BIN, 'C:/Program Files/PostgreSQL/17/bin', '/usr/lib/postgresql/17/bin'].some((p) => p && existsSync(p)));
 /* Two needs a machine may not meet. lane-tests.yml gives machine 1 PostgreSQL 17 and machine 2 Node 26, and the checks that need one go there. */
-const SPECIAL = { pg17: 1, node26: 2 };
+/* A world cut in parts by three jobs of the full run (tests/lineup-v4.mjs) has no parts here: the judge measures all three itself, on a machine of
+   its own, and its proof runs there after it. Counted as nothing beside others, it took 80 minutes and 59 checks with it (52493434770). */
+const SPECIAL = { pg17: 1, node26: 2, parts: 3 };
+const JOINED = /--joined=(\d+)/;
+function partsTogether(rows, seconds) {
+  for (const j of rows.filter((r) => JOINED.test(r.cmd))) {
+    const n = +JOINED.exec(j.cmd)[1]; const part = (k) => `node ${j.guard} --measure --shard=${k}/${n}`;
+    const all = Array.from({ length: n }, (_, k) => part(k + 1));
+    j.need = 'parts'; j.s = Math.max(j.s, all.reduce((a, c) => a + (seconds[c] || 0), 0));
+    rows = rows.filter((r) => !all.includes(r.cmd));
+    for (const r of rows) if (r.guard === j.guard && r.cmd.includes('--reuse-world')) r.need = 'parts';
+  }
+  return rows;
+}
 const needOf = (block) => (/uses: \S*postgres-17/.test(block) ? 'pg17' : /node-version: '?2[4-9]/.test(block) ? 'node26' : null);
 /* These judge the machine's own speed, so nothing runs beside them. */
 const TIMED = /^node (?:tools\/beta-load\.mjs --(?!selftest)|tests\/perf-budget\.mjs)/;
@@ -148,15 +162,17 @@ export function planOf(text, { touched, seconds = {}, pins = [], twins = new Set
   /* tests/hunt-core/run-all.mjs is the one command smoke.yml names for that folder: a file of it plays alone, its cases and its planted faults */
   for (const g of touched) if (HUNT_CORE.test(g)) add({ cmd: `node ${g}`, guard: g, proof: true, why: 'a file of hunt-core', s: HUNT_FILE_S });
   for (const cmd of owed) { const guard = guardFileOf(cmd); if (guard && exists(guard) && !PLUMBING.test(cmd)) add({ cmd, guard, proof: PROOF_FLAG.test(cmd), need: needs.get(guard) || null, why: 'left from the last run' }); }
-  return [...out.values()].sort((a, b) => a.s - b.s || (a.cmd < b.cmd ? -1 : 1));
+  return partsTogether([...out.values()], seconds).sort((a, b) => a.s - b.s || (a.cmd < b.cmd ? -1 : 1));
 }
 
 /** Machine k of n's part, in the plan's order: what has a special need goes to its machine, and the rest, longest first, to whichever has least. Pure. */
-export function shardOf(plan, k, n) {
+export function shardOf(plan, k, n, needs = needsFor) {
+  /* what keeps a machine to itself takes all its slots */
+  const cost = (r) => r.s * (needs(r).weight >= 3 ? 2 : 1);
   const sum = Array(n).fill(0); const on = new Map();
   for (const r of [...plan.filter((x) => x.need), ...plan.filter((x) => !x.need).reverse()]) {
     const i = r.need ? Math.min(SPECIAL[r.need], n) - 1 : sum.indexOf(Math.min(...sum));
-    sum[i] += r.s; on.set(r, i + 1);
+    sum[i] += cost(r); on.set(r, i + 1);
   }
   return plan.filter((r) => on.get(r) === k);
 }
@@ -328,7 +344,8 @@ async function main(argv) {
   const cannot = mine.filter((r) => r.need && !met(r.need));
   const fit = mine.filter((r) => !cannot.includes(r));
   const room = fitsIn(fit, jobs, minutes);
-  const plan = room === fit.length ? mixed(fit, jobs) : fit;
+  const order = room === fit.length ? mixed(fit, jobs) : fit;
+  const plan = [...order.filter((r) => JOINED.test(r.cmd)), ...order.filter((r) => !JOINED.test(r.cmd))];   // its proof reads the world it leaves
   console.log(`before-release: ${p.files} changed file(s) since ${p.from.slice(0, 9)}; ${whole.length} checks to ask (${whole.filter((r) => r.proof).length} of them proofs), ${plan.length} for this machine (${k}/${n}); about ${room} fit in ${minutes} min, ${jobs} at a time`);
   if (p.dirty) console.log('before-release: UNCOMMITTED changes here are NOT looked at: the slots hold the commit');
   if (cannot.length) console.log(`before-release: NOT JUDGED here, this machine lacks what they need:\n${cannot.map((r) => `  ${r.need}  ${r.cmd}`).join('\n')}`);
@@ -506,6 +523,7 @@ async function selftest() {
       const p = impl.planOf(FIXTURE, opts);
       const cmds = p.map((r) => r.cmd);
       const parts = [1, 2, 3].map((k) => impl.shardOf(p, k, 3));
+      const world = impl.planOf(FIXTURE, { ...opts, touched: new Set(['tests/lineup-v4.mjs']), left: [], seconds: { 'node tests/lineup-v4.mjs --measure --shard=1/3': 20, 'node tests/lineup-v4.mjs --measure --shard=2/3': 40 } }).filter((r) => r.guard === 'tests/lineup-v4.mjs').map((r) => `${r.cmd} ${r.s} ${r.need}`);
       const home = join(tmp, tag);
       const dirs = [1, 2].map((i) => impl.slotClone(repo, sha, i, { home }));
       const seen = [];
@@ -582,6 +600,7 @@ async function selftest() {
         [p.every((r, i) => !i || p[i - 1].s <= r.s) && p.at(-1).cmd === 'node tests/page.mjs --mutate', 'the quickest first'],
         [cmds.includes('node tests/page.mjs --mutate --still-shows') && !cmds.includes('node tests/small.mjs --mutate --still-shows'), 'a long page proof has its layout-faults twin before it'],
         [parts.flat().length === p.length && new Set(parts.flat()).size === p.length && parts.every((x, i) => x.every((r) => !r.need || SPECIAL[r.need] === i + 1)) && p.filter((r) => r.need).map((r) => `${r.need} ${r.cmd}`).sort().join() === 'node26 node tests/walk.mjs,pg17 node tests/race.mjs', 'every check is on exactly one machine, PostgreSQL 17\'s on machine 1 and Node 26\'s on machine 2'],
+        [world.join('|') === 'node tests/lineup-v4.mjs --joined=3 --keep-world 60 parts' && impl.shardOf([{ s: 30, cmd: 'd' }, { s: 50, cmd: 'b' }, { s: 50, cmd: 'c' }, { s: 60, cmd: 'w' }], 1, 2, (r) => ({ weight: r.cmd === 'w' ? 9 : 1 })).length === 1, 'a world cut in parts is measured by its judge alone, for what the parts take, and what fills a machine counts for all of it'],
         [impl.fitsIn([{ s: 40 }, { s: 40 }, { s: 40 }], 2, 1) === 2, 'what fits is counted over the slots'],
         [seen.every((x) => x === 'clean') && seen.length >= 2, 'a slot\'s file is clean at every start, whatever the one before planted or left'],
         [readFileSync(join(repo, 'a.txt'), 'utf8') === 'clean' && existsSync(join(repo, 'node_modules', 'kept')) && existsSync(join(dirs[0], 'node_modules', 'kept')), 'the repository itself is never written, and its packages are linked, not copied or cleaned away'],
@@ -618,6 +637,8 @@ async function selftest() {
       ['a red run\'s short time counts', { tookIn: (l) => tookIn(l.map((x) => (x.status ? { ...x, status: 0 } : x))) }],
       ['the longest wait for the end', { mixed: (p) => p }],
       ['a check falls between the machines', { shardOf: (p, k, n) => shardOf(p, k, n).slice(1) }],
+      ['the parts count as nothing', { planOf: (t, o) => planOf(t, { ...o, seconds: Object.fromEntries(Object.entries(o.seconds).filter(([c]) => !/--measure/.test(c))) }) }],
+      ['a test that fills a machine counts once', { shardOf: (p, k, n) => shardOf(p, k, n, () => ({ weight: 1 })) }],
       ['PostgreSQL 17 on any machine', { shardOf: (p, k, n) => p.filter((r, i) => i % n === k - 1) }],
       ['what fits forgets the slots', { fitsIn: (p, s, m) => fitsIn(p, 1, m) }],
       ['a slot keeps the last plant', { tidy: () => {} }],

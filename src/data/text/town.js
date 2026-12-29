@@ -59,6 +59,8 @@ export const TOWN_TEXT = Object.freeze({
     last_death: 'Last Death',
     death_at: 'Depth {n}, {ago}',
     death_possible: 'Death Possible',
+    no_deaths: 'No Deaths',
+    at: 'Depth {n}',
   }),
   farm: Object.freeze({
     loading: 'Loading the farm…',

@@ -24,7 +24,6 @@ export const DEPTH_TEXT = Object.freeze({
   stays_now: 'Preview only. Current Depth stays {at}.',
   previewing: 'Previewing',
   multipliers: 'Multipliers',
-  at: 'Depth {n}',
   at_of: 'Depth {n}/{of}',
   of: '{n}/{of}',
   times: '{n}×',
@@ -177,7 +176,6 @@ export const DEPTH_TEXT = Object.freeze({
 
   /* THE FIXED HUNTING RISK */
   scroll_down: 'Scroll Down',
-  no_deaths: 'No Deaths',
   about_safe: 'The party retreats before a hero dies.',
   about_past: 'Past Depth {n}, a strong hit can kill a hero before the party retreats. Monsters grow more dangerous with every Depth.',
   to_safe: 'To Depth {n}',

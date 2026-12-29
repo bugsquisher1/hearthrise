@@ -139,7 +139,7 @@ export const BOSSFIGHT_TEXT = Object.freeze({
   about_careful: 'The party retreats early. No hero can die.',
   about_steady: 'The party fights longer before retreating. No hero can die.',
   about_bold: 'The party fights to the end. A hero can die.',
-  apart: 'Applies only against {boss}. Hunting Risk is separate.',
+  apart: 'Applies only against {boss}.',
   for_stamina: '{time} Stamina',
   for_item: '1 {item}',
   win_or_lose: 'Win or Lose',

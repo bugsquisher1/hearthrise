@@ -65,8 +65,9 @@ function sqlRows(sql, table) {
   return at < 0 ? [] : [...sql.slice(from, end).matchAll(/\(([^()]*)\)/g)].map((m) => m[1].split(',').map((v) => { const s = v.trim(); return s === 'null' ? null : s.startsWith("'") ? s.slice(1, -1) : Number(s); }));
 }
 
-const hero = ({ level, quests, hunt = null, party = null, residue = {}, invite = false }) => {
+const hero = ({ level, quests, hunt = null, party = null, residue = {}, invite = false, gear = null }) => {
   const sec = { quests: quests === undefined ? null : quests, hunt, party, party_people: party && party.members.map((m) => ({ seat: m.seat, user: m.user, name: m.name })), level: { xp: level * 100, level, into: 0, need: 100 } };
+  if (gear) Object.assign(sec, { equipment: gear.on, inventory: gear.bag });
   if (invite) sec.party_invites = [{ id: '00000000-0000-4000-8000-0000000000aa', hunt: null, from: 'Wrenna' }];
   return { slot: 0, status: 'open', record: { residue }, read: (k) => sec[k], setResidue: () => true };
 };
@@ -157,8 +158,8 @@ function run(x) {
   for (const w of ['hunts', 'talents', 'tally', 'skills-trade', 'farm', 'tower', 'hearth', 'havora', 'training', 'house', 'storage', 'wiki', 'hunt-prep', 'shop', 'market', 'friends', 'clan', 'hunt-party', 'characters'])
     ok('Q-10', about.has(w), 'no quest is about ' + w);
 
-  const at = (quests, { hunt = null, party = null, top = [], tips = true, followed = null, seen: sees, many = false, usual = { u: true } } = {}) => {
-    const cs = hero({ level: 6, quests, hunt, party }), ctx = { character: cs, peers: () => (many ? [cs, cs] : [cs]), doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: (s) => (s.includes('[data-tab="bestiary"][aria-selected="true"]') ? {} : null) }, wm: { rows: () => SHELL_WINDOWS, openIds: () => top, isOpen: (w) => top.includes(w) } };
+  const at = (quests, { hunt = null, party = null, top = [], tips = true, followed = null, seen: sees, many = false, gear = null, usual = { u: true } } = {}) => {
+    const cs = hero({ level: 6, quests, hunt, party, gear }), ctx = { character: cs, peers: () => (many ? [cs, cs] : [cs]), doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: (s) => (s.includes('[data-tab="bestiary"][aria-selected="true"]') ? {} : null) }, wm: { rows: () => SHELL_WINDOWS, openIds: () => top, isOpen: (w) => top.includes(w) } };
     return x.card(ctx, questsOf(cs), { tips, followed, seen: sees, stand: (_, c) => c }, () => usual);
   };
   ok('Q-7', at(Q([], open('mill_cellar'))).u === true && !!at(Q([], open('mill_cellar'))).skips, 'the first hunt\'s own cards are gone');
@@ -170,6 +171,11 @@ function run(x) {
   const E8 = ids.slice(0, 8), back = at(Q(E8, open('rare', true)), lesson(600)), claimable = at(Q(E8, open('rare', true)));
   ok('Q-21', back.id === 'quest_home' && back.rings.length > 0 && at(Q(E8, open('rare', true)), lesson(10)).u === true && !!claimable && claimable.claim === true, 'the first return has no lead, or a short hunt is called home: ' + JSON.stringify([back, claimable]));
   ok('Q-21', at(Q(E8, open('rare')), lesson(600)).u === true && !at(Q(E8, open('rare'))) && at(Q(E8, open('hearth', true)), lesson(600)).u === true && !at(Q(E8, open('rare', true)), { tips: false }), 'a card leads with no Rare found, for another quest, or with the tips put away');
+  /* Q-23: no Rare, but a hero carries armor for an empty slot: the same way home, with its own words and no reward; never for a slot already filled, a short hunt, or once the Rare quest is paid */
+  const bareHead = { gear: { on: { helmet: null }, bag: { bronze_helm: 9 } } }, worn = { gear: { on: { helmet: 'bronze_helm' }, bag: { bronze_helm: 9 } } };
+  const armor = at(Q(E8, open('rare')), { ...lesson(600), ...bareHead });
+  ok('Q-23', armor.id === 'quest_home' && armor.title === QUESTS_TEXT.armor_t && armor.text === QUESTS_TEXT.armor_back && armor.rings.length > 0 && !armor.quest.gives, 'found armor for a bare slot leads nobody home: ' + JSON.stringify(armor));
+  ok('Q-23', at(Q(E8, open('rare')), { ...lesson(600), ...worn }).u === true && at(Q(E8, open('rare')), { ...lesson(10), ...bareHead }).u === true && at(Q([...E8, 'rare']), { ...lesson(600), ...bareHead }).u === true && at(Q(E8, open('rare', true)), { ...lesson(600), ...bareHead }).text === QUESTS_TEXT.rare_back, 'a filled slot, a short hunt or a paid quest calls the party home, or armor hides the Rare');
   /* Q-22: a phone's report covers the Claim, so its Town Tasks name what waits (round 12: four rewards unclaimed through two returns); never during First Steps, never a place not yet opened */
   const waitsFor = (quests) => rewardsReady(hero({ level: 9, quests }));
   ok('Q-22', waitsFor(Q(E8, open('iron', true))).join() === 'iron' && !waitsFor(Q(E8, open('iron'))).length && !waitsFor(Q(E8, open('havora', true))).length && !waitsFor(Q(ids.slice(0, 3), open('talents', true))).length, 'the report\'s Town Tasks miss a reward, or name one that is not ready');
@@ -249,6 +255,8 @@ const real = { sql: SQL, shows: pathShows, card: questCard, pays: payRows, ringe
 if (process.argv.includes('--selftest')) {
   const plants = [
     ['a reward raised on the server alone', { ...real, sql: SQL.replace("'turnip_juice', 40)", "'turnip_juice', 400)") }, 'Q-1'],
+    ['armor for a bare slot leads nobody', { ...real, card: (ctx, ...r) => real.card({ ...ctx, peers: () => ctx.peers().map((p) => ({ ...p, read: (k) => (k === 'inventory' ? {} : p.read(k)) })) }, ...r) }, 'Q-23'],
+    ['the way home ends the armor of a filled slot too', { ...real, card: (ctx, ...r) => real.card({ ...ctx, peers: () => ctx.peers().map((p) => ({ ...p, read: (k) => (k === 'equipment' && p.read(k) ? {} : p.read(k)) })) }, ...r) }, 'Q-23'],
     ['every window at Level 1', { ...real, shows: () => () => true }, 'Q-3'],
     ['every account led by quests', { ...real, shows: (hs, a) => pathShows(hs.map((h) => ({ ...h, read: (k) => h.read(k) || (k === 'quests' ? Q([]) : null) })), a) }, 'Q-4'],
     ['the one-press Start Hunt back on the first ground', { ...real, card: (...a) => { const c = questCard(...a); return c && c.id === 'go_below' ? { ...c, start: 'millrace_sewer' } : c; } }, 'Q-7'],

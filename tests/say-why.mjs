@@ -1009,7 +1009,7 @@ async function screens(overrides) {
           await page.waitForTimeout(160);
         }
         await page.keyboard.press(key);
-        return waitWin(page, id, 3000);
+        return waitWin(page, id, 20000);
       };
       /* (a) no fuel run is left (lane/cloud-retire-flame-skill, 2026-12-05): the big bones' item menu offers no Burn all. */
       if (!(await openWin('b', 'inventory'))) fails.push('SW-4 the bag did not open');

@@ -96,13 +96,16 @@ export function startAt(runs, { moved, tries = 8 }) {
 
 /**
  * The jobs whose last full run came near their limit: { over, near } of { job, took, limit, share }. `took` is moved to HEAD's smoke.yml by the
- * two files' own estimates (job-seconds.mjs), so work that left the job no longer counts. A job cut off took at least its limit.
+ * two files' own estimates (job-seconds.mjs), so work that left the job no longer counts. A job cut off took at least its limit. `known`: HEAD's
+ * jobs with every command timed (NaN where one is not): one whose commands moved is no longer than they take. The old file's cut half had no time of
+ * its own, so its guess made 45 minutes 170 (52508261433).
  */
 export const OVER = 0.95, NEAR = 0.8;
-export function nearLimits(jobs, limits, { was = new Map(), now = new Map() } = {}) {
+export function nearLimits(jobs, limits, { was = new Map(), now = new Map(), known = new Map() } = {}) {
   const rows = jobs.filter((j) => limits.get(j.name) && j.started_at && j.completed_at && j.conclusion !== 'skipped').map((j) => {
     const min = (Date.parse(j.completed_at) - Date.parse(j.started_at)) / 60000;
-    const took = min * (was.get(j.name) && now.get(j.name) ? now.get(j.name) / was.get(j.name) : 1);
+    const a = was.get(j.name), b = now.get(j.name), own = known.get(j.name);
+    const took = Math.min(min * (a && b ? b / a : 1), a && b && a !== b && own > 0 ? own / 60 : Infinity);
     return { job: j.name, took: Math.round(took), limit: limits.get(j.name), share: took / limits.get(j.name) };
   }).sort((a, b) => b.share - a.share);
   return { over: rows.filter((r) => r.share >= OVER), near: rows.filter((r) => r.share >= NEAR && r.share < OVER) };

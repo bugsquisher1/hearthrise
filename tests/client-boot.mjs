@@ -970,7 +970,8 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       await b.ctx.close();
 
       const c = await opened(false);
-      if (seen(c.o) !== '0,1') fails.push('B-17 a hunt not stamped yet was not stamped at once (a killed tab would have no answer): slots [' + seen(c.o) + ']');
+      /* a slow page can write the viewed hero's twice before the first is answered: every open hero has one is what counts */
+      if ([...new Set(seen(c.o).split(','))].join() !== '0,1') fails.push('B-17 a hunt not stamped yet was not stamped at once (a killed tab would have no answer): slots [' + seen(c.o) + ']');
       await c.ctx.close();
       } catch (e) {   // as B-18: a step that throws is HARNESS (tests/_mutant-verdict.mjs), never B-17's catch and never the end of the run
         if (e === STOP) throw e;

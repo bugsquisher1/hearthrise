@@ -316,8 +316,8 @@ const STILL = async ({ id, ends }) => {
   for (let n = 1; n <= 8; n++) {
     const row = document.createElement('li'), places = []; row.textContent = 'Row ' + n; row.style.height = '90px'; list.append(row);
     for (let k = 0; k < 6; k++) await frame();   // the longer page is measured in the frame after it is drawn
-    /* eight frames a change: on a loaded machine the window measures itself up to six frames late, and four missed the bounce (2026-12-27) */
-    for (let i = 0; i < 10; i++) { by.style.minHeight = 20 + i % 2 * 3 + 'px'; for (let k = 0; k < 8; k++) { await frame(); const now = at(); if (now !== places[places.length - 1]) places.push(now); } }
+    /* eight frames a change: on a loaded machine the window measures itself up to six frames late, and four missed the bounce (2026-12-27); and 120 ms, since its observers can run later still (52536719418) */
+    for (let i = 0; i < 10; i++) { by.style.minHeight = 20 + i % 2 * 3 + 'px'; for (let k = 0, t = performance.now(); k < 8 || performance.now() - t < 120; k++) { await frame(); const now = at(); if (now !== places[places.length - 1]) places.push(now); } }
     if (w.querySelector('.hs-win-body').matches('[data-hs-trim]')) cut++;
     if (new Set(places).size < places.length) moved.push(n + ' rows: ' + places.join(' / '));   // a longer page may take a new place; back where it was is a bounce
   }

@@ -303,7 +303,7 @@ function makePlan(named) {
       const last = runs.filter((r) => r.kind === 'sweep').sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).find((r) => r.left());
       if (last) {
         const old = quiet(['show', `${last.sha}:${SMOKE}`]); const lf = (t) => t.replace(/\r\n/g, '\n');
-        const near = nearLimits(last.jobs(), new Map(jobs.map((j) => [j.name, j.timeoutMinutes])), old ? { was: jobSeconds(lf(old), parseWorkflow(old), seconds), now: jobSeconds(lf(text), jobs, seconds) } : {});
+        const near = nearLimits(last.jobs(), new Map(jobs.map((j) => [j.name, j.timeoutMinutes])), old ? { was: jobSeconds(lf(old), parseWorkflow(old), seconds), now: jobSeconds(lf(text), jobs, seconds), known: jobSeconds(lf(text), jobs, seconds, NaN) } : {});
         for (const j of near.near) says.push(`WARNING ${j.job} took about ${j.took} of its ${j.limit} minutes in full run ${last.id}`);
         for (const j of near.over) { bad++; says.push(`RED ${j.job} took about ${j.took} of its ${j.limit} minutes in full run ${last.id}: raise its limit or move a step out, or it is cut off again`); }
       }
@@ -360,7 +360,7 @@ async function main(argv) {
   const results = await play(plan, { jobs, minutes: minutes - (Date.now() - t0) / 60000, dirs, run: runOne, needs: needsFor, onDone: (r) => {
     done++;
     if (r.notRun || r.status === 0) { if (!r.notRun && done % 50 === 0) console.log(`  ${done} of ${plan.length} done, ${Math.round((Date.now() - t0) / 60000)} min`); return; }
-    if (r.timedOut) { console.log(`  NOT JUDGED  ${r.cmd}  (stopped at ${Math.round(r.ms / 1000)} s)`); return; }
+    if (r.timedOut) { console.log(`  NOT JUDGED  ${r.cmd}  (stopped at ${Math.round(r.ms / 1000)} s), its last lines:\n${String(r.out || '').trim().split('\n').slice(-4).map((l) => `       ${l.slice(0, 220)}`).join('\n')}`); return; }
     /* a proof's red line can stand far above its last ones; a crash says what threw in its last thirty */
     const lines = r.out.trim().split('\n');
     const say = lines.filter((l) => /✗|ESCAPED|HARNESS|MISSED|\bMISS\b|FAIL|stayed GREEN|NOT caught|Error:/.test(l) && !/^\s*(?:caught|ok)\b|✓/.test(l)).slice(0, 8);
@@ -573,7 +573,7 @@ async function selftest() {
       const unread = start(run(1, 'A', 'sweep', '01', '03', ['x']), run(2, 'B', 'look', '04', '05', null));
       const hist = (night) => impl.judgedRuns({ steps: STEPS, nightJobs: new Set(['n1']), log: () => '', get: (q) => (/\/jobs/.test(q) ? { total_count: 3, jobs: [J('a', 'success'), J('b', 'success'), J('n1', night)] }
         : { workflow_runs: /event=push/.test(q) ? [{ id: 9, head_sha: 'B', head_branch: 'release/v1', event: 'push', status: 'completed', created_at: T('01'), updated_at: T('02'), head_repository: { full_name: REPO } }] : [] }) }).runs[0]?.left();
-      const lim = impl.nearLimits([J('full', 'success'), J('eased', 'cancelled'), J('close', 'success'), J('fine', 'success')], new Map([['full', 60], ['eased', 62], ['close', 70], ['fine', 120]]), { was: new Map([['eased', 100]]), now: new Map([['eased', 50]]) });
+      const lim = impl.nearLimits([J('full', 'success'), J('eased', 'cancelled'), J('close', 'success'), J('fine', 'success'), J('cut', 'cancelled'), J('guess', 'cancelled')], new Map([['full', 60], ['eased', 62], ['close', 70], ['fine', 120], ['cut', 75], ['guess', 75]]), { was: new Map([['eased', 100], ['cut', 100], ['guess', 100]]), now: new Map([['eased', 50], ['cut', 300], ['guess', 300]]), known: new Map([['cut', 1800], ['guess', NaN]]) });
       const live = impl.verdictOf([{ status: 1, cmd: 'node tests/live-hash-drift.mjs' }, { status: 0, cmd: 'x' }]);
       const wide = new Set(impl.planOf(FIXTURE, { ...opts, lists: new Set(['tests/sheets.mjs']), text: (g) => /brief|slow|lineup/.test(g), seconds: { ...opts.seconds, 'node tests/slow.mjs': 31 } }).map((r) => r.cmd));
       const picked = impl.listsChanged(['src/styles/early.css'], new Map([['tests/breakpoint-guard.mjs', readFileSync(join(ROOT, 'tests', 'breakpoint-guard.mjs'), 'utf8')],
@@ -590,7 +590,7 @@ async function selftest() {
         [sweep?.join('|') === 'node tests/one.mjs|node tests/one.mjs --mutate|node tests/two.mjs' && renamed?.length === 3, 'a full run left every command of a red step and of one it never reached; a red step under a name that is gone is its whole job'],
         [both?.sha === 'B' && both.left.join() === 'red' && after?.left.join() === 'still' && unread?.sha === 'A' && start(run(4, 'C', 'look', '09', '10', [])) === null, 'it starts at the nearest judged commit below HEAD, with the reds of the full run a green look came before, and only what a later look left'],
         [Array.isArray(hist('success')) && hist('skipped') === null, 'a release\'s run starts a look only when it was a full sweep: the jobs that wait for one ran'],
-        [lim.over.map((r) => r.job).join() === 'full' && lim.near.map((r) => r.job).join() === 'close', 'a job that took its whole limit is red and one near it is named, and work moved out of it counts'],
+        [lim.over.map((r) => r.job).sort().join() === 'full,guess' && lim.near.map((r) => r.job).join() === 'close', 'a job that took its whole limit is red and one near it is named, and work moved out of it counts, by its own time where all of it is timed'],
         [live.exit === 0 && live.wait.length === 1 && live.left.length === 1 && impl.verdictOf([{ status: 2, cmd: 'node tests/live-hash-drift.mjs' }]).exit === 1, 'the live-hash list is red as expected: said, owed, not counted'],
         [impl.machinesFor([{ s: 60 }]) === MACHINES.least && impl.machinesFor(many(60, 600)) > 5 && impl.machinesFor(many(9000, 600)) === MACHINES.most && impl.machinesFor([{ s: 1e7 }]) === MACHINES.least, 'as many machines as the work needs, within bounds'],
         [impl.ghApi(['x/logs'], (c, a) => (a.includes(COLORS) ? { status: 0, stdout: 'log' } : { status: 1, stderr: `pass ${COLORS} to output it` })) === 'log', 'a log with colors in it is read all the same'],
@@ -629,6 +629,7 @@ async function selftest() {
       ['only the red step\'s own name counts', { leftOfSweep: (j, st) => leftOfSweep(j.map((x) => ({ ...x, steps: x.steps.filter((y) => y.conclusion === 'failure') })), st) }],
       ['a green look hides the full run\'s reds', { startAt: (r, o) => startAt(r.filter((x) => x.kind === 'look' || !r.some((y) => y.kind === 'look' && y.sha === x.sha)), o) }],
       ['every release run is a full sweep', { judgedRuns: (o) => judgedRuns({ ...o, nightJobs: { has: () => true } }) }],
+      ['a moved job is guessed at', { nearLimits: (j, l, o) => nearLimits(j, l, { ...o, known: new Map() }) }],
       ['a job at its limit passes', { nearLimits: (...a) => ({ ...nearLimits(...a), over: [] }) }],
       ['a log with colors is given up on', { ghApi: () => '' }],
       ['always two machines', { machinesFor: () => 2 }],

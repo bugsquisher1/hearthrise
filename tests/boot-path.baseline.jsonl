@@ -628,3 +628,4 @@
 {"id":"caa04eb3","on":"2026-12-29","move":{"town":{"gzipBytes":1297}},"why":"the makeover: the first steps' quests, the return report, Traits and Talents in plain words, the Tower's row in Hunts and the hunt tools that come by Level all stand on the town's first screen"}
 {"id":"b7fe64af","on":"2026-12-29","move":{"town":{"gzipBytes":117}},"why":"the Hunt Report's row for waiting quest rewards and its words (first steps, ac5293a4e1)"}
 {"id":"18894935","on":"2026-12-29","move":{"town":{"gzipBytes":176}},"why":"the reviewers' round 7: longer Portuguese and Polish lines, a town notice and the phone's tap rules, about 0.1 KB"}
+{"id":"e84677e5","on":"2026-12-29","move":{"sign-in":{"gzipBytes":129},"town":{"gzipBytes":233}},"why":"the quest that pays one iron weapon the player picks: its choice in the quests window and the card, three languages"}

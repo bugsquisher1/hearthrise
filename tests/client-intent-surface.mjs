@@ -293,6 +293,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_storage_chest_build: 'build the account’s next storage chest at the quoted price; the server gates, prices and debits it (home-intents.js buildChest)',
   hr_storage_chest_put: 'move stored stacks and the account’s Rares into one of its Storage chests, value-neutral, all or nothing (storage-chests.js putInChest; 1540-storage-chests-apart.sql)',
   hr_storage_chest_name: 'name one of the account’s Storage chests, or restore its own name; only the account reads it (storage-chests.js nameChest)',
+  hr_quest_claim: 'take a finished starter quest\'s goods, once an account: a slot and a quest id; the server judges the quest and names the goods (quest-intents.js claimQuest; 3592-account-quests.sql)',
   hr_blessing_buy: 'buy one blessing tier at the quoted price, 0 under the free level (CharacterSession.buyBlessing)',
   /* Tyler 2026-10-22 (2026-12-04-hero-rename.sql): the first name is free (hr_create_hero); a change sends the QUOTED price. */
   hr_hero_rename: 'change a named hero’s name at the price the rename section quoted; the server checks the rules, the hunt and the price (CharacterSession.renameHero)',

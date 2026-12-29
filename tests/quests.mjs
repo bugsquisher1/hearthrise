@@ -5,7 +5,7 @@
 //   node tests/quests.mjs             the guard
 //   node tests/quests.mjs --selftest  each planted fault must go red
 //
-//   Q-1  the server's two tables hold src/data/quests.js row for row (3600-account-quests.sql)
+//   Q-1  the server's two tables hold src/data/quests.js row for row (3592-account-quests.sql)
 //   Q-2  every reward is an item of the game, every window a window, every card a tutorial row, every line in the text table
 //   Q-3  FIRST STEPS IS ONE SITTING: eight steps, all of them on offer from Level 5; a window it holds opens with its own step and never shuts again, and
 //        Skip Tutorial leaves exactly the windows an older account of that Level has
@@ -57,7 +57,7 @@ const questRows = () => QUESTS.map((q, i) => [q.id, i + 1, q.level, q.done.fact,
 const payRows = () => QUESTS.flatMap((q) => q.pays.flatMap(([who, what, qty]) => (Object.hasOwn(KITS, what)
   ? Object.keys(KITS[what]).sort().map((set) => [q.id, who, set, KITS[what][set], qty]) : [[q.id, who, '', what, qty]])));
 
-const SQL = readFileSync(new URL('../supabase/migrations/3600-account-quests.sql', import.meta.url), 'utf8');
+const SQL = readFileSync(new URL('../supabase/migrations/3592-account-quests.sql', import.meta.url), 'utf8');
 
 /* the rows an `insert into public.<table>` holds, each as its values */
 function sqlRows(sql, table) {
@@ -157,13 +157,13 @@ function run(x) {
   for (const w of ['hunts', 'talents', 'tally', 'skills-trade', 'farm', 'tower', 'hearth', 'havora', 'training', 'house', 'storage', 'wiki', 'hunt-prep', 'shop', 'market', 'friends', 'clan', 'hunt-party', 'characters'])
     ok('Q-10', about.has(w), 'no quest is about ' + w);
 
-  const at = (quests, { hunt = null, party = null, top = [], tips = true, followed = null, seen: sees, many = false } = {}) => {
+  const at = (quests, { hunt = null, party = null, top = [], tips = true, followed = null, seen: sees, many = false, usual = { u: true } } = {}) => {
     const cs = hero({ level: 6, quests, hunt, party }), ctx = { character: cs, peers: () => (many ? [cs, cs] : [cs]), doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: (s) => (s.includes('[data-tab="bestiary"][aria-selected="true"]') ? {} : null) }, wm: { rows: () => SHELL_WINDOWS, openIds: () => top, isOpen: (w) => top.includes(w) } };
-    return x.card(ctx, questsOf(cs), { tips, followed, seen: sees, stand: (_, c) => c }, () => ({ u: true }));
+    return x.card(ctx, questsOf(cs), { tips, followed, seen: sees, stand: (_, c) => c }, () => usual);
   };
   ok('Q-7', at(Q([], open('mill_cellar'))).u === true && !!at(Q([], open('mill_cellar'))).skips, 'the first hunt\'s own cards are gone');
   const S = ids.slice(0, 2), lesson = (min) => ({ hunt: { session_id: 'a', hunt_id: 'millrace_sewer', ended: false, session: { hunt_from: new Date(Date.now() - min * 60000).toISOString() } } });
-  ok('Q-7', at(Q(S, open('sewer')), lesson(9)).id === 'quest_home' && at(Q(S, open('sewer')), lesson(1)).id === 'quest_out', 'the lesson hunt never ends, or ends at once');
+  ok('Q-7', at(Q(S, open('sewer')), lesson(9)).id === 'quest_home' && at(Q(S, open('sewer')), lesson(1)).id === 'quest_out' && at(Q(S, open('sewer')), lesson(2)).id === 'quest_home', 'the lesson hunt never ends, or ends at once');
   ok('Q-7', (at(Q(ids.slice(0, 7), open('again', true)), lesson(0)) || {}).claim === true, 'the last step is not paid where it is done, in the hunt');
   ok('Q-7', at(Q(ids.slice(0, 3), open('talents')), { hunt: { session_id: 'a', hunt_id: 'millrace_sewer', ended: false } }).u === true, 'a quest stands over a hunt');
   /* two friends (reviewed 2026-12-29): who doesn't lead is never sent to a Start Hunt; an ask stands beside the first hunt's card; a hero left at Level 1 holds nobody's Talents step */
@@ -177,7 +177,17 @@ function run(x) {
   const pair = { party: { id: U(9), hunt: 'millrace_sewer', max: 4, leader_seat: 1, self_seat: 1, members: [seat(0), seat(1)] } }, both = at(Q(S, open('sewer')), { ...lesson(9), ...pair });
   ok('Q-7', both.id === 'quest_home' && !both.rings.length && both.text === QUESTS_TEXT.home_friend, 'two friends are never told the lesson hunt is over, or are called apart');
   const king = at(Q(S, open('sewer')), { hunt: { ...lesson(9).hunt, pose: { units: [{ u: 9, side: 'monster', kind: 'rat_king', hp: 5, hp_max: 90, boss: true, alive: true }] } } });
-  ok('Q-7', king.id === 'quest_home' && !king.rings.length && king.text === QUESTS_TEXT.home_boss, 'the way home goes back to "about 5 minutes" at the boss: ' + king.text);
+  ok('Q-7', king.id === 'quest_home' && !king.rings.length && king.text === QUESTS_TEXT.home_boss, 'the way home goes back to "about 2 minutes" at the boss: ' + king.text);
+  /* Q-17: the lesson hunt entered a step early, and a first hunt that says nothing (reviewed 2026-12-29) */
+  const B = ids.slice(0, 1), early = (done, min) => at(Q(B, open('bar', done)), lesson(min));
+  ok('Q-17', early(false, 1).quest.id === 'bar' && early(false, 1).id !== 'quest_home' && early(true, 1).id === 'quest_out' && early(false, 3).id === 'quest_home' && early(true, 3).id === 'quest_home' && early(true, 3).rings.length > 0, 'The Sewer entered with the second ability still open has no goal or no end');
+  const cellar = { hunt: { ...lesson(0).hunt, hunt_id: 'mill_cellar' } };
+  ok('Q-17', at(Q([], open('mill_cellar')), { ...cellar, usual: null }).id === 'quest_watch', 'the first hunt never says that heroes fight on their own');
+  /* Q-18: the Talents ring stands on a hero who has points (reviewed 2026-12-29: a notice had switched the hero, and Auto-Allocate did nothing) */
+  const tl = (road, slot, auto = false) => ({ slot, status: 'open', record: { residue: {} }, read: (k) => ({ talents: { live: true, level: 6, auto, hand: 'shield', points: { road, hearth: 0, both: 0 }, weapons: {} }, identity: { name: 'Wren' + slot }, quests: Q(ids.slice(0, 3), open('talents')), level: { xp: 600, level: 6, into: 0, need: 100 } })[k] || null, setResidue: () => true });
+  const pick = (me, other, top = ['talents']) => x.card({ character: me, peers: () => [me, other], doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: () => null }, wm: { rows: () => SHELL_WINDOWS, openIds: () => top, isOpen: (w) => top.includes(w) } }, questsOf(me), { tips: true, followed: null, seen: new Set(), stand: (_, c) => c }, () => null);
+  const dry = pick(tl(0, 0), tl(2, 1)), full = pick(tl(2, 0), tl(2, 1)), alone = pick(tl(0, 0), tl(0, 1));
+  ok('Q-18', dry && dry.part === 'hero' && dry.rings.some((r) => r.includes('data-slot="1"')) && full && full.part !== 'hero' && alone && alone.part !== 'hero', 'the Talents ring stands on a hero with no Talent Point: ' + JSON.stringify(dry));
   /* Q-15: what reviewers met on 2026-12-29 */
   const waiting = patchedInvite(x, true), none = patchedInvite(x, false);
   ok('Q-15', x.recruit().includes('data-hs-act="invite-join"') && recruitsHtml().includes('data-hs-act="invite-join"') && waiting.shown && waiting.words.includes('Wrenna') && !none.shown, 'a party invite waits behind Recruit Heroes');

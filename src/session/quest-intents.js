@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/quest-intents.js — CLAIMING A FINISHED QUEST (hr_quest_claim, 3600-account-quests.sql).
+// src/session/quest-intents.js — CLAIMING A FINISHED QUEST (hr_quest_claim, 3592-account-quests.sql).
 //
 // ONE intent naming this character's slot and the quest. The server judges it finished from its own rows and pays it once an account, whoever asks and however
 // often. A quest pays every hero, so all of the account's open heroes are read again.

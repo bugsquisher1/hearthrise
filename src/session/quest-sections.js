@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/quest-sections.js — A NEW ACCOUNT'S QUESTS AS THE SERVER HOLDS THEM (the `quests` section, 3600-account-quests.sql).
+// src/session/quest-sections.js — A NEW ACCOUNT'S QUESTS AS THE SERVER HOLDS THEM (the `quests` section, 3592-account-quests.sql).
 //
 //   questsOf(cs)          { claimed: Set of ids, step: the step of First Steps it is on (1 up) or 0, open: [{ id, done, gives: [{ slot, item, qty }] }] }, or null:
 //                         an account older than the quests, or one that has been paid them all. While First Steps lasts `open` is that one step; done or skipped
@@ -37,9 +37,9 @@ export function questsOf(cs, heroes = null) {
   return { claimed, step: at + 1, open };
 }
 
-/* the first quest is open and a hero has hunted past it: Level Ups and their cards come anyway, so what they name is on the screen (reviewed 2026-12-29:
+/* the Action Bar's and the dock's steps are still ahead and a hero has hunted past it: Level Ups and their cards come anyway, so what they name is on the screen (reviewed 2026-12-29:
    "Open Talents" with no Talents button) */
-const strayed = (heroes, quests) => !!quests && quests.step === 1 && (heroes || []).some((cs) => [...groundsSeenOf(cs)].some((g) => g !== 'mill_cellar'));
+const strayed = (heroes, quests) => !!quests && quests.step > 0 && quests.step < HUD_FROM.dock && (heroes || []).some((cs) => [...groundsSeenOf(cs)].some((g) => g !== 'mill_cellar'));
 
 export function stepShuts(heroes) {
   if (switchOn(heroes || [], SKIP_STEPS)) return null;

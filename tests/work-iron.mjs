@@ -56,6 +56,9 @@
 //         says what it does, over the hero's Level too, with the Level it asks; on touch a tap on a material shows it and the next tap elsewhere puts it away
 //   WK-26 THE MASTERWORK JOBS ARE CLOSED (2026-12-27): Smithing and Woodcrafting draw none on the desk or a phone, even from a server that sends one; WK-23 opens them for itself
 //   WK-23 A MASTERWORK (2026-12-25): its job stands on the board under its own name, takes the plain piece and the bars, makes one, its amount and time in sight, and Start sends its own order
+//   WK-27 THE WORK QUEUE (3621-work-queue.sql): while the hero works, Add to Queue stands beside Stop Current Job and one press lines up the order on the board; the job is
+//         listed with its amount, its x takes that one off, a full queue takes no more; a job that could not start is named with why; nothing cut or on another in
+//         Portuguese and Polish on a small screen; a server without the section draws none of it
 //   WK-24 A MASTERWORK AGAINST WHAT IS WORN (Tyler 2026-12-27: "know when it's worth to increase base items"): over Start, each hero who can wear it reads what it
 //         wears now, what the swap changes and the verdict of every other window, with Compare; a worn Rare it beats once its Traits are carried over says so;
 //         nobody gaining, or able to wear it, is said too; the rows stand in view on a laptop and in a narrow window in Polish and Portuguese
@@ -619,6 +622,46 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('WK-14 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('WK-27')) for (const [viewport, lang] of [[{ width: 1366, height: 768 }], [{ width: 1024, height: 768 }, 'pl-PL'], [{ width: 955, height: 936 }, 'pt-BR']]) {
+      const at = ' at ' + viewport.width + 'x' + viewport.height + (lang ? ' ' + lang : ''), busy = (e) => { account(e); e.job_then = { train: null, last: null }; e.job_queue = { max: 3, jobs: [], last: null };
+        e.trade_jobs.job = { id: 'j1', recipe: 'ore_b0', name: 'Mine Copper Ore', face: 'copper_ore', trade: 'mining', count: 200, amount: 200, fee: 0, started_at: e.now, ends_at: new Date(Date.parse(e.now) + 69 * 60000).toISOString(), due: false, landed: { tries: 0, made: 0 } }; };
+      const { ctx, page, s, up, errors } = await open({ viewport, before: async (pg) => { await iron(pg); if (lang) await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, shippedFonts: true, mutateEnv: busy });
+      let n = 0;
+      s.answer = { hr_job_queue_add: (b) => { s.env.job_queue.jobs.push({ id: 'q' + (++n), recipe: b.p_recipe, amount: b.p_amount }); return Object.assign({ ok: true }, s.next()); },
+        hr_job_queue_drop: (b) => { s.env.job_queue.jobs = s.env.job_queue.jobs.filter((j) => j.id !== b.p_id); return Object.assign({ ok: true }, s.next()); } };
+      if (!up || !(await openWork(page))) { fails.push('WK-27 the Work window did not open' + at); await ctx.close(); continue; }
+      await click(page, '[data-hs-act="wtrade"][data-trade="cooking"]', 500);
+      const read = () => page.$eval(W + '.wk-board', (b) => {
+        const q = (x) => b.querySelector(x), shown = (e) => !!e && e.getClientRects().length > 0, v = b.getBoundingClientRect(), hit = [];
+        const parts = [...b.querySelectorAll('.wk-busy > *, .wk-busy-end, .wk-q-add, .wk-q-l, .wk-q-jobs > li, .wk-q-off, .wk-chk')].filter((e) => shown(e) && e.textContent.trim());
+        for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) { const x = parts[i].getBoundingClientRect(), y = parts[j].getBoundingClientRect(); if (Math.min(x.right, y.right) - Math.max(x.left, y.left) > 1 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 1) hit.push(parts[i].textContent + ' / ' + parts[j].textContent); }
+        return { add: shown(q('.wk-q-add')) ? (q('.wk-q-add').disabled ? 'off' : 'on') : null, line: shown(q('.wk-q')) ? q('.wk-q-l').textContent : null, jobs: [...b.querySelectorAll('.wk-q-jobs > li > b')].map((e) => e.textContent).join(', '), lost: shown(q('.wk-q-off')) ? q('.wk-q-off').textContent : '', hit,
+          out: parts.filter((e) => { const x = e.getBoundingClientRect(); return x.right > v.right + 1 || x.left < v.left - 1; }).map((e) => e.textContent), seen: [...b.querySelectorAll('.wk-q-jobs > li')].filter((e) => { const x = e.getBoundingClientRect(); return x.top >= v.top - 1 && x.bottom <= v.bottom + 1; }).length, amount: Number(q('.wk-num').value.replace(/\D/g, '')) };
+      });
+      const none = await read();
+      if (none.add !== 'on' || none.line !== null) fails.push('WK-27 a hero at work with an empty queue' + at + ' reads ' + JSON.stringify(none));
+      await click(page, '.wk-q-add', 600);
+      const sent = asked(s, 'hr_job_queue_add'), one = await read();
+      if (sent.length !== 1 || sent[0].p_recipe !== 'meal_b0' || sent[0].p_amount !== none.amount || asked(s, 'hr_trade_order_start').length) fails.push('WK-27 Add to Queue' + at + ' sent ' + JSON.stringify(sent) + ' for ' + none.amount);
+      if (!one.jobs || (!lang && (one.line !== 'Work Queue 1/3' || one.jobs !== none.amount + ' Cooked Shrimp'))) fails.push('WK-27 the lined-up job' + at + ' reads ' + JSON.stringify(one));
+      await click(page, '.wk-q-add', 600); await click(page, '.wk-q-add', 600);
+      const full = await read();
+      await shot(page, 'work-iron-queue-' + viewport.width);
+      if (full.add !== 'off' || full.jobs.split(', ').length !== 3 || full.seen !== 3 || full.hit.length || full.out.length) fails.push('WK-27 a full queue' + at + ' reads ' + JSON.stringify(full));
+      await click(page, '.wk-q-jobs > li:nth-child(2) .wk-q-x', 600);
+      const off = asked(s, 'hr_job_queue_drop'), two = await read();
+      if (off.length !== 1 || off[0].p_id !== 'q2' || two.jobs.split(', ').length !== 2 || two.add !== 'on') fails.push('WK-27 the second job\'s x' + at + ' sent ' + JSON.stringify(off) + ' and left ' + JSON.stringify(two));
+      s.env.job_queue = { max: 3, jobs: [], last: { state: 'waited', why: 'none', at: s.env.now, skipped: [{ recipe: 'meal_b0', amount: 300, why: 'short_inputs' }] } };
+      await pushEnvelope(page, s); await page.waitForTimeout(500);
+      const lost = await read();
+      await shot(page, 'work-iron-queue-missed-' + viewport.width);
+      if (!lost.lost || lost.hit.length || lost.out.length || (!lang && !/^300 Cooked Shrimp not started: Missing Materials$/.test(lost.lost))) fails.push('WK-27 a job that could not start' + at + ' reads ' + JSON.stringify(lost));
+      delete s.env.job_queue; await pushEnvelope(page, s); await page.waitForTimeout(500);
+      const old = await read();
+      if (old.add !== null || old.line !== null) fails.push('WK-27 a server without the queue' + at + ' reads ' + JSON.stringify(old));
+      if (errors.length) fails.push('WK-27 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('WK-7')) {
       const jt = (e, level) => { account(e); e.state.level_xp = charXpForLevel(level); e.job_then = { train: null, last: null }; e.role = { id: 'healer', weapon: 'apprentice_wand' }; };   // a healer's first pick is Magic (town review)
       const { ctx, page, s, up, errors } = await open({ viewport: { width: 1920, height: 1080 }, before: iron, mutateEnv: (e) => jt(e, 31) });
@@ -1080,6 +1123,11 @@ async function checks(overrides, shots, opts) {
 
 const L = ':root[data-ui="iron"] ';
 const MUTANTS = [
+  ['WK-27 a full queue takes another job', 'src/shell/windows/work-iron/queue.js', "prop(add, 'disabled', full || ", "prop(add, 'disabled', "],
+  ['WK-27 on a short window the job just added stays under the fold', 'src/shell/windows/work-iron/queue.js', 'if (jobs.length > had) board', 'if (false) board'],
+  ['WK-27 the x takes the first job off', 'src/shell/windows/work-iron/queue.js', "attr(x, 'data-id', j.id)", "attr(x, 'data-id', jobs[0].id)"],
+  ['WK-27 a job that could not start says nothing', 'src/shell/windows/work-iron/queue.js', "!jobs.length && !lost.length", "!jobs.length"],
+  ['WK-27 Add to Queue stays on a server without it', 'src/shell/windows/work-iron/queue.js', "prop(add, 'hidden', !q || ", "prop(add, 'hidden', "],
   ['WK-24 an answer that ran out stays', 'src/shell/windows/time-rule-pane.js', '  freshWorkBlock(cs);\n', ''],
   ['WK-24 Buy asks nothing', 'src/shell/windows/work-iron/body.js', "askWorkBlock(cs, sc); }", '}'],
   ['WK-1 a hero with no Work Time left reads Available', 'src/shell/windows/work-iron/body.js', "daySpent(h, now) ? t('ironhud.work_time') + ' 0m' : t('bench.crew_free')", "t('bench.crew_free')"],

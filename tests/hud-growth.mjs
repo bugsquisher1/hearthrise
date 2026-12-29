@@ -8,7 +8,7 @@
 //   --selftest: each planted fault turns its rule red
 // ci-step: client-guards | A new account's hunt screen grows a few Levels apart, never for an older account
 // ci-run: node tests/hud-growth.mjs
-// ci-run: node tests/hud-growth.mjs --selftest
+// ci-run: node tools/mutant-gate.mjs node tests/hud-growth.mjs --selftest
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { GROWS_AT, growingParts } from '../src/session/hud-growth.js';

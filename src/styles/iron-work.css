@@ -181,6 +181,17 @@
 :root[data-ui="iron"] .wk-busy-t { white-space: nowrap; }
 :root[data-ui="iron"] .wk .wk-busy-end { flex: none; min-width: calc(60 * var(--m-ap)); margin: 0 0 0 auto; }
 :root[data-ui="iron"] .wk-busy-ask .hw-confirm { margin: 0; }
+/* THE WORK QUEUE (queue.js): Add to Queue stands before Stop Current Job; the jobs lined up run along the board's foot */
+:root[data-ui="iron"] .wk .wk-q-add { flex: none; margin: 0 0 0 auto; }
+:root[data-ui="iron"] .wk .wk-q-add:not([hidden]) + .wk-busy-end { margin-left: 0; }
+:root[data-ui="iron"] .wk .wk-q-add[hidden], :root[data-ui="iron"] .wk-q[hidden] { display: none; }
+:root[data-ui="iron"] .wk-q { display: flex; flex-wrap: wrap; align-items: center; gap: calc(2 * var(--m-ap)) calc(5 * var(--m-ap)); margin-top: calc(2 * var(--m-ap)); font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
+:root[data-ui="iron"] .wk-q-l > b { color: var(--k-value); }
+:root[data-ui="iron"] .wk-q-jobs { display: flex; flex-wrap: wrap; gap: calc(2 * var(--m-ap)) calc(6 * var(--m-ap)); margin: 0; padding: 0; list-style: none; }
+:root[data-ui="iron"] .wk-q-jobs > li { display: flex; align-items: center; gap: calc(2 * var(--m-ap)); color: var(--k-value); }
+:root[data-ui="iron"] .wk-q-jobs > li > b { font-weight: 500; }
+:root[data-ui="iron"] .wk-q-jobs > li > b > i { font-style: normal; }
+:root[data-ui="iron"] .hs-win .wk.wk .wk-q-x { min-width: 0; width: 28px; padding-inline: 0; }
 /* TRAIN AFTER THIS JOB (order.js trainHtml): the switch, its skills while on, a note under them; Start keeps the right edge */
 :root[data-ui="iron"] .wk-train { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: calc(2 * var(--m-ap)) calc(4 * var(--m-ap)); min-width: 0; }
 :root[data-ui="iron"] .wk-train[hidden], :root[data-ui="iron"] .wk-train [hidden] { display: none; }
@@ -445,6 +456,8 @@
   :root[data-ui="iron"] .wk-train { grid-area: 7 / 1 / 9 / 2; align-self: end; align-content: end; }
   :root[data-ui="iron"] .wk-train:not([hidden]) ~ .wk-why, :root[data-ui="iron"] .wk-why { grid-area: 7 / 2; max-width: none; }
   :root[data-ui="iron"] .wk .wk-start, :root[data-ui="iron"] .wk .wk-busy-end { grid-area: 8 / 2; justify-self: end; }
+  :root[data-ui="iron"] .wk .wk-q-add { grid-area: 8 / 2; justify-self: start; margin: 0; }
+  :root[data-ui="iron"] .wk-q { grid-area: 9 / 1 / 10 / -1; }
   :root[data-ui="iron"] .wk-busy { grid-area: 7 / 2; }
   :root[data-ui="iron"] .wk-busy-ask { grid-area: 7 / 2 / 9 / 3; }
   :root[data-ui="iron"] .wk-run { grid-area: 2 / 2 / 9 / 3; }
@@ -453,6 +466,9 @@
 /* A MASTERWORK IN A NARROW WINDOW: its heroes stand two to a line without their heading, in the room of the bar (one piece covers no work day), of the name (it is
    under what comes out) and of a step of the pictures, so who gains is read over Start */
 @container work (max-width: 1179px) {
+  /* a narrow board: the picture and the amount, the name under the mouse, so all three jobs stand on one line */
+  :root[data-ui="iron"] .wk-q-jobs > li > b > span { display: none; }
+  :root[data-ui="iron"] .wk-q-jobs { column-gap: calc(4 * var(--m-ap)); }
   :root[data-ui="iron"] :is(.wk-order.is-made > .wk-cover, .wk-fits-h > .ik-sec, .wk-board:has(> .wk-order.is-made:not([hidden])) > .wk-head, .wk-board:has(> .wk-order.is-made:not([hidden])) :is(.wk-out-name, .wk-st-name)) { display: none; }
   :root[data-ui="iron"] .wk-fits > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(10 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-fits li + li { box-shadow: none; }

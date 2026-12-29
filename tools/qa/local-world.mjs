@@ -804,7 +804,7 @@ export async function openWorld(o = {}) {
        then hr-job-then's (1654): the training kept for after a job never started here (town review of the new UI, 2026-12-23). */
     if (Date.now() - jobsAt >= 60000) {
       jobsAt = Date.now();
-      for (const name of ['hr-trade-jobs', 'hr-job-then']) {
+      for (const name of ['hr-trade-jobs', 'hr-job-queue', 'hr-job-then']) {
         const job = (await db.query('select command from cron.job where jobname = $1', [name])).rows[0];
         if (job) await db.query(job.command);
       }

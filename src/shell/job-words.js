@@ -256,7 +256,7 @@ export function jobRefusal(r, cs) {
   if (!r) return null;
   if (r.error === 'trade_job_open') return jobBlock(cs) || t('work.block_job_any');
   if (r.verb === 'trade_job_end') return r.error === 'no_job' ? t('work.job_gone') : null;
-  if (r.verb !== 'trade_job') return null;
+  if (r.verb !== 'trade_job' && r.verb !== 'job_queue_add') return null;
   const b = r.body || {};
   if (r.error === 'busy') return t(Object.hasOwn(DOING, b.doing) ? DOING[b.doing] : 'work.block_busy');
   if (r.error === 'rung_locked' && Number.isInteger(b.need)) return needsWords(b.trade, b.need, b.level);

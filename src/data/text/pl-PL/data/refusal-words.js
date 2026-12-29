@@ -46,6 +46,7 @@ export const REFUSAL_WORDS = {
   'No Work Time left today. Resets in {reset}.': 'Brak czasu pracy na dziś. Odnowienie za {reset}.',
   'No job running': 'Żadna praca nie trwa',
   'Not enough materials': 'Za mało materiałów',
+  'Work queue full': 'Kolejka prac pełna',
   'Starting kit items sell from the Inventory': 'Sprzęt startowy sprzedaje się z Ekwipunku',
   'Loot Rules can only be applied in town.': 'Zasady łupów można zastosować tylko w mieście.',
   'Party full': 'Drużyna pełna',

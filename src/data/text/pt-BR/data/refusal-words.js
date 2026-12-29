@@ -45,6 +45,7 @@ export const REFUSAL_WORDS = {
   'None in bag or Storage': 'Nenhum na bolsa nem no Depósito',
   'No job running': 'Nenhum serviço em andamento',
   'Not enough materials': 'Materiais insuficientes',
+  'Work queue full': 'Fila de serviços cheia',
   'Starting kit items sell from the Inventory': 'Itens do kit inicial são vendidos pelo Inventário',
   'Loot Rules can only be applied in town.': 'As Regras de Espólios só podem ser aplicadas na cidade.',
   'Party full': 'Grupo cheio',

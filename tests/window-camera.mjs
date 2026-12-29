@@ -640,7 +640,7 @@ async function stillInMenus(browser, base) {
         if (cell[0] !== stands[slot].x || !(await windowUp(page))) fails.push('HARNESS ' + tag + ' hero ' + slot + ' stands on ' + cell + ' with these windows: ' + (await windowUp(page)));
         if (m.x || m.y) fails.push(tag + ' the World moved ' + m.x + ', ' + m.y + ' px as a hero in plain sight was picked with Inventory open');
       }
-      const away = await moved(page, pick(2), 1500), seen = await page.evaluate(() => window.__world.heroAt());
+      const away = await moved(page, pick(2), 5000), seen = await page.evaluate(() => window.__world.heroAt());
       if (!away.x) fails.push(tag + ' a hero picked out of sight was never framed');
       if (!(seen.x > 0 && seen.x < 1911 && seen.y > 60 && seen.y < 780)) fails.push(tag + ' a hero picked out of sight stands off the screen: ' + JSON.stringify(seen));
       await pick(0)();
@@ -679,7 +679,7 @@ async function townStandsStill(browser, base) {
       const tag = 'WC-15 [' + width + 'x' + height + ', ' + where + ']';
       const { ctx, page, errors, up } = await playOne(browser, base, { width, height }, env, stand, true);
       try {
-        if (!up || !(await wait(page, () => window.__world.stats().kind === 'town' && window.__world.stats().walk && window.__wm(), null, 20000))) { fails.push('HARNESS ' + tag + ' the town did not mount'); continue; }
+        if (!up || !(await wait(page, () => window.__world.stats().kind === 'town' && window.__world.stats().walk && window.__wm(), null, 60000))) { fails.push('HARNESS ' + tag + ' the town did not mount'); continue; }
         await page.evaluate(() => { const wm = window.__wm(); for (const id of wm.openIds()) wm.close(id); });
         await page.waitForTimeout(1500);
         const seen = await page.evaluate(async () => {

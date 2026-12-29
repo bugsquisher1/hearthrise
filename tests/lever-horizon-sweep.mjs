@@ -109,6 +109,7 @@ export const ACCEPTED = Object.freeze([
     why: 'training gear plays only on a yard, where nobody dies (hr_hunt_close_at closes a yard at the press); its item hours are server-banked and spent once' },
   { col: 'hero_talents.*', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'a GM hero never hunts (the GM wall trigger, Security part C S-21); a recruited hero is new, with no hunt' },
   { col: 'player_state.level_xp', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'as hero_talents above' },
+  { col: 'player_state.talent_auto', verbs: ['hr_gm_grant_level'], why: 'as hero_talents above: the grant can carry a first hero past Level 9, where 3603-first-return.sql readies it' },
   { col: 'player_state.hp', verbs: ['hr_gm_grant_level', 'hr_talent_auto_set', 'hr_talent_build_save'],
     why: 'the town Health a Talent change leaves (2260-town-health-talents.sql, trigger hr_town_hp_talents): hr_town_hp_whole writes nothing for a hero with an open hunt, and the verbs hold the hero\'s lock, so no hunt can open between its look and its write (2260 §4(e) plays it)' },
   { col: 'hero_talents.active', verbs: ['hr_talent_build_save', 'hr_talent_build_delete'],

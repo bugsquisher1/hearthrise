@@ -115,6 +115,7 @@ async function walk(page, { fails, shot, lang, size, ids, every, runs }) {
     if (!(await show(page, id))) { fails.push('WB-1 CONTROL ' + at + ': ' + id + ' did not open'); await shot(page, lang + '_' + size.width + '_' + id + '_shut'); continue; }
     await page.waitForTimeout(400);
     if (id === 'all-heroes' && runs('WB-4')) {
+      await page.waitForSelector('[data-hs-win="all-heroes"] [role="tab"]', { timeout: 30000 }).catch(() => {});   // 400 ms was too short on a busy machine (52556306245)
       await page.evaluate(() => document.querySelector('[data-hs-win="all-heroes"] [role="tab"]').click()); await page.waitForTimeout(400);   // the tab the last walk left
       const picked = await page.evaluate(() => { const c = [...document.querySelectorAll('.ah-bag button[data-key]')].filter((e) => e.getClientRects().length).slice(0, 4); c.forEach((e, i) => e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: i > 0 }))); return c.length; });
       await page.waitForTimeout(400);

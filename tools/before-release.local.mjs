@@ -619,7 +619,10 @@ async function selftest() {
     const real = { listsChanged, ghApi, judgedRuns, minutesFor, tookIn, leftIn, tookOfLook, leftOfLook, leftOfSweep, startAt, nearLimits, machinesFor, mixed, planOf, shardOf, fitsIn, slotClone, play, verdictOf, secondsIn, tidy, needsFor, batchesFor };
     for (const [c, m] of await checks(real, 'real')) ok(c, m);
     const wf = readFileSync(join(ROOT, '.github', 'workflows', 'lane-tests.yml'), 'utf8');
-    ok(wf.includes(`if: \${{ matrix.machine == ${SPECIAL.pg17} }}`) && wf.includes(`matrix.machine == ${SPECIAL.node26} && '26' || '20'`), 'lane-tests.yml gives those two machines PostgreSQL 17 and Node 26');
+    ok(wf.includes(`if: \${{ matrix.machine == ${SPECIAL.pg17} }}`) && new RegExp(`if: \\$\\{\\{ matrix\\.machine == ${SPECIAL.node26} \\}\\}\\s+with:\\s+node-version: '26'`).test(wf), 'lane-tests.yml gives those two machines PostgreSQL 17 and Node 26');
+    /* the shared database is found by the package-lock.json Node 20's npm leaves, as main saved it: restored before that npm, no machine had it (52556306245) */
+    const npmFirst = (text) => text.split('./.github/actions/db-cache').slice(0, -1).every((part) => part.slice(part.lastIndexOf('actions/checkout@')).includes('./.github/actions/playwright-chromium') && !part.slice(part.lastIndexOf('actions/checkout@')).includes("node-version: '26'"));
+    ok(wf.includes('./.github/actions/db-cache') && npmFirst(wf) && !npmFirst(wf.replaceAll('./.github/actions/playwright-chromium', '')), 'every machine asks for the shared database after Node 20 has installed');
     ok(wf.includes('machine: ${{ fromJSON(needs.plan.outputs.machines) }}') && wf.includes('--shard=${{ matrix.machine }}/${{ needs.plan.outputs.count }}') && wf.includes("name: ${{ inputs.base != '' && 'plan against a named base' || 'plan' }}") && !/rc" = 3/.test(wf), 'lane-tests.yml starts the machines the plan asks for, tells each how many, names a hand-made base, and is not green on what nobody judged');
     const broken = [
       ['the proofs are left out', { planOf: (t, o) => planOf(t, o).filter((r) => !r.proof) }],

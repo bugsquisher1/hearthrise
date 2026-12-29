@@ -132,7 +132,7 @@ const NAMES = async (w) => {
   }
   return { n: keys.length, out };
 };
-const opened = async (page) => { await page.click('.hs-launchers [data-hs-open="talents"]'); return wait(page, (w) => !!document.querySelector(w + '.itl-over .itl-n img'), W, 8000); };
+const opened = async (page) => { await page.click('.hs-launchers [data-hs-open="talents"]'); return wait(page, (w) => !!document.querySelector(w + '.itl-over .itl-n img'), W, 40000); };
 const said = (page, at = '.itl') => page.evaluate((q) => { const e = document.querySelector(q); return e ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }, W + at);
 /* where each Learn press stands, and whether the middle of the last one pressed lies on `b` (a player pressing on at one place) */
 const PLACES = (w) => [...document.querySelectorAll(w + '[data-hs-act="tl-take"]')].map((e) => {

@@ -154,14 +154,21 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.machine == 2 && '26' || '20' }}
-
-      # before npm: Node 26's npm writes package-lock.json anew, and the snapshots are named by it (52409941797, machine 2 had none)
-      - name: Shared test database
-        uses: ./.github/actions/db-cache
+          node-version: '20'
 
       - name: Install Playwright + Chromium
         uses: ./.github/actions/playwright-chromium
+
+      # The snapshots are named by package-lock.json as Node 20's npm writes it on main (shared-db.yml), so after that npm. Before it, all 24 machines
+      # found none and built the database from nothing, three at a time: 380 checks not reached (52556306245)
+      - name: Shared test database
+        uses: ./.github/actions/db-cache
+
+      # machine 2 alone, and only now: Node 26's npm writes package-lock.json otherwise (52409941797)
+      - uses: actions/setup-node@v4
+        if: ${{ matrix.machine == 2 }}
+        with:
+          node-version: '26'
 
       - name: Install PostgreSQL 17
         if: ${{ matrix.machine == 1 }}

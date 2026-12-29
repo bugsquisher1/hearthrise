@@ -206,7 +206,8 @@ function patchPick(cs, li, r, sc, v) {
   const short = !!r.quote && r.quote.error === 'rung_locked';
   /* an open job says its time and fee alone: its trade Level is met, and the card names it (plain-words: "Cooking 1 · 8 m · 226 gp") */
   text(li.querySelector('.hw-jpick-lv'), short ? t('work.row_level', { skill: tradeName(r.trade), level: r.rLevel }) : '');
-  text(li.querySelector('.hw-jpick-why'), short && !v.job ? '' : pickWords(cs, r, v));
+  const s = startRowOf(cs, r);   // an amount picked says its own time here too (review 2026-12-29: "8m, free" on the row, "Takes 4m" on its card)
+  text(li.querySelector('.hw-jpick-why'), short && !v.job ? '' : pickWords(cs, s.quote ? s : r, v));
   const open = !!(r.quote && r.quote.ok) && !poorOf(r.quote, v.purse);
   cls(li, 'is-locked', !open);
   cls(li, 'is-on', !!v.job && v.job.recipe === r.id);

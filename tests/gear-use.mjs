@@ -28,7 +28,10 @@ import { spareOf } from '../src/shell/loot-for.js';
 import { equipUpgrades, withBagRoom } from '../src/shell/widgets/upgrade-line.js';
 import { withStored } from '../src/shell/intent-words.js';
 import { stepsOf } from '../src/shell/wear-room.js';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { acrossCount, acrossOf, equipAcross } from '../src/shell/equip-across.js';
+import { companyPress } from '../src/shell/company-chores.js';
 import { rarePlans, wearAll, wearPress } from '../src/shell/windows/report-wear.js';
 import { bagOf, rulesOf, shopOf } from '../src/session/item-sections.js';
 
@@ -145,6 +148,11 @@ async function check(o) {
   const vault = party({ qty: 1, locked: ['steel_helm', 'iron_helm'], bank: { steel_helm: 1 } }), n2 = await o.across(vault.c);
   ok(n2.on === 1 && !vault.bank.steel_helm && vault.l[0].s.inventory.steel_helm === 1, 'GU-ACROSS a locked helm moved, or the one in Storage stayed: ' + J([n2, vault.bank, vault.heads()]));
   await tick();
+  /* the Hunt Report's Equip hands the rest over too (review 2026-12-29: it read Done over "Upgrade for Bren") */
+  const end = party(), said = { pending: false, msg: '' };
+  const ended = await o.company(end.c, end.l[0], said, () => {}, { id: 'equip', per: [] }, () => []);
+  ok(ended.worn === 2 && !end.heads().includes('-') && /2/.test(said.msg), 'GU-ACROSS the Hunt Report\'s Equip: ' + J([ended, said.msg, end.heads()]));
+  await tick();
   const kept = o.list(party({ saved: true }).c).map((p) => p.item).join();
   await tick();
   const away = o.list(party({ out: true }).c).length;
@@ -164,7 +172,9 @@ async function check(o) {
   return out;
 }
 
-const live = () => ({ across: equipAcross, list: acrossOf, all: wearAll, read: Use.gearRead, use: Use.useOfSquare, groups: Use.gearGroups, equip: equipUpgrades, room: withBagRoom });
+/* a file the page brings late, off the disk (late-import.js reads it first) */
+globalThis.fetch = /** @type {any} */ (async (u) => ({ ok: true, status: 200, text: async () => readFileSync(fileURLToPath(String(u).split('?')[0]), 'utf8') }));
+const live = () => ({ company: companyPress, across: equipAcross, list: acrossOf, all: wearAll, read: Use.gearRead, use: Use.useOfSquare, groups: Use.gearGroups, equip: equipUpgrades, room: withBagRoom });
 const MUTANTS = [
   ['GU-SHARE', 'every hero counts the same Rare', (o) => { o.read = (ctx) => { const r = Use.gearRead(ctx); return { ...r, picks: new Map(r.heroes.map((h) => [h, new Set((Use.upgradesFor(h) || { picks: [] }).picks.map((p) => p.piece || p.id))])) }; }; }],
   ['GU-ONE', 'a full bag refuses one piece', (o) => { o.room = (account, cs, send) => send(); }],
@@ -175,6 +185,7 @@ const MUTANTS = [
   ['GU-WHOLE', 'the kept copies of a split stack lost', (o) => { o.groups = (...a) => { const g = Use.gearGroups(...a); return { ...g, keep: g.keep.filter((r) => !g.spare.some((s) => s.id === r.id)) }; }; }],
   ['GU-SHUT', 'a hero not opened is passed over', (o) => { o.read = (ctx) => ({ ...Use.gearRead(ctx), all: true }); }],
   ['GU-ACROSS', 'only the hero\'s own bag', (o) => { o.across = async () => ({ on: 0, full: [], stop: null }); }],
+  ['GU-ACROSS', 'the Hunt Report stops at each own bag', (o) => { o.company = (ctx, cs, sc, paint, s, left) => companyPress({ ...ctx, peers: () => [cs] }, cs, sc, paint, s, left); }],
   ['GU-ACROSS', 'a loadout\'s copy and a hunting bag read', (o) => { o.list = (ctx) => { const l = Use.gearRead(ctx); return [...l.who.keys()].map((item) => ({ item })); }; }],
   ['GU-RARE', 'the plain pieces alone', (o) => { o.all = (ctx, left, given) => wearAll(ctx, left, given); }],
   ['GU-FULL', 'the refusal is the answer', (o) => { o.equip = (cs, sc, paint, plan) => cs.edgeIntent('equip', { equip: plan.ops }); }],

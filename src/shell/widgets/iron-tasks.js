@@ -273,7 +273,7 @@ export function patchIronTasks(el, ctx) {
     const task = tallyTask(r.task);
     patchRow(li, { icon: faceHtml(task && task.monster), title: t('tasks.defeated', { name: nameOfTask(r.task) }), end: t(r === bonus ? 'tasks.bonus' : r.stored.length ? 'tasks.stored' : 'tasks.claimed'),
       tip: [r === bonus ? t('tasks.bonus_tip') : '', r.stored.length ? t('tasks.stored_tip', { items: storedWords(r, itemNameFor).join(', ') }) : ''].filter(Boolean).join('\n') || null,
-      words: [gold(r.gold), (r.qty > 1 ? r.qty + ' ' : '') + itemName(r.item), r.cache ? itemName(r.cache) : ''].filter(Boolean).join(', ') });
+      words: [gold(r.gold), (r.qty > 1 ? r.qty + ' ' + itemNameFor(r.item, r.qty) : itemName(r.item)), r.cache ? itemName(r.cache) : ''].filter(Boolean).join(', ') });
     cls(li, 'is-fresh', view.fresh.has(r.claim));
   } });
 

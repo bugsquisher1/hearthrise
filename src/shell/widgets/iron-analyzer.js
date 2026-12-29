@@ -73,10 +73,10 @@ export function patchIronAnalyzer(el, ctx) {
     cls(panel, 'no-' + key.slice(3), !open);
   }
   const lv = levelOf(cs), h = huntOf(cs), place = nextPlace(lv ? lv.level : null, h && !h.ended ? h.huntId : null), skill = nextAbility(cs);
-  for (const [k, row] of [['place', place && t('early.nu_place_at', place)], ['ability', skill && t('early.nu_ability_at', { name: skill.name, skill: skillWord(skill.skill), level: skill.level })]]) {
+  for (const [k, row] of [['place', place && (place.ground ? place.name : t('early.nu_place_at', place))], ['ability', skill && t('early.nu_ability_at', { name: skill.name, skill: skillWord(skill.skill), level: skill.level })]]) {
     const p = panel.querySelector('.hi-an-next[data-next="' + k + '"]');
     prop(p, 'hidden', !row); text(p.lastElementChild, row || '');
-    if (k === 'place') text(p.firstElementChild, t(place && place.ground ? 'early.nu_ground' : 'early.nu_place'));   // a hunting ground is open before its Levels; the Tower is not
+    if (k === 'place') text(p.firstElementChild, place && place.ground ? t('early.nu_ground', { level: place.level }) : t('early.nu_place'));   // a hunting ground is open before its Levels; the Tower is not
   }
   patchStaminaRow(el, ctx);
   patchOfflineRow(el, ctx);

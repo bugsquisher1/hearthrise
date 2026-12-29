@@ -2166,6 +2166,18 @@ async function runTests(mods) {
         ['nothing on its way', run(env('s-1', null, {}), env(null, null, {})), ''],
       ];
       for (const [what, got, want] of cases) ok(got === want, what + ': ' + JSON.stringify(got));
+      /* back in town the press is kept: the pieces go on, and nothing is said unless the server refuses (2026-12-29); into another hunt it can only be said */
+      const asked = (next) => {
+        const cs = heroOf(env('s-1', [BOOTS], {}), null, T0), sent = [], centre = centreOf(cs, 1);
+        cs.edgeIntent = (v, a) => { sent.push(v + ' ' + JSON.stringify(a)); return Promise.resolve({ ok: true }); };
+        cs.env = next;
+        for (const fn of cs.subs) fn(cs, 'changed');
+        const said = centre.list().some((a) => a.kind === 'notworn');
+        centre.destroy();
+        return sent.join() + ' said ' + said;
+      };
+      const home = asked(env(null, null, {})), on = asked(env('s-2', null, {}));
+      ok(home === 'equip {"equip":{"boots":"bronze_boots"}} said false' && on === ' said true', 'an Equip the hunt\'s end came before, home then in another hunt: ' + JSON.stringify([home, on]));
     });
 
     /* ── R3k-R3m: the post-patch audit's return findings (2026-11-18, v0.2.139: B3 B4 B5) ── */
@@ -2750,7 +2762,9 @@ const MUTANTS = [
   { test: 'R31', file: 'src/shell/alerts.js', from: " || (a.kind === 'crops' && !crops.standing())", to: '' },
   { test: 'R31', file: 'src/shell/alerts.js', from: '    if (crop) now.push(crop);\n', to: '' },
   { test: 'R31', file: 'src/shell/alerts.js', from: '    awaitCrops(cs);\n', to: '' },
-  { test: 'R32', file: 'src/shell/alerts.js', from: ', notWorn(cs)]) if', to: ']) if' },
+  { test: 'R32', file: 'src/shell/alerts.js', from: 'const lost = notWorn(cs);', to: 'const lost = null;' },
+  { test: 'R32', file: 'src/shell/alerts.js', from: 'if (lost && !putOnAtHome(', to: 'if (lost && !((..._) => false)(' },
+  { test: 'R32', file: 'src/shell/town-news.js', from: "if ((h && !h.ended) || typeof cs", to: "if (typeof cs" },
   { test: 'R32', file: 'src/shell/town-news.js', from: 'eq[p.slot] !== p.item || (', to: 'true || (' },
   { test: 'R32', file: 'src/shell/town-news.js', from: ' || (!!p.piece && (!on || on.id !== p.piece))', to: '' },
   { test: 'R32', file: 'src/shell/town-news.js', from: '(!was || was.session === open)', to: '(true)' },

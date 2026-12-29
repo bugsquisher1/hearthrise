@@ -41,7 +41,7 @@ export const SHEETS = Object.freeze({
   farm: Object.freeze(['common', 'homes', 'yard', 'props']),
   house: Object.freeze(['common', 'cottage', 'homes', 'mill', 'havora', 'townlife', 'yard', 'props']),
   havora: Object.freeze(['common', 'cottage', 'hearth', 'havora', 'townsfolk', 'heroes', 'props']),
-  hearth: Object.freeze(['hearth']),
+  hearth: Object.freeze(['hearth', 'pup']),
   camp: Object.freeze(['common', 'morrow', 'factionwear', 'props']),
 });
 

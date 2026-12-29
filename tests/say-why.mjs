@@ -202,6 +202,11 @@ const BUSY = /!?\(?\b(?:st\.|sc\.|s\.|o\.|a\.|party\.|st\.sc\.)*(?:pending|sendi
  * why, which must be in the file. `where` names where they show. The report's table is this list.
  */
 export const REASONS = Object.freeze({
+  /* the daily reward (2026-12-29): a claim in flight, and a claim with no reward chosen yet */
+  'src/shell/windows/daily.js': [
+    { cond: 'SC.pending || !d.ready', words: "SC.pick ? null : t('daily.choose')", where: 'Light the Fire with no reward chosen: its tooltip says to choose one; a claimed day hides it' },
+    { cond: 'SC.pending', words: "text(root.querySelector('.hh-intent-msg'), SC.msg)", where: 'the three rewards while the server answers a claim: the line below says a refusal' },
+  ],
   /* the arena (2026-12-26): off while the server plays the fight, without four heroes, and once the day's ranked fights are spent */
   'src/shell/windows/arena.js': [
     { cond: 'p.pending || !p.heroes || (ranked', words: "!p.heroes ? t('arena.need_four') : p.msg", where: 'Fight: the line beside it says four heroes are needed; with none left today the ranked rows read Fights Left 0; while the server plays it, it reads its own busy word' },

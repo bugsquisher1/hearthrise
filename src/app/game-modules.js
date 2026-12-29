@@ -68,7 +68,7 @@ export const GAME_MODULES = Object.freeze([
   'src/data/monster-spells.js', 'src/data/monsters.js', 'src/data/mounts.js', 'src/data/necrotic-storm.js',
   'src/data/outfits.js', 'src/data/panel-alpha.js', 'src/data/party-words.js', 'src/data/party.js', 'src/data/perks.js',
   'src/data/play-switches.js', 'src/data/player-text.js', 'src/data/plurals.js', 'src/data/power-ledger.js',
-  'src/data/premium.js', 'src/data/quests.js', 'src/data/recruits.js', 'src/data/refusal-words.js',
+  'src/data/premium.js', 'src/data/pup.js', 'src/data/quests.js', 'src/data/recruits.js', 'src/data/refusal-words.js',
   'src/data/retired-drops.js', 'src/data/roads.js', 'src/data/rule-subjects.js', 'src/data/runes.js',
   'src/data/server-words.js', 'src/data/session-modes.js', 'src/data/shape-kinds.js', 'src/data/shell-windows.js',
   'src/data/shields.js', 'src/data/shops.js', 'src/data/signatures.js', 'src/data/skills.js',

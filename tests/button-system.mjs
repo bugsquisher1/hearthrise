@@ -127,7 +127,7 @@ export const CONTROLS = Object.freeze({
   /* the Talents window of the new interface (talents/iron*.js): a rank on the stone, one of two Talents, a Road or a saved build in a list, the switch of Auto-Allocate */
   'itl-stop': 'choice', 'itl-add': 'choice', 'itl-option': 'choice', 'itl-choice': 'choice', 'itl-auto': 'choice', 'itl-back': 'row', 'itl-more': 'choice',
   'ic-death': 'row', 'ic-dye': 'choice', 'ic-card': 'choice',
-  'hs-name': 'row', 'hr-who': 'row', 'hero-dye': 'choice', 'hw-jpick': 'row', 'hw-fold-go': 'row', 'hmap-pin': 'row',
+  'hs-name': 'row', 'hr-who': 'row', 'hero-dye': 'choice', 'hw-jpick': 'row', 'hw-fold-go': 'row', 'hmap-pin': 'row', 'dr-pick': 'choice', 'rb-go': 'row',
   // the way to fight a new hero is made with (src/app/hero-create.js pickCardsHtml): a sunk well, the gold edge when picked
   'hero-way': 'choice',
   // the Talents window (talents/index.js): a Road's name, its stops, one of two Talents

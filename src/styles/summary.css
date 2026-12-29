@@ -283,6 +283,7 @@
   .haway > .haway-lead-acts, .haway.is-carry > .haway-lead-acts { position: sticky; bottom: -10px; z-index: 2; margin: 0 72px 0 -10px; padding: 6px 0 8px 10px; background: var(--bg-1); }
   .haway:has(> .haway-foot > [data-hs-act="away-summary"]:not([hidden])) > .haway-lead-acts { bottom: 50px; margin-right: -10px; padding-right: 10px; }
   .haway:not(:has(> .haway-foot > :not([hidden]))) > .haway-lead-acts { margin-right: -10px; padding-right: 10px; }
+  .haway.is-more > .haway-lead-acts::before { content: ''; position: absolute; inset: auto 0 100%; height: 28px; background: linear-gradient(transparent, var(--bg-1)); pointer-events: none; }
   .haway-foot > .hh-tool { flex: 1 1 auto; }
   .haway-foot > [data-hs-act="away-ok"] { flex: 0 0 auto; min-width: 64px; }
   .hres-level { margin-bottom: 4px; }

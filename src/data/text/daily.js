@@ -7,4 +7,10 @@ export const DAILY_TEXT = Object.freeze({
   claimed: 'Claimed',
   next: 'Next Reward',
   storage: 'Goes to Storage During a Hunt',
+  pup_1: 'Wolf Pup',
+  pup_2: 'Young Wolf',
+  pup_3: 'Hearth Wolf',
+  pup_claimed: 'Rewards Claimed',
+  pup_next: 'Next Size',
+  pup_follows: 'Follows the Last Hero to Claim',
 });

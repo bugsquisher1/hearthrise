@@ -1,0 +1,52 @@
+{
+  "id": "pup_1",
+  "class": "vermin",
+  "style": "s1",
+  "material": "native",
+  "source": "pup_1.png",
+  "pixellab": {
+    "tool": "generate_8_rotations_v3, animate_with_text_v3",
+    "image": "gen-2026-12-25-icons/moves/gray_whelp_b"
+  },
+  "anchor_px": [
+    24,
+    40
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 5,
+      "loop": true,
+      "dirs": {
+        "s": 4,
+        "e": 4,
+        "n": 4,
+        "w": 4,
+        "se": 4,
+        "sw": 4,
+        "ne": 4,
+        "nw": 4
+      }
+    },
+    {
+      "name": "walk",
+      "fps": 10,
+      "loop": true,
+      "dirs": {
+        "s": 8,
+        "e": 8,
+        "n": 8,
+        "w": 8,
+        "se": 8,
+        "sw": 8,
+        "ne": 8,
+        "nw": 8
+      }
+    }
+  ],
+  "notes": "forest/gray_whelp, standing and walking only; cut by tools/world-art/pup-art.mjs."
+}

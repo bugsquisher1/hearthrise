@@ -5327,6 +5327,14 @@ jobs:
         run: |
           node tests/why-died.mjs
           node tools/mutant-gate.mjs node tests/why-died.mjs --mutate
+      # tests/wolf-pup.mjs
+      - name: The wolf pup - whose it is, how big, and how it walks
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/wolf-pup.mjs
+          node tools/mutant-gate.mjs node tests/wolf-pup.mjs --mutate
+          node tools/world-art/pup-art.mjs --check
       # tests/work-job-ready.mjs
       - name: Work job ready - Collect only on the server's done, no "0 m" countdown
         if: ${{ !cancelled() }}

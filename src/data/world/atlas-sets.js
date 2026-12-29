@@ -12,7 +12,7 @@
 // failed load never blanks a scene. A new set is one row here; nothing else changes.
 // ════════════════════════════════════════════════════════════════════════
 
-export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common', 'cottage', 'homes', 'forest', 'warren', 'glade', 'havora', 'stead', 'heroes', 'farheroes', 'yard', 'march', 'ford', 'muster', 'slake', 'pyre', 'pyrefolk', 'hold', 'holdguard', 'holdkeep', 'tower', 'vaultdead', 'vaultliving', 'vault', 'bellstone', 'quarry', 'forest-floor', 'glade-floor', 'slake-floor', 'muster-floor', 'stead-floor', 'havora-floor', 'oxroad-floor', 'townlife', 'townsfolk', 'hearth', 'factionwear', 'wardrobe', 'wardrobe2', 'wardrobe3', 'wardrobe4', 'wardrobe5', 'wardrobe6', 'wardrobe7', 'wardrobe8', 'wardrobe9', 'wardrobe10', 'wardrobe11', 'wardrobe12', 'wardrobe13', 'wardrobe14', 'wardrobe15', 'wardrobe16', 'wardrobe17', 'wardrobe18', 'morrowfolk', 'oxroadfolk', 'morrow', 'fellfolk', 'saltfolk', 'fell', 'saltings', 'roostfolk', 'tanfolk', 'kilnfolk', 'mossfolk', 'delvefolk', 'gallowfolk', 'charfolk', 'icefolk', 'ashfolk', 'roost', 'tanyards', 'kilns', 'moss', 'delving', 'gallows', 'char', 'icehouse', 'gardens', 'mazefolk', 'maze', 'smeltfolk', 'smelter', 'mounts', 'season', 'cellarfolk', 'sewerfolk', 'clanboss', 'townside', 'arena']);
+export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common', 'cottage', 'homes', 'forest', 'warren', 'glade', 'havora', 'stead', 'heroes', 'farheroes', 'yard', 'march', 'ford', 'muster', 'slake', 'pyre', 'pyrefolk', 'hold', 'holdguard', 'holdkeep', 'tower', 'vaultdead', 'vaultliving', 'vault', 'bellstone', 'quarry', 'forest-floor', 'glade-floor', 'slake-floor', 'muster-floor', 'stead-floor', 'havora-floor', 'oxroad-floor', 'townlife', 'townsfolk', 'hearth', 'factionwear', 'wardrobe', 'wardrobe2', 'wardrobe3', 'wardrobe4', 'wardrobe5', 'wardrobe6', 'wardrobe7', 'wardrobe8', 'wardrobe9', 'wardrobe10', 'wardrobe11', 'wardrobe12', 'wardrobe13', 'wardrobe14', 'wardrobe15', 'wardrobe16', 'wardrobe17', 'wardrobe18', 'morrowfolk', 'oxroadfolk', 'morrow', 'fellfolk', 'saltfolk', 'fell', 'saltings', 'roostfolk', 'tanfolk', 'kilnfolk', 'mossfolk', 'delvefolk', 'gallowfolk', 'charfolk', 'icefolk', 'ashfolk', 'roost', 'tanyards', 'kilns', 'moss', 'delving', 'gallows', 'char', 'icehouse', 'gardens', 'mazefolk', 'maze', 'smeltfolk', 'smelter', 'mounts', 'season', 'pup', 'cellarfolk', 'sewerfolk', 'clanboss', 'townside', 'arena']);
 /* `townside` (2026-12-25, art/world-src/gen-2026-12-25-town/greens.py): Havora's trees, plants, river and street things, and the five textures its ground is
    painted from (src/world/core/ground-paint.js). */
 /* `arena` (2026-12-26): the arena's painted pit (tools/world-art/arena-ground.mjs), the ground of src/data/world/maps/arena.js. */
@@ -105,6 +105,10 @@ export const mountSetOf = (id) => Object.keys(MOUNT_SETS).find((s) => MOUNT_SETS
    the first town frame inside its dates (src/data/world/season.js, src/world/worn-sets.js props). */
 export const SEASON_SETS = Object.freeze({ season: Object.freeze(['season_tree', 'season_gifts']) });
 
+/* THE PUP'S SET (2026-12-29, tools/world-art/pup-art.mjs): the daily reward's wolf pup at its three sizes. It comes with the first one in view
+   (src/world/pups.js). */
+export const PUP_SETS = Object.freeze({ pup: Object.freeze(['pup_1', 'pup_2', 'pup_3']) });
+
 /* THE PLACE SETS (lane/bigger-homes 2026-12-17): a set only the maps it names draw from, so nothing of it is fetched until one of them is
    entered: its manifest joins the book and its sheet loads with that scene (src/world/world-boot.js placeSets). `homes`: the painted
    grounds and yard pieces of every home past the cottage. Its own set because the town draws from `cottage`, which every sign-in fetches. */
@@ -121,8 +125,8 @@ const BORROWED_SETS = Object.freeze({ home_cottage: STEAD, home_homestead: STEAD
 /** Every set whose manifest map `id` needs in the book before it compiles, past the town's and its own ground's. */
 export const entrySetsOf = (id) => [...placeSetsOf(id), ...(BORROWED_SETS[id] || [])];
 
-/** Every base-grid set but the worn, the mount, the season and the place ones: the sets of the town's scenes and of the hunting grounds. */
-export const FIRST_OPEN_SETS = Object.freeze(ATLAS_SETS.filter((s) => !Object.hasOwn(WORN_SETS, s) && !Object.hasOwn(MOUNT_SETS, s) && !Object.hasOwn(SEASON_SETS, s) && !Object.hasOwn(PLACE_SETS, s)));
+/** Every base-grid set but the worn, the mount, the season, the pup's and the place ones: the sets of the town's scenes and of the hunting grounds. */
+export const FIRST_OPEN_SETS = Object.freeze(ATLAS_SETS.filter((s) => !Object.hasOwn(WORN_SETS, s) && !Object.hasOwn(MOUNT_SETS, s) && !Object.hasOwn(SEASON_SETS, s) && !Object.hasOwn(PUP_SETS, s) && !Object.hasOwn(PLACE_SETS, s)));
 
 /* THE TOWN'S SETS (lane/town-perf-1217): the ones the town and a home draw from besides a place set (src/world/scene-sets.js), whose manifests the World
    reads before its first frame. The other thirty-odd, the hunting grounds' (HUNT_SETS), are read behind the town, or first when the hero

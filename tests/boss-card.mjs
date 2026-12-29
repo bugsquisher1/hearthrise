@@ -166,7 +166,7 @@ const MUTANTS = [
   ['BC-3 a row with no title is drawn', 'src/styles/boss-card.css', '.bc :is(.bc-title, ul,', '.bc :is(ul,'],
   ['BC-4 the win sounds at every tick', REPORTS, 'if (el.hidden || told !== up.boss)', 'if (true)'],
   ['BC-4 the win is silent', REPORTS, "detail: { find: 'victory' }", 'detail: {}'],
-  ['BC-7 Escape opens Settings behind the card', REPORTS, "if (e.key !== 'Escape' || e.defaultPrevented", "if (true || e.defaultPrevented"],
+  ['BC-7 Escape opens Settings behind the card', REPORTS, 'if (!esc || e.defaultPrevented', 'if (true || e.defaultPrevented'],
   ['BC-7 Escape takes the card from under the report', REPORTS, "|| [...ctx.doc.querySelectorAll('.hs-win:not(.is-home):not(.is-leaving)')].some((w) => w.getClientRects().length)", ''],
   ['BC-6 the card covers the fight until it is closed', REPORTS, 'if (shown >= STAYS_MS) close(ctx);', ''],
   ['BC-6 it closes under the pointer', REPORTS, " && !el.matches(':hover')", ''],

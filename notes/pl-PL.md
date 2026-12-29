@@ -55,6 +55,7 @@
 - W oknie „Wszyscy bohaterowie” w Ekwipunku nowy przycisk „Załóż wszystko” ubiera wszystkich bohaterów naraz.
 - Kup czas pracy przyciskiem + obok niego w mieście albo obok pozostałego czasu w oknie Praca.
 - W oknie Praca Maks. zostaje na Maks., gdy przełączasz się na innego bohatera.
+- Otwieranie wielu skrzynek jest dużo szybsze. Następna otwiera się, gdy tylko wybierzesz nagrodę, a Otwórz wszystkie nie zatrzymuje się już w połowie.
 - Zamknięcie okna nie przywraca już tego, które było otwarte przed nim.
 - Przyciski zasad walki mówią, co ustawiają: Cel, Styl walki, Zestaw i Ruch.
 - Zapasy pokazują, ile jedzenia i napojów jest w Magazynie. Bohaterowie sami z nich korzystają na polowaniach.

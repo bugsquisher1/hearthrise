@@ -1153,6 +1153,7 @@ async function turnRule({ fails, open, shot }) {
       await o.page.click(quick);
       if (!(await reads(quick, 'Quick Open \\(10\\)')) || !(await o.page.$(quick + '[aria-pressed="true"]')) || n('hr_cache_open_best')) fails.push('EI-37 confirmed, it does not wait lit for the choice: ' + (await text(o.page, W + '.cb-foot')) + ' ' + n('hr_cache_open_best'));
       await shot(o.page, 'turn-2-lit');
+      if (!/btn-sel/.test(await o.page.$eval(quick, (b) => getComputedStyle(b).borderImageSource))) fails.push('EI-37 lit, it has not the look of a pressed button');
       /* pressed again it is out, and asks once more */
       await o.page.waitForTimeout(LOOK); await o.page.click(quick);
       if (!(await wait(o.page, (q) => !document.querySelector(q + '[aria-pressed]'), quick, 3000))) fails.push('EI-37 a second press does not put it out');

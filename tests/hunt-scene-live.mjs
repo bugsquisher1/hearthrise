@@ -109,6 +109,9 @@
 //   LV-39 A MATE'S PENDING LEAVE NEVER STANDS THE PICTURE STILL (QA pass 11): a prediction that differs while a mate's leave is pending is
 //         handed its start point with the next ask (the edge's own askOf), so something standing on screen moves the whole time; one that
 //         runs dry asks at once, and a joining view's settle that brought nothing is asked again at once.
+//   LV-46 A SERVER THAT FIGHTS OTHERWISE (Tyler 2026-12-29, "they are all teleporting back across the map"): an engine release leaves this
+//         page's engine behind. The prediction is given up at three corrections in six saves, the site asked for a newer build, and the server's
+//         own windows drag nobody; corrections further apart than that never stop it.
 //   LV-45 NOBODY DEAD IS LEFT STANDING AFTER A DRY SPELL (Tyler 2026-12-18, live v0.3.20: "a duplicate body staying there"): a four whose
 //         answers stop until the prediction is out of seeds, then start again from a start point a mate's save made that instant. Every
 //         monster drawn standing is one the prediction's world holds alive, within a second of the restart and to the run's end.
@@ -227,6 +230,7 @@ function envFor(nowMs, enteredMs, heroes, fromMs) {
      outfits     { seat: outfit }: the party section's member `outfit` ({ id, colors }) by seat
      pane        () => { book, wear }: the art of the World pane showing the hunt now, read at each frame's mount (LV-61; default every set in)
      fps         frames drawn per second (default 60; a long hunt draws fewer to stay quick)
+     apart       (on) => void: puts another build's rows in, and back, round each server commit (LV-46)
      tamper      (body) => void: every hr-accrue answer's body, changed in place before the session reads it (LV-28)
      onStale     told when the session asks the server link's stale() (LV-28: the reload banner's check)
      env         (e) => void: every envelope the server answers, changed in place before it is sent (LV-43)
@@ -251,6 +255,8 @@ async function playLive(M, LM, book, mis, spanMs, onFrame, opt) {
   const o = opt || {};
   const T0 = LIVE_H.T0;
   const srv = LIVE_H.server(LM, mis, o.hunt ? { hunt: o.hunt } : undefined);
+  /* both sides share the engine's modules here: another build's rows stand only while the server fights */
+  if (o.apart) { const fight = srv.commit; srv.commit = (to) => { o.apart(true); try { return fight(to); } finally { o.apart(false); } }; }
   const OFF = 3000000;
   const entered = T0 - (o.travelMs ?? TRAVEL_MS);
   const viewer = o.viewer || mis[0].user;
@@ -799,6 +805,49 @@ async function nodeRules(M) {
     ok('LV-28', stale === 1, `the site was asked ${stale} time(s) whether a newer build is out, want once`);
     /* a tank that stands and fights moves in about 15 % of its frames (220/1500 live); a frozen hunt in none */
     ok('LV-28', frames > 0 && moving >= frames * 0.05, `the hunt stood still on screen after the fall-back: ${moving} of ${frames} frames moved`);
+  }
+
+  { // LV-46 A SERVER THAT FIGHTS OTHERWISE
+    const was = ['rat', 'slime', 'hive_wasp'].flatMap((id) => LIVE_H.rowsOf(LM, id, [LM.ENGINE_MONSTERS, LM.MONSTERS, M.MONSTERS])).map((m) => [m, m.atk]);
+    const apart = (on) => { for (const [m, atk] of was) m.atk = on ? Math.ceil(atk * 1.4) + 3 : atk; };
+    const SPAN = 150000;
+    let stale = 0, goneAt = null, prev = null, fast = 0, frames = 0, atStop = null;
+    const cs = await playLive(M, LM, book, [LIVE_H.memberOf(LM, 'a', 0, 'tank', 6)], SPAN, ({ s, f, T0, cs: c }) => {
+      if (goneAt === null && c.liveLink.failure !== null) { goneAt = s - T0; atStop = { ...c.liveLink.stats }; }
+      /* 25 s after the stop the clock is the server-paced one: from there nobody may be dragged */
+      const on = goneAt !== null && s >= T0 + goneAt + 25000;
+      const at = new Map(f.units.filter((d) => d.side === 'hero' || d.unit === c.liveLink.engine.selfUnit?.()).map((d) => [d.unit, d]));
+      if (f.hero) at.set('hero', f.hero);
+      if (on && prev) { frames++; for (const [u, d] of at) { const p = prev.get(u); if (p) fast = Math.max(fast, Math.hypot(d.x - p.x, d.y - p.y)); } }
+      prev = new Map([...at].map(([u, d]) => [u, { x: d.x, y: d.y }]));
+    }, { apart, onStale: () => stale++ });
+    const link = cs.liveLink;
+    console.log(`  LV-46 a server that fights otherwise: ${JSON.stringify(atStop)}, given up ${goneAt === null ? 'never' : Math.round(goneAt / 1000) + ' s in'} (${link.failure}), ${stale} version check(s); after it the hero's largest step in a frame ${fast.toFixed(2)} tiles over ${frames} frames`);
+    ok('LV-46', goneAt !== null && atStop.reseeds === 2, `the prediction was not given up at the third correction (${JSON.stringify(atStop || link.stats)})`);
+    ok('LV-46', stale === 1 && !link.engine.running(), `the site was asked ${stale} time(s) for a newer build, want once; running ${link.engine.running()}`);
+    ok('LV-46', frames > 1000 && fast > 0 && fast <= 0.5, `the server's own windows dragged the hero ${fast.toFixed(2)} tiles in one frame (${frames} frames)`);
+    /* corrections far apart are no other engine's: two, then four saves that agree, then one, and only the third within six stops it */
+    const { LiveLink } = await import(pathToFileURL(join(M.base, 'src/session/live-link.js')).href + V);
+    const t0 = LIVE_H.T0, srv = LIVE_H.server(LM, [LIVE_H.memberOf(LM, 'a', 0, 'tank', 6)]);
+    let clock = t0;
+    const l = new LiveLink({ timeline: M.TL.createTimeline({ delayMs: M.CFG.SESSION_CONFIG.liveDelayMs }), now: () => clock, emit: () => {} });
+    l.from({ hunt_live: srv.live('a'), hunt_server_now_ms: t0 });
+    const hpAt = M.WS.FIELDS.unit.findIndex(([k]) => k === 'hp'), seen = [];
+    for (let n = 1; n <= 9; n++) {
+      const at = t0 + n * 16000;
+      for (; clock < at; clock += 16) l.advance(clock);
+      const c = srv.commit(at);
+      if (n > 2 && n < 7) l.from({ hunt_check: c.check, hunt_server_now_ms: at });
+      else {
+        const enc = JSON.parse(srv.inst.world);
+        enc.u.find((u) => u[1] === 'hero')[hpAt] -= 1;
+        srv.inst.world = JSON.stringify(enc);
+        l.from({ hunt_live: srv.live('a'), hunt_server_now_ms: at });
+      }
+      for (let k = 0; k < 40; k++, clock += 16) l.advance(clock);
+      seen.push(l.failure === null ? l.stats.reseeds : 'off');
+    }
+    ok('LV-46', seen.join() === '1,2,2,2,2,2,3,4,off', 'saves that agreed were not counted (restarts by save: ' + seen.join() + ', want 1,2,2,2,2,2,3,4,off)');
   }
 
   { // LV-29 A TAB BACK FROM THE BACKGROUND CATCHES UP IN SLICES. A background tab's timers are throttled (a minute
@@ -2554,6 +2603,8 @@ const MUTANTS = [
   ['a held verdict that differs waits for the next poll (LV-32)', 'src/session/live-link.js', 'this.want = true; if (this._asked) this._asked(); }', 'this.want = true; }', /^LV-32: a held verdict/],
   ['a correction does not name what differed (LV-32)', 'src/session/live-link.js', "      if (v === 'diverged') this._noteDiff(i);\n", '', /^LV-32: the correction/],
   ['the kite compares a last-bit Math (LV-33)', 'src/core/hunt/roles.js', 'const fromMean = (x, y) => Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));', 'const fromMean = (x, y) => Math.hypot(x - cx, y - cy);', /^LV-33/],
+  ['a server that fights otherwise is corrected for ever (LV-46)', 'src/session/live-link.js', '.length >= OFF_SAVES; }', '.length >= Infinity; }', /^LV-46: the prediction was not/],
+  ['corrections are counted however far apart (LV-46)', 'src/session/live-link.js', '.slice(-OF_SAVES)', '', /^LV-46: saves that agreed/],
   ['a failed prediction keeps the live delay and asks again (LV-28)', 'src/session/live-link.js', '    if (why === null || this.failure !== null) return false;', '    if (true) return false;', /^LV-28: (the live view did not stop|after the fall-back)/],
   ['a failed prediction never asks for a newer build (LV-28)', 'src/session/live-link.js', "    if (this._stale) { try { this._stale(); }", "    if (false) { try { this._stale(); }", /^LV-28: the site was asked/],
   /* A tab back from the background catches up in slices, and lands the restart one task would have (LV-29). */

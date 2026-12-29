@@ -4,6 +4,7 @@
 // start, every checkEveryMs, on focus, when shown again, when back online, and on check(true): an answer that looks like a stale client's.
 // A PAGE NOBODY IS USING RELOADS ITSELF, once a version a tab: just opened, shown again after awayMs hidden, or not pressed for awayMs with no hunt on
 // screen. Never with words half typed, a hero being made or a window open (Chat always stands open: not counted). The hunt is the server's: none stops.
+// One the server left behind (check(true)): after unfitMs, hunt or not (Tyler 2026-12-29).
 // Otherwise one banner above the game: the line, Reload, and Later (until the next check). A reload first clears the caches and workers.
 
 import { BUILD } from '../build-info.js';
@@ -16,7 +17,7 @@ export const NEW_VERSION_COPY = Object.freeze({
   later: say('Later'),
 });
 
-export const NEW_VERSION_TIMING = Object.freeze({ checkEveryMs: 3 * 60 * 1000, forcedGapMs: 30 * 1000, awayMs: 10 * 60 * 1000 });
+export const NEW_VERSION_TIMING = Object.freeze({ checkEveryMs: 3 * 60 * 1000, forcedGapMs: 30 * 1000, awayMs: 10 * 60 * 1000, unfitMs: 60 * 1000 });
 const RELOADED_FOR = 'hr-new-version';   // the version this tab last reloaded itself for
 
 const TOUCHES = ['pointerdown', 'keydown', 'input', 'wheel'];
@@ -59,6 +60,7 @@ export function mountNewVersion(win, o = {}) {
   let lastForced = -Infinity;
   let inFlight = null;
   let dead = false;
+  let unfit = false;           // check(true) was asked
   let fresh = true;            // just opened or just back, not pressed since
   let lastTouch = -Infinity;
   let hiddenAt = null;
@@ -68,7 +70,7 @@ export function mountNewVersion(win, o = {}) {
   function mayReload(served) {
     try {
       if (win.location.hash) return false;
-      if (!fresh && (now() - lastTouch < NEW_VERSION_TIMING.awayMs || busy(doc, typed) || huntShown(doc))) return false;
+      if (!fresh && (now() - lastTouch < (unfit ? NEW_VERSION_TIMING.unfitMs : NEW_VERSION_TIMING.awayMs) || busy(doc, typed) || (!unfit && huntShown(doc)))) return false;
       const tab = win.HearthriseStorage.session;
       return tab.get(RELOADED_FOR) !== served && tab.set(RELOADED_FOR, served, { durable: true });
     } catch (e) { return false; }
@@ -120,6 +122,7 @@ export function mountNewVersion(win, o = {}) {
     check(forced) {
       if (dead) return Promise.resolve(false);
       if (forced) {
+        unfit = true;
         if (now() - lastForced < NEW_VERSION_TIMING.forcedGapMs) return inFlight || Promise.resolve(api.shown());
         lastForced = now();
       }

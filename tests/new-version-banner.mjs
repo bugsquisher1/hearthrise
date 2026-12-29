@@ -30,6 +30,8 @@
 //         Chat standing open and a number the page filled in are not that (Tyler 2026-12-25: they always were, so no tab ever updated on its return)
 //   NV-13 a page left on screen untouched for awayMs reloads itself in town, never with a hunt on screen or a window open; a return whose first
 //         check got no answer still updates on the next. tests/new-version-world.mjs asks the same of the real page.
+//   NV-14 a page the server has left behind (check(true)) reloads itself with a hunt on screen once untouched for unfitMs, never over a
+//         window or sooner, and an ordinary page never does (Tyler 2026-12-29: a hunt watched across a release jumped until Reload was pressed)
 //   NV-12 the running version is the PAGE's own `?v=`: new bytes handed to an old page do not hide it
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
@@ -275,6 +277,22 @@ async function rules(m) {
     p.serve('0.2.29'); fire(p.winL.online); await settle();
     return did(p) === 'reload' || 'a return with no network yet did ' + did(p) + ' once it was back';
   });
+  await t('NV-14', async () => {
+    const watched = async (ms, told, open) => {
+      let clock = 0;
+      const p = fakeWin({ served: '0.2.28', store: 'keeps' });
+      p.doc.querySelector = (q) => (/panel-world/.test(q) || (open && /hs-win/.test(q)) ? {} : null);
+      const w = start(p, () => clock); await settle();
+      fire(p.winL.pointerdown);
+      if (told) await w.check(true);   // the server's half is out, the page's is not yet
+      p.serve('0.2.29'); clock = ms;
+      await w.check(); await settle();
+      return did(p);
+    };
+    const idle = N.NEW_VERSION_TIMING.unfitMs;
+    const got = [await watched(idle, true), await watched(idle - 1, true), await watched(idle, true, true), await watched(idle, false)].join();
+    return got === 'reload,banner,banner,banner' || 'left behind with a hunt on screen, pressed a moment ago, with a window open, not left behind did ' + got;
+  });
   await t('NV-12', async () => {
     const old = await import(m.newVersionUrl + '?v=0.0.1&t=' + (++seq));
     const p = fakeWin({ served: B.BUILD.version });
@@ -304,8 +322,10 @@ const MUTANTS = [
   ['a long return loses what was half done', 'src/app/new-version.js', '&& !busy(doc, typed)) fresh = true;', ') fresh = true;'],
   ['a glance away counts as a return', 'src/app/new-version.js', 'now() - hiddenAt >= NEW_VERSION_TIMING.awayMs && ', ''],
   ['a number the page filled in counts as typed', 'src/app/new-version.js', 'typed.has(f) && ', ''],
-  ['a hunt on screen is reloaded away', 'src/app/new-version.js', ' || huntShown(doc)', ''],
-  ['an idle page with a window open reloads', 'src/app/new-version.js', ' || busy(doc, typed) || huntShown', ' || huntShown'],
+  ['a hunt on screen is reloaded away', 'src/app/new-version.js', ' || (!unfit && huntShown(doc))', ''],
+  ['a page left behind waits for Reload', 'src/app/new-version.js', '        unfit = true;\n', ''],
+  ['a page left behind reloads under a press', 'src/app/new-version.js', '(unfit ? NEW_VERSION_TIMING.unfitMs :', '(unfit ? 0 :'],
+  ['an idle page with a window open reloads', 'src/app/new-version.js', ' || busy(doc, typed) || (!unfit', ' || (!unfit'],
   ['a return with no answer yet is forgotten', 'src/app/new-version.js', "if (dead || !served) return false;", "if (dead || !served) { fresh = false; return false; }"],
   ['new bytes hide an old page', 'src/app/new-version.js', "new URL(import.meta.url).searchParams.get('v') || ", ''],
   ['boot never hands the check to the link', 'src/app/boot.js', 'stale: () => fresh.check(true) });', '});'],
@@ -316,7 +336,7 @@ async function main() {
   if (!mutate) {
     const clean = await rules(await load(ROOT));
     for (const f of clean) console.log('  ✗ ' + f);
-    console.log(clean.length ? 'new-version-banner: ' + clean.length + ' rule(s) RED' : 'new-version-banner: every rule holds (13 rules)');
+    console.log(clean.length ? 'new-version-banner: ' + clean.length + ' rule(s) RED' : 'new-version-banner: every rule holds (14 rules)');
     process.exit(clean.length ? 1 : 0);
   }
   const clean = await cleanControl(async () => rules(await load(ROOT)));

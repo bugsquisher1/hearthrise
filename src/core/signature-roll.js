@@ -115,15 +115,16 @@ export function signatureSeats(sg, ctx, present, ids, kind, world, trait) {
  * dial for that hero then (src/core/live-events.js; absent, 1). Pushes each piece onto the
  * swing's `found` and answers them.
  */
-export function rollSignatures(seats, kill, atMs, whole = 1, eventOf = null) {
+export function rollSignatures(seats, kill, atMs, whole = 1, eventOf = null, among = null) {
   if (!seats) return [];
   const sg = seats.sg, kind = seats.kind;
   const traitKeys = new Set(seats.finds ? seats.finds.slice(seats.mark).map((f) => f.key) : []);
-  const p = (sg.chance[kind] / seats.n) * (sg.hall ? 1 : whole);
   const out = [];
   for (const id of seats.by) {
     const m = seats.present[seats.ids.indexOf(id)];
     if (!m || traitKeys.has(m.key)) continue;
+    /* (two parties, two-parties.js: one in how many it is for this hero) */
+    const p = (sg.chance[kind] / (among && !sg.hall ? among(seats.by, id) : seats.n)) * (sg.hall ? 1 : whole);
     const rng = sg.rngOf(id), chance = eventOf ? p * eventOf(id) : p;
     for (const h of sg.homes[kind]) {
       if (!(rng.next() < chance * (h.often || 1))) continue;

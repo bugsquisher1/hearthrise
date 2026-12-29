@@ -32,13 +32,13 @@ import { goToNearest, leaderFor, standable } from './movement.js';
 import { rangeOf } from './shooters.js';
 import { isAlly, isPlaced } from './sides.js';
 import { hasEffect } from './status-effects.js';
-import { engaged, holderTank, looseOnAlly, roleOf } from './targeting.js';
+import { engaged, holderFor, looseOnAlly, roleOf } from './targeting.js';
 import { livingHeroesOf } from './unit-index.js';
 
 /** The hero `h`'s party gathers on (HE-1), or null: nobody stands in front, or it is `h` itself. */
 export function frontOf(inst, h) {
   if (isPlaced(h)) return null;
-  const k = holderTank(inst, h) || leaderFor(inst, h);
+  const k = holderFor(inst, h) || leaderFor(inst, h);
   return k && k.alive && k !== h && (roleOf(k).leads || rowOf(k) === 'front') ? k : null;
 }
 

@@ -67,6 +67,7 @@ import { signatureSwing, signatureSeats, rollSignatures } from './signature-roll
 import { coinLevelRatio, dangerOn } from './hunt/danger.js';
 import { winTeaches } from './attack-lore.js';
 import { noteTookPart, rollersOf } from './hunt/took-part.js';
+import { noteDealt, partsOf, splitParts } from './hunt/two-parties.js';
 import { makeEvent } from './hunt/events.js';
 import { trainingSwing } from './hunt/training.js';
 import { practiceOf } from './hunt/practice.js';
@@ -162,7 +163,11 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
   const gp = coinPm === null ? rolled : Math.round((rolled * coinPm) / 1000);
   /* The remainder's first seat moves with the kill: the dead monster's unit and the swing, both on the stored world, so
      any cut of the windows pays the same shares, and no die is drawn (the loot stream below stays where it was). */
-  const shares = splitEven(Math.max(0, gp), present.length, (Number(monId) || 0) + (Number(world.swing) || 0));
+  const turn = (Number(monId) || 0) + (Number(world.swing) || 0);
+  /* TWO PARTIES (two-parties.js): each party's part by the damage it dealt; every roll below reads it as `among`, one in how many */
+  const parts = partsOf(world, ids.map(unitIn(world)));
+  const shares = parts ? splitParts(Math.max(0, gp), ids, parts, turn) : splitEven(Math.max(0, gp), present.length, turn);
+  const among = amongOf(world);
   /* (on the scale each hero's share is paid by its own Level's gap, danger.js coinLevelRatio, as its Level XP is) */
   const owned = (id, n) => {
     const k = coinPm === null || !ctx.ground ? 1 : coinLevelRatio(ctx.ground, ctx.tier.step, (unitIn(world)(id) || {}).heroLv);
@@ -193,10 +198,10 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
       const by = ctx.personal ? rollersOf(ids, unitIn(world)) : ids;
       /* every hero at the kill's worn set, so a Rare's base fits the hero of the four whose seat its Trait is sized for (trait-roll.js fitWornFor) */
       const company = present.map((m) => m.worn);
-      by.forEach((id) => { const m = present[ids.indexOf(id)]; rollKillFor(ctx.traitDrops, m.key, id, by.length, ctx.traitDrops.rngOf(id), atMs, monId, m.worn, company, whole, finds(id)); });
+      by.forEach((id) => { const m = present[ids.indexOf(id)]; rollKillFor(ctx.traitDrops, m.key, id, among(by, id), ctx.traitDrops.rngOf(id), atMs, monId, m.worn, company, whole, finds(id)); });
     }
   }
-  const named = sig ? rollSignatures(sig, monId, atMs, whole, finds) : [];
+  const named = sig ? rollSignatures(sig, monId, atMs, whole, finds, among) : [];
   /* THE HEARTH MOLD (src/core/mold-roll.js; only when the server hands the window one): the same heroes, each on its own `m:<unit>` stream. One
      find a hero a kill, as a Signature: a hero whose kill already made a Rare or a Signature rolls none, and owes nothing for it. The find is a
      world event, so the monster that held it bursts into embers as it falls */
@@ -205,7 +210,7 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
     const had = new Set([...(ctx.traitDrops ? ctx.traitDrops.found.slice(before) : []), ...named].map((f) => f.key));
     by.forEach((id) => {
       const key = present[ids.indexOf(id)].key;
-      if (!had.has(key) && rollMoldFor(ctx.moldDrops, key, id, by.length, atMs, monId, whole) && typeof ctx.emit === 'function') ctx.emit(makeEvent('mold_found', atMs, { u: id, t: monId }));
+      if (!had.has(key) && rollMoldFor(ctx.moldDrops, key, id, among(by, id), atMs, monId, whole) && typeof ctx.emit === 'function') ctx.emit(makeEvent('mold_found', atMs, { u: id, t: monId }));
     });
   }
   /* (a world boss's poachers count for nothing: the hunt's kills are his falls, the server's points, world-boss.js) */
@@ -228,6 +233,15 @@ const riskFinds = (world) => (dangerOn(world) ? (RISKS[world.risk].findPm || 100
 
 /* A world's unit by id (the rewards' lookups of a kill's few heroes). */
 const unitIn = (world) => (id) => world.units.find((u) => u.id === id) || null;
+
+/* One in how many hero `id` rolls among the rollers `by`: how many they are, or, with two parties, one over its part (two-parties.js). */
+const amongOf = (world) => {
+  let last = null, parts = null;
+  return (by, id) => {
+    if (last !== by) { last = by; parts = partsOf(world, by.map(unitIn(world))); }
+    return parts ? 1 / parts[id] : by.length;
+  };
+};
 
 /* A kill's drop table, rolled once for the party on `lead`'s odds: commons round-robin, each rare to the party's rare roll. With personal
    loot (ctx.personal), each roller's own roll instead (payPersonal). */
@@ -275,6 +289,7 @@ function payPersonal(present, ids, row, ctx, world, atMs, monId) {
   if (!Array.isArray(row.drops) || !row.drops.length) return;
   const by = rollersOf(ids, unitIn(world));
   if (!by.length) return;
+  const among = amongOf(world);
   const depthPm = ctx.tier && Number.isFinite(ctx.tier.dropPm) ? ctx.tier.dropPm : undefined;
   const start = (Number(monId) || 0) + (Number(world.swing) || 0);
   const dealt = new Map(), rolled = [];
@@ -291,7 +306,7 @@ function payPersonal(present, ids, row, ctx, world, atMs, monId) {
     /* the roller's own odds: the depth's share of the table, its weakness and its drop buff, at 1 / (the rollers); and its own way (prize-fit.js
        lootShareOf, the server's worn set): a piece of another way draws its die and lands nothing (another weight's plain armor, at its share),
        passed to no other seat (12-targets 33) */
-    const own = { depthPm, dropMult: m.weakness(row).dropMult, dropBuff: m.bonus('dropRate'), featuredMult: findsOf(ctx, id, atMs, world), share: by.length };
+    const own = { depthPm, dropMult: m.weakness(row).dropMult, dropBuff: m.bonus('dropRate'), featuredMult: findsOf(ctx, id, atMs, world), share: among(by, id) };
     for (const ev of rollDropTable(rolled, own, ctx.lootRngOf(id), lootShareOf(m.worn)).events) giveDrop(m, id, ev, ctx, atMs);
   }
 }
@@ -367,6 +382,7 @@ export function rewardSwing(members, events, world, ctx) {
     const ev = events[i];
     /* WHO TOOK PART (took-part.js): the pull's marks, every act before this event read in order, so a kill reads the acts before it */
     noteTookPart(ev, members, unitOf, world);
+    if (ev.type === 'pull' || ev.type === 'dmg') noteDealt(ev, unitOf(ev.u), isMonster(unitOf(ev.t)), world);
     switch (ev.type) {
       case 'xp': {
         const m = members.get(ev.u);

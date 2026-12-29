@@ -16,6 +16,10 @@
 
 export const PARTY = Object.freeze({
   maxSize: 4,
+  /* TWO PARTIES IN ONE HUNT (src/core/hunt/two-parties.js): the most heroes one account brings, the most parties, and the grounds that take two */
+  accountMax: 4,
+  parties: 2,
+  twoPartyGrounds: Object.freeze(['bellstone_cut']),
   lootSplit: 'even_value',
   /* THE RARE ROLL (Tyler L8 2026-10-14): each eligible hero rolls 1..sides for a rare or a
      relic, the highest wins, ties re-roll (at most maxRounds rounds), a winner waits until

@@ -22,7 +22,7 @@ import { movable, pullOnto } from './drag.js';
 import { atRest, clearGoal, goToNearest, heroHolds, landable, occupancy, standable } from './movement.js';
 import { rangeOf } from './shooters.js';
 import { wasPulled } from './status-effects.js';
-import { engaged, holderTank, inRange, roleOf } from './targeting.js';
+import { engaged, holderFor, inRange, roleOf } from './targeting.js';
 
 /* the tiles beside a tank */
 const AROUND_TANK = 8;
@@ -34,7 +34,7 @@ export const CHALLENGE_GROUPS = 2;
 export function tankFor(inst, u) {
   const r = roleOf(u);
   if (!r || !(r.tank || r.leads)) return null;
-  const k = holderTank(inst, u);
+  const k = holderFor(inst, u);
   return k && k !== u ? k : null;
 }
 

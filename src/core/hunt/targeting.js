@@ -37,6 +37,7 @@ import { helpFor } from './help.js';
 import { queueOn } from './react-queue.js';
 import { hasEffect, isBare } from './status-effects.js';
 import { guardPmOf } from './boss-guard.js';
+import { twoParties } from './two-parties.js';
 
 /* holdMs: ms a Challenged monster stays on its challenger (no other Challenge takes it meanwhile).
    The Challenge's cooldown is the ability's own clock (abilities.js `cds`). leaderLast: the leader's last target (TG-04).
@@ -266,6 +267,30 @@ export function holderTank(inst, u) {
   return tanks[runs % tanks.length];
 }
 
+/**
+ * THE TANKS THAT HOLD NOW. One party: the lap's holding tank. TWO PARTIES (two-parties.js): the lap's holding tank and the first tank of the
+ * other party, each keeping its half of the pull. None with no tank.
+ */
+export function holdersOf(inst, u) {
+  const first = holderTank(inst, u);
+  if (!first || isPlaced(first) || !twoParties(inst.world)) return first ? [first] : [];
+  const other = turnTanks(inst).find((t) => t.acct && t.acct !== first.acct);
+  return other ? [first, other] : [first];
+}
+/** The holding tank hero `u` stands with: its own party's where two hold (holdersOf), else the lap's. */
+export function holderFor(inst, u) {
+  const all = holdersOf(inst, u);
+  return all.find((t) => t.acct === u.acct) || all[0] || null;
+}
+/* With two holders, what the Challenge of `k` may take off the other one: the nearest, until each has half (never one each way in turn). */
+function halfOff(inst, k, holders) {
+  if (holders.length < 2) return [];
+  const other = holders.find((h) => h !== k), all = engaged(inst, k);
+  const theirs = all.filter((m) => m.target === other.id), mine = all.filter((m) => m.target === k.id).length;
+  const n = Math.floor((theirs.length - mine) / 2);
+  return n < 1 ? [] : theirs.filter((m) => cheb(m, k) <= CHALLENGE.radius).sort((a, b) => dist2(a, k) - dist2(b, k) || a.id - b.id).slice(0, n);
+}
+
 /** The monsters a Challenge by tank `k` would take now (none when `k` is not a living tank). */
 export function challengeable(inst, k) {
   return inReachOf(inst, k);
@@ -274,18 +299,20 @@ export function challengeable(inst, k) {
     away then (monster-roles.js wanders: a Shooter, a Caster). The Challenge renews them, so what it holds never leaves for a moment and comes back.
     The Talents of v0.3.44 dropped the old Hold Fast, and one party's monsters turned 1,860 times an hour. A Stalker still breaks off halfway,
     and only the holding tank renews: what a second tank picked up goes to the holder when its hold ends. */
-export const renewable = (inst, k) => (!isTank(k) || !k.alive || holderTank(inst, k) !== k ? []
+export const renewable = (inst, k) => (!isTank(k) || !k.alive || !holdersOf(inst, k).includes(k) ? []
   : engaged(inst, k).filter((m) => m.target === k.id && m.holdMs > 0 && m.holdMs <= CHALLENGE.renewMs && CHALLENGE.radius >= cheb(m, k) && wanders(inst, m)));
 /* the monsters tank `k`'s Challenge reaches and may take by the one-holder rule */
 function inReachOf(inst, k) {
   if (!isTank(k) || !k.alive) return [];
-  const holds = holderTank(inst, k) === k;
+  const holders = holdersOf(inst, k), holds = holders.includes(k);
   /* a non-holder takes only what is on a hero that is not a tank */
   const onNonTank = (m) => { const t = unitById(inst, m.target); return !!t && isAlly(k, t) && !isTank(t); };
   /* the holding tank also takes what a hero that is no tank holds: what a leap or Pinning Throw pulled off a shooter is waiting for it. (A Stalker that broke
      off a Challenge halfway is held by nobody it is after: it has its time, as its role says.) */
   const lent = (m) => holds && onNonTank(m) && heldThere(m, unitById(inst, m.target));
-  return engaged(inst, k).filter((m) => m.target !== k.id && (!(m.holdMs > 0) || lent(m)) && cheb(m, k) <= CHALLENGE.radius && (holds || onNonTank(m)));
+  const two = holders.length > 1 && holds, half = two ? halfOff(inst, k, holders) : [];
+  return engaged(inst, k).filter((m) => m.target !== k.id && (half.includes(m)
+    || ((!(m.holdMs > 0) || lent(m)) && cheb(m, k) <= CHALLENGE.radius && (two ? onNonTank(m) : holds || onNonTank(m)))));
 }
 
 /**

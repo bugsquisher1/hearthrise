@@ -25,6 +25,7 @@
 // ============================================================
 
 import { DANGER, CLIMB, RISKS, PAY, scaleRowOf, GEAR_STEPS, HOLDER, payRefOf, DANGER_GROUNDS, DEPTHS, DEEP, DEEP_BLOWS, DEPTH_LIMIT, depthLimitOk } from '../../data/danger.js';
+import { PARTY } from '../../data/party.js';
 import { MONSTER_FORMULA } from '../../data/monster-roles.js';
 import { holderTank } from './targeting.js';
 import { WAGE, powSquare } from '../../data/wage.js';
@@ -137,10 +138,10 @@ function formulaPull(ground, s, heroes, dial) {
   if (!fg || fg.monsters !== 'formula' || !Number.isInteger(fg.refLevel)) return dial;
   if (fg.onePull) return { ...dial, whole: 1, pull: [1, 1, 1, 1], hpPm: 1000 * powStep(1 + DANGER.powerStep, s), dmgPm: 1000 * powStep(1 + DANGER.powerStep, s) };
   const nf = formulaBasePull(fg, heroes);
-  const pull = pullAt(nf, s);
+  const pull = pullAt(nf, s, pullMaxFor(heroes));
   const each = 1000 * powStep(1 + DANGER.powerStep, s) * (nf / pull);
   /* (the drop table already reads this pull over its own at the reference, so it owes the reference's whole monster and no other) */
-  dial.dropPm = dropPmAt(ground, s, nf) * wholePullPay(ground, refOf(ground), heroes);
+  dial.dropPm = dropPmAt(ground, s, heroes > REF_HEROES ? formulaBasePull(fg, REF_HEROES) : nf) * wholePullPay(ground, refOf(ground), heroes);
   const whole = wholePullPay(ground, s, heroes);
   dial.coinPm *= whole;
   return { ...dial, whole, pull: [pull, pull, pull, pull], hpPm: each, dmgPm: each };
@@ -165,7 +166,7 @@ export const REF_HEROES = 4;
     MONSTER_FORMULA.encounterPerHero, and it grows by DANGER.pullStep a step from there like every pull (04 section 8: "an encounter grows
     with the party", so a lone hero and a four have the same time budget). */
 export function formulaBasePull(g, heroes) {
-  const n = Math.max(1, Math.min(REF_HEROES, Number.isInteger(heroes) && heroes > 0 ? heroes : REF_HEROES));
+  const n = Math.max(1, Math.min(REF_HEROES * PARTY.parties, Number.isInteger(heroes) && heroes > 0 ? heroes : REF_HEROES));
   return (n * MONSTER_FORMULA.encounterPerHero) / powStep(1 + DANGER.pullStep, formulaStepOf(g));
 }
 /** THE STEP A FORMULA GROUND'S REFERENCE MONSTERS STAND AT (lane/monster-roles-ford-wings, 2026-11-23): DANGER_GROUNDS `formulaStep`, else
@@ -175,7 +176,9 @@ export function formulaBasePull(g, heroes) {
     80 steps under the formula's anchor, so held at one step every stance there paid under the pay floor (Careful over Steady) */
 export const formulaStepOf = (g) => (g && Number.isInteger(g.formulaStep) ? g.formulaStep : g.refStep);
 /* the pull's size at step s from an as-built mean n0 (the dial's own rounding and box) */
-const pullAt = (n0, s) => Math.max(1, Math.min(DANGER.pullMax, Math.round(n0 * powStep(1 + DANGER.pullStep, s))));
+const pullAt = (n0, s, max = DANGER.pullMax) => Math.max(1, Math.min(max, Math.round(n0 * powStep(1 + DANGER.pullStep, s))));
+/* ...and its most monsters: DANGER.pullMax for a company of up to four, as many more a head past it (two parties, two-parties.js) */
+const pullMaxFor = (heroes) => (heroes > REF_HEROES ? Math.round((DANGER.pullMax * Math.min(heroes, REF_HEROES * PARTY.parties)) / REF_HEROES) : DANGER.pullMax);
 /* THE PAY'S REFERENCE: the row's refStep, where the ground's reference company HOLDS (the band rule, tools/new-ground.mjs), the step its
    kill rate (refKillsHead) and its coin level were measured at, so a kill there pays the hours table exactly. A formula ground whose
    monsters stand elsewhere names that anchor apart (formulaStep, formulaStepOf); the depth reading's middle is refHeld ?? refStep

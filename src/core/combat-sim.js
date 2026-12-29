@@ -52,9 +52,11 @@ import { makeEvent, trackStep } from './hunt/events.js';
 import { newHuntWorld, joinHero, leaveHero, heroAtLevel } from './hunt-spawn.js';
 import { pullLeader, holdPick } from './hunt/pull-cycle.js';
 import { settingsOf, nearTankOf } from './hunt/roles.js';
+import { acctOf } from './hunt/two-parties.js';
 import { accountHook } from './hunt/xp-share.js';
 import { rewardSwing } from './hunt-rewards.js';
 import { BOSS_CALLS } from '../data/boss-calls.js';
+import { PARTY } from '../data/party.js';
 import { roomOf } from './hunt/boss-room.js';
 import { roomFallOf } from './hunt/room-fall.js';
 import { trainOf, trainingReads, trainingTick, TRAINING_SLOTS } from './hunt/training.js';
@@ -126,6 +128,7 @@ export function syncUnit(u, m, roles, atMs, roundPm) {
   u.acc = snap.acc; u.maxHit = snap.maxHit; u.def = snap.def;
   /* THE LEVEL, for the party's level share (xp-share.js) and nothing else: a level gained mid-window counts from the next kill, never persisted, like `mit`. */
   u.heroLv = snap.level;
+  u.acct = acctOf(m.key);   // whose hero it is (two-parties.js), never persisted either
   /* THE ARMOUR (ruling K7, mitigation.js): the member's gear values at every boundary, never persisted, so a decoded world gets them back here before any blow; each blow prices them against its attacker. */
   u.armour = snap.armour || null;
   /* THE GEAR PART and THE SKILL PARTS (src/core/hunt/amount.js: the ratings and the reading under the entry, on the Danger scale only), the same: never persisted. */
@@ -206,8 +209,9 @@ const CASCADE = Object.freeze(['party_member_died', 'party_member_left']);
 function cascadeFrom(m, why, members, own, at) {
   if (!why || CASCADE.includes(why) || LEAVES_ALONE.includes(why) || m.hs.kicked === true) return;
   const rule = ENDS_ALONE.includes(why) ? 'fallTogether' : 'leaveTogether';
+  const two = members.filter((o) => !o.left || o === m).length > PARTY.accountMax;   // TWO PARTIES (two-parties.js): one going home never ends the other's hunt
   for (const o of members) {
-    if (o === m || o.left || o.hs.died || o.hs.partyEnd || (own && own.has(o))) continue;
+    if (o === m || o.left || o.hs.died || o.hs.partyEnd || (own && own.has(o)) || (two && acctOf(o.key) !== acctOf(m.key))) continue;
     if (o.unitId === null && !(o.hs.nextSwingAtMs <= at)) continue;
     if (o.hero && o.hero[rule] === true) o.hs.partyEnd = why === 'died' ? 'died' : 'left';
   }

@@ -44,6 +44,7 @@ import { underFloorSharePm } from '../../data/hunt-grounds.js';
 import { skillLevelFromXp, charLevelFromXp } from '../xp.js';
 import { makeEvent } from './events.js';
 import { isEnemy, isHero } from './sides.js';
+import { partsOf } from './two-parties.js';
 import { dangerOn, levelShareXp, partyPayOf, wholePullPay, killWeight, heroCount } from './danger.js';
 
 export const PERSISTED = Object.freeze({ unit: Object.freeze([]), world: Object.freeze([['xpGroup', 'json']]), pack: Object.freeze([]) });
@@ -91,7 +92,7 @@ const xpOf = (kill) => {
 function splitKillXp(xp, heroes, sc, ground, xpPm = 1000, world = null, boss = false) {
   const out = {};
   if (!heroes.length || xp <= 0) return out;
-  if (world && dangerOn(world)) return depthSplit(heroes, sc, ground, world.danger, heroCount(world), boss);
+  if (world && dangerOn(world)) return depthSplit(heroes, sc, ground, world.danger, heroCount(world), boss, partsOf(world, heroes));
   /* A RUN GROUND (the Burning Tower, a Catacomb wing) pays by the one pay rule at its floor (tower.js towerShareXp): each hero its own Level's
      share at the floor's gap, the kill shared evenly. No party table and no class mix (04 section 7: the party's edge is the floors it reaches). */
   const run = ground ? runRulesOf(ground.id) : null;
@@ -114,19 +115,19 @@ function splitKillXp(xp, heroes, sc, ground, xpPm = 1000, world = null, boss = f
    party of two or more paid PAY.partyPay of its share (danger.js partyPayOf; 12-targets 31), and a company under four its share of the four's
    pull (danger.js wholePullPay, by the heroes its pull was sized to, `company`: the fallen too). A boss that walks a ground pays by its Health
    and the rest of that ground a little under (danger.js killWeight). */
-function depthSplit(heroes, sc, ground, step, company, boss) {
+function depthSplit(heroes, sc, ground, step, company, boss, parts) {
   const whole = wholePullPay(ground, step, company) * killWeight(ground, boss);
-  return shareSplit(heroes, sc, (h) => levelShareXp(h.heroLv, step, ground) * whole, partyPayOf(heroes.length, accountsOf(sc, heroes)));
+  return shareSplit(heroes, sc, (h) => levelShareXp(h.heroLv, step, ground) * whole, partyPayOf(heroes.length, accountsOf(sc, heroes)), parts);
 }
 /* THE TOWER'S SPLIT: the same, at the floor the kill fell on (tower.js towerShareXp), with no party pay (its edge is the floors it reaches). */
 function towerSplit(heroes, sc, run, floor) {
   return shareSplit(heroes, sc, (h) => towerShareXp(h.heroLv, floor, run), 1);
 }
 /* `raw` the even share, before the party's pay and the multiplier both; `ev` the multiplier's part alone, as on the tier path */
-function shareSplit(heroes, sc, shareOf, party) {
+function shareSplit(heroes, sc, shareOf, party, parts = null) {
   const out = {};
   for (const h of heroes) {
-    const even = shareOf(h) / heroes.length, plain = party === 1 ? even : even * party;
+    const even = parts ? shareOf(h) * parts[h.id] : shareOf(h) / heroes.length, plain = party === 1 ? even : even * party;
     const paid = plain * multOf(sc, h);
     const amount = Math.floor(paid + 1e-9), base = Math.floor(plain + 1e-9);
     out[h.id] = { xp: amount, raw: Math.floor(even + 1e-9), ev: paid === plain ? 0 : Math.max(0, amount - base) };

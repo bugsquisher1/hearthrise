@@ -46,7 +46,7 @@ export function bandOf(row) {
  */
 export function effectiveDropChance(row, mods) {
   const m = mods || {};
-  const share = Number.isInteger(m.share) && m.share > 1 ? m.share : 1;
+  const share = Number.isFinite(m.share) && m.share > 1 ? m.share : 1;
   return share === 1 ? wholeDropChance(row, m) : wholeDropChance(row, m) / share;
 }
 

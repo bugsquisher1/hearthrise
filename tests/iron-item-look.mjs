@@ -74,6 +74,22 @@ const CARD = () => { const c = document.querySelector('.hw-tip.is-on'); return c
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
+    /* a WORN Rare's Trait has its name on a line of its own over the effect, in the Rare's color (the bag's Rare names it beside the heading, below) */
+    if (runs('IL-3')) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); const base = e.equipment.boots;
+        e.pieces.pieces.push(Object.assign({}, e.pieces.pieces[0], { id: RARE.slice(0, -1) + '7', base, slot: 'boots', il: 10, sell: 900, traits: [{ id: 'floodmark', rank: 1 }], worn: { slot: 0, equip_slot: 'boots' } })); } });
+      if (up && await openBag(page)) await go(page, B + '.hw-doll [data-slot="boots"]');
+      const r = up ? await page.evaluate((b) => {
+        const p = document.querySelector(b + '.it-trait.is-named'), n = p && p.querySelector('b'), name = document.querySelector(b + '.it-name > b'); if (!n || !name) return null;
+        const g = document.createRange(); g.selectNodeContents(p.lastChild);
+        return { under: g.getBoundingClientRect().top >= n.getBoundingClientRect().bottom - 1, trait: getComputedStyle(n).color, rare: getComputedStyle(name).color, plain: getComputedStyle(p).color };
+      }, B) : null;
+      await shot(page, 'item-worn-rare');
+      if (!r) fails.push('IL-3 CONTROL: no worn Rare with a Trait is open');
+      else if (!r.under) fails.push('IL-3 a worn Trait\'s effect stands on its name\'s line');
+      else if (r.trait !== r.rare || r.trait === r.plain) fails.push('IL-3 a worn Trait\'s name is ' + r.trait + ', the Rare ' + r.rare);
+      await ctx.close();
+    }
     for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
       if (!runs('IL-1', 'IL-2', 'IL-3', 'IL-4', 'IL-5', 'IL-23')) break;
       const at = ' at ' + viewport.width + 'x' + viewport.height, tag = 'item-' + viewport.width + '-';

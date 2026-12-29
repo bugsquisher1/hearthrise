@@ -116,6 +116,19 @@ export function waitsOnSweep(cmd, guard = guardFileOf(cmd), { open = OPEN, night
   return !!guard && !isProtected(guard, open) && !buys.includes(norm(guard)) && (PROOF_FLAG.test(inner) || Object.hasOwn(nights, runKey(inner)));
 }
 
+/* THE OLD INTERFACE'S LOOK TESTS (Tyler, 2026-12-29: "get rid of the old ui"). A computer draws the new one alone; a phone and a tablet still draw
+   these windows, so every one of the tests goes on running by day. Nobody changes the old windows now, and their planted faults were about 500 of
+   the night's machine-minutes: one of these proofs runs when something it reads changed (the look before a release asks it), never every night.
+   They go with the old windows, once a phone has the new ones. */
+export const OLD_LOOK = Object.freeze([
+  'alpha-windows-frame', 'alpha-windows-hunts', 'alpha-windows-return', 'alpha-windows-storage', 'boss-call-window', 'catacombs-window',
+  'character-window', 'death-popup', 'device-px', 'faction-window', 'field-contrast', 'hud-reachable', 'hunt-screen', 'live-events-window',
+  'party-ui', 'preset-names', 'question-rows', 'say-why', 'tally-window', 'top-bar', 'tower-window', 'town-walk', 'wiki-window', 'window-camera',
+  'window-doors', 'window-focus'
+].map((n) => `tests/${n}.mjs`));
+/** Is this a proof the nightly leaves to the look before a release? Pure. */
+export const restsAtNight = (cmd, guard = guardFileOf(cmd), old = OLD_LOOK) => !!guard && old.includes(norm(guard)) && PROOF_FLAG.test(unwrapGate(cmd));
+
 const norm = (p) => p.replace(/\\/g, '/').replace(/^\.\//, '');
 export const isProtected = (guard, open = OPEN) => !Object.hasOwn(open, norm(guard));
 

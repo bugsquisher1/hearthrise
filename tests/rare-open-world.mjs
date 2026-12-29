@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/rare-open-world.mjs — RARES OPENED BY HAND, PLAYED: THE REAL GAME UNDER ?ui=iron, NO PRODUCTION.
+// site-ui: today (each page picks its interface by itself)
 //
 //   node tests/rare-open-world.mjs [--shots DIR] [--viewport 1366x768]     exit 0 green, 1 red, 2 harness
 //

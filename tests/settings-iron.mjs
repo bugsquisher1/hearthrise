@@ -24,8 +24,8 @@
 //   ST-16 the classic window on a phone has the same two: Show in Discord turns off with the server's answer, and an account links and unlinks
 //   ST-15 the Discord section: only where the server knows it; the switch moves with the answer; a linking code shows once asked for and goes
 //         when the account is linked, when the page is left, and when the server says no
-//   ST-14 the team's switch and the player's own: turned on for everyone (status.json `ui`), a computer that never picked opens the new interface at
-//         once; Interface Style takes it to today's and back; turned off for everyone, a page in play is today's within a check, and says nothing of a choice
+//   ST-14 the team's switch and the player's own: turned on for everyone (status.json `ui`), a computer opens the new interface at once,
+//         whatever it picked before, and is offered no other; turned off for everyone, a page in play is today's within a check, and says nothing of a choice
 //   ST-7  the switch off: the live window as it was, and the new sheet and body never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
@@ -499,20 +499,35 @@ async function checks(overrides, shots, opts) {
       const drawn = (v) => wait(page, (x) => (document.documentElement.getAttribute('data-ui') || '') === x && !!document.querySelector('main.game canvas'), v, 20000);
       if (!up || await skin() !== 'iron') fails.push('ST-14 turned on for everyone, a first visit draws ' + JSON.stringify(await skin()));
       else {
-        if (await openSettings(page)) { await cat(page, 'display'); if (await page.$eval(PICK, (e) => e.value) !== 'iron') fails.push('ST-14 Interface Style does not read New'); await shot(page, 'settings-style'); await page.selectOption(PICK, 'off'); }
-        if (!(await drawn(''))) fails.push('ST-14 Classic did not bring back today\'s interface: ' + JSON.stringify(await skin()));
-        else if (!(await openWin(page, 'Escape', 'settings')) || !(await page.$(PICK + ':visible')) || await page.$eval(PICK, (e) => e.value) !== 'off') fails.push('ST-14 today\'s Settings has no way to the new interface');
-        else {
-          await shot(page, 'settings-style-classic');
-          await page.selectOption(PICK, 'iron');
-          if (!(await drawn('iron'))) fails.push('ST-14 New did not bring the new interface back');
-        }
+        if (!(await openSettings(page))) fails.push('ST-14 Settings did not open');
+        else { await cat(page, 'display'); if (await page.$(PICK)) fails.push('ST-14 a computer is offered the old interface'); await shot(page, 'settings-style'); }
+        await page.evaluate(() => { localStorage.setItem('hr-ui-skin', 'off'); }); await page.reload();
+        if (!(await drawn('iron'))) fails.push('ST-14 a computer that went back to the old interface stays on it: ' + JSON.stringify(await skin()));
         said = 'off';
         await page.evaluate(() => { window.__later = 40000; window.dispatchEvent(new Event('focus')); });
         if (!(await drawn(''))) fails.push('ST-14 turned off for everyone, an open page still draws the new interface');
         else if (await openWin(page, 'Escape', 'settings') && await page.$(PICK + ':visible')) fails.push('ST-14 turned off for everyone, Settings still offers it');
       }
       if (errors.length) fails.push('ST-14 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+
+    /* a tablet keeps today's, may take the new one, and may go back */
+    if (runs('ST-14')) {
+      const { ctx, page, errors, up } = await open({ viewport: { width: 1180, height: 820 }, touch: true, mutateEnv: town, before: (pg) => pg.route('**/status.json*', (r) => r.fulfill({ contentType: 'application/json', body: '{"ui":"iron"}' })) });
+      const PICK = W + '[data-sid="ui.style"]';
+      const drawn = (v) => wait(page, (x) => (document.documentElement.getAttribute('data-ui') || '') === x && !!document.querySelector('main.game canvas'), v, 20000);
+      if (!up || !(await drawn(''))) fails.push('ST-14 a tablet that never picked does not draw today\'s interface');
+      else if (!(await openWin(page, 'Escape', 'settings')) || !(await page.$(PICK + ':visible'))) fails.push('ST-14 a tablet\'s Settings has no way to the new interface');
+      else {
+        await page.selectOption(PICK, 'iron');
+        if (!(await drawn('iron'))) fails.push('ST-14 New did not bring a tablet the new interface');
+        else {
+          if (await openSettings(page)) { await cat(page, 'display'); await page.selectOption(PICK, 'off'); }
+          if (!(await drawn(''))) fails.push('ST-14 Classic did not bring a tablet back to today\'s interface');
+        }
+      }
+      if (errors.length) fails.push('ST-14 console errors on a tablet: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
 
@@ -547,6 +562,8 @@ const MUTANTS = [
   ['ST-13 a refusal is not told', 'src/shell/windows/settings-iron/privacy.js', "a.ok ? '' : refusalWords(a.error, a.verb)", "''"],
   ['ST-14 a first visit is drawn before the team is heard', 'src/app/site-notice.js', 'if (!waitsForTeam(win)) { start(site); return; }', 'start(site); if (win) return;'],
   ['ST-14 the page in play never hears the team', 'src/app/site-notice.js', '{ heard: (text) => { heard = true; heardTeam(win, uiOf(text)); } }', '{ heard: (text) => { heard = true; if (!win.document.querySelector("main.game")) heardTeam(win, uiOf(text)); } }'],
+  ['ST-14 a computer that went back to the old interface stays on it', 'src/render/ui-skin.js', "return pick === 'off' && asks(win, COMPUTER_QUERY) ? '' : pick;", 'return pick;'],
+  ['ST-14 a computer is offered the old interface', 'src/render/ui-style.js', '!asks(win, COMPUTER_QUERY) && ', ''],
   ['ST-14 a pick is read and never kept', 'src/shell/settings-model.js', "  if (b.store === 'style') return setStyle(ctx.doc.defaultView, value);\n", ''],
   ['ST-7 the new Settings is drawn for everyone', 'src/shell/windows/settings.js', 'if (ctx && uiIron(ctx.doc)) return', 'if (ctx) return'],
 ];

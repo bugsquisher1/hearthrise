@@ -13,6 +13,7 @@
 // The server's rules are mutation-proven in tests/boss-trials-server.mjs.
 // mutant-anchors: none, a walk of the real game
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (each page picks its interface by itself)
 // ci-step: in-page-63 | Boss Trials, played - a try, its score and board, the fight to watch, on a hunt
 // ci-run: node tests/boss-trials-world.mjs
 import { resolve } from 'node:path';

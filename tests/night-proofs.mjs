@@ -12,6 +12,7 @@
 //   NP-SRC      a change of the game alone runs no proof
 //   NP-OPEN     a look, wording or balance test's proof waits, edited or not; a test nobody listed is protected
 //   NP-OWN      a release that is its own sweep leaves the look, wording and balance proofs to the night, and nothing else; a screen a player buys on stays
+//   NP-REST     the nightly leaves out the old interface's look proofs, and nothing else; a sweep by hand proves them
 //   NP-NIGHT    a listed plain run waits, and runs when its own protected test was edited
 //   NP-BLIND    a diff that cannot be read runs every protected proof
 //   NP-RED      a protected proof the last nightly went red on runs again, in full
@@ -95,7 +96,13 @@ function arms({ N, M, HI }) {
     const night = M.decideMode({ ...GH, GITHUB_EVENT_NAME: 'schedule', GITHUB_REF_NAME: 'main' });
     const waits = M.registeredGated(YML).filter((c) => !runs(c, own)); const files = [...new Set(waits.map(guardFileOf))];
     return own.full === true && waits.length > 20 && files.every((g) => Object.hasOwn(N.OPEN, g)) && !files.some((g) => MONEY.includes(g) || N.BUYS.includes(g))
-      && N.BUYS.every((g) => runs(proof(g), own) && Object.hasOwn(N.OPEN, g)) && runs(proof(GOLD), own) && runs(utc, own) && runs(`node ${LOOK}`, own) && !runs(proof(LOOK), own) && waits.every((c) => runs(c, night));
+      && N.BUYS.every((g) => runs(proof(g), own) && Object.hasOwn(N.OPEN, g)) && runs(proof(GOLD), own) && runs(utc, own) && runs(`node ${LOOK}`, own) && !runs(proof(LOOK), own) && waits.every((c) => runs(c, night) || N.restsAtNight(c));
+  });
+  arm('NP-REST', 'the nightly leaves out the proofs of the old interface\'s look tests and no other; each still plays plain, and a sweep asked for by hand proves them', () => {
+    const night = M.decideMode({ ...GH, GITHUB_EVENT_NAME: 'schedule', GITHUB_REF_NAME: 'main' }), hand = M.decideMode({ ...GH, GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF_NAME: 'main' });
+    const rest = M.registeredGated(YML).filter((c) => !runs(c, night)); const files = new Set(rest.map(guardFileOf));
+    return rest.length > 20 && rest.every((c) => isProofCommand(unwrapGate(c)) && runs(c, hand)) && N.OLD_LOOK.every((g) => runs(`node ${g}`, night) && Object.hasOwn(N.OPEN, g) && !N.BUYS.includes(g)
+      && /^\/\/ site-ui: today\b/m.test(readFileSync(join(ROOT, g), 'utf8'))) && [...files].every((g) => N.OLD_LOOK.includes(g));
   });
   arm('NP-NIGHT', 'a listed plain run waits by day, and runs when its own test was edited, but for the balance test', () => nights.every((c) => !runs(`${G}${c}`, files('src/a.js', GOLD)))
     && runs(utc, files('tests/utc-midnight-replay.mjs')) && !runs(`${G}${nights[0]}`, files('tests/lineup-v4.mjs')));
@@ -133,7 +140,7 @@ function arms({ N, M, HI }) {
       { GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF_NAME: 'lane', HR_MUTANT_GATE_RANGE: `${A}..${B}` }];
     const all = [{ GITHUB_EVENT_NAME: 'schedule', GITHUB_REF_NAME: 'main' }, { GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF_NAME: 'main' }, { GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF_NAME: 'lane', HR_MUTANT_GATE_RANGE: 'full' }, { ...PUSH, GITHUB_ACTIONS: '' }];
     return day.every((e) => how(e) === 'protected') && all.every((e) => how(e) === false && M.decideMode({ ...GH, ...e }).full)
-      && [proof(LOOK), utc, proof(GOLD)].every((c) => runs(c, M.decideMode({ ...GH, ...all[0] })));
+      && [proof('tests/iron-top.mjs'), utc, proof(GOLD)].every((c) => runs(c, M.decideMode({ ...GH, ...all[0] })));
   });
   arm('NP-FRAME', 'an edit of smoke.yml, package.json or the gate starts no full sweep', () => {
     const p = files(WF, 'package.json', '.github/actions/x/action.yml', GT);
@@ -205,6 +212,9 @@ const stepOf = (g) => STEPS.find((s) => s.cmds.includes(proofOf(g)))?.name;
 const MUTANTS = [
   ['NP-OWN', 'a release that proves everything proves the look too', GT, 'if (plan.full && plan.release && waitsOnSweep(cmd, guard))', 'if (false)'],
   ['NP-OWN', 'the nightly leaves them out as well', GT, 'if (plan.full && plan.release && waitsOnSweep(cmd, guard))', 'if (plan.full && waitsOnSweep(cmd, guard))'],
+  ['NP-REST', 'the nightly rests every look proof', GT, 'plan.nightly && restsAtNight(cmd, guard)', 'plan.nightly && waitsOnSweep(cmd, guard)'],
+  ['NP-REST', 'a sweep by hand rests them too', GT, 'plan.full && plan.nightly && restsAtNight', 'plan.full && restsAtNight'],
+  ['NP-REST', 'their plain runs rest as well', NP, 'old.includes(norm(guard)) && PROOF_FLAG.test(unwrapGate(cmd))', 'old.includes(norm(guard))'],
   ['NP-OWN', 'every proof waits', NP, '!isProtected(guard, open) && !buys', '!buys'],
   ['NP-OWN', 'a buying screen waits', NP, ' && !buys.includes(norm(guard))', ''],
   ['NP-PLAIN', 'a plain run nobody listed waits for the night', NP, 'if (!proof && !Object.hasOwn(nights, key)) return', 'if (false) return'],

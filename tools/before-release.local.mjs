@@ -343,11 +343,16 @@ async function main(argv) {
 }
 
 // ── --remote and --measure: gh, by its REST calls alone ────────────────────
-const ghApi = (args) => {
-  const r = spawnSync(process.env.HR_GH || 'gh', ['api', ...args], { encoding: 'utf8', maxBuffer: 1e9 });
+/* A log holds colors. GitHub's own gh prints one only when told it may, and an older gh knows no such flag: asked again with it (52419900649 read no
+   log at all, so it started over from the last full run). */
+export const COLORS = '--allow-escape-sequences';
+export function ghApi(args, spawn = spawnSync) {
+  const ask = (a) => spawn(process.env.HR_GH || 'gh', ['api', ...a], { encoding: 'utf8', maxBuffer: 1e9 });
+  let r = ask(args);
+  if (r.status !== 0 && (r.stderr || '').includes(COLORS)) r = ask([...args, COLORS]);
   if (r.status !== 0) throw new Error(`gh api ${args[0]}: ${(r.stderr || r.error?.message || '').trim().split('\n')[0]}`);
   return r.stdout;
-};
+}
 function remote(base) {
   const branch = git(ROOT, ['rev-parse', '--abbrev-ref', 'HEAD']);
   const head = git(ROOT, ['rev-parse', 'HEAD']);
@@ -541,6 +546,7 @@ async function selftest() {
         [lim.over.map((r) => r.job).join() === 'full' && lim.near.map((r) => r.job).join() === 'close', 'a job that took its whole limit is red and one near it is named, and work moved out of it counts'],
         [live.exit === 0 && live.wait.length === 1 && live.left.length === 1 && impl.verdictOf([{ status: 2, cmd: 'node tests/live-hash-drift.mjs' }]).exit === 1, 'the live-hash list is red as expected: said, owed, not counted'],
         [impl.machinesFor([{ s: 60 }]) === MACHINES.least && impl.machinesFor(many(60, 600)) > 5 && impl.machinesFor(many(9000, 600)) === MACHINES.most && impl.machinesFor([{ s: 1e7 }]) === MACHINES.least, 'as many machines as the work needs, within bounds'],
+        [impl.ghApi(['x/logs'], (c, a) => (a.includes(COLORS) ? { status: 0, stdout: 'log' } : { status: 1, stderr: `pass ${COLORS} to output it` })) === 'log', 'a log with colors in it is read all the same'],
         [impl.minutesFor(many(12, 600), 3, () => ({ kind: 'db', weight: 1 })) === impl.minutesFor(many(12, 600), 3) * 1.5 && impl.minutesFor(many(2, 600), 3, () => ({ kind: 'plain', weight: Infinity })) === 20, 'two database tests at once, not three, and what needs the machine to itself is counted alone'],
         [impl.tookOfLook(machines('timed'), (id) => logs[id])['node tests/a.mjs'] === 90 && impl.leftIn(logs.timed).left.length === 0 && JSON.stringify(impl.tookIn([{ cmd: 'a', s: 5, ms: 9000 }, { cmd: 'b', s: 5, ms: 9000, timedOut: true }, { cmd: 'c', s: 50, ms: 9000, timedOut: true }, { cmd: 'd', notRun: true }])) === '{"a":9,"b":18}', 'a look says what each check took'],
         [impl.mixed([1, 2, 3, 4, 5, 6], 3).join() === '1,2,6,3,4,5', 'with room for all, the longest start among the first'],
@@ -555,7 +561,7 @@ async function selftest() {
         [s['node tests/a.mjs'] === 10 && s['node tests/b.mjs'] === 10 && s['node tests/a.mjs --mutate'] === 60, 'a log gives a proof its own seconds, and two plain runs before it half each'],
       ];
     };
-    const real = { judgedRuns, minutesFor, tookIn, leftIn, tookOfLook, leftOfLook, leftOfSweep, startAt, nearLimits, machinesFor, mixed, planOf, shardOf, fitsIn, slotClone, play, verdictOf, secondsIn, tidy, needsFor };
+    const real = { ghApi, judgedRuns, minutesFor, tookIn, leftIn, tookOfLook, leftOfLook, leftOfSweep, startAt, nearLimits, machinesFor, mixed, planOf, shardOf, fitsIn, slotClone, play, verdictOf, secondsIn, tidy, needsFor };
     for (const [c, m] of await checks(real, 'real')) ok(c, m);
     const wf = readFileSync(join(ROOT, '.github', 'workflows', 'lane-tests.yml'), 'utf8');
     ok(wf.includes(`if: \${{ matrix.machine == ${SPECIAL.pg17} }}`) && wf.includes(`matrix.machine == ${SPECIAL.node26} && '26' || '20'`), 'lane-tests.yml gives those two machines PostgreSQL 17 and Node 26');
@@ -572,6 +578,7 @@ async function selftest() {
       ['a green look hides the full run\'s reds', { startAt: (r, o) => startAt(r.filter((x) => x.kind === 'look' || !r.some((y) => y.kind === 'look' && y.sha === x.sha)), o) }],
       ['every release run is a full sweep', { judgedRuns: (o) => judgedRuns({ ...o, nightJobs: { has: () => true } }) }],
       ['a job at its limit passes', { nearLimits: (...a) => ({ ...nearLimits(...a), over: [] }) }],
+      ['a log with colors is given up on', { ghApi: () => '' }],
       ['always two machines', { machinesFor: () => 2 }],
       ['three database tests at once are counted on', { minutesFor: (p, j) => minutesFor(p, j, () => ({ kind: 'plain', weight: 1 })) }],
       ['a look keeps its times to itself', { tookOfLook: () => ({}) }],

@@ -65,8 +65,8 @@ function cropsOf(heroes) {
   return { n: ready.length, item: ready.length && CROPS[ready[0].crop] ? CROPS[ready[0].crop].prod : null };
 }
 
-/* the Premium daily reward, pictured by its own item; First Steps says one thing at a time */
-const dailyReady = (cs) => { const d = dailyOf(cs, serverNowOf(cs)); return d && d.ready && !(questsOf(cs) || {}).step ? { n: 1, item: d.gives[0].item } : { n: 0 }; };
+/* the Premium daily reward, one of several to choose, so no one item pictures it; First Steps says one thing at a time */
+const dailyReady = (cs) => { const d = dailyOf(cs, serverNowOf(cs)); return d && d.ready && !(questsOf(cs) || {}).step ? { n: 1 } : { n: 0 }; };
 
 /* a finished quest; during First Steps the card itself holds the Claim */
 const questsOwed = (cs) => { const q = questsOf(cs); return { n: q && !q.step ? q.open.filter(claimHere).length : 0 }; };

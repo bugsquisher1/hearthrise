@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-jcj7kl, 2026-12-29). Turns the Premium daily reward on: hr_feature_switches 'daily_reward' off to everyone, one row (Tyler, 2026-12-29: yes to turning it on, then the pick of Feed the Hearth). ORDER: right after 3593-daily-rewards.sql. EDGE: none."
+}

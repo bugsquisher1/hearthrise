@@ -953,7 +953,7 @@
   "account_daily_rewards": {
    "class": "restore_only",
    "wiped_at_cutover": false,
-   "note": "PLAYER VALUE GUARD (3593-daily-rewards.sql): which Premium daily rewards an account was paid, one row a reward and at most one a day. Written only by hr_daily_claim (append-only); server-only, RLS on, no client grant. A rebuild returns it EMPTY: every account would start the list of 28 again, today's reward included. Restore it with the heroes.",
+   "note": "PLAYER VALUE GUARD (3593-daily-rewards.sql): which Premium daily rewards an account was paid, one row a reward and at most one a day. Written only by hr_daily_claim (append-only); server-only, RLS on, no client grant. A rebuild returns it EMPTY: every account would start the week again, today's reward included. Restore it with the heroes.",
    "replay": 0
   },
   "account_farm": {
@@ -1871,8 +1871,8 @@
   },
   "hr_daily_rewards": {
    "class": "seeded",
-   "note": "What each place of the Premium daily reward pays (src/data/daily-rewards.js), seeded by 3593-daily-rewards.sql; tests/daily-reward.mjs DR-1 holds them equal.",
-   "replay": 124
+   "note": "What each day of the Premium daily reward offers, a row a choice and Level step (src/data/daily-rewards.js), seeded by 3593-daily-rewards.sql; tests/daily-reward.mjs DR-1 holds them equal.",
+   "replay": 93
   },
   "hr_danger_grounds": {
    "class": "seeded",

@@ -1,13 +1,10 @@
-// src/data/text/daily.js — THE PREMIUM DAILY REWARD IN WORDS (src/shell/windows/daily.js), read by t('daily.<key>'). {n} / {of} the reward's place in the list; {time} until the next.
+// src/data/text/daily.js — THE PREMIUM DAILY REWARD IN WORDS (src/shell/windows/daily.js), read by t('daily.<key>'). {n} the day of the week it falls on, 1 to 7.
 export const DAILY_TEXT = Object.freeze({
-  place: 'Reward {n} / {of}',
-  place_tip: 'Missed days do not skip rewards. The list restarts after the last one.',
-  weapon: '12h Training Weapon',
-  choose: 'Choose a Training Weapon',
-  claim: 'Claim',
-  claiming: 'Claiming…',
+  day: 'Day {n}',
+  choose: 'Choose a Reward',
+  light: 'Light the Fire',
+  lighting: 'Lighting…',
   claimed: 'Claimed',
   next: 'Next Reward',
   storage: 'Goes to Storage During a Hunt',
-  all: 'All Rewards',
 });

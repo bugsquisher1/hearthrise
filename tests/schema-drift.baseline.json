@@ -5959,6 +5959,7 @@
    "account_daily_rewards.day date NOT NULL",
    "account_daily_rewards.item_id text NOT NULL",
    "account_daily_rewards.n integer NOT NULL",
+   "account_daily_rewards.pick text NOT NULL",
    "account_daily_rewards.qty integer NOT NULL",
    "account_daily_rewards.slot smallint NOT NULL",
    "account_daily_rewards.user_id uuid NOT NULL",

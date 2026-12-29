@@ -46,7 +46,7 @@ async function pure(base) {
     must(read === want.join() && got.every((x) => x.gains.every((g) => g.name && !/undefined|null|\{/.test(g.name))), 'CS-1 ' + w + ' ' + r.id + ' at Level ' + L + ' reads ' + read + ', the game places ' + want.join());
   }
   const w0 = WEAPONS[0], r0 = roadsOf(w0)[0], hand = O.nextPoints(view(talentsAt(20, w0, [handBuild(w0, { [r0.id]: 2 })]), w0)), gives = [];
-  for (let k = 21; gives.length < 3; k++) { const a = C.pointsAt(k - 1), b = C.pointsAt(k); if (b.road > a.road) gives.push(k + ':tree'); else if (b.hearth > a.hearth) gives.push(k + ':hearth'); }
+  for (let k = 21; k < 40; k++) { const a = C.pointsAt(k - 1), b = C.pointsAt(k), kind = b.road > a.road ? 'tree' : b.hearth > a.hearth ? 'hearth' : ''; if (kind && !gives.some((x) => x.endsWith(':' + kind))) gives.push(k + ':' + kind); }   // each kind once: the same line twice says nothing
   must(hand.map((x) => x.level + ':' + (/Hearth/.test(x.gains[0].name) ? 'hearth' : 'tree')).join() === gives.join(), 'CS-1 by hand the next points read ' + JSON.stringify(hand) + ', the Levels give ' + gives.join());
 
   /* CS-2 */
@@ -119,6 +119,7 @@ const MUTANTS = [
   ['CS-1 a Level late', T, 'const next = autoSpend(b, L), gains', 'const next = autoSpend(b, L - 1), gains'],
   ['CS-1 The Hearth is forgotten', T, 'for (const h of HEARTH) if (', 'for (const h of HEARTH) if (false && '],
   ['CS-1 by hand every Level gives a tree point', T, 'is.road > was.road ? (', 'is.road >= was.road ? ('],
+  ['CS-1 by hand the same point is said twice', T, '!out.some((x) => x.gains[0].name === name)', 'true'],
   ['CS-2 a Vow left to the player is not said', T, 'return ROAD_RULES.vowByHand.includes(own.follow) &&', 'return false &&'],
   ['CS-2 said with none waiting', T, 'if (road + hearth <= 0) return null;', ''],
   ['CS-2 points by hand are a tab away', 'src/shell/windows/talents/presses.js', "if (w && w.why === 'hand') sc.side = 'talent';", ''],

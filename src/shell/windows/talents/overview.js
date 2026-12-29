@@ -5,7 +5,7 @@
 //
 //   overviewOf(v)     the parts, in order
 //   nextPoints(v, n)  the next `n` Levels that give a point: [{ level, gains: [{ name, lines, cost }] }]. What Auto-Allocate will take is asked of the
-//                     rule the server places points by (core/roads.js autoSpend); by hand, only where the point goes
+//                     rule the server places points by (core/roads.js autoSpend); by hand, only where the point goes, each kind once
 //   newVow(v)         the Vow Auto-Allocate took and the player has not answered, or null. Keep is display state (residue `vowSeen`); Change is a reset
 //   waitOf(v)         why points stand unspent: { why: 'vow' | 'hand' | 'weapon', id?, road, hearth }, or null
 // Parts beside panel.js's: { p: 'next', level, gains }, and an 'act' with a second press before it (`also`). Nothing here sends an intent.
@@ -55,7 +55,8 @@ export function nextPoints(v, n = AHEAD) {
       continue;
     }
     const was = pointsAt(L - 1), is = pointsAt(L), to = is.road > was.road ? (hand ? weaponName(hand) : t('roads.trees')) : is.hearth > was.hearth ? t('roads.hearth') : '';
-    if (to) out.push({ level: L, gains: [{ name: to + ', ' + t('roads.points_n', { count: 1 }), lines: [], cost: [] }] });
+    const name = to && to + ', ' + t('roads.points_n', { count: 1 });
+    if (name && !out.some((x) => x.gains[0].name === name)) out.push({ level: L, gains: [{ name, lines: [], cost: [] }] });   // placed by hand: the next Level of each kind of point, once
   }
   return out;
 }

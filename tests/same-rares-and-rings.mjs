@@ -80,7 +80,7 @@ async function pure(base) {
   const few = world({ left: 2 }); few.sc.piece = id(1); await few.press('it-sell');
   must(allOf(few.html()) === 2, 'SR-1 with two sales left today All is ' + allOf(few.html()));
   /* SR-3 */
-  const put = world(); put.sc.piece = id(1);
+  const put = world(); put.sc.piece = id(1); await put.press('it-rest');   // Deposit stands under More (Tyler 2026-12-28)
   must(words(put.html()).includes('Deposit All (4)'), 'SR-3 the presses of four of one Rare: ' + words(put.html()).join());
   await put.press('it-store');
   must(put.sent.length === 1 && put.sent[0][0] === 'hr_piece_store' && put.sent[0][1].length === 4, 'SR-3 Deposit sent ' + JSON.stringify(put.sent));

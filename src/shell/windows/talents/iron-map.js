@@ -22,7 +22,7 @@ import { EXPERTISE, FAVORED, HEARTH, ROAD_RULES, STEPS } from '../../../data/roa
 import { draw } from '../character/iron-parts.js';
 import { artReady, hearthFire, iconOf, pieceUrl } from './iron-art.js';
 import { PLACE, ROAD_X, STAT_X, UP, rankY, stoneOf } from './iron-stone.js';
-import { changesOf, deepRoads, eachRank, forParty, FULL, fxKey, fxName, fxSays, fxShort, hasShort, goodOf, atLimit, keepsBoth, lockOf, mainRoad, opensNext, opensRank, pickName, ranksOn, roadOf, roadsOf, roadsOpen, saysAll,
+import { changesOf, deepRoads, eachRank, forParty, FULL, fxKey, fxName, fxSays, fxShort, hasShort, goodOf, heldBack, atLimit, keepsBoth, lockOf, mainRoad, opensNext, opensRank, pickName, ranksOn, roadOf, roadsOf, roadsOpen, saysAll,
   share, signed, stateOf, stepName, stepsOn, toneOf, totalsOf, weaponName, skillOf } from './reading.js';
 import { abilitySays } from '../../ability-says.js';
 import { abilityName } from '../../widgets/bits.js';
@@ -87,7 +87,9 @@ function roadHtml(ctx, sc, v, book, r, i) {
 function upperHtml(v, book) {
   const deep = deepRoads(v.b), two = roadsOpen(v) > 1, tip = book.add('upper', { name: t('roads.upper'), sub: t(two ? 'roads.two_roads_type' : 'roads.one_road_type'), rows: [[t('roads.points_range', { from: 1, to: ROAD_RULES.half }), t('roads.every_road')],
     [t('roads.points_range', { from: ROAD_RULES.half + 1, to: FULL }), t(two ? 'roads.two_roads' : 'roads.one_road')], [t('roads.chosen'), deep.map((id) => roadOf(id).n).join(', ') || '\u2013'], [t('roads.second_road'), t('roads.level', { level: ROAD_RULES.secondRoadLevel })]] })['data-ic-tip'];
-  return [[ROAD_X[0], t('roads.upper')], [ROAD_X[1], t(two ? 'roads.two_roads' : 'roads.one_road')]].map(([x, words]) => '<span class="itl-upper"' + put({ left: x + 29, width: ROAD_X[1] - ROAD_X[0] - 58, top: PLACE.base - 189 }) + ' data-ic-tip="' + tip + '"><i></i>' + esc(words) + '<i></i></span>').join('');
+  /* every other Talent Tree stands shut: what opens it, beside the ones it means */
+  const shut = roadsOf(v.weapon).map((r) => heldBack(v, r.id)), held = shut.some(Boolean), sides = held ? [shut[0] || !shut[2] ? 0 : null, shut[2] ? 1 : null].filter((i) => i !== null) : [];
+  return (held ? sides.map((i) => [ROAD_X[i], t('roads.requires_reset')]) : [[ROAD_X[0], t('roads.upper')], [ROAD_X[1], t(two ? 'roads.two_roads' : 'roads.one_road')]]).map(([x, words]) => '<span class="itl-upper"' + put({ left: x + 29, width: ROAD_X[1] - ROAD_X[0] - 58, top: PLACE.base - 189 }) + ' data-ic-tip="' + tip + '"><i></i>' + esc(words) + '<i></i></span>').join('');
 }
 
 // ── THE HEARTH'S ATTRIBUTES ─────────────────────────────────────────────
@@ -120,12 +122,18 @@ function attributesHtml(ctx, sc, v, book) {
 }
 
 // ── THE BUILD ADDED UP ──────────────────────────────────────────────────
-/* what this build is about first, then what every build has: ten rows at most, the rest under Active Bonuses. A row the picked talent would change
+/* what this build is about first, then what every build has: ten rows at most, the rest under All Bonuses. A row the picked talent would change
    shows both numbers */
 const BASE = Object.freeze(['dealt', 'crit', 'taken', 'hp', 'heal', 'mana']), ROWS = 10;
 /** Does a name stand on two lines beside its number (and what that becomes)? Then one row fewer fits over the fire (tests/talents-iron.mjs TI-1). */
 export const twoLines = (name, now, next = '') => name.length + now.length + (next ? next.length + 1 : 0) > 24;
+/* while no talent is picked the numbers stand in Overview: here, only which Talent Tree the points follow */
+function standsHtml(v) {
+  const main = v.b.follow || mainRoad(v.b), r = main ? roadOf(main) : null, own = v.weapon === v.tl.hand, auto = own && !!v.b.follow, line = (k, x, tone = '') => '<div class="itl-line"><span>' + esc(k) + '</span><b' + (tone ? ' class="is-' + tone + '"' : '') + '>' + esc(x) + '</b></div>';
+  return '<h4>' + esc(r ? r.n : t('roads.no_road')) + '</h4><p>' + esc(r ? r.focus : weaponName(v.weapon)) + '</p>' + (auto ? line(t('roads.tree'), t('roads.following'), 'gain') : '') + (own ? line(t('roads.new_points'), t(auto ? 'roads.automatic' : 'roads.manual')) : '');
+}
 function summaryHtml(v, sc, book) {
+  if (sc.side !== 'talent' && !v.plan && !v.isHearth) return standsHtml(v);
   const S = totalsOf(v.b), p = pressOf(v, sc), next = p && (!p.block || p.block.why === 'points') ? changesOf(v.b, p.build) : [], to = new Map(next.map((c) => [c.key, c.to])), bp = (k) => (S.has(k) ? S.get(k).bp : 0);
   const deep = deepRoads(v.b), main = mainRoad(v.b), r = main ? roadOf(main) : null, rank = new Set(r ? r.rank.concat(stepsOn(v.b, main) === FULL ? r.vow.fx.concat(r.vow.cost) : []).map(fxKey) : []);
   const mine = (k) => S.has(k) && S.get(k).src.some(([, , from]) => !/^(hearth|expertise):/.test(from)), weight = (k) => (to.has(k) ? 1e6 : 0) + (rank.has(k) ? 1e5 : 0) + (mine(k) ? 5e4 : 0) + Math.abs(bp(k)) * (forParty(k) ? 3 : 1);
@@ -200,7 +208,7 @@ function pointsHtml(map, v, sc, book) {
   const own = { road: Math.max(0, v.tl.points.road - spentRoad(v.own)), hearth: Math.max(0, v.tl.points.hearth - spentHearth(v.own)) };
   text(box.querySelector('b'), whole(v.plan ? used : n));
   text(box.querySelector('span'), v.plan ? t('roads.planned') : t(v.isHearth ? 'roads.hearth_points' : 'roads.road_points', { count: n }));
-  attr(box, 'data-ic-tip', book.add('hearth', { name: t('roads.great_hearth'), sub: t('roads.level', { level: v.now }), rows: [[t('roads.road_available'), whole(own.road)], [t('roads.hearth_available'), whole(own.hearth)], [t('roads.next_road'), next('road')], [t('roads.next_hearth'), next('hearth')]] })['data-ic-tip']);
+  attr(box, 'data-ic-tip', book.add('hearth', { name: t('roads.great_hearth'), sub: t('roads.level', { level: v.now }), rows: [[t('roads.trees'), t('roads.points_n', { count: own.road })], [t('roads.hearth'), t('roads.points_n', { count: own.hearth })], [t('roads.next_road'), next('road')], [t('roads.next_hearth'), next('hearth')]] })['data-ic-tip']);
   cls(box, 'is-spent', !!sc.pulse);
 }
 

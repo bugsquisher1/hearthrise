@@ -1,6 +1,6 @@
 // src/data/text/pt-BR/carry.js — src/data/text/carry.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const CARRY = {
-  lead: 'Traços: {traits}',
+  lead: { one: 'Mantém o Traço e destrói o item antigo', other: 'Mantém os dois Traços e destrói o item antigo' },
   lead_none: 'Nenhum Item Pode Receber {traits}',
   lead_done: 'Traços transferidos para {base}: {traits}.',
   none_help: 'Requer um item do mesmo espaço, sem Traço e de categoria igual ou superior, na bolsa ou no Depósito.',
@@ -14,6 +14,10 @@ export const CARRY = {
   rank_up_aria: 'Grau {rank} de 3, antes era {from}',
   onto: 'Item de Destino',
   pick: 'Selecione um Item',
+  next_item: 'Próxima Melhoria',
+  next_item_v: '{item}, Nível {level}',
+  other_weapons: 'Outros Tipos de Arma ({n})',
+  other_types: 'Outros Tipos de Armadura ({n})',
   row_parts: 'Partes Insuficientes',
   row_gold: 'Ouro Insuficiente',
   cant: { one: '1 Item Incompatível', other: '{count} Itens Incompatíveis' },
@@ -24,7 +28,7 @@ export const CARRY = {
   parts_have: '({have} na bolsa)',
   work: 'Trabalho',
   work_left: '(restam {left} hoje)',
-  pay: 'Transferir — {gold}',
+  pay: 'Transferir Traço — {gold}',
   ask: 'Esta ação destruirá {name}. Pressione novamente para confirmar.',
   asking: 'Carregando preço…',
   short_parts: { one: 'Falta 1 parte.', other: 'Faltam {count} partes.' },

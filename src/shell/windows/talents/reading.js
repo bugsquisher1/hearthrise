@@ -127,6 +127,7 @@ export function whyWords(v, block, n, id) {
 export function lockOf(v, id, k) {
   const n = stepsOn(v.b, id);
   if (k < n) return '';
+  if (k >= ROAD_RULES.half && heldBack(v, id)) return t('roads.requires_reset');   // what ends it, before the steps under it
   const r = reach(v, id, k);
   if (!r.block) return '';
   return r.block.why !== 'points' ? whyWords(v, r.block, r.n, id) : k > n ? t('roads.requires', { what: stepName(id, k - 1) }) : '';

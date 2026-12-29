@@ -164,7 +164,7 @@ export const BOOK_TEXT = Object.freeze({
   use_bench: 'Workstation Material',
   use_house: 'House Material',
   use_temper: 'Tempering Material',
-  use_carry: 'Trait Carry Over Material',
+  use_carry: 'Move Trait Material',
   use_fuel: 'Hearth Fuel',
   use_rare_fuel: 'Rare Hearth Fuel',
   use_food: 'Food',
@@ -230,7 +230,7 @@ export const BOOK_TEXT = Object.freeze({
   always_on: 'Always on {item}, Rank {rank}',
   reroll: 'Reroll Trait',
   /* moving a Trait: the first step, by the new Inventory's own press; the rest is wiki.js carry_p2 to carry_p4 */
-  carry_p1: 'In the Inventory, select Carry Over Trait on a Rare that is not equipped. Then choose an item for the same slot that has no Trait, from the bag or Storage. It must be the same tier or higher.',
+  carry_p1: 'In the Inventory, select Move Trait on a Rare that is not equipped. Then choose an item for the same slot that has no Trait, from the bag or Storage. It must be the same tier or higher.',
 
   /* THE CHRONICLE */
   chapter_n: 'Chapter {n}',
@@ -376,7 +376,7 @@ export const BOOK_TEXT = Object.freeze({
   word_hunting_block: 'Extra Hunting Time',
   word_tally: 'Hunting Tasks',
   word_monster_kind: 'Creature Roles',
-  word_carry_over: 'Carry Over Trait',
+  word_carry_over: 'Move Trait',
   word_slot_order: 'Action Order',
   word_town_work: 'Work',
   tip_depth: 'How far into a hunting ground the party has pushed. Creatures grow stronger and give more XP at each Depth.',

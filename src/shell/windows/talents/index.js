@@ -4,10 +4,10 @@
 // six stops of the picked one, from its first ranks to its Vow, or the Hearth's six attributes, beside the picked talent. One Road at a time: all
 // eighteen stops at once were more words than a phone can be read at. Facts a hero can choose without stand under Details.
 //
-//   Sword 14 | The Hearth 12 | All Weapons                         Road Points 2   Hearth Points 1
+//   Sword 14 | The Hearth 12 | All Weapons                         Talent Trees 2   The Hearth 1
 //   ( Duel 4 / 12   Crosswind      Blood Debt )                    ( the picked talent and its press,
 //   (  Ranks 1-3    Long Reach     Ranks 4-6 ... Vow )               or the panel a press of the foot opened )
-//   Auto-Allocate Points: Duel   Reset Talents   Saved Builds   Build Planner
+//   Auto-Allocate Points: Duel   Reset Talents   Builds
 //
 // Loaded with its own sheet (styles/roads.css) by the window's door (../talents.js) the first time it opens. renderBody / patchBody / actBody are the
 // door's three calls.   reading.js  one reading of the server's build     panel.js, pops.js  what each panel says     presses.js  what each press sends
@@ -22,6 +22,7 @@ import { EXPERTISE, FAVORED, HEARTH, ROAD_RULES, STEPS } from '../../../data/roa
 import { buildOf } from '../../../session/talent-sections.js';
 import { nameKey } from '../../inline-name.js';
 import { bonusesOf, panelOf, pickOf, rankSel, roadSel, settle, stepSel } from './panel.js';
+import { overviewOf } from './overview.js';
 import { footOf, popOf } from './pops.js';
 import { actTalents, askOnce, openTalents, scratchOf } from './presses.js';
 import { bigIn, FULL, fxKey, isPick, keepsBoth, pickName, ranksOn, roadsOf, share, signed, stepsOn, toneOf, totalsOf, viewOf, weaponName } from './reading.js';
@@ -42,7 +43,7 @@ function topHtml(v, sc) {
   const own = v.tl.hand, on = (w) => (v.plan && w === v.weapon ? v.b : buildOf(v.tl, w)), left = v.left;
   return '<div class="hw-tabs" role="tablist">' + [own, v.weapon !== own ? v.weapon : null].filter(Boolean).map((w) => tab(weaponName(w), spentRoad(on(w)), !v.isHearth && w === v.weapon, 'tl-view', { 'data-view': w })).join('')
     + tab(t('roads.hearth'), spentHearth(v.b), v.isHearth, 'tl-view', { 'data-view': 'hearth' }) + tab(t('roads.all_weapons'), 0, sc.pop === 'weapons', 'tl-pop', { 'data-pop': 'weapons' }) + '</div>'
-    + '<p class="rw-left"><span>' + esc(t('roads.road_points', { count: left.road })) + '</span> <b>' + whole(left.road) + '</b><span>' + esc(t('roads.hearth_points', { count: left.hearth })) + '</span> <b>' + whole(left.hearth) + '</b></p>';
+    + '<p class="rw-left"><span>' + esc(t('roads.trees')) + '</span> <b>' + whole(left.road) + '</b><span>' + esc(t('roads.hearth')) + '</span> <b>' + whole(left.hearth) + '</b></p>';
 }
 
 // ── THE ROADS: six stops each ───────────────────────────────────────────
@@ -85,10 +86,11 @@ const DRAW = {
   gap: () => '',
   none: (p) => '<p class="hs-note">' + esc(p.text) + '</p>',
   row: (p) => line(p.label, p.value, p.tone),
+  next: (p) => p.gains.map((g, i) => line(i ? '' : p.level, g.name) + g.lines.map((l) => '<p class="rw-fx">' + esc(l) + '</p>').join('') + g.cost.map((l) => '<p class="rw-fx is-loss">' + esc(l) + '</p>').join('')).join(''),
   change: (p) => '<p class="hw-row"><span>' + esc(p.label) + '</span><b>' + esc(p.from) + ' › <em class="is-' + (p.good ? 'gain' : 'loss') + '">' + esc(p.to) + '</em></b></p>',
   option: (p) => '<button type="button" class="rw-option' + (p.learn ? ' is-open' : '') + (p.on ? ' is-sel' : '') + '" data-hs-act="tl-option" data-pick="' + esc(p.id) + '" aria-pressed="' + p.on + '"' + (p.off ? ' disabled' : '') + '><b>' + esc(p.name) + (p.badge ? '<small>' + esc(p.badge) + '</small>' : '') + '</b>' + p.lines.map((l) => '<span>' + esc(l) + '</span>').join('') + '</button>',
   skill: (p) => '<p class="rw-fx"><b>' + esc(p.name) + '</b>' + (p.badge ? ' <small>' + esc(p.badge) + '</small>' : '') + '<br>' + esc(p.text) + '</p>',
-  act: (p) => '<div class="rw-act"><p>' + esc(p.why) + (p.bold ? ' <b>' + esc(p.bold) + '</b>' : '') + (p.left ? '<span>' + esc(p.left) + '</span>' : '') + '</p>' + (p.choice === 'open' ? '' : press(p.label, p.act, p)) + '</div>',
+  act: (p) => '<div class="rw-act"><p>' + esc(p.why) + (p.bold ? ' <b>' + esc(p.bold) + '</b>' : '') + (p.left ? '<span>' + esc(p.left) + '</span>' : '') + '</p>' + (p.choice === 'open' ? '' : [p.also, p].filter(Boolean).map((b) => press(b.label, b.act, b)).join('')) + '</div>',
   choice: (p) => '<button type="button" class="rw-option' + (p.on ? ' is-sel' : '') + '" data-hs-act="' + p.act + '"' + attrsOf(p.attrs) + ' aria-pressed="' + !!p.on + '"' + (p.off ? ' disabled' : '') + '><b>' + esc(p.name) + (p.value ? '<small>' + esc(p.value) + '</small>' : '') + '</b><span class="rw-two">' + esc(p.small) + (p.under ? '<small>' + esc(p.under) + '</small>' : '') + '</span>'
     + (p.facts || []).map(([k, x, tone]) => '<span>' + (k ? esc(k) + ' ' : '') + '<em class="is-' + tone + '">' + esc(x) + '</em></span>').join('') + '</button>',
   more: (p) => '<details class="hs-more rw-more"><summary class="hh-tool is-link">' + esc(t('controls.details')) + '</summary><div class="rw-more-in">' + partsHtml(p.rows) + '</div></details>',
@@ -102,8 +104,8 @@ const partsHtml = (all) => { const parts = all.filter((p) => !p.wide), rest = pa
 function sideHtml(v, sc, now) {
   const p = popOf(v, sc, now);
   if (p) return '<div class="rw-head"><h3>' + esc(p.title) + '</h3>' + (p.sub ? '<small>' + esc(p.sub) + '</small>' : '') + '</div><div class="rw-body">' + partsHtml(p.parts) + '</div>' + (p.acts.length ? '<div class="rw-acts">' + p.acts.map((b) => press(b.label, b.act, b)).join('') + '</div>' : '');
-  const all = sc.side === 'bonuses', parts = all ? bonusesOf(v) : panelOf(v, sc), acts = parts.filter((x) => x.p === 'act');
-  return '<div class="hw-tabs" role="tablist">' + [['talent', 'roads.tab_talent'], ['bonuses', 'roads.tab_bonuses']].map(([id, key]) => tab(t(key), 0, sc.side === id, 'tl-side', { 'data-side': id })).join('') + '</div><div class="rw-body' + (parts.some((x) => x.p === 'option') ? ' is-choice' : '') + '">' + partsHtml(parts.filter((x) => x.p !== 'act')) + '</div>' + (acts.length ? '<div class="rw-deeds">' + partsHtml(acts) + '</div>' : '');
+  const parts = sc.side === 'over' ? overviewOf(v) : sc.side === 'bonuses' ? bonusesOf(v) : panelOf(v, sc), acts = sc.side === 'over' ? [] : parts.filter((x) => x.p === 'act');   // Overview's presses scroll with what they answer
+  return '<div class="hw-tabs" role="tablist">' + [['over', 'roads.tab_over'], ['bonuses', 'roads.tab_bonuses']].map(([id, key]) => tab(t(key), 0, sc.side === id, 'tl-side', { 'data-side': id })).join('') + '</div><div class="rw-body' + (parts.some((x) => x.p === 'option') ? ' is-choice' : '') + '">' + partsHtml(parts.filter((x) => !acts.includes(x))) + '</div>' + (acts.length ? '<div class="rw-deeds">' + partsHtml(acts) + '</div>' : '');
 }
 
 // ── THE FOOT ────────────────────────────────────────────────────────────
@@ -112,7 +114,7 @@ function footHtml(v, sc) {
   if (f.plan) {
     return '<p class="rw-plan"><b>' + esc(t('roads.planner')) + '</b> <span>' + esc(t('roads.required_level')) + '</span> <b>' + whole(f.needs) + '</b></p>' + says + press(t('roads.clear'), 'tl-clear', { off: f.empty || f.busy }) + press(t('roads.cancel'), 'tl-unplan') + press(t('roads.save_build'), 'tl-plan-save', { primary: true, off: f.empty || f.busy });
   }
-  return pop('auto', t('roads.auto') + ': ' + f.road, f.busy) + pop('reset', t('roads.reset'), !f.reset || f.busy) + says + pop('saved', t('roads.saved')) + press(t('roads.planner'), 'tl-planner', { off: f.busy });
+  return pop('auto', t('roads.auto') + ': ' + f.road, f.busy) + pop('reset', t('roads.reset'), !f.reset || f.busy) + says + pop('saved', t('roads.builds'));
 }
 
 /** Paint everything from the server's section. */

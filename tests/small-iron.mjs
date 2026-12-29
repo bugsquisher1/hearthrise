@@ -360,14 +360,14 @@ async function shareRules(open, shot, fails) {
     if (!held[0] || held[1] !== held[2] || !/Copy failed\. Code selected\./.test(await q.words())) fails.push('SM-6 a refused Copy leaves ' + JSON.stringify(held) + ' and says ' + JSON.stringify(await q.words('.sm-ps-say')));
     await fill(q.page, 'plan-share', '.sm-ps-paste', TREE);
     await q.act('ps-read');
-    if (await row() !== 'Talents Saves to Saved Builds | None | ' + POINTS + ' points Above Hero Level') fails.push('SM-6 a code\'s talents read ' + JSON.stringify(await row()));
+    if (await row() !== 'Talents Saves to Builds | None | ' + POINTS + ' points Above Hero Level') fails.push('SM-6 a code\'s talents read ' + JSON.stringify(await row()));
     await shot(q.page, 'small-share-talents');
     const n = q.s.calls.length;
     await q.act('ps-use');
     await q.page.waitForTimeout(900);
     const went = q.s.calls.slice(n).filter((c) => /talent/.test(c.name));
     if (went.length !== 1 || went[0].name !== 'hr_talent_build_save' || went[0].body.p_weapon !== 'shield' || JSON.stringify(went[0].body.p_build.steps) !== JSON.stringify(BUILD.steps)) fails.push('SM-6 Apply Plan on talents sent ' + JSON.stringify(went.map((c) => [c.name, c.body])).slice(0, 300));
-    if (await row() !== 'Talents Saves to Saved Builds | None | Saved' || !(await q.page.$eval(PS + '[data-hs-act="ps-use"]', (e) => e.disabled))) fails.push('SM-6 talents just saved read ' + JSON.stringify(await row()));
+    if (await row() !== 'Talents Saves to Builds | None | Saved' || !(await q.page.$eval(PS + '[data-hs-act="ps-use"]', (e) => e.disabled))) fails.push('SM-6 talents just saved read ' + JSON.stringify(await row()));
     await shot(q.page, 'small-share-talents-saved');
   }
   await q.done();

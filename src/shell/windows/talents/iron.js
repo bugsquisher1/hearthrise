@@ -4,11 +4,11 @@
 //
 //   ‹ Character   Sword 14   The Hearth 12   All Weapons                     [face][face][face][face]
 //   ( three Roads, or six attributes, cut in stone and filled with fire )    ( the picked talent and its press )
-//   Auto-Allocate Points Duel | Reset Talents  Free until Level 40          Saved Builds  Build Planner
+//   Auto-Allocate Points Duel | Reset Talents  Free until Level 40                       Builds
 //
 // Loaded with its own sheet (styles/iron-talents.css) by the window's door (../talents.js) the first time it opens under the switch, so no
 // player without it carries a byte. renderBody / patchBody / actBody are the door's three calls.
-//   reading.js  one reading of the server's build     panel.js, pops.js  what each panel says     presses.js  what each press sends
+//   reading.js  one reading of the server's build     panel.js, overview.js, pops.js  what each panel says     presses.js  what each press sends
 //   iron-map.js the map (iron-stone.js, iron-art.js draw it)     iron-side.js  the panels drawn with the kit
 // ════════════════════════════════════════════════════════════════════════
 import { nameKey } from '../../inline-name.js';

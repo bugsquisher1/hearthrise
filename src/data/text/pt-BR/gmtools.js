@@ -307,7 +307,7 @@ export const GMTOOLS = {
   sw_same: 'Já está assim.',
   sw_k_trait_reroll: 'Rerrolar Traços',
   sw_k_piece_break: 'Desmontar',
-  sw_k_carry_over: 'Transferência',
+  sw_k_carry_over: 'Transferir Traço',
   sw_k_ground_caches: 'Esconderijos',
   sw_k_party_guide: 'Guia de Grupo',
   sw_k_town_crier: 'Pregoeiros',

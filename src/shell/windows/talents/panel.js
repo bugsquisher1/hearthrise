@@ -5,7 +5,7 @@
 //   A PICK IS A STRING:  s|<road>|<step>   r|<road>   h|<attribute>|<rank>   f|<favored enemy>   e|<armor expertise>
 //   settle(v, sc)        where the window stands when nothing is picked: the next step the hero would take
 //   panelOf(v, sc)       the parts, in order: { p: 'head' | 'fx' | 'sec' | 'row' | 'change' | 'option' | 'act' | 'skill' | 'gap' | 'more', ... }
-//   bonusesOf(v)         the parts of Active Bonuses
+//   bonusesOf(v)         the parts of All Bonuses
 //   pressOf(v, sc)       what the picked talent's press takes (reading.js reach), for the map's preview and the press itself
 // An icon is a reference ([kind, id, ...]) the look turns into its own picture.
 // ════════════════════════════════════════════════════════════════════════
@@ -232,7 +232,7 @@ export function panelOf(v, sc) {
   return (STEPS[n] === 'rank' ? rankPanel : STEPS[n] === 'vow' ? vowPanel : pickPanel)(v, sc, p, r, n);
 }
 
-// ── ACTIVE BONUSES ──────────────────────────────────────────────────────
+// ── ALL BONUSES ──────────────────────────────────────────────────────
 /** What adds to a number, for its card. */
 export const sourcesCard = (x) => ({ name: fxName(x.key), sub: signed(x.bp), rows: Object.entries(x.src.reduce((o, [name, bp]) => ({ ...o, [name]: (o[name] || 0) + bp }), {})).map(([name, bp]) => [name, signed(bp)])
   .concat(limitOf(x.key) && goodOf(x.key, x.bp) > 0 ? [[t('roads.limit'), signed(Math.sign(x.bp) * limitOf(x.key))]] : []) });

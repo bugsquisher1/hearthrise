@@ -67,8 +67,10 @@ async function pure(base) {
   await w.press('m-lock');
   const [verb, args] = w.sent[0] || ['', {}];
   must(w.sent.length === 1 && verb === 'hr_piece_lock' && args.p_locked === true && args.p_pieces.slice().sort().join() === [id(1), id(2)].join(), 'LC-2 Lock Item on two of one Rare sent ' + JSON.stringify(w.sent));
-  const h = w.html();
-  must(off(h).length === 5 && ['Break Down', 'List on Market', 'Reroll Trait', 'Carry Over Trait'].every((x) => off(h).some((y) => y.startsWith(x))) && off(h).some((x) => x.startsWith('Sell')), 'LC-3 locked, what is off is ' + off(h).join());
+  /* its presses stand in two groups, one open at a time: Rework and More (Tyler 2026-12-28) */
+  const shut = w.html(); await w.press('it-rework'); const works = w.html(); await w.press('it-rest'); const h = w.html();
+  must(off(shut).join().startsWith('Sell') && off(shut).length === 1 && has(shut).includes('Unlock Item') && ['Break Down', 'Reroll Trait', 'Move Trait'].every((x) => off(works).includes(x)) && off(works).length === 4, 'LC-3 locked, off with its groups shut is ' + off(shut).join() + ', with Rework open ' + off(works).join());
+  must(off(h).length === 2 && off(h).some((y) => y.startsWith('List on Market')) && off(h).some((x) => x.startsWith('Sell')), 'LC-3 locked, what is off is ' + off(h).join());
   must(has(h).includes('Unlock Item') && /Item Locked/.test(h) && has(h).some((x) => x.startsWith('Deposit')) && !off(h).some((x) => x.startsWith('Deposit')), 'LC-3 locked, the presses are ' + has(h).join());
   await w.press('m-lock');
   must(w.sent.length === 2 && w.sent[1][1].p_locked === false && !off(w.html()).length, 'LC-2 Unlock Item sent ' + JSON.stringify(w.sent[1]));
@@ -107,7 +109,7 @@ const MUTANTS = [
   ['LC-2 one of the cell locks', W + 'item-acts.js', 'lockPieces(st.account, st.cs, sub.same || [sub.piece], on)', 'lockPieces(st.account, st.cs, [sub.piece], on)'],
   ['LC-2 a Rare has no lock (the report)', W + 'iron-item.js', "sub.slot && !piece ? ''", "piece ? ''"],
   ['LC-3 the Shop press stays on', W + 'item-presses.js', 'sellPress(st, sub, o, k, p.locked)', 'sellPress(st, sub, o, k, false)'],
-  ['LC-3 the Market press stays on', W + 'item-presses.js', "market(st, k, { 'data-piece': p.id }, p.locked)", "market(st, k, { 'data-piece': p.id }, false)"],
+  ['LC-3 the Market press stays on', W + 'item-presses.js', "market(st, under, { 'data-piece': p.id }, p.locked)", "market(st, under, { 'data-piece': p.id }, false)"],
   ['LC-3 no way to unlock beside them', W + 'item-presses.js', "if (held) k.btn(k.rest, t('details.unlock'), 'm-lock', '');", ''],
   ['LC-4 a sale of several takes the locked one', W + 'rare-picks.js', 'pieces = all.filter((p) => !p.locked), priced', 'pieces = all, priced'],
   ['LC-4 locked after the question, it is sold', W + 'rare-picks.js', 'free(st).filter((p) => !p.locked).map', 'free(st).map'],

@@ -50,6 +50,10 @@
 //          window and lifted in the next counts once in each map, so no window needs another. What landed is the difference.
 //          A BOSS'S OWN WIND-UPS (src/data/monster-spells.js) count the same: met when one lands, is parried or is interrupted, and
 //          `countered` when a hero's interrupt ended it.
+//   tr     HOW OFTEN EACH WORN TRAIT HELPED THE HERO (Tyler 2026-12-28, a Rare's "Works On"): in the tally, the hero's own `hits`, hits taken
+//          (`struck`) and its abilities' `heals`, no tick of an effect, and beside them how many each Trait's row held on, off the events' `tr`
+//          (trait-rules.js withTraits). The proposal says it for each Trait worn in the window, 0 included: { <id>: how many it held on,
+//          <id>_of: how many of its kind there were }, so a Trait put on mid-hunt is read against its own time alone
 //   sup    the hero's OWN store bill and time by held step: { bucket: [gold, ms] }, the bucket the step's first HUNT_REPORT.supStep
 //          multiple. The step at an event is walked off the window's `danger` events (the step changes only where a pull ends): the
 //          first one's `step` before it, each one's `to` after it, the roster's end step with none. The time is the window's span cut
@@ -67,6 +71,8 @@ import { ARMOUR_SLOTS } from '../../data/gear-tiers.js';
 import { DANGER, RISKS } from '../../data/danger.js';
 import { isAttack } from '../../data/foe-attacks.js';
 import { MONSTERS } from '../../data/monsters.js';
+import { TRAITS } from '../../data/traits.js';
+import { ABILITIES, heals } from '../../data/abilities.js';
 
 /* The Danger scale's bounds a fall is read against (the server's own, hr_danger_rules.step_max and hr_danger_stances.fall_pm): no step
    past the scale's last, and a fall back reads under some stance's trigger (a death reads 0). */
@@ -144,6 +150,7 @@ const MET = Object.freeze(['landed', 'parried', 'countered']);
 const ENDED = Object.freeze(['landed', 'parried', 'interrupted']);
 /* THE LEDGER'S COUNTERS off one event (the header's `heal`, `took`, `sup` gold); `scale.at` the step the walk stands at (ledgerWalk). */
 function ledgerEvent(ev, ids, kinds, reportOf, scale) {
+  traitEvent(ev, ids, reportOf);
   const every = (ev2, fn) => { for (const id of [...ids].sort((a, b) => a - b)) fn(reportOf(id, ev2)); };
   if (ev.type === 'heal' && ids.has(ev.u)) {
     const n = nat(ev.amount), src = ev.ability || ev.item || 'heal';
@@ -160,6 +167,17 @@ function ledgerEvent(ev, ids, kinds, reportOf, scale) {
   } else if (ev.type === 'spell_end' && ENDED.includes(ev.why) && !isAttack(ev.spell) && !ids.has(ev.u) && (MONSTERS[kinds[ev.u]] || {}).boss === true) {
     every(ev, (r) => { for (const k of ev.why === 'interrupted' ? ['attacks', 'countered'] : ['attacks']) { r[k] = r[k] || {}; bump(r[k], ev.spell, 1); } });
   } else if (ev.type === 'danger' && nat(ev.to) !== null) scale.at = ev.to;
+}
+
+/* One hit, hit taken or heal of a hero, and its own kind of Traits that held on it (the header's `tr`): a trade's cost on a hit taken is no hit
+   helped. A tick is none of the three, and a heal is an ability's own: food, a leech and a heal over time are none a Trait is counted against. */
+function traitEvent(ev, ids, reportOf) {
+  if ((ev.type !== 'dmg' && ev.type !== 'heal') || ev.dot || ev.u === null) return;
+  const mine = ids.has(ev.u), kind = ev.type === 'heal' ? 'heal' : mine ? 'offense' : 'defense';
+  if (kind === 'heal' ? !mine || !heals(ABILITIES[ev.ability]) : mine === ids.has(ev.t)) return;
+  const r = reportOf(mine ? ev.u : ev.t, ev), m = r.tr || (r.tr = {});
+  bump(m, TR_OF[kind], 1);
+  if (typeof ev.tr === 'string' && ev.tr) for (const x of ev.tr.split(',')) if (Object.hasOwn(TRAITS, x) && TRAITS[x].raises === kind) bump(m, x, 1);
 }
 
 const bucketOf = (step) => String(Math.floor(step / HUNT_REPORT.supStep) * HUNT_REPORT.supStep);
@@ -255,7 +273,7 @@ export function addReport(a, b) {
   if (died) out.died = died;
   if (isMap(x.imb) || isMap(y.imb)) out.imb = addCounts(x.imb, y.imb, false);
   /* THE LEDGER (absent off the scale): the counts added, the supplies' gold and time added bucket by bucket */
-  for (const k of ['heal', 'took', 'attacks', 'countered']) if (isMap(x[k]) || isMap(y[k])) out[k] = addCounts(x[k], y[k], false);
+  for (const k of ['heal', 'took', 'attacks', 'countered', 'tr']) if (isMap(x[k]) || isMap(y[k])) out[k] = addCounts(x[k], y[k], false);
   if (isMap(x.sup) || isMap(y.sup)) {
     const sup = {};
     for (const src of [x.sup, y.sup]) for (const [k, v] of Object.entries(isMap(src) ? src : {})) {
@@ -316,8 +334,9 @@ const ID64 = /^[a-z0-9_]{1,64}$/, RULE = /^[a-z0-9_]{1,24}$/, WHY = /^[a-z_]{1,1
 const capped = (m, key, max) => Object.fromEntries(Object.entries(isMap(m) ? m : {}).filter(([k, n]) => key.test(k) && nat(n) !== null && n <= 999999999)
   .sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(0, max));
 
-/** A window's report as the settle proposes it, in the database's shape: only what holds something (an empty map or no low is left out). */
-export function reportProposal(r, bar, gear, imb = null) {
+/** A window's report as the settle proposes it, in the database's shape: only what holds something (an empty map or no low is left out). `worn` the
+    Traits the hero wore in it [{ id }] (hunt-spawn.js wornTraits). */
+export function reportProposal(r, bar, gear, imb = null, worn = null) {
   const out = {};
   if (!isMap(r)) r = emptyReport();
   const l = r.low;
@@ -333,8 +352,8 @@ export function reportProposal(r, bar, gear, imb = null) {
   if (Object.keys(waits).length) out.waits = waits;
   if (Array.isArray(bar)) out.bar = bar;
   /* WHAT EACH WORN IMBUEMENT DID (imbue-tally.js imbueCounts; the database's hr_hunt_report_ok `imb`): at most 6 ids, a hero wears three */
-  const worn = capped12(imb, ID64, 6);
-  if (Object.keys(worn).length) out.imb = worn;
+  const did = capped12(imb, ID64, 6);
+  if (Object.keys(did).length) out.imb = did;
   if (isMap(gear)) out.gear = { w: Math.min(nat(gear.w) || 0, 9999), a: Math.min(nat(gear.a) || 0, 9999), n: Math.min(nat(gear.n) || 0, 9999) };
   /* THE DANGER SCALE'S (1057-danger-falls.sql hr_hunt_report_ok): the deepest step, and the last falls each at or under it, never
      climbing, read under a stance's trigger, a seat of one digit */
@@ -357,11 +376,19 @@ export function reportProposal(r, bar, gear, imb = null) {
   if (Object.keys(heal).length) out.heal = heal;
   if (Object.keys(took).length) out.took = took;
   for (const k of ['attacks', 'countered']) { const m = capped12(r[k], ID64, 16); if (Object.keys(m).length) out[k] = m; }
+  const tr = {}, seen = isMap(r.tr) ? r.tr : {};
+  for (const w of Array.isArray(worn) ? worn : []) {
+    const row = w && Object.hasOwn(TRAITS, w.id) ? TRAITS[w.id] : null, of = row && !row.does ? nat(seen[TR_OF[row.raises]]) : null;
+    if (of > 0 && of <= MAX12) { tr[w.id] = Math.min(nat(seen[w.id]) || 0, of); tr[w.id + '_of'] = of; }
+  }
+  if (Object.keys(tr).length) out.tr = tr;
   const sup = Object.entries(isMap(r.sup) ? r.sup : {}).filter(([k, v]) => /^[0-9]{1,4}$/.test(k) && Number(k) <= STEP_MAX && Array.isArray(v)
     && v.length === 2 && v.every((n) => nat(n) !== null && n <= MAX12) && (v[0] > 0 || v[1] > 0)).sort((a, b) => Number(a[0]) - Number(b[0])).slice(0, 32);
   if (sup.length) out.sup = Object.fromEntries(sup.map(([k, v]) => [k, [v[0], v[1]]]));
   return out;
 }
+/* what each kind of Trait is counted against */
+const TR_OF = Object.freeze({ offense: 'hits', defense: 'struck', heal: 'heals' });
 const MAX12 = 999999999999, SEAT = /^[0-9]$/;
 const capped12 = (m, key, max) => Object.fromEntries(Object.entries(isMap(m) ? m : {}).filter(([k, n]) => key.test(k) && nat(n) !== null && n > 0 && n <= MAX12)
   .sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(0, max));

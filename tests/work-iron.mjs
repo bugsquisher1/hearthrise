@@ -167,7 +167,7 @@ const masterworkJob = (e) => {
    Steel Platebody with a Trait at rank I and three ranks of Tempering seated a tier under Steel's Masterwork */
 const P7 = JSON.parse(await readFile(new URL('../tools/real-parties/parties.json', import.meta.url), 'utf8')).find((p) => p.id === 'P7');
 const RARE = 'cccccccc-0000-4000-8000-000000000001', NAMES = { 0: 'Oswin', 1: 'Maren', 2: 'Tilda', 3: 'Corvin' };
-const MADE_READS = { steel_platebody: 'Oswin Iron Platebody Recommended Compare Defense +25 Critical Chance +3% / Maren Steel Platebody Downgrade Compare Defense −3 Item Level −3 −1 Trait Upgrade with Carry Over',
+const MADE_READS = { steel_platebody: 'Oswin Iron Platebody Recommended Compare Defense +25 Critical Chance +3% / Maren Steel Platebody Downgrade Compare Defense −3 Item Level −3 −1 Trait Upgrade with Move Trait',
   steel_sword: 'Oswin Steel Warhammer Compare Attack +8 Strength −11 Offhand Empty / Maren Fine Steel Sword Recommended Compare Strength +2 Attack +3', steel_warhammer: 'Oswin Steel Warhammer Recommended Compare Attack +3 Strength +7' };
 const finish = (e, ids) => { for (const id of ids) { const r = jobRecipes().find((x) => x.id === 'finish_' + id + '_b2'); e.trade_jobs.recipes.push({ id: r.id, name: r.name, trade: r.trade, kind: r.kind, band: r.band, face: r.face, r_level: r.R, inputs: r.inputs,
   quote: { ok: true, count: 1, fee: 0, made: 1, ends_at: new Date(Date.parse(e.now) + HOUR).toISOString() }, order: order(1, 1, 1, 1, r.inputs, e.now, 3240) }); } };

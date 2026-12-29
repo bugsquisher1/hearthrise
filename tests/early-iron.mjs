@@ -1372,6 +1372,8 @@ async function pileRule({ fails, open, shot }) {
         if (!(await openWin(o.page, 'b', 'inventory')) || !(await wait(o.page, (c) => !!document.querySelector(c), cell, 5000))) fails.push('EI-29 CONTROL: the bag did not open again');
         await o.page.click(cell);
         await o.page.click('.hw-pick .hw-primary');
+        /* Bram's five count once the server has priced them; pressed before that, the ten are all Wren's (a busy machine, 2026-12-29) */
+        if (!(await wait(o.page, (q) => /92,700/.test((document.querySelector(q) || {}).textContent || ''), W + '[data-hs-act="cb-all"]', 8000))) fails.push('EI-29 CONTROL: Bram\'s five are never priced');
         if (!(await reads(quick, 'Quick Open \\(10\\)'))) fails.push('EI-29 with gold for ten it counts ' + (await text(o.page, W + '.cb-foot')));
         else {
           await o.page.click(quick);

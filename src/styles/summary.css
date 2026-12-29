@@ -277,6 +277,19 @@
   .haway-acts .hh-tool, .haway-acts .hh-tool.is-primary { min-height: 44px; }
   /* THE AWAY CARD ON A PHONE: the one press a thumb wide, the foot stuck to the sheet's foot */
   .haway-lead-acts .hh-tool.is-primary { flex: 1 1 auto; }
+  /* read without a scroll (played on 844x390 2026-12-29: the next step and the gold lay under the fold): how long, what now, what to do, the best find, the
+     gold, then a row a hero; the press under them says the step, so its heading goes */
+  .haway { display: flex; flex-wrap: wrap; align-items: baseline; }
+  .haway > * { flex: 1 1 100%; min-width: 0; }
+  .haway > :is(.haway-gone, .haway-lead) { order: -4; margin-bottom: 2px; }
+  .haway > .haway-gone:has(+ .haway-lead:not(:empty)) { flex: none; margin-right: 10px; }
+  .haway > .haway-lead { flex: 1 1 0; }
+  .haway-find > :is(small, em) { white-space: nowrap; }
+  .haway-find > b { white-space: normal; line-height: 1.25; }
+  .haway > .haway-next { order: -3; margin-bottom: 6px; }
+  .haway > .haway-find { order: -2; margin-bottom: 4px; }
+  .haway > .haway-total { order: -1; margin-bottom: 6px; }
+  .haway > .haway-next-head { display: none; }
   .haway-foot { position: sticky; z-index: 1; bottom: -10px; margin: 0 -10px -10px; padding: 6px 10px 8px; background: var(--bg-1); }
   /* the press in view with four heroes over it, Carry on or not, ON THE FOOT'S OWN ROW beside its OK (blind phone player 2026-12-22, 750x342:
      stacked over it they left two lines to read, and what eight hours earned stood under the fold) */

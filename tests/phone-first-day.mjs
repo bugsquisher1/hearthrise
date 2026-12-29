@@ -16,7 +16,8 @@
 // The game's own markup (away.js renderAway, recruits-pane.js recruitsHtml, character-list.js, tower.js renderTower) under play.html's own
 // stylesheets and self-hosted faces (a name's width is the rule), at 750x342, 844x390 and 922x423. No game boots: these are layout rules alone.
 //   PD-1 THE RETURN CARD LEADS WITH WHAT WAS EARNED: its gold press and its OK stand on one row (two stuck rows left two lines to read and what
-//        eight hours earned under the fold), neither over the other, both whole, and the first hero's row is whole above them; Carry on's too.
+//        eight hours earned under the fold), neither over the other, both whole; the next step, the best find and the party's gold stand whole above them, in that order, before a row a
+//        hero (played 2026-12-29: OK alone in view, the reward waiting in town under the fold); Carry on's too.
 //        With the Summary link up the foot is a row of its own under the press.
 //   PD-2 TWO RECRUITS WHOLE OVER THEIR PRESS: a recruit's weapon and name share a line and its job is the one line under them.
 //   PD-3 A HERO'S NAME IS WHOLE on the hero list of four ("B...", "O..."), PLAY inside its own row.
@@ -84,6 +85,9 @@ function measure({ kind, picks, tips }) {
     $('.haway-lead').textContent = 'Your party is still hunting.';
     $('.haway-rows').innerHTML = ['Bramble', 'Tamsyn', 'Marigold', 'Osric'].map((n) => '<li class="haway-row"><b>' + n + '</b><span class="haway-said">Still hunting Wickstead.</span><small class="haway-nums">Reached Level 17 and earned 72,287 gp.</small></li>').join('');
     $('.haway-next').textContent = 'The Burning Tower is unlocked. A defeat there costs you no XP.';
+    const find = $('.haway-find'), total = $('.haway-total');
+    find.hidden = total.hidden = false; total.textContent = 'All heroes together: +87,140 gp';
+    find.querySelector('.haway-find-rar').textContent = 'Very Rare'; find.querySelector('b').textContent = 'Iron Boots \u00b7 Last Light I'; find.querySelector('.haway-find-who').textContent = 'Marigold';
     $('.haway-lead-go').textContent = 'See the Tower';
     const body = $('[data-hs-body]'), root = $('.haway'), ok = $('.haway-foot [data-hs-act="away-ok"]'), sum = $('[data-hs-act="away-summary"]');
     for (const [say, carry, link] of [['', false, false], ['Carry on: ', true, false], ['with the Summary link: ', false, true]]) {
@@ -93,7 +97,11 @@ function measure({ kind, picks, tips }) {
       if (over(p, o)) bad.push('PD-1 ' + say + 'the gold press lies over OK');
       if (link) { if (over(acts, foot)) bad.push('PD-1 ' + say + 'the press\'s row lies over the foot'); continue; }
       if (Math.abs((p.t + p.b) / 2 - (o.t + o.b) / 2) > 6) bad.push('PD-1 ' + say + 'the gold press and OK stand on two rows');
-      if (row.b > acts.t + 1) bad.push('PD-1 ' + say + 'what the first hero earned stands ' + Math.round(row.b - acts.t) + ' px under the press');
+      const top = ['.haway-lead', '.haway-next', '.haway-find', '.haway-total'].map((q) => [q, box($(q))]).concat([['.haway-row', row]]);
+      top.forEach(([q, b], i) => {
+        if (i && b.t < top[i - 1][1].b - 1) bad.push('PD-1 ' + say + q + ' stands before ' + top[i - 1][0]);
+        if (q !== '.haway-row' && b.b > acts.t + 1) bad.push('PD-1 ' + say + q + ' stands ' + Math.round(b.b - acts.t) + ' px under the press');
+      });
     }
   } else if (kind === 'recruits') {
     $('.hw-recruits').hidden = false;
@@ -175,6 +183,8 @@ const MUTANTS = [
   ['the return card stacks its press over OK again', S, 'bottom: -10px; z-index: 2; margin: 0 72px 0 -10px; padding: 6px 0 8px 10px;', 'bottom: 50px; z-index: 2; margin: 0 -10px; padding: 6px 10px 8px;'],
   ['the press lies over OK', S, 'margin: 0 72px 0 -10px;', 'margin: 0 -10px;'],
   ['the Summary link lies under the press', S, ' > .haway-lead-acts { bottom: 50px;', ' > .haway-lead-acts { bottom: -10px;'],
+  ['the next step goes back under the heroes', S, '  .haway > .haway-next { order: -3; margin-bottom: 6px; }\n', ''],
+  ['the party\'s gold goes back under the heroes', S, '  .haway > .haway-total { order: -1; margin-bottom: 6px; }\n', ''],
   ['a recruit takes two lines and its job a third', W, '  .hw-recruit { flex-wrap: wrap; row-gap: 0; }\n  .hw-recruit-job { display: contents; }\n', ''],
   ['four heroes\' names are cut by PLAY', A, 'display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 0 10px;', ''],
   ['the Talents tip lies on Auto-Allocate Points', R, '> .hs-pointer:not(.is-min) { bottom: 60px; }', '> .hs-pointer:not(.is-min) { }'],

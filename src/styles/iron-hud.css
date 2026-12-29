@@ -875,6 +875,7 @@
 :root[data-ui="iron"][data-later~="home"] .world-scene[data-world-choice="home"]:not(.active) { display: none; }
 :root[data-ui="iron"][data-later~="slots"] .hi-gp.is-abilities .hb-slot.is-empty:not([data-coach-ring]),
 :root[data-ui="iron"][data-later~="slots"] .hi-gp.is-abilities:not(:has(.hb-slot:not(.is-empty), [data-coach-ring])) .hi-gh,
-:root[data-ui="iron"][data-later~="tools"] .hi-gp.is-abilities :is(.st-lock, .is-spare):not([data-coach-ring]),
-:root[data-ui="iron"][data-later~="tools"] .hi-gp.is-equipped:has(.hi-sup.is-empty):not(:has([data-coach-ring])),
-:root[data-ui="iron"][data-later~="tools"] .hi-keeper:not(:has([data-coach-ring])) { visibility: hidden; }
+:root[data-ui="iron"][data-later~="spare"] .hi-gp.is-abilities :is(.st-lock, .is-spare):not([data-coach-ring]),
+:root[data-ui="iron"][data-later~="coat"] .hi-gp.is-equipped:has(.hi-sup.is-empty):not(:has([data-coach-ring])),
+:root[data-ui="iron"][data-later~="buy"] .hb-stam-buy.is-early:not([data-coach-ring]),
+:root[data-ui="iron"][data-later~="rules"] .hi-keeper:not(:has([data-coach-ring])) { visibility: hidden; }

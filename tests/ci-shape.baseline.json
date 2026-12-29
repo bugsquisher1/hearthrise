@@ -269,6 +269,8 @@
     "node tests/hr-apply-final-body.mjs": "client-guards",
     "node tests/hr-state-of-final-body.mjs": "client-guards",
     "node tests/https-upgrade.mjs": "client-guards",
+    "node tests/hud-growth.mjs": "client-guards",
+    "node tests/hud-growth.mjs --selftest": "client-guards",
     "node tests/hud-layout-display-only.mjs": "client-guards-5",
     "node tests/hud-reachable.mjs": "in-page-46",
     "node tests/hunt-carry-race.mjs": "pg17",

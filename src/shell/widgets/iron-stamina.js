@@ -12,7 +12,7 @@ import { huntOf, leaveAtOf, partyOf, staminaOf, serverNowOf } from '../../sessio
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
 import { workDayAt } from '../../session/trade-sections.js';
-import { text, attr, prop, style } from '../../render/paint.js';
+import { text, attr, prop, cls, style } from '../../render/paint.js';
 import { shortTime, dayLeft, localWhen } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
@@ -28,6 +28,13 @@ export function staminaRowHtml() {
 /** The share of the day's cap a hero has left, 0 to 1 (0 with nothing read). Pure. */
 export const staminaShare = (st) => (st && Number.isFinite(st.shownMs) && st.capMs > 0 ? Math.max(0, Math.min(1, st.shownMs / st.capMs)) : 0);
 
+/* a new account's plus waits while the bar is full (iron-hud.css is-early with data-later `buy`), and never goes while its dialog is open */
+const FULL = 0.95;
+function earlyPlus(row, act, full) {
+  const plus = row.querySelector('.hb-stam-buy[data-hs-act="' + act + '"]');
+  if (plus) cls(plus, 'is-early', !!full && plus.getAttribute('aria-expanded') !== 'true');
+}
+
 /** Patch the row under `el` (the widget) from the viewed hero's envelope. */
 export function patchStaminaRow(el, ctx) {
   const row = el.querySelector('.hi-stam'), st = staminaOf(ctx.character);
@@ -35,6 +42,7 @@ export function patchStaminaRow(el, ctx) {
   style(row.querySelector('.ik-bar > i'), 'width', (staminaShare(st) * 100).toFixed(1) + '%');
   attr(row.querySelector('.ik-bar'), 'title', st && st.capMs ? t('ironhud.stamina_left') + ': ' + shortTime(st.shownMs) + ' / ' + shortTime(st.capMs) : null);
   patchStaminaBuy(el, ctx);
+  earlyPlus(row, 'stam-buy', st && st.capMs > 0 && st.shownMs >= st.capMs * FULL);
 }
 
 /** The Work Time row: the Stamina row's own parts, and the plus that buys more. */

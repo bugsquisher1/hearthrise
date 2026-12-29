@@ -48,10 +48,11 @@ const canon = (v) => (Array.isArray(v) ? '[' + v.map(canon).join(',') + ']'
   : v && typeof v === 'object' ? '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}' : JSON.stringify(v));
 
 const STUB = `create schema if not exists realtime;
-  create table if not exists realtime.fg_frames (n bigserial primary key, topic text, event text, payload jsonb, whole jsonb);
+  create table if not exists realtime.fg_frames (n bigserial primary key, topic text, event text, payload jsonb, whole jsonb, told int);
   create or replace function realtime.send(payload jsonb, event text, topic text, private boolean default true) returns void
-    language sql as $f$ insert into realtime.fg_frames (topic, event, payload, whole) values (topic, event, payload,
-      case when payload->>'t' in ('state', 'delta', 'glance') then public.hr_state_of(split_part(topic, ':', 2)::uuid, split_part(topic, ':', 3)::int) end) $f$;`;
+    language sql as $f$ insert into realtime.fg_frames (topic, event, payload, whole, told) values (topic, event, payload,
+      case when payload->>'t' in ('state', 'delta', 'glance') then public.hr_state_of(split_part(topic, ':', 2)::uuid, split_part(topic, ':', 3)::int) end,
+      (select count(*) from public.hunt_session_events e where e.type in ('rare_drop', 'death', 'ended', 'slot_dry', 'stamina_low') or (e.type = 'level_up' and e.data->>'skill' = 'level'))) $f$;`;
 
 const projections = async (db) => Number((await db.query(`select coalesce(sum(calls), 0)::bigint as n from pg_stat_xact_user_functions
   where schemaname = 'public' and funcname = 'hr_state_of'`)).rows[0].n);
@@ -133,12 +134,14 @@ async function runDoor(db, M, door, { dial = 300, after = null } = {}) {
     const p0 = await projections(db);
     await measure(db, M, fx, door === 'watched' ? 'watched' : 'closed', null);
     const p1 = await projections(db);
-    const rows = (await db.query(`select topic, payload, whole, octet_length(payload::text) as b from realtime.fg_frames order by n`)).rows;
+    const rows = (await db.query(`select topic, payload, whole, told, octet_length(payload::text) as b from realtime.fg_frames order by n`)).rows;
     const stub = rows.filter((r) => r.whole).length;
     const memos = Number((await db.query('select count(*)::int as n from public.hr_frame_memo where user_id = $1', [uid])).rows[0].n);
     const back = readBack(rows, door, shown);
+    /* did its party's news land in a window past the first (each frame's count of news events, the hunt's own rows) */
+    const told = rows.some((r) => r.told > rows[0].told);
     const extra = after ? await after(db, fx) : null;
-    return { ...back, rows, projections: p1 - p0 - stub, memos, shown, extra };
+    return { ...back, rows, projections: p1 - p0 - stub, memos, shown, told, extra };
   } finally { await db.query('rollback to savepoint fg'); }
 }
 
@@ -181,7 +184,11 @@ export async function run({ patches } = {}) {
   const fail = (id, msg) => problems.push(`${id}: ${msg}`);
   await db.query('begin');
   try {
-    const v = await runDoor(db, M, 'watched', { after: newsAndSwitch });
+    /* The hunt starts at the real clock, so a rare drop or a dry supply can fall into its windows (3 of 12 draws, Dec 29): that is news, it goes
+       whole by design (FG-3's own case), and it is not the quiet hunt FG-COST weighs. Such a draw is drawn again; twelve in a row is a fault. */
+    let v = null;
+    for (let n = 0; n < 12 && (!v || v.told); n++) v = await runDoor(db, M, 'watched', { after: newsAndSwitch });
+    if (v.told) fail('FG-COST', 'HARNESS: twelve hunts in a row had news in their windows');
     for (const p of v.problems) fail('FG-1', p);
     const off = [...v.topics.entries()].filter(([s]) => !v.shown.includes(s));
     if (off.length !== 3 || off.some(([, t]) => t.kinds[0] !== 'state' || t.glances < 1)) {

@@ -71,6 +71,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/account.js': 'src/shell/windows/account-door.js imports Your account (data copy, Delete account) by URL on its first open (lane/privacy-deletion)',
   'src/shell/windows/talents/iron.js': 'src/shell/windows/talents.js imports the new interface\'s Talents window by URL on its first open while the switch is on',
   'src/shell/windows/talents/index.js': 'src/shell/windows/talents.js imports the Talents window of a phone by URL on its first open',
+  'src/shell/windows/daily.js': 'the Daily Reward window is imported by URL on its first open',
   'src/shell/death-replay-view.js': 'the hunt report imports a death\'s replay by URL on Watch Replay\'s first press',
   'src/shell/wear-room.js': 'src/shell/widgets/upgrade-line.js imports it by URL when Equip Upgrades meets a full bag (the 50-party audit, 2026-12-26)',
   'src/shell/make-room.js': 'src/shell/windows/company-pane.js imports it by URL when a start is refused for a full bag or would go with one nearly full (the 50-party audit, 2026-12-26)',

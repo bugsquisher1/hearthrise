@@ -17,7 +17,7 @@ import { nameOf } from '../../session/item-sections.js';
 import { invitesOf } from '../../session/party-sections.js';
 import { refusalText } from '../intent-words.js';
 
-const KIND = ALERT_INDEX.invite, SC = { id: '', pending: false, msg: '' };
+const KIND = ALERT_INDEX.invite, sc = { id: '', pending: false, msg: '' };
 
 export const inviteHtml = () => '<div class="hw-invite" role="status" hidden><p></p><button type="button" class="hh-tool is-primary" data-hs-act="invite-join">' + esc(KIND.button) + '</button>'
   + '<button type="button" class="hh-tool" data-hs-act="invite-no">' + esc(KIND.decline) + '</button></div>';
@@ -27,20 +27,20 @@ export function patchInvite(root, ctx) {
   if (!el) return;
   prop(el, 'hidden', !i);
   if (!i) return;
-  if (SC.id !== i.id) Object.assign(SC, { id: i.id, pending: false, msg: '' });
+  if (sc.id !== i.id) Object.assign(sc, { id: i.id, pending: false, msg: '' });
   attr(el, 'data-invite', i.id);
-  text(el.querySelector('p'), SC.msg || t('shell.invites_to_their_party', { from: i.from, name: nameOf(ctx.character) || t('away.your_hero') }));
-  for (const b of el.querySelectorAll('button')) prop(b, 'disabled', SC.pending);
+  text(el.querySelector('p'), sc.msg || t('shell.invites_to_their_party', { from: i.from, name: nameOf(ctx.character) || t('away.your_hero') }));
+  for (const b of el.querySelectorAll('button')) prop(b, 'disabled', sc.pending);
 }
 
 export function actInvite(ctx, action, ev, win) {
   if (action !== 'invite-join' && action !== 'invite-no') return false;
-  const cs = ctx.character, id = SC.id, join = action === 'invite-join';
-  if (ev.type !== 'click' || !id || SC.pending) return true;
-  SC.pending = true;
+  const cs = ctx.character, id = sc.id, join = action === 'invite-join';
+  if (ev.type !== 'click' || !id || sc.pending) return true;
+  sc.pending = true;
   ctx.refresh(win);
   (join ? homeThenJoin(ctx.account, cs, id) : cs.answerInvite(id, false)).catch(() => ({ ok: false, error: 'network' })).then((r) => {
-    if (SC.id === id) Object.assign(SC, { pending: false, msg: r.ok ? '' : refusalText({ ...r, verb: 'party_join' }, cs) });
+    if (sc.id === id) Object.assign(sc, { pending: false, msg: r.ok ? '' : refusalText({ ...r, verb: 'party_join' }, cs) });
     if (r.ok && join) {
       ctx.alerts.say(cs, { id: 'joinsaid:' + id, kind: 'party', session: null, transient: true, text: r.pending ? t('party.join_coming_home') : joinedWords(r) });
       ctx.wm.close(win);

@@ -537,6 +537,10 @@ function sheetContract(R, cs, body) {
      projected (the key is there, null) and the reader yields none */
   need('hunt_equip', 'hunt_equip' in body && body.hunt_equip === null && Array.isArray(R.HE.huntEquipOf(cs)) && R.HE.huntEquipOf(cs).length === 0,
     'huntEquipOf yields ' + JSON.stringify(R.HE.huntEquipOf(cs)) + ' from ' + JSON.stringify(body.hunt_equip));
+  /* quests (3592-account-quests.sql): a new account's First Steps, nothing claimed, the first one open and every piece it gives a real item */
+  const qs = R.QS.questsOf(cs);
+  need('quests', !!qs && qs.claimed.size === 0 && qs.step === 1 && qs.open.length === 1 && qs.open[0].id === 'mill_cellar' && qs.open[0].gives.length > 0,
+    'questsOf yields ' + JSON.stringify(qs && { ...qs, claimed: [...qs.claimed] }) + ' from ' + JSON.stringify(body.quests));
   const dl = R.CS.deathLogOf(cs);
   need('death_log', !!dl && dl.length === 1 && dl[0].monster === 'rat' && dl[0].xp === 5 && !!dl[0].hunt,
     'deathLogOf yields ' + JSON.stringify(dl) + ' from ' + JSON.stringify(body.death_log));
@@ -550,7 +554,7 @@ export const CONTRACT_KEYS = Object.freeze(['hunt', 'hunt_track', 'hunt_events',
   'skill_inputs', 'setup_slots', 'titles', 'temper_steps', 'imbues', 'bag_expand', 'gm', 'hallmark', 'level', 'skill_levels', 'live_events', 'notices', 'training', 'factions', 'hunt_after', 'boss_halls',
   'tally_party', 'tower', 'key_ring', 'entry_gates', 'catacomb', 'features', 'hearth_fire', 'presence', 'company', 'hunt_setup', 'recruits', 'danger',
   'work_day', 'gold_estimate', 'watched', 'talents', 'pieces', 'hunt_settle', 'trade_jobs', 'flame', 'weapon_glow', 'mounts', 'hall_works', 'hunt_equip',
-  'leave_then', 'crowns', 'world_boss', 'clan_boss', 'job_then']);
+  'leave_then', 'crowns', 'world_boss', 'clan_boss', 'job_then', 'quests']);
 
 /* What lane S2's sections are seeded with before the settle (each verb through the real RPC). */
 const SEED = Object.freeze({ name: 'Contract Hero', inviter: 'Contract Inviter', lock: 'cooked_shrimp', loot: 'normal_log',
@@ -627,7 +631,7 @@ async function readers(root) {
     WG: await import(u('src/session/weapon-glow-sections.js')),
     MT: await import(u('src/session/mount-sections.js')),
     CIF: await import(u('src/shell/windows/character/iron-facts.js')),
-    TP: await import(u('src/session/tally-party.js')),
+    TP: await import(u('src/session/tally-party.js')), QS: await import(u('src/session/quest-sections.js')),
     HW: await import(u('src/session/hall-works-sections.js')), HWD: await import(u('src/data/hall-works.js')),
     PC: await import(u('src/session/piece-sections.js')),
     HE: await import(u('src/session/hunt-equip-sections.js')),

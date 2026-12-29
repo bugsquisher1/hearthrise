@@ -264,7 +264,7 @@ export function patchIronTasks(el, ctx) {
     cls(li, 'is-claim', ready && !waits);
   } });
   const all = groups('quest').querySelector('[data-step="quest-all"]'), rest = groups('quest').querySelector('.hk-more');
-  prop(all, 'hidden', quests.filter((q) => claimHere(q) && !inTownOnly(q, ctx.peers())).length < 2); prop(all, 'disabled', sc.pending === true);
+  prop(all, 'hidden', quests.filter((q) => claimHere(q) && !inTownOnly(q, ctx.peers())).length < 2); prop(all, 'disabled', sc.pending);
   text(rest, t('quests.all'));
   prop(groups('ready'), 'hidden', !ready.length);
   rows(groups('ready').querySelector('ul'), ready.map((r) => readyRow(ctx, r)), { key: (r) => r.id, build: make, patch: (li, r) => patchRow(li, Object.assign(r, { step: r.id })) });

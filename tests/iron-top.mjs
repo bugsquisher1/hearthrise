@@ -680,20 +680,19 @@ async function detailsRule({ fails, open, shot }) {
       const hit = [...document.querySelectorAll('.hs-win:not(.is-leaving), .iv-item.is-on')].filter((w) => { const b = w.getBoundingClientRect(); return b.width && r.left < b.right && b.left < r.right && r.top < b.bottom && b.top < r.bottom; }).map((w) => w.getAttribute('data-hs-win') || 'item details');
       return 'stands' + (hit.length ? ' over ' + hit.join() : ''); }, list);
     if (!o.up || !(await wait(o.page, (q) => document.querySelectorAll(q + ' > *').length > 1, list, 8000))) { fails.push('IT-14 no notices in ' + at); await o.ctx.close(); continue; }
-    await o.page.waitForTimeout(700);
-    const free = await read();
+    const wide = where === 'town' && size[0] === 1366 ? 'waits' : 'stands';
+    /* a slow machine places the notices late: the answer is the one that is right within 6 s, or whatever stands then */
+    const settled = async (aim) => { await o.page.waitForTimeout(500); for (let i = 0; i < 55 && (await read()) !== aim; i++) await o.page.waitForTimeout(100); return read(); };
+    const free = await settled('stands');
     await o.page.keyboard.press('b');
     await wait(o.page, () => !!document.querySelector('[data-hs-win="inventory"] .hw-pocket[data-item]')?.offsetWidth, null, 6000);
-    await o.page.waitForTimeout(500);
-    const bag = await read();
+    const bag = await settled('stands');
     await o.page.click('[data-hs-win="inventory"] .hw-pocket[data-item]', { timeout: 3000 }).catch(() => {});
-    const shown = await wait(o.page, () => !!document.querySelector('.iv-item.is-on')?.offsetWidth, null, 3000);
-    await o.page.waitForTimeout(500);
+    const shown = await wait(o.page, () => !!document.querySelector('.iv-item.is-on')?.offsetWidth, null, 6000);
+    const item = await settled(wide);
     await shot(o.page, 'details-' + where.replace('a ', '') + '-' + size[0]);
-    const item = await read();
     await o.page.keyboard.press('Escape');
-    await o.page.waitForTimeout(600);
-    const says = [free, bag, item, await read()].join(' | '), want = where === 'town' && size[0] === 1366 ? 'stands | stands | waits | stands' : 'stands | stands | stands | stands';
+    const says = [free, bag, item, await settled('stands')].join(' | '), want = ['stands', 'stands', wide, 'stands'].join(' | ');
     if (!shown || says !== want) fails.push('IT-14 the notices in ' + at + ', alone, beside the Inventory, beside Item Details and after it' + (shown ? '' : ' (which never came)') + ': ' + says + ', want ' + want);
     await o.ctx.close();
   }

@@ -48,7 +48,7 @@ import { guideRows } from './party-guide.js';
 import { figureHtml, faceHtml, lookOf } from './social-iron/figures.js';
 import { artUrl, ask, attrsHtml, cardsOf, clearField, draw, footAct, footHtml, frameHtml, hoverAct, isShort, longName, patchField, roleName, settle, span, tabsHtml, tipped, typed } from './social-iron/parts.js';
 
-const SEATS = 4, BOTH = SEATS * PARTY.parties;   // two parties' heroes round one fire (3592-two-parties.sql)
+const SEATS = 4, BOTH = SEATS * PARTY.parties;   // two parties' heroes round one fire (3611-two-parties.sql)
 /* where each hero stands: art px from its seat's middle, the side of the fire it is on, how near the fire's light is */
 const STAND = Object.freeze([{ x: 86, dir: 'se', light: 0.6 }, { x: 278, dir: 'se', light: 1 }, { x: 522, dir: 'sw', light: -1 }, { x: 714, dir: 'sw', light: -0.6 }]);
 /* ...and with two parties: the reader's four on the left, the friend's on the right */

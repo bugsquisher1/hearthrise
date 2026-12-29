@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════
--- 3592-two-parties.sql: TWO PLAYERS' PARTIES IN ONE HUNT, UP TO EIGHT HEROES, BEHIND A SWITCH THAT IS OFF
+-- 3611-two-parties.sql: TWO PLAYERS' PARTIES IN ONE HUNT, UP TO EIGHT HEROES, BEHIND A SWITCH THAT IS OFF
 --
--- STATUS: supabase/migration-notes/3592-two-parties.sql.json. ORDER: this file's number. Applied as ONE transaction by the apply tool; never begin/commit here.
+-- STATUS: supabase/migration-notes/3611-two-parties.sql.json. ORDER: this file's number. Applied as ONE transaction by the apply tool; never begin/commit here.
 -- Tyler, 2026-12-29: "exploring versions of the same grounds with 2 parties", then his pick "Build it on Bellstone Cut" (a private test copy).
 -- WHAT: with the switch `two_parties` on for the party's leader, a party whose ground takes two (src/data/party.js PARTY.twoPartyGrounds) seats a SECOND player's
 --   heroes beside the first's: at most hr_hunt_limit('party_max') a player, two players, eight seats. A friend joins by the invite that stands today, also while the
@@ -13,7 +13,7 @@
 -- ════════════════════════════════════════════════════════════════════════
 
 insert into public.hr_feature_switches (switch_id, scope, note) values
-  ('two_parties', 'off', '3592-two-parties.sql: a second player''s party beside the first on the grounds that take two. Off: a party is four, as before')
+  ('two_parties', 'off', '3611-two-parties.sql: a second player''s party beside the first on the grounds that take two. Off: a party is four, as before')
   on conflict (switch_id) do nothing;
 
 alter table public.hunt_party_members drop constraint if exists hunt_party_members_seat_check;
@@ -55,31 +55,31 @@ begin
      $w$               public.hr_party_cap_for(p.id, p_user) - (select count(*)::int$w$),
     ('public.hr_party_invite_core(uuid,integer,uuid,integer,text,uuid)', 0, '620226a9ab6f41fc3c0a062c109a9f4a',
      $w$    -- A FULL PARTY makes room at the Join:$w$,
-     $w$    -- TWO-PARTIES (3592-two-parties.sql): a second player's four fit beside the first's on a ground open to it
+     $w$    -- TWO-PARTIES (3611-two-parties.sql): a second player's four fit beside the first's on a ground open to it
     v_p.max_size := public.hr_party_cap_for(v_pid, p_t_user);
     -- A FULL PARTY makes room at the Join:$w$),
     ('public.hr_party_invites_view(uuid,integer)', 0, 'e7d7aa69f27c745ce8503d909ae453d3',
      $w$'share', greatest(0, s.share),$w$,
-     $w$'two', public.hr_party_cap_for(p.id, p_user) > public.hr_hunt_limit('party_max'),   -- TWO-PARTIES (3592-two-parties.sql)
+     $w$'two', public.hr_party_cap_for(p.id, p_user) > public.hr_hunt_limit('party_max'),   -- TWO-PARTIES (3611-two-parties.sql)
                                                   'share', greatest(0, s.share),$w$),
     ('public.hr_party_invites_view(uuid,integer)', 1, 'e7d7aa69f27c745ce8503d909ae453d3',
      $w$p.max_size - (select count(*)::int$w$,
      $w$public.hr_party_cap_for(p.id, p_user) - (select count(*)::int$w$),
     ('public.hr_party_join_for(uuid,integer,uuid)', 0, '00963f2f943a50b2690c739ee11b19ac',
      $w$  if (select count(*) from public.hunt_party_members m where m.party_id = p_party) >= v_p.max_size then$w$,
-     $w$  if public.hr_party_full_for(p_party, p_uid) then   -- TWO-PARTIES (3592-two-parties.sql)$w$),
+     $w$  if public.hr_party_full_for(p_party, p_uid) then   -- TWO-PARTIES (3611-two-parties.sql)$w$),
     ('public.hr_party_seat_own(uuid,integer,integer)', 0, '31bba97a2699cc7e2638684ff9d41a62',
      $w$    elsif (select count(*) from public.hunt_party_members m where m.party_id = v_pid) >= v_p.max_size then$w$,
-     $w$    elsif public.hr_party_full_for(v_pid, p_user) then   -- TWO-PARTIES (3592-two-parties.sql)$w$),
+     $w$    elsif public.hr_party_full_for(v_pid, p_user) then   -- TWO-PARTIES (3611-two-parties.sql)$w$),
     ('public.hr_company_seat_pending(uuid,integer)', 0, '748e22d916eaaf878cf91d7fc9a4630d',
      $w$  select max_size into v_max from public.hunt_parties where id = v_target;
   if (select count(*) from public.hunt_party_members m where m.party_id = v_target) >= v_max then return 'full'; end if;$w$,
-     $w$  if public.hr_party_full_for(v_target, p_uid) then return 'full'; end if;   -- TWO-PARTIES (3592-two-parties.sql)$w$),
+     $w$  if public.hr_party_full_for(v_target, p_uid) then return 'full'; end if;   -- TWO-PARTIES (3611-two-parties.sql)$w$),
     ('public.hr_hunt_party_join_with(integer,uuid,integer[],uuid)', 0, '1556dc80e4868c9e96a250484a1bbf9e',
      $w$  select * into v_p from public.hunt_parties where id = v_i.party_id;
 $w$,
      $w$  select * into v_p from public.hunt_parties where id = v_i.party_id;
-  if found then v_p.max_size := public.hr_party_cap_for(v_i.party_id, v_uid); end if;   -- TWO-PARTIES (3592-two-parties.sql)
+  if found then v_p.max_size := public.hr_party_cap_for(v_i.party_id, v_uid); end if;   -- TWO-PARTIES (3611-two-parties.sql)
 $w$),
     ('public.hr_hunt_party_join_with(integer,uuid,integer[],uuid)', 1, '1556dc80e4868c9e96a250484a1bbf9e',
      $w$public.hr_party_invite_ttl() or not found or v_p.closed_at$w$,
@@ -96,13 +96,13 @@ $w$),
     ('public.hr_hunt_enter_check(uuid,integer,text,jsonb,integer,integer,boolean)', 0, 'a4197263ea09c79b176ca7b4c8570bf5',
      $w$      return jsonb_build_object('ok', false, 'error', 'party_hunt_mismatch', 'hunt', v_ph); end if;$w$,
      $w$      return jsonb_build_object('ok', false, 'error', 'party_hunt_mismatch', 'hunt', v_ph); end if;
-    -- TWO-PARTIES (3592-two-parties.sql): more than four go only where two parties may
+    -- TWO-PARTIES (3611-two-parties.sql): more than four go only where two parties may
     if not public.hr_two_parties_ground(p_hunt) and (select count(*) from public.hunt_party_members m where m.party_id = v_party) > public.hr_hunt_limit('party_max') then
       return jsonb_build_object('ok', false, 'error', 'party_too_big', 'max', public.hr_hunt_limit('party_max')); end if;$w$),
     ('public.hr_hunt_party_view(uuid,integer)', 0, 'e00846e6e0b442c132cb024709d5aa29',
      $w$    'max', coalesce(v_p.max_size::int, 1),$w$,
      $w$    'max', coalesce(public.hr_party_cap_for(v_pid, p_user), 1),
-    -- TWO-PARTIES (3592-two-parties.sql): the ground this party is for takes a second player's four
+    -- TWO-PARTIES (3611-two-parties.sql): the ground this party is for takes a second player's four
     'two', coalesce(public.hr_party_two_on(v_pid), false),$w$),
     ('public.hr_hunt_party_view(uuid,integer)', 1, 'e00846e6e0b442c132cb024709d5aa29',
      $w$jsonb_array_length(v_mem) < v_p.max_size$w$,
@@ -112,7 +112,7 @@ $w$),
       v_fn := r.fn;
       v := replace((select p.prosrc from pg_proc p where p.oid = r.fn::regprocedure), chr(13), '');
       v_on := md5(v) = r.was;
-      if not v_on and position('hr_party_seats_max' in v) = 0 and position('TWO-PARTIES (3592' in v) = 0 and position('hr_party_cap_for' in v) = 0 then
+      if not v_on and position('hr_party_seats_max' in v) = 0 and position('TWO-PARTIES (3611' in v) = 0 and position('hr_party_cap_for' in v) = 0 then
         raise exception 'two-parties §2: % is not the body this was written against: re-derive the splice', r.fn; end if;
     end if;
     continue when not v_on;

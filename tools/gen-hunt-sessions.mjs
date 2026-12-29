@@ -517,9 +517,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
    Ultimate Ability a button of its own and one cooldown */
 /* 3571-spirit-blades-hunt-sessions-catalogue (claude/project-thread-19prx3, 2026-12-27; src/data/spirit-blades.js): 3500-free-ultimates-hunt-sessions-catalogue is staged before it and this forward file carries it whole,
    with Spirit Blades and the sword used alone archived. */
-/* 3591-two-parties-hunt-sessions-catalogue (claude/project-thread-i1sfdw, 2026-12-29; src/core/hunt/two-parties.js): 3571-spirit-blades-hunt-sessions-catalogue is staged before it and this forward file carries
+/* 3610-two-parties-hunt-sessions-catalogue (claude/project-thread-i1sfdw, 2026-12-29; src/core/hunt/two-parties.js): 3571-spirit-blades-hunt-sessions-catalogue is staged before it and this forward file carries
    it whole, with the stored world's new shape: each hero's recent damage, the split of a kill between two parties. */
-export const OUT_NAME = '3591-two-parties-hunt-sessions-catalogue.generated.sql';
+export const OUT_NAME = '3610-two-parties-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

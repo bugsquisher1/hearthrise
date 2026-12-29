@@ -110,7 +110,7 @@ export function partyMembershipOf(cs) {
   const max = Number.isInteger(p.max) && p.max >= 1 && p.max <= 8 ? p.max : null;
   return {
     id: p.id, hunt, max,
-    /* 3592-two-parties.sql: this party's ground takes a second player's four beside it */
+    /* 3611-two-parties.sql: this party's ground takes a second player's four beside it */
     two: p.two === true,
     leader: seatNo(p.leader_seat), me, seats,
     isLeader: seatNo(p.leader_seat) === me,

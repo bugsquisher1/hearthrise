@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// tests/two-parties-db.mjs — A SECOND PLAYER'S FOUR JOIN A HUNT THAT RUNS, through the real verbs and the real engine (3592-two-parties.sql; Tyler 2026-12-29)
+// tests/two-parties-db.mjs — A SECOND PLAYER'S FOUR JOIN A HUNT THAT RUNS, through the real verbs and the real engine (3611-two-parties.sql; Tyler 2026-12-29)
 //   TD-1  the switch off: a full party that hunts takes nobody in, as before
 //   TD-2  the switch on: four join four mid-hunt, all eight hunt, fight and are paid, and nobody is sent home
 //   TD-3  eight may enter no other ground (`party_too_big`)

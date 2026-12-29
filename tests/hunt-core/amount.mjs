@@ -582,7 +582,7 @@ cases.arm = (M) => {
   if (old.length < 9 || real.length < 9) return 'CONTROL: ' + old.length + ' practice weapons and ' + real.length + ' of Level 10';
   for (const id of old) if (snapOf(id).realArm !== undefined) return id + ' counts as a real weapon';
   for (const id of real) if (snapOf(id).realArm !== 1) return id + ' does not count as a real weapon';
-  const END = { millrace_sewer: 14, meadowbrook_thicket: 17, wickstead: 19 };
+  const END = { millrace_sewer: 12, meadowbrook_thicket: 17, wickstead: 19 };
   for (const id of Object.keys(G)) for (const [back, want] of [[9, 1.16], [4, 1.16], [3, 1.12], [1, 1.04], [0, 1], [-150, 1]]) {
     const lv = (END[id] || 14) - back, got = A.armBonus({ id }, { heroLv: lv, realArm: 1 }), on = id in END;
     if (Math.abs(got - (on ? want : 1)) > 1e-9) return id + ' multiplies a real weapon at Level ' + lv + ' by ' + got;

@@ -82,7 +82,7 @@ export const AMOUNT = Object.freeze({
   fitLevel: 60,
   blowTopBp: Object.freeze({ sword: 580, hammer: 740, axe: 595, scythe: 740, ranged: 600, magic: 820, grimoire: 697, spirit_blades: 520, neutral: 580 }),
   firstBonus: Object.freeze({ grounds: Object.freeze(['mill_cellar', 'millrace_sewer']), slots: Object.freeze({ helmet: 160, pants: 210, boots: 110 }) }),
-  firstArm: Object.freeze({ to: Object.freeze({ millrace_sewer: 14, meadowbrook_thicket: 17, wickstead: 19 }), fromLevel: 20, bp: 1600, fadeBp: 400 }),
+  firstArm: Object.freeze({ to: Object.freeze({ millrace_sewer: 12, meadowbrook_thicket: 17, wickstead: 19 }), fromLevel: 20, bp: 1600, fadeBp: 400 }),
   pressurePm: 450,
   defenseSplit: Object.freeze({
     heavy: Object.freeze({ armorSteps: 15, wardSteps: -15, shieldArmorSteps: 52 }),

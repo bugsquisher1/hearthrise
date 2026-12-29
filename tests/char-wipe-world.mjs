@@ -154,7 +154,7 @@ async function main() {
     /* WW-6: the control is a brand-new account on its first run through the same screens */
     await db.query(`update public.hr_flags set enabled = false where key = 'closed_mode'`);
     const f = await world.play({ account: 'newcomer', viewport: { width: 1366, height: 768 } });
-    await f.createHero('Fern', 0, 'club', { task: true });   // with the first Tally task the game takes, as the new hero below has it
+    await f.createHero('Fern', 0, 'club', { task: true, quests: true });   // with its quests and the first Tally task the game takes, as the new hero below has it
     await f.page.waitForTimeout(1500);
     const control = await first(f.page);
     const newcomerId = (await sql(`select id from auth.users where email like 'newcomer@%'`)).id;
@@ -187,7 +187,8 @@ async function main() {
     step('WW-7 the new hero\'s residue holds none of the old cards, summaries or stamps, and it starts level with a brand-new account\'s', !stale && JSON.stringify(startMine) === JSON.stringify(startNew) && startMine.bag.length > 0, JSON.stringify({ flat: flat.slice(0, 300), startMine, startNew }));
     const levelAtStart = (await sql(`select level_xp::bigint xp, public.hr_level_of($1::uuid, 0) lv from public.player_state where user_id = $1 and slot = 0`, [me]));
 
-    /* WW-8: the real engine */
+    /* WW-8: the real engine, with every window open */
+    await p.endQuests(); await p.reload();
     await p.enterHunt('mill_cellar');
     await world.skip(0.8);
     await world.skip(0.8);

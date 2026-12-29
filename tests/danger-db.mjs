@@ -54,8 +54,7 @@
 //        instance froze it, every window landed, the engine played from it and the two doors store the same world. Then one of them leaves a
 //        hunt, the others end it far shallower: the section says where the four open (a margin under the step the leaver's end stamped), and the
 //        leader's own Start opens them there.
-import { setFlagsFromString } from 'node:v8';
-import { runInNewContext } from 'node:vm';
+import { settledRss } from './_settled-rss.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -515,19 +514,6 @@ const RSS_GROWTH_MB = 2048, WARM = 3, MUTANT_DEADLINE_MS = 180000;
 const mb = (b) => Math.round(b / 1048576);
 /* A closed replay's memory goes back only when the collector next runs, so the line read whatever it had not got to yet (v0.3.47's run: 2,172 MB on game
    files that read 1,956 the run before). It is collected before it is measured; a replay left open is still held by the registry, and still counts. */
-setFlagsFromString('--expose-gc');
-const collect = runInNewContext('gc');
-async function settledRss() {
-  /* a closed replay's memory goes back a turn or two after the collector ran, later on a busy machine: ask until it stops falling, at most 3 s */
-  let low = Infinity;
-  for (let i = 0, still = 0; i < 30 && still < 5; i++) {
-    collect(); await new Promise((r) => setTimeout(r, i < 3 ? 20 : 100));
-    const now = process.memoryUsage().rss;
-    still = now < low - 16 * 1048576 ? 0 : still + 1;
-    low = Math.min(low, now);
-  }
-  return low;
-}
 
 async function main() {
   if (process.argv.includes('--mutate')) {

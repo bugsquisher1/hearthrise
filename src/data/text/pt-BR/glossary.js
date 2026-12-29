@@ -42,7 +42,7 @@ export const GLOSSARY = {
   tip_imbuement: 'Um bônus para o equipamento em uso, que dura um número fixo de horas de caça. Feito na janela Trabalho, em Encantamento, e aplicado na cidade, direto da bolsa.',
   word_monster_kind: 'Tipos de Monstro',
   tip_monster_kind: 'Brutamontes batem forte na linha de frente e Enxames vêm em bando. Atiradores e Conjuradores miram a linha de trás, Espreitadores vão atrás do herói mais fraco e Protetores curam os outros monstros.',
-  word_carry_over: 'Transferir',
+  word_carry_over: 'Transferir Traço',
   tip_carry_over: 'Passa os Traços de uma peça Rara antiga para uma melhor do mesmo espaço. Custa ouro e algumas partes de monstros da área de caça de onde vem o Traço.',
   word_remains: 'Restos',
   tip_remains: 'Ossos, garras e pó de monstros. Queime na Grande Fogueira para ganhar sorte.',

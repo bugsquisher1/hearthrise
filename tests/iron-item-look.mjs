@@ -74,6 +74,22 @@ const CARD = () => { const c = document.querySelector('.hw-tip.is-on'); return c
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
+    /* a WORN Rare's Trait has its name on a line of its own over the effect, in the Rare's color (the bag's Rare names it beside the heading, below) */
+    if (runs('IL-3')) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); const base = e.equipment.boots;
+        e.pieces.pieces.push(Object.assign({}, e.pieces.pieces[0], { id: RARE.slice(0, -1) + '7', base, slot: 'boots', il: 10, sell: 900, traits: [{ id: 'floodmark', rank: 1 }], worn: { slot: 0, equip_slot: 'boots' } })); } });
+      if (up && await openBag(page)) await go(page, B + '.hw-doll [data-slot="boots"]');
+      const r = up ? await page.evaluate((b) => {
+        const p = document.querySelector(b + '.it-trait.is-named'), n = p && p.querySelector('b'), name = document.querySelector(b + '.it-name > b'); if (!n || !name) return null;
+        const g = document.createRange(); g.selectNodeContents(p.lastChild);
+        return { under: g.getBoundingClientRect().top >= n.getBoundingClientRect().bottom - 1, trait: getComputedStyle(n).color, rare: getComputedStyle(name).color, plain: getComputedStyle(p).color };
+      }, B) : null;
+      await shot(page, 'item-worn-rare');
+      if (!r) fails.push('IL-3 CONTROL: no worn Rare with a Trait is open');
+      else if (!r.under) fails.push('IL-3 a worn Trait\'s effect stands on its name\'s line');
+      else if (r.trait !== r.rare || r.trait === r.plain) fails.push('IL-3 a worn Trait\'s name is ' + r.trait + ', the Rare ' + r.rare);
+      await ctx.close();
+    }
     for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
       if (!runs('IL-1', 'IL-2', 'IL-3', 'IL-4', 'IL-5', 'IL-23')) break;
       const at = ' at ' + viewport.width + 'x' + viewport.height, tag = 'item-' + viewport.width + '-';
@@ -110,7 +126,7 @@ async function checks(overrides, shots, opts) {
         await go(page, B + '.hw-pockets > li[data-piece]');
         await shot(page, tag + 'rare');
         const r = await page.evaluate((b) => {
-          const q = (s) => document.querySelector(b + s), p = q('.it-trait'), n = p && p.querySelector('b'), name = q('.it-name > b'), v = q('.it-v');
+          const q = (s) => document.querySelector(b + s), p = q('.it-trait'), n = q('.it-by'), name = q('.it-name > b'), v = q('.it-v');
           if (!n || !name || !v) return null;
           const g = document.createRange();
           g.selectNodeContents(p.lastChild);
@@ -503,7 +519,7 @@ async function checks(overrides, shots, opts) {
         await shot(page, 'item-641-' + lang + '-' + what.slice(2));
         const shut = await read();
         if (!shut) { fails.push('IL-16 CONTROL: no Item Details' + at); continue; }
-        if (shut.acts.join() !== 'primary,it-sell,it-rest') fails.push('IL-16 the presses beside More read ' + shut.acts.join() + at);
+        if (shut.acts.join() !== (rare ? 'primary,it-sell,it-rework,it-rest' : 'primary,it-sell,it-rest')) fails.push('IL-16 the presses beside More read ' + shut.acts.join() + at);
         if (shut.under ? !shut.says.includes(String(shut.under)) : shut.says) fails.push('IL-16 ' + shut.under + ' heroes are under the presses and the line says "' + shut.says + '"' + at);
         if (rare && !low && shut.under) fails.push('IL-16 ' + shut.under + ' heroes are under the presses at 641' + at);
         if (low && !shut.under) fails.push('IL-16 CONTROL: every hero is in view' + at);
@@ -518,13 +534,13 @@ async function checks(overrides, shots, opts) {
         }
         await go(page, B + '[data-hs-act="it-rest"]');
         const all = await read();
-        for (const act of rare ? ['it-market', 'it-store', 'it-ask'] : ['it-market', 'deposit-one', 'it-ask']) if (!all.acts.includes(act)) fails.push('IL-16 More does not hold ' + act + at);
+        for (const act of rare ? ['it-market', 'it-store'] : ['it-market', 'deposit-one', 'it-ask']) if (!all.acts.includes(act)) fails.push('IL-16 More does not hold ' + act + at);
         const cut = [...new Set(shut.cut.concat(all.cut))];
         if (cut.length) fails.push('IL-16 press cut: ' + cut.join(', ') + at);
         await page.keyboard.press('Escape');
         await page.waitForTimeout(250);
         const back = await read();
-        if (!back || back.acts.length !== 3) fails.push('IL-16 Escape with More open leaves ' + (back ? back.acts.join() : 'no window') + at);
+        if (!back || back.acts.length !== shut.acts.length) fails.push('IL-16 Escape with More open leaves ' + (back ? back.acts.join() : 'no window') + at);
       }
       if (lang === 'en') {
         await page.setViewportSize({ width: 1366, height: 768 });
@@ -685,15 +701,15 @@ const MUTANTS = [
   ['IL-13 a Level 1 Rare has no Item Level', 'src/shell/piece-words.js', '? shownLevel(il) : null', '? null : null'],
   ['IL-13 a Whetstone is an Upgrade with no numbers', 'src/shell/item-verdicts.js', '.filter((c) => c.delta);\n    return judge(row);', ".filter((c) => c.delta);\n    row.verdict = 'upgrade';\n    return row;"],
   ['IL-13 a rune is compared as gear', INV + 'item-facts.js', ' && !isRune(ITEMS[id]);', ';'],
-  ['IL-16 every press stands out on a very short screen', INV + 'item-presses.js', 'o.tiny && rest.length > 2', 'false'],
+  ['IL-16 every press stands out on a very short screen', INV + 'item-presses.js', 'o.tiny && !folds && rest.length > 2', 'false'],
   ['IL-16 More on a 768 px screen', INV + 'item-place.js', 'TINY_VIEW = 740', 'TINY_VIEW = 800'],
   ['IL-16 nothing says heroes are under the presses', INV + 'item-place.js', 'markup(below, more ?', 'markup(below, false ?'],
   ['IL-16 the line stays at the foot', INV + 'item-place.js', '() => tellBelow(pane), { passive', '() => {}, { passive'],
   ['IL-16 the line goes nowhere', INV + 'item-place.js', 'b.scrollTop = b.scrollHeight', 'b.scrollTop = b.scrollTop'],
-  ['IL-16 Escape shuts the window with More open', INV + 'item-acts.js', 'else if (sc.itMore === sub.key) sc.itMore = null; else', 'else'],
+  ['IL-16 Escape shuts the window with More open', INV + 'item-acts.js', 'else if (sc.itMore && sc.itMore.startsWith(sub.key)) sc.itMore = null; else', 'else'],
   ['IL-17 a Signature names no ability', INV + 'iron-item.js', "+ (need ? IK.row(", "+ (false ? IK.row("],
   ['IL-17 the row is never red', INV + 'iron-item.js', "need.short ? 'loss' : ''", "''"],
-  ['IL-17 the action bar is not read', INV + 'iron-item.js', 'bar: barAbilities(st.cs) }', 'bar: null }'],
+  ['IL-17 the action bar is not read', INV + 'iron-item.js', 'bar: barAbilities(cs) }', 'bar: null }'],
   ['IL-20 a perk is one line of words', INV + 'iron-item.js', "perkRows(p, pm).map(([k, v]) => IK.row(k, v)).join('')", "'<p>' + perkRows(p, pm).map((x) => x.join(' ')).join(' ') + '</p>'"],
   ['IL-6 a press says twice why it is off (H174)', 'src/shell/windows/inventory/item-presses.js', 'whyRows([...why.values()])', '[...why.values()]'],
   ['IL-18 a tall card compares in one column', 'src/styles/iron.css', '.is-tall .hw-tip-delta { columns: 2; }', '.is-tall .hw-tip-delta { columns: 1; }'],

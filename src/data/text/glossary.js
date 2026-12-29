@@ -58,7 +58,7 @@ export const GLOSSARY_TEXT = Object.freeze({
   tip_imbuement: 'A bonus added to worn gear that lasts a set number of hunting hours. Made in Work under Artificing and applied from the bag in town.',
   word_monster_kind: 'Monster Kinds',
   tip_monster_kind: 'Brutes hit the front row hard and Swarms come in packs. Shooters and Casters hit the back row, Stalkers go for the weakest hero, and Warders heal the other monsters.',
-  word_carry_over: 'Carry Over',
+  word_carry_over: 'Move Trait',
   tip_carry_over: 'Moves the Traits from an old Rare onto a better piece for the same slot. It costs gold and a few monster parts from the hunting ground the Trait comes from.',
   word_remains: 'Remains',
   tip_remains: 'Bones, claws and dust from monsters. Burn them at the Great Hearth for luck.',

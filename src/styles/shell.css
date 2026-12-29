@@ -885,6 +885,19 @@
 html:not([data-ui]) .dr-bar > .hh-tool { border: 2px solid var(--steel-btn); background: var(--bg-2); color: var(--ink); }
 html:not([data-ui]) .dr-bar > .hh-tool[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-2); }
 
+/* A new account's screen grows with First Steps on a phone too (src/shell/first-screen.js; on a computer iron-hud.css has the rules). What a card rings is always shown. */
+:root:not([data-ui="iron"])[data-later~="slots"] .hs-widget.is-action-bar .hb-slot.is-empty:not([data-coach-ring]),
+:root:not([data-ui="iron"])[data-later~="more"] .hs-widget.is-action-bar :is(.hb-slot.is-empty:not(.is-next), .hb-page):not([data-coach-ring]),
+:root:not([data-ui="iron"])[data-later~="more"] .hb-plaque:not(:has([data-coach-ring])) { visibility: hidden; }
+:root:not([data-ui="iron"])[data-later~="tools"] :is(.hs-widget.is-events, .char-strip-tools, .hb-stam-buy),
+:root:not([data-ui="iron"])[data-later~="dock"] .hs-launch:is([data-hs-open="hunts"], [data-hs-open="inventory"], [data-hs-open="character"], [data-hs-open="wiki"], [data-hs-group="social"]):not([data-coach-ring]),
+:root:not([data-ui="iron"])[data-later~="home"] .world-scene:is([data-world-choice="home"]:not(.active), [data-world-choice="town"].active) { display: none; }
+/* a step over the ability picker is two lines, its foot at their side: the picker keeps the screen (reviewed 2026-12-28) */
+:root:not([data-ui="iron"]) #panel-world .hs-win.is-modal > .hs-win-coach > .hs-pointer:not(.is-min):has(> .hs-coach-foot > .hs-quest-step) > .hs-coach-title { grid-area: 1 / 1; }
+:root:not([data-ui="iron"]) #panel-world .hs-win.is-modal > .hs-win-coach > .hs-pointer:not(.is-min):has(> .hs-coach-foot > .hs-quest-step) > .hs-coach-text { grid-area: 2 / 1; }
+:root:not([data-ui="iron"]) #panel-world .hs-win.is-modal > .hs-win-coach > .hs-pointer:not(.is-min) > .hs-coach-foot:has(> .hs-quest-step) { grid-area: 1 / 2 / span 2; gap: 16px; flex-wrap: nowrap; }
+:root:not([data-ui="iron"]) #panel-world .hs-win.is-modal > .hs-win-coach > .hs-pointer:not(.is-min):has(> .hs-coach-foot > .hs-quest-step) > .hs-coach-min { grid-area: 1 / 3 / span 2; }
+
 /* ══ IRON · foundation: ONE BUTTON SYSTEM under ?ui=iron (src/render/ui-skin.js). Every window's presses, from one place (tests/button-system.mjs):
    .hh-tool is the iron press, .hh-tool.is-link the underlined link, .hw-primary the window's one gold press (the decision being made). Drawn by
    assets/ui/iron/btn-*.png. A lane never paints a press in its own block; it picks one of these classes. ══ */
@@ -977,15 +990,3 @@ html:not([data-ui]) .dr-bar > .hh-tool[aria-pressed="true"] { border-color: var(
 :root[data-ui="iron"] .hb-plaque:not(.hi-controls) .hh-seg[aria-pressed="true"], :root[data-ui="iron"] .hb-plaque:not(.hi-controls) .hh-seg[aria-pressed="true"]:hover:not(:disabled) { color: var(--m-bone-1); background: var(--m-raised);
   box-shadow: inset 0 calc(-2 * var(--m-ap)) 0 var(--m-bronze-2); }
 
-/* A new account's screen grows with First Steps on a phone too (src/shell/first-screen.js; on a computer iron-hud.css has the rules). What a card rings is always shown. */
-:root:not([data-ui="iron"])[data-later~="slots"] .hs-widget.is-action-bar .hb-slot.is-empty:not([data-coach-ring]),
-:root:not([data-ui="iron"])[data-later~="more"] .hs-widget.is-action-bar :is(.hb-slot.is-empty:not(.is-next), .hb-page):not([data-coach-ring]),
-:root:not([data-ui="iron"])[data-later~="more"] .hb-plaque:not(:has([data-coach-ring])) { visibility: hidden; }
-:root:not([data-ui="iron"])[data-later~="tools"] :is(.hs-widget.is-events, .char-strip-tools, .hb-stam-buy),
-:root:not([data-ui="iron"])[data-later~="dock"] .hs-launch:is([data-hs-open="hunts"], [data-hs-open="inventory"], [data-hs-open="character"], [data-hs-open="wiki"], [data-hs-group="social"]):not([data-coach-ring]),
-:root:not([data-ui="iron"])[data-later~="home"] .world-scene:is([data-world-choice="home"]:not(.active), [data-world-choice="town"].active) { display: none; }
-/* a step over the ability picker is two lines, its foot at their side: the picker keeps the screen (reviewed 2026-12-28) */
-:root:not([data-ui="iron"]) #panel-world .hs-win.is-modal > .hs-win-coach > .hs-pointer:not(.is-min):has(> .hs-coach-foot > .hs-quest-step) > .hs-coach-title { grid-area: 1 / 1; }
-:root:not([data-ui="iron"]) #panel-world .hs-win.is-modal > .hs-win-coach > .hs-pointer:not(.is-min):has(> .hs-coach-foot > .hs-quest-step) > .hs-coach-text { grid-area: 2 / 1; }
-:root:not([data-ui="iron"]) #panel-world .hs-win.is-modal > .hs-win-coach > .hs-pointer:not(.is-min) > .hs-coach-foot:has(> .hs-quest-step) { grid-area: 1 / 2 / span 2; gap: 16px; flex-wrap: nowrap; }
-:root:not([data-ui="iron"]) #panel-world .hs-win.is-modal > .hs-win-coach > .hs-pointer:not(.is-min):has(> .hs-coach-foot > .hs-quest-step) > .hs-coach-min { grid-area: 1 / 3 / span 2; }

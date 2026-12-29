@@ -532,7 +532,7 @@ export const REFUSAL_WORDS = Object.freeze({
   not_signature: 'Only Signature weapons, armor and shields can be upgraded',
   wrong_kind: 'The item consumed must be the same item type as the Signature',
   not_higher: 'The item consumed must have a higher Item Level than the Signature',
-  no_trait: 'No Trait to carry over',
+  no_trait: 'No Trait to move',
   lower_tier: 'Lower tier than the piece',
   not_plain: 'Already carries a Trait',
   no_item_level: 'Cannot take a Trait',

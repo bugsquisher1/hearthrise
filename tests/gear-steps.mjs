@@ -102,7 +102,9 @@ const IMPORTERS = Object.freeze({
      A Signature's upgrade (src/core/signature-upgrade.js, 2026-12-24) reads its price dial there, and that a weapon with a fixed Trait is refused */
   'gear-steps.js': new Set(['src/shell/hit-numbers.js', 'src/core/signature-upgrade.js', 'src/data/danger.js', 'src/core/trait-roll.js', 'src/core/hunt/trait-rules.js', 'src/render/source-names.js', 'src/shell/wiki-model.js',
     'src/core/ground-caches.js', 'src/render/trait-lines.js', 'src/app/game-modules.js', 'src/app/word-tables.js']),
-  'traits.js': new Set(['src/data/gear-steps.js', 'src/app/game-modules.js', 'src/app/word-tables.js']),
+  /* A Rare's Works On (Tyler 2026-12-28): the hunt's report counts how often each worn Trait held and its card says it, both by the rule
+     of the id the server names; neither names a Trait itself (the check below). */
+  'traits.js': new Set(['src/core/hunt/report.js', 'src/shell/windows/inventory/works-on.js', 'src/data/gear-steps.js', 'src/app/game-modules.js', 'src/app/word-tables.js']),
 });
 /* (and the Portuguese of danger.js's own rows, the Traits' names its keys: src/data/text/pt-BR/data/danger.js, tests/lang-pack.mjs) */
 const HOMES = new Set(['src/data/text/pt-BR/data/danger.js', 'src/data/text/pl-PL/data/danger.js', 'src/data/gear-steps.js', 'src/data/traits.js']);

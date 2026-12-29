@@ -64,7 +64,7 @@ export const CRIERS = {
   go_spare: 'Abrir a Loja',
   say_loot_rule: 'Marque um item como Vender ou Depositar uma vez. Daí em diante, um toque na cidade tira ele da bolsa.',
   go_loot_rule: 'Abrir Inventário',
-  say_carry: 'Equipamento melhor, mas o Raro antigo tem o Traço que você quer? Transferir passa o Traço para uma peça comum. A antiga é destruída.',
+  say_carry: 'Tem equipamento melhor, mas o Raro antigo tem o Traço que você quer? Use Transferir Traço para passá-lo a uma peça comum. A peça antiga é destruída.',
   go_carry: 'Abrir Inventário',
   say_slot_ranks: 'A Têmpera fica no espaço, não na espada. Troque por outra da mesma categoria e ela continua valendo.',
   go_slot_ranks: 'Abrir Serviços',

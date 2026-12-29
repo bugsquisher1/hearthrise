@@ -780,7 +780,7 @@ const MUTANTS = [
   ['a new four is never sent to her board first (TO-PARTY)', 'src/data/hunt-tutorial.js', "    'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { gotIt: true,", "    'tally', orGotIt({ kind: 'tally_taken', task: KING.id }), { knowledge: true, gotIt: true,", 'TO-PARTY'],
   ['a ground is named mid-climb (TO-PARTY)', 'src/data/hunt-tutorial.js', "when: [THICKET_OPEN, { kind: 'not_climbing' }, ", 'when: [THICKET_OPEN, ', 'TO-PARTY'],
   ['the food order card shows over a food\'s own store version (TO-15)', 'src/data/hunt-tutorial.js', ' || ownVersionOf(S.id) === O.id) continue;', ') continue;', 'TO-15'],
-  ['the recovery card asks for a Health rule its ability has not (TO-15)', 'src/data/hunt-tutorial.js', '    if (!pct) return null;\n', '', 'TO-15'],
+  ['the recovery card asks for a Health rule its ability has not (TO-15)', 'src/data/hunt-tutorial.js', 'free < 0 || !pct ? null', 'free < 0 ? null', 'TO-15'],
   ['a hero that drank its own through the store\'s slot is told to plant turnips (TO-15)', 'src/data/hunt-tutorial.js', ': ownVersionOf(s.id) === had ? had : null;', ': null;', 'TO-15'],
   ['Next Steps sends a hero to a ground above its Level (TO-18)', 'src/data/hunt-tutorial.js', 'step && step.band[0] <= facts.charLevel &&', 'step &&', 'TO-18'],
   ['a hero at work is told to start a hunt (TO-18)', 'src/data/hunt-tutorial.js', ' && facts.busy !== true;', ';', 'TO-18'],

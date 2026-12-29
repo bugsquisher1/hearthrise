@@ -1,12 +1,12 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/render/ui-skin.js — THE NEW INTERFACE'S SWITCH (Hearth Ironwork, the UI overhaul; owner 2026-12-21: off by default until
-// the owner has played it and said yes).
+// src/render/ui-skin.js — THE NEW INTERFACE'S SWITCH (Hearth Ironwork, the UI overhaul).
 //
 // THE TEAM'S SWITCH is status.json's `ui` (tools/site-status.mjs ui; src/net/site-status.js uiOf), so it turns with no release:
 //   absent     off for a player who never picked (today's interface)
 //   "iron"     on for every computer (COMPUTER_QUERY: a mouse), a tablet and a phone keep today's
 //   "off"      off for everyone, whatever they picked: a page that draws it goes back to today's within minutes, with no reload
-// THE DEVICE'S OWN PICK beats all but "off": Settings (Interface Style, ./ui-style.js), or in the address
+// THE DEVICE'S OWN PICK beats all but "off". A computer has no way back (owner 2026-12-29): only ?ui=iron counts. On a touch
+// screen: Settings (Interface Style, ./ui-style.js), or in the address
 //   ?ui=iron   the new one on this device (kept in the device store, so a reload keeps it)
 //   ?ui=off    today's, likewise kept
 //   ?ui=auto   forgets the pick
@@ -17,12 +17,10 @@
 //   CSS   every new rule is scoped `:root[data-ui="iron"] …`, so the switch off draws exactly today's game. Each sheet has one
 //         marked block per lane ("IRON · <lane>"): a lane writes only inside its own blocks, so lanes never touch the same lines.
 //         Colours are tokens (tokens.css block "IRON") only; the materials (.m-* classes, assets/ui/iron/) are in windows.css.
-//   JS    a renderer that draws differently asks uiIron(doc) (or ctx.iron in the shell) and keeps BOTH branches until the
-//         owner's yes; the switch-off branch is today's code, untouched. No server number, intent or RPC changes in a skin.
+//   JS    a renderer that draws differently asks uiIron(doc) (or ctx.iron in the shell) and keeps today's branch while a phone or a tablet
+//         draws it. No server number, intent or RPC changes in a skin.
 //   SIZE  a window row's `size` ('s' | 'm' | 'l', src/data/shell-windows.js) sets its width under the switch
 //         (window-manager.js IRON_SIZES); 'l' lies over the dock like `over`. Every window fits 1366×768.
-//   ART   the drawn art is procedural for now: every image is a file under assets/ui/iron/ named for its slot, so the drawn
-//         art replaces a file and no code.
 //   PHONE unless the device picked the new phone look (./phone-look.js) the switch draws nothing on a phone (the one query, ./mobile-query.js; coordinator's ruling for the owner 2026-12-21,
 //         critic P0-1): a phone keeps today's layout and sheets and gets only the new wording. data-ui is the skin DRAWN, so every
 //         CSS rule and every uiIron() read agree; a size class that changes under the page (a desktop window dragged small, a fold
@@ -56,11 +54,15 @@ export const skinDrawn = (picked, phone, look = false) => (phone ? (look ? 'iron
 
 export const asks = (win, q) => typeof win.matchMedia === 'function' && win.matchMedia(q).matches;
 export const kept = (win, k) => (win.HearthriseStorage ? win.HearthriseStorage.get(k) || '' : '');
-export const pickOf = (win) => pickUiSkin(win.location && win.location.search, kept(win, UI_SKIN_KEY)).pick;
+/** The pick that counts here: an "off" kept from before is none on a computer. */
+export const pickOf = (win) => {
+  const { pick } = pickUiSkin(win.location && win.location.search, kept(win, UI_SKIN_KEY));
+  return pick === 'off' && asks(win, COMPUTER_QUERY) ? '' : pick;
+};
 /** The skin that stands for `win` on any screen but a phone's. */
 export const skinPicked = (win) => skinFor(pickOf(win), kept(win, UI_TEAM_KEY), asks(win, COMPUTER_QUERY));
 
-/** Must this page hear the team before it draws? Only a computer that never picked. */
+/** Must this page hear the team before it draws? Only a computer that never picked it. */
 export const waitsForTeam = (win) => !pickOf(win) && asks(win, COMPUTER_QUERY) && !asks(win, MOBILE_QUERY);
 
 /** Does this browser hold a word of the team's to start from? */

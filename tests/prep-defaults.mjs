@@ -286,7 +286,7 @@ export async function rules(base) {
     /* a first read with no skills is no baseline: the first read that has them is */
     const late = hero({ skills: null });
     const cl = AL.createAlertCenter(accountOf(late), { track: () => {}, clock: () => 0 });
-    late.tell(); late.env.skills = { melee: { xp: 0, level: 12 } }; late.tell(); late.tell();
+    late.tell(); late.env.skills = { magic: { xp: 0, level: 12 } }; late.tell(); late.tell();
     return spellLines(cl).length ? 'a load whose first read had no skills raised ' + spellLines(cl)[0].text : true;
   });
 

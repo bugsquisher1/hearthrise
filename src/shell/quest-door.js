@@ -73,9 +73,10 @@ function readAgain(ctx) {
 }
 
 export function questCoach(ctx, o) {
+  const usual = () => o.stand(ctx, o.usual(ctx));
+  if (!questsOf(ctx.character)) return usual();   // an older account
   readAgain(ctx);
-  const usual = () => o.stand(ctx, o.usual(ctx)), quests = questsOf(ctx.character, ctx.peers());
-  if (!quests) return usual();
+  const quests = questsOf(ctx.character, ctx.peers());
   if (!body) { ask(); return quests.step === 1 ? usual() : null; }   // the first hunt's cards are the coach's own
   return body.questCard(ctx, quests, { ...o, followed, seen }, usual);
 }

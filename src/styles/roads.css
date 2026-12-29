@@ -74,9 +74,9 @@
 .rw-option.is-open.is-sel > b::after { background: var(--gold-2); }
 .rw-option:disabled { opacity: .55; cursor: default; }
 .rw-deeds { flex: none; display: grid; gap: 6px; }
-.rw-act { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rw-act { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 .rw :is(.hw-primary, .hh-tool) { margin: 0; }
-.rw-act p { color: var(--ink-2); font-size: var(--t-micro); }
+.rw-act p { margin-right: auto; color: var(--ink-2); font-size: var(--t-micro); }
 .rw-act b { color: var(--ink); }
 .rw-act p > span { display: block; color: var(--gold-2); font-variant-numeric: lining-nums; }
 .rw-acts { flex: none; display: flex; justify-content: flex-end; gap: 8px; }

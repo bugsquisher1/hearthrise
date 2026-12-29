@@ -626,6 +626,10 @@ const cases = {
     const counts = [['crossbow', 'raking_shot', 'gte', 3], ['spirit_blades', 'turning_cut', 'gte', 9], ['dual_axe', 'turning_cut', 'gte', 5], ['crossbow', 'raking_shot', 'lt', 3], ['crossbow', 'skewer', 'gte', 3], ['ranged', 'raking_shot', 'gte', 3]].map((x) => at(...x)).join();
     if (counts !== 'skewer gte2,wide_orbit gte2,harrow gte5,skewer lt3,skewer gte3,raking_shot gte3') return 'a saved monster count on another weapon\'s own move reads ' + counts;
     const saved = [ab('fireball'), null, { action: { type: 'consume', id: 'salted_shrimp' }, conditions: [], join: 'and' }];
+    /* ...and no food or drink comes on a saved bar that names none, whatever the weapon can use of it (2026-12-28: the hunt bought store food the page never showed) */
+    const bare = ids([ab('fireball')]), eats = bare.filter((id) => M.CD.CONSUMABLES[id]);
+    if (eats.length) return 'a saved bar with only another weapon\'s move eats and drinks what it never named: ' + eats.join();
+    if (!ids([]).some((id) => M.CD.CONSUMABLES[id])) return 'CONTROL: a bar never saved has no start food';
     const got = ids(saved);
     return got.some((id) => M.AD.ABILITIES[id])
       ? 'a saved bar with no move of its weapon got the role\'s moves back in its empty slot: ' + got.join() : null;
@@ -1566,6 +1570,7 @@ const mutants = [
     edits: [['src/core/hunt/conditions.js', 'list.some((s) => s && !slotProblem(s) && LANE_OF', 'list.some((s) => keep(s) && LANE_OF']] },
   { name: 'a Staff\'s saved Clear Spring keeps its runes on a weapon whose recovery spends none, and plays nothing there', case: 'saved-bar-untouched',
     edits: [['src/core/hunt/conditions.js', 'action: actionAs(s.action, to)', 'action: Object.assign({}, s.action, { id: to })']] },
+  { name: 'a saved bar with only another weapon\'s move buys start food (2026-12-28)', case: 'saved-bar-untouched', edits: [['src/core/hunt/conditions.js', 'const fresh = !list.some((s) => s && !slotProblem(s));', 'const fresh = !list.some(keep);']] },
   { name: 'a crossbow\'s Skewer keeps the bow\'s 3 monsters', case: 'saved-bar-untouched', edits: [['src/core/hunt/conditions.js', "c.op === 'gte' && c.value >= top ?", "c.op === 'gte' && c.value > top ?"]] },
   { name: 'a count the axes\' own ring can meet is lowered too', case: 'saved-bar-untouched', edits: [['src/core/hunt/conditions.js', "c.op === 'gte' && c.value >= top ?", "c.op === 'gte' ?"]] },
   { name: 'the server\'s bar reads the ram\'s count by another size', case: 'sql-rows', edits: [[METRICS_MIGRATION, '"battering_ram": 8, "bleed_them_dry": 8, "bowled_over": 25, "called_home"', '"battering_ram": 5, "bleed_them_dry": 8, "bowled_over": 25, "called_home"']] },

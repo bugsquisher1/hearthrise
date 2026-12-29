@@ -1228,10 +1228,9 @@ const SAY = Object.freeze({
     if (!m || !Array.isArray(f.slots) || f.slots.some(heals)) return null;
     /* Gather In and Called Home wait for something else than low Health: no card, as for a wand (reproduced 2026-12-29: a Chain Scythe's page threw on
        every redraw, and no window could be closed) */
-    const pct = m.whenBelowPct || ((m.trigger || []).find((c) => c.metric === 'self_hp_pct') || {}).value;
-    if (!pct) return null;
+    const pct = m.whenBelowPct || (m.trigger || []).find((c) => c.metric === 'self_hp_pct')?.value;
     const gap = f.slots.findIndex((x) => !x), free = gap >= 0 ? gap : f.slots.length < BAR_SLOTS ? f.slots.length : -1;
-    return free < 0 ? null : { text: t('coach.add_skill', { slot: spot(f, free), skill: m.n }), textIn: t('coach.add_skill_in', { skill: m.n, pct }), barSlot: free };
+    return free < 0 || !pct ? null : { text: t('coach.add_skill', { slot: spot(f, free), skill: m.n }), textIn: t('coach.add_skill_in', { skill: m.n, pct }), barSlot: free };
   },
   recruit_town: (f) => (f.recruits && f.recruits.ready === true ? { text: t('coach.recruit_town', { count: f.recruits.count }), textIn: t('coach.recruit_town_in') } : null),
   spell_runes: (f) => {

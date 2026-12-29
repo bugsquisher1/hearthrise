@@ -49,7 +49,8 @@ import { isMain } from '../tests/_is-main.mjs';
 import { parseWorkflow } from '../tests/run-ci-local.mjs';
 import { REAL, decide as decideCommand, decideMode, ownSweep, planOf } from './mutant-gate.mjs';
 import { idleJobs, makePin, pinnedIo, readPin } from './lib/idle-jobs.mjs';
-import { PROOF_RULES, PREVIOUS_RULES, provedBy, readProved, githubReader, currentRuns, readNightly, previousRelease, FRESH_RUNS } from './lib/ci-history.mjs';
+import { PROOF_RULES, PREVIOUS_RULES, provedBy, readProved, githubReader, currentRuns, readNightly, previousRelease, runJobs, FRESH_RUNS } from './lib/ci-history.mjs';
+import { mayRunFull } from './lib/last-look.mjs';
 import {
   GATE_JOB, PROOF_JOB, JOB_IFS, jobClass, expected, gateVerdict, deployVerdict, planDocsOnly, releasesInFlight, yields, mayNarrow,
   servedBy, isDocs, isNote, filesBetween, testFixBase, sleepSync, EMERGENCY_MIN, RECORD_CHECKS,
@@ -334,6 +335,43 @@ function staleChecks(current) {
   ];
 }
 
+/* ── the look before a full run ── */
+const LOOK_ENV = { ...MAIN, GITHUB_REF: 'refs/heads/release/v0.3.16', GITHUB_REF_NAME: 'release/v0.3.16', GITHUB_SHA: SHA };
+function lookChecks(impl) {
+  const OTHER = 'd'.repeat(40);
+  const look = (o = {}) => ({ id: 50, head_sha: SHA, conclusion: 'success', path: '.github/workflows/lane-tests.yml', head_repository: { full_name: REPO }, ...o });
+  const GOOD = [['plan', 'success'], ['before (1)', 'success'], ['before (2)', 'success'], ['touched', 'skipped']];
+  const ask = (runs, { jobs = GOOD, files = [], message = 'a release', fail = false } = {}) => impl.lookFor(LOOK_ENV, { served: SERVED, get: (path) => {
+    if (fail) throw new Error('HTTP 502');
+    if (/lane-tests/.test(path)) return { workflow_runs: runs };
+    if (/\/jobs\?/.test(path)) return { total_count: jobs.length, jobs: jobs.map(([name, conclusion], id) => ({ id, name, conclusion })) };
+    if (/\/compare\//.test(path)) return { status: 'ahead', files: files.map((filename) => ({ filename })) };
+    return { commit: { message } };
+  } });
+  const DISPATCH = { GITHUB_ACTIONS: 'true', GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF: 'refs/heads/claude/x', GITHUB_REF_NAME: 'claude/x' };
+  return [
+    [impl.isWholeRun(LOOK_ENV, 'true') && !impl.isWholeRun(LOOK_ENV, 'false') && !impl.isWholeRun(LOOK_ENV, ''), 'a release that is its own full sweep needs one; a short one, or one nobody could work out, does not'],
+    [impl.isWholeRun(DISPATCH, 'false') && !impl.isWholeRun({ ...DISPATCH, HR_MUTANT_GATE_RANGE: 'full' }, 'false') && !impl.isWholeRun({ ...DISPATCH, HR_MUTANT_GATE_RANGE: `${SHA}..${OTHER}` }, 'false'), 'a whole run started by hand on a feature branch needs one; one asked for as full, or for a lane\'s own diff, does not'],
+    [!impl.isWholeRun({ ...LOOK_ENV, GITHUB_EVENT_NAME: 'schedule', GITHUB_REF: 'refs/heads/main' }, 'false') && !impl.isWholeRun({ ...DISPATCH, GITHUB_REF: 'refs/heads/main' }, 'false'), 'the nightly and main never do'],
+    [ask([look()]).ok === true, 'a green look at this commit starts it'],
+    [ask([]).ok === false && /before-release/.test(ask([]).why), 'no look: refused, and it says what to run'],
+    [ask([look({ conclusion: 'failure' })], { jobs: [['plan', 'success'], ['before (1)', 'failure']] }).ok === false, 'a red look does not'],
+    [ask([look({ conclusion: null })], { jobs: [['plan', 'success'], ['before (1)', null]] }).ok === false, 'one still running does not'],
+    [ask([look()], { jobs: [['plan', 'skipped'], ['before', 'skipped'], ['touched', 'success']] }).ok === false, 'a green run of named tests is no look'],
+    [ask([look()], { jobs: [['plan against a named base', 'success'], ['before (1)', 'success']] }).ok === false, 'nor is one against a base named by hand'],
+    [ask([look({ head_sha: OTHER })], { files: ['docs/a.md'] }).ok === true && ask([look({ head_sha: OTHER })], { files: ['docs/a.md', 'src/a.js'] }).ok === false, 'a look counts across prose and notes alone, never across code'],
+    [ask([look({ head_repository: { full_name: 'fork/game' } })]).ok === false, 'a fork\'s look does not count'],
+    [ask([], { message: 'x\n\nFull run without a look: the server is down for players' }).ok === true && ask([], { message: 'Full run without a look: ' }).ok === false, 'a commit message may ask for it with its reason, never without one'],
+    [ask([look()], { fail: true }).ok === true, 'GitHub unread stops nothing'],
+  ];
+}
+const LOOK_MUTANTS = [
+  ['a release is never asked for a look', { isWholeRun: () => false }],
+  ['every run is asked', { isWholeRun: () => true }],
+  ['every full run starts', { lookFor: () => ({ ok: true, why: 'before-release' }) }],
+  ['any commit\'s look will do', { lookFor: (env, o) => lookFor(env, { ...o, served: () => false, get: (p) => { const r = o.get(p); return /lane-tests/.test(p) ? { workflow_runs: r.workflow_runs.map((x) => ({ ...x, head_sha: env.GITHUB_SHA })) } : r; } }) }],
+];
+
 function selftest() {
   const fails = [];
   const report = (list, prefix) => { for (const [ok, label] of list) { console.log(`  ${ok ? 'ok      ' : 'FAILED  '} ${prefix}${label}`); if (!ok) fails.push(label); } };
@@ -343,6 +381,7 @@ function selftest() {
   report(planChecks(), 'plan: ');
   report(recordChecks(records), 'records: ');
   report(staleChecks(currentRuns), 'stale list: ');
+  report(lookChecks({ isWholeRun, lookFor }), 'look: ');
   /* the served set the deploy uses is build-site's own, and it serves the legal pages and no doc */
   const missed = [];
   const caught = (label, green) => { console.log(`  ${green ? 'MISSED  ' : 'CAUGHT  '} mutant: ${label}`); if (green) missed.push(label); };
@@ -412,7 +451,8 @@ function selftest() {
     ['the old row wins over the current one', (get) => (path) => { const a = get(path); return Array.isArray(a?.workflow_runs) && a.workflow_runs.length ? a : currentRuns(get)(path); }],
   ];
   for (const [label, impl] of staleMutants) caught(label, allOk(staleChecks(impl)));
-  const total = staleMutants.length + recordMutants.length + planted.length + gateMutants.length + deployMutants.length + planMutants.length;
+  for (const [label, o] of LOOK_MUTANTS) caught(label, allOk(lookChecks({ isWholeRun, lookFor, ...o })));
+  const total = LOOK_MUTANTS.length + staleMutants.length + recordMutants.length + planted.length + gateMutants.length + deployMutants.length + planMutants.length;
   console.log(fails.length || missed.length
     ? `\nrelease-proven --selftest: ${fails.length} check(s) failed, ${missed.length} mutant(s) missed`
     : `\nrelease-proven --selftest: ${checks({ provedBy, decide }).length + GATES.length + DEPLOYS.length + planChecks().length + recordChecks(records).length + staleChecks(currentRuns).length} checks green, ${total}/${total} mutants caught`);
@@ -481,6 +521,25 @@ export function idleNow(env, text, o = {}) {
 export function sweepNow(env, ask = ownSweep) {
   try { const o = ask(env); return { sweep: String(o.owed === true), line: o.owed ? `this run is the full sweep of its commit: ${o.why}` : `no sweep of its own: ${o.why}` }; } catch (e) { return { sweep: '', line: `whether a sweep saw this base could not be read (${String(e.message || e).split('\n')[0]}): every job proves everything, and the gate asks again` }; }
 }
+/* ── a full run waits for a green look at what it touches (tools/lib/last-look.mjs, 2026-12-28) ── */
+const LOOKS = '/actions/workflows/lane-tests.yml/runs?event=workflow_dispatch&per_page=100';
+/** Is this one of the two-hour runs: a release that is its own full sweep, or a whole run started by hand on a feature branch? One asked for as
+    `full` by name was meant. A release whose sweep nobody could work out runs as ever: a failed read stops nothing. Pure. */
+export function isWholeRun(env, sweep) {
+  if (env.GITHUB_EVENT_NAME === 'push') return sweep === 'true';
+  return mayNarrow(env) && decideMode(env).full;
+}
+/** May it start? { ok, why }. Throws nothing: GitHub unread is a yes that says so. */
+export function lookFor(env, { get, served: is }) {
+  try {
+    const same = (r) => { if (r.head_sha === env.GITHUB_SHA) return true; const d = filesBetween(get, r.head_sha, env.GITHUB_SHA); return !!d && d.files.every((f) => isDocs(is)(f) || isNote(f)); };
+    const near = (r) => { try { return same(r); } catch { return false; } };
+    const mine = (get(LOOKS).workflow_runs || []).filter((r) => r.head_repository?.full_name === env.GITHUB_REPOSITORY && r.path === '.github/workflows/lane-tests.yml');
+    const here = mine.filter((r) => r.head_sha === env.GITHUB_SHA);
+    const looks = [...here, ...mine.filter((r) => r.conclusion === 'success' && !here.includes(r)).slice(0, 10).filter(near)].map((r) => ({ id: r.id, conclusion: r.conclusion, jobs: runJobs(get, r.id) }));
+    return mayRunFull({ looks: looks.filter((l) => l.jobs.some((j) => /^before/.test(j.name) && j.conclusion !== 'skipped')), message: get(`/commits/${env.GITHUB_SHA}`).commit?.message });
+  } catch (e) { return { ok: true, why: `whether a look is green could not be read (${String(e.message || e).split('\n')[0].slice(0, 120)}), so this run starts as it always did` }; }
+}
 const workflowText = () => readFileSync(join(ROOT, '.github', 'workflows', 'smoke.yml'), 'utf8');
 
 function gate(env) {
@@ -520,6 +579,16 @@ async function main(argv) {
     : plan(env);
   console.log(`release-proven: ${d.why}`);
   const own = d.proven ? { sweep: 'false', line: '' } : sweepNow(env);
+  if (!d.proven && isWholeRun(env, own.sweep)) {
+    const l = lookFor(env, { get: githubReader(env), served: await served() });
+    console.log(`release-proven: ${l.why}`); out(env, `release-proven: ${l.why}`);
+    if (!l.ok) {
+      /* proven with a red job: every other job is skipped, and the gate is red on it (release-proof.mjs gateVerdict) */
+      if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, 'proven=true\nrecords=false\ntouched=false\nidle=\nidle_pin=\nsweep=false\n');
+      console.log(`::error title=Look at the touched tests first::${l.why}`);
+      return 1;
+    }
+  }
   const idle = d.proven ? { list: '', pin: '', lines: [] } : idleNow({ ...env, HR_OWN_SWEEP: own.sweep }, workflowText());
   for (const l of [...idle.lines, own.line].filter(Boolean)) console.log(`release-proven: ${l}`);
   if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `proven=${d.proven ? 'true' : 'false'}\nrecords=${d.records ? 'true' : 'false'}\ntouched=${d.touched ? 'true' : 'false'}\nidle=${idle.list}\nidle_pin=${idle.pin}\nsweep=${own.sweep}\n`);

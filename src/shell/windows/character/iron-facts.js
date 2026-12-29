@@ -108,19 +108,20 @@ export function milestones(cs) {
 /** A worn item's name, by its slot: its Rare's own, else the item's. */
 export const pieceNameIn = (cs, { slot, item }) => { const p = wornPiecesOf(cs)[slot]; return p ? pieceName(p) : itemName(item); };
 
-/** The worn Traits in slot order: [{ slot, item, piece, id, name, text, tone, from }]. A Signature is its one rule and has no Trait name. */
+/** The worn Traits in slot order: [{ slot, item, piece, id, name, text, tone, from, off }]. A Signature is its one rule and has no Trait name; one the
+    server says does not work (another was put on first) is `off`, and stands after everything that does. */
 export function wornTraitLines(cs) {
   const eq = equipmentOf(cs) || {}, pieces = wornPiecesOf(cs), out = [];
   for (const slot of EQUIP_SLOTS.filter((s) => eq[s])) {
     const piece = pieces[slot] || null, item = eq[slot], from = piece ? pieceName(piece) : itemName(item);
     const rule = signatureRuleOf(piece ? '' : item, piece, playOf(cs));
-    if (rule) out.push({ slot, item, piece, id: 'signature', name: '', text: rule, tone: 'signature', from });
+    if (rule) out.push({ slot, item, piece, id: 'signature', name: '', text: rule, tone: 'signature', from, off: !!piece && !!piece.worn && piece.worn.active === false });
     for (const tr of piece ? piece.traits || [] : itemTraits(item) || []) {
       const text = traitSentence(tr.id, tr.rank);
       if (text) out.push({ slot, item, piece, id: tr.id, name: nameOf(tr.id) || '', text, tone: piece && (piece.rarity === 'very_rare' || piece.rarity === 'hearthforged') ? piece.rarity : 'rare', from });
     }
   }
-  return out;
+  return out.filter((x) => !x.off).concat(out.filter((x) => x.off));
 }
 
 /**

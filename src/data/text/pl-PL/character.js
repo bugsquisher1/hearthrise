@@ -25,6 +25,7 @@ export const CHARACTER = {
   sec_survival: 'Przetrwanie',
   sec_resources: 'Zasoby',
   no_traits: 'Brak aktywnych Cech',
+  signature_off: 'Nieaktywny unikatowy efekt',
   no_records: 'Brak rekordów',
   health: 'Zdrowie',
   mana: 'Mana',

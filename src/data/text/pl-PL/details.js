@@ -70,6 +70,8 @@ export const DETAILS = {
   traits: 'Cechy',
   signature: 'Unikatowy efekt',
   signature_one: 'Jeden aktywny na bohatera',
+  signature_on: 'Aktywny',
+  signature_off: 'Nieaktywny',
   restores_health: 'Przywraca zdrowie',
   restores_mana: 'Przywraca manę',
   buff_gather_speed: 'Szybkość zbierania',

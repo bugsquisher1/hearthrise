@@ -1064,6 +1064,7 @@
 :root[data-ui="iron"] .rr-trait-name { display: block; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .03em; color: var(--rar-rare); }
 :root[data-ui="iron"] .rr-trait-name:empty { display: none; }
 :root[data-ui="iron"] .rr-trait-name[data-r="very_rare"] { color: var(--rar-epic); }
+:root[data-ui="iron"] .ic-trait .rr-trait-name[data-r="signature"] { color: var(--rar-unique); }
 :root[data-ui="iron"] :is(.rr-ink, .ir-find)[data-r="rare"] :is(.rr-kick, .rr-trait-name) { color: var(--m-ink-rare); }
 :root[data-ui="iron"] :is(.rr-ink, .ir-find)[data-r="very_rare"] :is(.rr-kick, .rr-trait-name) { color: var(--m-ink-epic); }
 :root[data-ui="iron"] .ir-seal[data-r="very_rare"] .ir-find-name { color: var(--m-ink-epic); }

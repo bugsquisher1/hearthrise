@@ -78,6 +78,8 @@ export const DETAILS_TEXT = Object.freeze({
   no_stack_party: 'Another Copy in the Party',
   signature: 'Signature Effect',
   signature_one: 'One Active per Hero',
+  signature_on: 'Active',
+  signature_off: 'Inactive',
   restores_health: 'Restores Health',
   restores_mana: 'Restores Mana',
   buff_gather_speed: 'Gathering Speed',

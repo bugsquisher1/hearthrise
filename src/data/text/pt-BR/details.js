@@ -70,6 +70,8 @@ export const DETAILS = {
   traits: 'Traços',
   signature: 'Efeito Exclusivo',
   signature_one: 'Um Ativo por Herói',
+  signature_on: 'Ativo',
+  signature_off: 'Inativo',
   restores_health: 'Restaura Vida',
   restores_mana: 'Restaura Mana',
   buff_gather_speed: 'Velocidade de Coleta',

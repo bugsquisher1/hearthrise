@@ -278,6 +278,7 @@ async function run(base) {
   const inRoom = (hunt, risk) => PW.noticeWords({ kind: 'ground_warn', who: 'Wren', hunt, risk }, { name: 'Sorrel', ground: 'x', room: RH.roomOfHunt(hunt) });
   ok('G3', inRoom('millrace_sewer_called', 'bold') === 'Wren calls out the Rat King on Bold. Sorrel can die there.' && inRoom('krells_hold_hall', 'bold') === 'Wren opens Lord Krell’s hall on Bold. Sorrel can die there.',
     'a room on Bold reads ' + JSON.stringify([inRoom('millrace_sewer_called', 'bold'), inRoom('krells_hold_hall', 'bold')]));
+  ok('G3', [null, 'no_such_stance'].every((r) => !/Steady/.test(inRoom('millrace_sewer_called', r))), 'a room with no Risk it knows reads ' + JSON.stringify(inRoom('millrace_sewer_called', null)));
   ok('G3', inRoom('millrace_sewer_called', 'steady') === 'Wren calls out the Rat King on Steady' && RH.roomOfHunt('mosslight_glade') === null, 'a room on Steady reads ' + inRoom('millrace_sewer_called', 'steady'));
   const onRisk = (risk, kind = 'ground_warn') => PW.noticeWords({ kind, who: 'Wren', hunt: 'x', risk }, { name: 'Sorrel', ground: 'Mosslight Glade' });
   ok('G3', onRisk('careful') === told && onRisk('steady') === told,

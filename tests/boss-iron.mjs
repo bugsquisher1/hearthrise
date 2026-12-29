@@ -10,7 +10,7 @@
 //
 //   BI-1  each boss at 1366x768, 1911x936 and 2560x1440, and at 1366 in Polish and Portuguese: his room is drawn, his three health marks are
 //         under it, the Risk and the press are whole in the window, no word is cut, and a longer page ends on a whole row with an arrow
-//   BI-2  the boss has a tab of his own beside the hunt's, on a ground with one alone: his page takes the hunt's foot, so one Risk and one main press
+//   BI-2  the boss has a tab of his own beside the hunt's, on a ground with one alone: his page takes the hunt's foot, so one row of plates (the ground's Depth Limit or the boss's Risk) and one main press
 //         stand at a time, and any other tab brings the hunt's back
 //   BI-3  Call Out: the slider, its two steps and Max pick the fights, a held step goes on, never past what the stamina covers; the stamina is the
 //         server's own total for that count, never a product made here; on Steady with nothing wrong one press sends that count and the quoted price
@@ -63,7 +63,7 @@ const account = ({ level, keys = 0, hall: day = null, risk = 'steady', now = nul
   e.level = level; e.skills.level = charXpForLevel(level);
   e.state = Object.assign({}, e.state, { level_xp: charXpForLevel(level) }, now ? {} : { active_kind: 'idle', active_id: null });
   e.stamina = { ms: 9 * 3600e3, at: e.now, max_ms: 12 * 3600e3, hunting: !!now };
-  e.danger = { risk, held: {} };
+  e.danger = { risk: 'steady', held: {}, limit: 25, rooms: Object.fromEntries(['millrace_sewer_called', 'coppercap_warrens_called', 'krells_hold_hall'].map((room) => [room, risk])) };   // a boss room keeps its own Risk (room-risk.js)
   e.party = { id: '11111111-1111-4111-8111-111111111111', hunt: now, max: 4, leader_seat: 0, self_seat: 0, leader: 1, self: 1, open: true, leave_together: false, invited: [],
     members: [['Aldric', 'sword', 'damage'], ['Brannoc', 'shield', 'tank'], ['Maela', 'staff', 'healer'], ['Tamsin', 'bow', 'damage']]
       .map(([name, weapon, role], i) => ({ seat: i, unit: null, name, level, weapon, role, hunting: !!now, away: false, hp: 200, hp_max: 220, mana: 50, mana_max: 60, stamina_ms: (9 - i) * 3600e3 })) };
@@ -182,7 +182,7 @@ async function checks(overrides, shots, opts) {
       if (!runs('BI-2')) return;
       const it = await show('BI-2', SIZES[0], RAT, 'hunt'), { page } = it;
       if (it.ok) {
-        const state = async () => ({ hunt: await up(page, '.hw-hunt-enter'), risk: await up(page, '.hf-risk [data-hs-act="stance"]'), boss: await up(page, '.bf-page'), go: await up(page, '.bf-go'), room: await up(page, '.bf-foot [data-hs-act="room-risk"]') });
+        const state = async () => ({ hunt: await up(page, '.hw-hunt-enter'), risk: await up(page, '.hf-risk [data-hs-act="limit"]'), boss: await up(page, '.bf-page'), go: await up(page, '.bf-go'), room: await up(page, '.bf-foot [data-hs-act="room-risk"]') });
         const HUNT = { hunt: true, risk: true, boss: false, go: false, room: false }, BOSS = { hunt: false, risk: false, boss: true, go: true, room: true };
         for (const [side, want] of [[null, HUNT], ['boss', BOSS], ['overview', HUNT]]) {
           if (side) { await press(page, '.hw-hd-tab[data-tab="' + side + '"]'); if (side === 'boss') await wait(page, (w) => { const b = document.querySelector(w + '.bf-go'); return !!b && b.getClientRects().length > 0; }, W, 8000); await page.waitForTimeout(300); }

@@ -80,7 +80,7 @@ import { createHash } from 'node:crypto';
 import { isMain } from './_is-main.mjs';
 import * as XP from '../src/core/xp.js';
 import { LEVEL_CURVE, LEVEL_PACE, LEVEL_HOURS, levelHoursOf } from '../src/data/core-model.js';
-import { DANGER_GROUNDS, GEAR_STEPS, lateHealthPm } from '../src/data/danger.js';
+import { DANGER_GROUNDS, DEPTHS, GEAR_STEPS, lateHealthPm } from '../src/data/danger.js';
 import { insideOneTier } from '../src/core/bands.js';
 import { paceFingerprint, loadPaceData, referenceRate } from '../tools/balance-sim/pace.mjs';
 import { HANDOFF_MAX_H } from './early-pace.mjs';
@@ -100,6 +100,8 @@ const C7_BAND = 0.2, C7_OVER = 10, C7_SEEDS = 2, C7_HOURS = 2;
    or longer, before the kill bonuses: 1.01 times the table in the middle (0.50 to 1.51); the same engine at held depth: 1.13 to 1.67 over all 58 cells, 1.4 in the
    middle, on the old skill rule and the new one alike. So the table's promise is kept by the game as played, and a cell is held both ways round
    1.4. Re-read BOTH when a kill rate or the hours table moves. */
+/* PLAYED TO DEPTH 20 (`limit`, 2026-12-29), where every number here was read. Since one Depth rule stands on every ground (Tyler, 2026-12-29: "Yes, on every ground") a hunt starts with a
+   Depth Limit of 25, and its five more Depths pay on top: 1.08 to 1.14 times the same four's hour on the Slake, Krell's Hold, the Wyvern Roost and Sallow Moss, the pay the rule was approved with. */
 const C7_AT_DEPTH = 1.4;
 /* RULED BY TYLER (2026-12-27, 18:10Z, by card: "Let leveling at Muster Barrows go 6% faster at Level 70, for stronger Tempering?" "Yes, allow it"): this one cell reads
    1.89 with a Tempering rank at 4 Item Levels, 1.79 before, over the band's 1.83. It is judged, in the same band, round what it read before, so a rise past 2.15 is red. */
@@ -269,7 +271,7 @@ async function measureHeld({ start, behind, cells: picked }) {
     /* A GROUND INSIDE ONE GEAR TIER (29-tuning-pass.md 7.5, lane/scale-grounds-2): its companies wear its own tier, as its band was cut; at the
        Thicket's top Level the Lab's MID kit is iron (item Level 20 since the Glade stamps it), a company that has outgrown the ground */
     const own = behind ? { maxIl: DANGER_GROUNDS[g].gearLevel - 3 * GEAR_STEPS.tierSteps - 1 } : insideOneTier(g) ? { maxIl: DANGER_GROUNDS[g].gearLevel + GEAR_STEPS.tierSteps - 1 } : {};
-    return MIXED.map((styles) => ({ id: `${g}:${L}:${styles[0]}`, ground: g, L, styles, risk: 'steady', hours: C7_HOURS, seeds: C7_SEEDS, holdLevel: true, ...own, ...(Number.isInteger(start) ? { start } : {}) }));
+    return MIXED.map((styles) => ({ id: `${g}:${L}:${styles[0]}`, ground: g, L, styles, risk: 'steady', limit: DEPTHS, hours: C7_HOURS, seeds: C7_SEEDS, holdLevel: true, ...own, ...(Number.isInteger(start) ? { start } : {}) }));
   });
   const res = await playCells(ROOT, cells.flat(), { workers: WORKERS });
   const held = {};

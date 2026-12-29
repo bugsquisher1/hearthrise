@@ -290,6 +290,9 @@
 :root[data-ui="iron"] .is-iron .hf-risks { display: grid; grid-template-columns: repeat(3, auto); gap: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron .hf-risk-go { display: block; min-width: 0; min-height: 0; margin: 0; padding: 0; position: relative; text-align: center; white-space: nowrap; text-transform: none; letter-spacing: 0; }
 :root[data-ui="iron"] .is-iron .hf-risk-go b { display: block; font: 700 var(--t-small)/1.25 var(--f-label); letter-spacing: .04em; }
+/* Portuguese has a long word for Depth */
+:root[data-ui="iron"]:lang(pt) .is-iron .hf-risks { column-gap: var(--m-ap); }
+:root[data-ui="iron"]:lang(pt) .is-iron .hf-risk-go b { letter-spacing: 0; }
 :root[data-ui="iron"] .is-iron .hf-risk-go span { display: block; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-tab-n); font-variant-numeric: lining-nums; overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .is-iron .hf-risk-go[aria-pressed="true"] span { color: var(--k-ink); }
 :root[data-ui="iron"] .is-iron .hf-risk-go span.is-warn { color: var(--k-warn); }

@@ -98,7 +98,7 @@ const WANT = {
   town: 'Back in town',
 };
 /* The why reads the Level died at (the row's level_from, in range), not the hero's Level now (the fixture's is 1). */
-const WHY_IN_RANGE = 'Wear better armor, eat sooner, or set Risk to Steady in Hunts.';
+const WHY_IN_RANGE = 'Wear better armor, eat sooner, or lower the Depth Limit in Hunts.';
 
 /* ── DP-0: the words, in node ── */
 async function pure(base) {

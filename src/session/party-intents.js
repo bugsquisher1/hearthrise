@@ -381,7 +381,7 @@ export async function setHoldSeat(account, cs, seat) {
  * envelope, the account's other seated heroes are re-read, and another account's are nudged by the server.
  */
 export async function giveLead(account, cs, seat) {
-  if (!usable(account, cs) || !(Number.isInteger(seat) && seat >= 0 && seat <= 4)) return { ok: false, error: 'bad_intent', seats: [] };
+  if (!usable(account, cs) || !(Number.isInteger(seat) && seat >= 0 && seat <= 7)) return { ok: false, error: 'bad_intent', seats: [] };
   const peers = partyPeersOf(account, cs);
   return askVia(cs, 'party_lead_give', async () => settled(cs, await account.server.rpc('hr_party_lead_give', { p_slot: cs.slot, p_seat: seat, p_idem: newIdem() }), peers));
 }

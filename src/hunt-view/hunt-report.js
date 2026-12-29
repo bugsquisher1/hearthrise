@@ -150,7 +150,7 @@ export function reportFacts(rep, o = {}) {
   const low = rep.low ? [rep.low.pm, rep.low.by, rep.low.blow] : null;
   /* THE PARTY'S DEATHS (QA pass 14: a leader's card read "Safe · Never under 25% health" on a hunt where Yeva died): the company's falls
      at no health, every hero credited them alike, by name; one makes the hunt's word Near death */
-  const died = [...new Set((rep.falls || []).filter((x) => x.pm === 0).map((x) => x.name || ''))].slice(0, 4);
+  const died = [...new Set((rep.falls || []).filter((x) => x.pm === 0).map((x) => x.name || ''))].slice(0, 8);
   return { word: died.length ? 'near' : riskWord(rep.low ? rep.low.pm : null, rep.close), low, close: rep.close, ...(died.length ? { died } : {}), dry,
     ranOut: RAN_OUT.includes(o.reason) ? o.reason : null, deaths, rules, depth: depthFacts(rep, o),
     ...(rep.imb && Object.keys(rep.imb).length ? { imb: Object.entries(rep.imb).slice(0, 6) } : {}),

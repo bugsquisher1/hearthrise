@@ -285,7 +285,7 @@ export function patchHeroesIron(root, ctx, sc, sums, inviteOf) {
   setRow(root, 'left', at.left);
   setRow(root, 'ready', readyWords(sum), sum.ready ? 'gain' : sum.loaded ? 'loss' : '');
   setRow(root, 'party', partyWords(sum.party));
-  setRow(root, 'size', sum.party ? sum.party.seats.length + '/' + PARTY.maxSize : '');
+  setRow(root, 'size', sum.party ? sum.party.seats.length + '/' + Math.max(PARTY.maxSize, sum.party.max || 0) : '');
   setRow(root, 'hp', vital(v.hp, v.hpMax));
   setRow(root, 'mana', vital(v.mana, v.manaMax));
   setRow(root, 'stamina', span(v.staminaMs));

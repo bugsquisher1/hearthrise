@@ -328,6 +328,14 @@
 :root[data-ui="iron"] .hp-party .hh-panel-body { padding: 0; font: 500 var(--t-small)/1.25 var(--f-ui); }
 :root[data-ui="iron"] .hp-members { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .hp-m.is-card { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; align-items: start; padding: 2px 8px 4px 4px; background-color: transparent; }
+/* TWO PARTIES (iron-party.js twoPartySeats): a friend's party under this one, a slim line a hero, its party's name over the first */
+:root[data-ui="iron"] .hp-m.is-card.is-ally { grid-template-columns: minmax(0, 1fr); padding: 0; border: 0; border-image: none; box-shadow: none; background: none; }
+:root[data-ui="iron"] .hp-m.is-ally[data-party]::before { content: attr(data-party); margin: 6px 0 3px; padding: 0 2px; font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .1em; color: var(--k-mp-0); paint-order: stroke; -webkit-text-stroke: 3px var(--k-void); }
+:root[data-ui="iron"] .hp-party .hp-m.is-ally :is(.hp-portrait, .hp-turn, .hp-stats, .hh-gauge.is-mana) { display: none; }
+:root[data-ui="iron"] .hp-party .hp-m.is-ally .hp-main > :is(.hp-line, .hh-gauge) { grid-area: auto; }
+:root[data-ui="iron"] .hp-m.is-ally .hp-main { grid-template-columns: minmax(0, 1fr) 150px; align-items: center; gap: 8px; padding: 0 2px; }
+:root[data-ui="iron"] .hp-m.is-ally .hp-line { paint-order: stroke; -webkit-text-stroke: 3px var(--k-void); flex-wrap: nowrap; }
+:root[data-ui="iron"] .hp-m.is-ally:not(.is-out) .hp-state { display: none; }
 /* a room too short for every card (hud-room.js fitCards): closer together, then a low mana bar */
 :root[data-ui="iron"] .is-snug .hp-members { gap: 2px; }
 :root[data-ui="iron"] .is-snug .hp-m.is-card { padding-block: 1px 2px; }

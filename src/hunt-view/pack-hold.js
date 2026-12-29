@@ -1,4 +1,5 @@
 // src/hunt-view/pack-hold.js — WHICH TANK HOLDS THE PACK, read from the engine's own rules (live-engine.js hands both on; display only). Pure.
+import { twoParties } from '../core/hunt/two-parties.js';
 import { holderTank, roleOf, engaged, challengeable } from '../core/hunt/targeting.js';
 import { HELP } from '../data/hunt-roles.js';
 import { cheb, dist2 } from '../core/hunt/grid.js';
@@ -22,7 +23,7 @@ const isInt = (v) => Number.isSafeInteger(v);
  */
 export function tankTurnsOf(world) {
   const out = new Map();
-  if (!world || !Array.isArray(world.units)) return out;
+  if (!world || !Array.isArray(world.units) || twoParties(world)) return out;   // two parties: each party's tank holds, no turns
   const tanks = world.units.filter((u) => u.alive && roleOf(u) && roleOf(u).tank);
   const runs = isInt(world.runs) && world.runs > 0 ? world.runs : 0;
   const laps = [];

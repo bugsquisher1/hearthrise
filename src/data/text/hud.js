@@ -253,6 +253,7 @@ export const HUD_TEXT = Object.freeze({
   ir_disband: 'Disband Party',
   ir_disband_ask: 'Disband the party?',
   ir_party_settings: 'Party Settings',
+  ir_party_of: "{name}'s Party",
   ir_leave_party: 'Leave Party',
   ir_leave_party_ask: 'Leave the party?',
   ground_loot: 'Show Loot',

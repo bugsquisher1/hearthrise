@@ -971,6 +971,7 @@ export const REFUSAL_WORDS = Object.freeze({
   /* The party. */
   already_in_party: 'You\'re already in a party. Leave it in the Party window first.',
   party_full: 'Party full',
+  party_too_big: 'Only 4 heroes can hunt here',
   bad_bring: 'Those heroes can\'t join together',
   no_party: 'This party no longer exists.',
   not_leader: 'Party leader only',

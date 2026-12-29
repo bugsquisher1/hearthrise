@@ -3,7 +3,7 @@
 
 import { groundLootOf } from './ground-loot.js';
 import { huntOf, partyOf, playedSince, livesOf, selfMemberOf, lootCountsOf, coinsCountOf, sessionModeOfHunt } from '../session/hunt-sections.js';
-import { partyPeopleOf, partyMembershipOf } from '../session/party-sections.js';
+import { partyPeopleOf, partyMembershipOf, allySeatsOf } from '../session/party-sections.js';
 import { floatShown } from './float-prefs.js';
 import { heroSprite, heroDye, heroGlow } from '../session/hero-look.js';
 import { entranceOf } from './scene-pose.js';
@@ -61,6 +61,7 @@ export function readHunt(cs, peers) {
     units: h ? h.units : new Map(),
     heroes,
     people,
+    allies: allySeatsOf(cs),   // a second player's party, its names and edges in blue
     viewed, mine, soft: !switchOn(openHeroes(cs, peers), FLASH),   // soft: Flashing Effects off, so a bright effect fades in (scene-fx.js)
     /* every hero's mana and shield as the prediction plays them (hunt-sections.js playedSince): the snapshot's are the last save's, up to 90 s old */
     play: playedSince(cs, 0)?.heroes,

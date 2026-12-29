@@ -48,6 +48,7 @@ export const REFUSAL_WORDS = {
   'Starting kit items sell from the Inventory': 'Itens do kit inicial são vendidos pelo Inventário',
   'Loot Rules can only be applied in town.': 'As Regras de Espólios só podem ser aplicadas na cidade.',
   'Party full': 'Grupo cheio',
+  'Only 4 heroes can hunt here': 'Só 4 heróis podem caçar aqui',
   'Not enough left': 'Quantidade insuficiente',
   'Below the shop price': 'Abaixo do preço da loja',
   'Item locked': 'Item trancado',

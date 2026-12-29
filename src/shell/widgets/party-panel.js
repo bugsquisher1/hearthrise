@@ -403,7 +403,7 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   const fallen = fallenOf(ctx.account, ctx.character);
   patchFallen(el, fallen, sc, ctx);
   if (ironHud(ctx.doc) && el.querySelector('.hp-else')) ironHud(ctx.doc).patchElsewhere(el, ctx, fallen);
-  rows(el.querySelector('.hp-members'), ironHud(ctx.doc) ? ironHud(ctx.doc).notFallen(r.members, fallen, ctx, r.selfSeat) : r.members, {
+  rows(el.querySelector('.hp-members'), ironHud(ctx.doc) ? ironHud(ctx.doc).twoPartySeats(ctx, ironHud(ctx.doc).notFallen(r.members, fallen, ctx, r.selfSeat), r.selfSeat) : r.members, {
     key: (m) => m.seat,
     build: () => element(ctx.doc, memberHtml(ctx.glyphs, ironHud(ctx.doc))),
     patch: (row, m) => patchMember(row, m, view, ctx.glyphs),

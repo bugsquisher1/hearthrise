@@ -18,15 +18,15 @@ const KIT = {
 export const NAMES = { tyler: ['Maela', 'Orrin', 'Sable', 'Wick'], andy: ['Brannoc', 'Ysolde', 'Tamber', 'Quill'] };
 
 /** An account signed up on `world` with four geared heroes of `level`, seated together. `{ uid, names, rpc, fresh, party }`. */
-export async function playerOf(world, account, { level = 32, names = NAMES[account] } = {}) {
+export async function playerOf(world, account, { level = 32, names = NAMES[account], password = PASSWORD } = {}) {
   const q = async (s, p) => (await world.db.query(s, p)).rows;
   const post = async (path, body, token) => {
     const res = await fetch(world.origin + path, { method: 'POST', headers: { 'content-type': 'application/json', connection: 'close', ...(token ? { authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body) });
     return res.json().catch(() => null);
   };
   const email = account + '@local-world.test';
-  await post('/auth/v1/signup', { email, password: PASSWORD });
-  const login = await post('/auth/v1/token?grant_type=password', { email, password: PASSWORD });
+  await post('/auth/v1/signup', { email, password });
+  const login = await post('/auth/v1/token?grant_type=password', { email, password });
   const uid = login.user.id, token = login.access_token;
   const fresh = () => q('delete from public.hr_rate_counters where user_id = $1', [uid]);
   const rpc = async (fn, args) => { await fresh(); return post('/rest/v1/rpc/' + fn, args, token); };

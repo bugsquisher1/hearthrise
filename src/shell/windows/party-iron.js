@@ -16,6 +16,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { PAY } from '../../data/danger.js';
+import { PARTY } from '../../data/party.js';
 import { TOWN_NAME } from '../../data/world/town/plan.js';
 import { andWords } from '../../data/party-words.js';
 import { runFallWords } from '../../hunt-view/summary-model.js';
@@ -47,9 +48,12 @@ import { guideRows } from './party-guide.js';
 import { figureHtml, faceHtml, lookOf } from './social-iron/figures.js';
 import { artUrl, ask, attrsHtml, cardsOf, clearField, draw, footAct, footHtml, frameHtml, hoverAct, isShort, longName, patchField, roleName, settle, span, tabsHtml, tipped, typed } from './social-iron/parts.js';
 
-const SEATS = 4;
+const SEATS = 4, BOTH = SEATS * PARTY.parties;   // two parties' heroes round one fire (3592-two-parties.sql)
 /* where each hero stands: art px from its seat's middle, the side of the fire it is on, how near the fire's light is */
 const STAND = Object.freeze([{ x: 86, dir: 'se', light: 0.6 }, { x: 278, dir: 'se', light: 1 }, { x: 522, dir: 'sw', light: -1 }, { x: 714, dir: 'sw', light: -0.6 }]);
+/* ...and with two parties: the reader's four on the left, the friend's on the right */
+const STAND_BOTH = Object.freeze([{ x: 50, dir: 'se', light: 0.4 }, { x: 132, dir: 'se', light: 0.6 }, { x: 214, dir: 'se', light: 0.8 }, { x: 294, dir: 'se', light: 1 },
+  { x: 506, dir: 'sw', light: -1 }, { x: 586, dir: 'sw', light: -0.8 }, { x: 668, dir: 'sw', light: -0.6 }, { x: 750, dir: 'sw', light: -0.4 }]);
 /* the guide who stands at the camp: how tall its picture is, its frames, where its feet are in it (art px) */
 const GUIDES = Object.freeze({ tracker: { size: 64, frames: 4, foot: 58 }, drillmaster: { size: 48, frames: 9, foot: 44 } });
 const guideName = (id) => t(id === 'tracker' ? 'crew.guide_tracker' : 'crew.guide_drillmaster');
@@ -57,8 +61,8 @@ const guideName = (id) => t(id === 'tracker' ? 'crew.guide_tracker' : 'crew.guid
 const SKELETON = frameHtml('so-party', { act: 'so-name', label: t('crew.player_name') },
   '<div class="so-p-party"><div class="so-camp"><i class="so-hall" aria-hidden="true"></i><i class="so-light" aria-hidden="true"></i><i class="so-fire" aria-hidden="true"></i>'
   + '<div class="so-guide-at"></div><div class="so-figs"></div><div class="so-bans"></div>'
-  + '<div class="so-hots">' + Array.from({ length: SEATS }, (_, i) => '<span class="so-hot" data-hs-act="so-pick" data-i="' + i + '"></span>').join('') + '</div></div>'
-  + '<div class="so-seats">' + Array.from({ length: SEATS }, (_, i) => '<div class="so-seat" data-hs-act="so-pick" data-i="' + i + '"><div class="so-seat-h"></div><div class="so-seat-b"></div><div class="so-seat-a"></div></div>').join('') + '</div>'
+  + '<div class="so-hots">' + Array.from({ length: BOTH }, (_, i) => '<span class="so-hot" data-hs-act="so-pick" data-i="' + i + '"></span>').join('') + '</div></div>'
+  + '<div class="so-seats">' + Array.from({ length: BOTH }, (_, i) => '<div class="so-seat" data-hs-act="so-pick" data-i="' + i + '"><div class="so-seat-h"></div><div class="so-seat-b"></div><div class="so-seat-a"></div></div>').join('') + '</div>'
   + '<div class="so-low"><div class="so-set"></div><div class="so-guides"></div></div></div>'
   + '<div class="so-p-invites"><div class="so-letters"></div><div class="so-sent"></div></div>');
 
@@ -71,13 +75,16 @@ function ownSeats(ctx, cs, p) {
   return out;
 }
 
+/* two parties: the reader's own four first, wherever they sit */
+const bothOrder = (members, own) => (members.length > SEATS ? [...members.filter((m) => own.has(m.seat)), ...members.filter((m) => !own.has(m.seat))] : members);
+
 /** The party as it stands: its seats filled from the front, each { seat, name, level, role, look, own, player, words, tone, ... }. Pure over the sections. */
 export function campOf(ctx, cs) {
   const p = partyMembershipOf(cs), own = ownSeats(ctx, cs, p), people = partyPeopleOf(cs), social = ctx.account && ctx.account.social;
   const r = p ? liveRoster(cs, rosterOf(cs)) : null, v = vitalsOf(cs), h = huntOf(cs), out = h && !h.ended;
   const members = r ? r.members : [{ seat: 0, name: nameOf(cs) || '', level: (levelOf(cs) || { level: null }).level, role: roleIdOf(cs), hunting: !!out, away: false, ended: null, hp: v.hp, hpMax: v.hpMax, mana: v.mana, manaMax: v.manaMax, staminaLowMs: null, eating: false, drinking: false }];
   const worn = new Map(p ? p.seats.map((s) => [s.seat, s]) : []);
-  const seats = members.slice(0, SEATS).map((m) => {
+  const seats = bothOrder(members, own).slice(0, BOTH).map((m) => {
     const mine = own.get(m.seat), who = people.get(m.seat), vit = mine ? vitalsOf(mine) : null, offline = !mine && (m.away || seatOffline(people, social, m.seat)), full = !!vit && !m.hunting && Number.isFinite(vit.hpMax);
     return { m, seat: m.seat, own: mine || null, id: who ? who.id : null, target: p ? seatPlayer(people, m, r.selfSeat) : null, name: m.name, level: m.level, role: m.role,
       look: mine ? lookOf(mine) : lookOf({ outfit: (worn.get(m.seat) || {}).outfit, role: m.role, weapon: (worn.get(m.seat) || {}).weapon, dye: (worn.get(m.seat) || {}).dye || (who && who.dye) }), player: mine ? null : (who && who.player) || null,
@@ -131,7 +138,7 @@ function campHtml(c, card, lead) {
 }
 
 function figuresHtml(c, ghosts) {
-  return STAND.map((s, i) => {
+  return (c.seats.length > SEATS ? STAND_BOTH : STAND).map((s, i) => {
     const m = c.seats[i], at = ' style="left:' + (s.x - 128) + 'px"';
     if (!m) return ghosts[i] ? '<span class="so-fig is-ghost"' + at + '>' + figureHtml(lookOf({ role: ghosts[i] }), { dir: s.dir, still: true }) + '</span>' : '';
     return '<span class="so-fig' + (m.dim ? ' is-dim' : '') + '"' + at + '><i class="so-shade" data-i="' + i + '"></i>' + figureHtml(m.look, { dir: s.dir, light: m.dim ? 0 : s.light, still: m.dim }) + '</span>';
@@ -332,6 +339,7 @@ export function patchIron(root, ctx, sc, tab) {
     return;
   }
   const lead = c.p ? c.seats.findIndex((s) => s.seat === c.r.leaderSeat) : 0, open = openSeats(ctx, cs, c, sc), g = guideOfParty(ctx, cs, c);
+  root.querySelector('.so-camp').parentElement.toggleAttribute('data-both', c.seats.length > SEATS);
   draw($('.so-bans'), campHtml(c, card, lead));
   root.querySelectorAll('.so-ban').forEach((el) => { const b = banners(c.seats).find((x) => String(x.i) === el.getAttribute('data-at')); markPlayer(el, b ? b.target : null); });
   draw($('.so-figs'), figuresHtml(c, open.rec ? ghostsOf(open.rec, c.seats.length) : []));

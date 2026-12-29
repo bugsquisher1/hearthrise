@@ -190,6 +190,7 @@ export const HUD = {
   ir_disband: 'Desfazer Grupo',
   ir_disband_ask: 'Desfazer o grupo?',
   ir_party_settings: 'Opções do Grupo',
+  ir_party_of: 'Grupo de {name}',
   ir_leave_party: 'Sair do Grupo',
   ir_leave_party_ask: 'Sair do grupo?',
   ground_loot: 'Mostrar Espólios',

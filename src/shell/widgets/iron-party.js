@@ -14,7 +14,7 @@ import { lookColors } from '../../data/outfits.js';
 import { outfitSprite } from '../../data/hunt-outfits.js';
 import { heroSprite, heroDye } from '../../session/hero-look.js';
 import { staminaOf } from '../../session/hunt-sections.js';
-import { partyPeopleOf } from '../../session/party-sections.js';
+import { partyPeopleOf, allySeatsOf } from '../../session/party-sections.js';
 import { glyphSvg } from '../launcher.js';
 import { gaugeHtml } from './bits.js';
 import { openLayer, closeLayer, layerOpen } from './iron-layers.js';
@@ -40,6 +40,14 @@ export function ownHeroOf(ctx, m, selfSeat) {
   const uid = ctx.account && ctx.account.userId, who = partyPeopleOf(ctx.character).get(m.seat);
   if (!uid || !who || who.id !== uid || who.slot === null) return null;
   return { slot: who.slot, cs: ctx.account.characters().find((cs) => cs.slot === who.slot && cs.status !== 'closed') || null };
+}
+
+/** TWO PARTIES (src/core/hunt/two-parties.js): the seats with this player's own heroes first, a friend's party under them behind its name. As they came for one party. Pure. */
+export function twoPartySeats(ctx, members, selfSeat) {
+  const allies = allySeatsOf(ctx.character, selfSeat), ally = (m) => allies.has(m.seat), theirs = members.filter(ally);
+  if (!theirs.length) return members;
+  const first = theirs[0], who = partyPeopleOf(ctx.character).get(first.seat);
+  return [...members.filter((m) => !ally(m)), ...theirs.map((m) => Object.assign({}, m, { ally: m === first ? t('hud.ir_party_of', { name: (who && who.player) || first.name }) : '' }))];
 }
 
 /** Draw a hero's head and shoulders, once a look. */
@@ -80,6 +88,8 @@ export function patchIronMember(el, m, ctx, selfSeat) {
   prop(face, 'disabled', go === null);
   attr(face, 'aria-label', go === null ? m.name : t('party.show_hero', { name: m.name }));
   cls(el, 'is-own', go !== null);
+  cls(el, 'is-ally', typeof m.ally === 'string');
+  attr(el, 'data-party', m.ally || null);
   const name = el.querySelector('.hp-name');
   sizeName(name, m.name);
   attr(name, 'title', m.name);

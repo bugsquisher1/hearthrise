@@ -49,6 +49,7 @@ export const REFUSAL_WORDS = {
   'Starting kit items sell from the Inventory': 'Sprzęt startowy sprzedaje się z Ekwipunku',
   'Loot Rules can only be applied in town.': 'Zasady łupów można zastosować tylko w mieście.',
   'Party full': 'Drużyna pełna',
+  'Only 4 heroes can hunt here': 'Polować tu może tylko 4 bohaterów',
   'Not enough left': 'Zostało za mało',
   'Below the shop price': 'Poniżej ceny sklepu',
   'Item locked': 'Przedmiot zablokowany',

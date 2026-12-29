@@ -55,6 +55,27 @@
 :root[data-ui="iron"] .so-party[data-short] .so-seat-a { margin-top: -1px; }
 :root[data-ui="iron"] .so-party[data-short][data-tab="party"] .so-low, :root[data-ui="iron"] .so-party[data-tab="more"] :is(.so-camp, .so-seats) { display: none; }
 :root[data-ui="iron"] .so-party[data-tab="more"] .so-p-invites { display: none; }
+/* TWO PARTIES at one fire (party-iron.js data-both): eight stand close, each party's cloth over its half, its plates a row of their own */
+:root[data-ui="iron"] .so-p-party:not([data-both]) :is(.so-seat, .so-hot):nth-child(n+5) { display: none; }
+:root[data-ui="iron"] .so-party[data-tab="party"]:has([data-both]) { height: 680px; }
+:root[data-ui="iron"] .so-party[data-short][data-tab="party"]:has([data-both]) { height: 482px; }
+:root[data-ui="iron"] .so-p-party[data-both] .so-seats { height: auto; grid-auto-rows: 94px; }
+:root[data-ui="iron"] .so-party[data-short] .so-p-party[data-both] .so-seats { grid-auto-rows: 86px; }
+:root[data-ui="iron"] .so-p-party[data-both] .so-seat:nth-child(5) { border-left: 0; }
+:root[data-ui="iron"] .so-p-party[data-both] .so-seat-r.is-st { display: none; }
+:root[data-ui="iron"] .so-p-party[data-both] .so-seat-a:not(:empty) { position: absolute; inset: auto 10px 6px; height: 34px; margin: 0; background: var(--k-void); }
+:root[data-ui="iron"] .so-p-party[data-both] .so-seat:not(:hover, :focus-within) .so-seat-a.is-quiet { visibility: hidden; }
+:root[data-ui="iron"] .so-p-party[data-both] .so-hots { grid-template-columns: repeat(8, 100px); }
+:root[data-ui="iron"] .so-p-party[data-both] .so-ban:is([data-n="1"], [data-n="2"]) { width: 184px; background-position-y: 0; }
+:root[data-ui="iron"] .so-p-party[data-both] .so-ban:is([data-n="3"], [data-n="4"]) { width: 384px; background-position-y: -50px; }
+:root[data-ui="iron"] .so-p-party[data-both] .so-ban[data-cloth="1"]:is([data-n="1"], [data-n="2"]) { background-position-y: -200px; }
+:root[data-ui="iron"] .so-p-party[data-both] .so-ban[data-cloth="1"]:is([data-n="3"], [data-n="4"]) { background-position-y: -250px; }
+:root[data-ui="iron"] .so-p-party[data-both] .so-ban[data-at="1"] { left: 108px; }
+:root[data-ui="iron"] .so-p-party[data-both] .so-ban[data-at="2"] { left: 208px; }
+:root[data-ui="iron"] .so-p-party[data-both] .so-ban[data-at="3"] { left: 308px; }
+:root[data-ui="iron"] .so-p-party[data-both] .so-ban[data-at="4"] { left: 408px; }
+:root[data-ui="iron"] .so-p-party[data-both] .so-shade { left: 66px; background-image: url('../../assets/ui/iron/social/shadow-near.png'); }
+:root[data-ui="iron"] .so-p-party[data-both] .so-shade:is([data-i="4"], [data-i="5"], [data-i="6"], [data-i="7"]) { left: 97px; }
 /* the hall: its stone, the fire's light on it, the fire itself (24 frames, 95 ms each) */
 :root[data-ui="iron"] .so-camp { position: relative; flex: none; width: 800px; height: 214px; margin-top: 8px; overflow: hidden; box-shadow: 0 0 0 var(--m-ap) var(--k-void), inset 0 0 0 1px var(--k-groove); }
 :root[data-ui="iron"] .so-camp :is(i, canvas, .so-fig) { position: absolute; pointer-events: none; }

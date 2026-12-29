@@ -100,7 +100,7 @@ export function companyOf(account) {
   if (!lead) return null;
   const stay = !!p && p.at.anyHunting;
   const hunt = stay ? p.at.hunt : most ? (p && groundOf(lead)) || most[0] : null;
-  const room = PARTY.maxSize - (p ? p.at.seats.length : 1);
+  const room = Math.max(0, PARTY.maxSize - (p ? p.at.seats.length : 1));
   const rest = byLevel(free.filter((cs) => cs !== lead && !out.includes(cs))).slice(0, room);
   return { heroes: [lead, ...out.filter((cs) => cs !== lead), ...rest].sort((a, b) => a.slot - b.slot), lead, hunt, stay, opens: opens.slice(0, room - rest.length) };
 }

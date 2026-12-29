@@ -34,6 +34,7 @@
 
 import { roleForWeapon, WEAPON_ROLES } from '../data/hunt-roles.js';
 import { HUNT_INDEX } from '../data/hunts.js';
+import { PARTY } from '../data/party.js';
 import { huntOf, staminaOf, cappedAt, serverNowOf, MOST_SEATS } from './hunt-sections.js';
 import { trainingPhrase } from './training-sections.js';
 import { openJobOf } from './trade-sections.js';
@@ -109,6 +110,8 @@ export function partyMembershipOf(cs) {
   const max = Number.isInteger(p.max) && p.max >= 1 && p.max <= 8 ? p.max : null;
   return {
     id: p.id, hunt, max,
+    /* 3592-two-parties.sql: this party's ground takes a second player's four beside it */
+    two: p.two === true,
     leader: seatNo(p.leader_seat), me, seats,
     isLeader: seatNo(p.leader_seat) === me,
     /* THE LEADER CHOOSES THE HUNT SETTINGS (Tyler 2026-10-20): its tier picked per ground is the party's there,
@@ -166,6 +169,12 @@ export function partyPeopleOf(cs) {
     out.get(p.seat).player = typeof p.player === 'string' && p.player.trim() ? p.player.trim().slice(0, 24) : null;
   }
   return out;
+}
+
+/** TWO PARTIES (src/core/hunt/two-parties.js): the seats of the other player's heroes, for the hero in seat `me`. Empty in a party of up to four. */
+export function allySeatsOf(cs, me = seatNo((read(cs, 'party') || {}).self_seat)) {
+  const people = partyPeopleOf(cs), mine = people.get(me);
+  return new Set(mine && people.size > PARTY.accountMax ? Array.from(people).filter(([, p]) => p.id !== mine.id).map(([seat]) => seat) : []);
 }
 
 /** `party_invites`: invites waiting for THIS character, or null when the server sends none. */

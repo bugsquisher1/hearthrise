@@ -30,8 +30,9 @@ import { targetOf, gotoKey } from '../goto.js';
 import { residentsOf } from '../hunt-ground-facts.js';
 import { skillWord } from '../training-words.js';
 import { floorsOf, pictureOf, spriteOf } from './depth-scene.js';
+import { PARTY as PARTY_RULES } from '../../data/party.js';
 
-const VERSION = new URL(import.meta.url).searchParams.get('v') || '', PARTY = 4;
+const VERSION = new URL(import.meta.url).searchParams.get('v') || '', PARTY = PARTY_RULES.accountMax, TWO_GROUNDS = PARTY_RULES.twoPartyGrounds;
 /* a task is paid as its hunt ends: this long after it is still that hunt's */
 const PAID_LATE_MS = 60000;
 const imgHtml = (src) => (src ? '<img src="' + src + '" alt="">' : '');
@@ -48,7 +49,9 @@ export function nextHtml() {
     other way on. */
 export function wayOn(cs, town) {
   const p = partyMembershipOf(cs), offer = p && p.seats.length >= PARTY ? null : recruitsOf(cs);   // four of two players is a full party (2026-12-27, 26: "Recruit Heroes")
-  return { lead: !!town && town.primary === 'ground', ground: (town ? town.steps.find((s) => s.id === 'ground' && !s.done) : null) || null, offer: offer && offer.ready ? offer : null };
+  /* two parties (src/data/party.js): only a ground that takes both is offered */
+  const step = (town && town.steps.find((s) => s.id === 'ground' && !s.done)) || null, fits = !p || p.seats.length <= PARTY || (!!step && TWO_GROUNDS.includes(step.place.hunt));
+  return { lead: !!town && town.primary === 'ground', ground: fits ? step : null, offer: offer && offer.ready ? offer : null };
 }
 
 /** The tasks a hunt paid, by the server's own times: { claim, monster, name, target, gold, item, qty, cache }. Pure. */

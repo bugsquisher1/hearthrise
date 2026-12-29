@@ -129,10 +129,11 @@
 //   LV-N  A RESTART NAMES WHAT IT PLACES (Andy 10-22, null sprites): a reseed drawn before the start
 //         point's next swing (it runs none) still gives every unit it places a kind and a bar, and a unit
 //         spawning in a catch-up's last swing after the eased instant is named too (Andy #65).
-//   LV-4P ANDY'S OWN PARTY, EVERY HERO VIEWED (#64/#65, live v0.2.45 "match 0"): four heroes of one account at
+//   LV-4P ANDY'S OWN PARTY, EVERY HERO VIEWED (#64/#65, live v0.2.45 "match 0"): four heroes at
 //         the Warrens on their default bars (scaled spells, store runes, food, drink; a Ranger's carried and
 //         bought arrows): viewing each in turn, every commit matches the prediction; the server's commits
-//         are the same with the browser closed (a peer's frozen `lv` and `shots`, src/core/member.js).
+//         are the same with the browser closed (a peer's frozen `lv` and `shots`, src/core/member.js). Each viewed as a party of four
+//         players (the other three frozen) and once as one player's own four (all whole, LV-OWN); LV-4S the same.
 //   LV-4S THE SAME FOUR ON THE DANGER SCALE, EVERY HERO VIEWED (lane/viewed-caster-desync): on Steady the Warrens' swings read the ground's
 //         formula rows and a peer's frozen rolls are priced against them (combat-sim.js fightRows), never the catalogue's: viewing each in
 //         turn, every commit matches; the server's commits are the same with the browser closed, the casters' basic blows landing.
@@ -1793,7 +1794,8 @@ function rules(M) {
        carries a dozen of, on targets above half HP (the picked ammo fires first, Tyler 2026-12-20, so the worn Steel
        fires only on the hurt ones). A peer's Fireball and Mend must land as hard in the browser as on the server (frozen `lv`), and its
        carried Iron and bought Steel shots must hit as they do there (frozen `shots`), or the prediction leaves the server's world. */
-    const party = () => {
+    /* `apart`: each hero another player's, so the viewer's browser holds the other three frozen (one player's own heroes come whole, LV-OWN) */
+    const party = (apart) => {
       const roles = ['tank', 'ranger', 'mage', 'healer'];
       const kit = { tank: { weapon: 'steel_sword', shield: 'coppercap_shield', helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots' },
         ranger: { weapon: 'maple_bow', ammo: 'steel_arrows', helmet: 'boarhide_helmet', body: 'boarhide_body', pants: 'boarhide_pants', boots: 'boarhide_boots' },
@@ -1803,8 +1805,8 @@ function rules(M) {
       const rangerBar = [{ action: { type: 'consume', id: 'salted_shrimp' }, conditions: at('self_hp_pct', 60), join: 'and' },
         { action: { type: 'attack_with_item', id: 'iron_arrows' }, conditions: [{ metric: 'target_hp_pct', op: 'gt', value: 50 }], join: 'and' }];
       return roles.map((role, i) => {
-        const mi = memberOf(M, 'andy', i, role, 35);
-        mi.key = 'andy:' + i; mi.slot = i; mi.sessionId = 's-andy-' + i; mi.huntId = 'coppercap_warrens'; mi.gold = 50000; mi.hp = 1e9;
+        const mi = memberOf(M, apart ? 'andy' + i : 'andy', i, role, 35);
+        mi.key = mi.user + ':' + i; mi.slot = i; mi.sessionId = 's-andy-' + i; mi.huntId = 'coppercap_warrens'; mi.gold = 50000; mi.hp = 1e9;
         mi.equipment = kit[role];
         mi.skills = { ...mi.skills, magic: M.XP.skillXpForLevel('magic', 35) };
         mi.huntSession = Object.assign({}, mi.huntSession, { id: 's-andy-' + i, bag: role === 'ranger' ? { steel_arrows: { loaded: 6, left: 6 }, iron_arrows: { loaded: 12, left: 12 } } : {} });
@@ -1814,12 +1816,17 @@ function rules(M) {
       });
     };
     const SPAN = 160000;
+    /* every hero viewed with three other players, then the first with its own three */
+    const VIEWS = [[0, true], [1, true], [2, true], [3, true], [0, false]];
     /* BROWSER CLOSED: the server's commits alone (every hero unwatched); the prediction is display only, so a viewed run's
        commits must be these. */
     const hashesOf = (o) => { const h = []; return [h, Object.assign({ server: { hunt: 'coppercap_warrens' }, onCommit: ({ c }) => h.push(c.check.world_hash) }, o)]; };
     const [closedHashes, closedOpt] = hashesOf();
     const closedParty = party();
     const closed = run(M, closedParty, SPAN, closedOpt);
+    /* (four players earn the co-op bonus, so their commits are their own) */
+    const [apartHashes, apartOpt] = hashesOf();
+    run(M, party(true), SPAN, apartOpt);
     const evs = closed.verdicts.flatMap((x) => x.tl.hunt_events);
     const castsBy = (id) => evs.filter((e) => e.type === 'cast' && e.ability === id).length;
     const ironShots = evs.filter((e) => e.type === 'shot' && e.item === 'iron_arrows').length, bought = closed.srv.buys.plain_steel_arrows || 0;
@@ -1827,15 +1834,16 @@ function rules(M) {
     console.log(`  LV-4P closed (Andy's own party, Warrens L35, ${SPAN / 1000} s): ${closed.verdicts.length} commits; Fireball ${castsBy('fireball')}, Mend ${castsBy('greater_mend') + castsBy('mend')}, Precision Shot ${castsBy('precision_shot')}, carried Iron Arrow shots ${ironShots}, store Steel shots ${bought}`);
     ok('LV-4P', closed.verdicts.length >= 9, `CONTROL: ${closed.verdicts.length} server commits in ${SPAN / 1000} s`);
     ok('LV-4P', scaled >= 3 && ironShots >= 6 && bought >= 6, `CONTROL: in ${SPAN / 1000} s the party cast ${scaled} level-scaled spell(s), shot ${ironShots} carried Iron Arrow(s) and bought ${bought} Steel shot(s)`);
-    for (let v = 0; v < 4; v++) {
-      const [hashes, opt] = hashesOf({ viewer: { user: 'andy', slot: v } });
-      const r = run(M, party(), SPAN, opt);
+    for (const [v, apart] of VIEWS) {
+      const [hashes, opt] = hashesOf({ viewer: { user: apart ? 'andy' + v : 'andy', slot: v } });
+      const r = run(M, party(apart), SPAN, opt);
       const n = { match: 0, diverged: 0, unknown: 0 };
       for (const x of r.verdicts) n[x.v]++;
       const first = r.verdicts.find((x) => x.v !== 'match');
-      console.log(`  LV-4P viewed hero ${v}: ${r.verdicts.length} commits, match ${n.match}, diverged ${n.diverged}, unknown ${n.unknown}${first ? ' (first off at ' + (first.t - T0) / 1000 + ' s)' : ''}`);
+      console.log(`  LV-4P viewed hero ${v}${apart ? '' : ' with its own three'}: ${r.verdicts.length} commits, match ${n.match}, diverged ${n.diverged}, unknown ${n.unknown}${first ? ' (first off at ' + (first.t - T0) / 1000 + ' s)' : ''}`);
       ok('LV-4P', n.match > 0 && n.match === r.verdicts.length, `viewing hero ${v}: ${n.match} of ${r.verdicts.length} commits matched the prediction (diverged ${n.diverged}, unknown ${n.unknown})`);
-      ok('LV-4P', hashes.length === closedHashes.length && hashes.every((h, k) => h === closedHashes[k]), `viewing hero ${v} changed the server's commits`);
+      const alone = apart ? apartHashes : closedHashes;
+      ok('LV-4P', hashes.length === alone.length && hashes.every((h, k) => h === alone[k]), `viewing hero ${v} changed the server's commits`);
     }
     /* THE PEER'S FROZEN SHOTS, read straight (the Warrens joined the Danger scale, lane/scale-grounds-2: there a shot's power is the rating,
        damage.js blow, so a carried Iron or a store Steel shot differs from the worn rolls only in its to-hit, a tenth of a percent, and the
@@ -1869,10 +1877,12 @@ function rules(M) {
        point prices a peer's frozen rolls against those rows (hunt-settle.js frozenAt, combat-sim.js fightRows); priced against the
        catalogue's, a caster peer's basic magic shot hit or missed otherwise in the browser, and every viewer left the server's world
        within the first commits, on every formula ground. */
-    const onScale = () => party().map((mi) => Object.assign(mi, { hero: { ...mi.hero, risk: 'steady', danger: 0 } }));
+    const onScale = (apart) => party(apart).map((mi) => Object.assign(mi, { hero: { ...mi.hero, risk: 'steady', danger: 0 } }));
     const [scaleHashes, scaleOpt] = hashesOf();
     const scaleParty = onScale();
     const closedScale = run(M, scaleParty, SPAN, scaleOpt);
+    const [apartScale, apartScaleOpt] = hashesOf();
+    run(M, onScale(true), SPAN, apartScaleOpt);
     const world = closedScale.srv.inst.world ? M.WS.decode(JSON.parse(closedScale.srv.inst.world)) : null;
     /* the casters' (seats 2 and 3) basic blows that landed on the server's commits */
     const casters = new Set(scaleParty.slice(2).map((mi) => mi.unitId).filter(Number.isInteger));
@@ -1880,15 +1890,16 @@ function rules(M) {
     console.log(`  LV-4S closed (the four on Steady, Warrens L35, ${SPAN / 1000} s): ${closedScale.verdicts.length} commits; the casters' basic blows landed ${magic}`);
     ok('LV-4S', closedScale.verdicts.length >= 9 && M.ENGINE_DANGER.dangerOn(world) && casters.size === 2 && magic >= 10,
       `CONTROL: ${closedScale.verdicts.length} commits, the world ${M.ENGINE_DANGER.dangerOn(world) ? 'on' : 'off'} the scale, ${casters.size} caster unit(s) landed ${magic} basic blow(s)`);
-    for (let v = 0; v < 4; v++) {
-      const [hashes, opt] = hashesOf({ viewer: { user: 'andy', slot: v } });
-      const r = run(M, onScale(), SPAN, opt);
+    for (const [v, apart] of VIEWS) {
+      const [hashes, opt] = hashesOf({ viewer: { user: apart ? 'andy' + v : 'andy', slot: v } });
+      const r = run(M, onScale(apart), SPAN, opt);
       const n = { match: 0, diverged: 0, unknown: 0 };
       for (const x of r.verdicts) n[x.v]++;
       const first = r.verdicts.find((x) => x.v !== 'match');
-      console.log(`  LV-4S viewed hero ${v}: ${r.verdicts.length} commits, match ${n.match}, diverged ${n.diverged}, unknown ${n.unknown}${first ? ' (first off at ' + (first.t - T0) / 1000 + ' s)' : ''}`);
+      console.log(`  LV-4S viewed hero ${v}${apart ? '' : ' with its own three'}: ${r.verdicts.length} commits, match ${n.match}, diverged ${n.diverged}, unknown ${n.unknown}${first ? ' (first off at ' + (first.t - T0) / 1000 + ' s)' : ''}`);
       ok('LV-4S', n.match > 0 && n.match === r.verdicts.length, `viewing hero ${v}: ${n.match} of ${r.verdicts.length} commits matched the prediction (diverged ${n.diverged}, unknown ${n.unknown})`);
-      ok('LV-4S', hashes.length === scaleHashes.length && hashes.every((h, k) => h === scaleHashes[k]), `viewing hero ${v} changed the server's commits`);
+      const alone = apart ? apartScale : scaleHashes;
+      ok('LV-4S', hashes.length === alone.length && hashes.every((h, k) => h === alone[k]), `viewing hero ${v} changed the server's commits`);
     }
   }
   { /* LV-$ the slot ORDER is the fallback, viewed and with the browser closed */

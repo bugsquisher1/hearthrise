@@ -145,10 +145,8 @@ export class LiveLink {
     this._bossOver = null;
     /* Was this character's last engine ask answered by a commit (afterCommit)? */
     this._commit = false;
-    /* The last saves judged, true for one the prediction was off at, and the swing the prediction last restarted from (a verdict at it says nothing new). */
-    /** @type {boolean[]} */
-    this._saves = [];
-    this._from = -1;
+    /** @type {boolean[]} The last saves judged, true where the prediction was off; `_from`: the swing it last restarted from; `_off`: this correction is counted. */
+    this._saves = []; this._from = -1; this._off = false;
     /* The hero units the server's poses listed while a prediction was held (_lost). */
     this._posed = new Set();
     /** What the live view did (tools: the world stage's data-live): each commit's verdict, every restart. */
@@ -220,7 +218,7 @@ export class LiveLink {
     if (this.engine.running() || this.engine.stalled() || this._joining) this.engine.stop();
     this.want = false; this._tries = 0; this._joining = false; this.failure = null; this._catching = null; this._held = null;
     this._pending = null; this._posed.clear(); this._commit = false;
-    this._end = this._endAsked = null; this._denied = false; this._saves = []; this._from = -1;
+    this._end = this._endAsked = null; this._denied = false; this._saves = []; this._from = -1; this._off = false;
     this._boss = this._bossNoted = this._bossOver = null;
   }
 
@@ -326,7 +324,6 @@ export class LiveLink {
       /* Off the server's world: restart from it, eased (never fed: the swings it runs to catch up are
          already in the past). */
       if (v === 'diverged') this._noteDiff(i);
-      if (v === 'diverged') this._saved(true, i.world_swing);
       if (this._apart()) return;   // given up: from()'s _fail
       this._reseed(body.hunt_live, now);
     } else if (body.hunt_check && (this.engine.running() || this.engine.ended())) {
@@ -346,7 +343,7 @@ export class LiveLink {
   _reseed(live, now) {
     this._denied = false;
     if (now === null) return;
-    this.stats.reseeds++; this._held = null; this._from = live.instance.world_swing;
+    this.stats.reseeds++; this._held = null; this._from = live.instance.world_swing; this._off = false;
     this._restart((at, ahead) => this.engine.reseed(live, at, ahead));
   }
 
@@ -354,13 +351,16 @@ export class LiveLink {
     const v = this.engine.reconcile(hc);
     if (v === 'ahead') this._held = { world_swing: hc.world_swing, world_hash: hc.world_hash };
     else if (Object.hasOwn(this.stats, v)) this.stats[v]++;
-    if (v === 'match') this._saved(false, hc.world_swing);
+    this._saved(v, hc.world_swing);
     return v;
   }
 
-  /* A save the prediction ran to by itself, and whether it was off there (the one it restarted from says nothing new). */
-  _saved(off, swing) { if (swing > this._from) { this._from = swing; this._saves = this._saves.concat(off).slice(-OF_SAVES); } }
-  /* Does the server fight otherwise than this page (OFF_SAVES)? */
+  /* A save the prediction ran to by itself: agreed, or off (counted at the commit: a peer's Level gained with it restarts without a second verdict). */
+  _saved(v, swing) {
+    if (this._off || swing <= this._from || (v !== 'match' && v !== 'diverged')) return;
+    this._off = v === 'diverged'; this._from = swing;
+    this._saves = this._saves.concat(this._off).slice(-OF_SAVES);
+  }
   _apart() { return this._saves.filter(Boolean).length >= OFF_SAVES; }
 
   /* The frame loop's look at a verdict held for a swing not reached then (_judge). */
@@ -368,7 +368,7 @@ export class LiveLink {
     if (this._held === null) return;
     const v = this.engine.check(this._held);
     if (v === 'ahead') return;
-    if (v === 'match') this._saved(false, this._held.world_swing);
+    this._saved(v, this._held.world_swing);
     this._held = null;
     if (Object.hasOwn(this.stats, v)) this.stats[v]++;
     if (v !== 'match') { this.want = true; if (this._asked) this._asked(); }

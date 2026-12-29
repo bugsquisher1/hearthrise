@@ -848,6 +848,21 @@ async function nodeRules(M) {
       seen.push(l.failure === null ? l.stats.reseeds : 'off');
     }
     ok('LV-46', seen.join() === '1,2,2,2,2,2,3,4,off', 'saves that agreed were not counted (restarts by save: ' + seen.join() + ', want 1,2,2,2,2,2,3,4,off)');
+    /* a hero whose setup moved with the save (a peer's Level, in the first hunt every save) restarts with no second verdict: counted all the same */
+    const mi = LIVE_H.memberOf(LM, 'a', 0, 'tank', 6), srv2 = LIVE_H.server(LM, [mi]);
+    clock = t0;
+    const k = new LiveLink({ timeline: M.TL.createTimeline({ delayMs: M.CFG.SESSION_CONFIG.liveDelayMs }), now: () => clock, emit: () => {} });
+    k.from({ hunt_live: srv2.live('a'), hunt_server_now_ms: t0 });
+    for (let n = 1; n <= 3; n++) {
+      const at = t0 + n * 16000;
+      for (; clock < at; clock += 16) k.advance(clock);
+      const c = srv2.commit(at);
+      k.from({ hunt_check: Object.assign({}, c.check, { world_hash: 'deadbeef' }), hunt_server_now_ms: at });
+      for (let i = 0; i < 40; i++, clock += 16) k.advance(clock);
+      mi.hero = Object.assign({}, mi.hero, { density: n + 1 });
+      k.from({ hunt_live: srv2.live('a'), hunt_server_now_ms: clock });
+    }
+    ok('LV-46', k.failure !== null && k.stats.reseeds === 2, `a setup that moved with each correction hid them: ${k.stats.reseeds} restarts, failure ${JSON.stringify(k.failure)}`);
   }
 
   { // LV-29 A TAB BACK FROM THE BACKGROUND CATCHES UP IN SLICES. A background tab's timers are throttled (a minute
@@ -2604,6 +2619,7 @@ const MUTANTS = [
   ['a correction does not name what differed (LV-32)', 'src/session/live-link.js', "      if (v === 'diverged') this._noteDiff(i);\n", '', /^LV-32: the correction/],
   ['the kite compares a last-bit Math (LV-33)', 'src/core/hunt/roles.js', 'const fromMean = (x, y) => Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));', 'const fromMean = (x, y) => Math.hypot(x - cx, y - cy);', /^LV-33/],
   ['a server that fights otherwise is corrected for ever (LV-46)', 'src/session/live-link.js', '.length >= OFF_SAVES; }', '.length >= Infinity; }', /^LV-46: the prediction was not/],
+  ['a correction whose setup moved too is not counted (LV-46)', 'src/session/live-link.js', '    this._saved(v, hc.world_swing);\n', "    if (v === 'match') this._saved(v, hc.world_swing);\n", /^LV-46: a setup that moved/],
   ['corrections are counted however far apart (LV-46)', 'src/session/live-link.js', '.slice(-OF_SAVES)', '', /^LV-46: saves that agreed/],
   ['a failed prediction keeps the live delay and asks again (LV-28)', 'src/session/live-link.js', '    if (why === null || this.failure !== null) return false;', '    if (true) return false;', /^LV-28: (the live view did not stop|after the fall-back)/],
   ['a failed prediction never asks for a newer build (LV-28)', 'src/session/live-link.js', "    if (this._stale) { try { this._stale(); }", "    if (false) { try { this._stale(); }", /^LV-28: the site was asked/],

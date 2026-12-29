@@ -42,7 +42,7 @@ import { ironOn, tw } from './iron-words.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { wornPieceOf, freePiecesOf, storedPiecesOf, piecesOf, pieceById } from '../../../session/piece-sections.js';
 import { standingOf } from '../../item-standing.js';
-import { pieceName, traitWords, traitRules, foundWords, standingWord, nameWithTraits } from '../../piece-words.js';
+import { pieceName, traitWords, traitRules, foundWords, standingWord, nameWithTraits, titleOf } from '../../piece-words.js';
 import { gold } from '../../../render/format.js';
 import { pieceGoesOn } from '../../piece-suits.js';
 import { bestHero } from '../../item-verdicts.js';
@@ -175,7 +175,7 @@ export function fitsFor(slot, bag, eq, level, on = null) {
 /* "Going on: Rare Iron Helm": a piece on its way in a hunt (hunt-equip-sections.js), a Trait piece by its own name */
 function goingWords(cs, way) {
   const p = pieceById(cs, way.piece);
-  return t('bag.hunt_going_on', { item: p ? standingWord(p) + ' ' + pieceName(p) : itemName(way.item) });
+  return t('bag.hunt_going_on', { item: p ? titleOf(p) : itemName(way.item) });
 }
 
 /* a standing and the kit's gem for it (iron-item.js pieceGem) */
@@ -310,7 +310,7 @@ export function patchPieceStrip(root, st, ctx) {
       + itemIconHtml(ctx.glyphs, p) + '</span><b class="hw-count"></b></button>'),
     patch: (el, p) => {
       /* the name, then each Trait with what it does (traitRules): the strip is icons only, so its words carry the rule */
-      const words = [standingWord(p) + ' ' + pieceName(p) + timesOf(n, p), ...traitRules(p).map((r) => r.head + ': ' + r.text)].join(' · ');
+      const words = [titleOf(p) + timesOf(n, p), ...traitRules(p).map((r) => r.head + ': ' + r.text)].join(' · ');
       text(el.querySelector('.hw-count'), n.get(p.id) > 1 ? String(n.get(p.id)) : '');
       attr(el, 'title', words);
       attr(el, 'aria-label', words);
@@ -422,7 +422,7 @@ function patchPieceFits(line, st, ctx, o) {
     key: (p) => (p.stored ? 'stored:' : '') + p.id,
     build: (p) => element(ctx.doc, pieceFitHtml(ctx.glyphs, p)),
     patch: (li, p) => {
-      text(li.querySelector('b'), standingWord(p) + ' ' + pieceName(p) + timesOf(n, p));
+      text(li.querySelector('b'), titleOf(p) + timesOf(n, p));
       /* its base's change against the worn piece, as a plain row says it, then its Traits, or what its Signature does (fitDeltaHtml) */
       const worn = o.eq[sc.slot] || null;
       const dl = li.querySelector('.hw-fit-delta'), html = fitDeltaHtml(compare(p.base, worn, Number.isInteger(o.level) ? { level: o.level, equipment: o.eq } : null, { piece: p, worn: wornPieceOf(st.cs, sc.slot) }), p.base === worn, traitWords(p) || ruleWords(p, st.cs));

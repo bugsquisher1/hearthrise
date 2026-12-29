@@ -15,7 +15,7 @@ import { homeOf } from '../../../session/home-sections.js';
 import { wornPieceOf } from '../../../session/piece-sections.js';
 import { wearBlock } from '../../gear-gate.js';
 import { rowsFor } from '../../item-verdicts.js';
-import { pieceName, standingWord } from '../../piece-words.js';
+import { pieceName, titleOf } from '../../piece-words.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { pieceSlotOf } from '../inventory/doll.js';
 import { fullName } from './model.js';
@@ -68,7 +68,7 @@ export function renameHtml(chest) {
 /** EQUIP RARE: every open hero, what the piece replaces or why it can't go on, the one it is Recommended for marked (../../item-verdicts.js). */
 export function equipHtml(ctx, heroes, p, busy) {
   const rows = new Map(rowsFor(p, heroes).map((r) => [r.hero.slot, r]));
-  return box(t('chests.equip'), '<div class="stg-eq-item"><span class="ik-sock v0">' + itemIconHtml(ctx.glyphs, p) + '</span><span><b class="is-' + esc(p.rarity) + '">' + esc(standingWord(p) + ' ' + pieceName(p)) + '</b><small>' + esc(t('chests.equip_from')) + '</small></span></div>'
+  return box(t('chests.equip'), '<div class="stg-eq-item"><span class="ik-sock v0">' + itemIconHtml(ctx.glyphs, p) + '</span><span><b class="is-' + esc(p.rarity) + '">' + esc(titleOf(p)) + '</b><small>' + esc(t('chests.equip_from')) + '</small></span></div>'
     + heroes.map((h) => {
       const row = rows.get(h.slot), slot = (row && row.slot) || pieceSlotOf(p), why = wearBlock(h, p.base, slot, p.id), eq = equipmentOf(h) || {}, on = eq[slot] ? wornPieceOf(h, slot) : null;
       const line = why || (eq[slot] ? t('chests.equip_over', { item: on ? pieceName(on) : itemName(eq[slot]) }) : t('chests.equip_empty'));

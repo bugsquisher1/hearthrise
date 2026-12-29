@@ -73,6 +73,7 @@ export const PARTY_TEXT = Object.freeze({
   leave_own_both: 'Leave Hunt (Both)',
   leave_own_three: 'Leave Hunt (All 3)',
   leave_own_four: 'Leave Hunt (All 4)',
+  leave_own_mine: 'Leave Hunt (Your Heroes)',
   leave_own_arm: 'Press again to confirm',
   /* A SEAT'S OWN END while the party hunts on (the party view's members[].ended): its board row, and the line the rest read once */
   seat_left: 'Left the hunt',

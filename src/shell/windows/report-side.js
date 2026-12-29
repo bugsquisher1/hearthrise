@@ -46,6 +46,7 @@ import { placesOpened } from '../next-unlock.js';
 import { runsOn } from '../party-end-lines.js';
 import { trainFigures } from './report-ends.js';
 import { kindOf } from './report-kind.js';
+import { assignmentOf } from '../../session/party-sections.js';
 import { bossWon, wonOver } from './hunt-summary-lines.js';
 import '../../data/text/late/early.js';
 import '../../data/text/late/details.js';
@@ -394,7 +395,10 @@ export function othersOf(ctx, slots) {
   /* a hero that fell and stands in town: who killed it, the server's death row */
   const slain = (a) => { const o = hero(a), h = o && huntOf(o), row = h && h.ended && h.endReason === 'died' ? (deathLogOf(o) || []).find((r) => r.session === h.sessionId) : null; return row && row.monster ? t('early.wb_slain', { monster: monsterName(row.monster) }) : ''; };
   const fell = new Map(list.map((a) => [a.slot, a.work ? '' : slain(a)]));
-  return heroesOf(list, (a) => { const o = hero(a); return o && !a.work ? awayNowOf(o, a) : null; }, hero).map((h) => ({ slot: h.slot, name: h.name, said: [fell.get(h.slot) || h.said, h.nums].filter(Boolean).map((x, i, l) => (i < l.length - 1 && /[^.!?…]$/.test(x) ? x + '.' : x)).join(' ') }));   // a time left ends in no period of its own
+  const told = heroesOf(list, (a) => { const o = hero(a); return o && !a.work ? awayNowOf(o, a) : null; }, hero).map((h) => ({ slot: h.slot, name: h.name, said: [fell.get(h.slot) || h.said, h.nums].filter(Boolean).map((x, i, l) => (i < l.length - 1 && /[^.!?…]$/.test(x) ? x + '.' : x)).join(' ') }));   // a time left ends in no period of its own
+  /* one that stood in town all the while has no line, and was never named (2026-12-29: the player's first hero, left behind after cooking) */
+  const idle = ctx.peers().filter((o) => o && !slots.includes(o.slot) && !told.some((h) => h.slot === o.slot) && assignmentOf(o).kind === 'idle');
+  return told.concat(idle.map((o) => ({ slot: o.slot, name: nameOf(o) || '', said: t('link.idle') }))).sort((a, b) => a.slot - b.slot);
 }
 
 /** A stack's name: "Rare Seal", "Very Rare Seal ×2". */

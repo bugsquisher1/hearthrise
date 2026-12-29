@@ -99,11 +99,11 @@ async function pure(base) {
   ok('AF-2', !!added && lines.bossWon({ first: [added, main] }) === main && lines.bossWon({ first: [added] }) === added, 'the boss comes before one it calls', added);
 
   /* AF-3 */
-  const ends = await mod('shell/party-end-lines.js'), liveReport = await mod('shell/windows/report-live.js');
+  const ends = await mod('shell/party-end-lines.js'), recorder = await mod('hunt-view/summary-recorder.js');
   const p = { id: PARTY, me: 1, leaveTogether: true, seats: [{ seat: 1, name: 'Una', hunting: true, staminaLowMs: null }, { seat: 2, name: 'Bo', hunting: false, staminaLowMs: null }, { seat: 3, name: 'Mira', hunting: true, staminaLowMs: 600000 }] };
   const [line] = ends.staminaLines(p, 's', 'Una', (id, seat) => seat === 2);
   ok('AF-3', !!line && line.text.includes('Una') && !line.text.includes('Bo'), 'a hero already home is not sent home', line && line.text);
-  ok('AF-3', /o\.leaveAt\(\) !== null/.test(liveReport.comingHome.toString()), 'a hero that hunts on is not waited for');
+  ok('AF-3', /o\.leaveAt\(\) !== null/.test(recorder.partyComing.toString()), 'a hero that hunts on is not waited for');
 
   /* AF-4 */
   const stage = await mod('shell/windows/report-stage.js'), parts = await mod('shell/windows/market/iron-parts.js'), browse = await mod('shell/windows/market/iron-browse.js');
@@ -377,7 +377,7 @@ const MUTANTS = [
   ['Next Hunting Ground names the one being hunted', 'src/shell/next-unlock.js', '(!here || x.hunt !== here)', 'true'],
   ['the boss is the one it called', 'src/shell/windows/hunt-summary-lines.js', 'won.find((m) => !MONSTERS[m].add) || won[0]', 'won[0]'],
   ['a hero at home is sent home', 'src/shell/party-end-lines.js', '(o) => o.hunting && (o.seat', '(o) => (o.seat'],
-  ['the report waits for a hero that hunts on', 'src/shell/windows/report-live.js', " && (typeof o.leaveAt !== 'function' || o.leaveAt() !== null)", ''],
+  ['the report waits for a hero that hunts on', 'src/hunt-view/summary-recorder.js', " && (typeof o.leaveAt !== 'function' || o.leaveAt() !== null)", ''],
   ['a robe goes to the knight on screen', 'src/shell/windows/report-stage.js', 'order.find((o) => suits(verdicts.get(o.slot))) || viewed', 'viewed'],
   ['the title keeps the last item', 'src/shell/windows/market/iron-parts.js', "attr(h, 'data-item', id || null)", "if (id) attr(h, 'data-item', id)"],
   ['a plan is lost with its window', 'src/shell/windows/talents/presses.js', 'sc.plan && sc.plan.made ?', 'false ?'],

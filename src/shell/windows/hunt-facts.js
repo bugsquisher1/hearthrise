@@ -239,3 +239,10 @@ export function ironFacts(det, ctx, v) {
   prop(dl, 'hidden', !list.length);
   patchRows(dl, ctx, list);
 }
+
+/* What a press from the page itself says of the floor (?ui=iron, `own`): how far under it the party stands, in the page's own words. The press turned to "Enter Anyway"
+   with no reason beside it, so the first one looked dead (played 2026-12-29, Level 8 in the Thicket). */
+export function gapWords(r, lead, level) {
+  const levels = lead ? lead.seats.map((s) => (s.seat === lead.me ? level : s.level)).filter(Number.isInteger) : [level];
+  return t(levels.length > 1 ? 'depth.threat_gap' : 'depth.threat_gap_one', { count: r.band[0] - Math.min(...levels) });
+}

@@ -41,6 +41,7 @@ export const PARTY = {
   leave_own_both: 'Opuść polowanie (obaj)',
   leave_own_three: 'Opuść polowanie (wszyscy 3)',
   leave_own_four: 'Opuść polowanie (wszyscy 4)',
+  leave_own_mine: 'Opuść polowanie (twoi bohaterowie)',
   leave_own_arm: 'Kliknij ponownie, aby potwierdzić',
   seat_left: 'Polowanie opuszczone',
   seat_removed: 'Usuwa {name}',

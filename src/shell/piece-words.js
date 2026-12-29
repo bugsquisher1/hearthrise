@@ -16,6 +16,7 @@
 //   whereWords(p)         "Muster Barrows, depth 3": foundWords without the Level
 //   levelWords(p)         "Item Level 60" from pieceLevel, '' with none
 //   standingWord(p)       "Rare" / "Very Rare" / "Signature"; an item id as its own Traits make it (item-standing.js standingOf)
+//   titleOf(p, name)     its rarity and name as one title, "Rare Iron Helm"
 //   pieceNewsOf(cs, told, who, nowMs)   the drop moment: one `rare` alert a piece this hero just found (the answer's hunt_settle.found,
 //                         or the section's newest finds of its open hunt), each once (`told` by id); and one a piece a friend just gave this
 //                         hero (its `given`, 1267-piece-give.sql), "Rare from Bram for Wenna: Iron Helm", while the gift is this fresh.
@@ -66,6 +67,9 @@ export function standingWord(p) {
   const std = typeof p === 'string' ? standingOf(p) : p && STANDING.includes(p.rarity) ? p.rarity : null;
   return std ? t('item.rarity_' + std) : '';
 }
+/** Its rarity and name as one title: "Rare Iron Helm"; Portuguese and Polish put the rarity after, in brackets, where it bends to no noun
+    ("Brązowe Nogawice (Rzadki)"; it read "Rzadki Brązowe Nogawice"). Its name alone with no rarity. */
+export const titleOf = (p, name = pieceName(p)) => { const standing = standingWord(p); return standing ? t('item.standing_name', { standing, name }) : name; };
 /* a piece's Traits, or a plain item's own (an item id) */
 const traitsOf = (p) => (typeof p === 'string' ? itemTraits(p) : p && p.traits ? p.traits : []);
 export function traitWords(p) {

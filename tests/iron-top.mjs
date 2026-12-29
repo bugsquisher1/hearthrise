@@ -66,6 +66,8 @@
 //         a press shows that hero, and in town the list is gone (the hero strip is back). A full party of friends leaves each one line, every seat whole
 //   IT-35 a live event a day ahead stands over the players online and never puts the count away, in town and in a hunt, from 955 to 3440 px (owner 2026-12-24:
 //         "Lost player numbers?" under the Christmas Event's line)
+//   IT-39 the first tap on Leave Hunt moves nothing on a tablet, in three languages
+//   IT-38 a party invite is shown over a window that leaves no room, its Join pressable; any other notice waits
 //   IT-36 the Ammo window offers better ammo than the hero wears, each in one press (Tyler 2026-12-24: "i want to switch what i want to use to something better, but
 //         there is no option here"): Storage's bolts come out and go on, the Shop's go on the bar in the old pick's place, and one nobody has opens its job or the Market
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -1056,6 +1058,39 @@ async function plateNewsRule({ fails, open, shot }) {
 }
 
 const WORKDAY = (used, cap) => (e) => { inTown(e); const day = new Date().toISOString().slice(0, 10); e.work_day = { cap_ms: cap, today_ms: used, left_ms: cap - used, premium: false, today: day, day, used_ms: used, base_ms: cap, extra_ms: 0, bought: {} }; };
+/* IT-39 LEAVE HUNT STAYS UNDER THE FINGER: the question was longer than the words, the centred bar moved and a tablet's second tap opened the Report (2026-12-29) */
+async function leaveStaysRule({ fails, open, shot }) {
+  for (const [lang, width, height] of [['en', 1180, 820], ['pl-PL', 1180, 820], ['pt-BR', 820, 1180]]) {
+    const o = await open({ viewport: { width, height }, touch: true, before: (pg) => pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang), shippedFonts: true }), p = o.page;
+    if (!o.up || !(await wait(p, () => { const b = document.querySelector('.ht-bar .is-leave'); return b && b.offsetWidth; }, null, 8000))) { fails.push('IT-39 CONTROL: no Leave Hunt in ' + lang); await o.ctx.close(); continue; }
+    await p.waitForTimeout(1200);
+    const read = () => p.evaluate(() => { const b = document.querySelector('.ht-bar .is-leave'), q = b.getBoundingClientRect(); return { x: Math.round(q.left), w: Math.round(q.width), says: b.innerText.trim(), cut: b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1 }; });
+    const was = await read();
+    await p.locator('.ht-bar .is-leave').tap(); await p.waitForTimeout(300);
+    const asks = await read();
+    await shot(p, 'leave-stays-' + lang);
+    if (asks.says === was.says || Math.abs(asks.x - was.x) > 2 || Math.abs(asks.w - was.w) > 2 || asks.cut) fails.push('IT-39 Leave Hunt after one tap in ' + lang + ': ' + JSON.stringify([was, asks]));
+    await o.ctx.close();
+  }
+}
+
+/* IT-38 A PARTY INVITE IS NEVER BEHIND A WINDOW: with Chat and a wide window over everything it waited unseen until it lapsed (played 2026-12-29); any other notice still waits */
+async function inviteRule({ fails, open, shot }) {
+  for (const invited of [true, false]) {
+    const o = await open({ viewport: { width: 1366, height: 768 }, before: iron, oneHero: true, shippedFonts: true, mutateEnv: (e) => { inTown(e); if (invited) e.party_invites = [{ id: '0b1e5a7c-0000-4000-8000-000000000006', from: 'Bramwell', hunt: 'millrace_sewer' }]; else NEWS(e); } }), p = o.page;
+    if (!o.up || !(await wait(p, () => !!document.querySelector('.hw-alert'), null, 8000))) { fails.push('IT-38 CONTROL: no notice'); await o.ctx.close(); continue; }
+    await p.keyboard.press('h');
+    await wait(p, () => !!document.querySelector('[data-hs-win="hunts"]') && !!document.querySelector('[data-hs-win="chat"]'), null, 8000);
+    await p.addStyleTag({ content: '[data-hs-win="hunts"] { left: 0 !important; right: 0 !important; width: auto !important; }' });
+    await p.waitForTimeout(1200);
+    await shot(p, 'invite-' + invited);
+    const r = await p.evaluate(() => { const el = document.querySelector('[data-hs-widget="alerts"]'), b = [...el.querySelectorAll('.hw-alert-do')].find((x) => x.offsetWidth), q = b && b.getBoundingClientRect();
+      return { shut: getComputedStyle(el).visibility === 'hidden', press: !!q && b.contains(document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2)), wide: document.querySelector('[data-hs-win="hunts"]').getBoundingClientRect().width }; });
+    if (r.wide < 1300 || (invited ? r.shut || !r.press : !r.shut)) fails.push('IT-38 ' + (invited ? 'a party invite' : 'talent news') + ' under a wide window: ' + JSON.stringify(r));
+    await o.ctx.close();
+  }
+}
+
 async function workBuyRule({ fails, open, shot }) {
   const H = 3600000, ROW = '.hi-town > .hi-stam.is-work', PLUS = ROW + ' .hb-stam-buy', BOX = ROW + ' .hb-buy', say = (what) => fails.push('IT-37 ' + what);
   const block = (o) => ({ work: Object.assign({ at: new Date().toISOString(), available: true, block_ms: 2 * H, price: 1200, bought: 0, per_day: 4 }, o) });
@@ -1174,7 +1209,7 @@ async function onlineRule({ fails, open, shot }) {
 }
 
 async function checks(overrides, shots, opts) {
-  return pageRun(overrides, shots, opts, null, async (k) => {
+  return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, null, async (k) => {
     if (k.runs('IT-1') || k.runs('IT-2')) await townRule(k);
     if (k.runs('IT-3', 'IT-11') || k.runs('IT-4') || k.runs('IT-7')) await huntRule(k);
     if (k.runs('IT-5')) await offRule(k);
@@ -1204,6 +1239,8 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-29')) { await plateNewsRule(k); await longNameRule(k); }
     if (k.runs('IT-30')) await wholeRule(k);
     if (k.runs('IT-31')) await workTimeRule(k);
+    if (k.runs('IT-39')) await leaveStaysRule(k);
+    if (k.runs('IT-38')) await inviteRule(k);
     if (k.runs('IT-37')) await workBuyRule(k);
     if (k.runs('IT-32')) await heroKeyRule(k);
     if (k.runs('IT-33')) { await elsewhereRule(k); await crowdRule(k); }
@@ -1475,6 +1512,10 @@ async function countRule({ fails, open, shot }) {
 }
 
 const MUTANTS = [
+  ['IT-39 the question widens the bar', 'src/shell/widgets/hunt-topbar.js', "leave.style.width = w >= KEPT_FROM ? w + 'px' : '';", "leave.style.width = '';"],
+  ['IT-39 the question runs out of its button', 'src/styles/hunt.css', 'padding: 0 2px; white-space: normal; line-height: 1;', 'padding: 0 2px;'],
+  ['IT-38 an invite waits behind the window', 'src/shell/hud.js', 'return front ? alertSpot(', 'return false ? alertSpot('],
+  ['IT-38 any notice lies over the window', 'src/shell/hud-room.js', "lines[0].dataset.kind === 'invite' && ", ''],
   ['IT-36 Storage\'s bolts are not offered (the window Tyler had)', 'src/shell/widgets/iron-equip.js', "if (stored > 0) list.push", "if (false) list.push"],
   ['IT-36 the bar keeps the old bolts first', 'src/shell/widgets/iron-equip.js', "return useOnBar(cs, id, false);", "return { ok: true };"],
   ['IT-36 the Market opens on nothing', 'src/shell/windows/market/index.js', "if (find) browseOn(ctx, cs, sc, find);", ""],
@@ -1628,6 +1669,7 @@ const COMPANION = {
   'IT-29 the longest name runs under the gold on a laptop (T169)': ['src/styles/iron-hud.css', ' translate: var(--ht-px, 0);', ''],
 };
 
+const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.argv.indexOf('--only') + 1].split(',') } : null;   // while a rule is written
 async function main() {
   const g = { guard: 'tests/iron-top.mjs', green: 'heroes, place, Tasks, Heroes and gold in three pieces over a World that fills the screen; small beside the Analyzer in a hunt; the Analyzer see-through with its five tabs; the switch off as it was',
     pure: null, checks, mutants: MUTANTS, companion: COMPANION, judges: {} };

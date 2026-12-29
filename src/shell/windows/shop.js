@@ -67,7 +67,7 @@ import { moreHtml, showMore } from '../more.js';
 import { piecesOf, freePiecesOf } from '../../session/piece-sections.js';
 import { REFUSAL_WORDS } from '../../data/refusal-words.js';
 import { sellPiece, lockPieces } from '../../session/piece-intents.js';
-import { pieceName, traitWords, standingWord, nameWithTraits, levelWords } from '../piece-words.js';
+import { traitWords, nameWithTraits, levelWords, titleOf } from '../piece-words.js';
 import { paneDoor } from '../window-door.js';
 import { uiIron } from '../../render/ui-skin.js';
 import { bodyLoader } from '../body-loader.js';
@@ -272,7 +272,7 @@ function patchPieceSales(root, st, ctx, sales) {
       + '<span class="hw-ico">' + itemIconHtml(ctx.glyphs, s.piece) + '</span><span class="hw-line-name"><b></b><small></small></span>'
       + '<button type="button" class="hh-tool" data-hs-act="sell-piece" data-piece="' + esc(s.piece.id) + '"></button></li>'),
     patch: (li, s) => {
-      text(li.querySelector('b'), standingWord(s.piece) + ' ' + pieceName(s.piece));
+      text(li.querySelector('b'), titleOf(s.piece));
       /* its Traits and item Level, one short line (where it was found is its card's: a row of three lines crowded its Sell) */
       text(li.querySelector('small'), pieceLine(s.piece) + (s.piece.locked ? t('town.locked') : ''));
       const b = li.querySelector('button');
@@ -340,7 +340,7 @@ function patchSell(root, st, ctx) {
   const asked = sc.confirm && sc.confirm.piece ? sales.pieces.find((x) => x.piece.id === sc.confirm.piece) : null;
   if (asked) {
     const s = asked;
-    text(cf.querySelector('.hw-confirm-q'), t('shop.piece_sell_q', { name: standingWord(s.piece) + ' ' + nameWithTraits(s.piece) }));
+    text(cf.querySelector('.hw-confirm-q'), t('shop.piece_sell_q', { name: titleOf(s.piece, nameWithTraits(s.piece)) }));
     text(cf.querySelector('.hw-confirm-note'), t('shop.piece_sales_left', { n: whole(sales.left) }));
     const yes = cf.querySelector('[data-hs-act="confirm-yes"]');
     text(yes, t('shop.piece_sell_for', { gold: gold(sc.confirm.total) }));

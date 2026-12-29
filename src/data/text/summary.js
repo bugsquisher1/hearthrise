@@ -172,6 +172,7 @@ export const SUMMARY_TEXT = Object.freeze({
   crew_stacks: { one: '{name} 1 stack', other: '{name} {n} stacks' },
   crew_items: { one: '{name} 1 item', other: '{name} {n} items' },
   crew_one: '{name}: {words}',
+  crew_row: '{name} · {words}',
   equipping: 'Equipping…',
   equipped: { one: 'Equipped 1 piece', other: 'Equipped {count} pieces' },
   equipped_named: 'Equipped {items}',
@@ -325,6 +326,7 @@ export const SUMMARY_TEXT = Object.freeze({
   rp_next: 'Next Seal',
   /* the foot under the new UI: Hunt Again's one name, and why it waits; a Rare put on in a hunt goes on at the next save */
   rp_again: 'Hunt Again',
+  rp_start_next: 'Start Next Hunt',
   rp_coming: 'Party Returning to Town',
   rp_tired: 'No Stamina Remaining',
   rr_coming: 'Equipping',

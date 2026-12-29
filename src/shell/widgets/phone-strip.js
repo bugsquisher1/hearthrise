@@ -28,7 +28,6 @@ import { analyzerOf, huntOf, isPremium, partyOf, serverNowOf, sessionClockMs, st
 import { nameOf, skillLevelsOf } from '../../session/item-sections.js';
 import { huntName } from '../../session/party-sections.js';
 import { unopenedOf } from '../../session/piece-sections.js';
-import { ownPartyOut } from '../../session/party-home.js';
 import { openJobOf } from '../../session/trade-sections.js';
 import { summariesOf, summaryDone } from '../../hunt-view/summary-recorder.js';
 import { heroNow, partyNow } from '../hud-predict.js';
@@ -39,7 +38,7 @@ import { trainingNowOf } from '../training-now.js';
 import { skillWord } from '../training-words.js';
 import { laterWords } from './analyzer.js';
 import { leavingLine } from './hunt-topbar.js';
-import { leaveOwnWord } from './party-leave.js';
+import { leaveOwnWordOf } from './party-leave.js';
 
 const ASK_MS = 10000;   // the hunt plate's own patience with a question nobody answers (hunt-topbar.js SURE_MS)
 const REPORT_MS = 24 * 3600000;   // an older hunt's report is Hunt History's
@@ -114,7 +113,7 @@ export function mountStrip(ctx) {
     }
     if (hunt) huntFigures(cs).forEach(([k, v, tone], i) => { const d = q('.ph-figs').children[i]; text(d.firstChild, k); text(d.lastChild, v); cls(d, 'is-loss', tone === 'is-loss'); cls(d, 'is-gold', tone === 'is-gold'); });
     /* the presses */
-    const asks = st.ask > 0, out = hunt || !!train, own = hunt ? leaveOwnWord(ownPartyOut(ctx.account, cs).length) : null, leave = train ? t('training.press_stop') : own || t('hud.top_leave_aria');
+    const asks = st.ask > 0, out = hunt || !!train, own = hunt ? leaveOwnWordOf(ctx.account, cs) : null, leave = train ? t('training.press_stop') : own || t('hud.top_leave_aria');
     const rows = doing === 'rest' ? launcherRows(ctx) : [];
     for (const [win] of DOORS) { const b = acts.querySelector('[data-win="' + win + '"]'); prop(b, 'hidden', doing === 'job' ? win !== 'skills-trade' : doing !== 'rest' || !rows.some((r) => r.id === win)); cls(b, 'is-primary', win === 'hunts'); }
     for (const [act, on] of /** @type {[string, boolean][]} */ ([['report', !!train && !asks], ['analyzer', hunt && !asks], ['supplies', hunt && !asks], ['leave', out && !asks], ['stay', out && asks], ['go', out && asks]])) prop(press(act), 'hidden', !on);

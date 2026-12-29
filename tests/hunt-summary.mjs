@@ -647,6 +647,35 @@ async function runTests(M) {
     ok(!M.REC.takeFresh(off), 'a hero shown again in the next hunt opens no report of the last one');
   });
 
+  await t('A5c with a next hunt set, the new report\'s press names it and starts it, never "Hunt Again" (played 2026-12-29)', async () => {
+    const at = (f) => import(pathToFileURL(join(M.ROOT, f)).href), SI = await at('src/shell/windows/hunt-summary-iron.js'), pid = '00000000-0000-4000-a000-0000000000aa';
+    const hero = (slot, plan, o = {}) => { const s = { company: { wear_upgrades: false, if_one_falls: 'all_home', heroes: 2, ...(plan ? { plan_hunt: plan } : {}) },
+      party: o.alone ? undefined : { id: pid, hunt: 'wickstead', max: 4, leader_seat: 0, self_seat: slot, members: [0, 1].map((seat) => ({ seat, name: 'Hero ' + seat, level: 9, weapon: 'shield', hunting: !!o.out && seat === 1, unit: seat + 1, hp: 100, hp_max: 100, away: false })) } }; return { slot, read: (k) => s[k] }; };
+    const cur = { hunt: 'wickstead', preset: 0, hoursLimit: null, bag: [], reason: 'left' };
+    const sends = (cs, peers, iron = true, c = cur) => { const r = SI.againOf({ doc: { documentElement: { getAttribute: () => (iron ? 'iron' : null) } }, peers: () => peers }, cs, c); return r.hunt + (r.next ? ' ' + SI.againName({}, cs, c, null, null, 'x', r.next) : ''); };
+    const lead = hero(0, 'mosslight_glade'), mate = hero(1, null), out = hero(0, 'mosslight_glade', { out: true }), lone = hero(0, 'mosslight_glade', { alone: true });
+    eq([sends(lead, [lead, mate]), sends(mate, [lead, mate]), sends(lone, [lone]), sends(out, [out]), sends(mate, [mate]), sends(lead, [lead, mate], false), sends(lead, [lead, mate], true, { ...cur, hunt: 'mosslight_glade' })],
+      ['mosslight_glade Start Next Hunt', 'mosslight_glade Start Next Hunt', 'mosslight_glade Start Next Hunt', 'wickstead', 'wickstead', 'wickstead', 'mosslight_glade'], 'what the press sends and says');
+  });
+
+  await t('A5b the report of a hunt the party left opens once every hero is home (played 2026-12-29: all dashes, then the heroes one by one)', async () => {
+    const at = Date.parse(FIX.now), iso = (ms) => new Date(at + ms).toISOString(), pid = '00000000-0000-4000-a000-0000000000aa';
+    const env = (v, slot, o) => { const e = endedEnv(v), n = [0, 1]; e.now = iso(0); e.hunt_server_now_ms = at;
+      e.party = { id: pid, hunt: 'mill_cellar', max: 4, leader_seat: 0, self_seat: slot, members: n.map((seat) => ({ seat, name: 'Hero ' + seat, level: 9, weapon: 'shield', hunting: true, unit: seat + 1, hp: 100, hp_max: 100, away: false })) };
+      Object.assign(e.hunt.session, { id: 'sess-' + slot, entered_at: iso(-600000), ended_at: o.on ? null : iso(-1000 - (o.late || 0)), end_reason: o.on ? null : o.why || 'left', phase: o.on ? 'hunting' : 'ended' }); return e; };
+    const party = async (o = {}) => { const envs = [env(8, 0, o), env(8, 1, {})], two = envs.map((e) => sessionOn([], () => e));
+      two[1].slot = 1; two[1].leaveAt = () => (o.stays ? null : at + 4000);
+      for (const [i, cs] of two.entries()) await cs._take(env(7, i, { on: true }), 'load');
+      await two[0].load(); return two; };
+    const two = await party();
+    ok(!M.REC.takeFresh(two[0], two), 'a hero of the party is still on its way');
+    ok(await two[1].load() && M.REC.takeFresh(two[0], two), 'everyone is home');
+    for (const [o, what] of [[{ stays: true }, 'the rest of the party hunts on'], [{ why: 'stamina' }, 'nobody was called home'], [{ late: 60000 }, 'the last hero takes too long']]) {
+      const all = await party(o);
+      ok(M.REC.takeFresh(all[0], all), what);
+    }
+  });
+
   /* A6 SUMMARY IN A HUNT IS THE HUNT ON NOW (UI audit 2026-11-18: pressed mid-hunt it showed the hunt before): the open session's card,
      from the server's analyzer, marked live with the server's start; never stored, and gone once the hunt ends (its stored card takes over). */
   await t('A6 the hunt on now is its own card, from the server\'s analyzer, never stored', async () => {
@@ -1712,7 +1741,7 @@ async function runTests(M) {
     eq([all.primary, all.steps.map((s) => s.id)], ['sell', brannoc.steps.map((s) => s.id)], 'the gold press and the rows\' order are the card\'s own');
     /* one hero alone with a row: that hero's own words, named; the viewed hero alone: its own words, unchanged */
     const onlyWren = CC.companyTown([{ slot: 0, name: 'Brannoc', town: hollis }, { slot: 2, name: 'Wren', town: wren }]);
-    eq(row(onlyWren, 'sell').words, 'Wren: Rat Tail and Bat Wing', 'a row only Wren has');
+    eq(row(onlyWren, 'sell').words, 'Wren · Rat Tail and Bat Wing', 'a row only Wren has');
     eq(row(CC.companyTown([{ slot: 0, name: 'Brannoc', town: brannoc }, { slot: 1, name: 'Hollis', town: hollis }]), 'sell').words, 'Rat Tail and Goblin Ear', 'a row only the viewed hero has');
     eq(CC.companyTown([{ slot: 0, name: 'Brannoc', town: brannoc }]), brannoc, 'a hero alone keeps its own card');
     /* DONE STAYS for the company: pressed on this card and nothing left in any bag */
@@ -1981,7 +2010,7 @@ const MUTANTS = [
   { test: 'R1', file: 'src/shell/windows/away.js', from: "text(el.querySelector('.hsum-rule'), ruleWords(p, own(a)));", to: '' },
   /* QA pass 15: the press back into the party's running hunt says the seat's word */
   { test: 'A9', file: MODEL, from: "  return party && route && route.how === 'enter' ? rejoinWord(party) : 'controls.hunt_again';", to: "  return 'controls.hunt_again';" },
-  { test: 'A9', file: 'src/shell/windows/hunt-summary.js', from: ': t(againWord(partyMembershipOf(cs), route))));', to: ": t('controls.hunt_again')));" },
+  { test: 'A9', file: 'src/shell/windows/hunt-summary.js', from: ': t(againWord(partyMembershipOf(cs), route)), again && again.next));', to: ": t('controls.hunt_again'), again && again.next));" },
   { test: 'A8', file: RECORDER, from: 'factsOf(cs, huntReportOf(cs), s), rolesOf(cs))));', to: 'factsOf(cs, huntReportOf(cs), s))));' },
   { test: 'A8', file: RECORDER, from: "return p ? p.seats.map((s) => s.role) : cs.read('party') === undefined ? null : [roleIdOf(cs)];", to: "return p ? p.seats.map((s) => s.role) : [roleIdOf(cs)];" },
   { test: 'A8', file: RECORDER, from: "return p ? p.seats.map((s) => s.role) : ", to: 'return ' },
@@ -2034,6 +2063,13 @@ const MUTANTS = [
   { test: 'S8', file: SUMMARIES, from: "    train: trainOf(v.train),\n", to: '' },
   { test: 'A1', file: SESSION, from: "p_hunt: a.hunt, p_bag: a.bag, p_preset: a.preset,", to: "p_hunt: a.hunt, p_bag: [], p_preset: a.preset," },
   { test: 'A1', file: SESSION, from: "if (!a || !ITEM.test(String(a.hunt)) ||", to: "if (!a ||" },
+  { test: 'A5c', file: 'src/shell/windows/hunt-summary-iron.js', from: 'return next ? Object.assign({}, args, { hunt: next, next }) : args;', to: 'return args;' },
+  { test: 'A5c', file: 'src/shell/go-ask.js', from: ' && !(p && p.anyHunting) ? plan.planHunt', to: ' ? plan.planHunt' },
+  { test: 'A5c', file: 'src/shell/go-ask.js', from: 'const lead = starterOf(cs, peers), plan', to: 'const lead = cs, plan' },
+  { test: 'A5b', file: RECORDER, from: 'if (a.fresh !== null && partyComing(', to: 'if (false && partyComing(' },
+  { test: 'A5b', file: RECORDER, from: "cur.reason === 'left' && ", to: '' },
+  { test: 'A5b', file: RECORDER, from: 'HOME_WAIT_MS = 12000', to: 'HOME_WAIT_MS = 1e9' },
+  { test: 'A5b', file: RECORDER, from: " && (typeof o.leaveAt !== 'function' || o.leaveAt() !== null)", to: '' },
   { test: 'A5', file: RECORDER, from: 'a.started = a.sid !== null || a.done.size > 0;', to: 'a.started = false;' },
   { test: 'A2', file: RECORDER, from: "    if (a.done.has(s.id)) return fillTraining(cs, stop);\n    a.done.add(s.id);", to: "    a.done.add(s.id);" },
   { test: 'S10b', file: MODEL, from: ' || (Number(isRareOnly(b.item)) - Number(isRareOnly(a.item)))', to: '' },

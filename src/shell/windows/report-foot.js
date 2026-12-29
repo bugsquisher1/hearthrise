@@ -23,9 +23,11 @@ import { gold, shortTime, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { nameOf, bagRoomOf, lootRoomOf } from '../../session/item-sections.js';
 import { staminaOf } from '../../session/hunt-sections.js';
+import { huntName } from '../../session/party-sections.js';
 import { summaryDone } from '../../hunt-view/summary-recorder.js';
 import { askStands, askUp } from '../armed-ask.js';
 import { townAsk, spareWords, outgrownNow } from '../back-in-town.js';
+import { plannedHunt } from '../go-ask.js';
 import { kindOf } from './report-kind.js';
 import { gearFact, gearPress, patchGear } from './report-gear.js';
 
@@ -58,7 +60,9 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   text(q('.rp-stam b'), least === null ? '' : shortTime(least)); cls(q('.rp-stam'), 'is-out', least !== null && least < 60000);
   attr(q('.rp-stam'), 'title', left.length > 1 ? left.map((x) => x.name + '  ' + shortTime(x.st.shownMs)).join('\n') : null);
   const next = says && live && !run ? outgrownNow(ctx.character) : null;
-  prop(q('.rp-band'), 'hidden', !next); text(q('.rp-band b'), next ? next.band.join('–') : ''); prop(q('.rp-next'), 'hidden', !next); text(q('.rp-next b'), next ? next.name : '');
+  prop(q('.rp-band'), 'hidden', !next); text(q('.rp-band b'), next ? next.band.join('–') : ''); 
+  const set = says && !live && !end ? plannedHunt(ctx.character, ctx.peers(), cur) : null;   // the ground Start Next Hunt goes to
+  prop(q('.rp-next'), 'hidden', !next && !set); text(q('.rp-next b'), next ? next.name : set ? huntName(set) : '');
   const bags = live ? [] : heroes.map((o) => ({ name: nameOf(o), r: bagRoomOf(o), l: lootRoomOf(o) })).filter((x) => x.r).sort((a, b) => b.r.used / b.r.cap - a.r.used / a.r.cap), most = bags.length && bags[0].r.near ? bags[0].r : null, shut = bags.some((x) => x.l && x.l.full);
   const usedOf = (r) => t('character.used_of', { used: whole(r.used), cap: whole(r.cap) });
   prop(q('.rp-bag'), 'hidden', !most || !says); text(q('.rp-bag b'), most ? usedOf(most) : ''); cls(q('.rp-bag'), 'is-out', shut);

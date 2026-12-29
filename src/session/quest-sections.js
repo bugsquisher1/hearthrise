@@ -3,26 +3,32 @@
 //
 //   questsOf(cs)          { claimed: Set of ids, step: the step of First Steps it is on (1 up) or 0, open: [{ id, done, gives: [{ slot, item, qty }] }] }, or null:
 //                         an account older than the quests, or one that has been paid them all. While First Steps lasts `open` is that one step; done or skipped
-//                         (SKIP_STEPS) it is every quest on offer
+//                         (SKIP_STEPS) it is every quest on offer. With the open heroes `heroes`: as the one furthest along holds them
 //   stepShuts(heroes)     (window id) => the quest that opens it while it is still shut, else null; or null for an account no quest holds anything from
 //                         (./path-sections.js)
-//   laterParts(heroes)    the parts of the HUD First Steps has not reached (HUD_FROM), and 'home' while the House waits for its quest
+//   laterParts(heroes)    the parts of the HUD First Steps has not reached (HUD_FROM), 'more' under Level 10, and 'home' while the House waits for its quest
 //   currentQuest(quests, followed)   the quest on the card: the one followed from the list, else the step. No other quest leads unasked
 //   listedQuests(quests, followed)   the Tasks list's: the finished ones, then the next three to do
 //   owedOf(cs)            what finished quests still owe this hero
 //   paysOf(q)             what it pays, one line an item
 // PURE. A quest this build does not know is left out. Nothing here gates or pays: hr_quest_claim judges the press.
 // ════════════════════════════════════════════════════════════════════════
-import { FIRST_STEPS, HUD_FROM, OPEN_ANYWAY, QUESTS, QUEST_BY_ID, SKIP_STEPS } from '../data/quests.js';
+import { FIRST_STEPS, HUD_FROM, MORE_FROM_LEVEL, OPEN_ANYWAY, QUESTS, QUEST_BY_ID, SKIP_STEPS } from '../data/quests.js';
 import { levelOf } from './character-sections.js';
+import { groundsSeenOf } from './hunt-sections.js';
 import { switchOn } from './player-switch.js';
 
 const ITEM = /^[a-z0-9_]{1,64}$/;
 const known = (id) => typeof id === 'string' && Object.hasOwn(QUEST_BY_ID, id);
 
-export function questsOf(cs) {
-  const raw = cs && cs.record ? cs.read('quests') : null;
-  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.open)) return null;
+/* quests are the account's, and each hero's record holds them as of its own last answer: the one furthest along speaks for all (reviewed 2026-12-29: a meal
+   cooked by one hero left the card on another at "Cook one batch") */
+const rawOf = (cs) => { const raw = cs && cs.record ? cs.read('quests') : null; return raw && typeof raw === 'object' && Array.isArray(raw.open) ? raw : null; };
+const farOf = (raw) => (Array.isArray(raw.claimed) ? raw.claimed.length : 0) * 100 + raw.open.filter((q) => q && q.done === true).length;
+
+export function questsOf(cs, heroes = null) {
+  const own = rawOf(cs), raw = own && (heroes || []).map(rawOf).reduce((a, b) => (b && farOf(b) > farOf(a) ? b : a), own);
+  if (!raw) return null;
   const claimed = new Set((Array.isArray(raw.claimed) ? raw.claimed : []).filter(known)), at = switchOn([cs], SKIP_STEPS) ? -1 : FIRST_STEPS.findIndex((q) => !claimed.has(q.id));
   const waits = ({ id }) => { const { after } = QUEST_BY_ID[id]; return at >= 0 ? id !== FIRST_STEPS[at].id : !!after && !claimed.has(after); };
   const open = raw.open.filter((q) => q && known(q.id) && !waits(q)).map((q) => ({ id: q.id, done: q.done === true,
@@ -31,22 +37,28 @@ export function questsOf(cs) {
   return { claimed, step: at + 1, open };
 }
 
+/* the first quest is open and a hero has hunted past it: Level Ups and their cards come anyway, so what they name is on the screen (reviewed 2026-12-29:
+   "Open Talents" with no Talents button) */
+const strayed = (heroes, quests) => !!quests && quests.step === 1 && (heroes || []).some((cs) => [...groundsSeenOf(cs)].some((g) => g !== 'mill_cellar'));
+
 export function stepShuts(heroes) {
   if (switchOn(heroes || [], SKIP_STEPS)) return null;
-  const quests = (heroes || []).map(questsOf).find(Boolean);
+  const quests = (heroes || []).map((cs) => questsOf(cs, heroes)).find(Boolean);
   if (!quests) return null;
   const level = Math.max(0, ...heroes.map((cs) => (levelOf(cs) || { level: 0 }).level));
   /* never by the one followed: it would push another off the list, and shut its window again */
   const listed = new Set(quests.step ? FIRST_STEPS.slice(0, quests.step).map((q) => q.id) : listedQuests(quests).map((q) => q.id));
+  const past = strayed(heroes, quests);
   return (id) => {
+    if (past && id === 'talents') return null;
     const q = QUESTS.find((r) => r.opens.includes(id));
     return !q || listed.has(q.id) || quests.claimed.has(q.id) || (!quests.step && level >= q.level + OPEN_ANYWAY) ? null : q;
   };
 }
 
 export function laterParts(heroes) {
-  const shut = stepShuts(heroes), { step } = (shut && (heroes || []).map(questsOf).find(Boolean)) || { step: 0 };
-  return Object.keys(HUD_FROM).filter((k) => step && step < HUD_FROM[k]).concat(shut && shut('house') ? 'home' : []);
+  const shut = stepShuts(heroes), quests = (shut && (heroes || []).map((cs) => questsOf(cs, heroes)).find(Boolean)) || null, step = strayed(heroes, quests) ? HUD_FROM.dock : quests ? quests.step : 0;
+  return Object.keys(HUD_FROM).filter((k) => step && step < HUD_FROM[k]).concat(shut && !(heroes || []).some((cs) => (levelOf(cs) || { level: 0 }).level >= MORE_FROM_LEVEL) ? 'more' : [], shut && shut('house') ? 'home' : []);
 }
 
 export function currentQuest(quests, followed = null) {

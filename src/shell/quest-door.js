@@ -12,6 +12,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { HUNT_TUTORIAL } from '../data/hunt-tutorial.js';
 import { QUEST_BY_ID, SKIP_STEPS } from '../data/quests.js';
+import { levelOf } from '../session/character-sections.js';
 import { questsOf } from '../session/quest-sections.js';
 import { huntOf, serverNowOf } from '../session/hunt-sections.js';
 import { setSwitch } from '../session/player-switch.js';
@@ -36,6 +37,9 @@ export const followedQuest = () => followed;
 const seen = new Set();
 /** Can this finished quest be claimed from a list: a place to see only once its window was opened, on this page. */
 export const claimHere = (q) => q.done && (!QUEST_BY_ID[q.id].visit || seen.has(q.id));
+/** Gear for every hero is paid in town: a bag out on a hunt can't take it, and from Storage nobody put it on (reviewed 2026-12-28: four iron weapons unworn).
+    Does `q` wait for the way home of one of `heroes`? The server pays either way (3505-account-quests.sql); this is the lists' and the card's. */
+export const inTownOnly = (q, heroes) => QUEST_BY_ID[q.id].pays.some(([who]) => who === 'each') && heroes.some((cs) => { const h = huntOf(cs); return !!h && !h.ended; });
 const AT = Object.freeze({ sewer: 'millrace_sewer', ratking: 'millrace_sewer', thicket: 'meadowbrook_thicket', wickstead: 'wickstead', mosslight: 'mosslight_glade', maze: 'quickthorn_maze',
   fish: 'fish_b0', mine: 'ore_b0', craft: 'honing_stone_b0', imbue: 'imbuement_life_leech_1' });
 export function showQuest(ctx, id) {
@@ -58,8 +62,19 @@ export function lessonsPut(cs) {
   return h && !h.ended ? LESSONS : null;
 }
 
+/* the first quest is also done at Level 5, which a hero can reach on a harder ground; a hunt's answers carry the Level and not the quests, so they are read once
+   more then (reviewed 2026-12-29: an hour in The Sewer under "Clear the Mill Cellar") */
+const READ = new WeakSet(), DONE_AT = 5;   // hr_quest_fact 'cellar'
+function readAgain(ctx) {
+  const quests = questsOf(ctx.character, ctx.peers()), cs = quests && quests.step === 1 && quests.open.length && !quests.open[0].done ? ctx.peers().find((p) => (levelOf(p) || { level: 0 }).level >= DONE_AT) : null;
+  if (!cs || READ.has(cs) || typeof cs.load !== 'function') return;
+  READ.add(cs);
+  Promise.resolve(cs.load()).catch(() => {});
+}
+
 export function questCoach(ctx, o) {
-  const usual = () => o.stand(ctx, o.usual(ctx)), quests = questsOf(ctx.character);
+  readAgain(ctx);
+  const usual = () => o.stand(ctx, o.usual(ctx)), quests = questsOf(ctx.character, ctx.peers());
   if (!quests) return usual();
   if (!body) { ask(); return quests.step === 1 ? usual() : null; }   // the first hunt's cards are the coach's own
   return body.questCard(ctx, quests, { ...o, followed, seen }, usual);

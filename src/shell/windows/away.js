@@ -22,6 +22,7 @@
 // is on offer it is the card's one press, and each hero's own press (under Details) stays the way to send just that hero.
 // NEEDS YOU (designer D-2 section 2.3, lane/c-company; ../needs-you.js): at most three rows that need a decision, under Details.
 // ════════════════════════════════════════════════════════════════════════
+import { questsOf } from '../../session/quest-sections.js';
 import '../../data/text/late/crew.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { partyMembershipOf, assignmentOf } from '../../session/party-sections.js';
@@ -253,6 +254,9 @@ export function leadOf(free, carry, next) {
   return free ? { act: 'away-go', a: free } : { act: 'away-ok', label: t('away.card_ok') };
 }
 
+/* FIRST STEPS LEADS from town (reviewed 2026-12-29: "Go to The Sewer" only shut the card, since the step came first): its card stands under this one, so the press is OK */
+export const freeInSteps = (quests, free, go) => (quests && quests.step && go === 'ground' ? null : free);
+
 renderAway.patch = function patchAway(body, ctx) {
   const root = body.querySelector('.haway');
   const list = linesOf(ctx);
@@ -263,7 +267,7 @@ renderAway.patch = function patchAway(body, ctx) {
   const blocks = new Map(list.map((a) => [a, awayBlockOf(own(a), a)]));
   const idle = ctx.peers().filter((p) => assignmentOf(p).kind === 'idle').map((p) => ({ slot: p.slot, name: nameOf(p) || t('away.your_hero') }));
   const needCtx = { doc: ctx.doc, peers: () => ctx.peers(), plan: carryPlanFor(ctx), wearOn: !!(carryPlanFor(ctx) || {}).wearOn }, ranked = rankNeeds(needsRowsOf(needCtx));
-  const next = nextOf(list, own, idle, ranked.shown.length ? ranked.shown[0].text : ''), lead = leadOf(freeLineOf(list, own), carry, next), held = lead.a ? [blocks.get(lead.a).go + ':' + lead.a.slot] : [];
+  const next = nextOf(list, own, idle, ranked.shown.length ? ranked.shown[0].text : ''), free = freeLineOf(list, own), lead = leadOf(freeInSteps(questsOf(ctx.character, ctx.peers()), free, free ? blocks.get(free).go : ''), carry, next), held = lead.a ? [blocks.get(lead.a).go + ':' + lead.a.slot] : [];
   /* the plan stands only over its own press (playtest loop 8: a paragraph a hero on what to pack, over a press that went nowhere) */
   const carrying = lead.act === 'away-carry';
   cls(root, 'is-carry', carrying);

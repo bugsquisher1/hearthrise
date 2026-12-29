@@ -17,7 +17,7 @@
 //     leads   false: nothing to press (a Level to reach)
 //     visit   true: the reward is taken inside that window, so the place is seen
 //     after   the quest whose reward it needs: listed once that one is paid
-//     pays    [[who, what, qty]]: who 'lead' (the hero that claims) or 'each' (every hero of the account); `what` an item id or a KITS key (by the hero's
+//     pays    [[who, what, qty]]: who 'lead' (the hero that claims) or 'each' (every hero of the account; one recruited later is paid with the next claim); `what` an item id or a KITS key (by the hero's
 //             starting set)
 //   KITS     what a KITS key is for each starting set (src/data/start-kit.js STARTER_SETS)
 // tests/quests.mjs holds the tables of 3505-account-quests.sql to these rows.
@@ -63,9 +63,9 @@ const row = (id, level, opens, done, way, pays) => Object.freeze({ id, level, op
 export const QUESTS = Object.freeze([
   /* FIRST STEPS: one sitting of about 15 minutes, in this order (Tyler 2026-12-28: hours of tutorial is far too long). A window opens with its step, the rest with the last */
   row('mill_cellar', 1, [], { fact: 'cellar', n: 1 }, { win: 'hunts', first: true }, [['each', 'gloves', 1], ['each', 'belt', 1]]),
+  row('bar', 5, [], { fact: 'bar', n: 2 }, { win: 'configure-action', first: true }, [['each', 'first_boots', 1]]),
   row('sewer', 5, ['characters', 'hunt-party'], { fact: 'returned', arg: 'millrace_sewer', n: 1 }, { card: 'go_below', win: 'hunts', first: true }, [['each', 'traveler_cape', 1]]),
   row('talents', 5, ['talents'], { fact: 'talents', n: 1 }, { card: 'talent_point', win: 'talents', first: true }, [['each', 'copper_ring', 1]]),
-  row('bar', 5, [], { fact: 'bar', n: 2 }, { win: 'configure-action', first: true }, [['each', 'first_boots', 1]]),
   row('task', 5, ['tally'], { fact: 'task', n: 1 }, { card: 'sewer_task', win: 'tally', first: true }, [['each', 'fine_body', 1]]),
   row('meal', 5, ['skills-trade'], { fact: 'trade', arg: 'cooking', n: 1 }, { card: 'cook_first', win: 'skills-trade', first: true }, [['each', 'hunter_necklace', 1]]),
   row('gear', 5, ['shop', 'storage'], { fact: 'bought', n: 1 }, { win: 'shop', first: true }, [['lead', 'turnip_juice', 40]]),
@@ -107,8 +107,10 @@ export const FIRST_STEPS = Object.freeze(QUESTS.filter((q) => q.first));
 export const OPEN_ANYWAY = 8;
 
 /** THE SCREEN GROWS WITH FIRST STEPS (reviewed 2026-12-28: 47 buttons on the first town screen): a part of the HUD -> the step it is shown from; 9: once they are done.
+ *  `more` is the rest of the fight's tools (locked slots, Combat Rules, the Analyzer's other tabs), shown from MORE_FROM_LEVEL (reviewed 2026-12-28: they all came at once at the end).
  *  A display: every key and every window works as before (src/shell/first-screen.js, src/styles/iron-hud.css data-later). */
-export const HUD_FROM = Object.freeze({ dock: 2, slots: 4, work: 6, tools: 9, chat: 9 });
+export const HUD_FROM = Object.freeze({ slots: 2, dock: 3, tools: 9, chat: 9 });
+export const MORE_FROM_LEVEL = 10;
 
 /* SKIP TUTORIAL: the player's switch, kept for every hero (src/session/player-switch.js). On, every window follows the older accounts' rule and the steps wait in the Tasks list, still paid when done. */
 export const SKIP_STEPS = Object.freeze({ field: 'skipFirstSteps', defaultOn: false });

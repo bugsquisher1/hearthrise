@@ -16,7 +16,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { tradeJobsOf, placesOf, tradeLevelOf } from '../../session/trade-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
-import { partListOf as jobListOf, askJobQuotes, askAgain, pickCount, rowQuoteOf, startGold } from '../../session/job-quotes.js';
+import { firstBatch } from './first-batch.js'; import { partListOf as jobListOf, askJobQuotes, askAgain, pickCount, rowQuoteOf, startGold } from '../../session/job-quotes.js';
 import { goldOf, heldOf } from '../../session/item-sections.js';
 import { startTradeJob, startTradeOrder, endTradeJob } from '../../session/trade-intents.js';
 import { moveStorageMany } from '../../session/storage-intents.js';
@@ -424,7 +424,7 @@ export function patchJobsPane(root, ctx, sc) {
   attr(pane, 'hidden', s ? null : '');
   if (!s) return;
   askJobQuotes(ctx.account, cs, !OPENED.has(pane), () => { if (typeof ctx.refresh === 'function') ctx.refresh('skills-trade'); });
-  OPENED.add(pane);
+  OPENED.add(pane); firstBatch(ctx.account, cs, list0.rows, perTryOf, () => { if (typeof ctx.refresh === 'function') ctx.refresh('skills-trade'); });
   /* the countdown runs on the server's clock (the session's offset), never this machine's: display only */
   const srv = serverNowOf(cs);
   const now = Number.isFinite(srv) ? srv : Date.now();

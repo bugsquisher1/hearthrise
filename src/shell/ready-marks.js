@@ -23,7 +23,7 @@ import { CROPS } from '../data/gathering.js';
 import { offersOf } from './market-news.js';
 import { outHunting } from './training-words.js';
 import { questsOf } from '../session/quest-sections.js';
-import { claimHere } from './quest-door.js';
+import { claimHere, inTownOnly } from './quest-door.js';
 import { waitingUltimate } from './ultimate-waiting.js';
 import { t } from '../render/player-text.js';
 
@@ -64,7 +64,7 @@ function cropsOf(heroes) {
 }
 
 /* a finished quest; during First Steps the card itself holds the Claim */
-const questsOwed = (cs) => { const q = questsOf(cs); return { n: q && !q.step ? q.open.filter(claimHere).length : 0 }; };
+const questsOwed = (cs) => { const q = questsOf(cs); return { n: q && !q.step ? q.open.filter((r) => claimHere(r) && !inTownOnly(r, [cs])).length : 0 }; };
 
 /* kind -> its window, and `own`: a hero's own, read for each (the hero on screen first) */
 const KINDS = Object.freeze([

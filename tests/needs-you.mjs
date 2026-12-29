@@ -394,6 +394,13 @@ ARMS['NY-TOP'] = async (X) => {
   if (!seated({ [WOOD]: 700, wickstead: 775 }) || seated({ [WOOD]: 700, wickstead: 775 }).hunt !== 'wickstead') out.push('a company that earns 1.1 of the Thicket in Wickstead reads ' + JSON.stringify(seated({ [WOOD]: 700, wickstead: 775 })));
   if (seated(null) || seated({})) out.push('a company the server sent no pay is told ' + JSON.stringify(seated(null) || seated({})));
   /* the Ash Gardens' top (90-99; Krell's Hold's 85-110 until v0.3.16): the next grounds up the scale (Carter's Rest, the Catacomb wings) are staged, so the end of the open road */
+  /* past a ground's Levels at any Depth (2026-12-29: a Level 15 party held at Depth 13 of the Sewer, which ends at 9, was told nothing); inside them, only at the top */
+  const SEWER = 'millrace_sewer', mid = Math.round((DANGER_GROUNDS[SEWER].floorStep + DANGER_GROUNDS[SEWER].topStep) / 2);
+  const low = (lv, o) => X.N.needsRowsOf({ peers: () => [hero(0, 'Tess', 'stamina', { ...pays(lv, o), level: Object.assign({}, FIXTURE.level, { level: lv }),
+    danger: { risk: 'steady', held: { [SEWER]: mid }, playing: { hunt: SEWER, from: 'steady', risk: 'steady', start: 0, step: mid, cool: 0 } } })], plan: null, wearOn: true }).find((r) => r.kind === 'outgrown') || null;
+  const late = low(15, { [SEWER]: 500, wickstead: 600 });
+  if (!late || late.hunt !== 'wickstead' || late.text !== 'Tess is ready for Wickstead.') out.push('a Level 15 hero in the middle of the Sewer reads ' + JSON.stringify(late));
+  if (low(9, { [SEWER]: 500, [WOOD]: 600 })) out.push('a Level 9 hero in the middle of the Sewer was told to move on');
   const mTop = DANGER_GROUNDS[LAST].topStep;
   const mt = X.N.needsRowsOf({ peers: () => [hero(0, 'Tess', 'stamina', { danger: { risk: 'steady', held: { [LAST]: mTop },
     playing: { hunt: LAST, from: 'steady', risk: 'steady', start: 0, step: mTop, cool: 0 } } })], plan: null, wearOn: true }).find((r) => r.kind === 'outgrown');
@@ -447,6 +454,7 @@ const MUTANTS = [
   ['under the floor by any gap is a row', 'NY-UNDER', 'src/shell/needs-you/under-level.js', 'if (gap >= FAR_UNDER_LEVELS)', 'if (gap > 0)'],
   ['the nearest under is named first', 'NY-UNDER', 'src/shell/needs-you/under-level.js', 'b.gap - a.gap', 'a.gap - b.gap'],
   ['the under row offers no ground', 'NY-UNDER', 'src/shell/needs-you/under-level.js', 'to.band[0] < r.band[0] ? to : null', 'false ? a.row : null'],
+  ['past the ground\'s Levels, only the top is outgrown', 'NY-TOP', 'src/shell/needs-you/outgrown.js', '!(top || past(cs, ground))', '!top'],
   ['the top is never outgrown', 'NY-TOP', 'src/session/danger-sections.js', 'd.held[hunt] >= DANGER_GROUNDS[hunt].topStep', 'd.held[hunt] > DANGER_GROUNDS[hunt].topStep'],
   ['outgrown a step under the top', 'NY-TOP', 'src/session/danger-sections.js', 'd.held[hunt] >= DANGER_GROUNDS[hunt].topStep', 'd.held[hunt] >= DANGER_GROUNDS[hunt].topStep - 1'],
   ['a staged ground is the next one', 'NY-TOP', 'src/session/danger-sections.js', 'if (!h || h.staged === true || ', 'if (!h || '],

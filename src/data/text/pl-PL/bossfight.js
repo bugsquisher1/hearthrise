@@ -119,7 +119,7 @@ export const BOSSFIGHT = Object.freeze({
   about_careful: 'Drużyna wycofuje się wcześnie. Nikt nie ginie.',
   about_steady: 'Drużyna walczy dłużej, zanim się wycofa. Nikt nie ginie.',
   about_bold: 'Drużyna walczy do końca. Bohater może zginąć.',
-  apart: 'Dotyczy tylko tej walki ({boss}). Ryzyko polowania jest osobne.',
+  apart: 'Dotyczy tylko tej walki ({boss}).',
   for_stamina: '{time} wigoru',
   for_item: '1 {item}',
   win_or_lose: 'Niezależnie od wyniku',

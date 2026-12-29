@@ -119,7 +119,7 @@ export const BOSSFIGHT = Object.freeze({
   about_careful: 'O grupo recua cedo. Nenhum herói morre.',
   about_steady: 'O grupo luta por mais tempo antes de recuar. Nenhum herói morre.',
   about_bold: 'O grupo luta até o fim. Um herói pode morrer.',
-  apart: 'Vale só contra {boss}. O Risco da Caçada é outro.',
+  apart: 'Vale só contra {boss}.',
   for_stamina: '{time} de Vigor',
   for_item: '1 {item}',
   win_or_lose: 'Com Vitória ou Derrota',

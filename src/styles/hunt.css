@@ -1078,7 +1078,7 @@ label.st-line { cursor: pointer; }
   .ht-wide { display: none; }
   /* the fee is a wide bar's (.ht-wide): the clock keeps its rule */
   .ht-bar:has(.ht-fee:not([hidden])) .ht-clock { padding-right: 6px; margin-right: 2px; border-right: 2px solid var(--steel-sep); }
-  .ht-bar .hh-tool { text-transform: capitalize; }
+  :root:lang(en) .ht-bar .hh-tool { text-transform: capitalize; }   /* Polish and Portuguese keep their own capitals */
   /* The bar has no room to spare: a face that is not the web font's (its file late or blocked) is brought to Alegreya's width, as the
      squeezed bar's mark is (tests/_test-fonts.mjs, the guards draw it); Alegreya itself draws as it is */
   .ht-bar :is(.hh-tool, .ht-clock, .ht-mark, .ht-tower) { font-size-adjust: var(--f-ui-aspect); }

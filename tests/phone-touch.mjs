@@ -3042,6 +3042,9 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       if (!still || f.lang !== 'pl-PL' || !f.folded) fails.push('PH-37 [' + tag + '] CONTROL: not a still Polish bar beside a folded panel: ' + JSON.stringify([still, f]));
       if (!f.clear || !f.mark || f.bar[2] > 64) fails.push('PH-37 [' + tag + '] the hunt bar runs under the Party panel, or its Risk and depth are cut: ' + JSON.stringify(f));
       if (f.acts.length < 3 || f.acts.some((x) => x !== true)) fails.push('PH-37 [' + tag + '] the hunt bar loses a press: ' + JSON.stringify(f));
+      /* ...and each press in the language's own capitals ("Kliknij Znowu, Aby Wyjść", tutorial reviews 2026-12-28) */
+      const caps = await o.page.$$eval('.ht-bar .hh-tool', (l) => l.map((e) => getComputedStyle(e).textTransform));
+      if (caps.length < 3 || caps.some((x) => x !== 'none')) fails.push('PH-37 [' + tag + '] a press on the Polish bar takes English capitals: ' + caps);
       await shot(o.page, 'hunt-bar-pl-' + tagOf(vp));
       await done(o, tag);
     }
@@ -3582,6 +3585,7 @@ const MUTANTS = [
   ['PH-10 the phone card hangs at the hunt bar\'s left end, over the hero', 'src/styles/shell.css', '  .hs-widget.is-hunt-topbar > .hs-pointer { left: auto; right: 0; }\n', ''],
   ['PH-10 the camera frames the fight under the card', 'src/shell/shell.js', "widgets.push({ anchor: phoneLook(doc) ? 'bc' : side(card), rect: rel(card) });", ';'],
   ['PH-37 the Polish bar keeps only the English panel\'s room', 'src/styles/hunt.css', '.hs-widget.is-hunt-topbar { max-width: calc(100% - 156px); }', '.hs-widget.is-hunt-topbar { max-width: calc(100% - 132px); }'],
+  ['PH-37 the Polish bar takes English capitals', 'src/styles/hunt.css', '  :root:lang(en) .ht-bar .hh-tool { text-transform: capitalize; }', '  .ht-bar .hh-tool { text-transform: capitalize; }'],
   ['PH-37 the Polish Leave Hunt stands on one line', 'src/styles/hunt.css', 'max-width: 132px; padding: 0 2px; white-space: normal; line-height: 1.1; text-wrap: balance;', ''],
   ['PH-11 a longer word runs under the first hero (Polish)', 'src/styles/app.css', 'box-sizing: border-box; min-width: 58px; padding: 0; white-space: nowrap; }', 'box-sizing: border-box; width: 58px; padding: 0; white-space: nowrap; }'],
   ['PH-11 the tabs squash to a sliver', 'src/styles/app.css', '  @container char-strip (max-width: 150px) { .char-tabs { display: none; } }\n', '  .char-tab { min-width: 0; width: 12px; padding: 0; }\n'],

@@ -1619,8 +1619,8 @@ async function panelLeftovers(base) {
     const many = ['Kitchen Knife', 'Bronze Bar', 'Coarse Whetstone', 'Mudlark Hook', 'Copper Ore', 'Raw Shrimp', 'Big Bones', 'Ledger Leaf', 'Pup Milk Tooth', 'Ruby', 'Foreman\'s Lash', 'Turnip Juice', 'Training Sword (12 h)', 'Bundle of Bolts'].map(manyName).join(', ');
     if (many !== 'Kitchen Knives, Bronze Bars, Coarse Whetstones, Mudlark Hooks, Copper Ore, Raw Shrimp, Big Bones, Ledger Leaves, Pup Milk Teeth, Rubies, Foreman\'s Lashes, Turnip Juice, Training Sword (12 h), Bundles of Bolts') fails.push('AW-63r more than one reads ' + many);
     /* ...and in Portuguese, where the rank of an imbuement read "Barriga Cheia Is" (the second party audit, 2026-12-27) */
-    const pt = ['Barriga Cheia I', 'Economia III', 'Barra de Bronze', 'Camarão Cru'].map((await imp('src/data/text/pt-BR/plurals.js')).manyName).join();
-    if (pt !== 'Barrigas Cheias I,Economias III,Barras de Bronze,Camarões Crus') fails.push('AW-63r more than one in Portuguese reads ' + pt);
+    const pt = ['Barriga Cheia I', 'Economia III', 'Barra de Bronze', 'Camarão Cru', 'Carne de Rato Crua', 'Runa de Terra Riscada', 'Manto de Quitina Trançada'].map((await imp('src/data/text/pt-BR/plurals.js')).manyName).join();
+    if (pt !== 'Barrigas Cheias I,Economias III,Barras de Bronze,Camarões Crus,Carnes de Rato Cruas,Runas de Terra Riscadas,Mantos de Quitina Trançada') fails.push('AW-63r more than one in Portuguese reads ' + pt);
     /* the Damage tab names every tier of rune: the first was blank (the second party audit, 2026-12-27) */
     const { RUNE_TIERS } = await imp('src/data/runes.js');
     for (const at of ['', 'pt-BR/', 'pl-PL/']) { const rows = Object.values(await imp('src/data/text/' + at + 'character.js'))[0], none = RUNE_TIERS.filter((x) => !rows['runes_' + x.tier]).map((x) => x.name); if (none.length) fails.push('AW-63r the Damage tab has no name for ' + none + ' runes in ' + (at || 'English')); }
@@ -2210,6 +2210,7 @@ const MUTANTS = [
   ['qa9: AW-63r the first rune has no name on the Damage tab', 'src/data/text/character.js', "  runes_1: 'Chalked Runes',", ''],
   ['qa9: AW-63r a price nobody has paid takes the wrong gender', 'src/shell/windows/market/iron-parts.js', "s.typical === null ? t('market.never_priced')", "s.typical === null ? none"],
   ['qa9: AW-63r a rank takes a plural in Portuguese', 'src/data/text/pt-BR/plurals.js', ' || /^[IVX]+$/.test(words[i])', ''],
+  ['AW-63r a raw meat keeps one raw beside many in Portuguese', 'src/data/text/pt-BR/plurals.js', 'out.concat(rest(words.slice(i), words[0]))', 'out.concat(words.slice(i))'],
   ['qa9: AW-63r a counted item takes no plural', 'src/data/plurals.js', "  return (m[1] || '') + many;", '  return name;'],
   ['qa9: AW-63r a name typed twice goes to the server', 'src/shell/windows/recruits-pane.js', 'seen.indexOf(n) < i);', 'false);'],
   ['qa9: AW-63x the guide stands over the press', 'src/shell/windows/recruits-pane.js', '<p class="hs-note hw-recruits-lead"></p>', '<ul class="hw-recruits-guide"></ul><p class="hs-note hw-recruits-lead"></p>'],

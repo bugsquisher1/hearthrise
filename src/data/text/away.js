@@ -181,7 +181,7 @@ export const AWAY_TEXT = Object.freeze({
   /* The one next thing that would have filled the time, by what ended the hunt (after-hunt.js NEXT). */
   /* Any other automatic end: what comes next is the hunt page's own control (Tyler 2026-11-15, the itinerary). */
   next_gather: 'Choose what your hero does after the hunt under Completion Settings.',
-  next_died: 'Open Hunts and set Risk to Steady.',
+  next_died: 'Open Hunts and lower the Depth Limit.',
   /* A party end the party's one rule chose (party_member_left / party_member_died; 1093-party-rule.sql, the leader's line): it names the
      switch by its own label and the pick that keeps the rest hunting, word for word (line_falls, line_hunt_on; shell-core R3p). */
   next_party: 'Set "When Stamina or Supplies Run Out" to "Keep Hunting" in the Party window.',
@@ -295,7 +295,7 @@ export const AWAY_TEXT = Object.freeze({
   line_wear_tip: 'Equips better gear from the bag before each hunt.',
   /* KEEP GOING (Tyler 2026-12-07; 1186-keep-going.sql): off by default, the Carry on press given in advance */
   line_keep: 'Continue Hunting',
-  line_keep_tip: 'When a hunt ends, the next one starts on the Recommended ground. If no ground that hard has been hunted without a death at the current Risk, the next hunt repeats the last ground.',
+  line_keep_tip: 'When a hunt ends, the next one starts on the Recommended ground. If the party has not yet hunted a ground of that difficulty at the current Depth Limit without a death, the last ground repeats instead.',
   line_on: 'On',
   line_off: 'Off',
   /* ONE label for the one rule, on the party's switch and the plan code's row (1093-party-rule.sql: the leader's line is the party's). It names

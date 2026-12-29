@@ -2,7 +2,7 @@
 // src/shell/windows/report-foot.js — THE HUNT REPORT'S FOOT (?ui=iron; the approved early game prototype's; review 2026-12-23 H26).
 //
 //   THE FACTS    at the left: Stamina Remaining (the least any hero of the hunt has, red at 0m), Bag Space once a bag is nearly full (the fullest, red at its
-//                top; the two presses that make room stand in the Tasks list, ../widgets/iron-tasks.js), the Risk Hunt Again plays, and why it is off. The line that
+//                top; the two presses that make room stand in the Tasks list, ../widgets/iron-tasks.js), the Depth Limit Hunt Again plays, and why it is off. The line that
 //                answers a press stands in their place, so the window never grows and no press moves under the pointer.
 //   THE PRESSES  at the right, in one order whatever shows: Sell Spare Gear with its price, on a return Equip Upgrades (./report-gear.js), Leave Hunt, Return to Town, Hunt Again, Continue Hunting.
 //                Return to Town is the main one while Hunt Again is off and no way on stands on the stage. The first report keeps Open Inventory and Close, which
@@ -22,6 +22,7 @@ import { gold, shortTime, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { nameOf, bagRoomOf, lootRoomOf } from '../../session/item-sections.js';
 import { staminaOf } from '../../session/hunt-sections.js';
+import { limitWord } from '../../session/danger-sections.js';
 import { summaryDone } from '../../hunt-view/summary-recorder.js';
 import { askStands, askUp } from '../armed-ask.js';
 import { townAsk, spareWords } from '../back-in-town.js';
@@ -31,7 +32,7 @@ import { gearFact, gearPress, patchGear } from './report-gear.js';
 /** The facts and the presses today's card has not, put in once among its own (hunt-summary.js). */
 export function dressFoot(root, make) {
   const foot = root.querySelector('.hsum-foot'), actions = foot.querySelector('.hsum-actions'), again = actions.querySelector('[data-hs-act="again"]');
-  foot.prepend(make('<p class="rp-guide" role="note" hidden><b></b><span></span></p>'), make('<p class="rp-purse" hidden><span class="rp-stam">' + t('ironhud.stamina_left') + ' <b></b></span><span class="rp-bag" hidden>' + t('character.bag_space') + ' <b></b></span><span class="rp-risk">' + t('early.dc_risk') + ' <b></b></span>' + gearFact() + '</p>'));
+  foot.prepend(make('<p class="rp-guide" role="note" hidden><b></b><span></span></p>'), make('<p class="rp-purse" hidden><span class="rp-stam">' + t('ironhud.stamina_left') + ' <b></b></span><span class="rp-bag" hidden>' + t('character.bag_space') + ' <b></b></span><span class="rp-risk">' + t('depth.limit') + ' <b></b></span>' + gearFact() + '</p>'));
   actions.prepend(make('<button type="button" class="hh-tool rp-spare" data-hs-act="town" data-step="spare" hidden></button>'));
   again.before(make(gearPress()), make('<button type="button" class="hh-tool rp-leave" data-hs-act="rare-leave" hidden></button>'), make('<button type="button" class="hh-tool rp-home" data-hs-act="rare-home" hidden>' + t('early.wb_town') + '</button>'));
   again.after(make('<button type="button" class="hh-tool is-primary rp-on" data-hs-act="rare-on" hidden>' + t('away.line_keep') + '</button>'));
@@ -42,7 +43,7 @@ export function dressFoot(root, make) {
 
 /**
  * Paint it. `cur` the card told, `newest` the last hunt's, `first` the only one, `way` whether the way on stands on the stage, `ret` the return it tells (../return-report.js),
- * `lead` the first step the report leads to ({ title, text }), `town` the Town Tasks, `sc` the card's scratch (its line answers every press here), `risk` the Risk Hunt Again plays (null: none to say), `heroes` this hunt's.
+ * `lead` the first step the report leads to ({ title, text }), `town` the Town Tasks, `sc` the card's scratch (its line answers every press here), `risk` what Hunt Again plays ({ risk, limit }, null: none to say), `heroes` this hunt's.
  */
 export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret, town, sc, risk, heroes, lead = null }) {
   const q = (s) => root.querySelector(s), now = newest && !!cur, live = !!cur && !!cur.live, home = q('.rp-home'), again = q('[data-hs-act="again"]');
@@ -60,7 +61,7 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   const usedOf = (r) => t('character.used_of', { used: whole(r.used), cap: whole(r.cap) });
   prop(q('.rp-bag'), 'hidden', !most || !says); text(q('.rp-bag b'), most ? usedOf(most) : ''); cls(q('.rp-bag'), 'is-out', shut);
   attr(q('.rp-bag'), 'title', most && bags.length > 1 ? bags.map((x) => x.name + '  ' + usedOf(x.r)).join('\n') : null);
-  prop(q('.rp-risk'), 'hidden', live || !risk || !says); text(q('.rp-risk b'), risk ? t('hunts.stance_' + risk) : '');
+  prop(q('.rp-risk'), 'hidden', live || !limitWord(risk) || !says); text(q('.rp-risk b'), limitWord(risk));
   /* Sell Spare Gear says its price, asks first (hunt-summary.js doTown) and keeps its width while it asks */
   const spare = q('.rp-spare'), step = now && !live && !first && !end && town ? town.steps.find((s) => s.id === 'spare' && !s.done) : null, ask = step ? townAsk(step) : null, asked = !!ask && askStands(sc, ask.key);
   if (asked && spare.offsetWidth && !spare.style.minWidth) style(spare, 'min-width', spare.offsetWidth + 'px');

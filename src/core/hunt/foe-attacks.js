@@ -19,7 +19,7 @@ import { atTier } from './dial.js';
 import { callIn } from './pull-cycle.js';
 import { isAdd } from './leash.js';
 import { RISKS } from '../../data/danger.js';
-import { dangerOn } from './danger.js';
+import { dangerOn, stanceOf } from './danger.js';
 
 /** Is `ability` the Counter `counter` asks for: that one, or the wand's other half of its pair (abilities.js `pair`: a hero carries one of the two), or a Counter that took its place (`takes`)? */
 export const meets = (ability, counter) => ability === counter || (!!ABILITIES[ability] && ABILITIES[ability].counter === true && !!counter && (ABILITIES[ability].pair === counter || ABILITIES[ability].takes === counter));
@@ -73,7 +73,7 @@ export function struckBy(inst, sc, u, sp) {
 
 /** What attack damage in this fight is a share of: the caster's biggest normal blow `maxHit`, or the part of it the Risk lets an attack deal. */
 export function attackHit(inst, maxHit) {
-  const pm = inst.world && dangerOn(inst.world) ? RISKS[inst.world.risk].attackPm : undefined;
+  const pm = inst.world && dangerOn(inst.world) ? RISKS[stanceOf(inst)].attackPm : undefined;
   return pm === undefined ? maxHit : Math.max(1, Math.round((maxHit * pm) / 1000));
 }
 

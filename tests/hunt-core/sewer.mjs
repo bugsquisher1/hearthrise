@@ -631,7 +631,7 @@ const cases = {
     /* RD-Q3 a (only Bold dies; lane/first-hour-rewrite): back from the Cellar on Steady the first card is the sale, and the Blessing card waits
        for a hero who can die (Bold in its plan, or a death on record) */
     if (id(back) !== 'sell_loot') return 'back from the Cellar the first card is ' + id(back) + ', not Sell junk';
-    if (id({ ...back, danger: { risk: 'bold', held: {}, playing: null } }) !== 'bless') return 'back from the Cellar on Bold the first card is ' + id({ ...back, danger: { risk: 'bold', held: {}, playing: null } }) + ', not the Blessings';
+    if (id({ ...back, danger: { limit: 26, held: {}, playing: null } }) !== 'bless') return 'back from the Cellar at Depth Limit 26 the first card is ' + id({ ...back, danger: { limit: 26, held: {}, playing: null } }) + ', not the Blessings';
     /* the bow: the worn set says nothing is loaded (fact `ammo`); unknown says nothing */
     const B = tutKit(M, null, 'practice_bow', null);
     const bow = (more) => tutAt(M, B, 1, { ammo: null, ...(more || {}) });
@@ -1069,10 +1069,10 @@ const cases = {
     const steps = walkChain(M, T);
     const said = (id) => (steps.find((s) => s.id === id) || {}).card;
     /* the Blessing card only where a hero can die (RD-Q3 a): never on the Steady walk, and on Bold it names the Services press */
-    if (said('bless')) return 'a hero on Steady is asked to bless';
-    const bold = walkChain(M, T, { danger: { risk: 'bold', held: {}, playing: null } });
+    if (said('bless')) return 'a hero at Depth Limit 25 is asked to bless';
+    const bold = walkChain(M, T, { danger: { limit: 26, held: {}, playing: null } });
     const bless = (bold.find((s) => s.id === 'bless') || {}).card;
-    if (!bless || bless.text !== 'Open the Shop, go to Services and press Bless. A Blessing reduces the XP lost on death.' || bless.title !== 'Bless Before Bold') return 'the Blessing card on Bold reads ' + JSON.stringify(bless && [bless.title, bless.text]);
+    if (!bless || bless.text !== 'Open the Shop, go to Services and press Bless. A Blessing reduces the XP lost on death.' || bless.title !== 'Bless Before Going Deeper') return 'the Blessing card at Depth Limit 26 reads ' + JSON.stringify(bless && [bless.title, bless.text]);
     const tam = said('tamsins_task');
     const wolves = M.tally.tallyTask('thicket_gray_wolves').count;   // her row's (TL-1: an evening's goal, 12-targets 17)
     if (wolves !== 18 || !tam || tam.textIn !== 'Pick heavy armor, then press Take on Gray Wolf Pups.' || tam.text !== 'Open Tamsin\'s Tally (Q) and press Take on 10 Gray Wolf Pups.') return 'Tamsin\'s card reads ' + JSON.stringify(tam && [tam.text, tam.textIn]);
@@ -1519,7 +1519,7 @@ const cases = {
     if (seen.some((id) => know.includes(id))) return 'a second hero meets ' + seen.filter((id) => know.includes(id)).join(', ');
     for (const id of ['food_when', 'tamsins_task']) if (!seen.includes(id)) return 'a second hero never meets ' + id + ' (' + seen.join(' > ') + ')';
     /* its Blessing is its own state: a second hero on Bold is still told */
-    if (!walkChain(M, T, { ...vet, danger: { risk: 'bold', held: {}, playing: null } }).some((x) => x.id === 'bless')) return 'a second hero on Bold never meets bless';
+    if (!walkChain(M, T, { ...vet, danger: { limit: 26, held: {}, playing: null } }).some((x) => x.id === 'bless')) return 'a second hero at Depth Limit 26 never meets bless';
     /* its runes: a hatchet hero who put Rend on Carried runes only, with none, is struck, and a second hero is still told */
     const axes = walkChain(M, carriedOnly(tutKit(M, null, 'practice_hatchets'), ['rend']), vet).map((x) => x.id);
     if (!axes.includes('spell_runes')) return 'a second hatchet hero never meets spell_runes (' + axes.join(' > ') + ')';
@@ -1643,15 +1643,15 @@ const cases = {
     const L = ground.band[0];
     /* back from the first hunt on the scale (12-targets 24.5: the card waits for the Risk to have meant something in the hunt's bar) */
     const deep = (more) => ({ ...four, levelXp: M.xp.charXpForLevel(L), charLevel: L, partied: true, read: new Set([...four.read, 'go_below', 'tamsins_task', 'sewer_task', 'crowd_ability']), visited: new Set([...four.visited, ground.id, 'millrace_sewer']),
-      danger: { risk: null, held: {}, playing: null }, ...(more || {}) });
+      danger: { limit: 25, held: {}, playing: null }, ...(more || {}) });
     /* THE SEWER FIRST (lane/ux-next-step, 8b.1 finding 1): a four just gathered, never below yet, is sent there before the Risk and before Sell junk */
     const fresh = { ...deep(), visited: new Set([...four.visited, ground.id].filter((h) => h !== 'millrace_sewer')), sellable: 4 };
     const below = M.tut.currentCard({ ...fresh, read: new Set([...fresh.read].filter((x) => x !== 'go_below')) });
     if (!below || below.id !== 'go_below') return 'a four just gathered in town is shown ' + (below && below.id) + ', want Into the sewer, together';
     const pick = M.tut.currentCard(deep());
     const ps = pick && M.tut.cardFor(pick, deep());
-    if (!ps || ps.id !== 'risk_pick' || ps.text !== 'Open Hunts, pick ' + ground.name + ' and choose a Risk.' || ps.textIn !== 'On Steady, heroes cannot die. On Bold, Rares are 25% more likely and the party can go past Depth 20, but heroes can die.') return 'at Level ' + L + ' the Risk card reads ' + JSON.stringify(ps && [ps.id, ps.text, ps.textIn]);
-    if (id(deep({ danger: { risk: 'steady', held: {}, playing: null } })) === 'risk_pick') return 'a Risk picked, the Risk card is still up';
+    if (!ps || ps.id !== 'risk_pick' || ps.text !== 'Open Hunts, pick ' + ground.name + ' and check the Depth Limit.' || ps.textIn !== 'Down to Depth 25, heroes cannot die. Past it, heroes can die, and the danger grows with every Depth.') return 'at Level ' + L + ' the Depth Limit card reads ' + JSON.stringify(ps && [ps.id, ps.text, ps.textIn]);
+    if (id(deep({ danger: { limit: 24, held: {}, playing: null } })) === 'risk_pick') return 'a Depth Limit picked, its card is still up';
     /* (lane/scale-early-grounds) the gate is a party ground ON THE SCALE at the hero's Level: read at the first Level from the recruits' on that no
        open scale ground's band holds (the Thicket's band now starts at the recruits' 5, so the Sewer's floor is no longer such a Level) */
     const covered = (x) => Object.keys(M.danger.DANGER_GROUNDS).some((g) => { const h = M.HUNTS[g]; return h && !h.staged && h.band[0] >= floor && x >= h.band[0] && x <= h.band[1]; });
@@ -1669,8 +1669,8 @@ const cases = {
     /* every other card read: the Blessing card alone is judged, on the full table (a table without an Enter card has no Level cap) */
     const others = new Set(M.tut.HUNT_TUTORIAL.map((r) => r.id).filter((x) => x !== 'bless'));
     const blessFacts = (danger) => ({ ...tutAt(M, K, floor, { visited: new Set(['mill_cellar']), read: others, hid: others }), danger });
-    if (id(blessFacts({ risk: 'steady', held: {}, playing: null })) === 'bless') return 'a hero on Steady is asked to bless';
-    if (id(blessFacts({ risk: 'bold', held: {}, playing: null })) !== 'bless') return 'a hero on Bold is never asked to bless: ' + id(blessFacts({ risk: 'bold', held: {}, playing: null }));
+    if (id(blessFacts({ limit: 25, held: {}, playing: null })) === 'bless') return 'a hero at Depth Limit 25 is asked to bless';
+    if (id(blessFacts({ limit: 26, held: {}, playing: null })) !== 'bless') return 'a hero at Depth Limit 26 is never asked to bless: ' + id(blessFacts({ limit: 26, held: {}, playing: null }));
     return null;
   },
   'tutorial-no-wall': (M) => {
@@ -2138,7 +2138,7 @@ const cases = {
     if (!g || /Harvest/.test(g.text) || !/Farmstead/.test(g.text)) return 'the morning\'s What next leads with ' + JSON.stringify(g && g.text) + ', want the Farmstead the purse covers, the harvest after it';
     if (![g.text, ...g.also].some((x) => /Harvest/.test(x))) return 'the harvest left What next: ' + JSON.stringify(g);
     /* Pick a Risk for the four, back in town from the Sewer at Level 8 with no Risk picked: every other card it meets pressed Got it */
-    let f = tutAt(M, T, 8, { visited: new Set(['mill_cellar', 'millrace_sewer']), danger: { risk: null, held: {}, playing: null }, inParty: true, roster, advised: 'millrace_sewer' });
+    let f = tutAt(M, T, 8, { visited: new Set(['mill_cellar', 'millrace_sewer']), danger: { limit: 25, held: {}, playing: null }, inParty: true, roster, advised: 'millrace_sewer' });
     const met = [];
     for (let i = 0; i < 40; i++) {
       const c = M.tut.currentCard(f);
@@ -2497,16 +2497,16 @@ const mutants = [
     edits: [['src/data/hunt-tutorial.js', "party_gathered: (p, f) => known(outsideParty(f), (o) => o.length === 0 && f.inParty === true),", "party_gathered: (p, f) => f.inParty === true,"]] },
   { name: 'the Talent card opens the Character window on its sheet, not its Talents tab', case: 'first-hour-roads',
     edits: [['src/data/hunt-tutorial.js', "then the tab', 'character', true, 'talents'),", "then the tab', 'character', true),"]] },
-  { name: 'a hero on Steady is asked to bless (only Bold dies)', case: 'first-hour-roads',
-    edits: [['src/data/hunt-tutorial.js', "    : !!f.death || (!!f.danger && (f.danger.risk === 'bold' ||", "    : true || (!!f.danger && (f.danger.risk === 'bold' ||"]] },
+  { name: 'a hero at Depth Limit 25 is asked to bless (nobody dies there)', case: 'first-hour-roads',
+    edits: [['src/data/hunt-tutorial.js', '    : !!f.death || (!!f.danger', '    : true || (!!f.danger']] },
   { name: 'a company home from the Sewer is sent to the wolves under the Thicket', case: 'first-hour-roads',
     edits: [['src/data/hunt-tutorial.js', "when: [IN_TOWN, THICKET_OPEN], ring: { task: WOLVES.id }", "when: [IN_TOWN], ring: { task: WOLVES.id }"]] },
   { name: 'a hero in town under the Thicket is told to kill wolves (2026-12-22)', case: 'tamsin-first',
     edits: [['src/data/hunt-tutorial.js', "{ when: [THICKET_OPEN, { kind: 'not_elsewhere', hunt: WOLVES.hunt }, { kind: 'level_at', at: 1, below: 12 }] }", "{ when: [{ kind: 'not_elsewhere', hunt: WOLVES.hunt }, { kind: 'level_at', at: 1, below: 12 }] }"]] },
   { name: 'the depth card does not say the depth', case: 'first-hour-roads',
     edits: [['src/data/hunt-tutorial.js', "return d ? { title: t('coach.depth_title', { depth: d.depth, of: d.of || DEPTHS }), text: t('coach.depth') } : null;", "return d ? { text: t('coach.depth') } : null;"]] },
-  { name: 'the Risk card stays up once a Risk is picked', case: 'first-hour-roads',
-    edits: [['src/data/hunt-tutorial.js', 'risk_set: (p, f) => known(f.danger, (d) => !!d.risk),', 'risk_set: (p, f) => known(f.danger, (d) => false),']] },
+  { name: 'the Depth Limit card stays up once a limit is picked', case: 'first-hour-roads',
+    edits: [['src/data/hunt-tutorial.js', 'risk_set: (p, f) => known(f.danger, (d) => d.limit !== DEPTH_LIMIT.start),', 'risk_set: (p, f) => known(f.danger, (d) => false),']] },
   { name: 'Cash in says nothing of the party on a member\'s screen', case: 'tutorial-town-chain',
     edits: [['src/data/hunt-tutorial.js', "  leave_cellar: (f) => ({ text: f.inParty === true ?", "  leave_cellar: (f) => ({ text: f.inParty === 'never' ?"]] },
   { name: 'an unlock no player can get is named (the copy audit\'s five)', case: 'unlocks-a-player-can-get',

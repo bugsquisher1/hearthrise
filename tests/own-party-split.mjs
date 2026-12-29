@@ -14,14 +14,14 @@
 //
 //   OS-WHO    two or more own heroes on the SAME ground in hunts of one; never a party, a party waiting for a friend, a hero walking home, a
 //             yard, or different grounds. The highest Level leads, the lowest slot of equals
-//   OS-WORDS  the line names them, the ground and why; a leader's Risk is said only when it changes somebody's, and that Bold can kill
+//   OS-WORDS  the line names them, the ground and why; a leader's Depth Limit is said only when it changes somebody's, and that heroes can die past the safe Depths
 //   OS-PRESS  the press is the server's own verbs in order: every seat planned, every Leave, every seat taken, ONE Start by the leader; a
 //             refusal stops it there; a page closed before the Leaves land has left every plan with the server
 //   OS-ALERT  the alert stands while the split does, goes with it, is never saved by being shown (a reload says it again), and a second press
 //             sends nothing; closed, it stays closed for those heroes after a reload and for fewer of them, until they hunt together again
 //   OS-ALL    the top bar's Invite all stands while two or more own heroes are not in one party, wherever each is, and goes when they are; a hero
 //             beside another player, in a boss room or on a climb is left there; a party that is out hunts on while the rest join it; heroes in
-//             town only take seats; a hero who did not pick Bold is asked first
+//             town only take seats; a hero whose own Depth Limit is safe is asked first
 //   OS-PAGE   the ground page's party block offers the same press while the hunt runs, and goes back to Bring without a split
 // The server's half (an own party outlives a night away): tests/party-flow.mjs PF-OWN-AWAY.
 // ════════════════════════════════════════════════════════════════════════
@@ -81,7 +81,7 @@ function world(rows, o = {}) {
   return { all, account: acct, calls, planned, tell: () => all.forEach((c) => c.tell('loaded')) };
 }
 const FOUR = () => [['Pat', 20, GLADE], ['Kutz', 22, GLADE], ['Jones', 22, GLADE], ['Wren', 18, GLADE]];
-const danger = (risk) => ({ danger: { risk, held: {}, playing: null } });
+const danger = (limit) => ({ danger: { risk: limit > 25 ? 'bold' : 'steady', limit, held: {}, playing: null } });
 const FAST = { pause: async () => {}, tries: 3 };
 const splitLines = (c) => c.list().filter((a) => a.kind === 'split');
 
@@ -104,8 +104,8 @@ const RULES = {
     const line = (a, b) => M.O.splitWords(M.O.splitOf(world([['Pat', 20, GLADE, danger(a)], ['Kutz', 22, GLADE, danger(b)]]).account));
     const base = 'Pat and Kutz are each hunting Mosslight Glade alone. In one party they hunt deeper, and each of them gets more XP and gold.';
     const bad = [];
-    for (const [a, b, want] of [['steady', 'steady', base], ['bold', 'bold', base], ['bold', 'steady', base + ' Kutz will lead, so everyone will hunt with the same Risk as Kutz: Steady.'],
-      ['steady', 'bold', base + ' Kutz will lead, so everyone hunts at Bold Risk, where heroes can die.']]) if (line(a, b) !== want) bad.push(a + '/' + b + ': ' + line(a, b));
+    for (const [a, b, want] of [[25, 25, base], [35, 35, base], [35, 25, base + ' Kutz will lead, so everyone hunts to Depth Limit 25.'],
+      [25, 35, base + ' Kutz will lead, so everyone hunts to Depth Limit 35. Heroes can die past Depth 25.']]) if (line(a, b) !== want) bad.push(a + '/' + b + ': ' + line(a, b));
     const why = M.O.splitWhy(M.O.splitOf(world([['Pat', 20, GLADE, { role: { id: 'tank', weapon: 'shield' } }], ['Kutz', 22, GLADE, { role: { id: 'healer', weapon: 'staff' } }]]).account));
     /* each hero's job in the party's own words (party.split_tank, split_healer; reworded 2026-12-22 by the wording review) */
     if (!why.includes('Pat holds enemy attention.') || !why.includes('Kutz heals the whole party.')) bad.push('the page says ' + why);
@@ -202,7 +202,7 @@ const RULES = {
     const join = world([['A', 5, GLADE], ['B', 9, GLADE], ['C', 30, T1], ['D', 8, null]], { seats: [0, 1] }), rj = await M.O.inviteAll(join.account, FAST);
     if (!rj.ok || join.calls.some((x) => /leave [01]|start/.test(x)) || !join.calls.includes('enter 2 ' + GLADE) || !join.calls.includes('enter 3 ' + GLADE)) bad.push('joining a party that is out sent ' + join.calls.join() + ' ' + JSON.stringify(rj.error));
     const ask = (a, b) => M.O.inviteAsk(M.O.companyOf(world([['A', 5, GLADE, danger(a)], ['B', 9, GLADE, danger(b)]]).account));
-    if (!/can die/.test(ask('steady', 'bold')) || ask('bold', 'bold') || ask('bold', 'steady')) bad.push('the Bold ask: ' + [ask('steady', 'bold'), ask('bold', 'bold'), ask('bold', 'steady')].join(' / '));
+    if (!/can die/.test(ask(25, 35)) || ask(35, 35) || ask(35, 25)) bad.push('the ask before a deeper Depth Limit: ' + [ask(25, 35), ask(35, 35), ask(35, 25)].join(' / '));
     /* a hero in paid training is asked about first (played 2026-12-23: Invite all ended it without a word), in town or beside a hunt */
     const yard = [GLADE, null].map((g) => M.O.inviteAsk(M.O.companyOf(world([['A', 9, g], ['B', 5, 'training_yard_melee']]).account)));
     if (yard.some((x) => x !== 'B: Stops training. Press Invite All again to confirm.') || M.O.inviteAsk(M.O.companyOf(world([['A', 9, GLADE], ['B', 5, null]]).account))) bad.push('the training ask: ' + yard.join(' / '));
@@ -225,8 +225,8 @@ const MUTANTS = [
   ['OS-WHO', OP, 'level(b) - level(a) || a.slot - b.slot', 'a.slot - b.slot', 'the lowest slot leads, whatever its Level'],
   ['OS-WHO', OP, '(p.seats.length > 1 || (p.invited || []).length)', '(p.seats.length > 1)', 'a hero waiting for a friend is called alone'],
   ['OS-WHO', OP, 'trainingOf(h.huntId) || ', '', 'heroes in training are told to hunt'],
-  ['OS-WORDS', OP, '!risk || c.heroes.every((o) => riskOn(o, c.hunt) === risk)', 'true', 'the press changes a Risk and nothing says so'],
-  ['OS-WORDS', OP, "risk === 'bold' ? 'party.split_bold' : ", '', 'Bold does not say it can kill'],
+  ['OS-WORDS', OP, '!limit || c.heroes.every((o) => limitOn(o, c.hunt) === limit)', 'true', 'the press changes a Depth Limit and nothing says so'],
+  ['OS-WORDS', OP, "limit > SAFE_DEPTH ? 'party.split_bold' : ", '', 'a deeper Depth Limit does not say it can kill'],
   ['OS-PRESS', 'src/session/party-home.js', 'for (const step of [() => seat(true), () => leaveAll', 'for (const step of [() => leaveAll', 'nothing is planned before they leave: a closed page splits them for good'],
   ['OS-PRESS', 'src/session/party-home.js', 'others], o), () => seat(false)])', 'others], o)])', 'home, nobody takes a seat'],
   ['OS-ALERT', OP, "if (up && !(s && up.split === s.id && up.text === words)) alerts.dismiss(up.key);", 'if (false) {}', 'the line outlives the split'],
@@ -239,7 +239,7 @@ const MUTANTS = [
   ['OS-ALL', OP, "    for (const slot of c.opens) await account.open(slot);\n", '', 'a hero not open here is left out'],
   ['OS-ALL', OP, 'shut.filter((s) => !sitting.has(s))', 'shut', 'a seated hero not open here keeps the press up'],
   ['OS-ALL', OP, 'const stay = !!p && p.at.anyHunting;', 'const stay = false;', 'the party that is out is brought home for the rest'],
-  ['OS-ALL', OP, "riskChange(c) === 'bold' ?", 'false ?', 'a hero goes to Bold unasked'],
+  ['OS-ALL', OP, "limitChange(c) > SAFE_DEPTH ?", 'false ?', 'a hero goes past the safe Depths unasked'],
   ['OS-ALL', OP, '[yardWords(c ? c.heroes : []), ', "['', ", 'a hero\'s paid training ends unasked'],
   ['OS-PAGE', OP, 'PRESSED.has(account) ? null : splitOf(account)', 'splitOf(account)', 'the page offers the press twice'],
 ];

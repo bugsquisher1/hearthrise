@@ -159,8 +159,8 @@ async function doorArm(boot) {
   if (v.ok !== true) throw new Error('harness: the invite answered ' + short(v));
   v = await as(db, D, 'select public.hr_hunt_party_accept(0, $1::uuid, $2::uuid)', [await one(db, 'select id from public.hunt_party_invites where to_user = $1', [D]), idem()]);
   if (v.ok !== true) throw new Error('harness: the accept answered ' + short(v));
-  v = await as(db, C, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', ['bold', idem()]);
-  if (v.ok !== true) throw new Error('harness: the Risk answered ' + short(v));
+  v = await as(db, C, 'select public.hr_hunt_depth_limit_set(0, $1, $2::uuid)', [35, idem()]);
+  if (v.ok !== true) throw new Error('harness: the Depth Limit answered ' + short(v));
   const told = await pressTold(db, () => enter(db, C), async () => [await inRoom(db, C), await inRoom(db, D)]);
   if (told.wrong) bad.push('WB-TOLD ' + told.wrong);
   if (told.made.ok !== true || await inRoom(db, C) !== 1 || await inRoom(db, D) !== 1) bad.push('WB-TOLD the press after the wait answered ' + short(told.made) + ' with ' + await inRoom(db, C) + ' and ' + await inRoom(db, D) + ' in');

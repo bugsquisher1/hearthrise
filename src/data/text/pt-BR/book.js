@@ -367,7 +367,7 @@ export const BOOK = Object.freeze({
   word_slot_order: 'Ordem das Ações',
   word_town_work: 'Trabalho',
   tip_depth: 'Até onde o grupo avançou numa área de caça. A cada Profundidade, as criaturas ficam mais fortes e dão mais XP.',
-  tip_risk: 'Quando o grupo recua. Cauteloso recua abaixo de {careful}% de vida e Firme abaixo de {steady}%, e em nenhum dos dois um herói morre. Ousado só recua abaixo de {bold}% de vida, então os heróis podem morrer.',
+  tip_risk: 'Até onde o grupo pode ir. Heróis só podem morrer além da Profundidade 25.',
   tip_stamina: 'Tempo diário de caça: {free}h, ou {premium}h com Premium. Um herói sem vigor volta à cidade.',
   tip_stoke: 'Queima os Restos de sobra durante a caçada para manter a Grande Fogueira acesa. Os Restos que as receitas usam ficam guardados.',
   tip_inner_flame: 'Mais chance de itens raros para todos os heróis da conta. Queimar Restos na Grande Fogueira aumenta a Sorte, que se gasta aos poucos durante a caça.',

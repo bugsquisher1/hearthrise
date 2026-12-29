@@ -31,11 +31,11 @@ const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { draft: null
 
 const LINE_WORDS = Object.freeze({ on: 'away.line_on', off: 'away.line_off', hunt_on: 'away.line_hunt_on', all_home: 'away.line_all_home', mixed: 'away.line_mixed' });
 
-/** A part's value in the player's words (a ground's name, a stance, a line's value, a build's points). Pure. */
+/** A part's value in the player's words (a ground's name, a Depth Limit, a line's value, a build's points). Pure. */
 function partWords(part, v, level) {
   if (v === null || v === undefined) return '';
   if (part === 'ground') return huntName(v);
-  if (part === 'risk') return t('hunts.stance_' + v);
+  if (part === 'limit') return String(v);
   if (part === 'build') return t('share.build_points', { count: v.spent }) + (Number.isSafeInteger(level) && v.level > level ? ' · ' + t('share.build_past') : '');
   return Object.prototype.hasOwnProperty.call(LINE_WORDS, v) ? t(LINE_WORDS[v]) : '';
 }

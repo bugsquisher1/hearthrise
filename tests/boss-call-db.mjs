@@ -756,22 +756,22 @@ async function seriesDoors(door, boot) {
 }
 
 /* BD-REUSE: one party through every hunt it starts, on one instance (hunt_instances.id is the party's). Each row opens on what the row before left
-   there. `plan` the leader's ground Risk, `pick` its Risk for the room (null: none), `risk` / `room` what must stand; a `fight` is the real
+   there. `limit` the leader's Depth Limit on a ground (its Risk follows: 3600-one-depth-rule.sql), `pick` its Risk for the room (null: none), `risk` / `room` what must stand; a `fight` is the real
    engine's to its end (its row planted on his), no `fight` a leave. */
 const DEADLY = Object.freeze({ hp: 100000000, atk: 60000, aim: 100000, spells: [] });
 const WALK = [
-  { on: 'ground', plan: 'bold', risk: 'bold', room: null },
+  { on: 'ground', limit: 35, risk: 'bold', room: null },
   { on: 'room', pick: 'steady', risk: null, room: 'steady', fight: DEADLY, want: 'fell_back' },
-  { on: 'ground', plan: 'careful', risk: 'careful', room: null },
+  { on: 'ground', limit: 25, risk: 'steady', room: null },
   { on: 'room', pick: 'bold', risk: null, room: 'bold', fight: DEADLY, want: 'died' },
   { on: 'room', pick: 'careful', risk: null, room: 'careful', fights: 2, fight: SOFT, want: 'boss_felled' },
-  { on: 'ground', plan: 'steady', risk: 'steady', room: null },
+  { on: 'ground', limit: 25, risk: 'steady', room: null },
   { on: 'room', pick: 'careful', risk: null, room: 'careful' },
   { on: 'room', pick: 'bold', risk: null, room: 'bold' },
-  { on: 'ground', plan: 'bold', risk: 'bold', room: null },
+  { on: 'ground', limit: 35, risk: 'bold', room: null },
   /* THE LEAD MOVES: the new leader's own plan and pick, never the old one's */
   { on: 'room', lead: 1, pick: 'careful', risk: null, room: 'careful', fight: DEADLY, want: 'fell_back' },
-  { on: 'ground', lead: 1, plan: null, risk: 'steady', room: null },
+  { on: 'ground', lead: 1, limit: null, risk: 'steady', room: null },
   { on: 'room', lead: 1, pick: 'steady', risk: null, room: 'steady' },
 ];
 async function reuseDoors(door, boot) {
@@ -788,9 +788,9 @@ async function reuseDoors(door, boot) {
     const tag = `BD-REUSE ${door} ${n + 1} (${w.on} after ${n ? WALK[n - 1].on + (WALK[n - 1].want ? ' ' + WALK[n - 1].want : ' left') : 'nothing'})`;
     const uid = uids[w.lead || 0];
     await db.query('update public.hunt_parties set leader_user = $2, leader_slot = 0 where id = $1', [pid, uid]);
-    if (w.plan) {
-      const set = await as(db, uid, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', [w.plan, idem()]);
-      if (!set || set.ok !== true) throw new Error('harness: the plan answered ' + JSON.stringify(set));
+    if (w.limit) {
+      const set = await as(db, uid, 'select public.hr_hunt_depth_limit_set(0, $1, $2::uuid)', [w.limit, idem()]);
+      if (!set || set.ok !== true) throw new Error('harness: the Depth Limit answered ' + JSON.stringify(set));
     }
     if (w.pick) await pickRisk(db, uid, w.pick);
     for (const u of uids) await db.query("update public.player_state set hp = 1000000, stamina_ms = 36000000, stamina_at = now() where user_id = $1 and slot = 0", [u]);

@@ -5,7 +5,7 @@
 //   the ground cut open at Depths 1, 10 and 20; Last Hunt, Personal Best and Starting Depth; the bar, a segment a Depth; what the Depth being read pays
 //   HUNTING PERFORMANCE: the hero's best XP and Profit an hour there, once a hunt of ten minutes stands: recorded, never an estimate
 //   the Depth Guide's press, and the guide itself over the ground list and the map (./depth-guide.js, fetched the first time it opens)
-//   the fixed Hunting Risk's tooltips, and the Loot tab, which reads the same previewed Depth (./hunt-loot.js)
+//   the fixed Depth Limit's tooltips, and the Loot tab, which reads the same previewed Depth (./hunt-loot.js)
 //
 // patchDepth(root, ctx, sc, v)   after every patch of the page. sc.guide, sc.gtab, sc.cmp, sc.stat: the guide's own place; sc.seen: the Depth being read
 // actDepth(sc, action, el, repage)  the section's and the guide's presses. None of them sends anything.
@@ -18,11 +18,10 @@ import { gold, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { LANG } from '../../data/lang.js';
-import { DEPTHS } from '../../data/danger.js';
+import { SAFE_DEPTH } from '../../data/danger.js';
 import { riskOn, dangerOf, depthNow } from '../../session/danger-sections.js';
 import { analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
 import { huntName } from '../../session/party-sections.js';
-import { stanceName } from './company-pane.js';
 import { staminaWords } from './hunt-strip.js';
 import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
@@ -30,7 +29,7 @@ import { readingAt } from '../depth-math.js';
 import { dropAsk } from '../armed-ask.js';
 import { ROWS, times, ofDepths, depthFacts, featuredSprite, tipCard, tipLine, depthTip, previewWords, returnWords, hover, barHtml, endsHtml, mountBar, modeBest } from './depth-bits.js';
 import { drawScene, drawMark, sceneFit } from './depth-scene.js';
-import { riskTip, pageOn } from './hunt-facts.js';
+import { limitTip, pageOn } from './hunt-facts.js';
 import { patchLoot } from './hunt-loot.js';
 import { patchCompare } from './hunt-compare.js';
 
@@ -59,7 +58,7 @@ export const perfHtml = () => '<section class="hd-perf">' + IK.sec(t('depth.perf
   + '<div class="hd-perf-best">' + best('xp', 'depth.recorded') + best('profit', 'depth.after_supplies') + '</div>'
   + '<p class="hd-perf-none"><b>' + esc(t('depth.no_record')) + '</b><small>' + esc(t('depth.no_record_why')) + '</small></p></section>';
 
-/* the hunt this hero is on, while the page shows another ground: where it stands now, by the server's own Depth, Risk and clock */
+/* the hunt this hero is on, while the page shows another ground: where it stands now, by the server's own Depth and clock */
 function patchNowBar(det, cs, hunt) {
   const bar = det.querySelector('.hd-now'), d = dangerOf(cs), on = d && d.playing && d.playing.hunt !== hunt ? d.playing : null, at = depthNow(on);
   prop(bar, 'hidden', !at);
@@ -67,7 +66,7 @@ function patchNowBar(det, cs, hunt) {
   const ms = sessionClockMs(analyzerOf(cs), serverNowOf(cs));
   attr(bar, 'data-hunt', on.hunt);
   text(bar.children[1], huntName(on.hunt));
-  text(bar.children[2], [t('depth.at_of', { n: at.depth, of: at.of }), stanceName(on.risk), ms === null ? '' : staminaWords(ms)].filter(Boolean).join(' · '));
+  text(bar.children[2], [t('depth.at_of', { n: at.depth, of: at.of }), ms === null ? '' : staminaWords(ms)].filter(Boolean).join(' · '));
 }
 
 function patchPerf(det, row, party) {
@@ -91,7 +90,7 @@ export function patchDepth(root, ctx, sc, v) {
   patchNowBar(det, cs, hunt);
   patchPerf(det, v.bests && v.bests.grounds[hunt], !!v.party && v.party.seats.length > 1);
   prop(box, 'hidden', !f);
-  wireRisks(det, { ctx, v, risk });
+  wirePlates(det);
   if (f) { patchDanger(box, risk === 'bold' ? hunt : ''); patchSection(box, ctx, sc, hunt, f); }
   patchLoot(root, ctx, sc, hunt, f, () => ctx.refresh('hunts'));
   patchCompare(root, ctx, sc, v);
@@ -106,7 +105,7 @@ export function patchDepth(root, ctx, sc, v) {
 const BIG_PAGE = 640;
 const sceneRoom = (high) => (high < 900 ? 112 : high < 1000 ? 140 : high < 1200 ? 208 : 340);
 
-/* on Bold the ground's own danger (./danger-words.js) takes the line of where the next hunt starts, which stands over the bar as Starting Depth (HU-13: a line
+/* past the last safe Depth the ground's own danger (./danger-words.js) takes the line of where the next hunt starts, which stands over the bar as Starting Depth (HU-13: a line
    more put the record out of view) */
 const DANGERS = new WeakMap();   // the row -> its ground, for the tooltip
 function patchDanger(box, hunt) {
@@ -149,7 +148,7 @@ function patchSection(box, ctx, sc, hunt, f) {
   cls(box, 'is-back', visited);
   /* a first visit reads what Depth is, a return where the last hunt ended and the next opens; in a hunt the readings say it all */
   prop(box.querySelector('.hd-intro'), 'hidden', f.live && visited);
-  text(box.querySelector('.hd-intro'), visited ? returnWords(f) : t(f.of > DEPTHS ? 'depth.intro_bold' : 'depth.intro', { of: DEPTHS }));
+  text(box.querySelector('.hd-intro'), visited ? returnWords(f) : t('depth.intro', { n: SAFE_DEPTH }));
   /* another Depth is read, never set: the line says where the hunt really starts */
   const aside = f.live && visited ? t('depth.stays_now', { at: ofDepths(at0, f.of) }) : t('depth.stays_start', { at: ofDepths(at0, f.of) });
   const say = (d) => {
@@ -167,7 +166,7 @@ function patchSection(box, ctx, sc, hunt, f) {
   mountBar(bar, o);
 }
 
-/* the guide opens comparing the Depth the next hunt starts at with the deepest reached, or Depth 1 with Depth 20 on a ground never hunted */
+/* the guide opens comparing the Depth the next hunt starts at with the deepest reached, or Depth 1 with the deepest its limit allows on a ground never hunted */
 function openGuide(sc, f) {
   sc.guide = true; sc.records = null;
   if (!f) return;
@@ -189,10 +188,11 @@ export function actDepth(root, ctx, sc, action, el, repage) {
   return true;
 }
 
-/* each Risk's lines and what it costs, over its press in the page's fixed foot */
-const RISKED = new WeakMap();
-function wireRisks(det, held) {
-  const foot = det.querySelector('.hf-risk'), was = RISKED.has(foot);
-  RISKED.set(foot, held);
-  if (!was) for (const b of foot.querySelectorAll('[data-risk]')) hover(b, () => { const h = RISKED.get(foot); return riskTip(b.getAttribute('data-risk'), det); });
+/* what each limit allows, pays and costs, over its press in the page's fixed foot */
+const WIRED = new WeakSet();
+function wirePlates(det) {
+  const foot = det.querySelector('.hf-risk');
+  if (WIRED.has(foot)) return;
+  WIRED.add(foot);
+  for (const b of foot.querySelectorAll('[data-to]')) hover(b, () => limitTip(Number(b.getAttribute('data-to')), det));
 }

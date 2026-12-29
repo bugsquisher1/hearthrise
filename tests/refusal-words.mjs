@@ -200,7 +200,7 @@ const CLAIMS = {
     if (said[0] !== 'Party not ready. Nothing was charged. ' + WHO + '.') out.push('RW7 a call the party was not ready for reads ' + JSON.stringify(said[0]));
     if (said[1] !== 'Party not ready. Nothing was used. ' + WHO + '.') out.push('RW7 a hall the party was not ready for reads ' + JSON.stringify(said[1]));
     /* 2130-party-start-rules.sql: a hero that fell in the party's hunt waits for its own player; a ground has a Join, a boss's room has none, so its line says the way in */
-    const fell = [{ seat: 1, name: 'Mira', error: 'bold_own' }], ROOM = 'To enter a boss room after a death, Mira must leave the party and rejoin it.', JOIN = 'Each player must join a Bold hunt themselves.';
+    const fell = [{ seat: 1, name: 'Mira', error: 'bold_own' }], ROOM = 'To enter a boss room after a death, Mira must leave the party and rejoin it.', JOIN = 'Each player must join a hunt past Depth 25 themselves.';
     const lines = { hall: M.HU.roomRefused('Party not ready.', { error: 'not_ready', seats: fell }), world: M.IW.refusalText({ error: 'not_ready', verb: 'world_boss_enter', seats: fell }),
       called: M.GA.leftWords({ left: fell }, true), notice: M.PE.noticeLine({ kind: 'stayed', who: 'Ann', hunt: call.hunt }, 'Mira', [{}]) };
     for (const [k, line] of Object.entries(lines)) if (!line.endsWith(ROOM) || line.includes(JOIN)) out.push('RW7 a fallen hero at a boss room (' + k + ') reads ' + JSON.stringify(line));

@@ -21,7 +21,7 @@ export const DEATH = {
   bless: 'Błogosławieństwa',
   more: 'Szczegóły',
   bless_again: 'Pobłogosław znowu',
-  why_in_range: 'Załóż lepszy pancerz, jedz wcześniej albo ustaw Ryzyko na Zwykłe w Polowaniach.',
+  why_in_range: 'Załóż lepszy pancerz, jedz wcześniej albo zmniejsz Limit Głębi w Polowaniach.',
   why_in_room: 'Załóż lepszy pancerz, jedz wcześniej albo weź do drużyny uzdrowiciela.',
   why_in_room_healed: 'Załóż lepszy pancerz, weź lepsze jedzenie albo lecz wcześniej.',
   why_under: 'To łowisko jest o {count} [Poziom|Poziomy|Poziomów] za wysokie dla ciebie.',

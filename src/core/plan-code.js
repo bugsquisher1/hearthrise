@@ -3,14 +3,14 @@
 // docs/design/redesign/20-v030-the-roads.md section 4 band 5, 17-talent-tree.md section 11, 03-opportunities.md item 4).
 //
 // A CODE IS A CONVENIENCE, NEVER AUTHORITY (CLAUDE.md section 1). It carries only catalogue words a player could pick by hand: a ground
-// id, a stance id, the two company lines and one weapon type's Talents with a Hearth. Decoding it writes nothing: it fills the pasting player's OWN plan
+// id, a Depth Limit, the two company lines and one weapon type's Talents with a Hearth. Decoding it writes nothing: it fills the pasting player's OWN plan
 // editor (src/session/plan-share.js), and every change it leads to is one of that player's existing intents, each checked by the server
-// against its own catalogue (hr_hero_plan_set, hr_hunt_risk_set, hr_company_line_set, hr_talent_build_save). No gold, count, price, name,
+// against its own catalogue (hr_hero_plan_set, hr_hunt_depth_limit_set, hr_company_line_set, hr_talent_build_save). No gold, count, price, name,
 // timestamp or player id is ever in a code, so a forged one can reach nobody's economy or ranking: at worst it is refused.
 //
 // THE FORMAT (v2: the three Roads, 2026-12-23; a v1 code held the older tree and answers code_version):  HR2-<payload, base64url>-<check, 7 base36>
 //   payload  fields joined by ';', each key=value, every key at most once, in this order when made:
-//              g  the plan's ground (a hunt id of OPEN_HUNTS)      r  the stance (RISKS)
+//              g  the plan's ground (a hunt id of OPEN_HUNTS)      d  the Depth Limit (DEPTH_LIMIT); r, a hunt's Risk in older codes, is read and dropped
 //              w  "Wear upgrades" (COMPANY_LINES.wear_upgrades)     f  "If one falls" (COMPANY_LINES.if_one_falls)
 //              b  the build: '<weapon type>/<road>:<steps>:<Talent>:<Talent>:<bonus ranks>/.../hearth:<attribute>.<n>,<attribute>.<n>'. A Road's
 //                 parts after its steps stand while there is one ('a+b' names a choice that keeps them all)
@@ -25,7 +25,7 @@
 
 import { attributeOf, roadOf, STEPS } from '../data/roads.js';
 import { OPEN_HUNTS } from '../data/hunts.js';
-import { RISKS } from '../data/danger.js';
+import { depthLimitOk } from '../data/danger.js';
 import { COMPANY_LINES } from '../data/company-lines.js';
 import { buildProblems, cleanBuild, PLAN_LEVEL } from './roads.js';
 
@@ -34,11 +34,11 @@ export const CODE = Object.freeze({ version: 2, prefix: 'HR', maxChars: 2048 });
 
 /** Every refusal a decode can give (each worded in src/data/text/share.js). */
 export const CODE_ERRORS = Object.freeze(['code_empty', 'code_long', 'code_bad', 'code_version', 'code_damaged', 'unknown_ground',
-  'unknown_stance', 'unknown_talent', 'bad_build']);
+  'unknown_limit', 'unknown_talent', 'bad_build']);
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const GROUNDS = new Set(OPEN_HUNTS.map((h) => h.id));
-const KEYS = Object.freeze(['g', 'r', 'w', 'f', 'b']);
+const KEYS = Object.freeze(['g', 'd', 'r', 'w', 'f', 'b']);
 const PART = /^[a-z0-9_]{1,64}$/;
 const PRINTABLE = /^[\x20-\x7e]*$/;
 const SHAPE = /^HR(\d{1,3})-([A-Za-z0-9_-]+)-([0-9a-z]{7})$/;
@@ -63,7 +63,7 @@ function buildText(b) {
 }
 
 /**
- * THE CODE FOR A PLAN: { ground?, risk?, lines?: { wear_upgrades?, if_one_falls? }, build? }, each part only when it is a catalogue word
+ * THE CODE FOR A PLAN: { ground?, limit?, lines?: { wear_upgrades?, if_one_falls? }, build? }, each part only when it is a catalogue word or a Depth Limit
  * (anything else is left out, so a code never carries what its own decode would refuse). Null when nothing is left to share.
  */
 export function encodePlanCode(plan) {
@@ -71,7 +71,7 @@ export function encodePlanCode(plan) {
   const lines = p.lines && typeof p.lines === 'object' ? p.lines : {};
   const f = [];
   if (GROUNDS.has(p.ground)) f.push('g=' + p.ground);
-  if (typeof p.risk === 'string' && own(RISKS, p.risk)) f.push('r=' + p.risk);
+  if (depthLimitOk(p.limit)) f.push('d=' + p.limit);
   if (COMPANY_LINES.wear_upgrades.includes(lines.wear_upgrades)) f.push('w=' + lines.wear_upgrades);
   if (COMPANY_LINES.if_one_falls.includes(lines.if_one_falls)) f.push('f=' + lines.if_one_falls);
   const b = p.build ? cleanBuild(p.build) : null;
@@ -115,7 +115,7 @@ function readBuild(text) {
 }
 
 /**
- * READ A PASTED CODE: { ok: true, plan: { ground, risk, lines: { wear_upgrades, if_one_falls }, build } } (each part null when the code
+ * READ A PASTED CODE: { ok: true, plan: { ground, limit, lines: { wear_upgrades, if_one_falls }, build } } (each part null when the code
  * has none), or { ok: false, error } with `error` one of CODE_ERRORS. Pure: it writes nothing and trusts nothing.
  */
 export function decodePlanCode(input) {
@@ -128,7 +128,7 @@ export function decodePlanCode(input) {
   const payload = fromB64url(m[2]);
   if (payload === null || !PRINTABLE.test(payload)) return { ok: false, error: 'code_bad' };
   if (check(payload) !== m[3]) return { ok: false, error: 'code_damaged' };
-  const plan = { ground: null, risk: null, lines: { wear_upgrades: null, if_one_falls: null }, build: null };
+  const plan = { ground: null, limit: null, lines: { wear_upgrades: null, if_one_falls: null }, build: null };
   const seen = new Set();
   for (const field of payload.split(';')) {
     const eq = field.indexOf('=');
@@ -136,7 +136,8 @@ export function decodePlanCode(input) {
     if (!KEYS.includes(k) || seen.has(k) || !v) return { ok: false, error: 'code_bad' };
     seen.add(k);
     if (k === 'g') { if (!GROUNDS.has(v)) return { ok: false, error: 'unknown_ground' }; plan.ground = v; }
-    else if (k === 'r') { if (!own(RISKS, v)) return { ok: false, error: 'unknown_stance' }; plan.risk = v; }
+    else if (k === 'd') { const n = /^\d{2,3}$/.test(v) ? Number(v) : 0; if (!depthLimitOk(n)) return { ok: false, error: 'unknown_limit' }; plan.limit = n; }
+    else if (k === 'r') continue;
     else if (k === 'w') { if (!COMPANY_LINES.wear_upgrades.includes(v)) return { ok: false, error: 'code_bad' }; plan.lines.wear_upgrades = v; }
     else if (k === 'f') { if (!COMPANY_LINES.if_one_falls.includes(v)) return { ok: false, error: 'code_bad' }; plan.lines.if_one_falls = v; }
     else {

@@ -22,7 +22,7 @@ export const CRIERS = {
   go_slots: 'Otwórz Księgę',
   say_own_food: 'Za każdy kęs jedzenia ze sklepu płacisz na polowaniu złotem. Jedzenie z Magazynu bohaterowie jedzą najpierw, i to za darmo.',
   go_own_food: 'Otwórz Pracę',
-  say_bold: 'Przy Śmiałym Ryzyku Rzadkie przedmioty trafiają się o {finds}% częściej. Tylko przy nim bohater może zginąć.',
+  say_bold: 'Poniżej Głębi 20 Rzadkie przedmioty trafiają się o {finds}% częściej. Poniżej Głębi 25 bohaterowie mogą zginąć.',
   go_bold: 'Otwórz Polowania',
   say_weakest: 'Przez jednego słabego bohatera cała drużyna nie zejdzie głębiej. Następne ulepszenie daj właśnie jemu.',
   go_weakest: 'Otwórz Ekwipunek',

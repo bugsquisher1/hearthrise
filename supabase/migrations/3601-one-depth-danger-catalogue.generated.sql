@@ -14,7 +14,7 @@
 -- band (floor < reference < top, measured: tools/balance-program/redesign/r10). The engine climbs no step past a ground's top and pays no more
 -- there, so each coin ceiling below is read at min(gapMax, top - reference), and past it at the deepest Depth Limit a player may set on Bold. A staged ground (the Catacombs' two wings) is judged by the
 -- generator and left out of the rows until it opens.
--- ORDER: 3591 in its name: after 1055 (the first cut of this catalogue, which made the tables) and 1056/1057 (their
+-- ORDER: 3601 in its name: after 1055 (the first cut of this catalogue, which made the tables) and 1056/1057 (their
 -- readers). Idempotent: the tables are made if missing and their rows rewritten whole, the functions restated, so a second apply is
 -- byte-identical. No begin/commit (CLAUDE.md §2).
 -- THE WORLD BOSS'S ROOM (1560, 2026-12-22): mill_pond (danger.js EVENT_GROUNDS) and hr_danger_grounds.kill_xp_pm, both read by 1562-world-boss.sql.
@@ -115,6 +115,10 @@ alter table public.hr_danger_rules add column if not exists depth_limit_max int 
 alter table public.hr_danger_rules add column if not exists depth_limit_start int check (depth_limit_start between depth_limit_min and depth_limit_max);
 alter table public.hr_danger_rules add column if not exists deep_pay_ppm bigint check (deep_pay_ppm >= 1000000);
 -- A HERO THAT FALLS ON BOLD COMES BACK (Tyler 2026-12-28; danger.js FALLEN): after how many seconds, and how far its party's Depth Limit drops.
+-- PAST DEPTH 35 (Tyler 2026-12-29; danger.js DEEP.rows): how many steps over a ground's top the full step runs, and what a step past them adds, XP and coin.
+alter table public.hr_danger_rules add column if not exists deep_from_step int check (deep_from_step >= 0);
+alter table public.hr_danger_rules add column if not exists deep_more_xp_ppm int check (deep_more_xp_ppm between 1 and 100000);
+alter table public.hr_danger_rules add column if not exists deep_more_coin_ppm int check (deep_more_coin_ppm between 1 and 100000);
 alter table public.hr_danger_rules add column if not exists back_s int check (back_s >= 60);
 alter table public.hr_danger_rules add column if not exists back_drop int check (back_drop >= 1);
 alter table public.hr_danger_grounds add column if not exists top_step int check (top_step >= 1);
@@ -123,9 +127,9 @@ alter table public.hr_danger_rules enable row level security;
 alter table public.hr_danger_stances enable row level security;
 alter table public.hr_danger_grounds enable row level security;
 revoke all on public.hr_danger_rules, public.hr_danger_stances, public.hr_danger_grounds from public, anon, authenticated, service_role;
-comment on table public.hr_danger_rules is '3591-bold-danger-danger-catalogue.generated.sql: the Danger scale''s numbers (src/data/danger.js through tools/gen-danger.mjs). One row.';
-comment on table public.hr_danger_stances is '3591-bold-danger-danger-catalogue.generated.sql: the risk stances, safest first (src/data/danger.js RISKS). A death settles a hunt to after_death, never bolder.';
-comment on table public.hr_danger_grounds is '3591-bold-danger-danger-catalogue.generated.sql: the grounds the Danger scale opens on (src/data/danger.js DANGER_GROUNDS), each with its reference step and its band''s floor; no row = a stance plays the tier there.';
+comment on table public.hr_danger_rules is '3601-one-depth-danger-catalogue.generated.sql: the Danger scale''s numbers (src/data/danger.js through tools/gen-danger.mjs). One row.';
+comment on table public.hr_danger_stances is '3601-one-depth-danger-catalogue.generated.sql: the risk stances, safest first (src/data/danger.js RISKS). A death settles a hunt to after_death, never bolder.';
+comment on table public.hr_danger_grounds is '3601-one-depth-danger-catalogue.generated.sql: the grounds the Danger scale opens on (src/data/danger.js DANGER_GROUNDS), each with its reference step and its band''s floor; no row = a stance plays the tier there.';
 
 -- ── §2 THE ROWS ──────────────────────────────────────────────────────────────
 -- WHOLE-LIST GUARD: hr_danger_rules, hr_danger_stances, hr_danger_grounds
@@ -150,10 +154,10 @@ end $wl$;
 delete from public.hr_danger_rules;
 insert into public.hr_danger_rules (id, step_max, pull_max, respawn_ms, start_margin, climb_max, clean_run, regroup_ms, power_step_ppm, pay_step_xp_ppm,
   pay_step_coin_ppm, gap_max, ref_kills_head, hours_ceiling, hours_half, hours_early, hours_first_s, hours_pause_at, default_risk,
-  depth_limit_min, depth_limit_max, depth_limit_start, deep_pay_ppm, back_s, back_drop) values
+  depth_limit_min, depth_limit_max, depth_limit_start, deep_pay_ppm, deep_from_step, deep_more_xp_ppm, deep_more_coin_ppm, back_s, back_drop) values
   (true, 4000, 8, 15000, 20, 8, 2, 1500, 3500, 7000,
    4000, 120, 120, 20, 100, 6, 20, 5, 'steady',
-   20, 35, 25, 2309599, 900, 5);
+   20, 100, 25, 2309599, 120, 4500, 3757, 900, 5);
 delete from public.hr_danger_stances;
 insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death, break_off) values
   ('careful', 0, 450, 650, 'careful', true),
@@ -192,7 +196,7 @@ create or replace function public.hr_danger_hours_for(p_level int)
 returns numeric language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare r public.hr_danger_rules%rowtype; v_l numeric := greatest(1, coalesce(p_level, 1));
 begin
-  -- DANGER-SCALE (3591-bold-danger-danger-catalogue.generated.sql): danger.js hoursForLevel, core-model.js LEVEL_HOURS: ceiling x L^2 / ((L + half) x (L + early)), and through
+  -- DANGER-SCALE (3601-one-depth-danger-catalogue.generated.sql): danger.js hoursForLevel, core-model.js LEVEL_HOURS: ceiling x L^2 / ((L + half) x (L + early)), and through
   -- Level 40 (RAMP_TOP) the smaller of that and the first Levels' doubling ramp, firstS x 2^(L-1) / 3600, the power L-2 from
   -- pauseAt on (the company's Level takes what the one before it took).
   select * into r from public.hr_danger_rules where id;
@@ -207,8 +211,8 @@ create or replace function public.hr_danger_level_xp_max(p_level int)
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare r public.hr_danger_rules%rowtype; v_l int := greatest(1, coalesce(p_level, 1));
 begin
-  -- DANGER-SCALE (3591-bold-danger-danger-catalogue.generated.sql): ceil(danger.js mostKillXp): the most one kill alone pays a hero of Level p_level, at the gap
-  -- ceiling and every deep step past it (Bold's Depths past 20; none in an older catalogue).
+  -- DANGER-SCALE (3601-one-depth-danger-catalogue.generated.sql): ceil(danger.js mostKillXp): the most one kill alone pays a hero of Level p_level, at the gap
+  -- ceiling and every deep step to deep_from_step past the ground's top (Depth 35; hr_danger_bound adds what lies deeper).
   select * into r from public.hr_danger_rules where id;
   if not found then return null; end if;
   return ceil((public.hr_char_xp_for_level(v_l + 1) - public.hr_char_xp_for_level(v_l))::numeric
@@ -247,7 +251,7 @@ begin
     raise exception 'VERIFY(a): the default stance is no stance'; end if;
   if (select string_agg(s.risk, ',' order by s.rank) from public.hr_danger_stances s where not s.break_off) is distinct from 'bold' then
     raise exception 'VERIFY(a): the stances that fight to the end are not the data''s'; end if;
-  if exists (select 1 from public.hr_danger_rules where id and (depth_limit_min is null or depth_limit_max is null or depth_limit_start is null or deep_pay_ppm is null or back_s is null or back_drop is null))
+  if exists (select 1 from public.hr_danger_rules where id and (depth_limit_min is null or depth_limit_max is null or depth_limit_start is null or deep_pay_ppm is null or deep_from_step is null or deep_more_xp_ppm is null or deep_more_coin_ppm is null or back_s is null or back_drop is null))
      or exists (select 1 from public.hr_danger_grounds g cross join public.hr_danger_rules r where r.id
                  and (g.top_step is null or g.deep_steps is null or g.top_step <= g.floor_step
                       or g.top_step + g.deep_steps * (r.depth_limit_max - r.depth_limit_min) > r.step_max)) then

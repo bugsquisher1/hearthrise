@@ -5,9 +5,9 @@
 //   node tests/ground-marks.mjs            the rules (pure node)
 //   node tests/ground-marks.mjs --mutate   every planted defect must turn a rule RED
 //
-//   GM-PICK   on The Icehouse at Depth 25 on Bold the hero two or more archers and casters are on is marked, and only that one; one archer is no pick
+//   GM-PICK   on The Icehouse at Depth 30 the hero two or more archers and casters are on is marked, and only that one; one archer is no pick
 //   GM-GUARD  on Krell's Hold the pack's protector is marked with what it spares the others, also in a pack just pulled (no `target` event yet, known by its blows); fallen, not in the fight, or the last one standing, it is not
-//   GM-NONE   nothing at Depth 17, on Steady, on a ground with no row, or before the server's Risk is in
+//   GM-NONE   nothing at a safe Depth (25), on a hunt that stays there, on a ground with no row, or before the server's Risk is in
 //   GM-DRAW   the scene hands the mark to the drawing, which lays it by the unit it is on with its kind, beside a Bleed on the same one (src/world/core/compose.js)
 //
 // ci-step: client-guards | A deep ground's danger - the hero the archers picked and the protector are marked in the fight
@@ -40,15 +40,15 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 const RULES = {
   'GM-PICK': (M) => {
-    const a = marks(M, 'the_icehouse', 25, ICE), one = marks(M, 'the_icehouse', 25, [['frozen_pikeman', 3], ['sleet_sprite', 3], ['sleet_sprite', 2]]);
+    const a = marks(M, 'the_icehouse', 30, ICE), one = marks(M, 'the_icehouse', 30, [['frozen_pikeman', 3], ['sleet_sprite', 3], ['sleet_sprite', 2]]);
     return (same(a, [[3, 'picked', undefined]]) && same(one, [])) || JSON.stringify([a, one]);
   },
   'GM-GUARD': (M) => {
-    const a = marks(M, 'krells_hold', 25, HOLD), down = marks(M, 'krells_hold', 25, HOLD, { down: 2 }), idle = marks(M, 'krells_hold', 25, [['farmhand', 1], ['pyre_priest', undefined]]), pulled = marks(M, 'krells_hold', 25, [['farmhand', undefined], ['pyre_priest', undefined]], { blows: [{ type: 'miss', u: 10, t: 1 }, { type: 'dmg', u: 2, t: 11 }] }), back = marks(M, 'krells_hold', 25, [['farmhand', undefined], ['pyre_priest', undefined]], { blows: [{ type: 'dmg', u: 2, t: 11 }, { type: 'dmg', u: 2, t: 10 }, { type: 'pack_reset', pocket: 0 }] }), last = marks(M, 'krells_hold', 25, [['pyre_priest', 1]]);
-    return (same(a, [[12, 'guard', 21]]) && same(down, [[11, 'guard', 21]]) && same(idle, []) && same(pulled, [[11, 'guard', 21]]) && same(back, []) && same(last, [])) || JSON.stringify([a, down, idle, pulled, back, last]);
+    const a = marks(M, 'krells_hold', 30, HOLD), down = marks(M, 'krells_hold', 30, HOLD, { down: 2 }), idle = marks(M, 'krells_hold', 30, [['farmhand', 1], ['pyre_priest', undefined]]), pulled = marks(M, 'krells_hold', 30, [['farmhand', undefined], ['pyre_priest', undefined]], { blows: [{ type: 'miss', u: 10, t: 1 }, { type: 'dmg', u: 2, t: 11 }] }), back = marks(M, 'krells_hold', 30, [['farmhand', undefined], ['pyre_priest', undefined]], { blows: [{ type: 'dmg', u: 2, t: 11 }, { type: 'dmg', u: 2, t: 10 }, { type: 'pack_reset', pocket: 0 }] }), last = marks(M, 'krells_hold', 30, [['pyre_priest', 1]]);
+    return (same(a, [[12, 'guard', 9]]) && same(down, [[11, 'guard', 9]]) && same(idle, []) && same(pulled, [[11, 'guard', 9]]) && same(back, []) && same(last, [])) || JSON.stringify([a, down, idle, pulled, back, last]);
   },
   'GM-NONE': (M) => {
-    const all = [marks(M, 'the_icehouse', 17, ICE), marks(M, 'the_icehouse', 25, ICE, { risk: 'steady' }), marks(M, 'bellstone_cut', 25, ICE), marks(M, 'the_icehouse', 25, ICE, { none: true }), marks(M, 'the_icehouse', 25, ICE, { other: 'krells_hold' })];
+    const all = [marks(M, 'the_icehouse', 25, ICE), marks(M, 'the_icehouse', 25, ICE, { risk: 'steady' }), marks(M, 'bellstone_cut', 30, ICE), marks(M, 'the_icehouse', 30, ICE, { none: true }), marks(M, 'the_icehouse', 30, ICE, { other: 'krells_hold' })];
     return all.every((x) => !x.length) || JSON.stringify(all);
   },
   'GM-DRAW': (M) => {
@@ -71,7 +71,6 @@ const MUTANTS = [
   ['GM-GUARD', GM, ' || inFight(u.id)', ''],
   ['GM-GUARD', GM, "if (ev.type === 'pack_reset') set.clear();\n  else if", 'if'],
   ['GM-DRAW', 'src/hunt-view/scene.js', 'seeFight(fighting, ev, isHero);', ''],
-  ['GM-NONE', GM, 'risk: playing.risk', "risk: 'bold'"],
   ['GM-NONE', GM, ' || playing.hunt !== hunt', ''],
   ['GM-DRAW', 'src/hunt-view/scene.js', 'if (signs.has(d.unit)) d.sign = signs.get(d.unit);', ''],
   ['GM-DRAW', 'src/world/core/compose.js', 'kind: u.sign.kind }', '}'],

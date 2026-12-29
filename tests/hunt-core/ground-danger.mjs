@@ -1,8 +1,8 @@
-// tests/hunt-core/ground-danger.mjs — WHAT A GROUND'S MONSTERS DO DEEP ON BOLD (src/data/ground-danger.js, src/core/hunt/ground-danger.js; Tyler,
+// tests/hunt-core/ground-danger.mjs — WHAT A GROUND'S MONSTERS DO PAST DEPTH 25 (src/data/ground-danger.js, src/core/hunt/ground-danger.js; Tyler,
 // 2026-12-28). Run by run-all.mjs.
 //
-//   bold-only    a hunt on Steady or Careful, one at Depth 17 or less, and a ground with no row are as they were; so is a hunt that fell to Steady
-//   curve        nothing at Depth 17, half at 21, full at 25, the second number at 35 and no more past it; every row's numbers are a pair that eases
+//   deep-only    a hunt at Depth 25 or less, one off the Danger scale, and a ground with no row are as they were
+//   curve        nothing at Depth 25, half at 30, the row's number at 35, twice it at 45 and on with no end; a protector never spares more than GUARDS_MAX
 //   rows         every row names a ground on the Danger scale and a kind the fight knows, and its monsters can do it (archers, a protector, stalkers)
 //   harder       a blow by a role the row names lands that much harder on a hero, one by any other role as it did, a hero's own blow never
 //   protector    the others take that much less while the warder (else the first brute) stands, it takes the whole blow, and nobody is spared once it falls
@@ -25,6 +25,7 @@ const near = (a, b) => Math.abs(a - b) < 1e-9;
 const scene = async (M, id, depth, kinds, { risk = 'bold', mates = 0 } = {}) => {
   const L = await load(M), row = L.D.DANGER_GROUNDS[id] || { topStep: 0 };
   const x = oneHero(M, { ...BIG, maxHit: 100, role: 'tank' }, { range: 1, hs: supplySession(M, { bag: {} }) }, kinds.map((kind, i) => ({ ...BIG, x: 13 + (i % 4), y: 2 + Math.floor(i / 4), kind })));
+  x.h.heroLv = 200;   /* past every entry Level, so no blow is moved for that */
   x.inst.monsters = KINDS; x.inst.ground = { ...x.inst.ground, id };
   x.w.low = 1000; x.w.lowHero = null; x.w.lowBy = ''; x.w.risk = risk; x.w.danger = row.topStep + (depth - L.D.DEPTHS) * L.D.DEEP.stepsPerDepth;
   for (let i = 0; i < mates; i++) x.w.units.push(hero(M, 90 + i, 10, 3 + i, { ...BIG, role: 'mage' }));
@@ -35,17 +36,17 @@ const scene = async (M, id, depth, kinds, { risk = 'bold', mates = 0 } = {}) => 
 const cases = {
   once: async (M) => {
     const D = await of(M, 'src/core/hunt/damage.js'), exact = { id: 'x', dot: true, exact: true };
-    const x = await scene(M, 'the_icehouse', 25, ['shooter']), h0 = x.h.hp;
+    const x = await scene(M, 'the_icehouse', 35, ['shooter']), h0 = x.h.hp;
     D.landHit(x.inst, x.sc, x.mons[0], x.h, 1000, 'physical', exact);
     if (h0 - x.h.hp !== 1000) return 'an exact 1000 at a hero lands as ' + (h0 - x.h.hp);
-    const y = await scene(M, 'krells_hold', 25, ['swarm', 'warder']), m0 = y.mons[0].hp;
+    const y = await scene(M, 'krells_hold', 35, ['swarm', 'warder']), m0 = y.mons[0].hp;
     if (!(y.G.guardedBy(y.inst, y.mons[0]) < 1)) return 'CONTROL: the swarm is not protected';
     D.landHit(y.inst, y.sc, y.h, y.mons[0], 1000, 'physical', exact);
     return m0 - y.mons[0].hp === 1000 ? null : 'an exact 1000 at a protected monster lands as ' + (m0 - y.mons[0].hp);
   },
-  'bold-only': async (M) => {
-    for (const [id, depth, risk, on] of [['the_slake', 25, 'bold', true], ['the_slake', 25, 'steady', false], ['the_slake', 25, 'careful', false], ['the_slake', 17, 'bold', false],
-      ['the_slake', 18, 'bold', true], ['bellstone_cut', 30, 'bold', false], ['hobbs_fell', 30, 'bold', false]]) {
+  'deep-only': async (M) => {
+    for (const [id, depth, risk, on] of [['the_slake', 26, 'bold', true], ['the_slake', 25, 'bold', false], ['the_slake', 10, 'bold', false], ['the_slake', 30, '', false],
+      ['the_slake', 100, 'bold', true], ['bellstone_cut', 30, 'bold', false], ['hobbs_fell', 30, 'bold', false]]) {
       const x = await scene(M, id, depth, ['shooter', 'warder'], { risk }), now = x.G.dangerNow(x.inst);
       if (!!now !== on) return id + ' at Depth ' + depth + ' on ' + risk + (now ? ' has' : ' has no') + ' danger of its own';
       if (!on && (x.G.harderBy(x.inst, x.mons[0]) !== 1 || x.G.guardedBy(x.inst, x.mons[0]) !== 1)) return id + ' on ' + risk + ' at Depth ' + depth + ' moves a blow';
@@ -54,9 +55,11 @@ const cases = {
   },
   curve: async (M) => {
     const harder = async (d) => { const x = await scene(M, 'the_icehouse', d, ['shooter']); return x.G.harderBy(x.inst, x.mons[0]); };
-    const { R } = await load(M), [full, end] = R.GROUND_DANGER.the_icehouse.hits.shooter.map((n) => n / 1000);
-    for (const [d, want] of [[17, 1], [21, 1 + full / 2], [25, 1 + full], [30, 1 + (full + end) / 2], [35, 1 + end], [40, 1 + end]]) if (!near(await harder(d), want)) return 'at Depth ' + d + ' an archer hits x' + await harder(d) + ', not x' + want;
-    for (const [id, row] of Object.entries(R.GROUND_DANGER)) for (const p of [...Object.values(row.hits), ...(row.joins ? [row.joins] : []), ...(row.guards ? [row.guards] : [])]) if (!(p.length === 2 && p[0] >= p[1] && p[1] > 0)) return id + ' has ' + JSON.stringify(p) + ', not a pair that eases';
+    const { R } = await load(M), end = R.GROUND_DANGER.the_icehouse.hits.shooter / 1000;
+    for (const [d, want] of [[17, 1], [25, 1], [30, 1 + end / 2], [35, 1 + end], [45, 1 + 2 * end], [100, 1 + 7.5 * end]]) if (!near(await harder(d), want)) return 'at Depth ' + d + ' an archer hits x' + await harder(d) + ', not x' + want;
+    for (const [id, row] of Object.entries(R.GROUND_DANGER)) for (const n of [...Object.values(row.hits), row.joins ?? 1, row.guards ?? 1]) if (!(n > 0)) return id + ' has ' + JSON.stringify(row);
+    const deep = await scene(M, 'krells_hold', 100, ['swarm', 'warder']);
+    if (deep.G.sparedPm(deep.inst) !== R.GUARDS_MAX) return 'a protector at Depth 100 spares ' + deep.G.sparedPm(deep.inst) + ' permille';
     return null;
   },
   rows: async (M) => {
@@ -69,24 +72,24 @@ const cases = {
       const packs = g.pockets.map((p) => new Set(p.spawns.map((s) => M.MONSTERS[s.monster].role))), able = packs.filter(NEEDS[row.kind]).length;
       if (able * 3 < packs.length) return id + ': only ' + able + ' of ' + packs.length + ' packs hold a monster for its ' + row.kind;
       if (row.kind === 'next_pack' && !(row.afterS > 20 && row.joins)) return id + ' has no time or number for its next pack';
-      if (row.kind === 'protector' && !(row.guards && row.guards[0] < 500)) return id + ' spares its pack half a blow or more';
+      if (row.kind === 'protector' && !(row.guards > 0 && row.guards < 500)) return id + ' spares its pack half a blow or more';
     }
     return Object.keys(GROUND_DANGER).length === 8 ? null : 'there are ' + Object.keys(GROUND_DANGER).length + ' rows, not the eight Tyler said yes to';
   },
   harder: async (M) => {
     const dealt = async (id, depth, kind) => { const x = await scene(M, id, depth, [kind]), D = await of(M, 'src/core/hunt/damage.js'), was = x.h.hp; D.landHit(x.inst, x.sc, x.mons[0], x.h, 1000, 'physical', null); return was - x.h.hp; };
     const took = async (id, depth) => { const x = await scene(M, id, depth, ['shooter']), D = await of(M, 'src/core/hunt/damage.js'), was = x.mons[0].hp; D.landHit(x.inst, x.sc, x.h, x.mons[0], 1000, 'physical', null); return was - x.mons[0].hp; };
-    const { R } = await load(M), up = (id, role) => 1 + (R.GROUND_DANGER[id].hits[role] || R.GROUND_DANGER[id].hits.all || [0])[0] / 1000;
+    const { R } = await load(M), up = (id, role) => 1 + (R.GROUND_DANGER[id].hits[role] || R.GROUND_DANGER[id].hits.all || 0) / 1000;
     for (const [id, kind] of [['mosslight_glade', 'shooter'], ['mosslight_glade', 'brute'], ['the_icehouse', 'brute'], ['muster_barrows', 'stalker'], ['muster_barrows', 'swarm'], ['krells_hold', 'swarm'], ['the_slake', 'brute']]) {
-      const base = await dealt(id, 17, kind), deep = await dealt(id, 25, kind);
+      const base = await dealt(id, 25, kind), deep = await dealt(id, 35, kind);
       if (!(base > 0)) return 'CONTROL: a ' + kind + ' of ' + id + ' dealt nothing';
-      if (Math.abs(deep / base - up(id, kind)) > 0.01) return 'a ' + kind + ' of ' + id + ' at Depth 25 hits x' + deep / base + ' of its blow at 17, not x' + up(id, kind);
+      if (Math.abs(deep / base - up(id, kind)) > 0.01) return 'a ' + kind + ' of ' + id + ' at Depth 35 hits x' + deep / base + ' of its blow at 25, not x' + up(id, kind);
     }
-    return Math.abs(await took('the_icehouse', 25) - await took('the_icehouse', 17)) <= 1 ? null : 'a hero\'s own blow moved';
+    return Math.abs(await took('the_icehouse', 35) - await took('the_icehouse', 25)) <= 1 ? null : 'a hero\'s own blow moved';
   },
   protector: async (M) => {
-    const D = await of(M, 'src/core/hunt/damage.js'), cut = 1 - (await load(M)).R.GROUND_DANGER.coppercap_warrens.guards[0] / 1000;
-    const x = await scene(M, 'coppercap_warrens', 25, ['swarm', 'brute', 'warder', 'brute']), took = (m) => { const was = m.hp; D.landHit(x.inst, x.sc, x.h, m, 10000, 'physical', null); return was - m.hp; };
+    const D = await of(M, 'src/core/hunt/damage.js'), cut = 1 - (await load(M)).R.GROUND_DANGER.coppercap_warrens.guards / 1000;
+    const x = await scene(M, 'coppercap_warrens', 35, ['swarm', 'brute', 'warder', 'brute']), took = (m) => { const was = m.hp; D.landHit(x.inst, x.sc, x.h, m, 10000, 'physical', null); return was - m.hp; };
     const [swarm, brute, warder] = x.mons;
     if (x.G.protectorOf(x.inst, 0) !== warder) return 'the warder isn\'t the one that protects';
     const spared = took(swarm), whole = took(warder);
@@ -95,12 +98,12 @@ const cases = {
     if (x.G.protectorOf(x.inst, 0) !== brute) return 'with the warder down the first brute doesn\'t protect';
     brute.alive = false; x.mons[3].alive = false;
     if (x.G.protectorOf(x.inst, 0) || Math.abs(took(swarm) - whole) > 1) return 'with every protector down one is still spared';
-    const elsewhere = await scene(M, 'the_slake', 25, ['warder', 'swarm']);
+    const elsewhere = await scene(M, 'the_slake', 35, ['warder', 'swarm']);
     return elsewhere.G.protectorOf(elsewhere.inst, 0) ? 'a warder protects on a ground with another danger' : null;
   },
   archers: async (M) => {
     const S = await of(M, 'src/core/hunt/shooters.js'), aim = (x, i) => S.aimOf(x.inst, x.mons[i], null);
-    const x = await scene(M, 'the_tanyards', 25, ['shooter', 'shooter', 'caster', 'brute'], { mates: 2 });
+    const x = await scene(M, 'the_tanyards', 35, ['shooter', 'shooter', 'caster', 'brute'], { mates: 2 });
     for (const pick of [90, 91]) {
       for (const m of x.mons) m.target = null;
       x.mons[0].target = pick;
@@ -137,7 +140,7 @@ const cases = {
     };
     const x = await fight(35, 'bold');
     if (x.run(after - 100).length || x.with().length) return 'they walked in before ' + after + ' ms of fighting';
-    const was = x.next.map((m) => [m.x, m.y].join()), joins = x.run(200), n = L.R.GROUND_DANGER.the_slake.joins[1];
+    const was = x.next.map((m) => [m.x, m.y].join()), joins = x.run(200), n = L.R.GROUND_DANGER.the_slake.joins;
     if (joins.length !== 1 || joins[0].n !== n || joins[0].pocket !== 0 || joins[0].next !== 1) return 'at Depth 35 the next pack answered ' + JSON.stringify(joins) + ', not ' + n + ' of it';
     if (x.with().length !== n || x.w.packs[1].down !== n) return x.with().length + ' joined and their own pack is ' + x.w.packs[1].down + ' short, not ' + n;
     if (x.with().includes(x.next[0])) return 'the boss of the next pack walked in';
@@ -151,21 +154,20 @@ const cases = {
     /* on foot: the leash lets them out of the west room, and each stands by the hero in a while */
     const O = await of(M, 'src/core/hunt/leash.js');
     if (!x.with().every((m) => O.leashAllows(x.inst, m, m.x + 1, m.y))) return 'one that was called is held in its old room';
-    const steady = await fight(35, 'steady'); if (steady.run(after * 2).length) return 'the next pack walked in on Steady';
-    const early = await fight(17, 'bold'); return early.run(after * 2).length ? 'the next pack walked in at Depth 17' : null;
+    const early = await fight(25, 'bold'); return early.run(after * 2).length ? 'the next pack walked in at Depth 25' : null;
   },
   'both-paths': async (M) => {
     const { DANGER_GROUNDS, DEEP } = await of(M, 'src/data/danger.js'), { R } = await load(M), ground = 'the_slake';
     const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href), P = await loadPlay(M.root);
     const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
-    const go = (windowMs, seen) => P.run(ground, 57, ['tank', 'melee_dps', 'mage', 'healer'], { plan: { risk: 'bold', danger: DANGER_GROUNDS[ground].topStep + 5 * DEEP.stepsPerDepth }, spanMs: 600000, windowMs, secret: '-4611686018427387904',
+    const go = (windowMs, seen) => P.run(ground, 57, ['tank', 'melee_dps', 'mage', 'healer'], { plan: { risk: 'bold', danger: DANGER_GROUNDS[ground].topStep + 15 * DEEP.stepsPerDepth, depthLimit: 35 }, spanMs: 600000, windowMs, secret: '-4611686018427387904',
       bag: () => Object.fromEntries(['fire', 'ice', 'water', 'rupture', 'earth', 'poison'].map((r) => ['chalked_' + r + '_rune', { loaded: 900 }])),
       equipment: (role, i, L) => P.kitFor(L, role), bar: () => P.refBar(ground), onWindow: (out) => { for (const e of out.events || []) seen.push(e); } });
     const shut = [], seen = [], closed = go(600000, shut), viewed = go(100000, seen), sig = (r) => canon({ t: r.totals, x: r.heroXp, m: r.members });
     if (sig(closed) !== sig(viewed)) return 'settled in 10-minute and 100-second windows it played two hunts';
     if (canon(shut) !== canon(seen)) return 'the closed and the viewed windows told two stories (' + shut.length + ' and ' + seen.length + ' events)';
     const joins = shut.filter((e) => e.type === 'pack_joins'), pulls = shut.filter((e) => e.type === 'pull');
-    if (!joins.length) return 'CONTROL: ten minutes at The Slake at Depth 25 drew no pack';
+    if (!joins.length) return 'CONTROL: ten minutes at The Slake at Depth 35 drew no pack';
     for (const j of joins) { const own = pulls.filter((e) => e.atMs <= j.atMs).at(-1); if (!own || own.pocket !== j.pocket || Math.abs(j.atMs - own.atMs - R.GROUND_DANGER[ground].afterS * 1000) > 200) return 'a pack walked in ' + (own && j.atMs - own.atMs) + ' ms into its fight'; }
     return null;
   },
@@ -173,10 +175,10 @@ const cases = {
 
 const GD = 'src/core/hunt/ground-danger.js', DM = 'src/core/hunt/damage.js', PCJ = 'src/core/hunt/pull-cycle.js';
 const mutants = [
-  { name: 'Steady has it too', case: 'bold-only', edits: [[GD, ' || RISKS[w.risk].breakOff !== false', '']] },
-  { name: 'it starts at Depth 1', case: 'bold-only', edits: [[GD, 'return d > from ?', 'return d > 0 ?']] },
-  { name: 'it never eases', case: 'curve', edits: [[GD, 'pair[0] + ((pair[1] - pair[0]) * (Math.min(d, to) - full)) / (to - full)', 'pair[0]']] },
-  { name: 'it is full from the start', case: 'curve', edits: [[GD, '(pair[0] * (d - from)) / (full - from)', 'pair[0]']] },
+  { name: 'it starts at Depth 1', case: 'deep-only', edits: [[GD, 'return d > from ?', 'return d > 0 ?']] },
+  { name: 'it stops growing at 35', case: 'curve', edits: [[GD, '(n * (d - from))', '(n * (Math.min(d, full) - from))']] },
+  { name: 'a protector spares everything', case: 'curve', edits: [[GD, 'Math.min(GUARDS_MAX, at(now.row.guards, now.d))', 'at(now.row.guards, now.d)']] },
+  { name: 'it is full from the start', case: 'curve', edits: [[GD, '(n * (d - from)) / (full - from)', 'n']] },
   { name: 'a danger its monsters can\'t do', case: 'rows', edits: [['src/data/ground-danger.js', "muster_barrows: row({ kind: 'hunters'", "muster_barrows: row({ kind: 'protector'"]] },
   { name: 'every monster hits as hard as the archers', case: 'harder', edits: [[GD, '(now.row.hits[role] || now.row.hits.all)', '(now.row.hits[role] || now.row.hits.all || now.row.hits.shooter)']] },
   { name: 'no blow lands harder', case: 'harder', edits: [[DM, 'amount *= harderBy(inst, source);', ';']] },

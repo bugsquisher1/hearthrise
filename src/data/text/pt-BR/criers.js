@@ -22,7 +22,7 @@ export const CRIERS = {
   go_slots: 'Abrir o Livro',
   say_own_food: 'Cada mordida de comida da loja custa ouro na caçada. A comida do seu Depósito é usada primeiro, de graça.',
   go_own_food: 'Abrir Trabalho',
-  say_bold: 'No Ousado, Raros aparecem {finds}% mais. Também é o único Risco em que um herói pode morrer.',
+  say_bold: 'Além da Profundidade 20, itens raros aparecem com {finds}% mais frequência. Além da Profundidade 25, heróis podem morrer.',
   go_bold: 'Abrir Caçadas',
   say_weakest: 'Um herói com dificuldade impede o grupo inteiro de ir mais fundo. Dê a ele a próxima melhoria.',
   go_weakest: 'Abrir Inventário',

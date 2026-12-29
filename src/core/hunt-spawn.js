@@ -97,8 +97,6 @@ export function heroSetup(o) {
        engine reading a server that does not carry it sends nobody home (combat-sim.js cascadeFrom). */
     leaveTogether: o.leaveTogether === true,
     fallTogether: o.fallTogether === true,
-    /* it fell in this hunt and is back (hr_hunt_instance_read `back`): read once, as it stands up (combat-sim.js) */
-    ...(o.back === true ? { back: true } : {}),
     /* THE GATHERING SHARE: stored, INERT until the gathering engine lands (hunt-sessions.js GATHER_SHARE). */
     gatherShare: Number.isInteger(opt.gather_share) ? opt.gather_share : 0, gatherInert: true,
     actionSet: pick('action_set', 'hunt'),

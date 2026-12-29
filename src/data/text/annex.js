@@ -146,8 +146,8 @@ export const ANNEX_TEXT = Object.freeze({
   ps_setting: 'Setting',
   ps_now: 'Current',
   ps_code: 'From Code',
-  ps_needs: 'Requires a hunting ground, Risk or talents',
-  ps_holds: 'Ground, Risk, hunt settings and talents',
+  ps_needs: 'Requires a hunting ground or talents',
+  ps_holds: 'Ground, Depth Limit, hunt settings and talents',
   ps_keeps: 'Saves to Saved Builds',
   ps_copy: 'Copy failed. Code selected.',
 

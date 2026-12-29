@@ -14,20 +14,20 @@
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
-import { DANGER_GROUNDS, RISKS, DEPTHS, DEEP } from '../../data/danger.js';
-import { groundDangerOf, DANGER_CURVE } from '../../data/ground-danger.js';
+import { DANGER_GROUNDS, DEPTHS, DEEP } from '../../data/danger.js';
+import { groundDangerOf, DANGER_CURVE, GUARDS_MAX } from '../../data/ground-danger.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { MONSTER_ROLES } from '../../data/monster-roles.js';
 import { isHero, isMonster } from './sides.js';
 
-const { from, full, to } = DANGER_CURVE;
-/* A pair [at `full`, at `to`] at Depth `d`: up from nothing at `from`, then in a straight line to its second number. */
-const at = (pair, d) => (d <= full ? (pair[0] * (d - from)) / (full - from) : pair[0] + ((pair[1] - pair[0]) * (Math.min(d, to) - full)) / (to - full));
+const { from, at: full } = DANGER_CURVE;
+/* A row's number `n` at Depth `d`: nothing at `from`, `n` at `full`, and on in the same straight line. */
+const at = (n, d) => (n * (d - from)) / (full - from);
 
 /** @returns {{ row: any, d: number } | null} the ground's danger at the step in force */
 export function dangerNow(inst) {
   const w = inst.world, id = inst.ground && inst.ground.id, row = groundDangerOf(id);
-  if (!row || !w || !Object.hasOwn(RISKS, w.risk) || RISKS[w.risk].breakOff !== false) return null;
+  if (!row || !w || !w.risk) return null;
   const d = DEPTHS + (w.danger - DANGER_GROUNDS[id].topStep) / DEEP.stepsPerDepth;
   return d > from ? { row, d } : null;
 }
@@ -36,8 +36,8 @@ const roleIdOf = (inst, m) => { const r = (inst.monsters || MONSTERS)[m.kind]; r
 
 /** What monster `m`'s blow at a hero is multiplied by: 1 where nothing says otherwise. */
 export function harderBy(inst, m) {
-  const now = dangerNow(inst), role = now && roleIdOf(inst, m), pair = role && (now.row.hits[role] || now.row.hits.all);
-  return pair ? 1 + at(pair, now.d) / 1000 : 1;
+  const now = dangerNow(inst), role = now && roleIdOf(inst, m), pm = role && (now.row.hits[role] || now.row.hits.all);
+  return pm ? 1 + at(pm, now.d) / 1000 : 1;
 }
 
 const PROTECTS = Object.freeze(['warder', 'brute']);
@@ -54,7 +54,7 @@ export function protectorOf(inst, p) {
   return best;
 }
 /** What the others of a protector's pack are spared at the step in force, permille; 0 on any other ground. */
-export const sparedPm = (inst) => { const now = dangerNow(inst); return now && now.row.kind === 'protector' ? at(now.row.guards, now.d) : 0; };
+export const sparedPm = (inst) => { const now = dangerNow(inst); return now && now.row.kind === 'protector' ? Math.min(GUARDS_MAX, at(now.row.guards, now.d)) : 0; };
 /** What is left of a blow at monster `m`, as a factor: 1 for the protector itself, and for everyone once it is down. */
 export function guardedBy(inst, m) {
   const pm = sparedPm(inst), g = pm ? protectorOf(inst, m.pocket) : null;

@@ -70,6 +70,8 @@ export const HUNTS_TEXT = Object.freeze({
   room_die: 'Death: Possible',
   room_safe: 'Retreat: Below {pct}% Health (Tank {tank}%)',
   room_leader: 'Death: Bold Only',
+  room_risk_leader: 'Risk set by party leader',
+  room_risk_reading: 'Loading Risk…',
   room_warned: 'Party warned',
   /* a seat in the danger lines (under the floor, Bold's floor): 'Brennick (5)' */
   seat_lv: '{name} ({level})',
@@ -172,8 +174,8 @@ export const HUNTS_TEXT = Object.freeze({
   bring_enter_one: 'Bring {name} and Enter',
   enter_alone: 'Enter Alone',
   /* Bold at the ground's floor Level: a death takes some total XP, so it CAN take the Level, under the floor (levelDeathLoss) */
-  bold_floor: 'Bold: a death can drop a hero below Level {level}: {who}',
-  bold_floor_you: 'Bold: a death can drop the hero below Level {level}',
+  bold_floor: 'A death can drop a hero below Level {level}: {who}',
+  bold_floor_you: 'A death can drop the hero below Level {level}',
   lead_follower: 'Your party leader picks the hunt.',
   lead_party: 'Pick a hunt, then press Enter with Party.',
   /* @sentence: the first line a new player reads in the window; it teaches the loop */
@@ -183,7 +185,11 @@ export const HUNTS_TEXT = Object.freeze({
   off_party_out: 'Your party is still hunting {ground}.',
   /* THE LEADER MOVES THE PARTY (src/shell/party-move.js, newcomer audit 2026-12-11): one press brings every own hero home, then the party goes */
   move_here: 'Move Party Here',
-  move_risk: 'Restart on {stance}',
+  move_limit: 'Restart at Depth Limit {n}',
+  past_depth: 'Past Depth {n}',
+  limit_over: 'Over {n}',
+  limit_upto: 'Up to {n}',
+  limit_leader: 'Depth Limit set by party leader: {limit}',
   move_off: '{names} still hunting {ground}',
   moving: 'Party returning to town…',
   party_home: 'Return to Town',
@@ -215,34 +221,19 @@ export const HUNTS_TEXT = Object.freeze({
   stance_careful: 'Careful',
   stance_steady: 'Steady',
   stance_bold: 'Bold',
-  /* RD-Q3 a (Tyler 2026-11-22): Careful and Steady fall back before a death, only Bold dies (lane/first-hour-rewrite: the old lines said
-     "Rare deaths" and "Occasional deaths", which the ruling makes a bug) */
-  /* the three stand together, each under its Risk's name on its own press (2026-12-18): death first, then what it pays or does, two short parts with one ' · ' between;
-     each part as short as the old "Can't die" (a phone's foot holds the three Risks, Set as Next Hunt and Enter on one row: phone-touch PH-52, PH-25) */
-  stance_line_careful: 'No Death · Shallow',
-  stance_line_steady: 'No Death · Deeper',
-  stance_line_bold: 'Death Risk · Rares +25%',
-  /* under the ground's entry: the same without the pay (company-pane.js) */
-  stance_under_careful: 'No Death · Retreats',
-  stance_under_steady: 'No Death · Safe Depth',
-  stance_under_bold: 'Death Risk · Rares +25%',
   /* the ground held at its top Depth (company-pane.js, critics 2026-12-13 C1-F11): the engine climbs no step past it, so Bold goes no deeper */
-  stance_saved: 'Risk set to {stance}, starting with your next hunt.',
-  stance_saved_now: 'Risk set to {stance}.',
-  stance_next_is: 'Your next hunt is on {stance}.',
   /* the open hunt after a death (12-targets 2.4): it plays one Risk safer to its end, the plan keeps the pick */
-  stance_after: 'Risk was lowered after a death.',
   stance_next: 'Applies from next hunt',
-  stance_leader: 'Risk set by party leader',
+  stance_leader: 'Depth Limit set by party leader',
   /* the pick is off until the server's `danger` section has come (say-why SW-2) */
-  stance_reading: 'Loading Risk…',
+  stance_reading: 'Loading Depth Limit…',
   /* said as the report's cause line says it (visual pass 2: "Held depth: Depth 1 of 20" said depth twice) */
   depth_now: 'Now at Depth {depth} of {of}',
   depth_held: 'Last held Depth {depth} of {of}',
   depth_new: 'Starts at Depth 1',
   /* how Depth works, on the ground's page (tests/danger-client.mjs DC-17 holds the figures to src/core/hunt/danger.js) */
   depth_how: 'Depth Rules',
-  depth_how_moves: 'Every ground has {of} Depths, and a party on Bold Risk can go past them. Your party goes deeper by itself while fights go well, and backs off when a fight gets too dangerous.',
+  depth_how_moves: 'Your party goes deeper by itself while fights go well, and retreats when a fight gets too dangerous. Heroes can die only past Depth 25.',
   depth_how_pays: 'Each Depth has tougher monsters that give more XP, gold and loot. A kill at Depth {of} gives about two to four times the XP of one at Depth 1.',
   depth_how_low: 'Heroes near a hunting ground\'s lowest Level earn extra XP there. The bonus shrinks with each Level a hero is under it, and is gone at 10 Levels under. Heroes whose gear and skills are far too weak for the ground also deal less damage and heal less.',
   /* what an hour here makes this company on Steady, from the depth it opens at, as the server measured it (1119-ground-pay.generated.sql) */
@@ -260,7 +251,7 @@ export const HUNTS_TEXT = Object.freeze({
   /* "Press again" (QA pass 14: "Press Enter" read as the keyboard's key, and a phone has none) */
   enter_anyway_hint: 'Press again to go.',
   /* a friend's running hunt, before a hero joins it or goes back to it (go-ask.js boldJoin) */
-  join_bold: 'This hunt is on Bold. Heroes can die.',
+  join_bold: 'This hunt goes past Depth 25. Heroes can die.',
   /* the purse at the Gold Reserve, which the store never spends (src/shell/hunt-go.js reserveWords): under Needs Attention, and asked before a hunt a supply is already out for */
   reserve_ends: 'No supplies can be bought below the {keep} Gold Reserve. The hunt ends when supplies run out.',
   /* Set as next hunt over a ground above the hero (QA pass 10 F3): the same ask, its press named */
@@ -355,7 +346,5 @@ export const HUNTS_TEXT = Object.freeze({
   return_town_ask: 'Return to Town?',
   floor_n: 'Can Drop Below Level {level} on Death: {n} of {of} Heroes',
   floor_one: 'Can Drop Below Level {level} on Death: This Hero',
-  risk_this: 'This Hunt: {from} → {to}',
-  risk_plan: 'Next Hunt: {stance}',
   unlimited: 'Unlimited',
 });

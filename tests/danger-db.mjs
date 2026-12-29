@@ -65,7 +65,7 @@ import { prepare } from '../tools/settle-cost.mjs';
 import { decodeStored } from '../src/core/hunt/world-state.js';
 import { DANGER, CLIMB, DEFAULT_RISK, DANGER_GROUNDS, DEPTH_LIMIT } from '../src/data/danger.js';
 import { HUNT_REPORT } from '../src/data/hunt-report.js';
-import { levelShareXp } from '../src/core/hunt/danger.js';
+import { levelShareXp, deepestStep } from '../src/core/hunt/danger.js';
 import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -93,6 +93,7 @@ const idem = () => crypto.randomUUID();
 const one = async (db, sql, params) => { const r = await db.query(sql, params); const row = r.rows[0]; return row ? row[Object.keys(row)[0]] : null; };
 
 /* The plan and the held steps, through the real verb, inside prepare's fixture transaction. */
+const LIMIT = 60;
 const planWith = (risk, held, talents) => async ({ db, uids, asUser, one: q, idem: id }) => {
   if (!talents) {
     await db.query('update public.player_state set talent_auto = false where user_id = any($1::uuid[]) and slot = 0', [uids]);
@@ -105,7 +106,8 @@ const planWith = (risk, held, talents) => async ({ db, uids, asUser, one: q, ide
   }
   if (risk) {
     await asUser(uids[0]);
-    const r = await q(db, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', [risk, id()]);
+    /* a hunt that can kill is one with a Depth Limit past the last safe Depth (3600-one-depth-rule.sql) */
+    const r = risk === 'bold' ? await q(db, 'select public.hr_hunt_depth_limit_set(0, $1, $2::uuid)', [LIMIT, id()]) : await q(db, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', [risk, id()]);
     if (!r || r.ok !== true) throw new Error('the stance was refused: ' + JSON.stringify(r).slice(0, 200));
   }
 };
@@ -227,7 +229,7 @@ async function fallsBothPaths(boot) {
   const problems = [];
   const DEEP = 760, START = DEEP - DANGER.startMargin;
   /* (lane/r10) a start held past the band's top plays AT the top (src/core/hunt/danger.js stepOn): the deepest step the four stood at */
-  const PLAYED = Math.min(START, DANGER_GROUNDS[MUSTER].topStep);
+  const PLAYED = Math.min(START, deepestStep({ id: MUSTER }, DEFAULT_RISK, null));
   const closed = await door((await boot()).db, 'fire', { heroes: 4, risk: null, held: [DEEP, DEEP, DEEP, DEEP], gear: GEAR_FALLS, talents: false, windows: 24, windowMs: 90000 });
   const viewed = await door((await boot()).db, 'viewed', { heroes: 4, risk: null, held: [DEEP, DEEP, DEEP, DEEP], gear: GEAR_FALLS, talents: false, windows: 49, windowMs: 45000 });
   for (const [name, r] of [['browser closed', closed], ['hunt viewed', viewed]]) if (Number(r.refusals) !== 0) problems.push('DZ-6 ' + name + ': ' + r.refusals + ' window(s) refused');
@@ -392,14 +394,17 @@ async function openAtTheApply(boot) {
   await prepare({ heroes: 1, windows: 1, hunt: MUSTER, door: 'fire', db, level: 60, anchorMs: ANCHOR, gear: GEAR, beforeEnter: planWith('bold', [HELD]) });
   const limit = () => one(db, 'select depth_limit from public.hunt_instances where hunt_id = $1', [MUSTER]);
   const apply = async (sql) => { if (sql) await db.query(sql); 
-    /* (its own check was written when the deepest limit was the one a hero starts with, 25; 2865 lets a hero set 35, so the file is read on that day's bounds) */
+    /* (its own check was written when the deepest limit was the one a hero starts with, 25; 2865 lets a hero set 35, so the file is read on that day's bounds; and
+       a plan's Risk was the player's own pick then, where 3600-one-depth-rule.sql makes it follow the limit) */
     const max = await one(db, 'select depth_limit_max from public.hr_danger_rules where id');
     await db.exec('update public.hr_danger_rules set depth_limit_max = depth_limit_start where id');
+    await db.exec('alter table public.hero_plans disable trigger hr_plan_risk_follows');
     await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', LIMIT_FILE), 'utf8'));
+    await db.exec('alter table public.hero_plans enable trigger hr_plan_risk_follows');
     await db.query('update public.hr_danger_rules set depth_limit_max = $1 where id', [max]);
     return limit(); };
   const froze = await limit(), kept = await apply(), old = await apply('update public.hunt_instances set depth_limit = null');
-  if (froze !== DEPTH_LIMIT.start || kept !== froze) problems.push('DZ-9 a Bold hunt froze a limit of ' + froze + ' and the file left it at ' + kept + ', want ' + DEPTH_LIMIT.start + ' both times');
+  if (froze !== LIMIT || kept !== froze) problems.push('DZ-9 a Bold hunt froze a limit of ' + froze + ' and the file left it at ' + kept + ', want ' + LIMIT + ' both times');
   if (old !== DEPTH_LIMIT.min) problems.push('DZ-9 a hunt open at the apply plays a limit of ' + old + ', want the top, ' + DEPTH_LIMIT.min);
   await db.query("update public.hunt_sessions set ended_at = now(), end_reason = 'left' where ended_at is null");
   const over = await apply('update public.hunt_instances set depth_limit = null');
@@ -440,9 +445,10 @@ async function depthAtTheEnd(boot) {
      780: with the late grounds' monster Health the four falls back 24, 41 and 59 s in and the first hero dies at 85, with no other fall by 110, so the window ends at 95. The leaver's four falls back 12, 26 and 47 s in, so its
      save is at 10. With a Tempering rank at 4 item Levels and the packs round their rooms (2026-12-27) the start is 800: falls 10 and 24 s in, the first hero dead at 37, the
      next fall at 57, so the window ends at 55. With the Cairn Wights hitting harder on Bold (src/data/ground-danger.js, 2026-12-28)
-     the hunt opens lower and falls 8, 33, 49 and 78 s in, the first hero dies at 99 and the next fall is at 110, so the window ends at 105. */
+     the hunt opens lower and falls 8, 33, 49 and 78 s in, the first hero dies at 99 and the next fall is at 110, so the window ends at 105. With the one Depth rule (2026-12-29)
+     nobody dies to Depth 25, so the hunt opens past it, under a Depth Limit of LIMIT: falls 6 and 19 s in, the first hero dead at 31, the next fall at 41: the window ends at 36. */
   const BARE = { weapon: 'practice_sword' }, OURS = [{ weapon: 'iron_sword' }, { ...BARE, shield: GEAR.shield }, BARE, BARE];
-  const LEAVE = 40, DIES = { risk: 'bold', held: four(800), talents: false, gear: (i) => OURS[i], seq: [at(5), at(105)] };
+  const LEAVE = 40, DIES = { risk: 'bold', held: four(930), talents: false, gear: (i) => OURS[i], seq: [at(5), at(36)] };
   for (const [which, name] of [['fire', 'browser closed'], ['viewed', 'hunt viewed']]) {
     await closeReplays();   // (a path's three replays at a time: ~450 MB each, below)
     const a = await play(which, { ...A, seq: [at(180), at(END + 10)], entered: runsOut(END) });
@@ -457,10 +463,10 @@ async function depthAtTheEnd(boot) {
       if (before.to === b.w.danger) problems.push('DZ-10 CONTROL ' + name + ': the hunt stood at ' + b.w.danger + ' at the leave and at the window\'s end alike');
       kept(name + ', a hero leaves between two falls', x, 'steady', before.to, b.steps.at(-2));
     }
-    /* a hero dies on Bold, after a fall in the same window, and the others hunt on */
+    /* a hero dies past the last safe Depth, after a fall in the same window, and the others hunt on: the stance stays (3602-hero-back.sql lowers the limit instead) */
     const c = await play(which, DIES);
     const dead = c.seats.filter((s) => s.why === 'died'), blow = dead.length ? (dead[0].falls || []).at(-1) : null;
-    if (dead.length !== 1 || c.seats.some((s) => s.why && s.why !== 'died') || !blow || blow.pm !== 0 || !c.w || c.w.danger !== blow.to || c.w.risk === 'bold') {
+    if (dead.length !== 1 || c.seats.some((s) => s.why && s.why !== 'died') || !blow || blow.pm !== 0 || !c.w || c.w.danger !== blow.to || c.w.risk !== 'bold') {
       problems.push('DZ-10 CONTROL ' + name + ': one hero was to die and the others hunt on from the drop: ' + JSON.stringify([c.seats.map((s) => s.why), blow, c.w && [c.w.risk, c.w.danger]])); continue; }
     kept(name + ', a death', dead[0], 'bold', blow.from, c.steps.at(-2));
     if (dead[0].died_step !== blow.from || Number(dead[0].died_ms) !== blow.at) problems.push('DZ-10 ' + name + ': the death at step ' + blow.from + ', ' + blow.at + ', is recorded as ' + dead[0].died_step + ', ' + dead[0].died_ms);
@@ -561,7 +567,9 @@ async function main() {
   }
   const boot = () => bootReplay();
   const problems = [];
-  for (const c of [bothPaths, aFour, byDefault, fallsBothPaths, longThenShort, firstHunt, openAtTheApply, depthAtTheEnd, fullParty]) { problems.push(...await c(boot)); await closeReplays(); }
+  /* --only NAME: that check alone, while it is being worked on (never the record run) */
+  const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
+  for (const c of [bothPaths, aFour, byDefault, fallsBothPaths, longThenShort, firstHunt, openAtTheApply, depthAtTheEnd, fullParty].filter((f) => !only || f.name === only)) { problems.push(...await c(boot)); await closeReplays(); }
   for (const p of problems) console.log('FAIL  ' + p);
   console.log(problems.length ? 'danger-db: ' + problems.length + ' FAILED' : 'danger-db: green (both paths, the section, the end stamp, a four from its lowest held step, the default stance, the falls both paths, a long window then a short one both paths, a first hunt at the floor both paths, a hunt open at the Depth Limit\'s apply, the depth a hunt ended at both paths, a full party from where it last stood together both paths)');
   process.exitCode = problems.length ? 1 : 0;

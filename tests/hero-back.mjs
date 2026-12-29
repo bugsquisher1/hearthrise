@@ -1,58 +1,60 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/hero-back.mjs — A HERO THAT FALLS ON BOLD COMES BACK AFTER 15 MINUTES, AND THE DEPTH LIMIT DROPS (Tyler 2026-12-28, "Yes, all three";
-//   supabase/migrations/3592-hero-back.sql, src/data/danger.js FALLEN, src/core/hunt/danger.js backOnPlan)
+// tests/hero-back.mjs — A HERO THAT FALLS COMES BACK AFTER 15 MINUTES, AND THE DEPTH LIMIT DROPS (Tyler 2026-12-28, "Yes, all three"; 12-29, one rule on every
+//   ground; supabase/migrations/3600-one-depth-rule.sql, 3602-hero-back.sql, src/data/danger.js FALLEN)
 //
 //   node tests/hero-back.mjs              the guard, on the replayed chain with the real engine
 //   node tests/hero-back.mjs --mutate     every planted fault turns its case red (--mutant=<part of a name>)
 //
-// ci-step: db-replay-14 | A fallen hero comes back - 15 minutes, the same Risk, a lower Depth Limit, both paths
+// ci-step: db-replay-14 | A fallen hero comes back - 15 minutes, a lower Depth Limit, both paths
 // ci-run: node tests/hero-back.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hero-back.mjs --mutate
-// mutant-anchors: none — every mutant is planted in the live function body read from the booted replay, or in the engine's own flag, in memory
+// mutant-anchors: none — every mutant is planted in the live function body read from the booted replay, in memory
 //
-// Four heroes in one party on Bold; a death is closed by the server's own close and read by the settle's own last step (hr_hunt_resume):
-//   HB-ONE    one falls: it waits, not a minute less; then stands in the same hunt again; the hunt's limit is 5 lower, the player's setting is not
-//   HB-ALL    all four fall: nobody goes before the last is due, then all four in one hunt, still planned on Bold, under the lowest limit
-//   HB-CALM   the whole party falls at the lowest limit: they come back planned on Steady
+// Four heroes in one party under a Depth Limit of 100; a death is closed by the server's own close and read by the settle's own last step (hr_hunt_resume):
+//   HB-PLAN   the plan's Risk follows its Depth Limit, whoever writes it, and a boss room plays its own pick, never the plan's
+//   HB-ONE    one falls: it waits, not a minute less; then stands in the same hunt again; the hunt's limit is 5 under the Depth it fell at, the player's setting is not
+//   HB-FLOOR  the limit never goes under the last safe Depth, and a hero of the same fall, closed later, does not lower it twice
+//   HB-ALL    all four fall: nobody goes before the last is due, then all four in one hunt under the lowest limit, and the player's setting stays
 //   HB-OVER   the others went home alive: the hunt is over, and the hero stays as after any hunt
-//   HB-AGAIN  a hunt opened on Bold and left on Steady by a fall brings nobody back again, but for the rest of a fall that began on Bold
-//   HB-NOT    on Steady, with Everyone Returns set, or told to leave: a death is what it was
+//   HB-NOT    with Everyone Returns set, or told to leave: a death is what it was
 //   HB-MOVED  the player started another hunt first, or took the hero out of the party: nothing is started for it
-//   HB-TWO    two fall and one is back first: the hunt plays Bold again once the other is kept in town, and not after a later death
-//   HB-HAND   the player sends the hero back before the time is up: nothing is started twice, and the hunt plays Bold again once nobody else is on the way
+//   HB-HAND   the player sends the hero back before the time is up: nothing is started twice
 //   HB-STAY   the player's own press keeps the hero in town, once, and answers with the hero as it stands
 //   HB-SEAT   a hero on its way back keeps its seat beside strangers; one that stays does not
-//   HB-PATHS  BOTH PATHS, a real death: the three left hunt on Steady; the hero comes back and the hunt plays Bold again (browser closed, hunt viewed)
+//   HB-LEAD   a lead passed on takes nobody deeper than the leader who was away had set
+//   HB-WAY    the way back, in its order: the older catalogue leaves every ceiling whole and brings nobody back
+//   HB-PATHS  BOTH PATHS, a real death past Depth 25: the three left hunt on under the lower limit; the hero comes back and the four stand together, no deeper than it
 // Exit: 0 green · 1 a red case or an escaped mutant · 2 a harness problem.
 // ════════════════════════════════════════════════════════════════════════
+import { readFileSync } from 'node:fs';
 import { isMain } from './_is-main.mjs';
 import { bootReplay, closeReplays } from './schema-replay.mjs';
 import { prepare } from '../tools/settle-cost.mjs';
 import { decodeStored } from '../src/core/hunt/world-state.js';
-import { FALLEN, DEPTH_LIMIT } from '../src/data/danger.js';
+import { FALLEN, DEPTH_LIMIT, DEEP, DEPTHS, DANGER_GROUNDS } from '../src/data/danger.js';
 
-const GROUND = 'muster_barrows', ANCHOR = Date.UTC(2026, 10, 1, 12, 0, 0), SWING_MS = 2000;
+const GROUND = 'muster_barrows', DEEPEST = DEPTH_LIMIT.max, FELL = 38, TOP = DANGER_GROUNDS.muster_barrows.topStep, stepAt = (d) => TOP + DEEP.stepsPerDepth * (d - DEPTHS), ANCHOR = Date.UTC(2026, 10, 1, 12, 0, 0), SWING_MS = 2000;
 const idem = () => crypto.randomUUID();
 const rows = async (db, sql, p) => (await db.query(sql, p)).rows;
 const one = async (db, sql, p) => { const r = await rows(db, sql, p); return r[0] ? Object.values(r[0])[0] : null; };
-const plan = (risk, held) => async ({ db, uids, asUser, one: q, idem: id }) => {
+const plan = (limit, held) => async ({ db, uids, asUser, one: q, idem: id }) => {
   await db.query('update public.player_state set talent_auto = false where user_id = any ($1::uuid[]) and slot = 0', [uids]);
   await db.query('delete from public.hero_talents where user_id = any ($1::uuid[]) and slot = 0', [uids]);
   for (const u of uids) await db.query('insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) values ($1, 0, $2, 0, $3) on conflict (user_id, slot, hunt_id) do update set danger_held = excluded.danger_held', [u, GROUND, held]);
   await asUser(uids[0]);
-  const r = await q(db, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', [risk, id()]);
-  if (!r || r.ok !== true) throw new Error('the Risk was refused: ' + JSON.stringify(r));
+  const r = await q(db, 'select public.hr_hunt_depth_limit_set(0, $1, $2::uuid)', [limit, id()]);
+  if (!r || r.ok !== true) throw new Error('the Depth Limit was refused: ' + JSON.stringify(r));
 };
-const seats = (db) => rows(db, `select h.id, h.user_id as u, h.instance_id as inst, h.seat, h.ended_at is null as open, h.end_reason as why, h.after_done as done, h.unit_id, h.risk_end from public.hunt_sessions h
+const seats = (db) => rows(db, `select h.id, h.user_id as u, h.instance_id as inst, h.seat, h.ended_at is null as open, h.end_reason as why, h.after_done as done, h.unit_id, h.danger_end as at from public.hunt_sessions h
   where h.hunt_id = $1 and not exists (select 1 from public.hunt_sessions n where n.user_id = h.user_id and n.slot = h.slot and n.entered_at > h.entered_at) order by h.seat`, [GROUND]);
 const hunt = async (db, inst) => (await rows(db, 'select risk, danger, depth_limit as "limit" from public.hunt_instances where id = $1', [inst]))[0];
-const plans = async (db) => (await rows(db, 'select risk from public.hero_plans where risk is not null order by user_id')).map((r) => r.risk).join();
+const plans = async (db) => (await rows(db, "select risk || ' ' || coalesce(depth_limit, 0) as r from public.hero_plans where risk is not null order by user_id")).map((r) => r.r).join();
 const sweep = (db) => db.query('select public.hr_hunt_after_sweep(50)');
 /* a hero falls (or leaves) now, by the server's own close, and the settle's last step reads the end */
-async function ends(db, s, why = 'died', risk = null) {
+async function ends(db, s, why = 'died', depth = FELL) {
   await db.query('select public.hr_hunt_close($1, $2, now(), true)', [s.id, why]);
-  if (risk) await db.query('update public.hunt_sessions set risk_end = $2 where id = $1', [s.id, risk]);   // the Risk the fight was on as it fell
+  await db.query('update public.hunt_sessions set danger_end = $2 where id = $1', [s.id, stepAt(depth)]);   // the step the fight was on as it fell
   await db.query('select public.hr_hunt_resume($1, 0, $2, $3, 0)', [s.u, s.id, why]);
 }
 /* the wait has `secs` left to run (under 0: it is over) */
@@ -69,45 +71,68 @@ async function enter(db, s) {
   if (!r || r.ok !== true) throw new Error('HARNESS the player\'s own Start: ' + JSON.stringify(r));
 }
 
+const file = (n) => readFileSync(new URL('../supabase/migrations/' + n, import.meta.url), 'utf8');
+/* what a kill may pay `past` Depths under the ground's top */
+const most = async (db, s, past) => {
+  await db.query("select set_config('hr.danger_window', $1, true)", [JSON.stringify({ instance: s.inst, step: 0, top: 0, hi: TOP + past * DEEP.stepsPerDepth })]);
+  const b = await one(db, 'select public.hr_danger_bound($1, $2, 0, 1000)', [s.inst, s.u]);
+  await db.query("select set_config('hr.danger_window', '', true)");
+  return b;
+};
+
 async function rules(db) {
-  const bad = [], start = DEPTH_LIMIT.start, less = start - FALLEN.limitDrop;
+  const bad = [], start = DEPTH_LIMIT.start, less = FELL - FALLEN.limitDrop;
+  await inTx(db, async (s) => {
+    const u = s[0].u, read = async () => (await rows(db, 'select risk, depth_limit as "limit" from public.hero_plans where user_id = $1 and slot = 0', [u]))[0];
+    const is = async (what, risk, limit) => { const p = await read(); if (p.risk !== risk || p.limit !== limit) bad.push('HB-PLAN ' + what + ' leaves ' + JSON.stringify(p) + ', want ' + risk + ' under ' + limit); };
+    const set = (sql, p) => asUser(db, u, sql, [...p, idem()]), room = await one(db, 'select hunt_id from public.hr_boss_calls order by hunt_id limit 1');
+    await is('a limit past the last safe Depth', 'bold', DEEPEST);
+    if (await one(db, 'select public.hr_room_risk_of($1, 0, $2)', [u, room]) !== 'steady') bad.push('HB-PLAN a boss room follows the hunting plan');
+    await set('select public.hr_hunt_depth_limit_set(0, $1, $2::uuid)', [start]); await is('the last safe Depth', 'steady', start);
+    await set('select public.hr_hunt_risk_set(0, $1, $2::uuid)', ['bold']); await is('Bold from an old page', 'steady', start);
+    await set('select public.hr_hunt_depth_limit_set(0, $1, $2::uuid)', [start + 1]); await is('one Depth more', 'bold', start + 1);
+    await set('select public.hr_hunt_risk_set(0, $1, $2::uuid)', ['careful']); await is('Careful from an old page', 'steady', null);
+    await set('select public.hr_hunt_depth_limit_set(0, $1, $2::uuid)', [40]);
+    const said = await set('select public.hr_hunt_risk_set(0, $1, $2::uuid)', ['bold']); await is('Bold from an old page past the last safe Depth', 'bold', 40);
+    const safer = await set('select public.hr_hunt_risk_set(0, $1, $2::uuid)', ['steady']);
+    if (said.risk !== 'bold' || safer.risk !== 'steady') bad.push('HB-PLAN an old page is told ' + said.risk + ' and ' + safer.risk);
+    const kept = await one(db, 'select public.hr_party_hunt_risk($1)', [s[0].inst]);
+    await db.query('update public.hunt_instances set depth_limit = $2 where id = $1', [s[0].inst, start]);
+    const safe = await one(db, 'select public.hr_party_hunt_risk($1)', [s[0].inst]);
+    if (kept !== 'bold' || safe !== 'steady') bad.push('HB-PLAN a friend is told ' + kept + ' of a hunt past Depth ' + start + ' and ' + safe + ' of one to it');
+  });
   await inTx(db, async (s) => {
     await ends(db, s[1]);
     const d = (await seats(db))[1].done, secs = Number(await one(db, 'select extract(epoch from (after_done->>\'at\')::timestamptz - ended_at) from public.hunt_sessions where id = $1', [s[1].id]));
     if (!d || d.state !== 'back' || secs !== FALLEN.backS) bad.push('HB-ONE the fallen hero reads ' + JSON.stringify(d) + ', ' + secs + ' s on');
     if ((await hunt(db, s[0].inst)).limit !== less) bad.push('HB-ONE the hunt\'s Depth Limit is ' + (await hunt(db, s[0].inst)).limit + ', want ' + less);
-    if (await one(db, 'select max(depth_limit) from public.hero_plans') !== null) bad.push('HB-ONE the player\'s own setting moved');
+    if (await one(db, 'select max(depth_limit) from public.hero_plans') !== DEEPEST) bad.push('HB-ONE the player\'s own setting moved');
     await wait(db, s[1], 5); await sweep(db);
     if ((await seats(db))[1].open) bad.push('HB-ONE it went before its time');
     await wait(db, s[1], -5); await sweep(db);
     const back = (await seats(db))[1], done = await one(db, 'select after_done from public.hunt_sessions where id = $1', [s[1].id]);
     if (!back.open || back.inst !== s[1].inst || back.id === s[1].id) bad.push('HB-ONE it is not back in its hunt: ' + JSON.stringify(back));
     if (!done || done.state !== 'returned' || done.session !== back.id) bad.push('HB-ONE the hunt it fell from reads ' + JSON.stringify(done));
-    if (await one(db, 'select public.hr_hunt_back_on($1, 0, $2, $3)', [back.u, back.id, back.inst]) !== true) bad.push('HB-ONE the hunt is not told to play its own Risk again');
     const n = await one(db, 'select count(*)::int from public.hunt_sessions'); await sweep(db);
     if (await one(db, 'select count(*)::int from public.hunt_sessions') !== n) bad.push('HB-ONE a second look started another hunt');
     const log = await one(db, "select count(*)::int from public.player_ledger where intent = 'hero_back' and meta->>'hunt_session' = $1", [s[1].id]);
     if (log !== 1) bad.push('HB-ONE ' + log + ' journal rows, want 1');
   });
   await inTx(db, async (s) => {
+    const fall = async (i, depth, want, what) => { await ends(db, s[i], 'died', depth); const d = (await seats(db))[i].done, l = (await hunt(db, s[0].inst)).limit; if (!d || d.state !== 'back' || d.limit !== want || l !== want) bad.push('HB-FLOOR ' + what + ' leaves the hunt under ' + l + ' and reads ' + JSON.stringify(d) + ', want ' + want); };
+    await fall(1, 38, 33, 'a fall at 38'); await fall(2, 38, 33, 'a second of the same fall'); await fall(3, 27, start, 'a fall at 27');
+  });
+  await inTx(db, async (s) => {
     for (const x of s) await ends(db, x);
-    if ((await plans(db)) !== 'bold') bad.push('HB-ALL the party is coming back and its plan reads ' + await plans(db));
+    if ((await plans(db)) !== 'bold ' + DEEPEST) bad.push('HB-ALL the party is coming back and its plan reads ' + await plans(db));
     for (const x of s.slice(0, 3)) await wait(db, x, -60);
     await sweep(db);
     if ((await seats(db)).some((x) => x.open)) bad.push('HB-ALL some went before the last was due');
     await wait(db, s[3], -5); await sweep(db);
-    const now = await seats(db), h = await hunt(db, s[0].inst), deep = await one(db, "select public.hr_danger_deepest($1, 'bold', $2)", [GROUND, DEPTH_LIMIT.min]);
+    const now = await seats(db), h = await hunt(db, s[0].inst), deep = stepAt(less);
     if (!now.every((x) => x.open && x.inst === s[0].inst)) bad.push('HB-ALL they are not in one hunt again: ' + JSON.stringify(now.map((x) => [x.open, x.done])));
-    if (h.risk !== 'bold' || h.limit !== DEPTH_LIMIT.min || h.danger > deep) bad.push('HB-ALL the hunt opened again on ' + JSON.stringify(h) + ', want Bold at Depth Limit ' + DEPTH_LIMIT.min);
-  });
-  await inTx(db, async (s) => {
-    await db.query('update public.hunt_instances set depth_limit = $2 where id = $1', [s[0].inst, DEPTH_LIMIT.min]);
-    for (const x of s) await ends(db, x);
-    if ((await plans(db)) !== 'steady') bad.push('HB-CALM a party that fell at the lowest limit plans ' + await plans(db));
-    for (const x of s) await wait(db, x, -5);
-    await sweep(db);
-    const now = await seats(db), h = await hunt(db, s[0].inst);
-    if (!now.every((x) => x.open) || h.risk !== 'steady') bad.push('HB-CALM it came back as ' + JSON.stringify([now.map((x) => x.open), h]));
+    if (h.risk !== 'bold' || h.limit !== less || h.danger > deep) bad.push('HB-ALL the hunt opened again on ' + JSON.stringify(h) + ', want Depth Limit ' + less);
+    if ((await plans(db)) !== 'bold ' + DEEPEST) bad.push('HB-ALL the player\'s own setting moved to ' + await plans(db));
   });
   await inTx(db, async (s) => {
     await ends(db, s[0]);
@@ -117,38 +142,13 @@ async function rules(db) {
     const x = (await seats(db))[0];
     if (x.open || x.done.state === 'back' || x.done.back !== 'over') bad.push('HB-OVER the party went home and its fallen hero reads ' + JSON.stringify(x));
   });
-  /* the hunt keeps the Risk it was opened on: what counts is the Risk it plays as the hero falls */
-  await inTx(db, async (s) => {
-    await ends(db, s[1], 'died', 'steady');
-    const x = (await seats(db))[1], h = await hunt(db, s[0].inst);
-    if (h.risk !== 'bold') bad.push('HB-AGAIN CONTROL: the hunt itself was to read bold');
-    if (!x.done || x.done.state === 'back' || h.limit !== start) bad.push('HB-AGAIN a hunt left on Steady brings its dead back all night: ' + JSON.stringify([x.done, h]));
-  });
-  /* one save, closed by slot: the hero that fell on Steady is closed before the one that fell first, on Bold */
-  await inTx(db, async (s) => {
-    const save = (inst) => db.query("select set_config('hr.danger_window', $1, true)", [JSON.stringify({ instance: inst, ends: { [s[1].id]: { risk: 'steady', step: 0 }, [s[2].id]: { risk: 'bold', step: 0 } } })]);
-    await save(s[0].inst);
-    await ends(db, s[1], 'died', 'steady'); await ends(db, s[2], 'died', 'bold');
-    const both = await seats(db);
-    if (![both[1], both[2]].every((x) => x.done && x.done.state === 'back')) bad.push('HB-AGAIN one save of two deaths, the later one closed first, brings back ' + JSON.stringify(both.map((x) => x.done && x.done.state)));
-  });
-  await inTx(db, async (s) => {
-    await ends(db, s[1], 'died', 'bold'); await ends(db, s[2], 'died', 'steady');
-    const both = await seats(db);
-    if (![both[1], both[2]].every((x) => x.done && x.done.state === 'back')) bad.push('HB-AGAIN one fall of two heroes brings back ' + JSON.stringify(both.map((x) => x.done && x.done.state)));
-    await db.query("update public.hunt_sessions set after_done = '{\"state\": \"waited\"}' where id = $1", [s[1].id]);
-    await ends(db, s[3], 'died', 'steady');
-    const last = (await seats(db))[3];
-    if (!last.done || last.done.state === 'back') bad.push('HB-AGAIN a hero that fell on Steady holds the door open for the next: ' + JSON.stringify(last.done));
-  });
-  for (const [what, sql] of [['on Steady', "update public.hunt_instances set risk = 'steady' where id = $1"],
-    ['told to leave', 'update public.hunt_sessions set leave_at = now() where instance_id = $1'],
+  for (const [what, sql] of [['told to leave', 'update public.hunt_sessions set leave_at = now() where instance_id = $1'],
     ['Everyone Returns', 'update public.player_state set party_fall_together = true where (user_id, slot) = (select leader_user, leader_slot from public.hunt_parties where id = $1)']]) {
     await inTx(db, async (s) => {
       await db.query(sql, [s[0].inst]);
       await ends(db, s[1]);
       const x = (await seats(db))[1], h = await hunt(db, s[0].inst);
-      if (!x.done || x.done.state === 'back' || h.limit !== start) bad.push('HB-NOT ' + what + ': ' + JSON.stringify([x.done, h]));
+      if (!x.done || x.done.state === 'back' || h.limit !== DEEPEST) bad.push('HB-NOT ' + what + ': ' + JSON.stringify([x.done, h]));
     });
   }
   await inTx(db, async (s) => {
@@ -164,34 +164,11 @@ async function rules(db) {
     if (await one(db, 'select count(*)::int from public.hunt_sessions') !== n || why[0].why !== 'moved_on' || why[1].back !== 'party_moved') bad.push('HB-MOVED the two read ' + JSON.stringify(why));
   });
   await inTx(db, async (s) => {
-    await ends(db, s[1]); await ends(db, s[2]);
-    await enter(db, s[1]);
-    const on = async () => { const x = (await seats(db))[1]; return one(db, 'select public.hr_hunt_back_on($1, 0, $2, $3)', [x.u, x.id, x.inst]); };
-    if (await on() !== false) bad.push('HB-HAND the hunt plays Bold again with another hero still on the way');
-    await db.query("update public.hunt_sessions set after_done = '{\"state\": \"waited\"}' where id = $1", [s[2].id]);
-    if (await on() !== true) bad.push('HB-HAND a hero its player sent back does not set the Risk');
-    /* (another falls after it walked in, before its own 15 minutes are up, and is kept in town) */
-    await db.query("update public.hunt_sessions set ended_at = now() + interval '1 minute' where id = $1", [s[2].id]);
-    if (await on() !== false) bad.push('HB-HAND a death after it walked in is undone');
-    await db.query('update public.hunt_sessions set ended_at = now() where id = $1', [s[2].id]);
-    await wait(db, s[1], -5);
+    await ends(db, s[1]);
+    await enter(db, s[1]); await wait(db, s[1], -5);
     const n = await one(db, 'select count(*)::int from public.hunt_sessions'); await sweep(db);
     const d = await one(db, 'select after_done from public.hunt_sessions where id = $1', [s[1].id]);
-    if (await one(db, 'select count(*)::int from public.hunt_sessions') !== n || d.state !== 'returned' || d.why !== 'by_hand' || await on() !== true) bad.push('HB-HAND the hero sent back by hand reads ' + JSON.stringify(d));
-  });
-  await inTx(db, async (s) => {
-    await ends(db, s[1]); await ends(db, s[2]);
-    await wait(db, s[1], -5); await sweep(db);
-    const x = (await seats(db))[1], told = () => one(db, "select (m->>'back')::boolean from jsonb_array_elements(public.hr_hunt_instance_read($1, 0)->'members') m where m->>'user' = $1::uuid::text", [x.u]);
-    /* (it stands in the hunt already) */
-    await db.query('update public.hunt_sessions set unit_id = 9 where id = $1', [x.id]);
-    if (!x.open || await told() !== false) bad.push('HB-TWO the hunt plays Bold again with the other still on the way');
-    const r = await asUser(db, s[2].u, 'select public.hr_hunt_back_cancel(0, $1::uuid)', [idem()]);
-    if (!r || r.ok !== true) bad.push('HB-TWO CONTROL: Stay in Town answered ' + JSON.stringify(r).slice(0, 200));
-    if (await told() !== true) bad.push('HB-TWO the other stays in town and the hunt is left on Steady');
-    await ends(db, s[3]);
-    await db.query("update public.hunt_sessions set ended_at = now() + interval '1 minute', after_done = '{\"state\": \"waited\"}' where id = $1", [s[3].id]);
-    if (await told() !== false) bad.push('HB-TWO a later death is undone by an earlier return');
+    if (await one(db, 'select count(*)::int from public.hunt_sessions') !== n || d.state !== 'returned' || d.why !== 'by_hand') bad.push('HB-HAND the hero sent back by hand reads ' + JSON.stringify(d));
   });
   await inTx(db, async (s) => {
     await ends(db, s[1]);
@@ -217,72 +194,87 @@ async function rules(db) {
     await db.query('select public.hr_hunt_party_sweep(200)');
     if (await seated()) bad.push('HB-SEAT CONTROL: a hero that stays kept its seat, so the case proves nothing');
   });
+  /* the lead passes in town, from a leader who is away to a friend with another limit */
+  for (const [had, own, want] of [[start + 1, DEEPEST, start + 1], [DEEPEST, start, start], [null, DEEPEST, start]]) await inTx(db, async (s) => {
+    const party = await one(db, 'select party_id from public.hunt_party_members where user_id = $1', [s[0].u]);
+    for (const x of s) await db.query('select public.hr_hunt_close($1, $2, now(), true)', [x.id, 'left']);
+    await db.query('insert into public.friend_links (user_lo, user_hi) values (least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid)) on conflict do nothing', [s[0].u, s[1].u]);
+    await db.query("update public.hunt_party_members set joined_at = now() - interval '10 hours' where party_id = $1 and user_id = $2", [party, s[0].u]);
+    await db.query('delete from public.social_presence where user_id = $1', [s[0].u]);
+    for (const [u, limit] of [[s[0].u, had], [s[1].u, own]]) await db.query('insert into public.hero_plans (user_id, slot, depth_limit) values ($1, 0, $2) on conflict (user_id, slot) do update set depth_limit = excluded.depth_limit', [u, limit]);
+    const passed = await one(db, 'select public.hr_party_lead_pass($1, public.hr_party_away_after(), $2, 0)', [party, s[1].u]), got = await one(db, 'select depth_limit from public.hero_plans where user_id = $1 and slot = 0', [s[1].u]);
+    if (!passed) bad.push('HB-LEAD CONTROL: the lead did not pass');
+    else if (got !== want) bad.push('HB-LEAD a lead from ' + had + ' to ' + own + ' plays ' + got + ', want ' + want);
+  });
+  /* THE WAY BACK (3602's REVERSIBILITY note): the older catalogue, then the older engine, then its buffs' catalogue, then the trigger */
+  await inTx(db, async (s) => {
+    const deep = await most(db, s[0], DEEPEST - DEPTHS), top = await most(db, s[0], 15);
+    if (!(deep.level_xp_max > top.level_xp_max && deep.coin_pm > top.coin_pm)) bad.push('HB-WAY CONTROL: Depth ' + DEEPEST + ' may pay no more than 35');
+    const whole = async (when) => { for (const past of [0, 15, DEEPEST - DEPTHS]) { const b = await most(db, s[0], past); if (!(b.level_xp_max > 0) || !(b.coin_pm > 0)) bad.push('HB-WAY ' + when + ' the most a kill may pay ' + past + ' Depths past the top is ' + JSON.stringify(b)); } };
+    try {
+      await db.exec(file('3232-party-start-danger-catalogue.generated.sql')); await whole('after the older catalogue');
+      await ends(db, s[1]);
+      if ((await seats(db))[1].done && (await seats(db))[1].done.state === 'back') bad.push('HB-WAY a hero comes back under the older catalogue');
+      await db.exec(file('3310-item-buffs-catalogue.generated.sql')); await whole('after 3310');
+      await db.exec('drop trigger hr_plan_risk_follows on public.hero_plans');
+      await asUser(db, s[0].u, "select public.hr_hunt_risk_set(0, 'careful', $1::uuid)", [idem()]);
+      if (await one(db, 'select risk from public.hero_plans where user_id = $1 and slot = 0', [s[0].u]) !== 'careful') bad.push('HB-WAY a Risk is no longer the player\'s pick once the trigger is gone');
+    } catch (e) { bad.push('HB-WAY THREW ' + e.message); }
+  });
   return bad;
 }
 
-/* A REAL DEATH, both doors. Nobody wears armor and no Talents are learned (tests/danger-db.mjs DZ-10's four): the first hero dies on Bold and the others hunt on. */
+/* A REAL DEATH, both doors. Nobody wears armor and no Talents are learned (tests/danger-db.mjs DZ-10's four): the first hero dies past Depth 25 and the others hunt on. */
 const BARE = { weapon: 'practice_sword' }, OURS = [{ weapon: 'iron_sword' }, { ...BARE, shield: 'coppercap_shield' }, BARE, BARE];
 async function paths(db, door) {
   const bad = [], so = { minWindowMs: 0, quiet: true }, at = (s) => s * 1000 / SWING_MS - 1, LAST = 240;
-  const run = await prepare({ heroes: 4, windows: at(LAST), windowMs: SWING_MS, hunt: GROUND, door, still: true, db, level: 60, anchorMs: ANCHOR, gear: (i) => OURS[i], beforeEnter: plan('bold', 800) });
+  const run = await prepare({ heroes: 4, windows: at(LAST), windowMs: SWING_MS, hunt: GROUND, door, still: true, db, level: 60, anchorMs: ANCHOR, gear: (i) => OURS[i], beforeEnter: plan(DEEPEST, stepAt(45)) });
   const world = async () => { const t = await one(db, 'select world::text from public.hunt_instances'); return t ? decodeStored(JSON.parse(t)) : null; };
   await run.warm(so);
   let t = 10, dead = null;
   for (; t <= 200 && !dead; t += 10) { await run.step(at(t), so); dead = (await seats(db)).find((x) => x.why === 'died') || null; }
   const w0 = await world(), before = await seats(db), limit0 = (await hunt(db, before[0].inst)).limit;
-  if (!dead || before.filter((x) => x.open).length !== 3 || !w0 || w0.risk !== 'steady') return ['HB-PATHS ' + door + ' CONTROL: one was to fall and three hunt on Steady: ' + JSON.stringify([before.map((x) => [x.open, x.why]), w0 && w0.risk])];
-  if (!dead.done || dead.done.state !== 'back' || limit0 !== DEPTH_LIMIT.start - FALLEN.limitDrop) bad.push('HB-PATHS ' + door + ': the settle left ' + JSON.stringify([dead.done, limit0]));
+  if (!dead || before.filter((x) => x.open).length !== 3 || !w0) return ['HB-PATHS ' + door + ' CONTROL: one was to fall and three hunt on: ' + JSON.stringify([before.map((x) => [x.open, x.why]), w0 && w0.step])];
+  const fell = DEPTHS + Math.round((dead.at - TOP) / DEEP.stepsPerDepth), low = Math.max(DEPTH_LIMIT.start, fell - FALLEN.limitDrop);
+  if (fell <= DEPTH_LIMIT.start) bad.push('HB-PATHS ' + door + ': a hero died at Depth ' + fell);
+  if (!dead.done || dead.done.state !== 'back' || limit0 !== low || w0.risk !== 'bold') bad.push('HB-PATHS ' + door + ': a fall at Depth ' + fell + ' left ' + JSON.stringify([dead.done, limit0, w0.risk]));
   /* the hunt stands on a day of its own, so the wait and the walk are set to its clock */
   await wait(db, dead, -5); await sweep(db);
   const back = (await seats(db)).find((x) => x.u === dead.u);
   if (!back.open) return [...bad, 'HB-PATHS ' + door + ': it did not come back: ' + JSON.stringify(back)];
   await db.query('update public.hunt_sessions h set entered_at = i.next_swing_at - interval \'1 second\', hunt_from = i.next_swing_at, settled_to = i.next_swing_at, next_swing_at = i.next_swing_at from public.hunt_instances i where i.id = h.instance_id and h.id = $1', [back.id]);
   await db.query('update public.player_state p set stamina_at = i.next_swing_at from public.hunt_instances i where i.id = $2 and p.user_id = $1 and p.slot = 0', [back.u, back.inst]);
-  /* it stands up while another is still on the way (`calm` holds the Risk as that would), and the hunt plays Bold once that is settled */
-  const calm = (on) => db.query("update public.hunt_sessions set after_done = after_done || jsonb_build_object('calm', $2::boolean) where id = $1", [dead.id, on]);
-  await calm(true); await run.step(at(t + 4), so);
-  const held = await world();
-  if (!held || held.risk !== 'steady' || !(await seats(db)).find((x) => x.u === dead.u).unit_id) bad.push('HB-PATHS ' + door + ' CONTROL: it was to stand in a hunt still on Steady: ' + (held && held.risk));
-  if (dead.risk_end !== 'bold') bad.push('HB-PATHS ' + door + ': it fell on Bold and its row reads ' + dead.risk_end);
-  await db.query('begin');
-  try {
-    await ends(db, (await seats(db)).find((x) => x.u === dead.u));
-    const twice = (await seats(db)).find((x) => x.u === dead.u);
-    if (twice.risk_end !== 'steady' || !twice.done || twice.done.state === 'back') bad.push('HB-AGAIN ' + door + ': it falls again in the hunt left on Steady and reads ' + JSON.stringify([twice.risk_end, twice.done]));
-  } finally { await db.query('rollback'); }
-  await calm(false); await run.step(at(t + 8), so);
+  await run.step(at(t + 8), so);
   const w1 = await world(), after = await seats(db);
-  if (!w1 || w1.risk !== 'bold') bad.push('HB-PATHS ' + door + ': the hero is back and the hunt still plays ' + (w1 && w1.risk));
+  if (!w1 || w1.step > stepAt(low)) bad.push('HB-PATHS ' + door + ': the hero is back and the hunt stands at step ' + (w1 && w1.step) + ', past Depth ' + low);
   if (!after.every((x) => x.open) || after.find((x) => x.u === dead.u).unit_id === null) bad.push('HB-PATHS ' + door + ': the four do not stand together: ' + JSON.stringify(after.map((x) => [x.open, x.unit_id])));
   return bad;
 }
 
 const MUTANTS = [
+  { name: 'the limit drops under the last safe Depth', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: 'greatest(r.depth_limit_start, v_fell - r.back_drop)', repl: 'v_fell - r.back_drop', want: /^HB-FLOOR a fall at 27/ },
+  { name: 'the limit drops from the limit, not from where the hero fell', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: 'v_fell - r.back_drop', repl: 'v_limit - r.back_drop', want: /^HB-FLOOR a fall at 38/ },
+  { name: 'the Risk does not follow the limit', fn: 'public.hr_plan_risk_follows()', find: 'if coalesce(new.depth_limit, r.depth_limit_start) > r.depth_limit_start then', repl: 'if false then', want: /^HB-PLAN one Depth more/ },
+  { name: 'an old page sets Bold on a safe limit', fn: 'public.hr_plan_risk_follows()', find: 'elsif new.risk is not null then new.risk := r.default_risk; end if;', repl: 'end if;', want: /^HB-PLAN Bold from an old page/ },
+  { name: 'an old page sets Careful and the danger stays', fn: 'public.hr_plan_risk_follows()', find: 'then new.depth_limit := null; end if;', repl: 'then null; end if;', want: /^HB-PLAN Careful from/ },
+  { name: 'an old page\'s Bold puts a deep limit back', fn: 'public.hr_hunt_risk_set(integer,text,uuid)', find: 'set risk = v_risk ', repl: 'set risk = excluded.risk ', want: /^HB-PLAN Bold from an old page past/ },
+  { name: 'a passed lead takes the party to its new leader\'s limit', fn: 'public.hr_party_lead_pass(uuid,interval,uuid,integer)', find: 'coalesce(hp.depth_limit, f.std) > f.lim', repl: 'false', want: /^HB-LEAD a lead from/ },
+  { name: 'an older catalogue leaves no ceiling', fn: 'public.hr_danger_bound(uuid,uuid,integer,bigint)', find: 'coalesce(v_r.deep_more_coin_ppm, 0)', repl: 'v_r.deep_more_coin_ppm', want: /^HB-WAY after/ },
+  { name: 'a boss room follows the hunting plan', fn: 'public.hr_room_risk_of(uuid,integer,text)', find: 'select r.default_risk into v_risk from public.hr_danger_rules r where r.id;', repl: 'select hp.risk into v_risk from public.hero_plans hp where hp.user_id = p_user and hp.slot = p_slot;', want: /^HB-PLAN a boss room/ },
+  { name: 'a friend is warned of a hunt nobody can die on', fn: 'public.hr_party_hunt_risk(uuid)', find: '<= r.depth_limit_start', repl: '< 0', want: /^HB-PLAN a friend is told/ },
   { name: 'a hero is back at once', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: "'at', v_s.ended_at + make_interval(secs => r.back_s)", repl: "'at', v_s.ended_at", want: /^HB-ONE the fallen hero/ },
   { name: 'the limit never drops', fn: 'public.hr_hunt_resume(uuid,integer,uuid,text,bigint)', find: "set depth_limit = (v_done->>'limit')::int", repl: 'set depth_limit = i.depth_limit', want: /^HB-ONE the hunt's Depth Limit/ },
   { name: 'a death brings nobody back', fn: 'public.hr_hunt_resume(uuid,integer,uuid,text,bigint)', find: "if p_end = 'died' then", repl: 'if false then', want: /^HB-ONE/ },
   { name: 'the return looks at no clock', fn: 'public.hr_hunt_after_sweep(integer)', find: " and (s.after_done->>'at')::timestamptz <= now()", repl: '', also: ['public.hr_hunt_back_press(uuid)', " and (h.after_done->>'at')::timestamptz <= now()", ''], want: /^HB-ONE it went before/ },
   { name: 'the fallen party goes one by one', fn: 'public.hr_hunt_back_press(uuid)', find: " and (h.after_done->>'at')::timestamptz > now()) then return 0", repl: ' and false) then return 0', want: /^HB-ALL some went/ },
-  { name: 'a fallen party plans Steady though it is coming back', fn: 'public.hr_steady_after_wipe()', find: "->>'calm')::boolean = false then", repl: "->>'calm')::boolean = false and false then", want: /^HB-ALL the party is coming back/ },
   { name: 'a party back in its hunt plays the full limit again', fn: 'public.hr_hunt_back_press(uuid)', find: 'set depth_limit = v_limit,', repl: 'set depth_limit = i.depth_limit,', want: /^HB-ALL the hunt opened/ },
-  { name: 'a party falls on Bold at the lowest limit all night', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: "'calm', v_calm", repl: "'calm', false", want: /^HB-CALM/ },
   { name: 'a hero goes back to a hunt its party ended', fn: 'public.hr_hunt_back_press(uuid)', find: "h.end_reason <> 'died'", repl: 'false', want: /^HB-OVER/ },
-  { name: 'a hunt left on Steady brings its dead back all night', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: 'st.risk = v_s.risk_end and st.break_off', repl: 'false', want: /^HB-AGAIN a hunt left/ },
-  { name: 'the rest of one fall stay in town', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: "o.id <> v_s.id and (o.after_done->>'state') = 'back' and not st.break_off", repl: 'false', want: /^HB-AGAIN one fall/ },
-  { name: 'the order a save closes its heroes in decides who comes back', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: 'e.key <> v_s.id::text and not st.break_off', repl: 'false', want: /^HB-AGAIN one save/ },
-  { name: 'a fall on Steady holds the door open', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: "= 'back' and not st.break_off", repl: "= 'back'", want: /^HB-AGAIN a hero that fell/ },
   { name: 'Everyone Returns is not asked', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: 'if public.hr_party_fall_together_of(p_user, p_slot, v_i.id) then', repl: 'if false then', want: /^HB-NOT Everyone/ },
   { name: 'a Leave is not asked', fn: 'public.hr_hunt_back_of(uuid,integer,uuid)', find: "current_setting('hr.fell_leaving', true) = p_session::text", repl: 'false', want: /^HB-NOT told/ },
   { name: 'the press does not see a hero the player moved', fn: 'public.hr_hunt_back_press(uuid)', find: 'if exists (select 1 from public.hunt_sessions n where', repl: 'if false and exists (select 1 from public.hunt_sessions n where', also: ['public.hr_hunt_back_press(uuid)', "'gone') <> 'idle' then", "'gone') = 'none' then"], want: /^HB-MOVED/ },
-  { name: 'a hero sent back by hand leaves the hunt on Steady', fn: 'public.hr_hunt_back_on(uuid,integer,uuid,uuid)', find: "and d.id <> p_session", repl: 'and false', want: /^HB-HAND a hero its player/ },
-  { name: 'a hero kept in town leaves the hunt on Steady', fn: 'public.hr_hunt_instance_read(uuid,integer)', find: "'back', public.hr_hunt_back_on(", repl: "'back', h.unit_id is null and public.hr_hunt_back_on(", want: /^HB-TWO the other stays/ },
-  { name: 'an old return undoes a later death', fn: 'public.hr_hunt_back_on(uuid,integer,uuid,uuid)', find: "l.end_reason = 'died'", repl: 'false', want: /^HB-TWO a later death/ },
-  { name: 'the hunt plays Bold with a hero still on the way', fn: 'public.hr_hunt_back_on(uuid,integer,uuid,uuid)', find: 'and not exists (select 1 from public.hunt_sessions o', repl: 'and not exists (select 1 from public.hunt_sessions o join public.hunt_sessions z on false', want: /^HB-HAND the hunt plays/ },
   { name: 'a hero that is hunting may press it', fn: 'public.hr_hunt_back_cancel(integer,uuid)', find: 'if v_r is not null then return v_r; end if;\n  select', repl: 'select', want: /^HB-STAY the press of a hero that is hunting/ },
   { name: 'the player\'s press does nothing', fn: 'public.hr_hunt_back_cancel(integer,uuid)', find: "perform public.hr_hunt_back_fall(v_uid, p_slot, v_id, 'stayed');", repl: 'null;', want: /^HB-STAY/ },
   { name: 'the seat goes while the hero waits', fn: 'public.hr_hunt_party_sweep(integer)', find: "or (h.after_done->>'state') = 'back'", repl: '', all: true, want: /^HB-SEAT a hero on its way/ },
-  { name: 'the engine hears only a hero standing up', paths: true, fn: 'public.hr_hunt_instance_read(uuid,integer)', find: "'back', public.hr_hunt_back_on(", repl: "'back', h.unit_id is null and public.hr_hunt_back_on(", want: /^HB-PATHS .*still plays steady/ },
-  { name: 'the engine is never told', paths: true, fn: 'public.hr_hunt_instance_read(uuid,integer)', find: "'back', public.hr_hunt_back_on(", repl: "'back', false and public.hr_hunt_back_on(", want: /^HB-PATHS .*still plays steady/ },
 ];
 
 async function plant(db, m) {
@@ -295,7 +287,7 @@ async function plant(db, m) {
 async function world(m) {
   const { db } = await bootReplay();
   if (m && !m.paths) await plant(db, m);
-  await prepare({ heroes: 4, windows: 1, hunt: GROUND, door: 'fire', still: true, db, level: 60, beforeEnter: plan('bold', 700) });
+  await prepare({ heroes: 4, windows: 1, hunt: GROUND, door: 'fire', still: true, db, level: 60, beforeEnter: plan(DEEPEST, 700) });
   return db;
 }
 

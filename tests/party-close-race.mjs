@@ -106,12 +106,12 @@ async function hunting(w, lead) {
   await q('insert into public.social_presence (user_id, slot, seen_at) select u, 0, now() from unnest($1::uuid[]) u on conflict (user_id) do update set seen_at = now()', [[A, B]]);
   const ok = async (what, u, sql, p) => { const r = await press(w.X, u, sql, p); if (said(r) !== 'ok') throw harness(what + ' answered ' + said(r)); await q('delete from public.hr_rate_counters'); };
   if (lead) await ok('the own invite', A, 'select public.hr_hunt_party_invite_own(0, 1, $1::uuid)', [idem()]);
-  await ok('Steady', A, "select public.hr_hunt_risk_set(0, 'steady', $1::uuid)", [idem()]);
+  await ok('Depth Limit 25', A, "select public.hr_hunt_depth_limit_set(0, 25, $1::uuid)", [idem()]);
   await ok('the Start on Steady', A, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', [hunt, idem()]);
   const end = (c, u, slot, why) => c.query('select public.hr_hunt_close(h.id, $3, now(), true) from public.hunt_sessions h where h.ended_at is null and h.user_id = $1 and h.slot = $2', [u, slot, why]);
   await end(w.db, B, 0, 'left'); if (lead) await end(w.db, A, 0, 'left');
   await q("update public.player_state set active_kind = 'idle', active_id = null, stamina_ms = 36000000, stamina_at = now() where (user_id, slot) in (($1, 0), ($2, 0))", [B, lead ? A : B]);
-  await ok('Bold', A, "select public.hr_hunt_risk_set(0, 'bold', $1::uuid)", [idem()]);
+  await ok('Depth Limit 35', A, "select public.hr_hunt_depth_limit_set(0, 35, $1::uuid)", [idem()]);
   const at = await w.one('select public.hr_party_hunt_risk($1)', [w.party]);
   if (at !== 'steady') throw harness('the hunt under way plays ' + at);
   const settle = async (go) => {

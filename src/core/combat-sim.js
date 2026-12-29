@@ -60,7 +60,7 @@ import { roomFallOf } from './hunt/room-fall.js';
 import { trainOf, trainingReads, trainingTick, TRAINING_SLOTS } from './hunt/training.js';
 import { towerOf, towerMonsters, towerEndsAt } from './hunt/tower.js';
 import { sessionPayOf } from '../data/session-modes.js';
-import { dangerOn, dangerDial, openDanger, backOnPlan, heroCount } from './hunt/danger.js';
+import { dangerOn, dangerDial, openDanger, heroCount } from './hunt/danger.js';
 import { huntPlayOf, swingRows, lootRowsOf } from './hunt/play-rows.js';
 import { isHero } from './hunt/sides.js';
 import { syncParty } from './hunt/road-rows.js';
@@ -420,7 +420,6 @@ export function simulateHuntInstance(inst, ctx) {
     }
   };
   /* A hero that came back while another was still on its way: that one is out of it now, so the hunt's own Risk plays again (hero-back.sql) */
-  if (world && members.some((m) => !m.left && m.unitId !== null && m.hero.back === true)) backOnPlan(world, planOf(ctx.ground, members.filter((x) => !x.left).map((x) => x.hero)));
   while (atMs < toMs && members.some((m) => !m.left)) {
     // (0) THE NO-FIGHT CLOCK (designer 2026-10-31) for the end checks: the world's own, a hero not yet in it has none.
     //     LEAVE TOGETHER: every member whose own end holds at this boundary sends the ticked others home with
@@ -463,7 +462,6 @@ export function simulateHuntInstance(inst, ctx) {
           m.unitId = world.units[0].id; anchor(atMs); seen();
         } else {
           m.unitId = joinHero(world, ctx.ground, heroOf(m), m.seat);
-          if (m.hero.back === true) backOnPlan(world, planOf(ctx.ground, members.filter((x) => !x.left).map((x) => x.hero)));
           const j = world.units.find((x) => x.id === m.unitId);
           if (j) track.push(trackStep(j.id, j.x, j.y, atMs));
         }

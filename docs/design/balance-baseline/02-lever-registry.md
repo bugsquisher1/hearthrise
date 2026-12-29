@@ -267,7 +267,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `danger.climb` The climb and the fall back | Spawn pacing and encounter composition | played by the V1 probe only |
 | not-in-runs | `danger.coin-below` Coin under the reference depth | Monster XP and loot values | a pure rule: tests/party-pay.mjs PP-3 (PP-1 retired 2026-12-12, one kind of hunt) |
 | not-in-runs | `danger.coin-level` The scale's coin level | Monster XP and loot values | played by the V1 probe only |
-| not-in-runs | `danger.deep` Depths past 20, on Bold alone | Monster XP and loot values | the matrix cells play Steady |
+| not-in-runs | `danger.deep` Depths past 20 | Monster XP and loot values | the matrix cells play Steady |
 | not-in-runs | `danger.deep-blows` Monster blows past Depth 25 | Monster HP, damage, armor, resistances and behavior | played on real parties (tools/real-parties) |
 | not-in-runs | `danger.deep-coin` Gold past Depth 22 | Monster XP and loot values | the matrix cells play Steady |
 | not-in-runs | `danger.entry-steps` A ground pays its first Levels at its own rate | Monster XP and loot values | no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the first Levels |
@@ -275,7 +275,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `danger.fallen-back` A slain hero's return | Level scaling | the server's, over several hunts |
 | not-in-runs | `danger.formula-step` Where a formula ground's reference monsters stand | Monster HP, damage, armor, resistances and behavior | played by the V1 probe only (tools/balance-program/redesign/tuning/roles) |
 | not-in-runs | `danger.friend-pay` Heroes of two or more accounts at a kill earn a little more Level XP | Monster XP and loot values | the balance runs play own fours, which never read it |
-| not-in-runs | `danger.ground` What a ground's monsters do deep on Bold | Monster HP, damage, armor, resistances and behavior | played on real parties (tools/real-parties) |
+| not-in-runs | `danger.ground` What a ground's monsters do past Depth 25 | Monster HP, damage, armor, resistances and behavior | played on real parties (tools/real-parties) |
 | not-in-runs | `danger.ground-rates` What every hunting ground pays, by one rule | Monster XP and loot values | solved by tools/ground-rates.mjs --write, which plays every ground |
 | not-in-runs | `danger.holder-line` The holding tank's line | Monster HP, damage, armor, resistances and behavior | played by spell-run.mjs (plan P) on the real engine |
 | not-in-runs | `danger.late-health` Monster Health past Level 48 | Monster HP, damage, armor, resistances and behavior | played on real parties (tools/real-parties/leveling) |

@@ -19,6 +19,9 @@ import { stampSeal } from './hunt-map-art.js';
 import { drawCreature } from '../../render/creature-sprite.js';
 
 export const SEGS = 20;
+/* the most Depths a bar gives a segment each; a longer one stands several to a segment, and a segment is read as its deepest */
+export const WHOLE = 36;
+const perSeg = (of) => (of > WHOLE ? Math.ceil(of / WHOLE) : 1);
 
 /* the page's tokens by name, each read once it is here */
 const INKS = {};
@@ -121,13 +124,15 @@ export function drawScene(cv, fit, o) {
 const DARK = Object.freeze({ bg: 'k-void', key: 'k-bronze-d', seg: 'k-mk-iron-1', off: 'k-mk-front-lo', keyTop: 'k-mk-tool', segTop: 'k-mk-shade-0', on: ['m-coal-1', 'k-ember-2', 'm-coal-3'], sel: 'k-value' });
 const PAPER = Object.freeze({ bg: 'k-map-ink', key: 'k-mk-sack-0', seg: 'm-paper-4', off: 'm-paper-2', keyTop: 'k-mk-sack-0', segTop: 'm-paper-4', on: ['k-bronze-dd', 'k-mk-sack-1', 'k-fit-above'], sel: 'k-mk-plate-ink' });
 
-/** The segment of a bar of `of` under screen x (from the canvas's left edge), from 1. Pure. */
-export const segAt = (cv, x, of = SEGS) => Math.max(1, Math.min(of, 1 + Math.floor(x / 2 / (cv.width / of))));
+/** The Depth of a bar of `of` under screen x (from the canvas's left edge), from 1. Pure. */
+export const segAt = (cv, x, of = SEGS) => { const k = perSeg(of), n = Math.ceil(of / k); return Math.min(of, k * Math.max(1, Math.min(n, 1 + Math.floor(x / 2 / (cv.width / n))))); };
 
 export function drawBar(cv, w, o) {
-  const n = o.of || SEGS, s = Math.floor(w / n), top = o.deep ? 8 : 'end' in o ? 3 : 1, K = o.paper ? PAPER : DARK, { P } = sheet(cv, s * n, top + 9 + (o.last ? 6 : 1));
+  const all = o.of || SEGS, k = perSeg(all), seg = (d) => (d ? Math.ceil(d / k) : d), n = seg(all);
+  if (k > 1) o = { ...o, start: seg(o.start), deep: seg(o.deep), last: seg(o.last), sel: seg(o.sel), hover: seg(o.hover) };
+  const s = Math.floor(w / n), top = o.deep ? 8 : 'end' in o ? 3 : 1, K = o.paper ? PAPER : DARK, { P } = sheet(cv, s * n, top + 9 + (o.last ? 6 : 1));
   for (let i = 0; i < n; i++) {
-    const x = i * s, d = i + 1, key = d === 1 || d === 10 || d === SEGS || d === n;
+    const x = i * s, d = i + 1, key = d === 1 || d === n || (k > 1 ? (d * k) % SEGS < k : d === 10 || d === SEGS);
     P(K.bg, x, top, s, 9); P(key ? K.key : K.seg, x, top + 8, s - 1, 1); P(key ? K.keyTop : K.segTop, x, top, s - 1, 1); P(K.off, x + 1, top + 1, s - 3, 6);
     if (o.start && d <= o.start) {
       P(K.on[0], x + 1, top + 1, s - 3, 6); P(K.on[1], x + 1, top + 1, s - 3, 3); P(K.on[2], x + 1, top + 1, s - 3, 1);
@@ -156,11 +161,15 @@ export const CURVE_TOP = 9;
 /** The top of a column (art px from the canvas's top) `share` of the tallest high, on a chart `h` tall. Pure. */
 export const columnTop = (h, share) => CURVE_TOP + h - Math.max(2, Math.round(share * (h - 2)));
 
+/** The numbers of each segment: its deepest Depth's. */
+export const segsOf = (v) => { const k = perSeg(v.length); return Array.from({ length: Math.ceil(v.length / k) }, (_, i) => v[Math.min(v.length, (i + 1) * k) - 1]); };
+
 export function drawCurve(cv, w, h, o) {
-  const n = o.v.length, s = Math.floor(w / n), { P } = sheet(cv, s * n, h + CURVE_TOP + 1), most = Math.max(...o.v), hue = o.foe ? ['k-map-wax', 'k-mk-seal-hi'] : ['m-leaf-3', 'm-leaf-5'];
-  o.v.forEach((v, i) => {
-    const y = columnTop(h, v / most), H = CURVE_TOP + h - y, x = i * s, on = o.on.includes(i + 1);
-    P('k-map-ink', x, y - 1, s - 1, H + 1); P(on ? hue[0] : o.hover === i + 1 ? 'k-mk-sack-1' : 'k-paper-e1', x + 1, y, s - 3, H); P(on ? hue[1] : 'k-mk-fleck', x + 1, y, s - 3, 1);
+  const k = perSeg(o.v.length), v = k > 1 ? segsOf(o.v) : o.v, on = o.on.map((d) => Math.ceil(d / k)), over = Math.ceil(o.hover / k);
+  const n = v.length, s = Math.floor(w / n), { P } = sheet(cv, s * n, h + CURVE_TOP + 1), most = Math.max(...v), hue = o.foe ? ['k-map-wax', 'k-mk-seal-hi'] : ['m-leaf-3', 'm-leaf-5'];
+  v.forEach((v, i) => {
+    const y = columnTop(h, v / most), H = CURVE_TOP + h - y, x = i * s, lit = on.includes(i + 1);
+    P('k-map-ink', x, y - 1, s - 1, H + 1); P(lit ? hue[0] : over === i + 1 ? 'k-mk-sack-1' : 'k-paper-e1', x + 1, y, s - 3, H); P(lit ? hue[1] : 'k-mk-fleck', x + 1, y, s - 3, 1);
   });
   P('k-map-ink', 0, CURVE_TOP + h, s * n, 1);
 }

@@ -25,15 +25,15 @@ export const SETGUIDE_TEXT = Object.freeze({
   top_stamina_v2: '+{block}h, up to {blocks} times per day',
 
   /* Depth and Risk */
-  top_depth: 'Depth and Risk',
-  top_depth_1: 'Each hunting ground has {depths} Depths, and a party on Bold Risk can go past them. The party advances while fights go well and retreats when they become too dangerous.',
+  top_depth: 'Depth',
+  top_depth_1: 'The party advances while fights go well and retreats when they become too dangerous. The Depth Limit sets how deep it can go.',
   top_depth_2: 'Deeper monsters are stronger and give more XP, gold and loot.',
-  top_depth_r1: 'Careful',
-  top_depth_v1: 'Retreat early',
-  top_depth_r2: 'Steady (Default)',
-  top_depth_v2: 'Balanced progression',
-  top_depth_r3: 'Bold',
-  top_depth_v3: 'Push deeper. Heroes can die.',
+  top_depth_r1: 'To Depth 25',
+  top_depth_v1: 'No Deaths',
+  top_depth_r2: 'Past Depth 25',
+  top_depth_v2: 'Heroes can die. Danger grows with every Depth.',
+  top_depth_r3: 'Default Depth Limit',
+  top_depth_v3: '25',
 
   /* Talents */
   top_talents: 'Talents',
@@ -165,7 +165,7 @@ export const SETGUIDE_TEXT = Object.freeze({
 
   /* Death */
   top_death: 'Death',
-  top_death_1: 'Heroes can only die on Bold. On Careful and Steady, the party retreats before a death.',
+  top_death_1: 'Heroes can die only past Depth 25 and in boss fights on Bold. Anywhere else, the party retreats before a death.',
   top_death_2: 'Death ends that hero\'s hunt and returns the hero to the Great Hearth. A hero can lose a Level, but never drops below Level 1.',
   top_death_r1: 'XP Loss on Death',
   top_death_v1: '{lossPct}% of total XP, at most {lossHours}h of hunting XP',

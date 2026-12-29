@@ -25,8 +25,6 @@ import { depthOf } from '../../session/danger-sections.js';
 import { heroBackOf } from '../../session/hunt-after-sections.js';
 import { stayInTown } from '../../session/danger-intents.js';
 import { deathLogOf, levelOf } from '../../session/character-sections.js';
-import { leadPlays } from '../go-ask.js';
-import { RISKS } from '../../data/danger.js';
 import { wayBackOf, rejoinAndSay, diedWords } from '../fallen.js';
 import { rejoinIronAsk, returnsIn, whereNow } from '../widgets/iron-fallen.js';
 import { asksFirst, askStands, askUpOf, dropAsk, holdAsks } from '../armed-ask.js';
@@ -58,10 +56,11 @@ const wayOf = (ctx, cs) => { const w = ctx.account ? wayBackOf(ctx.account, cs) 
 export function deathCardHtml() {
   return '<div class="dc"><p class="dc-empty" hidden>' + t('panes.no_death_to_show') + '</p><div class="dc-in">'
     + '<div class="dc-swap"><div class="dc-sum"><div class="dc-xp"></div><div class="dc-bar"></div><div class="dc-rows"></div>'
-    + '<section class="dc-party" hidden>' + IK.sec(t('early.dc_party')) + '<div class="dc-rows"></div><p class="dc-note"></p>' + IK.btn(t('ironhud.stay'), { act: 'death-stay', link: true }) + '</section></div>'
+    + '<section class="dc-party" hidden>' + IK.sec(t('early.dc_party')) + '<div class="dc-rows"></div>' + IK.btn(t('ironhud.stay'), { act: 'death-stay', link: true }) + '</section></div>'
     + '<section class="dc-details is-off"><div class="dc-rows"></div><p class="dc-what"></p><p class="dc-why"></p>' + IK.btn(t('panes.hunt_summary'), { act: 'death-summary', link: true }) + '</section></div>'
-    + '<p class="hh-intent-msg dc-say" role="status"></p>'
+    /* what a press asks or heard stands under the presses, so they stay where the pointer is */
     + '<div class="dc-foot">' + IK.btn('', { act: 'death-way', cls: 'is-primary' }) + IK.btn('', { act: 'death-bless' }) + '</div>'
+    + '<p class="hh-intent-msg dc-say" role="status"></p>'
     + IK.btn('', { act: 'death-more', link: true, cls: 'dc-more' })
     + '</div></div>';
 }
@@ -89,26 +88,18 @@ export function barOf(lv, row) {
 /** Its wait to go back to the hunt it fell on, or null. */
 const backOf = (d) => { const b = heroBackOf(d.cs); return b && b.session === d.row.session ? b : null; };
 
-/** What the death changed for the party that hunts on: [label, value] rows, and the line under them when it lowered the Risk. */
+/** What the death changed for the party that hunts on: [label, value] rows. */
 function partyRows(ctx, d, way, back) {
-  const mate = (way && way.mate) || ctx.character, out = [], h = huntOf(mate);
-  let plays = way && way.hunt ? leadPlays(ctx.account, mate.slot, way.hunt) : null;
-  /* until the party's hunt saves after the death (98 s played, review H147) its Risk still reads as before: the rule says what it is now. A hunt begun since keeps its own, and a Risk whose start the server
-     did not send (a member not in the hunt) is said as it stands: it was lowered a second time, "Steady → Careful" after a death on Bold (2026-12-25) */
-  if (plays && plays.risk && plays.from === plays.risk && RISKS[plays.risk] && h && h.huntFromMs !== null && h.huntFromMs <= d.row.atMs) plays = { from: plays.risk, risk: RISKS[plays.risk].afterDeath };
-  const lowered = !!plays && !!plays.from && plays.from !== plays.risk;
-  if (plays && plays.risk) out.push([t('early.dc_risk'), (lowered ? t('hunts.stance_' + plays.from) + ' \u2192 ' : '') + t('hunts.stance_' + plays.risk)]);
+  const mate = (way && way.mate) || ctx.character, out = [];
   if (back) {
     if (back.limit !== null) out.push([t('depth.limit'), (back.from > back.limit ? back.from + ' \u2192 ' : '') + back.limit]);
     out.push([t('early.dc_returns'), returnsIn(d.cs, back)]);
   }
-  if (!way) return { list: out, note: '' };
+  if (!way) return out;
   const name = nameOf(d.cs), falls = [mate, d.cs, ctx.character].map((o) => ((huntReportOf(o) || {}).falls || []).filter((f) => f.pm === 0 && f.name === name)).find((l) => l.length) || [];
   const f = falls[falls.length - 1], a = f && depthOf(way.hunt, f.from), b = f && depthOf(way.hunt, f.to);
   if (a && b) out.push([t('early.dc_depth'), a.depth === b.depth ? String(a.depth) : a.depth + ' \u2192 ' + b.depth]);
-  /* what the Risk it fell to means: Steady falls back before a death (CLAUDE.md §6) */
-  const again = back && !back.calm && lowered && plays.from === 'bold';
-  return { list: out, note: again ? t('early.dc_again', { name: name || t('away.your_hero') }) : lowered ? t('early.dc_lowers') + (plays.risk === 'steady' ? ' ' + t('early.dc_steady') : '') : '' };
+  return out;
 }
 
 /* the Blessings the hero lacks: their price, or null with none to buy */
@@ -139,12 +130,11 @@ export function patchDeathCard(body, ctx) {
     row.saved && row.saved.level > 0 ? [t('early.dc_saved'), whole(row.saved.level), 'gain'] : null,
   ]);
   /* ── the party that hunts on ── */
-  const way = d.fresh ? wayOf(ctx, cs) : null, back = backOf(d), party = (way && way.hunt) || back ? partyRows(ctx, d, way, back) : { list: [], note: '' };
-  prop(q('.dc-party'), 'hidden', !party.list.length);
+  const way = d.fresh ? wayOf(ctx, cs) : null, back = backOf(d), party = (way && way.hunt) || back ? partyRows(ctx, d, way, back) : [];
+  prop(q('.dc-party'), 'hidden', !party.length);
   text(q('.dc-party').firstElementChild, t(way ? 'early.dc_party' : 'early.dc_return'));
-  paintRows(q('.dc-party .dc-rows'), ctx.doc, party.list);
+  paintRows(q('.dc-party .dc-rows'), ctx.doc, party);
   const stay = q('[data-hs-act="death-stay"]'); prop(stay, 'hidden', !back); prop(stay, 'disabled', sc.pending);
-  text(q('.dc-note'), party.note);
   /* ── the presses ── */
   const go = q('[data-hs-act="death-way"]'), on = way ? t(askUpOf(sc, 'back:') ? 'early.dc_anyway' : 'early.dc_rejoin') : deathWayWords(cs, d) ? t('early.dc_ground') : '';
   text(go, on); prop(go, 'hidden', !on); prop(go, 'disabled', sc.pending);

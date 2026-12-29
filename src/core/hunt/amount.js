@@ -48,7 +48,7 @@ import { withTraits } from './trait-rules.js';
 import { familyOf } from './monster-roles.js';
 import { imbueRows, bellyPm, stepsForPm } from '../imbue.js';
 import { COMBAT_BALANCE } from '../combat.js';
-import { dangerOn, itemLevelOf } from './danger.js';
+import { dangerOn, stanceOf, itemLevelOf } from './danger.js';
 import { sideOf, isHero, isMonster, isFoe, isRival } from './sides.js';
 import { effectPm, sureCrit } from './status-effects.js';
 import { disciplineOf, wornRoleKey } from '../../data/hunt-roles.js';
@@ -82,7 +82,7 @@ export function underEntrySteps(inst, u) {
   const short = ready - (int(u.gearPm) + skillPmOf(u)) / 2 - 1000 * POWER.underKitFree;
   return Math.min(under * POWER.underEntrySteps, Math.max(0, Math.round((short * POWER.underKitSteps) / 1000)));
 }
-const underEntryTaken = (inst, u) => (inst.world.risk === 'bold' ? underEntrySteps(inst, u) : 0);
+const underEntryTaken = (inst, u) => (stanceOf(inst) === 'bold' ? underEntrySteps(inst, u) : 0);
 
 /** A ROOM READ AT EVERYONE'S OWN LEVEL (Tyler 2026-12-24): the Burning Tower, the Catacombs' descent (both `tower`) and a keyed hall (`hall`)
     and an arena (`arena`, src/core/arena/fight.js) and a boss trial (`trial`, trial-rows.js) stand on no Danger step, so no reference company stands between the two sides. A hero's blow is its weapon's share of its OWN Level's reference

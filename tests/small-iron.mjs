@@ -42,7 +42,7 @@ const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }];
 const DIR = 'src/shell/windows/small-iron/';
 const w = (id) => '[data-hs-win="' + id + '"] ';
 const LINE = { id: S.id(60), channel: 'global', from_id: S.ROOK, from_name: 'Rook', from_slot: 0, name: 'Rook', body: 'sell me gold cheap or ill find you', level: 15, created_at: '2026-12-22T18:00:00Z' };
-const CODE = encodePlanCode({ ground: 'meadowbrook_thicket', risk: 'bold', lines: { if_one_falls: 'all_home', wear_upgrades: 'on' } });
+const CODE = encodePlanCode({ ground: 'meadowbrook_thicket', limit: 35, lines: { if_one_falls: 'all_home', wear_upgrades: 'on' } });
 /* a code that carries talents alone, more than a Level 7 hero has to spend */
 const BUILD = autoBuild('shield', 25), POINTS = spentRoad(BUILD) + spentHearth(BUILD), TREE = encodePlanCode({ build: BUILD });
 const PURGE = new Date(Date.now() + 7 * 86400000 - 60000).toISOString();   // asked for a minute ago
@@ -50,7 +50,7 @@ const PURGE = new Date(Date.now() + 7 * 86400000 - 60000).toISOString();   // as
 const town = (e) => {
   S.alone(e);
   e.company = { wear_upgrades: true, if_one_falls: 'hunt_on', plan_hunt: 'mill_cellar', heroes: 1, lead_pinned: false };
-  e.danger = { risk: 'careful', held: {}, playing: null };
+  e.danger = { risk: 'steady', limit: 25, held: {}, playing: null };
 };
 
 /* the answers these windows read, and every intent as it came */
@@ -331,7 +331,7 @@ async function shareRules(open, shot, fails) {
   const r = await up(open, fails, 'SM-6', 'plan-share'), { page, s } = r, PS = w('plan-share');
   if (r.ok) {
     await page.evaluate(() => { navigator.clipboard.writeText = (v) => { window.__copied = v; return Promise.resolve(); }; });
-    const own = encodePlanCode({ ground: 'mill_cellar', risk: 'careful', lines: { if_one_falls: 'hunt_on', wear_upgrades: 'on' } });
+    const own = encodePlanCode({ ground: 'mill_cellar', limit: 25, lines: { if_one_falls: 'hunt_on', wear_upgrades: 'on' } });
     await r.act('ps-copy');
     const copied = await page.evaluate(() => window.__copied);
     if (copied !== own || !/Copied/i.test(await r.words('[data-hs-act="ps-copy"]'))) fails.push('SM-6 Copy copied ' + JSON.stringify(copied) + ', this hero\'s plan is ' + own);
@@ -341,11 +341,11 @@ async function shareRules(open, shot, fails) {
     await fill(page, 'plan-share', '.sm-ps-paste', CODE);
     await r.act('ps-read');
     const table = await r.words('.sm-ps-table');
-    if (!/Setting Current From Code Ground .*Mill Cellar .*Meadowbrook Thicket Risk Careful Bold Equip Upgrades On Same .* 3 changes/i.test(table + ' ' + await r.words('.sm-ps-plan .sm-foot'))) fails.push('SM-6 a loaded code reads ' + JSON.stringify(await r.words('.sm-ps-plan')));
+    if (!/Setting Current From Code Ground .*Mill Cellar .*Meadowbrook Thicket Depth Limit 25 35 Equip Upgrades On Same .* 3 changes/i.test(table + ' ' + await r.words('.sm-ps-plan .sm-foot'))) fails.push('SM-6 a loaded code reads ' + JSON.stringify(await r.words('.sm-ps-plan')));
     const n = s.calls.length;
     await r.act('ps-use');
     await page.waitForTimeout(900);
-    const went = s.calls.slice(n).filter((c) => /plan|risk|company|danger|setup/.test(c.name));
+    const went = s.calls.slice(n).filter((c) => /plan|risk|company|danger|depth|setup/.test(c.name));
     if (went.length !== 3) fails.push('SM-6 Apply Plan sent ' + JSON.stringify(went.map((c) => [c.name, c.body])) + ', want the three settings that change');
     await shot(page, 'small-share-used');
   }

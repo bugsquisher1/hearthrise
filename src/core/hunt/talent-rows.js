@@ -22,6 +22,7 @@
 import { ABILITIES } from '../../data/abilities.js';
 import { HUNT_TUNING } from '../../data/hunt-tuning.js';
 import { RISKS, HOLDER } from '../../data/danger.js';
+import { stanceOf } from './danger.js';
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { LIMITS } from '../../data/roads.js';
 import { holderTank } from './targeting.js';
@@ -124,7 +125,7 @@ export function holds(inst, u, when) {
 /** IS HERO `u` NEAR FALL-BACK at `hp` (the `near_fall` condition): within NEAR_FALL_PM of its stance's fall-back line, the Challenge
     holder's line x HOLDER.linePm (danger.js marginOf). On the Danger scale only: off it there is no line, so never. */
 export function nearFall(inst, u, hp) {
-  const st = inst && inst.world && RISKS[inst.world.risk];
+  const st = inst && inst.world && RISKS[stanceOf(inst)];
   if (!st || !u || !(u.maxHp > 0)) return false;
   const line = holderTank(inst) === u ? Math.floor((st.fallPm * HOLDER.linePm) / 1000) : st.fallPm;
   return hp * 1000 < (line + NEAR_FALL_PM) * u.maxHp;

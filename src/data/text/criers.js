@@ -36,7 +36,7 @@ export const CRIERS_TEXT = Object.freeze({
   go_slots: 'Open the Book',
   say_own_food: 'Every bite of store food costs gold during a hunt. Food from your Storage is eaten first, for free.',
   go_own_food: 'Open Work',
-  say_bold: 'Bold finds {finds}% more Rares. It\'s also the only Risk that can kill a hero.',
+  say_bold: 'Rares turn up {finds}% more often past Depth 20. Past Depth 25, heroes can die.',
   go_bold: 'Open Hunts',
   say_weakest: 'One struggling hero keeps the whole party from going deeper. Give that hero the next upgrade.',
   go_weakest: 'Open Inventory',

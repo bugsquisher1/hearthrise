@@ -32,7 +32,7 @@ import { BOSS_HALL_WORDS, roomOfHunt } from '../../data/boss-halls.js';
 import { packFor } from '../hunt-list.js';
 import { partyMembershipOf, huntName } from '../../session/party-sections.js';
 import { startPartyHunt, warnPartyGround, dropPartyPick } from '../../session/party-intents.js';
-import { ownPartyOf, againAllWords, againAll, againRiskOf } from '../carry-on.js';
+import { ownPartyOf, againAllWords, againAll, againPlaysOf, againRiskOf } from '../carry-on.js';
 import { pressJobBlock } from '../job-words.js';
 import { aloneAsk, aloneBlock, goAlone } from './hunt-alone.js';
 import { attach, summariesOf, liveDeaths, liveSummaryOf } from '../../hunt-view/summary-recorder.js';
@@ -342,7 +342,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     patchTown(root, ctx, sc, town);
     /* the new interface's report: its header, column, stage and foot (./hunt-summary-iron.js); nothing with the switch off. Its shelf holds the big finds too,
        first (playtest 2026-12-24: a hunt that found 3 Signatures and 8 Rares read "Found This Hunt 11", then 8 once it ended) */
-    patchIronReport(root, ctx, { cur, climb, name: nameOf(cs) || '', rares: all.filter((x) => isBigFind(x.p)).concat(rares), mates, loot, newest: cur === list[0], town, sc, risk: again && own ? againRiskOf(ctx, cs, again.hunt) : null, first: list.length === 1 && !!cur && cur.lvFrom === 1 });
+    patchIronReport(root, ctx, { cur, climb, name: nameOf(cs) || '', rares: all.filter((x) => isBigFind(x.p)).concat(rares), mates, loot, newest: cur === list[0], town, sc, risk: again && own ? againPlaysOf(ctx, cs, again.hunt) : null, first: list.length === 1 && !!cur && cur.lvFrom === 1 });
     cls(go, 'is-primary', town.primary === 'again');
     /* ...but a press that cannot go is never the window's gold one (QA pass 15 B: a greyed Hunt again drawn as the primary) */
     if (root.classList.contains('is-full') || (!trainAgain && (huntOpen || !again || !(route.how || own) || !!job))) cls(go, 'is-primary', false);

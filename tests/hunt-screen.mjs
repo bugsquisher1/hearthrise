@@ -70,7 +70,7 @@
 //         analyzer; at 1440x900 all three start open
 //   HS-14 THE LEADER CHOOSES THE RISK (Tyler 2026-10-20; re-aimed from the retired tier picker, 12-targets 8.4 item 4): a party
 //         member's Risk picks on a ground's page (company-pane.js) are off, its line says the leader sets the Risk, and a press
-//         sends nothing; the leader's picks are on, and its press is ONE hr_hunt_risk_set naming the stance
+//         sends nothing; the leader's picks are on, and its press is ONE hr_hunt_depth_limit_set naming the Depth
 //   HS-15 LEAVE HUNT: the press answers at once ("Leaving…" beside the button, which is off, sent
 //         once); a number shows within about a second (from the leave's own answer, the settle after
 //         it still out): "Leaving in Ns" to the SERVER's leave_at on the server's clock (3 h ahead of
@@ -2103,35 +2103,35 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await page.click('.hw-hunt[data-hunt="' + picked + '"]');
         const read = () => page.evaluate(() => {
           const box = document.querySelector('.hw-hunt-detail .hw-stance');
-          return box ? { hidden: box.hidden, off: [...box.querySelectorAll('[data-risk]')].map((b) => b.disabled),
-            on: (box.querySelector('[data-risk][aria-pressed="true"]') || { getAttribute: () => null }).getAttribute('data-risk'),
+          return box ? { hidden: box.hidden, off: [...box.querySelectorAll('[data-to]')].map((b) => b.disabled),
+            on: (box.querySelector('[data-to][aria-pressed="true"]') || { getAttribute: () => null }).getAttribute('data-to'),
             note: box.querySelector('.hw-stance-note').textContent } : null;
         });
-        const member = await wait(page, () => { const b = document.querySelector('.hw-hunt-detail .hw-stance'); return b && !b.hidden && b.querySelector('[data-risk]'); }, null);
+        const member = await wait(page, () => { const b = document.querySelector('.hw-hunt-detail .hw-stance'); return b && !b.hidden && b.querySelector('[data-to]'); }, null);
         const m = await read();
-        if (!member || !m || m.hidden) fails.push('HS-14 a member sees no Risk on a ground of the scale: ' + JSON.stringify(m));
+        if (!member || !m || m.hidden) fails.push('HS-14 a member sees no Depth Limit on a ground of the scale: ' + JSON.stringify(m));
         else {
-          if (m.off.some((x) => !x)) fails.push('HS-14 a member\'s Risk picks are on: ' + JSON.stringify(m.off));
-          if (m.note !== HUNTS_TEXT.stance_leader) fails.push('HS-14 a member\'s Risk line reads "' + m.note + '", not the leader\'s');
-          if (m.on !== 'steady') fails.push('HS-14 the Risk does not show the server\'s Steady: ' + m.on);
+          if (m.off.some((x) => !x)) fails.push('HS-14 a member\'s Depth Limit picks are on: ' + JSON.stringify(m.off));
+          if (m.note !== HUNTS_TEXT.stance_leader) fails.push('HS-14 a member\'s Depth Limit line reads "' + m.note + '", not the leader\'s');
+          if (m.on !== null) fails.push('HS-14 a member home is shown a Depth Limit of its own as the party\'s: ' + m.on);
         }
-        const asks = () => s.calls.filter((c) => c.name === 'hr_hunt_risk_set').length;
+        const asks = () => s.calls.filter((c) => c.name === 'hr_hunt_depth_limit_set').length;
         const before = asks();
-        await page.evaluate(() => { for (const b of document.querySelectorAll('.hw-hunt-detail .hw-stance [data-risk]')) b.click(); });
+        await page.evaluate(() => { for (const b of document.querySelectorAll('.hw-hunt-detail .hw-stance [data-to]')) b.click(); });
         await page.waitForTimeout(500);
-        if (asks() !== before) fails.push('HS-14 a member\'s Risk press sent an intent');
-        /* The leader (the crown passes to seat 0): its picks are on, and a press is ONE intent naming the stance. */
+        if (asks() !== before) fails.push('HS-14 a member\'s Depth Limit press sent an intent');
+        /* The leader (the crown passes to seat 0): its picks are on, and a press is ONE intent naming the Depth. */
         s.env.party = Object.assign({}, s.env.party, { leader_seat: 0 });
         await pushEnvelope(page, s);
-        const lead = await wait(page, () => { const b = document.querySelector('.hw-hunt-detail .hw-stance'); return b && [...b.querySelectorAll('[data-risk]')].every((x) => !x.disabled); }, null);
-        if (!lead) fails.push('HS-14 the leader does not get its Risk picks: ' + JSON.stringify(await read()));
+        const lead = await wait(page, () => { const b = document.querySelector('.hw-hunt-detail .hw-stance'); return b && [...b.querySelectorAll('[data-to]')].every((x) => !x.disabled); }, null);
+        if (!lead) fails.push('HS-14 the leader does not get its Depth Limit picks: ' + JSON.stringify(await read()));
         else {
           const sentBefore = asks();
-          await page.click('.hw-hunt-detail .hw-stance [data-risk="bold"]');
+          await page.click('.hw-hunt-detail .hw-stance [data-to="35"]');
           await until(() => asks() > sentBefore);
           await page.waitForTimeout(300);
-          const sent = s.calls.filter((c) => c.name === 'hr_hunt_risk_set').slice(sentBefore).map((c) => c.body.p_risk);
-          if (JSON.stringify(sent) !== JSON.stringify(['bold'])) fails.push('HS-14 the leader\'s Bold press sent ' + JSON.stringify(sent) + ' (want ONE hr_hunt_risk_set, bold)');
+          const sent = s.calls.filter((c) => c.name === 'hr_hunt_depth_limit_set').slice(sentBefore).map((c) => c.body.p_limit);
+          if (JSON.stringify(sent) !== JSON.stringify([35])) fails.push('HS-14 the leader\'s Depth 35 press sent ' + JSON.stringify(sent) + ' (want ONE hr_hunt_depth_limit_set, 35)');
         }
       } else fails.push('HS-14 the town did not mount');
       await ctx.close();

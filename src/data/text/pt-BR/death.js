@@ -21,7 +21,7 @@ export const DEATH = {
   bless: 'Bênçãos',
   more: 'Detalhes',
   bless_again: 'Abençoar de Novo',
-  why_in_range: 'Use uma armadura melhor, coma mais cedo ou mude o Risco para Firme em Caçadas.',
+  why_in_range: 'Use uma armadura melhor, coma mais cedo ou diminua o Limite de Profundidade em Caçadas.',
   why_in_room: 'Use uma armadura melhor, coma mais cedo ou leve um curandeiro.',
   why_in_room_healed: 'Use uma armadura melhor, leve comida melhor ou cure mais cedo.',
   why_under: { one: 'Você estava {count} Nível abaixo desta área.', other: 'Você estava {count} Níveis abaixo desta área.' },

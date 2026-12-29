@@ -367,7 +367,7 @@ export const BOOK = Object.freeze({
   word_slot_order: 'Kolejność akcji',
   word_town_work: 'Praca',
   tip_depth: 'Jak daleko w głąb łowiska dotarła drużyna. Na każdej kolejnej Głębi stworzenia są silniejsze i dają więcej XP.',
-  tip_risk: 'Kiedy drużyna się wycofuje. Na Ostrożnym poniżej {careful}% zdrowia, na Zwykłym poniżej {steady}% i na żadnym z nich bohater nie zginie. Na Śmiałym dopiero poniżej {bold}% zdrowia, więc bohaterowie mogą zginąć.',
+  tip_risk: 'Jak głęboko drużyna może zejść. Bohaterowie mogą zginąć dopiero poniżej Głębi 25.',
   tip_stamina: 'Dzienny czas polowania: {free} h albo {premium} h z Premium. Bohater bez wigoru wraca do miasta.',
   tip_stoke: 'Podczas polowania spala zbędne Szczątki, żeby Wielkie Palenisko nie zgasło. Szczątki potrzebne do wytwarzania zostają.',
   tip_inner_flame: 'Większa szansa na rzadkie łupy dla wszystkich bohaterów na koncie. Szczęście rośnie od palenia Szczątków w Wielkim Palenisku, a podczas polowania powoli się zużywa.',

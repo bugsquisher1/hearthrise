@@ -68,10 +68,13 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 2865-deeper-bold-danger-catalogue (owner 2026-12-25, "Deeper limit, stronger gear"): 2804 is APPLIED and this forward file carries it whole. The deepest Depth Limit
    a player may set on Bold goes from 25 to 35, so what a kill there pays at most rises; nothing falls, so it goes BEFORE the engine. */
 /* 3232-party-start-danger-catalogue (a party of four fights first, 2026-12-26): 3123 is history by then and this forward file carries it whole. */
-/* 3591-bold-danger-danger-catalogue (Tyler 2026-12-28): 3232 is APPLIED and this forward file carries it whole. Gold for each kill grows half as fast past Depth 22, so
+/* 3601 (Tyler 2026-12-28): 3232 is APPLIED and this forward file carries it whole. Gold for each kill grows half as fast past Depth 22, so
    every ground's coin_pm_max falls: it goes AFTER the engine. back_s and back_drop (danger.js FALLEN) are new: when a hero that fell on Bold is back, and how far
    its party's Depth Limit drops. */
-export const OUT_NAME = '3591-bold-danger-danger-catalogue.generated.sql';
+/* 3601-one-depth-danger-catalogue (Tyler 2026-12-29, one rule on every ground) is that same forward file, never applied under its old name: the Depth Limit goes to
+   100. What a kill may pay holds to Depth 35 as 3232 left it, and past it grows by the deep step (deep_from_step, deep_more_xp_ppm, deep_more_coin_ppm: hero-back.sql's
+   hr_danger_bound), so no ceiling higher up is lifted. */
+export const OUT_NAME = '3601-one-depth-danger-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -134,7 +137,7 @@ export function rowsOf({ data, core, model, grounds, tuning, wage, boss, monster
   if (!(typeof PAY.partyPay === 'number' && PAY.partyPay >= 1 && PAY.partyPay < 2)) throw new Error('gen-danger: PAY.partyPay ' + PAY.partyPay + ' is not from 1 to under 2 (the server\'s ceiling a kill is a hero alone\'s)');
   /* THE CO-OP BONUS on top of it (PAY.friendPay): the two together stay under the same two */
   if (!(typeof PAY.friendPay === 'number' && PAY.friendPay >= 0 && PAY.partyPay + PAY.friendPay < 2)) throw new Error('gen-danger: PAY.friendPay ' + PAY.friendPay + ' takes a party to twice a hero alone or more');
-  for (const k of ['step_max', 'pull_max', 'respawn_ms', 'start_margin', 'climb_max', 'clean_run', 'regroup_ms', 'gap_max', 'ref_kills_head', 'hours_ceiling', 'hours_half', 'hours_early', 'hours_first_s', 'hours_pause_at', 'ramp_top', 'depth_limit_min', 'depth_limit_max', 'depth_limit_start', 'deep_pay_ppm', 'back_s', 'back_drop']) {
+  for (const k of ['step_max', 'pull_max', 'respawn_ms', 'start_margin', 'climb_max', 'clean_run', 'regroup_ms', 'gap_max', 'ref_kills_head', 'hours_ceiling', 'hours_half', 'hours_early', 'hours_first_s', 'hours_pause_at', 'ramp_top', 'depth_limit_min', 'depth_limit_max', 'depth_limit_start', 'deep_pay_ppm', 'deep_from_step', 'deep_more_xp_ppm', 'deep_more_coin_ppm', 'back_s', 'back_drop']) {
     if (!Number.isInteger(rules[k]) || rules[k] < 0) throw new Error('gen-danger: ' + k + ' ' + rules[k] + ' is not a whole number');
   }
   /* (the return is run by the after-hunt sweep, once a minute: a shorter wait would be no wait) */
@@ -188,7 +191,9 @@ export function rowsOf({ data, core, model, grounds, tuning, wage, boss, monster
        gap only under refLevel, inside gapOf's ceiling, and the coin ceiling below is read at the entry Level with them in it */
     const es = DANGER_GROUNDS[id].entrySteps;
     if (es !== undefined && !(Number.isInteger(es) && es >= PAY.levelSteps)) throw new Error('gen-danger: ' + id + ' entrySteps ' + es + ' is not whole steps a Level at or over PAY.levelSteps');
-    const coin = Math.max(...Array.from({ length: DANGER.stepMax + 1 }, (_, s) => core.dangerDial(g, s).coinPm * Math.max(1, core.coinLevelRatio(g, s, el))));
+    /* (the most a kill pays down to the last Depth of the full step; past it hr_danger_bound grows the ceiling by the deep step, so each deeper step is held to that) */
+    const deepFrom = hi + rules.deep_from_step, more = 1 + rules.deep_more_coin_ppm / 1e6;
+    const coin = Math.max(...Array.from({ length: DANGER.stepMax + 1 }, (_, s) => core.dangerDial(g, s).coinPm * Math.max(1, core.coinLevelRatio(g, s, el)) / (event ? 1 : more ** Math.max(0, s - deepFrom))));
     /* floor: the step a hunt opens at for a hero who never held one on this ground (12-targets 3.1, C-8; 1105-first-hunt-floor.sql) */
     const opensAt = DANGER_GROUNDS[id].openStep === undefined ? lo : DANGER_GROUNDS[id].openStep;
     if (!(Number.isInteger(opensAt) && opensAt >= 0 && opensAt <= lo)) throw new Error('gen-danger: ' + id + ' openStep ' + opensAt + ' is not a step from 0 to its floor ' + lo);
@@ -209,21 +214,22 @@ export function rowsOf({ data, core, model, grounds, tuning, wage, boss, monster
 /* the most one kill alone pays a hero of Level L (danger.js mostKillXp), over what the deep rows make of it as the SQL holds it (deep_pay_ppm) */
 function levelXpMaxOf(core, PAY, L) { return core.mostKillXp(L); }
 /* PAST DEPTH 20, ON BOLD ALONE (danger.js DEEP, DEPTH_LIMIT; owner 2026-12-23): the rows run on from the band's depths in order, each a whole pay step no
-   richer than the band's own, and the starting limit is one a player may set. deep_pay_ppm: every deep step whole, what the last limit's deepest kill pays
-   over one at the gap ceiling, rounded up */
+   richer than the band's own, and the starting limit is one a player may set. deep_pay_ppm: every step of the first row whole, what a kill at its last Depth pays
+   over one at the gap ceiling, rounded up. Past it (deep_from_step over a ground's top) each step pays deep_more_xp_ppm and deep_more_coin_ppm more */
 function deepRulesOf(data, core) {
   const { DEEP, DEPTHS, DEPTH_LIMIT, PAY } = data;
   let from = DEPTHS, most = 1;
-  if (!Number.isInteger(DEEP.stepsPerDepth) || DEEP.stepsPerDepth < 1 || !DEEP.rows.length) throw new Error('gen-danger: DEEP is no whole steps a Depth over at least one row');
+  if (!Number.isInteger(DEEP.stepsPerDepth) || DEEP.stepsPerDepth < 1 || DEEP.rows.length !== 2) throw new Error('gen-danger: DEEP is no whole steps a Depth over a full row and a slower one');
   for (const row of DEEP.rows) {
     if (!Number.isInteger(row.to) || row.to <= from) throw new Error('gen-danger: a deep row ends at Depth ' + row.to + ', not past ' + from);
     if (!(row.payStepXp > 0 && row.payStepXp <= PAY.payStepXp)) throw new Error('gen-danger: a deep step pays ' + row.payStepXp + ', not over 0 and at most the band\'s ' + PAY.payStepXp);
     ppm(row.payStepXp, 'a deep payStepXp');
-    most *= core.powStep(1 + row.payStepXp, (row.to - from) * DEEP.stepsPerDepth);
+    if (row === DEEP.rows[0]) most = core.powStep(1 + row.payStepXp, (row.to - from) * DEEP.stepsPerDepth);
     from = row.to;
   }
   if (!data.depthLimitOk(DEPTH_LIMIT.start) || DEPTH_LIMIT.min !== DEPTHS || DEPTH_LIMIT.max !== from) throw new Error('gen-danger: the Depth Limit starts at ' + DEPTH_LIMIT.start + ', outside ' + DEPTH_LIMIT.min + ' to ' + DEPTH_LIMIT.max);
-  return { depth_limit_min: DEPTH_LIMIT.min, depth_limit_max: DEPTH_LIMIT.max, depth_limit_start: DEPTH_LIMIT.start, deep_pay_ppm: Math.ceil(most * 1e6 - 1e-6) };
+  return { depth_limit_min: DEPTH_LIMIT.min, depth_limit_max: DEPTH_LIMIT.max, depth_limit_start: DEPTH_LIMIT.start, deep_pay_ppm: Math.ceil(most * 1e6 - 1e-6),
+    deep_from_step: (DEEP.rows[0].to - DEPTHS) * DEEP.stepsPerDepth, deep_more_xp_ppm: ppm(DEEP.rows[1].payStepXp, 'the deep payStepXp'), deep_more_coin_ppm: ppm(core.DEEP_COIN_STEP, 'the deep coin step') };
 }
 
 const lit = (x) => String(x);
@@ -351,6 +357,10 @@ alter table public.hr_danger_rules add column if not exists depth_limit_max int 
 alter table public.hr_danger_rules add column if not exists depth_limit_start int check (depth_limit_start between depth_limit_min and depth_limit_max);
 alter table public.hr_danger_rules add column if not exists deep_pay_ppm bigint check (deep_pay_ppm >= 1000000);
 -- A HERO THAT FALLS ON BOLD COMES BACK (Tyler 2026-12-28; danger.js FALLEN): after how many seconds, and how far its party's Depth Limit drops.
+-- PAST DEPTH 35 (Tyler 2026-12-29; danger.js DEEP.rows): how many steps over a ground's top the full step runs, and what a step past them adds, XP and coin.
+alter table public.hr_danger_rules add column if not exists deep_from_step int check (deep_from_step >= 0);
+alter table public.hr_danger_rules add column if not exists deep_more_xp_ppm int check (deep_more_xp_ppm between 1 and 100000);
+alter table public.hr_danger_rules add column if not exists deep_more_coin_ppm int check (deep_more_coin_ppm between 1 and 100000);
 alter table public.hr_danger_rules add column if not exists back_s int check (back_s >= 60);
 alter table public.hr_danger_rules add column if not exists back_drop int check (back_drop >= 1);
 alter table public.hr_danger_grounds add column if not exists top_step int check (top_step >= 1);
@@ -367,10 +377,10 @@ comment on table public.hr_danger_grounds is '${OUT_NAME}: the grounds the Dange
 delete from public.hr_danger_rules;
 insert into public.hr_danger_rules (id, step_max, pull_max, respawn_ms, start_margin, climb_max, clean_run, regroup_ms, power_step_ppm, pay_step_xp_ppm,
   pay_step_coin_ppm, gap_max, ref_kills_head, hours_ceiling, hours_half, hours_early, hours_first_s, hours_pause_at, default_risk,
-  depth_limit_min, depth_limit_max, depth_limit_start, deep_pay_ppm, back_s, back_drop) values
+  depth_limit_min, depth_limit_max, depth_limit_start, deep_pay_ppm, deep_from_step, deep_more_xp_ppm, deep_more_coin_ppm, back_s, back_drop) values
   (true, ${R.step_max}, ${R.pull_max}, ${R.respawn_ms}, ${R.start_margin}, ${R.climb_max}, ${R.clean_run}, ${R.regroup_ms}, ${R.power_step_ppm}, ${R.pay_step_xp_ppm},
    ${R.pay_step_coin_ppm}, ${R.gap_max}, ${R.ref_kills_head}, ${R.hours_ceiling}, ${R.hours_half}, ${R.hours_early}, ${R.hours_first_s}, ${R.hours_pause_at}, '${R.default_risk}',
-   ${R.depth_limit_min}, ${R.depth_limit_max}, ${R.depth_limit_start}, ${R.deep_pay_ppm}, ${R.back_s}, ${R.back_drop});
+   ${R.depth_limit_min}, ${R.depth_limit_max}, ${R.depth_limit_start}, ${R.deep_pay_ppm}, ${R.deep_from_step}, ${R.deep_more_xp_ppm}, ${R.deep_more_coin_ppm}, ${R.back_s}, ${R.back_drop});
 delete from public.hr_danger_stances;
 insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death, break_off) values
 ${stanceValues};
@@ -399,7 +409,7 @@ returns bigint language plpgsql stable set search_path = public, pg_catalog as $
 declare r public.hr_danger_rules%rowtype; v_l int := greatest(1, coalesce(p_level, 1));
 begin
   -- DANGER-SCALE (${OUT_NAME}): ceil(danger.js mostKillXp): the most one kill alone pays a hero of Level p_level, at the gap
-  -- ceiling and every deep step past it (Bold's Depths past 20; none in an older catalogue).
+  -- ceiling and every deep step to deep_from_step past the ground's top (Depth 35; hr_danger_bound adds what lies deeper).
   select * into r from public.hr_danger_rules where id;
   if not found then return null; end if;
   return ceil((public.hr_char_xp_for_level(v_l + 1) - public.hr_char_xp_for_level(v_l))::numeric
@@ -438,7 +448,7 @@ begin
     raise exception 'VERIFY(a): the default stance is no stance'; end if;
   if (select string_agg(s.risk, ',' order by s.rank) from public.hr_danger_stances s where not s.break_off) is distinct from '${r.stances.filter((s) => !s.breakOff).map((s) => s.id).join(',')}' then
     raise exception 'VERIFY(a): the stances that fight to the end are not the data''s'; end if;
-  if exists (select 1 from public.hr_danger_rules where id and (depth_limit_min is null or depth_limit_max is null or depth_limit_start is null or deep_pay_ppm is null or back_s is null or back_drop is null))
+  if exists (select 1 from public.hr_danger_rules where id and (depth_limit_min is null or depth_limit_max is null or depth_limit_start is null or deep_pay_ppm is null or deep_from_step is null or deep_more_xp_ppm is null or deep_more_coin_ppm is null or back_s is null or back_drop is null))
      or exists (select 1 from public.hr_danger_grounds g cross join public.hr_danger_rules r where r.id
                  and (g.top_step is null or g.deep_steps is null or g.top_step <= g.floor_step
                       or g.top_step + g.deep_steps * (r.depth_limit_max - r.depth_limit_min) > r.step_max)) then

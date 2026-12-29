@@ -1823,7 +1823,7 @@ async function homeArm(db, M) {
   const pressed = async (what, party) => {
     const p = await plan(db, A);
     if (statesOf(p) !== ALL_GO || p.go !== 4) { bad.push(`CO-HOME ${what}: the plan reads ${statesOf(p)}`); return; }
-    if (words(p).filter((w) => /\. Goes with the party\./.test(w)).length !== 4 || !/^Wren: Meadowbrook Thicket \(Steady\)\. Goes with the party\./.test(words(p)[0])) bad.push(`CO-HOME ${what}: the card reads ${JSON.stringify(words(p))}`);
+    if (words(p).filter((w) => /\. Goes with the party\./.test(w)).length !== 4 || !/^Wren: Meadowbrook Thicket\. Goes with the party\./.test(words(p)[0])) bad.push(`CO-HOME ${what}: the card reads ${JSON.stringify(words(p))}`);
     const key = idem();
     const v = await press(db, A, p.gold, null, key);
     const open = await openOf(db, A);

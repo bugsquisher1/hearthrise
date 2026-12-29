@@ -116,6 +116,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/hunt-hud.js#*', why: 'the hunt HUD' }, { at: 'src/data/hunt-vfx.js#*', why: 'effects timing (display)' }, { at: 'src/data/fx-alpha.js#*', why: 'effects alpha' },
   { at: 'src/data/hunt-motion.js#*', why: 'how a hero stands and swings in the hunt view (clip frames, the engaged hold in ms): display, the engine never reads it' },
   { at: 'src/data/glossary.js#*', why: 'the glossary\'s words and the units its tips print (an hour in ms, the numbers a row\'s words quote): display, read by no fight, purse or clock' },
+  { at: 'src/data/pup.js#PUP', why: 'the wolf pup\'s three looks and the daily reward each comes with (1, 14, 28): a pet that is only seen, no power, gold or XP' },
   { at: 'src/data/panel-alpha.js#*', why: 'panel alpha' }, { at: 'src/data/combat-text.js#*', why: 'combat log length' }, { at: 'src/data/outfits.js#*', why: 'cosmetic outfits and dyes' },
   { at: 'src/data/tower-art.js#*', why: 'Tower art' }, { at: 'src/data/book-habitat.js#*', why: 'the Bestiary\'s ground sketches (?ui=iron): prop positions on one picture, drawing only' },
   { at: 'src/data/settings-iron.js#PLAN', why: 'the Settings window\'s small fight (?ui=iron): where the pieces stand in one drawing' },

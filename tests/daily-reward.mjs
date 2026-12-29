@@ -11,6 +11,7 @@
 //   DR-6  drawn in English, Portuguese and Polish on a computer, a small laptop and a phone: every word whole, inside the window, 12 px or more; the press waits for a
 //         choice and sends that choice; the fire takes the choice's flame; claimed, the reward paid stands in the fire with the time to the next, its day burnt in; the wolf pup by the
 //         fire with the rewards it has grown by, and at the hero's heels in town (tests/wolf-pup.mjs holds how it walks)
+//   DR-7  a gift, never a wage: the dearest choice every day comes to at most 1.5 hours of wage a week at every Level, at book value (a key has none)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-70 | The Premium daily reward - its list, its claim and its window
 // ci-run: node tests/daily-reward.mjs
@@ -37,6 +38,11 @@ async function pure(base = ROOT) {
   const is = (id, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) fails.push(id + ' reads ' + JSON.stringify(got) + ', not ' + JSON.stringify(want)); };
   const D = await load('src/data/daily-rewards.js'), S = await load('src/session/daily-reward.js'), { ITEMS } = await load('src/data/items.js'), R = await load('src/shell/ready-marks.js');
   const rows = D.DAILY_REWARDS.flatMap((r) => r.choices.flatMap((c) => (c.ladder ? D.DAILY_LADDERS[c.ladder] : [c.item]).map((item, step) => [r.day, c.pick, step, item, c.qty].join()))), held = sqlRows();
+  const { wage } = await load('src/data/wage.js');
+  for (let level = 1; level <= 120; level++) {
+    const week = D.DAILY_REWARDS.reduce((n, r) => n + Math.max(...D.dailyGives(r, level).map((g) => ((ITEMS[g.item] || {}).v || 0) * g.qty)), 0), hours = week / wage(level);
+    if (!(hours > 0.1 && hours <= 1.5)) { fails.push('DR-7 at Level ' + level + ' the dearest week is ' + hours.toFixed(2) + ' hours of wage'); break; }
+  }
   if (held.length < 70) fails.push('DR-1 CONTROL: only ' + held.length + ' rows read from the server file');
   const odd = [...rows.filter((r) => !held.includes(r)), ...held.filter((r) => !rows.includes(r))];
   if (odd.length) fails.push('DR-1 the server and the page differ: ' + odd.slice(0, 4).join(' | '));
@@ -144,9 +150,10 @@ async function drawnRule({ fails, open, shot }) {
 const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, () => pure(), async (k) => { await drawnRule(k); });
 const DATA = 'src/data/daily-rewards.js', SES = 'src/session/daily-reward.js', PAGE = 'src/shell/windows/daily.js';
 const MUTANTS = [
-  ['DR-1 the page promises more than the server pays', DATA, "ladder: 'meal', qty: 150", "ladder: 'meal', qty: 250"],
+  ['DR-1 the page promises more than the server pays', DATA, "ladder: 'meal', qty: 150", "ladder: 'meal', qty: 160"],
   ['DR-2 a weapon that can be sold', DATA, 'trainingGearId(s, DAILY_HOURS, true)', 'trainingGearId(s, DAILY_HOURS, false)'],
   ['DR-2 one reward twice on a day', DATA, "blue({ item: ESSENCE, qty: 15 })", "blue({ item: CINDERS, qty: 15 })"],
+  ['DR-7 a reward worth a night of hunting', DATA, "ladder: 'drink', qty: 75", "ladder: 'drink', qty: 750"],
   ['DR-3 the week ends at the 7th', DATA, '(n - 1) % DAILY_REWARDS.length', 'Math.min(n - 1, DAILY_REWARDS.length - 1)'],
   ['DR-3 the next day never comes', SES, ' || (Number.isFinite(endsAt) && now !== null && now >= endsAt)', ''],
   ['DR-4 the press names no reward', SES, 'p_n: n,', 'p_n: null,'],
@@ -165,5 +172,5 @@ const MUTANTS = [
   ['DR-6 the numbers shrink', 'src/styles/daily.css', 'font: 600 var(--t-small)/1 var(--f-ui); color: var(--k-count); }', 'font: 600 10px/1 var(--f-ui); color: var(--k-count); }'],
 ];
 const g = { guard: 'tests/daily-reward.mjs', green: 'seven days of choices, the server\'s rows, one claim a press, drawn whole in three languages', pure: () => pure(), checks, mutants: MUTANTS, companion: {},
-  judges: Object.fromEntries(['DR-1', 'DR-2', 'DR-3', 'DR-4', 'DR-5'].map((k) => [k, (over) => planted(over, pure)])) };
+  judges: Object.fromEntries(['DR-1', 'DR-2', 'DR-3', 'DR-4', 'DR-5', 'DR-7'].map((k) => [k, (over) => planted(over, pure)])) };
 (process.argv.includes('--mutate') ? mutate(g) : plain(g)).then((code) => process.exit(code));

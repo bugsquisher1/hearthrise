@@ -17325,6 +17325,60 @@
    "authored": "0ac62ce0188f95d0"
   },
   {
+   "id": "econ.daily-reward",
+   "category": "economy",
+   "name": "The Premium daily reward, seven days over and over",
+   "sites": [
+    {
+     "file": "src/data/daily-rewards.js",
+     "text": "const WEEK = [",
+     "binding": "WEEK"
+    },
+    {
+     "file": "src/data/daily-rewards.js",
+     "text": "export const DAILY_STEP = 10;",
+     "binding": "DAILY_STEP"
+    },
+    {
+     "file": "src/data/daily-rewards.js",
+     "text": "export const DAILY_HOURS = 12;",
+     "binding": "DAILY_HOURS"
+    }
+   ],
+   "definition": "one reward a UTC day an ACCOUNT with Premium, chosen from that day's three: food, drinks, Temper Salts, Magic Essence or cinders at the quantities of WEEK, a Bronze Key on day 4 or a Silver Key on day 7; food, drinks and salts are the account's step by its highest hero's Level, DAILY_STEP Levels a step; day 1 is one bound training weapon of DAILY_HOURS hours. A missed day costs nothing",
+   "range": "the quantities may move while the dearest week at book value stays at most 1.5 hours of wage at every Level (tests/daily-reward.mjs DR-7). Tyler 2026-12-29: Premium only, on, a choice of three. No Gold or Platinum Key. SQL twin hr_daily_rewards (3593), row for row (DR-1): a change here is a new server file",
+   "touches": "supplies, temper and imbue materials minted outside a hunt; most of them can be sold on the Market",
+   "outcomes": [],
+   "formulas": [],
+   "reach": {
+    "feeds": 0,
+    "closure": 0
+   },
+   "class": "content",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/daily-reward.mjs",
+      "what": "DR-1 the server's rows are these; DR-2 seven days, an item at every Level; DR-7 the dearest week in hours of wage",
+      "reads": [
+       "DAILY_REWARDS"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "outside-hunt",
+    "note": "a gift in town, never read by a cell",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (2026-12-29, book value over wage(Level), the dearest choice every day): 0.34 hours of wage a week at Level 10, 0.40 at 30, 1.08 at 60, 1.27 at 80, 1.15 at 120. A Tower key has no book value, so its chest is not in it",
+   "authored": "dd36cead5dae846e"
+  },
+  {
    "id": "econ.work-day",
    "category": "economy",
    "name": "A hero's daily town work",
@@ -19668,6 +19722,10 @@
   {
    "at": "src/data/glossary.js#*",
    "why": "the glossary's words and the units its tips print (an hour in ms, the numbers a row's words quote): display, read by no fight, purse or clock"
+  },
+  {
+   "at": "src/data/pup.js#PUP",
+   "why": "the wolf pup's three looks and the daily reward each comes with (1, 14, 28): a pet that is only seen, no power, gold or XP"
   },
   {
    "at": "src/data/panel-alpha.js#*",
@@ -23663,6 +23721,27 @@
     "·"
    ],
    "typed": 4
+  },
+  "src/data/daily-rewards.js#WEEK": {
+   "pin": "count",
+   "keys": [
+    "qty"
+   ],
+   "typed": 16
+  },
+  "src/data/daily-rewards.js#DAILY_STEP": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 1
+  },
+  "src/data/daily-rewards.js#DAILY_HOURS": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 1
   },
   "src/data/work-day.js#WORK_DAY": {
    "pin": "count",

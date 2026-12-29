@@ -39,8 +39,8 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
-| Economy sources and sinks | 61 | 47 | 2 | 12 | 0 | 0 | 54 | 48 |
-| **All** | **302** | 167 | 31 | 76 | 28 | 25 | 171 | 191 |
+| Economy sources and sinks | 62 | 47 | 2 | 13 | 0 | 0 | 55 | 49 |
+| **All** | **303** | 167 | 31 | 77 | 28 | 25 | 172 | 192 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
@@ -336,6 +336,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | outside-hunt | `econ.block-rule-offer` When the standing block rule is offered | Economy sources and sinks | a coach card's trigger, never read by a cell |
 | outside-hunt | `econ.block-rule-reserve` The standing block rule's purse reserve | Economy sources and sinks | a purse rule, never read by a cell. Tools/balance-program/redesign/sinks/ledger.mjs models it |
 | outside-hunt | `econ.clans` Founding a clan | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |
+| outside-hunt | `econ.daily-reward` The Premium daily reward, seven days over and over | Economy sources and sinks | a gift in town, never read by a cell |
 | outside-hunt | `econ.faction-stock` The quartermasters' stock (the two sides' pieces) | Economy sources and sinks | a piece is claimed or bought in town, never by a cell |
 | outside-hunt | `econ.hall-works` Hall Works price | Economy sources and sinks | a purchase in town, never read by a cell |
 | outside-hunt | `econ.hearth` The Hearth: named fuels and their burn | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |

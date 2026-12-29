@@ -682,6 +682,15 @@ export const GEAR_ECONOMY = [
     tests: [['tests/charge-sheaf.mjs', 'CS-RULE, CS-HUNT: a buy gives the sheaf, the rest carried across every settle cut'], ['tests/charge-sheaf-db.mjs', 'CSDB-SHEAF: the server bills ceil(uses / sheaf) and stores the carry, both doors']], testReads: ['CHARGE_SHEAF', 'sheafOf'],
     perturb: P('the cells buy charges by the sheaf (buysPerH counts buys)'),
     ev: 'MEASURED (lane/charge-sheaf 2026-11-30, tools/balance-program/redesign/econ/supply-bands.mjs, MID, Steady, 2 seeds x 1 h, the engine buying by the sheaf): kit share at Levels 10 / 20 / 32 / 44, lone bow 0.12 / 0.31 / 0.35 / 0.32, lone mage 0.27 / 0.35 / 0.39 / 0.40, lone hammer 0.09 / 0.11 / 0.18 / 0.17, the four 0.15 / 0.22 / 0.22 / 0.21 (at 1: bow 0.13 / 0.48 / 0.52 / 0.48, the four 0.18 / 0.30 / 0.29 / 0.28)' }),
+  L('econ.daily-reward', 'economy', 'content', 'The Premium daily reward, seven days over and over', {
+    at: [at('src/data/daily-rewards.js', 'const WEEK = ['), at('src/data/daily-rewards.js', 'export const DAILY_STEP = 10;'), at('src/data/daily-rewards.js', 'export const DAILY_HOURS = 12;')],
+    names: ['DAILY_REWARDS', 'DAILY_STEP', 'DAILY_HOURS'],
+    def: 'one reward a UTC day an ACCOUNT with Premium, chosen from that day\'s three: food, drinks, Temper Salts, Magic Essence or cinders at the quantities of WEEK, a Bronze Key on day 4 or a Silver Key on day 7; food, drinks and salts are the account\'s step by its highest hero\'s Level, DAILY_STEP Levels a step; day 1 is one bound training weapon of DAILY_HOURS hours. A missed day costs nothing',
+    range: 'the quantities may move while the dearest week at book value stays at most 1.5 hours of wage at every Level (tests/daily-reward.mjs DR-7). Tyler 2026-12-29: Premium only, on, a choice of three. No Gold or Platinum Key. SQL twin hr_daily_rewards (3593), row for row (DR-1): a change here is a new server file',
+    touches: 'supplies, temper and imbue materials minted outside a hunt; most of them can be sold on the Market', out: [], f: [],
+    tests: [['tests/daily-reward.mjs', 'DR-1 the server\'s rows are these; DR-2 seven days, an item at every Level; DR-7 the dearest week in hours of wage']], testReads: ['DAILY_REWARDS'],
+    perturb: NP('outside-hunt', 'a gift in town, never read by a cell'),
+    ev: 'MEASURED (2026-12-29, book value over wage(Level), the dearest choice every day): 0.34 hours of wage a week at Level 10, 0.40 at 30, 1.08 at 60, 1.27 at 80, 1.15 at 120. A Tower key has no book value, so its chest is not in it' }),
   L('econ.work-day', 'economy', 'global', 'A hero\'s daily town work', {
     at: [at('src/data/work-day.js', 'freeMin: 480,')],
     def: 'a hero\'s town work (a gathering job or a bench run) stops for the UTC day after freeMin minutes of it; the next day opens a fresh cap',

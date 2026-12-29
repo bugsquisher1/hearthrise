@@ -12,7 +12,7 @@
 //   IC-4  the field speaks to the tab read; All, System and Combat keep the room it spoke to, and a room that went away falls back to Global
 //   IC-5  the icon counts the payments the list has not shown; Completed is the server's day, newest first; the first task, paid on top of the
 //         day's limit, is the bonus one (H23)
-//   IC-6  a finished task says why it is not paid (the day's limit, a full bag, the hunt), and nothing in the list is a Claim press
+//   IC-6  a finished task says why it is not paid (the day's limit, a full bag, the hunt), and no task of hers in the list is a Claim press (a new account's quests are claimed)
 //   IC-7  the suggested actions leave out a finished step, a tie, a loot plan's offer and the report's own Recruit row; a line lists with commas; one press
 //         takes every free Blessing (H07)
 //   IC-8  every rule of the sheet is scoped to the switch, and the list's words exist in all three languages with the same {tokens}
@@ -136,7 +136,7 @@ async function check(M) {
   /* IC-6 */
   const wait = (o, held, hunting) => { const x = tallyWith(Object.assign({ held: [HELD(held)] }, o)); return M.waitLabel(x, x.held[0], hunting); };
   ok('IC-6', wait({ paid_today: 3 }, {}, false) === en.limit && wait({}, { wait: 'bag_full' }, false) === en.full && wait({}, {}, true) === en.after_hunt && wait({}, {}, false) === en.complete && wait({}, { kills: 2, done: false }, true) === '', 'a finished task does not say why it waits');
-  ok('IC-6', !/claim/i.test((M.listHtml().match(/<button[\s\S]*?<\/button>/g) || []).join('')), 'the list has a Claim press');
+  ok('IC-6', !/claim/i.test((M.listHtml().match(/<button[\s\S]*?<\/button>/g) || []).filter((b) => !b.includes('data-step="quest-all"')).join('')), 'the list has a Claim press for Tamsin\'s tasks');
   /* IC-7 */
   const step = (id, o) => M.suggestionOf(Object.assign({ id, title: 'T', words: 'W', verb: 'V', icon: null, done: false, count: 1, gold: 12, cost: 0 }, o), 30);
   ok('IC-7', ['always', 'party'].every((id) => step(id) === null) && step('sell', { done: true }) === null, 'a left-out or finished step is drawn');

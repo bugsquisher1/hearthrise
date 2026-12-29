@@ -1547,7 +1547,7 @@ const cases = {
     const town = walkChain(M, K).find((s) => s.id === 'tamsins_task').facts;
     const lv = 7, sewer = 'millrace_sewer';
     const roster = (hunting, where = sewer) => [0, 1, 2, 3].map((slot) => ({ slot, level: lv, name: ['Brannoc', 'Tess', 'Lark', 'Bren'][slot], open: true, hunting: slot === 0 ? false : hunting, huntId: slot === 0 || !hunting ? null : where }));
-    const sewerReads = ['sewer_party', 'sewer_target', 'sewer_distance', 'sewer_bar', 'sewer_bars', 'sewer_aggro', 'sewer_analyzer', 'sewer_away', 'sewer_challenge', 'sewer_gear', 'depth', 'fell_back', 'talent_point', 'king_ahead', 'king_down', 'sewer_task', 'crowd_ability'];
+    const sewerReads = ['sewer_party', 'sewer_target', 'sewer_distance', 'sewer_bar', 'sewer_bars', 'sewer_aggro', 'sewer_analyzer', 'sewer_away', 'sewer_challenge', 'sewer_gear', 'depth', 'fell_back', 'talent_point', 'king_ahead', 'sewer_task', 'crowd_ability'];
     const base = { ...town, self: 0, name: 'Brannoc', slotsOwned: 4, playLimit: 4, recruits: null, inParty: true, partyNames: ['Brannoc', 'Tess', 'Lark', 'Bren'],
       levelXp: M.xp.charXpForLevel(lv), charLevel: lv, visited: new Set(['mill_cellar', sewer]), sellable: 0, job: false, tradeXp: {},
       read: new Set([...(town.read || []), ...sewerReads]), home: { owned: false, next: { name: 'House', gold: 400, items: [{ id: 'normal_log', qty: 30 }] } } };

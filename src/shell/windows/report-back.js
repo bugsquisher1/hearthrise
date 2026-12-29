@@ -120,7 +120,7 @@ export function patchBack(el, ctx, { ret, cur, cards, heroes, first, way }) {
   for (const [k, list] of /** @type {[string, any[]][]} */ ([['since', since], ['next', next]])) {
     const box = el.querySelector('.rb-' + k);
     prop(box, 'hidden', !list.length);
-    rows(box.querySelector('dl'), list, { key: (f) => f[0] + (f[4] ? ':go' : ''), build: (f) => element(ctx.doc, '<div data-k="' + f[0] + '"><dt></dt><dd>' + (f[4] ? '<button type="button" class="rb-go"></button>' : '<b></b>') + '</dd><dd class="rp-sub"></dd></div>'),
+    rows(box.querySelector('dl'), /** @type {any[]} */ (list), { key: (f) => f[0] + (f[4] ? ':go' : ''), build: (f) => element(ctx.doc, '<div data-k="' + f[0] + '"><dt></dt><dd>' + (f[4] ? '<button type="button" class="rb-go"></button>' : '<b></b>') + '</dd><dd class="rp-sub"></dd></div>'),
       patch: (li, f) => {
         const v = li.children[1].firstElementChild;
         text(li.firstElementChild, f[1]); text(v, f[2]); text(li.lastElementChild, f[3]);

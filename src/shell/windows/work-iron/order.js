@@ -53,6 +53,7 @@ import { skillWord, trainingRefusal } from '../../training-words.js';
 import { showHtml, hideTip } from '../item-tip.js';
 import { tipAttrs } from './tips.js';
 import { gainsHtml } from './who-gains.js';
+import { FIRST_BATCH, mealNow } from '../first-batch.js';
 import { isMade } from '../../made-better.js';
 
 const PRESETS = Object.freeze([20, 100, 500]);
@@ -100,18 +101,18 @@ export function pickFor(ctx, st, view, r, n, repaint) {
 
 /* FOOD AND DRINK OPEN ON ABOUT TWO HUNTING DAYS (played through 2026-12-24: Cook Shrimp opened on 20,878, enough for 1006 hours): the row's order is asked
    for that amount when it first stands on the board, once a version of the hero's record, and Max stays one press away. A row whose whole order is under
-   two days opens on it, as every other job does; so does one the player put on Max, and one whose shorter order the server would not price.
+   two days opens on it, as every other job does; the tutorial's meal opens on one small batch (../first-batch.js); so does one the player put on Max, and one whose shorter order the server would not price.
    MAX IS THE CHOICE, NOT ITS NUMBER (`asked.max`; a player's report, 2026-12-28): Max on a hero with 2h of Work Time left was kept as 2,719, so the
    next hero, with a whole day left, opened on 1,138 and stood idle all night beside 37,000 raw fish. */
 const OPEN_DAYS = 2;
 function openOnDays(ctx, st, view, r, running) {
-  const cs = st.cs, o = rowOrderOf(cs, r), key = cs.slot + '|' + r.id + '|' + (cs.record ? cs.record.version : '');
+  const cs = st.cs, o = rowOrderOf(cs, r), first = mealNow(cs), key = cs.slot + '|' + r.id + '|' + (cs.record ? cs.record.version : '') + (first ? '|first' : '');
   if (running || r.trade !== 'cooking' || o.picked || !o.order || view.opened === key) return;
   if (view.asked && view.asked.id === r.id && (view.asked.max || view.asked.n >= o.whole.max)) return;
   const sup = supplyOf(st, r, o.order.made), day = STAMINA_MAX_MS[st.day && st.day.premium ? 'premium' : 'free'];
-  if (!sup) return;
+  if (!sup && !first) return;
   view.opened = key;
-  const n = lotAmount(o.whole, (o.whole.max * OPEN_DAYS * day) / sup.ms);
+  const n = lotAmount(o.whole, first ? FIRST_BATCH : (o.whole.max * OPEN_DAYS * day) / sup.ms);
   if (!n || n >= o.whole.max) return;
   const redraw = () => ctx.refresh('skills-trade');
   pickAmount(ctx.account, cs, r.id, n, () => { const g = rowOrderOf(cs, r); if (g.picked && g.amount === n && !g.order) pickAmount(ctx.account, cs, r.id, o.whole.max, redraw); else redraw(); });

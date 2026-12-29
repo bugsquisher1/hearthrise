@@ -17,7 +17,7 @@
 //     leads   false: nothing to press (a Level to reach)
 //     visit   true: the reward is taken inside that window, so the place is seen
 //     after   the quest whose reward it needs: listed once that one is paid
-//     pays    [[who, what, qty]]: who 'lead' (the hero that claims) or 'each' (every hero of the account); `what` an item id or a KITS key (by the hero's
+//     pays    [[who, what, qty]]: who 'lead' (the hero that claims) or 'each' (every hero of the account; one recruited later is paid with the next claim); `what` an item id or a KITS key (by the hero's
 //             starting set)
 //   KITS     what a KITS key is for each starting set (src/data/start-kit.js STARTER_SETS)
 // tests/quests.mjs holds the tables of 3592-account-quests.sql to these rows.
@@ -45,7 +45,7 @@ export const KITS = Object.freeze({
   belt: bySet((s) => TRIM[START_BODY[s]][1]),
   /* the first weapon that beats the practice one: at Level 1 the plain weapons have the practice weapons' own damage */
   weapon: Object.freeze({ tank: 'iron_sword', dual_axes: 'iron_hatchets', club: 'iron_warhammer', mage: 'oak_wand', ranger: 'longbow', healer: 'oak_staff',
-    javelin: 'iron_javelin', scythe: 'iron_scythe', grimoire: 'oak_grimoire' }),
+    javelin: 'iron_javelin', scythe: 'iron_scythe', grimoire: 'oak_grimoire', spirit_blades: 'iron_spirit_blades' }),
   fine_body: bySet((s) => START_BODY[s] + '_fine'),
   first_boots: bySet((s) => TEN[START_BODY[s]].first),
   boots: bySet((s) => TEN[START_BODY[s]].boots),
@@ -54,7 +54,7 @@ export const KITS = Object.freeze({
   helm: bySet((s) => TEN[START_BODY[s]].helm),
   pants: bySet((s) => TEN[START_BODY[s]].pants),
   dummy: Object.freeze({ tank: 'training_sword_12h_bound', dual_axes: 'training_sword_12h_bound', club: 'training_sword_12h_bound', scythe: 'training_sword_12h_bound',
-    ranger: 'training_bow_12h_bound', javelin: 'training_bow_12h_bound', mage: 'training_wand_12h_bound', healer: 'training_wand_12h_bound', grimoire: 'training_wand_12h_bound' }),
+    ranger: 'training_bow_12h_bound', javelin: 'training_bow_12h_bound', mage: 'training_wand_12h_bound', healer: 'training_wand_12h_bound', grimoire: 'training_wand_12h_bound', spirit_blades: 'training_wand_12h_bound' }),
 });
 
 const row = (id, level, opens, done, way, pays) => Object.freeze({ id, level, opens: Object.freeze(opens), done: Object.freeze(done), card: way.card || null, win: way.win, first: way.first === true, visit: way.visit === true, leads: way.leads !== false, tab: way.tab || null, after: way.after || null,
@@ -63,14 +63,16 @@ const row = (id, level, opens, done, way, pays) => Object.freeze({ id, level, op
 export const QUESTS = Object.freeze([
   /* FIRST STEPS: one sitting of about 15 minutes, in this order (Tyler 2026-12-28: hours of tutorial is far too long). A window opens with its step, the rest with the last */
   row('mill_cellar', 1, [], { fact: 'cellar', n: 1 }, { win: 'hunts', first: true }, [['each', 'gloves', 1], ['each', 'belt', 1]]),
+  row('bar', 5, [], { fact: 'bar', n: 2 }, { win: 'configure-action', first: true }, [['each', 'first_boots', 1]]),
   row('sewer', 5, ['characters', 'hunt-party'], { fact: 'returned', arg: 'millrace_sewer', n: 1 }, { card: 'go_below', win: 'hunts', first: true }, [['each', 'traveler_cape', 1]]),
   row('talents', 5, ['talents'], { fact: 'talents', n: 1 }, { card: 'talent_point', win: 'talents', first: true }, [['each', 'copper_ring', 1]]),
-  row('bar', 5, [], { fact: 'bar', n: 2 }, { win: 'configure-action', first: true }, [['each', 'first_boots', 1]]),
   row('task', 5, ['tally'], { fact: 'task', n: 1 }, { card: 'sewer_task', win: 'tally', first: true }, [['each', 'fine_body', 1]]),
   row('meal', 5, ['skills-trade'], { fact: 'trade', arg: 'cooking', n: 1 }, { card: 'cook_first', win: 'skills-trade', first: true }, [['each', 'hunter_necklace', 1]]),
   row('gear', 5, ['shop', 'storage'], { fact: 'bought', n: 1 }, { win: 'shop', first: true }, [['lead', 'turnip_juice', 40]]),
   row('again', 5, [], { fact: 'again', arg: 'gear', n: 1 }, { win: 'hunts', first: true }, [['lead', 'cooked_shrimp', 100]]),
   /* THE REST OF THE GAME, for whoever wants it: in the Tasks list and the Quests window, never a card unless its View is pressed */
+  /* why to come back to the first long hunt (2026-12-29: of nine who stopped, four left it running and only two had put on a Rare; all thirteen who stayed had) */
+  row('rare', 6, [], { fact: 'rare', n: 1 }, { win: 'hunt-summary' }, [['each', 'copper_ring', 1]]),
   row('bestiary', 6, [], { fact: 'level', n: 6 }, { win: 'wiki', tab: 'bestiary', visit: true }, [['lead', 'cooked_shrimp', 40]]),
   row('havora', 6, ['havora'], { fact: 'level', n: 6 }, { win: 'havora', visit: true }, [['lead', 'turnip_juice', 60]]),
   row('hearth', 6, ['hearth'], { fact: 'burned', n: 1 }, { win: 'hearth', visit: true }, [['lead', 'big_bones', 50]]),
@@ -107,8 +109,10 @@ export const FIRST_STEPS = Object.freeze(QUESTS.filter((q) => q.first));
 export const OPEN_ANYWAY = 8;
 
 /** THE SCREEN GROWS WITH FIRST STEPS (reviewed 2026-12-28: 47 buttons on the first town screen): a part of the HUD -> the step it is shown from; 9: once they are done.
+ *  `more` is the rest of the fight's tools (locked slots, Combat Rules, the Analyzer's other tabs), shown from MORE_FROM_LEVEL (reviewed 2026-12-28: they all came at once at the end).
  *  A display: every key and every window works as before (src/shell/first-screen.js, src/styles/iron-hud.css data-later). */
-export const HUD_FROM = Object.freeze({ dock: 2, slots: 4, work: 6, tools: 9, chat: 9 });
+export const HUD_FROM = Object.freeze({ slots: 2, dock: 3, tools: 9, chat: 9 });
+export const MORE_FROM_LEVEL = 10;
 
 /* SKIP TUTORIAL: the player's switch, kept for every hero (src/session/player-switch.js). On, every window follows the older accounts' rule and the steps wait in the Tasks list, still paid when done. */
 export const SKIP_STEPS = Object.freeze({ field: 'skipFirstSteps', defaultOn: false });

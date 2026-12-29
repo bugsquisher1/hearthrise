@@ -146,7 +146,7 @@ export const ENTRY_TEXT = Object.freeze({
   gold: 'Gold',
   all_practice: 'All Practice Weapons',
   practice: 'Practice Weapons',
-  practice_all: 'All nine are included. Equip any of them in town.',
+  practice_all: 'All weapons are included. Equip any of them in town.',
   use_cooked_shrimp: 'Restores health during hunts',
   use_bronze_arrows: 'Free ammunition for bows',
   use_bronze_bolts: 'Free ammunition for crossbows',

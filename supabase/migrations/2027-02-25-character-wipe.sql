@@ -69,6 +69,8 @@ declare
     /* the first hour (FB-5): the kits an account was paid (1038-start-kits.sql), so a wiped account is paid them again as new, and what
        the coach taught it (1039-account-coach.sql), so it walks the first hour again */
     'account_kits', 'account_coach',
+    /* the quests an account was paid for (3592-account-quests.sql): a wiped account starts as new, so its quests do too */
+    'account_quests',
     'active_bounty', 'character_names', 'character_presence', 'chat_messages', 'chat_whispers',
     'clan_bans', 'clan_invites', 'clan_ledger', 'clan_members', 'clan_order_ballots', 'clan_order_votes', 'clan_requests', 'clan_stores', 'clan_tavern',
     'clan_withdrawals', 'clan_work_labour', 'clan_work_orders', 'clans',
@@ -261,6 +263,8 @@ declare
     'hr_market_premium_items', 'hr_name_blocklist', 'hr_outfit_dyes', 'hr_outfits', 'hr_players_online_cache', 'hr_plot_tier', 'hr_premium_login_reward',
     'hr_qm_offers', 'hr_recruit_jobs', 'hr_recruit_names', 'hr_recruit_rules', 'hr_room_perks', 'hr_runes', 'hr_server_secrets', 'hr_session_modes', 'hr_settings', 'hr_shop_supply_offers', 'hr_skill_curve', 'hr_flame_skill_curve', 'hr_skills',
     'hr_stamina_refill_rule', 'hr_start_equipment', 'hr_start_inventory', 'hr_start_kit', 'hr_start_kit_lines', 'hr_start_body', 'hr_start_skill_xp', 'hr_state_sections', 'hr_storage_chests',
+    /* the quests and what each pays (3592-account-quests.sql): the game's own lists, naming nobody */
+    'hr_quests', 'hr_quest_pays',
     'hr_tally_config', 'hr_tally_materials', 'hr_tally_pieces', 'hr_tally_tasks', 'hr_tick_cohort', 'hr_tick_cron_log',
     /* Tamsin's tier book (2027-04-08-tally-worn.generated.sql): the gear tier of every item worn in her slots, a catalogue */
     'hr_tally_tiers',

@@ -491,6 +491,7 @@
    pressed tool is; the mark, the honest tag and the cost line are each their own line in their own ink. */
 /* two columns on a desktop, so the six ways and Enter town fit a laptop's 1366x768 with no scroll (client-boot B-9); one on a phone (below) */
 .hero-ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.hero-confirm[data-wait] { opacity: .5; }
 .hero-way { display: flex; align-items: flex-start; gap: 8px; padding: 5px 8px 5px 5px; text-align: left; background: var(--bg-1);
   border: 0; box-shadow: var(--steel-well); color: var(--ink-2); font: inherit; font-size: var(--t-micro); line-height: 1.35; cursor: pointer; }
 /* the hero this way makes, at the World's own size: the figure stands in the middle 48 of the sprite's 64 */

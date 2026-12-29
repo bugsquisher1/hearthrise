@@ -94,8 +94,8 @@ function findOffhand(o) {
 const weightOf = (it) => (it && ARMOUR_WEIGHT[it.armourClass]) || null;
 
 /* BOUGHT AND NOT WORN (critic 2026-12-13 C2-F19: the Shop named its next piece while the last one sat in the bag): a piece the bag already
-   or the account's Storage holds (reviewed 2026-12-28: four weapons bought beside the same four, a quest's, in Storage) is never the buy; Equip upgrades or the hero's Level is what it waits on, never more gold. */
-const inBag = (o, id) => (o.bag || []).concat(o.bank || [], o.owed || []).some((r) => r && r.id === id && r.qty > 0);
+   holds, or a finished quest is about to give, is never the buy (what lies in Storage goes to the hero it fits first: equip-across.js lessOwned); Equip upgrades or the hero's Level is what it waits on, never more gold. */
+const inBag = (o, id) => (o.bag || []).concat(o.owed || []).some((r) => r && r.id === id && r.qty > 0);
 
 /* NEVER A PIECE FAR BEHIND THE HERO (designer, 12-targets 23.8 (1), QA pass 15: "Next buy: Fang Studs (195 gp)" at Level 100). A piece is
    named only within TIERS_BEHIND gear tiers of the highest MATERIAL_TIERS row the hero's Level wears; past that the line is a find of the

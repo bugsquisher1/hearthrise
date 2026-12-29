@@ -190,10 +190,10 @@ export function partyEndFold(cs, h) {
 /** ONE END, ONE LINE, AND THE CARD (QA pass 13: a party's way home was its card, a toast and a System line): does the Hunt summary of the hero on screen
     say `cs`'s end? Its own does, and its party's: 'same' where both ended at one instant, 'soon' where the seats come home together (the server's
     `leave_together`; a boss room ends for all) and that hero's record has not come yet; '' else. The line is then the System tab's alone (alerts.js
-    `log`); a hero's own end at the same instant is said by the card and by no line. `iron` (?ui=iron): so is the party's own Leave, whose heroes each leave
+    `log`); a hero's own end at the same instant is said by the card and by no line. `iron` (any screen, a phone's since it was reviewed 2026-12-28: "Party ended: left the hunt" stood there through four steps): so is the party's own Leave, whose heroes each leave
     at their own swing (hunting review 2026-12-23: "Party ended: left the hunt" beside the open report, and a Chat line a hero), and a climb's or a descent's
     knock-outs, a hero at a time, which its report counts (played 2026-12-23: "Party ended: knocked out" beside it for minutes). Pure. */
-export function onCard(cs, account, iron = uiIron(globalThis.document)) {
+export function onCard(cs, account, iron = !!globalThis.document) {
   const v = account.viewed === null ? cs : account.character(account.viewed);
   if (!v || v === cs) return v ? 'own' : '';
   const h = huntOf(cs), k = huntOf(v), p = partyMembershipOf(cs), q = partyMembershipOf(v);

@@ -177,7 +177,6 @@ export const HUNT_TUTORIAL = {
   'Buy a House': 'Kup dom',
   'Craft Runes': 'Wytwórz runy',
   'Boss: The Rat King': 'Boss: Król Szczurów',
-  'Rat King Defeated': 'Król Szczurów pokonany',
   'The party retreated to a lower Depth to avoid a death. Better gear and Talents take it deeper.': 'Drużyna cofnęła się, żeby nikt nie zginął. Lepszy ekwipunek i Talenty pozwalają zejść głębiej.',
   'Stamina is almost used up. The hunt ends by itself when it runs out, and Stamina refills in town.': 'Wigor prawie się skończył. Gdy go zabraknie, polowanie samo się skończy, a wigor wróci w mieście.',
   'Start a Town Job': 'Zacznij pracę w mieście',

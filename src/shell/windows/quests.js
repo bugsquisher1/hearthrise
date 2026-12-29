@@ -15,26 +15,25 @@ import { levelOf } from '../../session/character-sections.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { markup, text } from '../../render/paint.js';
-import { claimHere, followedQuest, showQuest } from '../quest-door.js';
+import { claimHere, followedQuest, inTownOnly, showQuest } from '../quest-door.js';
 import { sendClaim } from '../quest-card.js';
 import { itemIconHtml, itemNameFor } from '../widgets/bits.js';
-import { huntOf } from '../../session/hunt-sections.js';
 
 const NBSP = '\u00a0';
 const SC = { pending: false, msg: '', id: null };
 const topLevel = (ctx) => Math.max(0, ...ctx.peers().map((cs) => (levelOf(cs) || { level: 0 }).level));
 
 function openRow(ctx, q) {
-  const def = QUEST_BY_ID[q.id], pays = paysOf(q), claim = claimHere(q), h = huntOf(ctx.character), stores = claim && !!h && !h.ended && def.pays.some(([who]) => who === 'each');
+  const def = QUEST_BY_ID[q.id], pays = paysOf(q), ready = claimHere(q), waits = ready && inTownOnly(q, ctx.peers()), claim = ready && !waits;
   return '<li class="hq-row' + (q.done ? ' is-done' : '') + '">' + (pays.length ? itemIconHtml(ctx.glyphs, pays[0].item) : '') + '<span class="hq-what"><b>' + esc(t('quests.one_' + q.id + '_t')) + '</b><span>' + esc(t('quests.one_' + q.id + '_g')) + '</span><small>'
-    + esc(pays.map((p) => (p.qty > 1 ? p.qty + NBSP : '') + itemNameFor(p.item, p.qty)).join(', ') + (stores ? '. ' + t('quests.to_storage') : '')) + '</small></span>'
-    + (claim || def.leads ? '<button type="button" class="hh-tool" data-hs-act="' + (claim ? 'claim' : 'view') + '" data-quest="' + q.id + '"' + (SC.pending ? ' disabled' : '') + '>' + esc(t(claim ? 'quests.claim' : 'tasks.view')) + '</button>' : '') + '</li>';
+    + esc(pays.map((p) => (p.qty > 1 ? p.qty + NBSP : '') + itemNameFor(p.item, p.qty)).join(', ') + (waits ? '. ' + t('quests.in_town') : '')) + '</small></span>'
+    + (claim || (def.leads && !waits) ? '<button type="button" class="hh-tool" data-hs-act="' + (claim ? 'claim' : 'view') + '" data-quest="' + q.id + '"' + (SC.pending ? ' disabled' : '') + '>' + esc(t(claim ? 'quests.claim' : 'tasks.view')) + '</button>' : '') + '</li>';
 }
 const nameRow = (q, end) => '<li class="hq-row is-name"><b>' + esc(t('quests.one_' + q.id + '_t')) + '</b><span>' + esc(end) + '</span></li>';
 const part = (word, body) => (body ? '<section><h3>' + esc(word) + '</h3><ul>' + body + '</ul></section>' : '');
 
 function bodyHtml(ctx) {
-  const quests = questsOf(ctx.character);
+  const quests = questsOf(ctx.character, ctx.peers());
   if (!quests) return '';
   const now = listedQuests(quests, followedQuest());   // the finished and the next three: a night away never leaves a wall of them (reviewed 2026-12-28)
   const all = quests.step ? FIRST_STEPS : QUESTS, open = new Set(now.map((q) => q.id)), lv = topLevel(ctx);
@@ -55,7 +54,7 @@ renderQuests.act = function actQuests(ctx, body, action, ev) {
   if (ev.type !== 'click' || (action !== 'claim' && action !== 'view')) return false;
   const b = ev.target.closest('[data-quest]'), id = b && b.getAttribute('data-quest');
   if (!id || SC.pending) return true;
-  if (action === 'claim') sendClaim(ctx, SC, () => renderQuests.patch(body, ctx), id);
+  if (action === 'claim') sendClaim(ctx, SC, () => renderQuests.patch(body, ctx), id, b);
   else { ctx.wm.close('quests'); showQuest(ctx, id); }
   return true;
 };

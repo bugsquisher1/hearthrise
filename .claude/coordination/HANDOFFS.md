@@ -3,7 +3,7 @@
 ### 2026-12-28 · SYSTEMS + BACKEND (claude/project-thread-ngx7ed) → COORDINATOR, SECURITY · First Steps, one short start with rewards, and optional quests after it (STAGED)
 Base v0.3.58's db10c5d92e; moves onto v0.3.58's last commit before it ships. For the update after it. EDGE: none.
 1. **What it is.** Eight steps in one sitting (first fight, The Sewer for five minutes, Talents, a second ability, a task, a meal, the Shop, the long hunt), one card at a time, its press ringed, each paid once. A window opens with its step, the rest with the last; Skip Tutorial opens all. Then 25 optional quests to Level 18, never on a card unless View is pressed (`src/data/quests.js`). Accounts made before it have none.
-2. **Apply (Lane C):** `3505-account-quests.sql`, before the client push. New tables and functions only, no existing body restated.
+2. **Apply (Lane C):** `3592-account-quests.sql`, before the client push. New tables and functions only, no existing body restated.
 3. **Security:** S-453. Item mints. The owner's yes covers the first thirteen rewards; the changed and new ones need theirs before live.
 4. **Played:** twenty blind play-throughs from sign-up by reviewers who are Claude agents, not people, on desktop, laptop, tablet and phone in three languages, fixed between rounds. NOT played: a real phone, real new players, two accounts claiming at once.
 

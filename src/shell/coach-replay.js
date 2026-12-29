@@ -12,6 +12,7 @@
 import { topOf } from './step-cards.js';
 import { groundsSeenOf } from '../session/hunt-sections.js';
 import { partyMembershipOf } from '../session/party-sections.js';
+import { questsOf } from '../session/quest-sections.js';
 import { summariesOf } from '../hunt-view/summary-recorder.js';
 import { t } from '../render/player-text.js';
 
@@ -24,7 +25,9 @@ const AT = new WeakMap();
 const SEWER = 'millrace_sewer';
 /* the tutorial is behind this hero: The Sewer was hunted, or its last trip here was the party's own, played to its end */
 function finished(ctx) {
-  const cs = ctx.character, seen = groundsSeenOf(cs);
+  const cs = ctx.character, seen = groundsSeenOf(cs), quests = questsOf(cs);
+  /* ...never while its quest is still to do (reviewed 2026-12-29: The Sewer was hunted alone first, and the quest's own ground could not be started) */
+  if (quests && quests.open.some((q) => q.id === 'mill_cellar' && !q.done)) return false;
   if (seen instanceof Set && seen.has(SEWER)) return true;
   const cur = summariesOf(cs)[0], party = partyMembershipOf(cs);
   return !!cur && !cur.live && cur.hunt === 'mill_cellar' && cur.reason === 'outgrown' && !!party && party.seats.length > 1;

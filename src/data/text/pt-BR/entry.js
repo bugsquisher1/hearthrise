@@ -131,7 +131,7 @@ export const ENTRY = {
   gold: 'Ouro',
   all_practice: 'Todas as Armas de Treino',
   practice: 'Armas de Treino',
-  practice_all: 'Todas as nove estão incluídas. Equipe qualquer uma na cidade.',
+  practice_all: 'Todas as armas estão incluídas. Equipe qualquer uma na cidade.',
   use_cooked_shrimp: 'Restaura vida durante caçadas',
   use_bronze_arrows: 'Munição grátis para arcos',
   use_bronze_bolts: 'Munição grátis para bestas',

@@ -25,6 +25,7 @@ import { refusalText } from '../intent-words.js';
 import { itemIconHtml } from '../widgets/bits.js';
 import { firstPartyOf } from '../../session/recruit-sections.js';
 import { startFirstHunt } from '../coach-start.js';
+import { actInvite, inviteHtml, patchInvite } from './invite-row.js';
 import { offerOf, scratchOf, sendRecruits, sameTyped } from './recruits-pane.js';
 import '../../data/text/late/early.js';
 import '../../data/text/late/roster.js';
@@ -68,7 +69,7 @@ function wantArt(ctx) {
 }
 
 export function renderRecruit() {
-  return '<div class="rc"><header class="rc-head"><h3 class="rc-title">' + esc(t('early.rc_head')) + '</h3><p class="rc-lead"></p></header><ol class="rc-list"></ol>'
+  return '<div class="rc">' + inviteHtml() + '<header class="rc-head"><h3 class="rc-title">' + esc(t('early.rc_head')) + '</h3><p class="rc-lead"></p></header><ol class="rc-list"></ol>'
     + '<footer class="rc-foot"><dl class="rc-tally"></dl><p class="rc-msg" role="status" aria-live="polite"></p>'
     + IK.btn(t('early.not_now'), { act: 'recruit-close' }) + IK.btn('', { act: 'recruit-send', primary: true }) + '</footer></div>';
 }
@@ -93,7 +94,7 @@ function tallyOf(first, p) {
 
 renderRecruit.patch = function patchRecruit(body, ctx) {
   const root = body.querySelector('.rc'), x = offerOf(ctx), sc = scratchOf(ctx.character);
-  wantArt(ctx);
+  wantArt(ctx); patchInvite(root, ctx);
   const o = x ? x.o : null, p = x ? picksOf(x) : null, count = o ? o.slots.length : 0;
   const first = o ? heroesOf(ctx).find((cs) => cs && cs.slot === o.first) : null, name = (first && nameOf(first)) || t('away.your_hero');
   const go = root.querySelector('[data-hs-act="recruit-send"]');
@@ -140,6 +141,7 @@ renderRecruit.events = ['input', 'keydown', 'focusout'];
 renderRecruit.act = function actRecruit(ctx, body, action, ev, el) {
   const x = offerOf(ctx), sc = scratchOf(ctx.character), repaint = () => ctx.refresh('recruit');
   if (action === 'recruit-close') { if (ev.type === 'click') ctx.wm.close('recruit'); return ev.type === 'click'; }
+  if (actInvite(ctx, action, ev, 'recruit')) return true;
   if (!x) return false;
   const p = picksOf(x), i = Number(el.getAttribute('data-i'));
   if (action === 'recruit-way' && ev.type === 'click') { if (!sc.pending) { p.ways[i] = el.getAttribute('data-set'); repaint(); } return true; }

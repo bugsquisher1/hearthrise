@@ -264,7 +264,10 @@
 .hs-quest-pays > i { font-style: normal; font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-3); flex-basis: 100%; }
 .hs-quest-step { font-size: var(--t-micro); color: var(--ink-3); }
 .hs-coach-foot:has(> .hs-quest-step) { flex-wrap: wrap; }
-.hs-quest-pay { display: inline-flex; align-items: center; gap: 4px; }
+.hs-quest-paid { position: fixed; z-index: 80; display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 6px 12px; pointer-events: none; background: var(--bg-1); border: 1px solid var(--gold); color: var(--ink); font-size: var(--t-body); opacity: 0; animation: hs-quest-paid 2.2s ease-out; }
+@keyframes hs-quest-paid { 0% { opacity: 0; transform: translateY(8px); } 12%, 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-56px); } }
+@media (prefers-reduced-motion: reduce) { .hs-quest-paid { animation: none; opacity: 1; } }
+.hs-quest-pay { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .hs-quest-pay .hh-icon { width: 32px; height: 32px; image-rendering: pixelated; }
 .hs-quest-pay > b { font-variant-numeric: lining-nums tabular-nums; color: var(--gold-2); }
 /* The block rule's one offer (time-offer-card.js): no fold, its facts one to a line under the words, its answers left, Not now quiet at the right. */
@@ -797,7 +800,7 @@
   :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer.is-offer:not(.is-min):has(> .hs-coach-price) > .hs-coach-foot { grid-area: 4 / 1 / 5 / 3; }
   /* a quest's reward has a row of its own between its words and its foot */
   :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-quest-pays) > .hs-quest-pays { grid-area: 3 / 1 / 4 / -1; margin: 2px 12px 0 0; padding: 2px 0 0; gap: 0 10px; }
-  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-quest-pays) > .hs-quest-pays > i { flex-basis: auto; }
+  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min) > .hs-quest-pays > i { flex-basis: auto; }
   :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-quest-pays) > .hs-coach-foot { grid-area: 4 / 1 / 5 / 3; }
   :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-quest-pays) > .hs-coach-min { grid-area: 4 / 3; }
   /* Half a line, not a whole one: the cap shows n and a half lines, so a card one half-line over had its tip under a 1lh cover (PH-27, 922x423). */
@@ -881,6 +884,19 @@
 /* the death replay's two presses, outside any window (death-replay.css) */
 html:not([data-ui]) .dr-bar > .hh-tool { border: 2px solid var(--steel-btn); background: var(--bg-2); color: var(--ink); }
 html:not([data-ui]) .dr-bar > .hh-tool[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-2); }
+
+/* A new account's screen grows with First Steps on a phone too (src/shell/first-screen.js; on a computer iron-hud.css has the rules). What a card rings is always shown. */
+:root:not([data-ui="iron"])[data-later~="slots"] .hs-widget.is-action-bar .hb-slot.is-empty:not([data-coach-ring]),
+:root:not([data-ui="iron"])[data-later~="more"] .hs-widget.is-action-bar :is(.hb-slot.is-empty:not(.is-next), .hb-page):not([data-coach-ring]),
+:root:not([data-ui="iron"])[data-later~="more"] .hb-plaque:not(:has([data-coach-ring])) { visibility: hidden; }
+:root:not([data-ui="iron"])[data-later~="tools"] :is(.hs-widget.is-events, .char-strip-tools, .hb-stam-buy),
+:root:not([data-ui="iron"])[data-later~="dock"] .hs-launch:is([data-hs-open="hunts"], [data-hs-open="inventory"], [data-hs-open="character"], [data-hs-open="wiki"], [data-hs-group="social"]):not([data-coach-ring]),
+:root:not([data-ui="iron"])[data-later~="home"] .world-scene:is([data-world-choice="home"]:not(.active), [data-world-choice="town"].active) { display: none; }
+/* a step over the ability picker is two lines, its foot at their side: the picker keeps the screen (reviewed 2026-12-28) */
+:root:not([data-ui="iron"]) #panel-world .hs-win.is-modal > .hs-win-coach > .hs-pointer:not(.is-min):has(> .hs-coach-foot > .hs-quest-step) > .hs-coach-title { grid-area: 1 / 1; }
+:root:not([data-ui="iron"]) #panel-world .hs-win.is-modal > .hs-win-coach > .hs-pointer:not(.is-min):has(> .hs-coach-foot > .hs-quest-step) > .hs-coach-text { grid-area: 2 / 1; }
+:root:not([data-ui="iron"]) #panel-world .hs-win.is-modal > .hs-win-coach > .hs-pointer:not(.is-min) > .hs-coach-foot:has(> .hs-quest-step) { grid-area: 1 / 2 / span 2; gap: 16px; flex-wrap: nowrap; }
+:root:not([data-ui="iron"]) #panel-world .hs-win.is-modal > .hs-win-coach > .hs-pointer:not(.is-min):has(> .hs-coach-foot > .hs-quest-step) > .hs-coach-min { grid-area: 1 / 3 / span 2; }
 
 /* ══ IRON · foundation: ONE BUTTON SYSTEM under ?ui=iron (src/render/ui-skin.js). Every window's presses, from one place (tests/button-system.mjs):
    .hh-tool is the iron press, .hh-tool.is-link the underlined link, .hw-primary the window's one gold press (the decision being made). Drawn by
@@ -974,10 +990,3 @@ html:not([data-ui]) .dr-bar > .hh-tool[aria-pressed="true"] { border-color: var(
 :root[data-ui="iron"] .hb-plaque:not(.hi-controls) .hh-seg[aria-pressed="true"], :root[data-ui="iron"] .hb-plaque:not(.hi-controls) .hh-seg[aria-pressed="true"]:hover:not(:disabled) { color: var(--m-bone-1); background: var(--m-raised);
   box-shadow: inset 0 calc(-2 * var(--m-ap)) 0 var(--m-bronze-2); }
 
-/* A new account's screen grows with First Steps on a phone too (src/shell/first-screen.js; on a computer iron-hud.css has the rules). What a card rings is always shown. */
-:root:not([data-ui="iron"])[data-later~="slots"] .hs-widget.is-action-bar .hb-slot.is-empty:not([data-coach-ring]),
-:root:not([data-ui="iron"])[data-later~="tools"] .hs-widget.is-action-bar :is(.hb-slot.is-empty:not(.is-next), .hb-page):not([data-coach-ring]),
-:root:not([data-ui="iron"])[data-later~="tools"] .hb-plaque:not(:has([data-coach-ring])) { visibility: hidden; }
-:root:not([data-ui="iron"])[data-later~="tools"] :is(.hs-widget.is-events, .char-strip-tools, .hb-stam-buy, .hs-launch[data-hs-open="wiki"]:not([data-coach-ring])),
-:root:not([data-ui="iron"])[data-later~="dock"] .hs-launch:is([data-hs-open="hunts"], [data-hs-open="inventory"], [data-hs-open="character"], [data-hs-group="social"]):not([data-coach-ring]),
-:root:not([data-ui="iron"])[data-later~="home"] .world-scene[data-world-choice="home"]:not(.active) { display: none; }

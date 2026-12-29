@@ -41,7 +41,7 @@ export function besideSpot(ring, panel, h, width, height, gap, lo = gap, w = DOO
 /** The control the coach rings now on the World and its frame (`doc`), never one inside a window or on the card itself (a quest's Claim), with the panel it stands in, or null. */
 export function ringedOnHud(doc) {
   const ring = Array.from(doc.querySelectorAll('[data-coach-ring]')).find((e) => e.getClientRects().length && !e.closest('.hs-win, .hs-pointer'));
-  return ring ? { ring, panel: ring.closest('.hi-supwin, .hi-menu, .hs-launch-menu') || (ring.offsetHeight > TALL ? ring : null), bar: ring.closest('[data-hs-widget="action-bar"]'), dock: ring.closest('.hi-dock') } : null;
+  return ring ? { ring, panel: ring.closest('.hi-supwin, .hi-menu, .hs-launch-menu, .hk-tasks') || (ring.offsetHeight > TALL ? ring : null), bar: ring.closest('[data-hs-widget="action-bar"]'), dock: ring.closest('.hi-dock') } : null;
 }
 
 /** Stand a door's `card` in `host` (whose corner is `from`) beside `ring`; unseen while its control is not on screen. */
@@ -80,18 +80,21 @@ export function standTip(host, card, from, cols, way, height, gap) {
   return at;
 }
 
-/* does a card standing at `c` lie on a press of the window other than the one it names? */
-const hidesControl = (sheet, slot, ring, c, rel) => Array.from(sheet.querySelectorAll('.hs-win-body button')).some((b) => {
-  if (b === ring || ring.contains(b) || slot.contains(b) || !b.offsetWidth) return false;
-  const q = rel(b);
-  return Math.min(c.right, q.left + q.width) - Math.max(c.left, q.left) > 8 && Math.min(c.bottom, q.top + q.height) - Math.max(c.top, q.top) > 8;
-});
+/* does a card standing at `c` (page px) lie on words or a press of the window? Read at points a finger apart, so a wall or an empty frame is room */
+const PRESS = new Set(['BUTTON', 'INPUT', 'IMG', 'CANVAS']), spoken = (e) => PRESS.has(e.tagName) || Array.from(e.childNodes).some((n) => n.nodeType === 3 && n.data.trim());
+function hidesWords(sheet, slot, ring, c) {
+  const body = sheet.querySelector('.hs-win-body');
+  for (let y = c.top + 6; y < c.bottom; y += 14) for (let x = c.left + 6; x < c.right; x += 20) {
+    if (sheet.ownerDocument.elementsFromPoint(x, y).some((e) => body.contains(e) && e !== body && !slot.contains(e) && !e.contains(ring) && !ring.contains(e) && spoken(e))) return true;
+  }
+  return false;
+}
 
 /** Stand the coach's card in a window's own `slot` (shell.js .hs-win-coach) beside `ring`, a control of that window; with none on screen it keeps its band under the title.
     A control in a panel over the window (`.itl-pop`) gets it beside the panel; Start Hunt gets it over the ways to fight, never on them (`.hw-hd-foot`). */
 export function standInWindow(slot, ring, gap = 8) {
   const card = slot.querySelector(':scope > .hs-pointer:not(.is-min)'), sheet = slot.parentElement, near = !!card && !!ring && sheet.contains(ring);
-  /* over another control of the window it would hide what it is about (reviewed 2026-12-28: Tamsin's pay under it): that card keeps its band until it changes */
+  /* over the window's own words it would hide what it is about (reviewed 2026-12-28: Tamsin's pay, the Talent and the Depths under it): that card keeps its band until it changes */
   const band = near && slot.dataset.band === card.dataset.coach;
   slot.classList.toggle('is-near', near && !band);
   if (!near || band) return;
@@ -100,7 +103,7 @@ export function standInWindow(slot, ring, gap = 8) {
   const at = besideSpot(f ? { ...r, top: f.top, height: r.top + r.height - f.top } : r, panel && rel(panel), card.offsetHeight, sheet.clientWidth, sheet.clientHeight, gap);
   /* Talents: over its own checkbox the card lay on the first Talent Tree and its + (week audit 111), so it stands out over the frame's edge */
   if (ring.closest('.itl-foot') && at.side === 'bottom') { at.tip += at.x + 6; at.x = -6; }
-  if (isQuest(card) && hidesControl(sheet, slot, ring, { left: at.x, top: at.y, right: at.x + card.offsetWidth, bottom: at.y + card.offsetHeight }, rel)) { slot.dataset.band = card.dataset.coach; slot.classList.remove('is-near'); return; }
+  if (isQuest(card) && hidesWords(sheet, slot, ring, { left: from.left + sheet.clientLeft + at.x, top: from.top + sheet.clientTop + at.y, right: from.left + sheet.clientLeft + at.x + card.offsetWidth, bottom: from.top + sheet.clientTop + at.y + card.offsetHeight })) { slot.dataset.band = card.dataset.coach; slot.classList.remove('is-near'); return; }
   for (const [k, v] of [['--coach-x', at.x + 'px'], ['--coach-y', at.y + 'px'], ['--coach-tip', at.tip + 'px']]) if (slot.style.getPropertyValue(k) !== v) slot.style.setProperty(k, v);
   if (card.getAttribute('data-side') !== at.side) card.setAttribute('data-side', at.side);
 }

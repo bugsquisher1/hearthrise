@@ -17,7 +17,7 @@
 import '../../data/text/late/tasks.js';
 import '../../data/text/late/quests.js';
 import { QUEST_BY_ID } from '../../data/quests.js';
-import { showQuest, followedQuest, claimHere } from '../quest-door.js';
+import { showQuest, followedQuest, claimHere, inTownOnly } from '../quest-door.js';
 import { questsOf, listedQuests, paysOf } from '../../session/quest-sections.js';
 import { claimQuest, claimQuests } from '../../session/quest-intents.js';
 import { tallyOf, resetWords, countsIn, heldOn, storedWords } from '../../session/tally-sections.js';
@@ -173,7 +173,7 @@ export function tasksIconHtml(ctx) {
   if (!tally) return '';
   const n = view.open ? 0 : unseenOf(tally, seenOf(cs)).length, h = huntingOf(cs);
   const here = h ? heldOn(tally, h.huntId)[0] : null;
-  const ready = n || view.open ? [] : takenOf(ctx), claims = view.open ? 0 : (questsOf(cs) || { open: [] }).open.filter((q) => q.done).length;
+  const ready = n || view.open ? [] : takenOf(ctx), claims = view.open ? 0 : (questsOf(cs, ctx.peers()) || { open: [] }).open.filter((q) => q.done && !inTownOnly(q, ctx.peers())).length;
   const word = esc([n ? t('tasks.count_new', { count: n }) : t('tasks.tasks'), ...(claims ? [t('quests.ready', { count: claims })] : []), ...ready.map(readyWords)].join('\n'));
   return '<button type="button" class="hk-tasks-go' + (view.open ? ' is-on' : '') + '" data-hs-act="tasks" aria-expanded="' + view.open + '" title="' + word + '" aria-label="' + word + '"><i class="hk-tasks-ico" aria-hidden="true"></i>'
     + (n || claims || ready.length ? '<b class="hk-n">' + (n || '!') + '</b>' : '')
@@ -253,17 +253,18 @@ export function patchIronTasks(el, ctx) {
   roomFor(el, box, ctx.doc);
 
   const paid = paidTodayOf(tally, now), groups = (id) => box.querySelector('.hk-group.is-' + id), ready = takenOf(ctx);
-  const held = questsOf(cs), quests = listedQuests(held, followedQuest());
+  const held = questsOf(cs, ctx.peers()), quests = listedQuests(held, followedQuest());
   prop(groups('quest'), 'hidden', !held);
   rows(groups('quest').querySelector('ul'), quests, { key: (q) => q.id, build: make, patch: (li, q) => {
     const pays = paysOf(q), def = QUEST_BY_ID[q.id];
+    const ready = claimHere(q), waits = ready && inTownOnly(q, ctx.peers());
     const gives = pays.map((p) => (p.qty > 1 ? p.qty + NBSP : '') + itemNameFor(p.item, p.qty)).join(', ');
     patchRow(li, { icon: pays.length ? itemIconHtml(ctx.glyphs, pays[0].item) : signHtml(ctx.glyphs, 'navBounty'), title: t('quests.one_' + q.id + '_t'), tip: t('quests.one_' + q.id),
-      words: claimHere(q) ? gives + (h && def.pays.some(([who]) => who === 'each') ? '\n' + t('quests.to_storage') : '') : t('quests.one_' + q.id + '_g') + '\n' + gives, step: 'quest-' + q.id, pending: sc.pending, verb: claimHere(q) ? t('quests.claim') : (h && !def.visit) || !def.leads ? '' : t('tasks.view') });
-    cls(li, 'is-claim', claimHere(q));
+      words: ready ? gives + (waits ? '\n' + t('quests.in_town') : '') : t('quests.one_' + q.id + '_g') + '\n' + gives, step: 'quest-' + q.id, pending: sc.pending, verb: waits ? '' : ready ? t('quests.claim') : (h && !def.visit) || !def.leads ? '' : t('tasks.view') });
+    cls(li, 'is-claim', ready && !waits);
   } });
   const all = groups('quest').querySelector('[data-step="quest-all"]'), rest = groups('quest').querySelector('.hk-more');
-  prop(all, 'hidden', quests.filter(claimHere).length < 2); prop(all, 'disabled', sc.pending === true);
+  prop(all, 'hidden', quests.filter((q) => claimHere(q) && !inTownOnly(q, ctx.peers())).length < 2); prop(all, 'disabled', sc.pending === true);
   text(rest, t('quests.all'));
   prop(groups('ready'), 'hidden', !ready.length);
   rows(groups('ready').querySelector('ul'), ready.map((r) => readyRow(ctx, r)), { key: (r) => r.id, build: make, patch: (li, r) => patchRow(li, Object.assign(r, { step: r.id })) });
@@ -324,11 +325,11 @@ export function patchIronTasks(el, ctx) {
 /* A suggested action's press: the window it names, or the report's own press for it. */
 function doTask(ctx, cs, sc, repaint, id) {
   if (id === 'quest-all') {
-    const done = questsOf(cs).open.filter(claimHere).map((q) => q.id);
+    const done = questsOf(cs, ctx.peers()).open.filter((q) => claimHere(q) && !inTownOnly(q, ctx.peers())).map((q) => q.id);
     runIntent(sc, repaint, () => claimQuests(ctx.account, cs, done), t('quests.claiming'), () => '', cs);
     return;
   }
-  const quest = (questsOf(cs) || { open: [] }).open.find((q) => 'quest-' + q.id === id);
+  const quest = (questsOf(cs, ctx.peers()) || { open: [] }).open.find((q) => 'quest-' + q.id === id);
   if (quest) {
     if (!claimHere(quest)) { view.open = false; showQuest(ctx, quest.id); repaint(); return; }   // the list shuts: the card it asked for stands in its place
     runIntent(sc, repaint, () => claimQuest(ctx.account, cs, quest.id), t('quests.claiming'), () => '', cs);

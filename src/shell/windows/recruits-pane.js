@@ -24,6 +24,7 @@ import { runIntent, refusalText } from '../intent-words.js';
 import { nameOf } from '../../session/item-sections.js';
 import { firstPartyOf, recruitsOf } from '../../session/recruit-sections.js';
 import { startFirstHunt } from '../coach-start.js';
+import { actInvite, inviteHtml, patchInvite } from './invite-row.js';
 import { recruitCompany, finishSeats } from '../../session/recruit-intents.js';
 import { bringOwnHeroes } from '../../session/party-intents.js';
 import { noteSeats, forgetSeats } from '../../session/recruit-seats.js';
@@ -62,7 +63,7 @@ export const pickedWays = (body) => Array.from(body.querySelectorAll('.hw-recrui
 /** The block (built once): the rows and the press first, what recruits are for under them (beta audit 2026-12-18: the guide pushed the press off
     the screen). */
 export function recruitsHtml() {
-  return '<section class="hw-recruits" hidden><h3 class="hw-ledger-head is-on">' + esc(t('heroes.recruits_head')) + '</h3>'
+  return '<section class="hw-recruits" hidden>' + inviteHtml() + '<h3 class="hw-ledger-head is-on">' + esc(t('heroes.recruits_head')) + '</h3>'
     + '<p class="hs-note hw-recruits-lead"></p><dl class="hw-recruits-facts" hidden><div><dt>' + esc(t('heroes.recruits_count')) + '</dt><dd data-recruits="count"></dd></div>'
     + '<div><dt>' + esc(t('heroes.recruits_level')) + '</dt><dd data-recruits="level"></dd></div></dl><ol class="hw-recruits-list"></ol>'
     + '<div class="hw-recruits-do"><button type="button" class="hh-tool is-primary" data-hs-act="recruit-go"></button></div>'
@@ -80,6 +81,7 @@ export function patchRecruits(root, ctx) {
   if (!el) return;
   const x = offerOf(ctx);
   const sc = scratchOf(ctx.character);
+  patchInvite(el, ctx);
   prop(el, 'hidden', !x && !sc.msg);
   if (uiIron(ctx.doc)) cls(el, 'is-done', !x);
   text(el.querySelector('.hw-recruits-msg'), sc.msg);
@@ -152,7 +154,7 @@ export async function finishRecruits(account, alerts) {
 
 /** The press: ONE intent with the typed names (empty: the server names that recruit) and the kept key. */
 export function actRecruits(ctx, body, action, repaint) {
-  if (action !== 'recruit-go') return false;
+  if (action !== 'recruit-go') return actInvite(ctx, action, { type: 'click' }, 'characters');
   /* the new interface picks the weapons and names in the Recruit Heroes window (./recruit.js) */
   if (uiIron(ctx.doc)) { ctx.show('recruit'); return true; }
   const x = offerOf(ctx);

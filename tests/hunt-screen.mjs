@@ -477,7 +477,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const got2 = s.sent('hr_action_set_options').slice(b2).map((c) => JSON.stringify(c.body.p_opts));
         if (got2.length !== 1 || got2[0] !== '{"chase":true}') fails.push('HS-27 the town Chase sent ' + JSON.stringify(got2));
         if (shots) await page.screenshot({ path: join(shots, 'town-1440x900-fight-panel.png') });
-        /* Every slot too, in town: an empty slot opens Configure action, whose tabs are Spells | Food & drink | Ammo
+        /* Every slot too, in town: an empty slot opens Configure action, whose tabs are Abilities | Food & drink | Ammo
            (Tyler 2026-10-25: ammo on its own tab, never mixed in with food and drink; Tyler 2026-11-08: a rune spell is a spell, the
            Runes tab merged into Spells; HS-7 reads the same in a hunt). */
         await page.click('.hb-slot[data-slot="5"]');
@@ -981,7 +981,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const wantLines = Object.entries(fx.xp).filter(([k]) => k !== 'level').sort((x, y) => y[1] - x[1])
           .map(([k, v]) => [k.charAt(0).toUpperCase() + k.slice(1), '+' + v.toLocaleString('en-US'), fx.skills[k].per_hour.toLocaleString('en-US') + '/h',
             /* …and its next level in, as the server sent it (eta_h hours; a maxed skill's 0 says nothing). */
-            fx.skills[k].eta_h > 0 ? 'next Level in ' + Math.floor(fx.skills[k].eta_h) + ':' + String(Math.round(fx.skills[k].eta_h * 60) % 60).padStart(2, '0') + 'h' : '']);
+            fx.skills[k].eta_h > 0 ? 'next Level in ' + [[Math.floor(fx.skills[k].eta_h), 'h'], [Math.round(fx.skills[k].eta_h * 60) % 60, 'm']].filter(([n]) => n).map(([n, u]) => n + u).join(' ') : '']);
         const wantTotal = Object.entries(fx.xp).filter(([k]) => k !== 'level').reduce((t, [, v]) => t + v, 0).toLocaleString('en-US');
         if (JSON.stringify(training.lines) !== JSON.stringify(wantLines) || training.total !== wantTotal) {
           fails.push('HS-4 the premium Training tab shows ' + JSON.stringify(training) + '; the server sent ' + JSON.stringify({ wantLines, wantTotal }));
@@ -1442,12 +1442,12 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           if (!picks.ok) fails.push('HS-7 the metric picker is not the registry: ' + picks.shown.join(','));
           if (!/^Slot 3, used after slot 2$/.test(picks.title)) fails.push('HS-7 the window opened on "' + picks.title + '", not slot 3');
           if (picks.picked !== 'Cooked Trout' || picks.tab !== 'Food & Drink') fails.push('HS-7 the server’s action is not the picked choice on its tab: ' + picks.picked + ' / ' + picks.tab);
-          /* AMMO HAS ITS OWN TAB (Tyler 2026-10-25): Spells | Food & drink | Ammo (Tyler 2026-11-08: the Runes tab merged into Spells,
+          /* AMMO HAS ITS OWN TAB (Tyler 2026-10-25): Abilities | Food & drink | Ammo (Tyler 2026-11-08: the Runes tab merged into Spells,
              "why bother having a 'spells' and 'runes' section"); Food & drink lists food and drink only, and every shot is under Ammo. */
           const tabsOf = async () => page.evaluate(() => ({ tabs: Array.from(document.querySelectorAll('.ca-tab')).map((b) => b.textContent),
             runs: Array.from(document.querySelectorAll('.ca-runs .ca-run')).map((r) => r.getAttribute('data-run')) }));
           const onFood = await tabsOf();
-          if (onFood.tabs.join('|') !== 'Spells|Food & Drink|Ammo') fails.push('HS-7 the tabs read ' + onFood.tabs.join(' | '));
+          if (onFood.tabs.join('|') !== 'Abilities|Food & Drink|Ammo') fails.push('HS-7 the tabs read ' + onFood.tabs.join(' | '));
           if (onFood.runs.join() !== 'food,drink') fails.push('HS-7 the Food & drink tab lists the runs ' + JSON.stringify(onFood.runs) + ' (ammo mixed in?)');
           await page.click('.ca-tab[data-tab="ammo"]');
           await wait(page, () => document.querySelector('.ca-tab[data-tab="ammo"][aria-selected="true"]'), null);
@@ -1987,7 +1987,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           locked: b.classList.contains('is-locked'), lock: getComputedStyle(b.querySelector('.ca-lock')).display !== 'none',
           need: (b.querySelector('.ca-need-t') || {}).textContent || '' })) }));
       const firstLocked = sp.rows.findIndex((r) => r.locked);
-      if (sp.tab !== 'spells') fails.push('HS-8 an empty slot opened on ' + sp.tab + ', not Spells');
+      if (sp.tab !== 'spells') fails.push('HS-8 an empty slot opened on ' + sp.tab + ', not Abilities');
       if (firstLocked < 1 || sp.rows.slice(firstLocked).some((r) => !r.locked) || sp.rows.some((r) => r.locked !== r.lock)) fails.push('HS-8 the Spells list is not castable first, then locked with the lock showing: ' + JSON.stringify(sp.rows));
       else {
         /* a row locked by its WEAPON says which weapon casts it; one the weapon casts at a later LEVEL in its skill ("Melee 12": the tank's

@@ -62,8 +62,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const OFF = 0.17, PICK_OFF = 110, ROAD_OFF = 0.7;
 export const SOLO_HELD = Object.freeze(['millrace_sewer', 'bellstone_cut', 'coppercap_warrens', 'hasks_ford', 'the_icehouse', 'the_slake', 'the_tanyards', 'lime_kilns', 'sallow_moss', 'cobalt_delvings', 'gallowgate']), SOLO_MAX_PM = 1300, SOLO_X_PM = 1400;
 /* the Sewer (Levels 5 to 9, about an hour of a lone hero's life): a lone hammer really makes 1800 to 2070 net there on the bar it is given and 960 to 1110 on a
-   recorded player's, a four 1290 a head (4 seeds, 2026-12-25). It made 1850 to 1880 before the first armor set's bonus too, while the stored rows said 1480 */
-export const SOLO_FIRST_PM = Object.freeze({ millrace_sewer: 2200 }), SOLO_FIRST_X_PM = Object.freeze({ millrace_sewer: 1800 });
+   recorded player's, a four 1290 a head (4 seeds, 2026-12-25). It made 1850 to 1880 before the first armor set's bonus too, while the stored rows said 1480.
+   1457 since the Sewer's monsters hit harder from Depth 5 (EARLY_BLOWS, 2026-12-29), so the ceiling came down from 2200 to stand as close over it */
+export const SOLO_FIRST_PM = Object.freeze({ millrace_sewer: 1900 }), SOLO_FIRST_X_PM = Object.freeze({ millrace_sewer: 1800 });
 /* what a four's hour at the Sewer keeps four Levels past its band: 918 of 1000 told at fadeSteps 6, 820 at 10, 400 at 55 */
 export const FIRST_NIGHT_PM = 870;
 /* GA-ON: the early road's grounds that share Levels, the earlier first */
@@ -255,9 +256,10 @@ export function mutants(w, files) {
     ['the Sewer drops to its floor four Levels past its band (fadeSteps 55)', 'GA-NIGHT', [moved((h, c, p) => (h === 'millrace_sewer' && c.level > 9 ? { ...p, xp: Math.round(p.xp * 0.5), net: Math.round(p.net * 0.3) } : p)), advise, w, files]],
     ['the Sewer fades 12 steps a Level past its band, not 6 (10 is a pass since its rows past 9 read 1.08 more, 2026-12-25)', 'GA-NIGHT', [moved((h, c, p) => (h === 'millrace_sewer' && c.level > 9 ? { ...p, xp: Math.round(p.xp / 1.007 ** (6 * (c.level - 9))), net: Math.round(p.net / 1.007 ** (6 * (c.level - 9))) } : p)), advise, w, files]],
     ['the Sewer keeps its pay through the Thicket\'s Levels', 'GA-NIGHT', [moved((h, c, p) => (h === 'millrace_sewer' && c.level > 9 && c.level < 15 ? { ...p, xp: 1600, net: 1350 } : p)), advise, w, files]],
-    /* THE THICKET'S FIRST LEVELS WITHOUT ITS entrySteps, PLANTED (the played hour of 2026-12-23 over 1.007 to the power of 28 at 8 and 14 at 9), and its XP alone */
-    ['the Thicket pays Levels 8 and 9 no more than its Depth does', 'GA-ON', [moved((h, c, p) => (h === 'meadowbrook_thicket' && c.level < 10 ? { ...p, xp: Math.round(p.xp / 1.007 ** (14 * (10 - c.level))), net: Math.round(p.net / 1.007 ** (14 * (10 - c.level))) } : p)), advise, w, files]],
-    ['the Sewer out-levels the Thicket at 8 and 9 for the same hour', 'GA-ON', [moved((h, c, p) => (h === 'millrace_sewer' && (c.level === 8 || c.level === 9) ? { ...p, xp: p.xp + 300, net: p.net - 300 } : p)), advise, w, files]],
+    /* THE THICKET'S FIRST LEVELS WITHOUT ITS entrySteps, PLANTED (the played hour of 2026-12-23 over 1.007 to the power of 28 at 8 and 14 at 9), and its XP alone.
+       60 and 30 since the Sewer's tougher fights pay it less (2026-12-29): with 28 the Thicket is still the better ground, so that is no fault any more */
+    ['the Thicket pays Levels 8 and 9 sixty and thirty steps less than it does', 'GA-ON', [moved((h, c, p) => (h === 'meadowbrook_thicket' && c.level < 10 ? { ...p, xp: Math.round(p.xp / 1.007 ** (30 * (10 - c.level))), net: Math.round(p.net / 1.007 ** (30 * (10 - c.level))) } : p)), advise, w, files]],
+    ['the Sewer out-levels the Thicket at 8 and 9 for the same hour', 'GA-ON', [moved((h, c, p) => (h === 'millrace_sewer' && (c.level === 8 || c.level === 9) ? { ...p, xp: p.xp + 500, net: p.net - 500 } : p)), advise, w, files]],
     /* S-126 C-1, PLANTED: the Cut's lone hammer at its 2026-12-17 reading (topStep 245: 1598 net at 24, given bar) */
     ['a lone hammer farms Bellstone Cut (S-126 C-1)', 'GA-SOLO', [moved((h, c, p) => (h === 'bellstone_cut' && c.role === 'melee_dps' ? { ...p, net: Math.max(p.net, 1598) } : p)), advise, w, files]],
     ['the Hunts window tells a lone hammer three quarters of its hour in the Sewer (what it said to 2026-12-25)', 'GA-LONE', [moved((h, c, p) => (h === 'millrace_sewer' && c.role === 'melee_dps' ? { ...p, xp: Math.round(p.xp * 0.75), gold: Math.round(p.gold * 0.75), net: Math.round(p.net * 0.75) } : p)), advise, w, files]],

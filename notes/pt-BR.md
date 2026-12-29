@@ -1,3 +1,7 @@
+## v0.3.59 — 2026-12-29 (Correção da tela travada)
+
+- A tela não trava mais no Esgoto para heróis dos níveis 5 a 7 com Foice de Corrente ou Lâminas Espirituais.
+
 ## v0.3.58 — 2026-12-28 (Caçadas Mais Vivas)
 
 **Agora são 33 Habilidades Supremas.** Toda árvore de talentos tem uma. O herói a recebe de graça com o oitavo Ponto de Talento na árvore, seja qual for o Talento que você escolher ali.

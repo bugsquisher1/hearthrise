@@ -5,7 +5,7 @@
 //   TD-3  eight may enter no other ground (`party_too_big`)
 //   TD-4  the first player goes home: the second hunts on and leads
 //   TD-5  the grounds in the server's rule are src/data/party.js's
-// ci-step: pg17 | Two parties in one hunt - a friend's four join a running hunt, and either party goes home alone
+// ci-step: in-page-63 | Two parties in one hunt - a friend's four join a running hunt, and either party goes home alone
 // ci-run: node tests/two-parties-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/two-parties-db.mjs --mutate
 // mutant-anchors: none — the mutants replace a function in the test's own database

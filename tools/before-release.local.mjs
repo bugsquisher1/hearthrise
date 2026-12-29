@@ -40,12 +40,12 @@ import { flatSteps, parseWorkflow } from '../tests/run-ci-local.mjs';
 import { isMain } from '../tests/_is-main.mjs';
 import { guardFileOf, guardSources, PROOF_FLAG, unwrapGate } from './lib/guard-deps.mjs';
 import { jobKey } from './lib/job-seconds.mjs';
-import { capsFor, needsOf, runNode, runPool } from './lib/test-pool.mjs';
+import { needsOf, runNode, runPool } from './lib/test-pool.mjs';
 import { jobSeconds } from './lib/job-seconds.mjs';
 import { runJobs } from './lib/ci-history.mjs';
 import { readHarness } from './lib/harness-deps.mjs';
 import { jobClass, jobIfs } from './lib/release-proof.mjs';
-import { leftOfLook, leftOfSweep, nearLimits, sayLeft, startAt } from './lib/last-look.mjs';
+import { leftIn, leftOfLook, leftOfSweep, nearLimits, sayLeft, startAt, tookOfLook } from './lib/last-look.mjs';
 import { STILL_SHOWS, stillShows, touchedFor } from './guards-for.local.mjs';
 import { theDiff } from './preflight.local.mjs';
 import { generatorChecks, pinPlan } from './release-preflight.local.mjs';
@@ -59,13 +59,34 @@ export const MACHINES = Object.freeze({ least: 2, most: 24 });
 const MINUTES = 55;
 /* Three guards share a machine's four cores, and each then takes about this many times its own time (51983041018: 25 of 29 done in 55 min). */
 const BESIDE = 1.5;
-export const machinesFor = (plan, { jobs = 3, minutes = MINUTES - 7 } = {}) => Math.min(MACHINES.most, Math.max(MACHINES.least, Math.ceil(plan.reduce((a, r) => a + r.s, 0) * BESIDE / (jobs * minutes * 60))));
+/* Of those three, two at most drive a browser and two at most replay the database: the pool holds the rest back, whatever stands free. */
+const capsAt = (jobs) => ({ browser: Math.ceil(jobs / 2), db: Math.ceil(jobs / 2), pg17: 1 });
+/** Minutes `plan` takes with `jobs` at once: the slowest of all of it over the slots and each kind over its own, and what needs a machine to itself.
+    52409941797 counted three database tests at once where one ran, and judged 172 of 383. Pure, given `needs`. */
+export function minutesFor(plan, jobs, needs = needsFor) {
+  const by = {}; let all = 0, own = 0, longest = 0;
+  for (const r of plan) {
+    const n = needs(r);
+    if (n.weight >= jobs) { own += r.s; continue; }
+    all += r.s * Math.max(1, n.weight); by[n.kind] = (by[n.kind] || 0) + r.s; longest = Math.max(longest, r.s);
+  }
+  const caps = capsAt(jobs);
+  return (Math.max(all / jobs, longest, ...Object.entries(by).map(([k, s]) => s / (caps[k] || jobs))) * BESIDE + own) / 60;
+}
+/** The fewest machines whose every part ends in time. */
+export function machinesFor(plan, { jobs = 3, minutes = MINUTES - 7, needs = needsFor } = {}) {
+  const memo = new Map(); const need = (r) => { if (!memo.has(r)) memo.set(r, needs(r)); return memo.get(r); };
+  const most = Math.max(minutes, ...plan.map((r) => minutesFor([r], jobs, need)));   // one check longer than that is alone at best
+  for (let n = MACHINES.least; n < MACHINES.most; n++) if (Array.from({ length: n }, (_, i) => minutesFor(shardOf(plan, i + 1, n), jobs, need)).every((m) => m <= most)) return n;
+  return MACHINES.most;
+}
 /* Exit 1 until the release's server part is live (exit 2 is a file it cannot read, a red like any other: 3590, 2026-12-28), by design (tests/live-hash-drift.baseline.json is written after the apply): said, not counted. */
 export const EXPECTED = Object.freeze({ 'node tests/live-hash-drift.mjs': 'the live-hash list is written after the server part is applied' });
 /* A command of smoke.yml that is a run's own plumbing, no test. */
 const PLUMBING = /^node tools\/release-proven\.mjs(?! --selftest)/;
-/* What a command nobody has timed yet counts as. */
-const QUICK_S = 10;
+/* What a command nobody has timed yet counts as: a text check, or a test and a proof that replay the database or drive a browser. */
+const QUICK_S = 10, UNTIMED = Object.freeze({ db: [60, 300], browser: [120, 500] });
+const guessOf = (guard, proof) => UNTIMED[existsSync(join(ROOT, guard)) ? needsOf(guard, ROOT).kind : 'plain']?.[proof ? 1 : 0] ?? QUICK_S;
 /* A proof longer than this gets its --still-shows twin, which takes about a third of it (iron-centre 90 of 275 s, iron-item-look 152 of 457). */
 const LONG_PROOF_S = 120;
 const HUNT_CORE = /^tests\/hunt-core\/(?!run-all)[^/]+\.mjs$/, HUNT_FILE_S = 60;
@@ -94,7 +115,7 @@ export function planOf(text, { touched, seconds = {}, pins = [], twins = new Set
   const block = (name) => text.split(new RegExp(`^  ${name}:\\s*$`, 'm'))[1]?.split(/^ {2}\S/m)[0] || '';
   const need = new Map(jobs.map((j) => [j.name, needOf(block(j.name))]));
   const out = new Map(); const needs = new Map(); const owed = new Set(left);
-  const add = (r) => { if (!out.has(r.cmd)) out.set(r.cmd, { need: null, ...r, s: seconds[r.cmd] ?? r.s ?? QUICK_S }); };
+  const add = (r) => { if (!out.has(r.cmd)) out.set(r.cmd, { need: null, ...r, s: seconds[r.cmd] ?? r.s ?? guessOf(r.guard, r.proof) }); };
   for (const p of pins) add({ cmd: p.cmd, guard: guardFileOf(p.cmd), proof: false, why: 'pin' });
   for (const step of flatSteps(jobs)) {
     for (const c of step.run) {
@@ -130,11 +151,10 @@ export function mixed(plan, jobs) {
   return out;
 }
 
-/** How many of `plan` fit in `minutes` with `slots` at work, by their GitHub times. Pure. */
-export function fitsIn(plan, slots, minutes) {
-  let room = slots * minutes * 60;
-  let n = 0;
-  for (const r of plan) { room -= r.s; if (room < 0) break; n++; }
+/** How many of `plan`, from its start, fit in `minutes` with `slots` at work. Pure. */
+export function fitsIn(plan, slots, minutes, needs = needsFor) {
+  let n = plan.length;
+  while (n && minutesFor(plan.slice(0, n), slots, needs) > minutes) n--;
   return n;
 }
 
@@ -180,7 +200,7 @@ export async function play(plan, { jobs, minutes, dirs, run, needs = () => ({ ki
   const free = [...dirs];
   const results = [];
   const items = plan.map((r, i) => ({ ...needs(r), alone: false, ms: r.s * 1000, r, name: String(i).padStart(5, '0') }));
-  await runPool(items, { jobs, caps: { ...capsFor(jobs), pg17: 1 }, byName: true, start: async ({ r }) => {
+  await runPool(items, { jobs, caps: capsAt(jobs), byName: true, start: async ({ r }) => {
     const left = end - clock();
     if (left <= 0) return { notRun: true };
     const dir = free.pop();
@@ -194,6 +214,9 @@ export function verdictOf(results) {
   const wait = bad.filter((r) => r.status === 1 && Object.hasOwn(EXPECTED, r.cmd)), red = bad.filter((r) => !wait.includes(r));
   return { red, unjudged, wait, left: [...bad, ...unjudged].map((r) => r.cmd), green: results.length - bad.length - unjudged.length, exit: red.length ? 1 : unjudged.length ? 3 : 0 };
 }
+
+/** { command: seconds } of what ran. One stopped past its time took longer than that: twice is said. One the clock cut short says nothing. Pure. */
+export const tookIn = (results) => Object.fromEntries(results.filter((r) => !r.notRun && (!r.timedOut || r.ms > r.s * 1000)).map((r) => [r.cmd, Math.round(r.ms * (r.timedOut ? 2 : 1) / 1000)]));
 
 async function runOne(r, dir, timeoutMs) {
   const [file, ...args] = r.cmd.split(/\s+/);
@@ -218,7 +241,7 @@ const logOf = (id) => { try { return ghApi([`repos/${REPO}/actions/jobs/${id}/lo
 export function judgedRuns({ get = jsonGet, log = logOf, steps, nightJobs }) {
   const memo = new Map(); const jobs = (id) => { if (!memo.has(id)) memo.set(id, runJobs(get, id)); return memo.get(id); };
   const rows = (q) => (get(`/actions/workflows/${q}`).workflow_runs || []).filter((r) => r.status === 'completed' && r.head_repository?.full_name === REPO);
-  const row = (kind, left) => (r) => { let was; return { id: r.id, sha: r.head_sha, kind, at: r.created_at, end: r.updated_at, event: r.event, branch: r.head_branch, jobs: () => jobs(r.id), left: () => (was === undefined ? (was = left(r)) : was) }; };
+  const row = (kind, left) => (r) => { let was; return { id: r.id, sha: r.head_sha, kind, at: r.created_at, end: r.updated_at, event: r.event, branch: r.head_branch, jobs: () => jobs(r.id), took: () => (kind === 'look' ? tookOfLook(jobs(r.id), log) : {}), left: () => (was === undefined ? (was = left(r)) : was) }; };
   const looks = rows('lane-tests.yml/runs?event=workflow_dispatch&per_page=100').map(row('look', (r) => leftOfLook(jobs(r.id), log)));
   /* a release's run is a full sweep only when the jobs that wait for one ran */
   const whole = (r) => r.event === 'schedule' || jobs(r.id).some((j) => nightJobs.has(j.name) && j.conclusion !== 'skipped');
@@ -241,6 +264,8 @@ function makePlan(named) {
       const start = startAt(runs, { moved });
       if (start) { from = start.sha; for (const c of start.left) left.add(c); says.push(`starts at ${start.sha.slice(0, 9)}, judged by ${start.why}, which left ${start.left.length} check(s)`); }
       else says.push('no earlier look or full run of this work to start from: everything since origin/main');
+      /* what the last looks took themselves, beside others, says best what this one will */
+      for (const r of runs.filter((x) => x.kind === 'look' && moved(x.sha) !== null).slice(0, 3).reverse()) for (const [c, s] of Object.entries(r.took())) seconds[c] = Math.max(1, Math.round(s / BESIDE));
       if (night && !(start && Date.parse(start.at) > Date.parse(night.end))) { const l = night.left(); for (const c of l) left.add(c); says.push(`the last nightly ${night.id} left ${l.length} check(s), asked here too`); }
       const last = runs.filter((r) => r.kind === 'sweep').sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).find((r) => r.left());
       if (last) {
@@ -313,7 +338,7 @@ async function main(argv) {
   console.log(`\nbefore-release: ${v.green} green, ${v.red.length} red, ${v.unjudged.length} not judged of ${results.length}, ${Math.round((Date.now() - t0) / 60000)} min`);
   for (const r of v.red) console.log(`  RED  ${r.cmd}`);
   for (const r of v.wait) console.log(`  RED AS EXPECTED until the release is live, not counted  ${r.cmd}: ${EXPECTED[r.cmd]}`);
-  console.log(sayLeft([...v.left, ...cannot.map((r) => r.cmd)], p.whole));
+  console.log(sayLeft([...v.left, ...cannot.map((r) => r.cmd)], p.whole, tookIn(results)));
   return v.exit || (cannot.length ? 3 : 0) || (p.bad ? 1 : 0);
 }
 
@@ -487,9 +512,10 @@ async function selftest() {
       /* six files' worth of history: a look at B, a full run at B after it that went red, and a nightly at A */
       const T = (h) => `2026-12-28T${h}:00:00Z`;
       const J = (name, conclusion, steps = []) => ({ id: name, name, conclusion, steps, started_at: T('10'), completed_at: T('11') });
-      const logs = { 'before (1)': `x ${sayLeft(['node tests/a.mjs'], true)}`, 'before (2)': `x ${sayLeft([], true)}`, half: `x ${sayLeft([], false)}`, dead: 'the machine died' };
+      const logs = { 'before (1)': `x ${sayLeft(['node tests/a.mjs'], true)}`, 'before (2)': `x ${sayLeft([], true)}`, half: `x ${sayLeft([], false)}`, timed: `x ${sayLeft([], true, { 'node tests/a.mjs': 90 })}`, dead: 'the machine died' };
       const machines = (...l) => [J('plan', 'success'), ...l.map((x, i) => ({ ...J(`before (${i + 1})`, 'success'), id: x }))];
       const lookLeft = (...l) => impl.leftOfLook(machines(...l), (id) => logs[id]);
+      const many = (n, s) => Array.from({ length: n }, (_, i) => ({ cmd: `m${i}`, s }));
       const STEPS = [{ job: 'a', name: 'One', run: ['node tests/one.mjs', 'node tools/mutant-gate.mjs node tests/one.mjs --mutate'] }, { job: 'a', name: 'Two', run: ['node tests/two.mjs'] }, { job: 'b', name: 'Moved', run: ['node tests/moved.mjs'] }];
       const sweep = impl.leftOfSweep([J('a', 'cancelled', [{ name: 'One', conclusion: 'failure' }, { name: 'Two', conclusion: null }, { name: 'Post Run', conclusion: null }]), ...Array.from({ length: 9 }, (_, i) => J(`g${i}`, 'success')), J('gate', 'failure')], STEPS);
       const renamed = impl.leftOfSweep([J('a', 'failure', [{ name: 'Old name', conclusion: 'failure' }]), J('b', 'success')], STEPS);
@@ -514,12 +540,14 @@ async function selftest() {
         [Array.isArray(hist('success')) && hist('skipped') === null, 'a release\'s run starts a look only when it was a full sweep: the jobs that wait for one ran'],
         [lim.over.map((r) => r.job).join() === 'full' && lim.near.map((r) => r.job).join() === 'close', 'a job that took its whole limit is red and one near it is named, and work moved out of it counts'],
         [live.exit === 0 && live.wait.length === 1 && live.left.length === 1 && impl.verdictOf([{ status: 2, cmd: 'node tests/live-hash-drift.mjs' }]).exit === 1, 'the live-hash list is red as expected: said, owed, not counted'],
-        [impl.machinesFor([{ s: 60 }]) === MACHINES.least && impl.machinesFor([{ s: 60 * 600 }]) > 5 && impl.machinesFor([{ s: 1e7 }]) === MACHINES.most, 'as many machines as the work needs, within bounds'],
+        [impl.machinesFor([{ s: 60 }]) === MACHINES.least && impl.machinesFor(many(60, 600)) > 5 && impl.machinesFor(many(9000, 600)) === MACHINES.most && impl.machinesFor([{ s: 1e7 }]) === MACHINES.least, 'as many machines as the work needs, within bounds'],
+        [impl.minutesFor(many(12, 600), 3, () => ({ kind: 'db', weight: 1 })) === impl.minutesFor(many(12, 600), 3) * 1.5 && impl.minutesFor(many(2, 600), 3, () => ({ kind: 'plain', weight: Infinity })) === 20, 'two database tests at once, not three, and what needs the machine to itself is counted alone'],
+        [impl.tookOfLook(machines('timed'), (id) => logs[id])['node tests/a.mjs'] === 90 && impl.leftIn(logs.timed).left.length === 0 && JSON.stringify(impl.tookIn([{ cmd: 'a', s: 5, ms: 9000 }, { cmd: 'b', s: 5, ms: 9000, timedOut: true }, { cmd: 'c', s: 50, ms: 9000, timedOut: true }, { cmd: 'd', notRun: true }])) === '{"a":9,"b":18}', 'a look says what each check took'],
         [impl.mixed([1, 2, 3, 4, 5, 6], 3).join() === '1,2,6,3,4,5', 'with room for all, the longest start among the first'],
         [p.every((r, i) => !i || p[i - 1].s <= r.s) && p.at(-1).cmd === 'node tests/page.mjs --mutate', 'the quickest first'],
         [cmds.includes('node tests/page.mjs --mutate --still-shows') && !cmds.includes('node tests/small.mjs --mutate --still-shows'), 'a long page proof has its layout-faults twin before it'],
         [parts.flat().length === p.length && new Set(parts.flat()).size === p.length && parts.every((x, i) => x.every((r) => !r.need || SPECIAL[r.need] === i + 1)) && p.filter((r) => r.need).map((r) => `${r.need} ${r.cmd}`).sort().join() === 'node26 node tests/walk.mjs,pg17 node tests/race.mjs', 'every check is on exactly one machine, PostgreSQL 17\'s on machine 1 and Node 26\'s on machine 2'],
-        [impl.fitsIn([{ s: 60 }, { s: 60 }, { s: 60 }], 2, 1) === 2, 'what fits is counted over the slots'],
+        [impl.fitsIn([{ s: 40 }, { s: 40 }, { s: 40 }], 2, 1) === 2, 'what fits is counted over the slots'],
         [seen.every((x) => x === 'clean') && seen.length >= 2, 'a slot\'s file is clean at every start, whatever the one before planted or left'],
         [readFileSync(join(repo, 'a.txt'), 'utf8') === 'clean' && existsSync(join(repo, 'node_modules', 'kept')) && existsSync(join(dirs[0], 'node_modules', 'kept')), 'the repository itself is never written, and its packages are linked, not copied or cleaned away'],
         [beside.pg === 0 && beside.timed === 0, 'one PostgreSQL 17 test at a time, and nothing beside a test that measures speed'],
@@ -527,7 +555,7 @@ async function selftest() {
         [s['node tests/a.mjs'] === 10 && s['node tests/b.mjs'] === 10 && s['node tests/a.mjs --mutate'] === 60, 'a log gives a proof its own seconds, and two plain runs before it half each'],
       ];
     };
-    const real = { judgedRuns, leftOfLook, leftOfSweep, startAt, nearLimits, machinesFor, mixed, planOf, shardOf, fitsIn, slotClone, play, verdictOf, secondsIn, tidy, needsFor };
+    const real = { judgedRuns, minutesFor, tookIn, leftIn, tookOfLook, leftOfLook, leftOfSweep, startAt, nearLimits, machinesFor, mixed, planOf, shardOf, fitsIn, slotClone, play, verdictOf, secondsIn, tidy, needsFor };
     for (const [c, m] of await checks(real, 'real')) ok(c, m);
     const wf = readFileSync(join(ROOT, '.github', 'workflows', 'lane-tests.yml'), 'utf8');
     ok(wf.includes(`if: \${{ matrix.machine == ${SPECIAL.pg17} }}`) && wf.includes(`matrix.machine == ${SPECIAL.node26} && '26' || '20'`), 'lane-tests.yml gives those two machines PostgreSQL 17 and Node 26');
@@ -545,6 +573,8 @@ async function selftest() {
       ['every release run is a full sweep', { judgedRuns: (o) => judgedRuns({ ...o, nightJobs: { has: () => true } }) }],
       ['a job at its limit passes', { nearLimits: (...a) => ({ ...nearLimits(...a), over: [] }) }],
       ['always two machines', { machinesFor: () => 2 }],
+      ['three database tests at once are counted on', { minutesFor: (p, j) => minutesFor(p, j, () => ({ kind: 'plain', weight: 1 })) }],
+      ['a look keeps its times to itself', { tookOfLook: () => ({}) }],
       ['the longest wait for the end', { mixed: (p) => p }],
       ['a check falls between the machines', { shardOf: (p, k, n) => shardOf(p, k, n).slice(1) }],
       ['PostgreSQL 17 on any machine', { shardOf: (p, k, n) => p.filter((r, i) => i % n === k - 1) }],

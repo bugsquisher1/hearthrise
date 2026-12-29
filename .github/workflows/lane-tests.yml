@@ -156,11 +156,12 @@ jobs:
         with:
           node-version: ${{ matrix.machine == 2 && '26' || '20' }}
 
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
+      # before npm: Node 26's npm writes package-lock.json anew, and the snapshots are named by it (52409941797, machine 2 had none)
       - name: Shared test database
         uses: ./.github/actions/db-cache
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
 
       - name: Install PostgreSQL 17
         if: ${{ matrix.machine == 1 }}

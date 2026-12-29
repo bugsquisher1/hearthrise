@@ -19,12 +19,12 @@ import { GATE_JOB, PROOF_JOB } from './release-proof.mjs';
 
 /* One line a machine of a look ends with, whatever its verdict. */
 export const SAID = 'before-release: LEFT ';
-export const sayLeft = (left, whole) => `${SAID}${JSON.stringify({ whole: !!whole, left })}`;
-/** What one machine's log says it left: { whole, left: [command] }, or null when it never said (it died, or it is an older look). */
+export const sayLeft = (left, whole, took = {}) => `${SAID}${JSON.stringify({ whole: !!whole, left, took })}`;
+/** What one machine's log says it left: { whole, left: [command], took: { command: seconds } }, or null when it never said (it died, or it is an older look). */
 export function leftIn(log) {
   const l = String(log || '').split('\n').filter((x) => x.includes(SAID)).at(-1);
   if (!l) return null;
-  try { const v = JSON.parse(l.slice(l.indexOf(SAID) + SAID.length)); return Array.isArray(v.left) ? { whole: v.whole === true, left: v.left } : null; } catch { return null; }
+  try { const v = JSON.parse(l.slice(l.indexOf(SAID) + SAID.length)); return Array.isArray(v.left) ? { whole: v.whole === true, left: v.left, took: v.took || {} } : null; } catch { return null; }
 }
 
 /** The machines of a look, and the job that plans it (.github/workflows/lane-tests.yml). A base named by hand gives that job another name. */
@@ -39,6 +39,9 @@ export function leftOfLook(jobs, logOf) {
   for (const j of mine) { const s = leftIn(logOf(j.id)); if (!s?.whole) return null; for (const c of s.left) left.add(c); }
   return [...left];
 }
+
+/** What every check of a look took there, one stopped included: { command: seconds }. The next look's machines are counted by it. */
+export const tookOfLook = (jobs, logOf) => Object.assign({}, ...jobs.filter((j) => MACHINE_JOB.test(j.name)).map((j) => leftIn(logOf(j.id))?.took || {}));
 
 const cmdOf = (c) => unwrapGate(c).split(' #')[0].trim();
 /**

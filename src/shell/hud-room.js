@@ -22,7 +22,7 @@
 // DOM reads and style writes only. Each writes only what changed, and reads no height of its own to set its room,
 // so the size change a write causes settles in the next pass (shell.js's observer).
 // ════════════════════════════════════════════════════════════════════════
-import { standTip, standBeside, standApart, ringedOnHud } from './iron-tip.js';
+import { hangFromRing, isQuest, standTip, standBeside, standApart, ringedOnHud } from './iron-tip.js';
 import { uiIron } from '../render/ui-skin.js';
 import { DOCK_CAP_MIN_PX, alertSpot, coachNeeds, liftOverBars, panelRoom, placeWidget, slideClear, stackRoom } from './hud.js';
 
@@ -60,8 +60,6 @@ export function coachBeside(left, cw, bars, gap, min = COACH_NARROW) {
   return w >= min && w < cw ? w : null;
 }
 
-/* The town card's tip stands at least this far in from its corners (shell.css: a 12 px notch, clear of the frame's corner stud). */
-const COACH_TIP_IN = 18;
 /* THE PANELS A PRESS OPENS OUT OF THE ACTION BAR (QA pass 11 B: an alert lay over the stamina panel's head and "5 online" over its Buy, the Hunt summary
    open beside it, so the bar could not rise over the plates): while one is open the plates clear it, as they clear a window. Its size is watched
    (shell.js), so opening and closing one is a pass. A tooltip is not one: a plate never jumps for a hover. */
@@ -184,7 +182,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
 
   /* A panel's height with its list unsqueezed. Its own cap is what the room above it left, so reading the box alone kept a capped Tally at its 32 px
      head for good, its line out of sight (newcomer panel 2026-11-01: "Gray Wolves 1/200" never showed at 1366x768). */
-  const wholeHeight = (el) => { const l = el.querySelector('.hs-tally-list'); return el.offsetHeight + (l ? Math.max(0, l.scrollHeight - l.clientHeight) : 0); };
+  const wholeHeight = (el) => { const l = el.querySelector('.hs-tally-list, .hk-tasks-body'); return el.offsetHeight + (l ? Math.max(0, l.scrollHeight - l.clientHeight) : 0); };
 
   /* The bars where they sit with nothing in their way: a bar that slid for a docked window must not change whose column it crosses. */
   function barsAtHome() {
@@ -368,11 +366,13 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
         moved = false;
         for (const q of way) if (q.top < top + h + gap && q.bottom + gap > top) { top = q.bottom + gap; moved = true; }
       }
-      const tip = iron ? null : hangFromRing(host, top === wb.top + gap, right, top, w, h, shown);
+      const tip = iron ? null : hangFromRing(host, top === wb.top + gap, right, top, w, h, shown, gap);
       right = tip ? tip.right : right;
       const bars = worldEls().filter(isBar).concat(iron ? Array.from(doc.querySelectorAll('.hi-dock, #panel-world .world-zoom:not([hidden])')) : []).map((e) => e.getBoundingClientRect()).filter((q) => q.height > 0 && q.left < right && q.right > right - w);
       const floor = (bars.length ? Math.min(...bars.map((q) => q.top)) : wb.bottom) - gap;
       if (floor - top >= (iron ? h : Math.min(COACH_MIN_ROOM, h))) at = { r: Math.round(hb.right - right), y: Math.round(top - hb.top), h: Math.floor(floor - top), tip: tip ? tip.at : null };
+      /* A STEP OF THE TUTORIAL NEVER GOES QUIET for want of room (reviewed 2026-12-28): with no window in its way it lies over the Tasks list, folded away by its dash */
+      if (iron && !at && isQuest(card) && !wins.length) at = { r: Math.round(hb.right - right), y: Math.round(wb.top + gap - hb.top), h: Math.floor(wb.height), tip: null };
       waits = iron && !at;
     }
     widget.classList.toggle('is-coach-waiting', waits);
@@ -387,23 +387,6 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     widget.classList.toggle('has-coach-tip', !!at && at.tip !== null);
   }
 
-  /* HUNG FROM ITS RING (UI-10: docked in the column the card named an icon it no longer pointed at). With nothing above it in the column
-     (`clear`) the card stands just under the icon row, so it points at the icon its words are about: it slides left (never right, never onto
-     another widget) until the ringed icon is over it, and its tip points up at the ring's middle. Under the Tally, or with no icon ringed
-     (a hero's tab, a press inside a window), it has nothing to point at from there: no tip. Answers { right, at } (the card's right edge in
-     page px, the tip's middle from that edge) or null. A group's open menu hides the tip (shell.css). */
-  function hangFromRing(host, clear, right, top, w, h, shown) {
-    const ring = clear ? host.querySelector('.hs-launch[data-coach-ring]') : null;
-    if (!ring || w < 2 * COACH_TIP_IN) return null;
-    const rb = ring.getBoundingClientRect(), mid = (rb.left + rb.right) / 2;
-    let edge = right;
-    if (mid < right - w + COACH_TIP_IN) {
-      const slid = Math.round(mid - COACH_TIP_IN + w);
-      if (!shown.some((q) => q.left < slid && q.right > slid - w && q.top < top + h + gap && q.bottom + gap > top)) edge = slid;
-    }
-    return { right: edge, at: Math.round(Math.max(COACH_TIP_IN, Math.min(w - COACH_TIP_IN, edge - mid))) };
-  }
-
   /* THE HUNT'S COACH CARD, DOCKED (see the header). --coach-x / --coach-y: the card's place from its host's corner (it is drawn inside the hunt
      bar's widget, hunt-topbar.js); --coach-h its room down to the bar. Reads no height of the card. */
   const coachHost = () => worldHud.querySelector('[data-hs-widget="hunt-topbar"]');
@@ -413,6 +396,8 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     if (!host) return;
     const tip = ironTip();
     if (tip && host.offsetWidth) { dockTip(host, tip); return; }
+    const notes = screenHud.querySelector('[data-hs-widget="alerts"]');
+    if (notes) notes.classList.remove('is-behind');
     shortFeed(false);
     host.classList.remove('is-coach-waiting');
     host.style.removeProperty('--coach-cw');
@@ -484,10 +469,13 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const wide = coachColumn(left, COACH_WIDE, party, home, gap) ?? COACH_WIDE, narrow = coachBeside(left, wide, home.filter((q) => q.left < left + wide && q.left + q.width > left), gap);
     const w = Math.max(COACH_WIDE, ...stats.map((q) => q.width)), right = stats.length ? Math.max(...stats.map((q) => q.left + q.width)) : worldHud.clientWidth - gap;
     const things = shown.concat(windowsUp().filter((e) => e.offsetWidth && e.offsetHeight), seen(worldHud, [BAR_PANELS, BAR_FOLD, '.hi-supwin.is-open'].join()), seen(worldHud.ownerDocument, '.hi-dock, #panel-world .world-zoom:not([hidden])'));
+    const aside = { left: party.length ? Math.max(...party.map((q) => q.left + q.width)) + gap : gap, width: COACH_WIDE };   // over the fight, where neither column has the room
     const near = { left, width: narrow ?? wide }, far = { left: right - w, width: w, far: true };
-    const stand = (cols, short) => {
+    const notes = screenHud.querySelector('[data-hs-widget="alerts"]'), behind = (on) => { if (notes) notes.classList.toggle('is-behind', on); };
+    const stand = (cols, short, first = false) => {
       shortFeed(short);
-      const plates = seen(screenHud, PLATES.map((id) => '[data-hs-widget="' + id + '"]:not(.is-under-dock)').concat('[data-hs-widget="alerts"]:not(.is-under-dock) .hw-alerts:not(.is-empty) :is(.hw-alert-list, .hw-alerts-more)').join());   // the "2 more" line under the notices too (H87)
+      behind(first);
+      const plates = seen(screenHud, PLATES.map((id) => '[data-hs-widget="' + id + '"]:not(.is-under-dock)').concat(first ? [] : '[data-hs-widget="alerts"]:not(.is-under-dock) .hw-alerts:not(.is-empty) :is(.hw-alert-list, .hw-alerts-more)').join());   // the "2 more" line under the notices too (H87)
       /* a plate stands on its foot: one that just lost lines is placed again after this pass, its foot where it was */
       const boxOf = (e) => { const q = rel(e); return hud.row(idOf(e)) && !hud.isMoved(idOf(e)) ? { ...q, top: placeWidget(hud.layoutOf(idOf(e)), { width: worldHud.clientWidth, height: worldHud.clientHeight }, q).top } : q; };
       const at = standTip(host, card, from, cols, things.map(rel).concat(plates.map(boxOf), home, from), worldHud.clientHeight, gap);
@@ -497,7 +485,10 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     /* the same tip stays where it was read; a loot list as long as it gets leaves no tip a place at 1366, so it gives up its older lines for one */
     const key = card.getAttribute('data-coach'), was = tipWas && tipWas.key === key ? tipWas : {};
     if (was.short && stand([near], true)) return;
-    if (!stand(was.far ? [far, near] : [near, far], false) && !stand([near], true)) shortFeed(false);
+    if (stand(was.far ? [far, near] : [near, far], false) || stand([near], true)) return;
+    if (isQuest(card) && (stand([near], false, true) || stand([near], true, true) || stand([aside], false, true))) return;   // a step of the tutorial first: the notice waits behind it
+    shortFeed(false);
+    behind(false);
   }
   /* ?ui=iron: the loot list shows its newest lines only while a tip stands on its room (iron-hud.css .is-short) */
   function shortFeed(on) { const plate = screenHud.querySelector('[data-hs-widget="chat-peek"]'); if (plate) plate.classList.toggle('is-short', on); }

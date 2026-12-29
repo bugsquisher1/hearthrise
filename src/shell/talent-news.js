@@ -11,6 +11,7 @@
 // began (`from`), so it says every point since.
 //   talentWatch()   { news(cs, seen, hero, card, standing), forget(slot) } per alert centre
 // ════════════════════════════════════════════════════════════════════════
+import { questsOf } from '../session/quest-sections.js';
 import { placedOf, talentsOf } from '../session/talent-sections.js';
 import { roadOf } from '../data/roads.js';
 import { t } from '../render/player-text.js';
@@ -29,6 +30,8 @@ export function talentWatch() {
       const now = readOf(tl), was = base.get(cs.slot);
       base.set(cs.slot, now);
       if (card || !was || !tl.auto || !(now.level > was.level) || !(now.spent > was.spent)) return null;
+      const quests = questsOf(cs);
+      if (quests && quests.step) return null;   // the tutorial says one thing at a time: this line stood over its card (reviewed 2026-12-28)
       const id = 'talent:' + now.level + ':' + now.spent;
       if (seen(id)) return null;
       /* the line still up began at `from`: this one says every point since then, and replaces it (src/data/alerts.js `replaces`) */

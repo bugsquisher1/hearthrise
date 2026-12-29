@@ -295,6 +295,8 @@ const ASKVIA_SITES = Object.freeze({
   /* lane/tally-party (1177-tally-party.sql): a party tally card's Take or No thanks and the follow setting, one askVia each on the one rule */
   'src/session/tally-party.js': { rule: 2 },
   'src/session/target-intents.js': { rule: 1 },
+  /* 3592-account-quests.sql: a finished quest's Claim, one askVia on the one rule */
+  'src/session/quest-intents.js': { rule: 1 },
   /* 1510-1512 (unopened Rares): Open and Auto Open share one ask() in rare-open.js, on the one rule */
   'src/session/rare-open.js': { rule: 1 },
   'src/session/town-intents.js': { rule: 2, read: 2 },
@@ -305,6 +307,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/outfit-intents.js': { rule: 1 },
   /* 2970-gift-looks.sql: the Christmas pick, one askVia on the one rule */
   'src/session/gift-look.js': { rule: 1 },
+  /* 3593-daily-rewards.sql: the Premium daily reward's claim, on the one rule */
+  'src/session/daily-reward.js': { rule: 1 },
   /* 1263-crowns-book.sql: keeping a store look for Crowns, one askVia on the one rule */
   'src/session/crown-intents.js': { rule: 1 },
   'src/session/weapon-glow-intents.js': { rule: 2 },
@@ -347,6 +351,7 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/trade-intents.js': { rule: 5 },
   /* 1687-job-then-train.sql: the skill trained after a job, one askVia on the one rule */
   'src/session/job-then-intents.js': { rule: 1 },
+  'src/session/job-queue.js': { rule: 1 },
   /* lane/a29-trade (1092-market-reserved.sql): an offer to a player and its decline, one askVia each on the one rule */
   'src/session/offer-intents.js': { rule: 2 },
   /* `own` for now: another lane is editing each of these files (Coordinator 2026-11-18); each moves onto the rule after it lands */
@@ -377,6 +382,7 @@ const quoting = (body) => ({ server: { rpc: async () => ({ ok: true, status: 200
    RPC of every `rule` site. */
 const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/name-intents.js', 'nameHero', 'hr_character_name_set', ['Wren Tallow']],
+  ['src/session/quest-intents.js', 'claimQuest', 'hr_quest_claim', ['first_hunt']],
   ['src/session/boss-intents.js', 'callOut', 'hr_boss_call', ['rat_king', 1, 0]],
   ['src/session/boss-intents.js', 'openHall', 'hr_boss_hall_enter', ['krells_hall']],
   ['src/session/world-boss.js', 'enterWorldBoss', 'hr_world_boss_enter', []],
@@ -443,6 +449,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/faction-intents.js', 'joinFaction', 'hr_faction_join', ['wardens']],
   ['src/session/hero-color-intents.js', 'saveHeroColors', 'hr_hero_colors_set', [{ head: 1, body: 2, legs: 1, feet: 2 }, 2400]],
   ['src/session/gift-look.js', 'pickGiftLook', 'hr_gift_look_pick', ['santa']],
+  ['src/session/daily-reward.js', 'claimDaily', 'hr_daily_claim', [1, 'melee']],
   ['src/session/outfit-intents.js', 'useOutfitBundle', 'hr_outfit_bundle_use', ['sweeps_coat_bundle']],
   ['src/session/weapon-glow-intents.js', 'buyWeaponGlow', 'hr_weapon_glow_buy', ['ember', 1000]],
   ['src/session/weapon-glow-intents.js', 'pickWeaponGlow', 'hr_weapon_glow_pick', ['ember']],
@@ -483,6 +490,8 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/trade-intents.js', 'buyBench', 'hr_bench_buy_shown', ['cooking', 2, 150000, { iron_bar: 25 }]],
   ['src/session/trade-intents.js', 'setFit', 'hr_work_fit_set', ['cooking', 'quick']],
   ['src/session/job-then-intents.js', 'setJobThen', 'hr_job_then_set', ['melee']],
+  /* the Work Queue (3621-work-queue.sql) */
+  ['src/session/job-queue.js', 'queueAdd', 'hr_job_queue_add', ['meal_b0', 100]],
   /* lane/a29-trade (1092-market-reserved.sql): an offer from Storage to a player, and the recipient's decline */
   ['src/session/offer-intents.js', 'sendOffer', 'hr_offer_send', [{ item: 'cooked_shrimp', qty: 1, askEach: 10, to: 'Marlow' }]],
   ['src/session/offer-intents.js', 'declineOffer', 'hr_offer_decline', ['11111111-1111-4111-8111-111111111111']],

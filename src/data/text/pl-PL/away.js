@@ -44,6 +44,8 @@ export const AWAY = {
   lead_bag_full_party: 'Twoja drużyna wróciła do miasta. Torby i Magazyn pełne.',
   lead_outgrown_one: '{name}: łowisko już za łatwe.',
   lead_outgrown_party: 'Dla twojej drużyny łowisko jest już za łatwe.',
+  lead_town_one: '{name} jest w mieście. Polowania trwają przy zamkniętej grze.',
+  lead_town_party: 'Drużyna została w mieście. Polowania trwają przy zamkniętej grze.',
   lead_event_over_one: 'Wydarzenie się skończyło.',
   lead_event_over_party: 'Wydarzenie się skończyło.',
   boss_points: 'Punkty wydarzenia: {n}.',

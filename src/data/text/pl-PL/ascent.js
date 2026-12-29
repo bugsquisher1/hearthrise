@@ -100,6 +100,11 @@ export const ASCENT = {
   start_tag_floor: 'Start: Piętro {floor}',
   start_tag_room: 'Start: Komnata {room}',
   entry: 'Wymagania wejścia',
+  drawn_to: 'Piętro {floor} z {top}',
+  top_floor: 'Piętra',
+
+  tower_name: 'Płonąca Wieża',
+  tower_floors: '{top} pięter',
   required_level: 'Wymagany Poziom',
   level: 'Poziom {level}',
   first_rewards: 'Nagrody za pierwsze ukończenie',

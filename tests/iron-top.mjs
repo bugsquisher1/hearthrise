@@ -569,7 +569,7 @@ async function listRule({ fails, open, shot }) {
   await o.page.waitForTimeout(600);
   await shot(o.page, 'tasks-town');
   const read = () => o.page.$eval('.hk-tasks', (e) => { const body = e.querySelector('.hk-tasks-body'), end = body.getBoundingClientRect().bottom, task = [...e.querySelectorAll('.hk-group.is-held li')].filter((l) => l.offsetHeight).map((l) => l.getBoundingClientRect().bottom);
-    return { rows: [...e.querySelectorAll('.hk-group.is-do li')].filter((l) => l.offsetHeight).map((l) => l.innerText.replace(/\s+/g, ' ')), more: (e.querySelector('.hk-more') || {}).offsetHeight || 0, task: task.length === 1 && task[0] <= end + 1 }; });
+    return { rows: [...e.querySelectorAll('.hk-group.is-do li')].filter((l) => l.offsetHeight).map((l) => l.innerText.replace(/\s+/g, ' ')), more: (e.querySelector('.hk-group.is-do .hk-more') || {}).offsetHeight || 0, task: task.length === 1 && task[0] <= end + 1 }; });
   const short = await read();
   /* the Inventory pushes the list over the open Chat: it ends above the messages, and scrolls (first half hour 2026-12-23: the Rat King's row lay under them) */
   await o.page.keyboard.press('Enter');

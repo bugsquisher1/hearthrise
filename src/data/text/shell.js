@@ -11,7 +11,7 @@ export const SHELL_TEXT = Object.freeze({
   no_ammo: '{name} cannot attack without ammunition.',
   select_ammo: 'Select Ammo',
   /* back-row-watch.js: the condition as Configure Action names it (that text loads with its window; tests/back-row-tip.mjs BR-WORDS holds the two together) */
-  cut_off: '{name} is cut off from the party and under attack. To send {helper} to help, add an attack to an empty slot and set it to Enemy Attacking: Any Ranged Hero.',
+  cut_off: '{name} is cut off from the party and under attack. To send {helper} to help, set a spare attack to Enemy Attacking: Any Ranged Hero.',
   rare_drop_for: 'Rare drop for {name}: {item}.',
   slot_takes_over: ': slot {slot} ({item}) takes over.',
   next_used: '. {item} is used next.',   // ?ui=iron: its action bar numbers no slot
@@ -21,7 +21,9 @@ export const SHELL_TEXT = Object.freeze({
   out_of_stamina: 'Out of stamina',
   to: '{skill} {from} to {to}',
   /* what waits for a press, on the hover of its ! (src/shell/ready-marks.js) */
+  ready_daily: { one: 'Daily Reward Ready', other: 'Daily Reward Ready' },
   ready_keys: { one: '{count} Hearth Chest Key to Use', other: '{count} Hearth Chest Keys to Use' },
+  ready_quests: { one: '{count} Quest Reward to Claim', other: '{count} Quest Rewards to Claim' },
   ready_boss: 'World Boss Rewards to Claim',
   ready_clan: 'Clan Boss Reward to Collect',
   ready_pieces: { one: '{count} Outfit Piece to Claim', other: '{count} Outfit Pieces to Claim' },
@@ -118,6 +120,10 @@ export const SHELL_TEXT = Object.freeze({
   windows: 'Windows',
   dont_pick_up: 'Don\'t Pick Up',
   key_locked: 'Unlocks at Level {level}',
+  key_steps: 'Opens During the Tutorial',
+  key_skip: 'Skip Tutorial opens every window.',
+  key_quest: 'Unlocked by Quest: {quest}',
+  key_every: 'Turn on Show All Windows in Settings to unlock every window at once.',
   sell_kit_from_inventory: 'Sell starting kit items from the Inventory',
   shop_wont_buy_this: 'The Shop does not buy this item',
   dispatch_loot_works_in_town: 'Loot rules can be applied only in town',

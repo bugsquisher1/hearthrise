@@ -66,7 +66,7 @@ export const WIKI = {
   tab_traits: 'Cechy',
   trait_lead: 'Cecha to premia, którą daje element wyposażenia. Rzadki przedmiot ma jedną Cechę, a Bardzo Rzadki dwie. Każda Cecha ma trzy rangi: im wyższa ranga, tym większa premia.',
   carry_sum: 'Przenosząc Cechę na inny przedmiot, możesz podnieść jej rangę',
-  carry_p1: 'W Ekwipunku naciśnij „Przenieś Cechy” na Rzadkim lub Bardzo Rzadkim przedmiocie, którego nie masz na sobie. Potem wybierz z torby albo z Magazynu przedmiot bez Cech, który zakłada się w to samo miejsce. Musi być tego samego lub wyższego stopnia.',
+  carry_p1: 'W Ekwipunku naciśnij „Przenieś Cechę” na Rzadkim lub Bardzo Rzadkim przedmiocie, którego nie masz na sobie. Potem wybierz z torby albo z Magazynu przedmiot bez Cech, który zakłada się w to samo miejsce. Musi być tego samego lub wyższego stopnia.',
   carry_p2: 'Cecha przechodzi na nowy przedmiot, a stary zostaje zniszczony. Z Bardzo Rzadkiego przedmiotu przechodzą obie Cechy i płacisz za każdą z nich.',
   carry_p3: 'Ranga Cechy rośnie tak wysoko, jak pozwala nowy przedmiot: do II od Poziomu przedmiotu {il2} i do III od Poziomu przedmiotu {il3}. Nigdy nie spada.',
   carry_p4: 'Płacisz złotem, częściami z łowiska tej Cechy i 1 godziną Pracy bohatera. Wyższa ranga kosztuje więcej. Całą cenę widzisz, zanim zapłacisz, i nic nie jest losowe.',

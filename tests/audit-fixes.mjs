@@ -42,6 +42,8 @@
 //   AF-22 A LEVEL REACHED never calls a hunting ground Unlocked, nor names one already hunted (25)
 //   AF-23 THE BOOK'S XP FOR A DEPTH is a whole Depth's, not one of its steps (22)
 // ════════════════════════════════════════════════════════════════════════
+import { spawnSync } from 'node:child_process';
+import { getHeapStatistics } from 'node:v8';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -403,5 +405,8 @@ const MUTANTS = [
   ['two Alls in the Market', 'src/shell/windows/market/iron-browse.js', "id === 'all' ? t('market.mi_all_goods') : ", ''],
 ];
 
+/* every mutant loads the windows again and a process never lets a module go: 72 of them hold 3 GB, past Node 20's 2 GB on GitHub (piece-client.mjs, 2026-12-26) */
+const roomy = getHeapStatistics().heap_size_limit > 3e9;
+if (process.argv.includes('--mutate') && !roomy) process.exit(spawnSync(process.execPath, ['--max-old-space-size=6144', ...process.argv.slice(1)], { stdio: 'inherit' }).status ?? 2);
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/audit-fixes.mjs', pure, mutants: MUTANTS, green: 'what the week and sense audits found stays fixed (AF-1 to AF-23)' })
   .then((code) => process.exit(code));

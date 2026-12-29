@@ -9,6 +9,8 @@ import { ROSTER } from './roster.js';
 import { EARLY } from './early.js';
 import { TRIALS } from './trials.js';
 import { GIFT } from './gift.js';
+import { QUESTS } from './quests.js';
+import { DAILY } from './daily.js';
 import { ENTRY } from './entry.js';
 import { CHARACTER } from './character.js';
 import { SINKS } from './sinks.js';
@@ -144,6 +146,8 @@ const SURFACES = {
   early: EARLY,
   trials: TRIALS,
   gift: GIFT,
+  quests: QUESTS,
+  daily: DAILY,
   entry: ENTRY,
   character: CHARACTER,
   sinks: SINKS,

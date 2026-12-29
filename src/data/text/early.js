@@ -4,7 +4,7 @@
 export const EARLY_TEXT = Object.freeze({
   /* RECRUIT HEROES. {name} the hero who earned them, {level} the Level they arrive at */
   rc_head: 'Assemble the Party',
-  rc_first: 'The party fights by itself. You choose the weapons, the abilities and where to hunt.',
+  rc_first: 'Start Hunt sends the party into the Mill Cellar for about 2 minutes. The heroes fight by themselves.',
   rc_lead: { one: 'One hero joins {name} at Level {level}. Any hero can use any weapon and change it in town.',
     other: '{count} heroes join {name} at Level {level}. Any hero can use any weapon and change it in town.' },
   rc_wait: { one: 'One hero can be recruited when {name} reaches Level {level}.', other: '{count} heroes can be recruited when {name} reaches Level {level}.' },
@@ -143,6 +143,12 @@ export const EARLY_TEXT = Object.freeze({
   wb_leaving: 'Leaving the hunt…',
   wb_regear: 'Equip and Go Back In',
   wb_town: 'Return to Town',
+  /* WHAT THE ABSENCE BROUGHT, AND WHAT IS NEXT (src/shell/windows/report-back.js) */
+  rb_since: 'Since Last Visit',
+  rb_next: 'Next Goals',
+  rb_rares: 'Rares Found',
+  rb_cost: 'Supply Cost {gold}',
+  rb_level: 'Level {level}',
   hunt_supplies: 'Hunt Supplies',
 
   /* THE HUNT REPORT'S WAY ON (windows/report-next.js): the recommended ground, the recruits, the tasks a hunt paid */

@@ -269,6 +269,7 @@ function arms({ V, P, I, W, M, parse }) {
       return has(YML) && !has(YML.replace('    env:\n      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}\n', '')) && !has(`${YML}\n          HR_OWN_SWEEP: 'false'\n`); }],
     ['OWN-FILE', 'a line of smoke.yml that asks for the nightly asks for the release\'s own sweep too', () => YML.split('\n').filter((l) => !/^ *#/.test(l) && /event_name [=!]= 'schedule'/.test(l)).every((l) => l.includes("needs.release-proven.outputs.sweep == 'true'"))],
     ['IDLE-FILE', 'every job of smoke.yml with night work alone carries its if:', () => { const plan = { night: true, selected: {}, red: {}, lost: [], nightly: 1 }; const miss = [...P.jobIfs(YML)].filter(([j, c]) => { const r = I.readJob(YML, j); return c !== W.idleIf(j) && r.cmds?.every((x) => !M.decide(x, plan).run); }).map(([j]) => j); if (miss.length) say(`give these jobs their idleIf (tools/lib/workflow-delta.mjs): ${miss.join(', ')}`); return !miss.length; }],
+    ['IDLE-FILE', 'this reader can read every job of smoke.yml that may be skipped (from 12-25 to 12-28 it knew none, and none was)', () => { const blind = [...P.jobIfs(YML)].filter(([j, c]) => c === W.idleIf(j)).map(([j]) => [j, I.readJob(YML, j).why]).filter(([, y]) => y && !/never waits|\(defaults:\)/.test(y)); if (blind.length) say(blind.map((b) => b.join(': ')).join('\n')); return !blind.length; }],
     ['IDLE-FILE', 'the gate knows every if: of smoke.yml, and the first job hands its answer on', () => [...P.jobIfs(YML)].every(([j, c]) => P.jobClass(c, j)) && [...P.jobIfs(YML)].some(([j, c]) => P.jobClass(c, j) === 'idle')
       && ['      idle: ${{ steps.look.outputs.idle }}', '      idle_pin: ${{ steps.look.outputs.idle_pin }}'].every((l) => YML.split('\n').filter((x) => x === l).length === 1)],
   ];
@@ -276,6 +277,7 @@ function arms({ V, P, I, W, M, parse }) {
 
 /* Rules taken out of the sources: [the arm that must go red, what was taken out, file, from, to]. */
 const MUTANTS = [
+  ['IDLE-FILE', 'the checkout\'s retry keeps every job running', IJ, "  '        env:', \"          GIT_HTTP", "  \"          GIT_HTTP"],
   ['IDLE-SKIP', 'every job runs', IJ, 'else idle.set(job,', 'else busy.set(job,'],
   ['IDLE-SKIP', 'a rehearsal waits for a nightly', IJ, '!plan.rehearsal && ', ''],
   ['IDLE-EDIT', 'the plan is not asked', IJ, '!d || d.run !== false', 'false'],
@@ -364,7 +366,7 @@ const say = (m) => said.push(m);
 async function world(edit = (f, t) => t) {
   const dir = mkdtempSync(join(tmpdir(), 'hr-idle-')); dirs.push(dir);
   const { W, GT: M } = await load(ROOT, dir, edit);
-  for (const f of [IJ, RP, RV]) {
+  for (const f of [IJ, RP, RV, 'tools/lib/last-look.mjs']) {
     const text = readFileSync(join(ROOT, f), 'utf8').replace(/\r\n/g, '\n'); const now = edit(f, text);
     mkdirSync(dirname(join(dir, f)), { recursive: true });
     if (now === text) copyFileSync(join(ROOT, f), join(dir, f)); else writeFileSync(join(dir, f), now);

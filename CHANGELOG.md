@@ -5,6 +5,10 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.59 — 2026-12-29 (Frozen Screen Fix)
+
+- The screen no longer freezes in The Sewer for Level 5 to 7 heroes with a Chain Scythe or Spirit Blades.
+
 ## v0.3.58 — 2026-12-28 (Livelier Hunts)
 
 **There are now 33 Ultimate Abilities.** Every talent tree has one. A hero gets it free with the eighth Talent Point in a tree, whichever Talent you pick there.
@@ -62,6 +66,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - In the Inventory, Upgrade Bag is now called Expand Bag. All Heroes has a new Equip All button that gears up every hero in one press.
 - Buy Work Time with the + beside it in town, or beside the time left in Work.
 - In Work, Max stays on Max when you switch to another hero.
+- Opening many caches is much faster. The next one opens as soon as you choose a reward, and Open All no longer stops partway.
 - Closing a window no longer brings back the one you had open before it.
 - Combat Rules buttons say what they set: Target, Fighting Style, Loadout and Movement.
 - Supplies shows how much food and drink is in Storage. Heroes use them on their own in hunts.

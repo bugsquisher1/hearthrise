@@ -19318,6 +19318,22 @@
    "why": "the pace TARGET (contract 1385 x L^1.274, the benchmark Levels, the new player's steps): read by judges and tools, never by the engine (planned knob paceContract, R12)"
   },
   {
+   "at": "src/data/quests.js#QUESTS",
+   "why": "a new account's starter quests: the Level each is listed at and the starter goods it pays once an account, about 12,900 gp over Levels 1 to 18; approved as a list, held row for row by tests/quests.mjs Q-1, never an hourly rate"
+  },
+  {
+   "at": "src/data/quests.js#OPEN_ANYWAY",
+   "why": "how many Levels past its quest a window opens anyway: when an icon is shown, no gate the server reads"
+  },
+  {
+   "at": "src/data/quests.js#HUD_FROM",
+   "why": "the tutorial step each part of the screen is shown from: display"
+  },
+  {
+   "at": "src/data/quests.js#MORE_FROM_LEVEL",
+   "why": "the Level the last parts of the Action Bar are shown from: display"
+  },
+  {
    "at": "src/data/fx-sets.js#FX_SETS",
    "why": "the opacities the Combat Effects choices set, in percent: a client display preference, never read by the server or any gate"
   },

@@ -13,6 +13,7 @@
 //   renderNeeds()            the block (built once)
 //   patchNeeds(el, ctx, st)  the block as the providers read now; `st` { pending, msg }: a press out (every row's press off, "Sending…")
 //                            and its answer in words; returns how many rows show
+//   patchDoor(b, d, st)      one press of a row, for the card that puts it over the rest (windows/away.js)
 //
 // Nothing here counts or prices: every row is the server's state in words, and each press opens the window that decides it.
 // What Carry on does is never a row, and no row offers a refill, a Crown or a boost (D-2 rules 5 and 6).
@@ -60,7 +61,7 @@ export function pressHeld(row, held) {
 
 /* one press of a row: hidden without words; while a press is out (`st.pending`) every one is off and the one pressed (`st.go`, any when not
    said) says what it is doing */
-function patchDoor(b, d, st, held) {
+export function patchDoor(b, d, st, held = []) {
   const pending = !!(st && st.pending), mine = pending && (!st.go || (!!d && st.go === d.go));
   text(b, !d ? '' : mine ? st.busy || t('heroes.sending') : !pending && st && st.armed && d.go === 'regear' ? st.armed : d.label || '');
   prop(b, 'hidden', !d || !d.label || pressHeld(d, held));

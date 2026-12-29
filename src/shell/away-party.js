@@ -237,6 +237,8 @@ export function endedLineOf(list, heroOf) {
   const fellOf = (a) => runFallWords(huntOf(heroOf(a)).huntId);
   const dead = died.filter((a) => !fellOf(a));
   if (died.length && !dead.length) return (!shared || hunts.length === 1 ? died.map(named).join(', ') + ': ' : '') + fellOf(died[0]).own;
+  /* a new account's first night in town: its last hunt ended by design before the page was shut, and said nothing of why the night earned nothing */
+  if (shared && !fresh.length && states[0] === 'outgrown') return t(hunts.length === 1 ? 'away.lead_town_one' : 'away.lead_town_party', { name: named(hunts[0]) });
   if (shared && dead.length === died.length) return saidOf(hunts, states[0], heroOf);
   const names = dead.map(named).join(', ');
   const out = dead.length ? [t(states.includes('hunting') ? 'away.lead_died_rest' : 'away.lead_died_one', { name: names })] : [];
@@ -278,9 +280,10 @@ export function owedOf(list, heroOf) {
  * last is full; every free hero able, the stamina the first runs out of; some of each, how many can go; and the gold first where that stopped
  * the hero the press is for (shortOfGold). `idle`: the account's heroes standing in town with no job ({ slot, name }): the first is `work`, the hero
  * the press finds a job for, while the stamina is out or the card would say everyone is busy (playtest loop 8: the press only closed the card over
- * four idle heroes). `tower`: a hunting hero the Burning Tower waits for. { text, rest, work?, tower? } or null with nothing to say. Pure.
+ * four idle heroes). `gear`: `need` is better gear in the heroes' bags, which goes before the Burning Tower (played 2026-12-29: See the Tower over four Rares nobody wore).
+ * `tower`: a hunting hero the Burning Tower waits for. { text, rest, work?, tower?, gear? } or null with nothing to say. Pure.
  */
-export function nextOf(list, heroOf, idle = [], need = '') {
+export function nextOf(list, heroOf, idle = [], need = '', gear = false) {
   const lines = (list || []).filter((a) => a && a.facts);
   if (!lines.length) return null;
   const lead = freeLineOf(lines, heroOf);
@@ -293,10 +296,10 @@ export function nextOf(list, heroOf, idle = [], need = '') {
     const out = hunters.filter((x) => !trains(x.a, x.cs));
     if (!out.length && idle.length) return { text: t('away.next_job', { name: idle[0].name }), rest: false, work: idle[0].slot };
     /* ...and the Tower's first climb, its press the Tower (playtest loop 9) */
-    const climber = out.find((x) => towerWaits(x.cs));
+    const climber = gear && need ? null : out.find((x) => towerWaits(x.cs));
     if (climber) return { text: t('away.next_tower'), rest: false, tower: climber.a.slot };
     const time = out.length ? spanWords(Math.min(...out.map((x) => st(x).shownMs))) : '';
-    if (need) return { text: time ? need + ' ' + t('away.next_more', { time }) : need, rest: false };
+    if (need) return { text: time ? need + ' ' + t('away.next_more', { time }) : need, rest: false, ...(gear ? { gear } : {}) };
     return { text: time ? t('away.next_hunting', { time }) : t('away.next_busy'), rest: false };
   }
   /* no Work Time left and stamina to hunt: Hunts, never a job the server refuses (played 2026-12-24: Choose New Job over 0m, four heroes with 11 hours of stamina) */

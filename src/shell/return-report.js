@@ -36,6 +36,8 @@ export function returnOf(ctx) {
   if (!a || a.work || !a.session || !a.facts || a.facts.tookOver === true) return null;
   /* the report leads with the hunt on now, else the newest stored one: only a line about that very hunt is its to tell */
   const top = liveSummaryOf(cs) || summariesOf(cs)[0];
+  /* the Mill Cellar's, read before the player left: it is old news over a night no hunt ran, and the small card says the party stayed in town (reviewed 2026-12-28) */
+  if (a.facts.idle === true && top && top.hunt === 'mill_cellar') return null;
   return top && top.id === a.session ? { ms: oneSpanOf(list), list } : null;
 }
 

@@ -648,8 +648,8 @@ const cases = {
     const off = fresh(floor + 1, { huntId: 'meadowbrook_thicket', visited: new Set(['mill_cellar', 'meadowbrook_thicket']), read: new Set(seen) });
     const offer = M.tut.cardFor(M.tut.currentCard(off), off);
     if (offer.id !== 'first_spell' || !/data-store/.test(offer.hooks[0]) || !/data-id/.test(offer.hooks[1]) || !/data-tab/.test(offer.hooks[2])) return 'A spell costs runes rings ' + JSON.stringify(offer.hooks);
-    /* the press it names is a tab Configure action has (Spells, Food & drink, Ammo): "then Runes" named none (designer re-read 2026-11-11) */
-    if (!offer.text.includes(', open Spells, ') || /open Runes/.test(offer.text)) return 'the spell offer names a tab that is not there: ' + offer.text;
+    /* the press it names is a tab Configure action has (Abilities, Food & drink, Ammo): "then Runes" named none (designer re-read 2026-11-11) */
+    if (!offer.text.includes(', open Abilities, ') || /open Runes/.test(offer.text)) return 'the spell offer names a tab that is not there: ' + offer.text;
     return null;
   },
   /* TAMSIN'S RATS (designer 2026-11-10; Tyler 2026-12-26: the fight comes first, so no card asks for them): a player who takes them at the Task Board
@@ -1036,7 +1036,7 @@ const cases = {
           if (!(pc && pc.id === 'first_spell' && pc.hooks.some((h) => h.includes('data-id="frost_slam"')))) return 'tank: in a party at Melee 12 the offer is ' + JSON.stringify(pc && [pc.id, pc.hooks]) + ', want Frost Slam';
         }
         const st = K.store.find((r) => r.partner === a.rune);
-        const offerWant = 'Press ' + M.tut.slotWords([offered.card.barSlot]) + ', open Spells, then pick ' + a.n + ' and ' + M.basics.BASIC_INDEX[st.id].n + '.';
+        const offerWant = 'Press ' + M.tut.slotWords([offered.card.barSlot]) + ', open Abilities, then pick ' + a.n + ' and ' + M.basics.BASIC_INDEX[st.id].n + '.';
         if (offered.card.text !== offerWant || !offered.card.hooks.some((h) => h.includes('data-id="' + a.id + '"')) || !offered.card.hooks.some((h) => h.includes('data-store="' + st.id + '"'))) return set + ': the offer of ' + a.n + ' reads ' + JSON.stringify([offered.card.text, offered.card.hooks]) + ', wanted ' + JSON.stringify(offerWant);
       }
       if (!struck.length) { if (ids.includes('spell_runes')) return set + ': nothing is struck, yet "Spells need runes" is up'; seen.push(set + ' ' + row); continue; }
@@ -1547,7 +1547,7 @@ const cases = {
     const town = walkChain(M, K).find((s) => s.id === 'tamsins_task').facts;
     const lv = 7, sewer = 'millrace_sewer';
     const roster = (hunting, where = sewer) => [0, 1, 2, 3].map((slot) => ({ slot, level: lv, name: ['Brannoc', 'Tess', 'Lark', 'Bren'][slot], open: true, hunting: slot === 0 ? false : hunting, huntId: slot === 0 || !hunting ? null : where }));
-    const sewerReads = ['sewer_party', 'sewer_target', 'sewer_distance', 'sewer_bar', 'sewer_bars', 'sewer_aggro', 'sewer_analyzer', 'sewer_away', 'sewer_challenge', 'sewer_gear', 'depth', 'fell_back', 'talent_point', 'king_ahead', 'king_down', 'sewer_task', 'crowd_ability'];
+    const sewerReads = ['sewer_party', 'sewer_target', 'sewer_distance', 'sewer_bar', 'sewer_bars', 'sewer_aggro', 'sewer_analyzer', 'sewer_away', 'sewer_challenge', 'sewer_gear', 'depth', 'fell_back', 'talent_point', 'king_ahead', 'sewer_task', 'crowd_ability'];
     const base = { ...town, self: 0, name: 'Brannoc', slotsOwned: 4, playLimit: 4, recruits: null, inParty: true, partyNames: ['Brannoc', 'Tess', 'Lark', 'Bren'],
       levelXp: M.xp.charXpForLevel(lv), charLevel: lv, visited: new Set(['mill_cellar', sewer]), sellable: 0, job: false, tradeXp: {},
       read: new Set([...(town.read || []), ...sewerReads]), home: { owned: false, next: { name: 'House', gold: 400, items: [{ id: 'normal_log', qty: 30 }] } } };

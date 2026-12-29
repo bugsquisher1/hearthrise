@@ -19,24 +19,26 @@ import { cleanBuild } from '../../../core/roads.js';
 import { deleteBuild, learnTalents, readBuilds, resetTalents, saveBuild, setExpertise, setTalentAuto, useBuild } from '../../../session/talent-intents.js';
 import { refusalText, runIntent } from '../../intent-words.js';
 import { putTreeSkill } from '../../bar-assign.js';
+import { waitOf } from './overview.js';
 import { waitingUltimate } from '../../ultimate-waiting.js';
-import { atRank, commits, FULL, VOW, ranksOn, stepsOn, viewOf, withBoth, without } from './reading.js';
+import { atRank, commits, FULL, VOW, ranksOn, roadOf, stepsOn, viewOf, withBoth, without } from './reading.js';
 import { onBoard, pickOf, pressOf, rankSel, roadSel, stepSel } from './panel.js';
 import { followed, quoteOf, savedRow } from './pops.js';
 
 const SCRATCH = new WeakMap();
-const START = Object.freeze({ view: null, weapon: null, sel: null, pick: null, side: 'talent', plan: null, pop: null, follow: null, commit: null, builds: null, buildsWhy: '', build: null, pulse: null, pickedAt: 0, msg: '' });
+const START = Object.freeze({ view: null, weapon: null, sel: null, pick: null, side: 'over', plan: null, pop: null, follow: null, commit: null, builds: null, buildsWhy: '', build: null, pulse: null, pickedAt: 0, msg: '' });
 export function scratchOf(cs) {
   let sc = SCRATCH.get(cs);
   if (!sc) { sc = { ...START, pending: false }; SCRATCH.set(cs, sc); }
   return sc;
 }
-/** Every opening starts on the hero's own weapon, at the next step; a hero never asked about its points is asked. A plan that was worked on stands until Cancel
+/** Every opening starts on the hero's own weapon, at Overview (overview.js), or, with points to place by hand, at the next step and its Learn; a hero never asked about its points is asked. A plan that was worked on stands until Cancel
     (2026-12-27, 24: Escape, or a look at another hero, lost it). */
-const fresh = (sc) => Object.assign(sc, START, { ask: true }, sc.plan && sc.plan.made ? { plan: sc.plan, view: sc.view } : null);
+const fresh = (sc) => Object.assign(sc, START, { ask: true }, sc.plan && sc.plan.made ? { plan: sc.plan, view: sc.view, side: 'talent' } : null);
 export function openTalents(cs) {
   const sc = fresh(scratchOf(cs)), wait = sc.plan ? null : waitingUltimate(cs);
-  if (wait) { sc.sel = stepSel(wait.tree, TREE_SKILL_STEP - 1); cs.setResidue('ultimateSeen', wait.id); }
+  if (wait) { pick(sc, stepSel(wait.tree, TREE_SKILL_STEP - 1)); cs.setResidue('ultimateSeen', wait.id); }
+  else if (!sc.plan) { const v = viewOf(cs, sc), w = v && waitOf(v); if (w && w.why === 'hand') sc.side = 'talent'; }
   return sc;
 }
 /** The question of the first point (or of the points given back), once an opening: true when it opened just now. */
@@ -96,7 +98,7 @@ export function actTalents(ctx, sc, v, action, el, repaint, o) {
   switch (action) {
     case 'tl-view': {
       const view = el.getAttribute('data-view');
-      Object.assign(shut(sc), { view, weapon: view === 'hearth' ? v.weapon : view, sel: null, pick: null, side: 'talent' });
+      Object.assign(shut(sc), { view, weapon: view === 'hearth' ? v.weapon : view, sel: null, pick: null });
       repaint();
       return true;
     }
@@ -119,7 +121,8 @@ export function actTalents(ctx, sc, v, action, el, repaint, o) {
     }
     case 'tl-option': sc.pick = el.getAttribute('data-pick'); repaint(); return true;
     case 'tl-take': sc.pick = el.getAttribute('data-pick') || sc.pick; take(ctx, sc, v, repaint, o); return true;
-    case 'tl-commit': { const p = pressOf(v, sc); shut(sc); if (p && !p.block) learn(ctx, sc, v, p, repaint, o); else repaint(); return true; }
+    case 'tl-vow-keep': cs.setResidue('vowSeen', el.getAttribute('data-vow')); repaint(); return true;
+    case 'tl-commit': { const p = pressOf(v, sc); if (sc.pop === 'vow' && p) cs.setResidue('vowSeen', roadOf(p.id).vow.id); shut(sc); if (p && !p.block) learn(ctx, sc, v, p, repaint, o); else repaint(); return true; }
     case 'tl-both': { const { id, n } = pickOf(sc.sel); learn(ctx, sc, v, { kind: 'both', id, k: n, build: withBoth(v.b, id, STEPS[n]) }, repaint, o); return true; }
     case 'tl-skill': { const id = el.getAttribute('data-skill'); run(() => putTreeSkill(cs, id), () => ''); return true; }
     case 'tl-drop': drop(sc, v); sc.pick = null; repaint(); return true;
@@ -136,10 +139,10 @@ export function actTalents(ctx, sc, v, action, el, repaint, o) {
       return true;
     }
     case 'tl-follow': sc.follow = el.getAttribute('data-road'); repaint(); return true;
-    case 'tl-auto-on': { const road = followed(v, sc); shut(sc); sc.sel = null; run(() => setTalentAuto(who, cs, v.tl.hand, road), spent); return true; }
+    case 'tl-auto-on': { const road = followed(v, sc); shut(sc); Object.assign(sc, { sel: null, side: 'over' }); run(() => setTalentAuto(who, cs, v.tl.hand, road), spent); return true; }
     case 'tl-auto-off': shut(sc); run(() => setTalentAuto(who, cs, v.tl.hand, null), () => ''); return true;
     /* a reset turns Auto-Allocate off at the server, so a hero that had it on is asked for its Talent Tree again (2026-12-28: a player spent every point after it by hand) */
-    case 'tl-reset': { const q = quoteOf(v), was = !!v.tl.auto && !!v.tl.hand; shut(sc); sc.sel = null; if (q) run(() => resetTalents(who, cs, q.price), () => { if (was) Object.assign(sc, { pop: 'auto', follow: null }); return ''; }); else repaint(); return true; }
+    case 'tl-reset': { const q = quoteOf(v), was = !!v.tl.auto && !!v.tl.hand; shut(sc); Object.assign(sc, { sel: null, side: 'over' }); if (q) run(() => resetTalents(who, cs, q.price), () => { if (was) Object.assign(sc, { pop: 'auto', follow: null }); return ''; }); else repaint(); return true; }
     case 'tl-build': { const id = Number(el.getAttribute('data-build')); sc.build = sc.build === id ? null : id; repaint(); return true; }
     case 'tl-use': {
       const b = (sc.builds || []).find((x) => x.id === sc.build), s = b && savedRow(v, b);
@@ -155,8 +158,8 @@ export function actTalents(ctx, sc, v, action, el, repaint, o) {
     }
     case 'tl-save': run(() => saveBuild(who, cs, { weapon: v.weapon }), (r) => { keep(r); return t('roads.build_saved'); }); return true;
     /* ── the planner ── */
-    case 'tl-planner': shut(sc); sc.plan = { weapons: v.tl.weapons, hearth: v.tl.hearth, favored: null, expertise: v.tl.expertise }; Object.assign(sc, { sel: null, pick: null }); repaint(); return true;
-    case 'tl-unplan': shut(sc); Object.assign(sc, { plan: null, sel: null, pick: null }); repaint(); return true;
+    case 'tl-planner': shut(sc); sc.plan = { weapons: v.tl.weapons, hearth: v.tl.hearth, favored: null, expertise: v.tl.expertise }; Object.assign(sc, { sel: null, pick: null, side: 'talent' }); repaint(); return true;
+    case 'tl-unplan': shut(sc); Object.assign(sc, { side: 'over', plan: null, sel: null, pick: null }); repaint(); return true;
     case 'tl-clear': plan(sc, v, cleanBuild({ weapon: v.weapon })); Object.assign(sc, { sel: null, pick: null }); repaint(); return true;
     case 'tl-plan-save': run(() => saveBuild(who, cs, { weapon: v.weapon, build: v.b }), (r) => { keep(r); Object.assign(sc, { plan: null, sel: null, pop: 'saved', build: null }); return t('roads.build_saved'); }); return true;
     default: return false;

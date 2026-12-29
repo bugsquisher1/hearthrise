@@ -126,6 +126,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_hunt_analyzer: 'a read: the server\'s analyzer of one of this hero\'s own sessions (the slot and a session id), once per page for the hunt a yard took over, so its away card keeps its Gold, Kills and Best find (past-hunt.js askPastHunt); rate-gated, nothing moves',
   /* Trade between players (1092-market-reserved.sql, lane/a29-trade; 13-market.md 2.10): an offer is a Weighhouse listing reserved for one
      player, so every rule is the market's; the take and the seller's cancel are the market's own engine verbs (market_buy, market_cancel). */
+  hr_daily_claim: 'claim the account\'s Premium daily reward: the slot, the number of the reward the player saw and, which of that day\'s choices; the server holds the day, the count, Premium and the goods, and pays a number once (daily-reward.js claimDaily; 3593-daily-rewards.sql)',
   hr_offer_send: 'offer a Storage stack to one player: the slot, the item, a count, the seller\'s own price each (bounded between the shop\'s bid and the ceiling) and the name the player typed, which the SERVER resolves; a fresh key (offer-intents.js sendOffer)',
   hr_offer_decline: 'send an offer made to this account back to its maker: the slot and the listing id, with a fresh key; nothing of the caller\'s moves (offer-intents.js declineOffer)',
   hr_offer_view: 'a read: the offers made to this account and the ones it made, the other player named by the server (offer-intents.js readOffers); rate-gated, nothing moves',
@@ -136,6 +137,8 @@ export const CLIENT_RPCS = Object.freeze({
   hr_training_gear_open: 'open one sealed training item of the hero\'s into its bank for that skill: the slot and the item id, with a fresh key; the server takes it from the bag or Storage (training-intents.js openGear)',
   hr_training_gear_switch: 'the hero\'s own "Use the training item" switch for one skill: the slot, a skill id and on/off, with a fresh key; no value (training-intents.js useGear)',
   hr_job_then_set: 'the combat skill the hero trains when a town job finishes by itself, or null for off: the slot, a skill id the server checks against its training grounds, with a fresh key; no price, count or job is sent and no value moves (job-then-intents.js setJobThen; the start is hr_job_then_start on the server, 1687-job-then-train.sql)',
+  hr_job_queue_add: 'line a job up behind the one the hero works: the slot, a recipe id and an amount, with a fresh key; nothing is taken or priced here, and the start asks the server\'s own quote on its clock (job-queue.js queueAdd; 3621-work-queue.sql)',
+  hr_job_queue_drop: 'take a lined-up job off the queue again: the slot and the queued row\'s id; only the caller\'s own row goes and no value moves (job-queue.js queueDrop; 3621-work-queue.sql)',
   hr_hunt_after_set: 'what the hero does when a hunt ends on its own: the slot, a choice id the data lists and, for training, a skill id, with a fresh key; no price, count or job is sent and no value moves (hunt-after-intents.js setHuntAfter)',
   /* Tyler's first playtest (10-18): going hunting and the home storage, both live, reviewed server verbs. */
   hr_hunt_enter: 'go hunting with names and counts of own supplies; band, stamina and stock are the server’s (CharacterSession.enterHunt; CharacterSession.huntAgain, the Hunt Again card)',
@@ -293,6 +296,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_storage_chest_build: 'build the account’s next storage chest at the quoted price; the server gates, prices and debits it (home-intents.js buildChest)',
   hr_storage_chest_put: 'move stored stacks and the account’s Rares into one of its Storage chests, value-neutral, all or nothing (storage-chests.js putInChest; 1540-storage-chests-apart.sql)',
   hr_storage_chest_name: 'name one of the account’s Storage chests, or restore its own name; only the account reads it (storage-chests.js nameChest)',
+  hr_quest_claim: 'take a finished starter quest\'s goods, once an account: a slot and a quest id; the server judges the quest and names the goods (quest-intents.js claimQuest; 3592-account-quests.sql)',
   hr_blessing_buy: 'buy one blessing tier at the quoted price, 0 under the free level (CharacterSession.buyBlessing)',
   /* Tyler 2026-10-22 (2026-12-04-hero-rename.sql): the first name is free (hr_create_hero); a change sends the QUOTED price. */
   hr_hero_rename: 'change a named hero’s name at the price the rename section quoted; the server checks the rules, the hunt and the price (CharacterSession.renameHero)',

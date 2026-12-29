@@ -29,6 +29,7 @@ export const TALLY = {
   day_resets: 'Odnowienie za {left}',
   head_mine_count: '{held} z {max}',
   head_board: 'Tablica zleceń',
+  get_swap: 'Jeśli bohater nosi już w tym miejscu równie dobry lub lepszy sprzęt, dostaje inny przedmiot.',
   get: 'Nagroda na bohatera: {gold} i {pick}',
   get_party: 'Razem dla drużyny: {gold} i {n} [przedmiot|przedmioty|przedmiotów]',
   pay_each: '{gold} na bohatera',

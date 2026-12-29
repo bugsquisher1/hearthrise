@@ -195,6 +195,6 @@ export const WORK = {
   fit_setting: 'Trocando o acessório…',
   made_none: 'Nenhuma Melhoria',
   made_nobody: 'Nenhum Herói Elegível',
-  made_carry: 'Melhoria ao Transferir Traços',
-  made_carry_for: 'Melhoria para {hero} ao Transferir Traços',
+  made_carry: 'Melhoria ao Transferir Traço',
+  made_carry_for: 'Melhoria para {hero} ao Transferir Traço',
 };

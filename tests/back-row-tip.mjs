@@ -73,7 +73,7 @@ const RULES = {
     w.units[2].x = 6; w.units[3].x = 7; p.tick(1); w.units[2].x = 18; w.units[3].x = 19; p.tick(2);
     if (p.lines().length) bad.push('two short moments counted as one');
     p.tick(5);
-    const [l, more] = p.lines(), want = 'Mage is cut off from the party and under attack. To send Scythe to help, add an attack to an empty slot and set it to Enemy Attacking: Any Ranged Hero.';
+    const [l, more] = p.lines(), want = 'Mage is cut off from the party and under attack. To send Scythe to help, set a spare attack to Enemy Attacking: Any Ranged Hero.';
     if (!l || more || l.slot !== 1 || l.text !== want) bad.push('it says ' + JSON.stringify(p.lines().map((a) => [a.slot, a.text])));
     for (const [why, o] of [['help set', { bar: [{ ...REAP, conditions: RULE }] }], ["another player's hero", { own: 1 }]]) { const q = page(M, world(o)); q.tick(6); if (q.lines().length) bad.push(why + ': ' + q.lines()[0].text); q.close(); }
     p.close(); return !bad.length || bad.join(' | ');

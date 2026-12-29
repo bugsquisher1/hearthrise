@@ -1,0 +1,272 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/quests.mjs — A NEW ACCOUNT IS LED BY QUESTS THAT PAY, AND AN OLDER ONE LOSES NOTHING.
+//
+//   node tests/quests.mjs             the guard
+//   node tests/quests.mjs --selftest  each planted fault must go red
+//
+//   Q-1  the server's two tables hold src/data/quests.js row for row (3592-account-quests.sql)
+//   Q-2  every reward is an item of the game, every window a window, every card a tutorial row, every line in the text table
+//   Q-3  FIRST STEPS IS ONE SITTING: eight steps, all of them on offer from Level 5; a window it holds opens with its own step and never shuts again, and
+//        Skip Tutorial leaves exactly the windows an older account of that Level has
+//   Q-12 AFTER IT A WINDOW OPENS WITH ITS OWN QUEST (47 buttons, then eight windows at once, reviewed 2026-12-28): a night away opens three at most, a window once
+//        open never shuts while quests come and go, and each is open OPEN_ANYWAY Levels past its quest for a player who leaves the quests alone
+//   Q-13 the screen grows with the steps: fewer parts each step, none held after the last or once skipped, nothing for an older account; the stylesheets hide what the
+//        list names, and never a control that is ringed
+//   Q-4  an account with no `quests` section sees exactly the windows it saw before; Show every window still shows all; a party invite still opens Party
+//   Q-5  a key First Steps holds shut says so
+//   Q-6  the quest led to: the step it is on, alone; after the last step, or skipped, none leads unasked
+//   Q-8  every piece paid can be put on at the Level it is paid, so the card needs no Required Level (tests/qa13-words.mjs QX-NEED names it)
+//   Q-9  the card never stands beside its own Claim: a ring on the card is no control of the screen (played 2026-12-28: it slid under Chat)
+//   Q-7  the card: a hunt and the first hunt keep the coach's; the first hunting ground has no Start Hunt of its own and leads through Hunts; finished, it is a Claim
+//   Q-10 the rest of the game waits in the Tasks list: on the card only once followed, never for being finished, and the list holds the finished ones and three to
+//        do. Together the quests are about every system of the live game, and one that needs another player stands behind nothing
+//   Q-14 gear for the heroes is claimed in town, where it is put on; a reward is named, pieces that differ by hero as one kind
+//   Q-15 an invite stands inside the window that hides it; the return card never sends a new party past its step; a place opened without View counts; a late recruit is paid
+//   Q-16 the first ground can be started until its quest is done; the tutorial's meal is one small batch; the Hearth's View leads during a hunt too
+//   Q-11 no card over a window it is not about; a followed quest shows with tips off; after the first reward a hunt has its warnings and no lessons
+// ci-step: client-guards | Quests - a new account is led by a short tutorial that pays, then by goals it picks, an older account loses nothing
+// ci-run: node tests/quests.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/quests.mjs --selftest
+// mutant-anchors: none — every plant is a changed row or function in memory
+// ════════════════════════════════════════════════════════════════════════
+import { START_BODY, STARTER_SETS } from '../src/data/start-kit.js';
+import { readFileSync } from 'node:fs';
+import { QUESTS, KITS, FIRST_STEPS, SKIP_STEPS, OPEN_ANYWAY, HUD_FROM } from '../src/data/quests.js';
+import { ITEMS } from '../src/data/items.js';
+import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
+import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
+import { RESIDUE_FIELDS } from '../src/session/residue.js';
+import { SHOW_EVERY_WINDOW } from '../src/data/the-path.js';
+import { QUESTS_TEXT } from '../src/data/text/quests.js';
+import { questsOf, currentQuest, listedQuests, paysOf, stepShuts, laterParts } from '../src/session/quest-sections.js';
+import { pathShows } from '../src/session/path-sections.js';
+import { inTownOnly, lessonsPut } from '../src/shell/quest-door.js';
+import { canReplay } from '../src/shell/coach-replay.js';
+import { firstPick, mealNow } from '../src/shell/windows/first-batch.js';
+import { questCard, questFootHtml } from '../src/shell/quest-card.js';
+import { freeInSteps } from '../src/shell/windows/away.js';
+import { inviteHtml, patchInvite } from '../src/shell/windows/invite-row.js';
+import { renderRecruit } from '../src/shell/windows/recruit.js';
+import { recruitsHtml } from '../src/shell/windows/recruits-pane.js';
+import { rowNeed } from '../src/shell/gear-gate.js';
+import { ringedOnHud } from '../src/shell/iron-tip.js';
+
+/* hr_quests and hr_quest_pays, as src/data/quests.js has them: [quest_id, ord, level, fact, arg, n] and [quest_id, who, set_id ('' for every set), item_id, qty] */
+const questRows = () => QUESTS.map((q, i) => [q.id, i + 1, q.level, q.done.fact, q.done.arg || null, q.done.n]);
+const payRows = () => QUESTS.flatMap((q) => q.pays.flatMap(([who, what, qty]) => (Object.hasOwn(KITS, what)
+  ? Object.keys(KITS[what]).sort().map((set) => [q.id, who, set, KITS[what][set], qty]) : [[q.id, who, '', what, qty]])));
+
+const SQL = readFileSync(new URL('../supabase/migrations/3592-account-quests.sql', import.meta.url), 'utf8');
+
+/* the rows an `insert into public.<table>` holds, each as its values */
+function sqlRows(sql, table) {
+  const at = sql.indexOf('insert into public.' + table + ' ('), from = sql.indexOf('values', at), end = sql.indexOf(';', from);
+  return at < 0 ? [] : [...sql.slice(from, end).matchAll(/\(([^()]*)\)/g)].map((m) => m[1].split(',').map((v) => { const s = v.trim(); return s === 'null' ? null : s.startsWith("'") ? s.slice(1, -1) : Number(s); }));
+}
+
+const hero = ({ level, quests, hunt = null, party = null, residue = {}, invite = false }) => {
+  const sec = { quests: quests === undefined ? null : quests, hunt, party, party_people: party && party.members.map((m) => ({ seat: m.seat, user: m.user, name: m.name })), level: { xp: level * 100, level, into: 0, need: 100 } };
+  if (invite) sec.party_invites = [{ id: '00000000-0000-4000-8000-0000000000aa', hunt: null, from: 'Wrenna' }];
+  return { slot: 0, status: 'open', record: { residue }, read: (k) => sec[k], setResidue: () => true };
+};
+const LAUNCH = SHELL_WINDOWS.map((w) => w.id);
+const STEP_WINDOWS = QUESTS.flatMap((q) => q.opens);
+const open = (id, done = false) => ({ id, done, gives: [{ slot: 0, item: 'turnip_juice', qty: 3 }, { slot: 1, item: 'turnip_juice', qty: 2 }] });
+const Q = (claimed, ...rows) => ({ claimed, open: rows });
+
+function patchedInvite(x, invite) {
+  const p = { textContent: '' }, el = { hidden: true, querySelector: () => p, querySelectorAll: () => [], getAttribute: () => null, setAttribute: () => {} };
+  x.invite({ querySelector: () => el }, { character: hero({ level: 1, quests: Q([]), invite }) });
+  return { shown: !el.hidden, words: p.textContent };
+}
+
+function run(x) {
+  const bad = [], ok = (id, yes, words) => { if (!yes) bad.push(id + ' ' + words); };
+  const same = (a, b) => JSON.stringify([...a].map((r) => JSON.stringify(r)).sort()) === JSON.stringify([...b].map((r) => JSON.stringify(r)).sort());
+  ok('Q-1', same(sqlRows(x.sql, 'hr_quests'), questRows()), 'hr_quests is not src/data/quests.js');
+  ok('Q-1', same(sqlRows(x.sql, 'hr_quest_pays'), payRows()), 'hr_quest_pays is not src/data/quests.js');
+
+  const windows = new Set(LAUNCH), cards = new Set(HUNT_TUTORIAL.map((r) => r.id));
+  for (const [q, , , item] of payRows()) ok('Q-2', Object.hasOwn(ITEMS, item), q + ' pays ' + item + ', no item of the game');
+  for (const q of QUESTS) {
+    for (const w of [...q.opens, q.win]) ok('Q-2', windows.has(w), q.id + ' names ' + w + ', no window');
+    ok('Q-2', !q.card || cards.has(q.card), q.id + ' is led by ' + q.card + ', no tutorial row');
+    ok('Q-2', !!QUESTS_TEXT['one_' + q.id + '_t'] && !!QUESTS_TEXT['one_' + q.id + '_g'] && !!QUESTS_TEXT['one_' + q.id] && (!q.leads || q.id === 'mill_cellar' || !!QUESTS_TEXT['one_' + q.id + '_in']), q.id + ' has no words');
+  }
+  for (const w of STEP_WINDOWS) ok('Q-2', windows.has(w), 'First Steps names ' + w + ', no window');
+  for (const k of Object.keys(KITS)) ok('Q-2', Object.keys(KITS[k]).length === Object.keys(START_BODY).length, k + ' misses a starting set');
+
+  const seen = (lv, quests, more) => new Set(LAUNCH.filter(x.shows([hero({ level: lv, quests, ...more })], null)));
+  const ids = FIRST_STEPS.map((q) => q.id), skip = { residue: { [SKIP_STEPS.field]: { on: true, at: 5 } } }, eq = (m, n) => [...m].sort().join() === [...n].sort().join();
+  ok('Q-3', ids.length === 8 && FIRST_STEPS.every((q) => q.level <= 5) && QUESTS.slice(0, 8).every((q) => q.first), 'First Steps is ' + ids.length + ' steps, up to Level ' + Math.max(...FIRST_STEPS.map((q) => q.level)));
+  let was = seen(5, Q([]));
+  FIRST_STEPS.forEach((q, i) => {
+    const now = seen(5, Q(ids.slice(0, i))), held = STEP_WINDOWS.filter((w) => now.has(w));
+    ok('Q-3', q.opens.every((w) => now.has(w)) && [...was].every((w) => now.has(w)) && held.length === FIRST_STEPS.slice(0, i + 1).flatMap((r) => r.opens).length, 'step ' + (i + 1) + ' shows ' + held);
+    was = now;
+  });
+  for (const lv of [5, 8, 15]) ok('Q-3', eq(seen(lv, Q(['mill_cellar']), skip), seen(lv)), 'skipped, a Level ' + lv + ' account has other windows than an older one');
+  ok('Q-3', RESIDUE_FIELDS.includes(SKIP_STEPS.field), 'Skip Tutorial is forgotten on a reload');
+
+  const side0 = QUESTS.slice(8), offered = (lv, paid) => side0.filter((q) => q.level <= lv && !paid.includes(q.id)).map((q) => open(q.id)), late = STEP_WINDOWS.filter((w) => !FIRST_STEPS.some((q) => q.opens.includes(w)));
+  const lateAt = (lv, paid) => late.filter((w) => seen(lv, Q([...ids, ...paid], ...offered(lv, paid))).has(w));
+  ok('Q-12', lateAt(8, []).join() === 'havora' && lateAt(8, ['rare']).join() === 'havora,hearth' && lateAt(12, []).length <= 3 && lateAt(17, []).length <= 4, 'the tutorial or a night away ends with ' + lateAt(17, []));
+  const paid = []; let had = lateAt(17, []);
+  for (const q of side0.filter((x2) => x2.level <= 17)) { paid.push(q.id); const now = lateAt(17, paid); ok('Q-12', had.every((w) => now.includes(w)), q.id + ' paid shuts ' + had.filter((w) => !now.includes(w))); had = now; }
+  ok('Q-12', late.every((w) => had.includes(w)), 'every quest paid leaves shut ' + late.filter((w) => !had.includes(w)));
+  ok('Q-12', late.every((w) => lateAt(side0.find((q) => q.opens.includes(w)).level + OPEN_ANYWAY, []).includes(w)), 'a player who leaves the quests alone never gets a window');
+
+  const parts = (...a) => x.parts([hero(...a)]); let more = Infinity;
+  FIRST_STEPS.forEach((q, i) => { const p = parts({ level: 5, quests: Q(ids.slice(0, i)) }); ok('Q-13', p.length <= more && p.includes('tools') && p.includes('home'), 'step ' + (i + 1) + ' holds ' + p); more = p.length; });
+  ok('Q-13', parts({ level: 8, quests: Q(ids, open('hearth')) }).join() === 'more,home' && parts({ level: 10, quests: Q(ids, open('hearth')) }).join() === 'home' && ids.every((_, i) => parts({ level: 5, quests: Q(ids.slice(0, i)) }).includes('more')) && !parts({ level: 5, quests: Q([]), ...skip }).length && !parts({ level: 1 }).length, 'the screen stays small after the tutorial, or for an older account');
+  for (const k of [...Object.keys(HUD_FROM).filter((n) => n !== 'chat'), 'more', 'home']) for (const [f, css] of x.css.slice(0, 2)) ok('Q-13', css.includes('[data-later~="' + k + '"]'), f + ' hides nothing for ' + k);
+
+  for (const w of ['havora', 'hearth', 'training', 'tower', 'shop']) ok('Q-4', seen(1).has(w), 'an account older than the quests lost ' + w);
+  ok('Q-4', seen(5).has('market') && seen(5).has('skills-trade'), 'an account older than the quests lost a window at Level 5');
+  ok('Q-4', seen(1, Q([]), { residue: { [SHOW_EVERY_WINDOW.field]: { on: true, at: 5 } } }).size === LAUNCH.length, 'Show every window hides one');
+  ok('Q-4', !seen(1, Q([])).has('hunt-party') && seen(1, Q([]), { invite: true }).has('hunt-party'), 'a party invite waits behind a hidden window');
+
+  const shut = stepShuts([hero({ level: 5, quests: Q(ids.slice(0, 3)) })]);
+  ok('Q-5', !!shut && shut('farm') && !shut('talents') && !shut('inventory') && stepShuts([hero({ level: 5 })]) === null, 'a key First Steps holds shut does not say so');
+
+  for (const q of QUESTS) {
+    const level = q.done.fact === 'level' ? Math.max(q.level, q.done.n) : q.level;
+    const sec = { level: { xp: 100, level, into: 0, need: 100 }, skills: Object.fromEntries(['melee', 'ranged', 'magic', 'defense'].map((k) => [k, { xp: 1, level: 1 }])) };
+    for (const [id, , , item] of x.pays()) if (id === q.id) ok('Q-8', rowNeed({ slot: 0, read: (k) => sec[k], record: { residue: {} }, serverNow: () => 0 }, item) === '', id + ' pays ' + item + ' to a hero too low for it');
+  }
+
+  const ring = (inside) => ({ offsetHeight: 30, getClientRects: () => [1], closest: (sel) => (inside && sel.includes(inside) ? {} : null) });
+  const doc = (...els) => ({ querySelectorAll: () => els }), dock = ring('');
+  ok('Q-9', x.ringed(doc(ring('.hs-pointer'))) === null, 'the card stands beside its own Claim');
+  ok('Q-9', (x.ringed(doc(ring('.hs-pointer'), dock)) || {}).ring === dock, 'a control on the screen is no longer found');
+
+  const cur = (claimed, more, ...rows) => (x.cur(questsOf(hero({ level: 12, quests: Q(claimed, ...rows), ...more }))) || {}).id;
+  ok('Q-6', cur(ids.slice(0, 3), {}, open('talents'), open('task', true), open('fish')) === 'talents' && questsOf(hero({ level: 12, quests: Q(ids.slice(0, 3), open('talents'), open('fish', true)) })).open.length === 1, 'First Steps does not lead one step at a time');
+  ok('Q-6', cur(ids, {}, open('fish')) === undefined && cur(['mill_cellar'], skip, open('talents'), open('fish')) === undefined, 'a quest leads unasked after the tutorial');
+  ok('Q-6', questsOf(hero({ level: 5, quests: Q([], open('nonsense')) })).open.length === 0, 'a quest this build does not know is shown');
+  ok('Q-6', JSON.stringify(paysOf(questsOf(hero({ level: 5, quests: Q(ids.slice(0, 2), open('sewer')) })).open[0])) === '[{"item":"turnip_juice","qty":5}]', 'two heroes\' pay is not one line');
+
+  ok('Q-10', cur(ids, {}, open('mine', true)) === undefined, 'a finished quest takes the card');
+  const side = questsOf(hero({ level: 16, quests: Q(ids, open('fish'), open('friend', true), open('loadout'), open('thicket'), open('craft'), open('mine')) }));
+  ok('Q-10', x.cur(side, 'mine').id === 'mine', 'a followed quest is not led to');
+  ok('Q-10', listedQuests(side).map((q) => q.id).join() === 'friend,fish,loadout,thicket' && listedQuests(side, 'mine')[1].id === 'mine', 'the list holds ' + listedQuests(side).map((q) => q.id));
+  ok('Q-10', !side.open.some((q) => q.id === 'craft') && questsOf(hero({ level: 16, quests: Q([...ids, 'mine'], open('craft')) })).open.length === 1, 'a quest stands before the reward it needs');
+  ok('Q-10', !QUESTS.some((q) => ['friend', 'clan'].includes(q.after)) && QUESTS.slice(-2).map((q) => q.id).join() === 'friend,clan', 'a quest waits behind another player');
+  const about = new Set(QUESTS.flatMap((q) => [q.win, ...q.opens]));
+  for (const w of ['hunts', 'talents', 'tally', 'skills-trade', 'farm', 'tower', 'hearth', 'havora', 'training', 'house', 'storage', 'wiki', 'hunt-prep', 'shop', 'market', 'friends', 'clan', 'hunt-party', 'characters'])
+    ok('Q-10', about.has(w), 'no quest is about ' + w);
+
+  const at = (quests, { hunt = null, party = null, top = [], tips = true, followed = null, seen: sees, many = false, usual = { u: true } } = {}) => {
+    const cs = hero({ level: 6, quests, hunt, party }), ctx = { character: cs, peers: () => (many ? [cs, cs] : [cs]), doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: (s) => (s.includes('[data-tab="bestiary"][aria-selected="true"]') ? {} : null) }, wm: { rows: () => SHELL_WINDOWS, openIds: () => top, isOpen: (w) => top.includes(w) } };
+    return x.card(ctx, questsOf(cs), { tips, followed, seen: sees, stand: (_, c) => c }, () => usual);
+  };
+  ok('Q-7', at(Q([], open('mill_cellar'))).u === true && !!at(Q([], open('mill_cellar'))).skips, 'the first hunt\'s own cards are gone');
+  const S = ids.slice(0, 2), lesson = (min) => ({ hunt: { session_id: 'a', hunt_id: 'millrace_sewer', ended: false, session: { hunt_from: new Date(Date.now() - min * 60000).toISOString() } } });
+  ok('Q-7', at(Q(S, open('sewer')), lesson(9)).id === 'quest_home' && at(Q(S, open('sewer')), lesson(1)).id === 'quest_out' && at(Q(S, open('sewer')), lesson(2)).id === 'quest_home', 'the lesson hunt never ends, or ends at once');
+  ok('Q-7', (at(Q(ids.slice(0, 7), open('again', true)), lesson(0)) || {}).claim === true, 'the last step is not paid where it is done, in the hunt');
+  ok('Q-7', at(Q(ids.slice(0, 3), open('talents')), { hunt: { session_id: 'a', hunt_id: 'millrace_sewer', ended: false } }).u === true, 'a quest stands over a hunt');
+  /* Q-21: back from the first long hunt something leads (round 11: a phone player stood in the fight with no lead): the first Rare, once there is one; and nothing else does */
+  const E8 = ids.slice(0, 8), back = at(Q(E8, open('rare', true)), lesson(600)), claimable = at(Q(E8, open('rare', true)));
+  ok('Q-21', back.id === 'quest_home' && back.rings.length > 0 && at(Q(E8, open('rare', true)), lesson(10)).u === true && !!claimable && claimable.claim === true, 'the first return has no lead, or a short hunt is called home: ' + JSON.stringify([back, claimable]));
+  ok('Q-21', at(Q(E8, open('rare')), lesson(600)).u === true && !at(Q(E8, open('rare'))) && at(Q(E8, open('hearth', true)), lesson(600)).u === true && !at(Q(E8, open('rare', true)), { tips: false }), 'a card leads with no Rare found, for another quest, or with the tips put away');
+  /* two friends (reviewed 2026-12-29): who doesn't lead is never sent to a Start Hunt; an ask stands beside the first hunt's card; a hero left at Level 1 holds nobody's Talents step */
+  const U = (n) => '00000000-0000-4000-8000-00000000000' + n, seat = (n) => ({ seat: n, unit: 'p' + n, name: n ? 'Me' : 'Wrenna', user: U(n), user_id: U(n), level: 6 });
+  const led = at(Q(S, open('sewer')), { party: { id: U(9), hunt: null, max: 4, leader_seat: 0, self_seat: 1, members: [seat(0), seat(1)] } });
+  ok('Q-7', !!led && led.part === 'led' && led.text.includes('Wrenna') && !led.rings.length, 'a friend\'s party member is sent to start the hunt: ' + JSON.stringify(led));
+  ok('Q-7', x.css[2][1].includes('.app:has(.hs-pointer.is-middle) .hs-widget.is-alerts:not(:has(.hw-alert:is([data-kind="invite"]'), 'a party invite waits behind the first hunt\'s card');
+  ok('Q-7', x.sql.includes("hr_level_of(ps.user_id, ps.slot) >= 5 and coalesce(t.weapons"), 'a hero with no Talent Point holds up the Talents step');
+  const ready = { party: { id: U(9), hunt: null, max: 4, leader_seat: 0, self_seat: 1, members: [seat(0), seat(1)] } }, first = Q([], open('mill_cellar'));
+  ok('Q-7', at(first, { ...ready, many: true }).part === 'led' && at(first, ready).u === true, 'a friend\'s party member with four heroes is told to start the first hunt');
+  const pair = { party: { id: U(9), hunt: 'millrace_sewer', max: 4, leader_seat: 1, self_seat: 1, members: [seat(0), seat(1)] } }, both = at(Q(S, open('sewer')), { ...lesson(9), ...pair });
+  ok('Q-7', both.id === 'quest_home' && !both.rings.length && both.text === QUESTS_TEXT.home_friend, 'two friends are never told the lesson hunt is over, or are called apart');
+  const king = at(Q(S, open('sewer')), { hunt: { ...lesson(9).hunt, pose: { units: [{ u: 9, side: 'monster', kind: 'rat_king', hp: 5, hp_max: 90, boss: true, alive: true }] } } });
+  ok('Q-7', king.id === 'quest_home' && !king.rings.length && king.text === QUESTS_TEXT.home_boss, 'the way home goes back to "about 2 minutes" at the boss: ' + king.text);
+  /* Q-17: the lesson hunt entered a step early, and a first hunt that says nothing (reviewed 2026-12-29) */
+  const B = ids.slice(0, 1), early = (done, min) => at(Q(B, open('bar', done)), lesson(min));
+  ok('Q-17', early(false, 1).quest.id === 'bar' && early(false, 1).id !== 'quest_home' && early(true, 1).id === 'quest_out' && early(false, 3).id === 'quest_home' && early(true, 3).id === 'quest_home' && early(true, 3).rings.length > 0, 'The Sewer entered with the second ability still open has no goal or no end');
+  const cellar = { hunt: { ...lesson(0).hunt, hunt_id: 'mill_cellar' } };
+  ok('Q-17', at(Q([], open('mill_cellar')), { ...cellar, usual: null }).id === 'quest_watch', 'the first hunt never says that heroes fight on their own');
+  /* Q-19: quest 2 adds a second ability, so every starting weapon's first hero begins with one stored (played 2026-12-29: Spirit Blades showed all three) */
+  const bar = SQL.slice(SQL.indexOf('function public.hr_first_hero_bar()'), SQL.indexOf('§5 SELF-CHECK')), bare = Object.values(STARTER_SETS).map((x) => x[0]).filter((id) => !bar.includes("when '" + id + "' then"));
+  ok('Q-19', bar.length > 500 && !bare.length, 'a first hero whose Action Bar starts full: ' + bare);
+  /* Q-18: the Talents ring stands on a hero who has points (reviewed 2026-12-29: a notice had switched the hero, and Auto-Allocate did nothing) */
+  const tl = (road, slot, auto = false) => ({ slot, status: 'open', record: { residue: {} }, read: (k) => ({ talents: { live: true, level: 6, auto, hand: 'shield', points: { road, hearth: 0, both: 0 }, weapons: {} }, identity: { name: 'Wren' + slot }, quests: Q(ids.slice(0, 3), open('talents')), level: { xp: 600, level: 6, into: 0, need: 100 } })[k] || null, setResidue: () => true });
+  const pick = (me, other, top = ['talents']) => x.card({ character: me, peers: () => [me, other], doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: () => null }, wm: { rows: () => SHELL_WINDOWS, openIds: () => top, isOpen: (w) => top.includes(w) } }, questsOf(me), { tips: true, followed: null, seen: new Set(), stand: (_, c) => c }, () => null);
+  const dry = pick(tl(0, 0), tl(2, 1)), full = pick(tl(2, 0), tl(2, 1)), alone = pick(tl(0, 0), tl(0, 1));
+  ok('Q-18', dry && dry.part === 'hero' && dry.rings.some((r) => r.includes('data-slot="1"')) && full && full.part !== 'hero' && alone && alone.part !== 'hero', 'the Talents ring stands on a hero with no Talent Point: ' + JSON.stringify(dry));
+  /* Q-15: what reviewers met on 2026-12-29 */
+  const waiting = patchedInvite(x, true), none = patchedInvite(x, false);
+  ok('Q-15', x.recruit().includes('data-hs-act="invite-join"') && recruitsHtml().includes('data-hs-act="invite-join"') && waiting.shown && waiting.words.includes('Wrenna') && !none.shown, 'a party invite waits behind Recruit Heroes');
+  ok('Q-15', x.free({ step: 2 }, 'a', 'ground') === null && x.free({ step: 2 }, 'a', 'bag') === 'a' && x.free({ step: 0 }, 'a', 'ground') === 'a' && x.free(null, 'a', 'ground') === 'a', 'the return card sends a new party past its step');
+  const saw = new Set(); at(Q(ids, open('bestiary', true), open('hearth', true)), { top: ['wiki'], seen: saw });
+  ok('Q-15', [...saw].join() === 'bestiary', 'a place opened without its View does not count: ' + [...saw]);
+  ok('Q-15', x.sql.includes("<> 'hunt_start'") && x.sql.includes('not ps.slot = any (a.paid)') && x.sql.includes("a.quest_id <> p_quest"), 'a fire fed by a hunt finishes the Hearth quest, or a late recruit is never paid');
+  /* Q-16: the first ground can be started until its quest is done; the tutorial's meal is one small batch; the Hearth's View leads out of a hunt before anything was burned */
+  const lone = (q) => x.replay({ character: hero({ level: 4, quests: q, hunt: { session_id: 'a', hunt_id: 'millrace_sewer', ended: true } }) }, { tutorial: true }, []);
+  ok('Q-16', lone(Q([], open('mill_cellar'))) === false && lone(Q(['mill_cellar'], open('bar'))) === true && x.replay({ character: hero({ level: 6 }) }, { tutorial: true }, [1]) === true, 'the Mill Cellar only replays its pages while its quest is open');
+  const cook = (q) => x.meal(hero({ level: 6, quests: q })), five = ids.slice(0, 5);
+  ok('Q-16', ids[5] === 'meal' && cook(Q(five, open('meal'))) && !cook(Q(five, open('meal', true))) && !cook(Q(ids, open('fish'))) && !cook(null), 'the tutorial\'s meal cooks everything in the bag, or every later meal is small');
+  ok('Q-16', !!at(Q(ids, open('hearth')), { followed: 'hearth', hunt: { session_id: 'a', hunt_id: 'millrace_sewer', ended: false } }).quest, 'the Hearth\'s View does nothing during a hunt');
+  const at1 = (hunt) => hero({ level: 2, quests: Q([], open('mill_cellar')), hunt: { session_id: 'a', hunt_id: hunt, ended: false } });
+  const lost = x.parts([at1('millrace_sewer')]), kept = x.parts([at1('mill_cellar')]);
+  ok('Q-16', !lost.includes('dock') && !lost.includes('slots') && stepShuts([at1('millrace_sewer')])('talents') === null && kept.includes('dock') && !!stepShuts([at1('mill_cellar')])('talents'), 'a hero past the first ground is told to open Talents with no button for it: ' + lost);
+  const read = at(Q(ids, open('hearth', true)), { followed: 'hearth', seen: new Set(['hearth']) });
+  ok('Q-16', read.claim === true, 'a place seen loses its Claim when its window is shut');
+  const slow = hero({ level: 6, quests: Q(five, open('meal')) }), cook1 = hero({ level: 6, quests: Q(five, open('meal', true)) }), ahead = hero({ level: 6, quests: Q(ids.slice(0, 6), open('gear')) });
+  /* Q-20: the tutorial's meal is over before the next step but one wants the cook (round 10: Work opened on shrimp, four minutes of it) */
+  const jobs = [{ id: 'shrimp_b0', quote: { ok: true } }, { id: 'rat_roast_b0', quote: { ok: true } }], noMeat = [jobs[0], { id: 'rat_roast_b0', quote: { ok: false } }];
+  ok('Q-20', firstPick(slow, jobs).id === 'rat_roast_b0' && firstPick(slow, noMeat).id === 'shrimp_b0' && firstPick(cook1, jobs).id === 'shrimp_b0' && firstPick(slow, []) === null, 'Cooking opens on the long job during A Hot Meal');
+  ok('Q-16', x.of(slow, [slow, cook1]).open[0].done === true && x.of(slow, [slow, cook1, ahead]).step === 7 && x.of(hero({ level: 6 }), [ahead]) === null, 'what another hero just finished is not seen on this one, or an older hero is given quests');
+  ok('Q-16', at(Q(S, open('sewer', true)), lesson(40)).id === 'quest_home' && x.sql.includes("h.entered_at < now() - interval '30 minutes'"), 'a long hunt in The Sewer counts for nothing, or nobody is called home from it');
+  const go = at(Q(S, open('sewer')));
+  ok('Q-7', !!go && !go.start && !go.claim && go.win === 'hunts' && JSON.stringify(go.rings || []).includes('hunts'), 'the first hunting ground does not lead through Hunts');
+  const inside = at(Q(S, open('sewer')), { top: ['hunts'] });
+  ok('Q-7', !!inside && inside.ring && inside.ring.hunt === 'millrace_sewer' && !inside.rings, 'inside Hunts nothing leads to The Sewer');
+  const pay = at(Q(S, open('sewer', true)));
+  ok('Q-7', !!pay && pay.claim === true && JSON.stringify(pay.rings).includes('coach-claim'), 'a finished quest has no Claim');
+  const far = at(Q(ids, open('hearth', true)), { followed: 'hearth' }), there = at(Q(ids, open('hearth', true)), { top: ['hearth'], followed: 'hearth' });
+  ok('Q-7', !far.claim && there.claim === true, 'a place to see is paid before it is seen');
+  /* Q-14: gear for the heroes waits for the way home; what a Claim or a step pays is named, and pieces that differ by hero are one line of their kind */
+  const gone = { session_id: 'a', hunt_id: 'millrace_sewer', ended: false }, wait = (id, hunt) => x.town({ id }, [hero({ level: 6, quests: Q(ids) }), hero({ level: 6, hunt })]);
+  ok('Q-14', wait('iron', gone) && !wait('iron', { ...gone, ended: true }) && !wait('hearth', gone) && !(at(Q(ids.slice(0, 1), open('bar', true)), { hunt: gone }) || {}).claim, 'gear is claimed into Storage during a hunt, or food waits');
+  const foot = (...items) => x.foot({ claim: true, quest: { id: 'sewer', gives: items.map((item, slot) => ({ slot, item, qty: 1 })) } });
+  ok('Q-14', foot('bronze_gauntlets', 'leather_gloves', 'bronze_gauntlets', 'apprentice_gloves', 'leather_belt', 'bronze_belt').replace(/<[^>]*>/g, '|').replace(/\|+/g, '|').includes('|Gloves|×4|Belt|×2|') && foot('copper_ring', 'copper_ring').includes('Copper Rings'), 'a reward is a picture with no name');
+  /* Q-11: a card never stands over a window it is not about, a followed quest shows with the tips put away, and a hunt after the first reward plays without lessons */
+  ok('Q-11', at(Q(S, open('sewer')), { top: ['inventory'] }) === null && at(Q(S, open('sewer', true)), { top: ['inventory'] }) === null, 'a quest stands over another window');
+  ok('Q-11', at(Q(S, open('sewer')), { tips: false }) === null && !!at(Q(ids, open('mine')), { tips: false, followed: 'mine' }), 'with the tips away the followed quest is silent, or another speaks');
+  const out = (claimed) => x.put(hero({ level: 6, quests: Q(claimed, open('sewer')), hunt: { session_id: 'a', hunt_id: 'millrace_sewer', ended: false } }));
+  const put = out(['mill_cellar']);
+  ok('Q-11', !!put && put.has('king_ahead') && put.has('sewer_target') && put.has('goal') && !put.has('stamina_low') && !put.has('load_shot_hunt') && out([]) === null, 'a hunt is broken into by lessons, or its warnings are gone');
+  return bad;
+}
+
+const CSS = (n) => readFileSync(new URL('../src/styles/' + n + '.css', import.meta.url), 'utf8');
+const real = { sql: SQL, shows: pathShows, card: questCard, pays: payRows, ringed: ringedOnHud, cur: currentQuest, put: lessonsPut, parts: laterParts, town: inTownOnly, foot: questFootHtml, free: freeInSteps, invite: patchInvite, recruit: () => renderRecruit(), replay: canReplay, meal: mealNow, of: questsOf, css: [['iron', CSS('iron-hud')], ['phone', CSS('shell')], ['notices', CSS('windows')]] };
+if (process.argv.includes('--selftest')) {
+  const plants = [
+    ['a reward raised on the server alone', { ...real, sql: SQL.replace("'turnip_juice', 40)", "'turnip_juice', 400)") }, 'Q-1'],
+    ['every window at Level 1', { ...real, shows: () => () => true }, 'Q-3'],
+    ['every account led by quests', { ...real, shows: (hs, a) => pathShows(hs.map((h) => ({ ...h, read: (k) => h.read(k) || (k === 'quests' ? Q([]) : null) })), a) }, 'Q-4'],
+    ['the one-press Start Hunt back on the first ground', { ...real, card: (...a) => { const c = questCard(...a); return c && c.id === 'go_below' ? { ...c, start: 'millrace_sewer' } : c; } }, 'Q-7'],
+    ['a claim that is no claim', { ...real, card: (...a) => { const c = questCard(...a); return c && c.claim ? { ...c, claim: false } : c; } }, 'Q-7'],
+  ];
+  plants.push(['a Level 10 weapon paid at Level 1', { ...real, pays: () => [...payRows(), ['mill_cellar', 'each', 'tank', 'iron_sword', 1]] }, 'Q-8'],
+    ['the card rings itself', { ...real, ringed: (d) => { const e = d.querySelectorAll()[0]; return { ring: e }; } }, 'Q-9']);
+  plants.push(['every window from the start of First Steps', { ...real, shows: (hs, a) => pathShows(hs.map((h) => ({ ...h, read: (k) => (k === 'quests' ? null : h.read(k)) })), a) }, 'Q-3']);
+  plants.push(['every finished quest pops up', { ...real, cur: (q) => q.open.find((r) => r.done) || currentQuest(q) }, 'Q-10']);
+  plants.push(['gear claimed during a hunt', { ...real, town: () => false }, 'Q-14'], ['rewards as pictures alone', { ...real, foot: (c) => questFootHtml(c).replace(/<span>[^<]*<\/span>/g, '') }, 'Q-14']);
+  plants.push(['the lessons back in the second hunt', { ...real, put: () => null }, 'Q-11']);
+  plants.push(['every window at once after the tutorial', { ...real, shows: (hs, a) => pathShows(hs.map((h) => ({ ...h, read: (k) => { const v = h.read(k); return k === 'quests' && v && v.claimed.length >= 8 ? null : v; } })), a) }, 'Q-12']);
+  plants.push(['the whole screen from the first step', { ...real, parts: () => [] }, 'Q-13'], ['a stylesheet that hides nothing', { ...real, css: [['iron', ''], ['phone', ''], ['notices', '']] }, 'Q-13']);
+  plants.push(['an invite behind the first window', { ...real, recruit: () => renderRecruit().replace(inviteHtml(), '') }, 'Q-15'], ['the return card past the step', { ...real, free: (q, f) => f }, 'Q-15'],
+    ['the first ground as pages alone', { ...real, replay: (c, r) => r.tutorial }, 'Q-16'], ['a stray hero with no buttons', { ...real, parts: (hs) => laterParts(hs).concat('dock') }, 'Q-16'], ['each hero its own quests', { ...real, of: (cs) => questsOf(cs) }, 'Q-16'], ['every meal small', { ...real, meal: () => true }, 'Q-16'],
+    ['a late recruit unpaid', { ...real, sql: SQL.replace('not ps.slot = any (a.paid)', 'false') }, 'Q-15']);
+  let missed = 0;
+  for (const [name, x, id] of plants) { const hit = run(x).some((b) => b.startsWith(id)); if (!hit) missed++; console.log((hit ? '✓ ' : '✗ ') + name + ' → ' + id); }
+  process.exit(missed ? 1 : 0);
+}
+const bad = run(real);
+for (const b of bad) console.error('✗ ' + b);
+if (!bad.length) console.log('✓ quests: ' + QUESTS.length + ' quests, the server\'s rows, First Steps, older accounts untouched, the card');
+process.exit(bad.length ? 1 : 0);

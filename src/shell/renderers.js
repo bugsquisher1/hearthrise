@@ -28,6 +28,8 @@ import { renderAlerts } from './widgets/alerts.js';
 import { renderReport } from './windows/report-door.js';
 import { renderCredits } from './windows/credits-door.js';
 import { renderPatchNotes } from './windows/patch-notes-door.js';
+import { renderQuests } from './windows/quests-door.js';
+import { renderDaily } from './windows/daily-door.js';
 import { renderAccount } from './windows/account-door.js';
 import { renderPlanShare } from './windows/plan-share-door.js';
 import { renderPlayCap } from './windows/play-cap-door.js';
@@ -153,6 +155,8 @@ export const WINDOW_RENDERERS = Object.freeze({
   report: renderReport,
   credits: renderCredits,
   'patch-notes': renderPatchNotes,
+  quests: renderQuests,
+  daily: renderDaily,
   account: renderAccount,
   'plan-share': renderPlanShare,
   'game-master': renderGameMaster,

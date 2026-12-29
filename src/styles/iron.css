@@ -199,6 +199,9 @@
   border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/btn.png') 3 fill / calc(3 * var(--m-ap)) stretch; }
 :root[data-ui="iron"] .hs-pointer .hs-coach-got:hover { color: var(--k-btn-hover); border-image-source: url('../../assets/ui/iron/kit/btn-hover.png'); }
 :root[data-ui="iron"] .hs-pointer .hs-coach-got:active { color: var(--k-btn-down); border-image-source: url('../../assets/ui/iron/kit/btn-down.png'); }
+:root[data-ui="iron"] .hs-quest-pays { border-top-color: color-mix(in srgb, var(--k-hair) 40%, transparent); }
+:root[data-ui="iron"] .hs-quest-pays > i { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-count); }
+:root[data-ui="iron"] .hs-quest-pay > b { color: var(--k-gold); }
 :root[data-ui="iron"] .hs-pointer .hs-coach-tab { font: 700 var(--t-small)/1 var(--f-label); letter-spacing: .06em; color: var(--k-head); }
 /* inside a window it is one low line, so the window keeps its own room */
 :root[data-ui="iron"] .hs-win-coach > .hs-pointer { margin: calc(2 * var(--m-ap)) calc(8 * var(--m-ap)) 0; box-shadow: none; }
@@ -770,6 +773,9 @@
   border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/tip.png') 4 fill / calc(4 * var(--m-ap)) stretch; image-rendering: pixelated; }
 :root[data-ui="iron"] .hs-key-note { position: fixed; z-index: 80; margin: 0; display: flex; align-items: baseline; gap: calc(5 * var(--m-ap)); pointer-events: none; }
 :root[data-ui="iron"] .hs-key-note[hidden] { display: none; }
+:root[data-ui="iron"] .hs-key-note { flex-wrap: wrap; max-width: 320px; }
+:root[data-ui="iron"] .hs-key-note > small { flex-basis: 100%; font: inherit; color: var(--k-meta); }
+:root[data-ui="iron"] .hs-key-note > small:empty { display: none; }
 :root[data-ui="iron"] .hs-key-note > b { font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .07em; color: var(--k-head); }
 
 /* AN ALERT: the same plate, its kind the bar inside its left edge (a rare find's gold, a fall's red, bronze the rest). */
@@ -1063,6 +1069,7 @@
 :root[data-ui="iron"] .ir-seal[data-r="very_rare"] .ir-find-name { color: var(--m-ink-epic); }
 :root[data-ui="iron"] .ir-seal[data-r="signature"] .ir-find-name { color: var(--m-ink-red); }
 /* the square of unopened Rares on the return card (the Inventory's own is iron-inventory.css): the seal is drawn over the whole socket */
+:root[data-ui="iron"] .ir-seals { display: flex; gap: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .ir-seal .m-socket { position: relative; width: calc(22 * var(--m-ap)); height: calc(22 * var(--m-ap)); padding: 0; background: none; cursor: pointer; }
 :root[data-ui="iron"] .rr-square[hidden] { display: none; }
 /* A FIND: its own wax seal (or the piece) on the plate, the hero under the name (widgets/alerts.js `is-find`). A Rare shows the seal's disc,

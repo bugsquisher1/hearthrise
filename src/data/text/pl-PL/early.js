@@ -1,7 +1,7 @@
 // src/data/text/pl-PL/early.js — src/data/text/early.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const EARLY = {
   rc_head: 'Zbierz drużynę',
-  rc_first: 'Drużyna walczy sama. Ty wybierasz broń, zdolności i łowisko.',
+  rc_first: 'Przycisk „Rozpocznij polowanie” wysyła drużynę do Piwnicy Młyna na około 2 minuty. Bohaterowie walczą sami.',
   rc_lead: { one: '{name} zyska w drużynie jednego bohatera na Poziomie {level}. Każdy bohater może używać każdej broni i zmienić ją w mieście.', other: '{name} zyska w drużynie {count} bohaterów na Poziomie {level}. Każdy bohater może używać każdej broni i zmienić ją w mieście.' },
   rc_wait: { one: 'Jednego bohatera można zrekrutować, gdy {name} osiągnie Poziom {level}.',
     other: '{count} bohaterów można zrekrutować, gdy {name} osiągnie Poziom {level}.' },
@@ -131,6 +131,11 @@ export const EARLY = {
   wb_leaving: 'Opuszczanie polowania…',
   wb_regear: 'Załóż i wróć na polowanie',
   wb_town: 'Wróć do miasta',
+  rb_since: 'Od ostatniej wizyty',
+  rb_next: 'Następne cele',
+  rb_rares: 'Rzadkie przedmioty',
+  rb_cost: 'Koszt zapasów {gold}',
+  rb_level: 'Poziom {level}',
   hunt_supplies: 'Zapasy na polowanie',
 
   nx_first: 'Pierwsze polowanie ukończone',

@@ -131,7 +131,7 @@ export const ENTRY = {
   gold: 'Złoto',
   all_practice: 'Cała broń ćwiczebna',
   practice: 'Broń ćwiczebna',
-  practice_all: 'Zestaw zawiera wszystkie dziewięć rodzajów broni. Każdą można założyć w mieście.',
+  practice_all: 'Zestaw zawiera wszystkie rodzaje broni. Każdą można założyć w mieście.',
   use_cooked_shrimp: 'Przywraca zdrowie podczas polowań',
   use_bronze_arrows: 'Darmowa amunicja do łuków',
   use_bronze_bolts: 'Darmowa amunicja do kusz',

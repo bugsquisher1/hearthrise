@@ -44,6 +44,8 @@ export const AWAY = {
   lead_bag_full_party: 'Seu grupo voltou à cidade. Bolsas e Depósito cheios.',
   lead_outgrown_one: '{name} já passou do nível da área.',
   lead_outgrown_party: 'Seu grupo já passou do nível da área.',
+  lead_town_one: '{name} ficou na cidade. As caçadas continuam com o jogo fechado.',
+  lead_town_party: 'Seu grupo ficou na cidade. As caçadas continuam com o jogo fechado.',
   lead_event_over_one: 'O evento terminou.',
   lead_event_over_party: 'O evento terminou.',
   boss_points: 'Pontos do Evento: {n}.',

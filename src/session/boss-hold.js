@@ -32,8 +32,11 @@ export function bossHoldLeft(cs, at) {
   return Math.max(0, s.until - at);
 }
 
-const CARDS = new WeakSet();   // the heroes whose screen a first fall's card stands on
-export function noteBossCard(cs, up) { if (cs) CARDS[up ? 'add' : 'delete'](cs); }
+const CARDS = new WeakMap();   // the heroes whose screen a first fall's card stands on
+export function noteBossCard(cs, up) { if (cs && !up) CARDS.delete(cs); else if (cs && !CARDS.has(cs)) CARDS.set(cs, Date.now()); }
+/** Has that card stood a while? The quest speaks beside it then (reviewed 2026-12-29: back after an hour, no next step until it was closed). */
+const CARD_OLD_MS = 30000;
+export const bossCardOld = (cs, at) => CARDS.has(cs) && at - CARDS.get(cs) > CARD_OLD_MS;
 
 /** Is his end still being shown, or its report about to open (OPENS_MS)? The next step waits: its page stood over his loot for a second. */
 export function bossEnding(cs, at) {

@@ -120,14 +120,16 @@ export const CONTROLS = Object.freeze({
   // Configure Action of the new interface (action-iron/list.js): an ability, a food or an ammunition is a row pressed whole
   'cfa-ab': 'row', 'cfa-row': 'row',
   // the new Hunts window: a hero's card under the map, a supply in Preparation's table (2026-12-24)
-  'hi-seat': 'row', 'hp-cell': 'row',
+  'hi-seat': 'row', 'hi-tower': 'row', 'hp-cell': 'row',
+  // the Hunt Report's own facts that lead somewhere (report-back.js, 2026-12-29): a value pressed to open its window
+  'rb-go': 'row',
   /* the Depth Guide of the new interface (depth-guide.js): its book's tabs */
   'dg-tab': 'tab',
   // the iron Character: a death's row, a dye's swatch and an outfit's or title's card
   /* the Talents window of the new interface (talents/iron*.js): a rank on the stone, one of two Talents, a Road or a saved build in a list, the switch of Auto-Allocate */
   'itl-stop': 'choice', 'itl-add': 'choice', 'itl-option': 'choice', 'itl-choice': 'choice', 'itl-auto': 'choice', 'itl-back': 'row', 'itl-more': 'choice',
   'ic-death': 'row', 'ic-dye': 'choice', 'ic-card': 'choice',
-  'hs-name': 'row', 'hr-who': 'row', 'hero-dye': 'choice', 'hw-jpick': 'row', 'hw-fold-go': 'row', 'hmap-pin': 'row',
+  'hs-name': 'row', 'hr-who': 'row', 'hero-dye': 'choice', 'hw-jpick': 'row', 'hw-fold-go': 'row', 'hmap-pin': 'row', 'dr-pick': 'choice', 'rb-go': 'row',
   // the way to fight a new hero is made with (src/app/hero-create.js pickCardsHtml): a sunk well, the gold edge when picked
   'hero-way': 'choice',
   // the Talents window (talents/index.js): a Road's name, its stops, one of two Talents

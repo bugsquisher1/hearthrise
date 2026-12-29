@@ -178,6 +178,12 @@
 /* ── the Hunt Report: its figures two and two, then one scroll of the loot, the party's stage (swiped across) and the rest ── */
 :root[data-phone] #panel-world .rp-head { grid-template-columns: minmax(0, 1fr); gap: 6px; flex: none; }
 :root[data-phone] #panel-world .rp-place { padding-right: 24px; }
+/* what a return brought and what is next: a heading over its facts, one a line, the value at the edge */
+:root[data-phone] #panel-world .rp-back { grid-template-columns: minmax(0, 1fr); gap: 2px; margin-top: 4px; padding-top: 6px; }
+:root[data-phone] #panel-world .rp-back dl { display: grid; }
+:root[data-phone] #panel-world .rp-back dl > div { gap: 0 8px; }
+:root[data-phone] #panel-world .rp-back dl > div > dd:not(.rp-sub) { margin-left: auto; text-align: right; }
+:root[data-phone] #panel-world .rp-back dd.rp-sub { flex: 1 0 100%; text-align: right; }
 :root[data-phone] #panel-world .rp-figs { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 4px 10px; }
 :root[data-phone] #panel-world .rp-figs > div { min-width: 0; margin: 0; padding: 0; box-shadow: none; }
 :root[data-phone] #panel-world .rp-figs dd:not(.rp-sub) { font-size: var(--t-lead); }

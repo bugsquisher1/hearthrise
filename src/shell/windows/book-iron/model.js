@@ -15,6 +15,7 @@ import '../../../data/text/late/book.js';
 import { MONSTERS } from '../../../data/monsters.js';
 import { ITEMS } from '../../../data/items.js';
 import { SIGNATURES } from '../../../data/signatures.js';
+import { chestHomes } from '../../../core/chest-signatures.js';
 import { HUNT_INDEX } from '../../../data/hunts.js';
 import { HUNT_ART_ALIAS } from '../../../data/monster-art.js';
 import { DANGER_GROUNDS, RISKS, openStepOf } from '../../../data/danger.js';
@@ -58,6 +59,7 @@ export function library() {
   const items = new Map(), sources = new Map(), item = (id) => { if (!items.has(id)) items.set(id, readItem(id)); return items.get(id); };
   for (const c of creatures.values()) for (const d of c.drops) { item(d.id); sources.set(d.id, [...(sources.get(d.id) || []), { creature: c.id, chance: d.chance }]); }
   for (const g of grounds.values()) for (const d of g.drops) item(d.id);
+  for (const s of Object.values(chestHomes()).flat()) item(s.id);   // the Hearth Chest's own Signatures (./collection.js)
   for (const list of sources.values()) list.sort((a, b) => b.chance - a.chance || creatures.get(a.creature).level - creatures.get(b.creature).level);
   LIBRARY = { creatures, grounds, items, sources, traits: traitPages(), skills: skillPages(), formulas: formulaPages(null) };
   return LIBRARY;
@@ -74,7 +76,7 @@ export const isGuidePage = (id) => id === TARGETS || isDepthPage(id);
 /** The Traits section's two pages on moving and changing a Trait. */
 export const HOW_TO = Object.freeze(['carry_over', 'reroll']);
 export const FORMULAS = Object.freeze(['rating', 'blow', 'hit', 'mon_blow', 'mon_hit', 'level_curve', 'skill_xp', 'party_xp', 'death', 'max', 'mon_max']);
-export const SECTIONS = Object.freeze(['bestiary', 'grounds', 'traits', 'chronicle', 'skills', 'glossary', 'formulas']);
+export const SECTIONS = Object.freeze(['bestiary', 'collection', 'grounds', 'traits', 'chronicle', 'skills', 'glossary', 'formulas']);
 /** Map(key -> [rows]) in the order the keys first come. @template T @param {Iterable<T>} rows @param {(row: T) => any} keyOf @returns {Map<any, T[]>} */
 export function groupBy(rows, keyOf) {
   const out = new Map();
@@ -107,10 +109,10 @@ export const LISTS = Object.freeze({
 export function recordOf(ctx, again) {
   const cs = ctx.character, log = cs ? huntLog(ctx, again) : null, mine = log && log.kills[cs.slot] ? log.kills[cs.slot] : {}, lv = cs ? levelOf(cs) : null, story = chronicleOf(cs), titles = cs ? titlesOf(cs) : null;
   const kills = (id) => mine[id] || 0, hung = [...mostKills(ctx, log)].filter(([id, o]) => o.slot !== cs.slot && masteryRank(id, o.kills) >= MASTERY.length && masteryRank(id, kills(id)) < MASTERY.length);
-  return { waiting: !!cs && !logAnswered(ctx.account), log: !!log, kills, known: (id) => !log || kills(id) > 0, rank: (id) => (log ? masteryRank(id, kills(id)) : 0), obtained: (item) => (log ? log.items.has(item) : null),
+  return { waiting: !!cs && !logAnswered(ctx.account), log: !!log, kills, known: (id) => !log || kills(id) > 0, rank: (id) => (log ? masteryRank(id, kills(id)) : 0), obtained: (item) => (log ? log.items.has(item) : null), finds: log ? log.finds : null,
     level: lv ? lv.level : null, titles: titles ? titles.rows : [], slayer: !!titles && titles.slayer, ready: log ? readyTitles(titles, mine) : [], story,
     trophies: Object.fromEntries(hung.map(([id, o]) => [id, { name: o.by, kills: o.kills }])) };
 }
 
 /** Everything of the record a page shows, as one string: the open page is drawn again when it changes. */
-export const recordKey = (r) => JSON.stringify([r.log, r.level, r.story.key, r.titles.map((x) => [x.id, x.have, x.held, x.worn]), r.slayer, r.trophies, r.log && LISTS.bestiary().map(r.kills), r.log && [...library().items.keys()].filter(r.obtained)]);
+export const recordKey = (r) => JSON.stringify([r.log, r.level, r.story.key, r.titles.map((x) => [x.id, x.have, x.held, x.worn]), r.slayer, r.trophies, r.log && LISTS.bestiary().map(r.kills), r.log && [...library().items.keys()].filter(r.obtained), r.finds && [...r.finds.trait, ...r.finds.signature].map(([id, f]) => [id, f.n])]);

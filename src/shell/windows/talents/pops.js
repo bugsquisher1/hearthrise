@@ -66,7 +66,7 @@ function autoPop(v, sc) {
     facts: [[t('roads.strength'), ROAD_SAYS[r.id].plus, 'gain'], [t('roads.tradeoff'), ROAD_SAYS[r.id].minus, 'loss'], ...(bigIn(r) ? [[t('roads.big_move'), bigIn(r), 'big']] : [])] }));
   return { title: t(back ? 'roads.refunded' : 'roads.auto'), across: true,
     acts: [btn(t(v.tl.asks ? 'roads.by_hand' : v.tl.auto ? 'roads.turn_off' : 'roads.cancel'), v.tl.asks || v.tl.auto ? 'tl-auto-off' : 'tl-pop', { attrs: v.tl.asks || v.tl.auto ? {} : { 'data-pop': '' }, off: v.busy }), btn(t('roads.follow_road'), 'tl-auto-on', { primary: true, off: v.busy })],
-    parts: /** @type {any[]} */ (back ? [row(t('roads.road_available'), whole(v.tl.points.road)), row(t('roads.hearth_available'), whole(v.tl.points.hearth)), row(t('roads.reset_cost'), t('roads.free')), { p: 'gap' }] : [])
+    parts: /** @type {any[]} */ (back ? [row(t('roads.trees'), t('roads.points_n', { count: v.tl.points.road })), row(t('roads.hearth'), t('roads.points_n', { count: v.tl.points.hearth })), row(t('roads.reset_cost'), t('roads.free')), { p: 'gap' }] : [])
       .concat({ p: 'sec', text: t('roads.follow') }, { p: 'list', across: true, rows: list }) };   // side by side: one under the other, the third lay out of sight on a small laptop (the third party audit, 2026-12-27)
 }
 /** The Road picked in the Auto-Allocate panel: the one pressed, the one followed, the furthest walked, else the weapon's first. */
@@ -91,8 +91,8 @@ function savedPop(v, sc) {
     row(t('roads.new_builds'), v.now < FREE_TO ? t('roads.free_until', { level: FREE_TO }) : free ? t('roads.new_free', { n: free, max: ROAD_RULES.newBuildsFree }) : q ? (q.price ? gold(q.price) : priceWords(v, q)) : t('roads.no_resets'), { card: { name: t('roads.new_builds'), sub: weaponName(v.weapon) } })]);
   if (at && !at.active && behind(at, s)) parts.push({ p: 'none', text: t('roads.unspent_cost') });
   if (at) parts.push({ p: 'name', value: buildName(at), label: t('roads.build_name'), id: at.id });
-  return { title: t('roads.saved'), parts, acts: at ? [btn(t('roads.delete_build'), 'tl-delete', { off: v.busy || at.active }), btn(t('roads.use_build'), 'tl-use', { primary: !s.why, off: !!s.why || v.busy })]
-    : [btn(t('roads.save_current'), 'tl-save', { off: v.busy || !list || list.length >= ROAD_RULES.savedBuildsMax || !spentRoad(buildOf(v.tl, v.weapon)) })] };
+  return { title: t('roads.builds'), parts, acts: at ? [btn(t('roads.delete_build'), 'tl-delete', { off: v.busy || at.active }), btn(t('roads.use_build'), 'tl-use', { primary: !s.why, off: !!s.why || v.busy })]
+    : [btn(t('roads.planner'), 'tl-planner', { off: v.busy }), btn(t('roads.save_current'), 'tl-save', { off: v.busy || !list || list.length >= ROAD_RULES.savedBuildsMax || !spentRoad(buildOf(v.tl, v.weapon)) })] };
 }
 
 /* what a first step past the seventh means: the other Roads stop there */

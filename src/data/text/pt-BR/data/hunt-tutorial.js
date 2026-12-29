@@ -177,7 +177,6 @@ export const HUNT_TUTORIAL = {
   'Buy a House': 'Comprar uma Casa',
   'Craft Runes': 'Criar Runas',
   'Boss: The Rat King': 'Chefe: Rei dos Ratos',
-  'Rat King Defeated': 'Rei dos Ratos Derrotado',
   'The party retreated to a lower Depth to avoid a death. Better gear and Talents take it deeper.': 'O grupo recuou para uma Profundidade menor e evitou uma morte. Equipamento melhor e Talentos levam mais fundo.',
   'Stamina is almost used up. The hunt ends by itself when it runs out, and Stamina refills in town.': 'O Vigor está quase no fim. A caçada termina quando ele acaba, e o Vigor se recupera na cidade.',
   'Start a Town Job': 'Comece um Ofício',

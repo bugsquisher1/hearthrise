@@ -35,6 +35,8 @@
 //   LV-P  PARTY PRIVACY (Tyler 2026-10-20): a peer's row is exactly its frozen numbers
 //         (src/core/member.js FROZEN_KEYS / FROZEN_SESSION_KEYS): no skills, gear, perks,
 //         buffs, purse, premium or bestiary; the viewer's own row stays whole.
+//   LV-OWN A NEW PARTY'S FIRST HUNT, VIEWED (Tyler 2026-12-29, heroes jumping): the player's own heroes come with their whole setup, so the
+//         browser foresees the Levels and skills all four gain and every commit matches; another player's hero stays frozen.
 //   LV-K  THE LEADER CHOOSES (Tyler 2026-10-20): a party whose leader (seat 1, a peer of the
 //         viewer) picked 7 and the viewer 3 runs 7 on the server, and the viewer's browser
 //         predicts that pull (every commit matches): the peer's frozen hero carries `lead`.
@@ -599,6 +601,21 @@ function rules(M) {
     const reads = M.MB.engineSkillsOf(mis[1].hero.slots);
     ok('LV-P', !!lv && reads.length > 0 && JSON.stringify(Object.keys(lv).sort()) === JSON.stringify(reads)
       && reads.every((k) => lv[k] === M.XP.levelOf(mis[1].skills, k)), `a peer's frozen lv is ${JSON.stringify(lv)} (want the levels of ${reads.join(', ')})`);
+  }
+
+  { // LV-OWN: four heroes of one player, viewed from the first, each a point of Level XP short of Level 2 (the practice Cellar's rats pay
+    // little). Frozen, the other three levelled at the server alone and that commit was off. The control: each of those three did gain a Level.
+    const four = (user) => ['melee_dps', 'tank', 'ranger', 'melee_dps'].map((role, i) => Object.assign(memberOf(M, user, i, role, 1), { key: user + ':' + i, slot: i, levelXp: M.XP.charXpForLevel(2) - 1 }));
+    const mis = four('a'), r = run(M, mis, 96000);
+    const off = r.verdicts.filter((x) => x.v !== 'match' && x.v !== 'ahead');
+    const lv = mis.map((m) => M.XP.charLevelFromXp(m.levelXp));
+    console.log(`  LV-OWN a new party's first hunt, viewed: ${off.length} of ${r.verdicts.length} commits off; Levels ${lv.join(', ')}`);
+    ok('LV-OWN', lv.slice(1).every((n) => n > 1), `CONTROL: the heroes not viewed stand at Levels ${lv.slice(1).join(', ')} (want each past 1)`);
+    ok('LV-OWN', r.verdicts.length >= 5 && off.length === 0, `${off.length} of ${r.verdicts.length} commits off the prediction (want 0 of 5+)`);
+    const mixed = four('a').slice(0, 2).concat(Object.assign(memberOf(M, 'b', 2, 'ranger', 1), { key: 'b:1', slot: 1 }));
+    const rows = server(M, mixed).live('a').members;
+    ok('LV-OWN', rows.map((m) => (m.frozen ? 'frozen' : 'whole') + (m.self ? '*' : '')).join() === 'whole*,whole,frozen',
+      'the rows are ' + rows.map((m) => (m.frozen ? 'frozen' : 'whole') + (m.self ? '*' : '')).join() + " (want the player's two whole, the friend's frozen, though it stands in the same slot)");
   }
 
   { // LV-A: ARMOUR WEIGHTS, BOTH PATHS (ruling K7): the PEER tank wears a mixed set (leather dodges, a plate helm
@@ -2613,7 +2630,9 @@ const MUTANTS = [
     '  if (h.aiMs > 0) return;\n  h.aiMs = AI_REPATH_MS.melee;\n  const beside = (list) => (x, y) => list.some((m) => cheb(m, { x, y }) <= 1 && (m.x !== x || m.y !== y) && standable(inst, h, m.pocket, x, y)) && (x !== h.x || y !== h.y);', /^LV-M/],
   ['a non-holder steals from the holder (LV-T, live v0.2.24)', 'src/core/hunt/targeting.js', ' && (holds || onNonTank(m)));', ');', /^LV-T/],
   ['the holder never rotates (LV-T)', 'src/core/hunt/targeting.js', 'return tanks[runs % tanks.length];', 'return tanks[0];', /^LV-T/],
-  ['a peer row carries its full setup (LV-P)', 'supabase/functions/hr-accrue/hunt-settle.js', '      if (!self) {', '      if (false) {', /^LV-P/],
+  ['a peer row carries its full setup (LV-P)', 'supabase/functions/hr-accrue/hunt-settle.js', '      if (!own) return', '      if (false) return', /^LV-P/],
+  ["the player's other heroes come frozen (LV-OWN)", 'supabase/functions/hr-accrue/hunt-settle.js', '      if (!own) return', '      if (!self) return', /^LV-OWN: \d+ of/],
+  ["a friend's hero in the viewer's other slot comes whole (LV-OWN)", 'supabase/functions/hr-accrue/hunt-settle.js', 'const own = String(m.user) === String(user),', 'const own = String(m.user) === String(user) || Number(m.slot) > 0,', /^LV-OWN: the rows/],
   ['the look-ahead is its own number at the edge (LV-H)', 'supabase/functions/hr-accrue/hunt-settle.js', 'export const LIVE_SEEDS = HUNT_TUNING.liveSeeds;', 'export const LIVE_SEEDS = 64;', /^LV-H/],
   /* (two doors hold "kiters never kite outside the area": the kite's tiles, all inside it, and the walk's leash; since lane/engine-movement
      the kite walks a short clear way to a tile inside, so the leash alone no longer moves this hunt (hunt-core/leash.mjs proves each door,

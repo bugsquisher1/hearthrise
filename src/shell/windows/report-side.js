@@ -3,6 +3,7 @@
 //
 //   THE HEADER   Hunt Complete or Hunting Now, the ground, why it ended and at which Depth, and four figures: Duration, XP Gained, Net Profit
 //                and Kills. The party's sums when every seat's card is this account's to read, else the hero on screen's own, with its name.
+//                On a return, what it brought and what is next under them (./report-back.js).
 //   THE COLUMN   Seals (one stack a rarity, the Rares opened or found), Deaths, Loot Kept with its Deposit and a cache's Open, Net Profit, Hunt Highlights; the
 //                card's own details and Hunt History stand between and under them, the same nodes with the same presses.
 //   THE FOOT     its facts and presses (./report-foot.js).
@@ -47,6 +48,8 @@ import { runsOn } from '../party-end-lines.js';
 import { trainFigures } from './report-ends.js';
 import { kindOf } from './report-kind.js';
 import { assignmentOf } from '../../session/party-sections.js';
+import { lastLines } from './report-last.js';
+import { backHtml, patchBack } from './report-back.js';
 import { bossWon, wonOver } from './hunt-summary-lines.js';
 import '../../data/text/late/early.js';
 import '../../data/text/late/details.js';
@@ -67,7 +70,7 @@ export const gemOf = (r) => ({ rare: 'rare', very_rare: 'epic', hearthforged: 'l
 export function dressReport(root, ctx) {
   if (root.querySelector('.rp-head')) return;
   const cols = root.querySelector('.rr-cols'), left = cols.querySelector('.rr-left'), make = (html) => element(ctx.doc, html);
-  const head = make('<header class="rp-head"><div class="rp-place"><p class="rp-kick"></p></div><dl class="rp-figs"></dl></header>');
+  const head = make('<header class="rp-head"><div class="rp-place"><p class="rp-kick"></p></div><dl class="rp-figs"></dl>' + backHtml() + '</header>');
   const place = head.firstElementChild;
   for (const q of ['.hsum-head', '.hsum-reason']) place.appendChild(left.querySelector(q));
   /* the dot after the reason is the line's own text (tests/tally-window-pure.mjs TW-18), hidden with the reason (report.css) */
@@ -242,6 +245,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   text(q('.rp-gone'), early); prop(q('.rp-gone'), 'hidden', !early);
   rows(q('.rp-figs'), end && end.kind === 'train' ? trainFigures(cur) : sums ? sums.figs : [], { key: (f) => f[0], build: () => element(doc, '<div><dt></dt><dd></dd><dd class="rp-sub"></dd></div>'),
     patch: (el, f) => { text(el.children[0], f[1]); text(el.children[1], f[2]); text(el.children[2], f[3]); } });
+  patchBack(q('.rp-back'), ctx, { ret, cur, cards, heroes, first, way });
   cls(root, 'is-told', !!cur);
   /* ── the world boss's Event Points this hunt earned the account, so far or in all; else a boss's fight: what it came to, what it cost and what answers it, each a row (today's card says them as loose lines) ── */
   const fight = cur && !cur.live ? [...(cur.series || '').split('. '), ...(cur.loss || '').split('\n')].map((x) => x.replace(/\.$/, '')).filter(Boolean).map((x) => { const at = x.indexOf(': '); return at > 0 ? [x.slice(0, at), x.slice(at + 2)] : [x, '']; }) : [], boss = left.querySelector('.rp-boss'), event = !!cur && cur.points !== null && cur.points !== undefined;
@@ -379,7 +383,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   text(net.querySelector('.rp-tot'), blank ? '\u2014' : sums && sums.net !== null ? gold(sums.net) : '');
   factRow(net.querySelector('.rp-rows'), doc, !blank && sums && sums.coins !== null ? [[t('ironhud.gold'), signed(sums.coins)], fin(sums.loot) ? [t('ironhud.loot'), signed(sums.loot)] : null, [t('ironhud.cost'), signed(-sums.spent)]] : []);
   /* (the boss the report is headed by is no second line) */
-  const lines = highlightsOf(cur && (cards.get(cs.slot) || cur), cards, heroes).filter(([, name]) => !beat || name !== MONSTERS[beat].name);
+  const lines = [...(end ? [] : lastLines(ctx, cur && (cards.get(cs.slot) || cur), () => ctx.refresh('hunt-summary'))), ...highlightsOf(cur && (cards.get(cs.slot) || cur), cards, heroes)].filter(([, name]) => !beat || name !== MONSTERS[beat].name);
   prop(high, 'hidden', !lines.length);
   factRow(high.querySelector('.rp-rows'), doc, lines);
   /* ── while the recruits stand where the hero's results were, the figures those said (H165: a healer's Healing Done too) ── */

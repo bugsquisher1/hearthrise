@@ -26,12 +26,13 @@
 //   TI-8  the Hearth Chest tab loads its own body; the Story opens over any tab and closes
 //   TI-11 a display between two sizes (Windows at 125%, Interface Size at 140%): the shaft is drawn as one picture on whole device px, its labels, Keepers and
 //         heroes stand on it, and it opens with the viewed hero in view (2026-12-23: the walls ran out under them)
+//   TI-22 the Tower goes on past its drawing: the last landing drawn says of how many, and the page counts its floors
 //   TI-9  the switch off: the live window as it was, and the new sheet, code and drawings never asked for
 //   TI-10 WHAT ENDS IS TOLD ON THE APPROVED REPORT (town review 2026-12-23 T92, T93: both ended in today's card, and a climb's filled the screen): a climb's and a
 //         training session's, each under its own name (a world boss's hunt with its Event Points, and the event named where it ended the hunt), with its figures, rows, keys and presses, none of today's boxes, and the whole window in a 1366x768 screen
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
-// ci-step: in-page-75 | Burning Tower under the new interface - who holds the start back, the press in view, one start a press, Leave asks first
+// ci-step: in-page-77 | Burning Tower under the new interface - who holds the start back, the press in view, one start a press, Leave asks first
 // ci-run: node tests/tower-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/tower-iron.mjs --mutate
 // mutant-anchors: src/session/world-boss-sections.js src/shell/windows/report-side.js src/session/tower-starts.js src/shell/windows/tower-iron.js src/shell/windows/tower-iron/parts.js src/shell/windows/tower-iron/climb.js src/shell/windows/tower.js src/styles/iron-tower.css src/shell/windows/report-ends.js src/shell/windows/report-kind.js src/shell/windows/hunt-summary.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-foot.js src/hunt-view/summary-recorder.js src/styles/report.css src/shell/windows/tower-iron/shaft.js
@@ -56,13 +57,13 @@ const chest = () => ({ on: true, dry: 0, opens: 0, per_call: 20, own_pm: 500, ow
 const steps = (best) => Array.from({ length: Math.floor(best / 10) + 1 }, (_, i) => i * 10);
 const NAMES = ['Brannoc', 'Maela', 'Tamsin'], FITS = ['berserker', 'sorcerer', 'ranger'];
 /* the envelope of `me` with the other seats at `others`, both runs at the same numbers unless said */
-const world = ({ me = 37, others = [37, 31, 24], run = null, leader = 0, short = [], level = 25, paid, cat = [26, 26, 21, 14] } = {}) => (e) => {
+const world = ({ me = 37, others = [37, 31, 24], run = null, leader = 0, short = [], level = 25, paid, cat = [26, 26, 21, 14], top = 300 } = {}) => (e) => {
   for (const k of HUNT) delete e[k];
   e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null });
   e.company = { wear_upgrades: true, keep_going: true, heroes: others.length + 1 };
   const seats = others.map((f, i) => ({ seat: i + 1, name: NAMES[i], outfit: FITS[i] }));
   if (others.length) e.party = { id: '0a0a0a0a-0000-4000-8000-0000000a7a17', members: [{ seat: 0, name: 'Tyler' }, ...seats], self_seat: 0, leader_seat: leader, max: 4 };
-  e.tower = { hunt: 'the_burning_tower', rules: { room_size: 5, landing_every: 10, floor_limit_ms: 180000, landing_limit_ms: 600000, floor_top: 300 }, pays: PAYS, best_floor: me, record: me, checkpoints: steps(Math.min(me, ...others)),
+  e.tower = { hunt: 'the_burning_tower', rules: { room_size: 5, landing_every: 10, floor_limit_ms: 180000, landing_limit_ms: 600000, floor_top: top }, pays: PAYS, best_floor: me, record: me, checkpoints: steps(Math.min(me, ...others)),
     run: run === null ? null : { session: SID, start: 21, top: run - 1, floors: 4, floor: run }, last: null, party: seats.map((s, i) => ({ ...s, floor: run === null ? others[i] : run })), chest: chest(),
     field: { rank: 214, above: [{ name: 'Osric', floor: 41, outfit: 'knight' }], below: [] }, ...(paid === undefined ? {} : { first_paid: paid }) };
   e.catacomb = { wings: [{ wing: 'flooded', hunt: FLOODED, name: 'Flooded Wing', best: cat[0], record: cat[0], checkpoints: steps(Math.min(cat[0], ...cat.slice(1, 1 + others.length))), last_start: null }, { wing: 'bone', hunt: BONE, name: 'Bone Wing', best: 12, record: 12, checkpoints: [0, 10], last_start: null }],
@@ -243,6 +244,14 @@ async function checks(overrides, shots, opts) {
       });
       await play('TI-3', world({ me: 182, others: [175, 171, 169] }), null, async (page, s, look) => { await page.waitForTimeout(1200); const r = await look(); await shot(page, 'tower-iron-past-the-picture'); if (r.need !== 'Tamsin must clear Floor 170. The party can then start at Floor 171.' || !/Guards Floor 190/.test(r.keeper) || r.nx) fails.push('TI-3 past the drawn floors reads ' + JSON.stringify([r.need, r.keeper, r.nx])); });
     }
+    if (runs('TI-22')) for (const [viewport, me, says] of [[SIZES[0], 37, 'Floor 150 of 1,730'], [SIZES[2], 37, 'Floor 150 of 1,730']]) await play('TI-22', world({ me, others: [37, 31, 24], top: 1730 }), viewport, async (page, s, look) => {
+      const r = await look();
+      if (!/Floors1,730/.test(r.facts)) fails.push('TI-22 the page never says how many floors the Tower has: ' + r.facts);
+      const at = await page.evaluate((q) => { const box = document.querySelector(q + '.bt-pane:not([hidden]) .bt-shaft'); let e = box; while (e && !(e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY))) e = e.parentElement; e.scrollTop = 0;
+        const all = Array.from(box.querySelectorAll('.bt-lb')).map((x) => /** @type {HTMLElement} */ (x)).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top), top = all[0]; return { top: top.textContent, cut: [top, ...top.children].some((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline'), count: all.filter((x) => / of /.test(x.textContent)).length }; }, W);
+      await page.waitForTimeout(400); await shot(page, 'tower-iron-top-' + viewport.width);
+      if (!at.top.startsWith(says) || at.cut || at.count !== 1) fails.push('TI-22 the top of the drawing reads ' + JSON.stringify(at));
+    });
     if (runs('TI-5')) await play('TI-5', world(), null, async (page, s, look) => {
       const starts = (n) => sent(s, n);
       let r = await look();
@@ -389,6 +398,7 @@ async function checks(overrides, shots, opts) {
 
 const PARTS = 'src/shell/windows/tower-iron/parts.js', STARTS = 'src/session/tower-starts.js';
 const MUTANTS = [
+  ['TI-22 the drawing ends as if the Tower did', PARTS, 'f === n && n < p.top && p.w.drawnTo', 'false'],
   ['TI-1 a hero ON the landing is said to be under it', STARTS, 'ok: h.landing >= need', 'ok: h.landing > need'],
   ['TI-1 the start is read from the best hero', STARTS, 'const low = Math.min(', 'const low = Math.max('],
   ['TI-20 On and Off wrap', 'src/styles/iron-tower.css', 'grid-template-columns: max-content max-content; align-items: center;', 'grid-template-columns: max-content; align-items: center;'],

@@ -10,7 +10,7 @@ export const SETTINGS = {
   'Show tips': 'Mostrar dicas',
   'Window opacity': 'Opacidade das janelas',
   'Interface Style': 'Estilo da Interface',
-  'Applies to this computer only. The game reloads when you change it.': 'Vale só para este computador. O jogo recarrega quando você muda.',
+  'Applies to this device only. The game reloads when you change it.': 'Vale só para este dispositivo. O jogo recarrega ao alterar esta opção.',
   'New': 'Nova',
   'Classic': 'Clássica',
   'How solid every window and panel looks.': 'O quanto as janelas e os painéis são opacos.',

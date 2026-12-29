@@ -313,7 +313,7 @@ export const GMTOOLS_TEXT = Object.freeze({
   sw_same: 'Already set that way.',
   sw_k_trait_reroll: 'Trait Reroll',
   sw_k_piece_break: 'Break Down',
-  sw_k_carry_over: 'Carry Over',
+  sw_k_carry_over: 'Move Trait',
   sw_k_ground_caches: 'Caches',
   sw_k_party_guide: 'Party Guide',
   sw_k_town_crier: 'Town Criers',

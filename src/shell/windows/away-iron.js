@@ -30,7 +30,7 @@ import { lootForWords } from '../loot-for.js';
 import { carryPlanFor } from '../carry-on.js';
 import { withNeed } from '../gear-gate.js';
 import { ironOn, whoRow } from './hunt-summary-iron.js';
-import { rareSquareHtml, patchRareSquare, bestSeal, sealWords } from '../rare-square.js';
+import { rareSquaresHtml, patchRareSquares, sealsBy, sealWords } from '../rare-square.js';
 import { unopenedOf } from '../../session/piece-sections.js';
 import { awayNowOf } from '../away-recap.js';
 import { goldWords } from '../away-party.js';
@@ -59,7 +59,7 @@ export function nextHuntOf(heroes) {
 }
 
 const MOMENT = '<section class="ir-moment m-parchment" hidden><i class="m-clip tl"></i><i class="m-clip tr"></i><i class="m-clip bl"></i><i class="m-clip br"></i>'
-  + '<div class="ir-find ir-seal" hidden>' + rareSquareHtml() + '<div class="ir-find-t"><span class="ir-kick"></span><b class="ir-find-name"></b>'
+  + '<div class="ir-find ir-seal" hidden><span class="ir-seals">' + rareSquaresHtml() + '</span><div class="ir-find-t"><span class="ir-kick"></span><b class="ir-find-name"></b>'
   + '<button type="button" class="hh-tool" data-hs-act="rare-square">' + t('summary.rr_break') + '</button></div></div>'
   + '<div class="ir-find" hidden><span class="m-socket ir-sock"></span><div class="ir-find-t"><span class="ir-kick"></span><b class="ir-find-name"></b>'
   + '<b class="rr-trait-name ir-find-trait"></b><span class="ir-find-what"></span><span class="ir-find-who"><span class="ir-who-k"></span><b></b></span></div></div>'
@@ -88,7 +88,7 @@ export function heroesFor(ctx, list) {
     const h = huntOf(cs), st = staminaOf(cs);
     return { name: nameOf(cs) || (p && p.name) || '', ms: st ? st.shownMs : null,
       busy: h && !h.ended ? 'hunt' : openJobOf(cs) ? 'work' : '', training: !!(h && trainingOf(h.huntId)),
-      short: !!(p && Array.isArray(p.short) && p.short.length), hunt: p && p.state === 'go' ? p.hunt : (h && !(h.ended && runRulesOf(h.huntId)) && h.huntId) || null };   // a climb that is over is no hunting ground to go back to
+      short: !!(p && Array.isArray(p.short) && p.short.length), hunt: p && p.state === 'go' ? p.hunt : (h && !(h.ended && runRulesOf(h.huntId)) && h.huntId !== 'mill_cellar' && h.huntId) || null };   // a climb that is over is no hunting ground to go back to
   }).filter(Boolean);
 }
 
@@ -132,12 +132,12 @@ export function patchIronAway(root, ctx, { list, best }) {
   });
   /* THE MOMENT */
   const find = m.querySelector('.ir-find:not(.ir-seal)'), seal = m.querySelector('.ir-seal'), waits = unopenedOf(ctx.character), wait = waits.length, told = !wait && !!best;
-  /* what waits under its seal leads: the square, how many, and the press to it in the Hunt Report */
+  /* what waits under its seal leads: a square a rarity, how many, and the press to it in the Hunt Report */
   prop(seal, 'hidden', !wait);
-  patchRareSquare(seal.querySelector('.rr-square'), ctx);
+  patchRareSquares(seal, ctx);
   text(seal.querySelector('.ir-kick'), t('hunting.rare_drop'));
   text(seal.querySelector('.ir-find-name'), sealWords(waits).join(', '));
-  attr(seal, 'data-r', wait ? bestSeal(waits) : null);
+  attr(seal, 'data-r', sealsBy(waits).length === 1 ? waits[0].rarity : null);   // one rarity's color only over that rarity's words
   prop(find, 'hidden', !told);
   if (told) {
     const item = best.piece || best.id, key = best.piece ? best.piece.id : best.id, sock = find.querySelector('.ir-sock');

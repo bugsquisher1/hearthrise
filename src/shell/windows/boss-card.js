@@ -13,7 +13,7 @@
 import '../../data/text/late/bossfight.js';
 import { ITEMS } from '../../data/items.js';
 import { MONSTERS } from '../../data/monsters.js';
-import { callOfHunt } from '../../data/boss-calls.js';
+import { roomOfHunt } from '../../data/boss-halls.js';
 import { headPathFor } from '../../data/monster-art.js';
 import { rows, text, prop, attr, markup, element } from '../../render/paint.js';
 import { whole, shortTime, secondsWords } from '../../render/format.js';
@@ -94,7 +94,7 @@ export function buildCard(doc, glyphs) {
 export function raiseCard(el) { el.classList.remove('is-new'); void el.offsetWidth; el.classList.add('is-new'); }
 
 export function patchCard(el, ctx, up) {
-  const $ = (q) => el.querySelector(q), call = up.called ? callOfHunt(up.run.hunt) : null, face = headPathFor(up.boss) || '', an = analyzerOf(ctx.character), view = an && (an.party || an.hero);
+  const $ = (q) => el.querySelector(q), call = up.called ? roomOfHunt(up.run.hunt) : null, face = headPathFor(up.boss) || '', an = analyzerOf(ctx.character), view = an && (an.party || an.hero);
   if ($('.bc-face > img').getAttribute('src') !== face) attr($('.bc-face > img'), 'src', face);
   text($('h3'), call ? call.Boss : MONSTERS[up.boss].name);
   const drops = dropsOf(up, view ? view.loot : Object.entries((up.run.tally && up.run.tally.loot) || {}).map(([item, count]) => ({ item, count })));
@@ -121,7 +121,7 @@ export function pressCard(ctx, up, e) {
   if (act) e.stopPropagation();
   if (act === 'close') { PRESS.msg = ''; return true; }
   if (act !== 'title' || PRESS.pending) return false;
-  const id = titleOfCall(callOfHunt(up.run.hunt)), step = titleStep(ctx, id);
+  const id = titleOfCall(roomOfHunt(up.run.hunt)), step = titleStep(ctx, id);
   if (!step.act) return false;
   PRESS.pending = true; PRESS.msg = '';
   Promise.all(step.on.map(({ o, r }) => (step.act === 'claim' ? buyTitle(ctx.account, o, id, r.price) : wearTitle(ctx.account, o, id)))).then((all) => {

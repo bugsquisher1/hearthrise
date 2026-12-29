@@ -38,14 +38,16 @@ import { targetsPage } from './page-targets.js';
 import { itemPage } from './page-item.js';
 import { storyPage, skillPage, wordsPage, traitsPage, ladderOf, armsOf, storyGround } from './page-reading.js';
 import { formulaPage } from './page-formula.js';
+import { collectionPage } from './page-collection.js';
+import { ALL_FINDS, shelfIds } from './collection.js';
 import { whileOpen } from '../../while-open.js';
 
-const PAGES = Object.freeze({ bestiary: creaturePage, grounds: (k, L, R, o) => (o.id === TARGETS ? targetsPage : isDepthPage(o.id) ? depthPage : groundPage)(k, L, R, o), items: itemPage, chronicle: storyPage, skills: skillPage, glossary: wordsPage, traits: traitsPage, formulas: formulaPage });
+const PAGES = Object.freeze({ bestiary: creaturePage, collection: collectionPage, grounds: (k, L, R, o) => (o.id === TARGETS ? targetsPage : isDepthPage(o.id) ? depthPage : groundPage)(k, L, R, o), items: itemPage, chronicle: storyPage, skills: skillPage, glossary: wordsPage, traits: traitsPage, formulas: formulaPage });
 export const MARKS_MAX = 5;
 const NARROW = 1300, SHORT = 690;   // a book under this wide or this tall is set smaller (a 1366 x 768 World)
 const HALF = 1000, HALF_L = 0.46;   // a half-screen page: the spine stands where the index leaves the left page this share of the room for words, and lists run in one column
 const LEAST_W = 700, LEAST_H = 180;   // under this it is not laid out: its window is still opening. A hunt at 1366 x 641 leaves it 280 (H170: it kept its first size, over the bar)
-const FIRST = Object.freeze({ bestiary: 'gray_wolf', grounds: 'mill_cellar', formulas: 'blow' });
+const FIRST = Object.freeze({ bestiary: 'gray_wolf', collection: ALL_FINDS, grounds: 'mill_cellar', formulas: 'blow' });
 /* how long the pages wait for the server's first word on this hero before they are shown without it */
 const PATIENCE_MS = 6000;
 
@@ -56,7 +58,7 @@ function scratchOf(cs) {
   if (!SCRATCH.has(key)) SCRATCH.set(key, { sec: 'bestiary', pick: {}, q: '', past: [], shut: null, hl: '', rank: 1, sort: 'chance', full: null, since: Date.now(), turn: 0, look: false, led: new Set(), pending: false, msg: '', claim: null, list: true });
   return SCRATCH.get(key);
 }
-const listOf = (sec) => LISTS[sec]();
+const listOf = (sec) => (sec === 'collection' ? shelfIds() : LISTS[sec]());
 const pickOf = (sc, sec = sc.sec) => { const l = listOf(sec), id = sc.pick[sec] || FIRST[sec]; return l.includes(id) ? id : l[0]; };
 export const marksOf = (cs) => { const v = cs ? sharedView(cs, 'bookMarks') : null; return ((v && v.ids) || []).filter((id) => library().creatures.has(id)); };
 const keepMarks = (cs, ids) => { if (cs) setSharedView(cs, 'bookMarks', { ids }); };

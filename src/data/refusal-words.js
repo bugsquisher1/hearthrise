@@ -285,6 +285,16 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     short_inputs: 'Not enough materials',
     storage_full: 'Storage is full. Make room first.',
   }),
+  /* The Work Queue (3621-work-queue.sql hr_job_queue_add): what a pressed Start meets for the job itself, a full queue, and a job that ended as this one was added. */
+  job_queue_add: Object.freeze({
+    not_open: 'Jobs are not open yet',
+    bad_amount: 'Order a whole number of lots',
+    bad_recipe: 'Not a job you can run',
+    rung_locked: 'Trade Level too low',
+    band_locked: 'Requires a hunt on a hunting ground with this metal',
+    queue_full: 'Work queue full',
+    no_job: 'No job running',
+  }),
   trade_job_end: Object.freeze({
     not_open: 'Jobs are not open yet',
     no_job: 'No job running',
@@ -292,6 +302,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   }),
   /* loot the bag can't hold goes to Storage (2580-hunt-loot-to-storage.sql), so only both full keep a hero home */
   hunt_enter: Object.freeze({ bag_full: 'Bag and Storage full' }),
+  quest_claim: Object.freeze({ bag_full: 'Bag and Storage full' }),
+  daily_claim: Object.freeze({ bag_full: 'Bag and Storage full', premium_required: 'Premium Required', bad_reward: 'Reward Not Available' }),
   bank_move: Object.freeze({ bank_full: 'Storage full' }),
   key_ring_store: Object.freeze({ bank_full: 'Storage full' }),
   /* Many stacks in one press (2027-04-13-bank-move-many.sql): all of them went, or none did. */
@@ -531,7 +543,7 @@ export const REFUSAL_WORDS = Object.freeze({
   not_signature: 'Only Signature weapons, armor and shields can be upgraded',
   wrong_kind: 'The item consumed must be the same item type as the Signature',
   not_higher: 'The item consumed must have a higher Item Level than the Signature',
-  no_trait: 'No Trait to carry over',
+  no_trait: 'No Trait to move',
   lower_tier: 'Lower tier than the piece',
   not_plain: 'Already carries a Trait',
   no_item_level: 'Cannot take a Trait',
@@ -709,6 +721,9 @@ export const REFUSAL_WORDS = Object.freeze({
   no_version: 'No version for this weapon',
   gift_taken: 'Skin already chosen on this account',
   gift_closed: 'Christmas gift ended',
+  quest_level: 'Level Too Low',
+  quest_unfinished: 'Quest Not Complete',
+  unknown_quest: 'Quest Not Available',
   /* the Crowns store (1263-crowns-book.sql): closed until Crowns can be bought; a balance short of the price */
   crowns_closed: 'Crowns store not open yet',
   short_crowns: 'Not enough Crowns',

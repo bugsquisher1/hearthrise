@@ -1249,6 +1249,10 @@
 /* The recruit press (recruits-pane.js, Tyler RD-Q6 a): above the heroes while the server offers it; a row a recruit, its job then its name. */
 .hw-recruits { margin: 0 0 8px; }
 .hw-recruits[hidden] { display: none; }
+/* another player's invite, inside the window that hides its line (src/shell/windows/invite-row.js) */
+.hw-invite:not([hidden]) { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 6px 10px; border-left: 4px solid var(--gold); background: var(--bg-2); color: var(--ink); }
+.hw-invite > p { flex: 1; min-width: 0; margin: 0; text-align: left; }
+.hw-invite > button { flex: none; }
 .hw-recruits-lead:empty { display: none; }
 /* the offer as two rows (iron play-test P1-4: "Recruits Available: 3 · Recruit Level 5") */
 .hw-recruits-facts { display: grid; grid-template-columns: max-content max-content; gap: 2px 24px; margin: 0 0 6px; }
@@ -1280,10 +1284,10 @@
 .hs-widget.is-alerts:has(.hw-alerts.is-empty) { pointer-events: none; }
 .hw-alerts.is-empty { display: none; }
 /* a tutorial page in the middle of the screen is read first: a notice lay over its Next on a phone (played 2026-12-25) */
-.app:has(.hs-pointer.is-middle) .hs-widget.is-alerts { visibility: hidden; }
+.app:has(.hs-pointer.is-middle) .hs-widget.is-alerts:not(:has(.hw-alert:is([data-kind="invite"], [data-kind="friend"]))) { visibility: hidden; }   /* never another player's ask (reviewed 2026-12-29: two friends, and no way to say yes) */
 /* ...and so is the Mill Cellar's tip: the fight waits for it, and a notice over it left nothing to press (played 2026-12-26) */
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
-  .app:has(.is-hunt-topbar > .hs-pointer[data-tutorial^="cellar_"]:not(.is-min)) .hs-widget.is-alerts { visibility: hidden; }
+  .app:has(.is-hunt-topbar > .hs-pointer:is([data-tutorial^="cellar_"], [data-tutorial="quest_home"]):not(.is-min)) .hs-widget.is-alerts { visibility: hidden; }
 }
 .hw-alert-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; width: var(--hs-alert-w, 360px); max-width: calc(100vw - 24px); max-height: var(--hs-room, none); overflow-y: auto; }
 /* Each alert is a HUD plate in the thin steel frame; its kind is the 4 px bar inside its left edge (gold a rare
@@ -1888,3 +1892,16 @@
   select:not(#_) { appearance: none; padding-right: 20px; background: linear-gradient(45deg, transparent 50%, var(--gold) 50%) right 11px center / 5px 5px no-repeat,
     linear-gradient(135deg, var(--gold) 50%, transparent 50%) right 6px center / 5px 5px no-repeat, var(--bg-0); }
 }
+
+/* ── The Quests window (windows/quests.js), the same on a computer and a phone ── */
+.hq-list { max-height: 560px; overflow: hidden auto; padding-right: 10px; }
+.hq-list h3 { margin: 14px 0 4px; font: 700 var(--t-small)/1.2 var(--f-label); color: var(--k-title); }
+.hq-list section:first-child h3 { margin-top: 0; }
+.hq-list ul { margin: 0; padding: 0; list-style: none; }
+.hq-row { display: flex; align-items: center; gap: 12px; min-height: 28px; padding: 6px 0; border-top: 1px solid color-mix(in srgb, var(--k-hair) 40%, transparent); }
+.hq-row .hh-icon { flex: none; width: 32px; height: 32px; image-rendering: pixelated; }
+.hq-what { flex: 1; min-width: 0; display: grid; gap: 2px; font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-value); }
+.hq-what > small { font-size: var(--t-micro); color: var(--k-count); }
+.hq-row b { font: 700 var(--t-small)/1.3 var(--f-ui); color: var(--k-title); }
+.hq-row.is-name { justify-content: space-between; padding: 3px 0; border: 0; }
+.hq-row.is-name :is(b, span) { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-count); }

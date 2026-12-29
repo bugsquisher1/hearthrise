@@ -4,6 +4,7 @@ import { huntOf } from '../session/hunt-sections.js';
 import { gmOf, levelOf } from '../session/character-sections.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { bossFought } from './widgets/boss-bar.js';
+import { uiIron } from '../render/ui-skin.js';
 
 /** How long a card stays up before a later one replaces it: about 4 words a second, 4 to 9 s. */
 export function readMs(card) {
@@ -63,6 +64,7 @@ export function restsNow(ctx, card) {
   /* A BOSS FIGHT IS WATCHED (new-player test 2026-12-22, phone: a tip stood over the first boss's HP): any card is its title until he falls or
      walks off, in the first hour too, unless the player opened it */
   const at = typeof ctx.now === 'function' ? ctx.now() : null, up = OPEN_SINCE.get(cs);
+  if (card.claim && uiIron(ctx.doc)) return false;   // a reward to claim stands in the Party's column, off the fight (reviewed 2026-12-28: it shrank as the boss came)
   if (!pressed && bossFought(cs)) {
     if (up && up.id === card.id && at !== null && !hadTime(up, card, at)) OPEN_SINCE.delete(cs);   // cut short: its open time starts over once he is down
     return true;

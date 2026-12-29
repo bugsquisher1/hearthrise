@@ -10,7 +10,7 @@
 //         points less spent); its press names the hero with points left first; no talents section, no gain, no line
 //   RC-3  the talent toasts of several heroes stand as ONE line for the party (src/data/alerts.js `merge`, its words a count of heroes)
 //   RC-4  no talent toast for a read the welcome back card tells (its baseline still moves: the next Level is told alone)
-//   RC-5  the skeleton: how long (the head), what ended, a row a hero, the best find, what to do next (the Carry on plan, ONE press), then Details,
+//   RC-5  the skeleton: how long (the head), what ended, the best find, a row a hero, what to do next (the Carry on plan, ONE press), then Details,
 //         closed (DESIGN_STANDARDS §3), holding what else needs the player, the party's lines and the heroes; no table, no company switch, no analytics line on the card
 //   RC-6  what ended, in sentences: one hero by name, the party when they share the reason, still hunting while they hunt; a sentence a hero when
 //         they differ; a training session is never called a hunt, and the gold reserve is named where it stopped them; nothing for a day of town work (qa-mid-1211: the viewed hero's job sentence stood as the head)
@@ -142,8 +142,8 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
 {
   const html = renderAway();
   const at = (q) => html.indexOf(q);
-  const order = ['haway-gone"', 'haway-lead"', 'haway-rows"', 'haway-total"', 'haway-tally"', 'haway-find"', 'haway-next-head"', 'haway-next"', 'haway-carry"', 'haway-carry-to', 'haway-lead-go', 'haway-each"', 'haway-needs"', 'haway-cook"', 'haway-bill', 'haway-talent', 'haway-heroes', 'haway-foot'];
-  check('RC-5', order.every((q, i) => at(q) > 0 && (i === 0 || at(q) > at(order[i - 1]))), 'how long, what ended, a row a hero, the find, what to do next with where Carry on sends each hero and the one press, then Details, closed, with what else needs the player (' + order.filter((q) => at(q) < 0).join() + ')');
+  const order = ['haway-gone"', 'haway-lead"', 'haway-find"', 'haway-rows"', 'haway-total"', 'haway-tally"', 'haway-next-head"', 'haway-next"', 'haway-carry"', 'haway-carry-to', 'haway-lead-go', 'haway-each"', 'haway-needs"', 'haway-cook"', 'haway-bill', 'haway-talent', 'haway-heroes', 'haway-foot'];
+  check('RC-5', order.every((q, i) => at(q) > 0 && (i === 0 || at(q) > at(order[i - 1]))), 'how long, what ended, the find, a row a hero, what to do next with where Carry on sends each hero and the one press, then Details, closed, with what else needs the player (' + order.filter((q) => at(q) < 0).join() + ')');
   check('RC-5', !/<table/.test(html), 'no table: a column that stood empty or held another thing was what confused (Tyler 2026-12-20)');
   check('RC-5', at('</details>') > at('haway-heroes') && at('</details>') < at('haway-foot'), 'Details holds the party\'s lines, the plan and the heroes');
   check('RC-5', (html.match(/is-primary/g) || []).length === 1, 'one gold press on the card');
@@ -213,12 +213,16 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
   const NEED = 'Two heroes are hunting with better gear in their bags.', withNeed = nextOf(two, of({ 0: hero(0, { ms: 5 * H }), 1: hero(1, { ms: 3 * H }) }), [], NEED);
   check('RC-8', !!withNeed && withNeed.text === NEED + ' There\'s stamina for another 3h of hunting.', 'still hunting, and a row of Needs You stands: it is said first (' + JSON.stringify(withNeed) + ')');
   /* playtest loop 9: the best hour of the game was never pointed at */
-  const climb = (best, level) => nextOf(two, (a) => { const h = hero(a.slot, { ms: 5 * H });
+  const climb = (best, level, need = '', gear = false) => nextOf(two, (a) => { const h = hero(a.slot, { ms: 5 * H });
     const sec = { tower: { hunt: TOWER_RULES.hunt, rules: { room_size: 5, landing_every: 10, floor_limit_ms: 1, landing_limit_ms: 1, floor_top: 100 }, best_floor: best }, level: { xp: 1, level, into: 1, need: 2 } };
-    return Object.assign({}, h, { read: (k) => sec[k] || h.read(k) }); });
+    return Object.assign({}, h, { read: (k) => sec[k] || h.read(k) }); }, [], need, gear);
   const up = climb(0, 10), go = leadOf(null, false, up);
   check('RC-8', up.tower === 0 && /Burning Tower/.test(up.text) && go.act === 'away-tower' && go.slot === 0, 'a Level 10 hero who never climbed is sent to the Tower (' + JSON.stringify([up, go]) + ')');
   check('RC-8', /^Stamina Remaining: /.test(climb(12, 10).text) && /^Stamina Remaining: /.test(climb(0, 9).text), 'never once climbed, nor under its Level');
+  /* played 2026-12-29: "See the Tower" over four Rares nobody wore. The same card with another need first keeps the Tower */
+  const gear = { kind: 'gear_choice', text: NEED, label: 'Equip Upgrades', go: 'equip_hunt', slot: 1, slots: [1] }, wear = climb(0, 10, NEED, true), lit = leadOf(null, false, wear, gear), tower = leadOf(null, false, climb(0, 10, NEED), gear);
+  check('RC-8', wear.text.startsWith(NEED) && lit.act === 'away-need' && lit.need === gear && lit.label === 'Equip Upgrades', 'better gear in the bags goes before the Tower (' + JSON.stringify([wear, lit]) + ')');
+  check('RC-8', tower.act === 'away-tower', 'CONTROL: any other need leaves the Tower the press (' + JSON.stringify(tower) + ')');
   /* her pay waits, so something does (playtest loops 4 and 5); not once the day's pays are spent */
   const owed = (paid) => nextOf(two, (a) => { const h = hero(a.slot, { ms: 5 * H }), tally = { held: [{ task: 'sewer_rat_king', hunt: 'millrace_sewer', monster: 'rat_king', place: 1, kills: 5, target: 5, done: true }], recent: [], paid_today: paid, per_day: 3, held_max: 3, weight: null, order: [] };
     return Object.assign({}, h, { read: (k) => (k === 'tally' ? tally : h.read(k)) }); }).text;

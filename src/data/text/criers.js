@@ -79,7 +79,7 @@ export const CRIERS_TEXT = Object.freeze({
   go_spare: 'Open the Shop',
   say_loot_rule: 'Mark an item Sell or Deposit once. From then on, one press in town clears it out of the bag.',
   go_loot_rule: 'Open Inventory',
-  say_carry: 'Better gear, but the old Rare has the Trait you want? Carry Over moves it to a plain piece. The old one is destroyed.',
+  say_carry: 'Better gear, but the old Rare has the Trait you want? Move Trait puts it on a plain piece. The old one is destroyed.',
   go_carry: 'Open Inventory',
   say_slot_ranks: 'Tempering stays on the slot, not on the sword. Swap in another of the same tier and it still counts.',
   go_slot_ranks: 'Open Services',

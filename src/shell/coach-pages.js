@@ -26,14 +26,15 @@ const begun = (card) => (card && card.start && !card.stays && !card.rings ? { ..
 
 export function pagedCard(ctx, card) {
   if (card && ctx.character && bossEnding(ctx.character, Date.now())) return null;
-  const rows = card && ctx.character && PAGES[card.id];
+  const rows = card && !card.plain && ctx.character && PAGES[card.id];   // (`plain`: a step of First Steps says its one thing and brings no pages)
   if (!rows) return begun(card);
   /* a page about a window waits while another stands over it */
   const top = topOf(ctx.wm);
   /* a page that points at nothing stands in the middle of the screen, on the heroes: in a hunt it waits for town, and the card itself stands beside its control
      (third party audit 70: "Talents" lay on a fight for 20 minutes) */
   const h = huntOf(ctx.character), out = !!h && !h.ended;
-  const at = rows.find((p) => !(out && !p.win && !p.hooks) && !isRead(ctx.character, p.id) && (!p.win || !top || p.win === top) && onScreen(ctx.doc, p.on === true ? p.hooks : p.on));
+  const at = rows.find((p) => !(card.quest && !p.win) && !(out && !p.win && !p.hooks) && !isRead(ctx.character, p.id) && (!p.win || !top || p.win === top) && onScreen(ctx.doc, p.on === true ? p.hooks : p.on));
+  /* (a quest's card says what its place is: only the pages inside the window are read, ./quest-card.js) */
   /* a page about the World waits for the window over it to close: the report's own card, or the last step's, sends the player there */
   const win = at && (at.win || (card.beside ? top : null));   // (a phone always has a sheet open: its page stands beside it, phone-steps.js)
   if (!at || (!win && top)) return begun(card);
@@ -43,10 +44,12 @@ export function pagedCard(ctx, card) {
 
 const GO = Object.freeze({ go_below: 'coach.start_sewer_go' });
 const btn = (act, words) => '<button type="button" class="hs-coach-got" data-hs-act="' + act + '">' + esc(words) + '</button>';
-export const stepFoot = (card) => '<span class="hs-coach-foot">' + (card.page ? (card.replay ? '<button type="button" class="hs-coach-off" data-hs-act="coach-close">' + esc(t('coach.replay_end')) + '</button>' : card.door ? '' : '<button type="button" class="hs-coach-off" data-hs-act="coach-off">' + esc(t('coach.no_tips')) + '</button>') + btn('coach-got', card.got)
-  : btn('coach-start', t(GO[card.id] || 'coach.start_sewer_go'))) + '</span>';
+/* the way out of the cards: Hide Tips, or a new account's Skip Tutorial (`skips`, its words: ./quest-card.js) */
+export const offBtn = (card) => '<button type="button" class="hs-coach-off" data-hs-act="' + (card.skips ? 'quest-skip' : 'coach-off') + '">' + esc(card.skips || t('coach.no_tips')) + '</button>';
+export const stepFoot = (card) => '<span class="hs-coach-foot">' + (card.page ? (card.replay ? '<button type="button" class="hs-coach-off" data-hs-act="coach-close">' + esc(t('coach.replay_end')) + '</button>' : card.door ? '' : offBtn(card)) + btn('coach-got', card.got)
+  : (card.skips ? offBtn(card) : '') + btn('coach-start', t(GO[card.id] || 'coach.start_sewer_go'))) + '</span>';
 /** Does `card` stand in the middle of the screen: a page about nothing on it, or the tutorial's own button? */
-export const inMiddle = (card, inWin) => !inWin && !!card.rings && !card.rings.length && (card.page || (!!card.start && !card.stays));
+export const inMiddle = (card, inWin) => !inWin && !card.aside && !!card.rings && !card.rings.length && (card.page || (!!card.start && !card.stays));
 
 export function turnPage(ctx, card) {
   const cs = ctx.character, c = coachOf(cs);

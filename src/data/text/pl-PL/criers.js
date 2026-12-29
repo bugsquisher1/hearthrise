@@ -64,7 +64,7 @@ export const CRIERS = {
   go_spare: 'Otwórz Sklep',
   say_loot_rule: 'Oznacz przedmiot raz jako „Sprzedaj” albo „Odłóż”. Od tej pory w mieście zniknie z torby jednym kliknięciem.',
   go_loot_rule: 'Otwórz Ekwipunek',
-  say_carry: 'Masz lepszy sprzęt, ale stary Rzadki ma Cechę, której chcesz? „Przenieś Cechy” da ją zwykłemu przedmiotowi. Stary przepadnie.',
+  say_carry: 'Masz lepszy sprzęt, ale stary Rzadki ma Cechę, której chcesz? Użyj „Przenieś Cechę”, żeby przenieść ją na zwykły przedmiot. Stary przepadnie.',
   go_carry: 'Otwórz Ekwipunek',
   say_slot_ranks: 'Hart trzyma się miejsca na broń, a nie samego miecza. Zmień miecz na inny tego samego stopnia, a hart zostanie.',
   go_slot_ranks: 'Otwórz Usługi',

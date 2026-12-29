@@ -15,7 +15,8 @@
 //   BI-3  Call Out: the slider, its two steps and Max pick the fights, a held step goes on, never past what the stamina covers; the stamina is the
 //         server's own total for that count, never a product made here; on Steady with nothing wrong one press sends that count and the quoted price
 //   BI-4  on Bold, and into a fight likely lost, the first press asks and sends nothing; Cancel takes the question away; the second sends one call
-//   BI-5  the wins still owed: each hero's own count, no slider, the press off with what it takes beside it, and nothing sent
+//   BI-5  the wins still owed: each hero's own count, no slider, and the hunt's own foot in place of the boss's: Start Hunt is how they are won (2026-12-29:
+//         the tab had one press, and it was off). Nothing sent
 //   BI-6  Boss Hall: the key, the day's loot and the chance, twenty pieces; the press always asks, then sends one entry; with no key it is off and says so
 //   BI-7  what the page says of a fight is the rules' own: the hall's advice, "twice as often", what no Blessing costs, a short word for every piece in the
 //         three languages, a room for every boss, his own page's Level, an add's name counted in Polish
@@ -243,8 +244,8 @@ async function checks(overrides, shots, opts) {
       if (!runs('BI-5')) return;
       const it = await show('BI-5', SIZES[0], OWED), { page, s } = it;
       if (it.ok) {
-        const is = { wins: await read(page, '.bf-wins'), slide: await up(page, '.bf-slide'), off: await page.$eval(W + '.bf-go', (b) => b.disabled), why: await read(page, '.bf-cost') };
-        if (is.wins !== 'Aldric 7/10 Brannoc ✓ 10/10 Maela 4/10 Tamsin ✓ 10/10' || is.slide || !is.off || !/^Requires 10 Chief Coppercap Wins$/.test(is.why) || sent(s, 'hr_boss_call').length) fails.push('BI-5 the wins owed read ' + JSON.stringify(is));
+        const is = { wins: await read(page, '.bf-wins'), slide: await up(page, '.bf-slide'), go: await up(page, '.bf-go'), hunt: await up(page, '.hw-hunt-enter'), risk: await up(page, '.hf-risk [data-hs-act="stance"]') };
+        if (is.wins !== 'Aldric 7/10 Brannoc ✓ 10/10 Maela 4/10 Tamsin ✓ 10/10' || is.slide || is.go || !is.hunt || !is.risk || sent(s, 'hr_boss_call').length) fails.push('BI-5 the wins owed read ' + JSON.stringify(is));
       }
       await done('BI-5', it);
     }, async () => {
@@ -314,13 +315,14 @@ const MUTANTS = [
   ['BI-1 a grid of drops is one row', 'src/shell/windows/hunt-facts.js', "el.matches(CELLS) && getComputedStyle(el).display === 'grid'", 'false'],
   ['BI-1 the small steps are wide plates', CSS, '.bf-slide > .hh-tool { min-width: calc(14 * var(--m-ap));', '.bf-slide > .hh-tool { min-width: calc(120 * var(--m-ap));'],
   ['BI-1 the press keeps its wide letters in every language', CSS, 'padding-inline: var(--m-ap); font-size: var(--t-small); letter-spacing: 0; }', 'padding-inline: calc(20 * var(--m-ap)); }'],
-  ['BI-2 the hunt\'s own foot stays under the boss', CSS, '.is-boss .hw-hd-foot > :not(', '.is-bossed .hw-hd-foot > :not('],
+  ['BI-2 the hunt\'s own foot stays under the boss', CSS, '.is-boss:not(.is-locked) .hw-hd-foot > :not(', '.is-bossed .hw-hd-foot > :not('],
   ['BI-2 every ground has a Boss tab', 'src/shell/windows/hunt-iron-page.js', "prop(b, 'hidden', k === 'boss' && !v.boss);", "prop(b, 'hidden', false);"],
   ['BI-3 the stamina is multiplied here', IRON, 'q.totals.staminaMs[n - 1]', 'q.staminaMs * n'],
   ['BI-3 Max goes past what the stamina covers', IRON, 'Math.min(q.maxFights, q.covers)', 'q.maxFights'],
   ['BI-3 a held step moves once', IRON, 'held = view.setTimeout(', 'void (() => 0)('],
   ['BI-4 Bold goes unasked', 'src/shell/windows/boss-call-pane.js', 'roomRiskKills(riskOfRoom(', '!roomRiskKills(riskOfRoom('],
   ['BI-5 a hero short of wins reads as done', IRON, 'return x ? x.have : wins.need;', 'return wins.need;'],
+  ['BI-5 the wins owed leave no Start Hunt', IRON, "const locked = !!side.owed && !v.now;", "const locked = false;"],
   ['BI-5 the wins owed leave the slider', IRON, "prop(page.querySelector('.bf-slide'), 'hidden', owed);", "prop(page.querySelector('.bf-slide'), 'hidden', false);"],
   ['BI-6 a hall with no key can be opened', IRON, "(side.has ? '' : t('bossfight.need_item', { item: side.key }))", "''"],
   ['BI-8 a hunt does not hold the door', IRON, ": v.now ? t('bossfight.in_town') :", ':'],

@@ -118,7 +118,7 @@ export function createTownCast(map, o) {
           /* its weapon glow, as the server's walker named it (src/world/weapon-glow-door.js draws it) */
           glow: p.w.glow,
           /* the mount the server's walker named, ridden while it walks (core/riding.js) */
-          mount: p.w.mount, ride: rideOf(p.w.mount, at),
+          mount: p.w.mount, ride: rideOf(p.w.mount, at), pup: p.w.pup,
           plate: seen && seen.gone ? { ...plateOf(p.w), alpha: 1 } : plateOf(p.w),
           /* who this is, for the player menu: the server's account id and slot */
           ref: { player: { id: p.w.id, name: p.w.name, slot: p.w.slot, gm: p.w.gm === true }, work: p.w.work === true },

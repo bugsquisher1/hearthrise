@@ -159,6 +159,8 @@ const COMPONENT_SCOPED = {
   '--itl-k': 'the new interface (?ui=iron): the arm of the picked talent\'s corner bracket; local to .itl',
   '--bt-k': 'the new interface (?ui=iron): the color of one progress plate; varies per plate, local to .bt-pl (iron-tower.css)',
   '--fl': 'the new interface (?ui=iron): the flame color of a powder, its queue row and its card on the Great Hearth counter; set per row by data-flame, local to .ti-havora (iron-town.css)',
+  '--dr-fire': 'the daily reward: the height of its fire, by the page\'s own height so the press never needs a scroll; local to .dr (daily.css)',
+  '--at': 'the daily reward: how far along the wolf pup is, 0 to 100%, set on its bar by daily.js; local to .dr-pup (daily.css)',
   '--so-cloth': 'the new interface (?ui=iron): the color of the banner over a Party seat, one per player; set per seat by data-cloth, local to .so-seat (iron-social.css)',
   '--ic-step': 'the new interface (?ui=iron): one Character doll socket and its gap; local to .ic (iron-character.css)',
   '--ic-doll': 'the new interface (?ui=iron): the Character doll\'s width, its columns times --ic-step; local to .ic',

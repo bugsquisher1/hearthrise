@@ -1,3 +1,7 @@
+## v0.3.59 — 2026-12-29 (Correção da tela travada)
+
+- A tela não trava mais no Esgoto para heróis dos níveis 5 a 7 com Foice de Corrente ou Lâminas Espirituais.
+
 ## v0.3.58 — 2026-12-28 (Caçadas Mais Vivas)
 
 **Agora são 33 Habilidades Supremas.** Toda árvore de talentos tem uma. O herói a recebe de graça com o oitavo Ponto de Talento na árvore, seja qual for o Talento que você escolher ali.
@@ -55,6 +59,7 @@
 - Em Todos os Heróis, no Inventário, o novo botão Equipar Tudo equipa todos os heróis de uma vez.
 - Compre Tempo de Serviço com o + ao lado dele na cidade, ou ao lado do tempo restante em Trabalho.
 - Em Trabalho, Máx. continua selecionado quando você troca de herói.
+- Abrir muitos baús ficou muito mais rápido. O próximo abre assim que você escolhe uma recompensa, e Abrir Todos não para mais no meio.
 - Fechar uma janela não traz mais de volta a que estava aberta antes dela.
 - Os botões das Regras de Combate dizem o que cada um define: Alvo, Estilo de Luta, Predefinição e Movimento.
 - Suprimentos mostra quanta comida e bebida há no Depósito. Os heróis usam isso sozinhos nas caçadas.

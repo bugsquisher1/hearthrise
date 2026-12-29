@@ -1,7 +1,7 @@
 // src/data/text/pt-BR/early.js — src/data/text/early.js in Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const EARLY = {
   rc_head: 'Montar o Grupo',
-  rc_first: 'O grupo luta sozinho. Você escolhe as armas, as habilidades e onde caçar.',
+  rc_first: 'Iniciar Caçada leva o grupo ao Porão do Moinho por cerca de 2 minutos. Os heróis lutam sozinhos.',
   rc_lead: { one: 'Um herói se junta a {name} no Nível {level}. Qualquer herói pode usar qualquer arma e trocá-la na cidade.',
     other: '{count} heróis se juntam a {name} no Nível {level}. Qualquer herói pode usar qualquer arma e trocá-la na cidade.' },
   rc_wait: { one: 'Um herói pode ser recrutado quando {name} chegar ao Nível {level}.',
@@ -132,6 +132,11 @@ export const EARLY = {
   wb_leaving: 'Saindo da caçada…',
   wb_regear: 'Equipar e Voltar à Caçada',
   wb_town: 'Voltar à Cidade',
+  rb_since: 'Desde a Última Visita',
+  rb_next: 'Próximas Metas',
+  rb_rares: 'Raros Encontrados',
+  rb_cost: 'Custo dos Suprimentos {gold}',
+  rb_level: 'Nível {level}',
   hunt_supplies: 'Suprimentos da Caçada',
 
   nx_first: 'Primeira Caçada Concluída',

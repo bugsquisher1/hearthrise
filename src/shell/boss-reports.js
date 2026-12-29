@@ -20,7 +20,6 @@ import { BOSS_KILL_REPORTS } from '../data/play-switches.js';
 import { MONSTERS } from '../data/monsters.js';
 import { SOUND_CUE } from '../data/sound-switches.js';
 import { TITLES } from '../data/titles.js';
-import { callOfHunt } from '../data/boss-calls.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { switchOn } from '../session/player-switch.js';
 import { partyOf } from '../session/hunt-sections.js';
@@ -39,7 +38,7 @@ const CARD = bodyLoader(new URL('./windows/boss-card.js', import.meta.url).href 
 
 export const heroesOf = (ctx) => [ctx.character, ...ctx.peers()].filter((o, i, all) => o && all.indexOf(o) === i);
 const toldTo = (cs) => (cs.record && cs.record.residue && cs.record.residue.bossesTold) || [];
-/** The title a boss's first called win gives, or null. Pure. */
+/** The title a boss's first win in his hall gives, a called one (Call Out) or a keyed one (Lord Krell), or null. `call`: roomOfHunt. Pure. */
 export const titleOfCall = (call) => Object.keys(TITLES).find((id) => TITLES[id].kills === 1 && TITLES[id].monsters.includes(call.monster)) || null;
 
 function bossReportOff(ctx) {
@@ -54,7 +53,7 @@ export function firstFallOf(ctx) {
     const boss = ((run.tally && run.tally.first_kills) || []).find((id) => MONSTERS[id] && MONSTERS[id].boss && !told.has(id));
     return boss ? { boss, called: false, over: run.ended, last: (groundOfHunt(run.hunt) || {}).rooms === true, run } : null;
   }
-  const call = run.reason === 'boss_felled' ? callOfHunt(run.hunt) : null, title = call && !told.has(call.monster) ? titleOfCall(call) : null;
+  const call = run.reason === 'boss_felled' ? roomOfHunt(run.hunt) : null, title = call && !told.has(call.monster) ? titleOfCall(call) : null;
   if (!title) return null;
   /* a series wins more than once before it ends (the server's own count of it) */
   const all = titlesOf(ctx.character), row = all && all.rows.find((r) => r.id === title), won = Math.max(1, (run.call && run.call.won) || 1);
@@ -116,7 +115,12 @@ export function createBossMoment({ host, open }) {
       if (up && (!el || el.hidden) && (up.over ? bossHoldLeft(cs, Date.now()) > 0 : bossFought(cs) || justFell(ctx, up.boss))) return;   // the save can come before his fall, and his loot's, is on screen
       if (up && !CARD.body) { CARD.load(); if (CARD.failed() && held) close(ctx); return; }
       if (!up) { if (el) el.hidden = true; noteBossCard(cs, false); return; }
-      if (!el) { el = CARD.body.buildCard(ctx.doc, ctx.glyphs); host.appendChild(el); el.addEventListener('click', (e) => { if (up && CARD.body.pressCard(ctx, up, e)) close(ctx); else this.tick(ctx); }); }
+      if (!el) { el = CARD.body.buildCard(ctx.doc, ctx.glyphs); host.appendChild(el); el.addEventListener('click', (e) => { if (up && CARD.body.pressCard(ctx, up, e)) close(ctx); else this.tick(ctx); });
+        /* Escape closes the card, with no window over it and nothing being typed (it opened Settings behind the card) */
+        ctx.doc.addEventListener('keydown', (e) => {
+          if (e.key !== 'Escape' || e.defaultPrevented || !up || !el.isConnected || el.hidden || /^(INPUT|TEXTAREA)$/.test(e.target.tagName || '') || [...ctx.doc.querySelectorAll('.hs-win:not(.is-home):not(.is-leaving)')].some((w) => w.getClientRects().length)) return;
+          e.preventDefault(); e.stopPropagation(); close(ctx);
+        }, true); }
       if (el.hidden || told !== up.boss) { told = up.boss; shown = 0; last = performance.now(); CARD.body.raiseCard(el); globalThis.dispatchEvent?.(new CustomEvent(SOUND_CUE, { detail: { find: 'victory' } })); }
       el.hidden = false; noteBossCard(cs, true);
       CARD.body.patchCard(el, ctx, up);

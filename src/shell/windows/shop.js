@@ -37,6 +37,8 @@
 // in place of the last answer (breaker BR3 2026-11-29: "Paid 1,500 gp." stood
 // over a press that bought nothing).
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/quests.js';
+import { owedOf } from '../../session/quest-sections.js';
 import { shopOf, bagOf, rulesOf, goldOf } from '../../session/item-sections.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { whole, gold, listWords } from '../../render/format.js';
@@ -196,7 +198,7 @@ function patchBuy(root, st, ctx) {
   patchGoals(root, st, ctx);
   /* The server's offers as the session reads them: gear and tools (item-sections.js shopOf drops any other kind),
      each kind under its own heading, in the server's order. */
-  const offers = st.shop ? st.shop.offers : [];
+  const offers = st.shop ? st.shop.offers : [], owed = new Set(owedOf(st.cs).map((r) => r.id));   // a finished quest gives it: the row says so
   for (const [kind] of BUY_GROUPS) {
     const mine = shelfFor(st.cs, offers.filter((o) => o.kind === kind));
     for (const el of root.querySelectorAll('.hw-buy-head[data-kind="' + kind + '"], .hw-buy-note[data-kind="' + kind + '"]')) cls(el, 'is-on', mine.length > 0);
@@ -212,7 +214,7 @@ function patchBuy(root, st, ctx) {
         /* "0 in the bag" is said only when it is not 0 (first-30 play 2026-11-12: it wrapped every new hero's row to three lines) */
         const held = st.qty.get(o.item) || 0;
         /* what this hero cannot wear yet, on the row: buying it is still allowed */
-        const mine = rowNeed(st.cs, o.item);
+        const mine = rowNeed(st.cs, o.item) || (owed.has(o.item) ? t('quests.waits') : '');
         text(li.querySelector('small'), t('town.each', { price: gold(o.price), whole: held ? t('town.in_the_bag', { held: whole(held) }) : '', does: does ? ', ' + does : '', need: need ? ', ' + need : '', mine: !need && mine ? ', ' + mine : '', gold: short ? t('town.need_more_2', { short: gold(short) }) : '' }));
         prop(li.querySelector('select'), 'value', String(n));
         const b = li.querySelector('[data-hs-act="buy"]');

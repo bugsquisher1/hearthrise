@@ -57,7 +57,7 @@ export const GLOSSARY = Object.freeze([
   /* an imbuement, a monster's kind and moving a Trait: three words the Hunts and the bag say that had no page (blind player 2026-12-20) */
   row('imbuement', ['imbuement', 'imbuements', 'imbue'], ['inventory']),
   row('monster_kind', ['swarm', 'swarms', 'brute', 'brutes', 'shooter', 'shooters', 'caster', 'casters', 'stalker', 'stalkers', 'warder', 'warders'], ['hunts']),
-  row('carry_over', ['carry over'], ['inventory'], { sec: 'traits', id: 'carry_over' }),
+  row('carry_over', ['move trait', 'carry over'], ['inventory'], { sec: 'traits', id: 'carry_over' }),
   row('remains', ['remains'], ['hearth', 'inventory']),
   row('storage', ['storage'], ['storage', 'inventory']),
   row('town_work', ['town work', 'work', 'job', 'jobs'], ['skills-trade']),
@@ -66,6 +66,12 @@ export const GLOSSARY = Object.freeze([
   row('slot_order', ['slot', 'slot order'], ['configure-action', 'hunt-prep']),
   row('condition', ['condition', 'conditions'], ['configure-action', 'hunt-prep']),
   row('runes', ['rune', 'runes'], ['configure-action', 'hunt-prep']),
+  /* a player new to these games met the five on the first screens, and no page said what they are (reviewed 2026-12-29) */
+  row('xp', ['xp'], ['character']),
+  row('ability', ['ability', 'abilities'], ['configure-action']),
+  row('mana', ['mana'], ['configure-action', 'character']),
+  row('cooldown', ['cooldown', 'cooldowns'], ['configure-action']),
+  row('roles', ['tank', 'healer'], ['characters', 'hunt-party']),
 ]);
 
 /** The row of `id`, or undefined. */

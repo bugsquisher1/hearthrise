@@ -334,7 +334,7 @@ const NEXT_ACTION = Object.freeze({
   harvest_juice: t('coach.next_harvest_juice'),
   bless_paid: t('coach.next_bless_paid'),
   /* the first Sewer hunt's lessons (lane/teach-first-hunt): what each asks of the player is to hunt on with the party */
-  ...Object.fromEntries(['king_ahead', 'king_down', 'sewer_party', 'sewer_challenge', 'sewer_gear', 'sewer_target', 'sewer_distance', 'sewer_bar', 'sewer_bars', 'sewer_aggro', 'sewer_analyzer', 'sewer_away'].map((id) => [id, t('coach.next_sewer')])),
+  ...Object.fromEntries(['king_ahead', 'sewer_party', 'sewer_challenge', 'sewer_gear', 'sewer_target', 'sewer_distance', 'sewer_bar', 'sewer_bars', 'sewer_aggro', 'sewer_analyzer', 'sewer_away'].map((id) => [id, t('coach.next_sewer')])),
 });
 
 export const HUNT_TUTORIAL = Object.freeze([
@@ -409,8 +409,6 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('king_ahead', t('coach.king_ahead_title'), t('coach.king_ahead_title'),
     'action_bar', READ, { reactive: true, gotIt: true, paced: true, inWindow: t('coach.king_ahead_title'), hooks: ABILITY_HOOKS,
       when: [{ kind: 'in_party' }, { kind: 'in_hunt', hunt: SEWER }, { kind: 'any', of: [{ kind: 'monster_up', monster: KING_ID }, { kind: 'hunt_for', hunt: SEWER, min: 240000 }] }, { kind: 'task_kills_under', task: KING.id, n: 1 }] }),
-  step('king_down', t('coach.king_down_title'), t('coach.king_down_title'),
-    'tally', READ, { reactive: true, gotIt: true, paced: true, when: [{ kind: 'in_party' }, { kind: 'in_hunt', hunt: SEWER }, { kind: 'task_kills', task: KING.id, n: 1 }, { kind: 'task_kills_under', task: KING.id, n: KING.count }] }),
   step('sewer_target', t('coach.sewer_target_title'), t('coach.sewer_target_any'),
     'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: AT_MOMENT({ kind: 'target_changed' }), hooks: ['.hb-pl-row.is-target select'] }),
   step('sewer_distance', t('coach.sewer_distance_title'), t('coach.sewer_distance'),
@@ -1218,7 +1216,6 @@ const SAY = Object.freeze({
     return ready ? { text: t('coach.king_ahead', { skill: ABILITIES[w.spell].n }), textIn: t('coach.king_ahead', { skill: ABILITIES[w.spell].n }), barSlot: w.barSlot }
       : w;
   },
-  king_down: (f) => { const r = f.tally && f.tally.tasks && f.tally.tasks[KING.id]; return r ? { text: t('coach.king_down', { n: r.kills, count: KING.count }) } : null; },
   first_cache: (f) => { const id = f.bag && cacheIn(f.bag); return id ? { text: t(f.huntId ? 'coach.first_cache_hunt' : 'coach.first_cache', { item: name(id), count: CACHE.offers }) } : null; },
   add_skill: (f) => {
     /* THE WEAPON'S OWN RECOVERY (Stand Fast, Reprisal, Endure…), cast with no rune from Level 1: one already on the bar (added now, or a
@@ -1226,9 +1223,9 @@ const SAY = Object.freeze({
     const heals = (s) => on(s) && s.type === 'ability' && !!ABILITIES[s.id] && (ABILITIES[s.id].lane === 'heal' || ABILITIES[s.id].type === 'recovery');
     const m = ABILITIES[moveOf(f.discipline, 'mend')];
     if (!m || !Array.isArray(f.slots) || f.slots.some(heals)) return null;
-    const pct = m.whenBelowPct || (m.trigger || []).find((c) => c.metric === 'self_hp_pct').value;
+    const pct = m.whenBelowPct || (m.trigger || []).find((c) => c.metric === 'self_hp_pct')?.value;   // none on Gather In and Called Home: no card, as for a wand (a Chain Scythe's page threw on every redraw)
     const gap = f.slots.findIndex((x) => !x), free = gap >= 0 ? gap : f.slots.length < BAR_SLOTS ? f.slots.length : -1;
-    return free < 0 ? null : { text: t('coach.add_skill', { slot: spot(f, free), skill: m.n }), textIn: t('coach.add_skill_in', { skill: m.n, pct }), barSlot: free };
+    return free < 0 || !pct ? null : { text: t('coach.add_skill', { slot: spot(f, free), skill: m.n }), textIn: t('coach.add_skill_in', { skill: m.n, pct }), barSlot: free };
   },
   recruit_town: (f) => (f.recruits && f.recruits.ready === true ? { text: t('coach.recruit_town', { count: f.recruits.count }), textIn: t('coach.recruit_town_in') } : null),
   spell_runes: (f) => {

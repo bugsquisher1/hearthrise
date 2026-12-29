@@ -29,6 +29,7 @@ export const TALLY = {
   day_resets: 'Reinicia em {left}',
   head_mine_count: '{held} de {max}',
   head_board: 'Quadro de Tarefas',
+  get_swap: 'Se um herói já usa algo igual ou melhor nesse espaço, ele recebe outro item.',
   get: 'Recompensa por Herói: {gold} e {pick}',
   get_party: { one: 'Total do Grupo: {gold} e {n} item', other: 'Total do Grupo: {gold} e {n} itens' },
   pay_each: '{gold} por Herói',

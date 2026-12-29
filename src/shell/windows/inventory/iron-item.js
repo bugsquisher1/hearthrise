@@ -7,6 +7,9 @@
 //   [ its Trait or Signature                            ]
 //   [ Equipment Comparison: one row a hero, one verdict ]   "Compare All Stats" turns the rows into the whole table in the same place.
 //   [ Equip on … | Sell, List on Market, Deposit, …     ]   A question takes the presses' own place.
+//   A Rare speaks for one hero (Tyler 2026-12-28, "Yes, all three screens"): the one it does most for, else the viewed one. Then what its Trait
+//   does with the name beside it, the Other Heroes, and Equip over Sell, Rework and More. Rarity Bonus, Shop Value and every attribute stand under
+//   "Compare All Stats".
 //
 //   itemHtml()                    the window's frame (hidden by its sheet until something is picked)
 //   patchItem(root, st, ctx)      fills it from the server's sections: item-facts.js (what is open, its facts), item-verdicts.js (the heroes)
@@ -26,7 +29,7 @@ import { attr, cls, markup, text } from '../../../render/paint.js';
 import { whole, gold, shortTime, MINUS } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
-import { temperStepsOf, imbuesOf, nameOf } from '../../../session/item-sections.js';
+import { temperStepsOf, imbuesOf, nameOf, equipmentOf } from '../../../session/item-sections.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { barAbilities } from '../../../session/hunt-sections.js';
 import { itemIconHtml, itemName, glyphSvg } from '../../widgets/bits.js';
@@ -36,6 +39,7 @@ import { placeLink, patchParts } from '../../goto.js';
 import { pairAttrs, pairBtn } from '../../pair-view.js';
 import { traitAttr, traitAttrs } from '../../trait-tip.js';
 import { itemOf, ammoDamage } from '../../item-verdicts.js';
+import { worksOn } from './works-on.js';
 import { stackHit, hitWords as clashWords, stackBrief, stackNames } from '../../trait-stack.js';
 import { hitsAfter, changePct } from '../../hit-swap.js';
 import { shownLevel, plusOf, levelStep } from '../../iron-stats.js';
@@ -43,12 +47,13 @@ import { standingOf } from '../../item-standing.js';
 import { placeItem, seatItem, tellHud } from './item-place.js';
 import { bothWays, statTip } from '../../stat-names.js';
 import { perkFacts } from '../../supply-says.js';
-import { subjectOf, settleNext, typeWords, skillWord, statsOf, statName, statText, effectsOf, isWorn, heroRows, roleWords } from './item-facts.js';
-import { actsHtml } from './item-presses.js';
+import { subjectOf, settleNext, typeWords, skillWord, statsOf, statName, statText, effectsOf, isWorn, heroRows, roleWords, wornName } from './item-facts.js';
+import { actsHtml, bestOf } from './item-presses.js';
 import { madeRows } from '../../made-better.js';
 import { demandOf, pieceDemandOf, demandWords } from '../../market-demand.js';
 import { partTypeOf } from './mold-door.js';
 import { outHunting } from '../../training-words.js';
+import { roleName } from '../../role-name.js';
 
 /** The rarity gem's class for a socket of item `id`: its own Traits' (item-standing.js), '' for plain gear, so purple means two Traits and never a tier. */
 export const gemOf = (id) => { const s = standingOf(id); return s ? ' ' + pieceGem({ rarity: s }) : ''; };
@@ -65,7 +70,8 @@ export function itemHtml() {
 const sec = (title, side = '') => '<div class="it-sec">' + IK.sec(title) + (side ? '<span class="it-side">' + side + '</span>' : '') + '</div>';
 
 /* ── the head: the picture, the name, what it is, and the numbers asked for first ── */
-export function headHtml(st, ctx, sub, price, sold) {
+/* `lean`: a Rare's own window, which keeps its Rarity Bonus and Shop Value for Compare All Stats (the Sell press says the sum) */
+export function headHtml(st, ctx, sub, price, sold, lean = false) {
   const { id, piece } = sub, it = ITEMS[id] || {}, locked = piece ? piece.locked : !!(st.rules && st.rules.locked.has(id)), out = [];
   const small = (act, glyph, label, on, off) => '<button type="button" class="hh-tool is-link it-small' + (on ? ' is-lit' : '') + '" data-hs-act="' + act + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"' + (off ? ' disabled' : '') + '>'
     + glyphSvg(ctx.glyphs, glyph) + '</button>';
@@ -76,10 +82,11 @@ export function headHtml(st, ctx, sub, price, sold) {
     out.push(IK.row(!it.reqSkill || it.reqSkill === 'level' ? t('details.need_level') : t('details.need_skill', { skill: skillWord(it.reqSkill) }), whole(it.reqLv), { tone: short ? 'loss' : 'gain' }));
   }
   /* a line of its own: in half a narrow window its two words stood on two (audit 89) */
-  if (piece && plusOf(id, piece)) out.push(IK.row(t('item.rarity_bonus'), t('item.rarity_bonus_of', { n: plusOf(id, piece) }), { sub: true, cls: 'is-wide' }));
+  if (!lean && piece && plusOf(id, piece)) out.push(IK.row(t('item.rarity_bonus'), t('item.rarity_bonus_of', { n: plusOf(id, piece) }), { sub: true, cls: 'is-wide' }));
   if (sub.qty > 1) out.push(IK.row(t('details.quantity'), whole(sub.qty)));
   /* `sold`: the Sell press under it says this sum, so a very short screen keeps the row for the heroes */
-  if (price !== null && !(sold && sub.qty === 1)) out.push(IK.row(t('details.shop_value'), gold(price), { tone: 'gold' }));
+  if (lean) { /* the Sell press says it */ }
+  else if (price !== null && !(sold && sub.qty === 1)) out.push(IK.row(t('details.shop_value'), gold(price), { tone: 'gold' }));
   else if (price === null && !sub.slot && st.shop) out.push(IK.row(t('details.shop_value'), t('details.no_value')));
   if (price !== null && sub.qty > 1 && !sold) out.push(IK.row(t('details.stack_value'), gold(price * sub.qty), { tone: 'gold' }));
   /* another player's Wanted beside what the Shop pays, so the Sell press is never the only price here (Tyler 2026-12-26) */
@@ -96,27 +103,29 @@ export function headHtml(st, ctx, sub, price, sold) {
 /* ── what it gives: attributes against what is worn there, its Traits; a stack that is no gear, its effect ── */
 /* Traits of one kind count once on a hero, a party's once in the party (../../trait-stack.js): red with what takes its place on this hero, else the first
    names, every one of them under the pointer */
-function stackHtml(tr, item, mine, rows) {
-  const hit = stackHit(tr.id, item, mine, rows), brief = hit ? '' : stackBrief(tr.id);
+function stackHtml(tr, item, mine, rows, lean) {
+  const hit = stackHit(tr.id, item, mine, rows), brief = hit || lean ? '' : stackBrief(tr.id);
   return hit ? IK.row(t('details.no_stack'), clashWords(hit), { tone: 'loss', cls: 'it-needs', attrs: traitAttrs([hit]) })
     : brief ? IK.row(t('details.no_stack'), brief, { sub: true, cls: 'it-needs it-mates', attrs: { title: stackNames(tr.id) } }) : '';
 }
-function traitsHtml(st, id, piece, mine, rows) {
-  const hero = { equipment: st.eq, bar: barAbilities(st.cs) }, sig = signatureRuleOf(id, piece, hero), item = itemOf(piece || id), list = traitRules(piece || id), perks = Object.entries((ITEMS[id] || {}).jewelPerks || {}).filter(([p]) => JEWEL_PERKS[p]);
+const worksHtml = (cs, id) => { const w = worksOn(cs, id); return w ? IK.row(t('details.works_on'), w, { cls: 'it-needs' }) : ''; };
+function traitsHtml(st, id, piece, mine, rows, lean = false) {
+  const cs = lean && mine ? mine.hero.cs : st.cs, hero = { equipment: cs === st.cs ? st.eq : equipmentOf(cs) || {}, bar: barAbilities(cs) }, sig = signatureRuleOf(id, piece, hero), item = itemOf(piece || id), list = traitRules(piece || id), perks = Object.entries((ITEMS[id] || {}).jewelPerks || {}).filter(([p]) => JEWEL_PERKS[p]);
   /* a Trait's name on its own line in the piece's rarity, its effect under it (the owner's Rare rule); a perk's name, then a row a fact */
   const line = (head, words, c = 'is-named' + (piece ? ' ' + pieceGem(piece) : '')) => '<p class="it-trait ' + c + '">' + (head ? '<b>' + esc(head) + '</b> ' : '') + esc(words) + '</p>';
   /* the ability a Signature's rule starts from, red when the viewed hero can't play it: the hover card's own reading, so the two never differ */
   const need = sig ? signatureNeedOf(id, piece, hero) : null;
   const html = (sig ? sec(t('details.signature'), esc(t('details.signature_one'))) + line('', sig) : '')
     + (need ? IK.row(t('item.sig_needs'), need.text, { tone: need.short ? 'loss' : '', cls: 'it-needs' }) : '')
-    + (list.length ? sec(t(list.length > 1 ? 'details.traits' : 'details.trait')) + list.map((x, i) => line(x.head, x.text) + stackHtml(item.traits[i], item, mine, rows)).join('') : '')
+    + (lean ? list.map((x, i) => sec(t('details.trait'), '<b class="it-by ' + pieceGem(piece) + '"' + (stackNames(item.traits[i].id) ? ' title="' + esc(t('details.no_stack') + ': ' + stackNames(item.traits[i].id)) + '"' : '') + '>' + esc(x.head) + '</b>') + line('', x.text, 'is-effect') + worksHtml(cs, item.traits[i].id) + stackHtml(item.traits[i], item, mine, rows, true)).join('')
+      : list.length ? sec(t(list.length > 1 ? 'details.traits' : 'details.trait')) + list.map((x, i) => line(x.head, x.text) + worksHtml(cs, item.traits[i].id) + stackHtml(item.traits[i], item, mine, rows)).join('') : '')
     + (perks.length ? sec(t('panes.perks')) + perks.map(([p, pm]) => line(JEWEL_PERKS[p].name, '', 'is-named is-perk') + perkRows(p, pm).map(([k, v]) => IK.row(k, v)).join('')).join('') : '');
   return html && '<div class="it-traits">' + html + '</div>';   // before Attributes on a very short screen (iron-inventory.css; audit 89: the effect lay under the presses)
 }
 const tone = (v) => (v > 0 ? 'is-gain' : v < 0 ? 'is-loss' : 'is-even');
 const hitWords = (h, gap = ' ') => esc(whole(h.basic[0]) + '–' + whole(h.basic[1])) + gap + '<i class="it-dx ' + tone(h.basicPm) + '">(' + changePct(h.basicPm) + ')</i>';
 const HALF_ROW = 24, HOLE = '\u0001';
-function factsHtml(st, sub, mine, rowsOf = []) {
+function factsHtml(st, sub, mine, rowsOf = [], lean = false) {
   const { id, piece, slot } = sub, it = ITEMS[id] || {};
   if (!isWorn(id)) {
     const type = partTypeOf(id), rows = effectsOf(id, true).concat(type ? [[t('item.part_type'), type]] : []), words = flavourOf(id), [head, ...does] = perkFacts(id);
@@ -134,6 +143,7 @@ function factsHtml(st, sub, mine, rowsOf = []) {
   if (ammo) rows.push(IK.row(statName('damage'), ammoDamage(id) ? statText('damage', ammoDamage(id)) : '0%'), ...perkFacts(id).map(([k, v]) => IK.row(k, v)));
   /* what the viewed hero's hits become with it on: the least and most of a basic attack, or what a Healer's heals gain */
   const hits = slot || !mine ? null : hitsAfter(mine, itemOf(piece || id));
+  const attrs = rows.length;   // the rows from here on are what the item does to the hits
   if (hits && mine.role === 'healer' && hits.healsPm) rows.push(IK.row(t('details.hits_heals'), changePct(hits.healsPm), { tone: hits.healsPm > 0 ? 'gain' : 'loss' }));
   else if (hits && (hits.basicPm || hits.hitPm)) rows.push(IK.row(t('details.hits_basic'), hitWords(hits), { html: true }));
   /* a first helmet, legs or boots: what filling the slot adds on the two starting grounds (src/data/amount.js firstBonus), said at their Levels while it is empty */
@@ -154,7 +164,19 @@ function factsHtml(st, sub, mine, rowsOf = []) {
   const side = ammo ? '' : slot ? esc(t('details.worn_by', { hero: nameOf(st.cs) || '' }))
     : worn ? esc(t('details.versus', { item: HOLE })).replace(HOLE, () => '<b>' + esc(worn.piece ? pieceName({ base: worn.id, signature: worn.signature }) : itemName(worn.id)) + '</b>')
       : mine && mine.slot ? esc(t('details.versus_empty')) : '';
+  if (lean) return forHtml(mine, rows, attrs, it.slot === 'weapon', piece.id) + traitsHtml(st, id, piece, mine, rowsOf, true) + (piece.forgedBy ? IK.row(t('item.forged_by'), piece.forgedBy) : '');
   return (rows.length ? sec(t('details.attributes'), side) + '<div class="it-two">' + rows.join('') + '</div>' : '') + traitsHtml(st, id, piece, mine, rowsOf) + (piece && piece.forgedBy ? IK.row(t('item.forged_by'), piece.forgedBy) : '');
+}
+
+/* A Rare for the one hero it speaks for: `rows` from factsHtml, its hits from `hit` on. A weapon that is plainly better says the hits alone; anything else
+   says every attribute, so nothing given up is hidden. Then what it takes off that hero, and the Traits and offhand lost with it */
+function forHtml(r, rows, hit, weapon, x) {
+  const better = r.verdict === 'best' || r.verdict === 'upgrade', out = weapon && better && rows.length > hit ? rows.slice(hit) : rows.slice(), lost = r.lost.filter((y) => y.used);
+  if (r.slot && r.verdict !== 'worn') out.push(IK.row(t('details.replaces'), r.worn ? wornName(r.worn) : t('details.empty_slot')));
+  if (lost.length) out.push(IK.row(t('details.lost'), lost.map((y) => (y.signature ? t('details.signature') : traitRules({ base: '', traits: [y] })[0].head)).join(', '), { tone: 'loss', cls: 'is-wide', attrs: traitAttrs(lost) }));
+  if (r.freed || r.off) out.push(IK.row(t('details.removes_k'), r.off ? itemName(r.off.id) : t('satchel.offhand'), { tone: 'loss' }));
+  if (r.role && r.verdict === 'build') out.push(IK.row(t('details.why_role'), roleName(r.role)));
+  return sec(t('details.for_hero', { hero: r.hero.name }), chip(r, x)) + '<div class="it-two">' + out.join('') + '</div>';
 }
 
 /* ── the heroes: one row each, or the whole table ── */
@@ -217,11 +239,20 @@ function tableHtml(rows, me, item, x) {
 }
 const same = (a, b) => (a.signature || null) === (b.signature || null) && a.id === b.id && a.rank === b.rank;
 
-function heroesHtml(st, rows, wide, slim, short, item, x) {
+/* a Rare's Other Heroes: a row each, and one row for all it would make another build of */
+function othersHtml(st, rows, lead, row, more) {
+  const rest = rows.filter((r) => r !== lead), build = rest.filter((r) => r.verdict === 'build'), weapon = build.length && build[0].slot === 'weapon';
+  if (!rest.length) return more && '<p class="it-solo">' + more + '</p>';
+  return sec(t('details.others'), more) + '<ul class="it-rows">' + rest.filter((r) => r.verdict !== 'build').map(row).join('')
+    + (build.length ? '<li class="is-many"><b class="it-hero">' + esc(build.map((r) => r.hero.name).join(', ')) + '</b><span>' + esc(t(weapon ? 'details.other_weapon' : 'details.verdict_build')) + '</span></li>' : '') + '</ul>';
+}
+function heroesHtml(st, rows, wide, slim, short, item, x, lead) {
   const can = rows.some((r) => r.verdict !== 'cannot') && rows[0].slot !== 'ammo';
   const more = can ? '<button type="button" class="hh-tool is-link it-more" data-hs-act="it-wide" aria-pressed="' + wide + '">' + esc(t(wide ? 'details.compare_less' : 'details.compare_all')) + '</button>' : '';
+  const row = (r) => '<li' + (r.hero.slot === st.cs.slot ? ' class="is-me"' : '') + '><b class="it-hero">' + esc(r.hero.name) + '</b><span class="it-chg">' + rowHtml(r, slim ? 2 : 3, short ? 1 : 2) + '</span>' + chip(r, x) + '</li>';
+  if (lead && !(wide && can)) return othersHtml(st, rows, lead, row, more);
   return sec(t('details.compare'), more) + (wide && can ? tableHtml(rows, st.cs.slot, item, x)
-    : '<ul class="it-rows">' + rows.map((r) => '<li' + (r.hero.slot === st.cs.slot ? ' class="is-me"' : '') + '><b class="it-hero">' + esc(r.hero.name) + '</b><span class="it-chg">' + rowHtml(r, slim ? 2 : 3, short ? 1 : 2) + '</span>' + chip(r, x) + '</li>').join('') + '</ul>');
+    : '<ul class="it-rows">' + rows.map(row).join('') + '</ul>');
 }
 
 /* ── the window ── */
@@ -237,15 +268,16 @@ export function patchItem(root, st, ctx) {
   const lv = levelOf(st.cs), at = placeItem(root, pane, ctx, true);
   const s = Object.assign({}, st, { level: lv ? lv.level : null, away: outHunting(st.cs) });
   sub.itemLevel = gear && ITEMS[sub.id].slot !== 'ammo' ? itemLevel(sub, s) : null;
-  sub.unmet = mine && mine.need;
-  sub.levels = mine ? mine.levels : 0;
+  const lead = sub.piece && !sub.slot && gear ? bestOf(rows) || mine : null, who = lead || mine;   // the hero a Rare speaks for
+  sub.unmet = who && who.need;
+  sub.levels = who ? who.levels : 0;
   const price = sub.piece ? sub.piece.sell : st.shop && st.shop.bids.has(sub.id) ? st.shop.bids.get(sub.id) : null;
   const wide = !!sc.wide && gear && rows.some((r) => r.verdict !== 'cannot') && rows[0].slot !== 'ammo';
-  markup(pane.querySelector('.it-head'), headHtml(s, ctx, sub, price, at.tiny && !wide && !sub.slot));
+  markup(pane.querySelector('.it-head'), headHtml(s, ctx, sub, price, at.tiny && !wide && !sub.slot, !!lead && !wide));
   /* the whole table takes the place of the attributes and Traits it repeats */
-  markup(pane.querySelector('.it-facts'), wide && !sc.ask ? '' : factsHtml(s, sub, mine, rows));
+  markup(pane.querySelector('.it-facts'), wide && !sc.ask ? '' : factsHtml(s, sub, who, rows, !!lead));
   /* a question takes the comparison's place, so the window neither grows nor scrolls for it */
-  markup(pane.querySelector('.it-heroes'), rows.length && !sc.ask ? heroesHtml(st, rows, wide, at.slim, at.short, itemOf(sub.piece || sub.id), sub.piece ? sub.piece.id : sub.id) + (sub.piece ? '' : madeRows(rows.map((r) => r.hero.cs), sub.id).map(([k, v]) => IK.row(k, v, { tone: 'gain', cls: 'is-wide it-made' })).join('')) : '');
+  markup(pane.querySelector('.it-heroes'), rows.length && !sc.ask ? heroesHtml(st, rows, wide, at.slim, at.short, itemOf(sub.piece || sub.id), sub.piece ? sub.piece.id : sub.id, lead) + (sub.piece ? '' : madeRows(rows.map((r) => r.hero.cs), sub.id).map(([k, v]) => IK.row(k, v, { tone: 'gain', cls: 'is-wide it-made' })).join('')) : '');
   markup(pane.querySelector('.it-acts'), actsHtml(s, ctx, sub, { rows, mine, price, slim: at.slim, brief: wide && at.short, short: at.short, tiny: at.tiny }));
   const said = sc.msg && (sc.msgAt === 'item' || sc.msgAt === 'pick:' + sub.id);
   text(pane.querySelector('.hw-pick-why'), said ? sc.msg : '');

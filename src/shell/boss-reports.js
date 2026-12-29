@@ -118,7 +118,8 @@ export function createBossMoment({ host, open }) {
       if (!el) { el = CARD.body.buildCard(ctx.doc, ctx.glyphs); host.appendChild(el); el.addEventListener('click', (e) => { if (up && CARD.body.pressCard(ctx, up, e)) close(ctx); else this.tick(ctx); });
         /* Escape closes the card, with no window over it and nothing being typed (it opened Settings behind the card) */
         ctx.doc.addEventListener('keydown', (e) => {
-          if (e.key !== 'Escape' || e.defaultPrevented || !up || !el.isConnected || el.hidden || /^(INPUT|TEXTAREA)$/.test(e.target.tagName || '') || [...ctx.doc.querySelectorAll('.hs-win:not(.is-home):not(.is-leaving)')].some((w) => w.getClientRects().length)) return;
+          const esc = e.key === 'Escape';
+          if (!esc || e.defaultPrevented || !up || !el.isConnected || el.hidden || /^(INPUT|TEXTAREA)$/.test(e.target.tagName || '') || [...ctx.doc.querySelectorAll('.hs-win:not(.is-home):not(.is-leaving)')].some((w) => w.getClientRects().length)) return;
           e.preventDefault(); e.stopPropagation(); close(ctx);
         }, true); }
       if (el.hidden || told !== up.boss) { told = up.boss; shown = 0; last = performance.now(); CARD.body.raiseCard(el); globalThis.dispatchEvent?.(new CustomEvent(SOUND_CUE, { detail: { find: 'victory' } })); }

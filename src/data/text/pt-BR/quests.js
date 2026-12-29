@@ -91,6 +91,8 @@ export const QUESTS = {
   one_rare: 'Um item Raro tem um Traço, um bônus que o equipamento comum não tem. O Relatório da Caçada mostra os itens Raros encontrados em cada caçada. Equipe um deles.',
   one_rare_in: 'Role até Tarefas na Cidade e pressione Equipar.',
   rare_back: 'O grupo encontrou itens Raros. Pressione Sair da Caçada para voltar à cidade e equipá-los.',
+  armor_t: 'Armadura para Equipar',
+  armor_back: 'O grupo tem na bolsa armaduras para espaços de equipamento vazios. Pressione Sair da Caçada para voltar à cidade e equipá-las.',
   one_bestiary_t: 'Conheça o Inimigo',
   one_bestiary_g: 'Abra o Bestiário',
   one_bestiary: 'O Bestiário, no Livro, mostra o que cada monstro deixa cair e a força dos golpes dele. Abra o Bestiário.',

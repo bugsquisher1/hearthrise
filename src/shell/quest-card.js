@@ -20,7 +20,7 @@ import { LAUNCHER_GROUPS, SHELL_WINDOWS } from '../data/shell-windows.js';
 import { currentQuest, paysOf, questsOf } from '../session/quest-sections.js';
 import { freePiecesOf, unopenedOf } from '../session/piece-sections.js';
 import { pointsLeft, talentsOf } from '../session/talent-sections.js';
-import { nameOf } from '../session/item-sections.js';
+import { equipmentOf, nameOf } from '../session/item-sections.js';
 import { claimQuest } from '../session/quest-intents.js';
 import { bossCardOld, bossEnding } from '../session/boss-hold.js';
 import { ITEMS } from '../data/items.js';
@@ -34,6 +34,7 @@ import { phoneLook } from '../render/phone-look.js';
 import { t } from '../render/player-text.js';
 import { whole } from '../render/format.js';
 import { escapeHtml as esc } from '../utils/dom.js';
+import { huntPendingSlots } from './gear-gate.js';
 import { runIntent } from './intent-words.js';
 import { equipUpgrades, upgradeOf } from './widgets/upgrade-line.js';
 import { CFG, inWin, topOf } from './step-cards.js';
@@ -160,6 +161,14 @@ function rareLeads(ctx, quests, o) {
   const q = quests.open.find((x) => x.id === 'rare');
   return q && (q.done || unopenedOf(ctx.character).length || freePiecesOf(ctx.character).length) ? q : null;
 }
+/* ...or armor for a slot a hero has empty: a hunt puts nothing on by itself, and heroes came back from 9 hours with bare heads and legs and 20 helmets in the bag
+   (reviewed 2026-12-29, rounds 10 to 12). The same way home and the same row; it pays nothing of its own, so it shows no reward */
+const ARMOR = Object.freeze(['helmet', 'body', 'pants', 'boots', 'gloves', 'belt', 'cape']);
+function bareLeads(ctx, quests, o) {
+  if (quests.step || o.followed || !o.tips || !quests.open.some((x) => x.id === 'rare') || !FIRST_STEPS.every((s) => quests.claimed.has(s.id))) return null;
+  const bare = ctx.peers().some((p) => equipmentOf(p) && upgradeOf(p, {}).picks.some((k) => !k.replaces && ARMOR.includes(k.slot) && !huntPendingSlots(p).includes(k.slot)));   // one on its way needs no walk home
+  return bare ? { ...quests.open.find((x) => x.id === 'rare'), done: false, gives: null, bare: true } : null;
+}
 const callsHome = (ctx, h) => !seatedWithFriend(ctx.character) && !bossUp(h) && ((!!h.huntFromMs && (serverNowOf(ctx.character) ?? Date.now()) - h.huntFromMs > LONG_MS)
   || (h.huntId === SEWER && ctx.peers().every((p) => (levelOf(p) || { level: 0 }).level > SEWER_TOP)));
 
@@ -188,6 +197,7 @@ function cardNow(ctx, quests, o, usual) {
   }
   const top = topOf(ctx.wm), def = q && QUEST_BY_ID[q.id];
   if (out && lead && q === lead) return !top && callsHome(ctx, h) ? { ...base(q), id: 'quest_home', text: t('quests.rare_back'), rings: LEAVE } : usual();
+  if (out && !q && !top && callsHome(ctx, h) && bareLeads(ctx, quests, o)) return { ...base(bareLeads(ctx, quests, o)), id: 'quest_home', title: t('quests.armor_t'), text: t('quests.armor_back'), rings: LEAVE };
   if (out) {
     if (q && def.visit && q.id === o.followed) { if (q.done && top === def.win) return claimCard(q, top); if (!top) return openCard(ctx, q, top, o.stand); }   // a place to see is seen from a hunt too
     /* the lesson hunt may start a step early, with the second ability still to pick or its Claim waiting in town: the way home comes all the same
@@ -206,6 +216,7 @@ function cardNow(ctx, quests, o, usual) {
   if (top === REPORT && !uiIron(ctx.doc) && (quests.step === 1 || (def && def.first && q.done && o.tips))) return { ...claimCard(q, top), claim: false, part: 'shut', text: t('quests.shut'), rings: [inWin(REPORT, '[data-hs-close]')] };   // a phone's report covers the Claim
   /* a phone's report keeps its Equip row under the fold: the card stands beside the report and rings it (played 2026-12-29) */
   if (top === REPORT && lead && !lead.done && !uiIron(ctx.doc)) return { ...openCard(ctx, lead, top, o.stand), beside: true };
+  if (top === REPORT && !q && !uiIron(ctx.doc)) { const bare = bareLeads(ctx, quests, o); if (bare) return { ...openCard(ctx, bare, top, o.stand), title: t('quests.armor_t'), beside: true }; }
   if (top === REPORT) return isFirst(cs) && o.tips && uiIron(ctx.doc) ? o.stand(ctx, { id: 'talent_point', title: '', text: '', anchor: 'talents', done: null, quest: { id: 'home' } }) : null;
   /* tips put away: only a quest followed from the list speaks */
   if (!q || (!o.tips && q.id !== o.followed)) return null;

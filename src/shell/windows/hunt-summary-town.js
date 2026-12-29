@@ -3,6 +3,8 @@
 //
 // Split from windows/hunt-summary.js (client-module-size MS-1) when the report learned to open before the bags are weighed (2026-12-27).
 // ═══════════════════════════════════════════════════════════
+import '../../data/text/late/quests.js';
+import { t } from '../../render/player-text.js';
 import { gearRead } from '../gear-use.js';
 import { townStepsOf } from '../back-in-town.js';
 import { crewOf, companyRows } from '../company-chores.js';
@@ -16,7 +18,7 @@ export const didOf = (sc, id) => { let d = sc.did.get(id); if (!d) { d = new Map
 const soldOf = (sc, id, slot) => (sc.sold.id === id && Array.isArray(sc.sold.bySlot[slot]) ? sc.sold.bySlot[slot] : []);
 /* One hero's own rows, and the card's: this hero's with every other hero of the account home from its party folded in (QA pass 18 P1-1:
    the card offered only the leader's Equip and Sell while a recruit's bag filled; ../back-in-town.js companyTown). */
-export const ownTown = (ctx, h, sc, id, spent) => townStepsOf(h, didOf(sc, id), soldOf(sc, id, h.slot), id, spent, ctx.peers());
+export const ownTown = (ctx, h, sc, id, spent) => townStepsOf(h, didOf(sc, id), soldOf(sc, id, h.slot), id, spent, ctx.peers(), (q) => t('quests.one_' + q + '_t'));
 export const townOf = (ctx, cs, sc, id) => companyRows([cs, ...crewOf(ctx.peers(), cs)], (h, spent) => ownTown(ctx, h, sc, id, spent));
 /* THE REPORT OPENS FIRST, ITS SPARE GEAR IS COUNTED BEHIND IT (2026-12-27): weighing every hero's bag was over half of what held the page as the report opened. So a
    card's first paint under ?ui=iron leaves the town rows and the loot's marks out (`waits`), then a hero is weighed a task (each answer is kept: ../loot-for.js, ../upgrade-plan.js) and the card

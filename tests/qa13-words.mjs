@@ -42,6 +42,8 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/farm-body.js': 'a crop and its seed (the seed\'s needs are its own line)',
   'src/shell/windows/inspect.js': 'what another player wears',
   'src/shell/windows/tally.js': 'Tamsin\'s reward',
+  'src/shell/windows/daily.js': 'the Daily Reward\'s gifts, a pick of three and a prize: nothing is bought or worn from there',
+  'src/shell/windows/work-iron/queue.js': 'what a queued job makes: the job was asked for already, and the list of jobs says what each asks',
   'src/shell/windows/hearth-forge.js': 'an item the account owns already, forged for whichever hero wears it: the forging changes no Level it asks, and Item Details says it',
   'src/shell/windows/inventory/mold.js': 'the monster parts a Hearth Mold takes: a part asks nothing of the hero',
   'src/shell/windows/wiki-body.js': 'the Book: no hero\'s',

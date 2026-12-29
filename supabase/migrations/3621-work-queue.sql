@@ -219,7 +219,7 @@ begin
     end loop;
   end if;
   v_done := coalesce(v_done, jsonb_build_object('why', v_why)) || case when v_skip = '[]'::jsonb then '{}'::jsonb else jsonb_build_object('skipped', v_skip) end;
-  update public.trade_job_next set state = case when v_done ? 'why' then 'waited' else 'started' end, done = v_done, at = now() where job_id = p_job;
+  update public.trade_job_next set state = case when v_done ? 'why' then 'waited' else 'started' end, done = v_done, at = now() where job_id = p_job and user_id = v_t.user_id;
   -- none could start: the training this hero has set follows, as after a job with nothing behind it
   if v_done->>'why' in ('none', 'work_cap') then
     select ps.job_then_train into v_skill from public.player_state ps where ps.user_id = v_t.user_id and ps.slot = v_t.slot;
@@ -234,17 +234,17 @@ begin
 end $fn$;
 create or replace function public.hr_job_queue_sweep(p_limit int default 50, p_user uuid default null)
 returns int language plpgsql security definer set search_path = public, pg_catalog as $fn$
-declare v_id uuid; v_n int := 0;
+declare v_t record; v_n int := 0;
 begin
-  for v_id in select n.job_id from public.trade_job_next n where n.state = 'pending' and (p_user is null or n.user_id = p_user)
+  for v_t in select n.job_id, n.user_id from public.trade_job_next n where n.state = 'pending' and (p_user is null or n.user_id = p_user)
                order by n.ended_at limit greatest(1, least(coalesce(p_limit, 50), 500)) loop
     begin
-      if public.hr_job_queue_start(v_id) is not null then v_n := v_n + 1; end if;
+      if public.hr_job_queue_start(v_t.job_id) is not null then v_n := v_n + 1; end if;
     exception when others then
       -- one hero's start can never stop the others': the row stays pending and the next minute tries again
-      raise warning 'hr_job_queue_sweep: % for job %', sqlerrm, v_id;
+      raise warning 'hr_job_queue_sweep: % for job %', sqlerrm, v_t.job_id;
       -- one that raises every time (a banned account, one set to be deleted) is given up after ten minutes, or enough of them would fill the sweep
-      update public.trade_job_next set state = 'waited', done = jsonb_build_object('why', 'failed'), at = now() where job_id = v_id and state = 'pending' and ended_at < now() - interval '10 minutes';
+      update public.trade_job_next set state = 'waited', done = jsonb_build_object('why', 'failed'), at = now() where job_id = v_t.job_id and user_id = v_t.user_id and state = 'pending' and ended_at < now() - interval '10 minutes';
     end;
   end loop;
   return v_n;
@@ -389,11 +389,11 @@ begin
     insert into public.trade_job_queue (user_id, slot, recipe, amount) values (c_u, 0, 'meal_b0', v_out);
     delete from public.trade_job_then where user_id = c_u;
     update public.trade_jobs set started_at = started_at - interval '2 days' where user_id = c_u;
-    update public.trade_job_next set state = 'pending', done = null, ended_at = now() - interval '5 minutes' where job_id = v_job;
+    update public.trade_job_next set state = 'pending', done = null, ended_at = now() - interval '5 minutes' where job_id = v_job and user_id = c_u;
     insert into public.hr_bans (user_id) values (c_u);
     perform public.hr_job_queue_sweep(50, c_u);
     if (select state from public.trade_job_next where job_id = v_job) is distinct from 'pending' then raise exception '3621 §6(f): a start that raised was given up at once: %', (select done from public.trade_job_next where job_id = v_job); end if;
-    update public.trade_job_next set ended_at = now() - interval '11 minutes' where job_id = v_job;
+    update public.trade_job_next set ended_at = now() - interval '11 minutes' where job_id = v_job and user_id = c_u;
     perform public.hr_job_queue_sweep(50, c_u);
     if (select done->>'why' from public.trade_job_next where job_id = v_job and state = 'waited') is distinct from 'failed' or not exists (select 1 from public.trade_job_queue where user_id = c_u) then
       raise exception '3621 §6(f): a start that raises every time is still pending'; end if;

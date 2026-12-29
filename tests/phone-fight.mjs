@@ -755,7 +755,7 @@ const MUTANTS = [
   ['PF-9 Hunt Preparation has no margins', LISTS, '.rdy.is-iron { box-sizing: border-box; padding: 8px 14px; }', '.rdy.is-iron { }'],
   ['PF-9 Hunt Preparation puts four heroes on a line', CSS, '.rdy-four { grid-template-columns: repeat(2, minmax(0, 1fr));', '.rdy-four { grid-template-columns: repeat(4, minmax(0, 1fr));'],
   ['PF-9 Choose a Side keeps its three columns', CSS, '.ti-sides { flex: 0 1 auto; display: flex;', '.ti-sides { flex: 0 1 auto; display: grid;'],
-  ['PF-9 the Farm\'s words run out of their press', CSS, '.ti-acts > button { padding-inline: 4px; white-space: normal;', '.ti-acts > button { padding-inline: 24px; white-space: nowrap;'],
+  ['PF-9 the Farm\'s words run out of their press', CSS, '.ti-acts > button { padding-inline: 4px; white-space: normal;', '.ti-acts > button { padding-inline: 44px; white-space: nowrap;'],
   ['PF-9 the Market\'s tools run off the page', CSS, '.mk-tools { flex-wrap: wrap;', '.mk-tools { flex-wrap: nowrap;'],
   ['PF-9 six Depth figures on one line', CSS, '.hd-read { grid-template-columns: minmax(max-content, 1fr) repeat(2, minmax(0, 1fr));', '.hd-read { row-gap: 6px;'],
   ['PF-9 the window covers the name on the sign-in page', 'src/app/iron/stage.js', 'PLATE_H = 22', 'PLATE_H = -60'],

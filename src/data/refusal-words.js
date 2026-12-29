@@ -735,6 +735,7 @@ export const REFUSAL_WORDS = Object.freeze({
   bank_full: 'Bag full',   // the engine's `bank` is the hero's bag (hr_apply); a move into Storage says Storage (REFUSAL_VERB_WORDS bank_move)
   chest_full: 'Chest full',
   storage_full: 'Storage full',
+  queue_full: 'Work queue full',
   insufficient_bank: 'Not enough in Storage',
   /* The loot plan and Dispatch loot (2027-01-23-loot-dispatch.sql). */
   nothing_to_dispatch: 'No Deposit or Sell rules set',

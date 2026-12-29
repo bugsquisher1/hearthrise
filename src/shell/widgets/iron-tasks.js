@@ -144,7 +144,7 @@ function suggestionsOf(ctx, cs, sc) {
     out.push({ id: 'recruit', title: t('tasks.recruit'), words: t('tasks.recruit_n', { count: offer.slots.length }), verb: t('tasks.recruit_go'), item: null, art: ART.recruit, glyph: null, step: { id: 'recruit', place: { kind: 'recruits' } } });
   }
   const did = new Map(), peers = ctx.peers(), b = blessingsOf(cs);   // nothing pressed here stays as a Done row: a finished action leaves the list
-  const crew = crewOf(peers, cs), town = companyRows([cs, ...crew], (h, spent) => townStepsOf(h, did, [], null, spent, peers));
+  const crew = crewOf(peers, cs), town = companyRows([cs, ...crew], (h, spent) => townStepsOf(h, did, [], null, spent, peers, (q) => t('quests.one_' + q + '_t')));
   const free = blessRow(crew, cs, b ? b.freeUntil : null);
   for (const s of town.steps) { const row = free && s.id === 'bless' ? null : suggestionOf(s, b ? b.freeUntil : null, cs.slot); if (row) out.push(row); }
   if (free) out.splice(out.findIndex((r) => r.id === 'ground') + 1 || out.length, 0, free);

@@ -43,7 +43,7 @@ import { START_INVENTORY, START_EQUIPMENT, STARTER_SETS } from '../src/data/star
 import { BASE_REGIONS, BASE_DEFAULT_COLORS } from '../src/data/outfits.js';
 import { roleForWeapon, roleKeyOf } from '../src/data/hunt-roles.js';
 import { vendorPriceOf } from '../supabase/functions/hr-accrue/catalogue.js';
-import { previewDyes, refusalText, howYouFightHtml, startWords, regionWords, swatchesHtml, regionShown, noColorsWords, colorsHtml, outfitFor, START_OUTFIT, lineAfterPick, lineAfterName, previewLook, BLANK_OUTFIT, BLANK_CUT } from '../src/app/hero-create.js';
+import { previewDyes, refusalText, howYouFightHtml, startWords, regionWords, swatchesHtml, regionShown, noColorsWords, colorsHtml, outfitFor, START_OUTFIT, lineAfterPick, lineAfterName, playWaits, previewLook, BLANK_OUTFIT, BLANK_CUT } from '../src/app/hero-create.js';
 import { OUTFITS } from '../src/data/hunt-outfits.js';
 import { OUTFIT_ROWS } from '../src/data/outfits.js';
 import { roveStep } from '../src/utils/dom.js';
@@ -126,6 +126,7 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
   if (lineAfterName(text({ ok: false, reason: 'name_taken' })) !== '') out.push('H-C10 a name refusal stays after the name is edited');
   const pickFirst = text({ ok: false, reason: 'bad_set' });
   if (!pickFirst || lineAfterName(pickFirst) !== pickFirst) out.push('H-C10 editing the name clears the pick-first line');
+  if (!playWaits(null, 'Nell') || !playWaits('club', ' N ') || playWaits('club', 'Nell')) out.push('H-C10 Play does not stand back until there is a name and a weapon');
   // H-C3 no supplies for sale anywhere, no refill, no Restock.
   const sh = shop({ read: (k) => (k === 'shop' ? OLD_SHOP : undefined) });
   if (!sh || sh.offers.map((o) => o.item).join() !== 'bronze_axe' || 'refill' in sh) out.push('H-C3 the session reads the shop as ' + JSON.stringify(sh));

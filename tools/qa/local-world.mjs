@@ -1035,7 +1035,10 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
     /* A NEW HERO STANDS AT THE HEARTH WITH ITS FIRST TASK TAKEN (src/app/first-entry.js): `{ task: true }` plays that, the first entry as a
        player meets it, and `{ hunt: true }` goes on into the Mill Cellar by the presses the coach names. The default refuses the page's
        one take (the server never sees it), for the walks that start with no task: the game's own refusal path. Harness only. */
-    async createHero(name, slot = 0, set = 'club', { hunt = false, task = hunt } = {}) {
+    async createHero(name, slot = 0, set = 'club', { hunt = false, task = hunt, quests = false } = {}) {
+      /* A new account's windows open one by one with its quests (src/data/quests.js), Hunts and Chat among them. A walk about something else plays an account done
+         with them all, so every window answers; `{ quests: true }` keeps the quests, as a new player has them. */
+      if (!quests) await world.db.query("insert into public.account_quests (user_id, quest_id, slot, paid) select u.id, q.quest_id, 0, '{0,1,2,3}' from auth.users u, public.hr_quests q where u.email = $1 on conflict do nothing", [email]);
       const FIRST = /\/rest\/v1\/rpc\/hr_tally_accept(\?|$)/;
       const refuse = (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'harness_town' }) });
       if (!task) await page.route(FIRST, refuse);

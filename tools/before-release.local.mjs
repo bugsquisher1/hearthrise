@@ -60,7 +60,7 @@ const MINUTES = 55;
 /* Three guards share a machine's four cores, and each then takes about this many times its own time (51983041018: 25 of 29 done in 55 min). */
 const BESIDE = 1.5;
 export const machinesFor = (plan, { jobs = 3, minutes = MINUTES - 7 } = {}) => Math.min(MACHINES.most, Math.max(MACHINES.least, Math.ceil(plan.reduce((a, r) => a + r.s, 0) * BESIDE / (jobs * minutes * 60))));
-/* Red until the release's server part is live, by design (tests/live-hash-drift.baseline.json is written after the apply): said, not counted. */
+/* Exit 1 until the release's server part is live (exit 2 is a file it cannot read, a red like any other: 3590, 2026-12-28), by design (tests/live-hash-drift.baseline.json is written after the apply): said, not counted. */
 export const EXPECTED = Object.freeze({ 'node tests/live-hash-drift.mjs': 'the live-hash list is written after the server part is applied' });
 /* A command of smoke.yml that is a run's own plumbing, no test. */
 const PLUMBING = /^node tools\/release-proven\.mjs(?! --selftest)/;
@@ -69,8 +69,9 @@ const QUICK_S = 10;
 /* A proof longer than this gets its --still-shows twin, which takes about a third of it (iron-centre 90 of 275 s, iron-item-look 152 of 457). */
 const LONG_PROOF_S = 120;
 const HUNT_CORE = /^tests\/hunt-core\/(?!run-all)[^/]+\.mjs$/, HUNT_FILE_S = 60;
-/* Three to four times its time on GitHub before a command is stopped: it shares the machine here. */
-const limitOf = (s) => Math.max(300, s * 3.5);
+/* Before a command is stopped as stuck: five times its time on GitHub, since it shares the machine here, and a quarter of an hour for one nobody
+   timed (52404953789 stopped 30 good ones at 300 s). */
+export const limitOf = (s) => Math.max(900, s * 5);
 /* 95,000 source pictures, a minute and 1.3 GB a clone: linked from the repository, never copied. Tests read them; none plants there. */
 const HEAVY = 'art/world-src';
 /* pg17: where tools/pg-replay.mjs looks for a server; node26: what tools/qa/local-world.mjs asks for (type stripping) */
@@ -190,13 +191,15 @@ export async function play(plan, { jobs, minutes, dirs, run, needs = () => ({ ki
 export function verdictOf(results) {
   const unjudged = results.filter((r) => r.notRun || r.timedOut);
   const bad = results.filter((r) => !r.notRun && !r.timedOut && r.status !== 0);
-  const wait = bad.filter((r) => Object.hasOwn(EXPECTED, r.cmd)), red = bad.filter((r) => !wait.includes(r));
+  const wait = bad.filter((r) => r.status === 1 && Object.hasOwn(EXPECTED, r.cmd)), red = bad.filter((r) => !wait.includes(r));
   return { red, unjudged, wait, left: [...bad, ...unjudged].map((r) => r.cmd), green: results.length - bad.length - unjudged.length, exit: red.length ? 1 : unjudged.length ? 3 : 0 };
 }
 
 async function runOne(r, dir, timeoutMs) {
   const [file, ...args] = r.cmd.split(/\s+/);
   const env = { ...noGitDir(process.env), HR_VERDICT_CACHE: '0' };
+  /* these two prove the cache itself, so they need it on */
+  if (/^node tools\/(?:verdict-cache|guards-for\.local)\.mjs --selftest/.test(r.cmd)) delete env.HR_VERDICT_CACHE;
   /* a gate on the machine would narrow what a proof plants; here each plants all it has */
   for (const k of Object.keys(env)) if (/^(HR_MUTANT_|HR_RELEASE_|HR_OWN_|GITHUB_)/.test(k)) delete env[k];
   /* the engine deploys with the release, so what runs live differs here as it does on `next`: said by the test, not failed (tests/edge-payload-scope.mjs) */
@@ -510,7 +513,7 @@ async function selftest() {
         [both?.sha === 'B' && both.left.join() === 'red' && after?.left.join() === 'still' && unread?.sha === 'A' && start(run(4, 'C', 'look', '09', '10', [])) === null, 'it starts at the nearest judged commit below HEAD, with the reds of the full run a green look came before, and only what a later look left'],
         [Array.isArray(hist('success')) && hist('skipped') === null, 'a release\'s run starts a look only when it was a full sweep: the jobs that wait for one ran'],
         [lim.over.map((r) => r.job).join() === 'full' && lim.near.map((r) => r.job).join() === 'close', 'a job that took its whole limit is red and one near it is named, and work moved out of it counts'],
-        [live.exit === 0 && live.wait.length === 1 && live.left.length === 1, 'the live-hash list is red as expected: said, owed, not counted'],
+        [live.exit === 0 && live.wait.length === 1 && live.left.length === 1 && impl.verdictOf([{ status: 2, cmd: 'node tests/live-hash-drift.mjs' }]).exit === 1, 'the live-hash list is red as expected: said, owed, not counted'],
         [impl.machinesFor([{ s: 60 }]) === MACHINES.least && impl.machinesFor([{ s: 60 * 600 }]) > 5 && impl.machinesFor([{ s: 1e7 }]) === MACHINES.most, 'as many machines as the work needs, within bounds'],
         [impl.mixed([1, 2, 3, 4, 5, 6], 3).join() === '1,2,6,3,4,5', 'with room for all, the longest start among the first'],
         [p.every((r, i) => !i || p[i - 1].s <= r.s) && p.at(-1).cmd === 'node tests/page.mjs --mutate', 'the quickest first'],
@@ -550,6 +553,7 @@ async function selftest() {
       ['the slots are the repository itself', { slotClone: () => repo, tidy: () => {} }],
       ['two tests on one PostgreSQL port', { needsFor: (r) => ({ ...needsFor(r), kind: 'plain' }) }],
       ['a speed test beside others', { needsFor: (r) => ({ ...needsFor(r), weight: 1 }) }],
+      ['any red of the live-hash list is expected', { verdictOf: (l) => verdictOf(l.map((x) => (/live-hash/.test(x.cmd || '') ? { ...x, status: 1 } : x))) }],
       ['a stopped command is green', { verdictOf: (r) => verdictOf(r.filter((x) => !x.timedOut && !x.notRun)) }],
       ['a proof\'s time goes to the plain run', { secondsIn: (l) => ({ 'node tests/a.mjs': secondsIn(l)['node tests/a.mjs'] + 60 }) }],
     ];

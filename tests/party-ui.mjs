@@ -2136,7 +2136,7 @@ async function pureRules(M, base) {
     const centre2 = M.AL.createAlertCenter(acc2);
     for (const s of [2, 0, 1]) await (await acc2.open(s)).session.load();
     const warns = centre2.list().filter((a) => a.kind === 'partywarn').map((a) => a.text);
-    return (warns.length === 1 && warns[0] === 'Bramwell picked Mosslight Glade on Steady, above ' + all + '’s Level') || 'one pick over three own heroes reads ' + JSON.stringify(warns);
+    return (warns.length === 1 && warns[0] === 'Bramwell picked Mosslight Glade, above ' + all + '’s Level') || 'one pick over three own heroes reads ' + JSON.stringify(warns);
   });
 
   /* AL-QA9 (QA pass 9: "Mirelle: Left the hunt · The rest hunt on" closed, 12 s, reload: back on every hero): the server's seat end carries a
@@ -2203,15 +2203,15 @@ async function pureRules(M, base) {
       return said && [line()];
     };
     const bare = await read();
-    if (!bare || bare.text !== 'Bramwell picked Bold, so Annika can die here and has no Blessing.' || bare.action !== 'bless' || bare.button !== 'Blessings') return 'an unblessed member reads ' + JSON.stringify(bare);
+    if (!bare || bare.text !== 'Bramwell set a Depth Limit past 25, so Annika can die here and has no Blessing.' || bare.action !== 'bless' || bare.button !== 'Blessings') return 'an unblessed member reads ' + JSON.stringify(bare);
     const blessed = await read({ held: true });
-    if (!blessed || blessed.text !== 'Bramwell picked Bold, so Annika can die here.' || blessed.action !== 'party') return 'a blessed member reads ' + JSON.stringify(blessed);
+    if (!blessed || blessed.text !== 'Bramwell set a Depth Limit past 25, so Annika can die here.' || blessed.action !== 'party') return 'a blessed member reads ' + JSON.stringify(blessed);
     /* the new interface: true of one hero or four, and only a hero with no Blessing is named (review 2026-12-23) */
     const doc = globalThis.document;
     globalThis.document = /** @type {any} */ ({ documentElement: { getAttribute: (k) => (k === 'data-ui' ? 'iron' : null) } });
     try {
       const got = [await read(), await read({ held: true })].map((a) => a && a.text + ' ' + a.action);
-      if (got.join('|') !== 'Bramwell picked Bold. Heroes can die in this hunt. No Blessing: Annika. bless|Bramwell picked Bold. Heroes can die in this hunt. party') return 'under the new UI a member reads ' + JSON.stringify(got);
+      if (got.join('|') !== 'Bramwell set a Depth Limit past 25. Heroes can die in this hunt. No Blessing: Annika. bless|Bramwell set a Depth Limit past 25. Heroes can die in this hunt. party') return 'under the new UI a member reads ' + JSON.stringify(got);
     } finally { if (doc === undefined) delete globalThis.document; else globalThis.document = doc; }
     for (const [why, o] of [['on Steady', { from: 'steady' }], ['once a death took the party to Steady (H145)', { risk: 'steady' }], ['as the leader', { seat: 0 }],
       ['under an own leader', { people: [{ seat: 0, user: '33333333-0000-4000-8000-000000000001', slot: 1, name: 'Bramwell' }, { seat: 1, user: '33333333-0000-4000-8000-000000000001', slot: 0, name: 'Annika' }] }]]) {
@@ -2530,11 +2530,11 @@ async function pureRules(M, base) {
     if (lines().length !== 1) return 'an unknown kind raised a line: ' + JSON.stringify(lines().map((a) => a.text));
     await cs.load();
     if (lines().length !== 1) return 'a re-read repeated a notice: ' + lines().length;
-    /* THE RISK in it (12-targets 12; 1112-party-notice-risk.sql): the notice of each ask is its own line, its Risk the server's; a stance this client does not know reads as none.
+    /* THE RISK in it (12-targets 12; 1112-party-notice-risk.sql): the notice of each ask is its own line, its stance the server's: bold goes past Depth 25 and says so (3600-one-depth-rule.sql), any other reads as none.
        One notice in the record at a time (the section is replaced by each read), so the last line is that read's. */
-    const PLAIN = 'Bramwell picked Mosslight Glade, above Tyler’s Level', ON = (w) => 'Bramwell picked Mosslight Glade on ' + w + ', above Tyler’s Level';
+    const PLAIN = 'Bramwell picked Mosslight Glade, above Tyler’s Level', DEEP = 'Bramwell picked Mosslight Glade, past Depth 25 and above Tyler’s Level. Tyler can die there.';
     const picks = () => centre.list().filter((a) => a.kind === 'partywarn' && !a.session).map((a) => a.text);
-    for (const [n, risk, want] of [[1, 'bold', ON('Bold') + '. Tyler can die there.'], [2, 'steady', ON('Steady')], [3, 'careful', ON('Careful')], [4, null, PLAIN], [5, 'no_such_stance', PLAIN]]) {
+    for (const [n, risk, want] of [[1, 'bold', DEEP], [2, 'steady', PLAIN], [3, 'careful', PLAIN], [4, null, PLAIN], [5, 'no_such_stance', PLAIN]]) {
       srv.env[0].party_notices = [{ id: id(n), kind: 'ground_warn', who: 'Bramwell', hunt: 'mosslight_glade', risk }];
       await cs.load();
       const read = M.PS.noticesOf(cs), got = centre.list().find((a) => a.id === 'party:' + id(n));
@@ -2545,7 +2545,7 @@ async function pureRules(M, base) {
     { const low = srv.env[0].level; srv.env[0].level = { level: 20, xp: 200000, into: 0, need: 1000 };
       srv.env[0].party_notices = [{ id: id('a'), kind: 'ground_warn', who: 'Bramwell', hunt: 'mosslight_glade', risk: 'bold' }];
       await cs.load();
-      if (picks().join('|') !== 'Bramwell picked Mosslight Glade on Bold. Tyler can die there.') return 'a hero in range, on Bold, reads ' + JSON.stringify(picks());
+      if (picks().join('|') !== 'Bramwell picked Mosslight Glade, past Depth 25. Tyler can die there.') return 'a hero in range, on Bold, reads ' + JSON.stringify(picks());
       srv.env[0].level = low; }
     /* THE NEWEST FAR PICK ALONE STANDS (played 2026-12-02: "on Bold" beside "on Steady" for two minutes): the section, newest first. The newest takes every older line down at
        once, two that come in one read raise one line, another kind of notice takes none down, and a read with no pick in it takes it down: the pick was dropped, or is one
@@ -2553,10 +2553,10 @@ async function pureRules(M, base) {
     const far = (n, hunt, risk) => ({ id: id(n), kind: 'ground_warn', who: 'Bramwell', hunt, risk });
     srv.env[0].party_notices = [far(8, 'mosslight_glade', 'bold'), far(9, 'mosslight_glade', 'steady'), far(1, 'mosslight_glade', 'bold')];
     await cs.load();
-    if (picks().join('|') !== ON('Bold') + '. Tyler can die there.') return 'two picks in one read stand as ' + JSON.stringify(picks());
+    if (picks().join('|') !== DEEP) return 'two picks in one read stand as ' + JSON.stringify(picks());
     srv.env[0].party_notices = [{ id: id(0), kind: 'left', who: 'Solace' }, ...srv.env[0].party_notices];
     await cs.load();
-    if (picks().join('|') !== ON('Bold') + '. Tyler can die there.' || !lines().some((a) => a.text === 'Solace left the party')) return 'a leave after the pick reads ' + JSON.stringify(lines().map((a) => a.text));
+    if (picks().join('|') !== DEEP || !lines().some((a) => a.text === 'Solace left the party')) return 'a leave after the pick reads ' + JSON.stringify(lines().map((a) => a.text));
     srv.env[0].party_notices = [{ id: id(0), kind: 'left', who: 'Solace' }];
     await cs.load();
     if (picks().length || !lines().some((a) => a.text === 'Solace left the party')) return 'a far pick the server lists no longer reads ' + JSON.stringify(lines().map((a) => a.text));
@@ -2565,7 +2565,7 @@ async function pureRules(M, base) {
     if (picks().length) return 'a dropped pick came back: ' + JSON.stringify(picks());
     srv.env[0].party_notices = [{ id: '22222222-0000-4000-8000-000000000010', kind: 'ground_warn', who: 'Bramwell', hunt: 'mosslight_glade', risk: 'steady' }];
     await cs.load();
-    if (picks().join('|') !== ON('Steady')) return 'the pick told again reads ' + JSON.stringify(picks());
+    if (picks().join('|') !== PLAIN) return 'the pick told again reads ' + JSON.stringify(picks());
     /* The leader went: the warned ground is over once a hunt runs (the scan retires it). */
     srv.env[0].hunt = Object.assign(open, { session_id: '5d1c0f2e-0000-4000-8000-0000000000bb' });
     await cs.load();
@@ -3744,7 +3744,7 @@ const PAGE_MUTANTS = [
   ['the Start\'s answer drops who the server left in town (UI-AWAY)', 'src/session/party-intents.js', '    return left.length ? Object.assign(out, { left }) : out;', '    return out;'],
   ['a confirm whose words left the screen still counts as given (UI-ASK)', 'src/shell/armed-ask.js', 'a.key === key && !!a.words && sc.msg === a.words && ', 'a.key === key && '],
   ['the button of a leader alone under the floor never reads Enter Anyway (UI-ASK)', 'src/shell/windows/hunts.js', 'const armed = !!ask && askStands(sc, ask.key);', 'const armed = !!ask && ask.tell && askStands(sc, ask.key);'],
-  ['Enter with party stays on while in flight', 'src/shell/windows/hunts.js', "'disabled', (sc.pending && !(b === enter && sc.saving && !sc.saving.enter)) || (!!now && ", "'disabled', (!!now && "],
+  ['Enter with party stays on while in flight', 'src/shell/windows/hunts.js', "'disabled', ((sc.pending || (b === enter && sc.saving && sc.saving.enter)) && !(b === enter && sc.saving && !sc.saving.enter)) || (!!now && ", "'disabled', (!!now && "],
   ['a member may press Start', 'src/shell/windows/hunts.js', '  if (only || trains || job) prop(enter, \'disabled\', true); replayEnter', '  replayEnter'],
   ['the strip tab is no menu target', 'src/app/character-strip.js', '  markPlayer(b, uid ? { id: uid, name: x.name, slot: x.slot } : null);', '  markPlayer(b, null);'],
   ['the invite toast cannot answer', 'src/shell/widgets/alerts.js', "  if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => (action === 'alert-do' ? homeThenJoin(ctx.account, cs, a.invite) : cs.answerInvite(a.invite, false))); return; }", "  if (a.action === 'join') return;"],

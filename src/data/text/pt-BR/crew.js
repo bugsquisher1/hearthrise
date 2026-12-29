@@ -27,7 +27,7 @@ export const CREW = {
   st_home: 'Voltou à Cidade',
   st_town: '{town}',
   in_party: 'Heróis no Grupo',
-  leader_tip: 'Escolhe a área de caça e o Risco do grupo.',
+  leader_tip: 'Escolhe a área de caça e o Limite de Profundidade do grupo.',
   open_slot: 'Vaga Aberta',
   invited: 'Convite Enviado',
   recruit: 'Recrutar',

@@ -32,7 +32,7 @@ import { emptyWords, tiredWords } from './hunt-go.js';
 import { trainsNow } from './training-words.js';
 import { ownPressWords } from './intent-words.js';
 export { dryWords } from './hunt-go.js';
-import { dangerOf, riskOn } from '../session/danger-sections.js';
+import { dangerOf, limitOn, riskOn } from '../session/danger-sections.js';
 import { huntName, partyMembershipOf } from '../session/party-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
@@ -272,13 +272,16 @@ export function leadPlays(account, slot, hunt, joins) {
   if (on) return on;
   if (p && p.huntRisk && p.hunt === hunt) return { risk: p.huntRisk };
   if (p && !p.isLeader) c = seated.find((o) => partyMembershipOf(o).isLeader);
-  return c && !p?.anyHunting ? { risk: riskOn(c, hunt) } : undefined;
+  return c && !p?.anyHunting ? { risk: riskOn(c, hunt), limit: limitOn(c, hunt) } : undefined;
 }
 
 /** The Risk a ground's page speaks of: this hero's own; on the ground its party hunts on without it (`rejoin`), the one that hunt plays, for a member and,
     under ?ui=iron, for its leader too, so the page's press is the way back in, never a restart (review 2026-12-23 H70: a death on Bold left its slain leader
     "Restart on Bold" and no Rejoin). */
-export const riskHere = (ctx, cs, hunt, rejoin) => (rejoin === hunt && (uiIron(ctx.doc) || !partyMembershipOf(cs)?.isLeader) && (leadPlays(ctx.account, cs.slot, hunt) || {}).risk) || riskOn(cs, hunt);
+const playsThere = (ctx, cs, hunt, rejoin) => (rejoin === hunt && (uiIron(ctx.doc) || !partyMembershipOf(cs)?.isLeader) && leadPlays(ctx.account, cs.slot, hunt)) || {};
+export const riskHere = (ctx, cs, hunt, rejoin) => playsThere(ctx, cs, hunt, rejoin).risk || riskOn(cs, hunt);
+/** ...and its Depth Limit, by the same rule. */
+export const limitHere = (ctx, cs, hunt, rejoin) => playsThere(ctx, cs, hunt, rejoin).limit || limitOn(cs, hunt);
 
 /** THE RISK SHOWN FOR A FRIEND'S HUNT THIS HERO WOULD WALK INTO: `cs`'s party hunts and no hero of this account leads it. 'none' where the page was told
     of none; null for any other hunt (one led from here is on the Risk its own player picked), which no press says. A hero in no party, planned beside one of

@@ -205,6 +205,7 @@ const scenarioArb = (grounds) => fc.record({
   /* THE STANCE (the tier a case picked left with the tier rows, lane/retire-tier-chain 2026-11-26): the plan's risk and starting step, played
      only on a Danger ground (where the server freezes one); 'none' is the ground as built. The axis that decides who can die, as the tier was */
   risk: fc.oneof({ arbitrary: fc.constant('none'), weight: 3 }, { arbitrary: fc.constantFrom('careful', 'steady'), weight: 2 }, { arbitrary: fc.constant('bold'), weight: 2 }),
+  /* ...and on Bold, a Depth Limit of 26 to 50 read off the step (heroState): past the last safe Depth, where alone a hero can die (the one Depth rule) */
   step: fc.integer({ min: 0, max: 4000 }),
   density: fc.option(fc.integer({ min: 1, max: 8 }), { nil: null }),
   secret: fc.bigInt({ min: -(2n ** 63n), max: 2n ** 63n - 1n }).map(String),
@@ -256,7 +257,7 @@ function heroState(E, sc, h, i) {
     top: L, xpFrac: {}, hp: null, unitId: null,
     swingIndex: 0, nextSwingAtMs: T0, staminaMs: h.stamina === null ? 12 * 3600000 : h.stamina * E.tickMs, bag,
     options: { ...(h.role === 'healer' ? { role: 'healer' } : {}), ...(sc.density !== null ? { density: sc.density } : {}),
-      ...(sc.risk && sc.risk !== 'none' && E.dangerOn(sc.hunt) && E.risks.includes(sc.risk) ? { risk: sc.risk, danger: Math.min(sc.step, E.stepMax) } : {}),
+      ...(sc.risk && sc.risk !== 'none' && E.dangerOn(sc.hunt) && E.risks.includes(sc.risk) ? { risk: sc.risk, danger: Math.min(sc.step, E.stepMax), ...(sc.risk === 'bold' ? { depth_limit: 26 + (sc.step % 25) } : {}) } : {}),
       ...(h.stop ? { stop_rules: [{ conditions: [{ metric: 'self_hp_pct', op: 'lt', value: h.stop.pct }], join: 'and', forMs: h.stop.forMs }] } : {}) },
     onEmpty: h.onEmpty, source: h.source, together: h.together, leaveAtMs: h.leaveAt === null ? null : T0 + h.leaveAt, ended: null,
   };

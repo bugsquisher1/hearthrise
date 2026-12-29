@@ -154,8 +154,8 @@ const FITS = (l) => {
     if (k.right > c.left + 197 && k.top + 4 < c.top + 68 && k.bottom > c.top + 26) bad.push('on the seal: ' + e.innerText); }
   return { bad, rows: rows.length, text: l.innerText.replace(/\s+/g, ' ') };
 };
-/* an invitation into a hunt under way names its Risk, Bold in warning red, before Join (1911-party-hunt-risk.sql); one the server says no Risk of names the
-   last hunt, as before; today's window says Bold in words */
+/* an invitation into a hunt under way names its Depth Limit, in warning red past the safe Depths, before Join (1911-party-hunt-risk.sql); one the server says none of
+   names the last hunt, as before; today's window says it in words */
 async function boldLetter(open, fails, shot) {
   const env = (e) => { S.invited(e); e.party_invites[0].risk = 'bold'; e.party_invites[1].hunt = 'mill_cellar'; };
   const v = await up(open, fails, 'SO-2', 'hunt-party', env);
@@ -163,11 +163,11 @@ async function boldLetter(open, fails, shot) {
     await v.click('[data-tab="invites"]');
     const [bold, said] = [await v.words('.so-letter:nth-of-type(1)'), await v.words('.so-letter:nth-of-type(2)')], red = await v.words('.so-letter:nth-of-type(1) .so-l-r.is-warn b');
     await shot(v.page, 'social-iron-letter-bold');
-    if (!/Rook\s*Meadowbrook Thicket\s*Risk\s*Bold/i.test(bold) || !/Bold/i.test(red) || /Last Hunt/i.test(bold)) fails.push('SO-2 an invitation into a hunt on Bold reads ' + JSON.stringify([bold, red]));
-    if (!/Last Hunt\s*Mill Cellar/i.test(said) || /Risk|Bold/i.test(said)) fails.push('SO-2 an invitation with no Risk told reads ' + JSON.stringify(said));
+    if (!/Rook\s*Meadowbrook Thicket\s*Depth Limit\s*Over 25/i.test(bold) || !/Over 25/i.test(red) || /Last Hunt/i.test(bold)) fails.push('SO-2 an invitation into a hunt past Depth 25 reads ' + JSON.stringify([bold, red]));
+    if (!/Last Hunt\s*Mill Cellar/i.test(said) || /Risk|Bold|Depth/i.test(said)) fails.push('SO-2 an invitation with no Depth Limit told reads ' + JSON.stringify(said));
   }
   await v.done();
-  /* the fullest letter: a ground, a Risk, its Levels, four heroes and a hunt they leave, whole on the card and clear of its seal, on a town screen and a
+  /* the fullest letter: a ground, a Depth Limit, its Levels, four heroes and a hunt they leave, whole on the card and clear of its seal, on a town screen and a
      small laptop's, with short names and with long; and one that names the last hunt */
   const full = (name, told) => (e) => { S.invited(e); const [i, j] = e.party_invites; S.party()(e); e.name = name; e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 });
     e.party_invites = [Object.assign(i, { hunt: 'coppercap_warrens', share: 4, can: [0, 1, 2, 3] }, told ? { risk: 'bold' } : {}), j]; };
@@ -177,14 +177,14 @@ async function boldLetter(open, fails, shot) {
       await f.click('[data-tab="invites"]');
       const r = await f.page.$eval(w('hunt-party') + '.so-letter', FITS);
       await shot(f.page, 'social-iron-letter-full-' + name.slice(0, 5) + (told ? '' : '-last') + '-' + viewport.height);
-      if (r.bad.length || r.rows !== (told ? 4 : 3) || !/Recommended Level \d+–\d+/.test(r.text)) fails.push('SO-2 the fullest invitation (' + name + (told ? ', on Bold' : '') + ') at ' + viewport.width + 'x' + viewport.height + ' reads ' + JSON.stringify(r));
+      if (r.bad.length || r.rows !== (told ? 4 : 3) || !/Recommended Level \d+–\d+/.test(r.text)) fails.push('SO-2 the fullest invitation (' + name + (told ? ', past Depth 25' : '') + ') at ' + viewport.width + 'x' + viewport.height + ' reads ' + JSON.stringify(r));
     }
     await f.done();
   }
   const o = await up(open, fails, 'SO-2', 'hunt-party', env, { iron: false });
   if (o.ok) {
     const rows = await o.page.$$eval(w('hunt-party') + '.hw-invites > li', (l) => l.map((e) => e.textContent.replace(/\s+/g, ' ')));
-    if (rows.length !== 2 || !/Hunting: Meadowbrook Thicket\. This hunt is on Bold\. Heroes can die\./.test(rows[0]) || !/Last Hunt: Mill Cellar/.test(rows[1]) || /Bold/.test(rows[1])) fails.push('SO-2 today\'s invitations read ' + JSON.stringify(rows));
+    if (rows.length !== 2 || !/Hunting: Meadowbrook Thicket\. This hunt goes past Depth 25\. Heroes can die\./.test(rows[0]) || !/Last Hunt: Mill Cellar/.test(rows[1]) || /Depth/.test(rows[1])) fails.push('SO-2 today\'s invitations read ' + JSON.stringify(rows));
   }
   await o.done();
 }
@@ -791,10 +791,10 @@ const MUTANTS = [
   ['SO-1 a window keeps its full height on a middling screen', 'src/styles/iron-social.css', '.so { flex: 0 1 auto; position', '.so { flex: none; position'],
   ['SO-1 a hunt gets the town\'s form', 'src/shell/windows/social-iron/parts.js', "form = room >= tall ? 'tall' : room >= SHORT_PX ? 'short' : 'hunt'", "form = 'tall'"],
   ['SO-2 a hero with no party has no card', 'src/shell/windows/party-iron.js', 'c.p && x.seat === c.r.leaderSeat ? 6 : 9', 'x.seat === c.r.leaderSeat ? 6 : 9'],
-  ['SO-2 an invitation keeps the Risk of its hunt to itself', 'src/shell/windows/party-iron.js', "(i.risk ? line(t('hunts.head_stance')", "(false ? line(t('hunts.head_stance')"],
+  ['SO-2 an invitation keeps the Depth Limit of its hunt to itself', 'src/shell/windows/party-iron.js', "(i.risk ? line(t('depth.limit')", "(false ? line(t('depth.limit')"],
   ['SO-2 a full letter keeps its faces, and runs off the card', 'src/shell/windows/party-iron.js', "(apart && (i.risk || come.length > 2) ? ' is-full' : '')", "''"],
   ['SO-2 the letter leaves out its ground\'s Levels', 'src/shell/windows/party-iron.js', '(i.hunt && HUNT_INDEX[i.hunt] || {}).band', '(i.hunt && HUNT_INDEX[i.hunt] || {}).bands'],
-  ['SO-2 today\'s invitation says nothing of Bold', 'src/shell/windows/party.js', "(i.risk === 'bold' ? '. '", "(false ? '. '"],
+  ['SO-2 today\'s invitation says nothing of a hunt past Depth 25', 'src/shell/windows/party.js', "(i.risk === 'bold' ? '. '", "(false ? '. '"],
   ['SO-2 long names stand under their pictures, one over the next', 'src/shell/windows/party-iron.js', 'names.some((n) => n.length > 7)', 'false'],
   ['SO-2 a press goes through unasked', 'src/shell/windows/social-iron/parts.js', 'sc.yes = { key, verb, run }; armAsk(sc, key, words); }', 'run(); }'],
   ['SO-3 the notice of a request opens the friends', 'src/shell/widgets/alerts.js', "if (a.kind === 'friend' && ctx.wm && uiIron(ctx.doc))", 'if (false)'],

@@ -49,7 +49,7 @@
 
 import { MONSTERS, monsterLevelOf } from '../data/monsters.js';
 import { BOSS_CALL_RULES } from '../data/boss-calls.js';
-import { RISKS } from '../data/danger.js';
+import { DEEP } from '../data/danger.js';
 import { levelAtTier } from './hunt/dial.js';
 import { rollDropTable, rollPrize, dropEvent } from './drops.js';
 import { prizeFitOf, lootShareOf } from './prize-fit.js';
@@ -64,7 +64,7 @@ import { splitEven, itemOwner, rareRoll } from './party-split.js';
 import { rollKillFor } from './trait-roll.js';
 import { rollMoldFor } from './mold-roll.js';
 import { signatureSwing, signatureSeats, rollSignatures } from './signature-roll.js';
-import { coinLevelRatio, dangerOn } from './hunt/danger.js';
+import { coinLevelRatio, dangerOn, deepOn, stanceAt } from './hunt/danger.js';
 import { winTeaches } from './attack-lore.js';
 import { noteTookPart, rollersOf } from './hunt/took-part.js';
 import { makeEvent } from './hunt/events.js';
@@ -212,7 +212,7 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
   if (!(row0.worldBoss && row0.add)) for (const m of present) countKill(m, kind, !pay || pay.bestiary);
   /* A BOSS BEATEN on the hunt's Risk teaches one of his attacks (src/core/attack-lore.js), for every hero the kill counts for. `fought`: the
      rows the fight played (combat-sim.js monsOf), where his attacks are */
-  if (dangerOn(world) && (!pay || pay.bestiary) && winTeaches(kind, ctx.fought ? ctx.fought[kind] : null)) for (const m of present) call(m.fx, 'updateQuest', 'boss_win', 1, { target: kind, risk: world.risk });
+  if (dangerOn(world) && (!pay || pay.bestiary) && winTeaches(kind, ctx.fought ? ctx.fought[kind] : null)) for (const m of present) call(m.fx, 'updateQuest', 'boss_win', 1, { target: kind, risk: stanceAt(ctx.ground, world.risk, world.danger) });
   /* THE HEARTHFIND: LAST, after every other draw this kill makes, for the hero
      who landed it. The grant is hr_apply's, from its own catalogue. Never in a mode that counts no Bestiary. */
   if (pay && !pay.bestiary) return;
@@ -221,10 +221,10 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
 }
 
 /* What a ground weekend makes hero `id`'s Rares worth at `atMs` (ctx.findMultOf, the server's windows), 1 with none. */
-const findsOf = (ctx, id, atMs, world) => (typeof ctx.findMultOf === 'function' ? ctx.findMultOf({ id }, atMs) : 1) * riskFinds(world);
-/* WHAT THE RISK MAKES THEM WORTH (danger.js RISKS findPm: Bold's): read off the stance the world plays at the kill, so a death, which settles
-   the hunt a Risk safer (afterDeath), ends it. Off the scale, 1. Like the weekend's, it never enters the pity a miss is owed. */
-const riskFinds = (world) => (dangerOn(world) ? (RISKS[world.risk].findPm || 1000) / 1000 : 1);
+const findsOf = (ctx, id, atMs, world) => (typeof ctx.findMultOf === 'function' ? ctx.findMultOf({ id }, atMs) : 1) * deepFinds(ctx.ground, world);
+/* WHAT A DEPTH PAST 20 MAKES THEM WORTH (danger.js DEEP findPm), read off the step of the kill. Anywhere else, 1. Like the weekend's, it never enters the pity
+   a miss is owed. */
+const deepFinds = (ground, world) => (dangerOn(world) && deepOn(ground, world.danger) > 0 ? DEEP.findPm / 1000 : 1);
 
 /* A world's unit by id (the rewards' lookups of a kill's few heroes). */
 const unitIn = (world) => (id) => world.units.find((u) => u.id === id) || null;

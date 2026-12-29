@@ -34,7 +34,7 @@ import { DEATH_XP_LOSS, DEATH_HOURS } from './hunt-sessions.js';
 import { BLESSING } from './blessings.js';
 import { STAMINA_MAX_MS } from './hunt-sessions.js';
 import { RULED } from './time-blocks.js';
-import { DEPTHS } from './danger.js';
+import { DEPTH_LIMIT, FALLEN, SAFE_DEPTH } from './danger.js';
 import { ROAD_RULES } from './roads.js';
 import { TALENT_RESET } from './talent-reset.js';
 import { RECRUITS } from './recruits.js';
@@ -115,9 +115,9 @@ export const HELP_NOTES = Object.freeze([
     'Hunting uses one minute of stamina a minute.\nOutside a hunt it refills just as fast, even offline.\nYou can hold up to ' + STAMINA_MAX_MS.free / 3600000
     + ' hours, or ' + STAMINA_MAX_MS.premium / 3600000 + ' with premium.\nA hunting block adds ' + RULED.hunt.blockMin / 60 + ' hours, and you can buy '
     + RULED.hunt.perDay + ' a day.'),
-  note('depth', 'Depth and Risk',
-    'Every ground has ' + DEPTHS + ' Depths. Your party goes deeper by itself while fights go well.\nIt backs off when a fight gets too close.\nEach Depth has tougher monsters and gives more XP, gold and loot.\n'
-    + 'You set a Risk for each ground: Careful, Steady or Bold.\nSteady is the default.\nBold goes deeper for better rewards, past Depth ' + DEPTHS + ', and it\'s the only Risk where you can die.'),
+  note('depth', 'Depth',
+    'Your party goes deeper by itself while fights go well.\nIt backs off when a fight gets too close.\nEach Depth has tougher monsters and gives more XP, gold and loot.\n'
+    + 'The Depth Limit sets how deep your party can go. It starts at ' + DEPTH_LIMIT.start + '.\nHeroes can die only past Depth ' + SAFE_DEPTH + ', and the danger grows with every Depth.'),
   note('talents', 'Talents',
     'Each Level from Level ' + ROAD_RULES.opensAt + ' to ' + ROAD_RULES.steadyTo + ' grants 1 Talent Point, alternating between the 3 Talent Trees of your weapon type and The Hearth. Later points come less often.\nThe Hearth raises the 6 attributes every hero has.\n'
     + 'Auto-Allocate spends points on the Talent Tree you choose first, then on the other Trees, even while the game is closed.\nTalents can be reset in town, free until Level ' + TALENT_RESET.freeUntilLevel + '.'),
@@ -143,7 +143,7 @@ export const HELP_NOTES = Object.freeze([
   note('heroes', 'Several heroes',
     'You start with one hero.\n' + RECRUITS.count + ' more join before the first hunt.\nAll ' + (RECRUITS.count + 1) + ' heroes play at once.\nYour own heroes join your party right away.'),
   note('death', 'Death',
-    'You can only die on Bold. On Careful and Steady, your party retreats first.\nWhen a hero dies, that hero returns to town. In a party, the others keep hunting on Steady.\nYou lose ' + Math.round(DEATH_XP_LOSS * 100) + '% of your Level XP, at most ' + DEATH_HOURS + ' hours of progress, and that can drop you a Level.\nA Blessing cuts that loss. Get one in the Shop, under Services. It\'s free below Level ' + BLESSING.freeUntilLevel + '.'),
+    'On a hunting ground, heroes can die only past Depth ' + SAFE_DEPTH + '. In a boss fight, they can die only on Bold.\nWhen a hero dies, that hero returns to town. After ' + FALLEN.backS / 60 + ' minutes, that hero returns to the hunt. In a party, the others hunt on.\nYou lose ' + Math.round(DEATH_XP_LOSS * 100) + '% of your Level XP, at most ' + DEATH_HOURS + ' hours of progress, and that can drop you a Level.\nA Blessing cuts that loss. Get one in the Shop, under Services. It\'s free below Level ' + BLESSING.freeUntilLevel + '.'),
 ]);
 
 /** Every problem with the tables, as strings. Empty = valid. */

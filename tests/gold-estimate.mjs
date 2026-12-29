@@ -137,7 +137,7 @@ const ARMS = {
   'GE-READ': async (X) => {
     const out = [];
     const cs = csOf({ gold_estimate: GOLD });
-    if (JSON.stringify(X.GES.estimateOf(cs, M)) !== JSON.stringify({ open: 520, xp: 140000, gold: 7200, cost: 900 }) || JSON.stringify(X.GES.paysOf(cs)) !== JSON.stringify({ [M]: 413 }) || X.GES.goldEstimateLevelOf(cs) !== 63) out.push('the section reads ' + JSON.stringify([X.GES.estimateOf(cs, M), X.GES.paysOf(cs)]));
+    if (JSON.stringify(X.GES.estimateOf(cs, M)) !== JSON.stringify({ open: 520, xp: 140000, gold: 7200, cost: 900 }) || JSON.stringify(X.GES.paysOf(cs)) !== JSON.stringify({ [M]: 413 })) out.push('the section reads ' + JSON.stringify([X.GES.estimateOf(cs, M), X.GES.paysOf(cs)]));
     for (const bad of [{ xp: -5 }, { xp: 140000.5 }, { xp: '140000' }, { gold: -1 }, { open: null }, { gold: undefined }]) if (X.GES.estimateOf(csOf({ gold_estimate: { level: 63, grounds: { [M]: { ...GOLD.grounds[M], ...bad } } } }), M) !== null) out.push('a bad value reads as pay: ' + JSON.stringify(bad));
     for (const bad of [-1, 1.5, '900', null]) { const e = X.GES.estimateOf(csOf({ gold_estimate: { level: 63, grounds: { [M]: { ...GOLD.grounds[M], cost: bad } } } }), M); if (!e || 'cost' in e) out.push('a bad bill reads ' + JSON.stringify(e)); }
     if (X.GES.estimateOf(csOf({}), M) !== null || X.GES.paysOf(csOf({})) !== null || X.GES.estimateOf(cs, 'the_burning_tower') !== null || X.GES.estimateOf(cs, 'toString') !== null) out.push('no section, another ground or a prototype key reads as pay');
@@ -213,7 +213,7 @@ const MUTANTS = [
   ['a negative value reads as pay', 'GE-READ', 'src/session/gold-estimate-sections.js', 'const nat = (n) => Number.isSafeInteger(n) && n >= 0;', "const nat = (n) => typeof n === 'number';"],
   ['a pay under zero is dropped', 'GE-READ', 'src/session/gold-estimate-sections.js', 'isObj(g) && Number.isSafeInteger(g.pay))', 'isObj(g) && nat(g.pay))'],
   ['a prototype key reads as a ground', 'GE-READ', 'src/session/gold-estimate-sections.js', "grounds && typeof hunt === 'string' && Object.hasOwn(grounds, hunt) ? grounds[hunt] : null;", "grounds ? grounds[hunt] || { open: 0, xp: 0, gold: 0 } : null;"],
-  ['the page estimates again', 'GE-HUNTS', 'src/shell/windows/company-pane.js', "import { goldEstimateLevelOf }", "import { estimateOf, goldEstimateLevelOf }"],
+  ['the page estimates again', 'GE-HUNTS', 'src/shell/windows/company-pane.js', "import { huntOf } from '../../session/hunt-sections.js';", "import { huntOf } from '../../session/hunt-sections.js';\nimport { estimateOf } from '../../session/gold-estimate-sections.js';"],
   ['a Risk line says the estimate', 'GE-HUNTS', 'src/shell/windows/company-pane.js', "text(box.querySelector('.hw-stance-die'), o.die || '');", "text(box.querySelector('.hw-stance-die'), (o.die || '') + ctx.character.read('gold_estimate').grounds[o.hunt].xp.toLocaleString('en-US'));"],
   ['a ground with no record says so', 'GE-HUNTS', 'src/shell/hunt-list.js', "return b ? t('hunts.best_line', { xp: whole(b.xpH) }) : '';", "return t('hunts.best_line', { xp: b ? whole(b.xpH) : '—' });"],
   ['the card keeps the balance as the gold', 'GE-REPORT', 'src/hunt-view/summary-model.js', 'goldH: ph ? ph.goldAndLoot : null', 'goldH: ph ? ph.balance : null'],

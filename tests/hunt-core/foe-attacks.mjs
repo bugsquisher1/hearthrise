@@ -625,7 +625,7 @@ const mutants = [
   { name: 'the Counter braces nothing', case: 'crush', edits: [[S, 'held = holder !== null;', 'held = false;']] },
   { name: 'the tank braces for himself alone', case: 'crush', edits: [[S, 'const tag = sp.bracePm > 0 ? (held ?', 'const tag = sp.bracePm > 0 ? (held && h === holder ?']] },
   { name: 'Careful softens no attack', case: 'careful', edits: [[S, 'hasCounter(sp) ? attackHit(inst, monsterMaxHit(plainRow)) : ', '']] },
-  { name: 'every Risk softens the attacks', case: 'careful', edits: [[F, 'RISKS[inst.world.risk].attackPm : undefined', 'RISKS.careful.attackPm : undefined']] },
+  { name: 'every Risk softens the attacks', case: 'careful', edits: [[F, 'RISKS[stanceOf(inst)].attackPm : undefined', 'RISKS.careful.attackPm : undefined']] },
   { name: 'a Counter waits on its cooldown', case: 'always', edits: [['src/core/hunt/abilities.js', "gate === 'cooldown' && answers(inst, hero, row, cx);", 'false;']] },
   { name: 'every Counter is ready for every attack', case: 'always', edits: [[F, '(!!m.cast && meets(row.id, m.cast.counter)) || lifts(m));', 'true);']] },
   { name: 'an aim holds its slot back', case: 'always', edits: [['src/core/hunt/conditions.js', '(m.aims === true && c.value === true) || ', '']] },

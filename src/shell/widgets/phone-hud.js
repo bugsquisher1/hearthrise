@@ -96,7 +96,7 @@ export function placeOf(cs) {
   if (train) return { name: t(train.place === 'yard' ? 'yard.yard' : 'yard.home'), facts: '' };
   if (!h || h.ended) return { name: t('door.town'), facts: '' };
   const ground = h.huntId && HUNT_INDEX[h.huntId], m = ironMarks(cs, h.huntId);
-  return { name: ground ? ground.name : t('hud.hunting'), facts: [m.depth && t('hud.depth') + ' ' + m.depth, m.risk].filter(Boolean).join(' · ') };
+  return { name: ground ? ground.name : t('hud.hunting'), facts: m.depth && t('hud.depth') + ' ' + m.depth };
 }
 
 /** The control on screen that leads to `el`, one this look keeps out of sight. The coach's ring lands there. A window: its line in the menu while the menu

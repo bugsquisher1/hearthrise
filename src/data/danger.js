@@ -440,20 +440,31 @@ export const scaleRowOf = (id) => (Object.hasOwn(DANGER_GROUNDS, id) ? DANGER_GR
 /* The depths a ground's band is cut into (12-targets.md 3.1). */
 export const DEPTHS = 20;
 
-/* PAST DEPTH 20, ON BOLD ALONE (owner 2026-12-23, "Build all four": Bold down to Depth 25, with a Depth Limit the player sets). A stance that fights its
-   pulls out (RISKS breakOff: false) climbs on past its ground's topStep, stepsPerDepth steps a Depth, to the hunt's Depth Limit; every other stance, and
-   a Bold hunt after a death (it plays Steady), stops at topStep as before. An event room has no Depth past its top.
-     stepsPerDepth  8 steps: a Depth inside a band is 5 to 10 of them. Each Depth is worth about 3% more XP
-     start          the limit a player who set none plays; only the player moves it
+/* ONE RULE ON EVERY GROUND (Tyler 2026-12-29, "Yes, on every ground"): to Depth SAFE_DEPTH a hunt breaks a fight off before a hero dies, as Steady does;
+   past it the party fights every pull to the end, as Bold does, and what the ground does to it grows with no end (src/data/ground-danger.js, DEEP_BLOWS).
+   The player sets one number, the Depth Limit. The plan's own stance follows it on the server (hero_plans.risk: 'bold' once the limit is past SAFE_DEPTH,
+   else 'steady'), so whatever asks "can a hero die there?" asks what it always did. src/core/hunt/danger.js stanceAt is the rule. An event room has no
+   Depth past its top, and a boss room keeps the Risk its leader picks. */
+export const SAFE_DEPTH = 25;
+/* PAST DEPTH 20 (owner 2026-12-23): a hunt climbs on past its ground's topStep, stepsPerDepth steps a Depth, to its Depth Limit.
+     stepsPerDepth  8 steps: a Depth inside a band is 5 to 10 of them. Each Depth to 35 is worth about 6% more XP
+     start          the limit a player who set none plays: the last safe Depth. Only the player moves it
+     coinFrom       past this Depth a kill's gold grows half as fast a step (Tyler 2026-12-28, "Yes, all three"). XP and drops are as they were
+     findPm         past Depth 20 a Rare, a Very Rare, a Signature or a Rare band row is 25% likelier a kill (hunt-rewards.js deepFinds; it was Bold's, the
+                    decision audit 2026-12-22). Never coin, XP, plain loot, a key, a cache or a Trophy
      rows           how deep a limit may be set, and what a step pays there (XP; coin and loot keep their own step). `to`: the last Depth of the row, in
                     order. The server's ceiling a kill reads the same rows (tools/gen-danger.mjs), so a deeper row is a row here and a new catalogue file
-   THE LAST DEPTH IS 35 (owner 2026-12-25, "Deeper limit, stronger gear"): every real party sat at 25, so better gear bought no Depth. MEASURED (five
-   real parties, two 10 h hunts each, gear counting double): a hero died in 2 hunts of 10 at 30 and 6 of 10 at 35; a tier better, 0 at 30. The start
-   stays 25, so no party goes deeper than it does until its player says so. */
-export const DEEP = Object.freeze({ stepsPerDepth: 8, start: 25, rows: Object.freeze([Object.freeze({ to: 35, payStepXp: 0.007 })]) });
+   MEASURED (19 real parties, ten-hour nights, against themselves on Steady at 20, 2026-12-29): limit 25, no deaths, XP +16%; no limit at one rate, a death in
+   17 nights of 19, XP +57%; with a step past 35 a third slower and a death lowering the limit, XP +40% and a third fewer deaths. */
+export const DEEP = Object.freeze({ stepsPerDepth: 8, start: SAFE_DEPTH, coinFrom: 22, findPm: 1250,
+  rows: Object.freeze([Object.freeze({ to: 35, payStepXp: 0.007 }), Object.freeze({ to: 100, payStepXp: 0.0045 })]) });
 /** The Depth Limits a player may set: DEPTHS (none past the ground's own) to the last row's. */
 export const DEPTH_LIMIT = Object.freeze({ min: DEPTHS, max: DEEP.rows[DEEP.rows.length - 1].to, start: DEEP.start });
 export const depthLimitOk = (n) => Number.isInteger(n) && n >= DEPTH_LIMIT.min && n <= DEPTH_LIMIT.max;
+
+/* A HERO THAT FALLS COMES BACK (Tyler 2026-12-28, "Yes, all three"): `backS` seconds after its death it walks back to its party, and the hunt's Depth Limit is
+   `limitDrop` under the Depth it fell at for the rest of that hunt, never under SAFE_DEPTH, where nobody dies. The server's (supabase/migrations hero-back.sql). */
+export const FALLEN = Object.freeze({ backS: 900, limitDrop: 5 });
 
 /* MONSTERS OF THE LATER LEVELS HOLD MORE HEALTH (Tyler 2026-12-26, "monsters should get more health from lvl 50"): on a ground whose reference Level is
    past `from`, every monster's Health rises in a straight line to `pm` permille more at `to`, and stays there. Health only: a blow, a Level, an armor and
@@ -465,8 +476,9 @@ export const lateHealthPm = (refLevel) => 1000 + Math.round((LATE_HEALTH.pm * Ma
 /* MONSTERS HIT HARDER PAST DEPTH 25 (Tyler 2026-12-27, halved 2026-12-28: nobody who hunts past 25 may start dying of it): no real party from Level 50 up died at 35, so the deepest
    Depths paid more for no more danger. On a ground whose reference Level is `fromLevel` or later, each step past `fromDepth` makes a blow `perStep`
    harder on top of the step's own growth: about 9% at Depth 30, 18% at 35. Blows only: Health and pay are as they were, and so is every Depth to 25 and
-   every earlier ground (Mosslight Glade's own parties already died at 35 with less). Read once, in src/core/hunt/danger.js dangerDial. */
-export const DEEP_BLOWS = Object.freeze({ fromLevel: 50, fromDepth: 25, perStep: 0.0021 });
+   every earlier ground (Mosslight Glade's own parties already died at 35 with less). A ground whose monsters bring their own danger
+   (src/data/ground-danger.js, 2026-12-28) has that in its place. Read once, in src/core/hunt/danger.js dangerDial. */
+export const DEEP_BLOWS = Object.freeze({ fromLevel: 50, fromDepth: SAFE_DEPTH, perStep: 0.0021 });
 
 /* THE BAND RULE (the designer, lane/band-floor 2026-11-22; 24-content-pipeline.md G3): how tools/new-ground.mjs cuts every ground's band
    from its three Steady cells (tools/lib/danger-band.mjs bandFromReports), so the next ground follows it with no hand numbers.
@@ -530,14 +542,14 @@ export function scaleItemLevels(ladder, items) {
 
 export const CLIMB = Object.freeze({ cleanRun: 2, climbMax: 8, fallSteps: 18, deathSteps: 120, coolPulls: 10 });
 
-/* The risk stances, safest first. 'steady' is the default a plan starts on (02 package 3). */
+/* The risk stances, safest first: a boss room's Risk, and on a hunting ground the two halves of the one Depth rule (SAFE_DEPTH). 'steady' is the default. */
 /* `afterDeath`: the stance the rest of the hunt plays once a hero has died (V1.1: the company stops pushing, so the heroes left are not
    led back to the edge that killed the first; under Bold's own thresholds a three without its front re-climbed and died, a wipe in 2 to 5
    of 8 days) */
 export const RISKS = Object.freeze({
   careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful', attackPm: 250 }),
   steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),
-  bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250 }),
+  bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70 }),
 });
 /* BOLD FIGHTS EVERY PULL TO THE END (`breakOff: false`; the designer, lane/designer-reads-1123, 2026-11-23, 29-tuning-pass.md section 7.2).
    Careful and Steady break a pull off the moment a hero is under their line (src/core/hunt/danger.js breaksOff), so they fall back before
@@ -550,10 +562,7 @@ export const RISKS = Object.freeze({
    Ford), at 60 0.88 on Muster (8 seeds x 10 h each, tools/balance-program/redesign/tuning/r2). The thresholds move, not a pay factor (27 section 4) */
 /* Bold's last line `lastPm` 70 (lane/party-pay, 2026-12-11; 12-targets 31, measured there): Bold fights past its fall line and breaks a pull off
    only when a hero's HP, the holder's too, is under this (core/hunt/danger.js breaksOff). Bold still kills: one blow past it. */
-/* Bold's `findPm` 1250 (the decision audit, 2026-12-22: Bold paid within 2% of Steady's XP, so nothing was weighed): a Rare, a Very Rare, a
-   Signature or a Rare band row is 25% likelier on every kill made on Bold (hunt-rewards.js riskFinds; pity: personal-loot.js pityLift). A death drops
-   the hunt to Steady, and the bonus with it. Never coin, XP, plain loot, a key, a cache or a Trophy.
-   Bold's `foeBlowPm` 1150 (monsters hit 15% harder at the same health and pay) is gone (owner 2026-12-23: Bold pays the same as Steady or more): Bold's price
+/* Bold's `foeBlowPm` 1150 (monsters hit 15% harder at the same health and pay) is gone (owner 2026-12-23: Bold pays the same as Steady or more): Bold's price
    is the deeper fight and its deaths, not a tax that put it under Steady at every Depth. */
 /* Careful's `attackPm` 250 (2026-12-23): an attack with a Counter (src/data/foe-attacks.js) deals that share of its damage there, its hit and each
    tick, read as it lands (core/hunt/monster-spells.js). Careful goes deeper only while every hero stays over 65%, so one attack left alone ended

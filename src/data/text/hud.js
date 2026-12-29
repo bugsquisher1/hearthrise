@@ -156,8 +156,7 @@ export const HUD_TEXT = Object.freeze({
   hunting: 'Hunting',
   last_hunt: 'Last Hunt: {ground}',
   /* the Danger scale's live depth beside the ground's name (hunt-topbar.js; danger-sections.js depthOf): {stance} Careful, Steady or Bold */
-  depth_now: 'Risk: {stance} · Depth {depth} of {of}',
-  depth_after: 'Risk: {stance} after a death · Depth {depth} of {of}',
+  depth_now: 'Depth {depth} of {of}',
   leave_failed: 'Still on the hunt. {why}',
   /* the held task on this ground and the ground's steps to its end (hunt-topbar.js taskLine, groundSteps) */
   task_line: '{label} {n} of {of}',
@@ -166,8 +165,6 @@ export const HUD_TEXT = Object.freeze({
   steps_level_aria: 'Level {at} of {n}. Level {n} ends this hunt',
   steps_depth_aria: 'Depth {depth} of {of}',
   /* THE PLACE BANNER under ?ui=iron (hunt-topbar.js ironTopbar): label and value facts. {depth}, {of} the Danger scale's depth and its band */
-  risk: 'Risk',
-  risk_after: 'Risk changed after a death.',
   depth: 'Depth',
   depth_value: '{depth} / {of}',
   depth_open: 'Open the Depth Guide',

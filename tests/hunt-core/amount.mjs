@@ -64,7 +64,8 @@ async function load(root) {
 const G = 'muster_barrows';
 /* an rng that always draws its lowest (a roll of 1000 - spread) and never lands a chance */
 const LOW = Object.freeze({ chance: () => false, int: (a) => a });
-const instOn = (risk, M) => ({ world: { risk, units: [] }, ground: { id: G }, monsters: M.MONSTERS, tier: null });
+/* Bold is fought past SAFE_DEPTH alone (src/core/hunt/danger.js stanceAt): its hunt stands one Depth past it */
+const instOn = (risk, M) => ({ world: { risk, units: [], ...(risk === 'bold' ? { danger: M.dangerData.DANGER_GROUNDS[G].topStep + M.dangerData.DEEP.stepsPerDepth * (M.dangerData.SAFE_DEPTH + 1 - M.dangerData.DEPTHS) } : {}) }, ground: { id: G }, monsters: M.MONSTERS, tier: null });
 /* a hero whose ratings sit at Level L with gear part `g` (thousandths) and its skill on its line */
 const heroAt = (L, g, o = {}) => ({ side: 'hero', id: 1, alive: true, heroLv: L, gearPm: g, armorGearPm: g, wardPm: g, skillGapPm: 0, blowBp: 740, ...o });
 const rat = Object.freeze({ side: 'mon', id: 2, kind: 'rat', alive: true });
@@ -205,7 +206,7 @@ const cases = {
         A.healAmount(on, h, 1000, { rng: LOW, trace: th });
         const taken = takes + (risk === 'bold' ? k : 0), what = 'on ' + risk + ' a Level ' + h.heroLv + ' hero (entry ' + E + ') ' + who;
         if (off(td.steps, deals)) return what + ' deals ' + td.steps + ' steps, want ' + deals;
-        if (off(tt.steps, taken)) return what + ' takes ' + tt.steps + ' steps, want ' + taken + ' (grown on Bold alone)';
+        if (off(tt.steps, taken)) return what + ' takes ' + tt.steps + ' steps, want ' + taken + ' (grown past the safe Depths alone)';
         if (off(th.steps, heals)) return what + ' heals at ' + th.steps + ' steps, want ' + heals;
       }
     }
@@ -738,7 +739,7 @@ const mutants = [
   { name: 'the first Levels short are not free', case: 'under', edits: [[A, ' - 1000 * POWER.underKitFree', '']] },
   { name: 'the entry steps on the blow taken only', case: 'under', edits: [[A, '/ 1000 - underEntrySteps(inst, source);', '/ 1000;']] },
   { name: 'the entry steps on the blow dealt only', case: 'under', edits: [[A, '/ 1000 + underEntryTaken(inst, target);', '/ 1000;']] },
-  { name: 'a blow at a hero under the entry is grown on every stance', case: 'under', edits: [[A, "(inst.world.risk === 'bold' ? underEntrySteps(inst, u) : 0)", 'underEntrySteps(inst, u)']] },
+  { name: 'a blow at a hero under the entry is grown on every stance', case: 'under', edits: [[A, "(stanceOf(inst) === 'bold' ? underEntrySteps(inst, u) : 0)", 'underEntrySteps(inst, u)']] },
   { name: 'the entry steps on Bold alone', case: 'under', edits: [[A, 'const g = inst ? groundRow(inst.ground) : null;', "const g = inst && inst.world.risk === 'bold' ? groundRow(inst.ground) : null;"]] },
   { name: 'a heal reads no step under the entry', case: 'under', edits: [[A, ' / 1000 - underEntrySteps(inst, u);', ' / 1000;']] },
   { name: 'an imbuement never reaches the fight', case: 'imbue', edits: [[A, 'const rows = u.imbues ? imbueRows(', 'const rows = false ? imbueRows(']] },

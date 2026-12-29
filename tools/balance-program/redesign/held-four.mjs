@@ -61,7 +61,7 @@ function pool(root, jobs, n) {
 
 /**
  * Play every cell `seeds` times and read each one's Level XP a head an hour (the party's, over the whole hunt).
- * A cell: { id, ground, L, styles, risk, start?, hours, seeds, gear?, maxIl?, windowMs? }. maxIl: no seat wears a piece over that item Level (a ground
+ * A cell: { id, ground, L, styles, risk, start?, limit?, hours, seeds, gear?, maxIl?, windowMs? }. limit: the hunt's Depth Limit. maxIl: no seat wears a piece over that item Level (a ground
  * inside one gear tier measured in its own kit, 29-tuning-pass.md 7.5, as v1-climb.mjs --max-il). windowMs: the settle's cut (cell.mjs windowOf;
  * absent, 10 s alone and 30 s in a party), so a guard plays one hunt viewed and closed. personalLoot: every seat rolls its own drops of its own
  * way (cell.mjs personalLoot; 12-targets 33), the hour a player is paid; absent, the party's one roll. learnedBySeat: each seat's learned Talents (cell.mjs). startBar: every seat plays the bar a new hero is given
@@ -79,7 +79,7 @@ export async function playCells(root, cells, { workers = Math.max(1, Math.min(8,
     const b = buildCell(D, K, { L: c.L, gear: c.gear || 'mid', styles: c.styles, tier: 'normal', ground: c.ground, ...(Number.isInteger(c.maxIl) ? { exclude: over(c.maxIl) } : {}) });
     /* c.holdLevel (lane/scale-early-grounds): the four stays at Level L all the cell (tools/balance-sim/cell.mjs holdLevel), so its pay is read
        against Level L's table exactly; a Level 3 four on the Mill Cellar would otherwise be outgrown within the hour */
-    const cell = { ...b.cell, options: { risk: c.risk, danger: start }, hours: c.hours, seeds: 1, ...(c.holdLevel ? { holdLevel: true } : {}),
+    const cell = { ...b.cell, options: { risk: c.risk, danger: start, ...(Number.isInteger(c.limit) ? { depth_limit: c.limit } : {}) }, hours: c.hours, seeds: 1, ...(c.holdLevel ? { holdLevel: true } : {}),
       ...(Number.isInteger(c.windowMs) ? { windowMs: c.windowMs } : {}), ...(c.startBar ? { startBar: true, talentsBySeat: c.styles.map(() => null) } : {}), ...(c.slotsByRole ? { slotsByRole: c.slotsByRole } : {}),
       ...(c.personalLoot === true ? { personalLoot: true } : {}), ...(c.attacks ? { attacks: true } : {}), ...(c.fights ? { fights: true } : {}), ...(c.broken ? { broken: c.broken } : {}),
       ...(c.addSlots ? { addSlots: c.addSlots, dropSlotsBySeat: c.dropSlotsBySeat } : {}), ...(Array.isArray(c.learnedBySeat) ? { learnedBySeat: c.learnedBySeat } : {}) };

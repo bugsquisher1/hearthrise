@@ -1,0 +1,16 @@
+# Lines a reader has passed (tests/read-receipts.mjs). Written by --fold and --sign, never by hand.
+-316Yt2j -3BZxJz6 -NCBID2i -c17IRp5 -d0vUBB8 -e7jRFsq -pU7tMB8 -rcy9FJr 02s6s2ZW 0pfx9Cgv 12t_H6Cz 1Y90cet0 2JJGZAyA 2Xuspdc2 2t4GBWtt 3FGcXc33
+3NLys2CW 4ZzqGQUi 4pe9OmT0 4pzZdOg2 52JD5cor 5T_3n0mG 5a5u7d_R 5mqakMw0 5qjqAmVF 5xoHLr8S 6-ai9QmS 6SMYrsAQ 6vm5b2AW 7knGlAC2 7rAKOzu5 7wrCL5AL
+7z4ooOQM 82jbKVMQ 87ZtZD8Y 87mBYOor 87yLnH07 8aozGdQm 8oMjyu7u 9B5QRSgC 9DiibcMD 9UU3jYaH AH-51D5e AR6D0DMs AwuOtqql AzBpz4rO B-SrvzXz B57z6Hvg
+BJCFQm8R BoN_0_Es BqlSW0T5 BuDFO29D CI4OuVfA DafFPMEz DpIbqQ_g EGjVblzn EMdGKQ9y ETkbsbtn EiEvNluQ F3H1tnWv F3sp75KG F7gOwybJ F8hg7of- FcZVDj2j
+G-GPksmf G12CRWfY G9cPlJhn GJ_t6NwJ GUIx8cLx GWps-Z3L GXEHb8BV Gu6a7OW0 H09gx9aw H1IXJhpF HkhppOuG I2Ab2z4I IMax4Ed9 IlVfXEA5 In-8Uchs J37hQYmh
+JCqN_EaC JDYFueGW JP9vpBkv JaY2bZXw JgRMnanB Kbvo9-TC KdDwekX3 Kju2Ns2K LivUGPeS M5Jafw6x MOD-g4B2 MPxwzAs1 Mcj-SHAa MckD08au Mcv1pkW9 Md5Xx50C
+MmbuUFHl MsOCXScP NCEO5qJm NT9zxqf7 O1y0_exC O3WqlJ9M O9koSxQd OHXoBvhm OqxLT3wx PEQ-_9lv Pbj6NKzV PnNd3c_r QFyURUJk QSqYHxuX R0R3ZD-T REcDYwtP
+RHi6XXxz RYFTf8dm RZcr8SQL RkiBO-Eg Rmy-q47j RtjjbVCw S8kIrLTK SLFabKJC S_oSAHUr StPF3nxX SvzwPTtL T36QfSdH T9TXGf34 TZ7-BYzp TbxDIAf9 Td8MnFz5
+UOnQmq9t UTlt_YFi UhYTxKg4 UzZaIP49 VF5vIrb9 VPWP9J7y W38hWFO5 WIpDvKFi Wb1cAh8E WsnzF4_V X2-xhy62 XvYBuulJ YL5dbFNR YPTe5RaY YcMg3GP2 YeRSrcwt
+YfYKUJV- Yg2Z54qf Yhf4LjvY Yskn0cUR ZC6FKCnI ZCETBORD ZGZCQlKW _0fMT-T5 _TFbVTyD a8H29Hja aV4Br_Fw bCjf7Lp- bH6i9NJ0 ct9WVefJ dPezvzSv dewBjbTs
+ds-xjBr9 e5JKd2QM esVKAwvB fImnIgym fNKzKiXe fXJ2DOz5 gQmdup5L giwFOuYV hHyc3QbP hZaKpeIx hbREoj4b iFiLeGil iJi9n9dY igDrsWpr iiCYQ6Bl iyjOaUPz
+jWXqqJlk junPUWHK kGFu_sey kT1YHuJF l9vyEwZW leaHDjV3 llkKbh4p m1V2G4rL mRP4vSXh mXP8v0HK mafvCk4E mn-fYIyt msk-yX8m n9u9pjnC ofvOP15- oi6lDjNg
+p4mpWL40 pMAJP3x6 pXLCB0SH pYdrdHEM qFg5RcxR qKvGhgWT qZoC98as qjyeRpyB qyUpLhIb rBODEX0B rCh2PaDs rbppta2T rdwwJ2Zt ruoCXKuT s8vSaVoL sIlJqINS
+sQ9OmbJ3 sYbVq9xn sd_dypSD sh3BeBK6 t-J3AK9y tLogUS7a ttwIaz5x uMvKMTOY v6ZxWDlk vAggQBpa w5XbbWo6 wSO5mxgM wSj9IDPh wVushHtY wdGosxPY wwZixFlE
+xS-maJHZ xS9rIcAw xenaJGdu xlKoOS_e xs2v-Stb xyr6p1uT y7izE6G4 yK4rLZ6d ySsp1WKt yXj-N58K yfOfv6XN yiDk7SpL z1Px3X3j zy1bXx3h zyy4UwSS zzMpo3_9

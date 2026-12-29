@@ -8,7 +8,7 @@ export const THE_PATH = {
   'The Mill Cellar is clear. The Sewer is the next hunting ground.': 'O Porão do Moinho está limpo. O Esgoto é a próxima área de caça.',
   'Level #: Meadowbrook Thicket unlocks.': 'Nível #: Matagal de Meadowbrook desbloqueado.',
   'Level #: The Sewer unlocks for parties.': 'Nível #: o Esgoto é desbloqueado para grupos.',
-  'Level #: choose a Risk for The Sewer. Steady is the default. Death is possible only on Bold.': 'Nível #: escolha um Risco para o Esgoto. Firme é o padrão. Só é possível morrer no Ousado.',
+  'Level #: check the Depth Limit for The Sewer. Heroes can die only past Depth #.': 'Nível #: confira o Limite de Profundidade do Esgoto. Heróis só podem morrer além da Profundidade #.',
   'Party ready for The Sewer.': 'Grupo pronto para o Esgoto.',
   'When Stamina runs out, heroes switch to town work.': 'Quando o Vigor acaba, os heróis passam ao trabalho na cidade.',
   'Offline hunting continues for about {hours}h more, followed by town work. All work ends in about {back}h.': 'A caçada offline continua por mais cerca de {hours}h, seguida de trabalho na cidade. Todo o trabalho termina em cerca de {back}h.',

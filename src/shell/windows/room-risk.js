@@ -51,7 +51,7 @@ export const riskOfRoom = (ctx, party, room) => { const who = pickerOf(ctx, part
 /** THE PICK AS IT STANDS, for this row and the new interface's plates (./boss-iron.js): { risk, member, off, said }: which is on, whether the presses are off, and why. */
 export function riskState(ctx, o) {
   const member = !!o.party && !o.party.isLeader, risk = riskOfRoom(ctx, o.party, o.room);
-  return { risk, member, off: risk === null || member || !!o.sc.pending || !!o.off, said: o.sc.msg || (member ? t('hunts.stance_leader') : risk === null ? t('hunts.stance_reading') : '') };
+  return { risk, member, off: risk === null || member || !!o.sc.pending || !!o.off, said: o.sc.msg || (member ? t('hunts.room_risk_leader') : risk === null ? t('hunts.room_risk_reading') : '') };
 }
 
 export function patchRisk(box, ctx, o) {

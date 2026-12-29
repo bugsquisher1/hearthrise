@@ -6,7 +6,8 @@
 //   bleedsOf(cs)               the watcher's count of one session: Map of unit -> stacks, from the timeline's own events
 //   bleedOn(cs, unit, kind)    the stacks on `unit`, or on the creature of `kind` that bleeds the most; 0 for none
 //   bleedMarkHtml · patchBleed(el, doc, n)   the line under a frame
-//   showBleed(doc, stage, box, n) · hideBleed(doc)   the tooltip beside the World's mark (src/app/world-pane.js)
+//   showMark(doc, stage, box) · hideMark(doc)   the tooltip beside the World's mark (src/app/world-pane.js): the Bleed, or what a deep ground's monsters do
+//                              (`box.kind` picked | guard; src/hunt-view/ground-marks.js)
 // Display only: every number is the status's own row (src/data/statuses.js).
 // ════════════════════════════════════════════════════════════════════════
 import { STATUSES } from '../../data/statuses.js';
@@ -67,11 +68,16 @@ export function patchBleed(el, doc, n) {
 
 /* The World is one canvas: its mark's tooltip hangs on an empty box laid where the mark was drawn. */
 let mark = null;
-export function showBleed(doc, stage, box, n) {
+const SIGN_TIPS = Object.freeze({
+  picked: () => IK.tip({ name: t('ironhud.mark_picked') }, '<p class="hi-bleed-does">' + t('ironhud.mark_picked_does') + '</p>'),
+  guard: (n) => IK.tip({ name: t('ironhud.mark_guard') }, '<p class="hi-bleed-does">' + t('ironhud.mark_guard_does', { pct: n }) + '</p>'),
+});
+export function showMark(doc, stage, box) {
+  const n = box.n, tip = SIGN_TIPS[box.kind] || bleedTipHtml;
   if (!mark || !mark.isConnected) { mark = doc.createElement('i'); mark.className = 'hi-bleed-at'; mark.setAttribute('aria-hidden', 'true'); }
   if (mark.parentNode !== stage) stage.appendChild(mark);
   const r = stage.getBoundingClientRect();
   for (const [k, v] of [['left', box.left - r.left], ['top', box.top - r.top], ['width', box.width], ['height', box.height]]) mark.style[k] = Math.round(v) + 'px';
-  showHtml(doc, mark, 'bleed:' + n, () => bleedTipHtml(n), false, true);
+  showHtml(doc, mark, box.kind + ':' + n, () => tip(n), false, true);
 }
-export function hideBleed(doc) { if (mark) { mark.remove(); mark = null; hideTip(doc); } }
+export function hideMark(doc) { if (mark) { mark.remove(); mark = null; hideTip(doc); } }

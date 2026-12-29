@@ -8,7 +8,7 @@ export const THE_PATH = {
   'The Mill Cellar is clear. The Sewer is the next hunting ground.': 'Piwnica Młyna jest wolna od szczurów. Następne łowisko to Kanały.',
   'Level #: Meadowbrook Thicket unlocks.': 'Poziom #: odblokowuje Gąszcz Meadowbrook.',
   'Level #: The Sewer unlocks for parties.': 'Poziom #: odblokowuje Kanały dla drużyn.',
-  'Level #: choose a Risk for The Sewer. Steady is the default. Death is possible only on Bold.': 'Poziom #: wybierz Ryzyko dla Kanałów. Domyślne jest Zwykłe. Zginąć można tylko na Śmiałym.',
+  'Level #: check the Depth Limit for The Sewer. Heroes can die only past Depth #.': 'Poziom #: sprawdź Limit Głębi w Kanałach. Bohaterowie mogą zginąć dopiero poniżej Głębi #.',
   'Party ready for The Sewer.': 'Drużyna gotowa na Kanały.',
   'When Stamina runs out, heroes switch to town work.': 'Gdy skończy się wigor, bohaterowie przechodzą do pracy w mieście.',
   'Offline hunting continues for about {hours}h more, followed by town work. All work ends in about {back}h.': 'Polowanie offline potrwa jeszcze około {hours} h, potem praca w mieście. Cała praca skończy się za około {back} h.',

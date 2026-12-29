@@ -1,9 +1,9 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/depth-guide.js — THE DEPTH GUIDE (?ui=iron; the owner-approved Depth Guide, 2026-12-22): an open book over the ground list and
-// the map, inside the Hunts window. The picked ground's page, its Hunting Risk and its presses stay beside it.
+// the map, inside the Hunts window. The picked ground's page, its Depth Limit and its presses stay beside it.
 //
 //   Depth & Rewards        the ground at Depths 1, 10 and 20 with what each pays, and two Depths compared
-//   Progression & Risk     how a party advances, retreats and comes back, where it lands, and each Risk's lines
+//   Progression & Death    how a party advances, retreats and comes back, where it lands, and the lines it holds to before and past the last safe Depth
 //   Strategy & Records     what holds a party back, hunting above a hero's Level, and this hero's records and recent hunts there
 //
 // patchGuide(root, ctx, sc, v)   v null: put it away. Else hunts-depth.js's { r, level, party, bests, f, risk }. Built again only when what it says
@@ -16,15 +16,15 @@ import { whole, gold, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { dec, LANG } from '../../data/lang.js';
-import { CLIMB, DEPTHS, RISKS } from '../../data/danger.js';
+import { CLIMB, FALLEN, SAFE_DEPTH } from '../../data/danger.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
-import { STANCE_IDS, depthOf } from '../../session/danger-sections.js';
+import { depthOf } from '../../session/danger-sections.js';
 import { readRecords } from '../../session/hunt-records.js';
 import { nameOf } from '../../session/item-sections.js';
-import { stanceName } from './company-pane.js';
+import { deadly } from './depth-limit.js';
 import { lastRow } from './hunt-facts.js';
 import { linesOf, landing, entryBonus, kitExample } from '../depth-math.js';
-import { ROWS, times, ofDepths, featuredSprite, depthTip, tipCard, tipRow, barHtml, mountBar, marksOf, modeBest } from './depth-bits.js';
+import { ROWS, times, ofDepths, featuredSprite, depthTip, tipCard, tipRow, barHtml, mountBar, marksOf, modeBest, HALVES, landingRows } from './depth-bits.js';
 import { drawScene, sceneFit, drawSpread, drawCurve, drawLines, columnTop, lineX, segAt } from './depth-scene.js';
 import { showHtml, hideTip } from './item-tip.js';
 
@@ -97,7 +97,7 @@ const partyWords = (f) => { const lo = Math.min(...f.levels), hi = Math.max(...f
 
 function rewardsLeaf(L, R, o) {
   const { f } = o.v, art = Math.max(68, Math.min(o.big ? 230 : 120, Math.floor((o.h - (o.h > 620 ? 345 : 268)) / 2))) * 2, three = [1, 10, f.of];
-  L.innerHTML = head(t('depth.head'), o.v.r.name) + para(t('depth.about', { of: DEPTHS })) + '<canvas class="dg-scene" role="img" aria-label="' + esc(t('depth.scene_aria', { ground: o.v.r.name, of: f.of })) + '"></canvas>'
+  L.innerHTML = head(t('depth.head'), o.v.r.name) + para(t('depth.about', { n: SAFE_DEPTH })) + '<canvas class="dg-scene" role="img" aria-label="' + esc(t('depth.scene_aria', { ground: o.v.r.name, of: f.of })) + '"></canvas>'
     + table([[[t('hud.depth')], ...three.map((d) => [d])], ...ROWS.map(([label, k]) => [[t(label)], ...three.map((d, i) => [times(f.factors[k][d - 1]), i < 2 ? '' : k === 'pack' ? 'is-foe' : 'is-good'])])], 'is-three') + para(partyWords(f), 'dg-fine');
   const cv = L.querySelector('.dg-scene');
   /* a picture of another size comes after its page is drawn (a browser window made larger): it is painted as it comes, the page itself has nothing new */
@@ -166,20 +166,20 @@ function curve(box, o, c) {
   cv.addEventListener('click', (e) => { hideTip(doc); c.move(under(e)); });
 }
 
-/* ── PROGRESSION & RISK ── */
+/* ── PROGRESSION & DEATH ── */
 function movesLeaf(L, R, o) {
-  const { risk } = o.v, pct = (n) => dec(n) + '%', on = (id) => (id === risk ? 'is-on' : '');
+  const deep = o.v.f.of > SAFE_DEPTH, pct = (n) => dec(n) + '%', on = (id) => ((id === 'bold') === deep ? 'is-on' : ''), name = (words) => t(words, { n: SAFE_DEPTH });
   L.innerHTML = head(t('depth.advancing')) + para(t('depth.advancing_1')) + head(t('depth.retreating')) + para(t('depth.retreating_1', { n: CLIMB.coolPulls })) + head(t('depth.returning')) + para(t('depth.returning_1'))
-    + head(t('depth.resulting'), o.v.r.name) + table([['depth.from', 'depth.to_retreat', 'depth.to_death', 'depth.to_next'].map((k) => [t(k)]), ...(o.v.f.of > DEPTHS ? [10, 15, DEPTHS, o.v.f.of] : [5, 10, 15, DEPTHS]).map((d) => { const to = landing(o.hunt, d); return [[t('depth.at', { n: d })], [span(to.back)], [span(to.dead), 'is-foe'], [to.next]]; })], 'is-four');
-  R.innerHTML = head(t('depth.risk'), t('depth.lowest')) + STANCE_IDS.map((id) => { const l = linesOf(id);
-    return '<div class="dg-lines ' + on(id) + '"><b>' + esc(stanceName(id)) + '</b><div><canvas aria-hidden="true"></canvas><p>' + [l.retreat, l.advance].map((n) => '<span data-pct="' + n + '">' + pct(n) + '</span>').join('') + '</p></div></div>'; }).join('')
+    + head(t('depth.resulting'), o.v.r.name) + table([['depth.from', 'depth.to_retreat', 'depth.to_death', 'depth.to_next'].map((k) => [t(k)]), ...landingRows(o.v.f.of).map((d) => { const to = landing(o.hunt, d); return [[t('depth.at', { n: d })], [span(to.back)], deadly(d) ? [span(to.dead), 'is-foe'] : ['–'], [to.next]]; })], 'is-four');
+  R.innerHTML = head(t('depth.limit'), t('depth.lowest')) + HALVES.map(([id, words]) => { const l = linesOf(id);
+    return '<div class="dg-lines ' + on(id) + '"><b>' + esc(name(words)) + '</b><div><canvas aria-hidden="true"></canvas><p>' + [l.retreat, l.advance].map((n) => '<span data-pct="' + n + '">' + pct(n) + '</span>').join('') + '</p></div></div>'; }).join('')
     + '<p class="dg-key">' + ['retreat', 'hold', 'advance'].map((k) => '<span class="is-' + k + '">' + esc(t('depth.key_' + k)) + '</span>').join('') + '</p>'
-    + table([[[''], ...STANCE_IDS.map((id) => [stanceName(id), on(id)])], [[t('depth.tank_advances')], ...STANCE_IDS.map((id) => [pct(linesOf(id).tankAdvance), on(id)])], [[t('depth.tank_retreats')], ...STANCE_IDS.map((id) => [pct(linesOf(id).tankRetreat), on(id)])],
-      [[t('depth.death_risk')], ...STANCE_IDS.map((id) => (RISKS[id].breakOff === false ? [t('depth.possible'), 'is-foe ' + on(id)] : [t('depth.risk_none'), on(id)]))]], 'is-risks')
-    + '<dl class="dg-about">' + STANCE_IDS.map((id) => '<dt class="' + on(id) + '">' + esc(stanceName(id)) + '</dt><dd>' + esc(t('depth.about_' + id)) + '</dd>').join('') + '</dl>'
-    + (risk === 'bold' ? '<div class="dg-warn"><b>' + esc(t('depth.bold_head')) + '</b><p>' + esc(t('depth.bold_1')) + '</p></div>' : '');
+    + table([[[''], ...HALVES.map(([id, words]) => [name(words), on(id)])], [[t('depth.tank_advances')], ...HALVES.map(([id]) => [pct(linesOf(id).tankAdvance), on(id)])], [[t('depth.tank_retreats')], ...HALVES.map(([id]) => [pct(linesOf(id).tankRetreat), on(id)])],
+      [[t('depth.death_risk')], [t('depth.risk_none'), on('steady')], [t('depth.possible'), 'is-foe ' + on('bold')]]], 'is-risks')
+    + para(name('depth.about_past'))
+    + '<div class="dg-warn"><b>' + esc(t('depth.bold_head')) + '</b><p>' + esc(t('depth.bold_1', { minutes: FALLEN.backS / 60, drop: FALLEN.limitDrop, safe: SAFE_DEPTH })) + '</p></div>';
   R.querySelectorAll('.dg-lines').forEach((el, i) => {
-    const l = linesOf(STANCE_IDS[i]), w = Math.floor(el.lastElementChild.clientWidth / 2);
+    const l = linesOf(HALVES[i][0]), w = Math.floor(el.lastElementChild.clientWidth / 2);
     drawLines(el.querySelector('canvas'), w, l);
     for (const s of el.querySelectorAll('span')) s.style.left = lineX(w, Number(s.getAttribute('data-pct'))) * 2 + 'px';
   });
@@ -206,8 +206,8 @@ function recordsLeaf(L, R, o) {
   const cell = (x, words, k) => [words, x.xpH === null ? 'is-off' : k && x[k] !== null && x[k] === top(k) ? 'is-top' : ''];
   R.innerHTML = head(t('depth.records'), t(mode === 'party' ? 'depth.who_party' : 'depth.who_solo', { name: nameOf(o.ctx.character) || t('away.your_hero') }))
     + '<div class="dg-facts">' + facts.filter((x) => x[1]).map(([k, say]) => line(t(k), say)).join('') + '</div>'
-    + (list.length ? head(t('depth.recent'), counted.length > 1 ? t('depth.marked') : '') + table([['depth.col_risk', 'depth.col_duration', 'depth.col_final', 'depth.col_deep', 'depth.col_xp', 'depth.col_profit'].map((k) => [t(k)]),
-      ...list.map((x) => [cell(x, x.risk ? stanceName(x.risk) : dash), cell(x, shortTime(x.ms)), cell(x, at(x.end)), cell(x, at(x.deep), 'deep'), cell(x, x.xpH === null ? dash : whole(x.xpH), 'xpH'), cell(x, x.profitH === null ? dash : whole(x.profitH), 'profitH')])], 'is-log')
+    + (list.length ? head(t('depth.recent'), counted.length > 1 ? t('depth.marked') : '') + table([['depth.col_duration', 'depth.col_final', 'depth.col_deep', 'depth.col_xp', 'depth.col_profit'].map((k) => [t(k)]),
+      ...list.map((x) => [cell(x, shortTime(x.ms)), cell(x, at(x.end)), cell(x, at(x.deep), 'deep'), cell(x, x.xpH === null ? dash : whole(x.xpH), 'xpH'), cell(x, x.profitH === null ? dash : whole(x.profitH), 'profitH')])], 'is-log')
       : para(t(o.recent === undefined ? 'depth.loading' : 'depth.no_records'), 'dg-fine'))
     + head(t('depth.qualifying')) + para(t('depth.qualifying_1')) + head(t('depth.ideal')) + para(t('depth.ideal_1'));
 }

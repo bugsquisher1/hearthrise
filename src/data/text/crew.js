@@ -32,7 +32,7 @@ export const CREW_TEXT = Object.freeze({
   st_town: 'In {town}',
   /* THE CAMP */
   in_party: 'Heroes in Party',
-  leader_tip: 'Chooses the hunting ground and Risk for the party.',
+  leader_tip: 'Chooses the hunting ground and Depth Limit for the party.',
   open_slot: 'Open Slot',
   invited: 'Invitation Sent',
   recruit: 'Recruit',

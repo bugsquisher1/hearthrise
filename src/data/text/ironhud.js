@@ -177,6 +177,11 @@ export const IRONHUD_TEXT = Object.freeze({
   bleed_count: { one: 'Bleed: {count} Stack', other: 'Bleed: {count} Stacks' },
   bleed_does: 'Each stack deals Physical damage every second for {s}.',
   bleed_max: 'Maximum Stacks',
+  /* the World's marks deep on Bold (src/hunt-view/ground-marks.js) */
+  mark_picked: 'Focus Target',
+  mark_picked_does: 'Archers and casters all attack this hero.',
+  mark_guard: 'Protector',
+  mark_guard_does: 'The other monsters in this pack take {pct}% less damage while it lives.',
   fits_ammo: 'Bow or Crossbow',
   fits_bow: 'Bow',
   fits_crossbow: 'Crossbow',
@@ -286,6 +291,11 @@ export const IRONHUD_TEXT = Object.freeze({
   now_working: 'Working',
   now_training: 'Training',
   now_hunting: 'Hunting',
+  /* a hero slain on Bold goes back by itself (hero-back.sql): {time} is "12m", then returns_soon */
+  returns_in: 'Returns in {time}',
+  returns_soon: '<1m',
+  returns_to: 'Returning to {ground} in {time}',
+  stay: 'Stay in Town',
   party_out: 'Party Hunting: {ground}',
   rejoin: 'Rejoin Party',
   rejoin_anyway: 'Rejoin Anyway',

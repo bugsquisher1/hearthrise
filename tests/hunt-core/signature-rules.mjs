@@ -1788,8 +1788,10 @@ const cases = {
          span of 110 s: a death's leave lands at the settle boundary, so the hunt after a death is its window's, CLAUDE.md section 6.
          The Bold four's own secret (2026-12-25): critical hits took a draw of their own and gear counts twice; one secret in three has a death in the span; its 9th since packs rest round their room and drinks, meals and
          arrows have effects of their own (2026-12-27): of the first 24, nine have the plain four's death, and six of those have none with the Cloak on.
+         Its first since the one Depth rule (Tyler 2026-12-29): nobody dies down to Depth 25, so this four hunts at Depth Limit 26; of the first 12
+         secrets three have the plain four's death, and none of those has one with the Cloak on.
          lane/engine-movement: a ranged hero in range stands to shoot, and that death came at 145 s with a span of 140 s) */
-      const r = P.run('muster_barrows', risk === 'bold' ? 55 : 60, four, { spanMs: span || (risk === 'bold' ? 110000 : 900000), windowMs, secret: risk === 'bold' ? '9' : '-4611686018427387904', options: () => ({ ...(risk === 'bold' ? {} : { stance: 'balanced' }), risk: risk || 'steady', danger: risk === 'bold' ? 880 : 570 }),
+      const r = P.run('muster_barrows', risk === 'bold' ? 55 : 60, four, { spanMs: span || (risk === 'bold' ? 110000 : 900000), windowMs, secret: risk === 'bold' ? '1' : '-4611686018427387904', options: () => ({ ...(risk === 'bold' ? {} : { stance: 'balanced' }), risk: risk || 'steady', danger: risk === 'bold' ? 880 : 570, ...(risk === 'bold' ? { depth_limit: 26 } : {}) }),
         ...(risk === 'bold' ? { start: usual } : {}),
         /* (Steady plays Balanced, the stance this seed's lows were found on: a tank's default is Defensive since 2026-12-22 and nobody sinks under the Key's line) */
         equipment: (role, i, L) => ({ ...P.kitFor(L, role), ...(role === 'ranger' ? { ammo: 'steel_arrows' } : {}) }),

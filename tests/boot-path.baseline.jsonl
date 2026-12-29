@@ -626,3 +626,4 @@
 {"id":"2f2da145","on":"2026-12-29","move":{"sign-in":{"gzipBytes":65}},"why":"v0.3.59's own version string packs a few bytes longer; no code joined the sign-in screen"}
 {"id":"2bc4c486","on":"2026-12-29","move":{"town":{"gzipBytes":176}},"why":"the live view gives up on a server that fights otherwise and an old page reloads itself (Tyler 2026-12-29, heroes jumping across the map)"}
 {"id":"caa04eb3","on":"2026-12-29","move":{"town":{"gzipBytes":1297}},"why":"the makeover: the first steps' quests, the return report, Traits and Talents in plain words, the Tower's row in Hunts and the hunt tools that come by Level all stand on the town's first screen"}
+{"id":"bfbd046a","on":"2026-12-28","move":{"town":{"gzipBytes":2051}},"why":"Bold's ground dangers, the marks' tooltips and the fallen hero's return card: two small modules and their lines, all drawn in the town's Hunts window and HUD"}

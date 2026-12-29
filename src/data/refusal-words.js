@@ -873,9 +873,9 @@ export const REFUSAL_WORDS = Object.freeze({
   /* Carry on (1024-carry-on.sql): a hero in another account's party waits for that leader's Start; a press with every hero busy. */
   party_leader: 'The party leader must start the hunt',
   /* a friend's hero a Carry on does not take into a hunt that can kill it (1588-carry-on-with-friends.sql). */
-  bold_own: 'Each player must join a Bold hunt themselves',
+  bold_own: 'Each player must join a hunt past Depth 25 themselves',
   /* 1912-party-told-before-bold.sql: a friend's running hunt plays another Risk than the page showed; a Start on Bold that is still telling the party. */
-  risk_changed: 'The Risk changed. Check it again.',
+  risk_changed: 'The Depth Limit or Risk changed. Check it again.',
   party_told: 'Party notified. Press again to enter.',
   nothing_to_carry_on: 'Every hero is busy. There is no hunt to continue.',
   activity_locked: 'Level too low for that hunt',

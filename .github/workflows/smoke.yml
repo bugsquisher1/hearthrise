@@ -825,6 +825,13 @@ jobs:
         run: |
           node tests/engine-db-bounds.mjs
           node tools/mutant-gate.mjs node tests/engine-db-bounds.mjs --mutate
+      # tests/hero-back.mjs
+      - name: A fallen hero comes back - 15 minutes, a lower Depth Limit, both paths
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/hero-back.mjs
+          node tools/mutant-gate.mjs node tests/hero-back.mjs --mutate
       # tests/hunt-engine-fault.mjs
       - name: Hunt engine fault - a failing hunt is counted, restarted, then ended from its last save, both doors
         if: ${{ !cancelled() }}
@@ -1233,7 +1240,7 @@ jobs:
           node tests/econ-levers.mjs
           node tools/mutant-gate.mjs node tests/econ-levers.mjs --mutate
       # tests/far-ground.mjs
-      - name: Far ground - a ground far above a hero never pays it more than its own, and Careful and Steady never die there
+      - name: Far ground - a ground far above a hero never pays it more than its own, and nobody dies there to Depth 25
         if: ${{ !cancelled() }}
         background: true
         run: |
@@ -4805,6 +4812,13 @@ jobs:
         run: |
           node tests/ground-dressing.mjs
           node tools/mutant-gate.mjs node tests/ground-dressing.mjs --mutate
+      # tests/ground-marks.mjs
+      - name: A deep ground's danger - the hero the archers picked and the protector are marked in the fight
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/ground-marks.mjs
+          node tools/mutant-gate.mjs node tests/ground-marks.mjs --mutate
       # tests/hearth-forge-client.mjs
       - name: Hearth Molds and the forging in the browser - the read, the parts, the four presses, off until the server confirms
         if: ${{ !cancelled() }}
@@ -5741,13 +5755,6 @@ jobs:
         run: |
           node tests/shop-to-storage.mjs
           node tools/mutant-gate.mjs node tests/shop-to-storage.mjs --selftest
-      # tests/steady-after-a-wipe.mjs
-      - name: Risk after a wipe - the heroes that died plan on Steady, and nobody else does
-        if: ${{ !cancelled() }}
-        background: true
-        run: |
-          node tests/steady-after-a-wipe.mjs
-          node tools/mutant-gate.mjs node tests/steady-after-a-wipe.mjs --mutate
       # tests/wear-from-storage.mjs
       - name: Equip from Storage — a full Inventory and a full Storage swap one piece for another, all or nothing
         if: ${{ !cancelled() }}

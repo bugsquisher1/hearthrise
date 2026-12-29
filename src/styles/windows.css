@@ -1123,6 +1123,11 @@
      hall's row) and the depth give the ground's page its room (PH-25, PH-40) */
   .hw-hd-foot .hw-stance-depth, .hw-hd-foot .hw-stance > h4 { display: none; }
   .hw-hd-foot .hw-tiers .hh-seg { min-height: 40px; padding: 0 2px; line-height: 1.05; }
+  /* the three Depths share what Enter leaves of the row: a long word goes on a second line, never the plates (PH-40) */
+  .hw-hd-foot .hw-stance > .hw-tiers { flex: 1 1 200px; min-width: 0; max-width: max-content; }
+  .hw-hd-foot .hw-tiers .hh-segs { width: 100%; }
+  .hw-hd-foot .hw-tiers .hh-seg { flex: 1 1 0; min-width: 0; }
+  .hw-hd-foot .hw-tiers .hh-seg small { white-space: normal; }
   /* ...the pick and Enter share the first row, and Set as next hunt with them where it fits (audit 2026-12-18 at 844x390: one creature in view
      over a foot of two rows of presses); the row runs from Enter at its right end, so the press that has no room is the one that wraps */
   .hw-hd-foot { flex-direction: row-reverse; justify-content: flex-end; }

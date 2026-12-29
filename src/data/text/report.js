@@ -42,10 +42,9 @@ export const REPORT_TEXT = Object.freeze({
   /* THE CAUSE LINE on the Danger scale (src/shell/hunt-report.js causeLine, lane R5): depth on the ground's band, never a step.
      {stance} Careful, Steady or Bold, {name} the hero, {pct} its health when the party fell back, {monster} what struck. */
   /* {stance} once a hero has died: the rest of that hunt plays one Risk safer */
-  stance_after: '{stance} after a death',
-  depth_held: 'Held Depth {depth} of {of} on {stance}',
-  depth_held_top: 'Held Depth {depth} of {of} on {stance}, the deepest you reached',
-  depth_deep: 'Deepest reached: Depth {deep} of {of}',
+  depth_held: 'Held Depth {depth}',
+  depth_held_top: 'Held Depth {depth}, the deepest of the hunt',
+  depth_deep: 'Deepest reached: Depth {deep}',
   fell_none: 'Never retreated',
   fell_one: 'Retreated once, when {monster} took {name} to {pct}% health',
   /* a fall at 0% is a death, never a fall back (QA pass 7: "Bold … Fell back once") */

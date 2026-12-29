@@ -188,11 +188,11 @@ async function run(base) {
   ok('G8', STEP.gearStep(faraway, 49, 'hasks_ford') === null && STEP.gearStep(faraway, 50, 'hasks_ford') === faraway[0] && STEP.gearStep(faraway, 4, 'mill_cellar') === null, 'better gear is named more than five Levels up, or in the first Levels');
   ok('G8', !goal(20, null, true).some((l) => /^Open Hunts/.test(l)), 'a company with no advice is told ' + JSON.stringify(goal(20, null, true)));
   const risk = STEP.HUNT_TUTORIAL.find((r) => r.id === 'risk_pick'), riskSays = (inParty, advised, charLevel = 5) => (STEP.cardFor(risk, { charLevel, inParty, advised }) || {}).text;
-  ok('G8', riskSays(true, 'millrace_sewer') === 'Open Hunts, pick The Sewer and choose a Risk.' && riskSays(false, 'millrace_sewer') === 'Open Hunts, pick The Sewer and choose a Risk.', 'the Risk card sends a four at 5 to ' + riskSays(true, 'millrace_sewer') + ' and a hero alone to ' + riskSays(false, 'millrace_sewer'));
+  ok('G8', riskSays(true, 'millrace_sewer') === 'Open Hunts, pick The Sewer and check the Depth Limit.' && riskSays(false, 'millrace_sewer') === 'Open Hunts, pick The Sewer and check the Depth Limit.', 'the Depth Limit card sends a four at 5 to ' + riskSays(true, 'millrace_sewer') + ' and a hero alone to ' + riskSays(false, 'millrace_sewer'));
   /* at 9 two grounds hold the hero (2026-12-22's bands): the card names the one the list recommends, the lower with nothing recommended */
-  ok('G8', riskSays(true, 'meadowbrook_thicket', 9) === 'Open Hunts, pick Meadowbrook Thicket and choose a Risk.' && riskSays(true, null, 9) === 'Open Hunts, pick The Sewer and choose a Risk.', 'the Risk card at 9 sends a four to ' + riskSays(true, 'meadowbrook_thicket', 9) + ', with nothing recommended to ' + riskSays(true, null, 9));
+  ok('G8', riskSays(true, 'meadowbrook_thicket', 9) === 'Open Hunts, pick Meadowbrook Thicket and check the Depth Limit.' && riskSays(true, null, 9) === 'Open Hunts, pick The Sewer and check the Depth Limit.', 'the Depth Limit card at 9 sends a four to ' + riskSays(true, 'meadowbrook_thicket', 9) + ', with nothing recommended to ' + riskSays(true, null, 9));
   /* ...and for a leader whose heroes are not in the party yet (the 50-party audit, 2026-12-26: Mosslight Glade over the recommended Bellstone Cut at Level 29) */
-  ok('G8', riskSays(false, 'bellstone_cut', 29) === 'Open Hunts, pick Bellstone Cut and choose a Risk.', 'the Risk card at 29 sends a leader with no party yet to ' + riskSays(false, 'bellstone_cut', 29));
+  ok('G8', riskSays(false, 'bellstone_cut', 29) === 'Open Hunts, pick Bellstone Cut and check the Depth Limit.', 'the Depth Limit card at 29 sends a leader with no party yet to ' + riskSays(false, 'bellstone_cut', 29));
   /* G5 (first principle, played 11-04): the window opens on the harder ground this hero last hunted and came home from; never on one that killed it, and never on one below the advice. */
   const rec22 = { row: rows.find((r) => r.hunt === 'mosslight_glade') };
   const open = (last) => HL.openingPick(rec22, rows, last).hunt;
@@ -271,7 +271,7 @@ async function run(base) {
   const PW = await import(pathToFileURL(join(base, 'src/data/party-words.js')).href + '?t=' + Math.random());
   const told = PW.noticeWords({ kind: 'ground_warn', who: 'Wren', hunt: 'x' }, { name: 'Sorrel', ground: 'Mosslight Glade' });
   ok('G3', told === 'Wren picked Mosslight Glade, above Sorrel’s Level', 'the member is told ' + JSON.stringify(told));
-  /* THE RISK IN IT (12-targets 12; 1112-party-notice-risk.sql): where the notice carries one its name is said, and Bold alone says Death; none, an unknown
+  /* THE RISK IN IT (12-targets 12; 1112-party-notice-risk.sql): a hunt that goes past Depth 25 says so and says Death (its stance is bold, 3600-one-depth-rule.sql); none, an unknown
      one or one on another kind of notice reads as none. And the leader's ask covers the Risk it was asked on (tests/party-ui.mjs plays it). */
   /* a boss room the leader opens on the one Risk that can kill (BR-1, 12-targets 15.2 part 6): the boss and the Risk, never a Level */
   const RH = await import(pathToFileURL(join(base, 'src/data/boss-halls.js')).href);
@@ -280,12 +280,12 @@ async function run(base) {
     'a room on Bold reads ' + JSON.stringify([inRoom('millrace_sewer_called', 'bold'), inRoom('krells_hold_hall', 'bold')]));
   ok('G3', inRoom('millrace_sewer_called', 'steady') === 'Wren calls out the Rat King on Steady' && RH.roomOfHunt('mosslight_glade') === null, 'a room on Steady reads ' + inRoom('millrace_sewer_called', 'steady'));
   const onRisk = (risk, kind = 'ground_warn') => PW.noticeWords({ kind, who: 'Wren', hunt: 'x', risk }, { name: 'Sorrel', ground: 'Mosslight Glade' });
-  ok('G3', onRisk('careful') === 'Wren picked Mosslight Glade on Careful, above Sorrel’s Level' && onRisk('steady') === 'Wren picked Mosslight Glade on Steady, above Sorrel’s Level',
-    'on a safe Risk the member is told ' + JSON.stringify([onRisk('careful'), onRisk('steady')]));
-  ok('G3', onRisk('bold') === 'Wren picked Mosslight Glade on Bold, above Sorrel’s Level. Sorrel can die there.', 'on Bold the member is told ' + JSON.stringify(onRisk('bold')));
+  ok('G3', onRisk('careful') === told && onRisk('steady') === told,
+    'within the safe Depths the member is told ' + JSON.stringify([onRisk('careful'), onRisk('steady')]));
+  ok('G3', onRisk('bold') === 'Wren picked Mosslight Glade, past Depth 25 and above Sorrel’s Level. Sorrel can die there.', 'past the safe Depths the member is told ' + JSON.stringify(onRisk('bold')));
   /* a pick on Bold is told to every friend, in range too (1912-party-told-before-bold.sql): the Level is said only of a hero under it */
   const inRange = (risk) => PW.noticeWords({ kind: 'ground_warn', who: 'Wren', hunt: 'x', risk }, { name: 'Sorrel', ground: 'Mosslight Glade', under: false });
-  ok('G3', inRange('bold') === 'Wren picked Mosslight Glade on Bold. Sorrel can die there.' && inRange(null) === told, 'a hero in range is told ' + JSON.stringify([inRange('bold'), inRange(null)]));
+  ok('G3', inRange('bold') === 'Wren picked Mosslight Glade, past Depth 25. Sorrel can die there.' && inRange(null) === told, 'a hero in range is told ' + JSON.stringify([inRange('bold'), inRange(null)]));
   /* two heroes in one line take the verb of two, where the language has one (the second party audit, 2026-12-27: "Osric i Nell może tam zginąć") */
   const mod = (p) => import(pathToFileURL(join(base, p)).href), L = await mod('src/data/lang.js'), { noticeLine } = await mod('src/shell/party-end-lines.js'), can = {};
   for (const [code, one, two] of [['pl-PL', 'może', 'mogą'], ['pt-BR', 'pode', 'podem']]) {
@@ -479,8 +479,8 @@ async function run(base) {
   {
     const member = { isLeader: false, me: 1, seats: [] }, P = '00000000-0000-4000-8000-0000000000ab';
     const bold = asks({ level: 20, party: member, rejoining: true, bold: true }), low = asks({ party: member, rejoining: true, bold: true }), full = asks({ level: 20, party: member, rejoining: true, bold: true, dry: 'Kett has no Stamina.' });
-    ok('W2', !!bold && bold.words === 'This hunt is on Bold. Heroes can die. Press again to go.' && /:bold$/.test(bold.key) && !bold.tell && asks({ level: 20, party: member, rejoining: true }) === null, 'a press into a friend\'s hunt on Bold is asked ' + JSON.stringify(bold));
-    ok('W2', !!low && /:me:bold$/.test(low.key) && /^This hunt is on Bold/.test(low.words) && !!full && /^Kett has no Stamina\. This hunt is on Bold/.test(full.words), 'with another ask beside it: ' + JSON.stringify([low, full]));
+    ok('W2', !!bold && bold.words === 'This hunt goes past Depth 25. Heroes can die. Press again to go.' && /:bold$/.test(bold.key) && !bold.tell && asks({ level: 20, party: member, rejoining: true }) === null, 'a press into a friend\'s hunt on Bold is asked ' + JSON.stringify(bold));
+    ok('W2', !!low && /:me:bold$/.test(low.key) && /^This hunt goes past Depth 25/.test(low.words) && !!full && /^Kett has no Stamina\. This hunt goes past Depth 25/.test(full.words), 'with another ask beside it: ' + JSON.stringify([low, full]));
     const seat = (n, name, hunting) => ({ seat: n, name, level: 20, weapon: 'sword', hunting });
     const friends = (risk, o = {}) => {
       const members = [seat(0, 'Rook', !o.home), seat(1, 'Kett', !!o.kett), seat(2, 'Wren', false)], hero = (slot, self, playing) => ({ slot, read: (k) => ({ party: { id: P, hunt: 'mosslight_glade', max: 4, leader_seat: o.own ? 2 : 0, self_seat: self, members, hunt_risk: playing ? null : risk },
@@ -696,7 +696,7 @@ const MUTANTS = [
   ['Start Again asks nothing of a friend\'s hunt on Bold', 'src/shell/widgets/alerts.js', '{ bold: boldJoin(ctx.account, cs, h.huntId) }', '{}'],
   ['Start Again carries no Risk', 'src/shell/widgets/alerts.js', 'cs.restartHunt(a.session, friendRisk(ctx.account, cs, (huntOf(cs) || {}).huntId))', 'cs.restartHunt(a.session)'],
   ['the wait is not said', 'src/session/party-intents.js', "if (typeof onWait === 'function') onWait(Math.ceil(left / 1000));", ''],
-  ['a hero in range is told it is under the Level', 'src/data/party-words.js', "ctx.under === false ? 'risk' : 'under'", "'under'"],
+  ['a hero in range is told it is under the Level', 'src/data/party-words.js', "ctx.under === false ? 'risk' : 'both'", "'both'"],
   /* W7 (2026-12-23): a companion taken out of its training unasked, and one named whose training is over */
   ['Enter ends a companion\'s training unasked', 'src/shell/go-ask.js', "o.yard, r.hunt)", "'', r.hunt)"],
   ['a finished training is asked about', 'src/shell/training-words.js', 'return !!h && !h.ended && !!trainedBy(', 'return !!h && !!trainedBy('],

@@ -303,7 +303,7 @@ async function checks(overrides, shots, opts) {
         s.env.party_notices = [{ id: '22222222-0000-4000-8000-000000000001', kind: 'ground_warn', who: 'Bramwell', hunt: 'mosslight_glade', risk: 'bold' }];
         await pushEnvelope(page, s);
         const warned = await wait(page, () => window.__notes.length > 1, null, 12000), last = (await page.evaluate(() => window.__notes)).slice(1);
-        if (!warned || last.length !== 1 || !/^Bramwell picked Mosslight Glade on Bold/.test(last[0])) fails.push('ST-10 a leader\'s pick on Bold is told in the background as ' + JSON.stringify(last));
+        if (!warned || last.length !== 1 || !/^Bramwell picked Mosslight Glade, past Depth 25/.test(last[0])) fails.push('ST-10 a leader\'s pick on Bold is told in the background as ' + JSON.stringify(last));
       }
       if (errors.length) fails.push('ST-10 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();

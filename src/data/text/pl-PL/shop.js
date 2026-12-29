@@ -250,7 +250,7 @@ export const SHOP = {
   dispatch_unsold: 'Nic nie sprzedano',
   dispatch_unsold_why: 'Nic nie sprzedano: {why}',
   store_left: 'Limit na towary miejskie: na dziś zostało {gold}',
-  bless_why: 'Zużywa się przy jednej śmierci na polowaniu Śmiałym.',
+  bless_why: 'Zużywa się przy jednej śmierci.',
   cancel_note: 'Anulowanie zwraca towar, ale opłata za ofertę przepada.',
   cancel_ask: 'Anulować tę ofertę? Towar wraca do {where}. Opłata za ofertę przepada.',
   cancel_ask_fee: 'Anulować tę ofertę? Towar wraca do {where}. Opłata {fee} przepada.',

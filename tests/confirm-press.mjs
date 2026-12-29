@@ -861,7 +861,7 @@ async function checks(overrides, shots, opts = {}) {
           /* one reading of a panel: the plan, the seats and who leads as the server says them; `pick` a press of the Risk */
           const read = async (k, o) => {
             const [html, patch, act, warn, hunt, no] = PANEL[k];
-            plan = { risk: o.risk, rooms: o.pick ? { [ROOMS[k]]: o.pick } : {} }; leader = o.leader || 0; refuse = !!o.refuse; calls.length = 0;
+            plan = { risk: o.risk || 'steady', rooms: o.pick ? { [ROOMS[k]]: o.pick } : {} }; leader = o.leader || 0; refuse = !!o.refuse; calls.length = 0;
             seats = seats.slice(0, 2).concat(o.stranger ? [{ seat: 2, name: 'Oda', level: 90 }] : []);
             const host = document.createElement('div'); document.body.appendChild(host); host.innerHTML = html();
             const paint = () => patch(host, ctx, { hunt, party: PS.partyMembershipOf(me), now: null, pending: false, other: false });
@@ -892,9 +892,10 @@ async function checks(overrides, shots, opts = {}) {
           };
           const out = { seated: !!PS.partyMembershipOf(fenn) };
           for (const k of ['call', 'hall']) {
-            out[k] = { safe: await read(k, { risk: 'careful', stranger: true }), bold: await read(k, { risk: 'careful', pick: 'bold' }), plan: await read(k, { risk: 'bold', pick: 'steady' }), none: await read(k, { risk: null }),
-              told: await read(k, { risk: 'bold', stranger: true, back: true }), untold: await read(k, { risk: 'bold', stranger: true, refuse: true }), press: await read(k, { risk: 'bold', press: 'steady' }), same: await read(k, { risk: 'bold', press: 'bold' }),
-              member: await read(k, { risk: 'bold', stranger: true, leader: 2 }), wait: await read(k, { risk: 'bold', stranger: true, wait: true }) };
+            /* no pick plays the default, whatever the plan's Depth Limit made its stance (3600-one-depth-rule.sql) */
+            out[k] = { safe: await read(k, { pick: 'careful', stranger: true }), bold: await read(k, { risk: 'steady', pick: 'bold' }), plan: await read(k, { risk: 'bold', pick: 'steady' }), none: await read(k, { risk: 'bold' }),
+              told: await read(k, { pick: 'bold', stranger: true, back: true }), untold: await read(k, { pick: 'bold', stranger: true, refuse: true }), press: await read(k, { pick: 'bold', press: 'steady' }), same: await read(k, { pick: 'bold', press: 'bold' }),
+              member: await read(k, { pick: 'bold', stranger: true, leader: 2 }), wait: await read(k, { pick: 'bold', stranger: true, wait: true }) };
           }
           return Object.assign(out, { rooms: ROOMS });
         }, [xp]).catch((e) => ({ threw: String(e).slice(0, 400) }));
@@ -909,7 +910,7 @@ async function checks(overrides, shots, opts = {}) {
           says('Careful', r.safe, careful, 'false'); asks('Careful', r.safe, careful, true);
           says('its own Bold pick', r.bold, want, 'true'); asks('its own Bold pick', r.bold, want, false);
           says('its own Steady pick over a Bold plan', r.plan, steady, 'false'); asks('its own Steady pick', r.plan, steady, true);
-          says('no plan', r.none, steady, 'false');
+          says('no pick beside a Bold plan', r.none, steady, 'false');
           if ([r.safe.picked, r.bold.picked, r.plan.picked, r.none.picked].join() !== 'careful,bold,steady,steady') fails.push('CP-ROOM the ' + k + '\'s pick reads ' + [r.safe.picked, r.bold.picked, r.plan.picked, r.none.picked].join());
           /* a press on a Risk that can kill tells the other account's seat first, and only then asks; nobody is told on a safe Risk or in a party of this account's own */
           if (r.safe.sent.length || r.bold.sent.length) fails.push('CP-ROOM the ' + k + ' told somebody on a safe Risk or in its own party: ' + JSON.stringify([r.safe.sent, r.bold.sent]));
@@ -976,7 +977,7 @@ const MUTANTS = [
   ['CP-ROOM the call\'s confirm says no death', 'src/shell/windows/boss-call-pane.js', "r.lines.join('\\n')", "''"],
   ['CP-ROOM the hall says no death before its press', 'src/shell/windows/boss-hall-pane.js', "  const r = patchRisk(box, ctx, { room: hall.hunt, sc, party: v.party, now: v.now, off: v.pending });", "  const r = patchRisk(box, ctx, { room: hall.hunt, sc, party: v.party, now: true, off: v.pending });"],
   ['CP-ROOM the hall\'s confirm says no death', 'src/shell/windows/boss-hall-pane.js', "r.lines.join('\\n')", "''"],
-  ['CP-ROOM the room forgets its own pick', 'src/session/room-risk.js', "(isObj(d.rooms) && Object.hasOwn(d.rooms, hunt) && stance(d.rooms[hunt])) || stance(d.risk)", "stance(d.risk)"],
+  ['CP-ROOM the room forgets its own pick', 'src/session/room-risk.js', "(isObj(d.rooms) && Object.hasOwn(d.rooms, hunt) && stance(d.rooms[hunt])) || DEFAULT_RISK", "DEFAULT_RISK"],
   ['CP-ROOM the pick moves before the server', 'src/shell/windows/room-risk.js', "  sc.warned = false;\n  runIntent(", "  sc.warned = false;\n  el.parentElement.querySelectorAll('[data-risk]').forEach((b) => b.setAttribute('aria-pressed', String(b === el)));\n  if (false) runIntent("],
   ['CP-ROOM Bold tells nobody', 'src/shell/windows/room-risk.js', "!roomRiskKills(roomRiskOf(ctx.character, room)) || !strangersIn(ctx, party)", "true"],
   ['CP-ROOM the ask stands though nobody was told', 'src/shell/windows/room-risk.js', "if (r && r.ok) { toldDrawn(", "if (r) { toldDrawn("],

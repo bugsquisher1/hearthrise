@@ -25,7 +25,7 @@ export const SHARE_TEXT = Object.freeze({
   nothing: 'No changes',
   /* the editor's rows: a part, what the code holds, and the hero's own beside it */
   part_ground: 'Ground',
-  part_risk: 'Risk',
+  part_limit: 'Depth Limit',
   part_wear_upgrades: 'Equip Upgrades',
   part_if_one_falls: 'When Stamina or Supplies Run Out',
   part_build: 'Talents',
@@ -46,7 +46,7 @@ export const SHARE_TEXT = Object.freeze({
   err_code_version: 'Code from another version',
   err_code_damaged: 'Code damaged',
   err_unknown_ground: 'Unknown ground',
-  err_unknown_stance: 'Unknown Risk',
+  err_unknown_limit: 'Unknown Depth Limit',
   err_unknown_talent: 'Unknown talent',
   err_bad_build: 'Invalid build',
 

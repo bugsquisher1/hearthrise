@@ -315,7 +315,7 @@ async function checks(overrides, shots, opts) {
       }
     }
 
-    if (runs('AW-99')) { // AW-99 THE FIRST RISK PICK (re-aimed from the first Dangerous run, which left with the tiers: lane/retire-tier-chain 2026-11-26,
+    if (runs('AW-99')) { // AW-99 THE FIRST DEPTH LIMIT (re-aimed from the first Dangerous run, which left with the tiers: lane/retire-tier-chain 2026-11-26,
       /* 12-targets 8.4 item 4; hunt-tutorial.js risk_pick). A Level 10 hero home from the Sewer with no Risk picked, every other card read, meets the
          one card in town; Hunts opens on the first ground of the scale at its Level (the Thicket, band 8 to 14: at 10 the Sewer is outgrown), the
          card's and never the advice's (beta audit 2026-12-18), its ring on that page's Enter; another ground pressed, the ring moves to the Thicket's
@@ -337,7 +337,7 @@ async function checks(overrides, shots, opts) {
         for (let i = 0; i < 4 && await page.evaluate(() => document.querySelectorAll('[data-hs-win]:not(.is-leaving):not([data-hs-win="chat"])').length > 0); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(150); }
         await page.waitForTimeout(300);
         const card = await page.evaluate(() => { const p = document.querySelector('.hs-pointer[data-tutorial]'); return p ? { id: p.getAttribute('data-tutorial'), text: (p.querySelector('.hs-coach-text') || {}).textContent || null } : null; });
-        if (!card || card.id !== 'risk_pick' || !/Risk/.test(card.text)) fails.push('AW-99 in town the coach shows ' + JSON.stringify(card));
+        if (!card || card.id !== 'risk_pick' || !/Depth Limit/.test(card.text)) fails.push('AW-99 in town the coach shows ' + JSON.stringify(card));
         if (shots) await shot(page, 'alpha-1440x900-first-risk');
         if (!(await openWin(page, 'h', 'hunts'))) fails.push('AW-99 Hunts did not open');
         else {
@@ -355,7 +355,7 @@ async function checks(overrides, shots, opts) {
           await page.click('[data-hs-win="hunts"] .hw-hunt[data-hunt="' + other + '"]');
           await page.waitForTimeout(500);
           const picked = await ringed();
-          if (picked.page !== other || JSON.stringify(picked.on) !== '["enter:' + other + '"]') fails.push('AW-99 a ground picked by hand reads ' + JSON.stringify(picked) + ', want ' + other + '\'s page with the ring on its Start Hunt (the Risk is chosen on whichever ground is picked, 2026-12-26)');
+          if (picked.page !== other || JSON.stringify(picked.on) !== '["enter:' + other + '"]') fails.push('AW-99 a ground picked by hand reads ' + JSON.stringify(picked) + ', want ' + other + '\'s page with the ring on its Start Hunt (the Depth Limit is set on whichever ground is picked, 2026-12-26)');
         }
         if (errors.length) fails.push('AW-99 console errors: ' + errors.join(' | ').slice(0, 300));
       }

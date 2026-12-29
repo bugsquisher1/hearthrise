@@ -55,6 +55,7 @@
 - Em Todos os Heróis, no Inventário, o novo botão Equipar Tudo equipa todos os heróis de uma vez.
 - Compre Tempo de Serviço com o + ao lado dele na cidade, ou ao lado do tempo restante em Trabalho.
 - Em Trabalho, Máx. continua selecionado quando você troca de herói.
+- Abrir muitos baús ficou muito mais rápido. O próximo abre assim que você escolhe uma recompensa, e Abrir Todos não para mais no meio.
 - Fechar uma janela não traz mais de volta a que estava aberta antes dela.
 - Os botões das Regras de Combate dizem o que cada um define: Alvo, Estilo de Luta, Predefinição e Movimento.
 - Suprimentos mostra quanta comida e bebida há no Depósito. Os heróis usam isso sozinhos nas caçadas.

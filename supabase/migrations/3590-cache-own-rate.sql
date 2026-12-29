@@ -24,11 +24,11 @@ declare
         public.hr_rate_sample_weight(public.hr_rate_over(v_uid, 'cache_hand') - 240)); end if;
     return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;$q$;
 begin
-  for r in select * from (values ('public.hr_cache_open(integer,text,bigint,uuid)'::regprocedure, 'bb1ca799345321bddff249c807cc4bb2'),
-                                 ('public.hr_cache_pick(integer,uuid,integer,uuid)'::regprocedure, 'd15616c11dfd8b184b3b1419ba6e1304')) x(fn, was) loop
-    v := replace(pg_get_functiondef(r.fn), chr(13), '');
+  for r in select * from (values ('public.hr_cache_open(integer,text,bigint,uuid)', 'bb1ca799345321bddff249c807cc4bb2'),
+                                 ('public.hr_cache_pick(integer,uuid,integer,uuid)', 'd15616c11dfd8b184b3b1419ba6e1304')) x(fn, was) loop
+    v := replace(pg_get_functiondef(r.fn::regprocedure), chr(13), '');
     if position(c_new in v) > 0 then continue; end if;
-    if md5(replace((select p.prosrc from pg_proc p where p.oid = r.fn), chr(13), '')) <> r.was then
+    if md5(replace((select p.prosrc from pg_proc p where p.oid = r.fn::regprocedure), chr(13), '')) <> r.was then
       raise exception 'cache-own-rate §1: % is not the body this was written against: re-derive the splice', r.fn; end if;
     v_now := replace(v, c_was, c_new);
     if length(v_now) - length(v) <> length(c_new) - length(c_was) then raise exception 'cache-own-rate §1: the gate is not in % exactly once', r.fn; end if;

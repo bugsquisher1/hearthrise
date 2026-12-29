@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/return-band.mjs — THE HUNT REPORT OF A RETURN SAYS WHAT CAME IN SINCE THE LAST VISIT, AND WHAT IS NEXT (src/shell/windows/report-back.js;
+// played 2026-12-29: one hour away from an eleven-hour hunt read as the eleven hours).
+//
+//   RB-1  the party's sums: XP, coins, Supply Cost and Levels added, a party's kills never; no figure for gold the server did not send
+//   RB-2  nothing where the header says it already (the whole hunt ran while away), where a hero's part is missing, where the heroes were away for different times, for a job
+//   RB-3  the next Level: the hero with the least time left; one without a rate has all of them read by XP; the name only where Levels differ
+//   RB-4  drawn on a return to a running hunt, in English, Portuguese and Polish, on a computer, a small laptop and a phone: every word whole, inside the
+//         window, 12 px or more; its links open their windows; a report opened with no absence has none of it
+// Exit: 0 green · 1 a rule failed · 2 harness error.
+// ci-step: in-page-70 | The Hunt Report of a return - since the last visit, and what is next
+// ci-run: node tests/return-band.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/return-band.mjs --mutate
+// mutant-anchors: src/shell/windows/report-back.js src/shell/windows/report-side.js src/styles/report.css
+// ════════════════════════════════════════════════════════════════════════
+import { pathToFileURL } from 'node:url';
+import { join } from 'node:path';
+import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { ROOT, planted } from './_pure-guard.mjs';
+
+const HOUR = 3600000, SID = '5d1c0f2e-0000-4000-8000-000000000001', NOW = 1760702400000, HS = '[data-hs-win="hunt-summary"] ';
+const line = (slot, facts = {}, over = {}) => ({ slot, kind: 'away', session: SID, at: NOW - HOUR, ...over, facts: { gone: HOUR, xp: 1000, lvFrom: 17, lvTo: 18, looted: 500, paid: 120, kills: 40, ...facts } });
+
+async function pure(base = ROOT) {
+  const fails = [], { sinceOf, levelGoal } = await import(pathToFileURL(join(base, 'src/shell/windows/report-back.js')).href);
+  const is = (id, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) fails.push(id + ' reads ' + JSON.stringify(got) + ', not ' + JSON.stringify(want)); };
+  const two = [line(0), line(1, { xp: 1200, kills: 43, lvFrom: 18 })], of = (lines, ms = 11 * HOUR) => sinceOf({ lines, ms });
+  is('RB-1 two heroes', of(two), { xp: 2200, levels: 1, coins: 1000, paid: 240, kills: 43 });
+  is('RB-1 gold the server did not send', of([line(0), line(1, { looted: undefined, paid: undefined, gold: null })]), { xp: 2000, levels: 2, coins: null, paid: null, kills: 40 });
+  is('RB-2 the whole hunt ran while away', of(two, HOUR + 60000), null);
+  is('RB-2 a hero without its line', of([line(0), undefined]), null);
+  is('RB-2 two absences', of([line(0), line(1, { gone: 3 * HOUR })]), null);
+  is('RB-2 a job', of([line(0, {}, { work: true })]), null);
+  is('RB-2 a training session took over', of([line(0, { tookOver: true })]), null);
+  const a = { name: 'Edda', level: 17, ms: 2 * HOUR, xp: 100 }, b = { name: 'Bram', level: 18, ms: HOUR, xp: 900 };
+  is('RB-3 the least time left', levelGoal([a, b]), { ...b, alike: false });
+  is('RB-3 one without a rate', levelGoal([a, { ...b, ms: null }]), { ...a, ms: null, alike: false });
+  is('RB-3 one Level', levelGoal([a, { ...a, name: 'Cole' }]).alike, true);
+  is('RB-3 nobody', levelGoal([]), null);
+  return fails;
+}
+
+const away = (gone) => ({ oneHero: true, shippedFonts: true, mutateEnv: (e) => {
+  delete e.party; delete e.watched;
+  Object.assign(e.hunt_analyzer.hero, { coins: 2996, waste: 768 });
+  e.hunt_analyzer.hunt_ms = 11 * HOUR; e.hunt_analyzer.wall_ms = 11 * HOUR;
+  e.tally = { held: [], paid_today: 0, per_day: 5, held_max: 2, weight: 'medium', order: [], recent: [] };
+  e.pieces = { pieces: [['a', NOW - HOUR / 2], ['b', NOW - HOUR * 5]].map(([k, at]) => ({ id: k.repeat(8) + '-0000-4000-8000-000000000000', rarity: 'rare', unopened: true, found_by: 0, session: SID, at_ms: at })), sell_left: 60, give_left: 5, auto_open: false };
+}, residue: gone ? { awaySeen: { s: SID, h: 'mill_cellar', at: NOW - gone, lv: 5, xp: 12000, gold: 0, sp: 0, kills: 0 } } : {} });
+const WORDS = { en: ['Since Last Visit', 'Next Goals', 'Rares Found'], 'pt-BR': ['Desde a Última Visita', 'Próximas Metas', 'Raros Encontrados'], 'pl-PL': ['Od ostatniej wizyty', 'Następne cele', 'Rzadkie przedmioty'] };
+
+async function drawnRule({ fails, open, shot }) {
+  for (const [lang, sizes] of [['en', [[1440, 900], [1366, 641]]], ['pt-BR', [[1366, 641], [1024, 768]]], ['pl-PL', [[1366, 641]]], ['pt-BR', [[844, 390]]], ['pl-PL', [[390, 844]]]]) {
+    const phone = sizes[0][0] < 900, at = away(HOUR);
+    const o = await open({ viewport: { width: sizes[0][0], height: sizes[0][1] }, touch: phone, ...at, before: (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (matchMedia('(pointer: coarse)').matches) localStorage.setItem('hr-phone-look', 'new'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang) });
+    if (!o.up || !(await wait(o.page, (q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, HS + '.rp-back', 12000))) { fails.push('RB-4 ' + lang + ': a return has no band: ' + (await o.page.$eval(HS.trim(), (e) => e.innerText.replace(/\s+/g, ' ').slice(0, 300)).catch(() => 'no report')) + ' ' + o.errors.slice(0, 1)); await o.ctx.close(); continue; }
+    for (const [width, height] of sizes) {
+      await o.page.setViewportSize({ width, height }); await o.page.waitForTimeout(phone ? 700 : 400);
+      const r = await o.page.evaluate((w) => {
+        const el = document.querySelector(w + '.rp-back'), win = el.getBoundingClientRect(), leaves = [...el.querySelectorAll('h4, dt, dd > *, dd.rp-sub')].filter((e) => e.textContent && e.getClientRects().length), range = document.createRange();
+        const cut = leaves.filter((e) => { range.selectNodeContents(e); const x = range.getBoundingClientRect(); return x.left < win.left - 1 || x.right > win.right + 1 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'; }).map((e) => e.textContent);
+        return { text: el.innerText.replace(/\s+/g, ' '), cut, small: leaves.filter((e) => parseFloat(getComputedStyle(e).fontSize) < 12).map((e) => e.textContent), tall: Math.round(el.getBoundingClientRect().height), keys: [...el.querySelectorAll('[data-k]')].map((e) => e.getAttribute('data-k')).join() };
+      }, HS);
+      const where = 'RB-4 ' + lang + ' ' + width + 'x' + height;
+      if (process.argv.includes('--say')) console.log(where, JSON.stringify(r));
+      for (const x of WORDS[lang]) if (!r.text.includes(x)) fails.push(where + ' leaves out ' + x + ': ' + r.text);
+      if (!r.keys.startsWith('xp,gold,') || !/rares,level/.test(r.keys) || !r.keys.endsWith('task')) fails.push(where + ' has ' + r.keys);
+      if (r.cut.length || r.small.length) fails.push(where + ' cuts or shrinks ' + [...r.cut, ...r.small].join(' | '));
+      if (width >= 1024 && r.tall > 130) fails.push(where + ' is ' + r.tall + ' px tall');
+      await shot(o.page, 'return-band-' + lang + '-' + width);
+    }
+    if (lang === 'en') {
+      const rare = await o.page.textContent(HS + '.rp-back [data-k="rares"] dd');
+      if (rare !== '1') fails.push('RB-4 Rares Found counts ' + rare + ', and one of the two was found before the last visit');
+      await o.page.click(HS + '.rp-back [data-k="task"] .rb-go');
+      if (!(await wait(o.page, () => !!document.querySelector('[data-hs-win="tally"]'), null, 5000))) fails.push('RB-4 Task Board opens nothing');
+    }
+    if (o.errors.length) fails.push('RB-4 console errors: ' + o.errors.slice(0, 2).join(' | '));
+    await o.ctx.close();
+  }
+  const o = await open({ viewport: { width: 1366, height: 768 }, ...away(0), before: (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')) });
+  await o.page.waitForTimeout(800);
+  if (!(await o.page.$(HS))) await openWin(o.page, 'l', 'hunt-summary');
+  if (!(await wait(o.page, (q) => !!document.querySelector(q), HS + '.rp-back', 8000))) fails.push('RB-4 CONTROL: no report without an absence');
+  else if (await o.page.isVisible(HS + '.rp-back')) fails.push('RB-4 a report with no absence says ' + (await o.page.innerText(HS + '.rp-back')));
+  if (o.errors.length) fails.push('RB-4 console errors with no absence: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
+const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, () => pure(), async (k) => { await drawnRule(k); });
+const BACK = 'src/shell/windows/report-back.js';
+const MUTANTS = [
+  ['RB-1 a party\'s kills are added up', BACK, 'Math.max(0, ...f.map((x) => x.kills || 0))', 'sum((x) => x.kills || 0)'],
+  ['RB-2 the whole hunt is said twice', BACK, ' || ms - Math.max(...gone) < AWAY_MIN_MS', ''],
+  ['RB-2 one hero\'s part stands for the party\'s', BACK, 'if (!lines.length || lines.some((a) => !a ||', 'lines = lines.filter(Boolean); if (!lines.length || lines.some((a) => !a ||'],
+  ['RB-3 a hero with no rate counts as due now', BACK, 'list.every((x) => x.ms !== null)', 'true'],
+  ['RB-4 every Rare of the hunt is counted', BACK, 'p.foundBy === a.slot && p.atMs > a.at', 'p.foundBy === a.slot'],
+  ['RB-4 every report has the band', BACK, 'const on = !!ret && !!cur', 'const on = !!cur'],
+  ['RB-4 the band is never painted', 'src/shell/windows/report-side.js', "patchBack(q('.rp-back'), ctx, { ret, cur, cards, heroes, first, way });", ''],
+  ['RB-4 a long language runs out of the window', 'src/styles/report.css', '.rp-back dl { display: flex; flex-wrap: wrap;', '.rp-back dl { display: flex; width: max-content;'],
+];
+const g = { guard: 'tests/return-band.mjs', green: 'a return says what came in since the last visit and what is next, in three languages and on every size', pure: () => pure(), checks, mutants: MUTANTS, companion: {}, judges: { 'RB-1': (over) => planted(over, pure), 'RB-2': (over) => planted(over, pure), 'RB-3': (over) => planted(over, pure) } };
+(process.argv.includes('--mutate') ? mutate(g) : plain(g)).then((code) => process.exit(code));

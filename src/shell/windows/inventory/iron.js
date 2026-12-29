@@ -29,7 +29,7 @@ import { t } from '../../../render/player-text.js';
 import { tw } from './iron-words.js';
 import { piecesOf, freePiecesOf, wornPieceOf } from '../../../session/piece-sections.js';
 import { glyphSvg, itemIconHtml, itemName } from '../../widgets/bits.js';
-import { pieceName, standingWord } from '../../piece-words.js';
+import { titleOf } from '../../piece-words.js';
 import { patchNeed } from './pockets.js';
 import { upgradeLineHtml } from '../../widgets/upgrade-line.js';
 import { heroesFit, markSquare, patchView, useWords } from '../../widgets/gear-marks.js';
@@ -115,7 +115,7 @@ function patchCells(root, st, ctx, rare) {
   patchBagCells(root, st, ctx, list, {
     piece: (p) => element(ctx.doc, pieceCell(ctx.glyphs, p)),
     patchPiece: (li, p) => {
-      const n = rare.n.get(p.id), words = standingWord(p) + ' ' + pieceName(p) + (n > 1 ? ' ×' + n : '') + (p.locked ? t('satchel.locked') : '') + patchNeed(li, st.cs, p.base) + useWords(markSquare(li, ctx, st.cs, { id: p.base, piece: p }));
+      const n = rare.n.get(p.id), words = titleOf(p) + (n > 1 ? ' ×' + n : '') + (p.locked ? t('satchel.locked') : '') + patchNeed(li, st.cs, p.base) + useWords(markSquare(li, ctx, st.cs, { id: p.base, piece: p }));
       text(li.querySelector('.hw-count'), n > 1 ? '×' + n : '');
       attr(li, 'aria-label', words);
       cls(li, 'is-locked', p.locked);

@@ -41,6 +41,7 @@ export const PARTY = {
   leave_own_both: 'Sair da Caçada (os Dois)',
   leave_own_three: 'Sair da Caçada (os 3)',
   leave_own_four: 'Sair da Caçada (os 4)',
+  leave_own_mine: 'Sair da Caçada (Seus Heróis)',
   leave_own_arm: 'Pressione de novo para confirmar',
   seat_left: 'Saiu da caçada',
   seat_removed: 'Saiu da caçada por decisão de {name}',

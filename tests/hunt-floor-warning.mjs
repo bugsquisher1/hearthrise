@@ -446,19 +446,20 @@ async function run(base) {
   const HW = await import(pathToFileURL(join(base, 'src/shell/go-ask.js')).href + '?t=' + Math.random());
   const AA = await import(pathToFileURL(join(base, 'src/shell/armed-ask.js')).href + '?t=' + Math.random());
   const g16 = { hunt: 'mosslight_glade', band: [16, 31] };
-  const asks = (o) => HW.enterAskOf(Object.assign({ r: g16, party: null, level: 10, risk: 'bold', free: [], rejoining: false }, o));
+  const HF = await import('../src/shell/windows/hunt-facts.js');
+  const asks = (o) => HW.enterAskOf(Object.assign({ r: g16, party: null, level: 10, risk: 'bold', free: [], rejoining: false, gap: HF.gapWords }, o));
   const lead = (others) => ({ me: 0, isLeader: true, seats: [{ seat: 0, name: 'Wenna', level: 10 }, ...others] });
   ok('W2', !!asks({}) && asks({}).tell === false && asks({ level: 16 }) === null, 'a hero alone under the floor is asked ' + JSON.stringify(asks({})) + ', at it ' + JSON.stringify(asks({ level: 16 })));
   ok('W2', !!asks({ party: lead([]) }) && asks({ party: lead([]) }).tell === false, 'a leader alone under the floor walks in unasked: ' + JSON.stringify(asks({ party: lead([]) })));
   const two1 = asks({ party: lead([{ seat: 1, name: 'Tobin', level: 5 }]) }), two2 = asks({ party: lead([{ seat: 1, name: 'Tobin', level: 5 }, { seat: 2, name: 'Oren', level: 6 }]) });
   ok('W2', !!two1 && two1.tell === true && two2.key !== two1.key && /^Under Level 16 \(death risk\): Wenna \(10\), Tobin \(5\)\. Party notified\./.test(two1.words), 'a leader\'s other seat under the floor is asked ' + JSON.stringify([two1, two2]));
-  /* where the ground's own warning stands over the press (?ui=iron, `own`: this account's heroes going) the ask never says it a second time, and a party
+  /* where the ground's own warning stands over the press (?ui=iron, `own`: this account's heroes going) the ask names no hero a second time, only how far under the party is, and a party
      that is all this account's is told of nothing (review 2026-12-23 H21). Another player's hero in it is, and the line says so */
   {
     const p = lead([{ seat: 1, name: 'Tobin', level: 5 }]), mine = asks({ party: p, own: 2 }), shared = asks({ party: p, own: 1 });
-    ok('W2', !!mine && mine.tell === false && mine.key === two1.key && !/Tobin|notified/.test(mine.words) && /again/i.test(mine.words), 'a party of this account\'s own heroes, under a page that already warns, is asked ' + JSON.stringify(mine));
+    ok('W2', !!mine && mine.tell === false && mine.key === two1.key && mine.words === 'Your party is 11 Levels below the recommended minimum.', 'a party of this account\'s own heroes, under a page that already warns, is asked ' + JSON.stringify(mine));
     ok('W2', !!shared && shared.tell === true && shared.key === two1.key && !/Tobin/.test(shared.words) && /Party notified\./.test(shared.words), 'a party with another player\'s hero in it is asked ' + JSON.stringify(shared));
-    ok('W2', win.includes('own: page ? going.length : 0') && win.includes('own: uiIron(ctx.doc) ? sends.length : 0') && win.includes('sends = goingOwn(ctx.peers(), cs, lead, rejoining);'), 'the page and its press do not both say how many of this account\'s heroes go');
+    ok('W2', win.includes('own: page ? going.length : 0') && win.includes('own: IRON.body && uiIron(ctx.doc) ? sends.length : 0') && win.includes('sends = goingOwn(ctx.peers(), cs, lead, rejoining);'), 'the page and its press do not both say how many of this account\'s heroes go');
   }
   /* a leader who changes the Risk after asking has told nobody of the new one: every Risk is its own ask, the same one the same (12-targets 12), and the end
      card's Hunt Again (goAskOf) reads the server's the same way */
@@ -741,7 +742,7 @@ const MUTANTS = [
   ['a margin comes back in the data', 'src/data/hunt-sessions.js', '  bagLines: 10,\n', '  bagLines: 10,\n  belowRangeRefuse: 15,\n'],
   ['the ask says the page\'s own warning a second time (H21, review 2026-12-23)', 'src/shell/go-ask.js', 'return o.own ? { key,', 'return false ? { key,'],
   ['a party of one account\'s heroes is told of itself (H21, review 2026-12-23)', 'src/shell/go-ask.js', 'told = !o.own || lead.seats.length > o.own', 'told = true'],
-  ['a lone hero walks in with no confirm press', 'src/shell/go-ask.js', "return !o.compared && rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;", 'return null;'],
+  ['a lone hero walks in with no confirm press', 'src/shell/go-ask.js', "return !o.compared && rangeWords(r, level) ?", 'return false ?'],
   ['an ask whose words left the screen still counts as given (QA9 F1)', 'src/shell/armed-ask.js', '!!a.words && sc.msg === a.words && ', ''],
   ['a telling that did not land still arms the ask', 'src/shell/armed-ask.js', 'if (r && r.ok) armAsk(sc, ask.key, sc.msg);', 'armAsk(sc, ask.key, sc.msg);'],
   ['the end card arms whatever the telling answered', 'src/shell/windows/hunt-summary.js', 'armTold(sc, ask, r, cs, () => dropPartyPick(ctx.account, cs));', 'armAsk(sc, ask.key, sc.msg);'],

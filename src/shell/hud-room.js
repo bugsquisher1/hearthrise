@@ -333,7 +333,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const rel = relTo(screenHud);
     const panels = worldEls().filter((e) => e.offsetWidth && !isBar(e) && hud.layoutOf(idOf(e)).anchor !== 'tc' && !e.classList.contains('is-under-dock'));
     const opened = Array.from(worldHud.querySelectorAll(BAR_PANELS)).filter((e) => e.offsetWidth);
-    return panels.concat(opened, windowsUp()).map((e) => Object.assign(rel(e), { id: idOf(e) }));
+    return panels.concat(opened, windowsUp()).map((e) => Object.assign(rel(e), { id: idOf(e), win: !!e.closest('.hs-win') }));
   }
 
   /* THE TOWN'S COACH CARD IN ITS OWN SLOT (UI audit 2026-11-18 UI-6: hung under the icon row it lay over the Tally and reached the Town and
@@ -557,7 +557,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       for (const e of [...worldHud.querySelectorAll('.hs-pointer'), ...screenHud.querySelectorAll('.hs-pointer')]) if (e.offsetWidth && e !== tip && !e.closest('.is-coach-waiting')) way.push(rel(e));   // a coach card, folded too
       for (const e of worldHud.querySelectorAll('.hi-medal, .hi-medal .hi-name')) if (e.offsetWidth) way.push(rel(e));   // the medallion stands over its bar, the hero's name over it (hunting review H142)
       way.push(...dockBars(worldHud.ownerDocument, rel));   // under 1280 px the menu is a row over the bar: a notice lay under it (town review T166)
-      at = alertSpot({ rows, widths: [ALERT_WIDE, ALERT_NARROW], home: q.left, ceil, floor, way, hero: [heroAt, heroDrawn].map(spotOf).filter(Boolean).concat(Array.from(worldHud.querySelectorAll('.hi-fx')).filter((e) => e.offsetWidth).map(rel)), boxWidth: width, gap });   // clear of the effects where a place is
+      at = alertSpot({ rows, widths: [ALERT_WIDE, ALERT_NARROW], home: q.left, ceil, floor, way, hero: [heroAt, heroDrawn].map(spotOf).filter(Boolean).concat(Array.from(worldHud.querySelectorAll('.hi-fx')).filter((e) => e.offsetWidth).map(rel)), boxWidth: width, gap, front: lines[0].dataset.kind === 'invite' && uiIron(worldHud.ownerDocument) ? way.filter((r) => !r.win) : null });   // clear of the effects where a place is
       narrow = at ? at.width === ALERT_NARROW : alerts.style.getPropertyValue('--hs-alert-w') !== '';   // hidden, it keeps its width: a place judged at one height is never taken at another
       if (at && at.rows < lines.length) cut = at.rows;
       room = Math.floor(cut ? at.height - pad : floor - ceil);

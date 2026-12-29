@@ -20,7 +20,7 @@ import { t } from '../../render/player-text.js';
 import { statLines, compare } from '../bag-model.js';
 import { shownLevel, plusOf } from '../iron-stats.js';
 import { standingOf } from '../item-standing.js';
-import { traitRules, pieceName, nameWithTraits, standingWord } from '../piece-words.js';
+import { traitRules, pieceName, nameWithTraits, titleOf } from '../piece-words.js';
 import { planWords } from '../loot-dispatch.js';
 import { pieceWords, pieceVital } from '../../data/armour-weights.js';
 import { ironOn, tw } from './inventory/iron-words.js';
@@ -124,7 +124,7 @@ export function tipHtml(id, o) {
          of one column and its lines at the head of the next (a Bramble Blade's tip at 922x423 did, once its bane joined the list). */
       const d = swap.filter((x) => !beside.has(x));
       /* the worn side named with a named piece's Trait and rank (a Tower weapon), the Trait a swap gives up; a worn Rare by its own name (`wornPiece`) */
-      h += '<div class="hw-tip-vs"><p class="hw-tip-cmp">' + (opt.worn ? t('panes.vs', { worn: esc(opt.wornPiece ? standingWord(opt.wornPiece) + ' ' + pieceName(opt.wornPiece) : nameWithTraits(opt.worn)) }) : t('panes.vs_empty_slot')) + '</p>';
+      h += '<div class="hw-tip-vs"><p class="hw-tip-cmp">' + (opt.worn ? t('panes.vs', { worn: esc(opt.wornPiece ? titleOf(opt.wornPiece) : nameWithTraits(opt.worn)) }) : t('panes.vs_empty_slot')) + '</p>';
       h += (d.length ? '<ul class="hw-tip-delta">' + d.map((x) => '<li class="' + toneOf(x) + '">' + esc(x.text + ' ' + x.label) + '</li>').join('') + '</ul>'
         : swap.length ? '' : '<p class="hw-tip-cmp">' + t('panes.no_change') + '</p>') + '</div>';
     }

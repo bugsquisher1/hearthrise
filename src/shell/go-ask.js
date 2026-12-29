@@ -109,11 +109,11 @@ function floorAskOf(o, lead) {
   if (under.some((s) => s.seat !== lead.me)) {
     const key = warnKey(r.hunt, under, o.risk), told = !o.own || lead.seats.length > o.own;
     if (o.compared && !told) return null;
-    return o.own ? { key, words: t(told ? 'hunts.party_warned' : 'hunts.enter_anyway_hint'), tell: told } : { key, words: sentence(underWords(r, under, o.risk)) + ' ' + t(ironPage() ? 'hunts.party_warned_iron' : 'hunts.party_warned'), tell: true };
+    return o.own ? { key, words: o.gap(r, lead, level) + (told ? ' ' + t('hunts.party_warned_iron') : ''), tell: told } : { key, words: sentence(underWords(r, under, o.risk)) + ' ' + t(ironPage() ? 'hunts.party_warned_iron' : 'hunts.party_warned'), tell: true };
   }
   const alone = o.rejoining ? '' : aloneWords(party, o.free);
   if (alone) return o.free.some((f) => f.job) ? { key: r.hunt + ':alone', words: askWords(alone), tell: false } : { key: r.hunt + ':alone', words: alone, tell: false, bring: o.free };
-  return !o.compared && rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;
+  return !o.compared && rangeWords(r, level) ? { key: r.hunt + ':me', words: o.own ? o.gap(r, lead, level) : t('hunts.enter_anyway_hint'), tell: false } : null;
 }
 
 /** Whose press starts this hero's party in the Tower or the Catacombs, off the account's open heroes: the hero itself with no party or while it leads,
@@ -122,6 +122,13 @@ export function starterOf(cs, peers) {
   const p = partyMembershipOf(cs);
   if (!p || p.isLeader) return cs;
   return (peers || []).find((o) => { const q = partyMembershipOf(o); return !!q && q.id === p.id && q.isLeader; }) || null;
+}
+
+/** THE GROUND SET AS THE NEXT HUNT, when the report of `cur` stands before another one and nobody of the party hunts: its Hunt Again starts that ground (hr_carry_on reads the
+    plan), so its press says so (played 2026-12-29: "Hunt Again" under a Quickthorn Maze report started Mosslight Glade, and the tip named a "Continue" the report has not). Else null. */
+export function plannedHunt(cs, peers, cur) {
+  const lead = starterOf(cs, peers), plan = lead ? companyPlanOf(lead) : null, p = partyMembershipOf(cs);
+  return cur && !cur.live && plan && plan.planHunt && plan.planHunt !== cur.hunt && !(p && p.anyHunting) ? plan.planHunt : null;
 }
 
 /** THIS ACCOUNT'S HEROES A PRESS SENDS (`peers` the account's open sessions): a leader's Start takes every own hero seated in its party, a seat

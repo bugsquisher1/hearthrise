@@ -124,7 +124,7 @@ export function actStopJobs(ctx, sc, repaint, party) {
 
 function actStartWithout(ctx, sc, repaint, go) {
   const cs = ctx.character, heroes = startsWithout(cs, jobHolders(cs, ctx.peers(), true));
-  if (heroes.length) runIntent(sc, repaint, () => leaveAtJobs(ctx.account, cs, heroes), t('hunts.moving'), () => '', cs).then((r) => { if (r && r.ok) go(); });
+  if (heroes.length) runIntent(sc, repaint, () => leaveAtJobs(ctx.account, cs, heroes), t('hunts.moving'), () => '', cs).then((r) => { if (r && r.ok) go(true); });
 }
 
 /** The holds' other presses by their act: each takes (ctx, sc, repaint, go), `go` the start itself. */

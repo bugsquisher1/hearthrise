@@ -88,7 +88,7 @@ function foldStep(id, open, me) {
   if (id === 'room') return Object.assign({}, open[0].step, solo && open[0].slot === me ? {} : roomRow(open), { count, done: false, per });
   /* SELL SPARE GEAR SAYS WHAT IT SELLS (playtest 2026-12-20: "Sell 13 spare pieces" named none): the pieces first, a few and how many more */
   const pieces = id === 'spare' ? open.flatMap((p) => (p.step.lines || []).map((l) => itemName(l.item))) : [], what = pieces.length ? [t('summary.spare_words', { names: listWords(pieces, 4) })] : [];
-  const words = solo ? (open[0].slot === me ? open[0].step.words : t('summary.crew_one', { name: open[0].name, words: open[0].step.words }))
+  const words = solo ? (open[0].slot === me ? open[0].step.words : t('summary.crew_row', { name: open[0].name, words: open[0].step.words }))
     : what.concat(open.map((p) => t(CREW_UNIT[id], { name: p.name, count: p.step.count, n: whole(p.step.count) }).replace(/ /g, NBSP)))
       .concat(open.map((p) => p.step.day).find(Boolean) || []).join(NBSP + '· ');
   const title = id === 'equip' ? t('summary.equip_n', { count })

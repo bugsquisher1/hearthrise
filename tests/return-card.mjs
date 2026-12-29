@@ -46,6 +46,7 @@
 //   RC-20 THE HUNT REPORT TELLS THE OTHER HEROES AS THE CARD DOES: a climb with its reward, a job with its time left, never "In town."
 //   RC-22 PLAYED THROUGH THE SCREENS 2026-12-24: nobody first when all are even, Hunts when Work Time is gone, a window names its hero
 //   RC-21 THE NEW CARD'S TABLE HIDES NO REWARD: a climb, a training session and a job keep their sentence, a plain hunt is the table's alone
+//   RC-24 THE HUNT REPORT ON A RETURN names a hero that stood in town with nothing to do (2026-12-29)
 //
 //   node tests/return-card.mjs
 // mutant-anchors: none — plain test, no --mutate
@@ -469,6 +470,8 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
   check('RC-19', rows.every((r) => r === 'Mine Copper Ore. Time Remaining: 3h 9m | Earned 1,000 gp.'), 'each hero\'s row says its job and what the hunt earned (' + rows[0] + ')');
   const worked = othersOf({ alerts: { list: () => list.map((a) => ({ ...a, kind: 'away' })) }, peers: () => all }, [1, 2, 3]).map((r) => r.said).join();
   check('RC-20', worked === 'Mine Copper Ore. Time Remaining: 3h 9m. Earned 1,000 gp.', 'the Hunt Report says another hero\'s job (' + worked + ')');
+  const stood = sent(4, { job: null }), named = othersOf({ alerts: { list: () => [] }, peers: () => [all[0], Object.assign({}, stood, { character: { name: 'Wynn' } })] }, [0, 1, 2, 3]);
+  check('RC-24', named.length === 1 && named[0].slot === 4 && named[0].said === 'Idle' && !othersOf({ alerts: { list: () => [] }, peers: () => [sent(4)] }, [0]).length, 'a hero left in town with nothing to do is named, one at a job is not (' + JSON.stringify(named) + ')');
   const next = nextOf(list, own);
   check('RC-19', freeLineOf(list, own) === null && !!next && next.text === 'All heroes are busy.', 'nobody is free to hunt (' + JSON.stringify(next) + ')');
   const at = (cs) => { const b = awayBlockOf(cs, list[cs.slot]); return b.go + ':' + b.label + ':' + b.summary + ':' + (b.rest !== null); };

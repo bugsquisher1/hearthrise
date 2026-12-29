@@ -93,6 +93,8 @@ export const QUESTS_TEXT = Object.freeze({
   one_rare: 'A Rare has a Trait, a bonus ordinary gear lacks. The Hunt Report lists the Rares each hunt found. Equip one.',
   one_rare_in: 'Scroll to Town Tasks and press Equip.',
   rare_back: 'The party found Rares. Press Leave Hunt to return to town and equip them.',
+  armor_t: 'Armor to Equip',
+  armor_back: 'The party carries armor for empty slots. Press Leave Hunt to return to town and equip it.',
   one_bestiary_t: 'Know the Enemy',
   one_bestiary_g: 'Open the Bestiary',
   one_bestiary: 'The Bestiary, in the Book, lists what every monster drops and how hard it hits. Open it.',

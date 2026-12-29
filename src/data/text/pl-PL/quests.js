@@ -91,6 +91,8 @@ export const QUESTS = {
   one_rare: 'Rzadki przedmiot ma Cechę, czyli premię, której zwykłe przedmioty nie dają. Raport z polowania pokazuje Rzadkie przedmioty znalezione na każdym polowaniu. Załóż jeden z nich.',
   one_rare_in: 'Przewiń do sekcji „Zadania w mieście” i kliknij „Załóż”.',
   rare_back: 'Drużyna znalazła Rzadkie przedmioty. Kliknij „Opuść polowanie”, aby wrócić do miasta i je założyć.',
+  armor_t: 'Pancerz do założenia',
+  armor_back: 'Bohaterom brakuje części pancerza, a drużyna ma je w torbach. Kliknij „Opuść polowanie”, aby wrócić do miasta i je założyć.',
   one_bestiary_t: 'Poznaj wroga',
   one_bestiary_g: 'Otwórz Bestiariusz',
   one_bestiary: 'Bestiariusz w Księdze pokazuje łupy z każdego potwora i siłę jego ataków. Otwórz go.',

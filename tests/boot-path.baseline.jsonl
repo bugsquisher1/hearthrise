@@ -625,3 +625,4 @@
 {"id":"cb5ce1ef","on":"2026-12-29","move":{"town":{"gzipBytes":512}},"why":"The reviewers' sixth round (0.4 KB): the Equip chore dresses from Storage and other heroes too, and its words"}
 {"id":"2f2da145","on":"2026-12-29","move":{"sign-in":{"gzipBytes":65}},"why":"v0.3.59's own version string packs a few bytes longer; no code joined the sign-in screen"}
 {"id":"2bc4c486","on":"2026-12-29","move":{"town":{"gzipBytes":176}},"why":"the live view gives up on a server that fights otherwise and an old page reloads itself (Tyler 2026-12-29, heroes jumping across the map)"}
+{"id":"caa04eb3","on":"2026-12-29","move":{"town":{"gzipBytes":1297}},"why":"the makeover: the first steps' quests, the return report, Traits and Talents in plain words, the Tower's row in Hunts and the hunt tools that come by Level all stand on the town's first screen"}

@@ -38,7 +38,7 @@ import { trainingOf } from './training-sections.js';
 import { hallWorksOf } from './hall-works-sections.js';
 import { wearsArmour } from '../core/vitals.js';
 import { HUNT_INDEX } from '../data/hunts.js';
-import { DEPTHS } from '../data/danger.js';
+import { SAFE_DEPTH } from '../data/danger.js';
 import { ITEMS } from '../data/items.js';
 import { heldDistance, shotArmOf } from '../data/hunt-roles.js';
 import { ARMOUR_WEIGHT, ARMOUR_SLOTS } from '../data/core-model.js';
@@ -153,10 +153,10 @@ function depthFact(cs, open) {
 }
 
 /* WHAT DAYS TWO AND THREE BRING: `kingCall` whether the Rat King may be called out (the server's gate, by the wins on the ground), `floored` the highest ground
-   this hero has held at Depth 20, the most Steady allows. Each null until the server says. */
+   this hero has held at SAFE_DEPTH, the most a hunt with no deaths allows. Each null until the server says. */
 function ahead(cs) {
   const gate = callGateOf(cs, 'rat_king'), d = dangerOf(cs);
-  const full = d ? Object.keys(d.deepest).filter((h) => HUNT_INDEX[h] && (depthOf(h, d.deepest[h]) || { depth: 0 }).depth >= DEPTHS).sort((a, b) => HUNT_INDEX[b].band[0] - HUNT_INDEX[a].band[0]) : null;
+  const full = d ? Object.keys(d.deepest).filter((h) => HUNT_INDEX[h] && (depthOf(h, d.deepest[h]) || { depth: 0 }).depth >= SAFE_DEPTH).sort((a, b) => HUNT_INDEX[b].band[0] - HUNT_INDEX[a].band[0]) : null;
   return { kingCall: gate ? { ok: gate.ok, need: gate.need } : null, floored: full ? full[0] || '' : null };
 }
 

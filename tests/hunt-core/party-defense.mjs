@@ -108,7 +108,7 @@ casesDone(R);
    free monster, every swing) */
 const LONE_MUTANTS = [
   { name: 'the Challenge takes nothing back: a monster the peel drew stays on the Healer',
-    edits: [['src/core/hunt/targeting.js', 'return engaged(inst, k).filter((m) => m.target !== k.id && (!(m.holdMs > 0) || lent(m)) && cheb(m, k) <= CHALLENGE.radius && (holds || onNonTank(m)));', 'return [];']] },
+    edits: [['src/core/hunt/targeting.js', 'return engaged(inst, k).filter((m) => m.target !== k.id && (half.includes(m)', 'return []; return engaged(inst, k).filter((m) => m.target !== k.id && (half.includes(m)']] },
   { name: 'the Healer\'s peel draws any unheld monster, every swing',
     edits: [['src/core/hunt/targeting.js', 'const free = engaged(inst, hero).filter((m) => m.target === k.id && m.queued && !(m.holdMs > 0) && cheb(m, k) > 1);\n  if (!free.length || sc.rng.int(1, 1000) > row.peel) return null;',
       'const free = engaged(inst, hero).filter((m) => m.target === k.id && !(m.holdMs > 0));\n  if (!free.length) return null;']] },
@@ -124,7 +124,7 @@ for (const mu of LONE_MUTANTS) {
 
 const MUTANTS = [
   { name: 'a non-holder steals from the holder (the v0.2.24 trade)',
-    edits: [['src/core/hunt/targeting.js', ' && (holds || onNonTank(m)));', ');']] },
+    edits: [['src/core/hunt/targeting.js', ' && (two ? onNonTank(m) : holds || onNonTank(m))', '']] },
   { name: 'the holder never rotates (the second tank never trains)',
     edits: [['src/core/hunt/targeting.js', 'return tanks[runs % tanks.length];', 'return tanks[0];']] },
   { name: 'a monster blow at an armoured hero pays no Defense',

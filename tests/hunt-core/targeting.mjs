@@ -416,7 +416,7 @@ const mutants = [
   { name: 'the Challenge waits out a hold on a hero that is no tank', case: 'takes-what-a-non-tank-holds', edits: [[T, '(!(m.holdMs > 0) || lent(m))', '!(m.holdMs > 0)']] },
   { name: 'a Stalker that broke off is taken straight back', case: 'takes-what-a-non-tank-holds', edits: [[T, ' && heldThere(m, unitById(inst, m.target));', ';']] },
   { name: 'a second tank takes what a non-tank holds', case: 'takes-what-a-non-tank-holds', edits: [[T, 'const lent = (m) => holds && ', 'const lent = (m) => ']] },
-  { name: 'a non-holder steals from the holder (live v0.2.24)', case: 'one-holder-a-lap', edits: [[T, ' && (holds || onNonTank(m)));', ');']] },
+  { name: 'a non-holder steals from the holder (live v0.2.24)', case: 'one-holder-a-lap', edits: [[T, ' && (two ? onNonTank(m) : holds || onNonTank(m))', '']] },
   { name: 'a much weaker tank holds its turn (live v0.2.25 lane: L9 + L19 died)', case: 'weak-tank-never-holds',
     edits: [[T, 'living.filter((u) => !underHoldFloor(u, living))', 'living.slice()']] },
   { name: 'the weak-tank floor is strict', case: 'weak-tank-never-holds',

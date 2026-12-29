@@ -379,7 +379,7 @@ const mutants = [
   { name: 'the co-op bonus counts heroes, not accounts', case: 'coop-bonus-by-accounts-alive',
     edits: [['src/core/hunt/xp-share.js', '.filter((a) => a !== null)).size;', '.filter((a) => a !== null)).size && heroes.length;']] },
   { name: 'the scale pays no co-op bonus', case: 'coop-bonus-by-accounts-alive',
-    edits: [['src/core/hunt/xp-share.js', 'ground) * whole, partyPayOf(heroes.length, accountsOf(sc, heroes)));', 'ground) * whole, partyPayOf(heroes.length));']] },
+    edits: [['src/core/hunt/xp-share.js', 'ground) * whole, partyPayOf(heroes.length, accountsOf(sc, heroes)), parts);', 'ground) * whole, partyPayOf(heroes.length), parts);']] },
   { name: 'each account past the first adds the co-op bonus again', case: 'coop-bonus-by-accounts-alive',
     edits: [['src/core/hunt/danger.js', '(accounts > 1 ? PAY.friendPay : 0)', 'Math.max(0, accounts - 1) * PAY.friendPay']] },
   { name: 'the dead share the kill\'s gold and loot', case: 'kill-pays-the-living',

@@ -18,6 +18,7 @@ import { levelOf } from '../session/character-sections.js';
 import { HUNT_TUTORIAL, coachWindow } from '../data/hunt-tutorial.js';
 import { LAUNCHER_GROUPS, SHELL_WINDOWS } from '../data/shell-windows.js';
 import { currentQuest, paysOf, questsOf } from '../session/quest-sections.js';
+import { freePiecesOf, unopenedOf } from '../session/piece-sections.js';
 import { pointsLeft, talentsOf } from '../session/talent-sections.js';
 import { nameOf } from '../session/item-sections.js';
 import { claimQuest } from '../session/quest-intents.js';
@@ -52,7 +53,7 @@ const ROAST = 'rat_roast_b0';
 const TREES = [inWin('talents', '[data-hs-act="tl-auto-on"]'), inWin('talents', '.itl-auto[data-on="false"]:not([disabled])'), inWin('talents', '[data-pop="auto"][aria-expanded="false"]')];
 const STOP = inWin('hunts', '.hw-enter-holds > div:not([hidden]) [data-hs-act="stop-jobs"]:not([disabled])');
 /* the presses inside the quest's own window, deepest first; one not here goes its tutorial row's own way (./launcher-coach.js ringPlan) */
-const INSIDE = Object.freeze({ bar: [inWin(CFG, ':has([data-x="pick"][data-type="ability"][aria-selected="true"]) [data-x="save"]:not([disabled])'), inWin(CFG, '[data-x="pick"][data-type="ability"][aria-selected="false"]:not(.is-held):not([disabled])'), inWin(CFG, '[data-x="tab"][data-tab="spells"][aria-selected="false"]')],
+const INSIDE = Object.freeze({ rare: [inWin(REPORT, 'button[data-step="equip"]:not([disabled])')], bar: [inWin(CFG, ':has([data-x="pick"][data-type="ability"][aria-selected="true"]) [data-x="save"]:not([disabled])'), inWin(CFG, '[data-x="pick"][data-type="ability"][aria-selected="false"]:not(.is-held):not([disabled])'), inWin(CFG, '[data-x="tab"][data-tab="spells"][aria-selected="false"]')],
   meal: work('cooking'), fish: work('fishing', 'fish_b0'), farm: [inWin('farm', '[data-hs-act="tend"]:not([disabled])')], talents: TREES, mine: work('mining', 'ore_b0'), craft: work('smithing', 'honing_stone_b0', true), loadout: [inWin('hunt-prep', '[data-hs-act="save"].is-primary:not([disabled])'), inWin('hunt-prep', '[data-coach-hook="setup-save"]:not([disabled])')], chest: [inWin('tower', ':is([data-hs-act="ic-open"], [data-hs-act="chest-use"]):not([disabled])'), tabOf('tower', 'chest')],
   risk: [inWin('hunts', '[data-hs-act="stance"][data-risk="steady"]:not([disabled])'), pick('meadowbrook_thicket')],
   ratking: [inWin('hunts', '[data-hs-act="call-now"]:not([disabled])'), inWin('hunts', ':has(.hw-hunt[data-hunt="' + SEWER + '"][aria-selected="true"]) .hw-hd-tab[data-tab="boss"][aria-selected="false"]'), pick(SEWER)],
@@ -151,6 +152,17 @@ function lessonOver(cs, h) {
   return ((callGateOf(cs, 'rat_king') || { have: 0 }).have > 0) || (!!h.huntFromMs && (serverNowOf(cs) ?? Date.now()) - h.huntFromMs > LESSON_MS);
 }
 
+/* ONE QUEST LEADS AFTER THE TUTORIAL (reviewed 2026-12-29, round 11: back from the first long hunt on a phone, nothing said what to do next): the first Rare, once
+   the party has found one. A hunt that has run for hours, or that the party has outgrown, is called home for it */
+const LONG_MS = 2 * 3600000;
+function rareLeads(ctx, quests, o) {
+  if (quests.step || o.followed || !o.tips || !FIRST_STEPS.every((s) => quests.claimed.has(s.id))) return null;
+  const q = quests.open.find((x) => x.id === 'rare');
+  return q && (q.done || unopenedOf(ctx.character).length || freePiecesOf(ctx.character).length) ? q : null;
+}
+const callsHome = (ctx, h) => !seatedWithFriend(ctx.character) && !bossUp(h) && ((!!h.huntFromMs && (serverNowOf(ctx.character) ?? Date.now()) - h.huntFromMs > LONG_MS)
+  || (h.huntId === SEWER && ctx.peers().every((p) => (levelOf(p) || { level: 0 }).level > SEWER_TOP)));
+
 /* a step looked at after Skip Tutorial is a quest like any other: no step number, no second Skip */
 export function questCard(ctx, quests, o, usual) {
   const card = cardNow(ctx, quests, o, usual), at = topOf(ctx.wm);
@@ -161,7 +173,7 @@ export function questCard(ctx, quests, o, usual) {
 }
 
 function cardNow(ctx, quests, o, usual) {
-  const cs = ctx.character, h = huntOf(cs), out = !!h && !h.ended, q = currentQuest(quests, o.followed || null);
+  const cs = ctx.character, h = huntOf(cs), out = !!h && !h.ended, lead = rareLeads(ctx, quests, o), q = currentQuest(quests, o.followed || null) || lead;
   if (bossEnding(cs, Date.now()) && !bossCardOld(cs, Date.now())) return null;   // a boss just beaten holds the screen, then its report
   if (quests.step === 1 && !(q && q.done)) {
     /* the party is made and a friend leads it: the first hunt is the friend's to start (with heroes still to recruit, the card leads to them) */
@@ -175,6 +187,7 @@ function cardNow(ctx, quests, o, usual) {
     return c && { ...c, skips: t('quests.skip') };
   }
   const top = topOf(ctx.wm), def = q && QUEST_BY_ID[q.id];
+  if (out && lead && q === lead) return !top && callsHome(ctx, h) ? { ...base(q), id: 'quest_home', text: t('quests.rare_back'), rings: LEAVE } : usual();
   if (out) {
     if (q && def.visit && q.id === o.followed) { if (q.done && top === def.win) return claimCard(q, top); if (!top) return openCard(ctx, q, top, o.stand); }   // a place to see is seen from a hunt too
     /* the lesson hunt may start a step early, with the second ability still to pick or its Claim waiting in town: the way home comes all the same
@@ -191,6 +204,8 @@ function cardNow(ctx, quests, o, usual) {
   }
   /* the first report: put the helmets on, then home; the quests start there */
   if (top === REPORT && !uiIron(ctx.doc) && (quests.step === 1 || (def && def.first && q.done && o.tips))) return { ...claimCard(q, top), claim: false, part: 'shut', text: t('quests.shut'), rings: [inWin(REPORT, '[data-hs-close]')] };   // a phone's report covers the Claim
+  /* a phone's report keeps its Equip row under the fold: the card stands beside the report and rings it (played 2026-12-29) */
+  if (top === REPORT && lead && !lead.done && !uiIron(ctx.doc)) return { ...openCard(ctx, lead, top, o.stand), beside: true };
   if (top === REPORT) return isFirst(cs) && o.tips && uiIron(ctx.doc) ? o.stand(ctx, { id: 'talent_point', title: '', text: '', anchor: 'talents', done: null, quest: { id: 'home' } }) : null;
   /* tips put away: only a quest followed from the list speaks */
   if (!q || (!o.tips && q.id !== o.followed)) return null;

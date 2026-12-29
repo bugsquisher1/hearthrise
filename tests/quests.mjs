@@ -166,6 +166,10 @@ function run(x) {
   ok('Q-7', at(Q(S, open('sewer')), lesson(9)).id === 'quest_home' && at(Q(S, open('sewer')), lesson(1)).id === 'quest_out' && at(Q(S, open('sewer')), lesson(2)).id === 'quest_home', 'the lesson hunt never ends, or ends at once');
   ok('Q-7', (at(Q(ids.slice(0, 7), open('again', true)), lesson(0)) || {}).claim === true, 'the last step is not paid where it is done, in the hunt');
   ok('Q-7', at(Q(ids.slice(0, 3), open('talents')), { hunt: { session_id: 'a', hunt_id: 'millrace_sewer', ended: false } }).u === true, 'a quest stands over a hunt');
+  /* Q-21: back from the first long hunt something leads (round 11: a phone player stood in the fight with no lead): the first Rare, once there is one; and nothing else does */
+  const E8 = ids.slice(0, 8), back = at(Q(E8, open('rare', true)), lesson(600)), claimable = at(Q(E8, open('rare', true)));
+  ok('Q-21', back.id === 'quest_home' && back.rings.length > 0 && at(Q(E8, open('rare', true)), lesson(10)).u === true && !!claimable && claimable.claim === true, 'the first return has no lead, or a short hunt is called home: ' + JSON.stringify([back, claimable]));
+  ok('Q-21', at(Q(E8, open('rare')), lesson(600)).u === true && !at(Q(E8, open('rare'))) && at(Q(E8, open('hearth', true)), lesson(600)).u === true && !at(Q(E8, open('rare', true)), { tips: false }), 'a card leads with no Rare found, for another quest, or with the tips put away');
   /* two friends (reviewed 2026-12-29): who doesn't lead is never sent to a Start Hunt; an ask stands beside the first hunt's card; a hero left at Level 1 holds nobody's Talents step */
   const U = (n) => '00000000-0000-4000-8000-00000000000' + n, seat = (n) => ({ seat: n, unit: 'p' + n, name: n ? 'Me' : 'Wrenna', user: U(n), user_id: U(n), level: 6 });
   const led = at(Q(S, open('sewer')), { party: { id: U(9), hunt: null, max: 4, leader_seat: 0, self_seat: 1, members: [seat(0), seat(1)] } });

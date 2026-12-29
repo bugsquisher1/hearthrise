@@ -288,8 +288,6 @@ export const COACH = {
   king_ahead_add: 'Pisk Króla Szczurów trafia całą drużynę. Dodaj {skill} do paska akcji z warunkiem: Cel szykuje cios.',
   king_ahead_held: 'Pisk Króla Szczurów trafia całą drużynę. Kliknij {skill} i ustaw warunek: Cel szykuje cios.',
   king_ahead_any: 'Pisk Króla Szczurów trafia całą drużynę. Można go przerwać.',
-  king_down_title: 'Król Szczurów pokonany',
-  king_down: 'Zlecenie: {n} z {count}. Król Szczurów czeka na każdym okrążeniu Kanałów. Mogą z niego wypaść rzadkie łupy.',
   stamina_out_title: 'Brak wigoru',
   stamina_low_title: 'Mało wigoru',
   open_work: 'Otwórz Pracę',

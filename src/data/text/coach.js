@@ -134,8 +134,6 @@ export const COACH_TEXT = Object.freeze({
   king_ahead_add: 'The Rat King\'s Squeal hits the whole party. Put {skill} on the Action Bar with Target Is Winding Up.',
   king_ahead_held: 'The Rat King\'s Squeal hits the whole party. Press {skill} and set Use When to Target Is Winding Up.',
   king_ahead_any: 'The Rat King\'s Squeal hits the whole party. An interrupt stops it.',
-  king_down_title: 'Rat King Defeated',
-  king_down: 'Task progress: {n} of {count}. The party meets the Rat King on each lap of The Sewer. He can drop rare items.',
   stamina_out_title: 'Out of Stamina',
   stamina_low_title: 'Low Stamina',
   open_work: 'Open Work',

@@ -288,8 +288,6 @@ export const COACH = {
   king_ahead_add: 'O Guincho do Rei dos Ratos atinge o grupo todo. Use {skill} com a condição Alvo Preparando Golpe.',
   king_ahead_held: 'O Guincho do Rei dos Ratos atinge o grupo todo. Pressione {skill} e escolha a condição Alvo Preparando Golpe.',
   king_ahead_any: 'O Guincho do Rei dos Ratos atinge todo o grupo. Uma interrupção impede o golpe.',
-  king_down_title: 'Rei dos Ratos Derrotado',
-  king_down: 'Tarefa: {n} de {count}. O Rei dos Ratos aparece a cada volta no Esgoto e pode deixar itens raros.',
   stamina_out_title: 'Sem Vigor',
   stamina_low_title: 'Vigor Baixo',
   open_work: 'Abrir Trabalho',

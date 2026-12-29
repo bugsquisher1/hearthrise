@@ -319,7 +319,7 @@ export function mountShell(root, o) {
   function roomForCoach() {
     const bar = worldHud.querySelector('[data-hs-widget="action-bar"]');
     const floor = bar && bar.offsetWidth ? bar.getBoundingClientRect().top : worldHud.getBoundingClientRect().bottom;
-    const alert = phoneMq.matches && !worldHud.querySelector('.hs-pointer[data-tutorial^="cellar_"]:not(.is-min)') && screenHud.querySelector('.hw-alerts:not(.is-empty)');   // the Cellar waits for its tip: a notice waits behind it (windows.css)
+    const alert = phoneMq.matches && !worldHud.querySelector('.hs-pointer:is([data-tutorial^="cellar_"], [data-tutorial="quest_home"]):not(.is-min)') && screenHud.querySelector('.hw-alerts:not(.is-empty)');   // the Cellar, and the way home, wait for their tip: a notice waits behind it (windows.css)
     const at = alert && alert.getBoundingClientRect();
     for (const w of [worldHud, screenHud].flatMap((b) => Array.from(b.querySelectorAll(COACH_HOSTS)))) {
       const card = alert && w.querySelector('.hs-pointer');

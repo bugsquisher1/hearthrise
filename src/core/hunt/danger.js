@@ -228,12 +228,12 @@ function deepBlows(ground, step) {
   const row = groundRow(ground), past = deepOn(ground, step) - DEEP.stepsPerDepth * (DEEP_BLOWS.fromDepth - DEPTHS);
   return past > 0 && row.refLevel >= DEEP_BLOWS.fromLevel ? powStep(1 + DEEP_BLOWS.perStep, past) : 1;
 }
-/* ...and on the first grounds, from EARLY_BLOWS.fromDepth down: a straight line in Depths to `pm` more, then level. 1 anywhere else, to the bit. */
+/* ...and on the first grounds, from EARLY_BLOWS.fromDepth down: a straight line in Depths to the ground's `pm` more, then level. 1 anywhere else, to the bit. */
 function earlyBlows(ground, step) {
-  const row = groundRow(ground), E = EARLY_BLOWS;
-  if (!row || !(row.refLevel >= E.fromLevel && row.refLevel <= E.toLevel)) return 1;
+  const row = groundRow(ground), E = EARLY_BLOWS, most = E.pm[ground && ground.id];
+  if (!row || !most) return 1;
   const depth = 1 + ((step - row.floorStep) * (DEPTHS - 1)) / (row.topStep - row.floorStep);
-  return 1 + (E.pm * Math.max(0, Math.min(1, (depth - E.fromDepth) / (E.toDepth - E.fromDepth)))) / 1000;
+  return 1 + (most * Math.max(0, Math.min(1, (depth - E.fromDepth) / (E.toDepth - E.fromDepth)))) / 1000;
 }
 /* WHAT THE DEEP STEPS PAY OVER PAY.payStepXp, where a DEEP row sets its own rate (none does yet: 1). Kept whole a row, so the answer is a product of whole powers. */
 function deepRate(ground, step) {

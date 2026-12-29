@@ -1010,7 +1010,7 @@
   "account_quests": {
    "class": "restore_only",
    "wiped_at_cutover": false,
-   "note": "PLAYER VALUE GUARD (3505-account-quests.sql): which starter quests an account was paid, once each. Written only by hr_quest_claim (insert on conflict do nothing); server-only, RLS on, no client grant. A rebuild returns it EMPTY: an account made after hr_settings quests_from could claim its starter items a second time. Restore it with the heroes, and restore quests_from beside it.",
+   "note": "PLAYER VALUE GUARD (3592-account-quests.sql): which starter quests an account was paid, once each. Written only by hr_quest_claim (insert on conflict do nothing); server-only, RLS on, no client grant. A rebuild returns it EMPTY: an account made after hr_settings quests_from could claim its starter items a second time. Restore it with the heroes, and restore quests_from beside it.",
    "replay": 0
   },
   "account_round_hours": {
@@ -2683,12 +2683,12 @@
   },
   "hr_quest_pays": {
    "class": "seeded",
-   "note": "What each starter quest pays (src/data/quests.js), seeded by 3505-account-quests.sql; tests/quests.mjs Q-1 holds them equal.",
+   "note": "What each starter quest pays (src/data/quests.js), seeded by 3592-account-quests.sql; tests/quests.mjs Q-1 holds them equal.",
    "replay": 122
   },
   "hr_quests": {
    "class": "seeded",
-   "note": "The starter quests (src/data/quests.js), seeded by 3505-account-quests.sql; tests/quests.mjs Q-1 holds them equal.",
+   "note": "The starter quests (src/data/quests.js), seeded by 3592-account-quests.sql; tests/quests.mjs Q-1 holds them equal.",
    "replay": 33
   },
   "hr_rate_counters": {

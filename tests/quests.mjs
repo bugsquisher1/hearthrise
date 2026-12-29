@@ -5,7 +5,7 @@
 //   node tests/quests.mjs             the guard
 //   node tests/quests.mjs --selftest  each planted fault must go red
 //
-//   Q-1  the server's two tables hold src/data/quests.js row for row (3505-account-quests.sql)
+//   Q-1  the server's two tables hold src/data/quests.js row for row (3592-account-quests.sql)
 //   Q-2  every reward is an item of the game, every window a window, every card a tutorial row, every line in the text table
 //   Q-3  FIRST STEPS IS ONE SITTING: eight steps, all of them on offer from Level 5; a window it holds opens with its own step and never shuts again, and
 //        Skip Tutorial leaves exactly the windows an older account of that Level has
@@ -47,7 +47,7 @@ const questRows = () => QUESTS.map((q, i) => [q.id, i + 1, q.level, q.done.fact,
 const payRows = () => QUESTS.flatMap((q) => q.pays.flatMap(([who, what, qty]) => (Object.hasOwn(KITS, what)
   ? Object.keys(KITS[what]).sort().map((set) => [q.id, who, set, KITS[what][set], qty]) : [[q.id, who, '', what, qty]])));
 
-const SQL = readFileSync(new URL('../supabase/migrations/3505-account-quests.sql', import.meta.url), 'utf8');
+const SQL = readFileSync(new URL('../supabase/migrations/3592-account-quests.sql', import.meta.url), 'utf8');
 
 /* the rows an `insert into public.<table>` holds, each as its values */
 function sqlRows(sql, table) {

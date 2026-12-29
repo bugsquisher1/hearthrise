@@ -10,7 +10,7 @@
 //     id      stable, [a-z0-9_]: the server's key (account_quests)
 //     level   the Level (the account's highest hero) the quest is offered at
 //     opens   the windows it opens (ids of src/data/shell-windows.js)
-//     done    { fact, arg?, n? }: what finishes it, judged by the server from its own rows (3505-account-quests.sql hr_quest_fact), never by a client word
+//     done    { fact, arg?, n? }: what finishes it, judged by the server from its own rows (3592-account-quests.sql hr_quest_fact), never by a client word
 //     card    the tutorial row (src/data/hunt-tutorial.js) whose steps and rings lead it, or null: then `win` is the way
 //     win     the window the quest is about; `tab` the tab its View opens
 //     first   true: a step of First Steps
@@ -20,7 +20,7 @@
 //     pays    [[who, what, qty]]: who 'lead' (the hero that claims) or 'each' (every hero of the account); `what` an item id or a KITS key (by the hero's
 //             starting set)
 //   KITS     what a KITS key is for each starting set (src/data/start-kit.js STARTER_SETS)
-// tests/quests.mjs holds the tables of 3505-account-quests.sql to these rows.
+// tests/quests.mjs holds the tables of 3592-account-quests.sql to these rows.
 // Words: src/data/text/quests.js. THE REWARDS ARE BALANCE: a change waits for the owner's yes.
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════

@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/3505-account-quests.sql — A NEW ACCOUNT'S QUESTS: JUDGED AND PAID BY THE SERVER, ONCE EACH
+-- supabase/migrations/3592-account-quests.sql — A NEW ACCOUNT'S QUESTS: JUDGED AND PAID BY THE SERVER, ONCE EACH
 --
--- STATUS: supabase/migration-notes/3505-account-quests.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/3592-account-quests.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: after 1038-start-kits.sql (account_kits, the set each slot started with), 2340-tally-to-storage.sql (the bag, then Storage) and
 --   1322-account-privacy.sql (the account map). One transaction by the apply tool; never begin/commit here. EDGE: none. CLIENT: after this file.
 -- MONEY SURFACE: starter goods into the account that earned them. No gold moves. Needs the Security read before it is applied.
@@ -32,7 +32,7 @@ begin
      or to_regclass('public.hr_settings') is null or to_regclass('public.company_trade_xp') is null or to_regclass('public.trade_jobs') is null or to_regclass('public.hero_tally_claims') is null
      or to_regprocedure('public.hr_account_property_tier(uuid)') is null or to_regprocedure('public.hr_storage_room_fits(uuid,text)') is null
      or to_regprocedure('public.hr_hunt_lock(uuid,integer)') is null or to_regprocedure('public.hr_level_of(uuid,integer)') is null then
-    raise exception '3505 PRECONDITION: 1038, 1322, 2340 and the home, trade and Storage files first'; end if;
+    raise exception '3592 PRECONDITION: 1038, 1322, 2340 and the home, trade and Storage files first'; end if;
 end $mig$;
 
 -- ── §1 THE CATALOGUE (src/data/quests.js) ──
@@ -53,8 +53,8 @@ create table if not exists public.hr_quest_pays (
   qty      int  not null check (qty between 1 and 1000),
   primary key (quest_id, who, set_id, item_id)
 );
-comment on table public.hr_quests is '3505-account-quests.sql: a new account''s quests (src/data/quests.js). Server-only.';
-comment on table public.hr_quest_pays is '3505-account-quests.sql: what each quest pays, and to whom: the hero that claims (lead) or every hero (each), by its starting set where one is named. Server-only.';
+comment on table public.hr_quests is '3592-account-quests.sql: a new account''s quests (src/data/quests.js). Server-only.';
+comment on table public.hr_quest_pays is '3592-account-quests.sql: what each quest pays, and to whom: the hero that claims (lead) or every hero (each), by its starting set where one is named. Server-only.';
 delete from public.hr_quest_pays;
 delete from public.hr_quests;
 insert into public.hr_quests (quest_id, ord, level, fact, arg, n) values
@@ -218,7 +218,7 @@ do $mig$
 declare v_bad text;
 begin
   select string_agg(distinct p.item_id, ', ') into v_bad from public.hr_quest_pays p where not exists (select 1 from public.hr_items i where i.item_id = p.item_id);
-  if v_bad is not null then raise exception '3505: no such item: %', v_bad; end if;
+  if v_bad is not null then raise exception '3592: no such item: %', v_bad; end if;
 end $mig$;
 
 create table if not exists public.account_quests (
@@ -229,7 +229,7 @@ create table if not exists public.account_quests (
   primary key (user_id, quest_id)
 );
 comment on table public.account_quests is
-  '3505-account-quests.sql: the quests an account was paid for, once each (the primary key). Written only by hr_quest_claim; never updated.';
+  '3592-account-quests.sql: the quests an account was paid for, once each (the primary key). Written only by hr_quest_claim; never updated.';
 do $mig$
 declare v_t text; v_role text;
 begin
@@ -246,13 +246,13 @@ insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, w
   on conflict (tbl, col) do update set purge = excluded.purge, export = excluded.export, also = excluded.also, redact = excluded.redact, why = excluded.why;
 -- the first apply's instant; a second apply keeps it
 insert into public.hr_settings (key, value, note) values
-  ('quests_from', to_jsonb(now()) #>> '{}', '3505-account-quests.sql: an account whose starting kit is older than this has no quests and keeps every window open')
+  ('quests_from', to_jsonb(now()) #>> '{}', '3592-account-quests.sql: an account whose starting kit is older than this has no quests and keeps every window open')
   on conflict (key) do nothing;
 
 -- ── §2 WHOSE QUESTS, AND WHAT IS DONE ──
 create or replace function public.hr_quests_for(p_user uuid)
 returns boolean language sql stable set search_path = public, pg_catalog as $fn$
-  -- QUESTS (3505-account-quests.sql): led by quests = its starting kit was paid after the quests came
+  -- QUESTS (3592-account-quests.sql): led by quests = its starting kit was paid after the quests came
   select exists (select 1 from public.account_kits k join public.hr_settings s on s.key = 'quests_from'
                   where k.user_id = p_user and k.grant_key = 'account' and k.granted_at >= s.value::timestamptz)
 $fn$;
@@ -265,7 +265,7 @@ $fn$;
 create or replace function public.hr_quest_fact(p_user uuid, p_fact text, p_arg text, p_n int, p_level int)
 returns boolean language plpgsql stable set search_path = public, pg_catalog as $fn$
 begin
-  -- QUESTS (3505-account-quests.sql): each from the server's own rows; an unknown fact is never done
+  -- QUESTS (3592-account-quests.sql): each from the server's own rows; an unknown fact is never done
   return case p_fact
     when 'level' then p_level >= p_n
     -- the Mill Cellar ends when The Gnawler falls, and the party comes home at Level 5; a hunt on record is past it
@@ -323,7 +323,7 @@ create or replace function public.hr_quests_view(p_user uuid, p_slot int)
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v_claimed text[]; v_lv int; v_open jsonb;
 begin
-  -- QUESTS (3505-account-quests.sql)
+  -- QUESTS (3592-account-quests.sql)
   if not public.hr_quests_for(p_user) then return null; end if;
   select coalesce(array_agg(a.quest_id order by a.claimed_at, a.quest_id), '{}') into v_claimed from public.account_quests a where a.user_id = p_user;
   if not exists (select 1 from public.hr_quests q where not q.quest_id = any (v_claimed)) then return null; end if;
@@ -335,7 +335,7 @@ begin
   return jsonb_build_object('claimed', to_jsonb(v_claimed), 'open', v_open);
 end $fn$;
 insert into public.hr_state_sections (key, fn, note) values
-  ('quests', 'hr_quests_view', '3505-account-quests.sql: a new account''s quests: { claimed, open: [{ id, done, gives: [{ slot, item, qty }] }] }; null for an account older than the quests or with every one paid')
+  ('quests', 'hr_quests_view', '3592-account-quests.sql: a new account''s quests: { claimed, open: [{ id, done, gives: [{ slot, item, qty }] }] }; null for an account older than the quests or with every one paid')
   on conflict (key) do update set fn = excluded.fn, note = excluded.note;
 
 -- ── §3 THE CLAIM ──
@@ -346,7 +346,7 @@ declare
   v_uid uuid := auth.uid(); v_q public.hr_quests%rowtype; v_lv int; v_g record; v_s public.hunt_sessions%rowtype;
   v_away int[] := '{}'; v_bag boolean;
 begin
-  -- QUEST-CLAIM (3505-account-quests.sql): one press, one quest, paid once. Contract: the header.
+  -- QUEST-CLAIM (3592-account-quests.sql): one press, one quest, paid once. Contract: the header.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if p_slot is null or p_slot < 0 or p_slot > 5 then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
@@ -412,7 +412,7 @@ end $mig$;
 grant execute on function public.hr_quest_claim(int, text) to authenticated;
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_quest_claim', 'p_slot integer, p_quest text', 'authenticated',
-   'added 3505-account-quests.sql: a new account takes a finished quest''s starter goods, once each (primary key = account and quest); the server judges it from its own rows; refuses unknown_quest, quest_level, quest_unfinished, bag_full; moves no gold')
+   'added 3592-account-quests.sql: a new account takes a finished quest''s starter goods, once each (primary key = account and quest); the server judges it from its own rows; refuses unknown_quest, quest_level, quest_unfinished, bag_full; moves no gold')
   on conflict (proname, identity_args, grantee) do update set note = excluded.note;
 
 -- ── §5 SELF-CHECK (CLAUDE.md §4), EXECUTED, the probe rolled back ──
@@ -429,36 +429,36 @@ begin
     continue when not exists (select 1 from pg_roles where rolname = v_role);
     foreach v_sig in array array['public.hr_quests_for(uuid)', 'public.hr_quest_level(uuid)', 'public.hr_quest_fact(uuid,text,text,integer,integer)',
         'public.hr_quest_gives(uuid,integer,text)', 'public.hr_quests_view(uuid,integer)'] loop
-      if has_function_privilege(v_role, v_sig, 'execute') then raise exception '3505 §5(a): % can execute %', v_role, v_sig; end if;
+      if has_function_privilege(v_role, v_sig, 'execute') then raise exception '3592 §5(a): % can execute %', v_role, v_sig; end if;
     end loop;
     foreach v_sig in array array['public.account_quests', 'public.hr_quests', 'public.hr_quest_pays'] loop
-      if has_table_privilege(v_role, v_sig, 'select, insert, update, delete, truncate') then raise exception '3505 §5(a): % can touch %', v_role, v_sig; end if;
+      if has_table_privilege(v_role, v_sig, 'select, insert, update, delete, truncate') then raise exception '3592 §5(a): % can touch %', v_role, v_sig; end if;
     end loop;
-    if has_function_privilege(v_role, 'public.hr_quest_claim(integer,text)', 'execute') <> (v_role = 'authenticated') then raise exception '3505 §5(a): % and the claim', v_role; end if;
+    if has_function_privilege(v_role, 'public.hr_quest_claim(integer,text)', 'execute') <> (v_role = 'authenticated') then raise exception '3592 §5(a): % and the claim', v_role; end if;
   end loop;
   perform public.hr_assert_grant_hygiene(true);
-  if exists (select 1 from public.hr_account_unmapped() u where u.tbl = 'account_quests') then raise exception '3505 §5(a): account_quests is off the account map'; end if;
+  if exists (select 1 from public.hr_account_unmapped() u where u.tbl = 'account_quests') then raise exception '3592 §5(a): account_quests is off the account map'; end if;
   begin
     insert into auth.users (id) values (c_u);
-    insert into public.hr_access_allowlist (user_id, note) values (c_u, '3505 probe') on conflict (user_id) do nothing;
+    insert into public.hr_access_allowlist (user_id, note) values (c_u, '3592 probe') on conflict (user_id) do nothing;
     perform set_config('request.jwt.claim.sub', c_u::text, true);
     perform set_config('request.jwt.claims', jsonb_build_object('sub', c_u, 'role', 'authenticated')::text, true);
     v := public.hr_create_character(0);
-    if coalesce(v->>'ok', '') <> 'true' then raise exception '3505 §5: hr_create_character refused: %', v->>'error'; end if;
+    if coalesce(v->>'ok', '') <> 'true' then raise exception '3592 §5: hr_create_character refused: %', v->>'error'; end if;
     -- (b)
     v := public.hr_quests_view(c_u, 0);
-    if v->'open'->0->>'id' is distinct from 'mill_cellar' or jsonb_array_length(v->'open') <> 1 or v->'open'->0->>'done' is distinct from 'false' then raise exception '3505 §5(b): the first quest reads %', v; end if;
-    if public.hr_quest_claim(0, 'mill_cellar')->>'error' is distinct from 'quest_unfinished' then raise exception '3505 §5(b): an unfinished quest paid'; end if;
-    if public.hr_quest_claim(0, 'hearth')->>'error' is distinct from 'quest_level' then raise exception '3505 §5(b): a quest paid before its Level'; end if;
-    if public.hr_quest_claim(0, 'no_such')->>'error' is distinct from 'unknown_quest' then raise exception '3505 §5(b): a quest that is none'; end if;
+    if v->'open'->0->>'id' is distinct from 'mill_cellar' or jsonb_array_length(v->'open') <> 1 or v->'open'->0->>'done' is distinct from 'false' then raise exception '3592 §5(b): the first quest reads %', v; end if;
+    if public.hr_quest_claim(0, 'mill_cellar')->>'error' is distinct from 'quest_unfinished' then raise exception '3592 §5(b): an unfinished quest paid'; end if;
+    if public.hr_quest_claim(0, 'hearth')->>'error' is distinct from 'quest_level' then raise exception '3592 §5(b): a quest paid before its Level'; end if;
+    if public.hr_quest_claim(0, 'no_such')->>'error' is distinct from 'unknown_quest' then raise exception '3592 §5(b): a quest that is none'; end if;
     -- (c) a hunt on record finishes the first
     insert into public.hunt_bests (user_id, slot, hunt_id, mode, xp_h, xp_session, balance_h, balance_session) values (c_u, 0, 'mill_cellar', 'party', 1, gen_random_uuid(), 0, gen_random_uuid());
     foreach v_sig in array array['the claim', 'the same press again'] loop
       v := public.hr_quest_claim(0, 'mill_cellar');
-      if coalesce(v->>'ok', '') <> 'true' or not coalesce(v->'quests'->'claimed' ? 'mill_cellar', false) then raise exception '3505 §5(c): %: %', v_sig, coalesce(v->>'error', (v->'quests')::text); end if;
+      if coalesce(v->>'ok', '') <> 'true' or not coalesce(v->'quests'->'claimed' ? 'mill_cellar', false) then raise exception '3592 §5(c): %: %', v_sig, coalesce(v->>'error', (v->'quests')::text); end if;
       select count(*) into v_n from public.player_ledger l where l.user_id = c_u and l.intent = 'quest_pay:mill_cellar';
       if v_n <> 2 or (select coalesce(sum(i.qty), 0) from public.player_inventory i where i.user_id = c_u and i.item_id in ('bronze_gauntlets', 'bronze_belt')) <> 2 then
-        raise exception '3505 §5(c): %: % journal rows', v_sig, v_n; end if;
+        raise exception '3592 §5(c): %: % journal rows', v_sig, v_n; end if;
     end loop;
     -- (d)
     insert into public.hr_quests (quest_id, ord, level, fact, arg, n) values ('zz_probe', 9999, 1, 'level', null, 1);
@@ -467,18 +467,18 @@ begin
     update public.player_state set bank_cap = (select greatest(1, count(*)) from public.player_inventory i where i.user_id = c_u and i.slot = 0) where user_id = c_u and slot = 0;
     v := public.hr_quest_claim(0, 'zz_probe');
     if coalesce(v->>'ok', '') <> 'true' or (select b.qty from public.account_bank b where b.user_id = c_u and b.item_id = 'dragon_bones') is distinct from 3 then
-      raise exception '3505 §5(d): a full bag: %', coalesce(v->>'error', 'not in Storage'); end if;
+      raise exception '3592 §5(d): a full bag: %', coalesce(v->>'error', 'not in Storage'); end if;
     select string_agg(q.quest_id, ',' order by q.ord) into v_sig from public.hr_quests q
      where q.fact not in ('level', 'cellar', 'trade') and public.hr_quest_fact(c_u, q.fact, q.arg, q.n, 5);
-    if v_sig is not null then raise exception '3505 §5(d): done on a new account: %', v_sig; end if;
+    if v_sig is not null then raise exception '3592 §5(d): done on a new account: %', v_sig; end if;
     -- (e)
     update public.account_kits set granted_at = (select s.value::timestamptz - interval '1 second' from public.hr_settings s where s.key = 'quests_from') where user_id = c_u and grant_key = 'account';
-    if public.hr_quests_view(c_u, 0) is not null or public.hr_quest_claim(0, 'sewer')->>'error' is distinct from 'unknown_quest' then raise exception '3505 §5(e): an older account has quests'; end if;
-    raise exception using errcode = 'HR505', message = '3505 complete - rolling back';
+    if public.hr_quests_view(c_u, 0) is not null or public.hr_quest_claim(0, 'sewer')->>'error' is distinct from 'unknown_quest' then raise exception '3592 §5(e): an older account has quests'; end if;
+    raise exception using errcode = 'HR505', message = '3592 complete - rolling back';
   exception when sqlstate 'HR505' then null;
   end;
   perform set_config('request.jwt.claim.sub', '', true);
   perform set_config('request.jwt.claims', '', true);
-  if exists (select 1 from auth.users where id = c_u) or exists (select 1 from public.hr_quests where quest_id = 'zz_probe') then raise exception '3505 §5: LEAKED a probe row'; end if;
-  raise notice '3505-account-quests: each quest judged by the server and paid once, a full bag to Storage, no older account in it; all green';
+  if exists (select 1 from auth.users where id = c_u) or exists (select 1 from public.hr_quests where quest_id = 'zz_probe') then raise exception '3592 §5: LEAKED a probe row'; end if;
+  raise notice '3592-account-quests: each quest judged by the server and paid once, a full bag to Storage, no older account in it; all green';
 end $chk$;

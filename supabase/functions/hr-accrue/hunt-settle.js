@@ -168,12 +168,11 @@ export function huntLive(inst, members, user, slot) {
       ...(members.some((m) => m.roundBonus) ? { round_bonus: Object.fromEntries(members.filter((m) => m.roundBonus).map((m) => [m.key, m.roundBonus])) } : {}) },
     seeds: liveSeeds(inst, from),
     members: members.map((m) => {
-      const self = String(m.user) === String(user) && Number(m.slot) === Number(slot);
-      /* THE VIEWER'S OWN member: its full engine input. EVERY OTHER member: only its frozen numbers
+      const own = String(m.user) === String(user), self = own && Number(m.slot) === Number(slot);
+      /* THE PLAYER'S OWN HEROES: their full engine input, so the browser foresees the Levels and skills each gains between two saves (a new
+         party was corrected at nearly every save of its first hunt: Levels 1 to 5 in two minutes). ANOTHER PLAYER'S: only its frozen numbers
          (src/core/member.js frozenOf; Tyler 2026-10-20: no skills, gear, perks, premium or bestiary). */
-      if (!self) {
-        return { key: m.key, seat: m.seat, unitId: m.unitId, self: false, frozen: row(m) };
-      }
+      if (!own) return { key: m.key, seat: m.seat, unitId: m.unitId, self, frozen: row(m) };
       return { key: m.key, seat: m.seat, unitId: m.unitId, self, huntSession: m.huntSession,
         skills: m.skills, levelXp: m.levelXp, xpFrac: m.xpFrac, hp: m.hp, gold: m.gold,
         equipment: m.equipment, buffs: m.buffs, perks: m.perks, hero: m.hero };

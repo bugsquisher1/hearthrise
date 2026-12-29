@@ -14,9 +14,9 @@
 //
 // The shown character is AccountSession.viewed, a view pointer: a switch remounts only the pane; it streams live and the others play
 // on the server (a plain read a minute, CharacterSession.setViewed). A reload signs back in from the stored session and reopens the
-// heroes this tab had open, the shown one shown (AccountSession.lastOpen; designer 10-30 #8: a hero picked once is never picked again
+// heroes this tab had open, the shown one shown (AccountSession.lastOpen; a hero picked once is never picked again
 // by hand), while the server still loads them; else the characters screen. A fresh tab reopens the heroes this device played last
-// (critic 2026-12-21 P2-11); a sign-in and a sign-out start at the list.
+// too; a sign-in and a sign-out start at the list.
 //
 // THE CLOSED GAME: the first 403 hr_closed (an account not on the allowlist) replaces everything with the closed notice
 // (closed-notice.js: the account id to pass on, and Check again).
@@ -27,14 +27,14 @@
 // A DEAD SESSION (a refused refresh, or a sign-out in another tab) closes every character and lands on sign-in with one plain line;
 // nothing is retried in the background.
 //
-// A LOGIN THE AUTH SERVER COULD NOT RENEW (audit 2026-12-17 client #1: no network at boot drew the sign-in form over a good login):
+// A LOGIN THE AUTH SERVER COULD NOT RENEW (no network at boot drew the sign-in form over a good login):
 // auth.unreachable() keeps it, so the page shows Reconnecting, asks again (retry.js: backed off, at once when back online, or when
 // supabase-js renews it itself, onChange 'refreshed') and goes on to the game with no password. A refused login is over: the sign-in
 // form. One still renewing after RECONNECT_SHOW_MS shows the same screen while it waits.
 //
 // ANOTHER ACCOUNT SIGNED IN ON THIS DEVICE (another tab; auth.js 'switched'): the page plays ONE account, so it reloads as the one the
 // device now holds. Until then its server link sends nothing (auth.tokensFor: its own login's token only), so no call or answer
-// crosses between accounts (Andy 2026-11-06).
+// crosses between accounts.
 // ════════════════════════════════════════════════════════════════════════
 
 import { SUPABASE_CONFIG, createSupabaseClient, authLockFor, captchaFor } from '../net/supabase-bootstrap.js';

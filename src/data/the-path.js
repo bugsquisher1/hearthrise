@@ -2,7 +2,7 @@
 // src/data/the-path.js — THE PATH: WHAT OPENS EVERY SYSTEM, AND WHEN THE GAME SAYS SO (GR-79; designer ruling D-1,
 // docs/design/overhaul/review/05-designer-rulings.md section 1.1, built as written by FB-5, 2026-11-21).
 //
-// One frozen row a line. The Town menu, the coach, What next, the end card, the return card and the Book read this table
+// One frozen row a line. The Places menu, the coach, What next, the end card, the return card and the Book read this table
 // and nothing else, so a new system costs one row. THE PATH ANNOUNCES, NEVER TAKES AWAY: a player who knows the game may open
 // anything the server allows; the Path only decides when the game says it (rule 6).
 //
@@ -15,7 +15,7 @@
 //   flag     REF: the export in the row's own system that says it is live (truthy). Missing or false: the row is off. null: always on.
 //            The lane that owns the system adds the export when it lands; no later lane edits this file
 //   scope    'account' (its card shows once for the account), 'hero', or 'way' (read for the hero's weapon; never counts for the guard)
-//   line     the words (Town menu, What next, end card, return card)
+//   line     the words (Places menu, What next, end card, return card)
 //   card     the coach card id, or null
 //
 // A REF names a file of src/data and an export: { file, export, id?, path? }. `id` picks a row of an array (by `id`) or a key of an

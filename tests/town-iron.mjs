@@ -15,6 +15,7 @@
 //   TI-4  Havora: a flame and a round ask with Cancel and the press by name before gold leaves; a donation asks with the amount typed, Cancel sends nothing, the yes sends that amount ONCE,
 //         and an amount over the purse or the day's limit can't be sent
 //   TI-10 the Tavern's owner stands over its counter with a name and one line; a press on her says the next, every line before one comes back, and sends nothing; no other tab shows her
+//   TI-12 seeds only another hero in town holds: the bare field and the seed's row say whose, and Move to Storage is that hero's one deposit (reviews 2026-12-28)
 //   TI-11 a townsperson the art build put on the set's second page is cut from that page in the town windows (2026-12-26: the set outgrew one sheet, and
 //         the Tavern's owner was about to be cut from the wrong one)
 //   TI-5  what the server doesn't send (who offered, who bought a round) is left out, never made up
@@ -419,10 +420,40 @@ async function liveFacts(open, fails) {
   await ctx.close();
 }
 
+/* reviews 2026-12-28: 0 seeds and "Nothing to Tend" for one hero, 8 seeds in another's bag */
+async function mateSeedsRule(open, shot, fails) {
+  let moved = false;
+  const { ctx, page, s, up } = await open({ viewport: SIZES[0], before: iron, names: { 0: 'Aldric', 1: 'Berta' }, mutateEnv: (e) => { e.account = Object.assign({}, e.account, { max_concurrent: 4 }); }, each: (e, slot) => {
+    account(e);
+    e.skill_inputs = { from: ['bag', 'storage'] }; e.farm_land.plots = []; e.farm_tend = { harvest: [], plant: [], water: [], empty: [], seeds: [], gold: 0, choices: [] };
+    e.inventory = slot === 1 && !moved ? { turnip_seed: 8 } : {};
+    e.bank = moved ? { turnip_seed: 8 } : {};
+  } });
+  if (!up || !(await show(page, 'farm'))) fails.push('TI-12 CONTROL: the Farm did not open');
+  else {
+    s.answer = { hr_bank_move_many: () => { moved = true; return { ok: true, count: 1 }; } };
+    const pan = () => page.$eval(w('farm') + '.ti-pan', (e) => e.innerText.replace(/\s+/g, ' ')), was = await pan();
+    await shot(page, 'town-iron-farm-mate');
+    if (!/Turnip Seed Held by Berta Move to Storage/i.test(was)) fails.push('TI-12 with 8 seeds in Berta\'s bag the field reads ' + JSON.stringify(was));
+    await page.click(w('farm') + '.ti-bed[data-plot="0"]');
+    await page.waitForTimeout(250);
+    const line = () => page.$eval(w('farm') + '.ti-line[data-crop="turnip"]', (e) => e.innerText.replace(/\s+/g, ' ')), row = await line();
+    if (!/Held by Berta Move to Storage/i.test(row)) fails.push('TI-12 the seed\'s row reads ' + JSON.stringify(row));
+    else {
+      await page.click(w('farm') + '.ti-line[data-crop="turnip"] [data-hs-act="seedfetch"]');
+      await wait(page, (q) => /Seeds Owned: 8/i.test(document.querySelector(q).innerText), w('farm') + '.ti-line[data-crop="turnip"]', 6000);
+      const sent = s.calls.filter((c) => c.name === 'hr_bank_move_many').map((c) => c.body || c.args || c), now = await line();
+      if (sent.length !== 1 || sent[0].p_slot !== 1) fails.push('TI-12 the press sent ' + JSON.stringify(sent) + ', want Berta\'s seeds to Storage, once');
+      if (!/Seeds Owned: 8\s*Plant/i.test(now)) fails.push('TI-12 with the seeds in Storage the row reads ' + JSON.stringify(now));
+    }
+  }
+  await ctx.close();
+}
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     if (runs('TI-1')) await looks(open, shot, fails);
     if (runs('TI-2')) { await farmRules(open, fails); await firstCropRule(open, fails); }
+    if (runs('TI-12')) await mateSeedsRule(open, shot, fails);
     if (runs('TI-3')) await houseRules(open, fails);
     if (runs('TI-9')) await heldRoomRule(open, shot, fails);
     if (runs('TI-4', 'TI-5')) await havoraRules(open, fails, runs);
@@ -469,6 +500,9 @@ async function trophyRules(open, shot, fails) {
   if (walls[1] !== walls[2]) fails.push('TI-7 CONTROL: two bare walls differ');
 }
 const MUTANTS = [
+  ['TI-12 a mate\'s seeds are not told', 'src/shell/windows/farm-iron.js', 'const mate = r.why || r.held ?', 'const mate = true ?'],
+  ['TI-12 this hero deposits what the mate holds', 'src/shell/windows/farm-body.js', "moveStorageMany(ctx.account, from, [item], 'deposit')", "moveStorageMany(ctx.account, cs, [item], 'deposit')"],
+  ['TI-12 an idle field says nothing of a mate\'s seeds', 'src/shell/windows/farm-iron.js', 'if (bare) pan +=', 'if (false) pan +='],
   ['TI-10 a press on the owner says nothing new', 'src/shell/windows/havora-iron.js', "if (action === 'owner') { said = (said + 1) % KEEPER_SAYS.length;", "if (action === 'owner') {"],
   ['TI-11 a townsperson on page 2 is cut from page 1', 'src/shell/windows/town-iron/strip.js', 'art.images[(row.page || 1) - 1]', 'art.images[0]'],
   ['TI-10 the owner stands over every tab', 'src/shell/windows/havora-iron.js', "!== tab, tab === 'round');", '!== tab, true);'],

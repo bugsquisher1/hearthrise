@@ -219,6 +219,7 @@ import { HEROES_TEXT } from '../src/data/text/heroes.js';
 import { HUD_TEXT } from '../src/data/text/hud.js';
 import { HUD as HUD_PT } from '../src/data/text/pt-BR/hud.js';
 import { HUD as HUD_PL } from '../src/data/text/pl-PL/hud.js';
+import { HEROES as HEROES_PLW } from '../src/data/text/pl-PL/heroes.js';
 import { COACH_TEXT } from '../src/data/text/coach.js';
 import { COACH as COACH_PT } from '../src/data/text/pt-BR/coach.js';
 import { COACH as COACH_PL } from '../src/data/text/pl-PL/coach.js';
@@ -2212,6 +2213,7 @@ const barPlanted = (page, p) => page.evaluate(() => { window.__barStill = ['', 0
   const q = (s) => document.querySelector('.ht-bar ' + s);
   const more = window.__barStill[2] % 20 >= 12 && window.__barStill[2] % 20 < 15 ? 'WW' : '';
   q('.ht-name').textContent = w.name + more; q('.ht-mark').textContent = w.mark + (w.mark && more);
+  if (w.leave) q('.is-leave').textContent = w.leave;
   if (w.task) { q('.ht-task').hidden = false; q('.ht-task').textContent = w.task; }
   if (w.floor) { q('.ht-tower').hidden = false; q('.ht-floor').textContent = w.floor; q('.ht-floor-left').textContent = w.left + more; }
   const e = document.querySelector('[data-hs-widget="hunt-topbar"]'), b = e.getBoundingClientRect(), box = e.parentElement.getBoundingClientRect();
@@ -2746,7 +2748,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
     const s = scripted(fixture, (env) => { if (prep) prep(env);
       if (!o.unpressed && (o.crew || 2) > 1 && env.hunt && !(env.client_state && env.client_state.hudLayout)) env.client_state = Object.assign({}, env.client_state, { hudLayout: { phone: { party: { folded: false } } } });
       if (!o.back && env.hunt && !env.hunt.ended && !(env.client_state && env.client_state.awaySeen)) env.client_state = Object.assign({}, env.client_state, { awaySeen: { s: env.hunt.session_id, at: Date.parse(env.now) - 60000, xp: env.state.level_xp } }); });
-    await stub(page, s, !!shots);
+    await stub(page, s, !!shots || o.fonts === true);   // `o.fonts`: the web font itself, where the words' own width is the rule
     if (o.route) await o.route(page);
     const up = await play(page, base, fixture === ALPHA, o.crew);
     await wait(page, () => !document.querySelector('.is-opening'), null, 6000);   // the World's first frame: until then the page is still opening (src/app/opening.js)
@@ -2938,6 +2940,9 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       if (!o.up) { fails.push('PH-11 [' + tag + '] the town did not mount'); await o.ctx.close(); continue; }
       await shot(o.page, 'strip-' + tag);
       await stripReach(o.page, tag, fails);
+      /* ...and with Polish's longer word: it takes its room from the tabs, and the first hero's glyph is never under it */
+      await o.page.evaluate((w) => { document.querySelector('.char-tool.is-all .char-tool-short').textContent = w; }, HEROES_PLW.strip_all_short);
+      await stripReach(o.page, tag + ' pl-PL', fails);
       await done(o, tag);
       /* In town the strip is short of room with the words in it, so it goes tight and .is-tight hides them too (app.css); a hunt takes the place
          off the strip and leaves them room, so there only the phone's own rule keeps them out. */
@@ -3023,6 +3028,24 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
         plant(); window.__holdBar = new MutationObserver(plant); window.__holdBar.observe(document.querySelector('.ht-bar'), { subtree: true, childList: true, characterData: true, attributes: true });
       }).then(() => o.page.waitForTimeout(400));
       await shot(o.page, (climb ? 'tower-bar-' : 'hunt-bar-words-') + tagOf(vp) + (alone ? '-alone' : ''));
+      await done(o, tag);
+    }
+    /* PH-37 IN POLISH, the party's panel folded as it starts (tutorial reviews 2026-12-28: at 667x375 "Drużyna" lay over the ground's name and its Risk) */
+    for (const vp of run('barwords') ? [PHONES[0], { width: 844, height: 390 }] : []) {
+      const tag = tagOf(vp) + ' pl-PL', o = await open(vp, HUNT, newHero, { settle: 1500, unpressed: true, fonts: true, route: (page) => page.addInitScript(() => localStorage.setItem('hr.lang', 'pl-PL@2')) });
+      if (!o.up) { fails.push('PH-37 [' + tag + '] the hunt did not mount'); await done(o, tag); continue; }
+      const still = await barPlanted(o.page, { name: 'Głogowy Labirynt', mark: 'Ryzyko Zwykłe · Głębia 1 z 20', leave: 'Opuść Polowanie (Wszyscy 4)' });
+      const f = await o.page.evaluate(() => { const bar = window.__r('.ht-bar'), party = window.__r('[data-hs-widget="party"]'), m = document.querySelector('.ht-bar .ht-mark'); m.textContent = 'Ryzyko Zwykłe · Głębia 1 z 20'; document.querySelector('.ht-bar .is-leave').textContent = 'Opuść Polowanie (Wszyscy 4)';
+        return { lang: document.documentElement.lang, folded: !!document.querySelector('.hs-widget.is-party.is-folded'), bar: [Math.round(bar.left), Math.round(bar.right), Math.round(bar.height)], party: [Math.round(party.left), Math.round(party.right)],
+          clear: !window.__cross(bar, party), tall: Object.fromEntries(Array.from(document.querySelectorAll('.ht-bar, .ht-bar > *, .ht-ground > *')).filter((e) => e.getClientRects().length).map((e) => [e.className, Math.round(e.getBoundingClientRect().height)])), mark: m.scrollWidth <= m.clientWidth + 1,
+          acts: Array.from(document.querySelectorAll('.ht-bar button:not([hidden])')).filter((b) => b.getClientRects().length).map((b) => window.__hits(b) && b.scrollWidth <= b.clientWidth + 1) }; });
+      if (!still || f.lang !== 'pl-PL' || !f.folded) fails.push('PH-37 [' + tag + '] CONTROL: not a still Polish bar beside a folded panel: ' + JSON.stringify([still, f]));
+      if (!f.clear || !f.mark || f.bar[2] > 64) fails.push('PH-37 [' + tag + '] the hunt bar runs under the Party panel, or its Risk and depth are cut: ' + JSON.stringify(f));
+      if (f.acts.length < 3 || f.acts.some((x) => x !== true)) fails.push('PH-37 [' + tag + '] the hunt bar loses a press: ' + JSON.stringify(f));
+      /* ...and each press in the language's own capitals ("Kliknij Znowu, Aby Wyjść", tutorial reviews 2026-12-28) */
+      const caps = await o.page.$$eval('.ht-bar .hh-tool', (l) => l.map((e) => getComputedStyle(e).textTransform));
+      if (caps.length < 3 || caps.some((x) => x !== 'none')) fails.push('PH-37 [' + tag + '] a press on the Polish bar takes English capitals: ' + caps);
+      await shot(o.page, 'hunt-bar-pl-' + tagOf(vp));
       await done(o, tag);
     }
     for (const vp of run('seats') ? [{ width: 844, height: 390 }, { width: 922, height: 423 }] : []) { // PH-38
@@ -3561,6 +3584,10 @@ const MUTANTS = [
   ['PH-9 the stamina panel is wider than a phone', 'src/styles/hunt.css', 'width: max-content; min-width: 280px; max-width: calc(100vw - 16px); box-sizing: border-box;', 'width: 900px;'],
   ['PH-10 the phone card hangs at the hunt bar\'s left end, over the hero', 'src/styles/shell.css', '  .hs-widget.is-hunt-topbar > .hs-pointer { left: auto; right: 0; }\n', ''],
   ['PH-10 the camera frames the fight under the card', 'src/shell/shell.js', "widgets.push({ anchor: phoneLook(doc) ? 'bc' : side(card), rect: rel(card) });", ';'],
+  ['PH-37 the Polish bar keeps only the English panel\'s room', 'src/styles/hunt.css', '.hs-widget.is-hunt-topbar { max-width: calc(100% - 156px); }', '.hs-widget.is-hunt-topbar { max-width: calc(100% - 132px); }'],
+  ['PH-37 the Polish bar takes English capitals', 'src/styles/hunt.css', '  :root:lang(en) .ht-bar .hh-tool { text-transform: capitalize; }', '  .ht-bar .hh-tool { text-transform: capitalize; }'],
+  ['PH-37 the Polish Leave Hunt stands on one line', 'src/styles/hunt.css', 'max-width: 132px; padding: 0 2px; white-space: normal; line-height: 1.1; text-wrap: balance;', ''],
+  ['PH-11 a longer word runs under the first hero (Polish)', 'src/styles/app.css', 'box-sizing: border-box; min-width: 58px; padding: 0; white-space: nowrap; }', 'box-sizing: border-box; width: 58px; padding: 0; white-space: nowrap; }'],
   ['PH-11 the tabs squash to a sliver', 'src/styles/app.css', '  @container char-strip (max-width: 150px) { .char-tabs { display: none; } }\n', '  .char-tab { min-width: 0; width: 12px; padding: 0; }\n'],
   ['PH-11 an account word stands in the strip again', 'src/app/character-strip.js', "<span class=\"char-badge char-all-badge\"></span></button></span>';", "<span class=\"char-badge char-all-badge\"></span></button><button type=\"button\" class=\"char-tool\" data-app=\"sign-out\">Sign Out</button></span>';"],
   ['PH-11 the sheet names no icons', 'src/shell/windows/characters.js', '    + iconListHtml(ctx)\n', ''],

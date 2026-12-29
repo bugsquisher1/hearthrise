@@ -554,7 +554,7 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc = 
     const all = action === 'rare-don-all', p = st.wear, left = all ? st.plans : () => (p ? [p] : []), first = left()[0];
     const given = (/** @type {any} */ g) => st.given.set(g.item, [...(st.given.get(g.item) || []), g.hero.slot]);
     /* worn, the next find that waits is picked (report-side.js lootPick) */
-    if (first && !st.pending) runIntent(foot, repaint, async () => { st.looked = true; const r = /** @type {any} */ (await wearAll(ctx, left, given)); if (r && r.ok) st.loot = null; return r; }, t('bag.equipping'), (r) => (r.full ? t('summary.don_full', { names: listWords(r.full) }) : ''), first.hero);
+    if (first && !st.pending) runIntent(foot, repaint, async () => { st.looked = true; const r = /** @type {any} */ (await wearAll(ctx, left, given, all ? st.rares : [])); if (r && r.ok) st.loot = null; return r; }, t('bag.equipping'), (r) => (r.full ? t('summary.don_full', { names: listWords(r.full) }) : ''), first.hero);
     return true;
   }
   if (action === 'rare-wear') {

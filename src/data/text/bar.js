@@ -9,7 +9,7 @@
 
 export const BAR_TEXT = Object.freeze({
   /* The Configure action window's tabs (a rune spell is a spell: Tyler 2026-11-08), and the loaded-ammo slot's name. */
-  tab_spells: 'Spells',
+  tab_spells: 'Abilities',
   tab_food: 'Food & Drink',
   tab_ammo: 'Ammo',
   loaded_ammo: 'Gear ammo',

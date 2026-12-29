@@ -605,7 +605,7 @@ const ARMS = {
     if (got.map((r) => r.h + ':' + r.pm).join() !== '4:1050,12:1050,20:1050') out.push('three rounds added ' + JSON.stringify(got));
     if (!got[0] || !got[0].from_now || got.some((r, i) => i && r.f !== got[i - 1].t)) out.push('the hours do not run end to end from the first press: ' + JSON.stringify(got));
     const after = X.HW.bonusRows(X.TI.parseSinks(await as(db, A, 'select public.hr_town_sinks_view(0)'))).map((r) => r.join(' ')).join(' | ');
-    if (after !== 'Party Damage +5% | Time Remaining 36:00h') out.push('after three rounds the window reads: ' + after);
+    if (after !== 'Party Damage +5% | Time Remaining 36h') out.push('after three rounds the window reads: ' + after);
     for (const role of ['anon', 'authenticated', 'service_role']) if (await one(db, "select has_table_privilege($1, 'public.account_round_hours', 'select, insert, update, delete')", [role])) out.push(role + ' reaches the bought hours');
     return out;
   },

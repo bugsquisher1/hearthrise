@@ -36,7 +36,7 @@ export const WIDGETS = {
   never_fires: ', nunca dispara',
   empty_press_to_set_a_spell_rune_or: 'Espaço vazio. Pressione para definir um feitiço, uma runa ou um item.',
   back_to_slot_1: 'Voltar ao espaço 1',
-  set: 'Definir {preset}',
+  set: 'Predef. {preset}',
   moving_it: 'Movendo…',
   swap_with: 'Trocar com {action}',
   card_copied: 'Cartão copiado',

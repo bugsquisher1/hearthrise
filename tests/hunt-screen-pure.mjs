@@ -37,7 +37,7 @@
 //   HS-4  THE ANALYZER IS THE SERVER'S: its totals, the Level's next-level eta (a maxed skill's 0 says nothing), the premium
 //         Training rows; no section shows no numbers; under 10 minutes no rate; premium is the server's flag, failing safe
 //   HS-5  BADGE DEFAULTS: the bleed count is off over regular monsters and on over bosses; every other float type on for both
-//   HS-7  the slot's hover says the server's setup in plain words ("When your HP is at most 50%."); the tabs are Spells | Food &
+//   HS-7  the slot's hover says the server's setup in plain words ("When your HP is at most 50%."); the tabs are Abilities | Food &
 //         drink | Ammo; Save sends ONE intent with the whole bar, the controls off until it answers; a refusal names its
 //         condition and keeps the draft
 //   HS-19 DROPS: a move, a swap and an insert (never past the first empty slot) are ONE intent each and move nothing before the
@@ -100,6 +100,9 @@ async function modulesOf(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
   return {
     HS: await imp('src/session/hunt-sections.js'),
+    F: await imp('src/render/format.js'),
+    L: { pt: { ...(await imp('src/data/text/pt-BR/bar.js')).BAR, set: (await imp('src/data/text/pt-BR/widgets.js')).WIDGETS.set, abilities: (await imp('src/data/text/pt-BR/ironhud.js')).IRONHUD.abilities, preset: (await imp('src/data/text/pt-BR/data/server-words.js')).SERVER_WORDS['Preset #'] },
+      pl: { ...(await imp('src/data/text/pl-PL/bar.js')).BAR, set: (await imp('src/data/text/pl-PL/widgets.js')).WIDGETS.set, abilities: (await imp('src/data/text/pl-PL/ironhud.js')).IRONHUD.abilities, preset: (await imp('src/data/text/pl-PL/data/server-words.js')).SERVER_WORDS['Preset #'] } },
     IS: await imp('src/session/item-sections.js'),
     CSX: await imp('src/session/character-sections.js'),
     CS: await imp('src/session/character-session.js'),
@@ -245,7 +248,14 @@ async function pure(base) {
     const tip = hoverOf(M, characterOf(FIXTURE), 2).map((l) => l.text).join(' ');
     if (!/When your HP is at most 50%/.test(tip)) fails.push('HS-7 the slot tooltip did not show the server’s setup in plain words: ' + tip);
     const tabs = M.AF.TABS.map(([, label]) => label).join('|');
-    if (tabs !== 'Spells|Food & Drink|Ammo') fails.push('HS-7 the tabs read ' + M.AF.TABS.map(([, l]) => l).join(' | '));
+    if (tabs !== 'Abilities|Food & Drink|Ammo') fails.push('HS-7 the tabs read ' + M.AF.TABS.map(([, l]) => l).join(' | '));
+    /* a club fighter's skills are Abilities in every language, and a phone's fight panel has about 60 px for a loadout nobody named (play review 2026-12-29) */
+    for (const [lang, w] of Object.entries(M.L)) {
+      if (w.tab_spells !== w.abilities) fails.push('HS-7 ' + lang + ': the tab reads ' + w.tab_spells + ', the action bar says ' + w.abilities);
+      for (const n of [w.set, w.preset]) if (n.split(' ')[0].length > 9) fails.push('HS-7 ' + lang + ': ' + n + ' breaks inside a word on a phone');
+    }
+    const day = M.F.hoursWords(12 * 3600000);
+    if (day !== '12h') fails.push('HS-7 twelve hours of stamina read ' + day);
     const cs0 = characterOf(FIXTURE), s0 = M.HS.settingsOf(cs0);
     const ctx = { store: s0.store, bag: M.IS.carriedOf(cs0), role: s0.role, discipline: s0.discipline, skills: M.IS.skillsOf(cs0), set: s0 };
     const onFood = M.AT.tableOf('food', ctx).runs.map((r) => r.kind), onAmmo = M.AT.tableOf('ammo', ctx).runs.map((r) => r.kind);
@@ -542,6 +552,8 @@ async function pure(base) {
 /* The 21 mutants of tests/hunt-screen.mjs planted in modules with no DOM, moved here verbatim (lane/c-rules-in-node 2026-11-20).
    Each one's page rule (tests/hunt-screen.mutant-rules.json) is the rule that catches it here. */
 const MUTANTS = [
+  ['a phone breaks the loadout name inside a word (HS-7)', 'src/data/text/pt-BR/data/server-words.js', "'Preset #': 'Predef. #'", "'Preset #': 'Predefinição #'"],
+  ['the abilities tab says spells in Portuguese (HS-7)', 'src/data/text/pt-BR/bar.js', "tab_spells: 'Habilidades'", "tab_spells: 'Feitiços'"],
   ['a melee weapon\'s Distance steps up to 8 (HS-34)', 'src/shell/prep-draft.js', 'const at = heldDistance(role, d.distance), to = Math.max(HERO_DISTANCE.min, Math.min(maxDistance(role), at + by));', 'const at = d.distance, to = Math.max(HERO_DISTANCE.min, Math.min(HERO_DISTANCE.max, at + by));'],
   ['Chase off says a melee hero backs away at a Bow\'s Distance (HS-34)', 'src/shell/widgets/fight-tips.js', 'heldDistance(s.role, s.distance) > 1', 's.distance > 1'],
   ['the analyzer\'s button is named Hunt details again (HS-4)', 'src/data/text/hud.js', "top_details_word: 'Analyzer'", "top_details_word: 'Details'"],

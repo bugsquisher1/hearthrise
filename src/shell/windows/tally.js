@@ -234,7 +234,7 @@ export function renderTally(ctx) {
     + '<p class="ht-board-why"><span></span><button type="button" class="hh-tool is-link" data-hs-act="to-weight" hidden></button></p>'
     /* THE TASKS FAR ABOVE THE HERO WAIT BEHIND ONE LINE, as the far grounds do on the Hunts page (Tyler 2026-12-19: locked things don't fill the
        list; five rows in a row read "Far above your Level") */
-    + '<p class="hh-empty ht-wait"></p><ul class="ht-list"></ul>' + moreHtml('<ul class="ht-list ht-far"></ul>', 'ht-far-more', '') + '<p class="ht-board-once"></p>' + (iron ? '' : pick)
+    + '<p class="ht-board-once"></p><p class="hh-empty ht-wait"></p><ul class="ht-list"></ul>' + moreHtml('<ul class="ht-list ht-far"></ul>', 'ht-far-more', '') + (iron ? '' : pick)
     /* DETAILS (../more.js). IN A PARTY (1177-tally-party.sql): the leader's takes taken for this hero, a server column (it works with the browser closed).
        WHAT SHE PAID (Tyler 2026-12-07: four Rat King tallies paid and nothing said so): the server's pays of the last day, a task a row */
     + moreHtml('<label class="ht-keep ht-follow"><input type="checkbox" data-hs-act="follow"><span></span></label>'
@@ -284,8 +284,14 @@ export function partyPayOf(task, goldEach, tallies, open = false) {
   const count = tallies.filter((x) => !!x && (x.held.some((h) => h.task === task) || (open && x.held.length < x.heldMax))).length;
   return count > 1 ? { count, gold: count * goldEach } : null;
 }
+/** Her pick in words, said as the first finished task's alone where another held task offers the same piece (`once`, sharedPieces: tutorial play
+    2026-12-28, three held tasks each read "and Bronze Platelegs" and the first took them). Pure. */
+export function pickOnce(pick, once) {
+  const words = pick ? pickWords(pick, itemNameFor) : '';
+  return pick && pick.kind === 'piece' && once && once.has(pick.item) ? t('tally.pick_once', { pick: words }) : words;
+}
 const partyWords = (pay) => (pay ? t('tally.get_party', { count: pay.count, gold: gold(pay.gold), n: whole(pay.count) }) : '');
-const getWords = (offer) => (offer ? t(offer.cache ? 'tally.get_cache' : 'tally.get', { gold: gold(offer.gold), pick: offer.pick ? pickWords(offer.pick, itemNameFor) : '', cache: offer.cache ? cacheWords(offer.cache) : '' }) : '');
+const getWords = (offer, once) => (offer ? t(offer.cache ? 'tally.get_cache' : 'tally.get', { gold: gold(offer.gold), pick: pickOnce(offer.pick, once), cache: offer.cache ? cacheWords(offer.cache) : '' }) : '');
 
 function patchEntry(li, h, st) {
   const tally = st.tally;
@@ -299,7 +305,7 @@ function patchEntry(li, h, st) {
   patchPocket(li.querySelector('.ht-pocket'), offer && offer.pick, st);
   patchFace(li, h.monster, st);
   const next = !h.done ? '' : cappedOf(tally) ? t('tally.done_tomorrow') : h.wait === 'bag_full' ? t('tally.done_bag') : st.hunting ? t('tally.done_hunting') : t('tally.done_town');
-  text(li.querySelector('.ht-get'), [next, [getWords(offer), partyWords(offer && partyPayOf(h.task, offer.gold, st.tallies))].filter(Boolean).join('. ')].filter(Boolean).join(' '));
+  text(li.querySelector('.ht-get'), [next, [getWords(offer, st.sharedHeld), partyWords(offer && partyPayOf(h.task, offer.gold, st.tallies))].filter(Boolean).join('. ')].filter(Boolean).join(' '));
   const here = st.hunting && countsIn(h, st.huntId);
   patchParts(li.querySelector('.ht-where'), here ? [t('tally.counting_here', { ground: huntName(st.huntId) })] : st.hunting ? [groundLink(h.hunt), SEP_PART, t('tally.not_here')] : [groundLink(h.hunt)]);
   const keep = li.querySelector('[data-hs-act="keep"]');
@@ -394,7 +400,7 @@ renderTally.patch = function patchTally(body, ctx) {
   const suggest = tally && !tally.weight ? suggestedWeight(equipmentOf(cs), (settingsOf(cs) || {}).role) : null;
   const nowMs = serverNowOf(cs) ?? Date.now();
   const lv = levelOf(cs), crew = partyOf(cs);
-  const st = { tally, sc, doc: ctx.doc, glyphs: ctx.glyphs, hunting, huntId: hunting ? h.huntId : null, board, shared: sharedPieces(board), suggest, level: lv ? lv.level : null, party: !!crew && crew.members.length > 1,
+  const st = { tally, sc, doc: ctx.doc, glyphs: ctx.glyphs, hunting, huntId: hunting ? h.huntId : null, board, sharedHeld: sharedPieces(board.filter((r) => r.held)), suggest, level: lv ? lv.level : null, party: !!crew && crew.members.length > 1,
     /* a hunt holds every Take only while the server's daily board is off (1555-tally-daily-board.sql) */
     /* the player's own heroes of this hero's party, each with its own section */
     tallies: ownSeats(ctx, cs).map(tallyOf),
@@ -444,8 +450,8 @@ renderTally.patch = function patchTally(body, ctx) {
   const farMore = root.querySelector('.ht-far-more');
   showMore(farMore, far.length > 0);
   text(farMore.querySelector('summary'), far.length ? t('tally.far_more', { count: far.length, level: Math.min(...far.map((r) => r.bandMin)) }) : '');
-  /* she gives a piece once: said ONCE under her board when two tasks show the same piece (the gate 11-13: it sat under 5 of 6 rows) */
-  text(root.querySelector('.ht-board-once'), onceWords(st.shared));
+  /* she gives a piece once: said ONCE over her board's rows when two tasks in sight show the same piece (the gate 11-13: it sat under 5 of 6 rows) */
+  text(root.querySelector('.ht-board-once'), onceWords(sharedPieces(near.concat(board.filter((r) => r.held)))));
   cls(root.querySelector('.ht-wait'), 'is-on', !sc.board);
   text(root.querySelector('.ht-wait'), sc.board ? '' : t('tally.board_loading'));
   patchPick(root, st);

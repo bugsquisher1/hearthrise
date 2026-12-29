@@ -2,7 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tests/path-reveal.mjs — THE PATH DECIDES WHICH WINDOWS THE TOP BAR SHOWS (lane/ux-reveal; 02-architecture.md 8b.2 item 2, 8b.6 lane 3).
 //
-//   PR-1  a Level 1 hero who has never hunted sees Hunts, Inventory, Character, Book, Friends and the Town menu's Shop and Tamsin's
+//   PR-1  a Level 1 hero who has never hunted sees Hunts, Inventory, Character, Book, Friends and the Places menu's Shop and Tamsin's
 //         tally, and not Work, Storage, Market, Farm, House, Party or Clan (Friends from the start: fit bar C7)
 //   PR-2  each step opens exactly its windows: the first hunt's end and Level 5 give Storage, Level 5 the Market (the Weighhouse,
 //         market release 1: hunt-tutorial.js WEIGHHOUSE_LEVEL), a party gives Party, Clan and Work (the first meal is cooked before The Sewer, 2026-12-25), Level 6 Farm and House.

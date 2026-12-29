@@ -3,9 +3,8 @@
 //
 // The live engine (./live-engine.js) keeps one record a swing: the viewer's Level XP gained since its start point (its member's own
 // count) and each monster kind the viewer stood in the world for the kill of, with its share (1 / the heroes there: coin and drops
-// are split so), and its COIN share: the share times the swing's coin multiple (`coinPm` / 1000, the Danger scale's dial, the one
-// src/core/hunt-rewards.js payKill pays by; 1 off the scale), so the gold line rises at the server's pace and does not step up at each
-// save on a scale ground (lane/arch-pass). src/shell/hud-predict.js reads what was played after the saved point of the envelope the character holds, so the
+// are split so), and its COIN: the least the kill can pay (leastCoin) at the swing's coin multiple (`coinPm` / 1000, the Danger scale's dial, the one
+// src/core/hunt-rewards.js payKill pays by; 1 off the scale), so the gold line rises between saves and a save only ever adds to it. src/shell/hud-predict.js reads what was played after the saved point of the envelope the character holds, so the
 // HUD rises between saves (the flush, supabase/functions/hr-accrue/hunt-settle.js). Nothing here is spent, credited or owned.
 // WHAT STANDS BETWEEN SAVES TOO (QA pass 11 B: the canvas cast and ate while mana and food stood as last saved, up to 90 s): each record also
 // keeps every hero's mana, shield and flags as the swing left them, what moved mana inside the swing and when, and the viewer's own supplies
@@ -56,7 +55,7 @@ export function viewerCoinPm(s) {
 }
 
 /* THE PARTY'S PART of a record (the Hunt Analyzer's Party press stood on the last save, 0 kills for 80 s, while the hero's rose; hunting review 2026-12-23
-   H32): `lx`, every hero's Level XP (paidMates), their supplies summed, and the whole coin of each kill (at the viewer's own multiple: the heroes of a
+   H32): `lx`, every hero's Level XP (paidMates), their supplies summed, and the whole least coin of each kill (at the viewer's own multiple: the heroes of a
    party hunt at like Levels). */
 function crewOf(s, coin, lx) {
   const out = { lx, coin, used: {}, bought: {} };
@@ -76,6 +75,10 @@ function paidMates(events, unit, mine) {
   return own > 0 && !(mine > 0) ? 0 : mates;
 }
 
+/* THE LEAST A KILL OF `kind` CAN PAY THE PARTY, whole coin (payKill rolls the row's range, times the swing's multiple `k`, rounded). The average ran ahead of
+   a run of low rolls and of the rounding, so the save took coin back: Gold Collected fell from 745 to 694 (reviewers, 2026-12-28). The save adds the rest. */
+const leastCoin = (kind, k) => { const gp = (MONSTERS[kind] || {}).gp; return Array.isArray(gp) ? Math.floor((Number(gp[0]) || 0) * k + 1e-9) : 0; };
+
 /** After one swing of the prediction `s` (the engine's state, its `gains` ledger) whose simulation answered `sim`: append its record.
     `coinPm`: the swing's coin multiple in permille (the scale's dial); anything not a number reads 1000 (off the scale). */
 export function noteGains(s, sim, monsters, coinPm) {
@@ -92,8 +95,9 @@ export function noteGains(s, sim, monsters, coinPm) {
       if (kills === last.kills) { kills = { ...kills }; share = { ...share }; coin = { ...coin }; whole = { ...whole }; }
       kills[row[0]] = (kills[row[0]] || 0) + 1;
       share[row[0]] = (share[row[0]] || 0) + 1 / heroes;
-      coin[row[0]] = (coin[row[0]] || 0) + k / heroes;
-      whole[row[0]] = (whole[row[0]] || 0) + k;
+      const least = leastCoin(row[0], k);
+      coin[row[0]] = (coin[row[0]] || 0) + least / heroes;
+      whole[row[0]] = (whole[row[0]] || 0) + least;
     }
   }
   const tally = (me && me.member && me.member.hs && me.member.hs.tally) || {};
@@ -159,17 +163,14 @@ function playedAt(ledger, base, t) {
   return { heroes, used, bought, supplied: (/** @type {any} */ hero, /** @type {(id: string) => (number | null)} */ price) => suppliedHero(hero, { used, bought }, price) };
 }
 
-/** The prediction's gains `g` (live-engine.js gainsSince) as HUD figures: { levelXp, kills, kinds (by monster), gold }, and the party's (`crew`). A kind's coin is its average roll times `coin`
-    (1 / the heroes there a kill, times each swing's coin multiple, the Danger scale's dial). No loot (../shell/hud-predict.js). Pure. */
+/** The prediction's gains `g` (live-engine.js gainsSince) as HUD figures: { levelXp, kills, kinds (by monster), gold }, and the party's (`crew`). `coin` is the least its kills can have paid
+    (leastCoin, the hero's part of it), so a save never takes gold back. No loot (../shell/hud-predict.js). Pure. */
 export function gainsFigures(g) {
   if (!g) return null;
   let kills = 0, gold = 0;
   for (const n of Object.values(g.kills || {})) kills += n;
-  for (const [kind, x] of Object.entries(g.coin || g.share || {})) {
-    const gp = (MONSTERS[kind] || {}).gp;
-    if (Array.isArray(gp)) gold += x * (Number(gp[0]) + Number(gp[1])) / 2;
-  }
-  const f = { levelXp: Math.max(0, Math.floor(g.lx || 0)), kills, kinds: g.kills || {}, gold: Math.floor(gold) };
+  for (const [kind, x] of Object.entries(g.coin || g.share || {})) gold += g.coin ? x : x * leastCoin(kind, 1);
+  const f = { levelXp: Math.max(0, Math.floor(g.lx || 0)), kills, kinds: g.kills || {}, gold: Math.floor(gold + 1e-9) };
   return Object.assign(f, { crew: g.crew ? gainsFigures({ lx: g.crew.lx, kills: g.kills, coin: g.crew.coin }) : null, gained: (/** @type {any} */ hero) => gainedHero(hero, f), ring: (/** @type {any} */ v) => ringWith(v, f) });
 }
 

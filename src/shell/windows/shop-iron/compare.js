@@ -50,6 +50,7 @@ function fitFrom(r, id) {
   if (gain) fit.diffs.push({ text: t('details.gain_trait', { count: gain }), up: true, traits: gains });
   if (lost.length) fit.diffs.push({ text: t('stall.lost', { traits: [traits, lost.some((x) => x.signature) ? t('item.rarity_signature') : ''].filter(Boolean).join(' · ') }), up: false, traits: lost });
   if (r.freed) fit.diffs.push({ text: t('details.offhand_empty'), up: false });
+  if (r.otherArm && r.verdict === 'tradeoff') fit.diffs.push({ text: t('details.why_weapon'), up: false });
   return fit;
 }
 

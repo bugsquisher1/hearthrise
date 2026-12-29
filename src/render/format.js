@@ -86,14 +86,7 @@ export function clock(ms) {
   return p(Math.floor(s / 3600)) + ':' + p(Math.floor(s / 60) % 60) + ':' + p(s % 60);
 }
 
-/** 7:43h from ms (the stamina readout). */
-export function hoursMinutes(ms) {
-  if (!ok(ms) || ms < 0) return DASH;
-  const m = Math.floor(ms / 60000);
-  return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + 'h';
-}
-
-/** "4h", "1h 30m", "45m" from ms (how long a stamina refill restores, how much is left). */
+/** "4h", "1h 30m", "45m" from ms (stamina, what a refill restores, how much is left). */
 export function hoursWords(ms) {
   if (!ok(ms) || ms < 0) return DASH;
   const m = Math.floor(ms / 60000);

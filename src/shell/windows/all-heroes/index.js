@@ -12,7 +12,7 @@ import '../../../data/text/late/allheroes.js';
 import '../../../data/text/late/chests.js';
 import '../../../data/text/late/gear.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
-import { gold, whole } from '../../../render/format.js';
+import { gold, listWords, whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
 import { goldOf } from '../../../session/item-sections.js';
@@ -21,7 +21,8 @@ import { breakPiece, givePiece, lockPieces } from '../../../session/piece-intent
 import { lockItems } from '../../../session/storage-intents.js';
 import { breakParts } from '../../../core/break-down.js';
 import { equipUpgrades } from '../../widgets/upgrade-line.js';
-import { runIntent, withStored } from '../../intent-words.js';
+import { acrossCount, equipAcross } from '../../equip-across.js';
+import { refusalWords, runIntent, withStored } from '../../intent-words.js';
 import { itemName } from '../../widgets/bits.js';
 import { nameWithTraits } from '../../piece-words.js';
 import { showTip, hideTip } from '../item-tip.js';
@@ -87,9 +88,10 @@ renderAllHeroes.patch = function patchAllHeroes(body, ctx) {
   text(view, t('gear.view'));
   /* Equip Upgrades for every hero at once, on the tabs that show each hero's own */
   const every = root.querySelector('.ah-equip-all'), ready = sc.tab === 'all' || sc.tab === 'gear' ? planned(ctx) : [];
-  prop(every, 'hidden', ready.length < 2);
+  const across = heroes.length > 1 && (sc.tab === 'all' || sc.tab === 'gear') ? acrossCount(ctx) : 0;
+  prop(every, 'hidden', ready.length < 2 && !across);
   prop(every, 'disabled', !!sc.pending);
-  text(every, t('allheroes.equip_every_n', { n: whole(ready.reduce((sum, r) => sum + r.plan.picks.length, 0)) }));
+  text(every, t('allheroes.equip_every_n', { n: whole(ready.reduce((sum, r) => sum + r.plan.picks.length, across)) }));
   text(root.querySelector('.ah-msg'), sc.msg || '');
   attr(root.querySelector('.ah-msg'), 'title', sc.msg || null);
   prop(root.querySelector('.ah-undo'), 'hidden', !sc.undo || sc.pending);
@@ -136,19 +138,30 @@ function pressCell(root, sc, ev, el) {
 const planned = (ctx) => heroesOf(ctx).map((cs) => ({ cs, plan: upgradesFor(ctx, cs) })).filter((r) => r.plan && r.plan.picks.length);
 
 /* EQUIP ALL: each hero's Equip Upgrades in turn, its plan read again when its turn comes, since two heroes can want the same Rare. A hero the server
-   refuses is named with the reason, and the others are still dressed */
+   refuses is named with the reason, and the others are still dressed. Then what lies with another hero or in Storage (../../equip-across.js) */
 async function equipEvery(ctx, sc, repaint) {
   if (sc.pending) return;
   sc.undo = null;
   let done = 0;
+  let later = 0;
   const more = new Set();   // what each answer adds: a refusal with its hero's name, pieces a hunt puts on later, what a full bag sent to Storage
   for (const { cs } of planned(ctx)) {
     const plan = upgradesFor(ctx, cs);
     if (!plan || !plan.picks.length) continue;
     const r = await equipUpgrades(cs, sc, repaint, plan, ctx.account);
     if (!r.ok) { if (sc.msg) more.add(heroName(cs) + ': ' + sc.msg); continue; }
-    if (huntGear(cs)) more.add(heroName(cs) + ': ' + t('bag.hunt_goes_on')); else done += plan.picks.length;
+    if (huntGear(cs)) later += plan.picks.length; else done += plan.picks.length;
     if (r.storedLine) more.add(r.storedLine);
+  }
+  if (later) more.add(t('away.needs_equipped', { count: later }));
+  if (acrossCount(ctx)) {
+    Object.assign(sc, { pending: true, msg: t('widgets.putting_it_on') });
+    repaint();
+    const r = await equipAcross(ctx).catch(() => ({ on: 0, full: [], stop: { error: 'network' } }));
+    sc.pending = false;
+    done += r.on;
+    if (r.full.length) more.add(t('summary.don_full', { names: listWords(r.full) }));
+    if (r.stop) more.add(refusalWords(r.stop.error));
   }
   sc.msg = [done ? t(done === 1 ? 'widgets.equipped_1_piece' : 'widgets.put_on_pieces', { n: whole(done) }) : '', ...more].filter(Boolean).join(' ');
   repaint();

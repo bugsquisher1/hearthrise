@@ -282,7 +282,7 @@ async function checks() {
     {
       const s = world({ training: null });
       const { ctx, page } = await open(s);
-      /* its line in the bar's Town menu (tests/_bar.mjs), and anything else in the page that would open it */
+      /* its line in the bar's Places menu (tests/_bar.mjs), and anything else in the page that would open it */
       if ((await menuLines(page, groupOf('training'))).includes('training') || await page.evaluate(() => !!document.querySelector('[data-hs-open="training"]'))) fails.push('TR-1 a Training line shows with no `training` section');
       await ctx.close();
     }

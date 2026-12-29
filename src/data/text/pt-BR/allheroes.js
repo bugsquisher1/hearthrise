@@ -33,7 +33,7 @@ export const ALLHEROES = {
   rares_note: 'Qualquer herói pode equipar',
   rares_none: 'Nenhum Raro',
   storage_none: 'Depósito Vazio',
-  sealed: { one: 'Ver {count} Selo', other: 'Ver {count} Selos' },
+  sealed: { one: 'Ver {count} Lacre', other: 'Ver {count} Lacres' },
   hint_head: 'Detalhes do Item',
   hint_pick: 'Selecione um item para comparar em todos os heróis.',
   hint_drag: 'Arraste itens entre os heróis e o Depósito.',

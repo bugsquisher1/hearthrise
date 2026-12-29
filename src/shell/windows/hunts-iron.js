@@ -80,14 +80,15 @@ export function ledgerLines(list, level, rec) {
   return at < 0 ? lines : [...lines.slice(0, at), ABOVE, ...lines.slice(at)];
 }
 
-/* one ground's tooltip: how it suits the party, and the hero's own record there */
+/* one ground's tooltip: how it suits the party, and the hero's own record there, with what a record counts (a weekend's bonus XP is left out, so it reads
+   under the Hunt Report's own XP/h) */
 function groundTip(ctx, r, v) {
   const f = depthFacts(ctx.character, r.hunt, { level: v.level, party: v.party, bests: v.bests }), fit = fitWords(r, v.low), own = regionOf(r.hunt);
   const facts = f ? [['depth.best_xp', f.xpH && whole(f.xpH)], ['depth.best_profit', f.profitH && gold(f.profitH)], ['depth.last', f.last && ofDepths(f.last)], ['depth.deep', f.deep && ofDepths(f.deep)]].filter((x) => x[1]) : [];
   /* what the ground is great for, and what the pick was read from: this company's own records, or the server's estimate */
   const by = paysTip(r.hunt) + (r.rec ? tipRow(t('hunts.tag_right_level'), t(v.rec.proven && v.rec.proven.hunt === r.hunt ? 'depth.rec_own' : 'depth.rec_guess')) : '');
   return tipCard(r.name, [t('hunts.band_short', { lo: r.band[0], hi: r.band[1] }), fitSay(fit), own && t('hunts.region_' + own)].filter(Boolean).join(' · '),
-    by + (facts.length ? facts.map(([k, x]) => tipRow(t(k), x)).join('') : tipLine(t('depth.no_records'))));
+    by + (facts.length ? facts.map(([k, x]) => tipRow(t(k), x)).join('') + tipLine(t('depth.qualifying_1')) : tipLine(t('depth.no_records'))));
 }
 const TIPS = new WeakMap();   // a ground's line -> what its tooltip reads
 

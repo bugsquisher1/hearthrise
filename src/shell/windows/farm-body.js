@@ -42,6 +42,7 @@
 import { farmLandOf, readyInMs } from '../../session/farm-sections.js';
 import { plantCrop, waterPlot, harvestPlot, clearPlot, upgradePlot } from '../../session/farm-intents.js';
 import { tendField } from '../../session/farm-tend.js';
+import { moveStorageMany } from '../../session/storage-intents.js';
 import { tendHtml, patchTend, tendPress, tendLine, cropMakes } from './farm-tend.js';
 import { bagOf, goldOf, shopOf, heldOf, drawsOnStorage } from '../../session/item-sections.js';
 import { tradeLevelOf } from '../../session/trade-sections.js';
@@ -376,6 +377,12 @@ renderFarm.act = function actFarm(ctx, body, action, ev, el) {
       sc.pick = nextEmpty(cs, ctx, -1);
       return t('farm.planted_many', { crop: cropName(crop), count: r.n }) + (r.stop ? '. ' + t('farm.planted_stopped', { n: r.at + 1, why: farmWords(r.stop) }) : '');
     });
+    return true;
+  }
+  /* a mate's seeds, into Storage by that hero's own deposit; then this hero's record is read, so what it can plant is counted anew */
+  if (action === 'seedfetch') {
+    const from = (ctx.peers ? ctx.peers() : []).find((o) => String(o.slot) === el.getAttribute('data-slot')), item = el.getAttribute('data-item');
+    if (from && item) run(sc, repaint, async () => { const r = await moveStorageMany(ctx.account, from, [item], 'deposit'); if (r.ok) await cs.resync(); return r; }, t('work.job_fetching'), () => t('work.job_fetched'));
     return true;
   }
   if (action === 'tend') {

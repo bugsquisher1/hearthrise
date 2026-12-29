@@ -4,6 +4,7 @@ export const MORE_WORDS = {
   'Level': 'Nível',
   'Hunting': 'Caça',
   'Town': 'Cidade',
+  'Places': 'Locais',
   'Level comes from the creatures a hero defeats in hunts.': 'O Nível vem das criaturas que um herói derrota nas caçadas.',
   'No entries yet': 'Nenhum registro ainda',
   'Defeat creatures in a hunt to earn Level and a place here.': 'Derrote criaturas em uma caçada para ganhar Nível e um lugar aqui.',

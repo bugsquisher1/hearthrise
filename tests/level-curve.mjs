@@ -110,7 +110,10 @@ const C7_AT_DEPTH = 1.4;
    Cobalt Delvings at 142 read 0.75 then; stronger Tempering (v0.3.56) brings it to 0.91, inside the band every ground is held to, so it has no cell here any more.
    The same ruling, the other way: stronger Tempering and those packs together read 1.83 (1.85 over 8 seeds) at Muster Barrows, Level 60, and 1.86 at The Slake, Level 57, over the band's 1.83
    and 1.85, 1.81 and 1.77 before the packs. Real parties on Bold at Depth 25 earn 2 to 7% more Level XP on the two than on v0.3.56. The two are red past 1.87 and 1.88. */
-const C7_RULED = { ash_gardens: { 95: 0.91, 99: 0.86 }, muster_barrows: { 60: 1.56, 70: 1.79 }, the_slake: { 57: 1.57 } };
+/* RULED BY TYLER (2026-12-29, 18:21Z, by card: "Keep the tougher early fights, even though new parties level about 10% slower there?" "Yes, keep them tough"): monsters on the first three
+   grounds hit harder from Depth 5 (danger.js EARLY_BLOWS), so a four holds less deep and is paid less. With no such blows the same cells read 1.15, 1.17, 1.27, 1.26 and 1.29. A new account
+   still reaches Level 16 in its first night. Each cell is judged, in the same band, round what it read at the ruling, so a further loss is red. */
+const C7_RULED = { millrace_sewer: { 7: 0.90, 9: 0.95 }, meadowbrook_thicket: { 10: 1.10, 14: 1.04 }, wickstead: { 13: 1.11 }, ash_gardens: { 95: 0.91, 99: 0.86 }, muster_barrows: { 60: 1.56, 70: 1.79 }, the_slake: { 57: 1.57 } };
 /* A HUNT OF ROOMS HAS NO HELD DEPTH (`rooms`, src/data/hunt-grounds.js: the Mill Cellar since The First Adventure, 2026-12-25): its five rooms are cleared once and
    its boss ends the hunt, so nobody stands there at a depth for hours, which is all this claim measures. Its pace is a first hour's, and tests/early-pace.mjs holds
    that: Level 5 in 0.05 to 0.085 h, no Level cheaper than the one before. */

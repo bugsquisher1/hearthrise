@@ -71,6 +71,8 @@ declare
     'account_kits', 'account_coach',
     /* the quests an account was paid for (3592-account-quests.sql): a wiped account starts as new, so its quests do too */
     'account_quests',
+    /* the Collection's finds (3620-collection.sql): what a wiped account found is gone with its heroes */
+    'account_finds',
     'active_bounty', 'character_names', 'character_presence', 'chat_messages', 'chat_whispers',
     'clan_bans', 'clan_invites', 'clan_ledger', 'clan_members', 'clan_order_ballots', 'clan_order_votes', 'clan_requests', 'clan_stores', 'clan_tavern',
     'clan_withdrawals', 'clan_work_labour', 'clan_work_orders', 'clans',
@@ -196,6 +198,8 @@ declare
     'trade_jobs', 'company_trade_xp', 'company_stock',
     /* what a hero's finished job handed over to training (1687-job-then-train.sql): of jobs the wipe clears */
     'trade_job_then',
+    /* the Work Queue's lined-up jobs and the ones about to start (3621-work-queue.sql): a hero's, gone with it */
+    'trade_job_queue', 'trade_job_next',
     /* the hall's works an account bought (1099-hall-work-buy.sql): paid with gold the wipe also clears; a wiped account's hall starts bare */
     'account_hall_works',
     /* the workbench tiers bought and the tools worn (1502-work-benches.sql): gold and work the wipe also clears */

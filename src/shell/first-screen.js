@@ -7,12 +7,13 @@
 // Display only: every key, window and press works as before, and a control a card rings is never hidden. An account with no quests has no attribute.
 // ════════════════════════════════════════════════════════════════════════
 import { laterParts } from '../session/quest-sections.js';
+import { growingParts } from '../session/hud-growth.js';
 import { peersOf } from './settings-model.js';
 
 let chatWaits = false;
 
 export function firstScreen(ctx, hunting) {
-  const parts = laterParts(peersOf(ctx)), root = ctx.doc.documentElement, now = parts.join(' ');
+  const parts = laterParts(peersOf(ctx)).concat(growingParts(peersOf(ctx))), root = ctx.doc.documentElement, now = parts.join(' ');
   if ((root.getAttribute('data-later') || '') !== now) { if (now) root.setAttribute('data-later', now); else root.removeAttribute('data-later'); }
   if (parts.includes('chat')) chatWaits = true;
   else if (chatWaits && !hunting) { chatWaits = false; return true; }

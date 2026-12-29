@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (Get the game ready for beta, claude/project-thread-uiz06f, 2026-12-29): the Work queue. NEW trade_job_queue and trade_job_next, two client verbs, one section, cron hr-job-queue; hr_job_then_note restated from 1687 with one more line. Takes nothing when a job is lined up; the start is hr_trade_order_start. EDGE-ORDER: either"
+}

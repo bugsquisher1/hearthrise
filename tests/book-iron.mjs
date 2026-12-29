@@ -28,6 +28,8 @@
 //         only when they could have finished a creature there; a server without the titles is asked nothing
 //   BK-13 the Depth on the hunt plate opens the Book on Hunting Depth, on this hunt's ground, with no Hunts window; Escape is the hunt again (owner
 //         2026-12-23). On a half-screen page (955x936, 1024x768) no words of a page or of the top row stand over others, and the left page is wide enough to read
+//   BK-15 the Collection: a find is on the page of the ground its Seals or creatures are on and nowhere else, counted there and in All Grounds, by the server's
+//         record alone; one not found is dark and says so; an answer with no record claims nothing found or missing. No plain gear of a tier is a Rare Drop
 //   BK-14 a creature's role opens the page on whom creatures attack; its numbers are the engine's, and the search finds it by what it explains
 //   BK-12 in a hunt on a laptop's page (1366x641) the open book ends inside its window, clear of the action bar (hunting review 2026-12-23 H170)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -48,7 +50,8 @@ import { charXpForLevel } from '../src/core/xp.js';
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const W = '[data-hs-win="wiki"] ', SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }];
 const KILLS = { rat: 2610, gray_wolf: 6420, cistern_spider: 21340, rat_king: 312, grayjaw: 825 };
-const LOG = { ok: true, kills: { 0: KILLS, 1: { gray_wolf: 9, brook_bear: 777 } }, found: { millrace_sewer: ['kingsgrate'] } };
+const LOG = { ok: true, kills: { 0: KILLS, 1: { gray_wolf: 9, brook_bear: 777 } }, found: { millrace_sewer: ['kingsgrate'] },
+  finds: { trait: { soft_scale: [3, 'mosslight_glade', 0, 18, Date.UTC(2026, 11, 20)], bad: ['x'] }, signature: { klappas_club: [1, 'meadowbrook_thicket', 1, null, Date.UTC(2026, 11, 22)] } } };
 
 /* a hero of Level 28 standing in town */
 const account = (e) => {
@@ -184,7 +187,7 @@ async function titleWatch(imp) {
 }
 
 async function checks(overrides, shots, opts) {
-  const { library, LISTS, HOW_TO, TARGETS, isRareBand, isGuidePage } = await import('../src/shell/windows/book-iron/model.js'), lib = library();
+  const { library, LISTS, HOW_TO, TARGETS, isRareBand, isGuidePage } = await import('../src/shell/windows/book-iron/model.js'), { shelfIds } = await import('../src/shell/windows/book-iron/collection.js'), lib = library();
   return pageRun(overrides, shots, opts, () => pure(), async ({ fails, open, shot, runs }) => {
     const show = async (viewport, log = LOG, env = {}, town = true) => {
       const at = await open({ viewport, shippedFonts: true, before: iron, mutateEnv: (e) => Object.assign(e, town ? account(e) : {}, env), answer: log ? { hr_hunt_log: () => log } : null });
@@ -226,7 +229,7 @@ async function checks(overrides, shots, opts) {
       await done('BK-13', at);
       await Promise.all([{ width: 955, height: 936 }, { width: 1024, height: 768 }].map(async (viewport) => {
         const it = await show(viewport), half = it.page;
-        if (it.ok) for (const [sec, id] of [['bestiary', 'gray_wolf'], ['bestiary', 'cistern_spider'], ['grounds', 'depth'], ['grounds', 'risk'], ['grounds', TARGETS], ['grounds', 'mosslight_glade'], ['traits', 'weapon'], ['formulas', 'blow']]) {
+        if (it.ok) for (const [sec, id] of [['bestiary', 'gray_wolf'], ['bestiary', 'cistern_spider'], ['grounds', 'depth'], ['grounds', 'risk'], ['grounds', TARGETS], ['grounds', 'mosslight_glade'], ['traits', 'weapon'], ['formulas', 'blow'], ['collection', 'all'], ['collection', 'hasks_ford']]) {
           await go(half, sec, id); await half.waitForTimeout(80);
           const r = await half.evaluate(OVERLAPS, W);
           if (r.wide < 200 || r.hits.length) fails.push('BK-13 at ' + viewport.width + ' the page ' + id + ' ' + JSON.stringify(r));
@@ -235,6 +238,24 @@ async function checks(overrides, shots, opts) {
         await done('BK-13', it);
       }));
     }
+    if (runs('BK-15')) await Promise.all([['told', LOG], ['silent', { ...LOG, finds: undefined }]].map(async ([kind, log]) => {
+      const it = await show(SIZES[0], log), { page } = it, all = {}, bad = (...x) => fails.push('BK-15 ' + kind + ' ' + x.map((v) => (typeof v === 'string' ? v : JSON.stringify(v))).join(' '));
+      if (it.ok) {
+        for (const id of ['all', 'mosslight_glade', 'meadowbrook_thicket', 'millrace_sewer', 'hearth_chest']) { await go(page, 'collection', id); await page.waitForTimeout(150); all[id] = (await words(page, '.bk-leaf')).join(' '); if (kind === 'told') await shot(page, 'book-collection-' + id); }
+        const lit = () => page.evaluate((w) => document.querySelectorAll(w + '.bk-case .bk-plate:not(.is-unfound)').length, W);
+        await go(page, 'collection', 'all'); await page.waitForTimeout(150);
+        const n = await lit();
+        if (kind === 'told') {
+          if (!/Traits 1\/\d+ Signatures 1\/\d+ Rare Drops 1\/\d+/.test(all.all) || n !== 2) bad('all the grounds count', n, all.all.slice(0, 300));
+          if (!/Klappa.s Klub.*December 22, 2026.*Soft Scale.*December 20, 2026/.test(all.all)) bad('the newest finds', all.all.slice(0, 300));
+          if (!/^Mosslight Glade Found: 1\/\d+/.test(all.mosslight_glade) || !/Soft Scale .* ×3/.test(all.mosslight_glade)) bad('the ground of a found Trait', all.mosslight_glade);
+          if (!/Klappa.s Klub .*? Found/.test(all.meadowbrook_thicket) || /Iron Sword/.test(all.meadowbrook_thicket)) bad('the ground of a found Signature', all.meadowbrook_thicket);
+          if (!/Rare Drops 1\/4/i.test(all.millrace_sewer) || !/Not Yet Found/.test(all.millrace_sewer)) bad('a found Rare Drop', all.millrace_sewer);
+          if (!/Found: 0\/\d+/.test(all.hearth_chest)) bad('the Hearth Chest', all.hearth_chest);
+        } else if (Object.values(all).some((w) => /Not Yet Found|\d\/\d/.test(w))) bad('claims something', all);
+      }
+      await done('BK-15', it);
+    }));
     if (runs('BK-14')) {
       const it = await show(SIZES[0]), { page } = it, { CHALLENGE } = await import('../src/data/hunt-roles.js'), { MONSTER_ROLES } = await import('../src/data/monster-roles.js');
       if (it.ok) {
@@ -253,7 +274,7 @@ async function checks(overrides, shots, opts) {
       const it = await show(viewport), { page } = it;
       /* a creature with a drawing of its own stands as its sprite until the file is in, and the page is set again then: read with all four in */
       if (it.ok) { for (const id of BOOK_DRAWN) { await go(page, 'bestiary', id); await page.waitForTimeout(100); } await page.waitForFunction((n) => performance.getEntriesByType('resource').filter((e) => e.responseEnd > 0 && n.some((id) => e.name.includes('/' + id + '.png') && /book/.test(e.name))).length >= n.length, BOOK_DRAWN, { timeout: 15000 }); await page.waitForTimeout(500); }
-      if (it.ok) for (const [sec, list] of Object.entries(LISTS)) for (const id of list()) {
+      if (it.ok) for (const [sec, list] of Object.entries({ ...LISTS, collection: shelfIds })) for (const id of list()) {
         await go(page, sec, id);
         if (sec === 'bestiary') await page.waitForTimeout(60);
         const r = await page.evaluate(PAGE, W);
@@ -527,6 +548,10 @@ const MUTANTS = [
   ['BK-9 a title is offered one rank early', 'src/shell/windows/book-iron/page-creature.js', 'rec.rank(c.id) <= SLAYER', 'rec.rank(c.id) < SLAYER'],
   ['BK-9 a server without the titles is offered them', 'src/session/character-sections.js', 'slayer: t.slayer === true', 'slayer: true'],
   ['BK-9 a page waits for the window to fit it', 'src/shell/windows/book-iron/book.js', " trimEnds(el.closest('.hs-win'));", ''],
+  ['BK-15 a find is lit unasked', 'src/shell/windows/book-iron/page-collection.js', "(on ? '' : ' is-unfound')", "''"],
+  ['BK-15 plain gear is a Rare Drop', 'src/shell/windows/book-iron/collection.js', " && !Object.hasOwn(GEAR_ITEMS, id)", ""],
+  ['BK-15 a server that keeps no finds is read as none found', 'src/session/hunt-records.js', "signature: findsOf(body.finds.signature) } : null", "signature: findsOf(body.finds.signature) } : { trait: new Map(), signature: new Map() }"],
+  ['BK-15 newest finds run oldest first', 'src/shell/windows/book-iron/collection.js', "b.at - a.at", "a.at - b.at"],
   ['BK-9 a worn title is offered again', 'src/shell/windows/book-iron/page-creature.js', 'const press = worn ? null : ', 'const press = '],
   ['BK-9 the press turns the page to Owned by itself', 'src/shell/windows/book-iron/page-creature.js', "rec.titles.some((x) => x.id === id && x.held)", "rec.titles.some((x) => x.id === id && x.held) || !!said"],
   ['BK-9 a refusal says nothing', 'src/shell/windows/book-iron/book.js', "said: sc.claim === id ? sc.msg : ''", "said: ''"],

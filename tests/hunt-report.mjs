@@ -7,7 +7,7 @@
 //   node tests/hunt-report.mjs            the guard (pure Node: the real modules, no browser, no database)
 //   node tests/hunt-report.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: src/styles/report.css src/shell/upgrade-plan.js src/shell/loot-for.js src/shell/windows/hunt-summary-iron.js src/session/tutorial-sections.js src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js src/shell/windows/report-live.js src/shell/windows/report-details.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/shell/window-fit.js src/shell/windows/report-find.js
+// mutant-anchors: src/shell/windows/report-last.js src/styles/report.css src/shell/upgrade-plan.js src/shell/loot-for.js src/shell/windows/hunt-summary-iron.js src/session/tutorial-sections.js src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js src/shell/windows/report-live.js src/shell/windows/report-details.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/shell/window-fit.js src/shell/windows/report-find.js
 // ci-step: client-guards | The hunt report reads the server's counters, the same card viewed and closed, plain words, bounded in the residue
 // ci-run: node tests/hunt-report.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-report.mjs --mutate
@@ -36,6 +36,8 @@
 //                at 23%, Giant Rat)" (depths read off src/core/bands.js depthAt, never hand-computed), the same off the free analyzer (browser closed), off the
 //                stored card and on the return card, the open hunt's from the `danger` section; a death, a nameless fall, none, the
 //                cap's "or more"; nothing off the scale; depths only (a forged step-sized depth is dropped by the residue)
+//   HR-LAST      a hunt's hourly XP and profit against the hero's hunt before it on the same ground: the one just before, alone and in a party apart, a hunt too
+//                short for a rate passed over, none on a first hunt nor a running one, asked once a report
 //   HR-LEDGER    THE LEDGER LINES (19-power-ledger L7): the server's report `heal`, `took` (with hr_hunt_view's `seats` names) and `sup`
 //                read the same off the `hunt` section and the free analyzer (browser closed): "Healing: Mend 41% · Greater Mend 30% ·
 //                Shelter 19%", "Damage taken: Bran 64% · Ash 36%", "Supplies/hr at Depth 12: 4,180" (a depth held under supMinMs left out), on
@@ -69,7 +71,7 @@ async function load(root) {
   return { RS: await u('src/session/report-sections.js'), HR: await u('src/hunt-view/hunt-report.js'), HSUM: await u('src/session/hunt-summaries.js'),
     W: await u('src/shell/hunt-report.js'), HSEC: await u('src/session/hunt-sections.js'), SM: await u('src/hunt-view/summary-model.js'),
     REC: await u('src/hunt-view/summary-recorder.js'), AWAY: await u('src/shell/windows/away.js'), SUMW: await u('src/shell/windows/hunt-summary.js'), SUMT: await u('src/shell/windows/hunt-summary-town.js'),
-    HEAL: await u('src/core/hunt/heal-rules.js'), TS: await u('src/session/tutorial-sections.js'), ROOT: root };
+    HEAL: await u('src/core/hunt/heal-rules.js'), TS: await u('src/session/tutorial-sections.js'), LAST: await u('src/shell/windows/report-last.js'), ROOT: root };
 }
 
 /* NOT A LABEL (Tyler 2026-11-14, as tests/gold-estimate.mjs GE-WORDS): a semicolon or a dash, or a colon that joins clauses (lower case after it).
@@ -596,9 +598,28 @@ const ARMS = {
     }
     return out;
   },
+  'HR-LAST': async ({ LAST }) => {
+    const red = [], at = (h) => new Date(START + h * 3600000).toISOString(), row = (h, xpH, profitH, mode = 'party') => ({ at: at(h), mode, risk: 'steady', ms: 1200000, deep: 12, xpH, profitH });
+    const rows = [row(9, 1200, 90), row(8, 5000, 5000, 'solo'), row(7, null, null), row(6, 1000, 100), row(5, 400, 400)];
+    const d = LAST.againstLast(rows, START + 9 * 3600000 + 400);
+    if (!d || d.xp !== 20 || d.profit !== -10) red.push('the hunt before it reads ' + JSON.stringify(d));
+    if (LAST.againstLast(rows, START + 5 * 3600000) || LAST.againstLast(rows, START) || LAST.againstLast(null, START)) red.push('a first hunt is compared with one');
+    let asks = 0, again = 0;
+    const body = { ok: true, hunts: rows.map((r) => ({ at: r.at, mode: r.mode, risk: r.risk, ms: r.ms, end: null, deep: r.deep, xp_h: r.xpH, profit_h: r.profitH })) };
+    const ctx = { character: { slot: 0, status: 'live' }, account: { server: { rpc: async () => { asks++; return { ok: true, body }; } } } };
+    const card = { id: 's9', hunt: 'mosslight_glade', at: START + 9 * 3600000, xpH: 1200 }, read = (c) => LAST.lastLines(ctx, c, () => { again++; }).map((l) => l[1] + ' ' + l[2]).join(' | ');
+    if (read({ ...card, live: true }) || asks) red.push('a running hunt is compared');
+    read(card); read(card); await new Promise((ok) => setTimeout(ok));
+    if (asks !== 1 || again !== 1) red.push('one report asked ' + asks + ' times and painted again ' + again);
+    if (read(card) !== '+20% gold | \u221210% loss') red.push('the rows read "' + read(card) + '"');
+    return red;
+  },
 };
 
 const MUTANTS = [
+  ['a hunt alone is the last one of a party', 'HR-LAST', 'src/shell/windows/report-last.js', 'r.mode === mine.mode && ', ''],
+  ['a hunt too short for a rate hides the comparison', 'HR-LAST', 'src/shell/windows/report-last.js', ' && r.xpH).sort(', ').sort('],
+  ['the server is asked at every paint', 'HR-LAST', 'src/shell/windows/report-last.js', '!had || had.id !== card.id', 'true'],
   ['a slot that never fired reads its first wait, not its most frequent', 'HR-FACTS', 'src/hunt-view/hunt-report.js', '(best === null || w[why] > w[best])', '(best === null)'],
   /* QA pass 6 */
   ['a locked move reads the mana it was asked first (F14)', 'HR-FACTS', 'src/hunt-view/hunt-report.js', "return 'unlock';", "return '';"],

@@ -11,6 +11,7 @@ export const BOOK = Object.freeze({
   discovered_n: 'Odkryte stworzenia: {n}/{of}',
   unlocked_n: 'Odblokowane rozdziały: {n}/{of}',
   sec_bestiary: 'Bestiariusz',
+  sec_collection: 'Kolekcja',
   sec_grounds: 'Łowiska',
   sec_traits: 'Cechy',
   sec_chronicle: 'Kronika',
@@ -172,6 +173,20 @@ export const BOOK = Object.freeze({
   seal_traits: 'Cechy z Rzadkiej pieczęci',
   seal_chance: 'Rzadka pieczęć, dowolne stworzenie: {chance}',
   worn_trait: 'Cecha, {slot}',
+
+  /* THE COLLECTION */
+  found_n: 'Znalezione: {n}',
+  signatures: 'Unikaty',
+  newest_finds: 'Ostatnie znaleziska',
+  all_grounds: 'Wszystkie łowiska',
+  times_n: '×{n}',
+  times_found: 'Ile razy znaleziono',
+  first_found: 'Znaleziono po raz pierwszy',
+  complete: 'Komplet',
+  hearth_chest: 'Skrzynia Paleniska',
+  chance_per_key: 'Szansa z jednego klucza',
+  trait_at: 'Cecha, {place}',
+  signature_at: 'Unikat, {place}',
 
   targeting: 'Cele stworzeń',
   targeting_about: 'Każde stworzenie, także boss, ma swoją rolę. Rola decyduje, którego bohatera zaatakuje najpierw i kiedy zmieni cel.',

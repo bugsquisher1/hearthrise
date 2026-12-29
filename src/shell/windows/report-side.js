@@ -48,6 +48,7 @@ import { runsOn } from '../party-end-lines.js';
 import { trainFigures } from './report-ends.js';
 import { kindOf } from './report-kind.js';
 import { assignmentOf } from '../../session/party-sections.js';
+import { lastLines } from './report-last.js';
 import { backHtml, patchBack } from './report-back.js';
 import { bossWon, wonOver } from './hunt-summary-lines.js';
 import '../../data/text/late/early.js';
@@ -382,7 +383,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   text(net.querySelector('.rp-tot'), blank ? '\u2014' : sums && sums.net !== null ? gold(sums.net) : '');
   factRow(net.querySelector('.rp-rows'), doc, !blank && sums && sums.coins !== null ? [[t('ironhud.gold'), signed(sums.coins)], fin(sums.loot) ? [t('ironhud.loot'), signed(sums.loot)] : null, [t('ironhud.cost'), signed(-sums.spent)]] : []);
   /* (the boss the report is headed by is no second line) */
-  const lines = highlightsOf(cur && (cards.get(cs.slot) || cur), cards, heroes).filter(([, name]) => !beat || name !== MONSTERS[beat].name);
+  const lines = [...(end ? [] : lastLines(ctx, cur && (cards.get(cs.slot) || cur), () => ctx.refresh('hunt-summary'))), ...highlightsOf(cur && (cards.get(cs.slot) || cur), cards, heroes)].filter(([, name]) => !beat || name !== MONSTERS[beat].name);
   prop(high, 'hidden', !lines.length);
   factRow(high.querySelector('.rp-rows'), doc, lines);
   /* ── while the recruits stand where the hero's results were, the figures those said (H165: a healer's Healing Done too) ── */

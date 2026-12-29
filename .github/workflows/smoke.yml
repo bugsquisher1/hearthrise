@@ -4826,6 +4826,13 @@ jobs:
         run: |
           node tests/home-tiers.mjs
           node tools/mutant-gate.mjs node tests/home-tiers.mjs --selftest
+      # tests/hud-growth.mjs
+      - name: A new account's hunt screen grows a few Levels apart, never for an older account
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/hud-growth.mjs
+          node tools/mutant-gate.mjs node tests/hud-growth.mjs --selftest
       # tests/hunt-door.mjs
       - name: World - the hunting grounds load behind the town, and a lost file is asked for again
         if: ${{ !cancelled() }}

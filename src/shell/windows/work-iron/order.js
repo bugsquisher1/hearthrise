@@ -12,6 +12,7 @@
 //   at another job   the order says which job the hero is at and its time left, with Stop Current Job in Start's place (Collect once due); the yes
 //                    stops it and the order stays on the board, ready to start (Tyler 2026-12-23)
 //   running          Time Remaining, Made So Far, Then (what the hero does after it), Stop (it asks first), Collect once due
+//   the queue        Add to Queue beside Stop Current Job, and the jobs lined up along the board's foot (./queue.js, 3621-work-queue.sql)
 //   train after      "Train After This Job" and the skill (1687-job-then-train.sql; Tyler 2026-12-21): the hero's standing choice, stored by
 //                    the server (job-then-intents.js setJobThen). A job that finishes by itself opens that training at the server's price; one
 //                    stopped early trains nothing
@@ -43,6 +44,7 @@ import { STAMINA_MAX_MS } from '../../../data/hunt-sessions.js';
 import { perTryOf, hourGoodsOf, startedSaid, lastLineOf, offWords, fetchHeld } from '../work-jobs.js';
 import { TOOL_ITEMS, benchArt } from './benches.js';
 import { toolTip, toolLeft } from '../work-bench.js';
+import { queueHtml, queuePress, patchQueue, actQueue } from './queue.js';
 import { partyUse, runesFirst, kitHead, yieldOf, matsFor } from './supplies.js';
 import { jobThenOf } from '../../../session/job-then-sections.js';
 import { trainingOf as trainingQuotesOf, quoteFor } from '../../../session/training-sections.js';
@@ -162,12 +164,12 @@ function boardHtml(cs) {
     + '<div class="wk-fits"></div>'
     + '<div class="wk-do"><div class="wk-busy" hidden><span class="wk-busy-l"></span><b class="wk-busy-n"></b><span class="wk-busy-t"></span></div>'
     + '<div class="wk-busy-ask" hidden></div>'
-    + '<div class="wk-do-r">' + trainHtml() + '<small class="wk-why" hidden><span></span><button type="button" class="hh-tool is-link wk-free" data-hs-act="stop-training" hidden></button></small><button type="button" class="hw-primary is-on wk-start" data-hs-act="work-go">' + esc(t('work.job_start')) + '</button>' + IK.btn(t('bench.stop_current'), { act: 'tjob-stop', cls: 'wk-busy-end' }) + '</div></div>'
+    + '<div class="wk-do-r">' + trainHtml() + '<small class="wk-why" hidden><span></span><button type="button" class="hh-tool is-link wk-free" data-hs-act="stop-training" hidden></button></small><button type="button" class="hw-primary is-on wk-start" data-hs-act="work-go">' + esc(t('work.job_start')) + '</button>' + queuePress() + IK.btn(t('bench.stop_current'), { act: 'tjob-stop', cls: 'wk-busy-end' }) + '</div></div>'
     + '</div>'
     + '<div class="wk-run" hidden><div class="wk-facts">' + row('left', 'bench.time_left') + row('sofar', 'bench.made_so_far') + row('sent', 'bench.sent_to') + row('gain', 'bench.skill_xp') + row('after', 'bench.after_job') + '</div>'
     + '<div class="wk-run-do"><small class="wk-run-note">' + esc(t('bench.stop_note')) + '</small>' + IK.btn(t('bench.stop_job'), { act: 'tjob-stop', cls: 'wk-end' }) + '</div>'
     + '<div class="wk-run-ask"></div></div>'
-    + '<p class="wk-last"></p><p class="wk-empty">' + esc(t('bench.pick_one')) + '</p>';
+    + queueHtml() + '<p class="wk-last"></p><p class="wk-empty">' + esc(t('bench.pick_one')) + '</p>';
 }
 
 /* TRAIN AFTER THIS JOB: the switch, the skills it trains (shown while it is on), and a note (locked below the training Level, or why the last
@@ -313,6 +315,9 @@ const canFinish = (r, held) => Math.max(1, Math.min(...Object.entries(r.inputs |
 /* the goods a job that cannot start yet is shown for: the amount pressed, else 100 (a Masterwork: canFinish) */
 const plannedOf = (view, r, held) => (view.asked && view.asked.id === r.id && view.asked.n > 0 ? view.asked.n : (KINDS[r.kind] || {}).sure ? canFinish(r, held) : 100);
 
+/* what Add to Queue asks for: the order on the board, or for one whose materials the job before it may still make, the amount it is shown for */
+const queueAmount = (f, pv) => (f.asking ? null : f.ok ? (f.order ? f.order.amount : f.amount) : pv ? pv.amount : null);
+
 /** Draw the board for row `r` (null: no job to show). `v`: { job, trade, block, goods, what } from the body. */
 export function patchBoard(board, ctx, st, view, r, v) {
   const cs = st.cs, sc = st.sc;
@@ -364,6 +369,7 @@ export function patchBoard(board, ctx, st, view, r, v) {
   prop(order, 'hidden', running);
   prop(board.querySelector('.wk-run'), 'hidden', !running);
   patchTrain(order, cs, sc);
+  patchQueue(board, ctx, st, v.job, running ? null : queueAmount(f, pv));
   const bar = board.querySelector('.wk-onboard');
   prop(bar, 'hidden', !running);
   if (running) { patchRun(board, st, r, v.job, !!sc.pending, view); text(board.querySelector('.wk-last'), ''); prop(board.querySelector('.wk-last'), 'hidden', true); return; }
@@ -566,6 +572,7 @@ export function actBoard(ctx, body, st, view, action, ev, el, repaint) {
   if (action === 'wamt') { const n = el.getAttribute('data-n'); view.asked = { id: r.id, n: n === 'max' ? f.max : Number(n), max: n === 'max' }; pick(ctx, cs, r, f, n === 'max' ? f.max : Number(n), repaint); repaint(); return true; }
   if (action === 'wamt-step' && !(f.max > 0) && r.each) { const lot = r.each.lot; view.asked = { id: r.id, n: Math.max(lot, plannedOf(view, r, st.held) + Number(el.getAttribute('data-d')) * (lot > 1 ? lot : 10)) }; repaint(); return true; }
   if (action === 'wamt-step') { const to = f.amount + Number(el.getAttribute('data-d')) * (f.lot > 1 ? f.lot : 10); view.asked = to >= f.max ? { id: r.id, n: f.max, max: true } : null; pick(ctx, cs, r, f, to, repaint); repaint(); return true; }
+  if (actQueue(ctx, st, action, el, r, queueAmount(f, !f.ok && r.each ? { amount: lotAmount({ lot: r.each.lot, max: Infinity }, plannedOf(view, r, st.held)) || r.each.lot } : null), repaint)) return true;
   if (action === 'stop-training') { runIntent(sc, repaint, () => stopTraining(cs), t('training.busy_stop'), () => '', cs); return true; }
   if (action === 'work-go') { if (view.hold === r.id) return true; startPicked(ctx, st, r, repaint); return true; }
   /* Stop asks first (the coordinator's 12-23 list: "Stop ends the job without asking"); its yes ends the job, Collect needs no ask */

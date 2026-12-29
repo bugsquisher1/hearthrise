@@ -7,8 +7,8 @@
 
 /* THE BOSS'S PAGE IN PLACE OF THE HUNT'S, with its own foot; a refusal, Stop Training and Stop Job are the window's and stay (why is beside the boss's own press) */
 :root[data-ui="iron"] .is-iron .hw-hunt-detail.is-boss [data-pane="boss"] > :not(.bf-page),
-:root[data-ui="iron"] .is-iron .hw-hunt-detail.is-boss .hw-hd-foot > :not(.hh-intent-msg, .bf-foot, .hw-enter-holds),
-:root[data-ui="iron"] .is-iron .hw-hunt-detail.is-boss .hw-enter-holds p { display: none; }
+:root[data-ui="iron"] .is-iron .hw-hunt-detail.is-boss:not(.is-locked) .hw-hd-foot > :not(.hh-intent-msg, .bf-foot, .hw-enter-holds),
+:root[data-ui="iron"] .is-iron .hw-hunt-detail.is-boss:not(.is-locked) .hw-enter-holds p { display: none; }
 :root[data-ui="iron"] .is-iron .bf-room { overflow: hidden; background: var(--k-void); }
 :root[data-ui="iron"] .is-iron .bf-room > canvas { display: block; margin: 0 auto; image-rendering: pixelated; }
 :root[data-ui="iron"] .is-iron .bf-name { display: flex; justify-content: space-between; align-items: baseline; gap: calc(4 * var(--m-ap)); margin: calc(3 * var(--m-ap)) var(--m-ap) calc(2 * var(--m-ap)); }

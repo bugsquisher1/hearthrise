@@ -285,6 +285,16 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     short_inputs: 'Not enough materials',
     storage_full: 'Storage is full. Make room first.',
   }),
+  /* The Work Queue (3621-work-queue.sql hr_job_queue_add): what a pressed Start meets for the job itself, a full queue, and a job that ended as this one was added. */
+  job_queue_add: Object.freeze({
+    not_open: 'Jobs are not open yet',
+    bad_amount: 'Order a whole number of lots',
+    bad_recipe: 'Not a job you can run',
+    rung_locked: 'Trade Level too low',
+    band_locked: 'Requires a hunt on a hunting ground with this metal',
+    queue_full: 'Work queue full',
+    no_job: 'No job running',
+  }),
   trade_job_end: Object.freeze({
     not_open: 'Jobs are not open yet',
     no_job: 'No job running',

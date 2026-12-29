@@ -244,7 +244,7 @@ async function checks(overrides, shots, opts) {
       if (!runs('BI-5')) return;
       const it = await show('BI-5', SIZES[0], OWED), { page, s } = it;
       if (it.ok) {
-        const is = { wins: await read(page, '.bf-wins'), slide: await up(page, '.bf-slide'), go: await up(page, '.bf-go'), hunt: await up(page, '.hw-hunt-enter'), risk: await up(page, '.hf-risk [data-hs-act="stance"]') };
+        const is = { wins: await read(page, '.bf-wins'), slide: await up(page, '.bf-slide'), go: await up(page, '.bf-go'), hunt: await up(page, '.hw-hunt-enter'), risk: await up(page, '.hf-risk [data-hs-act="limit"]') };
         if (is.wins !== 'Aldric 7/10 Brannoc ✓ 10/10 Maela 4/10 Tamsin ✓ 10/10' || is.slide || is.go || !is.hunt || !is.risk || sent(s, 'hr_boss_call').length) fails.push('BI-5 the wins owed read ' + JSON.stringify(is));
       }
       await done('BI-5', it);

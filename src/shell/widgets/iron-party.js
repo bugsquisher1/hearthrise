@@ -30,7 +30,7 @@ export function ironMemberHtml(glyphs) {
     + '<span class="hp-role"></span><span class="hp-state"></span></div>'
     + gaugeHtml('hp', t('widgets.health')) + gaugeHtml('mana', t('widgets.mana'))
     + '<p class="hp-turn"></p>'
-    + '<div class="hp-stats"><span>DPS <b class="hp-dps"></b></span><span>HPS <b class="hp-hps"></b></span><span class="hp-stam" title="' + t('ironhud.stamina_left') + '"><i aria-hidden="true"></i><b></b></span>'
+    + '<div class="hp-stats"><span title="' + t('widgets.dps_says') + '">DPS <b class="hp-dps"></b></span><span title="' + t('widgets.hps_says') + '">HPS <b class="hp-hps"></b></span><span class="hp-stam" title="' + t('hud.stamina') + '"><i aria-hidden="true"></i><b></b></span>'
     + '<button type="button" class="hh-tool is-link hp-kick" data-hs-act="kick" hidden>' + t('controls.remove') + '</button></div></div></li>';
 }
 

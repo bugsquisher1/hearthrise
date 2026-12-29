@@ -1671,7 +1671,7 @@
 .ht-row-go, .ht-row-lvl { display: block; }
 .ht-row-name small > .ht-row-sep { display: none; }
 .ht-pay { display: flex; flex-direction: column; min-width: 0; }
-.ht-pay b { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.ht-pay b { font-weight: 700; color: var(--ink); }
 .ht-pay .ht-pay-cache { color: var(--gold-2); }
 .ht-pay :is(.ht-pay-cache, .ht-pay-party):empty { display: none; }
 /* the once note: one line under her board, not under every row */

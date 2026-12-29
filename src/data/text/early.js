@@ -195,7 +195,9 @@ export const EARLY_TEXT = Object.freeze({
   re_title_descent: 'Descent Report',
   /* THE FIRST STEPS AFTER RECRUITING (src/shell/iron-steps.js; owner 2026-12-23): close the report, Talents, Tasks, The Sewer */
   nu_place: 'Next Unlock',
-  nu_ground: 'Next Hunting Ground',
+  /* the advice alone is the "Next Hunting Ground" (summary.ground_up): one screen named three (review 2026-12-29) */
+  nu_ground: 'New at Level {level}',
+  nu_reached: 'New Hunting Ground',
   nu_ability: 'Next Ability',
   nu_place_at: '{name}, Level {level}',
   nu_ability_at: '{name}, {skill} {level}',

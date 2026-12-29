@@ -364,7 +364,10 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         const row = await page.evaluate(() => { const li = document.querySelector('[data-hs-win="tally"] .ht-row[data-task="glade_poachers"]'); return li && { name: li.querySelector('.ht-row-name b').textContent,
           go: li.querySelector('.ht-row-go .hs-goto')?.getAttribute('data-hs-goto'), ground: li.querySelector('.ht-row-go').textContent, lvl: li.querySelector('.ht-row-lvl').textContent,
           gold: li.querySelector('.ht-pay b').textContent, piece: li.querySelector('.ht-pay-name').textContent, icon: !!li.querySelector('.ht-pocket .hh-icon'), take: li.querySelector('.ht-take').textContent }; });
-        if (!row || row.name !== '60 Glade Poachers' || row.go !== 'hunts|mosslight_glade|' || row.ground !== 'Mosslight Glade' || sp(row.lvl) !== 'Level 16, about 25m' || row.gold !== '920 gp' || row.piece !== 'Adept Hat' || !row.icon || row.take !== 'Take') fails.push('TW-1 the board row reads ' + JSON.stringify(row));
+        if (!row || row.name !== '60 Glade Poachers' || row.go !== 'hunts|mosslight_glade|' || row.ground !== 'Mosslight Glade' || sp(row.lvl) !== 'Level 16, about 25m' || row.gold !== '920\u00a0gp' || row.piece !== 'Adept Hat' || !row.icon || row.take !== 'Take') fails.push('TW-1 the board row reads ' + JSON.stringify(row));
+        /* a party's pay is longer ("18,400 gp per Hero"): it wraps in its own column, never under Take (phone review 2026-12-29) */
+        const over = await page.evaluate(() => { const b = document.querySelector('[data-hs-win="tally"] .ht-row .ht-pay b'), was = b.textContent; b.textContent = '18,400\u00a0gp per Hero'; const o = b.scrollWidth - b.closest('.ht-pay').clientWidth; b.textContent = was; return o; });
+        if (over > 0) fails.push('TW-1 a party\'s pay runs ' + over + ' px out of its column');
         /* TW-15 SHE GIVES IT ONCE (the mock lane 2026-11-11): the Adept Hat is on two rows, so her board says so, ONCE over its rows (the v0.2.130
            gate: the note sat under 5 of 6 rows). sharedPieces read pick.pick while tally-intents.js hands it over as pick.kind, so it never showed. */
         const once = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="tally"]');
@@ -1131,6 +1134,8 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
 }
 
 const MUTANTS = [
+  ['TW-1 a party\'s pay lies under Take', 'src/styles/windows.css', '.ht-pay b { font-weight: 700; color: var(--ink); }', '.ht-pay b { font-weight: 700; color: var(--ink); white-space: nowrap; }'],
+  ['TW-1 an amount breaks from its gp', 'src/shell/windows/tally.js', "s.replace(/ /g, '\\u00a0');", 's;'],
   ['TW-5b: a mouse press on a grey button says nothing', 'src/shell/off-why.js', '  function onPress(e) {\n', '  function onPress(e) {\n    if (!e.touches && e.pointerType === \'mouse\') return;\n'],
   ['TW-23: the row under the pointer slides after a Take', 'src/shell/windows/tally.js', '  keepHeld(root, sc);\n', ''],
   /* TW-25 to TW-27 (played 2026-12-23) */

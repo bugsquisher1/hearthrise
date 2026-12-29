@@ -238,7 +238,7 @@ export const COACH = {
   recruit_pick: 'Ta trójka bohaterów to tylko propozycja, a broń można później zmienić. Kliknij Zrekrutuj 3 bohaterów.',
   first_gear_t: 'Nowy ekwipunek',
   first_gear_give: 'Z Gryzonia wypadł ekwipunek. Kliknij przedmiot, aby zobaczyć, co poprawia u każdego bohatera.',
-  first_gear_wear: 'Zielone liczby to zysk każdego bohatera. Kliknij: {press}.',
+  first_gear_wear: 'Zielone liczby to zysk każdego bohatera. Kliknij „{press}”.',
   first_gear_all: 'Pozostałe znaleziska pasują reszcie drużyny. Kliknij Załóż wszystko.',
   recruit_report: 'Trzech rekrutów czeka na dołączenie. Kliknij Zrekrutuj bohaterów.',
   recruit_summary: 'Trzech rekrutów czeka na dołączenie. Kliknij Zrekrutuj drużynę.',

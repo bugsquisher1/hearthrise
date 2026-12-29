@@ -451,7 +451,7 @@ export function doTown(ctx, cs, sc, repaint, cur, step) {
   if (ask) dropAsk(sc);
   /* A COMPANY ROW (../back-in-town.js companyTown, its per list): every hero's own intent for its own step; a nearly full bag's two rows go that way for one hero too */
   const per = Array.isArray(s.per) ? s.per : [{ slot: cs.slot, step: s }];
-  if (RELIEF.includes(step) || per.some((p) => p.slot !== cs.slot)) {
+  if (RELIEF.includes(step) || per.some((p) => p.slot !== cs.slot) || (step === 'equip' && crewOf(ctx.peers(), cs).length > 0)) {
     companyPress(ctx, cs, sc, repaint, { ...s, per }, (h, id) => (ownTown(ctx, h, sc, cur.id).steps.find((x) => x.id === id && !x.done) || {}).lines).then((r) => {
       /* the junk each hero's sale took with no plan is what its own "Always sell these" offers next, once the server has taken the sale */
       if (r && r.ok && Object.keys(r.fresh).length) sc.sold = { id: cur.id, bySlot: r.fresh };

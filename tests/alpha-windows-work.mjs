@@ -950,6 +950,17 @@ async function checks(overrides, shots, opts) {
           const moved = sent(s, 'hr_trade_job_start').slice(starts1);
           if (moved.length !== 1 || moved[0].body.p_count !== 3) fails.push('AW-22 a count typed, Start pressed and the row moved under it, sent ' + JSON.stringify(moved.map((c) => c.body)));
           s.countMs = 0;
+          /* AN AMOUNT PICKED SAYS ONE TIME, on the list's row and on its card (review 2026-12-29: "8m, free" beside "Takes 4m") */
+          s.env.trade_jobs.job = null;
+          await pushEnvelope(page, s);
+          await wait(page, (w) => !document.querySelector(w + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]').disabled, W, 8000);
+          const times = () => page.evaluate((w) => [' .hw-jobs-line[data-id="meal_b0"] .hw-jpick-why', ' .hw-job[data-id="meal_b0"] .hw-job-quote'].map((q) => ((document.querySelector(w + q).textContent.replace(/\u00a0/g, ' ').match(/\d+ ?[hms]\b( ?\d+ ?[ms]\b)?/) || [''])[0])), W);
+          const whole = await times();
+          await page.fill(W + ' .hw-job[data-id="meal_b0"] .hw-job-count', '2');
+          await page.keyboard.press('Tab');
+          await page.waitForTimeout(900);
+          const two = await times();
+          if (!whole[0] || whole[0] !== whole[1] || !two[0] || two[0] !== two[1] || two[0] === whole[0]) fails.push('AW-22 the row and the card of a job say two times: ' + JSON.stringify([whole, two]));
           /* THE HEARTH'S LINE IS GONE (the fuel runs left with the old Inner Flame skill, lane/cloud-retire-flame-skill 2026-12-05): the Work
              window carries no hearth line or Stop, and a pointer the server no longer runs draws none */
           s.env.state = Object.assign({}, s.env.state, { active_kind: 'artisan', active_id: 'fuel_bones', active_since: s.env.now, accrued_to: s.env.now });
@@ -1275,6 +1286,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['AW-22 the row keeps the whole order\'s time under a picked amount', 'src/shell/windows/work-jobs.js', 'pickWords(cs, s.quote ? s : r, v)', 'pickWords(cs, r, v)'],
   ['AW-60 the Shop forgets the House', 'src/shell/windows/shop.js', 'const needs = upgradeNeeds(homeOf(st.cs), chestsOf(st.cs));', 'const needs = undefined;'],
   ['AW-60 the tooltip says nothing of a stack no one buys', 'src/shell/windows/item-tip.js', 'const sale = saleWords(id);', "const sale = '';"],
   ['AW-60n the Sell note runs on again (audit A14)', 'src/data/text/shop.js', "  spare_keeps: 'Kept: Equipped Gear, Upgrades, Rares',", "  spare_keeps: 'Kept: Equipped Gear, Upgrades, Rares. It keeps what you wear, better gear and Rares.',"],

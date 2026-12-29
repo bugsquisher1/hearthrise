@@ -318,6 +318,7 @@ function patchEntry(li, h, st) {
   prop(drop, 'disabled', st.sc.pending);
 }
 
+const oneLine = (s) => s.replace(/ /g, '\u00a0');   // an amount never breaks; the words round it may ("per Hero" lay under Take on a phone)
 function patchRow(li, r, st, folded = false) {
   text(li.querySelector('.ht-row-name b'), titleOf(r.task, r.target)); patchFace(li, r.monster, st);
   patchParts(li.querySelector('.ht-row-go'), [groundLink(r.hunt)]);
@@ -329,8 +330,8 @@ function patchRow(li, r, st, folded = false) {
   const pick = st.tally && st.tally.weight ? r.pick : null;
   patchPocket(li.querySelector('.ht-pocket'), pick, st);
   const all = r.held ? null : partyPayOf(r.task, r.gold, st.tallies, true);
-  text(li.querySelector('.ht-pay b'), all ? t('tally.pay_each', { gold: gold(r.gold) }) : gold(r.gold));
-  text(li.querySelector('.ht-pay-party'), all ? t('tally.pay_party', { gold: gold(all.gold) }) : '');
+  text(li.querySelector('.ht-pay b'), all ? t('tally.pay_each', { gold: oneLine(gold(r.gold)) }) : oneLine(gold(r.gold)));
+  text(li.querySelector('.ht-pay-party'), all ? t('tally.pay_party', { gold: oneLine(gold(all.gold)) }) : '');
   text(li.querySelector('.ht-pay-name'), pick ? pieceName(pick) : '');
   const cache = li.querySelector('.ht-pay-cache');
   text(cache, r.cache ? itemName(r.cache) : '');

@@ -3,28 +3,29 @@
 --   (claude/project-thread-uiz06f, 2026-12-29; Tyler: "Take what works on other games that people are familiar with, add it into ours").
 --
 -- STATUS: supabase/migration-notes/3620-collection.sql.json (STAGED until the Coordinator applies it).
--- ORDER: after 1647-hunt-log.sql (the read it restates), 1992-store-buyback.sql (the setting that marks a piece bought back) and 2672-hearth-molds.sql.
+-- ORDER: after 1511-rare-sealed.sql (trait_pieces.unopened), 1647-hunt-log.sql (the read it restates), 1992-store-buyback.sql (the setting that marks a piece bought back) and 2672-hearth-molds.sql.
 -- EDGE-ORDER: either. CLIENT: either; a page without it, or a server without it, leaves the count out.
 --
 -- WHY: a Rare sold or traded leaves trait_pieces, so nothing could say "found before", "3 of 13 on this ground" or "first found at Level 17".
 --   The items a kill drops are kept already (hunt_density.found, 1647). Only the pieces were missing.
 -- WHAT:
 --   account_finds                NEW. One row an account and find: how many, and the first one's ground, hero, Level and time. No client role reads or writes it.
---   hr_find_noted()              AFTER INSERT on trait_pieces. A piece bought back was counted when it was found; a mold is no find. A sale on the Market
+--   hr_find_noted()              A piece counts once its account may see what it is: as it lands, or, one that lands sealed (1510-rare-open.sql), as it is opened, so
+--                                the record never tells what a Seal holds (1511-rare-sealed.sql). A piece bought back was counted when it was found; a mold is no find. A sale on the Market
 --                                moves the row (an update), so what a player bought is never counted as found.
 --   hr_hunt_log()                also answers `finds`: { trait: { id: [n, ground, slot, level, first_ms] }, signature: { ... } }. Same gate, same caller's own rows.
 -- THE PAST: read once from the journal (intents trait_piece, signature_piece, cache_piece), which names each piece's Traits, ground and time. A find made
 --   before the journal's first row is not known. An old find's Level is not known either, and is left null, never guessed.
 -- VALUE: none. Nothing here pays, prices or gates; it is a record. EXPLOIT SURFACE: none new: no verb, and the only writer is the trigger.
--- COST: one insert a Trait found (a few an hour a hero), nothing on any other settle. The read is by the primary key's first column.
+-- COST: one insert a Trait found (a few a day a hero), nothing on any other settle. The read is by the primary key's first column.
 -- REVERSIBLE: drop the trigger and hr_find_noted; re-run 1647's hr_hunt_log; keep the table.
 -- ════════════════════════════════════════════════════════════════════════
 
 do $mig$
 begin
   if to_regprocedure('public.hr_hunt_log()') is null or to_regclass('public.trait_pieces') is null or to_regclass('public.hr_account_data_map') is null
-     or to_regprocedure('public.hr_level_of(uuid,integer)') is null then
-    raise exception '3620 PRECONDITION: 1647-hunt-log.sql, 1071-trait-pieces.sql and 1322-account-privacy.sql first'; end if;
+     or to_regprocedure('public.hr_level_of(uuid,integer)') is null or to_regprocedure('public.hr_piece_unopened()') is null then
+    raise exception '3620 PRECONDITION: 1647-hunt-log.sql, 1071-trait-pieces.sql, 1510-rare-open.sql and 1322-account-privacy.sql first'; end if;
 end $mig$;
 
 -- ── §1 THE RECORD ──
@@ -46,17 +47,20 @@ insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, w
   ('account_finds', 'user_id', 'fk', 'own', '{}', '{}', 'The Traits and Signatures the account has found. Goes with the account by its foreign key.')
   on conflict (tbl, col) do update set purge = excluded.purge, export = excluded.export, also = excluded.also, redact = excluded.redact, why = excluded.why;
 
--- ── §2 THE WRITE, as a piece lands ──
+-- ── §2 THE WRITE, as a piece lands open or is opened ──
 create or replace function public.hr_find_noted()
 returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
+declare p public.trait_pieces;
 begin
   -- COLLECTION (3620-collection.sql): one bought back from the store was counted when it was found (1992-store-buyback.sql).
   if current_setting('hr.buyback', true) = 'on' then return null; end if;
+  -- opened by being given away or rerolled in the same write: the find is its finder's, as it was found
+  if tg_op = 'UPDATE' then p := old; else p := new; end if;
   insert into public.account_finds as f (user_id, kind, find_id, hunt_id, slot, level, first_at)
-    select new.user_id, x.kind, x.id, new.hunt_id, new.found_slot, greatest(1, public.hr_level_of(new.user_id, new.found_slot)), now()
-      from (select 'signature' as kind, new.signature as id where new.signature is not null
+    select p.user_id, x.kind, x.id, p.hunt_id, p.found_slot, greatest(1, public.hr_level_of(p.user_id, p.found_slot)), to_timestamp(p.at_ms / 1000.0)
+      from (select 'signature' as kind, p.signature as id where p.signature is not null
             union
-            select 'trait', e.value->>'id' from jsonb_array_elements(new.traits) e where new.signature is null and e.value->>'id' ~ '^[a-z0-9_]{1,64}$') x
+            select 'trait', e.value->>'id' from jsonb_array_elements(p.traits) e where p.signature is null and e.value->>'id' ~ '^[a-z0-9_]{1,64}$') x
      order by x.kind, x.id
     on conflict (user_id, kind, find_id) do update set n = f.n + 1;
   return null;
@@ -64,19 +68,23 @@ end $fn$;
 revoke all on function public.hr_find_noted() from public, anon, authenticated, service_role;
 drop trigger if exists hr_find_noted on public.trait_pieces;
 create trigger hr_find_noted after insert on public.trait_pieces
-  for each row when (new.rarity <> 'mold') execute function public.hr_find_noted();
+  for each row when (new.rarity <> 'mold' and not new.unopened) execute function public.hr_find_noted();
+drop trigger if exists hr_find_opened on public.trait_pieces;
+create trigger hr_find_opened after update on public.trait_pieces
+  for each row when (old.unopened and not new.unopened and old.rarity <> 'mold') execute function public.hr_find_noted();
 
 -- ── §3 THE PAST, once: only into an account the record says nothing of, so a second apply changes nothing ──
 with told as (
-  select l.user_id, l.slot, l.at, l.meta->>'ground' as ground, 'signature' as kind, l.meta->>'signature' as id
+  select l.user_id, l.slot, l.at, l.meta->>'ground' as ground, 'signature' as kind, l.meta->>'signature' as id, l.meta->>'piece' as piece
     from public.player_ledger l where l.kind = 'trait' and l.intent in ('signature_piece', 'trait_piece', 'cache_piece') and l.meta->>'signature' is not null
   union all
-  select l.user_id, l.slot, l.at, l.meta->>'ground', 'trait', e.value->>'id'
+  select l.user_id, l.slot, l.at, l.meta->>'ground', 'trait', e.value->>'id', l.meta->>'piece'
     from public.player_ledger l cross join lateral jsonb_array_elements(case when jsonb_typeof(l.meta->'traits') = 'array' then l.meta->'traits' else '[]'::jsonb end) e
    where l.kind = 'trait' and l.intent in ('trait_piece', 'cache_piece') and l.meta->>'signature' is null
 ), counted as (
   select t.user_id, t.kind, t.id, count(*)::int as n, (array_agg(t.ground order by t.at))[1] as ground, (array_agg(t.slot order by t.at))[1] as slot, min(t.at) as at
     from told t where t.id ~ '^[a-z0-9_]{1,64}$' and t.slot is not null and t.slot >= 0
+     and not exists (select 1 from public.trait_pieces p where p.unopened and p.user_id = t.user_id and p.id::text = t.piece)   -- one still sealed counts as it is opened
    group by t.user_id, t.kind, t.id
 )
 insert into public.account_finds (user_id, kind, find_id, n, hunt_id, slot, level, first_at)
@@ -113,10 +121,10 @@ end $fn$;
 
 -- ── §5 SELF-CHECK, executed and rolled back ──
 -- (a) a find is counted, a second of it only adds one, and the first one's ground and time stand; a Very Rare counts both Traits; a Signature its name;
--- (b) a piece bought back and a mold are none; (c) selling it takes nothing away; (d) the read is the caller's own; (e) no client role touches it.
+-- (b) a piece bought back and a mold are none, and a sealed one is none until it is opened, once; (c) selling it takes nothing away; (d) the read is the caller's own; (e) no client role touches it.
 do $chk$
 declare
-  v_u constant uuid := '000000c0-0000-4000-a000-000000036201'; v_o constant uuid := '000000c0-0000-4000-a000-000000036202'; v jsonb; v_role text; i int := 0; r record; v_first timestamptz;
+  v_u constant uuid := '000000c0-0000-4000-a000-000000036201'; v_o constant uuid := '000000c0-0000-4000-a000-000000036202'; v jsonb; v_role text; i int := 0; r record; v_first timestamptz; v_shut uuid;
 begin
   foreach v_role in array array['anon', 'authenticated', 'service_role'] loop
     if has_table_privilege(v_role, 'public.account_finds', 'select, insert, update, delete, truncate') then raise exception '3620 §5(e): % can touch account_finds', v_role; end if;
@@ -144,6 +152,13 @@ begin
     if v->'trait'->'zz_one'->0 is distinct from '3'::jsonb or v->'trait'->'zz_one'->>1 is distinct from 'zz_ground_a' or v->'trait'->'zz_two'->0 is distinct from '1'::jsonb
        or v->'signature'->'zz_sig'->0 is distinct from '1'::jsonb or v->'trait'->'zz_one'->3 is distinct from '1'::jsonb then raise exception '3620 §5(a): the finds read %', v; end if;
     if v->'trait' ? 'zz_back' or (select count(*) from jsonb_object_keys(v->'trait')) <> 2 then raise exception '3620 §5(b): a piece bought back or a mold was counted: %', v; end if;
+    insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, hunt_id, step, depth, instance_id, kill_unit, at_ms, unopened)
+      values (v_u, 0, 'bronze_helm', 'head', 1, 'rare', '[{"id":"zz_shut","rank":1}]', 'zz_ground_b', 0, 1, gen_random_uuid(), 99, 2000, true) returning id into v_shut;
+    if public.hr_hunt_log()->'finds' is distinct from v then raise exception '3620 §5(b): the record tells what a Seal holds'; end if;
+    update public.trait_pieces set unopened = false, traits = '[{"id":"zz_new","rank":1}]' where id = v_shut;
+    update public.trait_pieces set item_level = 2 where id = v_shut;
+    v := public.hr_hunt_log()->'finds';
+    if v->'trait'->'zz_shut' is distinct from '[1, "zz_ground_b", 0, 1, 2000]'::jsonb or v->'trait' ? 'zz_new' then raise exception '3620 §5(b): an opened Seal is not counted once, as it was found: %', v; end if;
     select first_at into v_first from public.account_finds where user_id = v_u and find_id = 'zz_one';
     delete from public.trait_pieces where user_id = v_u;
     if public.hr_hunt_log()->'finds' is distinct from v or (select first_at from public.account_finds where user_id = v_u and find_id = 'zz_one') is distinct from v_first then raise exception '3620 §5(c): a piece sold took its find along'; end if;

@@ -13,6 +13,7 @@
 //   BC-4  the win sounds once, `victory`, however often the card is drawn again; a boss already told, or the switch off, brings no card, no sound, and the report at once
 //   BC-5  on a ground whose hunt goes on, the card says so and the hunt runs behind it; closed, he is never told again
 //   BC-6  over a hunt that goes on it closes by itself after 15 seconds on screen, never under the pointer, and he is told no more (play reviews 2026-12-28)
+//   BC-8  Lord Krell, who waits in his own hall behind a key: his win has the card, his title is claimed on it for nothing and then worn, and a hall left early has none
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-45 | A boss's first fall - his banner, the gear he dropped, the victory sound once, then the report
 // ci-run: node tests/boss-card.mjs
@@ -21,6 +22,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { wait, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
 import { waitWin } from './_client-harness.mjs';
+import { MONSTERS } from '../src/data/monsters.js';
 
 const CARD = 'src/shell/windows/boss-card.js', REPORTS = 'src/shell/boss-reports.js';
 
@@ -41,6 +43,7 @@ async function pure() {
 }
 
 const IRON = async (p) => { await p.addInitScript(() => { localStorage.setItem('hr-ui-skin', 'iron'); window.__cues = []; addEventListener('hr-sfx', (e) => { if (e.detail && e.detail.find) window.__cues.push(e.detail.find); }); }); };
+const KRELL = Object.fromEntries((MONSTERS.lord_krell.drops || []).slice(0, 3).map((d) => [d.id, 1]));   // what his own table drops
 const TALLY = { kills: 9, gold: 20, xp: 200, loot: { bones: 9, bronze_helm: 1, leather_helmet: 1, apprentice_helmet: 1 }, first_kills: ['mill_rat', 'gnawler'] };
 const hunting = (boss, hunt) => (e) => { e.hunt = Object.assign({}, e.hunt, { hunt_id: hunt, ended: false, session: Object.assign({}, e.hunt.session, { hunt, tally: Object.assign({}, TALLY, { first_kills: [boss] }) }) }); };
 const cellarDone = (e) => {
@@ -92,6 +95,29 @@ async function checks(overrides, shots, opts) {
       ok(!(await at.page.$(REPORT)), 'BC-7 the report that was read and closed opens again');
       await at.ctx.close();
     }
+    if (runs('BC-8')) for (const [reason, viewport, lang] of [['boss_felled', { width: 1366, height: 768 }], ['boss_felled', { width: 1920, height: 1080 }, 'pl-PL'], ['boss_felled', { width: 1366, height: 768 }, 'pt-BR'], ['left', { width: 1366, height: 768 }]]) {
+      const krell = (over) => ({ worn: null, rows: [Object.assign({ id: 'krellsbane', words: 'the Krellsbane', price: 0, kills: 1, have: 1, held: false, worn: false }, over)] }), tag = viewport.width + ' ' + (lang || 'en') + ' ' + reason;
+      const at = await open({ viewport, shippedFonts: true, before: async (p) => { await IRON(p); if (lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: hunting('mill_rat', 'krells_hold_hall') });
+      at.s.answer = Object.assign({}, at.s.answer, { hr_title_buy: () => { at.s.env.titles = krell({ held: true }); return { ok: true }; }, hr_title_wear: () => { at.s.env.titles = Object.assign(krell({ held: true, worn: true }), { worn: 'krellsbane' }); return { ok: true }; } });
+      at.s.env.titles = krell({ have: reason === 'left' ? 0 : 1 });
+      at.s.env.hunt = Object.assign({}, at.s.env.hunt, { hunt_id: 'krells_hold_hall', ended: true, session: Object.assign({}, at.s.env.hunt.session, { hunt: 'krells_hold_hall', end_reason: reason, entered_at: new Date(Date.parse(at.s.env.now) - 372000).toISOString(), ended_at: at.s.env.now, phase: 'ended', tally: { kills: 5, gold: 900, xp: 5000, loot: KRELL, first_kills: [] } }) });
+      at.s.env.state = Object.assign({}, at.s.env.state, { active_kind: 'idle', active_id: null });
+      await pushEnvelope(at.page, at.s);
+      if (reason === 'left') { ok(await reportUp(at.page), 'BC-8 a hall left early opens no report'); ok(!(await at.page.evaluate(LOOK)).up, 'BC-8 a hall left early has his card'); await at.ctx.close(); continue; }
+      ok(await wait(at.page, CARD_UP), 'BC-8 ' + tag + ' Lord Krell fell and no card stands');
+      await at.page.waitForTimeout(2200);
+      const l = await at.page.evaluate(LOOK), title = () => at.page.evaluate(() => { const c = document.querySelector('.bc-title'), b = /** @type {HTMLElement} */ (c.querySelector('button')), w = /** @type {HTMLElement} */ (c.querySelector('em')); return [c.querySelector('b').textContent, b.hidden ? '' : b.textContent, w.hidden ? '' : w.textContent, !!c.querySelector('i img')]; });
+      await shot(at.page, 'boss-card-krell-' + viewport.width + '-' + (lang || 'en'));
+      ok(l.up && l.title && !l.on && !l.report && !l.out.length && !l.cut.length && l.name === (lang === 'pt-BR' ? 'Lorde Krell' : 'Lord Krell'), 'BC-8 ' + tag + ' his card reads ' + JSON.stringify(l));
+      if (!lang) {
+        ok(JSON.stringify(await title()) === '["Krellsbane","Claim Title","",true]', 'BC-8 his title reads ' + JSON.stringify(await title()));
+        for (const next of ['["Krellsbane","Equip Title","",true]', '["Krellsbane","","Equipped",true]']) { await at.page.click('.bc [data-bc="title"]'); await pushEnvelope(at.page, at.s); await at.page.waitForTimeout(700); const now = JSON.stringify(await title()); ok(now === next, 'BC-8 pressed, his title reads ' + now + ', not ' + next); }
+        await at.page.click('.bc [data-bc="close"]');
+        ok(await reportUp(at.page), 'BC-8 his card is closed and no report opens');
+        await shot(at.page, 'boss-card-krell-report');
+      }
+      await at.ctx.close();
+    }
     if (runs('BC-4')) for (const [why, residue] of [['he was told', { bossesTold: ['gnawler'] }], ['the switch is off', { bossReports: { on: false, at: 5 } }]]) {
       const at = await open({ before: IRON, residue, mutateEnv: hunting('mill_rat', 'mill_cellar') });
       cellarDone(at.s.env); await pushEnvelope(at.page, at.s);
@@ -128,6 +154,8 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['BC-8 only a called boss has a card', REPORTS, "const call = run.reason === 'boss_felled' ? roomOfHunt(run.hunt) : null", "const call = run.reason === 'boss_felled' && roomOfHunt(run.hunt)?.kind === 'call' ? roomOfHunt(run.hunt) : null"],
+  ['BC-8 the card of a hall says no title', CARD, 'const id = call && titleOfCall(call), step', "const id = call && call.kind === 'call' && titleOfCall(call), step"],
   ['BC-3 a hunt that ends with him has no card', REPORTS, "|| (run.reason === 'outgrown' && run.forfeit !== true)", ''],
   ['BC-3 the report opens over the card', REPORTS, 'held = !!now && now.over;', 'held = false;'],
   ['BC-3 the card says an ended hunt goes on', CARD, "prop($('.bc-on'), 'hidden', up.last);", "prop($('.bc-on'), 'hidden', up.called);"],

@@ -165,7 +165,7 @@ function stackPresses(st, sub, o, k) {
   if (st.rules) k.btn(k.rest, t('details.rule', { rule: planWords(st.rules.loot[id]) }), 'it-ask', st.away ? k.town : '', { 'data-ask': 'rule' });
 }
 
-/** The group of a Rare's presses standing open: 'rework', 'more' or null. */
+/** The group of a Rare's presses that stands open ('rework', 'more' or null). */
 export const foldOf = (sc, sub) => ['rework', 'more'].find((g) => sc.itMore === sub.key + ':' + g) || null;
 const whysHtml = (why) => (why.size ? '<div class="it-why">' + whyRows([...why.values()]).map(([a, b]) => IK.row(a, b, { sub: true })).join('') + '</div>' : '');
 

@@ -518,8 +518,15 @@ const mb = (b) => Math.round(b / 1048576);
 setFlagsFromString('--expose-gc');
 const collect = runInNewContext('gc');
 async function settledRss() {
-  for (let i = 0; i < 3; i++) { collect(); await new Promise((r) => setTimeout(r, 20)); }
-  return process.memoryUsage().rss;
+  /* a closed replay's memory goes back a turn or two after the collector ran, later on a busy machine: ask until it stops falling, at most 3 s */
+  let low = Infinity;
+  for (let i = 0, still = 0; i < 30 && still < 5; i++) {
+    collect(); await new Promise((r) => setTimeout(r, i < 3 ? 20 : 100));
+    const now = process.memoryUsage().rss;
+    still = now < low - 16 * 1048576 ? 0 : still + 1;
+    low = Math.min(low, now);
+  }
+  return low;
 }
 
 async function main() {

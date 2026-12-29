@@ -114,7 +114,9 @@ const TIMED = /^node (?:tools\/beta-load\.mjs --(?!selftest)|tests\/perf-budget\
 const needsRead = new Map();
 const needsOnce = (guard) => { if (!needsRead.has(guard)) needsRead.set(guard, needsOf(guard, ROOT)); return needsRead.get(guard); };
 /** What a check needs of the pool. The PostgreSQL 17 tests share one scratch server's port and folder, so one runs at a time. Pure but for the file read. */
-const needsFor = (r) => ({ ...(r.guard ? needsOnce(r.guard) : { kind: 'plain', weight: 1 }), ...(r.need === 'pg17' ? { kind: 'pg17' } : {}), ...(TIMED.test(r.cmd) ? { weight: Infinity } : {}) });
+/* It replays the whole database once a control and grows past 8 GB (its own header): beside two others one was ended on a 16 GB machine (52478760514). */
+const GREEDY = /\btests\/mutant-control\.mjs\b/;
+const needsFor = (r) => ({ ...(r.guard ? needsOnce(r.guard) : { kind: 'plain', weight: 1 }), ...(r.need === 'pg17' ? { kind: 'pg17' } : {}), ...(TIMED.test(r.cmd) || GREEDY.test(r.cmd) ? { weight: Infinity } : {}) });
 
 /**
  * The commands to run, quickest first. Pure.
@@ -522,10 +524,10 @@ async function selftest() {
       const v = impl.verdictOf(played);
       const beside = { pg: 0, timed: 0 };
       const on = new Set();
-      await impl.play([{ cmd: 'node a', need: 'pg17', s: 1 }, { cmd: 'node b', need: 'pg17', s: 1 }, { cmd: 'node c', s: 1 }, { cmd: 'node tests/perf-budget.mjs', s: 1 }, { cmd: 'node d', s: 1 }], { jobs: 2, minutes: 1, dirs, needs: impl.needsFor, run: async (r) => {
+      await impl.play([{ cmd: 'node a', need: 'pg17', s: 1 }, { cmd: 'node b', need: 'pg17', s: 1 }, { cmd: 'node c', s: 1 }, { cmd: 'node tests/perf-budget.mjs', s: 1 }, { cmd: 'node tests/mutant-control.mjs', s: 1 }, { cmd: 'node d', s: 1 }], { jobs: 2, minutes: 1, dirs, needs: impl.needsFor, run: async (r) => {
         on.add(r);
         if ([...on].filter((x) => x.need).length > 1) beside.pg++;
-        if (on.size > 1 && [...on].some((x) => /perf-budget/.test(x.cmd))) beside.timed++;
+        if (on.size > 1 && [...on].some((x) => /perf-budget|mutant-control/.test(x.cmd))) beside.timed++;
         await new Promise((f) => { setTimeout(f, 5); });
         on.delete(r);
         return { status: 0, ms: 1 };

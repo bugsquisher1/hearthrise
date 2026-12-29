@@ -213,7 +213,7 @@ export const ABILITY_TEXT = Object.freeze({
   does_bowled_over: 'Strikes up to {max} enemies around your target and throws them into the air for {secs} seconds. They can\'t act, and every hit on them from a bow, crossbow or javelin is a Critical Hit. Bosses take the hit but stay on the ground.',
   does_short_fuse: 'Fires burning arrows at an enemy and those around it, up to {max} in total. Enemies that are hit run from your party, and after {secs} seconds they explode and damage every enemy next to them. Bosses don\'t run, but they still explode.',
   does_through_the_ranks: 'Once every {secs} seconds, {move} becomes a dash through up to 3 enemies within {tiles} tiles. The dash back strikes each of them again for {share}% of the damage.',
-  does_loose_binding: 'Strikes a cursed enemy and copies every harmful effect your party has put on it to all enemies within {tiles} tiles. The copies last their full time and deal double damage.',
+  does_loose_binding: 'Strikes a cursed enemy and copies every harmful effect your party has put on it to all enemies within {tiles} tiles. The copies last their full time and deal triple damage.',
   does_harvest_supper: 'Can be used once your party has killed {kills} enemies. Every hero in your party restores {back}% of their maximum health and attacks {faster}% faster for {secs} seconds.',
   hint_loose_binding: 'Use it on an enemy with several harmful effects.',
   hint_harvest_supper: 'Use it at the start of the next fight.',

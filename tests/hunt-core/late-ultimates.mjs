@@ -4,8 +4,9 @@
 //   straw       what stands round it does nothing for four seconds, a boss fights on; then it bursts on everything within two tiles, once
 //   keg         it goes off after five seconds, or as the enemy falls, for more the more the enemy took; what stands three tiles away is not hit
 //   crossed     a hit that leaves it under 35% of its Health kills it; over that it lives; a boss is never crossed out
-//   ink         the copy strikes twice a second for twelve (a small enemy's; pack-ultimates.mjs has the others), going on to the next enemy when one falls, wherever its hero is
+//   ink         the copy strikes twice a second for twenty (a small enemy's; pack-ultimates.mjs has the others), going on to the next enemy when one falls, wherever its hero is
 //   thrown      a monster's blow from afar lands on the monster while it lasts, for a party mate too; one from beside the hero, and one after it, hurt as ever
+//   weak-side   Don't Let Go and All Together take the place of the weaker ability of their weapon, and the stronger one plays on beside them
 //   tree-slot   each plays from step 8 of its tree in the place of the one it blocks, and none blocks a Counter
 import { suiteH4 } from './fixtures/h4.js';
 import { casts, facing, holds, lost, of } from './fixtures/ultimates.js';
@@ -65,8 +66,8 @@ const cases = {
   ink: async (M) => {
     const x = await facing(M, [{ x: 13, y: 3, hp: 1500 }, { x: 15, y: 3 }, { x: 20, y: 3 }], { role: 'mage', arm: 'grimoire' }, 7), [a, b, c] = x.mons; x.inst.heroes[1].slots = [];
     x.fire('back_from_the_page', x.h); x.h.x = 5; const hits = []; let n = x.sc.events.length;
-    x.step(15000, () => { M.abilities.castAbilities(x.inst, x.sc); for (const e of x.sc.events.slice(n)) if (e.type === 'dmg' && e.ability === 'back_from_the_page') hits.push(e); n = x.sc.events.length; });
-    if (hits.length < 22 || hits.length > 24) return 'it struck ' + hits.length + ' times';
+    x.step(23000, () => { M.abilities.castAbilities(x.inst, x.sc); for (const e of x.sc.events.slice(n)) if (e.type === 'dmg' && e.ability === 'back_from_the_page') hits.push(e); n = x.sc.events.length; });
+    if (hits.length < 38 || hits.length > 40) return 'it struck ' + hits.length + ' times';
     if (a.alive || !lost(b) || lost(c)) return 'it struck ' + [a.alive, lost(b), lost(c)].join();
     const all = hits.reduce((s, e) => s + e.amount, 0); return Math.abs(x.counts('back_from_the_page') - all) <= 1 ? null : 'the report counts ' + x.counts('back_from_the_page') + ' of ' + all;
   },
@@ -79,6 +80,15 @@ const cases = {
     if (!(blow(far, x.h, { id: 'poison', dot: true }) > 0)) return 'a tick was thrown back';
     if (x.counts('thrown_back') !== lost(far)) return 'the report counts ' + x.counts('thrown_back');
     x.step(7100); return blow(far, x.h) > 0 ? null : 'it lasts for good';
+  },
+  'weak-side': async (M) => {
+    for (const [id, d, role, out, stays] of [['dont_let_go', 'javelin', 'melee_dps', 'finishing_throw', 'impale'], ['all_together', 'ranged', 'ranger', 'raking_shot', 'flame_volley']]) {
+      const row = M.AD.ABILITIES[id], steps = { [row.tree]: 8 }, slot = (x) => ({ id: 's_' + x, enabled: true, action: { type: 'ability', id: x }, conditions: [], join: 'and' });
+      const plays = (await of(M, 'src/core/hunt/conditions.js')).placeBar([out, stays, id].map(slot), role, (x) => M.AD.learnedMove(x, steps), 99, { d, steps }).rows.filter((x) => x.slot.action.type === 'ability').map((x) => x.slot.action.id);
+      if (plays[0] !== id || plays.includes(out) || !plays.includes(stays)) return id + ' beside both plays ' + plays;
+      if (M.AD.withUltimates([stays, out], d, steps).join() !== [stays, id].join()) return id + ' lands on ' + M.AD.withUltimates([stays, out], d, steps);
+    }
+    return null;
   },
   'tree-slot': async (M) => {
     for (const id of ['dont_let_go', 'scarecrow', 'powder_keg', 'crossed_out', 'back_from_the_page', 'thrown_back', 'bowled_over', 'tear_loose', 'loose_binding', 'harvest_supper']) {
@@ -102,6 +112,8 @@ const mutants = [
   { name: 'a boss is crossed out', case: 'crossed', edits: [[LT, '&& isBoss(inst, m);', '&& false;']] },
   { name: 'the copy strikes twice as often', case: 'ink', edits: [[LT, 'stood % k.everyMs', 'stood % 100']] },
   { name: 'the copy stays with the first', case: 'ink', edits: [[LT, 'if (!hit.length) return;', 'if (!hit.length || at.x !== 13) return;']] },
+  { name: 'it blocks Impale', case: 'weak-side', edits: [['src/data/abilities.js', "pair: 'finishing_throw', tree: 'long_throw'", "pair: 'impale', tree: 'long_throw'"]] },
+  { name: 'the arrow blocks Flame Volley', case: 'weak-side', edits: [['src/data/abilities.js', "pair: 'raking_shot', tree: 'pathfinder'", "pair: 'flame_volley', tree: 'pathfinder'"]] },
   { name: 'only its own hero is safe', case: 'thrown', edits: [[LT, '(x === t || isAlly(x, t)) && stackWith', 'x === t && stackWith']] },
   { name: 'a blow from beside it comes back too', case: 'thrown', edits: [[LT, ' || cheb(m, t) <= 1) return false;', ') return false;']] },
   { name: 'a practice fight kills what is crossed out', case: 'crossed', edits: [[LT, 'if (standsAgain(inst, m)) r.felled = true; else r.killed = true;', 'r.killed = true;']] },

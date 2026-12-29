@@ -4,7 +4,7 @@
 //
 // BOWLED OVER (Firing Line, statuses.js `sureFor`, status-effects.js sureCrit): the pack is in the air. It can't act, and every shot and javelin at it is a Critical Hit.
 // TEAR LOOSE (Pinned Down, `pins`): the javelins hold the pack to the ground, then each comes back, hits again and makes the hero's other abilities ready sooner.
-// LOOSE BINDING (Spreading Ink, `copies`): everything harmful the party has put on one enemy goes onto all that stand near it, twice as strong, its time starting over.
+// LOOSE BINDING (Spreading Ink, `copies`): everything harmful the party has put on one enemy goes onto all that stand near it, stronger, its time starting over.
 // SENTRY TURRET, DEAD WEIGHT: `shoveFrom`, an enemy set down some tiles away from a hero.
 // BACK FROM THE PAGE (Red Ledger): the copy fights as its enemy did (INK, by role).
 // HARVEST SUPPER (Full Barn, `fills`): kills fill it.

@@ -191,7 +191,7 @@ export const ABILITY = {
   does_bowled_over: 'Trafia maksymalnie {max} wrogów wokół celu i wyrzuca ich w powietrze na {secs} s. Nie mogą nic zrobić, a każdy celny strzał z łuku lub kuszy i każdy celny rzut oszczepem zadaje im trafienie krytyczne. Bossowie otrzymują cios, ale zostają na ziemi.',
   does_short_fuse: 'Wystrzeliwuje płonące strzały we wroga i innych wokół niego, łącznie do {max} celów. Trafieni wrogowie uciekają przed twoją drużyną, a po {secs} s wybuchają i ranią wszystkich wrogów stojących tuż obok. Bossowie nie uciekają, ale też wybuchają.',
   does_through_the_ranks: 'Raz na {secs} s {move} staje się szarżą przez maksymalnie 3 wrogów w promieniu {tiles} pól. W drodze powrotnej trafia każdego z nich ponownie, zadając {share}% obrażeń.',
-  does_loose_binding: 'Trafia przeklętego wroga i kopiuje wszystkie szkodliwe efekty nałożone na niego przez twoją drużynę na wszystkich wrogów w promieniu {tiles} pól. Kopie trwają pełny czas i zadają podwójne obrażenia.',
+  does_loose_binding: 'Trafia przeklętego wroga i kopiuje wszystkie szkodliwe efekty nałożone na niego przez twoją drużynę na wszystkich wrogów w promieniu {tiles} pól. Kopie trwają pełny czas i zadają potrójne obrażenia.',
   does_harvest_supper: 'Można jej użyć, gdy twoja drużyna zabije {kills} wrogów. Każdy bohater w drużynie odzyskuje {back}% maksymalnego zdrowia i atakuje o {faster}% szybciej przez {secs} s.',
   hint_loose_binding: 'Użyj na wrogu, na którym jest kilka szkodliwych efektów.',
   hint_harvest_supper: 'Użyj na początku następnej walki.',

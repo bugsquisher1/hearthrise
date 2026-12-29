@@ -361,7 +361,7 @@ export const STATUSES = Object.freeze({
   crossed: Object.freeze({ id: 'crossed', name: 'Crossed Out', key: 'crossed', hidden: true, durationMs: 10000, maxStacks: 1, endsPm: 350 }),
   /* (THROWN BACK, BACK FROM THE PAGE and HARVEST SUPPER, on heroes) */
   thrown_back: Object.freeze({ id: 'thrown_back', name: 'Thrown Back', key: 'thrown_back', hidden: true, durationMs: 7000, maxStacks: 1, throwsPm: 1000 }),
-  paged: Object.freeze({ id: 'paged', name: 'Back From the Page', key: 'paged', hidden: true, durationMs: 12000, maxStacks: 1, inks: true }),
+  paged: Object.freeze({ id: 'paged', name: 'Back From the Page', key: 'paged', hidden: true, durationMs: 20000, maxStacks: 1, inks: true }),
   supper: Object.freeze({ id: 'supper', name: 'Harvest Supper', key: 'supper', hidden: true, durationMs: 12000, maxStacks: 1, quickPm: 600 }),
   caltrops: Object.freeze({ id: 'caltrops', name: 'Caltrops', key: 'caltrops', hidden: true, refresh: 'keep',
     ground: Object.freeze({ r: 1 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 8000, maxStacks: 3, blowPm: 36,

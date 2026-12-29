@@ -99,6 +99,7 @@ try {
   if (shots) await a.shot('create-picked');
 
   /* ── CW-3 ── */
+  await a.endQuests();
   /* The task a new hero's first entry takes (src/app/first-entry.js) is refused here, exactly as local-world's createHero does by default. */
   const FIRST = /\/rest\/v1\/rpc\/hr_tally_accept(\?|$)/;
   const refuseFirst = (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'harness_town' }) });

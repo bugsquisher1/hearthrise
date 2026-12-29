@@ -628,3 +628,5 @@
 {"id":"caa04eb3","on":"2026-12-29","move":{"town":{"gzipBytes":1297}},"why":"the makeover: the first steps' quests, the return report, Traits and Talents in plain words, the Tower's row in Hunts and the hunt tools that come by Level all stand on the town's first screen"}
 {"id":"bfbd046a","on":"2026-12-28","move":{"town":{"gzipBytes":2051}},"why":"Bold's ground dangers, the marks' tooltips and the fallen hero's return card: two small modules and their lines, all drawn in the town's Hunts window and HUD"}
 {"id":"b7fe64af","on":"2026-12-29","move":{"town":{"gzipBytes":117}},"why":"the Hunt Report's row for waiting quest rewards and its words (first steps, ac5293a4e1)"}
+{"id":"bfbd046a","on":"2026-12-28","move":{"town":{"gzipBytes":2051}},"why":"Bold's ground dangers, the marks' tooltips and the fallen hero's return card: two small modules and their lines, all drawn in the town's Hunts window and HUD"}
+{"id":"2f2da145","on":"2026-12-29","move":{"sign-in":{"gzipBytes":65}},"why":"v0.3.59's own version string packs a few bytes longer; no code joined the sign-in screen"}

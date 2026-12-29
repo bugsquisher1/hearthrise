@@ -32,7 +32,7 @@ export const times = (x) => t('depth.times', { n: dec(x.toFixed(2)) });
 export const ofDepths = (n, of = DEPTHS) => t('depth.of', { n, of: Math.max(n, of) });
 
 /** The one rule's two halves: to the last safe Depth a fight breaks off as Steady does, past it as Bold does (src/core/hunt/danger.js stanceAt). */
-export const HALVES = Object.freeze([['steady', 'depth.to_safe'], ['bold', 'depth.past_safe']]);
+export const HALVES = Object.freeze([['steady', 'depth.to_safe', 'depth.about_safe'], ['bold', 'depth.past_safe', 'depth.about_past']]);
 /** The Depths a landing table reads, to the deepest `of`; a death lands nowhere from a Depth nobody dies at. */
 export const landingRows = (of) => (of > SAFE_DEPTH ? [10, 20, SAFE_DEPTH, of] : [5, 10, 15, of]);
 

@@ -3048,13 +3048,19 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
     for (const vp of run('barwords') ? [PHONES[0], { width: 844, height: 390 }] : []) {
       const tag = tagOf(vp) + ' pl-PL', o = await open(vp, HUNT, newHero, { settle: 1500, unpressed: true, fonts: true, route: (page) => page.addInitScript(() => localStorage.setItem('hr.lang', 'pl-PL@2')) });
       if (!o.up) { fails.push('PH-37 [' + tag + '] the hunt did not mount'); await done(o, tag); continue; }
-      const still = await barPlanted(o.page, { name: 'Głogowy Labirynt', mark: 'Ryzyko Zwykłe · Głębia 1 z 20', leave: 'Opuść Polowanie (Wszyscy 4)' });
-      /* its ą and ł come from a font file of their own, fetched when they are first drawn: on a slow machine the words were read in the wider stand-in (52610139792) */
-      await o.page.evaluate(() => document.fonts.ready.then(() => 0));
-      const f = await o.page.evaluate(() => { const bar = window.__r('.ht-bar'), party = window.__r('[data-hs-widget="party"]'), m = document.querySelector('.ht-bar .ht-mark'); m.textContent = 'Ryzyko Zwykłe · Głębia 1 z 20'; document.querySelector('.ht-bar .is-leave').textContent = 'Opuść Polowanie (Wszyscy 4)';
-        return { lang: document.documentElement.lang, folded: !!document.querySelector('.hs-widget.is-party.is-folded'), bar: [Math.round(bar.left), Math.round(bar.right), Math.round(bar.height)], party: [Math.round(party.left), Math.round(party.right)],
-          clear: !window.__cross(bar, party), tall: Object.fromEntries(Array.from(document.querySelectorAll('.ht-bar, .ht-bar > *, .ht-ground > *')).filter((e) => e.getClientRects().length).map((e) => [e.className, Math.round(e.getBoundingClientRect().height)])), mark: m.scrollWidth <= m.clientWidth + 1,
-          acts: Array.from(document.querySelectorAll('.ht-bar button:not([hidden])')).filter((b) => b.getClientRects().length).map((b) => window.__hits(b) && b.scrollWidth <= b.clientWidth + 1) }; });
+      let still = false, f = null;
+      /* the game's own pass gives a bar whose words grew its new left: on a slow machine five still frames came before that pass, the bar read at the room its shorter words had
+         (52610139792, 52624335437: left at 257, 161 here). A bar cut by a rule stays cut through every one of these. */
+      for (let k = 0; k < 8 && !(f && f.mark && f.clear); k++) {
+        if (k) await o.page.waitForTimeout(400);
+        still = await barPlanted(o.page, { name: 'Głogowy Labirynt', mark: 'Ryzyko Zwykłe · Głębia 1 z 20', leave: 'Opuść Polowanie (Wszyscy 4)' });
+        /* its ą and ł come from a font file of their own, fetched when they are first drawn: on a slow machine the words were read in the wider stand-in (52610139792) */
+        await o.page.evaluate(() => document.fonts.ready.then(() => 0));
+        f = await o.page.evaluate(() => { const bar = window.__r('.ht-bar'), party = window.__r('[data-hs-widget="party"]'), m = document.querySelector('.ht-bar .ht-mark'); m.textContent = 'Ryzyko Zwykłe · Głębia 1 z 20'; document.querySelector('.ht-bar .is-leave').textContent = 'Opuść Polowanie (Wszyscy 4)';
+          return { left: document.querySelector('.hs-widget.is-hunt-topbar').style.left, mark: m.scrollWidth <= m.clientWidth + 1, lang: document.documentElement.lang, folded: !!document.querySelector('.hs-widget.is-party.is-folded'), bar: [Math.round(bar.left), Math.round(bar.right), Math.round(bar.height)], party: [Math.round(party.left), Math.round(party.right)],
+            clear: !window.__cross(bar, party), tall: Object.fromEntries(Array.from(document.querySelectorAll('.ht-bar, .ht-bar > *, .ht-ground > *')).filter((e) => e.getClientRects().length).map((e) => [e.className, Math.round(e.getBoundingClientRect().height)])),
+            acts: Array.from(document.querySelectorAll('.ht-bar button:not([hidden])')).filter((b) => b.getClientRects().length).map((b) => window.__hits(b) && b.scrollWidth <= b.clientWidth + 1) }; });
+      }
       if (!still || f.lang !== 'pl-PL' || !f.folded) fails.push('PH-37 [' + tag + '] CONTROL: not a still Polish bar beside a folded panel: ' + JSON.stringify([still, f]));
       if (!f.clear || !f.mark || f.bar[2] > 64) fails.push('PH-37 [' + tag + '] the hunt bar runs under the Party panel, or its Risk and depth are cut: ' + JSON.stringify(f));
       if (f.acts.length < 3 || f.acts.some((x) => x !== true)) fails.push('PH-37 [' + tag + '] the hunt bar loses a press: ' + JSON.stringify(f));

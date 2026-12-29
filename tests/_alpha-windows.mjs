@@ -163,9 +163,9 @@ export async function reloadAndPlay(page) {
 async function signInAndPlay(page, base) {
   await page.goto(base + '/play.html', { waitUntil: BOOTED, timeout: BOOT_MS });
   await signIn(page);
-  await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
+  await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'), null, BOOT_MS);   // the machine's time, not a rule: a look of six pages at once opened none in 8 s (52610139792)
   await page.click('[data-app="play"][data-slot="0"]');
-  return wait(page, () => document.querySelector('.hs-launchers'));
+  return wait(page, () => document.querySelector('.hs-launchers'), null, BOOT_MS);
 }
 
 /* A new full envelope, the way the live game gets one: a settle the SERVER committed (the world tick, another

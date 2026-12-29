@@ -176,9 +176,9 @@ async function enter(browser, base, viewport, residue, perSlot, contextOpts) {
   /* the page load is the machine's, not a rule: a cold module graph on a slow disk took 12 s (2026-10-22) */
   await page.goto(base + '/play.html', { waitUntil: 'load', timeout: 30000 });
   await signIn(page);
-  await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
+  await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'), null, 45000);
   await page.click('[data-app="play"][data-slot="0"]');
-  const up = await wait(page, () => window.__world && window.__world.stats().walk && window.__world.screenOf(0, 0) && !document.querySelector('.is-opening') && document.querySelector('.hs-launchers'));
+  const up = await wait(page, () => window.__world && window.__world.stats().walk && window.__world.screenOf(0, 0) && !document.querySelector('.is-opening') && document.querySelector('.hs-launchers'), null, 45000);
   await page.waitForTimeout(400);
   return { ctx, page, errors, up };
 }
@@ -417,9 +417,9 @@ async function playOne(browser, base, viewport, env, stand, iron = false, more =
   await stubSlots(page, s);
   await page.goto(base + '/play.html', { waitUntil: 'load', timeout: 30000 });
   await signIn(page);
-  await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
+  await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'), null, 45000);
   await page.click('[data-app="play"][data-slot="0"]');
-  const up = await wait(page, () => window.__world && window.__world.stats().frames > 0 && document.querySelector('.hs-launchers'));
+  const up = await wait(page, () => window.__world && window.__world.stats().frames > 0 && document.querySelector('.hs-launchers'), null, 45000);
   return { ctx, page, errors, up, s };
 }
 const SIZES = [['1440x900', { width: 1440, height: 900 }], ['1280x800', { width: 1280, height: 800 }], ['922x423', { width: 922, height: 423 }]];

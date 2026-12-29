@@ -3049,6 +3049,8 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       const tag = tagOf(vp) + ' pl-PL', o = await open(vp, HUNT, newHero, { settle: 1500, unpressed: true, fonts: true, route: (page) => page.addInitScript(() => localStorage.setItem('hr.lang', 'pl-PL@2')) });
       if (!o.up) { fails.push('PH-37 [' + tag + '] the hunt did not mount'); await done(o, tag); continue; }
       const still = await barPlanted(o.page, { name: 'Głogowy Labirynt', mark: 'Ryzyko Zwykłe · Głębia 1 z 20', leave: 'Opuść Polowanie (Wszyscy 4)' });
+      /* its ą and ł come from a font file of their own, fetched when they are first drawn: on a slow machine the words were read in the wider stand-in (52610139792) */
+      await o.page.evaluate(() => document.fonts.ready.then(() => 0));
       const f = await o.page.evaluate(() => { const bar = window.__r('.ht-bar'), party = window.__r('[data-hs-widget="party"]'), m = document.querySelector('.ht-bar .ht-mark'); m.textContent = 'Ryzyko Zwykłe · Głębia 1 z 20'; document.querySelector('.ht-bar .is-leave').textContent = 'Opuść Polowanie (Wszyscy 4)';
         return { lang: document.documentElement.lang, folded: !!document.querySelector('.hs-widget.is-party.is-folded'), bar: [Math.round(bar.left), Math.round(bar.right), Math.round(bar.height)], party: [Math.round(party.left), Math.round(party.right)],
           clear: !window.__cross(bar, party), tall: Object.fromEntries(Array.from(document.querySelectorAll('.ht-bar, .ht-bar > *, .ht-ground > *')).filter((e) => e.getClientRects().length).map((e) => [e.className, Math.round(e.getBoundingClientRect().height)])), mark: m.scrollWidth <= m.clientWidth + 1,

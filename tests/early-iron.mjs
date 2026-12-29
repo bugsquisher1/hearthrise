@@ -1608,12 +1608,12 @@ async function gearRule({ fails, open, shot }) {
     }
     await o.page.setViewportSize(size); await o.page.waitForTimeout(300);
     await press();
-    await reads('a ring on its way', 'Equipping… off |  | 1 upgrade will be equipped within a minute. Leaving the hunt first cancels it.');
+    await reads('a ring on its way', 'Equipping… off |  | 1 upgrade will be equipped within a minute, or on return to town.');
     const ops = sent(o.s, 'hr_hunt_equip').map((c) => JSON.stringify(c.body.p_ops)).join();
     if (ops !== '{"ring1":"copper_ring"}' || left()) fails.push('EI-24 Equip Upgrades sent ' + ops + ' and ' + left() + ' leaves');
     Object.assign(o.s.env, { hunt_equip: { pending: [] }, inventory: { leather_body: 1 }, equipment: { weapon: 'practice_bow', body: 'bronze_platebody', ring1: 'copper_ring' } });
     await pushEnvelope(o.page, o.s);
-    await reads('with the ring on', 'Equip and Go Back In |  | 1 upgrade will be equipped within a minute. Leaving the hunt first cancels it.');
+    await reads('with the ring on', 'Equip and Go Back In |  | 1 upgrade will be equipped within a minute, or on return to town.');
     await o.page.waitForTimeout(500);
     await press();
     await reads('the way out', 'Confirm |  | Returning to the hunt can reduce its Depth.');

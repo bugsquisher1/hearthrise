@@ -78,6 +78,7 @@ function patchWho(root, ctx, v) {
       text(el.querySelector('.rdy-name > span'), Number.isInteger(s.level) ? t('hunting.level', { level: s.level }) : '');
       prop(st, 'hidden', !Number.isInteger(s.staminaMs));
       text(st.firstElementChild, t('hunts.strip_stamina'));
+      attr(st, 'title', t('hud.stamina'));
       text(st.lastElementChild, Number.isInteger(s.staminaMs) ? staminaWords(s.staminaMs) : '');
       attr(st, 'data-tone', s.staminaMs < LOW_MS ? 'warn' : null);
       prop(bag, 'hidden', !room);

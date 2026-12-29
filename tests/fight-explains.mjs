@@ -15,7 +15,7 @@
 //   FE-1  a slot that waits for a skill level prints it on the slot ("Melee 8"; "Lv 8" on a phone), inside the slot and, on a desktop, under its icon
 //   FE-2  every fight control says what it does in the bar's tooltip: under the pointer, on the keyboard's focus, and on a phone by a hold
 //         (which changes nothing) or a tap (which also acts); the lines follow the server's settings and role
-//   FE-3  Configure action: its ? explains slot order, the condition and runes; Move down swaps the slot with the next one; the list opens on
+//   FE-3  Configure action: its ? explains slot order, the condition, runes, abilities, Mana and cooldowns; Move down swaps the slot with the next one; the list opens on
 //         the moves this hero can use now, and "Show all N" (N the real count) brings the locked rest
 //   FE-4  the hunt bar's steps end on "Ends at Level 5", inside the bar (a phone's bar has no steps)
 //
@@ -171,7 +171,7 @@ async function checks(overrides, shots) {
       if (!phone) {
         await page.click('[data-hs-win="configure-action"] .hs-help');
         const said = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="configure-action"] .hs-win-help [data-gloss-row]')).filter((x) => x.getClientRects().length).map((x) => x.getAttribute('data-gloss-row')).join());
-        if (said !== 'slot_order,condition,runes') fails.push('FE-3 its ? explains ' + JSON.stringify(said));
+        if (said !== 'slot_order,condition,runes,ability,mana,cooldown') fails.push('FE-3 its ? explains ' + JSON.stringify(said));
         await shot(page, '7-help-' + tag);
       }
       const seen = [];

@@ -1,5 +1,7 @@
 # Lines a reader has passed (tests/read-receipts.mjs). Written by --fold and --sign, never by hand.
-0lAAte7Z 0qWf9eXB 1OGf-fkw 392ZlZ0e 3Y7NQ6d1 4rdPuioV 5KeCOq5J 6Y6kXswa 754yZA9b 9ysa06aV C9teYMK_ C_NQeR6r DDU74q7y ErAW8dWn GvRoCs5f H-amm9kJ
-HbHv1X96 HkbCXbAT INNpZSzK JABprG12 NP5HTUGl Pvm6scmV Pz-Fk0lk SOguaqgN TrFZfKW5 V5Vk1234 XvYLpVgm ZYJSZe9q a9vHx1AD aRPMdL90 acf15Ev1 dYwf3fq0
-e5HRaV6E eNssuOud es082UuN i79qmtek iVnuvxAN jkpQKIkn kXo2WEot kldxTap9 mZE_ycj4 nsJSYUgL nwQXTiz4 ojHEU3vt ro-sME6d rotzk64R u8aLlxFd udmsKIiO
-uqQiFVMJ vBn2ga9E
+0NDX_ZXK 0lAAte7Z 0qWf9eXB 1OGf-fkw 2dQd9YY5 392ZlZ0e 3IGUrrMP 3Y7NQ6d1 3rbf5AM- 4rdPuioV 5KeCOq5J 6LnjJ9KM 6Y6kXswa 754yZA9b 8eblwOHx 92CWIWV3
+9ysa06aV C9teYMK_ C_NQeR6r D3Ga-jCW DDU74q7y ErAW8dWn GEEQUv0S GGd1s1m7 GvRoCs5f H-amm9kJ HbHv1X96 HkbCXbAT INNpZSzK IiKzFhE1 JABprG12 NP5HTUGl
+O7Vp6q-4 PbpdZZRZ Pe7LUVj8 Pvm6scmV Pz-Fk0lk Rjg29kGX SOguaqgN SYkdFzpq SnZmryWu TrFZfKW5 V5Vk1234 V6oRIuaN WsR4XjC0 WxE-AGIf X0zXJzKb XvYLpVgm
+Y3jcvby1 ZFyIaqIG ZYJSZe9q _qQ2hou9 a9vHx1AD aRPMdL90 acf15Ev1 dYwf3fq0 e5HRaV6E eNssuOud es082UuN hKRBJ8Bx i79qmtek iVnuvxAN jkpQKIkn kFetMZ5y
+kXo2WEot kldxTap9 mIt94yKs mUziIxnH mZE_ycj4 nGKCy_CL nsJSYUgL nwQXTiz4 ojHEU3vt r5AbML3w rD4DeVUT rQlmMKZ0 ro-sME6d rotzk64R u8aLlxFd uMBjYpTD
+uY6zJxoN udmsKIiO uijj51lJ uqQiFVMJ vBn2ga9E vyhShzfY x1zxDrBu

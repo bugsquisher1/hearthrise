@@ -1,6 +1,6 @@
 // src/data/text/pl-PL/data/roads.js — sentences the game's data holds (src/data/roads.js), English: Polish (src/data/lang.js; "#" is a number). Words: tools/lang/glossary.pl.json.
 export const ROADS = {
-  Gatehouse: 'Dom Bramny',
+  Gatehouse: 'Wartownia',
   'Staying Power': 'Wytrzymałość',
   'Hold Fast': 'Ani Kroku',
   'Narrow Gate': 'Wąska Brama',

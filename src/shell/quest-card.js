@@ -126,13 +126,13 @@ function openCard(ctx, q, top, stand) {
   const spare = (p) => { const tl = talentsOf(p); return tl && !tl.auto ? pointsLeft(tl, tl.hand).road : 0; }, rich = q.id === 'talents' && !spare(ctx.character) ? ctx.peers().find((p) => p.slot !== ctx.character.slot && spare(p) > 0) : null;
   if (rich) return { ...base(q, here), part: 'hero', win: here ? top : undefined, near: here, text: t('quests.one_talents_hero', { name: nameOf(rich) || '' }), rings: tabOfHero(rich) };
   let way = here && !def.first && !INSIDE[q.id] && !row ? [] : here ? INSIDE[q.id] || (led && led.rings) || undefined : wayTo(ctx, def.win);
+  const words = base(q, here);
   /* the Gnawler's rat meat roasts in seconds; a try of shrimp is minutes on today's Work, and the next hunt but one waited for it (reviewed 2026-12-29) */
-  if (here && q.id === 'meal' && jobListOf(ctx.character).rows.some((r) => r.id === ROAST && r.quote && r.quote.ok)) way = work('cooking', ROAST, true).slice(0, -1);
+  if (here && q.id === 'meal' && jobListOf(ctx.character).rows.some((r) => r.id === ROAST && r.quote && r.quote.ok)) { way = work('cooking', ROAST, true).slice(0, -1); words.text = t('coach.cook_first_phone'); }
   /* never the ability already on the bar (reviewed 2026-12-28: on a phone it is the only row in sight, and a second copy shares its cooldown) */
   if (here && q.id === 'bar') way = way.map((r) => (r.includes('[aria-selected="false"]:not(.is-held)') ? r + (barAbilities(ctx.character) || []).map((a) => ':not([data-id="' + a + '"])').join('') : r));
   /* a party back from a long hunt is past the Rat King: the board's own first task (reviewed 2026-12-28) */
   if (here && q.id === 'task' && ctx.peers().some((p) => (levelOf(p) || { level: 0 }).level > SEWER_TOP)) way = [inWin('tally', '[data-hs-act="take"]:not([disabled])')].concat(way || []);
-  const words = base(q, here);
   if (here && q.id === 'again' && !ctx.doc.querySelector(INSIDE.again[1]) && ctx.doc.querySelector(STOP)) words.text = t('quests.one_again_work');
   /* the panel that holds the button is open already: the press that opened it would shut it (reviewed 2026-12-29) */
   if (here && q.id === 'talents' && !ctx.doc.querySelector(TREES[2])) words.text = t('quests.one_talents_follow');

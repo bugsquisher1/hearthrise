@@ -33,7 +33,7 @@ export const TALLY = {
   get: 'Nagroda na bohatera: {gold} i {pick}',
   get_party: 'Razem dla drużyny: {gold} i {n} [przedmiot|przedmioty|przedmiotów]',
   pay_each: '{gold} na bohatera',
-  pay_party: 'Razem dla drużyny: {gold}',
+  pay_party: 'Drużyna łącznie: {gold}',
   get_cache: 'Nagroda na bohatera: {gold}, {pick} i {cache} (codzienna skrzynka)',
   cache_open: 'Codzienna skrzynka: dostępna',
   cache_claimed: 'Codzienna skrzynka: odebrana',

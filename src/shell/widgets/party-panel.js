@@ -76,8 +76,8 @@ function memberHtml(glyphs, iron) {
     + '<button type="button" class="hh-tool hp-kick" data-hs-act="kick" hidden>' + t('controls.remove') + '</button></div>'
     + '<p class="hp-turn"></p>'
     + gaugeHtml('hp', t('widgets.health')) + gaugeHtml('mana', t('widgets.mana'))
-    + '<dl class="hp-stats"><dt>DPS</dt><dd class="hp-dps"></dd><dt>' + t('widgets.total') + '</dt><dd class="hp-dealt"></dd>'
-    + '<dt>HPS</dt><dd class="hp-hps"></dd><dt>' + t('widgets.total') + '</dt><dd class="hp-healed"></dd></dl>'
+    + '<dl class="hp-stats"><dt title="' + t('widgets.dps_says') + '">DPS</dt><dd class="hp-dps"></dd><dt>' + t('widgets.total') + '</dt><dd class="hp-dealt"></dd>'
+    + '<dt title="' + t('widgets.hps_says') + '">HPS</dt><dd class="hp-hps"></dd><dt>' + t('widgets.total') + '</dt><dd class="hp-healed"></dd></dl>'
     + '</div></li>';
 }
 

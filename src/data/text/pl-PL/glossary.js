@@ -40,7 +40,7 @@ export const GLOSSARY = {
   word_inner_flame: 'Szczęście',
   tip_inner_flame: 'Premia konta do rzadkich łupów. Palenie Szczątków w Wielkim Palenisku ją podnosi, a polowanie powoli zużywa.',
   word_imbuement: 'Nasycenie',
-  tip_imbuement: 'Premia nakładana na noszony przedmiot, działająca przez kilka godzin polowania. Wytwarzana w oknie Praca, w dziale Artyficerstwo, i nakładana w mieście z torby.',
+  tip_imbuement: 'Premia nakładana na noszony przedmiot, działająca przez kilka godzin polowania. Wytwarzana w oknie Praca, w dziale Zaklinanie, i nakładana w mieście z torby.',
   word_monster_kind: 'Rodzaje potworów',
   tip_monster_kind: 'Osiłki mocno biją w pierwszy rząd, a Chmary atakują całą gromadą. Strzelcy i Czarownicy celują w tylny rząd, Tropiciele polują na najsłabszego bohatera, a Osłaniacze leczą inne potwory.',
   word_carry_over: 'Przenieś Cechę',

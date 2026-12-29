@@ -453,6 +453,42 @@ insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note
    'added 3592-account-quests.sql: a new account takes a finished quest''s starter goods, once each (primary key = account and quest); the server judges it from its own rows; refuses unknown_quest, quest_level, quest_unfinished, bag_full; moves no gold')
   on conflict (proname, identity_args, grantee) do update set note = excluded.note;
 
+-- ── §4b THE FIRST HERO'S BAR, SPIRIT BLADES TOO (3020's function whole, one weapon added) ──
+-- Quest 2 asks for a second ability. 3020 is older than Spirit Blades, so that hero had no stored bar and showed all three abilities at once
+-- (played 2026-12-29: the ring asked for one it already had). Same trigger, same grants, nothing of value moves.
+create or replace function public.hr_first_hero_bar()
+returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
+declare v_weapon text; v_slot jsonb;
+begin
+  if new.slot <> 0 or exists (select 1 from public.player_action_sets a where a.user_id = new.user_id and a.slot = 0)
+     or exists (select 1 from public.account_kits k where k.user_id = new.user_id and k.grant_key = 'recruits') then return null; end if;
+  select e.item_id into v_weapon from public.player_equipment e where e.user_id = new.user_id and e.slot = 0 and e.equip_slot = 'weapon';
+  v_slot := case v_weapon
+    when 'practice_club' then '{"id":"s1","action":{"type":"ability","id":"crack_plate"},"conditions":[],"join":"and"}'
+    when 'practice_hatchets' then '{"id":"s1","action":{"type":"ability","id":"rend","store":"plain_rupture_rune"},"conditions":[],"join":"and"}'
+    when 'practice_bow' then '{"id":"s1","action":{"type":"ability","id":"hunters_mark"},"conditions":[],"join":"and"}'
+    when 'practice_wand' then '{"id":"s1","action":{"type":"ability","id":"arcane_barrier","store":"plain_earth_rune"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":85}],"join":"and"}'
+    when 'practice_staff' then '{"id":"s1","action":{"type":"ability","id":"greater_mend","store":"plain_water_rune"},"conditions":[{"metric":"ally_hp_pct","op":"lt","value":50,"subject":"lowest"}],"join":"and"}'
+    when 'practice_javelin' then '{"id":"s1","action":{"type":"ability","id":"impale"},"conditions":[{"metric":"in_fight","op":"eq","value":true}],"join":"and"}'
+    when 'practice_scythe' then '{"id":"s1","action":{"type":"ability","id":"reap"},"conditions":[{"metric":"in_fight","op":"eq","value":true}],"join":"and"}'
+    when 'practice_spirit_blades' then '{"id":"s1","action":{"type":"ability","id":"there_and_back"},"conditions":[{"metric":"blades_home","op":"gte","value":2}],"join":"and"}'
+    when 'practice_grimoire' then '{"id":"s1","action":{"type":"ability","id":"slow_rot","store":"plain_poison_rune"},"conditions":[],"join":"and"}'
+    when 'practice_sword' then '{"id":"s1","action":{"type":"ability","id":"flame_strike","store":"plain_fire_rune"},"conditions":[],"join":"and"}'
+  end::jsonb;
+  if v_slot is null then return null; end if;
+  insert into public.player_action_sets (user_id, slot, preset, name, slots, updated_at)
+    values (new.user_id, 0, 0, 'Preset 1', jsonb_build_array(v_slot), now()) on conflict do nothing;
+  return null;
+end $fn$;
+do $mig$
+declare v_miss text;
+begin
+  select string_agg(l.item_id, ', ') into v_miss from public.hr_start_kit_lines l
+   where l.kit = 'practice' and l.worn and l.equip_slot = 'weapon' and position('''' || l.item_id || '''' in pg_get_functiondef('public.hr_first_hero_bar()'::regprocedure)) = 0;
+  if v_miss is not null then raise exception '3592 §4b: a first hero with no bar of its own: %', v_miss; end if;
+  if has_function_privilege('authenticated', 'public.hr_first_hero_bar()', 'execute') then raise exception '3592 §4b: a client may call the first bar'; end if;
+end $mig$;
+
 -- ── §5 SELF-CHECK (CLAUDE.md §4), EXECUTED, the probe rolled back ──
 --   (a) no client role reaches a helper or a table; the verb is the signed-in client's alone
 --   (b) a new account: the first quest is open and unfinished and refuses; a later one refuses on its Level; one that is no quest refuses

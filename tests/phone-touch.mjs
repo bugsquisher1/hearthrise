@@ -1901,8 +1901,19 @@ async function touchMeaning(page, tag, fails) {
 async function touchHunt(page, s, tag, fails) {
   const slot = await page.evaluate(() => { const s = Array.from(document.querySelectorAll('.hb-slot')).find((x) => x.querySelector('.hb-why').children.length); return s ? s.getAttribute('data-slot') : null; });
   if (slot === null) { fails.push('PH-14 [' + tag + '] CONTROL: no slot with a reason on the fixture\'s bar'); return; }
-  await page.tap('.hb-slot[data-slot="' + slot + '"]', { timeout: 2500 }).catch(() => null);
-  if (!(await wait(page, () => document.querySelector('[data-hs-win="configure-action"] .ca-rank'), null, 4000))) { fails.push('PH-14 [' + tag + '] a tap on the slot opened nothing'); return; }
+  /* The first tap reads the ability over the fight, nothing opens; a press elsewhere puts it away; tapped twice, its sheet opens (review 2026-12-29). */
+  const Q = '.hb-slot[data-slot="' + slot + '"]', tapSlot = async () => { await page.tap(Q, { timeout: 2500 }).catch(() => null); await page.waitForTimeout(200); };
+  const readNow = () => page.evaluate(() => { const e = document.querySelector('.hb-tip.is-on'), l = e && e.querySelector('.is-tap'), r = window.__r(e); return { tip: !!l && !!r && window.__onScreen(r), win: !!document.querySelector('[data-hs-win="configure-action"]') }; });
+  await tapSlot();
+  const first = await readNow();
+  if (!first.tip || first.win) fails.push('PH-14 [' + tag + '] a first tap on an ability in a hunt: ' + JSON.stringify(first));
+  await page.waitForTimeout(600);   // longer than a paint of the bar: the tooltip stands through it
+  if (!(await readNow()).tip) fails.push('PH-14 [' + tag + '] the ability tapped is gone at the bar\'s next paint');
+  await page.evaluate(() => document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' })));
+  if ((await readNow()).tip) fails.push('PH-14 [' + tag + '] a press elsewhere leaves the ability\'s tooltip up');
+  await tapSlot();
+  await tapSlot();
+  if (!(await wait(page, () => document.querySelector('[data-hs-win="configure-action"] .ca-rank'), null, 4000))) { fails.push('PH-14 [' + tag + '] a second tap on the slot opened nothing'); return; }
   await page.waitForTimeout(250);
   const why = await page.evaluate(() => { const e = document.querySelector('.ca-why'), r = window.__r(e); return { text: e.textContent, on: !!r && window.__onScreen(r) }; });
   if (!why.text || !why.on) fails.push('PH-14 [' + tag + '] the slot\'s sheet does not say why it will not fire: ' + JSON.stringify(why));
@@ -3605,6 +3616,8 @@ const MUTANTS = [
   ['PH-14 letting go of a held icon opens it', 'src/shell/launcher-names.js', "function onClick(e) { if (swallow && ", "function onClick(e) { if (false && "],
   ['PH-14 the key chips stay on touch', 'src/styles/shell.css', ':root.is-touch .hs-win-head .hs-key, :root.is-touch .hs-launch::before { display: none; }', ':root.is-touch .hs-launch::before { display: none; }'],
   ['PH-14 a grey button says nothing', 'src/shell/off-why.js', "if (words) show(b, words); else hide();", "hide();"],
+  ['PH-14 a first tap in a hunt opens the settings', 'src/shell/widgets/action-bar.js', 'if (press.touch && !press.stood && ', 'if (false && '],
+  ['PH-14 a tapped ability is never put away', 'src/shell/widgets/action-bar.js', "if (!li.contains(e.target)) hideTip(el); }", '}'],
   ['PH-14 a slot\'s sheet does not say why', 'src/shell/windows/configure-action.js', "text(root.querySelector('.ca-why'), fireWhy ? fireWhy.text : '');", ''],
   ['PH-14 her board does not say why while it is loaded', 'src/shell/windows/tally.js', "const why = !sc.board ? '' : st.away ? t('tally.board_hunting') : takeWhyOf(tally, st.away, suggest);", "const why = !sc.board ? '' : takeWhyOf(tally, st.away, suggest);"],
   ['PH-15 a sliver of card stays under a tall alert', 'src/styles/shell.css', '  .hs-widget.is-hunt-topbar.is-short-room > .hs-pointer { display: none; }\n', ''],

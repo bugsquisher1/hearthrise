@@ -28,6 +28,9 @@ import { gold, whole, listWords } from '../render/format.js';
 import { itemName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
 import { outHunting } from './training-words.js';
+import { lateImport } from '../utils/late-import.js';
+
+const ACROSS_URL = new URL('./equip-across.js', import.meta.url).href + new URL(import.meta.url).search;
 
 /* The rows every hero of the company does in one press: each hero's own step, the counts and values summed. */
 const FOLD = Object.freeze(['equip', 'choose', 'sell', 'spare', 'always', 'deposit', ...RELIEF]);
@@ -139,7 +142,7 @@ export async function sellOut(send, leftOf, first) {
 
 /**
  * A FOLDED ROW'S PRESS: each hero of the row (`s.per`) runs the existing intent for its own step on its own session, one hero after another:
- * Equip its `equip`, Sell and Sell spare gear its sale (sellOut on that hero's bag as the server answers it: `leftOf(hero, id)` the lines its own row still holds),
+ * Equip its `equip` and then what lies in another hero's bag or in Storage (equip-across.js; review 2026-12-29: Equip read Done over "Upgrade for Bren"), Sell and Sell spare gear its sale (sellOut on that hero's bag as the server answers it: `leftOf(hero, id)` the lines its own row still holds),
  * Always sell its plans, Deposit and Deposit materials its stacks, Expand its bag's next rung (bag-relief.js). The first refusal stops the round and is the answer (what went before it stands, and the rows
  * re-read the bags); else the answer sums what the server said it did. `fresh`: each hero's sold junk with no plan, by slot (its own next
  * "Always sell these"). The window's scratch `sc` carries the press (runIntent).
@@ -161,6 +164,7 @@ export async function companyPress(ctx, cs, sc, repaint, s, leftOf) {
       sum.worn += s.id === 'equip' ? step.count : 0;
       if (s.id === 'sell' && Array.isArray(step.fresh) && step.fresh.length) fresh[h.slot] = step.fresh.slice();
     }
+    if (s.id === 'equip') { const x = await lateImport(ACROSS_URL).then((m) => m.equipAcross(ctx), () => null); sum.worn += x ? x.on : 0; }   // what it could not hand over stays marked in the list
     return sum;
   }, busy, (a) => (s.id === 'equip' ? t('summary.equipped', { count: a.worn }) : s.id === 'sell' || s.id === 'spare' ? t('summary.sold', { gold: gold(a.paid) })
     : s.id === 'always' ? t('summary.always_done', { count: a.set }) : s.id === 'room' ? t('summary.room_done', { count: a.room }) : t('summary.deposited', { count: a.moved })), cs);

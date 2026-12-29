@@ -30,7 +30,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/quests.mjs --selftest
 // mutant-anchors: none — every plant is a changed row or function in memory
 // ════════════════════════════════════════════════════════════════════════
-import { START_BODY } from '../src/data/start-kit.js';
+import { START_BODY, STARTER_SETS } from '../src/data/start-kit.js';
 import { readFileSync } from 'node:fs';
 import { QUESTS, KITS, FIRST_STEPS, SKIP_STEPS, OPEN_ANYWAY, HUD_FROM } from '../src/data/quests.js';
 import { ITEMS } from '../src/data/items.js';
@@ -183,6 +183,9 @@ function run(x) {
   ok('Q-17', early(false, 1).quest.id === 'bar' && early(false, 1).id !== 'quest_home' && early(true, 1).id === 'quest_out' && early(false, 3).id === 'quest_home' && early(true, 3).id === 'quest_home' && early(true, 3).rings.length > 0, 'The Sewer entered with the second ability still open has no goal or no end');
   const cellar = { hunt: { ...lesson(0).hunt, hunt_id: 'mill_cellar' } };
   ok('Q-17', at(Q([], open('mill_cellar')), { ...cellar, usual: null }).id === 'quest_watch', 'the first hunt never says that heroes fight on their own');
+  /* Q-19: quest 2 adds a second ability, so every starting weapon's first hero begins with one stored (played 2026-12-29: Spirit Blades showed all three) */
+  const bar = SQL.slice(SQL.indexOf('function public.hr_first_hero_bar()'), SQL.indexOf('§5 SELF-CHECK')), bare = Object.values(STARTER_SETS).map((x) => x[0]).filter((id) => !bar.includes("when '" + id + "' then"));
+  ok('Q-19', bar.length > 500 && !bare.length, 'a first hero whose Action Bar starts full: ' + bare);
   /* Q-18: the Talents ring stands on a hero who has points (reviewed 2026-12-29: a notice had switched the hero, and Auto-Allocate did nothing) */
   const tl = (road, slot, auto = false) => ({ slot, status: 'open', record: { residue: {} }, read: (k) => ({ talents: { live: true, level: 6, auto, hand: 'shield', points: { road, hearth: 0, both: 0 }, weapons: {} }, identity: { name: 'Wren' + slot }, quests: Q(ids.slice(0, 3), open('talents')), level: { xp: 600, level: 6, into: 0, need: 100 } })[k] || null, setResidue: () => true });
   const pick = (me, other, top = ['talents']) => x.card({ character: me, peers: () => [me, other], doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: () => null }, wm: { rows: () => SHELL_WINDOWS, openIds: () => top, isOpen: (w) => top.includes(w) } }, questsOf(me), { tips: true, followed: null, seen: new Set(), stand: (_, c) => c }, () => null);

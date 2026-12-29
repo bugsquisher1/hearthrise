@@ -233,6 +233,12 @@ export function defenseGearPm(equipment, items, temperSteps, wornRarity = null) 
 /** A hero's TOP SHARE of a basic blow, hundredths of a percent of a reference health (data/amount.js blowTopBp by its weapon type). */
 export const topBpOf = (u) => (u && Number.isInteger(u.blowBp) && u.blowBp > 0 ? u.blowBp : AMOUNT.blowTopBp.neutral);
 
+/** THE FIRST REAL WEAPON (data/amount.js firstArm): `realArmOf` is 1 for a worn weapon row of its item Level or later, and `armBonus` what it adds to a blow
+    or a heal on ground `g`: 1 on every other ground and past the Levels it fades over. */
+const ARM = AMOUNT.firstArm;
+export const realArmOf = (it) => (it && itemLevelOf(it) >= ARM.fromLevel ? 1 : 0);
+export const armBonus = (g, u) => (u.realArm && g && own(ARM.to, g.id) ? 1 + Math.max(0, Math.min(ARM.bp, ARM.fadeBp * (ARM.to[g.id] - lvOf(u)))) / 10000 : 1);
+
 /** THE STARTING GROUNDS' BONUS (data/amount.js firstBonus): `emptyBpOf` is what a hero's empty helmet, legs and boots slots leave of the first
     set's share, hundredths of a percent (0 with all three on, so a dressed hero carries nothing), and `firstBonus` what the pieces and the first
     Road Talents add to its blows on ground `g`: 1 on every other ground, and never under 1. */
@@ -337,7 +343,7 @@ export function blowAmount(inst, c) {
     /* a hero's blow at a monster (a source that has left: the reference) */
     base = (c.mean / 1000) * (topBpOf(source) / 10000) * refHealth(L0);
     if (isHero(source)) {
-      base *= firstBonus(inst.ground, source);
+      base *= firstBonus(inst.ground, source) * armBonus(inst.ground, source);
       /* A TAVERN ROUND (combat-sim.js roundPmAt): a plain share of the blow, outside the ledger, so no cap on conditional steps takes it back */
       if (source.roundPm > 0) base *= (1000 + source.roundPm) / 1000;
       /* THE TALENTS (road-rows.js): plain shares, the same way */
@@ -388,7 +394,7 @@ export function blowAmount(inst, c) {
 export function healAmount(inst, u, mean, c) {
   const L = lvOf(u);
   /* (a shell in an arena wears out as a heal does there: heal-cut.js `fadePm`) */
-  const base = (c.hp ? mean : (mean / 1000) * (topBpOf(u) / 10000) * refHealth(L)) * (u.roads ? roadHeal(u, c) : 1) * (c.shell && u.fadePm > 0 ? (1000 - u.fadePm) / 1000 : 1);
+  const base = (c.hp ? mean : (mean / 1000) * (topBpOf(u) / 10000) * refHealth(L) * armBonus(inst.ground, u)) * (u.roads ? roadHeal(u, c) : 1) * (c.shell && u.fadePm > 0 ? (1000 - u.fadePm) / 1000 : 1);
   const gap = gearAgainSteps(inst.ground, u, u.gearPm) + (offensePm(u) - 1000 * L) / 1000 - underEntrySteps(inst, u);
   const cond = ledgerSteps(u, 'heal', withTraits(heroRows(u, 'heal', c, inst, null).concat(auraRowsOn(inst, u)), inst, u, 'heal', c)) + mightSteps(u);
   const steps = gap + cond;

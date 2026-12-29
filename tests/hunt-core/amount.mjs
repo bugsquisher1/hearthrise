@@ -574,6 +574,31 @@ cases.first = (M) => {
   return peer.emptyBp === all ? null : 'the browser\'s peer carries ' + peer.emptyBp;
 };
 
+/* THE FIRST REAL WEAPON (2026-12-29; data/amount.js firstArm): a Level 10 weapon of every kind adds its bonus to blows and heals on the first three grounds,
+   less for each of the last three Levels before the ground's own end, and nothing anywhere else. A practice weapon's blow is the blow of a hero with no such field. */
+cases.arm = (M) => {
+  const A = M.amount, I = M.ITEMS, G = M.dangerData.DANGER_GROUNDS;
+  const snapOf = (weapon) => { const kit = { weapon }, { eq, setBonus, profile } = M.member.loadoutOf(kit, I); return M.member.heroSnapshot({ skills: {}, levelXp: 0 }, { eq, equipment: kit, items: I, bonus: () => 0, setBonus, profile }); };
+  const old = Object.keys(I).filter((id) => I[id].slot === 'weapon' && /^practice_/.test(id)), real = Object.keys(I).filter((id) => I[id].slot === 'weapon' && I[id].reqLv === 10 && /^(iron|oak|long)/.test(id));
+  if (old.length < 9 || real.length < 9) return 'CONTROL: ' + old.length + ' practice weapons and ' + real.length + ' of Level 10';
+  for (const id of old) if (snapOf(id).realArm !== undefined) return id + ' counts as a real weapon';
+  for (const id of real) if (snapOf(id).realArm !== 1) return id + ' does not count as a real weapon';
+  const END = { millrace_sewer: 12, meadowbrook_thicket: 17, wickstead: 19 };
+  for (const id of Object.keys(G)) for (const [back, want] of [[9, 1.16], [4, 1.16], [3, 1.12], [1, 1.04], [0, 1], [-150, 1]]) {
+    const lv = (END[id] || 14) - back, got = A.armBonus({ id }, { heroLv: lv, realArm: 1 }), on = id in END;
+    if (Math.abs(got - (on ? want : 1)) > 1e-9) return id + ' multiplies a real weapon at Level ' + lv + ' by ' + got;
+    if (A.armBonus({ id }, { heroLv: lv }) !== 1) return id + ' moves a practice weapon';
+  }
+  const inst = instOn('steady', M), L0 = refL(M), R = 1000 * gearL(M), start = { ...inst, ground: { ...inst.ground, id: 'wickstead' } }, at = (on, o) => A.blowAmount(on, { source: heroAt(15, R, o), target: rat, mean: 1e7, el: 1000, critMult: 1.5, rng: LOW });
+  if (Math.abs(at(start, { realArm: 1 }) / at(start, {}) - 1.16) > 1e-3) return 'a real weapon makes a blow ' + at(start, { realArm: 1 }) / at(start, {}) + ' of a practice one';
+  if (at(inst, { realArm: 1 }) !== at(inst, {})) return 'a real weapon moves a blow at Level ' + L0;
+  const heal = (o) => A.healAmount(start, heroAt(15, R, o), 1e6, { rng: LOW });
+  if (Math.abs(heal({ realArm: 1 }) / heal({}) - 1.16) > 1e-3) return 'a real staff makes a heal ' + heal({ realArm: 1 }) / heal({});
+  const side = M.member.memberSide({ key: 'a', seat: 0, equipment: { weapon: real[0] }, skills: {}, levelXp: 0, hp: 100, gold: 0, hero: { role: 'melee_dps', slots: [] } }, { items: I });
+  const peer = M.member.frozenSide({ key: 'a', seat: 0, unitId: 1, frozen: M.member.frozenOf(side, [], 0, M.MONSTERS) }).member.snapshot();
+  return peer.realArm === 1 ? null : 'the browser\'s peer carries ' + peer.realArm;
+};
+
 const A = 'src/core/hunt/amount.js';
 cases.refco = (M) => {
   const A = M.amount, D = M.amountData, R = M.refCo.refCompany;
@@ -782,7 +807,12 @@ const mutants = [
   { name: 'the worn bonus never reaches a heal', case: 'might', edits: [[A, "c)) + mightSteps(u);", 'c));']] },
   { name: 'the worn bonus does nothing against a called boss', case: 'might', edits: [[A, " + (channel === 'defense' ? 0 : mightSteps(u));", ';']] },
   { name: 'the worn bonus guards its wearer', case: 'might', edits: [[A, "(channel === 'defense' ? 0 : mightSteps(u))", 'mightSteps(u)']] },
-  { name: 'the first set adds nothing', case: 'first', edits: [[A, '      base *= firstBonus(inst.ground, source);\n', '']] },
+  { name: 'a real weapon adds nothing to a blow', case: 'arm', edits: [[A, ' * armBonus(inst.ground, source);', ';']] },
+  { name: 'a real staff adds nothing to a heal', case: 'arm', edits: [[A, ' * armBonus(inst.ground, u)) * (u.roads', ') * (u.roads']] },
+  { name: 'a practice weapon counts as a real one', case: 'arm', edits: [['src/data/amount.js', 'fromLevel: 20, bp: 1600', 'fromLevel: 1, bp: 1600']] },
+  { name: 'the bonus never fades', case: 'arm', edits: [[A, 'Math.min(ARM.bp, ARM.fadeBp * (ARM.to[g.id] - lvOf(u)))', 'ARM.bp']] },
+  { name: 'the peer forgets its real weapon', case: 'arm', edits: [['src/core/member.js', ' ...(snap.realArm ? { realArm: 1 } : {}),', '']] },
+  { name: 'the first set adds nothing', case: 'first', edits: [[A, 'firstBonus(inst.ground, source) * armBonus', 'armBonus']] },
   { name: 'an empty slot costs a blow (the first build of 2026-12-25)', case: 'first', edits: [[A, '(10000 + FIRST_SET - int(u.emptyBp)', '(10000 - int(u.emptyBp)']] },
   { name: 'the bonus holds on every ground', case: 'first', edits: [[A, 'g && FIRST.grounds.includes(g.id)', 'g']] },
   { name: 'the peer forgets its empty slots', case: 'first', edits: [['src/core/member.js', ' ...(snap.emptyBp ? { emptyBp: snap.emptyBp } : {}),', '']] },
@@ -795,7 +825,7 @@ const mutants = [
   { name: 'the reference health read at the hero\'s Level for a blow at a monster', case: 'reference', edits: [[A, '(topBpOf(source) / 10000) * refHealth(L0);', '(topBpOf(source) / 10000) * refHealth(lvOf(source));']] },
   { name: 'pressure never read', case: 'reference', edits: [[A, 'base = whole = c.mean * (AMOUNT.pressurePm / 1000) *', 'base = whole = c.mean *']] },
   { name: 'a monster\'s blow at a hero read on the ground\'s Level alone', case: 'scale', edits: [[A, ' * (refHealth(Lh) / refHealth(L0));', ';']] },
-  { name: 'a heal read on the ground\'s Level', case: 'scale', edits: [[A, ': (mean / 1000) * (topBpOf(u) / 10000) * refHealth(L)) *', ': (mean / 1000) * (topBpOf(u) / 10000) * refHealth(refLevelOf(inst.ground))) *']] },
+  { name: 'a heal read on the ground\'s Level', case: 'scale', edits: [[A, ': (mean / 1000) * (topBpOf(u) / 10000) * refHealth(L) * armBonus(inst.ground, u)) *', ': (mean / 1000) * (topBpOf(u) / 10000) * refHealth(refLevelOf(inst.ground))) *']] },
   { name: 'nearest is the lower step', case: 'exact', edits: [[A, '  const n = mult * mult <= ratioOf(lo) * ratioOf(hi) ? lo : hi;', '  const n = lo;']] },
   { name: 'marks share one limit again', case: 'sources', edits: [[A, '  if (c.markPm) cond += sumSteps(c.markPm);', '  if (c.markPm) cond += held(sumSteps(c.markPm));']] },
   { name: 'slows share one limit again', case: 'conditional', edits: [[A, 'cond -= sumSteps(c.slowPm);', 'cond -= held(sumSteps(c.slowPm));']] },

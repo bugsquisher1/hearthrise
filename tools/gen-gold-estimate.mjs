@@ -49,7 +49,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* one pay rule (claude/project-thread-66k4qs, 2026-12-24): every ground's gold by one rule, and the four measured again. */
 /* the drop past a ground's last Level, solved (2026-12-25): the rows past each band. */
 /* 3240-late-health-gold-estimate (claude/project-thread-7voeps, 2026-12-26; Tyler's yes the same day): 3011 is APPLIED; the grounds past Level 48 pay less an hour, since their monsters have more Health. */
-export const OUT_NAME = '3240-late-health-gold-estimate.generated.sql';
+/* 3604-first-hour-gold-estimate (claude/project-thread-x29wb7, 2026-12-29): 3240 is APPLIED; the first three grounds measured again with the early blows and the first real weapon. */
+export const OUT_NAME = '3604-first-hour-gold-estimate.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 export const SHAPES = Object.freeze(['four', 'pair', 'tank', 'melee_dps', 'ranger', 'mage', 'healer']);
 

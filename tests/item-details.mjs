@@ -81,6 +81,11 @@ export function checks(o = {}) {
   must('ID-1', broke.verdict === 'tradeoff' && crit && crit.delta < -0.02, 'a piece that breaks the set reads ' + broke.verdict + ' ' + JSON.stringify(broke.changes));
   const hands = [['oak_crossbow', { weapon: 'longbow' }, 'downgrade', false], ['iron_sword', { weapon: 'stone_maul' }, 'tradeoff', true], ['iron_sword', { weapon: 'bronze_sword' }, 'upgrade', false], ['maple_bow', { weapon: 'longbow' }, 'upgrade', false]];
   for (const [id, eq, v, freed] of hands) { const r = V.verdictFor(V.itemOf(id), hero(0, eq)); must('ID-1', r.verdict === v && r.freed === freed, id + ' over ' + eq.weapon + ' reads ' + r.verdict + ', off-hand ' + (r.freed ? 'empty' : 'as it was')); }
+  /* the first weapon a player buys is an Upgrade for the kind it is, Spirit Blades' Magic numbers read from the front row too (first-hour reviews 2026-12-29: 21,000 gp, No Difference) */
+  for (const kind of ['sword', 'hatchets', 'warhammer', 'scythe', 'javelin', 'spirit_blades', 'grimoire', 'wand', 'staff', 'bow']) {
+    const real = { grimoire: 'oak_grimoire', wand: 'oak_wand', staff: 'oak_staff', bow: 'longbow' }[kind] || 'iron_' + kind, old = 'practice_' + (kind === 'warhammer' ? 'club' : kind);
+    must('ID-1', ITEMS[real] && ITEMS[old] && of(real, hero(0, { weapon: old }, 10)) === 'upgrade', real + ' over ' + old + ' reads ' + (ITEMS[real] && ITEMS[old] ? of(real, hero(0, { weapon: old }, 10)) : 'nothing: no such item'));
+  }
   /* a Catacombs helmet's Damage and Healing is a number of every role: the plain helm a tier up gives it away, so it is no plain Upgrade (gear check 2026-12-23 G18) */
   const cap = V.verdictFor(V.itemOf('rune_helm'), hero(0, Object.assign({}, melee, { helmet: 'cranemans_helm' }), 85)), might = cap.changes.find((c) => c.key === 'mightPm');
   must('ID-1', cap.verdict === 'tradeoff' && might && might.delta === -15 && might.main, 'a Rune Helm over a Craneman\'s Helm reads ' + cap.verdict + ' ' + JSON.stringify(cap.changes));
@@ -293,6 +298,7 @@ const MUTANTS = [
   ['ID-6', 'a number with no name', { statName: (k) => (k === 'mightPm' ? '' : Names.statName(k)) }],
   ['ID-6', 'a number no verdict reads', { STAT_KEYS: Verdicts.STAT_KEYS.filter((k) => k !== 'mightPm') }],
   ['ID-2', 'the first hero is Recommended', { verdictsFor: (item, hs) => hs.map((h, i) => Object.assign(Verdicts.verdictFor(item, h), i ? {} : { verdict: 'best' })) }],
+  ['ID-1', 'Spirit Blades read by the melee numbers', { verdictFor: over((r) => (r.changes.some((c) => c.key === 'magicAtkB') && r.hero.role === 'melee_dps' ? Object.assign(r, { verdict: 'same' }) : r)) }],
   ['ID-2', 'a Signature the weapon cannot play is Recommended', { verdictsFor: (item, hs) => { const out = Verdicts.verdictsFor(item, hs), top = out.find((r) => r.verdict === 'best') || out.find((r) => r.verdict === 'upgrade'); if (top) top.verdict = 'best'; return out; } }],
   ['ID-3', 'a plain piece is no press over its own Rare', { verdictFor: (item, h) => { const r = Verdicts.verdictFor(item, h); return Object.assign(r, { copy: r.copy || (!item.piece && h.eq[r.slot] === item.id) }); } }],
   ['ID-3', 'any Trait counts for any hero', { verdictFor: over((r) => (r.gain.length && r.verdict === 'same' ? Object.assign(r, { verdict: 'upgrade' }) : r)) }],

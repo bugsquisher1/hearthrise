@@ -126,7 +126,7 @@ export function pieceNewsOf(cs, told, who, nowMs) {
       /* opened, it stands in the same report, where any hero's goes on (reviews 2026-12-29: Open Inventory left the player on another hero) */
       : { item: p.base, action: 'seal', button: reportWord(), text: t('item.piece_found_for', { standing: standingWord(p), hero: who, name: pieceName(p) }) + (traitWords(p) ? ' · ' + traitWords(p) : ''),
         cue: findCue(p), find: { lead: standingWord(p) + ' · ' + who, name: pieceName(p), traits: traitWords(p) } }),
-    hero: who, place, at: p.atMs }; });
+    hero: who, place, at: p.atMs, stays: p.rarity === 'signature' }; });
   /* a gift: the server moved a friend's Rare to this hero (the piece's `given`, its time the server's), told once a piece */
   const gifts = sec.pieces.filter((p) => p.given && p.foundBy === cs.slot && !p.worn && Number.isFinite(nowMs) && nowMs - p.given.atMs <= GIFT_NEWS_MS
     && !told('gift:' + p.id)).map((p) => ({

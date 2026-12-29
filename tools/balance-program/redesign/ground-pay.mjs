@@ -67,11 +67,12 @@ export async function readCell(c, x) {
     held: Math.round(x.held), deaths: x.deaths };
 }
 
-async function measure(out, workers, seed, only = OPEN, shapes = Object.keys(SHAPE_STYLES), past = false) {
+async function measure(out, workers, seed, only = OPEN, shapes = Object.keys(SHAPE_STYLES), past = false, near = null) {
   const grid = [];
   for (const g of only) for (const L of g === 'mill_cellar' ? CELLAR_KNOTS : knotsOf(g)) {
     const [lo, hi] = HUNT_INDEX[g].band;
     if (past && L <= hi) continue;
+    if (near !== null && L > hi + near) continue;
     if (g !== 'mill_cellar' && (L < lo || (L > hi + 12 && !PAST.includes(L)))) continue;
     for (const shape of shapes) for (const bar of ['given', 'own']) grid.push([g, L, shape, bar]);
   }
@@ -217,7 +218,10 @@ export function pairedLift(now, was) {
 /** `rows` with every Level past `top` replaced by `more`, and one at `top` itself, where the line turns. */
 export const pastRows = (rows, more, top) => [...withRow(rows, top).filter((r) => r[0] <= top), ...more];
 
-function write(files, only = OPEN, shapes = Object.keys(SHAPE_STYLES), past = false) {
+/** The other way round: the Levels to `top` from `now`, every later one as it was (--near: a change that ends with the ground's own Levels). */
+export const nearRows = (was, now, top) => [...now.filter((r) => r[0] <= top), ...withRow(was, top + 1).filter((r) => r[0] > top)];
+
+function write(files, only = OPEN, shapes = Object.keys(SHAPE_STYLES), past = false, near = null) {
   const all = files.map((f) => JSON.parse(readFileSync(f, 'utf8')));
   const at = (k, tag) => { const xs = all.map((r) => r[k + ' ' + tag]).filter(Boolean); if (!xs.length) throw new Error('ground-pay: no cell ' + k + ' ' + tag);
     return ['xpPm', 'grPm', 'netPm', 'held'].map((f) => xs.reduce((a, x) => a + x[f], 0) / xs.length); };
@@ -232,7 +236,7 @@ function write(files, only = OPEN, shapes = Object.keys(SHAPE_STYLES), past = fa
       if (!shapes.includes(s)) { pay[g][s] = GROUND_PAY[g][s]; own[g][s] = GROUND_PAY_OWN[g][s]; continue; }
       const rows = levels.map((L) => { const f = at([g, L, s, 'given'].join(' '), 'floor'), h = at([g, L, s, 'given'].join(' '), 'hold');
         return [L, ...f.slice(0, 3).map(ten), ...h.slice(0, 3).map(ten), Math.max(DANGER_GROUNDS[g].floorStep, Math.round(f[3]) - DANGER.startMargin)]; });
-      const top = HUNT_INDEX[g].band[1], join = (was, now) => (past ? pastRows(was, now, top) : now);
+      const top = HUNT_INDEX[g].band[1], join = (was, now) => (past ? pastRows(was, now, top) : near !== null ? nearRows(was, now, top + near) : now);
       pay[g][s] = join(GROUND_PAY[g] && GROUND_PAY[g][s], cut(rows, 45));
       n += pay[g][s].length;
       own[g][s] = join(GROUND_PAY_OWN[g] && GROUND_PAY_OWN[g][s], cut(levels.map((L) => { const at2 = (bar, t) => at([g, L, s, bar].join(' '), t); return [L, ...['floor', 'hold'].flatMap((t) => [0, 1, 2].map((k) => ten(at2('own', t)[k] - at2('given', t)[k])))]; }), 90));
@@ -250,8 +254,9 @@ if (isMain(import.meta.url)) {
   if (odd.length) { console.error('ground-pay: not an open ground: ' + odd.join(', ')); process.exit(2); }
   const shapes = opt('--shapes') ? opt('--shapes').split(',') : Object.keys(SHAPE_STYLES);
   if (shapes.some((s) => !(s in SHAPE_STYLES))) { console.error('ground-pay: not a shape: ' + shapes.join(', ')); process.exit(2); }
+  const near = opt('--near') === null ? null : Number(opt('--near'));   // the last Level past a ground's band to measure or write
   if (opt('--measure') && argv.includes('--sample')) await sample(opt('--measure'), Number(opt('--workers')) || 6, Number(opt('--seed')) || 0, only, shapes);
-  else if (opt('--measure')) await measure(opt('--measure'), Number(opt('--workers')) || 6, Number(opt('--seed')) || 0, only, shapes, argv.includes('--past'));
+  else if (opt('--measure')) await measure(opt('--measure'), Number(opt('--workers')) || 6, Number(opt('--seed')) || 0, only, shapes, argv.includes('--past'), near);
   else if (opt('--recoin')) {
     const imp = (f) => import(pathToFileURL(f).href), before = (await imp(resolve(opt('--recoin')))).GROUND_RATES, after = (await imp(join(ROOT, 'src', 'data', 'ground-rates.js'))).GROUND_RATES;
     const read = JSON.parse(readFileSync(join(ROOT, 'tools', 'balance-program', 'ground-pay-rates.json'), 'utf8')).grounds;
@@ -281,6 +286,6 @@ if (isMain(import.meta.url)) {
     const mine = Object.fromEntries(Object.entries(by).filter(([g]) => only.includes(g)).map(([g, x]) => [g, Object.fromEntries(Object.entries(x).map(([z, u]) => [z, off(u)]))]).filter(([, x]) => Object.values(x).some((u) => u.gold !== 1))), { pay, own } = lifted(mine);
     console.log('wrote ' + save(pay, own) + ': ' + Object.entries(mine).map(([g, x]) => `${g} ` + Object.entries(x).map(([z, u]) => `${z} Level XP x${u.xp.toFixed(3)}, gold x${u.gold.toFixed(3)}`).join(', ')).join('; '));
   }
-  else if (opt('--write')) write(opt('--write').split(','), only, shapes, argv.includes('--past'));
+  else if (opt('--write')) write(opt('--write').split(','), only, shapes, argv.includes('--past'), near);
   else { console.error('ground-pay: --measure <out.json> --write <in.json>,... or --recoin <old ground-rates.js> or --refade <old checkout> or --lift <cells.json>,...'); process.exit(2); }
 }

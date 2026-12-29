@@ -37,7 +37,9 @@
 /** @type {readonly AlertKind[]} */
 export const ALERT_KINDS = Object.freeze([
   /* share: a second button that makes the find's card (src/shell/share-card.js), a PNG the player copies or saves. */
-  Object.freeze({ id: 'rare', label: 'Rare Drops', glyph: 'uiGem', action: 'bag', button: 'Open Inventory', share: 'Share' }),
+  /* IT IS SAID ONCE AND GOES (first-hour reviews 2026-12-29: four find cards stood over the fight until each was closed): the find waits in the bag and
+     the Hunt Report whether or not the card is pressed. A Signature stands until it is (piece-words.js `stays`). */
+  Object.freeze({ id: 'rare', label: 'Rare Drops', glyph: 'uiGem', action: 'bag', button: 'Open Inventory', share: 'Share', fadeMs: 45000 }),
   Object.freeze({ id: 'death', label: 'Deaths', glyph: 'uiSkull', action: 'show', button: 'See the hunt' }),
   /* Only a hero set to end its hunt on empty can run out (the store pays per use otherwise): show that hunt. */
   Object.freeze({ id: 'low', label: 'Low Supplies', glyph: 'uiWarn', action: 'show', button: 'See the hunt', fadeMs: 30000 }),

@@ -481,15 +481,34 @@ const CASES = {
   },
   /* MONSTERS HIT HARDER PAST DEPTH 25 (Tyler 2026-12-27; halved 2026-12-28, when a live party would have lost a hero every night), from The Icehouse up: read off the dial against the step's own
      growth, which Health still shows. Nothing at 25 or shallower, nothing on an earlier ground or in an event room, and never past the half that kept the live parties alive. */
+  /* THE FIRST GROUNDS PUSH BACK (2026-12-29): the Sewer, the Thicket and Wickstead, and no other. The first Depths are as they were, a blow grows by
+     the line to its end, and nothing else of the pull moves. */
+  early(M) {
+    const { DANGER_GROUNDS, DEPTHS, EARLY_BLOWS: E } = M.dangerData, { HUNT_GROUNDS } = M.grounds, first = ['millrace_sewer', 'meadowbrook_thicket', 'wickstead'];
+    const dial = (id, depth) => { const r = DANGER_GROUNDS[id]; return M.danger.dangerDial(HUNT_GROUNDS[id], Math.round(r.floorStep + ((r.topStep - r.floorStep) * (depth - 1)) / (DEPTHS - 1)), 4); };
+    const over = (id, depth) => { const d = dial(id, depth); return d.dmgPm / d.hpPm; };
+    for (const id of first) {
+      for (const depth of [1, 2, 3, 4]) if (over(id, depth) !== 1) return id + ' hits x' + over(id, depth) + ' at Depth ' + depth + ': the first Depths stay';
+      for (let depth = E.fromDepth + 1; depth <= E.toDepth; depth++) if (!(over(id, depth) > over(id, depth - 1))) return id + ' hits no harder at Depth ' + depth;
+      const most = { millrace_sewer: 1.5, meadowbrook_thicket: 0.9, wickstead: 0.45 }[id];   // the Sewer's own are the smallest blows in the game
+      if (Math.abs(over(id, 10) - 1 - most / 2) > 0.1) return id + ' hits x' + over(id, 10) + ' at Depth 10, not about x' + (1 + most / 2);
+      for (const depth of [15, 17, 20]) if (Math.abs(over(id, depth) - 1 - most) > 0.03) return id + ' hits x' + over(id, depth) + ' at Depth ' + depth + ', not x' + (1 + most);
+    }
+    for (const [id, r] of Object.entries(DANGER_GROUNDS)) if (!first.includes(id)) {
+      if (over(id, 20) !== 1) return id + ' hits x' + over(id, 20) + ' at Depth 20';
+    }
+    return null;
+  },
   blows(M) {
-    const { DANGER_GROUNDS, EVENT_GROUNDS, DEEP, DEPTHS, DEPTH_LIMIT } = M.dangerData, { HUNT_GROUNDS } = M.grounds;
+    const { DANGER_GROUNDS, EVENT_GROUNDS, DEEP, DEPTHS, DEPTH_LIMIT, EARLY_BLOWS } = M.dangerData, { HUNT_GROUNDS } = M.grounds, FIRST_GROUNDS = ['millrace_sewer', 'meadowbrook_thicket', 'wickstead'];
     const over = (id, step, n) => { const d = M.danger.dangerDial(HUNT_GROUNDS[id] || { ...groundRow(), id }, step, n); return d.dmgPm / d.hpPm; };
     let later = 0, earlier = 0;
     for (const [id, r] of Object.entries(DANGER_GROUNDS)) for (const n of [1, 2, 3, 4]) {
+      const first = FIRST_GROUNDS.includes(id), base = first ? 1 + EARLY_BLOWS.pm[id] / 1000 : 1;   // (the first grounds' own blows: the `early` case)
       /* (a ground whose monsters bring their own danger, ground-danger.mjs, hits no harder by the dial at any Depth) */
-      const at = (depth) => over(id, r.topStep + DEEP.stepsPerDepth * (depth - DEPTHS), n), hard = r.refLevel >= 50 && !M.grounddanger.groundDangerOf(id);
+      const at = (depth) => Number((over(id, r.topStep + DEEP.stepsPerDepth * (depth - DEPTHS), n) / base).toFixed(12)), hard = r.refLevel >= 50 && !M.grounddanger.groundDangerOf(id);
       if (hard) later++; else earlier++;
-      for (const s of [r.floorStep, r.refStep, r.topStep]) if (over(id, s, n) !== 1) return id + ' hits harder than its step at ' + s;
+      for (const s of [r.floorStep, r.refStep, r.topStep]) if (!first && over(id, s, n) !== 1) return id + ' hits harder than its step at ' + s;
       for (let depth = DEPTHS; depth <= 25; depth++) if (at(depth) !== 1) return id + ' hits x' + at(depth) + ' at Depth ' + depth + ', and 25 and shallower stay';
       for (let depth = 26; depth <= DEPTH_LIMIT.max; depth++) {
         if (!hard && at(depth) !== 1) return id + ', an earlier ground, hits x' + at(depth) + ' at Depth ' + depth;
@@ -1450,6 +1469,9 @@ const MUTANTS = [
   { name: 'the Depth Limit is not read', case: 'deep', edits: [['src/core/combat-sim.js', 'scale ? { depthLimit: limitOf(members) } : {}', '{}']] },
   { name: 'a hero loses its Depth Limit on the way to the fight', case: 'deep', edits: [['src/core/member.js', '...(Number.isInteger(h.depthLimit) ? { depthLimit: h.depthLimit } : {})', '']] },
   { name: 'the Depths past 20 pay nothing', case: 'deep', edits: [['src/core/hunt/danger.js', 'row.topStep - ref : PAY.gapMax) + deepOn(ground, step)', 'row.topStep - ref : PAY.gapMax)']] },
+  { name: 'the first grounds never push back', case: 'early', edits: [['src/core/hunt/danger.js', ' * earlyBlows(ground, s);', ';']] },
+  { name: 'the first Depths hit harder too', case: 'early', edits: [['src/data/danger.js', 'fromDepth: 5, toDepth: 15', 'fromDepth: 1, toDepth: 15']] },
+  { name: 'the Mill Cellar pushes back', case: 'early', edits: [['src/data/danger.js', 'pm: Object.freeze({ millrace_sewer: 1500,', 'pm: Object.freeze({ mill_cellar: 600, millrace_sewer: 1500,']] },
   { name: 'monsters hit no harder past Depth 25', case: 'blows', edits: [['src/core/hunt/danger.js', 'dmgPm: out.dmgPm * harder }', 'dmgPm: out.dmgPm }']] },
   { name: 'monsters gain Health past Depth 25 too', case: 'blows', edits: [['src/core/hunt/danger.js', 'dmgPm: out.dmgPm * harder }', 'dmgPm: out.dmgPm * harder, hpPm: out.hpPm * harder }']] },
   { name: 'monsters hit harder from Depth 20', case: 'blows', edits: [['src/data/danger.js', 'fromLevel: 50, fromDepth: SAFE_DEPTH,', 'fromLevel: 50, fromDepth: 20,']] },

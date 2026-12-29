@@ -54,6 +54,10 @@ export const ROLE_KEYS = Object.freeze({
   mage: CASTER,
   healer: Object.freeze(['magicAtkB', 'magicStrB', 'magicPlus', 'mightPm', 'defB', 'steadyPm', 'mana', 'hp']),
 });
+/* ...and a front-row Magic weapon's (Spirit Blades, a melee_dps by its place): its damage reads Magic Attack and Magic Strength, so by the melee list a 21,000 gp
+   pair over the practice one read No Difference (first-hour reviews, 2026-12-29) */
+const FRONT_MAGIC = Object.freeze(['magicAtkB', 'magicStrB', 'magicPlus', 'mightPm', 'defB', 'critB', 'steadyPm', 'hp']);
+const keysOf = (hero) => (hero.role === 'melee_dps' && num(ITEMS[hero.eq.weapon], 'magicAtkB') > 0 ? FRONT_MAGIC : ROLE_KEYS[hero.role] || []);
 /* one point of each on one scale, to tell the best of several upgrades; a Trait of the hero's own seat outweighs a Tier of numbers */
 const WEIGH = Object.freeze({ hp: 1 / 40, mana: 1 / 40, critB: 200, mightPm: 1, steadyPm: 1 / 10, resist: 1 / 20, bane: 50 });
 /* a jewelry perk's size is no measure of its worth (Surge at 6.7% and Steady at 20% are sized to the same 1%: jewelry.js): each weighs as Keen's Critical Chance does */
@@ -109,7 +113,7 @@ const defenseIn = (eq, hero, slot = '', item = null) => Object.keys(eq).reduce((
 const resistOf = (eq, k) => Object.values(eq).reduce((n, id) => n + num((ITEMS[id] || {}).resistPm, k), 0);
 
 export function changesOf(item, hero, slot) {
-  const now = hero.eq, then = setAfter(item, hero, slot).eq, own = ROLE_KEYS[hero.role] || [], out = [];
+  const now = hero.eq, then = setAfter(item, hero, slot).eq, own = keysOf(hero), out = [];
   const add = (key, delta, main) => { const d = round(delta); if (d) out.push({ key, delta: d, main }); };
   /* five pieces of one tier and weight give Critical Chance (core/combat.js armorSetBonus): the piece that breaks a set gives it up (gear check G5) */
   const setCrit = (eq) => (armorSetBonus(eq, ITEMS) || { critB: 0 }).critB;

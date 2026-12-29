@@ -6156,6 +6156,66 @@
    "authored": "daa75f80705b0599"
   },
   {
+   "id": "amount.first-arm",
+   "category": "base-damage",
+   "name": "What the first real weapon adds on the first three grounds",
+   "sites": [
+    {
+     "file": "src/data/amount.js",
+     "text": "firstArm: Object.freeze({ to: Object.freeze({ millrace_sewer: 12, meadowbrook_thicket: 17, wickstead: 19 }), fromLevel: 20, bp: 1600, fadeBp: 400 }),",
+     "binding": "AMOUNT"
+    },
+    {
+     "file": "src/core/hunt/amount.js",
+     "text": "export const armBonus = (g, u) => (u.realArm && g && own(ARM.to, g.id) ? 1 + Math.max(0, Math.min(ARM.bp, ARM.fadeBp * (ARM.to[g.id] - lvOf(u)))) / 10000 : 1);",
+     "binding": "armBonus"
+    }
+   ],
+   "definition": "in the Sewer, Meadowbrook Thicket and Wickstead a hero whose weapon is of item Level fromLevel or later deals and heals bp / 10000 more, fadeBp less for each of its last Levels there and nothing from hero Level `to` on; never under 1, and 1 on every other ground",
+   "range": "a bonus the comparison calls an Upgrade for every weapon type (tests/pair-picks.mjs), small enough that a practice weapon still finishes every one of the three grounds. the owner's yes (2026-12-29)",
+   "touches": "what a 21,000 gp weapon is worth at Levels 10 to 18",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-HERO-POWER"
+   ],
+   "reach": {
+    "feeds": 6,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "mixed: data and code",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/amount.mjs",
+      "what": "arm: every Level 10 weapon adds its bonus there, a practice weapon nothing",
+      "reads": [
+       "AMOUNT"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "played on real parties dressed down to an early Level",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (2026-12-29, real parties dressed down, Bold, Depth 25, an hour or two each): a Level 10 weapon in the Thicket and Wickstead +21 to +28% Level XP over a practice one, +5 to +7% before",
+   "authored": "78eeb26e0fd235a0"
+  },
+  {
    "id": "amount.pressure",
    "category": "monster-stats",
    "name": "What a monster's row blow lands at a gap of 0",
@@ -10591,6 +10651,74 @@
    "flags": [],
    "evidence": "MEASURED (the same nights, 2026-12-28)",
    "authored": "1aedbd89f9026487"
+  },
+  {
+   "id": "danger.early-blows",
+   "category": "monster-stats",
+   "name": "Monster blows on the first three grounds",
+   "sites": [
+    {
+     "file": "src/data/danger.js",
+     "text": "export const EARLY_BLOWS = Object.freeze({ fromDepth: 5, toDepth: 15, pm: Object.freeze({ millrace_sewer: 1500, meadowbrook_thicket: 900, wickstead: 450 }) });",
+     "binding": "EARLY_BLOWS"
+    }
+   ],
+   "definition": "on these grounds a blow grows in a straight line from Depth fromDepth to pm permille more at Depth toDepth and stays there (src/core/hunt/danger.js earlyBlows); Health and pay stay, and so do the first Depths and the Mill Cellar",
+   "range": "a brand-new four is pushed back once in its first hour, and no party dies of it. the owner's yes, 2026-12-29",
+   "touches": "how often a new party falls back, and what food, armor and a real weapon are worth to it",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract",
+    "takenPerH",
+    "healPerH",
+    "deathsPer1000h",
+    "lowHpTypical",
+    "lowHpP10",
+    "hpUnder30",
+    "hpUnder10",
+    "netLevelXpPerH",
+    "storePerH",
+    "suppliesPerH",
+    "huntedShare"
+   ],
+   "formulas": [
+    "C-TIER"
+   ],
+   "reach": {
+    "feeds": 7,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/danger.mjs",
+      "what": "early: the first three grounds alone, from Depth 5 to 15",
+      "reads": [
+       "EARLY_BLOWS",
+       "dangerDial",
+       "dmgPm"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "played on real parties dressed down to an early Level",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (2026-12-29, two real parties dressed down to Levels 5 to 9, Bold, Depth 25, 70 to 120 min): 1 to 3 falls back where there were none, no deaths, Level XP 1 to 15% less with practice weapons",
+   "authored": "271a0dd8f3635ae7"
   },
   {
    "id": "danger.power-skill",
@@ -22528,13 +22656,16 @@
     "armorSteps",
     "axe",
     "boots",
+    "bp",
     "dawn_whetstone",
     "dawnpoint_arrows",
     "dawnpoint_bolts",
     "ember_whetstone",
     "emberhead_arrows",
     "emberhead_bolts",
+    "fadeBp",
     "fitLevel",
+    "fromLevel",
     "grimoire",
     "hammer",
     "heavy",
@@ -22544,7 +22675,9 @@
     "iron_whetstone",
     "light",
     "magic",
+    "meadowbrook_thicket",
     "medium",
+    "millrace_sewer",
     "mithril_arrows",
     "mithril_bolts",
     "mithril_whetstone",
@@ -22564,9 +22697,10 @@
     "steel_whetstone",
     "strengthSteps",
     "sword",
-    "wardSteps"
+    "wardSteps",
+    "wickstead"
    ],
-   "typed": 42
+   "typed": 48
   },
   "src/core/hunt/amount.js#firstBonus": {
    "pin": "count",
@@ -22574,6 +22708,13 @@
     "·"
    ],
    "typed": 2
+  },
+  "src/core/hunt/amount.js#armBonus": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 1
   },
   "src/data/balance-sheet.js#STAT_FORMULA": {
    "pin": "count",
@@ -22954,6 +23095,17 @@
     "limitDrop"
    ],
    "typed": 2
+  },
+  "src/data/danger.js#EARLY_BLOWS": {
+   "pin": "count",
+   "keys": [
+    "fromDepth",
+    "meadowbrook_thicket",
+    "millrace_sewer",
+    "toDepth",
+    "wickstead"
+   ],
+   "typed": 5
   },
   "src/data/bands.js#USUAL_SKILL": {
    "pin": "count",

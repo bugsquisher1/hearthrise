@@ -480,6 +480,13 @@ export const lateHealthPm = (refLevel) => 1000 + Math.round((LATE_HEALTH.pm * Ma
    (src/data/ground-danger.js, 2026-12-28) has that in its place. Read once, in src/core/hunt/danger.js dangerDial. */
 export const DEEP_BLOWS = Object.freeze({ fromLevel: 50, fromDepth: SAFE_DEPTH, perStep: 0.0021 });
 
+/* THE FIRST GROUNDS PUSH BACK (2026-12-29): no party under Level 19 had ever fallen back, so nothing a new player set up or bought was needed. On these three a
+   blow grows in a straight line from Depth `fromDepth` to `pm` permille more at Depth `toDepth`, and stays there. The Sewer takes the most: its rats land 2 to 8,
+   and a brand-new four (played whole) still took all 20 Depths in its first hour at 600; at 1500 it is pushed back once in it, about minute 45.
+   Blows only: Health and pay are as they were, and so are the first Depths, the Mill Cellar and every later ground. A party falls back, it does not die: the
+   first real weapon (data/amount.js firstArm) is the answer. Read once, in src/core/hunt/danger.js dangerDial. */
+export const EARLY_BLOWS = Object.freeze({ fromDepth: 5, toDepth: 15, pm: Object.freeze({ millrace_sewer: 1500, meadowbrook_thicket: 900, wickstead: 450 }) });
+
 /* THE BAND RULE (the designer, lane/band-floor 2026-11-22; 24-content-pipeline.md G3): how tools/new-ground.mjs cuts every ground's band
    from its three Steady cells (tools/lib/danger-band.mjs bandFromReports), so the next ground follows it with no hand numbers.
      floor (depth 1)  where a FRESH company holds: the LOW four at the entry Level, its LOWEST seed's held step, less floorUnder, down to

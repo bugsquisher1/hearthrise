@@ -131,6 +131,7 @@ export const DETAILS_TEXT = Object.freeze({
   ranged_strength_tip: 'Raises damage with ranged weapons.',
   magic_strength_tip: 'Raises damage and healing with magic weapons.',
   plus_dealt: '{pct} damage and healing per skill level.',
+  ground_damage: 'Damage in {ground}',
   first_damage: 'Damage in Mill Cellar and The Sewer',
   plus_taken: '{pct} damage taken per skill level.',
   /* its presses, and what holds one off */

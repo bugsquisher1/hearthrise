@@ -17,6 +17,7 @@ import { JEWEL_PERKS } from '../data/jewelry.js';
 import { pieceVital } from '../data/armour-weights.js';
 import { EQUIP_SLOT_META } from '../data/gathering.js';
 import { TEMPER_STEPS } from '../data/temper.js';
+import { HUNT_INDEX } from '../data/hunts.js';
 import { dec } from '../data/lang.js';
 import { t } from '../render/player-text.js';
 import { whole, MINUS } from '../render/format.js';
@@ -25,7 +26,7 @@ import { escapeHtml as esc } from '../utils/dom.js';
 import { pieceById } from '../session/piece-sections.js';
 import { nameOf, temperStepsOf } from '../session/item-sections.js';
 import { ammoDamage, heroFacts, itemOf, verdictFor } from './item-verdicts.js';
-import { changePct, hitsAfter } from './hit-swap.js';
+import { changePct, groundHit, hitsAfter } from './hit-swap.js';
 import { seats } from './hit-numbers.js';
 import { shownLevel } from './iron-stats.js';
 import { playOf, signatureRuleOf } from './item-lore.js';
@@ -94,8 +95,10 @@ export function pairHtml(ctx, row, x) {
   if (judged && !ammo) for (const [k, d] of said) if (!keys.includes(k) && k !== 'hp' && k !== 'mana') out.push(line(statName(k), NONE, NONE, statText(k, d), d));
   if (row.freed) out.push(line(EQUIP_SLOT_META.shield.label, NONE, t('details.empty_slot'), t('details.lost'), -1));
   const hits = hitsAfter(row, item), span = (s) => whole(s[0]) + '–' + whole(s[1]), pm = (label, v) => (v === null || !v ? '' : line(t(label), NONE, NONE, changePct(v), v));
+  const there = groundHit(row, item);
   const lands = !hits ? '' : line(t('details.hits_basic'), span(hits.was), span(hits.basic), hits.basicPm ? changePct(hits.basicPm) : '', hits.basicPm) + line(t('sheet.hit_chance'), dec(hits.hits[0] / 10) + '%', dec(hits.hits[1] / 10) + '%', hits.hitPm ? changePct(hits.hitPm) : '', hits.hitPm)
-    + pm('details.hits_abilities', hits.abilitiesPm) + pm('details.hits_heals', hits.healsPm);
+    + pm('details.hits_abilities', hits.abilitiesPm) + pm('details.hits_heals', hits.healsPm)
+    + (there ? line(t('details.ground_damage', { ground: HUNT_INDEX[there.ground].name }), NONE, NONE, changePct(there.pm), there.pm) : '');
   /* the columns are named once, over the first numbers */
   const part = (label, rows, cols = []) => (rows ? '<tbody><tr class="pv-sec"><th' + (cols.length ? '' : ' colspan="4"') + '>' + esc(label) + '</th>' + cols.map((c) => '<td>' + esc(t(c)) + '</td>').join('') + '</tr>' + rows + '</tbody>' : '');
   return '<div class="pv"><p class="pv-who">' + esc(name || nameOf(cs) || '') + '</p><div class="pv-heads">' + headHtml(ctx, t('details.verdict_worn'), worn, row.slot && EQUIP_SLOT_META[row.slot] ? EQUIP_SLOT_META[row.slot].label : '') + headHtml(ctx, t('details.pair_picked'), [now], '') + '</div>'

@@ -837,6 +837,14 @@ export const COMBAT = [
     tests: [['tests/hunt-core/amount.mjs', 'first: a filled slot adds its share there, an empty one takes nothing anywhere']], testReads: ['AMOUNT'],
     perturb: NP('not-in-runs', 'every matrix kit wears all three pieces'),
     ev: 'MEASURED (2026-12-25; docs/design/redesign/12-targets.md section 43)' }),
+  L('amount.first-arm', 'base-damage', 'global', 'What the first real weapon adds on the first three grounds', {
+    at: [at('src/data/amount.js', 'firstArm: Object.freeze({'), at('src/core/hunt/amount.js', 'export const armBonus = (g, u) =>')],
+    def: 'in the Sewer, Meadowbrook Thicket and Wickstead a hero whose weapon is of item Level fromLevel or later deals and heals bp / 10000 more, fadeBp less for each of its last Levels there and nothing from hero Level `to` on; never under 1, and 1 on every other ground',
+    range: 'a bonus the comparison calls an Upgrade for every weapon type (tests/pair-picks.mjs), small enough that a practice weapon still finishes every one of the three grounds. the owner\'s yes (2026-12-29)',
+    touches: 'what a 21,000 gp weapon is worth at Levels 10 to 18', out: KILL, f: ['C-HERO-POWER'],
+    tests: [['tests/hunt-core/amount.mjs', 'arm: every Level 10 weapon adds its bonus there, a practice weapon nothing']], testReads: ['AMOUNT'],
+    perturb: NP('not-in-runs', 'played on real parties dressed down to an early Level'),
+    ev: 'MEASURED (2026-12-29, real parties dressed down, Bold, Depth 25, an hour or two each): a Level 10 weapon in the Thicket and Wickstead +21 to +28% Level XP over a practice one, +5 to +7% before' }),
   L('amount.pressure', 'monster-stats', 'global', 'What a monster\'s row blow lands at a gap of 0', {
     at: [at('src/data/amount.js', 'pressurePm: 450,')],
     def: 'on the scale a monster\'s blow is its row\'s blow at the step x pressurePm / 1000 x refHealth(hero Level) / refHealth(ground refLevel) x (1 + powerStep) ^ (the ground\'s reference rating - the hero\'s armor or ward rating): the armor chain (dodge, absorb, ward, the 60% cap) is gone on the scale, and this one number stands where it took 40 to 50% of a blow at the reference company',

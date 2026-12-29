@@ -10,6 +10,7 @@
 //                             every ability the worn weapon has at its skill level; `skillUp` adds that many levels to the weapon's skill
 //   hitChange(now, then)      what a swap does: { was, basic: [least, most] before and after, hits: [the two Hit Chances], basicPm, abilitiesPm, healsPm, hitPm }, each Pm a change in thousandths, null where the two
 //                             weapons share no ability of that kind; `basicPm` is a blow that lands, `hitPm` the change in Hit Chance
+//   groundChange(now, then, ground)   the same for a blow on the open ground `ground`, thousandths: one of the first grounds, where a real weapon adds a bonus (amount.js armBonus), says more than the sheet
 //   damageParts(hero)         what each thing on the hero adds to its damage: { parts: [{ id, pm }], totalPm, allTraitsPm }, thousandths over the same hero with
 //                             nothing worn, eaten or learned, every attack used each time it is ready. The parts go on one after another, so multiplied
 //                             together they are the total; `allTraitsPm` is the total while every worn Trait's rule holds at once
@@ -113,11 +114,11 @@ const ends = (size) => [size(LEAST), size(MOST)];
 
 /* HERO `hero` AND ITS TARGET FACE TO FACE, `skillUp` levels on: { u, level, basic, cast }. `cast(row, pm)` is what one cast of an ability lands,
    { kind, span: [least, most] }, or null for one that lands no number. */
-function faceOff(hero, skillUp = 0, bare = false) {
+function faceOff(hero, skillUp = 0, bare = false, on = null) {
   const now = heroUnit(hero, bare), level = { ...hero.levels, [now.skill]: (hero.levels[now.skill] || 1) + skillUp };
   const u = skillUp ? heroUnit({ ...hero, xp: { ...hero.xp, [now.skill]: skillXpForLevel(now.skill, level[now.skill]) } }) : now;
   const foe = { id: 2, side: SIDE.ground, alive: true, heroLv: hero.level, hp: 1e6, maxHp: 1e6, target: 1, statuses: [] };
-  const inst = { ground: { id: '', hall: 'own_level', gearLevel: hero.level }, world: { units: [u, foe], risk: 'steady' }, monsters: {}, atMs: 0 };
+  const inst = { ground: on || { id: '', hall: 'own_level', gearLevel: hero.level }, world: { units: [u, foe], risk: 'steady' }, monsters: {}, atMs: 0 };
   const style = Number.isInteger(hero.dealtPm) ? hero.dealtPm : 1000;   // (hits alone, as damage.js pipedBlow takes it: no heal and no shield)
   /* `k`: the same blow or heal `k` times as large, for a change too small to move a whole number (hitChange) */
   const blow = (mean, pm, tag, k = 1) => ends((rng) => blowAmount(inst, { source: u, target: foe, mean: mean * k, mult: (pm * style) / 1000, el: 1000, critMult: COMBAT_BALANCE.critMult, rng, tag }));
@@ -169,6 +170,12 @@ export function hitChange(now, then) {
   const a = sizes(now), b = sizes(then), pm = (x, y) => Math.round((y / x - 1) * 1000);
   const mean = (kind) => { const l = [...a[kind]].filter(([id]) => b[kind].has(id)).map(([id, x]) => b[kind].get(id) / x); return l.length ? Math.round((l.reduce((n, x) => n + x, 0) / l.length - 1) * 1000) : null; };
   return { was: faceOff(now).basic(), basic: faceOff(then).basic(), hits: [now, then].map((h) => Math.round(heroUnit(h).accuracy * 1000)), basicPm: pm(a.basic, b.basic), abilitiesPm: mean('hit'), healsPm: mean('heal'), hitPm: Math.round((heroUnit(then).accuracy - heroUnit(now).accuracy) * 1000) };
+}
+
+export function groundChange(now, then, ground) {
+  const on = { id: ground, hall: 'own_level' };
+  const size = (h) => { const f = faceOff(h, 0, false, on); return mid(f.basic(FINE)) * critMean(f.u); };
+  return Math.round((size(then) / size(now) - 1) * 1000);
 }
 
 /* what is put back on a hero with nothing, in this order: the damage each one adds stands on all before it */

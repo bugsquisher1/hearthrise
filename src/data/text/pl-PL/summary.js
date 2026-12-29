@@ -261,4 +261,5 @@ export const SUMMARY = {
   rp_levels: { one: 'Zdobyto 1 Poziom', other: 'Zdobyte Poziomy: {count}' },
   rp_party_levels: 'Poziomy zdobyte przez drużynę: {count}',
   rp_seal: { one: '{rarity:f} pieczęć', other: '{rarity:f} pieczęć ×{n}' },
+  rp_drops: { one: '{rarity} łup', other: '{rarity} łup ×{n}' },
 };

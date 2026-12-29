@@ -41,7 +41,7 @@ import { traitAttr, traitAttrs } from '../../trait-tip.js';
 import { itemOf, ammoDamage } from '../../item-verdicts.js';
 import { worksOn } from './works-on.js';
 import { stackHit, hitWords as clashWords, stackBrief, stackNames } from '../../trait-stack.js';
-import { hitsAfter, changePct } from '../../hit-swap.js';
+import { hitsAfter, groundHit, changePct } from '../../hit-swap.js';
 import { shownLevel, plusOf, levelStep } from '../../iron-stats.js';
 import { standingOf } from '../../item-standing.js';
 import { placeItem, seatItem, tellHud } from './item-place.js';
@@ -146,6 +146,8 @@ function factsHtml(st, sub, mine, rowsOf = [], lean = false) {
   const attrs = rows.length;   // the rows from here on are what the item does to the hits
   if (hits && mine.role === 'healer' && hits.healsPm) rows.push(IK.row(t('details.hits_heals'), changePct(hits.healsPm), { tone: hits.healsPm > 0 ? 'gain' : 'loss' }));
   else if (hits && (hits.basicPm || hits.hitPm)) rows.push(IK.row(t('details.hits_basic'), hitWords(hits), { html: true }));
+  const there = slot || !mine ? null : groundHit(mine, itemOf(piece || id));
+  if (there) rows.push(IK.row(t('details.ground_damage', { ground: HUNT_INDEX[there.ground].name }), changePct(there.pm), { tone: there.pm > 0 ? 'gain' : 'loss', cls: 'is-wide' }));
   /* a first helmet, legs or boots: what filling the slot adds on the two starting grounds (src/data/amount.js firstBonus), said at their Levels while it is empty */
   const first = !slot && mine && mine.slot && !worn && st.level <= HUNT_INDEX.millrace_sewer.band[1] ? AMOUNT.firstBonus.slots[it.slot] || 0 : 0;
   if (first) rows.push(IK.row(t('details.first_damage'), statText('damage', first / 1e4), { tone: 'gain', cls: 'is-wide' }));

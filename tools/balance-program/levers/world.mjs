@@ -568,6 +568,14 @@ export const WORLD = [
     tests: [['tests/hero-back.mjs', 'HB-']], testReads: ['FALLEN'],
     perturb: NP('not-in-runs', 'the server\'s, over several hunts'),
     ev: 'MEASURED (the same nights, 2026-12-28)' }),
+  L('danger.early-blows', 'monster-stats', 'global', 'Monster blows on the first three grounds', {
+    at: [at(DZ, 'EARLY_BLOWS = Object.freeze({ fromDepth: 5, toDepth: 15, pm: Object.freeze({ millrace_sewer: 1500, meadowbrook_thicket: 900, wickstead: 450 }) })')],
+    def: 'on these grounds a blow grows in a straight line from Depth fromDepth to pm permille more at Depth toDepth and stays there (src/core/hunt/danger.js earlyBlows); Health and pay stay, and so do the first Depths and the Mill Cellar',
+    range: 'a brand-new four is pushed back once in its first hour, and no party dies of it. the owner\'s yes, 2026-12-29',
+    touches: 'how often a new party falls back, and what food, armor and a real weapon are worth to it', out: [...KILL, ...SURVIVE], f: ['C-TIER'],
+    tests: [['tests/hunt-core/danger.mjs', 'early: the first three grounds alone, from Depth 5 to 15']], testReads: ['EARLY_BLOWS', 'dangerDial', 'dmgPm'],
+    perturb: NP('not-in-runs', 'played on real parties dressed down to an early Level'),
+    ev: 'MEASURED (2026-12-29, two real parties dressed down to Levels 5 to 9, Bold, Depth 25, 70 to 120 min): 1 to 3 falls back where there were none, no deaths, Level XP 1 to 15% less with practice weapons' }),
   /* THE FOUNDATIONS (lane/foundations-block, 26-architecture-pass.md ranks 2, 3 and 6): the skill part, loot by depth, the band in absolute
      steps. Played by the V1 probe (tools/balance-program/redesign/foundations/run.mjs); no matrix run plans a stance. */
   L('danger.power-skill', 'monster-stats', 'global', 'What a combat skill is worth', {

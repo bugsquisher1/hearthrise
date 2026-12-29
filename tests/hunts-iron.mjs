@@ -13,7 +13,7 @@
 //   HU-14 the whole map and the whole Overview at each size (review 2026-12-23: H02, H04, H11): no scroll on Steady, every ground's name on the paper,
 //         a gap between names on one line, and the Depth Guide's leaves inside the page. Over a running fight at 1366 the guide's first page is whole
 //         to the chart's last line, and a longer page ends on a whole row with an arrow that goes to the rest
-//   HU-12 a warned ground says so once: its Depth bar and its press in view, and the press asks without naming the heroes again (H21)
+//   HU-12 a warned ground says so once: its Depth bar and its press in view, and the press asks with how far under it the party stands, naming no hero again (H21; 2026-12-29: it said nothing)
 //   HU-13 the plates stand in one place on Steady and on Bold; on Bold the record is still in view, the page ends on a whole row, and the arrow on the
 //         Hunting Risk head goes to the rest and back (H35, H54)
 //   HU-16 over a fight at 1366x768: H lights the picked ground and opens no tooltip, nor does a pointer at rest where the window opens; a step of the
@@ -242,7 +242,7 @@ async function pure(base = ROOT) {
   const far = threatOf(row, [{ name: 'a', level: entry, kit: weak }, { name: 'b', level: entry - 20, kit: weak }]);
   if (!far || far.gap !== 20 || far.worst !== loss[3]) bad('HU-7', 'the warning reads the lowest hero', far);
   /* H91: with the two hunts side by side, a party that is all this account's is not asked of the ground's Levels again; a bag nearly full, a friend, a seat away still are */
-  const { enterAskOf } = await imp('src/shell/go-ask.js'), far4 = { r: { hunt: 'bellstone_cut', band: [24, 35], name: 'Bellstone Cut' }, level: 5, risk: 'steady', free: [], own: 4, compared: true };
+  const { enterAskOf } = await imp('src/shell/go-ask.js'), far4 = { r: { hunt: 'bellstone_cut', band: [24, 35], name: 'Bellstone Cut' }, level: 5, risk: 'steady', free: [], own: 4, gap: (await imp('src/shell/windows/hunt-facts.js')).gapWords, compared: true };
   const seats = [0, 1, 2, 3].map((seat) => ({ seat, name: 'H' + seat, level: 5 })), party = { id: 'p', isLeader: true, me: 0, seats };
   const asks = (o) => enterAskOf({ ...far4, party, ...o });
   if (asks({}) || !asks({ compared: false }) || !asks({ own: 3 }) || !asks({ party: { ...party, seats: seats.map((x) => (x.seat === 3 ? { ...x, away: true } : x)) } })) bad('HU-18', 'what the comparison\'s press still asks', [asks({}), asks({ compared: false }), asks({ own: 3 })]);
@@ -370,9 +370,9 @@ async function checks(overrides, shots, opts) {
         await shot(page, 'hunts-iron-warned-' + viewport.width);
         const r = await page.evaluate((w) => {
           const q = (s) => document.querySelector(w + s), whole = (e, p) => { if (!e || !e.getClientRects().length) return false; const a = e.getBoundingClientRect(), b = p.getBoundingClientRect(); return a.top >= b.top - 1 && a.bottom <= b.bottom + 1; };
-          return { bar: whole(q('.dp-bar'), q('.hw-hd-page')), go: q('.hw-hunt-enter').textContent.trim(), said: q('.hw-hd-foot > .hh-intent-msg').textContent.trim(), warned: !!q('.is-warned .hf-threat') };
+          return { bar: whole(q('.dp-bar'), q('.hw-hd-page')), go: q('.hw-hunt-enter').textContent.trim(), said: ((m) => (m.offsetWidth > 40 ? m.textContent.trim() : 'hidden: ' + m.textContent))(q('.hw-hd-foot > .hh-intent-msg')), warned: !!q('.is-warned .hf-threat') };
         }, W);
-        if (!r.warned || !r.bar || r.go !== 'Enter Anyway' || !/again/i.test(r.said) || /Aldric|Brannoc|Maela|Tamsin/.test(r.said)) fails.push('HU-12 the warned ground' + size + ' ' + JSON.stringify(r));
+        if (!r.warned || !r.bar || r.go !== 'Enter Anyway' || !/^Your (hero is|party is) \d+ Levels? below the recommended minimum\. Party notified\.$/.test(r.said)) fails.push('HU-12 the warned ground' + size + ' ' + JSON.stringify(r));
       }
       await done('HU-14', it);
     }));
@@ -697,13 +697,15 @@ async function checks(overrides, shots, opts) {
       }
       await done('HU-28', it);
     }));
-    if (runs('HU-30')) await Promise.all(['en', 'pt-BR', 'pl-PL', 'today'].map(async (lang) => {
-      const at = 'HU-30 ' + lang + ': ', old = lang === 'today', viewport = SIZES[0], gone = new Set();
+    if (runs('HU-30')) await Promise.all(['en', 'pt-BR', 'pl-PL', 'today', 'worker'].map(async (how) => {
+      const lang = how === 'worker' ? 'en' : how, at = 'HU-30 ' + how + ': ', old = lang === 'today', viewport = SIZES[0], gone = new Set();
       const each = (e, slot) => { heldParty({ job: true, all: true })(e, slot); if (gone.has(slot)) delete e.party; else e.party.members = e.party.members.filter((m) => !gone.has(m.seat)); };
       const it = old ? await open({ viewport, mutateEnv: account({}), each }) : await show(viewport, { lang: lang === 'en' ? null : lang, each }), { page, s } = it;
       if (old) it.ok = it.up && await openWin(page, 'h', 'hunts');
       s.onCall = (name, body) => { if (name === 'hr_hunt_party_leave') gone.add(body.p_slot); };
-      const go = W + '[data-hs-act="start-without"]';
+      const go = W + '[data-hs-act="start-without"]', onScreen = () => page.evaluate(() => { const b = document.querySelector('.char-tab[aria-current="true"], .char-tab[aria-pressed="true"]'); return b ? b.dataset.slot : null; });
+      /* pressed with one of the heroes at jobs on screen: it left the party, and the page turned to its empty town with nothing started (played 2026-12-29) */
+      if (how === 'worker') { await page.click('.char-tab[data-slot="1"]'); await page.waitForTimeout(800); it.ok = (await onScreen()) === '1' && await openWin(page, 'h', 'hunts') && await drawn(page); }
       if (!it.ok || !(await pick(page, 'mosslight_glade')) || !(await wait(page, (q) => { const b = document.querySelector(q); return !!b && !b.hidden && !b.disabled; }, go, 8000))) { fails.push(at + 'no way to start without the heroes at jobs'); await done('HU-30', it); return; }
       const read = await page.evaluate((q) => { const b = document.querySelector(q), row = b.parentElement, win = row.closest('.hs-win').getBoundingClientRect();
         return { says: row.querySelector('p').innerText, press: b.innerText.trim(), tip: b.title, cut: [...row.children].filter((e) => { const r = e.getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 || r.right > win.right + 1 || r.bottom > win.bottom; }).length }; }, go);
@@ -714,6 +716,7 @@ async function checks(overrides, shots, opts) {
       for (let i = 0; i < 80 && !s.calls.slice(from).some((c) => c.name === 'hr_hunt_party_start'); i++) await page.waitForTimeout(100);
       const sent = s.calls.slice(from).filter((c) => /^hr_(hunt_party_leave|hunt_party_start|trade_job_end|hunt_enter|hunt_leave)$/.test(c.name)).map((c) => c.name + ' ' + c.body.p_slot + (c.body.p_hunt ? ' ' + c.body.p_hunt : ''));
       if (sent.join() !== 'hr_hunt_party_leave 1,hr_hunt_party_leave 2,hr_hunt_party_start 0 mosslight_glade') fails.push(at + 'the press sent ' + JSON.stringify(sent));
+      if ((await onScreen()) !== '0') fails.push(at + 'the leader who hunts is not on screen: ' + await onScreen());
       await done('HU-30', it);
     }));
     if (runs('HU-41', 'HU-45')) await Promise.all([SIZES[0], { width: 1911, height: 936 }].map(async (viewport) => {
@@ -1314,7 +1317,9 @@ const MUTANTS = [
   ['HU-53 a party just formed starts on the advice', 'src/shell/windows/hunt-scratch.js', 'if (own && !PARTY_SCRATCH.has(party.id))', 'if (false)'],
   ['HU-16 the longest ground is cut beside a wide scrollbar', 'src/styles/hunts-iron.css', 'letter-spacing: .02em; color: var(--k-value); white-space: normal;', 'letter-spacing: .02em; color: var(--k-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;'],
   ['HU-30 the party waits for its heroes at jobs', 'src/shell/stop-jobs.js', "!heroes.includes(cs) ? heroes : [];", "false ? heroes : [];"],
-  ['HU-30 the heroes leave and nobody starts', 'src/shell/stop-jobs.js', "if (r && r.ok) go();", ""],
+  ['HU-30 the heroes leave and nobody starts', 'src/shell/stop-jobs.js', "if (r && r.ok) go(true);", ""],
+  ['HU-30 the press looks for a Start the hero on screen does not have', 'src/shell/windows/hunts.js', "(left) => enterOn(on, left)", "() => enterOn(on)"],
+  ['HU-30 the page stays on the hero at its job', 'src/shell/windows/hunts.js', "if (shown.character !== cs && ctx.goTo) ctx.goTo(cs.slot, 'hunts');", ""],
   ['HU-28 a leader in training is told nothing', 'src/shell/stop-jobs.js', "line(first, v.only || yard,", "line(first, v.only,"],
   ['HU-28 the job waits behind the training', 'src/shell/stop-jobs.js', "line(second, v.only ? '' : v.job,", "line(second, v.only || v.yard ? '' : v.job,"],
   ['HU-28 no next hunt can be set during training', 'src/shell/windows/hunts.js', "yard ? 'plan-here' : ''", "''"],
@@ -1358,7 +1363,8 @@ const MUTANTS = [
   ['HU-14 the guide\'s picture is wider than its page', 'src/shell/windows/depth-guide.js', "if (cut) cv.style.width = o.w + 'px';", ''],
   ['HU-14 the chart keeps its height over a fight', 'src/shell/windows/depth-guide.js', 'Math.min(40, low)', '240'],
   ['HU-14 a long page of the guide is cut wherever it ends', 'src/shell/windows/depth-guide.js', "if (end) leaf.style.maxHeight = Math.ceil(end) + 'px';", ''],
-  ['HU-12 the ask says the warning again', 'src/shell/windows/hunts.js', 'own: uiIron(ctx.doc) ? sends.length : 0', 'own: 0'],
+  ['HU-12 the ask says no reason', 'src/shell/go-ask.js', "words: o.gap(r, lead, level) + (told", "words: '' + (told"],
+  ['HU-12 the ask says the warning again', 'src/shell/windows/hunts.js', 'own: IRON.body && uiIron(ctx.doc) ? sends.length : 0', 'own: 0'],
   ['HU-13 what Bold costs moves the plates', 'src/styles/hunts-iron.css', '.is-iron .hf-risks { display: grid;', '.is-iron .hf-pen:not([hidden]) ~ .hf-risks { margin-bottom: calc(20 * var(--m-ap)); } :root[data-ui="iron"] .is-iron .hf-risks { display: grid;'],
   ['HU-13 the page is cut wherever it ends', 'src/shell/windows/hunt-facts.js', 'if (end > lim * FULL) page.style.maxHeight', 'if (false) page.style.maxHeight'],
   ['HU-29 the scroll bar is lost in the page', 'src/styles/iron.css', ':root[data-ui="iron"] ::-webkit-scrollbar-thumb { min-height: 28px; min-width: 28px; border: 1px solid var(--k-void); background: var(--k-bronze);', ':root[data-ui="iron"] ::-webkit-scrollbar-thumb { min-height: 28px; min-width: 28px; border: 1px solid var(--k-void); background: var(--k-groove);'],

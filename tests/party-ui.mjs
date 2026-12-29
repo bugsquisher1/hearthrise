@@ -1387,7 +1387,7 @@ async function pureRules(M, base) {
     const mine = [mk(0, true, mixed), mk(1, true, mixed)];
     const macct = { userId: UID, characters: () => mine };
     const sc = {};
-    if (shown(macct, mine[0], sc) !== 'Leave Hunt (Both)') return 'two own heroes beside a friend read ' + shown(macct, mine[0], sc);
+    if (shown(macct, mine[0], sc) !== 'Leave Hunt (Your Heroes)') return 'two own heroes beside a friend read ' + shown(macct, mine[0], sc);
     /* the first press arms and sends nothing; the second sends each own Leave once */
     let paints = 0;
     const repaint = () => { paints++; };
@@ -1415,7 +1415,7 @@ async function pureRules(M, base) {
     /* ...and on the line "The rest hunt on" it takes its one hero, as the coach's "Send one to cook" teaches */
     const rest = [0, 1, 2, 3].map((n) => mk(n, true, own, false));
     bars.push(await bar({ userId: UID, characters: () => rest }, rest[0]));
-    if (bars[0] !== 'Leave Hunt (All 4)|0|leave:2,leave:0,leave:1,leave:3' || bars[1] !== 'Leave Hunt (Both)|0|leave:0,leave:1' || bars[2] !== '-|0|leave:0') return 'the hunt bar\'s Leave in an own four, then beside a friend: ' + JSON.stringify(bars);
+    if (bars[0] !== 'Leave Hunt (All 4)|0|leave:2,leave:0,leave:1,leave:3' || bars[1] !== 'Leave Hunt (Your Heroes)|0|leave:0,leave:1' || bars[2] !== '-|0|leave:0') return 'the hunt bar\'s Leave in an own four, then beside a friend: ' + JSON.stringify(bars);
     return true;
   });
 
@@ -3624,7 +3624,9 @@ const PURE_MUTANTS = [
   ['the own-heroes Leave sends only the pressing hero home', 'src/shell/widgets/party-leave.js', '() => bringPartyHome(ctx.account, cs)', '() => cs.leaveHunt()'],
   /* iron play-test P2-17: the board never prints the hunt bar's Leave Hunt (All 4) a second time */
   ['the party board prints the hunt bar\'s Leave again', 'src/shell/widgets/party-panel.js', 'covered ? { show: false, n: own.n } : own', 'own'],
-  ['the hunt bar leaves an own party with one hero', 'src/shell/widgets/hunt-topbar.js', 'leaveOwnWord(ownPartyOut(ctx.account, ctx.character).length)', 'leaveOwnWord(1)'],
+  ['the hunt bar leaves an own party with one hero', 'src/shell/widgets/hunt-topbar.js', 'leaveOwnWordOf(ctx.account, ctx.character)', 'null'],
+  ['beside a friend the press says Both', 'src/shell/widgets/party-leave.js', 't(out.others.length ?', 't(false ?'],
+  ['beside a friend the board says Both', 'src/shell/widgets/party-leave.js', 'friends: !!out && out.others.length > 0', 'friends: false'],
   ['the hunt bar takes all home on The rest hunt on', 'src/session/party-home.js', ' || p.leaveTogether === false', ''],
   ['a fallen hero comes home a second time', 'src/shell/party-end-lines.js', 'o.hunting && (o.seat', '(o.seat'],
   ['a hero that may stay is said to leave', 'src/shell/menu-providers.js', 'room.names.slice(0, room.sure)', 'room.names.slice(0)'],

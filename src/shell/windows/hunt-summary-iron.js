@@ -14,9 +14,10 @@ import { text, cls, prop, attr, element } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { uiIron } from '../../render/ui-skin.js';
-import { goldKeptOf } from '../../hunt-view/summary-model.js';
+import { goldKeptOf, huntAgainOf } from '../../hunt-view/summary-model.js';
 import { spanWords } from '../after-hunt.js';
 import { ownPartyOf } from '../carry-on.js';
+import { plannedHunt } from '../go-ask.js';
 import { serverNowOf, staminaOf } from '../../session/hunt-sections.js';
 import { unopenedOf } from '../../session/piece-sections.js';
 import { bodyLoader } from '../body-loader.js';
@@ -50,8 +51,14 @@ export function againWait(ctx, cs, cur, route, own) {
   const going = own ? ctx.account.characters().filter((o) => own.includes(o.slot)) : [cs];
   return going.every((o) => { const s = staminaOf(o); return !!s && s.msLeft <= 0 && s.shownMs < SPENT_MS; }) ? t('summary.rp_tired') : '';
 }
-/** Hunt Again keeps one name under the switch, whoever goes; the Risk it plays stands in the foot (./report-foot.js). `words`: today's name for it. */
-export const againName = (ctx, cs, cur, route, own, words) => (ironOn(ctx) && (own || words === t('controls.hunt_again') || partyComing(ctx, cs, cur, route)) ? t('summary.rp_again') : words);
+/** What Hunt Again sends: the hunt told, or, under the switch, the ground set as the next hunt (../go-ask.js plannedHunt).
+    @returns {{ hunt: string, bag: any, preset: number, hours: number, next?: string } | null} */
+export function againOf(ctx, cs, cur) {
+  const args = huntAgainOf(cur), next = args && ironOn(ctx) ? plannedHunt(cs, ctx.peers(), cur) : null;
+  return next ? Object.assign({}, args, { hunt: next, next }) : args;
+}
+/** Hunt Again keeps one name under the switch, whoever goes (`next`: a planned ground, so "Start Next Hunt"); the Risk it plays stands in the foot (./report-foot.js). `words`: today's name for it. */
+export const againName = (ctx, cs, cur, route, own, words, next = null) => (next ? t('summary.rp_start_next') : ironOn(ctx) && (own || words === t('controls.hunt_again') || partyComing(ctx, cs, cur, route)) ? t('summary.rp_again') : words);
 
 /* the stage is only the new interface's: its code comes behind the town with the report's own (../body-loader.js `iron`). It came with the first report,
    which stood black on "Loading…" for seconds after the first Leave Hunt (final review 2026-12-23 B6). */

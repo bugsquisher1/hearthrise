@@ -16,7 +16,7 @@ import { footOf, popOf } from './pops.js';
 /* a sentence with its numbers and its status words lit; `book`: the words open their own card (not inside a button) */
 const lit = (line, book) => lightWords(litNumbers(line), book && ((id) => ' tabindex="0" data-ic-tip="' + book.add('kw:' + id, statusCard(id))['data-ic-tip'] + '"'));
 const attrsOf = (o) => Object.entries(o || {}).map(([k, v]) => ' ' + k + '="' + esc(String(v)) + '"').join('');
-const pic = (ctx, icon, c = '') => '<img' + (c ? ' class="' + c + '"' : '') + ' src="' + esc(iconOf(ctx.doc, icon)) + '" alt="" draggable="false">';
+const pic = (ctx, icon, c = '') => { const at = iconOf(ctx.doc, icon); return '<img' + (c ? ' class="' + c + '"' : '') + (at ? ' src="' + esc(at) + '"' : '') + ' alt="" draggable="false">'; };   // not landed yet: an empty frame, never a broken picture
 
 /* one of the Talents of a choice, with its own press on its card */
 const withLearn = (p, card) => (p.learn ? '<div class="itl-pick' + (p.beside ? ' is-beside' : '') + '">' + card + IK.btn(p.learn.label, { act: 'tl-take', primary: p.on && !p.learn.off, off: p.learn.off, attrs: { 'data-pick': p.id } }) + '</div>' : card);

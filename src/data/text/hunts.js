@@ -137,12 +137,12 @@ export const HUNTS_TEXT = Object.freeze({
   /* the press once set, pressed (company-pane.js patchPlan); what each does is its tooltip: "Set as next hunt" never said that nothing starts (2026-12-18) */
   plan_is: '✓ Next Hunt',
   plan_tip: 'Sets the next hunt. Press Continue to start it.',
-  ir_plan_tip: 'Sets the next hunt. Start it with "Continue" in the Hunt Report.',
+  ir_plan_tip: 'Sets the next hunt. "Start Next Hunt" in the Hunt Report starts it.',
   plan_clear_tip: 'Clear Next Hunt',
   /* nothing starts a hunt by itself, a job's end included (Tyler 27-1: one press, no hunt without one); QA pass 16 set it while a job ran
      and waited for it to start */
   plan_saved: 'Next hunt: {ground}. Press Continue to start it.',
-  ir_plan_saved: 'Next hunt: {ground}. Start it with "Continue" in the Hunt Report.',
+  ir_plan_saved: 'Next hunt: {ground}. "Start Next Hunt" in the Hunt Report starts it.',
   /* ...set while the hero trains */
   plan_train_saved: 'Next hunt: {ground}. Stop training, then start it.',
   plan_train_tip: 'Sets the next hunt. Stop training, then start it.',

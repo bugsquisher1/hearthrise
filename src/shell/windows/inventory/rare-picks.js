@@ -20,7 +20,7 @@
 import { t } from '../../../render/player-text.js';
 import { refusalText } from '../../intent-words.js';
 import { itemName } from '../../widgets/bits.js';
-import { pieceName, standingWord, traitWords } from '../../piece-words.js';
+import { pieceName, traitWords, titleOf } from '../../piece-words.js';
 import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
 import { sellPieces, breakPiece, storePieces, lockPieces } from '../../../session/piece-intents.js';
 import { moveStorageMany, lockItems } from '../../../session/storage-intents.js';
@@ -39,7 +39,7 @@ const free = (st) => (piecesOf(st.cs) ? freePiecesOf(st.cs) : []);
 export function rareShown(st) {
   const { list, n } = stackPieces(free(st));
   const q = st.sc.query.trim().toLowerCase(), on = st.group === 'all' || st.group === 'gear';
-  return { all: list.length, n, list: on ? list.filter((p) => !q || (standingWord(p) + ' ' + pieceName(p) + ' ' + itemName(p.base) + ' ' + traitWords(p)).toLowerCase().includes(q)) : [] };
+  return { all: list.length, n, list: on ? list.filter((p) => !q || (titleOf(p) + ' ' + itemName(p.base) + ' ' + traitWords(p)).toLowerCase().includes(q)) : [] };
 }
 
 export const orderOf = (st) => (st.group ? rareShown(st).list.map((p) => ({ id: rareKey(p.id) })).concat(st.shown) : st.shown);

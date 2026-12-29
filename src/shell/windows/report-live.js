@@ -14,7 +14,7 @@ import { analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sect
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { nameOf } from '../../session/item-sections.js';
 import { heroNow, mateNow, partyNow } from '../hud-predict.js';
-import { liveSummaryOf } from '../../hunt-view/summary-recorder.js';
+import { liveSummaryOf, partyComing } from '../../hunt-view/summary-recorder.js';
 import { partsOf } from './report-cards.js';
 
 /* saves this far apart are one moment's: a party's settle is one, its heroes' answers land seconds apart */
@@ -24,10 +24,7 @@ const TOGETHER_MS = 60000;
 const COMING_MS = 40000;
 /** True while a hero of the player's own party is still on its way out of the hunt `cur` tells: its part is not counted, so the totals and Net Profit wait
  *  (played 2026-12-24: half the hunt's XP and gold for 20 s, then the rest). */
-export const comingHome = (ctx, cur) => !!cur && !cur.live && cur.reason === 'left' && (serverNowOf(ctx.character) ?? Date.now()) - cur.at < COMING_MS && ctx.peers().some((o) => {
-  const p = partyMembershipOf(ctx.character), c = o !== ctx.character && p && (partyMembershipOf(o) || {}).id === p.id ? liveSummaryOf(o) : null;
-  return !!c && c.hunt === cur.hunt && (typeof o.leaveAt !== 'function' || o.leaveAt() !== null);   // one that hunts on is not coming: its party's report read a dash for 40 s (audit 91)
-});
+export const comingHome = (ctx, cur) => partyComing(ctx.character, ctx.peers(), cur, COMING_MS);
 
 /* an analyzer view as the figures of a card (../../hunt-view/summary-model.js buildSummary) */
 const asCard = (v, ms) => ({ ms, kills: v.kills, xp: v.levelXp, gold: v.gold, lootValue: v.lootValue, balance: v.balance, xpH: v.perHour.levelXp, balanceH: v.perHour.balance });

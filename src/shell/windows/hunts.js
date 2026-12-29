@@ -397,7 +397,7 @@ export function patchPage(det, ctx, sc, v) {
   patchAfter(det, v.shown || ctx, { off: sc.pending, now: !!now, road: true });
   /* an ask is this page's while the server's record still makes it: another ground, another seat, and its words go with it (Enter's, and Set as next hunt's) */
   const back = !!rejoin && rejoin === r.hunt && !move, sends = goingOwn(ctx.peers(), cs, party, back);
-  const ask = now && !move ? null : enterAskOf({ r, party, level, risk, free, own: page ? going.length : 0, compared: !!move && sc.versus === r.hunt + ':' + risk, rejoining: back, bold: boldJoin(ctx.account, cs, r.hunt), dry: dryWords(sends, r.hunt), yard: yardWords(sends) }), plan = planAskOf(cs, r.hunt);
+  const ask = now && !move ? null : enterAskOf({ r, party, level, risk, free, own: page ? going.length : 0, gap: page && IRON.body.gapWords, compared: !!move && sc.versus === r.hunt + ':' + risk, rejoining: back, bold: boldJoin(ctx.account, cs, r.hunt), dry: dryWords(sends, r.hunt), yard: yardWords(sends) }), plan = planAskOf(cs, r.hunt);
   if (sc.asked && !sc.pending && ![LEAVE_ASK, HOME_ASK].includes(sc.asked.key) && ![ask, plan].some((a) => a && a.key === sc.asked.key)) dropAsk(sc);
   patchPlan(det, ctx, { hunt: r.hunt, pending: sc.pending, armed: !!plan && askStands(sc, plan.key) });
   /* THE RISK on a ground of the Danger scale, and the depth this hero last held there (company-pane.js). */
@@ -473,12 +473,12 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
   if (action === 'far' || action === 'hd-tab') { if (action === 'far') sc.farOpen = !sc.farOpen; else sc.tab = el.getAttribute('data-tab'); repaint(); return true; }
   if (action.startsWith('depth-')) return IRON.body.actDepth(body.querySelector('.hw-hunts'), ctx, sc, action, el, repage);
   if (action === 'back') { sc.paged = false; repage(); return true; }
-  /* "+N more" under a ground's loot: the rest of its rows (display scratch, this ground's only) */
-  if (action === 'loot-more') { sc.allLoot = sc.pick; repaint(); return true; }
-  /* the page's Enter as pressed, for a press that waited on another (own heroes brought in, a Risk being saved): with its own asks, on the ground still shown */
-  const enterOn = (hunt) => {
-    const go = body.querySelector('.hw-hunt-enter');
-    if (ctx.character === cs && sc.pick === hunt && go && !go.disabled && go.getAttribute('data-hunt') === hunt) renderHunts.act(ctx, body, 'enter', ev, go, repaint);
+  if (action === 'loot-more') { sc.allLoot = sc.pick; repaint(); return true; }   // "+N more" under a ground's loot: the rest of its rows
+  /* the page's Enter as pressed, for a press that waited on another (own heroes brought in, a Risk being saved): with its own asks, on the ground still shown.
+     `left`: the party's heroes at jobs went first (Start Without), and one of them may be the hero on screen: the page turns to the leader, whose Start it is */
+  const enterOn = (hunt, left) => {
+    const go = left ? Object.assign(ctx.doc.createElement('button'), { className: 'hw-hunt-enter' }) : body.querySelector('.hw-hunt-enter');
+    if (left) { go.setAttribute('data-hunt', hunt); pickHunt(cs, hunt); if (shown.character !== cs && ctx.goTo) ctx.goTo(cs.slot, 'hunts'); renderHunts.act(ctx, body, 'enter', ev, go, repaint); } else if (ctx.character === cs && sc.pick === hunt && go && !go.disabled && go.getAttribute('data-hunt') === hunt) renderHunts.act(ctx, body, 'enter', ev, go, repaint);
   };
   /* Go as is the ground's Setup, "Go here at the next Start" the plan's ground, and the Risk on a Danger scale ground (company-pane.js): one intent each. */
   if (PLAN_ACTS.includes(action)) return actPlan(ctx, sc, repaint, action, el, enterOn);
@@ -544,7 +544,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
     else if (!sc.pending) runIntent(sc, repaint, () => bringPartyHome(ctx.account, cs), t('hunts.moving'), () => t('hunts.party_home_done'), cs);
     return true;
   }
-  if (Object.hasOwn(HOLD_ACTS, action)) { const on = sc.pick; HOLD_ACTS[action](ctx, sc, repaint, () => enterOn(on)); return true; }
+  if (Object.hasOwn(HOLD_ACTS, action)) { const on = sc.pick; HOLD_ACTS[action](ctx, sc, repaint, (left) => enterOn(on, left)); return true; }
   if (action === 'stop-jobs') { actStopJobs(ctx, sc, repaint, rejoinOf(partyMembershipOf(cs), null) !== sc.pick); return true; }
   /* Wait: the leader keeps the party in town for the seat that is away; nothing is sent, the ask goes */
   if (action === 'ask-wait') { dropAsk(sc); repaint(); return true; }
@@ -562,7 +562,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
     /* THE ONE CONFIRM (a ground above the hero or a seat, or own heroes staying behind): the first press asks and arms "Enter anyway", the second goes
        (panel 2026-11-01, designer's list), and only while the ask still stands on screen (armed-ask.js, QA pass 9 F1). */
     const row = huntRows().find((x) => x.hunt === hunt) || null, sends = goingOwn(ctx.peers(), cs, lead, rejoining);
-    const ask = enterAskOf({ r: row, party: lead, level: levelOf(cs), risk, free: freeHeroes(cs, ctx.peers()), own: uiIron(ctx.doc) ? sends.length : 0, compared: moving && !!sc.versus, rejoining, bold: boldJoin(ctx.account, cs, hunt), dry: dryWords(sends, hunt), yard: yardWords(sends) });
+    const ask = enterAskOf({ r: row, party: lead, level: levelOf(cs), risk, free: freeHeroes(cs, ctx.peers()), own: IRON.body && uiIron(ctx.doc) ? sends.length : 0, gap: IRON.body && IRON.body.gapWords, compared: moving && !!sc.versus, rejoining, bold: boldJoin(ctx.account, cs, hunt), dry: dryWords(sends, hunt), yard: yardWords(sends) });
     if (ask && !askStands(sc, ask.key)) {
       if (ask.tell) runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), t('hunts.telling'), () => ask.words, cs).then((r) => { armTold(sc, ask, r, cs, () => dropPartyPick(ctx.account, cs)); repaint(); });
       else { armAsk(sc, ask.key, ask.words); repaint(); }

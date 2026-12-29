@@ -62,6 +62,7 @@
 
 /* ── Top bar ── */
 .ht-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 2px 4px 2px 8px; background: var(--hud-fill); border: var(--art-3) solid transparent; border-image: url('../../assets/ui/steel-frame-thin.png') 3 / var(--art-3) stretch; image-rendering: pixelated; }
+.ht-bar .is-leave[data-kept="on"] { padding: 0 2px; white-space: normal; line-height: 1; }   /* its question, on two lines where one is too long */
 /* The ground is named as a place is (ART_DIRECTION §10): Cinzel in gold. */
 .ht-ground { font-family: var(--f-display); font-weight: 700; font-size: var(--t-small); letter-spacing: .08em; color: var(--gold-2); white-space: nowrap; }
 /* ...and what the hunt froze beside it (a tier, a scaled Level, the Risk and its depth) is a status in the body face, never the name's capitals */

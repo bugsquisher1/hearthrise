@@ -39,7 +39,7 @@ import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
 import { RESIDUE_FIELDS } from '../src/session/residue.js';
 import { SHOW_EVERY_WINDOW } from '../src/data/the-path.js';
 import { QUESTS_TEXT } from '../src/data/text/quests.js';
-import { questsOf, currentQuest, listedQuests, paysOf, stepShuts, laterParts, rewardsReady } from '../src/session/quest-sections.js';
+import { questsOf, currentQuest, listedQuests, paysOf, choicesOf, takenAs, stepShuts, laterParts, rewardsReady } from '../src/session/quest-sections.js';
 import { pathShows } from '../src/session/path-sections.js';
 import { inTownOnly, lessonsPut } from '../src/shell/quest-door.js';
 import { canReplay } from '../src/shell/coach-replay.js';
@@ -47,6 +47,7 @@ import { firstPick, mealNow } from '../src/shell/windows/first-batch.js';
 import { questCard, questFootHtml } from '../src/shell/quest-card.js';
 import { freeInSteps } from '../src/shell/windows/away.js';
 import { inviteHtml, patchInvite } from '../src/shell/windows/invite-row.js';
+import { renderQuests } from '../src/shell/windows/quests.js';
 import { renderRecruit } from '../src/shell/windows/recruit.js';
 import { recruitsHtml } from '../src/shell/windows/recruits-pane.js';
 import { rowNeed } from '../src/shell/gear-gate.js';
@@ -241,6 +242,17 @@ function run(x) {
   ok('Q-14', wait('iron', gone) && !wait('iron', { ...gone, ended: true }) && !wait('hearth', gone) && !(at(Q(ids.slice(0, 1), open('bar', true)), { hunt: gone }) || {}).claim, 'gear is claimed into Storage during a hunt, or food waits');
   const foot = (...items) => x.foot({ claim: true, quest: { id: 'sewer', gives: items.map((item, slot) => ({ slot, item, qty: 1 })) } });
   ok('Q-14', foot('bronze_gauntlets', 'leather_gloves', 'bronze_gauntlets', 'apprentice_gloves', 'leather_belt', 'bronze_belt').replace(/<[^>]*>/g, '|').replace(/\|+/g, '|').includes('|Gloves|×4|Belt|×2|') && foot('copper_ring', 'copper_ring').includes('Copper Rings'), 'a reward is a picture with no name');
+  /* Q-24: one iron weapon, the player's pick (Tyler 2026-12-29): each hero's own to choose from, Claim off until one is picked, and only that hero's comes */
+  {
+    const gives = [{ slot: 0, item: 'iron_sword', qty: 1, pick: true }, { slot: 1, item: 'longbow', qty: 1, pick: true }], iron = { claimed: ids.slice(0, 8), open: [{ id: 'iron', done: true, gives }] };
+    const crew = [0, 1].map((slot) => ({ ...hero({ level: 10, quests: iron }), slot })), q = questsOf(crew[0], crew).open[0];
+    ok('Q-24', JSON.stringify(x.pays().filter((r) => r[0] === 'iron').map((r) => r[1])) === JSON.stringify(Object.keys(KITS.weapon).map(() => 'pick')), 'Iron in Hand pays more than one weapon');
+    ok('Q-24', x.choices(q, crew).length === 2 && !choicesOf(q, crew.slice(0, 1)).length && takenAs(q, 1).gives.map((g) => g.item).join() === 'longbow' && paysOf(q).length === 2, 'the choices are not one a hero');
+    const list = { innerHTML: '' }, body = { querySelector: (s) => (s === '.hq-list' ? list : null) }, ctx = { character: crew[0], peers: () => crew, glyphs: null, doc: null };
+    const claims = () => { renderQuests.patch(body, ctx); return (list.innerHTML.match(/data-hs-act="claim"[^>]*>/) || [''])[0]; }, before = claims();
+    renderQuests.act(ctx, body, 'pick', { type: 'click', target: { closest: () => ({ getAttribute: () => '1' }) } });
+    ok('Q-24', before.includes('disabled') && !!claims() && !claims().includes('disabled') && list.innerHTML.includes('data-slot="1" aria-pressed="true"') && list.innerHTML.includes('data-slot="0" aria-pressed="false"'), 'the Claim before and after a pick: ' + before + ' / ' + claims());
+  }
   /* Q-11: a card never stands over a window it is not about, a followed quest shows with the tips put away, and a hunt after the first reward plays without lessons */
   ok('Q-11', at(Q(S, open('sewer')), { top: ['inventory'] }) === null && at(Q(S, open('sewer', true)), { top: ['inventory'] }) === null, 'a quest stands over another window');
   ok('Q-11', at(Q(S, open('sewer')), { tips: false }) === null && !!at(Q(ids, open('mine')), { tips: false, followed: 'mine' }), 'with the tips away the followed quest is silent, or another speaks');
@@ -251,7 +263,7 @@ function run(x) {
 }
 
 const CSS = (n) => readFileSync(new URL('../src/styles/' + n + '.css', import.meta.url), 'utf8');
-const real = { sql: SQL, shows: pathShows, card: questCard, pays: payRows, ringed: ringedOnHud, cur: currentQuest, put: lessonsPut, parts: laterParts, town: inTownOnly, foot: questFootHtml, free: freeInSteps, invite: patchInvite, recruit: () => renderRecruit(), replay: canReplay, meal: mealNow, of: questsOf, css: [['iron', CSS('iron-hud')], ['phone', CSS('shell')], ['notices', CSS('windows')]] };
+const real = { sql: SQL, choices: choicesOf, shows: pathShows, card: questCard, pays: payRows, ringed: ringedOnHud, cur: currentQuest, put: lessonsPut, parts: laterParts, town: inTownOnly, foot: questFootHtml, free: freeInSteps, invite: patchInvite, recruit: () => renderRecruit(), replay: canReplay, meal: mealNow, of: questsOf, css: [['iron', CSS('iron-hud')], ['phone', CSS('shell')], ['notices', CSS('windows')]] };
 if (process.argv.includes('--selftest')) {
   const plants = [
     ['a reward raised on the server alone', { ...real, sql: SQL.replace("'turnip_juice', 40)", "'turnip_juice', 400)") }, 'Q-1'],
@@ -273,6 +285,7 @@ if (process.argv.includes('--selftest')) {
   plants.push(['an invite behind the first window', { ...real, recruit: () => renderRecruit().replace(inviteHtml(), '') }, 'Q-15'], ['the return card past the step', { ...real, free: (q, f) => f }, 'Q-15'],
     ['the first ground as pages alone', { ...real, replay: (c, r) => r.tutorial }, 'Q-16'], ['a stray hero with no buttons', { ...real, parts: (hs) => laterParts(hs).concat('dock') }, 'Q-16'], ['each hero its own quests', { ...real, of: (cs) => questsOf(cs) }, 'Q-16'], ['every meal small', { ...real, meal: () => true }, 'Q-16'],
     ['a late recruit unpaid', { ...real, sql: SQL.replace('not ps.slot = any (a.paid)', 'false') }, 'Q-15']);
+  plants.push(['a weapon for every hero', { ...real, pays: () => payRows().map((r) => (r[0] === 'iron' ? [r[0], 'each', ...r.slice(2)] : r)) }, 'Q-24'], ['no choice offered', { ...real, choices: () => [] }, 'Q-24']);
   let missed = 0;
   for (const [name, x, id] of plants) { const hit = run(x).some((b) => b.startsWith(id)); if (!hit) missed++; console.log((hit ? '✓ ' : '✗ ') + name + ' → ' + id); }
   process.exit(missed ? 1 : 0);

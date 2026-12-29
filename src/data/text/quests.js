@@ -6,6 +6,8 @@ export const QUESTS_TEXT = Object.freeze({
   reward: 'Reward',
   claim: 'Claim',
   claim_all: 'Claim All',
+  choose: 'Choose',
+  choose_one: 'Choose One',
   claiming: 'Claiming…',
   ready: { one: '1 Quest Reward Ready', other: '{count} Quest Rewards Ready' },
   step_of: 'First Steps {n} / {of}',

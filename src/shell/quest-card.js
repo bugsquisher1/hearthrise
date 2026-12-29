@@ -8,7 +8,7 @@
 //   questCard(ctx, quests, o, usual)   the card, or null
 //   questFootHtml(card)                its reward and its press
 //   actQuest(ctx, action, ev)          Claim
-//   sendClaim(ctx, sc, repaint, id)    the claim itself, for the card and the Tasks list (./widgets/iron-tasks.js)
+//   sendClaim(ctx, sc, repaint, id, btn, slot)    the claim itself, for the card and the Quests window; `slot` the hero picked for a choice
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/details.js';
 import '../data/text/late/quests.js';
@@ -17,7 +17,7 @@ import { HUNT_INDEX } from '../data/hunts.js';
 import { levelOf } from '../session/character-sections.js';
 import { HUNT_TUTORIAL, coachWindow } from '../data/hunt-tutorial.js';
 import { LAUNCHER_GROUPS, SHELL_WINDOWS } from '../data/shell-windows.js';
-import { currentQuest, paysOf, questsOf } from '../session/quest-sections.js';
+import { currentQuest, paysOf, questsOf, takenAs } from '../session/quest-sections.js';
 import { freePiecesOf, unopenedOf } from '../session/piece-sections.js';
 import { pointsLeft, talentsOf } from '../session/talent-sections.js';
 import { equipmentOf, nameOf } from '../session/item-sections.js';
@@ -262,11 +262,11 @@ function showPaid(doc, from, q) {
 }
 
 /* the claim, then what it paid goes on where it is better than what is worn (reviewed 2026-12-28: four heroes dressed by hand after each reward) */
-export async function sendClaim(ctx, sc, repaint, id, btn = null) {
+export async function sendClaim(ctx, sc, repaint, id, btn = null, slot = ctx.character.slot) {
   const from = btn ? btn.getBoundingClientRect() : null;
   sc.id = id;
-  const quests = questsOf(ctx.character, ctx.peers()), q = quests && quests.open.find((x) => x.id === id), gives = q ? q.gives : [];
-  const r = await runIntent(sc, repaint, () => claimQuest(ctx.account, ctx.character, id), t('quests.claiming'), () => '', ctx.character);
+  const quests = questsOf(ctx.character, ctx.peers()), found = quests && quests.open.find((x) => x.id === id), q = found && takenAs(found, slot), gives = q ? q.gives : [];
+  const r = await runIntent(sc, repaint, () => claimQuest(ctx.account, ctx.peers().find((p) => p.slot === slot) || ctx.character, id), t('quests.claiming'), () => '', ctx.character);
   if (r.ok && q && from) showPaid(ctx.doc, from, q);
   if (r.ok) for (const cs of ctx.peers()) {
     const h = huntOf(cs), mine = new Set(gives.filter((g) => g.slot === cs.slot).map((g) => g.item));

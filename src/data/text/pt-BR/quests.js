@@ -5,6 +5,8 @@ export const QUESTS = {
   reward: 'Recompensa',
   claim: 'Receber',
   claim_all: 'Receber Tudo',
+  choose: 'Escolher',
+  choose_one: 'Escolha uma Opção',
   claiming: 'Recebendo…',
   ready: { one: '1 Recompensa de Missão Pronta', other: '{count} Recompensas de Missão Prontas' },
   step_of: 'Primeiros Passos {n} / {of}',

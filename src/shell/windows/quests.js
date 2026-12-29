@@ -3,6 +3,7 @@
 // phone too, where no Tasks list stands.
 //
 //   To claim and to do   the server's, each with its goal, its reward and its press: Claim, or View, which leads to its window (../quest-door.js followQuest)
+//                        A reward that is one of several lists them by hero, and Claim waits for the pick
 //   Later                the next Levels', by name
 //   Completed            the ones paid
 // While First Steps lasts only its eight steps are listed. Nothing here gates or pays: hr_quest_claim judges the press.
@@ -10,24 +11,28 @@
 import '../../data/text/late/quests.js';
 import '../../data/text/late/tasks.js';
 import { FIRST_STEPS, QUESTS, QUEST_BY_ID } from '../../data/quests.js';
-import { listedQuests, questsOf, paysOf } from '../../session/quest-sections.js';
+import { choicesOf, listedQuests, questsOf, paysOf } from '../../session/quest-sections.js';
 import { levelOf } from '../../session/character-sections.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { markup, text } from '../../render/paint.js';
 import { claimHere, followedQuest, inTownOnly, showQuest } from '../quest-door.js';
+import { givesWords } from '../quest-words.js';
 import { sendClaim } from '../quest-card.js';
+import { nameOf } from '../../session/item-sections.js';
 import { itemIconHtml, itemNameFor } from '../widgets/bits.js';
 
-const NBSP = '\u00a0';
 const sc = { pending: false, msg: '', id: null };
+let picked = null;   // the hero whose piece is picked, where a reward is one of several
 const topLevel = (ctx) => Math.max(0, ...ctx.peers().map((cs) => (levelOf(cs) || { level: 0 }).level));
 
 function openRow(ctx, q) {
-  const def = QUEST_BY_ID[q.id], pays = paysOf(q), ready = claimHere(q), waits = ready && inTownOnly(q, ctx.peers()), claim = ready && !waits;
-  return '<li class="hq-row' + (q.done ? ' is-done' : '') + '">' + (pays.length ? itemIconHtml(ctx.glyphs, pays[0].item) : '') + '<span class="hq-what"><b>' + esc(t('quests.one_' + q.id + '_t')) + '</b><span>' + esc(t('quests.one_' + q.id + '_g')) + '</span><small>'
-    + esc(pays.map((p) => (p.qty > 1 ? p.qty + NBSP : '') + itemNameFor(p.item, p.qty)).join(', ') + (waits ? '. ' + t('quests.in_town') : '')) + '</small></span>'
-    + (claim || (def.leads && !waits) ? '<button type="button" class="hh-tool" data-hs-act="' + (claim ? 'claim' : 'view') + '" data-quest="' + q.id + '"' + (sc.pending ? ' disabled' : '') + '>' + esc(t(claim ? 'quests.claim' : 'tasks.view')) + '</button>' : '') + '</li>';
+  const def = QUEST_BY_ID[q.id], pays = paysOf(q), ready = claimHere(q), waits = ready && inTownOnly(q, ctx.peers()), claim = ready && !waits, picks = claim ? choicesOf(q, ctx.peers()) : [];
+  return '<li class="hq-row' + (q.done ? ' is-done' : '') + '">' + (pays.length && !picks.length ? itemIconHtml(ctx.glyphs, pays[0].item) : '') + '<span class="hq-what"><b>' + esc(t('quests.one_' + q.id + '_t')) + '</b><span>' + esc(t('quests.one_' + q.id + '_g')) + '</span><small>'
+    + esc((picks.length ? t('quests.choose_one') : givesWords(q)) + (waits ? '. ' + t('quests.in_town') : '')) + '</small></span>'
+    + (claim || (def.leads && !waits) ? '<button type="button" class="hh-tool" data-hs-act="' + (claim ? 'claim' : 'view') + '" data-quest="' + q.id + '"' + (sc.pending || (picks.length && !picks.some((p) => p.slot === picked)) ? ' disabled' : '') + '>' + esc(t(claim ? 'quests.claim' : 'tasks.view')) + '</button>' : '')
+    + (picks.length ? '<span class="hq-picks">' + picks.map((p) => '<button type="button" class="hq-pick" data-hs-act="pick" data-slot="' + p.slot + '" aria-pressed="' + (p.slot === picked) + '">' + itemIconHtml(ctx.glyphs, p.item)
+      + '<b>' + esc(itemNameFor(p.item, 1)) + '</b><small>' + esc(nameOf(p.cs) || '') + '</small></button>').join('') + '</span>' : '') + '</li>';
 }
 const nameRow = (q, end) => '<li class="hq-row is-name"><b>' + esc(t('quests.one_' + q.id + '_t')) + '</b><span>' + esc(end) + '</span></li>';
 const part = (word, body) => (body ? '<section><h3>' + esc(word) + '</h3><ul>' + body + '</ul></section>' : '');
@@ -51,10 +56,14 @@ renderQuests.patch = function patchQuests(body, ctx) {
   text(body.querySelector('.hh-intent-msg'), sc.msg);
 };
 renderQuests.act = function actQuests(ctx, body, action, ev) {
-  if (ev.type !== 'click' || (action !== 'claim' && action !== 'view')) return false;
+  if (ev.type !== 'click' || !['claim', 'view', 'pick'].includes(action)) return false;
+  if (action === 'pick') { picked = Number(ev.target.closest('[data-slot]').getAttribute('data-slot')); renderQuests.patch(body, ctx); return true; }
   const b = ev.target.closest('[data-quest]'), id = b && b.getAttribute('data-quest');
   if (!id || sc.pending) return true;
-  if (action === 'claim') sendClaim(ctx, sc, () => renderQuests.patch(body, ctx), id, b);
+  if (action === 'claim') {
+    const q = questsOf(ctx.character, ctx.peers()).open.find((x) => x.id === id);
+    sendClaim(ctx, sc, () => renderQuests.patch(body, ctx), id, b, q && choicesOf(q, ctx.peers()).length ? picked : undefined);
+  }
   else { ctx.wm.close('quests'); showQuest(ctx, id); }
   return true;
 };

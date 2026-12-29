@@ -17,7 +17,8 @@
 //     leads   false: nothing to press (a Level to reach)
 //     visit   true: the reward is taken inside that window, so the place is seen
 //     after   the quest whose reward it needs: listed once that one is paid
-//     pays    [[who, what, qty]]: who 'lead' (the hero that claims) or 'each' (every hero of the account; one recruited later is paid with the next claim); `what` an item id or a KITS key (by the hero's
+//     pays    [[who, what, qty]]: who 'lead' (the hero that claims) or 'each' (every hero of the account; one recruited later is paid with the next claim)
+//             or 'pick' (one hero of the account, the player's choice at the claim: that hero claims); `what` an item id or a KITS key (by the hero's
 //             starting set)
 //   KITS     what a KITS key is for each starting set (src/data/start-kit.js STARTER_SETS)
 // tests/quests.mjs holds the tables of 3592-account-quests.sql to these rows.
@@ -78,7 +79,7 @@ export const QUESTS = Object.freeze([
   row('hearth', 6, ['hearth'], { fact: 'burned', n: 1 }, { win: 'hearth', visit: true }, [['lead', 'big_bones', 50]]),
   row('thicket', 8, [], { fact: 'hunted', arg: 'meadowbrook_thicket', n: 1 }, { card: 'into_the_thicket', win: 'hunts' }, [['each', 'graypelt_cloak', 1]]),
   row('farm', 8, ['farm'], { fact: 'planted', n: 1 }, { card: 'plant_land', win: 'farm' }, [['lead', 'turnip_seed', 12]]),
-  row('iron', 9, [], { fact: 'level', n: 10 }, { win: 'hunts', leads: false }, [['each', 'weapon', 1]]),
+  row('iron', 9, [], { fact: 'level', n: 10 }, { win: 'hunts', leads: false }, [['pick', 'weapon', 1]]),
   row('tower', 10, ['tower', 'honor'], { fact: 'tower', n: 1 }, { card: 'burning_tower', win: 'tower' }, [['lead', 'tower_key_bronze', 1]]),
   row('chest', 10, [], { fact: 'chest', n: 1 }, { win: 'tower', tab: 'chest', after: 'tower' }, [['lead', 'tower_key_bronze', 1]]),
   row('risk', 10, [], { fact: 'risk', n: 1 }, { win: 'hunts' }, [['each', 'iron_belt', 1]]),

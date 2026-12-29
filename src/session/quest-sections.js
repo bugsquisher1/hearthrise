@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/session/quest-sections.js — A NEW ACCOUNT'S QUESTS AS THE SERVER HOLDS THEM (the `quests` section, 3592-account-quests.sql).
 //
-//   questsOf(cs)          { claimed: Set of ids, step: the step of First Steps it is on (1 up) or 0, open: [{ id, done, gives: [{ slot, item, qty }] }] }, or null:
+//   questsOf(cs)          { claimed: Set of ids, step: the step of First Steps it is on (1 up) or 0, open: [{ id, done, gives: [{ slot, item, qty, pick? }] }] }, or null:
 //                         an account older than the quests, or one that has been paid them all. While First Steps lasts `open` is that one step; done or skipped
 //                         (SKIP_STEPS) it is every quest on offer. With the open heroes `heroes`: as the one furthest along holds them
 //   stepShuts(heroes)     (window id) => the quest that opens it while it is still shut, else null; or null for an account no quest holds anything from
@@ -10,7 +10,9 @@
 //   currentQuest(quests, followed)   the quest on the card: the one followed from the list, else the step. No other quest leads unasked
 //   listedQuests(quests, followed)   the Tasks list's: the finished ones, then the next three to do
 //   owedOf(cs)            what finished quests still owe this hero
-//   paysOf(q)             what it pays, one line an item
+//   paysOf(q)             what it pays, one line an item; of a choice, each thing it can be once
+//   choicesOf(q, heroes)  the heroes one of whom gets it, when the player picks between two or more: [{ slot, item, cs }]; else []
+//   takenAs(q, slot)      the quest as hero `slot` claims it: the other choices gone
 // PURE. A quest this build does not know is left out. Nothing here gates or pays: hr_quest_claim judges the press.
 // ════════════════════════════════════════════════════════════════════════
 import { FIRST_STEPS, HUD_FROM, MORE_FROM_LEVEL, OPEN_ANYWAY, QUESTS, QUEST_BY_ID, SKIP_STEPS } from '../data/quests.js';
@@ -33,7 +35,7 @@ export function questsOf(cs, heroes = null) {
   const waits = ({ id }) => { const { after } = QUEST_BY_ID[id]; return at >= 0 ? id !== FIRST_STEPS[at].id : !!after && !claimed.has(after); };
   const open = raw.open.filter((q) => q && known(q.id) && !waits(q)).map((q) => ({ id: q.id, done: q.done === true,
     gives: (Array.isArray(q.gives) ? q.gives : []).filter((g) => g && ITEM.test(g.item) && Number.isInteger(g.slot) && Number.isSafeInteger(g.qty) && g.qty > 0)
-      .map((g) => ({ slot: g.slot, item: g.item, qty: g.qty })) }));
+      .map((g) => ({ slot: g.slot, item: g.item, qty: g.qty, ...(g.pick === true ? { pick: true } : {}) })) }));
   return { claimed, step: at + 1, open };
 }
 
@@ -88,6 +90,12 @@ export function owedOf(cs) {
 /** What a quest pays, one line an item: [{ item, qty }], four heroes' rings as one line of 4. */
 export function paysOf(q) {
   const by = new Map();
-  for (const g of q.gives) by.set(g.item, (by.get(g.item) || 0) + g.qty);
+  for (const g of q.gives) by.set(g.item, g.pick ? g.qty : (by.get(g.item) || 0) + g.qty);
   return Array.from(by, ([item, qty]) => ({ item, qty }));
 }
+
+export function choicesOf(q, heroes) {
+  const of = q.gives.filter((g) => g.pick).map((g) => ({ slot: g.slot, item: g.item, cs: heroes.find((h) => h.slot === g.slot) })).filter((c) => c.cs);
+  return of.length > 1 ? of : [];
+}
+export const takenAs = (q, slot) => ({ ...q, gives: q.gives.filter((g) => !g.pick || g.slot === slot) });

@@ -20,8 +20,10 @@
 --   nothing is paid and nothing is written (bag_full): never half a pay.
 -- A HERO RECRUITED LATER (reviewed 2026-12-29: a player who joined a friend before recruiting was paid for one hero of four): `paid` names the slots a quest's gear went to,
 --   and the next claim of the first quest on offer also pays every slot it missed. A slot is paid a quest once in its life, so a hero deleted and made again brings nothing.
+-- ONE OF SEVERAL (Tyler 2026-12-29: one iron weapon, the player's choice): a 'pick' row is listed for every hero with `pick`, and the claim pays the hero it names, that hero's own.
+--   The choice is the slot, so nothing new comes from the client, and no later recruit is owed it.
 -- TWO TABS, A DOUBLE PRESS: the insert is `on conflict do nothing` on the primary key, so the second waits for the first one's commit and pays nothing.
--- EXPLOIT SURFACE: the client names a quest and a slot; the server knows the rest. What an account can be paid in its whole life is hr_quest_pays: about 13,400 gp
+-- EXPLOIT SURFACE: the client names a quest and a slot; the server knows the rest. What an account can be paid in its whole life is hr_quest_pays: about 12,000 gp
 --   of goods at their full item value, over Levels 1 to 18. Another account is never touched. LOCKS: the heroes paid, by slot, then Storage's key.
 -- COST: an older account reads two rows by primary key an envelope; a new one also reads the facts of its open quests, each by an index.
 -- REVERSIBLE: delete the hr_state_sections row and revoke the verb. Keep account_quests.
@@ -49,7 +51,7 @@ create table if not exists public.hr_quests (
 );
 create table if not exists public.hr_quest_pays (
   quest_id text not null references public.hr_quests (quest_id) on delete cascade,
-  who      text not null check (who in ('lead', 'each')),
+  who      text not null check (who in ('lead', 'each', 'pick')),
   set_id   text not null default '',   -- '' = whatever the hero started as
   item_id  text not null,
   qty      int  not null check (qty between 1 and 1000),
@@ -146,16 +148,16 @@ insert into public.hr_quest_pays (quest_id, who, set_id, item_id, qty) values
   ('hearth', 'lead', '', 'big_bones', 50),
   ('thicket', 'each', '', 'graypelt_cloak', 1),
   ('farm', 'lead', '', 'turnip_seed', 12),
-  ('iron', 'each', 'club', 'iron_warhammer', 1),
-  ('iron', 'each', 'dual_axes', 'iron_hatchets', 1),
-  ('iron', 'each', 'grimoire', 'oak_grimoire', 1),
-  ('iron', 'each', 'spirit_blades', 'iron_spirit_blades', 1),
-  ('iron', 'each', 'healer', 'oak_staff', 1),
-  ('iron', 'each', 'javelin', 'iron_javelin', 1),
-  ('iron', 'each', 'mage', 'oak_wand', 1),
-  ('iron', 'each', 'ranger', 'longbow', 1),
-  ('iron', 'each', 'scythe', 'iron_scythe', 1),
-  ('iron', 'each', 'tank', 'iron_sword', 1),
+  ('iron', 'pick', 'club', 'iron_warhammer', 1),
+  ('iron', 'pick', 'dual_axes', 'iron_hatchets', 1),
+  ('iron', 'pick', 'grimoire', 'oak_grimoire', 1),
+  ('iron', 'pick', 'spirit_blades', 'iron_spirit_blades', 1),
+  ('iron', 'pick', 'healer', 'oak_staff', 1),
+  ('iron', 'pick', 'javelin', 'iron_javelin', 1),
+  ('iron', 'pick', 'mage', 'oak_wand', 1),
+  ('iron', 'pick', 'ranger', 'longbow', 1),
+  ('iron', 'pick', 'scythe', 'iron_scythe', 1),
+  ('iron', 'pick', 'tank', 'iron_sword', 1),
   ('tower', 'lead', '', 'tower_key_bronze', 1),
   ('chest', 'lead', '', 'tower_key_bronze', 1),
   ('risk', 'each', 'club', 'iron_belt', 1),
@@ -340,7 +342,7 @@ begin
     else false end;
 end $fn$;
 
--- what quest p_quest pays this account when hero p_slot claims it: one row a stack; with p_owed, also what quests already paid still owe a hero recruited since
+-- what quest p_quest pays this account when hero p_slot claims it (a 'pick' goes to that hero alone; p_slot null: to any): one row a stack; with p_owed, also what quests already paid still owe a hero recruited since
 create or replace function public.hr_quest_gives(p_user uuid, p_slot int, p_quest text, p_owed boolean)
 returns table (slot int, item_id text, qty int, quest_id text) language plpgsql stable set search_path = public, pg_catalog as $fn$
 #variable_conflict use_column
@@ -348,7 +350,7 @@ begin
   return query
   select ps.slot::int, p.item_id, p.qty, p.quest_id
     from public.hr_quest_pays p
-    join public.player_state ps on ps.user_id = p_user and (p.who = 'each' or ps.slot = p_slot)
+    join public.player_state ps on ps.user_id = p_user and (p.who = 'each' or ps.slot = p_slot or p.who = 'pick' and p_slot is null)
     left join public.account_kits k on k.user_id = ps.user_id and k.grant_key = 'hero:' || ps.slot
    where p.quest_id = p_quest and (p.set_id = '' or p.set_id = coalesce(k.set_id, 'tank'))
   union all
@@ -372,13 +374,14 @@ begin
   v_lv := public.hr_quest_level(p_user);
   select q.quest_id into v_first from public.hr_quests q where q.level <= v_lv and not q.quest_id = any (v_claimed) order by q.ord limit 1;
   select coalesce(jsonb_agg(jsonb_build_object('id', q.quest_id, 'done', public.hr_quest_fact(p_user, q.fact, q.arg, q.n, v_lv),
-           'gives', (select coalesce(jsonb_agg(jsonb_build_object('slot', g.slot, 'item', g.item_id, 'qty', g.qty)), '[]'::jsonb)
-                       from public.hr_quest_gives(p_user, p_slot, q.quest_id, q.quest_id = v_first) g)) order by q.ord), '[]'::jsonb)
+           'gives', (select coalesce(jsonb_agg(jsonb_build_object('slot', g.slot, 'item', g.item_id, 'qty', g.qty) || case when k.pick and g.quest_id = q.quest_id then '{"pick": true}'::jsonb else '{}'::jsonb end), '[]'::jsonb)
+                       from (select exists (select 1 from public.hr_quest_pays p where p.quest_id = q.quest_id and p.who = 'pick') as pick) k,
+                            public.hr_quest_gives(p_user, case when k.pick then null else p_slot end, q.quest_id, q.quest_id = v_first) g)) order by q.ord), '[]'::jsonb)
     into v_open from public.hr_quests q where q.level <= v_lv and not q.quest_id = any (v_claimed);
   return jsonb_build_object('claimed', to_jsonb(v_claimed), 'open', v_open);
 end $fn$;
 insert into public.hr_state_sections (key, fn, note) values
-  ('quests', 'hr_quests_view', '3592-account-quests.sql: a new account''s quests: { claimed, open: [{ id, done, gives: [{ slot, item, qty }] }] }; null for an account older than the quests or with every one paid')
+  ('quests', 'hr_quests_view', '3592-account-quests.sql: a new account''s quests: { claimed, open: [{ id, done, gives: [{ slot, item, qty, pick? }] }] }; null for an account older than the quests or with every one paid')
   on conflict (key) do update set fn = excluded.fn, note = excluded.note;
 
 -- ── §3 THE CLAIM ──
@@ -507,6 +510,7 @@ end $mig$;
 --   (b) a new account: the first quest is open and unfinished and refuses; a later one refuses on its Level; one that is no quest refuses
 --   (c) finished: paid once, the right goods by the set the hero started with, one journal row a stack; the same press again pays nothing
 --   (f) a hero recruited after a quest was paid gets that quest's gear with the next claim, once
+--   (g) a pick is listed for every hero and paid to the one named, once
 --   (d) a full bag pays into Storage, and no quest with a fact of its own is done on a new account; (e) an account older than the quests sees none and is refused
 do $chk$
 declare
@@ -567,6 +571,14 @@ begin
     select string_agg(q.quest_id, ',' order by q.ord) into v_sig from public.hr_quests q
      where q.fact not in ('level', 'cellar', 'trade') and public.hr_quest_fact(c_u, q.fact, q.arg, q.n, 5);
     if v_sig is not null then raise exception '3592 §5(d): done on a new account: %', v_sig; end if;
+    -- (g) a pick: listed for both heroes, paid to the one named, once, and owed to nobody
+    insert into public.hr_quests (quest_id, ord, level, fact, arg, n) values ('zz_pick', 10000, 1, 'level', null, 1);
+    insert into public.hr_quest_pays (quest_id, who, item_id, qty) values ('zz_pick', 'pick', 'dragon_bones', 1);
+    if (select count(*) from jsonb_array_elements(public.hr_quests_view(c_u, 0)->'open') o, jsonb_array_elements(o->'gives') g where o->>'id' = 'zz_pick' and g->>'pick' = 'true') <> 2 then
+      raise exception '3592 §5(g): the choices of a pick: %', public.hr_quests_view(c_u, 0)->'open'; end if;
+    perform public.hr_quest_claim(1, 'zz_pick'); perform public.hr_quest_claim(0, 'zz_pick');
+    if (select string_agg(l.slot::text, ',') from public.player_ledger l where l.user_id = c_u and l.intent = 'quest_pay:zz_pick') is distinct from '1'
+       or exists (select 1 from public.hr_quest_gives(c_u, 0, 'zz_other', true)) then raise exception '3592 §5(g): a pick paid more or less than the hero named'; end if;
     -- (e)
     update public.account_kits set granted_at = (select s.value::timestamptz - interval '1 second' from public.hr_settings s where s.key = 'quests_from') where user_id = c_u and grant_key = 'account';
     if public.hr_quests_view(c_u, 0) is not null or public.hr_quest_claim(0, 'sewer')->>'error' is distinct from 'unknown_quest' then raise exception '3592 §5(e): an older account has quests'; end if;

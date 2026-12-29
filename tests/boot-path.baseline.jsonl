@@ -621,3 +621,4 @@
 {"id":"46e41e65","on":"2026-12-28","move":{"town":{"modules":1,"gzipBytes":1976,"files":1}},"why":"Spirit Blades: the new weapon's abilities and statuses (src/data/spirit-blades.js), read by the ability table every Action Bar and the town load"}
 {"id":"d913b4e7","on":"2026-12-29","move":{"sign-in":{"gzipBytes":714},"town":{"gzipBytes":14050}},"why":"The tutorial's quests (their rows, the card, the Quests window and its door: about 11 KB of what a new player reads first), Equip All across heroes and the clearer Talents: the pieces of the update after v0.3.58, joined"}
 {"id":"5d326f8c","on":"2026-12-29","move":{"town":{"gzipBytes":543}},"why":"The Hunt Report's Since Last Visit and Next Goals (0.4 KB), read when a player comes back"}
+{"id":"cb5ce1ef","on":"2026-12-29","move":{"town":{"gzipBytes":512}},"why":"The reviewers' sixth round (0.4 KB): the Equip chore dresses from Storage and other heroes too, and its words"}

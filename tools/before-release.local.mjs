@@ -129,7 +129,7 @@ const needsRead = new Map();
 const needsOnce = (guard) => { if (!needsRead.has(guard)) needsRead.set(guard, needsOf(guard, ROOT)); return needsRead.get(guard); };
 /** What a check needs of the pool. The PostgreSQL 17 tests share one scratch server's port and folder, so one runs at a time. Pure but for the file read. */
 /* It replays the whole database once a control and grows past 8 GB (its own header): beside two others one was ended on a 16 GB machine (52478760514). */
-const GREEDY = /\btests\/mutant-control\.mjs\b/;
+const GREEDY = /\btests\/(?:mutant-control\.mjs\b|hunt-scene-live\.mjs --mutate)/;   // the second runs three at once (batchesFor)
 const needsFor = (r) => ({ ...(r.guard ? needsOnce(r.guard) : { kind: 'plain', weight: 1 }), ...(r.need === 'pg17' ? { kind: 'pg17' } : {}), ...(TIMED.test(r.cmd) || GREEDY.test(r.cmd) ? { weight: Infinity } : {}) });
 
 /**
@@ -251,6 +251,11 @@ export function verdictOf(results) {
     nor does a red one, which may have ended early (live-hash-drift --mutate, 1,339 s, was then stopped at 900: 52429897754). Pure. */
 export const tookIn = (results) => Object.fromEntries(results.filter((r) => !r.notRun && (r.timedOut ? r.ms > r.s * 1000 : r.status === 0)).map((r) => [r.cmd, Math.round(r.ms * (r.timedOut ? 2 : 1) / 1000)]));
 
+/* A proof this long fills a machine alone, and its own job runs it three at a time (client-guards-7). One at a time, hunt-scene-live --mutate was
+   stopped at 80 minutes in four looks running, so nobody had judged it (52536719418). Pure. */
+const BATCHED_S = 1800;
+export const batchesFor = (r) => (r.proof && r.s >= BATCHED_S ? { HR_MUTANT_BATCHES: '3' } : {});
+
 async function runOne(r, dir, timeoutMs) {
   const [file, ...args] = r.cmd.split(/\s+/);
   const env = { ...noGitDir(process.env), HR_VERDICT_CACHE: '0' };
@@ -258,6 +263,7 @@ async function runOne(r, dir, timeoutMs) {
   if (/^node tools\/(?:verdict-cache|guards-for\.local)\.mjs --selftest/.test(r.cmd)) delete env.HR_VERDICT_CACHE;
   /* a gate on the machine would narrow what a proof plants; here each plants all it has */
   for (const k of Object.keys(env)) if (/^(HR_MUTANT_|HR_RELEASE_|HR_OWN_|GITHUB_)/.test(k)) delete env[k];
+  Object.assign(env, batchesFor(r));
   /* the engine deploys with the release, so what runs live differs here as it does on `next`: said by the test, not failed (tests/edge-payload-scope.mjs) */
   if (r.cmd === 'node tests/run-smoke.mjs') Object.assign(env, { GITHUB_ACTIONS: 'true', GITHUB_REF_NAME: 'next' });
   const res = await runNode(args, { cwd: dir, env, timeoutMs, file: file === 'node' ? process.execPath : file });
@@ -605,11 +611,12 @@ async function selftest() {
         [seen.every((x) => x === 'clean') && seen.length >= 2, 'a slot\'s file is clean at every start, whatever the one before planted or left'],
         [readFileSync(join(repo, 'a.txt'), 'utf8') === 'clean' && existsSync(join(repo, 'node_modules', 'kept')) && existsSync(join(dirs[0], 'node_modules', 'kept')), 'the repository itself is never written, and its packages are linked, not copied or cleaned away'],
         [beside.pg === 0 && beside.timed === 0, 'one PostgreSQL 17 test at a time, and nothing beside a test that measures speed'],
+        [impl.batchesFor({ proof: true, s: 2422 }).HR_MUTANT_BATCHES === '3' && !Object.keys({ ...impl.batchesFor({ proof: true, s: 600 }), ...impl.batchesFor({ proof: false, s: 2422 }) }).length, 'a proof that fills a machine runs three at a time, as its own job does'],
         [v.red.length === 1 && v.unjudged.length >= 1 && v.exit === 1 && impl.verdictOf([{ status: 0 }, { notRun: true }]).exit === 3 && impl.verdictOf([{ status: null, timedOut: true }]).exit === 3 && impl.verdictOf([{ status: 0 }]).exit === 0, 'a red is exit 1 and the rest still runs; out of time or stopped is NOT JUDGED (3), never green'],
         [s['node tests/a.mjs'] === 10 && s['node tests/b.mjs'] === 10 && s['node tests/a.mjs --mutate'] === 60, 'a log gives a proof its own seconds, and two plain runs before it half each'],
       ];
     };
-    const real = { listsChanged, ghApi, judgedRuns, minutesFor, tookIn, leftIn, tookOfLook, leftOfLook, leftOfSweep, startAt, nearLimits, machinesFor, mixed, planOf, shardOf, fitsIn, slotClone, play, verdictOf, secondsIn, tidy, needsFor };
+    const real = { listsChanged, ghApi, judgedRuns, minutesFor, tookIn, leftIn, tookOfLook, leftOfLook, leftOfSweep, startAt, nearLimits, machinesFor, mixed, planOf, shardOf, fitsIn, slotClone, play, verdictOf, secondsIn, tidy, needsFor, batchesFor };
     for (const [c, m] of await checks(real, 'real')) ok(c, m);
     const wf = readFileSync(join(ROOT, '.github', 'workflows', 'lane-tests.yml'), 'utf8');
     ok(wf.includes(`if: \${{ matrix.machine == ${SPECIAL.pg17} }}`) && wf.includes(`matrix.machine == ${SPECIAL.node26} && '26' || '20'`), 'lane-tests.yml gives those two machines PostgreSQL 17 and Node 26');
@@ -647,6 +654,7 @@ async function selftest() {
       ['two tests on one PostgreSQL port', { needsFor: (r) => ({ ...needsFor(r), kind: 'plain' }) }],
       ['a speed test beside others', { needsFor: (r) => ({ ...needsFor(r), weight: 1 }) }],
       ['any red of the live-hash list is expected', { verdictOf: (l) => verdictOf(l.map((x) => (/live-hash/.test(x.cmd || '') ? { ...x, status: 1 } : x))) }],
+      ['the longest proof runs one at a time', { batchesFor: () => ({}) }],
       ['a stopped command is green', { verdictOf: (r) => verdictOf(r.filter((x) => !x.timedOut && !x.notRun)) }],
       ['a proof\'s time goes to the plain run', { secondsIn: (l) => ({ 'node tests/a.mjs': secondsIn(l)['node tests/a.mjs'] + 60 }) }],
     ];

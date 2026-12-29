@@ -20,7 +20,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cpus } from 'node:os';
 import { isMain } from '../tests/_is-main.mjs';
-import { DANGER_GROUNDS, PAY, lateHealthPm } from '../src/data/danger.js';
+import { DANGER_GROUNDS, DEPTHS, PAY, lateHealthPm } from '../src/data/danger.js';
 import { GROUND_RATES } from '../src/data/ground-rates.js';
 import { HUNT_GROUNDS, monstersOn } from '../src/data/hunt-grounds.js';
 import { HUNT_INDEX, OPEN_HUNTS } from '../src/data/hunts.js';
@@ -114,11 +114,12 @@ export function pastReading(g, pay = payPm) {
   });
 }
 
-/** Play `grounds` with the rule's parties and read each one: { ground: reading }. */
-export async function play(grounds, { seeds = RATE_RULE.seeds, hours = RATE_RULE.hours, workers = Math.max(1, cpus().length) } = {}) {
+/** Play `grounds` with the rule's parties and read each one: { ground: reading }. Every hunt goes to Depth 20 (`limit`), where the rule and its readings were solved: since the one Depth rule
+    (Tyler, 2026-12-29) a hunt starts with a limit of 25, and its five more Depths pay on top on every ground. */
+export async function play(grounds, { seeds = RATE_RULE.seeds, hours = RATE_RULE.hours, limit = DEPTHS, workers = Math.max(1, cpus().length) } = {}) {
   const { playCells, tableRate } = await import('./balance-program/redesign/held-four.mjs');
-  const cells = grounds.flatMap((g) => RATE_RULE.parties.map((styles) => ({ id: g + ':' + styles[0], ground: g, L: DANGER_GROUNDS[g].refLevel, styles, risk: 'steady', hours, seeds, holdLevel: true, personalLoot: true })));
-  for (const g of grounds) if (hasEntry(g)) for (const styles of RATE_RULE.parties) cells.push({ id: g + ':' + styles[0] + ':entry', ground: g, L: DANGER_GROUNDS[g].entryLevel, styles, risk: 'steady', hours, seeds, holdLevel: true, personalLoot: true });
+  const cells = grounds.flatMap((g) => RATE_RULE.parties.map((styles) => ({ id: g + ':' + styles[0], ground: g, L: DANGER_GROUNDS[g].refLevel, styles, risk: 'steady', limit, hours, seeds, holdLevel: true, personalLoot: true })));
+  for (const g of grounds) if (hasEntry(g)) for (const styles of RATE_RULE.parties) cells.push({ id: g + ':' + styles[0] + ':entry', ground: g, L: DANGER_GROUNDS[g].entryLevel, styles, risk: 'steady', limit, hours, seeds, holdLevel: true, personalLoot: true });
   const got = await playCells(ROOT, cells, { workers }), out = {};
   for (const g of grounds) {
     const L = DANGER_GROUNDS[g].refLevel, table = await tableRate(ROOT, L), each = RATE_RULE.parties.map((s) => got[g + ':' + s[0]]);

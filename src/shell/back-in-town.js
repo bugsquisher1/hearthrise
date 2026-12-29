@@ -62,6 +62,7 @@ import { homeOf, chestsOf } from '../session/home-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { partyMembershipOf, assignmentOf } from '../session/party-sections.js';
 import { towerWaits } from '../session/tower-sections.js';
+import { rewardsReady } from '../session/quest-sections.js';
 import { rested } from './away-party.js';
 import { recruitsOf } from '../session/recruit-sections.js';
 import { nextGroundFrom, adviceOf, huntRows } from './hunt-list.js';
@@ -127,7 +128,7 @@ function crewOf(cs) {
  *           store?: {limit:number, left:number, goods:Set<string>}|null, spent?: number,
  *           blessings: {tiers:{tier:number,price:number,held:boolean,permille?:number}[], freeUntil:number|null}|null, purse: number|null, did: Map<string,string>,
  *           buy?: {kind?:string, title:string, what?:string|null, words:string, icon:string|null, glyph?:string|null, place:object}|null, free?: boolean,
- *           ground?: {row:{hunt:string,name:string,band:number[]}, levels:number[], past?:boolean}|null, outgrown?: boolean, needs?: Set<string>|null, sold?: string[], tower?: boolean, work?: boolean,
+ *           ground?: {row:{hunt:string,name:string,band:number[]}, levels:number[], past?:boolean}|null, outgrown?: boolean, needs?: Set<string>|null, sold?: string[], quests?: string[], tower?: boolean, work?: boolean,
  *           party?: {name:string, ground:string, count:number, level?:number, first?:boolean}|null, crew?: number, led?: boolean, blessQuiet?: boolean,
  *           near?: {used:number,cap:number,near:boolean}|null, bank?: {id:string}[]|null, depot?: {used:number, cap:number, reserved?:number}|null, grow?: {next:{offer:string,gold:number,adds:number}|null}|null,
  *           spare?: {lines:{item:string,qty:number}[]}|null, side?: {id:string, words:string}[]|null }} o
@@ -260,6 +261,8 @@ export function townSteps(o) {
       verb: t(party ? 'summary.alone_go' : 'controls.show'), icon: null, glyph: 'uiMap', town: !!party,
       words: t('summary.ground_up_words', { ground: g.row.name, band: t('hunts.levels_range', { lo: g.row.band[0], hi: g.row.band[1] }) }), place: { kind: 'hunt', hunt: g.row.hunt } });
   }
+  /* quests: finished ones wait for town, and a phone's report covers their Claim (reviewed 2026-12-29: four rewards lay unclaimed through two returns) */
+  if (o && o.quests && o.quests.length) out.push({ id: 'quests', count: o.quests.length, done: false, title: t('summary.quests_n', { count: o.quests.length }), words: listWords(o.quests.map((id) => t('quests.one_' + id + '_t')), 4), verb: t('controls.show'), icon: null, glyph: 'navBounty', place: { kind: 'quests' } });
   /* tower: the first climb, the press once the chores are done */
   if (o && o.tower && !o.led) out.push({ id: 'tower', count: 1, done: false, title: t('summary.tower_title'), words: t('summary.tower_words'), verb: t('summary.tower_go'), icon: null, glyph: 'uiFlame', place: { kind: 'tower' } });
   /* buy: one line, last, never the gold press (its press only opens the window where it is bought) */
@@ -301,7 +304,7 @@ export function townStepsOf(cs, did, sold, card, spent, heroes) {
   const free = !!h && h.ended && sessionModeOfHunt(h.huntId).deathLossPm === 0;
   const blessQuiet = card != null && !blessDay(BLESS_DAY, cs, card, serverNowOf(cs) ?? Date.now());
   return townSteps({ name: nameOf(cs), plan, bag, near: bagRoomOf(cs), bank: bankOf(cs), depot: depotOf(cs), grow: bagExpandOf(cs), rules, bids: shop ? shop.bids : null, store: shop ? shop.store : null, spent, spare: rules ? spareOf(cs, bag || [], rules, shop, heroes) : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: buyOf(cs, plan, heroes), free, ground: groundOf(cs, h), blessQuiet,
-    outgrown: !!h && h.ended && h.endReason === 'outgrown', tower: towerWaits(cs) && rested(cs),
+    outgrown: !!h && h.ended && h.endReason === 'outgrown', tower: towerWaits(cs) && rested(cs), quests: rewardsReady(cs),
     work: !!h && h.ended && h.endReason === 'stamina' && !rested(cs) && assignmentOf(cs).kind === 'idle', needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h), crew: crewOf(cs), led: !!(partyMembershipOf(cs) && !partyMembershipOf(cs).isLeader) });
 }
 

@@ -39,7 +39,7 @@ import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
 import { RESIDUE_FIELDS } from '../src/session/residue.js';
 import { SHOW_EVERY_WINDOW } from '../src/data/the-path.js';
 import { QUESTS_TEXT } from '../src/data/text/quests.js';
-import { questsOf, currentQuest, listedQuests, paysOf, stepShuts, laterParts } from '../src/session/quest-sections.js';
+import { questsOf, currentQuest, listedQuests, paysOf, stepShuts, laterParts, rewardsReady } from '../src/session/quest-sections.js';
 import { pathShows } from '../src/session/path-sections.js';
 import { inTownOnly, lessonsPut } from '../src/shell/quest-door.js';
 import { canReplay } from '../src/shell/coach-replay.js';
@@ -170,6 +170,9 @@ function run(x) {
   const E8 = ids.slice(0, 8), back = at(Q(E8, open('rare', true)), lesson(600)), claimable = at(Q(E8, open('rare', true)));
   ok('Q-21', back.id === 'quest_home' && back.rings.length > 0 && at(Q(E8, open('rare', true)), lesson(10)).u === true && !!claimable && claimable.claim === true, 'the first return has no lead, or a short hunt is called home: ' + JSON.stringify([back, claimable]));
   ok('Q-21', at(Q(E8, open('rare')), lesson(600)).u === true && !at(Q(E8, open('rare'))) && at(Q(E8, open('hearth', true)), lesson(600)).u === true && !at(Q(E8, open('rare', true)), { tips: false }), 'a card leads with no Rare found, for another quest, or with the tips put away');
+  /* Q-22: a phone's report covers the Claim, so its Town Tasks name what waits (round 12: four rewards unclaimed through two returns); never during First Steps, never a place not yet opened */
+  const waitsFor = (quests) => rewardsReady(hero({ level: 9, quests }));
+  ok('Q-22', waitsFor(Q(E8, open('iron', true))).join() === 'iron' && !waitsFor(Q(E8, open('iron'))).length && !waitsFor(Q(E8, open('havora', true))).length && !waitsFor(Q(ids.slice(0, 3), open('talents', true))).length, 'the report\'s Town Tasks miss a reward, or name one that is not ready');
   /* two friends (reviewed 2026-12-29): who doesn't lead is never sent to a Start Hunt; an ask stands beside the first hunt's card; a hero left at Level 1 holds nobody's Talents step */
   const U = (n) => '00000000-0000-4000-8000-00000000000' + n, seat = (n) => ({ seat: n, unit: 'p' + n, name: n ? 'Me' : 'Wrenna', user: U(n), user_id: U(n), level: 6 });
   const led = at(Q(S, open('sewer')), { party: { id: U(9), hunt: null, max: 4, leader_seat: 0, self_seat: 1, members: [seat(0), seat(1)] } });

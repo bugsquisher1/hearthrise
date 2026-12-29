@@ -64,7 +64,7 @@ export const GLOSSARY = {
   word_runes: 'Runy',
   tip_runes: 'Niektóre zaklęcia zużywają runy, a zaznaczone idą pierwsze. Gdy się skończą, miejsce kupuje w sklepie z runami albo bohater opuszcza polowanie.',
   word_xp: 'XP',
-  tip_xp: 'Doświadczenie. Daje je każdy pokonany potwór, a po zebraniu wystarczającej ilości bohater zdobywa Poziom.',
+  tip_xp: 'Doświadczenie. Daje je każde pokonane stworzenie, a po zebraniu wystarczającej ilości bohater zdobywa Poziom.',
   word_ability: 'Umiejętność',
   tip_ability: 'Atak, leczenie lub inna moc na Pasku akcji. Bohaterowie używają umiejętności automatycznie.',
   word_mana: 'Mana',
@@ -72,5 +72,5 @@ export const GLOSSARY = {
   word_cooldown: 'Odnowienie',
   tip_cooldown: 'Czas, po którym umiejętności można użyć ponownie.',
   word_roles: 'Tank i Uzdrowiciel',
-  tip_roles: 'Tank ściąga na siebie ataki potworów i jest w stanie je wytrzymać. Uzdrowiciel przywraca zdrowie drużynie.',
+  tip_roles: 'Tank ściąga na siebie ataki wrogów i jest w stanie je wytrzymać. Uzdrowiciel przywraca zdrowie drużynie.',
 };

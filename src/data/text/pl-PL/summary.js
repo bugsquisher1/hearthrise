@@ -8,6 +8,7 @@ export const SUMMARY = {
   party_col_gold: 'Złoto',
   party_gold_loss: 'Złoto: znalezione monety minus kupione zapasy.',
   party_gold_loss_tower: 'Złoto: znalezione monety minus kupione zapasy. Złoto za piętra jest wypłacane raz na konto.',
+  quests_n: 'Nagrody za misje ({count})',
   tower_title: 'Wejdź na Płonącą Wieżę',
   tower_words: 'Każde piętro jest trudniejsze od poprzedniego. Jeśli polegniesz w walce, nie stracisz XP.',
   tower_go: 'Wejdź',

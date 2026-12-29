@@ -36,8 +36,9 @@ export function twoParties(world) {
   return two && n > PARTY.accountMax;
 }
 
-/** One event of the swing, in order (hunt-rewards.js): a pull halves every hero's `dealt`, a blow on a monster adds to it. */
+/** One event of the swing while two parties hunt, in order (hunt-rewards.js): a pull halves every hero's `dealt`, a blow on a monster adds to it. */
 export function noteDealt(ev, u, toMonster, world) {
+  if (!twoParties(world)) return;   // one party writes nothing, so its saved world is the one it was
   if (ev.type === 'pull') { for (const x of world.units) if (isHero(x) && x.dealt > 0) x.dealt = Math.floor(x.dealt / 2); return; }
   if (ev.type === 'dmg' && toMonster && isHero(u) && ev.amount > 0) u.dealt = (u.dealt || 0) + Math.floor(ev.amount);
 }

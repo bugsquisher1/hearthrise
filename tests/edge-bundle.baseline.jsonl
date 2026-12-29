@@ -469,3 +469,4 @@
 {"id":"d338409a","on":"2026-12-28","fn":"hr-accrue","bytes":140,"why":"Spirit Blades joined onto v0.3.58: the weapon's abilities, trees, statuses and three Ultimates on the shared rules"}
 {"id":"bc2712f9","on":"2026-12-28","fn":"hr-accrue","bytes":193,"why":"the arena leaves out a saved party whose weapon was retired (security read of Spirit Blades)"}
 {"id":"ab940341","on":"2026-12-29","fn":"hr-accrue","bytes":4601,"why":"two parties in one hunt (src/core/hunt/two-parties.js): the split of a kill between the parties, two holding tanks and one party's leave; the hunt engine is where the edge pays and fights"}
+{"id":"2ba6498e","on":"2026-12-29","fn":"hr-accrue","bytes":34,"why":"two parties: damage is counted only while two parties hunt"}

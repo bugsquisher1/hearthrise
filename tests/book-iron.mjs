@@ -121,7 +121,7 @@ async function pure(base = ROOT) {
   for (const it of lib.items.values()) if (it.slot && !hasText('book.slot_' + it.slot)) bad('no name for the slot', it.slot);
   const { LISTS, wordOf, tipOf } = await imp('src/shell/windows/book-iron/model.js'), { RISKS } = await imp('src/data/danger.js'), { ITEM_DESC } = await imp('src/data/item-descriptions.js');
   const old = /hunting block|slot order|monster|\bjobs?\b|\btally\b|inner flame|\{/i;
-  for (const id of LISTS.glossary()) if (!hasText('book.tip_' + id) || old.test(wordOf(id) + ' ' + tipOf(id))) bad('the Glossary\'s old words, ' + id + ':', [wordOf(id), tipOf(id)]);
+  for (const id of LISTS.glossary()) if (!(hasText('book.tip_' + id) || hasText('glossary.tip_' + id)) || old.test(wordOf(id) + ' ' + tipOf(id))) bad('the Glossary\'s old words, ' + id + ':', [wordOf(id), tipOf(id)]);
   for (const n of [RISKS.careful.fallPm, RISKS.steady.fallPm, RISKS.bold.lastPm]) if (!tipOf('risk').includes(' ' + n / 10 + '%')) bad('Risk does not say when each retreats:', tipOf('risk'));
   for (const [id, line] of Object.entries(ITEM_DESC)) if (/inner flame/i.test(line)) bad('a dropped word describes ' + id + ':', line);
   fails.push(...await titleWatch(imp));

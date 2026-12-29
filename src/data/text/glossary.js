@@ -78,7 +78,7 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_runes: 'Runes',
   tip_runes: 'Some spells spend runes, and ticked runes are used first. When they run out, the slot buys from the rune shop or the hero leaves the hunt.',
   word_xp: 'XP',
-  tip_xp: 'Experience. Every monster killed gives some, and enough of it raises the hero\'s Level.',
+  tip_xp: 'Experience. Every creature killed gives some, and enough of it raises the hero\'s Level.',
   word_ability: 'Ability',
   tip_ability: 'An attack, heal or other power on the Action Bar. Heroes use abilities automatically.',
   word_mana: 'Mana',
@@ -86,5 +86,5 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_cooldown: 'Cooldown',
   tip_cooldown: 'The time before an ability can be used again.',
   word_roles: 'Tank and Healer',
-  tip_roles: 'A Tank draws the monsters\' attacks and is built to take them. A Healer restores the party\'s health.',
+  tip_roles: 'A Tank draws the enemies\' attacks and is built to take them. A Healer restores the party\'s health.',
 });

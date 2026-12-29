@@ -235,7 +235,7 @@ export function questFootHtml(card) {
   /* inside its window the quest is the next press, not its reward again */
   return (card.part === 'in' || ['quest_home', 'quest_out', 'quest_watch'].includes(card.id) ? '' : '<span class="hs-quest-pays"><i>' + esc(t('quests.reward')) + '</i>' + paysHtml(paysOf(q)) + '</span>')
     + '<span class="hs-coach-foot">' + (first ? '<small class="hs-quest-step">' + esc(t('quests.step_of', { n: FIRST_STEPS.findIndex((r) => r.id === q.id) + 1, of: FIRST_STEPS.length })) + '</small>' : '')
-    + (first && !last && !card.claim ? '<button type="button" class="hs-coach-off" data-hs-act="quest-skip" title="' + esc(t('quests.skip_tip')) + '">' + esc(t('quests.skip')) + '</button>' : '')
+    + (first && !last ? '<button type="button" class="hs-coach-off" data-hs-act="quest-skip" title="' + esc(t('quests.skip_tip')) + '">' + esc(t('quests.skip')) + '</button>' : '')
     + (card.claim ? '<button type="button" class="hs-coach-got hs-coach-claim" data-hs-act="quest-claim" data-quest="' + esc(q.id) + '">' + esc(t('quests.claim')) + '</button>' : '') + '</span>';
 }
 

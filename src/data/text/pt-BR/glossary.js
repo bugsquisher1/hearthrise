@@ -64,7 +64,7 @@ export const GLOSSARY = {
   tip_town_work: 'Serviços que os heróis fazem na cidade entre as caçadas, até um limite de horas por dia. Um serviço produz itens e treina a habilidade usada.',
   tip_roads: '1 ponto por Nível do {level} ao {steady}, e com menos frequência depois. Gasto nas 3 Árvores de Talentos de cada Tipo de Arma ou n’A Fogueira.',
   word_xp: 'XP',
-  tip_xp: 'Experiência. Cada monstro derrotado dá um pouco, e com o bastante o herói sobe de Nível.',
+  tip_xp: 'Experiência. Cada criatura derrotada dá um pouco, e com o bastante o herói sobe de Nível.',
   word_ability: 'Habilidade',
   tip_ability: 'Um ataque, uma cura ou outro poder na Barra de Ação. Os heróis usam habilidades automaticamente.',
   word_mana: 'Mana',
@@ -72,5 +72,5 @@ export const GLOSSARY = {
   word_cooldown: 'Recarga',
   tip_cooldown: 'O tempo até uma habilidade poder ser usada de novo.',
   word_roles: 'Tanque e Curandeiro',
-  tip_roles: 'O Tanque atrai os ataques dos monstros e aguenta os golpes. O Curandeiro recupera a vida do grupo.',
+  tip_roles: 'O Tanque atrai os ataques dos inimigos e aguenta os golpes. O Curandeiro recupera a vida do grupo.',
 };

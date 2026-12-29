@@ -21,6 +21,7 @@ export const SHELL_TEXT = Object.freeze({
   out_of_stamina: 'Out of stamina',
   to: '{skill} {from} to {to}',
   /* what waits for a press, on the hover of its ! (src/shell/ready-marks.js) */
+  ready_daily: { one: 'Daily Reward Ready', other: 'Daily Reward Ready' },
   ready_keys: { one: '{count} Hearth Chest Key to Use', other: '{count} Hearth Chest Keys to Use' },
   ready_quests: { one: '{count} Quest Reward to Claim', other: '{count} Quest Rewards to Claim' },
   ready_boss: 'World Boss Rewards to Claim',

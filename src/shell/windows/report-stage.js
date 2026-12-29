@@ -369,7 +369,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   rows(el.querySelector('.rr-heroes'), heroes, { key: (o) => String(o.slot),
     build: (o) => element(ctx.doc, '<li' + act + ' data-slot="' + o.slot + '"><b></b><canvas width="' + FIGURE[2] + '" height="' + FIGURE[3] + '" aria-hidden="true"></canvas></li>'),
     patch: (li, o) => { cls(li, 'is-sel', on(o)); cls(li, 'is-fallen', deathsOf(o, cards.get(o.slot)).length > 0); text(li.querySelector('b'), nameOf(o)); drawHero(li.querySelector('canvas'), o, ctx.doc); } });
-  cls(el, 'is-short', ctx.doc.defaultView.innerHeight < SHORT_PX);
+  cls(el, 'is-short', ctx.doc.defaultView.innerHeight < SHORT_PX || (comparing && st.tight === ctx.doc.defaultView.innerHeight));
   drawLedge(el.querySelector('.rr-ledge'), heroes.length, heroes.findIndex(on), Math.floor(clock(ctx.doc) / 420));
   const tall = comparing ? Math.max(0, ...heroes.map((o) => pastTwo(wornName(wornFor(o, p, verdicts.get(o.slot)))))) : 0;
   cls(el.querySelector('.rr-facts'), 'is-tall', tall > 0);
@@ -384,8 +384,11 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
       if (comparing) patchGear(li, ctx, o, p, verdicts.get(o.slot), room - tall); else patchResult(li, ctx, o, cards, !cur || newest);
     } });
   const longest = () => Math.max(0, ...[...facts.querySelectorAll('dl')].map((d) => d.children.length + (d.nextElementSibling.hidden ? 0 : 1)));
-  if (!comparing || lowOf(ctx)) columns(most);
-  else {
+  /* four lines do not fit under the heroes (a hunt's bars take room, and the lines of a return): the heroes stand small from then on, so no pick moves them twice (review 2026-12-29) */
+  const cramped = () => { const line = comparing && st.tight !== ctx.doc.defaultView.innerHeight && facts.querySelector('dl > div'), left = line ? roomUnder(el) : null; return left !== null && longest() + Math.floor(left / Math.max(1, line.offsetHeight)) < Math.min(LINES[0], longest()); };
+  columns(most);
+  if (cramped()) { st.tight = ctx.doc.defaultView.innerHeight; st.lines = null; cls(el, 'is-short', true); }
+  if (comparing && !lowOf(ctx)) {
     /* the lines the World has room for, never one under the foot (owner 2026-12-25: a Trait's line was cut in two there): the rest is behind Compare */
     columns(st.lines || most);
     const line = facts.querySelector('dl > div'), left = line ? roomUnder(el) : null, fits = left === null ? most : Math.max(LINES[0], Math.min(most, longest() + tall + Math.floor(left / Math.max(1, line.offsetHeight))));

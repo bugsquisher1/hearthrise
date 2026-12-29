@@ -77,11 +77,14 @@ function levelLeft(ctx, o, live) {
   return { name: nameOf(o), level: lv.level, xp: Math.max(0, lv.need - lv.into), ms: a && !a.ended && a.hero && a.hero.rated && a.nextLevelMs > 0 ? Math.max(60000, a.nextLevelMs - ran) : null };
 }
 
+/* the next place by Level: a ground's label holds its Level, the Tower's stands behind the name */
+export const placeLine = (n) => ['place', n.ground ? t('early.nu_ground', { level: n.level }) : t('early.nu_place'), n.name, n.ground ? '' : t('early.rb_level', { level: n.level }), n.hunt ? targetOf({ kind: 'hunt', hunt: n.hunt }) : null];
+
 /* where to hunt next: the one recommendation when it is another ground than this, else the next ground (or the Tower) by Level */
 function placeGoal(cs, hunt) {
   const best = nextGroundFrom(hunt, adviceOf(cs)), next = best ? null : nextPlace((levelOf(cs) || {}).level, hunt);
   if (best) return ['place', t('tasks.hunt'), best.name, '', targetOf({ kind: 'hunt', hunt: best.hunt })];
-  return next && ['place', t(next.ground ? 'early.nu_ground' : 'early.nu_place'), next.name, t('early.rb_level', { level: next.level }), next.hunt ? targetOf({ kind: 'hunt', hunt: next.hunt }) : null];
+  return next && placeLine(next);
 }
 
 /* the task this hunt counts for, else another one held; with none, the board, while it still pays today */
@@ -114,7 +117,7 @@ export function patchBack(el, ctx, { ret, cur, cards, heroes, first, way }) {
   }
   since = since.filter(Boolean); next = next.filter(Boolean);
   prop(el, 'hidden', !since.length && !next.length);
-  for (const [k, list] of [['since', since], ['next', next]]) {
+  for (const [k, list] of /** @type {[string, any[]][]} */ ([['since', since], ['next', next]])) {
     const box = el.querySelector('.rb-' + k);
     prop(box, 'hidden', !list.length);
     rows(box.querySelector('dl'), list, { key: (f) => f[0] + (f[4] ? ':go' : ''), build: (f) => element(ctx.doc, '<div data-k="' + f[0] + '"><dt></dt><dd>' + (f[4] ? '<button type="button" class="rb-go"></button>' : '<b></b>') + '</dd><dd class="rp-sub"></dd></div>'),

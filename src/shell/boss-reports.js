@@ -116,7 +116,12 @@ export function createBossMoment({ host, open }) {
       if (up && (!el || el.hidden) && (up.over ? bossHoldLeft(cs, Date.now()) > 0 : bossFought(cs) || justFell(ctx, up.boss))) return;   // the save can come before his fall, and his loot's, is on screen
       if (up && !CARD.body) { CARD.load(); if (CARD.failed() && held) close(ctx); return; }
       if (!up) { if (el) el.hidden = true; noteBossCard(cs, false); return; }
-      if (!el) { el = CARD.body.buildCard(ctx.doc, ctx.glyphs); host.appendChild(el); el.addEventListener('click', (e) => { if (up && CARD.body.pressCard(ctx, up, e)) close(ctx); else this.tick(ctx); }); }
+      if (!el) { el = CARD.body.buildCard(ctx.doc, ctx.glyphs); host.appendChild(el); el.addEventListener('click', (e) => { if (up && CARD.body.pressCard(ctx, up, e)) close(ctx); else this.tick(ctx); });
+        /* Escape closes the card, with no window over it and nothing being typed (it opened Settings behind the card) */
+        ctx.doc.addEventListener('keydown', (e) => {
+          if (e.key !== 'Escape' || e.defaultPrevented || !up || !el.isConnected || el.hidden || /^(INPUT|TEXTAREA)$/.test(e.target.tagName || '') || [...ctx.doc.querySelectorAll('.hs-win:not(.is-home):not(.is-leaving)')].some((w) => w.getClientRects().length)) return;
+          e.preventDefault(); e.stopPropagation(); close(ctx);
+        }, true); }
       if (el.hidden || told !== up.boss) { told = up.boss; shown = 0; last = performance.now(); CARD.body.raiseCard(el); globalThis.dispatchEvent?.(new CustomEvent(SOUND_CUE, { detail: { find: 'victory' } })); }
       el.hidden = false; noteBossCard(cs, true);
       CARD.body.patchCard(el, ctx, up);

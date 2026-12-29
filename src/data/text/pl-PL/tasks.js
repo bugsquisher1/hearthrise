@@ -4,6 +4,7 @@ export const TASKS = {
   count_new: 'Zadania (nowe: {count})',
   close: 'Zwiń zadania',
   ready: 'Gotowe',
+  ready_daily: 'Nagroda dzienna',
   ready_crops: 'Zbierz plony',
   ready_plots: '{count} [grządka|grządki|grządek]',
   ready_keys: 'Otwórz Skrzynię Paleniska',

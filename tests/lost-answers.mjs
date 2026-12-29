@@ -54,6 +54,7 @@ const KEYLESS = Object.freeze({
   hr_arena: READ, hr_arena_ranked: READ,   // the fight itself is the engine's, and takes a key (arena-db AD-ONCE)
   hr_buyback_view: READ,   // the last hour's sales (1992-store-buyback.sql): nothing but its rate counter is written, and the purchase itself takes a key
   hr_gm_deaths: READ,
+  hr_daily_claim: 'the press names the reward by its number, and a number is paid once for good (3593-daily-rewards.sql, primary key = account and number): sent again it answers the hero as it stands and pays nothing',
   hr_scroll_use: 'one scroll, once (2380-death-scrolls.sql): used again it answers the hero as it stands and gives nothing (gm-scrolls DS-USE)',
   hr_scroll_seen: 'closes the caller\'s own line about new scrolls (2380-death-scrolls.sql): the same again is the same',
   hr_return_seen: 'closes the caller\'s own line about a returned item (2073-gm-return.sql): the same again is the same',

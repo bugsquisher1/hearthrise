@@ -619,3 +619,4 @@
 {"id":"dff3bbab","on":"2026-12-28","move":{"town":{"gzipBytes":18522}},"why":"The 30 Ultimates (Tyler's yes 2026-12-28): about 14 KB of what each looks like on screen and 4 KB of their rows, conditions and words"}
 {"id":"5304e900","on":"2026-12-28","move":{"sign-in":{"gzipBytes":81},"town":{"gzipBytes":714}},"why":"v0.3.58's play review fixes: the event line's place, the boss card's own close, the locked abilities line and the busy hero presses, all on the first screens"}
 {"id":"46e41e65","on":"2026-12-28","move":{"town":{"modules":1,"gzipBytes":1976,"files":1}},"why":"Spirit Blades: the new weapon's abilities and statuses (src/data/spirit-blades.js), read by the ability table every Action Bar and the town load"}
+{"id":"2f2da145","on":"2026-12-29","move":{"sign-in":{"gzipBytes":65}},"why":"v0.3.59's own version string packs a few bytes longer; no code joined the sign-in screen"}

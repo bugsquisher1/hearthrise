@@ -114,7 +114,7 @@ begin
       when (new.slot = 0 and new.hunt_id <> 'mill_cellar') execute function public.hr_first_hero_ready(); end if;
   if not exists (select 1 from pg_trigger where tgrelid = 'public.player_state'::regclass and tgname = 'hr_first_hero_ready') then
     create trigger hr_first_hero_ready after update of level_xp on public.player_state for each row
-      when (new.slot = 0 and new.talent_auto is null and old.level_xp < public.hr_char_xp_for_level(9) and new.level_xp >= public.hr_char_xp_for_level(9))
+      when (new.slot = 0 and new.talent_auto is null and old.level_xp >= public.hr_char_xp_for_level(5) and old.level_xp < public.hr_char_xp_for_level(9) and new.level_xp >= public.hr_char_xp_for_level(9))
       execute function public.hr_first_hero_ready(); end if;
   if not exists (select 1 from pg_trigger where tgrelid = 'public.hunt_sessions'::regclass and tgname = 'hr_first_return_stamina') then
     create trigger hr_first_return_stamina after update of ended_at on public.hunt_sessions for each row

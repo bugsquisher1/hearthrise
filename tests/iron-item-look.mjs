@@ -213,8 +213,8 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
-    if (runs('IL-10')) {
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); e.party_invites = [{ id: '55555555-5555-4555-8555-555555555555', party: '66666666-6666-4666-8666-666666666666', hunt: 'mill_cellar', from: 'Rook' }]; } });
+    if (runs('IL-10')) {   // a party invite is the one notice that may stand over a window (tests/iron-top.mjs IT-38)
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); e.party_notices = [{ id: '22222222-0000-4000-8000-000000000001', kind: 'declined', who: 'Rook' }]; } });
       const LINE = (b) => { const l = document.querySelector('.hw-alert'), r = l && l.getBoundingClientRect(), p = document.querySelector(b + '.iv-item.is-on'), q = p && p.getBoundingClientRect(), shown = !!r && r.height > 0 && l.checkVisibility({ visibilityProperty: true, opacityProperty: true });
         return { shown, item: !!q, over: shown && !!q && r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom }; };
       if (!up || !(await openBag(page)) || !(await wait(page, () => !!document.querySelector('.hw-alert')))) fails.push('IL-10 CONTROL: no alert beside the open bag');

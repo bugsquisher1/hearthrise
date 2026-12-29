@@ -383,6 +383,9 @@ const cases = {
     /* (lane/t1-traits-drop) the settle's projection hands it, the server's own read only (hr_hunt_instance_read `worn_traits`, null while
        the server's `trait_pieces` switch is off: 1071-trait-pieces.sql, tests/trait-pieces-db.mjs), so the edge file joins the engine's readers */
     const allowed = new Set(['src/core/hunt/trait-rules.js', 'src/core/hunt-spawn.js', 'src/core/member.js', 'supabase/functions/hr-accrue/hunt-settle.js', 'src/shell/hit-numbers.js']);
+    /* The report counts each worn Trait's hits: accrue-hunt.js may name wornTraits on that one line and nowhere else. */
+    const REPORTER = 'supabase/functions/hr-accrue/accrue-hunt.js', REPORT_LINE = 'report: reportProposal(t.report, barPlayedOf(hero ? hero.slots : null), gearWornOf(side && side.mi ? side.mi.equipment : null, side ? side.catalogue : null), imbueCounts(side && side.hs ? side.hs.tally : null), hero ? hero.wornTraits : null) };';
+    const namesOf = (text) => strip(text).split('\n').filter((l) => /\bwornTraits\b/.test(l)).map((l) => l.trim());
     const strip = (x) => x.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
     const walk = (abs, rel, out) => {
       if (!existsSync(abs)) return out;
@@ -394,13 +397,13 @@ const cases = {
     };
     const files = [...walk(join(M.root, 'src'), 'src', []), ...walk(join(M.root, 'supabase', 'functions'), 'supabase/functions', [])];
     if (files.length < 50) return 'CONTROL: ' + files.length + ' files read';
-    for (const [rel, text] of files) if (!allowed.has(rel) && /\bwornTraits\b/.test(strip(text))) return rel + ' names wornTraits: it hands a hero a worn Trait the server\'s read did not';
+    for (const [rel, text] of files) if (!allowed.has(rel) && !(rel === REPORTER && namesOf(text).join('\n') === REPORT_LINE) && /\bwornTraits\b/.test(strip(text))) return rel + ' names wornTraits: it hands a hero a worn Trait the server\'s read did not';
     /* the settle hands only the read's own field, never a list of its own making */
     const settle = files.find(([rel]) => rel === 'supabase/functions/hr-accrue/hunt-settle.js');
     if (settle && /\bwornTraits\b/.test(strip(settle[1])) && !/_wornTraits: Array\.isArray\(m\.worn_traits\) && m\.worn_traits\.length \? m\.worn_traits : null,/.test(settle[1])) return 'hunt-settle.js hands worn Traits that are not the server read\'s worn_traits';
     /* Display only (Security, 2026-12-25): a throwaway hero for the Damage tab, the ability cards and the Inventory comparison, wearing the Traits of
        the account's own pieces and its items' fixed ones. Never sent, saved or played. Its one line, exactly */
-    const shown = files.find(([rel]) => rel === 'src/shell/hit-numbers.js'), names = shown ? strip(shown[1]).split('\n').filter((l) => /\bwornTraits\b/.test(l)).map((l) => l.trim()) : [];
+    const shown = files.find(([rel]) => rel === 'src/shell/hit-numbers.js'), names = shown ? namesOf(shown[1]) : [];
     if (!shown) return 'CONTROL: src/shell/hit-numbers.js was not read';
     if (names.join('\n') !== 'syncTraits(u, { wornTraits: wornTraitsOf(hero.traits) });') return 'hit-numbers.js names wornTraits outside its one display line: ' + JSON.stringify(names);
     /* none worn: no field, the rows untouched (no copy), the event carries nothing */

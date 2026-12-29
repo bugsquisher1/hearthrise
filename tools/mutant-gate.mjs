@@ -136,7 +136,7 @@ import { readHistory, readNightly, readProved, historyPolicy, lastGreenRun, last
 import { pushVerdict, mergeVerdicts, reproveOf, registeredIn, runKey, sweptRed, workflowShape, lostSteps, SELF } from './lib/workflow-delta.mjs';
 import { JOB_IFS, jobIfs } from './lib/release-proof.mjs';
 import { pinnedIo } from './lib/idle-jobs.mjs';
-import { editedGuards, nightDecide, redRuns, sweepJudged, sweepLeft, waitsOnSweep } from './lib/night-proofs.mjs';
+import { editedGuards, nightDecide, redRuns, sweepJudged, sweepLeft, restsAtNight, waitsOnSweep } from './lib/night-proofs.mjs';
 import { parseWorkflow, flatSteps } from '../tests/run-ci-local.mjs';
 import { isMain } from '../tests/_is-main.mjs';
 
@@ -166,7 +166,7 @@ export function decideMode(env) {
   if (ev === 'workflow_dispatch' && env.HR_MUTANT_GATE_RANGE === 'full') return { full: true, why: 'the dispatch asked for the full sweep' };
   if (ev === 'workflow_dispatch' && shipsFrom(env) && !env.HR_MUTANT_GATE_RANGE) return { full: false, event: ev, asPush: true };
   if (ev === 'workflow_dispatch' && env.HR_MUTANT_GATE_RANGE && env.GITHUB_REF_NAME !== 'main') return { full: false, event: ev, rehearsal: true };
-  return { full: true, why: `the ${ev || 'unknown'} event is the full sweep` };
+  return { full: true, nightly: ev === 'schedule', why: `the ${ev || 'unknown'} event is the full sweep` };
 }
 
 /* NIGHTLY ONLY: the guard's own side, the only part of a diff a release or next push proves under it. */
@@ -414,6 +414,7 @@ export function decide(cmd, plan, guard = guardFileOf(cmd)) {
   const inner = unwrapGate(cmd);
   if (plan.night) return nightDecide(cmd, plan, guard);
   if (plan.full && plan.release && waitsOnSweep(cmd, guard)) return { run: false, why: 'it judges how the game looks, reads or paces: the nightly\'s, on a release too' };
+  if (plan.full && plan.nightly && restsAtNight(cmd, guard)) return { run: false, why: 'the old interface\'s look: asked by the look before a release when something it reads changed' };
   if (!PROOF_FLAG.test(inner)) return { run: true, why: 'a plain run — always runs' };
   if (plan.proved) return { run: false, why: `run ${plan.proved.id} on ${plan.proved.branch} proved this exact commit` };
   if (plan.full) return { run: true, why: `full sweep: ${plan.why}` };
@@ -982,7 +983,7 @@ function properties(impl, proofs) {
   expect(byHand('release/v0.2.101', 'full').full && byHand('main', 'full').full, 'rehearse_range=full asks for the full sweep anywhere');
   expect(impl.decideMode({}).full, 'outside GitHub Actions everything runs');
   const full = gh('schedule');
-  expect(proofs.every((p) => impl.decide(p.cmd, full).run), 'the full sweep runs every registered proof');
+  expect(proofs.every((p) => impl.decide(p.cmd, gh('workflow_dispatch')).run && impl.decide(p.cmd, full).run === !restsAtNight(p.cmd)), 'the full sweep runs every registered proof, the nightly all but the old interface\'s look (night-proofs.mjs OLD_LOOK)');
   return fails;
 }
 

@@ -264,7 +264,7 @@ function contract(R, cs, body, tl) {
   const jt = R.JT.jobThenOf(cs);
   need('job_then', !!jt && jt.train === null && jt.last === null, 'jobThenOf yields ' + JSON.stringify(jt) + ' from ' + JSON.stringify(body.job_then));
   // the Work Queue (3621-work-queue.sql): a hero with nothing lined up reads an empty queue and its size
-  const jq = R.JQ.queueOf(cs);
+  const jq = R.WQ.queueOf(cs);
   need('job_queue', !!jq && jq.max === 3 && jq.jobs.length === 0 && jq.skipped.length === 0, 'queueOf yields ' + JSON.stringify(jq) + ' from ' + JSON.stringify(body.job_queue));
   // each ground's Setup (2026-12-05-hunt-setup-per-ground.sql `hunt_setup`, read by company-sections.js groundSetupOf for Go as and the plan)
   const hs = body.hunt_setup;
@@ -621,7 +621,7 @@ async function readers(root) {
     TS: await import(u('src/session/tally-sections.js')), JW: await import(u('src/session/jewelry-sections.js')), WB: await import(u('src/session/world-boss.js')), CB: await import(u('src/session/clan-boss.js')), LE: await import(u('src/session/live-event-sections.js')), NS: await import(u('src/session/notice-sections.js')),
     TR: await import(u('src/session/training-sections.js')), FX: await import(u('src/session/faction-sections.js')),
     TWR: await import(u('src/session/tower-sections.js')), CAT: await import(u('src/session/catacomb-sections.js')),
-    HA: await import(u('src/session/hunt-after-sections.js')), JT: await import(u('src/session/job-then-sections.js')), JQ: await import(u('src/session/job-queue.js')), CO: await import(u('src/session/company-sections.js')), DG: await import(u('src/session/danger-sections.js')),
+    HA: await import(u('src/session/hunt-after-sections.js')), JT: await import(u('src/session/job-then-sections.js')), WQ: await import(u('src/session/job-queue.js')), CO: await import(u('src/session/company-sections.js')), DG: await import(u('src/session/danger-sections.js')),
     GE: await import(u('src/session/gold-estimate-sections.js')), HW: await import(u('src/session/hall-works-sections.js')),
     RC: await import(u('src/session/recruit-sections.js')), LT: await import(u('src/session/leave-then-sections.js')),
     CR: await import(u('src/session/crowns-sections.js')),

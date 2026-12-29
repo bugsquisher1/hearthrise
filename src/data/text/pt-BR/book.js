@@ -181,7 +181,7 @@ export const BOOK = Object.freeze({
   all_grounds: 'Todas as Áreas',
   times_n: '×{n}',
   times_found: 'Vezes Encontrado',
-  first_found: 'Primeiro Achado',
+  first_found: 'Encontrado pela Primeira Vez',
   complete: 'Completo',
   hearth_chest: 'Baú da Fogueira',
   chance_per_key: 'Chance por Chave',

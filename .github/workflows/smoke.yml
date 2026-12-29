@@ -5155,7 +5155,7 @@ jobs:
           node tests/qa7-ui.mjs
           node tools/mutant-gate.mjs node tests/qa7-ui.mjs --selftest
       # tests/quests.mjs
-      - name: Quests - a new account is led by quests that pay, its windows open by Level, an older account loses nothing
+      - name: Quests - a new account is led by a short tutorial that pays, then by goals it picks, an older account loses nothing
         if: ${{ !cancelled() }}
         background: true
         run: |

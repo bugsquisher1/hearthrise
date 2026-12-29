@@ -295,6 +295,8 @@ const ASKVIA_SITES = Object.freeze({
   /* lane/tally-party (1177-tally-party.sql): a party tally card's Take or No thanks and the follow setting, one askVia each on the one rule */
   'src/session/tally-party.js': { rule: 2 },
   'src/session/target-intents.js': { rule: 1 },
+  /* 3592-account-quests.sql: a finished quest's Claim, one askVia on the one rule */
+  'src/session/quest-intents.js': { rule: 1 },
   /* 1510-1512 (unopened Rares): Open and Auto Open share one ask() in rare-open.js, on the one rule */
   'src/session/rare-open.js': { rule: 1 },
   'src/session/town-intents.js': { rule: 2, read: 2 },
@@ -377,6 +379,7 @@ const quoting = (body) => ({ server: { rpc: async () => ({ ok: true, status: 200
    RPC of every `rule` site. */
 const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/name-intents.js', 'nameHero', 'hr_character_name_set', ['Wren Tallow']],
+  ['src/session/quest-intents.js', 'claimQuest', 'hr_quest_claim', ['first_hunt']],
   ['src/session/boss-intents.js', 'callOut', 'hr_boss_call', ['rat_king', 1, 0]],
   ['src/session/boss-intents.js', 'openHall', 'hr_boss_hall_enter', ['krells_hall']],
   ['src/session/world-boss.js', 'enterWorldBoss', 'hr_world_boss_enter', []],

@@ -702,6 +702,7 @@
   "account_farm_plots",
   "account_hall_works",
   "account_house_dummy",
+  "account_finds",
   "account_gift_look",
   "account_kits",
   "account_daily_rewards",
@@ -966,6 +967,12 @@
    "class": "restore_only",
    "wiped_at_cutover": false,
    "note": "PLAYER VALUE — the ACCOUNT's planted plots (Tyler 2026-10-23: shared by every hero), one row per growing crop: crop, planted_at, the watering history, regrow count and planted_by (the hero). Written ONLY by hr_farm_plant / hr_farm_water / hr_farm_harvest under the account farm lock; own-read RLS, no client write. Replaced the per-hero player_farm by 2026-12-14-shared-farm.sql (every crop kept, journalled as player_ledger intent farm_fold). Readiness is derived from now() against planted_at, so losing a row loses the growing crop AND the seed spent to plant it. A rebuild returns it EMPTY.",
+   "replay": 0
+  },
+  "account_finds": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "PLAYER RECORD (3620-collection.sql): every Trait and Signature an account has found, how many, and the first one's ground, hero, Level and time: the Book's Collection. Written only by the trigger hr_find_noted on trait_pieces; server-only, RLS on, no client grant. A rebuild returns it EMPTY, and player_ledger gives back the counts but never the Level.",
    "replay": 0
   },
   "account_gift_look": {

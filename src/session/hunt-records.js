@@ -28,12 +28,22 @@ export async function readRecords(account, cs, hunt) {
 }
 
 /** The account's log, bounded: { kills: { slot: { monster: n } } (each hero's own), items: Set (obtained on any ground, a
- *  cut such as a Fine piece as its base, the id a drop table names) }, or null. Pure. */
+ *  cut such as a Fine piece as its base, the id a drop table names), finds: { trait, signature: Map(id -> { n, hunt, slot, level, at }) }: every
+ *  one ever found, with the first one's ground, hero, Level (null for one from before it was kept) and time in ms (3620-collection.sql), null from a
+ *  server that keeps none }, or null. Pure. */
 export function logOf(body) {
   const obj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
   if (!body || body.ok !== true || !obj(body.kills) || !obj(body.found)) return null;
   return { kills: Object.fromEntries(Object.entries(body.kills).filter(([, k]) => obj(k)).map(([slot, k]) => [slot, Object.fromEntries(Object.entries(k).filter(([, n]) => nat(n) !== null))])),
-    items: new Set(Object.values(body.found).filter(Array.isArray).flat().filter((id) => typeof id === 'string').map(baseOfCut)) };
+    items: new Set(Object.values(body.found).filter(Array.isArray).flat().filter((id) => typeof id === 'string').map(baseOfCut)),
+    finds: obj(body.finds) ? { trait: findsOf(body.finds.trait), signature: findsOf(body.finds.signature) } : null };
+}
+
+/* the server's rows { id: [n, ground, slot, level, first ms] }, one that isn't dropped */
+function findsOf(rows) {
+  const at = (v) => typeof v === 'number' && v > 0;
+  return new Map(Object.entries(rows && typeof rows === 'object' ? rows : {}).filter(([, r]) => Array.isArray(r) && nat(r[0]) && at(r[4]))
+    .map(([id, [n, hunt, slot, level, ms]]) => [id, { n, hunt: typeof hunt === 'string' ? hunt : null, slot: nat(slot), level: nat(level), at: ms }]));
 }
 
 /** The server's log of this account, or null with no answer. */

@@ -11,6 +11,7 @@ export const BOOK = Object.freeze({
   discovered_n: 'Criaturas Descobertas: {n}/{of}',
   unlocked_n: 'Capítulos Desbloqueados: {n}/{of}',
   sec_bestiary: 'Bestiário',
+  sec_collection: 'Coleção',
   sec_grounds: 'Áreas de Caça',
   sec_traits: 'Traços',
   sec_chronicle: 'Crônica',
@@ -172,6 +173,20 @@ export const BOOK = Object.freeze({
   seal_traits: 'Traços do Lacre Raro',
   seal_chance: 'Lacre Raro, Qualquer Criatura: {chance}',
   worn_trait: 'Traço, {slot}',
+
+  /* THE COLLECTION */
+  found_n: 'Encontrados: {n}',
+  signatures: 'Itens Exclusivos',
+  newest_finds: 'Achados Recentes',
+  all_grounds: 'Todas as Áreas',
+  times_n: '×{n}',
+  times_found: 'Vezes Encontrado',
+  first_found: 'Primeiro Achado',
+  complete: 'Completo',
+  hearth_chest: 'Baú da Fogueira',
+  chance_per_key: 'Chance por Chave',
+  trait_at: 'Traço, {place}',
+  signature_at: 'Exclusivo, {place}',
 
   targeting: 'Alvos das Criaturas',
   targeting_about: 'Toda criatura, inclusive os chefes, tem um papel. O papel define qual herói ela ataca primeiro e quando ela troca de alvo.',

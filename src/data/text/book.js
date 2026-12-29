@@ -14,6 +14,7 @@ export const BOOK_TEXT = Object.freeze({
   discovered_n: 'Creatures Discovered: {n}/{of}',
   unlocked_n: 'Chapters Unlocked: {n}/{of}',
   sec_bestiary: 'Bestiary',
+  sec_collection: 'Collection',
   sec_grounds: 'Hunting Grounds',
   sec_traits: 'Traits',
   sec_chronicle: 'Chronicle',
@@ -179,6 +180,20 @@ export const BOOK_TEXT = Object.freeze({
   seal_traits: 'Rare Seal Traits',
   seal_chance: 'Rare Seal, Any Creature: {chance}',
   worn_trait: '{slot} Trait',
+
+  /* THE COLLECTION */
+  found_n: 'Found: {n}',
+  signatures: 'Signatures',
+  newest_finds: 'Newest Finds',
+  all_grounds: 'All Grounds',
+  times_n: '×{n}',
+  times_found: 'Times Found',
+  first_found: 'First Found',
+  complete: 'Complete',
+  hearth_chest: 'Hearth Chest',
+  chance_per_key: 'Chance per Key',
+  trait_at: 'Trait, {place}',
+  signature_at: 'Signature, {place}',
 
   /* WHOM A CREATURE ATTACKS (book-iron/page-targets.js): every number is the engine's own row */
   targeting: 'Creature Targeting',

@@ -8,9 +8,14 @@
  *   node tools/live-hash-reseed.local.mjs [--release vX.Y.Z]
  *
  * The release defaults to the set branch's own name (set/vX.Y.Z); off a set branch, --release is required.
+ * A new divergence is called STAGED only when the last file that wrote the function is itself STAGED. After an APPLIED one the server was
+ * changed by something else, and that is left as REVIEW: a person reads it (January 5 plan, 2026-12-29).
  * Exit 0 only when the guard and apply-order-honesty both exit 0. Never touches production (--no-live only).
  */
-import { readFileSync, writeFileSync, copyFileSync } from 'node:fs';
+// ci-step: client-guards | Live hash reseed calls STAGED only what a staged file wrote last
+// ci-run: node tools/mutant-gate.mjs node tools/live-hash-reseed.local.mjs --selftest
+// mutant-anchors: none — --selftest plants each wrong rule itself
+import { readFileSync, writeFileSync, copyFileSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,6 +23,26 @@ import { tmpdir } from 'node:os';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = join(ROOT, 'tests', 'live-hash-drift.baseline.json');
+/** The staged files behind a new divergence, oldest first, or null when the last file to write it is applied or has no note. Pure. */
+export function stagedBehind(touched, noteOf) {
+  const files = (touched || []).filter((f) => /^\d{4}-/.test(f) && !/^20\d\d-\d\d-\d\d-/.test(f)), staged = files.filter((f) => /^STAGED\b/.test(noteOf(f)));
+  return staged.length && staged.at(-1) === (touched || []).at(-1) ? staged : null;
+}
+const noteOf = (f) => { const p = join(ROOT, 'supabase', 'migration-notes', f + '.json'); return existsSync(p) ? String(JSON.parse(readFileSync(p, 'utf8')).note || '') : ''; };
+if (process.argv.includes('--selftest')) {
+  const notes = { '3590-a.sql': 'APPLIED 2026-12-28', '3600-b.sql': 'STAGED, NOT APPLIED', '3601-c.sql': 'STAGED' }, note = (f) => notes[f] || '';
+  const bites = (fn) => [
+    fn(['3590-a.sql', '3600-b.sql', '3601-c.sql'], note)?.join() === '3600-b.sql,3601-c.sql' ? '' : 'the staged files alone are named',
+    fn(['3600-b.sql', '3590-a.sql'], note) === null ? '' : 'an applied file wrote it last, and it is called STAGED',
+    fn(['3600-b.sql', '3700-none.sql'], note) === null ? '' : 'a file with no note wrote it last, and it is called STAGED',
+    fn(['3600-b.sql', '2026-12-01-old.sql'], note) === null ? '' : 'an old dated file wrote it last, and it is called STAGED',
+    fn(undefined, note) === null ? '' : 'nothing wrote it, and it is called STAGED'].filter(Boolean);
+  const planted = [['any numbered file is staged', (t) => (t || []).filter((f) => /^\d{4}-/.test(f))], ['one staged file anywhere is enough', (t, n) => { const x = (t || []).filter((f) => /^STAGED/.test(n(f))); return x.length ? x : null; }], ['nothing is ever staged', () => null]];
+  const reds = bites(stagedBehind), missed = planted.filter(([, fn]) => !bites(fn).length).map(([n]) => n);
+  for (const m of [...reds, ...missed.map((n) => 'MISSED ' + n)]) console.log('  ✗ ' + m);
+  console.log(reds.length || missed.length ? 'live-hash-reseed --selftest: RED' : 'live-hash-reseed --selftest: STAGED only where a staged file wrote last; ' + planted.length + '/' + planted.length + ' planted faults caught');
+  process.exit(reds.length || missed.length ? 1 : 0);
+}
 const at = process.argv.indexOf('--release');
 const branch = spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).stdout?.trim() || '';
 const onSet = /^set\/(v\d+\.\d+\.\d+)$/.exec(branch);
@@ -38,8 +63,8 @@ for (const e of now.functions) {
   if (!(typeof e.why === 'string' && /^REVIEW\b/.test(e.why))) continue;
   const o = bySig.get(e.sig);
   if (o && o.why && !/^REVIEW\b/.test(o.why) && o.replay && e.replay && o.replay.md5 === e.replay.md5) { e.why = o.why; restored++; continue; }
-  const files = (e.touched_by || []).filter((f) => /^\d{4}-/.test(f) && !/^20\d\d-\d\d-\d\d-/.test(f));
-  if (files.length) {
+  const files = stagedBehind(e.touched_by, noteOf);
+  if (files) {
     e.why = `STAGED for the ${release} release by ${files.join(', ')} (production frozen on the live version; staged server changes apply together at the release). Live is the current body${e.live ? '' : ' (absent on production)'}, replay is the staged body from ${files[files.length - 1]}.`;
     written++; continue;
   }

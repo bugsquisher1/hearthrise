@@ -5407,6 +5407,12 @@ jobs:
         background: true
         run: |
           node tools/mutant-gate.mjs node tools/lib/test-verdicts.mjs --selftest
+      # tools/live-hash-reseed.local.mjs
+      - name: Live hash reseed calls STAGED only what a staged file wrote last
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/mutant-gate.mjs node tools/live-hash-reseed.local.mjs --selftest
       # tools/mutant-gate.mjs
       - name: Nightly gate - a release builds only on swept code
         if: ${{ !cancelled() }}

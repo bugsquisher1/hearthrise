@@ -1575,6 +1575,7 @@
     "node tools/mutant-gate.mjs node tools/lib/server-pulse.mjs --selftest": "db-replay-9",
     "node tools/mutant-gate.mjs node tools/lib/test-pool.mjs --selftest": "client-guards",
     "node tools/mutant-gate.mjs node tools/lib/test-verdicts.mjs --selftest": "client-guards",
+    "node tools/mutant-gate.mjs node tools/live-hash-reseed.local.mjs --selftest": "client-guards",
     "node tools/mutant-gate.mjs node tools/make-ui-steel-art.mjs --selftest": "client-guards",
     "node tools/mutant-gate.mjs node tools/migration-note.mjs --selftest": "db-replay-14",
     "node tools/mutant-gate.mjs node tools/mutant-gate.mjs --selftest": "client-guards",

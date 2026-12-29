@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // tools/qa/two-parties-play.mjs — TWO PEOPLE PLAY A TWO-PARTY HUNT IN A PRIVATE COPY (Tyler 2026-12-29: "Build it on Bellstone Cut")
 //
-//   node tools/qa/two-parties-play.mjs [--port 8787]     (Node 24)
+//   node tools/qa/two-parties-play.mjs [--port 8787] [--friend]     (Node 24)
 //
 // A local world (tools/qa/local-world.mjs: its own database, no production, no secrets) with the switch `two_parties` on and two accounts of four Level 32
 // heroes, friends already. It prints both sign-ins. The world is in memory: closing it ends the copy.
-// The friend's door is the NEXT port (8788): the same game under whatever address it is reached by, for a tunnel to point at. That door serves the page, the
+// One person plays both parties in two browser windows (one private). With --friend, a friend's door opens on the NEXT port (8788): the same game under whatever address it is reached by, for a tunnel to point at. That door serves the page, the
 // sign-in and the game's calls and nothing else: no time skips, no new accounts. Passwords are new every run.
 // mutant-anchors: none — a tool, no guard
 import { createServer, request } from 'node:http';
@@ -52,6 +52,7 @@ friendDoor.on('upgrade', (req, socket, head) => {
   });
   up.on('error', () => socket.destroy()); socket.on('error', () => up.destroy());
 });
-await new Promise((r) => friendDoor.listen(door, '127.0.0.1', r));
+const friend = process.argv.includes('--friend');
+if (friend) await new Promise((r) => friendDoor.listen(door, '127.0.0.1', r));
 console.log(['READY', 'You:    http://127.0.0.1:' + port + '/play.html?ui=iron', '        ' + tyler.account + '@local-world.test   ' + p1,
-  'Friend: a tunnel to http://127.0.0.1:' + door, '        ' + andy.account + '@local-world.test   ' + p2].join('\n'));
+  friend ? 'Friend: a tunnel to http://127.0.0.1:' + door : 'Second: the same address in a private window', '        ' + andy.account + '@local-world.test   ' + p2].join('\n'));

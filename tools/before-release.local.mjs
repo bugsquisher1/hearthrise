@@ -111,7 +111,10 @@ const needOf = (block) => (/uses: \S*postgres-17/.test(block) ? 'pg17' : /node-v
 /* These judge the machine's own speed, so nothing runs beside them. */
 const TIMED = /^node (?:tools\/beta-load\.mjs --(?!selftest)|tests\/perf-budget\.mjs)/;
 /** What a check needs of the pool. The PostgreSQL 17 tests share one scratch server's port and folder, so one runs at a time. Pure but for the file read. */
-const needsFor = (r) => ({ ...(r.guard ? needsOf(r.guard, ROOT) : { kind: 'plain', weight: 1 }), ...(r.need === 'pg17' ? { kind: 'pg17' } : {}), ...(TIMED.test(r.cmd) ? { weight: Infinity } : {}) });
+/* Read once a guard: the plan is weighed again for every command it drops (fitsIn), and a plan of 900 took over ten minutes to make. */
+const readNeeds = new Map();
+const needsOnce = (g) => { if (!readNeeds.has(g)) readNeeds.set(g, needsOf(g, ROOT)); return readNeeds.get(g); };
+const needsFor = (r) => ({ ...(r.guard ? needsOnce(r.guard) : { kind: 'plain', weight: 1 }), ...(r.need === 'pg17' ? { kind: 'pg17' } : {}), ...(TIMED.test(r.cmd) ? { weight: Infinity } : {}) });
 
 /**
  * The commands to run, quickest first. Pure.

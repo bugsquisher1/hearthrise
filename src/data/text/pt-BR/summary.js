@@ -257,5 +257,5 @@ export const SUMMARY = {
   rp_levels: { one: '1 Nível Ganho', other: '{count} Níveis Ganhos' },
   rp_party_levels: { one: '1 Nível do Grupo Ganho', other: '{count} Níveis do Grupo Ganhos' },
   rp_seal: { one: 'Lacre: {rarity}', other: 'Lacre: {rarity} ×{n}' },
-  rp_drops: { one: 'Achado: {rarity}', other: 'Achados: {rarity} ×{n}' },
+  rp_drops: { one: 'Item {rarity}', other: 'Item {rarity} ×{n}' },
 };

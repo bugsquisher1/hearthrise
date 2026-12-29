@@ -98,10 +98,11 @@ const ALWAYS_S = 30;
 const isText = (guard) => existsSync(join(ROOT, guard)) && needsOf(guard, ROOT).kind === 'plain';
 /* A proof longer than this gets its --still-shows twin, which takes about a third of it (iron-centre 90 of 275 s, iron-item-look 152 of 457). */
 const LONG_PROOF_S = 120;
-const HUNT_CORE = /^tests\/hunt-core\/(?!run-all)[^/]+\.mjs$/, HUNT_FILE_S = 60;
+const HUNT_CORE = /^tests\/hunt-core\/(?!run-all)[^/]+\.mjs$/, HUNT_FILE_S = 60, HUNT_FILE_LONG = { 'tests/hunt-core/drop-tables.mjs': 450 };
 /* Before a command is stopped as stuck: five times its time on GitHub, since it shares the machine here, and a quarter of an hour for one nobody
-   timed (52404953789 stopped 30 good ones at 300 s). */
-export const limitOf = (s) => Math.max(900, s * 5);
+   timed (52404953789 stopped 30 good ones at 300 s). Eight times and half an hour since 52575138369 stopped two good ones, tests/boss-hall.mjs --mutate at 1,365 s
+   and tests/hunt-core/drop-tables.mjs at 900: a longer fight makes a test slower than the day it was timed. */
+export const limitOf = (s) => Math.max(1800, s * 8);
 /* 95,000 source pictures, a minute and 1.3 GB a clone: linked from the repository, never copied. Tests read them; none plants there. */
 const HEAVY = 'art/world-src';
 /* pg17: where tools/pg-replay.mjs looks for a server; node26: what tools/qa/local-world.mjs asks for (type stripping) */
@@ -160,7 +161,7 @@ export function planOf(text, { touched, seconds = {}, pins = [], twins = new Set
     }
   }
   /* tests/hunt-core/run-all.mjs is the one command smoke.yml names for that folder: a file of it plays alone, its cases and its planted faults */
-  for (const g of touched) if (HUNT_CORE.test(g)) add({ cmd: `node ${g}`, guard: g, proof: true, why: 'a file of hunt-core', s: HUNT_FILE_S });
+  for (const g of touched) if (HUNT_CORE.test(g)) add({ cmd: `node ${g}`, guard: g, proof: true, why: 'a file of hunt-core', s: HUNT_FILE_LONG[g] || HUNT_FILE_S });
   for (const cmd of owed) { const guard = guardFileOf(cmd); if (guard && exists(guard) && !PLUMBING.test(cmd)) add({ cmd, guard, proof: PROOF_FLAG.test(cmd), need: needs.get(guard) || null, why: 'left from the last run' }); }
   return partsTogether([...out.values()], seconds).sort((a, b) => a.s - b.s || (a.cmd < b.cmd ? -1 : 1));
 }

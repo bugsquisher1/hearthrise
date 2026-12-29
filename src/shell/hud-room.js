@@ -552,12 +552,20 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     if (alerts && !tip) coachYields(alerts);
     let at = null, cut = null, room = null, narrow = false;
     if (lines.length) {
-      const { floor, ceil } = alertBand(), q = rel(alerts), list = lines[0].parentElement, pad = q.height - list.offsetHeight;
-      const rows = lines.map((l) => pad + l.offsetTop - lines[0].offsetTop + l.offsetHeight);
+      const { floor, ceil } = alertBand(), q = rel(alerts), list = lines[0].parentElement;
+      let pad = 0;
+      const heights = () => { pad = rel(alerts).height - list.offsetHeight; return lines.map((l) => pad + l.offsetTop - lines[0].offsetTop + l.offsetHeight); };
+      const rows = heights();
       for (const e of [...worldHud.querySelectorAll('.hs-pointer'), ...screenHud.querySelectorAll('.hs-pointer')]) if (e.offsetWidth && e !== tip && !e.closest('.is-coach-waiting')) way.push(rel(e));   // a coach card, folded too
       for (const e of worldHud.querySelectorAll('.hi-medal, .hi-medal .hi-name')) if (e.offsetWidth) way.push(rel(e));   // the medallion stands over its bar, the hero's name over it (hunting review H142)
       way.push(...dockBars(worldHud.ownerDocument, rel));   // under 1280 px the menu is a row over the bar: a notice lay under it (town review T166)
-      at = alertSpot({ rows, widths: [ALERT_WIDE, ALERT_NARROW], home: q.left, ceil, floor, way, hero: [heroAt, heroDrawn].map(spotOf).filter(Boolean).concat(Array.from(worldHud.querySelectorAll('.hi-fx')).filter((e) => e.offsetWidth).map(rel)), boxWidth: width, gap, front: lines[0].dataset.kind === 'invite' && uiIron(worldHud.ownerDocument) ? way.filter((r) => !r.win) : null });   // clear of the effects where a place is
+      const spot = (rows, widths) => alertSpot({ rows, widths, home: q.left, ceil, floor, way, hero: [heroAt, heroDrawn].map(spotOf).filter(Boolean).concat(Array.from(worldHud.querySelectorAll('.hi-fx')).filter((e) => e.offsetWidth).map(rel)), boxWidth: width, gap, front: lines[0].dataset.kind === 'invite' && uiIron(worldHud.ownerDocument) ? way.filter((r) => !r.win) : null });   // clear of the effects where a place is
+      at = spot(rows, [ALERT_WIDE, ALERT_NARROW]);
+      if (!at && alerts.style.getPropertyValue('--hs-alert-w')) {   // narrow, its lines wrap and stand taller: one narrow moment while Item Details opened hid it for as long as the window stood, with room for it at its full width
+        alerts.style.removeProperty('--hs-alert-w');
+        at = spot(heights(), [ALERT_WIDE]);
+        if (!at) { alerts.style.setProperty('--hs-alert-w', ALERT_NARROW + 'px'); heights(); }
+      }
       narrow = at ? at.width === ALERT_NARROW : alerts.style.getPropertyValue('--hs-alert-w') !== '';   // hidden, it keeps its width: a place judged at one height is never taken at another
       if (at && at.rows < lines.length) cut = at.rows;
       room = Math.floor(cut ? at.height - pad : floor - ceil);

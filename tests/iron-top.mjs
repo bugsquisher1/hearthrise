@@ -689,11 +689,16 @@ async function detailsRule({ fails, open, shot }) {
     const bag = await settled('stands');
     await o.page.click('[data-hs-win="inventory"] .hw-pocket[data-item]', { timeout: 3000 }).catch(() => {});
     const shown = await wait(o.page, () => !!document.querySelector('.iv-item.is-on')?.offsetWidth, null, 6000);
+    await settled(wide);
+    /* narrow for one moment as the window opened, its lines wrap taller: it must not stay hidden where its full width has room */
+    await o.page.evaluate(() => { document.querySelector('.hs-widget.is-alerts').style.setProperty('--hs-alert-w', '260px'); window.dispatchEvent(new Event('resize')); });
     const item = await settled(wide);
+    const room = item === wide ? '' : ' (' + await o.page.evaluate(() => { const at = (q) => { const r = document.querySelector(q)?.getBoundingClientRect(); return r ? Math.round(r.top) + ' to ' + Math.round(r.bottom) : 'none'; };
+      return 'Item Details ' + at('.iv-item.is-on') + ', Inventory ' + at('[data-hs-win="inventory"]') + ': ' + (document.querySelector('.iv-item.is-on')?.innerText || '').replace(/\s+/g, ' '); }) + ')';
     await shot(o.page, 'details-' + where.replace('a ', '') + '-' + size[0]);
     await o.page.keyboard.press('Escape');
     const says = [free, bag, item, await settled('stands')].join(' | '), want = ['stands', 'stands', wide, 'stands'].join(' | ');
-    if (!shown || says !== want) fails.push('IT-14 the notices in ' + at + ', alone, beside the Inventory, beside Item Details and after it' + (shown ? '' : ' (which never came)') + ': ' + says + ', want ' + want);
+    if (!shown || says !== want) fails.push('IT-14 the notices in ' + at + ', alone, beside the Inventory, beside Item Details and after it' + (shown ? '' : ' (which never came)') + ': ' + says + room + ', want ' + want);
     await o.ctx.close();
   }
 }
@@ -1634,6 +1639,7 @@ const MUTANTS = [
   ['IT-11 the loot list never gives a tip room', 'src/shell/hud-room.js', "plate.classList.toggle('is-short', on)", "plate.classList.toggle('is-short', false)"],
   ['IT-11 Show Loot breaks in two', 'src/styles/iron-hud.css', 'color: var(--k-title); white-space: nowrap; }', 'color: var(--k-title); } :root[data-ui="iron"] .hi-feed-ground > .hh-tool { min-width: 124px; }'],
   ['IT-14 the notices lie over Item Details', 'src/shell/hud-room.js', ", .hs-win:not(.is-leaving) .iv-item.is-on'));", "'));"],
+  ['IT-14 a notice once narrow stays hidden', 'src/shell/hud-room.js', "if (!at && alerts.style.getPropertyValue('--hs-alert-w'))", 'if (false)'],
   ['IT-14 Item Details comes and nothing makes way', 'src/shell/windows/inventory/item-place.js', "  if (typeof ctx.place === 'function') ctx.place();", ''],
   ['IT-11 a tip lies on the "2 more" line', 'src/shell/hud-room.js', ':is(.hw-alert-list, .hw-alerts-more)', '.hw-alert-list'],
   ['IT-3 the loot list cuts every name at 1440', 'src/styles/iron-hud.css', '@container hi-feed (max-width: 289px)', '@media (max-height: 899px)'],

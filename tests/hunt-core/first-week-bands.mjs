@@ -342,11 +342,11 @@ cases['glade-harder'] = (R) => {
   }
   const viewed = play('tank', FLOOR), closed = play('tank', FLOOR, { windowMs: 600000 });
   for (const k of ['levelXpPerH', 'takenPerH', 'storePerH', 'coinPerH']) if (viewed[k] !== closed[k]) return k + ': viewed ' + viewed[k] + ', browser closed ' + closed[k];
-  /* OUTGROWN: the step each pull ended on (the cell's danger rows [seed, ms, step, to, ...]), its last and its deepest */
-  const row = DZ.DANGER_GROUNDS[GL], top = row.topStep, past = TOP + OUTGROWN_PAST;
+  /* OUTGROWN: to the Depth Limit a hunt starts with (Depth 25, the one Depth rule 2026-12-29) and no step past it. The step each pull ended on (the cell's danger rows [seed, ms, step, to, ...]), its last and its deepest */
+  const row = DZ.DANGER_GROUNDS[GL], top = row.topStep + DZ.DEEP.stepsPerDepth * (DZ.DEPTH_LIMIT.start - DZ.DEPTHS), past = TOP + OUTGROWN_PAST;
   const grown = cell('mage', past, { options: { risk: DZ.DEFAULT_RISK, danger: (Number.isInteger(row.refHeld) ? row.refHeld : row.refStep) } });
   const steps = (grown.party.danger || []).map((d) => d[3]), last = steps.length ? steps[steps.length - 1] : null, deepest = Math.max(0, ...steps);
-  if (!(last === top && deepest === top)) return 'a mage past the band (Level ' + past + ', back at step ' + (Number.isInteger(row.refHeld) ? row.refHeld : row.refStep) + ') ends on step ' + last + ' (deepest ' + deepest + ') of the ground\'s top ' + top + ': outgrowing a ground should show';
+  if (!(last === top && deepest === top)) return 'a mage past the band (Level ' + past + ', back at step ' + (Number.isInteger(row.refHeld) ? row.refHeld : row.refStep) + ') ends on step ' + last + ' (deepest ' + deepest + ') where its Depth Limit is step ' + top + ': outgrowing a ground should show';
   const out = cell('mage', TOP), careful = play('mage', TOP, undefined, 'careful');
   if (!(out.heroes[0].levelXpPerH > careful.levelXpPerH * 1.1)) return 'pressing deeper pays ' + out.heroes[0].levelXpPerH + ' Level XP/h on ' + DZ.DEFAULT_RISK + ', ' + careful.levelXpPerH + ' on careful (the bar is 1.1x)';
   return null;

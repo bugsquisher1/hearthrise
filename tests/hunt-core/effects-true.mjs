@@ -428,7 +428,7 @@ const SIGS = Object.freeze({
     let n = 0, free = 0;
     for (const e of x.b) if (e.u === x.me && (e.type === 'miss' || (e.type === 'dmg' && e.ability === 'basic'))) { if (n === 3) { free++; n = 0; } if (e.type === 'dmg') n++; }
     return [[(x.outA.hunt.uses.steel_arrows || 0) - free, x.outB.hunt.uses.steel_arrows || 0]]; } },
-  hearth_masons_cloak: { kit: 'healer', spanMs: 1800000, hp: 0.01, held: true, plan: { risk: 'bold', danger: 1 }, does: (e, p, x) => e.type === 'dmg' && Number.isInteger(e.saved) && e.hp === 1 },
+  hearth_masons_cloak: { kit: 'healer', spanMs: 1800000, hp: 0.01, held: true, plan: { risk: 'bold', danger: 4000, depthLimit: 26 }, does: (e, p, x) => e.type === 'dmg' && Number.isInteger(e.saved) && e.hp === 1 },
   riverstone_earrings: { kit: 'healer', hp: 0.4, mana: 0.3, ends: (x) => [[x.b.filter((e) => e.type === 'heal' && e.u === x.me && ((x.M.ABILITIES[e.ability] || {}).rune || '').includes('water')).length * (x.p[0] / 100) * x.A.get(x.me).maxMana, x.B.get(x.me).mana - x.A.get(x.me).mana]] },
   sergeants_sash: { kit: 'healer', hp: 1, mana: 0.3, windowMs: 6000, ends: (x) => [...x.A.values()].filter((u) => x.hero(u.id) && !x.b.some((e) => e.u === u.id && ['cast', 'drink'].includes(e.type))).map((u) => [(u.mana - Math.round(u.maxMana * 0.3)) * (1 + x.p[0] / 100), x.B.get(u.id).mana - Math.round(u.maxMana * 0.3)]) },
   bellowsmouth_wand: { kit: 'mage', bar: ['fireball'], does: (e, p, x) => e.type === 'cast' && e.ability === 'fireball' && x.b.some((o) => o.atMs === e.atMs && lays('stunned', 'foe')(o, p, x)) },

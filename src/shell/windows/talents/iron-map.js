@@ -33,7 +33,7 @@ const TICK_MS = 95, MAX = ROAD_RULES.hearthMax, FAVORED_X = Object.freeze([352, 
   EXPERT_X = Object.freeze([352, 463, 588]), EXPERT_W = Object.freeze([61, 74, 86]), EXPERT_Y = 96;
 
 export const mapHtml = () => '<div class="itl-map" role="group" aria-label="' + esc(t('roads.map_label')) + '"><canvas class="itl-stone" width="' + PLACE.w / 2 + '" height="' + PLACE.h / 2 + '" aria-hidden="true"></canvas>'
-  + '<canvas class="itl-hearth" width="' + FIRE.w + '" height="' + FIRE.h + '" aria-hidden="true"></canvas><div class="itl-points"><b></b><span></span></div><div class="itl-sum"></div><div class="itl-over"></div></div>';
+  + '<canvas class="itl-hearth" width="' + FIRE.w + '" height="' + FIRE.h + '" aria-hidden="true"></canvas><div class="itl-points"><b></b><span></span><small></small></div><div class="itl-sum"></div><div class="itl-over"></div></div>';
 
 // ── THE PIECES OVER THE STONE ───────────────────────────────────────────
 /* a place on the stone's drawing, in its own pixels */
@@ -202,12 +202,16 @@ function follow(run) {
   run.frame = run.win.requestAnimationFrame(go);
 }
 
+/** The points this page does not count, said beside those it does: Character's and the button's number is both together, and each page read its own as a third (reviews
+    2026-12-29). '' with none, or in a plan. */
+export const elsewhere = (v) => (v.plan ? '' : v.isHearth ? v.left.road && t('roads.trees') + ' ' + whole(v.left.road) : v.left.hearth && t('roads.hearth') + ' ' + whole(v.left.hearth)) || '';
 /* the points by the fire: what is left to spend, or how many a plan holds */
 function pointsHtml(map, v, sc, book) {
   const box = map.querySelector('.itl-points'), n = v.isHearth ? v.left.hearth : v.left.road, used = v.isHearth ? spentHearth(v.b) : spentRoad(v.b), next = (k) => { let L = v.now + 1; while (pointsAt(L)[k] <= pointsAt(v.now)[k]) L++; return t('roads.level', { level: L }); };
   const own = { road: Math.max(0, v.tl.points.road - spentRoad(v.own)), hearth: Math.max(0, v.tl.points.hearth - spentHearth(v.own)) };
   text(box.querySelector('b'), whole(v.plan ? used : n));
   text(box.querySelector('span'), v.plan ? t('roads.planned') : t(v.isHearth ? 'roads.hearth_points' : 'roads.road_points', { count: n }));
+  text(box.querySelector('small'), elsewhere(v));
   attr(box, 'data-ic-tip', book.add('hearth', { name: t('roads.great_hearth'), sub: t('roads.level', { level: v.now }), rows: [[t('roads.trees'), t('roads.points_n', { count: own.road })], [t('roads.hearth'), t('roads.points_n', { count: own.hearth })], [t('roads.next_road'), next('road')], [t('roads.next_hearth'), next('hearth')]] })['data-ic-tip']);
   cls(box, 'is-spent', !!sc.pulse);
 }

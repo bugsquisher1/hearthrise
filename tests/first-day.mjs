@@ -104,6 +104,7 @@ export async function rules(base) {
       const king = (more) => ({ ...base0, charLevel: 6, levelXp: 6000, huntId: 'millrace_sewer', huntMs: 300000, unitKinds: new Set(['rat_king']), slots: full, tally: { held: 0, paid: 0, weight: true, tasks: {}, paidTasks: [] }, ...more }), stop = only('king_ahead', king());
       if (!stop || !stop.text.includes(n(row.stop)) || !Number.isInteger(stop.barSlot) || stop.needs !== 'target_winding_up')
         fails.push('FD-ROOMS ' + who + ': the Rat King\'s card reads ' + JSON.stringify(stop && [stop.text, stop.textIn, stop.barSlot]));
+      if (only('king_ahead', king({ kingCall: { ok: false, need: 10, won: 1 } })) || !only('king_ahead', king({ kingCall: { ok: false, need: 10, won: 0 } }))) fails.push('FD-ROOMS ' + who + ': the Rat King\'s card comes back once he is beaten, or not before');
       const ready = only('king_ahead', king({ slots: [slot(row.start), food, slot(row.crowd), slot(row.stop, [wind])] }));
       if (!ready || ready.needs) fails.push('FD-ROOMS ' + who + ': the Rat King\'s card asks for an interrupt that waits for the wind-up already');
     }
@@ -354,6 +355,7 @@ const MUTANTS = [
   ['the Mill Cellar is said to hunt all night', 'src/shell/widgets/iron-stamina.js', ' || Number.isInteger(ground.endsAtLevel)', '', 'FD-AWAY'],
   ['Offline Hunting waits for minute twelve', 'src/data/hunt-tutorial.js', 'when: SEWER_AT(15)', 'when: SEWER_AT(720)', 'FD-AWAY'],
   ['Mana is told before the first drink', 'src/data/hunt-tutorial.js', "when: [HUNTING, { kind: 'drank' }]", 'when: [HUNTING]', 'FD-CARDS'],
+  ['the Rat King\'s card comes back with him beaten', 'src/data/hunt-tutorial.js', '!f.kingCall || !(f.kingCall.won > 0)', 'true', 'FD-ROOMS'],
   ['the Rat King is called out before his wins open it', 'src/data/hunt-tutorial.js', '!!f.kingCall && f.kingCall.ok === true', '!!f.kingCall', 'FD-CARDS'],
   ['Bold is offered to a party on Bold', 'src/data/hunt-tutorial.js', " && !!f.danger && f.danger.risk !== 'bold'", '', 'FD-CARDS'],
   ['party gear is offered for one piece', 'src/data/hunt-tutorial.js', "{ kind: 'outfit_ready', n: 3 }", "{ kind: 'outfit_ready', n: 1 }", 'FD-CARDS'],

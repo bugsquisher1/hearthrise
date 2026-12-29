@@ -8,7 +8,7 @@ export const OUTFITS = {
   Feet: 'Stopy',
   'Plate Harness': 'Płytowa Zbroja',
   Plume: 'Pióropusz',
-  'Waist Cloth': 'Materiał przy pasie',
+  'Waist Cloth': 'Przepaska',
   'Fur Wraps': 'Futrzane Owijki',
   Tunic: 'Tunika',
   'Hooded Leathers': 'Skóry z Kapturem',

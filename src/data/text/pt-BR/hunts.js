@@ -75,7 +75,7 @@ export const HUNTS = {
   loot_more: { one: 'Mais {count}', other: 'Mais {count}' },
   head_rares: 'Itens Raros',
   head_best: 'Recorde Pessoal',
-  head_go_as: 'Ir como',
+  head_go_as: 'Usar Predefinição',
   ir_go_as: 'Predefinição',
   edit_loadouts: 'Editar Predefinições',
   plan_saved: 'Próxima caçada: {ground}. Pressione Continuar para começar.',

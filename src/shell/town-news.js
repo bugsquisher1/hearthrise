@@ -12,6 +12,7 @@
 //   renameNewsOf(cs, told)   a Game Master took this hero's name back (the `rename` section says `moderated`,
 //                            1325-mod-force-rename-heroes.sql): one waiting line, Choose a name, told once a placeholder.
 //   putOnAtHome(…)           an Equip pressed in a hunt that ended first goes on in town (review 2026-12-29); the line is said only when it can't
+//   stillOff(cs, pieces)     which of them the hero does not wear
 //   notWornWatch()           (cs) => the line for the pieces an Equip in a hunt sent on their way that were still on it when the hunt ended (review
 //                            2026-12-23 H88: the server returns them to the bag whole, 1175-hunt-equip.sql, and nothing said so).
 // Pure readers of the envelope: nothing here gates, prices or spends.
@@ -81,6 +82,12 @@ export function putOnAtHome(account, cs, left, no) {
   return true;
 }
 
+/** Which of `pieces` hero `cs` does not wear: its line stands while any is (reviews 2026-12-29: "Not equipped on" stood on after Equip had put them on). */
+export function stillOff(cs, pieces) {
+  const eq = equipmentOf(cs) || {};
+  return pieces.filter((p) => { const on = p.piece ? wornPieceOf(cs, p.slot) : null; return p.item && (eq[p.slot] !== p.item || (!!p.piece && (!on || on.id !== p.piece))); });
+}
+
 /** One watcher per alert centre: what each hero had on its way in its open hunt. Its answer is the line for the pieces that never went on, once: the hunt
     is over, nothing is on its way and the slot holds something else. A piece that landed, or that the player has put on since, says nothing. */
 export function notWornWatch() {
@@ -92,8 +99,7 @@ export function notWornWatch() {
     if (open && (!was || was.session === open)) { if (now.length) going.set(cs, { session: open, pieces: now }); else going.delete(cs); return null; }
     if (!was || now.length && !open) return null;
     if (open && now.length) going.set(cs, { session: open, pieces: now }); else going.delete(cs);
-    const eq = equipmentOf(cs) || {};
-    const left = was.pieces.filter((p) => { const on = p.piece ? wornPieceOf(cs, p.slot) : null; return p.item && (eq[p.slot] !== p.item || (!!p.piece && (!on || on.id !== p.piece))); });
+    const left = stillOff(cs, was.pieces);
     return left.length ? { id: 'notworn:' + was.session, kind: 'notworn', session: null, left,
       text: t('bag.not_worn', { who: nameOf(cs) || t('away.your_hero'), items: left.map((p) => itemNameFor(p.item, 1)).join(', ') }) } : null;
   };

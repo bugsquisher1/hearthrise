@@ -51,7 +51,7 @@ export const GLOSSARY = {
   word_storage: 'Depósito',
   tip_storage: 'O baú da conta na cidade. Deposite pilhas aqui para liberar espaço na bolsa.',
   word_town_work: 'Serviços',
-  word_tally: 'Contagem',
+  word_tally: 'Mural',
   tip_tally: 'O quadro de tarefas de caça da Tamsin. A tarefa concluída é paga quando o herói volta à cidade.',
   word_runes: 'Runas',
   word_trait: 'Traço',

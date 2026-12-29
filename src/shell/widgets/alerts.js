@@ -63,6 +63,7 @@ import { standingOf } from '../item-standing.js';
 import { isBigFind, reportWord, standingWord } from '../piece-words.js';
 import { rowNeed } from '../gear-gate.js';
 import { rareSquareWish } from '../rare-square.js';
+import { stillOff } from '../town-news.js';
 import { t } from '../../render/player-text.js';
 import { uiIron } from '../../render/ui-skin.js';
 import { gold } from '../../render/format.js';
@@ -113,8 +114,10 @@ function addSeal(row, a) {
    one of them, else the first's, and its close closes them all. Each line is still the alert centre's, told once. */
 /* "Returning to town to join…" is over once that hero sits in another party than the one it left (`leaves`, null for none; review 2026-12-28) */
 function arrived(ctx, a) {
-  if (a.leaves === undefined) return false;
-  const cs = ctx.peers().find((p) => p.slot === a.slot), p = cs ? partyMembershipOf(cs) : null;
+  if (a.leaves === undefined && a.kind !== 'notworn') return false;
+  const cs = ctx.peers().find((p) => p.slot === a.slot);
+  if (a.kind === 'notworn') return !!cs && !stillOff(cs, a.left || []).length;   // put on since
+  const p = cs ? partyMembershipOf(cs) : null;
   return !!p && p.id !== a.leaves;
 }
 
@@ -367,7 +370,7 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
     /* a private message opens on its own conversation */
     if (a.tab && ctx.account && ctx.account.social) ctx.account.social.want(a.tab);
     /* a sealed Rare: the Hunt Report opens on a Seal of its rarity */
-    if (a.action === 'seal') rareSquareWish(ctx.account, a.piece.rarity);
+    if (a.action === 'seal' && a.piece.unopened) rareSquareWish(ctx.account, a.piece.rarity);
     /* a title earned: the Character window on its Titles tab for the hero on screen, else that hero and its Character window */
     if (a.action === 'titles' && ctx.wm && ctx.character && (a.slots || [a.slot]).includes(ctx.character.slot)) { ctx.wm.openTab('character', 'titles'); return; }
     /* a Slayer title to claim (./iron-slayer.js): its creature's page, for the hero on screen; another hero's Book opens on it by itself */

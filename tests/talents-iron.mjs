@@ -292,8 +292,10 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, up } = await start({ mutateEnv: hero(22, AT22) });
       if (!up || !(await opened(page))) fails.push('TI-2 CONTROL: the window did not open');
       else {
-        const left = await said(page, '.itl-left'), tabs = await said(page, '.itl-tabs'), foot = await said(page, '.itl-foot');
+        const left = await said(page, '.itl-left > span'), tabs = await said(page, '.itl-tabs'), foot = await said(page, '.itl-foot');
         if (!new RegExp('Points.* ' + LEFT.road + '$', 'i').test(left)) fails.push('TI-2 the points left read ' + left + ', the server gives ' + LEFT.road);
+        const both = await page.evaluate((w) => document.querySelector(w + '.itl-points').textContent, W);
+        if (LEFT.hearth && !both.includes('The Hearth ' + LEFT.hearth)) fails.push('TI-2 the points waiting in The Hearth are not said beside the tree\'s: ' + both);
         if (!new RegExp('Spirit Blades ?' + spentRoad(MID) + ' .*Hearth ?' + spentHearth(MID), 'i').test(tabs)) fails.push('TI-2 the tabs say ' + tabs);
         if (!/Free Until Level 40/i.test(foot) || !/Auto-Allocate.*Off/i.test(foot)) fails.push('TI-2 the foot says ' + foot);
         if (await page.$(W + '.itl-pop')) fails.push('TI-2 a hero that has chosen is asked again: ' + await said(page, '.itl-pop'));
@@ -351,7 +353,7 @@ async function checks(overrides, shots, opts) {
       s.answer = { hr_talent_learn: says(s, (tl, b) => (yes ? { weapons: { ...tl.weapons, [b.p_weapon]: b.p_build }, hearth: b.p_hearth } : { ok: false, error: 'no_points' })) };
       if (!up || !(await opened(page))) fails.push('TI-3 CONTROL: the window did not open');
       else {
-        const left = async () => Number((/(\d+)$/.exec(await said(page, '.itl-left')) || [])[1]), asks = () => sent(s, 'hr_talent_learn').map((c) => c.body);
+        const left = async () => Number((/(\d+)$/.exec(await said(page, '.itl-left > span')) || [])[1]), asks = () => sent(s, 'hr_talent_learn').map((c) => c.body);
         await press(page, act('tl-take'), 700);
         const [one] = asks();
         if (asks().length !== 1 || one.p_slot !== 0 || one.p_weapon !== 'spirit_blades' || one.p_build.steps[FIRST] !== STEP + 1 || Object.keys(one.p_build.steps).length !== Object.keys(MID.steps).length || JSON.stringify(one.p_hearth) !== JSON.stringify(MID.hearth)) {
@@ -434,7 +436,7 @@ async function checks(overrides, shots, opts) {
         await press(page, pop('reset'));
         await press(page, act('tl-reset'), 900);
         if (sent(s, 'hr_talent_reset').length !== 2 || await page.$(W + '.itl-pop')) fails.push('TI-4 a hero that spends its points by hand is asked for a Talent Tree after a reset: ' + await said(page, '.itl-pop'));
-        if (!new RegExp(' ' + pointsAt(64).road + '$').test(await said(page, '.itl-left'))) fails.push('TI-4 the points did not come back: ' + await said(page, '.itl-left'));
+        if (!new RegExp(' ' + pointsAt(64).road + '$').test(await said(page, '.itl-left > span'))) fails.push('TI-4 the points did not come back: ' + await said(page, '.itl-left > span'));
       }
       await ctx.close();
       const h = await start({ mutateEnv: hero(64, AT64, { town: false }) });
@@ -864,6 +866,7 @@ const planted = (over) => tickerMutant(over, pure);
 
 const DIR = 'src/shell/windows/talents/';
 const MUTANTS = [
+  ['TI-2 the other page\'s points are not said', 'src/shell/windows/talents/iron-map.js', "text(box.querySelector('small'), elsewhere(v));", ''],
   ['TI-19 a tree waits on the sheet with no picture', 'src/shell/windows/talents/iron-art.js', "(EMBLEMS.includes(id) && emblem(doc, id)) || abilityIcon(STAND_IN[id] || id)", "(EMBLEMS.includes(id) ? emblem(doc, id) : abilityIcon(id))"],
   ['TI-18 The Hearth opens at its first rank', 'src/shell/windows/talents/iron.js', 'view.scrollTop = opens ? 0 : place', 'view.scrollTop = place'],
   ['TI-18 the Level is a sentence that wraps', 'src/shell/windows/talents/iron-map.js', "t('roads.level', { level: ROAD_RULES.favoredLevel })", "t('roads.unlocks_at', { level: ROAD_RULES.favoredLevel }) + ' ' + t('roads.unlocks_at', { level: ROAD_RULES.favoredLevel })"],
@@ -874,7 +877,7 @@ const MUTANTS = [
   ['TI-0 a line of a Vow has no words', DIR + 'panel.js', "t('roads.vow'), ...stepState", "t('roads.vows'), ...stepState"],
   ['TI-1 the foot is pushed out', 'src/styles/iron-talents.css', '.itl-main { ', '.itl-main { min-height: 800px !important; '],
   ['TI-1 the map is never drawn', DIR + 'iron-map.js', '  stonePaint(run);\n  hearthPaint(run);\n  start(run);', '  hearthPaint(run);'],
-  ['TI-2 the points are counted here', DIR + 'iron.js', "' <b>' + whole(v.left[left]) + '</b>'", "' <b>' + whole(v.left[left] + 1) + '</b>'"],
+  ['TI-2 the points are counted here', DIR + 'iron.js', "' <b>' + whole(v.left[left]) + '</b></span>'", "' <b>' + whole(v.left[left] + 1) + '</b></span>'"],
   ['TI-2 it opens on a weapon with no points', DIR + 'iron.js', "if (v && !v.left.road && v.left.hearth && !sc.sel) sc.view = 'hearth';", ''],
   ['TI-2 the points given back are not said', DIR + 'pops.js', 'back = v.tl.refunded > 0 && v.tl.asks', 'back = false'],
   ['TI-2 Escape shuts the window under the question', DIR + 'iron.js', "if (asked) over.querySelector", "if (false) over.querySelector"],

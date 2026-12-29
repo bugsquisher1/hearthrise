@@ -136,7 +136,7 @@ function rewardOf(ctx, cs, o, item, fee) {
     return { kind: t('early.cb_gear'), name: itemName(o.item), use, icon: o.item, ups,
       line: slot && eq[slot] ? t('early.cb_against', { item: itemName(eq[slot]) }) : '', facts: pieceRows(who, o.item).concat(worth) };
   }
-  const name = o.qty > 1 ? itemNameFor(o.item, o.qty) + ' ×' + whole(o.qty) : itemName(o.item), imbue = imbueOfItem(o.item), lv = levelOf(cs);
+  const name = o.qty > 1 ? itemNameFor(o.item, 2) + ' ×' + whole(o.qty) : itemName(o.item), imbue = imbueOfItem(o.item), lv = levelOf(cs);
   if (imbue) {
     const slot = imbueSlotOf(imbue), short = imbueShort(imbue, lv && lv.level);
     return { kind: t('early.cb_imbue'), name, use: slot ? t('early.imb_' + slot) : '', line: imbueEffect(imbue) + (short ? ' ' + short + '.' : ''), icon: o.item, ups: [],
@@ -413,9 +413,9 @@ renderCache.act = function actCache(ctx, body, action, ev, el) {
   }
   if (action === 'cb-wear') { wearLast(ctx, sc, again); return true; }
   if (action === 'cb-quick' && v.step === 'open' && (sc.run === 'each' || sc.turned)) {
-    if (sc.turned) Object.assign(sc, { run: 'each', turned: false });
+    if (sc.turned) Object.assign(sc, { run: 'each', turned: false, msg: '' });
     else if (asksPile(sc, openAllOf(unlockedOf(v.stacks), sc.at, goldOf(cs), true), again)) return true;
-    else Object.assign(sc, { run: 'best', turned: true, msg: '' });
+    else Object.assign(sc, { run: 'best', turned: true, msg: t('early.cb_quick_next') });   // a Confirm with nothing said read as a dead press (reviews 2026-12-29)
     again();
     return true;
   }

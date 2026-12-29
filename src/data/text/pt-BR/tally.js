@@ -6,7 +6,7 @@ export const TALLY = {
   weight_light: 'Leve',
   board_level: 'Nível {level}',
   ask_someone: 'Um membro do grupo',
-  head_mine: 'Contagens',
+  head_mine: 'Tarefas',
   board_far: 'Muito Acima do Nível do Herói',
   far_more: { one: 'Mais {count} tarefa a partir do Nível {level}', other: 'Mais {count} tarefas a partir do Nível {level}' },
   say_first: 'Os ratos tomaram o meu moinho, então agora eu pago para caçarem. Aceite uma tarefa, cumpra e volte para receber.',

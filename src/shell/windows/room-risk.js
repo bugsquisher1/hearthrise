@@ -28,7 +28,7 @@ import { roomDeathLines } from '../room-death.js';
 const stanceName = (id) => t('hunts.stance_' + id);
 
 /** The lines, then one row: the pick with its name beside it and the panel's `press`, so the hall's head, its food line and its press stand in view
-    together on a 423 px phone (PH-32). `label`: the ROOM's name for its pick ("Hall risk"), so it never reads as the ground's own Risk under Enter
+    together on a 423 px phone (PH-32). `label`: the ROOM's name for its pick ("Hall Risk"), so it never reads as the ground's own Risk under Enter
     (fast-forward round 3, pass H: two rows both called Risk, and Bold pressed on the hall's left the ground on Steady). */
 export function riskHtml(press, label) {
   const named = label || t('hunts.head_stance');

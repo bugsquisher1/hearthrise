@@ -21,7 +21,7 @@
 //   BH-6  THE DAILY PRIZE: one label line (claimed today and the wait on the server's clock, or available, and the party's count); nothing with
 //         no word from the server; the confirm says the key is still used when nobody walking in can take today's
 //   BH-8  THE FIRST WIN'S TABLE IS THIS HERO'S (lane/ff-round3): a tank's sure roll reads its own pieces' shares, another way's piece 0%
-//   BH-9  THE HALL'S RISK PICK IS NAMED THE HALL'S ("Hall risk"), never the ground's bare Risk under Enter (lane/ff-round3)
+//   BH-9  THE HALL'S RISK PICK IS NAMED THE HALL'S ("Hall Risk"), never the ground's bare Risk under Enter (lane/ff-round3)
 //   BH-4  THE NAMED ADD (piece 6): while his wave stands, the named add's name and HP, "Enraged" under his own line; a fallen one, or one
 //         before the wave, shows nothing
 //
@@ -320,7 +320,7 @@ async function checks(overrides) {
       || r.krellTable.tankLater.join('|') !== r.krellTable.plain.join('|') || r.krellTable.page.tank.table.join('|') !== ktank.join('|')) fails.push('BH-8 a Level 100 tank\'s first-win table reads ' + JSON.stringify(ktank));
     /* BH-9 (lane/ff-round3, pass H: Krell's Hold showed two rows both called Risk, the hall's first, and Bold pressed there left the ground on Steady):
        the hall's pick is named the hall's, never the ground's bare Risk under Enter */
-    if (pn.one.riskLabel !== 'Hall risk' || pn.one.riskGroup !== 'Hall risk') fails.push('BH-9 the hall\'s Risk pick is named ' + JSON.stringify([pn.one.riskLabel, pn.one.riskGroup]));
+    if (pn.one.riskLabel !== 'Hall Risk' || pn.one.riskGroup !== 'Hall Risk') fails.push('BH-9 the hall\'s Risk pick is named ' + JSON.stringify([pn.one.riskLabel, pn.one.riskGroup]));
     const kp = r.krellTable.page;
     if (kp.ahead.tableHead !== 'Loot table: 20 pieces, one roll a day' || kp.ahead.table.join('|') !== r.krellTable.first.join('|')) fails.push('BH-7 Krell\'s page, the first win ahead, lists ' + JSON.stringify([kp.ahead.tableHead, kp.ahead.table]));
     if (kp.behind.tableHead !== 'Loot table: 20 pieces, one roll a day' || kp.behind.table.join('|') !== r.krellTable.plain.join('|')) fails.push('BH-7 Krell\'s page, the first win behind, lists ' + JSON.stringify([kp.behind.tableHead, kp.behind.table]));

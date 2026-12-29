@@ -66,11 +66,11 @@ export const GLOSSARY = {
   word_xp: 'XP',
   tip_xp: 'Experiência. Cada monstro derrotado dá um pouco, e com o bastante o herói sobe de Nível.',
   word_ability: 'Habilidade',
-  tip_ability: 'Um ataque, uma cura ou outro poder na Barra de Ações. Os heróis usam habilidades automaticamente.',
+  tip_ability: 'Um ataque, uma cura ou outro poder na Barra de Ação. Os heróis usam habilidades automaticamente.',
   word_mana: 'Mana',
   tip_mana: 'Gasta em habilidades. Volta com o tempo e com bebidas.',
   word_cooldown: 'Recarga',
   tip_cooldown: 'O tempo até uma habilidade poder ser usada de novo.',
   word_roles: 'Tanque e Curandeiro',
-  tip_roles: 'O Tanque atrai os ataques dos monstros e aguenta os golpes. O Curandeiro recupera a Vida do grupo.',
+  tip_roles: 'O Tanque atrai os ataques dos monstros e aguenta os golpes. O Curandeiro recupera a vida do grupo.',
 };

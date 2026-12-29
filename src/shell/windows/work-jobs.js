@@ -16,7 +16,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { tradeJobsOf, placesOf, tradeLevelOf } from '../../session/trade-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
-import { firstBatch } from './first-batch.js'; import { partListOf as jobListOf, askJobQuotes, askAgain, pickCount, rowQuoteOf, startGold } from '../../session/job-quotes.js';
+import { firstBatch, firstPick } from './first-batch.js'; import { partListOf as jobListOf, askJobQuotes, askAgain, pickCount, rowQuoteOf, startGold } from '../../session/job-quotes.js';
 import { goldOf, heldOf } from '../../session/item-sections.js';
 import { startTradeJob, startTradeOrder, endTradeJob } from '../../session/trade-intents.js';
 import { moveStorageMany } from '../../session/storage-intents.js';
@@ -496,7 +496,7 @@ export function patchJobsPane(root, ctx, sc) {
   text(pane.querySelector('.hw-jobs-more'), folded > 0 ? t('work.jobs_more', { n: whole(folded) }) : '');
   /* THE PICKED JOB: kept while its category shows it (or a link asked for it), else the category's first */
   const picked = list.rows.find((r) => r.id === sc.pick && catOf(r) === cat);
-  if (!picked) sc.pick = shown.length ? shown[0].id : null;
+  if (!picked) { const at = firstPick(cs, shown); sc.pick = at ? at.id : null; }
   const listEl = pane.querySelector('.hw-jobs-rows');
   if (sc.listCat !== cat) { sc.listCat = cat; listEl.scrollTop = 0; }
   rows(listEl, shown, {

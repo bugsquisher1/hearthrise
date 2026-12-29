@@ -21,7 +21,7 @@
 -- A HERO RECRUITED LATER (reviewed 2026-12-29: a player who joined a friend before recruiting was paid for one hero of four): `paid` names the slots a quest's gear went to,
 --   and the next claim of the first quest on offer also pays every slot it missed. A slot is paid a quest once in its life, so a hero deleted and made again brings nothing.
 -- TWO TABS, A DOUBLE PRESS: the insert is `on conflict do nothing` on the primary key, so the second waits for the first one's commit and pays nothing.
--- EXPLOIT SURFACE: the client names a quest and a slot; the server knows the rest. What an account can be paid in its whole life is hr_quest_pays: about 12,900 gp
+-- EXPLOIT SURFACE: the client names a quest and a slot; the server knows the rest. What an account can be paid in its whole life is hr_quest_pays: about 13,400 gp
 --   of goods at their full item value, over Levels 1 to 18. Another account is never touched. LOCKS: the heroes paid, by slot, then Storage's key.
 -- COST: an older account reads two rows by primary key an envelope; a new one also reads the facts of its open quests, each by an index.
 -- REVERSIBLE: delete the hr_state_sections row and revoke the verb. Keep account_quests.
@@ -43,7 +43,7 @@ create table if not exists public.hr_quests (
   ord      int  not null unique check (ord > 0),
   level    int  not null check (level between 1 and 200),
   fact     text not null check (fact in ('cellar', 'hunted', 'talents', 'task', 'trade', 'planted', 'level', 'tower', 'house', 'returned', 'again',
-                                          'bought', 'bar', 'risk', 'burned', 'loadout', 'blessed', 'chest', 'temper', 'market', 'imbue', 'friend', 'clan')),
+                                          'bought', 'bar', 'risk', 'burned', 'loadout', 'blessed', 'chest', 'temper', 'market', 'imbue', 'friend', 'clan', 'rare')),
   arg      text,
   n        int  not null check (n > 0)
 );
@@ -68,31 +68,32 @@ insert into public.hr_quests (quest_id, ord, level, fact, arg, n) values
   ('meal', 6, 5, 'trade', 'cooking', 1),
   ('gear', 7, 5, 'bought', null, 1),
   ('again', 8, 5, 'again', 'gear', 1),
-  ('bestiary', 9, 6, 'level', null, 6),
-  ('havora', 10, 6, 'level', null, 6),
-  ('hearth', 11, 6, 'burned', null, 1),
-  ('thicket', 12, 8, 'hunted', 'meadowbrook_thicket', 1),
-  ('farm', 13, 8, 'planted', null, 1),
-  ('iron', 14, 9, 'level', null, 10),
-  ('tower', 15, 10, 'tower', null, 1),
-  ('chest', 16, 10, 'chest', null, 1),
-  ('risk', 17, 10, 'risk', null, 1),
-  ('ratking', 18, 10, 'hunted', 'millrace_sewer_called', 1),
-  ('blessing', 19, 11, 'blessed', null, 1),
-  ('fish', 20, 11, 'trade', 'fishing', 1),
-  ('wickstead', 21, 12, 'hunted', 'wickstead', 1),
-  ('mine', 22, 12, 'trade', 'mining', 1),
-  ('craft', 23, 12, 'trade', 'smithing', 1),
-  ('training', 24, 13, 'level', null, 13),
-  ('loadout', 25, 13, 'loadout', null, 1),
-  ('house', 26, 14, 'house', null, 1),
-  ('temper', 27, 15, 'temper', null, 1),
-  ('market', 28, 15, 'market', null, 1),
-  ('mosslight', 29, 16, 'hunted', 'mosslight_glade', 1),
-  ('imbue', 30, 16, 'imbue', null, 1),
-  ('maze', 31, 18, 'hunted', 'quickthorn_maze', 1),
-  ('friend', 32, 6, 'friend', null, 1),
-  ('clan', 33, 15, 'clan', null, 1);
+  ('rare', 9, 6, 'rare', null, 1),
+  ('bestiary', 10, 6, 'level', null, 6),
+  ('havora', 11, 6, 'level', null, 6),
+  ('hearth', 12, 6, 'burned', null, 1),
+  ('thicket', 13, 8, 'hunted', 'meadowbrook_thicket', 1),
+  ('farm', 14, 8, 'planted', null, 1),
+  ('iron', 15, 9, 'level', null, 10),
+  ('tower', 16, 10, 'tower', null, 1),
+  ('chest', 17, 10, 'chest', null, 1),
+  ('risk', 18, 10, 'risk', null, 1),
+  ('ratking', 19, 10, 'hunted', 'millrace_sewer_called', 1),
+  ('blessing', 20, 11, 'blessed', null, 1),
+  ('fish', 21, 11, 'trade', 'fishing', 1),
+  ('wickstead', 22, 12, 'hunted', 'wickstead', 1),
+  ('mine', 23, 12, 'trade', 'mining', 1),
+  ('craft', 24, 12, 'trade', 'smithing', 1),
+  ('training', 25, 13, 'level', null, 13),
+  ('loadout', 26, 13, 'loadout', null, 1),
+  ('house', 27, 14, 'house', null, 1),
+  ('temper', 28, 15, 'temper', null, 1),
+  ('market', 29, 15, 'market', null, 1),
+  ('mosslight', 30, 16, 'hunted', 'mosslight_glade', 1),
+  ('imbue', 31, 16, 'imbue', null, 1),
+  ('maze', 32, 18, 'hunted', 'quickthorn_maze', 1),
+  ('friend', 33, 6, 'friend', null, 1),
+  ('clan', 34, 15, 'clan', null, 1);
 insert into public.hr_quest_pays (quest_id, who, set_id, item_id, qty) values
   ('mill_cellar', 'each', 'club', 'bronze_gauntlets', 1),
   ('mill_cellar', 'each', 'dual_axes', 'bronze_gauntlets', 1),
@@ -139,6 +140,7 @@ insert into public.hr_quest_pays (quest_id, who, set_id, item_id, qty) values
   ('meal', 'each', '', 'hunter_necklace', 1),
   ('gear', 'lead', '', 'turnip_juice', 40),
   ('again', 'lead', '', 'cooked_shrimp', 100),
+  ('rare', 'each', '', 'copper_ring', 1),
   ('bestiary', 'lead', '', 'cooked_shrimp', 40),
   ('havora', 'lead', '', 'turnip_juice', 60),
   ('hearth', 'lead', '', 'big_bones', 50),
@@ -325,6 +327,8 @@ begin
     when 'market' then exists (select 1 from public.market_listings l where l.user_id = p_user) or exists (select 1 from public.market_wanted w where w.user_id = p_user)
                     or exists (select 1 from public.market_sales s where s.buyer_user_id = p_user) or exists (select 1 from public.market_sales s where s.seller_user_id = p_user)
     when 'imbue' then exists (select 1 from public.hero_worn_imbue w where w.user_id = p_user)
+    -- a Rare found by this account's own heroes and worn: trait_pieces_worn_once answers it
+    when 'rare' then exists (select 1 from public.trait_pieces w where w.user_id = p_user and w.worn_slot is not null)
     when 'friend' then exists (select 1 from public.friend_links f where f.user_lo = p_user) or exists (select 1 from public.friend_links f where f.user_hi = p_user)
     when 'clan' then exists (select 1 from public.clan_members m where m.user_id = p_user)
     else false end;

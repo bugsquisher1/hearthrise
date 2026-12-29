@@ -72,5 +72,5 @@ export const GLOSSARY = {
   word_cooldown: 'Odnowienie',
   tip_cooldown: 'Czas, po którym umiejętności można użyć ponownie.',
   word_roles: 'Tank i Uzdrowiciel',
-  tip_roles: 'Tank ściąga na siebie ataki potworów i jest w stanie je wytrzymać. Uzdrowiciel przywraca Zdrowie drużynie.',
+  tip_roles: 'Tank ściąga na siebie ataki potworów i jest w stanie je wytrzymać. Uzdrowiciel przywraca zdrowie drużynie.',
 };

@@ -71,6 +71,8 @@ export const QUESTS = Object.freeze([
   row('gear', 5, ['shop', 'storage'], { fact: 'bought', n: 1 }, { win: 'shop', first: true }, [['lead', 'turnip_juice', 40]]),
   row('again', 5, [], { fact: 'again', arg: 'gear', n: 1 }, { win: 'hunts', first: true }, [['lead', 'cooked_shrimp', 100]]),
   /* THE REST OF THE GAME, for whoever wants it: in the Tasks list and the Quests window, never a card unless its View is pressed */
+  /* why to come back to the first long hunt (2026-12-29: of nine who stopped, four left it running and only two had put on a Rare; all thirteen who stayed had) */
+  row('rare', 6, [], { fact: 'rare', n: 1 }, { win: 'hunt-summary' }, [['each', 'copper_ring', 1]]),
   row('bestiary', 6, [], { fact: 'level', n: 6 }, { win: 'wiki', tab: 'bestiary', visit: true }, [['lead', 'cooked_shrimp', 40]]),
   row('havora', 6, ['havora'], { fact: 'level', n: 6 }, { win: 'havora', visit: true }, [['lead', 'turnip_juice', 60]]),
   row('hearth', 6, ['hearth'], { fact: 'burned', n: 1 }, { win: 'hearth', visit: true }, [['lead', 'big_bones', 50]]),

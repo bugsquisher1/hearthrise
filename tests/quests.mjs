@@ -43,7 +43,7 @@ import { questsOf, currentQuest, listedQuests, paysOf, stepShuts, laterParts } f
 import { pathShows } from '../src/session/path-sections.js';
 import { inTownOnly, lessonsPut } from '../src/shell/quest-door.js';
 import { canReplay } from '../src/shell/coach-replay.js';
-import { mealNow } from '../src/shell/windows/first-batch.js';
+import { firstPick, mealNow } from '../src/shell/windows/first-batch.js';
 import { questCard, questFootHtml } from '../src/shell/quest-card.js';
 import { freeInSteps } from '../src/shell/windows/away.js';
 import { inviteHtml, patchInvite } from '../src/shell/windows/invite-row.js';
@@ -111,7 +111,7 @@ function run(x) {
 
   const side0 = QUESTS.slice(8), offered = (lv, paid) => side0.filter((q) => q.level <= lv && !paid.includes(q.id)).map((q) => open(q.id)), late = STEP_WINDOWS.filter((w) => !FIRST_STEPS.some((q) => q.opens.includes(w)));
   const lateAt = (lv, paid) => late.filter((w) => seen(lv, Q([...ids, ...paid], ...offered(lv, paid))).has(w));
-  ok('Q-12', lateAt(8, []).join() === 'havora,hearth' && lateAt(12, []).length <= 3 && lateAt(17, []).length <= 4, 'the tutorial or a night away ends with ' + lateAt(17, []));
+  ok('Q-12', lateAt(8, []).join() === 'havora' && lateAt(8, ['rare']).join() === 'havora,hearth' && lateAt(12, []).length <= 3 && lateAt(17, []).length <= 4, 'the tutorial or a night away ends with ' + lateAt(17, []));
   const paid = []; let had = lateAt(17, []);
   for (const q of side0.filter((x2) => x2.level <= 17)) { paid.push(q.id); const now = lateAt(17, paid); ok('Q-12', had.every((w) => now.includes(w)), q.id + ' paid shuts ' + had.filter((w) => !now.includes(w))); had = now; }
   ok('Q-12', late.every((w) => had.includes(w)), 'every quest paid leaves shut ' + late.filter((w) => !had.includes(w)));
@@ -210,6 +210,9 @@ function run(x) {
   const read = at(Q(ids, open('hearth', true)), { followed: 'hearth', seen: new Set(['hearth']) });
   ok('Q-16', read.claim === true, 'a place seen loses its Claim when its window is shut');
   const slow = hero({ level: 6, quests: Q(five, open('meal')) }), cook1 = hero({ level: 6, quests: Q(five, open('meal', true)) }), ahead = hero({ level: 6, quests: Q(ids.slice(0, 6), open('gear')) });
+  /* Q-20: the tutorial's meal is over before the next step but one wants the cook (round 10: Work opened on shrimp, four minutes of it) */
+  const jobs = [{ id: 'shrimp_b0', quote: { ok: true } }, { id: 'rat_roast_b0', quote: { ok: true } }], noMeat = [jobs[0], { id: 'rat_roast_b0', quote: { ok: false } }];
+  ok('Q-20', firstPick(slow, jobs).id === 'rat_roast_b0' && firstPick(slow, noMeat).id === 'shrimp_b0' && firstPick(cook1, jobs).id === 'shrimp_b0' && firstPick(slow, []) === null, 'Cooking opens on the long job during A Hot Meal');
   ok('Q-16', x.of(slow, [slow, cook1]).open[0].done === true && x.of(slow, [slow, cook1, ahead]).step === 7 && x.of(hero({ level: 6 }), [ahead]) === null, 'what another hero just finished is not seen on this one, or an older hero is given quests');
   ok('Q-16', at(Q(S, open('sewer', true)), lesson(40)).id === 'quest_home' && x.sql.includes("h.entered_at < now() - interval '30 minutes'"), 'a long hunt in The Sewer counts for nothing, or nobody is called home from it');
   const go = at(Q(S, open('sewer')));

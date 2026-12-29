@@ -86,5 +86,5 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_cooldown: 'Cooldown',
   tip_cooldown: 'The time before an ability can be used again.',
   word_roles: 'Tank and Healer',
-  tip_roles: 'A Tank draws the monsters\' attacks and is built to take them. A Healer restores the party\'s Health.',
+  tip_roles: 'A Tank draws the monsters\' attacks and is built to take them. A Healer restores the party\'s health.',
 });

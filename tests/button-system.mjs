@@ -120,7 +120,7 @@ export const CONTROLS = Object.freeze({
   // Configure Action of the new interface (action-iron/list.js): an ability, a food or an ammunition is a row pressed whole
   'cfa-ab': 'row', 'cfa-row': 'row',
   // the new Hunts window: a hero's card under the map, a supply in Preparation's table (2026-12-24)
-  'hi-seat': 'row', 'hp-cell': 'row',
+  'hi-seat': 'row', 'hi-tower': 'row', 'hp-cell': 'row',
   // the Hunt Report's own facts that lead somewhere (report-back.js, 2026-12-29): a value pressed to open its window
   'rb-go': 'row',
   /* the Depth Guide of the new interface (depth-guide.js): its book's tabs */

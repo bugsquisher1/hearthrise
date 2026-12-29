@@ -391,6 +391,14 @@ try {
 
   await part('full', async () => {
     /* every bag at its size and one stack sold since: it is bought back into Storage, and so is a purchase from the Shop (2346-shop-to-storage.sql) */
+    /* Equip All (the part `equip`) gives the charm to a hero it suits, out of this bag: this part sells one, so it lays its own */
+    if (await qty(1, 'tusker_charm') === 0) {
+      const wearer = (await sql("select slot from public.player_equipment where user_id = $1 and item_id = 'tusker_charm'", [uid]))[0];
+      step('AH-24 the charm that left the bag is worn by a hero', !!wearer, wearer);
+      await sql("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 1, 'tusker_charm', 1)", [uid]);
+      await page.reload(); await page.waitForSelector('.hs-launchers'); await page.waitForTimeout(2500);
+      await page.keyboard.press('b'); await page.locator('.hs-win[data-hs-win="inventory"] .iv-heroes').click(); await page.waitForTimeout(1200);
+    }
     await cell('b:1:tusker_charm').click();
     await page.locator(W + '.ah-aside [data-view="sell"]').click();
     await page.locator(W + '[data-hs-act="ah-sell"]').click();

@@ -9,6 +9,7 @@
 // WHAT RUNS, read from smoke.yml so nothing is listed twice: release-preflight's pins, then every plain test and every proof this branch
 // touches, in every job, each a command of its own. Quickest first by its last time on GitHub (tools/command-seconds.json), until the
 // minutes run out. A page suite whose proof is long also plants just its layout faults (--still-shows), a third of the time.
+// Asked too, plain: a test that lists a folder something changed in (tools/lib/folder-reads.mjs), and every short text check, touched or not.
 // Each slot works in a clone of this repository of its own (committed files only, what GitHub judges), so a test that plants a fault in
 // a file never meets another. The clones stay in the temp folder and are reused.
 //
@@ -46,6 +47,8 @@ import { runJobs } from './lib/ci-history.mjs';
 import { readHarness } from './lib/harness-deps.mjs';
 import { jobClass, jobIfs } from './lib/release-proof.mjs';
 import { leftIn, leftOfLook, leftOfSweep, nearLimits, sayLeft, startAt, tookOfLook } from './lib/last-look.mjs';
+import { listsChanged } from './lib/folder-reads.mjs';
+import { NIGHT_RUNS } from './lib/night-proofs.mjs';
 import { STILL_SHOWS, stillShows, touchedFor } from './guards-for.local.mjs';
 import { theDiff } from './preflight.local.mjs';
 import { generatorChecks, pinPlan } from './release-preflight.local.mjs';
@@ -88,6 +91,10 @@ const PLUMBING = /^node tools\/release-proven\.mjs(?! --selftest)/;
 /* What a command nobody has timed yet counts as: a text check, or a test and a proof that replay the database or drive a browser. */
 const QUICK_S = 10, UNTIMED = Object.freeze({ db: [60, 300], browser: [120, 500] });
 const guessOf = (guard, proof) => UNTIMED[existsSync(join(ROOT, guard)) ? needsOf(guard, ROOT).kind : 'plain']?.[proof ? 1 : 0] ?? QUICK_S;
+/* A plain test this short, with no page and no database, is asked by every look, touched or not: all 270 of them take five minutes of one
+   processor, and what a test reads can't always be told from its text (tests/breakpoint-guard.mjs, v0.3.58). */
+const ALWAYS_S = 30;
+const isText = (guard) => existsSync(join(ROOT, guard)) && needsOf(guard, ROOT).kind === 'plain';
 /* A proof longer than this gets its --still-shows twin, which takes about a third of it (iron-centre 90 of 275 s, iron-item-look 152 of 457). */
 const LONG_PROOF_S = 120;
 const HUNT_CORE = /^tests\/hunt-core\/(?!run-all)[^/]+\.mjs$/, HUNT_FILE_S = 60;
@@ -103,15 +110,19 @@ const SPECIAL = { pg17: 1, node26: 2 };
 const needOf = (block) => (/uses: \S*postgres-17/.test(block) ? 'pg17' : /node-version: '?2[4-9]/.test(block) ? 'node26' : null);
 /* These judge the machine's own speed, so nothing runs beside them. */
 const TIMED = /^node (?:tools\/beta-load\.mjs --(?!selftest)|tests\/perf-budget\.mjs)/;
+/* each guard and its imports are read from disk once: a plan of 1,288 checks took over ten minutes, and takes 22 s so */
+const needsRead = new Map();
+const needsOnce = (guard) => { if (!needsRead.has(guard)) needsRead.set(guard, needsOf(guard, ROOT)); return needsRead.get(guard); };
 /** What a check needs of the pool. The PostgreSQL 17 tests share one scratch server's port and folder, so one runs at a time. Pure but for the file read. */
-const needsFor = (r) => ({ ...(r.guard ? needsOf(r.guard, ROOT) : { kind: 'plain', weight: 1 }), ...(r.need === 'pg17' ? { kind: 'pg17' } : {}), ...(TIMED.test(r.cmd) ? { weight: Infinity } : {}) });
+const needsFor = (r) => ({ ...(r.guard ? needsOnce(r.guard) : { kind: 'plain', weight: 1 }), ...(r.need === 'pg17' ? { kind: 'pg17' } : {}), ...(TIMED.test(r.cmd) ? { weight: Infinity } : {}) });
 
 /**
  * The commands to run, quickest first. Pure.
  * @param text smoke.yml; touched: a Set of guard files; seconds: command -> seconds on GitHub; twins: Set of guards with --still-shows
+ *        lists: Set of guards that list a folder something changed in, asked plain; text: is this guard a text check, asked plain while it is short
  * @returns {{ cmd, guard, proof, s, need, why }[]}
  */
-export function planOf(text, { touched, seconds = {}, pins = [], twins = new Set(), left = [], exists = () => true }) {
+export function planOf(text, { touched, seconds = {}, pins = [], twins = new Set(), left = [], lists = new Set(), text: isShort = () => false, exists = () => true }) {
   const jobs = parseWorkflow(text);
   const block = (name) => text.split(new RegExp(`^  ${name}:\\s*$`, 'm'))[1]?.split(/^ {2}\S/m)[0] || '';
   const need = new Map(jobs.map((j) => [j.name, needOf(block(j.name))]));
@@ -124,9 +135,11 @@ export function planOf(text, { touched, seconds = {}, pins = [], twins = new Set
       const guard = guardFileOf(cmd);
       if (!guard || PLUMBING.test(cmd)) continue;
       needs.set(guard, needs.get(guard) || need.get(step.job));
-      if (!touched.has(guard) && !owed.has(cmd)) continue;
       const proof = PROOF_FLAG.test(cmd);
-      add({ cmd, guard, proof, need: need.get(step.job), why: owed.has(cmd) ? `left from the last run, ${step.job}` : step.job });
+      const plain = !proof && !Object.hasOwn(NIGHT_RUNS, cmd);
+      const also = plain && lists.has(guard) ? 'lists a changed folder' : plain && isShort(guard) && (seconds[cmd] ?? 0) <= ALWAYS_S ? 'short, always asked' : '';
+      if (!touched.has(guard) && !owed.has(cmd) && !also) continue;
+      add({ cmd, guard, proof, need: need.get(step.job), why: owed.has(cmd) ? `left from the last run, ${step.job}` : touched.has(guard) ? step.job : `${step.job}, ${also}` });
       if (proof && twins.has(guard) && (seconds[cmd] ?? 0) > LONG_PROOF_S) add({ cmd: `node ${guard} ${STILL_SHOWS.join(' ')}`, guard, proof, need: need.get(step.job), s: Math.round(seconds[cmd] / 3), why: `${step.job}, its layout faults only` });
     }
   }
@@ -216,8 +229,9 @@ export function verdictOf(results) {
   return { red, unjudged, wait, left: [...bad, ...unjudged].map((r) => r.cmd), green: results.length - bad.length - unjudged.length, exit: red.length ? 1 : unjudged.length ? 3 : 0 };
 }
 
-/** { command: seconds } of what ran. One stopped past its time took longer than that: twice is said. One the clock cut short says nothing. Pure. */
-export const tookIn = (results) => Object.fromEntries(results.filter((r) => !r.notRun && (!r.timedOut || r.ms > r.s * 1000)).map((r) => [r.cmd, Math.round(r.ms * (r.timedOut ? 2 : 1) / 1000)]));
+/** { command: seconds } of what ran. One stopped past its time took longer than that: twice is said. One the clock cut short says nothing,
+    nor does a red one, which may have ended early (live-hash-drift --mutate, 1,339 s, was then stopped at 900: 52429897754). Pure. */
+export const tookIn = (results) => Object.fromEntries(results.filter((r) => !r.notRun && (r.timedOut ? r.ms > r.s * 1000 : r.status === 0)).map((r) => [r.cmd, Math.round(r.ms * (r.timedOut ? 2 : 1) / 1000)]));
 
 async function runOne(r, dir, timeoutMs) {
   const [file, ...args] = r.cmd.split(/\s+/);
@@ -283,7 +297,7 @@ function makePlan(named) {
   const pins = pinPlan(text, { extra: generatorChecks() });
   if (pins.errors.length) throw new Error(pins.errors.join('; '));
   const twins = new Set(stillShows(d.files, [...touched], sources).map(([g]) => g));
-  const plan = planOf(text, { touched, seconds, pins: pins.run, twins, left: [...left], exists: (g) => existsSync(join(ROOT, g)) });
+  const plan = planOf(text, { touched, seconds, pins: pins.run, twins, left: [...left], lists: listsChanged(d.files, sources), text: isText, exists: (g) => existsSync(join(ROOT, g)) });
   return { head: d.head, dirty: !!d.dirty, from: d.sha, files: d.files.length, whole: !named, plan, says, bad };
 }
 
@@ -462,6 +476,12 @@ jobs:
           node tests/small.mjs
           node tools/mutant-gate.mjs node tests/small.mjs --selftest
           node tests/far.mjs
+          node tests/sheets.mjs
+          node tools/mutant-gate.mjs node tests/sheets.mjs --selftest
+          node tests/brief.mjs
+          node tools/mutant-gate.mjs node tests/brief.mjs --selftest
+          node tests/slow.mjs
+          node tests/lineup-v4.mjs --joined=3 --keep-world
 `;
 async function selftest() {
   const fails = [];
@@ -535,10 +555,16 @@ async function selftest() {
         : { workflow_runs: /event=push/.test(q) ? [{ id: 9, head_sha: 'B', head_branch: 'release/v1', event: 'push', status: 'completed', created_at: T('01'), updated_at: T('02'), head_repository: { full_name: REPO } }] : [] }) }).runs[0]?.left();
       const lim = impl.nearLimits([J('full', 'success'), J('eased', 'cancelled'), J('close', 'success'), J('fine', 'success')], new Map([['full', 60], ['eased', 62], ['close', 70], ['fine', 120]]), { was: new Map([['eased', 100]]), now: new Map([['eased', 50]]) });
       const live = impl.verdictOf([{ status: 1, cmd: 'node tests/live-hash-drift.mjs' }, { status: 0, cmd: 'x' }]);
+      const wide = new Set(impl.planOf(FIXTURE, { ...opts, lists: new Set(['tests/sheets.mjs']), text: (g) => /brief|slow|lineup/.test(g), seconds: { ...opts.seconds, 'node tests/slow.mjs': 31 } }).map((r) => r.cmd));
+      const picked = impl.listsChanged(['src/styles/early.css'], new Map([['tests/breakpoint-guard.mjs', readFileSync(join(ROOT, 'tests', 'breakpoint-guard.mjs'), 'utf8')],
+        ['tests/token.mjs', "readdirSync(join(ROOT, 'src', 'core'))"], ['tests/blind.mjs', 'readdirSync(dir)'], ['tests/names.mjs', "read('src/styles')"]]));
       return [
         [cmds.includes('node tests/page.mjs') && cmds.includes('node tests/page.mjs --mutate') && cmds.includes('node tests/small.mjs --selftest'), 'a touched test runs plain AND as its proof, each a command of its own, in a page job too'],
         [!cmds.includes('node tests/far.mjs') && cmds.includes('node tools/gen-a.mjs --check'), 'a test the branch does not touch stays out; a pin always runs'],
         [has('node tests/far.mjs') && !has('node tests/gone.mjs --mutate') && has('node tests/race.mjs --mutate')?.need === 'pg17' && has('node tests/page.mjs --mutate --still-shows'), 'what the last run left is asked whether or not it was touched, on a machine that can, and never a test that is gone'],
+        [wide.has('node tests/sheets.mjs') && !wide.has('node tests/sheets.mjs --selftest') && !cmds.includes('node tests/sheets.mjs'), 'a test that lists a changed folder is asked plain'],
+        [wide.has('node tests/brief.mjs') && !wide.has('node tests/brief.mjs --selftest') && !wide.has('node tests/slow.mjs') && !wide.has('node tests/lineup-v4.mjs --joined=3 --keep-world'), 'a short text check is always asked plain; a long one, and the nightly\'s, only when touched'],
+        [picked.has('tests/breakpoint-guard.mjs') && !picked.has('tests/token.mjs') && picked.has('tests/blind.mjs') && !picked.has('tests/names.mjs'), 'BY THE REAL FILE: a new @media size in src/styles/early.css asks tests/breakpoint-guard.mjs, which never names it'],
         [has('node tests/hunt-core/danger.mjs')?.proof === true, 'a touched file of hunt-core plays alone, though smoke.yml names only its runner'],
         [lookLeft('before (1)', 'before (2)')?.join() === 'node tests/a.mjs' && lookLeft('before (1)', 'dead') === null && lookLeft('half') === null, 'a look left what its machines said; one that died, or asked less than the whole, starts nothing'],
         [sweep?.join('|') === 'node tests/one.mjs|node tests/one.mjs --mutate|node tests/two.mjs' && renamed?.length === 3, 'a full run left every command of a red step and of one it never reached; a red step under a name that is gone is its whole job'],
@@ -549,7 +575,7 @@ async function selftest() {
         [impl.machinesFor([{ s: 60 }]) === MACHINES.least && impl.machinesFor(many(60, 600)) > 5 && impl.machinesFor(many(9000, 600)) === MACHINES.most && impl.machinesFor([{ s: 1e7 }]) === MACHINES.least, 'as many machines as the work needs, within bounds'],
         [impl.ghApi(['x/logs'], (c, a) => (a.includes(COLORS) ? { status: 0, stdout: 'log' } : { status: 1, stderr: `pass ${COLORS} to output it` })) === 'log', 'a log with colors in it is read all the same'],
         [impl.minutesFor(many(12, 600), 3, () => ({ kind: 'db', weight: 1 })) === impl.minutesFor(many(12, 600), 3) * 1.5 && impl.minutesFor(many(2, 600), 3, () => ({ kind: 'plain', weight: Infinity })) === 20, 'two database tests at once, not three, and what needs the machine to itself is counted alone'],
-        [impl.tookOfLook(machines('timed'), (id) => logs[id])['node tests/a.mjs'] === 90 && impl.leftIn(logs.timed).left.length === 0 && JSON.stringify(impl.tookIn([{ cmd: 'a', s: 5, ms: 9000 }, { cmd: 'b', s: 5, ms: 9000, timedOut: true }, { cmd: 'c', s: 50, ms: 9000, timedOut: true }, { cmd: 'd', notRun: true }])) === '{"a":9,"b":18}', 'a look says what each check took'],
+        [impl.tookOfLook(machines('timed'), (id) => logs[id])['node tests/a.mjs'] === 90 && impl.leftIn(logs.timed).left.length === 0 && JSON.stringify(impl.tookIn([{ cmd: 'a', s: 5, ms: 9000, status: 0 }, { cmd: 'e', s: 5, ms: 9000, status: 1 }, { cmd: 'b', s: 5, ms: 9000, timedOut: true }, { cmd: 'c', s: 50, ms: 9000, timedOut: true }, { cmd: 'd', notRun: true }])) === '{"a":9,"b":18}', 'a look says what each check took'],
         [impl.mixed([1, 2, 3, 4, 5, 6], 3).join() === '6,1,2,5,3,4', 'with room for all, the longest starts first'],
         [p.every((r, i) => !i || p[i - 1].s <= r.s) && p.at(-1).cmd === 'node tests/page.mjs --mutate', 'the quickest first'],
         [cmds.includes('node tests/page.mjs --mutate --still-shows') && !cmds.includes('node tests/small.mjs --mutate --still-shows'), 'a long page proof has its layout-faults twin before it'],
@@ -562,7 +588,7 @@ async function selftest() {
         [s['node tests/a.mjs'] === 10 && s['node tests/b.mjs'] === 10 && s['node tests/a.mjs --mutate'] === 60, 'a log gives a proof its own seconds, and two plain runs before it half each'],
       ];
     };
-    const real = { ghApi, judgedRuns, minutesFor, tookIn, leftIn, tookOfLook, leftOfLook, leftOfSweep, startAt, nearLimits, machinesFor, mixed, planOf, shardOf, fitsIn, slotClone, play, verdictOf, secondsIn, tidy, needsFor };
+    const real = { listsChanged, ghApi, judgedRuns, minutesFor, tookIn, leftIn, tookOfLook, leftOfLook, leftOfSweep, startAt, nearLimits, machinesFor, mixed, planOf, shardOf, fitsIn, slotClone, play, verdictOf, secondsIn, tidy, needsFor };
     for (const [c, m] of await checks(real, 'real')) ok(c, m);
     const wf = readFileSync(join(ROOT, '.github', 'workflows', 'lane-tests.yml'), 'utf8');
     ok(wf.includes(`if: \${{ matrix.machine == ${SPECIAL.pg17} }}`) && wf.includes(`matrix.machine == ${SPECIAL.node26} && '26' || '20'`), 'lane-tests.yml gives those two machines PostgreSQL 17 and Node 26');
@@ -570,6 +596,10 @@ async function selftest() {
     const broken = [
       ['the proofs are left out', { planOf: (t, o) => planOf(t, o).filter((r) => !r.proof) }],
       ['every test runs, touched or not', { planOf: (t, o) => planOf(t, { ...o, touched: new Set([...o.touched, 'tests/far.mjs']) }) }],
+      ['a test that lists a changed folder is not asked (v0.3.58, breakpoint-guard)', { planOf: (t, o) => planOf(t, { ...o, lists: new Set() }) }],
+      ['a folder counts only when the file is named', { listsChanged: (c, s) => new Set([...s].filter(([, x]) => c.some((f) => x.includes(f))).map(([t]) => t)) }],
+      ['a folder in pieces is not read', { listsChanged: (c, s) => listsChanged(c, new Map([...s].map(([t, x]) => [t, x.replace(/'src'\s*,\s*'styles'|'src'|'src\/styles'/g, "'art'")]))) }],
+      ['a short text check waits to be touched', { planOf: (t, o) => planOf(t, { ...o, text: () => false }) }],
       ['the longest first', { planOf: (t, o) => planOf(t, o).reverse() }],
       ['no layout-faults twin', { planOf: (t, o) => planOf(t, { ...o, twins: new Set() }) }],
       ['what the last run left is not asked', { planOf: (t, o) => planOf(t, { ...o, left: [] }) }],
@@ -583,6 +613,7 @@ async function selftest() {
       ['always two machines', { machinesFor: () => 2 }],
       ['three database tests at once are counted on', { minutesFor: (p, j) => minutesFor(p, j, () => ({ kind: 'plain', weight: 1 })) }],
       ['a look keeps its times to itself', { tookOfLook: () => ({}) }],
+      ['a red run\'s short time counts', { tookIn: (l) => tookIn(l.map((x) => (x.status ? { ...x, status: 0 } : x))) }],
       ['the longest wait for the end', { mixed: (p) => p }],
       ['a check falls between the machines', { shardOf: (p, k, n) => shardOf(p, k, n).slice(1) }],
       ['PostgreSQL 17 on any machine', { shardOf: (p, k, n) => p.filter((r, i) => i % n === k - 1) }],

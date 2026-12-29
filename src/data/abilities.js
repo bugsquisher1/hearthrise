@@ -340,7 +340,7 @@ export const ABILITIES = Object.freeze([
     target: 'self', selfStatus: 'giant', trigger: [{ metric: 'enemies_in_range', op: 'gte', value: 3 }] }),
   /* TOPPLE, the Siege's (`tree`): one swing, and a Brute is on the ground, on top of whoever stood behind it (`fells`). */
   ab({ id: 'topple', n: 'Topple', type: 'area', pair: 'turning_cut', tree: 'siege', disciplines: ['club'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 16,
-    target: 'enemy', prefers: ['brute'], hitPm: 4200, topplesMs: 4000, fells: Object.freeze({ r: 1, restPm: 500 }), shownMs: 380, trigger: STRONG }),
+    target: 'enemy', prefers: ['brute'], hitPm: 6000, topplesMs: 4000, fells: Object.freeze({ r: 1, restPm: 500 }), shownMs: 380, trigger: STRONG }),
   /* HAMMERFALL, the Landslide's (`tree`, lasting-ultimates.js): the hero leaps into the middle of a pack, and the ground stays broken where it lands. */
   ab({ id: 'hammerfall', n: 'Hammerfall', type: 'area', pair: 'turning_cut', tree: 'landslide', disciplines: ['club'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 18,
     target: 'enemy', reach: 6, hitPm: 3000, patch: 'broken_ground', leap: Object.freeze({ reach: 6, r: 2, landMs: 520, turnsMs: 4000, sharePm: 500 }), trigger: PACK }),
@@ -446,7 +446,7 @@ export const ABILITIES = Object.freeze([
   ab({ id: 'bowled_over', n: 'Bowled Over', type: 'area', pair: 'skewer', tree: 'firing_line', disciplines: ['crossbow'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 16, ammo: 1,
     target: 'area', side: 2, maxHits: 8, hitPm: 900, status: 'aloft', shownMs: 420, trigger: [{ metric: 'enemies_in_aoe', op: 'gte', value: 3 }] }),
   /* ALL TOGETHER, the Pathfinder's (`tree`): one arrow, and every hero that reaches its target strikes it `calls` times at the same moment. */
-  ab({ id: 'all_together', n: 'All Together', type: 'rune', pair: 'flame_volley', tree: 'pathfinder', disciplines: ['ranged'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 20, ammo: 1,
+  ab({ id: 'all_together', n: 'All Together', type: 'area', pair: 'raking_shot', tree: 'pathfinder', disciplines: ['ranged'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 20, ammo: 1,
     target: 'enemy', hitPm: 4000, calls: 2, shownMs: 460, trigger: STRONG }),
   /* THE CROSSBOW'S LATE THREE (owner's yes 2026-12-23), each the later half of a pair. CALTROPS: a patch of ground that cuts and slows. LIMEPOT: poison on
      each monster it breaks over, wherever that monster goes, where Firepot burns the ground. DUG IN: six seconds of double speed, taking more. */
@@ -480,7 +480,7 @@ export const ABILITIES = Object.freeze([
   ab({ id: 'hold_ground', n: 'Hold Ground', type: 'protection', pair: 'shield_brace', disciplines: ['javelin'], lane: 'support', cdMs: 14000, mana: 10, unlock: 40,
     target: 'self', selfStatus: 'ground_held', whenBelowPct: 80 }),
   /* DON'T LET GO, the Long Throw's (`tree`, late-ultimates.js; Tyler, 2026-12-27: "a good peel ability to stop mobs from chasing backline"). */
-  ab({ id: 'dont_let_go', n: 'Don\u2019t Let Go', type: 'primary', pair: 'impale', tree: 'long_throw', disciplines: ['javelin'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 14,
+  ab({ id: 'dont_let_go', n: 'Don\u2019t Let Go', type: 'primary', pair: 'finishing_throw', tree: 'long_throw', disciplines: ['javelin'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 14,
     target: 'enemy', reach: 7, hitPm: 4500, rides: 4000, topplesMs: 2500, shownMs: 1100, trigger: [{ metric: 'enemy_attacking', op: 'eq', value: true, subject: 'ranged' }] }),
   /* TEAR LOOSE, the Pinned Down's (`tree`): the javelins pin the pack down, then fly home (`pins`, late-ultimates.js). */
   ab({ id: 'tear_loose', n: 'Tear Loose', type: 'area', pair: 'spear_volley', tree: 'pinned_down', disciplines: ['javelin'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 14,
@@ -534,7 +534,7 @@ export const ABILITIES = Object.freeze([
     target: 'self', selfStatus: 'paged', trigger: [{ metric: 'strong_fallen', op: 'eq', value: true }] }),
   /* LOOSE BINDING, the Spreading Ink's (`tree`): every curse on one enemy is copied onto those near it (`copies`, pack-ultimates.js). */
   ab({ id: 'loose_binding', n: 'Loose Binding', type: 'area', pair: 'turn_the_page', tree: 'spreading_ink', disciplines: ['grimoire'], lane: 'offense', cdMs: ULTIMATE_MS, mana: 22,
-    target: 'enemy', hitPm: 1200, spreads: 5, copies: 2000, magicXpMult: 1600, shownMs: 420, trigger: [{ metric: 'target_cursed', op: 'eq', value: true }, { metric: 'enemies_in_aoe', op: 'gte', value: 3 }] }),
+    target: 'enemy', hitPm: 1200, spreads: 5, copies: 3000, magicXpMult: 1600, shownMs: 420, trigger: [{ metric: 'target_cursed', op: 'eq', value: true }, { metric: 'enemies_in_aoe', op: 'gte', value: 3 }] }),
   ab({ id: 'unwrite', n: 'Unwrite', type: 'control', counter: true, disciplines: ['grimoire'], lane: 'offense', cdMs: 11000, mana: 20, target: 'enemy',
     hitPm: 500, base: [5, 9], interrupts: true, status: 'unwritten', magicXpMult: 1600 }),
   ab({ id: 'slow_rot', n: 'Slow Rot', type: 'rune', disciplines: ['grimoire'], lane: 'offense', cdMs: 10000, mana: 15, rune: 'chalked_poison_rune', target: 'enemy',

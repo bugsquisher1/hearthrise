@@ -517,7 +517,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
    Ultimate Ability a button of its own and one cooldown */
 /* 3571-spirit-blades-hunt-sessions-catalogue (claude/project-thread-19prx3, 2026-12-27; src/data/spirit-blades.js): 3500-free-ultimates-hunt-sessions-catalogue is staged before it and this forward file carries it whole,
    with Spirit Blades and the sword used alone archived. */
-export const OUT_NAME = '3571-spirit-blades-hunt-sessions-catalogue.generated.sql';
+/* 3610-five-ultimates-hunt-sessions-catalogue (ultimates-five, 2026-12-29; five Ultimate Abilities weaker than what they block): 3571 is applied before it and this forward file carries it
+   whole. Only hr_hunt_abilities moves: Don't Let Go stands beside Finishing Throw and All Together beside Raking Shot. EDGE-ORDER: either. */
+export const OUT_NAME = '3610-five-ultimates-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

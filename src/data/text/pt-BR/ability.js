@@ -191,7 +191,7 @@ export const ABILITY = {
   does_bowled_over: 'Atinge até {max} inimigos ao redor do alvo e os lança ao ar por {secs} segundos. Eles não podem agir, e todo golpe de arco, besta ou dardo neles é um Acerto Crítico. Chefes sofrem o golpe, mas ficam no chão.',
   does_short_fuse: 'Dispara flechas em chamas contra um inimigo e os que estão ao redor dele, até {max} no total. Os inimigos atingidos fogem do seu grupo e, depois de {secs} segundos, explodem e causam dano a todos os inimigos ao lado deles. Chefes não fogem, mas também explodem.',
   does_through_the_ranks: 'Uma vez a cada {secs} segundos, {move} vira uma investida que atravessa até 3 inimigos a até {tiles} quadrados. Na volta, cada um é atingido de novo com {share}% do dano.',
-  does_loose_binding: 'Atinge um inimigo amaldiçoado e copia todos os efeitos nocivos que seu grupo colocou nele para todos os inimigos a até {tiles} quadrados. As cópias duram o tempo completo e causam o dobro do dano.',
+  does_loose_binding: 'Atinge um inimigo amaldiçoado e copia todos os efeitos nocivos que seu grupo colocou nele para todos os inimigos a até {tiles} quadrados. As cópias duram o tempo completo e causam o triplo do dano.',
   does_harvest_supper: 'Pode ser usada depois que seu grupo mata {kills} inimigos. Cada herói do grupo recupera {back}% da Vida máxima e ataca {faster}% mais rápido por {secs} segundos.',
   hint_loose_binding: 'Use em um inimigo com vários efeitos nocivos.',
   hint_harvest_supper: 'Use no início da próxima luta.',

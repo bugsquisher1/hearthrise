@@ -894,7 +894,7 @@ const MUTANTS = [
   ['TI-7 a hero never asked is not asked', DIR + 'index.js', '  askOnce(v, sc);\n', ''],
   ['TI-10 a panel over the foot runs off the top', 'src/styles/iron-talents.css', 'max-height: calc(100% - 44px); overflow: hidden auto; }', '}'],
   ['TI-10 a panel\'s presses scroll away', 'src/styles/iron-talents.css', '.itl-over-foot .itl-act { position: sticky; bottom: 0;', '.itl-over-foot .itl-act {'],
-  ['TI-10 the foot is too wide in Portuguese', 'src/styles/iron-talents.css', '.itl-foot > .hh-tool { letter-spacing: 0; padding-inline: 6px; }', '.itl-foot > .hh-tool { }'],
+  ['TI-10 the foot is too wide for its presses', 'src/styles/iron-talents.css', '.itl-foot { flex: none; display: flex; align-items: center; gap: 9px;', '.itl-foot { flex: none; display: flex; align-items: center; gap: 90px;'],
   ['TI-7 a notice lies over a phone\'s Talents', 'src/styles/roads.css', '.hs-widget.is-alerts { visibility: hidden; }', '.hs-widget.is-alerts { }'],
   ['TI-10 the Road picker lies over the weapon tabs', 'src/styles/iron-talents.css', '.itl-over-foot:has(> .is-wide) { right: auto; left: 0; top: 44px;', '.itl-over-foot:has(> .is-wide) { right: auto; left: 0; top: 4px;'],
   ['TI-10 the Road picker lies over the foot', 'src/styles/iron-talents.css', 'left: 0; max-height: calc(100% - 84px); }', 'left: 0; }'],

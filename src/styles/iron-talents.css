@@ -207,7 +207,6 @@
 :root[data-ui="iron"] .itl-name > input:focus-visible { outline: 1px solid var(--k-tl-open); }
 
 /* ── THE FOOT and the panel that stands over it ── */
-:root[data-ui="iron"]:not(:lang(en)) .itl-foot > .hh-tool { letter-spacing: 0; padding-inline: 6px; }
 :root[data-ui="iron"] .itl-foot { flex: none; display: flex; align-items: center; gap: 9px; min-height: 36px; white-space: nowrap; }
 :root[data-ui="iron"] .itl.is-slim .itl-foot { flex-wrap: wrap; row-gap: 4px; }
 :root[data-ui="iron"] .itl.is-slim .itl-side .ik-tab { padding-inline: 3px; letter-spacing: 0; font-size: var(--t-micro); }

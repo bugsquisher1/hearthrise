@@ -489,7 +489,7 @@ const CASES = {
     for (const id of first) {
       for (const depth of [1, 2, 3, 4]) if (over(id, depth) !== 1) return id + ' hits x' + over(id, depth) + ' at Depth ' + depth + ': the first Depths stay';
       for (let depth = E.fromDepth + 1; depth <= E.toDepth; depth++) if (!(over(id, depth) > over(id, depth - 1))) return id + ' hits no harder at Depth ' + depth;
-      const most = id === 'millrace_sewer' ? 1.5 : 0.6;   // the Sewer's own are the smallest blows in the game
+      const most = { millrace_sewer: 1.5, meadowbrook_thicket: 0.9, wickstead: 0.45 }[id];   // the Sewer's own are the smallest blows in the game
       if (Math.abs(over(id, 10) - 1 - most / 2) > 0.1) return id + ' hits x' + over(id, 10) + ' at Depth 10, not about x' + (1 + most / 2);
       for (const depth of [15, 17, 20]) if (Math.abs(over(id, depth) - 1 - most) > 0.03) return id + ' hits x' + over(id, depth) + ' at Depth ' + depth + ', not x' + (1 + most);
     }

@@ -25,7 +25,7 @@ function both(row, item) {
 }
 export function hitsAfter(row, item) { const b = both(row, item); return b && hitChange(b[0], b[1]); }
 
-const FIRST = Object.freeze(AMOUNT.firstArm.grounds.map((id) => [id, DANGER_GROUNDS[id]]).reverse());
+const FIRST = Object.freeze(Object.keys(AMOUNT.firstArm.to).map((id) => [id, DANGER_GROUNDS[id]]).reverse());
 export function groundHit(row, item) {
   const lv = row && row.hero ? row.hero.level : 0, at = FIRST.find(([, r]) => lv >= r.entryLevel && lv <= r.topLevel), b = at && both(row, item), pm = b ? groundChange(b[0], b[1], at[0]) : 0;
   return pm ? { ground: at[0], pm } : null;

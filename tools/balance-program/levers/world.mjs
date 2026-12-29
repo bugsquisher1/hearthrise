@@ -545,7 +545,7 @@ export const WORLD = [
     perturb: NP('not-in-runs', 'played on real parties (tools/real-parties)'),
     ev: 'MEASURED (tools/real-parties 2026-12-28, the four live parties past Depth 25, Bold, Depth Limit 35, 10 h x 6 seeds): a death in 8 of 24 nights at 0.00421; at this value the two parties that died had none in 12. Older: tools/real-parties/deep-blows.txt' }),
   L('danger.early-blows', 'monster-stats', 'global', 'Monster blows on the first three grounds', {
-    at: [at(DZ, 'EARLY_BLOWS = Object.freeze({ fromDepth: 5, toDepth: 15, pm: Object.freeze({ millrace_sewer: 1500, meadowbrook_thicket: 600, wickstead: 600 }) })')],
+    at: [at(DZ, 'EARLY_BLOWS = Object.freeze({ fromDepth: 5, toDepth: 15, pm: Object.freeze({ millrace_sewer: 1500, meadowbrook_thicket: 900, wickstead: 450 }) })')],
     def: 'on these grounds a blow grows in a straight line from Depth fromDepth to pm permille more at Depth toDepth and stays there (src/core/hunt/danger.js earlyBlows); Health and pay stay, and so do the first Depths and the Mill Cellar',
     range: 'a brand-new four is pushed back once in its first hour, and no party dies of it. NOT the owner\'s yes yet (2026-12-29)',
     touches: 'how often a new party falls back, and what food, armor and a real weapon are worth to it', out: [...KILL, ...SURVIVE], f: ['C-TIER'],

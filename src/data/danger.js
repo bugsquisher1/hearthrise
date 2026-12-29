@@ -473,7 +473,7 @@ export const DEEP_BLOWS = Object.freeze({ fromLevel: 50, fromDepth: 25, perStep:
    and a brand-new four (played whole) still took all 20 Depths in its first hour at 600; at 1500 it is pushed back once in it, about minute 45.
    Blows only: Health and pay are as they were, and so are the first Depths, the Mill Cellar and every later ground. A party falls back, it does not die: the
    first real weapon (data/amount.js firstArm) is the answer. Read once, in src/core/hunt/danger.js dangerDial. */
-export const EARLY_BLOWS = Object.freeze({ fromDepth: 5, toDepth: 15, pm: Object.freeze({ millrace_sewer: 1500, meadowbrook_thicket: 600, wickstead: 600 }) });
+export const EARLY_BLOWS = Object.freeze({ fromDepth: 5, toDepth: 15, pm: Object.freeze({ millrace_sewer: 1500, meadowbrook_thicket: 900, wickstead: 450 }) });
 
 /* THE BAND RULE (the designer, lane/band-floor 2026-11-22; 24-content-pipeline.md G3): how tools/new-ground.mjs cuts every ground's band
    from its three Steady cells (tools/lib/danger-band.mjs bandFromReports), so the next ground follows it with no hand numbers.

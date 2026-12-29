@@ -118,7 +118,7 @@ begin
       execute function public.hr_first_hero_ready(); end if;
   if not exists (select 1 from pg_trigger where tgrelid = 'public.hunt_sessions'::regclass and tgname = 'hr_first_return_stamina') then
     create trigger hr_first_return_stamina after update of ended_at on public.hunt_sessions for each row
-      when (old.ended_at is null and new.ended_at is not null) execute function public.hr_first_return_stamina(); end if;
+      when (old.ended_at is null and new.ended_at is not null and new.hunt_id in ('millrace_sewer', 'meadowbrook_thicket', 'wickstead')) execute function public.hr_first_return_stamina(); end if;
 end $mig$;
 
 -- ── SELF-CHECK (executed; every probe row rolled back) ────────────────────

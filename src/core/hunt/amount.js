@@ -237,7 +237,7 @@ export const topBpOf = (u) => (u && Number.isInteger(u.blowBp) && u.blowBp > 0 ?
     or a heal on ground `g`: 1 on every other ground and past the Levels it fades over. */
 const ARM = AMOUNT.firstArm;
 export const realArmOf = (it) => (it && itemLevelOf(it) >= ARM.fromLevel ? 1 : 0);
-export const armBonus = (g, u) => (u.realArm && g && ARM.grounds.includes(g.id) ? 1 + Math.max(0, ARM.bp - ARM.fadeBp * Math.max(0, lvOf(u) - DANGER_GROUNDS[g.id].topLevel)) / 10000 : 1);
+export const armBonus = (g, u) => (u.realArm && g && own(ARM.to, g.id) ? 1 + Math.max(0, Math.min(ARM.bp, ARM.fadeBp * (ARM.to[g.id] - lvOf(u)))) / 10000 : 1);
 
 /** THE STARTING GROUNDS' BONUS (data/amount.js firstBonus): `emptyBpOf` is what a hero's empty helmet, legs and boots slots leave of the first
     set's share, hundredths of a percent (0 with all three on, so a dressed hero carries nothing), and `firstBonus` what the pieces and the first

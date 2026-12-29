@@ -40,8 +40,8 @@
 //                  softer for an empty slot, and on every other ground nothing moves
 //   firstArm       THE FIRST REAL WEAPON (2026-12-29): a Level 10 weapon moved a blow by 4 to 5%, two health in ten hits, so 21,000 gp bought nothing a
 //                  player could see and no live hero of Level 10 to 18 owned one. On the first grounds a weapon of item Level `fromLevel` or later adds `bp`
-//                  to every blow and heal, hundredths of a percent, beside what its item Level is worth, `fadeBp` less for each Level the hero stands
-//                  over the ground's last. A bonus only, never under 1, and on every other ground nothing moves
+//                  to every blow and heal, hundredths of a percent, beside what its item Level is worth, `fadeBp` less a Level near the end and nothing
+//                  from hero Level `to` on, so the step up to the next ground stays a step up. A bonus only, never under 1, and on every other ground nothing moves
 //   pressurePm     D-3, THE MONSTER SIDE'S CALIBRATION: what share of its row's blow a monster lands at a gap of 0. Today's armor chain took
 //                  40 to 50% of a blow at the reference company (mitigation.js: a heavy front's absorb at its 60% cap, a medium back's 50%
 //                  dodge, a light back's ward under the cap); the chain is gone on the scale, and this one number puts the reference
@@ -82,7 +82,7 @@ export const AMOUNT = Object.freeze({
   fitLevel: 60,
   blowTopBp: Object.freeze({ sword: 580, hammer: 740, axe: 595, scythe: 740, ranged: 600, magic: 820, grimoire: 697, spirit_blades: 520, neutral: 580 }),
   firstBonus: Object.freeze({ grounds: Object.freeze(['mill_cellar', 'millrace_sewer']), slots: Object.freeze({ helmet: 160, pants: 210, boots: 110 }) }),
-  firstArm: Object.freeze({ grounds: Object.freeze(['millrace_sewer', 'meadowbrook_thicket', 'wickstead']), fromLevel: 20, bp: 1600, fadeBp: 400 }),
+  firstArm: Object.freeze({ to: Object.freeze({ millrace_sewer: 14, meadowbrook_thicket: 17, wickstead: 19 }), fromLevel: 20, bp: 1600, fadeBp: 400 }),
   pressurePm: 450,
   defenseSplit: Object.freeze({
     heavy: Object.freeze({ armorSteps: 15, wardSteps: -15, shieldArmorSteps: 52 }),

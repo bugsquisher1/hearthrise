@@ -4657,6 +4657,8 @@ const DB_ARMS = {
   STAMINA: async (db, M) => inTx(db, async () => {
     const problems = [];
     const { sid, from } = await hunter(db, M, { ...STRONG, stamina: 30 * 2000 });
+    /* 3603-first-return.sql fills a new hero's Stamina once, at its first long hunt's end: this one has had it, so what the settle wrote is what is read */
+    await db.query(`insert into public.account_kits (user_id, grant_key, slot, set_id) values ($1, 'return:0', 0, null) on conflict do nothing`, [UID]);
     /* 1536-best-with-the-end.sql: the settle that ends the hunt already holds its new best (this transaction is still open, so a fold left to the commit has not
        run): the hunt is made long enough to count and an older best stands to be beaten. */
     await db.query(`update public.hunt_sessions set entered_at = entered_at - interval '15 minutes' where id = $1`, [sid]);

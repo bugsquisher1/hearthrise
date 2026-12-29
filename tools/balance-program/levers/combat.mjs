@@ -839,7 +839,7 @@ export const COMBAT = [
     ev: 'MEASURED (2026-12-25; docs/design/redesign/12-targets.md section 43)' }),
   L('amount.first-arm', 'base-damage', 'global', 'What the first real weapon adds on the first three grounds', {
     at: [at('src/data/amount.js', 'firstArm: Object.freeze({'), at('src/core/hunt/amount.js', 'export const armBonus = (g, u) =>')],
-    def: 'in the Sewer, Meadowbrook Thicket and Wickstead a hero whose weapon is of item Level fromLevel or later deals and heals bp / 10000 more, fadeBp less for each Level over the ground\'s last; never under 1, and 1 on every other ground',
+    def: 'in the Sewer, Meadowbrook Thicket and Wickstead a hero whose weapon is of item Level fromLevel or later deals and heals bp / 10000 more, fadeBp less for each of its last Levels there and nothing from hero Level `to` on; never under 1, and 1 on every other ground',
     range: 'a bonus the comparison calls an Upgrade for every weapon type (tests/pair-picks.mjs), small enough that a practice weapon still finishes every one of the three grounds. NOT the owner\'s yes yet (2026-12-29)',
     touches: 'what a 21,000 gp weapon is worth at Levels 10 to 18', out: KILL, f: ['C-HERO-POWER'],
     tests: [['tests/hunt-core/amount.mjs', 'arm: every Level 10 weapon adds its bonus there, a practice weapon nothing']], testReads: ['AMOUNT'],

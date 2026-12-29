@@ -910,15 +910,6 @@ async function pairRule({ fails, open, shot }) {
     if (o.errors.length) fails.push('EI-26 console errors: ' + o.errors.slice(0, 2).join(' | '));
     await o.ctx.close();
   }
-  /* ...and during a hunt, whose bars take the room: a Very Rare's last Trait lay under the foot at 1440x900 (played 2026-12-29) */
-  const o = await open({ viewport: { width: 1440, height: 740 }, before: iron, shippedFonts: true, mutateEnv: (e) => { hatFound('iron_helm')(e); Object.assign(e.pieces.pieces[0], { base: 'steel_helm', rarity: 'very_rare', il: 40, traits: [{ id: 'keepers_carry', rank: 1 }, { id: 'rat_catcher', rank: 1 }] }); e.level = Object.assign({}, e.level, { level: 60 }); } });
-  if (!o.up || !(await openReport(o)) || !(await wait(o.page, (q) => { const s = document.querySelector(q + '.rp-shelf [data-hs-act="rare-show"]'), up = () => document.querySelector(q + '.rr-verdict')?.getClientRects().length > 0; if (s && !up()) s.click(); return up(); }, HS, 8000))) fails.push('EI-26 no comparison under an open Rare in a hunt');
-  else {
-    await o.page.waitForTimeout(700); await shot(o.page, 'early-compare-hunt');
-    const at = await o.page.evaluate((q) => { const foot = document.querySelector(q + '.hsum-foot').getBoundingClientRect().top, all = [...document.querySelectorAll(q + '.rr-facts dl > div')].filter((e) => e.getClientRects().length); return { n: all.length, under: all.filter((e) => e.getBoundingClientRect().bottom > foot + 1).map((e) => e.textContent) }; }, HS);
-    if (!at.n || at.under.length) fails.push('EI-26 in a hunt ' + JSON.stringify(at) + ' lies under the foot at 1440x740');
-  }
-  await o.ctx.close();
 }
 
 /* EI-27 THE SEALS ROW HOLDS WHAT IS STILL TO DECIDE (owner 2026-12-25: "if i equip them to a character, don't leave them in this fucking menu it's super
@@ -1849,8 +1840,7 @@ async function checks(overrides, shots, opts) {
 
 const MUTANTS = [
   ['EI-32 the stage keeps its full width on half a screen', 'src/styles/report.css', 'minmax(0, 1fr) calc(294 * var(--m-ap)); gap: calc(4 * var(--m-ap));', 'minmax(0, 1fr) calc(330 * var(--m-ap));'],
-  ['EI-26 a hunt\'s bars push the last Trait under the foot', 'src/shell/windows/report-stage.js', 'if (cramped()) {', 'if (false) {'],
-  ['EI-26 the heroes stand tall on a small laptop', 'src/shell/windows/report-stage.js', 'ctx.doc.defaultView.innerHeight < SHORT_PX || (comparing && st.tight === ctx.doc.defaultView.innerHeight)', 'false'],
+  ['EI-26 the heroes stand tall on a small laptop', 'src/shell/windows/report-stage.js', 'high < (hunting ? HUNT_SHORT_PX : SHORT_PX)', 'false'],
   ['EI-34 Compare runs into the next hero at 125 %', 'src/styles/report.css', '.rr-verdict { display: flex; flex-wrap: wrap;', '.rr-verdict { display: flex;'],
   ['EI-34 a long Trait lies under Equip at 125 %', 'src/shell/windows/report-stage.js', "'is-wide', 'is-least'", "'is-wide'"],
   ['EI-31 the box keeps its full height on a small laptop', 'src/styles/iron.css', '.rp-text { min-height: 84px; height: 84px; }', '.rp-text { min-height: 0; }'],

@@ -7,6 +7,7 @@
 //   RB-2  nothing where the header says it already (the whole hunt ran while away), where a hero's part is missing, where the heroes were away for different times, for a job
 //   RB-3  the next Level: the hero with the least time left; one without a rate has all of them read by XP; the name only where Levels differ
 //   RB-5  the next ground's label holds its Level, once
+//   RB-6  a Rare open during a hunt: under 930 px the heroes stand small, so its last Trait is over the foot
 //   RB-4  drawn on a return to a running hunt, in English, Portuguese and Polish, on a computer, a small laptop and a phone: every word whole, inside the
 //         window, 12 px or more; its links open their windows; a report opened with no absence has none of it
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -44,6 +45,8 @@ async function pure(base = ROOT) {
   const tower = placeLine({ ground: false, name: 'The Tower', level: 40, hunt: null }).slice(1, 4).join(' ');
   if (!/40/.test(tower) || /[{}]/.test(tower)) fails.push('RB-5 the Tower reads ' + tower);
   } catch (e) { fails.push('RB-5 ' + e.message); }
+  const { heroesSmall } = await import(pathToFileURL(join(base, 'src/shell/windows/report-stage.js')).href);
+  is('RB-6 the heroes stand small', [[900, true], [900, false], [640, false], [940, true]].map((x) => heroesSmall(...x)), [true, false, true, false]);
   return fails;
 }
 
@@ -102,10 +105,11 @@ const MUTANTS = [
   ['RB-2 one hero\'s part stands for the party\'s', BACK, 'if (!lines.length || lines.some((a) => !a ||', 'lines = lines.filter(Boolean); if (!lines.length || lines.some((a) => !a ||'],
   ['RB-3 a hero with no rate counts as due now', BACK, 'list.every((x) => x.ms !== null)', 'true'],
   ['RB-5 the label waits for a Level nobody gives it', BACK, "t('early.nu_ground', { level: n.level })", "t('early.nu_ground')"],
+  ['RB-6 a hunt has the room of the town', 'src/shell/windows/report-stage.js', 'hunting ? HUNT_SHORT_PX : SHORT_PX', 'SHORT_PX'],
   ['RB-4 every Rare of the hunt is counted', BACK, 'p.foundBy === a.slot && p.atMs > a.at', 'p.foundBy === a.slot'],
   ['RB-4 every report has the band', BACK, 'const on = !!ret && !!cur', 'const on = !!cur'],
   ['RB-4 the band is never painted', 'src/shell/windows/report-side.js', "patchBack(q('.rp-back'), ctx, { ret, cur, cards, heroes, first, way });", ''],
   ['RB-4 a long language runs out of the window', 'src/styles/report.css', '.rp-back dl { display: flex; flex-wrap: wrap;', '.rp-back dl { display: flex; width: max-content;'],
 ];
-const g = { guard: 'tests/return-band.mjs', green: 'a return says what came in since the last visit and what is next, in three languages and on every size', pure: () => pure(), checks, mutants: MUTANTS, companion: {}, judges: { 'RB-1': (over) => planted(over, pure), 'RB-2': (over) => planted(over, pure), 'RB-3': (over) => planted(over, pure), 'RB-5': (over) => planted(over, pure) } };
+const g = { guard: 'tests/return-band.mjs', green: 'a return says what came in since the last visit and what is next, in three languages and on every size', pure: () => pure(), checks, mutants: MUTANTS, companion: {}, judges: { 'RB-1': (over) => planted(over, pure), 'RB-2': (over) => planted(over, pure), 'RB-3': (over) => planted(over, pure), 'RB-5': (over) => planted(over, pure), 'RB-6': (over) => planted(over, pure) } };
 (process.argv.includes('--mutate') ? mutate(g) : plain(g)).then((code) => process.exit(code));

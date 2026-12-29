@@ -12,7 +12,7 @@
 // Each slot works in a clone of this repository of its own (committed files only, what GitHub judges), so a test that plants a fault in
 // a file never meets another. The clones stay in the temp folder and are reused.
 //
-//   node tools/before-release.local.mjs                      55 minutes here, from the last run that judged this work
+//   node tools/before-release.local.mjs                      80 minutes here at most, from the last run that judged this work
 //   node tools/before-release.local.mjs --remote             the same on 2 to 24 GitHub machines, as many as it needs (the branch must be pushed)
 //   ... --list                                               what would run, in order, and what the time has no room for
 //   ... [--base <ref>] [--minutes N] [--jobs N] [--shard=K/N]
@@ -56,7 +56,8 @@ const SECONDS = join(ROOT, 'tools', 'command-seconds.json');
 const REPO = 'bugsquisher1/hearthrise';
 /* A look takes as many GitHub machines as it needs, so all of it is judged: a release holds about 40 for itself, so never all of them. */
 export const MACHINES = Object.freeze({ least: 2, most: 24 });
-const MINUTES = 55;
+/* A look is planned to end in 48 minutes and stops at 80: what took longer than its last time still ends (52420464738 cut off 52 of 265 at 55). */
+const MINUTES = 80, PLANNED = 48;
 /* Three guards share a machine's four cores, and each then takes about this many times its own time (51983041018: 25 of 29 done in 55 min). */
 const BESIDE = 1.5;
 /* Of those three, two at most drive a browser and two at most replay the database: the pool holds the rest back, whatever stands free. */
@@ -74,7 +75,7 @@ export function minutesFor(plan, jobs, needs = needsFor) {
   return (Math.max(all / jobs, longest, ...Object.entries(by).map(([k, s]) => s / (caps[k] || jobs))) * BESIDE + own) / 60;
 }
 /** The fewest machines whose every part ends in time. */
-export function machinesFor(plan, { jobs = 3, minutes = MINUTES - 7, needs = needsFor } = {}) {
+export function machinesFor(plan, { jobs = 3, minutes = PLANNED, needs = needsFor } = {}) {
   const memo = new Map(); const need = (r) => { if (!memo.has(r)) memo.set(r, needs(r)); return memo.get(r); };
   const most = Math.max(minutes, ...plan.map((r) => minutesFor([r], jobs, need)));   // one check longer than that is alone at best
   for (let n = MACHINES.least; n < MACHINES.most; n++) if (Array.from({ length: n }, (_, i) => minutesFor(shardOf(plan, i + 1, n), jobs, need)).every((m) => m <= most)) return n;
@@ -144,10 +145,10 @@ export function shardOf(plan, k, n) {
   }
   return plan.filter((r) => on.get(r) === k);
 }
-/** Quickest first, but every `jobs`-th pick is the longest left, so no 25-minute proof starts in the last ten minutes. Pure. */
+/** The longest first in one slot, the quickest in the others, so the longest has the whole time (hunt-core's middle part takes 41 minutes). Pure. */
 export function mixed(plan, jobs) {
   const q = [...plan], out = [];
-  while (q.length) out.push(out.length % jobs === jobs - 1 ? q.pop() : q.shift());
+  while (q.length) out.push(out.length % jobs === 0 ? q.pop() : q.shift());
   return out;
 }
 
@@ -549,7 +550,7 @@ async function selftest() {
         [impl.ghApi(['x/logs'], (c, a) => (a.includes(COLORS) ? { status: 0, stdout: 'log' } : { status: 1, stderr: `pass ${COLORS} to output it` })) === 'log', 'a log with colors in it is read all the same'],
         [impl.minutesFor(many(12, 600), 3, () => ({ kind: 'db', weight: 1 })) === impl.minutesFor(many(12, 600), 3) * 1.5 && impl.minutesFor(many(2, 600), 3, () => ({ kind: 'plain', weight: Infinity })) === 20, 'two database tests at once, not three, and what needs the machine to itself is counted alone'],
         [impl.tookOfLook(machines('timed'), (id) => logs[id])['node tests/a.mjs'] === 90 && impl.leftIn(logs.timed).left.length === 0 && JSON.stringify(impl.tookIn([{ cmd: 'a', s: 5, ms: 9000 }, { cmd: 'b', s: 5, ms: 9000, timedOut: true }, { cmd: 'c', s: 50, ms: 9000, timedOut: true }, { cmd: 'd', notRun: true }])) === '{"a":9,"b":18}', 'a look says what each check took'],
-        [impl.mixed([1, 2, 3, 4, 5, 6], 3).join() === '1,2,6,3,4,5', 'with room for all, the longest start among the first'],
+        [impl.mixed([1, 2, 3, 4, 5, 6], 3).join() === '6,1,2,5,3,4', 'with room for all, the longest starts first'],
         [p.every((r, i) => !i || p[i - 1].s <= r.s) && p.at(-1).cmd === 'node tests/page.mjs --mutate', 'the quickest first'],
         [cmds.includes('node tests/page.mjs --mutate --still-shows') && !cmds.includes('node tests/small.mjs --mutate --still-shows'), 'a long page proof has its layout-faults twin before it'],
         [parts.flat().length === p.length && new Set(parts.flat()).size === p.length && parts.every((x, i) => x.every((r) => !r.need || SPECIAL[r.need] === i + 1)) && p.filter((r) => r.need).map((r) => `${r.need} ${r.cmd}`).sort().join() === 'node26 node tests/walk.mjs,pg17 node tests/race.mjs', 'every check is on exactly one machine, PostgreSQL 17\'s on machine 1 and Node 26\'s on machine 2'],

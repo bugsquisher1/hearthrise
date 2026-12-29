@@ -114,7 +114,7 @@ export function patchBack(el, ctx, { ret, cur, cards, heroes, first, way }) {
   }
   since = since.filter(Boolean); next = next.filter(Boolean);
   prop(el, 'hidden', !since.length && !next.length);
-  for (const [k, list] of [['since', since], ['next', next]]) {
+  for (const [k, list] of /** @type {[string, any[]][]} */ ([['since', since], ['next', next]])) {
     const box = el.querySelector('.rb-' + k);
     prop(box, 'hidden', !list.length);
     rows(box.querySelector('dl'), list, { key: (f) => f[0] + (f[4] ? ':go' : ''), build: (f) => element(ctx.doc, '<div data-k="' + f[0] + '"><dt></dt><dd>' + (f[4] ? '<button type="button" class="rb-go"></button>' : '<b></b>') + '</dd><dd class="rp-sub"></dd></div>'),

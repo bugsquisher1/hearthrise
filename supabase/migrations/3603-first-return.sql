@@ -41,7 +41,7 @@ create or replace function public.hr_first_hero_make_ready(p_user uuid, p_preset
 returns void language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare
   s jsonb; v_state text; v_msg text;
-  -- what 3020 puts on a first hero's bar (the healer's 50 becomes 70 once the recruits come)
+  -- what 3020 puts on a first hero's bar, and 3592 for Spirit Blades (the healer's 50 becomes 70 once the recruits come)
   c_ability constant jsonb[] := array[
     '{"id":"s1","action":{"type":"ability","id":"crack_plate"},"conditions":[],"join":"and"}',
     '{"id":"s1","action":{"type":"ability","id":"rend","store":"plain_rupture_rune"},"conditions":[],"join":"and"}',
@@ -52,7 +52,8 @@ declare
     '{"id":"s1","action":{"type":"ability","id":"reap"},"conditions":[{"metric":"in_fight","op":"eq","value":true}],"join":"and"}',
     '{"id":"s1","action":{"type":"ability","id":"slow_rot","store":"plain_poison_rune"},"conditions":[],"join":"and"}',
     '{"id":"s1","action":{"type":"ability","id":"flame_strike","store":"plain_fire_rune"},"conditions":[],"join":"and"}',
-    '{"id":"s1","action":{"type":"ability","id":"greater_mend","store":"plain_water_rune"},"conditions":[{"metric":"ally_hp_pct","op":"lt","value":70,"subject":"lowest"}],"join":"and"}']::jsonb[];
+    '{"id":"s1","action":{"type":"ability","id":"greater_mend","store":"plain_water_rune"},"conditions":[{"metric":"ally_hp_pct","op":"lt","value":70,"subject":"lowest"}],"join":"and"}',
+    '{"id":"s1","action":{"type":"ability","id":"there_and_back"},"conditions":[{"metric":"blades_home","op":"gte","value":2}],"join":"and"}']::jsonb[];
   c_supply constant jsonb[] := array[
     '{"id":"s_food","action":{"type":"consume","id":"cooked_shrimp"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":60}],"join":"and"}',
     '{"id":"s_food_store","action":{"type":"consume","id":"salted_shrimp"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":60}],"join":"and"}',
@@ -72,7 +73,7 @@ begin
           values (p_user, 0, 'standing', (s->>'placed')::int, (s->>'level')::int, jsonb_build_object('weapon', s->>'hand', 'why', 'first_hero_ready'));
       end if;
     end if;
-    -- the starter bar alone: every rule on it is one 3020-first-hero-bar.sql wrote, word for word. A rule the player added or changed keeps the bar
+    -- the starter bar alone: every rule on it is one hr_first_hero_bar (3020, 3592) or 3020's supplies wrote, word for word. A rule the player added or changed keeps the bar
     if p_preset = 0 and exists (select 1 from public.player_state p where p.user_id = p_user and p.slot = 0 and p.talent_auto is not false) then
       delete from public.player_action_sets a
        where a.user_id = p_user and a.slot = 0 and a.preset = 0
@@ -146,10 +147,10 @@ do $$
 declare
   v_u uuid; v jsonb; v_s uuid; v_n int; v_cap bigint; v_ms bigint; v_step int; v_bar jsonb;
 begin
-  -- the starter bars this file knows are the ones 3020 writes, all of them
+  -- every starter bar hr_first_hero_bar writes, however many, is one this file knows
   select count(*) into v_n from regexp_matches((select prosrc from pg_proc where oid = 'public.hr_first_hero_bar()'::regprocedure), 'then ''(\{[^'']*\})''', 'g') m
    where position(m[1] in (select prosrc from pg_proc where oid = 'public.hr_first_hero_make_ready(uuid, int)'::regprocedure)) > 0;
-  if v_n <> 9 or (select count(*) from regexp_matches((select prosrc from pg_proc where oid = 'public.hr_first_hero_bar()'::regprocedure), 'when ''practice_', 'g')) <> 9 then
+  if v_n < 9 or v_n <> (select count(*) from regexp_matches((select prosrc from pg_proc where oid = 'public.hr_first_hero_bar()'::regprocedure), 'when ''practice_', 'g')) then
     raise exception 'VERIFY: this file knows % of the starter bars', v_n; end if;
   begin
     for v_step in 1..6 loop   -- 1 a hero left to itself; 2 one whose player made a bar and turned Auto-Allocate off; 3 both switches off; 4 as 1, its first Sewer hunt left on past Level 9; 5 a bar of the player's own with one ability; 6 the starter bar with its food rule changed

@@ -237,6 +237,8 @@ export function endedLineOf(list, heroOf) {
   const fellOf = (a) => runFallWords(huntOf(heroOf(a)).huntId);
   const dead = died.filter((a) => !fellOf(a));
   if (died.length && !dead.length) return (!shared || hunts.length === 1 ? died.map(named).join(', ') + ': ' : '') + fellOf(died[0]).own;
+  /* a new account's first night in town: its last hunt ended by design before the page was shut, and said nothing of why the night earned nothing */
+  if (shared && !fresh.length && states[0] === 'outgrown') return t(hunts.length === 1 ? 'away.lead_town_one' : 'away.lead_town_party', { name: named(hunts[0]) });
   if (shared && dead.length === died.length) return saidOf(hunts, states[0], heroOf);
   const names = dead.map(named).join(', ');
   const out = dead.length ? [t(states.includes('hunting') ? 'away.lead_died_rest' : 'away.lead_died_one', { name: names })] : [];

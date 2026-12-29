@@ -22,6 +22,7 @@ export const SHELL_TEXT = Object.freeze({
   to: '{skill} {from} to {to}',
   /* what waits for a press, on the hover of its ! (src/shell/ready-marks.js) */
   ready_keys: { one: '{count} Hearth Chest Key to Use', other: '{count} Hearth Chest Keys to Use' },
+  ready_quests: { one: '{count} Quest Reward to Claim', other: '{count} Quest Rewards to Claim' },
   ready_boss: 'World Boss Rewards to Claim',
   ready_clan: 'Clan Boss Reward to Collect',
   ready_pieces: { one: '{count} Outfit Piece to Claim', other: '{count} Outfit Pieces to Claim' },
@@ -118,6 +119,10 @@ export const SHELL_TEXT = Object.freeze({
   windows: 'Windows',
   dont_pick_up: 'Don\'t Pick Up',
   key_locked: 'Unlocks at Level {level}',
+  key_steps: 'Opens During the Tutorial',
+  key_skip: 'Skip Tutorial opens every window.',
+  key_quest: 'Unlocked by Quest: {quest}',
+  key_every: 'Turn on "Show every window" in Settings to unlock all windows at once.',
   sell_kit_from_inventory: 'Sell starting kit items from the Inventory',
   shop_wont_buy_this: 'The Shop does not buy this item',
   dispatch_loot_works_in_town: 'Loot rules can be applied only in town',

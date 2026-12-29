@@ -1,6 +1,7 @@
 // src/data/text/pl-PL/shell.js — src/data/text/shell.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const SHELL = {
   ready_keys: '{count} [klucz|klucze|kluczy] do Skrzyni Paleniska',
+  ready_quests: '{count} [nagroda|nagrody|nagród] za misje do odebrania',
   ready_boss: 'Nagrody za bossa świata do odebrania',
   ready_clan: 'Nagroda za bossa klanu do odebrania',
   ready_pieces: '{count} [część|części|części] stroju do odebrania',
@@ -119,6 +120,10 @@ export const SHELL = {
   windows: 'Okna',
   dont_pick_up: 'Nie podnoś',
   key_locked: 'Odblokuje się na Poziomie {level}',
+  key_steps: 'Otworzy się podczas samouczka',
+  key_skip: '„Pomiń samouczek” otwiera wszystkie okna.',
+  key_quest: 'Odblokowuje misja: {quest}',
+  key_every: 'Opcja „Pokaż wszystkie okna” w Ustawieniach odblokowuje wszystkie od razu.',
   sell_kit_from_inventory: 'Sprzedaj sprzęt startowy z Ekwipunku',
   dispatch_loot_works_in_town: 'Zasady łupów można zastosować tylko w mieście',
   loading_bag: 'Wczytywanie torby…',

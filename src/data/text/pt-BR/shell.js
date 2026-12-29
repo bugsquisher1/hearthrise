@@ -1,6 +1,7 @@
 // src/data/text/pt-BR/shell.js — src/data/text/shell.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const SHELL = {
   ready_keys: { one: '{count} Chave do Baú da Fogueira para Usar', other: '{count} Chaves do Baú da Fogueira para Usar' },
+  ready_quests: { one: '{count} Recompensa de Missão a Receber', other: '{count} Recompensas de Missão a Receber' },
   ready_boss: 'Recompensas do Chefe Mundial a Receber',
   ready_clan: 'Recompensa do Chefe do Clã a Receber',
   ready_pieces: { one: '{count} Peça de Traje a Receber', other: '{count} Peças de Traje a Receber' },
@@ -119,6 +120,10 @@ export const SHELL = {
   windows: 'Janelas',
   dont_pick_up: 'Não Pegar',
   key_locked: 'Desbloqueia no Nível {level}',
+  key_steps: 'Abre Durante o Tutorial',
+  key_skip: 'Pular Tutorial abre todas as janelas.',
+  key_quest: 'Desbloqueio: Missão {quest}',
+  key_every: 'A opção "Mostrar todas as janelas", nas Configurações, desbloqueia todas de uma vez.',
   sell_kit_from_inventory: 'Venda os itens do kit inicial pelo Inventário',
   dispatch_loot_works_in_town: 'As regras de espólios só podem ser aplicadas na cidade',
   loading_bag: 'Carregando a bolsa…',

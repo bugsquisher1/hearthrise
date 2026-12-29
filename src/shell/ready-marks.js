@@ -22,6 +22,8 @@ import { offersNow } from '../session/offer-view.js';
 import { CROPS } from '../data/gathering.js';
 import { offersOf } from './market-news.js';
 import { outHunting } from './training-words.js';
+import { questsOf } from '../session/quest-sections.js';
+import { claimHere } from './quest-door.js';
 import { waitingUltimate } from './ultimate-waiting.js';
 import { t } from '../render/player-text.js';
 
@@ -61,6 +63,9 @@ function cropsOf(heroes) {
   return { n: ready.length, item: ready.length && CROPS[ready[0].crop] ? CROPS[ready[0].crop].prod : null };
 }
 
+/* a finished quest; during First Steps the card itself holds the Claim */
+const questsOwed = (cs) => { const q = questsOf(cs); return { n: q && !q.step ? q.open.filter(claimHere).length : 0 }; };
+
 /* kind -> its window, and `own`: a hero's own, read for each (the hero on screen first) */
 const KINDS = Object.freeze([
   { id: 'crops', win: 'farm', all: cropsOf },
@@ -70,11 +75,12 @@ const KINDS = Object.freeze([
   { id: 'pieces', win: 'character', tab: 'faction', own: piecesOf },
   { id: 'titles', win: 'character', tab: 'titles', own: freeTitlesOf },
   { id: 'ultimate', win: 'talents', own: (cs) => ({ n: waitingUltimate(cs) ? 1 : 0 }) },
+  { id: 'quests', win: 'quests', apart: true, all: (heroes) => questsOwed(heroes[0]) },
   { id: 'offers', win: 'market', tab: 'offers', social: (account) => { const v = offersOf(offersNow(account)); return v ? v.forYouTotal : 0; } },
   { id: 'friends', win: 'friends', social: (account) => (account.social && account.social.friends ? account.social.friends.incoming().length : 0) },
 ]);
-/** The kinds the Tasks list holds: a thing to take. What another player asks stands on its own window's way alone. */
-export const TAKEN = Object.freeze(KINDS.filter((k) => !k.social).map((k) => k.id));
+/** The kinds the Tasks list holds under Ready Now: a thing to take (`apart`: it has its own part of the list). What another player asks stands on its own window's way alone. */
+export const TAKEN = Object.freeze(KINDS.filter((k) => !k.social && !k.apart).map((k) => k.id));
 
 export function readyOf(ctx) {
   const on = ctx.character, peers = ctx.peers ? ctx.peers() : [on];

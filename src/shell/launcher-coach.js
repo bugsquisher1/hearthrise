@@ -38,9 +38,10 @@ import { keylessOn, coachWords } from './key-words.js';
 import { pathShows } from '../session/path-sections.js';
 import { outfitFact } from './coach-outfit.js';
 import { cardNow } from './coach-card.js';
-import { inMiddle, pagedCard, stepFoot, turnPage } from './coach-pages.js';
+import { inMiddle, offBtn, pagedCard, stepFoot, turnPage } from './coach-pages.js';
 import { phoneCard } from './phone-steps.js';
 import { startTutorial } from './coach-start.js';
+import { actQuest, lessonsPut, questCoach, questFootHtml } from './quest-door.js';
 import { replayCard, replayPress } from './coach-replay.js';
 import { noteLesson, tripLesson } from './coach-trips.js';
 import { restsNow, readMs, firstHourOf, firstTownOf, pastRested, visitOf, quietKey, quietOn, pacedBehind } from './coach-rest.js';
@@ -234,9 +235,7 @@ function noteCard(cs, from, to) {
   if (ORDER.has(to.id)) trackOnce('tutorial_card', { slot, card: to.id, state: 'shown' }, slot + ':' + to.id + ':shown');
 }
 
-/** The card the coach shows now: the server's (pointerCardOf, with the shell's facts), or one still being read (above). */
-/** The summary's Next press for a held step (heldStep): its ACTION ("Next: Equip upgrades"), never what happened ("Next: Better gear
-    found", QA pass 9): src/data/hunt-tutorial.js nextActionOf. '' with no step. */
+/** The summary's Next press for a held step (heldStep): its ACTION ("Next: Equip upgrades"), never what happened (src/data/hunt-tutorial.js nextActionOf). '' with none. */
 export const nextPressWords = (card) => (card ? t('summary.coach_next', { action: nextActionOf(card) }) : '');
 
 /** The held card when it is a STEP to take (the summary's Next press), null for a tip: a knowledge card only teaches, and
@@ -246,15 +245,17 @@ export function heldStep(ctx) {
   return c && c.done && !c.knowledge ? c : null;
 }
 
-export const heldCard = (ctx) => { const again = replayCard(ctx); if (again) return again; const c = serverCard(ctx), hud = c && ironHud(ctx.doc); return pagedCard(ctx, hud ? hud.stepCard(ctx, c) : phoneCard(ctx, c)); };   // ?ui=iron: as it stands over the windows open (./iron-steps.js)
+/* The card the coach shows now, where it stands over the windows open: ?ui=iron ./iron-steps.js, else ./phone-steps.js, after its pages */
+const standNow = (ctx, c) => { const hud = c && ironHud(ctx.doc); return pagedCard(ctx, hud ? hud.stepCard(ctx, c) : phoneCard(ctx, c)); };
+export const heldCard = (ctx) => replayCard(ctx) || questCoach(ctx, { tips: tipsOn(ctx), stand: standNow, usual: serverCard });   // a new account's quest first (./quest-door.js)
 /** Does the phone's report leave the next step to that tip? */
 export const homeFirst = (ctx) => { const c = ironHud(ctx.doc) ? null : heldCard(ctx); return !!c && c.win === 'hunt-summary' && c.id !== 'go_below'; };
 function serverCard(ctx) {
   const cs = ctx.character;
   /* tips off: nothing shown and nothing rung (the server's chain still moves on its own facts) */
-  if (cs && !tipsOn(ctx)) { HELD.delete(cs); const must = cardNow(ctx, cs, coachFactsOf(cs, ctx.account || null)); return must && must.start ? must : null; }   // but the tutorial's own button
+  if (cs && !tipsOn(ctx)) { HELD.delete(cs); const must = cardNow(ctx, cs, coachFactsOf(cs, ctx.account || null)); return must && must.start ? { ...must, aside: true } : null; }   // but the tutorial's own button, at the side with its dash
   /* a card hidden with Got it is never the pointer's, nor HELD for its reading time: a press always acts ("Fights on its own" ignored Got it, 2026-11-20) */
-  const sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined;
+  let sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined; const put = cs && lessonsPut(cs); if (put) sh = { ...sh, hid: new Set([...(sh.hid || []), ...put]) };
   const without = (past) => pointerCardOf(cs, { ...sh, hid: new Set([...((sh && sh.hid) || []), ...past]) }), card = pastRested(ctx, cardNow(ctx, cs, sh), without);
   if (card && quietOn(cs, card)) { HELD.delete(cs); return pacedBehind(cs, card, without); }
   const now = typeof ctx.now === 'function' ? ctx.now() : null;
@@ -297,9 +298,9 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
      the chain's progress stays the server's). Don't show tips turns the player's switch off (src/data/tips.js). Both are
      offered only where this client can record the press, so neither is ever a button that does nothing. */
   /* (a `door` card, one beside the press it asks for, has no foot) */
-  const foot = card.page || (card.start && (!inWin || card.startIn)) ? stepFoot(card) : card.door || (card.stays && !card.shuts) ? ''
-    : coachReadOf(cs) ? '<span class="hs-coach-foot"><button type="button" class="hs-coach-off" data-hs-act="coach-off">' + esc(t('coach.no_tips'))
-    + '</button><button type="button" class="hs-coach-got" ' + (card.shuts ? 'data-hs-close="' + card.shuts + '">' + esc(t('coach.close')) : 'data-hs-act="coach-got">' + esc(card.got || t('coach.got_it'))) + '</button></span>' : '';
+  const foot = card.quest && !card.page && !card.shuts ? questFootHtml(card) : card.page || (card.start && (!inWin || card.startIn)) ? stepFoot(card) : card.door || (card.stays && !card.shuts) ? ''
+    : coachReadOf(cs) ? '<span class="hs-coach-foot">' + offBtn(card)
+    + '<button type="button" class="hs-coach-got" ' + (card.shuts ? 'data-hs-close="' + card.shuts + '">' + esc(t('coach.close')) : 'data-hs-act="coach-got">' + esc(card.got || t('coach.got_it'))) + '</button></span>' : '';
   /* WHAT NEXT IS ONE GOAL: the others stay one press away, under More, and shut again with each new goal. */
   const also = Array.isArray(card.also) && card.also.length ? card.also : null;
   const open = !!also && ALSO_OPEN.get(cs) === card.id;
@@ -394,6 +395,7 @@ function sameCardWords(have, html) {
  *  Close records the read of a card a read finishes; any other card it only folds. True when handled. */
 export function actCoach(ctx, el, action, ev) {
   if (actTimeOffer(ctx, el, action, ev, (id) => markCoachRead(ctx.character, { id }))) return true;
+  if (actQuest(ctx, action, ev)) return true;
   if (action === 'coach-start') { if (ev.type === 'click') startTutorial(ctx, heldCard(ctx), el); return true; }
   if (action !== 'coach-min' && action !== 'coach-open' && action !== 'coach-got' && action !== 'coach-close' && action !== 'coach-more' && action !== 'coach-off') return false;
   if (ev.type !== 'click') return true;
@@ -574,7 +576,7 @@ export function ringCoach(ctx, card, roots) {
      first night's hunt at 30 minutes on a ring that said nothing): only a card on screen, open or folded to its tab, rings its control. Off
      screen, only a control inside an OPEN window still rings: the return's own step rows on the hunt summary, which say the step themselves */
   const all = offerOwnsCoach(ctx) ? [] : ringPlan(card, { open: (id) => ctx.wm.isOpen(id), configuring: bar.configuring, edited: bar.edited, cond0: bar.cond0, tests: bar.tests, weight: tl ? !!tl.weight : null });
-  const plan = !all.length || (card && card.door) || coachOnScreen(roots, card) || phoneLook(ctx.doc) ? all : all.filter((q) => { const m = /^\[data-hs-win="([a-z0-9-]+)"\]/.exec(q); return !!m && ctx.wm.isOpen(m[1]); });
+  const plan = !all.length || (card && (card.door || card.quest)) || coachOnScreen(roots, card) || phoneLook(ctx.doc) ? all : all.filter((q) => { const m = /^\[data-hs-win="([a-z0-9-]+)"\]/.exec(q); return !!m && ctx.wm.isOpen(m[1]); });
   let target = null;
   for (const q of plan) {
     for (const r of roots) { const el = r.querySelector(q), at = el && (shown(el) ? el : phoneStand(ctx.doc, el)); if (at) { target = at; break; } }

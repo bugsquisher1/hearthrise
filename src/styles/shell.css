@@ -259,6 +259,14 @@
 .hs-coach-off { min-height: 28px; padding: 0; border: 0; background: none; color: var(--ink-3); font-family: var(--f-label); font-size: var(--t-micro); text-decoration: underline; cursor: pointer; pointer-events: auto; }
 .hs-coach-off:hover { color: var(--ink); }
 .hs-coach-off:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 2px; }
+/* A quest's reward (quest-card.js): its items in a row under the words, each with its count and its name. */
+.hs-quest-pays { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.hs-quest-pays > i { font-style: normal; font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-3); flex-basis: 100%; }
+.hs-quest-step { font-size: var(--t-micro); color: var(--ink-3); }
+.hs-coach-foot:has(> .hs-quest-step) { flex-wrap: wrap; }
+.hs-quest-pay { display: inline-flex; align-items: center; gap: 4px; }
+.hs-quest-pay .hh-icon { width: 32px; height: 32px; image-rendering: pixelated; }
+.hs-quest-pay > b { font-variant-numeric: lining-nums tabular-nums; color: var(--gold-2); }
 /* The block rule's one offer (time-offer-card.js): no fold, its facts one to a line under the words, its answers left, Not now quiet at the right. */
 .hs-pointer.is-offer:not(.is-min) { padding-right: 12px; }
 /* ITS THREE ANSWERS ON ONE LINE (lane/roads-polish 2026-11-26: at the tips' 260 px Not now wrapped to a line of its own): the offer is a
@@ -315,7 +323,7 @@
 :root[data-ui="iron"] .hs-launch[data-idle-ring] { outline-color: var(--k-ember-3); outline-offset: 3px; animation-name: hs-coach-beat; }
 :root .hs-launchers .hs-launch.hs-launch[data-idle-ring]::before { display: none; }   /* its name gives way to the words */
 .hs-idle-word {
-  position: absolute; z-index: 11; top: calc(100% + 6px); right: 0; padding: 3px 8px; white-space: pre; pointer-events: none;
+  position: absolute; z-index: 11; top: calc(100% + 6px); right: 0; padding: 3px 8px; white-space: pre;
   font: 700 var(--t-micro) var(--f-ui); color: var(--ink); background: var(--bg-2); border: 1px solid var(--steel-btn);
 }
 :root[data-ui="iron"] .hs-idle-word { top: auto; bottom: calc(100% + 12px + var(--dock-up, 0px)); right: calc(-1 * var(--dock-over, 0px)); font-size: var(--t-small); color: var(--m-bone-1); background: var(--k-body); border-color: var(--k-bronze-d); }
@@ -787,6 +795,11 @@
   .hs-pointer.is-offer:not(.is-min) > .hs-coach-price { grid-area: 2 / 1 / 3 / -1; margin: 0; padding-right: 14px; color: var(--ink-2); }
   :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer.is-offer:not(.is-min):has(> .hs-coach-price) > .hs-coach-text { grid-area: 3 / 1 / 4 / -1; align-self: stretch; }
   :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer.is-offer:not(.is-min):has(> .hs-coach-price) > .hs-coach-foot { grid-area: 4 / 1 / 5 / 3; }
+  /* a quest's reward has a row of its own between its words and its foot */
+  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-quest-pays) > .hs-quest-pays { grid-area: 3 / 1 / 4 / -1; margin: 2px 12px 0 0; padding: 2px 0 0; gap: 0 10px; }
+  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-quest-pays) > .hs-quest-pays > i { flex-basis: auto; }
+  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-quest-pays) > .hs-coach-foot { grid-area: 4 / 1 / 5 / 3; }
+  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-quest-pays) > .hs-coach-min { grid-area: 4 / 3; }
   /* Half a line, not a whole one: the cap shows n and a half lines, so a card one half-line over had its tip under a 1lh cover (PH-27, 922x423). */
   .hs-pointer:not(.is-min) > .hs-coach-text::after { content: ''; display: block; height: .5lh; margin: -.5lh -14px 0 0; background: var(--bg-2); }
   /* A line of room is all a card has to spare: a wide fallback font takes Alegreya's size, so its words end where they do in Alegreya. */
@@ -802,7 +815,7 @@
   /* What next's other goals on a phone: a press away, scrolled inside the card's room (QA 2026-11-04: the one goal had no More). */
   .hs-coach-also { max-height: 96px; overflow-y: auto; }
   .hs-win-coach > .hs-pointer { margin: 6px 10px 0; }
-  .hs-win-coach > .hs-pointer:not(.is-min) > .hs-coach-text { max-height: calc(round(down, 100vh / 3 - 100px - var(--coach-foot), 1lh) + .5lh); }
+  .hs-win-coach > .hs-pointer:not(.is-min) > .hs-coach-text { max-height: max(2lh, calc(round(down, 100vh / 3 - 100px - var(--coach-foot), 1lh) + .5lh)); }
   .hs-win:not(.is-modal) > .hs-win-coach > .hs-pointer { position: absolute; margin: 0; top: 10px; left: calc(min(400px, 48vw) + 5px - 100vw); }
   .hs-win:not(.is-modal) > .hs-win-coach > .hs-pointer:not(.is-min) { width: min(340px, calc(50vw - 56px)); max-height: calc(100vh - 200px); }
   .hs-win:not(.is-modal) > .hs-win-coach > .hs-pointer:not(.is-min) > .hs-coach-text { max-height: calc(round(down, 100vh - 256px - var(--coach-foot) - .5lh, 1lh) + .5lh); }
@@ -960,3 +973,11 @@ html:not([data-ui]) .dr-bar > .hh-tool[aria-pressed="true"] { border-color: var(
 :root[data-ui="iron"] .hb-plaque .hh-seg:hover:not(:disabled) { color: var(--m-bone-1); background: var(--m-raised); }
 :root[data-ui="iron"] .hb-plaque:not(.hi-controls) .hh-seg[aria-pressed="true"], :root[data-ui="iron"] .hb-plaque:not(.hi-controls) .hh-seg[aria-pressed="true"]:hover:not(:disabled) { color: var(--m-bone-1); background: var(--m-raised);
   box-shadow: inset 0 calc(-2 * var(--m-ap)) 0 var(--m-bronze-2); }
+
+/* A new account's screen grows with First Steps on a phone too (src/shell/first-screen.js; on a computer iron-hud.css has the rules). What a card rings is always shown. */
+:root:not([data-ui="iron"])[data-later~="slots"] .hs-widget.is-action-bar .hb-slot.is-empty:not([data-coach-ring]),
+:root:not([data-ui="iron"])[data-later~="tools"] .hs-widget.is-action-bar :is(.hb-slot.is-empty:not(.is-next), .hb-page):not([data-coach-ring]),
+:root:not([data-ui="iron"])[data-later~="tools"] .hb-plaque:not(:has([data-coach-ring])) { visibility: hidden; }
+:root:not([data-ui="iron"])[data-later~="tools"] :is(.hs-widget.is-events, .char-strip-tools, .hb-stam-buy, .hs-launch[data-hs-open="wiki"]:not([data-coach-ring])),
+:root:not([data-ui="iron"])[data-later~="dock"] .hs-launch:is([data-hs-open="hunts"], [data-hs-open="inventory"], [data-hs-open="character"], [data-hs-group="social"]):not([data-coach-ring]),
+:root:not([data-ui="iron"])[data-later~="home"] .world-scene[data-world-choice="home"]:not(.active) { display: none; }

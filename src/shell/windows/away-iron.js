@@ -88,7 +88,7 @@ export function heroesFor(ctx, list) {
     const h = huntOf(cs), st = staminaOf(cs);
     return { name: nameOf(cs) || (p && p.name) || '', ms: st ? st.shownMs : null,
       busy: h && !h.ended ? 'hunt' : openJobOf(cs) ? 'work' : '', training: !!(h && trainingOf(h.huntId)),
-      short: !!(p && Array.isArray(p.short) && p.short.length), hunt: p && p.state === 'go' ? p.hunt : (h && !(h.ended && runRulesOf(h.huntId)) && h.huntId) || null };   // a climb that is over is no hunting ground to go back to
+      short: !!(p && Array.isArray(p.short) && p.short.length), hunt: p && p.state === 'go' ? p.hunt : (h && !(h.ended && runRulesOf(h.huntId)) && h.huntId !== 'mill_cellar' && h.huntId) || null };   // a climb that is over is no hunting ground to go back to
   }).filter(Boolean);
 }
 

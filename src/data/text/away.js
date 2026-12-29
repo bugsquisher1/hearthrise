@@ -69,6 +69,8 @@ export const AWAY_TEXT = Object.freeze({
   lead_bag_full_party: 'Your party returned to town. Bags and Storage full.',
   lead_outgrown_one: '{name} outgrew the hunting ground.',
   lead_outgrown_party: 'Your party outgrew the hunting ground.',
+  lead_town_one: '{name} stayed in town. Hunts continue with the game closed.',
+  lead_town_party: 'Your party stayed in town. Hunts continue with the game closed.',
   lead_event_over_one: 'The event ended.',
   lead_event_over_party: 'The event ended.',
   boss_points: 'Event Points: {n}.',

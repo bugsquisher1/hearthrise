@@ -35,6 +35,7 @@ export const SHELL_WINDOWS = {
   'Bestiary': 'Bestiário',
   'Hunt Preparation': 'Preparação da Caçada',
   'Patch Notes': 'Notas de Atualização',
+  'Quests': 'Missões',
   'Share Plan': 'Compartilhar Plano',
   'Report Player': 'Denunciar Jogador',
   'Cache': 'Baú',

@@ -305,7 +305,7 @@ function patchEntry(li, h, st) {
   patchPocket(li.querySelector('.ht-pocket'), offer && offer.pick, st);
   patchFace(li, h.monster, st);
   const next = !h.done ? '' : cappedOf(tally) ? t('tally.done_tomorrow') : h.wait === 'bag_full' ? t('tally.done_bag') : st.hunting ? t('tally.done_hunting') : t('tally.done_town');
-  text(li.querySelector('.ht-get'), [next, [getWords(offer, st.sharedHeld), partyWords(offer && partyPayOf(h.task, offer.gold, st.tallies))].filter(Boolean).join('. ')].filter(Boolean).join(' '));
+  text(li.querySelector('.ht-get'), [next, [getWords(offer, st.sharedHeld), partyWords(offer && partyPayOf(h.task, offer.gold, st.tallies)), offer && offer.pick && offer.pick.kind === 'piece' ? t('tally.get_swap') : ''].filter(Boolean).join('. ')].filter(Boolean).join(' '));
   const here = st.hunting && countsIn(h, st.huntId);
   patchParts(li.querySelector('.ht-where'), here ? [t('tally.counting_here', { ground: huntName(st.huntId) })] : st.hunting ? [groundLink(h.hunt), SEP_PART, t('tally.not_here')] : [groundLink(h.hunt)]);
   const keep = li.querySelector('[data-hs-act="keep"]');
@@ -332,6 +332,7 @@ function patchRow(li, r, st, folded = false) {
   text(li.querySelector('.ht-pay b'), all ? t('tally.pay_each', { gold: gold(r.gold) }) : gold(r.gold));
   text(li.querySelector('.ht-pay-party'), all ? t('tally.pay_party', { gold: gold(all.gold) }) : '');
   text(li.querySelector('.ht-pay-name'), pick ? pieceName(pick) : '');
+  attr(li.querySelector('.ht-pay-name'), 'title', pick && pick.kind === 'piece' ? t('tally.get_swap') : null);
   const cache = li.querySelector('.ht-pay-cache');
   text(cache, r.cache ? itemName(r.cache) : '');
   attr(cache, 'title', r.cache ? t('tally.cache_why') : null);

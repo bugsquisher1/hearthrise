@@ -1673,6 +1673,9 @@
    "hr_presence_view(p_user uuid, p_slot integer)",
    "hr_press_decided(p_user uuid, p_slot integer, p_idem uuid, p_intent text)",
    "hr_progress_prune(p_older interval)",
+   "hr_pup_moved()",
+   "hr_pup_of(p_user uuid)",
+   "hr_pup_view(p_user uuid, p_slot integer)",
    "hr_purse_lock(p_user uuid)",
    "hr_purse_move(p_user uuid, p_gold bigint, p_floor bigint)",
    "hr_purse_of(p_user uuid)",
@@ -3121,6 +3124,7 @@
   "triggers": [
    "account_bank :: hr_bank_row_chest",
    "account_contact :: hr_bot_pick_moved",
+   "account_daily_rewards :: account_daily_rewards_pup",
    "account_farm_plots :: hr_farm_plot_terms",
    "account_gold_given :: hr_gm_wall",
    "account_kits :: hr_first_hero_supplies",

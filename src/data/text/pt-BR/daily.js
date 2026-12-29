@@ -7,4 +7,10 @@ export const DAILY = {
   claimed: 'Recebido',
   next: 'Próxima Recompensa',
   storage: 'Vai para o Depósito durante uma caçada',
+  pup_1: 'Filhote de Lobo',
+  pup_2: 'Lobo Jovem',
+  pup_3: 'Lobo da Fogueira',
+  pup_claimed: 'Recompensas Recebidas',
+  pup_next: 'Próximo Tamanho',
+  pup_follows: 'Segue o último herói que recebeu a recompensa',
 };

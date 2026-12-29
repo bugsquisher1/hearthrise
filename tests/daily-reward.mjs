@@ -9,12 +9,13 @@
 //   DR-4  one press is one intent that names the reward it saw; a refusal comes back as one, and a bad number or pick never leaves the page
 //   DR-5  Ready Now lists it while one waits: never claimed, never without the section, never during First Steps
 //   DR-6  drawn in English, Portuguese and Polish on a computer, a small laptop and a phone: every word whole, inside the window, 12 px or more; the press waits for a
-//         choice and sends that choice; the fire takes the choice's flame; claimed, the reward paid stands in the fire with the time to the next, its day burnt in
+//         choice and sends that choice; the fire takes the choice's flame; claimed, the reward paid stands in the fire with the time to the next, its day burnt in; the wolf pup by the
+//         fire with the rewards it has grown by, and at the hero's heels in town (tests/wolf-pup.mjs holds how it walks)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-70 | The Premium daily reward - its list, its claim and its window
 // ci-run: node tests/daily-reward.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/daily-reward.mjs --mutate
-// mutant-anchors: src/data/daily-rewards.js src/session/daily-reward.js src/shell/ready-marks.js src/shell/windows/daily.js src/shell/windows/town-iron/havora-scene.js src/styles/daily.css
+// mutant-anchors: src/data/daily-rewards.js src/session/daily-reward.js src/shell/ready-marks.js src/shell/windows/daily.js src/shell/windows/town-iron/havora-scene.js src/styles/daily.css src/world/world-boot.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
@@ -80,9 +81,9 @@ async function pure(base = ROOT) {
 }
 
 const LANGS = {
-  en: { light: 'Light the Fire', next: 'Next Reward', day: 'Day 7' },
-  'pt-BR': { light: 'Acender o Fogo', next: 'Próxima Recompensa', day: 'Dia 7' },
-  'pl-PL': { light: 'Rozpal ogień', next: 'Następna nagroda', day: 'Dzień 7' },
+  en: { light: 'Light the Fire', next: 'Next Reward', day: 'Day 7', pup: 'Wolf Pup' },
+  'pt-BR': { light: 'Acender o Fogo', next: 'Próxima Recompensa', day: 'Dia 7', pup: 'Filhote de Lobo' },
+  'pl-PL': { light: 'Rozpal ogień', next: 'Następna nagroda', day: 'Dzień 7', pup: 'Wilcze Szczenię' },
 };
 const read = (page) => page.evaluate((w) => {
   const root = document.querySelector(w + '.dr'), win = document.querySelector(w.trim()).getBoundingClientRect(), range = document.createRange(), q = (s) => root.querySelector(s), plain = (x) => (x || '').replace(/[\s\u00a0]+/g, ' ').trim();
@@ -106,7 +107,7 @@ async function openDaily(page, phone) {
 async function drawnRule({ fails, open, shot }) {
   for (const [lang, width, height] of [['en', 1440, 900], ['pt-BR', 1366, 641], ['pl-PL', 1366, 641], ['pt-BR', 844, 390], ['pl-PL', 390, 844]]) {
     const W = LANGS[lang], phone = width < 900, at = 'DR-6 ' + lang + ' ' + width + 'x' + height;
-    const o = await open({ viewport: { width, height }, touch: phone, oneHero: true, shippedFonts: true, mutateEnv: (e) => { delete e.hunt; delete e.hunt_analyzer; e.daily = section({ n: 2 }); },
+    const o = await open({ viewport: { width, height }, touch: phone, oneHero: true, shippedFonts: true, mutateEnv: (e) => { delete e.hunt; delete e.hunt_analyzer; e.state = { ...e.state, active_kind: 'idle', active_id: null }; e.daily = section({ n: 2 }); e.pup = { slot: 0, stage: 1 }; },
       before: (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (matchMedia('(pointer: coarse)').matches) localStorage.setItem('hr-phone-look', 'new'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang) });
     const s = o.s;
     s.answer = { hr_daily_claim: (body) => {
@@ -117,10 +118,11 @@ async function drawnRule({ fails, open, shot }) {
     if (!o.up || !(await openDaily(o.page, phone)) || !(await wait(o.page, (q) => !!document.querySelector(q), WIN + '.dr-day', 12000))) { fails.push(at + ' never opened: ' + o.errors.slice(0, 2).join(' | ')); await o.ctx.close(); continue; }
     const words = (r, list) => { for (const x of list) if (!r.text.toLowerCase().includes(x.toLowerCase())) fails.push(at + ' leaves out ' + x + ': ' + r.text.slice(0, 200)); if (r.cut.length || r.small.length) fails.push(at + ' cuts or shrinks ' + [...r.cut, ...r.small].join(' | ')); };
     let r = await read(o.page);
-    words(r, [W.light, W.day]);
+    words(r, [W.light, W.day, W.pup, '1 / 14']);
     if (r.days !== 7 || r.now !== '2' || r.taken !== 1 || r.picks !== 3 || r.won) fails.push(at + ' shows ' + JSON.stringify([r.days, r.now, r.taken, r.picks, r.won]));
     if (!r.off || r.fire) fails.push(at + ' lights the fire for a reward nobody chose');
-    if (!(await wait(o.page, (q) => document.querySelectorAll(q).length > 1, WIN + '.dr-fire canvas', 8000))) fails.push(at + ' draws no fire');
+    if (!(await wait(o.page, (q) => document.querySelectorAll(q).length > 2, WIN + '.dr-fire canvas', 8000))) fails.push(at + ' draws no fire with the pup by it');
+    if (lang === 'en' && !(await wait(o.page, () => { const w = window.__world && window.__world.stats().walk; return !!w && w.units.some((u) => u.id === 'pup_1'); }, null, 8000))) fails.push(at + ' has no pup beside the hero in town');
     await o.page.click(WIN + '[data-pick="marsh"]');
     if (!(await wait(o.page, (q) => !document.querySelector(q).disabled, WIN + '[data-hs-act="daily-claim"]', 5000))) { fails.push(at + ' never lets a chosen reward be claimed'); await o.ctx.close(); continue; }
     if ((await read(o.page)).fire !== 'marsh') fails.push(at + ' burns another flame than the one chosen');
@@ -130,9 +132,9 @@ async function drawnRule({ fails, open, shot }) {
     const asked = sent(s, 'hr_daily_claim').map((c) => c.body.p_n + ' ' + c.body.p_pick).join();
     if (asked !== '2 marsh') fails.push(at + ' sent ' + asked);
     r = await read(o.page);
-    words(r, [W.next]);
+    words(r, [W.next, W.pup, '2 / 14']);
     if (r.go || r.picks || r.taken !== 2 || r.now || !/^10 /.test(r.won) || r.fire !== 'marsh') fails.push(at + ' after the claim reads ' + JSON.stringify([r.go, r.picks, r.taken, r.now, r.won, r.fire]));
-    if (!(await wait(o.page, (q) => document.querySelectorAll(q).length > 3, WIN + '.dr-fire canvas', 3000))) fails.push(at + ' never flares');
+    if (!(await wait(o.page, (q) => document.querySelectorAll(q).length > 4, WIN + '.dr-fire canvas', 3000))) fails.push(at + ' never flares');
     await shot(o.page, 'daily-' + lang + '-' + width + '-claimed');
     if (o.errors.length) fails.push(at + ' console errors: ' + o.errors.slice(0, 2).join(' | '));
     await o.ctx.close();
@@ -156,6 +158,9 @@ const MUTANTS = [
   ['DR-6 the fire keeps its color', PAGE, 'won ? won.pick : SC.pick || null', 'null'],
   ['DR-6 nothing rises from the fire', PAGE, 'd.ready ? null : d.last', 'null'],
   ['DR-6 the fire never flares', 'src/shell/windows/town-iron/havora-scene.js', 'if (near && flare)', 'if (false)'],
+  ['DR-6 no pup by the fire', PAGE, 'if (size) drawPup(', 'if (false) drawPup('],
+  ['DR-6 the pup counts tomorrow\'s reward', PAGE, 'pupHtml(size, d.n - 1)', 'pupHtml(size, d.n)'],
+  ['DR-6 no pup in town', 'src/world/world-boot.js', 'f.hero.pup = heroPup(character);', ''],
   ['DR-6 a long language runs out of the window', 'src/styles/daily.css', '.dr-pick { --fl: var(--k-title); display: grid;', '.dr-pick { --fl: var(--k-title); display: grid; white-space: nowrap; width: 330px;'],
   ['DR-6 the numbers shrink', 'src/styles/daily.css', 'font: 600 var(--t-small)/1 var(--f-ui); color: var(--k-count); }', 'font: 600 10px/1 var(--f-ui); color: var(--k-count); }'],
 ];

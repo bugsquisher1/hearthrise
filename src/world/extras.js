@@ -19,6 +19,7 @@ export { createTownTrips, createTripFeet } from './town-trips.js';
 export { createAtWork, createStance } from './at-work.js';
 export { createBareHands } from './render/bare-hands.js';
 export { createPartyFollow, followInto, partyFollowKeys } from './party-follow.js';
+export { createPups } from './pups.js';
 
 /* The small funny moments come after the town is up: nobody waits for a dog. Lost on the way, none happen until the next scene asks. */
 const MOMENTS_URL = new URL('./town-moments.js', import.meta.url).href + new URL(import.meta.url).search;

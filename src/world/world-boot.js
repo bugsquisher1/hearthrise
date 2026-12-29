@@ -76,7 +76,7 @@ import { createHeroEdges } from './hero-edges.js';
 import { connection } from '../net/connection.js';
 import { homeMapFor, homeEnv } from './home-scene.js';
 import { runAction } from './steer-local.js';
-import { heroSprite, heroDye, heroGlow, heroMount } from '../session/hero-look.js';
+import { heroSprite, heroDye, heroGlow, heroMount, heroPup } from '../session/hero-look.js';
 import { heroDyeOf } from './hero-dye.js';
 import { keyBelongsToField } from '../utils/dom.js';
 import { homeOf, chestsOf } from '../session/home-sections.js';
@@ -295,7 +295,7 @@ export async function bootWorld(panel, opts) {
   let walk = null, lastWalk = null;
   const seeThrough = createSeeThrough(), season = createTownSeason({ sprites: book.sprites, landed: worn.landed });
   let opened = false;   // the first view is on screen: the season's sheet is asked for behind it (landing earlier would start the frame loop on frames that cannot show)
-  const { createPartyFollow, followInto, partyFollowKeys } = extras(), follow = createPartyFollow({ apart: () => uiIron(doc) });
+  const { createPartyFollow, createPups, followInto, partyFollowKeys } = extras(), pups = createPups({ landed: worn.landed }), follow = createPartyFollow({ apart: () => uiIron(doc) });
   let walkPlaced = true, walkStand = null;   // the town walk began on the server's place; the stand key (station:stand:since) it last walked to
   const town = opts.town || null;
   const readEnv = createEnvReader(homeNow, town, character);
@@ -400,10 +400,11 @@ export async function bootWorld(panel, opts) {
     const f = walk.frame(Object.assign(readEnv(map.kind), { calm: idleMotion.still(), apart: partyFollowKeys(character) }), now);
     /* THE PARTY WALKS AS ONE: this account's other party heroes in formation behind the hero (party-follow.js, display only) */
     followInto(follow, { map, f, character, peers: opts.peers, sprites: (artOf(map.id) || { tables }).tables.sprites, now, nameOf,
-      look: (o) => ({ id: worn.hero(heroSprite(o)), dye: heroDye(o), glow: heroGlow(o) }), hunting: (o) => { const h = huntOf(o); return !!h && !h.ended; },
+      look: (o) => ({ id: worn.hero(heroSprite(o)), dye: heroDye(o), glow: heroGlow(o), pup: heroPup(o) }), hunting: (o) => { const h = huntOf(o); return !!h && !h.ended; },
       early: uiIron(doc), busy: (o) => !!openJobOf(o), levelOf: (o) => { const l = levelOf(o); return l && Number.isInteger(l.level) ? l.level : null; } });
     /* a walker in a faction look joins the frame once its worn set lands (worn-sets.js), never as a stub box */
-    f.units = worn.keep(f.units);
+    f.hero.pup = heroPup(character);
+    f.units = worn.keep(f.units).concat(pups.frame(map, f.hero, f.units, book.sprites, now));   // the wolf pups (pups.js, display only)
     worn.ride(f.hero);
     f.units.forEach(worn.ride);
     if (map.kind === 'town') panel.toggleAttribute('data-night', (f.hour = townHour(serverNowOf(character))) >= 1.5);   // the sky every player in town stands under (core/town-hour.js)

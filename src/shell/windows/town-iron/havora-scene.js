@@ -6,7 +6,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { IMG, el, rn, lit, std, pxCanvas } from './brush.js';
 import { flameMark } from './estate-brush.js';
-import { strip, folk, beat, pxCss } from './strip.js';
+import { strip, folk, beat, pxCss, still } from './strip.js';
 
 /** The night over the square down to `hor`; the shop fronts stand in it unless `open`. */
 export function night(x, r, w, hor, open) {
@@ -72,6 +72,19 @@ export function drawHearth(host, flame, flare, near = false) {
   }), strip(IMG['hf_' + flame] || IMG.hf_base, 92, 8, X0 + 128, Y0 + 252, 8), flare ? strip(IMG['hl_' + flame], 92, 6, X0 + 128, Y0 + 252, 10, { once: true }) : null];
   if (near && flare) kids.push(sparks(w, h, X0 + 174, Y0 + 320, c));
   host.replaceChildren(...kids.filter(Boolean));
+}
+
+/** The wolf pup (src/data/pup.js sprite `id`) by the near fire, drawn over it; `arrives`: it walks in from the edge, for the reward that brought it or grew it. */
+export function drawPup(host, id, arrives) {
+  const w = host.clientWidth >> 1, h = host.clientHeight >> 1, X = Math.min((w >> 1) + 104, w - 40), Y = h - 12;
+  const stand = (clip, dir, x) => { const f = folk(id, clip, dir), fw = f && f.image.width / f.n; return f && strip(f.image, fw, f.n, x - f.anchor[0], Y - f.anchor[1], f.fps, { breath: f.breath, at: 1 }); };
+  const rest = stand('idle', 'sw', X), from = w - X + 30, walk = arrives && !still(host.ownerDocument) ? stand('walk', 'w', X) : null;
+  if (!rest) return;
+  if (!walk) { host.appendChild(rest); return; }
+  let left = from;
+  const lay = () => { walk.style.transform = 'translateX(' + left * 2 + 'px)'; };
+  lay(); host.appendChild(walk);
+  beat(walk, 40, () => { left -= 2; if (left > 0) { lay(); return true; } walk.replaceWith(rest); return false; });
 }
 
 /* ── THE HALL'S LOT ── */

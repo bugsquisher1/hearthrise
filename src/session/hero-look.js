@@ -16,6 +16,7 @@ import { roleOf } from './item-sections.js';
 import { outfitOf } from './character-sections.js';
 import { dyeKeyOf, glowKeyOf } from '../data/outfits.js';
 import { mountKeyOf } from '../data/mounts.js';
+import { pupKeyOf } from '../data/pup.js';
 
 /** This character's four colors as the look's key (the `outfit` section, the server's), or null: drawn as the art is. */
 export function heroDye(cs) {
@@ -34,6 +35,14 @@ export function heroMount(cs) {
   const m = cs && typeof cs.read === 'function' ? cs.read('mounts') : null;
   return m && typeof m === 'object' ? mountKeyOf(m.riding) : null;
 }
+
+/** How big this account's wolf pup is and which hero it follows ({ slot, stage }, the `pup` section, the server's), or null: none yet. */
+export function pupOf(cs) {
+  const p = cs && typeof cs.read === 'function' ? cs.read('pup') : null;
+  return p && typeof p === 'object' && Number.isInteger(p.slot) && pupKeyOf(p.stage) ? { slot: p.slot, stage: p.stage } : null;
+}
+/** The size of the pup at this hero's heels, or null. */
+export const heroPup = (cs) => { const p = pupOf(cs); return p && p.slot === cs.slot ? p.stage : null; };
 
 /** The sprite id of this character's hero: the hunt's outfit sprite, failing safe to the knight's. */
 export function heroSprite(cs) {

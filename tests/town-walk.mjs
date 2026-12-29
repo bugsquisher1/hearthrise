@@ -1303,7 +1303,7 @@ const PURE_MUTANTS = [
   ['a hero back from a hunt still counts as hunting', 'src/session/account-session.js', "busy: () => { const h = cs.read('hunt'); return huntOpenIn(h) && !trainingOf(h.hunt_id); },", "busy: () => !!cs.read('hunt'),"],
   ['a parked hero in training is taken for one out hunting', 'src/session/account-session.js', "return huntOpenIn(h) && !trainingOf(h.hunt_id);", "return huntOpenIn(h);"],
   ['an ended hunt section is an open hunt', 'src/session/roster-read.js', " && h.ended !== true;\n}", ';\n}'],
-  ['a walker\'s role is the retired action-set pick (live v0.2.31: every peer in plate)', 'supabase/migrations/2633-weapon-looks.sql',
+  ['a walker\'s role is the retired action-set pick (live v0.2.31: every peer in plate)', 'supabase/migrations/3595-wolf-pup.sql',
     "'role', r.v->>'id',\n           -- WEAPON-LOOKS", "'role', public.hr_chat_role_pick(p_user, p_slot),\n           -- WEAPON-LOOKS"],
   ['a walker\'s chosen outfit is dropped', 'src/session/town-presence.js', 'OUTFIT.test(w.outfit.id) ? w.outfit.id : null', 'OUTFIT.test(w.outfit.id) ? null : null'],
 ];

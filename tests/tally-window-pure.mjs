@@ -330,7 +330,7 @@ async function pure(base) {
     const bar = M.BAR.taskLine(inHunt(held, 'millrace_sewer_called'), 'millrace_sewer_called');
     if (bar !== 'The Rat King 2 of 5') fails.push('TW-28 the bar of his room reads ' + JSON.stringify(bar));
     if (M.TH.tallyInBar([king], { huntId: 'millrace_sewer_called', ended: null }) !== true || M.TH.tallyInBar([digger], { huntId: 'coppercap_warrens_called', ended: null }) !== false) fails.push('TW-28 the Tally says the bar\'s task again, or hides one the room does not count');
-    const strip = [[held[0], 'millrace_sewer_called'], [held[1], 'coppercap_warrens_called']].map(([row, h]) => /hk-strip"[^>]*><i style="width:(\d+)%/.exec(M.IT.tasksIconHtml({ character: inHunt([row], h) })));
+    const strip = [[held[0], 'millrace_sewer_called'], [held[1], 'coppercap_warrens_called']].map(([row, h]) => /hk-strip"[^>]*><i style="width:(\d+)%/.exec(M.IT.tasksIconHtml({ character: inHunt([row], h), peers: () => [] })));
     if (!strip[0] || strip[0][1] !== '40' || strip[1]) fails.push('TW-28 the new UI\'s strip reads ' + JSON.stringify(strip.map((x) => x && x[1])));
   }
 

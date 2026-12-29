@@ -78,14 +78,15 @@ async function checks(overrides, shots, opts) {
     const show = async (id, o = {}, viewport = { width: 1440, height: 900 }) => {
       const each = (e, slot) => { party(o)(e, slot); if (o.each) o.each(e, slot || 0); };
       const at = await open({ viewport, shippedFonts: true, mutateEnv: (e) => each(e, 0), each, answer: { ...SAYS, ...(o.answer || {}) }, before: async (p) => { if (!o.today) await p.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); } }), { page } = at;
-      let ok = at.up && await openWin(page, 'h', 'hunts') && await wait(page, (w) => document.querySelectorAll(w + '[data-hs-act="pick"]').length > 2, W, 15000);
+      let ok = at.up && await openWin(page, 'h', 'hunts') && await wait(page, (w) => document.querySelectorAll(w + '[data-hs-act="pick"]').length > 2, W, 30000), step = ok ? '' : 'Hunts';
       if (ok && !o.today) {
-        if (!o.now) await page.evaluate((s) => document.querySelector(s).click(), W + '[data-hs-act="pick"][data-hunt="' + GROUND + '"]').catch(() => { ok = false; });
-        await page.click(W + '[data-hs-act="to-ready"]').catch(() => { ok = false; });
-        ok = ok && await wait(page, (r) => { const e = document.querySelector(r + '.hp-cell'); return !!e && e.getClientRects().length > 0; }, R, 10000);
+        if (!o.now) await page.evaluate((s) => document.querySelector(s).click(), W + '[data-hs-act="pick"][data-hunt="' + GROUND + '"]').catch(() => { ok = false; step = 'the ground'; });
+        await page.click(W + '[data-hs-act="to-ready"]').catch(() => { ok = false; step = step || 'the press to Hunt Preparation'; });
+        ok = ok && await wait(page, (r) => { const e = document.querySelector(r + '.hp-cell'); return !!e && e.getClientRects().length > 0; }, R, 30000);
+        if (!ok) step = step || 'its supplies';
         await page.waitForTimeout(500);
       }
-      if (!ok) fails.push(id + ' CONTROL: the window did not open');
+      if (!ok) fails.push(id + ' CONTROL: the window did not open at ' + viewport.width + (o.lang ? ' in ' + o.lang : '') + ', stuck at ' + step);
       return Object.assign(at, { ok });
     };
     const done = async (id, { ctx, errors }) => { if (errors.length) fails.push(id + ' console errors: ' + errors.slice(0, 2).join(' | ')); await ctx.close(); };

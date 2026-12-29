@@ -2445,7 +2445,8 @@ const MUTANTS = [
   ...[['a stranger takes the lead', /^CO-SAFE a stranger/, 'public.hr_party_lead_heir(uuid,uuid)', 'public.hr_social_friends(p_leader, p_user)', 'true'],
     ['a press that sent nobody keeps the lead', /^CO-SAFE a press that sent nobody/, FN.press, '    begin\n      -- RISK-SHOWN: a press', "    perform public.hr_party_lead_pass(public.hr_hunt_party_of(v_uid, v_slot), public.hr_party_away_after(), v_uid, v_slot);\n    begin\n      -- (1) LOOT BY PLAN"],
     ['the plan forgets the play cap', /^CO-SAFE the plan forgets/, FN.plan, 'v_r := public.hr_play_refusal(p_uid, v_st.slot, null);', 'v_r := null;'],
-    ['the new leader brings a higher Risk', /^CO-SAFE the pass raised/, 'public.hr_party_lead_pass(uuid,interval,uuid,integer)', '   where ts.rank > fs.rank;\n  if v_risk', '   where false;\n  if v_risk'],
+    ['the new leader brings a higher Risk', /^CO-SAFE the pass raised/, 'public.hr_party_lead_pass(uuid,interval,uuid,integer)', '   where ts.rank > fs.rank;\n  if v_risk', '   where false;\n  if v_risk',
+      ['coalesce(hp.depth_limit, f.std) > f.lim;', 'false;']],   // 3600-one-depth-rule.sql holds the limit too, and the Risk follows it: the mutant drops both
     ['the old leader is not told', /^CO-SAFE the seats hear/, 'public.hr_party_lead_pass(uuid,interval,uuid,integer)', "v_m.slot, 'led'", "v_m.slot, 'no_kind'"],
     ['a friend\'s own Leave is forgotten', /^CO-SAFE a friend who left by hand/, 'public.hr_carry_on_friend_stays(uuid,uuid,uuid,integer,timestamptz,text,text)', "x.end_reason in ('left', 'changed')", 'false'],
     ['a removal reads as their own Leave', /^CO-SAFE a friend removed once/, 'public.hr_carry_on_friend_stays(uuid,uuid,uuid,integer,timestamptz,text,text)', ' and x.removed_by_user is null', ''],
@@ -2457,7 +2458,7 @@ const MUTANTS = [
     ['a Start is not signed', /^CO-SAFE a Start is signed/, 'public.hr_hunt_party_start(integer,text,uuid)', 'set started_by_user = v_uid, started_by_slot = p_slot', 'set version = version'],
     ['a friend under the ground\'s Level is not warned', /^CO-SAFE a friend under/, 'public.hr_carry_on_bring(uuid,jsonb)', "'ground_warn'", "'no_kind'"],
     ['the hero brought in is not told', /^CO-SAFE the hero brought in/, 'public.hr_carry_on_bring(uuid,jsonb)', "'brought'", "'no_kind'"]]
-    .map(([name, want, fn, find, replace]) => ({ name, arm: 'safe', want, fn, find, replace })),
+    .map(([name, want, fn, find, replace, also]) => ({ name, arm: 'safe', want, fn, find, replace, also })),
   /* CO-SHOWN: each rule of 1912-party-told-before-bold.sql, undone, and the page's half of two */
   ...[['a changed Risk is not looked at', /^CO-SHOWN a press shown Steady walks into Bold/, FN.press, 's.rank > coalesce(k.rank, -1)', 'false'],
     ['a lower Risk than the one shown is refused', /^CO-SHOWN a page that showed a higher Risk/, FN.press, 's.rank > coalesce(k.rank, -1)', 's.rank <> coalesce(k.rank, -1)'],
@@ -2749,7 +2750,9 @@ async function main() {
       if (m.fn) {
         const def = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [m.fn])).split('\r').join('');
         if (def.split(m.find).length !== 2) { console.error(`HARNESS: ${m.fn} has no single ${JSON.stringify(m.find.slice(0, 70))}`); process.exit(2); }
-        await db.exec(def.replace(m.find, () => m.replace));
+        if (m.also && def.split(m.also[0]).length !== 2) { console.error(`HARNESS: ${m.fn} has no single ${JSON.stringify(m.also[0])}`); process.exit(2); }
+        const cut = def.replace(m.find, () => m.replace);
+        await db.exec(m.also ? cut.replace(m.also[0], () => m.also[1]) : cut);
         try { got = await runArm(db, M, m.arm); } finally { await db.exec(def); }
       } else {
         /* a fresh import per plant: the module cache would keep the unplanted copy */

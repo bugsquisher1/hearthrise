@@ -1949,9 +1949,9 @@ const MUTANTS = [
     repl: "returns interval language sql immutable set search_path = public, pg_catalog as $$ select interval '75 seconds' $$;" },
   /* (the sweep proves "not hunting" twice, in its scan and again under the party lock: the mutant drops both) */
   { arm: 'PF-KEEP', fn: 'hr_hunt_party_sweep', why: 'the sweep drops a hunter',
-    find: '     where not exists (select 1 from public.hunt_sessions h where h.user_id = m.user_id and h.slot = m.slot and h.ended_at is null)\n       and public.hr_party_last_seen',
+    find: `     where not exists (select 1 from public.hunt_sessions h where h.user_id = m.user_id and h.slot = m.slot and (h.ended_at is null or (h.after_done->>'state') = 'back' /* HERO-BACK (3602-hero-back.sql) */))\n       and public.hr_party_last_seen`,
     repl: '     where true\n       and public.hr_party_last_seen',
-    also: ['       and not exists (select 1 from public.hunt_sessions h where h.user_id = m.user_id and h.slot = m.slot and h.ended_at is null)\n', ''] },
+    also: [`       and not exists (select 1 from public.hunt_sessions h where h.user_id = m.user_id and h.slot = m.slot and (h.ended_at is null or (h.after_done->>'state') = 'back' /* HERO-BACK (3602-hero-back.sql) */))\n`, ''] },
   /* 1587-friends-stay-grouped.sql: how long a seat is kept is hr_party_seat_keep_of's, for the sweep's scan, its proof under the lock and the view */
   { arm: 'PF-OWN-AWAY', fn: 'hr_party_seat_keep_of', why: 'a night away breaks up an own party (the report)',
     find: "then interval '30 days'", repl: 'then public.hr_party_seat_keep()' },
@@ -2144,10 +2144,10 @@ MUTANTS.push(
     find: 's.rank > coalesce(k.rank, -1)', repl: 's.rank <> coalesce(k.rank, -1)' },
   { arm: 'PF-SHOWN', fn: 'hr_party_risk_above', why: 'a press that names no Risk is never judged',
     find: '(p_shown is not null or not s.break_off)', repl: 'p_shown is not null' },
-  { arm: 'PF-SHOWN', fn: 'hr_party_hunt_risk', why: 'the hunt a hero just died in still says Bold',
-    find: "and d.end_reason = 'died' and d.ended_at >= i.settled_to", repl: 'and false' },
-  { arm: 'PF-SHOWN', fn: 'hr_party_hunt_risk', why: 'every death the hunt ever saw lowers it again',
-    find: ' and d.ended_at >= i.settled_to', repl: '' },
+  { arm: 'PF-SHOWN', fn: 'hr_party_hunt_risk', why: 'a hunt past Depth 25 says nobody dies there',
+    find: 'coalesce(i.depth_limit, r.depth_limit_start) <= r.depth_limit_start', repl: 'true' },
+  { arm: 'PF-SHOWN', fn: 'hr_party_hunt_risk', why: 'a hunt\'s Risk is always the default',
+    find: 'else g.risk end', repl: 'else r.default_risk end' },
   /* 1115-far-pick-taken-back.sql: the pick and its notice are one */
   { arm: 'PF-PICK', fn: 'hr_hunt_party_warn', why: 'a pick the member is not under takes nothing back (the bug)',
     find: "       and n.kind = 'ground_warn' and n.actor_user = v_uid and n.actor_slot = p_slot\n", repl: "       and n.kind = 'ground_warn' and n.actor_user = v_uid and n.actor_slot = p_slot and false\n" },
@@ -2198,7 +2198,7 @@ MUTANTS.push(
     find: '\n                     and not exists (select 1 from public.hunt_party_invites i\n                                      where i.party_id = p.id and i.created_at > now() - public.hr_party_invite_ttl()) end',
     repl: ' end' },
   { arm: 'PF-ALONE', fn: 'hr_party_alone', why: 'a party is closed under its running hunt',
-    find: '                     and not exists (select 1 from public.hunt_sessions h where h.instance_id = p.id and h.ended_at is null)\n', repl: '' },
+    find: `                     and not exists (select 1 from public.hunt_sessions h where h.instance_id = p.id and (h.ended_at is null or (h.after_done->>'state') = 'back' /* HERO-BACK (3602-hero-back.sql) */))\n`, repl: '' },
   /* hr_hunt_after_start: ALONE writes it last whole and 1575-stamina-to-work.sql SPLICES it (a hunt's last town job): planted in the live body */
   { arm: 'PF-ALONE', fn: 'hr_hunt_after_start', why: '[A9] the deferred after-hunt start reads a party of one (the browser closed)',
     find: '    perform public.hr_party_close_if_alone(public.hr_hunt_party_of(v_s.user_id, v_s.slot), false);\n', repl: '' },

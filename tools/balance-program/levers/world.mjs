@@ -575,7 +575,7 @@ export const WORLD = [
     touches: 'how often a new party falls back, and what food, armor and a real weapon are worth to it', out: [...KILL, ...SURVIVE], f: ['C-TIER'],
     tests: [['tests/hunt-core/danger.mjs', 'early: the first three grounds alone, from Depth 5 to 15']], testReads: ['EARLY_BLOWS', 'dangerDial', 'dmgPm'],
     perturb: NP('not-in-runs', 'played on real parties dressed down to an early Level'),
-    ev: 'MEASURED (2026-12-29, two real parties dressed down to Levels 5 to 9, Bold, Depth 25, 70 to 120 min): 1 to 3 falls back where there were none, no deaths, Level XP 1 to 15% less with practice weapons' }),
+    ev: 'MEASURED (2026-12-29, two real parties dressed down to Levels 5 to 9, Bold, Depth 25, 70 to 120 min): 1 to 3 falls back where there were none, no deaths, Level XP 1 to 15% less with practice weapons. A real Level 15 four that stays in the Sewer on practice weapons, 4 h: Level XP 187,000 to 133,000 an hour (-29%), gold 58,000 to 36,000, Depth 13 held; the same four in Wickstead earns 223,000, with Level 10 weapons 271,000' }),
   /* THE FOUNDATIONS (lane/foundations-block, 26-architecture-pass.md ranks 2, 3 and 6): the skill part, loot by depth, the band in absolute
      steps. Played by the V1 probe (tools/balance-program/redesign/foundations/run.mjs); no matrix run plans a stance. */
   L('danger.power-skill', 'monster-stats', 'global', 'What a combat skill is worth', {

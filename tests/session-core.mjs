@@ -416,7 +416,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/recruit-intents.js', 'recruitCompany', 'hr_recruit_company', [['Wren', null, null], '00000000-0000-4000-8000-00000000c0de', ['mage', null, null]]],
   ['src/session/buyback-intents.js', 'buyBack', 'hr_store_buyback', [{ sale: '41', item: 'rat_tail' }]],
   ['src/session/company-intents.js', 'setHeroPlan', 'hr_hero_plan_set', ['mill_cellar']],
-  ['src/session/danger-intents.js', 'setRisk', 'hr_hunt_risk_set', ['steady']],
+  ['src/session/danger-intents.js', 'setDepthLimit', 'hr_hunt_depth_limit_set', [25]],
   ['src/session/rare-open.js', 'openRare', 'hr_piece_open', [{ id: '11111111-1111-4111-8111-111111111111' }]],
   ['src/session/flame-intents.js', 'burnRemains', 'hr_flame_burn', ['bones', 1]],
   ['src/session/flame-intents.js', 'setStoke', 'hr_flame_stoke_set', ['off']],

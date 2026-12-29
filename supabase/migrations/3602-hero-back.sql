@@ -1,0 +1,380 @@
+-- ════════════════════════════════════════════════════════════════════════
+-- supabase/migrations/3602-hero-back.sql — A HERO THAT FALLS COMES BACK (Tyler 2026-12-28, "Yes, all three")
+--
+-- STATUS: supabase/migration-notes/3602-hero-back.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12), after 3601 (hr_danger_rules.back_s, back_drop and the deep pay's steps).
+-- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
+--
+-- THE RULE. A hero that dies on a hunting ground waits in town for back_s seconds (15 minutes), then walks back to its party by itself.
+-- The death is the death it always was: the session ends `died` in its own settle, with the XP and the Blessings it costs. What is new is what follows.
+--   the Depth Limit   the hunt's own (hunt_instances.depth_limit, never the player's setting) becomes back_drop under the Depth the hero fell at, never under the last
+--                     safe Depth (depth_limit_start), where no hero dies: so a party that is too deep comes up by itself, and no night is one death after another
+--   the whole party   when nobody is left, they wait for the last one's 15 minutes and go together
+--   not at all        when the leader's setting sends everyone home on a death, off the Danger scale, in a boss room or the Tower, for a hero taken out of its party
+--                     or told to leave, with the hours the player set used up; and the player may keep the hero in town (hr_hunt_back_cancel)
+--   the party home    a hunt the others ended another way is over: the hero does what the player set for the end of a hunt, as on every end before this
+-- Built as Keep Going is (1186-keep-going.sql): the hunt's after_done says `back`, the after-hunt sweep presses, and a press that cannot go falls back to
+-- hr_hunt_resume, whole. The hero enters by the ONE door, hr_hunt_enter_for, with every check of it.
+--
+-- hr_hunt_back_of        NEW, internal: does this death bring the hero back, and with what
+-- hr_hunt_back_done, _fall, _press   NEW, internal: the outcome journalled; the end without a return; the return
+-- hr_hunt_fell_leaving   NEW, trigger: a hero that fell with its Leave already pressed stays home
+-- hr_hunt_back_cancel    NEW, client verb: the caller's own hero stays in town. Moves no value.
+-- hr_hunt_resume, hr_hunt_after_sweep, hr_hunt_party_sweep, hr_party_alone, hr_account_quiet   one splice each, pinned
+-- hr_steady_after_wipe   dropped (2581): it put a party that fell whole back on Steady. Now that party comes back at a lower limit of its own, and the player's setting stays
+-- hr_danger_bound        spliced: what a kill may pay in Level XP and in gold follows the Depth past deep_from_step (Depth 35), so a limit of 100 lifts no ceiling
+--                        higher up. The tower's check reads hr_danger_level_xp_max as it was
+--
+-- EXPLOIT SURFACE: no client value is read but a slot and a key. No gold, item or XP moves here; what a hunt pays is the settle's, bounded as before. A return is a
+-- Start the player could press by hand, later and at a lower Depth Limit. Races: the party's row, its heroes by seat, their accounts sorted, and everything is decided after.
+-- COST: one partial index, empty unless a hero waits; one lookup by index for each hero a settle reads.
+-- REVERSIBILITY: take each HERO-BACK block out, re-create 2581, drop the functions, set after_done to a wait where it says `back`.
+-- ════════════════════════════════════════════════════════════════════════
+
+-- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────
+do $mig$
+begin
+  if not exists (select 1 from public.hr_danger_rules r where r.id and r.back_s >= 60 and r.back_drop >= 1 and r.deep_from_step >= 0 and r.deep_more_xp_ppm > 0 and r.deep_more_coin_ppm > 0) then
+    raise exception 'PRECONDITION: apply 3601-one-depth-danger-catalogue.generated.sql first (hr_danger_rules.back_s, back_drop, the deep pay)'; end if;
+  if to_regprocedure('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)') is null or to_regprocedure('public.hr_keep_going_press(uuid)') is null then
+    raise exception 'PRECONDITION: hr_hunt_enter_for and hr_keep_going_press must exist'; end if;
+end $mig$;
+
+-- WHAT CAME OF A HUNT'S END gains two states (1186's CHECK, restated with them): back (the hero waits to walk back), returned (it did)
+do $mig$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'hunt_sessions_after_ck' and conrelid = 'public.hunt_sessions'::regclass and strpos(pg_get_constraintdef(oid), '''returned''') > 0) then
+    alter table public.hunt_sessions drop constraint if exists hunt_sessions_after_ck;
+    alter table public.hunt_sessions add constraint hunt_sessions_after_ck
+      check ((after_choice is null or after_choice ~ '^[a-z_]{1,24}$') and (after_skill is null or after_skill ~ '^[a-z_]{1,32}$')
+         and (after_done is null or (jsonb_typeof(after_done) = 'object'
+              and after_done->>'state' in ('resumed', 'waited', 'pending', 'started', 'keep', 'kept', 'back', 'returned')))) not valid;
+    alter table public.hunt_sessions validate constraint hunt_sessions_after_ck;
+  end if;
+end $mig$;
+create index if not exists hunt_sessions_after_back on public.hunt_sessions (instance_id) where (after_done->>'state') = 'back';
+
+-- ── §1 THE RULE ──────────────────────────────────────────────────────────────
+create or replace function public.hr_hunt_back_of(p_user uuid, p_slot int, p_session uuid)
+returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
+declare
+  v_s public.hunt_sessions%rowtype; v_i public.hunt_instances%rowtype; r public.hr_danger_rules%rowtype;
+  v_limit int; v_fell int; v_hours int; v_left numeric;
+begin
+  select * into v_s from public.hunt_sessions h where h.id = p_session and h.user_id = p_user and h.slot = p_slot;
+  if v_s.id is null or v_s.end_reason is distinct from 'died' or v_s.ended_at is null or v_s.after_done is not null
+     or current_setting('hr.fell_leaving', true) = p_session::text then return null; end if;
+  select * into v_i from public.hunt_instances i where i.id = v_s.instance_id;
+  select * into r from public.hr_danger_rules x where x.id;
+  -- on a hunting ground of the Danger scale, on an ordinary hunt; `v_fell` the Depth it fell at (hr_danger_end_stamp danger_end; half up, as danger-sections.js depthOf)
+  select r.depth_limit_min + greatest(0, floor((2 * (coalesce(v_s.danger_end, 0) - g.top_step) + g.deep_steps)::numeric / (2 * g.deep_steps)))::int into v_fell
+    from public.hr_danger_grounds g where g.hunt_id = v_i.hunt_id and g.deep_steps > 0 and v_i.risk is not null;
+  if v_fell is null or r.back_s is null or v_i.hunt_id is distinct from v_s.hunt_id
+     or not exists (select 1 from public.hr_session_modes m where m.mode_id = v_i.session_mode and m.is_default) then return null; end if;
+  -- the party's own setting for a death, and a hero no longer in the party it hunted with
+  if public.hr_party_fall_together_of(p_user, p_slot, v_i.id) then return null; end if;
+  if exists (select 1 from public.hunt_parties p where p.id = v_i.id) and public.hr_hunt_party_of(p_user, p_slot) is distinct from v_i.id then return null; end if;
+  -- the hours the player set for this hunt, less the hours hunted and the wait
+  if v_s.hours_limit is not null then
+    v_left := v_s.hours_limit * 3600 - extract(epoch from v_s.ended_at - coalesce(v_s.hunt_from, v_s.entered_at)) - r.back_s;
+    if v_left <= 0 then return null; end if;
+    v_hours := greatest(public.hr_hunt_limit('hours_min'), least(v_s.hours_limit, round(v_left / 3600)))::int;
+  end if;
+  v_limit := coalesce(v_i.depth_limit, r.depth_limit_start);
+  return jsonb_build_object('state', 'back', 'at', v_s.ended_at + make_interval(secs => r.back_s), 'hunt', v_s.hunt_id,
+                            'from', v_limit, 'limit', least(v_limit, greatest(r.depth_limit_start, v_fell - r.back_drop)))
+      || case when v_hours is not null then jsonb_build_object('hours', v_hours) else '{}'::jsonb end;
+end $fn$;
+
+-- A HERO THAT FELL ON ITS WAY OUT (the player had pressed Leave or picked another ground, and the death landed inside the exit window) was going home: it stays there. The
+-- close clears the pressed Leave, so it is noted here for the same settle: transaction-local, and no client role can set it for the server's own statement.
+create or replace function public.hr_hunt_fell_leaving()
+returns trigger language plpgsql set search_path = public, pg_catalog as $fn$
+begin
+  perform set_config('hr.fell_leaving', new.id::text, true);
+  return new;
+end $fn$;
+drop trigger if exists hr_hunt_fell_leaving on public.hunt_sessions;
+create trigger hr_hunt_fell_leaving before update of ended_at on public.hunt_sessions for each row
+  when (old.ended_at is null and new.ended_at is not null and new.end_reason = 'died' and (old.leave_at is not null or old.change_at is not null)) execute function public.hr_hunt_fell_leaving();
+
+create or replace function public.hr_hunt_back_done(p_uid uuid, p_slot int, p_session uuid, p_done jsonb)
+returns void language plpgsql set search_path = public, pg_catalog as $fn$
+begin
+  update public.hunt_sessions set after_done = p_done where id = p_session and (after_done->>'state') = 'back';
+  if found then
+    insert into public.player_ledger (user_id, slot, kind, intent, meta)
+      values (p_uid, p_slot, 'hunt', 'hero_back', p_done || jsonb_build_object('hunt_session', p_session));
+  end if;
+end $fn$;
+
+-- No return: what the end of a hunt does without one (hr_hunt_resume, whole), and why on the row.
+create or replace function public.hr_hunt_back_fall(p_uid uuid, p_slot int, p_session uuid, p_why text)
+returns void language plpgsql set search_path = public, pg_catalog as $fn$
+begin
+  if not exists (select 1 from public.hunt_sessions where id = p_session and (after_done->>'state') = 'back') then return; end if;
+  perform public.hr_hunt_resume(p_uid, p_slot, p_session, 'died', 0);
+  update public.hunt_sessions set after_done = coalesce(after_done, '{}'::jsonb) || jsonb_build_object('back', p_why) where id = p_session;
+  insert into public.player_ledger (user_id, slot, kind, intent, meta)
+    values (p_uid, p_slot, 'hunt', 'hero_back', jsonb_build_object('state', 'stayed', 'why', p_why, 'hunt_session', p_session, 'at', now()));
+end $fn$;
+
+-- THE RETURN of every hero of one hunt that is due. Answers how many went, or null when the party's row is held by another press (the next minute).
+create or replace function public.hr_hunt_back_press(p_instance uuid)
+returns int language plpgsql security definer set search_path = public, pg_catalog as $fn$
+declare
+  v_s public.hunt_sessions%rowtype; v_party public.hunt_parties%rowtype; r public.hr_danger_rules%rowtype;
+  v_x jsonb; v_hand uuid; v_open boolean; v_n int := 0; v_inst uuid; v_limit int; v_ended timestamptz;
+begin
+  -- THE LOCKS, the house order (a party's Start, hr_hunt_party_start): the party, its waiting heroes by seat, then every account and network the entries below count
+  -- against, each sorted. Everything below is read after them.
+  if exists (select 1 from public.hunt_parties p where p.id = p_instance) then
+    select * into v_party from public.hunt_parties p where p.id = p_instance for update skip locked;
+    if not found then return null; end if;
+  end if;
+  for v_s in select * from public.hunt_sessions h where h.instance_id = p_instance and (h.after_done->>'state') = 'back' and h.ended_at is not null order by h.seat, h.user_id, h.slot loop
+    perform public.hr_hunt_lock(v_s.user_id, v_s.slot);
+  end loop;
+  if v_party.id is not null then perform public.hr_play_lock_seats(v_party.id); end if;
+  select * into r from public.hr_danger_rules x where x.id;
+
+  -- WHO STILL COMES BACK: a hero the player moved first (a hunt since, a job set) made its own choice; one that left the party, or whose party moved on, stays
+  for v_s in select * from public.hunt_sessions h where h.instance_id = p_instance and (h.after_done->>'state') = 'back' and h.ended_at is not null order by h.user_id, h.slot loop
+    -- (its player sent it back to this very hunt before the time was up: it is back)
+    select n.id into v_hand from public.hunt_sessions n where n.user_id = v_s.user_id and n.slot = v_s.slot and n.instance_id = p_instance and n.entered_at > v_s.entered_at and n.ended_at is null;
+    if v_hand is not null then
+      perform public.hr_hunt_back_done(v_s.user_id, v_s.slot, v_s.id, jsonb_build_object('state', 'returned', 'why', 'by_hand', 'hunt', v_s.hunt_id, 'session', v_hand,
+        'limit', (v_s.after_done->>'limit')::int, 'at', now()));
+    elsif exists (select 1 from public.hunt_sessions n where n.user_id = v_s.user_id and n.slot = v_s.slot and n.entered_at > v_s.entered_at)
+       or coalesce((select ps.active_kind from public.player_state ps where ps.user_id = v_s.user_id and ps.slot = v_s.slot), 'gone') <> 'idle' then
+      perform public.hr_hunt_back_done(v_s.user_id, v_s.slot, v_s.id, jsonb_build_object('state', 'waited', 'why', 'moved_on', 'at', now()));
+    elsif public.hr_hunt_party_of(v_s.user_id, v_s.slot) is distinct from v_party.id or v_party.id is not null and (v_party.closed_at is not null or v_party.hunt_id is distinct from v_s.hunt_id) then
+      perform public.hr_hunt_back_fall(v_s.user_id, v_s.slot, v_s.id, 'party_moved');
+    elsif (v_s.after_done->>'at')::timestamptz < now() - interval '1 hour' then
+      -- (a server that was down: an hour late is another evening, not this hunt)
+      perform public.hr_hunt_back_fall(v_s.user_id, v_s.slot, v_s.id, 'stale');
+    end if;
+  end loop;
+
+  v_open := exists (select 1 from public.hunt_sessions h where h.instance_id = p_instance and h.ended_at is null);
+  if not v_open then
+    -- NOBODY IS OUT: the hunt ended when its last hero did. Another end than a death was the party's own, and it stands.
+    select max(h.ended_at) into v_ended from public.hunt_sessions h where h.instance_id = p_instance;
+    if exists (select 1 from public.hunt_sessions h where h.instance_id = p_instance and h.ended_at = v_ended and h.end_reason <> 'died') then
+      for v_s in select * from public.hunt_sessions h where h.instance_id = p_instance and (h.after_done->>'state') = 'back' order by h.user_id, h.slot loop
+        perform public.hr_hunt_back_fall(v_s.user_id, v_s.slot, v_s.id, 'over');
+      end loop;
+      return 0;
+    end if;
+    -- ...and a party that fell whole goes together, once the last of them is due
+    if exists (select 1 from public.hunt_sessions h where h.instance_id = p_instance and (h.after_done->>'state') = 'back' and (h.after_done->>'at')::timestamptz > now()) then return 0; end if;
+  end if;
+
+  -- (the lowest limit any of them carries: the hunt's own, which each death lowered)
+  select min((h.after_done->>'limit')::int) into v_limit from public.hunt_sessions h where h.instance_id = p_instance and (h.after_done->>'state') = 'back';
+  for v_s in select * from public.hunt_sessions h
+              where h.instance_id = p_instance and (h.after_done->>'state') = 'back' and (h.after_done->>'at')::timestamptz <= now() order by h.seat, h.user_id, h.slot loop
+    -- THE ONE DOOR: the bag as the hero's own Start packs it, the Setup it has now, the hours left
+    v_x := public.hr_hunt_enter_for(v_s.user_id, v_s.slot, v_s.hunt_id, public.hr_hunt_saved_bag(v_s.user_id, v_s.slot), public.hr_hunt_active_set(v_s.user_id, v_s.slot),
+                                    (v_s.after_done->>'hours')::int);
+    if coalesce(v_x->>'ok', 'false') = 'true' then
+      -- a hunt that started again froze the player's own Depth Limit: this night's lower one goes on
+      select h.instance_id into v_inst from public.hunt_sessions h where h.id = (v_x->>'session_id')::uuid;
+      update public.hunt_instances i set depth_limit = v_limit, danger = least(i.danger, public.hr_danger_deepest(i.hunt_id, i.risk, v_limit)),
+                                         danger_top = least(i.danger_top, public.hr_danger_deepest(i.hunt_id, i.risk, v_limit))
+       where i.id = v_inst and i.world is null and i.risk is not null and i.depth_limit > v_limit;
+      perform public.hr_hunt_back_done(v_s.user_id, v_s.slot, v_s.id, jsonb_build_object('state', 'returned', 'hunt', v_s.hunt_id, 'session', v_x->'session_id',
+        'limit', v_limit, 'at', now()));
+      v_n := v_n + 1;
+    elsif v_x->>'error' in ('hunts_paused', 'rate_limited') then
+      continue;                                                       -- the next minute asks again
+    else
+      perform public.hr_hunt_back_fall(v_s.user_id, v_s.slot, v_s.id, coalesce(v_x->>'error', 'refused'));
+    end if;
+  end loop;
+  return v_n;
+end $fn$;
+
+-- THE PLAYER'S OWN: the hero stays in town, and does what was set for the end of a hunt.
+create or replace function public.hr_hunt_back_cancel(p_slot int, p_idem uuid)
+returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
+declare c_verb constant text := 'hunt_back_cancel'; v_uid uuid := auth.uid(); v_r jsonb; v_party uuid; v_id uuid;
+begin
+  if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
+  if p_slot is null or p_slot < 0 or p_slot > 5 then
+    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
+  if p_idem is null then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_idem')); end if;
+  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, c_verb);
+  if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;
+  if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
+  v_party := public.hr_hunt_party_of(v_uid, p_slot);
+  if v_party is not null then perform 1 from public.hunt_parties where id = v_party for update; end if;
+  perform public.hr_hunt_lock(v_uid, p_slot);
+  v_r := public.hr_hunt_open_refusal(c_verb, v_uid, p_slot);
+  if v_r is not null then return v_r; end if;
+  select h.id into v_id from public.hunt_sessions h where h.user_id = v_uid and h.slot = p_slot and (h.after_done->>'state') = 'back' order by h.entered_at desc, h.id limit 1;
+  if v_id is null then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_waiting')); end if;
+  perform public.hr_hunt_back_fall(v_uid, p_slot, v_id, 'stayed');
+  update public.player_state set version = version + 1, updated_at = now() where user_id = v_uid and slot = p_slot;
+  v_r := jsonb_build_object('ok', true);
+  insert into public.player_intents (user_id, intent_id, slot, intent, result, at)
+    values (v_uid, p_idem, p_slot, c_verb, v_r, now()) on conflict (user_id, intent_id) do nothing;
+  return v_r || jsonb_build_object('envelope', public.hr_state_of(v_uid, p_slot));
+end $fn$;
+
+-- ── §2 THE SPLICES: each function's one image, pinned; a second apply finds its own mark and leaves it ──
+do $mig$
+declare v_def text; v_md5 text; v_n int; r record;
+begin
+  for r in select * from (values
+    ('public.hr_hunt_resume(uuid,integer,uuid,text,bigint)', 'b60cad0cca0b20b410b30c27dfc5b0ee', 1,
+      $o$  -- KEEP-GOING (1186-keep-going.sql): the company's switch is on$o$,
+      $n$  -- HERO-BACK (3602-hero-back.sql): a hero that fell waits, then walks back by itself (hr_hunt_back_press, the after-hunt sweep), and this hunt's own
+  -- Depth Limit drops now. A return that cannot go runs this body again (the hunt then carries `back`), whole.
+  if p_end = 'died' then
+    v_done := public.hr_hunt_back_of(p_user, p_slot, p_session);
+    if v_done is not null then
+      update public.hunt_sessions set after_done = v_done where id = p_session;
+      update public.hunt_instances i set depth_limit = (v_done->>'limit')::int
+        from public.hunt_sessions h where h.id = p_session and i.id = h.instance_id and i.depth_limit is distinct from (v_done->>'limit')::int;
+      return;
+    end if;
+  end if;
+  -- KEEP-GOING (1186-keep-going.sql): the company's switch is on$n$),
+    ('public.hr_hunt_after_sweep(integer)', '2342d7e0564f69f5526e7c24ca443059', 1,
+      $o$  return v_n;$o$,
+      $n$  -- HERO-BACK (3602-hero-back.sql): the heroes that fell and are due, one hunt at a time (hunt_sessions_after_back)
+  for v_id in select s.instance_id from public.hunt_sessions s
+               where (s.after_done->>'state') = 'back' and s.ended_at is not null and (s.after_done->>'at')::timestamptz <= now()
+               group by s.instance_id order by min(s.ended_at) limit greatest(1, least(coalesce(p_limit, 50), 500)) loop
+    begin
+      if coalesce(public.hr_hunt_back_press(v_id), 0) > 0 then v_n := v_n + 1; end if;
+    exception when others then
+      -- one hunt's return can never stop the others': its heroes stay waiting, and an hour on they do without one
+      raise warning 'hr_hunt_after_sweep: hero back % for hunt %', sqlerrm, v_id;
+    end;
+  end loop;
+  return v_n;$n$),
+    -- a hero on its way back keeps its seat, as one hunting does, and its party stays open
+    ('public.hr_hunt_party_sweep(integer)', '50a4411a716595a2c3dd0a423f3d7e43', 2,
+      $o$h.slot = m.slot and h.ended_at is null)$o$,
+      $n$h.slot = m.slot and (h.ended_at is null or (h.after_done->>'state') = 'back' /* HERO-BACK (3602-hero-back.sql) */))$n$),
+    ('public.hr_party_alone(uuid,uuid,integer)', '6f3200ff77a2945710859b8414e285b4', 1,
+      $o$h.instance_id = p.id and h.ended_at is null)$o$,
+      $n$h.instance_id = p.id and (h.ended_at is null or (h.after_done->>'state') = 'back' /* HERO-BACK (3602-hero-back.sql) */))$n$),
+    ('public.hr_account_quiet(uuid,boolean)', '3503e7d259e4782a34a34c95a7691433', 1,
+      $o$(after_done->>'state') in ('pending', 'keep')$o$,
+      $n$(after_done->>'state') in ('pending', 'keep', 'back' /* HERO-BACK (3602-hero-back.sql) */)$n$),
+    -- (an older catalogue put back leaves the three columns empty: the ceilings are then the ones before this file)
+    -- WHAT A KILL MAY PAY FOLLOWS THE DEPTH: past deep_from_step over the ground's top (the last Depth of the full step) each step of the window's highest adds its own
+    ('public.hr_danger_bound(uuid,uuid,integer,bigint)', '08879b01a36ecdacdf23091206079826', 1,
+      $o$  return jsonb_build_object('step', (v_p->>'step')::int, 'top', (v_p->>'top')::int,$o$,
+      $n$  -- HERO-BACK (3602-hero-back.sql): the ceilings of XP and gold past Depth 35 (src/data/danger.js DEEP.rows; core/hunt/danger.js mostKillXp, coinDepthRatio)
+  v_xp := ceil(v_xp * power(1 + coalesce(v_r.deep_more_xp_ppm, 0) / 1000000.0, greatest(0, (v_p->>'hi')::int - v_g.top_step - coalesce(v_r.deep_from_step, 0))))::bigint;
+  v_g.coin_pm_max := ceil(v_g.coin_pm_max * power(1 + coalesce(v_r.deep_more_coin_ppm, 0) / 1000000.0, greatest(0, (v_p->>'hi')::int - v_g.top_step - coalesce(v_r.deep_from_step, 0))))::int;
+  return jsonb_build_object('step', (v_p->>'step')::int, 'top', (v_p->>'top')::int,$n$)
+  ) x(sig, pin, n, a, b) loop
+    v_def := replace(pg_get_functiondef(r.sig::regprocedure), chr(13), '');
+    if strpos(v_def, 'HERO-BACK (3602-hero-back.sql)') > 0 then continue; end if;
+    v_md5 := md5(regexp_replace(v_def, '[[:space:]]+', ' ', 'g'));
+    if v_md5 <> r.pin then raise exception 'PIN: % is neither the image this file was cut from nor its own: md5 % - another file moved it; re-derive', r.sig, v_md5; end if;
+    v_n := (length(v_def) - length(replace(v_def, r.a, ''))) / length(r.a);
+    if v_n <> r.n then raise exception 'SPLICE: % holds its anchor % times, not %', r.sig, v_n, r.n; end if;
+    execute replace(v_def, r.a, r.b);
+  end loop;
+end $mig$;
+-- A PARTY THAT FELL WHOLE KEEPS ITS PLAN (2581-steady-after-a-wipe.sql retired): its heroes come back at a lower limit, and the player's own number is the player's
+drop trigger if exists hr_steady_after_wipe on public.hunt_sessions;
+drop function if exists public.hr_steady_after_wipe();
+
+-- ── §3 WHO MAY CALL WHAT ─────────────────────────────────────────────────────
+revoke all on function public.hr_hunt_back_of(uuid, int, uuid), public.hr_hunt_back_done(uuid, int, uuid, jsonb),
+  public.hr_hunt_back_fall(uuid, int, uuid, text), public.hr_hunt_back_press(uuid), public.hr_hunt_fell_leaving() from public, anon, authenticated, service_role;
+revoke all on function public.hr_hunt_back_cancel(int, uuid) from public, anon, service_role;
+grant execute on function public.hr_hunt_back_cancel(int, uuid) to authenticated;
+do $mig$
+declare v_role text; v_fn text;
+begin
+  foreach v_role in array array['hr_engine', 'hr_tick'] loop
+    continue when not exists (select 1 from pg_roles where rolname = v_role);
+    foreach v_fn in array array['hr_hunt_back_of(uuid,int,uuid)', 'hr_hunt_back_done(uuid,int,uuid,jsonb)', 'hr_hunt_back_fall(uuid,int,uuid,text)',
+                                'hr_hunt_back_press(uuid)', 'hr_hunt_back_cancel(int,uuid)'] loop
+      execute format('revoke all on function public.%s from %I', v_fn, v_role);
+    end loop;
+  end loop;
+end $mig$;
+delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname = 'hr_hunt_back_cancel';
+insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
+  ('hr_hunt_back_cancel', 'p_slot integer, p_idem uuid', 'authenticated',
+   'added 3602 (hero-back): the caller''s own fallen hero stays in town instead of walking back to its hunt; own slot, idempotent, the hunt gate; moves no value');
+
+-- ── §4 SELF-CHECK (CLAUDE.md §4), executed and rolled back ──
+-- (a) a death at Depth 38 under a limit of 100: back in back_s, the hunt's limit 33, the player's setting untouched. (b) a second hero of the same fall lowers it no more, and
+--     one at Depth 27 leaves the last safe Depth.
+--     (c) the plans of a party that is coming back stay. (d) a hero that was leaving comes back to nothing, and with nobody coming
+--     back a party that fell whole is planned at the last safe Depth again. (e) the verb is the player's alone and refuses a hero that is not waiting. (f) what a kill may pay
+--     is as it was down to Depth 35 and grows past it by the deep step alone.
+do $chk$
+declare v_u constant uuid := '000000c0-0000-4000-a000-000000003602'; v_inst uuid := gen_random_uuid(); v_g text; v_t timestamptz := date_trunc('second', now()); v jsonb; v_was jsonb; v_id uuid[]; v_role text; r record; v_top int; v_deep int;
+begin
+  foreach v_role in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop
+    continue when not exists (select 1 from pg_roles where rolname = v_role);
+    if has_function_privilege(v_role, 'public.hr_hunt_back_press(uuid)', 'execute') or has_function_privilege(v_role, 'public.hr_hunt_back_fall(uuid,integer,uuid,text)', 'execute')
+       or has_function_privilege(v_role, 'public.hr_hunt_back_done(uuid,integer,uuid,jsonb)', 'execute') or has_function_privilege(v_role, 'public.hr_hunt_back_of(uuid,integer,uuid)', 'execute') then
+      raise exception 'hero-back §4(e): % runs an internal function', v_role; end if;
+    if has_function_privilege(v_role, 'public.hr_hunt_back_cancel(integer,uuid)', 'execute') <> (v_role = 'authenticated') then
+      raise exception 'hero-back §4(e): the verb''s grant to % is wrong', v_role; end if;
+  end loop;
+  select g.hunt_id into v_g from public.hr_danger_grounds g where g.deep_steps > 0 order by g.hunt_id limit 1;
+  begin
+    insert into auth.users (id) values (v_u);
+    insert into public.player_state (user_id, slot) select v_u, n from generate_series(0, 2) n;
+    insert into public.hero_plans (user_id, slot, depth_limit) select v_u, n, 100 from generate_series(0, 2) n;
+    insert into public.hunt_instances (id, hunt_id, kind, settled_to, next_swing_at) values (v_inst, v_g, 'party', v_t, v_t);
+    insert into public.hunt_sessions (user_id, slot, hunt_id, instance_id, entered_at, hunt_from, settled_to, next_swing_at)
+      select v_u, n, v_g, v_inst, v_t, v_t, v_t, v_t from generate_series(0, 2) n;
+    select array_agg(h.id order by h.slot) into v_id from public.hunt_sessions h where h.instance_id = v_inst;
+    select g.top_step, g.deep_steps into v_top, v_deep from public.hr_danger_grounds g where g.hunt_id = v_g;
+    update public.hunt_instances set risk = 'bold', danger = v_top + 18 * v_deep, danger_top = v_top + 18 * v_deep, depth_limit = 100 where id = v_inst;
+    -- (a)
+    update public.hunt_sessions set ended_at = v_t + interval '1 minute', end_reason = 'died' where id = v_id[1];
+    perform public.hr_hunt_resume(v_u, 0, v_id[1], 'died', 0);
+    select h.after_done || jsonb_build_object('now', i.depth_limit, 'plan', hp.depth_limit) into v
+      from public.hunt_sessions h join public.hunt_instances i on i.id = h.instance_id join public.hero_plans hp on hp.user_id = h.user_id and hp.slot = h.slot where h.id = v_id[1];
+    if v->>'state' <> 'back' or v->>'now' <> '33' or v->>'limit' <> '33' or v->>'from' <> '100' or v->>'plan' <> '100'
+       or (v->>'at')::timestamptz <> v_t + interval '1 minute' + make_interval(secs => (select x.back_s from public.hr_danger_rules x where x.id)) then raise exception 'hero-back §4(a): %', v; end if;
+    -- (b)
+    update public.hunt_sessions set ended_at = v_t + interval '2 minutes', end_reason = 'died' where id = v_id[2];
+    perform public.hr_hunt_resume(v_u, 1, v_id[2], 'died', 0);
+    select h.after_done into v from public.hunt_sessions h where h.id = v_id[2];
+    if v->>'state' <> 'back' or v->>'limit' <> '33' then raise exception 'hero-back §4(b): %', v; end if;
+    update public.hunt_instances set danger = v_top + 7 * v_deep where id = v_inst;
+    -- (c)
+    update public.hunt_sessions set ended_at = v_t + interval '3 minutes', end_reason = 'died' where id = v_id[3];
+    perform public.hr_hunt_resume(v_u, 2, v_id[3], 'died', 0);
+    select h.after_done || jsonb_build_object('plans', (select string_agg(coalesce(hp.depth_limit, 0)::text, ',') from public.hero_plans hp where hp.user_id = v_u)) into v from public.hunt_sessions h where h.id = v_id[3];
+    if v->>'state' <> 'back' or v->>'limit' <> '25' or v->>'plans' <> '100,100,100' then raise exception 'hero-back §4(c): %', v; end if;
+    -- (d)
+    update public.hunt_sessions set after_done = null, ended_at = null, end_reason = null, leave_at = v_t where id = v_id[3];
+    update public.hunt_sessions set ended_at = v_t + interval '3 minutes', end_reason = 'died', leave_at = null where id = v_id[3];
+    if public.hr_hunt_back_of(v_u, 2, v_id[3]) is not null then raise exception 'hero-back §4(d): a hero that was leaving came back'; end if;
+    -- (f)
+    for r in select * from (values (0, 0), (15, 0), (25, 10)) x(past, more) loop
+      perform set_config('hr.danger_window', jsonb_build_object('instance', v_inst, 'step', 0, 'top', 0, 'hi', v_top + r.past * v_deep)::text, true);
+      v := public.hr_danger_bound(v_inst, v_u, 0, 1000);
+      if r.past = 0 then v_was := v; end if;
+      if abs((v->>'level_xp_max')::numeric / (v_was->>'level_xp_max')::numeric - (select power(1 + x.deep_more_xp_ppm / 1000000.0, r.more * v_deep) from public.hr_danger_rules x where x.id)) > 0.02
+         or abs((v->>'coin_pm')::numeric / (v_was->>'coin_pm')::numeric - (select power(1 + x.deep_more_coin_ppm / 1000000.0, r.more * v_deep) from public.hr_danger_rules x where x.id)) > 0.001 then
+        raise exception 'hero-back §4(f): % Depths past the top a kill may pay % against %', r.past, v, v_was; end if;
+    end loop;
+    perform set_config('hr.danger_window', '', true);
+    -- (e)
+    perform set_config('request.jwt.claim.sub', v_u::text, true);
+    if public.hr_hunt_back_cancel(2, gen_random_uuid())->>'error' is distinct from 'not_waiting' then raise exception 'hero-back §4(e): a hero that is not waiting was cancelled'; end if;
+    raise exception 'ROLLBACK-OK';
+  exception when others then
+    if sqlerrm <> 'ROLLBACK-OK' then raise; end if;
+  end;
+  if exists (select 1 from auth.users where id = v_u) then raise exception 'hero-back §4: the probe leaked'; end if;
+  perform public.hr_assert_grant_hygiene(true);
+end $chk$;

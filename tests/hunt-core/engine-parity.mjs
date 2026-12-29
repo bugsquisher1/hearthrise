@@ -558,6 +558,7 @@ const WRITERS = [
   ['src/core/hunt/arena-step.js', 'w.units = units; staleIndex(inst);', 'the two sides turn about (an arena\'s ground only)'],
   ['src/core/hunt/pull-cycle.js', 'if (u && on.length) { u.target = on[i % on.length].id; staleIndex(inst); }', 'spawnAdds drops the index'],
   ['src/core/hunt/pull-cycle.js', 'u.alive = false;', 'fallen drops the index'],
+  ['src/core/hunt/pull-cycle.js', 'm.target = aimOf(inst, m, from);', 'nextPackHears drops the index once the last one has joined'],
   ['src/core/hunt/pull-cycle.js', 'u.target = null;', 'fallen drops the index'],
   ['src/core/hunt/drag.js', 'setDown(inst, u, best.x, best.y); u.target = m.id;', 'a hero\'s target, in no kept list (hookTo)'],
   ['src/core/hunt/big-moves.js', 'u.target = m.id;', 'a hero\'s target, in no kept list (leapTo)'],

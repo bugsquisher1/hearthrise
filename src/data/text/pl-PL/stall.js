@@ -139,7 +139,7 @@ export const STALL = {
   prem_beta: 'Aktywne w czasie bety',
   prem_off: 'Nieaktywne',
   bless_what: 'Zmniejsza utratę XP i umiejętności po śmierci o {pct}. Zużywa się przy śmierci.',
-  bless_bold: 'Bohaterowie mogą zginąć tylko na polowaniu w trybie Śmiałym.',
+  bless_bold: 'Bohaterowie mogą zginąć tylko poniżej Głębi 25 i w walkach z bossami na Śmiałym.',
   blessed: 'Pobłogosławiono',
   bless: 'Pobłogosław — {price}',
   bless_free: 'Pobłogosław — za darmo',

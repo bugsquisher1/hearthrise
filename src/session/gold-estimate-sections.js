@@ -24,9 +24,3 @@ export function paysOf(cs) {
   const grounds = groundsOf(cs);
   return grounds ? Object.fromEntries(Object.entries(grounds).filter(([, g]) => isObj(g) && Number.isSafeInteger(g.pay)).map(([h, g]) => [h, g.pay])) : null;
 }
-
-/** The hero Level the server made them at (the section's `level`), or null. */
-export function goldEstimateLevelOf(cs) {
-  const raw = cs && typeof cs.read === 'function' ? cs.read('gold_estimate') : undefined;
-  return isObj(raw) && nat(raw.level) && raw.level > 0 ? raw.level : null;
-}

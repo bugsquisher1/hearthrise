@@ -27,7 +27,7 @@ export const CREW = {
   st_home: 'Wrócił do miasta',
   st_town: '{town}',
   in_party: 'Bohaterowie w drużynie',
-  leader_tip: 'Wybiera łowisko i Ryzyko drużyny.',
+  leader_tip: 'Wybiera łowisko i Limit Głębi drużyny.',
   open_slot: 'Wolne miejsce',
   invited: 'Zaproszenie wysłane',
   recruit: 'Zrekrutuj',

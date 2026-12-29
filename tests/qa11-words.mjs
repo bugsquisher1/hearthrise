@@ -15,7 +15,6 @@
 //
 //   QW-DIE    F1's sweep: a Bold ground in the hero's range names what a death takes, in the engine's own loss with the server's Blessing cut; Careful and Steady
 //             name none; a boss room names it on Bold, and on a safe Risk where it falls back (BR-1), for this hero and each own hero beside it (the page half: confirm-press CP-ROOM)
-//   QW-RISK   pass 12: under a ground's entry neither Careful's line nor Bold's says a pay the hero does not get
 //   QW-GOLD   F2, pass 12: a ground so far above a hero that it loses gold says so, by that ground's own measured lines (tests/far-ground.mjs FG-6 plays them)
 //   QW-TALLY  F3: every task a lone hero and a four can both take says both times, the four's never the longer, and no row says one time for all
 //   QW-PRICE  F5: before Enter a store supply is priced by the ground's whole range, the server's rule; with no ground picked by its own row
@@ -103,20 +102,6 @@ async function pure(base) {
     if (HL.aboveWords({ hunt: 'unmeasured', band: [60] }, 40, 'careful') !== CAN) fails.push('QW-GOLD an unmeasured ground promises ' + HL.aboveWords({ hunt: 'unmeasured', band: [60] }, 40, 'careful'));
   }
 
-  { // QW-RISK: under the entry no Risk's line promises pay (Careful out-earned Steady there, Bold dies); at the entry it does
-    const PANE = await imp('src/shell/windows/company-pane.js');
-    const el = (a = {}) => ({ a, textContent: '', hidden: false, disabled: false, getAttribute(k) { return k in this.a ? this.a[k] : null; }, setAttribute(k, v) { this.a[k] = String(v); }, hasAttribute(k) { return k in this.a; }, removeAttribute(k) { delete this.a[k]; } });
-    const line = (risk, level) => {
-      const small = [el(), el()], press = Object.assign(el({ 'data-risk': risk }), { querySelectorAll: () => small });
-      const box = Object.assign(el(), { querySelectorAll: () => [press], querySelector: (q) => (/note|depth|gold|die/.test(q) ? el() : null) });
-      PANE.patchStance({ querySelector: (q) => (q === '.hw-limit' ? null : box) }, { character: cs({ danger: { risk, limit: 20, held: {}, playing: null }, gold_estimate: level === null ? undefined : { level, grounds: {} } }) }, { hunt: 'muster_barrows', pending: false, follower: false });
-      return small.map((e) => e.textContent).join(' · ');
-    };
-    const reads = [['careful', 54, 'No Death · Retreats'], ['careful', 55, 'No Death · Shallow'], ['bold', 30, 'Death Risk · Rares +25%'], ['bold', 60, 'Death Risk · Rares +25%'],
-      ['steady', 30, 'No Death · Safe Depth'], ['steady', 60, 'No Death · Deeper'], ['careful', null, 'No Death · Shallow']];
-    for (const [risk, level, want] of reads) if (line(risk, level) !== want) fails.push('QW-RISK ' + risk + ' at Level ' + level + ' reads ' + JSON.stringify(line(risk, level)));
-  }
-
   { // QW-TALLY
     const { TALLY_TASKS } = await imp('src/data/tally-tasks.js'), TW = await imp('src/shell/windows/tally.js'), { HUNT_INDEX } = await imp('src/data/hunts.js');
     for (const t of TALLY_TASKS) {
@@ -146,15 +131,15 @@ async function pure(base) {
   }
 
   { // QW-PRICE
-    const HG = await imp('src/shell/hunt-go.js'), SB = await imp('src/data/supply-basics.js'), W = await imp('src/core/wage.js'), { DANGER_GROUNDS, DANGER } = await imp('src/data/danger.js');
+    const HG = await imp('src/shell/hunt-go.js'), SB = await imp('src/data/supply-basics.js'), W = await imp('src/core/wage.js'), { DANGER_GROUNDS, DANGER, DEEP, DEPTHS, SAFE_DEPTH } = await imp('src/data/danger.js');
     const store = [{ id: 'salted_shrimp', kind: 'heal', partner: 'cooked_shrimp', heals: 72, mana: 0, price: 4 }];
     const slot = { slot: 0, action: { type: 'consume', id: 'salted_shrimp' }, conditions: [], join: 'and', usable: true };
     const food = (o, hunt) => (HG.beforeLines(cs(Object.assign({ hunt_settings: { preset: 0, presets: [], slots: [slot], store }, state: { gold: 5000 }, inventory: {}, equipment: { weapon: 'practice_sword' } }, o)), { hunt }) || []).find((l) => l.id === 'food') || {};
-    const g = DANGER_GROUNDS.krells_hold, use = (step) => SB.storeUsePrice('salted_shrimp', W.depthStep('krells_hold', step));
-    const open = food({ danger: { risk: 'steady', held: {}, playing: null } }, 'krells_hold').text;
-    if (!(use(g.topStep) > use(g.floorStep)) || open !== 'Food: Salted Shrimp (' + use(g.floorStep) + '–' + use(g.topStep) + ' gp)') fails.push('QW-PRICE a ground not yet held prices the food ' + JSON.stringify(open));
-    const deep = food({ danger: { risk: 'steady', held: { krells_hold: g.topStep }, playing: null } }, 'krells_hold').text, from = use(g.topStep - DANGER.startMargin);
-    if (deep !== 'Food: Salted Shrimp (' + (from < use(g.topStep) ? from + '–' : '') + use(g.topStep) + ' gp)') fails.push('QW-PRICE a ground held at its top prices the food ' + JSON.stringify(deep));
+    const g = DANGER_GROUNDS.krells_hold, END = g.topStep + DEEP.stepsPerDepth * (SAFE_DEPTH - DEPTHS), use = (step) => SB.storeUsePrice('salted_shrimp', W.depthStep('krells_hold', step));
+    const open = food({ danger: { risk: 'steady', limit: 25, held: {}, playing: null } }, 'krells_hold').text;
+    if (!(use(g.topStep) > use(g.floorStep)) || open !== 'Food: Salted Shrimp (' + use(g.floorStep) + '–' + use(END) + ' gp)') fails.push('QW-PRICE a ground not yet held prices the food ' + JSON.stringify(open));
+    const deep = food({ danger: { risk: 'steady', limit: 25, held: { krells_hold: g.topStep }, playing: null } }, 'krells_hold').text, from = use(g.topStep - DANGER.startMargin);
+    if (deep !== 'Food: Salted Shrimp (' + (from < use(END) ? from + '–' : '') + use(END) + ' gp)') fails.push('QW-PRICE a ground held at its top prices the food ' + JSON.stringify(deep));
     if (food({}, null).text !== 'Food: Salted Shrimp (4 gp)') fails.push('QW-PRICE with no ground picked the food reads ' + JSON.stringify(food({}, null).text));
   }
 
@@ -241,7 +226,6 @@ async function pure(base) {
 }
 
 const MUTANTS = [
-  ['Bold promises a pay it does not bring (QW-RISK)', 'src/data/text/hunts.js', "stance_line_bold: 'Death Risk · Rares +25%'", "stance_line_bold: 'Death Risk · High Pay'"],
   ['QW-UNIT the House is bought in the House', 'src/data/hunt-tutorial.js', "t(deed.name === say('House') ? 'coach.goal_house' : 'coach.goal_deed'", "t('coach.goal_deed'"],
   ['QW-DIE a Bold ground in range names no death', 'src/shell/hunt-list.js', "  return r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ?", "  return false ?"],
   ['QW-DIE a Steady ground names a death', 'src/shell/hunt-list.js', "r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ?", "r && Number.isInteger(level) && level >= r.band[0] ?"],
@@ -257,8 +241,6 @@ const MUTANTS = [
   ['QW-GOLD a far Careful ground hides its risk', 'src/shell/hunt-list.js', "may && (risk === 'steady' || gap >= may)", "may && risk === 'steady'"],
   ['QW-GOLD one rule for every ground', 'src/shell/hunt-list.js', 'LOSES_GOLD_UNDER[r.hunt] || [0, 0, 1]', '[20, 60, 20]'],
   ['QW-GOLD an unmeasured ground promises pay', 'src/shell/hunt-list.js', '|| [0, 0, 1]', '|| [0, 0, 0]'],
-  ['QW-RISK a Risk promises pay under the entry', 'src/shell/windows/company-pane.js', "lv < DANGER_GROUNDS[o.hunt].entryLevel", 'false'],
-  ['QW-RISK no Risk ever says its pay', 'src/shell/windows/company-pane.js', "lv < DANGER_GROUNDS[o.hunt].entryLevel", 'true'],
   ['QW-TALLY an evening of wolves for a four', 'src/data/tally-tasks.js', "label: 'Gray Wolves', count: 18, hoursPm: 800, party: false, soloPm: [500, 1000], fourPm: 150", "label: 'Gray Wolves', count: 18, hoursPm: 800, party: false, soloPm: [5000, 6000], fourPm: 5000"],
   ['QW-TALLY a daily task takes a four half its day', 'src/data/tally-tasks.js', "label: 'Orchard Boars', count: 8, party: false, turns: true, daily: true, soloPm: null,", "label: 'Orchard Boars', count: 80, party: false, turns: true, daily: true, soloPm: null, fourPm: 5000,"],
   ['QW-TALLY her gold follows the count', 'src/data/tally-tasks.js', "gold: goldOf(r, hoursPm) }", "gold: Math.round(goldOf(r, hoursPm) * r.count / 60) }"],

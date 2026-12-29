@@ -309,8 +309,8 @@ export async function rules(base) {
     row('party_outfit', { outfit: { pieces: 3, total: 900 } }, [['for two pieces', { outfit: { pieces: 2, total: 900 } }], ['with nothing priced', { outfit: null }], ['during a hunt', { huntId: 'millrace_sewer' }]]);
     row('king_call', { kingCall: { ok: true, need: 10 } }, [['before his wins open it', { kingCall: { ok: false, need: 10 } }], ['with the server silent', { kingCall: null }], ['at Level 17', { charLevel: 17 }],
       ['to a lone hero', { inParty: false }], ['during a hunt', { huntId: 'millrace_sewer' }]]);
-    row('bold_choice', { charLevel: 24, floored: 'millrace_sewer', danger: { risk: 'steady' } }, [['before Depth 20 was held', { floored: '' }], ['with the server silent', { floored: null }],
-      ['to a party already on Bold', { danger: { risk: 'bold' } }], ['at Level 20', { charLevel: 20 }], ['to a lone hero', { inParty: false }]]);
+    row('bold_choice', { charLevel: 24, floored: 'millrace_sewer', danger: { limit: 25 } }, [['before the last safe Depth was held', { floored: '' }], ['with the server silent', { floored: null }],
+      ['to a party already past the safe Depths', { danger: { limit: 26 } }], ['at Level 20', { charLevel: 20 }], ['to a lone hero', { inParty: false }]]);
     const { sealsSaid } = await imp('src/shell/windows/report-side.js'), sec = (n) => ({ pieces: Array.from({ length: n }, () => ({})) });
     is('FD-CARDS', 'what a Seal is, said with one waiting, none waiting, three opened, four opened, no section', [sealsSaid(1, sec(0)), sealsSaid(0, sec(0)), sealsSaid(1, sec(3)), sealsSaid(1, sec(4)), sealsSaid(1, null)], [true, false, true, false, false]);
   }
@@ -357,7 +357,7 @@ const MUTANTS = [
   ['Mana is told before the first drink', 'src/data/hunt-tutorial.js', "when: [HUNTING, { kind: 'drank' }]", 'when: [HUNTING]', 'FD-CARDS'],
   ['the Rat King\'s card comes back with him beaten', 'src/data/hunt-tutorial.js', '!f.kingCall || !(f.kingCall.won > 0)', 'true', 'FD-ROOMS'],
   ['the Rat King is called out before his wins open it', 'src/data/hunt-tutorial.js', '!!f.kingCall && f.kingCall.ok === true', '!!f.kingCall', 'FD-CARDS'],
-  ['Bold is offered to a party on Bold', 'src/data/hunt-tutorial.js', " && !!f.danger && f.danger.risk !== 'bold'", '', 'FD-CARDS'],
+  ['a higher Depth Limit is offered to a party that has one', 'src/data/hunt-tutorial.js', " && !!f.danger && !(f.danger.limit > SAFE_DEPTH)", '', 'FD-CARDS'],
   ['party gear is offered for one piece', 'src/data/hunt-tutorial.js', "{ kind: 'outfit_ready', n: 3 }", "{ kind: 'outfit_ready', n: 1 }", 'FD-CARDS'],
   ['what a Seal is, said for good', 'src/shell/windows/report-side.js', ' && sec.pieces.length <= FIRST_SEALS;', ';', 'FD-CARDS'],
 ];

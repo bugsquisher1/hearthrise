@@ -34,6 +34,7 @@ import { refusalWords, runIntent } from '../intent-words.js';
 import { gotoKey, targetOf } from '../goto.js';
 import { markPlayer, playerTargetOf, entriesFor } from '../context-menu.js';
 import { menuProvidersOf } from '../menu-providers.js';
+import { limitWord } from '../../session/danger-sections.js';
 import { fallenOf, wayBackOf, rejoinAsk, rejoinPress, rejoinRisk, rejoinedWords } from '../fallen.js';
 import { leaveAndSay, rosterOf, liveRoster, seatPlayer, seatOffline, leaveOff, disbandOff } from '../widgets/party-panel.js';
 import { ruleView, ruleAct } from '../widgets/party-leave.js';
@@ -257,7 +258,7 @@ function settingsHtml(c, sc, card, short) {
       + (hold.warn ? '<p class="so-warn">' + esc(hold.warn) + '</p>' : '');
   }
   if (c.p.hunt && (short || !ruleView(r, 'fall').show)) h += setRow(esc(t(r.anyHunting ? 'crew.ground' : 'crew.last_hunt')), '<b>' + esc(huntName(c.p.hunt)) + '</b>');
-  if (c.p.huntRisk) h += setRow(esc(t('hunts.head_stance')), '<b>' + esc(t('hunts.stance_' + c.p.huntRisk)) + '</b>');
+  if (c.p.huntRisk) h += setRow(esc(t('depth.limit')), '<b>' + esc(limitWord({ risk: c.p.huntRisk })) + '</b>');
   return h;
 }
 
@@ -284,8 +285,8 @@ function letterHtml(ctx, cs, c, i, sc) {
   /* a short name stands under its picture; with a long one they are a line of their own ("Ada ThornCorra", town review 2026-12-23 T127) */
   const names = come.map((o) => nameOf(o) || ''), apart = names.some((n) => n.length > 7);
   const line = (k, v, o = '') => '<p class="so-l-r' + o + '"><span>' + esc(k) + '</span><b>' + esc(v) + '</b></p>';
-  /* a hunt under way names its ground alone, clear of the seal, and its Risk (1911-party-hunt-risk.sql); a letter with no room for both drops the faces, never the names */
-  return '<article class="so-letter' + (i.risk ? ' is-told' : '') + (apart ? ' is-apart' : '') + (apart && (i.risk || come.length > 2) ? ' is-full' : '') + '"><h4>' + esc(t('crew.invitation')) + '</h4><h3>' + esc(i.from) + '</h3>' + (i.hunt ? (i.risk ? '<p class="so-l-r"><b>' + esc(huntName(i.hunt)) + '</b></p>' : line(t('crew.last_hunt'), huntName(i.hunt))) : '') + (i.risk ? line(t('hunts.head_stance'), t('hunts.stance_' + i.risk), i.risk === 'bold' ? ' is-warn' : '') : '') + (band ? line(t('crew.rec_level'), band[0] + '–' + band[1]) : '')
+  /* a hunt under way names its ground alone, clear of the seal, and its Depth Limit (1911-party-hunt-risk.sql); a letter with no room for both drops the faces, never the names */
+  return '<article class="so-letter' + (i.risk ? ' is-told' : '') + (apart ? ' is-apart' : '') + (apart && (i.risk || come.length > 2) ? ' is-full' : '') + '"><h4>' + esc(t('crew.invitation')) + '</h4><h3>' + esc(i.from) + '</h3>' + (i.hunt ? (i.risk ? '<p class="so-l-r"><b>' + esc(huntName(i.hunt)) + '</b></p>' : line(t('crew.last_hunt'), huntName(i.hunt))) : '') + (i.risk ? line(t('depth.limit'), limitWord({ risk: i.risk }), i.risk === 'bold' ? ' is-warn' : '') : '') + (band ? line(t('crew.rec_level'), band[0] + '–' + band[1]) : '')
     + '<hr>' + (come.length ? '<h4>' + esc(t('crew.joining')) + '</h4><div class="so-l-faces">' + come.map((o, n) => '<span><i class="so-l-f">' + faceHtml(lookOf(o)) + '</i>' + (apart ? '' : esc(names[n])) + '</span>').join('') + '</div>'
       + (apart ? '<p class="so-l-names">' + names.map((n) => '<span>' + esc(n) + '</span>').join(', ') + '</p>' : '') : '')
     + (bar ? '<p class="so-l-bar">' + esc(bar) + '</p>' : leaves ? line(t('crew.on_joining'), t(leaves), ' is-warn') : '')

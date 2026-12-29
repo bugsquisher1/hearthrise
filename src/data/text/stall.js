@@ -154,7 +154,7 @@ export const STALL_TEXT = Object.freeze({
   prem_beta: 'Active During Beta',
   prem_off: 'Inactive',
   bless_what: 'Reduces XP and skill loss on death by {pct}. Consumed upon death.',
-  bless_bold: 'Heroes can only die during Bold hunts.',
+  bless_bold: 'Heroes can die only past Depth 25 and in boss fights on Bold.',
   blessed: 'Blessed',
   bless: 'Bless — {price}',
   bless_free: 'Bless — Free',

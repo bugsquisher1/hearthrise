@@ -34,7 +34,7 @@ const FB6_PARTY = ref('src/data/company.js', 'COMPANY_RULES', undefined, ['live'
 const FB6_REST = ref('src/data/company.js', 'COMPANY_RULES', undefined, ['restPlan']);
 const FB7_REPORT = ref('src/data/hunt-report.js', 'HUNT_REPORT', undefined, ['live']);
 /* THE DANGER SCALE ON A GROUND (lane/first-hour-rewrite; 20-v030-the-roads.md 1.2: the tier path is removed, R10): a ground's row in
-   DANGER_GROUNDS is its flag, so the depth and Risk rows turn on when R10 puts the Cellar and the Sewer on the scale, with no edit here. */
+   DANGER_GROUNDS is its flag, so the depth and Depth Limit rows turn on when R10 puts the Cellar and the Sewer on the scale, with no edit here. */
 const ON_SCALE = (id) => ref('src/data/danger.js', 'DANGER_GROUNDS', undefined, [id]);
 const FB9_MARKET = ref('src/data/market-open.js', 'MARKET_OPEN', undefined, ['live']);
 const FB11_TALENTS = ref('src/data/roads.js', 'ROAD_RULES', undefined, ['live']);
@@ -61,9 +61,9 @@ export const THE_PATH = Object.freeze([
     ref('src/data/recruits.js', 'RECRUITS', undefined, ['live']), 'account',
     'The Mill Cellar is clear. The Sewer is the next hunting ground.'),
   row('sewer', level(HUNTS('millrace_sewer')), ['hunts'], null, 'hero', 'Level 5: The Sewer unlocks for parties.'),
-  /* the Risk pick at the first party ground on the scale (20 sections 1.2 and 3.1), its coach card hunt-tutorial.js risk_pick */
+  /* the Depth Limit, met at the first party ground on the scale (20 sections 1.2 and 3.1), its coach card hunt-tutorial.js risk_pick */
   row('risk', level(HUNTS('millrace_sewer')), ['hunts'], ON_SCALE('millrace_sewer'), 'account',
-    'Level 5: choose a Risk for The Sewer. Steady is the default. Death is possible only on Bold.', 'risk_pick'),
+    'Level 5: check the Depth Limit for The Sewer. Heroes can die only past Depth 25.', 'risk_pick'),
   row('party_ready', event('party_ready', 5), ['hunt-party'], FB6_PARTY, 'account', 'Party ready for The Sewer.'),
   row('rest_plan', event('party_hunt_10min', 6), ['skills-trade', 'rest_plan', 'farm', 'house'], FB6_REST, 'account',
     'When Stamina runs out, heroes switch to town work.'),

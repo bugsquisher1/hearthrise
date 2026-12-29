@@ -25,6 +25,7 @@ import { SUPPLIES } from '../../../src/data/supplies.js';
 import { huntGroundOf } from '../../../src/core/hunt-ground.js';
 import { buildProblems, buildOn } from '../../../src/core/roads.js';
 import { PRACTICE, practiceGround, practiceTest } from '../../../src/core/practice-run.js';
+import { stanceAt } from '../../../src/core/hunt/danger.js';
 import { memberInput, heroOf } from './hunt-settle.js';
 import { seederFor } from './hunt-seed.js';
 import { INTENT_ERRORS } from './intents.js';
@@ -91,7 +92,7 @@ export function practiceLineup(read, slot, draft) {
 /** The answer's body from the read and the draft: { ok, ... } or a named refusal's { status, body }. No I/O. */
 export function testFrom(read, slot, draft, clock) {
   const where = huntGroundOf(read.hunt);
-  const ground = where && practiceGround(where.ground, read.risk, MONSTERS);
+  const ground = where && practiceGround(where.ground, stanceAt(where.ground, read.risk, read.step), MONSTERS);
   if (!ground) return no(409, INTENT_ERRORS.NO_GROUND);
   if (buildProblems(buildOn(withDraft({}, draft), draft.weapon), read.level).length) return no(409, INTENT_ERRORS.BAD_DRAFT);
   const company = practiceLineup(read, slot, null);

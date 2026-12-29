@@ -46,7 +46,8 @@ export function leashAllows(inst, unit, x, y) {
     return held < 0 || inArea(inst, held, x, y);
   }
   if (!Number.isInteger(unit.pocket)) return false;
-  return inArea(inst, unit.pocket, x, y);
+  /* (one the fight drew from the next pack, pull-cycle.js nextPackHears, walks in from outside: held once it is there) */
+  return inArea(inst, unit.pocket, x, y) || !inArea(inst, unit.pocket, unit.x, unit.y);
 }
 
 /** Has the hero holding pocket `pocket`'s aggro left its pack area? */

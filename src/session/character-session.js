@@ -15,7 +15,7 @@
 //   setResidue(f, v)   a display preference: the residue changes at once; the ACCOUNT's writer puts every hero's in one
 //                      hr_put_client_states a burst (residue-put.js; a session made alone has a writer of its own)
 //   setHuntOptions(p, o) the hunt settings INTENT (hr_action_set_options); the new settings arrive only in the re-read
-//   (a ground's Risk on the Danger scale is danger-intents.js setRisk, read from danger-sections.js)
+//   (a ground's Depth Limit is danger-intents.js setDepthLimit, read from danger-sections.js)
 //   enterHunt(h, b, p) the go-hunting INTENT (hr_hunt_enter), re-read the same way
 //   leaveHunt()        the leave INTENT (hr_hunt_leave), re-read the same way
 //   moveStorage(i,n,d,chest?) the ACCOUNT storage INTENT (hr_bank_move; a deposit can name its chest), re-read (every hero shows it: bankOf); refused: resync(); many whole stacks at once: storage-intents.js

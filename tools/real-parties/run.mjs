@@ -55,7 +55,7 @@ export async function play(G, party, { stance = 'bold', start = 'deep', hours = 
   const { S, AC, XP, D, ITEMS, MONSTERS } = G;
   const read = structuredClone(party.read), inst = read.instance, row = D.DANGER_GROUNDS[inst.hunt];
   const deepest = stance === 'bold' ? row.topStep + (limit - D.DEPTHS) * D.DEEP.stepsPerDepth : row.topStep;
-  /* past Depth 25 a party climbs to its limit, as it would on live: it opens where it stands today */
+  /* past Depth 25 a party climbs to its limit, as it would on live: it opens where it stands today (start 'limit': at its limit, for a test of a death) */
   const opens = Math.min(deepest, row.topStep + (25 - D.DEPTHS) * D.DEEP.stepsPerDepth);
   const t0 = Number(inst.settled_to_ms);
   if (!exact) {
@@ -63,7 +63,7 @@ export async function play(G, party, { stance = 'bold', start = 'deep', hours = 
     for (const m of read.members) {
       m.unit_id = null;
       Object.assign(m.session, { stamina_ms: 1000 * H, stamina_max_ms: 1000 * H, hours_limit: null, stop_level: null, leave_at_ms: null, change_at_ms: null, carry: {}, hunt_from_ms: t0, swing_index: 0 });
-      m.session.options = { ...m.session.options, risk: stance, danger: start === 'deep' ? opens : row.floorStep, depth_limit: limit, stop_rules: [] };
+      m.session.options = { ...m.session.options, risk: stance, danger: start === 'limit' ? deepest : start === 'deep' ? opens : row.floorStep, depth_limit: limit, stop_rules: [] };
       for (const l of Object.values(m.session.bag)) l.left = l.loaded;
       m.state.state.gold = Math.max(Number(m.state.state.gold) || 0, 50000000);
     }

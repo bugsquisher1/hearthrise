@@ -4,7 +4,7 @@
 // Hunting review 2026-12-23 H48: under Details stood the old card's sentences, "Safe" and "Never under 25% health" (one hero's) over "The party fell
 // back 5 times, last when Barrow Pikeman took Una to 4% health" (the party's). Each fact is a row now, and says whose it is by where it stands:
 //   TIME IN HUNT        a row a hero, how long and what ended it, when they did not go home as one (../hunt-times.js)
-//   LOWEST HEALTH       a row a hero, with what struck it   ·   DEPTH  the Risk, where the hunt stood, the deepest and the last Retreat
+//   LOWEST HEALTH       a row a hero, with what struck it   ·   DEPTH  where the hunt stood, the deepest and the last Retreat
 //   IMBUEMENTS          a row a worn imbuement, what it did for its hero
 //   XP GAINED           a row a hero   ·   HEALING SOURCES  the party's   ·   SUPPLY CONSUMPTION  the party's, what ran out and the cost an hour
 //   ATTACKS COUNTERED   the party's, a row an attack with a Counter: stopped, of all it met
@@ -23,7 +23,6 @@ import { whole, gold, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { nameOf } from '../../session/item-sections.js';
-import { STANCE_IDS } from '../../session/danger-sections.js';
 import { changedSlot } from '../../hunt-view/hunt-report.js';
 import { sanitizeSummaries } from '../../hunt-view/summary-model.js';
 import { summariesOf } from '../../hunt-view/summary-recorder.js';
@@ -58,9 +57,7 @@ function healthRows(party) {
 
 function depthRows(cur, d) {
   if (!d) return [];
-  const risk = d.risk && STANCE_IDS.includes(d.risk) ? t('hunts.stance_' + d.risk) : '', at = (n) => whole(n) + ' / ' + whole(d.of);
-  const out = [risk ? [t('early.dc_risk'), d.after && d.risk !== 'bold' ? t('early.rd_risk_after', { stance: risk }) : risk] : null,
-    d.held !== null ? [t(cur.live ? 'early.rd_depth_now' : 'early.rd_depth_end'), at(d.held)] : null, d.deep !== null ? [t('early.rd_deepest'), at(Math.max(d.deep, d.held || 0))] : null,
+  const out = [d.held !== null ? [t(cur.live ? 'early.rd_depth_now' : 'early.rd_depth_end'), whole(d.held)] : null, d.deep !== null ? [t('early.rd_deepest'), whole(Math.max(d.deep, d.held || 0))] : null,
     [t('hud.ir_retreats'), whole(d.n) + (d.n >= HUNT_REPORT.fallsMax ? '+' : '')]];
   if (d.n > 0 && d.last) {
     const [name, pm, monster] = d.last;

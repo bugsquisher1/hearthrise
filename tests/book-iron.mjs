@@ -119,10 +119,13 @@ async function pure(base = ROOT) {
   if (once !== 'cellar_rat,cellar_spider,gnawler,grain_beetle,rat') bad('the creatures with no rank to chase', once);
   for (const g of lib.grounds.keys()) if (!BOOK_HABITAT[g]) bad('no habitat drawn for', g);
   for (const it of lib.items.values()) if (it.slot && !hasText('book.slot_' + it.slot)) bad('no name for the slot', it.slot);
-  const { LISTS, wordOf, tipOf } = await imp('src/shell/windows/book-iron/model.js'), { RISKS } = await imp('src/data/danger.js'), { ITEM_DESC } = await imp('src/data/item-descriptions.js');
+  const { LISTS, wordOf, tipOf } = await imp('src/shell/windows/book-iron/model.js'), { SAFE_DEPTH } = await imp('src/data/danger.js'), { ITEM_DESC } = await imp('src/data/item-descriptions.js');
   const old = /hunting block|slot order|monster|\bjobs?\b|\btally\b|inner flame|\{/i;
   for (const id of LISTS.glossary()) if (!(hasText('book.tip_' + id) || hasText('glossary.tip_' + id)) || old.test(wordOf(id) + ' ' + tipOf(id))) bad('the Glossary\'s old words, ' + id + ':', [wordOf(id), tipOf(id)]);
-  for (const n of [RISKS.careful.fallPm, RISKS.steady.fallPm, RISKS.bold.lastPm]) if (!tipOf('risk').includes(' ' + n / 10 + '%')) bad('Risk does not say when each retreats:', tipOf('risk'));
+  if (!tipOf('risk').includes('past Depth ' + SAFE_DEPTH + '.')) bad('the Depth Limit does not say where a hero can die:', tipOf('risk'));
+  /* both halves of the scale say what they mean on their page, in rows that are there */
+  const { HALVES } = await imp('src/shell/windows/depth-bits.js');
+  for (const [id, ...rows] of HALVES) if (rows.length !== 2 || !rows.every(hasText)) bad('a half of the Depths has no words, ' + id + ':', rows);
   for (const [id, line] of Object.entries(ITEM_DESC)) if (/inner flame/i.test(line)) bad('a dropped word describes ' + id + ':', line);
   fails.push(...await titleWatch(imp));
   /* a material a workstation's next tier takes says so and names no trade; the server's Work switch decides, and none is taken while it is off */
@@ -212,7 +215,7 @@ async function checks(overrides, shots, opts) {
     if (runs('BK-13')) {
       const at = await open({ viewport: { width: 1366, height: 641 }, shippedFonts: true, before: iron, answer: { hr_hunt_log: () => LOG },
         mutateEnv: (e) => { e.hunt.hunt_id = 'millrace_sewer';   /* the Mill Cellar's plate says no Depth: it is the tutorial */
-          e.danger = { risk: 'steady', held: { millrace_sewer: 2 }, playing: { hunt: 'millrace_sewer', from: 'steady', risk: 'steady', start: 1, step: 2, cool: 0 } }; } }), { page } = at;
+          e.danger = { risk: 'steady', held: { millrace_sewer: 2 }, limit: 25, playing: { hunt: 'millrace_sewer', from: 'steady', risk: 'steady', limit: 25, start: 1, step: 2, cool: 0 } }; } }), { page } = at;
       const open13 = () => page.evaluate(() => [...document.querySelectorAll('[data-hs-win]')].filter((e) => e.getClientRects().length).map((e) => e.getAttribute('data-hs-win')).join());
       if (!at.up || !(await wait(page, () => !!document.querySelector('.ht-bar.is-iron .ht-depth')?.textContent, null, 9000))) fails.push('BK-13 no Depth on the hunt plate');
       else {
@@ -222,9 +225,6 @@ async function checks(overrides, shots, opts) {
         if (!up || wins !== 'wiki' || !ground || !said.includes(ground)) fails.push('BK-13 a click on Depth opened ' + JSON.stringify([wins, ground, said.slice(0, 120)]));
         await page.keyboard.press('Escape'); await page.waitForTimeout(400);
         if ((await open13()) !== '' || !(await page.$('.ht-bar.is-iron'))) fails.push('BK-13 Escape does not go back to the hunt: ' + (await open13()));
-        /* Risk beside it is changed on Hunts, so its press goes there (2026-12-24: it answered none) */
-        await page.click('.ht-fact.is-risk', { timeout: 4000 }).catch((e) => fails.push('BK-13 Risk: ' + e.message.split('\n')[0]));
-        if (!(await wait(page, () => !!document.querySelector('[data-hs-win="hunts"]:not(.is-leaving)'), null, 8000))) fails.push('BK-13 a click on Risk opened ' + JSON.stringify(await open13()));
       }
       await done('BK-13', at);
       await Promise.all([{ width: 955, height: 936 }, { width: 1024, height: 768 }].map(async (viewport) => {
@@ -523,7 +523,6 @@ const MUTANTS = [
   ['BK-1 the index stops at the first creature with a kill mark', 'src/shell/windows/book-iron/book.js', "box.querySelector('.bk-entry-row.is-on')", "box.querySelector('.is-on')"],
   ['BK-1 the Traits leave the right page blank', 'src/shell/windows/book-iron/page-reading.js', '  R.append(head, ...entries);\n  if (R.scrollHeight <= R.clientHeight + 2) return;\n', ''],
   ['BK-13 the Depth on the hunt plate opens the Hunts window', 'src/shell/widgets/depth-glow.js', "goTo('wiki', { tab: 'grounds', find: 'depth' })", "goTo('hunts', { tab: 'mill_cellar', find: null })"],
-  ['BK-13 the Risk on the hunt plate answers no press', 'src/shell/widgets/hunt-topbar.js', "if (action === 'risk') { ctx.show('hunts'); return; }", ''],
   ['BK-13 a half-screen page is set like a wide one', 'src/shell/windows/book-iron/book.js', 'HALF = 1000', 'HALF = 0'],
   ['BK-12 a low window keeps the book\'s first size (H170)', 'src/shell/windows/book-iron/book.js', 'LEAST_H = 180', 'LEAST_H = 300'],
   ['BK-2 another hero\'s kills are counted', 'src/shell/windows/book-iron/model.js', 'mine = log && log.kills[cs.slot] ? log.kills[cs.slot] : {}', 'mine = log ? Object.assign({}, ...Object.values(log.kills)) : {}'],

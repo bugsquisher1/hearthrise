@@ -92,7 +92,7 @@ import { START_EQUIPMENT, START_BAR } from './start-kit.js';
 import { RECRUITS } from './recruits.js';
 import { PARTY } from './party.js';
 import { manyName } from './plurals.js';
-import { DANGER_GROUNDS, DEPTHS } from './danger.js';
+import { DANGER_GROUNDS, DEPTHS, DEPTH_LIMIT, SAFE_DEPTH } from './danger.js';
 import { BAR_TEXT } from './text/bar.js';
 import { t } from './player-text.js';
 import { locale, joinWords, say, loc } from './lang.js';
@@ -394,7 +394,7 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* ── THE FIRST SEWER HUNT TEACHES THE GAME (Tyler 2026-12-06, played: "boring stand-and-watch"; lane/teach-first-hunt, the designer's beats).
      The party's first hunt is where every hero's job, the Target, the Distance, the bars and the analyzer all mean something, so it is
      taught there, one card at a time, each on the hunt's own clock (SEWER_AT: the server's hunt time) so a beat lands about once a minute
-     and the analyzer's waits for its per-hour numbers. Nothing pauses: the hunt is the server's, and on Steady the party falls back before a
+     and the analyzer's waits for its per-hour numbers. Nothing pauses: the hunt is the server's, and to SAFE_DEPTH the party falls back before a
      death, so reading is safe. Each card is read once for the account (Got it), never a wall, and a card it cannot say truly is passed by
      (SAY). Reactive, so they interrupt the chain only while the party hunts the Sewer; the chain's own cards wait behind them. ── */
   step('sewer_party', t('coach.sewer_party_title'), t('coach.sewer_party_any'),
@@ -496,7 +496,7 @@ export const HUNT_TUTORIAL = Object.freeze([
     'Set Fighting Style to Defensive.',
     /* done once the style moved, or it reads Defensive already (a tank's own default since 1621-party-styles-role-defaults: one on it was told to set it) */
     'hud_vitals', { kind: 'any', of: [READ, { kind: 'stance_changed' }, { kind: 'stance_defensive' }] },
-    /* off the scale only: on it the party falls back by itself and the Risk is the answer (fell_back, risk_pick) */
+    /* off the scale only: on it the party falls back by itself and the Depth Limit is the answer (fell_back, risk_pick) */
     { reactive: true, knowledge: true, gotIt: true, when: [HUNTING, FRESH, { kind: 'off_scale' }, { kind: 'eating_fast', n: BEATING_EATS, perHour: BEATING_PER_HOUR }], hooks: ['[data-coach-hook="stance"]'] }),
   /* Gated on THIS hero's Level (the server's level_xp), not only on the account having a second hero in town: a
      reactive card here interrupts the chain, so a Level 2 hero beside an older one was asked to party before its own
@@ -515,13 +515,13 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('go_below', 'Enter The Sewer as a Party',
     t('coach.go_below'),
     'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true, paced: true, stays: true, start: SEWER, when: [IN_TOWN], inWindow: t('coach.go_below_in') }),
-  /* THE RISK PICK, AT THE FIRST PARTY GROUND ON THE SCALE (20 sections 1.2 and 3.1; the Hunts window's Risk row, company-pane.js). Steady is set
-     with no press, so the card says so and names the one stance that can die. Passed by until a ground at the recruits' Level is on the scale.
+  /* THE DEPTH LIMIT, AT THE FIRST PARTY GROUND ON THE SCALE (20 sections 1.2 and 3.1; the Hunts window's Depth Limit, company-pane.js). It stands at SAFE_DEPTH
+     with no press, so the card says what lies past it. Passed by until a ground at the recruits' Level is on the scale.
      Back from the first hunt on the scale, once for the account (the taught list). Not `knowledge`: a four levels together would pass it by. */
-  step('risk_pick', t('coach.risk_pick_title'), 'Open Hunts and choose a Risk.',
+  step('risk_pick', t('coach.risk_pick_title'), 'Open Hunts and check the Depth Limit.',
     'hunt_picker', orGotIt({ kind: 'risk_set' }), { reactive: true, gotIt: true,
       lesson: 'risk', when: [IN_TOWN, { kind: 'level_at', at: PARTY_LEVEL }, { kind: 'scale_ground' }, FIRST_BEHIND],
-      hooks: ['[data-hs-win="hunts"] [data-hs-act="stance"][data-risk="steady"]'] }),
+      hooks: ['[data-hs-win="hunts"] [data-hs-act="limit"][data-to="25"]'] }),
   /* A FINISHED JOB HOLDS ITS HERO (audit 2026-11-29 R-02): in town, while the server says the job is done, ring the Work window's Collect. */
   step('job_due', t('coach.job_due_title'), t('coach.job_due'),
     'crafting', orGotIt({ kind: 'job_idle' }), { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'job_due' }], ring: { collect: true },
@@ -605,8 +605,7 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* ── C. The first return: sell or keep, cook, styles, Blessings before danger, Tamsin ── */
   /* Blessings first on the way back: they are one press and the next ground is where a hero can die (the panel: "Before the
      wolves" came after the wolves). */
-  /* ONLY WHERE A HERO CAN DIE (RD-Q3 a, Tyler 2026-11-22: Careful and Steady fall back before a death, only Bold dies; lane/first-hour-rewrite):
-     a party on Steady never needs it, so the card waits for Bold or a death on record. */
+  /* ONLY WHERE A HERO CAN DIE (past SAFE_DEPTH, Tyler 2026-12-29): a party that stops there never needs it, so the card waits for a higher Depth Limit or a death on record. */
   step('bless', t('coach.bless_title'),
     t('coach.bless'),
     'services', orGotIt({ kind: 'blessed' }), { gotIt: true, when: [IN_TOWN, { kind: 'level_at', at: HUNT_INDEX[FIRST].band[0] }, { kind: 'can_die' }, { kind: 'below_free' }],
@@ -708,7 +707,7 @@ export const HUNT_TUTORIAL = Object.freeze([
      picks a fight with: once his wins on the ground open it, from KING_CALL_LEVEL. */
   step('king_call', t('coach.king_call_title'), t('coach.king_call_title'),
     'hunt_picker', READ, { reactive: true, gotIt: true, lesson: 'boss', when: [IN_TOWN, { kind: 'in_party' }, { kind: 'level_at', at: KING_CALL_LEVEL, below: 32 }, { kind: 'king_call' }] }),
-  /* BOLD, A CHOICE WITH ITS PRICE: only a party that has held Depth 20, all that Steady allows, from BOLD_LEVEL */
+  /* PAST THE SAFE DEPTHS, A CHOICE WITH ITS PRICE: only a party that has held SAFE_DEPTH, from BOLD_LEVEL */
   step('bold_choice', t('coach.bold_choice_title'), t('coach.bold_choice_title'),
     'hunt_picker', READ, { reactive: true, gotIt: true, lesson: 'bold', when: [IN_TOWN, { kind: 'in_party' }, { kind: 'level_at', at: BOLD_LEVEL }, { kind: 'floored' }] }),
 ]);
@@ -998,7 +997,7 @@ const FACTS = Object.freeze({
   tower_open: (p, f) => f.towerBest !== null && f.towerBest !== undefined,
   king_call: (p, f) => !!f.kingCall && f.kingCall.ok === true,
   king_new: (p, f) => !f.kingCall || !(f.kingCall.won > 0),   // a win counts with no task held
-  floored: (p, f) => (typeof f.floored === 'string' ? f.floored !== '' && !!f.danger && f.danger.risk !== 'bold' : null),
+  floored: (p, f) => (typeof f.floored === 'string' ? f.floored !== '' && !!f.danger && !(f.danger.limit > SAFE_DEPTH) : null),
   tower_climbed: (p, f) => known(f.towerBest, (b) => b > 0),
   blessed: (p, f) => known(f.blessings, (b) => b.held >= b.of),
   unblessed: (p, f) => known(f.blessings, (b) => b.held < b.of),
@@ -1041,11 +1040,11 @@ const FACTS = Object.freeze({
   on_scale: (p, f) => !!f.huntId && !!scaleHunt(f),
   off_scale: (p, f) => !!f.huntId && !scaleHunt(f),
   fell_back: (p, f) => known(f.falls, (n) => n > 0),
-  risk_set: (p, f) => known(f.danger, (d) => !!d.risk),
+  risk_set: (p, f) => known(f.danger, (d) => d.limit !== DEPTH_LIMIT.start),
   scale_ground: (p, f) => !!riskGround(f),
-  /* where a hero can die (RD-Q3 a: Careful and Steady fall back first, only Bold dies): Bold in the plan or in the running hunt, or a death on record */
+  /* where a hero can die (past SAFE_DEPTH): a Depth Limit over it in the plan or in the running hunt, or a death on record */
   can_die: (p, f) => (f.danger === undefined && f.death === undefined ? null
-    : !!f.death || (!!f.danger && (f.danger.risk === 'bold' || (!!f.danger.playing && f.danger.playing.risk === 'bold')))),
+    : !!f.death || (!!f.danger && (f.danger.limit > SAFE_DEPTH || (!!f.danger.playing && f.danger.playing.limit > SAFE_DEPTH)))),
   /* a press the shell recorded (Got it), or a reactive card on screen long enough to read */
   read: (p, f, c) => (f.read instanceof Set ? f.read.has(c.id) : null),
 });

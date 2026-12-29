@@ -81,6 +81,7 @@ const load = async (root) => {
   M.sigRoll = await imp('src/core/signature-roll.js');
   M.amount = await imp('src/core/hunt/amount.js');
   M.dangerData = await imp('src/data/danger.js');
+  M.grounddanger = await imp('src/data/ground-danger.js');
   M.tiers = await imp('src/core/hunt/dial.js');
   M.coreModel = await imp('src/data/core-model.js');
   M.wageData = await imp('src/data/wage.js');
@@ -454,16 +455,16 @@ const CASES = {
     if (M.tiers.levelAtTier(40, d) !== 40) return 'levelAtTier moved the Level to ' + M.tiers.levelAtTier(40, d);
     return null;
   },
-  /* (lane/r10) THE TOP OF THE GROUND (12-targets.md 3.2): on a scale ground the climb stops at the band's top on every stance, a start held
+  /* (lane/r10) THE TOP OF THE GROUND (12-targets.md 3.2): on a scale ground a hunt with no Depth Limit of its own stops at the last safe Depth, a start held
      from past it opens there, the dial is never deeper, and a kill pays no more past it; a ground with no row is held only by the scale. */
   top(M) {
-    const { DANGER_GROUNDS, PAY, DANGER } = M.dangerData;
-    const id = 'muster_barrows', row = DANGER_GROUNDS[id], g = { ...groundRow(), id };
+    const { DANGER_GROUNDS, PAY, DANGER, DEEP, SAFE_DEPTH, DEPTHS } = M.dangerData;
+    const id = 'muster_barrows', row = DANGER_GROUNDS[id], g = { ...groundRow(), id }, safe = row.topStep + DEEP.stepsPerDepth * (SAFE_DEPTH - DEPTHS);
     const w = world(M, []);
     M.danger.openDanger(w, 'steady', row.topStep - 1);
     const inst = instOf(M, w, g), sc = subStep(0);
-    for (let i = 0; i < 12; i++) { w.low = 1000; M.danger.pullEnds(inst, sc, true); }
-    if (w.danger !== row.topStep) return 'twelve clean pulls from one under the top stood at ' + w.danger + ', not the top ' + row.topStep;
+    for (let i = 0; i < 40; i++) { w.low = 1000; M.danger.pullEnds(inst, sc, true); }
+    if (w.danger !== safe) return 'forty clean pulls from one under the top stood at ' + w.danger + ', not the last safe step ' + safe;
     /* (the dial knows no stance: it is held at the deepest Depth Limit's step, the case deep) */
     const last = row.topStep + M.dangerData.DEEP.stepsPerDepth * (M.dangerData.DEPTH_LIMIT.max - M.dangerData.DEPTHS);
     if (M.danger.dangerDial(g, last + 50).step !== last) return 'the dial past the deepest Depth reads step ' + M.danger.dangerDial(g, last + 50).step + ', not ' + last;
@@ -475,7 +476,7 @@ const CASES = {
     /* the engine opens a start held from past the top AT the top (combat-sim.js: the plan's step through the dial) */
     const r = play(M, { risk: 'steady', danger: DANGER.stepMax }, 10 * 60000, [], g, { hp: 1e7, maxHit: 1e7 });
     if (!r.danger.length) return 'CONTROL: no pull ended on the scale from a start past the top';
-    if (r.danger[0].step !== row.topStep) return 'a start held past the top made its first pull at step ' + r.danger[0].step + ', not the top ' + row.topStep;
+    if (r.danger[0].step !== safe) return 'a start held past the last safe Depth made its first pull at step ' + r.danger[0].step + ', not ' + safe;
     return null;
   },
   /* MONSTERS HIT HARDER PAST DEPTH 25 (Tyler 2026-12-27; halved 2026-12-28, when a live party would have lost a hero every night), from The Icehouse up: read off the dial against the step's own
@@ -485,7 +486,8 @@ const CASES = {
     const over = (id, step, n) => { const d = M.danger.dangerDial(HUNT_GROUNDS[id] || { ...groundRow(), id }, step, n); return d.dmgPm / d.hpPm; };
     let later = 0, earlier = 0;
     for (const [id, r] of Object.entries(DANGER_GROUNDS)) for (const n of [1, 2, 3, 4]) {
-      const at = (depth) => over(id, r.topStep + DEEP.stepsPerDepth * (depth - DEPTHS), n), hard = r.refLevel >= 50;
+      /* (a ground whose monsters bring their own danger, ground-danger.mjs, hits no harder by the dial at any Depth) */
+      const at = (depth) => over(id, r.topStep + DEEP.stepsPerDepth * (depth - DEPTHS), n), hard = r.refLevel >= 50 && !M.grounddanger.groundDangerOf(id);
       if (hard) later++; else earlier++;
       for (const s of [r.floorStep, r.refStep, r.topStep]) if (over(id, s, n) !== 1) return id + ' hits harder than its step at ' + s;
       for (let depth = DEPTHS; depth <= 25; depth++) if (at(depth) !== 1) return id + ' hits x' + at(depth) + ' at Depth ' + depth + ', and 25 and shallower stay';
@@ -496,27 +498,33 @@ const CASES = {
       if (hard && !(at(35) > 1.175 && at(35) <= 1.2)) return id + ' hits x' + at(35) + ' at Depth 35, not up to 1.2';
     }
     if (!later || !earlier) return 'CONTROL: ' + later + ' later and ' + earlier + ' earlier rows';
-    if (!(DANGER_GROUNDS.the_icehouse.refLevel >= 50)) return 'CONTROL: The Icehouse is not among the later grounds';
+    if (!(DANGER_GROUNDS.the_icehouse.refLevel >= 50) || !M.grounddanger.groundDangerOf('the_icehouse')) return 'CONTROL: The Icehouse has no danger of its own';
     for (const [id, r] of Object.entries(EVENT_GROUNDS)) if (over(id, r.topStep + 200, 4) !== 1) return 'the event room ' + id + ' hits harder past its top';
     return null;
   },
-  /* (owner 2026-12-23, "Build all four") PAST DEPTH 20, ON BOLD ALONE (src/data/danger.js DEEP): Bold climbs to its hunt's Depth Limit and no further,
-     each step past the top paying the step's own rate; a limit of 20, a missing one, Careful, Steady, a death and an event room each hold where
-     the rule says. */
+  /* PAST DEPTH 20 (src/data/danger.js DEEP): a hunt climbs to its Depth Limit and no further, each step past the top paying its row's rate; a hunt opened on
+     Careful or Steady before the one Depth rule climbs to SAFE_DEPTH and no further; a death leaves the hunt what it is; an event room has no Depth past its top. */
   deep(M) {
     const { DANGER_GROUNDS, EVENT_GROUNDS, DEEP, DEPTHS, DEPTH_LIMIT, PAY, CLIMB, RISKS } = M.dangerData, D = M.danger;
     const id = 'muster_barrows', row = DANGER_GROUNDS[id], g = { ...groundRow(), id }, at = (depth) => row.topStep + DEEP.stepsPerDepth * (depth - DEPTHS);
     const climbed = (risk, limit) => { const w = world(M, []); D.openDanger(w, risk, row.topStep - 1); const inst = { ...instOf(M, w, g), depthLimit: limit }, sc = subStep(0);
-      for (let i = 0; i < 60; i++) { w.low = 1000; D.pullEnds(inst, sc, true); } return { w, inst, sc }; };
-    for (const [risk, limit, want] of [['bold', 25, at(25)], ['bold', 22, at(22)], ['bold', 20, row.topStep], ['bold', null, at(DEEP.start)], ['bold', 99, at(DEEP.start)], ['steady', 25, row.topStep], ['careful', 25, row.topStep]]) {
+      for (let i = 0; i < 90; i++) { w.low = 1000; D.pullEnds(inst, sc, true); } return { w, inst, sc }; };
+    for (const [risk, limit, want] of [['bold', 25, at(25)], ['bold', 22, at(22)], ['bold', 20, row.topStep], ['bold', null, at(DEEP.start)], ['bold', 101, at(DEEP.start)], ['bold', 40, at(40)], ['steady', 25, at(25)], ['steady', 40, at(25)], ['careful', 22, at(22)]]) {
       const { w } = climbed(risk, limit);
       if (w.danger !== want) return risk + ' with a Depth Limit of ' + limit + ' climbed to ' + w.danger + ', not ' + want;
     }
-    /* a death: the rest plays Steady, so never past the ground's own top, whatever the loss */
-    const dead = climbed('bold', 25); dead.w.low = 0; dead.w.lowBy = 'x'; D.pullEnds(dead.inst, dead.sc, false);
-    if (dead.w.risk !== RISKS.bold.afterDeath || dead.w.danger > row.topStep || dead.w.danger !== Math.min(row.topStep, at(25) - CLIMB.deathSteps)) return 'a death at the Depth Limit left ' + dead.w.risk + ' at ' + dead.w.danger;
-    const fall = climbed('bold', 25); fall.w.low = RISKS.bold.fallPm - 5; fall.w.lowBy = 'x'; D.pullEnds(fall.inst, fall.sc, false);
-    if (fall.w.risk !== 'bold' || fall.w.danger !== at(25) - CLIMB.fallSteps) return 'a fall back at the Depth Limit left ' + fall.w.risk + ' at ' + fall.w.danger;
+    /* a death: the party falls back CLIMB.deathSteps and hunts on by the same rule (the server lowers the Depth Limit) */
+    const dead = climbed('bold', 40); dead.w.low = 0; dead.w.lowBy = 'x'; D.pullEnds(dead.inst, dead.sc, false);
+    if (dead.w.risk !== 'bold' || dead.w.danger !== at(40) - CLIMB.deathSteps) return 'a death at the Depth Limit left ' + dead.w.risk + ' at ' + dead.w.danger;
+    const fall = climbed('bold', 40); fall.w.low = RISKS.bold.fallPm - 5; fall.w.lowBy = 'x'; D.pullEnds(fall.inst, fall.sc, false);
+    if (fall.w.risk !== 'bold' || fall.w.danger !== at(40) - CLIMB.fallSteps) return 'a fall back at the Depth Limit left ' + fall.w.risk + ' at ' + fall.w.danger;
+    /* THE ONE RULE (SAFE_DEPTH): the same wound at Depth 25 breaks the fight off and a blow there never kills; one step deeper the party fights on */
+    for (const [step, stance] of [[row.floorStep, 'steady'], [at(25), 'steady'], [at(25) + 1, 'bold'], [at(100), 'bold']]) {
+      if (D.stanceAt(g, 'bold', step) !== stance) return 'step ' + step + ' is fought as ' + D.stanceAt(g, 'bold', step) + ', not ' + stance;
+      const w = world(M, []); D.openDanger(w, 'bold', step); w.low = RISKS.steady.fallPm - 1; const inst = { ...instOf(M, w, g), depthLimit: 100 };
+      if (D.breaksOff(inst) !== (stance === 'steady')) return 'at step ' + step + ' a hero at ' + w.low + ' permille ' + (stance === 'steady' ? 'fights on' : 'breaks the fight off');
+    }
+    if (D.stanceAt({ id: Object.keys(EVENT_GROUNDS)[0] }, 'bold', 0) !== 'bold' || D.stanceAt(g, 'careful', 0) !== 'careful') return 'an event room or a Careful hunt plays another stance than its own';
     /* each step past the top pays its row's rate, coin and drops climb with it, and an event room has none */
     for (const [gid, r] of Object.entries(DANGER_GROUNDS)) for (let s = r.topStep; s < r.topStep + DEEP.stepsPerDepth * (DEPTH_LIMIT.max - DEPTHS); s++) {
       const rate = DEEP.rows.find((x) => r.topStep + DEEP.stepsPerDepth * (x.to - DEPTHS) > s).payStepXp, L = r.entryLevel;
@@ -525,8 +533,8 @@ const CASES = {
       if (!(D.coinDepthRatio({ id: gid }, s + 1) > D.coinDepthRatio({ id: gid }, s))) return gid + ' step ' + (s + 1) + ' pays no more coin';
     }
     for (const [gid, r] of Object.entries(EVENT_GROUNDS)) if (D.deepestStep({ id: gid }, 'bold', 25) !== r.topStep) return gid + ' has Depths past its top';
-    /* a start held from past the top opens there on Bold and at the top on Steady, and a played hunt keeps the plan's limit */
-    for (const [risk, limit, want] of [['bold', 25, at(25)], ['bold', 21, at(21)], ['steady', 25, row.topStep]]) {
+    /* a start held from past the limit opens at it, and a played hunt keeps the plan's limit */
+    for (const [risk, limit, want] of [['bold', 25, at(25)], ['bold', 21, at(21)], ['steady', 25, at(25)]]) {
       const run = play(M, { risk, danger: at(25), depthLimit: limit }, 10 * 60000, [], g, { hp: 1e7, maxHit: 1e7 });
       if (!run.danger.length) return 'CONTROL: no pull ended on ' + risk + ' from past the top';
       if (run.danger[0].step !== want || run.danger.some((e) => e.to > want)) return 'a played ' + risk + ' hunt limited to ' + limit + ' stood at ' + run.danger.map((e) => e.step + '>' + e.to).slice(0, 4) + ', its deepest is ' + want;
@@ -747,9 +755,11 @@ const CASES = {
   },
   /* (lane/f1-pay-gap, 27 F-1b) THE GAP READS THE HERO'S LEVEL (the header's words) */
   level(M) {
-    const { DANGER, DANGER_GROUNDS, PAY, GEAR_STEPS } = M.dangerData, D = M.danger;
+    const { DANGER, DANGER_GROUNDS, PAY, GEAR_STEPS, DEEP, DEPTHS } = M.dangerData, D = M.danger;
     const COIN = (1 + M.wageData.WAGE.payStepCoin) * (1 + DANGER.powerStep), BELOW = (1 + PAY.coinBelow) * (1 + DANGER.powerStep);
-    const xpOf = (gap) => Math.max(PAY.floor, Math.pow(1 + PAY.payStepXp, gap)), coinOf = (gap) => Math.max(PAY.coinFloor, Math.pow(gap >= 0 ? COIN : BELOW, gap));
+    const xpOf = (gap) => Math.max(PAY.floor, Math.pow(1 + PAY.payStepXp, gap));
+    /* past Depth DEEP.coinFrom a step's coin grows half as fast (Tyler, 2026-12-28): `late` steps of the gap are past it */
+    const coinOf = (gap, late) => { const slow = Math.max(0, Math.min(gap, late)); return Math.max(PAY.coinFloor, Math.pow(gap >= 0 ? COIN : BELOW, gap - slow) * Math.pow(1 + (COIN - 1) / 2, slow)); };
     let outgrown = 0;
     for (const [id, row] of Object.entries(DANGER_GROUNDS)) {
       const g = M.grounds.HUNT_GROUNDS[id], gid = { id }, cap = Math.min(PAY.gapMax, row.topStep - row.refStep);
@@ -773,13 +783,14 @@ const CASES = {
           const xp = D.levelShareXp(L, s, gid) / share(L) / ((row.xpPm ?? 1000) / 1000);
           if (Math.abs(xp / xpOf(gap) - 1) > 1e-9) return what + ' pays x' + xp + ' of its Level share, the gap ' + gap + ' says ' + xpOf(gap);
           const coin = D.coinDepthRatio(gid, s, L), plain = D.coinDepthRatio(gid, s);
-          if (Math.abs(coin / coinOf(gap) - 1) > 1e-9) return what + ' pays coin x' + coin + ', the gap ' + gap + ' says ' + coinOf(gap);
+          const says = coinOf(gap, Math.min(s - row.topStep, DEEP.stepsPerDepth * (M.dangerData.DEPTH_LIMIT.max - DEPTHS)) - DEEP.stepsPerDepth * (DEEP.coinFrom - DEPTHS));
+          if (Math.abs(coin / says - 1) > 1e-9) return what + ' pays coin x' + coin + ', the gap ' + gap + ' says ' + says;
           if (Math.abs(D.coinLevelRatio(gid, s, L) - coin / plain) > 1e-12) return what + ': a hero\'s coin is x' + D.coinLevelRatio(gid, s, L) + ' of its share';
           if (L <= row.entryLevel - PAY.entryFadeLevels && D.coinLevelRatio(gid, s, L) !== 1) return what + ', far under the entry, moves a kill\'s coin';
           /* NO KILL PASSES A SERVER BOUND: hr_danger_level_xp_max (the gap ceiling over PAY.refKillsHead) x the ground's kill_xp_pm (tools/gen-danger.mjs: a
              ground that leans to Level XP carries its lean there), and hr_danger_grounds.coin_pm_max */
           const over = Math.max(1000, Math.ceil(((row.xpPm ?? 1000) * PAY.refKillsHead) / (row.refKillsHead ?? PAY.refKillsHead))) / 1000;
-          if (D.levelShareXp(L, s, gid) > D.mostKillXp(L) * over * (1 + 1e-12)) return what + ' pays a kill over the server\'s bound';
+          if (D.levelShareXp(L, s, gid) > D.mostKillXp(L, Math.min(s, D.deepestStep(gid, 'bold', M.dangerData.DEPTH_LIMIT.max)) - row.topStep) * over * (1 + 1e-12)) return what + ' pays a kill over the server\'s bound';
         }
       }
       /* F-1: past its band's top every Level is paid less at Depth 20, to the floors, and two tiers past it under the table whoever is pinned there (played, a
@@ -1362,15 +1373,15 @@ const MUTANTS = [
   { name: 'a hunt with no stance opens on one', case: 'off', edits: [['src/core/hunt/fight-plan.js', '  const plan = riskOf(lead);', "  const plan = riskOf(lead) || { risk: 'steady', step: 0 };"]] },
   { name: 'the regroup never waits for readiness', case: 'ready', edits: [['src/core/hunt/danger.js', 'return heroes.every((h) => !h.alive || h.hp * 1000 >= DANGER.readyPm * h.maxHp);', 'return heroes.length >= 0;']] },
   { name: 'readiness is read off the scale too', case: 'ready', edits: [['src/core/hunt/danger.js', '  if (!dangerOn(inst.world)) return true;\n  return heroes.every', '  return heroes.every']] },
-  { name: 'a death leaves the stance as it was', case: 'rule', edits: [['src/core/hunt/danger.js', "  if (why === 'death' && own(RISKS, st.afterDeath)) w.risk = st.afterDeath;\n", '']] },
+  { name: 'a death leaves the stance as it was', case: 'rule', edits: [['src/core/hunt/danger.js', "  if (why === 'death' && own(RISKS, st.afterDeath) && !own(DANGER_GROUNDS, inst.ground.id)) w.risk = st.afterDeath;\n", '']] },
   { name: 'a killing blow kills on Careful and Steady', case: 'nodeath', edits: [['src/core/hunt/damage.js', '  stanceSave(inst, target, r);\n', '']] },
-  { name: 'Bold never dies either', case: 'nodeath', edits: [['src/core/hunt/danger.js', ' || RISKS[inst.world.risk].breakOff === false) return;', ') return;']] },
+  { name: 'Bold never dies either', case: 'nodeath', edits: [['src/core/hunt/danger.js', ' || RISKS[stanceOf(inst)].breakOff === false) return;', ') return;']] },
   { name: 'monsters swing on after a hero is under the line', case: 'breakoff', edits: [['src/core/hunt/damage.js', '      if (breaksOff(inst)) continue;\n', '']] },
   { name: 'a pull is never broken off', case: 'breakoff', edits: [['src/core/hunt/pull-cycle.js', '    } else if (breaksOff(inst)) breakOff(inst, sc);\n', '    }\n']] },
   { name: 'the broken-off pack stays on the party', case: 'breakoff', edits: [['src/core/hunt/pull-cycle.js', '  for (let p = 0; p < w.packs.length; p++) if (w.packs[p].aggro) resetPack(inst, p, sc, sc.atMs + DANGER.woundsMs);\n  for (const h of heroes(inst)) h.target = null;\n', '  for (const h of heroes(inst)) h.target = null;\n']] },
   { name: 'a break-off moves on to the next pocket', case: 'breakoff', edits: [['src/core/hunt/pull-cycle.js', 'w.phase = PHASE.REGROUP; w.phaseMs = HUNT_TUNING.regroupMs; w.regroupNext = false;\n}', 'w.phase = PHASE.REGROUP; w.phaseMs = HUNT_TUNING.regroupMs; w.regroupNext = true;\n}']] },
   { name: 'Bold breaks off like Steady', case: 'breakoff', edits: [['src/core/hunt/danger.js', 'export const breakLineOf = (st) => (st.breakOff !== false ? st.fallPm', 'export const breakLineOf = (st) => (true ? st.fallPm']] },
-  { name: 'Bold has no last line: it fights every pull to the end again', case: 'breakoff', edits: [['src/data/danger.js', "breakOff: false, lastPm: 70, ", 'breakOff: false, ']] },
+  { name: 'Bold has no last line: it fights every pull to the end again', case: 'breakoff', edits: [['src/data/danger.js', "breakOff: false, lastPm: 70 }", 'breakOff: false }']] },
   { name: 'the engine reads no last line: Bold never breaks off', case: 'breakoff', edits: [['src/core/hunt/danger.js', ': Number.isInteger(st.lastPm) ? st.lastPm : 0);', ': 0);']] },
   { name: 'the break-off waits for the climb threshold', case: 'breakoff', edits: [['src/core/hunt/danger.js', '(st.breakOff !== false ? st.fallPm :', '(st.breakOff !== false ? st.cleanPm :']] },
   { name: 'a size change puts a jump in the curve', case: 'scale', edits: [['src/core/hunt/danger.js', 'const share = n0 / pull;', 'const share = 1;']] },
@@ -1410,6 +1421,7 @@ const MUTANTS = [
   { name: 'the split pays no party: the scale reads PAY.partyPay nowhere', case: 'level', edits: [['src/core/hunt/xp-share.js', 'levelShareXp(h.heroLv, step, ground) * whole, partyPayOf(heroes.length, accountsOf(sc, heroes)));', 'levelShareXp(h.heroLv, step, ground) * whole, 1);']] },
   { name: 'depth does not pay', case: 'pay', edits: [['src/core/hunt/danger.js', '  return levelShareAt(level, refKillsOf(ground)) * depthRatio(ground, step, PAY.payStepXp, level) * deepRate(ground, step) * xpLeanOf(ground);', '  return levelShareAt(level, refKillsOf(ground)) * xpLeanOf(ground);']] },
   { name: 'a leaning ground teaches what an even one does', case: 'pay', edits: [['src/core/hunt/danger.js', ' * deepRate(ground, step) * xpLeanOf(ground);', ' * deepRate(ground, step);']] },
+  { name: 'gold grows as fast past Depth 22', case: 'level', edits: [['src/core/hunt/danger.js', 'powStep(1 + DEEP_COIN_STEP, slow)', 'powStep(1 + COIN_STEP, slow)']] },
   { name: 'coin does not follow the step', case: 'scale', edits: [['src/core/hunt/danger.js', 'coinPm: coinShareAt(ground, s, n0) * coinDepthRatio(ground, s) * PAY.coinPm };', 'coinPm: coinShareAt(ground, s, n0) * PAY.coinPm };']] },
   /* lane/econ-levers: one coin ratio a step, and the floor on coin too */
   { name: 'a ground\'s own coin level is never read', case: 'coinlevel', edits: [['src/core/hunt/danger.js', 'if (lvl !== PAY.coinPm) dial', 'if (lvl === PAY.coinPm) dial']] },
@@ -1432,13 +1444,15 @@ const MUTANTS = [
   { name: 'the margin names the first blow, not the lowest', case: 'falls', edits: [['src/core/hunt/danger.js', '  if (marginOf(pm, seat, hs) >= marginOf(w.low, w.lowHero, hs)) return;\n  w.low = pm;\n  w.lowHero', '  if (marginOf(pm, seat, hs) >= marginOf(w.low, w.lowHero, hs)) return;\n  w.low = pm;\n  if (w.lowHero !== null) return;\n  w.lowHero']] },
   /* lane/r10: the top of the ground, one base a ground, a ground's own rows */
   { name: 'the climb goes past the top', case: 'top', edits: [['src/core/hunt/danger.js', '  w.danger = Math.min(stepOn(inst.ground, to), deepestStep(inst.ground, w.risk, inst.depthLimit));', '  w.danger = clampStep(to);']] },
-  { name: 'every Risk goes past the top', case: 'deep', edits: [['src/core/hunt/danger.js', 'RISKS[risk].breakOff === false ? Math.min', 'RISKS[risk] ? Math.min']] },
+  { name: 'a hunt left on Steady goes past the last safe Depth', case: 'deep', edits: [['src/core/hunt/danger.js', 'RISKS[risk].breakOff === false ? to : Math.min(to, SAFE_DEPTH)', 'to']] },
+  { name: 'a hunt fights to the end at every Depth', case: 'deep', edits: [['src/core/hunt/danger.js', '&& deepOn(ground, step) <= SAFE_STEPS ? DEFAULT_RISK', '&& deepOn(ground, step) < 0 ? DEFAULT_RISK']] },
+  { name: 'a hunt never fights to the end', case: 'deep', edits: [['src/core/hunt/danger.js', '&& deepOn(ground, step) <= SAFE_STEPS ? DEFAULT_RISK', '&& true ? DEFAULT_RISK']] },
   { name: 'the Depth Limit is not read', case: 'deep', edits: [['src/core/combat-sim.js', 'scale ? { depthLimit: limitOf(members) } : {}', '{}']] },
   { name: 'a hero loses its Depth Limit on the way to the fight', case: 'deep', edits: [['src/core/member.js', '...(Number.isInteger(h.depthLimit) ? { depthLimit: h.depthLimit } : {})', '']] },
   { name: 'the Depths past 20 pay nothing', case: 'deep', edits: [['src/core/hunt/danger.js', 'row.topStep - ref : PAY.gapMax) + deepOn(ground, step)', 'row.topStep - ref : PAY.gapMax)']] },
   { name: 'monsters hit no harder past Depth 25', case: 'blows', edits: [['src/core/hunt/danger.js', 'dmgPm: out.dmgPm * harder }', 'dmgPm: out.dmgPm }']] },
   { name: 'monsters gain Health past Depth 25 too', case: 'blows', edits: [['src/core/hunt/danger.js', 'dmgPm: out.dmgPm * harder }', 'dmgPm: out.dmgPm * harder, hpPm: out.hpPm * harder }']] },
-  { name: 'monsters hit harder from Depth 20', case: 'blows', edits: [['src/data/danger.js', 'fromLevel: 50, fromDepth: 25,', 'fromLevel: 50, fromDepth: 20,']] },
+  { name: 'monsters hit harder from Depth 20', case: 'blows', edits: [['src/data/danger.js', 'fromLevel: 50, fromDepth: SAFE_DEPTH,', 'fromLevel: 50, fromDepth: 20,']] },
   { name: 'the earlier grounds hit harder too', case: 'blows', edits: [['src/data/danger.js', 'DEEP_BLOWS = Object.freeze({ fromLevel: 50,', 'DEEP_BLOWS = Object.freeze({ fromLevel: 40,']] },
   { name: 'harder than the live parties live through', case: 'blows', edits: [['src/data/danger.js', 'perStep: 0.0021 }', 'perStep: 0.0024 }']] },
   { name: 'the dial goes past the top', case: 'top', edits: [['src/core/hunt/danger.js', '  const s = stepOn(ground, step);', '  const s = clampStep(step);']] },

@@ -639,8 +639,8 @@ async function wordsArm() {
   const txt = lines.map((l) => l.text);
   /* every hero is named, the one out hunting too (QA pass 13: never some sent and one unsaid); an out-of-range one never */
   if (lines.length !== 5 || p.heroes.length !== 5) bad.push('CO-WORDS a hero went unsaid or an out-of-range one got a line: ' + JSON.stringify(txt));
-  /* (lane/scale-early-grounds) the Thicket is on the Danger scale: its line says the Risk the hero goes back on (Steady, the default) */
-  if (!/^Wren: Meadowbrook Thicket \(Steady\)\. Takes 40 Cooked Shrimp from Storage\. You're 5 Cooked Shrimp short of what the last hunt used\. Blessings renewed for 450 gp\. Applies loot rules first\. Stops gathering\.$/.test(txt[0] || '')) bad.push('CO-WORDS the go line reads ' + JSON.stringify(txt[0]));
+  /* (lane/scale-early-grounds) the Thicket is on the Danger scale: its line says a hunt that goes past Depth 25, and names the ground alone where nobody can die */
+  if (!/^Wren: Meadowbrook Thicket\. Takes 40 Cooked Shrimp from Storage\. You're 5 Cooked Shrimp short of what the last hunt used\. Blessings renewed for 450 gp\. Applies loot rules first\. Stops gathering\.$/.test(txt[0] || '')) bad.push('CO-WORDS the go line reads ' + JSON.stringify(txt[0]));
   if (txt[1] !== 'Bryn stays in town: no stamina left.' || txt[2] !== 'Tess is waiting for Marlow, the party leader.' || txt[3] !== 'Dorn stays in town: left the hunt.' || txt[4] !== 'Ash is hunting Mill Cellar.') bad.push('CO-WORDS the other lines read ' + JSON.stringify(txt.slice(1)));
   if (txt.some((s) => /[;—–]/.test(s))) bad.push('CO-WORDS a line has a semicolon or a dash: ' + JSON.stringify(txt));
   /* THE PRESS SAYS WHO STAYS (2026-12-18: "Carry on" sent three of four and said nothing): fewer than are free, the count; a hero out hunting or at a job is not free */
@@ -654,9 +654,9 @@ async function wordsArm() {
     await new Promise((done) => S.followCarry(ctx, done, true));
     if (S.carryPressOf(ctx).label !== 'Continue (3 of 4 Heroes)') bad.push('CO-WORDS the card\'s press reads ' + JSON.stringify(S.carryPressOf(ctx)));
     /* ...AND WHERE IT SENDS WHOM (QoL audit 2026-12-18: four heroes sent off, no ground named): one ground once, the one who stays unnamed */
-    if (!/^H0: Mill Cellar \(Steady\)\. /.test(S.carryPressOf(ctx).to) || S.carryToWords(plan) !== 'H0, H1 and H2: Mill Cellar (Steady)' || S.carryToWords(at(0, 'no', 'busy')) !== '') bad.push('CO-WORDS the card\'s press names no ground: ' + JSON.stringify(S.carryPressOf(ctx)));
+    if (S.carryPressOf(ctx).to !== 'H0, H1 and H2: Mill Cellar' || S.carryToWords(plan) !== 'H0, H1 and H2: Mill Cellar' || S.carryToWords(at(0, 'no', 'busy')) !== '') bad.push('CO-WORDS the card\'s press names no ground: ' + JSON.stringify(S.carryPressOf(ctx)));
   }
-  /* a Danger scale ground names no tier (visual pass 2: "The Muster Barrows, Normal."): the line names the hero's Risk, Steady where none is read */
+  /* a Danger scale ground names no tier (visual pass 2: "The Muster Barrows, Normal."): the line says a hunt past the safe Depths, nothing else */
   const scale = I.planOf({ go: 2, gold: 0, heroes: [
     { slot: 0, state: 'go', name: 'Wren', hunt: 'muster_barrows' }, { slot: 1, state: 'go', name: 'Bryn', hunt: 'muster_barrows' }] });
   /* SAID ONCE: while the press is on offer it names every ground, so a line that says no more than that stands aside; what a trip takes and who stays keep theirs */
@@ -664,8 +664,8 @@ async function wordsArm() {
     const kept = S.newsLinesOf(S.carryLinesOf(bare), bare, null, [3]).map((l) => l.slot);
     if (!all.length || JSON.stringify(kept) !== '[1,2]') bad.push('CO-WORDS the press\'s grounds are said twice: ' + JSON.stringify(kept)); }
   const onRisk = S.carryLinesOf(scale, (slot) => (slot === 0 ? { risk: 'bold' } : null)).map((l) => l.text);
-  if (onRisk[0] !== 'Wren: The Muster Barrows (Bold)' || onRisk[1] !== 'Bryn: The Muster Barrows (Steady)') bad.push('CO-WORDS a scale ground reads ' + JSON.stringify(onRisk));
-  /* A PARTY PLAYS ITS LEADER'S RISK (QA pass 11 B: "Hew: Mosslight Glade (Careful) · With party" inside a Steady party): the leader as the server
+  if (onRisk[0] !== 'Wren: The Muster Barrows (Past Depth 25)' || onRisk[1] !== 'Bryn: The Muster Barrows') bad.push('CO-WORDS a scale ground reads ' + JSON.stringify(onRisk));
+  /* A PARTY PLAYS ITS LEADER'S DEPTH LIMIT (its stance follows the limit; QA pass 11 B: "Hew: Mosslight Glade (Careful) · With party" inside a Steady party): the leader as the server
      seats it, a pending seat's partner's party, its own outside one; another account's leader's Risk is not here, so no Risk is said */
   {
     const PID = '11111111-1111-4111-8111-111111111111';
@@ -683,7 +683,7 @@ async function wordsArm() {
       { slot: 3, state: 'go', name: 'Ulla', hunt: 'mosslight_glade' }] });
     const say = (a) => S.carryLinesOf(plan, G.leadPlays.bind(null, a)).map((l) => l.text);
     const own = say(acct(B, H, U)), guest = say(acct(H, U));
-    if (own.join('|') !== 'Brannoc: Mosslight Glade (Steady). Goes with the party.|Hew: Mosslight Glade (Steady). Goes with the party.|Ulla: Mosslight Glade (Bold)') bad.push('CO-WORDS a party reads ' + JSON.stringify(own));
+    if (own.join('|') !== 'Brannoc: Mosslight Glade. Goes with the party.|Hew: Mosslight Glade. Goes with the party.|Ulla: Mosslight Glade (Past Depth 25)') bad.push('CO-WORDS a party reads ' + JSON.stringify(own));
     if (guest[1] !== 'Hew: Mosslight Glade. Goes with the party.') bad.push('CO-WORDS a guest of another account\'s leader reads ' + JSON.stringify(guest[1]));
     /* THE ASK READS THE SAME RISK (qa11-fixes' report): Fenn, in the first slot, leads nothing and plays Brannoc's Bold, so the press is asked of a death risk, not of
        Fenn's own Steady; two solo heroes on two Risks are two warnings, and the key names them */
@@ -700,7 +700,7 @@ async function wordsArm() {
     const withFenn = (f) => I.planOf({ go: 2, gold: 0, heroes: [{ slot: 0, name: 'Brannoc', ...NEAR }, { slot: 2, name: 'Hew', ...NEAR }], friends: [{ name: 'Fenn', seat: 1, with: 0, ...f }] });
     const stay = G.carryAskOf(mine, withFenn({ go: false, why: 'no_stamina' }));
     const told = [{ go: true }, { go: false, why: 'away' }, { go: false, why: 'no_stamina' }, { go: false, why: 'busy' }].map((f) => S.newsLinesOf(S.carryLinesOf(withFenn(f)), withFenn(f)).map((l) => l.text).join('|'));
-    if (S.carryToWords(withFenn({ go: true })) !== 'Brannoc, Fenn and Hew: Mosslight Glade (Steady)' || S.carryToWords(withFenn({ go: false, why: 'away' })) !== 'Brannoc and Hew: Mosslight Glade (Steady)')
+    if (S.carryToWords(withFenn({ go: true })) !== 'Brannoc, Fenn and Hew: Mosslight Glade' || S.carryToWords(withFenn({ go: false, why: 'away' })) !== 'Brannoc and Hew: Mosslight Glade')
       bad.push('CO-WORDS the press names the friend as ' + JSON.stringify([S.carryToWords(withFenn({ go: true })), S.carryToWords(withFenn({ go: false, why: 'away' }))]));
     const beside = (f) => { const p = withFenn(f); p.heroes[0].party = true; return S.newsLinesOf(S.carryLinesOf(p), p).filter((l) => l.slot === 0).length; };
     if (beside({ go: true }) !== 0 || beside({ go: false, why: 'away' }) !== 1) bad.push('CO-WORDS the hero beside a friend who goes is named twice: ' + JSON.stringify([beside({ go: true }), beside({ go: false, why: 'away' })]));
@@ -711,13 +711,13 @@ async function wordsArm() {
     /* a pending seat joins its partner's party: the ask reads that party's Risk */
     const pend = G.carryAskOf(acct(levelled(who(0, 'Ulla', 'steady', null), 8), levelled(who(1, 'Brannoc', 'bold', 0), 8)), { heroes: [{ slot: 0, name: 'Ulla', joins: 'Brannoc', ...FAR }] });
     if (!pend || !/\(death risk\): Ulla \(8\)/.test(pend.words)) bad.push('CO-WORDS a pending seat\'s ask reads ' + JSON.stringify(pend));
-    /* A HUNT THE PARTY HAS OPEN THERE PLAYS ITS OWN RISK (QA pass 12: "Wickstead (Bold) · With party" rejoined at Steady after a death): the open hunt's, off an own
+    /* A HUNT THE PARTY HAS OPEN THERE PLAYS ITS OWN RISK (QA pass 12: a party's line named the plan while its open hunt played another): the open hunt's, off an own
        hero in it, for its members and its leader alike; another ground's hunt is no answer, and where only another account's heroes hunt on nothing is said */
     const inHunt = (c, hunt) => Object.assign({}, c, { read: (k) => (k === 'danger' ? { risk: 'careful', held: {}, playing: { hunt, from: 'bold', risk: 'steady', start: 9, step: 9, cool: 0 } } : c.read(k)) });
     const Bo = who(0, 'Brannoc', 'bold', 0), Fe = who(1, 'Fenn', 'careful', 1);
     const back = (a, slots) => S.carryLinesOf(I.planOf({ go: slots.length, gold: 0, heroes: slots.map((slot) => ({ slot, state: 'go', name: slot ? 'Fenn' : 'Brannoc', hunt: MG, party: true })) }), G.leadPlays.bind(null, a)).map((l) => l.text).join('|');
     const seen = [back(acct(Bo, inHunt(Fe, MG)), [0]), back(acct(inHunt(Bo, MG), Fe), [1]), back(acct(Bo, inHunt(Fe, 'wickstead')), [0])];
-    if (seen.join('; ') !== 'Brannoc: Mosslight Glade (Steady after a death). Goes with the party.; Fenn: Mosslight Glade (Steady after a death). Goes with the party.; Brannoc: Mosslight Glade (Bold). Goes with the party.') bad.push('CO-WORDS a hunt open there reads ' + JSON.stringify(seen));
+    if (seen.join('; ') !== 'Brannoc: Mosslight Glade. Goes with the party.; Fenn: Mosslight Glade. Goes with the party.; Brannoc: Mosslight Glade (Past Depth 25). Goes with the party.') bad.push('CO-WORDS a hunt open there reads ' + JSON.stringify(seen));
     const guests = Object.assign({}, Bo, { read: (k) => (k === 'party' ? Object.assign({}, Bo.read('party'), { members: seatRows.map((s) => Object.assign({}, s, { hunting: s.seat === 2 })) }) : Bo.read(k)) });
     if (back(acct(guests), [0]) !== 'Brannoc: Mosslight Glade. Goes with the party.') bad.push('CO-WORDS a guest\'s open hunt reads ' + JSON.stringify(back(acct(guests), [0])));
     const askOpen = G.carryAskOf(acct(levelled(inHunt(Bo, 'krells_hold'), 8), levelled(Fe, 8)), { heroes: [{ slot: 1, name: 'Fenn', ...FAR }] });
@@ -745,7 +745,7 @@ async function wordsArm() {
     const two = [heroAt(0), heroAt(1)], ctx = { account: { characters: () => two } };
     const said = [S.againAllWords(4, S.againRiskOf(ctx, two[1], scale)), S.againAllWords(2, S.againRiskOf(ctx, two[1], 'boss_room_off_scale'))];
     const src = readFileSync(new URL('../src/shell/windows/hunt-summary.js', import.meta.url), 'utf8');
-    if (said[0] !== 'Hunt again, all four (Bold)' || said[1] !== 'Hunt again, both' || !/againAllWords\(own\.length, againRiskOf\(ctx, cs, again\.hunt\)\)/.test(src))
+    if (said[0] !== 'Hunt again, all four (Past Depth 25)' || said[1] !== 'Hunt again, both' || !/againAllWords\(own\.length, againRiskOf\(ctx, cs, again\.hunt\)\)/.test(src))
       bad.push('CO-WORDS the party\'s Hunt Again names no Risk: ' + JSON.stringify(said));
   }
   /* THE BILL STILL STANDS ON SCREEN (QA pass 9 F1's sweep): Hunt again says the Blessing bill once and the next press pays it, but a bill whose words left
@@ -958,8 +958,14 @@ async function applyArm(db) {
       const door2580 = part.slice(0, part.indexOf('end $mig$;') + 'end $mig$;'.length);
       for (const [, was, now] of door2580.matchAll(/\$was\$([\s\S]*?)\$was\$, \$now\$([\s\S]*?)\$now\$/g)) door = door.replace(now, () => was);
       await db.exec(door);
+      /* 1912's own check picks a Risk for its party's plan, and reads the hunt's, which 3600-one-depth-rule.sql makes the Depth Limit's: its trigger
+         rests and 1911's own reader stands while the older files are laid */
+      await db.exec('alter table public.hero_plans disable trigger hr_plan_risk_follows');
+      await db.exec(bodyOf('1911-party-hunt-risk.sql', 'hr_party_hunt_risk'));
       /* ...and 2730 after it, on hr_hunt_enter_for as it met it */
       for (const f of files.filter((x) => x !== SPLICED && x !== ROOM_LAST)) await db.exec(layOf(f));
+      await db.exec('alter table public.hero_plans enable trigger hr_plan_risk_follows');
+      await db.exec(bodyOf('3600-one-depth-rule.sql', 'hr_party_hunt_risk'));
       await db.exec(door2580);
       await db.exec(enter); await db.exec(again); }
     catch (e) { return ['CO-APPLY the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
@@ -1817,7 +1823,7 @@ async function homeArm(db, M) {
   const pressed = async (what, party) => {
     const p = await plan(db, A);
     if (statesOf(p) !== ALL_GO || p.go !== 4) { bad.push(`CO-HOME ${what}: the plan reads ${statesOf(p)}`); return; }
-    if (words(p).filter((w) => /\. Goes with the party\./.test(w)).length !== 4 || !/^Wren: Meadowbrook Thicket \(Steady\)\. Goes with the party\./.test(words(p)[0])) bad.push(`CO-HOME ${what}: the card reads ${JSON.stringify(words(p))}`);
+    if (words(p).filter((w) => /\. Goes with the party\./.test(w)).length !== 4 || !/^Wren: Meadowbrook Thicket\. Goes with the party\./.test(words(p)[0])) bad.push(`CO-HOME ${what}: the card reads ${JSON.stringify(words(p))}`);
     const key = idem();
     const v = await press(db, A, p.gold, null, key);
     const open = await openOf(db, A);
@@ -2199,7 +2205,8 @@ async function safeArm(db, M) {
     const { party, at } = await friendsParty(db, M);
     const lead = async () => ((await one(db, 'select leader_user from public.hunt_parties where id = $1', [party])) === A ? 'A' : 'B');
     const out = async () => (await q(db, 'select user_id, slot from public.hunt_sessions where instance_id = $1 and ended_at is null', [party])).map((h) => (h.user_id === A ? 'A' : 'B') + h.slot).sort().join();
-    const risk = (u, r) => db.query('insert into public.hero_plans as hp (user_id, slot, risk) values ($1, 0, $2) on conflict (user_id, slot) do update set risk = excluded.risk', [u, r]);
+    /* the plan's stance follows its Depth Limit (3600-one-depth-rule.sql): bold past Depth 25 */
+    const risk = (u, r) => db.query('insert into public.hero_plans as hp (user_id, slot, depth_limit) values ($1, 0, $2) on conflict (user_id, slot) do update set depth_limit = excluded.depth_limit', [u, r === 'bold' ? 35 : 25]);
     const close = async (u, why) => { await db.query('select public.hr_hunt_close(h.id, $2, now(), true) from public.hunt_sessions h where h.user_id = $1 and h.ended_at is null', [u, why]); };
     const home = async (whyB = 'stamina') => {
       await close(B, whyB); await close(A, 'stamina');
@@ -2308,7 +2315,7 @@ async function safeArm(db, M) {
     const [S, G, W, I] = [await imp('src/shell/carry-on.js'), await imp('src/shell/go-ask.js'), await imp('src/data/party-words.js'), await imp('src/session/carry-on-intents.js')];
     const card = I.planOf({ heroes: [{ slot: 0, name: 'Wren', state: 'go', hunt: THICKET, risk: 'steady', party: true }], friends: ['bold_own', 'stays', 'no_stamina'].map((why, i) => ({ name: 'F' + i, seat: i + 1, with: 0, go: false, why })) });
     const said = S.carryLinesOf(card, () => ({ risk: 'bold' })).map((l) => l.text);
-    if (!/\(Steady\)/.test(said[0]) || said[1] !== 'F0 stays in town: each player must join a Bold hunt themselves.' || said[2] !== 'F1 stays in town' || G.friendsLeftOf(card).join() !== 'F2') bad.push('CO-SAFE the card says ' + JSON.stringify(said) + ', asks about ' + G.friendsLeftOf(card));
+    if (said[0] !== 'Wren: Meadowbrook Thicket. Goes with the party.' || said[1] !== 'F0 stays in town: each player must join a hunt past Depth 25 themselves.' || said[2] !== 'F1 stays in town' || G.friendsLeftOf(card).join() !== 'F2') bad.push('CO-SAFE the card says ' + JSON.stringify(said) + ', asks about ' + G.friendsLeftOf(card));
     const word = (kind) => W.noticeWords({ kind, who: 'Wren' }, { name: 'Marlow', ground: 'Mill Cellar' });
     if (word('led') !== 'Wren now leads the party' || word('brought') !== 'Wren started a hunt at Mill Cellar with Marlow') bad.push('CO-SAFE the notices read ' + word('led') + ' / ' + word('brought'));
     return bad;
@@ -2322,7 +2329,8 @@ async function shownArm(db, M) {
     const { party, at } = await friendsParty(db, M);
     const [I, G, C] = [await imp('src/session/carry-on-intents.js'), await imp('src/shell/go-ask.js'), await imp('src/session/character-session.js')];
     const out = async () => (await q(db, 'select user_id, slot from public.hunt_sessions where instance_id = $1 and ended_at is null', [party])).map((h) => (h.user_id === A ? 'A' : 'B') + h.slot).sort().join();
-    const risk = (u, r) => db.query('insert into public.hero_plans as hp (user_id, slot, risk) values ($1, 0, $2) on conflict (user_id, slot) do update set risk = excluded.risk', [u, r]);
+    /* the plan's stance follows its Depth Limit (3600-one-depth-rule.sql): bold past Depth 25 */
+    const risk = (u, r) => db.query('insert into public.hero_plans as hp (user_id, slot, depth_limit) values ($1, 0, $2) on conflict (user_id, slot) do update set depth_limit = excluded.depth_limit', [u, r === 'bold' ? 35 : 25]);
     const close = (u, why) => db.query('select public.hr_hunt_close(h.id, $2, now(), true) from public.hunt_sessions h where h.user_id = $1 and h.ended_at is null', [u, why]);
     /* what ended, ended before what starts next (one clock a transaction) */
     const rest = async (u) => {
@@ -2356,7 +2364,7 @@ async function shownArm(db, M) {
     if (r.ok || r.error !== 'risk_changed' || await out() !== 'A0,A1' || sent !== '{"0":"steady"}') bad.push('CO-SHOWN a press shown Steady walks into Bold: ' + (r.error || 'ok') + ', out ' + await out() + ', sent ' + sent);
     /* ...the refusal carries the plan as it stands, and the next press asks about Bold before it goes */
     const ask = G.carryAskOf(account, r.plan || { heroes: [] });
-    if (hero(r.plan).risk !== 'bold' || !ask || !/^This hunt is on Bold\. Heroes can die\./.test(ask.words)) bad.push('CO-SHOWN after the refusal the card asks ' + JSON.stringify([hero(r.plan).risk, ask]));
+    if (hero(r.plan).risk !== 'bold' || !ask || !/^This hunt goes past Depth 25\. Heroes can die\./.test(ask.words)) bad.push('CO-SHOWN after the refusal the card asks ' + JSON.stringify([hero(r.plan).risk, ask]));
     await say('a page that showed no Risk', await pressAs({}), 'risk_changed', 'A0,A1');
     await leaderOn('steady');
     await say('a page that showed a higher Risk', await pressAs({ 0: 'bold' }), 'went', 'A0,A1,B0');
@@ -2512,12 +2520,10 @@ const MUTANTS = [
   /* QA pass 11 B: a member's own Risk inside its leader's party */
   { name: 'a seat reads its own Risk', arm: 'words', want: /^CO-WORDS (the Risk a seat plays|a party reads|the ask of a Bold)/, src: ['src/shell/go-ask.js',
     '  if (p && !p.isLeader) c = ', '  if (false) c = '] },
-  { name: 'another account\'s leader\'s Risk is guessed', arm: 'words', want: /^CO-WORDS a guest of another/, src: ['src/shell/carry-on.js',
-    "  if (r === undefined) return '';\n", ''] },
+  { name: 'every scale ground is said to go past Depth 25', arm: 'words', want: /^CO-WORDS/, src: ['src/shell/carry-on.js', '  return pastWord(r?.risk);\n};', "  return pastWord('bold');\n};"] },
   /* QA pass 12: the Risk of the hunt the party has open, not the plan's */
   { name: 'the plan\'s Risk is named over the open hunt\'s', arm: 'words', want: /^CO-WORDS a hunt open there/, src: ['src/shell/go-ask.js', '  if (on) return on;\n', ''] },
   { name: 'another ground\'s hunt answers', arm: 'words', want: /^CO-WORDS a hunt open there/, src: ['src/shell/go-ask.js', 'x?.hunt === hunt', 'x'] },
-  { name: 'a death that settled it is not said', arm: 'words', want: /^CO-WORDS a hunt open there/, src: ['src/shell/carry-on.js', '  return r?.from && r.from !== r.risk ?', '  return false ?'] },
   { name: 'a guest\'s open hunt is guessed', arm: 'words', want: /^CO-WORDS a guest\'s open hunt/, src: ['src/shell/go-ask.js', 'c && !p?.anyHunting ?', 'c ?'] },
   /* qa11-fixes' report: the ask read each hero's own Risk while the line read the leader's */
   { name: 'the ask reads each hero\'s own Risk', arm: 'words', want: /^CO-WORDS the ask of a Bold/, src: ['src/shell/go-ask.js',

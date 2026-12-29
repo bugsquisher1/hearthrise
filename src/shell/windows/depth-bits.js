@@ -2,7 +2,7 @@
 // src/shell/windows/depth-bits.js — WHAT HUNTING DEPTH'S TWO PLACES SHARE (?ui=iron): the Hunts window's section (./hunts-depth.js) and the
 // Depth Guide (./depth-guide.js).
 //
-//   depthFacts(cs, hunt, v)   where this hero stands on a ground: { of (the Depths its Risk may reach: past 20 on Bold, to the Depth Limit), levels, factors, live, last, whole, deep, start, xpH, profitH, mode }, each the server's
+//   depthFacts(cs, hunt, v)   where this hero stands on a ground: { of (the Depths its Depth Limit lets it reach), levels, factors, live, last, whole, deep, start, xpH, profitH, mode }, each the server's
 //   returnWords(f)            "Your last hunt ended at Depth 9...", or where the full party last hunted together, when that is where it starts from
 //   ROWS, times(x)            the five things a Depth changes, and "1.42×"
 //   mountBar(host, o)         the bar, a segment a Depth: hover reads a Depth, a press, the arrow keys, Home and End pick one
@@ -14,7 +14,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { attr, markup } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { dec } from '../../data/lang.js';
-import { DEPTHS } from '../../data/danger.js';
+import { DEPTHS, SAFE_DEPTH } from '../../data/danger.js';
 import { dangerOf, depthOf, depthsOn, nextOpen, onScale, riskOn } from '../../session/danger-sections.js';
 import { estimateOf } from '../../session/gold-estimate-sections.js';
 import { factorsOf, startOf } from '../depth-math.js';
@@ -22,14 +22,19 @@ import { stepped } from '../window-focus.js';
 import { creatureArt } from '../../render/creature-sprite.js';
 import { residentsOf } from '../hunt-ground-facts.js';
 import { showHtml, hideTip } from './item-tip.js';
-import { drawBar, segAt, spriteOf } from './depth-scene.js';
+import { WHOLE, drawBar, segAt, spriteOf } from './depth-scene.js';
 import '../../data/text/late/depth.js';
 
 /** [the row's words, the column's, factorsOf's key]. */
 export const ROWS = Object.freeze([['depth.enemy', 'pack'], ['depth.xp_kill', 'xp'], ['depth.gold_kill', 'gold'], ['depth.loot_chance', 'loot'], ['depth.rare', 'rare']]);
 export const times = (x) => t('depth.times', { n: dec(x.toFixed(2)) });
-/** "5 of 20"; `of`: the Depths its Risk may reach, 20 unless the caller knows better. */
+/** "5 of 20"; `of`: the Depths its limit lets it reach, 20 unless the caller knows better. */
 export const ofDepths = (n, of = DEPTHS) => t('depth.of', { n, of: Math.max(n, of) });
+
+/** The one rule's two halves: to the last safe Depth a fight breaks off as Steady does, past it as Bold does (src/core/hunt/danger.js stanceAt). */
+export const HALVES = Object.freeze([['steady', 'depth.to_safe', 'depth.about_safe'], ['bold', 'depth.past_safe', 'depth.about_past']]);
+/** The Depths a landing table reads, to the deepest `of`; a death lands nowhere from a Depth nobody dies at. */
+export const landingRows = (of) => (of > SAFE_DEPTH ? [10, 20, SAFE_DEPTH, of] : [5, 10, 15, of]);
 
 /** The party's hunts where it hunts as one and has a record, else the other kind's: { mode, best } (huntBestsOf's grounds row). Pure. */
 export function modeBest(row, party) {
@@ -37,7 +42,7 @@ export function modeBest(row, party) {
   return row && row[first] ? { mode: first, best: row[first] } : row && row[other] ? { mode: other, best: row[other] } : { mode: first, best: null };
 }
 
-/* the pay of the Depths its Risk may reach */
+/* the pay of the Depths its limit lets it reach */
 const within = (all, of) => (all ? Object.fromEntries(Object.entries(all).map(([k, v]) => [k, v.slice(0, of)])) : all);
 
 /**
@@ -87,8 +92,8 @@ export function hover(el, html) {
 /* ── THE BAR ── */
 export const barHtml = (cls = '') => '<div class="dp-bar ' + cls + '" role="slider" tabindex="0" aria-valuemin="1" aria-label="' + esc(t('depth.bar_aria')) + '"><canvas aria-hidden="true"></canvas></div>';
 export const endsHtml = () => '<div class="dp-ends" aria-hidden="true"></div>';
-/** The numbers under a bar of `of` Depths: every fifth and its last. */
-export const marksOf = (of) => [1, 5, 10, 15, DEPTHS, of].filter((d, i, l) => d <= of && l.indexOf(d) === i && (d === of || d === 1 || of - d > 1));
+/** The numbers under a bar of `of` Depths: every fifth (every twentieth on a long one) and its last. */
+export const marksOf = (of) => (of > WHOLE ? [1, DEPTHS, 40, 60, 80, of] : [1, 5, 10, 15, DEPTHS, 25, 30, of]).filter((d, i, l) => d <= of && l.indexOf(d) === i && (d === of || d === 1 || of - d > of / 20));
 
 const STEP_KEYS = Object.freeze({ ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 });
 /** `o`: { w (art px), of (its Depths), start, deep, last, sel, at (the Depth read now), paper, pick(d), over(d or 0), tip(d) }. Patched by calling it again. With no `pick` it is a picture: the

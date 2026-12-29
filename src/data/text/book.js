@@ -395,7 +395,7 @@ export const BOOK_TEXT = Object.freeze({
   word_slot_order: 'Action Order',
   word_town_work: 'Work',
   tip_depth: 'How far into a hunting ground the party has pushed. Creatures grow stronger and give more XP at each Depth.',
-  tip_risk: 'When the party retreats. Careful retreats below {careful}% health and Steady below {steady}%, and neither can lose a hero. Bold retreats only below {bold}% health, so heroes can die.',
+  tip_risk: 'How deep the party can go. Heroes can die only past Depth 25.',
   tip_stamina: 'Daily hunting time: {free}h, or {premium}h with Premium. A hero without stamina returns to town.',
   tip_stoke: 'Burns spare Remains during a hunt to keep the Great Hearth lit. Remains needed for crafting are kept.',
   tip_inner_flame: 'Better odds on rare drops for every hero on the account. Burning Remains at the Great Hearth raises it, and hunting slowly uses it up.',

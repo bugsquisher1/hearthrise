@@ -265,6 +265,7 @@ export const REASONS = Object.freeze({
     { cond: 'way.full', words: "(way.full ? refusalWords('party_full') : '')", where: 'Rejoin Party on the plate in town while no seat is left: the line under the plate says the party is full' },
     { cond: 'shown', words: "cls(li, 'is-self', shown)", where: 'the portrait of the hero already shown: the card wears the shown hero\'s frame and there is nobody else to show' },
     { cond: 'v.pending || !x.back', words: "text(li.querySelector('.hp-fell-full'), x.back ? '' : refusalWords('party_full'))", where: 'Rejoin while the party has no seat: the line on the card says the party is full; pending is the press already on its way' },
+    { cond: 'v.pending', words: "text(li.querySelector('.hp-fell-msg'), v.said(x))", where: 'Stay in Town while the server answers: the card\'s last line says what it answered' },
   ],
   'src/shell/windows/report-side.js': [
     { cond: 'cur.live', words: "cur.live ? t('summary.rp_in_town')", where: 'Deposit on Loot Kept during a hunt: the small line under the item says Deposit in Town' },
@@ -286,7 +287,7 @@ export const REASONS = Object.freeze({
   'src/shell/windows/company-pane.js': [
     { cond: '!co || o.pending', words: "t('heroes.sending')", where: 'Go here at the next Start: hidden until the company section has come; off while a press is out, the page\'s line says Sending…' },
     /* the Risk pick (R1 / R7, 12-targets 3.1): off for a member (its leader's Risk) and until the server's `danger` section has come */
-    { cond: '!d || o.pending || o.follower', words: "o.follower ? t('hunts.stance_leader') : !d ? t('hunts.stance_reading')", where: 'Careful / Steady / Bold: the line under the pick says a member\'s Risk is set by the party leader, or that the Risk is being read; Sending… on the page\'s line while a press is out' },
+    { cond: '!d || o.pending || o.follower', words: ": t('hunts.stance_leader')) : !d ? t('hunts.stance_reading')", where: 'the Depth Limit\'s plates: the line under them says a member\'s limit is set by the party leader, or that it is being read; Sending… on the page\'s line while a press is out' },
   ],
   /* the recruit press (1053-recruits.sql, Tyler RD-Q6 a): off until the first hero reaches the press's Level, when the line above it says when they come */
   'src/shell/windows/recruits-pane.js': [
@@ -346,7 +347,7 @@ export const REASONS = Object.freeze({
   ],
   /* a boss panel's Risk (BR-1, 1117-boss-room-risk.sql): off for a member (its leader's Risk), until the server's `danger` section has come, and while a press is out */
   'src/shell/windows/room-risk.js': [
-    { cond: 'risk === null || member || !!sc.pending || !!o.off', words: "sc.msg || (member ? t('hunts.stance_leader') : risk === null ? t('hunts.stance_reading') : '')", where: 'Careful / Steady / Bold on a boss panel: the line under the pick says a member\'s Risk is set by the party leader, that the Risk is being read, or Sending… for its own press (the page\'s line says it for another)' },
+    { cond: 'risk === null || member || !!sc.pending || !!o.off', words: "sc.msg || (member ? t('hunts.room_risk_leader') : risk === null ? t('hunts.room_risk_reading') : '')", where: 'Careful / Steady / Bold on a boss panel: the line under the pick says a member\'s Risk is set by the party leader, that the Risk is being read, or Sending… for its own press (the page\'s line says it for another)' },
   ],
   /* a keyed hall's press (lane/b-barrow-boss-room): off while hunting, for a party member who is not its leader, with no key, and while the door opens */
   'src/shell/windows/boss-hall-pane.js': [
@@ -662,7 +663,7 @@ export const REASONS = Object.freeze({
     { cond: 'ws.pending || !n || poor || over || small', words: "t(poor ? 'estate.gold_needed' : over ? 'estate.most' : small ? 'estate.least' : 'estate.donate_after')", where: 'Donate: the row over it reads Gold Needed, Maximum Donation or Minimum Donation in the loss color; with nothing typed the field is empty' },
   ],
   'src/shell/windows/depth-limit.js': [
-    { cond: "o.follower || o.pending || (Number(b.getAttribute('data-by')) < 0 ? want <= DEPTH_LIMIT.min : want >= DEPTH_LIMIT.max)", words: "text(box.querySelector('.hh-step-val'), String(want));", where: 'a step past either end: the number between the two presses is the end; a follower sees no presses, and Party Leader Chooses stands under the Risk' },
+    { cond: "o.follower || o.pending || (Number(b.getAttribute('data-by')) < 0 ? want <= DEPTH_LIMIT.min : want >= DEPTH_LIMIT.max)", words: "text(box.querySelector('.hh-step-val'), want === null ? '' : String(want));", where: 'a step past either end: the number between the two presses is the end; a follower sees no presses, and the leader\'s limit is named under the plates' },
   ],
   /* the Work Queue (3621-work-queue.sql): Add to Queue off while the queue is full, the order still short of an amount, or a press on its way; the x while one is */
   'src/shell/windows/work-iron/queue.js': [

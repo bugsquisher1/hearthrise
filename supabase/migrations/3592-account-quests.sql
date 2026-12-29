@@ -324,7 +324,7 @@ begin
                     -- or the starter bar is put away (3603) and Auto-Allocate plays the weapon's own full bar
                     or exists (select 1 from public.player_state ps where ps.user_id = p_user and ps.slot = 0 and ps.talent_auto is not null
                                 and not exists (select 1 from public.player_action_sets a where a.user_id = p_user and a.slot = 0 and a.preset = 0))
-    when 'risk' then exists (select 1 from public.hero_plans r where r.user_id = p_user and r.risk is not null)
+    when 'risk' then exists (select 1 from public.hero_plans r where r.user_id = p_user and r.depth_limit is not null)
     -- a burn pressed by hand: hunts feed the fire by themselves (reviewed 2026-12-29: the quest was finished before the player had burned anything)
     when 'burned' then exists (select 1 from public.player_ledger l where l.user_id = p_user and l.kind = 'shop' and l.intent like 'flame\_burn:%' and coalesce(l.meta->>'by', '') <> 'hunt_start')
     when 'loadout' then exists (select 1 from public.player_hunt_presets h where h.user_id = p_user)

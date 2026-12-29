@@ -12,7 +12,7 @@
 //   inviteAll(account)      THE PRESS, the same one in the top bar, on the alert and on the ground's page: the heroes not open here are opened, then
 //                           party-home.js groupOwnHeroes, then the party's Start (or the walk into the hunt that runs)
 //   inviteAsk(c)            what the top bar asks first: a hero who trains would stop, or one who did not pick Bold would hunt at Bold, or ''
-//   splitWords(s)           the line: who hunts where, what a party gives, and the Risk when the press would change somebody's
+//   splitWords(s)           the line: who hunts where, what a party gives, and the Depth Limit when the press would change somebody's
 //   splitWhy(s)             the ground page's longer why: the same, then what its tank and its healer do for the others
 //   splitHere, pressSplit   the ground page's two halves of it (windows/hunts.js)
 //   groupedWords(c, r)      what came of it; groupedLine(c, r, why) the alert that says it
@@ -27,7 +27,8 @@ import { startPartyHunt } from '../session/party-intents.js';
 import { wearForStart } from '../session/carry-on-intents.js';
 import { groupOwnHeroes } from '../session/party-home.js';
 import { levelOf } from '../session/character-sections.js';
-import { riskOn, dangerOf } from '../session/danger-sections.js';
+import { SAFE_DEPTH } from '../data/danger.js';
+import { limitOn, dangerOf } from '../session/danger-sections.js';
 import { nameOf } from '../session/item-sections.js';
 import { andWords } from '../data/party-words.js';
 import { trainingOf } from '../data/training.js';
@@ -105,30 +106,30 @@ export function companyOf(account) {
   return { heroes: [lead, ...out.filter((cs) => cs !== lead), ...rest].sort((a, b) => a.slot - b.slot), lead, hunt, stay, opens: opens.slice(0, room - rest.length) };
 }
 
-/* The Risk they hunt at once together, when that changes somebody's; null when it changes nobody's. */
-function riskChange(c) {
+/* The Depth Limit they hunt to at once together, when that changes somebody's; null when it changes nobody's. */
+function limitChange(c) {
   if (!c || !c.hunt) return null;
   const playing = c.stay ? (dangerOf(c.lead) || {}).playing : null;
-  const risk = (playing && playing.hunt === c.hunt && playing.risk) || riskOn(c.lead, c.hunt);
-  return !risk || c.heroes.every((o) => riskOn(o, c.hunt) === risk) ? null : risk;
+  const limit = (playing && playing.hunt === c.hunt && playing.limit) || limitOn(c.lead, c.hunt);
+  return !limit || c.heroes.every((o) => limitOn(o, c.hunt) === limit) ? null : limit;
 }
 
-/* A party plays its leader's Risk: said when that changes somebody's, and that a hero can die when it is Bold. */
-function riskWords(c) {
-  const risk = riskChange(c);
-  return risk ? t(risk === 'bold' ? 'party.split_bold' : 'party.split_risk', { name: heroName(c.lead), risk: t('hunts.stance_' + risk) }) : '';
+/* A party plays its leader's Depth Limit: said when that changes somebody's, and that a hero can die when it is past SAFE_DEPTH. */
+function limitWords(c) {
+  const limit = limitChange(c);
+  return limit ? t(limit > SAFE_DEPTH ? 'party.split_bold' : 'party.split_risk', { name: heroName(c.lead), limit, n: SAFE_DEPTH }) : '';
 }
 /* Who of them trains is said first: the press ends it, its hours paid up front (played 2026-12-23: Invite all did so without a word). */
 export function inviteAsk(c) {
-  const said = [yardWords(c ? c.heroes : []), riskChange(c) === 'bold' ? riskWords(c) : ''].filter(Boolean).join(' ');
+  const said = [yardWords(c ? c.heroes : []), limitChange(c) > SAFE_DEPTH ? limitWords(c) : ''].filter(Boolean).join(' ');
   return said && said + ' ' + t('party.invite_all_again');
 }
 
-export const splitWords = (s) => [t('party.split', { names: andWords(s.heroes.map(heroName)), ground: huntName(s.hunt) }), riskWords(s.all)].filter(Boolean).join(' ');
+export const splitWords = (s) => [t('party.split', { names: andWords(s.heroes.map(heroName)), ground: huntName(s.hunt) }), limitWords(s.all)].filter(Boolean).join(' ');
 
 export function splitWhy(s) {
   const of = (role) => { const o = s.heroes.find((x) => roleIdOf(x) === role); return o ? t('party.split_' + role, { name: heroName(o) }) : ''; };
-  return [t('party.split', { names: andWords(s.heroes.map(heroName)), ground: huntName(s.hunt) }), of('tank'), of('healer'), riskWords(s.all)].filter(Boolean).join(' ');
+  return [t('party.split', { names: andWords(s.heroes.map(heroName)), ground: huntName(s.hunt) }), of('tank'), of('healer'), limitWords(s.all)].filter(Boolean).join(' ');
 }
 
 /** A press is on its way. */

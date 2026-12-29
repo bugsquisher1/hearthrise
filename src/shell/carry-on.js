@@ -13,7 +13,7 @@
 //   followCarry(ctx, refresh) the plan is read as the card opens and again when a hero's hunt starts or ends (its key)
 //   pressCarry(ctx, refresh)  THE PRESS: the plan's gold, the heroes it will stop a job for; a hero that went has its away line read
 //   ownPartyOf(ctx, cs)       the slots of a party the account fills alone, led by `cs` (two or more), or null: the end card's case
-//   againAllWords(n, risk)    "Hunt again, both" / "all three" / "all four", with the Risk it plays on a Danger scale ground: "(Bold)"
+//   againAllWords(n, risk)    "Hunt again, both" / "all three" / "all four", and "(Past Depth 25)" where a hero can die
 //   againRiskOf(ctx, cs, hunt) that Risk (go-ask.js leadPlays: the party's leader's), or null off the scale
 //   againAll(ctx, cs, sc, repaint, slots)  the end card's press for that party: the plan first, a Blessing bill and a ground above a hero said once, then the press
 // THE COMPANY (lane/c-company FB-6, 1051-company-start.sql; designer D-2): the press is the ONE Start. When the company's "Wear upgrades"
@@ -34,8 +34,7 @@ import { huntOf, goldFloorOf } from '../session/hunt-sections.js';
 import { carryOnPlan, carryOn } from '../session/carry-on-intents.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { nameOf, goldOf } from '../session/item-sections.js';
-import { onScale } from '../session/danger-sections.js';
-import { DEFAULT_RISK } from '../data/danger.js';
+import { onScale, pastWord } from '../session/danger-sections.js';
 import { END_WORDS } from '../hunt-view/summary-model.js';
 import { BASIC_INDEX } from '../data/supply-basics.js';
 import { armAsk, askStands, askUp, dropAsk, holdAsks } from './armed-ask.js';
@@ -45,15 +44,12 @@ const itemsWords = (lines) => listWords(lines.map((l) => whole(l.qty) + ' ' + it
 /* a refusal's line inside a sentence: "stays in town: no stamina left" */
 const lower = (s) => (s && /^\p{Lu}\p{Ll}/u.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 
-/* What a hero goes back on: on a Danger scale ground its Risk, the server's default where its plan names none (visual pass 2: "The Muster
-   Barrows, Normal." on a ground that has no Normal); off the scale (a yard, a room) nothing. */
+/* What a hero goes back on: "Past Depth 25" where its hunt may go to Depths a hero can die at, else nothing. */
 const playsOn = (h, riskOf) => {
   if (!onScale(h.hunt)) return '';
   /* the server's own word for a friend's party: the Risk the press takes the lead on (1588), or its running hunt's (1912), a fall before now said below */
   const own = typeof riskOf === 'function' ? riskOf(h.slot, h.hunt, h.joins) : null, r = h.risk && own?.risk !== h.risk ? { risk: h.risk } : own;
-  if (r === undefined) return '';
-  const stance = t('hunts.stance_' + (r?.risk || DEFAULT_RISK));
-  return r?.from && r.from !== r.risk ? t('report.stance_after', { stance }) : stance;
+  return pastWord(r?.risk);
 };
 
 const groundWords = (h, riskOf) => { const tier = playsOn(h, riskOf); return huntName(h.hunt) + (tier && ' (' + tier + ')'); };
@@ -271,15 +267,16 @@ export function ownPartyOf(ctx, cs) {
   return own.length === p.seats.length ? own.map((o) => o.slot).sort((a, b) => a - b) : null;
 }
 
-/** "Hunt again, both" / "Hunt again, all three" / "Hunt again, all four" (21-combat change 9), and the Risk it goes on where the ground has
-    one: "Hunt again, all four (Bold)" (newcomer audit 2026-12-11 #5: the press re-used Bold unsaid and a Level 8 tank died). */
+/** "Hunt again, both" / "Hunt again, all three" / "Hunt again, all four" (21-combat change 9), and that it goes where a hero can
+    die: "Hunt again, all four (Past Depth 25)" (newcomer audit 2026-12-11 #5: the press re-used Bold unsaid and a Level 8 tank died). */
 export function againAllWords(n, risk = null) {
   const w = n === 2 ? t('away.again_both') : n === 3 ? t('away.again_all_three') : n === 4 ? t('away.again_all_four') : t('controls.hunt_again');
-  return risk ? t('away.again_on', { press: w, stance: t('hunts.stance_' + risk) }) : w;
+  return pastWord(risk) ? t('away.again_on', { press: w, stance: pastWord(risk) }) : w;
 }
 
-/** The Risk "Hunt again" plays on `hunt` for `cs`'s party: its leader's (go-ask.js leadPlays), null off the Danger scale. */
-export const againRiskOf = (ctx, cs, hunt) => (onScale(hunt) && ctx.account ? (leadPlays(ctx.account, cs.slot, hunt) || {}).risk || null : null);
+/** What "Hunt again" plays on `hunt` for `cs`'s party ({ risk, limit }): its leader's (go-ask.js leadPlays), null off the Danger scale. */
+export const againPlaysOf = (ctx, cs, hunt) => (onScale(hunt) && ctx.account && leadPlays(ctx.account, cs.slot, hunt)) || null;
+export const againRiskOf = (ctx, cs, hunt) => againPlaysOf(ctx, cs, hunt)?.risk || null;
 
 /** The end card's press for an own party: the server's plan for its heroes; a Blessing bill is said once, the next press goes. */
 /* Why the heroes a refused press named stay: one reason for all as it is, more than one by hero; null when the plan names none. */

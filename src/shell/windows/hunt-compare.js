@@ -2,7 +2,7 @@
 // src/shell/windows/hunt-compare.js — BEFORE THE PARTY SWITCHES GROUND (?ui=iron; the owner's final prototype, 2026-12-22): the hunt under way beside
 // the ground picked, over the map. The page's Switch Hunting Ground (or Restart) opens it; its own press sends what that press always sent (hunts.js).
 //
-//   heldBack(sc, el, hunt, risk, ev)   hunts.js's question before it sends a move: true when this press only opened the comparison
+//   heldBack(sc, el, hunt, limit, ev)   hunts.js's question before it sends a move: true when this press only opened the comparison
 //   patchCompare(root, ctx, sc, v)   after every patch of the page; it goes when the move does. `v`: hunts-depth.js patchDepth's
 //
 // Each rate is measured: this hunt's from its Analyzer, the other ground's this hero's best recorded there, never an estimate.
@@ -13,7 +13,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
-import { dangerOf, depthNow, depthsOn, nextOpen, riskOn, depthOf } from '../../session/danger-sections.js';
+import { dangerOf, depthNow, depthsOn, limitOn, nextOpen, riskOn, depthOf } from '../../session/danger-sections.js';
 import { analyzerOf, sessionClockMs, serverNowOf, staminaOf } from '../../session/hunt-sections.js';
 import { partyOutOf } from '../../session/party-home.js';
 import { partyMembershipOf, huntName } from '../../session/party-sections.js';
@@ -22,14 +22,13 @@ import { moveOf } from '../party-move.js';
 import { askUp } from '../armed-ask.js';
 import { HOME_ASK } from '../go-ask.js';
 import { startOf } from '../depth-math.js';
-import { stanceName } from './company-pane.js';
 import { staminaWords } from './hunt-strip.js';
 import { featuredSprite, ofDepths, depthFacts, modeBest } from './depth-bits.js';
 
-/** `sc.versus`: the ground and Risk the comparison stands for, or null. With it open its own press goes, and the foot's, which reads the same; the
+/** `sc.versus`: the ground and Depth Limit the comparison stands for, or null. With it open its own press goes, and the foot's, which reads the same; the
     foot's words do not change with it, so the rest of a double-click and a held key (press-ack.js reads those by the words) are told apart here. */
-export function heldBack(sc, el, hunt, risk, ev) {
-  const key = hunt + ':' + risk;
+export function heldBack(sc, el, hunt, limit, ev) {
+  const key = hunt + ':' + limit;
   if (sc.versus !== key) { sc.versus = key; return true; }
   return !el.closest('.hc') && !(ev && ev.detail === 1);
 }
@@ -49,10 +48,10 @@ function paint(el, sprite) {
 }
 
 export function patchCompare(root, ctx, sc, v) {
-  const map = root.querySelector('.hmap'), cs = ctx.character, hunt = v.r.hunt, party = partyMembershipOf(cs), follower = !!party && !party.isLeader, risk = riskOn(cs, hunt);
-  const out = party && !follower ? partyOutOf(ctx.account, cs) : null, move = moveOf({ party, follower, out, hunt, risk }), on = out && out.playing;
+  const map = root.querySelector('.hmap'), cs = ctx.character, hunt = v.r.hunt, party = partyMembershipOf(cs), follower = !!party && !party.isLeader, risk = riskOn(cs, hunt), limit = limitOn(cs, hunt);
+  const out = party && !follower ? partyOutOf(ctx.account, cs) : null, move = moveOf({ party, follower, out, hunt, limit }), on = out && out.playing;
   let el = map.querySelector('.hc');
-  const open = !!move && !move.off && !!on && sc.versus === hunt + ':' + risk;
+  const open = !!move && !move.off && !!on && sc.versus === hunt + ':' + limit;
   if (!open) sc.versus = null;
   cls(root, 'is-versus', open);
   const foot = root.querySelector('.hw-hd-foot .hw-hunt-enter'), asked = open && askUp(sc) && sc.asked.key !== HOME_ASK;   // Return to Town asks on its own press
@@ -75,7 +74,7 @@ export function patchCompare(root, ctx, sc, v) {
     ['depth.now', [depth(now, here && here.of)], ['–']],
     ['depth.xp_hour', rate(rates && rates.levelXp, whole, 'depth.this_hunt'), rate(best && best.xpH > 0 ? best.xpH : NaN, whole, 'depth.best_record')],
     ['depth.profit_hour', rate(rates && rates.balance, gold, 'depth.this_hunt'), rate(best && best.balanceH > 0 ? best.balanceH : NaN, gold, 'depth.best_record')],
-    ['depth.risk', [stanceName(on.risk)], [stanceName(risk)]],
+    ['depth.limit', [String(on.limit)], [String(limit)]],
     ['depth.death_risk', death(on.risk), death(risk)],
   ];
   rows(el.querySelector('.hc-table'), table, {

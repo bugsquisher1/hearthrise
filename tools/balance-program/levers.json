@@ -8468,12 +8468,12 @@
     },
     {
      "file": "src/data/danger.js",
-     "text": "bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250 }),",
+     "text": "bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70 }),",
      "binding": "RISKS"
     }
    ],
    "definition": "a stance is its fall back trigger and its climb threshold, permille of max HP read on the lowest HP any hero reached in a pull; a death settles it one notch safer. Bold (breakOff false) fights a pull on past its trigger and breaks it off only under its last line, lastPm (src/core/hunt/danger.js breakLineOf). attackPm: the share of its damage an attack with a Counter deals on that stance (src/core/hunt/foe-attacks.js; no attack is switched on)",
-   "range": "fallPm < cleanPm <= 1000; Bold's lastPm under its fallPm (tools/gen-danger.mjs refuses one that is not). RD-Q3 a: Careful and Steady never die, Bold is the only stance that can. C-4: Bold dies 0.3 to 1.5 times a party-day",
+   "range": "fallPm < cleanPm <= 1000; Bold's lastPm under its fallPm (tools/gen-danger.mjs refuses one that is not). RD-Q3 a: Careful and Steady never die, Bold is the only stance that can, and on a hunting ground only past SAFE_DEPTH (the one Depth rule, 2026-12-29). C-4: Bold dies 0.3 to 1.5 times a party-day",
    "touches": "where a company holds and how often it dies: Steady 250/450 and Careful 0 deaths in 48 seed-days, Bold 120/300 0.4 to 1.1 deaths a day; Bold 80/300 since lane/tuning-pass (2026-11-23: on Muster Barrows formula monsters Bold at 120 died 0 to 0.17 a day and won every day; at 80 0.25 on Muster and 1.0 on Hask Ford, 8 seeds x 10 h; tools/balance-program/redesign/tuning/r2)",
    "outcomes": [
     "takenPerH",
@@ -8517,7 +8517,7 @@
    },
    "flags": [],
    "evidence": "MEASURED (V1.1, v2-stance.mjs)",
-   "authored": "f922422bbe448ea3"
+   "authored": "d61fa89393e23ffb"
   },
   {
    "id": "danger.holder-line",
@@ -8637,17 +8637,22 @@
   {
    "id": "danger.deep",
    "category": "monster-rewards",
-   "name": "Depths past 20, on Bold alone",
+   "name": "Depths past 20",
    "sites": [
     {
      "file": "src/data/danger.js",
-     "text": "export const DEEP = Object.freeze({ stepsPerDepth: 8, start: 25, rows: Object.freeze([Object.freeze({ to: 35, payStepXp: 0.007 })]) });",
+     "text": "export const DEEP = Object.freeze({ stepsPerDepth: 8, start: SAFE_DEPTH, coinFrom: 22, findPm: 1250,",
      "binding": "DEEP"
+    },
+    {
+     "file": "src/data/danger.js",
+     "text": "export const SAFE_DEPTH = 25;",
+     "binding": "SAFE_DEPTH"
     }
    ],
-   "definition": "a Bold hunt climbs past its ground's topStep, stepsPerDepth steps a Depth, to the hunt's Depth Limit (start for a player who set none, at most the last row's `to`); a step there pays (1 + the row's payStepXp) over PAY.gapMax, coin and loot their own step. SQL twin deep_pay_ppm, hr_danger_level_xp_max (1820)",
-   "range": "to 25 at 0.7% a step; 35 at 0.45% past 25 once the new Talents are in (combat plan, release 2)",
-   "touches": "what the best-geared party earns on Bold over Steady, and how often it dies",
+   "definition": "a hunt climbs past its ground's topStep, stepsPerDepth steps a Depth, to its Depth Limit (start for a player who set none, at most the last row's `to`); down to SAFE_DEPTH nobody can die, past it a pull is fought to the end; a step there pays (1 + the row's payStepXp) over PAY.gapMax, coin and loot their own step, and findPm makes a Rare likelier past Depth 20. SQL twin deep_pay_ppm, hr_danger_level_xp_max (1820)",
+   "range": "0.7% a step to 35 and 0.45% to 100; the safe Depth and the start at 25 (Tyler 2026-12-29, \"Yes, on every ground\")",
+   "touches": "what a party earns past the safe Depths, and how often it dies there",
    "outcomes": [
     "levelXpPerH",
     "netLevelXpPerH",
@@ -8687,8 +8692,8 @@
     "existingPatches": []
    },
    "flags": [],
-   "evidence": "MEASURED (the decision audit's combined run, 2026-12-23: Bold to Depth 25 best-geared, a death every 64 h)",
-   "authored": "1b6c7d7073a1bb1b"
+   "evidence": "MEASURED (19 real parties, ten-hour nights, against themselves on Steady at 20, 2026-12-29): limit 25 no deaths, XP +16%, gold +10%; limit 35 a death in 4 nights of 19, XP +47%, gold +4%",
+   "authored": "9b1439790ddaacfe"
   },
   {
    "id": "danger.coin-level",
@@ -10367,11 +10372,11 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "text": "export const DEEP_BLOWS = Object.freeze({ fromLevel: 50, fromDepth: 25, perStep: 0.0021 });",
+     "text": "export const DEEP_BLOWS = Object.freeze({ fromLevel: 50, fromDepth: SAFE_DEPTH, perStep: 0.0021 });",
      "binding": "DEEP_BLOWS"
     }
    ],
-   "definition": "on a ground whose reference Level is fromLevel or later, each step past Depth fromDepth (Bold alone goes there) makes a monster's blow perStep harder, over the step's own growth (src/core/hunt/danger.js deepBlows); Health and pay stay",
+   "definition": "on a ground whose reference Level is fromLevel or later, each step past Depth fromDepth makes a monster's blow perStep harder, over the step's own growth (src/core/hunt/danger.js deepBlows); Health and pay stay",
    "range": "at most 20% at Depth 35: half of the owner's yes of 2026-12-27, halved 2026-12-28 so nobody hunting past 25 starts dying of it",
    "touches": "how often a hero dies past Depth 25",
    "outcomes": [
@@ -10415,7 +10420,177 @@
    },
    "flags": [],
    "evidence": "MEASURED (tools/real-parties 2026-12-28, the four live parties past Depth 25, Bold, Depth Limit 35, 10 h x 6 seeds): a death in 8 of 24 nights at 0.00421; at this value the two parties that died had none in 12. Older: tools/real-parties/deep-blows.txt",
-   "authored": "9be6594150bdd7d4"
+   "authored": "a2c29b9e953acfe4"
+  },
+  {
+   "id": "danger.deep-coin",
+   "category": "monster-rewards",
+   "name": "Gold past Depth 22",
+   "sites": [
+    {
+     "file": "src/data/danger.js",
+     "text": "export const DEEP = Object.freeze({ stepsPerDepth: 8, start: SAFE_DEPTH, coinFrom: 22, findPm: 1250,",
+     "binding": "DEEP"
+    }
+   ],
+   "definition": "past Depth coinFrom a step pays half the coin growth an earlier step does (src/core/hunt/danger.js coinDepthRatio); XP and drops keep theirs. SQL twin: the coin ceiling of 3601",
+   "range": "coinFrom 22: gold after supplies past the safe Depths about level with the gold at them (Tyler 2026-12-28)",
+   "touches": "what a deeper hunt earns",
+   "outcomes": [
+    "netPerH",
+    "storePerH"
+   ],
+   "formulas": [
+    "P21",
+    "P22"
+   ],
+   "reach": {
+    "feeds": 2,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/danger.mjs",
+      "what": "the Depth Limit: the deepest step a stance and a limit allow, and its pay",
+      "reads": [
+       "DEEP"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "the matrix cells play Steady",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (ten real parties raised to each ground, ten-hour nights, 2026-12-28): net gold on Bold level with Steady at 25 and 35",
+   "authored": "8b85e98c7026ddb2"
+  },
+  {
+   "id": "danger.ground",
+   "category": "monster-stats",
+   "name": "What a ground's monsters do past Depth 25",
+   "sites": [
+    {
+     "file": "src/data/ground-danger.js",
+     "text": "export const DANGER_CURVE = Object.freeze({ from: SAFE_DEPTH, at: 35 });",
+     "binding": "DANGER_CURVE"
+    },
+    {
+     "file": "src/data/ground-danger.js",
+     "text": "export const GUARDS_MAX = 800;",
+     "binding": "GUARDS_MAX"
+    },
+    {
+     "file": "src/data/ground-danger.js",
+     "text": "export const GROUND_DANGER = Object.freeze({",
+     "binding": "GROUND_DANGER"
+    }
+   ],
+   "definition": "eight grounds each have one danger from Depth from, the row's own number at Depth at, and growing in a straight line with no end (a protector spares at most GUARDS_MAX permille): archers pick one hero, the next pack walks in on a long fight, one monster protects its pack, or stalkers hit much harder (src/core/hunt/ground-danger.js). It takes the place of danger.deep-blows there",
+   "range": "no death to Depth 25; one night in 4 with a death at 35 for a prepared party (Tyler 2026-12-28 and 29)",
+   "touches": "how often a hero dies past Depth 25, and what a tank, a healer and food are worth",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-TIER"
+   ],
+   "reach": {
+    "feeds": 7,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/ground-danger.mjs",
+      "what": "harder",
+      "reads": [
+       "GROUND_DANGER",
+       "harderBy",
+       "guardedBy"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "played on real parties (tools/real-parties)",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (19 real parties, ten-hour nights, 2026-12-29): a death in 4 nights of 19 at 35, none of them the four live parties past Depth 25",
+   "authored": "cf6cb11026250ce4"
+  },
+  {
+   "id": "danger.fallen-back",
+   "category": "level-scaling",
+   "name": "A slain hero's return",
+   "sites": [
+    {
+     "file": "src/data/danger.js",
+     "text": "export const FALLEN = Object.freeze({ backS: 900, limitDrop: 5 });",
+     "binding": "FALLEN"
+    }
+   ],
+   "definition": "a slain hero goes back to its party backS seconds later, and the hunt's Depth Limit is limitDrop under the Depth it fell at for the rest of it, never under SAFE_DEPTH (3602-hero-back.sql)",
+   "range": "15 minutes and 5 Depths: the owner's yes, 2026-12-28",
+   "touches": "what a death costs a night",
+   "outcomes": [
+    "levelXpPerH",
+    "netLevelXpPerH",
+    "hoursPerLevel",
+    "xContract",
+    "netPerH",
+    "storePerH"
+   ],
+   "formulas": [
+    "C-TIER"
+   ],
+   "reach": {
+    "feeds": 7,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hero-back.mjs",
+      "what": "HB-",
+      "reads": [
+       "FALLEN"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "the server's, over several hunts",
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (the same nights, 2026-12-28)",
+   "authored": "1aedbd89f9026487"
   },
   {
    "id": "danger.power-skill",
@@ -20029,7 +20204,7 @@
   },
   {
    "at": "src/core/personal-loot.js#pityLift",
-   "why": "the halvings of a root find: a precision, the lever is the bonus it is handed (RISKS.bold.findPm, a weekend row)"
+   "why": "the halvings of a root find: a precision, the lever is the bonus it is handed (DEEP.findPm, a weekend row)"
   },
   {
    "at": "src/core/reference-company.js#HEROES",
@@ -22619,10 +22794,9 @@
     "attackPm",
     "cleanPm",
     "fallPm",
-    "findPm",
     "lastPm"
    ],
-   "typed": 9
+   "typed": 8
   },
   "src/data/danger.js#HOLDER": {
    "pin": "count",
@@ -22652,12 +22826,20 @@
   "src/data/danger.js#DEEP": {
    "pin": "count",
    "keys": [
+    "coinFrom",
+    "findPm",
     "payStepXp",
-    "start",
     "stepsPerDepth",
     "to"
    ],
-   "typed": 4
+   "typed": 6
+  },
+  "src/data/danger.js#SAFE_DEPTH": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 1
   },
   "src/data/danger.js#BAND_RULE": {
    "pin": "count",
@@ -22734,11 +22916,44 @@
   "src/data/danger.js#DEEP_BLOWS": {
    "pin": "count",
    "keys": [
-    "fromDepth",
     "fromLevel",
     "perStep"
    ],
-   "typed": 3
+   "typed": 2
+  },
+  "src/data/ground-danger.js#DANGER_CURVE": {
+   "pin": "count",
+   "keys": [
+    "at"
+   ],
+   "typed": 1
+  },
+  "src/data/ground-danger.js#GUARDS_MAX": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 1
+  },
+  "src/data/ground-danger.js#GROUND_DANGER": {
+   "pin": "count",
+   "keys": [
+    "afterS",
+    "all",
+    "guards",
+    "hits",
+    "joins",
+    "stalker"
+   ],
+   "typed": 16
+  },
+  "src/data/danger.js#FALLEN": {
+   "pin": "count",
+   "keys": [
+    "backS",
+    "limitDrop"
+   ],
+   "typed": 2
   },
   "src/data/bands.js#USUAL_SKILL": {
    "pin": "count",

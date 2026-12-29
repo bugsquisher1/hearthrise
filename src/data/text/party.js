@@ -83,16 +83,16 @@ export const PARTY_TEXT = Object.freeze({
   seat_removed: 'Removed by {name}',
   seat_died: 'Died',
   /* A FRIEND LEADS ON BOLD (friends playthrough 2026-12-13 F5): the members' own line once the hunt runs (party-end-lines.js boldPickLine) */
-  bold_pick: '{who} picked Bold, so {name} can die here.',
-  bold_pick_bare: '{who} picked Bold, so {name} can die here and has no Blessing.',
-  bold_by: '{who} picked Bold. Heroes can die in this hunt.',
-  bold_by_bare: '{who} picked Bold. Heroes can die in this hunt. No Blessing: {names}.',
+  bold_pick: '{who} set a Depth Limit past {n}, so {name} can die here.',
+  bold_pick_bare: '{who} set a Depth Limit past {n}, so {name} can die here and has no Blessing.',
+  bold_by: '{who} set a Depth Limit past {n}. Heroes can die in this hunt.',
+  bold_by_bare: '{who} set a Depth Limit past {n}. Heroes can die in this hunt. No Blessing: {names}.',
   /* OWN HEROES OUT ON ONE GROUND, EACH ALONE (src/shell/own-party.js): the alert and the ground page; then its press, on its way and done */
   split: '{names} are each hunting {ground} alone. In one party they hunt deeper, and each of them gets more XP and gold.',
   split_tank: '{name} holds enemy attention.',
   split_healer: '{name} heals the whole party.',
-  split_risk: '{name} will lead, so everyone will hunt with the same Risk as {name}: {risk}.',
-  split_bold: '{name} will lead, so everyone hunts at Bold Risk, where heroes can die.',
+  split_risk: '{name} will lead, so everyone hunts to Depth Limit {limit}.',
+  split_bold: '{name} will lead, so everyone hunts to Depth Limit {limit}. Heroes can die past Depth {n}.',
   split_go: 'Invite All',
   /* the top bar's Invite all (character-strip.js): what it does, its press under way, and the second press a Bold leader asks for */
   invite_all_title: 'Invite every hero on the account',

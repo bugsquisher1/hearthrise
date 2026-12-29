@@ -6,7 +6,8 @@
 //   fallenHtml()                     the heading and its list, in the panel's skeleton
 //   patchFallenCards(ul, list, v)    one card a slain hero; v: { ctx, pending, asked(row), said(row) }
 //   notFallen(members, list, ctx, selfSeat)   the seats still in the fight
-//   whereNow(cs)                     "Havora · Idle"
+//   whereNow(cs)                     "Havora · Idle", or "Havora · Returns in 12m" while a hero slain on Bold waits to go back (hero-back.sql)
+//   returnsIn(cs, back)              "12m", then "<1m" (the server's sweep goes once a minute): the server's own time, on its clock
 //   rejoinIronAsk(account, cs, way)  what Rejoin Party asks first, one fact a sentence; the button beside it turns to Rejoin Anyway
 //   patchWayBack(el, ctx)            back in town while its party hunts on, the place plate names that hunt, never a "Last Hunt", with Rejoin Party
 //   actWayBack(ctx, el, repaint)     beside Report (hunt-topbar.js; hunting review H70); the ask stands under the plate
@@ -15,10 +16,12 @@
 import '../../data/text/late/ironhud.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { IK } from '../../render/iron-kit.js';
-import { whole } from '../../render/format.js';
+import { timeLeft, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { heroSprite, heroDye } from '../../session/hero-look.js';
-import { huntOf } from '../../session/hunt-sections.js';
+import { huntOf, serverNowOf } from '../../session/hunt-sections.js';
+import { heroBackOf } from '../../session/hunt-after-sections.js';
+import { stayInTown } from '../../session/danger-intents.js';
 import { huntName } from '../../session/party-sections.js';
 import { openSeats } from '../../session/join-read.js';
 import { levelOf } from '../../session/character-sections.js';
@@ -44,11 +47,18 @@ export const fallenHtml = () => '<p class="hp-your" hidden>' + t('ironhud.your_h
 const cardHtml = () => '<li class="hp-m hp-fell is-card ik ik-panel" data-hs-act="hero">'
   + '<button type="button" class="hp-portrait"><canvas width="' + FACE + '" height="' + FACE + '" aria-hidden="true"></canvas><span class="hp-lv"></span></button>'
   + '<div class="hp-main"><div class="hp-line"><b class="hp-name"></b><span class="hp-state"></span></div>'
-  + '<p class="hp-fell-now"></p><p class="hp-fell-full"></p>' + IK.btn('', { act: 'fallen-back', cls: 'is-primary' }) + '<p class="hh-intent-msg hp-fell-msg" role="status"></p></div></li>';
+  + '<p class="hp-fell-now"></p><p class="hp-fell-full"></p>' + IK.btn('', { act: 'fallen-back', cls: 'is-primary' }) + IK.btn(t('ironhud.stay'), { act: 'fallen-stay', link: true }) + '<p class="hh-intent-msg hp-fell-msg" role="status"></p></div></li>';
+
+/** How long until the slain hero `cs` goes back to its hunt by itself (`back`: hunt-after-sections.js heroBackOf). */
+export function returnsIn(cs, back) {
+  const ms = back.atMs - serverNowOf(cs);
+  return ms > 60000 ? timeLeft(ms) : t('ironhud.returns_soon');
+}
 
 /** Where a hero is, and what it does there, by the server's sections. */
 export function whereNow(cs) {
-  const h = huntOf(cs), out = !!h && !h.ended, train = out && !!trainingOf(h.huntId);
+  const h = huntOf(cs), out = !!h && !h.ended, train = out && !!trainingOf(h.huntId), back = out ? null : heroBackOf(cs);
+  if (back) return TOWN_NAME + ' · ' + t('ironhud.returns_in', { time: returnsIn(cs, back) });
   const what = train ? 'training' : out ? 'hunting' : openJobOf(cs) ? 'working' : 'idle';
   return (out && !train ? huntName(h.huntId) : TOWN_NAME) + ' · ' + t('ironhud.now_' + what);
 }
@@ -82,6 +92,8 @@ export function patchFallenCards(ul, list, v) {
     const b = li.querySelector('[data-hs-act="fallen-back"]');
     attr(b, 'data-slot', String(x.slot)); prop(b, 'disabled', v.pending || !x.back);
     text(b, t(v.asked(x) ? 'ironhud.rejoin_anyway' : 'ironhud.rejoin'));
+    const stay = li.querySelector('[data-hs-act="fallen-stay"]');
+    attr(stay, 'data-slot', String(x.slot)); prop(stay, 'hidden', !heroBackOf(x.cs)); prop(stay, 'disabled', v.pending);
     text(li.querySelector('.hp-fell-msg'), v.said(x));
   } });
 }
@@ -112,7 +124,12 @@ export function patchWayBack(el, ctx) {
   /* what the press asked or heard, else why it is off: a full party has no seat to come back to */
   const line = !way ? '' : (sc && sc.msg) || (way.full ? refusalWords('party_full') : '');
   if (line !== (SAID.get(el) || '')) { text(el.querySelector('.hh-intent-msg'), line); SAID.set(el, line); }
-  if (!way) return;
+  if (!way) {
+    /* the whole party down, or a hero hunting alone: the hunt it goes back to by itself (its Stay in Town stands on the death card) */
+    const back = heroBackOf(cs);
+    if (back) text(el.querySelector('.ht-name'), t('ironhud.returns_to', { ground: huntName(back.hunt), time: returnsIn(cs, back) }));
+    return;
+  }
   text(el.querySelector('.ht-name'), t('ironhud.party_out', { ground: huntName(way.hunt) }));
   text(b, t(sc && askUp(sc) ? 'ironhud.rejoin_anyway' : 'ironhud.rejoin'));
   prop(b, 'disabled', way.full || !!(sc && sc.pending));
@@ -137,4 +154,11 @@ export function actWayBack(ctx, el, repaint) {
   const ask = asks.length > 1 ? Object.assign({}, asks[0], { words: [...new Set(asks.map((a) => a.words))].join(' ') }) : asks[0] || null;
   if (asksFirst(sc, ask)) { repaint(); return; }
   runIntent(sc, repaint, () => backTogether(ctx, all, way), t('death.going_back', { name: all.map((o) => nameOf(o) || t('away.your_hero')).join(', ') }), null, cs);
+}
+
+/** STAY IN TOWN, on the card of a slain hero waiting to go back (`x`: fallen.js fallenOf's row). */
+export function stayAct(ctx, sc, repaint, x) {
+  if (!x || sc.pending) return;
+  sc.fellAt = x.slot;
+  runIntent(sc, repaint, () => stayInTown(ctx.account, x.cs), '', null, x.cs);
 }

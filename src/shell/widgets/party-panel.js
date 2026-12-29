@@ -461,11 +461,12 @@ renderPartyPanel.act = function actPartyPanel(ctx, el, action, ev, btn) {
   if (!cs || (drawnHud() && drawnHud().actHero(ctx, action, btn, ev, el))) return;
   const sc = scOf(el);
   const repaint = () => renderPartyPanel.patch(el, ctx);
-  if (action !== 'fallen-back') sc.fellAt = null;
+  if (action !== 'fallen-back' && action !== 'fallen-stay') sc.fellAt = null;
   if (holdAct(ctx, cs, sc, repaint, action, btn, liveRoster(cs, rosterOf(cs)).hold)) return;
   if (ruleAct(ctx, cs, sc, repaint, action, rosterOf(cs))) return;
   if (leaveOwnAct(ctx, cs, sc, repaint, action)) return;
   if (leaveOrDisband(ctx, cs, sc, repaint, action)) return;
   if (action === 'fallen-back') backAct(ctx, sc, repaint, btn);
+  if (action === 'fallen-stay') drawnHud().stayAct(ctx, sc, repaint, fallenOf(ctx.account, cs).find((f) => String(f.slot) === btn.getAttribute('data-slot')));
   if (action === 'kick') removeSeat(ctx, cs, sc, repaint, btn);
 };

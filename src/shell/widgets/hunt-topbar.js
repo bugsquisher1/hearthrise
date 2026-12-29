@@ -79,7 +79,6 @@ function ironTopbar(hud) {
     + '<span class="ht-tower" role="timer" hidden><b class="ht-floor"></b><span class="ht-floor-left"></span></span>'
     + hud.depthHtml()
     + '<span class="ht-steps" role="img" hidden><span class="ht-pips"></span><b class="ht-end"></b></span>'
-    + '<button type="button" class="ht-fact is-risk" data-hs-act="risk" title="' + t('party.open_hunts') + '"><span class="ht-k">' + t('hud.risk') + '</span><b class="ht-mark"></b></button>'
     + fact('is-fell', 'hud.ir_retreats', '<b class="ht-fell"></b>')
     + fact('is-clock', 'hud.ir_duration', '<b class="ht-clock"></b>')
     + '<span class="ht-wide ht-fee" hidden></span></div>'   // no held task here: under ?ui=iron tasks stand in the Tasks list only (owner 2026-12-22)
@@ -92,19 +91,19 @@ function ironTopbar(hud) {
     + '</div><span class="hh-intent-msg" role="status" aria-live="polite"></span></div>' + hud.targetHtml();
 }
 
-/** The Danger scale's live Risk and Depth as the banner's two facts: { risk, after, depth } ('' each off the scale), every figure the server's
+/** The Danger scale's live Depth as the banner's fact: { depth, at } ('' off the scale), every figure the server's
     `danger` section, as depthMark reads it. Pure. */
 export function ironMarks(cs, hunt) {
   const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
   const at = depthNow(p);
-  return at ? { risk: t('hunts.stance_' + p.risk), after: p.from !== p.risk, depth: t('hud.depth_value', { depth: at.depth, of: at.of }), at: at.depth } : { risk: '', after: false, depth: '', at: 0 };
+  return at ? { depth: t('hud.depth_value', { depth: at.depth, of: at.of }), at: at.depth } : { depth: '', at: 0 };
 }
 /** THE PARTY FELL BACK (critic 2026-12-21 P2-13: Depth went from 8 / 20 to 1 / 20 with nothing on screen saying why): this hunt's fall backs as
     the server's report counts them (1057-danger-falls.sql; the report keeps the last HUNT_REPORT.fallsMax, so that many reads "12+") and the
     Hunt Report's own cause line for the fact's tooltip; null with none, or off the Danger scale. Pure. */
 export function fellOf(cs, hunt) {
   const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
-  const f = p ? depthFacts(huntReportOf(cs), { hunt, risk: p.risk, step: p.step, from: p.from }) : null;
+  const f = p ? depthFacts(huntReportOf(cs), { hunt, risk: p.risk, step: p.step }) : null;
   if (!f || !f.n) return null;
   const crew = partyMembershipOf(cs);
   return { count: f.n >= HUNT_REPORT.fallsMax ? t('hud.fell_back_more', { n: f.n }) : String(f.n), why: causeLine(f, !!crew && crew.seats.length > 1) };
@@ -116,10 +115,7 @@ function patchIron(el, cs, h, train) {
   attr(fb.parentElement, 'title', fell ? fell.why : null);
   const name = el.querySelector('.ht-name');
   cls(name.parentElement, 'is-long', name.textContent.length > 20);   // on a laptop it starts at the plate's left, clear of the gold (iron-hud.css, town review T169)
-  const mark = el.querySelector('.ht-mark'), depth = el.querySelector('.ht-depth');
-  text(mark, m.risk);
-  attr(mark, 'title', m.after ? t('hud.risk_after') : null);
-  cls(mark, 'is-after', m.after);
+  const depth = el.querySelector('.ht-depth');
   text(depth, m.depth);
   drawnHud().glowDepth(depth.parentElement, cs, m.at ? h.sessionId : null, m.at);
   /* a Danger-scale ground's ladder counts the Depth, so its end ("20") is the Depth fact's own; a Level-ended ground keeps "Ends at Level 5" */
@@ -251,13 +247,12 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   placeCoach(el, roomOfHunt(h && h.huntId) && !over ? '' : html);
 };
 
-/** THE DANGER SCALE'S LIVE DEPTH (danger-sections.js): the Risk the hunt stands at now and its depth on the ground's band, every figure the
-    server's `danger` section ("Steady, Depth 7 of 20"), never the raw step; '' off the scale. */
+/** THE DANGER SCALE'S LIVE DEPTH (danger-sections.js): its depth of its Depth Limit, every figure the
+    server's `danger` section ("Depth 7 of 25"), never the raw step; '' off the scale. */
 export function depthMark(cs, hunt) {
   const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
   const at = depthNow(p);
-  /* a death settles the Risk for this hunt only (`from` the one picked): the bar says so */
-  return at ? t(p.from === p.risk ? 'hud.depth_now' : 'hud.depth_after', { stance: t('hunts.stance_' + p.risk), depth: at.depth, of: at.of }) : '';
+  return at ? t('hud.depth_now', { depth: at.depth, of: at.of }) : '';
 }
 
 /** THE HELD TASK ON THIS GROUND, one line ('Giant Rats 3 of 15'), or '' with none held here: the server's count (tally section) plus its monster's
@@ -327,7 +322,6 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   if (action === 'summary') { ctx.show('hunt-summary'); return; }
   if (action === 'depth') { drawnHud().openDepthGuide(ctx); return; }
   /* Risk is changed on this ground's page (2026-12-24: beside Depth, a press, it answered none) */
-  if (action === 'risk') { ctx.show('hunts'); return; }
   if (action === 'way-back') { drawnHud().actWayBack(ctx, el, () => renderHuntTopbar.patch(el, ctx)); return; }
   /* A TOGGLE (QA phone playtest 10-24: one press showed the analyzer over the bar for good): shows it, or hides it.
      A folded analyzer (it starts so below --hud-fold-below) opens on the press: hiding its title would read as nothing happening. */

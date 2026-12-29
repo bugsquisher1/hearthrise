@@ -108,7 +108,7 @@ const SCALE = Object.freeze(Object.assign({}, SERVER, { deep: 650, falls: [
 const HUNT_VIEW = Object.freeze({ session_id: 's7', ended: true, session: { id: 's7', hunt_id: MUSTER, ended_at: new Date(START + 7200000).toISOString(),
   end_reason: 'stamina', risk_end: 'steady', danger_end: 632, tally: { kills: 50, report: SCALE } } });
 /* the cause facts, one a row on the hunt summary (causeParts); the return card's one line says each as a sentence (causeLine) */
-const CAUSE_ROWS = [`Held Depth ${D632} of 20 on Steady`, `Deepest reached: Depth ${D650} of 20`, 'Retreated 2 times, last when Giant Rat took Bran to 23% health'];
+const CAUSE_ROWS = [`Held Depth ${D632}`, `Deepest reached: Depth ${D650}`, 'Retreated 2 times, last when Giant Rat took Bran to 23% health'];
 const CAUSE = CAUSE_ROWS.map((x) => x + '.').join(' ');
 
 const ARMS = {
@@ -223,23 +223,18 @@ const ARMS = {
     const open = csOf({ hunt: { session_id: 's8', session: { id: 's8', hunt_id: MUSTER, tally: { report: SCALE } } },
       danger: { risk: 'bold', held: {}, playing: { hunt: MUSTER, from: 'bold', risk: 'steady', start: 600, step: 650, cool: 0 } } });
     const live = X.W.causeLine(X.REC.depthFactsOf(open, 's8'));
-    if (!live.startsWith(`Held Depth ${D650} of 20 on Steady after a death, the deepest you reached. Retreated 2 times, last when `)) out.push('the open hunt reads ' + JSON.stringify(live));
-    /* THE ABSENCE'S FALLS (QA pass 11's class): the return card counts the falls after its stamp, the Risk a death settled still said */
+    if (!live.startsWith(`Held Depth ${D650}, the deepest of the hunt. Retreated 2 times, last when `)) out.push('the open hunt reads ' + JSON.stringify(live));
+    /* THE ABSENCE'S FALLS (QA pass 11's class): the return card counts the falls after its stamp, the depth still said */
     const told = SCALE.falls, since = (at) => X.W.causeLine(X.REC.depthFactsOf(open, 's8', at));
     const later = [since(told[0].at), since(told[told.length - 1].at)];
-    if (told.length !== 2 || !/Steady after a death, the deepest you reached\. (Retreated once|\w+ was killed by)/.test(later[0]) || !/Steady after a death, the deepest you reached\. Never retreated/.test(later[1])) out.push('the falls since a stamp read ' + JSON.stringify(later));
+    if (told.length !== 2 || !/^Held Depth \d+, the deepest of the hunt\. (Retreated once|\w+ was killed by)/.test(later[0]) || !/^Held Depth \d+, the deepest of the hunt\. Never retreated/.test(later[1])) out.push('the falls since a stamp read ' + JSON.stringify(later));
     /* one fall that was a death, a fall with no name and an unknown monster, none at all */
     const one = (fall) => X.W.causeLine(X.HR.depthFacts(X.RS.reportFrom({ deep: 650, falls: [fall] }), { hunt: MUSTER, risk: 'careful', step: 650 }));
-    if (one({ at: 1, from: 650, to: 530, hero: 2, pm: 0, monster: 'rat', name: 'Cole' }) !== `Held Depth ${D650} of 20 on Careful after a death, the deepest you reached. Cole was killed by Giant Rat.`) out.push('a death reads ' + JSON.stringify(one({ at: 1, from: 650, to: 530, pm: 0, monster: 'rat', name: 'Cole' })));
-    /* QA pass 11 A12: Bold settles to Steady after one death and the return read "Held Depth 5 (Steady)": the card keeps that a death settled it, through the
-       residue, for a death of this hero the falls no longer hold, and never on a hunt nobody died in or one that ended on Bold */
-    const settled = (o, falls) => X.HSUM.sanitizeSummary({ id: 's7', hunt: MUSTER, report: X.HR.reportFacts(X.RS.reportFrom({ deep: 650, falls }), Object.assign({ hunt: MUSTER, step: 650 }, o)) }).report.depth;
+    if (one({ at: 1, from: 650, to: 530, hero: 2, pm: 0, monster: 'rat', name: 'Cole' }) !== `Held Depth ${D650}, the deepest of the hunt. Cole was killed by Giant Rat.`) out.push('a death reads ' + JSON.stringify(one({ at: 1, from: 650, to: 530, pm: 0, monster: 'rat', name: 'Cole' })));
     const DIED = [{ at: 1, from: 650, to: 530, hero: 2, pm: 0, monster: 'rat', name: 'Cole' }], BACK = [{ at: 1, from: 650, to: 632, hero: 2, pm: 230, monster: 'rat', name: 'Cole' }];
-    const stances = [settled({ risk: 'steady' }, DIED), settled({ risk: 'steady', deaths: [{ xpLost: { level: 5 } }] }, BACK), settled({ risk: 'steady' }, BACK), settled({ risk: 'bold' }, DIED)].map((d) => (/^Held Depth \d+ of 20 on ([A-Z][a-z]+(?: after a death)?)[.,]/.exec(X.W.causeLine(d)) || [])[1]);
-    /* ...and the coach's "Backed off a depth to stay alive" never follows a hunt somebody died in (QA pass 11 A12, in town right after a death) */
+    /* the coach's "Backed off a depth to stay alive" never follows a hunt somebody died in (QA pass 11 A12, in town right after a death) */
     const falls = [BACK, DIED, BACK.concat(DIED)].map((x) => X.TS.tutorialFactsOf(csOf({ level: { level: 9, xp: 100, into: 1, need: 99 }, state: { level_xp: 100 }, hunt: { ...HUNT_VIEW, hunt_id: MUSTER, session: { ...HUNT_VIEW.session, tally: { kills: 5, report: { deep: 650, falls: x } } } } }), {}).falls);
     if (falls.join() !== '1,0,0') out.push('the coach counts falls ' + falls.join() + ' of a fall back, a death and both, want 1,0,0');
-    if (stances.join(', ') !== 'Steady after a death, Steady after a death, Steady, Bold') out.push('the Risk a hunt ended on reads ' + stances.join(', '));
     if (!/\. Retreated once, when an unknown creature took Hero to 9% health\.$/.test(one({ at: 1, from: 650, to: 632, pm: 95, monster: 'unknown' }))) out.push('a nameless fall reads ' + JSON.stringify(one({ at: 1, from: 650, to: 632, pm: 95, monster: 'unknown' })));
     if (!/Never retreated\.$/.test(X.W.causeLine(X.HR.depthFacts(X.RS.reportFrom({ deep: 650 }), { hunt: MUSTER, risk: 'steady', step: 640 })))) out.push('no falls says nothing of them');
     /* the cap: the server keeps the last 12, so 12 reads as "or more" */
@@ -459,7 +454,7 @@ const ARMS = {
     const read = (o) => Object.fromEntries(RD.detailsOf(Object.assign({ cur: ivo, party, hero: 0, prev: null, d: depth }, o)).map((s) => [s.id + (s.of ? ' ' + s.of : ''), s.rows.map((r) => r[0] + ' = ' + r[1] + (r[2] ? ' (' + r[2] + ')' : '')).join('; ')]));
     const got = read({}), want = {
       low: 'Ivo = 61% · Giant Rat; Una = 4% · Giant Rat (loss); Times Under 25% Health = 2',
-      depth: 'Risk = Steady; Depth at End = 1 / 20; Deepest Depth = 4 / 20; Retreats = 5; Last Retreat = Una at 4% Health (loss); Caused By = Giant Rat',
+      depth: 'Depth at End = 1; Deepest Depth = 4; Retreats = 5; Last Retreat = Una at 4% Health (loss); Caused By = Giant Rat',
       xp: 'Ivo = 2,000 XP; Una = 600 XP', heal: 'Mend = 64%; Cooked Shrimp = 18%',
       sup: 'Cooked Shrimp = ×12; Cooked Shrimp Ran Out = Una, 3m In (loss); Supply Cost/h at Depth 1 = 1,000 gp',
       'use Ivo': 'Power Strike = ×34 · 31% of Damage; Cooked Shrimp = ×3; Spring Tide = Requires Magic ' + ABILITIES.spring_tide.unlock + ' (off); Thin Turnip Juice = Condition Never Met (off)',
@@ -651,8 +646,6 @@ const MUTANTS = [
   ['a party\'s card says nothing of the XP split', 'HR-LEDGER', 'src/shell/hunt-report.js', "if (Array.isArray(d.took) && d.took.length > 1) out.push(t('report.ledger_xp'));", ''],
   ['a hero alone is told of a split', 'HR-LEDGER', 'src/shell/hunt-report.js', "if (Array.isArray(d.took) && d.took.length > 1) out.push(t('report.ledger_xp'));", "out.push(t('report.ledger_xp'));"],
   ['the coach calls a hunt with a death a fall back', 'HR-CAUSE', 'src/session/tutorial-sections.js', 'r.falls.some((x) => x.pm === 0) ? 0 : r.falls.length', 'r.falls.filter((x) => x.pm > 0).length'],
-  ['the Risk a death settled reads as the one picked', 'HR-CAUSE', 'src/shell/hunt-report.js', "d.after && d.risk !== 'bold' ? t('report.stance_after', { stance }) : stance", 'stance'],
-  ['the residue forgets that a death settled the Risk', 'HR-CAUSE', 'src/session/hunt-summaries.js', "...(v.after === true ? { after: true } : {}),", ''],
   ['the healing shares are of the shown sources only', 'HR-LEDGER', 'src/hunt-view/hunt-report.js', '.map(([src, n]) => [src, permille(n, healAll)])', '.map(([src, n], _i, a) => [src, permille(n, a.reduce((x, y) => x + y[1], 0))])'],
   ['the seats are not named by the server', 'HR-LEDGER', 'src/session/report-sections.js', 'took: tookOf(raw.took, raw.seats)', 'took: tookOf(raw.took, null)'],
   ['the supplies read past the deepest depth reached', 'HR-LEDGER', 'src/hunt-view/hunt-report.js', 'Math.min(mid, top)', 'mid'],

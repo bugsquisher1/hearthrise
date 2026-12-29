@@ -419,6 +419,7 @@ export function simulateHuntInstance(inst, ctx) {
       if (atB(m)) endMember(m, stamped.get(m) || endReasonAt(m.hs, when(m)) || 'gold_out', when(m), world, out.get(m.key), stood);
     }
   };
+  /* A hero that came back while another was still on its way: that one is out of it now, so the hunt's own Risk plays again (hero-back.sql) */
   while (atMs < toMs && members.some((m) => !m.left)) {
     // (0) THE NO-FIGHT CLOCK (designer 2026-10-31) for the end checks: the world's own, a hero not yet in it has none.
     //     LEAVE TOGETHER: every member whose own end holds at this boundary sends the ticked others home with

@@ -32,7 +32,7 @@ export { patchIronGround, patchTabs, homeWords, backWords } from './hunt-iron-pa
 export { anyShort } from './hunt-iron-prep.js';
 export { pressHero } from './hunt-iron-acts.js';
 export { heldBack } from './hunt-compare.js';
-export { ironFacts, riskHtml, gapWords } from './hunt-facts.js';
+export { ironFacts, limitFootHtml, gapWords } from './hunt-facts.js';
 export { stripSeats, staminaWords } from './hunt-strip.js';
 export { patchDepth, actDepth } from './hunts-depth.js';
 

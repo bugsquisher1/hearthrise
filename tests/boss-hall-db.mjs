@@ -455,22 +455,22 @@ async function bothDoors(door, boot, restore) {
   return { bad, ends };
 }
 
-/* HD-REUSE: one party through every hunt it starts, on one instance. Each row opens on what the row before left there. `plan` the leader's ground
-   Risk, `pick` its Risk for the room (null: none), `risk` / `room` what must stand; a `want` is the real engine's end of a hall whose boss this pair
+/* HD-REUSE: one party through every hunt it starts, on one instance. Each row opens on what the row before left there. `limit` the leader's Depth Limit on a ground (its Risk
+   follows: 3600-one-depth-rule.sql), `pick` its Risk for the room (null: none), `risk` / `room` what must stand; a `want` is the real engine's end of a hall whose boss this pair
    can't fell, no `want` a leave. 'call' is the Rat King's called room, on the same instance. */
 const DOOMED = { [BOSS]: { hp: 100000000, atk: 60000, aim: 100000, spells: [] } };
 const WALK = [
-  { on: 'ground', plan: 'bold', risk: 'bold', room: null },
+  { on: 'ground', limit: 35, risk: 'bold', room: null },
   { on: 'hall', pick: 'steady', risk: null, room: 'steady', want: 'fell_back' },
-  { on: 'ground', plan: 'careful', risk: 'careful', room: null },
+  { on: 'ground', limit: 25, risk: 'steady', room: null },
   { on: 'hall', pick: 'bold', risk: null, room: 'bold', want: 'died' },
   { on: 'hall', pick: 'careful', risk: null, room: 'careful' },
   { on: 'call', pick: 'bold', risk: null, room: 'bold' },
   { on: 'hall', pick: 'steady', risk: null, room: 'steady' },
-  { on: 'ground', plan: 'steady', risk: 'steady', room: null },
+  { on: 'ground', limit: 25, risk: 'steady', room: null },
   /* THE LEAD MOVES: the new leader's own plan and pick, never the old one's (the key is the old leader's: any seat's opens it) */
   { on: 'hall', lead: 1, pick: 'careful', risk: null, room: 'careful', want: 'fell_back' },
-  { on: 'ground', lead: 1, plan: null, risk: 'steady', room: null },
+  { on: 'ground', lead: 1, limit: null, risk: 'steady', room: null },
   { on: 'hall', lead: 1, pick: 'bold', risk: null, room: 'bold' },
 ];
 async function reuseDoors(door, boot, restore) {
@@ -485,9 +485,9 @@ async function reuseDoors(door, boot, restore) {
     const tag = `HD-REUSE ${door} ${n + 1} (${w.on} after ${n ? WALK[n - 1].on + (WALK[n - 1].want ? ' ' + WALK[n - 1].want : ' left') : 'nothing'})`;
     const uid = uids[w.lead || 0];
     await db.query('update public.hunt_parties set leader_user = $2, leader_slot = 0 where id = $1', [pid, uid]);
-    if (w.plan) {
-      const set = await as(db, uid, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', [w.plan, idem()]);
-      if (!set || set.ok !== true) throw new Error('harness: the plan answered ' + JSON.stringify(set));
+    if (w.limit) {
+      const set = await as(db, uid, 'select public.hr_hunt_depth_limit_set(0, $1, $2::uuid)', [w.limit, idem()]);
+      if (!set || set.ok !== true) throw new Error('harness: the Depth Limit answered ' + JSON.stringify(set));
     }
     const hunt = w.on === 'ground' ? FROM : w.on === 'call' ? CALL.hunt : ROOM;
     if (w.pick) {

@@ -174,6 +174,13 @@ const SRC = (f = FILE) => readFileSync(join(ROOT, 'supabase', 'migrations', f), 
 const U = ['000000c0-0000-4000-8000-0000000f1001', '000000c0-0000-4000-8000-0000000f1002', '000000c0-0000-4000-8000-0000000f1003'];
 const [A, B, C] = U;
 const idem = () => crypto.randomUUID();
+/* the one Depth rule (3600-one-depth-rule.sql): the player sets a Depth Limit and the plan's stance follows it, bold past Depth 25 */
+const LIMIT = { bold: 35, steady: 25 };
+/* a plan row as it was before that rule: written with its trigger off */
+const oldPlan = async (db, sql, args) => {
+  await db.query('alter table public.hero_plans disable trigger user');
+  try { await db.query(sql, args); } finally { await db.query('alter table public.hero_plans enable trigger user'); }
+};
 
 /* As PostgREST calls it: the JWT subject set, `set role authenticated`. The first column of the first row. */
 async function as(db, uid, sql, params) {
@@ -1214,14 +1221,14 @@ const ARMS = {
     const room = await one(db, 'select hunt_id from public.hr_boss_calls order by boss_level limit 1');
     const def = await one(db, 'select default_risk from public.hr_danger_rules where id');
     if (!on || !off || !def || !(await floorOf(on) > 1)) return ['HARNESS: a ground on the scale ' + on + ', one off it ' + off + ', the default ' + def];
-    const risk = (uid, r) => as(db, uid, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', [r, idem()]);
+    const risk = (uid, r) => as(db, uid, 'select public.hr_hunt_depth_limit_set(0, $1, $2::uuid)', [LIMIT[r], idem()]);
     const warn = (hunt) => as(db, A, 'select public.hr_hunt_party_warn(0, $1, $2::uuid)', [hunt, idem()]);
-    /* B plans Careful for itself while alone; A's second hero plans nothing. In the party only A's plan is the party's. */
-    if (err(await risk(B, 'careful')) !== 'ok') p.push('HARNESS: B set no Risk of its own');
+    /* B plans its own Depth Limit while alone; A's second hero plans nothing. In the party only A's plan is the party's. */
+    if (err(await risk(B, 'steady')) !== 'ok') p.push('HARNESS: B set no Depth Limit of its own');
     await invite(db, A, 'Flow B');
     await accept(db, B);
     await own(db, A, 0, 1);
-    if (err(await risk(B, 'bold')) !== 'not_leader') p.push('a member set the party\'s Risk');
+    if (err(await risk(B, 'bold')) !== 'not_leader') p.push('a member set the party\'s Depth Limit');
     const PS = await client('src/session/party-sections.js');
     const PW = await client('src/data/party-words.js');
     /* what B is told after one warning: the notice, and the words the real client reads out of B's real envelope */
@@ -1236,26 +1243,26 @@ const ARMS = {
       const seen = PS.noticesOf({ read: (k) => body[k] });
       return { risk: n[0].risk, words: PW.noticeWords(seen[0], { name: 'Flow B', ground: PS.huntName(hunt) }) };
     };
-    const line = (word, hunt = on) => 'Flow A picked ' + PS.huntName(hunt) + (word ? ' on ' + word : '') + ', above Flow B’s Level' + (word === 'Bold' ? '. Flow B can die there.' : '');
-    const want = async (why, hunt, r, word) => {
+    const line = (r, hunt = on) => 'Flow A picked ' + PS.huntName(hunt) + (r === 'bold' ? ', past Depth 25 and above Flow B’s Level. Flow B can die there.' : ', above Flow B’s Level');
+    const want = async (why, hunt, r) => {
       const t = await told(hunt);
-      if (t.bad || t.risk !== r || t.words !== line(word, hunt)) p.push(why + ' tells B ' + JSON.stringify(t) + ', want ' + JSON.stringify([r, line(word, hunt)]));
+      if (t.bad || t.risk !== r || t.words !== line(r, hunt)) p.push(why + ' tells B ' + JSON.stringify(t) + ', want ' + JSON.stringify([r, line(r, hunt)]));
     };
-    /* the three stances, and a leader who changes it after asking is heard again; then no stance named, then no plan at all: the default */
-    for (const [r, word] of [['bold', 'Bold'], ['steady', 'Steady'], ['careful', 'Careful'], ['bold', 'Bold']]) {
-      if (err(await risk(A, r)) !== 'ok') p.push('HARNESS: the leader\'s Risk ' + r + ' was refused');
-      await want('a leader on ' + r, on, r, word);
+    /* a limit past the safe Depths and one inside them, and a leader who changes it after asking is heard again; then a plan of before the one Depth rule that
+       named no stance, then no plan at all: the default */
+    for (const r of ['bold', 'steady', 'bold']) {
+      if (err(await risk(A, r)) !== 'ok') p.push('HARNESS: the leader\'s Depth Limit ' + LIMIT[r] + ' was refused');
+      await want('a leader at Depth Limit ' + LIMIT[r], on, r);
     }
     const row = (await db.query('delete from public.hr_danger_grounds where hunt_id = $1 returning *', [off])).rows[0];
-    await want('a leader on bold, at a ground off the scale,', off, null, '');
+    await want('a leader on bold, at a ground off the scale,', off, null);
     await db.query('insert into public.hr_danger_grounds (' + Object.keys(row).join(', ') + ') values (' + Object.keys(row).map((_, i) => '$' + (i + 1)).join(', ') + ')', Object.values(row));
-    const word = def[0].toUpperCase() + def.slice(1);
-    if (err(await risk(A, 'none')) !== 'ok') p.push('HARNESS: the leader\'s Risk none was refused');
-    await want('a leader who named no stance', on, def, word);
+    await oldPlan(db, 'update public.hero_plans set risk = null where user_id = $1 and slot = 0', [A]);
+    await want('a leader who named no stance', on, def);
     await db.query('delete from public.hero_plans where user_id = $1 and slot = 0', [A]);
-    await want('a leader with no plan', on, def, word);
-    await db.query("insert into public.hero_plans (user_id, slot, risk) values ($1, 0, 'no_such_stance')", [A]);
-    await want('a stance the catalogue does not hold', on, null, '');
+    await want('a leader with no plan', on, def);
+    await oldPlan(db, "insert into public.hero_plans (user_id, slot, risk) values ($1, 0, 'no_such_stance')", [A]);
+    await want('a stance the catalogue does not hold', on, null);
     /* A BOSS ROOM (1117-boss-room-risk.sql, BR-1): B is told on the one Risk that can kill, whatever its Level, in the room's own words; on the safe two nobody is */
     const BH = await client('src/data/boss-halls.js');
     for (const [r, words] of [['bold', 'Flow A calls out the Rat King on Bold. Flow B can die there.'], ['steady', ''], ['careful', '']]) {
@@ -1282,7 +1289,7 @@ const ARMS = {
     /* WHAT WAS TOLD IS WHAT IS FROZEN: warned on Bold, the Start freezes Bold */
     await db.query('delete from public.hr_rate_counters');
     await risk(A, 'bold');
-    await want('a leader back on bold', on, 'bold', 'Bold');
+    await want('a leader back on bold', on, 'bold');
     const st = await pressTold(db, () => start(db, A, on));
     const froze = await one(db, 'select risk from public.hunt_instances where id = $1', [await partyOf(db, A)]);
     if (err(st) !== 'ok' || froze !== 'bold') p.push('warned on Bold, the Start answered ' + JSON.stringify(st).slice(0, 160) + ' and froze ' + froze);
@@ -1304,7 +1311,7 @@ const ARMS = {
     const { hunt, other } = await world(db);
     await named(db, [B]);
     const [GI, PS, PW] = [await client('src/session/party-intents.js'), await client('src/session/party-sections.js'), await client('src/data/party-words.js')];
-    const risk = (r) => as(db, A, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', [r, idem()]);
+    const risk = (r) => as(db, A, 'select public.hr_hunt_depth_limit_set(0, $1, $2::uuid)', [LIMIT[r], idem()]);
     const party = async () => { p.push(...await threeOf(db)); return partyOf(db, A); };
     const out = async () => (await db.query('select user_id, slot from public.hunt_sessions where ended_at is null')).rows.map((h) => 'ABC'[U.indexOf(h.user_id)] + h.slot).sort().join();
     const read = async () => { const body = await one(db, 'select public.hr_state_of($1, 0)', [B]);
@@ -1315,14 +1322,14 @@ const ARMS = {
       await db.query("update public.player_state set active_kind = 'idle', active_id = null, stamina_ms = 36000000, stamina_at = now()");
       await db.query('delete from public.party_notices'); await db.query('delete from public.hr_rate_counters');
     };
-    const line = 'Flow A picked ' + PS.huntName(hunt) + ' on Bold. Flow B can die there.';
+    const line = 'Flow A picked ' + PS.huntName(hunt) + ', past Depth 25. Flow B can die there.';
     /* B's open page: the nudge a line sends makes it load that hero, and that read is the receipt (party_notices.read_at) */
     const loads = async (via = 'load') => { const r = await as(db, B, via === 'boot' ? "select public.hr_boot(array[0], 0, false)" : 'select public.hr_load(0)');
       if (!r || r.ok === false || (via === 'boot' && !(r.heroes[0] && r.heroes[0].party_notices))) p.push('HARNESS: B\'s page read nothing: ' + JSON.stringify(r).slice(0, 160)); };
     await party();
 
     /* THE PRESS: nobody goes in, the friend reads the Risk, and the leader is told who and how long */
-    if (err(await risk('bold')) !== 'ok') p.push('HARNESS: the leader\'s Bold was refused');
+    if (err(await risk('bold')) !== 'ok') p.push('HARNESS: the leader\'s Depth Limit 35 was refused');
     let v = await start(db, A, hunt);
     if (err(v) !== 'party_told' || v.wait_ms !== 10000 || JSON.stringify((v.seats || []).map((s) => s.name)) !== '["Flow B"]' || await out()) p.push('a Start on Bold with a friend seated answered ' + JSON.stringify(v).slice(0, 200) + ', out ' + await out());
     if (await read() !== line) p.push('the friend reads ' + JSON.stringify(await read()) + ', want ' + JSON.stringify(line));
@@ -1388,7 +1395,7 @@ const ARMS = {
     const { hunt, other } = await world(db);
     await named(db, [B]);
     const GI = await client('src/session/party-intents.js');
-    const risk = (r) => as(db, A, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', [r, idem()]);
+    const risk = (r) => as(db, A, 'select public.hr_hunt_depth_limit_set(0, $1, $2::uuid)', [LIMIT[r], idem()]);
     const out = async () => (await db.query('select user_id, slot from public.hunt_sessions where ended_at is null')).rows.map((h) => 'ABC'[U.indexOf(h.user_id)] + h.slot).sort().join();
     const kept = async () => (await db.query('select hunt_id, risk, tries, extract(epoch from due_at - pressed_at)::int as sec from public.hunt_start_kept')).rows;
     const later = async (sec) => {
@@ -1401,7 +1408,7 @@ const ARMS = {
       await db.query("update public.player_state set active_kind = 'idle', active_id = null, stamina_ms = 36000000, stamina_at = now()");
       await db.query('delete from public.party_notices'); await db.query('delete from public.hr_rate_counters'); await db.query('delete from public.hunt_start_kept');
       await db.query("delete from public.player_intents where intent like 'hunt_party_start%'");   // one transaction, one now(): the sweep's key is the press's own moment
-      if (err(await risk('bold')) !== 'ok') p.push('HARNESS: the leader\'s Bold was refused');
+      if (err(await risk('bold')) !== 'ok') p.push('HARNESS: the leader\'s Depth Limit 35 was refused');
     };
     const loads = () => as(db, B, 'select public.hr_load(0)');
     const press = async (g = hunt) => { const v = await start(db, A, g); if (err(v) !== 'party_told') p.push('HARNESS: the press on Bold answered ' + JSON.stringify(v).slice(0, 160)); return v; };
@@ -1496,7 +1503,7 @@ const ARMS = {
     const { hunt, other } = await world(db);
     await named(db, [B]);
     const [PS, EL, GA] = [await client('src/session/party-sections.js'), await client('src/shell/party-end-lines.js'), await client('src/shell/go-ask.js')];
-    const risk = (r) => as(db, A, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', [r, idem()]);
+    const risk = (r) => as(db, A, 'select public.hr_hunt_depth_limit_set(0, $1, $2::uuid)', [LIMIT[r], idem()]);
     const out = async () => (await db.query('select user_id, slot from public.hunt_sessions where ended_at is null')).rows.map((h) => 'ABC'[U.indexOf(h.user_id)] + h.slot).sort().join();
     /* every open hunt ends as `why`, an hour ago for the next one's sake (this arm is one transaction, one now()) */
     const end = async (why) => { await db.query("select public.hr_hunt_close(h.id, $1, now(), true) from public.hunt_sessions h where h.ended_at is null", [why]);
@@ -1508,17 +1515,17 @@ const ARMS = {
     const want = async (what, said) => { const r = await go(); if (r.said !== said) p.push(what + ': ' + r.said + ', want ' + said); return r.v; };
     p.push(...await threeOf(db));
     await joined(db, B, '3 hours'); await seen(db, B, '0 seconds');
-    if (err(await risk('bold')) !== 'ok') p.push('HARNESS: the leader\'s Bold was refused');
+    if (err(await risk('bold')) !== 'ok') p.push('HARNESS: the leader\'s Depth Limit 35 was refused');
 
     await want('the first Start on Bold', 'ok A0,A1,B0 '); await end('died');
     for (const n of [1, 2, 3]) {
       const v = await want('Start ' + n + ' after the friend died', 'ok A0,A1 Flow B bold_own'); await end('died');
-      if (n === 1 && GA.partyWentWords(hunt, v) !== 'Your party is heading to ' + PS.huntName(hunt) + '. Flow B stayed in town and kept a spot in the party. Each player must join a Bold hunt themselves.') p.push('the leader reads ' + GA.partyWentWords(hunt, v));
+      if (n === 1 && GA.partyWentWords(hunt, v) !== 'Your party is heading to ' + PS.huntName(hunt) + '. Flow B stayed in town and kept a spot in the party. Each player must join a hunt past Depth 25 themselves.') p.push('the leader reads ' + GA.partyWentWords(hunt, v));
     }
-    if (JSON.stringify(await lines()) !== '["Flow B stays in town. Each player must join a Bold hunt themselves."]') p.push('one death, three Starts: the friend reads ' + JSON.stringify(await lines()));
+    if (JSON.stringify(await lines()) !== '["Flow B stays in town. Each player must join a hunt past Depth 25 themselves."]') p.push('one death, three Starts: the friend reads ' + JSON.stringify(await lines()));
 
     /* a hunt nobody dies in takes it as ever, and changes nothing, however many of them there are (the last 20 hunts are kept) */
-    if (err(await risk('steady')) !== 'ok') p.push('HARNESS: the leader\'s Steady was refused');
+    if (err(await risk('steady')) !== 'ok') p.push('HARNESS: the leader\'s Depth Limit 25 was refused');
     for (let n = 0; n < 22; n++) {
       await want('Steady after the death', 'ok A0,A1,B0 '); await end('stamina');
       if (n) continue;
@@ -1529,7 +1536,7 @@ const ARMS = {
       await db.query(`update public.hunt_sessions set after_done = jsonb_build_object('state', 'kept', 'session', $1::text)
         where id = (select h.id from public.hunt_sessions h where h.user_id = $2 and h.id <> $1::uuid order by h.entered_at desc, h.id limit 1)`, [kept, B]);
     }
-    if (err(await risk('bold')) !== 'ok') p.push('HARNESS: the leader\'s Bold was refused');
+    if (err(await risk('bold')) !== 'ok') p.push('HARNESS: the leader\'s Depth Limit 35 was refused');
     await want('Bold after 22 hunts on Steady', 'ok A0,A1 Flow B bold_own');
 
     /* ITS OWN JOIN is the word it waited for: the next Start takes it */
@@ -1560,7 +1567,7 @@ const ARMS = {
     const { hunt } = await world(db);
     await named(db, [C]);
     p.push(...await threeOf(db));
-    const risk = (r) => as(db, A, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', [r, idem()]);
+    const risk = (r) => as(db, A, 'select public.hr_hunt_depth_limit_set(0, $1, $2::uuid)', [LIMIT[r], idem()]);
     const join = (shown) => as(db, B, "select public.hr_hunt_enter(0, $1, '[]'::jsonb, 0, null, $2::uuid, $3)", [hunt, idem(), shown]);
     const inHunt = async () => Number(await one(db, 'select count(*) from public.hunt_sessions where user_id = $1 and ended_at is null', [B]));
     const home = async (who) => { await db.query("select public.hr_hunt_close(h.id, 'left', now(), true) from public.hunt_sessions h where h.ended_at is null and h.user_id = any($1::uuid[])", [who]);
@@ -1601,7 +1608,7 @@ const ARMS = {
     const GA = await client('src/shell/go-ask.js'), second = async () => [await partyOf(db, C, 1), Number(await one(db, 'select count(*) from public.hunt_sessions where user_id = $1 and slot = 1 and ended_at is null', [C]))];
     const { cs: [c0, c1] } = await pages(db, C, [0, 1]), acct = { characters: () => [c0, c1], character: (s) => [c0, c1][s] };
     const shown = GA.friendRisk(acct, c1, hunt), asks = (GA.goAskOf(c1, hunt, { bold: GA.boldJoin(acct, c1, hunt) }) || {}).words || '';
-    if (shown !== 'bold' || !/^This hunt is on Bold\. Heroes can die\./.test(asks) || GA.friendRisk(acct, c1, 'no_such_ground') !== null) p.push('the page of a hero planned into a hunt on Bold shows ' + JSON.stringify([shown, asks]));
+    if (shown !== 'bold' || !/^This hunt goes past Depth 25\. Heroes can die\./.test(asks) || GA.friendRisk(acct, c1, 'no_such_ground') !== null) p.push('the page of a hero planned into a hunt on Bold shows ' + JSON.stringify([shown, asks]));
     const planned = async (what, go) => {
       const no = await go(null), stood = await second(), yes = await go(shown), now = await second();
       if (no.ok || no.error !== 'risk_changed' || stood[0] || stood[1] || !yes.ok || now[1] !== 1) p.push('a planned hero\'s ' + what + ' into a friend\'s hunt on Bold: ' + JSON.stringify([no.error || no.ok, stood, yes.error || yes.ok, now]));
@@ -1614,8 +1621,7 @@ const ARMS = {
     const last = await planned('Enter', (r) => c1.enterHunt(hunt, [], 0, r));
     await planned('Start Again', (r) => c1.restartHunt(last, r));
 
-    /* A HERO JUST FELL: the world is saved as it dies, still on Bold, and the engine lowers the Risk one step later (danger.js pullEnds). The way back reads the Risk the
-       death leaves the hunt on, as the death's own card does (played 2026-12-23: "Risk Bold to Steady" beside "This hunt is on Bold") */
+    /* A HERO JUST FELL: a death no longer makes the hunt a safe one (3600-one-depth-rule.sql: it lowers the Depth Limit), so the way back still says heroes can die */
     await home([A, B, C]); await leave(db, C); await invite(db, A, 'Flow B'); await accept(db, B);
     if (err(await risk('bold')) !== 'ok' || err(await pressTold(db, () => start(db, A, hunt))) !== 'ok') p.push('HARNESS: the last Start on bold was refused');
     const pid = await partyOf(db, A), says = async () => [await one(db, "select public.hr_hunt_party_view($1, 0)->>'hunt_risk'", [B]), await one(db, 'select public.hr_party_hunt_risk($1)', [pid])].join();
@@ -1625,7 +1631,7 @@ const ARMS = {
     await db.query("select public.hr_hunt_close(h.id, 'left', now(), true) from public.hunt_sessions h where h.ended_at is null and h.user_id = $1", [B]);
     if (await says() !== 'bold,bold') p.push('a hunt on Bold nobody died in reads ' + await says());
     await db.query("update public.hunt_sessions set end_reason = 'died', ended_at = (select settled_to from public.hunt_instances where id = $1) where id = (select id from public.hunt_sessions where user_id = $2 order by entered_at desc, ended_at desc limit 1)", [pid, B]);
-    if (await says() !== 'steady,steady') p.push('saved as the hero died on Bold, the hunt reads ' + await says());
+    if (await says() !== 'bold,bold') p.push('saved as the hero died past Depth 25, the hunt reads ' + await says());
     await db.query("update public.hunt_instances set settled_to = settled_to + interval '2 seconds', next_swing_at = next_swing_at + interval '2 seconds' where id = $1", [pid]);
     if (await says() !== 'bold,bold') p.push('a later save on Bold reads an older death: ' + await says());
     return p;

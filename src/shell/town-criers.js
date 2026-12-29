@@ -33,13 +33,13 @@ import { npcLine } from '../social/chat-lines.js';
 import { t } from '../render/player-text.js';
 import { BLESSING } from '../data/blessings.js';
 import { BOSS_CALLS } from '../data/boss-calls.js';
-import { PAY, RISKS } from '../data/danger.js';
+import { PAY, DEEP } from '../data/danger.js';
 import { TALENT_RESET } from '../data/talent-reset.js';
 
 /** The numbers the lines say, each from its own system's row, so a crier and the screen it points to never say two. `hours` is the one typed
     here: src/core/farm.js WATER_WINDOW_H loads with the Farm, never on the town's load (tests/town-criers.mjs TC-10 holds the two equal). */
 export const NUMBERS = Object.freeze({
-  cut: Math.round(BLESSING.cutPm / 10), bless_level: BLESSING.freeUntilLevel, finds: Math.round((RISKS.bold.findPm - 1000) / 10),
+  cut: Math.round(BLESSING.cutPm / 10), bless_level: BLESSING.freeUntilLevel, finds: Math.round((DEEP.findPm - 1000) / 10),
   coop: Math.round(PAY.friendPay * 100), talent_level: TALENT_RESET.freeUntilLevel, hours: 2, wins: BOSS_CALLS.rat_king.wins,
 });
 

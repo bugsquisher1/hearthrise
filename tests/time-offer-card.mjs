@@ -83,7 +83,7 @@ async function client(base, db, uid) {
   const account = { server, characters: () => [cs] };
   const went = [];
   const wm = { openIds: () => [], rows: () => [], isOpen: () => false, goTo: (id, o) => { went.push(id + '/' + (o && o.tab)); return true; } };
-  return { cs, calls, went, ctx: { character: cs, account, wm, now: null, doc: null } };
+  return { cs, calls, went, ctx: { character: cs, account, wm, now: null, doc: null, peers: () => [cs] } };
 }
 /* A shell box whose every control is on screen (ringCoach's roots): the ring lands on the first selector of the card's way. */
 const ringRoot = () => {

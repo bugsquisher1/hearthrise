@@ -152,6 +152,7 @@ export const SUMMARY_TEXT = Object.freeze({
   /* ...its press: the card closes and the hero stands in town, where the coach walks the town steps to that ground (back-in-town.js `town`) */
   alone_go: 'Go',
   /* the Burning Tower's first climb */
+  quests_n: 'Quest Rewards ({count})',
   tower_title: 'Climb the Burning Tower',
   tower_words: 'Each floor is harder than the last. If you lose a fight, you keep all your XP.',
   tower_go: 'Climb',

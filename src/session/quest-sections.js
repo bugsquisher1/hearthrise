@@ -66,6 +66,12 @@ export function currentQuest(quests, followed = null) {
   return quests.open.find((q) => q.id === followed) || (quests.step ? quests.open[0] || null : null);
 }
 
+/** The finished quests whose reward waits to be claimed once First Steps are over, by id. A place to see counts only once it was opened, which its own list knows. */
+export function rewardsReady(cs) {
+  const quests = questsOf(cs);
+  return quests && !quests.step ? quests.open.filter((q) => q.done && !QUEST_BY_ID[q.id].visit).map((q) => q.id) : [];
+}
+
 const TO_DO_SHOWN = 3;   // quests to do listed at once: the next follow as these are finished, so a long absence never leaves a wall of them
 export function listedQuests(quests, followed = null) {
   if (!quests) return [];

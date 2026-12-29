@@ -156,7 +156,7 @@ export function shaftOf(p, heroes, o) {
   const reach = Math.max(p.best, p.picked || 0, p.nextKey || 0, ...heroes.map((h) => h.floor)), n = lastDrawn(o.art, reach, p.every, p.top), marks = [], keeps = [], bands = [];
   for (let f = 0; f <= n; f += p.every) {
     const k = f ? p.keyAt(f) : null, start = p.run === null && p.starts.includes(f), picked = start && f === p.picked;
-    marks.push({ floor: f, name: f ? p.w.at(f) : p.w.foot(), tag: picked ? p.w.startTag(f + 1) : k ? keyName(k) : '', metal: metalOf(k), first: !!k && k.from === f, start, picked, act: o.act,
+    marks.push({ floor: f, name: !f ? p.w.foot() : f === n && n < p.top && p.w.drawnTo ? p.w.drawnTo(f, p.top) : p.w.at(f), tag: picked ? p.w.startTag(f + 1) : k ? keyName(k) : '', metal: metalOf(k), first: !!k && k.from === f, start, picked, act: o.act,
       tip: f && f <= p.best && !start && p.run === null ? 'held:' + f : null });
     if (f > p.best && f <= p.top && p.keeperAt(f)) keeps.push({ floor: f, id: p.keeperAt(f) });
     if (o.band && f < n) bands.push({ floor: f, name: o.band(f + 1) });

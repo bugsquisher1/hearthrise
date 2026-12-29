@@ -57,6 +57,8 @@
 //   HU-49 a start refused for a full bag carries Sell Spare Gear, which opens All Heroes on its Gear tab; any other refusal has no press (both the 50-party audit, 2026-12-26)
 //   HU-47 at 1366x641 in a hunt, where the map is hidden: each ground pressed after a region's tab turns the page to it, and the map is right once
 //         there is room again (the 50-party audit, 2026-12-26: the page stayed on the first ground)
+//   HU-55 the Burning Tower stands over the grounds with this hero's best floor and how many it has, or the Level its door asks, in three languages, and its press opens it; none
+//         while the server sends no Tower; each ground says the deepest Depth reached there, alone or in a party, and one never hunted says none
 //   HU-54 in town, a party with the bag and Storage nearly full: the line over Start Hunt names who, before any press and in Hunt Preparation too, whole and in view on small
 //         screens in three languages, with Sell Spare Gear; a full hero reads full; with room in Storage, or in a hunt, no such line (the second party audit, 2026-12-27)
 //   HU-53 no party yet, a ground picked that is neither the last hunted nor the recommended one: Bring All and Enter goes to that ground, on a computer, a small laptop and the new phone
@@ -119,7 +121,7 @@ const back = async (page) => { if (await page.$(R + '.hp-cell')) await page.clic
 const stepOf = (hunt, depth) => Array.from({ length: DANGER_GROUNDS[hunt].topStep + 1 }, (_, s) => s).find((s) => depthAt(hunt, s) === depth);
 
 /* a party of Level 28s with one ground hunted; `now`: the hunt the hero is on by itself, `risk` the Risk it holds */
-const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric', alone = false, dry = false, events = false, busy = false, paid = null, worn = '', best = 'lime_kilns', home = null, theirs = null, after = false, falls = false, both = false } = {}) => (e) => {
+const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric', alone = false, dry = false, events = false, busy = false, paid = null, worn = '', best = 'lime_kilns', home = null, theirs = null, after = false, falls = false, both = false, tower = null } = {}) => (e) => {
   if (after) Object.assign(e, { hunt_after: { choice: 'job', skill: null, grace_s: 60, job: { kind: 'trade_job', id: 'shaft_b0', left: 20 }, now: null, last: null }, company: { wear_upgrades: true, keep_going: false, if_one_falls: 'all_home', heroes: 4 } });
   if (!now) for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete e[k];
   const kit = [[name, 'sword', 'damage'], ['Brannoc', 'shield', 'tank'], ['Maela', 'staff', 'healer'], ['Tamsin', 'bow', 'damage']];
@@ -134,6 +136,10 @@ const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Al
   e.danger = { risk, limit: 25, held: { mosslight_glade: at }, deepest: { mosslight_glade: stepOf('mosslight_glade', 16) }, deaths: { mosslight_glade: [stepOf('mosslight_glade', 19), Date.parse(e.now) - 3 * 3600e3] }, ...(now ? { playing: { hunt: now, from: risk, risk, ...(risk === 'bold' ? { limit: 25 } : {}), start: stepOf(now, 10), step: at, cool: 0 } } : {}) };
   e.hunt_bests = { min_ms: 600000, grounds: { mosslight_glade: { party: { xp_h: 71200, balance_h: 9100, supply_h: 1240, deep: stepOf('mosslight_glade', 18) } } } };
   if (both) e.hunt_bests.grounds.mosslight_glade.solo = { xp_h: 30100, balance_h: 2200, supply_h: 310, deep: stepOf('mosslight_glade', 6) };   // hunted alone too: the party's record still counts
+  if (tower !== null) {   // the Burning Tower's section: this hero's best floor there, and the Level its door asks
+    e.tower = { hunt: 'the_burning_tower', rules: { room_size: 5, landing_every: 10, floor_limit_ms: 180000, landing_limit_ms: 600000, floor_top: 1730 }, best_floor: tower, record: tower, checkpoints: [0], run: null, last: null, party: [] };
+    e.entry_gates = { tower: { need: 10, level, ok: level >= 10, short: [] }, calls: {} };
+  }
   if (deep) e.hunt_bests.grounds[now] = { party: { xp_h: 11556, balance_h: 3979, supply_h: 1371, deep: stepOf(now, deep) } };
   if (now) e.hunt.hunt_id = now;
   if (events) {
@@ -274,6 +280,21 @@ async function checks(overrides, shots, opts) {
       return Object.assign(at, { ok });
     };
     const done = async (id, { ctx, errors }) => { if (errors.length) fails.push(id + ' console errors: ' + errors.slice(0, 2).join(' | ')); await ctx.close(); };
+    if (runs('HU-55')) await Promise.all([[SIZES[0], { both: true, tower: 41 }], [SIZES[1], { tower: 41 }], [SIZES[0], { tower: 41, lang: 'pl-PL' }], [SIZES[0], { tower: 41, lang: 'pt-BR' }], [SIZES[0], { tower: 0, level: 8 }], [SIZES[0], {}]].map(async ([viewport, o]) => {
+      const size = ' at ' + viewport.width + ' ' + JSON.stringify(o), it = await show(viewport, o), { page } = it;
+      if (!it.ok) { fails.push('HU-55 CONTROL: the window did not open' + size); await it.ctx.close(); return; }
+      await pick(page, 'mosslight_glade'); await page.waitForTimeout(400);
+      await shot(page, 'hunts-iron-tower-' + viewport.width + '-' + (o.lang || (o.level ? 'shut' : o.tower ? 'on' : 'none')));
+      const r = await page.evaluate((w) => { const e = document.querySelector(w + '.hi-tower'), b = e.getBoundingClientRect(), list = document.querySelector(w + '.hw-hunt-list').getBoundingClientRect(), cut = [e, ...e.children].some((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline');
+        const deep = (h) => { const d = document.querySelector(w + '.hw-hunt[data-hunt="' + h + '"] .hw-hunt-deep'); return d.getClientRects().length ? d.textContent : ''; };
+        return { up: e.getClientRects().length > 0, said: Array.from(e.children).map((x) => x.textContent), cut, over: b.bottom <= list.top + 1, deep: deep('mosslight_glade'), bare: deep('bellstone_cut') }; }, W);
+      if (o.tower === undefined ? r.up : !r.up || r.cut || !r.over) fails.push('HU-55 the Tower\'s place' + size + ' ' + JSON.stringify(r));
+      if (!o.lang && o.tower && r.said.join('|') !== 'The Burning Tower|Personal Best: Floor 41|1,730 Floors') fails.push('HU-55 the Tower says ' + r.said + size);
+      if (o.level && r.said.join('|') !== 'The Burning Tower|Required Level|10') fails.push('HU-55 a hero under its door reads ' + r.said);
+      if (!/18$/.test(r.deep) || (!o.lang && r.deep !== 'Deepest Depth 18') || r.bare) fails.push('HU-55 the deepest Depth reads "' + r.deep + '", and on a ground never hunted "' + r.bare + '"' + size);
+      if (o.both) { await page.click(W + '.hi-tower'); if (!(await wait(page, () => !!document.querySelector('[data-hs-win="tower"]') && document.querySelector('[data-hs-win="tower"]').getClientRects().length > 0, null, 6000))) fails.push('HU-55 its press opens no Tower'); }
+      await done('HU-55', it);
+    }));
     if (runs('HU-13')) await Promise.all(SIZES.map(async (viewport) => {
       const size = ' at ' + viewport.width + 'x' + viewport.height, tops = [];
       for (const risk of ['steady', 'bold']) {
@@ -1311,6 +1332,9 @@ async function planted(over) {
 }
 
 const MUTANTS = [
+  ['HU-55 the Tower\'s floors go unsaid', 'src/shell/windows/hunts-iron.js', "t('ascent.tower_floors', { top: whole(tw.rules.floorTop) })", "''"],
+  ['HU-55 the Tower is offered before its Level', 'src/shell/windows/hunts-iron.js', 'gate.level < gate.need;', 'false;'],
+  ['HU-55 the deepest Depth is the last mode\'s', 'src/shell/windows/hunt-chart.js', 'Math.max(...all)', 'all[0]'],
   ['HU-41 the best XP is a bare number', 'src/shell/windows/hunts-iron.js', "t('depth.best_xph')", "''"],
   ['HU-54 a party goes with no room, unsaid', 'src/shell/windows/hunts.js', "sc.going = page && !now && !follower ?", "sc.going = false ?"],
   ['HU-54 room in Storage is not counted', 'src/shell/windows/company-pane.js', "(lootRoomOf(h) || {}).near", "(lootRoomOf(h) || {}).used > 80"],

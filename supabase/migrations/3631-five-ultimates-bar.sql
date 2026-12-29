@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/3611-five-ultimates-bar.sql: THE BAR SHOWS WHAT DON'T LET GO AND ALL TOGETHER NOW BLOCK
+-- supabase/migrations/3631-five-ultimates-bar.sql: THE BAR SHOWS WHAT DON'T LET GO AND ALL TOGETHER NOW BLOCK
 --
--- STATUS: supabase/migration-notes/3611-five-ultimates-bar.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12), right after 3610 (the same two pairs in hr_hunt_abilities) and with the engine that carries them.
+-- STATUS: supabase/migration-notes/3631-five-ultimates-bar.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12), right after 3630 (the same two pairs in hr_hunt_abilities) and with the engine that carries them.
 -- hr_hunt_ultimates       3575's list restated whole. Don't Let Go blocks Finishing Throw (it was Impale and Barbed Spear), All Together blocks Raking Shot and
 --   Arrowfall (it was Flame Volley and Rime Volley). Pinned equal to src/data/abilities.js by tests/start-food.mjs SF-ULT. Internal, same signature and grants.
 -- No table and no player row moves. EXPLOIT SURFACE: none, no client may call it and the engine places its own bar, so no fight reads this.
@@ -16,7 +16,7 @@ begin
     raise exception 'PRECONDITION: apply 3504-free-ultimates-bar.sql first'; end if;
   if jsonb_array_length(public.hr_hunt_ultimates()) <> 33 then raise exception 'PRECONDITION: % Ultimate Abilities, want 33: re-derive this file', jsonb_array_length(public.hr_hunt_ultimates()); end if;
   if (select count(*) from public.hr_hunt_abilities where (ability_id, pair) in (('dont_let_go', 'finishing_throw'), ('all_together', 'raking_shot'))) <> 2 then
-    raise exception 'PRECONDITION: apply 3610-five-ultimates-hunt-sessions-catalogue.generated.sql first'; end if;
+    raise exception 'PRECONDITION: apply 3630-five-ultimates-hunt-sessions-catalogue.generated.sql first'; end if;
 end $mig$;
 
 -- ── §1 THE LIST ──────────────────────────────────────────────────────────────

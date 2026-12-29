@@ -471,3 +471,4 @@
 {"id":"e54cb618","on":"2026-12-28","fn":"hr-accrue","bytes":1097,"why":"the hunt report counts how often each worn Trait helped (a Rare's Works On, Tyler 2026-12-28)"}
 {"id":"9c7a436e","on":"2026-12-28","fn":"hr-accrue","bytes":138,"why":"Works On counts a hero's own healing abilities and each Trait by its own kind (security read 2026-12-28)"}
 {"id":"13fbedab","on":"2026-12-29","fn":"hr-accrue","bytes":23,"why":"the Traits report (a Rare's Works On) and the start food fix, joined: 23 bytes more than each alone"}
+{"id":"56cd890b","on":"2026-12-29","fn":"hr-accrue","bytes":8,"why":"Don't Let Go's row names finishing_throw where it named impale, and five Ultimate Abilities hold one more character here or there: data the fight reads, no new code"}

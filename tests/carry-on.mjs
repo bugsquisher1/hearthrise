@@ -1424,7 +1424,7 @@ async function equipArm(db, M) {
     for (let i = 0; i < 600 && P.needNow(ctx).pending; i++) await new Promise((res) => setTimeout(res, 10));
     const sent = server.calls.slice(calls0).filter(([n]) => n !== 'hr_load').map(([n, a]) => (n === 'hr-accrue' ? 'edge:' + a.verb : n));
     if (!sent.length || sent.some((n) => n !== 'hr_hunt_equip') || sent.length !== row.slots.length) bad.push('CO-EQUIP the page sent ' + JSON.stringify(sent));
-    if (!/^\d+ upgrades will be equipped within a minute\. Leaving the hunt first cancels them\.$/.test(P.needNow(ctx).msg) || painted < 2) bad.push('CO-EQUIP the card answered ' + JSON.stringify(P.needNow(ctx).msg));
+    if (!/^\d+ upgrades will be equipped within a minute, or on return to town\.$/.test(P.needNow(ctx).msg) || painted < 2) bad.push('CO-EQUIP the card answered ' + JSON.stringify(P.needNow(ctx).msg));
     if (rowOf()) bad.push('CO-EQUIP the row still asks: ' + JSON.stringify(rowOf()));
     /* THE BROWSER CLOSED: the pieces go on in the hunt, and the four are still in the one they were in */
     await shift(db, 60);

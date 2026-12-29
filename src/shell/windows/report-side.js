@@ -47,6 +47,7 @@ import { placesOpened } from '../next-unlock.js';
 import { runsOn } from '../party-end-lines.js';
 import { trainFigures } from './report-ends.js';
 import { kindOf } from './report-kind.js';
+import { assignmentOf } from '../../session/party-sections.js';
 import { backHtml, patchBack } from './report-back.js';
 import { bossWon, wonOver } from './hunt-summary-lines.js';
 import '../../data/text/late/early.js';
@@ -108,9 +109,9 @@ export function highlightsOf(cur, cards, heroes) {
   const same = set.length > 0 && set.length === cards.size && set.every(([, l]) => l.xpH === set[0][1].xpH);
   const bests = (same ? set.slice(0, 1) : set).map(([name, l]) => [same ? t('hunts.f_best') : t('summary.rp_best_by', { name }), t('hunts.f_per_h', { n: whole(l.xpH), unit: 'XP' }), 'gold']);
   const firsts = [...new Set([...cards].sort(([a], [b]) => a - b).flatMap(([, c]) => c.first || []))].filter((m) => MONSTERS[m]).sort((a, b) => Number(!!MONSTERS[b].boss) - Number(!!MONSTERS[a].boss)).slice(0, FIRSTS).map((m) => [t('summary.rp_first'), MONSTERS[m].name, 'gold']);
-  /* a hunting ground is open before its Levels, so it is the next one to try, never "Unlocked", and one these heroes hunted is no news (review 2026-12-28) */
+  /* a hunting ground is open before its Levels, so it is new to try, never "Unlocked" nor the "Next" one, which is the advice's (back-in-town.js), and one these heroes hunted is no news (review 2026-12-28) */
   const seen = new Set(heroes.flatMap((o) => [...groundsSeenOf(o)]));
-  const opened = placesOpened(cur.lvFrom, cur.lvTo).filter((p) => !p.hunt || !seen.has(p.hunt)).slice(0, 2).map((p) => [p.hunt ? t('early.nu_ground') : t('early.nu_opened'), p.name, 'gold']);
+  const opened = placesOpened(cur.lvFrom, cur.lvTo).filter((p) => !p.hunt || !seen.has(p.hunt)).slice(0, 2).map((p) => [p.hunt ? t('early.nu_reached') : t('early.nu_opened'), p.name, 'gold']);
   return [...opened, ...bests, ...firsts, ...retreatsOf(depthOf(cur, cards), cards.size > 1), ...ranDry(cards, heroes), ...(cur.standing || []).map(([side, ms]) => [t('summary.rp_standing', { side: sideName(side) }), '+' + standingWords(ms), 'gold'])];
 }
 
@@ -397,7 +398,10 @@ export function othersOf(ctx, slots) {
   /* a hero that fell and stands in town: who killed it, the server's death row */
   const slain = (a) => { const o = hero(a), h = o && huntOf(o), row = h && h.ended && h.endReason === 'died' ? (deathLogOf(o) || []).find((r) => r.session === h.sessionId) : null; return row && row.monster ? t('early.wb_slain', { monster: monsterName(row.monster) }) : ''; };
   const fell = new Map(list.map((a) => [a.slot, a.work ? '' : slain(a)]));
-  return heroesOf(list, (a) => { const o = hero(a); return o && !a.work ? awayNowOf(o, a) : null; }, hero).map((h) => ({ slot: h.slot, name: h.name, said: [fell.get(h.slot) || h.said, h.nums].filter(Boolean).map((x, i, l) => (i < l.length - 1 && /[^.!?…]$/.test(x) ? x + '.' : x)).join(' ') }));   // a time left ends in no period of its own
+  const told = heroesOf(list, (a) => { const o = hero(a); return o && !a.work ? awayNowOf(o, a) : null; }, hero).map((h) => ({ slot: h.slot, name: h.name, said: [fell.get(h.slot) || h.said, h.nums].filter(Boolean).map((x, i, l) => (i < l.length - 1 && /[^.!?…]$/.test(x) ? x + '.' : x)).join(' ') }));   // a time left ends in no period of its own
+  /* one that stood in town all the while has no line, and was never named (2026-12-29: the player's first hero, left behind after cooking) */
+  const idle = ctx.peers().filter((o) => o && !slots.includes(o.slot) && !told.some((h) => h.slot === o.slot) && assignmentOf(o).kind === 'idle');
+  return told.concat(idle.map((o) => ({ slot: o.slot, name: nameOf(o) || '', said: t('link.idle') }))).sort((a, b) => a.slot - b.slot);
 }
 
 /** A stack's name: "Rare Seal", "Very Rare Seal ×2". */

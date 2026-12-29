@@ -23,7 +23,7 @@ import { topLoot } from '../loot-for.js';
 import { itemLines, rareLines, wonOver } from './hunt-summary-lines.js';
 import { isBigFind } from '../piece-words.js';
 import { runIntent, refusalWords } from '../intent-words.js';
-import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, againWord, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared, reserveEnd } from '../../hunt-view/summary-model.js';
+import { endedSessionOf, sanitizeSummaries, againRoute, againWord, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared, reserveEnd } from '../../hunt-view/summary-model.js';
 import { callOfHunt } from '../../data/boss-calls.js';
 import { WORLD_BOSS } from '../../data/world-boss.js';
 import { CLAN_BOSS } from '../../data/clan-boss.js';
@@ -77,7 +77,7 @@ import { withMates } from '../fallen.js';
 import { goAskOf, boldJoin, friendRisk, toldWait, askedPressWords, partyWentWords, goingOwn, dryWords, yardWords } from '../go-ask.js';
 import { locale } from '../../data/lang.js';
 import { sinceOf } from './report-live.js';
-import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, pastOf, patchIronReport, actIronReport, hoverIronReport, ironReportTitle, openedAfresh } from './hunt-summary-iron.js';
+import { kindOf, ironOn, againOf, againName, againWait, ironTown, ironResultOf, pastOf, patchIronReport, actIronReport, hoverIronReport, ironReportTitle, openedAfresh } from './hunt-summary-iron.js';
 /* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */ export { sellOut };
 /* A TOWN TASK THAT ASKS FIRST (../back-in-town.js townAsk): its question's key, '' for none */
 const blessAskKey = (s) => (townAsk(s) || { key: '' }).key;
@@ -306,7 +306,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     patchWhy(root, cur, parts);
     patchWatch(ctx, root, cur, parts);
     /* a climb or a descent starts only at its own door, the Tower window: Hunt again has nothing to send for one */
-    const again = runRulesOf(cur.hunt) ? null : huntAgainOf(cur);
+    const again = runRulesOf(cur.hunt) ? null : againOf(ctx, cs, cur);
     const route = again ? againRoute(partyMembershipOf(cs), again.hunt) : null;
     const go = root.querySelector('[data-hs-act="again"]');
     /* a training card's press opens the Training window on its Start (its own door, hr_training_start) */
@@ -325,7 +325,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     text(root.querySelector('[data-hs-act="again-alone"]'), aloneUp ? (aloneNow.only ? t('hud.ir_leave_party') : t('controls.enter_anyway')) : t('summary.again_alone'));
     /* ...an ask that leaves a seat in town reads Go without it (1127-party-start-leaves-away.sql); back into the hunt its party is still on, the seat's own word, Rejoin or Join, never Hunt again (QA pass 15) */
     const armed = ask && askStands(sc, ask.key) ? ask : null;
-    text(go, trainAgain ? t('training.card_again') : askUp(sc) && !blessAsked(sc) && !aloneUp ? askedPressWords(armed) : againName(ctx, cs, cur, route, own, own ? againAllWords(own.length, againRiskOf(ctx, cs, again.hunt)) : t(againWord(partyMembershipOf(cs), route))));
+    text(go, trainAgain ? t('training.card_again') : askUp(sc) && !blessAsked(sc) && !aloneUp ? askedPressWords(armed) : againName(ctx, cs, cur, route, own, own ? againAllWords(own.length, againRiskOf(ctx, cs, again.hunt)) : t(againWord(partyMembershipOf(cs), route)), again && again.next));
     prop(root.querySelector('[data-hs-act="ask-wait"]'), 'hidden', trainAgain || !(armed && armed.without));
     /* a hero at a job goes nowhere (job-words.js): its own, or an own hero's in the party this press would start; a member's press back into its
        party's hunt walks it in alone, so only its own (pressJobBlock, QA pass 9) */
@@ -333,7 +333,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     prop(go, 'disabled', sc.pending || huntOpen || !again || !(route.how || own) || !!job);
     /* ...only opens a window, which says itself whether Start can go (a session running, out hunting, the purse): never off for a rule */
     if (trainAgain) prop(go, 'disabled', sc.pending);
-    attr(go, 'title', trainAgain ? t('training.card_again_title') : huntOpen ? t('hunting.a_hunt_is_already_running') : !again ? againOffWords(cur, ctx.character) : (!own && route.why) || t('hunting.same_ground_bar_and_limits'));
+    attr(go, 'title', trainAgain ? t('training.card_again_title') : huntOpen ? t('hunting.a_hunt_is_already_running') : !again ? againOffWords(cur, ctx.character) : (!own && route.why) || (again.next && huntName(again.next)) || t('hunting.same_ground_bar_and_limits'));
     /* Hunt again off says why on the line under it, not only in a title (say-why). */
     againWhy = trainAgain ? '' : huntOpen ? t('hunting.hunt_again_off_a_hunt_is_already') : !again ? (roomOfHunt(cur.hunt) ? againOffWords(cur, ctx.character) : t('summary.again_off', { why: againOffWords(cur, ctx.character) })) : route.why && !own ? t('hunting.hunt_again_off', { why: route.why }) : job ? t('summary.again_off', { why: job }) : '';
     /* the steps are about the bag NOW: the newest hunt's card only, with no hunt running */
@@ -451,7 +451,7 @@ export function doTown(ctx, cs, sc, repaint, cur, step) {
   if (ask) dropAsk(sc);
   /* A COMPANY ROW (../back-in-town.js companyTown, its per list): every hero's own intent for its own step; a nearly full bag's two rows go that way for one hero too */
   const per = Array.isArray(s.per) ? s.per : [{ slot: cs.slot, step: s }];
-  if (RELIEF.includes(step) || per.some((p) => p.slot !== cs.slot)) {
+  if (RELIEF.includes(step) || per.some((p) => p.slot !== cs.slot) || (step === 'equip' && crewOf(ctx.peers(), cs).length > 0)) {
     companyPress(ctx, cs, sc, repaint, { ...s, per }, (h, id) => (ownTown(ctx, h, sc, cur.id).steps.find((x) => x.id === id && !x.done) || {}).lines).then((r) => {
       /* the junk each hero's sale took with no plan is what its own "Always sell these" offers next, once the server has taken the sale */
       if (r && r.ok && Object.keys(r.fresh).length) sc.sold = { id: cur.id, bySlot: r.fresh };
@@ -534,7 +534,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
     const list = summariesOf(cs);
     const cur = list.find((s) => s.id === sc.pick) || list[0];
     if (cur && cur.train) { ctx.show('training'); return true; }
-    const args = huntAgainOf(cur);
+    const args = againOf(ctx, cs, cur);
     const route = args ? againRoute(partyMembershipOf(cs), args.hunt) : null;
     const how = route ? route.how : null;
     const own = route && (how === 'party' || route.led) ? ownPartyOf(ctx, cs) : null;

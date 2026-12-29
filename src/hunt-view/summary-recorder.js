@@ -11,7 +11,7 @@
 // field `huntSummaries`, with the death explanation (death-explain.js) taken
 // from those events. It authors no number: it reads the server's sections.
 // ════════════════════════════════════════════════════════════════════════
-import { huntOf, partyOf, analyzerOf, goldFloorOf, settingsOf, liveHeroOf, unitOfSeat } from '../session/hunt-sections.js';
+import { huntOf, partyOf, analyzerOf, goldFloorOf, settingsOf, liveHeroOf, serverNowOf, unitOfSeat } from '../session/hunt-sections.js';
 import { roleIdOf, partyMembershipOf } from '../session/party-sections.js';
 import { monsterName } from '../shell/widgets/bits.js';
 import { explainDeaths } from './death-explain.js';
@@ -333,9 +333,20 @@ export function passEnded(cs, mates) {
   a.passed = told || seenCard(cs, over(cs)) ? over(cs) : null;
 }
 
-/** True once per freshly ended hunt: the shell opens the window when it is. */
-export function takeFresh(cs) {
+/** Is another of the account's heroes, `peers`, still on its way out of the hunt this party left (`cur`, a card), within `ms` of that end? Its part is not counted yet. */
+export const partyComing = (cs, peers, cur, ms) => !!cur && !cur.live && cur.reason === 'left' && (serverNowOf(cs) ?? Date.now()) - cur.at < ms && peers.some((o) => {
+  const p = partyMembershipOf(cs), c = o !== cs && p && (partyMembershipOf(o) || {}).id === p.id ? liveSummaryOf(o) : null;
+  return !!c && c.hunt === cur.hunt && (typeof o.leaveAt !== 'function' || o.leaveAt() !== null);   // one that hunts on is not coming: its party's report read a dash for 40 s (audit 91)
+});
+
+/* THE REPORT OF A HUNT THE PARTY LEFT OPENS ONCE EVERYONE IS HOME (four play reviews, 2026-12-29: it opened on the first hero home, all dashes, and the others' rows
+   and loot came in one by one). A hero later than this is not waited for. */
+const HOME_WAIT_MS = 12000;
+
+/** True once per freshly ended hunt: the shell opens the window when it is. `peers`: the account's open heroes. */
+export function takeFresh(cs, peers = []) {
   const a = attach(cs);
+  if (a.fresh !== null && partyComing(cs, peers, summariesOf(cs).find((c) => c.id === a.fresh), HOME_WAIT_MS)) return false;
   if (a.fresh !== null && bossHoldLeft(cs, Date.now()) > 0) return false;   // his loot is still falling: the report waits (boss-hold.js)
   const f = a.fresh;
   a.fresh = null;

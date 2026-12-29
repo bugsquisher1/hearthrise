@@ -5,6 +5,10 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.59 — 2026-12-29 (Frozen Screen Fix)
+
+- The screen no longer freezes in The Sewer for Level 5 to 7 heroes with a Chain Scythe or Spirit Blades.
+
 ## v0.3.58 — 2026-12-28 (Livelier Hunts)
 
 **There are now 33 Ultimate Abilities.** Every talent tree has one. A hero gets it free with the eighth Talent Point in a tree, whichever Talent you pick there.

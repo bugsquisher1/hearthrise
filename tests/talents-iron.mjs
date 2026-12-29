@@ -13,6 +13,7 @@
 //         and says what it does with no hole in it, at Levels 2, 61 and 1,000, learned or not; Active Bonuses too
 //   TI-1  at 1366×768 and 1920×1080, in town and in a hunt: the foot stands whole, the window clears the action bar in a hunt, nothing runs off
 //         sideways or lies over its neighbour, every picture is in, and in town the map shows whole; at 1366×768 the three languages fit
+//   TI-19 before the picture sheets land every Talent Tree and weapon type has a picture that exists (no browser: `--pure`)
 //   TI-2  the numbers are the server's: points left, steps, the reset's price; a hero never asked how its points are spent is asked in the
 //         window, once an opening, and one with points given back reads how many it has; Decide by hand sends auto-spend off
 //   TI-10 the price after this reset is the server's rule at the day's count, on the foot's card and in the reset's panel, and no row when the day has
@@ -54,6 +55,7 @@
 // mutant-anchors: src/shell/windows/talents.js src/shell/windows/talents/iron.js src/shell/windows/talents/iron-map.js src/shell/windows/talents/iron-side.js src/shell/windows/talents/iron-art.js src/shell/windows/talents/index.js
 // mutant-anchors: src/shell/windows/talents/panel.js src/shell/windows/talents/pops.js src/shell/windows/talents/presses.js src/shell/windows/talents/reading.js src/styles/iron-talents.css
 // ════════════════════════════════════════════════════════════════════════
+import { existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { wait, sent, pageRun, plain, mutate, tickerMutant } from './_alpha-windows.mjs';
@@ -817,6 +819,9 @@ async function pure(base = ROOT) {
   const { viewOf } = await imp('src/shell/windows/talents/reading.js'), { footOf, popOf } = await imp('src/shell/windows/talents/pops.js'), { TALENT_RESET } = await imp('src/data/talent-reset.js');
   /* TI-12: every Road's panel and every step's, at every number of steps, with too few points and with enough, at Levels under and over each gate */
   const { panelOf, settle, stepSel, roadSel } = await imp('src/shell/windows/talents/panel.js'), { ROADS, STEPS } = await imp('src/data/roads.js');
+  /* TI-19: before the sheets land, or with one lost, every Talent Tree and weapon has a picture that exists (Reckoning's was a broken one, 2026-12-29) */
+  const { iconOf } = await imp('src/shell/windows/talents/iron-art.js');
+  for (const part of ROADS.flatMap((r) => [['road', r.id], ['weapon', r.weapon]])) { const at = iconOf({}, part); if (!at || !existsSync(join(ROOT, at))) fails.push('TI-19 no picture before the art lands: ' + part.join(' ') + ' ' + JSON.stringify(at)); }
   for (const r of ROADS) for (let n = 0; n < STEPS.length; n++) for (const L of [2 * n || 1, 2 * n + 2, 29, 40]) {
     const b = handBuild(r.weapon, n ? { [r.id]: n } : {});
     if (spentRoad(b) > pointsAt(L).road) continue;
@@ -859,6 +864,7 @@ const planted = (over) => tickerMutant(over, pure);
 
 const DIR = 'src/shell/windows/talents/';
 const MUTANTS = [
+  ['TI-19 a tree waits on the sheet with no picture', 'src/shell/windows/talents/iron-art.js', "(EMBLEMS.includes(id) && emblem(doc, id)) || abilityIcon(STAND_IN[id] || id)", "(EMBLEMS.includes(id) ? emblem(doc, id) : abilityIcon(id))"],
   ['TI-18 The Hearth opens at its first rank', 'src/shell/windows/talents/iron.js', 'view.scrollTop = opens ? 0 : place', 'view.scrollTop = place'],
   ['TI-18 the Level is a sentence that wraps', 'src/shell/windows/talents/iron-map.js', "t('roads.level', { level: ROAD_RULES.favoredLevel })", "t('roads.unlocks_at', { level: ROAD_RULES.favoredLevel }) + ' ' + t('roads.unlocks_at', { level: ROAD_RULES.favoredLevel })"],
   ['TI-17 the Talent Trees stand one under the other', 'src/shell/windows/talents/pops.js', "across: true, rows: list })", "rows: list })"],
@@ -894,7 +900,7 @@ const MUTANTS = [
   ['TI-7 a hero never asked is not asked', DIR + 'index.js', '  askOnce(v, sc);\n', ''],
   ['TI-10 a panel over the foot runs off the top', 'src/styles/iron-talents.css', 'max-height: calc(100% - 44px); overflow: hidden auto; }', '}'],
   ['TI-10 a panel\'s presses scroll away', 'src/styles/iron-talents.css', '.itl-over-foot .itl-act { position: sticky; bottom: 0;', '.itl-over-foot .itl-act {'],
-  ['TI-10 the foot is too wide in Portuguese', 'src/styles/iron-talents.css', '.itl-foot > .hh-tool { letter-spacing: 0; padding-inline: 6px; }', '.itl-foot > .hh-tool { }'],
+  ['TI-10 the foot is too wide for its presses', 'src/styles/iron-talents.css', '.itl-foot { flex: none; display: flex; align-items: center; gap: 9px;', '.itl-foot { flex: none; display: flex; align-items: center; gap: 90px;'],
   ['TI-7 a notice lies over a phone\'s Talents', 'src/styles/roads.css', '.hs-widget.is-alerts { visibility: hidden; }', '.hs-widget.is-alerts { }'],
   ['TI-10 the Road picker lies over the weapon tabs', 'src/styles/iron-talents.css', '.itl-over-foot:has(> .is-wide) { right: auto; left: 0; top: 44px;', '.itl-over-foot:has(> .is-wide) { right: auto; left: 0; top: 4px;'],
   ['TI-10 the Road picker lies over the foot', 'src/styles/iron-talents.css', 'left: 0; max-height: calc(100% - 84px); }', 'left: 0; }'],

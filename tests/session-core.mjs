@@ -295,6 +295,8 @@ const ASKVIA_SITES = Object.freeze({
   /* lane/tally-party (1177-tally-party.sql): a party tally card's Take or No thanks and the follow setting, one askVia each on the one rule */
   'src/session/tally-party.js': { rule: 2 },
   'src/session/target-intents.js': { rule: 1 },
+  /* 3592-account-quests.sql: a finished quest's Claim, one askVia on the one rule */
+  'src/session/quest-intents.js': { rule: 1 },
   /* 1510-1512 (unopened Rares): Open and Auto Open share one ask() in rare-open.js, on the one rule */
   'src/session/rare-open.js': { rule: 1 },
   'src/session/town-intents.js': { rule: 2, read: 2 },
@@ -379,6 +381,7 @@ const quoting = (body) => ({ server: { rpc: async () => ({ ok: true, status: 200
    RPC of every `rule` site. */
 const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/name-intents.js', 'nameHero', 'hr_character_name_set', ['Wren Tallow']],
+  ['src/session/quest-intents.js', 'claimQuest', 'hr_quest_claim', ['first_hunt']],
   ['src/session/boss-intents.js', 'callOut', 'hr_boss_call', ['rat_king', 1, 0]],
   ['src/session/boss-intents.js', 'openHall', 'hr_boss_hall_enter', ['krells_hall']],
   ['src/session/world-boss.js', 'enterWorldBoss', 'hr_world_boss_enter', []],
@@ -4093,8 +4096,8 @@ const MUTANTS = [
   ['CLOCK-END the end is asked at the last save', 'src/session/hunt-leave.js', 'Date.parse(st.at) + st.ms + SESSION_CONFIG.leaveRetryMs', 'Date.parse(st.at) + SESSION_CONFIG.leaveRetryMs'],
   /* set/v0.3.7 (lane/set037-reds-2): the hunt recorder's watcher moved into the module its card readers import, so every bare session
      here got a recorder writing its residue; the app registers it (src/app/game-half.js, tests/window-doors.mjs WD-CARD) */
-  ['CLOCK-END loading a card reader attaches the recorder to every session', 'src/hunt-view/summary-recorder.js', 'export function takeFresh(cs) {',
-    "import { observeSessions as watchAll } from '../session/session-observers.js';\nwatchAll(attach);\nexport function takeFresh(cs) {"],
+  ['CLOCK-END loading a card reader attaches the recorder to every session', 'src/hunt-view/summary-recorder.js', 'export function takeFresh(cs, peers = []) {',
+    "import { observeSessions as watchAll } from '../session/session-observers.js';\nwatchAll(attach);\nexport function takeFresh(cs, peers = []) {"],
   ['a confirm\'s answer is re-read in full', 'src/session/character-session.js', ' || confirmedAnswer(ans.body, this._wholeAt)', ''],
   ['a confirm carrying the character whole is played slim', 'src/session/hunt-ask.js', "  if (body.state) return cs._take(body, 'hello');\n", ''],
   ['the close is asked every 2 s past leave_at', 'src/session/hunt-leave.js', 'Math.max(SESSION_CONFIG.leaveRetryMs, Math.ceil(-left))', 'SESSION_CONFIG.leaveRetryMs'],

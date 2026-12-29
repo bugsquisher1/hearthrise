@@ -454,7 +454,7 @@ export const ITEM_DESCRIPTIONS = {
   'A square iron head on an oak haft, for Smithing. It outlasts a Shop hammer': 'Kwadratowa żelazna głowica na dębowym trzonku, do Kowalstwa. Wytrzymuje dłużej niż młot ze Sklepu',
   'A toothed iron blade with an oak grip, for Woodcrafting. It outlasts a Shop saw': 'Żelazny zębaty brzeszczot z dębową rękojeścią, do Stolarstwa. Wytrzymuje dłużej niż piła ze Sklepu',
   'A narrow iron blade with an oak grip, for Runecutting. It outlasts a Shop chisel': 'Wąskie żelazne ostrze z dębową rękojeścią, do Runotwórstwa. Wytrzymuje dłużej niż dłuto ze Sklepu',
-  'A fine iron point with an oak grip, for Artificing. It outlasts a Shop graver': 'Cienki żelazny rylec z dębową rękojeścią, do Artyficerstwa. Wytrzymuje dłużej niż rylec ze Sklepu',
+  'A fine iron point with an oak grip, for Artificing. It outlasts a Shop graver': 'Cienki żelazny rylec z dębową rękojeścią, do Zaklinania. Wytrzymuje dłużej niż rylec ze Sklepu',
   'A leather grip drawn tight with filed-down buckles. A tool fitted with it works faster': 'Skórzany chwyt ściągnięty spiłowanymi klamrami. Narzędzie z nim pracuje szybciej',
   'A copper gauge that glows along its true edge. A tool fitted with it fails fewer batches': 'Miedziany wzornik, którego równa krawędź się żarzy. Narzędzie z nim psuje mniej partii',
   'A fine brush of rat whiskers, for marking out work. A tool fitted with it earns more trade XP': 'Cienki pędzel ze szczurzych wąsów, do znakowania. Narzędzie z nim daje więcej XP profesji',

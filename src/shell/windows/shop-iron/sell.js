@@ -23,7 +23,7 @@ import { kindOf, lootSale, saleMoved, saleTerms, sellPlan, upgradeNeeds } from '
 import { spareOf } from '../../loot-for.js';
 import { countWords, gearRead, useOfSquare } from '../../gear-use.js';
 import { iconOf, marksHtml, paintFaces, useWords } from '../../widgets/gear-marks.js';
-import { pieceName, standingWord, traitRules, levelWords } from '../../piece-words.js';
+import { pieceName, standingWord, traitRules, levelWords, titleOf } from '../../piece-words.js';
 import { playOf, signatureRuleOf } from '../../item-lore.js';
 import { runIntent, storeWords } from '../../intent-words.js';
 import { pieceSales, spareNames } from '../shop.js';

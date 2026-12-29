@@ -815,6 +815,8 @@ async function findRule({ fails, open, shot }) {
     const facts = await say('.rr-facts');
     if (!/Downgrade/i.test(facts) || !/Max Health/.test(facts) || /Magic Attack|Down the Drain/.test(facts)) fails.push('EI-9 the tank is told ' + facts);
     if (!/Magic Attack \+2/.test(await say('.rr-stats'))) fails.push('EI-9 the sheet leaves out what the hat gives: ' + (await say('.rr-stats')));
+    const under = await o.page.$eval(HS + '.rr-stats', (dl, q) => { while (dl.children.length < 7) dl.append(dl.lastElementChild.cloneNode(true)); return Math.round(dl.lastElementChild.getBoundingClientRect().bottom - document.querySelector(q).getBoundingClientRect().top); }, HS + '.rr-wear');   // a full sheet holds seven (SHEET_ROWS)
+    if (under > 0) fails.push('EI-9 the presses cover ' + under + ' px of the last row');
     const wear = await o.page.$eval(HS + '.rr-wear', (b) => [b.disabled, b.title, b.classList.contains('is-primary')].join());
     if (wear !== 'true,Lower Max Health · Available in Town,false' || (await say('.rr-msg')) !== 'Equip: Available in Town') fails.push('EI-9 Equip on a Downgrade a hunt refuses reads ' + wear + ' | ' + (await say('.rr-msg')));
     const why = await box('.rr-msg', true), press = await box('.rr-wear'), name = await box('.rr-heroes b', true), tab = await box('.rr-tabs .ik-tab:last-child', true), first = await box('.rr-tabs .ik-tab', true);
@@ -908,6 +910,15 @@ async function pairRule({ fails, open, shot }) {
     if (o.errors.length) fails.push('EI-26 console errors: ' + o.errors.slice(0, 2).join(' | '));
     await o.ctx.close();
   }
+  /* ...and during a hunt, whose bars take the room: a Very Rare's last Trait lay under the foot at 1440x900 (played 2026-12-29) */
+  const o = await open({ viewport: { width: 1440, height: 740 }, before: iron, shippedFonts: true, mutateEnv: (e) => { hatFound('iron_helm')(e); Object.assign(e.pieces.pieces[0], { base: 'steel_helm', rarity: 'very_rare', il: 40, traits: [{ id: 'keepers_carry', rank: 1 }, { id: 'rat_catcher', rank: 1 }] }); e.level = Object.assign({}, e.level, { level: 60 }); } });
+  if (!o.up || !(await openReport(o)) || !(await wait(o.page, (q) => { const s = document.querySelector(q + '.rp-shelf [data-hs-act="rare-show"]'), up = () => document.querySelector(q + '.rr-verdict')?.getClientRects().length > 0; if (s && !up()) s.click(); return up(); }, HS, 8000))) fails.push('EI-26 no comparison under an open Rare in a hunt');
+  else {
+    await o.page.waitForTimeout(700); await shot(o.page, 'early-compare-hunt');
+    const at = await o.page.evaluate((q) => { const foot = document.querySelector(q + '.hsum-foot').getBoundingClientRect().top, all = [...document.querySelectorAll(q + '.rr-facts dl > div')].filter((e) => e.getClientRects().length); return { n: all.length, under: all.filter((e) => e.getBoundingClientRect().bottom > foot + 1).map((e) => e.textContent) }; }, HS);
+    if (!at.n || at.under.length) fails.push('EI-26 in a hunt ' + JSON.stringify(at) + ' lies under the foot at 1440x740');
+  }
+  await o.ctx.close();
 }
 
 /* EI-27 THE SEALS ROW HOLDS WHAT IS STILL TO DECIDE (owner 2026-12-25: "if i equip them to a character, don't leave them in this fucking menu it's super
@@ -1608,12 +1619,12 @@ async function gearRule({ fails, open, shot }) {
     }
     await o.page.setViewportSize(size); await o.page.waitForTimeout(300);
     await press();
-    await reads('a ring on its way', 'Equipping… off |  | 1 upgrade will be equipped within a minute. Leaving the hunt first cancels it.');
+    await reads('a ring on its way', 'Equipping… off |  | 1 upgrade will be equipped within a minute, or on return to town.');
     const ops = sent(o.s, 'hr_hunt_equip').map((c) => JSON.stringify(c.body.p_ops)).join();
     if (ops !== '{"ring1":"copper_ring"}' || left()) fails.push('EI-24 Equip Upgrades sent ' + ops + ' and ' + left() + ' leaves');
     Object.assign(o.s.env, { hunt_equip: { pending: [] }, inventory: { leather_body: 1 }, equipment: { weapon: 'practice_bow', body: 'bronze_platebody', ring1: 'copper_ring' } });
     await pushEnvelope(o.page, o.s);
-    await reads('with the ring on', 'Equip and Go Back In |  | 1 upgrade will be equipped within a minute. Leaving the hunt first cancels it.');
+    await reads('with the ring on', 'Equip and Go Back In |  | 1 upgrade will be equipped within a minute, or on return to town.');
     await o.page.waitForTimeout(500);
     await press();
     await reads('the way out', 'Confirm |  | Returning to the hunt can reduce its Depth.');
@@ -1838,7 +1849,8 @@ async function checks(overrides, shots, opts) {
 
 const MUTANTS = [
   ['EI-32 the stage keeps its full width on half a screen', 'src/styles/report.css', 'minmax(0, 1fr) calc(294 * var(--m-ap)); gap: calc(4 * var(--m-ap));', 'minmax(0, 1fr) calc(330 * var(--m-ap));'],
-  ['EI-26 the heroes stand tall on a small laptop', 'src/shell/windows/report-stage.js', 'innerHeight < SHORT_PX', 'innerHeight < 0'],
+  ['EI-26 a hunt\'s bars push the last Trait under the foot', 'src/shell/windows/report-stage.js', 'if (cramped()) {', 'if (false) {'],
+  ['EI-26 the heroes stand tall on a small laptop', 'src/shell/windows/report-stage.js', 'ctx.doc.defaultView.innerHeight < SHORT_PX || (comparing && st.tight === ctx.doc.defaultView.innerHeight)', 'false'],
   ['EI-34 Compare runs into the next hero at 125 %', 'src/styles/report.css', '.rr-verdict { display: flex; flex-wrap: wrap;', '.rr-verdict { display: flex;'],
   ['EI-34 a long Trait lies under Equip at 125 %', 'src/shell/windows/report-stage.js', "'is-wide', 'is-least'", "'is-wide'"],
   ['EI-31 the box keeps its full height on a small laptop', 'src/styles/iron.css', '.rp-text { min-height: 84px; height: 84px; }', '.rp-text { min-height: 0; }'],
@@ -1990,6 +2002,7 @@ const MUTANTS = [
   ['EI-8 a nearly full bag goes unsaid', 'src/shell/windows/report-foot.js', "prop(q('.rp-bag'), 'hidden', !most || !says);", "prop(q('.rp-bag'), 'hidden', true);"],
   ['EI-9 why Equip is off lies over a hero\'s name', 'src/styles/report.css', '.is-inked ~ .rr-msg { left: auto; right: 0;', '.is-inked ~ .rr-msg { left: 0; right: auto; margin-top: 14px;'],
   ['EI-9 the press lies on the tabs', 'src/styles/report.css', '.rr-presses { position: absolute; left: 0; right: 0; top: calc(78 *', '.rr-presses { position: absolute; left: 0; right: 0; top: calc(81 *'],
+  ['EI-9 the presses cover who found it', 'src/styles/report.css', 'top: calc(9 * var(--m-ap)); line-height: 1.2;', 'top: calc(13 * var(--m-ap));'],
   ['EI-9 a Downgrade is the lit press', 'src/shell/windows/report-stage.js', "cls(wear, 'is-primary', can && (", "cls(wear, 'is-primary', can || ("],
   /* (a find on its way left the sheet on 2026-12-25, so the sheet has no word for it to lose: what can go wrong is that it stays) */
   ['EI-9 the hat on its way is still offered', 'src/shell/windows/report-stage.js', '&& !p.escrow && !going.has(p.id)', '&& !p.escrow'],

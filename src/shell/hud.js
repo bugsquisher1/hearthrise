@@ -329,9 +329,10 @@ export function slideClear(r, way, boxWidth, gap) {
  * WHERE THE ALERTS STAND (QA pass 11: they stood mid-height beside Chat, where the town's camera keeps the hero). In their own column (`home`), as low
  * as it goes (on Chat's head, else on the bar), with as many of the newest lines as fit there; where none fits, right of what holds the column, as low
  * as it goes, at their own width and then the narrow one. Never on a rect of `hero` while a place clears them. `rows`: the stack's height with its
- * first line, its first two, ...; rects {left, top, width, height}. Returns {left, top, width, height, rows} or null. Pure.
+ * first line, its first two, ...; `front`: what the first line still keeps clear of when nothing is free, for a party invite (played 2026-12-29: it waited unseen
+ * behind Chat and the Hunt Report until it lapsed), else null; rects {left, top, width, height}. Returns {left, top, width, height, rows} or null. Pure.
  */
-export function alertSpot({ rows, widths, home, ceil, floor, way, hero, boxWidth, gap }) {
+export function alertSpot({ rows, widths, home, ceil, floor, way, hero, boxWidth, gap, front = null }) {
   for (const obst of [way.concat(hero), way]) {
     for (const own of [true, false]) for (const width of own ? widths.slice(0, 1) : widths) for (let n = rows.length; n; n--) {
       const height = Math.min(rows[n - 1], floor - ceil);
@@ -342,7 +343,7 @@ export function alertSpot({ rows, widths, home, ceil, floor, way, hero, boxWidth
       }
     }
   }
-  return null;
+  return front ? alertSpot({ rows: rows.slice(0, 1), widths, home, ceil, floor, way: front, hero, boxWidth, gap }) : null;
 }
 
 /**

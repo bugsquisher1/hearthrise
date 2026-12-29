@@ -213,7 +213,7 @@
 :root[data-ui="iron"] .rr-ink.is-fresh .rr-traits li + li { animation-delay: 1.15s; }
 @keyframes rr-inked { from { opacity: 0; transform: translateY(calc(3 * var(--m-ap))); } }
 @media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .rr-ink.is-fresh :is(.rr-item, .rr-traits li) { animation: none; } }
-:root[data-ui="iron"] .rr-stats { position: absolute; right: calc(24 * var(--m-ap)); top: calc(13 * var(--m-ap)); width: calc(94 * var(--m-ap)); margin: 0; }
+:root[data-ui="iron"] .rr-stats { position: absolute; right: calc(24 * var(--m-ap)); top: calc(9 * var(--m-ap)); line-height: 1.2; width: calc(94 * var(--m-ap)); margin: 0; }
 :root[data-ui="iron"] .rr-stats dt { flex: none; }
 :root[data-ui="iron"] .rr-stats dd { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* a label longer than its column keeps its words: the value drops under it (Polish "Otrzymane obrażenia" was cut) */

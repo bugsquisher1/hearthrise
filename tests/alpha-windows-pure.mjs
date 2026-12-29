@@ -1621,6 +1621,10 @@ async function panelLeftovers(base) {
     /* ...and in Portuguese, where the rank of an imbuement read "Barriga Cheia Is" (the second party audit, 2026-12-27) */
     const pt = ['Barriga Cheia I', 'Economia III', 'Barra de Bronze', 'Camarão Cru', 'Carne de Rato Crua', 'Runa de Terra Riscada', 'Manto de Quitina Trançada'].map((await imp('src/data/text/pt-BR/plurals.js')).manyName).join();
     if (pt !== 'Barrigas Cheias I,Economias III,Barras de Bronze,Camarões Crus,Carnes de Rato Cruas,Runas de Terra Riscadas,Mantos de Quitina Trançada') fails.push('AW-63r more than one in Portuguese reads ' + pt);
+    /* a rarity stands after the name in Portuguese and Polish, where it bends to no noun: "Rzadki Brązowe Nogawice" (2026-12-29) */
+    const { titleOf } = await imp('src/shell/piece-words.js'), title = [titleOf({ base: 'iron_helm', rarity: 'rare' }, 'X'), titleOf({ base: 'iron_helm' }, 'X')];
+    for (const l of ['pt-BR', 'pl-PL']) { const row = Object.values(await imp('src/data/text/' + l + '/item.js'))[0]; title.push(row.standing_name.replace('{standing}', row.rarity_rare).replace('{name}', 'X')); }
+    if (title.join() !== 'Rare X,X,X (Raro),X (Rzadki)') fails.push('AW-63s a rarity and a name read ' + title.join());
     /* the Damage tab names every tier of rune: the first was blank (the second party audit, 2026-12-27) */
     const { RUNE_TIERS } = await imp('src/data/runes.js');
     for (const at of ['', 'pt-BR/', 'pl-PL/']) { const rows = Object.values(await imp('src/data/text/' + at + 'character.js'))[0], none = RUNE_TIERS.filter((x) => !rows['runes_' + x.tier]).map((x) => x.name); if (none.length) fails.push('AW-63r the Damage tab has no name for ' + none + ' runes in ' + (at || 'English')); }
@@ -2209,6 +2213,7 @@ const MUTANTS = [
   ['qa9: AW-63r a full party is told how to invite', 'src/shell/windows/characters.js', '(full || phone ? null :', '(phone ? null :'],
   ['qa9: AW-63r the first rune has no name on the Damage tab', 'src/data/text/character.js', "  runes_1: 'Chalked Runes',", ''],
   ['qa9: AW-63r a price nobody has paid takes the wrong gender', 'src/shell/windows/market/iron-parts.js', "s.typical === null ? t('market.never_priced')", "s.typical === null ? none"],
+  ['AW-63s the rarity stands before the name in Polish', 'src/data/text/pl-PL/item.js', "standing_name: '{name} ({standing})'", "standing_name: '{standing} {name}'"],
   ['qa9: AW-63r a rank takes a plural in Portuguese', 'src/data/text/pt-BR/plurals.js', ' || /^[IVX]+$/.test(words[i])', ''],
   ['AW-63r a raw meat keeps one raw beside many in Portuguese', 'src/data/text/pt-BR/plurals.js', 'out.concat(rest(words.slice(i), words[0]))', 'out.concat(words.slice(i))'],
   ['qa9: AW-63r a counted item takes no plural', 'src/data/plurals.js', "  return (m[1] || '') + many;", '  return name;'],

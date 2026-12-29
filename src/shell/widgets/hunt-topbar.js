@@ -31,9 +31,8 @@ import { tallyOf, heldOn, labelOf } from '../../session/tally-sections.js';
 import { tallyTask } from '../../data/tally-tasks.js';
 import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
 import { taskKills } from '../hud-predict.js';
-import { ownPartyOut } from '../../session/party-home.js';
 import { leaveNow } from '../return-report.js';
-import { leaveOwnWord } from './party-leave.js';
+import { leaveOwnWordOf } from './party-leave.js';
 import { ironHud, drawnHud } from './iron-door.js';
 import { huntReportOf } from '../../session/report-sections.js';
 import { depthFacts } from '../../hunt-view/hunt-report.js';
@@ -47,8 +46,9 @@ import { partyMembershipOf } from '../../session/party-sections.js';
 const LEAVE_KEY = HOTKEYS.find((h) => h.widget === 'hunt-topbar' && h.act === 'leave');
 
 /* LEAVE ASKS TWICE, as Backspace does (a leave can't be taken back): the first press arms the button for this long, its words "Press again to leave". */
-const SURE_MS = 10000;   // two blind players in a row lost it at 4 s, looking for what changed (playtest loops 3 and 4)
+const SURE_MS = 20000;   // two players in a row lost it at 4 s, looking for what changed (playtest loops 3 and 4), and a slow one three times at 10 s (2026-12-29)
 const SURE = new WeakMap();   // the button -> the timer that lets an unanswered first press go
+const KEPT_FROM = 80;   // narrower (a phone's "Leave"), the question has no room in the button's own width
 
 /* The pending leave's line, per CharacterSession.leaveCountdown phase (null: the press is still out). */
 const LEAVING = Object.freeze({ asked: 'hud.leaving', now: 'hud.leaving_now', late: 'hud.leaving_late' });
@@ -197,9 +197,11 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   if (msg.hasAttribute('data-lost') && connection.state() !== 'lost') { attr(msg, 'data-lost', null); text(msg, ''); }
   const leave = el.querySelector('.is-leave');
   const sure = leave.hasAttribute('data-sure') && (!train || !!iron);
-  const own = train ? null : leaveOwnWord(ownPartyOut(ctx.account, ctx.character).length);
+  const own = train ? null : leaveOwnWordOf(ctx.account, ctx.character);
   /* ?ui=iron: a "?" lights after the words, so who leaves stays said and the plate keeps its width under the pointer (iron-hud.css) */
   const ask = leave.querySelector('.ht-leave-sure'), swap = sure && !!ask;
+  /* the question stands in the button's own width, so the second tap lands where the first did: the bar grew under a tablet's finger and the tap opened the Report (2026-12-29) */
+  if (swap !== leave.hasAttribute('data-kept')) { const w = swap ? leave.offsetWidth : 0; leave.style.width = w >= KEPT_FROM ? w + 'px' : ''; attr(leave, 'data-kept', swap ? (w >= KEPT_FROM ? 'on' : 'no') : null); }
   prop(leave.querySelector('.ht-leave-hunt'), 'hidden', !!train || swap || !!own);
   text(leave.querySelector('.ht-leave-own'), own || '');
   prop(leave.querySelector('.ht-leave-own'), 'hidden', !own || swap);

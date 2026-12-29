@@ -61,7 +61,7 @@ const taskMark = (ctx) => (/<b class="hk-n">([^<]*)</.exec(tasksIconHtml(ctx)) |
 const ripe = ctxOf([hero(0, { farm_land: field(2, 1) })]);
 ok('RM-1', way(ripe) === 'town' && way(ripe, 'town') === 'farm,town', 'two ripe plots mark ' + way(ripe, 'town'));
 ok('RM-1', taskMark(ripe) === '!' && /2 plots ready to harvest/.test(tasksIconHtml(ripe)), 'the Tasks icon carries "' + taskMark(ripe) + '"');
-ok('RM-1', /data-tip="Town · 2 plots ready to harvest"/.test(renderLaunchers(ripe)), 'Town\'s hover does not say what is ready');
+ok('RM-1', /data-tip="Places · 2 plots ready to harvest"/.test(renderLaunchers(ripe)), 'Places\' hover does not say what is ready');
 for (const [what, f] of [['growing crops', field(0, 3)], ['an empty field', field(0)], ['no field', null]]) { const c = ctxOf([hero(0, { farm_land: f })]); ok('RM-1', way(c, 'town') === '' && taskMark(c) === '' && readyKey(c) === '', what + ' marks ' + way(c, 'town')); }
 const stale = [hero(0, { farm_land: field(2) }), hero(1, { farm_land: field(0, 2) }, '2026-12-25T06:05:00Z')];
 ok('RM-1', readyKey(ctxOf(stale)) === '' && readyKey(ctxOf([...stale].reverse())) === '', 'an older copy of the field still marks it after the harvest');

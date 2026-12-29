@@ -29,6 +29,7 @@ export const ITEM_TEXT = Object.freeze({
   imbued: 'Imbued',
   imbue_left: '{name} · {left} left',
   piece_found_depth: '{ground}, Depth {depth}',
+  standing_name: '{standing} {name}',
   piece_found_for: '{standing} for {hero}: {name}',
   /* the same find still under its seal (?ui=iron): its name is what opening it tells */
   piece_sealed_for: '{standing} Seal for {hero}',

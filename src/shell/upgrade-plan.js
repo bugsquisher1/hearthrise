@@ -96,7 +96,7 @@ import { ARMOUR_WEIGHT } from '../data/core-model.js';
 import { MONSTER_CLASSES } from '../core/bane.js';
 import { pickUpgrades, banePctOf, EPS, DIMS, perksIn, perkOf, resistsIn, resistOf } from '../core/upgrade-pick.js';
 import { itemName } from './widgets/bits.js';
-import { traitWords, pieceName, standingWord } from './piece-words.js';
+import { traitWords, titleOf } from './piece-words.js';
 import { t } from '../render/player-text.js';
 import { MINUS } from '../render/format.js';
 import { baneKindName, isStartKit } from './bag-model.js';
@@ -217,7 +217,7 @@ function freshPlan(o) {
     picks: p.picks.map((k) => {
       const pc = k.piece ? freeOf(k.piece) : null, before = asRare(k.before, k.replaces, wornRare(k.slot)), after = pc ? k.after : asRare(k.after, k.id, null);
       return { slot: k.slot, id: k.id, replaces: k.replaces, gains: gainsOf(before, after).concat(pc ? pieceGains(pc) : traitGains(k.id, k.replaces), plusGain(k.id, pc, k.slot, k.replaces)),
-        ...(k.piece ? { piece: k.piece, name: pc ? (standingWord(pc) + ' ' + pieceName(pc)).trim() : itemName(k.id) } : {}),
+        ...(k.piece ? { piece: k.piece, name: pc ? titleOf(pc) : itemName(k.id) } : {}),
         ...(k.byHand ? { byHand: true } : {}),
         ...(k.moved || k.piece ? { costs: gainsOf(before, after, true).concat(k.piece ? traitCosts(k.replaces, wornRare(k.slot), pc) : []) } : {}), ...(k.ends ? { ends: k.ends } : {}) };
     }),

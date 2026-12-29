@@ -23,7 +23,7 @@ import { itemName } from '../widgets/bits.js';
 import { autoRow, usedInHunts } from '../widgets/iron-supplies.js';
 import { heroGroundOf } from '../widgets/first-target.js';
 import { askDemand, demandOf } from '../market-demand.js';
-import { nameWithTraits, standingWord } from '../piece-words.js';
+import { nameWithTraits, titleOf } from '../piece-words.js';
 import { depositChest, noteOpenChest } from '../open-chest.js';
 import { markStored, storeOffWhy } from '../storage-model.js';
 import { hideTip, showTip } from './item-tip.js';
@@ -94,7 +94,7 @@ function patchCells(root, ctx, sc, shown, spaces, still) {
       if (c.r) patchCount(li, c.r.qty);
       const use = useWords(markSquare(li, ctx, null, c.p ? { id: c.p.base, piece: c.p } : c.r));
       const off = c.r ? still : false;
-      attr(li, 'aria-label', t('bag.store_aria_take', { item: c.p ? standingWord(c.p) + ' ' + nameWithTraits(c.p) : nameWithTraits(c.r.id) + (c.r.qty > 1 ? ', ' + whole(c.r.qty) : '') + patchNeed(li, ctx.character, c.r.id) }) + use);
+      attr(li, 'aria-label', t('bag.store_aria_take', { item: c.p ? titleOf(c.p, nameWithTraits(c.p)) : nameWithTraits(c.r.id) + (c.r.qty > 1 ? ', ' + whole(c.r.qty) : '') + patchNeed(li, ctx.character, c.r.id) }) + use);
       attr(li, 'aria-disabled', String(off));
       attr(li, 'draggable', String(!off && !sc.pending));
       cls(li, 'is-still', off);
@@ -227,7 +227,7 @@ function optionsMenu(ctx, body, sc, at, thing, repaint) {
   if (row && row.qty > 1) list.push(['m-some', t('chests.some')]);
   if (store.apart && !outHunting(cs)) for (const c of store.chests) if (c.built && c.id !== here) list.push(['m-to', t('chests.move_to', { chest: shortName(c) }), ' data-chest="' + esc(c.id) + '"']);
   hideTip(ctx.doc);
-  openFloatMenu(ctx.doc, '<b class="hw-menu-title">' + esc(p ? standingWord(p) + ' ' + nameWithTraits(p) : itemName(row.id)) + '</b>' + MENU(list), at, {
+  openFloatMenu(ctx.doc, '<b class="hw-menu-title">' + esc(p ? titleOf(p, nameWithTraits(p)) : itemName(row.id)) + '</b>' + MENU(list), at, {
     label: t('chests.options'), alive: () => body.isConnected, onClose: () => {},
     onAct: (a, e, b) => {
       closeFloatMenu(ctx.doc);

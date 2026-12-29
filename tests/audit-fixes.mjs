@@ -99,11 +99,11 @@ async function pure(base) {
   ok('AF-2', !!added && lines.bossWon({ first: [added, main] }) === main && lines.bossWon({ first: [added] }) === added, 'the boss comes before one it calls', added);
 
   /* AF-3 */
-  const ends = await mod('shell/party-end-lines.js'), liveReport = await mod('shell/windows/report-live.js');
+  const ends = await mod('shell/party-end-lines.js'), recorder = await mod('hunt-view/summary-recorder.js');
   const p = { id: PARTY, me: 1, leaveTogether: true, seats: [{ seat: 1, name: 'Una', hunting: true, staminaLowMs: null }, { seat: 2, name: 'Bo', hunting: false, staminaLowMs: null }, { seat: 3, name: 'Mira', hunting: true, staminaLowMs: 600000 }] };
   const [line] = ends.staminaLines(p, 's', 'Una', (id, seat) => seat === 2);
   ok('AF-3', !!line && line.text.includes('Una') && !line.text.includes('Bo'), 'a hero already home is not sent home', line && line.text);
-  ok('AF-3', /o\.leaveAt\(\) !== null/.test(liveReport.comingHome.toString()), 'a hero that hunts on is not waited for');
+  ok('AF-3', /o\.leaveAt\(\) !== null/.test(recorder.partyComing.toString()), 'a hero that hunts on is not waited for');
 
   /* AF-4 */
   const stage = await mod('shell/windows/report-stage.js'), parts = await mod('shell/windows/market/iron-parts.js'), browse = await mod('shell/windows/market/iron-browse.js');
@@ -292,18 +292,26 @@ async function pure(base) {
     const w = watch.mountSocialWatch({ social, viewed: null, characters: () => [], character: () => null }, { list: () => [{ key: 'c', kind: 'claninvite', id: 'claninvite:1' }], say() {}, dismiss: (k) => gone.push(k) }); tell(); w.destroy(); return [...new Set(gone)]; };
   ok('AF-21', same(clanned('clan:1'), ['c']) && same(clanned(null), []), 'a clan invitation goes once the account is in a clan', [clanned('clan:1'), clanned(null)]);
 
-  /* AF-22: what a Level reached: a ground already hunted is no news, and a ground is never "Unlocked" (it is open before its Levels) */
+  /* AF-22: what a Level reached: a ground already hunted is no news, and a ground is never "Unlocked" (it is open before its Levels) nor the "Next" one, which is the advice's */
   const side = await mod('shell/windows/report-side.js'), { TOWER_RULES } = await mod('data/tower.js');
   const reached = (grounds) => side.highlightsOf({ lvFrom: ground.band[0] - 1, lvTo: ground.band[0], standing: [] }, new Map(), [hero(0, 1, four, { hunt_bests: { min_ms: 1, grounds } })]).filter((r) => r[1] === ground.name).map((r) => r[0]);
-  ok('AF-22', same(reached({}), ['Next Hunting Ground']) && same(reached({ [ground.id]: {} }), []), 'a ground hunted before its Level is not told as new', [reached({}), reached({ [ground.id]: {} })]);
+  ok('AF-22', same(reached({}), ['New Hunting Ground']) && same(reached({ [ground.id]: {} }), []), 'a ground hunted before its Level is not told as new', [reached({}), reached({ [ground.id]: {} })]);
   const tower = side.highlightsOf({ lvFrom: TOWER_RULES.minLevel - 1, lvTo: TOWER_RULES.minLevel, standing: [] }, new Map(), [hero(0, 1, four)]).map((r) => r[0]);
   ok('AF-22', tower.includes('Unlocked'), 'the Tower still is', tower);
+
+  ok('AF-22', ['', 'pt-BR/', 'pl-PL/'].every((l) => { const say = (f, k) => new RegExp(k + ": '([^']*)'").exec(src('data/text/' + l + f))[1]; return ![say('early.js', 'nu_ground'), say('early.js', 'nu_reached')].includes(say('summary.js', 'ground_up')); }), 'the advice alone is the Next Hunting Ground');
 
   /* AF-23: the Book's XP for a Depth is what a Depth pays, on the ground's own rule */
   const danger = await mod('core/hunt/danger.js'), { DANGER_GROUNDS, DEEP } = await mod('data/danger.js'), wiki = src('shell/wiki-model.js');
   const g = DANGER_GROUNDS.hasks_ford, paid = danger.levelShareXp(g.refLevel, g.topStep + DEEP.stepsPerDepth, { id: 'hasks_ford' }) / danger.levelShareXp(g.refLevel, g.topStep, { id: 'hasks_ford' }) - 1;
   const { PAY } = await mod('data/danger.js');
   ok('AF-23', Math.abs(paid - ((1 + PAY.payStepXp) ** DEEP.stepsPerDepth - 1)) < 1e-9 && wiki.includes('more: (1 + PAY.payStepXp) ** DEEP.stepsPerDepth - 1') && src('shell/windows/book-iron/page-formula.js').includes("t('book.each_depth', { n: T.deep.from })"), 'a Depth past 20 pays the figure the Book says', paid);
+
+  /* AF-26: the short words of the party's plate and the hero's hours say what they are under the pointer (review 2026-12-29), and a claimed reward counts its item */
+  const plate = (await mod('shell/widgets/iron-party.js')).ironMemberHtml({}), told = (re) => (re.exec(plate) || [])[1];
+  ok('AF-26', told(/title="([^"]*)">DPS/) === 'Damage per Second' && told(/title="([^"]*)">HPS/) === 'Healing per Second' && told(/hp-stam" title="([^"]*)"/) === 'Stamina: hunting time left', 'the plate\'s words have tooltips', plate);
+  ok('AF-26', ['hunt-strip', 'hunt-ready-hero'].every((f) => /attr\(st, 'title', [^\n]*t\('hud\.stamina'\)\);/.test(src('shell/windows/' + f + '.js'))), 'Stamina on the Hunts window has one too');
+  ok('AF-26', src('shell/widgets/iron-tasks.js').includes("r.qty + ' ' + itemNameFor(r.item, r.qty)"), 'two pelts read as one ("2 Pele de Lobo")');
 
   /* AF-19: a sale of more than Buy Back holds says so first, with the server's own number, on each screen that sells many */
   const note = await mod('shell/buyback-note.js'), most = /c_most constant int := (\d+);/.exec(readFileSync(join(ROOT, 'supabase/migrations/1992-store-buyback.sql'), 'utf8'))[1];
@@ -317,6 +325,10 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['the Hunt Analyzer names a second Next Hunting Ground', 'src/data/text/early.js', "nu_ground: 'New at Level {level}'", "nu_ground: 'Next Hunting Ground'"],
+  ['DPS says nothing under the pointer', 'src/shell/widgets/iron-party.js', "t('widgets.dps_says')", "''"],
+  ['Stamina says nothing on the Hunts window', 'src/shell/windows/hunt-strip.js', "      attr(st, 'title', busy ? null : t('hud.stamina'));\n", ''],
+  ['a claimed reward counts one name', 'src/shell/widgets/iron-tasks.js', 'itemNameFor(r.item, r.qty)', 'itemName(r.item)'],
   ['Go Alone leaves with no question', 'src/shell/windows/hunt-alone.js', "{ key: 'alone:leave', words: leave, only: true }", 'null'],
   ['the walk home is said after it is over', 'src/shell/widgets/alerts.js', '.filter((a) => !arrived(ctx, a))', ''],
   ['a clan invitation stands in a clan', 'src/shell/social-watch.js', " || (a.kind === 'claninvite' && social.chat && social.chat.clan)", ''],
@@ -377,7 +389,7 @@ const MUTANTS = [
   ['Next Hunting Ground names the one being hunted', 'src/shell/next-unlock.js', '(!here || x.hunt !== here)', 'true'],
   ['the boss is the one it called', 'src/shell/windows/hunt-summary-lines.js', 'won.find((m) => !MONSTERS[m].add) || won[0]', 'won[0]'],
   ['a hero at home is sent home', 'src/shell/party-end-lines.js', '(o) => o.hunting && (o.seat', '(o) => (o.seat'],
-  ['the report waits for a hero that hunts on', 'src/shell/windows/report-live.js', " && (typeof o.leaveAt !== 'function' || o.leaveAt() !== null)", ''],
+  ['the report waits for a hero that hunts on', 'src/hunt-view/summary-recorder.js', " && (typeof o.leaveAt !== 'function' || o.leaveAt() !== null)", ''],
   ['a robe goes to the knight on screen', 'src/shell/windows/report-stage.js', 'order.find((o) => suits(verdicts.get(o.slot))) || viewed', 'viewed'],
   ['the title keeps the last item', 'src/shell/windows/market/iron-parts.js', "attr(h, 'data-item', id || null)", "if (id) attr(h, 'data-item', id)"],
   ['a plan is lost with its window', 'src/shell/windows/talents/presses.js', 'sc.plan && sc.plan.made ?', 'false ?'],

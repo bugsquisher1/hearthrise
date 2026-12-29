@@ -23,16 +23,18 @@ import { gold, shortTime, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { nameOf, bagRoomOf, lootRoomOf } from '../../session/item-sections.js';
 import { staminaOf } from '../../session/hunt-sections.js';
+import { huntName } from '../../session/party-sections.js';
 import { summaryDone } from '../../hunt-view/summary-recorder.js';
 import { askStands, askUp } from '../armed-ask.js';
 import { townAsk, spareWords, outgrownNow } from '../back-in-town.js';
+import { plannedHunt } from '../go-ask.js';
 import { kindOf } from './report-kind.js';
 import { gearFact, gearPress, patchGear } from './report-gear.js';
 
 /** The facts and the presses today's card has not, put in once among its own (hunt-summary.js). */
 export function dressFoot(root, make) {
   const foot = root.querySelector('.hsum-foot'), actions = foot.querySelector('.hsum-actions'), again = actions.querySelector('[data-hs-act="again"]');
-  foot.prepend(make('<p class="rp-guide" role="note" hidden><b></b><span></span></p>'), make('<p class="rp-purse" hidden><span class="rp-stam">' + t('ironhud.stamina_left') + ' <b></b></span><span class="rp-band is-out" hidden>' + t('early.dc_rec') + ' <b></b></span><span class="rp-next" hidden>' + t('early.nu_ground') + ' <b></b></span><span class="rp-bag" hidden>' + t('character.bag_space') + ' <b></b></span><span class="rp-risk">' + t('early.dc_risk') + ' <b></b></span>' + gearFact() + '</p>'));
+  foot.prepend(make('<p class="rp-guide" role="note" hidden><b></b><span></span></p>'), make('<p class="rp-purse" hidden><span class="rp-stam">' + t('ironhud.stamina_left') + ' <b></b></span><span class="rp-band is-out" hidden>' + t('early.dc_rec') + ' <b></b></span><span class="rp-next" hidden>' + t('summary.ground_up') + ' <b></b></span><span class="rp-bag" hidden>' + t('character.bag_space') + ' <b></b></span><span class="rp-risk">' + t('early.dc_risk') + ' <b></b></span>' + gearFact() + '</p>'));
   actions.prepend(make('<button type="button" class="hh-tool rp-spare" data-hs-act="town" data-step="spare" hidden></button>'));
   again.before(make(gearPress()), make('<button type="button" class="hh-tool rp-leave" data-hs-act="rare-leave" hidden></button>'), make('<button type="button" class="hh-tool rp-home" data-hs-act="rare-home" hidden>' + t('early.wb_town') + '</button>'));
   again.after(make('<button type="button" class="hh-tool is-primary rp-on" data-hs-act="rare-on" hidden>' + t('away.line_keep') + '</button>'));
@@ -58,7 +60,9 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   text(q('.rp-stam b'), least === null ? '' : shortTime(least)); cls(q('.rp-stam'), 'is-out', least !== null && least < 60000);
   attr(q('.rp-stam'), 'title', left.length > 1 ? left.map((x) => x.name + '  ' + shortTime(x.st.shownMs)).join('\n') : null);
   const next = says && live && !run ? outgrownNow(ctx.character) : null;
-  prop(q('.rp-band'), 'hidden', !next); text(q('.rp-band b'), next ? next.band.join('–') : ''); prop(q('.rp-next'), 'hidden', !next); text(q('.rp-next b'), next ? next.name : '');
+  prop(q('.rp-band'), 'hidden', !next); text(q('.rp-band b'), next ? next.band.join('–') : ''); 
+  const set = says && !live && !end ? plannedHunt(ctx.character, ctx.peers(), cur) : null;   // the ground Start Next Hunt goes to
+  prop(q('.rp-next'), 'hidden', !next && !set); text(q('.rp-next b'), next ? next.name : set ? huntName(set) : '');
   const bags = live ? [] : heroes.map((o) => ({ name: nameOf(o), r: bagRoomOf(o), l: lootRoomOf(o) })).filter((x) => x.r).sort((a, b) => b.r.used / b.r.cap - a.r.used / a.r.cap), most = bags.length && bags[0].r.near ? bags[0].r : null, shut = bags.some((x) => x.l && x.l.full);
   const usedOf = (r) => t('character.used_of', { used: whole(r.used), cap: whole(r.cap) });
   prop(q('.rp-bag'), 'hidden', !most || !says); text(q('.rp-bag b'), most ? usedOf(most) : ''); cls(q('.rp-bag'), 'is-out', shut);

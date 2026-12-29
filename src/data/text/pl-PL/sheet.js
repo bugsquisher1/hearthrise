@@ -8,7 +8,7 @@ export const SHEET = {
   equipping: 'Zakładanie…',
   damage: 'Obrażenia',
   damage_tip: 'Obrażenia, jakie atak podstawowy bez trafienia krytycznego zadaje na łowiskach potworowi o tym samym Poziomie, bez uwzględnienia jego pancerza. Premie z Talentów i Cech nie są wliczone.',
-  damage_halls: 'Obrażenia (wyzwani bossowie)',
+  damage_halls: 'Obrażenia (przywołani bossowie)',
   damage_halls_tip: 'Obrażenia jednego ataku podstawowego przeciw wyzwanemu bossowi. Pancerz potwora je zmniejsza, a trafienie krytyczne zadaje o 50% więcej.',
   level_2: 'Poziom {level}',
   killed_by: 'Śmierć zadał: {monster}',

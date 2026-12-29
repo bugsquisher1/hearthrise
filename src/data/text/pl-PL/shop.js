@@ -90,7 +90,7 @@ export const SHOP = {
   upgrade_resist_gain: '−{pct}% otrzymywanych obrażeń ({element})',
   dispatch_none_set: 'Nie ustawiono zasad łupów',
   dispatch_all_moved: 'Nie zostało nic do przeniesienia',
-  bless_all: 'Pobłogosław wszystkim',
+  bless_all: 'Pobłogosław wszystkich',
   bless_all_busy: 'Błogosławienie…',
   bless_all_done: '[Błogosławieństwo działa|Działają wszystkie Błogosławieństwa: {count}|Działają wszystkie Błogosławieństwa: {count}]',
   bless_all_on: '[Błogosławieństwo działa|Wszystkie Błogosławieństwa działają|Wszystkie Błogosławieństwa działają]',

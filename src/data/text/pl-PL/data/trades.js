@@ -151,6 +151,6 @@ export const TRADES = {
   Cooking: 'Gotowanie',
   Woodcrafting: 'Stolarstwo',
   Runecutting: 'Runotwórstwo',
-  Artificing: 'Artyficerstwo',
+  Artificing: 'Zaklinanie',
   Alchemy: 'Alchemia',
 };

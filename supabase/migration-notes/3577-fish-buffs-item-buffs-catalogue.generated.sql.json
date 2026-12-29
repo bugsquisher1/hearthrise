@@ -10,5 +10,5 @@
       "cooked_trout"
     ]
   },
-  "note": "STAGED, NOT APPLIED (The old long buff off seven cooked fish, claude/project-thread-qg9uug, 2026-12-27): the whole hr_item_buffs catalogue, now empty. A crafted meal's own effect (src/data/supply-perks.js) is what a cooked fish gives. EDGE-ORDER: after. Apply after the hr-accrue deploy that carries the change: an older engine still names a buff for these seven and hr_apply would refuse the bite."
+  "note": "APPLIED 2026-12-28 by the Coordinator (v0.3.58's server files, engine 41fc8e13a699, 29 open hunts 0 refusals after). Was: STAGED, NOT APPLIED (The old long buff off seven cooked fish, claude/project-thread-qg9uug, 2026-12-27): the whole hr_item_buffs catalogue, now empty. A crafted meal's own effect (src/data/supply-perks.js) is what a cooked fish gives. EDGE-ORDER: after. Apply after the hr-accrue deploy that carries the change: an older engine still names a buff for these seven and hr_apply would refuse the bite."
 }

@@ -138,7 +138,10 @@ const tileOf = (doc, id) => { const c = canvasOf(doc, TILE, TILE); c.getContext(
 const kept = (key, make) => { if (!ICONS.has(key)) ICONS.set(key, urlOf(make())); return ICONS.get(key); };
 /** An attribute, a Favored Enemy or a weapon with no ability of its own; '' until the pictures land (every icon here). */
 export const emblem = (doc, id) => (!SHEET ? '' : kept('emblem|' + id, () => tileOf(doc, id)));
-const pictureOf = (doc, id) => (EMBLEMS.includes(id) ? emblem(doc, id) : abilityIcon(id));
+/* a weapon's own picture is cut from a sheet: until that lands, or where one lost picture keeps it back, the ability its hand is known by stands there (Reckoning's
+   was a broken picture, 2026-12-29) */
+const STAND_IN = Object.freeze({ warhammer: 'anvil_drop', staff: 'greater_mend', blade: 'challenge', ember_blade: 'power_strike', bow: 'precision_shot' });
+const pictureOf = (doc, id) => (EMBLEMS.includes(id) && emblem(doc, id)) || abilityIcon(STAND_IN[id] || id);
 export const roadIcon = (doc, id) => pictureOf(doc, LOOK[id][0]);
 export const typeIcon = (doc, weapon) => pictureOf(doc, TYPE_LOOK[weapon]);
 

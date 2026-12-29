@@ -24,7 +24,7 @@ import { uiIron } from '../render/ui-skin.js';
 import { bagOf, equipmentOf, rulesOf } from '../session/item-sections.js';
 import { freePiecesOf, piecesOf, wornPieceOf } from '../session/piece-sections.js';
 import { targetOf } from './goto.js';
-import { nameWithTraits, standingWord } from './piece-words.js';
+import { nameWithTraits, titleOf } from './piece-words.js';
 import { itemName } from './widgets/bits.js';
 import { library } from './windows/book-iron/model.js';
 import { closeFloatMenu, openFloatMenu } from './windows/float-menu.js';
@@ -69,7 +69,7 @@ function itemEntries(ctx, el) {
   if (sale) list.push([t('bag.iv_market'), () => offerForSale(ctx, sale.id, sale.source)]);
   if (page) list.push([t('carry.book'), () => { ctx.wm.goTo(page.win, page); ctx.refresh(page.win); }]);
   if (social && !rare) list.push([t('details.link'), () => { if (social.chat.addLink(id)) ctx.show('chat'); }]);
-  return { title: own ? standingWord(own) + ' ' + nameWithTraits(own) : itemName(id), list };
+  return { title: own ? titleOf(own, nameWithTraits(own)) : itemName(id), list };
 }
 
 function pageEntries(ctx, kind, id, name) {

@@ -132,6 +132,11 @@ export const EARLY = {
   wb_leaving: 'Saindo da caçada…',
   wb_regear: 'Equipar e Voltar à Caçada',
   wb_town: 'Voltar à Cidade',
+  rb_since: 'Desde a Última Visita',
+  rb_next: 'Próximas Metas',
+  rb_rares: 'Raros Encontrados',
+  rb_cost: 'Custo dos Suprimentos {gold}',
+  rb_level: 'Nível {level}',
   hunt_supplies: 'Suprimentos da Caçada',
 
   nx_first: 'Primeira Caçada Concluída',

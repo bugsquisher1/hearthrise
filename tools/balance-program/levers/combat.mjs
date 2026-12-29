@@ -844,7 +844,7 @@ export const COMBAT = [
     touches: 'what a 21,000 gp weapon is worth at Levels 10 to 18', out: KILL, f: ['C-HERO-POWER'],
     tests: [['tests/hunt-core/amount.mjs', 'arm: every Level 10 weapon adds its bonus there, a practice weapon nothing']], testReads: ['AMOUNT'],
     perturb: NP('not-in-runs', 'played on real parties dressed down to an early Level'),
-    ev: 'MEASURED (2026-12-29, real parties dressed down, Bold, Depth 25, an hour or two each): a Level 10 weapon in the Sewer +20% Level XP over a practice one, +5% before' }),
+    ev: 'MEASURED (2026-12-29, real parties dressed down, Bold, Depth 25, an hour or two each): a Level 10 weapon in the Thicket and Wickstead +21 to +28% Level XP over a practice one, +5 to +7% before' }),
   L('amount.pressure', 'monster-stats', 'global', 'What a monster\'s row blow lands at a gap of 0', {
     at: [at('src/data/amount.js', 'pressurePm: 450,')],
     def: 'on the scale a monster\'s blow is its row\'s blow at the step x pressurePm / 1000 x refHealth(hero Level) / refHealth(ground refLevel) x (1 + powerStep) ^ (the ground\'s reference rating - the hero\'s armor or ward rating): the armor chain (dodge, absorb, ward, the 60% cap) is gone on the scale, and this one number stands where it took 40 to 50% of a blow at the reference company',

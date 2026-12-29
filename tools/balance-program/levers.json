@@ -6175,7 +6175,7 @@
    "sites": [
     {
      "file": "src/data/amount.js",
-     "text": "firstArm: Object.freeze({ to: Object.freeze({ millrace_sewer: 14, meadowbrook_thicket: 17, wickstead: 19 }), fromLevel: 20, bp: 1600, fadeBp: 400 }),",
+     "text": "firstArm: Object.freeze({ to: Object.freeze({ millrace_sewer: 12, meadowbrook_thicket: 17, wickstead: 19 }), fromLevel: 20, bp: 1600, fadeBp: 400 }),",
      "binding": "AMOUNT"
     },
     {
@@ -6225,8 +6225,8 @@
     "existingPatches": []
    },
    "flags": [],
-   "evidence": "MEASURED (2026-12-29, real parties dressed down, Bold, Depth 25, an hour or two each): a Level 10 weapon in the Sewer +20% Level XP over a practice one, +5% before",
-   "authored": "628b19c371574c09"
+   "evidence": "MEASURED (2026-12-29, real parties dressed down, Bold, Depth 25, an hour or two each): a Level 10 weapon in the Thicket and Wickstead +21 to +28% Level XP over a practice one, +5 to +7% before",
+   "authored": "a7546dfc241bf491"
   },
   {
    "id": "amount.pressure",

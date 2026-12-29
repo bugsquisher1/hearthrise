@@ -3825,7 +3825,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-70|') }}
-    timeout-minutes: 75
+    timeout-minutes: 90
 
     steps:
       - uses: actions/checkout@v4

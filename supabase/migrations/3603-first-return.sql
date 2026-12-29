@@ -81,19 +81,25 @@ end $fn$;
 
 create or replace function public.hr_first_return_stamina()
 returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
-declare v_cap bigint; v_ms bigint;
+declare v_cap bigint; v_ms bigint; v_state text; v_msg text;
 begin
   -- FIRST-RETURN (3603-first-return.sql): the settle has written this hero's Stamina before it ends the hunt. stamina_at stays, so a hunt opened from this
   -- one's end never reads a Stamina ahead of it. The key is taken first: a second end of the same slot finds it and gives nothing.
+  -- A fault here is recorded and gives nothing: it never keeps a hunt from ending.
   if not public.hr_flag_on('first_return_stamina') then return null; end if;
-  v_cap := public.hr_stamina_cap(new.user_id, new.slot, new.ended_at);
-  select p.stamina_ms into v_ms from public.player_state p where p.user_id = new.user_id and p.slot = new.slot for update;
-  if v_ms is null or v_cap is null or v_ms > v_cap / 2 then return null; end if;
-  insert into public.account_kits (user_id, grant_key, slot, set_id) values (new.user_id, 'return:' || new.slot, new.slot, null) on conflict (user_id, grant_key) do nothing;
-  if not found then return null; end if;
-  update public.player_state set stamina_ms = v_cap where user_id = new.user_id and slot = new.slot;
-  insert into public.player_ledger (user_id, slot, kind, intent, gold, meta)
-    values (new.user_id, new.slot, 'quest', 'stamina_first_return', 0, jsonb_build_object('reason', 'first_return', 'from_ms', v_ms, 'to_ms', v_cap, 'session', new.id));
+  begin
+    v_cap := public.hr_stamina_cap(new.user_id, new.slot, new.ended_at);
+    select p.stamina_ms into v_ms from public.player_state p where p.user_id = new.user_id and p.slot = new.slot for update;
+    if v_ms is null or v_cap is null or v_ms > v_cap / 2 then return null; end if;
+    insert into public.account_kits (user_id, grant_key, slot, set_id) values (new.user_id, 'return:' || new.slot, new.slot, null) on conflict (user_id, grant_key) do nothing;
+    if not found then return null; end if;
+    update public.player_state set stamina_ms = v_cap where user_id = new.user_id and slot = new.slot;
+    insert into public.player_ledger (user_id, slot, kind, intent, gold, meta)
+      values (new.user_id, new.slot, 'quest', 'stamina_first_return', 0, jsonb_build_object('reason', 'first_return', 'from_ms', v_ms, 'to_ms', v_cap, 'session', new.id));
+  exception when others then
+    get stacked diagnostics v_state = returned_sqlstate, v_msg = message_text;
+    perform public.hr_record_rejection(new.user_id, new.slot, 'first_return_stamina', 'not_filled', jsonb_build_object('sqlstate', v_state, 'message', left(v_msg, 200)), 1);
+  end;
   return null;
 end $fn$;
 

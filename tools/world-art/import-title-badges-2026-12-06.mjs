@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tools/world-art/import-title-badges-2026-12-06.mjs — THE SEVEN TITLE BADGES (art generation 2026-12-05, batch 47: "7 title badges").
+// tools/world-art/import-title-badges-2026-12-06.mjs — THE TITLE BADGES (art generation 2026-12-05, batch 47: "7 title badges").
 //
 //   node tools/world-art/import-title-badges-2026-12-06.mjs           write assets/icons-bundle/pixel/titles/<title id>.png for every id of TITLE_ART
 //   node tools/world-art/import-title-badges-2026-12-06.mjs --check   exit 1 when a written icon differs from a fresh one; write nothing
@@ -26,11 +26,13 @@ export const BADGE_PICKS = join(ROOT, 'art', 'world-src', 'gen-2026-12-05', 'b-i
 /** The title id -> the pick it wears. */
 export const BADGE_OF = Object.freeze({
   ratcatcher: 'badge_rat_tail', wolfer: 'badge_wolf_fang', gamekeeper: 'badge_wardens_horn', knotcutter: 'badge_broken_crown',
-  potbreaker: 'badge_pot_lid', grate_thief: 'badge_sewer_key', cauldron_thief: 'badge_slag_hammer',
+  potbreaker: 'badge_pot_lid', grate_thief: 'badge_sewer_key', cauldron_thief: 'badge_slag_hammer', krellsbane: 'badge_iron_crown',
 });
+/* drawn by hand on the palette (2026-12-29): Lord Krell's iron crown, split, his fire showing through */
+const HAND = join(ROOT, 'art', 'world-src', 'hand-2026-12-29'), DRAWN = Object.freeze(['krellsbane']);
 
 /** One title's badge, finished from its pick. Pure (reads the pick). */
-export const titleBadge = (id) => iconOf(BADGE_OF[id], BADGE_PICKS);
+export const titleBadge = (id) => iconOf(BADGE_OF[id], DRAWN.includes(id) ? HAND : BADGE_PICKS);
 
 function main() {
   const check = process.argv.includes('--check');

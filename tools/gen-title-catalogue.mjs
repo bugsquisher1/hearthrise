@@ -31,7 +31,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1677 (owner 2026-12-22): the Bestiary's Slayer titles join, and the table learns which they are. */
 /* 3127-first-adventure-titles-catalogue (The First Adventure, 2026-12-25): 2810 is history by then and this forward file carries it whole. */
 /* 3280 (Boss Trials, 2026-12-26): the same rows; a refill now leaves every title another file owns, by its order from 10000 up. */
-export const OUT_FILE = '3280-boss-trial-titles-catalogue.generated.sql';
+/* 3611 (2026-12-29): Krellsbane, Lord Krell's own title; 3280 is history by then. */
+export const OUT_FILE = '3611-krellsbane-titles-catalogue.generated.sql';
 /* the catalogue in force before it: what a rollback re-applies */
 export const WAS_FILE = '2027-03-25-title-names-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);

@@ -100,6 +100,11 @@ export const ASCENT = {
   start_tag_floor: 'Início: Andar {floor}',
   start_tag_room: 'Início: Sala {room}',
   entry: 'Requisitos de Entrada',
+  drawn_to: 'Andar {floor} de {top}',
+  top_floor: 'Andares',
+
+  tower_name: 'A Torre Ardente',
+  tower_floors: '{top} Andares',
   required_level: 'Nível Necessário',
   level: 'Nível {level}',
   first_rewards: 'Recompensas da Primeira Vitória',

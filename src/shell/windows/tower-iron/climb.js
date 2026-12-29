@@ -50,7 +50,7 @@ export function patchClimb(pane, ctx, tw, sc) {
     nextKey: nextKeyLanding(tw), gold: (f) => firstGold(f, tw), goldTip: (f) => (tw.firstPaid === null ? t('ascent.first_tip_hero', { name, floor: whole(f) }) : t('ascent.first_tip', { floor: whole(f) })), pays: tw.pays, before: towerBeforeLines(cs, tw, peers), block, holds: block ? doorHolds(cs, peers) : [],
     seatsShort: gate && !gate.ok && block === t('tower.off_level', { level: gate.need }) ? gate.short.map((x) => t('tower.seat_level', { name: x.name, level: x.level })) : [],
   };
-  p.facts = ruleRows(p, tw.rules.floorLimitMs);
+  p.facts = IK.row(t('ascent.top_floor'), whole(p.top)) + ruleRows(p, tw.rules.floorLimitMs);
   prop(pane.querySelector('.bt-foot'), 'hidden', locked);
   pane.toggleAttribute('data-locked', locked);
   const tips = patchPage(pane, ctx, p, sc, heroes), box = pane.querySelector('.bt-shaft');

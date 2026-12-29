@@ -20,7 +20,6 @@ import { BOSS_KILL_REPORTS } from '../data/play-switches.js';
 import { MONSTERS } from '../data/monsters.js';
 import { SOUND_CUE } from '../data/sound-switches.js';
 import { TITLES } from '../data/titles.js';
-import { callOfHunt } from '../data/boss-calls.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { switchOn } from '../session/player-switch.js';
 import { partyOf } from '../session/hunt-sections.js';
@@ -39,7 +38,7 @@ const CARD = bodyLoader(new URL('./windows/boss-card.js', import.meta.url).href 
 
 export const heroesOf = (ctx) => [ctx.character, ...ctx.peers()].filter((o, i, all) => o && all.indexOf(o) === i);
 const toldTo = (cs) => (cs.record && cs.record.residue && cs.record.residue.bossesTold) || [];
-/** The title a boss's first called win gives, or null. Pure. */
+/** The title a boss's first win in his hall gives, a called one (Call Out) or a keyed one (Lord Krell), or null. `call`: roomOfHunt. Pure. */
 export const titleOfCall = (call) => Object.keys(TITLES).find((id) => TITLES[id].kills === 1 && TITLES[id].monsters.includes(call.monster)) || null;
 
 function bossReportOff(ctx) {
@@ -54,7 +53,7 @@ export function firstFallOf(ctx) {
     const boss = ((run.tally && run.tally.first_kills) || []).find((id) => MONSTERS[id] && MONSTERS[id].boss && !told.has(id));
     return boss ? { boss, called: false, over: run.ended, last: (groundOfHunt(run.hunt) || {}).rooms === true, run } : null;
   }
-  const call = run.reason === 'boss_felled' ? callOfHunt(run.hunt) : null, title = call && !told.has(call.monster) ? titleOfCall(call) : null;
+  const call = run.reason === 'boss_felled' ? roomOfHunt(run.hunt) : null, title = call && !told.has(call.monster) ? titleOfCall(call) : null;
   if (!title) return null;
   /* a series wins more than once before it ends (the server's own count of it) */
   const all = titlesOf(ctx.character), row = all && all.rows.find((r) => r.id === title), won = Math.max(1, (run.call && run.call.won) || 1);

@@ -118,6 +118,12 @@ export const ASCENT_TEXT = Object.freeze({
   start_tag_floor: 'Start: Floor {floor}',
   start_tag_room: 'Start: Room {room}',
   entry: 'Entry Requirements',
+  /* the Tower's own last floor: the picture stops long before it (play reviews 2026-12-28: two of ten took Floor 150 for the end) */
+  drawn_to: 'Floor {floor} of {top}',
+  top_floor: 'Floors',
+
+  tower_name: 'The Burning Tower',
+  tower_floors: '{top} Floors',
   required_level: 'Required Level',
   level: 'Level {level}',
   first_rewards: 'First-Clear Rewards',

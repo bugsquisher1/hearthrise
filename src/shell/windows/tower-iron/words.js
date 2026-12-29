@@ -11,7 +11,7 @@ import '../../../data/text/late/catacomb.js';
 
 const W = whole;
 export const FLOOR = Object.freeze({
-  at: (n) => t('tower.start_floor', { floor: W(n) }), foot: () => t('ascent.ledge'), left: (count) => t('ascent.floors_left', { count }),
+  at: (n) => t('tower.start_floor', { floor: W(n) }), drawnTo: (n, top) => t('ascent.drawn_to', { floor: W(n), top: W(top) }), foot: () => t('ascent.ledge'), left: (count) => t('ascent.floors_left', { count }),
   partyStarts: (n) => t('ascent.party_starts', { floor: W(n) }), starts: (n) => t('ascent.starts', { floor: W(n) }),
   bestTip: (name) => t('ascent.best_tip_floor', { name }), checkpointTip: () => t('ascent.checkpoint_tip_floor'), checkpointSolo: (name) => t('ascent.checkpoint_tip_solo_floor', { name }), nextTip: (name) => t('ascent.milestone_tip_floor', { name }),
   guards: (n, min) => t('ascent.guards_floor', { floor: W(n), min }), startAt: (n) => t('ascent.start_at_floor', { floor: W(n) }), startTip: (n) => t('ascent.start_tip_floor', { floor: W(n) }),

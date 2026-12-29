@@ -44,4 +44,8 @@ export const CHRONICLE = {
   title_hold: 'Lord Krell',
   teaser_hold: 'Na końcu drogi stoi zamek.',
   page_hold: 'Zamek Krella stoi na szczycie wzgórza na końcu drogi na północ. Po murach chodzą jego ludzie i parobkowie, których do tego zmusił. Na jego żołdzie są też czujki, które Hask ściągnął tamtej nocy z przeprawy. Krypty strzegą oficerowie, których Krell wykopał z powrotem z Kurhanów Kompanii.\n\nKrell jest już stary. Całe dnie spędza w swojej sali, z rejestrem kompanii na stole i z tym ogniem za plecami, któremu nigdy nie może pozwolić zgasnąć. W chwili, gdy zgaśnie, każdy żołnierz, którego zabił, będzie wolny, a oni wszyscy wiedzą, gdzie Krell mieszka.\n\nKlucz do sali nosi jego Odźwierny. Jeśli opowieści są prawdziwe, ci żołnierze zaznają spokoju dopiero wtedy, gdy ktoś zabije Krella i spali ten rejestr w Wielkim Palenisku.',
+  title_roster: 'Rejestr',
+  teaser_roster: 'Krell trzyma na stole pewien spis.',
+  opens_roster: 'Otwiera się po pokonaniu Lorda Krella',
+  page_roster: 'Krell umarł przed swoim ogniem, a ogień nie zgasł. Kapłani rozpalili go, zanim większość z nich posiwiała, i Krell nigdy nie był do tego potrzebny.\n\nRejestr wciąż leżał na stole, obok kolacji. To nie jest gruba księga. Wszystkie nazwiska spisano ręką kapitana Haska, bo Krell kazał mu zapisywać każdego, kogo sprzedawał, a gdy było po wszystkim, sam skreślał nazwisko. Hask jest w tej księdze ostatni. Siebie też wpisał własną ręką.\n\nDlatego żołnierze wciąż tam są, przy brodzie, w kurhanach i na Polu Stosów, i będą wstawać, dopóki ta księga nie spłonie w Wielkim Palenisku. Nigdy dotąd nie wyniesiono jej z sali Krella. Aż do teraz.',
 };

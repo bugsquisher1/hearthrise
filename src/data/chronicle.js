@@ -43,4 +43,6 @@ export const CHRONICLE = Object.freeze([
   page('barrows', at('muster_barrows')),
   page('pyre', at('pyre_field')),
   page('hold', at('krells_hold')),
+  /* his first win in the hall; what becomes of the roster is the story's next page */
+  page('roster', { kind: 'kills', titles: Object.freeze(['krellsbane']) }),
 ]);

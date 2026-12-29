@@ -13,10 +13,14 @@ import { t } from '../../render/player-text.js';
 import { fitWords, adviceOf, pickOf } from '../hunt-list.js';
 import { heldOn, tallyLine } from '../../session/tally-sections.js';
 import { rowLines } from '../live-events-view.js';
-import { patchParts } from '../goto.js';
+import { gotoAttr, patchParts, targetOf } from '../goto.js';
+import { towerOf } from '../../session/tower-sections.js';
+import { towerGateOf } from '../../session/gate-sections.js';
+import '../../data/text/late/ascent.js';
+import '../../data/text/late/tower.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { levelOf } from '../../session/character-sections.js';
-import { chartHtml, patchChart, regionOf, lastDepthReached } from './hunt-chart.js';
+import { chartHtml, patchChart, regionOf, lastDepthReached, deepestOn } from './hunt-chart.js';
 import { ironPageHtml } from './hunt-iron-page.js';
 import { modeBest, depthFacts, ofDepths, hover, tipCard, tipLine, tipRow } from './depth-bits.js';
 import { fitSay } from './hunt-iron-face.js';
@@ -32,17 +36,30 @@ export { ironFacts, riskHtml, gapWords } from './hunt-facts.js';
 export { stripSeats, staminaWords } from './hunt-strip.js';
 export { patchDepth, actDepth } from './hunts-depth.js';
 
+/* THE BURNING TOWER'S PLACE OVER THE GROUNDS (2026-12-29: two of ten reviewers never found it, for only the Places menu named it): this hero's best floor there and
+   how many it has, or the Level its door asks. A press opens its window; it is no ground, so it stands outside the list. */
+const TOWER_HTML = '<button type="button" class="hi-tower ik-panel"' + gotoAttr(targetOf({ kind: 'tower' })) + ' hidden><b></b><span></span><small></small></button>';
+function patchTower(el, cs) {
+  const tw = towerOf(cs), gate = towerGateOf(cs), shut = !!gate && gate.level < gate.need;
+  prop(el, 'hidden', !tw);
+  if (!tw) return;
+  text(el.children[0], t('ascent.tower_name'));
+  text(el.children[1], shut ? t('ascent.required_level') : t('ascent.best_line', { best: tw.bestFloor ? t('tower.start_floor', { floor: whole(tw.bestFloor) }) : t('ascent.none_yet') }));
+  text(el.children[2], shut ? whole(gate.need) : t('ascent.tower_floors', { top: whole(tw.rules.floorTop) }));
+  cls(el, 'is-shut', shut);
+}
+
 /** The window, built once per opening. `v`: { event, foot }, hunts.js's own: the world boss's place leads the grounds, where the approved list has room. */
 export function ironWindowHtml(v) {
   return '<div class="hw-hunts-cols"><section class="hi-grounds">'
-    + '<p class="hi-note hw-hunts-now"></p>' + v.event
+    + '<p class="hi-note hw-hunts-now"></p>' + v.event + TOWER_HTML
     + '<ul class="hw-hunt-list" role="listbox" aria-label="' + esc(t('hunts.win_list')) + '"></ul></section>'
     + '<section class="hi-map">' + chartHtml() + '<div class="hi-party" role="group" aria-label="' + esc(t('hunts.head_party')) + '"></div></section>'
     + '<section class="hw-hunt-detail" aria-label="' + esc(t('hunts.win_page')) + '">' + ironPageHtml(v) + '</section></div>';
 }
 
 const plaqueHtml = (r) => '<li class="hw-hunt ik-panel" role="option" data-hs-act="pick" data-hunt="' + esc(r.hunt) + '" tabindex="-1">'
-  + '<b class="hw-hunt-name">' + esc(r.name) + '</b><span class="hw-hunt-lv"></span><span class="hw-hunt-pay"><span></span> <b></b></span><span class="hw-hunt-tag"><b></b><span></span></span>'
+  + '<b class="hw-hunt-name">' + esc(r.name) + '</b><span class="hw-hunt-lv"></span><span class="hw-hunt-pay"><span></span> <b></b></span><span class="hw-hunt-deep"><span></span> <b></b></span><span class="hw-hunt-tag"><b></b><span></span></span>'
   + '<small class="hw-hunt-tally"></small><span class="hw-hunt-events"></span></li>';
 
 /* the one heading, over the first ground above the party: { hunt: its key among the lines, head } */
@@ -126,6 +143,11 @@ export function patchGrounds(root, ctx, sc, v) {
       text(pay.firstElementChild, xp ? t('depth.best_xph') : '');
       text(pay.lastElementChild, xp ? millions(best.xpH) : '');
       prop(pay, 'hidden', !xp);
+      /* ...and the deepest Depth it has ever reached there, alone or in a party: the record its next hunt can beat (2026-12-29) */
+      const deep = li.querySelector('.hw-hunt-deep'), depth = deepestOn(v.bests, r.hunt);
+      text(deep.firstElementChild, depth ? t('depth.col_deep') : '');
+      text(deep.lastElementChild, depth ? whole(depth) : '');
+      prop(deep, 'hidden', !depth);
       const tag = li.querySelector('.hw-hunt-tag'), said = v.current === r.hunt ? 'now' : next === r.hunt ? 'next' : r.tutorial ? 'tutorial' : rec.fresh && rec.fresh.hunt === r.hunt ? 'fresh' : null;
       text(tag.firstElementChild, r.rec ? t('hunts.tag_right_level') : '');
       text(tag.children[1], said ? t(TAGS[said]) : '');
@@ -139,6 +161,7 @@ export function patchGrounds(root, ctx, sc, v) {
       });
     },
   });
+  patchTower(root.querySelector('.hi-tower'), cs);
   patchParty(root.querySelector('.hi-party'), ctx, list.find((r) => r.hunt === sc.pick) || null);
   patchChart(root, cs, sc, { list, level: low, next, bests: v.bests });
 }

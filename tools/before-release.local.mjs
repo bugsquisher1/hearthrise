@@ -110,8 +110,11 @@ const SPECIAL = { pg17: 1, node26: 2 };
 const needOf = (block) => (/uses: \S*postgres-17/.test(block) ? 'pg17' : /node-version: '?2[4-9]/.test(block) ? 'node26' : null);
 /* These judge the machine's own speed, so nothing runs beside them. */
 const TIMED = /^node (?:tools\/beta-load\.mjs --(?!selftest)|tests\/perf-budget\.mjs)/;
+/* each guard and its imports are read from disk once: a plan of 1,288 checks took over ten minutes, and takes 22 s so */
+const needsRead = new Map();
+const needsOnce = (guard) => { if (!needsRead.has(guard)) needsRead.set(guard, needsOf(guard, ROOT)); return needsRead.get(guard); };
 /** What a check needs of the pool. The PostgreSQL 17 tests share one scratch server's port and folder, so one runs at a time. Pure but for the file read. */
-const needsFor = (r) => ({ ...(r.guard ? needsOf(r.guard, ROOT) : { kind: 'plain', weight: 1 }), ...(r.need === 'pg17' ? { kind: 'pg17' } : {}), ...(TIMED.test(r.cmd) ? { weight: Infinity } : {}) });
+const needsFor = (r) => ({ ...(r.guard ? needsOnce(r.guard) : { kind: 'plain', weight: 1 }), ...(r.need === 'pg17' ? { kind: 'pg17' } : {}), ...(TIMED.test(r.cmd) ? { weight: Infinity } : {}) });
 
 /**
  * The commands to run, quickest first. Pure.
@@ -226,8 +229,9 @@ export function verdictOf(results) {
   return { red, unjudged, wait, left: [...bad, ...unjudged].map((r) => r.cmd), green: results.length - bad.length - unjudged.length, exit: red.length ? 1 : unjudged.length ? 3 : 0 };
 }
 
-/** { command: seconds } of what ran. One stopped past its time took longer than that: twice is said. One the clock cut short says nothing. Pure. */
-export const tookIn = (results) => Object.fromEntries(results.filter((r) => !r.notRun && (!r.timedOut || r.ms > r.s * 1000)).map((r) => [r.cmd, Math.round(r.ms * (r.timedOut ? 2 : 1) / 1000)]));
+/** { command: seconds } of what ran. One stopped past its time took longer than that: twice is said. One the clock cut short says nothing,
+    nor does a red one, which may have ended early (live-hash-drift --mutate, 1,339 s, was then stopped at 900: 52429897754). Pure. */
+export const tookIn = (results) => Object.fromEntries(results.filter((r) => !r.notRun && (r.timedOut ? r.ms > r.s * 1000 : r.status === 0)).map((r) => [r.cmd, Math.round(r.ms * (r.timedOut ? 2 : 1) / 1000)]));
 
 async function runOne(r, dir, timeoutMs) {
   const [file, ...args] = r.cmd.split(/\s+/);
@@ -571,7 +575,7 @@ async function selftest() {
         [impl.machinesFor([{ s: 60 }]) === MACHINES.least && impl.machinesFor(many(60, 600)) > 5 && impl.machinesFor(many(9000, 600)) === MACHINES.most && impl.machinesFor([{ s: 1e7 }]) === MACHINES.least, 'as many machines as the work needs, within bounds'],
         [impl.ghApi(['x/logs'], (c, a) => (a.includes(COLORS) ? { status: 0, stdout: 'log' } : { status: 1, stderr: `pass ${COLORS} to output it` })) === 'log', 'a log with colors in it is read all the same'],
         [impl.minutesFor(many(12, 600), 3, () => ({ kind: 'db', weight: 1 })) === impl.minutesFor(many(12, 600), 3) * 1.5 && impl.minutesFor(many(2, 600), 3, () => ({ kind: 'plain', weight: Infinity })) === 20, 'two database tests at once, not three, and what needs the machine to itself is counted alone'],
-        [impl.tookOfLook(machines('timed'), (id) => logs[id])['node tests/a.mjs'] === 90 && impl.leftIn(logs.timed).left.length === 0 && JSON.stringify(impl.tookIn([{ cmd: 'a', s: 5, ms: 9000 }, { cmd: 'b', s: 5, ms: 9000, timedOut: true }, { cmd: 'c', s: 50, ms: 9000, timedOut: true }, { cmd: 'd', notRun: true }])) === '{"a":9,"b":18}', 'a look says what each check took'],
+        [impl.tookOfLook(machines('timed'), (id) => logs[id])['node tests/a.mjs'] === 90 && impl.leftIn(logs.timed).left.length === 0 && JSON.stringify(impl.tookIn([{ cmd: 'a', s: 5, ms: 9000, status: 0 }, { cmd: 'e', s: 5, ms: 9000, status: 1 }, { cmd: 'b', s: 5, ms: 9000, timedOut: true }, { cmd: 'c', s: 50, ms: 9000, timedOut: true }, { cmd: 'd', notRun: true }])) === '{"a":9,"b":18}', 'a look says what each check took'],
         [impl.mixed([1, 2, 3, 4, 5, 6], 3).join() === '6,1,2,5,3,4', 'with room for all, the longest starts first'],
         [p.every((r, i) => !i || p[i - 1].s <= r.s) && p.at(-1).cmd === 'node tests/page.mjs --mutate', 'the quickest first'],
         [cmds.includes('node tests/page.mjs --mutate --still-shows') && !cmds.includes('node tests/small.mjs --mutate --still-shows'), 'a long page proof has its layout-faults twin before it'],
@@ -609,6 +613,7 @@ async function selftest() {
       ['always two machines', { machinesFor: () => 2 }],
       ['three database tests at once are counted on', { minutesFor: (p, j) => minutesFor(p, j, () => ({ kind: 'plain', weight: 1 })) }],
       ['a look keeps its times to itself', { tookOfLook: () => ({}) }],
+      ['a red run\'s short time counts', { tookIn: (l) => tookIn(l.map((x) => (x.status ? { ...x, status: 0 } : x))) }],
       ['the longest wait for the end', { mixed: (p) => p }],
       ['a check falls between the machines', { shardOf: (p, k, n) => shardOf(p, k, n).slice(1) }],
       ['PostgreSQL 17 on any machine', { shardOf: (p, k, n) => p.filter((r, i) => i % n === k - 1) }],

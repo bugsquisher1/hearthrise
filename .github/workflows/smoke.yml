@@ -9559,6 +9559,13 @@ jobs:
         run: |
           node tests/removed-by.mjs
           node tools/mutant-gate.mjs node tests/removed-by.mjs --mutate
+      # tests/signature-active-db.mjs
+      - name: Signature that works - the pieces section marks the one worn Signature the fight plays (3632)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/signature-active-db.mjs
+          node tools/mutant-gate.mjs node tests/signature-active-db.mjs --mutate
       # tests/storage-chests-apart.mjs
       - name: Storage chests apart - each chest holds its own kinds inside its size, a move keeps every count, a name is its account's alone (1540)
         if: ${{ !cancelled() }}

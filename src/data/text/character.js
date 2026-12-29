@@ -27,6 +27,7 @@ export const CHARACTER_TEXT = Object.freeze({
   sec_survival: 'Survival',
   sec_resources: 'Resources',
   no_traits: 'No Active Traits',
+  signature_off: 'Inactive Signature Effect',
   no_records: 'No Records',
   health: 'Health',
   mana: 'Mana',

@@ -27,6 +27,8 @@
 //         the server's total for every way to fight; the rows and cards name them and the next unlock, read off the skill's own level; a total the
 //         parts do not add up to stands alone
 //   CI-11 the pointer on a weapon glow's line draws that glow on the hero in the niche, bought or not; leaving takes it off; nothing is sent
+//   CI-12 WHICH SIGNATURE WORKS (a player with five on, 2026-12-29: three read as active, and the one that worked was cut off the list): every Trait and
+//         Signature worn is listed; the ones the server says do not work stand last, named and Inactive, with no effect as if it worked
 //   CI-10 THE DAMAGE TAB (owner 2026-12-25: "min/max hits", and "these %'s should add up": every source's row multiplies to the total): the basic attack reads the server's Damage at Balanced and 10% more, with its row, on
 //         Offensive; every line is least to most; more of the skill never hits for less; the bar's ability cards name health in town too
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -95,6 +97,17 @@ const hero = (town, o = {}) => (e) => {
     ...[899, 898].map((id) => ({ id, at: iso(Date.now() - 4 * DAY), hunt: 'the_burning_tower', monster: 'wolf', xp: 0 }))];
   e.stamina = { ms: 9 * HOUR, at: iso(Date.now()), max_ms: 12 * HOUR, hunting: false };
   Object.assign(e, o);
+};
+/* the player's own set of 2026-12-29: five Signatures, the boots' put on first, and three Rares with four Traits */
+const FIVE = (e) => {
+  hero(true)(e);
+  const on = [['weapon', 'mithril_sword', 'barrow_knights_blade'], ['shield', 'coppercap_shield', 'bannermans_pavise'], ['boots', 'steel_boots', 'slake_waders'], ['gloves', 'mithril_gauntlets', 'pikemans_gauntlets'], ['ring2', 'seam_jasper_band', 'drowned_signet']];
+  const rares = [['necklace', 'warlords_torc', 'rare', [['ash_collar', 2]]], ['belt', 'steel_belt', 'very_rare', [['numbed', 1], ['splitting_wedge', 2]]], ['cape', 'warband_bulwark', 'rare', [['captains_due', 1]]]];
+  const row = (n, slot, base, rarity, more, worn) => ({ id: '00000000-0000-4000-8000-0000000000' + (10 + n), base, slot, rarity, traits: [], il: 60, sell: 100, ...more, worn: { slot: 0, equip_slot: slot, ...worn } });
+  for (const [slot, base] of [...on, ...rares]) e.equipment[slot] = base;
+  delete e.equipment.ring1;
+  e.pieces = { sell_left: 10, pieces: on.map(([slot, base, signature], i) => row(i, slot, base, 'signature', { signature }, { active: slot === 'boots' }))
+    .concat(rares.map(([slot, base, rarity, tr], i) => row(i + 5, slot, base, rarity, { traits: tr.map(([id, rank]) => ({ id, rank })) }))) };
 };
 /** A new hero alone, before the first Trait, title or faction. */
 const young = (e) => {
@@ -185,6 +198,27 @@ async function checks(overrides, shots, opts) {
       }
       if (tall.size !== 1) fails.push('CI-1 a tab changes the window\'s height at ' + at + ': ' + [...tall].join(', '));
       if (errors.length) fails.push('CI-1 console errors at ' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }));
+    if (runs('CI-12')) await Promise.all([[1366, 768], [1920, 1080]].map(async ([width, height]) => {
+      const { ctx, page, errors, up } = await start({ viewport: { width, height }, mutateEnv: FIVE, shippedFonts: true });
+      if (!up || !(await opened(page))) fails.push('CI-12 CONTROL: the window did not open at ' + width);
+      else {
+        await shot(page, 'character-iron-' + width + '-five-signatures');
+        const rows = await page.$$eval(W + '.ic-trait', (l) => l.map((e) => ({ off: e.classList.contains('is-off'), says: [...e.querySelectorAll('b, .ic-trait-does')].filter((x) => !x.parentElement.closest('.ic-trait-does')).map((x) => x.textContent.trim()).join(' ') })));
+        const off = rows.filter((r) => r.off), on = rows.filter((r) => !r.off), say = (w) => fails.push('CI-12 at ' + width + ' ' + w + ': ' + JSON.stringify(rows));
+        if (rows.length !== 9) say('nine effects are worn');
+        if (on.length !== 5 || !on.some((r) => /^Slake Waders Each kill heals you for 4%/i.test(r.says))) say('the Signature that works is not among what works');
+        if (rows.slice(0, 5).some((r) => r.off) || off.map((r) => r.says).sort().join() !== ["Bannerman's Pavise", "Barrow Knight's Blade", 'Drowned Signet', "Pikeman's Gauntlets"].map((n) => n + ' Inactive Signature Effect').join()) say('four Signatures do not work');
+        await page.hover(W + '.ic-trait.is-off');
+        await page.waitForTimeout(350);
+        const card = await page.$$eval('.hw-tip', (l) => l.filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ')).join(' '));
+        await shot(page, 'character-iron-' + width + '-five-signatures-card');
+        if (!/Signature Effect Inactive/i.test(card) || !/first equipped/i.test(card)) fails.push('CI-12 the card of one that does not work reads ' + card);
+        const look = await page.evaluate(LOOK, W);
+        if (!look || !look.kept || look.over || look.wide > 1) fails.push('CI-12 the long list breaks the window at ' + width + ': ' + JSON.stringify(look));
+      }
+      if (errors.length) fails.push('CI-12 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }));
     if (runs('CI-2')) {
@@ -573,6 +607,9 @@ async function checks(overrides, shots, opts) {
 
 const DIR = 'src/shell/windows/character/';
 const MUTANTS = [
+  ['CI-12 the list stops at five', DIR + 'iron-overview.js', "+ list.map((x, i) => {", "+ list.slice(0, 5).map((x, i) => {"],
+  ['CI-12 every Signature reads as at work', DIR + 'iron-facts.js', 'piece.worn.active === false });', 'false });'],
+  ['CI-12 the server\'s word is dropped', 'src/session/piece-sections.js', "typeof r.worn.active === 'boolean'", 'false'],
   ['CI-9 a name gives way to its parts', 'src/styles/iron-character.css', '.ik-row:has(> b > .ic-from)) { flex-wrap: wrap; row-gap: 0; }', '.ik-row:has(> b > .ic-from)) { }'],
   ['CI-2 an apostrophe in a Trait shows its code (the 50-party audit, 2026-12-26)', 'src/shell/status-words.js', "line.split(/(\\d+(?:[.,]\\d+)*%?)/).map((part, i) => (i % 2 ? '<b>' + part + '</b>' : esc(part))).join('')", "esc(line).replace(/\\d[\\d.,]*%?/g, (n) => '<b>' + n + '</b>')"],
   ['CI-1 a small screen keeps the full form', DIR + 'iron.js', "const short = (needs[key] || 0) > root.offsetHeight + 1 &&", 'const short = false &&'],

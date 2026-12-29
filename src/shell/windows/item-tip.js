@@ -75,7 +75,8 @@ export function tipHtml(id, o) {
   const starts = rule ? signatureNeedOf(id, opt.piece, hero) : null;
   if (starts) h += '<p class="hw-tip-line hw-tip-needs' + (starts.short ? ' is-short' : '') + '"><small>' + esc(t('item.sig_needs')) + '</small>' + esc(starts.text) + '</p>';
   /* (lane/cloud-signatures-drop) one Signature plays a hero, the first put on (SIGNATURE_RULES.perHero, hr_worn_signature_of) */
-  if (rule) h += '<p class="hw-tip-line"><small>' + esc(t('item.sig_limit')) + '</small>' + esc(t('item.sig_one')) + '</p>';
+  if (rule) h += '<p class="hw-tip-line"><small>' + esc(t('item.sig_limit')) + '</small>' + esc(t('item.sig_one')) + '</p>'
+    + (opt.piece && opt.piece.worn && opt.piece.worn.active === false ? '<p class="hw-tip-line hw-tip-needs is-short"><small>' + esc(t('details.signature')) + '</small>' + esc(t('details.signature_off')) + '</p>' : '');
   /* a Rare's Traits, each at its rank with what it does there (visual read 2026-12-05, lane/traits-live: the card said "Rare" and never
      which Trait, so a player could not tell what the piece was for); a plain item that always carries one (a Tower weapon) the same */
   for (const tr of traitRules(opt.piece || id)) h += '<p class="hw-tip-line hw-tip-trait"><small>' + esc(tr.head) + '</small>' + esc(tr.text) + '</p>' + stackLine(tr.id);

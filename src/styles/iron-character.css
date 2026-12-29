@@ -118,6 +118,9 @@
 :root[data-ui="iron"] .ic-trait { display: grid; grid-template-columns: calc(22 * var(--m-ap)) minmax(0, 1fr); gap: calc(5 * var(--m-ap)); align-items: start; }
 :root[data-ui="iron"] .ic-trait + .ic-trait { margin-top: calc(4.5 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-trait-does { display: block; line-height: 1.25; color: var(--k-label); font-variant-numeric: lining-nums; }
+:root[data-ui="iron"] .ic-trait.is-off { color: var(--k-meta); }
+:root[data-ui="iron"] .ic-trait.is-off > .ik-sock { filter: brightness(.62) saturate(.4); }
+:root[data-ui="iron"] .ic-trait.is-off .ic-trait-does { color: var(--k-count); }
 :root[data-ui="iron"] .ic-trait-does b { color: var(--k-value); }
 :root[data-ui="iron"] .ic-bonus i { margin-right: calc(5 * var(--m-ap)); font: 500 var(--t-micro)/1 var(--f-ui); color: var(--k-meta); }
 :root[data-ui="iron"]:not(:lang(en)) .ic-bonus i { margin-right: calc(2 * var(--m-ap)); }

@@ -28,7 +28,6 @@ import { added, bonus, draw, fact, gem, nicheHtml, percent, span } from './iron-
 import { QUILL } from './iron-rename.js';
 import { bonusOf, combatFacts, milestones, partsOf, pieceNameIn, records, skillFacts, wornTraitLines, xpBonuses } from './iron-facts.js';
 
-const SHOWN_TRAITS = 5;
 const at = (level) => t('character.at_level', { level: whole(level) });
 
 export function overviewHtml() {
@@ -150,10 +149,13 @@ function skillsHtml(cs, book) {
 function traitsHtml(cs, book, glyphs) {
   const list = wornTraitLines(cs);
   if (!list.length) return IK.sec(t('character.sec_traits')) + '<p class="ic-mut">' + esc(t('character.no_traits')) + '</p>';
-  return IK.sec(t('character.sec_traits')) + list.slice(0, SHOWN_TRAITS).map((x, i) => {
-    const tip = book.add('trait:' + i, { name: x.name || x.from, sub: x.name ? x.from : '', tone: x.tone, lines: [x.text] })['data-ic-tip'];
+  return IK.sec(t('character.sec_traits')) + list.map((x, i) => {
+    const tip = book.add('trait:' + i, { name: x.name || x.from, sub: x.name ? x.from : '', tone: x.tone, lines: [x.text], rows: x.off ? [[t('details.signature'), t('details.signature_off')], [t('item.sig_limit'), t('item.sig_one')]] : [] })['data-ic-tip'];
+    /* a Signature that does not work: its name and that it is off, its rule under the pointer; it read as one more effect (a player, 2026-12-29) */
+    if (x.off) return '<div class="ic-trait is-off" data-ic-tip="' + tip + '"><span class="ik-sock v' + (i % 3) + gem(x.piece, x.item) + '"><span class="hw-ico">' + itemIconHtml(glyphs, x.piece || x.item) + '</span></span>'
+      + '<span><b>' + esc(x.from) + '</b><span class="ic-trait-does">' + esc(t('character.signature_off')) + '</span></span></div>';
     return '<div class="ic-trait" data-ic-tip="' + tip + '"><span class="ik-sock v' + (i % 3) + gem(x.piece, x.item) + '"><span class="hw-ico">' + itemIconHtml(glyphs, x.piece || x.item) + '</span></span>'
-      + '<span>' + (x.name ? '<b class="rr-trait-name" data-r="' + x.tone + '">' + esc(x.name) + '</b>' : '') + '<span class="ic-trait-does">' + lightWords(litNumbers(x.text), (id) => ' tabindex="0" data-ic-tip="' + book.add('kw:' + id, statusCard(id))['data-ic-tip'] + '"') + '</span></span></div>';
+      + '<span>' + '<b class="rr-trait-name" data-r="' + x.tone + '">' + esc(x.name || x.from) + '</b>' + '<span class="ic-trait-does">' + lightWords(litNumbers(x.text), (id) => ' tabindex="0" data-ic-tip="' + book.add('kw:' + id, statusCard(id))['data-ic-tip'] + '"') + '</span></span></div>';
   }).join('');
 }
 

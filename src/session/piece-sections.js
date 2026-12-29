@@ -64,7 +64,9 @@ function pieceOf(r) {
   if (!isObj(r) || typeof r.id !== 'string' || !ID.test(r.id) || typeof r.base !== 'string' || !NAME.test(r.base) || !(RARITIES.has(r.rarity) || r.rarity === 'mold')) return null;
   const traits = Array.isArray(r.traits) ? r.traits.filter((t) => isObj(t) && typeof t.id === 'string' && NAME.test(t.id) && Number.isInteger(t.rank) && t.rank >= 1)
     .map((t) => Object.freeze({ id: t.id, rank: t.rank })) : [];
-  const worn = isObj(r.worn) && Number.isInteger(r.worn.slot) && typeof r.worn.equip_slot === 'string' ? Object.freeze({ slot: r.worn.slot, equipSlot: r.worn.equip_slot }) : null;
+  const worn = isObj(r.worn) && Number.isInteger(r.worn.slot) && typeof r.worn.equip_slot === 'string' ? Object.freeze({ slot: r.worn.slot, equipSlot: r.worn.equip_slot,
+    /* a worn Signature: does it work, or does one put on before it (3632-signature-active.sql); absent on any other piece */
+    ...(typeof r.worn.active === 'boolean' ? { active: r.worn.active } : {}) }) : null;
   return Object.freeze({
     id: r.id, base: r.base, slot: typeof r.slot === 'string' ? r.slot : '', rarity: r.rarity, traits: Object.freeze(traits),
     signature: typeof r.signature === 'string' && NAME.test(r.signature) ? r.signature : null,

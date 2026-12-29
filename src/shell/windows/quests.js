@@ -20,14 +20,14 @@ import { sendClaim } from '../quest-card.js';
 import { itemIconHtml, itemNameFor } from '../widgets/bits.js';
 
 const NBSP = '\u00a0';
-const SC = { pending: false, msg: '', id: null };
+const sc = { pending: false, msg: '', id: null };
 const topLevel = (ctx) => Math.max(0, ...ctx.peers().map((cs) => (levelOf(cs) || { level: 0 }).level));
 
 function openRow(ctx, q) {
   const def = QUEST_BY_ID[q.id], pays = paysOf(q), ready = claimHere(q), waits = ready && inTownOnly(q, ctx.peers()), claim = ready && !waits;
   return '<li class="hq-row' + (q.done ? ' is-done' : '') + '">' + (pays.length ? itemIconHtml(ctx.glyphs, pays[0].item) : '') + '<span class="hq-what"><b>' + esc(t('quests.one_' + q.id + '_t')) + '</b><span>' + esc(t('quests.one_' + q.id + '_g')) + '</span><small>'
     + esc(pays.map((p) => (p.qty > 1 ? p.qty + NBSP : '') + itemNameFor(p.item, p.qty)).join(', ') + (waits ? '. ' + t('quests.in_town') : '')) + '</small></span>'
-    + (claim || (def.leads && !waits) ? '<button type="button" class="hh-tool" data-hs-act="' + (claim ? 'claim' : 'view') + '" data-quest="' + q.id + '"' + (SC.pending ? ' disabled' : '') + '>' + esc(t(claim ? 'quests.claim' : 'tasks.view')) + '</button>' : '') + '</li>';
+    + (claim || (def.leads && !waits) ? '<button type="button" class="hh-tool" data-hs-act="' + (claim ? 'claim' : 'view') + '" data-quest="' + q.id + '"' + (sc.pending ? ' disabled' : '') + '>' + esc(t(claim ? 'quests.claim' : 'tasks.view')) + '</button>' : '') + '</li>';
 }
 const nameRow = (q, end) => '<li class="hq-row is-name"><b>' + esc(t('quests.one_' + q.id + '_t')) + '</b><span>' + esc(end) + '</span></li>';
 const part = (word, body) => (body ? '<section><h3>' + esc(word) + '</h3><ul>' + body + '</ul></section>' : '');
@@ -48,13 +48,13 @@ renderQuests.patch = function patchQuests(body, ctx) {
   const box = body.querySelector('.hq-list');
   if (!box) return;
   markup(box, bodyHtml(ctx));
-  text(body.querySelector('.hh-intent-msg'), SC.msg);
+  text(body.querySelector('.hh-intent-msg'), sc.msg);
 };
 renderQuests.act = function actQuests(ctx, body, action, ev) {
   if (ev.type !== 'click' || (action !== 'claim' && action !== 'view')) return false;
   const b = ev.target.closest('[data-quest]'), id = b && b.getAttribute('data-quest');
-  if (!id || SC.pending) return true;
-  if (action === 'claim') sendClaim(ctx, SC, () => renderQuests.patch(body, ctx), id, b);
+  if (!id || sc.pending) return true;
+  if (action === 'claim') sendClaim(ctx, sc, () => renderQuests.patch(body, ctx), id, b);
   else { ctx.wm.close('quests'); showQuest(ctx, id); }
   return true;
 };

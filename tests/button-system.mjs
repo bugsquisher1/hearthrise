@@ -121,6 +121,8 @@ export const CONTROLS = Object.freeze({
   'cfa-ab': 'row', 'cfa-row': 'row',
   // the new Hunts window: a hero's card under the map, a supply in Preparation's table (2026-12-24)
   'hi-seat': 'row', 'hi-tower': 'row', 'hp-cell': 'row',
+  // the bare mark on a hero's portrait: a new ability or Talent Points to spend (hero-todo.js, 2026-12-30)
+  'hp-todo': 'head',
   // the Hunt Report's own facts that lead somewhere (report-back.js, 2026-12-29): a value pressed to open its window
   'rb-go': 'row',
   /* the Depth Guide of the new interface (depth-guide.js): its book's tabs */

@@ -212,7 +212,7 @@ export function createScreen(win, stage, o) {
     all[to].focus();
   });
   input.addEventListener('input', () => { name = input.value; says(''); ready(); pose(); });
-  /* a short window stands the nine weapons in one row without names (iron-door.css): the card says which is which */
+  /* a short window stands the ten weapons in one row without names (iron-door.css): the card says which is which */
   for (const b of body.querySelectorAll('[data-id-set]')) { const s = b.getAttribute('data-id-set'); stage.tip(b, () => IK.tip({ icon: itemIcon(STARTER_SETS[s][0]), name: t('early.way_' + s), sub: t('early.rc_' + (ROLE[s] || FIGHTERS[fighterOf(s)].role)) }, '<p class="id-says">' + esc(DOES(s)) + '</p>'), q('.id-weapons')); }
   paintWay();
   paintColors();

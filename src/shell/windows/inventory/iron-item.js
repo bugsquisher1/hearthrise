@@ -217,7 +217,10 @@ export function rowHtml(r, most, lines = 2) {
   while (room > least && linesOf(shown.map(said).concat(words)) > lines) shown = bothWays(main, --room, up);
   /* one number beside a Trait or an empty hand says the way they do not, or a Trade-off reads as two losses */
   const rises = r.levels > 0 || g.length > 0, falls = r.levels < 0 || l.length > 0 || r.freed || r.otherArm;
-  if (r.verdict === 'tradeoff' && shown.length === 1 && bits.length && !(rises && falls) && up(shown[0]) === rises) shown = [main.find((c) => up(c) !== rises)];
+  if (r.verdict === 'tradeoff' && shown.length === 1 && bits.length && !(rises && falls) && up(shown[0]) === rises) {
+    const other = main.find((c) => up(c) !== rises);   // none on armor of another role's weight that only gains
+    if (other) shown = [other];
+  }
   const nums = shown.map((c) => '<b class="' + tone(c.delta) + '">' + esc(said(c)) + '</b>');
   return nums.concat(bits).join('') || '<span>' + esc(t('details.no_change')) + '</span>';
 }

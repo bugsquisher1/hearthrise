@@ -366,6 +366,11 @@ async function pure(base) {
     for (const most of [2, 3]) if (!/is-gain/.test(rowHtml(r, most)) || !/is-loss/.test(rowHtml(r, most))) oneWay.push(id + ' at ' + most);
   }
   if (trades < 10 || oneWay.length) fails.push('SH-10 of ' + trades + ' Trade-offs ' + oneWay.length + ' rows name one way only: ' + oneWay.slice(0, 5).join(', '));
+  /* a Rare of another role's weight that only gains is a Trade-off with no loss to name: its row threw, and Item Details lost Equip, Sell and every other press (2026-12-30) */
+  const chaps = { id: 'p8', base: 'boarhide_pants', rarity: 'rare', traits: [{ id: 'goaded', rank: 2 }], il: 53 }, bare = V.heroFacts(dressed({ weapon: 'iron_sword' }));
+  const odd = { ...bare, bag: [{ id: 'banded_platelegs' }] }, gains = V.verdictFor(V.itemOf(chaps), odd);
+  let gained = ''; try { gained = [1, 2, 3].map((most) => rowHtml(gains, most)).join(' '); } catch (e) { gained = e.message; }
+  if (gains.verdict !== 'tradeoff' || !gains.offRole || gains.changes.some((c) => c.main && c.delta < 0) || !/is-gain/.test(gained)) fails.push('SH-10 a Rare of another weight that only gains reads ' + JSON.stringify([gains.verdict, gains.offRole, gains.changes, gained]));
   /* a rarity's item Levels stand in no attribute (played 2026-12-23: a Very Rare of the worn piece's own kind read "+2 Traits" and no other gain) */
   const body = { id: 'p9', base: 'banded_platebody', rarity: 'very_rare', traits: [], il: 0 }, rarer = V.verdictFor(V.itemOf(body), V.heroFacts(dressed({ weapon: 'iron_sword', body: 'banded_platebody' })));
   if (rarer.verdict !== 'upgrade' || !/<b class="is-gain">Item Level \+23<\/b>/.test(rowHtml(rarer, 3))) fails.push('SH-10 a Very Rare of the worn piece reads ' + JSON.stringify([rarer.verdict, rowHtml(rarer, 3)]));

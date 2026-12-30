@@ -7,6 +7,8 @@
    ════════════════════════════════════════════════════════════════════════ */
 
 :root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] { height: 552px; }
+/* a lesson over it takes about 90 px: with the height for it the window grows, or it fell back to the low window's narrow words (Tyler's screen 1911 x 936, 2026-12-30) */
+:root[data-ui="iron"] .hs-win[data-hs-win="configure-action"]:has(> .hs-win-coach:not(:empty)) { height: 648px; }
 :root[data-ui="iron"] .hs-shell .hs-win[data-hs-win="configure-action"] > .hs-win-body:not([hidden]) { display: flex; flex-direction: column; min-height: 0; margin-top: -12px; padding: 2px 12px 4px; overflow: hidden; }
 :root[data-ui="iron"] .hs-shell .hs-win > .is-page[data-hs-win="configure-action"]:not([hidden]) { display: flex; flex-direction: column; min-height: 0; margin-top: -12px; padding-top: 2px; padding-bottom: 4px; overflow: hidden; }
 :root[data-ui="iron"] .cfa-host { flex: 1; display: flex; flex-direction: column; min-height: 0; container: cfa / size; }
@@ -15,6 +17,7 @@
 /* on a low screen it stands in the frame's own band under the title, as in Hunts: in the page's room it left none for the list, and three conditions lay on
    the presses (player review 2026-12-23, T156) */
 @media (max-height: 899px) {
+:root[data-ui="iron"] .hs-win[data-hs-win="configure-action"]:has(> .hs-win-coach:not(:empty)) { height: 552px; }
 :root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] > .hs-win-coach:not(:empty) { position: relative; z-index: 4; margin: calc(-14 * var(--m-ap)) 0 0; pointer-events: none; }   /* over the head, whose box reaches down to here (T164) */
 :root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] > .hs-win-coach:has(> .hs-pointer:not(.is-line, .is-min)) { margin-top: calc(-7 * var(--m-ap)); }   /* a whole card stands clear of the ? and the X */
 :root[data-ui="iron"] .hs-shell .hs-win[data-hs-win="configure-action"] > .hs-win-coach:not(:empty) ~ .hs-win-body { padding-block: 0; }

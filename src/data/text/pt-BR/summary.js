@@ -240,7 +240,7 @@ export const SUMMARY = {
   rp_last_hunt: 'Última Caçada Aqui',
   rp_first: 'Primeiro Abate',
   rp_best_by: 'Recorde Pessoal ({name})',
-  rp_share: '{pct}% do Total do Grupo',
+  rp_share: '{pct}% do Grupo',
   rp_standing: 'Reputação: {side}',
   rp_spare_for: 'Vender Equipamento de Sobra por {total}',
   rp_next: 'Próximo Lacre',

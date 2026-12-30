@@ -194,13 +194,13 @@ function run(x) {
   ok('Q-25', !!wentHome && !wentHome.claim && wentHome.part === 'shut' && wentHome.text === QUESTS_TEXT.report_claim && wentHome.rings[0].includes('.rp-home') && at(Q(S, open('sewer')), { top: ['hunt-summary'], been: 'millrace_sewer' }) === null && at(Q(S, open('sewer', true)), { top: ['hunt-summary'], been: 'millrace_sewer', tips: false }) === null, 'the report of a finished step names no reward: ' + JSON.stringify(wentHome));
   ok('Q-25', x.shuts('talents') === 'talents' && x.shuts('task') === 'tally' && x.shuts('meal') === 'skills-trade' && x.shuts('gear') === 'shop' && x.shuts('again') === null && x.shuts('mine') === null, 'a Claim leaves its window open: ' + ids.map(x.shuts));
   ok('Q-25', at(Q(S, open('sewer', true)), { top: ['hunt-summary'], been: 'millrace_sewer', seal: true }) === null, 'the way home is ringed past a Seal still shut');
-  /* ...and his card, left up a while, is closed before the Claim: closing it opens the report with the first gear */
-  const beaten = hero({ level: 5, quests: Q([], open('mill_cellar', true)), hunt: { session_id: 'a', hunt_id: 'mill_cellar', ended: true } }), clock = Date.now;
-  try {
-    Date.now = () => clock() - 60000; noteBossCard(beaten, true); Date.now = clock;
-    const c = x.card({ character: beaten, peers: () => [beaten], doc: DOC, wm: { rows: () => SHELL_WINDOWS, openIds: () => [], isOpen: () => false } }, questsOf(beaten), { tips: true, followed: null, stand: (_, q) => q }, () => null);
-    ok('Q-25', !!c && !c.claim && c.text === QUESTS_TEXT.shut && c.rings[0].startsWith('.bc'), 'beside the card of a beaten boss the Claim is pressed first: ' + JSON.stringify(c));
-  } finally { Date.now = clock; noteBossCard(beaten, false); }
+  /* ...and beside a beaten boss's card, however long it stands, no Claim: its own View Report leads (Tyler 2026-12-30: "doesn't tell me what to do from here"). The Claim
+     then waits for the report the hunt's end opens, a few seconds and no longer: it flashed up first, and pressed, it left the report with nothing lit */
+  const beaten = (ago) => hero({ level: 5, quests: Q([], open('mill_cellar', true)), hunt: { session_id: 'a', hunt_id: 'mill_cellar', ended: true, session: { ended_at: new Date(Date.now() - ago).toISOString() } } });
+  const beside = (cs) => x.card({ character: cs, peers: () => [cs], doc: DOC, wm: { rows: () => SHELL_WINDOWS, openIds: () => [], isOpen: () => false } }, questsOf(cs), { tips: true, followed: null, stand: (_, q) => q }, () => null);
+  const old = beaten(60000);
+  noteBossCard(old, true); ok('Q-25', beside(old) === null, 'the Claim stands beside the card of a beaten boss: ' + JSON.stringify(beside(old))); noteBossCard(old, false);
+  ok('Q-25', beside(beaten(1500)) === null && (beside(old) || {}).claim === true, 'the Claim comes before the report, or never: ' + JSON.stringify([beside(beaten(1500)), beside(old)]));
   /* Q-26: the Shop holds back what a Claim gives this hero, never a weapon the player still picks one hero for; and its question keeps the ring */
   const owes = (pick) => owedOf(hero({ level: 16, quests: { claimed: [], open: [{ id: 'iron', done: true, gives: [{ slot: 0, item: 'iron_sword', qty: 1, ...pick }] }] } })).length;
   ok('Q-26', owes({}) === 1 && owes({ pick: true }) === 0, 'the Shop holds back four weapons for a quest that gives one');
@@ -347,6 +347,7 @@ if (process.argv.includes('--selftest')) {
   plants.push(['the ring stays on the icon of the open Tasks list', { ...real, card: (ctx, ...r) => { const c = questCard(ctx, ...r); return c && c.rings ? { ...c, rings: c.rings.filter((x) => !x.includes('data-step')).map((x) => x.replace('[aria-expanded="false"]', '')) } : c; } }, 'Q-27']);
   plants.push(['a busy hero in Work leads nowhere', { ...real, card: (ctx, ...r) => { const c = questCard(ctx, ...r); return c && c.rings ? { ...c, rings: c.rings.filter((q) => !q.includes('wk-cw')) } : c; } }, 'Q-29']);
   plants.push(['the ringed Depth Limit takes no press', { ...real, keeps: () => false }, 'Q-28']);
+  plants.push(['the Claim flashes up before the report', { ...real, card: (ctx, q, ...r) => questCard(ctx, q, ...r) || (q.open[0] && q.open[0].done && !ctx.wm.openIds().length ? { claim: true } : null) }, 'Q-25']);
   plants.push(['a Claim leaves its window open', { ...real, shuts: () => null }, 'Q-25'], ['the report of a finished step says nothing', { ...real, card: (ctx, ...r) => (ctx.wm.isOpen('hunt-summary') ? null : questCard(ctx, ...r)) }, 'Q-25']);
   let missed = 0;
   for (const [name, x, id] of plants) { const hit = run(x).some((b) => b.startsWith(id)); if (!hit) missed++; console.log((hit ? '✓ ' : '✗ ') + name + ' → ' + id); }

@@ -325,7 +325,7 @@ export const SUMMARY_TEXT = Object.freeze({
   rp_first: 'First Kill',
   rp_best_by: 'Personal Best ({name})',
   /* one hero's part of the party's damage, healing or damage taken */
-  rp_share: '{pct}% of Party Total',
+  rp_share: '{pct}% of Party',
   rp_standing: '{side} Standing',
   rp_spare_for: 'Sell Spare Gear for {total}',
   rp_next: 'Next Seal',

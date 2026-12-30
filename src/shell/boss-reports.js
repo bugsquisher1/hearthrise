@@ -122,13 +122,13 @@ export function createBossMoment({ host, open }) {
           if (!esc || e.defaultPrevented || !up || !el.isConnected || el.hidden || /^(INPUT|TEXTAREA)$/.test(e.target.tagName || '') || [...ctx.doc.querySelectorAll('.hs-win:not(.is-home):not(.is-leaving)')].some((w) => w.getClientRects().length)) return;
           e.preventDefault(); e.stopPropagation(); close(ctx);
         }, true); }
-      if (el.hidden || told !== up.boss) { told = up.boss; shown = 0; last = performance.now(); CARD.body.raiseCard(el); globalThis.dispatchEvent?.(new CustomEvent(SOUND_CUE, { detail: { find: 'victory' } })); }
+      if (el.hidden || told !== up.boss) { told = up.boss; shown = 0; last = performance.now(); el.hidden = false; el.classList.toggle('is-out', !up.over); CARD.body.raiseCard(el); globalThis.dispatchEvent?.(new CustomEvent(SOUND_CUE, { detail: { find: 'victory' } })); }
       el.hidden = false; noteBossCard(cs, true);
-      CARD.body.patchCard(el, ctx, up);
       /* the time it was looked at: a page in the background ticks no more than a second of it */
       const at = performance.now();
-      if (!up.over && !ctx.doc.hidden && !el.matches(':hover')) shown += Math.min(1000, at - last);
+      if (!up.over && !CARD.body.waitsFor(el) && !ctx.doc.hidden && !el.matches(':hover')) shown += Math.min(1000, at - last);
       last = at;
+      CARD.body.patchCard(el, ctx, up, Math.min(1, shown / STAYS_MS));
       if (shown >= STAYS_MS) close(ctx);
     },
   };

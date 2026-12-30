@@ -165,7 +165,10 @@ export const BOSSFIGHT_TEXT = Object.freeze({
   /* A BOSS'S FIRST FALL (src/shell/windows/boss-card.js) */
   vic_fell: 'Defeated',
   vic_drops: 'Drops',
-  vic_goes_on: 'The hunt continues until Stamina or supplies run out, or the party leaves.',
+  vic_goes_on: 'The hunt continues until stamina or supplies run out, or the party leaves.',
+  vic_report: 'View Report',
+  vic_off: 'Don\'t Show Again',
+  vic_off_tip: 'Stops showing this card and opening the Hunt Report after a boss win. Can be turned on again in Settings.',
   vic_claim: 'Claim Title',
   vic_wear: 'Equip Title',
   vic_worn: 'Equipped',

@@ -116,7 +116,7 @@ export const BENCH = {
   stop_ask: 'Parar de fazer {item}?',
   day_hero: 'Horas Disponíveis Hoje: {name}',
   resets_in: 'Reinicia em',
-  goes_to_storage: 'A produção vai para o Depósito',
+  goes_to_storage: 'A produção vai para o Depósito, comum a todos os heróis',
   trade_level: '{trade} {level}',
   tier_label: 'Estágio {tier} · {name}',
   tier_recipes: 'Receitas do Nível {from} ao {to}',

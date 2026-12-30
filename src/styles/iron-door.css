@@ -156,8 +156,11 @@
 /* English stands a sentence to a line; the longer languages run on, in the same three lines */
 :root[data-ui="iron"] .id-rule:is(:lang(pt), :lang(pl)) { font-size: var(--t-small); line-height: 18px; }
 :root[data-ui="iron"] .id-rule > p:is(:lang(pt), :lang(pl)) { display: inline; }
-:root[data-ui="iron"] .id-weapons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0 calc(2 * var(--m-ap)); margin: 0 0 calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .id-weapons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: start; gap: 0 calc(2 * var(--m-ap)); margin: 0 0 calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .id-weapon { padding: 0; border: 0; background: none; cursor: pointer; outline: none; text-align: center; font: 500 var(--t-micro)/1.1 var(--f-ui); color: var(--k-tab-n); }
+/* the squares of a row stand in line whatever their names need: "Spirit Blades", picked, took a second line and lifted its square (Tyler 2026-12-30) */
+:root[data-ui="iron"] .id-weapon > span { display: block; margin-inline: -6px; }
+:root[data-ui="iron"] .id-weapon:lang(en) > span { white-space: nowrap; }
 :root[data-ui="iron"] .id-weapons i { display: flex; align-items: center; justify-content: center; height: calc(21 * var(--m-ap)); margin: 0 0 1px; box-sizing: border-box; border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/well.png') 3 fill / calc(3 * var(--m-ap)) stretch; image-rendering: pixelated; }
 :root[data-ui="iron"] .id-weapons img { width: 32px; height: 32px; flex: none; image-rendering: pixelated; }
 :root[data-ui="iron"] .id-weapon:is(:hover, :focus-visible) { color: var(--k-btn-sel); }
@@ -184,6 +187,7 @@
 /* the Ranger's five pieces (both kinds of ammo) beside four abilities: 40 px sockets, or the last ability is cut off the window */
 :root[data-ui="iron"] .id-two:has(.ik-sock:nth-child(5)) .id-socks { gap: 0; }
 :root[data-ui="iron"] .id-two:has(.ik-sock:nth-child(5)) .ik-sock { width: 40px; height: 40px; background-size: 100% 100%; }
+:root[data-ui="iron"] .id-fill > .ik-sec[hidden] { display: none; }
 :root[data-ui="iron"] .id-colors { display: grid; gap: calc(2.5 * var(--m-ap)); }
 :root[data-ui="iron"] .id-colors > div { display: contents; }
 :root[data-ui="iron"] .id-colors:has([role]) { grid-template-columns: 1fr auto; column-gap: var(--m-ap); align-items: center; color: var(--k-label); }

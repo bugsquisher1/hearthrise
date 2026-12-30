@@ -105,6 +105,7 @@ export function createScreen(win, stage, o) {
   /* the colors this weapon's outfit wears, each part by its name */
   function paintColors() {
     const id = outfitFor(set), row = OUTFIT_ROWS[id], colors = swatchColors(id, startColors(id, picks));
+    q('.id-colors').previousElementSibling.toggleAttribute('hidden', !row.regions.length);   // a look with one coloring had the heading over nothing (2026-12-30)
     q('.id-colors').innerHTML = row.regions.map((g) => {
       const part = row.parts[g];
       let h = '<span>' + esc(part) + '</span><div role="radiogroup" aria-label="' + esc(t('entry.color_of', { part })) + '">';

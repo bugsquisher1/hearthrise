@@ -41,7 +41,7 @@ export const claimHere = (q) => q.done && (!QUEST_BY_ID[q.id].visit || seen.has(
     Does `q` wait for the way home of one of `heroes`? The server pays either way (3592-account-quests.sql); this is the lists' and the card's. */
 export const inTownOnly = (q, heroes) => QUEST_BY_ID[q.id].pays.some(([who]) => who !== 'lead') && heroes.some((cs) => { const h = huntOf(cs); return !!h && !h.ended; });
 const AT = Object.freeze({ sewer: 'millrace_sewer', ratking: 'millrace_sewer', thicket: 'meadowbrook_thicket', wickstead: 'wickstead', mosslight: 'mosslight_glade', maze: 'quickthorn_maze',
-  fish: 'fish_b0', mine: 'ore_b0', craft: 'honing_stone_b0', imbue: 'imbuement_life_leech_1' });
+  fish: 'fish_b0', mine: 'rune_stone_b0', craft: 'cut_stone_b0', imbue: 'imbuement_life_leech_1' });
 export function showQuest(ctx, id) {
   const { win, tab } = QUEST_BY_ID[id];
   followQuest(id);
@@ -78,7 +78,7 @@ export function questCoach(ctx, o) {
   readAgain(ctx);
   const quests = questsOf(ctx.character, ctx.peers());
   if (!body) { ask(); return quests.step === 1 ? usual() : null; }   // the first hunt's cards are the coach's own
-  return body.questCard(ctx, quests, { ...o, followed, seen }, usual);
+  return body.withFirstRare(ctx, body.withFinale(ctx, quests, body.questCard(ctx, quests, { ...o, followed, seen }, usual)));
 }
 
 export const questTitle = (id) => (body ? body.questTitle(id) : '');

@@ -16,6 +16,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, prop, cls, element } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
+import { sayMarked } from '../../render/coach-marks.js';
 import { moreHtml } from '../more.js';
 import { listWords, whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -92,7 +93,7 @@ export function patchRecruits(root, ctx) {
   const count = o ? o.slots.length : 0;
   /* the line above the press says why it is off until the first hero reaches the Level (say-why) */
   const start = !!x && !!firstPartyOf(x.cs);   // a new player's first screen (src/app/first-entry.js): its press starts the first hunt too
-  text(el.querySelector('.hw-recruits-lead'), start ? t('early.rc_first') : !o || o.ready ? '' : t('heroes.recruits_wait', { count, name, at: o.at }));
+  sayMarked(el.querySelector('.hw-recruits-lead'), start ? t('early.rc_first') : !o || o.ready ? '' : t('heroes.recruits_wait', { count, name, at: o.at }));
   /* ready: two rows, never a dot chain (iron play-test P1-4) */
   prop(el.querySelector('.hw-recruits-facts'), 'hidden', !(o && o.ready) || start);
   text(el.querySelector('[data-recruits="count"]'), o && o.ready ? whole(count) : '');

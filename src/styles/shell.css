@@ -168,6 +168,10 @@
   box-shadow: inset 4px 0 0 var(--gold), 0 6px 16px color-mix(in srgb, var(--world-shadow) 50%, transparent);
   font-size: var(--t-micro); line-height: 1.35; color: var(--ink-2); pointer-events: none;
 }
+/* a button's own name in a tip's words, and what a step won (src/render/coach-marks.js) */
+.hs-mark { font-style: normal; font-weight: 600; color: var(--k-gold, var(--m-gold, var(--gold))); }
+.hs-gain { font-style: normal; font-weight: 600; color: var(--k-gain, var(--m-leaf-5, var(--green))); }
+
 /* In a hunt the card hangs under the hunt top bar (hunt-topbar.js), inside that widget's own box. */
 .hs-widget > .hs-pointer { left: 0; width: min(260px, 100%); }
 /* NOTHING DOCKS WHERE THE HERO STANDS (hud-room.js dockCoach; audit 2026-11-15 F1, F13: under the centred hunt bar the card lay on the hero the

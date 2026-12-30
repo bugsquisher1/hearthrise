@@ -17,6 +17,7 @@
 :root[data-ui="iron"] .bc li > i { display: block; width: 24px; height: 24px; }
 :root[data-ui="iron"] .bc li > i > * { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; }
 :root[data-ui="iron"] .bc .bc-gear > li { flex-direction: column; justify-content: flex-start; width: 106px; text-align: center; font-weight: 700; }
+:root[data-ui="iron"] .bc .bc-gear > .is-rare > span { color: var(--rar-rare); }
 :root[data-ui="iron"] .bc .bc-gear small { font: 400 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .bc .bc-gear > li > i { display: grid; place-items: center; width: 66px; height: 66px; background: url('../../assets/ui/iron/kit/sock-0.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .bc .bc-gear > li > i > * { width: 48px; height: 48px; }

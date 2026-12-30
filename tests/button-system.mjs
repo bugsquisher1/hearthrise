@@ -49,6 +49,8 @@ const HOME = 'src/styles/shell.css';
 
 /* The presses that are not buttons in the audit's sense, each the one look of its kind. A class here is a decision. */
 export const CONTROLS = Object.freeze({
+  // Your First Rare (your-first-rare.js): a hero it could go to; Use When's two ways of a hit that can wait for a wind-up (action-iron/when.js): the picked plate
+  'yr-to': 'choice', 'cfa-way': 'choice',
   // the title band (window-head.js): the window's key, close, Back and ? are the frame's own steel squares
   'hs-close': 'head', 'hs-back': 'head', 'hs-help': 'head',
   // the new Chat (chat-iron.js, iron-chat.css): the bare marks in its head; the room its field speaks to is the picked choice, a setting a row with its switch

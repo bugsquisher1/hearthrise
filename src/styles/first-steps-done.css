@@ -1,0 +1,46 @@
+/* FIRST STEPS COMPLETE (src/shell/windows/first-steps-done.js): the end of the tutorial over the World, on the players' own red banner (boss-card.css): the ground and its boss
+   drawn, the hunt ahead as a line, then what was done, the orders given and what waits. ?ui=iron, on a computer and a phone. */
+:root[data-ui="iron"] .fsd { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; box-sizing: border-box; padding: 40px 12px 12px; container: fsd / size; background: color-mix(in srgb, var(--k-void) 68%, transparent);
+  color: var(--k-value); font: 400 var(--t-small)/1.35 var(--f-ui); }
+:root[data-ui="iron"] .fsd-pan { position: relative; box-sizing: border-box; width: 1122px; max-width: 100%; padding: 52px 20px 16px; background: var(--k-body); border: 2px solid var(--k-bronze-d); box-shadow: 0 0 0 2px var(--k-void), inset 0 0 0 2px var(--k-rule-dark); }
+:root[data-ui="iron"] .fsd h2 { position: absolute; top: -34px; left: 50%; transform: translateX(-50%); box-sizing: border-box; width: 576px; height: 75px; margin: 0; padding-top: 17px; image-rendering: pixelated;
+  background: url('../../assets/ui/iron/social/banners.png') 0 -75px / 1176px 1200px no-repeat; text-align: center; font: 700 var(--t-num)/1.1 var(--f-label); letter-spacing: .06em; color: var(--k-title); text-shadow: 0 2px 0 var(--k-void); white-space: nowrap; }
+:root[data-ui="iron"] .fsd-lead { margin: 0 0 12px; text-align: center; font-size: var(--t-body); }
+:root[data-ui="iron"] .fsd-stage:not([hidden]) { display: flex; justify-content: center; gap: 0; height: 224px; overflow: hidden; background: var(--k-void); box-shadow: 0 0 0 2px var(--k-void), 0 0 0 4px var(--k-rule-dark); }
+:root[data-ui="iron"] .fsd-stage > canvas { flex: none; align-self: flex-end; image-rendering: pixelated; }
+:root[data-ui="iron"] .fsd-line { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0 0 6px; padding: 12px 0 0; list-style: none; }
+:root[data-ui="iron"] .fsd-line > li { position: relative; padding: 24px 6px 0; text-align: center; }
+/* the road from this hunt to the hour it ends: lit as far as the party has come */
+:root[data-ui="iron"] .fsd-line > li::before { content: ''; position: absolute; top: 5px; left: -50%; width: 100%; height: 6px; background: var(--k-mk-shade-0); box-shadow: 0 0 0 2px var(--k-void); }
+:root[data-ui="iron"] .fsd-line > li:first-child::before { display: none; }
+:root[data-ui="iron"] .fsd-line > .is-on + .is-on::before { background: var(--k-ember-2); }
+:root[data-ui="iron"] .fsd-line > li::after { content: ''; position: absolute; top: 0; left: 50%; width: 12px; height: 12px; margin-left: -8px; transform: rotate(45deg); background: var(--k-void); border: 2px solid var(--k-bronze); }
+:root[data-ui="iron"] .fsd-line > .is-on::after { background: var(--k-ember-2); border-color: var(--k-title); }
+:root[data-ui="iron"] .fsd-line b { display: block; font: 700 var(--t-body)/1.25 var(--f-ui); color: var(--k-title); }
+:root[data-ui="iron"] .fsd-line span { font-size: var(--t-micro); color: var(--k-label); }
+:root[data-ui="iron"] .fsd-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.16fr); gap: 0 30px; }
+:root[data-ui="iron"] .fsd-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; padding: 3px 0; color: var(--k-label); }
+:root[data-ui="iron"] .fsd-row > b { font-weight: 700; text-align: right; color: var(--k-value); font-variant-numeric: lining-nums; }
+:root[data-ui="iron"] .fsd-row > .is-gain { color: var(--k-gain); }
+:root[data-ui="iron"] .fsd-row > .is-loss { color: var(--k-loss); }
+:root[data-ui="iron"] .fsd-prize { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 0 12px; margin-top: 6px; }
+:root[data-ui="iron"] .fsd-prize > i { grid-row: 1 / 3; display: grid; place-items: center; width: 48px; height: 48px; background: url('../../assets/ui/iron/kit/sock-0.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .fsd-prize > i > * { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
+:root[data-ui="iron"] .fsd-prize.is-rare > i { box-shadow: 0 0 0 2px var(--rar-rare); }
+:root[data-ui="iron"] .fsd-prize[data-id="rare"] > i > * { filter: brightness(0); opacity: .75; }   /* what it is, is still to be seen */
+:root[data-ui="iron"] .fsd-prize > b { align-self: end; font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-title); }
+:root[data-ui="iron"] .fsd-prize.is-rare > b { color: var(--rar-rare); }
+:root[data-ui="iron"] .fsd-prize > span { font-size: var(--t-micro); line-height: 1.25; color: var(--k-label); }
+:root[data-ui="iron"] .fsd-pan > footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 20px; margin-top: 12px; padding-top: 10px; box-shadow: inset 0 1px 0 var(--k-rule-dark); }
+:root[data-ui="iron"] .fsd .hs-quest-pays { flex: 1 0 100%; justify-content: center; gap: 4px 22px; margin: 0; padding: 0; border: 0; }
+:root[data-ui="iron"] .fsd .hs-quest-pays > i { flex-basis: auto; }
+:root[data-ui="iron"] .fsd footer > p { margin: 0; color: var(--k-loss); }
+:root[data-ui="iron"] .fsd footer > p:empty { display: none; }
+:root[data-ui="iron"] .fsd footer > .is-primary { min-width: 220px; }
+/* a laptop's height: the picture gives way first */
+@container fsd (max-height: 660px) {
+  :root[data-ui="iron"] .fsd-stage:not([hidden]) { height: 112px; width: fit-content; margin-inline: auto; }   /* the same pictures at half their size, whole: never a hero cut at the neck */
+  :root[data-ui="iron"] .fsd-stage > canvas { zoom: .5; }
+  :root[data-ui="iron"] .fsd-lead { margin-bottom: 8px; }
+  :root[data-ui="iron"] .fsd-prize > i { width: 40px; height: 40px; }
+}

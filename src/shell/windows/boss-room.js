@@ -79,7 +79,7 @@ function creatureFrames(doc, art, id) {
 export const lookOf = (h) => (h.cs ? { sprite: heroSprite(h.cs), dye: heroDye(h.cs) } : { sprite: outfitSprite(h.look && h.look.outfit, h.look && h.look.role, h.look && h.look.weapon), dye: (h.look && h.look.dye) || null });
 
 /* a hero's idle frames facing the boss, in its own colors */
-async function heroFrames(doc, look) {
+export async function heroFrames(doc, look) {
   const [head, body, legs, feet] = String(look.dye || '').split('.').map(Number), colors = look.dye ? lookColors(look.sprite, { head, body, legs, feet }) : null;
   const [art, masks] = await Promise.all([outfitArt(doc, VERSION, [look.sprite]), colors ? outfitMasks(doc, VERSION, [look.sprite]).catch(() => null) : null]);
   const row = art.sets.map((s) => s.manifest.sprites[look.sprite]).find(Boolean), dirs = row && row.anims.idle.dirs, n = dirs ? (dirs.e || dirs.s).length : 0, dyes = dyesOf(colors, doc), out = [];

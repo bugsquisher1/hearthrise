@@ -164,7 +164,7 @@ export const BOSSFIGHT_TEXT = Object.freeze({
 
   /* THE FIRST RARE on the Rat King's card (src/shell/windows/first-rare.js) */
   fr_head: 'Rare Drop',
-  fr_trait: 'A Trait is a bonus ordinary gear lacks. It applies while the item is equipped.',
+  fr_trait: 'Rare equipment has a special bonus called a Trait. It works for as long as the item is equipped.',
   fr_equip: 'Equip on {name}',
   fr_coming: '{name} equips it within a minute.',
 

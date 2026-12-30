@@ -46,7 +46,7 @@ import { holdCopy } from './copy.js';
 import { factsHtml, runeTip, runesHtml } from './facts.js';
 import { keyOf, patchList, seePick, shownRows, tabsHtml } from './list.js';
 import { freeFor, groupsHtml, priorityHtml, readStrip } from './strip.js';
-import { condTip, metricOf, noteName, whenHtml, within } from './when.js';
+import { condTip, metricOf, momentOf, noteName, whenHtml, within } from './when.js';
 
 /* the niche, art px (iron-action.css .cfa-wall draws it at x2) */
 const WALL = Object.freeze({ w: 166, h: 36 });
@@ -292,6 +292,11 @@ export function actAction(host, ctx, v, lastTab, action, ev, hit, repaint) {
     return true;
   }
   if (x === 'move') { moveSlot(cs, s.open, Number(hit.getAttribute('data-to')) - s.open, repaint); return true; }
+  if (x === 'way') {
+    const two = momentOf(d.action, d.conditions), to = hit.getAttribute('data-way') === 'ready' ? [] : two && !d.conditions.length ? two.conds : d.conditions;
+    if (two) { d.conditions = to; keepInHost(cs); v.focus = hit.getAttribute('data-focus'); repaint(); }
+    return true;
+  }
   if (x === 'every') { v.all = !v.all; v.seen = null; repaint(); return true; }
   if (x !== 'rune' && x !== 'store' && x !== 'leave') return undefined;
   if (hit.getAttribute('aria-disabled') !== 'true') {

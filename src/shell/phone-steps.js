@@ -9,7 +9,7 @@ import { groundsSeenOf } from '../session/hunt-sections.js';
 import { partyMembershipOf } from '../session/party-sections.js';
 import { t } from '../render/player-text.js';
 import { gotoKey, targetOf } from './goto.js';
-import { otherSlot, talentsCard } from './step-cards.js';
+import { FOLLOW_TREE, otherSlot, talentsCard } from './step-cards.js';
 
 /* ON A PHONE A SHEET HIDES THE TIP FOR THE NEXT STEP (played on one, 2026-12-25): after the recruits joined the Heroes sheet said nothing, and the Gnawler's
    report offered The Sewer past the Talents. A new party's next step stands beside the sheet the last one left open, its ring on the
@@ -17,7 +17,7 @@ import { otherSlot, talentsCard } from './step-cards.js';
 const FIRST_STEPS = new Set(['talent_point', 'cook_first', 'sewer_task', 'roast_wait', 'first_roast', 'go_below']), LEFT_OPEN = ['hunt-summary', 'characters', 'talents', 'skills-trade', 'tally'];
 /* the later trips' lessons (./coach-trips.js): beside whatever sheet is open too, the first ground behind the party */
 const TRIPS = new Set(['cook_first', 'sewer_task', 'roast_wait', 'first_roast']);
-const FOLLOW = ['[data-hs-act="tl-auto-on"]', '[data-pop="auto"][aria-expanded="false"]'].map((q) => '[data-hs-win="talents"] ' + q);
+const FOLLOW = [...FOLLOW_TREE, '[data-hs-win="talents"] [data-pop="auto"][aria-expanded="false"]'];
 export function phoneCard(ctx, c) {
   /* a phone's bar is set in Configure Action, which covers the World and any card on it; it opens on the tab the last pick was on */
   if (c && ctx.wm && otherSlot(ctx, c)) return otherSlot(ctx, c);

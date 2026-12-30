@@ -9,8 +9,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { spentHearth, spentRoad } from '../../../core/roads.js';
 import { resetPrice } from '../../../core/wage.js';
-import { FIRST_ROAD, ROAD_RULES } from '../../../data/roads.js';
-import { ROAD_SAYS } from '../../../data/road-says.js';
+import { ROAD_RULES } from '../../../data/roads.js';
 import { TALENT_RESET } from '../../../data/talent-reset.js';
 import '../../../data/text/late/roads.js';
 import { t } from '../../../render/player-text.js';
@@ -19,7 +18,7 @@ import { premiumOf } from '../../../session/hunt-sections.js';
 import { goldOf } from '../../../session/item-sections.js';
 import { buildOf, newLeft, spentAll, useQuote } from '../../../session/talent-sections.js';
 import { costWords, pressOf, vowSays } from './panel.js';
-import { bigIn, deepRoads, mainRoad, neededLevel, roadOf, roadsOpen, roadsOf, weaponName, WEAPONS } from './reading.js';
+import { bigIn, deepRoads, endOf, mainRoad, neededLevel, roadOf, roadsOpen, roadsOf, skillOf, weaponName, WEAPONS } from './reading.js';
 
 const FREE_TO = TALENT_RESET.freeUntilLevel;
 const row = (label, value, o = {}) => ({ p: 'row', label, value: String(value), ...o });
@@ -63,14 +62,15 @@ function autoPop(v, sc) {
   const hand = v.tl.hand, b = buildOf(v.tl, hand), deep = deepRoads(b), back = v.tl.refunded > 0 && v.tl.asks, pick = followed(v, sc);
   const shut = (id) => deep.length > 0 && !deep.includes(id) && (deep.length > 1 || v.now < ROAD_RULES.secondRoadLevel);
   const list = roadsOf(hand).map((r) => ({ p: 'choice', act: 'tl-follow', attrs: { 'data-road': r.id }, icon: ['road', r.id], name: r.n, small: r.focus, on: r.id === pick, off: shut(r.id), value: shut(r.id) ? t('roads.requires_reset') : '',
-    facts: [[t('roads.strength'), ROAD_SAYS[r.id].plus, 'gain'], [t('roads.tradeoff'), ROAD_SAYS[r.id].minus, 'loss'], ...(bigIn(r) ? [[t('roads.big_move'), bigIn(r), 'big']] : [])] }));
-  return { title: t(back ? 'roads.refunded' : 'roads.auto'), across: true,
-    acts: [btn(t(v.tl.asks ? 'roads.by_hand' : v.tl.auto ? 'roads.turn_off' : 'roads.cancel'), v.tl.asks || v.tl.auto ? 'tl-auto-off' : 'tl-pop', { attrs: v.tl.asks || v.tl.auto ? {} : { 'data-pop': '' }, off: v.busy }), btn(t('roads.follow_road'), 'tl-auto-on', { primary: true, off: v.busy })],
+    nums: endOf(r), ult: { id: skillOf(r.id).id, name: bigIn(r), text: t('roads.ult_' + r.id) } }));
+  return { title: t(back ? 'roads.refunded' : followed(v, {}) ? 'roads.auto' : 'roads.choose_tree'), across: true,
+    acts: [btn(t(v.tl.asks ? 'roads.by_hand' : v.tl.auto ? 'roads.turn_off' : 'roads.cancel'), v.tl.asks || v.tl.auto ? 'tl-auto-off' : 'tl-pop', { attrs: v.tl.asks || v.tl.auto ? {} : { 'data-pop': '' }, off: v.busy }), btn(t('roads.follow_road'), 'tl-auto-on', { primary: !!pick, off: v.busy || !pick })],
     parts: /** @type {any[]} */ (back ? [row(t('roads.trees'), t('roads.points_n', { count: v.tl.points.road })), row(t('roads.hearth'), t('roads.points_n', { count: v.tl.points.hearth })), row(t('roads.reset_cost'), t('roads.free')), { p: 'gap' }] : [])
-      .concat({ p: 'sec', text: t('roads.follow') }, { p: 'list', across: true, rows: list }) };   // side by side: one under the other, the third lay out of sight on a small laptop (the third party audit, 2026-12-27)
+      .concat({ p: 'sec', text: t('roads.when_complete') }, { p: 'list', across: true, rows: list }) };   // side by side: one under the other, the third lay out of sight on a small laptop (the third party audit, 2026-12-27)
 }
-/** The Road picked in the Auto-Allocate panel: the one pressed, the one followed, the furthest walked, else the weapon's first. */
-export const followed = (v, sc) => { const b = buildOf(v.tl, v.tl.hand), r = roadOf(sc.follow); return r && r.weapon === v.tl.hand ? r.id : b.follow || mainRoad(b) || FIRST_ROAD[v.tl.hand]; };
+/** The Road picked in the Auto-Allocate panel: the one pressed, the one followed, else the furthest walked. A hero that never chose has none: the choice
+    is the player's own, with the three compared first (Tyler, 2026-12-30). */
+export const followed = (v, sc) => { const b = buildOf(v.tl, v.tl.hand), r = roadOf(sc.follow); return r && r.weapon === v.tl.hand ? r.id : b.follow || mainRoad(b); };
 
 /** A saved build with what it costs to wear: { b, quote, needs, active, why ('level' | 'hunt' | 'gold' | null) }. */
 export function savedRow(v, b) {

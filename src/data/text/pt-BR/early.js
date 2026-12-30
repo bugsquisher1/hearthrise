@@ -135,6 +135,7 @@ export const EARLY = {
   wb_town: 'Voltar à Cidade',
   rb_since: 'Desde a Última Visita',
   rb_next: 'Próximas Metas',
+  rb_abilities: 'Habilidades Disponíveis',
   rb_rares: 'Raros Encontrados',
   rb_cost: 'Custo dos Suprimentos {gold}',
   rb_level: 'Nível {level}',

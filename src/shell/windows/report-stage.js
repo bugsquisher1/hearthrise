@@ -371,7 +371,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   rows(el.querySelector('.rr-heroes'), heroes, { key: (o) => String(o.slot),
     build: (o) => element(ctx.doc, '<li' + act + ' data-slot="' + o.slot + '"><b></b><canvas width="' + FIGURE[2] + '" height="' + FIGURE[3] + '" aria-hidden="true"></canvas></li>'),
     patch: (li, o) => { cls(li, 'is-sel', on(o)); cls(li, 'is-fallen', deathsOf(o, cards.get(o.slot)).length > 0); text(li.querySelector('b'), nameOf(o)); drawHero(li.querySelector('canvas'), o, ctx.doc); } });
-  cls(el, 'is-short', heroesSmall(ctx.doc.defaultView.innerHeight, comparing && !!cur && heroes.length > 1 && (cur.live ? 'hunt' : 'town')));
+  cls(el, 'is-short', heroesSmall(ctx.doc.defaultView.innerHeight, !!cur && account.length > 1 && (inked || el.classList.contains('is-put')) && (cur.live ? 'hunt' : 'town')));   // every find pressed, and one put away: no square moves under the hand
   drawLedge(el.querySelector('.rr-ledge'), heroes.length, heroes.findIndex(on), Math.floor(clock(ctx.doc) / 420));
   const tall = comparing ? Math.max(0, ...heroes.map((o) => pastTwo(wornName(wornFor(o, p, verdicts.get(o.slot)))))) : 0;
   cls(el.querySelector('.rr-facts'), 'is-tall', tall > 0);

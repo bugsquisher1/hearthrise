@@ -450,6 +450,8 @@
 :root[data-ui="iron"] .rr.is-short .rr-ledge { display: none; }
 :root[data-ui="iron"] .rr.is-short > .rr-row, :root[data-ui="iron"] .rr.is-short .is-inked ~ .rr-row, :root[data-ui="iron"] .rr.is-short .rr-sheet:not(.is-inked) ~ .rr-row { --rr-line: 0px; --rr-figs: calc(31.75 * var(--m-ap)); }
 :root[data-ui="iron"] .rr.is-short.is-put { min-height: calc(197.75 * var(--m-ap)); }
+/* over 700 px the left column is the taller one once a Rare is on: the stage keeps its height from the first press, so no square moves (early-iron EI-23) */
+@media (min-height: 701px) { :root[data-ui="iron"] .rr.is-short, :root[data-ui="iron"] .rr.is-short.is-put { min-height: calc(222 * var(--m-ap)); } }
 
 /* ── Welcome Back (../shell/return-report.js): the heroes this hunt does not name, then the full card ── */
 :root[data-ui="iron"] .rp-rest { list-style: none; margin: 0; padding: 0; }

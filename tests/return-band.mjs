@@ -26,7 +26,7 @@ const HOUR = 3600000, SID = '5d1c0f2e-0000-4000-8000-000000000001', NOW = 176070
 const line = (slot, facts = {}, over = {}) => ({ slot, kind: 'away', session: SID, at: NOW - HOUR, ...over, facts: { gone: HOUR, xp: 1000, lvFrom: 17, lvTo: 18, looted: 500, paid: 120, kills: 40, ...facts } });
 
 async function pure(base = ROOT) {
-  const fails = [], { sinceOf, levelGoal, placeLine, rewardGoal } = await import(pathToFileURL(join(base, 'src/shell/windows/report-back.js')).href);
+  const fails = [], { sinceOf, levelGoal, placeLine, rewardGoal, abilityGoal } = await import(pathToFileURL(join(base, 'src/shell/windows/report-back.js')).href);
   const is = (id, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) fails.push(id + ' reads ' + JSON.stringify(got) + ', not ' + JSON.stringify(want)); };
   const two = [line(0), line(1, { xp: 1200, kills: 43, lvFrom: 18 })], of = (lines, ms = 11 * HOUR) => sinceOf({ lines, ms });
   is('RB-1 two heroes', of(two), { xp: 2200, levels: 1, coins: 1000, paid: 240, kills: 43 });
@@ -52,7 +52,12 @@ async function pure(base = ROOT) {
   is('RB-7 two rewards', (rewardGoal(withQuests(['iron', true], ['fish', true])) || [])[2], '2 Rewards Ready');
   is('RB-7 none', rewardGoal(withQuests(['fish', false])), null);
   const back = readFileSync(join(base, 'src/shell/windows/report-back.js'), 'utf8'), foot = readFileSync(join(base, 'src/shell/windows/report-foot.js'), 'utf8');
-  is('RB-7 on the report', /next = \[goal [^\n]*\n\s*rewardGoal\(cs\), /.test(back), true);
+  is('RB-7 on the report', /next = \[goal [^\n]*\n\s*rewardGoal\(cs\), bar, /.test(back), true);
+  /* RB-9: abilities the hero has and uses in no slot stand among the goals, and an empty board gives them its place */
+  const slots = (held) => held.map((id) => ({ action: { type: 'ability', id }, enabled: true, conditions: [] })), BARS = (held) => ({ preset: 0, role: 'mage', discipline: 'destruction', slots: slots(held) });
+  const caster = (...held) => ({ slot: 0, status: 'open', record: { residue: {} }, read: (k) => (k === 'hunt_settings' ? BARS(held) : k === 'skills' ? { magic: { xp: 1, level: 16 } } : null) });
+  is('RB-9 two waiting', (abilityGoal(caster('arcane_barrier', 'fireball')) || []).slice(0, 3), ['bar', 'Available Abilities', '2']);
+  is('RB-9 none waiting', abilityGoal(caster('arcane_barrier', 'fireball', 'frost_lance', 'living_flame')), null);
   /* RB-8: the way on, said a moment later, never moves Return to Town and Hunt Again from under the pointer: it stands left of both */
   is('RB-8 the foot\'s order', foot.indexOf('again.before(goOn)') > 0 && foot.indexOf('again.before(goOn)') < foot.indexOf('again.before(make(gearPress())'), true);
   const { heroesSmall } = await import(pathToFileURL(join(base, 'src/shell/windows/report-stage.js')).href);
@@ -116,7 +121,8 @@ const MUTANTS = [
   ['RB-3 a hero with no rate counts as due now', BACK, 'list.every((x) => x.ms !== null)', 'true'],
   ['RB-5 the label waits for a Level nobody gives it', BACK, "t('early.nu_ground', { level: n.level })", "t('early.nu_ground')"],
   ['RB-7 the rewards are said with none to claim', BACK, "return count ? ['quests'", "return true ? ['quests'"],
-  ['RB-7 the goals leave the rewards out', BACK, '        rewardGoal(cs), way', '        way'],
+  ['RB-7 the goals leave the rewards out', BACK, '        rewardGoal(cs), bar, way', '        bar, way'],
+  ['RB-9 abilities in use count as waiting', BACK, 'set.slots, set.discipline', '[], set.discipline'],
   ['RB-8 the way on pushes Return to Town along', 'src/shell/windows/report-foot.js', 'again.before(goOn)', 'again.after(goOn)'],
   ['RB-6 a hunt has the room of the town', 'src/shell/windows/report-stage.js', 'OPEN_SHORT_PX[under] || SHORT_PX', 'SHORT_PX'],
   ['RB-4 every Rare of the hunt is counted', BACK, 'p.foundBy === a.slot && p.atMs > a.at', 'p.foundBy === a.slot'],
@@ -124,5 +130,5 @@ const MUTANTS = [
   ['RB-4 the band is never painted', 'src/shell/windows/report-side.js', "patchBack(q('.rp-back'), ctx, { ret, cur, cards, heroes, first, way });", ''],
   ['RB-4 a long language runs out of the window', 'src/styles/report.css', '.rp-back dl { display: flex; flex-wrap: wrap;', '.rp-back dl { display: flex; width: max-content;'],
 ];
-const g = { guard: 'tests/return-band.mjs', green: 'a return says what came in since the last visit and what is next, in three languages and on every size', pure: () => pure(), checks, mutants: MUTANTS, companion: {}, judges: { 'RB-1': (over) => planted(over, pure), 'RB-2': (over) => planted(over, pure), 'RB-3': (over) => planted(over, pure), 'RB-5': (over) => planted(over, pure), 'RB-6': (over) => planted(over, pure), 'RB-7': (over) => planted(over, pure), 'RB-8': (over) => planted(over, pure) } };
+const g = { guard: 'tests/return-band.mjs', green: 'a return says what came in since the last visit and what is next, in three languages and on every size', pure: () => pure(), checks, mutants: MUTANTS, companion: {}, judges: { 'RB-1': (over) => planted(over, pure), 'RB-2': (over) => planted(over, pure), 'RB-3': (over) => planted(over, pure), 'RB-5': (over) => planted(over, pure), 'RB-6': (over) => planted(over, pure), 'RB-7': (over) => planted(over, pure), 'RB-8': (over) => planted(over, pure), 'RB-9': (over) => planted(over, pure) } };
 (process.argv.includes('--mutate') ? mutate(g) : plain(g)).then((code) => process.exit(code));

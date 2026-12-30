@@ -223,7 +223,7 @@ async function checks(overrides) {
       if (sent(s, 'hr_boss_call').length) fails.push('BW-2 the first press charged');
       if (!await shown(page, '.hw-call-warn')) fails.push('BW-2 no warning');
       const warned = await txt(page, '.hw-call-warn') || '';
-      if (!/Ends if anyone dies/.test(warned) || !/50% HP: summons adds that target non-tanks/.test(warned) || !/25% HP: hits even harder/.test(warned)) fails.push('BW-2 the warning reads ' + JSON.stringify(warned));
+      if (!/Ends when the party retreats/.test(warned) || !/50% HP: summons adds that target non-tanks/.test(warned) || !/25% HP: hits even harder/.test(warned)) fails.push('BW-2 the warning reads ' + JSON.stringify(warned));
       if (/no XP, coin or drops|3 times today|calls left/i.test(warned)) fails.push('BW-2 the warning still reads the one-fight rules: ' + JSON.stringify(warned));
       /* a party's leader reads no lone line: the room holds the party */
       /* the lone line's words are BW-1's ("Recommended: 2+ players" since the labels sweep). Its element holds no words at all for a party, shown or not. */
@@ -233,7 +233,7 @@ async function checks(overrides) {
       if (!range || range.min !== '1' || range.max !== String(TOP) || range.value !== '1' || !range.shown) fails.push('BW-2 the slider reads ' + JSON.stringify(range) + ', want 1 to the server\'s ' + TOP);
       const one = await facts(page);
       const wantOne = { count: 'Fights: 1', 'f-stamina': 'Stamina: 2m a fight', 'f-cost': 'Cost: 50 gp a fight, win or lose', 'f-limit': 'Time limit: 10m a fight', 'f-pay': 'Drops on a win. No XP or coin.',
-        'f-total': 'Total: 2.5m of stamina, 57 gp', 'f-covers': 'Affordable now: 12 fights', 'f-ends': 'Ends on a death, or when stamina runs out' };
+        'f-total': 'Total: 2.5m of stamina, 57 gp', 'f-covers': 'Affordable now: 12 fights', 'f-ends': 'Ends when the party retreats or stamina runs out' };
       if (JSON.stringify(one) !== JSON.stringify(wantOne)) fails.push('BW-2 at one fight the warning reads ' + JSON.stringify(one));
       /* moved to 5, not released: it answers as it moves, and the total is the SERVER'S entry for 5 (10.5 min and 257 gp, not 5 x 2 min and 5 x 50 gp) */
       await slide(page, 5);
@@ -598,7 +598,7 @@ const MUTANTS = [
   { name: 'wins: the quote drops its wins', file: 'src/session/boss-quote.js', from: 'danger: dangerOf(q.danger), wins: winsOf(q.wins),', to: 'danger: dangerOf(q.danger), wins: null,', want: /BW-11/ },
   /* BW-10 (QA audit 2026-11-18 N3): the confirm opens in view (press-ack.js askToView, the one rule for a question a press opened) */
   { name: 'the confirm opens below the page\'s fold', file: 'src/shell/press-ack.js', from: 'was.add(c); askToView(c);', to: 'was.add(c);', want: /BW-10 the confirm opened out of view/ },
-  { name: 'the first press charges', file: 'src/shell/windows/boss-call-pane.js', from: "if (action === 'call-warn' || (action === 'call-now' && !goes)) { warnFirst(ctx, sc, repaint, room, sc.party); return true; }", to: "if (action === 'call-warn') { run(() => callOut(ctx.account, cs, sc.call.id, 1, sc.quote.price), '', () => ''); return true; }", want: /BW-2/ },
+  { name: 'the first press charges', file: 'src/shell/windows/boss-call-pane.js', from: "if (action === 'call-warn' || (action === 'call-now' && !goes)) { sc.warned = true; repaint(); return true; }", to: "if (action === 'call-warn') { run(() => callOut(ctx.account, cs, sc.call.id, 1, sc.quote.price), '', () => ''); return true; }", want: /BW-2/ },
   { name: 'the press sends the data\'s fee, not the server\'s', file: 'src/shell/windows/boss-call-pane.js', from: 'run((told) => callOut(ctx.account, cs, call.id, n, quote.price, told),', to: 'run((told) => callOut(ctx.account, cs, call.id, n, call.fight.fee, told),', want: /BW-3/ },
   /* THE SLIDER (Tyler 2026-11-14): the count it picked is what is sent, its top is the server's, it answers as it moves, and no number beside it is made here */
   { name: 'the press sends one fight whatever the slider says', file: 'src/shell/windows/boss-call-pane.js', from: 'run((told) => callOut(ctx.account, cs, call.id, n, quote.price, told),', to: 'run((told) => callOut(ctx.account, cs, call.id, 1, quote.price, told),', want: /BW-2/ },
@@ -627,7 +627,7 @@ const MUTANTS = [
   { name: 'a series cut short reads as a hunt that ran out of stamina', file: 'src/hunt-view/summary-model.js', from: "if (forfeit !== true && hunt && Object.hasOwn(short, reason) && (roomOfHunt(hunt) || {}).kind === 'call') return short[reason];", to: '', want: /BW-8/ },
   { name: 'a hall\'s end reads a series\' words', file: 'src/hunt-view/summary-model.js', from: "(roomOfHunt(hunt) || {}).kind === 'call') return short[reason];", to: 'roomOfHunt(hunt)) return short[reason];', want: /BW-8/ },
   { name: 'the press is on with no quote', file: 'src/shell/windows/boss-call-pane.js', from: 'open: !!q && q.available && !v.now && !v.pending && !(gate && !gate.ok) };', to: 'open: !v.now && !v.pending && !(gate && !gate.ok) };', want: /BW-1|BW-4/ },
-  { name: 'a moved price is not read back', file: 'src/shell/windows/boss-call-pane.js', from: '.then((r) => { sc.out = false; if (r && r.quote) sc.quote = r.quote; else sc.at = 0; repaint(); });', to: '.then(() => { sc.out = false; repaint(); });', want: /BW-3/ },
+  { name: 'a moved price is not read back', file: 'src/shell/windows/boss-call-pane.js', from: '.then((r) => { if (r && r.quote) sc.quote = r.quote; else sc.at = 0; repaint(); });', to: '.then(() => { repaint(); });', want: /BW-3/ },
   { name: 'every repaint asks again', file: 'src/shell/windows/boss-call-pane.js', from: 'if (!sc.asking && (!v.now || at.shown) && now - sc.at > QUOTE_STANDS_MS) {', to: 'if (!sc.asking && (!v.now || at.shown) && (!sc.quote || now - sc.at > QUOTE_STANDS_MS)) {', want: /BW-4/ },
   { name: 'a won fight gets a losing line', file: 'src/hunt-view/boss-loss.js', from: '|| !LOST.includes(o.reason)) return null;', to: ') return null;', want: /BW-6/ },
   { name: 'the line reads the wrong phase', file: 'src/hunt-view/boss-loss.js', from: "return bossPm <= ph.enragePm ? 'enrage' : bossPm <= ph.addsPm ? 'adds' : 'first';", to: "return bossPm <= ph.addsPm ? 'adds' : 'first';", want: /BW-6/ },

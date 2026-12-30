@@ -67,7 +67,6 @@ export const DEPTH_TEXT = Object.freeze({
   /* WHAT A DEATH ON BOLD COSTS */
   pen_head: 'Death Penalty',
   pen_sub: 'Each hero who dies past Depth {n}',
-  pen_sub_room: 'Each hero who dies on Bold',
   up_to: 'Up to {n}',
   up_to_pct: 'Up to {pct}%',
   pen_xp: 'Share of Total XP',

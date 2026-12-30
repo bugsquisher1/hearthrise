@@ -139,7 +139,7 @@ export const STALL = {
   prem_beta: 'Ativo Durante o Beta',
   prem_off: 'Inativo',
   bless_what: 'Reduz em {pct} a perda de XP e de progresso de habilidade ao morrer. Consumida ao morrer.',
-  bless_bold: 'Heróis só podem morrer além da Profundidade 25 e em lutas contra chefes no Ousado.',
+  bless_past: 'Heróis só podem morrer além da Profundidade 25.',
   blessed: 'Com Bênção',
   bless: 'Abençoar — {price}',
   bless_free: 'Abençoar — Grátis',

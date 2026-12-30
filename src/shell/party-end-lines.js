@@ -69,7 +69,7 @@ export function allUnder(heroes, hunt) {
 /** Notice `n` as `heroes` read it, `name` their names: the alert's line and the desktop's (desk-news.js); '' for a kind this client does not know. A hero a leader's
     Start left in town after its death (`stayed`, 2130-party-start-rules.sql) reads that it stays and that its own Join is the way in, in the lines the Start and the refusal use. Pure. */
 export const noticeLine = (n, name, heroes) => n.kind === 'stayed' ? t(heroes.length > 1 ? 'hunts.stay_town_many' : 'hunts.stay_town', { names: name }) + '. ' + (n.hunt && roomOfHunt(n.hunt) ? t('hunts.stay_room', { names: name }) : refusalWords('bold_own') + '.')
-  : noticeWords(n, { name, ground: n.hunt ? huntName(n.hunt) : null, room: n.hunt ? roomOfHunt(n.hunt) : null, under: allUnder(heroes, n.hunt), many: heroes.length > 1 });
+  : noticeWords(n, { name, ground: n.hunt ? huntName(n.hunt) : null, under: allUnder(heroes, n.hunt), many: heroes.length > 1 });
 
 /** ONE JOIN, ONE LINE (friends flow 2026-12-13: two heroes stepped out for a friend read two lines): for a `room` notice of hero `cs`, the own
     heroes seated with it that hold the same notice (the friend who joined), named in slot order, the party's fold key, and `go`: the slot of

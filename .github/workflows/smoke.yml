@@ -2337,7 +2337,7 @@ jobs:
           node tests/boss-card.mjs
           node tools/mutant-gate.mjs node tests/boss-card.mjs --mutate
       # tests/boss-iron.mjs
-      - name: Call Out and Boss Hall under the new interface - fit at three sizes, one Risk at a time, the server's own numbers, a question before a risky fight
+      - name: Call Out and Boss Hall under the new interface - fit at three sizes, one press at a time, the server's own numbers, a question before a risky fight
         if: ${{ !cancelled() }}
         run: |
           node tests/boss-iron.mjs

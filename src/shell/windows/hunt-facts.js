@@ -88,8 +88,7 @@ export function penaltyOf(v) {
 
 /* the strip: what a death takes, a cell each; the Blessings cell opens the Shop's Blessings (walkthrough 2026-12-22 #8: "1/4" and nothing to press) */
 const PENALTY = Object.freeze([['xp', 'depth.pen_xp'], ['skill', 'depth.pen_skill'], ['depths', 'depth.pen_depths'], ['blessed', 'hunts.f_blessings']]);
-/** The strip's cells. `room`: a boss's room (./boss-iron.js), where a death takes no Depth. */
-export const penaltyHtml = (room = false) => '<div class="hf-pen' + (room ? ' is-room' : '') + '" tabindex="0" hidden>' + PENALTY.filter(([k]) => !room || k !== 'depths').map(([k, words]) => (k === 'blessed' ? '<button type="button" class="hf-pen-go" data-hs-act="hunt-bless"' : '<div')
+export const penaltyHtml = () => '<div class="hf-pen" tabindex="0" hidden>' + PENALTY.map(([k, words]) => (k === 'blessed' ? '<button type="button" class="hf-pen-go" data-hs-act="hunt-bless"' : '<div')
   + ' data-k="' + k + '"><b></b><span>' + esc(t(words)) + '</span></' + (k === 'blessed' ? 'button>' : 'div>')).join('') + '</div>';
 
 /** THE DEPTH LIMIT, in the page's fixed foot on every tab: three plates, each with what a kill at that Depth pays and whether a hero can die, and the row for
@@ -167,23 +166,23 @@ export function limitTip(n, det) {
     + (can ? lines(low) + lossRows(det) : lines(l)) + tipRow(t('depth.death_risk'), limitSays(n)));
 }
 
-/** What a death takes with the Blessings held, a tooltip row each, for the page `det`; in a boss's `room` with no Depth lost and no way back. */
-export function lossRows(det, room = false) {
-  const v = FACTS.get(det), skip = ['hunts.f_next_blessing', ...(room ? ['depth.loss_depth', 'depth.hero_returns', 'depth.limit_after'] : [])];
-  return v ? groundFacts({ ...v, risk: 'bold' }).death.slice(1).filter((x) => !skip.includes(x[0])).map((x) => tipRow(t(x[0]), x[1])).join('') : '';
+/** What a death takes with the Blessings held, a tooltip row each, for the page `det`. */
+function lossRows(det) {
+  const v = FACTS.get(det);
+  return v ? groundFacts({ ...v, risk: 'bold' }).death.slice(1).filter((x) => x[0] !== 'hunts.f_next_blessing').map((x) => tipRow(t(x[0]), x[1])).join('') : '';
 }
 /* the strip's tooltip: each loss in the hero's own numbers, the next Blessing's price, and the rule */
-function penaltyTip(det, room) {
+function penaltyTip(det) {
   const v = FACTS.get(det), next = v && v.nextBlessing > 0 ? tipRow(t('hunts.f_next_blessing'), gold(v.nextBlessing)) : '';
-  return v ? tipCard(t('depth.pen_head'), t(room ? 'depth.pen_sub_room' : 'depth.pen_sub', { n: SAFE_DEPTH }), lossRows(det, room) + next + tipLine(t('depth.pen_rule', { hours: dec(DEATH_HOURS) }))) : '';
+  return v ? tipCard(t('depth.pen_head'), t('depth.pen_sub', { n: SAFE_DEPTH }), lossRows(det) + next + tipLine(t('depth.pen_rule', { hours: dec(DEATH_HOURS) }))) : '';
 }
 
 /** The strip `box` on the page `det`: there while a hero can die (`on`). */
-export function patchPenalty(det, box, on) {
+function patchPenalty(det, box, on) {
   const v = FACTS.get(det);
   prop(box, 'hidden', !on || !v);
   if (!v) return;
-  if (!PENNED.has(box)) { PENNED.add(box); hover(box, () => penaltyTip(det, box.classList.contains('is-room'))); }
+  if (!PENNED.has(box)) { PENNED.add(box); hover(box, () => penaltyTip(det)); }
   if (!on) return;
   const p = penaltyOf(v), pct = (n) => t('depth.up_to_pct', { pct: dec(n) });
   const say = { xp: pct(p.xp), skill: pct(p.skill), depths: t('depth.up_to', { n: p.depths }), blessed: p.of > 1 ? t('hunts.f_of', { n: p.blessed, of: p.of }) : t(p.blessed ? 'hunts.f_blessing_on' : 'hunts.f_none') };

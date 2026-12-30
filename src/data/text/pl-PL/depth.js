@@ -58,7 +58,6 @@ export const DEPTH = Object.freeze({
   risk_none: 'Brak',
   pen_head: 'Kara za śmierć',
   pen_sub: 'Każdy bohater, który zginie poniżej Głębi {n}',
-  pen_sub_room: 'Każdy bohater, który zginie na Śmiałym',
   up_to: 'Do {n}',
   up_to_pct: 'Do {pct}%',
   pen_xp: 'Część łącznego XP',

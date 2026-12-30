@@ -119,8 +119,7 @@ async function checks(overrides) {
             alone: q('.hw-hall-note-alone') && !q('.hw-hall-note-alone').hidden ? q('.hw-hall-note-alone').textContent : null, a: q('.hw-hall-note-a').textContent, b: q('.hw-hall-note-b').textContent,
             go: q('[data-hs-act="hall-go"]').textContent, loot: Array.from(det.querySelectorAll('.hw-hall-loot li'), (li) => li.textContent).join('|'),
             lootNote: q('.hw-hall-note-loot').hidden ? null : q('.hw-hall-note-loot').textContent,
-            tableHead: q('.hw-hall-table').hidden ? null : q('.hw-hall-table summary').textContent, table: Array.from(det.querySelectorAll('.hw-hall-drops li'), (li) => li.textContent),
-            riskLabel: q('.hw-risk-l') ? q('.hw-risk-l').textContent : null, riskGroup: q('.hw-room-risk [role="group"]') ? q('.hw-room-risk [role="group"]').getAttribute('aria-label') : null });
+            tableHead: q('.hw-hall-table').hidden ? null : q('.hw-hall-table summary').textContent, table: Array.from(det.querySelectorAll('.hw-hall-drops li'), (li) => li.textContent), retreat: q('.hw-hall-retreat').textContent, picks: det.querySelectorAll('[data-risk]').length });
           return { det, ctx, vv, read, h };
         };
         const leader = { id: 'p', isLeader: true, seats: [{ seat: 0 }, { seat: 1 }] }, member = { id: 'p', isLeader: false, seats: [{ seat: 0 }, { seat: 1 }] };
@@ -318,9 +317,8 @@ async function checks(overrides) {
     const ktank = r.krellTable.tank;
     if (ktank.length !== 20 || !/first win 31\.3%$/.test(ktank[0]) || !/first win 0%$/.test(ktank[7]) || !/first win 0%$/.test(ktank[5]) || /first win/.test(ktank[18]) || !/: 3%$/.test(ktank[18])
       || r.krellTable.tankLater.join('|') !== r.krellTable.plain.join('|') || r.krellTable.page.tank.table.join('|') !== ktank.join('|')) fails.push('BH-8 a Level 100 tank\'s first-win table reads ' + JSON.stringify(ktank));
-    /* BH-9 (lane/ff-round3, pass H: Krell's Hold showed two rows both called Risk, the hall's first, and Bold pressed there left the ground on Steady):
-       the hall's pick is named the hall's, never the ground's bare Risk under Enter */
-    if (pn.one.riskLabel !== 'Hall Risk' || pn.one.riskGroup !== 'Hall Risk') fails.push('BH-9 the hall\'s Risk pick is named ' + JSON.stringify([pn.one.riskLabel, pn.one.riskGroup]));
+    /* BH-9 (Tyler 2026-12-30, 3691-boss-no-risk.sql): the hall says where the party retreats and has no Risk to pick */
+    if (pn.one.retreat !== 'Retreat: Below 25% Health (Tank 17%)' || pn.one.picks) fails.push('BH-9 the hall reads ' + JSON.stringify([pn.one.retreat, pn.one.picks]));
     const kp = r.krellTable.page;
     if (kp.ahead.tableHead !== 'Loot table: 20 pieces, one roll a day' || kp.ahead.table.join('|') !== r.krellTable.first.join('|')) fails.push('BH-7 Krell\'s page, the first win ahead, lists ' + JSON.stringify([kp.ahead.tableHead, kp.ahead.table]));
     if (kp.behind.tableHead !== 'Loot table: 20 pieces, one roll a day' || kp.behind.table.join('|') !== r.krellTable.plain.join('|')) fails.push('BH-7 Krell\'s page, the first win behind, lists ' + JSON.stringify([kp.behind.tableHead, kp.behind.table]));
@@ -346,7 +344,7 @@ const MUTANTS = [
   { name: 'a fallen named add still shows', file: 'src/shell/widgets/boss-bar.js', from: 'if (pm !== null && pm > 0) return { name: row.name, pm, row };', to: 'if (pm !== null) return { name: row.name, pm, row };', want: /BH-4/ },
   { name: 'the press is on with no key', file: 'src/shell/windows/boss-hall-pane.js', from: 'open: (keys > 0 || !!seatKey) && !v.now && !v.pending && !member };', to: 'open: !v.now && !v.pending && !member };', want: /BH-1/ },
   { name: 'a member may press', file: 'src/shell/windows/boss-hall-pane.js', from: 'member = !!v.party && !v.party.isLeader, st = ', to: 'member = false, st = ', want: /BH-1/ },
-  { name: 'the first press opens the hall', file: 'src/shell/windows/boss-hall-pane.js', from: "if (action === 'hall-warn') { warnFirst(ctx, sc, repaint, room, sc.party); return true; }", to: "if (action === 'hall-warn') { run(() => openHall(ctx.account, cs, sc.hall.id), '', () => ''); return true; }", want: /BH-2/ },
+  { name: 'the first press opens the hall', file: 'src/shell/windows/boss-hall-pane.js', from: "if (action === 'hall-warn') { sc.warned = true; repaint(); return true; }", to: "if (action === 'hall-warn') { run(() => openHall(ctx.account, cs, sc.hall.id), '', () => ''); return true; }", want: /BH-2/ },
   { name: 'a bar buying Salted Shrimp is never told at the hall door', file: 'src/shell/windows/boss-hall-pane.js', from: 'return said(cs, weakFoodOf(settingsOf(cs), groundFloor(v.hunt, heroVitalsOf(cs).level)))', to: 'return []', want: /BH-1/ },
   { name: 'the hall names a slot the ground\'s line already named (139 audit B2)', file: 'src/shell/windows/boss-hall-pane.js', from: 'hallFloor(hall, lv.level)), ground)', to: 'hallFloor(hall, lv.level)), null)', want: /BH-1/ },
   { name: 'the hall\'s floor speaks under its band (139 audit B2)', file: 'src/shell/windows/boss-hall-pane.js', from: 'weakFoodOf(settingsOf(p), hallFloor(hall, lv.level))', to: 'weakFoodOf(settingsOf(p), hall.storeFloor)', want: /BH-1/ },
@@ -375,7 +373,7 @@ const MUTANTS = [
   { name: 'the table shows the first win\'s numbers as every day\'s', file: 'src/shell/windows/boss-hall-pane.js', from: 'const every = prizeSlices(rowsOf, false), sure', to: 'const every = prizeSlices(rowsOf, true), sure', want: /BH-7/ },
   /* BH-8 (lane/ff-round3): the first win's numbers are the hero's own fit */
   { name: 'the first win\'s table ignores the hero\'s way', file: 'src/shell/windows/boss-hall-pane.js', from: 'prizeSlices(rowsOf, true, first && hero ? prizeFitOf(rowsOf, hero) : null)', to: 'prizeSlices(rowsOf, true)', want: /BH-8/ },
-  { name: 'the hall\'s Risk pick reads as the ground\'s (pass H)', file: 'src/shell/windows/boss-hall-pane.js', from: 'data-hs-act="hall-warn"></button>\', t(\'hunts.hall_risk\'))', to: 'data-hs-act="hall-warn"></button>\')', want: /BH-9/ },
+  { name: 'the hall does not say where the party retreats', file: 'src/shell/windows/boss-hall-pane.js', from: "hw-hall-retreat\">' + retreatLine() + '</p>", to: "hw-hall-retreat\"></p>", want: /BH-9/ },
   { name: 'the page hands the table no hero', file: 'src/shell/windows/boss-hall-pane.js', from: 'const table = prizeLines(hall, !!st && st.first, { equipment: equipmentOf(cs), level: Number.isInteger(lv) ? lv : null });', to: 'const table = prizeLines(hall, !!st && st.first);', want: /BH-8|BH-7/ },
   { name: 'nobody is told the key is still used with no loot to take', file: 'src/shell/windows/boss-hall-pane.js', from: 'const none = !!st && st.left === 0;', to: 'const none = false;', want: /BH-6/ },
   { name: 'the player-count line is back', file: 'src/shell/windows/boss-hall-pane.js', from: '<p class="hw-confirm-note hw-hall-note-a"></p>', to: '<p class="hw-confirm-note hw-hall-note-alone">Recommended: 4 players</p><p class="hw-confirm-note hw-hall-note-a"></p>', want: /BH-2/ },

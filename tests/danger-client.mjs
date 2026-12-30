@@ -19,6 +19,7 @@
 //        another account's seat hunts; the press sends one Leave per own hero out and reads them home (newcomer audit 2026-12-11 #3)
 //   DC-18 a full party's next start is the server's: the page reads where everyone last hunted together and the Depth they start at, and a
 //        hero alone, a hunt under way and a section with no party keep the hero's own last Depth (1995-full-party-start.sql)
+//   DC-19 no line names Careful, Steady or Bold in any language, and no screen has one to pick (Tyler 2026-12-30)
 //   DC-9 the server's Depth Limit is the plate pressed, none for a limit between them or before the section comes; each plate says what it means for the heroes
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-2, step "Danger client - Risk pick and depth on the band"):
@@ -30,11 +31,10 @@
 //  THE DANGER SCALE'S CLIENT HALF (1056-danger-scale.sql): the Risk pick is one intent, the depth reads
 //  "Depth N of 20" on the ground's band and never the raw step.
 // ════════════════════════════════════════════════════════════════════════
-import { dangerOf, parseDanger, depthOf, depthsOn, recordsOf, onScale, STANCE_IDS } from '../src/session/danger-sections.js';
+import { dangerOf, parseDanger, depthOf, depthsOn, recordsOf, onScale } from '../src/session/danger-sections.js';
 import { setDepthLimit } from '../src/session/danger-intents.js';
 import { depthMark } from '../src/shell/widgets/hunt-topbar.js';
 import { DANGER, DANGER_GROUNDS, DEPTHS, DEEP, DEPTH_LIMIT, SAFE_DEPTH } from '../src/data/danger.js';
-import { REFUSAL_WORDS } from '../src/data/refusal-words.js';
 import { HUNTS_TEXT } from '../src/data/text/hunts.js';
 import { HUD_TEXT } from '../src/data/text/hud.js';
 import { t } from '../src/render/player-text.js';
@@ -89,7 +89,19 @@ check('DC-5', depthMark(csOf({ risk: 'steady', held: {}, playing: null }), M) ==
 // DC-6
 const words = Object.entries(HUNTS_TEXT).filter(([k]) => /^(stance_|depth_|head_stance|limit_|past_depth)/.test(k)).concat([['hud.depth_now', HUD_TEXT.depth_now]]);
 check('DC-6', words.length >= 10 && words.every(([, v]) => typeof v === 'string' && !/[;—]/.test(v)), 'the Depth text is plain');
-check('DC-6', typeof REFUSAL_WORDS.bad_risk === 'string' && STANCE_IDS.every((id) => typeof HUNTS_TEXT['stance_' + id] === 'string'), 'bad_risk and each Risk of a boss fight have words');
+/* NO RISK ANYWHERE (Tyler 2026-12-30, of boss fights: "get rid of that too"): no line a player can read names a Risk, in any language, and no screen draws one to pick.
+   "Steady" by itself is an earring's perk and a status; Roads talents are named Steady Aim and so on. */
+{
+  const { readdirSync } = await import('node:fs'), { TEXT } = await import('../src/data/text/text-table.js'), out = [], under = (d) => readdirSync(new URL(d, import.meta.url), { recursive: true }).map(String).filter((f) => f.endsWith('.js'));
+  const said = { en: /\b(Careful|Bold)\b|\b(on|On) Steady\b/, 'pt-BR': /Cautelos|\bOusad|Risco d[oa] (chefe|sala)/, 'pl-PL': /Ostrożne\b|Śmiałe\b|Ryzyko (w sali|z bossem)/ };
+  const walk = (v, lang, at) => { if (typeof v === 'string') { if (said.en.test(at.split('/').pop()) || said[lang].test(v)) out.push(lang + ' ' + at + ': ' + v.slice(0, 80)); } else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, lang, at + '/' + k); };
+  walk(TEXT, 'en', 'text');
+  for (const f of ['boss-calls', 'boss-halls', 'whats-new', 'how-to-play', 'refusal-words', 'hunt-tutorial', 'tutorial-pages', 'town-criers', 'quests']) walk({ ...await import('../src/data/' + f + '.js') }, 'en', f);
+  for (const lang of ['pt-BR', 'pl-PL']) walk((await import('../src/data/text/' + lang + '/pack.js')).PACK, lang, 'pack');
+  check('DC-19', out.length === 0, 'a line names a Risk: ' + out.slice(0, 6).join(' | '));
+  const picks = ['app', 'hunt-view', 'render', 'session', 'shell', 'social'].flatMap((d) => under('../src/' + d).filter((f) => /data-risk=|room-risk|hr_hunt_room_risk_set|roomRisk/.test(readFileSync(new URL('../src/' + d + '/' + f, import.meta.url), 'utf8'))).map((f) => d + '/' + f));
+  check('DC-19', picks.length === 0, 'a screen still draws or sends a Risk: ' + picks.join(', '));
+}
 
 // DC-7 (R7 art pass 2026-11-22, played on the local world: Careful, Steady and Bold were drawn on Muster's page and pressing one did
 // nothing, the Hunts window routed only Go as and the plan's press to the pane)
@@ -176,7 +188,7 @@ check('DC-18', DEPTH_LIMIT.start === 25 && DEPTH_LIMIT.max === 500 && limitStep(
 check('DC-18', [['180', 180], [' 42 ', 42], ['500', 500], ['501', 500], ['9999', 500], ['3', 20], ['', null], ['4x', null], ['-30', null], ['2.5', null]].every(([v, want]) => limitTyped(v) === want), 'a typed number is the nearest Depth Limit there is, and no number is none');
 
 // DC-11 (Tyler's label rule, 11-14, re-said 11-22): the pick's lines are short labels, never sentences or colon-joined clauses
-const pickLines = ['stance_next', 'stance_leader', 'stance_reading', 'depth_new'].map((k) => HUNTS_TEXT[k]);
+const pickLines = ['stance_leader', 'stance_reading', 'depth_new'].map((k) => HUNTS_TEXT[k]);
 check('DC-11', pickLines.every((s) => typeof s === 'string' && !/[.!?]\s|[.;:—–]$|:\s[a-z]/.test(s)), 'the pick\'s lines read ' + JSON.stringify(pickLines));
 
 // DC-13 (QA pass 6): a hunt under way on another limit than the plan's: the plates and the note say both, the depth is the hunt's now

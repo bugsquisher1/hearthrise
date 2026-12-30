@@ -59,7 +59,7 @@ function blessPan(ctx, st, sc) {
   }).join('');
   /* the free Level stands only while it is a price somebody here pays; a hero alone has its own press and no "all" */
   const sum = total(want), free = b && b.freeUntil && want.some((w) => !costOf(w)) ? b.freeUntil : null, alone = heroes.length < 2;
-  const pan = title(t('stall.room_bless')) + (cut === null ? '' : desc(t('stall.bless_what', { pct: Math.round(cut) + '%' }))) + desc(t('stall.bless_bold')) + rows + (free ? IK.row(t('stall.price'), t('stall.free_until', { level: free })) : '');
+  const pan = title(t('stall.room_bless')) + (cut === null ? '' : desc(t('stall.bless_what', { pct: Math.round(cut) + '%' }))) + desc(t('stall.bless_past')) + rows + (free ? IK.row(t('stall.price'), t('stall.free_until', { level: free })) : '');
   const foot = saidHtml(sc.msg) + (sum ? (alone ? '' : IK.row(t('stall.total_cost'), gold(sum), { tone: 'gold' })) + restRow(st, sum) : '')
     + (alone ? '' : '<div class="sp-acts">' + IK.btn(!want.length ? t('stall.bless_all_on') : sum ? t('stall.bless_rest', { price: gold(sum) }) : t('stall.bless_rest_free'), { act: 'bless-all', primary: want.length > 0, off: sc.pending || !want.length || !canPay(st, sum), cls: 'is-wide' }) + '</div>');
   return { pan, foot };

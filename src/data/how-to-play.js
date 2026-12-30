@@ -143,7 +143,7 @@ export const HELP_NOTES = Object.freeze([
   note('heroes', 'Several heroes',
     'You start with one hero.\n' + RECRUITS.count + ' more join before the first hunt.\nAll ' + (RECRUITS.count + 1) + ' heroes play at once.\nYour own heroes join your party right away.'),
   note('death', 'Death',
-    'On a hunting ground, heroes can die only past Depth ' + SAFE_DEPTH + '. In a boss fight, they can die only on Bold.\nWhen a hero dies, that hero returns to town. After ' + FALLEN.backS / 60 + ' minutes, that hero returns to the hunt. In a party, the others hunt on.\nYou lose ' + Math.round(DEATH_XP_LOSS * 100) + '% of your Level XP, at most ' + DEATH_HOURS + ' hours of progress, and that can drop you a Level.\nA Blessing cuts that loss. Get one in the Shop, under Services. It\'s free below Level ' + BLESSING.freeUntilLevel + '.'),
+    'Heroes can die only past Depth ' + SAFE_DEPTH + '. In a boss fight, the party retreats before a hero dies.\nA fallen hero returns to town and rejoins the hunt after ' + FALLEN.backS / 60 + ' minutes. In a party, the others hunt on.\nThe hero loses ' + Math.round(DEATH_XP_LOSS * 100) + '% of Level XP, at most ' + DEATH_HOURS + ' hours of progress, and can drop a Level.\nA Blessing cuts that loss. Get one in the Shop, under Services. It\'s free below Level ' + BLESSING.freeUntilLevel + '.'),
 ]);
 
 /** Every problem with the tables, as strings. Empty = valid. */

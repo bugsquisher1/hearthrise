@@ -34,5 +34,8 @@ ok(off <= -3, 'CN-4 a lesson\'s ring in a window stands on its control (' + off 
 /* CN-5 one choice at a time: the talent beside the first Talent Tree choice, with a Learn Rank of its own, steps back until it is made */
 const road = readFileSync(new URL('../src/styles/iron-talents.css', import.meta.url), 'utf8').split('\n').find((l) => /\[data-pop="auto"\] \.itl-three\) \.itl-side \{/.test(l));
 ok(!!road && Number((/opacity: ([\d.]+)/.exec(road) || [])[1]) < .5, 'CN-5 the talent beside the first Talent Tree choice steps back');
+/* CN-6 the Hunt Report's quest card, with a reward on it, keeps clear of the window's title: a line of words alone may stand higher (played 2026-12-30) */
+const rep = readFileSync(new URL('../src/styles/report.css', import.meta.url), 'utf8').split('\n'), up = (q) => Number((/margin: calc\((-\d+) \* var\(--m-ap\)\)/.exec(rep.find((l) => l.includes('> .hs-win-coach:has(> .hs-pointer' + q)) || '') || [])[1]);
+ok(up(' > .hs-quest-pays)') > up('.is-line) { position'), 'CN-6 the report\'s quest card clears its title (' + up(' > .hs-quest-pays)') + ' against ' + up('.is-line) { position') + ')');
 
 process.exit(bad ? 1 : 0);

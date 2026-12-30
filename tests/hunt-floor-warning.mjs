@@ -217,6 +217,7 @@ async function run(base) {
   ok('G5', LC.coachGround(king) === 'millrace_sewer' && LC.coachGround(pickRisk) === 'mosslight_glade' && opens(king) === 'bellstone_cut' && opens(pickRisk) === 'bellstone_cut' && LC.sentGround(back) === 'exit', 'under the Rat King\'s tip and the Risk\'s Hunts opens on ' + [opens(king), opens(pickRisk)].join());
   ok('G5', !ways(king).some((q) => q.includes('.hw-hunt-enter:not(')) && ways(king)[0].endsWith('.bf-go:not([disabled])') && ways(king).some((q) => q.includes('[data-tab="boss"]')) && ways(king).some((q) => q.endsWith('.hw-hunt[data-hunt="millrace_sewer"]')), 'the Rat King\'s tip rings ' + ways(king).join(' | '));
   ok('G5', ways(pickRisk)[0] === '[data-hs-win="hunts"] .hw-hunt-enter:not([disabled])', 'the Risk\'s tip rings ' + ways(pickRisk)[0]);
+  { const w = ways(back), stop = w.findIndex((q) => q.includes('stop-jobs')); ok('G5', stop === 1 && w[0].includes('.hw-hunt-enter:not(') && stop < w.findIndex((q) => q.endsWith('.hw-hunt[data-hunt="exit"]')), 'a hero at a job shuts Start Hunt, and the ring stands on ' + w.join(' | ')); }
   /* G6: the list's two tags, on the advice and the ground whose gear beats it. */
   /* the lines below are the BASE world's advice (the literal anchor); a ground pack (src/data/grounds) is read without, so a new
      ground above the top can't turn "nothing above" red outside its lane (lane/b-ground-pack phase 2) */
@@ -714,6 +715,7 @@ const MUTANTS = [
   ['Hunts opens on a last ground the company has outgrown (G5, QA pass 15)', 'src/shell/hunt-list.js', 'r.hunt === hunt && !(at !== null && Number.isInteger(r.endsAt) && at >= r.endsAt))', 'r.hunt === hunt)'],
   ['a Level minutes away shuts the ground the coach names (G5, beta audit 2026-12-18)', 'src/shell/hunt-list.js', 'open(coach, level) : null', 'open(coach) : null'],
   ['the Rat King\'s tip opens Hunts on The Sewer (G5, 2026-12-26)', 'src/shell/launcher-coach.js', '(card.ring.boss || card.ring.any) ? null', 'false ? null'],
+  ['a hero at a job shuts Start Hunt and nothing is rung (G5, 2026-12-30)', 'src/shell/launcher-coach.js', "[data-hs-act=\"stop-jobs\"]:not([disabled])'].concat(line)", "[data-hs-act=\"stop-none\"]:not([disabled])'].concat(line)"],
   ['the Rat King\'s tip rings Start Hunt (G5, 2026-12-26)', 'src/shell/launcher-coach.js', 'if (g.boss) return', 'if (false) return'],
   ['a leader with no party yet is sent to the lowest ground (G8, 2026-12-26)', 'src/data/hunt-tutorial.js', 'Number(b.id === f.advised) - Number(a.id === f.advised) || a', '(f.inParty ? Number(b.id === f.advised) - Number(a.id === f.advised) : 0) || a'],
   ['Hunts opens on another ground than the coach names (G5, beta audit 2026-12-18)', 'src/shell/hunt-list.js', '  if (named) return named;\n', ''],

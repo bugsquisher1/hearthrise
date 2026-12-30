@@ -311,6 +311,9 @@ async function pure(base) {
     if (await none.go(120000)) fails.push('TW-23 a hero with no tally section was read again');
   }
 
+  /* TW-23 (played 2026-12-30 at 1280x720): only the lesson's own Take lets the page move, so the task it took and its reward stay in sight */
+  if (!/sc\.hold = el\.hasAttribute\('data-coach-ring'\) \? null : holdNext\(el\);/.test(readFileSync(join(base, 'src/shell/windows/tally.js'), 'utf8'))) fails.push('TW-23 the lesson\'s Take holds the board under the pointer and hides the task it took');
+
   { // TW-24 (2026-12-23): the first task is the game's own gift, so its leaving with the Mill Cellar goes unsaid, whatever her board's answer lists
     const outgrew = Object.assign(clone(BOARD), { released: [{ task: 'cellar_giant_rats', hunt: 'mill_cellar', at: '2025-10-17T11:50:00.000Z' }] });
     const answer = /** @type {any} */ (await M.TI.tallyBoard({ server: { rpc: async () => ({ ok: true, status: 200, body: outgrew, closed: false }) } }, characterOf(TOWN)));
@@ -345,6 +348,7 @@ async function pure(base) {
 /* The twelve mutants of tests/tally-window.mjs planted where no page is needed, moved here verbatim (lane/c-rules-in-node 2026-11-20).
    Each is caught by the rule the page's verdict named for it on nightly 44730692384. */
 const MUTANTS = [
+  ['the lesson\'s Take hides the task it took', 'src/shell/windows/tally.js', "el.hasAttribute('data-coach-ring') ? null : holdNext(el)", 'holdNext(el)'],
   ['Abandon leaves the task on the other heroes', 'src/shell/windows/tally.js', '  for (const o of (peers || []).filter(holds)) {', '  for (const o of [].filter(holds)) {'],
   ['a held lesson counts against the day\'s pays', 'src/shell/windows/tally.js', 'tally.held.filter((x) => x.task !== TALLY_TASKS[0].id).length', 'tally.held.length'],
   ['the last pay of the day is not said', 'src/shell/windows/tally.js', "left === 1 && tally.held.length ? t('tally.board_last') : ''", "''"],

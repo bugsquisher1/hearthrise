@@ -66,6 +66,8 @@ async function pure(base = ROOT) {
   is('RB-8 the foot\'s order', foot.indexOf('again.before(goOn)') > 0 && foot.indexOf('again.before(goOn)') < foot.indexOf('again.before(make(gearPress())'), true);
   const { heroesSmall } = await import(pathToFileURL(join(base, 'src/shell/windows/report-stage.js')).href);
   is('RB-6 the heroes stand small', [[900, 'hunt'], [900, 'town'], [768, 'town'], [768, false], [640, false], [940, 'hunt'], [768, 'back'], [900, 'back']].map((x) => heroesSmall(...x)), [true, false, true, false, true, false, true, false]);
+  is('RB-6 so does the next ground (Damage Dealt was cut in half there, too)', /wait\.length > 0 \|\| on2\.next \|\|/.test(readFileSync(join(base, 'src/shell/windows/report-stage.js'), 'utf8')), true);
+  is('RB-6 a climb\'s floor counts as a line over them (Net Profit was cut in half at 1536x730, played 2026-12-30)', /querySelector\('[^']*\.re-top:not\(\[hidden\], \[data-kind="train"\]\)'\)[^;]*'back'/.test(readFileSync(join(base, 'src/shell/windows/report-stage.js'), 'utf8')), true);
   return fails;
 }
 
@@ -101,6 +103,8 @@ async function drawnRule({ fails, open, shot }) {
     if (lang === 'en') {
       const rare = await o.page.textContent(HS + '.rp-back [data-k="rares"] dd');
       if (rare !== '1') fails.push('RB-4 Rares Found counts ' + rare + ', and one of the two was found before the last visit');
+      const small = await o.page.evaluate((q) => { const row = document.querySelector(q), r = row.firstElementChild.getBoundingClientRect(); return !document.elementFromPoint(r.left + 3, r.top + r.height / 2)?.closest('.rb-go'); }, HS + '.rp-back [data-k="task"]');
+      if (small) fails.push('RB-4 a goal\'s label takes no press: a count alone is 7 px wide');
       await o.page.click(HS + '.rp-back [data-k="task"] .rb-go');
       if (!(await wait(o.page, () => !!document.querySelector('[data-hs-win="tally"]'), null, 5000))) fails.push('RB-4 Task Board opens nothing');
     }
@@ -130,6 +134,8 @@ const MUTANTS = [
   ['RB-10 the next ground is said twice', BACK, 'way || (cur.live && outgrownNow(cs)) ?', 'way ?'],
   ['RB-8 the way on pushes Return to Town along', 'src/shell/windows/report-foot.js', 'again.before(goOn)', 'again.after(goOn)'],
   ['RB-6 a hunt has the room of the town', 'src/shell/windows/report-stage.js', 'OPEN_SHORT_PX[under] || SHORT_PX', 'SHORT_PX'],
+  ['RB-6 under the next ground the heroes stand tall', 'src/shell/windows/report-stage.js', 'wait.length > 0 || on2.next ||', 'wait.length > 0 ||'],
+  ['RB-6 a climb\'s heroes stand tall on a small laptop', 'src/shell/windows/report-stage.js', ', .re-top:not([hidden], [data-kind="train"])', ''],
   ['RB-4 every Rare of the hunt is counted', BACK, 'p.foundBy === a.slot && p.atMs > a.at', 'p.foundBy === a.slot'],
   ['RB-4 every report has the band', BACK, 'const on = !!ret && !!cur', 'const on = !!cur'],
   ['RB-4 the band is never painted', 'src/shell/windows/report-side.js', "patchBack(q('.rp-back'), ctx, { ret, cur, cards, heroes, first, way });", ''],

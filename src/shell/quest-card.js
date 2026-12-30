@@ -44,10 +44,12 @@ import { inTownOnly } from './quest-door.js';
 
 const REPORT = 'hunt-summary', CLAIM = '.hs-coach-claim';
 const ROWS = Object.freeze(Object.fromEntries(HUNT_TUTORIAL.map((r) => [r.id, r])));
-/* a job in Work: its trade, the job itself where only that one will do (`one`), Start; then a phone's list: its category, the job, its Start; last, the Stop of the job in its way */
+/* the hero shown in Work is busy and another is free: that one (played 2026-12-30: Gone Fishing set one hero to work, and Down in the Dirt rang nothing) */
+const FREE_HERO = inWin('skills-trade', ':has(.wk-cw[aria-pressed="true"] .wk-cw-job:not(.is-free)) .wk-cw[aria-pressed="false"]:has(.wk-cw-job.is-free)');
+/* a job in Work: its trade, the job itself where only that one will do (`one`), Start; its materials in another hero's Inventory: Move to Storage; then a phone's list: its category, the job, its Start; last, the Stop of the job in its way */
 const work = (trade, id, one = false) => [...(one ? [inWin('skills-trade', '.wk-job[data-id="' + id + '"][aria-selected="false"]')] : []), inWin('skills-trade', ':is(.wk, div):has(.wk-tool[data-trade="' + trade + '"][aria-selected="true"]) .wk-start:not([disabled])'),
   inWin('skills-trade', '.wk-tool[data-trade="' + trade + '"][aria-selected="false"]'), ...(id ? [inWin('skills-trade', '[data-hs-act="work-go"][data-id="' + id + '"]:not([disabled])'),
-    inWin('skills-trade', '[data-hs-act="tjob-pick"][data-id="' + id + '"][aria-pressed="false"]'), inWin('skills-trade', '.hw-jobs-cat[aria-pressed="false"][data-jobs~="' + id + '"]')] : []), ...(one ? [inWin('skills-trade', '[data-hs-act="tjob-stop"]:not([disabled])')] : [])];
+    inWin('skills-trade', '[data-hs-act="tjob-pick"][data-id="' + id + '"][aria-pressed="false"]'), inWin('skills-trade', '.hw-jobs-cat[aria-pressed="false"][data-jobs~="' + id + '"]')] : []), inWin('skills-trade', ':has(.wk-tool[data-trade="' + trade + '"][aria-selected="true"]) [data-hs-act="tjob-fetch"]:not([disabled])'), FREE_HERO, ...(one ? [inWin('skills-trade', '[data-hs-act="tjob-stop"]:not([disabled])')] : [])];
 const tabOf = (win, tab) => inWin(win, '[data-tab="' + tab + '"][aria-selected="false"]');
 const SEWER = 'millrace_sewer', pick = (hunt) => inWin('hunts', '.hw-hunt[data-hunt="' + hunt + '"][aria-selected="false"]');
 const ROAST = 'rat_roast_b0';
@@ -57,11 +59,11 @@ const STOP = inWin('hunts', '.hw-enter-holds > div:not([hidden]) [data-hs-act="s
 const INSIDE = Object.freeze({ rare: [inWin(REPORT, 'button[data-step="equip"]:not([disabled])')], bar: [inWin(CFG, ':has([data-x="pick"][data-type="ability"][aria-selected="true"]) [data-x="save"]:not([disabled])'), inWin(CFG, '[data-x="pick"][data-type="ability"][aria-selected="false"]:not(.is-held):not([disabled])'), inWin(CFG, '[data-x="tab"][data-tab="spells"][aria-selected="false"]')],
   meal: work('cooking'), fish: work('fishing', 'fish_b0'), farm: [inWin('farm', '[data-hs-act="tend"]:not([disabled])')], talents: TREES, mine: work('mining', 'ore_b0'), craft: work('smithing', 'honing_stone_b0', true), loadout: [inWin('hunt-prep', '[data-hs-act="save"].is-primary:not([disabled])'), inWin('hunt-prep', '[data-coach-hook="setup-save"]:not([disabled])')], chest: [inWin('tower', ':is([data-hs-act="ic-open"], [data-hs-act="chest-use"]):not([disabled])'), tabOf('tower', 'chest')],
   risk: [inWin('hunts', '[data-hs-act="limit"][data-to="25"]:not([disabled])'), pick('meadowbrook_thicket')],
-  ratking: [inWin('hunts', '[data-hs-act="call-now"]:not([disabled])'), inWin('hunts', ':has(.hw-hunt[data-hunt="' + SEWER + '"][aria-selected="true"]) .hw-hd-tab[data-tab="boss"][aria-selected="false"]'), pick(SEWER)],
+  ratking: [inWin('hunts', '[data-hs-act="call-now"]:not([disabled])'), inWin('hunts', ':has(.hw-hunt[data-hunt="' + SEWER + '"][aria-selected="true"]) .hw-hd-tab[data-tab="boss"][aria-selected="false"]'), pick(SEWER), STOP],
   gear: [inWin('shop', ':has([data-tab="buy"][aria-selected="true"]) [data-hs-act="confirm-yes"]:not([disabled])'), inWin('shop', '[data-hs-act="outfit"]:not([disabled])'), inWin('shop', '[data-hs-act="buy"]:not([disabled])'), inWin('shop', '[data-tab="buy"][aria-selected="false"]')],
   again: [inWin('hunts', ':has(.hw-hunt.is-rec):not(:has(.hw-hunt.is-rec[aria-selected="true"])) .hw-hunt.is-rec[aria-selected="false"]'), inWin('hunts', '.hw-primary:not([data-hs-act="call-go"]):not([disabled])'), STOP, inWin('hunts', '.hw-hunt[data-hunt][aria-selected="true"]')],
-  temper: [inWin('shop', '[data-hs-act="temper"]:not([disabled])'), inWin('shop', '[data-svc="temper"][aria-pressed="false"]'), tabOf('shop', 'services')],
-  friend: [inWin('friends', '[data-hs-act="fr-add"]:not([disabled])')], imbue: work('artificing', 'imbuement_life_leech_1', true), house: [inWin('house', '.hw-primary:not([disabled])')], tower: [inWin('tower', '.hw-primary:not([disabled])'), inWin('tower', '.tt-go:not([disabled])')], hearth: [inWin('hearth', '[data-hs-act="flame-burn"]:not([disabled])')], havora: [], training: [] });
+  temper: [inWin('shop', '[data-hs-act="confirm-yes"]:not([disabled])'), inWin('shop', '[data-hs-act="temper"]:not([disabled])'), inWin('shop', '[data-svc="temper"][aria-pressed="false"]'), tabOf('shop', 'services')],
+  friend: [inWin('friends', '[data-hs-act="fr-add"]:not([disabled])')], imbue: work('artificing', 'imbuement_life_leech_1', true), house: [inWin('house', '.hw-primary:not([disabled])')], tower: [inWin('tower', '.hw-primary:not([disabled])'), inWin('tower', '.tt-go:not([disabled])'), inWin('tower', '[data-hs-act="stop-jobs"]:not([disabled])')], hearth: [inWin('hearth', '[data-hs-act="flame-burn"]:not([disabled])')], havora: [], training: [] });
 
 /* The Sewer's last Level: above it the Rat King is behind the party */
 const SEWER_TOP = HUNT_INDEX[SEWER].band[1];
@@ -73,11 +75,11 @@ const ALSO_IN = Object.freeze({ imbue: ['inventory'], task: ['hunts'], talents: 
 const say = (q, part) => t('quests.one_' + q.id + part);
 
 /* the way to a closed window: its icon, or the group or the phone page that holds it */
-function wayTo(ctx, win) {
+function wayTo(ctx, win, id) {
   if (win === CFG) return ['.hb-slot.is-empty.is-plus', '.hb-slot.is-empty'];   // it opens on a slot of the Action Bar
   if (phoneLook(ctx.doc)) return ['.ph-menu [data-hs-open="' + win + '"]', '.ph-base [data-win="' + win + '"]', '.ph-base [data-win="menu"]'];
   const row = SHELL_WINDOWS.find((w) => w.id === win), group = row && 'group' in row ? row.group : null;
-  if (row && 'launcher' in row && row.launcher === false) return ['.hi-dock [data-hs-open="' + win + '"]', '.hk-tasks-go', '[data-hs-act="setups"]'];   // no icon of its own: its View in the Tasks list, or an older look's corner of the Action Bar
+  if (row && 'launcher' in row && row.launcher === false) return ['.hi-dock [data-hs-open="' + win + '"]', '.hk-tasks [data-step="quest-' + id + '"]', '.hk-tasks-go[aria-expanded="false"]', '[data-hs-act="setups"]'];   // no icon of its own: its View in the Tasks list, once that is open (played 2026-12-30: the ring stayed on the list's icon and its card over the list), or an older look's corner of the Action Bar
   return ['.hs-launchers [data-hs-open="' + win + '"]', '.hi-dock [data-hs-open="' + win + '"]'].concat(group ? ['.hs-launchers [data-hs-group="' + group + '"]'] : []);
 }
 
@@ -130,7 +132,7 @@ function openCard(ctx, q, top, stand) {
   /* the hero on screen has no Talent Point and another has: Auto-Allocate would do nothing (reviewed 2026-12-29: a notice had switched the hero, and the ring stood on a dead button) */
   const spare = (p) => { const tl = talentsOf(p); return tl && !tl.auto ? pointsLeft(tl, tl.hand).road : 0; }, rich = q.id === 'talents' && !spare(ctx.character) ? ctx.peers().find((p) => p.slot !== ctx.character.slot && spare(p) > 0) : null;
   if (rich) return { ...base(q, here), part: 'hero', win: here ? top : undefined, near: here, text: t('quests.one_talents_hero', { name: nameOf(rich) || '' }), rings: tabOfHero(rich) };
-  let way = here && !def.first && !INSIDE[q.id] && !row ? [] : here ? INSIDE[q.id] || (led && led.rings) || undefined : wayTo(ctx, def.win);
+  let way = here && !def.first && !INSIDE[q.id] && !row ? [] : here ? INSIDE[q.id] || (led && led.rings) || undefined : wayTo(ctx, def.win, q.id);
   const words = base(q, here);
   /* the Gnawler's rat meat roasts in seconds; a try of shrimp is minutes on today's Work, and the next hunt but one waited for it (reviewed 2026-12-29) */
   if (here && q.id === 'meal' && jobListOf(ctx.character).rows.some((r) => r.id === ROAST && r.quote && r.quote.ok)) { way = work('cooking', ROAST, true).slice(0, -1); words.text = t('coach.cook_first_phone'); }

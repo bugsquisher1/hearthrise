@@ -505,7 +505,7 @@ export function ringPlan(card, at) {
       if (g.boss) return ['.bf-go:not([disabled])', '.hw-call-press:not([disabled])', '.hw-hd-tab[data-tab="boss"][aria-selected="false"]'].map((q) => page + q).concat(line);
       if (g.any) return [inWin('hunts', '.hw-hunt-enter:not([disabled])')].concat(line);
       /* Enter while the ground is the picked one and on screen; else its line (a phone shows the list first); on a phone showing ANOTHER ground's page, the way back */
-      return [page + '.hw-hunt-enter:not([disabled])'].concat(line);
+      return [page + '.hw-hunt-enter:not([disabled])', page + '.hw-enter-holds > div:not([hidden]) [data-hs-act="stop-jobs"]:not([disabled])'].concat(line);   // a hero at work: its Stop (played 2026-12-30: the ring stayed on the picked ground)
     }
     case 'hunt_topbar': return ['[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]:not([disabled])'];
     case 'action_bar': {

@@ -61,6 +61,8 @@
 :root[data-ui="iron"] .rp-back dd b.is-gold { color: var(--k-gold); }
 :root[data-ui="iron"] .rp-back dd.rp-sub:empty { display: none; }
 :root[data-ui="iron"] .rb-go { margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--k-bronze-dd); text-underline-offset: 3px; }
+:root[data-ui="iron"] :is(.rp-back dl > div, .rp-next) { position: relative; }
+:root[data-ui="iron"] .rb-go::after { content: ''; position: absolute; inset: 0; }   /* the label takes the press too: "3" alone was 7 px wide */
 :root[data-ui="iron"] .rb-go:is(:hover, :focus-visible) { color: var(--k-gold); text-decoration-color: currentColor; }
 
 /* ── the two columns ── */
@@ -271,6 +273,7 @@
 /* the Tower's own picture at the right, the floor reached near the foot of what shows (its place is report-ends.js viewAt) */
 :root[data-ui="iron"] .re-top[data-kind="climb"] .re-view { position: absolute; right: 0; top: calc(2 * var(--m-ap)); width: calc(172 * var(--m-ap)); height: calc(70 * var(--m-ap)); background: url('../../assets/ui/iron/tower/shaft-tower.webp') 50% 0 / 354px auto no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .re-top[data-kind="climb"] .re-bar { display: none; }
+:root[data-ui="iron"] .is-short > :is(.re-top[data-kind="climb"], .rn-next) { margin-bottom: calc(9 * var(--m-ap)); }   /* a small hero's hair stood on its frame (played at 1536x730) */
 :root[data-ui="iron"] .re-top[data-kind="climb"]::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--k-void) 0 47%, color-mix(in srgb, var(--k-void) 55%, transparent) 54%, transparent 64%); }
 /* the skill beside the hero who raised it, one plate as tall as its figure */
 :root[data-ui="iron"] .rr.is-train { display: grid; grid-template-columns: minmax(0, 1fr) calc(104 * var(--m-ap)); align-items: center; align-content: center; column-gap: calc(8 * var(--m-ap)); }

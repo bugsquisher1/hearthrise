@@ -62,6 +62,11 @@ export const TOWN_TEXT = Object.freeze({
     no_deaths: 'No Deaths',
     at: 'Depth {n}',
   }),
+  details: Object.freeze({
+    /* a worn Signature that does not work, in an item's tooltip and on Character (windows/item-tip.js, iron-overview.js) */
+    signature: 'Signature Effect',
+    signature_off: 'Inactive',
+  }),
   farm: Object.freeze({
     loading: 'Loading the farm…',
   }),

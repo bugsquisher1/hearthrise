@@ -191,7 +191,7 @@ async function checks(overrides, shots, opts) {
         mutateEnv: (e) => { town(e); e.gold = 90000; e.gold_v = 1; e.inventory = Object.assign({}, e.inventory, { [C]: 1 }); } });
       s.answer = { hr_cache_quote: () => QUOTE };
       if (up) await page.evaluate(() => { const b = document.createElement('button'); b.setAttribute('data-hs-open', 'hunt-summary'); document.querySelector('.hs-launchers').appendChild(b); b.click(); b.remove(); });
-      const drawn = up && await wait(page, (w) => { const e = document.querySelector(w + '.rp-loot [data-it]'); return !!e && e.getClientRects().length > 0; }, R, 6000);
+      const drawn = up && await wait(page, (w) => { const e = document.querySelector(w + '.rp-loot [data-it]'); return !!e && e.getClientRects().length > 0; }, R, 30000);   // a slow machine opens the report late (52641195793)
       if (!drawn) fails.push('IY-2 CONTROL: the Hunt Report shows no Loot Kept');
       else {
         await go(page, R + '.rp-loot [data-it="' + C + '"]');

@@ -74,6 +74,14 @@ export const QUESTS = Object.freeze([
   /* THE REST OF THE GAME, for whoever wants it: in the Tasks list and the Quests window, never a card unless its View is pressed */
   /* why to come back to the first long hunt (2026-12-29: of nine who stopped, four left it running and only two had put on a Rare; all thirteen who stayed had) */
   row('rare', 6, [], { fact: 'rare', n: 1 }, { win: 'hunt-summary' }, [['each', 'copper_ring', 1]]),
+  /* WORK, one at a time (Tyler 2026-12-30: "i don't feel like work was explained worth a damn"): gather, cook, eat it on a hunt, then a longer job, a craft in two jobs through the Work Queue,
+     and what a skill's Levels open. Each is done when the goods are made, never when a job starts; n is the skill XP those goods earn */
+  row('fish', 6, [], { fact: 'worked', arg: 'fishing', n: 170 }, { win: 'skills-trade' }, [['lead', 'turnip_juice', 40]]),
+  row('cook', 6, [], { fact: 'worked', arg: 'cooking', n: 170 }, { win: 'skills-trade', after: 'fish' }, [['lead', 'turnip_juice', 60]]),
+  row('eat', 6, [], { fact: 'again', arg: 'cook', n: 1 }, { win: 'hunts', after: 'cook' }, [['lead', 'cooked_shrimp', 200]]),
+  row('mine', 8, [], { fact: 'worked', arg: 'mining', n: 500 }, { win: 'skills-trade', after: 'eat' }, [['lead', 'rune_essence', 100], ['lead', 'bones', 10]]),
+  row('craft', 10, [], { fact: 'worked', arg: 'runecutting', n: 500 }, { win: 'skills-trade', after: 'mine' }, [['each', 'boots', 1]]),
+  row('skill', 10, [], { fact: 'worked', n: 12418 }, { win: 'skills-trade', after: 'craft' }, [['lead', 'marking_brush', 1]]),
   row('bestiary', 6, [], { fact: 'level', n: 6 }, { win: 'wiki', tab: 'bestiary', visit: true }, [['lead', 'cooked_shrimp', 40]]),
   row('havora', 6, ['havora'], { fact: 'level', n: 6 }, { win: 'havora', visit: true }, [['lead', 'turnip_juice', 60]]),
   row('hearth', 6, ['hearth'], { fact: 'burned', n: 1 }, { win: 'hearth', visit: true }, [['lead', 'big_bones', 50]]),
@@ -85,10 +93,7 @@ export const QUESTS = Object.freeze([
   row('risk', 10, [], { fact: 'risk', n: 1 }, { win: 'hunts' }, [['each', 'iron_belt', 1]]),
   row('ratking', 10, [], { fact: 'hunted', arg: 'millrace_sewer_called', n: 1 }, { win: 'hunts' }, [['each', 'helm', 1]]),
   row('blessing', 11, [], { fact: 'blessed', n: 1 }, { card: 'bless', win: 'shop', tab: 'services' }, [['each', 'iron_gloves', 1]]),
-  row('fish', 11, [], { fact: 'trade', arg: 'fishing', n: 1 }, { win: 'skills-trade' }, [['lead', 'cooked_shrimp', 200]]),
   row('wickstead', 12, [], { fact: 'hunted', arg: 'wickstead', n: 1 }, { card: 'into_the_thicket', win: 'hunts' }, [['each', 'pants', 1]]),
-  row('mine', 12, [], { fact: 'trade', arg: 'mining', n: 1 }, { win: 'skills-trade' }, [['lead', 'bronze_bar', 20]]),
-  row('craft', 12, [], { fact: 'trade', arg: 'smithing', n: 1 }, { win: 'skills-trade', after: 'mine' }, [['each', 'boots', 1]]),
   row('training', 13, ['training'], { fact: 'level', n: 13 }, { win: 'training', visit: true }, [['lead', 'dummy', 1]]),
   row('loadout', 13, [], { fact: 'loadout', n: 1 }, { win: 'hunt-prep' }, [['lead', 'training_shield_12h_bound', 1]]),
   row('house', 14, ['house', 'arena'], { fact: 'house', n: 1 }, { win: 'house' }, [['lead', 'tower_key_silver', 1]]),

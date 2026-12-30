@@ -28,6 +28,7 @@ import { showHtml, hideTip } from './item-tip.js';
 import { wherePlaces } from '../item-lore.js';
 import { dropGroundName } from '../hunt-ground-facts.js';
 import { linkHtml, targetOf } from '../goto.js';
+import { holderAmong, heldByHtml, fetchHeldBy } from '../held-by.js';
 import { skillWord } from '../training-words.js';
 import { costLines, stepOf } from './house.js';
 import { dummyScratch, unlockBlock } from './house-dummy.js';
@@ -133,18 +134,21 @@ function matsHtml(ctx, st, items) {
 }
 
 /* on a short screen the materials stand under the fold, and nothing said why the press was off (week audit 118): what is short, over it instead of the gold */
-function lackHtml(st, items) {
+function lackHtml(ctx, st, sc, items) {
   const short = items.filter((it) => heldOf(st, it.id).all < it.qty);
+  /* a mate in town has enough of one: who, and the press that puts it in Storage, where the build takes it from */
+  const mate = holderAmong(ctx, st.cs, short.map((it) => ({ item: it.id, lack: it.qty - heldOf(st, it.id).all })), 'house');
+  if (mate) return heldByHtml(mate, sc.pending, 'ti-acts');
   return short.length ? IK.row(t('estate.mats_needed'), short.map((it) => itemName(it.id) + ' ' + t('estate.held_of', { held: whole(heldOf(st, it.id).all), need: whole(it.qty) })).join(', '), { tone: 'loss', cls: 'ti-lack' }) : '';
 }
 
 /* one step for sale: `o` { sec, name, side, rows, kind, id, step: { gold, items }, need, verb, off } */
-function offer(ctx, st, o) {
+function offer(ctx, st, sc, o) {
   const low = o.need !== undefined && st.home.tier < o.need, can = !low && !o.off && costLines(o.step, st.purse, st.bag, st.bank).afford;
   return {
     pan: IK.sec(o.sec) + '<div class="ti-next"><h3 class="ti-nm">' + esc(o.name) + '</h3>' + (o.side || '') + '</div>' + o.rows.map(([k, v]) => IK.row(k, v)).join('')
       + (low ? IK.row(t('estate.requires'), t('estate.lot_deed', { home: tierName(o.need) }), { tone: 'loss' }) : '') + matsHtml(ctx, st, o.step.items),
-    foot: lackHtml(st, o.step.items) + afterHtml(st.purse, o.step.gold) + actsHtml(IK.btn(t('estate.priced', { action: o.verb, price: gold(o.step.gold) }), { act: 'house-ask', primary: can, off: !can, cls: 'is-wide', attrs: { 'data-kind': o.kind, 'data-id': o.id } })),
+    foot: lackHtml(ctx, st, sc, o.step.items) + afterHtml(st.purse, o.step.gold) + actsHtml(IK.btn(t('estate.priced', { action: o.verb, price: gold(o.step.gold) }), { act: 'house-ask', primary: can, off: !can, cls: 'is-wide', attrs: { 'data-kind': o.kind, 'data-id': o.id } })),
   };
 }
 
@@ -158,7 +162,7 @@ function deedPanel(ctx, st, view, sc) {
   }
   if (!next) return { pan: IK.sec(t('estate.sec_property')) + IK.row(t('estate.farm_plots'), whole(PROPERTY_TIERS[own].plots + garden)) + IK.row(t('estate.next_property'), t('estate.fully')), foot: '' };
   const un = unlocksOf(st, n), chest = STORAGE_CHESTS.find((c) => c.tier === n);
-  return offer(ctx, st, { sec: t('estate.next_property'), name: next.name, side: IK.btn(t(seen === own ? 'estate.preview' : 'estate.return'), { act: 'see', sel: seen !== own, attrs: { 'data-n': seen === own ? n : own } }),
+  return offer(ctx, st, sc, { sec: t('estate.next_property'), name: next.name, side: IK.btn(t(seen === own ? 'estate.preview' : 'estate.return'), { act: 'see', sel: seen !== own, attrs: { 'data-n': seen === own ? n : own } }),
     rows: [[t('estate.farm_plots'), change(PROPERTY_TIERS[own].plots + garden, PROPERTY_TIERS[n].plots + garden)]].concat(un ? [[t('estate.unlocks'), un]] : [], chest ? [[t('estate.storage_chest'), say(chest.name)]] : []),
     kind: 'home', id: next.offer, step: next, verb: t('estate.upgrade_to', { home: next.name }), off: sc.pending });
 }
@@ -169,7 +173,7 @@ function rungPanel(ctx, st, sc, k, now, gain) {
   const pan = IK.row(...now), had = built.length ? IK.sec(t('estate.built')) + built.map((x, i) => IK.row(rungOf(say(x.name)), gain.one(i + 1))).join('') : '';
   if (!r) return { pan, foot: '' };
   if (!r.next) return { pan: pan + IK.row(t('estate.next_upgrade'), t(r.level >= r.rungs ? 'estate.fully' : 'estate.none')) + had, foot: '' };
-  const o = offer(ctx, st, { sec: t('estate.next_upgrade'), name: rungOf(r.next.name) || t('house.rung_first', { level: r.next.rung }), rows: [gain.row(r.level, r.next.rung)], kind: 'home', id: r.next.offer, step: r.next, need: Math.max(r.next.need, r.opens), verb: t('house.build'), off: sc.pending });
+  const o = offer(ctx, st, sc, { sec: t('estate.next_upgrade'), name: rungOf(r.next.name) || t('house.rung_first', { level: r.next.rung }), rows: [gain.row(r.level, r.next.rung)], kind: 'home', id: r.next.offer, step: r.next, need: Math.max(r.next.need, r.opens), verb: t('house.build'), off: sc.pending });
   return { pan: pan + o.pan + had, foot: o.foot };
 }
 
@@ -179,7 +183,7 @@ function storePanel(ctx, st, sc) {
   const built = builtChests(st);
   const pan = IK.row(t('estate.storage_slots'), t('estate.of', { n: whole(c.used), total: whole(c.cap) })), had = (built.length ? IK.sec(t('estate.built')) + built.map((x) => IK.row(x.name, t('estate.slots_more', { n: whole(x.stacks) }))).join('') : '');
   if (!c.next) return { pan: pan + IK.row(t('estate.next_upgrade'), t('estate.fully')) + had, foot: open };
-  const o = offer(ctx, st, { sec: t('estate.next_upgrade'), name: c.next.name, rows: [[t('estate.storage_slots'), change(whole(c.cap), whole(c.cap + c.next.stacks))]], kind: 'chest', id: c.next.chest, step: c.next, need: c.next.tier,
+  const o = offer(ctx, st, sc, { sec: t('estate.next_upgrade'), name: c.next.name, rows: [[t('estate.storage_slots'), change(whole(c.cap), whole(c.cap + c.next.stacks))]], kind: 'chest', id: c.next.chest, step: c.next, need: c.next.tier,
     verb: t('estate.expand', { n: whole(c.next.stacks) }), off: sc.pending || !c.next.canBuild });
   return { pan: pan + o.pan + had, foot: o.foot + open };
 }
@@ -319,5 +323,6 @@ export function actIron(ctx, sc, action, ev, el, repaint) {
   }
   /* one line answers every press here, so a new one takes the last answer down */
   for (const s of [sc, ds, ws]) if (!s.pending) s.msg = '';
+  if (action === 'held-fetch') { fetchHeldBy(ctx, cs, sc, el, repaint); return true; }
   return action.startsWith('works-') ? actWorks(ctx, action, repaint) : false;
 }

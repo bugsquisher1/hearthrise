@@ -10,8 +10,9 @@
 -- ── THE RULE ────────────────────────────────────────────────────────────────
 -- SELL OR SALVAGE, NEVER BOTH. A free Rare or Very Rare is sold for gold (3266, unchanged: 40 a day, the store's Buy Back) or salvaged for parts, and no gold.
 --   A weapon gives Weapon Parts; armor, a shield, a ring, an amulet and a cape give Armor Parts. hr_salvage_rules says how many. Salvage has no day's limit: it pays no gold.
---   A weapon is worth more parts (4 and 12, against 1 and 5) because about one Rare in eleven is a weapon and the same number is needed.
+--   A weapon is worth more parts (4 and 8, against 1 and 5) because about one Rare in eleven is a weapon and the same number is needed.
 --   A Very Rare never gives `need` back, or a second Trait not liked could be salvaged and drawn again for the fee alone (Security, 2026-12-30).
+--   `need` is 10 (Tyler by card, 2026-12-30): about a day's spare Rares for each second Trait.
 -- THE PARTS ARE A COUNT ON THE ACCOUNT, not items: they take no room, and can't be sold, traded or given.
 -- THE SECOND TRAIT. `need` parts of the Rare's own kind and hr_forge_fee's price (two rerolls, by the item's own Level and Trait, never the hero's) put a
 --   second Trait on ONE Rare: two are drawn, one is chosen (hr_forge_pick, 2672, unchanged), and the Rare is a Very Rare. Never on a Very Rare: that is the Hearth Mold's.
@@ -60,7 +61,7 @@ create table if not exists public.hr_salvage_rules (
   check (need > greatest(very_rare_weapon, very_rare_armor))
 );
 comment on table public.hr_salvage_rules is '3690-salvage.sql: how many parts of its kind a second Trait takes, and what a Rare and a Very Rare give: a weapon Weapon Parts, anything else Armor Parts. Server only.';
-insert into public.hr_salvage_rules (id, need, rare_weapon, very_rare_weapon, rare_armor, very_rare_armor) values (true, 20, 4, 12, 1, 5) on conflict (id) do nothing;
+insert into public.hr_salvage_rules (id, need, rare_weapon, very_rare_weapon, rare_armor, very_rare_armor) values (true, 10, 4, 8, 1, 5) on conflict (id) do nothing;
 create table if not exists public.salvage_counts (
   user_id    uuid primary key references auth.users (id) on delete cascade,
   weapon     bigint not null default 0 check (weapon >= 0),

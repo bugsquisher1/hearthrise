@@ -39,6 +39,7 @@
 //   WK-15 THE NEXT HERO KEEPS THE JOB ON THE BOARD: Mining's order picked for one hero stands when a free hero is pressed, so its Start sends that job for the second; a hero at a job
 //         shows its own (four-hero review 2026-12-24: two miners were eight presses)
 //   WK-20 WHOLE LOTS (Carrot Juice in 12s, 09-crafting 4.23): 100 typed asks for 96, and the box says 96 at once, also after Enter with the focus still in it
+//   WK-28 a workstation's tier short of a material another hero in town has enough of: Held by that hero, and Move to Storage is that hero's one deposit, after which the yes opens
 //   WK-17 A LINK TO A JOB OPENS IT ("Made with Woodcrafting 31" in the Ammo window, 2026-12-24): its trade and its row picked, one far over the hero's Level too, and
 //         another trade pressed after it stays; the same after Work was closed on Party Supplies
 //   WK-18 PARTY SUPPLIES (economy audit 2026-12-24): what the party used an hour, a store drink counted as the crafted one it stands in for; what is owned (bag and Storage),
@@ -67,7 +68,7 @@
 // ci-step: in-page-75 | Work under the new interface - the rack, one order by amount a press, benches ask first
 // ci-run: node tests/work-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/work-iron.mjs --mutate
-// mutant-anchors: src/shell/window-fit.js src/shell/windows/work-iron/body.js src/shell/windows/work-iron/order.js src/shell/windows/work-iron/who-gains.js src/shell/made-better.js src/shell/windows/work-iron/after.js src/shell/windows/work-iron/supplies.js src/shell/windows/work-iron/tips.js src/shell/windows/item-tip.js src/shell/windows/work-iron/benches.js src/shell/windows/work.js src/session/job-quotes.js src/styles/iron-work.css
+// mutant-anchors: src/shell/windows/work-iron/benches.js src/shell/window-fit.js src/shell/windows/work-iron/body.js src/shell/windows/work-iron/order.js src/shell/windows/work-iron/who-gains.js src/shell/made-better.js src/shell/windows/work-iron/after.js src/shell/windows/work-iron/supplies.js src/shell/windows/work-iron/tips.js src/shell/windows/item-tip.js src/shell/windows/work.js src/session/job-quotes.js src/styles/iron-work.css
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { reopened } from './_masterwork-open.mjs';
@@ -367,6 +368,30 @@ async function checks(overrides, shots, opts) {
           const ok = await wait(page, (q) => { const b = document.querySelector(q); return !!b && !b.disabled; }, W + '.wk-start', 6000), sent = asked(s, 'hr_bank_move_many'), now = await read();
           if (sent.length !== 1 || sent[0].p_slot !== 1 || JSON.stringify(sent[0].p_items) !== '[{"item":"turnip","dir":"deposit"}]') fails.push('WK-16 the press sent ' + JSON.stringify(sent) + ', want Berta\'s Turnips to Storage, once');
           if (!ok || now.press || /Berta/.test(now.line)) fails.push('WK-16 with the Turnips in Storage the board reads ' + JSON.stringify(now));
+        }
+      }
+      await ctx.close();
+    }
+    if (runs('WK-28')) {
+      let moved = false;
+      const { ctx, page, up, s } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { account(e, { lit: true }); e.skill_inputs = { from: ['bag', 'storage'] }; e.account = Object.assign({}, e.account, { max_concurrent: 4 }); }, names: { 0: 'Aldric', 1: 'Berta' }, each: (e, slot) => {
+        e.inventory = slot === 1 ? (moved ? {} : { wolf_pelt: 40 }) : { wolf_pelt: 20 };
+        e.bank = { iron_bar: 60, oak_plank: 45, wolf_pelt: moved ? 140 : 100 };
+      } });
+      if (!up || !(await openWork(page))) fails.push('WK-28 the Work window did not open');
+      else {
+        s.answer = { hr_bank_move_many: () => { moved = true; return { ok: true, count: 1 }; } };
+        await click(page, '[data-hs-act="wtiers"]', 400);
+        await click(page, '[data-hs-act="wtier"][data-trade="smithing"]', 300);
+        const read = () => page.$eval(W + '.wk-tiers-ask', (e) => ({ held: [...e.querySelectorAll('.ik-row, .wk-held button')].map((x) => x.innerText.replace(/\s+/g, ' ')).join(' ').trim(), yes: !(e.querySelector('[data-hs-act="confirm-yes"]') || { disabled: true }).disabled }));
+        const was = await read();
+        await shot(page, 'work-iron-tier-held');
+        if (!/^Held by Berta Wolf Pelt ×40 Move to Storage$/i.test(was.held) || was.yes) fails.push('WK-28 with 40 Wolf Pelts in Berta\'s bag the question reads ' + JSON.stringify(was));
+        else {
+          await click(page, '[data-hs-act="held-fetch"]', 100);
+          const ok = await wait(page, (q) => { const b = document.querySelector(q); return !!b && !b.disabled; }, W + '.wk-tiers-ask [data-hs-act="confirm-yes"]', 6000), sent = asked(s, 'hr_bank_move_many'), now = await read();
+          if (sent.length !== 1 || sent[0].p_slot !== 1 || JSON.stringify(sent[0].p_items) !== '[{"item":"wolf_pelt","dir":"deposit"}]') fails.push('WK-28 the press sent ' + JSON.stringify(sent) + ', want Berta\'s pelts to Storage, once');
+          if (!ok || now.held) fails.push('WK-28 with the pelts in Storage the question reads ' + JSON.stringify(now));
         }
       }
       await ctx.close();
@@ -1123,6 +1148,8 @@ async function checks(overrides, shots, opts) {
 
 const L = ':root[data-ui="iron"] ';
 const MUTANTS = [
+    ['WK-28 a mate\'s pelts are not offered', 'src/shell/windows/work-iron/benches.js', '(next.open ? heldByHtml(', '(false ? heldByHtml('],
+    ['WK-28 the press does nothing', 'src/shell/windows/work-iron/benches.js', "if (action === 'held-fetch') {", "if (action === 'held-nothing') {"],
   ['WK-27 a full queue takes another job', 'src/shell/windows/work-iron/queue.js', "prop(add, 'disabled', full || ", "prop(add, 'disabled', "],
   ['WK-27 on a short window the job just added stays under the fold', 'src/shell/windows/work-iron/queue.js', 'if (jobs.length > had) board', 'if (false) board'],
   ['WK-27 the x takes the first job off', 'src/shell/windows/work-iron/queue.js', "attr(x, 'data-id', j.id)", "attr(x, 'data-id', jobs[0].id)"],
@@ -1170,7 +1197,7 @@ const MUTANTS = [
     ['WK-20 an amount the server will not price holds Start off', 'src/shell/windows/work-iron/order.js', "if (g.picked && g.amount === n && !g.order) pickAmount(", "if (false) pickAmount("],
     ['WK-2 Start sends a count of tries', 'src/shell/windows/work-iron/order.js', "startTradeOrder(ctx.account, cs, r.id, f.order.amount, f.order.work ? f.order.work.gold : 0)", "startTradeJob(ctx.account, cs, r.id, f.order.count, 0)"],
     ['WK-3 the short line names the first input', 'src/shell/windows/work-iron/order.js', "itemNameFor(lack || Object.keys(r.inputs || {})[0]", "itemNameFor(Object.keys(r.inputs || {})[0]"],
-    ['WK-16 a stack another hero holds is not offered', 'src/shell/windows/work-iron/order.js', "const holder = lack ? holderOf(", "const holder = false ? holderOf("],
+    ['WK-16 a stack another hero holds is not offered', 'src/shell/windows/work-iron/order.js', "const holder = lack ? holderAmong(", "const holder = false ? holderAmong("],
     ['WK-16 the job\'s row says only Missing Materials', 'src/shell/windows/work-iron/body.js', 'return h && !opensNow(r) ?', 'return false ?'],
     ['WK-16 the press does nothing', 'src/shell/windows/work-iron/order.js', "if (action === 'tjob-fetch') { fetchHeld(ctx, cs, sc, el, repaint); return true; }", "if (action === 'tjob-fetch') return true;"],
     ['WK-16 this hero deposits what the other holds', 'src/shell/windows/work-jobs.js', "moveStorageMany(ctx.account, from, [item], 'deposit')", "moveStorageMany(ctx.account, cs, [item], 'deposit')"],

@@ -10,7 +10,7 @@
 //        ONE verb: Salvage names the parts of the Rare's kind, how far the next second Trait is and that there is no buying back, and says no gold. All of a cell
 //        goes in one press.
 //   SV-2 WHAT DOES NOT SALVAGE is sold alone: a Signature, and every Rare while the server says nothing of salvage. A mixed pick's parts come by kind.
-//   SV-3 MAKE VERY RARE is off under its kind's parts, saying it, whatever the other kind has; on at it, it asks with the fee and sends that fee. A Rare that holds two Traits shows them and
+//   SV-3 A SECOND TRAIT stands under a Rare's own: its kind's parts so far, whatever the other kind has, or why it can't be added now; at the count a press with the fee, which asks and sends that fee. A Rare that holds two Traits shows them and
 //        nothing else, sends the one taken, and is in no list of free Rares.
 //   SV-4 THE OPENED RARE after a hunt: Salvage beside Sell with its parts under it, one question and one verb, off while locked and gone with the switch.
 //   SV-5 ALL HEROES' right-click menu names the gold and the parts on one Rare and on several; a Signature's says Sell alone.
@@ -30,7 +30,7 @@ const wait = async () => { for (let i = 0; i < 12; i++) await new Promise((r) =>
 async function pure(base) {
   const out = [], u = async (p) => import(pathToFileURL(join(base, p)).href), must = (ok, say) => { if (!ok) out.push(say); };
   const A = await u('src/shell/windows/inventory/item-acts.js'), P = await u('src/shell/windows/inventory/item-presses.js'), F = await u('src/shell/windows/inventory/item-facts.js');
-  const S = await u('src/shell/windows/inventory/state.js'), V = await u('src/session/salvage.js'), Q = await u('src/session/piece-sections.js'), R = await u('src/shell/windows/report-sell.js'), Y = await u('src/shell/salvage-words.js');
+  const S = await u('src/shell/windows/inventory/state.js'), V = await u('src/session/salvage.js'), Q = await u('src/session/piece-sections.js'), R = await u('src/shell/windows/report-sell.js'), Y = await u('src/shell/salvage-words.js'), I = await u('src/shell/windows/inventory/iron-item.js');
 
   const row = (n, o = {}) => ({ id: id(n), base: 'mithril_helm', slot: 'helmet', rarity: 'rare', il: 45, sell: 900, traits: [{ id: 'goaded', rank: 1 }], signature: null, worn: null, escrow: null, forge_fee: 50000, ...o });
   const world = (pieces, { have = 12, other = 3, salvage = true, gold = 90000, left = 25, gain = 0 } = {}) => {
@@ -43,7 +43,8 @@ async function pure(base) {
       return P.actsHtml(Object.assign({}, st, { level: 64, away: false }), ctx, sub, { rows, mine: rows[0], price: sub.piece ? sub.piece.sell : null, slim: false }); };
     const press = async (act, attrs = {}) => { const el = { disabled: false, getAttribute: (k) => (k in attrs ? String(attrs[k]) : null), hasAttribute: (k) => k in attrs, matches: () => false, classList: { contains: () => false } };
       A.actItem(ctx, act, { type: 'click' }, el, () => {}); await wait(); };
-    return { sent, view, sc, html, press, cs, account, ctx };
+    const traits = () => { const st = S.stateOf(ctx), p = Q.pieceById(cs, sc.piece); return I.traitsHtml(Object.assign({}, st, { away: false }), p.base, p, null, []); };
+    return { sent, view, sc, html, traits, press, cs, account, ctx };
   };
   const words = (h) => [...h.matchAll(/<button[^>]*>([^<]*)<\/button>/g)].map((m) => m[1]);
   const js = (x) => JSON.stringify(x).slice(0, 300);
@@ -54,7 +55,7 @@ async function pure(base) {
   must(both.includes('Sell for 900 gp') && both.includes('Salvage for 1 Armor Part') && !both.some((x) => /Break/.test(x)), 'SV-1 a Rare\'s presses are ' + both.join());
   await w.press('it-ask', { 'data-ask': 'salvage' });
   const asked = w.html(), plain = asked.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
-  must(!w.sent.length && words(asked).join() === 'Cancel,Salvage One,Salvage All (3)' && /Armor Parts \+3 \(15 \/ 20\)/.test(plain) && /Buy Back Unavailable/.test(plain) && !/ gp|Weapon Parts/.test(plain), 'SV-1 the question reads ' + plain.slice(0, 300));
+  must(!w.sent.length && words(asked).join() === 'Cancel,Salvage One,Salvage All (3)' && /Armor Parts \+3 \(15 \/ 20\)/.test(plain) && /20 Armor Parts Second Trait on a Rare/.test(plain) && /Buy Back Unavailable/.test(plain) && !/ gp|Weapon Parts/.test(plain), 'SV-1 the question reads ' + plain.slice(0, 300));
   await w.press('it-yes', { 'data-all': 3 });
   must(w.sent.length === 1 && w.sent[0][0] === 'hr_piece_salvage' && new Set(w.sent[0][1].p_pieces).size === 3 && !('p_gold' in w.sent[0][1]), 'SV-1 Salvage All sent ' + js(w.sent));
   const one = world([row(1), row(2)]); one.sc.piece = id(1); await one.press('it-ask', { 'data-ask': 'salvage' }); await one.press('it-yes');
@@ -64,7 +65,7 @@ async function pure(base) {
 
   /* SV-2 */
   const sig = row(4, { rarity: 'signature', signature: 'long_way_round', sell: 8000 }), s = world([sig]); s.sc.piece = id(4);
-  must(words(s.html()).includes('Sell for 8,000 gp') && !words(s.html()).some((x) => /Salvage|Make Very Rare/.test(x)), 'SV-2 a Signature\'s presses are ' + words(s.html()).join());
+  must(words(s.html()).includes('Sell for 8,000 gp') && !words(s.html()).some((x) => /Salvage|Second Trait/.test(x)), 'SV-2 a Signature\'s presses are ' + words(s.html()).join());
   const off = world([row(1)], { salvage: false }); off.sc.piece = id(1);
   must(words(off.html()).includes('Sell for 900 gp') && !words(off.html()).some((x) => /Salvage/.test(x)), 'SV-2 with salvage off a Rare\'s presses are ' + words(off.html()).join());
   const mix = world([row(1), row(2, { rarity: 'very_rare' }), row(3, { slot: 'weapon', base: 'steel_sword' }), row(5, { slot: 'weapon', base: 'steel_sword', rarity: 'very_rare' }), sig]), free = Q.freePiecesOf(mix.cs);
@@ -78,7 +79,7 @@ async function pure(base) {
   const open = world([row(1, { rarity: 'very_rare' })], { gain: 5 }), st = { pick: id(1) }, foot = {}, act = (x, on) => R.actSalvage(on, foot, () => {}, { account: x.account }, x.cs);
   const seen = [see(open, st)]; act(open, st); seen.push(see(open, st), st.msg, open.sent.length); act(open, st); await wait();
   must(js(seen) === js(['false|false|Salvage|5 Armor Parts', 'false|false|Confirm|5 Armor Parts', 'Salvage? Buy Back Unavailable', 0]) && open.sent.length === 1 && open.sent[0][0] === 'hr_piece_salvage' && open.sent[0][1].p_pieces.join() === id(1), 'SV-4 the opened Rare reads ' + js(seen) + ' and sent ' + js(open.sent));
-  must(foot.msg === 'Received 5 Armor Parts (17\u00a0/\u00a020)', 'SV-4 after it the foot says ' + foot.msg);
+  must(foot.msg === 'Received 5 Armor Parts (17\u00a0/\u00a020 for a second Trait)', 'SV-4 after it the foot says ' + foot.msg);
   const shut = world([row(1, { locked: true })]), z = { pick: id(1) }; act(shut, z); act(shut, z); await wait();
   must(see(shut, z) === 'false|true|Salvage|Item Locked' && !shut.sent.length, 'SV-4 a locked one reads ' + see(shut, z) + ' and sent ' + js(shut.sent));
   must(/^true/.test(see(off, { pick: id(1) })) && /^true/.test(see(open, { pick: id(1) }, false)) && /^true/.test(see(world([row(1, { stored: true })]), { pick: id(1) })), 'SV-4 Salvage shows with the switch off, on a Rare on its way or on a stored one');
@@ -89,10 +90,12 @@ async function pure(base) {
   must(js(said) === js(['Sell for 900 gp,Salvage for 1 Armor Part', 'Sell for 1,800 gp,Salvage for 6 Armor Parts', 'Sell']), 'SV-5 the right-click menu reads ' + js(said));
 
   /* SV-3 */
-  const short = world([row(1)], { have: 19, other: 400 }); short.sc.piece = id(1); await short.press('it-rework');   // it stands under Rework
-  must(/disabled[^>]*data-ask="raise"|data-ask="raise"[^>]*disabled/.test(short.html()) && /19 \/ 20 Armor Parts/.test(short.html()), 'SV-3 at 19 of 20 Make Very Rare is on, or says nothing');
-  const full = world([row(1)], { have: 23 }); full.sc.piece = id(1); await full.press('it-ask', { 'data-ask': 'raise' });
-  must(!full.sent.length && words(full.html()).join() === 'Cancel,Upgrade — 50,000 gp' && /45 → 55|58 → 68/.test(full.html()), 'SV-3 Make Very Rare asks ' + full.html().replace(/<[^>]*>/g, ' ').slice(0, 300));
+  const short = world([row(1)], { have: 19, other: 400 }); short.sc.piece = id(1); const second = (x) => x.traits().replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').replace(/^.*?Second Trait/, '').trim();   // beside its Trait
+  must(second(short) === '19 / 20 Armor Parts' && !/data-ask="raise"/.test(short.traits() + short.html()), 'SV-3 at 19 of 20 the second Trait reads ' + second(short));
+  const worn = world([row(1, { worn: { slot: 0, equip_slot: 'helmet' } })], { have: 23 }), poor = world([row(1, { locked: true })], { have: 23 });
+  for (const [x, says] of [[worn, 'Unequip First'], [poor, 'Item Locked']]) { x.sc.piece = id(1); must(second(x) === says && !/data-ask="raise"/.test(x.traits()), 'SV-3 one that can\'t take it now reads ' + second(x) + ', not ' + says); }
+  const full = world([row(1)], { have: 23 }); full.sc.piece = id(1); must(second(full) === 'Add — 50,000 gp' && /data-ask="raise"/.test(full.traits()), 'SV-3 with the parts in hand the second Trait reads ' + second(full)); await full.press('it-ask', { 'data-ask': 'raise' });
+  must(!full.sent.length && words(full.html()).join() === 'Cancel,Add — 50,000 gp' && /45 → 55|58 → 68/.test(full.html()), 'SV-3 the second Trait asks ' + full.html().replace(/<[^>]*>/g, ' ').slice(0, 300));
   await full.press('it-yes');
   must(full.sent.length === 1 && full.sent[0][0] === 'hr_salvage_raise' && full.sent[0][1].p_fee === 50000 && full.sc.piece === id(1), 'SV-3 the yes sent ' + js(full.sent) + ' and the window stands on ' + full.sc.piece);
   const held = world([row(1, { escrow: 'forge', forge: { offer: ['first_rank', 'file_breaker'], rank: 1 }, forge_fee: undefined })]); held.sc.piece = id(1);
@@ -109,7 +112,10 @@ const MUTANTS = [
   ['SV-2 a Signature is salvaged', G, "new Set(['rare', 'very_rare'])", "new Set(['rare', 'very_rare', 'signature'])"],
   ['SV-2 a weapon gives Armor Parts', G, "(p.slot === 'weapon' ? 'weapon' : 'armor')", "('armor')"],
   ['SV-2 the switch is not read', 'src/session/piece-sections.js', 'salvage: ruleOf(raw.salvage)', "salvage: ruleOf(raw.salvage || { need: 20, weapon: { have: 0, rare: 4, very_rare: 12 }, armor: { have: 0, rare: 1, very_rare: 5 } })"],
-  ['SV-3 Make Very Rare is on under the count', 'src/shell/salvage-words.js', 'if (rule[k].have < rule.need)', 'if (false)'],
+  ['SV-3 the second Trait is on under the count', 'src/shell/salvage-words.js', 'if (rule[k].have < rule.need)', 'if (false)'],
+  ['SV-3 a Rare hides its empty second Trait', W + 'iron-item.js', "(piece ? secondHtml(st, piece) : '')", "''"],
+  ['SV-3 a locked Rare takes a second Trait', W + 'iron-item.js', "p.locked ? t('details.why_locked')", "false ? ''"],
+  ['SV-1 the question leaves out what the parts buy', 'src/shell/salvage-words.js', "t('salvage.buys'), { attrs", "'', { attrs"],
   ['SV-4 a Rare is salvaged unasked', 'src/shell/windows/report-sell.js', 'if (asksFirst(st, { key: partsOf(p)', 'if (false && asksFirst(st, { key: partsOf(p)'],
   ['SV-4 the count said is the one before', 'src/shell/windows/report-sell.js', "() => gotWords(got, cs), cs)", "((w) => () => w)(gotWords(got, cs)), cs)"],
   ['SV-5 the menu hides the parts', 'src/shell/windows/all-heroes/cell-menu.js', "if (parts) add(forWords(ctx.character, [one.piece])", "if (parts) add(t('salvage.salvage')"],

@@ -15,7 +15,7 @@ import '../../data/text/late/details.js';
 import '../../data/text/late/early.js';
 import '../../data/text/late/quests.js';
 import { ITEMS } from '../../data/items.js';
-import { TRAITS } from '../../data/traits.js';
+import { traitUse } from '../../render/source-names.js';
 import { traitHelps } from '../../core/upgrade-pick.js';
 import { whole } from '../../render/format.js';
 import { IK } from '../../render/iron-kit.js';
@@ -45,7 +45,7 @@ function kindFits(cs, p) {
 }
 /* the one reason that is true of this hero: what its role does, and the part of the piece that does more for it */
 function whyOf(role, p) {
-  const row = p.traits.map((x) => TRAITS[x.id]).find((r, i) => r && traitHelps(p.traits[i].id, role));
+  const row = p.traits.map((x) => traitUse(x.id)).find((r, i) => r && traitHelps(p.traits[i].id, role));
   if (row && row.raises === 'heal' && role === 'healer') return t('early.yr_heal');
   if (row && row.raises !== 'heal' && row.raises !== 'defense' && role !== 'tank' && role !== 'healer') return t('early.yr_off');
   return role === 'tank' && ITEMS[p.base] && ITEMS[p.base].type === 'armor' ? t('early.yr_armor') : '';

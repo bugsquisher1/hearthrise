@@ -189,7 +189,7 @@ function openCard(ctx, q, top, stand) {
   if (here && q.id === 'task' && ctx.peers().some((p) => (levelOf(p) || { level: 0 }).level > SEWER_TOP)) way = [inWin('tally', '[data-hs-act="take"]:not([disabled])')].concat(way || []);
   /* its View opens the window at once, so what a quest is for is said there too, before the press (played 2026-12-30: only the press was ever read) */
   if (here && !def.first && !def.visit && q.id !== 'rare') words.text = say(q, '') + (uiIron(ctx.doc) && !phoneLook(ctx.doc) ? ' ' + say(q, '_in') : '');   // an older Work opens on the amount (windows/first-batch.js)
-  if (here && (q.id === 'again' || q.id === 'eat') && !onScreen(ctx.doc, INSIDE.again[1]) && onScreen(ctx.doc, STOP)) words.text = t('quests.one_again_work');
+  if (here && (q.id === 'again' || q.id === 'eat') && !onScreen(ctx.doc, INSIDE.again[1]) && onScreen(ctx.doc, STOP)) words.text = t('quests.one_again_work', { stop: (ctx.doc.querySelector(STOP) || { textContent: '' }).textContent.trim() });
   const job = here ? workWay(ctx, q) : null;
   if (job) { way = job.rings; words.text = t(job.text); }
   /* the panel that holds the button is open already: the press that opened it would shut it (reviewed 2026-12-29) */

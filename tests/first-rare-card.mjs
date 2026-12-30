@@ -63,7 +63,7 @@ async function checks(overrides, shots, opts) {
       await at.page.waitForTimeout(1500);
       const l = await at.page.evaluate(LOOK); await shot(at.page, 'first-rare-' + tag.replace(' ', '-'));
       ok(l.rare && !l.bones && !l.out && l.cut && !l.cut.length, 'FR-C2 ' + tag + ' the card: ' + JSON.stringify(l));
-      ok(lang ? /Rzadki/.test(l.name) && /Cecha/.test(l.what) && /^Załóż: /.test(l.press) : l.name === 'Rare Bronze Platelegs' && l.trait === 'Sluice Rush I' && /^\+3% damage/.test(l.does) && /^A Trait is/.test(l.what) && /Defense\s\+\d/.test(l.stats) && /^Equip on \S/.test(l.press), 'FR-C2 ' + tag + ' it reads ' + JSON.stringify(l));
+      ok(lang ? /Rzadki/.test(l.name) && /Cech/.test(l.what) && /^Załóż: /.test(l.press) : l.name === 'Rare Bronze Platelegs' && l.trait === 'Sluice Rush I' && /^\+3% damage/.test(l.does) && /bonus called a Trait/.test(l.what) && /Defense\s\+\d/.test(l.stats) && /^Equip on \S/.test(l.press), 'FR-C2 ' + tag + ' it reads ' + JSON.stringify(l));
       await at.ctx.close();
     }
     if (runs('FR-C3')) {

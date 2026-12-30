@@ -24,12 +24,13 @@ import { perkFacts } from './supply-says.js';
 import { itemIconHtml, itemNameFor } from './widgets/bits.js';
 import { storeFoodOf } from './widgets/vitals-hub.js';
 import { mealNow } from './windows/first-batch.js';
+import { perTryOf } from './windows/work-jobs.js';
 
 export const SEWER = 'millrace_sewer', DEPTHS_SHOWN = Object.freeze([1, 10, 25]);
 
 /** [[label, the Shop's, the hero's own]], or null. */
 export function mealFacts(cs, r) {
-  const id = r.face, [[raw, n] = ['', 1]] = Object.entries(r.inputs || {}), shop = storeFoodOf(settingsOf(cs)), plain = shop && BASIC_INDEX[shop.id], own = ITEMS[id];
+  const id = r.face, [[raw, all] = ['', 1]] = Object.entries(r.inputs || {}), n = Math.max(1, Math.round(all / perTryOf(r.id))), shop = storeFoodOf(settingsOf(cs)), plain = shop && BASIC_INDEX[shop.id], own = ITEMS[id];
   if (!mealNow(cs) || !plain || plain.partner !== id || !own) return null;
   return { shop: shop.id, rows: [[t('early.sp_health'), whole(plain.heals), whole(own.heals)], ...perkFacts(id).filter(([k]) => k === t('perk.gains')).map(([k, v]) => [k, '–', v]),
     [t('early.sp_cost'), gold(shop.price), whole(n) + ' ' + itemNameFor(raw, n)]] };

@@ -334,7 +334,7 @@ export const ROADS_TEXT = Object.freeze({
   ult_anvil: 'Doubles in size and hits everything nearby.',
   ult_bloodletting: 'Deals all remaining Bleeding damage at once.',
   ult_thresher: 'Both hatchets circle and cut everything nearby.',
-  ult_old_scars: 'A hit that would kill starts a few seconds without death.',
+  ult_old_scars: 'When a hit would kill, this hero can\'t die for a few seconds.',
   ult_long_shot: 'One heavy arrow. Leftover damage hits the next enemy.',
   ult_arrow_storm: 'Sets a group on fire, then makes it explode.',
   ult_pathfinder: 'The whole party strikes one enemy together.',

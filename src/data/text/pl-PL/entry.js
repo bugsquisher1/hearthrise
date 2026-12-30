@@ -139,7 +139,7 @@ export const ENTRY = {
   use_shrimp: 'Po ugotowaniu w mieście stają się jedzeniem na polowania',
   use_turnip_seed: 'Wyrastają z nich Rzepy na Farmie',
   party: 'Drużyna',
-  party_grow: 'Przed twoim pierwszym polowaniem dołączy jeszcze trzech bohaterów.',
+  party_grow: 'Przed pierwszym polowaniem dołączy jeszcze trzech bohaterów.',
   name_first: 'Nadaj swojemu bohaterowi imię, aby przejść dalej.',
   name_required: 'Podaj imię',
   enter: 'Wejdź do Hearthrise',

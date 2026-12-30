@@ -36,7 +36,7 @@ export const QUESTS_TEXT = Object.freeze({
   one_again_in: 'Your party goes as deep as it can win, up to your Depth Limit. Down to Depth 25, nobody dies. Below it, danger and rewards both grow. Press **Start Hunt**.',
   one_again_done: 'Your party hunts on while you\'re away, until stamina runs out. More quests wait in **Quests**.',
 
-  one_again_work: 'One of your heroes is at work and can\'t hunt yet. Press **Stop Job**. Anything already finished is kept.',
+  one_again_work: 'One of your heroes is at work and can\'t hunt yet. Press **{stop}**. Anything already finished is kept.',
 
   one_mill_cellar_t: 'The First Hunt',
   one_mill_cellar_g: 'Clear the Mill Cellar',
@@ -55,7 +55,7 @@ export const QUESTS_TEXT = Object.freeze({
   one_talents_g: 'Choose a Talent Tree',
   one_talents: 'Your heroes earn Talent Points as they level up, and each one makes them stronger. Open **Talents** to spend them.',
   one_talents_in: 'Each tree makes {name} a different fighter. Press **Auto-Allocate Points** to compare all three, or spend the points yourself.',
-  one_talents_done: 'Your heroes are stronger for every Talent they learn. Below Level 40, you can reset them for free.',
+  one_talents_done: 'Your heroes are stronger for every Talent they learn. Below Level 40, you can reset your Talents for free.',
   one_talents_hero: '{name} has Talent Points to spend too. Select **{name}** at the top of the screen.',
   one_talents_follow: 'Each tree makes {name} a different fighter. Choose one, then press **Follow Talent Tree**. It spends points now and at every new Level.',
   one_task_t: 'Work for Tamsin',
@@ -122,7 +122,7 @@ export const QUESTS_TEXT = Object.freeze({
   one_training_in: 'A training weapon earns your hero 300% skill XP here until its time runs out.',
   one_house_t: 'A Proper Home',
   one_house_g: 'Buy a House',
-  one_house: 'A House gives you two more Farm plots and new rooms to buy, such as a Training Dummy. Buy your first.',
+  one_house: 'A House gives you two more Farm plots and new additions to buy, such as a Training Dummy. Buy your first.',
   one_house_in: 'Press **Upgrade to House**. The two new plots are yours at once.',
   one_rare_t: 'The First Rare',
   one_rare_g: 'Equip a Rare',

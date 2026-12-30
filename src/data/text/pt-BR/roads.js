@@ -319,7 +319,7 @@ export const ROADS = {
   ult_anvil: 'Dobra de tamanho e atinge todos ao redor.',
   ult_bloodletting: 'Causa de uma vez todo o dano restante de Sangramento.',
   ult_thresher: 'As duas machadinhas giram e cortam tudo ao redor.',
-  ult_old_scars: 'Um golpe que mataria dá alguns segundos sem morrer.',
+  ult_old_scars: 'Quando um golpe mataria, este herói não pode morrer por alguns segundos.',
   ult_long_shot: 'Uma flecha pesada. O dano que sobra atinge o próximo inimigo.',
   ult_arrow_storm: 'Incendeia um grupo e depois o faz explodir.',
   ult_pathfinder: 'O grupo inteiro atinge junto um inimigo.',

@@ -33,6 +33,7 @@
 //   Q-38 Your First Rare opens for a new account's first open Rare that nobody wears, never for an older account, one worn or on its way, or once the quest is done; it recommends the hero whose role the Trait helps
 //   Q-39 A Hot Meal shows the food made beside the Shop's, on its own step and job alone; Something Better shows what a kill pays at Depth 10 and 25, more XP and gold for stronger enemies
 //   Q-41 inside a window on an older phone the card names that phone's own press: Enter with Party, Start, Buy
+//   Q-42 beside a panel as wide as its window the card has no room: it keeps its band under the title, never half off the screen
 //   Q-16 the first ground can be started until its quest is done; the tutorial's meal is one small batch; the Hearth's View leads during a hunt too
 //   Q-11 no card over a window it is not about; a followed quest shows with tips off; after the first reward a hunt has its warnings and no lessons
 // ci-step: client-guards | Quests - a new account is led by a short tutorial that pays, then by goals it picks, an older account loses nothing
@@ -56,6 +57,7 @@ import { pathShows } from '../src/session/path-sections.js';
 import { inTownOnly, lessonsPut } from '../src/shell/quest-door.js';
 import { canReplay } from '../src/shell/coach-replay.js';
 import { firstPick, mealNow } from '../src/shell/windows/first-batch.js';
+import { besideSpot, fitsAcross } from '../src/shell/iron-tip.js';
 import { olderText, questCard, questFootHtml, shutsAfter } from '../src/shell/quest-card.js';
 import { t } from '../src/render/player-text.js';
 import { freeInSteps } from '../src/shell/windows/away.js';
@@ -140,14 +142,16 @@ function run(x) {
     const who = x.wearers(four(LEGS), firstFind(four(LEGS)));
     ok('Q-38', who.length === 2 && who[0].slot === 1 && who[0].why !== who[1].why && who[0].gains.some(([w, tone]) => /Defense/.test(w) && tone === 'gain'), 'a damage Trait is not recommended to the damage dealer: ' + JSON.stringify(who.map((w) => [w.slot, w.why, w.gains]))); }
   /* Q-39: the two steps that show their numbers (Tyler 2026-12-30: "Explain the economic and combat benefits of crafted supplies", "Connect equipment upgrades to hunting depth, danger and rewards") */
-  { const SET = { preset: 0, slots: [{ slot: 1, enabled: true, action: { type: 'consume', id: 'cooked_shrimp', store: 'salted_shrimp' } }], store: [{ id: 'salted_shrimp', kind: 'heal', price: 3 }] }, R = { face: 'cooked_shrimp', inputs: { raw_shrimp: 1 } };
+  { const SET = { preset: 0, slots: [{ slot: 1, enabled: true, action: { type: 'consume', id: 'cooked_shrimp', store: 'salted_shrimp' } }], store: [{ id: 'salted_shrimp', kind: 'heal', price: 3 }] }, R = { id: 'meal_b0', face: 'cooked_shrimp', inputs: { shrimp: 146 } };
     const at = (n, more) => { const h = hero({ level: 6, quests: Q(ids6.slice(0, n), open(ids6[n])) }), read = h.read; return { ...h, read: (k) => (k === 'hunt_settings' ? SET : read(k)), ...more }; }, ids6 = FIRST_STEPS.map((q) => q.id);
     const f = x.food(at(ids6.indexOf('meal')), R);
-    ok('Q-39', !!f && f.rows[0][1] === '72' && f.rows[0][2] === '96' && f.rows.some(([, a, b]) => a === '–' && b === '+15%') && /3/.test(f.rows.at(-1)[1]), 'the meal beside the Shop\'s reads ' + JSON.stringify(f && f.rows));
+    ok('Q-39', !!f && f.rows[0][1] === '72' && f.rows[0][2] === '96' && f.rows.some(([, a, b]) => a === '–' && b === '+15%') && /3/.test(f.rows.at(-1)[1]) && f.rows.at(-1)[2] === '1 Raw Shrimp', 'the meal beside the Shop\'s reads ' + JSON.stringify(f && f.rows));
     ok('Q-39', !x.food(at(ids6.indexOf('gear')), R) && !x.food(at(ids6.indexOf('meal')), { face: 'roast_rat', inputs: {} }), 'the comparison stands on another step or another job');
     const d = x.deep([at(6)]), on = (n) => { const cs = at(n); return depthsHtml([cs], questsOf(cs)); };
     ok('Q-39', d.length === 3 && d[0].xp === 1 && d[1].xp > 1 && d[2].xp > d[1].xp && d[2].gold > d[1].gold && d[2].pack > d[1].pack, 'deeper does not pay more: ' + JSON.stringify(d));
     ok('Q-39', !!on(ids6.indexOf('gear')) && !on(ids6.indexOf('meal')), 'what a kill pays stands on another step'); }
+  /* Q-42: Choose a Talent Tree fills Talents at 1366x768, and the card stood half off the screen (played in Polish, 2026-12-30); a narrow panel keeps it at its side */
+  { const at = (panel) => x.beside({ left: 60, top: 120, width: 980, height: 200 }, panel, 240, 1084, 640, 8); ok('Q-42', !x.fits(at({ left: 30, top: 80, width: 1020, height: 320 }).x, 250, 1084, 8) && x.fits(at({ left: 30, top: 80, width: 640, height: 320 }).x, 250, 1084, 8), 'a card beside a full panel counts as whole'); }
   /* Q-41: played on a phone 2026-12-30: the cards named Start Hunt, Start Cooking and Buy and Equip All, and none of the three is on its screen */
   for (const id of ['sewer', 'again', 'meal', 'gear']) { const s = x.older({ id }, say_(id)); ok('Q-41', !/Start Hunt|Start Cooking|Buy and Equip All/.test(s) && /\*\*(Enter with Party|Start|Buy)\*\*/.test(s), 'an older phone reads: ' + s); }
   const same = (a, b) => JSON.stringify([...a].map((r) => JSON.stringify(r)).sort()) === JSON.stringify([...b].map((r) => JSON.stringify(r)).sort());
@@ -432,7 +436,7 @@ const NAMES = Object.fromEntries(['en', 'pt-BR', 'pl-PL'].map((lang) => {
 const isName = (lang, name) => { const n = NAMES[lang], s = name.toLowerCase(); return /^(?:\d+|\{\w+\})$/.test(name) || n.said.has(s) || n.like.some((re) => re.test(name)) || n.ends.some((e) => e.endsWith(' ' + s)) || (lang === 'pl-PL' && n.stems.has(stem(name))); };
 const strangers = (rows) => rows.flatMap((r) => [...r.text.matchAll(GOLD)].filter((m) => !isName(r.lang, m[1])).map((m) => r.lang + ' ' + r.id + ' "' + m[1] + '"'));
 const say_ = (id) => t('quests.one_' + id + '_in');
-const real = { words: WORDS, marked, moment: momentOf, finale: finaleOf, find: firstFind, wearers: wearersOf, food: mealFacts, older: olderText, deep: depthFactsOf, sql: SQL, first: firstPickWaits, keeps: keepsLimit, shuts: shutsAfter, choices: choicesOf, shows: pathShows, card: questCard, pays: payRows, ringed: ringedOnHud, cur: currentQuest, put: lessonsPut, parts: laterParts, town: inTownOnly, foot: questFootHtml, free: freeInSteps, invite: patchInvite, recruit: () => renderRecruit(), replay: canReplay, meal: mealNow, of: questsOf, css: [['iron', CSS('iron-hud')], ['phone', CSS('shell')], ['notices', CSS('windows')]] };
+const real = { words: WORDS, marked, moment: momentOf, finale: finaleOf, find: firstFind, wearers: wearersOf, food: mealFacts, beside: besideSpot, fits: fitsAcross, older: olderText, deep: depthFactsOf, sql: SQL, first: firstPickWaits, keeps: keepsLimit, shuts: shutsAfter, choices: choicesOf, shows: pathShows, card: questCard, pays: payRows, ringed: ringedOnHud, cur: currentQuest, put: lessonsPut, parts: laterParts, town: inTownOnly, foot: questFootHtml, free: freeInSteps, invite: patchInvite, recruit: () => renderRecruit(), replay: canReplay, meal: mealNow, of: questsOf, css: [['iron', CSS('iron-hud')], ['phone', CSS('shell')], ['notices', CSS('windows')]] };
 if (process.argv.includes('--selftest')) {
   const plants = [
     ['a reward raised on the server alone', { ...real, sql: SQL.replace("'turnip_juice', 40)", "'turnip_juice', 400)") }, 'Q-1'],
@@ -474,6 +478,7 @@ if (process.argv.includes('--selftest')) {
     ['a button renamed under its gold name', { ...real, words: WORDS.concat({ lang: 'en', id: 'x', text: 'Press **Begin Hunt**.' }) }, 'Q-35'], ['the marks drawn as they are written', { ...real, marked: (s) => s }, 'Q-35'],
     ['the choice of two stays over the player\'s own rules', { ...real, moment: (a) => momentOf(a, []) }, 'Q-36'], ['no better moment is offered', { ...real, moment: () => null }, 'Q-36'],
     ['a Rare promised to a party that has one', { ...real, finale: (c) => { const f = finaleOf(c); return { ...f, ahead: [{ id: 'rare' }, ...f.ahead] }; } }, 'Q-37'], ['Your First Rare opens for every account', { ...real, find: (c) => ({ id: c.character.read('pieces').pieces[0].id }) }, 'Q-38'], ['the Shop\'s food reads as the hero\'s own', { ...real, food: (...a) => { const f = mealFacts(...a); return f && { ...f, rows: f.rows.map(([k, , b]) => [k, b, b]) }; } }, 'Q-39'], ['a deeper kill pays the same', { ...real, deep: (h) => depthFactsOf(h).map((r) => ({ ...r, xp: 1 })) }, 'Q-39'],
+    ['a card off the screen counts as whole', { ...real, fits: () => true }, 'Q-42'],
     ['an older phone reads the computer\'s words', { ...real, older: (q, text) => text }, 'Q-41'],
     ['it recommends whoever leads', { ...real, wearers: (...a) => wearersOf(...a).reverse() }, 'Q-38'],
     ['the hunt line stands in town', { ...real, finale: (c) => { const f = finaleOf(c); return { ...f, line: [{ id: 'hunt' }, { id: 'boss' }, { id: 'level' }] }; } }, 'Q-37']);

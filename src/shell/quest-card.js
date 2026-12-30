@@ -7,7 +7,7 @@
 //
 //   questCard(ctx, quests, o, usual)   the card, or null
 //   questFootHtml(card)                its reward and its press
-//   actQuest(ctx, action, ev)          Claim
+//   actQuest(ctx, action, ev)          Claim; a step of First Steps shuts its own window with it (shutsAfter)
 //   sendClaim(ctx, sc, repaint, id, btn, slot)    the claim itself, for the card and the Quests window; `slot` the hero picked for a choice
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/details.js';
@@ -58,7 +58,7 @@ const INSIDE = Object.freeze({ rare: [inWin(REPORT, 'button[data-step="equip"]:n
   meal: work('cooking'), fish: work('fishing', 'fish_b0'), farm: [inWin('farm', '[data-hs-act="tend"]:not([disabled])')], talents: TREES, mine: work('mining', 'ore_b0'), craft: work('smithing', 'honing_stone_b0', true), loadout: [inWin('hunt-prep', '[data-hs-act="save"].is-primary:not([disabled])'), inWin('hunt-prep', '[data-coach-hook="setup-save"]:not([disabled])')], chest: [inWin('tower', ':is([data-hs-act="ic-open"], [data-hs-act="chest-use"]):not([disabled])'), tabOf('tower', 'chest')],
   risk: [inWin('hunts', '[data-hs-act="limit"][data-to="25"]:not([disabled])'), pick('meadowbrook_thicket')],
   ratking: [inWin('hunts', '[data-hs-act="call-now"]:not([disabled])'), inWin('hunts', ':has(.hw-hunt[data-hunt="' + SEWER + '"][aria-selected="true"]) .hw-hd-tab[data-tab="boss"][aria-selected="false"]'), pick(SEWER)],
-  gear: [inWin('shop', '[data-hs-act="outfit"]:not([disabled])'), inWin('shop', '[data-hs-act="buy"]:not([disabled])'), inWin('shop', '[data-tab="buy"][aria-selected="false"]')],
+  gear: [inWin('shop', ':has([data-tab="buy"][aria-selected="true"]) [data-hs-act="confirm-yes"]:not([disabled])'), inWin('shop', '[data-hs-act="outfit"]:not([disabled])'), inWin('shop', '[data-hs-act="buy"]:not([disabled])'), inWin('shop', '[data-tab="buy"][aria-selected="false"]')],
   again: [inWin('hunts', ':has(.hw-hunt.is-rec):not(:has(.hw-hunt.is-rec[aria-selected="true"])) .hw-hunt.is-rec[aria-selected="false"]'), inWin('hunts', '.hw-primary:not([data-hs-act="call-go"]):not([disabled])'), STOP, inWin('hunts', '.hw-hunt[data-hunt][aria-selected="true"]')],
   temper: [inWin('shop', '[data-hs-act="temper"]:not([disabled])'), inWin('shop', '[data-svc="temper"][aria-pressed="false"]'), tabOf('shop', 'services')],
   friend: [inWin('friends', '[data-hs-act="fr-add"]:not([disabled])')], imbue: work('artificing', 'imbuement_life_leech_1', true), house: [inWin('house', '.hw-primary:not([disabled])')], tower: [inWin('tower', '.hw-primary:not([disabled])'), inWin('tower', '.tt-go:not([disabled])')], hearth: [inWin('hearth', '[data-hs-act="flame-burn"]:not([disabled])')], havora: [], training: [] });
@@ -96,6 +96,9 @@ function claimCard(q, top) {
   const seen = QUEST_BY_ID[q.id].visit, over = q.id === FIRST_STEPS[FIRST_STEPS.length - 1].id;   // the last step's Claim ends the tutorial
   return { ...base(q), id: 'quest_claim_' + q.id, claim: true, title: over ? t('quests.over_t') : seen ? say(q, '_t') : t('quests.complete'), text: SC.id === q.id && SC.msg ? SC.msg : over ? t('quests.over') : say(q, seen ? '_in' : '_t'), win: top, near: false, rings: [CLAIM] };
 }
+
+/* the Claim waits under what is open: that is closed first */
+const shutFirst = (q, top, words, rings) => ({ ...claimCard(q, top), claim: false, part: 'shut', text: t(words), rings });
 
 /* a friend's hero leads: only the leader picks the hunt, so nobody else is sent to a Start Hunt they can't press (reviewed 2026-12-29) */
 function leaderOf(ctx) {
@@ -172,6 +175,10 @@ function bareLeads(ctx, quests, o) {
 const callsHome = (ctx, h) => !seatedWithFriend(ctx.character) && !bossUp(h) && ((!!h.huntFromMs && (serverNowOf(ctx.character) ?? Date.now()) - h.huntFromMs > LONG_MS)
   || (h.huntId === SEWER && ctx.peers().every((p) => (levelOf(p) || { level: 0 }).level > SEWER_TOP)));
 
+/** Does the step of First Steps now on wait only for its Claim in town, past the first hunt (whose report leads by ./iron-steps.js)? Seals still shut come first: the ring sent
+    a player home past ten of them (played 2026-12-30, ten hours away in the middle of The Sewer). */
+export const questWaits = (ctx, quests, tips) => !!tips && !!quests && quests.step > 1 && !!quests.open[0]?.done && !isFirst(ctx.character) && !unopenedOf(ctx.character).length;
+
 /* a step looked at after Skip Tutorial is a quest like any other: no step number, no second Skip */
 export function questCard(ctx, quests, o, usual) {
   const card = cardNow(ctx, quests, o, usual), at = topOf(ctx.wm);
@@ -183,7 +190,8 @@ export function questCard(ctx, quests, o, usual) {
 
 function cardNow(ctx, quests, o, usual) {
   const cs = ctx.character, h = huntOf(cs), out = !!h && !h.ended, lead = rareLeads(ctx, quests, o), q = currentQuest(quests, o.followed || null) || lead;
-  if (bossEnding(cs, Date.now()) && !bossCardOld(cs, Date.now())) return null;   // a boss just beaten holds the screen, then its report
+  const ends = bossEnding(cs, Date.now());
+  if (ends && !bossCardOld(cs, Date.now())) return null;   // a boss just beaten holds the screen, then its report
   if (quests.step === 1 && !(q && q.done)) {
     /* the party is made and a friend leads it: the first hunt is the friend's to start (with heroes still to recruit, the card leads to them) */
     const leader = !out && q && ctx.peers().length > 1 ? leaderOf(ctx) : '';
@@ -212,8 +220,12 @@ function cardNow(ctx, quests, o, usual) {
     if (!over && !q.done && q.id === 'bar') return openCard(ctx, q, top, o.stand);
     return over ? { ...base(q), id: 'quest_home', title: t('quests.home_t'), text: t(boss ? 'quests.home_boss' : friend ? 'quests.home_friend' : phoneLook(ctx.doc) ? 'quests.home_phone' : 'quests.home'), rings: friend || boss ? [] : LEAVE } : { ...base(q), id: 'quest_out', title: q.done ? t('quests.complete') : say(q, '_t'), text: t('quests.out'), rings: [] };
   }
+  /* a step done on the hunt just told: its reward is in town, so the report says so and rings the way there (played 2026-12-30: back from The Sewer the gold press was Hunt Again) */
+  /* his card still up after a while: it is closed first, and the report with the first gear opens (played 2026-12-30: the Claim beside it was pressed, and the gear stayed off) */
+  if (ends && !top && q?.done && def.first) return shutFirst(q, top, 'quests.shut', ['.bc [data-bc="close"]']);
+  if (top === REPORT && uiIron(ctx.doc) && questWaits(ctx, quests, o.tips)) return { ...shutFirst(q, top, 'quests.report_claim', [inWin(REPORT, '.rp-home'), inWin(REPORT, '.rp-close')]), whole: false };
   /* the first report: put the helmets on, then home; the quests start there */
-  if (top === REPORT && !uiIron(ctx.doc) && (quests.step === 1 || (def && def.first && q.done && o.tips))) return { ...claimCard(q, top), claim: false, part: 'shut', text: t('quests.shut'), rings: [inWin(REPORT, '[data-hs-close]')] };   // a phone's report covers the Claim
+  if (top === REPORT && !uiIron(ctx.doc) && (quests.step === 1 || (def && def.first && q.done && o.tips))) return shutFirst(q, top, 'quests.shut', [inWin(REPORT, '[data-hs-close]')]);   // a phone's report covers the Claim
   /* a phone's report keeps its Equip row under the fold: the card stands beside the report and rings it (played 2026-12-29) */
   if (top === REPORT && lead && !lead.done && !uiIron(ctx.doc)) return { ...openCard(ctx, lead, top, o.stand), beside: true };
   if (top === REPORT && !q && !uiIron(ctx.doc)) { const bare = bareLeads(ctx, quests, o); if (bare) return { ...openCard(ctx, bare, top, o.stand), title: t('quests.armor_t'), beside: true }; }
@@ -277,10 +289,16 @@ export async function sendClaim(ctx, sc, repaint, id, btn = null, slot = ctx.cha
   return r;
 }
 
+/** The window a step's Claim shuts: its own, once the next step is about another (played 2026-12-30: five times the only thing to do was to close a window by hand). Pure. */
+export function shutsAfter(id) {
+  const [q, next] = FIRST_STEPS.slice(FIRST_STEPS.findIndex((s) => s.id === id));   // any other quest: the last step alone, with no next
+  return next && next.win !== q.win ? q.win : null;
+}
+
 export function actQuest(ctx, action, ev) {
   if (action !== 'quest-claim') return false;
   if (ev.type !== 'click') return true;
   const b = ev.target && ev.target.closest ? ev.target.closest('[data-quest]') : null;
-  if (b && !SC.pending) { sendClaim(ctx, SC, () => {}, b.getAttribute('data-quest'), b); }
+  if (b && !SC.pending) { const id = b.getAttribute('data-quest'), at = shutsAfter(id); sendClaim(ctx, SC, () => {}, id, b).then((r) => { if (r.ok && at && topOf(ctx.wm) === at) ctx.wm.close(at); }); }
   return true;
 }

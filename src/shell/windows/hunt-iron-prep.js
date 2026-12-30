@@ -13,13 +13,12 @@ import { text, cls, attr, markup } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { listWords, whole, capital, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
-import { CONSUMABLES } from '../../data/consumables.js';
 import { dec } from '../../data/lang.js';
 import { levelOf } from '../../session/character-sections.js';
-import { nameOf, blessingsOf, carriedOf } from '../../session/item-sections.js';
+import { nameOf, blessingsOf } from '../../session/item-sections.js';
 import { settingsOf } from '../../session/hunt-sections.js';
 import { restoresOn } from '../../hunt-view/cast-view.js';
-import { itemIconHtml, itemName } from '../widgets/bits.js';
+import { itemIconHtml } from '../widgets/bits.js';
 import { amountOf, splitOf, OVER_S } from '../widgets/iron-supplies.js';
 import { beforeLines, reserveWords, supplyCells } from '../hunt-go.js';
 import { lastsOf } from '../supply-dry.js';
@@ -42,13 +41,10 @@ export function beforeRow(l) {
 }
 
 /* store food too weak for the ground, by its name: the new bar shows no slot numbers (next-copy review 2026-12-23 H47) */
-const weakRow = (w, h, hunt) => ({ label: t('hunting.food'), value: t(!w.hp ? 'bar.food_weak' : ownFood(h) ? 'depth.weak_food_after' : 'depth.weak_food', Object.assign({}, w, { own: ownFood(h), heal: whole(onGround(h, hunt, 'food', w.amount)) })), more: '' });
-/* the hero's own food, eaten before the store's, by its name, or '': the warning is of what comes after it (play review, 2026-12-28: "Salted Shrimp" beside a bag of Cooked Shrimp) */
-function ownFood(h) {
-  const set = settingsOf(h), has = new Set((carriedOf(h) || []).filter((r) => r.qty > 0).map((r) => r.id));
-  const sl = set && set.slots.find((s) => s && !s.empty && s.enabled !== false && s.action && s.action.type === 'consume' && has.has(s.action.id) && (CONSUMABLES[s.action.id] || {}).kind === 'food');
-  return sl ? itemName(sl.action.id) : '';
-}
+const weakRow = (w, h, hunt) => ({ label: t('hunting.food'), value: t(!w.hp ? 'bar.food_weak' : ownFood(h, hunt) ? 'depth.weak_food_after' : 'depth.weak_food', Object.assign({}, w, { own: ownFood(h, hunt), heal: whole(onGround(h, hunt, 'food', w.amount)) })), more: '' });
+/* the hero's own food, eaten before the store's, by its name, or '': the warning is of what comes after it (play review, 2026-12-28: "Salted Shrimp" beside a bag of
+   Cooked Shrimp; played 2026-12-30: and beside 75 the hunt takes from Storage) */
+const ownFood = (h, hunt) => { const at = (supplyCells(h, hunt) || {}).food; return at && at.own ? at.own.name : ''; };
 
 /**
  * WHAT NEEDS ATTENTION among the heroes a press sends (`going`: go-ask.js goingOwn): [{ key, cs, name, mine, label, words, short, bar, moves }]. A supply that is

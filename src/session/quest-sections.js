@@ -77,14 +77,16 @@ export function rewardsReady(cs) {
 const TO_DO_SHOWN = 3;   // quests to do listed at once: the next follow as these are finished, so a long absence never leaves a wall of them
 export function listedQuests(quests, followed = null) {
   if (!quests) return [];
-  const todo = quests.open.filter((q) => !q.done);
-  return quests.open.filter((q) => q.done).concat(todo.sort((a, b) => Number(b.id === followed) - Number(a.id === followed)).slice(0, TO_DO_SHOWN));
+  /* the rewards to claim first, a place to see after them (an iron weapon to choose stood third, played 2026-12-30), then the followed one */
+  const at = (q) => (q.done ? +!!QUEST_BY_ID[q.id].visit : q.id === followed ? 2 : 3);
+  return [...quests.open].sort((a, b) => at(a) - at(b)).slice(0, quests.open.filter((q) => q.done).length + TO_DO_SHOWN);
 }
 
-/** What finished quests still owe this hero, listed yet or not: the Shop never sells a piece a Claim gives (./../shell/next-buy.js). [{ id, qty }] */
+/** What finished quests still owe this hero, listed yet or not: the Shop never sells a piece a Claim gives (./../shell/next-buy.js). A reward one hero of four is picked for is
+    owed to none of them yet: four Level 16 heroes kept their practice weapons past Buy and Equip All (played 2026-12-30). [{ id, qty }] */
 export function owedOf(cs) {
   const raw = cs && cs.record ? cs.read('quests') : null, open = raw && Array.isArray(raw.open) ? raw.open : [];
-  return open.filter((q) => q && q.done === true && Array.isArray(q.gives)).flatMap((q) => q.gives.filter((g) => g && g.slot === cs.slot && g.qty > 0).map((g) => ({ id: g.item, qty: g.qty })));
+  return open.filter((q) => q && q.done === true && Array.isArray(q.gives)).flatMap((q) => q.gives.filter((g) => g && g.slot === cs.slot && g.qty > 0 && !g.pick).map((g) => ({ id: g.item, qty: g.qty })));
 }
 
 /** What a quest pays, one line an item: [{ item, qty }], four heroes' rings as one line of 4. */

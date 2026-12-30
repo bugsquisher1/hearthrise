@@ -192,8 +192,6 @@ export const EARLY = {
   nu_ability_at: '{name}, {skill} {level}',
   nu_opened: 'Desbloqueado',
   gs_next_talents: 'A seguir: Talentos',
-  gs_next_gear: 'A seguir: Equipamento',
-  gs_report_gear: 'Equipe os elmos do Roedor.',
   gs_next_tasks: 'A seguir: Tarefas',
   gs_next_hunt: 'A seguir: {ground}',
   gs_report_talents: 'Feche este relatório para gastar os Pontos de Talento.',

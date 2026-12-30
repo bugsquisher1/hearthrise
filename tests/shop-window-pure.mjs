@@ -377,6 +377,9 @@ async function pure(base) {
   if (!upFor([at(10)], 'copper_ring') || upFor([at(64)], 'copper_ring')) fails.push('SH-10 the arrow on a Copper Ring: ' + JSON.stringify([10, 64].map((n) => upFor([at(n)], 'copper_ring'))));
   /* the counter's line on the upgrades for sale and its first Savings Goal count one purse: the gold over the reserve (T123) */
   const { restHtml } = await imp('src/shell/windows/shop-iron/counter.js'), ring = [{ offer: 'shop.copper_ring', item: 'copper_ring', kind: 'gear', price: 180 }];
+  /* Extra Hunting Time was the one goal of a new player's first Shop, with 5,000 gp in hand (played 2026-12-30) */
+  const extraAt = (level) => { const h = at(level), cs = { ...h, read: (k) => (k === 'time_blocks' ? { hunt: { available: true, price: 4600, bought: 0, per_day: 2, block_ms: 7200000 } } : k === 'shop' ? { offers: [] } : k === 'state' ? { gold: 5803 } : k === 'name' ? 'Hollis' : h.read(k)) }; return /data-svc="stam"/.test(restHtml({ character: cs, peers: () => [cs], account: { characters: () => [cs] }, glyphs: {} }, { gold: 5803, shop: { offers: [] } }, {}).pan); };
+  if (extraAt(9) || !extraAt(10)) fails.push('SH-10 Extra Hunting Time as a Savings Goal at Levels 9 and 10: ' + [extraAt(9), extraAt(10)]);
   const counted = [659, 690].map((purse) => {
     const h = at(10), cs = { ...h, read: (k) => (k === 'shop' ? { offers: ring } : k === 'state' ? { gold: purse } : k === 'name' ? 'Hollis' : h.read(k)) };
     const said = restHtml({ character: cs, peers: () => [cs], account: { characters: () => [cs] }, glyphs: {} }, { gold: purse, shop: { offers: ring } }, {}).pan.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
@@ -497,6 +500,7 @@ const MUTANTS = [
   /* SH-10 */
   ['a Trade-off names its losses only', 'src/shell/stat-names.js', 'return other ? out.slice(0, -1).concat(other) : out;', 'return out;'],
   ['a Trade-off beside an empty off-hand names two losses', 'src/shell/windows/inventory/iron-item.js', "if (r.verdict === 'tradeoff' && shown.length === 1", "if (false && shown.length === 1"],
+  ['Extra Hunting Time is a new hero\'s goal', 'src/shell/windows/shop-iron/counter.js', 'const EXTRA_FROM = 10', 'const EXTRA_FROM = 0'],
   ['the counter shows Strength as if it counted everywhere', 'src/shell/windows/shop-iron/counter.js', 'statTip(l.key) ? {', 'false ? {'],
   ['a worn piece reads Owned 0', 'src/shell/windows/shop-iron/shelves.js', '=> worn[k] && !rares[k]', '=> false && !rares[k]'],
   ['an upgrade the reserve holds back reads Affordable', 'src/shell/windows/shop-iron/counter.js', 'marked.filter((o) => o.price <= free)', 'marked.filter((o) => o.price <= purse)'],

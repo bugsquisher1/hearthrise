@@ -156,7 +156,7 @@ function patchGroups(el, n, two) {
     text(gp.querySelector('.hi-gh'), label);
     gp.setAttribute('data-lanes', g.lanes.join(' '));   // where a tip's free slot is: a healer's damage abilities stand on the right (iron-coach.js ring)
     const cells = groupCells(g.at, n.plan.next, two, n.offers[k]), key = g.id + ':' + cells.map((c) => (c.plus ? '+' : c.later ? c.later.id + '@' : c.empty ? '-' : '') + c.slot).join();
-    if (PLAN.get(rows) !== key) { rows.innerHTML = rowsHtml(cells, PER_ROW, label); PLAN.set(rows, key); }
+    if (PLAN.get(rows) !== key) { rows.innerHTML = rowsHtml(cells, PER_ROW, label, g.id); PLAN.set(rows, key); }
   });
   for (const li of el.querySelectorAll('.hi-rows .hb-slot:not(.is-empty)')) patchCell(li, n.ctx, n.view(Number(li.getAttribute('data-slot'))));
 }
@@ -503,7 +503,7 @@ export function actIronBar(ctx, el, action, ev, hit, { repaint, openOn, drop }) 
   hideIronTip(el);
   if (slot) {
     if (!empty) openMenu(ctx, el, li);
-    else if (hit.hasAttribute('data-slot')) openOn(ctx, Number(hit.getAttribute('data-slot')), 'spells');
+    else if (hit.hasAttribute('data-slot')) openOn(ctx, Number(hit.getAttribute('data-slot')), 'spells', hit.getAttribute('data-grp'));
     return true;
   }
   if (action === 'hi-pop') openPop(ctx, el, hit.getAttribute('data-x'));

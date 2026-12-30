@@ -322,10 +322,12 @@ export function supplyWords(s, cs, carried, carriedOnly = false) {
     if (kind === 'rune') { out.push({ id: kind, text: KIND_WORDS[kind] + ': ' + (bought ? words[0] : runeLine(parts, carried)), short: false }); continue; }
     /* A food or drink the bag holds and no slot names goes unused, whatever else the bar buys (panel 2026-11-01: 78 Turnip Juice sat
        through a hunt under "Drink: from the store"; a slot names ONE item, Tyler 2026-10-21): said beside what the bar will do. */
-    const spare = usable && HEADS_UP_KINDS.has(kind) ? spareWords(kind, could, barNames(s), carriedOnly) : '';
+    /* a few left over from a bar that has its own are no line: one Roast Rat was a row on each of four heroes (played 2026-12-30) */
+    const some = could.filter((r) => !usable || r.qty > 4);
+    const spare = usable && HEADS_UP_KINDS.has(kind) ? spareWords(kind, some, barNames(s), carriedOnly) : '';
     /* ...WITH ITS ONE PRESS (fast-forward round 3, pass G: 400 Cooked Shark packed and a hunt that bought 820 store food): `bar` the stack
        Put on the bar sets ahead of the store's slot (bar-assign.js assignToBar), whatever else the bar holds */
-    const spareId = HEADS_UP_KINDS.has(kind) ? (spareOf(kind, could, barNames(s)) || {}).id || null : null;
+    const spareId = HEADS_UP_KINDS.has(kind) ? (spareOf(kind, some, barNames(s)) || {}).id || null : null;
     /* nothing usable: the stocks are listed, never chained with "then" (no fallback runs between empties) */
     const take = parts.filter((p) => p.own && p.own.stored > 0).map((p) => ({ item: p.own.id, qty: p.own.stored }));
     /* ...and the store buys the food while the bag holds raw food a Cook job takes (cook-next.js; critic audit 2026-12-11 P1-2): `cook` its job */

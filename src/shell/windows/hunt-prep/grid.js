@@ -87,7 +87,7 @@ export function patchGrid(root, ctx, sc, view, off) {
 
 /* OPEN CONFIGURE ACTION ON SLOT i OF THE COPY: hosted, so its Move up and Move down write to the copy, and its Save and Empty slot
    write the copy and then save it (`save`, the builder's Save): one press keeps the change. */
-function openOn(ctx, sc, i, save, kind) {
+function openOn(ctx, sc, i, save, kind, grp) {
   const cs = ctx.character;
   const host = {
     bar: () => sc.draft.slots.slice(),
@@ -97,7 +97,7 @@ function openOn(ctx, sc, i, save, kind) {
     after: () => ctx.refresh('hunt-prep'),
     save,
   };
-  openSlotIn(cs, i, host, kind);
+  openSlotIn(cs, i, host, kind, grp);
   resetConfigureView(cs);
   ctx.show('configure-action');
   ctx.refresh('configure-action');
@@ -182,11 +182,11 @@ export function actGrid(ctx, body, sc, repaint, ev, el, save) {
       return false;
     case 'keydown':
       if (!(ev.key === 'Enter' || ev.key === ' ')) return false;
-      if (d && !sc.pending) openOn(ctx, sc, i, save, kind);
+      if (d && !sc.pending) openOn(ctx, sc, i, save, kind, grp);
       return true;
     case 'click':
       if (sc.swallowUntil && ctx.now() < sc.swallowUntil) { sc.swallowUntil = 0; return true; }
-      if (d && !sc.pending) openOn(ctx, sc, i, save, kind);
+      if (d && !sc.pending) openOn(ctx, sc, i, save, kind, grp);
       return true;
     default: return false;
   }

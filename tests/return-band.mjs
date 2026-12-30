@@ -17,6 +17,7 @@
 // mutant-anchors: src/shell/windows/report-back.js src/shell/windows/report-side.js src/styles/report.css
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { ROOT, planted } from './_pure-guard.mjs';
@@ -25,7 +26,7 @@ const HOUR = 3600000, SID = '5d1c0f2e-0000-4000-8000-000000000001', NOW = 176070
 const line = (slot, facts = {}, over = {}) => ({ slot, kind: 'away', session: SID, at: NOW - HOUR, ...over, facts: { gone: HOUR, xp: 1000, lvFrom: 17, lvTo: 18, looted: 500, paid: 120, kills: 40, ...facts } });
 
 async function pure(base = ROOT) {
-  const fails = [], { sinceOf, levelGoal, placeLine } = await import(pathToFileURL(join(base, 'src/shell/windows/report-back.js')).href);
+  const fails = [], { sinceOf, levelGoal, placeLine, rewardGoal } = await import(pathToFileURL(join(base, 'src/shell/windows/report-back.js')).href);
   const is = (id, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) fails.push(id + ' reads ' + JSON.stringify(got) + ', not ' + JSON.stringify(want)); };
   const two = [line(0), line(1, { xp: 1200, kills: 43, lvFrom: 18 })], of = (lines, ms = 11 * HOUR) => sinceOf({ lines, ms });
   is('RB-1 two heroes', of(two), { xp: 2200, levels: 1, coins: 1000, paid: 240, kills: 43 });
@@ -45,8 +46,17 @@ async function pure(base = ROOT) {
   const tower = placeLine({ ground: false, name: 'The Tower', level: 40, hunt: null }).slice(1, 4).join(' ');
   if (!/40/.test(tower) || /[{}]/.test(tower)) fails.push('RB-5 the Tower reads ' + tower);
   } catch (e) { fails.push('RB-5 ' + e.message); }
+  /* RB-7: the rewards a night's quests earned stand among the goals (played 2026-12-30: an iron weapon waited unsaid through a whole return) */
+  const steps = ['mill_cellar', 'bar', 'sewer', 'talents', 'task', 'meal', 'gear', 'again'], withQuests = (...open) => ({ slot: 0, status: 'open', record: { residue: {} }, read: (k) => ({ quests: { claimed: steps, open: open.map(([id, done]) => ({ id, done, gives: [{ slot: 0, item: 'iron_sword', qty: 1 }] })) }, level: { xp: 1, level: 12, into: 0, need: 100 } })[k] || null });
+  is('RB-7 one reward', (rewardGoal(withQuests(['iron', true], ['fish', false])) || []).slice(0, 4), ['quests', 'Quests', '1 Reward Ready', '']);
+  is('RB-7 two rewards', (rewardGoal(withQuests(['iron', true], ['fish', true])) || [])[2], '2 Rewards Ready');
+  is('RB-7 none', rewardGoal(withQuests(['fish', false])), null);
+  const back = readFileSync(join(base, 'src/shell/windows/report-back.js'), 'utf8'), foot = readFileSync(join(base, 'src/shell/windows/report-foot.js'), 'utf8');
+  is('RB-7 on the report', /next = \[goal [^\n]*\n\s*rewardGoal\(cs\), /.test(back), true);
+  /* RB-8: the way on, said a moment later, never moves Return to Town and Hunt Again from under the pointer: it stands left of both */
+  is('RB-8 the foot\'s order', foot.indexOf('again.before(goOn)') > 0 && foot.indexOf('again.before(goOn)') < foot.indexOf('again.before(make(gearPress())'), true);
   const { heroesSmall } = await import(pathToFileURL(join(base, 'src/shell/windows/report-stage.js')).href);
-  is('RB-6 the heroes stand small', [[900, true], [900, false], [640, false], [940, true]].map((x) => heroesSmall(...x)), [true, false, true, false]);
+  is('RB-6 the heroes stand small', [[900, 'hunt'], [900, 'town'], [768, 'town'], [768, false], [640, false], [940, 'hunt']].map((x) => heroesSmall(...x)), [true, false, true, false, true, false]);
   return fails;
 }
 
@@ -105,11 +115,14 @@ const MUTANTS = [
   ['RB-2 one hero\'s part stands for the party\'s', BACK, 'if (!lines.length || lines.some((a) => !a ||', 'lines = lines.filter(Boolean); if (!lines.length || lines.some((a) => !a ||'],
   ['RB-3 a hero with no rate counts as due now', BACK, 'list.every((x) => x.ms !== null)', 'true'],
   ['RB-5 the label waits for a Level nobody gives it', BACK, "t('early.nu_ground', { level: n.level })", "t('early.nu_ground')"],
-  ['RB-6 a hunt has the room of the town', 'src/shell/windows/report-stage.js', 'hunting ? HUNT_SHORT_PX : SHORT_PX', 'SHORT_PX'],
+  ['RB-7 the rewards are said with none to claim', BACK, "return count ? ['quests'", "return true ? ['quests'"],
+  ['RB-7 the goals leave the rewards out', BACK, '        rewardGoal(cs), way', '        way'],
+  ['RB-8 the way on pushes Return to Town along', 'src/shell/windows/report-foot.js', 'again.before(goOn)', 'again.after(goOn)'],
+  ['RB-6 a hunt has the room of the town', 'src/shell/windows/report-stage.js', 'OPEN_SHORT_PX[under] || SHORT_PX', 'SHORT_PX'],
   ['RB-4 every Rare of the hunt is counted', BACK, 'p.foundBy === a.slot && p.atMs > a.at', 'p.foundBy === a.slot'],
   ['RB-4 every report has the band', BACK, 'const on = !!ret && !!cur', 'const on = !!cur'],
   ['RB-4 the band is never painted', 'src/shell/windows/report-side.js', "patchBack(q('.rp-back'), ctx, { ret, cur, cards, heroes, first, way });", ''],
   ['RB-4 a long language runs out of the window', 'src/styles/report.css', '.rp-back dl { display: flex; flex-wrap: wrap;', '.rp-back dl { display: flex; width: max-content;'],
 ];
-const g = { guard: 'tests/return-band.mjs', green: 'a return says what came in since the last visit and what is next, in three languages and on every size', pure: () => pure(), checks, mutants: MUTANTS, companion: {}, judges: { 'RB-1': (over) => planted(over, pure), 'RB-2': (over) => planted(over, pure), 'RB-3': (over) => planted(over, pure), 'RB-5': (over) => planted(over, pure), 'RB-6': (over) => planted(over, pure) } };
+const g = { guard: 'tests/return-band.mjs', green: 'a return says what came in since the last visit and what is next, in three languages and on every size', pure: () => pure(), checks, mutants: MUTANTS, companion: {}, judges: { 'RB-1': (over) => planted(over, pure), 'RB-2': (over) => planted(over, pure), 'RB-3': (over) => planted(over, pure), 'RB-5': (over) => planted(over, pure), 'RB-6': (over) => planted(over, pure), 'RB-7': (over) => planted(over, pure), 'RB-8': (over) => planted(over, pure) } };
 (process.argv.includes('--mutate') ? mutate(g) : plain(g)).then((code) => process.exit(code));

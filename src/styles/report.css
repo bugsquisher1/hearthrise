@@ -11,6 +11,7 @@
 /* ── the header ── */
 /* a tutorial line stands in the head's empty foot, so the report under it keeps its height and its first line */
 :root[data-ui="iron"] .hs-win[data-hs-win="hunt-summary"] > .hs-win-coach:has(> .hs-pointer.is-line) { position: relative; z-index: 4; margin: calc(-14 * var(--m-ap)) 0 0; }
+:root[data-ui="iron"] .hs-win[data-hs-win="hunt-summary"] > .hs-win-coach:has(> .hs-pointer > .hs-quest-pays) { margin: calc(-9 * var(--m-ap)) 0 var(--m-ap); }   /* two lines and a reward: clear of the window's title (played 2026-12-30) */
 :root[data-ui="iron"] .hs-win[data-hs-win="hunt-summary"] > .hs-win-coach > .hs-pointer.is-line { min-height: 0; border: 0; padding-block: 0; line-height: 1.2; }
 :root[data-ui="iron"] .hs-win[data-hs-win="hunt-summary"] > .hs-win-coach:has(> .hs-pointer.is-line) ~ .hs-win-body { margin-top: 0; }
 :root[data-ui="iron"] .rp-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(10 * var(--m-ap)); align-items: end; margin-bottom: calc(5 * var(--m-ap)); padding-bottom: calc(4 * var(--m-ap));
@@ -24,7 +25,8 @@
 :root[data-ui="iron"] .rp-place .hsum-title { order: 2; flex: 1 0 100%; font: 700 var(--t-h1)/1.12 var(--f-display); letter-spacing: .02em; color: var(--k-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .rp-place .hsum-title:is(.is-mid, .is-long) { font-size: var(--t-h2); }   /* a name too wide for its column steps down until it is whole (hunt-summary-iron.js fitTitle) */
 :root[data-ui="iron"] .rp-place .hsum-title.is-long { font-size: var(--t-lead); white-space: normal; }   /* "Unmarked Catacombs, Flooded Wing" whole */
-:root[data-ui="iron"] .rp-place .hsum-title.is-won { color: var(--k-gold); font-size: var(--t-h1); animation: rp-won .7s steps(7) both; }
+:root[data-ui="iron"] .rp-place .hsum-title.is-won { color: var(--k-gold); animation: rp-won .7s steps(7) both; }
+:root[data-ui="iron"] .rp-place .hsum-title.is-won:not(.is-mid, .is-long) { font-size: var(--t-h1); }   /* a won title too wide steps down as any other: at full size "Chefe Derrotado: O Roedor" took two lines and the gains a hero is taught to read fell out of view (played 2026-12-30) */
 @keyframes rp-won { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -2px 0 0); } }
 @media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .rp-place .hsum-title.is-won { animation: none; } }
 :root[data-ui="iron"] .rp-place .hsum-reason { order: 3; margin: 0; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
@@ -373,7 +375,7 @@
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-foot > :is(.rp-guide, .rp-purse, .hh-intent-msg) { grid-column: 1; margin: 0; }
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-actions { grid-area: 1 / 2 / span 2; justify-content: flex-end; margin: 4px 2px; }   /* four long presses take a second line (Portuguese, 2026-12-27) */
 /* four presses share one line under the words: a second line of presses took the heroes' results away on a low screen (third party audit 64) */
-:root[data-ui="iron"] .hs-win.is-size-r .hsum:not(.is-way, .is-leading) .hsum-foot:has(> .hsum-actions > .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"]) ~ .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"]) ~ .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"]) ~ .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"])) > :is(.rp-guide, .rp-purse, .hh-intent-msg) { grid-column: 1 / -1; }
+:root[data-ui="iron"] .hs-win.is-size-r .hsum:not(.is-way, .is-leading) .hsum-foot:has(> .hsum-actions > .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"]) ~ .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"]) ~ .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"]) ~ .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"])) > :is(.rp-guide, .rp-purse, .hh-intent-msg) { grid-column: 1 / -1; margin-top: 4px; }   /* off the rule over it (played 2026-12-30) */
 :root[data-ui="iron"] .hs-win.is-size-r .hsum:not(.is-way, .is-leading) .hsum-foot > .hsum-actions:has(> .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"]) ~ .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"]) ~ .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"]) ~ .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"])) { grid-area: 3 / 1 / auto / -1; gap: 6px; margin: 2px; }
 :root[data-ui="iron"] .hs-win.is-size-r .hsum:not(.is-way, .is-leading) .hsum-actions:has(> .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"]) ~ .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"]) ~ .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"]) ~ .hh-tool:not([hidden], [data-hs-act="coach-next"], [data-hs-act="bag"])) > .hh-tool { letter-spacing: .02em; padding-inline: 8px; }
 :root[data-ui="iron"] .hs-win.is-size-r .hh-intent-msg { padding: 1px calc(3 * var(--m-ap)); font: 500 var(--t-small)/1.25 var(--f-ui); }
@@ -405,7 +407,7 @@
 :root[data-ui="iron"] .hsum-foot > .rp-guide[hidden], :root[data-ui="iron"] .is-said > .rp-guide { display: none; }
 
 /* the panel above carries the way on, so the foot does not say it twice; the next chore is the Tasks list's to name */
-:root[data-ui="iron"] :is(.is-way, .is-leading) .hsum-actions > [data-hs-act="next-ground"], :root[data-ui="iron"] .is-told .hsum-actions > [data-hs-act="coach-next"] { display: none; }
+:root[data-ui="iron"] .is-leading .hsum-actions > [data-hs-act="bag"].is-link, :root[data-ui="iron"] :is(.is-way, .is-leading) .hsum-actions > [data-hs-act="next-ground"], :root[data-ui="iron"] .is-told .hsum-actions > [data-hs-act="coach-next"] { display: none; }
 
 /* THE SCREEN ROUND THE REPORT DIMS IN A HUNT (the owner's Welcome Back, 5-welcome-back-1366): the dock, the count of players and the feed keep their
    places and still answer a press (hunting review H17: the dock left and "2 online" stood alone). Only what the report lies over waits (iron-hud.css). */

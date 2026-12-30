@@ -116,6 +116,7 @@ export const ABILITY = {
   wind_up: 'Preparação de Golpe',
   boss_limit: 'Limite de Interrupções em Chefes',
   boss_times: '{n} Seguidas',
+  kind_area: 'Área',
   area_damage: 'Dano em Área',
   delays: 'Atrasa o Próximo Ataque',
   alone: 'Dano ao Caçar Só',

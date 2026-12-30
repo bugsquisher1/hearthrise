@@ -633,3 +633,4 @@
 {"id":"bfbd046a","on":"2026-12-28","move":{"town":{"gzipBytes":2051}},"why":"Bold's ground dangers, the marks' tooltips and the fallen hero's return card: two small modules and their lines, all drawn in the town's Hunts window and HUD"}
 {"id":"2f2da145","on":"2026-12-29","move":{"sign-in":{"gzipBytes":65}},"why":"v0.3.59's own version string packs a few bytes longer; no code joined the sign-in screen"}
 {"id":"af88fe4a","on":"2026-12-30","move":{"sign-in":{"gzipBytes":81},"town":{"gzipBytes":370}},"why":"The Depth Limit goes to 500 and is typed (Tyler 2026-12-30): the number box's rules in windows.css at sign-in, the typed limit, the bar's drawn stretch and the hunt's last step to the first town"}
+{"id":"93f061c2","on":"2026-12-30","move":{"town":{"gzipBytes":85}},"why":"72 bytes to the town: quest rewards listed first and leftovers of under five kept off Hunt Preparation (first day, 2026-12-30)"}

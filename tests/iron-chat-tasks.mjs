@@ -33,7 +33,7 @@ import { ironChatLines, ironChatTab, ironChatTabs } from '../src/shell/windows/c
 import { unreadOf } from '../src/shell/widgets/iron-feed.js';
 import { CONTROLS as plKeys } from '../src/data/text/pl-PL/controls.js';
 import { CONTROLS as ptKeys } from '../src/data/text/pt-BR/controls.js';
-import { blessRow, bonusOf, ironTasksHtml, paidTodayOf, suggestionOf, unseenOf, waitLabel } from '../src/shell/widgets/iron-tasks.js';
+import { blessRow, bonusOf, ironTasksHtml, paidTodayOf, suggestionOf, tasksFirst, unseenOf, waitLabel } from '../src/shell/widgets/iron-tasks.js';
 import { parseTally } from '../src/session/tally-sections.js';
 import { residueOf } from '../src/session/residue.js';
 import { TASKS_TEXT as en } from '../src/data/text/tasks.js';
@@ -63,7 +63,7 @@ const tallyWith = (o) => parseTally(Object.assign({ held: [], paid_today: 1, per
 const HELD = (o) => Object.assign({ place: 0, task: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', kills: 9, target: 9, done: true }, o);
 const tokens = (s) => [...JSON.stringify(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().filter((x, i, a) => a.indexOf(x) === i).join();
 
-const REAL = { heldTop, sizeStore, blessRow, bonusOf, edgeBox, offBar, findParts, rankKept, ironChatTabs, ironChatTab, ironChatLines, unreadOf, feed: FEED, unseenOf, paidTodayOf, waitLabel, suggestionOf, listHtml: ironTasksHtml, sheet: SHEET, chat: CHAT, list: LIST, words: { en, pt, pl } };
+const REAL = { heldTop, sizeStore, blessRow, bonusOf, edgeBox, offBar, findParts, rankKept, ironChatTabs, ironChatTab, ironChatLines, unreadOf, feed: FEED, unseenOf, paidTodayOf, waitLabel, suggestionOf, tasksFirst, listHtml: ironTasksHtml, sheet: SHEET, chat: CHAT, list: LIST, words: { en, pt, pl } };
 
 /** Every red of the interface `M`. */
 async function check(M) {
@@ -129,6 +129,9 @@ async function check(M) {
   const tally = tallyWith({ recent: [PAID('cellar_giant_rats', -1100), PAID('sewer_rat_king', -60), PAID('thicket_gray_wolves', -5)] });
   ok('IC-5', M.unseenOf(tally, NOW - 30 * 60000).length === 1 && M.unseenOf(tally, NOW).length === 0 && M.unseenOf(tally, 0).length === 3, 'the count is not the payments newer than the list\'s mark');
   ok('IC-5', M.paidTodayOf(tally, NOW).map((r) => r.task).join() === 'thicket_gray_wolves,sewer_rat_king', 'Completed is ' + M.paidTodayOf(tally, NOW).map((r) => r.task).join());
+  /* the task a hunt was set out for leads the list there, over the quests of the town (played 2026-12-30) */
+  const lead = [[{}, tallyWith({ held: [HELD()] })], [null, tallyWith({ held: [HELD()] })], [{}, tallyWith({})]].map((a) => M.tasksFirst(...a)).join();
+  ok('IC-5', lead === 'true,false,false' && /over = tasksFirst\(h, tally\)/.test(M.list), 'the task of the hunt leads the list: ' + lead);
   const first = tallyWith({ paid_today: 1, recent: [PAID('cellar_giant_rats', -90), PAID('sewer_rat_king', -60)] }), today = paidTodayOf(first, NOW), one = M.bonusOf(first, today);
   ok('IC-5', !!one && one.task === 'cellar_giant_rats' && M.bonusOf(tallyWith({ paid_today: 2 }), today) === null && M.bonusOf(tally, []) === null, 'the task paid on top of the limit is ' + JSON.stringify(one));
   const kept = residueOf({ tasksSeen: NOW, chatAlpha: { v: 65, at: 1 }, chatTimes: { on: false, at: 1 } });
@@ -177,6 +180,7 @@ const MUTANTS = [
   ['IC-4', 'the field speaks to whatever tab is read', { ironChatTab: (t, s, st) => { const x = ironChatTab(t, s, st); st.say = x; return x; } }],
   ['IC-5', 'the count is every payment', { unseenOf: (t) => t.recent }],
   ['IC-5', 'Completed keeps yesterday', { paidTodayOf: (t) => [...t.recent].reverse() }],
+  ['IC-5', 'the quests of the town stand over the task of the hunt', { tasksFirst: () => false }],
   ['IC-5', 'the bonus task reads like the day\'s own', { bonusOf: () => null }],
   ['IC-5', 'the newest payment is the bonus', { bonusOf: (_t, p) => p[0] || null }],
   ['IC-6', 'a finished task only says Complete', { waitLabel: (t, h) => (h.done ? en.complete : '') }],

@@ -167,6 +167,8 @@ const roleKey = (o, p) => 'role:' + (o ? o.slot : '') + ':' + (p ? p.id : '');
 /* a piece that changes a hero's role (item-verdicts.js `build`) is a Trade-off nobody is led to (review 2026-12-23 H139: a shield no hero gains from
    offered "Equip on Liss", the healer, "Removes Practice Staff"), and so is one that costs a hero more than it gives (playtest 2026-12-24: "Equip on
    Maela" lit under Item Level −10, Magic Attack −4) */
+/* a step's own card stands on the report and says what is next (../quest-card.js): the foot follows it without a line of its own */
+const QUIET = Object.freeze({ title: '', text: '' });
 const leads = (v, k) => !!v && v.key === k && ledTo(v.row || {});
 
 /**
@@ -354,7 +356,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   /* a new party's first steps lead out of the report first (../iron-steps.js): its Close is the main press then, never Travel */
   /* a boss called out, a climb or a training
      session leads nowhere (tests/tower-iron.mjs TI-10) */
-  const step = newest && cur && !cur.live && !end && !p && cur.hunt === 'mill_cellar' ? reportStep(ctx, heldCard(ctx), tipsOn(ctx)) : null;
+  const guide = newest && cur && !cur.live && !end ? heldCard(ctx) : null, step = guide && guide.quest && guide.part === 'shut' ? QUIET : newest && cur && !cur.live && !end && !p && cur.hunt === 'mill_cellar' ? reportStep(ctx, guide, tipsOn(ctx)) : null;
   if (step) { way.lead = false; way.ground = null; }
   wantArt(ctx.doc, account.map(heroSprite).concat(offer ? offer.sets.map(roleSprite) : []));
   const on2 = patchNext(el, ctx, { way, card: cur, open: !p, paid, heroes: account, nameOf, wordOf: wayWord, drawHero: (c, o) => drawHero(c, o, ctx.doc), drawRole });
@@ -369,7 +371,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   rows(el.querySelector('.rr-heroes'), heroes, { key: (o) => String(o.slot),
     build: (o) => element(ctx.doc, '<li' + act + ' data-slot="' + o.slot + '"><b></b><canvas width="' + FIGURE[2] + '" height="' + FIGURE[3] + '" aria-hidden="true"></canvas></li>'),
     patch: (li, o) => { cls(li, 'is-sel', on(o)); cls(li, 'is-fallen', deathsOf(o, cards.get(o.slot)).length > 0); text(li.querySelector('b'), nameOf(o)); drawHero(li.querySelector('canvas'), o, ctx.doc); } });
-  cls(el, 'is-short', heroesSmall(ctx.doc.defaultView.innerHeight, comparing && !!cur && !!cur.live && heroes.length > 1));
+  cls(el, 'is-short', heroesSmall(ctx.doc.defaultView.innerHeight, comparing && !!cur && heroes.length > 1 && (cur.live ? 'hunt' : 'town')));
   drawLedge(el.querySelector('.rr-ledge'), heroes.length, heroes.findIndex(on), Math.floor(clock(ctx.doc) / 420));
   const tall = comparing ? Math.max(0, ...heroes.map((o) => pastTwo(wornName(wornFor(o, p, verdicts.get(o.slot)))))) : 0;
   cls(el.querySelector('.rr-facts'), 'is-tall', tall > 0);
@@ -427,9 +429,10 @@ const wornName = (worn) => (worn ? (typeof worn === 'string' ? itemName(worn) : 
 /* the lines a name takes past two in a hero's column, about 14 letters to a line: the party's changes give up as many, so a whole name makes no window taller */
 const pastTwo = (name) => { let lines = 1, at = 0; for (const w of name.split(' ')) { const next = at ? at + 1 + w.length : w.length; if (at && next > NAME_CH) { lines += 1; at = w.length; } else at = next; } return Math.max(0, lines - 2); };
 const lowOf = (ctx) => ctx.doc.defaultView.innerHeight < TALL_PX;
-const SHORT_PX = 700, HUNT_SHORT_PX = 930;   // a small laptop with its browser's bars on (1366x641): the heroes stand as one short row, so what each wears and the verdict show without a scroll
-/** Do the heroes stand small? `hunting`: under an open Rare during a hunt, whose bars take the room of its last Trait (played 2026-12-29: cut off at 1440x900). */
-export const heroesSmall = (high, hunting) => high < (hunting ? HUNT_SHORT_PX : SHORT_PX);
+const SHORT_PX = 700, OPEN_SHORT_PX = { hunt: 930, town: 860 };   // a small laptop with its browser's bars on (1366x641): the heroes stand as one short row, so what each wears and the verdict show without a scroll
+/** Do the heroes stand small? `under`: an open Rare's comparison stands under them, in a 'hunt', whose bars take the room of its last Trait (played 2026-12-29:
+    cut off at 1440x900), or in 'town', where 1366x768 cut the comparison off at the pieces' names (played 2026-12-30). */
+export const heroesSmall = (high, under) => high < (OPEN_SHORT_PX[under] || SHORT_PX);
 const onTwo = (b) => b.offsetHeight > 1.5 * (parseFloat(b.ownerDocument.defaultView.getComputedStyle(b).lineHeight) || Infinity);
 /* a hero under the open Rare: `max` the lines it has for changes, what it wears there, what the swap comes to, and each change (numbers, Traits gained, Traits lost) */
 function patchGear(li, ctx, o, p, v, max) {

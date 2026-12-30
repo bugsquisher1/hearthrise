@@ -43,7 +43,7 @@ export const TALLY_TEXT = Object.freeze({
   get: 'Reward per Hero: {gold} and {pick}',
   /* ...and what the player's heroes that hold it get together: {n} items, each hero its own */
   get_party: { one: 'Party Total: {gold} and {n} item', other: 'Party Total: {gold} and {n} items' },
-  pay_each: '{gold} per Hero',
+  pay_each: '{gold} per\u00a0Hero',
   pay_party: 'Party Total: {gold}',
   /* THE DAILY CACHE (1555-tally-daily-board.sql): a task whose ground pays its sealed cache today; one a hero a day */
   get_cache: 'Reward per Hero: {gold} and {pick}. Daily Cache: {cache}',

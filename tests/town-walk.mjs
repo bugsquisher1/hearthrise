@@ -1048,7 +1048,7 @@ async function pageRules(overrides, shots) {
     if (moves.some((c) => c.body.p_x !== 4 || c.body.p_y !== 11)) fail('TW-8 the hero did not start on its server stand (4,11): it published ' + JSON.stringify(moves.map((c) => [c.body.p_x, c.body.p_y])));
     if (moves.length > 5) fail('TW-8 the hero published ' + moves.length + ' times in about 3 s');
     if (shots) await page.screenshot({ path: join(shots, 'town-two-heroes-1440x900.png') });
-    const scan = await page.evaluate(() => {
+    const look = () => page.evaluate(() => {
       const cv = document.querySelector('.world-canvas');
       const r = cv.getBoundingClientRect();
       const seen = {}, at = {};
@@ -1062,6 +1062,9 @@ async function pageRules(overrides, shots) {
       }
       return Object.assign(seen, { at });
     });
+    /* Andy is drawn once his answer and his picture are in: a slow machine had neither in those 3 s (52655067219) */
+    let scan = await look();
+    for (let i = 0; i < 12 && !scan.Andy; i++) { await page.waitForTimeout(1000); scan = await look(); }
     if (scan.Andy !== 'Inspect|Message|Add friend|Invite to party|Block|Report') fail('TW-8 a right-click on Andy gave ' + JSON.stringify(scan));
     if (scan.Tyler) fail('TW-8 the viewed hero opened a player menu on itself');
     /* TW-35 */

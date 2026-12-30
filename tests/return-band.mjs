@@ -101,6 +101,8 @@ async function drawnRule({ fails, open, shot }) {
     if (lang === 'en') {
       const rare = await o.page.textContent(HS + '.rp-back [data-k="rares"] dd');
       if (rare !== '1') fails.push('RB-4 Rares Found counts ' + rare + ', and one of the two was found before the last visit');
+      const small = await o.page.evaluate((q) => { const row = document.querySelector(q), r = row.firstElementChild.getBoundingClientRect(); return !document.elementFromPoint(r.left + 3, r.top + r.height / 2)?.closest('.rb-go'); }, HS + '.rp-back [data-k="task"]');
+      if (small) fails.push('RB-4 a goal\'s label takes no press: a count alone is 7 px wide');
       await o.page.click(HS + '.rp-back [data-k="task"] .rb-go');
       if (!(await wait(o.page, () => !!document.querySelector('[data-hs-win="tally"]'), null, 5000))) fails.push('RB-4 Task Board opens nothing');
     }

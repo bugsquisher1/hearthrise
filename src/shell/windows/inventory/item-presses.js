@@ -21,7 +21,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { piecesOf } from '../../../session/piece-sections.js';
 import { imbueSectionOf, bagOf, bankOf } from '../../../session/item-sections.js';
-import { forWords, isSalvage, raiseRows, raiseWhy, salvageRows } from '../../salvage-words.js';
+import { forWords, isSalvage, raiseRows, raiseWhy, raises, salvageRows } from '../../salvage-words.js';
 import { MOST, salvageOf } from '../../../session/salvage.js';
 import { outHunting } from '../../training-words.js';
 import { itemName } from '../../widgets/bits.js';
@@ -103,7 +103,7 @@ export function actsHtml(st, ctx, sub, o) {
     else if (!sub.slot) rarePresses(st, sub, o, { btn, rest, off, town, lead: !first.length, open, under: folds ? under : rest, folds });
     else if (rerolls(sub.piece)) {
       btn(rest, t('bag.reroll'), 'it-reroll', st.away ? off(t('bag.reroll'), town) : sub.piece.locked ? off(t('bag.reroll'), t('details.why_locked')) : '');
-      if (raises(st, sub.piece)) btn(rest, t('salvage.add'), 'it-ask', off(t('salvage.add'), raiseWhy(st.cs, sub.piece)), { 'data-ask': 'raise' });
+      if (o.menu && raises(st.cs, sub.piece)) btn(rest, t('salvage.add'), 'it-ask', off(t('salvage.add'), raiseWhy(st.cs, sub.piece)), { 'data-ask': 'raise' });
       if (sub.piece.locked) btn(rest, t('details.unlock'), 'm-lock', '');
     }
   }
@@ -177,7 +177,8 @@ const whysHtml = (why) => (why.size ? '<div class="it-why">' + whyRows([...why.v
 function rarePresses(st, sub, o, k) {
   const p = sub.piece, sec = piecesOf(st.cs), left = sec ? sec.giveLeft : 0, held = p.locked ? t('details.why_locked') : '', shut = tradingShut(st.cs);
   const works = k.open !== 'more' && !!k.open, goes = k.open !== 'rework' && !!k.open;
-  const makes = [rerolls(p) && t('bag.reroll'), raises(st, p) && t('salvage.add'), carriesOver(p) && t('details.carry'), upgrades(p) && t('bag.sig_upgrade')];
+  const adds = !k.folds && raises(st.cs, p);   // the window's own stands beside its Traits (iron-item.js)
+  const makes = [rerolls(p) && t('bag.reroll'), adds && t('salvage.add'), carriesOver(p) && t('details.carry'), upgrades(p) && t('bag.sig_upgrade')];
   /* locked (2950-rare-lock.sql): what would take or change it is off, one row says why, and Unlock Item stands with them */
   const named = works ? makes : [];
   if (held) k.off([t('controls.sell'), isSalvage(st.cs, [p]) && t('salvage.salvage'), goes && !shut && t('bag.iv_market'), ...named].filter(Boolean).join(', '), held);
@@ -192,12 +193,10 @@ function rarePresses(st, sub, o, k) {
   if (held) k.btn(k.rest, t('details.unlock'), 'm-lock', '');
   if (works && (carriesOver(p) || upgrades(p))) k.btn(k.under, t(upgrades(p) ? 'bag.sig_upgrade' : 'details.carry'), 'it-carry', held || away);
   if (works && rerolls(p)) k.btn(k.under, t('bag.reroll'), 'it-reroll', held || away);
-  if (works && raises(st, p)) { const no = held || away || raiseWhy(st.cs, p); k.btn(k.under, t('salvage.add'), 'it-ask', no && !(held || away) ? k.off(t('salvage.add'), no) : no, { 'data-ask': 'raise' }); }
+  if (works && adds) { const no = held || away || raiseWhy(st.cs, p); k.btn(k.under, t('salvage.add'), 'it-ask', no && !(held || away) ? k.off(t('salvage.add'), no) : no, { 'data-ask': 'raise' }); }
   if (goes) k.btn(k.under, sub.same.length > 1 ? t('details.deposit_all', { n: sub.same.length }) : t('controls.deposit'), 'it-store', away);
   if (goes) for (const x of friendSeats(st, p)) k.btn(k.under, t('details.give_to', { hero: x.name }), 'it-ask', held || (left > 0 ? '' : k.off(t('details.give_to', { hero: x.name }), t('details.why_gives'))), { 'data-ask': 'friend', 'data-to': x.user + ':' + x.slot });
 }
-/* a second Trait goes on a Rare the server prices one for (3690-salvage.sql) */
-const raises = (st, p) => p.rarity === 'rare' && !!salvageOf(st.cs) && Number.isSafeInteger(p.forgeFee);
 
 /* ── A RARE THAT HOLDS TWO TRAITS TO CHOOSE FROM: the choice is all it can do, and it waits through any reload ── */
 function chooseHtml(st, sub) {

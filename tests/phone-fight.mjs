@@ -598,7 +598,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     await shot(page, 'finds-1-' + viewport.width);
     await say('the seal', [R + '.rr-break', R + '.rr-all', R + '.hsum-actions > button']);
     s.answer = { hr_piece_open: (b) => { s.env.pieces = { ...s.env.pieces, pieces: s.env.pieces.pieces.map((p) => (b.p_piece && p.id !== b.p_piece ? p : { id: p.id, base: p.base, slot: p.slot, rarity: p.rarity, traits: [{ id: 'down_the_drain', rank: 1 }],
-      signature: null, il: 3, ground: 'mill_cellar', depth: 1, found_by: 0, at_ms: p.at_ms, worn: null, escrow: null })) }; return Object.assign({ ok: true, opened: [b.p_piece] }, s.next()); } };
+      signature: null, il: 3, ground: 'mill_cellar', depth: 1, found_by: 0, at_ms: p.at_ms, worn: null, escrow: null, sell: 900 })) }; return Object.assign({ ok: true, opened: [b.p_piece] }, s.next()); } };
     await tap(R + '.rr-break');
     if (!await wait(page, (q) => !!document.querySelector(q + '.rr-sheet.is-inked'), R, 6000)) fails.push(at + ': a broken seal showed no find');
     else {
@@ -607,6 +607,13 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       await say('the find', [R + '.is-inked > .rr-presses button']);
       const wide = await page.evaluate(WIDER, R + '.hsum-card'), room = await page.evaluate((q) => { const e = document.querySelector(q + '.rr-cols'); return Math.round(e.clientHeight / innerHeight * 100); }, R);
       if (wide.length || room < 60) fails.push(at + ': the find has ' + room + '% of the page, wider than it: ' + wide.join(', '));
+      /* Sell's question stands on the presses, on a ground of its own, in the page (it lay pale over the find's facts, 2026-12-30) */
+      await tap(R + '.is-inked > .rr-presses .rr-sell'); await page.waitForTimeout(500);
+      await shot(page, 'finds-ask-' + viewport.width);
+      const asks = await page.evaluate((q) => { const m = document.querySelector(q + '.rr-msg'), r = m.getBoundingClientRect(), b = document.querySelector(q + '.rr-sell').getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return { words: m.textContent, on: hit === m, ground: getComputedStyle(m).backgroundColor, gap: Math.round(b.top - r.bottom), left: Math.round(r.left), right: Math.round(innerWidth - r.right) }; }, R);
+      if (!asks.words || !asks.on || /rgba\(0, 0, 0, 0\)|transparent/.test(asks.ground) || asks.gap < 0 || asks.gap > 24 || asks.left < 0 || asks.right < 0) fails.push(at + ': Sell asks where it can\'t be read: ' + JSON.stringify(asks));
+      if (process.env.HR_BOXES) console.log(at, JSON.stringify(asks));
       /* the way back to the report, for a player who decides later */
       await say('the way back', [R + '.rr-back']);
       await tap(R + '.rr-back');
@@ -744,6 +751,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
 
 const CSS = 'src/styles/phone.css', PAGE = 'src/styles/phone-pages.css', HUD = 'src/shell/widgets/phone-hud.js', LISTS = 'src/styles/phone-lists.css', MORE = 'src/shell/widgets/phone-more.js';
 const MUTANTS = [
+  ['PF-14 Sell asks over the find\'s own facts', 'src/styles/phone-pages.css', '.rr-msg:not(:empty) { order: 4; position: sticky; top: auto;', '.rr-msg:not(:empty) { order: 4;'],
   ['PF-1 the new screens on for every phone', 'src/render/ui-skin.js', "look = !!win.document.documentElement.getAttribute('data-upright')", 'look = true'],
   ['PF-1 the switch is not kept', 'src/platform/load-shell.js', "if (asked && store) store.set('hr-phone-look', asked[1]);", ''],
   ['PF-2 the World starts under a hero strip that is not there', CSS, '.hs-shell { inset: 0; }', '.hs-shell { }'],

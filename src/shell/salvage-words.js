@@ -3,11 +3,12 @@
 //   isSalvage(cs, pieces)     can every one of these Rares be salvaged?
 //   partsText(got)            "4 Weapon Parts, 2 Armor Parts"
 //   forWords(cs, pieces)      the press: "Salvage for 1 Armor Part"
-//   salvageRows(cs, pieces)   the question's rows: the parts, how far each is to a Very Rare (its tooltip says what they are for), and no buying back
+//   salvageRows(cs, pieces)   the question's rows: the parts and how many there are then, what they buy, and no buying back
 //   salvageLine(cs, pieces)   the same in one line
 //   busyWords(), gotWords(got, cs)   while a press is out; after it, what it gave and how many there are now
-//   raiseWhy(cs, p)           why Make Very Rare is off on Rare `p`, or ''
-//   raiseRows(cs, p)          Make Very Rare's question: what it takes and what the Rare becomes
+//   raises(cs, p)             can Rare `p` take a second Trait?
+//   raiseWhy(cs, p)           why adding it is off, or ''
+//   raiseRows(cs, p)          its question: what it takes and what the Rare becomes
 // Every number is the server's.
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/salvage.js';
@@ -29,9 +30,10 @@ export const forWords = (cs, pieces) => t('salvage.salvage_for', { parts: partsT
 
 export function salvageRows(cs, pieces) {
   const rule = salvageOf(cs), got = yieldOf(cs, pieces), tip = { tone: 'gain', attrs: { title: t('salvage.count_tip', { need: rule.need }) } };
-  return KINDS.filter((k) => got[k] > 0).map((k) => [t(NAME[k]), t('salvage.gain', { n: whole(got[k]), have: whole(rule[k].have + got[k]), need: whole(rule.need) }), tip]).concat([[t('salvage.buyback'), t('salvage.no'), { tone: 'loss' }]]);
+  return KINDS.filter((k) => got[k] > 0).flatMap((k) => [[t(NAME[k]), t('salvage.gain', { n: whole(got[k]), have: whole(rule[k].have + got[k]), need: whole(rule.need) }), tip],
+    [t(COUNT[k], { count: rule.need }), t('salvage.buys'), { attrs: tip.attrs }]]).concat([[t('salvage.buyback'), t('salvage.no'), { tone: 'loss' }]]);
 }
-export const salvageLine = (cs, pieces) => salvageRows(cs, pieces).map(([a, b]) => a + ' ' + b).join(', ');
+export const salvageLine = (cs, pieces) => salvageRows(cs, pieces).filter((r) => r[1] !== t('salvage.buys')).map(([a, b]) => a + ' ' + b).join(', ');
 
 export const busyWords = () => t('salvage.busy');
 /** Said after the server's answer is in, so the count beside it is the new one. */
@@ -43,6 +45,8 @@ export function gotWords(got, cs) {
   }).join(', ') });
 }
 
+export const raises = (cs, p) => !!p && p.rarity === 'rare' && !!salvageOf(cs) && Number.isSafeInteger(p.forgeFee);
+
 export function raiseWhy(cs, p) {
   const rule = salvageOf(cs), k = partKind(p);
   if (!rule) return '';
@@ -53,7 +57,7 @@ export function raiseWhy(cs, p) {
 
 export function raiseRows(cs, p) {
   const rule = salvageOf(cs), up = GEAR_STEPS.rarityLevels.very_rare - GEAR_STEPS.rarityLevels.rare, il = pieceLevel(p);
-  return [[t(NAME[partKind(p)]), MINUS + whole(rule.need)], [t('salvage.fee'), gold(p.forgeFee), { tone: 'gold' }],
+  return [[t('salvage.rarity'), t('salvage.to', { from: t('item.rarity_rare'), to: t('item.rarity_very_rare') })], [t(NAME[partKind(p)]), MINUS + whole(rule.need)], [t('salvage.fee'), gold(p.forgeFee), { tone: 'gold' }],
     ...(il ? [[t('salvage.item_level'), t('salvage.to', { from: whole(il), to: whole(il + up) })]] : []),
     [t('salvage.trait'), t('salvage.trait_v', { rank: ROMAN[Math.max(...p.traits.map((x) => x.rank))] })]];
 }

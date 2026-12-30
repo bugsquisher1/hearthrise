@@ -120,6 +120,9 @@
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr .is-inked > .rr-presses:has(> :not([hidden])) { order: 5; position: sticky; bottom: 0; z-index: 2; margin: 0 -14px; width: auto; padding: 0 10px calc(10px + var(--ph-safe)); background: var(--k-void); }
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr .is-inked > .rr-presses.is-next:has(> :not([hidden])) { order: 4; bottom: calc(56px + var(--ph-safe)); z-index: 2; margin-top: auto; padding: 8px 10px; }
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr .rr-presses > button { min-height: 46px; }
+/* Sell's or Salvage's question stands on its presses: placed for the desktop's scroll it lay pale over the Rare's own facts (2026-12-30) */
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr .is-inked ~ .rr-msg:not(:empty) { order: 4; position: sticky; top: auto; bottom: calc(58px + var(--ph-safe)); z-index: 3; width: auto; max-width: none; padding: 8px 14px; left: auto; right: auto; background: var(--k-tip-head); box-shadow: 0 0 0 1px var(--k-bronze-dd); text-align: center; }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr:has(> .rr-msg:not(:empty)) .is-inked > .rr-presses.is-next { visibility: hidden; }
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum > .hsum-card.is-on { height: 100%; overflow: hidden; }
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card.is-on > .rr-cols { flex: 1 1 0; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; }
 /* whom it suits: the four side by side, each over its verdict, then the picked hero's own change */

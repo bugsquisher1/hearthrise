@@ -14,6 +14,18 @@ export async function readWindows(o) {
   const winOf = (id) => document.querySelector('[data-hs-win="' + id + '"]:not(.is-leaving)');
   const name = (e) => JSON.stringify(say(e.getAttribute('aria-label') || e.innerText || e.title).slice(0, 60) || e.className);
   const closeAll = () => $$('[data-hs-close]').forEach((b) => { if (b.offsetParent) b.click(); });
+  /* its places hold for two looks, up to 3 s: a busy machine was read before the page had settled, with more of Hunts on the glass (193 for 157, 52732340734) */
+  const placesOf = (w) => (w ? $$('*', w).map((e) => { const r = e.getBoundingClientRect(); return Math.round(r.top) + ',' + Math.round(r.height); }).join(' ') : '');
+  const still = async (id) => {
+    await document.fonts.ready;
+    let was = placesOf(winOf(id));
+    for (let i = 0; i < 12; i++) {
+      await wait(250);
+      const now = placesOf(winOf(id));
+      if (now === was) return;
+      was = now;
+    }
+  };
   /* as its icon opens it, or as a link in another window does (src/shell/goto.js: a creature's page is opened no other way) */
   const open = async (id, link = '') => {
     closeAll();
@@ -27,7 +39,7 @@ export async function readWindows(o) {
       await wait(50);
       /* tests/_client-harness.mjs winDrawn, put on the page by tests/window-rules.mjs: built, and no door's Loading line */
       /* the Talents window has a door of its own: read before its page is built, it scores as nearly empty */
-      if (window.__winDrawn(id) && !(winOf(id) && winOf(id).querySelector('[data-rd-door]:not([data-rd-built])'))) { await wait(250); return winOf(id); }
+      if (window.__winDrawn(id) && !(winOf(id) && winOf(id).querySelector('[data-rd-door]:not([data-rd-built])'))) { await wait(250); await still(id); return winOf(id); }
     }
     return winOf(id);
   };

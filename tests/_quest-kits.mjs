@@ -1,11 +1,15 @@
 // ════════════════════════════════════════════════════════════════════════
 // tests/_quest-kits.mjs — WHAT A QUEST'S REWARD IS FOR EACH STARTING SET (src/data/quests.js `pays`).
 //
+//   SERVER_ORDER   hr_quests.ord, by quest id: the list's own order, with the Work quests after every quest of the hunt and before the two that need other players.
+//     The server gives a hero recruited late what it missed with the FIRST open quest by ord (3592 hr_quests_view, hr_quest_claim), and a player who leaves Work
+//     alone, or is hours into A Steady Hand, must not keep that gear waiting (Security read, 2026-12-30). The page lists by src/data/quests.js.
 //   KITS   what a KITS key is for each starting set (src/data/start-kit.js STARTER_SETS)
 // The page never reads it: the server's hr_quest_pays holds the pieces, and its answer names them (a player loads none of this, 2026-12-30).
 // tests/quests.mjs holds the two equal. THE REWARDS ARE BALANCE: a change waits for the owner's yes.
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
+import { QUESTS } from '../src/data/quests.js';
 import { START_BODY } from '../src/data/start-kit.js';
 
 /* gloves and a belt in the weight of the set's own first body piece */
@@ -38,3 +42,6 @@ export const KITS = Object.freeze({
   dummy: Object.freeze({ tank: 'training_sword_12h_bound', dual_axes: 'training_sword_12h_bound', club: 'training_sword_12h_bound', scythe: 'training_sword_12h_bound',
     ranger: 'training_bow_12h_bound', javelin: 'training_bow_12h_bound', mage: 'training_wand_12h_bound', healer: 'training_wand_12h_bound', grimoire: 'training_wand_12h_bound', spirit_blades: 'training_wand_12h_bound' }),
 });
+
+const WORK = ['fish', 'cook', 'eat', 'mine', 'craft', 'skill'], LAST = ['friend', 'clan'], ids = QUESTS.map((q) => q.id);
+export const SERVER_ORDER = Object.freeze([...ids.filter((id) => !WORK.includes(id) && !LAST.includes(id)), ...WORK, ...LAST]);

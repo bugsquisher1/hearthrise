@@ -187,6 +187,12 @@
 :root[data-ui="iron"] .rr-presses > * { pointer-events: auto; }
 :root[data-ui="iron"]:not(:lang(en)) .rr-presses { gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"]:not(:lang(en)) .hs-win .rr-presses > .hh-tool { flex: none; min-width: max-content; padding-inline: 5px; letter-spacing: 0; }   /* three long presses under the seals (words audit 157) */
+/* the open Rare's presses: what each does over whom it goes on or what it pays, one row in every language, as tall as each other */
+:root[data-ui="iron"] .hs-win .rr-presses > .rr-two:not([hidden]) { display: inline-flex; height: auto; min-height: calc(19 * var(--m-ap)); flex: none; min-width: calc(27 * var(--m-ap)); flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 0 calc(4 * var(--m-ap)); line-height: 1; white-space: nowrap; }
+:root[data-ui="iron"] .rr-two > b:not(:has(+ [hidden])) { margin-top: calc(-2.5 * var(--m-ap)); }   /* the two lines stand into the frame's own edge */
+:root[data-ui="iron"] .rr-two > small { margin-bottom: calc(-1.5 * var(--m-ap)); font: 600 var(--t-small)/1 var(--f-ui); letter-spacing: 0; text-transform: none; font-variant-caps: normal; color: var(--k-value); }
+:root[data-ui="iron"] .is-inked > .rr-presses { top: calc(76.5 * var(--m-ap)); align-items: stretch; }
+:root[data-ui="iron"] .rr > .rr-sheet.is-inked { margin-bottom: calc(1 * var(--m-ap)); }   /* the two lines of a press end above the tabs; the row below gives the room (--rr-floor) */
 :root[data-ui="iron"] .is-inked > .rr-presses { left: auto; right: calc(17 * var(--m-ap)); }
 :root[data-ui="iron"] .is-inked > .rr-presses.is-next { left: calc(17 * var(--m-ap)); right: auto; }
 /* what the open sheet says, in ink: the item in its arch, its name and Traits, its figures */
@@ -307,13 +313,13 @@
 :root[data-ui="iron"] .rr-msg { position: absolute; z-index: 2; left: 50%; bottom: 0; transform: translateX(-50%); margin: 0; padding: 4px 12px; background: var(--k-tip-head); box-shadow: 0 0 0 1px var(--k-bronze-dd); font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-ink); white-space: nowrap; }
 :root[data-ui="iron"] .rr-msg:empty { display: none; }
 /* with a Rare open it stands beside the tabs, under the presses it answers and over nothing */
-:root[data-ui="iron"] .is-inked ~ .rr-msg { left: auto; right: 0; bottom: auto; top: calc(98 * var(--m-ap)); max-width: calc(116 * var(--m-ap)); transform: none; padding: 2px 0; background: none; box-shadow: none; text-align: right; white-space: normal; }
+:root[data-ui="iron"] .is-inked ~ .rr-msg { left: auto; right: 0; bottom: auto; top: calc(100 * var(--m-ap)); max-width: calc(116 * var(--m-ap)); transform: none; padding: 2px 0; background: none; box-shadow: none; text-align: right; white-space: normal; }
 /* a seal picked, or a Rare with eight lines of changes: the window keeps its height. The floor (`--rr-floor`, what the facts have under `--rr-figs`, a line of names, the figures
    and their ledge) is the whole row's, so a name on two lines takes its second from the room under the facts, never from the window (hunting review 2026-12-23 H146) */
 :root[data-ui="iron"] .rr-row { --rr-line: calc(1.25 * var(--t-small)); --rr-figs: calc(81.5 * var(--m-ap)); --rr-floor: calc(117 * var(--m-ap)); display: flex; flex-direction: column; width: calc(82.5 * var(--rr-n, 4) * var(--m-ap)); min-height: calc(var(--rr-line) + var(--rr-figs) + var(--rr-floor)); margin: 0 auto; }
 :root[data-ui="iron"] .rr-row[hidden] { display: none; }
 :root[data-ui="iron"] .rr.is-alone > .rr-row { --rr-figs: calc(102 * var(--m-ap)); --rr-floor: calc(86 * var(--m-ap)); }
-:root[data-ui="iron"] .rr .is-inked ~ .rr-row { --rr-floor: calc(104 * var(--m-ap)); }
+:root[data-ui="iron"] .rr .is-inked ~ .rr-row { --rr-floor: calc(103 * var(--m-ap)); }
 /* a find put away keeps the sheet's height: the scroll, its tabs and the row under them */
 :root[data-ui="iron"] .rr.is-put { display: flex; flex-direction: column; min-height: calc(299 * var(--m-ap) + 1.25 * var(--t-small)); }
 :root[data-ui="iron"] .rr.is-put > .rr-row { flex: 1; }
@@ -428,7 +434,7 @@
   :root[data-ui="iron"] .rp-place .hsum-title { font-size: var(--t-num); }
   :root[data-ui="iron"] .rp-figs dd { font-size: var(--t-h2); }
   :root[data-ui="iron"] .rr-sheet { margin: calc(-3 * var(--m-ap)) 0 calc(-2 * var(--m-ap)); }
-  :root[data-ui="iron"] .is-inked ~ .rr-msg { top: calc(95 * var(--m-ap)); line-height: 1.1; }
+  :root[data-ui="iron"] .is-inked ~ .rr-msg { top: calc(96 * var(--m-ap)); line-height: 1.1; }
   :root[data-ui="iron"] .rr-tabs { height: calc(13 * var(--m-ap)); }
   :root[data-ui="iron"] .rr-tabs.is-away { height: calc(9 * var(--m-ap)); }   /* a hunt's figures are 8 px taller than a comparison */
   :root[data-ui="iron"] .rr-tabs .ik-tab { padding-top: 0; }
@@ -437,6 +443,7 @@
   :root[data-ui="iron"] .rr .rr-heroes canvas[data-wide] { width: calc(64 * var(--m-ap)); height: calc(60 * var(--m-ap)); margin: calc(3.5 * var(--m-ap)) calc(1 * var(--m-ap)) calc(-6 * var(--m-ap)) calc(-2 * var(--m-ap)); }
   :root[data-ui="iron"] .rr-ledge { margin-bottom: calc(-5 * var(--m-ap)); }
   :root[data-ui="iron"] :is(.rr, .rr.is-alone) > .rr-row, :root[data-ui="iron"] .rr .is-inked ~ .rr-row { --rr-line: calc(1.1 * var(--t-small)); --rr-figs: calc(73.5 * var(--m-ap)); --rr-floor: calc(60 * var(--m-ap)); }   /* 5 less than the page took: in town at 1366 it was 8 px over the World (H146) */
+  :root[data-ui="iron"] .rr > .is-inked ~ .rr-tabs:not(.is-away) { height: calc(10 * var(--m-ap)); }
   :root[data-ui="iron"] .rr.is-put { min-height: calc(239.5 * var(--m-ap) + 1.1 * var(--t-small)); }
   :root[data-ui="iron"] .rr-facts > section { line-height: 1.15; }
   :root[data-ui="iron"] .rr-verdict { min-height: 18px; column-gap: 4px; }

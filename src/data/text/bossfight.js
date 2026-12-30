@@ -162,6 +162,12 @@ export const BOSSFIGHT_TEXT = Object.freeze({
   ask_no_loot: 'No loot remains today.',
   ask_dies: 'A hero can die.',
 
+  /* THE FIRST RARE on the Rat King's card (src/shell/windows/first-rare.js) */
+  fr_head: 'Rare Drop',
+  fr_trait: 'A Trait is a bonus ordinary gear lacks. It applies while the item is equipped.',
+  fr_equip: 'Equip on {name}',
+  fr_coming: '{name} equips it within a minute.',
+
   /* A BOSS'S FIRST FALL (src/shell/windows/boss-card.js) */
   vic_fell: 'Defeated',
   vic_drops: 'Drops',

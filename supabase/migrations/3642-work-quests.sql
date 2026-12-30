@@ -8,6 +8,7 @@
 -- WHY (Tyler 2026-12-30): Work was not explained. Three old quests were done the moment a job started, and none said what the goods are for.
 -- WHAT:
 --   hr_quests, hr_quest_pays   the whole catalogue again (src/data/quests.js; tests/quests.mjs Q-1): fish, mine and craft change, cook, eat and skill are new
+--     ord puts the Work quests after the hunt's: 3592 gives a late recruit its missed gear with the first open quest by ord, and Work left alone must not hold it back
 --   hr_quest_fact              one fact more, 'worked': the account has p_n XP in Work skill p_arg, or in any one skill. Every other line is 3592's
 -- NOTHING ELSE: the claim, the view, the grants, account_quests and who has quests stay 3592's.
 -- PAID ONCE: fish, mine and craft keep their ids, and account_quests is keyed by account and quest, so an account paid for the old one is never paid for the new.
@@ -98,29 +99,29 @@ insert into public.hr_quests (quest_id, ord, level, fact, arg, n) values
   ('bestiary', 10, 6, 'level', null, 6),
   ('havora', 11, 6, 'level', null, 6),
   ('hearth', 12, 6, 'burned', null, 1),
-  ('fish', 13, 6, 'worked', 'fishing', 170),
-  ('cook', 14, 6, 'worked', 'cooking', 170),
-  ('eat', 15, 6, 'again', 'cook', 1),
-  ('mine', 16, 8, 'worked', 'mining', 500),
-  ('craft', 17, 10, 'worked', 'runecutting', 500),
-  ('skill', 18, 10, 'worked', null, 12418),
-  ('thicket', 19, 8, 'hunted', 'meadowbrook_thicket', 1),
-  ('farm', 20, 8, 'planted', null, 1),
-  ('iron', 21, 9, 'level', null, 10),
-  ('tower', 22, 10, 'tower', null, 1),
-  ('chest', 23, 10, 'chest', null, 1),
-  ('risk', 24, 10, 'risk', null, 1),
-  ('ratking', 25, 10, 'hunted', 'millrace_sewer_called', 1),
-  ('blessing', 26, 11, 'blessed', null, 1),
-  ('wickstead', 27, 12, 'hunted', 'wickstead', 1),
-  ('training', 28, 13, 'level', null, 13),
-  ('loadout', 29, 13, 'loadout', null, 1),
-  ('house', 30, 14, 'house', null, 1),
-  ('temper', 31, 15, 'temper', null, 1),
-  ('market', 32, 15, 'market', null, 1),
-  ('mosslight', 33, 16, 'hunted', 'mosslight_glade', 1),
-  ('imbue', 34, 16, 'imbue', null, 1),
-  ('maze', 35, 18, 'hunted', 'quickthorn_maze', 1),
+  ('thicket', 13, 8, 'hunted', 'meadowbrook_thicket', 1),
+  ('farm', 14, 8, 'planted', null, 1),
+  ('iron', 15, 9, 'level', null, 10),
+  ('tower', 16, 10, 'tower', null, 1),
+  ('chest', 17, 10, 'chest', null, 1),
+  ('risk', 18, 10, 'risk', null, 1),
+  ('ratking', 19, 10, 'hunted', 'millrace_sewer_called', 1),
+  ('blessing', 20, 11, 'blessed', null, 1),
+  ('wickstead', 21, 12, 'hunted', 'wickstead', 1),
+  ('training', 22, 13, 'level', null, 13),
+  ('loadout', 23, 13, 'loadout', null, 1),
+  ('house', 24, 14, 'house', null, 1),
+  ('temper', 25, 15, 'temper', null, 1),
+  ('market', 26, 15, 'market', null, 1),
+  ('mosslight', 27, 16, 'hunted', 'mosslight_glade', 1),
+  ('imbue', 28, 16, 'imbue', null, 1),
+  ('maze', 29, 18, 'hunted', 'quickthorn_maze', 1),
+  ('fish', 30, 6, 'worked', 'fishing', 170),
+  ('cook', 31, 6, 'worked', 'cooking', 170),
+  ('eat', 32, 6, 'again', 'cook', 1),
+  ('mine', 33, 8, 'worked', 'mining', 500),
+  ('craft', 34, 10, 'worked', 'runecutting', 500),
+  ('skill', 35, 10, 'worked', null, 12418),
   ('friend', 36, 6, 'friend', null, 1),
   ('clan', 37, 15, 'clan', null, 1);
 insert into public.hr_quest_pays (quest_id, who, set_id, item_id, qty) values
@@ -279,6 +280,7 @@ end $mig$;
 --   (b) one XP short refuses and pays nothing; the XP reached pays once, and the same press again pays nothing
 --   (c) one skill's XP finishes no other skill's quest, and two half-trained skills are not one
 --   (d) an account paid for the old Made by Hand is not paid for the new one
+--   (e) no Work quest stands before a quest of the hunt, so none holds back a late recruit's gear
 do $chk$
 declare
   c_u constant uuid := '000000c0-0000-4000-a000-000003642001';
@@ -288,6 +290,8 @@ begin
     continue when not exists (select 1 from pg_roles where rolname = v_role);
     if has_function_privilege(v_role, 'public.hr_quest_fact(uuid,text,text,integer,integer)', 'execute') then raise exception '3642 §3(a): % can execute the fact', v_role; end if;
   end loop;
+  if exists (select 1 from public.hr_quests w join public.hr_quests h on h.ord > w.ord and h.quest_id not in ('fish', 'cook', 'eat', 'mine', 'craft', 'skill', 'friend', 'clan')
+              where w.quest_id in ('fish', 'cook', 'eat', 'mine', 'craft', 'skill')) then raise exception '3642 §3(e): a Work quest holds back a recruit''s gear'; end if;
   begin
     insert into auth.users (id) values (c_u);
     insert into public.hr_access_allowlist (user_id, note) values (c_u, '3642 probe') on conflict (user_id) do nothing;

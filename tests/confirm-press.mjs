@@ -88,6 +88,8 @@ const HELD_BY = Object.freeze({
   /* a mold's panel under the bag, and the Great Hearth's Forge in both looks (2672-hearth-molds.sql) */
   'src/shell/windows/inventory/mold.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/hearth-forge.js': 'src/shell/windows/hearth.js',
   'src/shell/windows/party-roster.js': 'src/shell/windows/party.js',
+  /* an opened Rare's Sell asks on the Hunt Report's stage, held under hunt-summary */
+  'src/shell/windows/report-sell.js': 'src/shell/windows/report-stage.js',
   /* the new interface's Heroes markup: its rename asks on the window's own scratch */
   'src/shell/windows/characters-iron.js': 'src/shell/windows/characters.js',
   /* the new interface's Shop: its sales and services ask on the Shop's own scratch */

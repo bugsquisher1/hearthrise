@@ -35,7 +35,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { START_BODY, STARTER_SETS } from '../src/data/start-kit.js';
 import { readFileSync } from 'node:fs';
-import { KITS } from './_quest-kits.mjs';
+import { KITS, SERVER_ORDER } from './_quest-kits.mjs';
 import { QUESTS, FIRST_STEPS, SKIP_STEPS, OPEN_ANYWAY, HUD_FROM } from '../src/data/quests.js';
 import { ITEMS } from '../src/data/items.js';
 import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
@@ -59,7 +59,7 @@ import { rowNeed } from '../src/shell/gear-gate.js';
 import { ringedOnHud } from '../src/shell/iron-tip.js';
 
 /* hr_quests and hr_quest_pays, as src/data/quests.js has them: [quest_id, ord, level, fact, arg, n] and [quest_id, who, set_id ('' for every set), item_id, qty] */
-const questRows = () => QUESTS.map((q, i) => [q.id, i + 1, q.level, q.done.fact, q.done.arg || null, q.done.n]);
+const questRows = () => SERVER_ORDER.map((id) => QUESTS.find((q) => q.id === id)).map((q, i) => [q.id, i + 1, q.level, q.done.fact, q.done.arg || null, q.done.n]);
 const payRows = () => QUESTS.flatMap((q) => q.pays.flatMap(([who, what, qty]) => (Object.hasOwn(KITS, what)
   ? Object.keys(KITS[what]).sort().map((set) => [q.id, who, set, KITS[what][set], qty]) : [[q.id, who, '', what, qty]])));
 
@@ -164,7 +164,7 @@ function run(x) {
   ok('Q-10', cur(ids, {}, open('fish', true)) === undefined, 'a finished quest takes the card');
   const side = questsOf(hero({ level: 16, quests: Q(ids, open('fish'), open('friend', true), open('loadout'), open('thicket'), open('craft'), open('mine')) }));
   ok('Q-10', x.cur(side, 'loadout').id === 'loadout', 'a followed quest is not led to');
-  ok('Q-10', listedQuests(side).map((q) => q.id).join() === 'friend,fish,loadout,thicket' && listedQuests(side, 'loadout')[1].id === 'loadout', 'the list holds ' + listedQuests(side).map((q) => q.id));
+  ok('Q-10', listedQuests(side).map((q) => q.id).join() === 'friend,fish,thicket,loadout' && listedQuests(side, 'loadout')[1].id === 'loadout', 'the list holds ' + listedQuests(side).map((q) => q.id));
   /* a reward that waits stands over a place to see (played 2026-12-30: the iron weapon stood third) */
   const duties = questsOf(hero({ level: 16, quests: Q(ids, open('bestiary', true), open('havora', true), open('iron', true)) }));
   ok('Q-10', listedQuests(duties).map((q) => q.id).join() === 'iron,bestiary,havora', 'a reward to claim stands under places to see: ' + listedQuests(duties).map((q) => q.id));
@@ -311,6 +311,8 @@ function run(x) {
     ok('Q-33', made.text === QUESTS_TEXT.one_craft_make && spot(made, 'rune_fire_b0') === 0, 'with the Blank Runes made the quest asks for them again: ' + JSON.stringify(made));
     const lunch = at(Q(upTo('eat'), open('eat')), { top: ['hunts'], followed: 'eat' }) || { rings: [] };
     ok('Q-33', lunch.rings.some((q) => q.includes('.hw-primary')) && lunch.text.startsWith(QUESTS_TEXT.one_eat), 'Packed Lunch has no way to a hunt: ' + JSON.stringify(lunch));
+    const level10 = questsOf({ slot: 0, record: true, read: () => ({ claimed: FIRST_STEPS.map((q) => q.id).concat('rare', 'bestiary', 'havora', 'hearth'), open: SERVER_ORDER.filter((id) => ['thicket', 'farm', 'iron', 'fish', 'friend'].includes(id)).map((id) => ({ id, done: false, gives: [] })) }) });
+    ok('Q-33', SERVER_ORDER.length === QUESTS.length && SERVER_ORDER.indexOf('fish') > SERVER_ORDER.indexOf('maze') && listedQuests(level10)[0].id === 'fish', 'a Work quest holds back a late recruit\'s gear, or the list follows the server\'s order');
     ok('Q-33', x.sql.includes("when 'worked' then exists (select 1 from public.company_trade_xp x where x.user_id = p_user and (p_arg is null or x.trade_id = p_arg) and x.xp >= p_n)"), 'the server judges a Work quest by something else than goods made'); }
   /* Q-30: a friend made or a clan joined comes with no hero's answer: the hero is read again, once, and never before there is one (played with two accounts 2026-12-30) */
   {

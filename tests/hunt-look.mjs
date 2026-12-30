@@ -101,7 +101,7 @@ async function holdings(db, fx) {
     gold: await q(db, 'select user_id, gold from public.account_wallet where user_id = any ($1::uuid[]) order by 1', [fx.heroes.map((h) => h[0])]),
     /* the first Rat King's gift (3641, kill_unit 0) carries the clock's time of the save that gave it, never the hunt's: all of it but that is compared */
     pieces: await q(db, `select user_id, found_slot, base, slot, item_level, rarity, traits, signature, depth, kill_unit, case when kill_unit <> 0 then at_ms end as at_ms from public.trait_pieces
-      where user_id = any ($1::uuid[]) order by case when kill_unit <> 0 then at_ms end, found_slot, base`, [fx.heroes.map((h) => h[0])]),
+      where user_id = any ($1::uuid[]) order by case when kill_unit <> 0 then at_ms end, found_slot, base, user_id`, [fx.heroes.map((h) => h[0])]),
     ledger: await rows(`select user_id, slot, sum(gold)::text as gold, sum(xp)::text as xp from public.player_ledger where ${mine} group by 1, 2 order by 1, 2`),
     tally: (await rows(`select * from public.hunt_session_tally where ${mine} order by user_id, slot`)).map((r) => less(r, ['ledger_hwm', 'updated_at', 'report', 'session_id'])),
     instance: await q(db, `select i.world, i.world_swing, i.settled_to from public.hunt_instances i join public.hunt_sessions h on h.instance_id = i.id where h.id = $1`, [fx.sids[0]]),

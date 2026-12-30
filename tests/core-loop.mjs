@@ -630,7 +630,11 @@ async function loop1(S, M, tag, rows) {
     for (const [s, id] of Object.entries(START_KIT.equipment)) t.ok(e.equipment[s] === id, `${s} is ${e.equipment[s]}, the kit says ${id}`);
     /* a kit carries only the ammo its worn weapon spends (lane/qa13-orphans K-SPEND, tests/start-kits.mjs): arrows to a bow, whetstones to a blade */
     const spends = ROLE_SKILL[roleForWeapon(wornRoleKey(e.equipment, ITEMS))];
-    for (const [id, n] of Object.entries(START_KIT.inventory)) if (ITEMS[id].slot !== 'ammo' || ITEMS[id].reqSkill === spends) t.ok(inv(e, id) === n, `${id} x${inv(e, id)}, the kit says ${n}`);
+    for (const [id, n] of Object.entries(START_KIT.inventory)) if (ITEMS[id].slot !== 'ammo' || ITEMS[id].reqSkill === spends) {
+      /* the account's first seeds start in Storage, where every hero plants from (3691-seeds-to-storage.sql) */
+      const has = /_seed$/.test(id) ? await heldOf(S, p.uid, id) : inv(e, id);
+      t.ok(has === n, `${id} x${has}, the kit says ${n}`);
+    }
     t.note(`${e.state.gold} gold, ${e.equipment.weapon}, ${inv(e, 'cooked_shrimp')} cooked shrimp, combat ${combatOf(e)}`);
   });
 

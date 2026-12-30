@@ -226,7 +226,7 @@ const ARMS = {
     if (!r.body || r.body.ok === true || r.body.reason !== 'supplies_not_sold') p.push('shop_buy of a supply answered ' + JSON.stringify(r.body).slice(0, 200));
     if (await gold(H, db, uid) !== g0 || await qty(H, db, uid, food.item) !== 0) p.push('a refused supply purchase moved the purse or the bag');
     /* THE SEED COUNTER (designer 2026-10-22, lane/b-orphan-sources): a seed no ground grows is bought at its row's
-       price, per seed, into the bag (wheat: no kit, no quest ever paid it before), by a hero the field would let plant it
+       price, per seed, into Storage (3691-seeds-to-storage.sql; wheat: no kit, no quest ever paid it before), by a hero the field would let plant it
        (1089-shop-seed-gate.sql: the company at the crop's Farming, the account's land at its plot tier, the server's own rows;
        tests/shop-seed-gate.mjs holds the shut side). */
     const wheat = X.SUP.SUPPLY_SHOP_OFFERS.find((o) => o.item === 'wheat_seed' && o.kind === 'seed');
@@ -238,7 +238,8 @@ const ARMS = {
       on conflict (user_id) do update set plot_level = excluded.plot_level`, [uid]);
     const g1 = await gold(H, db, uid);
     const w = wheat && await X.SB.runShopBuy({ exec, user: uid, slot: 0, intentId: idem(), offer: wheat.offer, qty: 4 });
-    if (!w || !w.body || w.body.ok !== true || await gold(H, db, uid) !== g1 - 4 * wheat.price || await qty(H, db, uid, 'wheat_seed') !== 4) {
+    if (!w || !w.body || w.body.ok !== true || await gold(H, db, uid) !== g1 - 4 * wheat.price 
+      || Number(await H.one(db, "select coalesce(sum(qty), 0) from public.account_bank where user_id = $1 and item_id = 'wheat_seed'", [uid])) !== 4) {
       p.push('the seed counter did not sell 4 Wheat Seeds at their price: ' + JSON.stringify(w && w.body && { ok: w.body.ok, error: w.body.error, reason: w.body.reason }));
     }
     return p;

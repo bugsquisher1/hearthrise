@@ -282,8 +282,6 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/recruit-intents.js': { rule: 1 },
   'src/session/company-intents.js': { rule: 1 },
   'src/session/danger-intents.js': { rule: 1 },
-  /* lane/qa11-br1 (1117-boss-room-risk.sql): a boss room's Risk, one askVia on the one rule */
-  'src/session/room-risk.js': { rule: 1 },
   'src/session/farm-intents.js': { rule: 6 },
   'src/session/farm-tend.js': { rule: 1 },
   'src/session/hearth-intents.js': { rule: 1 },
@@ -422,7 +420,6 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/rare-open.js', 'openRare', 'hr_piece_open', [{ id: '11111111-1111-4111-8111-111111111111' }]],
   ['src/session/flame-intents.js', 'burnRemains', 'hr_flame_burn', ['bones', 1]],
   ['src/session/flame-intents.js', 'setStoke', 'hr_flame_stoke_set', ['off']],
-  ['src/session/room-risk.js', 'setRoomRisk', 'hr_hunt_room_risk_set', ['millrace_sewer_called', 'steady']],
   ['src/session/farm-intents.js', 'plantCrop', 'hr_farm_plant', [0, 'turnip']],
   ['src/session/farm-intents.js', 'waterPlot', 'hr_farm_water', [0]],
   ['src/session/farm-intents.js', 'harvestPlot', 'hr_farm_harvest_replant', [0, true]],

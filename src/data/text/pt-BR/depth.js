@@ -58,7 +58,6 @@ export const DEPTH = Object.freeze({
   risk_none: 'Nenhum',
   pen_head: 'Penalidade por Morte',
   pen_sub: 'Cada herói que morre além da Profundidade {n}',
-  pen_sub_room: 'Cada herói que morre no Ousado',
   up_to: 'Até {n}',
   up_to_pct: 'Até {pct}%',
   pen_xp: 'Parte do XP Total',

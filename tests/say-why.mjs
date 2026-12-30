@@ -341,7 +341,6 @@ export const REASONS = Object.freeze({
   /* the boss's page of Preparation in the new interface (Call Out and Boss Hall on one page) */
   'src/shell/windows/boss-iron.js': [
     { cond: 'n <= 1 : n >= top', words: "q ? t('bossfight.up_to', { n: top }) : ''", where: 'Fewer at one fight, More and Max at the most the stamina covers: the figure over the slider says the count and "Up to 40" under it' },
-    { cond: 'r.off', words: "text(foot.querySelector('.hw-stance-note'), r.said)", where: 'Careful / Steady / Bold for the boss: the line under the pick says a member\'s Risk is set by the party leader, that it is being read, or Sending…' },
     { cond: '!!why || !read.open', words: "text(cost.firstElementChild, why || side.cost[0])", where: 'Call Out / Open the hall: what holds it stands beside the press in place of its cost (Requires 10 Wins, Requires 1 Hall Key, Available in Town, Party Leader Only, Loading…); with a press out the page\'s line says Sending…' },
   ],
   'src/shell/windows/boss-call-pane.js': [
@@ -351,10 +350,6 @@ export const REASONS = Object.freeze({
   'src/shell/windows/world-boss-pane.js': [
     { cond: '!!why || v.pending', words: "text(box.querySelector('.hw-boss-why'), why)", where: 'Enter: the line beside it says why (a hero under the Level, a hunt under way, a member of another\'s party); while a press is out the status line says Entering' },
     { cond: 'v.pending', words: "t('boss.claiming')", where: 'Claim Rewards: off only while a press is out, and the status line says so; with nothing due it is hidden' },
-  ],
-  /* a boss panel's Risk (BR-1, 1117-boss-room-risk.sql): off for a member (its leader's Risk), until the server's `danger` section has come, and while a press is out */
-  'src/shell/windows/room-risk.js': [
-    { cond: 'risk === null || member || !!sc.pending || !!o.off', words: "sc.msg || (member ? t('hunts.room_risk_leader') : risk === null ? t('hunts.room_risk_reading') : '')", where: 'Careful / Steady / Bold on a boss panel: the line under the pick says a member\'s Risk is set by the party leader, that the Risk is being read, or Sending… for its own press (the page\'s line says it for another)' },
   ],
   /* a keyed hall's press (lane/b-barrow-boss-room): off while hunting, for a party member who is not its leader, with no key, and while the door opens */
   'src/shell/windows/boss-hall-pane.js': [

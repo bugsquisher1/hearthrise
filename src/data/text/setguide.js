@@ -165,7 +165,7 @@ export const SETGUIDE_TEXT = Object.freeze({
 
   /* Death */
   top_death: 'Death',
-  top_death_1: 'Heroes can die only past Depth 25 and in boss fights on Bold. Anywhere else, the party retreats before a death.',
+  top_death_1: 'Heroes can die only past Depth 25. Anywhere else, the party retreats before a death.',
   top_death_2: 'Death ends that hero\'s hunt and returns the hero to the Great Hearth. A hero can lose a Level, but never drops below Level 1.',
   top_death_r1: 'XP Loss on Death',
   top_death_v1: '{lossPct}% of total XP, at most {lossHours}h of hunting XP',

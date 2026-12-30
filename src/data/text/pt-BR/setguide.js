@@ -122,7 +122,7 @@ export const SETGUIDE = {
   top_recruits_1: 'Cada conta começa com um herói e recruta mais {recruitN} antes da primeira caçada.',
   top_recruits_2: 'Os {heroes} heróis jogam ao mesmo tempo e entram no grupo automaticamente.',
   top_death: 'Morte',
-  top_death_1: 'Heróis só podem morrer além da Profundidade 25 e em lutas contra chefes no Ousado. Fora isso, o grupo recua antes de uma morte.',
+  top_death_1: 'Heróis só podem morrer além da Profundidade 25. Fora isso, o grupo recua antes de uma morte.',
   top_death_2: 'A morte encerra a caçada do herói e o leva de volta à Grande Fogueira. Um herói pode perder um Nível, mas nunca cai abaixo do Nível 1.',
   top_death_r1: 'XP Perdido ao Morrer',
   top_death_v1: '{lossPct}% do XP total, no máximo o XP de {lossHours} h de caçada',

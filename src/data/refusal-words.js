@@ -893,7 +893,7 @@ export const REFUSAL_WORDS = Object.freeze({
   /* a friend's hero a Carry on does not take into a hunt that can kill it (1588-carry-on-with-friends.sql). */
   bold_own: 'Each player must join a hunt past Depth 25 themselves',
   /* 1912-party-told-before-bold.sql: a friend's running hunt plays another Risk than the page showed; a Start on Bold that is still telling the party. */
-  risk_changed: 'The Depth Limit or Risk changed. Check it again.',
+  risk_changed: 'The Depth Limit changed. Check it again.',
   party_told: 'Party notified. Press again to enter.',
   nothing_to_carry_on: 'Every hero is busy. There is no hunt to continue.',
   activity_locked: 'Level too low for that hunt',
@@ -993,9 +993,6 @@ export const REFUSAL_WORDS = Object.freeze({
   unknown_reforge: 'Can\'t reforge that piece that way',
   /* A verb naming a ground the server has no row for. */
   bad_hunt: 'No monster count to set here',
-  /* The stance on the Danger scale (hr_hunt_risk_set, 1056-danger-scale.sql). */
-  bad_risk: 'Pick Careful, Steady or Bold',
-  bad_room: 'Not a boss room',   // hr_hunt_room_risk_set (1117): no called room or keyed hall
   unknown_supply: 'Not a hunt supply',
   bad_bag: 'Those supplies don\'t work. Nothing was sent.',
   too_many_lines: 'Too many supply kinds',

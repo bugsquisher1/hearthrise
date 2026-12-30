@@ -37,9 +37,6 @@ import { lateImport } from '../../utils/late-import.js';
 import { planAskOf } from '../go-ask.js';
 import { trainsNow } from '../training-words.js';
 
-/** A boss fight's Risk by its plain word (Careful, Steady, Bold): a hunting ground has none. */
-export const stanceName = (id) => t('hunts.stance_' + id);
-
 /** The Depth Limit (built once, beside the tier row; hidden off the scale). */
 export function stanceHtml() {
   return '<div class="hw-stance" hidden><h4 class="hw-hd-h">' + t('depth.limit') + '</h4><span class="hw-tiers is-on" role="group" aria-label="' + t('depth.limit') + '">'

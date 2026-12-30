@@ -49,8 +49,6 @@ export const BARE_WORDS = {
   'rock to mine': 'skała do wydobycia',
   'fishing spot': 'łowisko ryb',
   'crop to grow': 'uprawa do posadzenia',
-  '{who} calls out {boss} on {risk}': '{who} wyzywa: {boss}, {risk}',
-  '{who} opens {boss}’s hall on {risk}': '{who} otwiera salę: {boss}, {risk}',
   '{who} picked {ground}, past Depth {n}': '{who} wybiera łowisko {ground}, poniżej Głębi {n}',
   '{who} picked {ground}, past Depth {n} and above {name}’s Level': '{who} wybiera łowisko {ground}, poniżej Głębi {n} i powyżej Poziomu postaci {name}',
   'Your party returned to town. {member} ran out of stamina.': 'Drużyna wróciła do miasta. {member} nie ma już wigoru.',

@@ -313,10 +313,8 @@ async function pure(base) {
   ok('AF-26', ['hunt-strip', 'hunt-ready-hero'].every((f) => /attr\(st, 'title', [^\n]*t\('hud\.stamina'\)\);/.test(src('shell/windows/' + f + '.js'))), 'Stamina on the Hunts window has one too');
   ok('AF-26', src('shell/widgets/iron-tasks.js').includes("r.qty + ' ' + itemNameFor(r.item, r.qty)"), 'two pelts read as one ("2 Pele de Lobo")');
 
-  /* AF-27 (reviews 2026-12-29): on a phone the boss's own Risk row says whose it is, so Bold there is not read as the hunt's; and only the picked weapon has the gold ring, for a finger leaves
+  /* AF-27 (reviews 2026-12-29): only the picked weapon has the gold ring, for a finger leaves
      hover behind on the card it tapped last */
-  const winCss = src('styles/windows.css'), callPane = src('shell/windows/boss-call-pane.js');
-  ok('AF-27', /riskHtml\([^\n]*t\('hunts\.call_risk'\)\)/.test(callPane) && !/^\s*\.hw-(?:room-row|hd-call)[^{\n]*\.hw-risk-l \{ display: none/m.test(winCss), 'the boss\'s Risk row has its name on a phone');
   ok('AF-27', !/box-shadow|border|outline/.test(/\.hero-way:hover \{([^}]*)\}/.exec(src('styles/app.css'))[1]), 'a card under the finger looks picked');
 
   /* AF-28 (reviews 2026-12-29): "Not equipped on" goes once the pieces are on */
@@ -340,7 +338,6 @@ async function pure(base) {
 
 const MUTANTS = [
   ['the Hunt Analyzer names a second Next Hunting Ground', 'src/data/text/early.js', "nu_ground: 'New at Level {level}'", "nu_ground: 'Next Hunting Ground'"],
-  ['the boss\'s Risk has no name on a phone', 'src/styles/windows.css', '.hw-room-row .hw-risk-l { width: min-content; line-height: 1.2; }', '.hw-room-row .hw-risk-l { display: none; }'],
   ['a tapped weapon looks picked', 'src/styles/app.css', '.hero-way:hover { background: var(--bg-2); }', '.hero-way:hover { box-shadow: 0 0 0 1px var(--accent); }'],
   ['DPS says nothing under the pointer', 'src/shell/widgets/iron-party.js', "t('widgets.dps_says')", "''"],
   ['Stamina says nothing on the Hunts window', 'src/shell/windows/hunt-strip.js', "      attr(st, 'title', busy ? null : t('hud.stamina'));\n", ''],

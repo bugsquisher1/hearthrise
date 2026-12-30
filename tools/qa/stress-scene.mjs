@@ -154,10 +154,9 @@ export async function openStress({ ground = 'wickstead', depth = 25, boss = fals
     for (let i = 0; i < 4 && !(await row.isVisible().catch(() => false)); i++) { await p.page.click('[data-hs-open="hunts"]'); await p.page.waitForTimeout(1200); }   // the press closes a window already up
     await row.click();
   };
-  /* Call Out, on Bold, until it asks no more (it warns once): the party stands in the boss's room */
+  /* Call Out, until it asks no more (it warns once): the party stands in the boss's room */
   const callOut = async () => {
     await onGround();
-    await p.page.locator('[data-hs-act="room-risk"][data-risk="bold"]:visible').first().click();
     for (let i = 0; i < 4 && !(await hunting()); i++) {
       await p.page.locator('[data-hs-act="call-go"]:visible, [data-hs-act="call-warn"]:visible, [data-hs-act="call-now"]:visible').first().click();
       await p.page.waitForTimeout(1500);

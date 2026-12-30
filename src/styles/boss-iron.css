@@ -74,9 +74,8 @@
 
 :root[data-ui="iron"] .is-iron .bf-advice > .ik-row { padding-block: 0; font-size: var(--t-small); line-height: 1.4; }
 
-/* THE FOOT: the room's Risk, then one press with what it takes, or why it is off, beside it */
+/* THE FOOT: where the party retreats, then one press with what it takes, or why it is off, beside it */
 :root[data-ui="iron"] .is-iron .hw-hd-foot > .bf-foot:not([hidden]) { display: block; flex: 1 0 100%; min-width: 0; max-width: 100%; }
-:root[data-ui="iron"] .is-iron .hf-pen.is-room:not([hidden]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 :root[data-ui="iron"] .is-iron .bf-do { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); margin-top: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron .bf-do > .bf-go { flex: 1 1 0; width: auto; margin: 0; }
 :root[data-ui="iron"]:not(:lang(en)) .is-iron .bf-do > .bf-go { padding-inline: var(--m-ap); font-size: var(--t-small); letter-spacing: 0; }
@@ -88,7 +87,7 @@
 :root[data-ui="iron"] .is-iron .bf-ask { margin: calc(3 * var(--m-ap)) 0 calc(-1 * var(--m-ap)); font: 600 var(--t-small)/1.3 var(--f-ui); text-align: center; text-wrap: balance; color: var(--k-value); }
 :root[data-ui="iron"] .is-iron .bf-ask:empty { display: none; }
 
-/* A SHORT WINDOW (1366 x 768): the first of the drops stands over the Risk */
+/* A SHORT WINDOW (1366 x 768): the first of the drops stands over the foot */
 @media (max-height: 899px) {
   :root[data-ui="iron"] .is-iron .bf-name { margin-block: var(--m-ap) 0; }
   :root[data-ui="iron"] .is-iron .bf-marks { margin-bottom: var(--m-ap); }

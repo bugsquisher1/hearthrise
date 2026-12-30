@@ -101,6 +101,8 @@ export const QUESTS_TEXT = Object.freeze({
   one_rare: 'A Rare is gear with a special bonus, called a Trait. The Hunt Report shows the Rares each hunt found. Equip one.',
   one_rare_in: 'Scroll to Town Tasks and press Equip.',
   rare_back: 'The party found Rares. Press Leave Hunt to return to town and equip them.',
+  rare_hand: 'A Rare is in the Inventory. It can be equipped without leaving the hunt.',
+  rare_hand_in: 'Select the Rare, then equip it. The hunt continues, and the hero puts it on within a minute.',
   armor_t: 'Armor to Equip',
   armor_back: 'The party carries armor for empty slots. Press Leave Hunt to return to town and equip it.',
   one_bestiary_t: 'Know the Enemy',

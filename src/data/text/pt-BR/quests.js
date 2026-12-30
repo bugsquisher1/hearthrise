@@ -99,6 +99,8 @@ export const QUESTS = {
   one_rare: 'Um item Raro é um equipamento com um bônus especial, chamado Traço. O Relatório da Caçada mostra os itens Raros de cada caçada. Equipe um deles.',
   one_rare_in: 'Role até Tarefas na Cidade e pressione Equipar.',
   rare_back: 'O grupo encontrou itens Raros. Pressione Sair da Caçada para voltar à cidade e equipá-los.',
+  rare_hand: 'Há um item Raro no Inventário. É possível equipá-lo sem sair da caçada.',
+  rare_hand_in: 'Selecione o item Raro e equipe-o. A caçada continua, e o herói passa a usá-lo em até um minuto.',
   armor_t: 'Armadura para Equipar',
   armor_back: 'O grupo tem na bolsa armaduras para espaços de equipamento vazios. Pressione Sair da Caçada para voltar à cidade e equipá-las.',
   one_bestiary_t: 'Conheça o Inimigo',

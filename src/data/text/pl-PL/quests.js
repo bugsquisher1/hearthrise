@@ -99,6 +99,8 @@ export const QUESTS = {
   one_rare: 'Rzadki przedmiot ma specjalną premię, zwaną Cechą. Raport z polowania pokazuje Rzadkie przedmioty z każdego polowania. Załóż jeden z nich.',
   one_rare_in: 'Przewiń do sekcji „Zadania w mieście” i kliknij „Załóż”.',
   rare_back: 'Drużyna znalazła Rzadkie przedmioty. Kliknij „Opuść polowanie”, aby wrócić do miasta i je założyć.',
+  rare_hand: 'W Ekwipunku jest Rzadki przedmiot. Można go założyć bez opuszczania polowania.',
+  rare_hand_in: 'Wybierz Rzadki przedmiot i załóż go. Zmiana nastąpi w ciągu minuty, bez przerywania polowania.',
   armor_t: 'Pancerz do założenia',
   armor_back: 'Bohaterom brakuje części pancerza, a drużyna ma je w torbach. Kliknij „Opuść polowanie”, aby wrócić do miasta i je założyć.',
   one_bestiary_t: 'Poznaj wroga',

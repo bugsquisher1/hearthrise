@@ -37,7 +37,7 @@ import { whole } from '../render/format.js';
 import { escapeHtml as esc } from '../utils/dom.js';
 import { firstPartyOf } from '../session/recruit-sections.js';
 import { FIRST_BATCH, FIRST_MEAL } from './windows/first-batch.js';
-import { huntPendingSlots } from './gear-gate.js';
+import { huntPendingSlots, wearBlock } from './gear-gate.js';
 import { runIntent } from './intent-words.js';
 import { equipUpgrades, upgradeOf } from './widgets/upgrade-line.js';
 import { CFG, inWin, topOf } from './step-cards.js';
@@ -183,6 +183,15 @@ function rareLeads(ctx, quests, o) {
   const q = quests.open.find((x) => x.id === 'rare');
   return q && (q.done || unopenedOf(ctx.character).length || freePiecesOf(ctx.character).length) ? q : null;
 }
+/* the Rare is open and in hand while the hunt runs, as the first Rat King's is: it is put on there, with no walk home (Tyler 2026-12-30, "shouldn't we just make that the
+   first Rare drop"; his card has its own Equip, so this leads whoever closed it). On its way to the hero it leads no more */
+const inHand = (ctx) => (uiIron(ctx.doc) && !phoneLook(ctx.doc) ? freePiecesOf(ctx.character).find((p) => p.rarity === 'rare' && ctx.peers().some((cs) => cs.slot === p.foundBy && !wearBlock(cs, p.base, p.slot, p.id))) : null) || null;
+function handCard(ctx, q, top, p) {
+  const here = top === 'inventory', it = '[data-hs-act="piece-open"][data-piece="' + p.id + '"]';
+  if (top && !here) return null;
+  return { ...base(q), id: 'quest_in_hand', text: t(here ? 'quests.rare_hand_in' : 'quests.rare_hand'), part: here ? 'in' : undefined, win: here ? top : undefined, near: here, rings: here
+    ? [inWin(top, ':has(' + it + '.is-cur) .iv-item :is([data-hs-act="it-equip"], [data-hs-act="primary"]).hw-primary:not([disabled])'), inWin(top, it)] : wayTo(ctx, 'inventory', q.id) };
+}
 /* ...or armor for a slot a hero has empty: a hunt puts nothing on by itself, and heroes came back from 9 hours with bare heads and legs and 20 helmets in the bag
    (reviewed 2026-12-29, rounds 10 to 12). The same way home and the same row; it pays nothing of its own, so it shows no reward */
 const ARMOR = Object.freeze(['helmet', 'body', 'pants', 'boots', 'gloves', 'belt', 'cape']);
@@ -242,6 +251,8 @@ function cardNow(ctx, quests, o, usual) {
     return c && { ...c, skips: t('quests.skip') };
   }
   const top = topOf(ctx.wm), def = q && QUEST_BY_ID[q.id];
+  const hand = out && lead && q === lead && !q.done ? inHand(ctx) : null;
+  if (hand) return handCard(ctx, q, top, hand) || usual();
   if (out && lead && q === lead) return !top && callsHome(ctx, h) ? { ...base(q), id: 'quest_home', text: t('quests.rare_back'), rings: LEAVE } : usual();
   if (out && !q && !top && callsHome(ctx, h) && bareLeads(ctx, quests, o)) return { ...base(bareLeads(ctx, quests, o)), id: 'quest_home', title: t('quests.armor_t'), text: t('quests.armor_back'), rings: LEAVE };
   if (out) {

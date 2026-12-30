@@ -97,6 +97,7 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/tower-iron/chest-view.js': 'what a Hearth Chest can hold and what one gave: no press there equips it (the Inventory and Item Details say what it asks)',
   'src/shell/quest-card.js': 'what a quest pays: no press there puts anything on, and every piece fits a hero of the Level it is paid at (tests/quests.mjs Q-8)',
   'src/shell/windows/quests.js': 'the quests and what each pays, as on the card: no press there puts anything on (tests/quests.mjs Q-8)',
+  'src/shell/windows/first-rare.js': 'the first Rat King\'s Rare: a piece the hero can\'t put on has its one press off, and the line beside it says why (gear-gate.js wearBlock)',
   'src/shell/windows/storage-rares.js': 'a Rare moved between the bag and Storage: a move asks nothing of the hero',
 });
 

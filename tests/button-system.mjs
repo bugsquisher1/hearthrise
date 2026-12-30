@@ -79,7 +79,7 @@ export const CONTROLS = Object.freeze({
   // the new Settings (settings-iron/*, iron-settings.css): its pages, a row's switch, a key's cap, and a panel on the HUD's plan or in its list
   'si-cat': 'tab', 'si-tog': 'choice', 'si-key': 'choice', 'si-panel': 'choice',
   // the new Storage (storage-iron/*, iron-storage.css): a drawn chest is the picked choice; the quill on a chest's lid opens its name
-  'stg-chest': 'choice', 'stg-quill': 'head', 'ic-quill': 'head',
+  'stg-chest': 'choice', 'stg-quill': 'head', 'stg-u-x': 'head', 'ic-quill': 'head',
   // the new Farm, House and Havora (town-iron/*, iron-town.css): a plot, a room and a room's door are the scene's own marks; a powder is the picked choice; the pennants are Havora's tabs
   'ti-bed': 'choice', 'ti-room': 'choice', 'ti-door': 'choice', 'ti-pow': 'choice', 'ti-flag': 'tab', 'ti-trophy': 'row',
   // the Great Hearth's Forge (hearth-forge.js, forge.css): the mold and the item that go in are picked choices

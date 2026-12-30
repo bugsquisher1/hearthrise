@@ -314,8 +314,8 @@ async function checks(overrides, shots, opts) {
         if (!r.perf) fails.push('HU-13 the record is out of view on ' + risk + size);
         for (const tab of TABS) {
           await page.click(W + '[data-hs-act="hd-tab"][data-tab="' + tab + '"]');
-          await page.waitForTimeout(250);
-          const at = await page.evaluate(PAGE_END, W);
+          let at = null;
+          for (let i = 0; i < 12; i++) { await page.waitForTimeout(250); at = await page.evaluate(PAGE_END, W); if (!at.cut && at.over === at.arrow) break; }   // a busy runner draws the page's end later than its tab
           if (at.cut) fails.push('HU-13 ' + tab + ' ends through a row on ' + risk + size + ': ' + at.cut);
           if (at.over !== at.arrow) fails.push('HU-13 the arrow on ' + tab + ' on ' + risk + size + ' ' + JSON.stringify(at));
           if (at.over) {

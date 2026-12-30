@@ -60,8 +60,16 @@ import { join } from 'node:path';
 import { isMain } from './_is-main.mjs';
 
 /* THE ACCEPTED COLUMNS: settle-read columns client verbs write mid-hunt, neither refused nor held, each with the reason it is not a dodge
-   of a foreseen death, or the finding that says it is open. A `verbs` list scopes a row to those writers; none = every writer. */
+   of a foreseen death, or the finding that says it is open. A `verbs` list scopes a row to those writers; none = every writer. A `by` list scopes it to the
+   functions that write the column: what the row says of one trigger never excuses the same column written by another. */
+/* 3641-first-rat-king-rare.sql: its trigger stands on player_progress with a WHEN this guard does not read (it judges an UPDATE by its columns):
+   only the Rat King's own kill count (ev:kill_monster:rat_king) fires it. */
+const RAT_KING_BY = ['hr_first_rat_king_rare', 'hr_piece_seats_note', 'hr_rare_round_note'];
+const RAT_KING_VERBS = ['hr_chest_open', 'hr_farm_harvest', 'hr_farm_harvest_clear', 'hr_farm_harvest_replant', 'hr_farm_plant', 'hr_farm_tend', 'hr_gm_ban', 'hr_gm_return', 'hr_hunt_change', 'hr_hunt_equip',
+  'hr_hunt_leave', 'hr_hunt_party_kick', 'hr_hunt_preset_apply', 'hr_hunt_restock', 'hr_hunt_set_preset', 'hr_login_claim', 'hr_mark_seen', 'hr_trait_buy'];
 export const ACCEPTED = Object.freeze([
+  { col: 'account_kits.*', side: 'apply', verbs: ['hr_create_character', 'hr_create_hero', 'hr_recruit_company'],
+    why: 'the mark of a gift given once an account: the commit reads its first_rat_king and return: rows (3641, 3603), and these verbs write the starter\'s and the recruits\' own. A mark picks whether a gift lands after the fight, never a fight, an end or a pay' },
   { col: 'hr_clan_boss_fights.*', verbs: ['hr_clan_boss_call'],
     why: 'the Call only makes a new fight (2785-clan-boss.sql: one insert, on conflict do nothing, never an update): a settle reads a fight through the account\'s own fighter row of it, which only Enter writes, and Enter refuses an open hunt. No running window reads the new row, and an older fight\'s week and end never move' },
   { col: 'hr_gm_events.*', verbs: ['hr_gm_event_make', 'hr_gm_event_end'],
@@ -171,6 +179,8 @@ export const ACCEPTED = Object.freeze([
   { col: 'hr_lb_hidden.*', side: 'apply', verbs: ['hr_gm_unban', 'hr_gm_ban'], why: 'a ranking\'s hidden flag, read when a Tower run ends (its board line), written only by a GM verb (the ban read HOLDS through its hunt stop\'s close until 1191-leave-one-hero.sql made that close an exit window, not a horizon)' },
   { col: 'hr_lb_hidden.*', side: 'apply', verbs: ['hr_account_keep'],
     why: 'the boards\' "leaving" line of an account set to be deleted (1322-account-privacy.sql): Keep deletes the line its request wrote. The commit reads the hidden lines only when a Tower or Catacombs run ends, to count the visible runs a finished one passed and to rank it (hr_tower_board_run_end, hr_mode_board_rank): the read feeds a board line, never a fight, an end or a landing (Security 2026-12-17)' },
+  ...[['trait_pieces.*'], ['rare_rounds.*'], ['trait_piece_seats.*', 'apply'], ['account_kits.*', 'apply'], ['hunt_session_events.*', 'apply']].map(([col, side]) => ({ col, side, verbs: RAT_KING_VERBS, by: RAT_KING_BY,
+    why: 'the first Rat King\'s Rare (3641-first-rat-king-rare.sql): these verbs write farm, login, trait and life: rows of player_progress, never a kill count, and the trigger fires on ev:kill_monster:rat_king alone, which only a settle\'s own commit raises. The piece it lands is unworn, and a settle reads only worn pieces' })),
 ]);
 
 /* THE COMMIT'S ANSWERS: functions the commit reaches that only build what it answers or announces once every member has landed. Their reads
@@ -286,7 +296,7 @@ export async function modelOf(db, root) {
   return { src, calls, reads, writes, trg, fires, closure, roots, settleFns, R, applyRoots, applyFns, A, cols };
 }
 
-const acceptedFor = (verb, t, c, side) => ACCEPTED.find((a) => (a.col === t + '.' + c || a.col === t + '.*') && (!a.verbs || a.verbs.includes(verb))
+const acceptedFor = (verb, t, c, side, f) => ACCEPTED.find((a) => (a.col === t + '.' + c || a.col === t + '.*') && (!a.verbs || a.verbs.includes(verb)) && (!a.by || a.by.includes(f))
   && (!a.side || a.side === side));
 
 /** The verdict over the chain in `db`: { rows: [{ verb, col, by, how }], red: [strings], stale: [cols] }. */
@@ -317,13 +327,13 @@ export async function sweep(db, root) {
         let how = null;
         if (refuses(verb)) how = 'REFUSES';
         else if (heldTable(w.t) || heldWriter(f) || heldByCallers(f, fns)) how = 'HOLDS';
-        else { const a = acceptedFor(verb, w.t, c, side); if (a) { how = 'ACCEPTED'; used.add(a.col + (a.side ? '@' + a.side : '')); } }
+        else { const a = acceptedFor(verb, w.t, c, side, f); if (a) { how = 'ACCEPTED'; used.add(a); } }
         rows.push({ verb, col: w.t + '.' + c, by: f, how, side });
         if (!how) red.push(`${verb} writes ${w.t}.${c} (in ${f}), which a settle reads (${side === 'read' ? 'the read' : 'the commit'}), with no hunt refusal, no horizon hold and no ACCEPTED reason`);
       }
     }
   }
-  const stale = ACCEPTED.filter((a) => !used.has(a.col + (a.side ? '@' + a.side : ''))).map((a) => a.col + (a.side ? ' (' + a.side + ')' : ''));
+  const stale = ACCEPTED.filter((a) => !used.has(a)).map((a) => a.col + (a.side ? ' (' + a.side + ')' : ''));
   return { rows, red: [...new Set(red)], stale, model: M };
 }
 

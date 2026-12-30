@@ -1170,16 +1170,19 @@ const SPAN_ARMS = {
       const v = await M.HS.settleHunt({ exec, user: lead, slot: 0, mode: 'settle', bucket: null, project: true, live: true, budget });
       return { v, budget };
     };
+    /* three rounds at the edge's speed. A runner whose slices cost over 350 ms of CPU each fits one or two in the budget where the edge fits three
+       (2026-12-30, a GitHub machine at half speed): it gets the rounds its own speed needs, and a catch-up that stops early on a fast one is still red */
+    const slowRun = () => { const c = caught[caught.length - 1]; return !!c && c.budget.runs > 0 && c.budget.spentMs / c.budget.runs > 350; };
     const until = async (label, settle) => {
       const seen = [];
-      for (let round = 0; round < 3; round++) {
+      for (let round = 0; round < (slowRun() ? 7 : 3); round++) {
         const r = await verb();
         if (r && r.ok === true) return { rounds: round, seen };
         seen.push(r && r.error);
         if (!r || r.error !== 'settle_first') { problems.push(`${label}: the verb answered ${JSON.stringify(r).slice(0, 200)}, not the catching-up refusal`); return null; }
         await settle();
       }
-      problems.push(`${label}: the verb still refused ${JSON.stringify(seen)} after 3 catch-up rounds`);
+      problems.push(`${label}: the verb still refused ${JSON.stringify(seen)} after ${seen.length} catch-up rounds`);
       return null;
     };
     const caught = [];

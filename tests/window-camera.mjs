@@ -1036,17 +1036,17 @@ async function townZoom(browser, base) {
   const fails = [];
   const zoomNow = (page) => page.evaluate(() => window.__world.stats().z);
   const shown = (page) => page.evaluate(() => { const b = document.querySelector('.world-zoom'); return !!b && !b.hidden && b.getBoundingClientRect().width > 0; });
+  const stands = async (page, tile) => { let q = null; for (let i = 0, was = ''; i < 30; i++, was = JSON.stringify(q)) { q = await page.evaluate(([x, y]) => window.__world.screenOf(x, y), tile); if (JSON.stringify(q) === was) break; await page.waitForTimeout(100); } return q; };
   async function hits(page, tag) {
     const at = TAP_AT[tag];
-    const p = await page.evaluate(([x, y]) => window.__world.screenOf(x, y), at);
+    const p = await stands(page, at);   // a press lands once the view has stopped: a busy runner's landed on the tile that was there before the zoom
     await page.mouse.click(p.x, p.y);
     await page.waitForTimeout(150);
     const mark = await page.evaluate(() => window.__world.stats().walk.mark);
     if (!mark || mark.x !== at[0] || mark.y !== at[1]) fails.push('WC-8 [' + tag + '] a press on tile ' + at + ' walked to ' + JSON.stringify(mark));
     /* the view follows the hero to that tile: the peer is pressed once it stands still, since a busy runner's press lands where the peer was */
     await page.waitForFunction(() => !window.__world.stats().walk.mark, null, { timeout: 8000 }).catch(() => {});
-    let q = null;
-    for (let i = 0, was = ''; i < 30; i++, was = JSON.stringify(q)) { q = await page.evaluate(([x, y]) => window.__world.screenOf(x, y), PEER_AT); if (JSON.stringify(q) === was) break; await page.waitForTimeout(100); }
+    const q = await stands(page, PEER_AT);
     await page.mouse.click(q.x, q.y, { button: 'right' });
     await page.waitForFunction(() => !!document.querySelector('.hw-menu.is-on'), null, { timeout: 3000 }).catch(() => {});
     const menu = await page.evaluate(() => { const m = document.querySelector('.hw-menu.is-on'); return m ? m.querySelector('.hw-menu-title').textContent : null; });

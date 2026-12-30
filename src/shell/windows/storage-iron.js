@@ -9,6 +9,7 @@
 // server's; before the chests hold their own items (1540-storage-chests-apart.sql) the one shared space shows as a single chest.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/chests.js';
+import '../../data/text/late/ironhud.js';
 import { IK } from '../../render/iron-kit.js';
 import { attr, cls, element, markup, prop, rows, text } from '../../render/paint.js';
 import { listWords, whole } from '../../render/format.js';

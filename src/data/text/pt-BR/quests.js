@@ -144,7 +144,7 @@ export const QUESTS = {
   one_friend_t: 'Boa Companhia',
   one_friend_g: 'Adicione um amigo',
   one_friend: 'Amigos podem entrar nas caçadas uns dos outros. Adicione um.',
-  one_friend_in: 'Digite o nome de um herói e pressione Adicionar Amigo. A missão termina quando o pedido for aceito.',
+  one_friend_in: 'Digite o nome de um herói e pressione Adicionar Amigo. A missão termina quando aceitarem o pedido.',
   one_clan_t: 'Sob o Mesmo Estandarte',
   one_clan_g: 'Entre em um clã ou funde um',
   one_clan: 'Todos os heróis da conta usam a sigla do clã e o chat dele. Entre em um ou funde o seu.',

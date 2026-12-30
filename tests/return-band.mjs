@@ -56,7 +56,7 @@ async function pure(base = ROOT) {
   /* RB-8: the way on, said a moment later, never moves Return to Town and Hunt Again from under the pointer: it stands left of both */
   is('RB-8 the foot\'s order', foot.indexOf('again.before(goOn)') > 0 && foot.indexOf('again.before(goOn)') < foot.indexOf('again.before(make(gearPress())'), true);
   const { heroesSmall } = await import(pathToFileURL(join(base, 'src/shell/windows/report-stage.js')).href);
-  is('RB-6 the heroes stand small', [[900, true], [900, false], [640, false], [940, true]].map((x) => heroesSmall(...x)), [true, false, true, false]);
+  is('RB-6 the heroes stand small', [[900, 'hunt'], [900, 'town'], [768, 'town'], [768, false], [640, false], [940, 'hunt']].map((x) => heroesSmall(...x)), [true, false, true, false, true, false]);
   return fails;
 }
 
@@ -118,7 +118,7 @@ const MUTANTS = [
   ['RB-7 the rewards are said with none to claim', BACK, "return count ? ['quests'", "return true ? ['quests'"],
   ['RB-7 the goals leave the rewards out', BACK, '        rewardGoal(cs), way', '        way'],
   ['RB-8 the way on pushes Return to Town along', 'src/shell/windows/report-foot.js', 'again.before(goOn)', 'again.after(goOn)'],
-  ['RB-6 a hunt has the room of the town', 'src/shell/windows/report-stage.js', 'hunting ? HUNT_SHORT_PX : SHORT_PX', 'SHORT_PX'],
+  ['RB-6 a hunt has the room of the town', 'src/shell/windows/report-stage.js', 'OPEN_SHORT_PX[under] || SHORT_PX', 'SHORT_PX'],
   ['RB-4 every Rare of the hunt is counted', BACK, 'p.foundBy === a.slot && p.atMs > a.at', 'p.foundBy === a.slot'],
   ['RB-4 every report has the band', BACK, 'const on = !!ret && !!cur', 'const on = !!cur'],
   ['RB-4 the band is never painted', 'src/shell/windows/report-side.js', "patchBack(q('.rp-back'), ctx, { ret, cur, cards, heroes, first, way });", ''],

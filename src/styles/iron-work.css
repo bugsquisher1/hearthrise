@@ -241,6 +241,8 @@
 :root[data-ui="iron"] .wk-coin { display: flex; align-items: center; gap: calc(3 * var(--m-ap)); color: var(--k-value); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .wk-coin-i { width: 16px; height: 16px; background: url('../../assets/icons/gold.svg') center / contain no-repeat; }
 :root[data-ui="iron"] :is(.wk-dayw, .wk-resets, .wk-goes) { white-space: nowrap; font-size: var(--t-small); font-variant-numeric: lining-nums; color: var(--k-label); }
+/* on a laptop the long line takes a second one in place of running past the edge (Portuguese, 2026-12-30) */
+:root[data-ui="iron"] .wk-goes { min-width: 0; white-space: normal; text-align: right; text-wrap: balance; }
 :root[data-ui="iron"] :is(.wk-dayw, .wk-resets) > b { margin-left: .2em; color: var(--k-value); }
 :root[data-ui="iron"] .wk-gap { flex: 1; }
 :root[data-ui="iron"] .wk .wk-foot > button { flex: none; margin: 0; }

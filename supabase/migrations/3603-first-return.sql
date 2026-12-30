@@ -11,7 +11,8 @@
 --        opens a second hunt, and came home at Level 16 with one ability). Both call hr_first_hero_make_ready(user, preset):
 --        Talents   Auto-Allocate was never answered and nothing is learned: it goes on, as a recruit's is, and the waiting points are placed.
 --        the bar   the one the hunt will use is still 3020's, word for word (its one ability, with or without its food): the row goes, so the hero fights with
---                  its weapon's own bar, as a recruit does. A bar with any rule of the player's own, even one ability alone, is never touched, nor is any
+--                  its weapon's own bar, as a recruit does. A bar with any rule of the player's own, even one ability alone, or with a changed fight setting (the same row holds
+--                  them), is never touched, nor is any
 --                  bar of a hero whose Auto-Allocate the player turned off.
 -- 2. FULL STAMINA ON THE FIRST RETURN. A new account's first long hunt left four heroes Out of Stamina with 700,000 gp and nothing to do.
 --      hr_first_return_stamina() AFTER UPDATE OF ended_at on hunt_sessions: the first hunt that leaves a hero at half its Stamina or less fills it, ONCE A
@@ -76,7 +77,7 @@ begin
     -- the starter bar alone: every rule on it is one hr_first_hero_bar (3020, 3592) or 3020's supplies wrote, word for word. A rule the player added or changed keeps the bar
     if p_preset = 0 and exists (select 1 from public.player_state p where p.user_id = p_user and p.slot = 0 and p.talent_auto is not false) then
       delete from public.player_action_sets a
-       where a.user_id = p_user and a.slot = 0 and a.preset = 0
+       where a.user_id = p_user and a.slot = 0 and a.preset = 0 and a.options = '{}'::jsonb   -- the row holds the fight settings too: a changed one keeps it
          and (select count(*) from jsonb_array_elements(a.slots) e where e = any (c_ability)) = 1
          and not exists (select 1 from jsonb_array_elements(a.slots) e where e <> 'null'::jsonb and e <> all (c_ability || c_supply))
          and not exists (select 1 from public.player_action_sets o where o.user_id = a.user_id and o.slot = 0 and o.preset <> 0);
@@ -153,7 +154,7 @@ begin
   if v_n < 9 or v_n <> (select count(*) from regexp_matches((select prosrc from pg_proc where oid = 'public.hr_first_hero_bar()'::regprocedure), 'when ''practice_', 'g')) then
     raise exception 'VERIFY: this file knows % of the starter bars', v_n; end if;
   begin
-    for v_step in 1..6 loop   -- 1 a hero left to itself; 2 one whose player made a bar and turned Auto-Allocate off; 3 both switches off; 4 as 1, its first Sewer hunt left on past Level 9; 5 a bar of the player's own with one ability; 6 the starter bar with its food rule changed
+    for v_step in 1..7 loop   -- 1 a hero left to itself; 2 one whose player made a bar and turned Auto-Allocate off; 3 both switches off; 4 as 1, its first Sewer hunt left on past Level 9; 5 a bar of the player's own with one ability; 6 the starter bar with its food rule changed; 7 the starter bar with a fight setting changed
       v_u := gen_random_uuid();
       insert into auth.users (id) values (v_u);
       insert into public.hr_access_allowlist (user_id, note) values (v_u, '3603 probe') on conflict (user_id) do nothing;
@@ -166,6 +167,7 @@ begin
       if v_step = 2 then update public.player_action_sets set slots = slots || '[{"id":"s2","action":{"type":"ability","id":"sunder_armor"},"conditions":[],"join":"and"}]'::jsonb where user_id = v_u and slot = 0; end if;
       if v_step = 5 then update public.player_action_sets set slots = '[{"id":"s1","action":{"type":"ability","id":"sunder_armor"},"conditions":[{"metric":"in_fight","op":"eq","value":true}],"join":"and"}]'::jsonb where user_id = v_u and slot = 0; end if;
       if v_step = 6 then update public.player_action_sets set slots = slots || '[null,{"id":"s_food","action":{"type":"consume","id":"cooked_shrimp"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":45}],"join":"and"}]'::jsonb where user_id = v_u and slot = 0; end if;
+      if v_step = 7 then update public.player_action_sets set options = '{"gold_reserve": 5000}'::jsonb where user_id = v_u and slot = 0; end if;
       select a.slots into v_bar from public.player_action_sets a where a.user_id = v_u and a.slot = 0 and a.preset = 0;
       v_cap := public.hr_stamina_cap(v_u, 0, now());
       -- the first Sewer trip, short: nothing is touched, nothing is filled
@@ -188,7 +190,7 @@ begin
       v := public.hr_talent_now(v_u, 0);
       if v_step in (1, 4) and (v_n <> 0 or not (v->>'auto')::boolean or (v->'weapons' = '{}'::jsonb and v->'hearth' = '{}'::jsonb) or (v->>'placed')::int <> 0) then raise exception 'VERIFY: the hero left to itself holds % bars and %', v_n, v; end if;
       if v_step = 2 and (v_n <> 1 or (v->>'auto')::boolean or v->'weapons' <> '{}'::jsonb) then raise exception 'VERIFY: the player''s own choices were taken over: % bars and %', v_n, v; end if;
-      if v_step in (5, 6) and (v_n <> 1 or (select a.slots from public.player_action_sets a where a.user_id = v_u and a.slot = 0 and a.preset = 0) is distinct from v_bar) then
+      if v_step in (5, 6, 7) and (v_n <> 1 or (select a.slots from public.player_action_sets a where a.user_id = v_u and a.slot = 0 and a.preset = 0) is distinct from v_bar) then
         raise exception 'VERIFY(%): a bar the player made or changed was cleared', v_step; end if;
       if v_step = 3 and (v_n <> 1 or v->>'auto' is not null) then raise exception 'VERIFY: a switch that is off readied the hero: % bars and %', v_n, v; end if;
       -- it ends Out of Stamina: full once, and never again

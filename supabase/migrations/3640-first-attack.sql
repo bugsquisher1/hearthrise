@@ -10,7 +10,7 @@
 --   hr_first_attack()   BEFORE INSERT on hunt_sessions, slot 0, any hunt but the Mill Cellar: where the bar the hunt will use is still that one starter
 --     ability, word for word (with or without 3020's food and drink), the row goes and the hero fights with its weapon's own bar, as a recruit does and as
 --     3603 does later. A player who followed the tutorial has a second ability by then, so nothing changes for them. A bar with any rule of the player's
---     own is never touched, nor is a hero with other saved bars or with Auto-Allocate turned off (3603's own rules). Talents are left to 3603.
+--     own is never touched, nor is a hero with a changed fight setting (the same row holds them), with other saved bars or with Auto-Allocate turned off (3603's own rules). Talents are left to 3603.
 -- SWITCH: hr_flags 'first_attack'. Off, it stops at once and takes nothing back.
 -- WHAT A PLAYER CAN FORGE: nothing. No client call and no argument; it reads the server's rows alone and moves no gold, item or XP.
 -- REVERSIBLE: drop the trigger and the function, delete the flag. A hero already readied keeps its weapon's own bar.
@@ -37,7 +37,7 @@ begin
     if coalesce(nullif(new.preset, 0), public.hr_hunt_active_set(new.user_id, 0), 0) = 0
        and exists (select 1 from public.player_state p where p.user_id = new.user_id and p.slot = 0 and p.talent_auto is not false) then
       delete from public.player_action_sets a
-       where a.user_id = new.user_id and a.slot = 0 and a.preset = 0
+       where a.user_id = new.user_id and a.slot = 0 and a.preset = 0 and a.options = '{}'::jsonb   -- the row holds the fight settings too: a changed one keeps it
          and (select count(*) from jsonb_array_elements(a.slots) e where e = any (c_ability)) = 1
          and not exists (select 1 from jsonb_array_elements(a.slots) e where e <> 'null'::jsonb and e <> all (c_ability || c_supply))
          and not exists (select 1 from public.player_action_sets o where o.user_id = a.user_id and o.slot = 0 and o.preset <> 0);
@@ -59,7 +59,7 @@ end $mig$;
 
 -- ── SELF-CHECK (executed; every probe row rolled back) ────────────────────
 -- Every starting set: the Mill Cellar leaves its bar alone; its first Sewer hunt takes the wand's and the bow's away and leaves every other. Then, on the
--- wand's: a second ability, an added rule, Auto-Allocate off, another saved bar and the switch off each keep the bar. No role may call it.
+-- wand's: a second ability, a changed rule, a changed fight setting, Auto-Allocate off, another saved bar and the switch off each keep the bar. No role may call it.
 do $$
 declare
   v_u uuid; v jsonb; v_s uuid; v_set text; v_case text; v_n int := 0; v_hit int := 0; v_gone boolean; v_open boolean; v_weapon text;
@@ -67,7 +67,7 @@ begin
   begin
     for v_set, v_case in
       select s.set_id, c.k from (select distinct set_id from public.hr_start_kit_lines where kit = 'practice') s
-        cross join (values ('plain'), ('second'), ('own'), ('no_auto'), ('saved'), ('off')) c(k)
+        cross join (values ('plain'), ('second'), ('own'), ('setting'), ('no_auto'), ('saved'), ('off')) c(k)
        where c.k = 'plain' or exists (select 1 from public.hr_start_kit_lines l where l.kit = 'practice' and l.set_id = s.set_id and l.item_id = 'practice_wand')
        order by 1, 2
     loop
@@ -84,6 +84,7 @@ begin
       update public.player_state set active_kind = 'idle', active_id = null, talent_auto = case when v_case = 'no_auto' then false end where user_id = v_u and slot = 0;
       if v_case = 'second' then update public.player_action_sets set slots = slots || '[{"id":"s2","action":{"type":"ability","id":"fireball","store":"plain_fire_rune"},"conditions":[],"join":"and"}]'::jsonb where user_id = v_u and slot = 0; end if;
       if v_case = 'own' then update public.player_action_sets set slots = jsonb_set(slots, '{0,conditions,0,value}', '50') where user_id = v_u and slot = 0; end if;
+      if v_case = 'setting' then update public.player_action_sets set options = '{"gold_reserve": 5000}'::jsonb where user_id = v_u and slot = 0; end if;
       if v_case = 'saved' then insert into public.player_action_sets (user_id, slot, preset, name, slots) values (v_u, 0, 1, 'Mine', '[]'::jsonb); end if;
       v_s := public.hr_hunt_open_session(v_u, 0, 'mill_cellar', null, 0, null, null, now(), 0);
       if not exists (select 1 from public.player_action_sets a where a.user_id = v_u and a.slot = 0 and a.preset = 0) then raise exception 'VERIFY(%/%): the Mill Cellar took the bar', v_set, v_case; end if;

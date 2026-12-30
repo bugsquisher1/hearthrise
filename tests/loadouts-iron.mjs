@@ -104,8 +104,8 @@ async function looks(open, shot, fails) {
       if (!r.ok) { fails.push('LD-1 ' + at + ': Loadouts did not open'); await r.ctx.close(); continue; }
       let first = null;
       const look = async (what) => {
-        await r.page.waitForTimeout(120);
-        const v = await r.page.evaluate(LOOK, W);
+        let v = null;
+        for (let i = 0; i < 12; i++) { await r.page.waitForTimeout(i ? 250 : 120); v = await r.page.evaluate(LOOK, W); if (!v.off && !v.out.length && !v.cut.length && !v.over.length) break; }   // a busy runner sets the window in its place after it is up
         await shot(r.page, 'loadouts-' + (at + '-' + what).replace(/[^\w]+/g, '-'));
         first = first || v.size;
         if (v.off || v.out.length || v.scrolls > 1 || v.cut.length || v.over.length || v.size !== first) fails.push('LD-1 ' + at + ', ' + what + ': ' + JSON.stringify({ ...v, first }));

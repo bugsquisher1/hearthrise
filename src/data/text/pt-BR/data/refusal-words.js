@@ -619,7 +619,6 @@ export const REFUSAL_WORDS = {
   'Trait rerolls aren\'t open yet.': 'O sorteio de Traços ainda não está disponível.',
   'Traits can\'t be rerolled during a hunt.': 'Não é possível sortear Traços durante uma caçada.',
   'Not a Rare': 'Não é um Raro',
-  'Not enough parts': 'Peças insuficientes',
   'Traits can\'t be added during a hunt.': 'Não é possível adicionar Traços durante uma caçada.',
   'Signature pieces keep their own Trait.': 'Peças de Assinatura mantêm o próprio Traço.',
   'There\'s no Trait to reroll.': 'Não há Traço para sortear de novo.',

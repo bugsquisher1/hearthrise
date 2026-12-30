@@ -470,9 +470,10 @@ try {
     await a.shot('salvage');
     const asked = await page.locator(W + '.ah-aside').innerText();
     step('AH-14 a Rare\'s salvage says its parts, the count and that it is final, and no gold', /(Armor|Weapon) Parts\s+\+\d+ \(\d+ \/ 20\)/.test(asked) && /Buy Back\s+Unavailable/.test(asked) && !/ gp/.test(asked), asked);
-    const backs = await page.locator(W + '[data-hs-act="ah-buyback"]').count();
+    /* what can be bought back is the ledger's lines that paid gold (1992): the list is out of sight while a salvage is asked about, and an hour of other sales stands in it */
+    const paid = async () => Number((await sql("select count(*)::text n from public.player_ledger where user_id = $1 and gold > 0 and intent like 'piece_sell:%'", [uid]))[0].n), backs = await paid();
     await page.locator(W + '[data-hs-act="ah-salvage"]').click(); await idle();
-    step('AH-14 ...and the press takes it, with no way back', await left() === had - 1 && await page.locator(W + '[data-hs-act="ah-buyback"]').count() === backs, await msg());
+    step('AH-14 ...and the press takes it, with no way back', await left() === had - 1 && await paid() === backs, await msg());
     await page.locator(W + '.ah-seals').click(); await page.waitForTimeout(1200);
     await a.shot('seal');
     step('AH-14 a Seal opens the Hunt Report on it', await page.locator('.hs-win[data-hs-win="hunt-summary"]').isVisible(), await page.evaluate(() => [...document.querySelectorAll('.hs-win')].map((w) => w.dataset.hsWin).join(' ')));

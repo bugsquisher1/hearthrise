@@ -619,7 +619,6 @@ export const REFUSAL_WORDS = {
   'Trait rerolls aren\'t open yet.': 'Przelosowanie Cech nie jest jeszcze dostępne.',
   'Traits can\'t be rerolled during a hunt.': 'Cech nie można przelosować podczas polowania.',
   'Not a Rare': 'To nie jest Rzadki przedmiot',
-  'Not enough parts': 'Za mało części',
   'Traits can\'t be added during a hunt.': 'Nie można dodawać Cech podczas polowania.',
   'Signature pieces keep their own Trait.': 'Przedmioty z Sygnaturą zachowują swoją Cechę.',
   'There\'s no Trait to reroll.': 'Nie ma Cechy do przelosowania.',

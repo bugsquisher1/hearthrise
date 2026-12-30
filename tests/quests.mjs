@@ -73,7 +73,7 @@ const DOC = { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'i
 const hero = ({ level, quests, hunt = null, party = null, residue = {}, invite = false, gear = null, been = null, seal = false, work = null }) => {
   const sec = { quests: quests === undefined ? null : quests, hunt, party, party_people: party && party.members.map((m) => ({ seat: m.seat, user: m.user, name: m.name })), level: { xp: level * 100, level, into: 0, need: 100 } };
   if (been) sec.hunt_bests = { min_ms: 600000, grounds: { [been]: { solo: { xp_h: 1, balance_h: 1 } } } };
-  if (seal) sec.pieces = { pieces: [{ id: '00000000-0000-4000-8000-0000000000cc', rarity: 'rare', unopened: true, found_by: 0, session: null, at_ms: 1 }] };
+  if (seal) sec.pieces = { pieces: [typeof seal === 'object' ? seal : { id: '00000000-0000-4000-8000-0000000000cc', rarity: 'rare', unopened: true, found_by: 0, session: null, at_ms: 1 }] };
   if (gear) Object.assign(sec, { equipment: gear.on, inventory: gear.bag });
   if (work) sec.trade_jobs = work;
   if (invite) sec.party_invites = [{ id: '00000000-0000-4000-8000-0000000000aa', hunt: null, from: 'Wrenna' }];
@@ -185,6 +185,12 @@ function run(x) {
   const listed = at(Q(E8, open('rare')), { seal: true }), row = listed && (listed.rings || []).indexOf('.hk-tasks [data-step="quest-rare"]');
   ok('Q-27', !!listed && row >= 0 && listed.rings.indexOf('.hk-tasks-go[aria-expanded="false"]') > row && !listed.rings.includes('.hk-tasks-go'), 'The First Rare rings the icon of a list that is open: ' + JSON.stringify(listed));
   ok('Q-21', at(Q(E8, open('rare')), lesson(600)).u === true && !at(Q(E8, open('rare'))) && at(Q(E8, open('hearth', true)), lesson(600)).u === true && !at(Q(E8, open('rare', true)), { tips: false }), 'a card leads with no Rare found, for another quest, or with the tips put away');
+  /* Q-33: the Rare is open in the Inventory while the hunt runs (the first Rat King's, 3641): it leads at once, in the hunt, to the Inventory, the piece and its Equip; on its way,
+     worn or from a hunt whose Seal is still shut it does not, and a card never stands over another window */
+  const RID = '00000000-0000-4000-8000-0000000000dd', opened = (more = {}) => ({ id: RID, base: 'copper_plate', slot: 'body', rarity: 'rare', found_by: 0, session: 'a', at_ms: 1, ground: 'millrace_sewer', depth: 5, traits: [{ id: 'sluice_rush', rank: 1 }], ...more });
+  const inHunt = (seal, o = {}) => at(Q(E8, open('rare', o.done === true)), { ...lesson(4), seal, ...o }), away = inHunt(opened()), near = inHunt(opened(), { top: ['inventory'] });
+  ok('Q-33', away.id === 'quest_in_hand' && away.text === QUESTS_TEXT.rare_hand && away.rings.some((r) => r.includes('[data-hs-open="inventory"]')) && near.text === QUESTS_TEXT.rare_hand_in && near.rings.length === 2 && near.rings.every((r) => r.includes(RID)), 'an open Rare in hand leads nobody to it: ' + JSON.stringify([away, near]));
+  ok('Q-33', [inHunt(true), inHunt(opened({ escrow: 'hunt_equip' })), inHunt(opened({ worn: { slot: 0, equip_slot: 'body' } })), inHunt(opened(), { done: true }), inHunt(opened(), { top: ['shop'] }), at(Q(S, open('sewer')), { ...lesson(1), seal: opened() })].every((c) => c.id !== 'quest_in_hand'), 'a Rare still shut, on its way or worn, another window or a tutorial step is talked over');
   /* Q-23: no Rare, but a hero carries armor for an empty slot: the same way home, with its own words and no reward; never for a slot already filled, a short hunt, or once the Rare quest is paid */
   const bareHead = { gear: { on: { helmet: null }, bag: { bronze_helm: 9 } } }, worn = { gear: { on: { helmet: 'bronze_helm' }, bag: { bronze_helm: 9 } } };
   const armor = at(Q(E8, open('rare')), { ...lesson(600), ...bareHead });
@@ -362,6 +368,8 @@ if (process.argv.includes('--selftest')) {
   plants.push(['a Claim leaves its window open', { ...real, shuts: () => null }, 'Q-25'], ['the report of a finished step says nothing', { ...real, card: (ctx, ...r) => (ctx.wm.isOpen('hunt-summary') ? null : questCard(ctx, ...r)) }, 'Q-25']);
   plants.push(['the first hunt starts from its card', { ...real, card: (ctx, q, o, usual) => { const c = q.step === 1 ? usual() : null; return c && c.id === 'to_the_cellar' ? c : questCard(ctx, q, o, usual); } }, 'Q-31'], ['Hunts picks the first ground itself', { ...real, first: () => false }, 'Q-31'], ['nobody skips the map', { ...real, first: () => true }, 'Q-31']);
   plants.push(['the meal is whatever Work opens on', { ...real, card: (...a) => { const c = questCard(...a); return c && c.quest && c.quest.id === 'meal' && c.rings ? { ...c, rings: c.rings.filter((q) => !q.includes('data-n=')) } : c; } }, 'Q-32']);
+  plants.push(['an open Rare waits for the walk home', { ...real, card: (...r) => { const c = questCard(...r); return c && c.id === 'quest_in_hand' ? r[3]() : c; } }, 'Q-33'],
+    ['the Rare card names no piece', { ...real, card: (...r) => { const c = questCard(...r); return c && c.id === 'quest_in_hand' ? { ...c, rings: [] } : c; } }, 'Q-33']);
   let missed = 0;
   for (const [name, x, id] of plants) { const hit = run(x).some((b) => b.startsWith(id)); if (!hit) missed++; console.log((hit ? '✓ ' : '✗ ') + name + ' → ' + id); }
   process.exit(missed ? 1 : 0);

@@ -175,8 +175,9 @@ function bareLeads(ctx, quests, o) {
 const callsHome = (ctx, h) => !seatedWithFriend(ctx.character) && !bossUp(h) && ((!!h.huntFromMs && (serverNowOf(ctx.character) ?? Date.now()) - h.huntFromMs > LONG_MS)
   || (h.huntId === SEWER && ctx.peers().every((p) => (levelOf(p) || { level: 0 }).level > SEWER_TOP)));
 
-/** Does the step of First Steps now on wait only for its Claim in town, past the first hunt (whose report leads by ./iron-steps.js)? */
-export const questWaits = (ctx, quests, tips) => !!tips && !!quests && quests.step > 1 && !!quests.open[0]?.done && !isFirst(ctx.character);
+/** Does the step of First Steps now on wait only for its Claim in town, past the first hunt (whose report leads by ./iron-steps.js)? Seals still shut come first: the ring sent
+    a player home past ten of them (played 2026-12-30, ten hours away in the middle of The Sewer). */
+export const questWaits = (ctx, quests, tips) => !!tips && !!quests && quests.step > 1 && !!quests.open[0]?.done && !isFirst(ctx.character) && !unopenedOf(ctx.character).length;
 
 /* a step looked at after Skip Tutorial is a quest like any other: no step number, no second Skip */
 export function questCard(ctx, quests, o, usual) {

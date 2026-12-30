@@ -19,7 +19,7 @@
 //         with a refusal standing the two lines are whole or gone, never half behind the window
 //   EW-10 the hero list with hours of two digits and minutes of stamina ("10h 28m / 12h", a hunting hero's): no line is cut in the three languages
 //   EW-11 with every spot for new players taken, Create Account says so in the three languages and links the Discord server in a new tab
-//   EW-12 in a browser on half the screen (955x936) no fighter's name lies on another in the three languages (the 50-party audit, 2026-12-26)
+//   EW-12 in a browser on half the screen (955x936) and on a laptop's page (1280x720, 1536x730, 1280x593) no fighter's name lies on another in the three languages (the 50-party audit, 2026-12-26)
 //   EW-13 Create Account says how old a player must be, in the three languages
 // The lines themselves are mutation-proven by tests/iron-entry.mjs. mutant-anchors: none — a walk of the real game
 // ════════════════════════════════════════════════════════════════════════
@@ -178,18 +178,21 @@ try {
       for (const c of await cut()) lost8.push(lang + ' ' + set + ': ' + c);
     }
     await shot('create-hero-' + lang);
-    await page.setViewportSize({ width: 955, height: 936 });
-    await page.waitForTimeout(500);
-    const names = await page.evaluate(() => [...document.querySelectorAll('.id-plaque')].map((e) => { const b = e.getBoundingClientRect(); return { n: e.innerText.replace(/\s+/g, ' '), l: b.left, r: b.right, t: b.top, b: b.bottom }; }));
-    if (names.length !== 5 || names.some((x) => !x.n)) lost12.push(lang + ' CONTROL: ' + names.length + ' names');
-    for (const [i, x] of names.entries()) {
-      if (x.l < 0 || x.r > 955) lost12.push(lang + ' off the page: ' + x.n);
-      for (const y of names.slice(i + 1)) if (x.l < y.r && y.l < x.r && x.t < y.b && y.t < x.b) lost12.push(lang + ' ' + x.n + ' lies on ' + y.n);
+    for (const [width, height] of [[955, 936], [1280, 720], [1536, 730], [1280, 593]]) {
+      const at = lang + ' ' + width + 'x' + height + ' ';
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(500);
+      const names = await page.evaluate(() => [...document.querySelectorAll('.id-plaque')].map((e) => { const b = e.getBoundingClientRect(); return { n: e.innerText.replace(/\s+/g, ' '), l: b.left, r: b.right, t: b.top, b: b.bottom }; }));
+      if (names.length !== 5 || names.some((x) => !x.n)) lost12.push(at + 'CONTROL: ' + names.length + ' names');
+      for (const [i, x] of names.entries()) {
+        if (x.l < 0 || x.r > width || x.b > height) lost12.push(at + 'off the page: ' + x.n);
+        for (const y of names.slice(i + 1)) if (x.l < y.r && y.l < x.r && x.t < y.b && y.t < x.b) lost12.push(at + x.n + ' lies on ' + y.n);
+      }
+      await shot('create-hero-' + width + 'x' + height + '-' + lang);
     }
-    await shot('create-hero-half-' + lang);
     await page.setViewportSize({ width: 1366, height: 768 });
   }
-  step('EW-12 no fighter\'s name lies on another in a half-width window', !lost12.length, lost12.join(' | '));
+  step('EW-12 no fighter\'s name lies on another in a half-width window or on a laptop', !lost12.length, lost12.join(' | '));
   step('EW-8 no word or press is cut in three languages', !lost8.length, lost8.join(' | '));
 
   await page.fill('[name=hero]', NAME);

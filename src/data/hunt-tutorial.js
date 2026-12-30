@@ -377,7 +377,7 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hunt_picker', { kind: 'enter', hunt: CELLAR },
     /* THE FIRST SCREEN, SHUT WITHOUT ITS PRESS, IS THIS BUTTON (src/shell/coach-start.js opens it again while the recruits wait), and with them made it starts the
        hunt (Tyler 2026-12-25: the Mill Cellar "is designed to not be a chosen hunt, it's strictly for the tutorial"): its own button.
-       The Hunts window is met when the party picks The Sewer. */
+       On a computer the first quest leads to the Hunts map in its place (src/shell/quest-card.js, Tyler 2026-12-30). */
     { start: CELLAR, inWindow: t('coach.iron_start_party_in') }),
   /* ── A BOW WITH NOTHING LOADED (first-hour play 2026-10-31: the kit's bow shot nothing for 7 minutes and no card said
      why, since the first kill's card waits for a kill that never comes). Equip loads a shot now (bag-model.js equipOps);

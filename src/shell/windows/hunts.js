@@ -49,7 +49,7 @@ export { boldFloorWords };
 import { withMates } from '../fallen.js';
 import { rejoinWord } from '../../hunt-view/summary-model.js';
 import { canReplay, replayEnter, startReplay } from '../coach-replay.js';
-import { firstPartyFirst } from '../coach-start.js';
+import { firstPartyFirst } from '../coach-start.js'; import { firstPickWaits } from '../../session/quest-sections.js';
 import { huntRows, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, pickOf, recommendation, openingPick, diedOnPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
 import { gearStep } from '../../data/hunt-tutorial.js';
 import { groundTraits } from '../../render/source-names.js';
@@ -278,7 +278,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   const tip = heldCard(shown);
   coachedTab(sc, coachGround(tip));
   sc.paged = sc.paged || (sc.opened && phoneLook(ctx.doc)); sc.opened = false; sc.door = false;   // a phone opens on the recommended ground's page; Back leads to the others
-  if (followsAdvice(sc) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, sentGround(tip), level, taskGround(tallyOf(cs), list, level)).hunt; sc.auto = true; }
+  if (followsAdvice(sc) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, sentGround(tip), level, taskGround(tallyOf(cs), list, level)).hunt; sc.auto = true; } if (iron && sc.auto && !phoneLook(ctx.doc) && firstPickWaits(cs, ctx.peers ? ctx.peers() : [cs])) sc.pick = null;
   /* a member its party is still out without opens on the party's ground, Rejoin under it */
   const rejoin = rejoinOf(party, now);
   if (rejoin && sc.auto && list.some((x) => x.hunt === rejoin)) sc.pick = rejoin;

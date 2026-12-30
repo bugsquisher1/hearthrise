@@ -90,6 +90,7 @@ export const HUNTS = {
   rares_per: 'chance por abate da criatura',
   per_kill_alone: 'chance por abate, solo',
   per_kill_party: 'chance por abate para cada herói, grupo de {n}',
+  no_pick: 'Selecione uma área de caça',
   lead_hunting: 'Você está caçando em {ground}. Saia para escolher outra caçada.',
   lead_leaving: 'Saindo de {ground}',
   lead_party_out: 'Você está caçando em {ground}. Escolha uma área para levar o grupo até lá.',

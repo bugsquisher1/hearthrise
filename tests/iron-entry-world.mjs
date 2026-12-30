@@ -20,6 +20,8 @@
 //   EW-10 the hero list with hours of two digits and minutes of stamina ("10h 28m / 12h", a hunting hero's): no line is cut in the three languages
 //   EW-11 with every spot for new players taken, Create Account says so in the three languages and links the Discord server in a new tab
 //   EW-12 in a browser on half the screen (955x936) and on a laptop's page (1280x720, 1536x730, 1280x593, 1440x900, 1911x936, 1920x1080) the weapons stand in even rows, on the tall ones each picked in turn, and no fighter's name lies on another in the three languages (the 50-party audit, 2026-12-26)
+//   EW-14 the first screen's one press recruits the three and leaves the four in town; Hunts, the Mill Cellar on the map and Start Hunt are each ringed in turn, and the server
+//         holds all four in the Mill Cellar
 //   EW-13 Create Account says how old a player must be, in the three languages
 // The lines themselves are mutation-proven by tests/iron-entry.mjs. mutant-anchors: none — a walk of the real game
 // ════════════════════════════════════════════════════════════════════════
@@ -251,6 +253,16 @@ try {
   await page.click('.id-main');
   await inGame();
   step('EW-6 Play enters the game', true);
+  /* EW-14: the first hunt is picked on the map (Tyler 2026-12-30) */
+  const out4 = async () => (await world.db.query('select hunt_id from public.hunt_sessions where ended_at is null')).rows.map((r) => r.hunt_id), lit = [];
+  await page.click('[data-hs-act="recruit-send"]:not([disabled])', { timeout: 20000 });
+  for (const sel of ['[data-hs-open="hunts"][data-coach-ring]', '.hmap-pin[data-hunt="mill_cellar"][data-coach-ring] > .hmap-hit', '.hw-hunt-enter[data-coach-ring]']) {
+    lit.push(await page.waitForSelector(sel, { timeout: 20000 }).then(async (e) => { if (!lit.length) lit.quiet = !(await out4()).length; await e.click(); return true; }, () => sel));
+    if (lit.length === 2) await shot('first-pick');
+  }
+  for (let i = 0; i < 20 && (await out4()).length < 4; i++) await page.waitForTimeout(500);
+  const four = await out4();
+  step('EW-14 the first hunt is picked on the map, each press ringed', lit.every((x) => x === true) && lit.quiet && four.length === 4 && four.every((h) => h === 'mill_cellar'), JSON.stringify([lit, lit.quiet, four]));
   step('EW-7 no page error', !errors.length, errors.join(' | '));
   step('EW-7 nothing left the machine', !offsite.length && !world.offsite.length, [...offsite, ...world.offsite].slice(0, 5).join(' | '));
 } catch (e) {

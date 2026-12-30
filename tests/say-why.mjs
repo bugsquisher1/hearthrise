@@ -218,6 +218,9 @@ export const REASONS = Object.freeze({
   'src/shell/windows/boss-card.js': [
     { cond: 'PRESS.pending', words: "text($('.hh-intent-msg'), PRESS.msg)", where: 'Claim Title or Set as Title while the server answers: the line below says what it answered' },
   ],
+  'src/shell/windows/first-rare.js': [
+    { cond: 'PRESS.pending || !!step.why', words: ': PRESS.msg || step.why)', where: 'Equip on the first Rare: the line under it says the rule that holds it, or what the server answered; while the server answers, the press is in flight' },
+  ],
   'src/shell/death-replay-view.js': [
     { cond: 'at >= film.length', words: "at >= film.length ? 'early.watch_again'", where: 'Skip once a fight\'s film is over: the end stands on screen, and Play reads Watch Again' },
   ],
@@ -248,6 +251,9 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/windows/report-stage.js': [
     { cond: 'hold', words: "text(el.querySelector('.rr-msg'), st.msg || (hold ? t('details.why_equip'", where: 'Equip on an opened Rare: the line under the presses says "Equip: Available in Town" or the hunt\'s own rule, as Item Details does, and data-off-why and the title say it on a press' },
+  ],
+  'src/shell/windows/report-sell.js': [
+    { cond: 'st.pending || !!why', words: "why || gold(p.sell)", where: 'Sell on an opened Rare: the press\'s own second line says "Item Locked" or "Shop Limit Reached" in the price\'s place' },
   ],
   /* upgrades put on during a hunt (hunt-upgrades.js): the next press waits for the pieces on their way, and says so itself */
   'src/shell/needs-you.js': [

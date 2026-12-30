@@ -85,7 +85,8 @@ async function account(db, uid, n) {
 const store = (db, uid, rows) => db.query(`insert into public.account_bank (user_id, item_id, qty, updated_at)
   select $1, k, v::bigint, now() from jsonb_each_text($2::jsonb) x(k, v) where v::bigint > 0
   on conflict (user_id, item_id) do update set qty = excluded.qty`, [uid, JSON.stringify(rows)]);
-const storageOf = async (db, uid) => (await one(db, 'select coalesce(jsonb_object_agg(item_id, qty), \'{}\') from public.account_bank where user_id = $1', [uid])) || {};
+/* but for the account's first seeds, which start there (3691-seeds-to-storage.sql) */
+const storageOf = async (db, uid) => (await one(db, 'select coalesce(jsonb_object_agg(item_id, qty), \'{}\') from public.account_bank where user_id = $1 and not public.hr_is_seed(item_id)', [uid])) || {};
 const huntBagOf = async (db, uid, slot) => (await one(db, `select coalesce(jsonb_object_agg(b.item_id, b.qty_loaded), '{}') from public.hunt_bag b
   join public.hunt_sessions h on h.id = b.session_id where h.user_id = $1 and h.slot = $2 and h.ended_at is null`, [uid, slot])) || {};
 const target = (db, uid, slot, item, ms) => one(db, 'select public.hr_hunt_draw_target($1, $2, $3, $4)::int', [uid, slot, item, ms]);

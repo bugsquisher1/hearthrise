@@ -262,7 +262,8 @@ async function poolArm(boot) {
   }
 
   /* WB-PAID: lift each account to Mark 2 (the play above is minutes, the mark is six party hours) and claim */
-  const items = async (u) => (await q(db, 'select item_id, qty from public.account_bank where user_id = $1 order by item_id', [u])).map((i) => i.item_id + ' x' + i.qty);
+  /* the account's first seeds are in Storage too (3691-seeds-to-storage.sql) */
+  const items = async (u) => (await q(db, 'select item_id, qty from public.account_bank where user_id = $1 and not public.hr_is_seed(item_id) order by item_id', [u])).map((i) => i.item_id + ' x' + i.qty);
   const journal = (u) => num(db, "select count(*) from public.player_ledger where user_id = $1 and intent = 'world_boss_claim'", [u]);
   if ((await claim(db, A)).error !== 'nothing_to_claim') bad.push('WB-PAID a mark was paid under its points');
   await db.query('update public.hr_world_boss_shares set milli = $1', [WORLD_BOSS_MARKS[1].hours * WORLD_BOSS.pointsPartyHour * 1000]);

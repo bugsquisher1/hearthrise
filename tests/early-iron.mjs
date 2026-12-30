@@ -300,7 +300,7 @@ async function scaledRule({ fails, open, shot }) {
     const at = lang + ' ' + scale + ' ' + width + 'x' + height, base = homeReport(false, 15120000);
     Object.assign(base.residue.huntSummaries[0], { hunt: 'bellstone_cut', xp: 6092175, gold: 1093542, lootValue: 52095, balance: 1085875, supplyCost: 59762, ms: 37140000, kills: 2792, lvFrom: 27, lvTo: 32, first: ['banded_deserter', 'cut_jackdaw', 'pit_drowned', 'sergeant_brill'] });
     const o = await open({ ...base, viewport: { width, height }, scale, names: NAMES, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: (e) => { base.mutateEnv(e); delete e.party; hatFound('iron_helm')(e); e.level = Object.assign({}, e.level, { level: 60 });
-      Object.assign(e.pieces.pieces[0], { base: 'steel_helm', rarity: 'very_rare', il: 40, traits: [{ id: 'keepers_carry', rank: 1 }, { id: 'rat_catcher', rank: 1 }] }); } });
+      Object.assign(e.pieces.pieces[0], { base: 'steel_helm', rarity: 'very_rare', il: 40, traits: [{ id: 'keepers_carry', rank: 1 }, { id: 'rat_catcher', rank: 1 }], sell: 18886 }); } });
     if (!o.up || !(await openReport(o)) || !(await wait(o.page, (q) => { const s = document.querySelector(q + '.rp-shelf [data-hs-act="rare-show"]'); if (s && !document.querySelector(q + '.rr-verdict')?.getClientRects().length) s.click(); const b = document.querySelector(q + '.rr-verdict > button'); return !!b && b.getClientRects().length > 0; }, HS, 8000))) { fails.push('EI-34 CONTROL: no comparison at ' + at); await o.ctx.close(); continue; }
     await o.page.waitForTimeout(600);
     const g = await o.page.evaluate((w) => {
@@ -315,6 +315,11 @@ async function scaledRule({ fails, open, shot }) {
       const body = document.querySelector(w + '.hs-win-body'), left = document.querySelector(w + '.rr-left');
       const last = [...document.querySelectorAll(w + '.rr-traits li')].pop(), press = document.querySelector(w + '.rr-wear');
       if (!last || ink(last).bottom > press.getBoundingClientRect().top + 1) out.push('the last Trait lies under Equip' + (last ? ' by ' + Math.round(ink(last).bottom - press.getBoundingClientRect().top) : ''));
+      /* Equip, Sell and Deposit are one row on the sheet, each word inside its press (2026-12-30) */
+      const presses = all(w + '.rr-ink ~ .rr-presses:not(.is-next) > button'), sheet = document.querySelector(w + '.rr-sheet').getBoundingClientRect(), nextUp = all(w + '.rr-presses.is-next > button')[0];
+      if (!presses.some((b) => b.matches('.rr-sell'))) out.push('no Sell on the sheet');
+      for (const b of presses) for (const tab of all(w + '.rr-tabs .ik-tab')) if (over(b.getBoundingClientRect(), ink(tab))) out.push(b.textContent + ' covers ' + tab.textContent.trim());
+      for (const b of presses) { const r = b.getBoundingClientRect(); if (Math.abs(r.top - presses[0].getBoundingClientRect().top) > 1 || r.left < sheet.left || r.right > sheet.right || b.scrollWidth > b.clientWidth + 1 || r.height > 60 || (nextUp && over(r, nextUp.getBoundingClientRect()))) out.push(b.textContent + ' leaves the row of presses'); }
       return { columns: columns.length, col: Math.round(columns[0].getBoundingClientRect().width), out: [...new Set(out)], wide: body.scrollWidth - body.clientWidth, tall: body.scrollHeight - body.clientHeight, left: left.scrollWidth - left.clientWidth, win: Math.round(body.getBoundingClientRect().width), art: getComputedStyle(document.documentElement).getPropertyValue('--dpr') };
     }, HS);
     await shot(o.page, 'early-scaled-' + at.replace(/ /g, '-'));
@@ -905,7 +910,7 @@ async function findRule({ fails, open, shot }) {
     const facts = await say('.rr-facts');
     if (!/Downgrade/i.test(facts) || !/Max Health/.test(facts) || /Magic Attack|Down the Drain/.test(facts)) fails.push('EI-9 the tank is told ' + facts);
     if (!/Magic Attack \+2/.test(await say('.rr-stats'))) fails.push('EI-9 the sheet leaves out what the hat gives: ' + (await say('.rr-stats')));
-    const under = await o.page.$eval(HS + '.rr-stats', (dl, q) => { while (dl.children.length < 7) dl.append(dl.lastElementChild.cloneNode(true)); return Math.round(dl.lastElementChild.getBoundingClientRect().bottom - document.querySelector(q).getBoundingClientRect().top); }, HS + '.rr-wear');   // a full sheet holds seven (SHEET_ROWS)
+    const under = await o.page.$eval(HS + '.rr-stats', (dl, q) => { while (dl.children.length < 6) dl.append(dl.lastElementChild.cloneNode(true)); return Math.round(dl.lastElementChild.getBoundingClientRect().bottom - document.querySelector(q).getBoundingClientRect().top); }, HS + '.rr-wear');   // a full sheet holds six (SHEET_ROWS)
     if (under > 0) fails.push('EI-9 the presses cover ' + under + ' px of the last row');
     const wear = await o.page.$eval(HS + '.rr-wear', (b) => [b.disabled, b.title, b.classList.contains('is-primary')].join());
     if (wear !== 'true,Lower Max Health · Available in Town,false' || (await say('.rr-msg')) !== 'Equip: Available in Town') fails.push('EI-9 Equip on a Downgrade a hunt refuses reads ' + wear + ' | ' + (await say('.rr-msg')));

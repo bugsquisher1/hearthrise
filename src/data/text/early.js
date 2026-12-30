@@ -147,6 +147,7 @@ export const EARLY_TEXT = Object.freeze({
   /* WHAT THE ABSENCE BROUGHT, AND WHAT IS NEXT (src/shell/windows/report-back.js) */
   rb_since: 'Since Last Visit',
   rb_next: 'Next Goals',
+  rb_abilities: 'Available Abilities',
   rb_rares: 'Rares Found',
   rb_cost: 'Supply Cost {gold}',
   rb_level: 'Level {level}',

@@ -26,11 +26,11 @@ export const rowIcon = (id) => (groupOf(id) ? '.hs-launchers [data-hs-group="' +
 export const barItem = (id) => (groupOf(id) ? '.hs-launch-menu [data-hs-open="' + id + '"]' : '.hs-launchers > .hs-launch[data-hs-open="' + id + '"]');
 
 /**
- * Press window `id`'s way in from the top bar. `o.tap`: a touch tap (a phone); `o.timeout` per press (default 2500 ms).
+ * Press window `id`'s way in from the top bar. `o.tap`: a touch tap (a phone); `o.timeout` per press (default 15 s: a machine beside other jobs took over 2.5 s, 52716164134).
  * A grouped window: its group's icon (unless the menu is open already), then its line.
  */
 export async function pressBar(page, id, o = {}) {
-  const opts = { timeout: o.timeout || 2500 };
+  const opts = { timeout: o.timeout || 15000 };
   const press = (q) => (o.tap ? page.tap(q, opts) : page.click(q, opts));
   const g = groupOf(id);
   if (!g) { await press(barItem(id)); return 1; }
@@ -44,7 +44,7 @@ export async function pressBar(page, id, o = {}) {
  * player does: the group that holds it opens first unless its menu is open already. `o.tap`, `o.timeout` as pressBar. Answers the presses made.
  */
 export async function pressAccount(page, app, o = {}) {
-  const opts = { timeout: o.timeout || 2500 };
+  const opts = { timeout: o.timeout || 15000 };
   const press = (q) => (o.tap ? page.tap(q, opts) : page.click(q, opts));
   const g = (LAUNCHER_GROUPS.find((x) => (x.account || []).some((p) => p.app === app)) || {}).id;
   if (!g) throw new Error('_bar.mjs: no group holds the account press ' + app);
@@ -69,7 +69,7 @@ export async function menuLines(page, g, o = {}) {
     return m ? Array.from(m.querySelectorAll('[data-hs-open]')).map((b) => b.getAttribute('data-hs-open')) : null; }, g);
   const was = await read();
   if (was) return was;
-  const press = () => (o.tap ? page.tap(icon, { timeout: o.timeout || 2500 }) : page.click(icon, { timeout: o.timeout || 2500 }));
+  const press = () => (o.tap ? page.tap(icon, { timeout: o.timeout || 15000 }) : page.click(icon, { timeout: o.timeout || 15000 }));
   await press();
   const ids = (await read()) || [];
   await press();

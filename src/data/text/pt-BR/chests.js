@@ -75,4 +75,10 @@ export const CHESTS = {
   equip_empty: 'Espaço Vazio',
   equip_best: 'Recomendado',
   equipped: '{name} equipou {item}.',
+  use_all: 'Usar em Todos os Heróis',
+  used_by: '{n}/{of} Heróis',
+  use_hide: 'Ocultar',
+  use_done: { one: '{item}: adicionado aos Suprimentos de {count} herói.', other: '{item}: adicionado aos Suprimentos de {count} heróis.' },
+  use_next: 'Usado a partir da próxima Caçada.',
+  use_full: 'Barra de Ações Cheia: {names}.',
 };

@@ -200,7 +200,7 @@ export const IRONHUD = {
   none_left: 'Acabou',
   used_first: 'Usado Primeiro',
   backup: 'Reserva',
-  starts_with: 'Levado para a Caçada',
+  can_use: 'Disponível',
   used_in_hunts: 'Usado nas Caçadas',
   automatically: 'Automaticamente',
   earlier: 'Usar Antes',

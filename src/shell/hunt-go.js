@@ -24,7 +24,7 @@
 //                       PARTY_SPEC 10-19).
 // ════════════════════════════════════════════════════════════════════════
 import { settingsOf, staminaOf, huntOf, goldFloorOf, huntBagOf } from '../session/hunt-sections.js';
-import { presetsOf, equipmentOf, goldOf, nameOf, carriedOf, skillsOf, blessingsOf, bankOf, lootRoomOf } from '../session/item-sections.js';
+import { presetsOf, equipmentOf, goldOf, nameOf, carriedOf, usableOf, skillsOf, blessingsOf, bankOf, lootRoomOf } from '../session/item-sections.js';
 import { partyMembershipOf, huntName, bringable } from '../session/party-sections.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { tallyOf, countsWords } from '../session/tally-sections.js';
@@ -233,12 +233,12 @@ function shotLine(s, cs, carried, carriedOnly = false) {
   if (!s.role || !shootsItem(s.role, { slot: 'ammo', reqSkill: 'ranged' })) return null;
   const worn = (equipmentOf(cs) || {}).ammo || null;
   const skills = skillsOf(cs);
-  const plan = shotPlan(s, worn, carried, skills);
+  const all = usableOf(cs, carried) || [], plan = shotPlan(s, worn, all, skills);   // the worn kind's stock in Storage comes too (1176)
   const own = plan.steps.filter((x) => x.n > 0), store = plan.steps.filter((x) => x.store).map((x) => x.store);
   const waiting = plan.locked.map((l) => ', ' + itemName(l.id) + ': ' + l.text).join('');
   /* the worn ammo run dry is said only when the line reaches it: a pick on the bar that fires stands in front of it */
   const main = mainShot(plan);
-  const dry = !!worn && (!main || main.id === worn) && shootsItem(s.role, ITEMS[worn], s.arm) && !((carried.find((r) => r.id === worn) || {}).qty > 0) ? t('hunting.no_left', { item: itemName(worn) }) : null;
+  const dry = !!worn && (!main || main.id === worn) && shootsItem(s.role, ITEMS[worn], s.arm) && !((all.find((r) => r.id === worn) || {}).qty > 0) ? t('hunting.no_left', { item: itemName(worn) }) : null;
   if (!plan.steps.length) {
     const spare = carried.find((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id], s.arm) && !shortOf(r.id, skills, null));
     return { id: 'ammo', text: t('hunting.ammo_no_attacks', { dry: dry || t('hunting.none_loaded'), itemName: spare ? t('hunting.bag_put_on_the_bar', { item: itemName(spare.id) }) : t('hunting.empty_slot_ammo_pick_a_store_shot'), waiting }), short: true, pays: false, ...(carriedOnly && spare ? { bar: spare.id } : {}) };
@@ -346,25 +346,25 @@ export function supplyWords(s, cs, carried, carriedOnly = false) {
 
 /**
  * WHAT ONE HERO TAKES TO GROUND `hunt`, a kind each: { food, drink, ammo, rune }, null for a kind its bar has no slot for, else { own: { id, name, n, stored,
- * free } | null, store: { id, name, price, each } | null }: the first stock in use (`n` with the `stored` part a start draws from Storage; `free` never
+ * free } | null, store: { id, name, price, each } | null }: the first stock in use (`n` with the `stored` part a start draws from Storage; `all` the hero can use, all of Storage counted; `free` never
  * runs out) and what the store sells in its place. Null when the server sent no bar. Pure over the sections.
  */
 export function supplyCells(cs, hunt) {
   const set = settingsOf(cs);
   if (!set) return null;
-  const s = onGround(set, cs, hunt), carried = carriedOf(cs) || [], inBag = (id) => (carried.find((r) => r.id === id) || {}).qty || 0;
+  const s = onGround(set, cs, hunt), carried = carriedOf(cs) || [], usable = usableOf(cs) || [], inBag = (id) => (carried.find((r) => r.id === id) || {}).qty || 0;
   const out = { food: null, drink: null, ammo: null, rune: null };
   const sold = (st, each) => (st ? { id: st.id, name: st.name, price: useAt(st), each } : null);
   for (const [i, sl] of s.slots.entries()) {
-    const p = slotSupply(sl, s, carried), was = p && out[p.kind];
+    const p = slotSupply(sl, s, usable), was = p && out[p.kind];
     if (!p || (was && was.own)) continue;
-    const own = p.own && p.own.n > 0 ? { id: p.own.id, name: p.own.name || itemNameFor(p.own.id, p.own.n), n: p.own.n, stored: p.kind === 'rune' || huntBagOf(cs) ? 0 : Math.max(0, p.own.n - inBag(p.own.id)), free: false } : null;
+    const own = p.own && p.own.n > 0 ? { id: p.own.id, name: p.own.name || itemNameFor(p.own.id, p.own.n), n: p.own.n, all: p.kind === 'rune' ? p.own.n : (usable.find((r) => r.id === p.own.id) || { qty: p.own.n }).qty, stored: p.kind === 'rune' || huntBagOf(cs) ? 0 : Math.max(0, p.own.n - inBag(p.own.id)), free: false } : null;
     const store = sold(p.store, p.kind === 'rune' ? A_CAST : 'each');
     out[p.kind] = { own, store: store || (was && was.store) || null, at: own || !was ? i : was.at };   // `at`: the slot it stands in, for the press that changes it
   }
   if (s.role && shootsItem(s.role, { slot: 'ammo', reqSkill: 'ranged' })) {
-    const { steps } = shotPlan(s, (equipmentOf(cs) || {}).ammo || null, carried, skillsOf(cs)), own = steps.find((x) => x.n > 0), from = steps.find((x) => x.store);
-    out.ammo = { own: own ? { id: own.id, name: itemNameFor(own.id, own.n), n: own.n, stored: 0, free: !!own.free } : null,
+    const { steps } = shotPlan(s, (equipmentOf(cs) || {}).ammo || null, usable, skillsOf(cs)), own = steps.find((x) => x.n > 0), from = steps.find((x) => x.store);
+    out.ammo = { own: own ? { id: own.id, name: itemNameFor(own.id, own.n), n: own.n, all: own.n, stored: 0, free: !!own.free } : null,
       store: from ? sold({ ...from.store, to: dearest(s, from.store.id) }, t('prep.per_shots', { n: sheafOfStore(from.store) })) : null };
   }
   return out;

@@ -2,15 +2,15 @@
    character's sections, writes nothing. Split from alerts.js (client-module-size). */
 import { CONSUMABLES, ownVersionOf } from '../data/consumables.js';
 import { settingsInHunt } from './bar-draft.js';
-import { carriedOf } from '../session/item-sections.js';
+import { usableOf } from '../session/item-sections.js';
 
 /* Which kind a consume slot's ONE item is ('food' | 'drink'; null = neither). */
 const kindOf = (id) => (CONSUMABLES[id] ? CONSUMABLES[id].kind : null);
 
 /* The low-supply items of a hunting character: bar supplies at zero (no shop sells supplies; Tyler 2026-10-20). */
 export function lowItems(cs, hero) {
-  /* What the hero carries now: a hunt's supplies are in its hunt bag, not the bag (carriedOf). */
-  const bag = carriedOf(cs);
+  /* What the hero can spend: its hunt bag, and Storage behind each supply it set out with (the hunt ends only when both are out: 1176). */
+  const bag = usableOf(cs);
   if (!bag) return [];
   const s = settingsInHunt(cs);
   /* The store pays per use unless the hero opted into "own stock, end the hunt": running out is no event. */

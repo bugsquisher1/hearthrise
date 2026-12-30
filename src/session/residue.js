@@ -136,12 +136,16 @@ function sanitizeBagView(v) {
 
 /** The Storage window's remembered view: the category row and the sort (the same bag-model.js ids), `press: 'all'` when a plain press moves a whole stack,
     and the chest that stands open, or every chest in one grid (`combined`). */
+/* the food and drinks whose "used by no hero" line the player closed, the newest kept */
+export const UNUSED_MAX = 24;
 function sanitizeStoreView(v) {
   const out = sanitizeBagView(v);
   delete out.advanced;
   if (isObj(v) && v.press === 'all') out.press = 'all';
   if (isObj(v) && typeof v.chest === 'string' && ID.test(v.chest)) out.chest = v.chest;
   if (isObj(v) && v.combined === true) out.combined = true;
+  const unused = isObj(v) && Array.isArray(v.unused) ? [...new Set(v.unused.filter((x) => typeof x === 'string' && ID.test(x)))].slice(-UNUSED_MAX) : [];
+  if (unused.length) out.unused = unused;
   return out;
 }
 

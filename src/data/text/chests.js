@@ -88,4 +88,11 @@ export const CHESTS_TEXT = Object.freeze({
   equip_empty: 'Empty Slot',
   equip_best: 'Recommended',
   equipped: '{name} equipped {item}.',
+  /* A FOOD OR DRINK FOR EVERY HERO */
+  use_all: 'Use for All Heroes',
+  used_by: '{n}/{of} Heroes',
+  use_hide: 'Hide',
+  use_done: { one: '{item} added to Supplies for {count} hero.', other: '{item} added to Supplies for {count} heroes.' },
+  use_next: 'Takes effect in the next hunt.',
+  use_full: 'Action Bar Full: {names}.',
 });

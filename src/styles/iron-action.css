@@ -85,10 +85,10 @@
 :root[data-ui="iron"] .cfa-row .cfa-tick { margin-left: 8px; }
 
 /* ── food, drink and ammunition: a table ── */
-:root[data-ui="iron"] .cfa .cfa-row, :root[data-ui="iron"] .cfa-head { grid-template-columns: 32px minmax(0, 1fr) 50px 52px 64px 58px; gap: 7px; padding: 0 5px 0 4px; }
+:root[data-ui="iron"] .cfa .cfa-row, :root[data-ui="iron"] .cfa-head { grid-template-columns: 32px minmax(0, 1fr) 50px 50px 62px 66px; gap: 7px; padding: 0 5px 0 4px; }
 :root[data-ui="iron"] .cfa .cfa-row { height: 37px; border-bottom: 1px solid var(--k-rule-dark); font: 500 var(--t-small)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .cfa-row b { white-space: normal; }   /* "Rozwodniony Sok z Marchwi" lay on its Mana (words audit 138) */
-:root[data-ui="iron"] .cfa .is-ammo > .cfa-row, :root[data-ui="iron"] .cfa-head.is-ammo { grid-template-columns: 32px minmax(0, 1fr) 62px 96px 58px; }
+:root[data-ui="iron"] .cfa .is-ammo > .cfa-row, :root[data-ui="iron"] .cfa-head.is-ammo { grid-template-columns: 32px minmax(0, 1fr) 62px 96px 66px; }
 :root[data-ui="iron"] .cfa-n, :root[data-ui="iron"] .cfa-head > span { text-align: right; white-space: nowrap; }
 :root[data-ui="iron"] .cfa-row small { display: block; }
 :root[data-ui="iron"] .cfa-head { position: sticky; top: -5px; z-index: 2; display: grid; align-items: center; height: 24px; background: var(--k-body); border-bottom: 1px solid var(--k-bronze-dd); font: 500 var(--t-micro)/1 var(--f-ui); color: var(--k-count); }

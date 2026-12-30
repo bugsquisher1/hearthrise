@@ -18,6 +18,19 @@
 :root[data-ui="iron"] .stg-find > .ik-search { flex: 1; min-width: 0; margin: 0; }
 :root[data-ui="iron"] .stg-find > button { flex: none; margin: 0; padding-inline: calc(4 * var(--m-ap)); white-space: nowrap; }
 
+/* ── A FOOD OR DRINK NO HERO USES: one line over the chests, its picture as large as in a socket ── */
+:root[data-ui="iron"] .stg-unused { display: flex; align-items: center; gap: calc(3 * var(--m-ap)); margin-top: calc(4 * var(--m-ap)); padding: calc(2 * var(--m-ap)) calc(4 * var(--m-ap)); background: color-mix(in srgb, var(--k-ember-1) 14%, var(--k-void)); box-shadow: inset 2px 0 0 var(--k-ember-3); }
+:root[data-ui="iron"] .stg-u-ico { flex: none; display: grid; place-items: center; width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
+:root[data-ui="iron"] .stg-u-name { flex: 1 1 auto; min-width: 0; }
+:root[data-ui="iron"] .stg-unused > span > :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
+:root[data-ui="iron"] .stg-unused small { font-size: var(--t-micro); color: var(--k-label); }
+:root[data-ui="iron"] .stg-u-use { flex: none; text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .stg-u-use > b { color: var(--k-value); }
+:root[data-ui="iron"] .stg-unused > .ik-btn { flex: none; margin: 0; padding-inline: calc(4 * var(--m-ap)); white-space: nowrap; }
+:root[data-ui="iron"] .stg-u-x { flex: none; width: calc(12 * var(--m-ap)); height: calc(12 * var(--m-ap)); margin: 0; padding: 0; border: 0; background: none; font: 700 var(--t-body)/1 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .stg-u-x:hover { color: var(--k-btn-hover); }
+:root[data-ui="iron"] .stg-u-x:focus-visible { outline: 2px solid var(--k-btn-sel); }
+
 /* ── THE CHESTS, side by side; the one that can be built stands locked at the end ── */
 :root[data-ui="iron"] .stg-chests { display: flex; gap: calc(2 * var(--m-ap)); margin-top: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .stg-chest { position: relative; flex: 1; min-width: 0; height: calc(56 * var(--m-ap)); margin: 0; padding: 0 2px 5px; border: 0; background: color-mix(in srgb, var(--k-body) 45%, var(--k-void)); box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 3px var(--k-groove); cursor: pointer;
@@ -141,6 +154,7 @@
 /* ── A HUNT ON A SMALL LAPTOP (1366x641 and 1280x593; the 50-party audit, 2026-12-26): the plate and the action bar take 180 px, and the last row lay under
    the frame. The strip under the sockets goes, an answer standing on the lid; lower still, a chest is its name and its count ── */
 @container storage (max-height: 380px) {
+  :root[data-ui="iron"] .stg-unused { display: none; }   /* the sockets need the room; right-click still sets it */
   :root[data-ui="iron"] .stg > .stg-body { min-height: calc(61 * var(--m-ap)); }
   :root[data-ui="iron"] .stg-well { bottom: calc(9 * var(--m-ap)); }
   :root[data-ui="iron"] .stg .stg-say.is-answer { top: 0; bottom: auto; height: calc(18 * var(--m-ap)); background: var(--k-void); }

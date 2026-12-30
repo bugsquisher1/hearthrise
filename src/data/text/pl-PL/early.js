@@ -2,6 +2,7 @@
 export const EARLY = {
   rc_head: 'Zbierz drużynę',
   rc_first: 'Przycisk „Rozpocznij polowanie” wysyła drużynę do Piwnicy Młyna na około 2 minuty. Bohaterowie walczą sami.',
+  rc_party: 'Drużyna poluje w czwórkę. Zostaw tych trzech bohaterów albo zmień ich broń.',
   rc_lead: { one: '{name} zyska w drużynie jednego bohatera na Poziomie {level}. Każdy bohater może używać każdej broni i zmienić ją w mieście.', other: '{name} zyska w drużynie {count} bohaterów na Poziomie {level}. Każdy bohater może używać każdej broni i zmienić ją w mieście.' },
   rc_wait: { one: 'Jednego bohatera można zrekrutować, gdy {name} osiągnie Poziom {level}.',
     other: '{count} bohaterów można zrekrutować, gdy {name} osiągnie Poziom {level}.' },

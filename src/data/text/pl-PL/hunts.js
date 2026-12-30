@@ -94,6 +94,7 @@ export const HUNTS = {
   per_kill_alone: 'szansa przy każdym zabiciu, solo',
   per_kill_party: 'szansa każdego bohatera przy zabójstwie, drużyna {n}-osobowa',
   traits_line: 'Rzadki i Bardzo Rzadki sprzęt stąd ma jedną z tych premii: {names}.',
+  no_pick: 'Wybierz łowisko',
   lead_hunting: 'Polujesz {ground:w}. Opuść polowanie, aby wybrać inne.',
   lead_leaving: 'Opuszczanie: {ground}',
   lead_party_out: 'Polujesz {ground:w}. Wybierz łowisko, aby przenieść tam drużynę.',

@@ -10,6 +10,8 @@ import { questsOf } from '../../session/quest-sections.js';
 import { pickCount, rowQuoteOf } from '../../session/job-quotes.js';
 
 export const FIRST_BATCH = 20;
+/** The tutorial's meal on a computer: Cooked Shrimp, which a new hero's Action Bar holds. The Roast Rat it made before is on nobody's bar, so nobody ate it (played 2026-12-30). */
+export const FIRST_MEAL = 'meal_b0';
 const ASKED = new WeakMap();
 
 export function mealNow(cs) {

@@ -2,6 +2,7 @@
 export const EARLY = {
   rc_head: 'Montar o Grupo',
   rc_first: 'Iniciar Caçada leva o grupo ao Porão do Moinho por cerca de 2 minutos. Os heróis lutam sozinhos.',
+  rc_party: 'O grupo caça com quatro heróis. Mantenha estes três ou troque as armas deles.',
   rc_lead: { one: 'Um herói se junta a {name} no Nível {level}. Qualquer herói pode usar qualquer arma e trocá-la na cidade.',
     other: '{count} heróis se juntam a {name} no Nível {level}. Qualquer herói pode usar qualquer arma e trocá-la na cidade.' },
   rc_wait: { one: 'Um herói pode ser recrutado quando {name} chegar ao Nível {level}.',

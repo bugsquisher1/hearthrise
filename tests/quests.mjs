@@ -39,7 +39,7 @@ import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
 import { RESIDUE_FIELDS } from '../src/session/residue.js';
 import { SHOW_EVERY_WINDOW } from '../src/data/the-path.js';
 import { QUESTS_TEXT } from '../src/data/text/quests.js';
-import { questsOf, currentQuest, listedQuests, paysOf, choicesOf, takenAs, stepShuts, laterParts, rewardsReady } from '../src/session/quest-sections.js';
+import { owedOf, questsOf, currentQuest, listedQuests, paysOf, choicesOf, takenAs, stepShuts, laterParts, rewardsReady } from '../src/session/quest-sections.js';
 import { noteBossCard } from '../src/session/boss-hold.js';
 import { pathShows } from '../src/session/path-sections.js';
 import { inTownOnly, lessonsPut } from '../src/shell/quest-door.js';
@@ -197,6 +197,10 @@ function run(x) {
     const c = x.card({ character: beaten, peers: () => [beaten], doc: DOC, wm: { rows: () => SHELL_WINDOWS, openIds: () => [], isOpen: () => false } }, questsOf(beaten), { tips: true, followed: null, stand: (_, q) => q }, () => null);
     ok('Q-25', !!c && !c.claim && c.text === QUESTS_TEXT.shut && c.rings[0].startsWith('.bc'), 'beside the card of a beaten boss the Claim is pressed first: ' + JSON.stringify(c));
   } finally { Date.now = clock; noteBossCard(beaten, false); }
+  /* Q-26: the Shop holds back what a Claim gives this hero, never a weapon the player still picks one hero for; and its question keeps the ring */
+  const owes = (pick) => owedOf(hero({ level: 16, quests: { claimed: [], open: [{ id: 'iron', done: true, gives: [{ slot: 0, item: 'iron_sword', qty: 1, ...pick }] }] } })).length;
+  ok('Q-26', owes({}) === 1 && owes({ pick: true }) === 0, 'the Shop holds back four weapons for a quest that gives one');
+  ok('Q-26', /confirm-yes/.test(at(Q(ids.slice(0, 6), open('gear')), { top: ['shop'] }).rings[0]), 'the question before a purchase has no ring');
   /* Q-22: a phone's report covers the Claim, so its Town Tasks name what waits (round 12: four rewards unclaimed through two returns); never during First Steps, never a place not yet opened */
   const waitsFor = (quests) => rewardsReady(hero({ level: 9, quests }));
   ok('Q-22', waitsFor(Q(E8, open('iron', true))).join() === 'iron' && !waitsFor(Q(E8, open('iron'))).length && !waitsFor(Q(E8, open('havora', true))).length && !waitsFor(Q(ids.slice(0, 3), open('talents', true))).length, 'the report\'s Town Tasks miss a reward, or name one that is not ready');

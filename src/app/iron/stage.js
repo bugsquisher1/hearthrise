@@ -93,7 +93,8 @@ export function createStage(win, version) {
     } else {
       z = Math.max(1, Math.floor(Math.min(free / 214, H / 190)));
       if (up) z = 1;
-      scene.look({ W, H, z, fx: 800, fy: H < LOW_H ? 741 : 750, px: free / 2, py: up ? H - frame.offsetHeight - EDGE : H });
+      el.classList.toggle('is-near', z < 4); hits.style.setProperty('--z', String(z));   // the five stand 60 px a zoom step apart: under four a long name takes two lines
+      scene.look({ W, H, z, fx: 800, fy: z < 3 && !up ? 762 : H < LOW_H ? 741 : 750, px: free / 2, py: up ? H - frame.offsetHeight - EDGE : H });
     }
     seatY = up ? H : Math.max(Math.round((H - frame.offsetHeight) / 2 + 8), now.door ? tag.offsetHeight + gap + EDGE : 0);
     laid = frame.offsetHeight;

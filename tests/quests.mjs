@@ -204,6 +204,7 @@ function run(x) {
   const owes = (pick) => owedOf(hero({ level: 16, quests: { claimed: [], open: [{ id: 'iron', done: true, gives: [{ slot: 0, item: 'iron_sword', qty: 1, ...pick }] }] } })).length;
   ok('Q-26', owes({}) === 1 && owes({ pick: true }) === 0, 'the Shop holds back four weapons for a quest that gives one');
   ok('Q-26', /confirm-yes/.test(at(Q(ids.slice(0, 6), open('gear')), { top: ['shop'] }).rings[0]), 'the question before a purchase has no ring');
+  ok('Q-26', /confirm-yes/.test((at(Q(E8, open('temper')), { top: ['shop'], followed: 'temper' }) || { rings: [''] }).rings[0]), 'the question before a Temper has no ring');
   /* Q-22: a phone's report covers the Claim, so its Town Tasks name what waits (round 12: four rewards unclaimed through two returns); never during First Steps, never a place not yet opened */
   const waitsFor = (quests) => rewardsReady(hero({ level: 9, quests }));
   ok('Q-22', waitsFor(Q(E8, open('iron', true))).join() === 'iron' && !waitsFor(Q(E8, open('iron'))).length && !waitsFor(Q(E8, open('havora', true))).length && !waitsFor(Q(ids.slice(0, 3), open('talents', true))).length, 'the report\'s Town Tasks miss a reward, or name one that is not ready');

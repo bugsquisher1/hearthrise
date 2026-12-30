@@ -62,7 +62,7 @@ const INSIDE = Object.freeze({ rare: [inWin(REPORT, 'button[data-step="equip"]:n
   ratking: [inWin('hunts', '[data-hs-act="call-now"]:not([disabled])'), inWin('hunts', ':has(.hw-hunt[data-hunt="' + SEWER + '"][aria-selected="true"]) .hw-hd-tab[data-tab="boss"][aria-selected="false"]'), pick(SEWER), STOP],
   gear: [inWin('shop', ':has([data-tab="buy"][aria-selected="true"]) [data-hs-act="confirm-yes"]:not([disabled])'), inWin('shop', '[data-hs-act="outfit"]:not([disabled])'), inWin('shop', '[data-hs-act="buy"]:not([disabled])'), inWin('shop', '[data-tab="buy"][aria-selected="false"]')],
   again: [inWin('hunts', ':has(.hw-hunt.is-rec):not(:has(.hw-hunt.is-rec[aria-selected="true"])) .hw-hunt.is-rec[aria-selected="false"]'), inWin('hunts', '.hw-primary:not([data-hs-act="call-go"]):not([disabled])'), STOP, inWin('hunts', '.hw-hunt[data-hunt][aria-selected="true"]')],
-  temper: [inWin('shop', '[data-hs-act="temper"]:not([disabled])'), inWin('shop', '[data-svc="temper"][aria-pressed="false"]'), tabOf('shop', 'services')],
+  temper: [inWin('shop', '[data-hs-act="confirm-yes"]:not([disabled])'), inWin('shop', '[data-hs-act="temper"]:not([disabled])'), inWin('shop', '[data-svc="temper"][aria-pressed="false"]'), tabOf('shop', 'services')],
   friend: [inWin('friends', '[data-hs-act="fr-add"]:not([disabled])')], imbue: work('artificing', 'imbuement_life_leech_1', true), house: [inWin('house', '.hw-primary:not([disabled])')], tower: [inWin('tower', '.hw-primary:not([disabled])'), inWin('tower', '.tt-go:not([disabled])'), inWin('tower', '[data-hs-act="stop-jobs"]:not([disabled])')], hearth: [inWin('hearth', '[data-hs-act="flame-burn"]:not([disabled])')], havora: [], training: [] });
 
 /* The Sewer's last Level: above it the Rat King is behind the party */

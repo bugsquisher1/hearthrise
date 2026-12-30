@@ -40,6 +40,7 @@ import { RESIDUE_FIELDS } from '../src/session/residue.js';
 import { SHOW_EVERY_WINDOW } from '../src/data/the-path.js';
 import { QUESTS_TEXT } from '../src/data/text/quests.js';
 import { questsOf, currentQuest, listedQuests, paysOf, choicesOf, takenAs, stepShuts, laterParts, rewardsReady } from '../src/session/quest-sections.js';
+import { noteBossCard } from '../src/session/boss-hold.js';
 import { pathShows } from '../src/session/path-sections.js';
 import { inTownOnly, lessonsPut } from '../src/shell/quest-door.js';
 import { canReplay } from '../src/shell/coach-replay.js';
@@ -66,6 +67,7 @@ function sqlRows(sql, table) {
   return at < 0 ? [] : [...sql.slice(from, end).matchAll(/\(([^()]*)\)/g)].map((m) => m[1].split(',').map((v) => { const s = v.trim(); return s === 'null' ? null : s.startsWith("'") ? s.slice(1, -1) : Number(s); }));
 }
 
+const DOC = { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: () => null };
 const hero = ({ level, quests, hunt = null, party = null, residue = {}, invite = false, gear = null, been = null }) => {
   const sec = { quests: quests === undefined ? null : quests, hunt, party, party_people: party && party.members.map((m) => ({ seat: m.seat, user: m.user, name: m.name })), level: { xp: level * 100, level, into: 0, need: 100 } };
   if (been) sec.hunt_bests = { min_ms: 600000, grounds: { [been]: { solo: { xp_h: 1, balance_h: 1 } } } };
@@ -186,6 +188,13 @@ function run(x) {
   const wentHome = at(Q(S, open('sewer', true)), { top: ['hunt-summary'], been: 'millrace_sewer' });
   ok('Q-25', !!wentHome && !wentHome.claim && wentHome.part === 'shut' && wentHome.text === QUESTS_TEXT.report_claim && wentHome.rings[0].includes('.rp-home') && at(Q(S, open('sewer')), { top: ['hunt-summary'], been: 'millrace_sewer' }) === null && at(Q(S, open('sewer', true)), { top: ['hunt-summary'], been: 'millrace_sewer', tips: false }) === null, 'the report of a finished step names no reward: ' + JSON.stringify(wentHome));
   ok('Q-25', x.shuts('talents') === 'talents' && x.shuts('task') === 'tally' && x.shuts('meal') === 'skills-trade' && x.shuts('gear') === 'shop' && x.shuts('again') === null && x.shuts('mine') === null, 'a Claim leaves its window open: ' + ids.map(x.shuts));
+  /* ...and his card, left up a while, is closed before the Claim: closing it opens the report with the first gear */
+  const beaten = hero({ level: 5, quests: Q([], open('mill_cellar', true)), hunt: { session_id: 'a', hunt_id: 'mill_cellar', ended: true } }), clock = Date.now;
+  try {
+    Date.now = () => clock() - 60000; noteBossCard(beaten, true); Date.now = clock;
+    const c = x.card({ character: beaten, peers: () => [beaten], doc: DOC, wm: { rows: () => SHELL_WINDOWS, openIds: () => [], isOpen: () => false } }, questsOf(beaten), { tips: true, followed: null, stand: (_, q) => q }, () => null);
+    ok('Q-25', !!c && !c.claim && c.text === QUESTS_TEXT.shut && c.rings[0].startsWith('.bc'), 'beside the card of a beaten boss the Claim is pressed first: ' + JSON.stringify(c));
+  } finally { Date.now = clock; noteBossCard(beaten, false); }
   /* Q-22: a phone's report covers the Claim, so its Town Tasks name what waits (round 12: four rewards unclaimed through two returns); never during First Steps, never a place not yet opened */
   const waitsFor = (quests) => rewardsReady(hero({ level: 9, quests }));
   ok('Q-22', waitsFor(Q(E8, open('iron', true))).join() === 'iron' && !waitsFor(Q(E8, open('iron'))).length && !waitsFor(Q(E8, open('havora', true))).length && !waitsFor(Q(ids.slice(0, 3), open('talents', true))).length, 'the report\'s Town Tasks miss a reward, or name one that is not ready');

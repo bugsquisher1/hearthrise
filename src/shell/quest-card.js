@@ -97,6 +97,9 @@ function claimCard(q, top) {
   return { ...base(q), id: 'quest_claim_' + q.id, claim: true, title: over ? t('quests.over_t') : seen ? say(q, '_t') : t('quests.complete'), text: SC.id === q.id && SC.msg ? SC.msg : over ? t('quests.over') : say(q, seen ? '_in' : '_t'), win: top, near: false, rings: [CLAIM] };
 }
 
+/* the Claim waits under what is open: that is closed first */
+const shutFirst = (q, top, words, rings) => ({ ...claimCard(q, top), claim: false, part: 'shut', text: t(words), rings });
+
 /* a friend's hero leads: only the leader picks the hunt, so nobody else is sent to a Start Hunt they can't press (reviewed 2026-12-29) */
 function leaderOf(ctx) {
   const party = seatedWithFriend(ctx.character) ? partyMembershipOf(ctx.character) : null;
@@ -173,7 +176,7 @@ const callsHome = (ctx, h) => !seatedWithFriend(ctx.character) && !bossUp(h) && 
   || (h.huntId === SEWER && ctx.peers().every((p) => (levelOf(p) || { level: 0 }).level > SEWER_TOP)));
 
 /** Does the step of First Steps now on wait only for its Claim in town, past the first hunt (whose report leads by ./iron-steps.js)? */
-export const questWaits = (ctx, quests, tips) => !!tips && !!quests && quests.step > 1 && !!quests.open[0] && quests.open[0].done && !isFirst(ctx.character);
+export const questWaits = (ctx, quests, tips) => !!tips && !!quests && quests.step > 1 && !!quests.open[0]?.done && !isFirst(ctx.character);
 
 /* a step looked at after Skip Tutorial is a quest like any other: no step number, no second Skip */
 export function questCard(ctx, quests, o, usual) {
@@ -186,7 +189,8 @@ export function questCard(ctx, quests, o, usual) {
 
 function cardNow(ctx, quests, o, usual) {
   const cs = ctx.character, h = huntOf(cs), out = !!h && !h.ended, lead = rareLeads(ctx, quests, o), q = currentQuest(quests, o.followed || null) || lead;
-  if (bossEnding(cs, Date.now()) && !bossCardOld(cs, Date.now())) return null;   // a boss just beaten holds the screen, then its report
+  const ends = bossEnding(cs, Date.now());
+  if (ends && !bossCardOld(cs, Date.now())) return null;   // a boss just beaten holds the screen, then its report
   if (quests.step === 1 && !(q && q.done)) {
     /* the party is made and a friend leads it: the first hunt is the friend's to start (with heroes still to recruit, the card leads to them) */
     const leader = !out && q && ctx.peers().length > 1 ? leaderOf(ctx) : '';
@@ -216,9 +220,11 @@ function cardNow(ctx, quests, o, usual) {
     return over ? { ...base(q), id: 'quest_home', title: t('quests.home_t'), text: t(boss ? 'quests.home_boss' : friend ? 'quests.home_friend' : phoneLook(ctx.doc) ? 'quests.home_phone' : 'quests.home'), rings: friend || boss ? [] : LEAVE } : { ...base(q), id: 'quest_out', title: q.done ? t('quests.complete') : say(q, '_t'), text: t('quests.out'), rings: [] };
   }
   /* a step done on the hunt just told: its reward is in town, so the report says so and rings the way there (played 2026-12-30: back from The Sewer the gold press was Hunt Again) */
-  if (top === REPORT && uiIron(ctx.doc) && questWaits(ctx, quests, o.tips)) return { ...claimCard(q, top), claim: false, whole: false, part: 'shut', text: t('quests.report_claim'), rings: [inWin(REPORT, '.rp-home:not([hidden])'), inWin(REPORT, '.rp-close')] };
+  /* his card still up after a while: it is closed first, and the report with the first gear opens (played 2026-12-30: the Claim beside it was pressed, and the gear stayed off) */
+  if (ends && !top && q?.done && def.first) return shutFirst(q, top, 'quests.shut', ['.bc [data-bc="close"]']);
+  if (top === REPORT && uiIron(ctx.doc) && questWaits(ctx, quests, o.tips)) return { ...shutFirst(q, top, 'quests.report_claim', [inWin(REPORT, '.rp-home'), inWin(REPORT, '.rp-close')]), whole: false };
   /* the first report: put the helmets on, then home; the quests start there */
-  if (top === REPORT && !uiIron(ctx.doc) && (quests.step === 1 || (def && def.first && q.done && o.tips))) return { ...claimCard(q, top), claim: false, part: 'shut', text: t('quests.shut'), rings: [inWin(REPORT, '[data-hs-close]')] };   // a phone's report covers the Claim
+  if (top === REPORT && !uiIron(ctx.doc) && (quests.step === 1 || (def && def.first && q.done && o.tips))) return shutFirst(q, top, 'quests.shut', [inWin(REPORT, '[data-hs-close]')]);   // a phone's report covers the Claim
   /* a phone's report keeps its Equip row under the fold: the card stands beside the report and rings it (played 2026-12-29) */
   if (top === REPORT && lead && !lead.done && !uiIron(ctx.doc)) return { ...openCard(ctx, lead, top, o.stand), beside: true };
   if (top === REPORT && !q && !uiIron(ctx.doc)) { const bare = bareLeads(ctx, quests, o); if (bare) return { ...openCard(ctx, bare, top, o.stand), title: t('quests.armor_t'), beside: true }; }
@@ -284,14 +290,14 @@ export async function sendClaim(ctx, sc, repaint, id, btn = null, slot = ctx.cha
 
 /** The window a step's Claim shuts: its own, once the next step is about another (played 2026-12-30: five times the only thing to do was to close a window by hand). Pure. */
 export function shutsAfter(id) {
-  const i = FIRST_STEPS.findIndex((q) => q.id === id), q = FIRST_STEPS[i], next = FIRST_STEPS[i + 1];
-  return i >= 0 && next && next.win !== q.win ? q.win : null;
+  const [q, next] = FIRST_STEPS.slice(FIRST_STEPS.findIndex((s) => s.id === id));   // any other quest: the last step alone, with no next
+  return next && next.win !== q.win ? q.win : null;
 }
 
 export function actQuest(ctx, action, ev) {
   if (action !== 'quest-claim') return false;
   if (ev.type !== 'click') return true;
   const b = ev.target && ev.target.closest ? ev.target.closest('[data-quest]') : null;
-  if (b && !SC.pending) { const id = b.getAttribute('data-quest'), at = topOf(ctx.wm); sendClaim(ctx, SC, () => {}, id, b).then((r) => { if (r.ok && at && shutsAfter(id) === at && topOf(ctx.wm) === at) ctx.wm.close(at); }); }
+  if (b && !SC.pending) { const id = b.getAttribute('data-quest'), at = shutsAfter(id); sendClaim(ctx, SC, () => {}, id, b).then((r) => { if (r.ok && at && topOf(ctx.wm) === at) ctx.wm.close(at); }); }
   return true;
 }

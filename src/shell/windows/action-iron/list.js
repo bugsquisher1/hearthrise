@@ -52,19 +52,19 @@ const abilityHtml = (ctx, r, out) => '<button type="button" class="cfa-ab' + loc
   + (out && !r.locked ? '<u class="is-swap">' + esc(t('configure.swaps', { name: out })) + '</u>' : r.locked ? esc(r.need || '') : (r.amount > 0 ? '<u class="is-mana">' + esc(t('configure.mana', { n: r.amount })) + '</u>' : '') + '<u>' + esc(r.cooldown) + '</u>' + esc(familyOf(r.action.id) || kindOf(r.action.id))) + '</small></span>' + tick + '</button>';
 const part = (name, rows, ctx, outOf) => (rows.length ? IK.sec(name) + '<div class="cfa-two">' + rows.map((r) => abilityHtml(ctx, r, outOf(r.action.id))).join('') + '</div>' : '');
 
-/* a supply's cells: what it restores or adds, its price, the price of a hundred, what is carried */
+/* a supply's cells: what it restores or adds, its price, the price of a hundred, how many the hero can use */
 const DASH = '—';
-const carriedWords = (r) => (r.carry === 'store' || (!(r.carry > 0) && r.price !== null) ? t('ironhud.shop') : r.carry === null ? DASH : whole(r.carry));
-const cellsOf = (r) => (r.kind === 'ammo' ? [r.amount ? '+' + r.amount : DASH, r.free ? t('configure.free') : r.per === null ? DASH : gold(Math.round(r.per * 100)), carriedWords(r)]
-  : [r.amount === null ? DASH : whole(r.amount), r.price === null ? DASH : gold(r.price), r.per === null ? DASH : t('configure.gp', { n: dec((r.per * 100).toFixed(1)) }), carriedWords(r)]);
+const stockWords = (r) => (r.carry === 'store' || (!(r.carry > 0) && r.price !== null) ? t('ironhud.shop') : r.carry === null ? DASH : whole(r.carry));
+const cellsOf = (r) => (r.kind === 'ammo' ? [r.amount ? '+' + r.amount : DASH, r.free ? t('configure.free') : r.per === null ? DASH : gold(Math.round(r.per * 100)), stockWords(r)]
+  : [r.amount === null ? DASH : whole(r.amount), r.price === null ? DASH : gold(r.price), r.per === null ? DASH : t('configure.gp', { n: dec((r.per * 100).toFixed(1)) }), stockWords(r)]);
 const nameOf = (r) => (Object.hasOwn(ATTACK_KINDS, r.action.id) ? t('configure.equipped_ammo') : r.name);
 const rowHtml = (ctx, r, worn) => {
   const under = r.locked ? r.need || '' : Object.hasOwn(ATTACK_KINDS, r.action.id) && worn ? itemName(worn) : '';
   return '<button type="button" class="cfa-row' + lock(r) + '"' + pressed(r) + '>' + actionIconHtml(ctx.glyphs, Object.hasOwn(ATTACK_KINDS, r.action.id) && worn ? { type: 'attack_with_item', id: worn } : r.action)
     + '<span><b>' + esc(nameOf(r)) + '</b>' + tick + (under ? '<small>' + esc(under) + '</small>' : '') + '</span>' + cellsOf(r).map((v) => '<span class="cfa-n">' + esc(v) + '</span>').join('') + '</button>';
 };
-const HEADS = Object.freeze({ food: ['hud.hp', 'configure.price', 'configure.per_100', 'hud.ir_carried'], drink: ['hud.mana', 'configure.price', 'configure.per_100', 'hud.ir_carried'],
-  ammo: ['ironhud.damage', 'configure.per_100_shots', 'hud.ir_carried'] });
+const HEADS = Object.freeze({ food: ['hud.hp', 'configure.price', 'configure.per_100', 'ironhud.can_use'], drink: ['hud.mana', 'configure.price', 'configure.per_100', 'ironhud.can_use'],
+  ammo: ['ironhud.damage', 'configure.per_100_shots', 'ironhud.can_use'] });
 const RUN = Object.freeze({ food: 'hud.food', drink: 'hud.drink', ammo: 'ironhud.ammo_used' });
 
 /**

@@ -20,7 +20,7 @@ import { biggestBlowOn } from '../../../core/hunt/pull-cycle.js';
 import { runeSupplyOf } from '../../../core/hunt/conditions.js';
 import { huntOf, partyOf } from '../../../session/hunt-sections.js';
 import { treesOf } from '../../../session/played-slot.js';
-import { carriedOf, equipmentOf, skillsOf } from '../../../session/item-sections.js';
+import { bankOf, equipmentOf, skillsOf, usableOf } from '../../../session/item-sections.js';
 import { vitalsOf } from '../../../session/party-sections.js';
 import { IK } from '../../../render/iron-kit.js';
 import { whole } from '../../../render/format.js';
@@ -30,7 +30,6 @@ import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { actionName, healRisk, sharedCooldownWith, tabOf } from '../../action-facts.js';
 import { statusCard } from '../../status-words.js';
-import { spendable } from '../../widgets/vitals-hub.js';
 import { rowIn, tableOf } from '../../action-table.js';
 import { draftOf, editBar, editSet, hosted, keepInHost, moveSlot, openOther, rivalSlots } from '../../bar-draft.js';
 import { abilitySlots, roomAtEnd } from '../../bar-groups.js';
@@ -64,8 +63,8 @@ const press = (x, key, primary) => IK.btn(t(key), { act: 'cfg', primary, attrs: 
 /* everything the window draws, read once a patch */
 function read(ctx, v, s, lastTab) {
   const cs = ctx.character, d = s.draft, set = editSet(cs), tab = lastTab(), skills = skillsOf(cs), worn = /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo;
-  /* what this hero can use now: in a hunt its bag; in town the Storage a start draws too, or food kept there reads 0 and stands behind Show All */
-  const facts = { bag: spendable(cs, carriedOf(cs), set), store: set.store, skills, trees: treesOf(cs), set, worn };
+  /* what this hero can use, Storage counted, or food kept there reads 0 and stands behind Show All */
+  const facts = { bag: usableOf(cs), bank: bankOf(cs), store: set.store, skills, trees: treesOf(cs), set, worn };
   const rowsOf = (kind) => tableOf(kind, { ...facts, discipline: set.discipline, role: set.role, picked: d.action }), table = rowsOf(tab), listed = rowIn(table, d.action), hover = v.hover ? rowIn(table, v.hover) : null;
   /* the pick stands in the facts whichever list is on show */
   const picked = listed || !d.action.id ? listed : rowIn(rowsOf(tabOf(d.action)), d.action);

@@ -36,7 +36,7 @@ import { linkHtml, targetOf } from '../goto.js';
 import { settingsOf } from '../../session/hunt-sections.js';
 import { itemIconHtml, itemName } from './bits.js';
 import { statusRow, line } from './iron-waits.js';
-import { ammoKindName, lastSlotName, needRow, patchBody, ruleHtml, ruleSec } from './iron-supplies.js';
+import { ammoKindName, lastSlotName, needRow, patchBody, ruleHtml, ruleSec, whereRows } from './iron-supplies.js';
 
 const strOf = (it) => Number(it.rangeStrB || it.strB) || 0;
 
@@ -100,25 +100,25 @@ function spentWords(id) {
 }
 const givesHtml = (id) => '<span class="hi-gives">' + (shotOf(id) ? '<b>' + t('ironhud.gives', { n: dec(shotOf(id).str), what: t('ironhud.damage') }) + '</b><small>' + spentWords(id) + '</small>' : '') + '</span>';
 
-/** The tooltip of an item for the slot. `n`: how many are carried, or in Storage (`stored`); `shop`: what the Shop asks for it, in words, for one bought there. */
+/** The tooltip of an item for the slot. `n`: how many the hero has in all, or in Storage (`stored`: none in the bag); `shop`: what the Shop asks for it, in words, for one bought there. */
 export function equipTipHtml(ctx, id, n, shop = '', stored = false) {
   const s = shotOf(id);
   return IK.tip({ name: itemName(id), sub: ammoKindName(id) }, (s ? IK.row(t('ironhud.damage'), '+' + dec(s.str)) + (s.acc ? IK.row(t('ironhud.accuracy'), '+' + dec(s.acc)) : '') + (s.crit ? IK.row(t('ironhud.crit'), '+' + dec((s.crit * 100).toFixed(1).replace(/\.0$/, '')) + '%') : '')
-    + IK.row(t('ironhud.spent'), spentWords(id)) : '') + needRow(ctx.character, id), IK.row(t(shop ? 'ironhud.shop_price' : stored ? 'bag.store_in_storage' : 'hud.ir_carried'), shop || whole(n)));
+    + IK.row(t('ironhud.spent'), spentWords(id)) : '') + needRow(ctx.character, id), shop || stored ? IK.row(t(shop ? 'ironhud.shop_price' : 'bag.store_in_storage'), shop || whole(n)) : whereRows(ctx.character, { id, n }, null, false));
 }
 
 /** The tooltip of the socket with nothing in it. `of`: 'ammo' or 'whetstone'; `arm`: the weapon that shoots ('bow' or 'crossbow'), named alone; `dry`: the hero's weapon has nothing it can fire (the red !). */
 export const emptySocketTip = (of, dry = false, arm = null) => IK.tip({ name: lastSlotName(of), sub: t('ironhud.none') }, (dry ? statusRow(t('ironhud.st_miss'), 'loss') + line(t('hud.ammo_none_title')) : '') + IK.row(t('ironhud.used_with'), t('ironhud.fits_' + (arm || of))), IK.row(t('ironhud.click'), t('ironhud.change_' + of)));
 
 /** The Shop's kind a shooter fires in the worn kind's place, or null: the worn one has run out and no rule of the bar names what flies. `p`: the ammunition's
-    supplyPlan, `held` how many of the worn kind are carried. Pure. */
+    supplyPlan, `held` how many of the worn kind the hero has in all. Pure. */
 export const firingFor = (p, worn, held) => (worn && !held && p.next && p.next.slot === null && p.next.price !== null && !p.next.hone && p.next.id !== worn ? p.next : null);
 
 /**
- * Patch the open window. `n`: { plan (the ammunition's supplyPlan), role, arm (the weapon's kind), set (its hunt settings), bag (what the hero carries: [{ id, qty }]) } as the bar last read it; `msg`: its answer line.
+ * Patch the open window. `n`: { plan (the ammunition's supplyPlan), role, arm (the weapon's kind), set (its hunt settings), bag (what the hero carries: [{ id, qty }]), all (what it can spend, Storage counted) } as the bar last read it; `msg`: its answer line.
  */
 export function patchEquip(pane, ctx, n, msg) {
-  const cs = ctx.character, p = n.plan, worn = /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo || null, qty = (id) => ((n.bag || []).find((r) => r.id === id) || { qty: 0 }).qty;
+  const cs = ctx.character, p = n.plan, worn = /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo || null, qty = (id) => ((n.all || n.bag || []).find((r) => r.id === id) || { qty: 0 }).qty;
   const hunting = huntGear(cs), shoots = shootsItem(n.role, { slot: 'ammo', reqSkill: 'ranged' }), onBar = new Set(p.rules.map((r) => r.sl.action.id));
   /* `go`: { x, say } of a row that is one press, picture to count (owner 2026-12-24: press the thing itself, its picture too), lit whole under the pointer */
   const row = (id, from, under, stock, end, go = null) => { const key = ' data-x="' + (go && go.x) + '" data-n="' + from + ':' + esc(id) + '" data-id="' + esc(go && go.id) + '" data-from="' + from + '"';
@@ -131,7 +131,7 @@ export function patchEquip(pane, ctx, n, msg) {
   const goOf = (r) => (r.short || (hunting && (!shoots || r.from === 'storage' || onBar.has(r.id))) ? null : { x: 'wear', id: r.id, word: t(hunting || r.store ? 'ironhud.use' : 'ironhud.equip') });
   const offer = (r) => { const sheaf = r.store ? sheafOfStore(r.store) : 1, shown = r.store ? r.store.id : r.id, go = goOf(r), say = go && go.word + ': ' + itemName(shown);
     const end = r.short ? need(r.id) : go ? IK.btn(go.word, { act: 'hi-rule', attrs: { 'data-x': 'wear', 'data-id': r.id, 'data-from': r.from, 'aria-label': say } }) : !shoots || r.from === 'storage' ? town : '';
-    return row(shown, r.from, onBar.has(r.id) ? t('ironhud.on_bar') : '', r.store ? [gold(r.store.price), sheaf > 1 ? t('ironhud.shop_shots', { n: sheaf }) : t('ironhud.shop_each')] : [whole(r.n), t(r.from === 'storage' ? 'bag.store_in_storage' : 'hud.ir_carried')], end, go && { ...go, say }); };
+    return row(shown, r.from, onBar.has(r.id) ? t('ironhud.on_bar') : '', r.store ? [gold(r.store.price), sheaf > 1 ? t('ironhud.shop_shots', { n: sheaf }) : t('ironhud.shop_each')] : r.from === 'storage' ? [whole(r.n), t('bag.store_in_storage')] : [whole(qty(r.id)), t('ironhud.can_use') + stored(r.id)], end, go && { ...go, say }); };
   /* where to get one: the job that makes it, then the Market on it */
   const ways = (id) => wherePlaces(id).map((p) => linkHtml(p.words, targetOf(p.place))).concat(linkHtml(t('panes.market'), { ...targetOf({ kind: 'market' }), find: id })).join('');
   const shop = firingFor(p, worn, qty(worn)), { list: offered, get } = ammoOffers({ role: n.role, arm: n.arm, bag: n.bag, bank: bankOf(cs), worn, skills: skillsOf(cs), set: n.set, hunting, onBar }), list = offered.filter((r) => !shop || !r.store || r.store.id !== shop.id), none = (w) => '<p class="hi-rule-none">' + w + '</p>';
@@ -141,7 +141,7 @@ export function patchEquip(pane, ctx, n, msg) {
   /* THE SHOP'S ARROWS FLYING FOR A WORN KIND THAT RAN OUT (played through 2026-12-24: "Steel Arrows, 0 Carried" while Plain Steel Arrows flew): what is shot
      stands first, with its price, and the kind it stands in for under it, None Left */
   const flies = shop ? row(shop.id, 'shop', t('ironhud.used_first'), [gold(shop.price), shop.sheaf > 1 ? t('ironhud.shop_shots', { n: shop.sheaf }) : t('ironhud.shop_each')], '') : '';
-  const html = IK.sec(t('ironhud.worn')) + (worn ? '<ol class="is-eq">' + flies + row(worn, 'bag', !fitsSlot(n.role, worn, n.arm) ? t('ironhud.wrong_weapon') : shop ? t('ironhud.none_left') : p.rules.length ? t(uses ? 'ironhud.used_first' : 'ironhud.backup') : '', [whole(qty(worn)), t('hud.ir_carried') + stored(worn)], '', list.some(goOf) ? { x: 'choose', id: worn, say: itemName(worn) + ': ' + t('ironhud.fits_slot') } : null) + '</ol>' : none(t('ironhud.none')))
+  const html = IK.sec(t('ironhud.worn')) + (worn ? '<ol class="is-eq">' + flies + row(worn, 'bag', !fitsSlot(n.role, worn, n.arm) ? t('ironhud.wrong_weapon') : shop ? t('ironhud.none_left') : p.rules.length ? t(uses ? 'ironhud.used_first' : 'ironhud.backup') : '', [whole(qty(worn)), t('ironhud.can_use') + stored(worn)], '', list.some(goOf) ? { x: 'choose', id: worn, say: itemName(worn) + ': ' + t('ironhud.fits_slot') } : null) + '</ol>' : none(t('ironhud.none')))
     + (p.rules.length ? ruleSec(t('ironhud.ammo_rules'), p.rules.length) + '<ol>' + p.rules.map((r, i) => ruleHtml(ctx, p, r, i, givesHtml(r.id))).join('') + '</ol>' : '')
     + (list.length || !get.length ? IK.sec(t('ironhud.fits_slot')) + (list.length ? '<ol class="is-eq is-pick">' + list.map(offer).join('') + '</ol>' : none(t('ironhud.no_' + p.of))) : '')
     + (get.length ? IK.sec(t('ironhud.not_owned')) + '<ol class="is-eq is-get">' + get.map((r) => row(r.id, 'none', '', null, r.short ? need(r.id) : ways(r.id))).join('') + '</ol>' : '');

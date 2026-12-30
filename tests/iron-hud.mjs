@@ -57,8 +57,9 @@
 //   IH-36 the Ammo window offers every better shot the hero can use, wherever it stands: carried, in Storage, the Shop's by the shot, and the best nobody
 //         has; the one pressed takes the place of the bar's own pick, and a slot with a condition stays (Tyler 2026-12-24)
 //   IH-34 an ability's rows say all it does: its number against the basic attack, and what a weapon's own ability adds to it (2026-12-23)
-//   IH-37 food in Storage reads as the hunts' own (Aaron, 2026-12-28: 2,299 fell to 301 after a hunt, so he took the rest out by hand before every one): in town what
-//         the hunt starts with and all of Storage's, in a hunt what it carries and Storage's behind it, and that hunts use it by themselves; never of one no slot names
+//   IH-37 a supply reads as all the hero can use, Storage counted, and what of it is in Storage (Aaron, 2026-12-28, took it out by hand before every hunt; Tyler, 2026-12-30:
+//         an empty bag over a full Storage was outlined in red): low and out only when the bag, Storage and the Shop's rule are; that hunts use it by themselves, never
+//         of one no slot names; in a hunt only a supply it set out with counts Storage's (1176)
 //   IH-7  the HUD's own words exist in all three languages, with the same {tokens}
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron HUD - the Hunting HUD behind its switch draws by its rules
@@ -92,6 +93,7 @@ import { TOWER_RULES } from '../src/data/tower.js';
 import { taskKills } from '../src/shell/hud-predict.js';
 import { tipHtml } from '../src/shell/windows/item-tip.js';
 import { t } from '../src/render/player-text.js';
+import { bankOf, carriedOf, usableOf } from '../src/session/item-sections.js';
 import { DOCK_ICONS, dockPlan } from '../src/shell/iron-dock.js';
 import { renderAnalyzer } from '../src/shell/widgets/analyzer.js';
 import { shortTime, lengthWords, timeLeft } from '../src/render/format.js';
@@ -190,7 +192,7 @@ function underIron(run) {
 }
 
 const SETTING33 = ROWS33['panel.effects'];
-const REAL = { filledNow, whereOf, usedInHunts, layUnder, ammoOffers, firingFor, pickShot, effectRows, landsWords, effectCells, tellEffect, effectTipHtml, noteEffects, flipEffects, effectsHtml, barHtml: () => ironBarHtml({ doc: null }, { prepDoor: '' }), emptySocketTip, noShot, settingsInHunt, costLine, lowItems, bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const REAL = { filledNow, usableOf, whereOf, usedInHunts, layUnder, ammoOffers, firingFor, pickShot, effectRows, landsWords, effectCells, tellEffect, effectTipHtml, noteEffects, flipEffects, effectsHtml, barHtml: () => ironBarHtml({ doc: null }, { prepDoor: '' }), emptySocketTip, noShot, settingsInHunt, costLine, lowItems, bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -467,13 +469,17 @@ export function check(M) {
   ok('IH-32', free32 === '0,false,Cost: 1 Salted Shrimp (0 g),0', 'in his room the food reads ' + free32);
   ok('IH-32', paid32.startsWith(',true,Cost: 1 Salted Shrimp') && !paid32.includes('(0 g)') && paid32.endsWith(',2') && over32 === paid32, 'elsewhere it reads ' + paid32 + ', after his hunt ' + over32);
   /* IH-37 */
-  const cs37 = ({ bag = 0, stored = 2299, count = 301, left = null, slot = use('cooked_shrimp', 60) }) => ({ read: (k) => (k === 'hunt_settings' ? { ...saved, slots: [{ ...slot, count }] } : k === 'inventory' ? (bag ? { cooked_shrimp: bag } : {})
-    : k === 'bank' ? { cooked_shrimp: stored } : k === 'hunt' && left !== null ? { ...HUNT21, session: { ...HUNT21.session, bag: [{ item: 'cooked_shrimp', left }] } } : null) });
-  const says37 = (o, n, named = true) => { const cs = cs37(o), w = M.whereOf(cs, { id: 'cooked_shrimp', n }, named ? M.settingsInHunt(cs).slots[0] : null); return [w.have, w.stored, w.start, w.auto].join(); };
-  const town37 = says37({}, 301), hunt37 = says37({ stored: 1998, left: 301 }, 301), mixed37 = says37({ bag: 40, count: 341 }, 341);
-  ok('IH-37', town37 === '0,2299,301,true' && mixed37 === '40,2299,341,true', 'in town the food reads ' + town37 + ', with 40 in the bag ' + mixed37);
-  ok('IH-37', hunt37 === '301,1998,,true', 'in a hunt the food reads ' + hunt37);
-  ok('IH-37', says37({ stored: 0, bag: 5, count: 5 }, 5) === '5,0,,false' && says37({}, 0, false) === '0,2299,,false', 'an empty Storage, or a food on no slot, is used by itself');
+  const cs37 = ({ bag = 0, stored = 2299, count = 301, left = null, other = false, slot = use('cooked_shrimp', 60) }) => ({ read: (k) => (k === 'hunt_settings' ? { ...saved, slots: [{ ...slot, count }] } : k === 'inventory' ? (bag ? { cooked_shrimp: bag } : {})
+    : k === 'bank' ? { cooked_shrimp: stored } : k === 'hunt' && left !== null ? { ...HUNT21, session: { ...HUNT21.session, bag: [{ item: other ? 'turnip_juice' : 'cooked_shrimp', left }] } } : null) });
+  const says37 = (o, n, named = true) => { const cs = cs37(o), w = M.whereOf(cs, { id: 'cooked_shrimp', n }, named ? M.settingsInHunt(cs).slots[0] : null); return [w.n, w.stored, w.auto].join(); };
+  const all37 = (o) => { const r = (M.usableOf(cs37(o)) || []).find((x) => x.id === 'cooked_shrimp'); return r ? r.qty : 0; };
+  ok('IH-37', all37({}) === 2299 && all37({ bag: 40 }) === 2339 && all37({ stored: 1998, left: 301 }) === 2299, 'all a hero can use reads ' + [all37({}), all37({ bag: 40 }), all37({ stored: 1998, left: 301 })]);
+  ok('IH-37', all37({ stored: 1998, left: 0 }) === 1998 && all37({ stored: 1998, left: 5, other: true }) === 0, 'a supply used up in a hunt, or one it never set out with, reads ' + [all37({ stored: 1998, left: 0 }), all37({ stored: 1998, left: 5, other: true })]);
+  ok('IH-37', says37({}, 2299) === '2299,2299,true' && says37({ stored: 1998, left: 301 }, 2299) === '2299,1998,true', 'the food reads ' + says37({}, 2299) + ', in a hunt ' + says37({ stored: 1998, left: 301 }, 2299));
+  ok('IH-37', says37({ stored: 0, bag: 5, count: 5 }, 5) === '5,0,false' && says37({}, 0, false) === '2299,2299,false', 'an empty Storage, or a food on no slot, is used by itself');
+  /* the red outline: with nothing in the bag and no Shop rule behind it, Storage's 2,299 are no alarm, and an empty Storage is */
+  const low37 = (o) => { const cs = cs37(o), set = { ...M.settingsInHunt(cs), supplySource: 'bag', onEmpty: 'stop' }, all = M.usableOf(cs) || []; const p = M.supplyPlan('food', [0], set, { count: (_, id) => (all.find((x) => x.id === id) || { qty: 0 }).qty }); return p.next ? p.low : 'out'; };
+  ok('IH-37', low37({}) === false && low37({ stored: 1998, left: 3 }) === false && low37({ stored: 0, bag: 3 }) === true && low37({ stored: 0 }) === 'out', 'the warning reads ' + [low37({}), low37({ stored: 1998, left: 3 }), low37({ stored: 0, bag: 3 }), low37({ stored: 0 })]);
   ok('IH-37', M.usedInHunts([cs37({ slot: use('salted_shrimp', 60) }), cs37({})], 'cooked_shrimp') && !M.usedInHunts([cs37({})], 'turnip_juice') && !M.usedInHunts([cs37({ slot: { ...use('cooked_shrimp', 60), enabled: false } })], 'cooked_shrimp'),
     'Storage\'s tip names a food no hero uses, or not one a hero does');
   /* IH-33 */
@@ -600,8 +606,9 @@ const MUTANTS = [
   ['IH-15', 'a switched-off rule is used', { supplyPlan: (k, at, set, o) => supplyPlan(k, at, { ...set, slots: set.slots.map((x) => ({ ...x, enabled: true })) }, o) }],
   ['IH-15', 'a Shop slot never shows the hero\'s own', { supplyPlan: (k, at, set, o) => supplyPlan(k, at, set, { ...o, count: (sl, id) => (sl.action.id === id ? o.count(sl, id) : 0) }) }],
   ['IH-15', 'the shop is not counted', { supplyPlan: (k, at, set, o) => supplyPlan(k, at, { ...set, store: [] }, o) }],
-  ['IH-37', 'Storage is left out', { whereOf: (...a) => ({ ...whereOf(...a), stored: 0, auto: false }) }],
-  ['IH-37', 'the share a hunt starts with reads as carried', { whereOf: (cs, r, sl) => ({ ...whereOf(cs, r, sl), have: r.n, start: null }) }],
+  ['IH-37', 'Storage is left out', { usableOf: (cs) => carriedOf(cs) }],
+  ['IH-37', 'a hunt counts any food in Storage', { usableOf: (cs) => { const m = new Map((carriedOf(cs) || []).map((r) => [r.id, r.qty])); for (const r of bankOf(cs) || []) m.set(r.id, (m.get(r.id) || 0) + r.qty); return [...m].map(([id, qty]) => ({ id, qty })); } }],
+  ['IH-37', 'a food no slot names is said to be used', { whereOf: (...a) => ({ ...whereOf(...a), auto: true }) }],
   ['IH-37', 'any food in Storage is said to be used', { usedInHunts: () => true }],
   ['IH-16', 'a tank falls back where everyone does', { useLines: (x, r) => useLines(x, r, 'melee') }],
   ['IH-16', 'the food line is the lowest rule', { useLines: (x, r, w) => ({ ...useLines(x, r, w), food: 45 }) }],

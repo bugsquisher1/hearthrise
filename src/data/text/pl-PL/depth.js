@@ -98,8 +98,6 @@ export const DEPTH = Object.freeze({
   nothing: 'Bez zakupu',
   price: 'Cena',
   gp: '{price} gp',
-  carried: 'W torbie',
-  stored: 'Z Magazynu',
   as_used: 'Kupowane w sklepie w miarę zużycia.',
   no_slot_stock: 'Na pasku akcji nie ma już nic do użycia.',
   bless_cut: 'Kara za śmierć',

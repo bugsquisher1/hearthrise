@@ -1799,7 +1799,7 @@ const cases = {
        Sash's regen; then the pair (the Rein on the tank, the Bell on the healer) with the Hood's health-paid spells; then the Mitts' Brace on
        the tank's Power Strike and the Thrower's Ring's raised Ward (both re-specced, lane/signatures-batch-5); then the Cloak on a Bold four,
        whose saves break the pull off */
-    const SIG5 = ['gatekeepers_plate', 'brood_bracers', 'ledger_ring', 'sergeants_sash'];
+    const SIG5 = ['gatekeepers_plate', 'brood_bracers', ['lamplighters_robe', 'ledger_ring'], 'sergeants_sash'];
     const SIG6 = ['lead_rein', null, 'pyre_priests_hood', 'convoy_bell'];
     const SIG7 = ['teamsters_mitts', null, null, 'throwers_ring'];
     const SIGB = [null, null, null, 'hearth_masons_cloak'];
@@ -2311,6 +2311,7 @@ const mutants = [
   { name: 'the Apron stops hearing Purifying Spring', case: 'circle-again', edits: [[SG, ", { on: 'cast', of: 'clear_spring', do: 'heal', to: 'again', pm: 1000 }", '']] },
   { name: 'the settle never syncs the Signature', case: 'real-settle', edits: [['src/core/combat-sim.js', '  syncSignature(u, m.hero);', '  void syncSignature;']] },
   { name: 'the member drops the Signature', case: 'real-settle', edits: [['src/core/member.js', "        ...(h.wornSignature && (typeof h.wornSignature === 'string' || Array.isArray(h.wornSignature)) ? { wornSignature: h.wornSignature } : {}),\n", '']] },
+  { name: 'the member drops a list of them', case: 'real-settle', edits: [['src/core/member.js', "|| Array.isArray(h.wornSignature))", '|| false)']] },
   { name: 'Signatures switched back off', case: 'live', edits: [['src/data/signatures.js', '  live: true,', '  live: false,']] },
   { name: 'the settle hands a hero its Signature', case: 'live', edits: [['src/core/combat-sim.js', '  syncSignature(u, m.hero);', '  syncSignature(u, { wornSignature: m.hero.wornSignature });']] },
   /* (lane/t1-traits-drop) the scan still bites past the settle's projection, and the projection hands the read's own field */

@@ -480,8 +480,8 @@ const MUTANTS = [
   { name: 'the edge drops the round (rounds)', edits: [['supabase/functions/hr-accrue/hunt-settle.js', '...(Object.keys(seen).length ? { seen } : {}),', '']], want: /^TP-2 .*slot of the one before/, test: roll },
   { name: 'the read hands no worn Traits', fn: 'public.hr_worn_traits_of(uuid,integer)',
     find: "if not public.hr_flag_on('trait_pieces') then return null; end if;", repl: 'return null;', want: /^TP-3/, test: worn },
-  { name: 'the last Signature put on plays, not the first', fn: 'public.hr_worn_signature_of(uuid,integer)',
-    find: 'order by p.worn_at, p.id limit 1', repl: 'order by p.worn_at desc, p.id limit 1', want: /^TP-3/, test: worn },
+  { name: 'the last Signature put on plays, not the first', fn: 'public.hr_worn_signature_pieces(uuid,integer)',
+    find: 'order by p.worn_at, p.id) = 1', repl: 'order by p.worn_at desc, p.id) = 1', want: /^TP-3/, test: worn },
   { name: 'a worn piece plays with its base gone', fn: 'public.hr_worn_traits_of(uuid,integer)',
     find: 'and e.equip_slot = p.worn_equip_slot and e.item_id = p.base\n', repl: 'and e.equip_slot = p.worn_equip_slot\n', want: /^TP-3/, test: worn },
   /* a dark settle that banks pity anyway (the seed a hero is born with stands before Enter; a write during the hunt is the hunt's) */

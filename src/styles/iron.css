@@ -1117,3 +1117,6 @@
 :root[data-ui="iron"]:lang(en) .hs-win { --t-micro: calc(15.5px * var(--ui-scale, 1)); }
 @media (max-height: 899px) { :root[data-ui="iron"]:lang(en) .hs-win { --t-micro: inherit; } }
 :root[data-ui="iron"]:lang(en) .hs-win :is(.hz-bars, .ld-ready, .ic-chest, .ic-faction) { --t-micro: calc(14.5px * var(--ui-scale, 1)); }   /* a hero's bars, Party Readiness beside a name of twenty letters, the Hearth Chest's costs and the Faction page's question: no room either */
+
+/* THE RING OF A LESSON IN A WINDOW stands on its control's own edge: outside it, the row under it, the window's scroll box or its foot cut one side off (played 2026-12-30) */
+:root[data-ui="iron"] .hs-win [data-coach-ring][data-coach-ring] { outline-offset: -3px; }

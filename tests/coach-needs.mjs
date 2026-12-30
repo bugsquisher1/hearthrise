@@ -28,4 +28,11 @@ const css = readFileSync(new URL('../src/styles/shell.css', import.meta.url), 'u
 const rule = css.split('\n').find((l) => l.startsWith('.is-coach-docked > .hs-launchers > .hs-pointer:not(.is-min) > .hs-coach-text'));
 ok(!!rule && /min-height: 1lh/.test(rule), 'CN-3 the docked town card keeps a line of words');
 
+/* CN-4 the ring of a lesson is whole inside a window: outside its control, the row under it or the window's scroll box cut a side off (played 2026-12-30) */
+const inWin = readFileSync(new URL('../src/styles/iron.css', import.meta.url), 'utf8').split('\n').find((l) => l.startsWith(':root[data-ui="iron"] .hs-win [data-coach-ring]')), off = Number((/outline-offset: (-?\d+)px/.exec(inWin || '') || [])[1]);
+ok(off <= -3, 'CN-4 a lesson\'s ring in a window stands on its control (' + off + ' px)');
+/* CN-5 one choice at a time: the talent beside the first Talent Tree choice, with a Learn Rank of its own, steps back until it is made */
+const road = readFileSync(new URL('../src/styles/iron-talents.css', import.meta.url), 'utf8').split('\n').find((l) => /\[data-pop="auto"\] \.itl-three\) \.itl-side \{/.test(l));
+ok(!!road && Number((/opacity: ([\d.]+)/.exec(road) || [])[1]) < .5, 'CN-5 the talent beside the first Talent Tree choice steps back');
+
 process.exit(bad ? 1 : 0);

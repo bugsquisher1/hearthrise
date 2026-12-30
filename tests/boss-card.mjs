@@ -63,6 +63,8 @@ const LOOK = () => {
     next: shown(c.querySelector('.bc-next')), left: shown(c.querySelector('.bc-time')) ? box(c.querySelector('.bc-time > i')).width / box(c.querySelector('.bc-time')).width : null,
     over: (() => { const at = [...document.querySelectorAll('.hi-target')].filter(shown); return Math.round(Math.max(152, ...at.map((x) => box(x).bottom)) - box(c.querySelector('.bc-face')).top); })(), cut, on: shown(c.querySelector('.bc-on')), title: shown(c.querySelector('.bc-title')), coach: [...document.querySelectorAll('.hs-pointer, .hs-coach')].some(shown), report: !!document.querySelector('[data-hs-win="hunt-summary"]:not([hidden])') };
 };
+/* the Rare his first fall leaves (3641), still to put on (tests/first-rare-card.mjs holds what the card says of it) */
+const FIRST_RARE = (session) => ({ sell_left: 0, pieces: [{ id: 'aaaaaaaa-0000-4000-8000-000000000001', base: 'bronze_platelegs', slot: 'pants', rarity: 'rare', traits: [{ id: 'sluice_rush', rank: 1 }], signature: null, il: 1, ground: 'millrace_sewer', depth: 2, found_by: 0, session, at_ms: 1760702390000, worn: null, escrow: null }] });
 const CARD_UP = () => { const c = document.querySelector('.bc'); return !!c && !c.hidden; };
 /* up to 20 s: on a busy machine the report came after the 4 s this once gave it */
 const reportUp = (page) => waitWin(page, 'hunt-summary', 20000).then((x) => x !== false, () => false);
@@ -167,10 +169,9 @@ async function checks(overrides, shots, opts) {
       await at.ctx.close();
     }
     if (runs('BC-9')) {
-      const at = await open({ before: IRON, mutateEnv: hunting('rat_king', 'millrace_sewer') });
+      const at = await open({ before: IRON, mutateEnv: (e) => { hunting('rat_king', 'millrace_sewer')(e); e.pieces = FIRST_RARE(e.hunt.session_id); } });
       ok(await wait(at.page, CARD_UP), 'BC-9 no card stands');
       await at.page.mouse.move(2, 400);
-      await at.page.evaluate(() => { const r = /** @type {HTMLElement} */ (document.querySelector('.bc-rare')); r.hidden = false; r.setAttribute('data-open', ''); });
       await at.page.waitForTimeout(17000);
       const rare = await at.page.evaluate(LOOK);
       ok(rare.up && rare.left === null, 'BC-9 the card took a Rare still to equip with it: ' + JSON.stringify([rare.up, rare.left]));
@@ -195,7 +196,7 @@ const MUTANTS = [
   ['BC-8 the card of a hall says no title', CARD, 'const id = call && titleOfCall(call), step', "const id = call && call.kind === 'call' && titleOfCall(call), step"],
   ['BC-3 a hunt that ends with him has no card', REPORTS, "|| (run.reason === 'outgrown' && run.forfeit !== true)", ''],
   ['BC-3 the report opens over the card', REPORTS, 'held = !!now && now.over;', 'held = false;'],
-  ['BC-3 the card says an ended hunt goes on', CARD, "prop($('.bc-on'), 'hidden', up.last);", "prop($('.bc-on'), 'hidden', up.called);"],
+  ['BC-3 the card says an ended hunt goes on', CARD, "prop($('.bc-on'), 'hidden', up.last || rare);", "prop($('.bc-on'), 'hidden', up.called);"],
   ['BC-3 the name hangs on no banner', 'src/styles/boss-card.css', "url('../../assets/ui/iron/social/banners.png') 0 -75px", 'none 0 -75px'],
   ['BC-3 a first-steps card stands beside it', 'src/session/boss-hold.js', ' || (cs && CARDS.has(cs))', ''],
   ['BC-3 a row with no title is drawn', 'src/styles/boss-card.css', '.bc :is(.bc-title, ul,', '.bc :is(ul,'],

@@ -44,3 +44,20 @@
 @keyframes bc-gear { from { opacity: 0; transform: translateY(-12px); filter: brightness(4); } 40% { opacity: 1; transform: none; filter: brightness(3); } to { opacity: 1; filter: none; } }
 @media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .bc.is-new :is(h3, .bc-body, .bc-gear > li) { animation: none; } }
 :root[data-ui="iron"] .bc :is(.bc-title, ul, .bc-drops, p, button)[hidden] { display: none; }
+
+/* THE FIRST RARE on the Rat King's card (src/shell/windows/first-rare.js): the piece, its Trait on the same row's right, what a Trait is, the press */
+:root[data-ui="iron"] .fr { display: grid; gap: 8px; }
+:root[data-ui="iron"] .fr-piece { display: grid; grid-template-columns: 66px minmax(0, 1fr); column-gap: 12px; align-items: center; }
+:root[data-ui="iron"] .fr-piece > i { grid-row: 1 / span 3; display: grid; place-items: center; width: 66px; height: 66px; background: url('../../assets/ui/iron/kit/sock-0.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .fr-piece > i > * { width: 48px; height: 48px; image-rendering: pixelated; }
+:root[data-ui="iron"] .fr-piece > b { align-self: end; font: 700 var(--t-lead)/1.2 var(--f-label); color: var(--rar-rare); }
+:root[data-ui="iron"] .fr-piece > span { color: var(--k-label); }
+:root[data-ui="iron"] .fr-piece > em { align-self: start; font-style: normal; }
+:root[data-ui="iron"] .fr-trait > b { font: 700 var(--t-body)/1.2 var(--f-label); color: var(--k-title); }
+:root[data-ui="iron"] .fr-trait { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; align-items: baseline; }
+:root[data-ui="iron"] .fr-trait > small { font: 400 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .fr-trait > p { grid-column: 1 / -1; }
+:root[data-ui="iron"] .fr p { margin: 0; }
+:root[data-ui="iron"] .fr-what { color: var(--k-label); }
+:root[data-ui="iron"] .fr-act { display: grid; justify-items: center; gap: 6px; text-align: center; }
+:root[data-ui="iron"] .fr :is(.fr-act > p:empty, button[hidden]), :root[data-ui="iron"] .bc-rare[hidden] { display: none; }

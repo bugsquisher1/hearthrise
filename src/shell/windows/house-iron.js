@@ -137,7 +137,7 @@ function matsHtml(ctx, st, items) {
 function lackHtml(ctx, st, sc, items) {
   const short = items.filter((it) => heldOf(st, it.id).all < it.qty);
   /* a mate in town has enough of one: who, and the press that puts it in Storage, where the build takes it from */
-  const mate = holderAmong(ctx.peers ? ctx.peers() : [], st.cs, short.map((it) => ({ item: it.id, lack: it.qty - heldOf(st, it.id).all })));
+  const mate = holderAmong(ctx, st.cs, short.map((it) => ({ item: it.id, lack: it.qty - heldOf(st, it.id).all })), 'house');
   if (mate) return heldByHtml(mate, sc.pending, 'ti-acts');
   return short.length ? IK.row(t('estate.mats_needed'), short.map((it) => itemName(it.id) + ' ' + t('estate.held_of', { held: whole(heldOf(st, it.id).all), need: whole(it.qty) })).join(', '), { tone: 'loss', cls: 'ti-lack' }) : '';
 }
@@ -323,6 +323,6 @@ export function actIron(ctx, sc, action, ev, el, repaint) {
   }
   /* one line answers every press here, so a new one takes the last answer down */
   for (const s of [sc, ds, ws]) if (!s.pending) s.msg = '';
-  if (action === 'held-fetch') { fetchHeldBy(ctx, ctx.peers ? ctx.peers() : [], cs, sc, el, repaint); return true; }
+  if (action === 'held-fetch') { fetchHeldBy(ctx, cs, sc, el, repaint); return true; }
   return action.startsWith('works-') ? actWorks(ctx, action, repaint) : false;
 }

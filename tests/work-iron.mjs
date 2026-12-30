@@ -1197,7 +1197,7 @@ const MUTANTS = [
     ['WK-20 an amount the server will not price holds Start off', 'src/shell/windows/work-iron/order.js', "if (g.picked && g.amount === n && !g.order) pickAmount(", "if (false) pickAmount("],
     ['WK-2 Start sends a count of tries', 'src/shell/windows/work-iron/order.js', "startTradeOrder(ctx.account, cs, r.id, f.order.amount, f.order.work ? f.order.work.gold : 0)", "startTradeJob(ctx.account, cs, r.id, f.order.count, 0)"],
     ['WK-3 the short line names the first input', 'src/shell/windows/work-iron/order.js', "itemNameFor(lack || Object.keys(r.inputs || {})[0]", "itemNameFor(Object.keys(r.inputs || {})[0]"],
-    ['WK-16 a stack another hero holds is not offered', 'src/shell/windows/work-iron/order.js', "const holder = lack ? holderOf(", "const holder = false ? holderOf("],
+    ['WK-16 a stack another hero holds is not offered', 'src/shell/windows/work-iron/order.js', "const holder = lack ? holderAmong(", "const holder = false ? holderAmong("],
     ['WK-16 the job\'s row says only Missing Materials', 'src/shell/windows/work-iron/body.js', 'return h && !opensNow(r) ?', 'return false ?'],
     ['WK-16 the press does nothing', 'src/shell/windows/work-iron/order.js', "if (action === 'tjob-fetch') { fetchHeld(ctx, cs, sc, el, repaint); return true; }", "if (action === 'tjob-fetch') return true;"],
     ['WK-16 this hero deposits what the other holds', 'src/shell/windows/work-jobs.js', "moveStorageMany(ctx.account, from, [item], 'deposit')", "moveStorageMany(ctx.account, cs, [item], 'deposit')"],

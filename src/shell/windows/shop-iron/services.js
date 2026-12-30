@@ -137,7 +137,7 @@ function temperPan(ctx, st, sc, view, h) {
   const gains = (r.kind === 'seat' ? r.rank : r.kind === 'rank' || r.kind === 'owed' ? 1 : 0) * TEMPER_STEPS.ilPerRank;
   /* what the rank takes and gives stands with its button, where a short screen never scrolls it away from the reason the button is off; a line each,
      so an arrow or a long price is never cut (review T02) */
-  foot += IK.row(t('stall.item_level'), gains ? r.level + ' → ' + (r.level + gains) : String(r.level)) + (r.kit ? IK.row(itemName(r.kit), whole(r.held) + ' / ' + whole(r.kits), { tone: r.held < r.kits ? 'loss' : '' }) + (r.held < r.kits ? heldByHtml(holderAmong(heroesOf(ctx), h, [{ item: r.kit, lack: r.kits - r.held }]), sc.pending, 'sp-acts') || saltsFrom(r.kit) : '') : '')
+  foot += IK.row(t('stall.item_level'), gains ? r.level + ' → ' + (r.level + gains) : String(r.level)) + (r.kit ? IK.row(itemName(r.kit), whole(r.held) + ' / ' + whole(r.kits), { tone: r.held < r.kits ? 'loss' : '' }) + (r.held < r.kits ? heldByHtml(holderAmong(ctx, h, [{ item: r.kit, lack: r.kits - r.held }], 'shop'), sc.pending, 'sp-acts') || saltsFrom(r.kit) : '') : '')
     + (r.fee === null ? '' : restRow(st, r.fee));
   if (r.kind === 'full' || r.kind === 'locked') pan += IK.row(t('stall.next_rank'), r.kind === 'full' ? t('stall.max_rank') : r.nextAt ? t('stall.needs_level', { level: r.nextAt }) : '—');
   if (r.why && !(r.kind === 'rank' && r.held < r.kits)) pan += desc(r.why);
@@ -238,7 +238,7 @@ export function actServices(ctx, st, sc, view, action, el, repaint) {
     return true;
   }
   if (action === 'stam' || action === 'temper') { ask(ctx, st, sc, view, action + ':' + h.slot, repaint); return true; }
-  if (action === 'held-fetch') { fetchHeldBy(ctx, heroesOf(ctx), h, sc, el, repaint); return true; }
+  if (action === 'held-fetch') { fetchHeldBy(ctx, h, sc, el, repaint); return true; }
   if (action === 'auto') {
     const n = Number(el.getAttribute('data-n'));
     runIntent(sc, repaint, () => setTimeRule(ctx.account, h, 'hunt', n), t('work.rule_setting'), () => '', h);

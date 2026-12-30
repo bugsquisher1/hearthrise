@@ -8,7 +8,7 @@
 // THE MEASURE: the replayed chain (PGlite), every press as the client role.
 //   SV-1 ALL OR NONE: a locked, worn, stored, listed or unopened one, a Signature, another account's and a malformed list each refuse in their own word, and
 //        no Rare, gold, part, item or journal row moves.
-//   SV-2 THE PRESS: 48 at once, past the day's 40 sales: every row gone, 4 Weapon Parts a Rare weapon and 20 a Very Rare one, 1 and 5 Armor Parts for any other,
+//   SV-2 THE PRESS: 48 at once, past the day's 40 sales: every row gone, 4 Weapon Parts a Rare weapon and 8 a Very Rare one, 1 and 5 Armor Parts for any other,
 //        a jewel too; not one gp, not one item, ONE journal row, and nothing the store could be asked to give back.
 //   SV-3 ONE OR THE OTHER: the day's sales are as they were, and a Rare sold gives its gold and no part.
 //   SV-4 AGAIN: the same press again answers replayed and gives nothing.
@@ -68,7 +68,7 @@ async function theCase(boot) {
     [S, k.base, k.slot, 20 + i % 9, rarity, JSON.stringify(k.t.slice(0, rarity === 'rare' ? 1 : 2).map((x) => ({ id: x.trait_id, rank: 1 }))), k.hunt, 900 + i]);
   const kinds = [];
   for (let i = 0; i < 51; i++) { const k = i === 50 ? weapon : i === 49 ? body : i === 7 ? ring : i % 5 === 0 ? weapon : body, r = i < 49 && (i % 10 === 4 || i === 10) ? 'very_rare' : 'rare'; kinds.push([k === weapon ? 'weapon' : 'armor', r]); ids.push(await plant(i, k, r)); }
-  const sec = await section(), at = new Map(sec.pieces.map((p) => [p.id, p])), RULE = { need: 20, weapon: { have: 0, rare: 4, very_rare: 12 }, armor: { have: 0, rare: 1, very_rare: 5 } };
+  const sec = await section(), at = new Map(sec.pieces.map((p) => [p.id, p])), RULE = { need: 10, weapon: { have: 0, rare: 4, very_rare: 8 }, armor: { have: 0, rare: 1, very_rare: 5 } };
   if (canon(sec.salvage) !== canon(RULE)) throw new Error('HARNESS: the section reads ' + JSON.stringify(sec.salvage));
   const lot = ids.slice(0, 48), worth = { weapon: 0, armor: 0 };
   for (const [k, r] of kinds.slice(0, 48)) worth[k] += RULE[k][r];
@@ -126,10 +126,10 @@ async function theCase(boot) {
     const set = (m, o) => db.query('update public.salvage_counts set ' + mine + ' = $2, ' + other + ' = $3 where user_id = $1', [S, m, o]);
     const before = (await section()).pieces.find((p) => p.id === keep), fee = before.forge_fee;
     if (!Number.isSafeInteger(fee) || fee < 1) return [...problems, 'SV-6 the section shows no fee for a Rare: ' + fee];
-    await set(19, 500); was = await world(db);
+    await set(9, 500); was = await world(db);
     const under = await raise(db, keep, fee);
-    if (!under || under.error !== 'salvage_short' || under.have !== 19 || await world(db) !== was) problems.push('SV-6 at 19 of 20 ' + mine + ' it answered ' + short(under));
-    await set(23, 500); await db.query('select public.hr_purse_move($1, $2, 0)', [S, fee - await purse(db) - 1]); was = await world(db);
+    if (!under || under.error !== 'salvage_short' || under.have !== 9 || await world(db) !== was) problems.push('SV-6 at 9 of 10 ' + mine + ' it answered ' + short(under));
+    await set(13, 500); await db.query('select public.hr_purse_move($1, $2, 0)', [S, fee - await purse(db) - 1]); was = await world(db);
     const poor = await raise(db, keep, fee);
     if (!poor || poor.ok || await world(db) !== was) problems.push('SV-6 short of gold it answered ' + short(poor));
     await db.query('select public.hr_purse_move($1, 50, 0)', [S]); was = await world(db);
@@ -156,7 +156,7 @@ const MUTANTS = [
   { name: 'a Very Rare gives a Rare\'s parts', fn: SALV, find: 'then v_u.very_rare_armor', repl: 'then v_u.rare_armor', want: /^SV-2 the parts/ },
   { name: 'the Rares are kept', fn: SALV, find: 'delete from public.trait_pieces where user_id = v_uid and id = any (p_pieces);', repl: '', want: /^SV-2 salvaged/ },
   { name: 'the parts are not taken', fn: RAISE, find: 'then 0 else v_need end', repl: 'then 0 else 0 end', want: /^SV-6 it answered/ },
-  { name: 'the other kind pays', fn: RAISE, find: 'case when v_weapon then c.weapon else c.armor end into v_have', repl: 'c.weapon + c.armor into v_have', want: /^SV-6 at 19|THREW/ },
+  { name: 'the other kind pays', fn: RAISE, find: 'case when v_weapon then c.weapon else c.armor end into v_have', repl: 'c.weapon + c.armor into v_have', want: /^SV-6 at 9|THREW/ },
   { name: 'another fee is taken', fn: RAISE, find: 'if v_fee <> p_fee then', repl: 'if false then', want: /^SV-6 another price/ },
   { name: 'a client may write the counts', also: 'grant update on public.salvage_counts to authenticated', want: /^SV-7 authenticated/ },
 ];
@@ -190,7 +190,7 @@ async function main() {
   const problems = await theCase(() => bootReplay());
   await closeReplays();
   for (const p of problems) console.log('  ✗ ' + p);
-  console.log(problems.length ? 'salvage-db: ' + problems.length + ' problem(s)' : '✓ salvage-db: spare Rares go all or none for parts of their kind and no gold, and 20 of a kind and a fee buy one Rare a second Trait');
+  console.log(problems.length ? 'salvage-db: ' + problems.length + ' problem(s)' : '✓ salvage-db: spare Rares go all or none for parts of their kind and no gold, and 10 of a kind and a fee buy one Rare a second Trait');
   process.exitCode = problems.length ? 1 : 0;
 }
 if (isMain(import.meta.url)) await main();

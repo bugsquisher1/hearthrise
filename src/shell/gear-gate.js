@@ -21,9 +21,11 @@ import { expandItemSlot } from '../data/gathering.js';
 import { armourWeights } from '../core/vitals.js';
 import { skillsOf, equipmentOf } from '../session/item-sections.js';
 import { levelOf } from '../session/character-sections.js';
-import { wornPiecesOf } from '../session/piece-sections.js';
+import { wornPiecesOf, pieceById } from '../session/piece-sections.js';
 import { huntEquipOf } from '../session/hunt-equip-sections.js';
 import { REFUSAL_VERB_WORDS, REFUSAL_WORDS } from '../data/refusal-words.js';
+import { signatureGroup } from '../data/signatures.js';
+import { pieceName } from './piece-words.js';
 import { t, hasText } from '../render/player-text.js';
 import { needOf } from './item-lore.js';
 import { outHunting } from './training-words.js';
@@ -129,6 +131,16 @@ export function huntWearWhy(cs, slot, id, piece) {
   return huntSwapWords(id && r && r.error === 'hunt_take_off' ? { error: 'hunt_role' } : r);
 }
 
+/** THE SIGNATURE IN THE WAY of putting piece `p` in `slot` (3633-signature-groups.sql hr_signature_clash): one this hero wears, or has on its way in a
+    hunt, in another slot of the same group (data/signatures.js SIGNATURE_RULES.groups); null when none is, or `p` is no Signature. */
+export function signatureInWay(cs, p, slot) {
+  const group = p && p.signature ? signatureGroup(p.signature) : null;
+  if (!group) return null;
+  const on = wornPiecesOf(cs), k = slot || equipSlotFor(p.base, equipmentOf(cs) || {});
+  for (const w of huntEquipOf(cs)) on[w.slot] = w.piece ? pieceById(cs, w.piece) : null;
+  return Object.keys(on).filter((s) => s !== k && on[s] && on[s].id !== p.id && signatureGroup(on[s].signature) === group).map((s) => on[s])[0] || null;
+}
+
 /** "Equip upgrades" in a hunt: the plan (upgrade-plan.js) cut to what the hunt's rules let on, each op kept only beside the ones kept before
     it; the plan whole outside a hunt. A free Rare is an op like any other here ({ piece, base }): one hr_hunt_equip puts the plan on. */
 export function huntPlan(cs, plan) {
@@ -164,5 +176,7 @@ export function wearBlock(cs, id, slot, piece) {
   const hunt = huntWearWhy(cs, slot || null, id || null, piece);
   if (hunt) return hunt;
   const need = id ? gearNeed(cs, id) : null;
-  return need && need.short ? need.text + '.' : '';
+  if (need && need.short) return need.text + '.';
+  const by = signatureInWay(cs, piece ? pieceById(cs, piece) : null, slot);
+  return by ? t('item.sig_full', { item: pieceName(by) }) : '';
 }

@@ -15,19 +15,18 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random. Draws nothing.
 // ============================================================
 
-import { SIGNATURES } from '../../data/signatures.js';
+import { signatureWith } from '../../data/signatures.js';
 import { isHero, isAlly } from './sides.js';
 import { breakOff, PHASE } from './pull-cycle.js';
 import { dangerOn } from './danger.js';
 
 const NONE = Object.freeze([]);
-const own = (o, k) => !!o && typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 const readyAt = (o, k) => (o && typeof o === 'object' && Number.isInteger(o[k]) ? o[k] : 0);
 
 /** The heroes of instance `inst` wearing a Signature with a `save`, in id order, read once an instance (a boundary writes `signature`). */
 export function saversOf(inst) {
   if (inst.sigSavers) return inst.sigSavers;
-  const out = inst.world.units.filter((u) => isHero(u) && own(SIGNATURES, u.signature) && !!SIGNATURES[u.signature].save).sort((a, b) => a.id - b.id);
+  const out = inst.world.units.filter((u) => isHero(u) && !!signatureWith(u, 'save')).sort((a, b) => a.id - b.id);
   inst.sigSavers = out.length ? out : NONE;
   return inst.sigSavers;
 }
@@ -41,7 +40,7 @@ export function saveFall(inst, sc, t, r) {
   if (!isHero(t) || !r || !r.killed) return null;
   for (const w of saversOf(inst)) {
     if (w.alive !== true || (w !== t && !isAlly(w, t))) continue;
-    const s = SIGNATURES[w.signature], key = '~r:' + s.id;
+    const s = signatureWith(w, 'save'), key = '~r:' + s.id;
     if (readyAt(w.cds, key) > sc.atMs) continue;
     t.hp = 1;
     r.dmg = Math.max(0, r.dmg - 1);

@@ -11,18 +11,17 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random. Draws nothing.
 // ============================================================
 
-import { SIGNATURES } from '../../data/signatures.js';
+import { signatureWith } from '../../data/signatures.js';
 import { shells } from '../../data/abilities.js';
 import { ITEMS } from '../../data/items.js';
 
 const own = (o, k) => !!o && typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
-const sigOf = (u) => (u && own(SIGNATURES, u.signature) ? SIGNATURES[u.signature] : null);
 /* the rune family of move `row` (its Chalked rune's, src/data/items.js), or null */
 const familyOf = (row) => (row && typeof row.rune === 'string' && own(ITEMS, row.rune) ? ITEMS[row.rune].family || null : null);
 
 /** THE STANDING RAISE hero `u`'s worn Signature lands on its cast of `row`, permille (0 with none: the header). Pure. */
 export function castRaiseOf(u, row) {
-  const s = sigOf(u), r = s && s.raise;
+  const s = signatureWith(u, 'raise'), r = s && s.raise;
   if (!r || familyOf(row) !== r.family || (r.of === 'shell' && !shells(row))) return 0;
   return r.pm;
 }

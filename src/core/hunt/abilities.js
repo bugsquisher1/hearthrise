@@ -69,7 +69,7 @@ import { ammoPerShot } from '../ammo.js';
 import { thriftPm, thriftOn } from '../imbue.js';
 import { noteMove, noteThrift } from './imbue-tally.js';
 import { ITEMS } from '../../data/items.js';
-import { SIGNATURES } from '../../data/signatures.js';
+import { signatureWith } from '../../data/signatures.js';
 import { castCostOf } from './signature-costs.js';
 import { castRaiseOf } from './signature-casts.js';
 import { auraPm } from './signature-auras.js';
@@ -941,10 +941,10 @@ const THRIFT_KEY = '~n:thrift';
    signatures-batch-5, #25 The Cold Candle's Frost Lance, so only that move's casts are counted). The count is the cast's place in its run
    of `every` */
 function runeSaveOf(u, pick) {
-  const s = Object.prototype.hasOwnProperty.call(SIGNATURES, u.signature) ? SIGNATURES[u.signature] : null;
+  const s = signatureWith(u, 'saves', (x) => !!x.saves.family);
   const rune = pick && pick.row && pick.row.rune ? ITEMS[pick.row.rune] : null;
   /* (a rune spell's first line is its rune, own or bought: suppliesFor) */
-  if (!s || !s.saves || !rune || rune.family !== s.saves.family || !pick.lines.length || (s.saves.of && !isMove(pick.row.id, s.saves.of))) return null;
+  if (!s || !rune || rune.family !== s.saves.family || !pick.lines.length || (s.saves.of && !isMove(pick.row.id, s.saves.of))) return null;
   const key = '~n:' + s.id, count = (readyAt(u.cds, key) + 1) % s.saves.every;
   return { key, count, drop: count === 0 };
 }

@@ -464,7 +464,7 @@ export function memberSide(mi, ctx) {
         /* THE IMBUEMENTS IT WEARS (src/core/imbue.js wornImbuesOf; hunt-spawn.js heroSetup): DARK, only on a hero handed them */
         ...(Array.isArray(h.wornImbues) && h.wornImbues.length ? { wornImbues: h.wornImbues } : {}),
         /* THE SIGNATURE IT PLAYS (src/core/hunt/signature-rules.js; hunt-spawn.js heroSetup): DARK, only on a hero handed one */
-        ...(typeof h.wornSignature === 'string' && h.wornSignature ? { wornSignature: h.wornSignature } : {}),
+        ...(h.wornSignature && (typeof h.wornSignature === 'string' || Array.isArray(h.wornSignature)) ? { wornSignature: h.wornSignature } : {}),
         actionSet: h.actionSet || 'hunt', range: h.range || 1, ammo: equipment.ammo || null,
         /* THE WEAPON THAT SHOOTS (hunt-roles.js shotArmOf): a crossbow fires bolts alone, a bow arrows alone; null shoots nothing */
         arm: shotArmOf(items && equipment.weapon ? items[equipment.weapon] : null) },

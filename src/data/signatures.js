@@ -474,12 +474,33 @@ export const SIGNATURES = Object.freeze({
     gathers: { of: 'fireball', r: 4, holdMs: 200, clockMs: 30000 }, reacts: [] }),
 });
 
-/* THE RULES (15 "Proposed rules"): one Signature a hero plays (the first equipped); `live` the data's twin of the server's `signatures`
-   switch (1158-arm-signatures.sql), on for v0.3.0 */
+/* THE RULES. ONE A GROUP OF EQUIPMENT SLOTS (Tyler, 2026-12-30, from a player's idea; it was one a hero): the weapon and off-hand, the jewelry with
+   the cape and belt, and the armor each hold one Signature that works, and a second one of a group can't be equipped (the server's own copy:
+   hr_signature_group). A hero who wore two of a group before the rule keeps both on: the first put on works. `live` is the data's twin of the
+   server's `signatures` switch (1158-arm-signatures.sql), on since v0.3.0 */
 export const SIGNATURE_RULES = Object.freeze({
-  perHero: 1,
+  groups: Object.freeze({
+    weapons: Object.freeze(['weapon', 'shield']),
+    accessories: Object.freeze(['cape', 'belt', 'ring', 'necklace', 'earrings']),
+    armor: Object.freeze(['helmet', 'body', 'gloves', 'pants', 'boots']),
+  }),
   live: true,
 });
+/** The group Signature `id` fills, or null for no Signature. */
+export const signatureGroup = (id) => (Object.prototype.hasOwnProperty.call(SIGNATURES, id) ? Object.keys(SIGNATURE_RULES.groups).find((g) => SIGNATURE_RULES.groups[g].includes(SIGNATURES[id].slot)) || null : null);
+
+const NO_ROWS = Object.freeze([]), LISTS = new Map();
+/** THE SIGNATURES UNIT `u` PLAYS, as rows: `signature` its first (signature-rules.js syncSignature), `signatures` every id while there are more.
+    One frozen list a set, kept: every cast and blow asks. */
+export function signaturesOf(u) {
+  if (!u || typeof u.signature !== 'string') return NO_ROWS;
+  const key = u.signatures ? u.signatures.join() : u.signature;
+  let rows = LISTS.get(key);
+  if (!rows) LISTS.set(key, (rows = Object.freeze(key.split(',').filter((id) => Object.prototype.hasOwnProperty.call(SIGNATURES, id)).map((id) => SIGNATURES[id]))));
+  return rows;
+}
+/** The first of them with rule `field` (that `ok` takes), or null. */
+export const signatureWith = (u, field, ok) => signaturesOf(u).find((s) => !!s[field] && (!ok || ok(s))) || null;
 
 /* ── THE DROP (lane/cloud-signatures-drop, 2026-12-05; 20-v030-the-roads.md 1.3, the designer's rules in 1.3a) ───────────────────────────
    The Signatures v0.3.0 ships, by home. A row is { ground, base }: the ground (a hunt id: an open scale ground, or Krell's Hall) on which its

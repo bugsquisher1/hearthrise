@@ -233,7 +233,7 @@ const mutants = [
   { name: 'the swing hits at a fixed strength', case: 'swing-follows', edits: [[AB, ' * share) / 1000 / 1000)', ' * 600) / 1000 / 1000)']] },
   { name: 'the swing spends a raised next cast', case: 'swing-follows', edits: [[AB, '(pick.extra ? 0 : spendCastPm(u, row.id, sc))', 'spendCastPm(u, row.id, sc)']] },
   { name: 'a move not unlocked yet is sent', case: 'swing-follows', edits: [[AB, 'const open = (r) => !!r && !(r.unlock && h.skills && skillLevel(h, r) < r.unlock);', 'const open = (r) => !!r;']] },
-  { name: 'every move sends the swing', case: 'swing-follows', edits: [[SM, 'if (f && isMove(row.id, f.of))', 'if (f)']] },
+  { name: 'every move sends the swing', case: 'swing-follows', edits: [[SM, "(x) => isMove(row.id, x.follows.of)", '() => true']] },
   { name: 'the free swing cuts Reap\'s cooldown', case: 'swing-follows', edits: [[AB, 'row: plainOf(row)', 'row']] },
   { name: 'a pull is forgotten after six seconds', case: 'sower-readies', edits: [['src/core/hunt/status.js', 'keptFor(by, row.id, lastsFor(by, row, row.durationMs))', 'lastsFor(by, row, row.durationMs)']] },
   { name: 'anybody\'s pull readies Reap', case: 'sower-readies', edits: [[RQ, 'st.src === u.id && ', '']] },

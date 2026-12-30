@@ -46,7 +46,7 @@ import { JEWEL_PIECES, JEWEL_PERKS, perksFor } from '../data/jewelry.js';
 import { t } from '../render/player-text.js';
 import { standingOf } from './item-standing.js';
 import { weightWords } from './iron-stats.js';
-import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
+import { SIGNATURES, SIGNATURE_DROPS, signatureGroup } from '../data/signatures.js';
 import { ABILITIES, DISCIPLINES, heals, isMove, moveOf, rivalsOf } from '../data/abilities.js';
 import { STATUSES } from '../data/statuses.js';
 import { wornRoleKey, disciplineOf, roleWeaponOf, SHIELD_ARM } from '../data/hunt-roles.js';
@@ -136,7 +136,7 @@ export function kindWords(id, piece) {
   return typeWord(it.type, 'item.type_item');
 }
 
-const signatureIdOf = (id, piece) => (Object.hasOwn(SIGNATURES, id) ? id : piece && typeof piece.signature === 'string' && Object.hasOwn(SIGNATURES, piece.signature) ? piece.signature : null);
+export const signatureIdOf = (id, piece) => (Object.hasOwn(SIGNATURES, id) ? id : piece && typeof piece.signature === 'string' && Object.hasOwn(SIGNATURES, piece.signature) ? piece.signature : null);
 /* the abilities weapon type `d` can play */
 const playedBy = (d) => Object.values(ABILITIES).filter((a) => a.active !== false && a.disciplines.includes(d));
 
@@ -178,6 +178,9 @@ function needOfRule(s) {
   const first = (x) => familyOf(x) === family && RUNE_KINDS[kind](x);
   return { any: next ? [first, (x) => !!x.rune && x.element === next] : [first], words: t('item.sig_rune_' + (next ? 'then_' : kind + '_') + family) };
 }
+
+/** How many of Signature `sid`'s group a hero may wear, and the group's slots (SIGNATURE_RULES.groups); '' for none. */
+export const signatureLimit = (sid) => { const g = signatureGroup(sid); return g ? t('item.sig_one_' + g) : ''; };
 
 /**
  * WHAT A SIGNATURE'S RULE NEEDS (2026-12-23, counted over 2,600 test hunts: 23 of 52 rules start from an ability, and a hero without it on the

@@ -25,13 +25,11 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random. Draws nothing.
 // ============================================================
 
-import { SIGNATURES } from '../../data/signatures.js';
+import { signaturesOf, signatureWith } from '../../data/signatures.js';
 import { heals } from '../../data/abilities.js';
 
-const own = (o, k) => !!o && typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 const int = (v) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? n : 0; };
 const readyAt = (o, k) => (o && typeof o === 'object' && Number.isInteger(o[k]) ? o[k] : 0);
-const sigOf = (u) => (u && own(SIGNATURES, u.signature) ? SIGNATURES[u.signature] : null);
 
 /* is `row` of the kind a `costs` reads (the header) */
 const ofKind = (of, row) => !!row && (of === 'spell' ? typeof row.rune === 'string' && !!row.rune : of === 'heal' ? heals(row) : false);
@@ -42,9 +40,18 @@ const ofKind = (of, row) => !!row && (of === 'spell' ? typeof row.rune === 'stri
  * Pure: reads the hero's mana, health and cooldowns, writes nothing.
  */
 export function castCostOf(u, row, mana, atMs) {
-  const s = sigOf(u);
-  const c = s && s.costs;
-  if (!c || !(mana > 0) || !ofKind(c.of, row)) return null;
+  /* (two that pay, one of the jewelry and one of the armor: each keeps its own count and clock, and the cheaper pays: the least mana, then the least health) */
+  let out = null;
+  for (const s of signaturesOf(u)) {
+    const c = s.costs ? costBy(s, u, row, mana, atMs) : null;
+    if (c) out = !out ? c : { ...(c.mana < out.mana || (c.mana === out.mana && c.hp < out.hp) ? c : out), writes: { ...out.writes, ...c.writes } };
+  }
+  return out;
+}
+
+function costBy(s, u, row, mana, atMs) {
+  const c = s.costs;
+  if (!(mana > 0) || !ofKind(c.of, row)) return null;
   const writes = {};
   let paysOther = true;
   if (c.every) {
@@ -69,8 +76,8 @@ export function castCostOf(u, row, mana, atMs) {
 
 /** The saved shot hero `u`'s worn Signature keeps ({ id, every }), or null (none, or a Signature that saves no arrow). */
 export function shotSaveOf(u) {
-  const s = sigOf(u);
-  return s && s.saves && s.saves.ammo === true ? { id: s.id, every: s.saves.every } : null;
+  const s = signatureWith(u, 'saves', (x) => x.saves.ammo === true);
+  return s ? { id: s.id, every: s.saves.every } : null;
 }
 
 /** Does hero `u` hold a saved shot's credit now (its count at `every`): its next arrow is taken from nowhere. */

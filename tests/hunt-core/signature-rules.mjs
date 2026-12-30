@@ -160,6 +160,7 @@ async function load(root) {
   M.RF = await imp('src/data/runes.js');
   M.SA = await imp('src/core/hunt/signature-auras.js');
   M.SCO = await imp('src/core/hunt/signature-costs.js');
+  M.SCO = await imp('src/core/hunt/signature-costs.js');
   M.FS = await imp('src/core/hunt/fall-save.js');
   /* (batch 5: a Signature's raise, a monster's wind-up, the settle's reward credit) */
   M.SCA = await imp('src/core/hunt/signature-casts.js');
@@ -188,8 +189,8 @@ const cases = {
   'worn-signature': (M) => {
     const S = M.SR;
     if (S.wornSignatureOf('nope') !== null || S.wornSignatureOf(null) !== null || S.wornSignatureOf([]) !== null) return 'an unknown id or none played a Signature';
-    if (S.wornSignatureOf(['nope', 'cairn_belt', 'the_wood_book']) !== 'cairn_belt') return 'a list did not play its first known Signature';
-    const set = M.SPAWN.heroSetup({ weaponType: 'shield', wornSignature: ['cairn_belt', 'brewers_apron'] });
+    if (S.wornSignatureOf(['nope', 'cairn_belt', 'drowned_signet']) !== 'cairn_belt') return 'a list did not play its first known Signature';
+    const set = M.SPAWN.heroSetup({ weaponType: 'shield', wornSignature: ['cairn_belt', 'lurchers_collar'] });
     if (!set || set.wornSignature !== 'cairn_belt') return 'heroSetup carries ' + JSON.stringify(set && set.wornSignature);
     if ('wornSignature' in M.SPAWN.heroSetup({ weaponType: 'shield' })) return 'heroSetup wrote a Signature for a hero with none';
     /* after a row another writer laid: it stays, the Signature's join named by it, at full size (never ramped) */
@@ -207,6 +208,28 @@ const cases = {
     wear(M, bare, 'cairn_belt'); wear(M, bare, null);
     if (bare.reacts !== undefined) return 'a hero with no reactions kept an empty list';
     return null;
+  },
+  /* ONE A GROUP OF SLOTS (SIGNATURE_RULES.groups; Tyler 2026-12-30): the first of each group plays, every rule of each is read, and one party Signature on
+     two heroes counts once */
+  groups: (M) => {
+    const S = M.SR, ids = (x) => JSON.stringify(S.wornSignatureOf(x));
+    if (ids(['cairn_belt', 'the_wood_book', 'drowned_signet', 'brewers_apron', 'pyre_priests_hood']) !== '["cairn_belt","the_wood_book","brewers_apron"]') return 'a hero with five on plays ' + ids(['cairn_belt', 'the_wood_book', 'drowned_signet', 'brewers_apron', 'pyre_priests_hood']);
+    const set = M.SPAWN.heroSetup({ weaponType: 'shield', wornSignature: ['cairn_belt', 'gatekeepers_plate'] });
+    if (JSON.stringify(set && set.wornSignature) !== '["cairn_belt","gatekeepers_plate"]') return 'heroSetup carries ' + JSON.stringify(set && set.wornSignature);
+    const u = H(M, 1, 12, 3, 'tank'), mate = H(M, 2, 13, 3, 'tank');
+    wear(M, u, set.wornSignature); wear(M, u, set.wornSignature); wear(M, mate, 'gatekeepers_plate');
+    if ((u.reacts || []).filter((r) => r.sig).map((r) => r.id).join() !== M.SG.SIGNATURES.cairn_belt.reacts.concat(M.SG.SIGNATURES.gatekeepers_plate.reacts).map(() => 'cairn_belt').join()) return 'the rows read ' + JSON.stringify(u.reacts);
+    const inst = fight(M, [u, mate, E(M, 10, 0, 14, 3, 1)]), cut = M.SG.SIGNATURES.gatekeepers_plate.aura.takenPm, pm = () => M.SA.auraPm(inst, u, 'takenPm');
+    if (pm() !== cut) return 'the same aura on two heroes moves ' + pm() + ', one moves ' + cut;
+    wear(M, mate, null);
+    if (pm() !== cut) return 'the second Signature\'s aura moves ' + pm();
+    /* two that pay a spell's mana: the fourth cast is free (the ring), the others are paid in health (the hood); the ring's count goes on */
+    const w = H(M, 3, 12, 5, 'mage', { hp: 900, maxHp: 1000, mana: 500, maxMana: 500 }), spell = Object.values(M.AD.ABILITIES).find((r) => typeof r.rune === 'string' && r.rune), paid = [];
+    wear(M, w, ['pyre_priests_hood', 'ledger_ring']);
+    for (let i = 0; i < 4; i++) { const c = M.SCO.castCostOf(w, spell, 20, 1000); paid.push(c && [c.mana, c.hp].join('/')); w.cds = Object.assign({}, w.cds || {}, c && c.writes); }
+    if (paid.join() !== '0/20,0/20,0/20,0/0') return 'four casts under the hood and the ring paid (mana/health) ' + paid.join();
+    wear(M, w, 'ledger_ring');
+    return w.signatures === undefined && w.signature === 'ledger_ring' ? null : 'one Signature left reads ' + JSON.stringify([w.signature, w.signatures]);
   },
   rows: (M) => {
     /* (a name written for a move answers to each weapon's own that took over from it: condition-metrics.js MOVE_IDS) */
@@ -294,7 +317,7 @@ const cases = {
       if (!M.DG.DANGER_GROUNDS[s.best.ground]) return id + ': sized on ' + s.best.ground + ', off the Danger scale';
       if (typeof s.tip !== 'string' || /[;—]/.test(s.tip)) return id + ': its tip';
     }
-    if (M.SG.SIGNATURE_RULES.perHero !== 1) return 'more than one Signature a hero';
+    for (const [id, s] of Object.entries(M.SG.SIGNATURES)) if (Object.values(M.SG.SIGNATURE_RULES.groups).filter((l) => l.includes(s.slot)).length !== 1) return id + ': its slot ' + s.slot + ' is not in one group';
     if (M.RC.reactProblems({ kind: 'react', id: 'x', on: 'hp_below', do: 'shield', pm: 250 }).length === 0) return 'CONTROL: a line-less hp_below passed the check';
     /* (batch 4) a pair names its partner both ways */
     for (const [id, s] of Object.entries(M.SG.SIGNATURES)) if (s.aura && s.aura.with && !(M.SG.SIGNATURES[s.aura.with].aura && M.SG.SIGNATURES[s.aura.with].aura.with === id)) return id + ': its partner ' + s.aura.with + ' does not name it';
@@ -1945,7 +1968,7 @@ const cases = {
     for (const [rel, text] of files) if (!allowed.has(rel) && /\bwornSignature\b/.test(strip(text))) return rel + ' names wornSignature: it hands a hero a Signature the server\'s read did not';
     /* the settle hands only the read's own field, never a value of its own making */
     const settle = files.find(([rel]) => rel === 'supabase/functions/hr-accrue/hunt-settle.js');
-    if (settle && /\bwornSignature\b/.test(strip(settle[1])) && !/_wornSignature: typeof m\.worn_signature === 'string' && m\.worn_signature \? m\.worn_signature : null,/.test(settle[1])) return 'hunt-settle.js hands a Signature that is not the server read\'s worn_signature';
+    if (settle && /\bwornSignature\b/.test(strip(settle[1])) && !/_wornSignature: \(typeof m\.worn_signature === 'string' \|\| Array\.isArray\(m\.worn_signature\)\) && m\.worn_signature\.length \? m\.worn_signature : null,/.test(settle[1])) return 'hunt-settle.js hands a Signature that is not the server read\'s worn_signature';
     const u = H(M, 1, 12, 3, 'tank');
     M.SR.syncSignature(u, {});
     if (u.signature !== undefined || u.reacts !== undefined) return 'a hero with no Signature got a field';
@@ -2091,11 +2114,16 @@ const SCA = 'src/core/hunt/signature-casts.js';
 const MSP = 'src/core/hunt/monster-spells.js';
 const REW = 'src/core/hunt-rewards.js';
 const mutants = [
-  { name: 'a list plays its last Signature', case: 'worn-signature', edits: [[SR, '.filter((id) => own(SIGNATURES, id)).slice(0, SIGNATURE_RULES.perHero);', '.filter((id) => own(SIGNATURES, id)).reverse();']] },
-  { name: 'no Signature plays at all', case: 'worn-signature', edits: [['src/data/signatures.js', '  perHero: 1,', '  perHero: 0,']] },
+  { name: 'a list plays its last Signature', case: 'worn-signature', edits: [[SR, 'for (const id of Array.isArray(x) ? x : [x]) {', 'for (const id of Array.isArray(x) ? [...x].reverse() : [x]) {']] },
+  { name: 'no Signature plays at all', case: 'worn-signature', edits: [[SR, 'if (g && !full.has(g))', 'if (false)']] },
+  { name: 'a second one of a group plays', case: 'groups', edits: [[SR, 'if (g && !full.has(g))', 'if (g)']] },
+  { name: 'only the first of a hero plays', case: 'groups', edits: [[SR, '  if (ids.length < 2) return', '  if (true) return']] },
+  { name: 'only the first one\'s cost is read', case: 'groups', edits: [['src/core/hunt/signature-costs.js', '  for (const s of signaturesOf(u)) {', '  for (const s of signaturesOf(u).slice(0, 1)) {']] },
+  { name: 'only the first one\'s aura is read', case: 'groups', edits: [[SA, '    for (const s of signaturesOf(w)) {', '    for (const s of signaturesOf(w).slice(0, 1)) {']] },
+  { name: 'two of one party Signature add up', case: 'groups', edits: [[SA, 'if (out && out.some((e) => e.id === s.id)) continue;', '']] },
   { name: 'heroSetup drops the Signature', case: 'worn-signature', edits: [['src/core/hunt-spawn.js', '    ...(sg ? { wornSignature: sg } : {}),\n', '']] },
   { name: 'a boundary adds the rows again', case: 'worn-signature', edits: [[SR, '.filter((r) => r.sig !== true)', '.filter(() => true)']] },
-  { name: 'the Roads\' rows go with the Signature', case: 'worn-signature', edits: [[SR, '    const reacts = rest && rest.length ? rest.concat(signatureReacts(id)) : signatureReacts(id);', '    const reacts = signatureReacts(id);']] },
+  { name: 'the Roads\' rows go with the Signature', case: 'worn-signature', edits: [[SR, 'reacts = rest && rest.length ? rest.concat(mine) : mine;', 'reacts = mine;']] },
   { name: 'a line-less hp_below passes the check', case: 'rows', edits: [['tests/hunt-core/fixtures/react-check.mjs', "  if (e.on === 'hp_below' && e.belowPm === undefined) out.push('hp_below names its line (belowPm)');\n", '']] },
   { name: 'the line is read when the queue drains, not as the blow lands', case: 'low-health-shield', edits: [[RQ, ' && holdsNow(u, row, ctx, inst.atMs) && holdsToo(inst, u, row, ctx)) (inst.reactQ', ' && holdsToo(inst, u, row, ctx)) (inst.reactQ']] },
   { name: 'the hero\'s own health is never queued', case: 'low-health-shield', edits: [[DM, "  if (target.alive) queueOn(inst, target, 'hp_below', { t: target });\n", '']] },
@@ -2235,7 +2263,7 @@ const mutants = [
   /* (the Rein at the 15% whose own half read 19.0 pace steps, over the band) */
   { name: 'the Rein at 15%', case: 'pair-heal-guard', edits: [[SG, "aura: { takenPm: -50, with: 'convoy_bell', belowPm: 500 }", "aura: { takenPm: -150, with: 'convoy_bell', belowPm: 500 }"]] },
   { name: 'with is never read', case: 'pair-heal-guard', edits: [[SA, '    if (a.with !== undefined && !partnerIn(inst, w, a.with)) continue;\n', '']] },
-  { name: 'the Bell lifts its heals on every ally', case: 'pair-heal-guard', edits: [[SA, "a.to === 'with' ? unit !== w && unit.signature === a.with :", "a.to === 'with' ? unit !== w :"]] },
+  { name: 'the Bell lifts its heals on every ally', case: 'pair-heal-guard', edits: [[SA, "a.to === 'with' ? unit !== w && wears(unit, a.with) :", "a.to === 'with' ? unit !== w :"]] },
   { name: 'the pair\'s line is never read', case: 'pair-heal-guard', edits: [[SA, '    if (a.belowPm !== undefined && !(int(unit.hp) * 1000 < a.belowPm * int(unit.maxHp))) continue;\n', '']] },
   { name: 'a heal reads no aura', case: 'pair-heal-guard', edits: [[HRL, '  if (lift) n = Math.floor((n * (1000 + lift)) / 1000);\n', '']] },
   { name: 'a save never happens', case: 'fall-save', edits: [[DM, '  const saved = r.killed && isHero(target) && saversOf(inst).length ? saveFall(inst, sc, target, r) : null;', '  const saved = null;']] },
@@ -2282,12 +2310,12 @@ const mutants = [
   { name: 'the Apron heals again at half', case: 'circle-again', edits: [[SG, "of: 'circle_of_renewal', do: 'heal', to: 'again', pm: 1000 }", "of: 'circle_of_renewal', do: 'heal', to: 'again', pm: 500 }"]] },
   { name: 'the Apron stops hearing Purifying Spring', case: 'circle-again', edits: [[SG, ", { on: 'cast', of: 'clear_spring', do: 'heal', to: 'again', pm: 1000 }", '']] },
   { name: 'the settle never syncs the Signature', case: 'real-settle', edits: [['src/core/combat-sim.js', '  syncSignature(u, m.hero);', '  void syncSignature;']] },
-  { name: 'the member drops the Signature', case: 'real-settle', edits: [['src/core/member.js', "        ...(typeof h.wornSignature === 'string' && h.wornSignature ? { wornSignature: h.wornSignature } : {}),\n", '']] },
+  { name: 'the member drops the Signature', case: 'real-settle', edits: [['src/core/member.js', "        ...(h.wornSignature && (typeof h.wornSignature === 'string' || Array.isArray(h.wornSignature)) ? { wornSignature: h.wornSignature } : {}),\n", '']] },
   { name: 'Signatures switched back off', case: 'live', edits: [['src/data/signatures.js', '  live: true,', '  live: false,']] },
   { name: 'the settle hands a hero its Signature', case: 'live', edits: [['src/core/combat-sim.js', '  syncSignature(u, m.hero);', '  syncSignature(u, { wornSignature: m.hero.wornSignature });']] },
   /* (lane/t1-traits-drop) the scan still bites past the settle's projection, and the projection hands the read's own field */
   { name: 'another server file hands a Signature', case: 'live', edits: [['supabase/functions/hr-accrue/accrue-hunt.js', 'export function accrueHunt(inp) {', 'export const wornSignature = null;\nexport function accrueHunt(inp) {']] },
-  { name: 'the settle hands a Signature of its own making', case: 'live', edits: [['supabase/functions/hr-accrue/hunt-settle.js', "_wornSignature: typeof m.worn_signature === 'string' && m.worn_signature ? m.worn_signature : null,", "_wornSignature: 'cairn_belt',"]] },
+  { name: 'the settle hands a Signature of its own making', case: 'live', edits: [['supabase/functions/hr-accrue/hunt-settle.js', "_wornSignature: (typeof m.worn_signature === 'string' || Array.isArray(m.worn_signature)) && m.worn_signature.length ? m.worn_signature : null,", "_wornSignature: 'cairn_belt',"]] },
   /* BATCH 6 (the designer, 2026-12-15) */
   { name: 'the Strop echoes every hit', case: 'strop-echo', edits: [[SG, "{ on: 'hit', of: 'precision_shot', do: 'echo', pm: 700, ms: 500 }", "{ on: 'hit', do: 'echo', pm: 700, ms: 500 }"]] },
   { name: 'the Strop echoes 100%', case: 'strop-echo', edits: [[SG, "{ on: 'hit', of: 'precision_shot', do: 'echo', pm: 700, ms: 500 }", "{ on: 'hit', of: 'precision_shot', do: 'echo', pm: 1000, ms: 500 }"]] },

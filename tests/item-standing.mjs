@@ -156,12 +156,12 @@ async function pure(base) {
     if (uses.includes(TX.ITEM_TEXT.keep_only) || !uses.some((u) => /^Worn in the /.test(u))) out.push('IS-2 the Signature ' + id + ' is used for ' + JSON.stringify(uses));
   }
   /* (lane/cloud-signatures-drop) a found Signature piece's card is named for its Signature, not its base (the found line names it so),
-     and every Signature's card says one plays a hero, the first equipped; a Rare and a plain piece say neither */
+     and every Signature's card says its group's limit (SIGNATURE_RULES.groups); a Rare and a plain piece say neither */
   {
     const belt = TIP.tipHtml('mithril_belt', { piece: { base: 'mithril_belt', slot: 'belt', rarity: 'signature', signature: 'cairn_belt', traits: [] } });
     if (!belt.includes('>' + SG.SIGNATURES.cairn_belt.name + '</b>')) out.push('IS-2 a Signature piece\'s card is named ' + JSON.stringify((belt.match(/hw-tip-name[^>]*>([^<]*)</) || [])[1]));
-    const one = '<small>' + TX.ITEM_TEXT.sig_limit + '</small>' + TX.ITEM_TEXT.sig_one;
-    for (const [what, tip] of [['the Signature piece', belt], ...sigIds.map((id) => ['the Signature ' + id, TIP.tipHtml(id, {})])]) if (!tip.includes(one)) out.push('IS-2 ' + what + '\'s card never says one plays a hero');
+    const row = (id) => '<small>' + TX.ITEM_TEXT.sig_limit + '</small>' + TX.ITEM_TEXT['sig_one_' + SG.signatureGroup(id)], one = '<small>' + TX.ITEM_TEXT.sig_limit + '</small>';
+    for (const [what, tip, id] of [['the Signature piece', belt, 'cairn_belt'], ...sigIds.map((id) => ['the Signature ' + id, TIP.tipHtml(id, {}), id])]) if (!tip.includes(row(id))) out.push('IS-2 ' + what + '\'s card never says its limit');
     if ([TIP.tipHtml('iron_sword', { piece: RARE }), TIP.tipHtml('steel_sword', {})].some((tip) => tip.includes(one))) out.push('IS-2 a Rare or a plain piece says one Signature plays a hero');
   }
   /* IS-6 THE REQUIRES ROW: every Signature on every weapon type, out of one table of what plays its rule. */

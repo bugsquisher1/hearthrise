@@ -433,6 +433,25 @@ async function pure(base) {
     out.push('PC-10c three copies and two others stack as ' + JSON.stringify([st3.list.map((p) => p.id), [...st3.n]]));
   }
 
+  /* PC-16 A SECOND SIGNATURE OF A GROUP OF SLOTS (3633-signature-groups.sql, Tyler 2026-12-30): Equip is off and names the one in the way, in town, in a
+     hunt and in Item Details; one of a free group, one over its own slot and a Rare are not held; the server's refusal reads the same */
+  {
+    const GG = await u('src/shell/gear-gate.js'), IF = await u('src/shell/windows/inventory/item-facts.js'), IW = await u('src/shell/intent-words.js'), RF = await u('src/session/refusal.js');
+    const sg = (id, base, slot, signature, worn = null) => ({ id, base, slot, rarity: signature ? 'signature' : 'rare', signature, traits: [], il: 5, sell: 10, worn: worn && { slot: 0, equip_slot: worn, active: true } });
+    const list = [sg(A, 'bronze_helm', 'helmet', 'pyre_priests_hood', 'helmet'), sg(B, 'bronze_boots', 'boots', 'slake_waders'), sg(C, 'bronze_helm', 'helmet', 'gatekeepers_plate'), sg(D, 'copper_ring', 'ring', 'drowned_signet'), sg(E, 'bronze_boots', 'boots', null)];
+    const cs = (o = {}) => csOf({ equipment: { helmet: 'bronze_helm' }, skills: {}, level: { xp: 1e8, level: 60, into: 0, need: 1 }, pieces: { pieces: list, sell_left: 1 }, ...o });
+    const at = (c) => [[B, 'bronze_boots', 'boots'], [C, 'bronze_helm', 'helmet'], [D, 'copper_ring', 'ring1'], [E, 'bronze_boots', 'boots']].map(([id, base, slot]) => GG.wearBlock(c, base, slot, id));
+    const want = "Unequip Pyre Priest's Hood first. These slots share one Signature.", town = at(cs());
+    if (town.join('|') !== want + '|||') out.push('PC-16 in town the four presses read ' + JSON.stringify(town));
+    const row = { hero: { cs: cs() }, slot: 'boots' }, p = PS.pieceById(cs(), B), hold = IF.huntHold(row, 'bronze_boots', p);
+    if (!hold || hold.town || hold.why !== "Signature Limit (Pyre Priest's Hood)") out.push('PC-16 Item Details says ' + JSON.stringify(hold));
+    const free = list.map((x) => (x.id === A ? { ...x, worn: null, escrow: 'hunt_equip' } : x));
+    const way = cs({ equipment: {}, pieces: { pieces: free, sell_left: 1 }, hunt_equip: { pending: [{ equip_slot: 'helmet', item: 'bronze_helm', piece: A, lands_at_ms: NOW + 9000 }] } });
+    if (GG.wearBlock(way, 'bronze_boots', 'boots', B) !== want) out.push('PC-16 beside one on its way: ' + JSON.stringify(GG.wearBlock(way, 'bronze_boots', 'boots', B)) + JSON.stringify(way.read('hunt_equip')));
+    const said = IW.refusalText(RF.refusalOf({ ok: true, body: { ok: false, error: 'signature_group', equip_slot: 'boots', group: 'armor', by: { piece: A, signature: 'pyre_priests_hood', equip_slot: 'helmet' } } }));
+    if (said !== want) out.push('PC-16 the server\'s refusal reads ' + JSON.stringify(said));
+  }
+
   /* PC-11 A WORN TOWER WEAPON SAYS ITS STEP (lane/tower-trait-reads): the doll's slot (patchDoll) reads "Weapon: <name>, Rare" for a plain
      item whose row always carries a Trait (traits.js fixedOn, the server's hr_piece_fixed), as a worn Rare piece's does; a plain body
      says none (CONTROL). PC-11c its gem stands in the slot too, a worn Rare's and Very Rare's as well, and goes with the piece (2026-12-23: the new
@@ -611,6 +630,12 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['a second Signature of a group is offered', 'src/shell/gear-gate.js', "return by ? t('item.sig_full', { item: pieceName(by) }) : '';", "return '';"],
+  ['a Signature over its own slot is held', 'src/shell/gear-gate.js', 's !== k && on[s]', 'on[s]'],
+  ['the one on its way is forgotten', 'src/shell/gear-gate.js', 'for (const w of huntEquipOf(cs)) on[w.slot]', 'for (const w of []) on[w.slot]'],
+  ['every slot is one group', 'src/shell/gear-gate.js', 'signatureGroup(on[s].signature) === group)', 'on[s].signature)'],
+  ['Item Details offers it', 'src/shell/windows/inventory/item-facts.js', "  if (by) return { why: t('details.why_signature'", "  if (false) return { why: t('details.why_signature'"],
+  ['the refusal names nothing', 'src/session/refusal.js', "b.error === 'signature_group' && b.by", 'false && b.by'],
   ['a Trait search misses worn pieces', 'src/shell/windows/inventory/elsewhere.js', '(!worn || p.worn) &&', '!p.worn &&'],
   ['a worn Rare\'s slot carries no gem (PC-11c)', 'src/shell/windows/inventory/doll.js', "    for (const [is, gem] of GEMS) cls(b, gem, std === is);\n", ''],
   ['a worn Very Rare\'s gem is a Rare\'s (PC-11c)', 'src/shell/windows/inventory/doll.js', "['very_rare', 'r-epic']", "['very_rare', 'r-rare']"],

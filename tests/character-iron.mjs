@@ -98,7 +98,7 @@ const hero = (town, o = {}) => (e) => {
   e.stamina = { ms: 9 * HOUR, at: iso(Date.now()), max_ms: 12 * HOUR, hunting: false };
   Object.assign(e, o);
 };
-/* the player's own set of 2026-12-29: five Signatures, the boots' put on first, and three Rares with four Traits */
+/* the player's own set of 2026-12-29: five Signatures, one working in each group of slots (3633-signature-groups.sql), and three Rares with four Traits */
 const FIVE = (e) => {
   hero(true)(e);
   const on = [['weapon', 'mithril_sword', 'barrow_knights_blade'], ['shield', 'coppercap_shield', 'bannermans_pavise'], ['boots', 'steel_boots', 'slake_waders'], ['gloves', 'mithril_gauntlets', 'pikemans_gauntlets'], ['ring2', 'seam_jasper_band', 'drowned_signet']];
@@ -106,7 +106,7 @@ const FIVE = (e) => {
   const row = (n, slot, base, rarity, more, worn) => ({ id: '00000000-0000-4000-8000-0000000000' + (10 + n), base, slot, rarity, traits: [], il: 60, sell: 100, ...more, worn: { slot: 0, equip_slot: slot, ...worn } });
   for (const [slot, base] of [...on, ...rares]) e.equipment[slot] = base;
   delete e.equipment.ring1;
-  e.pieces = { sell_left: 10, pieces: on.map(([slot, base, signature], i) => row(i, slot, base, 'signature', { signature }, { active: slot === 'boots' }))
+  e.pieces = { sell_left: 10, pieces: on.map(([slot, base, signature], i) => row(i, slot, base, 'signature', { signature }, { active: ['weapon', 'boots', 'ring2'].includes(slot) }))
     .concat(rares.map(([slot, base, rarity, tr], i) => row(i + 5, slot, base, rarity, { traits: tr.map(([id, rank]) => ({ id, rank })) }))) };
 };
 /** A new hero alone, before the first Trait, title or faction. */
@@ -208,13 +208,13 @@ async function checks(overrides, shots, opts) {
         const rows = await page.$$eval(W + '.ic-trait', (l) => l.map((e) => ({ off: e.classList.contains('is-off'), says: [...e.querySelectorAll('b, .ic-trait-does')].filter((x) => !x.parentElement.closest('.ic-trait-does')).map((x) => x.textContent.trim()).join(' ') })));
         const off = rows.filter((r) => r.off), on = rows.filter((r) => !r.off), say = (w) => fails.push('CI-12 at ' + width + ' ' + w + ': ' + JSON.stringify(rows));
         if (rows.length !== 9) say('nine effects are worn');
-        if (on.length !== 5 || !on.some((r) => /^Slake Waders Each kill heals you for 4%/i.test(r.says))) say('the Signature that works is not among what works');
-        if (rows.slice(0, 5).some((r) => r.off) || off.map((r) => r.says).sort().join() !== ["Bannerman's Pavise", "Barrow Knight's Blade", 'Drowned Signet', "Pikeman's Gauntlets"].map((n) => n + ' Inactive Signature Effect').join()) say('four Signatures do not work');
+        if (on.length !== 7 || !on.some((r) => /^Slake Waders Each kill heals you for 4%/i.test(r.says)) || !on.some((r) => /^Drowned Signet /i.test(r.says)) || !on.some((r) => /^Barrow Knight's Blade /i.test(r.says))) say('the three Signatures that work are not among what works');
+        if (rows.slice(0, 7).some((r) => r.off) || off.map((r) => r.says).sort().join() !== ["Bannerman's Pavise", "Pikeman's Gauntlets"].map((n) => n + ' Inactive Signature Effect').join()) say('two Signatures do not work');
         await page.hover(W + '.ic-trait.is-off');
         await page.waitForTimeout(350);
         const card = await page.$$eval('.hw-tip', (l) => l.filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ')).join(' '));
         await shot(page, 'character-iron-' + width + '-five-signatures-card');
-        if (!/Signature Effect Inactive/i.test(card) || !/first equipped/i.test(card)) fails.push('CI-12 the card of one that does not work reads ' + card);
+        if (!/Signature Effect Inactive/i.test(card) || !/Limit 1 across (weapon and off-hand|helmet, body armor)/i.test(card)) fails.push('CI-12 the card of one that does not work reads ' + card);
         const look = await page.evaluate(LOOK, W);
         if (!look || !look.kept || look.over || look.wide > 1) fails.push('CI-12 the long list breaks the window at ' + width + ': ' + JSON.stringify(look));
       }

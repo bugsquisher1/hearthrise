@@ -2,13 +2,14 @@
 // src/session/piece-sections.js — THE ACCOUNT'S TRAIT PIECES, AS THE SERVER SENDS THEM (the `pieces` section, 1071-trait-pieces.sql
 //   hr_trait_pieces_view, restated by 1072-piece-verbs.sql; and a settle answer's `hunt_settle.found`, the drop moment).
 //
-//   piecesOf(cs)              { pieces, sealed, sellLeft, giveLeft, autoOpen } or null (no section: the trait_pieces switch is off, so nothing shows)
+//   piecesOf(cs)              { pieces, sealed, sellLeft, giveLeft, autoOpen, salvage } or null (no section: the trait_pieces switch is off, so nothing shows)
 //   wornPieceOf(cs, k)        the piece this hero wears in equip slot k (its base is the item the slot holds), or null
 //   wornPiecesOf(cs)          every piece this hero wears, { equip slot: piece } (Equip upgrades weighs them: src/core/upgrade-pick.js)
 // The list is the ACCOUNT's newest any open hero was told (item-sections.js accountSection), so one hero's wear or sale shows on the others.
 //   wornRarityOf(cs)          { equip slot: rarity } of those
 //   freePiecesOf(cs)          the account's pieces no hero wears, nothing holds (the market, or a hunting hero's slot it is going on) and Storage does not,
 //                             newest first: what can be sold, given, broken down or changed now
+//   waitingPiecesOf(cs)       the Rares that hold two Traits to choose from (`forge`): no hero can wear one, and nothing but the choice moves it
 //   storedPiecesOf(cs)        the account's pieces in Storage (1512-rare-storage.sql), newest first: they can be put on or listed from there
 //   pieceById(cs, id)         the account's piece `id`, or null
 //   piecesFoundIn(cs, sid, since)  the pieces this hero found in hunt session `sid` since then (the return card's line)
@@ -94,8 +95,13 @@ export function piecesOf(cs) {
   if (!isObj(raw) || !Array.isArray(raw.pieces)) return null;
   return { pieces: raw.pieces.filter((r) => !isShut(r) && r && r.rarity !== 'mold').map(pieceOf).filter(Boolean), sealed: raw.pieces.filter(isShut).map(sealedOf).filter(Boolean), sellLeft: whole(raw.sell_left) ? raw.sell_left : 0, giveLeft: whole(raw.give_left) ? raw.give_left : 0,
     /* Auto Open: the account's choice, null while it never chose, undefined from a server that does not know it yet */
-    autoOpen: typeof raw.auto_open === 'boolean' || raw.auto_open === null ? raw.auto_open : undefined };
+    autoOpen: typeof raw.auto_open === 'boolean' || raw.auto_open === null ? raw.auto_open : undefined,
+    salvage: ruleOf(raw.salvage) };
 }
+
+/* the account's Weapon and Armor Parts, what a Rare and a Very Rare give of each, and what a second Trait takes (3690-salvage.sql); null while Rares are not salvaged */
+const partOf = (r) => (isObj(r) && [r.have, r.rare, r.very_rare].every(whole) ? Object.freeze({ have: r.have, rare: r.rare, very_rare: r.very_rare }) : null);
+const ruleOf = (r) => { const weapon = isObj(r) ? partOf(r.weapon) : null, armor = isObj(r) ? partOf(r.armor) : null; return weapon && armor && whole(r.need) && r.need > 0 ? Object.freeze({ need: r.need, weapon, armor }) : null; };
 
 /** THE HEARTH MOLDS (docs/design/hearthforged.md), newest first: a piece each, its `mold` the recipe; { id, unopened: true } while sealed. Apart from
     `pieces`, so nothing that wears, weighs or breaks down gear can meet one. */
@@ -144,6 +150,12 @@ export function pieceById(cs, id) {
 export function freePiecesOf(cs) {
   const sec = piecesOf(cs);
   return sec ? sec.pieces.filter((p) => !p.worn && !p.escrow && !p.stored) : [];
+}
+
+/** The Rares that hold two Traits to choose from, newest first. */
+export function waitingPiecesOf(cs) {
+  const sec = piecesOf(cs);
+  return sec ? sec.pieces.filter((p) => p.forge && p.escrow === 'forge') : [];
 }
 
 /** The account's pieces in Storage, newest first. */

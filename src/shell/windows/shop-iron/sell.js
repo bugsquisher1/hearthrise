@@ -18,6 +18,8 @@ import { bagOf } from '../../../session/item-sections.js';
 import { homeOf, chestsOf } from '../../../session/home-sections.js';
 import { sellPiece, sellPieces, lockPieces } from '../../../session/piece-intents.js';
 import { piecesOf } from '../../../session/piece-sections.js';
+import { salvageRares, yieldOf } from '../../../session/salvage.js';
+import { busyWords, forWords, gotWords, isSalvage } from '../../salvage-words.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { kindOf, lootSale, saleMoved, saleTerms, sellPlan, upgradeNeeds } from '../../bag-model.js';
 import { spareOf } from '../../loot-for.js';
@@ -109,11 +111,12 @@ const rulesOf = (p, cs) => (p.signature ? [{ head: t('details.signature'), text:
 /* `alike`: the square's Rares; more than one is sold by the amount picked, one to begin with */
 function rareHtml(ctx, st, sc, view, s, alike, sales) {
   const n = Math.min(view.amt || 1, alike.length, Math.max(1, sales.left)), amounts = s.why ? [] : amountsOf(alike.length).filter((a) => a <= sales.left);
-  const p = s.piece, pan = headHtml(pieceName(p), standingWord(p) + ' ' + typeWords(p.base) + (levelWords(p) ? ' · ' + levelWords(p) : ''), t('stall.sec_spare'), ' is-' + p.rarity)
+  const p = s.piece, m = Math.min(view.amt || 1, alike.length), salv = isSalvage(st.cs, [p]) ? copiesOf(alike, p).slice(-m) : [], pan = headHtml(pieceName(p), standingWord(p) + ' ' + typeWords(p.base) + (levelWords(p) ? ' · ' + levelWords(p) : ''), t('stall.sec_spare'), ' is-' + p.rarity)
     + statsHtml(p.base, p) + rulesOf(p, st.cs).map((r) => '<p class="sp-desc"><b>' + esc(r.head) + '</b> ' + esc(r.text) + '</p>').join('');
   const foot = IK.sec(t('stall.sec_sale')) + (amounts.length > 1 ? amountsHtml(amounts, n, alike.length) : '')
     + pairsHtml([[t('stall.shop_pays'), p.locked ? t('stall.unlock_first') : s.price === null ? t('stall.nothing') : gold(s.price * n), { tone: p.locked || s.price === null ? '' : 'gold' }], [t('stall.rares_left'), whole(sales.left)]])
-    + '<div class="sp-acts">' + IK.btn(s.why ? t('stall.sell') : t('stall.sell_for', { price: gold(s.price * n) }), { act: 'sell-piece', primary: !s.why, off: sc.pending || !!s.why, attrs: { 'data-piece': p.id, 'data-n': n, 'data-off-why': s.why } })
+    + '<div class="sp-acts">' + IK.btn(s.why ? t('stall.sell') : t('stall.sell_for', { price: gold(s.price * n) }), { act: 'sell-piece', primary: !s.why, cls: salv.length && !p.locked ? 'is-wide' : '', off: sc.pending || !!s.why, attrs: { 'data-piece': p.id, 'data-n': n, 'data-off-why': s.why } })
+    + (salv.length && !p.locked ? IK.btn(forWords(st.cs, salv), { act: 'salvage-piece', off: sc.pending, cls: 'is-wide', attrs: { 'data-piece': p.id, 'data-n': m } }) : '')
     + IK.btn(t(p.locked ? 'stall.unlock' : 'stall.lock'), { act: 'lock', off: sc.pending, attrs: { 'data-piece': p.id } }) + '</div>' + saidHtml(sc.msg || (p.locked ? '' : s.why));
   return { item: p, pan, foot };
 }
@@ -122,7 +125,7 @@ function rareHtml(ctx, st, sc, view, s, alike, sales) {
 function askOf(st, sc, sales) {
   const c = sc.confirm;
   if (!c) return null;
-  if (c.rares) return manyAsk(c, sales);
+  if (c.rares) return manyAsk(c, sales, st.cs);
   if (c.piece) {
     const s = sales.pieces.find((x) => x.piece.id === c.piece);
     return s && !s.why && s.price === c.total ? { q: t('stall.sell_ask', { item: pieceName(s.piece), price: gold(c.total) }), rows: [[t('stall.rares_left'), whole(sales.left)]], yes: t('stall.sell') } : null;
@@ -157,8 +160,13 @@ function sellNow(ctx, st, sc, view, repaint, c) {
   sc.confirm = null;
   sc.msgAt = null;
   if (c.rares) {
-    const ask = manyAsk(c, pieceSales(cs));
+    const ask = manyAsk(c, pieceSales(cs), cs);
     if (!ask) { repaint(); return; }
+    if (c.salvage) {
+      const got = yieldOf(cs, ask.list);
+      runIntent(sc, repaint, () => salvageRares(ctx.account, cs, ask.list), busyWords(), () => gotWords(got, cs), cs).then((r) => { if (r && r.ok) { view.rares = null; repaint(); } });
+      return;
+    }
     runIntent(sc, repaint, () => sellPieces(ctx.account, cs, ask.list), t('bag.selling'), () => t('stall.sold_all', { price: gold(c.total) }), cs)
       .then((r) => { if (r && r.ok) { view.rares = null; speak(view, 'rare', repaint); repaint(); } });
     return;
@@ -191,6 +199,12 @@ export function actSell(ctx, st, sc, view, action, el, repaint, ev) {
     /* several alike: the others first, so the counter stays on the one it shows until the last */
     const n = Number(el.getAttribute('data-n')) || 1, rares = s && n > 1 ? copiesOf(pieceSales(cs).pieces.map((x) => x.piece), s.piece).slice(0, n) : [];
     sc.confirm = !s || s.why ? null : rares.length > 1 ? { rares: rares.map((p) => p.id), total: rares.reduce((sum, p) => sum + p.sell, 0) } : { piece: s.piece.id, total: s.price };
+    repaint();
+    return true;
+  }
+  if (action === 'salvage-piece') {
+    const all = pieceSales(cs).pieces.map((x) => x.piece), p = all.find((x) => x.id === el.getAttribute('data-piece')), n = Number(el.getAttribute('data-n')) || 1;
+    sc.confirm = p && !p.locked && isSalvage(cs, [p]) ? { rares: copiesOf(all, p).slice(0, n).map((x) => x.id), salvage: true } : null;
     repaint();
     return true;
   }

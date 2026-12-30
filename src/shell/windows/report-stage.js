@@ -24,13 +24,13 @@ import { nameOf, equipmentOf, roleOf } from '../../session/item-sections.js';
 import { piecesOf, pieceById, unopenedOf, wornPieceOf } from '../../session/piece-sections.js';
 import { storePieces } from '../../session/piece-intents.js';
 import { openRare, setAutoOpen } from '../../session/rare-open.js';
-import { huntName } from '../../session/party-sections.js';
 import { moveStorageMany } from '../../session/storage-intents.js';
 import { expandItemSlot } from '../../data/gathering.js';
 import { itemName, itemIconHtml } from '../widgets/bits.js';
 import { statLines } from '../bag-model.js';
 import { ledTo, roleMove, rowsFor } from '../item-verdicts.js';
-import { pieceName, pieceLevel, standingWord, traitRules } from '../piece-words.js';
+import { pieceName, pieceLevel, rareTitle, standingWord, titleOf, traitRules } from '../piece-words.js';
+import { firstFound, logHeld, renewLog } from './hunt-log.js';
 import { putOn } from './inventory/piece-acts.js';
 import { statName, statText, roleWords, huntHold } from './inventory/item-facts.js';
 import { storeOffWhy } from '../storage-model.js';
@@ -59,9 +59,9 @@ import { spriteOf as roleSprite, wayWord } from './recruit.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { tallyOf } from '../../session/tally-sections.js';
 import { dressReport, patchSide, netOf, gemOf, lootKept } from './report-side.js';
-import { findFacts, findOf, pickFind, pickPiece, pickSeals, sideOf } from './report-find.js';
+import { findFacts, findOf, pickFind, pickPiece, pickSeals, sideOf, placeFacts } from './report-find.js';
 import { actGear } from './report-gear.js';
-import { actSell, patchSell, twoLines } from './report-sell.js';
+import { actSalvage, actSell, patchSalvage, patchSell, twoLines } from './report-sell.js';
 import { cardsOf, deathsOf, findsOf, sessionsOf } from './report-cards.js';
 import { wentFirst } from '../hunt-times.js';
 import { END_WORDS } from './party-iron.js';
@@ -97,7 +97,7 @@ export function stageHtml() {
     + '<div class="rr-ink" hidden><span class="rr-item"></span><div class="rr-name"><span class="rr-kick"></span><b></b><ul class="rr-traits"></ul></div><dl class="rr-stats"></dl></div>'
     + '<div class="rr-presses is-next">' + press('rare-next', t('summary.rp_next')) + '</div>'
     + '<div class="rr-presses">' + press('rare-break', t('summary.rr_break'), 'is-primary rr-break') + press('rare-all', '', 'rr-all-kind') + press('rare-all', '', 'rr-all')
-    + press('rare-wear', '<b></b><small></small>', 'is-primary rr-two rr-wear') + press('rare-sell', '<b></b><small></small>', 'rr-two rr-sell') + press('rare-store', '<b></b><small></small>', 'rr-two rr-store') + '</div></div>'
+    + press('rare-wear', '<b></b><small></small>', 'is-primary rr-two rr-wear') + press('rare-sell', '<b></b><small></small>', 'rr-two rr-sell') + press('rare-salvage', '<b></b><small></small>', 'rr-two rr-salvage') + press('rare-store', '<b></b><small></small>', 'rr-two rr-store') + '</div></div>'
     + nextHtml() + '<div class="rr-tabs" hidden>' + IK.tabs(IK.tab(t('sheet.equipment'), { act: 'rare-tab', attrs: { 'data-id': 'gear' } }) + IK.tab(t('summary.rp_tab_res'), { act: 'rare-tab', attrs: { 'data-id': 'res' } })) + '</div>'
     + '<div class="rr-row"><ul class="rr-heroes"></ul><canvas class="rr-ledge" width="' + SHEET[0] + '" height="' + LEDGE_H + '" aria-hidden="true"></canvas><div class="rr-facts"></div></div><p class="rr-msg" role="status" aria-live="polite"></p>';
 }
@@ -265,8 +265,8 @@ const PRESS_TOP = 78 / SHEET[1], TIGHTER = Object.freeze(['is-long', 'is-tight',
 export function fitWords(ink, p) {
   const name = ink.querySelector('.rr-name'), key = p.id + ' ' + ink.offsetWidth;
   if (!ink.offsetHeight || ink.getAttribute('data-fit') === key) return;
-  attr(ink, 'data-fit', key);
-  for (const step of TIGHTER) cls(name, step, step === 'is-long' && pieceName(p).length > 19);
+  attr(ink, 'data-fit', key); cls(name, 'is-pair', !!rareTitle(p) && p.traits.length > 1);
+  for (const step of TIGHTER) cls(name, step, step === 'is-long' && (rareTitle(p) || pieceName(p)).length > 19);
   for (const step of TIGHTER) if (name.offsetTop + name.offsetHeight > ink.offsetHeight * PRESS_TOP) name.classList.add(step);
 }
 /** An item's stats for the sheet's free rows, in their own order: what it gives before what it costs (a hat's +2 Magic Attack was the one left out). Pure. */
@@ -274,21 +274,24 @@ export function sheetStats(list, room) {
   const kept = new Set(list.filter((s) => s.value > 0).concat(list.filter((s) => !(s.value > 0))).slice(0, room));
   return list.filter((s) => kept.has(s));
 }
-const SHEET_ROWS = 6;   // above the presses: a seventh ran under them
+const SHEET_ROWS = 6;   // above the presses: a seventh ran under the paper's edge (2026-12-29)
 function patchInk(ink, ctx, p, fresh, cs) {
   const item = ink.querySelector('.rr-item');
   const find = p.plain ? findFacts(p) : null;   // an ordinary find's own words (./report-find.js)
   if (item.getAttribute('data-id') !== p.id) { attr(item, 'data-id', p.id); item.innerHTML = itemIconHtml(ctx.glyphs, find ? p.base : p); }
   attr(ink, 'data-r', p.rarity);
   cls(ink, 'is-fresh', fresh && isGrand(p.rarity));   // its Traits come up one after the other (report.css)
-  text(ink.querySelector('.rr-kick'), find ? find.kind : standingWord(p));
-  text(ink.querySelector('.rr-name b'), pieceName(p));
-  rows(ink.querySelector('.rr-traits'), find ? find.rules : rulesOfPiece(p, cs), { key: (r) => r.head || 'rule', build: () => element(ctx.doc, '<li><b class="rr-trait-name"></b><span></span></li>'),
+  /* a Rare is named by its Trait, the item under its rarity: one Trait's rule stands with no second heading of the same words */
+  const named = find ? '' : rareTitle(p), rules = find ? find.rules : rulesOfPiece(p, cs);
+  const kind = find ? find.kind : named ? titleOf(p) : standingWord(p), first = find ? '' : firstFound(logHeld(ctx.account), p);
+  text(ink.querySelector('.rr-kick'), first === 'signature' ? t('summary.rr_new_signature') : first ? kind + ' · ' + t('summary.rr_new_trait') : kind);
+  text(ink.querySelector('.rr-name b'), named || pieceName(p));
+  rows(ink.querySelector('.rr-traits'), named && rules.length === 1 ? [{ head: '', text: rules[0].text }] : rules, { key: (r) => r.head || 'rule', build: () => element(ctx.doc, '<li><b class="rr-trait-name"></b><span></span></li>'),
     patch: (li, r) => { text(li.querySelector('b'), r.head); text(li.querySelector('span'), r.text); } });
   fitWords(ink, p);
   const need = ITEMS[p.base], found = heroesOf(ctx).find((o) => o.slot === p.foundBy);
   const about = find ? find.rows.map(([label, value]) => fact(label, value)) : [pieceLevel(p) ? fact(t('summary.rr_item_level'), whole(pieceLevel(p))) : null, need && need.reqLv > 1 ? fact(t('summary.rr_req'), whole(need.reqLv)) : null,
-    p.ground ? fact(t('summary.rr_ground'), huntName(p.ground)) : null, found ? fact(t('summary.ir_found_by'), nameOf(found)) : null].filter(Boolean);
+    ...placeFacts(p, fact), found ? fact(t('summary.ir_found_by'), nameOf(found)) : null].filter(Boolean);
   factRows(ink.querySelector('.rr-stats'), ctx.doc, sheetStats(foldStyles(statLines(p.base, p)), SHEET_ROWS - about.length).map((s) => fact(s.label, s.text)).concat(about));
 }
 
@@ -414,7 +417,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   twoLines(store, t(p && p.stored ? 'controls.withdraw' : 'controls.deposit'), '');
   if (shut) prop(store, 'disabled', true);
   attr(store, 'title', shut || null); attr(store, 'data-off-why', shut || null);
-  patchSell(el.querySelector('.rr-sell'), st, cs, p, loose);
+  patchSell(el.querySelector('.rr-sell'), st, cs, p, loose); patchSalvage(el.querySelector('.rr-salvage'), st, cs, p, loose);
   patchDetails(root, ctx, { cur, cards, heroes, hero: st.hero });
   patchSide(root, ctx, { cur, cards, heroes, account, kept: haul, told: sums, coming: newest && !end && comingHome(ctx, cur), side: sideOf(st, !!p), newest, first, end, way: on2.next || on2.party, step, town, sc, risk, recruiting: on2.party, st, stacks, found: foundIn(wait, now, rares, st.known), finds, sealed: sealed || busy, folded: st.fold && (!p || !!find), sec });
   /* the message line: the last press's answer, else why the chosen hero's Equip is off */
@@ -541,6 +544,7 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc = 
       const gone = ids.filter((p) => done.has(p.id)).map((p) => p.id).sort((a, b) => Number(b === first.id) - Number(a === first.id));
       st.opened = gone.concat(st.opened); st.pick = gone[0]; st.side = null; st.tab = 'gear';
       play(el, ctx, st, repaint);
+      renewLog(ctx, repaint);   // whether it is the first ever found is the server's to say, and the count held may be older than this Rare
       return '';
     }, cs).then((r) => { if (!(r && r.ok)) { st.hold.clear(); repaint(); } });
     return true;
@@ -551,7 +555,7 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc = 
       () => t(p.stored ? 'bag.store_took_rare' : 'bag.store_put_rare', { item: pieceName(p) }), cs);
     return true;
   }
-  if (action === 'rare-sell') { actSell(st, foot, repaint, ctx, cs); return true; }
+  if (action === 'rare-sell' || action === 'rare-salvage') { (action === 'rare-sell' ? actSell : actSalvage)(st, foot, repaint, ctx, cs); return true; }
   if (action === 'rare-stow') {
     /* the picked find, out of each bag that holds it; the server refuses it during a hunt, and the press is off then */
     const it = st.loot, from = st.stow.slice();

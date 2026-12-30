@@ -71,10 +71,6 @@ async function pure(base) {
   must(last.sent.length === 1 && last.sent[0][1].length === 4 && last.sent[0][1][3] === id(1), 'SR-2 the cell\'s own Rare did not go last: ' + JSON.stringify(last.sent));
   const one = world(); one.sc.piece = id(1); await one.press('it-sell'); await one.press('it-yes');
   must(one.sent.length === 1 && one.sent[0][1] !== id(1) && one.sc.piece === id(1), 'SR-2 Sell One sent ' + JSON.stringify(one.sent) + ' and the window stands on ' + one.sc.piece);
-  const cut = world({ takes: 2 }); cut.sc.piece = id(1); await cut.press('it-ask', { 'data-ask': 'break' });
-  must(words(cut.html()).join() === 'Cancel,Break Down One,Break Down All (4)', 'SR-1 four of one Rare ask to break down ' + words(cut.html()).join());
-  await cut.press('it-yes', { 'data-all': 4 });
-  must(cut.sent.length === 3 && cut.sent.every(([v]) => v === 'hr_piece_break') && cut.view.pieces.pieces.length === 2, 'SR-2 a refusal did not stop Break Down All: ' + JSON.stringify(cut.sent));
   const lone = world({ rares: 1 }); lone.sc.piece = id(1); await lone.press('it-sell');
   must(words(lone.html()).join() === 'Cancel,Sell', 'SR-1 a lone Rare asks ' + words(lone.html()).join());
   const few = world({ left: 2 }); few.sc.piece = id(1); await few.press('it-sell');
@@ -118,7 +114,6 @@ const MUTANTS = [
   ['SR-1 more is offered than the day sells', W + 'item-presses.js', 'Math.min(sub.same.length, piecesOf(st.cs).sellLeft)', 'sub.same.length'],
   ['SR-2 what is there now is sold, not what was asked', W + 'item-acts.js', 'sellPicked(st, [], sub.same.slice(0, all))', 'sellPicked(st, [], sub.same)'],
   ['SR-2 the window leaves a cell that still has copies', W + 'item-acts.js', 'one = sub.same[0]', 'one = p'],
-  ['SR-2 a refusal does not stop it', W + 'rare-picks.js', 'if (!r.ok) return n ? { ok: true, n, stopped: r } : r;\n    n++;', 'if (r.ok) n++;'],
   ['SR-3 one Rare of the cell is deposited', W + 'item-acts.js', 'putAway(st, [], sub.same, chest)', 'putAway(st, [], [p], chest)'],
   ['SR-4 the press forgets its slot', W + 'item-acts.js', "repaint, false, el.getAttribute('data-slot'))", 'repaint)'],
   ['SR-4 one press for two rings', 'src/shell/item-verdicts.js', 'if (all.length < 2 || item.worn', 'if (all.length < 9 || item.worn'],

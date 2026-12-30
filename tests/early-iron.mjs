@@ -300,7 +300,7 @@ async function scaledRule({ fails, open, shot }) {
     const at = lang + ' ' + scale + ' ' + width + 'x' + height, base = homeReport(false, 15120000);
     Object.assign(base.residue.huntSummaries[0], { hunt: 'bellstone_cut', xp: 6092175, gold: 1093542, lootValue: 52095, balance: 1085875, supplyCost: 59762, ms: 37140000, kills: 2792, lvFrom: 27, lvTo: 32, first: ['banded_deserter', 'cut_jackdaw', 'pit_drowned', 'sergeant_brill'] });
     const o = await open({ ...base, viewport: { width, height }, scale, names: NAMES, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: (e) => { base.mutateEnv(e); delete e.party; hatFound('iron_helm')(e); e.level = Object.assign({}, e.level, { level: 60 });
-      Object.assign(e.pieces.pieces[0], { base: 'steel_helm', rarity: 'very_rare', il: 40, traits: [{ id: 'keepers_carry', rank: 1 }, { id: 'rat_catcher', rank: 1 }], sell: 18886 }); } });
+      Object.assign(e.pieces.pieces[0], { base: 'steel_helm', rarity: 'very_rare', il: 40, traits: [{ id: 'keepers_carry', rank: 1 }, { id: 'rat_catcher', rank: 1 }], sell: 18886 }); e.pieces.salvage = { need: 20, weapon: { have: 3, rare: 4, very_rare: 12 }, armor: { have: 7, rare: 1, very_rare: 5 } }; } });
     if (!o.up || !(await openReport(o)) || !(await wait(o.page, (q) => { const s = document.querySelector(q + '.rp-shelf [data-hs-act="rare-show"]'); if (s && !document.querySelector(q + '.rr-verdict')?.getClientRects().length) s.click(); const b = document.querySelector(q + '.rr-verdict > button'); return !!b && b.getClientRects().length > 0; }, HS, 8000))) { fails.push('EI-34 CONTROL: no comparison at ' + at); await o.ctx.close(); continue; }
     await o.page.waitForTimeout(600);
     const g = await o.page.evaluate((w) => {
@@ -315,9 +315,13 @@ async function scaledRule({ fails, open, shot }) {
       const body = document.querySelector(w + '.hs-win-body'), left = document.querySelector(w + '.rr-left');
       const last = [...document.querySelectorAll(w + '.rr-traits li')].pop(), press = document.querySelector(w + '.rr-wear');
       if (!last || ink(last).bottom > press.getBoundingClientRect().top + 1) out.push('the last Trait lies under Equip' + (last ? ' by ' + Math.round(ink(last).bottom - press.getBoundingClientRect().top) : ''));
-      /* Equip, Sell and Deposit are one row on the sheet, each word inside its press (2026-12-30) */
+      /* a Very Rare's two Traits in its name ran on under Found By (2026-12-29) */
+      const lines = (e) => { range.selectNodeContents(e); return [...range.getClientRects()]; };
+      for (const n of all(w + '.rr-kick, ' + w + '.rr-name > b, ' + w + '.rr-traits li')) for (const s of all(w + '.rr-stats dt, ' + w + '.rr-stats dd')) if (lines(n).some((r) => lines(s).some((x) => over(r, x)))) out.push(n.textContent.trim().slice(0, 20) + ' runs into ' + s.textContent.trim());
+      /* Equip, Sell, Salvage and Deposit are one row on the sheet, each word inside its press (2026-12-30) */
       const presses = all(w + '.rr-ink ~ .rr-presses:not(.is-next) > button'), sheet = document.querySelector(w + '.rr-sheet').getBoundingClientRect(), nextUp = all(w + '.rr-presses.is-next > button')[0];
       if (!presses.some((b) => b.matches('.rr-sell'))) out.push('no Sell on the sheet');
+      if (!presses.some((b) => b.matches('.rr-salvage'))) out.push('no Salvage on the sheet');
       for (const b of presses) for (const tab of all(w + '.rr-tabs .ik-tab')) if (over(b.getBoundingClientRect(), ink(tab))) out.push(b.textContent + ' covers ' + tab.textContent.trim());
       for (const b of presses) { const r = b.getBoundingClientRect(); if (Math.abs(r.top - presses[0].getBoundingClientRect().top) > 1 || r.left < sheet.left || r.right > sheet.right || b.scrollWidth > b.clientWidth + 1 || r.height > 60 || (nextUp && over(r, nextUp.getBoundingClientRect()))) out.push(b.textContent + ' leaves the row of presses'); }
       return { columns: columns.length, col: Math.round(columns[0].getBoundingClientRect().width), out: [...new Set(out)], wide: body.scrollWidth - body.clientWidth, tall: body.scrollHeight - body.clientHeight, left: left.scrollWidth - left.clientWidth, win: Math.round(body.getBoundingClientRect().width), art: getComputedStyle(document.documentElement).getPropertyValue('--dpr') };
@@ -1068,8 +1072,8 @@ async function pickOnce({ fails, open, shot }, wand) {
     for (const [k, x] of Object.entries(v)) if (typeof x === 'function' ? !x(got[k]) : got[k] !== x) { fails.push('EI-23 ' + when + ' the report shows ' + JSON.stringify(got)); return; } };
   if (!o.up || !(await openReport(o)) || !(await wait(o.page, (q) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0; }, rare, 8000))) fails.push('EI-23 CONTROL: the report has no Rare');
   else {
-    const RARE_ON = { sheet: 'Apprentice Hat', ringed: 'Apprentice Hat', weighed: (n) => n > 0, line: '' }, HELM = { sheet: 'Bronze Helm', ringed: 'Bronze Helm', weighed: 4, line: 'Bronze Helm ×4' };
-    if ((await see()).sheet !== 'Apprentice Hat') await o.page.click(rare);
+    const RARE_ON = { ...(wand ? { sheet: 'Apprentice Hat', ringed: 'Apprentice Hat' } : { sheet: 'Down the Drain I', ringed: 'Down the Drain I, Apprentice Hat' }), weighed: (n) => n > 0, line: '' }, HELM = { sheet: 'Bronze Helm', ringed: 'Bronze Helm', weighed: 4, line: 'Bronze Helm ×4' };
+    if ((await see()).sheet !== RARE_ON.sheet) await o.page.click(rare);
     await want('with the Rare picked', RARE_ON);
     if (wand) { const n = await o.page.$$eval(HS + '.rr-facts dl', (l) => Math.max(...l.map((d) => d.children.length))); if (n !== 4) fails.push('EI-23 CONTROL: a caster reads ' + n + ' changes, want 4'); }
     await o.page.click(at('bronze_helm'));
@@ -1948,6 +1952,7 @@ const MUTANTS = [
   ['EI-32 the stage keeps its full width on half a screen', 'src/styles/report.css', 'minmax(0, 1fr) calc(294 * var(--m-ap)); gap: calc(4 * var(--m-ap));', 'minmax(0, 1fr) calc(330 * var(--m-ap));'],
   ['EI-26 the heroes stand tall on a small laptop', 'src/shell/windows/report-stage.js', 'high < (OPEN_SHORT_PX[under] || SHORT_PX)', 'false'],
   ['EI-34 Compare runs into the next hero at 125 %', 'src/styles/report.css', '.rr-verdict { display: flex; flex-wrap: wrap;', '.rr-verdict { display: flex;'],
+  ['EI-34 two Traits in a name run into Found By', 'src/styles/report.css', '.rr-name.is-pair.is-wide > b { display: none; }', '.rr-name.is-pair.is-wide > b { display: block; }'],
   ['EI-34 a long Trait lies under Equip at 125 %', 'src/shell/windows/report-stage.js', "'is-wide', 'is-least'", "'is-wide'"],
   ['EI-31 the box keeps its full height on a small laptop', 'src/styles/iron.css', '.rp-text { min-height: 84px; height: 84px; }', '.rp-text { min-height: 0; }'],
   ['EI-33 a report closed while it loaded opens again', 'src/shell/return-report.js', 'shut: () => now() - shutAt < JUST_MS', 'shut: () => false'],

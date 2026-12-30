@@ -10,6 +10,7 @@
 //   manyHtml(...)          the counter        manyAsk(...)   the question        actMany(...)   its presses
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/stall.js';
+import '../../../data/text/late/salvage.js';
 import { IK } from '../../../render/iron-kit.js';
 import { gold, whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
@@ -19,6 +20,8 @@ import { buybackNote } from '../../buyback-note.js';
 import { pieceName } from '../../piece-words.js';
 import { pickWords } from '../inventory/rare-picks.js';
 import { stackPieces } from '../inventory/doll.js';
+import { MOST } from '../../../session/salvage.js';
+import { forWords, isSalvage, salvageRows } from '../../salvage-words.js';
 import { saidHtml } from './parts.js';
 import { spareRares } from './spare-rares.js';
 
@@ -66,16 +69,22 @@ export function startHtml(ctx, sc, sales) {
 export function manyHtml(ctx, sc, view, sales) {
   const { all, list, total, over } = salePicked(view, sales);
   const lines = Array.from(stackPieces(list.length ? list : all).of.values()).map((l) => '<div class="sp-line"><span class="ik-sock v0"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, l[0]) + '</span></span><b class="is-' + l[0].rarity + '">' + esc(pieceName(l[0])) + (l.length > 1 ? ' ×' + whole(l.length) : '') + '</b><span class="ik-gold">' + gold(l[0].sell * l.length) + '</span></div>').join('');
+  const cs = ctx.character, salv = isSalvage(cs, all) ? all.slice(0, MOST) : [];   // no day's limit: Salvage takes every one picked, up to what one press may
   const pan = IK.sec(t('stall.rares_picked')) + (lines || IK.row(t('stall.g_rares'), t('stall.none')));
   const foot = IK.sec(t('stall.sec_sale')) + IK.row(t('stall.quantity'), over ? t('stall.of', { n: whole(list.length), total: whole(all.length) }) : whole(all.length))
     + IK.row(t('stall.shop_pays'), gold(total), { tone: 'gold' }) + IK.row(t('stall.rares_left'), whole(sales.left)) + (over ? IK.row(t('stall.over_day'), whole(over)) : '')
-    + saidHtml(sc.msg) + '<div class="sp-acts is-many">' + IK.btn(list.length ? t('stall.sell_n_for', { n: whole(list.length), price: gold(total) }) : t('stall.sell'), { act: 'sell-rares', primary: list.length > 0, off: sc.pending || !list.length })
+    + saidHtml(sc.msg) + '<div class="sp-acts is-many">' + IK.btn(list.length ? t('stall.sell_n_for', { n: whole(list.length), price: gold(total) }) : t('stall.sell'), { act: 'sell-rares', primary: list.length > 0, off: sc.pending || !list.length, cls: salv.length ? 'is-wide' : '' })
+    + (salv.length ? IK.btn(forWords(cs, salv), { act: 'salvage-rares', off: sc.pending, cls: 'is-wide' }) : '')
     + IK.btn(t(all.length ? 'controls.clear' : 'controls.cancel'), { act: 'clear-rares', off: sc.pending }) + '</div>';
   return { item: null, pan, foot };
 }
 
 /** The question over the sale held (`c.rares`: ids), or null when one of them is gone or its price moved. Never "Rares" over a Signature (pickWords). */
-export function manyAsk(c, sales) {
+export function manyAsk(c, sales, cs) {
+  if (c.salvage) {
+    const by = new Map(sales.pieces.map((s) => [s.piece.id, s.piece])), list = c.rares.map((id) => by.get(id)).filter((p) => p && !p.locked);
+    return list.length === c.rares.length && isSalvage(cs, list) ? { list, q: t('salvage.ask', { item: pickWords(0, list) }), rows: salvageRows(cs, list), yes: t('salvage.salvage') } : null;
+  }
   const by = new Map(sales.pieces.filter((s) => s.why === null).map((s) => [s.piece.id, s.piece])), list = c.rares.map((id) => by.get(id));
   if (list.some((p) => !p) || list.length > sales.left || list.reduce((n, p) => n + p.sell, 0) !== c.total) return null;
   return { list, q: t('stall.sell_ask', { item: pickWords(0, list), price: gold(c.total) }), note: buybackNote(list.length), rows: [[t('stall.rares_left'), whole(sales.left)]], yes: t('stall.sell') };
@@ -86,6 +95,7 @@ export function actMany(ctx, sc, view, sales, action, repaint) {
   if (action === 'pick-rares') { view.rares = new Set(spareRares(ctx).map((p) => p.id)); view.anchor = null; view.good = null; }
   else if (action === 'clear-rares') view.rares = null;
   else if (action === 'sell-rares') { const s = salePicked(view, sales); sc.confirm = s.list.length ? { rares: s.list.map((p) => p.id), total: s.total } : null; repaint(); return true; }
+  else if (action === 'salvage-rares') { const { all } = salePicked(view, sales); sc.confirm = all.length && isSalvage(ctx.character, all) ? { rares: all.slice(0, MOST).map((p) => p.id), salvage: true } : null; repaint(); return true; }
   else return false;
   sc.confirm = null; sc.msg = '';
   repaint();

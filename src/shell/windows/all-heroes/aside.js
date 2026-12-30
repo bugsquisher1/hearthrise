@@ -2,7 +2,7 @@
 // src/shell/windows/all-heroes/aside.js — THE PANEL ON THE RIGHT: the one item open, or the several picked, and everything that can be done with it.
 //
 // One item: what it is, every hero's comparison with its Equip, how many, where it can go, and the rest. A second page over it (sc.view) asks how to
-// sell it, what breaking it down gives, which friend gets it, its loot rule, or carries its Traits over; Back leads home.
+// sell it, what salvaging it gives, which friend gets it, its loot rule, or carries its Traits over; Back leads home.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/details.js';
 import { markup, prop } from '../../../render/paint.js';
@@ -12,7 +12,8 @@ import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
 import { rulesOf } from '../../../session/item-sections.js';
 import { chestStoreOf } from '../../../session/storage-chests.js';
-import { breakParts } from '../../../core/break-down.js';
+import { salvages } from '../../../session/salvage.js';
+import { forWords, salvageRows } from '../../salvage-words.js';
 import { imbueOfItem } from '../../imbue-words.js';
 import { choicesFor } from '../../loot-dispatch.js';
 import { rowsFor } from '../../item-verdicts.js';
@@ -24,6 +25,7 @@ import { shortName } from '../storage-iron/model.js';
 import { gemOf, pieceGem, rowHtml } from '../inventory/iron-item.js';
 import { effectsOf, isWorn, typeWords } from '../inventory/item-facts.js';
 import { friendSeats } from '../inventory/item-presses.js';
+import { pickWords } from '../inventory/rare-picks.js';
 import { carriesOver } from '../inventory/doll.js';
 import { upgrades } from '../../../core/signature-upgrade.js';
 import { upgradeAside } from './upgrade.js';
@@ -35,8 +37,9 @@ import { carryAside } from './carry.js';
 import { salesHtml } from './buyback.js';
 import { buybackNote } from '../../buyback-note.js';
 import { keyHtml, paintFaces } from '../../widgets/gear-marks.js';
-import { marketOff, priceOf, salePlan, sellOff } from './sell.js';
+import { marketOff, priceOf, salePlan, sellOff, salvageList, salvageOff } from './sell.js';
 import '../../../data/text/late/allheroes.js';
+import '../../../data/text/late/salvage.js';
 
 const btn = (label, act, off, attrs = {}, primary = false) => IK.btn(label, { act, primary: primary && !off, off: !!off, attrs: Object.assign({ 'data-off-why': off || null, title: off || null }, attrs) });
 const VERDICT = Object.freeze({ best: 'best', upgrade: 'upgrade', tradeoff: 'tradeoff', downgrade: 'downgrade', build: 'build', cannot: 'cannot', worn: 'worn', same: 'same' });
@@ -92,8 +95,9 @@ function pressesHtml(ctx, sc, x) {
   if (x.kind === 'w') return btn(t('controls.unequip'), 'ah-unequip', busy || holdWhy(ctx, x, p ? { rares: true } : { cs: x.cs })) + (p ? lock : '');
   if (held && (carriesOver(held) || upgrades(held))) out.push(btn(t(upgrades(held) ? 'bag.sig_upgrade' : 'bag.carry'), 'ah-view', busy || kept || (town && t('details.why_town') && holdWhy(ctx, x, { rares: true })), { 'data-view': 'carry' }));
   const sell = sellOff(ctx, x), market = marketOff(ctx, x);
-  out.push(btn(t('controls.sell'), 'ah-view', busy || (sell && market ? sell : ''), { 'data-view': 'sell' }));
-  if (held && breakParts(held)) out.push(btn(t('bag.break_down'), 'ah-view', busy || kept, { 'data-view': 'break' }));
+  const parts = held && salvages(ctx.character, held), price = parts ? priceOf(ctx, x) : null;   // a Rare's two presses say what each gives
+  out.push(btn(price === null ? t('controls.sell') : t('details.sell_for', { gold: gold(price) }), 'ah-view', busy || (sell && market ? sell : ''), { 'data-view': 'sell' }));
+  if (parts) out.push(btn(forWords(ctx.character, [held]), 'ah-view', busy || salvageOff(ctx, [x]), { 'data-view': 'salvage' }));
   if (held && friendSeats({ account: ctx.account }, held).length) out.push(btn(t('allheroes.give_friend'), 'ah-view', busy || kept, { 'data-view': 'friend' }));
   out.push(lock);
   if (!p && rulesOf(x.cs || ctx.character)) out.push(btn(t('allheroes.loot_rule'), 'ah-view', busy, { 'data-view': 'rule' }));
@@ -106,8 +110,9 @@ function sellHtml(ctx, sc, x) {
     + '<div class="ah-col">' + btn(total === null ? t('allheroes.sell_now') : t('allheroes.sell_now_for', { gold: gold(total) }), 'ah-sell', sc.pending ? t('allheroes.moving') : off, {}, true) + btn(t('bag.iv_market'), 'ah-market', market)
     + '</div>' + [[t('allheroes.sell_now'), off], [t('bag.iv_market'), market]].filter((r) => r[1]).map(([a, b]) => IK.row(a, b, { sub: true })).join('');
 }
-const breakHtml = (ctx, sc, x) => backHtml(t('details.ask_break', { item: nameIt(x) })) + headHtml(ctx, x) + (breakParts(x.piece) || []).map((r) => IK.row(itemName(r.id), '×' + whole(r.qty))).join('')
-  + '<div class="ah-col">' + btn(t('bag.break_down'), 'ah-break', sc.pending ? t('allheroes.moving') : '', {}, true) + '</div>';
+/* one Rare or several: the parts they give, and the press that gives them up for those */
+const salvageHtml = (ctx, sc, xs, head) => { const ps = xs.map((x) => x.piece); return backHtml(t('salvage.ask', { item: pickWords(0, ps) })) + head + salvageRows(ctx.character, ps).map((r) => IK.row(...r)).join('')
+  + '<div class="ah-col">' + btn(forWords(ctx.character, ps), 'ah-salvage', sc.pending ? t('allheroes.moving') : salvageOff(ctx, xs), {}, true) + '</div>'; };
 const friendHtml = (ctx, sc, x) => backHtml(t('allheroes.give_friend')) + headHtml(ctx, x) + '<div class="ah-col">'
   + friendSeats({ account: ctx.account }, x.piece).map((f) => btn(t('details.give_to', { hero: f.name || '' }), 'ah-friend', sc.pending ? t('allheroes.moving') : '', { 'data-to': f.user + ':' + f.slot })).join('') + '</div>';
 function ruleHtml(ctx, sc, x) {
@@ -121,7 +126,7 @@ function ruleHtml(ctx, sc, x) {
 function oneHtml(ctx, sc, x) {
   if (sc.view === 'carry' && x.piece && x.kind === 'p') return upgrades(x.piece) ? backHtml(t('bag.sig_upgrade')) + upgradeAside(ctx, sc, x) : backHtml(t('bag.carry')) + carryAside(ctx, sc, x);
   if (sc.view === 'sell' && x.kind !== 'w') return sellHtml(ctx, sc, x);
-  if (sc.view === 'break' && x.piece) return breakHtml(ctx, sc, x);
+  if (sc.view === 'salvage' && x.piece && salvages(ctx.character, x.piece)) return salvageHtml(ctx, sc, [x], headHtml(ctx, x));
   if (sc.view === 'friend' && x.piece) return friendHtml(ctx, sc, x);
   if (sc.view === 'rule' && !x.piece) return ruleHtml(ctx, sc, x);
   const im = imbueOfItem(x.id), price = priceOf(ctx, x);
@@ -139,7 +144,10 @@ function manyHtml(ctx, sc, xs) {
     + (sale.n ? IK.row(t('allheroes.worth'), gold(sale.total), { tone: 'gold' }) : '') + (locked ? '<p class="ah-hint">' + esc(t('allheroes.locked_stay', { count: locked })) + '</p>' : '')
     + (sale.n && sale.unsold ? '<p class="ah-hint">' + esc(t('allheroes.unsold_stay', { count: sale.unsold })) + '</p>' : '');
   if (sc.view === 'sell' && sale.n) return backHtml(t('allheroes.sell_ask', { count: sale.n, gold: gold(sale.total) })) + head + (buybackNote(sale.n) ? '<p class="ah-hint">' + esc(buybackNote(sale.n)) + '</p>' : '') + '<div class="ah-col">' + btn(t('allheroes.sell_now_for', { gold: gold(sale.total) }), 'ah-sell', busy, {}, true) + '</div>';
-  return head + '<div class="ah-end">' + placesHtml(ctx, sc, xs) + '<div class="ah-foot">' + btn(t('controls.sell'), 'ah-view', busy || (sale.n ? '' : t('details.why_no_sale')), { 'data-view': 'sell' })
+  const salv = salvageList(ctx, xs);
+  if (sc.view === 'salvage' && salv.length) return salvageHtml(ctx, sc, salv, head);
+  return head + '<div class="ah-end">' + placesHtml(ctx, sc, xs) + '<div class="ah-foot">' + btn(salv.length && sale.n ? t('details.sell_for', { gold: gold(sale.total) }) : t('controls.sell'), 'ah-view', busy || (sale.n ? '' : t('details.why_no_sale')), { 'data-view': 'sell' })
+    + (salv.length ? btn(forWords(ctx.character, salv.map((s) => s.piece)), 'ah-view', busy || salvageOff(ctx, salv), { 'data-view': 'salvage' }) : '')
     + (stacks.length ? btn(t(locked === stacks.length ? 'allheroes.unlock_all' : 'allheroes.lock_all'), 'ah-lock', busy) : '') + btn(t('controls.clear'), 'ah-clear', '') + '</div></div>';
 }
 

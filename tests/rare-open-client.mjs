@@ -79,7 +79,7 @@ async function pure(base) {
   is('RC-2 a sealed Signature is one too', gold && [gold.cue, gold.find && gold.find.name], ['signature', 'Signature Seal']);
   is('RC-2 an opened find\'s alert has', !!helm && /Bronze Helm/.test(helm.text) && helm.item === 'bronze_helm', true);
   is('RC-2 ...and its press opens the report too, never another hero\'s Inventory', helm && [helm.action, helm.button], ['seal', 'Hunt Summary']);
-  is('RC-2 ...and an opened Rare its name and its Traits in lines', helm && [helm.cue, helm.find], ['rare', { lead: 'Rare · Sella', name: 'Bronze Helm', traits: 'Ash Walker I' }]);
+  is('RC-2 ...and an opened Rare is named by its Trait, its item beside its rarity', helm && [helm.cue, helm.find], ['rare', { lead: 'Rare Bronze Helm · Sella', name: 'Ash Walker I', traits: '' }]);
   const late = W.pieceNewsOf(hero({}, { hunt: { session_id: SID, hunt_id: 'mill_cellar', ended: true }, hunt_settle: { found: [{ id: ID(3), rarity: 'rare', at_ms: NOW, unopened: true }] } }), () => false, 'Sella', NOW);
   is('RC-2 the settle\'s own find is told', late.map((a) => a.text), ['Rare Seal for Sella']);
 
@@ -337,9 +337,9 @@ async function pure(base) {
 const RD = 'src/shell/windows/report-side.js', PI = 'src/session/piece-intents.js', SR = 'src/shell/windows/storage-rares.js', SQ = 'src/shell/rare-square.js';
 const PS = 'src/session/piece-sections.js', RO = 'src/session/rare-open.js', PW = 'src/shell/piece-words.js', RS = 'src/shell/windows/report-stage.js';
 const MUTANTS = [
-  ['RC-15 a Rare is sold unasked', 'src/shell/windows/report-sell.js', 'if (asksFirst(st, {', 'if (false && asksFirst(st, {'],
+  ['RC-15 a Rare is sold unasked', 'src/shell/windows/report-sell.js', 'if (asksFirst(st, { key: keyOf(p)', 'if (false && asksFirst(st, { key: keyOf(p)'],
   ['RC-15 a new price is sold on the old answer', 'src/shell/windows/report-sell.js', "'sell:' + p.id + ':' + p.sell", "'sell:' + p.id"],
-  ['RC-15 a locked Rare is sold', 'src/shell/windows/report-sell.js', "p.locked ? t('details.why_locked') : ", ''],
+  ['RC-15 a locked Rare is sold', 'src/shell/windows/report-sell.js', "(p.locked ? t('details.why_locked') : ", '('],
   ['RC-14 every find is a card of its own', 'src/shell/alert-prefs.js', "(a.piece.unopened ? 'seal|' : 'find|') + a.piece.rarity : null", 'null : null'],
   ['RC-14 a find stands until it is closed', 'src/data/alerts.js', "share: 'Share', fadeMs: 45000", "share: 'Share'"],
   ['RC-14 a Signature leaves by itself', PW, "stays: p.rarity === 'signature'", 'stays: false'],

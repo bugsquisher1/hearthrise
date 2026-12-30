@@ -5284,6 +5284,13 @@ jobs:
         run: |
           node tests/rare-rounds.mjs
           node tools/mutant-gate.mjs node tests/rare-rounds.mjs --mutate
+      # tests/rare-title.mjs
+      - name: Rare names - a Rare is called by its Trait on its own card, its item under it
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/rare-title.mjs
+          node tools/mutant-gate.mjs node tests/rare-title.mjs --mutate
       # tests/read-receipts.mjs
       - name: Read receipts - a fresh reader passed every player line
         if: ${{ !cancelled() }}
@@ -5303,6 +5310,13 @@ jobs:
         background: true
         run: |
           node tests/return-card.mjs
+      # tests/salvage-client.mjs
+      - name: Salvage - beside Sell on a spare Rare, its parts said first and no gold; a second Trait paid once and chosen
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/salvage-client.mjs
+          node tools/mutant-gate.mjs node tests/salvage-client.mjs --mutate
       # tests/same-rares-and-rings.mjs
       - name: Item Details - all of one Rare at once, which ring a third replaces, a ring bought goes to the hero on screen
         if: ${{ !cancelled() }}
@@ -9578,6 +9592,13 @@ jobs:
         run: |
           node tests/removed-by.mjs
           node tools/mutant-gate.mjs node tests/removed-by.mjs --mutate
+      # tests/salvage-db.mjs
+      - name: Salvage - spare Rares for Weapon or Armor Parts and no gold, all or none, and a second Trait for them (3690)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/salvage-db.mjs
+          node tools/mutant-gate.mjs node tests/salvage-db.mjs --mutate
       # tests/signature-active-db.mjs
       - name: Signature that works - the pieces section marks the one worn Signature the fight plays (3632)
         if: ${{ !cancelled() }}

@@ -34,7 +34,7 @@ import { cacheOpenHtml, cachesLeft, patchReportCache } from './report-cache.js';
 import { cacheGroundOf } from '../../data/ground-caches.js';
 import { isFirst } from '../iron-steps.js';
 import { rarePlans, wearPress, whyOn, wornBy, itemSays } from './report-wear.js';
-import { pieceName, standingWord } from '../piece-words.js';
+import { pieceName, rareTitle, standingWord } from '../piece-words.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { causeParts } from '../hunt-report.js';
 import { HUNT_REPORT } from '../../data/hunt-report.js';
@@ -270,7 +270,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
     patch: (li, x) => {
       const b = li.firstElementChild;
       if (!x.s && !x.p) return;
-      const on = side === 'seal' && (x.s ? sealed && st.kind === x.s.r : !sealed && st.pick === x.p.id), name = x.s ? sealWords(x.s) : pieceName(x.p);
+      const on = side === 'seal' && (x.s ? sealed && st.kind === x.s.r : !sealed && st.pick === x.p.id), name = x.s ? sealWords(x.s) : (rareTitle(x.p) ? rareTitle(x.p) + ', ' : '') + pieceName(x.p);
       cls(b, 'is-sel', on); attr(b, 'aria-pressed', on ? 'true' : 'false'); attr(b, 'aria-label', name);
       attr(b, 'title', x.s ? name + '\n' + t('summary.rr_rule') : name + (x.p.stored ? '\n' + t('work.ir_stored') : ''));
       if (x.s) text(b.querySelector('.ik-q'), x.s.n > 1 ? whole(x.s.n) : '');

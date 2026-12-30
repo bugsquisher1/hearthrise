@@ -78,6 +78,19 @@ const REROLL_WORDS = Object.freeze({
   insufficient_gold: 'Not enough gold',
 });
 
+/* Salvage, and the second Trait it buys (3690-salvage.sql; src/session/salvage.js) */
+const SALVAGE_WORDS = Object.freeze({
+  quote_changed: 'The price changed. Check it again.',
+  not_open: 'Not open yet',
+  piece_worn: 'Unequip It First',
+  piece_escrowed: 'In Use or Listed for Sale',
+  not_salvaged: 'Not a Rare',
+  salvage_short: 'Not enough parts',
+  hunt_open: 'Traits can\'t be added during a hunt.',
+  unknown_piece: 'That Rare Is Gone',
+  insufficient_gold: 'Not enough gold',
+});
+
 const RARE_OPEN_WORDS = Object.freeze({ unknown_piece: 'That Rare Is Gone', pieces_dark: 'Rares Cannot Be Opened Now', bad_slot: 'Hero Not Found', no_character: 'Hero Not Found',
   bad_value: 'Seal Setting Not Saved', bad_intent: 'The Rare Did Not Open' });
 /* A Rare into Storage or out of it (1512-rare-storage.sql; src/session/piece-intents.js storePieces) */
@@ -110,6 +123,8 @@ const CACHE_WORDS = Object.freeze({
 export const REFUSAL_VERB_WORDS = Object.freeze({
   /* opening a Rare, and Auto Open (1510-rare-open.sql; src/session/rare-open.js) */
   piece_open: RARE_OPEN_WORDS,
+  piece_salvage: SALVAGE_WORDS,
+  salvage_raise: SALVAGE_WORDS,
   piece_auto_open: RARE_OPEN_WORDS,
   piece_store: RARE_STORE_WORDS,
   piece_lock: (({ unknown_piece, piece_escrowed, piece_sealed }) => Object.freeze({ unknown_piece, piece_escrowed, piece_sealed }))(RARE_STORE_WORDS),   // 2950-rare-lock.sql
@@ -527,6 +542,8 @@ export const REFUSAL_WORDS = Object.freeze({
   piece_stored: 'In Storage. Withdraw it first.',   // 1512-rare-storage.sql: the sale, Break Down, a gift, Carry Over, a reroll
   piece_sealed: 'Break Its Seal First',   // 2031-flat-rerolls.sql: a reroll's read or press on a Rare still sealed (RARE_STORE_WORDS says the same)
   not_sellable: 'The Shop doesn\'t buy this',
+  salvage_short: 'Not enough parts',
+  not_salvaged: 'Not a Rare',
   sell_day_cap: 'Daily Shop sales limit reached',
   store_budget: 'Daily limit on town goods reached',   // 1288-store-day-budget.sql; with gold left in the day, src/shell/intent-words.js storeWords says how much
   not_giftable: 'Only a Rare or Very Rare can be given',

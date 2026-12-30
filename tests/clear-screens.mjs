@@ -98,7 +98,7 @@ async function pure(base) {
   const EL = { disabled: false, getAttribute: () => null, hasAttribute: () => false, matches: () => false, classList: { contains: () => false } }, press = (act, ev = { type: 'click' }) => A.actItem(ctx, act, ev, EL, () => {});
   const shut = acts(); await press('it-rework'); const works = acts(); await press('it-rest'); const goes = acts(), menu = acts({ menu: true });
   must(!['it-carry', 'it-reroll', 'it-ask:break', 'it-store'].some((x) => shut.includes(x)) && shut.includes('it-rework') && shut.includes('it-rest'), 'CS-5 folded, the presses are ' + shut.join());
-  must(works.includes('it-carry') && works.includes('it-reroll') && works.includes('it-ask:break') && !works.includes('it-store'), 'CS-5 with Rework open they are ' + works.join());
+  must(works.includes('it-carry') && works.includes('it-reroll') && !works.includes('it-ask:break') && !works.includes('it-store'), 'CS-5 with Rework open they are ' + works.join());
   must(goes.includes('it-store') && !goes.includes('it-carry'), 'CS-5 with More open they are ' + goes.join());
   const lost = menu.filter((x) => !works.includes(x) && !goes.includes(x));
   must(menu.includes('it-carry') && !lost.length, 'CS-5 the menu has ' + lost.join() + ', the card has not');

@@ -17,13 +17,11 @@ import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
 import { goldOf } from '../../../session/item-sections.js';
 import { huntGear } from '../../gear-gate.js';
-import { breakPiece, givePiece, lockPieces } from '../../../session/piece-intents.js';
+import { givePiece, lockPieces } from '../../../session/piece-intents.js';
 import { lockItems } from '../../../session/storage-intents.js';
-import { breakParts } from '../../../core/break-down.js';
 import { equipUpgrades } from '../../widgets/upgrade-line.js';
 import { acrossCount, equipAcross } from '../../equip-across.js';
 import { refusalWords, runIntent, withStored } from '../../intent-words.js';
-import { itemName } from '../../widgets/bits.js';
 import { nameWithTraits } from '../../piece-words.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { madeRows } from '../../made-better.js';
@@ -44,7 +42,7 @@ import { upgrades } from '../../../core/signature-upgrade.js';
 import { move, undoLast } from './moves.js';
 import { dropAt, endDrag, overDrag, startDrag } from './drag.js';
 import { openRest } from '../../open-rest.js';
-import { listIt, sellAll, sellOne, sellSpare, sellStored, spareSaleOf, storedSale } from './sell.js';
+import { listIt, sellAll, sellOne, sellSpare, sellStored, spareSaleOf, storedSale, salvageAll } from './sell.js';
 import { buyNow, readSales } from './buyback.js';
 
 const TABS = Object.freeze([...IRON_CATS, ['imbue', null]]);
@@ -204,11 +202,7 @@ function pressAside(ctx, sc, action, el, repaint) {
     case 'ah-carry-pick': sc.carryTo = el.getAttribute('data-key'); sc.ask = null; return repaint();
     case 'ah-carry-stop': return carryStop(ctx, sc, x, el.getAttribute('data-key'), repaint);
     case 'ah-carry-go': return (upgrades(x.piece) ? upgradeNow : carryNow)(ctx, sc, x, el.getAttribute('data-key'), repaint);
-    case 'ah-break': {
-      const parts = breakParts(x.piece) || [];
-      sc.view = null; sc.undo = null;
-      return runIntent(sc, repaint, () => breakPiece(ctx.account, ctx.character, x.piece), t('bag.breaking'), () => t('bag.broke', { parts: parts.map((p) => t('bag.break_part', { count: p.qty, name: itemName(p.id) })).join(', ') }), ctx.character);
-    }
+    case 'ah-salvage': return salvageAll(ctx, sc, several ? xs : [x], repaint);
     case 'ah-friend': {
       const to = (x.piece.give ? x.piece.give.to : []).find((f) => f.user + ':' + f.slot === el.getAttribute('data-to'));
       if (!to) return undefined;

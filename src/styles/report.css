@@ -217,6 +217,8 @@
 :root[data-ui="iron"] .rr-name.is-wide { width: calc(211 * var(--m-ap)); }
 :root[data-ui="iron"] .rr-name.is-wide + .rr-stats { top: calc(9.5 * var(--m-ap)); }
 :root[data-ui="iron"] .rr-name.is-wide + .rr-stats > div:not(:last-child) { display: none; }   /* who found it stays, beside the rarity */
+:root[data-ui="iron"] .rr-name.is-pair.is-wide > b { display: none; }   /* two Traits named above their own rules: with no room for both, the item's name heads the sheet and the pair isn't said twice */
+:root[data-ui="iron"] .rr-name.is-pair.is-wide > .rr-kick { max-width: calc(108 * var(--m-ap)); min-height: 2.4em; font-size: var(--t-small); }   /* clear of who found it */
 :root[data-ui="iron"] .rr-name.is-least { top: calc(6 * var(--m-ap)); }   /* the sheet at 125 %, two long rules in Portuguese or Polish: the last under the presses (2026-12-26) */
 :root[data-ui="iron"] .rr-name.is-least > b { font-size: var(--t-lead); line-height: 1.05; }
 :root[data-ui="iron"] .rr-name.is-least > .rr-traits { margin-top: 0; padding-top: 2px; }

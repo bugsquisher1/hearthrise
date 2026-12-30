@@ -63,7 +63,7 @@ const bag = (e) => {
   e.state = Object.assign({}, e.state, { bank_cap: 100, level_xp: LEVEL_5_XP * 400 });
   e.inventory = Object.assign({}, e.inventory, { apprentice_staff: 1, apprentice_primer: 1 });
   e.bag_rules = Object.assign({}, e.bag_rules, { loot: { iron_helm: 'deposit', rat_tail: 'ignore' } });
-  e.pieces = { pieces: [{ id: RARE, base: 'steel_helm', slot: 'helmet', rarity: 'rare', traits: [{ id: 'last_file', rank: 2 }], il: 40, worn: null, escrow: null, sell: 18886 }], sell_left: 20, give_left: 3 };
+  e.pieces = { pieces: [{ id: RARE, base: 'steel_helm', slot: 'helmet', rarity: 'rare', traits: [{ id: 'last_file', rank: 2 }], il: 40, worn: null, escrow: null, sell: 18886, forge_fee: 50000 }], salvage: { need: 20, rare: 1, very_rare: 5, have: 12 }, sell_left: 20, give_left: 3 };
 };
 const town = (e) => { bag(e); for (const k of HUNT) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null }); };
 const openBag = async (page) => await openWin(page, 'b', 'inventory') && wait(page, (b) => { const w = document.querySelector(b + '.iv-well'); return !!w && w.getBoundingClientRect().height > 0 && !!document.querySelector(b + '.hw-pocket[data-item="iron_helm"]'); }, B);
@@ -504,7 +504,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('IL-16')) for (const lang of ['en', 'pl-PL', 'pt-BR']) {
       const speak = (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang);
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: speak, shippedFonts: true, mutateEnv: (e) => { town(e); Object.assign(e.pieces.pieces[0], { rarity: 'very_rare', traits: [{ id: 'last_file', rank: 2 }, { id: 'worrier', rank: 1 }] }); } });
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: speak, shippedFonts: true, mutateEnv: (e) => { town(e); } });
       /* `foot`: scrolled to its foot and read as that scroll is told, before the next repaint writes the line anyway */
       const read = (foot = false) => page.evaluate(async ([b, down]) => {
         const p = document.querySelector(b + '.iv-item.is-on'), body = p && p.querySelector('.it-body');
@@ -520,10 +520,10 @@ async function checks(overrides, shots, opts) {
           cut: btns.concat(says || []).filter((e) => words(e).left < e.getBoundingClientRect().left || words(e).right > e.getBoundingClientRect().right).map((e) => e.textContent) };
       }, [B, foot]);
       if (!up || !(await openBag(page))) fails.push('IL-16 CONTROL: the Inventory did not open in ' + lang);
-      else for (const [what, sel] of [['a helmet', '.hw-pocket[data-item="iron_helm"]'], ['a Rare', '.hw-pockets > li[data-piece]'], ['a Rare on a 560 px page', '.hw-pockets > li[data-piece]']]) {
+      else for (const [what, sel] of [['a helmet', '.hw-pocket[data-item="iron_helm"]'], ['a Rare', '.hw-pockets > li[data-piece]'], ['a Rare on a 530 px page', '.hw-pockets > li[data-piece]']]) {
         const at = ' for ' + what + ' in ' + lang, low = what.endsWith('page'), rare = what.startsWith('a Rare');
         /* since week audit 89 the window ends at the page's foot, so at 641 every hero is in view and only a lower page puts some under the presses */
-        if (low) { await page.setViewportSize({ width: 1366, height: 560 }); await page.waitForTimeout(300); await go(page, B + '.hw-pocket[data-item="iron_helm"]'); }
+        if (low) { await page.setViewportSize({ width: 1366, height: 530 }); await page.waitForTimeout(300); await go(page, B + '.hw-pocket[data-item="iron_helm"]'); }
         await go(page, B + sel);
         await shot(page, 'item-641-' + lang + '-' + what.slice(2));
         const shut = await read();

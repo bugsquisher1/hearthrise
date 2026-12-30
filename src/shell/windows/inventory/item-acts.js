@@ -7,14 +7,17 @@
 // the window first (`sc.ask`); a plain stack under ASK_FROM gp sells at once (owner: "rapid, repeated inventory management"). After an act that takes
 // the item out of the bag, the next one is picked (item-facts.js afterIt).
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/salvage.js';
 import '../../../data/text/late/details.js';
 import { ITEMS } from '../../../data/items.js';
 import { gold } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { nameOf } from '../../../session/item-sections.js';
-import { sellPiece, breakPiece, givePiece, lockPieces } from '../../../session/piece-intents.js';
+import { sellPiece, givePiece, lockPieces } from '../../../session/piece-intents.js';
+import { raisePiece, salvageRares, yieldOf } from '../../../session/salvage.js';
+import { busyWords, gotWords, isSalvage } from '../../salvage-words.js';
+import { pickForged } from '../../../session/hearth-forge.js';
 import { lateImport } from '../../../utils/late-import.js';
-import { breakParts } from '../../../core/break-down.js';
 import { runIntent, refusalText } from '../../intent-words.js';
 import { itemName } from '../../widgets/bits.js';
 import { isRareOnly } from '../../hunt-ground-facts.js';
@@ -25,7 +28,7 @@ import { actPair } from '../../pair-view.js';
 import { itemOf, heroFacts, roleMove, slotFor, verdictFor } from '../../item-verdicts.js';
 import { depositChest } from '../../open-chest.js';
 import { clearSelection, pressSelect } from './selection.js';
-import { orderOf, rareKey, sellPicked, breakAll, putAway } from './rare-picks.js';
+import { orderOf, rareKey, sellPicked, putAway } from './rare-picks.js';
 import { stateOf, confirmFor, primaryOf } from './state.js';
 import { itemDoors } from './actions.js';
 import { putOn } from './piece-acts.js';
@@ -118,6 +121,7 @@ export function actItem(ctx, action, ev, el, repaint) {
     case 'it-ask': ask(st, sub, el); repaint(); return true;
     case 'it-no': sc.ask = null; repaint(); return true;
     case 'it-yes': sayYes(st, sub, repaint, send, Number(el.getAttribute('data-all')) || 0); return true;
+    case 'it-take': if (sub.piece && sub.piece.forge) send(() => pickForged(st.account, st.cs, sub.piece, el.getAttribute('data-trait')), t('salvage.taking'), () => '', 'item'); return true;
     case 'it-rule': sc.ask = null; D.doRule(st, sub.id, el.getAttribute('data-rule'), repaint); return true;
     default: return false;
   }
@@ -257,15 +261,15 @@ function sayYes(st, sub, repaint, send, all = 0) {
   if (a.kind === 'sell' && p.sell !== a.total) { sell(st, sub, repaint); return; }
   /* one of several: a copy goes, so the window stays on the cell. `all`: as many as the press said, the cell's own Rare last. What a refusal cut short is said after what was done */
   const many = sub.same.length > 1, one = sub.same[0], cut = (r, words) => words + (r && r.stopped ? ' ' + refusalText(r.stopped, st.cs) : '');
-  if ((all || !many) && a.kind !== 'friend') afterIt(st, sub);
+  if ((all || !many) && (a.kind === 'sell' || a.kind === 'salvage')) afterIt(st, sub);
   if (a.kind === 'sell' && all) { send(() => sellPicked(st, [], sub.same.slice(0, all)), t('bag.selling'), (r) => cut(r, t('bag.piece_sold', { gold: gold(r.paid) })), null); return; }
   if (a.kind === 'sell') { send(() => sellPiece(st.account, st.cs, one), t('bag.selling'), () => t('bag.piece_sold', { gold: gold(one.sell) }), null); return; }
-  if (a.kind === 'break') {
-    const parts = breakParts(p) || [], got = (n) => t('bag.broke', { parts: parts.map((x) => t('bag.break_part', { count: x.qty * n, name: itemName(x.id) })).join(', ') });
-    if (all) send(() => breakAll(st, sub.same.slice(0, all)), t('bag.breaking'), (r) => cut(r, got(r.n)), null);
-    else send(() => breakPiece(st.account, st.cs, one), t('bag.breaking'), () => got(1), null);
+  if (a.kind === 'salvage') {
+    const go = all ? sub.same.slice(-all) : [one], got = isSalvage(st.cs, go) ? yieldOf(st.cs, go) : null;
+    if (got) send(() => salvageRares(st.account, st.cs, go), busyWords(), () => gotWords(got, st.cs), null);
     return;
   }
+  if (a.kind === 'raise') { send(() => raisePiece(st.account, st.cs, p), t('salvage.adding'), () => '', 'item'); return; }
   const seat = a.kind === 'friend' ? friendSeats(st, p).find((x) => x.user + ':' + x.slot === a.to) : null;
   if (!seat) { repaint(); return; }
   afterIt(st, sub, HANDED);

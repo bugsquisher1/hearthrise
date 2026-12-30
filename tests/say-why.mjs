@@ -254,6 +254,7 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/windows/report-sell.js': [
     { cond: 'st.pending || !!why', words: "why || gold(p.sell)", where: 'Sell on an opened Rare: the press\'s own second line says "Item Locked" or "Shop Limit Reached" in the price\'s place' },
+    { cond: 'st.pending || !!why', words: "why || partsText(yieldOf(cs, [p]))", where: 'Salvage beside it: "Item Locked" in the parts\' place' },
   ],
   /* upgrades put on during a hunt (hunt-upgrades.js): the next press waits for the pieces on their way, and says so itself */
   'src/shell/needs-you.js': [
@@ -491,10 +492,9 @@ export const REASONS = Object.freeze({
     { cond: '!!off', words: "text(li.querySelector('.hw-fit-need'), short ? need.text : rule)", where: 'the fit row\'s need line ("Needs Level 30 — you\'re 28"), or in a hunt its rule ("Only another sword while hunting"); a copy of the worn piece: its change line reads "Same as worn" (fitDeltaHtml, fitOffWhy; C1-F18)' },
     { cond: 'sc.pending || off || short', words: 'pieceFitLines(p, need, { locked: off, lockWhy: rule })', where: 'a Trait piece\'s fit row: its need line (pieceFitLines) says the Level or the hunt\'s rule for it (huntWearWhy); where it was found is its own plain line (blind newcomer audit v0.3.10)' },
     /* a Trait piece's Sell (1072-piece-verbs.sql): off when the store prices none or the account's sales today are spent */
-    { cond: 'sc.pending || !!held || !bw || !!bw.off', words: 'bw.text + (bw.off ? \' · \' + bw.off : \'\')', where: 'a Trait piece\'s Break down (1408-break-down.sql): off in a hunt, which the button says' },
     { cond: 'sc.pending || !!storeWhy', words: "(storeWhy ? ' · ' + storeWhy : '')", where: 'a Trait piece\'s Deposit (1627-rare-storage-town.sql): off in a hunt, which the button says' },
     /* a locked Rare (2950-rare-lock.sql): the row's own Unlock says "Item locked" beside every press the lock holds off */
-    ...['sc.pending || !!held || !!why', 'sc.pending || !!held || !bw || !!bw.off', 'sc.pending || !!shut || !!held', 'sc.pending || !!held'].map((cond) => (
+    ...['sc.pending || !!held || !!why', 'sc.pending || !!shut || !!held', 'sc.pending || !!held'].map((cond) => (
       { cond, words: "held ? held + ' · ' + t('controls.unlock')", where: 'a locked Rare\'s presses: its Unlock, in the same row, reads "Item locked · Unlock", and data-off-why says it on a press' })),
     { cond: 'sc.pending || !!held || !!why', words: 'text(sellB, why ? why', where: 'a Trait piece\'s Sell: the button reads why it is off (the store does not buy it, no more sales today)' },
     /* Equip on the hero a Rare suits (piece-suits.js): off while that hero is out hunting */

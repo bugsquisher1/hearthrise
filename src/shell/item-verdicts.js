@@ -261,7 +261,7 @@ export function verdictsFor(item, heroes) {
   const out = (heroes || []).filter(Boolean).map((h) => verdictFor(item, h));
   if (out.length && out[0].slot === 'ammo') return out;
   /* a Signature is Recommended only to a hero whose weapon plays it; for the rest its numbers stay a plain Upgrade (Riverstone Earrings, a Water heal's, for a hammer hero: played 2026-12-25) */
-  const best = out.filter((r) => r.verdict === 'upgrade' && !r.gain.some((tr) => tr.signature && !tr.used)).sort((a, b) => b.score - a.score)[0];
+  const best = out.filter((r) => r.verdict === 'upgrade' && !r.otherArm && !r.gain.some((tr) => tr.signature && !tr.used)).sort((a, b) => b.score - a.score)[0];
   if (best) best.verdict = 'best';
   return out;
 }

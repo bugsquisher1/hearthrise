@@ -588,6 +588,8 @@
 :root[data-ui="iron"] .ik-row { display: flex; justify-content: space-between; align-items: baseline; gap: calc(7 * var(--m-ap)); white-space: nowrap;
   font: 500 var(--t-body)/1.5 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-label); }
 :root[data-ui="iron"] .ik-row > :last-child { font-weight: 700; color: var(--k-value); }
+:root[data-ui="iron"] .ik-row.is-wrap { flex-wrap: wrap; row-gap: 0; }   /* a long pair in a narrow pane (Polish): the value takes a line of its own, never cut */
+:root[data-ui="iron"] .ik-row.is-wrap > :last-child { margin-left: auto; }
 :root[data-ui="iron"] .ik-row.is-sub > :last-child { font-weight: 500; color: var(--k-ink); }
 :root[data-ui="iron"] .ik-row.is-tag > :first-child { font: 700 var(--t-micro)/1.5 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
 :root[data-ui="iron"] .ik-row > :last-child.is-gain { color: var(--k-gain); }

@@ -20,7 +20,7 @@ import { t } from '../../render/player-text.js';
 import { statLines, compare } from '../bag-model.js';
 import { shownLevel, plusOf } from '../iron-stats.js';
 import { standingOf } from '../item-standing.js';
-import { traitRules, pieceName, nameWithTraits, titleOf } from '../piece-words.js';
+import { traitRules, pieceName, nameWithTraits, rareTitle, titleOf } from '../piece-words.js';
 import { planWords } from '../loot-dispatch.js';
 import { pieceWords, pieceVital } from '../../data/armour-weights.js';
 import { ironOn, tw } from './inventory/iron-words.js';
@@ -61,8 +61,8 @@ export function tipHtml(id, o) {
   /* a Rare or Signature piece's name in its frame's colour, its step named after the kind (src/shell/item-standing.js) */
   const std = standingOf(opt.piece || id);
   /* (lane/cloud-signatures-drop) a Signature piece is named for its Signature, never its base (the found line names it so) */
-  let h = '<b class="hw-tip-name' + (std ? ' is-' + std : '') + '">' + esc(std === 'signature' && opt.piece ? pieceName(opt.piece) : itemName(id)) + '</b>'
-    + '<span class="hw-tip-kind">' + esc(kindWords(id, opt.piece)) + '</span>';
+  let h = '<b class="hw-tip-name' + (std ? ' is-' + std : '') + '">' + esc(std === 'signature' && opt.piece ? pieceName(opt.piece) : rareTitle(opt.piece) || itemName(id)) + '</b>'
+    + '<span class="hw-tip-kind">' + esc(rareTitle(opt.piece) ? titleOf(opt.piece) + ', ' + kindWords(id) : kindWords(id, opt.piece)) + '</span>';
   /* THE NEW INTERFACE (?ui=iron) says what Item Details says (inventory/iron-item.js): a piece's numbers and no story or slot line under them,
      a stack's one line as a sentence, and Loot Rule for the loot plan (hunting review 2026-12-22, H08) */
   const worn = iron && !!ITEMS[id] && !!ITEMS[id].slot && ITEMS[id].slot !== 'ammo';
@@ -79,7 +79,8 @@ export function tipHtml(id, o) {
     + (opt.piece && opt.piece.worn && opt.piece.worn.active === false ? '<p class="hw-tip-line hw-tip-needs is-short"><small>' + esc(t('details.signature')) + '</small>' + esc(t('details.signature_off')) + '</p>' : '');
   /* a Rare's Traits, each at its rank with what it does there (visual read 2026-12-05, lane/traits-live: the card said "Rare" and never
      which Trait, so a player could not tell what the piece was for); a plain item that always carries one (a Tower weapon) the same */
-  for (const tr of traitRules(opt.piece || id)) h += '<p class="hw-tip-line hw-tip-trait"><small>' + esc(tr.head) + '</small>' + esc(tr.text) + '</p>' + stackLine(tr.id);
+  const traits = traitRules(opt.piece || id), said = traits.length === 1 && !!rareTitle(opt.piece);   // the one Trait is the card's title: its rule stands with no second heading of it
+  for (const tr of traits) h += '<p class="hw-tip-line hw-tip-trait">' + (said ? '' : '<small>' + esc(tr.head) + '</small>') + esc(tr.text) + '</p>' + stackLine(tr.id);
   /* a made imbuement: what it does (shell/imbue-words.js, 21 11.6.3); its Level is a line of its own below, as a piece's is */
   const imb = imbueOfItem(id);
   const eff = imbueEffect(imb);

@@ -34,6 +34,7 @@ import { refusalText } from '../intent-words.js';
 import { itemIconHtml, itemName, itemNameFor } from '../widgets/bits.js';
 import { titleBadgeHtml } from './character/title-art.js';
 import { fightOf, heroesOf, titleOfCall } from '../boss-reports.js';
+import { patchRare, pressRare } from './first-rare.js';
 
 const DROPS_SHOWN = 6, GAP = 6;
 /* one card stands at a time: its title's press on the way, and what the server refused it with */
@@ -111,7 +112,9 @@ export function patchCard(el, ctx, up, gone = 0) {
   const $ = (q) => el.querySelector(q), call = up.called ? roomOfHunt(up.run.hunt) : null, face = headPathFor(up.boss) || '', an = analyzerOf(ctx.character), view = an && (an.party || an.hero);
   if ($('.bc-face > img').getAttribute('src') !== face) attr($('.bc-face > img'), 'src', face);
   text($('h3'), call ? call.Boss : MONSTERS[up.boss].name);
-  const drops = dropsOf(up, view ? view.loot : Object.entries((up.run.tally && up.run.tally.loot) || {}).map(([item, count]) => ({ item, count })));
+  /* his first Rare in its place (./first-rare.js); beside it the Bones he always leaves are not listed */
+  const rare = patchRare($('.bc-rare'), ctx, up);
+  const drops = dropsOf(up, view ? view.loot : Object.entries((up.run.tally && up.run.tally.loot) || {}).map(([item, count]) => ({ item, count }))).filter((d) => !rare || d[1] !== null);
   prop($('.bc-drops'), 'hidden', !drops.length);
   const { gear, rest } = gearFirst(drops), build = (d) => element(ctx.doc, '<li><i>' + itemIconHtml(ctx.glyphs, d[0]) + '</i><span></span></li>'), piece = (d) => element(ctx.doc, '<li><i>' + itemIconHtml(ctx.glyphs, d[0]) + '</i><span></span><small></small></li>');
   rows($('.bc-gear'), gear, { key: (d) => d[0], build: piece, patch: (/** @type {HTMLElement} */ li, [id, n]) => { li.style.setProperty('--bc-n', String(gear.findIndex((d) => d[0] === id))); text(li.querySelector('span'), n > 1 ? whole(n) + ' ' + itemNameFor(id, n) : itemName(id)); text(li.lastElementChild, rowNeed(ctx.character, id)); } });
@@ -126,7 +129,7 @@ export function patchCard(el, ctx, up, gone = 0) {
     prop(press, 'hidden', !step.act); prop($('.bc-title > em'), 'hidden', !!step.act); prop(press, 'disabled', PRESS.pending);
     text(press, t(step.act === 'wear' ? 'bossfight.vic_wear' : 'bossfight.vic_claim'));
   }
-  prop($('.bc-on'), 'hidden', up.last);
+  prop($('.bc-on'), 'hidden', up.last || rare);
   prop($('.bc-next'), 'hidden', !up.over || summaryDone(ctx.character, up.run.id));   // the one way on: a new player's first boss left them with no lit press (Tyler 2026-12-30)
   /* what is left of its time on screen, on a hunt that goes on */
   prop($('.bc-time'), 'hidden', up.over || waitsFor(el)); cls(el, 'is-out', !up.over);
@@ -140,6 +143,7 @@ export function pressCard(ctx, up, e) {
   if (act === 'close') { PRESS.msg = ''; return true; }
   /* the player's own switch, also in Settings: no boss's card again (Tyler 2026-12-30) */
   if (act === 'off') { PRESS.msg = ''; setSwitch(heroesOf(ctx), BOSS_KILL_REPORTS, false, serverNowOf(ctx.character)); return true; }
+  if (act === 'rare') { pressRare(ctx, up, e); return false; }
   if (act !== 'title' || PRESS.pending) return false;
   const id = titleOfCall(roomOfHunt(up.run.hunt)), step = titleStep(ctx, id);
   if (!step.act) return false;

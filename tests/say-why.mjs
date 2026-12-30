@@ -218,6 +218,9 @@ export const REASONS = Object.freeze({
   'src/shell/windows/boss-card.js': [
     { cond: 'PRESS.pending', words: "text($('.hh-intent-msg'), PRESS.msg)", where: 'Claim Title or Set as Title while the server answers: the line below says what it answered' },
   ],
+  'src/shell/windows/first-rare.js': [
+    { cond: 'PRESS.pending || !!step.why', words: ': PRESS.msg || step.why)', where: 'Equip on the first Rare: the line under it says the rule that holds it, or what the server answered; while the server answers, the press is in flight' },
+  ],
   'src/shell/death-replay-view.js': [
     { cond: 'at >= film.length', words: "at >= film.length ? 'early.watch_again'", where: 'Skip once a fight\'s film is over: the end stands on screen, and Play reads Watch Again' },
   ],

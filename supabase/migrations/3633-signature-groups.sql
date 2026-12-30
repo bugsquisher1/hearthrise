@@ -21,20 +21,26 @@
 -- REVERSIBLE: hr_worn_signature_of as 1071 has it, the three splices out.
 -- ════════════════════════════════════════════════════════════════════════
 
-create or replace function public.hr_signature_group(p_equip_slot text) returns text language sql immutable set search_path to 'public', 'pg_catalog' as $f$
-  select case when p_equip_slot in ('weapon', 'shield') then 'weapons'
+create or replace function public.hr_signature_group(p_equip_slot text) returns text language plpgsql immutable set search_path to 'public', 'pg_catalog' as $f$
+begin
+  -- (plpgsql, as the next one is: a save reads both many times, and a language sql body is planned again on each: tests/settle-budget.mjs SB-3)
+  return case when p_equip_slot in ('weapon', 'shield') then 'weapons'
               when p_equip_slot in ('cape', 'belt', 'ring1', 'ring2', 'necklace', 'earrings') then 'accessories'
-              when p_equip_slot in ('helmet', 'body', 'gloves', 'pants', 'boots') then 'armor' end $f$;
+              when p_equip_slot in ('helmet', 'body', 'gloves', 'pants', 'boots') then 'armor' end;
+end $f$;
 
 create or replace function public.hr_worn_signature_pieces(p_user uuid, p_slot int)
 returns table (id uuid, equip_slot text, signature text, worn_at timestamptz, works boolean)
-language sql stable security definer set search_path to 'public', 'pg_catalog' as $f$
+language plpgsql stable security definer set search_path to 'public', 'pg_catalog' as $f$
+#variable_conflict use_column
+begin
   -- held as its piece is: the base in its equip slot, no escrow (1071)
-  select p.id, p.worn_equip_slot, p.signature, p.worn_at,
+  return query select p.id, p.worn_equip_slot, p.signature, p.worn_at,
          row_number() over (partition by public.hr_signature_group(p.worn_equip_slot) order by p.worn_at, p.id) = 1
     from public.trait_pieces p
     join public.player_equipment e on e.user_id = p.user_id and e.slot = p.worn_slot and e.equip_slot = p.worn_equip_slot and e.item_id = p.base
-   where p.user_id = p_user and p.worn_slot = p_slot and p.escrow is null and p.signature is not null $f$;
+   where p.user_id = p_user and p.worn_slot = p_slot and p.escrow is null and p.signature is not null;
+end $f$;
 
 do $mig$
 begin

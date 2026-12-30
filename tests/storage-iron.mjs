@@ -22,19 +22,23 @@
 //         stands inside its frame with nothing over it; with room for one, T opens Storage and not the Inventory in its place (town review T138, T139)
 //   ST-9  on a hunt, Storage shut (Tyler 2026-12-25): Upgrade Bag stands alone in the Inventory's row, inside its frame, asks at its price and sends one
 //         purchase; no deposit stands there; at the bag's largest the row is gone
+//   ST-10 a food or drink for every hero (Tyler, 2026-12-30): with plenty in Storage of a better one no hero uses, one line says so; its press sends one bar a
+//         hero with it on, before the weaker one and by the same rule, and moves no item; closed, it stays closed; one every hero uses, a weaker one, a few
+//         left over, or a kind the hero has no rule for says nothing
 //   ST-6  the switch off: the live window as it was, and the new sheet and drawings never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-22 | Storage under the new interface - chests hold their own items, one move a press, purchases ask first
 // ci-run: node tests/storage-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/storage-iron.mjs --mutate
-// mutant-anchors: src/shell/window-fit.js src/shell/window-manager.js
+// mutant-anchors: src/shell/party-supply.js src/shell/window-fit.js src/shell/window-manager.js
 // mutant-anchors: src/shell/shell.js src/shell/windows/storage-iron.js src/shell/windows/storage-iron/carry.js src/shell/windows/storage.js src/shell/iron-sizes.js src/shell/windows/inventory/store-row.js src/shell/windows/inventory/store-side.js src/shell/windows/inventory/item-acts.js src/shell/windows/inventory/item-facts.js src/styles/iron-storage.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
 import { chestStoreOf } from '../src/session/storage-chests.js';
 import { matchingIds } from '../src/shell/storage-model.js';
+import { barWith, unusedOf, useForAll } from '../src/shell/party-supply.js';
 import { shownIn } from '../src/shell/windows/storage-iron/model.js';
 
 const W = '[data-hs-win="storage"] ', B = '[data-hs-win="inventory"] ';
@@ -61,6 +65,13 @@ const onHunt = (e) => {
   Object.assign(e, was);
   Object.assign(e.state, { active_kind, active_id });
 };
+/* the same with drinks in Storage, and a bar that drinks the weaker one below 45% Mana */
+const drinks = (e) => {
+  account(e);
+  Object.assign(e.bank, { turnip_juice: 894, tomato_juice: 788 });
+  e.hunt_settings = Object.assign({}, e.hunt_settings, { slots: [DRINK('turnip_juice', 45, 894)] });
+};
+const DRINK = (id, below, count) => ({ action: { type: 'consume', id }, conditions: [{ metric: 'self_mana_pct', op: 'lt', value: below }], join: 'and', enabled: true, usable: true, count });
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
 const openStore = async (page) => await openWin(page, 't', 'storage') && wait(page, ([w, b]) => { const e = document.querySelector(w + '.stg-chest'), i = document.querySelector(b + '.iv-store:not([hidden])'); return !!e && getComputedStyle(e).position === 'relative' && !!i && getComputedStyle(i).display === 'flex'; }, [W, B], 8000);
 const go = async (page, q, o) => { await page.click(q, Object.assign({ timeout: 4000 }, o)); await page.waitForTimeout(250); };
@@ -78,10 +89,27 @@ function pure() {
   }
   const rows = (o) => Object.entries(o).map(([id, qty]) => ({ id, qty })), m = matchingIds(rows({ iron_sword: 1, iron_bar: 40, oak_log: 7, bones: 3 }), rows(BANK), new Set(['bones']));
   if (m.join() !== 'iron_bar') bad.push('ST-0 Deposit Matching Items names ' + JSON.stringify(m));
+  /* ST-10: who is told what, and the bar a press makes */
+  const hero = (slots, bank = {}) => ({ read: (k) => (k === 'hunt_settings' ? { preset: 0, role: 'tank', discipline: 'melee', store: [], slots } : k === 'inventory' ? {} : k === 'bank' ? bank : null) });
+  const says = (slots, bank, hidden) => { const u = unusedOf([hero(slots, bank), hero(slots, bank)], rows(bank), hidden); return u ? u.id + ' ' + u.users + '/' + u.of : ''; }, both = { turnip_juice: 894, tomato_juice: 788 };
+  const told = [says([DRINK('turnip_juice', 45, 1)], both), says([DRINK('tomato_juice', 45, 1)], both), says([DRINK('turnip_juice', 45, 1)], { turnip_juice: 894, tomato_juice: 60 }), says([DRINK('cooked_shrimp', 45, 1)], both), says([DRINK('turnip_juice', 45, 1)], both, ['tomato_juice']),
+    says([DRINK('turnip_juice', 45, 1), { ...DRINK('tomato_juice', 45, 1), enabled: false }], both)].join('|');
+  if (told !== 'tomato_juice 0/2|||||tomato_juice 0/2') bad.push('ST-10 the unused line says ' + told);
+  const bar = (slots) => (barWith(hero(slots, both), 'tomato_juice') || []).filter(Boolean).map((w) => w.action.id + ' ' + w.conditions[0].value + (w.enabled === false ? ' off' : '')).join();
+  if (bar([DRINK('turnip_juice', 35, 1)]) !== 'tomato_juice 35,turnip_juice 35' || bar([DRINK('turnip_juice', 35, 1), { ...DRINK('tomato_juice', 50, 1), enabled: false }]) !== 'turnip_juice 35,tomato_juice 50') bad.push('ST-10 the bar reads ' + bar([DRINK('turnip_juice', 35, 1)]));
+  if (barWith(hero(Array.from({ length: 20 }, () => DRINK('turnip_juice', 45, 1)), both), 'tomato_juice') !== null) bad.push('ST-10 a full bar takes one more');
   /* town review T21: no stored stack has a price of the Shop's, so Value and Rarity read as Name */
   const sorted = (sort) => shownIn(st, rows({ bones: 9, copper_ore: 3, iron_bar: 2, iron_helm: 1 }), [], { mode: 'all' }, { cat: 'all', sort, query: '' }).stacks.map((r) => r.id).join();
   if (sorted('name') !== 'bones,copper_ore,iron_bar,iron_helm' || !/^iron_helm,/.test(sorted('value')) || !/,bones$/.test(sorted('value')) || !/^iron_helm,/.test(sorted('rarity'))) bad.push('ST-0 sorted by Name, Value, Rarity: ' + JSON.stringify(['name', 'value', 'rarity'].map(sorted)));
   return bad;
+}
+
+/* ST-10: one press reaches each hero that lacks it, once, and names who has no room */
+async function everyHero() {
+  const sent = [], on = (name, ids, ok = true) => ({ name, read: (k) => (k === 'hunt_settings' ? { preset: 0, role: 'tank', discipline: 'melee', store: [], slots: ids.map((id) => DRINK(id, 45, 1)) } : null), setHuntOptions: async (p, o) => { sent.push(name + ':' + o.slots.filter(Boolean).length); return ok ? { ok: true } : { ok: false, error: 'rate_limited' }; } });
+  const r = await useForAll([on('a', ['turnip_juice']), on('b', ['tomato_juice']), on('c', Array(20).fill('turnip_juice')), on('d', ['turnip_juice']), on('e', ['turnip_juice'], false)], 'tomato_juice');
+  const got = sent.join() + ' ' + r.set.map((h) => h.name) + ' ' + r.full.map((h) => h.name) + ' ' + r.error;
+  return got === 'a:2,d:2,e:2 a,d c rate_limited' ? [] : ['ST-10 one press for every hero did ' + got];
 }
 
 const LOOK = ([w, b]) => {
@@ -94,7 +122,7 @@ const LOOK = ([w, b]) => {
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
-    if (runs('ST-0') && !overrides) fails.push(...pure());
+    if (runs('ST-0') && !overrides) fails.push(...pure(), ...await everyHero());
     if (runs('ST-1')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
       const at = ' at ' + viewport.width + 'x' + viewport.height, { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: account });
       if (!up || !(await openStore(page))) fails.push('ST-1 Storage did not open beside the Inventory' + at);
@@ -291,6 +319,24 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('ST-9 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('ST-10')) for (const press of ['use-all', 'use-hide']) {
+      const { ctx, page, errors, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: drinks }), line = () => page.evaluate((w) => { const e = document.querySelector(w + '.stg-unused'); return e && !e.hidden ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }, W);
+      if (!up || !(await openStore(page))) fails.push('ST-10 CONTROL: Storage did not open');
+      else {
+        const was = await line(), of = (/ 0\/(\d) Heroes/.exec(was) || [])[1];
+        if (!/^Tomato Juice \+300 Mana Used in Hunts 0\/\d Heroes Use for All Heroes/i.test(was)) fails.push('ST-10 the line reads ' + JSON.stringify(was));
+        await go(page, W + '[data-hs-act="' + press + '"]');
+        await settled(page);
+        await page.waitForTimeout(300);
+        const bars = sent(s, 'hr_action_set_options'), moved = sent(s, 'hr_bank_move').length, first = bars.map((c) => c.body.p_opts.slots.filter(Boolean).map((w) => w.action.id + ' ' + w.conditions[0].value).join());
+        if (press === 'use-all' ? bars.length !== Number(of) || new Set(bars.map((c) => c.body.p_slot)).size !== bars.length || first.some((b) => b !== 'tomato_juice 45,turnip_juice 45') : bars.length) fails.push('ST-10 ' + press + ' sent ' + JSON.stringify(first));
+        if (moved) fails.push('ST-10 ' + press + ' moved an item');
+        if (press === 'use-hide' && await line()) fails.push('ST-10 the closed line stays: ' + await line());
+        if (press === 'use-all' && !/Tomato Juice added to Supplies for \d hero/.test(await page.textContent(W + '.stg-say'))) fails.push('ST-10 the press answers ' + await page.textContent(W + '.stg-say'));
+      }
+      if (errors.length) fails.push('ST-10 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('ST-6')) {
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account });
       if (!up || !(await openWin(page, 't', 'storage')) || !(await wait(page, (w) => !!document.querySelector(w + '.hw-store .hw-pocket'), W, 5000))) fails.push('ST-6 the live window did not open');
@@ -322,6 +368,9 @@ const MUTANTS = [
   ['ST-7 an arrow key opens Item Details over the bag', 'src/shell/windows/inventory/item-facts.js', 'if (st.door && sc.look !== id) return null;', ''],
   ['ST-7 a right-click opens Item Details over the bag', 'src/shell/windows/inventory/item-facts.js', '  const id = sc.menu ? sc.menu.was : sc.cursor;   // a stack\'s menu stands alone: Item Details never opens under it with the same presses\n  if (st.door && sc.look !== id) return null;', '  const id = sc.cursor;'],
   ['ST-7 Item Details comes back with Storage', 'src/shell/windows/inventory/store-side.js', 'if (st.door) { look(sc, null); return; }', 'if (st.door) return;'],
+  ['ST-10 the press sends nothing', 'src/shell/party-supply.js', 'for (const h of missingOf(heroes, id)) {', 'for (const h of []) {'],
+  ['ST-10 the new one takes a rule of its own', 'src/shell/party-supply.js', 'return next && first ?', 'return next && !first ?'],
+  ['ST-10 a closed line comes back', 'src/shell/party-supply.js', '&& !hidden.includes(r.id)', ''],
   ['ST-6 the new Storage is drawn for everyone', 'src/shell/windows/storage.js', "if (uiIron(ctx.doc)) return '<div", "if (true) return '<div"],
 ];
 

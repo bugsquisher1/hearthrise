@@ -100,8 +100,6 @@ export const DEPTH_TEXT = Object.freeze({
   nothing: 'Nothing bought',
   price: 'Price',
   gp: '{price} gp',
-  carried: 'Carried',
-  stored: 'From Storage',
   as_used: 'Bought from the store as it is used.',
   no_slot_stock: 'The Action Bar has nothing left to use.',
   bless_cut: 'Death Penalty',

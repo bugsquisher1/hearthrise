@@ -232,10 +232,10 @@ const list = scene('AC-3', () => L.kits(), async (page, s, must) => {
   must(await held() === 'red_harvest', 'the open slot\'s own action is ticked as held elsewhere', await held());
   await press(page, x('tab', '[data-tab="food"]'));
   const heads = await texts(page, C + '.cfa-head'), trout = await page.evaluate(() => [...document.querySelectorAll('.cfa-row[data-id="cooked_trout"] .cfa-n')].map((e) => e.textContent));
-  must(heads.length === 2 && /FOOD\s+HEALTH\s+PRICE\s+PER 100\s+CARRIED/i.test(heads[0]) && /DRINK\s+MANA/i.test(heads[1]), 'the columns of Food and Drink', heads);
+  must(heads.length === 2 && /FOOD\s+HEALTH\s+PRICE\s+PER 100\s+AVAILABLE/i.test(heads[0]) && /DRINK\s+MANA/i.test(heads[1]), 'the columns of Food and Drink', heads);
   must(trout.length === 4 && Number(trout[0]) > 0 && trout[3] === '140', 'a food\'s row', trout);
   await press(page, x('tab', '[data-tab="ammo"]'));
-  must(/DAMAGE\s+PRICE PER 100\s+CARRIED/i.test((await texts(page, C + '.cfa-head')).join()), 'the columns of Ammunition', await texts(page, C + '.cfa-head'));
+  must(/DAMAGE\s+PRICE PER 100\s+AVAILABLE/i.test((await texts(page, C + '.cfa-head')).join()), 'the columns of Ammunition', await texts(page, C + '.cfa-head'));
   must(!bars(s).length, 'a look through the lists sent a bar');
 });
 
@@ -249,7 +249,7 @@ const none = scene('AC-3', () => () => {}, async (page, s, must) => {
 const lobster = async (page) => { await press(page, x('tab', '[data-tab="food"]')); return page.evaluate(() => [...document.querySelectorAll('.cfa-row[data-id="cooked_lobster"] .cfa-n')].map((e) => e.textContent).pop() || null); };
 const inStore = (kit) => () => (e) => { kit()(e); delete e.inventory.cooked_lobster; e.bank = { cooked_lobster: 200 }; };
 const stored = scene('AC-3', inStore(L.kits), async (page, s, must) => { const n = await lobster(page); must(n === '200', 'food in Storage is not listed in town with its count', n); });
-const storedOut = scene('AC-3', inStore(L.kitsInHunt), async (page, s, must) => { const n = await lobster(page); must(n === null, 'food in Storage reads as carried in a hunt', n); });
+const storedOut = scene('AC-3', inStore(L.kitsInHunt), async (page, s, must) => { const n = await lobster(page); must(n === null, 'food in Storage the hunt never set out with reads as usable in it', n); });
 
 const firstFact = (page) => page.evaluate(() => document.querySelector('.cfa-facts').firstElementChild.innerText.replace(/\s+/g, ' ').trim());
 /* one of a pair (a player's report, 2026-12-25: "i just couldnt understand why my skill goes away when i added other one"): Butcher's Cut takes Gash's place */
@@ -497,7 +497,7 @@ const tips = scene('AC-12', () => withRunes(L.kitsInHunt()), async (page, s, mus
   await says(slot(1), /Red Harvest/); await says(x('slot', '.is-plus'), /Available Slot/); await says(C + '.is-held > .cfa-tick', /On Action Bar/i);
   await press(page, slot(0));
   await says(C + '[data-focus="earlier"]', /Use Earlier/); await says(C + '[data-focus="later"]', /Use Later/);
-  await says(x('rune'), /Rune.*Mana Cost.*Carried/s); await says(x('store'), /Shop Price/); await says(x('leave'), /Leave Hunt/);
+  await says(x('rune'), /Rune.*Mana Cost.*Available/s); await says(x('store'), /Shop Price/); await says(x('leave'), /Leave Hunt/);
   /* a heal used later than the hardest hit here allows, and a test that waits for monsters */
   await supply(page, 2);
   await page.fill(C + '[data-f="value"][data-i="0"]', '1'); await page.press(C + '[data-f="value"][data-i="0"]', 'Enter'); await settle(page);
@@ -667,8 +667,8 @@ const MUTANTS = [
   ['AC-3 Show All shows no more', DIR + 'list.js', 'rows: every || !some.length ? all :', 'rows: !some.length ? all :'],
   ['AC-3 a hero who can use none reads an empty list', DIR + 'list.js', 'rows: every || !some.length ? all :', 'rows: every ? all :'],
   ['AC-3 the open slot ticks its own action', DIR + 'page.js', 'q.wires.filter((w, i) => w && i !== s.open)', 'q.wires.filter((w) => w)'],
-  ['AC-3 food in Storage is hidden', DIR + 'page.js', 'bag: spendable(cs, carriedOf(cs), set),', 'bag: carriedOf(cs),'],
-  ['AC-3 a hunt counts Storage', DIR + 'page.js', 'bag: spendable(cs, carriedOf(cs), set),', "bag: carriedOf(cs).concat({ id: 'cooked_lobster', qty: 200 }),"],
+  ['AC-3 food in Storage is hidden', DIR + 'page.js', 'bag: usableOf(cs),', "bag: usableOf(cs).filter((r) => r.id !== 'cooked_lobster'),"],
+  ['AC-3 a hunt counts Storage', DIR + 'page.js', 'bag: usableOf(cs),', "bag: usableOf(cs).concat({ id: 'cooked_lobster', qty: 200 }),"],
   ['AC-4 the pointer changes nothing', DIR + 'page.js', "if (k && keyOf(v.hover) !== keyOf(k)) { v.hover = k; repaint(); }", ''],
   ['AC-4 the facts stay on the last row', DIR + 'page.js', 'if (v.hover && list.contains(ev.target) && !list.contains(to)) { v.hover = null; repaint(); }', ''],
   ['AC-4 under another tab the slot reads empty', DIR + 'page.js', 'const picked = listed || !d.action.id ? listed :', 'const picked = listed || true ? listed :'],

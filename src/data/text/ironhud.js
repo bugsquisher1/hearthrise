@@ -210,7 +210,7 @@ export const IRONHUD_TEXT = Object.freeze({
   used_first: 'Used First',
   backup: 'Backup',
   /* a food's stock in its tooltip: what the hunt sets out with, and that Storage's is used with no press (iron-supplies.js whereOf) */
-  starts_with: 'Carried into Hunt',
+  can_use: 'Available',
   used_in_hunts: 'Used in Hunts',
   automatically: 'Automatically',
   earlier: 'Use Earlier',

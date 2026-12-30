@@ -24,7 +24,7 @@ export const ARTS = 5;
 export function prefsOf(v) {
   const o = v || {};
   return { cat: o.cat === 'rares' ? 'rares' : groupOf(o.cat), sort: SORT_IDS.has(o.sort) ? o.sort : 'newest', press: o.press === 'all' ? 'all' : 'one',
-    chest: typeof o.chest === 'string' ? o.chest : STARTER, combined: o.combined === true };
+    chest: typeof o.chest === 'string' ? o.chest : STARTER, combined: o.combined === true, unused: Array.isArray(o.unused) ? o.unused : [] };
 }
 
 /** A chest's name on its tab: the player's, else its first word ("Millrace"), else Starter. */

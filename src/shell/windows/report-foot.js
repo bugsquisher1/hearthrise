@@ -29,13 +29,14 @@ import { summaryDone } from '../../hunt-view/summary-recorder.js';
 import { askStands, askUp } from '../armed-ask.js';
 import { townAsk, spareWords, outgrownNow } from '../back-in-town.js';
 import { plannedHunt } from '../go-ask.js';
+import { targetOf, gotoKey } from '../goto.js';
 import { kindOf } from './report-kind.js';
 import { gearFact, gearPress, patchGear } from './report-gear.js';
 
 /** The facts and the presses today's card has not, put in once among its own (hunt-summary.js). */
 export function dressFoot(root, make) {
   const foot = root.querySelector('.hsum-foot'), actions = foot.querySelector('.hsum-actions'), again = actions.querySelector('[data-hs-act="again"]');
-  foot.prepend(make('<p class="rp-guide" role="note" hidden><b></b><span></span></p>'), make('<p class="rp-purse" hidden><span class="rp-stam">' + t('ironhud.stamina_left') + ' <b></b></span><span class="rp-band is-out" hidden>' + t('early.dc_rec') + ' <b></b></span><span class="rp-next" hidden>' + t('summary.ground_up') + ' <b></b></span><span class="rp-bag" hidden>' + t('character.bag_space') + ' <b></b></span><span class="rp-risk">' + t('depth.limit') + ' <b></b></span>' + gearFact() + '</p>'));
+  foot.prepend(make('<p class="rp-guide" role="note" hidden><b></b><span></span></p>'), make('<p class="rp-purse" hidden><span class="rp-stam">' + t('ironhud.stamina_left') + ' <b></b></span><span class="rp-band is-out" hidden>' + t('early.dc_rec') + ' <b></b></span><span class="rp-next" hidden>' + t('summary.ground_up') + ' <b><span></span><button type="button" class="rb-go" hidden></button></b></span><span class="rp-bag" hidden>' + t('character.bag_space') + ' <b></b></span><span class="rp-risk">' + t('depth.limit') + ' <b></b></span>' + gearFact() + '</p>'));
   actions.prepend(make('<button type="button" class="hh-tool rp-spare" data-hs-act="town" data-step="spare" hidden></button>'));
   /* the way on is said a moment after the hunt ends: left of the two that close the report, so neither moves under a pointer on its way to it (played 2026-12-30: a press
      on Return to Town started the hunt again) */
@@ -67,7 +68,8 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   const next = says && live && !run ? outgrownNow(ctx.character) : null;
   prop(q('.rp-band'), 'hidden', !next); text(q('.rp-band b'), next ? next.band.join('–') : ''); 
   const set = says && !live && !end ? plannedHunt(ctx.character, ctx.peers(), cur) : null;   // the ground Start Next Hunt goes to
-  prop(q('.rp-next'), 'hidden', !next && !set); text(q('.rp-next b'), next ? next.name : set ? huntName(set) : '');
+  prop(q('.rp-next'), 'hidden', !next && !set); text(q('.rp-next b > span'), next ? '' : set ? huntName(set) : '');
+  const door = q('.rp-next .rb-go'); prop(door, 'hidden', !next); text(door, next ? next.name : ''); attr(door, 'data-hs-goto', next ? gotoKey(targetOf({ kind: 'hunt', hunt: next.hunt })) : null);   // the ground to move on to opens in Hunts; a return's goals leave it to this line (./report-back.js)
   const bags = live ? [] : heroes.map((o) => ({ name: nameOf(o), r: bagRoomOf(o), l: lootRoomOf(o) })).filter((x) => x.r).sort((a, b) => b.r.used / b.r.cap - a.r.used / a.r.cap), most = bags.length && bags[0].r.near ? bags[0].r : null, shut = bags.some((x) => x.l && x.l.full);
   const usedOf = (r) => t('character.used_of', { used: whole(r.used), cap: whole(r.cap) });
   prop(q('.rp-bag'), 'hidden', !most || !says); text(q('.rp-bag b'), most ? usedOf(most) : ''); cls(q('.rp-bag'), 'is-out', shut);

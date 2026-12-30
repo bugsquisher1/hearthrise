@@ -377,7 +377,8 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('IL-13')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
       const { ctx, page, up } = await open({ viewport, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); e.equipment = { weapon: 'bronze_sword', body: 'bronze_platebody', ammo: 'mithril_whetstone' };
-        Object.assign(e.pieces.pieces[0], { base: 'leather_boots', slot: 'boots', il: 0 }); e.inventory = Object.assign({}, e.inventory, { iron_whetstone: 50, chalked_fire_rune: 90 }); } });
+        Object.assign(e.pieces.pieces[0], { base: 'leather_boots', slot: 'boots', il: 0 }); e.inventory = Object.assign({}, e.inventory, { iron_whetstone: 50, chalked_fire_rune: 90 });
+        e.imbues = { worn: { body: { imbue: 'iron_ward_1', band: 20, quality: 'plain', ms_left: 72000000 } }, fees: {}, wearable: {} }; } });
       const at = ' at ' + viewport.width + ': ', said = () => page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on'); return e ? e.innerText.replace(/\s+/g, ' ') : ''; }, B);
       if (!up || !(await openBag(page))) fails.push('IL-13 CONTROL: the Inventory did not open' + at);
       else {
@@ -385,6 +386,10 @@ async function checks(overrides, shots, opts) {
         const body = await said();
         await shot(page, 'item-' + viewport.width + '-worn-body');
         if (!/Max Health \+4\.6%/i.test(body)) fails.push('IL-13 a plate body does not say what it gives' + at + body);
+        /* an Imbuement's name and hours printed over the word Imbuement in the 390 px it has beside Chat on a 1536 screen (played 2026-12-30) */
+        const laid = await page.evaluate((b) => { const pane = document.querySelector(b + '.iv-item.is-on'), was = pane.style.width; pane.style.width = '390px'; const out = [...document.querySelectorAll(b + '.iv-item.is-on .it-two > .ik-row')].map((e) => { const box = (x) => { const g = document.createRange(); g.selectNodeContents(x); return g.getBoundingClientRect(); }, k = box(e.firstElementChild), v = box(e.lastElementChild); return [e.textContent, v.left < k.right + 2 && v.top < k.bottom - 2 && k.top < v.bottom - 2]; }); pane.style.width = was; return out; }, B);
+        if (!laid.some((r) => /Iron Ward/.test(r[0]))) fails.push('IL-13 CONTROL: no Imbuement on the plate' + at + body);
+        if (laid.some((r) => r[1])) fails.push('IL-13 a value lies over its label' + at + JSON.stringify(laid.filter((r) => r[1])));
         await go(page, B + '[data-hs-act="it-wide"]');
         const over = await page.evaluate((b) => [...document.querySelectorAll(b + '.it-over > td')].map((c) => { c.style.fontSize = '125%';   /* room for a machine whose letters run wider: on GitHub's the word just fitted */ const g = document.createRange(); g.selectNodeContents(c); return [c.textContent, new Set([...g.getClientRects()].map((r) => Math.round(r.top))).size]; }), B);
         await shot(page, 'item-' + viewport.width + '-worn-body-all');
@@ -439,7 +444,6 @@ async function checks(overrides, shots, opts) {
           if (id === 'steel_sword' && body.querySelectorAll('.it-chg .is-loss').length < 4) out.push('a one-handed weapon over a two-handed one does not name the empty off-hand');
           if ([...body.querySelectorAll('.it-rows > li')].some((e) => e.getBoundingClientRect().bottom > f.bottom + 1)) out.push('a hero is out of view');
           for (const e of body.querySelectorAll('.ik-row > :last-child, .it-v, .it-chg > *')) if (words(e).right > f.right + 1) out.push('cut: ' + e.textContent);
-          for (const e of body.querySelectorAll('.it-two > .ik-row')) if (words(e.firstElementChild).right > words(e.lastElementChild).left + 1) out.push('a value over its label: ' + e.textContent);
           for (const e of body.querySelectorAll('.it-rows > li')) if (words(e.querySelector('.it-chg')).right > e.querySelector('.it-v').getBoundingClientRect().left) out.push('under the verdict: ' + e.textContent);
           for (const e of body.querySelectorAll('.it-rest > *')) if (e.scrollWidth > e.clientWidth + 1 || words(e).right > e.getBoundingClientRect().right) out.push('press cut: ' + e.textContent);
           const lit = body.closest('.iv-item').querySelector('.hw-primary'), cell = document.querySelector(b + '.hw-pocket.is-cur'), worn = document.querySelector(b + '.hw-slot.is-versus');
@@ -508,7 +512,11 @@ async function checks(overrides, shots, opts) {
         if (down) await new Promise((r) => { body.addEventListener('scroll', r, { once: true }); setTimeout(r, 1000); body.scrollTop = body.scrollHeight; });
         const says = p.querySelector('.it-below > *'), line = (says || p.querySelector('.it-acts')).getBoundingClientRect().top, words = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
         const btns = [...p.querySelectorAll('.it-acts button')];
-        return { says: says ? says.textContent : '', under: [...p.querySelectorAll('.it-rows > li')].filter((e) => e.getBoundingClientRect().bottom > line + 2).length, acts: btns.map((e) => e.getAttribute('data-hs-act')),
+        const pl = p.querySelector('.ik-plate'), was = p.style.width;   // at the 390 px it has beside Chat on a 1536 screen
+        p.style.width = '390px';
+        const pw = words(pl), pr = pl.getBoundingClientRect(), title = (getComputedStyle(pl).overflow === 'visible' || pl.scrollWidth <= pl.clientWidth + 1) && pw.left > pr.left && pw.right < pr.right;
+        p.style.width = was;
+        return { title, says: says ? says.textContent : '', under: [...p.querySelectorAll('.it-rows > li')].filter((e) => e.getBoundingClientRect().bottom > line + 2).length, acts: btns.map((e) => e.getAttribute('data-hs-act')),
           cut: btns.concat(says || []).filter((e) => words(e).left < e.getBoundingClientRect().left || words(e).right > e.getBoundingClientRect().right).map((e) => e.textContent) };
       }, [B, foot]);
       if (!up || !(await openBag(page))) fails.push('IL-16 CONTROL: the Inventory did not open in ' + lang);
@@ -520,6 +528,7 @@ async function checks(overrides, shots, opts) {
         await shot(page, 'item-641-' + lang + '-' + what.slice(2));
         const shut = await read();
         if (!shut) { fails.push('IL-16 CONTROL: no Item Details' + at); continue; }
+        if (!shut.title) fails.push('IL-16 the title is cut' + at);
         if (shut.acts.join() !== (rare ? 'primary,it-sell,it-rework,it-rest' : 'primary,it-sell,it-rest')) fails.push('IL-16 the presses beside More read ' + shut.acts.join() + at);
         if (shut.under ? !shut.says.includes(String(shut.under)) : shut.says) fails.push('IL-16 ' + shut.under + ' heroes are under the presses and the line says "' + shut.says + '"' + at);
         if (rare && !low && shut.under) fails.push('IL-16 ' + shut.under + ' heroes are under the presses at 641' + at);
@@ -674,7 +683,7 @@ const MUTANTS = [
   ['IL-10 the alerts do not count Item Details', 'src/shell/hud-room.js', ", .hs-win:not(.is-leaving) .iv-item.is-on'", "'"],
   ['IL-10 nothing says the item closed', INV + 'iron-item.js', 'versus(root, st, null); tellHud(pane, ctx); return;', 'versus(root, st, null); return;'],
   ['IL-1 four columns of one width', SHEET, '.it-table { width: 100%; ', '.it-table { width: 100%; table-layout: fixed; '],
-  ['IL-15 a long name prints over its label', INV + 'iron-item.js', "k.length + v.length > HALF_ROW - 2 ? 'is-wide' : ''", "''"],
+  ['IL-13 a long name prints over its label', INV + 'iron-item.js', "k.length + v.length > HALF_ROW - 2 ? 'is-wide' : ''", "''"],
   ['IL-2 the window shrinks to a question', INV + 'item-place.js', 'Math.max(own, held)', 'own'],
   ['IL-3 the effect runs on after the name', SHEET, '.it-trait.is-named > b { display: block; ', '.it-trait.is-named > b { '],
   ['IL-3 a Trait\'s name in gold on every rarity', SHEET, '.it-trait > b { color: var(--it-rar, var(--k-gold)); }', '.it-trait > b { color: var(--k-gold); }'],
@@ -696,7 +705,7 @@ const MUTANTS = [
   ['IL-15 a press is a third of the row in every language', SHEET, 'width: auto; min-width: max-content; padding-inline: calc(2 * var(--m-ap));', 'flex: 0 0 30%; min-width: 0;'],
   ['IL-15 the open item is not ringed', SHEET, '.hw-pocket.is-cur) { box-shadow: inset 0 0 0', '.hw-pocket.is-cur) { outline: 0 none; --x: 0 0 0'],
   ['IL-15 the lit press is a plain one', 'src/styles/shell.css', 'padding-bottom: calc(3 * var(--m-ap)); border-image-source:', 'padding-bottom: calc(3 * var(--m-ap)); --x:'],
-  ['IL-15 a long title is cut', SHEET, 'letter-spacing: .06em; justify-content: center; overflow: visible; }', 'letter-spacing: .06em; }'],
+  ['IL-16 a title is cut on a small laptop', SHEET, 'letter-spacing: .06em; justify-content: center; overflow: visible; }', 'letter-spacing: .06em; }'],
   ['IL-14 the menu\'s Equip only warns', INV + 'item-acts.js', "action !== 'm-equip' || !id", 'true || !id'],
   ['IL-13 Equipped breaks like an item name', INV + 'iron-item.js', "r.verdict === 'worn' ? 'is-whole' : ''", "''"],
   ['IL-13 a plate body keeps its Max Health to itself', INV + 'iron-item.js', 'if (v || w) rows.push(', 'if (false) rows.push('],
@@ -723,6 +732,8 @@ const MUTANTS = [
 async function main() {
   const g = { guard: 'tests/iron-item-look.mjs', green: 'four heroes\' comparison stands in its columns; Item Details holds its size; a Rare\'s Trait has its own line; the menu and the hover card speak the new interface\'s words',
     pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+  const only = process.argv.indexOf('--only');   // while a rule is written: --only IL-13,IL-15
+  if (only > 0) g.checks = (o, s, opts) => checks(o, s, Object.assign({}, opts, { rules: process.argv[only + 1].split(',') }));
   if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);
 }

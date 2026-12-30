@@ -659,6 +659,11 @@ async function planRules(base) {
     const fed = sess({ hunt_settings: { preset: 0, presets: [], slots: [slot('consume', 'cooked_shrimp', 60), slot('consume', 'salted_shrimp', null)], store: STORE }, inventory: { cooked_shrimp: 60 },
       state: { gold: 500, hp: 998, max_hp: 998 }, level: { xp: 1, level: 55, into: 0, need: 1000 } }), after = PG.needsOf(fed, [fed], 'muster_barrows', null).map((l) => l.words).join(' | ');
     if (after !== 'When Cooked Shrimp runs out, Salted Shrimp from the Shop restores 67 of 998 HP. Salted Lobster restores more.') bad('weak food beside the hero\'s own reads', after);
+    /* ...eaten from Storage as from the bag, and a stray piece no slot names is no line (played 2026-12-30: 75 shrimp from Storage unsaid, one Roast Rat said on four heroes) */
+    const fromStore = (bag, stored) => { const h = sess({ hunt_settings: { preset: 0, presets: [], slots: [slot('consume', 'cooked_shrimp', 60), slot('consume', 'salted_shrimp', null)].map((s, i) => (i ? s : { ...s, stored })), store: STORE }, inventory: bag,
+      state: { gold: 500, hp: 998, max_hp: 998 }, level: { xp: 1, level: 55, into: 0, need: 1000 } }); return PG.needsOf(h, [h], 'muster_barrows', null).map((l) => l.words).join(' | '); };
+    if (fromStore({ roast_rat: 1 }, 75) !== after) bad('food from Storage beside one Roast Rat reads', fromStore({ roast_rat: 1 }, 75));
+    if (!/Not on the Action Bar: Roast Rat ×5/.test(fromStore({ roast_rat: 5 }, 75))) bad('five Roast Rats reads', fromStore({ roast_rat: 5 }, 75));
     const { heroOf } = await imp('src/shell/windows/hunt-detail.js'), press = (n) => heroOf({ peers: () => [cyrus, una] }, cyrus, { getAttribute: () => n });
     if (press('1') !== una || press('0') !== cyrus || press(null) !== cyrus) bad('a press on a hero\'s line acts for another', [press('1') === una, press(null) === cyrus]);
     const worn = { weapon: 'practice_bow' }, gear = gearOf('millrace_sewer', worn).map((x) => x.id), rest = [...materialsOf('millrace_sewer', worn), ...raresOf('millrace_sewer', worn)].map((x) => x.id);
@@ -2103,7 +2108,7 @@ const MUTANTS = [
   ['item truth: panel: a request already answered still toasts (AW-61)', 'src/shell/social-watch.js', "(a.kind === 'friend' && !asked.has(a.id)) || ", ''],
   ['item truth: panel: a message already read still toasts (AW-61)', 'src/shell/social-watch.js', " || (a.kind === 'whisper' && !unread.has(a.peer))", ''],
   ['item truth: Before you go never looks in Storage', 'src/shell/hunt-go.js', 'const could = drawable(carried, stored);', 'const could = carried;'],
-  ['item truth: Before you go hides the spare juice', 'src/shell/hunt-go.js', "const spare = usable && HEADS_UP_KINDS.has(kind) ? spareWords(kind, could, barNames(s), carriedOnly) : '';", "const spare = '';"],
+  ['item truth: Before you go hides the spare juice', 'src/shell/hunt-go.js', "const spare = usable && HEADS_UP_KINDS.has(kind) ? spareWords(kind, some, barNames(s), carriedOnly) : '';", "const spare = '';"],
   ['item truth: Before you go nags about what is on the bar', 'src/shell/hunt-go.js', "const barNames = (s) => new Set(s.slots.filter((sl) => !sl.empty && sl.enabled !== false && sl.action.type === 'consume').flatMap((sl) => [sl.action.id, ownVersionOf(sl.action.id, s.slots)]));", 'const barNames = () => new Set();'],
   ['item truth: Before you go calls the own version of a Shop drink unused', 'src/shell/hunt-go.js', '.flatMap((sl) => [sl.action.id, ownVersionOf(sl.action.id, s.slots)]));', '.map((sl) => sl.action.id));'],
   ['ff6: the tip prices and heals by the Shop\'s row over the hero\'s own version', 'src/shell/cast-facts.js', 'return qtyOf(c && c.bag, twin) > 0 ? twin : id;', 'return id;'],
@@ -2171,6 +2176,7 @@ const MUTANTS = [
   ['plans: AW-27 a shared cooldown reads as never firing', 'src/data/text/bar.js', "  shared_cooldown: 'Shares a cooldown with {action} in slot {slot}.',", "  shared_cooldown: 'Never fires. {action} in slot {slot} always goes first.',"],
   ['plans: Equip upgrades sees no worth in a ring\'s perks', 'src/core/upgrade-pick.js', '  for (const p of perksIn(a, b)) { if (perkOf(a, p) < perkOf(b, p)) return false; if (perkOf(a, p) > perkOf(b, p)) more = true; }\n', ''],
   ['plans: Before you go names a struck spell without its fix', 'src/shell/hunt-go.js', "fixes: fixes.length ? t('hunting.pick_on_the_slot'", "fixes: fixes.length > 9 ? t('hunting.pick_on_the_slot'"],
+  ['plans: H47 one piece of food left over is a line', 'src/shell/hunt-go.js', 'const A_FEW = 5;', 'const A_FEW = 1;'],
   ['plans: H47 weak food names a slot number again', 'src/shell/windows/hunt-iron-prep.js', 'l.weak ? weakRow(l.weak, h, hunt) :', 'false ? null :'],
   ['plans: H47 a press on a hero\'s line acts for the hero on screen', 'src/shell/windows/hunt-detail.js', "ctx.peers().find((o) => String(o.slot) === el.getAttribute('data-slot')) || cs", 'cs'],
   ['plans: AW-27 store food too weak for the ground goes unsaid', 'src/shell/hunt-go.js', '    const weak = weakFoodLine(s, o && o.hunt, v.level, v.hpMax);\n    if (weak) out.push(weak);\n', ''],

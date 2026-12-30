@@ -1039,7 +1039,7 @@ const FN = { view: 'public.hr_hunt_view(uuid)', admit: 'public.hr_hunt_admit(uui
   inst: 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', tally: 'public.hr_tally_called_win(uuid,integer,uuid,text,timestamp with time zone)', freeze: 'public.hr_danger_freeze()', read: 'public.hr_hunt_member_read(public.hunt_sessions)' };
 const MUTANTS = [
   { name: 'an old saved pick is played (3691-boss-no-risk.sql)', fn: 'public.hr_room_risk_of(uuid,integer,text)', find: 'select r.default_risk from public.hr_danger_rules r where r.id and public.hr_boss_room(p_hunt)',
-    repl: "select coalesce((select hp.room_risk->>p_hunt from public.hero_plans hp where hp.user_id = p_user and hp.slot = p_slot), (select r.default_risk from public.hr_danger_rules r where r.id and public.hr_boss_room(p_hunt)))", want: /BD-RISK/ },
+    repl: "select coalesce((select hp.room_risk->>p_hunt from public.hero_plans hp where hp.user_id = p_user and hp.slot = p_slot), (select r.default_risk from public.hr_danger_rules r where r.id and public.hr_boss_room(p_hunt)))", arm: 'doors', want: /BD-RISK/ },
   /* BD-REUSE (QA pass 12): 1117's freeze as it landed first wrote the room's Risk ahead of clearing the ground's (hunt_instances_room_risk_ck) */
   { name: 'the freeze writes the room\'s Risk while the last ground\'s still stands', fn: FN.freeze, find: 'v_ls, new.slot), v_i.hunt_id);\n',
     repl: 'v_ls, new.slot), v_i.hunt_id);\n  if v_room is distinct from v_i.room_risk then update public.hunt_instances set room_risk = v_room where id = new.instance_id; end if;\n', arm: 'reuse', want: /BD-REUSE fire 2 .*room_risk_ck/ },

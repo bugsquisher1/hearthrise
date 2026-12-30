@@ -269,6 +269,7 @@ export function taskLine(cs, hunt) {
  * endsAtLevel: the Mill Cellar's Level 5) steps by Levels, from the server's Level and its progress; a Danger-scale ground steps by
  * Depth (depthMark's server step). `on` is how many pips are full, a fraction for the one filling. Display only. Pure.
  */
+const PIPS = 25;
 export function groundSteps(cs, hunt) {
   if (!hunt) return null;
   const g = HUNT_GROUNDS[hunt], ends = g && Number.isInteger(g.endsAtLevel) ? g.endsAtLevel : null;
@@ -282,7 +283,9 @@ export function groundSteps(cs, hunt) {
   const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
   const at = depthNow(p);
   if (!at) return null;
-  return { pips: at.of, on: at.depth, end: String(at.of), words: t('hud.steps_depth_aria', { depth: at.depth, of: at.of }) };
+  /* a pip a Depth, and past PIPS of them each stands for several */
+  const pips = Math.min(PIPS, at.of);
+  return { pips, on: at.depth * pips / at.of, end: String(at.of), words: t('hud.steps_depth_aria', { depth: at.depth, of: at.of }) };
 }
 
 function patchSteps(el, cs, hunt) {

@@ -70,6 +70,7 @@ export const DEPTH = Object.freeze({
   limit: 'Limit Głębi',
   limit_tip: 'Największa Głębia, na którą drużyna może zejść (bohaterowie mogą zginąć dopiero poniżej Głębi {safe}). Gdy bohater zginie, limit tego polowania jest o {drop} mniejszy niż Głębia, na której zginął.',
   higher_risk: 'Większe ryzyko',
+  limit_range: 'Limit Głębi: {min}–{max}',
   limit_less: 'Zmniejsz Limit Głębi',
   limit_more: 'Zwiększ Limit Głębi',
   limit_now: 'Limit Głębi {n} na tym polowaniu',

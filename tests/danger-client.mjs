@@ -33,7 +33,7 @@
 import { dangerOf, parseDanger, depthOf, depthsOn, recordsOf, onScale, STANCE_IDS } from '../src/session/danger-sections.js';
 import { setDepthLimit } from '../src/session/danger-intents.js';
 import { depthMark } from '../src/shell/widgets/hunt-topbar.js';
-import { DANGER_GROUNDS, DEPTHS, DEEP, DEPTH_LIMIT, SAFE_DEPTH } from '../src/data/danger.js';
+import { DANGER, DANGER_GROUNDS, DEPTHS, DEEP, DEPTH_LIMIT, SAFE_DEPTH } from '../src/data/danger.js';
 import { REFUSAL_WORDS } from '../src/data/refusal-words.js';
 import { HUNTS_TEXT } from '../src/data/text/hunts.js';
 import { HUD_TEXT } from '../src/data/text/hud.js';
@@ -41,7 +41,7 @@ import { t } from '../src/render/player-text.js';
 import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
 import { levelShareXp, deepestStep } from '../src/core/hunt/danger.js';
 import { stepAt } from '../src/shell/depth-math.js';
-import { limitStep, LIMIT_PLATES } from '../src/shell/windows/depth-limit.js';
+import { limitStep, limitTyped, LIMIT_PLATES } from '../src/shell/windows/depth-limit.js';
 import { readFileSync } from 'node:fs';
 
 let fails = 0;
@@ -60,7 +60,7 @@ check('DC-1', parseDanger({ risk: 'reckless', held: {}, playing: null }).risk ==
 // DC-2
 check('DC-2', onScale(M) && !onScale('the_burning_tower') && depthOf('the_burning_tower', 600) === null, 'only the scale grounds read a depth');
 check('DC-2', depthOf(M, band.floorStep).depth === 1 && depthOf(M, band.topStep).depth === DEPTHS && depthOf(M, band.topStep).of === 20
-  && depthOf(M, 0).depth === 1 && depthOf(M, 4000).depth === DEPTH_LIMIT.max && depthOf(M, band.refStep).depth > 1 && depthOf(M, band.refStep).depth < DEPTHS,
+  && depthOf(M, 0).depth === 1 && depthOf(M, DANGER.deepMax).depth === DEPTH_LIMIT.max && depthOf(M, band.refStep).depth > 1 && depthOf(M, band.refStep).depth < DEPTHS,
   'floor is Depth 1, top Depth 20, middle between, held to the band: ' + JSON.stringify(depthOf(M, band.refStep)));
 check('DC-2', depthOf(M, 590).depth !== 590 && depthOf(M, -1) === null && depthOf(M, 1.5) === null, 'never the raw step, a bad step reads null');
 
@@ -157,7 +157,7 @@ check('DC-10', depthOf(M, topStep).of === 20 && depthOf(M, topStep + DEEP.stepsP
 const out = { hunt: M, from: 'bold', risk: 'bold', start: topStep, step: topStep, cool: 0, limit: 23 };
 const said = pickOf({ risk: 'bold', limit: 25, held: {}, playing: out });
 check('DC-10', /Depth 20 of 23$/.test(said.depth) && /Depth Limit 23 this hunt/.test(said.note) && /Depth 20 of 23$/.test(pickOf({ risk: 'bold', held: {}, playing: { ...out, risk: 'steady' } }).depth), 'an open hunt reads ' + JSON.stringify(said));
-const odd = parseDanger({ risk: 'bold', limit: 101, held: {}, deepest: { [M]: 700, bad: -1 }, deaths: { [M]: [710, 5], x: 'y' } });
+const odd = parseDanger({ risk: 'bold', limit: DEPTH_LIMIT.max + 1, held: {}, deepest: { [M]: 700, bad: -1 }, deaths: { [M]: [710, 5], x: 'y' } });
 check('DC-10', odd.limit === 25 && Object.keys(odd.deepest).join() === M && odd.deaths[M].step === 710 && Object.keys(odd.deaths).length === 1, 'a bad row is dropped, a bad limit is the start: ' + JSON.stringify(odd));
 
 // DC-17: THE PARTY'S RECORD: Best Depth the lowest of its heroes' deepest, Last Death the latest of theirs
@@ -172,7 +172,8 @@ const lim = await setDepthLimit(account, cs, 22);
 check('DC-18', lim.ok && sent.length === 1 && sent[0][0] === 'hr_hunt_depth_limit_set' && Object.keys(sent[0][1]).sort().join() === 'p_idem,p_limit,p_slot' && sent[0][1].p_limit === 22, 'one intent, slot and Depth only: ' + JSON.stringify(sent));
 sent.length = 0;
 for (const v of []) { const x = await setDepthLimit(account, cs, v); check('DC-18', !x.ok && x.error === 'bad_intent' && !sent.length, 'a Depth Limit of ' + v + ' was sent'); }
-check('DC-18', DEPTH_LIMIT.start === 25 && DEPTH_LIMIT.max === 100 && limitStep({}, { limit: 25 }, 1) === 26 && limitStep({}, { limit: 35 }, 1) === 40 && limitStep({}, { limit: 40 }, -1) === 35 && limitStep({}, { limit: 100 }, 1) === null && limitStep({}, { limit: 20 }, -1) === null && limitStep({}, { limit: 25 }, -1) === 24 && limitStep({ saving: { limit: 23 } }, { limit: 25 }, -1) === 22, 'the presses stop at the ends and count from the one being saved');
+check('DC-18', DEPTH_LIMIT.start === 25 && DEPTH_LIMIT.max === 500 && limitStep({}, { limit: 25 }, 1) === 26 && limitStep({}, { limit: 35 }, 1) === 40 && limitStep({}, { limit: 40 }, -1) === 35 && limitStep({}, { limit: 100 }, 1) === 125 && limitStep({}, { limit: 125 }, -1) === 100 && limitStep({}, { limit: 100 }, -1) === 95 && limitStep({}, { limit: 137 }, 1) === 150 && limitStep({}, { limit: 500 }, 1) === null && limitStep({}, { limit: 20 }, -1) === null && limitStep({}, { limit: 25 }, -1) === 24 && limitStep({ saving: { limit: 23 } }, { limit: 25 }, -1) === 22, 'the presses stop at the ends and count from the one being saved');
+check('DC-18', [['180', 180], [' 42 ', 42], ['500', 500], ['501', 500], ['9999', 500], ['3', 20], ['', null], ['4x', null], ['-30', null], ['2.5', null]].every(([v, want]) => limitTyped(v) === want), 'a typed number is the nearest Depth Limit there is, and no number is none');
 
 // DC-11 (Tyler's label rule, 11-14, re-said 11-22): the pick's lines are short labels, never sentences or colon-joined clauses
 const pickLines = ['stance_next', 'stance_leader', 'stance_reading', 'depth_new'].map((k) => HUNTS_TEXT[k]);

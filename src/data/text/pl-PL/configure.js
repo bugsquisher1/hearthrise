@@ -79,7 +79,7 @@ export const CONFIGURE = {
   way_ready: 'Używana tak często, jak to możliwe.',
   way_windup_say: 'Zachowana, by przerywać ciężkie ataki.',
   way_crowd: 'Kilku wrogów',
-  way_crowd_say: 'Czeka, aż trafi co najmniej {n} wrogów.',
+  way_crowd_say: 'Czeka, aż będzie można trafić co najmniej {n} wrogów naraz.',
   way_near_say: 'Czeka, aż w zasięgu będzie co najmniej {n} wrogów.',
   way_low: 'Mało zdrowia',
   way_low_say: 'Czeka, aż zdrowie bohatera spadnie poniżej {n}%.',

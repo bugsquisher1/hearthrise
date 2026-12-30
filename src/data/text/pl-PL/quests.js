@@ -153,7 +153,7 @@ export const QUESTS = {
   one_chest_in: 'Wybierz klucz i otwórz skrzynię. Klucz się zużywa.',
   one_temper_t: 'Lepsze ostrze',
   one_temper_g: 'Zahartuj broń lub pancerz do rangi 1',
-  one_temper: 'Hartowanie dodaje poziomy przedmiotu do miejsca na sprzęt, a nie do pojedynczego przedmiotu. Osiągnij rangę 1 w jednym miejscu.',
+  one_temper: 'Hartowanie zwiększa poziom przedmiotu dla całego miejsca na sprzęt, a nie dla jednej sztuki. Osiągnij rangę 1 w jednym takim miejscu.',
   one_temper_in: 'Wybierz miejsce ze sprzętem od Poziomu 10 w górę i kliknij **Hartuj**. Potrzebne Sole Hartownicze są w Skrzyniach Paleniska.',
   one_market_t: 'Dom Wagi',
   one_market_g: 'Wystaw, kup lub zamów przedmiot',

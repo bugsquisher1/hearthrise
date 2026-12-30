@@ -240,7 +240,7 @@ export const SUMMARY = {
   rp_last_hunt: 'Ostatnie polowanie tutaj',
   rp_first: 'Pierwsze zabójstwo',
   rp_best_by: 'Rekord ({name})',
-  rp_share: '{pct}% sumy drużyny',
+  rp_share: '{pct}% drużyny',
   rp_standing: 'Reputacja: {side}',
   rp_spare_for: 'Sprzedaj zbędny sprzęt za {total}',
   rp_again: 'Poluj znowu',

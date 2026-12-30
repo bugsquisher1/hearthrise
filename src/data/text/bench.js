@@ -137,7 +137,7 @@ export const BENCH_TEXT = Object.freeze({
   /* THE FOOT */
   day_hero: '{name}\'s Work Time Remaining',
   resets_in: 'Resets In',
-  goes_to_storage: 'Finished goods go to Storage',
+  goes_to_storage: 'Finished goods go to Storage, shared by all heroes',
   /* THE WORKSTATIONS window's own lines */
   trade_level: '{trade} {level}',
   tier_label: 'Tier {tier} · {name}',

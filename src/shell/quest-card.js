@@ -22,13 +22,14 @@ import { freePiecesOf, unopenedOf } from '../session/piece-sections.js';
 import { pointsLeft, talentsOf } from '../session/talent-sections.js';
 import { bagOf, bankOf, equipmentOf, imbueSectionOf, nameOf } from '../session/item-sections.js';
 import { claimQuest } from '../session/quest-intents.js';
-import { bossCardOld, bossEnding } from '../session/boss-hold.js';
+import { bossEnding } from '../session/boss-hold.js';
 import { ITEMS } from '../data/items.js';
 import { callGateOf } from '../session/gate-sections.js';
 import { barAbilities, huntOf, serverNowOf } from '../session/hunt-sections.js';
 import { jobListOf } from '../session/job-quotes.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { partyMembershipOf, seatedWithFriend } from '../session/party-sections.js';
+import { summaryClosedFor } from '../hunt-view/summary-recorder.js';
 import { uiIron } from '../render/ui-skin.js';
 import { phoneLook } from '../render/phone-look.js';
 import { t } from '../render/player-text.js';
@@ -42,7 +43,7 @@ import { isFirst } from './iron-steps.js';
 import { itemIconHtml, itemNameFor } from './widgets/bits.js';
 import { inTownOnly } from './quest-door.js';
 
-const REPORT = 'hunt-summary', CLAIM = '.hs-coach-claim';
+const REPORT_DUE_MS = 8000, REPORT = 'hunt-summary', CLAIM = '.hs-coach-claim';
 const ROWS = Object.freeze(Object.fromEntries(HUNT_TUTORIAL.map((r) => [r.id, r])));
 /* the hero shown in Work is busy and another is free: that one (played 2026-12-30: Gone Fishing set one hero to work, and Down in the Dirt rang nothing) */
 const FREE_HERO = inWin('skills-trade', ':has(.wk-cw[aria-pressed="true"] .wk-cw-job:not(.is-free)) .wk-cw[aria-pressed="false"]:has(.wk-cw-job.is-free)');
@@ -99,7 +100,7 @@ const base = (q, here = false) => ({ id: 'quest_' + q.id, quest: q, title: say(q
 function claimCard(q, top) {
   /* a place to see says what it is where it stands; any other quest says which one was finished */
   const seen = QUEST_BY_ID[q.id].visit, over = q.id === FIRST_STEPS[FIRST_STEPS.length - 1].id;   // the last step's Claim ends the tutorial
-  return { ...base(q), id: 'quest_claim_' + q.id, claim: true, title: over ? t('quests.over_t') : seen ? say(q, '_t') : t('quests.complete'), text: SC.id === q.id && SC.msg ? SC.msg : over ? t('quests.over') : say(q, seen ? '_in' : '_t'), win: top, near: false, rings: [CLAIM] };
+  return { ...base(q), id: 'quest_claim_' + q.id, claim: true, title: over ? t('quests.over_t') : seen ? say(q, '_t') : t('quests.complete'), text: SC.id === q.id && SC.msg ? SC.msg : over ? t('quests.over') : say(q, seen ? '_in' : q.id === 'meal' ? '_done' : '_t'), win: top, near: false, rings: [CLAIM] };
 }
 
 const shutRing = (ctx, top) => (phoneLook(ctx.doc) ? ['.ph-hearth'] : [inWin(top, '[data-hs-close]')]);
@@ -213,7 +214,7 @@ export function questCard(ctx, quests, o, usual) {
 function cardNow(ctx, quests, o, usual) {
   const cs = ctx.character, h = huntOf(cs), out = !!h && !h.ended, lead = rareLeads(ctx, quests, o), q = currentQuest(quests, o.followed || null) || lead;
   const ends = bossEnding(cs, Date.now());
-  if (ends && !bossCardOld(cs, Date.now())) return null;   // a boss just beaten holds the screen, then its report
+  if (ends) return null;   // a boss just beaten holds the screen: his card has its own View Report, and the report leads on
   if (quests.step === 1 && !(q && q.done)) {
     /* the party is made and a friend leads it: the first hunt is the friend's to start (with heroes still to recruit, the card leads to them) */
     const leader = !out && q && ctx.peers().length > 1 ? leaderOf(ctx) : '';
@@ -243,8 +244,6 @@ function cardNow(ctx, quests, o, usual) {
     return over ? { ...base(q), id: 'quest_home', title: t('quests.home_t'), text: t(boss ? 'quests.home_boss' : friend ? 'quests.home_friend' : phoneLook(ctx.doc) ? 'quests.home_phone' : 'quests.home'), rings: friend || boss ? [] : LEAVE } : { ...base(q), id: 'quest_out', title: q.done ? t('quests.complete') : say(q, '_t'), text: t('quests.out'), rings: [] };
   }
   /* a step done on the hunt just told: its reward is in town, so the report says so and rings the way there (played 2026-12-30: back from The Sewer the gold press was Hunt Again) */
-  /* his card still up after a while: it is closed first, and the report with the first gear opens (played 2026-12-30: the Claim beside it was pressed, and the gear stayed off) */
-  if (ends && !top && q?.done && def.first) return shutFirst(q, top, 'quests.shut', ['.bc [data-bc="close"]']);
   if (top === REPORT && uiIron(ctx.doc) && questWaits(ctx, quests, o.tips)) return { ...shutFirst(q, top, 'quests.report_claim', [inWin(REPORT, '.rp-home'), inWin(REPORT, '.rp-close')]), whole: false };
   /* the first report: put the helmets on, then home; the quests start there */
   if (top === REPORT && !uiIron(ctx.doc) && (quests.step === 1 || (def && def.first && q.done && o.tips))) return shutFirst(q, top, 'quests.shut', [inWin(REPORT, '[data-hs-close]')]);   // a phone's report covers the Claim
@@ -258,6 +257,8 @@ function cardNow(ctx, quests, o, usual) {
   /* the older Book keeps its monsters under Hunting Grounds, one tab along */
   const tab = q.id === 'bestiary' && top === def.win && !uiIron(ctx.doc) ? tabOf('wiki', 'grounds') : null;
   if (tab && ctx.doc.querySelector(tab)) return { ...base(q, true), part: 'in', win: top, near: true, rings: [tab] };
+  /* the hunt that did it just ended and its report is about to open: the Claim flashed up first, and pressed, it left the report with nothing lit (2026-12-30) */
+  if (q.done && !top && uiIron(ctx.doc) && h && h.ended && !summaryClosedFor(cs, h.sessionId) && (serverNowOf(cs) ?? Date.now()) - (h.endedAtMs || 0) < REPORT_DUE_MS) return null;
   if (q.done && !(def.visit && top !== def.win && !(o.seen && o.seen.has(q.id)))) return claimCard(q, top);
   return openCard(ctx, q, top, o.stand);
 }

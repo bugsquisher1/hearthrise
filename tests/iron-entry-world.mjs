@@ -19,7 +19,7 @@
 //         with a refusal standing the two lines are whole or gone, never half behind the window
 //   EW-10 the hero list with hours of two digits and minutes of stamina ("10h 28m / 12h", a hunting hero's): no line is cut in the three languages
 //   EW-11 with every spot for new players taken, Create Account says so in the three languages and links the Discord server in a new tab
-//   EW-12 in a browser on half the screen (955x936) and on a laptop's page (1280x720, 1536x730, 1280x593, 1440x900, 1920x1080) the weapons stand in even rows and no fighter's name lies on another in the three languages (the 50-party audit, 2026-12-26)
+//   EW-12 in a browser on half the screen (955x936) and on a laptop's page (1280x720, 1536x730, 1280x593, 1440x900, 1911x936, 1920x1080) the weapons stand in even rows, on the tall ones each picked in turn, and no fighter's name lies on another in the three languages (the 50-party audit, 2026-12-26)
 //   EW-13 Create Account says how old a player must be, in the three languages
 // The lines themselves are mutation-proven by tests/iron-entry.mjs. mutant-anchors: none — a walk of the real game
 // ════════════════════════════════════════════════════════════════════════
@@ -178,7 +178,7 @@ try {
       for (const c of await cut()) lost8.push(lang + ' ' + set + ': ' + c);
     }
     await shot('create-hero-' + lang);
-    for (const [width, height] of [[955, 936], [1280, 720], [1536, 730], [1280, 593], [1440, 900], [1920, 1080]]) {
+    for (const [width, height] of [[955, 936], [1280, 720], [1536, 730], [1280, 593], [1440, 900], [1911, 936], [1920, 1080]]) {
       const at = lang + ' ' + width + 'x' + height + ' ';
       await page.setViewportSize({ width, height });
       await page.waitForTimeout(500);
@@ -190,6 +190,19 @@ try {
       }
       const row = await page.evaluate(() => { const n = {}; for (const e of document.querySelectorAll('.id-weapon')) { const y = Math.round(e.getBoundingClientRect().top); n[y] = (n[y] || 0) + 1; } return Object.values(n); });
       if (new Set(row).size !== 1) lost12.push(at + 'the weapons stand in uneven rows: ' + row.join(' and '));
+      if (height > 900) {
+        /* each weapon picked in turn: the squares of a row stand on one line and are one size (Tyler 2026-12-30: Spirit Blades, picked, sank its row), and no heading stands over nothing */
+        for (const set of ['tank', 'spirit_blades', 'dual_axes', 'healer', 'ranger']) {
+          await page.click('[data-id-set="' + set + '"]');
+          const bad = await page.evaluate(() => {
+            const art = [...document.querySelectorAll('.id-weapon')].map((b) => { const r = b.getBoundingClientRect(), i = (b.querySelector('.ik-sock, img, canvas') || b).getBoundingClientRect(); return { n: b.textContent, t: Math.round(r.top), y: Math.round(i.top), w: Math.round(i.width), h: Math.round(i.height) }; });
+            const lead = (x) => art.find((o) => Math.abs(o.t - x.t) < 30), off = art.filter((x) => x.t !== lead(x).t || x.y !== lead(x).y || x.w !== lead(x).w || x.h !== lead(x).h).map((x) => x.n);
+            const bare = [...document.querySelectorAll('.id-fill > .ik-sec')].filter((h) => h.getClientRects().length && h.nextElementSibling && !h.nextElementSibling.getBoundingClientRect().height).map((h) => 'nothing under ' + h.textContent);
+            return off.concat(bare);
+          });
+          if (bad.length) lost12.push(at + set + ' picked, out of line: ' + bad.join(', '));
+        }
+      }
       await shot('create-hero-' + width + 'x' + height + '-' + lang);
     }
     await page.setViewportSize({ width: 1366, height: 768 });

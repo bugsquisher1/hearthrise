@@ -10,8 +10,12 @@
 
 /* ── the header ── */
 /* a tutorial line stands in the head's empty foot, so the report under it keeps its height and its first line */
-:root[data-ui="iron"] .hs-win[data-hs-win="hunt-summary"] > .hs-win-coach:has(> .hs-pointer.is-line) { position: relative; z-index: 4; margin: calc(-14 * var(--m-ap)) 0 0; }
-:root[data-ui="iron"] .hs-win[data-hs-win="hunt-summary"] > .hs-win-coach:has(> .hs-pointer > .hs-quest-pays) { margin: calc(-9 * var(--m-ap)) 0 var(--m-ap); }   /* two lines and a reward: clear of the window's title (played 2026-12-30) */
+:root[data-ui="iron"] .hs-win[data-hs-win="hunt-summary"] > .hs-win-coach:has(> .hs-pointer.is-line) { position: relative; z-index: 4; margin: calc(-7 * var(--m-ap)) 0 calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .hs-win[data-hs-win="hunt-summary"] > .hs-win-coach:has(> .hs-pointer > .hs-quest-pays) { margin: calc(-6 * var(--m-ap)) 0 calc(6 * var(--m-ap)); }
+@media (max-height: 899px) {   /* no room to spare under it */
+  :root[data-ui="iron"] .hs-win[data-hs-win="hunt-summary"] > .hs-win-coach:has(> .hs-pointer.is-line) { margin: calc(-14 * var(--m-ap)) 0 0; }
+  :root[data-ui="iron"] .hs-win[data-hs-win="hunt-summary"] > .hs-win-coach:has(> .hs-pointer > .hs-quest-pays) { margin: calc(-9 * var(--m-ap)) 0 var(--m-ap); }   /* two lines and a reward: clear of the window's title (played 2026-12-30) */
+}
 :root[data-ui="iron"] .hs-win[data-hs-win="hunt-summary"] > .hs-win-coach > .hs-pointer.is-line { min-height: 0; border: 0; padding-block: 0; line-height: 1.2; }
 :root[data-ui="iron"] .hs-win[data-hs-win="hunt-summary"] > .hs-win-coach:has(> .hs-pointer.is-line) ~ .hs-win-body { margin-top: 0; }
 :root[data-ui="iron"] .rp-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(10 * var(--m-ap)); align-items: end; margin-bottom: calc(5 * var(--m-ap)); padding-bottom: calc(4 * var(--m-ap));
@@ -143,7 +147,7 @@
 :root[data-ui="iron"] .rp-act small { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-meta); }
 :root[data-ui="iron"] .rp-act small:empty { display: none; }
 :root[data-ui="iron"] .rp-does { display: flex; gap: calc(2 * var(--m-ap)); }
-:root[data-ui="iron"] .rp-does > [data-hs-act="rare-don"] { max-width: calc(64 * var(--m-ap)); white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }   /* a hero of twenty letters takes two lines of the press, never the words beside it */
+:root[data-ui="iron"] .rp-does > [data-hs-act="rare-don"] { max-width: calc(80 * var(--m-ap)); white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }   /* a hero of twenty letters takes two lines of the press, never the words beside it */
 :root[data-ui="iron"] .rp-act:has(.rp-open:not([hidden])) { grid-template-columns: minmax(0, 1fr); gap: 4px; }   /* two presses: the name keeps its own line */
 :root[data-ui="iron"] .rp-act:has(.rp-open:not([hidden])) > .rp-does { justify-content: flex-end; }
 :root[data-ui="iron"] .rp-loot.is-long > .rp-act { min-height: calc(27 * var(--m-ap)); }   /* one find's line takes two: every pick keeps their room */
@@ -348,6 +352,7 @@
    five figures ran into "% of Party Total") */
 :root[data-ui="iron"] .rr-lead:not([hidden]) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .rr-lead small { flex: 1 0 100%; }
+:root[data-ui="iron"] .rr-lead small:lang(pl) { letter-spacing: 0; white-space: nowrap; }   /* "Otrzymane obrażenia" on two lines pushed one hero's figures down */
 :root[data-ui="iron"] .rr-lead em { flex: 0 1 auto; margin-left: auto; text-align: right; }
 :root[data-ui="iron"] .rr-lead em { font: 400 var(--t-micro)/1.2 var(--f-ui); color: var(--k-count); }
 :root[data-ui="iron"] .rr-lead b { display: block; font: 700 var(--t-lead)/1.2 var(--f-ui); color: var(--k-title); }
@@ -362,7 +367,7 @@
 :root[data-ui="iron"] .rr-verdict:is([data-mark="soon"], [data-mark="none"]) > i { display: none; }
 :root[data-ui="iron"] .rr-worn > .ik-sock.is-coming > * { opacity: .6; }   /* on its way: put on in a hunt, on the hero at the next save */
 :root[data-ui="iron"] .rr-verdict b { font: 700 var(--t-micro)/1.15 var(--f-label); letter-spacing: .03em; color: var(--k-label); }
-:root[data-ui="iron"] .rr-verdict.is-long b { letter-spacing: 0; }
+:root[data-ui="iron"] .rr-verdict.is-long b { letter-spacing: -.03em; }
 :root[data-ui="iron"] .rr-verdict.is-bare > :is(i, b), :root[data-ui="iron"] .rr-verdict.is-long > i { display: none; }   /* a Trade-off is the press alone (owner 2026-12-25) */
 :root[data-ui="iron"] .rr-verdict > button { flex: none; margin-left: auto; padding: 0; min-height: 0; font-size: var(--t-micro); line-height: 1.15; }
 :root[data-ui="iron"] .rr-verdict.is-bare > button { margin-left: 0; }

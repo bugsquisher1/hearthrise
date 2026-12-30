@@ -73,11 +73,11 @@ const ALSO_IN = Object.freeze({ imbue: ['inventory'], task: ['hunts'], talents: 
 const say = (q, part) => t('quests.one_' + q.id + part);
 
 /* the way to a closed window: its icon, or the group or the phone page that holds it */
-function wayTo(ctx, win) {
+function wayTo(ctx, win, id) {
   if (win === CFG) return ['.hb-slot.is-empty.is-plus', '.hb-slot.is-empty'];   // it opens on a slot of the Action Bar
   if (phoneLook(ctx.doc)) return ['.ph-menu [data-hs-open="' + win + '"]', '.ph-base [data-win="' + win + '"]', '.ph-base [data-win="menu"]'];
   const row = SHELL_WINDOWS.find((w) => w.id === win), group = row && 'group' in row ? row.group : null;
-  if (row && 'launcher' in row && row.launcher === false) return ['.hi-dock [data-hs-open="' + win + '"]', '.hk-tasks-go', '[data-hs-act="setups"]'];   // no icon of its own: its View in the Tasks list, or an older look's corner of the Action Bar
+  if (row && 'launcher' in row && row.launcher === false) return ['.hi-dock [data-hs-open="' + win + '"]', '.hk-tasks [data-step="quest-' + id + '"]', '.hk-tasks-go[aria-expanded="false"]', '[data-hs-act="setups"]'];   // no icon of its own: its View in the Tasks list, once that is open (played 2026-12-30: the ring stayed on the list's icon and its card over the list), or an older look's corner of the Action Bar
   return ['.hs-launchers [data-hs-open="' + win + '"]', '.hi-dock [data-hs-open="' + win + '"]'].concat(group ? ['.hs-launchers [data-hs-group="' + group + '"]'] : []);
 }
 
@@ -130,7 +130,7 @@ function openCard(ctx, q, top, stand) {
   /* the hero on screen has no Talent Point and another has: Auto-Allocate would do nothing (reviewed 2026-12-29: a notice had switched the hero, and the ring stood on a dead button) */
   const spare = (p) => { const tl = talentsOf(p); return tl && !tl.auto ? pointsLeft(tl, tl.hand).road : 0; }, rich = q.id === 'talents' && !spare(ctx.character) ? ctx.peers().find((p) => p.slot !== ctx.character.slot && spare(p) > 0) : null;
   if (rich) return { ...base(q, here), part: 'hero', win: here ? top : undefined, near: here, text: t('quests.one_talents_hero', { name: nameOf(rich) || '' }), rings: tabOfHero(rich) };
-  let way = here && !def.first && !INSIDE[q.id] && !row ? [] : here ? INSIDE[q.id] || (led && led.rings) || undefined : wayTo(ctx, def.win);
+  let way = here && !def.first && !INSIDE[q.id] && !row ? [] : here ? INSIDE[q.id] || (led && led.rings) || undefined : wayTo(ctx, def.win, q.id);
   const words = base(q, here);
   /* the Gnawler's rat meat roasts in seconds; a try of shrimp is minutes on today's Work, and the next hunt but one waited for it (reviewed 2026-12-29) */
   if (here && q.id === 'meal' && jobListOf(ctx.character).rows.some((r) => r.id === ROAST && r.quote && r.quote.ok)) { way = work('cooking', ROAST, true).slice(0, -1); words.text = t('coach.cook_first_phone'); }

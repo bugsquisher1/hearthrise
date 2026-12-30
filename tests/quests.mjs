@@ -178,6 +178,9 @@ function run(x) {
   /* Q-21: back from the first long hunt something leads (round 11: a phone player stood in the fight with no lead): the first Rare, once there is one; and nothing else does */
   const E8 = ids.slice(0, 8), back = at(Q(E8, open('rare', true)), lesson(600)), claimable = at(Q(E8, open('rare', true)));
   ok('Q-21', back.id === 'quest_home' && back.rings.length > 0 && at(Q(E8, open('rare', true)), lesson(10)).u === true && !!claimable && claimable.claim === true, 'the first return has no lead, or a short hunt is called home: ' + JSON.stringify([back, claimable]));
+  /* the report has no icon: the ring is on the Tasks list's icon only while that is shut, then on the quest's own View in it (played 2026-12-30: its card lay over the open list) */
+  const listed = at(Q(E8, open('rare')), { seal: true }), row = listed && (listed.rings || []).indexOf('.hk-tasks [data-step="quest-rare"]');
+  ok('Q-27', !!listed && row >= 0 && listed.rings.indexOf('.hk-tasks-go[aria-expanded="false"]') > row && !listed.rings.includes('.hk-tasks-go'), 'The First Rare rings the icon of a list that is open: ' + JSON.stringify(listed));
   ok('Q-21', at(Q(E8, open('rare')), lesson(600)).u === true && !at(Q(E8, open('rare'))) && at(Q(E8, open('hearth', true)), lesson(600)).u === true && !at(Q(E8, open('rare', true)), { tips: false }), 'a card leads with no Rare found, for another quest, or with the tips put away');
   /* Q-23: no Rare, but a hero carries armor for an empty slot: the same way home, with its own words and no reward; never for a slot already filled, a short hunt, or once the Rare quest is paid */
   const bareHead = { gear: { on: { helmet: null }, bag: { bronze_helm: 9 } } }, worn = { gear: { on: { helmet: 'bronze_helm' }, bag: { bronze_helm: 9 } } };
@@ -310,6 +313,7 @@ if (process.argv.includes('--selftest')) {
     ['the first ground as pages alone', { ...real, replay: (c, r) => r.tutorial }, 'Q-16'], ['a stray hero with no buttons', { ...real, parts: (hs) => laterParts(hs).concat('dock') }, 'Q-16'], ['each hero its own quests', { ...real, of: (cs) => questsOf(cs) }, 'Q-16'], ['every meal small', { ...real, meal: () => true }, 'Q-16'],
     ['a late recruit unpaid', { ...real, sql: SQL.replace('not ps.slot = any (a.paid)', 'false') }, 'Q-15']);
   plants.push(['a weapon for every hero', { ...real, pays: () => payRows().map((r) => (r[0] === 'iron' ? [r[0], 'each', ...r.slice(2)] : r)) }, 'Q-24'], ['no choice offered', { ...real, choices: () => [] }, 'Q-24']);
+  plants.push(['the ring stays on the icon of the open Tasks list', { ...real, card: (ctx, ...r) => { const c = questCard(ctx, ...r); return c && c.rings ? { ...c, rings: c.rings.filter((x) => !x.includes('data-step')).map((x) => x.replace('[aria-expanded="false"]', '')) } : c; } }, 'Q-27']);
   plants.push(['a Claim leaves its window open', { ...real, shuts: () => null }, 'Q-25'], ['the report of a finished step says nothing', { ...real, card: (ctx, ...r) => (ctx.wm.isOpen('hunt-summary') ? null : questCard(ctx, ...r)) }, 'Q-25']);
   let missed = 0;
   for (const [name, x, id] of plants) { const hit = run(x).some((b) => b.startsWith(id)); if (!hit) missed++; console.log((hit ? '✓ ' : '✗ ') + name + ' → ' + id); }

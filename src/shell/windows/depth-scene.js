@@ -21,6 +21,8 @@ import { drawCreature } from '../../render/creature-sprite.js';
 export const SEGS = 20;
 /* the most Depths a bar gives a segment each; a longer one stands several to a segment, and a segment is read as its deepest */
 export const WHOLE = 36;
+/** How many Depths stand between two marks of a bar of `of`: twenty, and more on a longer one. */
+export const markEvery = (of) => (of > 200 ? 100 : of > 100 ? 50 : SEGS);
 const perSeg = (of) => (of > WHOLE ? Math.ceil(of / WHOLE) : 1);
 
 /* the page's tokens by name, each read once it is here */
@@ -132,7 +134,7 @@ export function drawBar(cv, w, o) {
   if (k > 1) o = { ...o, start: seg(o.start), deep: seg(o.deep), last: seg(o.last), sel: seg(o.sel), hover: seg(o.hover) };
   const s = Math.floor(w / n), top = o.deep ? 8 : 'end' in o ? 3 : 1, K = o.paper ? PAPER : DARK, { P } = sheet(cv, s * n, top + 9 + (o.last ? 6 : 1));
   for (let i = 0; i < n; i++) {
-    const x = i * s, d = i + 1, key = d === 1 || d === n || (k > 1 ? (d * k) % SEGS < k : d === 10 || d === SEGS);
+    const x = i * s, d = i + 1, key = d === 1 || d === n || (k > 1 ? (d * k) % markEvery(all) < k : d === 10 || d === SEGS);
     P(K.bg, x, top, s, 9); P(key ? K.key : K.seg, x, top + 8, s - 1, 1); P(key ? K.keyTop : K.segTop, x, top, s - 1, 1); P(K.off, x + 1, top + 1, s - 3, 6);
     if (o.start && d <= o.start) {
       P(K.on[0], x + 1, top + 1, s - 3, 6); P(K.on[1], x + 1, top + 1, s - 3, 3); P(K.on[2], x + 1, top + 1, s - 3, 1);

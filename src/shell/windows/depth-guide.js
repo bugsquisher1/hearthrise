@@ -119,7 +119,7 @@ const tone = (k, up) => (up === 0 ? '' : (k === 'pack') === (up > 0) ? 'is-foe' 
 function compare(R, o) {
   const { f } = o.v, { sc } = o, [a, b] = (sc.cmp || (sc.cmp = [1, f.of])).map((d) => Math.min(d, f.of)), stat = ROWS.some((r) => r[1] === sc.stat) ? sc.stat : 'xp', row = ROWS.find((r) => r[1] === stat);
   const go = (cmp, next) => { sc.cmp = cmp; sc.stat = next; o.again(); };
-  R.innerHTML = head(t('depth.compare'), t('depth.preview_only')) + [a, b].map((d) => '<b class="dg-at">' + esc(t('depth.at_of', { n: d, of: f.of })) + '</b>' + barHtml('is-paper')).join('')
+  R.innerHTML = head(t('depth.compare'), t('depth.preview_only')) + [a, b].map((d) => '<b class="dg-at">' + esc(t('depth.at_of', { n: d, of: f.limit })) + '</b>' + barHtml('is-paper')).join('')
     + table([[[t('hud.depth')], [a], [b], [t('depth.change')]], ...ROWS.map(([label, k]) => {
       const x = f.factors[k][a - 1], y = f.factors[k][b - 1], pct = Math.round((y / x - 1) * 100);
       return [[t(label)], [times(x)], [times(y)], [(pct > 0 ? '+' : pct < 0 ? '−' : '') + Math.abs(pct) + '%', tone(k, pct)]];
@@ -201,7 +201,7 @@ function recordsLeaf(L, R, o) {
       + para(t('depth.above_eg', { level: eg.level, ground: own ? r.name : HUNT_INDEX[EXAMPLE].name, lo: eg.lo, hi: eg.hi, ok: eg.ok, low: eg.low, pct: eg.pct })) + para(t('depth.above_bonus'))
       + table([['depth.hero_level', 'depth.bonus_xp', 'depth.bonus_gold'].map((k) => [t(k)]), ...bonus.map((b) => [[t('hunting.level', { level: b.level })], got(b.xp), got(b.gold)])], 'is-bonus') : '');
   const { mode, best } = modeBest(bests && bests.grounds[o.hunt], f.levels.length > 1), list = (o.recent || []).filter((x) => x.mode === mode).slice(0, KEPT), dash = '–';
-  const facts = [[f.live ? 'depth.now' : 'depth.last', f.last && ofDepths(f.last, f.of)], ['depth.best_xp', best && best.xpH > 0 && whole(best.xpH)], ['depth.deep', f.deep && ofDepths(f.deep, f.of)], ['depth.best_profit', best && best.balanceH > 0 && gold(best.balanceH)], ['depth.start', ofDepths(f.start, f.of)]];
+  const facts = [[f.live ? 'depth.now' : 'depth.last', f.last && ofDepths(f.last, f.limit)], ['depth.best_xp', best && best.xpH > 0 && whole(best.xpH)], ['depth.deep', f.deep && ofDepths(f.deep, f.limit)], ['depth.best_profit', best && best.balanceH > 0 && gold(best.balanceH)], ['depth.start', ofDepths(f.start, f.limit)]];
   const counted = list.filter((x) => x.xpH !== null), top = (k) => Math.max(...counted.map((x) => (x[k] === null ? -Infinity : x[k]))), at = (step) => { const d = depthOf(o.hunt, step); return d ? d.depth : dash; };
   const cell = (x, words, k) => [words, x.xpH === null ? 'is-off' : k && x[k] !== null && x[k] === top(k) ? 'is-top' : ''];
   R.innerHTML = head(t('depth.records'), t(mode === 'party' ? 'depth.who_party' : 'depth.who_solo', { name: nameOf(o.ctx.character) || t('away.your_hero') }))

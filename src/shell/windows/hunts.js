@@ -447,8 +447,8 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
     return actAfter(shown, action, ev, el, (send) => runIntent(sc0, repaint, send, t('away.saving'), () => '', shown.character));
   }
   const cs = ctx.character, sc = scratchOf(cs);
-  /* Presses; and the Call out slider, which answers as it moves (an `input` a step, a `change` on release: boss-call-pane.js). */
-  if (ev.type !== 'click' && !(action === 'call-fights' && (ev.type === 'input' || ev.type === 'change'))) return false;
+  /* Presses; the Depth Limit typed, once it is done (its `change`); and the Call out slider, which answers as it moves (an `input` a step, a `change` on release: boss-call-pane.js). */
+  if (action === 'limit-typed' ? ev.type !== 'change' : ev.type !== 'click' && !(action === 'call-fights' && (ev.type === 'input' || ev.type === 'change'))) return false;
   const alone = action === 'enter-alone', hunt = alone ? scratchOf(ctx.character).pick : el.getAttribute('data-hunt');
   if (alone) action = 'enter'; else if (el.hasAttribute('data-replay')) return startReplay(ctx);
   if (action === 'enter' && firstPartyFirst(ctx, hunt)) return true;   // the first hunt is the party's, never one hero's

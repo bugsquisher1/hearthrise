@@ -139,7 +139,7 @@ function patchSection(box, ctx, sc, hunt, f) {
     prop(el, 'hidden', n === null);
     if (n === null) return;
     if (mark && !mark.dpDrawn) { mark.dpDrawn = true; drawMark(mark, k); }
-    text(el.querySelector('i'), t(label)); text(el.querySelector('b'), ofDepths(n, f.of));
+    text(el.querySelector('i'), t(label)); text(el.querySelector('b'), ofDepths(n, f.limit));
   };
   cell('last', f.live ? 'depth.now' : 'depth.last', f.last);
   cell('deep', 'depth.deep', visited ? f.deep : null);
@@ -150,7 +150,7 @@ function patchSection(box, ctx, sc, hunt, f) {
   prop(box.querySelector('.hd-intro'), 'hidden', f.live && visited);
   text(box.querySelector('.hd-intro'), visited ? returnWords(f) : t('depth.intro', { n: SAFE_DEPTH }));
   /* another Depth is read, never set: the line says where the hunt really starts */
-  const aside = f.live && visited ? t('depth.stays_now', { at: ofDepths(at0, f.of) }) : t('depth.stays_start', { at: ofDepths(at0, f.of) });
+  const aside = f.live && visited ? t('depth.stays_now', { at: ofDepths(at0, f.limit) }) : t('depth.stays_start', { at: ofDepths(at0, f.limit) });
   const say = (d) => {
     const at = d || read, line = box.querySelector('.hd-read');
     text(box.querySelector('.hd-note'), at !== at0 ? aside : f.live && visited ? '' : t('depth.starts', { n: at0 }));
@@ -159,8 +159,8 @@ function patchSection(box, ctx, sc, hunt, f) {
     for (const [, k] of ROWS) text(line.querySelector('[data-k="' + k + '"] b'), times(f.factors[k][at - 1]));
   };
   say(0);
-  const bar = box.querySelector('.dp-bar'), key = [wide, f.of, at0, f.deep, f.last, visited, LANG()].join('|');
-  const o = { w: wide, of: f.of, start: at0, deep: Math.min(f.of, f.deep || 0), last: Math.min(f.of, f.last || 0), end: (f.deep || 0) >= f.of, sel: 0, at: read, over: say, tip: (d) => depthTip(f, d, tipLine(previewWords(f))) };   // no `pick`: the Depth a hunt starts at is the server's rule, so the bar here is read, never pressed (2026-12-24)
+  const bar = box.querySelector('.dp-bar'), key = [wide, f.of, f.limit, at0, f.deep, f.last, visited, LANG()].join('|');
+  const o = { w: wide, of: f.of, start: at0, deep: Math.min(f.of, f.deep || 0), last: Math.min(f.of, f.last || 0), ...(f.of < f.limit ? {} : { end: (f.deep || 0) >= f.of }), sel: 0, at: read, over: say, tip: (d) => depthTip(f, d, tipLine(previewWords(f))) };   // no `pick`: the Depth a hunt starts at is the server's rule, so the bar here is read, never pressed (2026-12-24)
   if (bar.dpKey === key && bar.dpBar) { bar.dpBar.o = o; if (bar.dpBar.hover) say(bar.dpBar.hover); return; }
   bar.dpKey = key;
   mountBar(bar, o);

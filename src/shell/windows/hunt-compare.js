@@ -70,7 +70,7 @@ export function patchCompare(root, ctx, sc, v) {
   const here = depthNow(on), depth = (n, most) => (Number.isInteger(n) ? ofDepths(n, most) : '–'), death = (r) => (r === 'bold' ? [t('depth.possible'), '', 'loss'] : [t('depth.risk_none'), '', '']);
   const rate = (n, say, under) => (Number.isFinite(n) ? [say(n), t(under), ''] : [t(under === 'depth.this_hunt' ? 'depth.measuring' : 'depth.no_record'), '', 'none']);
   const table = [
-    ['depth.start', [depth(began, here && here.of)], [move.same ? depth(again0, of) : depth(next && next.start, next && next.of)]],
+    ['depth.start', [depth(began, here && here.of)], [move.same ? depth(again0, of) : depth(next && next.start, next && next.limit)]],
     ['depth.now', [depth(now, here && here.of)], ['–']],
     ['depth.xp_hour', rate(rates && rates.levelXp, whole, 'depth.this_hunt'), rate(best && best.xpH > 0 ? best.xpH : NaN, whole, 'depth.best_record')],
     ['depth.profit_hour', rate(rates && rates.balance, gold, 'depth.this_hunt'), rate(best && best.balanceH > 0 ? best.balanceH : NaN, gold, 'depth.best_record')],

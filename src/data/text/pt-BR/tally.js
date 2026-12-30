@@ -32,7 +32,7 @@ export const TALLY = {
   get_swap: 'Se um herói já usa algo igual ou melhor nesse espaço, ele recebe outro item.',
   get: 'Recompensa por Herói: {gold} e {pick}',
   get_party: { one: 'Total do Grupo: {gold} e {n} item', other: 'Total do Grupo: {gold} e {n} itens' },
-  pay_each: '{gold} por Herói',
+  pay_each: '{gold} por\u00a0Herói',
   pay_party: 'Total do Grupo: {gold}',
   get_cache: 'Recompensa por Herói: {gold} e {pick}. Baú Diário: {cache}',
   cache_open: 'Baú Diário: Disponível',

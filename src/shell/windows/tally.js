@@ -117,12 +117,12 @@ export function farAbove(r, level) {
 
 /** Her board's open rows in two: the ones this hero can hunt, and the ones far above it, which wait behind one line. With nothing near, none
     fold (a board is never only a link). Pure. */
-export function foldBoard(board, level, daily = false) {
-  /* on the daily board, the grounds nearest the hero's Level first: its own and the ones under it down, then the ones over it up */
+export function foldBoard(board, level) {
+  /* the grounds nearest the hero's Level first: its own and the ones under it down, then the ones over it up */
   const at = (r) => (Number.isInteger(level) && Number.isInteger(r.bandMin) ? (r.bandMin <= level ? level - r.bandMin : 1000 + r.bandMin) : 0);
   /* the tutorial's own task (the Mill Cellar's) is held from the start, never offered again: that hunt is not one a player picks (Tyler 2026-12-25) */
   const open = board.filter((r) => !r.held && !(HUNT_GROUNDS[r.hunt] && HUNT_GROUNDS[r.hunt].rooms === true));
-  if (daily) open.sort((a, b) => at(a) - at(b));
+  open.sort((a, b) => at(a) - at(b));
   const far = open.filter((r) => farAbove(r, level));
   return far.length && far.length < open.length ? { near: open.filter((r) => !far.includes(r)), far } : { near: open, far: [] };
 }
@@ -446,7 +446,7 @@ renderTally.patch = function patchTally(body, ctx) {
   const toWeight = root.querySelector('[data-hs-act="to-weight"]');
   text(toWeight, t('controls.pick_weight'));
   prop(toWeight, 'hidden', !why || st.away || !tally || !!tally.weight);
-  const { near, far } = foldBoard(board, st.level, !!daily);
+  const { near, far } = foldBoard(board, st.level);
   rows(root.querySelector('.ht-list'), near, { key: (r) => r.task, build: (r) => element(ctx.doc, rowHtml(r)), patch: (li, r) => patchRow(li, r, st) });
   rows(root.querySelector('.ht-far'), far, { key: (r) => r.task, build: (r) => element(ctx.doc, rowHtml(r)), patch: (li, r) => patchRow(li, r, st, true) });
   const farMore = root.querySelector('.ht-far-more');

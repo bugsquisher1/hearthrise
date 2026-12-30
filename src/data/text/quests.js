@@ -146,7 +146,7 @@ export const QUESTS_TEXT = Object.freeze({
   one_friend_t: 'Good Company',
   one_friend_g: 'Add a friend',
   one_friend: 'Friends can join each other\'s hunts. Add one.',
-  one_friend_in: 'Press Add Friend and type a hero\'s name.',
+  one_friend_in: 'Type a hero\'s name and press Add Friend. The quest is complete once they accept.',
   one_clan_t: 'Under One Banner',
   one_clan_g: 'Join or found a clan',
   one_clan: 'Every hero on the account shares a clan\'s tag and its chat. Join one, or found one.',

@@ -144,7 +144,7 @@ export const QUESTS = {
   one_friend_t: 'Dobre towarzystwo',
   one_friend_g: 'Dodaj znajomego',
   one_friend: 'Znajomi mogą nawzajem dołączać do swoich polowań. Dodaj znajomego.',
-  one_friend_in: 'Kliknij Dodaj znajomego i wpisz imię bohatera.',
+  one_friend_in: 'Wpisz imię bohatera i kliknij Dodaj znajomego. Misję ukończysz, gdy zaproszenie zostanie przyjęte.',
   one_clan_t: 'Pod jednym sztandarem',
   one_clan_g: 'Dołącz do klanu albo załóż własny',
   one_clan: 'Wszyscy bohaterowie na koncie noszą skrót klanu i mają dostęp do jego czatu. Dołącz do klanu albo załóż własny.',

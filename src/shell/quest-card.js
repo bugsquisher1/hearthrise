@@ -66,7 +66,7 @@ const INSIDE = Object.freeze({ rare: [inWin(REPORT, 'button[data-step="equip"]:n
   gear: [inWin('shop', ':has([data-tab="buy"][aria-selected="true"]) [data-hs-act="confirm-yes"]:not([disabled])'), inWin('shop', '[data-hs-act="outfit"]:not([disabled])'), inWin('shop', '[data-hs-act="buy"]:not([disabled])'), inWin('shop', '[data-tab="buy"][aria-selected="false"]')],
   again: [inWin('hunts', ':has(.hw-hunt.is-rec):not(:has(.hw-hunt.is-rec[aria-selected="true"])) .hw-hunt.is-rec[aria-selected="false"]'), inWin('hunts', '.hw-primary:not([data-hs-act="call-go"]):not([disabled])'), STOP, inWin('hunts', '.hw-hunt[data-hunt][aria-selected="true"]')],
   temper: [inWin('shop', '[data-hs-act="confirm-yes"]:not([disabled])'), inWin('shop', '[data-hs-act="temper"]:not([disabled])'), inWin('shop', '[data-svc="temper"][aria-pressed="false"]'), tabOf('shop', 'services')],
-  friend: [inWin('friends', '[data-hs-act="fr-add"]:not([disabled])')], imbue: work('artificing', LEECH, true), house: [inWin('house', '.hw-primary:not([disabled])')], tower: [inWin('tower', '.hw-primary:not([disabled])'), inWin('tower', '.tt-go:not([disabled])'), inWin('tower', '[data-hs-act="stop-jobs"]:not([disabled])')], hearth: [inWin('hearth', '[data-hs-act="flame-burn"]:not([disabled])')], havora: [], training: [] });
+  friend: [inWin('friends', '[data-hs-act="fr-yes"]:not([disabled])'), inWin('friends', ':is(.so-field input, .hf-name):placeholder-shown'), inWin('friends', ':is([data-hs-act="fr-add"], [data-hs-act="ask"]):not([disabled])')], imbue: work('artificing', LEECH, true), house: [inWin('house', '.hw-primary:not([disabled])')], tower: [inWin('tower', '.hw-primary:not([disabled])'), inWin('tower', '.tt-go:not([disabled])'), inWin('tower', '[data-hs-act="stop-jobs"]:not([disabled])')], hearth: [inWin('hearth', '[data-hs-act="flame-burn"]:not([disabled])')], havora: [], training: [] });
 
 /* The Sewer's last Level: above it the Rat King is behind the party */
 const SEWER_TOP = HUNT_INDEX[SEWER].band[1];
@@ -191,7 +191,18 @@ const callsHome = (ctx, h) => !seatedWithFriend(ctx.character) && !bossUp(h) && 
 export const questWaits = (ctx, quests, tips) => !!tips && !!quests && quests.step > 1 && !!quests.open[0]?.done && !isFirst(ctx.character) && !unopenedOf(ctx.character).length;
 
 /* a step looked at after Skip Tutorial is a quest like any other: no step number, no second Skip */
+/* A friend or a clan is the account's, and no hero's answer comes with either: the friend was in the list and the card still asked for one (played with two accounts 2026-12-30).
+   Once one is there the hero is read again, once, and the Claim comes. */
+const TOLD = { friend: (s) => !!s.friends && s.friends.friends().length > 0, clan: (s) => !!s.chat && s.chat.shows('clan') }, HEARD = new WeakMap();
+function hear(ctx, quests) {
+  const cs = ctx.character, s = ctx.account && ctx.account.social, q = s ? quests.open.find((x) => !x.done && TOLD[x.id] && TOLD[x.id](s) && !(HEARD.get(cs) || []).includes(x.id)) : null;
+  if (!q || typeof cs.load !== 'function') return;
+  HEARD.set(cs, (HEARD.get(cs) || []).concat(q.id));
+  Promise.resolve(cs.load()).catch(() => {});
+}
+
 export function questCard(ctx, quests, o, usual) {
+  hear(ctx, quests);
   const card = cardNow(ctx, quests, o, usual), at = topOf(ctx.wm);
   /* a place the player opened without the quest's View counts too (reviewed 2026-12-29: the Bestiary had been read, and the quest paid nothing) */
   for (const { id, done } of o.seen ? quests.open : []) { const { visit, win, tab } = QUEST_BY_ID[id]; if (visit && done && at === win && (!tab || ctx.doc.querySelector(inWin(win, '[data-tab="' + (tab === 'bestiary' && !uiIron(ctx.doc) ? 'grounds' : tab) + '"][aria-selected="true"]')))) o.seen.add(id); }

@@ -286,6 +286,17 @@ function run(x) {
     /* ...and once it is made, the way is to the helmet, never to Work for another (played 2026-12-30) */
     const wear = (top) => at(Q(E16, open('imbue')), { top, followed: 'imbue', gear: { on: {}, bag: { imbue_life_leech_1: 1 } } }), inv = wear(['inventory']), rings = (c) => ((c && c.rings) || []).join(' ');
     ok('Q-29', rings(inv).includes('data-imbue="life_leech_1"') && rings(inv).includes('.hw-slot[data-hs-act="slot"][data-slot="helmet"]') && rings(wear([])).includes('data-hs-open="inventory"') && rings(wear(['skills-trade'])).includes('data-hs-close') && !rings(wear(['skills-trade'])).includes('wk-'), 'a made Life Leech has no way onto a helmet: ' + JSON.stringify([inv, wear([]), wear(['skills-trade'])])); }
+  /* Q-30: a friend made or a clan joined comes with no hero's answer: the hero is read again, once, and never before there is one (played with two accounts 2026-12-30) */
+  {
+    const read = (id, friends, clan) => { let n = 0; const cs = { ...hero({ level: 16, quests: Q(ids.slice(0, 8), open(id)) }), load: async () => { n += 1; } };
+      const ctx = { character: cs, peers: () => [cs], account: { social: { friends: { friends: () => friends }, chat: { shows: (k) => k === 'clan' && clan } } }, doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: () => null, querySelectorAll: () => [] }, wm: { rows: () => SHELL_WINDOWS, openIds: () => [], isOpen: () => false } };
+      for (let i = 0; i < 3; i += 1) x.card(ctx, questsOf(cs), { tips: true, followed: null, stand: (_, c) => c }, () => null);
+      return n; };
+    ok('Q-30', read('friend', [{ id: 'a' }], false) === 1 && read('friend', [], true) === 0, 'a new friend is read ' + read('friend', [{ id: 'a' }], false) + ' times, none ' + read('friend', [], true));
+    ok('Q-30', read('clan', [], true) === 1 && read('clan', [{ id: 'a' }], false) === 0 && read('fish', [{ id: 'a' }], true) === 0, 'a clan joined is never read, or anything else is');
+    const way = (at(Q(E8, open('friend')), { top: ['friends'], followed: 'friend' }).rings || []).join(' > ');
+    ok('Q-30', way.indexOf('fr-yes') >= 0 && way.indexOf(':placeholder-shown') > way.indexOf('fr-yes') && way.indexOf('fr-add') > way.indexOf(':placeholder-shown'), 'Add Friend is rung before a name is typed: ' + way);
+  }
   /* Q-28: Measured Depth rings Depth 25, which a new hero has already: its press is sent while the quest is open, and only then */
   ok('Q-28', x.keeps(hero({ level: 12, quests: Q(ids.slice(0, 8), open('risk')) })) === true && ![Q(ids.slice(0, 8), open('risk', true)), Q(ids.slice(0, 8), open('rare')), Q([...ids.slice(0, 8), 'risk'])].some((quests) => x.keeps(hero({ level: 12, quests }))), 'the ringed Depth Limit takes no press, or one is sent for nothing');
   ok('Q-28', (readFileSync(new URL('../src/shell/windows/company-pane.js', import.meta.url), 'utf8').match(/\|\| \(!sc\.saving && keepsLimit\(cs\)\)/g) || []).length === 2, 'a press on the chosen limit is dropped');

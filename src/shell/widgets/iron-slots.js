@@ -72,8 +72,8 @@ export function slotState(sl, why, cool, conflict) {
 /* ("Crossbow" is wider than the small bar's slot: there it stands as the padlock alone, the word in the tooltip; iron-hud.css .is-long) */
 export const LONG_ARM = 7;
 const lockHtml = (word, level) => '<span class="hi-lock' + (level === null ? ' is-arm' : '') + '" aria-hidden="true"><span>' + word + '</span><i></i><b>' + (level === null ? '' : level) + '</b></span>';
-const cellHtml = (c, tab) => (c.empty
-  ? '<li class="hb-slot is-empty' + (c.plus ? ' is-plus' : c.later ? ' st-lock' : ' is-spare') + '"' + (c.slot === null ? '' : ' data-slot="' + c.slot + '"') + (c.later ? ' data-later="' + c.later.id + '"' : '')
+const cellHtml = (c, tab, grp) => (c.empty
+  ? '<li class="hb-slot is-empty' + (c.plus ? ' is-plus' : c.later ? ' st-lock' : ' is-spare') + '"' + (c.slot === null ? '' : ' data-slot="' + c.slot + '"') + ' data-grp="' + grp + '"' + (c.later ? ' data-later="' + c.later.id + '"' : '')
     + ' data-hs-act="slot" role="button" tabindex="' + (c.plus || c.later || tab ? 0 : -1) + '" aria-label="' + (c.later ? esc(actionName({ type: 'ability', id: c.later.id }) + ', ' + t('ironhud.st_level', { skill: skillName(c.later.skill), level: c.later.level })) : t(c.plus ? 'ironhud.slot_open' : 'ironhud.slot_empty')) + '">'
     + (c.later ? lockHtml(t('ironhud.sk_' + c.later.skill), c.later.level) : '') + '</li>'
   : '<li class="hb-slot" data-slot="' + c.slot + '" data-hs-act="slot" role="button" tabindex="0" draggable="true" aria-haspopup="menu"><span class="hb-slot-ico"></span>'
@@ -81,10 +81,10 @@ const cellHtml = (c, tab) => (c.empty
     + '<small class="hi-need"></small><small class="hi-pri"></small><i class="hi-lamp" aria-hidden="true"></i>' + lockHtml('', null) + '</li>');
 
 /** Write a group's rows, the first row nearest the bar's foot. `cells` is bar-groups.js groupCells's. */
-export function rowsHtml(cells, per, label) {
+export function rowsHtml(cells, per, label, grp) {
   let h = '';
   const spare = cells.some((c) => c.plus) ? null : cells.find((c) => c.empty && !c.later && c.slot !== null);   // with nothing new to add, the keyboard still reaches one free slot
-  for (let r = cells.length / per - 1; r >= 0; r--) h += '<ol class="hb-slots"' + (r ? '' : ' aria-label="' + esc(label) + '"') + '>' + cells.slice(r * per, (r + 1) * per).map((c) => cellHtml(c, c === spare)).join('') + '</ol>';
+  for (let r = cells.length / per - 1; r >= 0; r--) h += '<ol class="hb-slots"' + (r ? '' : ' aria-label="' + esc(label) + '"') + '>' + cells.slice(r * per, (r + 1) * per).map((c) => cellHtml(c, c === spare, grp)).join('') + '</ol>';
   return h;
 }
 

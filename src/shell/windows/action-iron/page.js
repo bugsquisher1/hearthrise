@@ -69,7 +69,7 @@ function read(ctx, v, s, lastTab) {
   const rowsOf = (kind) => tableOf(kind, { ...facts, discipline: set.discipline, role: set.role, picked: d.action }), table = rowsOf(tab), listed = rowIn(table, d.action), hover = v.hover ? rowIn(table, v.hover) : null;
   /* the pick stands in the facts whichever list is on show */
   const picked = listed || !d.action.id ? listed : rowIn(rowsOf(tabOf(d.action)), d.action);
-  const strip = readStrip(cs, s, set.role, tab, v.grp), p = partyOf(cs), h = huntOf(cs), vitals = vitalsOf(cs);
+  const strip = readStrip(cs, s, set.role, tab, v.grp || s.grp), p = partyOf(cs), h = huntOf(cs), vitals = vitalsOf(cs);
   const wires = strip.wires.slice();
   wires[s.open] = d.action.id ? d : null;
   const blow = h && h.huntId ? biggestBlowOn(h.huntId) : null, risk = healRisk(d, blow, vitals.hpMax), party = p ? p.members.length : 1, shown = shownRows(table, listed, v.all);
@@ -184,7 +184,7 @@ function tipOf(ctx, v, s, lastTab, key, el) {
   const dot = key.indexOf('.'), kind = dot < 0 ? key : key.slice(0, dot), id = key.slice(dot + 1), d = s.draft, cs = ctx.character, set = editSet(cs);
   if (kind === 'slot') {
     if (Number(id) === s.open) return null;   // the open slot's facts stand beside the list
-    return [() => slotTip(ctx, readBar(cs, { slots: readStrip(cs, s, set.role, lastTab(), v.grp).wires }, set), Number(id)), false];
+    return [() => slotTip(ctx, readBar(cs, { slots: readStrip(cs, s, set.role, lastTab(), v.grp || s.grp).wires }, set), Number(id)), false];
   }
   if (kind === 'free') return [label(t('ironhud.slot_open')), true];
   if (kind === 'earlier' || kind === 'later') return [label(kind === 'earlier' ? t('ironhud.earlier') : t('ironhud.later')), true];
@@ -282,7 +282,7 @@ export function actAction(host, ctx, v, lastTab, action, ev, hit, repaint) {
   if (x === 'cancel' && bar && bar.drop) bar.drop();
   /* emptied in the copy, under the list it stood in, and still the slot that is open */
   if (x === 'clear' && bar && bar.send) {
-    const p = readStrip(cs, s, (editSet(cs) || {}).role, lastTab(), v.grp), own = p.groups.find((g) => g.at.includes(s.open));
+    const p = readStrip(cs, s, (editSet(cs) || {}).role, lastTab(), v.grp || s.grp), own = p.groups.find((g) => g.at.includes(s.open));
     if (own) v.grp = own.id;
     v.hover = null;
     v.focus = x;

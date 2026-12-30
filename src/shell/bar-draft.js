@@ -73,20 +73,21 @@ export function serverBar(cs) {
 }
 
 /** Open slot `i` for editing: the draft starts as the server's slot (or a blank one). The HUD's own path: no host. */
-export function openSlot(cs, i, kind) {
+export function openSlot(cs, i, kind, grp) {
   HOST.delete(cs);
-  openSlotFrom(cs, i, serverBar(cs), kind);
+  openSlotFrom(cs, i, serverBar(cs), kind, grp);
 }
 
 /** Open slot `i` of a builder's draft (the host's bar) for editing: Save and Empty slot write back to the host, nothing is sent. */
-export function openSlotIn(cs, i, host, kind) {
+export function openSlotIn(cs, i, host, kind, grp) {
   HOST.set(cs, host);
-  openSlotFrom(cs, i, host.bar(), kind);
+  openSlotFrom(cs, i, host.bar(), kind, grp);
 }
 
 /* `kind`: what an EMPTY slot is opened for, so Configure action opens on its tab: 'ammo' as an ammo pick (the bar's Ammo socket, action-bar.js), 'food' and
-   'spells' from the new interface's groups (hunt-prep/loadout-bar.js, iron-bar.js). Without one it opens on the tab last used. */
-function openSlotFrom(cs, i, bar, kind) {
+   'spells' from the new interface's groups (hunt-prep/loadout-bar.js, iron-bar.js). Without one it opens on the tab last used.
+   `s.grp`: the side of the bar whose + was pressed (widgets/iron-slots.js): that side's slot is the one lit. */
+function openSlotFrom(cs, i, bar, kind, grp) {
   const s = draftOf(cs);
   s.open = Number.isInteger(i) && i >= 0 && i < SLOTS ? i : null;
   const cur = bar && s.open !== null ? bar[s.open] : null;
@@ -96,6 +97,7 @@ function openSlotFrom(cs, i, bar, kind) {
   s.draft = cur ? Object.assign(JSON.parse(JSON.stringify(cur)), { join: 'and' })
     : { action: { type: kind === 'ammo' ? 'attack_with_item' : 'consume', id: null }, conditions: [], join: 'and' };
   s.tab = !cur && kind ? kind : null;
+  s.grp = grp || null;
   s.ask = false;
   s.error = null;
   s.msg = '';

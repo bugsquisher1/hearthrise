@@ -40,6 +40,7 @@
 //   AC-18 on the Action Bar itself: an Offense ability dropped on a Support one takes its priority or trades with it, and dropped on an empty cell of
 //         either group it is the last; one intent each, and no food moves
 //   AC-16 a list scrolled to the pick stays there while the shell measures the window again
+//   AC-22 a + on the Action Bar opens the slot on its own side
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-75 | Configure Action in the new interface - whole at every size, one intent a press, nothing lost unasked
@@ -534,6 +535,18 @@ const kept = scene('AC-20', () => L.kits(), async (page, s, must) => {
 
 /* the Save a lesson points at, as launcher-coach.js finds it */
 const RING = /inWin\('configure-action', '(\[data-x="save"\][^']*)'\)/.exec(readFileSync(new URL('../src/shell/launcher-coach.js', import.meta.url), 'utf8'))[1];
+/* played 2026-12-30: every + of the HUD opened the first side's slot */
+const sides = scene('AC-22', () => L.kitsInHunt(), async (page, s, must) => {
+  await page.keyboard.press('Escape'); await settle(page);
+  const groups = await page.evaluate(() => [...new Set([...document.querySelectorAll('.hi-bar .hb-slot.is-empty[data-slot]:not(.st-lock)')].map((e) => e.getAttribute('data-grp')))]);
+  must(groups.length === 2 && !groups.includes(null), 'the bar has no empty slot on each side', groups);
+  for (const g of groups) {
+    await page.click('.hi-bar .hb-slot.is-empty[data-slot][data-grp="' + g + '"]:not(.st-lock)'); await wait(page, () => !!document.querySelector('.cfa-slot.is-on')); await settle(page, 300);
+    const lit = await page.evaluate(() => document.querySelector('.cfa-slot.is-on').getAttribute('data-grp'));
+    must(lit === g, 'the empty slot of ' + g + ' opens another side', lit);
+    await page.keyboard.press('Escape'); await settle(page, 300);
+  }
+});
 const empty = scene('AC-13', () => L.kits(), async (page, s, must) => {
   const off = (n) => page.evaluate((q) => { const b = document.querySelector(q); return b.hidden || b.disabled || !b.getClientRects().length; }, foot(n));
   must(await off('cancel') && await off('clear') && !await page.locator(C + '.cfa-when:visible').count(), 'an empty slot can be emptied, discarded or given conditions');
@@ -623,7 +636,7 @@ const lessons = [...LOW, SIZES[0]].map((size) => scene('AC-15', () => withRunes(
 }, size));
 
 const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.argv.indexOf('--only') + 1].split(',') } : null;
-const RULES = [['AC-20', kept], ['AC-2', strip], ['AC-2', adds], ['AC-3', list], ['AC-3', none], ['AC-3', stored], ['AC-3', storedOut], ['AC-4', pointed], ['AC-5', conditions], ['AC-6', runes], ['AC-7', carries], ['AC-7', carriesNot], ['AC-8', moves], ['AC-17', later], ['AC-17', added], ['AC-17', gap], ['AC-17', again], ['AC-18', dropped], ['AC-19', swaps], ['AC-19', over], ['AC-9', hosted], ['AC-9', hostedLow], ['AC-10', refused], ['AC-12', tips], ['AC-12', wholeTip], ['AC-13', empty], ['AC-14', settles], ...lessons.map((f) => ['AC-15', f]), ['AC-16', stands]];
+const RULES = [['AC-20', kept], ['AC-2', strip], ['AC-2', adds], ['AC-3', list], ['AC-3', none], ['AC-3', stored], ['AC-3', storedOut], ['AC-4', pointed], ['AC-5', conditions], ['AC-6', runes], ['AC-7', carries], ['AC-7', carriesNot], ['AC-8', moves], ['AC-17', later], ['AC-17', added], ['AC-17', gap], ['AC-17', again], ['AC-18', dropped], ['AC-19', swaps], ['AC-19', over], ['AC-9', hosted], ['AC-9', hostedLow], ['AC-10', refused], ['AC-12', tips], ['AC-12', wholeTip], ['AC-13', empty], ['AC-22', sides], ['AC-14', settles], ...lessons.map((f) => ['AC-15', f]), ['AC-16', stands]];
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, null, async ({ fails, open, shot, runs }) => {
     if (runs('AC-1')) await looks(open, shot, fails);

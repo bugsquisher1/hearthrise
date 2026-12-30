@@ -63,6 +63,6 @@ export function holdCopy(cs, paged) {
   if (paged && h && h !== was) return null;
   if (was && was.follow()) { if (h === was) return h; } else was = copyOf(cs);
   KEPT.set(cs, was);
-  openSlotIn(cs, s.open, was, s.tab);
+  openSlotIn(cs, s.open, was, s.tab, s.grp);
   return was;
 }

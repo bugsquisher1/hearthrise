@@ -68,11 +68,12 @@ function sqlRows(sql, table) {
 }
 
 const DOC = { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: () => null };
-const hero = ({ level, quests, hunt = null, party = null, residue = {}, invite = false, gear = null, been = null, seal = false }) => {
+const hero = ({ level, quests, hunt = null, party = null, residue = {}, invite = false, gear = null, been = null, seal = false, work = null }) => {
   const sec = { quests: quests === undefined ? null : quests, hunt, party, party_people: party && party.members.map((m) => ({ seat: m.seat, user: m.user, name: m.name })), level: { xp: level * 100, level, into: 0, need: 100 } };
   if (been) sec.hunt_bests = { min_ms: 600000, grounds: { [been]: { solo: { xp_h: 1, balance_h: 1 } } } };
   if (seal) sec.pieces = { pieces: [{ id: '00000000-0000-4000-8000-0000000000cc', rarity: 'rare', unopened: true, found_by: 0, session: null, at_ms: 1 }] };
   if (gear) Object.assign(sec, { equipment: gear.on, inventory: gear.bag });
+  if (work) sec.trade_jobs = work;
   if (invite) sec.party_invites = [{ id: '00000000-0000-4000-8000-0000000000aa', hunt: null, from: 'Wrenna' }];
   return { slot: 0, status: 'open', record: { residue }, read: (k) => sec[k], setResidue: () => true };
 };
@@ -166,8 +167,8 @@ function run(x) {
   for (const w of ['hunts', 'talents', 'tally', 'skills-trade', 'farm', 'tower', 'hearth', 'havora', 'training', 'house', 'storage', 'wiki', 'hunt-prep', 'shop', 'market', 'friends', 'clan', 'hunt-party', 'characters'])
     ok('Q-10', about.has(w), 'no quest is about ' + w);
 
-  const at = (quests, { hunt = null, party = null, top = [], tips = true, followed = null, seen: sees, many = false, gear = null, been = null, seal = false, usual = { u: true } } = {}) => {
-    const cs = hero({ level: 6, quests, hunt, party, gear, been, seal }), ctx = { character: cs, peers: () => (many ? [cs, cs] : [cs]), doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: (s) => (s.includes('[data-tab="bestiary"][aria-selected="true"]') ? {} : null) }, wm: { rows: () => SHELL_WINDOWS, openIds: () => top, isOpen: (w) => top.includes(w) } };
+  const at = (quests, { hunt = null, party = null, top = [], tips = true, followed = null, seen: sees, many = false, gear = null, been = null, seal = false, work = null, usual = { u: true } } = {}) => {
+    const cs = hero({ level: 6, quests, hunt, party, gear, been, seal, work }), ctx = { character: cs, peers: () => (many ? [cs, cs] : [cs]), doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: (s) => (s.includes('[data-tab="bestiary"][aria-selected="true"]') ? {} : null) }, wm: { rows: () => SHELL_WINDOWS, openIds: () => top, isOpen: (w) => top.includes(w) } };
     return x.card(ctx, questsOf(cs), { tips, followed, seen: sees, stand: (_, c) => c }, () => usual);
   };
   ok('Q-7', at(Q([], open('mill_cellar'))).u === true && !!at(Q([], open('mill_cellar'))).skips, 'the first hunt\'s own cards are gone');
@@ -278,6 +279,13 @@ function run(x) {
   const last = (id, win) => ((at(Q(E8, open(id)), { top: [win], followed: id }) || { rings: [] }).rings.at(-1) || '');
   ok('Q-29', last('ratking', 'hunts').includes('stop-jobs') && last('tower', 'tower').includes('stop-jobs'), 'a hero at work shuts the Rat King or the Tower, and no ring says so');
   ok('Q-29', (at(Q([...E8, 'mine'], open('craft')), { top: ['skills-trade'], followed: 'craft' }) || { rings: [] }).rings.some((q) => q.includes('tjob-fetch')), 'the Bronze Bars in another hero\'s Inventory have no way to Storage');
+  /* ...but once its Imbuement is being made, no second hero is sent for one */
+  { const job = { id: '5d1c0f2e-0000-4000-8000-000000000002', recipe: 'imbuement_life_leech_1', count: 1, started_at: new Date().toISOString(), ends_at: new Date(Date.now() + 9e5).toISOString(), attempt_ms: 9e5 };
+    const E16 = [...E8, 'mosslight'], ringsAt = (work) => (at(Q(E16, open('imbue')), { top: ['skills-trade'], followed: 'imbue', work }) || { rings: null }).rings;
+    ok('Q-29', (ringsAt(null) || []).length > 0 && ringsAt({ job }).length === 0, 'while Life Leech is being made the ring reads ' + JSON.stringify(ringsAt({ job })));
+    /* ...and once it is made, the way is to the helmet, never to Work for another (played 2026-12-30) */
+    const wear = (top) => at(Q(E16, open('imbue')), { top, followed: 'imbue', gear: { on: {}, bag: { imbue_life_leech_1: 1 } } }), inv = wear(['inventory']), rings = (c) => ((c && c.rings) || []).join(' ');
+    ok('Q-29', rings(inv).includes('data-imbue="life_leech_1"') && rings(inv).includes('.hw-slot[data-hs-act="slot"][data-slot="helmet"]') && rings(wear([])).includes('data-hs-open="inventory"') && rings(wear(['skills-trade'])).includes('data-hs-close') && !rings(wear(['skills-trade'])).includes('wk-'), 'a made Life Leech has no way onto a helmet: ' + JSON.stringify([inv, wear([]), wear(['skills-trade'])])); }
   /* Q-28: Measured Depth rings Depth 25, which a new hero has already: its press is sent while the quest is open, and only then */
   ok('Q-28', x.keeps(hero({ level: 12, quests: Q(ids.slice(0, 8), open('risk')) })) === true && ![Q(ids.slice(0, 8), open('risk', true)), Q(ids.slice(0, 8), open('rare')), Q([...ids.slice(0, 8), 'risk'])].some((quests) => x.keeps(hero({ level: 12, quests }))), 'the ringed Depth Limit takes no press, or one is sent for nothing');
   ok('Q-28', (readFileSync(new URL('../src/shell/windows/company-pane.js', import.meta.url), 'utf8').match(/\|\| \(!sc\.saving && keepsLimit\(cs\)\)/g) || []).length === 2, 'a press on the chosen limit is dropped');

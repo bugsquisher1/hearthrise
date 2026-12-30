@@ -439,6 +439,7 @@ async function checks(overrides, shots, opts) {
           if (id === 'steel_sword' && body.querySelectorAll('.it-chg .is-loss').length < 4) out.push('a one-handed weapon over a two-handed one does not name the empty off-hand');
           if ([...body.querySelectorAll('.it-rows > li')].some((e) => e.getBoundingClientRect().bottom > f.bottom + 1)) out.push('a hero is out of view');
           for (const e of body.querySelectorAll('.ik-row > :last-child, .it-v, .it-chg > *')) if (words(e).right > f.right + 1) out.push('cut: ' + e.textContent);
+          for (const e of body.querySelectorAll('.it-two > .ik-row')) if (words(e.firstElementChild).right > words(e.lastElementChild).left + 1) out.push('a value over its label: ' + e.textContent);
           for (const e of body.querySelectorAll('.it-rows > li')) if (words(e.querySelector('.it-chg')).right > e.querySelector('.it-v').getBoundingClientRect().left) out.push('under the verdict: ' + e.textContent);
           for (const e of body.querySelectorAll('.it-rest > *')) if (e.scrollWidth > e.clientWidth + 1 || words(e).right > e.getBoundingClientRect().right) out.push('press cut: ' + e.textContent);
           const lit = body.closest('.iv-item').querySelector('.hw-primary'), cell = document.querySelector(b + '.hw-pocket.is-cur'), worn = document.querySelector(b + '.hw-slot.is-versus');
@@ -673,6 +674,7 @@ const MUTANTS = [
   ['IL-10 the alerts do not count Item Details', 'src/shell/hud-room.js', ", .hs-win:not(.is-leaving) .iv-item.is-on'", "'"],
   ['IL-10 nothing says the item closed', INV + 'iron-item.js', 'versus(root, st, null); tellHud(pane, ctx); return;', 'versus(root, st, null); return;'],
   ['IL-1 four columns of one width', SHEET, '.it-table { width: 100%; ', '.it-table { width: 100%; table-layout: fixed; '],
+  ['IL-15 a long name prints over its label', INV + 'iron-item.js', "k.length + v.length > HALF_ROW - 2 ? 'is-wide' : ''", "''"],
   ['IL-2 the window shrinks to a question', INV + 'item-place.js', 'Math.max(own, held)', 'own'],
   ['IL-3 the effect runs on after the name', SHEET, '.it-trait.is-named > b { display: block; ', '.it-trait.is-named > b { '],
   ['IL-3 a Trait\'s name in gold on every rarity', SHEET, '.it-trait > b { color: var(--it-rar, var(--k-gold)); }', '.it-trait > b { color: var(--k-gold); }'],
@@ -694,7 +696,7 @@ const MUTANTS = [
   ['IL-15 a press is a third of the row in every language', SHEET, 'width: auto; min-width: max-content; padding-inline: calc(2 * var(--m-ap));', 'flex: 0 0 30%; min-width: 0;'],
   ['IL-15 the open item is not ringed', SHEET, '.hw-pocket.is-cur) { box-shadow: inset 0 0 0', '.hw-pocket.is-cur) { outline: 0 none; --x: 0 0 0'],
   ['IL-15 the lit press is a plain one', 'src/styles/shell.css', 'padding-bottom: calc(3 * var(--m-ap)); border-image-source:', 'padding-bottom: calc(3 * var(--m-ap)); --x:'],
-  ['IL-15 a long title is cut', SHEET, 'justify-content: center; overflow: visible; letter-spacing: .02em;', 'letter-spacing: .06em;'],
+  ['IL-15 a long title is cut', SHEET, 'letter-spacing: .06em; justify-content: center; overflow: visible; }', 'letter-spacing: .06em; }'],
   ['IL-14 the menu\'s Equip only warns', INV + 'item-acts.js', "action !== 'm-equip' || !id", 'true || !id'],
   ['IL-13 Equipped breaks like an item name', INV + 'iron-item.js', "r.verdict === 'worn' ? 'is-whole' : ''", "''"],
   ['IL-13 a plate body keeps its Max Health to itself', INV + 'iron-item.js', 'if (v || w) rows.push(', 'if (false) rows.push('],

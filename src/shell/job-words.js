@@ -209,7 +209,8 @@ export function shortOf(r, held) {
 
 /**
  * THE HERO WHO HOLDS WHAT A SHORT ROW LACKS (playtest loop 6: a job said "have 0" while a recruit's bag held the stack, and the player went bag by
- * bag): the account's other hero in town whose bag holds enough of it, the most first, or null. A job reads this hero's bag and Storage, so the
+ * bag): the account's other hero in town who holds the most of it, where all of them together hold enough (played 2026-12-30: 8 Magic Essence short, with 5, 4
+ * and 1 in three bags, and no way was offered), or null. A job reads this hero's bag and Storage, so the
  * press beside it puts that stack in Storage. Pure over the sections. @returns {{slot:number, name:string, qty:number, item:string}|null}
  */
 export function holderOf(peers, cs, short) {
@@ -217,8 +218,8 @@ export function holderOf(peers, cs, short) {
   const has = peers.filter((o) => o && o !== cs && !outHunting(o)).map((o) => {
     const r = (bagOf(o) || []).find((x) => x.id === short.item);
     return { slot: o.slot, name: nameOf(o) || '', qty: r ? r.qty : 0, item: short.item };
-  }).filter((h) => h.name && h.qty >= short.lack);
-  return has.sort((a, b) => b.qty - a.qty || a.slot - b.slot)[0] || null;
+  }).filter((h) => h.name && h.qty > 0), all = has.reduce((n, h) => n + h.qty, 0);
+  return (all >= short.lack && has.sort((a, b) => b.qty - a.qty || a.slot - b.slot)[0]) || null;
 }
 
 /** A workstation at a tier: "Sturdy Forge" (1502-work-benches.sql). Pure. */

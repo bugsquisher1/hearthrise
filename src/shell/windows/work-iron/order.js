@@ -300,7 +300,8 @@ function coverHtml(hours, wantH, segs) {
 /* The first material the hero lacks for row `r` (its id), or null: the short line and its Go button name the same one (town review T115:
    "Not enough Bones" with 240 Bones owned and the Stings missing). */
 function lackOf(st, r, need) {
-  const lack = Object.entries(r.inputs || {}).find(([id, n]) => (st.held[id] || 0) < (need[id] ?? n));
+  const all = Object.entries(r.inputs || {}), short = (of) => all.find(([id, n]) => (st.held[id] || 0) < of(id, n));
+  const lack = short((_, n) => n) || short((id, n) => need[id] ?? n);   // what stops even one first (played 2026-12-30: it named Incisors for 100, and the Magic Essence for one was with another hero)
   return lack ? lack[0] : null;
 }
 function makerOf(st, r, need) {
@@ -312,8 +313,8 @@ function makerOf(st, r, need) {
 /* how many Masterworks what is held makes, 1 at the least: it is made one at a time, so "100 Masterwork Steel Swords, 83h" spoke of nobody's order (played 2026-12-27) */
 const canFinish = (r, held) => Math.max(1, Math.min(...Object.entries(r.inputs || {}).map(([id, n]) => Math.floor((held[id] || 0) / n))));
 
-/* the goods a job that cannot start yet is shown for: the amount pressed, else 100 (a Masterwork: canFinish) */
-const plannedOf = (view, r, held) => (view.asked && view.asked.id === r.id && view.asked.n > 0 ? view.asked.n : (KINDS[r.kind] || {}).sure ? canFinish(r, held) : 100);
+/* the goods a job that cannot start yet is shown for: the amount pressed, else 100 (a Masterwork or an Imbuement, which a helmet takes one of: canFinish) */
+const plannedOf = (view, r, held) => (view.asked && view.asked.id === r.id && view.asked.n > 0 ? view.asked.n : (KINDS[r.kind] || {}).sure || r.kind === 'imbuement' ? canFinish(r, held) : 100);
 
 /* what Add to Queue asks for: the order on the board, or for one whose materials the job before it may still make, the amount it is shown for */
 const queueAmount = (f, pv) => (f.asking ? null : f.ok ? (f.order ? f.order.amount : f.amount) : pv ? pv.amount : null);

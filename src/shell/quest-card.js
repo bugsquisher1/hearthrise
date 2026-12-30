@@ -20,7 +20,7 @@ import { LAUNCHER_GROUPS, SHELL_WINDOWS } from '../data/shell-windows.js';
 import { currentQuest, paysOf, questsOf, takenAs } from '../session/quest-sections.js';
 import { freePiecesOf, unopenedOf } from '../session/piece-sections.js';
 import { pointsLeft, talentsOf } from '../session/talent-sections.js';
-import { equipmentOf, nameOf } from '../session/item-sections.js';
+import { bagOf, bankOf, equipmentOf, imbueSectionOf, nameOf } from '../session/item-sections.js';
 import { claimQuest } from '../session/quest-intents.js';
 import { bossCardOld, bossEnding } from '../session/boss-hold.js';
 import { ITEMS } from '../data/items.js';
@@ -52,7 +52,10 @@ const work = (trade, id, one = false) => [...(one ? [inWin('skills-trade', '.wk-
     inWin('skills-trade', '[data-hs-act="tjob-pick"][data-id="' + id + '"][aria-pressed="false"]'), inWin('skills-trade', '.hw-jobs-cat[aria-pressed="false"][data-jobs~="' + id + '"]')] : []), inWin('skills-trade', ':has(.wk-tool[data-trade="' + trade + '"][aria-selected="true"]) [data-hs-act="tjob-fetch"]:not([disabled])'), FREE_HERO, ...(one ? [inWin('skills-trade', '[data-hs-act="tjob-stop"]:not([disabled])')] : [])];
 const tabOf = (win, tab) => inWin(win, '[data-tab="' + tab + '"][aria-selected="false"]');
 const SEWER = 'millrace_sewer', pick = (hunt) => inWin('hunts', '.hw-hunt[data-hunt="' + hunt + '"][aria-selected="false"]');
-const ROAST = 'rat_roast_b0';
+const ROAST = 'rat_roast_b0', LEECH = 'imbuement_life_leech_1';
+/* made, it goes on a helmet: the slot, Imbue in Item Details, then the Imbuement's own Imbue (played 2026-12-30: with one in Storage the ring asked Work for another) */
+const WEAR = [inWin('inventory', '[data-hs-act="imbue"][data-imbue="life_leech_1"]:not([disabled])'), inWin('inventory', '.iv-item [data-hs-act="it-slot"][data-slot="helmet"] ~ [data-hs-act="it-slot"][data-slot="helmet"]:not([disabled])'), inWin('inventory', '.hw-slot[data-hs-act="slot"][data-slot="helmet"]')];
+const leechHeld = (cs) => (bagOf(cs) || []).concat(bankOf(cs) || []).some((r) => r.id === 'imbue_life_leech_1') || ((imbueSectionOf(cs) || { made: {} }).made.life_leech_1 || []).some((n) => n > 0);
 const TREES = [inWin('talents', '[data-hs-act="tl-auto-on"]'), inWin('talents', '.itl-auto[data-on="false"]:not([disabled])'), inWin('talents', '[data-pop="auto"][aria-expanded="false"]')];
 const STOP = inWin('hunts', '.hw-enter-holds > div:not([hidden]) [data-hs-act="stop-jobs"]:not([disabled])');
 /* the presses inside the quest's own window, deepest first; one not here goes its tutorial row's own way (./launcher-coach.js ringPlan) */
@@ -63,7 +66,7 @@ const INSIDE = Object.freeze({ rare: [inWin(REPORT, 'button[data-step="equip"]:n
   gear: [inWin('shop', ':has([data-tab="buy"][aria-selected="true"]) [data-hs-act="confirm-yes"]:not([disabled])'), inWin('shop', '[data-hs-act="outfit"]:not([disabled])'), inWin('shop', '[data-hs-act="buy"]:not([disabled])'), inWin('shop', '[data-tab="buy"][aria-selected="false"]')],
   again: [inWin('hunts', ':has(.hw-hunt.is-rec):not(:has(.hw-hunt.is-rec[aria-selected="true"])) .hw-hunt.is-rec[aria-selected="false"]'), inWin('hunts', '.hw-primary:not([data-hs-act="call-go"]):not([disabled])'), STOP, inWin('hunts', '.hw-hunt[data-hunt][aria-selected="true"]')],
   temper: [inWin('shop', '[data-hs-act="confirm-yes"]:not([disabled])'), inWin('shop', '[data-hs-act="temper"]:not([disabled])'), inWin('shop', '[data-svc="temper"][aria-pressed="false"]'), tabOf('shop', 'services')],
-  friend: [inWin('friends', '[data-hs-act="fr-add"]:not([disabled])')], imbue: work('artificing', 'imbuement_life_leech_1', true), house: [inWin('house', '.hw-primary:not([disabled])')], tower: [inWin('tower', '.hw-primary:not([disabled])'), inWin('tower', '.tt-go:not([disabled])'), inWin('tower', '[data-hs-act="stop-jobs"]:not([disabled])')], hearth: [inWin('hearth', '[data-hs-act="flame-burn"]:not([disabled])')], havora: [], training: [] });
+  friend: [inWin('friends', '[data-hs-act="fr-add"]:not([disabled])')], imbue: work('artificing', LEECH, true), house: [inWin('house', '.hw-primary:not([disabled])')], tower: [inWin('tower', '.hw-primary:not([disabled])'), inWin('tower', '.tt-go:not([disabled])'), inWin('tower', '[data-hs-act="stop-jobs"]:not([disabled])')], hearth: [inWin('hearth', '[data-hs-act="flame-burn"]:not([disabled])')], havora: [], training: [] });
 
 /* The Sewer's last Level: above it the Rat King is behind the party */
 const SEWER_TOP = HUNT_INDEX[SEWER].band[1];
@@ -116,6 +119,10 @@ function openCard(ctx, q, top, stand) {
   /* the row brings its pages; its words, its Got It and its one-press start stay behind */
   const led = row ? stand(ctx, { ...row, ...base(q, here), id: row.id, plain: def.first, start: undefined, stays: undefined, gotIt: undefined, hooks: row.hooks, ...(['hunted', 'returned'].includes(def.done.fact) ? { ring: { hunt: def.done.arg } } : {}) }) : null;
   if (led && led.page) return led;
+  if (q.id === 'imbue' && leechHeld(ctx.character)) {
+    const inv = top === 'inventory';
+    return !top || inv ? { ...base(q), part: 'wear', win: inv ? top : undefined, near: inv, rings: inv ? WEAR : wayTo(ctx, 'inventory', q.id) } : top === def.win ? { ...base(q), part: 'shut', win: top, near: false, rings: phoneLook(ctx.doc) ? ['.ph-hearth'] : [inWin(top, '[data-hs-close]')] } : null;
+  }
   const leader = ['returned', 'again'].includes(def.done.fact) ? leaderOf(ctx) : '';
   if (leader) return top && !here ? null : { ...ledCard(q, leader), win: here ? top : undefined };
   /* the player is busy in another window: the next quest waits until it is shut (reviewed 2026-12-28: a card over an open chest told them to close it) */
@@ -144,6 +151,7 @@ function openCard(ctx, q, top, stand) {
   /* the panel that holds the button is open already: the press that opened it would shut it (reviewed 2026-12-29) */
   if (here && q.id === 'talents' && !ctx.doc.querySelector(TREES[2])) words.text = t('quests.one_talents_follow');
   if (here && q.id === 'meal' && ctx.peers().map(openJobOf).some((j) => !!j && j.trade === 'cooking')) return { ...words, id: row.id, part: 'in', text: t('quests.one_meal_on'), win: def.win, near: true, rings: [] };
+  if (here && q.id === 'imbue' && ctx.peers().map(openJobOf).some((j) => !!j && j.recipe === LEECH)) way = [];   // it is being made: no second hero is sent for one
   if (!here && (def.first || def.visit) && way && (!def.card || q.id === 'task')) words.text += viaOf(ctx, def.win);
   return { ...(led || {}), ...words, id: row ? row.id : 'quest_' + q.id, part: here ? 'in' : undefined, win: def.win, near: here && !!row, rings: way };
 }

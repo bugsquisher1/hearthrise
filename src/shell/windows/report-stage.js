@@ -394,8 +394,6 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
     const line = facts.querySelector('dl > div'), left = line ? roomUnder(el) : null, fits = left === null ? most : Math.max(LINES[0], Math.min(most, longest() + tall + Math.floor(left / Math.max(1, line.offsetHeight))));
     if (fits !== (st.lines || most)) columns(st.lines = fits);
   }
-  /* a short window: a hero's fourth line has the lines sit closer (report.css) */
-  cls(el.querySelector('.rr-facts'), 'is-close', comparing && !tall && [...el.querySelectorAll('.rr-facts dl')].some((d) => d.children.length + (d.nextElementSibling.hidden ? 0 : 1) >= LINES[0]));
   /* the presses under the sheet, for the hero lit on the stone */
   const show = (q, open, words) => { const b = el.querySelector(q); prop(b, 'hidden', !open); prop(b, 'disabled', st.pending); if (words !== undefined) text(b, words); return b; };
   const n = wait.filter((x) => x.rarity === st.kind).length, who = heroes.find(on), v = who && verdicts.get(who.slot), loose = inked && !p.plain && !p.worn && !p.escrow && !going, can = loose && !!v && v.key !== 'no';

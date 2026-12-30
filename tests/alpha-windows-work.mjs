@@ -501,6 +501,8 @@ async function jobWordRules(base) {
   const me = peer(0, 'Tess', 1), held = JW.holderOf([me, peer(1, 'Wren', 3), peer(2, 'Bryn', 312)], me, short);
   if (!held || held.slot !== 2 || held.qty !== 312 || held.item !== 'copper_ore') fails.push('AW-J2c the holder of 312 Copper Ore reads ' + JSON.stringify(held));
   want('AW-J2c a short row a hero can fill', WJ.quoteParts(short, '', held).join('|'), 'Needs 2 Copper Ore, have 1. Bryn: 312');
+  { const few = { ...short, lack: 8 }, split = JW.holderOf([me, peer(1, 'Wren', 4), peer(2, 'Bryn', 5)], me, few);
+    if (!split || split.name !== 'Bryn' || JW.holderOf([me, peer(1, 'Wren', 2), peer(2, 'Bryn', 5)], me, few)) fails.push('AW-J2c what two heroes hold together is not offered: ' + JSON.stringify(split)); }
   if (JW.holderOf([me, peer(1, 'Wren', 0)], me, short) || JW.holderOf([peer(0, 'Tess', 99)].slice(0, 0), me, short)) fails.push('AW-J2c a hero with none is named');
   const away = peer(3, 'Dorn', 500, { session_id: '5d1c0f2e-0000-4000-8000-000000000001', hunt_id: 'mill_cellar', ended: false });
   if (JW.holderOf([me, away], me, short)) fails.push('AW-J2c a hero out hunting is asked to hand it over');

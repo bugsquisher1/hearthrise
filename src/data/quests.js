@@ -20,44 +20,11 @@
 //     pays    [[who, what, qty]]: who 'lead' (the hero that claims) or 'each' (every hero of the account; one recruited later is paid with the next claim)
 //             or 'pick' (one hero of the account, the player's choice at the claim: that hero claims); `what` an item id or a KITS key (by the hero's
 //             starting set)
-//   KITS     what a KITS key is for each starting set (src/data/start-kit.js STARTER_SETS)
+//   (a KITS key: tests/_quest-kits.mjs, what it is for each starting set)
 // tests/quests.mjs holds the tables of 3592-account-quests.sql to these rows.
 // Words: src/data/text/quests.js. THE REWARDS ARE BALANCE: a change waits for the owner's yes.
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
-import { START_BODY } from './start-kit.js';
-
-/* gloves and a belt in the weight of the set's own first body piece */
-const TRIM = Object.freeze({
-  bronze_platebody: Object.freeze(['bronze_gauntlets', 'bronze_belt']),
-  leather_body: Object.freeze(['leather_gloves', 'leather_belt']),
-  apprentice_body: Object.freeze(['apprentice_gloves', 'apprentice_belt']),
-});
-/* the Level 10 pieces of that weight, and its first boots */
-const TEN = Object.freeze({
-  bronze_platebody: Object.freeze({ boots: 'iron_boots', gloves: 'iron_gauntlets', belt: 'iron_belt', helm: 'iron_helm', pants: 'iron_platelegs', first: 'bronze_boots' }),
-  leather_body: Object.freeze({ boots: 'studded_boots', gloves: 'studded_gloves', belt: 'studded_belt', helm: 'studded_helmet', pants: 'studded_pants', first: 'leather_boots' }),
-  apprentice_body: Object.freeze({ boots: 'adept_boots', gloves: 'adept_gloves', belt: 'adept_belt', helm: 'adept_helmet', pants: 'adept_pants', first: 'apprentice_boots' }),
-});
-const bySet = (f) => Object.freeze(Object.fromEntries(Object.keys(START_BODY).map((s) => [s, f(s)])));
-
-export const KITS = Object.freeze({
-  gloves: bySet((s) => TRIM[START_BODY[s]][0]),
-  belt: bySet((s) => TRIM[START_BODY[s]][1]),
-  /* the first weapon that beats the practice one: at Level 1 the plain weapons have the practice weapons' own damage */
-  weapon: Object.freeze({ tank: 'iron_sword', dual_axes: 'iron_hatchets', club: 'iron_warhammer', mage: 'oak_wand', ranger: 'longbow', healer: 'oak_staff',
-    javelin: 'iron_javelin', scythe: 'iron_scythe', grimoire: 'oak_grimoire', spirit_blades: 'iron_spirit_blades' }),
-  fine_body: bySet((s) => START_BODY[s] + '_fine'),
-  first_boots: bySet((s) => TEN[START_BODY[s]].first),
-  boots: bySet((s) => TEN[START_BODY[s]].boots),
-  iron_gloves: bySet((s) => TEN[START_BODY[s]].gloves),
-  iron_belt: bySet((s) => TEN[START_BODY[s]].belt),
-  helm: bySet((s) => TEN[START_BODY[s]].helm),
-  pants: bySet((s) => TEN[START_BODY[s]].pants),
-  dummy: Object.freeze({ tank: 'training_sword_12h_bound', dual_axes: 'training_sword_12h_bound', club: 'training_sword_12h_bound', scythe: 'training_sword_12h_bound',
-    ranger: 'training_bow_12h_bound', javelin: 'training_bow_12h_bound', mage: 'training_wand_12h_bound', healer: 'training_wand_12h_bound', grimoire: 'training_wand_12h_bound', spirit_blades: 'training_wand_12h_bound' }),
-});
-
 const row = (id, level, opens, done, way, pays) => Object.freeze({ id, level, opens: Object.freeze(opens), done: Object.freeze(done), card: way.card || null, win: way.win, first: way.first === true, visit: way.visit === true, leads: way.leads !== false, tab: way.tab || null, after: way.after || null,
   pays: Object.freeze(pays.map((p) => Object.freeze(p))) });
 

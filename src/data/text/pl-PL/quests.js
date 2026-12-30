@@ -104,7 +104,7 @@ export const QUESTS = {
   one_skill_t: 'Pewna ręka',
   one_skill_g: 'Osiągnij Poziom 11 w jednej profesji',
   one_skill: 'Każda praca daje XP swojej profesji, a Poziom jest wspólny dla całego konta. Poziom 11 odblokowuje nowe prace. Osiągnij go w dowolnej profesji.',
-  one_skill_in: 'Jedna profesja wymaga około 3,5 godziny pracy. Przed dłuższą przerwą ustaw pracę na Maks.',
+  one_skill_in: 'Poziom 11 wymaga około 3h 30m pracy. Praca trwa także po zamknięciu gry, więc przed wyjściem ustaw ilość na Maks.',
   one_havora_t: 'Witaj w Havorze',
   one_havora_g: 'Zajrzyj do okna Havora',
   one_havora: 'Havora to miasto, w którym zaczyna się i kończy każde polowanie.',

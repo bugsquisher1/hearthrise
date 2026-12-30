@@ -106,7 +106,7 @@ export const QUESTS_TEXT = Object.freeze({
   one_skill_t: 'A Steady Hand',
   one_skill_g: 'Reach Level 11 in one Work skill',
   one_skill: 'Every job gives XP to its skill, and the whole account shares the Level. Level 11 opens new jobs. Reach it in any Work skill.',
-  one_skill_in: 'One skill takes about 3.5 hours of work. Set a job to Max before a long break.',
+  one_skill_in: 'Level 11 takes about 3h 30m of work. Jobs continue while the game is closed, so set the amount to Max before logging out.',
   one_havora_t: 'Welcome to Havora',
   one_havora_g: 'Open the Havora window',
   one_havora: 'Havora is the town where every hunt starts and ends.',

@@ -35,7 +35,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { START_BODY, STARTER_SETS } from '../src/data/start-kit.js';
 import { readFileSync } from 'node:fs';
-import { QUESTS, KITS, FIRST_STEPS, SKIP_STEPS, OPEN_ANYWAY, HUD_FROM } from '../src/data/quests.js';
+import { KITS } from './_quest-kits.mjs';
+import { QUESTS, FIRST_STEPS, SKIP_STEPS, OPEN_ANYWAY, HUD_FROM } from '../src/data/quests.js';
 import { ITEMS } from '../src/data/items.js';
 import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
 import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';

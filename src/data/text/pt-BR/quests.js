@@ -104,7 +104,7 @@ export const QUESTS = {
   one_skill_t: 'Mão Firme',
   one_skill_g: 'Chegue ao Nível 11 em um ofício',
   one_skill: 'Cada serviço dá XP ao seu ofício, e o Nível vale para a conta inteira. O Nível 11 libera novos serviços. Chegue a ele em qualquer ofício.',
-  one_skill_in: 'Chegar ao Nível 11 leva cerca de 3h 30m de trabalho. Antes de uma pausa longa, defina a quantidade do serviço como Máx.',
+  one_skill_in: 'Chegar ao Nível 11 leva cerca de 3h 30m de trabalho. Antes de ficar muito tempo fora do jogo, defina a quantidade do serviço como Máx.',
   one_havora_t: 'Boas-vindas a Havora',
   one_havora_g: 'Abra a janela Havora',
   one_havora: 'Havora é a cidade onde toda caçada começa e termina.',

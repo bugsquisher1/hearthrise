@@ -2705,13 +2705,13 @@
   },
   "hr_quest_pays": {
    "class": "seeded",
-   "note": "What each starter quest pays (src/data/quests.js), seeded by 3592-account-quests.sql; tests/quests.mjs Q-1 holds them equal.",
-   "replay": 134
+   "note": "What each starter quest pays (src/data/quests.js), seeded by 3592-account-quests.sql, again whole by 3642-work-quests.sql; tests/quests.mjs Q-1 holds them equal.",
+   "replay": 138
   },
   "hr_quests": {
    "class": "seeded",
-   "note": "The starter quests (src/data/quests.js), seeded by 3592-account-quests.sql; tests/quests.mjs Q-1 holds them equal.",
-   "replay": 34
+   "note": "The starter quests (src/data/quests.js), seeded by 3592-account-quests.sql, again whole by 3642-work-quests.sql; tests/quests.mjs Q-1 holds them equal.",
+   "replay": 37
   },
   "hr_rate_counters": {
    "class": "operational",

@@ -21,6 +21,7 @@ import { groundsSeenOf } from './hunt-sections.js';
 import { switchOn } from './player-switch.js';
 
 const ITEM = /^[a-z0-9_]{1,64}$/;
+const ORDER = Object.keys(QUEST_BY_ID);
 const known = (id) => typeof id === 'string' && Object.hasOwn(QUEST_BY_ID, id);
 
 /* quests are the account's, and each hero's record holds them as of its own last answer: the one furthest along speaks for all (reviewed 2026-12-29: a meal
@@ -35,7 +36,7 @@ export function questsOf(cs, heroes = null) {
   const waits = ({ id }) => { const { after } = QUEST_BY_ID[id]; return at >= 0 ? id !== FIRST_STEPS[at].id : !!after && !claimed.has(after); };
   const open = raw.open.filter((q) => q && known(q.id) && !waits(q)).map((q) => ({ id: q.id, done: q.done === true,
     gives: (Array.isArray(q.gives) ? q.gives : []).filter((g) => g && ITEM.test(g.item) && Number.isInteger(g.slot) && Number.isSafeInteger(g.qty) && g.qty > 0)
-      .map((g) => ({ slot: g.slot, item: g.item, qty: g.qty, ...(g.pick === true ? { pick: true } : {}) })) }));
+      .map((g) => ({ slot: g.slot, item: g.item, qty: g.qty, ...(g.pick === true ? { pick: true } : {}) })) })).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));   // the list's own order: the server's says who is owed what (tests/_quest-kits.mjs)
   return { claimed, step: at + 1, open };
 }
 

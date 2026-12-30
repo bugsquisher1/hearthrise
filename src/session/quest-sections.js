@@ -63,6 +63,12 @@ export function laterParts(heroes) {
   return Object.keys(HUD_FROM).filter((k) => step && step < HUD_FROM[k]).concat(shut && !(heroes || []).some((cs) => (levelOf(cs) || { level: 0 }).level >= MORE_FROM_LEVEL) ? 'more' : [], shut && shut('house') ? 'home' : []);
 }
 
+/** Is a new party's first hunt still to come: its first quest is to pick the Mill Cellar on the Hunts map, so the window picks no ground for it (Tyler 2026-12-30). */
+export function firstPickWaits(cs, heroes) {
+  const quests = questsOf(cs, heroes);
+  return !!quests && quests.step === 1 && !quests.open.some((q) => q.done) && !(heroes || []).some((p) => { const seen = groundsSeenOf(p); return !!seen && seen.size > 0; });
+}
+
 export function currentQuest(quests, followed = null) {
   if (!quests) return null;
   return quests.open.find((q) => q.id === followed) || (quests.step ? quests.open[0] || null : null);

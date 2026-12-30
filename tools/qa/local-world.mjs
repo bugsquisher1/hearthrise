@@ -1079,7 +1079,16 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
       /* a new player's first hunt is the four's: the press brings the first screen back (src/shell/coach-start.js), and its own press recruits them and starts the Cellar */
       const go = '.hs-win:not([hidden], .is-leaving) :is([data-hs-act="recruit-go"], [data-hs-act="recruit-send"])', out = '[data-hs-act="leave"]:not([hidden])';
       const next = await Promise.race([page.waitForSelector(out).then(() => ''), page.waitForSelector(go).then(() => go)]);
-      if (next) await page.click(go);
+      if (next) {
+        await page.click(go);
+        /* on a computer that press only recruits: the Mill Cellar is then picked in Hunts like any ground (src/shell/quest-card.js, 2026-12-30) */
+        if (/recruit-send/.test(go) && await page.evaluate(() => document.documentElement.getAttribute('data-ui') === 'iron')) {
+          await page.waitForSelector('[data-hs-win="recruit"]:not(.is-leaving)', { state: 'detached' }).catch(() => {});
+          if (!await page.isVisible('.hw-hunt[data-hunt="' + huntId + '"]')) await page.click('[data-hs-open="hunts"]');
+          await page.click('.hw-hunt[data-hunt="' + huntId + '"]');
+          await page.click('.hw-hunt-enter');
+        }
+      }
       await page.waitForSelector('[data-hs-act="leave"]');
     },
     /** The four's first hunt, played to its own end: about two minutes, home at Level 5. */

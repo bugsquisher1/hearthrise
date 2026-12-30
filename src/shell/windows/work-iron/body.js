@@ -17,6 +17,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/ironhud.js';
 import '../../../data/text/late/bench.js';
+import { FIRST_MEAL, mealNow } from '../first-batch.js';
 import { text, cls, attr, prop, rows, element, style, markup } from '../../../render/paint.js';
 import { whole, gold } from '../../../render/format.js';
 import { toolTip, toolLeft } from '../work-bench.js';
@@ -174,6 +175,7 @@ function pickOf(st, view, shown) {
   const job = st.jobs && st.jobs.job;
   if (view.pick && shown.some((r) => r.id === view.pick)) return view.pick;
   if (job && shown.some((r) => r.id === job.recipe)) return job.recipe;
+  if (mealNow(st.cs) && shown.some((r) => r.id === FIRST_MEAL && opensNow(r))) return FIRST_MEAL;
   /* what the last hunt brought home comes first: the rats' meat before the shrimp of the start kit */
   const open = shown.find((r) => opensNow(r) && !!(KINDS[r.kind] && KINDS[r.kind].alt)) || shown.find(opensNow) || shown[0];
   return open ? open.id : null;

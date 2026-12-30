@@ -566,7 +566,7 @@ renderTally.act = function actTally(ctx, body, action, ev, el) {
     const lv = levelOf(cs);
     if (offer && farAbove(offer, lv ? lv.level : null) && sc.farAsk !== task) { sc.farAsk = task; sc.msg = t('tally.far_ask'); repaint(); return true; }
     sc.farAsk = null;
-    sc.hold = holdNext(el);
+    sc.hold = el.hasAttribute('data-coach-ring') ? null : holdNext(el);   // the lesson's Take leads to its card, not to a second Take: the task it took stays in sight (played 2026-12-30 at 1280x720: its reward was scrolled under the answer)
     const row = tallyTask(task);
     const first = tally.weight ? null : suggestedWeight(equipmentOf(cs), (settingsOf(cs) || {}).role);
     const counts = countsWords(task, huntName(row ? row.hunt : null));

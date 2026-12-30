@@ -27,6 +27,8 @@
 //   Q-32 the tutorial's meal is 20 of the shrimp a new hero's Action Bar holds
 //   Q-33 the Work quests: their own job and amount before Start, what it is for beside the press, nobody else sent while it runs, the Work Queue for the second job
 //   Q-16 the first ground can be started until its quest is done; the tutorial's meal is one small batch; the Hearth's View leads during a hunt too
+//   Q-34 AN ACCOUNT OLDER THAN THE QUESTS (Tyler 2026-12-30: "yeah they can have the optional ones if it doesn't break anything"): no First Step listed or paid, every window and part of
+//        the screen as before, no card, ring or lesson put away unless it presses View; what it did long ago is claimed at once, all together
 //   Q-11 no card over a window it is not about; a followed quest shows with tips off; after the first reward a hunt has its warnings and no lessons
 // ci-step: client-guards | Quests - a new account is led by a short tutorial that pays, then by goals it picks, an older account loses nothing
 // ci-run: node tests/quests.mjs
@@ -46,7 +48,7 @@ import { QUESTS_TEXT } from '../src/data/text/quests.js';
 import { firstPickWaits, owedOf, questsOf, currentQuest, listedQuests, paysOf, choicesOf, takenAs, stepShuts, laterParts, rewardsReady, keepsLimit } from '../src/session/quest-sections.js';
 import { noteBossCard } from '../src/session/boss-hold.js';
 import { pathShows } from '../src/session/path-sections.js';
-import { inTownOnly, lessonsPut } from '../src/shell/quest-door.js';
+import { atOnce, claimHere, inTownOnly, lessonsPut, questCoach } from '../src/shell/quest-door.js';
 import { canReplay } from '../src/shell/coach-replay.js';
 import { firstPick, mealNow } from '../src/shell/windows/first-batch.js';
 import { questCard, questFootHtml, shutsAfter } from '../src/shell/quest-card.js';
@@ -63,9 +65,10 @@ const questRows = () => SERVER_ORDER.map((id) => QUESTS.find((q) => q.id === id)
 const payRows = () => QUESTS.flatMap((q) => q.pays.flatMap(([who, what, qty]) => (Object.hasOwn(KITS, what)
   ? Object.keys(KITS[what]).sort().map((set) => [q.id, who, set, KITS[what][set], qty]) : [[q.id, who, '', what, qty]])));
 
-/* what stands on the server: 3642 wrote the catalogue and hr_quest_fact again whole, the rest is 3592's */
-const file = (n) => readFileSync(new URL('../supabase/migrations/' + n, import.meta.url), 'utf8'), OLD = file('3592-account-quests.sql'), FACT = 'create or replace function public.hr_quest_fact(';
-const SQL = file('3642-work-quests.sql') + OLD.slice(0, OLD.indexOf(FACT)) + OLD.slice(OLD.indexOf('end $fn$;', OLD.indexOf(FACT)));
+/* what stands on the server: 3642 wrote the catalogue and hr_quest_fact again whole, 3692 the view again, and it edits the claim; the rest is 3592's */
+const file = (n) => readFileSync(new URL('../supabase/migrations/' + n, import.meta.url), 'utf8');
+const without = (sql, fn) => { const at = sql.indexOf('create or replace function public.' + fn + '('); return sql.slice(0, at) + sql.slice(sql.indexOf('end $fn$;', at)); };
+const SQL = file('3642-work-quests.sql') + file('3692-quests-for-all.sql') + ['hr_quest_fact', 'hr_quests_view'].reduce(without, file('3592-account-quests.sql'));
 
 /* the rows an `insert into public.<table>` holds, each as its values */
 function sqlRows(sql, table) {
@@ -348,7 +351,7 @@ function run(x) {
     const gives = [{ slot: 0, item: 'iron_sword', qty: 1, pick: true }, { slot: 1, item: 'longbow', qty: 1, pick: true }], iron = { claimed: ids.slice(0, 8), open: [{ id: 'iron', done: true, gives }] };
     const crew = [0, 1].map((slot) => ({ ...hero({ level: 10, quests: iron }), slot })), q = questsOf(crew[0], crew).open[0];
     ok('Q-24', JSON.stringify(x.pays().filter((r) => r[0] === 'iron').map((r) => r[1])) === JSON.stringify(Object.keys(KITS.weapon).map(() => 'pick')), 'Iron in Hand pays more than one weapon');
-    ok('Q-24', x.choices(q, crew).length === 2 && !choicesOf(q, crew.slice(0, 1)).length && takenAs(q, 1).gives.map((g) => g.item).join() === 'longbow' && paysOf(q).length === 2, 'the choices are not one a hero');
+    ok('Q-24', x.choices(q, crew).length === 2 && choicesOf(q, crew.slice(0, 1)).length === 1 && !choicesOf({ ...q, gives: q.gives.slice(0, 1) }, crew).length && !x.once({ ...q, done: true }, crew.slice(0, 1)) && takenAs(q, 1).gives.map((g) => g.item).join() === 'longbow' && paysOf(q).length === 2, 'the choices are not one a hero');
     const list = { innerHTML: '' }, body = { querySelector: (s) => (s === '.hq-list' ? list : null) }, ctx = { character: crew[0], peers: () => crew, glyphs: null, doc: null };
     const claims = () => { renderQuests.patch(body, ctx); return (list.innerHTML.match(/data-hs-act="claim"[^>]*>/) || [''])[0]; }, before = claims();
     renderQuests.act(ctx, body, 'pick', { type: 'click', target: { closest: () => ({ getAttribute: () => '1' }) } });
@@ -360,11 +363,23 @@ function run(x) {
   const out = (claimed) => x.put(hero({ level: 6, quests: Q(claimed, open('sewer')), hunt: { session_id: 'a', hunt_id: 'millrace_sewer', ended: false } }));
   const put = out(['mill_cellar']);
   ok('Q-11', !!put && put.has('king_ahead') && put.has('sewer_target') && put.has('goal') && !put.has('stamina_low') && !put.has('load_shot_hunt') && out([]) === null, 'a hunt is broken into by lessons, or its warnings are gone');
+  /* Q-34: an account older than the quests */
+  { const older = (...rows) => ({ claimed: [], open: rows, led: false }), side1 = QUESTS.filter((q) => !q.first), did = side1.map((q) => open(q.id, true)), of1 = (level, ...rows) => questsOf(hero({ level, quests: older(...rows) }));
+    ok('Q-34', x.sql.includes('then 1 else 9 end') && SERVER_ORDER.slice(0, 8).join() === ids.join() && x.sql.includes('v_q.ord < v_from') && x.sql.includes("'led', v_from = 1"), 'the server gives an older account a First Step');
+    for (const lv of [1, 5, 8, 15, 40]) ok('Q-34', eq(seen(lv, older(...did)), seen(lv)) && !x.parts([hero({ level: lv, quests: older(...did) })]).length, 'a Level ' + lv + ' account older than the quests lost a window or a part of its screen');
+    ok('Q-34', of1(40, ...did).step === 0 && !currentQuest(of1(40, ...did)) && x.put(hero({ level: 40, quests: { ...older(open('eat')), claimed: ['cook'] }, hunt: { session_id: 'a', hunt_id: 'millrace_sewer', ended: false } })) === null, 'an older account is led, or its hunt loses its lessons');
+    const veteran = (level, more = {}) => { const cs = hero({ level, quests: older(open('rare', true), open('bestiary', true), open('friend')), ...more }); return x.coach({ character: cs, peers: () => [cs], doc: DOC, wm: { rows: () => SHELL_WINDOWS, openIds: () => [], isOpen: () => false } }, { tips: true, stand: (_, c) => c, usual: () => ({ own: true }) }); };
+    ok('Q-34', [veteran(5), veteran(40), veteran(12, lesson(600)), veteran(12, { seal: true })].every((c) => c && c.own === true), 'a quest speaks to an older account that pressed no View');
+    const far = of1(40, ...did), near = of1(7, open('bestiary', true));
+    ok('Q-34', far.open.length === side1.length && far.open.every(claimHere) && !claimHere(near.open[0]) && x.once(far.open.find((q) => q.id === 'havora'), []) && rewardsReady(hero({ level: 40, quests: older(...did) })).length === side1.length, 'what an older account did long ago has to be done again: ' + far.open.filter((q) => !claimHere(q)).map((q) => q.id));
+    ok('Q-34', of1(12, open('mine', true), open('craft')).open.map((q) => q.id).join() === 'mine', 'a quest long done waits behind another, or one to do stands before the reward it needs');
+    const box = {}, cs = hero({ level: 40, quests: older(...did) }); renderQuests.patch({ querySelector: (q) => (q === '.hq-list' ? box : { textContent: '' }) }, { character: cs, peers: () => [cs], glyphs: null });
+    ok('Q-34', !box.innerHTML.includes(QUESTS_TEXT.one_mill_cellar_t) && box.innerHTML.includes('data-hs-act="claim-all"'), 'an older account\'s Quests window lists First Steps, or claims 29 rewards one by one'); }
   return bad;
 }
 
 const CSS = (n) => readFileSync(new URL('../src/styles/' + n + '.css', import.meta.url), 'utf8');
-const real = { sql: SQL, first: firstPickWaits, keeps: keepsLimit, shuts: shutsAfter, choices: choicesOf, shows: pathShows, card: questCard, pays: payRows, ringed: ringedOnHud, cur: currentQuest, put: lessonsPut, parts: laterParts, town: inTownOnly, foot: questFootHtml, free: freeInSteps, invite: patchInvite, recruit: () => renderRecruit(), replay: canReplay, meal: mealNow, of: questsOf, css: [['iron', CSS('iron-hud')], ['phone', CSS('shell')], ['notices', CSS('windows')]] };
+const real = { coach: questCoach, once: atOnce, sql: SQL, first: firstPickWaits, keeps: keepsLimit, shuts: shutsAfter, choices: choicesOf, shows: pathShows, card: questCard, pays: payRows, ringed: ringedOnHud, cur: currentQuest, put: lessonsPut, parts: laterParts, town: inTownOnly, foot: questFootHtml, free: freeInSteps, invite: patchInvite, recruit: () => renderRecruit(), replay: canReplay, meal: mealNow, of: questsOf, css: [['iron', CSS('iron-hud')], ['phone', CSS('shell')], ['notices', CSS('windows')]] };
 if (process.argv.includes('--selftest')) {
   const plants = [
     ['a reward raised on the server alone', { ...real, sql: SQL.replace("'turnip_juice', 40)", "'turnip_juice', 400)") }, 'Q-1'],
@@ -402,6 +417,9 @@ if (process.argv.includes('--selftest')) {
   plants.push(['the meal is whatever Work opens on', { ...real, card: (...a) => { const c = questCard(...a); return c && c.quest && c.quest.id === 'meal' && c.rings ? { ...c, rings: c.rings.filter((q) => !q.includes('data-n=')) } : c; } }, 'Q-32']);
   plants.push(['an open Rare waits for the walk home', { ...real, card: (...r) => { const c = questCard(...r); return c && c.id === 'quest_in_hand' ? r[3]() : c; } }, 'Q-33'],
     ['the Rare card names no piece', { ...real, card: (...r) => { const c = questCard(...r); return c && c.id === 'quest_in_hand' ? { ...c, rings: [] } : c; } }, 'Q-33']);
+  plants.push(['an older account led by First Steps', { ...real, parts: (hs) => laterParts(hs.map((h) => ({ ...h, read: (k) => { const v = h.read(k); return k === 'quests' && v ? { ...v, led: true } : v; } }))) }, 'Q-34'],
+    ['a quest speaks to an older account unasked', { ...real, coach: (ctx) => questCard(ctx, questsOf(ctx.character), { tips: true, followed: 'rare', stand: (_, c) => c }, () => ({ own: true })) }, 'Q-34'],
+    ['First Steps paid to an older account', { ...real, sql: SQL.replace('v_q.ord < v_from', 'false') }, 'Q-34'], ['Claim All picks the weapon where one hero is open', { ...real, once: () => true }, 'Q-24'], ['a place seen long ago is walked to again', { ...real, once: (q, hs) => atOnce({ ...q, past: false }, hs) }, 'Q-34']);
   let missed = 0;
   for (const [name, x, id] of plants) { const hit = run(x).some((b) => b.startsWith(id)); if (!hit) missed++; console.log((hit ? '✓ ' : '✗ ') + name + ' → ' + id); }
   process.exit(missed ? 1 : 0);

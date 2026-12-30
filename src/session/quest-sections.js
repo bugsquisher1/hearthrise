@@ -1,9 +1,11 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/quest-sections.js — A NEW ACCOUNT'S QUESTS AS THE SERVER HOLDS THEM (the `quests` section, 3592-account-quests.sql).
+// src/session/quest-sections.js — AN ACCOUNT'S QUESTS AS THE SERVER HOLDS THEM (the `quests` section, 3592-account-quests.sql and 3692-quests-for-all.sql).
 //
-//   questsOf(cs)          { claimed: Set of ids, step: the step of First Steps it is on (1 up) or 0, open: [{ id, done, gives: [{ slot, item, qty, pick? }] }] }, or null:
-//                         an account older than the quests, or one that has been paid them all. While First Steps lasts `open` is that one step; done or skipped
+//   questsOf(cs)          { claimed: Set of ids, led, step: the step of First Steps it is on (1 up) or 0, open: [{ id, done, past, gives: [{ slot, item, qty, pick? }] }] }, or null:
+//                         an account that has been paid them all. `led` false: one older than the quests, with the optional ones and no First Steps; what it did long ago is
+//                         claimed at once, a place to see too once it is OPEN_ANYWAY Levels `past` it. While First Steps lasts `open` is that one step; done or skipped
 //                         (SKIP_STEPS) it is every quest on offer. With the open heroes `heroes`: as the one furthest along holds them
+//   ledBy(quests)         do First Steps lead this account: no card, ring or closed window comes to one they don't, unless it presses View
 //   stepShuts(heroes)     (window id) => the quest that opens it while it is still shut, else null; or null for an account no quest holds anything from
 //                         (./path-sections.js)
 //   laterParts(heroes)    the parts of the HUD First Steps has not reached (HUD_FROM), 'more' under Level 10, and 'home' while the House waits for its quest
@@ -11,7 +13,7 @@
 //   listedQuests(quests, followed)   the Tasks list's: the finished ones, then the next three to do
 //   owedOf(cs)            what finished quests still owe this hero
 //   paysOf(q)             what it pays, one line an item; of a choice, each thing it can be once
-//   choicesOf(q, heroes)  the heroes one of whom gets it, when the player picks between two or more: [{ slot, item, cs }]; else []
+//   choicesOf(q, heroes)  the open heroes one of whom gets it, when it is one of several: [{ slot, item, cs }]; else []
 //   takenAs(q, slot)      the quest as hero `slot` claims it: the other choices gone
 // PURE. A quest this build does not know is left out. Nothing here gates or pays: hr_quest_claim judges the press.
 // ════════════════════════════════════════════════════════════════════════
@@ -29,16 +31,21 @@ const known = (id) => typeof id === 'string' && Object.hasOwn(QUEST_BY_ID, id);
 const rawOf = (cs) => { const raw = cs && cs.record ? cs.read('quests') : null; return raw && typeof raw === 'object' && Array.isArray(raw.open) ? raw : null; };
 const farOf = (raw) => (Array.isArray(raw.claimed) ? raw.claimed.length : 0) * 100 + raw.open.filter((q) => q && q.done === true).length;
 
+const topLevel = (heroes) => Math.max(0, ...heroes.map((cs) => (levelOf(cs) || { level: 0 }).level));
+
 export function questsOf(cs, heroes = null) {
   const own = rawOf(cs), raw = own && (heroes || []).map(rawOf).reduce((a, b) => (b && farOf(b) > farOf(a) ? b : a), own);
   if (!raw) return null;
-  const claimed = new Set((Array.isArray(raw.claimed) ? raw.claimed : []).filter(known)), at = switchOn([cs], SKIP_STEPS) ? -1 : FIRST_STEPS.findIndex((q) => !claimed.has(q.id));
-  const waits = ({ id }) => { const { after } = QUEST_BY_ID[id]; return at >= 0 ? id !== FIRST_STEPS[at].id : !!after && !claimed.has(after); };
-  const open = raw.open.filter((q) => q && known(q.id) && !waits(q)).map((q) => ({ id: q.id, done: q.done === true,
+  const led = raw.led !== false, level = led ? 0 : topLevel([cs, ...(heroes || [])]);
+  const claimed = new Set((Array.isArray(raw.claimed) ? raw.claimed : []).filter(known)), at = !led || switchOn([cs], SKIP_STEPS) ? -1 : FIRST_STEPS.findIndex((q) => !claimed.has(q.id));
+  const waits = ({ id, done }) => { const { after } = QUEST_BY_ID[id]; return at >= 0 ? id !== FIRST_STEPS[at].id : !!after && !claimed.has(after) && (led || done !== true); };
+  const open = raw.open.filter((q) => q && known(q.id) && !waits(q)).map((q) => ({ id: q.id, done: q.done === true, past: !led && level >= QUEST_BY_ID[q.id].level + OPEN_ANYWAY,
     gives: (Array.isArray(q.gives) ? q.gives : []).filter((g) => g && ITEM.test(g.item) && Number.isInteger(g.slot) && Number.isSafeInteger(g.qty) && g.qty > 0)
       .map((g) => ({ slot: g.slot, item: g.item, qty: g.qty, ...(g.pick === true ? { pick: true } : {}) })) })).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));   // the list's own order: the server's says who is owed what (tests/_quest-kits.mjs)
-  return { claimed, step: at + 1, open };
+  return { claimed, led, step: at + 1, open };
 }
+
+export const ledBy = (quests) => !!quests && quests.led;
 
 /* the Action Bar's and the dock's steps are still ahead and a hero has hunted past it: Level Ups and their cards come anyway, so what they name is on the screen (reviewed 2026-12-29:
    "Open Talents" with no Talents button) */
@@ -47,8 +54,8 @@ const strayed = (heroes, quests) => !!quests && quests.step > 0 && quests.step <
 export function stepShuts(heroes) {
   if (switchOn(heroes || [], SKIP_STEPS)) return null;
   const quests = (heroes || []).map((cs) => questsOf(cs, heroes)).find(Boolean);
-  if (!quests) return null;
-  const level = Math.max(0, ...heroes.map((cs) => (levelOf(cs) || { level: 0 }).level));
+  if (!ledBy(quests)) return null;
+  const level = topLevel(heroes);
   /* never by the one followed: it would push another off the list, and shut its window again */
   const listed = new Set(quests.step ? FIRST_STEPS.slice(0, quests.step).map((q) => q.id) : listedQuests(quests).map((q) => q.id));
   const past = strayed(heroes, quests);
@@ -78,7 +85,7 @@ export function currentQuest(quests, followed = null) {
 /** The finished quests whose reward waits to be claimed once First Steps are over, by id. A place to see counts only once it was opened, which its own list knows. */
 export function rewardsReady(cs) {
   const quests = questsOf(cs);
-  return quests && !quests.step ? quests.open.filter((q) => q.done && !QUEST_BY_ID[q.id].visit).map((q) => q.id) : [];
+  return quests && !quests.step ? quests.open.filter((q) => q.done && (q.past || !QUEST_BY_ID[q.id].visit)).map((q) => q.id) : [];
 }
 
 /** Is a press on the Depth Limit already chosen still sent? While Measured Depth is open: it counts a limit the player set, never the one a hero starts with
@@ -108,7 +115,8 @@ export function paysOf(q) {
 }
 
 export function choicesOf(q, heroes) {
-  const of = q.gives.filter((g) => g.pick).map((g) => ({ slot: g.slot, item: g.item, cs: heroes.find((h) => h.slot === g.slot) })).filter((c) => c.cs);
-  return of.length > 1 ? of : [];
+  const of = q.gives.filter((g) => g.pick);
+  /* one hero open of four is still a choice: Claim All gave the weapon to whoever stood in town (played 2026-12-30) */
+  return of.length > 1 ? of.map((g) => ({ slot: g.slot, item: g.item, cs: heroes.find((h) => h.slot === g.slot) })).filter((c) => c.cs) : [];
 }
 export const takenAs = (q, slot) => ({ ...q, gives: q.gives.filter((g) => !g.pick || g.slot === slot) });

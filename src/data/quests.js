@@ -4,7 +4,7 @@
 // WHY (2026-12-28): a tip paid nothing for what it taught, and a new account had every icon at once.
 // FIRST STEPS is the tutorial: eight quests in one sitting, one on screen at a time, its control ringed, paid once by the server. Each opens its window; the
 // others open with their own quests after it. Skip Tutorial opens them all at once. After it nothing leads unasked: the other quests wait in the Tasks list and the Quests window.
-// An account made before the quests has none and keeps every window (src/session/path-sections.js).
+// An account made before the quests has no First Steps: it keeps every window, is led by nothing, and has the others from its Level on, those it did long ago to claim at once (3692-quests-for-all.sql).
 //
 //   QUESTS   one row each, in the order they are listed
 //     id      stable, [a-z0-9_]: the server's key (account_quests)

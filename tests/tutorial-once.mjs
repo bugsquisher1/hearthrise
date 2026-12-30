@@ -45,6 +45,8 @@
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
+import { getHeapStatistics } from 'node:v8';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { withServerLevel, levelBlock } from './_server-level.mjs';
@@ -853,6 +855,8 @@ const MUTANTS = [
 
 async function main() {
   if (process.argv.includes('--mutate')) {
+    /* every planted fault loads the game's files again and a process never lets a module go: past Node 20's 2 GB on GitHub (52673167539; audit-fixes.mjs, the same) */
+    if (getHeapStatistics().heap_size_limit < 3e9) process.exit(spawnSync(process.execPath, ['--max-old-space-size=6144', ...process.argv.slice(1)], { stdio: 'inherit' }).status ?? 2);
     let missed = 0;
     for (const [name, file, find, repl, expect] of MUTANTS) {
       const tmp = mkdtempSync(join(tmpdir(), 'tutorial-once-'));

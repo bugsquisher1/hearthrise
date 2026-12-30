@@ -23,6 +23,7 @@ import { t } from '../../render/player-text.js';
 import { uiIron } from '../../render/ui-skin.js';
 import { runIntent } from '../intent-words.js';
 import { huntOf } from '../../session/hunt-sections.js';
+import { keepsLimit } from '../../session/quest-sections.js';
 import { huntName } from '../../session/party-sections.js';
 import { companyPlanOf } from '../../session/company-sections.js';
 import { setHeroPlan } from '../../session/company-intents.js';
@@ -153,13 +154,13 @@ export function actPlan(ctx, sc, repaint, action, el, enter) {
   }
   if (action === 'limit') {
     const d = dangerOf(cs), set = Number(el.getAttribute('data-to')), to = !d ? null : LIMIT_PLATES.includes(set) ? set : limitStep(sc, d, Number(el.getAttribute('data-by')));
-    if (to !== null && to !== wantOf(d, sc.saving)) saveLimit(ctx, sc, repaint, enter, to);
+    if (to !== null && (to !== wantOf(d, sc.saving) || (!sc.saving && keepsLimit(cs)))) saveLimit(ctx, sc, repaint, enter, to);
     return true;
   }
   if (action === 'limit-typed') {
     const d = dangerOf(cs), to = d ? limitTyped(el.value) : null;
     if (d) el.value = String(to === null ? wantOf(d, sc.saving) : to);
-    if (to !== null && to !== wantOf(d, sc.saving)) saveLimit(ctx, sc, repaint, enter, to);
+    if (to !== null && (to !== wantOf(d, sc.saving) || (!sc.saving && keepsLimit(cs)))) saveLimit(ctx, sc, repaint, enter, to);
     return true;
   }
   if (action === 'go-as') {

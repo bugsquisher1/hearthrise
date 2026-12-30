@@ -74,6 +74,10 @@ export function rewardsReady(cs) {
   return quests && !quests.step ? quests.open.filter((q) => q.done && !QUEST_BY_ID[q.id].visit).map((q) => q.id) : [];
 }
 
+/** Is a press on the Depth Limit already chosen still sent? While Measured Depth is open: it counts a limit the player set, never the one a hero starts with
+    (played 2026-12-30: the ring stood on Depth 25, and its press did nothing). */
+export const keepsLimit = (cs) => ((questsOf(cs) || {}).open || []).some((q) => q.id === 'risk' && !q.done);
+
 const TO_DO_SHOWN = 3;   // quests to do listed at once: the next follow as these are finished, so a long absence never leaves a wall of them
 export function listedQuests(quests, followed = null) {
   if (!quests) return [];

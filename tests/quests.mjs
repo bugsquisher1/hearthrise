@@ -39,7 +39,7 @@ import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
 import { RESIDUE_FIELDS } from '../src/session/residue.js';
 import { SHOW_EVERY_WINDOW } from '../src/data/the-path.js';
 import { QUESTS_TEXT } from '../src/data/text/quests.js';
-import { owedOf, questsOf, currentQuest, listedQuests, paysOf, choicesOf, takenAs, stepShuts, laterParts, rewardsReady } from '../src/session/quest-sections.js';
+import { owedOf, questsOf, currentQuest, listedQuests, paysOf, choicesOf, takenAs, stepShuts, laterParts, rewardsReady, keepsLimit } from '../src/session/quest-sections.js';
 import { noteBossCard } from '../src/session/boss-hold.js';
 import { pathShows } from '../src/session/path-sections.js';
 import { inTownOnly, lessonsPut } from '../src/shell/quest-door.js';
@@ -269,6 +269,17 @@ function run(x) {
   ok('Q-14', wait('iron', gone) && !wait('iron', { ...gone, ended: true }) && !wait('hearth', gone) && !(at(Q(ids.slice(0, 1), open('bar', true)), { hunt: gone }) || {}).claim, 'gear is claimed into Storage during a hunt, or food waits');
   const foot = (...items) => x.foot({ claim: true, quest: { id: 'sewer', gives: items.map((item, slot) => ({ slot, item, qty: 1 })) } });
   ok('Q-14', foot('bronze_gauntlets', 'leather_gloves', 'bronze_gauntlets', 'apprentice_gloves', 'leather_belt', 'bronze_belt').replace(/<[^>]*>/g, '|').replace(/\|+/g, '|').includes('|Gloves|×4|Belt|×2|') && foot('copper_ring', 'copper_ring').includes('Copper Rings'), 'a reward is a picture with no name');
+  /* Q-29: the hero in Work is busy with the last quest's job: a free one is rung, before a Stop is */
+  for (const id of ['mine', 'craft']) {
+    const r = (at(Q(id === 'craft' ? [...E8, 'mine'] : E8, open(id)), { top: ['skills-trade'], followed: id }) || { rings: [] }).rings, free = r.findIndex((q) => q.includes('.wk-cw[aria-pressed="false"]:has(.wk-cw-job.is-free)')), stop = r.findIndex((q) => q.includes('tjob-stop'));
+    ok('Q-29', free > 0 && (id === 'mine' || stop > free), id + ' has no way on past a busy hero: ' + JSON.stringify(r));
+  }
+  const last = (id, win) => ((at(Q(E8, open(id)), { top: [win], followed: id }) || { rings: [] }).rings.at(-1) || '');
+  ok('Q-29', last('ratking', 'hunts').includes('stop-jobs') && last('tower', 'tower').includes('stop-jobs'), 'a hero at work shuts the Rat King or the Tower, and no ring says so');
+  ok('Q-29', (at(Q([...E8, 'mine'], open('craft')), { top: ['skills-trade'], followed: 'craft' }) || { rings: [] }).rings.some((q) => q.includes('tjob-fetch')), 'the Bronze Bars in another hero\'s Inventory have no way to Storage');
+  /* Q-28: Measured Depth rings Depth 25, which a new hero has already: its press is sent while the quest is open, and only then */
+  ok('Q-28', x.keeps(hero({ level: 12, quests: Q(ids.slice(0, 8), open('risk')) })) === true && ![Q(ids.slice(0, 8), open('risk', true)), Q(ids.slice(0, 8), open('rare')), Q([...ids.slice(0, 8), 'risk'])].some((quests) => x.keeps(hero({ level: 12, quests }))), 'the ringed Depth Limit takes no press, or one is sent for nothing');
+  ok('Q-28', (readFileSync(new URL('../src/shell/windows/company-pane.js', import.meta.url), 'utf8').match(/\|\| \(!sc\.saving && keepsLimit\(cs\)\)/g) || []).length === 2, 'a press on the chosen limit is dropped');
   /* Q-24: one iron weapon, the player's pick (Tyler 2026-12-29): each hero's own to choose from, Claim off until one is picked, and only that hero's comes */
   {
     const gives = [{ slot: 0, item: 'iron_sword', qty: 1, pick: true }, { slot: 1, item: 'longbow', qty: 1, pick: true }], iron = { claimed: ids.slice(0, 8), open: [{ id: 'iron', done: true, gives }] };
@@ -290,7 +301,7 @@ function run(x) {
 }
 
 const CSS = (n) => readFileSync(new URL('../src/styles/' + n + '.css', import.meta.url), 'utf8');
-const real = { sql: SQL, shuts: shutsAfter, choices: choicesOf, shows: pathShows, card: questCard, pays: payRows, ringed: ringedOnHud, cur: currentQuest, put: lessonsPut, parts: laterParts, town: inTownOnly, foot: questFootHtml, free: freeInSteps, invite: patchInvite, recruit: () => renderRecruit(), replay: canReplay, meal: mealNow, of: questsOf, css: [['iron', CSS('iron-hud')], ['phone', CSS('shell')], ['notices', CSS('windows')]] };
+const real = { sql: SQL, keeps: keepsLimit, shuts: shutsAfter, choices: choicesOf, shows: pathShows, card: questCard, pays: payRows, ringed: ringedOnHud, cur: currentQuest, put: lessonsPut, parts: laterParts, town: inTownOnly, foot: questFootHtml, free: freeInSteps, invite: patchInvite, recruit: () => renderRecruit(), replay: canReplay, meal: mealNow, of: questsOf, css: [['iron', CSS('iron-hud')], ['phone', CSS('shell')], ['notices', CSS('windows')]] };
 if (process.argv.includes('--selftest')) {
   const plants = [
     ['a reward raised on the server alone', { ...real, sql: SQL.replace("'turnip_juice', 40)", "'turnip_juice', 400)") }, 'Q-1'],
@@ -314,6 +325,8 @@ if (process.argv.includes('--selftest')) {
     ['a late recruit unpaid', { ...real, sql: SQL.replace('not ps.slot = any (a.paid)', 'false') }, 'Q-15']);
   plants.push(['a weapon for every hero', { ...real, pays: () => payRows().map((r) => (r[0] === 'iron' ? [r[0], 'each', ...r.slice(2)] : r)) }, 'Q-24'], ['no choice offered', { ...real, choices: () => [] }, 'Q-24']);
   plants.push(['the ring stays on the icon of the open Tasks list', { ...real, card: (ctx, ...r) => { const c = questCard(ctx, ...r); return c && c.rings ? { ...c, rings: c.rings.filter((x) => !x.includes('data-step')).map((x) => x.replace('[aria-expanded="false"]', '')) } : c; } }, 'Q-27']);
+  plants.push(['a busy hero in Work leads nowhere', { ...real, card: (ctx, ...r) => { const c = questCard(ctx, ...r); return c && c.rings ? { ...c, rings: c.rings.filter((q) => !q.includes('wk-cw')) } : c; } }, 'Q-29']);
+  plants.push(['the ringed Depth Limit takes no press', { ...real, keeps: () => false }, 'Q-28']);
   plants.push(['a Claim leaves its window open', { ...real, shuts: () => null }, 'Q-25'], ['the report of a finished step says nothing', { ...real, card: (ctx, ...r) => (ctx.wm.isOpen('hunt-summary') ? null : questCard(ctx, ...r)) }, 'Q-25']);
   let missed = 0;
   for (const [name, x, id] of plants) { const hit = run(x).some((b) => b.startsWith(id)); if (!hit) missed++; console.log((hit ? '✓ ' : '✗ ') + name + ' → ' + id); }

@@ -212,7 +212,7 @@ async function pure(base) {
   /* AF-14 */
   const svc = src('shell/windows/shop-iron/services.js'), social = css('iron-social.css');
   ok('AF-14', !/x === r\b/.test(svc) && /x\.slot === r\.slot \? ' is-sel'/.test(svc) && /\.sp-tslot > \.ik-sock\.is-sel \{ outline:/.test(css('iron-shop.css')), 'the picked slot is marked');
-  ok('AF-14', svc.indexOf('pan += what;   //') > svc.indexOf('sp-nm is-small') && /r\.held < r\.kits \? saltsFrom\(r\.kit\)/.test(svc), 'the piece comes before the explanation, the salts say where they are');
+  ok('AF-14', svc.indexOf('pan += what;   //') > svc.indexOf('sp-nm is-small') && /r\.held < r\.kits \? heldByHtml\(.*?'sp-acts'\) \|\| saltsFrom\(r\.kit\)/.test(svc), 'the piece comes before the explanation, the salts say where they are');
   ok('AF-14', /\.so-friends\[data-short\] > \.so-foot > \.is-long \{ font-size: var\(--t-small\)/.test(social), 'who leaves for a friend is not in three tiny lines');
 
   {
@@ -247,7 +247,7 @@ async function pure(base) {
   shut.press('pl-PL'); open.press('pl-PL');
   ok('AF-16', same(shut.went, ['?skin=a&lang=pl-PL']) && same(open.went, ['reload']) && speak('?lang=pl-PL', false).code === 'pl-PL' && speak('?lang=xx', false).code === 'en', 'where nothing is kept the address carries the language', [shut.went, open.went]);
   const house = src('shell/windows/house-iron.js');
-  ok('AF-16', /foot: lackHtml\(st, o\.step\.items\) \+/.test(house) && /\.is-squat \.ti-lack ~ \.ik-row:not\(:has\(> \.is-loss\)\) \{ display: none; \}/.test(css('iron-town.css')), 'House says what its Upgrade waits for on a short screen');
+  ok('AF-16', /foot: lackHtml\(ctx, st, sc, o\.step\.items\) \+/.test(house) && /\.is-squat \.ti-lack ~ \.ik-row:not\(:has\(> \.is-loss\)\) \{ display: none; \}/.test(css('iron-town.css')), 'House says what its Upgrade waits for on a short screen');
   ok('AF-16', /talents_auto: 'Under Auto-Allocate Points, pick a Talent Tree and press Follow Talent Tree\./.test(src('data/text/coach.js')) && /ring\.closest\('\.itl-foot'\) && at\.side === 'bottom'\) \{ at\.tip \+= at\.x \+ 6; at\.x = -6; \}/.test(src('shell/iron-tip.js')), 'the Talents tip names each step and leaves the first tree');
   ok('AF-16', /pickParts\(v, sc, [^)]*, true\)/.test(src('shell/windows/talents/panel.js')) && /\.is-squat \.itl \.itl-pick\.is-beside > \.itl-option \{ padding-bottom: 0; \}/.test(css('iron-talents.css')) && /const nextWords = \(v, q, next\) => \{ const p = q\.free === 'first' \? premiumOf/.test(src('shell/windows/talents/pops.js')), 'both choices of a Talent are in view, and a free day\'s Reset is never priced');
   ok('AF-16', /if \(best && !\(map && map\.getClientRects\(\)\.length\)\) \{ sc\.pick = best;/.test(src('shell/windows/hunts.js')), 'a region\'s tab keeps the ground picked');
@@ -371,7 +371,7 @@ const MUTANTS = [
   ['Equip All names nobody', 'src/shell/windows/report-stage.js', "r.full ? t('summary.don_full', { names: listWords(r.full) }) : ''", "''"],
   ['a blocked browser keeps its language', 'src/platform/language.js', '    win.location.search = ', '    var none = '],
   ['the address\'s language is not read', 'src/platform/language.js', 'asked ? asked : set', 'set'],
-  ['House\'s Upgrade is off and silent', 'src/shell/windows/house-iron.js', 'lackHtml(st, o.step.items) + ', ''],
+  ['House\'s Upgrade is off and silent', 'src/shell/windows/house-iron.js', 'lackHtml(ctx, st, sc, o.step.items) + ', ''],
   ['the Talents tip skips a step', 'src/data/text/coach.js', 'Under Auto-Allocate Points, pick', 'Pick'],
   ['the Talents tip covers a tree', 'src/shell/iron-tip.js', 'at.x = -6; }', '}'],
   ['a region\'s tab takes the pick', 'src/shell/windows/hunts.js', 'if (best && !(map && map.getClientRects().length))', 'if (best)'],
@@ -396,7 +396,7 @@ const MUTANTS = [
   ['every hero is told of the update', 'src/shell/alerts.js', ", 'release'])", '])'],
   ['View Patch Notes opens nothing', 'src/shell/alert-goes.js', "notes: 'patch-notes', ", ''],
   ['the picked slot is never marked', 'src/shell/windows/shop-iron/services.js', "(x.slot === r.slot ? ' is-sel'", "(x === r ? ' is-sel'"],
-  ['the salts keep where they are to themselves', 'src/shell/windows/shop-iron/services.js', "(r.held < r.kits ? saltsFrom(r.kit) : '')", "''"],
+  ['the salts keep where they are to themselves', 'src/shell/windows/shop-iron/services.js', " || saltsFrom(r.kit) : '')", " : '')"],
   ['who leaves for a friend is squeezed', 'src/styles/iron-social.css', '> .is-long { font-size: var(--t-small); line-height: 1.25; }', '> .is-long { }'],
 
   ['the only healer steps out like any other', 'src/session/party-sections.js', 'rank.get(a) - rank.get(b) || b.seat - a.seat', 'a.seat - b.seat'],

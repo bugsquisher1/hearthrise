@@ -297,6 +297,8 @@
 :root[data-ui="iron"] .wk-tiers-ask[hidden] { display: none; }
 :root[data-ui="iron"] .wk.is-tier-ask .wk-tiers { grid-row: 1 / 4; }
 :root[data-ui="iron"] .wk-tiers-ask .hw-confirm { margin: 0; }
+:root[data-ui="iron"] .wk-tiers-ask > .ik-row { padding-inline: calc(3 * var(--m-ap)); }   /* a mate holds a short material: who, on the table's own columns, then the press (../shell/held-by.js) */
+:root[data-ui="iron"] .wk-held { display: flex; justify-content: flex-end; padding: var(--m-ap) calc(3 * var(--m-ap)); }
 /* what the pressed tier takes besides gold: a row a good, its three counts in columns, over its question */
 :root[data-ui="iron"] .wk-goods { width: 100%; border-collapse: collapse; background: var(--k-body); font: 500 var(--t-small)/1.4 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-ink); }
 :root[data-ui="iron"] .wk-goods th { padding: var(--m-ap) calc(3 * var(--m-ap)); font-weight: 500; text-align: left; }

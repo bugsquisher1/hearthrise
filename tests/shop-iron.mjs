@@ -29,6 +29,7 @@
 //   SI-13 a party of four at 1920×1080 and 1911×936: every hero's comparison with a piece that moves four numbers stands in view, none under the scroll
 //   SI-15 at 1366x641 in a hunt, in three languages: the four services are one row of tabs with their words whole, and all four heroes under Blessings and the press
 //         for the rest stand in view; at 1366x768 with both rows of the action bar open the rooms keep their pictures
+//   SI-19 a Temper rank short of salts another hero in town has enough of: Held by that hero, and Move to Storage is that hero's one deposit, after which Temper opens
 //   SI-18 many Rares at once (a player's ask, 2026-12-27): identical ones share a square at what they all come to; Select Spare Rares picks only what no hero can
 //         use and sells nothing; a plain press then adds or takes out a square, Shift a range; a locked one is never picked; more than the day has left sells the
 //         dearest; the question names a Signature apart, Cancel sends nothing, the yes sends ONE hr_piece_sell_many with each Rare's own price; two of three
@@ -39,7 +40,7 @@
 // ci-step: in-page-22 | Shop under the new interface - pieces in view, one purchase a press, sales and services ask first
 // ci-run: node tests/shop-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/shop-iron.mjs --mutate
-// mutant-anchors: src/data/shell-windows.js src/shell/windows/shop-iron.js src/shell/windows/shop-iron/mounts.js src/shell/windows/shop-iron/sell.js src/shell/windows/shop-iron/sell-rares.js src/shell/windows/shop-iron/spare-rares.js src/shell/windows/shop-iron/services.js src/shell/windows/shop-iron/shelves.js src/shell/windows/shop-iron/compare.js src/shell/windows/shop.js src/styles/iron-shop.css src/shell/window-fit.js src/shell/buyback-note.js
+// mutant-anchors: src/shell/held-by.js src/shell/windows/shop-iron/services.js src/data/shell-windows.js src/shell/windows/shop-iron.js src/shell/windows/shop-iron/mounts.js src/shell/windows/shop-iron/sell.js src/shell/windows/shop-iron/sell-rares.js src/shell/windows/shop-iron/spare-rares.js src/shell/windows/shop-iron/shelves.js src/shell/windows/shop-iron/compare.js src/shell/windows/shop.js src/styles/iron-shop.css src/shell/window-fit.js src/shell/buyback-note.js
 // ════════════════════════════════════════════════════════════════════════
 import { UID } from './_client-harness.mjs';
 import { inHunt } from './_social-scenes.mjs';
@@ -205,6 +206,34 @@ const PANEL = (w) => {
     cut: Array.from(pan.querySelectorAll('.ik-row > *, .sp-covers b')).filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.textContent) };
 };
 const gp = (n) => n.toLocaleString('en-US') + ' gp';
+async function mateSaltsRule(open, shot, fails) {
+  let moved = false;
+  const { ctx, page, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { account(e); e.account = Object.assign({}, e.account, { max_concurrent: 4 }); }, names: { 0: 'Corin', 1: 'Tansy' }, each: (e, slot) => {
+    e.gold = 90000; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, gold: 90000, gold_v: 9 });
+    for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
+    e.equipment = Object.assign({}, e.equipment, { weapon: 'steel_sword' });
+    e.temper_steps = { weapon: { rank: 0, cap: 2, seated: false, item_level: 41, next_at: null, quote: { rank: 1, fee: 900, kits: 6, kit: 'temper_salts', kits_owed: false } } };
+    e.inventory = slot === 1 && !moved ? { temper_salts: 9 } : {};
+    e.bank = moved ? { temper_salts: 9 } : {};
+  } });
+  if (!up || !(await openShop(page))) fails.push('SI-19 the Shop did not open');
+  else {
+    s.answer = { hr_bank_move_many: () => { moved = true; return { ok: true, count: 1 }; } };
+    await tab(page, 'services');
+    await page.click(W + '[data-hs-act="svc"][data-svc="temper"]');
+    await page.waitForTimeout(250);
+    const foot = () => page.$eval(W + '.sp-foot', (e) => e.innerText.replace(/\s+/g, ' ')), was = await foot();
+    await shot(page, 'si19-temper-held');
+    if (!/Held by Tansy Tempering Salts ×9 Move to Storage/i.test(was) || !(await page.$(W + '.sp-foot [data-hs-act="temper"]:disabled'))) fails.push('SI-19 with the salts in Tansy\'s bag the foot reads ' + JSON.stringify(was));
+    else {
+      await page.click(W + '[data-hs-act="held-fetch"]');
+      const ok = await wait(page, (q) => { const b = document.querySelector(q); return !!b && !b.disabled; }, W + '.sp-foot [data-hs-act="temper"]', 6000), sent = s.calls.filter((c) => c.name === 'hr_bank_move_many').map((c) => c.body), now = await foot();
+      if (sent.length !== 1 || sent[0].p_slot !== 1 || JSON.stringify(sent[0].p_items) !== '[{"item":"temper_salts","dir":"deposit"}]') fails.push('SI-19 the press sent ' + JSON.stringify(sent) + ', want Tansy\'s salts to Storage, once');
+      if (!ok || /Tansy/.test(now)) fails.push('SI-19 with the salts in Storage the foot reads ' + JSON.stringify(now));
+    }
+  }
+  await ctx.close();
+}
 async function serviceRules(open, shot, fails, runs) {
   for (const viewport of [{ width: 1366, height: 768 }, { width: 1911, height: 936 }]) {
     const at = ' at ' + viewport.width, { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: served });
@@ -559,6 +588,7 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('SI-19')) await mateSaltsRule(open, shot, fails);
     if (runs('SI-18')) await manyRares(open, shot, fails);
     if (runs('SI-9', 'SI-10')) await serviceRules(open, shot, fails, runs);
     if (runs('SI-5')) {
@@ -572,6 +602,8 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['SI-19 a mate\'s salts are not offered', 'src/shell/windows/shop-iron/services.js', "heldByHtml(holderAmong(heroesOf(ctx), h, [{ item: r.kit, lack: r.kits - r.held }]), sc.pending, 'sp-acts') || ", ''],
+  ['SI-19 the press does nothing', 'src/shell/windows/shop-iron/services.js', "if (action === 'held-fetch') {", "if (action === 'held-nothing') {"],
   ['SI-18 a Very Rare is called spare', 'src/shell/windows/shop-iron/spare-rares.js', "p.rarity !== 'rare' || p.signature", 'false'],
   ['SI-18 a saved loadout loses its Rare', 'src/shell/windows/shop-iron/spare-rares.js', 'saved.has(p.id) || read', 'read'],
   ['SI-18 no copy is kept for the hero who could wear it', 'src/shell/windows/shop-iron/spare-rares.js', '.length * places', '.length * 0'],

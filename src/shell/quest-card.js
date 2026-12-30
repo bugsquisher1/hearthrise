@@ -28,6 +28,7 @@ import { callGateOf } from '../session/gate-sections.js';
 import { barAbilities, huntOf, serverNowOf } from '../session/hunt-sections.js';
 import { jobListOf } from '../session/job-quotes.js';
 import { openJobOf } from '../session/trade-sections.js';
+import { queueOf } from '../session/job-queue.js';
 import { partyMembershipOf, seatedWithFriend } from '../session/party-sections.js';
 import { summaryClosedFor } from '../hunt-view/summary-recorder.js';
 import { uiIron } from '../render/ui-skin.js';
@@ -55,6 +56,23 @@ const work = (trade, id, one = false) => [...(one ? [inWin('skills-trade', '.wk-
     inWin('skills-trade', '[data-hs-act="tjob-pick"][data-id="' + id + '"][aria-pressed="false"]'), inWin('skills-trade', '.hw-jobs-cat[aria-pressed="false"][data-jobs~="' + id + '"]')] : []), inWin('skills-trade', ':has(.wk-tool[data-trade="' + trade + '"][aria-selected="true"]) [data-hs-act="tjob-fetch"]:not([disabled])'), FREE_HERO, ...(one ? [inWin('skills-trade', '[data-hs-act="tjob-stop"]:not([disabled])')] : [])];
 /* a job and how many of it: the job, its amount (Work opens on Max, hours of it), Start */
 const ordered = (trade, id, n) => { const [pick, ...rest] = work(trade, id, true); return [pick, inWin('skills-trade', ':has(.wk-job[data-id="' + id + '"][aria-selected="true"]) [data-hs-act="wamt"][data-n="' + n + '"][aria-pressed="false"]:not([disabled])'), ...rest]; };
+/* Made by Hand is two jobs: the Blank Runes, then the Fire Runes, lined up behind them where there is a Work Queue */
+const BLANK = 'cut_stone_b0', FIRE = 'rune_fire_b0', BLANKS = 'rune_blank';
+const LINE_UP = [inWin('skills-trade', ':has(.wk-job[data-id="' + FIRE + '"][aria-selected="true"]) [data-hs-act="wqueue"]:not([disabled])'), inWin('skills-trade', '.wk-job[data-id="' + FIRE + '"][aria-selected="false"]'), inWin('skills-trade', '.wk-tool[data-trade="runecutting"][aria-selected="false"]')];
+const WORK_QUESTS = Object.freeze(['fish', 'cook', 'eat', 'mine', 'craft', 'skill']);
+/* where a Work quest stands in the Work window: { text?, rings } or null for its own first way. A job under way is waited for, so no second hero is sent to it */
+function workWay(ctx, q) {
+  const { fact, arg } = QUEST_BY_ID[q.id].done;
+  if (fact !== 'worked' || !arg) return null;
+  const at = ctx.peers().map((cs) => ({ cs, job: openJobOf(cs), queue: queueOf(cs) })).filter((h) => h.job && h.job.trade === arg);
+  if (q.id === 'craft') {
+    if (at.some((h) => h.job.recipe === FIRE || (h.queue && h.queue.jobs.some((j) => j.recipe === FIRE)))) return { text: 'quests.one_work_on', rings: [] };
+    const one = at.find((h) => h.job.recipe === BLANK && h.queue);
+    if (one && uiIron(ctx.doc) && !phoneLook(ctx.doc)) return { text: 'quests.one_craft_next', rings: [inWin('skills-trade', '.wk-cw[data-slot="' + one.cs.slot + '"][aria-pressed="false"]'), ...LINE_UP] };
+    if (!at.length && ctx.peers().some((cs) => (bagOf(cs) || []).concat(bankOf(cs) || []).some((r) => r.id === BLANKS && r.qty >= 100))) return { text: 'quests.one_craft_make', rings: work('runecutting', FIRE, true) };
+  }
+  return at.length ? { text: 'quests.one_work_on', rings: [] } : null;
+}
 const tabOf = (win, tab) => inWin(win, '[data-tab="' + tab + '"][aria-selected="false"]');
 const SEWER = 'millrace_sewer', pick = (hunt) => inWin('hunts', '.hw-hunt[data-hunt="' + hunt + '"][aria-selected="false"]');
 const ROAST = 'rat_roast_b0', LEECH = 'imbuement_life_leech_1';
@@ -65,7 +83,7 @@ const TREES = [inWin('talents', '[data-hs-act="tl-auto-on"]'), inWin('talents', 
 const STOP = inWin('hunts', '.hw-enter-holds > div:not([hidden]) [data-hs-act="stop-jobs"]:not([disabled])');
 /* the presses inside the quest's own window, deepest first; one not here goes its tutorial row's own way (./launcher-coach.js ringPlan) */
 const INSIDE = Object.freeze({ rare: [inWin(REPORT, 'button[data-step="equip"]:not([disabled])')], bar: [inWin(CFG, ':has([data-x="pick"][data-type="ability"][aria-selected="true"]) [data-x="save"]:not([disabled])'), inWin(CFG, '[data-x="pick"][data-type="ability"][aria-selected="false"]:not(.is-held):not([disabled])'), inWin(CFG, '[data-x="tab"][data-tab="spells"][aria-selected="false"]')],
-  meal: ordered('cooking', FIRST_MEAL, FIRST_BATCH), fish: work('fishing', 'fish_b0'), farm: [inWin('farm', '[data-hs-act="tend"]:not([disabled])')], talents: TREES, mine: work('mining', 'ore_b0'), craft: work('smithing', 'honing_stone_b0', true), loadout: [inWin('hunt-prep', '[data-hs-act="save"].is-primary:not([disabled])'), inWin('hunt-prep', '[data-coach-hook="setup-save"]:not([disabled])')], chest: [inWin('tower', ':is([data-hs-act="ic-open"], [data-hs-act="chest-use"]):not([disabled])'), tabOf('tower', 'chest')],
+  meal: ordered('cooking', FIRST_MEAL, FIRST_BATCH), fish: ordered('fishing', 'fish_b0', 100), cook: ordered('cooking', FIRST_MEAL, 100), farm: [inWin('farm', '[data-hs-act="tend"]:not([disabled])')], talents: TREES, mine: ordered('mining', 'rune_stone_b0', 100), craft: ordered('runecutting', BLANK, 100), loadout: [inWin('hunt-prep', '[data-hs-act="save"].is-primary:not([disabled])'), inWin('hunt-prep', '[data-coach-hook="setup-save"]:not([disabled])')], chest: [inWin('tower', ':is([data-hs-act="ic-open"], [data-hs-act="chest-use"]):not([disabled])'), tabOf('tower', 'chest')],
   risk: [inWin('hunts', '[data-hs-act="limit"][data-to="25"]:not([disabled])'), pick('meadowbrook_thicket')],
   ratking: [inWin('hunts', '[data-hs-act="call-now"]:not([disabled])'), inWin('hunts', ':has(.hw-hunt[data-hunt="' + SEWER + '"][aria-selected="true"]) .hw-hd-tab[data-tab="boss"][aria-selected="false"]'), pick(SEWER), STOP],
   gear: [inWin('shop', ':has([data-tab="buy"][aria-selected="true"]) [data-hs-act="confirm-yes"]:not([disabled])'), inWin('shop', '[data-hs-act="outfit"]:not([disabled])'), inWin('shop', '[data-hs-act="buy"]:not([disabled])'), inWin('shop', '[data-tab="buy"][aria-selected="false"]')],
@@ -148,7 +166,7 @@ function openCard(ctx, q, top, stand) {
   /* the hero on screen has no Talent Point and another has: Auto-Allocate would do nothing (reviewed 2026-12-29: a notice had switched the hero, and the ring stood on a dead button) */
   const spare = (p) => { const tl = talentsOf(p); return tl && !tl.auto ? pointsLeft(tl, tl.hand).road : 0; }, rich = q.id === 'talents' && !spare(ctx.character) ? ctx.peers().find((p) => p.slot !== ctx.character.slot && spare(p) > 0) : null;
   if (rich) return { ...base(q, here), part: 'hero', win: here ? top : undefined, near: here, text: t('quests.one_talents_hero', { name: nameOf(rich) || '' }), rings: tabOfHero(rich) };
-  let way = here && !def.first && !INSIDE[q.id] && !row ? [] : here ? INSIDE[q.id] || (led && led.rings) || undefined : wayTo(ctx, def.win, q.id);
+  let way = here && !def.first && !INSIDE[q.id] && !row && q.id !== 'eat' ? [] : here ? INSIDE[q.id === 'eat' ? 'again' : q.id] || (led && led.rings) || undefined : wayTo(ctx, def.win, q.id);
   const words = base(q, here);
   /* on a phone the Gnawler's rat meat roasts in seconds; a try of shrimp is minutes on today's Work, and the next hunt but one waited for it (reviewed 2026-12-29) */
   if (here && q.id === 'meal' && phoneLook(ctx.doc) && jobListOf(ctx.character).rows.some((r) => r.id === ROAST && r.quote && r.quote.ok)) { way = work('cooking', ROAST, true).slice(0, -1); words.text = t('coach.cook_first_phone'); }
@@ -156,7 +174,11 @@ function openCard(ctx, q, top, stand) {
   if (here && q.id === 'bar') way = way.map((r) => (r.includes('[aria-selected="false"]:not(.is-held)') ? r + (barAbilities(ctx.character) || []).map((a) => ':not([data-id="' + a + '"])').join('') : r));
   /* a party back from a long hunt is past the Rat King: the board's own first task (reviewed 2026-12-28) */
   if (here && q.id === 'task' && ctx.peers().some((p) => (levelOf(p) || { level: 0 }).level > SEWER_TOP)) way = [inWin('tally', '[data-hs-act="take"]:not([disabled])')].concat(way || []);
-  if (here && q.id === 'again' && !ctx.doc.querySelector(INSIDE.again[1]) && ctx.doc.querySelector(STOP)) words.text = t('quests.one_again_work');
+  /* its View opens the window at once, so what a Work quest is for is said there too, before the press (played 2026-12-30: only the press was ever read) */
+  if (here && WORK_QUESTS.includes(q.id)) words.text = say(q, '') + (uiIron(ctx.doc) && !phoneLook(ctx.doc) ? ' ' + say(q, '_in') : '');   // an older Work opens on the amount (windows/first-batch.js)
+  if (here && (q.id === 'again' || q.id === 'eat') && !ctx.doc.querySelector(INSIDE.again[1]) && ctx.doc.querySelector(STOP)) words.text = t('quests.one_again_work');
+  const job = here ? workWay(ctx, q) : null;
+  if (job) { way = job.rings; words.text = t(job.text); }
   /* the panel that holds the button is open already: the press that opened it would shut it (reviewed 2026-12-29) */
   if (here && q.id === 'talents' && !ctx.doc.querySelector(TREES[2])) words.text = t('quests.one_talents_follow');
   if (here && q.id === 'meal' && ctx.peers().map(openJobOf).some((j) => !!j && j.trade === 'cooking')) return { ...words, id: row.id, part: 'in', text: t('quests.one_meal_on'), win: def.win, near: true, rings: [] };

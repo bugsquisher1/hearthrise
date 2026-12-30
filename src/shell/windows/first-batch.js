@@ -4,7 +4,8 @@
 //
 //   mealNow(cs)                         is that the step now
 //   firstPick(cs, rows)                 the row the list opens on
-//   firstBatch(account, cs, rows, per, done) today's Work counts tries (`per` goods each): its cooking rows ask the server's quote for as few as make that many
+//   firstBatch(account, cs, rows, per, done, led) today's Work counts tries (`per` goods each): its cooking rows ask the server's quote for as few as make that many;
+//                                       with a Work quest followed (`led`, its id) that quest's own job asks for what the quest does
 // ════════════════════════════════════════════════════════════════════════
 import { questsOf } from '../../session/quest-sections.js';
 import { pickCount, rowQuoteOf } from '../../session/job-quotes.js';
@@ -23,14 +24,18 @@ export function mealNow(cs) {
     and the tutorial's last step then waited for the cook (reviewed 2026-12-29, round 10). */
 export const firstPick = (cs, rows) => (mealNow(cs) && rows.find((r) => r.id === 'rat_roast_b0' && r.quote && r.quote.ok)) || rows[0] || null;
 
-export function firstBatch(account, cs, rows, per, done) {
-  if (!mealNow(cs)) return;
+/* what a Work quest followed from the Tasks list asks for: its job and how many of it */
+const LED = Object.freeze({ fish: ['fish_b0', 100], cook: ['meal_b0', 100], mine: ['rune_stone_b0', 100], craft: ['cut_stone_b0', 100] });
+
+export function firstBatch(account, cs, rows, per, done, led = null) {
+  const meal = mealNow(cs), want = !meal && led && Object.hasOwn(LED, led) ? LED[led] : null;
+  if (!meal && !want) return;
   const asked = ASKED.get(cs) || new Set();
   ASKED.set(cs, asked);
   for (const r of rows) {
-    const n = Math.ceil(FIRST_BATCH / per(r.id));
-    if (r.trade !== 'cooking' || asked.has(r.id) || !(rowQuoteOf(cs, r).whole > n)) continue;
-    asked.add(r.id);
+    const n = Math.ceil((want ? want[1] : FIRST_BATCH) / per(r.id)), key = (want ? led : 'meal') + ' ' + r.id;
+    if ((want ? r.id !== want[0] : r.trade !== 'cooking') || asked.has(key) || !(rowQuoteOf(cs, r).whole > n)) continue;
+    asked.add(key);
     pickCount(account, cs, r.id, n, done);
   }
 }

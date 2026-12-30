@@ -74,6 +74,9 @@ export const QUESTS = Object.freeze([
   /* THE REST OF THE GAME, for whoever wants it: in the Tasks list and the Quests window, never a card unless its View is pressed */
   /* why to come back to the first long hunt (2026-12-29: of nine who stopped, four left it running and only two had put on a Rare; all thirteen who stayed had) */
   row('rare', 6, [], { fact: 'rare', n: 1 }, { win: 'hunt-summary' }, [['each', 'copper_ring', 1]]),
+  row('bestiary', 6, [], { fact: 'level', n: 6 }, { win: 'wiki', tab: 'bestiary', visit: true }, [['lead', 'cooked_shrimp', 40]]),
+  row('havora', 6, ['havora'], { fact: 'level', n: 6 }, { win: 'havora', visit: true }, [['lead', 'turnip_juice', 60]]),
+  row('hearth', 6, ['hearth'], { fact: 'burned', n: 1 }, { win: 'hearth', visit: true }, [['lead', 'big_bones', 50]]),
   /* WORK, one at a time (Tyler 2026-12-30: "i don't feel like work was explained worth a damn"): gather, cook, eat it on a hunt, then a longer job, a craft in two jobs through the Work Queue,
      and what a skill's Levels open. Each is done when the goods are made, never when a job starts; n is the skill XP those goods earn */
   row('fish', 6, [], { fact: 'worked', arg: 'fishing', n: 170 }, { win: 'skills-trade' }, [['lead', 'turnip_juice', 40]]),
@@ -82,9 +85,6 @@ export const QUESTS = Object.freeze([
   row('mine', 8, [], { fact: 'worked', arg: 'mining', n: 500 }, { win: 'skills-trade', after: 'eat' }, [['lead', 'rune_essence', 100], ['lead', 'bones', 10]]),
   row('craft', 10, [], { fact: 'worked', arg: 'runecutting', n: 500 }, { win: 'skills-trade', after: 'mine' }, [['each', 'boots', 1]]),
   row('skill', 10, [], { fact: 'worked', n: 12418 }, { win: 'skills-trade', after: 'craft' }, [['lead', 'marking_brush', 1]]),
-  row('bestiary', 6, [], { fact: 'level', n: 6 }, { win: 'wiki', tab: 'bestiary', visit: true }, [['lead', 'cooked_shrimp', 40]]),
-  row('havora', 6, ['havora'], { fact: 'level', n: 6 }, { win: 'havora', visit: true }, [['lead', 'turnip_juice', 60]]),
-  row('hearth', 6, ['hearth'], { fact: 'burned', n: 1 }, { win: 'hearth', visit: true }, [['lead', 'big_bones', 50]]),
   row('thicket', 8, [], { fact: 'hunted', arg: 'meadowbrook_thicket', n: 1 }, { card: 'into_the_thicket', win: 'hunts' }, [['each', 'graypelt_cloak', 1]]),
   row('farm', 8, ['farm'], { fact: 'planted', n: 1 }, { card: 'plant_land', win: 'farm' }, [['lead', 'turnip_seed', 12]]),
   row('iron', 9, [], { fact: 'level', n: 10 }, { win: 'hunts', leads: false }, [['pick', 'weapon', 1]]),

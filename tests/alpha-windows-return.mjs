@@ -872,8 +872,18 @@ async function checks(overrides, shots, opts) {
           box.scrollTop = 0;
           out.theirs = !ring() && box.scrollTop === 0;
           win.remove();
+          /* a report stays at its top, but a press just under its edge comes up (played 2026-12-30: Equip All behind the foot at 1280x593) */
+          for (const [name, px] of [['edge', 200], ['deep', 420]]) {
+            const w2 = document.createElement('div'); w2.setAttribute('data-hs-win', 'hunt-summary');
+            w2.innerHTML = '<div class="box" style="overflow:auto;height:200px"><div style="height:' + px + 'px"></div><button style="height:40px;display:block">Equip All</button><div style="height:600px"></div></div>';
+            document.body.append(w2);
+            ringCoach({ wm: { isOpen: (id) => id === 'hunt-summary' } }, { id: 'talent_point', door: true, rings: ['[data-hs-win="hunt-summary"] button'] }, [w2]);
+            out[name] = Math.round(w2.querySelector('.box').scrollTop);
+            w2.remove();
+          }
           return out;
         });
+        if (!(lands.edge >= 40) || lands.deep !== 0) fails.push('AW-114 a report\'s press just under its edge, and one far down: ' + JSON.stringify(lands));
         if (!lands.opened || !lands.filled || !lands.theirs) fails.push('AW-114 a tip\'s task under the fold of its window: ' + JSON.stringify(lands));
       }
       if (errors.length) fails.push('AW-67 console errors: ' + errors.slice(0, 2).join(' | '));
@@ -1040,6 +1050,7 @@ const MUTANTS = [
   /* lane/next-buy (AW-111, 12-targets 26.5 SG-1): the Shop names the goal */
   ['AW-111 the Buy tab names no goal', 'src/shell/windows/shop.js', '  patchGoals(root, st, ctx);\n', ''],
   ['AW-111 a goal\'s Show opens nothing', 'src/shell/windows/shop.js', " else attr(b, 'data-hs-goto', gotoKey(targetOf(g.place)));", ''],
+  ['AW-114 a report\'s press stays under its foot', 'src/shell/launcher-coach.js', ' && underFloor(el) > EDGE_PX', ''],
   ['AW-114 a tip\'s task stays under the fold', 'src/shell/launcher-coach.js', 'if (land && Date.now() < land.ends) { revealInWindow(target);', 'if (land && Date.now() < land.ends) {'],
   ['AW-114 the list is pulled back from the player', 'src/shell/launcher-coach.js', 'if (land && scrollOf(target) !== land.at) land.ends = 0;', ''],
   ['AW-72 a ring lands under the answer line', 'src/shell/press-ack.js', 'return { box: p, top: b.top, floor };', 'return { box: p, top: b.top, floor: b.bottom };'],

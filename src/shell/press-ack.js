@@ -118,6 +118,9 @@ function roomOf(el) {
   return null;
 }
 
+/** How many px of `el` lie under its window's floor: 0 in view, or in a window that does not scroll. */
+export const underFloor = (el) => { const room = roomOf(el); return room ? Math.max(0, el.getBoundingClientRect().bottom - room.floor) : 0; };
+
 /**
  * Bring `el` into view INSIDE its window: the nearest scroll box between it and its [data-hs-win] moves, never the
  * page or the World (a coach ring below a window's fold; a confirmation under a long list, board 2026-10-25 #6:

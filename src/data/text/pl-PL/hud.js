@@ -106,7 +106,7 @@ export const HUD = {
   top_hunt_word: 'Bieżąca',
   top_clock: 'Czas na tym polowaniu',
   top_details_aria: 'Analiza polowania',
-  top_details_word: 'analiza',
+  top_details_word: 'Analiza',
   top_leave_word: 'Opuść',
   top_leave_wide: 'polowanie',
   top_summary: 'Podsumowanie',

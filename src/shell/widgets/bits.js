@@ -150,4 +150,4 @@ export function patchRoleGlyph(el, role, glyphs) {
 }
 
 /* Bring an element into view inside its window: press-ack.js, where a confirm a press opened is brought into view too. */
-export { revealInWindow } from '../press-ack.js';
+export { revealInWindow, underFloor } from '../press-ack.js';

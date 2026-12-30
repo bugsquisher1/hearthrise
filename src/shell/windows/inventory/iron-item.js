@@ -126,6 +126,8 @@ function traitsHtml(st, id, piece, mine, rows, lean = false) {
 const tone = (v) => (v > 0 ? 'is-gain' : v < 0 ? 'is-loss' : 'is-even');
 const hitWords = (h, gap = ' ') => esc(whole(h.basic[0]) + '–' + whole(h.basic[1])) + gap + '<i class="it-dx ' + tone(h.basicPm) + '">(' + changePct(h.basicPm) + ')</i>';
 const HALF_ROW = 24, HOLE = '\u0001';
+/* a row that names something: on a line of its own where half of one would print the name over its label (played 2026-12-30: "Replaces Fine Apprentice Robe Top", an Imbuement and its hours) */
+const named = (k, v, o) => IK.row(k, v, { ...o, cls: k.length + v.length > HALF_ROW - 2 ? 'is-wide' : '' });
 function factsHtml(st, sub, mine, rowsOf = [], lean = false) {
   const { id, piece, slot } = sub, it = ITEMS[id] || {};
   if (!isWorn(id)) {
@@ -160,8 +162,8 @@ function factsHtml(st, sub, mine, rowsOf = [], lean = false) {
   }
   if (slot) {
     const tp = (temperStepsOf(st.cs) || {})[slot], im = (imbuesOf(st.cs) || {})[slot];
-    if (tp && tp.rank) rows.push(IK.row(t('item.temper'), t(tp.seated ? 'item.temper_of' : 'item.temper_unseated', { rank: tp.rank, cap: tp.cap })));
-    if (im) rows.push(IK.row(t('item.imbued'), t('item.imbue_left', { name: im.name, left: shortTime(im.msLeft) })));
+    if (tp && tp.rank) rows.push(named(t('item.temper'), t(tp.seated ? 'item.temper_of' : 'item.temper_unseated', { rank: tp.rank, cap: tp.cap })));
+    if (im) rows.push(named(t('item.imbued'), t('item.imbue_left', { name: im.name, left: shortTime(im.msLeft) })));
   }
   /* the worn piece's name in the colour its slot is ringed in */
   const side = ammo ? '' : slot ? esc(t('details.worn_by', { hero: nameOf(st.cs) || '' }))
@@ -175,10 +177,10 @@ function factsHtml(st, sub, mine, rowsOf = [], lean = false) {
    says every attribute, so nothing given up is hidden. Then what it takes off that hero, and the Traits and offhand lost with it */
 function forHtml(r, rows, hit, weapon, x) {
   const better = r.verdict === 'best' || r.verdict === 'upgrade', out = weapon && better && rows.length > hit ? rows.slice(hit) : rows.slice(), lost = r.lost.filter((y) => y.used);
-  if (r.slot && r.verdict !== 'worn') out.push(IK.row(t('details.replaces'), r.worn ? wornName(r.worn) : t('details.empty_slot')));
+  if (r.slot && r.verdict !== 'worn') out.push(named(t('details.replaces'), r.worn ? wornName(r.worn) : t('details.empty_slot')));
   if (lost.length) out.push(IK.row(t('details.lost'), lost.map((y) => (y.signature ? t('details.signature') : traitRules({ base: '', traits: [y] })[0].head)).join(', '), { tone: 'loss', cls: 'is-wide', attrs: traitAttrs(lost) }));
-  if (r.freed || r.off) out.push(IK.row(t('details.removes_k'), r.off ? itemName(r.off.id) : t('satchel.offhand'), { tone: 'loss' }));
-  if (r.role && r.verdict === 'build') out.push(IK.row(t('details.why_role'), roleName(r.role)));
+  if (r.freed || r.off) out.push(named(t('details.removes_k'), r.off ? itemName(r.off.id) : t('satchel.offhand'), { tone: 'loss' }));
+  if (r.role && r.verdict === 'build') out.push(named(t('details.why_role'), roleName(r.role)));
   return sec(t('details.for_hero', { hero: r.hero.name }), chip(r, x)) + '<div class="it-two">' + out.join('') + '</div>';
 }
 

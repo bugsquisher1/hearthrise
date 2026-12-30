@@ -19,8 +19,9 @@
 import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
 import { renderLaunchers } from '../src/shell/launcher.js';
 import { actMenu } from '../src/shell/launcher-menu.js';
-import { marksFor, readyKey, readyOf, readyWords } from '../src/shell/ready-marks.js';
-import { openReady, tasksIconHtml } from '../src/shell/widgets/iron-tasks.js';
+import { SIGN_OF } from '../src/data/item-art.js';
+import { TAKEN, marksFor, readyKey, readyOf, readyWords } from '../src/shell/ready-marks.js';
+import { READY_GLYPH, openReady, tasksIconHtml } from '../src/shell/widgets/iron-tasks.js';
 import { readAnswered, readSent } from '../src/session/offer-view.js';
 import { SITE_OPENS } from '../src/data/world/stations.js';
 import { FARM_MARK, farmRipe } from '../src/world/town-farm.js';
@@ -103,6 +104,9 @@ ok('RM-5', readyOf(young).every((r) => renderLaunchers(young).includes('data-hs-
 ok('RM-6', farmRipe(farmFieldOf(hero(0, { farm_land: field(1) }))) && !farmRipe(farmFieldOf(hero(0, { farm_land: field(0, 2) }))) && !farmRipe(null), 'the map\'s mark is not the ripe crop\'s');
 ok('RM-6', Object.entries(SITE_OPENS).some(([at, o]) => at.endsWith(':' + FARM_MARK.x + ',' + FARM_MARK.y) && o.window === 'farm'), 'the mark stands on ' + JSON.stringify(FARM_MARK) + ', which opens no Farm');
 for (const r of [...readyOf(ripe), ...readyOf(keys(1, 0)), ...readyOf(asked)]) ok('RM-6', !/shell\.|\{/.test(readyWords(r)), 'no words for ' + r.id);
+
+/* ...and a picture beside it (played 2026-12-30: Daily Reward stood beside an empty square); the crops' is the crop */
+for (const id of TAKEN) ok('RM-6', id === 'crops' || !!SIGN_OF[READY_GLYPH[id]] || id === 'ultimate', 'no picture for ' + id);
 
 /* RM-7 */
 const slotOf = (id) => ({ action: { type: 'ability', id } }), saved = (bar, steps, seen) => { const res = { showEveryWindow: { on: true, at: 1 }, ...(seen ? { ultimateSeen: seen } : {}) };

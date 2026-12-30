@@ -1200,7 +1200,7 @@ const MUTANTS = [
     ['WK-19 a full Storage is found out by the refusal', 'src/shell/windows/work-iron/order.js', "(slots && slots.sure ?", "(false ?"],
     ['WK-19 a kind kept for a listing shuts the job', 'src/session/job-quotes.js', "need - Math.min(need, d.reserved) > free", "need > free"],
     ['WK-26 a closed job the server sends is drawn', 'src/session/job-quotes.js', ' || isShutKind(r.kind)) continue;', ') continue;'],
-    ['WK-23 a Masterwork that can\'t start opens on a hundred', 'src/shell/windows/work-iron/order.js', '(KINDS[r.kind] || {}).sure ? canFinish(r, held) : 100', '100'],
+    ['WK-23 a Masterwork that can\'t start opens on a hundred', 'src/shell/windows/work-iron/order.js', "(KINDS[r.kind] || {}).sure || r.kind === 'imbuement' ? canFinish(r, held) : 100", '100'],
     ['WK-24 nobody is told it is no upgrade', 'src/shell/windows/work-iron/who-gains.js', "? '' : 'work.made_none'", "? '' : ''"],
     ['WK-24 the Traits a carry would keep go unsaid', 'src/shell/made-better.js', 'return gains(row) ? row : null;', 'return null;'],
     ['WK-24 idle Tempering goes unsaid', 'src/shell/made-better.js', 'idle: kept ? null :', 'idle: 1 ? null :'],

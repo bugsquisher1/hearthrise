@@ -201,8 +201,8 @@
 :root[data-ui="iron"] .iv-item .hw-pick-ways { overflow: clip; }
 :root[data-ui="iron"] .iv-item :is(.hw-pick-why, .hw-pick-ways):empty { display: none; }
 /* its plate takes the rail beside the close cell, so the title is never cut */
-:root[data-ui="iron"] .iv-item > .ik-plate { max-width: calc(100% - 74 * var(--m-ap)); padding: 0; letter-spacing: .06em; }
-:root[data-ui="iron"]:not(:lang(en)) .iv-item > .ik-plate { justify-content: center; overflow: visible; letter-spacing: .02em; font-size: var(--t-body); }   /* onto its caps, as iron.css .is-long: "Szczegóły przedmiotu" ended in the plate's edge */
+:root[data-ui="iron"] .iv-item > .ik-plate { max-width: calc(100% - 74 * var(--m-ap)); padding: 0; letter-spacing: .06em; justify-content: center; overflow: visible; }   /* onto its caps, as iron.css .is-long: "Item Detai" beside the Inventory on a 1536 screen */
+:root[data-ui="iron"]:not(:lang(en)) .iv-item > .ik-plate { letter-spacing: .02em; font-size: var(--t-body); }   /* "Szczegóły przedmiotu" ended in the plate's edge */
 /* a 768 px screen: the same window with less air, so ordinary gear needs no scrolling */
 :root[data-ui="iron"] .iv-item.is-short { padding-block: calc(9 * var(--m-ap)) calc(9 * var(--m-ap)); }
 :root[data-ui="iron"] .is-short .it-body .ik-row { line-height: 1.28; }

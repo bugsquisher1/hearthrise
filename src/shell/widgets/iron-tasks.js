@@ -159,7 +159,7 @@ function suggestionsOf(ctx, cs, sc) {
 /* What is ready to take, for the list and its icon. */
 const takenOf = (ctx) => readyOf(ctx).filter((r) => TAKEN.includes(r.id));
 /* its picture where no item is one, and its count's words; a hero's own names the hero where another is on screen */
-const READY_GLYPH = Object.freeze({ boss: 'uiTrophy', clan: 'uiBanner', pieces: 'navCharacter', titles: 'navCharacter', ultimate: 'uiStar', keys: 'uiKey', crops: 'uiSprout' });
+export const READY_GLYPH = Object.freeze({ daily: 'uiChest', boss: 'uiTrophy', clan: 'uiBanner', pieces: 'navCharacter', titles: 'navCharacter', ultimate: 'uiStar', keys: 'uiKey', crops: 'uiSprout' });
 function readyRow(ctx, r) {
   const own = r.slot === null || r.slot === ctx.character.slot ? null : ctx.peers().find((cs) => cs.slot === r.slot);
   return { id: 'ready-' + r.id, icon: r.item ? itemIconHtml(ctx.glyphs, r.item) : signHtml(ctx.glyphs, READY_GLYPH[r.id]), title: t('tasks.ready_' + r.id), verb: t('tasks.view'),

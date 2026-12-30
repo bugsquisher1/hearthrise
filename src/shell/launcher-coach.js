@@ -25,7 +25,7 @@ import { keepLastWords } from '../render/format.js';
 import { lootSale, upgradeNeeds } from './bag-model.js';
 import { homeOf, chestsOf } from '../session/home-sections.js';
 import { upgradeOf } from './widgets/upgrade-line.js';
-import { revealInWindow } from './widgets/bits.js';
+import { revealInWindow, underFloor } from './widgets/bits.js';
 import { draftOf, serverBar } from './bar-draft.js';
 import { trackOnce } from '../net/observability.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
@@ -593,8 +593,8 @@ export function ringCoach(ctx, card, roots) {
 }
 
 /* A CARD THAT REPORTS IS READ FROM ITS TOP (QA pass 11 B: "Next: Equip upgrades" rang the end card's Equip row, and the card opened 258 px down:
-   its ground, Level, XP, gold and why it ended off the top). On these the ring lands where its control stands; only a press on the coach scrolls to it. */
+   its ground, Level, XP, gold and why it ended off the top). On these the ring lands where its control stands; only a press on the coach scrolls to it. A press just under the edge comes up all the same: at 1280x593 the first report said Press Equip All, and it lay behind the foot (played 2026-12-30). */
 const LANDED = new WeakMap(), SETTLES_MS = 1500;   // a ringed control -> until when it is kept in view, and how far its window stood scrolled
 const scrollOf = (el) => { let px = 0; for (let p = el.parentElement; p && !p.hasAttribute('data-hs-win'); p = p.parentElement) px += p.scrollTop; return px; };
 const REPORTS = Object.freeze(['hunt-summary', 'away', 'death']);
-const onReport = (el) => { const w = el.closest('[data-hs-win]'); return !!w && REPORTS.includes(w.getAttribute('data-hs-win')); };
+const onReport = (el) => REPORTS.includes(el.closest('[data-hs-win]')?.getAttribute('data-hs-win')) && underFloor(el) > 72;

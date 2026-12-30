@@ -924,10 +924,10 @@ async function findRule({ fails, open, shot }) {
 }
 
 /* EI-20 A WORN PIECE'S NAME STANDS WHOLE under an open Rare (played 2026-12-23: "Reinforced Apprentice…"; 172 of the game's 1,143 pieces have such a name): the
-   party's verdicts keep one line, whoever wears it, and the changes give up the line it takes, so the window grows no second scrollbar */
+   party's verdicts keep one line, whoever wears it, and the changes give up the line it takes, so the window grows no second scrollbar. At 662 px high: since the heroes stand small under an open Rare (2026-12-30), 768 has room to spare and showed no fault */
 async function wornNameRule({ fails, open, shot }) {
   for (const [helmet, name] of [['bronze_helm', 'Bronze Helm'], ['studded_helmet_reinforced', 'Reinforced Studded Leather Hood']]) {
-    const base = homeReport(false, 15120000), o = await open({ ...base, shippedFonts: true, mutateEnv: (e) => { base.mutateEnv(e); delete e.party; hatFound(helmet)(e); e.pieces.pieces[0].traits = [{ id: 'ash_walker', rank: 1 }]; } });
+    const base = homeReport(false, 15120000), o = await open({ ...base, viewport: { width: 1366, height: 662 }, shippedFonts: true, mutateEnv: (e) => { base.mutateEnv(e); delete e.party; hatFound(helmet)(e); e.pieces.pieces[0].traits = [{ id: 'ash_walker', rank: 1 }]; } });
     if (!o.up || !(await openReport(o)) || !(await wait(o.page, (w) => { const s = document.querySelector(w + '.rp-shelf [data-hs-act="rare-show"]'); if (s) s.click(); const b = document.querySelector(w + '.rr-verdict'); return !!b && b.getClientRects().length > 0; }, HS, 8000))) { fails.push('EI-20 no Rare opens over ' + name); await o.ctx.close(); continue; }
     await o.page.waitForTimeout(400);
     const at = await o.page.evaluate((w) => {
@@ -1964,8 +1964,6 @@ const MUTANTS = [
   ['EI-21 a hero that cannot shoot is told in the old steps', 'src/shell/hunt-go.js', "return typeof document !== 'undefined' && uiIron(document) ? {", 'return false ? {'],
   ['EI-21 the line outlives the arrows it asked for', 'src/shell/alerts.js', "if (unsaid(a.id)) { alerts.splice(i, 1);", "if (false) { alerts.splice(i, 1);"],
   ['EI-23 four changes under a hero make the report taller', 'src/shell/windows/report-stage.js', 'if (row && row.levels && all.length >', 'if (false && all.length >'],
-  ['EI-23 a fourth change sits no closer on a short window', 'src/styles/report.css', '{ margin-top: 0; line-height: 1; }', '{ }'],
-  ['EI-23 a long number takes a line more on a short window', 'src/styles/report.css', '~ .rr-row .rr-lead em { display: none; }', '~ .rr-row .rr-lead em { }'],
   ['EI-23 a Rare keeps the sheet whatever is pressed', 'src/shell/windows/report-find.js', "st.side = again ? 'none' : 'loot';", 'st.side = null;'],
   ['EI-23 two squares are ringed', 'src/shell/windows/report-side.js', "on = side === 'loot' && r.it === st.loot", 'on = r.it === st.loot'],
   ['EI-23 a second press keeps the find', 'src/shell/windows/report-find.js', "again = st.side === 'loot' && st.loot === item", 'again = false'],

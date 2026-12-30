@@ -8,6 +8,7 @@
 //   RB-3  the next Level: the hero with the least time left; one without a rate has all of them read by XP; the name only where Levels differ
 //   RB-5  the next ground's label holds its Level, once
 //   RB-6  a Rare open during a hunt: under 930 px the heroes stand small, so its last Trait is over the foot
+//   RB-10 the ground to move on to is said once, in the foot, and opens Hunts there
 //   RB-4  drawn on a return to a running hunt, in English, Portuguese and Polish, on a computer, a small laptop and a phone: every word whole, inside the
 //         window, 12 px or more; its links open their windows; a report opened with no absence has none of it
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -58,10 +59,13 @@ async function pure(base = ROOT) {
   const caster = (...held) => ({ slot: 0, status: 'open', record: { residue: {} }, read: (k) => (k === 'hunt_settings' ? BARS(held) : k === 'skills' ? { magic: { xp: 1, level: 16 } } : null) });
   is('RB-9 two waiting', (abilityGoal(caster('arcane_barrier', 'fireball')) || []).slice(0, 3), ['bar', 'Available Abilities', '2']);
   is('RB-9 none waiting', abilityGoal(caster('arcane_barrier', 'fireball', 'frost_lance', 'living_flame')), null);
+  /* RB-10: a hunt still on names the ground to move on to once, in the foot, where it opens Hunts (played in Portuguese and Polish 2026-12-30: said twice, it took the
+     goals a second line and an open Rare's comparison ran under the buttons at 1366x768) */
+  is('RB-10 the goals leave the next ground to the foot', /\(cur\.live && outgrownNow\(cs\)\) \? null : placeGoal/.test(back) && /attr\(door, 'data-hs-goto', next \? gotoKey/.test(foot), true);
   /* RB-8: the way on, said a moment later, never moves Return to Town and Hunt Again from under the pointer: it stands left of both */
   is('RB-8 the foot\'s order', foot.indexOf('again.before(goOn)') > 0 && foot.indexOf('again.before(goOn)') < foot.indexOf('again.before(make(gearPress())'), true);
   const { heroesSmall } = await import(pathToFileURL(join(base, 'src/shell/windows/report-stage.js')).href);
-  is('RB-6 the heroes stand small', [[900, 'hunt'], [900, 'town'], [768, 'town'], [768, false], [640, false], [940, 'hunt']].map((x) => heroesSmall(...x)), [true, false, true, false, true, false]);
+  is('RB-6 the heroes stand small', [[900, 'hunt'], [900, 'town'], [768, 'town'], [768, false], [640, false], [940, 'hunt'], [768, 'back'], [900, 'back']].map((x) => heroesSmall(...x)), [true, false, true, false, true, false, true, false]);
   return fails;
 }
 
@@ -123,6 +127,7 @@ const MUTANTS = [
   ['RB-7 the rewards are said with none to claim', BACK, "return count ? ['quests'", "return true ? ['quests'"],
   ['RB-7 the goals leave the rewards out', BACK, '        rewardGoal(cs), bar, way', '        bar, way'],
   ['RB-9 abilities in use count as waiting', BACK, 'set.slots, set.discipline', '[], set.discipline'],
+  ['RB-10 the next ground is said twice', BACK, 'way || (cur.live && outgrownNow(cs)) ?', 'way ?'],
   ['RB-8 the way on pushes Return to Town along', 'src/shell/windows/report-foot.js', 'again.before(goOn)', 'again.after(goOn)'],
   ['RB-6 a hunt has the room of the town', 'src/shell/windows/report-stage.js', 'OPEN_SHORT_PX[under] || SHORT_PX', 'SHORT_PX'],
   ['RB-4 every Rare of the hunt is counted', BACK, 'p.foundBy === a.slot && p.atMs > a.at', 'p.foundBy === a.slot'],
@@ -130,5 +135,5 @@ const MUTANTS = [
   ['RB-4 the band is never painted', 'src/shell/windows/report-side.js', "patchBack(q('.rp-back'), ctx, { ret, cur, cards, heroes, first, way });", ''],
   ['RB-4 a long language runs out of the window', 'src/styles/report.css', '.rp-back dl { display: flex; flex-wrap: wrap;', '.rp-back dl { display: flex; width: max-content;'],
 ];
-const g = { guard: 'tests/return-band.mjs', green: 'a return says what came in since the last visit and what is next, in three languages and on every size', pure: () => pure(), checks, mutants: MUTANTS, companion: {}, judges: { 'RB-1': (over) => planted(over, pure), 'RB-2': (over) => planted(over, pure), 'RB-3': (over) => planted(over, pure), 'RB-5': (over) => planted(over, pure), 'RB-6': (over) => planted(over, pure), 'RB-7': (over) => planted(over, pure), 'RB-8': (over) => planted(over, pure), 'RB-9': (over) => planted(over, pure) } };
+const g = { guard: 'tests/return-band.mjs', green: 'a return says what came in since the last visit and what is next, in three languages and on every size', pure: () => pure(), checks, mutants: MUTANTS, companion: {}, judges: { 'RB-1': (over) => planted(over, pure), 'RB-2': (over) => planted(over, pure), 'RB-3': (over) => planted(over, pure), 'RB-5': (over) => planted(over, pure), 'RB-6': (over) => planted(over, pure), 'RB-7': (over) => planted(over, pure), 'RB-8': (over) => planted(over, pure), 'RB-10': (over) => planted(over, pure), 'RB-9': (over) => planted(over, pure) } };
 (process.argv.includes('--mutate') ? mutate(g) : plain(g)).then((code) => process.exit(code));

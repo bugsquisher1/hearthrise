@@ -29,6 +29,7 @@ import { goneOf } from '../return-report.js';
 import { barGroups, groupOffers } from '../bar-groups.js';
 import { adviceOf, nextGroundFrom } from '../hunt-list.js';
 import { nextPlace } from '../next-unlock.js';
+import { outgrownNow } from '../back-in-town.js';
 import { targetOf, gotoKey } from '../goto.js';
 import { kindOf } from './report-kind.js';
 
@@ -130,7 +131,7 @@ export function patchBack(el, ctx, { ret, cur, cards, heroes, first, way }) {
     if (!first) {
       const bar = abilityGoal(cs), goal = levelGoal(own.map((o) => levelLeft(ctx, o, !!cur.live)).filter(Boolean));
       next = [goal ? ['level', t('ironhud.next_level'), goal.ms !== null ? shortTime(goal.ms) : whole(goal.xp) + ' XP', [goal.alike ? '' : goal.name, t('early.rb_level', { level: goal.level + 1 })].filter(Boolean).join(', ')] : null,
-        rewardGoal(cs), bar, way ? null : placeGoal(cs, cur.hunt), taskGoal(ctx, cs, cur.hunt, !!bar)];   // an empty board gives its place to new abilities
+        rewardGoal(cs), bar, way || (cur.live && outgrownNow(cs)) ? null : placeGoal(cs, cur.hunt), taskGoal(ctx, cs, cur.hunt, !!bar)];   // an empty board gives its place to new abilities; the ground to move on to is in the foot already, and twice took the goals a second line
     }
   }
   since = since.filter(Boolean); next = next.filter(Boolean);

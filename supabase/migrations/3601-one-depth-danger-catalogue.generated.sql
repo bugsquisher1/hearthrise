@@ -155,9 +155,9 @@ delete from public.hr_danger_rules;
 insert into public.hr_danger_rules (id, step_max, pull_max, respawn_ms, start_margin, climb_max, clean_run, regroup_ms, power_step_ppm, pay_step_xp_ppm,
   pay_step_coin_ppm, gap_max, ref_kills_head, hours_ceiling, hours_half, hours_early, hours_first_s, hours_pause_at, default_risk,
   depth_limit_min, depth_limit_max, depth_limit_start, deep_pay_ppm, deep_from_step, deep_more_xp_ppm, deep_more_coin_ppm, back_s, back_drop) values
-  (true, 4000, 8, 15000, 20, 8, 2, 1500, 3500, 7000,
+  (true, 5000, 8, 15000, 20, 8, 2, 1500, 3500, 7000,
    4000, 120, 120, 20, 100, 6, 20, 5, 'steady',
-   20, 100, 25, 2309599, 120, 4500, 3757, 900, 5);
+   20, 500, 25, 2309599, 120, 4500, 3757, 900, 5);
 delete from public.hr_danger_stances;
 insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death, break_off) values
   ('careful', 0, 450, 650, 'careful', true),

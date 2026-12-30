@@ -166,6 +166,12 @@ export function planOf(text, { touched, seconds = {}, pins = [], twins = new Set
   return partsTogether([...out.values()], seconds).sort((a, b) => a.s - b.s || (a.cmd < b.cmd ? -1 : 1));
 }
 
+/** The tests that replay the server's files, when one of those changed: a census of every function, table or column (tests/ledger-rollup.mjs,
+    tests/cut-sweep.mjs) names no file, and the full run went red on both (52673167539). Their plain runs are about 2 hours, 4 minutes shared out. Pure. */
+export function chainRead(changed, sources) {
+  return changed.some((f) => /^supabase\/migrations\/.+\.sql$/.test(f)) ? [...sources].filter(([t, s]) => /^tests\//.test(t) && /schema-replay\.mjs/.test(s)).map(([t]) => t) : [];
+}
+
 /** Machine k of n's part, in the plan's order: what has a special need goes to its machine, and the rest, longest first, to whichever has least. Pure. */
 export function shardOf(plan, k, n, needs = needsFor) {
   /* what keeps a machine to itself takes all its slots */
@@ -285,7 +291,7 @@ export function judgedRuns({ get = jsonGet, log = logOf, steps, nightJobs }) {
   const looks = rows('lane-tests.yml/runs?event=workflow_dispatch&per_page=100').map(row('look', (r) => leftOfLook(jobs(r.id), log)));
   /* a release's run is a full sweep only when the jobs that wait for one ran */
   const whole = (r) => r.event === 'schedule' || jobs(r.id).some((j) => nightJobs.has(j.name) && j.conclusion !== 'skipped');
-  const sweeps = [...rows('smoke.yml/runs?event=schedule&per_page=10'), ...rows('smoke.yml/runs?event=push&per_page=60').filter((r) => /^release\//.test(r.head_branch))]
+  const sweeps = [...rows('smoke.yml/runs?event=schedule&per_page=10'), ...rows('smoke.yml/runs?event=push&per_page=60').filter((r) => /^release\//.test(r.head_branch)), ...rows('smoke.yml/runs?event=workflow_dispatch&per_page=30')]
     .map(row('sweep', (r) => (whole(r) ? leftOfSweep(jobs(r.id), steps) : null)));
   const night = sweeps.filter((r) => r.event === 'schedule' && r.branch === 'main').sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).find((r) => r.left());
   return { runs: [...looks, ...sweeps], night };
@@ -322,7 +328,7 @@ function makePlan(named) {
   const pins = pinPlan(text, { extra: generatorChecks() });
   if (pins.errors.length) throw new Error(pins.errors.join('; '));
   const twins = new Set(stillShows(d.files, [...touched], sources).map(([g]) => g));
-  const plan = planOf(text, { touched, seconds, pins: pins.run, twins, left: [...left], lists: listsChanged(d.files, sources), text: isText, exists: (g) => existsSync(join(ROOT, g)) });
+  const plan = planOf(text, { touched, seconds, pins: pins.run, twins, left: [...left], lists: new Set([...listsChanged(d.files, sources), ...chainRead(d.files, sources)]), text: isText, exists: (g) => existsSync(join(ROOT, g)) });
   return { head: d.head, dirty: !!d.dirty, from: d.sha, files: d.files.length, whole: !named, plan, says, bad };
 }
 
@@ -583,6 +589,7 @@ async function selftest() {
       const lim = impl.nearLimits([J('full', 'success'), J('eased', 'cancelled'), J('close', 'success'), J('fine', 'success'), J('cut', 'cancelled'), J('guess', 'cancelled')], new Map([['full', 60], ['eased', 62], ['close', 70], ['fine', 120], ['cut', 75], ['guess', 75]]), { was: new Map([['eased', 100], ['cut', 100], ['guess', 100]]), now: new Map([['eased', 50], ['cut', 300], ['guess', 300]]), known: new Map([['cut', 1800], ['guess', NaN]]) });
       const live = impl.verdictOf([{ status: 1, cmd: 'node tests/live-hash-drift.mjs' }, { status: 0, cmd: 'x' }]);
       const wide = new Set(impl.planOf(FIXTURE, { ...opts, lists: new Set(['tests/sheets.mjs']), text: (g) => /brief|slow|lineup/.test(g), seconds: { ...opts.seconds, 'node tests/slow.mjs': 31 } }).map((r) => r.cmd));
+      const census = (files) => impl.chainRead(files, new Map([...['ledger-rollup', 'cut-sweep'].map((t) => [`tests/${t}.mjs`, readFileSync(join(ROOT, 'tests', `${t}.mjs`), 'utf8')]), ['tests/page.mjs', 'x']]));
       const picked = impl.listsChanged(['src/styles/early.css'], new Map([['tests/breakpoint-guard.mjs', readFileSync(join(ROOT, 'tests', 'breakpoint-guard.mjs'), 'utf8')],
         ['tests/token.mjs', "readdirSync(join(ROOT, 'src', 'core'))"], ['tests/blind.mjs', 'readdirSync(dir)'], ['tests/names.mjs', "read('src/styles')"]]));
       return [
@@ -591,6 +598,7 @@ async function selftest() {
         [has('node tests/far.mjs') && !has('node tests/gone.mjs --mutate') && has('node tests/race.mjs --mutate')?.need === 'pg17' && has('node tests/page.mjs --mutate --still-shows'), 'what the last run left is asked whether or not it was touched, on a machine that can, and never a test that is gone'],
         [wide.has('node tests/sheets.mjs') && !wide.has('node tests/sheets.mjs --selftest') && !cmds.includes('node tests/sheets.mjs'), 'a test that lists a changed folder is asked plain'],
         [wide.has('node tests/brief.mjs') && !wide.has('node tests/brief.mjs --selftest') && !wide.has('node tests/slow.mjs') && !wide.has('node tests/lineup-v4.mjs --joined=3 --keep-world'), 'a short text check is always asked plain; a long one, and the nightly\'s, only when touched'],
+        [census(['supabase/migrations/3592-account-quests.sql']).includes('tests/ledger-rollup.mjs') && census(['supabase/migrations/3592-account-quests.sql']).includes('tests/cut-sweep.mjs') && !census(['src/x.js', 'supabase/migrations/README.md']).length, 'BY THE REAL FILES: a new server file asks every test that replays them, the two the full run went red on among them'],
         [picked.has('tests/breakpoint-guard.mjs') && !picked.has('tests/token.mjs') && picked.has('tests/blind.mjs') && !picked.has('tests/names.mjs'), 'BY THE REAL FILE: a new @media size in src/styles/early.css asks tests/breakpoint-guard.mjs, which never names it'],
         [has('node tests/hunt-core/danger.mjs')?.proof === true, 'a touched file of hunt-core plays alone, though smoke.yml names only its runner'],
         [lookLeft('before (1)', 'before (2)')?.join() === 'node tests/a.mjs' && lookLeft('before (1)', 'dead') === null && lookLeft('half') === null, 'a look left what its machines said; one that died, or asked less than the whole, starts nothing'],
@@ -617,7 +625,7 @@ async function selftest() {
         [s['node tests/a.mjs'] === 10 && s['node tests/b.mjs'] === 10 && s['node tests/a.mjs --mutate'] === 60, 'a log gives a proof its own seconds, and two plain runs before it half each'],
       ];
     };
-    const real = { listsChanged, ghApi, judgedRuns, minutesFor, tookIn, leftIn, tookOfLook, leftOfLook, leftOfSweep, startAt, nearLimits, machinesFor, mixed, planOf, shardOf, fitsIn, slotClone, play, verdictOf, secondsIn, tidy, needsFor, batchesFor };
+    const real = { chainRead, listsChanged, ghApi, judgedRuns, minutesFor, tookIn, leftIn, tookOfLook, leftOfLook, leftOfSweep, startAt, nearLimits, machinesFor, mixed, planOf, shardOf, fitsIn, slotClone, play, verdictOf, secondsIn, tidy, needsFor, batchesFor };
     for (const [c, m] of await checks(real, 'real')) ok(c, m);
     const wf = readFileSync(join(ROOT, '.github', 'workflows', 'lane-tests.yml'), 'utf8');
     ok(wf.includes(`if: \${{ matrix.machine == ${SPECIAL.pg17} }}`) && new RegExp(`if: \\$\\{\\{ matrix\\.machine == ${SPECIAL.node26} \\}\\}\\s+with:\\s+node-version: '26'`).test(wf), 'lane-tests.yml gives those two machines PostgreSQL 17 and Node 26');
@@ -629,6 +637,7 @@ async function selftest() {
       ['the proofs are left out', { planOf: (t, o) => planOf(t, o).filter((r) => !r.proof) }],
       ['every test runs, touched or not', { planOf: (t, o) => planOf(t, { ...o, touched: new Set([...o.touched, 'tests/far.mjs']) }) }],
       ['a test that lists a changed folder is not asked (v0.3.58, breakpoint-guard)', { planOf: (t, o) => planOf(t, { ...o, lists: new Set() }) }],
+      ['a test that replays the server files waits to be named (52673167539, ledger-rollup)', { chainRead: () => [] }],
       ['a folder counts only when the file is named', { listsChanged: (c, s) => new Set([...s].filter(([, x]) => c.some((f) => x.includes(f))).map(([t]) => t)) }],
       ['a folder in pieces is not read', { listsChanged: (c, s) => listsChanged(c, new Map([...s].map(([t, x]) => [t, x.replace(/'src'\s*,\s*'styles'|'src'|'src\/styles'/g, "'art'")]))) }],
       ['a short text check waits to be touched', { planOf: (t, o) => planOf(t, { ...o, text: () => false }) }],

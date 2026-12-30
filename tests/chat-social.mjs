@@ -1720,7 +1720,7 @@ async function startOpen(browser, base) {
       await page.click('.auth-submit');
       await wait(page, () => document.querySelector('[data-hs-shell]') || document.querySelector('[data-app="play"][data-slot="0"]'));
     }
-    if (!(await page.$('[data-hs-shell]'))) await page.click('[data-app="play"][data-slot="0"]');
+    if (!(await page.$('[data-hs-shell]'))) await page.click('[data-app="play"][data-slot="0"]', { timeout: 5000 }).catch(() => {});   /* the game may come up between the two: the next line judges */
     await wait(page, () => document.querySelector('[data-hs-shell]'));
     await page.waitForTimeout(600);
   };
@@ -1857,7 +1857,7 @@ async function asideInHunt(browser, base) {
           await page.click('.auth-submit');
           await wait(page, () => document.querySelector('[data-hs-shell]') || document.querySelector('[data-app="play"][data-slot="0"]'));
         }
-        if (!(await page.$('[data-hs-shell]'))) await page.click('[data-app="play"][data-slot="0"]');
+        if (!(await page.$('[data-hs-shell]'))) await page.click('[data-app="play"][data-slot="0"]', { timeout: 5000 }).catch(() => {});   /* the game may come up between the two: the next line judges */
         await wait(page, () => document.querySelector('[data-hs-shell]'));
         await page.waitForTimeout(700);
       };
@@ -2536,7 +2536,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           if (puts.length !== 1 || JSON.stringify(puts[0].body.p_patch.winSize) !== want) fails.push('CW-7 [' + tag + '] the size was put as ' + JSON.stringify(puts.map((c) => c.body.p_patch)) + ', not ONE ' + want);
           await page.reload({ waitUntil: 'load' });
           await wait(page, () => document.querySelector('[data-hs-shell]') || document.querySelector('[data-app="play"][data-slot="0"]'));
-          if (!(await page.$('[data-hs-shell]'))) await page.click('[data-app="play"][data-slot="0"]');
+          if (!(await page.$('[data-hs-shell]'))) await page.click('[data-app="play"][data-slot="0"]', { timeout: 5000 }).catch(() => {});   /* the game may come up between the two: the next line judges */
           await wait(page, () => document.querySelector('[data-hs-shell]'));
           await page.waitForTimeout(400);
           if (!await page.evaluate(() => !!document.querySelector('[data-hs-win="chat"]:not(.is-leaving)'))) await page.keyboard.press('Enter');
@@ -2554,7 +2554,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           const c3 = await chatBox();
           await page.reload({ waitUntil: 'load' });
           await wait(page, () => document.querySelector('[data-hs-shell]') || document.querySelector('[data-app="play"][data-slot="0"]'));
-          if (!(await page.$('[data-hs-shell]'))) await page.click('[data-app="play"][data-slot="0"]');
+          if (!(await page.$('[data-hs-shell]'))) await page.click('[data-app="play"][data-slot="0"]', { timeout: 5000 }).catch(() => {});   /* the game may come up between the two: the next line judges */
           await wait(page, () => document.querySelector('[data-hs-shell]'));
           await page.waitForTimeout(400);
           if (!await page.evaluate(() => !!document.querySelector('[data-hs-win="chat"]:not(.is-leaving)'))) await page.keyboard.press('Enter');

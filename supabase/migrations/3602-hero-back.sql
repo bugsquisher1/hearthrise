@@ -22,7 +22,7 @@
 -- hr_hunt_back_cancel    NEW, client verb: the caller's own hero stays in town. Moves no value.
 -- hr_hunt_resume, hr_hunt_after_sweep, hr_hunt_party_sweep, hr_party_alone, hr_account_quiet   one splice each, pinned
 -- hr_steady_after_wipe   dropped (2581): it put a party that fell whole back on Steady. Now that party comes back at a lower limit of its own, and the player's setting stays
--- hr_danger_bound        spliced: what a kill may pay in Level XP and in gold follows the Depth past deep_from_step (Depth 35), so a limit of 100 lifts no ceiling
+-- hr_danger_bound        spliced: what a kill may pay in Level XP and in gold follows the Depth past deep_from_step (Depth 35), so a limit of 500 lifts no ceiling
 --                        higher up. The tower's check reads hr_danger_level_xp_max as it was
 --
 -- EXPLOIT SURFACE: no client value is read but a slot and a key. No gold, item or XP moves here; what a hunt pays is the settle's, bounded as before. A return is a
@@ -268,11 +268,15 @@ begin
     -- (an older catalogue put back leaves the three columns empty: the ceilings are then the ones before this file)
     -- WHAT A KILL MAY PAY FOLLOWS THE DEPTH: past deep_from_step over the ground's top (the last Depth of the full step) each step of the window's highest adds its own
     ('public.hr_danger_bound(uuid,uuid,integer,bigint)', '08879b01a36ecdacdf23091206079826', 1,
-      $o$  return jsonb_build_object('step', (v_p->>'step')::int, 'top', (v_p->>'top')::int,$o$,
+      $o$  return jsonb_build_object('step', (v_p->>'step')::int, 'top', (v_p->>'top')::int,
+    'hp_pm', ceil(1000 * power(1 + v_r.power_step_ppm / 1000000.0, (v_p->>'hi')::int) * v_g.share_pm_max / 1000.0),
+    'coin_pm', v_g.coin_pm_max,$o$,
       $n$  -- HERO-BACK (3602-hero-back.sql): the ceilings of XP and gold past Depth 35 (src/data/danger.js DEEP.rows; core/hunt/danger.js mostKillXp, coinDepthRatio)
   v_xp := ceil(v_xp * power(1 + coalesce(v_r.deep_more_xp_ppm, 0) / 1000000.0, greatest(0, (v_p->>'hi')::int - v_g.top_step - coalesce(v_r.deep_from_step, 0))))::bigint;
-  v_g.coin_pm_max := ceil(v_g.coin_pm_max * power(1 + coalesce(v_r.deep_more_coin_ppm, 0) / 1000000.0, greatest(0, (v_p->>'hi')::int - v_g.top_step - coalesce(v_r.deep_from_step, 0))))::int;
-  return jsonb_build_object('step', (v_p->>'step')::int, 'top', (v_p->>'top')::int,$n$)
+  return jsonb_build_object('step', (v_p->>'step')::int, 'top', (v_p->>'top')::int,
+    'hp_pm', ceil(1000 * power(1 + v_r.power_step_ppm / 1000000.0, (v_p->>'hi')::int) * v_g.share_pm_max / 1000.0),
+    -- (a bigint: at the last Depth Limit, 500, it is past an int)
+    'coin_pm', ceil(v_g.coin_pm_max * power(1 + coalesce(v_r.deep_more_coin_ppm, 0) / 1000000.0, greatest(0, (v_p->>'hi')::int - v_g.top_step - coalesce(v_r.deep_from_step, 0))))::bigint,$n$)
   ) x(sig, pin, n, a, b) loop
     v_def := replace(pg_get_functiondef(r.sig::regprocedure), chr(13), '');
     if strpos(v_def, 'HERO-BACK (3602-hero-back.sql)') > 0 then continue; end if;
@@ -359,7 +363,7 @@ begin
     update public.hunt_sessions set ended_at = v_t + interval '3 minutes', end_reason = 'died', leave_at = null where id = v_id[3];
     if public.hr_hunt_back_of(v_u, 2, v_id[3]) is not null then raise exception 'hero-back §4(d): a hero that was leaving came back'; end if;
     -- (f)
-    for r in select * from (values (0, 0), (15, 0), (25, 10)) x(past, more) loop
+    for r in select * from (values (0, 0), (15, 0), (25, 10), (480, 465)) x(past, more) loop
       perform set_config('hr.danger_window', jsonb_build_object('instance', v_inst, 'step', 0, 'top', 0, 'hi', v_top + r.past * v_deep)::text, true);
       v := public.hr_danger_bound(v_inst, v_u, 0, 1000);
       if r.past = 0 then v_was := v; end if;

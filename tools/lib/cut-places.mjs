@@ -62,6 +62,7 @@ export const EXEMPT = {
   'hr_death_scrolls.monster': 'the creature that caused the death a Scroll of Wrongful Death answers (2380-death-scrolls.sql), a record: the scroll returns XP and a Blessing, never an item',
   'hr_gm_returns.item_id': 'an item the Game Master returned (2073-gm-return.sql), a record: a return of a cut item is refused (item_retired), and an undo only takes the item back out of Storage',
   'hr_death_scrolls.monster': 'who brought the hero down, in the words of a scroll already given (2380-death-scrolls.sql): the XP was paid by hero and skill, never by the monster',
+  'account_daily_rewards.item_id': 'the daily reward an account was paid (3593-daily-rewards.sql), a record: written in the same call as the credit and never read to make one',
   'player_ledger.item_id': 'the journal: a record of a move, never read to make one',
   'clan_ledger.item_id': 'the clan journal: a record of a move, never read to make one',
   'hr_faction_ledger.piece_id': 'the faction journal (a faction outfit piece, not an item)',

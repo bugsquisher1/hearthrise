@@ -47,7 +47,7 @@ export const PERSISTED = Object.freeze({
 });
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
-const clampStep = (s) => Math.max(0, Math.min(DANGER.stepMax, Number.isInteger(s) ? s : 0));
+const clampStep = (s) => Math.max(0, Math.min(DANGER.deepMax, Number.isInteger(s) ? s : 0));
 /* THE TOP OF THE GROUND (lane/r10-more-grounds; 12-targets.md 3.2): no step past its band's topStep (DANGER_GROUNDS), so the climb stops at
    depth 20 on every stance and a start held from before plays there; a ground with no row is held only by the scale's stepMax. */
 const stepOn = (ground, s) => {
@@ -63,7 +63,7 @@ export function deepestStep(ground, risk, limit) {
   const row = groundRow(ground), top = row && Number.isInteger(row.topStep) ? row.topStep : DANGER.stepMax;
   if (!own(RISKS, risk)) return top;
   const to = depthLimitOk(limit) ? limit : DEEP.start;
-  return Math.min(DANGER.stepMax, top + deepStepsOf(ground, RISKS[risk].breakOff === false ? to : Math.min(to, SAFE_DEPTH)));
+  return Math.min(DANGER.deepMax, top + deepStepsOf(ground, RISKS[risk].breakOff === false ? to : Math.min(to, SAFE_DEPTH)));
 }
 /** THE STANCE A PULL AT `step` IS FOUGHT ON (src/data/danger.js SAFE_DEPTH), of a hunt whose own is `risk`: on a hunting ground one that fights to the end
     breaks off as Steady does down to SAFE_DEPTH. A Risk of a boss or an event room is itself. */

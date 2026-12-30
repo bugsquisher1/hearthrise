@@ -92,7 +92,11 @@ export async function rules(db) {
   const sets = Object.keys(STARTER_SETS);
   const r0 = await make(NEW, 0, 'mage', 'Kitguard Mab');
   arm('K-ONCE', r0 && r0.ok === true, 'the first hero answered ' + JSON.stringify(r0));
-  arm('K-ONCE', same(await bagOf(db, NEW, 0), { ...ACCOUNT_KIT, ...heroKit('mage'), ...practiceBag('mage') }), 'the first hero\'s bag is ' + JSON.stringify(await bagOf(db, NEW, 0)));
+  /* the account's seeds start in Storage, where every hero plants from (3691-seeds-to-storage.sql) */
+  const { turnip_seed: seeds, ...kitBag } = ACCOUNT_KIT;
+  arm('K-ONCE', same(await bagOf(db, NEW, 0), { ...kitBag, ...heroKit('mage'), ...practiceBag('mage') }), 'the first hero\'s bag is ' + JSON.stringify(await bagOf(db, NEW, 0)));
+  const stored = Object.fromEntries((await db.query('select item_id, qty from public.account_bank where user_id = $1', [NEW])).rows.map((r) => [r.item_id, Number(r.qty)]));
+  arm('K-ONCE', seeds > 0 && same(stored, { turnip_seed: seeds }), 'a new account\'s Storage is ' + JSON.stringify(stored));
   arm('K-ONCE', await purse(db, NEW) === START_CURRENCY.gold, 'the purse holds ' + await purse(db, NEW) + ', the kit pays ' + START_CURRENCY.gold);
   await pressMade((sql) => db.query(sql), NEW);   // a hero past slot 0 needs the recruit press (1345)
   const r1 = await make(NEW, 1, 'tank', 'Kitguard Odo');

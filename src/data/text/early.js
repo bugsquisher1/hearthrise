@@ -209,8 +209,6 @@ export const EARLY_TEXT = Object.freeze({
   nu_ability_at: '{name}, {skill} {level}',
   nu_opened: 'Unlocked',
   gs_next_talents: 'Next: Talents',
-  gs_next_gear: 'Next: Equipment',
-  gs_report_gear: 'Put on the Gnawler\'s helmets.',
   gs_next_tasks: 'Next: Tasks',
   gs_next_hunt: 'Next: {ground}',
   gs_report_talents: 'Close this report to spend Talent Points.',

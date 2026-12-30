@@ -77,8 +77,9 @@ export function rewardsReady(cs) {
 const TO_DO_SHOWN = 3;   // quests to do listed at once: the next follow as these are finished, so a long absence never leaves a wall of them
 export function listedQuests(quests, followed = null) {
   if (!quests) return [];
-  const todo = quests.open.filter((q) => !q.done);
-  return quests.open.filter((q) => q.done).concat(todo.sort((a, b) => Number(b.id === followed) - Number(a.id === followed)).slice(0, TO_DO_SHOWN));
+  /* the rewards to claim first, a place to see after them (an iron weapon to choose stood third, played 2026-12-30), then the followed one */
+  const at = (q) => (q.done ? +!!QUEST_BY_ID[q.id].visit : q.id === followed ? 2 : 3);
+  return [...quests.open].sort((a, b) => at(a) - at(b)).slice(0, quests.open.filter((q) => q.done).length + TO_DO_SHOWN);
 }
 
 /** What finished quests still owe this hero, listed yet or not: the Shop never sells a piece a Claim gives (./../shell/next-buy.js). [{ id, qty }] */

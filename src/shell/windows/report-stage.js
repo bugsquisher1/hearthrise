@@ -167,6 +167,8 @@ const roleKey = (o, p) => 'role:' + (o ? o.slot : '') + ':' + (p ? p.id : '');
 /* a piece that changes a hero's role (item-verdicts.js `build`) is a Trade-off nobody is led to (review 2026-12-23 H139: a shield no hero gains from
    offered "Equip on Liss", the healer, "Removes Practice Staff"), and so is one that costs a hero more than it gives (playtest 2026-12-24: "Equip on
    Maela" lit under Item Level −10, Magic Attack −4) */
+/* a step's own card stands on the report and says what is next (../quest-card.js): the foot follows it without a line of its own */
+const QUIET = Object.freeze({ title: '', text: '' });
 const leads = (v, k) => !!v && v.key === k && ledTo(v.row || {});
 
 /**
@@ -354,7 +356,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   /* a new party's first steps lead out of the report first (../iron-steps.js): its Close is the main press then, never Travel */
   /* a boss called out, a climb or a training
      session leads nowhere (tests/tower-iron.mjs TI-10) */
-  const step = newest && cur && !cur.live && !end && !p && cur.hunt === 'mill_cellar' ? reportStep(ctx, heldCard(ctx), tipsOn(ctx)) : null;
+  const guide = newest && cur && !cur.live && !end ? heldCard(ctx) : null, step = guide && guide.quest && guide.part === 'shut' ? QUIET : newest && cur && !cur.live && !end && !p && cur.hunt === 'mill_cellar' ? reportStep(ctx, guide, tipsOn(ctx)) : null;
   if (step) { way.lead = false; way.ground = null; }
   wantArt(ctx.doc, account.map(heroSprite).concat(offer ? offer.sets.map(roleSprite) : []));
   const on2 = patchNext(el, ctx, { way, card: cur, open: !p, paid, heroes: account, nameOf, wordOf: wayWord, drawHero: (c, o) => drawHero(c, o, ctx.doc), drawRole });

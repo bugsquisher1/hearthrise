@@ -191,8 +191,6 @@ export const EARLY = {
   nu_ability_at: '{name}, {skill} {level}',
   nu_opened: 'Odblokowano',
   gs_next_talents: 'Dalej: Talenty',
-  gs_next_gear: 'Dalej: Ekwipunek',
-  gs_report_gear: 'Załóż hełmy Gryzonia.',
   gs_next_tasks: 'Dalej: Zadania',
   gs_next_hunt: 'Dalej: {ground}',
   gs_report_talents: 'Zamknij ten raport, aby wydać punkty talentów.',

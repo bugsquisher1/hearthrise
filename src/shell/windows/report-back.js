@@ -4,14 +4,15 @@
 //
 //   SINCE LAST VISIT   XP Gained, Gold Collected, Kills and Rares Found between the last visit and this one, the party's sums. Left out where
 //                      the header already says it (the whole hunt ran while the player was away) and where a hero's part is not known.
-//   NEXT GOALS         the nearest Level, the hunt or hunting ground to go to, and the hunting task held.
+//   NEXT GOALS         the nearest Level, the quest rewards to claim, the hunt or hunting ground to go to, and the hunting task held.
 // Only on a return (../return-report.js returnOf). Display and links only: every number is the difference of two server answers
 // (../away-recap.js `facts`), a section's, or the ground's own data.
 //
-//   backHtml() · sinceOf(o) · levelGoal(list) · patchBack(el, ctx, v)
+//   backHtml() · sinceOf(o) · levelGoal(list) · rewardGoal(cs) · patchBack(el, ctx, v)
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/early.js';
 import '../../data/text/late/ironhud.js';
+import '../../data/text/late/quests.js';
 import '../../data/text/late/tasks.js';
 import { rows, text, prop, cls, attr, element } from '../../render/paint.js';
 import { whole, gold, shortTime, MINUS } from '../../render/format.js';
@@ -21,6 +22,7 @@ import { nameOf } from '../../session/item-sections.js';
 import { analyzerOf } from '../../session/hunt-sections.js';
 import { piecesOf, piecesFoundIn } from '../../session/piece-sections.js';
 import { pathShows } from '../../session/path-sections.js';
+import { rewardsReady } from '../../session/quest-sections.js';
 import { tallyOf, heldOn, tallyLine } from '../../session/tally-sections.js';
 import { AWAY_MIN_MS, ONE_SPAN_MS } from '../away-recap.js';
 import { goneOf } from '../return-report.js';
@@ -80,6 +82,12 @@ function levelLeft(ctx, o, live) {
 /* the next place by Level: a ground's label holds its Level, the Tower's stands behind the name */
 export const placeLine = (n) => ['place', n.ground ? t('early.nu_ground', { level: n.level }) : t('early.nu_place'), n.name, n.ground ? '' : t('early.rb_level', { level: n.level }), n.hunt ? targetOf({ kind: 'hunt', hunt: n.hunt }) : null];
 
+/** The quest rewards to claim: those of a night's quests, an iron weapon among them, were seen only once the report was shut and the Tasks list opened (played 2026-12-30). */
+export function rewardGoal(cs) {
+  const count = rewardsReady(cs).length;
+  return count ? ['quests', t('quests.quests'), t('quests.ready_n', { count }), '', targetOf({ kind: 'quests' })] : null;
+}
+
 /* where to hunt next: the one recommendation when it is another ground than this, else the next ground (or the Tower) by Level */
 function placeGoal(cs, hunt) {
   const best = nextGroundFrom(hunt, adviceOf(cs)), next = best ? null : nextPlace((levelOf(cs) || {}).level, hunt);
@@ -112,7 +120,7 @@ export function patchBack(el, ctx, { ret, cur, cards, heroes, first, way }) {
     if (!first) {
       const goal = levelGoal(own.map((o) => levelLeft(ctx, o, !!cur.live)).filter(Boolean));
       next = [goal ? ['level', t('ironhud.next_level'), goal.ms !== null ? shortTime(goal.ms) : whole(goal.xp) + ' XP', [goal.alike ? '' : goal.name, t('early.rb_level', { level: goal.level + 1 })].filter(Boolean).join(', ')] : null,
-        way ? null : placeGoal(cs, cur.hunt), taskGoal(ctx, cs, cur.hunt)];
+        rewardGoal(cs), way ? null : placeGoal(cs, cur.hunt), taskGoal(ctx, cs, cur.hunt)];
     }
   }
   since = since.filter(Boolean); next = next.filter(Boolean);

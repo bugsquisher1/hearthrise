@@ -7,7 +7,7 @@
 //
 //   questCard(ctx, quests, o, usual)   the card, or null
 //   questFootHtml(card)                its reward and its press
-//   actQuest(ctx, action, ev)          Claim
+//   actQuest(ctx, action, ev)          Claim; a step of First Steps shuts its own window with it (shutsAfter)
 //   sendClaim(ctx, sc, repaint, id, btn, slot)    the claim itself, for the card and the Quests window; `slot` the hero picked for a choice
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/details.js';
@@ -172,6 +172,9 @@ function bareLeads(ctx, quests, o) {
 const callsHome = (ctx, h) => !seatedWithFriend(ctx.character) && !bossUp(h) && ((!!h.huntFromMs && (serverNowOf(ctx.character) ?? Date.now()) - h.huntFromMs > LONG_MS)
   || (h.huntId === SEWER && ctx.peers().every((p) => (levelOf(p) || { level: 0 }).level > SEWER_TOP)));
 
+/** Does the step of First Steps now on wait only for its Claim in town, past the first hunt (whose report leads by ./iron-steps.js)? */
+export const questWaits = (ctx, quests, tips) => !!tips && !!quests && quests.step > 1 && !!quests.open[0] && quests.open[0].done && !isFirst(ctx.character);
+
 /* a step looked at after Skip Tutorial is a quest like any other: no step number, no second Skip */
 export function questCard(ctx, quests, o, usual) {
   const card = cardNow(ctx, quests, o, usual), at = topOf(ctx.wm);
@@ -212,6 +215,8 @@ function cardNow(ctx, quests, o, usual) {
     if (!over && !q.done && q.id === 'bar') return openCard(ctx, q, top, o.stand);
     return over ? { ...base(q), id: 'quest_home', title: t('quests.home_t'), text: t(boss ? 'quests.home_boss' : friend ? 'quests.home_friend' : phoneLook(ctx.doc) ? 'quests.home_phone' : 'quests.home'), rings: friend || boss ? [] : LEAVE } : { ...base(q), id: 'quest_out', title: q.done ? t('quests.complete') : say(q, '_t'), text: t('quests.out'), rings: [] };
   }
+  /* a step done on the hunt just told: its reward is in town, so the report says so and rings the way there (played 2026-12-30: back from The Sewer the gold press was Hunt Again) */
+  if (top === REPORT && uiIron(ctx.doc) && questWaits(ctx, quests, o.tips)) return { ...claimCard(q, top), claim: false, whole: false, part: 'shut', text: t('quests.report_claim'), rings: [inWin(REPORT, '.rp-home:not([hidden])'), inWin(REPORT, '.rp-close')] };
   /* the first report: put the helmets on, then home; the quests start there */
   if (top === REPORT && !uiIron(ctx.doc) && (quests.step === 1 || (def && def.first && q.done && o.tips))) return { ...claimCard(q, top), claim: false, part: 'shut', text: t('quests.shut'), rings: [inWin(REPORT, '[data-hs-close]')] };   // a phone's report covers the Claim
   /* a phone's report keeps its Equip row under the fold: the card stands beside the report and rings it (played 2026-12-29) */
@@ -277,10 +282,16 @@ export async function sendClaim(ctx, sc, repaint, id, btn = null, slot = ctx.cha
   return r;
 }
 
+/** The window a step's Claim shuts: its own, once the next step is about another (played 2026-12-30: five times the only thing to do was to close a window by hand). Pure. */
+export function shutsAfter(id) {
+  const i = FIRST_STEPS.findIndex((q) => q.id === id), q = FIRST_STEPS[i], next = FIRST_STEPS[i + 1];
+  return i >= 0 && next && next.win !== q.win ? q.win : null;
+}
+
 export function actQuest(ctx, action, ev) {
   if (action !== 'quest-claim') return false;
   if (ev.type !== 'click') return true;
   const b = ev.target && ev.target.closest ? ev.target.closest('[data-quest]') : null;
-  if (b && !SC.pending) { sendClaim(ctx, SC, () => {}, b.getAttribute('data-quest'), b); }
+  if (b && !SC.pending) { const id = b.getAttribute('data-quest'), at = topOf(ctx.wm); sendClaim(ctx, SC, () => {}, id, b).then((r) => { if (r.ok && at && shutsAfter(id) === at && topOf(ctx.wm) === at) ctx.wm.close(at); }); }
   return true;
 }

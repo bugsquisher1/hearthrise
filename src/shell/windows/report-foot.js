@@ -37,6 +37,10 @@ export function dressFoot(root, make) {
   const foot = root.querySelector('.hsum-foot'), actions = foot.querySelector('.hsum-actions'), again = actions.querySelector('[data-hs-act="again"]');
   foot.prepend(make('<p class="rp-guide" role="note" hidden><b></b><span></span></p>'), make('<p class="rp-purse" hidden><span class="rp-stam">' + t('ironhud.stamina_left') + ' <b></b></span><span class="rp-band is-out" hidden>' + t('early.dc_rec') + ' <b></b></span><span class="rp-next" hidden>' + t('summary.ground_up') + ' <b></b></span><span class="rp-bag" hidden>' + t('character.bag_space') + ' <b></b></span><span class="rp-risk">' + t('depth.limit') + ' <b></b></span>' + gearFact() + '</p>'));
   actions.prepend(make('<button type="button" class="hh-tool rp-spare" data-hs-act="town" data-step="spare" hidden></button>'));
+  /* the way on is said a moment after the hunt ends: left of the two that close the report, so neither moves under a pointer on its way to it (played 2026-12-30: a press
+     on Return to Town started the hunt again) */
+  const goOn = actions.querySelector('[data-hs-act="next-ground"]');
+  if (goOn) again.before(goOn);
   again.before(make(gearPress()), make('<button type="button" class="hh-tool rp-leave" data-hs-act="rare-leave" hidden></button>'), make('<button type="button" class="hh-tool rp-home" data-hs-act="rare-home" hidden>' + t('early.wb_town') + '</button>'));
   again.after(make('<button type="button" class="hh-tool is-primary rp-on" data-hs-act="rare-on" hidden>' + t('away.line_keep') + '</button>'));
   /* a climb's own two (hunt-summary.js) close the row, the chest its keys open last */
@@ -55,7 +59,7 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   patchGear(root, ctx, !!ret && live && !run, sc);
   cls(root, 'is-first', !!first); cls(root, 'is-leading', !!lead); cls(q('.hsum-foot'), 'is-said', !!sc.msg); cls(q('.hsum-foot'), 'is-asking', askUp(sc));   // a question stands beside the press that answers it
   const guide = q('.rp-guide');
-  prop(guide, 'hidden', !lead); text(guide.firstElementChild, lead ? lead.title : ''); text(guide.lastElementChild, lead ? lead.text : '');
+  prop(guide, 'hidden', !lead || !lead.title); text(guide.firstElementChild, lead ? lead.title : ''); text(guide.lastElementChild, lead ? lead.text : '');
   const says = now && !first && least !== null && !lead;
   prop(purse, 'hidden', !says && q('.rp-unfit').hidden); prop(q('.rp-stam'), 'hidden', !says);
   text(q('.rp-stam b'), least === null ? '' : shortTime(least)); cls(q('.rp-stam'), 'is-out', least !== null && least < 60000);
@@ -76,6 +80,7 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   prop(spare, 'hidden', !step); text(spare, !step ? '' : asked ? t('controls.sell') : t('summary.rp_spare_for', { total: gold(step.gold) })); attr(spare, 'title', step ? spareWords(step) : null);   // every piece, before the yes
   const room = now && !live ? lootRoomOf(ctx.character) : null, full = !!room && room.full;
   const bag = q('.hsum-actions > [data-hs-act="bag"]');
+  if (lead && !sc.pending) cls(again, 'is-primary', false);   // one gold press: the way the step names
   cls(root, 'is-full', full); cls(bag, 'is-primary', full); cls(bag, 'is-link', !full);
   prop(q('.rp-on'), 'hidden', !live || run);
   const leave = q('.rp-leave');
@@ -83,5 +88,5 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   /* a session at the yard ends in town, so its report closes; a climb's main press is its own */
   const goes = now && !live && !first && !full && !(end && end.kind === 'train'), seen = goes && summaryDone(ctx.character, cur.id);   // opened again from town: there is nowhere to return to
   prop(home, 'hidden', !goes || seen); if (!sc.pending) cls(home, 'is-primary', !!lead || (again.disabled && !way && !end));   // a press in flight turns nothing gold
-  prop(q('.rp-close'), 'hidden', !home.hidden || (live && !run)); cls(q('.rp-close'), 'is-primary', (!!lead && !full) || (seen && home.classList.contains('is-primary')));   // Return to Town closes the report, and so does Continue Hunting
+  prop(q('.rp-close'), 'hidden', !home.hidden || (live && !run)); cls(q('.rp-close'), 'is-primary', (!!lead && !lead.wait && !full) || (seen && home.classList.contains('is-primary')));   // Return to Town closes the report, and so does Continue Hunting
 }

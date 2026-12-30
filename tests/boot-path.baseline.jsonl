@@ -632,3 +632,4 @@
 {"id":"e84677e5","on":"2026-12-29","move":{"sign-in":{"gzipBytes":129},"town":{"gzipBytes":233}},"why":"the quest that pays one iron weapon the player picks: its choice in the quests window and the card, three languages"}
 {"id":"bfbd046a","on":"2026-12-28","move":{"town":{"gzipBytes":2051}},"why":"Bold's ground dangers, the marks' tooltips and the fallen hero's return card: two small modules and their lines, all drawn in the town's Hunts window and HUD"}
 {"id":"2f2da145","on":"2026-12-29","move":{"sign-in":{"gzipBytes":65}},"why":"v0.3.59's own version string packs a few bytes longer; no code joined the sign-in screen"}
+{"id":"93f061c2","on":"2026-12-30","move":{"town":{"gzipBytes":85}},"why":"72 bytes to the town: quest rewards listed first and leftovers of under five kept off Hunt Preparation (first day, 2026-12-30)"}

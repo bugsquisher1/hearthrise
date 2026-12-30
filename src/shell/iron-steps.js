@@ -111,6 +111,6 @@ const reportWaits = (ctx) => { const offer = recruitsOf(ctx.character); return !
 export function reportStep(ctx, card, tips = false) {
   const step = card && STEPS[card.id];
   if (!tips || !isFirst(ctx.character) || !reportWaits(ctx)) return null;
-  if (prizeWaits(ctx)) return { title: t('early.gs_next_gear'), text: t('early.gs_report_gear') };
+  if (prizeWaits(ctx)) return { title: '', text: '', wait: true };   // its card says it over the finds: a second line at the foot named another way (played 2026-12-30)
   return step && step.report && !card.quest ? { title: t(step.next), text: t(step.report) } : { title: t('early.gs_next_home'), text: t('early.gs_report_home') };
 }

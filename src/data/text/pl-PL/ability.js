@@ -116,6 +116,7 @@ export const ABILITY = {
   wind_up: 'Szykowany cios',
   boss_limit: 'Limit przerwań u bossa',
   boss_times: '{n} z rzędu',
+  kind_area: 'Obszar',
   area_damage: 'Obrażenia obszarowe',
   delays: 'Opóźnia następny atak',
   alone: 'Obrażenia w pojedynkę',

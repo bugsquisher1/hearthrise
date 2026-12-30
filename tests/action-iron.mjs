@@ -215,6 +215,9 @@ const list = scene('AC-3', () => L.kits(), async (page, s, must) => {
   const names = () => texts(page, C + '.cfa-list .cfa-ab > span > b'), held = () => page.evaluate(() => [...document.querySelectorAll('.cfa-list .is-held')].map((e) => e.getAttribute('data-id')).join());
   const some = await names();
   must(some.length > 2 && !await page.locator(C + '.cfa-ab.is-locked').count(), 'an ability the hero can\'t use is listed first', some);
+  /* what each is for, before a pointer rests on it (played 2026-12-30: a new player picked the second ability by its name alone) */
+  const small = (id) => one(page, pick(id) + ' small');
+  must(/Rupture$/.test(await small('rend')) && /Area$/.test(await small('red_harvest')), 'an ability\'s row does not say what it is for', [await small('rend'), await small('red_harvest')]);
   must(await held() === 'red_harvest,rend', 'the ticks are not on what the bar holds', await held());
   const all = Number((/\d+/.exec(await one(page, x('every')) || '') || [])[0]);
   await press(page, x('every'));
@@ -647,6 +650,7 @@ const MUTANTS = [
   ['AC-2 the list jumps under the pointer', DIR + 'page.js', "v.seen = tabOf(a) + '|' + i + '|';", ''],
   ['AC-2 a pick the bar holds is put there twice', DIR + 'page.js', "const held = (editBar(cs) || []).findIndex((w) => w && keyOf(w.action) === keyOf(a))", 'const held = -1'],
   ['AC-2 a + opens the first group', DIR + 'strip.js', '(groups.find((g) => g.id === grp) || groups[0]).id', 'groups[0].id'],
+  ['AC-3 an ability is a name and a cost', DIR + 'list.js', 'familyOf(r.action.id) || kindOf(r.action.id)', 'familyOf(r.action.id)'],
   ['AC-3 Show All shows no more', DIR + 'list.js', 'rows: every || !some.length ? all :', 'rows: !some.length ? all :'],
   ['AC-3 a hero who can use none reads an empty list', DIR + 'list.js', 'rows: every || !some.length ? all :', 'rows: every ? all :'],
   ['AC-3 the open slot ticks its own action', DIR + 'page.js', 'q.wires.filter((w, i) => w && i !== s.open)', 'q.wires.filter((w) => w)'],

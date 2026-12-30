@@ -37,5 +37,8 @@ ok(!!road && Number((/opacity: ([\d.]+)/.exec(road) || [])[1]) < .5, 'CN-5 the t
 /* CN-6 the Hunt Report's quest card, with a reward on it, keeps clear of the window's title: a line of words alone may stand higher (played 2026-12-30) */
 const rep = readFileSync(new URL('../src/styles/report.css', import.meta.url), 'utf8').split('\n'), up = (q) => Number((/margin: calc\((-\d+) \* var\(--m-ap\)\)/.exec(rep.find((l) => l.includes('> .hs-win-coach:has(> .hs-pointer' + q)) || '') || [])[1]);
 ok(up(' > .hs-quest-pays)') > up('.is-line) { position'), 'CN-6 the report\'s quest card clears its title (' + up(' > .hs-quest-pays)') + ' against ' + up('.is-line) { position') + ')');
+/* CN-7 a beaten boss's title too wide for its column steps down like any other (fitTitle's is-mid, is-long): its own size held it on two lines in Portuguese and pushed the taught gains out of view */
+const won = rep.filter((l) => /\.hsum-title\.is-won/.test(l) && /font-size/.test(l));
+ok(won.length === 1 && won[0].includes(':not(.is-mid, .is-long)'), 'CN-7 a won title steps down when it is too wide');
 
 process.exit(bad ? 1 : 0);

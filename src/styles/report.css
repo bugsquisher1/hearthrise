@@ -25,7 +25,8 @@
 :root[data-ui="iron"] .rp-place .hsum-title { order: 2; flex: 1 0 100%; font: 700 var(--t-h1)/1.12 var(--f-display); letter-spacing: .02em; color: var(--k-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .rp-place .hsum-title:is(.is-mid, .is-long) { font-size: var(--t-h2); }   /* a name too wide for its column steps down until it is whole (hunt-summary-iron.js fitTitle) */
 :root[data-ui="iron"] .rp-place .hsum-title.is-long { font-size: var(--t-lead); white-space: normal; }   /* "Unmarked Catacombs, Flooded Wing" whole */
-:root[data-ui="iron"] .rp-place .hsum-title.is-won { color: var(--k-gold); font-size: var(--t-h1); animation: rp-won .7s steps(7) both; }
+:root[data-ui="iron"] .rp-place .hsum-title.is-won { color: var(--k-gold); animation: rp-won .7s steps(7) both; }
+:root[data-ui="iron"] .rp-place .hsum-title.is-won:not(.is-mid, .is-long) { font-size: var(--t-h1); }   /* a won title too wide steps down as any other: at full size "Chefe Derrotado: O Roedor" took two lines and the gains a hero is taught to read fell out of view (played 2026-12-30) */
 @keyframes rp-won { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -2px 0 0); } }
 @media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .rp-place .hsum-title.is-won { animation: none; } }
 :root[data-ui="iron"] .rp-place .hsum-reason { order: 3; margin: 0; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }

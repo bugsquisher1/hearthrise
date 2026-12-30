@@ -102,6 +102,7 @@ function claimCard(q, top) {
   return { ...base(q), id: 'quest_claim_' + q.id, claim: true, title: over ? t('quests.over_t') : seen ? say(q, '_t') : t('quests.complete'), text: SC.id === q.id && SC.msg ? SC.msg : over ? t('quests.over') : say(q, seen ? '_in' : '_t'), win: top, near: false, rings: [CLAIM] };
 }
 
+const shutRing = (ctx, top) => (phoneLook(ctx.doc) ? ['.ph-hearth'] : [inWin(top, '[data-hs-close]')]);
 /* the Claim waits under what is open: that is closed first */
 const shutFirst = (q, top, words, rings) => ({ ...claimCard(q, top), claim: false, part: 'shut', text: t(words), rings });
 
@@ -121,7 +122,7 @@ function openCard(ctx, q, top, stand) {
   if (led && led.page) return led;
   if (q.id === 'imbue' && leechHeld(ctx.character)) {
     const inv = top === 'inventory';
-    return !top || inv ? { ...base(q), part: 'wear', win: inv ? top : undefined, near: inv, rings: inv ? WEAR : wayTo(ctx, 'inventory', q.id) } : top === def.win ? { ...base(q), part: 'shut', win: top, near: false, rings: phoneLook(ctx.doc) ? ['.ph-hearth'] : [inWin(top, '[data-hs-close]')] } : null;
+    return !top || inv ? { ...base(q), part: 'wear', win: inv ? top : undefined, near: inv, rings: inv ? WEAR : wayTo(ctx, 'inventory', q.id) } : top === def.win ? { ...base(q), part: 'shut', win: top, near: false, rings: shutRing(ctx, top) } : null;
   }
   const leader = ['returned', 'again'].includes(def.done.fact) ? leaderOf(ctx) : '';
   if (leader) return top && !here ? null : { ...ledCard(q, leader), win: here ? top : undefined };
@@ -129,7 +130,7 @@ function openCard(ctx, q, top, stand) {
   if (top && !here && !(ALSO_IN[q.id] || []).includes(top)) {
     /* ...but a step just paid in its own window leaves that window open: the next step rings its X, so the tutorial never goes quiet */
     const was = def.first && FIRST_STEPS[FIRST_STEPS.indexOf(def) - 1];
-    return was && (was.win === top || (ALSO_IN[was.id] || []).includes(top)) ? { ...base(q), id: 'quest_' + q.id, part: 'shut', text: t('quests.shut'), win: top, near: false, rings: phoneLook(ctx.doc) ? ['.ph-hearth'] : [inWin(top, '[data-hs-close]')] } : null;
+    return was && (was.win === top || (ALSO_IN[was.id] || []).includes(top)) ? { ...base(q), id: 'quest_' + q.id, part: 'shut', text: t('quests.shut'), win: top, near: false, rings: shutRing(ctx, top) } : null;
   }
   /* on today's phone sheets a row's own way was made for them (Character's Talents tab, the Jobs list) */
   if (row && led && !uiIron(ctx.doc) && !(here && (q.id === 'talents' || q.id === 'tower'))) return { ...led, ...base(q, here), id: row.id, part: here ? 'in' : top === coachWindow(led) ? 'way' : undefined };

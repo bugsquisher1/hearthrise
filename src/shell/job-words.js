@@ -218,8 +218,8 @@ export function holderOf(peers, cs, short) {
   const has = peers.filter((o) => o && o !== cs && !outHunting(o)).map((o) => {
     const r = (bagOf(o) || []).find((x) => x.id === short.item);
     return { slot: o.slot, name: nameOf(o) || '', qty: r ? r.qty : 0, item: short.item };
-  }).filter((h) => h.name && h.qty > 0), all = has.reduce((n, h) => n + h.qty, 0);
-  return (all >= short.lack && has.sort((a, b) => b.qty - a.qty || a.slot - b.slot)[0]) || null;
+  }).filter((h) => h.name && h.qty > 0);
+  return has.reduce((n, h) => n + h.qty, 0) >= short.lack ? has.sort((a, b) => b.qty - a.qty || a.slot - b.slot)[0] : null;
 }
 
 /** A workstation at a tier: "Sturdy Forge" (1502-work-benches.sql). Pure. */

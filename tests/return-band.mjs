@@ -66,6 +66,7 @@ async function pure(base = ROOT) {
   is('RB-8 the foot\'s order', foot.indexOf('again.before(goOn)') > 0 && foot.indexOf('again.before(goOn)') < foot.indexOf('again.before(make(gearPress())'), true);
   const { heroesSmall } = await import(pathToFileURL(join(base, 'src/shell/windows/report-stage.js')).href);
   is('RB-6 the heroes stand small', [[900, 'hunt'], [900, 'town'], [768, 'town'], [768, false], [640, false], [940, 'hunt'], [768, 'back'], [900, 'back']].map((x) => heroesSmall(...x)), [true, false, true, false, true, false, true, false]);
+  is('RB-6 a climb\'s floor counts as a line over them (Net Profit was cut in half at 1536x730, played 2026-12-30)', /querySelector\('[^']*\.re-top:not\(\[hidden\], \[data-kind="train"\]\)'\)[^;]*'back'/.test(readFileSync(join(base, 'src/shell/windows/report-stage.js'), 'utf8')), true);
   return fails;
 }
 
@@ -132,6 +133,7 @@ const MUTANTS = [
   ['RB-10 the next ground is said twice', BACK, 'way || (cur.live && outgrownNow(cs)) ?', 'way ?'],
   ['RB-8 the way on pushes Return to Town along', 'src/shell/windows/report-foot.js', 'again.before(goOn)', 'again.after(goOn)'],
   ['RB-6 a hunt has the room of the town', 'src/shell/windows/report-stage.js', 'OPEN_SHORT_PX[under] || SHORT_PX', 'SHORT_PX'],
+  ['RB-6 a climb\'s heroes stand tall on a small laptop', 'src/shell/windows/report-stage.js', ', .re-top:not([hidden], [data-kind="train"])', ''],
   ['RB-4 every Rare of the hunt is counted', BACK, 'p.foundBy === a.slot && p.atMs > a.at', 'p.foundBy === a.slot'],
   ['RB-4 every report has the band', BACK, 'const on = !!ret && !!cur', 'const on = !!cur'],
   ['RB-4 the band is never painted', 'src/shell/windows/report-side.js', "patchBack(q('.rp-back'), ctx, { ret, cur, cards, heroes, first, way });", ''],

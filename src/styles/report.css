@@ -273,6 +273,7 @@
 /* the Tower's own picture at the right, the floor reached near the foot of what shows (its place is report-ends.js viewAt) */
 :root[data-ui="iron"] .re-top[data-kind="climb"] .re-view { position: absolute; right: 0; top: calc(2 * var(--m-ap)); width: calc(172 * var(--m-ap)); height: calc(70 * var(--m-ap)); background: url('../../assets/ui/iron/tower/shaft-tower.webp') 50% 0 / 354px auto no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .re-top[data-kind="climb"] .re-bar { display: none; }
+:root[data-ui="iron"] .is-short > .re-top[data-kind="climb"] { margin-bottom: calc(9 * var(--m-ap)); }   /* a small hero's hair stood on its frame (played at 1536x730) */
 :root[data-ui="iron"] .re-top[data-kind="climb"]::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--k-void) 0 47%, color-mix(in srgb, var(--k-void) 55%, transparent) 54%, transparent 64%); }
 /* the skill beside the hero who raised it, one plate as tall as its figure */
 :root[data-ui="iron"] .rr.is-train { display: grid; grid-template-columns: minmax(0, 1fr) calc(104 * var(--m-ap)); align-items: center; align-content: center; column-gap: calc(8 * var(--m-ap)); }

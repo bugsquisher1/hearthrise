@@ -50,6 +50,16 @@
 .hh-std > .hh-std-art, .hh-std > .hs-glyph { position: relative; }
 .hh-std > .hh-std-art { width: 100%; height: 100%; image-rendering: pixelated; }
 
+/* A TRAINING ITEM'S LIGHT (Tyler 2026-12-30: "so ppl know they're special"; bits.js itemIconHtml draws it, never a surface): a green ring
+   round the weapon that swells and sparks, painted behind the icon's own pixels and scaled with it, so no socket changes size. The sheet
+   is 8 frames across and a row a skill (tools/make-ui-steel-art.mjs trainGlow). Held still, it stands at its brightest. */
+.hh-icon.is-train { background: url('../../assets/ui/train-glow.png') 57.1429% 0 / 800% 400% no-repeat; animation: train-glow 1.6s steps(8) infinite; }
+.hh-icon.is-train.is-ranged { background-position-y: 33.3333%; }
+.hh-icon.is-train.is-magic { background-position-y: 66.6667%; }
+.hh-icon.is-train.is-defense { background-position-y: 100%; }
+@keyframes train-glow { from { background-position-x: 0; } to { background-position-x: 114.2857%; } }
+@media (prefers-reduced-motion: reduce) { .hh-icon.is-train { animation: none; } }
+
 /* ── Gauges: a sunk bar with its number on it ── */
 /* The track is the same well as a bar slot, so an empty stretch still reads as a bar. */
 .hh-gauge { position: relative; display: block; height: 18px; background: var(--bg-0); box-shadow: var(--steel-well); overflow: hidden; }

@@ -37,6 +37,8 @@
 /* the item art's own size mark, a dot in its corner for 12 hours, says nothing about a skill */
 :root[data-ui="iron"] .tr-ico { flex: none; width: 32px; height: 32px; clip-path: polygon(0 0, 100% 0, 100% 82%, 82% 82%, 82% 100%, 0 100%); }
 :root[data-ui="iron"] .tr-ico .hh-icon { display: block; width: 32px; height: 32px; }
+/* the four tabs' pictures name a skill, not an item to use: only the item's own socket is lit */
+:root[data-ui="iron"] .tr-ico .hh-icon { background: none; animation: none; }
 
 /* ── THE TALLY STICK ── */
 :root[data-ui="iron"] .tr-stick { position: relative; margin: 26px 0 24px; }

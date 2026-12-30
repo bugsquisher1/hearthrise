@@ -252,6 +252,9 @@ export const REASONS = Object.freeze({
   'src/shell/windows/report-stage.js': [
     { cond: 'hold', words: "text(el.querySelector('.rr-msg'), st.msg || (hold ? t('details.why_equip'", where: 'Equip on an opened Rare: the line under the presses says "Equip: Available in Town" or the hunt\'s own rule, as Item Details does, and data-off-why and the title say it on a press' },
   ],
+  'src/shell/windows/report-sell.js': [
+    { cond: 'st.pending || !!why', words: "why || gold(p.sell)", where: 'Sell on an opened Rare: the press\'s own second line says "Item Locked" or "Shop Limit Reached" in the price\'s place' },
+  ],
   /* upgrades put on during a hunt (hunt-upgrades.js): the next press waits for the pieces on their way, and says so itself */
   'src/shell/needs-you.js': [
     { cond: 'd.off', words: "pending && st && st.armed && d.go === 'regear' ? st.armed : d.label", where: 'Equip upgrades on the return card while pieces are on their way: the press itself reads "Equipping…" (gear-choice.js)' },

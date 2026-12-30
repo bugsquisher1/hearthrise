@@ -61,6 +61,7 @@ import { tallyOf } from '../../session/tally-sections.js';
 import { dressReport, patchSide, netOf, gemOf, lootKept } from './report-side.js';
 import { findFacts, findOf, pickFind, pickPiece, pickSeals, sideOf } from './report-find.js';
 import { actGear } from './report-gear.js';
+import { actSell, patchSell, twoLines } from './report-sell.js';
 import { cardsOf, deathsOf, findsOf, sessionsOf } from './report-cards.js';
 import { wentFirst } from '../hunt-times.js';
 import { END_WORDS } from './party-iron.js';
@@ -96,7 +97,7 @@ export function stageHtml() {
     + '<div class="rr-ink" hidden><span class="rr-item"></span><div class="rr-name"><span class="rr-kick"></span><b></b><ul class="rr-traits"></ul></div><dl class="rr-stats"></dl></div>'
     + '<div class="rr-presses is-next">' + press('rare-next', t('summary.rp_next')) + '</div>'
     + '<div class="rr-presses">' + press('rare-break', t('summary.rr_break'), 'is-primary rr-break') + press('rare-all', '', 'rr-all-kind') + press('rare-all', '', 'rr-all')
-    + press('rare-wear', '', 'is-primary rr-wear') + press('rare-store', '', 'rr-store') + '</div></div>'
+    + press('rare-wear', '<b></b><small></small>', 'is-primary rr-two rr-wear') + press('rare-sell', '<b></b><small></small>', 'rr-two rr-sell') + press('rare-store', '<b></b><small></small>', 'rr-two rr-store') + '</div></div>'
     + nextHtml() + '<div class="rr-tabs" hidden>' + IK.tabs(IK.tab(t('sheet.equipment'), { act: 'rare-tab', attrs: { 'data-id': 'gear' } }) + IK.tab(t('summary.rp_tab_res'), { act: 'rare-tab', attrs: { 'data-id': 'res' } })) + '</div>'
     + '<div class="rr-row"><ul class="rr-heroes"></ul><canvas class="rr-ledge" width="' + SHEET[0] + '" height="' + LEDGE_H + '" aria-hidden="true"></canvas><div class="rr-facts"></div></div><p class="rr-msg" role="status" aria-live="polite"></p>';
 }
@@ -273,7 +274,7 @@ export function sheetStats(list, room) {
   const kept = new Set(list.filter((s) => s.value > 0).concat(list.filter((s) => !(s.value > 0))).slice(0, room));
   return list.filter((s) => kept.has(s));
 }
-const SHEET_ROWS = 7;   // above the presses
+const SHEET_ROWS = 6;   // above the presses: a seventh ran under them
 function patchInk(ink, ctx, p, fresh, cs) {
   const item = ink.querySelector('.rr-item');
   const find = p.plain ? findFacts(p) : null;   // an ordinary find's own words (./report-find.js)
@@ -403,14 +404,17 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   show('.is-next button', inked && wait.length > 0);
   /* the hunt's rule that holds Equip off, in Item Details' two words, and where it can be done (review 2026-12-23 H78: a sentence lay over the hero's
      name); it is lit only for the hero it is Recommended for, or a Trade-off while it is Recommended for nobody */
-  const hold = can ? huntHold(v.row, p.base, p) : null, why = hold ? [hold.why, hold.town ? t('details.why_town') : ''].filter(Boolean).join(' · ') : '', wear = show('.rr-wear', can, can ? (askStands(st, roleKey(who, p)) ? t('controls.sure') : t('bag.piece_wear_on', { name: nameOf(who) })) : '');
+  const hold = can ? huntHold(v.row, p.base, p) : null, why = hold ? [hold.why, hold.town ? t('details.why_town') : ''].filter(Boolean).join(' · ') : '', wear = show('.rr-wear', can);
+  if (can) twoLines(wear, t(askStands(st, roleKey(who, p)) ? 'controls.sure' : 'controls.equip'), nameOf(who), t('bag.piece_wear_on', { name: nameOf(who) }));
   cls(wear, 'is-primary', can && (leads(v, 'best') || (leads(v, 'side') && ![...verdicts.values()].some((x) => x.key === 'best'))));
   if (hold) prop(wear, 'disabled', true);
   attr(wear, 'title', why || null); attr(wear, 'data-off-why', why || null);
   /* Storage is in town, for a Rare too (1627): the press is off during a hunt and says so, as the Inventory's is */
-  const shut = loose ? storeOffWhy(cs) : '', store = show('.rr-store', loose, t(p && p.stored ? 'controls.withdraw' : 'controls.deposit'));
+  const shut = loose ? storeOffWhy(cs) : '', store = show('.rr-store', loose);
+  twoLines(store, t(p && p.stored ? 'controls.withdraw' : 'controls.deposit'), '');
   if (shut) prop(store, 'disabled', true);
   attr(store, 'title', shut || null); attr(store, 'data-off-why', shut || null);
+  patchSell(el.querySelector('.rr-sell'), st, cs, p, loose);
   patchDetails(root, ctx, { cur, cards, heroes, hero: st.hero });
   patchSide(root, ctx, { cur, cards, heroes, account, kept: haul, told: sums, coming: newest && !end && comingHome(ctx, cur), side: sideOf(st, !!p), newest, first, end, way: on2.next || on2.party, step, town, sc, risk, recruiting: on2.party, st, stacks, found: foundIn(wait, now, rares, st.known), finds, sealed: sealed || busy, folded: st.fold && (!p || !!find), sec });
   /* the message line: the last press's answer, else why the chosen hero's Equip is off */
@@ -547,6 +551,7 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc = 
       () => t(p.stored ? 'bag.store_took_rare' : 'bag.store_put_rare', { item: pieceName(p) }), cs);
     return true;
   }
+  if (action === 'rare-sell') { actSell(st, foot, repaint, ctx, cs); return true; }
   if (action === 'rare-stow') {
     /* the picked find, out of each bag that holds it; the server refuses it during a hunt, and the press is off then */
     const it = st.loot, from = st.stow.slice();

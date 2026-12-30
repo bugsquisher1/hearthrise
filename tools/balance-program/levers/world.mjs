@@ -262,9 +262,9 @@ export const WORLD = [
     perturb: NP('not-in-runs', 'the V1 probe plays it (a patch of this line moves its held step); no matrix run plans a stance'),
     ev: 'MEASURED (v1-climb.mjs, 8 seeds x 12 h a cell, 2026-11-22)' }),
   L('danger.pull', 'spawn', 'global', 'Danger pull growth', {
-    at: [at(DZ, 'pullStep: 0.00175,'), at(DZ, 'pullMax: 8,'), at(DZ, 'stepMax: 4000,')],
-    def: 'about half of each step arrives as more monsters: the pull is the as-built mean x (1 + pullStep)^step, held to a full box (pullMax), each monster carrying the rest; no step past stepMax',
-    range: 'pullStep 0 to powerStep (04 is silent on the split); pullMax a full box (DENSITY_FULL_BOX 8); stepMax keeps every number a safe float',
+    at: [at(DZ, 'pullStep: 0.00175,'), at(DZ, 'pullMax: 8,'), at(DZ, 'stepMax: 4000,'), at(DZ, 'deepMax: 5000,')],
+    def: 'about half of each step arrives as more monsters: the pull is the as-built mean x (1 + pullStep)^step, held to a full box (pullMax), each monster carrying the rest; no step past stepMax for the wage, the prices and the Burning Tower, and no hunt past deepMax (the deepest ground at Depth Limit 500)',
+    range: 'pullStep 0 to powerStep (04 is silent on the split); pullMax a full box (DENSITY_FULL_BOX 8); stepMax and deepMax keep every number a safe float',
     touches: 'how many stand in a pull on the scale, so the kill rate and the coin a pull pays', out: KILL, f: ['C-PULL', 'E10'],
     tests: [['tests/hunt-core/danger.mjs', 'scale: no jump across a size change']], testReads: ['DANGER'],
     perturb: NP('not-in-runs', 'played by the V1 probe only'),

@@ -1154,11 +1154,15 @@ async function heldRule({ fails, open, shot }) {
         if (n === 2) await shot(o.page, 'early-next-cache');
         if (n > 1) {
           /* a slow second click lands on rewards that came up a moment ago; and a press on a row of rewards no longer held asks for nothing */
-          if (n === 3) await press(1);
+          if (n === 3 && !(await wait(o.page, () => window.__soon === true, null, 6000))) fails.push('EI-10 CONTROL the press as the rewards appear was never made');
           await o.page.waitForTimeout(LOOK);
           if (n === 4) { await pressGone(); await o.page.waitForTimeout(300); }
           if (sent(o.s, 'hr_cache_pick').length !== n - 1) fails.push('EI-10 ' + (n === 4 ? 'a press on rewards no longer held' : 'a press as the rewards appear') + ' keeps one');
-          else await o.page.click(W + '.cb-offer >> nth=1');
+          else {
+            /* the page itself presses in the frame the next rewards come up: by the time a slow machine's test sees them, a player could have read them (52702757637) */
+            if (n === 2) await o.page.evaluate((w) => { const was = document.querySelectorAll(w + '.cb-offer')[1]; let away = false; const look = () => { const b = document.querySelectorAll(w + '.cb-offer')[1]; if (!b || b.disabled || b !== was) away = true; if (!away || !b || b.disabled) return requestAnimationFrame(look); b.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })); window.__soon = true; }; requestAnimationFrame(look); }, W);
+            await o.page.click(W + '.cb-offer >> nth=1');
+          }
         }
         else {   // a double-click chooses once: its second half would fall on the next cache's rewards
           const at = await o.page.locator(W + '.cb-offer').nth(1).boundingBox(), x = at.x + at.width / 2, y = at.y + at.height / 2;

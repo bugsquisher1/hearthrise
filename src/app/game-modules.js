@@ -114,7 +114,7 @@ export const GAME_MODULES = Object.freeze([
   'src/hunt-view/scene.js', 'src/hunt-view/shells.js', 'src/hunt-view/sound-cues.js', 'src/hunt-view/spell-marks.js',
   'src/hunt-view/stand-aside.js', 'src/hunt-view/summary-model.js', 'src/hunt-view/summary-recorder.js',
   'src/hunt-view/timeline.js', 'src/hunt-view/tower-look.js', 'src/hunt-view/wardrobe.js', 'src/net/captcha.js',
-  'src/net/hero-readers.js', 'src/render/creature-sprite.js', 'src/render/device-prefs.js',
+  'src/net/hero-readers.js', 'src/render/coach-marks.js', 'src/render/creature-sprite.js', 'src/render/device-prefs.js',
   'src/render/fight-framing.js', 'src/render/format.js', 'src/render/gloss.js', 'src/render/images.js',
   'src/render/iron-kit.js', 'src/render/motion.js', 'src/render/outfit-sprite.js', 'src/render/paint.js',
   'src/render/phone-look.js', 'src/render/player-text.js', 'src/render/reap-marks.js', 'src/render/source-names.js',

@@ -10,11 +10,17 @@ import { IK } from '../render/iron-kit.js';
 import { whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { itemName } from './widgets/bits.js';
+import { openRest } from './open-rest.js';
 import { runIntent } from './intent-words.js';
 import { holderOf } from './job-words.js';
 
-/** The holder of the first of `short` [{ item, lack }] that another hero in town has enough of, or null. `heroes`: the account's, `cs` with them or not. Pure. */
-export function holderAmong(heroes, cs, short) {
+const heroesOf = (ctx) => [ctx.character].concat((ctx.peers && ctx.peers()) || []).filter(Boolean);
+
+/** The holder of the first of `short` [{ item, lack }] that a hero other than `cs` has enough of, in town, or null. A new tab opens one hero alone, and
+    a bag not read holds nothing: with something short the rest are opened, and window `win` is drawn again as each lands (./open-rest.js). */
+export function holderAmong(ctx, cs, short, win) {
+  if (short.some((s) => s.lack > 0)) openRest(ctx, win);
+  const heroes = heroesOf(ctx);
   for (const s of short) { const h = s.lack > 0 ? holderOf(heroes, cs, s) : null; if (h) return h; }
   return null;
 }
@@ -24,8 +30,8 @@ export const heldByHtml = (h, off, cls) => (h ? IK.row(t('summary.rp_held', { na
   + IK.btn(t('work.job_fetch'), { act: 'held-fetch', off, cls: 'is-wide', attrs: { 'data-slot': h.slot, 'data-item': h.item } }) + '</div>' : '');
 
 /** Its press: that hero's own deposit, then `cs`'s record is read, so its counts are the server's new ones. */
-export function fetchHeldBy(ctx, heroes, cs, sc, el, repaint) {
-  const from = heroes.find((o) => String(o.slot) === el.getAttribute('data-slot')), item = el.getAttribute('data-item');
+export function fetchHeldBy(ctx, cs, sc, el, repaint) {
+  const from = heroesOf(ctx).find((o) => String(o.slot) === el.getAttribute('data-slot')), item = el.getAttribute('data-item');
   if (from && item) runIntent(sc, repaint, async () => {
     const r = await moveStorageMany(ctx.account, from, [item], 'deposit');
     if (r && r.ok) await cs.resync();

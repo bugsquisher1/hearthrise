@@ -140,7 +140,7 @@ export const BOSSFIGHT = Object.freeze({
   ask_no_loot: 'Na dziś nie ma już łupów.',
   ask_dies: 'Bohater może zginąć.',
   fr_head: 'Rzadki łup',
-  fr_trait: 'Cecha to premia, której zwykłe przedmioty nie dają. Działa, gdy przedmiot jest założony.',
+  fr_trait: 'Rzadki sprzęt ma specjalną premię, zwaną Cechą. Działa, dopóki przedmiot jest założony.',
   fr_equip: 'Załóż: {name}',
   fr_coming: '{name}: przedmiot zostanie założony w ciągu minuty.',
   vic_fell: 'Pokonany',

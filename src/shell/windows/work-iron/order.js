@@ -32,7 +32,8 @@ import { serverNowOf } from '../../../session/hunt-sections.js';
 import { askAgain, slotsShort, rowOrderOf, rowQuoteOf, pickAmount, pickCount, lotAmount } from '../../../session/job-quotes.js';
 import { startTradeJob, startTradeOrder, endTradeJob } from '../../../session/trade-intents.js';
 import { runIntent, sayOff } from '../../intent-words.js';
-import { shutWords, feeShort, holderOf } from '../../job-words.js';
+import { shutWords, feeShort } from '../../job-words.js';
+import { holderAmong } from '../../held-by.js';
 import { trainsNow } from '../../training-words.js';
 import { stopTraining } from '../../../session/training-intents.js';
 import { withNeed } from '../../gear-gate.js';
@@ -55,7 +56,7 @@ import { skillWord, trainingRefusal } from '../../training-words.js';
 import { showHtml, hideTip } from '../item-tip.js';
 import { tipAttrs } from './tips.js';
 import { gainsHtml } from './who-gains.js';
-import { FIRST_BATCH, mealNow } from '../first-batch.js';
+import { FIRST_BATCH, mealNow } from '../first-batch.js'; import { mealHtml } from '../../step-panels.js';
 import { isMade } from '../../made-better.js';
 
 const PRESETS = Object.freeze([20, 100, 500]);
@@ -415,7 +416,7 @@ export function patchBoard(board, ctx, st, view, r, v) {
   /* goods: the bar alone shows the work day, the Duration row its length ("Uses 9h 59m of the 10h Work Day" said Duration again: town review) */
   const supEl = order.querySelector('.wk-supply'), maker = shortNow ? makerOf(st, r, need) : null, hasLine = !!sup || shortNow || cut, lack = shortNow ? lackOf(st, r, need) : null;
   /* another hero in town holds enough of it for a lot: who, and the press that puts it in Storage, before the press that sends this hero to make more */
-  const holder = lack ? holderOf(ctx.peers ? ctx.peers() : null, cs, { item: lack, lack: Math.max(1, (r.inputs[lack] || 1) - (st.held[lack] || 0)) }) : null;
+  const holder = lack ? holderAmong(ctx, cs, [{ item: lack, lack: Math.max(1, (r.inputs[lack] || 1) - (st.held[lack] || 0)) }], 'skills-trade') : null;
   text(supEl.firstElementChild, shortNow ? t('bench.short_one', { item: itemNameFor(lack || Object.keys(r.inputs || {})[0] || r.face, 2) }) + (holder ? ' ' + t('work.job_held_by', { name: holder.name, qty: whole(holder.qty) }) : '')
     : cut ? t('bench.preset_short', { n: whole(f.made), item: itemNameFor(r.face, f.made) }) : sup ? sup.words : '');
   attr(supEl.firstElementChild, 'title', sup && !shortNow && !cut ? sup.tip : null);
@@ -429,8 +430,8 @@ export function patchBoard(board, ctx, st, view, r, v) {
   /* a Masterwork against what each hero wears now, before it is paid for (who-gains.js); it is made a few at a time, so the presets give their room */
   const isOne = isMade(r.face), fits = order.querySelector('.wk-fits');
   cls(order, 'is-made', isOne);
-  prop(fits, 'hidden', !isOne);
-  markup(fits, isOne ? gainsHtml(heroesOf(ctx), r.face) : '');
+  const gains = isOne ? gainsHtml(heroesOf(ctx), r.face) : mealHtml(ctx.glyphs, cs, r);
+  prop(fits, 'hidden', !gains); markup(fits, gains);
   /* START: on only with the server's order in hand, this hero free, no job running and the purse holding what it takes; a press on it off says why */
   const poor = f.ok && f.gold > 0 && st.gold !== null && f.gold > st.gold;
   const why = v.block || (v.job ? t('work.jobs_one') : '') || (st.list.off && !st.list.loading ? offWords(st.list.why) : '') || (!f.ok && !f.asking ? shutWords(cs, r) || (f.why ? offWords(f.why) : '') : '') || (poor ? feeShort(cs, f.gold) : '') || (slots && slots.sure ? tight : '');

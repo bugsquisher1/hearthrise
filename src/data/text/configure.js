@@ -86,6 +86,16 @@ export const CONFIGURE_TEXT = Object.freeze({
   less: 'Lower Value',
   more: 'Raise Value',
   add: 'Add Condition',
+  /* the two moments an ability is chosen between */
+  way_ready: 'Used as often as possible.',
+  way_windup_say: 'Held back to interrupt heavy attacks.',
+  way_crowd: 'Several Enemies',
+  way_crowd_say: 'Held back until it hits {n} or more.',
+  way_near_say: 'Held back until {n} or more are in range.',
+  way_low: 'Health Is Low',
+  way_low_say: 'Held back until this hero is below {n}% health.',
+  way_ally_low: 'An Ally Is Hurt',
+  way_ally_low_say: 'Held back until an ally is below {n}% health.',
   /* what the conditions come to */
   hit_taken: 'Max Hit Taken',
   at_use: 'Health at Use',

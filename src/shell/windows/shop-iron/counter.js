@@ -23,6 +23,8 @@ import { acrossOf, lessOwned } from '../../equip-across.js';
 import { fullWords, outfitHeroes, outfitPlan, KEEP_GP } from '../../party-outfit.js';
 import { gearPicksOf, savingsOf } from '../../next-buy.js';
 import { upgradeOf } from '../../widgets/upgrade-line.js';
+import { depthsHtml } from '../../step-panels.js';
+import { questsOf } from '../../../session/quest-sections.js';
 import { targetOf, gotoKey } from '../../goto.js';
 import { buyFacts } from '../shop.js';
 import { t } from '../../../render/player-text.js';
@@ -110,6 +112,9 @@ export function restHtml(ctx, st, sc) {
     const marked = markedOf(ctx, st.shop ? st.shop.offers : []), open = marked.filter((o) => o.price <= free), n = open.length;
     html += IK.row(t(n && open.every((o) => onlyTrades(ctx, o)) ? 'stall.trades_for_sale' : 'stall.for_sale'), n ? whole(n) : t(marked.length || next ? 'stall.none_affordable' : 'stall.none')) + choicesHtml(ctx, open);
   }
+  /* on First Steps' own visit: what the stronger gear is for, in place of the gold's split (../../step-panels.js) */
+  const deep = depthsHtml(heroesOf(ctx), questsOf(ctx.character, heroesOf(ctx)));
+  if (deep) return { pan: html + deep, foot };
   /** @type {[string, string, number][]} */
   const parts = [['a', 'upgrades', spent], ['k', 'reserved', kept], ['f', 'available', free]];
   const seg = parts.filter(([k, , v]) => v > 0 || k !== 'a');

@@ -104,15 +104,14 @@ export const RULES = [
      The recommended picks are already chosen, and each one says the Level you get it."). A guide, lesson or coach card, a tooltip and a label:
      every one of them in English, and the cards and tooltips in Portuguese and Polish too. An error or a warning that truly needs the player
      in it is named in ALLOW, with why. */
-  { id: 'second-person', why: 'A guide or coach card, a tooltip or a label never narrates at the player ("your", "you\'re", "you\'ll"). CLAUDE.md §11: onboarding is terse and professional.',
+  { id: 'second-person', why: 'A guide or coach card, a tooltip or a label never narrates at the player ("your", "you\'re", "you\'ll"). Quest cards and the tutorial\'s own cards speak to the player (Tyler 2026-12-30).',
     instead: 'Weapon Skills. Recommended picks are preselected. Each shows its unlock Level.',
     hit: { en: (s, card, id) => !isClause(id, s) && (card || isLabel(s)) && YOU.en.test(s), 'pt-BR': (s, card) => card && YOU['pt-BR'].test(s), 'pl-PL': (s, card) => card && YOU['pl-PL'].test(s) },
     bad: [['en', 'These are your weapon\'s skills. The recommended picks are already chosen, and each one says the Level you get it.', 'talents.guide_auto_1'],
-      ['en', 'Press Save route when you\'re happy with it.', 'talents.guide_route_3'], ['en', 'Brew your own drinks to save gold.', 'hunt-tutorial.js HUNT_TUTORIAL.33.text'],
-      ['en', 'Hunt here until Level {level}, then recruit your party.', 'coach.brook'], ['en', 'Your hero fights by itself.', 'the-path.js THE_PATH.1.line'],
+      ['en', 'Press Save route when you\'re happy with it.', 'talents.guide_route_3'], ['en', 'Your hero fights by itself.', 'the-path.js THE_PATH.1.line'],
       ['en', 'You\'ll get 1 point each Level.', 'glossary.tip_roads'], ['en', 'your target', 'condition-metrics.js METRICS.15.tip'], ['en', 'your target', 'bar.target'], ['en', 'your gear', 'a word table (loc)'], ['en', 'Open your inventory'], ['en', 'Needs you'],
       ['pt-BR', 'Estas são as habilidades da sua arma.', 'talents.guide_auto_1'], ['pl-PL', 'To umiejętności twojej broni.', 'talents.guide_auto_1']],
-    good: [['en', 'your target is Marked', 'condition-metrics.js METRICS.15.say'], ['en', 'yourself', 'a word table (loc)'], ['en', 'Weapon Skills. Recommended picks are preselected. Each shows its unlock Level.'], ['en', 'Open Inventory'],
+    good: [['en', 'your target is Marked', 'condition-metrics.js METRICS.15.say'], ['en', 'Brew your own drinks to save gold.', 'hunt-tutorial.js HUNT_TUTORIAL.33.text'], ['en', 'Your heroes fight on their own.', 'coach.start_cellar'], ['en', 'yourself', 'a word table (loc)'], ['en', 'Weapon Skills. Recommended picks are preselected. Each shows its unlock Level.'], ['en', 'Open Inventory'],
       ['en', 'Rats took over my mill, so now I pay people to hunt. Take a task, do it, and come back for your pay.']] },
   /* play-through fin2 7 (2026-12-22): a step said "Press Talents" beside the button View Talents, and "Press the Mill Cellar" as though a place were a control */
   { id: 'press-a-place', why: 'A step names a control as it is drawn. A hunting ground is selected, not pressed, and Talents is opened by View Talents.',
@@ -167,10 +166,10 @@ function isClause(id, s) { return CLAUSE.test(id) || (id === 'a word table (loc)
 /* second person, in each language's own words */
 const YOU = Object.freeze({ en: any(['you', 'your', 'yours', 'yourself', "you're", 'you’re', "you'll", 'you’ll', "you've", 'you’ve', "you'd"]),
   'pt-BR': any(['você', 'vocês', 'seu', 'sua', 'seus', 'suas', 'contigo']), 'pl-PL': any(['ty', 'twój', 'twoja', 'twoje', 'twoi', 'twojego', 'twojej', 'twoim', 'twoją', 'twoich', 'cię', 'ciebie', 'tobie', 'tobą']) });
-/* a guide, lesson or coach card, or a tooltip, by where it sits: the coach's table, the Talents guide, the hunt tutorial's and the Path's
-   rows and every tip_ row. A Portuguese or Polish data sentence carries its English as its id, so it is a card when its
+/* a guide card or a tooltip, by where it sits: the Talents guide, the Path's rows and every tip_ row. The coach's table and the hunt tutorial's rows are not
+   among them: quest cards and the tutorial address the player directly (Tyler 2026-12-30: "The personal voice, use of 'your heroes' and 'your party' ... are all improvements"). A Portuguese or Polish data sentence carries its English as its id, so it is a card when its
    English is one (cardsOf). */
-const CARD = /^(?:coach\.|talents\.guide_|hunt-tutorial\.js |the-path\.js |[\w-]+\.tip_)/;
+const CARD = /^(?:talents\.guide_|the-path\.js |[\w-]+\.tip_)/;
 const cardsOf = (/** @type {{ lang: string, id: string, text: string }[]} */ words) => new Set(words.filter((w) => w.lang === 'en' && CARD.test(w.id)).map((w) => '"' + w.text.slice(0, 70) + '"'));
 /* a label, heading or button: no full stop, no clause after one, at most seven words */
 function isLabel(s) { const t = s.trim(); return !/[.!?:]['"”)]?$/.test(t) && !/[.!?] /.test(t) && t.split(/\s+/).length <= 7; }
@@ -197,6 +196,7 @@ export const APPROVED = Object.freeze(/** @type {[string, string, string?][]} */
   ['Above Your Level', 'second-person'],   // the owner's own heading on the Hunts window and in the Depth Guide
   ['Why did we die?', 'we-voice'], ['Dlaczego zginęliśmy?', 'we-voice', 'pl-PL'],   // the owner's own name for the button on the Hunt Report (Tyler, 2026-12-24)
   ['Bleed Them Dry', 'pronoun-label'],   // an Ultimate Ability's proper name, the owner's 9 of 10 (Tyler, 2026-12-26 17:29Z): the enemies, not a hero
+  ['Your Orders', 'your-heading'], ['Your First Rare', 'your-heading'],   // First Steps Complete: the orders the player gave and the Rare that waits, the two headings of the design the owner sent to build (Tyler, 2026-12-30 21:27Z)
   ['Your Party Awaits', 'your-heading'],   // the first Hunt Report's heading in the prototype the owner approved for the game (Tyler, 2026-12-22 16:21Z)
 ]));
 const APPROVED_RE = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + APPROVED.map(([a]) => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\p{L}\\p{N}_])', 'gu');

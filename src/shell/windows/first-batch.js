@@ -11,7 +11,7 @@ import { questsOf } from '../../session/quest-sections.js';
 import { pickCount, rowQuoteOf } from '../../session/job-quotes.js';
 
 export const FIRST_BATCH = 20;
-/** The tutorial's meal on a computer: Cooked Shrimp, which a new hero's Action Bar holds. The Roast Rat it made before is on nobody's bar, so nobody ate it (played 2026-12-30). */
+/** The tutorial's meal: Cooked Shrimp, which a new hero's Action Bar holds. The Roast Rat it made before is on nobody's bar, so nobody ate it (played 2026-12-30). */
 export const FIRST_MEAL = 'meal_b0';
 const ASKED = new WeakMap();
 
@@ -20,9 +20,8 @@ export function mealNow(cs) {
   return !!q && q.id === 'meal' && !q.done;
 }
 
-/** The job Work's Cooking opens on: the Gnawler's rat meat (seconds) while that is the step, else the list's first. A try of shrimp is four minutes on today's Work,
-    and the tutorial's last step then waited for the cook (reviewed 2026-12-29, round 10). */
-export const firstPick = (cs, rows) => (mealNow(cs) && rows.find((r) => r.id === 'rat_roast_b0' && r.quote && r.quote.ok)) || rows[0] || null;
+/** The job Work's Cooking opens on: the tutorial's meal while that is the step, on a phone too (its Roast Rat was on nobody's Action Bar), else the list's first. */
+export const firstPick = (cs, rows) => (mealNow(cs) && rows.find((r) => r.id === FIRST_MEAL && r.quote && r.quote.ok)) || rows[0] || null;
 
 /* what a Work quest followed from the Tasks list asks for: its job and how many of it */
 const LED = Object.freeze({ fish: ['fish_b0', 100], cook: ['meal_b0', 100], mine: ['rune_stone_b0', 100], craft: ['cut_stone_b0', 100] });

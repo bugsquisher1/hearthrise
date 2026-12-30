@@ -34,7 +34,9 @@ import { refusalText } from '../intent-words.js';
 import { itemIconHtml, itemName, itemNameFor } from '../widgets/bits.js';
 import { titleBadgeHtml } from './character/title-art.js';
 import { fightOf, heroesOf, titleOfCall } from '../boss-reports.js';
-import { patchRare, pressRare } from './first-rare.js';
+import { firstFind } from '../first-rare-door.js';
+import { titleOf } from '../piece-words.js';
+import { firstRareOf, patchRare, pressRare } from './first-rare.js';
 
 const DROPS_SHOWN = 6, GAP = 6;
 /* one card stands at a time: its title's press on the way, and what the server refused it with */
@@ -113,11 +115,11 @@ export function patchCard(el, ctx, up, gone = 0) {
   if ($('.bc-face > img').getAttribute('src') !== face) attr($('.bc-face > img'), 'src', face);
   text($('h3'), call ? call.Boss : MONSTERS[up.boss].name);
   /* his first Rare in its place (./first-rare.js); beside it the Bones he always leaves are not listed */
-  const rare = patchRare($('.bc-rare'), ctx, up);
-  const drops = dropsOf(up, view ? view.loot : Object.entries((up.run.tally && up.run.tally.loot) || {}).map(([item, count]) => ({ item, count }))).filter((d) => !rare || d[1] !== null);
+  const rare = patchRare($('.bc-rare'), ctx, firstFind(ctx) ? null : up), find = rare ? null : firstRareOf(ctx, up);   // a new account's is a drop like any other here, and has a window of its own once this card is closed (../first-rare-door.js)
+  const drops = dropsOf(up, view ? view.loot : Object.entries((up.run.tally && up.run.tally.loot) || {}).map(([item, count]) => ({ item, count }))).filter((d) => !(rare || find) || d[1] !== null).concat(find ? [[find.base, 1, titleOf(find)]] : []);
   prop($('.bc-drops'), 'hidden', !drops.length);
   const { gear, rest } = gearFirst(drops), build = (d) => element(ctx.doc, '<li><i>' + itemIconHtml(ctx.glyphs, d[0]) + '</i><span></span></li>'), piece = (d) => element(ctx.doc, '<li><i>' + itemIconHtml(ctx.glyphs, d[0]) + '</i><span></span><small></small></li>');
-  rows($('.bc-gear'), gear, { key: (d) => d[0], build: piece, patch: (/** @type {HTMLElement} */ li, [id, n]) => { li.style.setProperty('--bc-n', String(gear.findIndex((d) => d[0] === id))); text(li.querySelector('span'), n > 1 ? whole(n) + ' ' + itemNameFor(id, n) : itemName(id)); text(li.lastElementChild, rowNeed(ctx.character, id)); } });
+  rows($('.bc-gear'), gear, { key: (d) => d[0], build: piece, patch: (/** @type {HTMLElement} */ li, [id, n, name]) => { cls(li, 'is-rare', !!name); li.style.setProperty('--bc-n', String(gear.findIndex((d) => d[0] === id))); text(li.querySelector('span'), name || (n > 1 ? whole(n) + ' ' + itemNameFor(id, n) : itemName(id))); text(li.lastElementChild, rowNeed(ctx.character, id)); } });
   rows($('.bc-rest'), rest, { key: (d) => d[0], build, patch: (li, [id, n]) => { text(li.lastElementChild, n === null ? itemName(id) : whole(n) + ' ' + itemNameFor(id, n)); } });
   prop($('.bc-gear'), 'hidden', !gear.length); prop($('.bc-rest'), 'hidden', !rest.length);
   rows($('dl'), rowsOf(ctx, up), { key: (r) => r[0], build: () => element(ctx.doc, '<div><dt></dt><dd><span></span><b></b></dd></div>'),

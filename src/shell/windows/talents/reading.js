@@ -189,6 +189,14 @@ export function changesOf(a, b) {
 /* hundredths of a percent as a player reads them: 0.35, 4.3, 12.5 */
 const amount = (bp) => { const n = Math.abs(bp) / 100; return dec(n >= 1 ? Math.round(n * 10) / 10 : Math.round(n * 100) / 100) + '%'; };
 export const share = amount;
+/** What Road `r` gives once it is walked to its end alone, with the choices Auto-Allocate makes: its two largest gains, those that always count first,
+    then every cost: [name, amount, tone]. What a hero reads before it follows one (Tyler, 2026-12-30). */
+export function endOf(r) {
+  const picks = Object.fromEntries(['c1', 'c2'].map((k, i) => [r.id + '.' + k, r[k][r.picks[i]].id]));
+  const all = [...totalsOf(cleanBuild({ weapon: r.weapon, steps: { [r.id]: STEPS.length }, picks })).values()].filter((x) => x.bp), good = (x) => goodOf(x.key, x.bp) > 0, always = (x) => { const e = EFFECTS[kindOf(x.key)]; return e.when || (e.as && EFFECTS[e.as].when) ? 1 : 0; };
+  const gains = all.filter(good).sort((a, b) => always(a) - always(b) || Math.abs(b.bp) - Math.abs(a.bp)).slice(0, 2);
+  return gains.concat(all.filter((x) => !good(x))).map((x) => [fxShort(x.key), signed(x.bp), good(x) ? 'gain' : 'loss']);
+}
 export const signed = (bp) => (bp ? (bp < 0 ? MINUS : '+') + amount(bp) : '0%');
 /* an effect's kind as its rows spell it: lowTaken, fx_low_taken */
 const spelled = (key) => key.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase());

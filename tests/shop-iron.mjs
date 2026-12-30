@@ -602,7 +602,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
-  ['SI-19 a mate\'s salts are not offered', 'src/shell/windows/shop-iron/services.js', "heldByHtml(holderAmong(heroesOf(ctx), h, [{ item: r.kit, lack: r.kits - r.held }]), sc.pending, 'sp-acts') || ", ''],
+  ['SI-19 a mate\'s salts are not offered', 'src/shell/windows/shop-iron/services.js', "heldByHtml(holderAmong(ctx, h, [{ item: r.kit, lack: r.kits - r.held }], 'shop'), sc.pending, 'sp-acts') || ", ''],
   ['SI-19 the press does nothing', 'src/shell/windows/shop-iron/services.js', "if (action === 'held-fetch') {", "if (action === 'held-nothing') {"],
   ['SI-18 a Very Rare is called spare', 'src/shell/windows/shop-iron/spare-rares.js', "p.rarity !== 'rare' || p.signature", 'false'],
   ['SI-18 a saved loadout loses its Rare', 'src/shell/windows/shop-iron/spare-rares.js', 'saved.has(p.id) || read', 'read'],

@@ -465,6 +465,14 @@ async function mateGoodsRule(open, shot, fails) {
     await page.waitForTimeout(250);
     const was = await foot(page, 'house');
     await shot(page, 'town-iron-house-mate');
+    /* a new tab opens one hero alone (played 2026-12-30: nothing was offered until the mate had been opened by hand): short, the rest are opened, once; not short, none */
+    const asked = await page.evaluate(async () => {
+      const { holderAmong } = await import('/src/shell/held-by.js'), got = [], ctx = { character: { slot: 0 }, peers: () => [], account: { notOpen: () => [{ slot: 1 }], open: async (n) => { got.push(n); return { ok: false }; } }, refresh() {} };
+      holderAmong(ctx, ctx.character, [{ item: 'oak_plank', lack: 0 }], 'house'); const none = got.length;
+      holderAmong(ctx, ctx.character, [{ item: 'oak_plank', lack: 1 }], 'house'); holderAmong(ctx, ctx.character, [{ item: 'oak_plank', lack: 1 }], 'house');
+      return none + '|' + got.join();
+    });
+    if (asked !== '0|1') fails.push('TI-13 the closed heroes asked for read ' + asked + ', want none with nothing short, then hero 1 once');
     if (!/Held by Berta Oak Plank ×3 Move to Storage/i.test(was)) fails.push('TI-13 with 3 Oak Planks in Berta\'s bag the foot reads ' + JSON.stringify(was));
     else {
       await act(page, 'house', 'held-fetch');
@@ -527,8 +535,9 @@ async function trophyRules(open, shot, fails) {
   if (walls[1] !== walls[2]) fails.push('TI-7 CONTROL: two bare walls differ');
 }
 const MUTANTS = [
+  ['TI-13 a hero not opened yet is never read', 'src/shell/held-by.js', 'if (short.some((s) => s.lack > 0)) openRest(ctx, win);', ''],
   ['TI-13 a mate\'s planks are not offered', 'src/shell/windows/house-iron.js', "if (mate) return heldByHtml(mate, sc.pending, 'ti-acts');", ''],
-  ['TI-13 the press does nothing', 'src/shell/windows/house-iron.js', "if (action === 'held-fetch') { fetchHeldBy(ctx, ctx.peers ? ctx.peers() : [], cs, sc, el, repaint); return true; }", ''],
+  ['TI-13 the press does nothing', 'src/shell/windows/house-iron.js', "if (action === 'held-fetch') { fetchHeldBy(ctx, cs, sc, el, repaint); return true; }", ''],
   ['TI-13 this hero deposits what the mate holds', 'src/shell/held-by.js', "moveStorageMany(ctx.account, from, [item], 'deposit')", "moveStorageMany(ctx.account, cs, [item], 'deposit')"],
   ['TI-12 a mate\'s seeds are not told', 'src/shell/windows/farm-iron.js', 'const mate = r.why || r.held ?', 'const mate = true ?'],
   ['TI-12 this hero deposits what the mate holds', 'src/shell/windows/farm-body.js', "moveStorageMany(ctx.account, from, [item], 'deposit')", "moveStorageMany(ctx.account, cs, [item], 'deposit')"],

@@ -33,6 +33,7 @@ import { blessingsOf, nameOf } from '../../session/item-sections.js';
 import { rows, text, cls, attr, prop, style, markup, element } from '../../render/paint.js';
 import { gold, listWords, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
+import { plain } from '../../render/coach-marks.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { lateImport } from '../../utils/late-import.js';
 import { townStepsOf, townAsk } from '../back-in-town.js';
@@ -263,7 +264,7 @@ export function patchIronTasks(el, ctx) {
     const pays = paysOf(q), def = QUEST_BY_ID[q.id];
     const ready = claimHere(q), waits = ready && inTownOnly(q, ctx.peers());
     const gives = givesWords(q);
-    patchRow(li, { icon: pays.length ? itemIconHtml(ctx.glyphs, pays[0].item) : signHtml(ctx.glyphs, 'navBounty'), title: t('quests.one_' + q.id + '_t'), tip: t('quests.one_' + q.id),
+    patchRow(li, { icon: pays.length ? itemIconHtml(ctx.glyphs, pays[0].item) : signHtml(ctx.glyphs, 'navBounty'), title: t('quests.one_' + q.id + '_t'), tip: plain(t('quests.one_' + q.id)),
       words: ready ? gives + (waits ? '\n' + t('quests.in_town') : '') : t('quests.one_' + q.id + '_g') + '\n' + gives, step: 'quest-' + q.id, pending: sc.pending, verb: waits ? '' : ready ? t(choicesOf(q, ctx.peers()).length ? 'quests.choose' : 'quests.claim') : (h && !def.visit) || !def.leads ? '' : t('tasks.view') });
     cls(li, 'is-claim', ready && !waits);
   } });

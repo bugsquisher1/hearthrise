@@ -140,7 +140,7 @@ export const BOSSFIGHT = Object.freeze({
   ask_no_loot: 'Não há mais espólios hoje.',
   ask_dies: 'Um herói pode morrer.',
   fr_head: 'Item Raro',
-  fr_trait: 'Um Traço é um bônus que o equipamento comum não tem. Ele vale enquanto o item está equipado.',
+  fr_trait: 'Todo equipamento Raro tem um bônus especial, chamado Traço. Ele vale enquanto o item está equipado.',
   fr_equip: 'Equipar em {name}',
   fr_coming: '{name} vai equipar o item em até um minuto.',
   vic_fell: 'Derrotado',

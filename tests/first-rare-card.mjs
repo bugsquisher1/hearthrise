@@ -108,7 +108,7 @@ const MUTANTS = [
   ['FR-C1 the newest one takes its place', RARE, '.some((x) => x.id === TRAIT)).pop()', '.some((x) => x.id === TRAIT)).shift()'],
   ['FR-C1 a Rare on its way leaves the card', RARE, '(!p.escrow || p.escrow === ON_ITS_WAY)', '!p.escrow'],
   ['FR-C2 the press is not drawn', RARE, 'class="hh-tool is-primary" data-bc="rare"', 'class="hw-primary" data-bc="rare"'],
-  ['FR-C2 the Bones stand under it', CARD, '!rare || d[1] !== null', 'true'],
+  ['FR-C2 the Bones stand under it', CARD, '!(rare || find) || d[1] !== null', 'true'],
   ['FR-C3 the press does nothing', CARD, "if (act === 'rare') { pressRare(ctx, up, e); return false; }", ''],
   ['FR-C3 worn, it can be put on again', RARE, "state: p.worn ? 'worn'", "state: p.worn ? 'free'"],
   ['FR-C4 the card closes over it', RARE, "host.toggleAttribute('data-open', step.state === 'free' && !step.why)", "host.toggleAttribute('data-open', false)"],

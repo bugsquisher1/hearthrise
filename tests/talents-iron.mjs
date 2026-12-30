@@ -35,6 +35,8 @@
 //         languages, and it learns that one. Neither stands where the last rank's press did, so pressing on at one place never chooses. And (pure) for
 //         every Road of every weapon type, a press that is gray says why
 //   TI-17 the first question Talents asks shows all three Talent Trees and both presses whole at 1366x641 in three languages (the third party audit, 2026-12-27)
+//   TI-20 a hero that never chose a Talent Tree chooses one: none picked for it, Follow Talent Tree off until one is, and each of the three says in numbers what it gives
+//         and costs once completed, those the engine adds up, with its Ultimate Ability in a line of its own (Tyler, 2026-12-30; no browser: `--pure`)
 //   TI-18 The Hearth opens at its top at 1366x641 in three languages, Armor Expertise in view, and under Level 20 Favored Enemy's Level lies on nothing (the 50-party audit, 98)
 //   TI-15 on half a screen (955x936, the 50-party audit, 2026-12-26) the picked Talent, its press and both tabs of the side are whole in three languages, and
 //         the map slides to the Talent picked
@@ -426,8 +428,9 @@ async function checks(overrides, shots, opts) {
         const reset = JSON.stringify(sent(s, 'hr_talent_reset').map((c) => [c.body.p_slot, c.body.p_price]));
         if (reset !== '[[0,' + PRICE + ']]') fails.push('TI-4 Confirm Reset sent ' + reset);
         const again = await said(page, '.itl-pop');
-        if (!/Follow a Talent Tree/i.test(again) || !(await page.$(W + act('tl-auto-on')))) fails.push('TI-4 a reset turned Auto-Allocate off and asked for no Talent Tree: ' + again);
+        if (!/Bonuses of a Completed Tree/i.test(again) || !(await page.$(W + act('tl-auto-on') + '[disabled]'))) fails.push('TI-4 a reset turned Auto-Allocate off and asked for no Talent Tree, or picked one: ' + again);
         await shot(page, 'after-reset');
+        await press(page, act('tl-follow', '[data-road="' + SECOND + '"]'));
         await press(page, act('tl-auto-on'), 900);
         if (sent(s, 'hr_talent_auto_set').length !== 2) fails.push('TI-4 Follow after a reset sent ' + auto());
         s.env.talents = { ...s.env.talents, weapons: AT64.weapons, hearth: AT64.hearth };   // points to give back once more
@@ -835,6 +838,24 @@ async function pure(base = ROOT) {
       if (next && ['c1', 'c2'].includes(STEPS[n]) && pointsAt(L).road > n && two.length !== r[STEPS[n]].length) fails.push(what + ': ' + two.length + ' of the ' + r[STEPS[n]].length + ' Talents can be learned');
     }
   }
+  /* TI-20 */
+  const { endOf } = await imp('src/shell/windows/talents/reading.js'), asked = (weapon, sc) => popOf(viewOf({ slot: 0, status: 'ready', read: (k) => (k === 'talents' ? { ...talentsAt(6, weapon), asks: true } : undefined) }, { view: weapon, weapon }), { pop: 'auto', ...sc }, Date.now());
+  for (const w of new Set(ROADS.map((r) => r.weapon))) {
+    if (!FIRST_ROAD[w]) continue;
+    const box = asked(w, {}), cards = box.parts.flatMap((p) => p.rows || []), go = box.acts.find((b) => b.act === 'tl-auto-on');
+    if (cards.length !== 3 || cards.some((c) => c.on) || !go.off) fails.push('TI-20 ' + w + ': the first choice of a Talent Tree is made for the hero: ' + JSON.stringify([cards.map((c) => c.on), go]));
+    if (new Set(cards.map((c) => JSON.stringify(c.nums))).size !== 3) fails.push('TI-20 ' + w + ': two Talent Trees read the same');
+    for (const c of cards) {
+      const up = c.nums.filter((x) => x[2] === 'gain'), what = 'TI-20 ' + c.name + ': ';
+      if (!up.length || up.length > 2) fails.push(what + up.length + ' gains');
+      if (c.nums.some(([k, v]) => !k || !/^[+\u2212][\d.,]+%$/.test(v))) fails.push(what + JSON.stringify(c.nums));
+      if (!c.ult.name || !c.ult.text || !/^[A-Z].*\.$/.test(c.ult.text)) fails.push(what + 'its Ultimate Ability says ' + JSON.stringify(c.ult));
+    }
+    const picked = asked(w, { follow: cards[1].attrs['data-road'] });
+    if (picked.acts.find((b) => b.act === 'tl-auto-on').off || picked.title !== box.title) fails.push('TI-20 ' + w + ': a picked Talent Tree can\'t be followed, or the panel changes its name: ' + picked.title);
+  }
+  const gate = endOf(ROADS.find((r) => r.id === 'gatehouse')).map(([, v, tone]) => v + ' ' + tone).join();
+  if (gate !== '\u221219% gain,+10% gain,\u22125% loss') fails.push('TI-20 Gatehouse completed reads ' + gate);
   const last = TALENT_RESET.perDay - 1, at = [];
   for (const L of [40, 41, 57, 64, 100, 150]) for (const n of [0, 1, 2, 3, last]) at.push([L, n, resetPrice(L, n), null, n + 1]);
   at.push([64, 0, 0, 'first', 0], [64, 2, 0, 'premium', 2]);
@@ -870,6 +891,8 @@ const MUTANTS = [
   ['TI-19 a tree waits on the sheet with no picture', 'src/shell/windows/talents/iron-art.js', "(EMBLEMS.includes(id) && emblem(doc, id)) || abilityIcon(STAND_IN[id] || id)", "(EMBLEMS.includes(id) ? emblem(doc, id) : abilityIcon(id))"],
   ['TI-18 The Hearth opens at its first rank', 'src/shell/windows/talents/iron.js', 'view.scrollTop = opens ? 0 : place', 'view.scrollTop = place'],
   ['TI-18 the Level is a sentence that wraps', 'src/shell/windows/talents/iron-map.js', "t('roads.level', { level: ROAD_RULES.favoredLevel })", "t('roads.unlocks_at', { level: ROAD_RULES.favoredLevel }) + ' ' + t('roads.unlocks_at', { level: ROAD_RULES.favoredLevel })"],
+  ['TI-20 the first Talent Tree is picked for the hero', DIR + 'pops.js', 'b.follow || mainRoad(b); };', "b.follow || mainRoad(b) || roadsOf(v.tl.hand)[0].id; };"],
+  ['TI-20 a Talent Tree\'s cost is left out', DIR + 'reading.js', 'gains.concat(all.filter((x) => !good(x)))', 'gains'],
   ['TI-17 the Talent Trees stand one under the other', 'src/shell/windows/talents/pops.js', "across: true, rows: list })", "rows: list })"],
   ['TI-15 the side gets what the map leaves', 'src/styles/iron-talents.css', 'minmax(0, 700px) minmax(240px, 1fr)', '700px minmax(0, 1fr)'],
   ['TI-15 the map stays where it was', 'src/shell/windows/talents/iron.js', 'if (sc.shown !== at && slim && (place || top)) view.scrollLeft', 'if (false) view.scrollLeft'],

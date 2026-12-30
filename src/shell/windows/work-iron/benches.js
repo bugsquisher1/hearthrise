@@ -102,7 +102,7 @@ function askTierHtml(ctx, st, ask, next) {
   const table = goods.length ? goodsHtml(goods) : '', i = table.indexOf('</tr>') + 5;
   return (goods.length ? '<table class="wk-goods">' + table.slice(0, i) + goldRow + table.slice(i) + '</table>' : '') + today
     /* a mate in town has enough of a material: who, and the press that puts it in Storage */
-    + (next.open ? heldByHtml(holderAmong(ctx.peers ? ctx.peers() : [], cs, goods.map((g) => ({ item: g.id, lack: g.missing }))), st.sc.pending, 'wk-held') : '')
+    + (next.open ? heldByHtml(holderAmong(ctx, cs, goods.map((g) => ({ item: g.id, lack: g.missing })), 'skills-trade'), st.sc.pending, 'wk-held') : '')
     + askHtml({ q: t(goods.length ? 'bench.tier_ask_goods' : 'bench.tier_ask', { name, gold: gold(next.price) }), yes: t('bench.tier_buy', { gold: gold(next.price) }), off: whyOff(cs, ask.trade, next, goods) });
 }
 
@@ -138,7 +138,7 @@ export function actTiers(ctx, st, view, action, el, repaint) {
     repaint();
     return true;
   }
-  if (action === 'held-fetch') { fetchHeldBy(ctx, ctx.peers ? ctx.peers() : [], st.cs, sc, el, repaint); return true; }
+  if (action === 'held-fetch') { fetchHeldBy(ctx, st.cs, sc, el, repaint); return true; }
   if (action === 'confirm-no' && view.ask && view.ask.kind === 'tier') { view.ask = null; repaint(); return true; }
   if (action === 'confirm-yes' && view.ask && view.ask.kind === 'tier') {
     const a = view.ask, next = (benchOf(st, a.trade) || {}).next;   // the question's materials are drawn from it

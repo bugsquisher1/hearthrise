@@ -42,6 +42,7 @@ import { inMiddle, offBtn, pagedCard, stepFoot, turnPage } from './coach-pages.j
 import { phoneCard } from './phone-steps.js';
 import { startTutorial } from './coach-start.js';
 import { actQuest, lessonsPut, questCoach, questFootHtml } from './quest-door.js';
+import { marked, plain } from '../render/coach-marks.js';
 import { replayCard, replayPress } from './coach-replay.js';
 import { noteLesson, tripLesson } from './coach-trips.js';
 import { restsNow, readMs, firstHourOf, firstTownOf, pastRested, visitOf, quietKey, quietOn, pacedBehind } from './coach-rest.js';
@@ -306,7 +307,7 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
   const open = !!also && ALSO_OPEN.get(cs) === card.id;
   return head + '<button type="button" class="hs-coach-min" data-hs-act="coach-min" aria-expanded="true" aria-label="'
     /* the switch off keeps the open card's cross (play-through 2026-12-22); ?ui=iron hides it (iron play-test P2-7: Got It and the dash, iron.css) */
-    + esc(t('coach.minimize_card', { title: card.title })) + '" title="' + esc(t('coach.minimize')) + '"></button>' + close + '<b class="hs-coach-title">' + esc(keepLastWords(card.title)) + '</b> <span class="hs-coach-text"' + (line ? ' title="' + esc(card.text) + '"' : '') + '>' + esc(card.text) + '</span>'
+    + esc(t('coach.minimize_card', { title: card.title })) + '" title="' + esc(t('coach.minimize')) + '"></button>' + close + '<b class="hs-coach-title">' + esc(keepLastWords(card.title)) + '</b> <span class="hs-coach-text"' + (line ? ' title="' + esc(plain(card.text)) + '"' : '') + '>' + marked(card.text) + '</span>'
     + (line ? ' <button type="button" class="hs-coach-more" data-hs-act="coach-more" aria-expanded="false" hidden>' + esc(t('coach.more')) + '</button>' : '')
     + (also ? ' <button type="button" class="hs-coach-more" data-hs-act="coach-more" aria-expanded="' + open + '">' + esc(t(open ? 'coach.less' : 'coach.more')) + '</button><span class="hs-coach-also"' + (open ? '' : ' hidden') + '>'
       + also.map((g) => '<span class="hs-coach-goal">' + esc(g) + '</span>').join('') + '</span>' : '')
@@ -382,10 +383,9 @@ function sameCardWords(have, html) {
   if (tab && tabNow && tab.data !== tabNow.data) tab.data = tabNow.data;
   const named = have.querySelectorAll('[aria-label]'), namedNow = p.querySelectorAll('[aria-label]');
   if (named.length === namedNow.length) namedNow.forEach((n, i) => { const v = n.getAttribute('aria-label'); if (named[i].getAttribute('aria-label') !== v) named[i].setAttribute('aria-label', v); });
-  const was = have.querySelector(':scope > .hs-coach-text');
-  if (!was) return;   // folded to its title: no words to follow
+  const was = have.querySelector(':scope > .hs-coach-text'); if (!was) return;   // folded to its title: no words to follow
   const now = p.querySelector(':scope > .hs-coach-text');
-  if (now && was.textContent !== now.textContent) was.textContent = now.textContent;
+  if (now && was.textContent !== now.textContent) was.innerHTML = now.innerHTML;
   /* the goals behind More follow the same numbers, open or shut */
   const said = have.querySelectorAll(':scope > .hs-coach-also > .hs-coach-goal'), goals = tpl.content.querySelectorAll('.hs-pointer > .hs-coach-also > .hs-coach-goal');
   if (said.length === goals.length) goals.forEach((g, i) => { if (said[i].textContent !== g.textContent) said[i].textContent = g.textContent; });

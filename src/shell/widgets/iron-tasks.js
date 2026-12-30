@@ -81,6 +81,9 @@ export function paidTodayOf(tally, now) {
   return tally.recent.filter((r) => paidAt(r) >= from).sort((a, b) => paidAt(b) - paidAt(a));
 }
 
+/** Do the hunting tasks lead the list: in a hunt, with one held? Pure. */
+export const tasksFirst = (hunt, tally) => !!hunt && tally.held.length > 0;
+
 /** Which of the day's payments `paid` (paidTodayOf) the limit does not count, or null: a hero's first task is paid on top of it, the first
     time (1420-tally-lesson-free.sql), so "Claimed" stood over "0 / 3" (hunting review 2026-12-22, H23). Pure. */
 export function bonusOf(tally, paid) {
@@ -278,6 +281,10 @@ export function patchIronTasks(el, ctx) {
       words: [gold(r.gold), (r.qty > 1 ? r.qty + ' ' + itemNameFor(r.item, r.qty) : itemName(r.item)), r.cache ? itemName(r.cache) : ''].filter(Boolean).join(', ') });
     cls(li, 'is-fresh', view.fresh.has(r.claim));
   } });
+
+  /* in a hunt what it counts for comes first, over the quests of the town (played 2026-12-30: the Rat King's count was under the fold) */
+  const first = groups('held'), list = first.parentElement, over = tasksFirst(h, tally);
+  if (over !== (list.firstElementChild === first)) list[over ? 'prepend' : 'append'](first);
 
   const todo = h ? [] : suggestionsOf(ctx, cs, sc);
   prop(groups('do'), 'hidden', !todo.length);

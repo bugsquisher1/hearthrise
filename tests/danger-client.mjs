@@ -188,7 +188,7 @@ check('DC-18', DEPTH_LIMIT.start === 25 && DEPTH_LIMIT.max === 500 && limitStep(
 check('DC-18', [['180', 180], [' 42 ', 42], ['500', 500], ['501', 500], ['9999', 500], ['3', 20], ['', null], ['4x', null], ['-30', null], ['2.5', null]].every(([v, want]) => limitTyped(v) === want), 'a typed number is the nearest Depth Limit there is, and no number is none');
 
 // DC-11 (Tyler's label rule, 11-14, re-said 11-22): the pick's lines are short labels, never sentences or colon-joined clauses
-const pickLines = ['stance_next', 'stance_leader', 'stance_reading', 'depth_new'].map((k) => HUNTS_TEXT[k]);
+const pickLines = ['stance_leader', 'stance_reading', 'depth_new'].map((k) => HUNTS_TEXT[k]);
 check('DC-11', pickLines.every((s) => typeof s === 'string' && !/[.!?]\s|[.;:—–]$|:\s[a-z]/.test(s)), 'the pick\'s lines read ' + JSON.stringify(pickLines));
 
 // DC-13 (QA pass 6): a hunt under way on another limit than the plan's: the plates and the note say both, the depth is the hunt's now

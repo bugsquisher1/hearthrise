@@ -132,7 +132,6 @@ export const HUNTS = {
   go_on_now: 'Aktywny',
   risk_next: 'Dotyczy następnego polowania.',
   go_puts_on: 'Przed wejściem zostanie założony zestaw: {setup}',
-  stance_next: 'Działa od następnego polowania',
   stance_leader: 'Limit Głębi ustawia przywódca drużyny',
   stance_reading: 'Wczytywanie Limitu Głębi…',
   depth_now: 'Teraz Głębia {depth} z {of}',

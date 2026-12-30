@@ -127,7 +127,6 @@ export const HUNTS = {
   go_on_now: 'Ativa',
   risk_next: 'Vale para a próxima caçada.',
   go_puts_on: 'Ao entrar, equipa {setup} primeiro',
-  stance_next: 'Vale a partir da próxima caçada',
   stance_leader: 'Limite de Profundidade definido pelo líder do grupo',
   stance_reading: 'Carregando o Limite de Profundidade…',
   depth_now: 'Agora na Profundidade {depth} de {of}',

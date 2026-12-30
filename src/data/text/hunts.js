@@ -210,7 +210,6 @@ export const HUNTS_TEXT = Object.freeze({
   /* THE DANGER SCALE ON A GROUND'S PAGE (src/shell/windows/company-pane.js, 1056-danger-scale.sql). {depth} of {of}: the depth bar's notch. */
   /* the ground held at its top Depth (company-pane.js, critics 2026-12-13 C1-F11): the engine climbs no step past it, so Bold goes no deeper */
   /* the open hunt after a death (12-targets 2.4): it plays one Risk safer to its end, the plan keeps the pick */
-  stance_next: 'Applies from next hunt',
   stance_leader: 'Depth Limit set by party leader',
   /* the pick is off until the server's `danger` section has come (say-why SW-2) */
   stance_reading: 'Loading Depth Limit…',

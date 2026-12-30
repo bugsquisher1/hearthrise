@@ -87,6 +87,9 @@ export const DANGER = Object.freeze({
   respawnMs: 15000,
   /* no step past this: (1.0035)^4000 is about 1.2 million, every number stays a safe float */
   stepMax: 4000,
+  /* ...and where a hunt itself may stand: the deepest ground's top plus every step to the last Depth Limit (Tyler 2026-12-30: 500). The wage, the prices and
+     the Burning Tower keep stepMax */
+  deepMax: 5000,
   readyPm: 800,
   startMargin: 20,
   woundsMs: 60000,
@@ -457,7 +460,7 @@ export const SAFE_DEPTH = 25;
    MEASURED (19 real parties, ten-hour nights, against themselves on Steady at 20, 2026-12-29): limit 25, no deaths, XP +16%; no limit at one rate, a death in
    17 nights of 19, XP +57%; with a step past 35 a third slower and a death lowering the limit, XP +40% and a third fewer deaths. */
 export const DEEP = Object.freeze({ stepsPerDepth: 8, start: SAFE_DEPTH, coinFrom: 22, findPm: 1250,
-  rows: Object.freeze([Object.freeze({ to: 35, payStepXp: 0.007 }), Object.freeze({ to: 100, payStepXp: 0.0045 })]) });
+  rows: Object.freeze([Object.freeze({ to: 35, payStepXp: 0.007 }), Object.freeze({ to: 500, payStepXp: 0.0045 })]) });
 /** The Depth Limits a player may set: DEPTHS (none past the ground's own) to the last row's. */
 export const DEPTH_LIMIT = Object.freeze({ min: DEPTHS, max: DEEP.rows[DEEP.rows.length - 1].to, start: DEEP.start });
 export const depthLimitOk = (n) => Number.isInteger(n) && n >= DEPTH_LIMIT.min && n <= DEPTH_LIMIT.max;

@@ -30,7 +30,7 @@ import { dangerOf, onScale, depthOf, depthNow, limitWord } from '../../session/d
 import { setDepthLimit } from '../../session/danger-intents.js';
 import { partyOutOf } from '../../session/party-home.js';
 import { lootRoomOf } from '../../session/item-sections.js';
-import { LIMIT_PLATES, limitHtml, limitNow, limitStep, patchLimit, platesHtml, wantOf } from './depth-limit.js';
+import { LIMIT_PLATES, limitHtml, limitNow, limitStep, limitTyped, patchLimit, platesHtml, wantOf } from './depth-limit.js';
 import { asksFirst } from '../armed-ask.js';
 import { lateImport } from '../../utils/late-import.js';
 import { planAskOf } from '../go-ask.js';
@@ -111,7 +111,7 @@ export function patchPlan(det, ctx, o) {
 }
 
 /** Every press this pane draws on a ground's page: the window routes each of them to actPlan. */
-export const PLAN_ACTS = Object.freeze(['go-as', 'plan-here', 'limit']);
+export const PLAN_ACTS = Object.freeze(['go-as', 'plan-here', 'limit', 'limit-typed']);
 
 /* A PRESS WHILE A DEPTH LIMIT IS BEING SAVED IS KEPT (review 2026-12-23 H71: a limit, then Start Hunt within a third of a second, and the Start was lost
    without a word): the last one pressed is saved after it, and the page's Enter, `sc.saving.enter` its ground, goes once it is. A save refused sends neither. */
@@ -153,6 +153,12 @@ export function actPlan(ctx, sc, repaint, action, el, enter) {
   }
   if (action === 'limit') {
     const d = dangerOf(cs), set = Number(el.getAttribute('data-to')), to = !d ? null : LIMIT_PLATES.includes(set) ? set : limitStep(sc, d, Number(el.getAttribute('data-by')));
+    if (to !== null && to !== wantOf(d, sc.saving)) saveLimit(ctx, sc, repaint, enter, to);
+    return true;
+  }
+  if (action === 'limit-typed') {
+    const d = dangerOf(cs), to = d ? limitTyped(el.value) : null;
+    if (d) el.value = String(to === null ? wantOf(d, sc.saving) : to);
     if (to !== null && to !== wantOf(d, sc.saving)) saveLimit(ctx, sc, repaint, enter, to);
     return true;
   }

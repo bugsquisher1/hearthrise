@@ -320,7 +320,8 @@
 :root[data-ui="iron"] .is-iron .hw-limit > [hidden], :root[data-ui="iron"] .is-iron.is-fight .hw-limit > p { display: none; }
 :root[data-ui="iron"] .is-iron .hw-limit b { font-weight: 700; color: var(--k-ink); }
 :root[data-ui="iron"] .is-iron .hw-limit .hh-step { background: none; box-shadow: none; }
-:root[data-ui="iron"] .is-iron .hw-limit .hh-step-val { min-width: calc(10 * var(--m-ap)); font-size: var(--t-small); }
+:root[data-ui="iron"] .is-iron .hw-limit .hh-step-val { box-sizing: border-box; width: calc(13 * var(--m-ap)); height: calc(9 * var(--m-ap)); margin: 0 calc(1 * var(--m-ap)); padding: 0; border: 1px solid var(--k-bronze-dd); border-radius: 0; outline: 0; background: var(--k-void); box-shadow: none; font: 700 var(--t-small)/1 var(--f-ui); color: var(--k-ink); text-align: center; cursor: text; }
+:root[data-ui="iron"] .is-iron .hw-limit .hh-step-val:is(:hover, :focus):not(:disabled) { border-color: var(--k-btn-sel); }
 :root[data-ui="iron"] .is-iron .hw-limit .hh-seg { min-width: 0; min-height: 0; width: calc(9 * var(--m-ap)); height: calc(9 * var(--m-ap)); margin: 0; padding: 0; border: 1px solid var(--k-bronze-dd); border-image: none; background: var(--k-mk-hide-1); box-shadow: none; font: 700 var(--t-small)/1 var(--f-ui); color: var(--k-btn); cursor: pointer; }
 :root[data-ui="iron"] .is-iron .hw-limit .hh-seg:not(:disabled):is(:hover, :focus-visible) { color: var(--k-btn-hover); border-color: var(--k-btn-sel); }
 :root[data-ui="iron"] .is-iron .hw-limit .hh-seg:disabled { opacity: .4; cursor: default; }

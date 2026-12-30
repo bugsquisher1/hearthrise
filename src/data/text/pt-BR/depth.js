@@ -70,6 +70,7 @@ export const DEPTH = Object.freeze({
   limit: 'Limite de Profundidade',
   limit_tip: 'A maior Profundidade que o grupo pode alcançar (heróis só podem morrer além da Profundidade {safe}). Se um herói morrer, o limite da caçada fica {drop} abaixo da Profundidade em que ele morreu.',
   higher_risk: 'Maior Risco',
+  limit_range: 'Limite de Profundidade: {min}–{max}',
   limit_less: 'Diminuir Limite de Profundidade',
   limit_more: 'Aumentar Limite de Profundidade',
   limit_now: 'Limite de Profundidade {n} nesta caçada',

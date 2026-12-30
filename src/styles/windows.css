@@ -669,7 +669,8 @@
 .hw-limit { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 18px; font-size: var(--t-micro); color: var(--ink-2); }
 .hw-limit[hidden], .hw-limit > [hidden] { display: none; }
 .hw-limit > * { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
-.hw-limit b { color: var(--ink); font-weight: 700; }
+.hw-limit b, .hw-limit input { color: var(--ink); font-weight: 700; }
+.hw-limit input { width: 40px; box-sizing: border-box; padding: 0; border: 0; background: none; font-family: inherit; font-size: inherit; }
 .hw-hd-foot .hw-limit .hh-seg { min-height: 26px; }
 .hw-hunt-pack { margin: 8px 0 0; font-size: var(--t-micro); color: var(--ink-2); }
 .hw-hunt-pack:empty { display: none; }
@@ -1174,6 +1175,7 @@
   /* Bold's Depth Limit takes a thumb's 40 px in the gap over its row and the words under it: a taller row pushed the hall's press under Enter (PH-32) */
   .hw-hd-foot .hw-limit .hh-seg { position: relative; min-width: 40px; }
   .hw-hd-foot .hw-limit .hh-seg::before { content: ''; position: absolute; inset: -3px 0 -13px; }
+  .hw-hd-foot .hw-limit input { position: relative; height: 42px; margin: -3px 0 -13px; padding: 0 0 10px; font-size: 16px; }   /* 16 px: an iPhone zooms the page in on a smaller field */
   .hs-win .hw-tab { min-height: 40px; }
   /* a job's Amount stays narrow, so its row's words keep their lines and the first Start stays in the sheet (phone-touch PH-42) */
   .hs-win .hw-work-row > .hw-job-amt { margin-right: 4px; }

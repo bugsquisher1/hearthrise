@@ -142,7 +142,7 @@ const ARMS = {
     refused('cut off', code.slice(0, -3), 'code_bad');
     refused('an unknown ground', seal(pay.replace('g=' + GROUND, 'g=no_such_ground')), 'unknown_ground');
     refused('a staged or training ground', seal(pay.replace('g=' + GROUND, 'g=training_yard_melee')), 'unknown_ground');
-    for (const n of ['19', '101', '3x', '-35']) refused('a Depth Limit of ' + n, seal(pay.replace('d=35', 'd=' + n)), 'unknown_limit');
+    for (const n of ['19', '501', '3x', '-35']) refused('a Depth Limit of ' + n, seal(pay.replace('d=35', 'd=' + n)), 'unknown_limit');
     /* a code from before the one Depth rule names a Risk: the rest of it is still read */
     { const r = C.decodePlanCode(seal(pay.replace('d=35', 'r=bold'))); if (!r.ok || r.plan.limit !== null || r.plan.ground !== GROUND) p.push('an older code that names a Risk reads ' + JSON.stringify(r).slice(0, 160)); }
     /* the build: a good one of each shape reads, and each fault beside it does not */

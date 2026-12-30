@@ -51,6 +51,7 @@ export const TOWN_TEXT = Object.freeze({
     limit: 'Depth Limit',
     limit_tip: 'The deepest Depth your party can reach. Heroes can die only past Depth {safe}. When a hero dies, the hunt\'s Depth Limit drops to {drop} below that Depth.',
     higher_risk: 'Higher Death Risk',
+    limit_range: 'Depth Limit: {min}–{max}',
     limit_less: 'Lower Depth Limit',
     limit_more: 'Raise Depth Limit',
     limit_now: 'Depth Limit {n} this hunt',

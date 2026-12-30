@@ -46,7 +46,7 @@ export function depthPage(k, L, R, o) { (o.id === 'risk' ? riskPage : aboutPage)
 function aboutPage(k, L, R, o) {
   const { hunt, limit, f } = o.at, ground = huntName(hunt), three = [1, 10, DEPTHS], lines = linesOf('steady');
   const para = (words) => k.el('p', 'bk-para', words), cells = (tag, list) => k.el('tr', '', ...list.map((c, i) => (Array.isArray(c) ? k.el(tag, c[1], c[0]) : k.el(i ? tag : 'th', '', c))));
-  L.append(...k.title(depthName('depth'), ground, f && f.live && f.last ? t('depth.at_of', { n: f.last, of: f.of }) : ''), para(t('depth.about', { n: SAFE_DEPTH })));
+  L.append(...k.title(depthName('depth'), ground, f && f.live && f.last ? t('depth.at_of', { n: f.last, of: f.limit }) : ''), para(t('depth.about', { n: SAFE_DEPTH })));
   if (f) {
     const high = Math.floor(L.clientHeight * SCENE), fit = sceneFit(o.w, high), cv = k.el('canvas', 'bk-depth');
     if (high > 100 && SCENE_SIZES[fit.size].w * fit.px <= o.w + CUT) {
@@ -64,7 +64,7 @@ function aboutPage(k, L, R, o) {
   R.append(k.head(t('depth.advancing'), more()), para(t('depth.advancing_1')), line('depth.advances_above', lines.advance),
     k.head(t('depth.retreating')), para(t('depth.retreating_1', { n: CLIMB.coolPulls })), line('depth.retreats_below', lines.retreat),
     k.head(t('depth.returning')), para(t('depth.returning_1')));
-  if (f && f.start) R.append(k.row(t('depth.start'), ofDepths(f.start, f.of)));
+  if (f && f.start) R.append(k.row(t('depth.start'), ofDepths(f.start, f.limit)));
   R.append(k.head(t('depth.resulting'), ground), k.el('table', 'bk-table is-depths', k.el('thead', '', cells('th', ['depth.from', 'depth.to_retreat', 'depth.to_death', 'depth.to_next'].map((w) => t(w)))),
     k.el('tbody', '', ...landingRows(limit || SAFE_DEPTH).map((d) => { const to = landing(hunt, d); return cells('td', [[t('depth.at', { n: d }), ''], [span(/** @type {[number, number]} */ (to.back)), ''], deadly(d) ? [span(/** @type {[number, number]} */ (to.dead)), 'is-foe'] : ['–', ''], [String(to.next), '']]); }))));
 }

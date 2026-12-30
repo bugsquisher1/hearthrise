@@ -40,7 +40,7 @@ import { wage, wageStep } from '../data/wage.js';
 import { TIME_BLOCKS } from '../data/time-blocks.js';
 import { BLESSING } from '../data/blessings.js';
 import { TALENT_RESET } from '../data/talent-reset.js';
-import { DANGER_GROUNDS, DEEP, DEPTHS, DEPTH_LIMIT, PAY, payRefOf } from '../data/danger.js';
+import { DANGER, DANGER_GROUNDS, DEEP, DEPTHS, DEPTH_LIMIT, PAY, payRefOf } from '../data/danger.js';
 
 /* THE CURVE (wageStep, wage) lives beside its levers in src/data/wage.js since lane/econ-levers (2026-11-22), so a data row priced in
    hours of wage (the store's basics, src/data/supply-basics.js) reads the same one function; this module re-exports it. */
@@ -55,7 +55,7 @@ export function levelStep(level) {
  * THE WAGE STEP A DANGER HOLD PAYS AT (lane/econ-followups, 2026-11-22): a good priced by DEPTH (Tyler 2026-11-22) reads the wage at the
  * depth a hunt stands at. Wave 1's Danger step counts from each ground's own rows (src/data/wage.js: Muster's reference step 590 is not
  * Level 590; wage(590) is 8x a Level 60 hour), so this is the bridge to the wage's one unit until wave 2 cuts the bands in it:
- *   depthStep = refLevel + min(step - refStep, PAY.gapMax + the steps past the ground's top), held to 1..stepMax (wageStep)
+ *   depthStep = refLevel + min(step - refStep, PAY.gapMax + the steps past the ground's top), held to 1..deepMax
  * refLevel is the absolute step of the ground's reference depth (27-formula-overhaul.md K-5, ruled: "prices, the wage at a ground and the
  * gold estimate read refLevel", the Level the reference company stands at; lane/scale-early-grounds built it, since the base item Level it
  * read before is 0 on a starting-kit ground, the Mill Cellar's, and read 2 to 6% low on Hask's Ford), and refStep is where that company
@@ -71,7 +71,8 @@ export function depthStep(groundId, step) {
   const g = Object.prototype.hasOwnProperty.call(DANGER_GROUNDS, groundId) ? DANGER_GROUNDS[groundId] : null;
   if (!g || !Number.isFinite(step)) return null;
   const at = Math.floor(step), deep = Math.max(0, Math.min(at - g.topStep, DEEP.stepsPerDepth * (DEPTH_LIMIT.max - DEPTHS)));
-  return wageStep(g.refLevel + Math.min(at - payRefOf(g), PAY.gapMax + deep));
+  /* (as hr_store_step; the wage itself stops growing at stepMax) */
+  return Math.min(DANGER.deepMax, Math.max(1, g.refLevel + Math.min(at - payRefOf(g), PAY.gapMax + deep)));
 }
 
 /** The gold block `n` (1 for the day's first) of a bought-time `row` costs a hero of Level `level`, or null past the row's day cap. */

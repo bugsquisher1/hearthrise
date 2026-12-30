@@ -1,12 +1,14 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/session/hunt-summaries.js — THE SHAPE OF A STORED HUNT SUMMARY (QoL 8).
 //
-// PURE and import-free: the residue allowlist (residue.js) bounds the
+// PURE, reading only the Depth Limits (data/danger.js): the residue allowlist (residue.js) bounds the
 // `huntSummaries` field with this on the way in and the way out, so a forged
 // or oversized entry can never reach a renderer or the server. One entry per
 // session id, newest first, at most HISTORY_MAX kept; every list and string is
 // capped. The summary itself is built in src/hunt-view/summary-model.js.
 // ════════════════════════════════════════════════════════════════════════
+
+import { DEPTH_LIMIT } from '../data/danger.js';
 
 const HISTORY_MAX = 8, FIRST_KILLS_MAX = 16;
 /* every kind a hero found, best first (summary-model.js rankLoot): a bound, never a pick. At six the new UI's Loot Kept lost the lesser kinds the moment the hunt ended (12-23: Bones ×42 gone) */
@@ -112,7 +114,7 @@ function reportOf(v) {
 
 /* THE CAUSE LINE'S FACTS on the Danger scale (hunt-report.js depthFacts): { risk, held, deep, of, n, last [name, pm, monster] | null, heal, took, sup }, depths
    only (1..of, never a step), the falls counted up to the report's cap; null when it is not one. */
-const DEPTHS_MAX = 100, FALLS_MAX = 32;
+const DEPTHS_MAX = DEPTH_LIMIT.max, FALLS_MAX = 32;
 const fallOf = (l) => (Array.isArray(l) && typeof l[0] === 'string' && nat(l[1]) !== null && l[1] <= 1000 && id(l[2]) ? [l[0].slice(0, 40), l[1], l[2]] : null);
 const depthNo = (n, of) => (Number.isSafeInteger(n) && n >= 1 && n <= of ? n : null);
 function depthOf(v) {

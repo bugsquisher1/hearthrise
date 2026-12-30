@@ -70,7 +70,7 @@ import { MONSTERS } from '../../data/monsters.js';
 
 /* The Danger scale's bounds a fall is read against (the server's own, hr_danger_rules.step_max and hr_danger_stances.fall_pm): no step
    past the scale's last, and a fall back reads under some stance's trigger (a death reads 0). */
-const STEP_MAX = DANGER.stepMax;
+const STEP_MAX = DANGER.deepMax;
 const FALL_PM_MAX = Math.max(...Object.values(RISKS).map((s) => s.fallPm));
 
 /** A report with nothing in it. */

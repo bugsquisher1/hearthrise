@@ -1359,9 +1359,9 @@ async function hallDoor(page, tag, fails) {
       const inside = (r) => !!r && r.top >= s.top - 0.5 && r.bottom <= s.bottom + 0.5 && !window.__cross(r, foot);
       return { food: inside(window.__r('.hw-hd-hall .hw-hall-food')), press: inside(window.__r(press)) && window.__hits(press) }; });
   };
-  /* Bold's Depth Limit, on the same foot: both presses a thumb's (30 x 26 until the review of 2026-12-24) */
-  const limit = await page.evaluate(() => Array.from(document.querySelectorAll('.hw-hd-foot .hw-limit .hh-seg')).map((b) => { const r = b.getBoundingClientRect(), x = r.left + r.width / 2; let h = 0; for (let y = r.top - 30; y < r.bottom + 30; y++) if (document.elementFromPoint(x, y) === b) h++; return Math.round(r.width) + 'x' + h; }));
-  if (limit.length !== 2 || limit.some((x) => x.split('x').some((n) => n < 39))) fails.push('PH-32 [' + tag + '] the Depth Limit\'s presses are ' + JSON.stringify(limit));
+  /* Bold's Depth Limit, on the same foot: both presses and the number a thumb's (30 x 26 until the review of 2026-12-24) */
+  const limit = await page.evaluate(() => Array.from(document.querySelectorAll('.hw-hd-foot .hw-limit :is(.hh-seg, input)')).map((b) => { const r = b.getBoundingClientRect(), x = r.left + r.width / 2; let h = 0; for (let y = r.top - 30; y < r.bottom + 30; y++) if (document.elementFromPoint(x, y) === b) h++; return Math.round(r.width) + 'x' + h; }));
+  if (limit.length !== 3 || limit.some((x) => x.split('x').some((n) => n < 39))) fails.push('PH-32 [' + tag + '] the Depth Limit\'s presses are ' + JSON.stringify(limit));
   const head = await at('head');
   if (!head.food) fails.push('PH-32 [' + tag + '] with the hall\'s head at the page\'s top, its red food line is under the fold or under Enter');
   if (!head.press) fails.push('PH-32 [' + tag + '] with the hall\'s head at the page\'s top, its press is cut off or under Enter');
@@ -3473,6 +3473,7 @@ const MUTANTS = [
   ['PH-36 a phone draws no place mark', 'src/styles/app.css', '  .char-where:not([hidden]) { display: grid; }\n', '', ['four']],
   ['PH-36 a hunting hero is marked in town', 'src/app/character-strip.js', "{ hunting: 'attack', training", "{ hunting: 'uiCastle', training", ['four']],
   ['PH-32 the Depth Limit\'s row cuts the page over it', 'src/styles/windows.css', '{ row-gap: 2px; padding-block: 4px 6px; }', '{ }'],
+  ['PH-32 the Depth Limit\'s number is a thin line to a thumb', 'src/styles/windows.css', '.hw-limit input { position: relative; height: 42px;', '.hw-limit input { position: relative; height: 16px;'],
   ['PH-32 the Depth Limit\'s presses are 26 px on a phone', 'src/styles/windows.css', "  .hw-hd-foot .hw-limit .hh-seg::before { content: ''; position: absolute; inset: -3px 0 -13px; }\n", ''],
   ['PH-40 the list leaves its spare room blank', 'src/shell/window-fit.js', "    if (n) { el.style.setProperty(MORE, cut / n + 'px'); el.setAttribute(TRIM, ''); return; }", ''],
   ['PH-40 a creature\'s words stand under it on a phone', 'src/styles/windows.css', '  .hw-hunt-detail .hw-hd-mon { display: grid;', '  .hw-hunt-detail .hw-hd-mon { display: flex; flex-direction: column;'],

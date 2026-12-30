@@ -474,7 +474,7 @@ const CASES = {
     if (M.danger.levelShareXp(60, row.topStep, g) !== M.danger.levelShareXp(60, payRef + ceiling, g)) return 'a kill at the top pays past the gap ceiling';
     if (M.danger.levelShareXp(60, last + 40, g) !== M.danger.levelShareXp(60, last, g)) return 'a kill past the deepest Depth pays more than at it';
     /* the engine opens a start held from past the top AT the top (combat-sim.js: the plan's step through the dial) */
-    const r = play(M, { risk: 'steady', danger: DANGER.stepMax }, 10 * 60000, [], g, { hp: 1e7, maxHit: 1e7 });
+    const r = play(M, { risk: 'steady', danger: DANGER.deepMax }, 10 * 60000, [], g, { hp: 1e7, maxHit: 1e7 });
     if (!r.danger.length) return 'CONTROL: no pull ended on the scale from a start past the top';
     if (r.danger[0].step !== safe) return 'a start held past the last safe Depth made its first pull at step ' + r.danger[0].step + ', not ' + safe;
     return null;
@@ -509,7 +509,7 @@ const CASES = {
     const id = 'muster_barrows', row = DANGER_GROUNDS[id], g = { ...groundRow(), id }, at = (depth) => row.topStep + DEEP.stepsPerDepth * (depth - DEPTHS);
     const climbed = (risk, limit) => { const w = world(M, []); D.openDanger(w, risk, row.topStep - 1); const inst = { ...instOf(M, w, g), depthLimit: limit }, sc = subStep(0);
       for (let i = 0; i < 90; i++) { w.low = 1000; D.pullEnds(inst, sc, true); } return { w, inst, sc }; };
-    for (const [risk, limit, want] of [['bold', 25, at(25)], ['bold', 22, at(22)], ['bold', 20, row.topStep], ['bold', null, at(DEEP.start)], ['bold', 101, at(DEEP.start)], ['bold', 40, at(40)], ['steady', 25, at(25)], ['steady', 40, at(25)], ['careful', 22, at(22)]]) {
+    for (const [risk, limit, want] of [['bold', 25, at(25)], ['bold', 22, at(22)], ['bold', 20, row.topStep], ['bold', null, at(DEEP.start)], ['bold', DEPTH_LIMIT.max + 1, at(DEEP.start)], ['bold', 40, at(40)], ['steady', 25, at(25)], ['steady', 40, at(25)], ['careful', 22, at(22)]]) {
       const { w } = climbed(risk, limit);
       if (w.danger !== want) return risk + ' with a Depth Limit of ' + limit + ' climbed to ' + w.danger + ', not ' + want;
     }
@@ -532,6 +532,14 @@ const CASES = {
       if (Math.abs(paid - (1 + rate)) > 1e-9) return gid + ' step ' + (s + 1) + ' pays x' + paid + ' of the step before it, not ' + (1 + rate);
       if (!(D.coinDepthRatio({ id: gid }, s + 1) > D.coinDepthRatio({ id: gid }, s))) return gid + ' step ' + (s + 1) + ' pays no more coin';
     }
+    /* THE LAST DEPTH (Tyler 2026-12-30: 500): every ground reaches it whole, what a monster and a kill are there stay safe numbers, and past Depth 35 a Depth held
+       at the same pace pays an hour under 1% more, so no limit is worth more than the fight there is */
+    for (const [gid, r] of Object.entries(DANGER_GROUNDS)) {
+      const last = r.topStep + DEEP.stepsPerDepth * (DEPTH_LIMIT.max - DEPTHS), dial = D.dangerDial({ ...groundRow(), id: gid }, last), most = Math.max(dial.hpPm, dial.dmgPm, dial.coinPm) * 100;   // of a Health, a blow or a coin of 100,000
+      if (D.deepestStep({ id: gid }, 'bold', DEPTH_LIMIT.max) !== last || dial.step !== last) return gid + ' at Depth ' + DEPTH_LIMIT.max + ' stands at step ' + dial.step + ', not ' + last;
+      if (!(most < Number.MAX_SAFE_INTEGER) || !Number.isFinite(dial.dropPm) || !Number.isSafeInteger(Math.ceil(D.levelShareXp(200, last, { id: gid })))) return gid + ' at Depth ' + DEPTH_LIMIT.max + ' is past a safe number: ' + JSON.stringify(dial);
+    }
+    for (const x of DEEP.rows.slice(1)) if (!(((1 + x.payStepXp) / (1 + M.dangerData.DANGER.powerStep)) ** DEEP.stepsPerDepth < 1.01)) return 'a Depth to ' + x.to + ' pays an hour ' + ((1 + x.payStepXp) / (1 + M.dangerData.DANGER.powerStep)) ** DEEP.stepsPerDepth + ' of the one before';
     for (const [gid, r] of Object.entries(EVENT_GROUNDS)) if (D.deepestStep({ id: gid }, 'bold', 25) !== r.topStep) return gid + ' has Depths past its top';
     /* a start held from past the limit opens at it, and a played hunt keeps the plan's limit */
     for (const [risk, limit, want] of [['bold', 25, at(25)], ['bold', 21, at(21)], ['steady', 25, at(25)]]) {
@@ -1457,6 +1465,7 @@ const MUTANTS = [
   { name: 'harder than the live parties live through', case: 'blows', edits: [['src/data/danger.js', 'perStep: 0.0021 }', 'perStep: 0.0024 }']] },
   { name: 'the dial goes past the top', case: 'top', edits: [['src/core/hunt/danger.js', '  const s = stepOn(ground, step);', '  const s = clampStep(step);']] },
   { name: 'the top holds a ground off the scale', case: 'top', edits: [['src/core/hunt/danger.js', 'deepStepsOf(ground, DEPTH_LIMIT.max) : DANGER.stepMax', 'deepStepsOf(ground, DEPTH_LIMIT.max) : 710']] },
+  { name: 'the scale ends before the last Depth Limit', case: 'deep', edits: [['src/data/danger.js', '  deepMax: 5000,', '  deepMax: 4000,']] },
   { name: 'a start past the top opens past it', case: 'top', edits: [['src/core/hunt/fight-plan.js', 'step: Math.min(plan.step, deepestStep(ground, plan.risk, plan.limit))', 'step: plan.step']] },
   { name: 'pay grows past the top', case: 'top', edits: [['src/data/danger.js', "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 730,", "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 680,"],
     ['src/core/hunt/danger.js', 'Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax) + deepOn', 'PAY.gapMax + deepOn']] },

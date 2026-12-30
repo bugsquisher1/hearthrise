@@ -371,7 +371,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   rows(el.querySelector('.rr-heroes'), heroes, { key: (o) => String(o.slot),
     build: (o) => element(ctx.doc, '<li' + act + ' data-slot="' + o.slot + '"><b></b><canvas width="' + FIGURE[2] + '" height="' + FIGURE[3] + '" aria-hidden="true"></canvas></li>'),
     patch: (li, o) => { cls(li, 'is-sel', on(o)); cls(li, 'is-fallen', deathsOf(o, cards.get(o.slot)).length > 0); text(li.querySelector('b'), nameOf(o)); drawHero(li.querySelector('canvas'), o, ctx.doc); } });
-  cls(el, 'is-short', heroesSmall(ctx.doc.defaultView.innerHeight, !!cur && account.length > 1 && (inked || el.classList.contains('is-put') ? (cur.live ? 'hunt' : 'town') : (wait.length > 0 || !!root.querySelector('.rp-back:not([hidden]), .re-top:not([hidden], [data-kind="train"])')) && 'back')));   // every find pressed, and one put away: no square moves under the hand
+  cls(el, 'is-short', heroesSmall(ctx.doc.defaultView.innerHeight, !!cur && account.length > 1 && (inked || el.classList.contains('is-put') ? (cur.live ? 'hunt' : 'town') : (wait.length > 0 || on2.next || !!root.querySelector('.rp-back:not([hidden]), .re-top:not([hidden], [data-kind="train"])')) && 'back')));   // every find pressed, and one put away: no square moves under the hand
   cls(el, 'is-tall-page', ctx.doc.defaultView.innerHeight >= SHORT_PX);
   drawLedge(el.querySelector('.rr-ledge'), heroes.length, heroes.findIndex(on), Math.floor(clock(ctx.doc) / 420));
   const tall = comparing ? Math.max(0, ...heroes.map((o) => pastTwo(wornName(wornFor(o, p, verdicts.get(o.slot)))))) : 0;
@@ -432,7 +432,7 @@ const pastTwo = (name) => { let lines = 1, at = 0; for (const w of name.split(' 
 const lowOf = (ctx) => ctx.doc.defaultView.innerHeight < TALL_PX;
 const SHORT_PX = 700, OPEN_SHORT_PX = { hunt: 930, town: 860, back: 800 };   // a small laptop with its browser's bars on (1366x641): the heroes stand as one short row, so what each wears and the verdict show without a scroll
 /** Do the heroes stand small? `under`: an open Rare's comparison stands under them, in a 'hunt', whose bars take the room of its last Trait (played 2026-12-29:
-    cut off at 1440x900), or in 'town', where 1366x768 cut the comparison off at the pieces' names (played 2026-12-30). 'back': a return's own lines, a Seal or a climb's floor stand over them, and at 1366x768 they
+    cut off at 1440x900), or in 'town', where 1366x768 cut the comparison off at the pieces' names (played 2026-12-30). 'back': a return's own lines, a Seal, the next ground or a climb's floor stand over them, and at 1366x768 they
     pushed each hero's damage and healing under the buttons (played in Portuguese and Polish 2026-12-30). */
 export const heroesSmall = (high, under) => high < (OPEN_SHORT_PX[under] || SHORT_PX);
 const onTwo = (b) => b.offsetHeight > 1.5 * (parseFloat(b.ownerDocument.defaultView.getComputedStyle(b).lineHeight) || Infinity);

@@ -17,7 +17,7 @@
 //   levelWords(p)         "Item Level 60" from pieceLevel, '' with none
 //   standingWord(p)       "Rare" / "Very Rare" / "Signature"; an item id as its own Traits make it (item-standing.js standingOf)
 //   titleOf(p, name)     its rarity and name as one title, "Rare Iron Helm"
-//   rareTitle(p)         what a Rare is called at the head of its own card: its Trait, "Goaded II" (titleOf stands under it). '' for all else
+//   rareTitle(p)         what a Rare is called at the head of its own card: its Trait and rank (titleOf stands under it). '' for all else
 //   pieceNewsOf(cs, told, who, nowMs)   the drop moment: one `rare` alert a piece this hero just found (the answer's hunt_settle.found,
 //                         or the section's newest finds of its open hunt), each once (`told` by id); and one a piece a friend just gave this
 //                         hero (its `given`, 1267-piece-give.sql), "Rare from Bram for Wenna: Iron Helm", while the gift is this fresh.

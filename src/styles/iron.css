@@ -87,7 +87,7 @@
   :root[data-ui="iron"] .hw-tally :is(.ht-list, .ht-mine) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
   :root[data-ui="iron"] .hw-tally :is(.ht-row, .ht-entry):nth-child(2) { border-top: 0; }
   /* two tasks side by side: the monster's face takes no line from the name and its ground */
-  :root[data-ui="iron"] .hw-tally .ht-row.has-face { grid-template-columns: 36px minmax(0, 1fr) 44px 94px auto; column-gap: 6px; }
+  :root[data-ui="iron"] .hw-tally .ht-row.has-face { grid-template-columns: 36px minmax(0, 1fr) 44px 132px auto; column-gap: 6px; }
   :root[data-ui="iron"] .hw-tally .ht-row.has-face > .ht-face { width: 36px; height: 36px; }
 }
 /* more tasks under the foot: an arrow there, on no task's words, until she is scrolled to the end */

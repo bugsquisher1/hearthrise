@@ -17,7 +17,7 @@
 import '../../data/text/late/tasks.js';
 import '../../data/text/late/quests.js';
 import { QUEST_BY_ID } from '../../data/quests.js';
-import { showQuest, followedQuest, claimHere, inTownOnly } from '../quest-door.js';
+import { showQuest, followedQuest, claimHere, inTownOnly, atOnce } from '../quest-door.js';
 import { givesWords } from '../quest-words.js';
 import { choicesOf, questsOf, listedQuests, paysOf } from '../../session/quest-sections.js';
 import { claimQuest, claimQuests } from '../../session/quest-intents.js';
@@ -151,7 +151,7 @@ function suggestionsOf(ctx, cs, sc) {
   const did = new Map(), peers = ctx.peers(), b = blessingsOf(cs);   // nothing pressed here stays as a Done row: a finished action leaves the list
   const crew = crewOf(peers, cs), town = companyRows([cs, ...crew], (h, spent) => townStepsOf(h, did, [], null, spent, peers, (q) => t('quests.one_' + q + '_t')));
   const free = blessRow(crew, cs, b ? b.freeUntil : null);
-  for (const s of town.steps) { const row = free && s.id === 'bless' ? null : suggestionOf(s, b ? b.freeUntil : null, cs.slot); if (row) out.push(row); }
+  for (const s of town.steps) { const row = s.id === 'quests' || (free && s.id === 'bless') ? null : suggestionOf(s, b ? b.freeUntil : null, cs.slot); if (row) out.push(row); }   // quest rewards stand in their own group above
   if (free) out.splice(out.findIndex((r) => r.id === 'ground') + 1 || out.length, 0, free);
   sc.steps = new Map(out.map((r) => [r.id, r.step]));
   return out;
@@ -269,7 +269,7 @@ export function patchIronTasks(el, ctx) {
     cls(li, 'is-claim', ready && !waits);
   } });
   const all = groups('quest').querySelector('[data-step="quest-all"]'), rest = groups('quest').querySelector('.hk-more');
-  prop(all, 'hidden', quests.filter((q) => atOnce(ctx, q)).length < 2); prop(all, 'disabled', sc.pending);
+  prop(all, 'hidden', quests.filter((q) => atOnce(q, ctx.peers())).length < 2); prop(all, 'disabled', sc.pending);
   text(rest, t('quests.all'));
   prop(groups('ready'), 'hidden', !ready.length);
   rows(groups('ready').querySelector('ul'), ready.map((r) => readyRow(ctx, r)), { key: (r) => r.id, build: make, patch: (li, r) => patchRow(li, Object.assign(r, { step: r.id })) });
@@ -331,13 +331,10 @@ export function patchIronTasks(el, ctx) {
   prop(box.querySelector('.hk-cache'), 'hidden', !cache);
 }
 
-/* Claim All takes what needs no choice */
-const atOnce = (ctx, q) => claimHere(q) && !inTownOnly(q, ctx.peers()) && !choicesOf(q, ctx.peers()).length;
-
 /* A suggested action's press: the window it names, or the report's own press for it. */
 function doTask(ctx, cs, sc, repaint, id) {
   if (id === 'quest-all') {
-    const done = questsOf(cs, ctx.peers()).open.filter((q) => atOnce(ctx, q)).map((q) => q.id);
+    const done = questsOf(cs, ctx.peers()).open.filter((q) => atOnce(q, ctx.peers())).map((q) => q.id);
     runIntent(sc, repaint, () => claimQuests(ctx.account, cs, done), t('quests.claiming'), () => '', cs);
     return;
   }

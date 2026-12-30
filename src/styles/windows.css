@@ -1904,7 +1904,7 @@
 
 /* ── The Quests window (windows/quests.js), the same on a computer and a phone ── */
 .hq-list { max-height: 560px; overflow: hidden auto; padding-right: 10px; }
-.hq-list h3 { margin: 14px 0 4px; font: 700 var(--t-small)/1.2 var(--f-label); color: var(--k-title); }
+.hq-list h3 { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 4px; font: 700 var(--t-small)/1.2 var(--f-label); color: var(--k-title); }
 .hq-list section:first-child h3 { margin-top: 0; }
 .hq-list ul { margin: 0; padding: 0; list-style: none; }
 .hq-row { display: flex; align-items: center; gap: 12px; min-height: 28px; padding: 6px 0; border-top: 1px solid color-mix(in srgb, var(--k-hair) 40%, transparent); }

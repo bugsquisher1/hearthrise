@@ -2,18 +2,19 @@
 // src/shell/quest-door.js — THE QUESTS' DOOR ON THE COACH (./launcher-coach.js): their card (./quest-card.js) and its words come only to an account that has
 // quests, so no other player carries a byte of them.
 //
-//   questCoach(ctx, o)     the card on screen now. `o`: { tips, stand(ctx, card), usual(ctx) } the coach's own switch, placing and card. An account with no
+//   questCoach(ctx, o)     the card on screen now; an account older than the quests keeps the coach's own, but for a quest whose View it pressed. `o`: { tips, stand(ctx, card), usual(ctx) } the coach's own switch, placing and card. An account with no
 //                          quests, a hunt, and the first hunt itself keep the coach's card
 //   questFootHtml(card)    a quest card's reward and its press
 //   followedQuest()        a quest's View in the Tasks list: its card shows even with the tips put away
 //   showQuest(ctx, id)     that View: it is followed, and its window opens on its tab
+//   atOnce(q, heroes)      can Claim All take it: finished, no choice to make, nothing that waits for town
 //   lessonsPut(cs)         the tutorial's cards a hunt passes by, or null
 //   actQuest(ctx, action, ev)  its Claim, Skip Tutorial, or the dash of a followed quest; true when handled
 // ════════════════════════════════════════════════════════════════════════
 import { HUNT_TUTORIAL } from '../data/hunt-tutorial.js';
 import { QUEST_BY_ID, SKIP_STEPS } from '../data/quests.js';
 import { levelOf } from '../session/character-sections.js';
-import { questsOf } from '../session/quest-sections.js';
+import { choicesOf, ledBy, questsOf } from '../session/quest-sections.js';
 import { huntOf, serverNowOf } from '../session/hunt-sections.js';
 import { setSwitch } from '../session/player-switch.js';
 import { TIPS } from '../data/tips.js';
@@ -36,10 +37,11 @@ const followQuest = (id) => { followed = id; };
 export const followedQuest = () => followed;
 const seen = new Set();
 /** Can this finished quest be claimed from a list: a place to see only once its window was opened, on this page. */
-export const claimHere = (q) => q.done && (!QUEST_BY_ID[q.id].visit || seen.has(q.id));
+export const claimHere = (q) => q.done && (!QUEST_BY_ID[q.id].visit || q.past || seen.has(q.id));
 /** Gear for every hero is paid in town: a bag out on a hunt can't take it, and from Storage nobody put it on (reviewed 2026-12-28: four iron weapons unworn).
     Does `q` wait for the way home of one of `heroes`? The server pays either way (3592-account-quests.sql); this is the lists' and the card's. */
 export const inTownOnly = (q, heroes) => QUEST_BY_ID[q.id].pays.some(([who]) => who !== 'lead') && heroes.some((cs) => { const h = huntOf(cs); return !!h && !h.ended; });
+export const atOnce = (q, heroes) => claimHere(q) && !inTownOnly(q, heroes) && !choicesOf(q, heroes).length;
 const AT = Object.freeze({ sewer: 'millrace_sewer', ratking: 'millrace_sewer', thicket: 'meadowbrook_thicket', wickstead: 'wickstead', mosslight: 'mosslight_glade', maze: 'quickthorn_maze',
   fish: 'fish_b0', mine: 'rune_stone_b0', craft: 'cut_stone_b0', imbue: 'imbuement_life_leech_1' });
 export function showQuest(ctx, id) {
@@ -58,7 +60,7 @@ export function showQuest(ctx, id) {
 const WARNS = new Set(['load_shot', 'load_shot_hunt', 'first_eat', 'stamina_low', 'storage']);
 const LESSONS = new Set(HUNT_TUTORIAL.map((r) => r.id).filter((id) => !WARNS.has(id)).concat('goal'));
 export function lessonsPut(cs) {
-  const quests = questsOf(cs), h = quests && quests.claimed.size ? huntOf(cs) : null;
+  const quests = questsOf(cs), h = ledBy(quests) && quests.claimed.size ? huntOf(cs) : null;
   return h && !h.ended ? LESSONS : null;
 }
 
@@ -74,7 +76,8 @@ function readAgain(ctx) {
 
 export function questCoach(ctx, o) {
   const usual = () => o.stand(ctx, o.usual(ctx));
-  if (!questsOf(ctx.character)) return usual();   // an older account
+  const own = questsOf(ctx.character);
+  if (!own || (!own.led && !own.open.some((q) => q.id === followed))) return usual();   // an older account
   readAgain(ctx);
   const quests = questsOf(ctx.character, ctx.peers());
   if (!body) { ask(); return quests.step === 1 ? usual() : null; }   // the first hunt's cards are the coach's own

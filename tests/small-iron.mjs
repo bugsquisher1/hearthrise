@@ -430,7 +430,8 @@ async function eventLine(open, shot, fails) {
       await o.page.keyboard.press('b');
       await wait(o.page, () => !!document.querySelector('[data-hs-win="inventory"]'), null, 8000);
       await o.page.waitForTimeout(900);
-      const said = await o.page.evaluate(() => { const w = document.querySelector('[data-hs-win="inventory"]'), e = document.querySelector('.hs-event'), a = w && w.getBoundingClientRect(), r = e.getBoundingClientRect(); return !w ? 'no Inventory' : getComputedStyle(e).visibility === 'visible' && r.width > 0 && r.right <= a.left + 2 ? 'left of the Inventory at ' + Math.round(r.left) : ''; });
+      const lineAt = () => o.page.evaluate(() => { const w = document.querySelector('[data-hs-win="inventory"]'), e = document.querySelector('.hs-event'), a = w && w.getBoundingClientRect(), r = e.getBoundingClientRect(); return !w ? 'no Inventory' : getComputedStyle(e).visibility === 'visible' && r.width > 0 && r.right <= a.left + 2 ? 'left of the Inventory at ' + Math.round(r.left) : ''; });
+      let said = ''; for (let i = 0; i < 25 && !said; i++) { said = await lineAt(); if (!said) await o.page.waitForTimeout(100); }   // a slow machine moves the line late (52732340734)
       if (said) fails.push('SM-11 with the Inventory open the line stands ' + said + ' in ' + lang);
       await shot(o.page, 'sm-11-inventory-' + lang);
     }

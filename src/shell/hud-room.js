@@ -28,9 +28,8 @@ import { DOCK_CAP_MIN_PX, alertSpot, coachNeeds, liftOverBars, panelRoom, placeW
 
 /* A stack of alerts is never squeezed shorter than one alert with its button. */
 const ALERTS_MIN_ROOM = 120;
-/* The stack's width (windows.css .hw-alert-list), and the narrowest it still reads at. */
-const ALERT_WIDE = 360;
-const ALERT_NARROW = 260;
+/* The stack's width (windows.css .hw-alert-list), the narrowest it still reads at, and the count under a cut stack where its style names no line height. */
+const ALERT_WIDE = 360, ALERT_NARROW = 260, COUNT_PX = 18;
 const BOTTOM_BAR = 'bc';
 const HUNT_BAR = 'hunt-topbar';
 /* The Party panel's head and pads, a seat of four lines with its gap, the party's rule and presses under the seats (hunt.css .hp-*). */
@@ -552,9 +551,11 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     if (alerts && !tip) coachYields(alerts);
     let at = null, cut = null, room = null, narrow = false;
     if (lines.length) {
-      const { floor, ceil } = alertBand(), q = rel(alerts), list = lines[0].parentElement;
+      const { floor, ceil } = alertBand(), q = rel(alerts), list = lines[0].parentElement, more = list.nextElementSibling;
       let pad = 0;
-      const heights = () => { pad = rel(alerts).height - list.offsetHeight; return lines.map((l) => pad + l.offsetTop - lines[0].offsetTop + l.offsetHeight); };
+      /* a cut stack's count ("2 more") hangs into the gap below, 2 px off what stands there, and counts for every place that would cut the stack, showing now or not: a notice left and came back at every other pass */
+      const hang = more ? Math.max(0, Math.ceil((parseFloat(getComputedStyle(more).lineHeight) || COUNT_PX) + parseFloat(getComputedStyle(more).marginTop)) + 2 - gap) : 0;
+      const heights = () => { pad = rel(alerts).height - (more && more.offsetHeight ? more.offsetTop + more.offsetHeight - list.offsetTop : list.offsetHeight); return lines.map((l, i) => pad + l.offsetTop - lines[0].offsetTop + l.offsetHeight + (i < lines.length - 1 ? hang : 0)); };
       const rows = heights();
       for (const e of [...worldHud.querySelectorAll('.hs-pointer'), ...screenHud.querySelectorAll('.hs-pointer')]) if (e.offsetWidth && e !== tip && !e.closest('.is-coach-waiting')) way.push(rel(e));   // a coach card, folded too
       for (const e of worldHud.querySelectorAll('.hi-medal, .hi-medal .hi-name')) if (e.offsetWidth) way.push(rel(e));   // the medallion stands over its bar, the hero's name over it (hunting review H142)
@@ -568,7 +569,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       }
       narrow = at ? at.width === ALERT_NARROW : alerts.style.getPropertyValue('--hs-alert-w') !== '';   // hidden, it keeps its width: a place judged at one height is never taken at another
       if (at && at.rows < lines.length) cut = at.rows;
-      room = Math.floor(cut ? at.height - pad : floor - ceil);
+      room = Math.floor(cut ? at.height - pad - hang : floor - ceil);
     }
     if (alerts) {
       setRoom(alerts, room);

@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/coach-start.js — THE TUTORIAL'S OWN BUTTON (Tyler 2026-12-25: the Mill Cellar "is designed to not be a chosen hunt, it's strictly for the
-// tutorial"). The first screen (./windows/recruit.js) recruits the party and starts it there, the welcome card does so for a party already made,
-// and the first real hunt, The Sewer, starts from its card too; none goes through the Hunts window.
+// tutorial"). TODAY'S PHONE SCREENS ONLY: its first screen (./windows/recruits-pane.js) recruits the party and starts it there, and the welcome card does so for
+// a party already made. On a computer the player picks the Mill Cellar on the Hunts map (Tyler 2026-12-30: ./quest-card.js), and Start Hunt there is Hunts' own.
 //
 //   startTutorial(ctx, card, el)   the press: the same intents Hunts sends (a lone hero's enter, a party's start); a refusal is said on the card,
 //                                  and one for a hero still at a job opens Hunts, where Stop Job is. While the first party is still to come it opens

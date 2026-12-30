@@ -159,6 +159,7 @@ export const HUNTS_TEXT = Object.freeze({
      a list of bare Trait names told a first-hour player nothing (2026-12-18). The word Trait itself is explained in the window's ? (glossary.js) */
   traits_line: 'Rare and Very Rare gear found here has one of these bonuses: {names}.',
   /* the lead line over the list */
+  no_pick: 'Select a hunting ground',
   lead_hunting: 'You\'re hunting {ground}. Leave to pick another hunt.',
   lead_leaving: 'Leaving {ground}',
   lead_party_out: 'You\'re hunting {ground}. Pick a ground to move your party there.',

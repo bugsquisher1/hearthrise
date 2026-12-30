@@ -23,6 +23,8 @@
 //        do. Together the quests are about every system of the live game, and one that needs another player stands behind nothing
 //   Q-14 gear for the heroes is claimed in town, where it is put on; a reward is named, pieces that differ by hero as one kind
 //   Q-15 an invite stands inside the window that hides it; the return card never sends a new party past its step; a place opened without View counts; a late recruit is paid
+//   Q-31 on a computer the Mill Cellar is picked on the Hunts map: Hunts, its place, Start Hunt; the window picks nothing for a new party, and Hunts is on the first screen
+//   Q-32 the tutorial's meal is 20 of the shrimp a new hero's Action Bar holds
 //   Q-16 the first ground can be started until its quest is done; the tutorial's meal is one small batch; the Hearth's View leads during a hunt too
 //   Q-11 no card over a window it is not about; a followed quest shows with tips off; after the first reward a hunt has its warnings and no lessons
 // ci-step: client-guards | Quests - a new account is led by a short tutorial that pays, then by goals it picks, an older account loses nothing
@@ -39,7 +41,7 @@ import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
 import { RESIDUE_FIELDS } from '../src/session/residue.js';
 import { SHOW_EVERY_WINDOW } from '../src/data/the-path.js';
 import { QUESTS_TEXT } from '../src/data/text/quests.js';
-import { owedOf, questsOf, currentQuest, listedQuests, paysOf, choicesOf, takenAs, stepShuts, laterParts, rewardsReady, keepsLimit } from '../src/session/quest-sections.js';
+import { firstPickWaits, owedOf, questsOf, currentQuest, listedQuests, paysOf, choicesOf, takenAs, stepShuts, laterParts, rewardsReady, keepsLimit } from '../src/session/quest-sections.js';
 import { noteBossCard } from '../src/session/boss-hold.js';
 import { pathShows } from '../src/session/path-sections.js';
 import { inTownOnly, lessonsPut } from '../src/shell/quest-door.js';
@@ -297,6 +299,15 @@ function run(x) {
     const way = (at(Q(E8, open('friend')), { top: ['friends'], followed: 'friend' }).rings || []).join(' > ');
     ok('Q-30', way.indexOf('fr-yes') >= 0 && way.indexOf(':placeholder-shown') > way.indexOf('fr-yes') && way.indexOf('fr-add') > way.indexOf(':placeholder-shown'), 'Add Friend is rung before a name is typed: ' + way);
   }
+  /* Q-31: the first hunt is picked on the map (Tyler 2026-12-30: "why don't we choose the mill cellar from the map so they get a feel for that portion of the game"); one who skips still finds it picked */
+  { const first = (o) => at(Q([], open('mill_cellar')), { usual: { id: 'to_the_cellar', start: 'mill_cellar' }, ...o }) || { rings: [] }, town = first(), win = first({ top: ['hunts'] }), way = (s) => (win.rings || []).findIndex((q) => q.includes(s));
+    ok('Q-31', !town.start && (town.rings || []).some((q) => q.includes('data-hs-open="hunts"')) && town.text === QUESTS_TEXT.one_mill_cellar && win.text === QUESTS_TEXT.one_mill_cellar_in, 'the first hunt does not lead to Hunts: ' + JSON.stringify(town));
+    ok('Q-31', way('.hw-primary') >= 0 && way('.hmap-pin[data-hunt="mill_cellar"]') > way('.hw-primary') && way('.hw-hunt[data-hunt="mill_cellar"][aria-selected="false"]') > way('.hmap-pin'), 'its place on the map is not what Hunts rings: ' + JSON.stringify(win.rings));
+    const waits = (quests, more) => { const h = hero({ level: 1, quests, ...more }); return x.first(h, [h]); };
+    ok('Q-31', waits(Q([], open('mill_cellar'))) && !waits(Q([], open('mill_cellar', true))) && !waits(Q([], open('mill_cellar')), skip) && !waits(Q(['mill_cellar'], open('bar'))) && !waits(null), 'Hunts picks a ground for a new party, or none for anyone else');
+    ok('Q-31', /\[data-later~="dock"\] :is\(\.hi-dock-s > :not\(:has\(\[data-hs-open="hunts"\]\)\)/.test(x.css[0][1]), 'the first screen hides Hunts');
+    const meal = (at(Q(ids.slice(0, 5), open('meal')), { top: ['skills-trade'] }) || { rings: [] }).rings, m = (s) => meal.findIndex((q) => q.includes(s));
+    ok('Q-32', m('.wk-job[data-id="meal_b0"]') === 0 && m('data-n="20"') === 1 && m('.wk-start') === 2, 'the meal is not 20 Cooked Shrimp: ' + JSON.stringify(meal)); }
   /* Q-28: Measured Depth rings Depth 25, which a new hero has already: its press is sent while the quest is open, and only then */
   ok('Q-28', x.keeps(hero({ level: 12, quests: Q(ids.slice(0, 8), open('risk')) })) === true && ![Q(ids.slice(0, 8), open('risk', true)), Q(ids.slice(0, 8), open('rare')), Q([...ids.slice(0, 8), 'risk'])].some((quests) => x.keeps(hero({ level: 12, quests }))), 'the ringed Depth Limit takes no press, or one is sent for nothing');
   ok('Q-28', (readFileSync(new URL('../src/shell/windows/company-pane.js', import.meta.url), 'utf8').match(/\|\| \(!sc\.saving && keepsLimit\(cs\)\)/g) || []).length === 2, 'a press on the chosen limit is dropped');
@@ -321,7 +332,7 @@ function run(x) {
 }
 
 const CSS = (n) => readFileSync(new URL('../src/styles/' + n + '.css', import.meta.url), 'utf8');
-const real = { sql: SQL, keeps: keepsLimit, shuts: shutsAfter, choices: choicesOf, shows: pathShows, card: questCard, pays: payRows, ringed: ringedOnHud, cur: currentQuest, put: lessonsPut, parts: laterParts, town: inTownOnly, foot: questFootHtml, free: freeInSteps, invite: patchInvite, recruit: () => renderRecruit(), replay: canReplay, meal: mealNow, of: questsOf, css: [['iron', CSS('iron-hud')], ['phone', CSS('shell')], ['notices', CSS('windows')]] };
+const real = { sql: SQL, first: firstPickWaits, keeps: keepsLimit, shuts: shutsAfter, choices: choicesOf, shows: pathShows, card: questCard, pays: payRows, ringed: ringedOnHud, cur: currentQuest, put: lessonsPut, parts: laterParts, town: inTownOnly, foot: questFootHtml, free: freeInSteps, invite: patchInvite, recruit: () => renderRecruit(), replay: canReplay, meal: mealNow, of: questsOf, css: [['iron', CSS('iron-hud')], ['phone', CSS('shell')], ['notices', CSS('windows')]] };
 if (process.argv.includes('--selftest')) {
   const plants = [
     ['a reward raised on the server alone', { ...real, sql: SQL.replace("'turnip_juice', 40)", "'turnip_juice', 400)") }, 'Q-1'],
@@ -349,6 +360,8 @@ if (process.argv.includes('--selftest')) {
   plants.push(['the ringed Depth Limit takes no press', { ...real, keeps: () => false }, 'Q-28']);
   plants.push(['the Claim flashes up before the report', { ...real, card: (ctx, q, ...r) => questCard(ctx, q, ...r) || (q.open[0] && q.open[0].done && !ctx.wm.openIds().length ? { claim: true } : null) }, 'Q-25']);
   plants.push(['a Claim leaves its window open', { ...real, shuts: () => null }, 'Q-25'], ['the report of a finished step says nothing', { ...real, card: (ctx, ...r) => (ctx.wm.isOpen('hunt-summary') ? null : questCard(ctx, ...r)) }, 'Q-25']);
+  plants.push(['the first hunt starts from its card', { ...real, card: (ctx, q, o, usual) => { const c = q.step === 1 ? usual() : null; return c && c.id === 'to_the_cellar' ? c : questCard(ctx, q, o, usual); } }, 'Q-31'], ['Hunts picks the first ground itself', { ...real, first: () => false }, 'Q-31'], ['nobody skips the map', { ...real, first: () => true }, 'Q-31']);
+  plants.push(['the meal is whatever Work opens on', { ...real, card: (...a) => { const c = questCard(...a); return c && c.quest && c.quest.id === 'meal' && c.rings ? { ...c, rings: c.rings.filter((q) => !q.includes('data-n=')) } : c; } }, 'Q-32']);
   let missed = 0;
   for (const [name, x, id] of plants) { const hit = run(x).some((b) => b.startsWith(id)); if (!hit) missed++; console.log((hit ? '✓ ' : '✗ ') + name + ' → ' + id); }
   process.exit(missed ? 1 : 0);

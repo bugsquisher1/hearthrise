@@ -5,6 +5,7 @@ export const EARLY_TEXT = Object.freeze({
   /* RECRUIT HEROES. {name} the hero who earned them, {level} the Level they arrive at */
   rc_head: 'Assemble the Party',
   rc_first: 'Start Hunt sends the party into the Mill Cellar for about 2 minutes. The heroes fight by themselves.',
+  rc_party: 'The party hunts as four. Keep these three heroes or change their weapons.',
   rc_lead: { one: 'One hero joins {name} at Level {level}. Any hero can use any weapon and change it in town.',
     other: '{count} heroes join {name} at Level {level}. Any hero can use any weapon and change it in town.' },
   rc_wait: { one: 'One hero can be recruited when {name} reaches Level {level}.', other: '{count} heroes can be recruited when {name} reaches Level {level}.' },

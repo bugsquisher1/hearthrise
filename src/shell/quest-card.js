@@ -55,7 +55,7 @@ const SEWER = 'millrace_sewer', pick = (hunt) => inWin('hunts', '.hw-hunt[data-h
 const ROAST = 'rat_roast_b0', LEECH = 'imbuement_life_leech_1';
 /* made, it goes on a helmet: the slot, Imbue in Item Details, then the Imbuement's own Imbue (played 2026-12-30: with one in Storage the ring asked Work for another) */
 const WEAR = [inWin('inventory', '[data-hs-act="imbue"][data-imbue="life_leech_1"]:not([disabled])'), inWin('inventory', '.iv-item [data-hs-act="it-slot"][data-slot="helmet"] ~ [data-hs-act="it-slot"][data-slot="helmet"]:not([disabled])'), inWin('inventory', '.hw-slot[data-hs-act="slot"][data-slot="helmet"]')];
-const leechHeld = (cs) => (bagOf(cs) || []).concat(bankOf(cs) || []).some((r) => r.id === 'imbue_life_leech_1') || ((imbueSectionOf(cs) || { made: {} }).made.life_leech_1 || []).some((n) => n > 0);
+const leechHeld = (cs) => (bagOf(cs) || []).concat(bankOf(cs) || []).some((r) => r.id === 'imbue_life_leech_1') || (imbueSectionOf(cs)?.made['life_leech_1'] || []).some((n) => n > 0);
 const TREES = [inWin('talents', '[data-hs-act="tl-auto-on"]'), inWin('talents', '.itl-auto[data-on="false"]:not([disabled])'), inWin('talents', '[data-pop="auto"][aria-expanded="false"]')];
 const STOP = inWin('hunts', '.hw-enter-holds > div:not([hidden]) [data-hs-act="stop-jobs"]:not([disabled])');
 /* the presses inside the quest's own window, deepest first; one not here goes its tutorial row's own way (./launcher-coach.js ringPlan) */

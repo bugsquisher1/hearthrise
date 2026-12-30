@@ -551,7 +551,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     if (alerts && !tip) coachYields(alerts);
     let at = null, cut = null, room = null, narrow = false;
     if (lines.length) {
-      const { floor, ceil } = alertBand(), q = rel(alerts), list = lines[0].parentElement, more = list.nextElementSibling;
+      const { floor, ceil } = alertBand(), q = rel(alerts), list = lines[0].parentElement, more = /** @type {HTMLElement} */ (list.nextElementSibling);
       let pad = 0;
       /* a cut stack's count ("2 more") hangs into the gap below, 2 px off what stands there, and counts for every place that would cut the stack, showing now or not: a notice left and came back at every other pass */
       const hang = more ? Math.max(0, Math.ceil((parseFloat(getComputedStyle(more).lineHeight) || COUNT_PX) + parseFloat(getComputedStyle(more).marginTop)) + 2 - gap) : 0;

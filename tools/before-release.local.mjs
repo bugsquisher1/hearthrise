@@ -13,7 +13,7 @@
 // Each slot works in a clone of this repository of its own (committed files only, what GitHub judges), so a test that plants a fault in
 // a file never meets another. The clones stay in the temp folder and are reused.
 //
-//   node tools/before-release.local.mjs                      80 minutes here at most, from the last run that judged this work
+//   node tools/before-release.local.mjs                      90 minutes here at most, from the last run that judged this work
 //   node tools/before-release.local.mjs --remote             the same on 2 to 24 GitHub machines, as many as it needs (the branch must be pushed)
 //   ... --list                                               what would run, in order, and what the time has no room for
 //   ... [--base <ref>] [--minutes N] [--jobs N] [--shard=K/N]
@@ -59,8 +59,8 @@ const SECONDS = join(ROOT, 'tools', 'command-seconds.json');
 const REPO = 'bugsquisher1/hearthrise';
 /* A look takes as many GitHub machines as it needs, so all of it is judged: a release holds about 40 for itself, so never all of them. */
 export const MACHINES = Object.freeze({ least: 2, most: 24 });
-/* A look is planned to end in 48 minutes and stops at 80: what took longer than its last time still ends (52420464738 cut off 52 of 265 at 55). */
-const MINUTES = 80, PLANNED = 48;
+/* A look is planned to end in 48 minutes and stops at 90: what took longer than its last time still ends (52420464738 cut off 52 of 265 at 55). */
+const MINUTES = 90, PLANNED = 48;
 /* Three guards share a machine's four cores, and each then takes about this many times its own time (51983041018: 25 of 29 done in 55 min). */
 const BESIDE = 1.5;
 /* Of those three, two at most drive a browser and two at most replay the database: the pool holds the rest back, whatever stands free. */
@@ -259,9 +259,9 @@ export function verdictOf(results) {
 export const tookIn = (results) => Object.fromEntries(results.filter((r) => !r.notRun && (r.timedOut ? r.ms > r.s * 1000 : r.status === 0)).map((r) => [r.cmd, Math.round(r.ms * (r.timedOut ? 2 : 1) / 1000)]));
 
 /* A proof this long fills a machine alone, and its own job runs it three at a time (client-guards-7). One at a time, hunt-scene-live --mutate was
-   stopped at 80 minutes in four looks running, so nobody had judged it (52536719418). Pure. */
+   stopped at 80 minutes in four looks running, so nobody had judged it (52536719418). Three at a time it took 70 minutes once and passed 80 the next time (52760642758): four, and 90. Pure. */
 const BATCHED_S = 1800;
-export const batchesFor = (r) => (r.proof && r.s >= BATCHED_S ? { HR_MUTANT_BATCHES: '3' } : {});
+export const batchesFor = (r) => (r.proof && r.s >= BATCHED_S ? { HR_MUTANT_BATCHES: '4' } : {});
 
 async function runOne(r, dir, timeoutMs) {
   const [file, ...args] = r.cmd.split(/\s+/);
@@ -620,7 +620,7 @@ async function selftest() {
         [seen.every((x) => x === 'clean') && seen.length >= 2, 'a slot\'s file is clean at every start, whatever the one before planted or left'],
         [readFileSync(join(repo, 'a.txt'), 'utf8') === 'clean' && existsSync(join(repo, 'node_modules', 'kept')) && existsSync(join(dirs[0], 'node_modules', 'kept')), 'the repository itself is never written, and its packages are linked, not copied or cleaned away'],
         [beside.pg === 0 && beside.timed === 0, 'one PostgreSQL 17 test at a time, and nothing beside a test that measures speed'],
-        [impl.batchesFor({ proof: true, s: 2422 }).HR_MUTANT_BATCHES === '3' && !Object.keys({ ...impl.batchesFor({ proof: true, s: 600 }), ...impl.batchesFor({ proof: false, s: 2422 }) }).length, 'a proof that fills a machine runs three at a time, as its own job does'],
+        [impl.batchesFor({ proof: true, s: 2422 }).HR_MUTANT_BATCHES === '4' && !Object.keys({ ...impl.batchesFor({ proof: true, s: 600 }), ...impl.batchesFor({ proof: false, s: 2422 }) }).length, 'a proof that fills a machine runs three at a time, as its own job does'],
         [v.red.length === 1 && v.unjudged.length >= 1 && v.exit === 1 && impl.verdictOf([{ status: 0 }, { notRun: true }]).exit === 3 && impl.verdictOf([{ status: null, timedOut: true }]).exit === 3 && impl.verdictOf([{ status: 0 }]).exit === 0, 'a red is exit 1 and the rest still runs; out of time or stopped is NOT JUDGED (3), never green'],
         [s['node tests/a.mjs'] === 10 && s['node tests/b.mjs'] === 10 && s['node tests/a.mjs --mutate'] === 60, 'a log gives a proof its own seconds, and two plain runs before it half each'],
       ];

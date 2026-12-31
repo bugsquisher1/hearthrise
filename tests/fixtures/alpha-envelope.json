@@ -258,6 +258,7 @@
     ]
   },
   "hunt_settings": {
+    "gold_floor": 300,
     "preset": 0,
     "presets": [
       {

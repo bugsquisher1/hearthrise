@@ -22,6 +22,7 @@
 // is on offer it is the card's one press, and each hero's own press (under Details) stays the way to send just that hero.
 // NEEDS YOU (designer D-2 section 2.3, lane/c-company; ../needs-you.js): at most three rows that need a decision, under Details.
 // ════════════════════════════════════════════════════════════════════════
+import { uiIron } from '../../render/ui-skin.js';
 import { questsOf } from '../../session/quest-sections.js';
 import '../../data/text/late/crew.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
@@ -448,6 +449,7 @@ function openFor(ctx, slot, go, el) {
   if (go === 'ground' && groundWay(ctx, slot, own) === 'town') { if (!own) ctx.goTo?.(slot, null); }
   else if (go === 'ground' && own && hunt) ctx.wm.goTo('hunts', { tab: hunt, find: null });
   else if (go === 'bless' && own) ctx.wm.openTab('shop', 'services');
+  else if (go === 'reserve') ctx.goTo?.(slot, uiIron(ctx.doc) ? 'hunt-ready' : 'hunt-prep');   // the Gold Reserve's own box
   else ctx.goTo?.(slot, OPENS[go] || null);
 }
 

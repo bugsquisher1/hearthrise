@@ -21,7 +21,7 @@
 //   LD-8  the switch off: today's Hunt Preparation, the new page, its sheet and its words never asked for
 //   LD-9  one name everywhere: the window, the Action Bar's press, Settings and the coach say Loadouts, and Hunts opens it from its own Loadout list
 //   LD-11 a hero's name of twenty letters stands whole in Party Readiness beside the longest reason, in three languages
-//   LD-12 every press of the bar and the rules says what it does: Chase, the two steps and their number, Gold Reserve, Sort and Clear
+//   LD-12 every press of the bar and the rules says what it does: Chase, the two steps and their number, Sort and Clear
 //   LD-13 equipping a weapon of another role says the new role, and no loadout: none takes it (1794-setup-keeps-gear.sql)
 //   LD-14 gear that is not at hand is said before the press (each socket, the count, the first piece and where it is; Equip Loadout is off), and a
 //         server that refuses a loadout names the piece, and the hero who wears it
@@ -172,12 +172,13 @@ async function edits(open, fails) {
   if (await far() !== '1,off,off') fails.push('LD-3 the shield loadout\'s Distance reads ' + await far() + ' (want 1 and both steps off)');
   s.calls.length = 0;
   await act(page, 'd-stance', '[data-val="balanced"]'); await act(page, 'd-chase');
-  await page.fill(W + '.ld-gold input', '450'); await page.keyboard.press('Tab'); await act(page, 'sort');
+  if (await page.locator(W + '.ld-gold, ' + W + 'input[inputmode="numeric"]').count()) fails.push('LD-3 a loadout still has a Gold Reserve: it is the account\'s');
+  await act(page, 'sort');
   if (wrote(s).length) fails.push('LD-3 an edit sent ' + JSON.stringify(wrote(s)));
   await act(page, 'save');
   await settled(page, s, 0);
   const one = sent(s, 'hr_action_set_options'), o = one[0] && one[0].body.p_opts;
-  if (wrote(s).join() !== 'set_options:1' || !o || o.stance !== 'balanced' || o.gold_floor !== 450 || o.distance !== 1 || !Array.isArray(o.slots) || o.slots.length !== 20) fails.push('LD-3 Save sent ' + JSON.stringify([wrote(s), o && { ...o, slots: o.slots && o.slots.length }]));
+  if (wrote(s).join() !== 'set_options:1' || !o || o.stance !== 'balanced' || 'gold_floor' in o || o.distance !== 1 || !Array.isArray(o.slots) || o.slots.length !== 20) fails.push('LD-3 Save sent ' + JSON.stringify([wrote(s), o && { ...o, slots: o.slots && o.slots.length }]));
   s.calls.length = 0;
   await act(page, 'd-stance', '[data-val="defensive"]'); await act(page, 'save-use'); await settled(page, s, 0);
   if (wrote(s).join() !== 'set_options:1,apply:1') fails.push('LD-3 Save and Equip sent ' + JSON.stringify(wrote(s)));
@@ -624,7 +625,7 @@ async function tips(open, fails) {
   const r = await window1(open, L.kits());
   if (!r.ok) { fails.push('LD-12 Loadouts did not open'); await r.ctx.close(); return; }
   const { page } = r;
-  for (const [q, want] of [['[data-hs-act="d-chase"]', /^Chase.*Moves to Target.*Holds at 1 Tile/s], ['.ld-step[data-val="1"]', /^Distance.*Tiles From Target.*1/s], ['.ld-dist', /^Distance.*Tiles From Target/s], ['.ld-gold input', /^Gold Reserve/], ['[data-hs-act="sort"]', /^Sort.*conditions/s],
+  for (const [q, want] of [['[data-hs-act="d-chase"]', /^Chase.*Moves to Target.*Holds at 1 Tile/s], ['.ld-step[data-val="1"]', /^Distance.*Tiles From Target.*1/s], ['.ld-dist', /^Distance.*Tiles From Target/s], ['[data-hs-act="sort"]', /^Sort.*conditions/s],
     ['[data-hs-act="clear"]', /^Clear/], ['[data-hs-act="d-stance"][data-val="balanced"]', /^Balanced/]]) {
     await page.mouse.move(5, 5); await page.waitForTimeout(150);
     await page.hover(W + q, { force: true }); await page.waitForTimeout(450);
@@ -737,7 +738,7 @@ const MUTANTS = [
   ['LD-2 Overwrite does not ask', DIR + 'setups.js', "if (!sc.armingEquipped) { sc.armingEquipped = true; repaint(); return true; }", ''],
   ['LD-2 Delete does not ask', DIR + 'setups.js', 'if (sc.arming !== setup.preset) { sc.arming = setup.preset; repaint(); return true; }', ''],
   ['LD-2 a rename let go is sent', DIR + 'loadouts.js', "if (k === 'commit') sendName(ctx, sc, repaint, preset, name);", 'sendName(ctx, sc, repaint, preset, name);'],
-  ['LD-3 Save drops the gold reserve', 'src/shell/prep-draft.js', 'if (known(d.goldFloor)) o.gold_floor = d.goldFloor;', ''],
+  ['LD-3 Save drops the distance', 'src/shell/prep-draft.js', 'if (known(d.distance)) o.distance = d.distance;', ''],
   ['LD-4 another loadout takes the page unasked', DIR + 'loadouts.js', 'const go = (to) => { if (s.dirty) {', 'const go = (to) => { if (false) {'],
   ['LD-4 the window shuts unasked', 'src/shell/windows/hunt-prep.js', "askBeforeShut('hunt-prep', mayShutPrep);", ''],
   ['LD-4 Discard keeps the change', DIR + 'loadouts.js', "  dropDraft(sc);\n  sc.adding = to.to === 'new';", "  sc.adding = to.to === 'new';"],

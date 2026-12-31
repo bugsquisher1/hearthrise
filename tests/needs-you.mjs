@@ -141,13 +141,13 @@ const ARMS = {
 
 /* NY-GOLD (QA pass 6: "Brannick: out of gold" over a purse of 20,000 with 100,000 to keep): a hunt that ended gold_out is the hero's gold
    reserve reached, named from the server's reserve (hunt_settings.gold_floor), and the plain words before the settings have come; the
-   other ran-out ends keep their own words. Its press is still "Change the plan" (Hunt prep, where the gold to keep is set). */
+   other ran-out ends keep their own words. Its press is still "Change the plan" ("Change Gold Reserve" opens Hunt Preparation, whose Party Settings hold it). */
 ARMS['NY-GOLD'] = async (X) => {
   const out = [];
   const rowOf = (p) => X.N.needsRowsOf({ peers: () => [p], plan: null, wearOn: false }).find((r) => r.kind === 'cannot_start') || null;
   const keep = (floor) => ({ hunt_settings: Object.assign({}, FIXTURE.hunt_settings, { gold_floor: floor }) });
   const kept = rowOf(hero(0, 'Brannick', 'gold_out', keep(100000)));
-  if (!kept || kept.text !== 'Brannick reached the Gold Reserve of 100,000 gp.' || kept.go !== 'prep' || kept.label !== 'Change Gold Reserve') out.push('a gold_out end reads ' + JSON.stringify(kept));
+  if (!kept || kept.text !== 'Brannick reached the Gold Reserve of 100,000 gp.' || kept.go !== 'reserve' || kept.label !== 'Change Gold Reserve') out.push('a gold_out end reads ' + JSON.stringify(kept));
   const plain = rowOf(hero(0, 'Brannick', 'gold_out', { hunt_settings: null }));
   if (!plain || plain.text !== 'Brannick reached the Gold Reserve.') out.push('a gold_out end before the settings came reads ' + JSON.stringify(plain));
   /* the yard bills no reserve (Tyler 2026-12-20: "gold reserve reached (300 gp)" over 1,038 gp and a 1,500 gp hour): its own words and door */

@@ -9,8 +9,8 @@
 //         gold floor, and their own bars: each tablet's move or food with its conditions, a gap kept as a gap, a tablet switched Off kept Off;
 //         `bar` is byte-for-byte the stored array; `slots` carries the server's display fields (mana, usable, count).
 //   HPR-2 PARITY: for the setup in use, the read and hr_hunt_settings_view (the envelope's hunt_settings) answer the same seventeen keys.
-//   HPR-3 UNSET = THE ROLE DEFAULT: a number nobody saved reads null name / bar / options / gear and, for stance, target, distance, chase and
-//         gold floor, exactly what hr_hunt_role_default (2027-01-25-town-defaults.sql) and gold_floor_default say, named again in `defaults`.
+//   HPR-3 UNSET = THE ROLE DEFAULT: a number nobody saved reads null name / bar / options / gear and, for stance, target, distance, chase,
+//         exactly what hr_hunt_role_default (2027-01-25-town-defaults.sql) says, and the account's one gold reserve (4000), named again in `defaults`.
 //   HPR-4 OWN HERO ONLY: another signed-in account reads its own number, never this hero's; the signature carries no uuid and has no overload.
 //   HPR-5 EVERY NUMBER THE DATA ALLOWS: src/data/rule-subjects.js ACTION_SET_LIMITS.presets is the server's hr_hunt_limit('presets'); every
 //         number below it answers, the limit itself, a negative and a null are refused bad_preset, a bad slot bad_slot, signed out not_signed_in.
@@ -91,7 +91,7 @@ async function seed(db) {
         { action: { type: 'ability', id: cat.ab }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 45 }], join: 'and' },
         null,
         { action: { type: 'consume', id: cat.eat }, conditions: [], join: 'and', enabled: false }],
-      stance: 'offensive', target_mode: cat.mode0, distance: cat.dmin, chase: true, gold_floor: cat.gmin }), idem()]);
+      stance: 'offensive', target_mode: cat.mode0, distance: cat.dmin, chase: true }), idem()]);
     const o1 = await one(db, 'select public.hr_action_set_options(0, 1, $1::jsonb, $2::uuid)', [JSON.stringify({
       slots: [
         { action: { type: 'consume', id: cat.eat }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }, { metric: 'self_mana_pct', op: 'gte', value: 10 }], join: 'and' },
@@ -114,7 +114,7 @@ async function arms(db) {
   const [v0, v1] = await as(db, A, async () => [await read(db, 0, 0), await read(db, 0, 1)]);
   const stored0 = await one(db, 'select x.slots from public.player_action_sets x where x.user_id = $1 and x.slot = 0 and x.preset = 0', [A]);
   if (!v0 || v0.ok !== true || v0.name !== 'Boss nights' || v0.saved !== true || v0.in_use !== false || v0.hunt_open !== false || v0.locked !== false
-      || v0.stance !== 'offensive' || v0.target_mode !== cat.mode0 || v0.distance !== cat.dmin || v0.chase !== true || v0.gold_floor !== cat.gmin
+      || v0.stance !== 'offensive' || v0.target_mode !== cat.mode0 || v0.distance !== cat.dmin || v0.chase !== true || v0.gold_floor !== cat.gmin + 1
       || !v0.role || v0.discipline !== cat.disc || !v0.gear || typeof v0.gear !== 'object' || !['gear', 'worn'].includes(v0.role_from)
       || !v0.options || v0.options.stance !== 'offensive') problems.push('HPR-1 number 0 reads ' + J(v0).slice(0, 400));
   const b0 = v0 && v0.bar;
@@ -144,9 +144,10 @@ async function arms(db) {
   const rdef = await one(db, "select coalesce(public.hr_hunt_role_default($1, '{}'::text[]), '{}'::jsonb) || jsonb_build_object('gold_floor', public.hr_hunt_limit('gold_floor_default'))", [v2 && v2.role]);
   if (!v2 || v2.ok !== true || v2.saved !== false || v2.in_use !== false || v2.locked !== false || v2.name !== null || v2.bar !== null || v2.options !== null || v2.gear !== null
       || v2.role_from !== 'worn' || v2.role !== (view && view.role)) problems.push('HPR-3 an unset number reads ' + J(v2).slice(0, 400));
-  for (const k of ['target_mode', 'stance', 'distance', 'chase', 'gold_floor']) {
+  for (const k of ['target_mode', 'stance', 'distance', 'chase']) {
     if (!v2 || v2[k] === null || v2[k] === undefined || J(v2[k]) !== J(rdef && rdef[k])) problems.push('HPR-3 unset `' + k + '` reads ' + J(v2 && v2[k]) + ', the role default is ' + J(rdef && rdef[k]));
   }
+  if (!v2 || v2.gold_floor !== cat.gmin + 1) problems.push('HPR-3 an unset number shows the reserve ' + J(v2 && v2.gold_floor) + ', the account keeps ' + (cat.gmin + 1));
   if (!v2 || J(v2.defaults) !== J(rdef)) problems.push('HPR-3 `defaults` reads ' + J(v2 && v2.defaults) + ', want ' + J(rdef));
   if (!v2 || !Array.isArray(v2.slots) || v2.slots.length === 0 || v2.slots.some((s) => s && typeof s === 'object' && !s.id)) problems.push('HPR-3 an unset number\'s bar is not the role\'s default tablets: ' + J(v2 && v2.slots).slice(0, 200));
 

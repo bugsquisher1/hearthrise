@@ -327,10 +327,10 @@ async function stub(page, s) {
         return await json(Object.assign({ accrued: true }, s.next()));
       } finally { s.accrueLive--; }
     }
-    if (name === 'hr_action_set_options') {
+    if (name === 'hr_action_set_options' || name === 'hr_company_line_set') {
       if (s.holdOptions) await hold(page, r, s, 'options'); else await sleep(s.optionsDelayMs);
       /* the server saves what it confirms at the moment it answers (never before the gesture) */
-      if (s.onOptions && s.optionsReply.ok) s.onOptions(body.p_opts);
+      if (s.onOptions && s.optionsReply.ok) s.onOptions(body.p_opts || { gold_floor: Number(body.p_value) });
       return json(s.optionsReply);
     }
     /* The First target per ground (hr_hunt_target_kind_set, HS-29): held or answered like a settings save; the server saves it as it answers. */
@@ -462,7 +462,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await page.hover(P + ' .is-gold .hb-label');
         const note = await page.evaluate((p) => { const n = document.querySelector('.hb-tip.is-on p'), under = document.querySelector(p + ' .is-gold + .hb-pl-note');
           return n ? { t: n.textContent, px: parseFloat(getComputedStyle(n).fontSize), under: !!under } : { under: !!under }; }, P);
-        if (note.t !== 'Supply purchases stop when gold falls to this amount, and the hunt ends when supplies run out. Maximum ' + GOLD_FLOOR.max.toLocaleString('en-US') + ' gp.' || !(note.px >= 12) || note.under) fails.push('HS-27 the gold to keep says what it does nowhere, or as a standing paragraph: ' + JSON.stringify(note));
+        if (note.t !== 'Applies to all heroes. Supply purchases stop when gold falls to this amount, and the hunt ends when supplies run out. Maximum ' + GOLD_FLOOR.max.toLocaleString('en-US') + ' gp.' || !(note.px >= 12) || note.under) fails.push('HS-27 the gold to keep says what it does nowhere, or as a standing paragraph: ' + JSON.stringify(note));
         await page.click(P + ' .hb-pl-head [data-hs-act="panel"]');
         const before = s.sent('hr_action_set_options').length;
         await page.click(P + ' [data-opt="distance"][data-val="1"]');
@@ -793,12 +793,12 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await one('chase', () => page.click(P + ' [data-opt="chase"]'), JSON.stringify({ chase: !chase0 }), { chase: !chase0 });
         const d0 = FIXTURE.hunt_settings.distance;
         await one('distance', () => page.click(P + ' [data-opt="distance"][data-val="1"]'), JSON.stringify({ distance: d0 + 1 }), { distance: d0 + 1 });
-        /* The gold to keep: typed, sent once on change; in flight the field shows the server's 300, then the confirmed 500. */
+        /* The Gold Reserve, the account's own line (4000-account-gold-reserve.sql): typed, sent once on change; in flight the field shows the server's 300, then the confirmed 500. */
         const G = P + ' [data-opt="gold_floor"]';
         await unfold();
         const g0 = await page.evaluate((g) => document.querySelector(g) && document.querySelector(g).value, G);
         if (g0 !== '300') fails.push('HS-12 the gold to keep does not show the server’s 300: ' + JSON.stringify(g0));
-        const gBefore = s.calls.filter((c) => c.name === 'hr_action_set_options').length;
+        const gBefore = s.calls.filter((c) => c.name === 'hr_company_line_set').length;
         /* The server's 500 is saved at its answer (s.onOptions); it used to be set BEFORE the typing, so a
            live-view re-read landing first on a slow box made 500 the server's already: no change, no intent. */
         s.holdOptions = true;
@@ -806,11 +806,11 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await page.dispatchEvent(G, 'change');
         const gMid = await page.evaluate((g) => ({ v: document.querySelector(g).value, off: document.querySelector(g).disabled }), G);
         if (gMid.v !== '300' || !gMid.off) fails.push('HS-12 the gold to keep showed the new value (or stayed on) before the server confirmed: ' + JSON.stringify(gMid));
-        await until(() => s.sent('hr_action_set_options').length > gBefore);
+        await until(() => s.sent('hr_company_line_set').length > gBefore);
         s.release('options');
         const gDone = await wait(page, (g) => document.querySelector(g).value === '500' && !document.querySelector(g).disabled, G);
-        const gSent = s.calls.filter((c) => c.name === 'hr_action_set_options').slice(gBefore).map((c) => JSON.stringify(c.body.p_opts));
-        if (!gDone || gSent.length !== 1 || gSent[0] !== '{"gold_floor":500}') fails.push('HS-12 the gold to keep sent ' + JSON.stringify(gSent) + ', shows ' + await page.evaluate((g) => document.querySelector(g).value, G));
+        const gSent = s.calls.filter((c) => c.name === 'hr_company_line_set').slice(gBefore).map((c) => c.body.p_line + ' ' + c.body.p_value);
+        if (!gDone || gSent.length !== 1 || gSent[0] !== 'gold_reserve 500') fails.push('HS-12 the gold to keep sent ' + JSON.stringify(gSent) + ', shows ' + await page.evaluate((g) => document.querySelector(g).value, G));
         /* Refused: the server's 500 stays, the line says why. */
         s.optionsReply = { ok: false, error: 'rate_limited' };
         await page.fill(G, '800');

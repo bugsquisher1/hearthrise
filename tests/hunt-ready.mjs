@@ -9,7 +9,7 @@
 //
 //   HR-1  the four heroes side by side, each fact under its own hero: name, Level, Stamina, bag space; whole in the window with nothing to scroll at
 //         1440x900 and 1366x768, the standing heroes where they fit; no word cut in three languages; Start Hunt always in view
-//   HR-2  a press answers for the hero whose column it stands in: the loadout, the Gold Reserve, the after-hunt choice and the food each send one intent
+//   HR-2  a press answers for the hero whose column it stands in: the loadout, the after-hunt choice and the food each send one intent
 //         with that hero's seat, and nothing for another
 //   HR-3  Food pressed lists the hero's other food: the pick takes the slot's place on the Action Bar and keeps its rule
 //   HR-4  "3 Upgrades" lists each piece with what it replaces and gains before anything is worn; Equip Upgrades then equips that hero's
@@ -47,7 +47,7 @@ const party = ({ now = null, job = null, seats = 4 } = {}) => (e, slot = 0) => {
   e.hunt_after = { choice: slot === 2 ? 'train' : 'wait', skill: slot === 2 ? 'melee' : null, grace_s: 60, job: { kind: 'trade_job', id: 'shaft_b0', left: 20 }, now: now ? { session: 's1', choice: slot === 2 ? 'train' : 'wait', skill: slot === 2 ? 'melee' : null } : null, last: null };
   e.company = { wear_upgrades: true, keep_going: false, if_one_falls: 'all_home', heroes: 4 };
   e.danger = { risk: 'steady', limit: 25, held: {}, deepest: {}, deaths: {} };
-  e.hunt_settings.gold_floor = 5000 + slot;
+  e.hunt_settings.gold_floor = 5000;
   const OWN = e.hunt_settings.discipline = 'shield';
   e.hunt_presets = [{ preset: 0, name: 'Hunt', gear: {}, discipline: OWN }, { preset: 1, name: 'Mana train', gear: { weapon: 'iron_sword' }, discipline: OWN }, { preset: 2, name: 'Archer', gear: { weapon: 'short_bow' }, discipline: 'ranged' }];
 
@@ -61,7 +61,7 @@ const LOOK = (w) => {
   const words = [...root.querySelectorAll('h3, p, b, i, small, span, button')].filter((e) => shown(e) && !e.closest('.hf-risk') && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()));
   return {
     heroes: [0, 1, 2, 3].map((i) => ({ name: q(at('.rdy-who', i), 'h3'), level: q(at('.rdy-who', i), '.rdy-name > span'), stamina: q(at('.rdy-who', i), '.rdy-st > b'), bag: q(at('.rdy-who', i), '.rdy-bag > b'), work: q(at('.rdy-who', i), '.rdy-work'),
-      gold: (at('.rdy-sups', i).querySelector('input') || {}).value, slot: at('.rdy-sups', i).getAttribute('data-slot'), after: q(at('.rdy-afters', i), '.rdy-lock'), ups: q(at('.rdy-loads', i), '.rdy-ups') })),
+      slot: at('.rdy-sups', i).getAttribute('data-slot'), after: q(at('.rdy-afters', i), '.rdy-lock'), ups: q(at('.rdy-loads', i), '.rdy-ups') })),
     aligned: ['.rdy-loads', '.rdy-sups', '.rdy-afters'].every((l) => [0, 1, 2, 3].every((i) => Math.abs(at(l, i).getBoundingClientRect().left - at('.rdy-who', i).getBoundingClientRect().left) < 1.5)),
     scroll: page.scrollHeight - page.clientHeight, standing: root.querySelectorAll('.rdy-stage canvas').length && shown(root.querySelector('.rdy-stage')),
     start: (() => { const b = root.querySelector('.hw-hunt-enter'), r = b.getBoundingClientRect(); return shown(b) && r.bottom <= win.bottom + 1 && r.bottom <= innerHeight; })(), risk: shown(root.querySelector('.hf-risk')),
@@ -102,7 +102,7 @@ async function checks(overrides, shots, opts) {
       if (it.ok) {
         const r = await page.evaluate(LOOK, '.rdy');
         await shot(page, 'hunt-ready-' + width + (lang ? '-' + lang : ''));
-        if (!lang && JSON.stringify(r.heroes.map((h) => [h.name, h.level, h.stamina, h.bag, h.gold, h.slot])) !== JSON.stringify(KIT.map(([n, l], i) => [n, 'Level ' + l, ['9h', '12h', '11h 30m', '1h 30m'][i], '17 / 60', String(5000 + i), String(i)]))) fails.push('HR-1 the columns read ' + JSON.stringify(r.heroes));
+        if (!lang && JSON.stringify(r.heroes.map((h) => [h.name, h.level, h.stamina, h.bag, h.slot])) !== JSON.stringify(KIT.map(([n, l], i) => [n, 'Level ' + l, ['9h', '12h', '11h 30m', '1h 30m'][i], '17 / 60', String(i)]))) fails.push('HR-1 the columns read ' + JSON.stringify(r.heroes));
         if (!r.aligned) fails.push('HR-1 a fact stands under another hero' + at);
         if (!lang && r.scroll > 1) fails.push('HR-1 the window scrolls by ' + r.scroll + at);
         if (r.standing !== (width === 1440)) fails.push('HR-1 the heroes ' + (r.standing ? 'stand' : 'do not stand') + at);
@@ -117,7 +117,10 @@ async function checks(overrides, shots, opts) {
       if (it.ok) {
         const go = async (f) => { const from = s.calls.length; await f().catch((e) => fails.push('HR-2 ' + e.message.split('\n')[0])); return settle(page, s, from); };
         only('HR-2', 'the third hero\'s loadout', await go(() => page.selectOption(col('.rdy-loads', 2) + 'select', '1')), /^hr_hunt_preset_apply .*"p_slot":2,"p_preset":1/);
-        only('HR-2', 'the second hero\'s Gold Reserve', await go(async () => { await page.fill(col('.rdy-sups', 1) + 'input', '7000'); await page.keyboard.press('Tab'); }), /^hr_action_set_options .*"p_slot":1,.*"gold_floor":7000/);
+        const boxes = await page.evaluate((w) => [...document.querySelectorAll(w + 'input[type="number"]')].filter((e) => e.getClientRects().length && +e.max === 100000).map((e) => [e.value, !!e.closest('.rdy-party'), e.labels[0].textContent]), R);
+        if (JSON.stringify(boxes) !== '[["5000",true,"Gold Reservegp"]]') fails.push('HR-2 the Gold Reserve is one box for the account, in Party Settings: ' + JSON.stringify(boxes));
+        only('HR-2', 'the Gold Reserve', await go(async () => { await page.fill(R + '.hw-after-gold input', '7000'); await page.keyboard.press('Tab'); }), /^hr_company_line_set .*"p_line":"gold_reserve","p_value":"7000"/);
+        only('HR-2', 'a Gold Reserve past the most', await go(async () => { await page.fill(R + '.hw-after-gold input', '150000'); await page.keyboard.press('Tab'); }), /^hr_company_line_set .*"p_value":"100000"/);
         only('HR-2', 'the fourth hero\'s after-hunt choice', await go(() => page.selectOption(col('.rdy-afters', 3) + 'select', 'job')), /^hr_hunt_after_set .*"p_slot":3,"p_choice":"job"/);
         /* HR-3 */
         const was = s.env.hunt_settings.slots, eats = (x) => !!x && !!x.action && x.action.type === 'consume';
@@ -250,6 +253,7 @@ const MUTANTS = [
   ['HR-1 the heroes never stand', WIN, "  cls(root, 'is-tall', true);", "  cls(root, 'is-tall', false);"],
   ['HR-1 the page takes the foot out of the window', 'src/styles/hunt-ready.css', 'min-height: 0; overflow: hidden auto;', 'flex-shrink: 0; min-height: 900px; overflow: hidden;'],
   ['HR-2 every press answers for the leader', WIN, "(at && ctx.peers().find((o) => String(o.slot) === at.getAttribute('data-slot'))) || ctx.character", 'ctx.character'],
+  ['HR-2 a Gold Reserve past the most goes back to what it was', 'src/shell/prep-draft.js', 'return Math.max(GOLD_FLOOR.min, Math.min(GOLD_FLOOR.max, n));', 'return n > GOLD_FLOOR.max ? null : n;'],
   ['HR-3 the picked food goes on as a new one', PICK, "if (!was || was.action.type !== 'consume') return", 'if (was || !was) return'],
   ['HR-4 the upgrades go on unseen', WIN, 'openUpgrades(ctx, o.h, plan, o.el, o.sc, o.repaint)', 'plan.go()'],
   ['HR-5 Set for All sets one hero', WIN, 'c.options.some((x) => x.value === value); }) : [];', 'c.options.some((x) => x.value === value); }).slice(0, 1) : [];'],

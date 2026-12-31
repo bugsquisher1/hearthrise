@@ -258,7 +258,6 @@ export const IRONHUD = {
   dealt_by: 'Zadane obrażenia według ataku',
   dealt_type: 'Zadane obrażenia według typu',
   remove_tip: 'Usuń z drużyny: {name}',
-  gold_reserve: 'Rezerwa złota',
   combat_settings: 'Ustawienia walki',
   combat_more: 'Więcej ustawień walki',
   titles_waiting: '{count} [tytuł|tytuły|tytułów] do odebrania',

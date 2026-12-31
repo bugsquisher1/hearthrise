@@ -172,7 +172,7 @@ const MUTANTS = [
   ['DR-6 no pup by the fire', PAGE, 'if (size) drawPup(', 'if (false) drawPup('],
   ['DR-6 the pup counts tomorrow\'s reward', PAGE, 'pupHtml(size, d.n - 1)', 'pupHtml(size, d.n)'],
   ['DR-6 no pup in town', 'src/world/world-boot.js', 'f.hero.pup = heroPup(character);', ''],
-  ['DR-6 the days are blank numbers', 'src/shell/windows/daily.js', "cls(root, 'is-tall', view.innerHeight >= TALL_PX && view.innerWidth > NARROW_PX);", ''],
+  ['DR-6 the days are blank numbers', 'src/shell/windows/daily.js', "cls(root, 'is-tall', view.innerHeight >= TALL_PX && root.clientWidth >= WEEK_PX);", ''],
   ['DR-6 the square is missing under the fire', 'src/shell/windows/town-iron/brush.js', "['common', 'hearth', 'pup', 'props']", "['hearth', 'pup']"],
   ['DR-6 a gray press says nothing', 'src/shell/windows/daily.js', "(SC.pick ? (out ? t('daily.storage') : '') : t('daily.choose'))", "(out ? t('daily.storage') : '')"],
   ['DR-6 a long language runs out of the window', 'src/styles/daily.css', '.dr-pick { --fl: var(--k-title); display: grid;', '.dr-pick { --fl: var(--k-title); display: grid; white-space: nowrap; width: 330px;'],

@@ -1153,10 +1153,10 @@ async function checks(overrides, shots, opts) {
       if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push(at + 'CONTROL: the window did not open');
       else {
         await ready(page);
-        const r = await page.evaluate((w) => [...document.querySelectorAll(w + '.rdy-sups .hb-pl-row.is-gold')].filter((e) => e.getClientRects().length).map((e) => { const i = e.querySelector('input'); i.value = '1000000'; const b = e.closest('.rdy-at').getBoundingClientRect(), u = e.lastElementChild.getBoundingClientRect(); return { past: Math.round(u.right - b.right), typed: Math.round(i.clientWidth), wide: Math.round(b.width) }; }), W);
+        const r = await page.evaluate((w) => [...document.querySelectorAll(w + '.rdy-party .hw-after-gold')].filter((e) => e.getClientRects().length).map((e) => { const i = e.querySelector('input'); i.value = '1000000'; const b = e.closest('.rdy-party').getBoundingClientRect(), u = e.lastElementChild.getBoundingClientRect(); return { past: Math.round(u.right - b.right), typed: Math.round(i.clientWidth), wide: Math.round(b.width) }; }), W);
         await shot(page, 'hunts-iron-half-reserve-' + (lang || 'en'));
         if (process.env.HU_SAY) console.log(at, JSON.stringify(r));
-        if (!r.length || r.some((x) => x.past > 0 || x.typed < 56)) fails.push(at + 'the Gold Reserve stands ' + JSON.stringify(r));
+        if (r.length !== 1 || r.some((x) => x.past > 0 || x.typed < 56)) fails.push(at + 'the Gold Reserve stands ' + JSON.stringify(r));
       }
       await done('HU-48', it);
     }
@@ -1406,7 +1406,7 @@ const MUTANTS = [
   ['HU-51 a death\'s costs stand over the plates again', 'src/styles/hunts-iron.css', '.hf-pen:not([hidden]) { position: absolute; left: calc(100% + 4 * var(--m-ap)); bottom: calc(18.5 * var(--m-ap));', '.hf-pen:not([hidden]) { position: static;'],
   ['HU-52 the comparison counts to 20 on Bold', 'src/shell/windows/hunt-compare.js', '? ofDepths(n, most)', '? ofDepths(n)'],
   ['HU-50 the longer languages\' region tabs stand wide', 'src/styles/hunts-iron.css', '.is-iron .hmap-tab { padding-inline: 0; letter-spacing: 0; }', '.is-iron .hmap-tab { }'],
-  ['HU-48 the Gold Reserve keeps one line on half a screen', 'src/styles/hunt-ready.css', '.hb-pl-row.is-gold > .hb-label { flex: 1 0 100%; }', '.hb-pl-row.is-gold > .hb-label { }'],
+  ['HU-48 the Gold Reserve has no room for its number', 'src/styles/hunt-ready.css', '.hw-after-gold > input { width: 96px;', '.hw-after-gold > input { width: 40px;'],
   ['HU-49 a full bag\'s refusal has no way out', 'src/shell/make-room.js', 'if (!last || !sc.msg || last.said !== sc.msg) return null;', 'return null;'],
   ['HU-47 a hidden map keeps another region\'s grounds', 'src/shell/windows/hunt-map.js', 'if (!w || !h) { st.L = null; return; }', 'if (!w || !h) return;'],
   ['HU-27 a 1366x768 screen loses its map', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 800;'],

@@ -268,7 +268,6 @@ export const IRONHUD_TEXT = Object.freeze({
   dealt_by: 'Damage Dealt by Attack',
   dealt_type: 'Damage Dealt by Type',
   remove_tip: 'Remove {name} from the party',
-  gold_reserve: 'Gold Reserve',
   /* the bar's rail of combat settings, and its last press */
   combat_settings: 'Combat Settings',
   combat_more: 'Advanced Combat Settings',

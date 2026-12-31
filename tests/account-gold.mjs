@@ -743,7 +743,7 @@ async function huntArms(mutate, M) {
   // G6 THE FLOOR IS ON THE ACCOUNT PURSE.
   {
     const u = await d.newAccount();
-    await d.options(u, 0, { gold_floor: 80 });
+    await d.options(u, 1, { gold_floor: 80 });   // set on the other hero: the reserve is the account's (4000-account-gold-reserve.sql)
     await d.seedPurse(u, 100);
     await hunting(d, u, [0]);
     let p = await propose(M, d, u, 0);

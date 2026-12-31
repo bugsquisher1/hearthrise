@@ -17,7 +17,6 @@
 :root[data-ui="iron"] .rdy .rdy-all { width: auto; min-height: 0; height: calc(13 * var(--m-ap)); padding-block: 0; }
 :root[data-ui="iron"] .rdy :is(select, .hh-num) { min-width: 0; }
 :root[data-ui="iron"] .rdy-four select { width: 100%; }
-:root[data-ui="iron"] .rdy-sups .hb-gold { flex: 0 0 96px; }   /* the sum stands by its label, not at the far end of the column */
 :root[data-ui="iron"]:not(:lang(en)) .rdy-afters select { padding-inline: 4px; letter-spacing: -.035em; }   /* "Repeat last job" names the job */
 
 /* the heroes standing over their plates, on a tall screen in town */
@@ -65,14 +64,9 @@
 :root[data-ui="iron"] .rdy-imbs > li > b { font-weight: 700; color: var(--k-value); }
 :root[data-ui="iron"] .rdy-imbs > li[data-tone="warn"] > b { color: var(--k-loss); }
 :root[data-ui="iron"] .rdy-sups .hh-opt { margin: calc(3 * var(--m-ap)) 0 0; }
-/* a half-width window: the Gold Reserve's name on its own line, the field and its gp whole under it */
 @container hunts (max-width: 1240px) {
   :root[data-ui="iron"]:not(:lang(en)) .rdy .hp-cells { grid-template-columns: repeat(3, minmax(min-content, 1fr)) max-content; }   /* "Amunicja" lay on "Błogosławieństwo" (words audit 144) */
   :root[data-ui="iron"]:not(:lang(en)) .rdy .hp-cell > :is(i, small) { letter-spacing: -.04em; }
-}
-@media (max-width: 1180px) {
-  :root[data-ui="iron"] .rdy-sups .hb-pl-row.is-gold { flex-wrap: wrap; row-gap: 0; }
-  :root[data-ui="iron"] .rdy-sups .hb-pl-row.is-gold > .hb-label { flex: 1 0 100%; }
 }
 :root[data-ui="iron"] .rdy-cost { display: flex; justify-content: space-between; margin: calc(2 * var(--m-ap)) 0 0; }
 :root[data-ui="iron"] .rdy-cost[hidden] { display: none; }
@@ -85,8 +79,11 @@
 /* what the whole party does: two settings on a line, each label beside its answer */
 :root[data-ui="iron"] .rdy-party[hidden] { display: none; }
 :root[data-ui="iron"] .rdy-party .hw-after { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(2 * var(--m-ap)) calc(18 * var(--m-ap)); margin: 0 0 calc(2 * var(--m-ap)); padding: 0; border: 0; background: none; box-shadow: none; }
-:root[data-ui="iron"] .rdy-party :is(.hw-after-party, .hw-after-wear):not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0; margin: 0; }
+:root[data-ui="iron"] .rdy-party :is(.hw-after-party, .hw-after-wear, .hw-after-gold):not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0; margin: 0; }
 :root[data-ui="iron"] .rdy-party .hw-after-wear-name { grid-column: auto; }
+:root[data-ui="iron"] .rdy-party .hw-after-gold[hidden] { display: none; }
+:root[data-ui="iron"] .rdy-party .hw-after-gold { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .rdy-party .hw-after-gold > input { width: 96px; margin-right: calc(3 * var(--m-ap)); font: 700 var(--t-small)/1.3 var(--f-ui); text-align: right; }
 
 /* the foot: the ground, the Risk, the Start */
 :root[data-ui="iron"] .rdy > .hw-hunt-warn:empty { display: none; }

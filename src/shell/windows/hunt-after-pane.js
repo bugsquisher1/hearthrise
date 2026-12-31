@@ -17,6 +17,8 @@
 // leave also": there was, behind the Party panel's gear): When Stamina or Supplies Run Out, and When a Hero Dies or a Bag Fills
 // (widgets/party-leave.js, 1093 and 1913), on a road ground's page in a party, where the hunt is planned. The leader's answers, the server's, open during a
 // hunt too; a leader of this account answers from any of its heroes' pages, another account's is read with its name.
+// THE GOLD RESERVE (Tyler 2026-12-31: "gold reserve should just be a single box since it's only one account"; 4000-account-gold-reserve.sql): the account's one
+// number, in Hunt Preparation's Party Settings (`party` below). It was a box in each hero's column.
 // This module draws and sends; it holds no state.
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, prop, cls, attr, element } from '../../render/paint.js';
@@ -25,6 +27,10 @@ import { t } from '../../render/player-text.js';
 import { afterChoices, afterPick, thenWords } from '../hunt-after.js';
 import { setHuntAfter } from '../../session/hunt-after-intents.js';
 import { companyPlanOf } from '../../session/company-sections.js';
+import { goldFloorOf } from '../../session/hunt-sections.js';
+import { goldFloorFrom } from '../prep-draft.js';
+import { GOLD_FLOOR } from '../../data/hunt-sessions.js';
+import { whole } from '../../render/format.js';
 import { setCompanyLine } from '../../session/carry-on-intents.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { setLeaveTogether, setFallTogether } from '../../session/party-intents.js';
@@ -57,8 +63,12 @@ export function afterHtml(party = '') {
     + '</div>'
     + '<div class="hw-after-wear hw-after-keep" hidden><span class="hw-after-wear-name" title="' + esc(t('away.line_keep_tip')) + '">' + esc(t('away.line_keep')) + '</span>'
     + ['on', 'off'].map((v) => '<button type="button" class="hh-seg" data-hs-act="after-keep" data-value="' + v + '" aria-pressed="false">' + esc(t('away.line_' + v)) + '</button>').join('')
-    + '</div></section>';
+    + '</div>' + (party ? goldHtml() : '') + '</section>';
 }
+
+/* the account's one Gold Reserve: its name, its number, its unit */
+const goldHtml = () => '<label class="hw-after-gold" title="' + esc(t('bar.tip_gold_line', { gold: whole(GOLD_FLOOR.max) })) + '" hidden><span class="hw-after-wear-name">' + esc(t('hunts.f_gold_reserve')) + '</span>'
+  + '<input type="number" class="hh-num" min="' + GOLD_FLOOR.min + '" max="' + GOLD_FLOOR.max + '" step="50" inputmode="numeric" data-hs-act="after-gold"><span>' + esc(t('prep.gold_word')) + '</span></label>';
 
 /* One company line's On and Off, as the server holds it (`on`: true, false, or null when the server has not said), off while a press is out. */
 function patchLine(row, act, on, off) {
@@ -100,9 +110,9 @@ export function patchAfter(det, ctx, v) {
   if (!sec) return;
   const c = afterChoices(ctx.character);
   /* a server older than the itinerary sends no section: no control, nothing to press */
-  prop(sec, 'hidden', !c);
-  if (!c) return;
   const pick = sec.querySelector('.hw-after-pick');
+  prop(sec, 'hidden', !!pick && !c);
+  if (pick && !c) return;
   if (pick) patchPick(pick, ctx.doc, c, !!v.off || !!v.now);
   if (pick) text(sec.querySelector('.hw-after-note'), v.now ? [thenWords(ctx.character), t('away.after_hunting')].filter(Boolean).join(' ') : c.note);   // two labels, one stop between (QA pass 7: they ran together)
   patchParty(sec, ctx, v);
@@ -113,6 +123,11 @@ export function patchAfter(det, ctx, v) {
   /* Keep going: on a road ground's page once the server has said it (a server before 1186 sends no keep_going: no switch to press) */
   prop(keep, 'hidden', !v.road || !co || co.keepOn === null);
   patchLine(keep, 'after-keep', co ? co.keepOn : null, v.off);
+  const gold = sec.querySelector('.hw-after-gold'), has = gold && goldFloorOf(ctx.character), box = gold && gold.querySelector('input');
+  if (!gold) return;
+  prop(gold, 'hidden', has === null);
+  prop(box, 'disabled', !!v.off);
+  if (has !== null && (v.off || ctx.doc.activeElement !== box)) prop(box, 'value', String(has));   // the number being typed is left alone
 }
 
 /** The controls' presses: the choice the data lists, sent as it is; the party's two lines, sent for its leader; Wear upgrades and Keep going, ONE line each for the company. `send(fn)`
@@ -120,6 +135,13 @@ export function patchAfter(det, ctx, v) {
 export function actAfter(ctx, action, ev, el, send) {
   if (action === 'after-wear' || action === 'after-keep') {
     if (ev.type === 'click') send(() => setCompanyLine(ctx.account, ctx.character, action === 'after-keep' ? 'keep_going' : 'wear_upgrades', el.getAttribute('data-value')));
+    return true;
+  }
+  if (action === 'after-gold') {
+    if (ev.type !== 'change') return true;
+    const now = goldFloorOf(ctx.character), typed = goldFloorFrom(el.value), n = typed === null ? now : typed;
+    el.value = n === null ? '' : String(n);   // past the most it takes, the most
+    if (n !== null && n !== now) send(() => setCompanyLine(ctx.account, ctx.character, 'gold_reserve', String(n)));
     return true;
   }
   const line = PARTY_LINES.find((l) => l.act === action);

@@ -29,7 +29,6 @@ import { afterChoices, afterPick } from '../hunt-after.js';
 import { assignToBar } from '../bar-assign.js';
 import { freeHeroes, setupsOf } from '../hunt-go.js';
 import { splitHere } from '../own-party.js';
-import { sendOption } from '../widgets/settings-intent.js';
 import { loadoutName } from '../widgets/iron-slots.js';
 import { useSetup } from './hunt-prep/setups.js';
 import { sayFoot } from './company-pane.js';
@@ -156,8 +155,6 @@ const MINE = Object.freeze({
   'ready-upgrades': (ctx, o) => { const plan = upgradesFor(stripSeats(ctx.character, ctx.peers()).map((s) => s.cs).filter(Boolean)).get(o.h); if (plan && plan.picks.length) openUpgrades(ctx, o.h, plan, o.el, o.sc, o.repaint); },
   'ready-bag': (ctx, o) => { if (o.h === o.shown || !ctx.goTo) ctx.wm.open('inventory'); else ctx.goTo(o.h.slot, 'inventory'); },
   'ready-hunts': (ctx) => { ctx.wm.close(ID); ctx.wm.open('hunts'); },
-  /* the Gold Reserve, each hero's own */
-  opt: (ctx, o) => { if (o.ev.type === 'change') sendOption(as(ctx, o.h), o.el.closest('.rdy-at'), o.el, o.repaint); },
 });
 
 renderHuntReady.act = function actHuntReady(shown, body, action, ev, el) {

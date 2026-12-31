@@ -56,10 +56,22 @@ async function pure(base = ROOT) {
   const back = readFileSync(join(base, 'src/shell/windows/report-back.js'), 'utf8'), foot = readFileSync(join(base, 'src/shell/windows/report-foot.js'), 'utf8');
   is('RB-7 on the report', /next = \[goal [^\n]*\n\s*rewardGoal\(cs\), shop, bar, /.test(back), true);
   /* RB-9: abilities the hero has and uses in no slot stand among the goals, and an empty board gives them its place */
-  const slots = (held) => held.map((id) => ({ action: { type: 'ability', id }, enabled: true, conditions: [] })), BARS = (held) => ({ preset: 0, role: 'mage', discipline: 'destruction', slots: slots(held) });
-  const caster = (...held) => ({ slot: 0, status: 'open', record: { residue: {} }, read: (k) => (k === 'hunt_settings' ? BARS(held) : k === 'skills' ? { magic: { xp: 1, level: 16 } } : null) });
+  const slots = (held) => held.map((id) => ({ action: { type: 'ability', id }, enabled: true, conditions: [] })), BARS = (held) => ({ preset: 0, role: 'mage', discipline: 'destruction', slots: Array.from({ length: 20 }, (_, i) => slots(held)[i] || { empty: true }) });
+  const mage = (slot, name, held, seen = []) => ({ slot, status: 'open', record: { residue: { abilitySeen: seen } }, read: (k) => (k === 'name' ? name : k === 'hunt_settings' ? BARS(held) : k === 'skills' ? { magic: { xp: 1, level: 16 } } : null) }), caster = (...held) => mage(0, 'Edda', held);
   is('RB-9 two waiting', (abilityGoal(caster('arcane_barrier', 'fireball')) || []).slice(0, 3), ['bar', 'Available Abilities', '2']);
   is('RB-9 none waiting', abilityGoal(caster('arcane_barrier', 'fireball', 'frost_lance', 'living_flame')), null);
+  /* RB-12: every hero's, and whose (played 2026-12-31: three of four went on a second hunt with an ability in no slot, and the report counted the one on screen) */
+  const { aimAbility, newAbilitiesOf } = await import(pathToFileURL(join(base, 'src/shell/hero-todo.js')).href);
+  const ALL = ['arcane_barrier', 'fireball', 'frost_lance', 'living_flame'], four = [mage(0, 'Edda', ALL), mage(1, 'Bram', ALL.slice(0, 2)), mage(2, 'Cole', ALL.slice(0, 3)), mage(3, 'Dora', ALL.slice(0, 3), newAbilitiesOf(mage(3, 'Dora', ALL.slice(0, 3))))];
+  const theirs = abilityGoal(four[0], four) || [];
+  is('RB-12 the party\'s, by name', theirs.slice(1, 4), ['Available Abilities', '3', 'Bram and Cole']);
+  is('RB-12 a press opens the first who has one', theirs[5] && theirs[5].slot, 1);
+  is('RB-12 the hero on screen before the others', ((abilityGoal(four[2], four) || [])[5] || {}).slot, 2);
+  is('RB-12 one left off on purpose is not said again', abilityGoal(four[3]), null);
+  const at = {};
+  aimAbility({ setAttribute: (k, v) => { at[k] = v; }, getAttribute: (k) => at[k] ?? null, removeAttribute: (k) => { delete at[k]; } }, four[1]);
+  is('RB-12 the button is the hero card\'s own press', at, { 'data-app': 'open-hero', 'data-slot': '1', 'data-win': 'configure-action' });
+  is('RB-12 on the report', /abilityGoal\(cs, heroes\), shop/.test(back) && /aimAbility\(v, f\[5\]\); v\.onclick = \(\) => pressTodo\(v\)/.test(back), true);
   /* RB-11: what the Shop sells the party now stands among the goals at the sum its one button takes, and nothing it can't pay for (played 2026-12-31: a party back
      at Level 17 in Bronze, with the gold for every Iron weapon, was told of none) */
   const offers = ['iron_sword', 'copper_ring', 'leather_gloves'].map((item, i) => ({ offer: 'equip.' + item, item, kind: 'gear', price: [21000, 180, 120][i] }));
@@ -71,6 +83,18 @@ async function pure(base = ROOT) {
   is('RB-11 the Shop\'s own sum', said && said.slice(0, 3), ['shop', 'Shop Upgrades', gold(sum ? sum.total : 0)]);
   is('RB-11 it opens the Shop', said && said[4], { win: 'shop', tab: null, find: null });
   is('RB-11 nothing the purse can\'t pay for', shopGoal ? shopGoal(party(510)[0], party(510)) : 'none', null);
+  is('RB-11 small change beside the purse goes unsaid', shopGoal ? shopGoal(party(2000000)[0], party(2000000)) : 'none', null);
+  /* RB-13: what the sum buys is what Equip Upgrades would put on from the bag: each hero's own weapon and armor type, with every plain piece of its Level on sale */
+  const { ITEMS } = await import(pathToFileURL(join(base, 'src/data/items.js')).href), { upgradeOf } = await import(pathToFileURL(join(base, 'src/shell/widgets/upgrade-line.js')).href);
+  const { STARTER_SETS: PRACTICE } = await import(pathToFileURL(join(base, 'src/data/start-kit.js')).href), { fitsLevel } = await import(pathToFileURL(join(base, 'src/shell/next-buy.js')).href);
+  const wares = Object.entries(ITEMS).filter(([id, x]) => /^(bronze|iron|leather|hide|cloth|linen|copper|oak|maple|ash)_|^longbow$/.test(id) && !/_(fine|true|heavy)$/.test(id) && x.slot && (x.reqLv || 1) <= 17).map(([id]) => id), types = new Set();
+  for (const [, [weapon]] of Object.entries(PRACTICE)) {
+    const wears = (bag) => { const h = rich(0, 9e6), read = h.read; h.read = (k) => (k === 'equipment' ? { weapon } : k === 'inventory' ? bag : k === 'shop' ? { offers: wares.map((item) => ({ offer: 'equip.' + item, item, kind: 'gear', price: 100 })), bids: {} } : read(k)); return h; };
+    const row = (list) => Object.fromEntries(list.map((x) => [x.slot, x.id]).sort()), sold = row(outfitHeroes(wears({}), [])[0].picks), worn = row(upgradeOf(wears(Object.fromEntries(wares.map((id) => [id, 2])))).picks.filter((x) => fitsLevel(ITEMS[x.id], 17)));
+    is('RB-13 ' + weapon, sold, worn); types.add(sold.weapon);
+    if (process.argv.includes('--say')) console.log(weapon, JSON.stringify(sold));
+  }
+  is('RB-13 heroes of different weapons are sold different ones (CONTROL)', types.size > 2, true);
   is('RB-11 on the report', /rewardGoal\(cs\), shop, bar, /.test(back), true);
   is('RB-10 nor beside the foot\'s own button to it', /way \|\| foot \|\| \(cur\.live/.test(back) && /foot: !!town && town\.primary === 'ground'/.test(readFileSync(join(base, 'src/shell/windows/report-side.js'), 'utf8')), true);
   /* RB-10: a hunt still on names the ground to move on to once, in the foot, where it opens Hunts (played in Portuguese and Polish 2026-12-30: said twice, it took the
@@ -145,9 +169,13 @@ const MUTANTS = [
   ['RB-7 the rewards are said with none to claim', BACK, "return count ? ['quests'", "return true ? ['quests'"],
   ['RB-7 the goals leave the rewards out', BACK, '        rewardGoal(cs), shop, bar, way', '        shop, bar, way'],
   ['RB-11 the report names another sum than the Shop', BACK, 'gold(plan.total)', 'gold(plan.left)'],
+  ['RB-11 small change is a goal', BACK, 'plan && worthIt(purse)({ gold: plan.total }) ?', 'plan ?'],
   ['RB-11 the Shop\'s upgrades go unsaid', BACK, 'rewardGoal(cs), shop, bar, way', 'rewardGoal(cs), bar, way'],
   ['RB-10 the next ground is said beside the foot\'s button', BACK, 'way || foot || (cur.live', 'way || (cur.live'],
-  ['RB-9 abilities in use count as waiting', BACK, 'set.slots, set.discipline', '[], set.discipline'],
+  ['RB-9 abilities in use count as waiting', 'src/shell/hero-todo.js', 'groupOffers(plan.groups, set.slots, set.discipline', 'groupOffers(plan.groups, [], set.discipline'],
+  ['RB-12 the hero on screen alone is counted', BACK, 'abilityGoal(cs, heroes), shop', 'abilityGoal(cs), shop'],
+  ['RB-12 the press opens the hero on screen', BACK, "null, own[0].o] : null", "null, cs] : null"],
+  ['RB-13 a hero is sold what its weapon has no use for', 'src/shell/next-buy.js', '    prefer: o.prefer, chosen: o.chosen });', "    prefer: 'heavy', chosen: 'heavy' });"],
   ['RB-10 the next ground is said twice', BACK, 'way || foot || (cur.live && outgrownNow(cs)) ?', 'way ?'],
   ['RB-8 the way on pushes Return to Town along', 'src/shell/windows/report-foot.js', 'again.before(goOn)', 'again.after(goOn)'],
   ['RB-6 a hunt has the room of the town', 'src/shell/windows/report-stage.js', 'OPEN_SHORT_PX[under] || SHORT_PX', 'SHORT_PX'],

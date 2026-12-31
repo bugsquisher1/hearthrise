@@ -15,6 +15,11 @@ Branch `claude/project-thread-cbqaz2`, joined with `claude/v0360-finish` b584de4
 - **Server file `3960-knight-looks-outfits-catalogue.generated.sql`**, STAGED: six rows in `hr_outfits`. It can go before or after the engine.
 - To leave the pick out and keep the looks: empty `STARTER_LOOKS`. H-C12 in `tests/hero-creation.mjs` holds the list and says what changed.
 
+## Tests on this work (Dec 31)
+- 134 tests and checks near the changes: all pass. `phone-touch`, `early-iron` and `hunts-iron` ran out of time on a busy machine and passed on a second run on 012bdbb61c, as did `tower-window` and `world-assets`.
+- GitHub run 52915847857 on a3c16364e8: 20 of 21 pass. The red, `world-assets`, was the six looks' records without a drawing id, fixed in 012bdbb61c.
+- Every `--check` line of `smoke.yml` passes. NOT run: the full GitHub release run, and most mutation proofs.
+
 ## Stopped halfway: the woman with javelins
 Not in the game. Her standing picture and eight sides are drawn and cleaned (`art/world-src/gen-2026-12-31-women`: `still_javelin.py`, `sides_javelin.py`, `moves/javelin/rot`), and her movements are written in `moves.json`. To finish: `node moves.mjs javelin clips` on the PC (about 48 drawings), then a row in `import-heroes-2026-12-31.mjs`. Her name, dyes and picker place are kept as a patch in the project files (`art-sweep/dec31/javelin-woman`). `tests/hero-creation.mjs` H-C12 must then allow the Wolf Pelt, a weapon's own look that no other weapon wears.
 
@@ -39,7 +44,7 @@ Measured on Dec 31 by logging every file the tools and tests open. `art/world-sr
 `tools/world-art/import-heroes-2026-12-31.mjs <id>` (which frames, what was put right by hand), then `outfit-masks.mjs` and `women-weapons.mjs`, `build.mjs --set` for the set, its `-masks` and its `-weapons`, then `hunt-outfits.js`, `outfits.js`, `atlas-sets.js`, `hunt-motion.js` STANCE, `town/work-bodies.js`, both translations, `tools/gen-outfits.mjs` and `tests/restore-census.mjs`. A body is 44 px tall at most. Look at every frame, then at real size on Create Hero. Never run `outfit-masks.mjs` with no name.
 
 ## How a monster is drawn
-1. Drawings come from the second drawing account's monthly plan only, never bought credits. No key is in the repo, and none is ever printed or saved. The first account is for the Christmas skins. Read the count before each batch: 1,051 left at the last read; stop at 300.
+1. Drawings come from the second drawing account's monthly plan only, never bought credits. No key is in the repo, and none is ever printed or saved. The first account is for the Christmas skins. Read the count before each batch: 238 left on Dec 31; stop at 100.
 2. In `art/world-src/gen-2026-12-25-icons`: `bosses.mjs` or `icons-batch.mjs` for stills, `moves.json`, then `moves.mjs <who> rot` and `clips`. Walk, strike and fall on five sides, the west mirrored. About 13 to 20 drawings a monster, 32 to 36 a leader. A canvas over 88 px costs double. "Lime" is drawn as the color: say "white chalk".
 3. A row in `tools/world-art/first-grounds-picks-2026-12-25.mjs`, then `import-first-grounds-2026-12-25.mjs --id <id>`, `build.mjs --set <set>`, `anim-audit.mjs --check`. `newest: true` lays the highest take. It prints CUT AT THE FRAME when a clip is cut: pick other frames.
 4. Look at EVERY frame. Fix with `turn`, `swap`, `mirror`, `takes`, not redraws.

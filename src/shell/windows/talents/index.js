@@ -128,6 +128,8 @@ export function patchBody(host, ctx) {
   draw(root.querySelector('.rw-roads'), v.isHearth ? hearthHtml(v, sel) : roadsHtml(v, sel));
   /* the list of weapon types stands alone: it is what the map would be of */
   root.querySelector('.rw-main').classList.toggle('is-list', sc.pop === 'weapons');
+  /* and so do the three trees while one is chosen: beside the map each showed two lines of itself (reviewed 2026-12-31) */
+  root.classList.toggle('is-trees', sc.pop === 'auto');
   draw(side, sideHtml(v, sc, Date.now()));
   draw(root.querySelector('.rw-foot'), footHtml(v, sc));
   if (sc.shown !== at) {

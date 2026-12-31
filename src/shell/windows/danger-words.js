@@ -2,7 +2,6 @@
 // src/shell/windows/danger-words.js — A GROUND'S OWN DANGER PAST THE LAST SAFE DEPTH, IN WORDS (src/data/ground-danger.js; Tyler 2026-12-28).
 //
 //   dangerSays(hunt)   "Focus Fire, Depth 26+": what its monsters do and the first Depth they do it at, or '' where a ground has none
-//   dangerLine(hunt)   the same and its sentence
 //   dangerTip(hunt)    the tooltip: what it is, its numbers at the Depth the rows are written for, and that it grows on
 //
 // Every number is the row the fight reads. Display only. PURE.
@@ -20,12 +19,6 @@ const HITS = Object.freeze([['all', 'depth.danger_hits_all'], ['shooter', 'depth
 export function dangerSays(hunt) {
   const row = groundDangerOf(hunt);
   return row ? t('depth.danger_at', { name: t('depth.danger_' + row.kind), n: from + 1 }) : '';
-}
-
-/** The same with what it means, for a page nobody can hover (a phone): { says, tip }, or null where a ground has none. */
-export function dangerLine(hunt) {
-  const row = groundDangerOf(hunt);
-  return row && { says: dangerSays(hunt), tip: t('depth.danger_' + row.kind + '_tip', { s: row.afterS }) };
 }
 
 export function dangerTip(hunt) {

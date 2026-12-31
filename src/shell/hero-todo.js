@@ -7,6 +7,8 @@
 //                         plus (./bar-groups.js groupOffers), 'talents' points Auto-Allocate does not place. `shows(win)`: has the player reached it
 //   todoWords(todo)       what waits, in words the game already has
 //   patchTodo, pressTodo  the icon itself, on a card of the Party list (widgets/iron-party.js) and on a hero of the top bar in town (widgets/iron-top.js)
+//   LINE_HTML, patchTodoLine(root, ctx)   the same for the first hero of the party that has one, as a line on the Hunt Report, a phone's too (reviewed 2026-12-31: two nights with
+//                         three empty slots, and the mark under the portrait went unseen). Talent Points have their own place, so they are not said here
 //   freshen(cs)           a hero no screen shows is read whole once a Level: its new abilities and points are in no glance (../session/glance.js)
 //
 // AN ABILITY IS NEW UNTIL ITS PRESS (residue `abilitySeen`): a player who leaves one off the bar is not told of it again, and the bar keeps its plus.
@@ -14,15 +16,16 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/roster.js';
 import '../data/text/late/ironhud.js';
-import { attr, prop } from '../render/paint.js';
+import { attr, prop, text } from '../render/paint.js';
 import { t } from '../render/player-text.js';
 import { whole } from '../render/format.js';
+import { uiIron } from '../render/ui-skin.js';
 import { levelOf } from '../session/character-sections.js';
 import { stripView } from '../session/glance.js';
 import { pathShows } from '../session/path-sections.js';
 import { questsOf } from '../session/quest-sections.js';
 import { settingsOf } from '../session/hunt-sections.js';
-import { skillsOf } from '../session/item-sections.js';
+import { nameOf, skillsOf } from '../session/item-sections.js';
 import { buildOf, leftOf, talentsOf } from '../session/talent-sections.js';
 import { actionName } from './action-facts.js';
 import { openSlot } from './bar-draft.js';
@@ -85,6 +88,21 @@ export function pressTodo(b) {
   openSlot(cs, plus.slot, 'spells', plus.grp);
   resetConfigureView(cs);
   setTimeout(() => cs.setResidue('abilitySeen', plus.all), 0);
+}
+
+export const LINE_HTML = '<p class="hsum-todo" hidden><span></span><button type="button" class="hh-tool" data-hs-act="hero-todo" data-app="open-hero"></button></p>';
+export function patchTodoLine(root, ctx) {
+  const el = root.querySelector('.hsum-todo'), b = el.querySelector('button'), heroes = [...new Set([ctx.character, ...ctx.peers()])], shows = pathShows(heroes, ctx.account);
+  if (!uiIron(ctx.doc)) heroes.forEach(freshen);   // the new interface's Party list asks for itself
+  const at = (questsOf(ctx.character) || {}).step ? null : heroes.map((cs) => ({ cs, todo: todoOf(cs, shows) })).find((x) => x.todo && x.todo.id !== 'talents') || null;
+  prop(el, 'hidden', !at);
+  if (!at) return;
+  const { cs, todo } = at, name = nameOf(cs) || '';
+  LAST.set(b, { cs, todo });
+  attr(b, 'data-slot', String(cs.slot)); attr(b, 'data-win', todo.win);
+  attr(el, 'title', todoWords(todo));
+  text(el.querySelector('span'), todo.id === 'ultimate' ? name + ': ' + t('shell.ready_ultimate') : t('roster.abilities_n', { name, count: todo.n, n: whole(todo.n) }));
+  text(b, t(todo.id === 'ultimate' ? 'roster.open_talents' : 'roster.open_abilities'));
 }
 
 const ASKED = new WeakMap();   // CharacterSession -> the Level it was last read whole for

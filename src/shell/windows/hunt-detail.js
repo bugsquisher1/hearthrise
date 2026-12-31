@@ -47,7 +47,6 @@ import { afterHtml } from './hunt-after-pane.js';
 import { SHELL_WINDOWS } from '../../data/shell-windows.js';
 import { DEPTHS } from '../../data/danger.js';
 import { planHtml } from './company-pane.js';
-import { dangerLine } from './danger-words.js';
 import { holdsHtml } from '../stop-jobs.js';
 
 const PREP_LABEL = SHELL_WINDOWS.find((w) => w.id === 'hunt-prep').label;
@@ -88,7 +87,7 @@ const bestsHtml = () => moreHtml('<section class="hw-hd-bests" aria-label="' + t
 
 /** The page's skeleton: the ground's facts (this module) and the slots hunts.js fills. */
 export function detailHtml() {
-  return headHtml() + '<p class="hs-note hw-hd-danger" hidden><b></b> <span></span></p>' + livesHtml() + themeHtml() + depthHtml() + dropsHtml() + partyNoteHtml() + bestsHtml();
+  return headHtml() + livesHtml() + themeHtml() + depthHtml() + dropsHtml() + partyNoteHtml() + bestsHtml();
 }
 
 /* A creature opens its facts (windows/monster.js) on this ground: the whole figure is the link, and its name is the button a key presses. */
@@ -255,10 +254,6 @@ export function patchGround(det, ctx, r, o) {
   prop(band.querySelector('.hw-hunt-sep'), 'hidden', !fitWordsShown);
   attr(fitEl, 'data-tone', fit ? fit.tone : null);
   text(det.querySelector('.hw-hd-who'), heroWords(r));
-  /* the ground's danger past the last safe Depth, on a phone's page (reviews 2026-12-31: named nowhere there); the new look says it on its Depth scale */
-  const deep = dangerLine(r.hunt), risky = det.querySelector('.hw-hd-danger');
-  prop(risky, 'hidden', !deep);
-  if (deep) { text(risky.firstElementChild, deep.says); text(risky.lastElementChild, deep.tip); }
   /* THE SIDE THIS GROUND PAYS STANDING TO (the hunt row's standingFor; the faction QA 2026-11-19 #9), its mark and name, only while the
      server sends this hero the `factions` section */
   const pays = factionOf(ctx.character) && HUNT_INDEX[r.hunt] ? HUNT_INDEX[r.hunt].standingFor || null : null;

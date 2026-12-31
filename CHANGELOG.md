@@ -89,6 +89,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - A worn Signature that has no effect is marked in Character and Item Details.
 
 **Phones and tablets.** Work Queue, Use for All Heroes, the first Rare's window, the Book's Collection and the parts count in Item Details are on computers only for now.
+**Phones and tablets.** Work Queue, Use for All Heroes and the first Rare's window are on computers only for now.
 
 **Fixes.**
 - Heroes no longer jump when the game saves a hunt.

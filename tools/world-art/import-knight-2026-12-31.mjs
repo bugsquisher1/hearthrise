@@ -60,8 +60,10 @@ const FIX = {
   'attack/s/1': (im) => each(im, (x, y, h) => { if (x <= 26 && y <= 48) put(im, x, y, null); else if (x < 29 && y > 48 && ['#c8e6e0', '#e6dcbc'].includes(h)) put(im, x, y, '#c4ccd2'); }),
   /* the shield's back is plain wood */
   'attack/n': (im) => each(im, (x, y, h) => { if (x < 38 && y > 34) { if (RED.includes(h) || h === '#e6dcbc' || h === '#c4ccd2' && x < 32) put(im, x, y, '#6e4c30'); else if (WOOD[h]) put(im, x, y, WOOD[h]); } }),
-  /* the flame on the shield is gold */
-  'death/e': (im) => { const src = { ...im, data: Uint8Array.from(im.data) }; each(src, (x, y, h) => { if (RED.includes(h) && [-2, -1, 0, 1, 2].some((b) => [-2, -1, 0, 1, 2].some((a) => on(src, x + a, y + b) && BLUE.includes(at(src, x + a, y + b)))) && y > 42) put(im, x, y, '#e8c547'); }); },
+  /* the flame on the shield is gold, and so is its rim, which came back white */
+  'death/e': (im) => { const src = { ...im, data: Uint8Array.from(im.data) }; each(src, (x, y, h) => { if (['#c8e6e0', '#a8e4ff', '#4f7a80'].includes(h) && y > 42 && [-1, 0, 1].some((b) => [-1, 0, 1].some((a) => on(src, x + a, y + b) && BLUE.slice(0, 2).includes(at(src, x + a, y + b))))) put(im, x, y, '#e8c547'); if (RED.includes(h) && [-2, -1, 0, 1, 2].some((b) => [-2, -1, 0, 1, 2].some((a) => on(src, x + a, y + b) && BLUE.includes(at(src, x + a, y + b)))) && y > 42) put(im, x, y, '#e8c547'); }); },
+  /* a belt is brown on every other side */
+  'guard/w': (im) => each(im, (x, y, h) => { if (RED.includes(h) && y > 46) put(im, x, y, '#553a26'); }),
   /* the blade came back a stump: the east's, at the same height of its swing */
   'attack/ne/1': (im) => { const e = clean(decodePNG(readFileSync(file('moves/knight/attack/east/1.png')))); for (let y = 47; y < 57; y++) for (let x = 51; x < 67; x++) if (on(e, x, y)) put(im, x + 8, y + 3, at(e, x, y)); },
 };
@@ -157,7 +159,20 @@ export function laySheet() {
   return { sheet, side };
 }
 
-if (isMain(import.meta.url)) {
+/* WHAT A PLAYER'S COLORS REACH on the new drawing (outfit-masks.mjs OUTFIT_MASKS.knight takes this row when he goes into the game): the plume and the
+   cloth. The shield keeps its blue; only bright gold is its rim, for the wood of its back and the belt lie against the cloth. */
+export const MASK = {
+  materials: [['outline', { v: [0, 0.14] }], ['plume', { h: [335, 15], s: [0.45, 1] }], ['blue', { h: [200, 220], s: [0.22, 1], v: [0.25, 0.5] }],
+    ['gold', { h: [30, 50], s: [0.5, 1], v: [0.62, 1] }], ['wood', { h: [15, 50], s: [0.4, 1] }], ['steel', { s: [0, 0.3] }]],
+  bands: { head: 24, body: 12, legs: 3 },
+  shield: { rim: 'gold', min: 14, grow: ['blue', 'gold'], tall: { materials: [], above: 99, minH: 99 } },
+  parts: { plume: { region: 'head' }, blue: { region: 'body', min: 5, below: 18 } },
+};
+
+if (isMain(import.meta.url) && process.argv.includes('--mask')) {
+  const { sheet, side } = laySheet(), { maskSheet } = await import('./outfit-masks.mjs');
+  writeFileSync(file('laid/outfit_knight_mask.png'), encodePNG(maskSheet(sheet, side, MASK, 'knight')));
+} else if (isMain(import.meta.url)) {
   const dir = process.argv.includes('--game') ? join(ROOT, 'art/world/heroes') : file('laid'), { sheet, side } = laySheet();
   if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'outfit_knight.png'), encodePNG(sheet)); writeFileSync(join(dir, 'outfit_knight.json'), JSON.stringify(side, null, 1) + '\n');

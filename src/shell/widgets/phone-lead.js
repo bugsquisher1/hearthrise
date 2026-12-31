@@ -16,7 +16,7 @@ export function leadTo(doc) {
   if (!box) return;
   const at = ring.getBoundingClientRect(), of = box.getBoundingClientRect();
   if (at.top >= of.top && at.bottom <= of.bottom) return;
-  /* the part of the page it closes comes with it when that fits (the first report's party stood with its heads over the edge), or it stands in the middle */
+  /* the part of the page it closes comes with it when that fits (the first report's party stood with its heads over the edge), or it stands in the middle, or by its top when it is longer than the page (three trees lost their names) */
   const part = ring.closest('section'), r = part && box.contains(part) ? part.getBoundingClientRect() : null;
-  box.scrollTop += Math.round(r && r.height <= of.height ? r.top - of.top : at.top - of.top - (of.height - at.height) / 2);
+  box.scrollTop += Math.round(r && r.height <= of.height ? r.top - of.top : at.top - of.top - Math.max(0, of.height - at.height) / 2);
 }

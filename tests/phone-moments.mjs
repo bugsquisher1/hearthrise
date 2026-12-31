@@ -27,6 +27,7 @@
 //   PN-22 Settings offers nothing a phone doesn't draw: no HUD Panels, no keys, no window opacity, and the search finds none of them
 //   PN-23 another player's Character Profile: the hero stands whole in its alcove, Actions in reach, and the title names nobody else
 //   PN-9  the Tower is one page with Enter Tower at its foot, nothing of it over another; the Hearth Chest shows its key and chances first, then what it holds, a page wide
+//   PN-24 Inventory in a hunt: a cache looked at and left opens on the bag again, and Hunt Loot shows its finds, each with its rule beside it, upright and sideways
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-77 | The coming update on the new phone screens - First Rare, First Steps, boss card, Work Queue, Depth Guide, Comparison
 // ci-run: node tests/phone-moments.mjs
@@ -209,6 +210,21 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
         if (!lay.down || lay.page < viewport.height * 0.36) o.say('the Overview: ' + JSON.stringify(lay));
       }
     }
+    await o.ctx.close();
+  }
+
+  if (runs('PN-24')) for (const [viewport, lang] of [[UPRIGHT, ''], [{ width: 734, height: 343 }, 'pl-PL']]) {
+    const o = await enter('PN-24', lang, viewport, (e) => { fell([])(e); e.hunt.session.tally.loot = { bones: 9, cooked_shrimp: 4, turnip_juice: 7 }; e.pieces.pieces = []; Object.assign(e.inventory, { [CACHE]: 1, bones: 9 }); }, quiet), W = '[data-hs-win="inventory"] ';
+    o.s.answer = { hr_cache_quote: () => ({ ok: true, caches: { [CACHE]: { fee: 1314, coin: 530 } }, offer: null, day: { done: 0, max: 60 }, press: 15 }) };
+    const bag = async () => { await o.page.locator('.ph-base [data-win="inventory"]').tap(); await o.page.waitForTimeout(900); };
+    await bag(); await o.page.locator(W + '[data-item="' + CACHE + '"]').first().tap(); await o.page.waitForTimeout(700);
+    await shot(o.page, 'box-' + viewport.width);
+    await o.page.touchscreen.tap(60, 24); await o.page.waitForTimeout(500); await o.page.locator('.ph-hearth').tap(); await o.page.waitForTimeout(700); await bag(); await shot(o.page, 'bag-again-' + viewport.width);
+    if (!await o.page.evaluate((w) => { const c = document.querySelector(w + '.iv-cells'), i = document.querySelector(w + '.iv-item.is-on'); return !i && !!c && c.getBoundingClientRect().bottom > 200; }, W)) o.say('opened again, Inventory is not on the bag');
+    await o.page.locator(W + '[data-hs-act="tab"][data-tab="hunt"]').first().tap(); await o.page.waitForTimeout(700); await shot(o.page, 'loot-' + viewport.width);
+    const l = await o.page.evaluate((w) => { const rows = [...document.querySelectorAll(w + '.hw-loot-row')], well = document.querySelector(w + '.iv-well').getBoundingClientRect(), first = rows[0] && rows[0].getBoundingClientRect(), of = (q) => rows[0].querySelector(q).getBoundingClientRect();
+      return first ? { rows: rows.length, cut: Math.round(Math.max(0, first.bottom - well.bottom)), beside: of('select').left >= of('.hw-loot-name').right - 1 } : { rows: 0 }; }, W);
+    if (!l.rows || l.cut || !l.beside) o.say('Hunt Loot stands ' + JSON.stringify(l)); else { await o.press(W + '.hw-loot-row select', 40); await o.wide(W + '.hw-loot'); }
     await o.ctx.close();
   }
 
@@ -469,6 +485,8 @@ const MUTANTS = [
   ['PN-16 the Story leaves the page', L, '.bt > .bt-top > .ik-tabs { flex: 1 1 0; min-width: 0; }', '.bt > .bt-top > .ik-tabs { flex: none; }'],
   ['PN-20 held sideways, a lesson stands on top of the hero card', 'src/styles/phone.css', 'right: calc(min(420px, 60vw) + 2px); bottom: calc(var(--ph-foot) + 14px);', ''],
   ['PN-3 a notice lies over the boss card', 'src/styles/phone.css', ', :has(.bc:not([hidden]))) #app .hs-widget.is-alerts', ') #app .hs-widget.is-alerts'],
+  ['PN-24 held sideways, Hunt Loot keeps the bag\'s tabs over it', 'src/styles/phone-pages.css', '> .iv-view > .iv-page:not([hidden])) > .iv-tabs { display: none; }', '> .iv-view > .iv-page:not([hidden])) > .iv-tabs { color: inherit; }'],
+  ['PN-24 a find\'s rule falls under it', 'src/styles/phone-pages.css', '.hw-loot-row { display: grid;', '.hw-loot-row { gap: 0;'],
   ['PN-23 a low page cuts the hero', 'src/styles/phone-lists.css', '.so-pf { grid-template-columns: 148px minmax(0, 1fr); align-content', '.so-pf { align-content'],
   ['PN-22 Settings lists a computer panels', 'src/shell/settings-shown.js', "!(id === 'hud' && phoneLook(ctx.doc)) && ", ''],
   ['PN-21 the Arena keeps its tabs in one line', 'src/styles/phone-lists.css', '.ar-top > .ik-tabs { flex: 1 0 calc(100% + 28px); flex-wrap: wrap;', '.ar-top > .ik-tabs { flex: 1 0 calc(100% + 28px); flex-wrap: nowrap;'],

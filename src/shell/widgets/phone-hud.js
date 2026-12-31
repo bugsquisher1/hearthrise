@@ -110,7 +110,7 @@ export function standFor(doc, el) {
   const faces = [...doc.querySelectorAll('.ph-face')], face = faces.find((f) => f.classList.contains('is-on')) || null;
   if (face) attr(face, 'data-bar', of === 'action-bar' ? '1' : null);   // the ring asks for the bar behind this face (coach-ring.js doorWords)
   if (of === 'action-bar') return face;
-  if (of === 'hunt-topbar') return see(el.closest('[data-hs-act="leave"]') ? '.ph-strip [data-ph="leave"]' : el.closest('[data-hs-act="details"]') ? '.ph-strip [data-ph="analyzer"]' : '.ph-strip > .ph-box');
+  if (of === 'hunt-topbar') return see(el.closest('[data-hs-act="leave"]') ? '.ph-strip :is([data-ph="leave"], [data-ph="go"]):not([hidden])' : el.closest('[data-hs-act="details"]') ? '.ph-strip [data-ph="analyzer"]' : '.ph-strip > .ph-box');
   if (of === 'analyzer') return see('.ph-strip [data-ph="analyzer"]');
   const name = of === 'party' && el.querySelector('.hp-name');
   return name ? faces.find((f) => f.getAttribute('aria-label') === name.getAttribute('title')) || null : null;
@@ -267,9 +267,12 @@ export function mountPhoneHud(ctx, worldHud) {
 
   /* A press outside the sheet that is up puts it away; a press that opens a window leaves nothing up behind it. */
   /* heard on the way down: a press on another hero's face mounts this HUD afresh before the page itself would hear it */
+  let calm = 0;   // a double tap on Shop never lands on what the Shop put under the finger (Skip Tutorial ended the tutorial at once, played 2026-12-31)
   function onPress(e) {
     const at = e.target.closest ? e.target : null;
     if (!at) return;
+    if (e.isTrusted && e.timeStamp < calm) { e.stopPropagation(); e.preventDefault(); return; }
+    if (at.closest('.ph-menu .ph-cell, .ph-strip [data-ph="open"]')) calm = e.timeStamp + 400;
     const side = more.up();
     if (side && (side.contains(at) ? !at.closest('button') && !at.closest('input') && !at.closest('label') && !at.closest('select') && e.clientY > 0 && e.clientY < side.getBoundingClientRect().top + GRIP : !at.closest('.mk-pop, .cfa-foot, .itl-over-foot, .hs-pointer, .hs-screen'))) { e.stopPropagation(); e.preventDefault(); more.shut(); return; }
     more.press(at);

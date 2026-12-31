@@ -13,6 +13,8 @@
 @media (orientation: landscape) {   /* held sideways: a small banner, so what fell and View Report stand under it */
   :root[data-phone][data-ui] .bc.bc > header { zoom: .5; width: 576px; margin-inline: auto; }
   :root[data-phone][data-ui] .bc.bc > .bc-body { margin-top: -8px; max-height: calc(100dvh - var(--ph-foot) - 72px); }
+  /* its press at the right, always in sight and clear of the hearth, which stands into the page's foot in the middle */
+  :root[data-phone][data-ui] .bc.bc .bc-next.bc-next:not([hidden]) { position: sticky; bottom: 0; z-index: 1; justify-self: end; width: auto; min-width: 190px; }
 }
 :root[data-phone][data-ui] .bc.bc .bc-next:not([hidden]) { width: 100%; min-height: 46px; }
 :root[data-phone][data-ui] .bc.bc .bc-off { min-height: 36px; }

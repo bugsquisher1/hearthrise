@@ -635,6 +635,14 @@
 /* held sideways, a lesson stands beside the hero's own card, not on top of it: over it, its first line left the page (Replay Tutorial, 2026-12-31) */
 @media (orientation: landscape) {
   :root[data-phone]:not([data-sheet="hero"]) .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(.is-min, #hs-none) { right: calc(min(420px, 60vw) + 2px); bottom: calc(var(--ph-foot) + 14px); margin: 0; max-height: calc(100dvh - var(--ph-foot) - 60px); }
+  :root[data-phone]:not([data-sheet="hero"]) .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(.is-min) > .hs-coach-text { max-height: calc(100dvh - var(--ph-foot) - 160px); }
+  :root[data-phone] .app .hs-coach-foot:has(> .hs-coach-claim) > .hs-quest-step { display: none; }   /* Claim takes its room: on a second line it hung out of the card */
+  /* over a hero's sheet there are 115 px: the words at the left, their presses at the right, and the reward was said in town */
+  :root[data-phone][data-sheet="hero"] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(.is-min, #hs-none) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; max-width: none; padding-right: 40px; }
+  :root[data-phone][data-sheet="hero"] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer > :is(.hs-coach-title, .hs-coach-text) { grid-column: 1; }
+  :root[data-phone][data-sheet="hero"] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer > .hs-coach-foot { grid-area: 1 / 2 / span 2; align-self: center; margin: 0; }
+  :root[data-phone][data-sheet="hero"] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer > .hs-coach-min { position: absolute; grid-area: auto; inset: 6px 6px auto auto; margin: 0; }
+  :root[data-phone][data-sheet="hero"] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer > .hs-quest-pays { display: none; }
 }
 @media (orientation: landscape) { :root[data-phone] #panel-world .stg > .stg-chests { display: none; } }   /* held sideways: the goods and the foot before the row of chests */
 
@@ -682,6 +690,12 @@
   :root[data-phone] .rc-hero > .rc-ways { grid-template-columns: repeat(5, 44px); }
   :root[data-phone] .rc.rc > .rc-foot { position: sticky; bottom: 0; z-index: 2; flex-wrap: wrap; margin: 0 -14px; padding: 8px 14px; box-shadow: none; border-top: 1px solid var(--k-groove); background: var(--k-body); }
   :root[data-phone] .rc.rc > .rc-foot > button { flex: 1 1 auto; }
+}
+
+/* held sideways: the window's name says it, so the second heading gives its line, and the foot stands on the page's end, never half under the heroes */
+@media (orientation: landscape) {
+  :root[data-phone] .rc.rc > .rc-head > .rc-title { display: none; }
+  :root[data-phone] .rc.rc > .rc-foot { bottom: 0; padding-block: 4px; box-shadow: none; }
 }
 
 /* ── Caches: whose cache, what it is, then the three rewards under one another, the picture at the left ── */

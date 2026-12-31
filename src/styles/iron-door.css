@@ -125,6 +125,7 @@
 /* a laptop's page or a browser on half the screen: the five stand 180 or 120 px apart (stage.js), so a long name takes two lines; the panel says Recommended beside the weapon picked */
 :root[data-ui="iron"] .is-near .id-plaque { width: max-content; max-width: max(114px, calc(60px * var(--z) - 6px)); box-sizing: border-box; padding-inline: 4px; white-space: normal; text-wrap: balance; letter-spacing: 0; }
 :root[data-ui="iron"] .is-near .id-plaque > .id-best { display: none; }
+:root[data-ui="iron"] .is-far:has(.id-create) .id-spot > .id-plaque { display: none; }   /* a phone held sideways: five names in 250 px lay over one another, and the window names each weapon */
 :root[data-ui="iron"] .id-spot > .id-mark:is(:hover, :focus-visible) + .id-plaque { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .id-spot > [aria-pressed="true"] + .id-plaque { color: var(--k-btn-hover); background: var(--k-body); box-shadow: 0 0 0 1px var(--k-void), 0 0 0 2px var(--k-warn), 0 0 0 3px var(--k-void); }
 :root[data-ui="iron"] .id-nametag { left: var(--px); top: var(--py); transform: translate(-50%, -100%); font: 700 var(--t-small)/1.1 var(--f-ui); color: var(--k-ink); }

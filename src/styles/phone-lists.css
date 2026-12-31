@@ -236,9 +236,23 @@
 :root[data-ph-page]:where(:not([data-ph-page="other"], [data-ph-page="character"], [data-ph-page="inventory"], [data-ph-page="chat"], [data-ph-page="hunts"], [data-ph-page="training"])) #app #panel-world .bk-index { width: 256px; }
 :root[data-ph-page]:where(:not([data-ph-page="other"], [data-ph-page="character"], [data-ph-page="inventory"], [data-ph-page="chat"], [data-ph-page="hunts"], [data-ph-page="training"])) #app #panel-world .bk-tabs { margin-left: 12px; }
 
-/* ── upright, a lesson needs the tabs' room, or its ability is out of sight; not one about the tabs ── */
-@media (orientation: portrait) {
+/* ── a lesson needs the tabs' room, or its ability is out of sight; not one about the tabs. Held sideways it needs the slots' too ── */
   :root[data-ph-page="configure-action"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)):not(:has(.cfa-tabs [data-coach-ring])) .cfa-tabs { display: none; }
+@media (orientation: landscape) {
+  :root[data-ph-page="configure-action"] #app #panel-world .hs-win:has(.cfa-list [data-coach-ring]) .cfa-strip { display: none; }
+  :root[data-ph-page="configure-action"] #app #panel-world .cfa-foot.cfa-foot { height: auto; flex-wrap: nowrap; align-items: center; }   /* its three presses in one row beside what it says: on a second row Save left the page */
+  :root[data-ph-page="configure-action"] #app #panel-world .cfa-foot.cfa-foot > .cfa-say { flex: 1 1 0; }
+  :root[data-ph-page="talents"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .itl-pop:has(> .itl-three) > :not(.itl-three, .itl-act) { display: none; }
+  :root[data-ph-page="talents"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .itl .itl-pop > .itl-three { max-height: calc(100dvh - var(--ph-foot) - 128px); overflow: hidden auto; }   /* its gold frame stands whole, the trees move inside it */
+  /* Hunts under a lesson, a hero at a job: why the hunt can't start and its Stop Job take the Depth Limit's place (they lay under Start Hunt) */
+  :root[data-ph-page="hunts"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .hw-hd-foot:has(.hw-enter-holds:not([hidden])) .hf-risk { display: none; }
+  :root[data-ph-page="skills-trade"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .wk:has(.wk-left [data-coach-ring]) { display: flex; flex-direction: column; }
+  /* Work under a lesson: what the lesson points at has the page, not the row of trades and the foot (nine pixels of the job to press were left) */
+  :root[data-ph-page="skills-trade"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .wk-foot, :root[data-ph-page="skills-trade"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .wk:has(.wk-left [data-coach-ring]) > .wk-rack { display: none; }
+  /* the three trees: their two presses beside them, so a lesson over them leaves each tree's name and numbers in sight */
+  :root[data-ph-page="talents"] #app #panel-world .itl-over-foot > .itl-pop:has(> .itl-three) { display: grid; grid-template-columns: minmax(0, 1fr) 170px; align-content: start; column-gap: 12px; padding-top: 2px; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-pop:has(> .itl-three) > * { grid-column: 1; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-pop:has(> .itl-three) > .itl-act { grid-area: 1 / 2 / span 9; position: sticky; top: 0; align-self: start; display: grid; gap: 6px; margin: 0; padding: 4px 0; }
 }
 
 /* ── held sideways ── */

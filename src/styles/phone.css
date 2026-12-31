@@ -263,7 +263,7 @@
 :root[data-phone] #panel-world .rp-shelf { grid-template-columns: repeat(auto-fill, 44px); }
 
 /* ── held sideways: the same pieces, side by side ── */
-@container hud (min-width: 560px) {
+@media (orientation: landscape) {
   :root[data-phone] #app #panel-world .hb-bar.hi-bar { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); grid-template-rows: 1fr auto; gap: 8px 20px; padding-top: 20px; }
   :root[data-phone] .hi-bar > :is(.hi-row, .hi-controls) { grid-column: 2; grid-row: 1 / 3; }
   :root[data-phone] .hi-bar > .ph-barfoot { grid-column: 1; grid-row: 2; }
@@ -366,14 +366,14 @@
 :root[data-phone] #panel-world .ti-sides > * { flex: none; }
 :root[data-phone] #panel-world .ti-between { order: -1; }
 
-@media (max-height: 420px) {
+@media (orientation: landscape) {
   :root[data-phone] #panel-world .ti-join { overflow: hidden auto; }
   :root[data-phone] #panel-world .ti-sides { flex: none; display: grid; grid-template: auto auto / repeat(2, minmax(0, 1fr)); gap: 12px 20px; overflow: visible; }
   :root[data-phone] #panel-world .ti-between { grid-column: 1 / -1; }
 }
 
 /* sideways, a window's page and its foot stand side by side */
-@container phone-win (min-width: 560px) {
+@media (orientation: landscape) {
   :root[data-phone] #panel-world .is-iron:not(.is-paged) > .hw-hunts-cols { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 190px; column-gap: 12px; }
   :root[data-phone] #panel-world .is-iron .hmap-tabs { grid-area: 1 / 1 / 2 / 3; }
   :root[data-phone] #panel-world .is-iron .hi-grounds { grid-area: 2 / 1; }
@@ -436,7 +436,7 @@
   :root[data-phone] #panel-world .so-lb { grid-template-columns: 156px minmax(0, 1fr); }
 }
 
-@container phone-win (max-width: 559px) {
+@media (orientation: portrait) {
   :root[data-phone] #panel-world .ic-top { flex-direction: column; align-items: stretch; gap: 10px; }
   :root[data-phone] #panel-world .ic-top > .ik-tabs { flex: none; }
   :root[data-phone] #panel-world :is(.ic-top > .ic-party, .itl-party) { order: -1; justify-content: center; gap: 16px; padding: 4px 0; }
@@ -633,10 +633,10 @@
 :root[data-phone] #panel-world .stg-well > .hw-pockets { grid-template-columns: repeat(auto-fill, 44px); justify-content: center; }
 :root[data-phone] #panel-world .stg > .stg-foot { flex-wrap: wrap; }
 /* held sideways, a lesson stands beside the hero's own card, not on top of it: over it, its first line left the page (Replay Tutorial, 2026-12-31) */
-@media (max-height: 420px) {
+@media (orientation: landscape) {
   :root[data-phone]:not([data-sheet="hero"]) .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(.is-min, #hs-none) { right: calc(min(420px, 60vw) + 2px); bottom: calc(var(--ph-foot) + 14px); margin: 0; max-height: calc(100dvh - var(--ph-foot) - 60px); }
 }
-@media (max-height: 420px) { :root[data-phone] #panel-world .stg > .stg-chests { display: none; } }   /* held sideways: the goods and the foot before the row of chests */
+@media (orientation: landscape) { :root[data-phone] #panel-world .stg > .stg-chests { display: none; } }   /* held sideways: the goods and the foot before the row of chests */
 
 :root[data-phone] #panel-world .so-seat .hh-tool { padding-inline: 4px; font-size: var(--t-micro); letter-spacing: 0; }
 

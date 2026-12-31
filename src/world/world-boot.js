@@ -36,7 +36,7 @@ import { compileMap } from './core/map-compile.js';
 import { createBook } from './core/book.js';
 import { fpsFor } from './core/camera.js';
 import { DRAWN, frameGap } from '../render/device-prefs.js';
-import { MOBILE_QUERY } from '../render/mobile-query.js';
+import { phoneQuery } from '../render/mobile-query.js';
 import { uiIron } from '../render/ui-skin.js';
 import { heroBuilding, roofTargets, stepAlpha } from './core/roofs.js';
 import { createSeeThrough } from './core/see-through.js';
@@ -284,7 +284,7 @@ export async function bootWorld(panel, opts) {
   idle.hidden = true;
   stage.appendChild(idle);
 
-  const mq = typeof win.matchMedia === 'function' ? win.matchMedia(MOBILE_QUERY) : null;
+  const mq = typeof win.matchMedia === 'function' ? win.matchMedia(phoneQuery(win)) : null;
   /* THE TOWN ZOOM (town-zoom.js): the viewer's pick over the town, the screen class's anywhere else */
   const townZoom = createTownZoom({ win, doc, stage, character, peers: opts.peers, mq, wide: () => backend.wideStep(), onChange: () => { if (!running) sync(); } });
   const zoom = opts.frame ? { ...townZoom, zoomOf: () => opts.frame(stage).zoom, own: () => true } : townZoom;

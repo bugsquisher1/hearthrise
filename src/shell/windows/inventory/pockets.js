@@ -16,7 +16,7 @@ import { text, cls } from '../../../render/paint.js';
 import { whole, short } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { glyphSvg } from '../../launcher.js';
-import { MOBILE_QUERY } from '../../../render/mobile-query.js';
+import { phoneQuery } from '../../../render/mobile-query.js';
 import { itemIconHtml } from '../../widgets/bits.js';
 import { nameWithTraits } from '../../piece-words.js';
 import { rowNeed } from '../../gear-gate.js';
@@ -50,7 +50,7 @@ export function patchNeed(li, cs, id) {
 export function patchCount(li, qty, ahead) {
   const el = li.querySelector('.hw-count');
   const win = li.ownerDocument && li.ownerDocument.defaultView;
-  const phone = !!win && typeof win.matchMedia === 'function' && win.matchMedia(MOBILE_QUERY).matches;
+  const phone = !!win && typeof win.matchMedia === 'function' && win.matchMedia(phoneQuery(win)).matches;
   text(el, countWords(li.classList.contains('ik-sock') && isGear(li.getAttribute('data-item')), ahead || qty > 1 ? (phone && qty >= 1000 ? cornerCount(qty) : qty >= 10000 ? short(qty) : whole(qty)) : ''));
   cls(el, 'is-ahead', !!ahead);
 }

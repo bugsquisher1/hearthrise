@@ -12,22 +12,19 @@
 //   ?ui=auto   forgets the pick
 // What the file last said is kept too, so a page starts in the right one before the file is read again. A file that could not be read changes nothing.
 //
-// On, <html> carries data-ui="iron". THE BUILD CONVENTIONS every overhaul lane keeps (docs/design/ui-overhaul/OWNER-BRIEFS.md
-// is the brief list, the prototype docs/design/ui-overhaul/P/ on claude/project-thread-f5rq57 the drawing):
-//   CSS   every new rule is scoped `:root[data-ui="iron"] …`, so the switch off draws exactly today's game. Each sheet has one
-//         marked block per lane ("IRON · <lane>"): a lane writes only inside its own blocks, so lanes never touch the same lines.
-//         Colours are tokens (tokens.css block "IRON") only; the materials (.m-* classes, assets/ui/iron/) are in windows.css.
+// On, <html> carries data-ui="iron". THE BUILD CONVENTIONS:
+//   CSS   every new rule is scoped `:root[data-ui="iron"] …`, so the switch off draws exactly today's game. Colours are tokens (tokens.css block
+//         "IRON") only; the materials (.m-* classes, assets/ui/iron/) are in windows.css.
 //   JS    a renderer that draws differently asks uiIron(doc) (or ctx.iron in the shell) and keeps today's branch while a phone or a tablet
 //         draws it. No server number, intent or RPC changes in a skin.
 //   SIZE  a window row's `size` ('s' | 'm' | 'l', src/data/shell-windows.js) sets its width under the switch
 //         (window-manager.js IRON_SIZES); 'l' lies over the dock like `over`. Every window fits 1366×768.
-//   PHONE unless the device picked the new phone look (./phone-look.js) the switch draws nothing on a phone (the one query, ./mobile-query.js; coordinator's ruling for the owner 2026-12-21,
-//         critic P0-1): a phone keeps today's layout and sheets and gets only the new wording. data-ui is the skin DRAWN, so every
-//         CSS rule and every uiIron() read agree; a size class that changes under the page (a desktop window dragged small, a fold
-//         opened) redraws it and tells the page (UI_SKIN_EVENT), which mounts the game again in that skin (src/app/boot.js).
+//   PHONE unless the device picked the new phone look (./phone-look.js) a phone keeps today's layout and sheets, with the new wording. data-ui is the
+//         skin DRAWN, so every CSS rule and every uiIron() read agree; a size class that changes under the page (a window dragged small, a fold opened,
+//         a tablet turned) redraws it and tells the page (UI_SKIN_EVENT), which mounts the game again in that skin (src/app/boot.js).
 // A display preference of this device: nothing gates or spends on it.
 // ════════════════════════════════════════════════════════════════════════
-import { MOBILE_QUERY } from './mobile-query.js';
+import { MOBILE_QUERY, phoneQuery } from './mobile-query.js';
 
 export const UI_SKIN_KEY = 'hr-ui-skin';
 /** What the team's file last said on this device. */
@@ -85,10 +82,10 @@ export const UI_SKIN_EVENT = 'hr-ui-skin';
     The skin drawn now ('' when off or on a phone). */
 export function mountUiSkin(win) {
   const store = win.HearthriseStorage || null;
-  const { store: keep } = pickUiSkin(win.location && win.location.search, null), skin = skinPicked(win), look = !!win.document.documentElement.getAttribute('data-upright');
+  const { store: keep } = pickUiSkin(win.location && win.location.search, null), look = !!win.document.documentElement.getAttribute('data-upright'), skin = skinPicked(win) || (look && !asks(win, COMPUTER_QUERY) ? 'iron' : '');   // its tablet held sideways
   if (store && keep === '') store.remove(UI_SKIN_KEY);
   else if (store && keep) store.set(UI_SKIN_KEY, keep);
-  const phone = typeof win.matchMedia === 'function' ? win.matchMedia(MOBILE_QUERY) : null;
+  const phone = typeof win.matchMedia === 'function' ? win.matchMedia(phoneQuery(win)) : null;
   const draw = () => {
     const off = kept(win, UI_TEAM_KEY) === 'off', small = !!(phone && phone.matches);
     const on = skinDrawn(skin && !off ? skin : '', small, look && !off);
@@ -100,11 +97,12 @@ export function mountUiSkin(win) {
     }
     return on;
   };
-  let drawn = draw();
+  const form = () => (win.document.documentElement.getAttribute('data-phone') ? 'phone' : '');   // a turned tablet keeps the skin, not the screens
+  let drawn = draw(), shape = form();
   const again = () => {
-    const was = drawn;
-    drawn = draw();
-    if (drawn !== was && typeof win.dispatchEvent === 'function') win.dispatchEvent(new win.CustomEvent(UI_SKIN_EVENT, { detail: drawn }));
+    const was = drawn + shape;
+    drawn = draw(); shape = form();
+    if (drawn + shape !== was && typeof win.dispatchEvent === 'function') win.dispatchEvent(new win.CustomEvent(UI_SKIN_EVENT, { detail: drawn }));
   };
   DRAWS.set(win, again);
   if ((skin || look) && phone && typeof phone.addEventListener === 'function') phone.addEventListener('change', again);

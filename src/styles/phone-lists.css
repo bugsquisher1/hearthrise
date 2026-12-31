@@ -242,7 +242,7 @@
 }
 
 /* ── held sideways ── */
-@media (max-height: 420px) {
+@media (orientation: landscape) {
 :root:is([data-ph-page="hunt-party"], [data-ph-page="friends"], [data-ph-page="clan"], [data-ph-page="honor"]) #app #panel-world .so-top { flex-wrap: nowrap; }
 :root:is([data-ph-page="hunt-party"], [data-ph-page="friends"], [data-ph-page="clan"], [data-ph-page="honor"]) #app #panel-world .so-top > .so-tabs { flex: 1 1 auto; margin: 0 10px 0 -14px; }
 :root:is([data-ph-page="hunt-party"], [data-ph-page="friends"], [data-ph-page="clan"], [data-ph-page="honor"]) #app #panel-world .so-top > .so-field { flex: 0 1 330px; min-width: 0; flex-wrap: nowrap; }
@@ -299,7 +299,7 @@
 :root[data-ph-page="arena"] #app #panel-world .ar-page { flex: 1 0 auto; }
 :root[data-ph-page="arena"] #app #panel-world .ar-mine { margin-bottom: 0; }
 :root[data-ph-page="arena"] #app #panel-world .ar-heroes { overflow: hidden; }
-:root[data-ph-page="arena"] #app #panel-world .ar-opts:has(> .ik-sock) { display: grid; grid-template-columns: repeat(8, 40px); justify-content: space-between; gap: 6px 2px; padding: 2px; }
+:root[data-ph-page="arena"] #app #panel-world .ar-opts:has(> .ik-sock) { display: grid; grid-template-columns: repeat(auto-fill, 40px); justify-content: space-between; gap: 6px 2px; padding: 2px; }
 :root[data-ph-page="arena"] #app #panel-world .ar-opts > .ik-sock { width: 40px; height: 40px; }
 :root[data-ph-page="arena"] #app #panel-world .ar-foot { z-index: 2; align-self: stretch; flex-wrap: wrap; width: auto; gap: 6px; margin: 0 -14px; padding: 8px 14px 12px; background: var(--k-body); }
 :root[data-ph-page="arena"] #app #panel-world .ar-foot > .ar-msg { flex: 1 0 100%; }
@@ -342,7 +342,7 @@
 :root[data-ph-page="inspect"] #app #panel-world .so-pf .so-stand-t { top: 47px; }
 :root[data-ph-page="inspect"] #app #panel-world .so-foot { position: static; height: auto; padding: 6px 0 8px; }
 :root[data-ph-page="inspect"] #app #panel-world .so-foot > button { min-height: 44px; }
-@media (max-height: 420px) {
+@media (orientation: landscape) {
   :root[data-ph-page="inspect"] #app #panel-world .so-pf { grid-template-columns: 148px minmax(0, 1fr) 340px; }
   :root[data-ph-page="inspect"] #app #panel-world .so-pf-c { grid-column: auto; padding-bottom: 54px; }
   :root[data-ph-page="inspect"] #app #panel-world .so-foot { position: absolute; right: 14px; bottom: 0; }

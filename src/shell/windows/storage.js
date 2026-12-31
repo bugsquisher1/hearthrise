@@ -73,7 +73,7 @@ import { amountHtml, amountOf, stepAmount } from '../widgets/amount.js';
 import { dispatchBlock, runDispatch } from '../loot-dispatch.js';
 import { t } from '../../render/player-text.js';
 import { heroGroundOf } from '../widgets/first-target.js';
-import { MOBILE_QUERY } from '../../render/mobile-query.js';
+import { phoneQuery } from '../../render/mobile-query.js';
 import { countedChest, depositChest } from '../open-chest.js';
 import { keylessOn } from '../key-words.js';
 import { moreHtml } from '../more.js';
@@ -212,7 +212,7 @@ const WATCHED = new WeakSet();
 function fitWells(root) {
   const view = root.ownerDocument.defaultView;
   if (!view) return;
-  const fit = () => snapWells(root, view.matchMedia(MOBILE_QUERY).matches);
+  const fit = () => snapWells(root, view.matchMedia(phoneQuery(view)).matches);
   fit();
   const frame = root.closest('.hs-win');
   if (WATCHED.has(root) || !frame || !view.ResizeObserver) return;

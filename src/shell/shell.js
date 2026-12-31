@@ -39,7 +39,7 @@
 //
 // Mounted by src/app/world-pane.js over one character's World.
 // ════════════════════════════════════════════════════════════════════════
-import { MOBILE_QUERY } from '../render/mobile-query.js'; import { uiIron, ironSeen } from '../render/ui-skin.js'; import { phoneLook, phonePage } from '../render/phone-look.js'; import { mountPhone, NO_PHONE } from './widgets/iron-door.js'; import { styleOffered } from '../render/ui-style.js';
+import { phoneQuery } from '../render/mobile-query.js'; import { uiIron, ironSeen } from '../render/ui-skin.js'; import { phoneLook, phonePage } from '../render/phone-look.js'; import { mountPhone, NO_PHONE } from './widgets/iron-door.js'; import { styleOffered } from '../render/ui-style.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js'; import { markup } from '../render/paint.js'; import { calmLoops } from './calm-loops.js';
 import { createWindowManager, DOCK_EDGE, DOCK_GAP } from './window-manager.js';
 import { mountClickShield } from './click-shield.js';
@@ -107,7 +107,7 @@ const EXTRA_EVENTS = Object.freeze(['input', 'keydown', 'contextmenu', 'pointerd
 export function mountShell(root, o) {
   const opts = o || {};
   const host = opts.host || window;
-  const doc = host.document, phoneMq = host.matchMedia(MOBILE_QUERY);
+  const doc = host.document, phoneMq = host.matchMedia(phoneQuery(host));
   const reducedMotion = () => motionReduced(host);   // the device's, or the player's own (Settings, Reduced Motion)
 
   const shell = doc.createElement('div');

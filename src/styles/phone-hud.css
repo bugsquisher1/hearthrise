@@ -157,7 +157,7 @@
   :root[data-phone] .ph .ph-hearth { top: -10px; height: 148px; }
 }
 /* sideways: one row, the presses outside the faces */
-@media (max-height: 420px) {
+@media (orientation: landscape) {
   :root[data-phone] body { --ph-foot: calc(74px + var(--ph-safe)); }
   :root[data-phone] .ph-base { grid-template: 72px / minmax(0, 1fr) minmax(0, 1fr) 102px minmax(0, 1fr) minmax(0, 1fr); }
   :root[data-phone] .ph-base > :is(.ph-side, .ph-navs) { grid-row: 1; }

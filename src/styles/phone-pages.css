@@ -27,7 +27,7 @@
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-view { flex: 1 1 0; min-height: 0; margin: 0; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-well { box-sizing: border-box; padding: 12px 14px 18px; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-tabs .ik-n { display: none; }
-:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv :is(.iv-cells, .hw-ring) { --m-ap: 3px; --iv-step: 72px; grid-template-columns: repeat(5, 66px); justify-content: space-between; gap: 6px 0; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv :is(.iv-cells, .hw-ring) { --m-ap: 3px; --iv-step: 72px; grid-template-columns: repeat(auto-fill, 66px); justify-content: space-between; gap: 6px 0; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .hw-count { font-size: var(--t-small); }
 /* Equip Upgrades, from the worn set's side: the one line of it this page has */
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-left { grid-row: 2; display: block; }
@@ -160,7 +160,7 @@
 }
 
 /* ── the phone on its side: thinner rows, and the presses beside the page, not under it ── */
-@media (max-height: 420px) {
+@media (orientation: landscape) {
   :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card .rp-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* four ran together in the narrow column */
   :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head { min-height: 40px; height: 40px; padding-block: 0; }
   :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win-coach > .hs-pointer { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 12px; padding-block: 2px; }

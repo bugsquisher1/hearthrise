@@ -1122,3 +1122,17 @@
 
 /* THE RING OF A LESSON IN A WINDOW stands on its control's own edge: outside it, the row under it, the window's scroll box or its foot cut one side off (played 2026-12-30) */
 :root[data-ui="iron"] .hs-win [data-coach-ring][data-coach-ring] { outline-offset: -3px; }
+
+/* ══ A TABLET HELD SIDEWAYS (src/render/phone-look.js): the computer's screens under a finger. Drawn as they are; a small control answers a
+   finger a little outside itself, and no key is named where there are none. ══ */
+:root[data-ui="iron"].is-touch:not([data-phone]) .hs-win-head > :is(.hs-close, .hs-help) { width: 28px; height: 28px; background-size: 100% 100%; }
+:root[data-ui="iron"].is-touch:not([data-phone]) :is(.ik-tab, .hh-tool.is-link, .hs-goto, .itl-back, .itl-more, .ha-tab, .hk-x, .hh-seg, .si-tog, .si-cat, .so-check, .wk-chk, .tr-use, .ti-check) { position: relative; }
+:root[data-ui="iron"].is-touch:not([data-phone]) :is(.ik-tab, .hh-tool.is-link, .hs-goto, .itl-back, .itl-more, .ha-tab, .hk-x)::before,
+:root[data-ui="iron"].is-touch:not([data-phone]) :is(.hh-seg, .si-tog, .si-cat, .so-check, .wk-chk, .tr-use, .ti-check, .itl-stop)::after { content: ''; position: absolute; inset: -7px -2px; }
+:root[data-ui="iron"].is-touch:not([data-phone]) .hs-win-head > .hs-help::before { content: ''; position: absolute; inset: -10px 0 -8px -16px; }
+:root[data-ui="iron"].is-touch:not([data-phone]) .hs-win-head > .hs-close::before { content: ''; position: absolute; inset: -10px -14px -8px 0; }
+:root[data-ui="iron"].is-touch:not([data-phone]) :is(.hs-launch-key, .hi-feed-chat > kbd) { display: none; }
+:root[data-ui="iron"].is-touch:not([data-phone]) .hi-dock-c::before { content: none; }
+:root[data-ui="iron"].is-touch:not([data-phone]) .si .si-cats > .si-cat.si-cat { min-height: 34px; }
+:root[data-ui="iron"].is-touch:not([data-phone]) .so-honor .so-lb-b.so-lb-b { height: 34px; line-height: 34px; }
+:root[data-ui="iron"].is-touch .stg .stg-say:not(.is-said, .is-answer) { display: none; }   /* it names keys */

@@ -104,7 +104,9 @@ const ROWS = Object.freeze({
   grimoire: drawn(row('Crimson Robe', false, { body: 'Robe' }), { body: 5 }),
   bladecaller: row('Bladecaller’s Coat', false, {}, 'Drawn colors'),
   /* a second plate look, every hero's, beside the Plate Harness (owner 2026-12-30: "don’t remove the original") */
-  veteran: row('Veteran’s Plate', false, { head: 'Plume', body: 'Waist Cloth' }),
+  veteran: drawn(row('Veteran’s Plate', false, { head: 'Plume', body: 'Waist Cloth' }), { head: 6, body: 13 }),
+  /* the woman knight (owner 2026-12-30: "we need female versions") */
+  shieldmaiden: drawn(row('Shieldmaiden’s Plate', false, { head: 'Hair', body: 'Waist Cloth' }), { head: 6, body: 13 }),
   santa: gift('Santa'),
   krampus: gift('Krampus'),
   snowman: gift('Snowman'),

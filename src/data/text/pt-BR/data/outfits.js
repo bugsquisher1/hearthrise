@@ -63,6 +63,7 @@ export const OUTFITS = {
   'Fur': 'Pele',
   'Reaper’s Shroud': 'Mortalha do Ceifador',
   'Bladecaller’s Coat': 'Casaco do Chamador de Lâminas',
+  'Shieldmaiden’s Plate': 'Armadura da Escudeira',
   'Veteran’s Plate': 'Armadura do Veterano',
   'Wolf Pelt': 'Pele de Lobo',
   'Skirt': 'Saia',

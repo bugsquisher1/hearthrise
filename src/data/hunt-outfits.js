@@ -56,6 +56,8 @@ export const OUTFITS = Object.freeze({
   bladecaller: 'outfit_bladecaller',
   /* a second plate look beside the knight, which stays (owner 2026-12-30): sword and shield, every hero's; hero set `wardrobe19` */
   veteran: 'outfit_veteran',
+  /* the woman knight (owner 2026-12-30: "we need female versions"): the same plate and shield, every hero's; hero set `wardrobe20` */
+  shieldmaiden: 'outfit_shieldmaiden',
   /* the Christmas gift (owner 2026-12-25): the sword-and-shield version; the other six are OUTFIT_VERSIONS'; hero sets `wardrobe12`..`wardrobe17` */
   santa: 'outfit_santa',
   krampus: 'outfit_krampus',

@@ -24,10 +24,10 @@ const snap = (r, g, b) => {
   return near.get(k);
 };
 export const on = (im, x, y) => x >= 0 && y >= 0 && x < im.width && y < im.height && im.data[(y * im.width + x) * 4 + 3] > 127;
-/** A drawn picture on the palette, its loose specks gone. */
-export function clean(im, speck = 10) {
+/** A drawn picture on the palette, its loose specks gone. `tint(r, g, b)`: a color put right before it is snapped, null to take the px out, undefined to leave it. */
+export function clean(im, speck = 10, tint = null) {
   const { width: w, height: h, data: D } = im, seen = new Uint8Array(w * h);
-  for (let k = 0; k < D.length; k += 4) { if (D[k + 3] < 128) D.fill(0, k, k + 4); else { D.set(snap(D[k], D[k + 1], D[k + 2]), k); D[k + 3] = 255; } }
+  for (let k = 0; k < D.length; k += 4) { if (D[k + 3] < 128) D.fill(0, k, k + 4); else { const t = tint && tint(D[k], D[k + 1], D[k + 2]); if (t === null && tint) { D.fill(0, k, k + 4); continue; } D.set(t || snap(D[k], D[k + 1], D[k + 2]), k); D[k + 3] = 255; } }
   for (let i = 0; i < w * h; i++) {
     if (seen[i] || !D[i * 4 + 3]) continue;
     const c = [i]; seen[i] = 1;
@@ -37,9 +37,21 @@ export function clean(im, speck = 10) {
   return im;
 }
 /* what the drawing got wrong in a frame, put right by hand on the 84 px canvas: '<clip>/<facing>/<n>' or '<clip>/<facing>' for all of them */
-const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+export const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 export const at = (im, x, y) => '#' + [0, 1, 2].map((k) => im.data[(y * im.width + x) * 4 + k].toString(16).padStart(2, '0')).join('');
 export const put = (im, x, y, h) => im.data.set(h ? [...hex(h), 255] : [0, 0, 0, 0], (y * im.width + x) * 4);
+/** The plate's own grays: a gray the drawing tinted green or blue is the steel nearest in light. */
+const STEEL = ['#c4ccd2', '#969aa1', '#6e727a', '#4a4d54'].map(hex);
+export const steel = (r, g, b) => STEEL.reduce((a, q) => (Math.abs(q[1] - (r + g + b) / 3) < Math.abs(a[1] - (r + g + b) / 3) ? q : a));
+/** A blade of steel from its guard to its tip, 3 px and an outline, drawn only where `free(x, y)` (all by default). */
+export function blade(im, x0, y0, x1, y1, free = () => true) {
+  const len = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / len, uy = (y1 - y0) / len, px = [];
+  for (let y = 0; y < im.height; y++) for (let x = 0; x < im.width; x++) {
+    const t = (x - x0) * ux + (y - y0) * uy, d = (x - x0) * uy - (y - y0) * ux, wide = t > len - 3 ? 0.6 + (len - t) * 0.3 : 1.1;
+    if (t >= -0.5 && t <= len + 1 && Math.abs(d) <= wide + 1 && free(x, y)) px.push([x, y, Math.abs(d) <= wide && t <= len ? (d > 0.5 ? '#969aa1' : '#c4ccd2') : '#0b0a0c']);
+  }
+  for (const [x, y, h] of px) put(im, x, y, h);
+}
 export const each = (im, fn) => { for (let y = 0; y < im.height; y++) for (let x = 0; x < im.width; x++) if (on(im, x, y)) fn(x, y, at(im, x, y)); };
 export const RED = ['#c23a2a', '#8e1f1f', '#5e1a1f', '#3e1216'], BLUE = ['#1a2c44', '#2b4a6a', '#3a4652', '#4fa8e8'], WOOD = { '#f2a03a': '#8a6440', '#c49a5c': '#8a6440', '#a8743a': '#6e4c30', '#cfa25c': '#8a6440', '#a88457': '#6e4c30', '#e8c547': '#8a6440', '#ffd36a': '#8a6440' };
 const foot = (im) => { for (let y = im.height - 1; y >= 0; y--) for (let x = 0; x < im.width; x++) if (on(im, x, y)) return y; return im.height - 1; };
@@ -67,14 +79,14 @@ function ringed(im) {
 }
 
 /** One hero's sheet and sidecar.
- *  @param {{ id: string, src: string, who: string, canvas: number, picks: object, fix?: object, spare?: number[], slim?: object }} hero
+ *  @param {{ id: string, src: string, who: string, canvas: number, picks: object, fix?: object, tint?: Function, spare?: number[], slim?: object }} hero
  *    `canvas` the moved pictures' size · `spare` rows and `slim` columns a body too tall or too wide gives up (THE HEIGHT EVERY HERO HAS, import-heroes) */
-export function layHero({ id, src, who, canvas, picks, fix = {}, spare = [], slim = {} }) {
+export function layHero({ id, src, who, canvas, picks, fix = {}, tint = null, spare = [], slim = {} }) {
   const file = (...p) => join(ROOT, src, ...p), memo = new Map(), moves = 'moves/' + who;
   /** The standing picture of a facing, and how a drawn frame of it moves onto the hero's frame: one whole-px step for every frame of the facing. */
   function still(f) {
     if (!memo.has(f)) {
-      const im = clean(decodePNG(readFileSync(file(moves, 'rot', NAME[f] + '.png')))), dy = GROUND - footRow(im), dx = MID - (im.width >> 1);
+      const im = clean(decodePNG(readFileSync(file(moves, 'rot', NAME[f] + '.png'))), 10, tint), dy = GROUND - footRow(im), dx = MID - (im.width >> 1);
       memo.set(f, { im: place(im, (x, y) => [x + dx, y + dy]), dx: dx - ((canvas - im.width) >> 1), dy: dy - Math.round((canvas - im.height) * 0.75) });   // where moves.mjs `roomy` puts the picture on its bigger canvas
     }
     return memo.get(f);
@@ -90,8 +102,8 @@ export function layHero({ id, src, who, canvas, picks, fix = {}, spare = [], sli
     if (r[0] === '~' || r[0] === '@') { const [g, c, n] = r.slice(1).split('/'), im = frame(g, c, +n); return r[0] === '@' ? im : place(im, (x, y) => [F - 1 - x, y]); }
     const [c, n] = r.includes('/') ? r.split('/') : [clip, r];
     if (+n === 0) return s.im;
-    const im = clean(decodePNG(readFileSync(file(moves, c, NAME[f], n + '.png'))));
-    for (const k of [`${c}/${f}`, `${c}/${f}/${n}`]) if (fix[k]) fix[k](im, (...p) => clean(decodePNG(readFileSync(file(moves, ...p)))));
+    const im = clean(decodePNG(readFileSync(file(moves, c, NAME[f], n + '.png'))), 10, tint);
+    for (const k of [`${c}/${f}`, `${c}/${f}/${n}`]) if (fix[k]) fix[k](im, (...p) => clean(decodePNG(readFileSync(file(moves, ...p))), 10, tint));
     /* a blade held higher than the hero's frame gives up whole rows of steel, spread over its length, so its tip still shows */
     let top = 0; while (top < im.height && !Array.from({ length: im.width }, (_, x) => on(im, x, top)).some(Boolean)) top++;
     const over = Math.max(0, 1 - (top + s.dy)), helm = HELM - s.dy, out = Array.from({ length: over }, (_, i) => top + 3 + Math.round(((helm - top - 5) * (i + 0.5)) / over));

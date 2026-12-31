@@ -42,7 +42,7 @@
 //   first_sale         the server confirmed a sale (the shop's, or Dispatch loot with sold stacks)  per account (the intent ledger is the account's)
 //   first_gear_equipped  the server confirmed an equip                                          per account
 //   tutorial_card      the coach moved to a card ({ card, state: 'shown' | 'done' })              per hero and card
-//   level_reached      the hero's Level rose between two server answers                           per hero and level
+//   level_reached      the hero's Level rose between two server answers, or (away: true) with the page shut   per hero and level
 //   session_return     a hero's first read finds its last hunt over: minutes since it ended, by the server's clock  per hero
 //   left_with_hunt_running  the page was hidden or closed over an open hunt ({ hunt, level, minutes, how })       per hero, once hidden and once closed
 //   away_recap_shown   "While you were away" came up ({ minutes, still_hunting, levels })                          per line
@@ -291,6 +291,9 @@ function watchFunnel(cs, w, once) {
   if (!w.based) {
     w.based = true;
     w.level = lv ? lv.level : null;
+    /* a Level gained with the page shut is in the first answer already: told against the Level the page last saw (away-recap.js's stamp). None was counted before 2026-12-31 */
+    const was = cs.record.residue && cs.record.residue.awaySeen;
+    if (lv && was && Number.isInteger(was.lv) && lv.level > was.lv) once('level_reached', { slot, level: lv.level, away: true }, 'level:' + slot + ':' + lv.level);
     const s = read.endedSessionOf(cs);
     if (!s) once('first_town', { slot }, 'town:' + slot);
     else if (s.ended && s.endedMs !== null && typeof cs.serverNow === 'function') {

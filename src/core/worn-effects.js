@@ -34,7 +34,7 @@ const over = (n) => (n > 0 ? n : 0);
 const jewelOf = (g, k) => over(g.eq && g.eq.jewel && g.eq.jewel[k]);
 
 /** @type {ReadonlyArray<{name: string, of: (g: any) => any, none?: any, unit?: false, live?: true}>} */
-export const WORN_EFFECTS = Object.freeze([
+export const WORN_EFFECTS = Object.freeze(/** @type {any[]} */ ([
   /* THE ARMOR (ruling K7, mitigation.js): what each weight wears; a blow prices it against its attacker */
   { name: 'armour', none: null, of: (g) => Object.freeze(armourValues(g.equipment, g.items)) },
   /* THE GEAR PART split into the armor and ward ratings by weight (hunt/amount.js defenseGearPm) */
@@ -71,7 +71,7 @@ export const WORN_EFFECTS = Object.freeze([
   { name: 'realArm', of: (g) => (realArmOf(g.held) ? 1 : 0) },
   /* SPIRIT BLADES: how many circle it (spirit-blades.js) */
   { name: 'blades', of: (g) => (g.blowKey === SPIRIT_BLADES.key ? SPIRIT_BLADES.count : 0) },
-].map((r) => Object.freeze(r)));
+].map(Object.freeze)));
 
 /** WHAT THE HERO ITSELF BRINGS beside them (member.js heroSnapshot): whole numbers, 0 with none, carried the same way. */
 export const HERO_NUMBERS = Object.freeze(['gearPm', 'skillGapPm', 'skillOffPm', 'skillDefPm', 'critPm', 'buffDmgPm']);

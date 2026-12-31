@@ -5,7 +5,7 @@
 //   PR-1  a Level 1 hero who has never hunted sees Hunts, Inventory, Character, Book, Friends and the Places menu's Shop and Tamsin's
 //         tally, and not Work, Storage, Market, Farm, House, Party or Clan (Friends from the start: fit bar C7)
 //   PR-2  each step opens exactly its windows: the first hunt's end and Level 5 give Storage, Level 5 the Market (the Weighhouse,
-//         market release 1: hunt-tutorial.js WEIGHHOUSE_LEVEL), a party gives Party, Clan and Work (the first meal is cooked before The Sewer, 2026-12-25), Level 6 Farm and House.
+//         market release 1: the-path.js WEIGHHOUSE_LEVEL), a party gives Party, Clan and Work (the first meal is cooked before The Sewer, 2026-12-25), Level 6 Farm and House.
 //         Leaderboards from Level 1
 //   PR-3  fail open: a hero whose Level the server has not told hides nothing, and a window no Path row opens is always shown
 //   PR-4  every launcher window is either opened by a Path row or deliberately always shown, so a new window can't be left out

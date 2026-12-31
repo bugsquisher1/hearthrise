@@ -61,6 +61,7 @@ async function load(root) {
   M.sets = await imp('src/data/world/atlas-sets.js');
   M.audit = await imp('src/data/monster-audit.js');
   M.tut = await imp('src/data/hunt-tutorial.js');
+  M.path = await imp('src/data/the-path.js');
   M.hunts = await imp('src/data/hunts.js');
   M.danger = await imp('src/data/danger.js');
   M.recruits = await imp('src/data/recruits.js');
@@ -1415,23 +1416,23 @@ const cases = {
     const chainDone = walkChain(M, T).pop().facts;
     /* (the walk reads the Weighhouse card at Level 7 since it opens at 5: these ask it afresh) */
     const atL = (n, ...read) => ({ ...chainDone, levelXp: M.xp.charXpForLevel(n), charLevel: n, read: new Set([...chainDone.read].filter((x) => x !== 'weighhouse').concat(read)) });
-    if ((say(atL(M.tut.WEIGHHOUSE_LEVEL - 1)) || {}).id === 'weighhouse') return 'the Weighhouse card came below its Level';
-    const wh = say(atL(M.tut.WEIGHHOUSE_LEVEL));
+    if ((say(atL(M.path.WEIGHHOUSE_LEVEL - 1)) || {}).id === 'weighhouse') return 'the Weighhouse card came below its Level';
+    const wh = say(atL(M.path.WEIGHHOUSE_LEVEL));
     if (!wh || wh.id !== 'weighhouse' || !wh.gotIt || M.tut.coachIcon(wh, () => false) !== 'market') return 'at its Level the Weighhouse card reads ' + JSON.stringify(wh);
-    if ((say(atL(M.tut.WEIGHHOUSE_LEVEL, 'weighhouse')) || {}).id === 'weighhouse') return 'Got it does not pass the Weighhouse card';
+    if ((say(atL(M.path.WEIGHHOUSE_LEVEL, 'weighhouse')) || {}).id === 'weighhouse') return 'Got it does not pass the Weighhouse card';
     /* A CRAFTER IS TOLD TOO (11-05: the card waited for Level 10 while hr_market_eligible also opens at a bench skill of 30): below the Level, the best
        bench skill at its level puts the card up; one under, or a bench the server never sent, does not. Through the envelope, the bench is the
        company's best MAKING trade (`trade_jobs.trades`, 1079's hr_market_eligible): a gathering trade at 60 opens nothing. */
     /* (judged on the Weighhouse row alone: under Level 5 the chain's own Cellar cards still lead, so the whole chain can't tell its gate) */
     const whRow = M.tut.HUNT_TUTORIAL.filter((r) => r.id === 'weighhouse');
-    const bench = (lv) => (M.tut.currentCard({ ...atL(M.tut.WEIGHHOUSE_LEVEL - 1), benchLevel: lv }, whRow) || {}).id;
-    if (bench(M.tut.WEIGHHOUSE_BENCH) !== 'weighhouse') return 'a bench skill at ' + M.tut.WEIGHHOUSE_BENCH + ' below Level ' + M.tut.WEIGHHOUSE_LEVEL + ' meets ' + bench(M.tut.WEIGHHOUSE_BENCH) + ', not the Weighhouse card';
-    if (bench(M.tut.WEIGHHOUSE_BENCH - 1) === 'weighhouse' || bench(null) === 'weighhouse') return 'the Weighhouse card came below its bench level, or on a bench the server never sent';
+    const bench = (lv) => (M.tut.currentCard({ ...atL(M.path.WEIGHHOUSE_LEVEL - 1), benchLevel: lv }, whRow) || {}).id;
+    if (bench(M.path.WEIGHHOUSE_BENCH) !== 'weighhouse') return 'a bench skill at ' + M.path.WEIGHHOUSE_BENCH + ' below Level ' + M.path.WEIGHHOUSE_LEVEL + ' meets ' + bench(M.path.WEIGHHOUSE_BENCH) + ', not the Weighhouse card';
+    if (bench(M.path.WEIGHHOUSE_BENCH - 1) === 'weighhouse' || bench(null) === 'weighhouse') return 'the Weighhouse card came below its bench level, or on a bench the server never sent';
     const benchOf = (trades) => tsb.tutorialFactsOf({ read: (k) => ({ state: { level_xp: M.xp.charXpForLevel(3) }, level: srvLevel(M, M.xp.charXpForLevel(3)), trade_jobs: trades ? { trades, job: null } : undefined })[k], slot: 0 }).benchLevel;
     const sk = (id, level) => ({ [id]: { xp: 1, level } });
     if (benchOf({ ...sk('smithing', 31), ...sk('cooking', 4), ...sk('mining', 60) }) !== 31 || benchOf(sk('mining', 60)) !== null || benchOf(undefined) !== null) return 'through the envelope the bench reads ' + JSON.stringify([benchOf({ ...sk('smithing', 31), ...sk('mining', 60) }), benchOf(sk('mining', 60)), benchOf(undefined)]);
     const benchGate = readFileSync(join(M.root, 'supabase/migrations/2027-03-03-market-bench-gate.sql'), 'utf8');
-    if (!benchGate.includes('min_skill_level int not null default ' + M.tut.WEIGHHOUSE_BENCH)) return 'the Weighhouse card opens at a bench of ' + M.tut.WEIGHHOUSE_BENCH + ', and its migration does not';
+    if (!benchGate.includes('min_skill_level int not null default ' + M.path.WEIGHHOUSE_BENCH)) return 'the Weighhouse card opens at a bench of ' + M.path.WEIGHHOUSE_BENCH + ', and its migration does not';
     if ((say(atL(M.tut.ROLL_LEVEL - 1, 'weighhouse')) || {}).id === 'roll_of_honor') return 'the Leaderboards card came below its Level';
     const roll = say(atL(M.tut.ROLL_LEVEL, 'weighhouse'));
     if (!roll || roll.id !== 'roll_of_honor' || roll.title !== 'Leaderboards' || M.tut.coachIcon(roll, () => false) !== 'honor') return 'the Leaderboards card reads ' + JSON.stringify(roll);
@@ -1473,7 +1474,7 @@ const cases = {
       const sql = readFileSync(join(dir, f), 'utf8');
       for (const m of sql.matchAll(/min_level int not null default (\d+)|alter column min_level set default (\d+)|^update public\.hr_market_config set (?:[a-z_]+ = [a-z0-9]+, )*min_level = (\d+)/gm)) opens.add(Number(m[1] || m[2] || m[3]));
     }
-    if (!opens.has(M.tut.WEIGHHOUSE_LEVEL)) return 'What next says the Weighhouse opens at Level ' + M.tut.WEIGHHOUSE_LEVEL + ', and no migration sets it (' + [...opens].join(', ') + ')';
+    if (!opens.has(M.path.WEIGHHOUSE_LEVEL)) return 'What next says the Weighhouse opens at Level ' + M.path.WEIGHHOUSE_LEVEL + ', and no migration sets it (' + [...opens].join(', ') + ')';
     return null;
   },
   /* "Plant your land" asks for EACH empty plot (playtest 2026-10-29 #12: one plot finished it, a plant pays Farming XP):
@@ -2616,11 +2617,11 @@ const mutants = [
   { name: 'the Leaderboards card is gone', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', "'honor', READ, { reactive: true, knowledge: true, gotIt: true, lesson: 'ranks', when: [IN_TOWN, { kind: 'level_at', at: ROLL_LEVEL, below: WANT_BELOW }] }", "'honor', READ, { reactive: true, knowledge: true, gotIt: true, lesson: 'ranks', when: [IN_TOWN, { kind: 'level_at', at: 9999 }] }"]] },
   { name: 'the Weighhouse line names a Level its gate does not', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', 'export const WEIGHHOUSE_LEVEL = 5;', 'export const WEIGHHOUSE_LEVEL = 12;']] },
+    edits: [['src/data/the-path.js', 'export const WEIGHHOUSE_LEVEL = 5;', 'export const WEIGHHOUSE_LEVEL = 12;']] },
   { name: 'a crafter at bench 30 is never told the Weighhouse is open (11-05)', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', ' || (Number.isInteger(f.benchLevel) && f.benchLevel >= WEIGHHOUSE_BENCH)', '']] },
+    edits: [['src/data/the-path.js', ' || (Number.isInteger(bench) && bench >= WEIGHHOUSE_BENCH)', '']] },
   { name: 'a gathering skill opens the Weighhouse card', case: 'tutorial-reactive',
-    edits: [['src/session/tutorial-sections.js', "Object.hasOwn(TRADES, id) && TRADES[id].stage === 'make'", 'Object.hasOwn(TRADES, id)']] },
+    edits: [['src/session/trade-sections.js', "Object.hasOwn(TRADES, id) && TRADES[id].stage === 'make'", 'Object.hasOwn(TRADES, id)']] },
   { name: 'the own-juice card asks a hero who hardly drinks (core-loop 10-31)', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', "{ kind: 'bought_drinks', n: JUICE_BOUGHT }] }] }),", "{ kind: 'carries', item: 'turnip_juice' }] }] }),"]] },
   /* ("What next hides a made piece's bench level" and "a weapon recipe back on the bench" retired with the bench cut, 2026-11-28: no bench

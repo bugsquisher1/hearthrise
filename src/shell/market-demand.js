@@ -16,8 +16,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { marketWants, marketPieceWants } from '../session/market-intents.js';
 import { levelOf } from '../session/character-sections.js';
-import { benchLevelOf } from '../session/tutorial-sections.js';
-import { marketOpenFor } from '../data/hunt-tutorial.js';
+import { benchLevelOf } from '../session/trade-sections.js';
+import { marketOpenFor } from '../data/the-path.js';
 import { whole, gold } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { itemNameFor } from './widgets/bits.js';

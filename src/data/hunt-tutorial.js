@@ -92,6 +92,7 @@ import { START_EQUIPMENT, START_BAR } from './start-kit.js';
 import { RECRUITS } from './recruits.js';
 import { PARTY } from './party.js';
 import { manyName } from './plurals.js';
+import { marketOpenFor } from './the-path.js';
 import { DANGER_GROUNDS, DEPTHS, DEPTH_LIMIT, SAFE_DEPTH } from './danger.js';
 import { BAR_TEXT } from './text/bar.js';
 import { t } from './player-text.js';
@@ -252,12 +253,8 @@ const FIRST_BEHIND = { kind: 'been', hunt: FIRST };
 /* The first ground's floor reached: the Cellar's wait is done, and the leave waits for it (12-targets 24.2). The Thicket's own cards wait for the Thicket's. */
 const FIRST_OPEN = { kind: 'unlock', hunt: FIRST };
 const THICKET_OPEN = { kind: 'unlock', hunt: THICKET };
-/* WHAT TO WANT, ONCE EACH (the same ruling): the Weighhouse when it opens (hr_market_config's default: the window says the live Level, and
-   sewer.mjs pins this to its migration), the Roll of Honor from the first Level the gear runs thin (none from 18 to 30). It opens on either
-   route the server takes (hr_market_eligible, 2027-03-03-market-bench-gate.sql): the Level, or a bench skill (skills.js `artisan`) at its own level. */
-export const WEIGHHOUSE_LEVEL = 5;
-export const WEIGHHOUSE_BENCH = 30;
-export const marketOpenFor = (level, bench) => (Number.isInteger(level) && level >= WEIGHHOUSE_LEVEL) || (Number.isInteger(bench) && bench >= WEIGHHOUSE_BENCH); // the Path's door (path-sections.js); an unsent bench opens nothing
+/* WHAT TO WANT, ONCE EACH (the same ruling): the Weighhouse when it opens (./the-path.js marketOpenFor), the Roll of Honor from the first Level the gear
+   runs thin (none from 18 to 30). */
 export const ROLL_LEVEL = 16;
 /* THE BURNING TOWER, once (the design's walk-through, origin/lane/d-burning-tower §9 steps 2-6: a hero hunts to Level 10, about 6 hours, then
    climbs; a Level 10 party holds floor 16 and the first key is Floor 40's). Only while the server sends the Tower's section. */
@@ -879,7 +876,7 @@ const FACTS = Object.freeze({
   party_under: (p, f) => !Number.isInteger(f.partyTop) || f.partyTop < p.below,
   /* the Weighhouse trades with this hero by either of the server's routes: its Level, or its best bench skill as the server sent it (a bench
      not sent opens nothing: never "open" on a guess) */
-  market_open: (p, f) => (f.charLevel >= WEIGHHOUSE_LEVEL || (Number.isInteger(f.benchLevel) && f.benchLevel >= WEIGHHOUSE_BENCH)) && (!p.below || f.charLevel < p.below),
+  market_open: (p, f) => marketOpenFor(f.charLevel, f.benchLevel) && (!p.below || f.charLevel < p.below),
   unlock: (p, f) => f.charLevel >= HUNT_INDEX[p.hunt].band[0],
   /* town work, judged on facts that stay (Farming and Cooking XP; the shared land) */
   /* "plant a seed in EACH empty plot" (playtest 2026-10-29 #12: one plot finished it, since a plant pays Farming XP): done
@@ -1190,7 +1187,6 @@ const slotOf = (f, test) => (Array.isArray(f.slots) ? f.slots.findIndex((s) => o
 export const wasteAt = (amount, pct, max) => amount - Math.round((max * (100 - pct)) / 100);
 /* The armor weight a role's first card calls right: src/data/hunt-roles.js WEIGHT_FOR_ROLE (moved there with the upgrade pick, src/core/upgrade-pick.js). */
 export { WEIGHT_FOR_ROLE };
-export const ROLE_WORDS = Object.freeze({ tank: 'a shield tank', melee_dps: 'a Melee hero', ranger: 'a Ranger', skirmisher: 'an Off-Tank', mage: 'a Mage', healer: 'a Healer' });
 /* THE CARDS STATED FROM THE FACTS (Tyler 2026-11-16: a coach card is a short title and ONE line that names the press, tests/copy-lint.mjs coach-card).
    A builder fills its coach.js row from the facts (the slot, the item, the rune), rings what it names, and answers null when it cannot be stated truly. */
 const SAY = Object.freeze({

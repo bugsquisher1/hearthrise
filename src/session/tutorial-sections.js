@@ -45,8 +45,7 @@ import { ARMOUR_WEIGHT, ARMOUR_SLOTS } from '../data/core-model.js';
 import { towerOf } from './tower-sections.js';
 import { flameOf } from './flame-sections.js';
 import { recruitsOf } from './recruit-sections.js';
-import { tradeJobsOf } from './trade-sections.js';
-import { TRADES } from '../data/trades.js';
+import { benchLevelOf, tradeJobsOf, tradesOf } from './trade-sections.js';
 import { leftOf, talentsOf } from './talent-sections.js';
 import { callGateOf } from './gate-sections.js';
 import { dangerOf, depthNow, depthOf, onScale } from './danger-sections.js';
@@ -60,11 +59,6 @@ const GOAL_HIDE = 'goal';
 export const goalHideOf = (card) => (card && !card.done && /^goal(_|$)/.test(String(card.id)) ? GOAL_HIDE : card.id);
 const nat = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
 const qtyMap = (rows) => (Array.isArray(rows) ? Object.fromEntries(rows.map((r) => [r.id, r.qty])) : null);
-/* THE COMPANY'S TRADES (09-crafting 4.17: a hero's trade Levels are its company's), as the server's `trade_jobs.trades` states them: the XP by
-   trade, and the best Level of the MAKING ones, which is what the Weighhouse's door reads (1079's hr_market_eligible: a gathering trade never
-   opens it), each null while it has not said. */
-const tradesOf = (cs) => { const s = tradeJobsOf(cs); return s ? Object.entries(s.trades) : []; };
-export const benchLevelOf = (cs) => { const lv = tradesOf(cs).filter(([id]) => Object.hasOwn(TRADES, id) && TRADES[id].stage === 'make').map(([, r]) => r.level); return lv.length ? Math.max(...lv) : null; };
 const tradeXpOf = (cs) => { const rows = tradesOf(cs); return rows.length ? Object.fromEntries(rows.map(([id, r]) => [id, r.xp])) : null; };
 
 /* A slot as the coach reads it: the server's action, conditions and struck state ({ type, id, store, conditions,

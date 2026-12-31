@@ -15,7 +15,7 @@
 //
 // THE COST: about 0.6 s of engine time a press, 0.9 s on a cold start (tests/talent-test.mjs --cost, a 4-core container; the edge is unmeasured). TEST_BUDGET_MS stops it there,
 // under the edge's 2 s of CPU a worker, and it is on the worker's one meter with every hunt it saves (hunt-settle.js WORKER_SAFE_MS): one with no
-// room answers test_busy, and one with little plays the fights that fit.
+// room, or with less than the fewest fights need, answers test_busy: a page asks again, as boss-trials.js does.
 //
 // PURE ESM behind the injected one-statement `exec` seam. No `?v=`.
 // ============================================================================

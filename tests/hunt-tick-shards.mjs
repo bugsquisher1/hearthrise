@@ -646,16 +646,31 @@ const ARMS = {
       body: { op: 'tick', roster: [], cadence_ms: 10000, flush_ms: 90000, hunts: sel } })).body;
     if (!r.hunts || r.hunts.deferred !== 3 || r.hunts.settled !== 0) problems.push(`a body past its budget did not defer all 3: ${JSON.stringify(r.hunts)}`);
     if ((await stampedOf(db, sids)).length) problems.push('a deferred hunt wrote a ledger row');
+    /* slower still, 4 s a statement: the reads before the hunts take the 6 s, and the first hunt alone is still saved */
+    let ms = 0; const t = "now() - interval '120 seconds'";
+    const age = async (ids) => {
+      await db.query(`update public.hunt_sessions set entered_at = ${t} - interval '1 minute', hunt_from = ${t}, settled_to = ${t}, next_swing_at = ${t} where id = any ($1::uuid[])`, [ids]);
+      await db.query(`update public.hunt_instances i set settled_to = ${t}, next_swing_at = ${t} from public.hunt_sessions h where h.instance_id = i.id and h.id = any ($1::uuid[])`, [ids]);
+    };
+    const crawl = async (hunts) => { ms = 0; return (await M.TK.runTick({ exec: async (text, params) => { ms += 4000; return exec(text, params); }, now: () => ms, grounds: groundsOf(M),
+      body: { op: 'tick', roster: [], cadence_ms: 10000, flush_ms: 90000, hunts } })).body.hunts; };
+    await db.query('savepoint crawl');
+    const r5 = await crawl(sel);
+    if (r5.settled !== 1 || r5.deferred !== 2) problems.push(`on a crawling database a body did not save its first hunt alone: ${JSON.stringify(r5)}`);
+    /* a party whose one settle ended past the limit: its other heroes are done, not put off */
+    const [four] = await outageParties(db, M, 1, 4, OUTAGE_HUNT);
+    await age(four.sids);
+    const r6 = await crawl(await q(db, 'select user_id, slot, id as session_id from public.hunt_sessions where id = any ($1::uuid[])', [four.sids]));
+    if (r6.settled !== 1 || r6.reasons.instance_settled !== 3 || 'deferred' in r6) problems.push(`a party saved past the limit was put off all the same: ${JSON.stringify(r6)}`);
+    await db.query('rollback to savepoint crawl');
     const r2 = (await M.TK.runTick({ exec, grounds: groundsOf(M),
       body: { op: 'tick', roster: [], cadence_ms: 10000, flush_ms: 90000, hunts: sel } })).body;
     if (!r2.hunts || r2.hunts.settled !== 3 || 'deferred' in r2.hunts) problems.push(`CONTROL: inside the budget the body did not settle all 3: ${JSON.stringify(r2.hunts)}`);
     /* A SLOW DATABASE, every statement 2 s of the body's clock: pg_net stops listening at 9 s, so no hunt starts past it, and what is
        left goes back. The roster's own first windows stop before their 30 s lease does. */
-    let ms = 0; const startedAt = [];
+    ms = 0; const startedAt = [];
     const slow = async (text, params) => { if (/hr_hunt_instance_read/.test(text)) startedAt.push(ms); ms += 2000; return exec(text, params); };
-    const t = "now() - interval '120 seconds'";
-    await db.query(`update public.hunt_sessions set entered_at = ${t} - interval '1 minute', hunt_from = ${t}, settled_to = ${t}, next_swing_at = ${t} where id = any ($1::uuid[])`, [sids]);
-    await db.query(`update public.hunt_instances i set settled_to = ${t}, next_swing_at = ${t} from public.hunt_sessions h where h.instance_id = i.id and h.id = any ($1::uuid[])`, [sids]);
+    await age(sids);
     const r3 = (await M.TK.runTick({ exec: slow, now: () => ms, grounds: groundsOf(M),
       body: { op: 'tick', roster: [], cadence_ms: 10000, flush_ms: 90000, hunts: sel } })).body;
     if (!startedAt.length || startedAt.some((t) => t >= 9000) || !(r3.hunts.deferred > 0) || r3.hunts.reasons.time_budget !== r3.hunts.deferred) {
@@ -1297,7 +1312,11 @@ async function runArms(root, db, only) {
 
 const MUTANTS = [
   { arm: 'BUDGET', name: 'the hunt body ignores its time budget', file: join(FN, 'tick.js'),
-    from: '      if (now() >= huntDeadline) {\n', to: '      if (false) {\n' },
+    from: '      if (now() >= (first ? firstDeadline : huntDeadline)) {\n', to: '      if (false) {\n' },
+  { arm: 'BUDGET', name: 'a crawling database saves no hunt at all', file: join(FN, 'tick.js'),
+    from: 'first ? firstDeadline : huntDeadline', to: 'huntDeadline' },
+  { arm: 'BUDGET', name: 'a saved party is put off by the time limit', file: join(FN, 'tick.js'),
+    from: '      if (covered.has(', to: '      if (now() < huntDeadline && covered.has(' },
   { arm: 'BUDGET', name: 'a hunt starts after its caller stopped listening (20 s, before Dec 31)', file: join(FN, 'tick.js'),
     from: 'export const HUNT_BODY_BUDGET_MS = 6000;', to: 'export const HUNT_BODY_BUDGET_MS = 20000;' },
   { arm: 'BUDGET', name: 'a roster visit starts past its lease', file: join(FN, 'tick.js'),

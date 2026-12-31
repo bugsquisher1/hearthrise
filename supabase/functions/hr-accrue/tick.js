@@ -259,8 +259,10 @@ export const CATCHUP_BUDGET_MS = 6000;
    (reason time_budget) and their leases go back — owed, never lost, most behind first
    in the next fire. 6 s, inside pg_net's 9 s: the caller is still listening. At 20 s a
    database slowed to a crawl was sent new bodies while up to two given-up ones per shard
-   still started settles on it, and nobody heard what they did (Dec 31). */
+   still started settles on it, and nobody heard what they did (Dec 31). THE BODY'S FIRST HUNT has the old 20 s: a
+   database so slow that the reads before it take 6 s must still save one hunt a call, or it saves none while it lasts. */
 export const HUNT_BODY_BUDGET_MS = 6000;
+export const HUNT_FIRST_BUDGET_MS = 20000;
 
 /* THE ROSTER'S TIME BUDGET, the same fuse for its first windows: no visit STARTS past it (skipped, `time_budget`).
    Their leases last 30 s and the fence refuses a visit without one, so a later start is work thrown away. */
@@ -1185,6 +1187,8 @@ export async function runTick(opts) {
     hunts = { settled: 0, nothing: 0, none: 0, refused: 0, ended: 0, reasons: Object.create(null) };
     /* `opts.huntBudgetMs` is the guard's clock seam; index.ts never passes it. */
     const huntDeadline = t0 + (Number.isFinite(opts.huntBudgetMs) ? opts.huntBudgetMs : HUNT_BODY_BUDGET_MS);
+    const firstDeadline = t0 + (Number.isFinite(opts.huntBudgetMs) ? opts.huntBudgetMs : HUNT_FIRST_BUDGET_MS);
+    let first = true;
     /* THE BODY'S ENGINE BUDGET (lane/c-tick-span): one hunt-settle.js engineBudget shared by every settle in this body,
        so the body's engine CPU is at most HUNT_ENGINE_BUDGET_MS plus one slice — under the edge's 2 s whatever the
        backlog (a body that ran over died WORKER_RESOURCE_LIMIT with every settle in it, on every retry, and an outage's
@@ -1206,12 +1210,6 @@ export async function runTick(opts) {
     const faulted = new Set();
     const deferredIds = [];   // 1004-tick-pack-heroes.sql: their leases go back after the loop
     for (const sel of body.hunts) {
-      if (now() >= huntDeadline) {
-        hunts.deferred = (hunts.deferred || 0) + 1;
-        hunts.reasons.time_budget = (hunts.reasons.time_budget || 0) + 1;
-        deferredIds.push(sel.session);
-        continue;
-      }
       if (covered.has(sel.userId + ':' + sel.slot)) {
         hunts.nothing += 1;
         hunts.reasons.instance_settled = (hunts.reasons.instance_settled || 0) + 1;
@@ -1220,6 +1218,12 @@ export async function runTick(opts) {
       if (faulted.has(sel.userId + ':' + sel.slot)) {
         hunts.nothing += 1;
         hunts.reasons.instance_faulted = (hunts.reasons.instance_faulted || 0) + 1;
+        continue;
+      }
+      if (now() >= (first ? firstDeadline : huntDeadline)) {
+        hunts.deferred = (hunts.deferred || 0) + 1;
+        hunts.reasons.time_budget = (hunts.reasons.time_budget || 0) + 1;
+        deferredIds.push(sel.session);
         continue;
       }
       if (engine.spentMs >= engine.limitMs) {
@@ -1235,6 +1239,7 @@ export async function runTick(opts) {
         deferredIds.push(sel.session);
       };
       if (workerFull(engine)) { noRoom(); continue; }
+      first = false;
       let v;
       try {
         /* `opts.atMs`: the guard's clock seam (each window ends there instead of at the server's now, clamped to it;

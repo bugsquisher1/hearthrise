@@ -141,6 +141,9 @@ const BODIES = {
   sweeps_coat: {
     up: { frame: 3, hand: [42, 37] },
     hit: { frame: 1, hand: [41, 38] } },
+  veteran: {
+    up: { frame: 0, hand: [36, 39], cut: [[38, 36, 58, 45]] },
+    hit: { frame: 3, hand: [39, 41], cut: [[41, 42, 60, 58], [41, 37, 46, 42], [37, 43, 41, 46]] } },
   witch: {
     up: { frame: 3, hand: [35, 44], cut: [[38, 39, 50, 46]] },
     hit: { frame: 2, hand: [33, 44], cut: [[37, 41, 48, 48]] } },

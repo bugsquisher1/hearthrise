@@ -63,6 +63,7 @@ export const OUTFITS = {
   Fur: 'Futro',
   'Reaper’s Shroud': 'Całun Żniwiarza',
   'Bladecaller’s Coat': 'Płaszcz Przywoływacza Ostrzy',
+  'Veteran’s Plate': 'Zbroja weterana',
   'Wolf Pelt': 'Wilcza Skóra',
   'Skirt': 'Spódnica',
   'Crimson Robe': 'Karmazynowa Szata',

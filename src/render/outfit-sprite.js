@@ -178,9 +178,21 @@ export function outfitHead(art, sprite, doc) {
   return { cx, top: doc ? tops[sprite] : top };
 }
 
+/* a dye is one constant of tokens.css: read once a page, never once a hero a tick. Not kept while the stylesheet is still on its way (no value yet). */
+const dyeHex = new WeakMap();
+export function dyeOf(doc, i) {
+  const had = dyeHex.get(doc) || new Map();
+  if (!had.has(i)) {
+    const v = doc.defaultView.getComputedStyle(doc.documentElement).getPropertyValue('--dye-' + i).trim();
+    if (!v) return null;
+    had.set(i, v);
+    dyeHex.set(doc, had);
+  }
+  return had.get(i);
+}
+
 /** Four colors as the renderer wants them: per BASE_REGIONS index, the dye token's colour or null. */
 export function dyesOf(colors, doc) {
-  const css = doc && doc.defaultView ? doc.defaultView.getComputedStyle(doc.documentElement) : null;
-  const hex = (i) => (css && Number.isInteger(i) && i >= 0 && i < DYE_COUNT ? css.getPropertyValue('--dye-' + i).trim() || null : null);
+  const hex = (i) => (doc && doc.defaultView && Number.isInteger(i) && i >= 0 && i < DYE_COUNT ? dyeOf(doc, i) : null);
   return colors ? BASE_REGIONS.map((g) => hex(colors[g])) : [];
 }

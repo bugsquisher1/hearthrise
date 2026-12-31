@@ -72,7 +72,7 @@ import { targetOf, gotoKey } from '../goto.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
 import { whyHtml, patchWhy, askWhy } from '../why-died.js';
-import { watchHtml, patchWatch, openWatch } from '../death-replay.js';
+import { watchHtml, watchStands, patchWatch, openWatch } from '../death-replay.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { withMates } from '../fallen.js';
 import { goAskOf, boldJoin, friendRisk, toldWait, askedPressWords, partyWentWords, goingOwn, dryWords, yardWords } from '../go-ask.js';
@@ -304,7 +304,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     cls(root.querySelector('.hsum-h-deaths'), 'is-on', cur.deaths.length > 0);
     lines(root.querySelector('.hsum-deaths'), ctx.doc, cur.deaths);
     const parts = [cur, ...mates.map((m) => m.card).filter(Boolean)];
-    patchWhy(root, cur, parts);
+    patchWhy(root, cur, parts, watchStands(cur, parts));
     patchWatch(ctx, root, cur, parts);
     /* a climb or a descent starts only at its own door, the Tower window: Hunt again has nothing to send for one */
     const again = runRulesOf(cur.hunt) ? null : againOf(ctx, cs, cur);
@@ -344,9 +344,9 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* the new interface's report: its header, column, stage and foot (./hunt-summary-iron.js); nothing with the switch off. Its shelf holds the big finds too,
        first (playtest 2026-12-24: a hunt that found 3 Signatures and 8 Rares read "Found This Hunt 11", then 8 once it ended) */
     patchIronReport(root, ctx, { cur, climb, name: nameOf(cs) || '', rares: all.filter((x) => isBigFind(x.p)).concat(rares), mates, loot, newest: cur === list[0], town, sc, risk: again && own ? againPlaysOf(ctx, cs, again.hunt) : null, first: list.length === 1 && !!cur && cur.lvFrom === 1 });
-    cls(go, 'is-primary', town.primary === 'again');
-    /* ...but a press that cannot go is never the window's gold one (QA pass 15 B: a greyed Hunt again drawn as the primary) */
-    if (root.classList.contains('is-full') || (!trainAgain && (huntOpen || !again || !(route.how || own) || !!job))) cls(go, 'is-primary', false);
+    /* a press that cannot go is never the window's gold one (QA pass 15 B: a greyed Hunt again drawn as the primary) */
+    const barred = root.classList.contains('is-full') || (!trainAgain && (huntOpen || !again || !(route.how || own) || !!job));
+    cls(go, 'is-primary', town.primary === 'again' && !barred);   // said once: on, then off again, restyled the foot four times a second
     /* A GROUND OUTGROWN (audit 2026-11-19 L2, played at 1440x900: the window led with a greyed Hunt again and "Hunt again off: Ground
        outgrown", the Next ground row under the sticky foot): the foot's gold press is that ground, Show's own link, and Hunt again goes */
     /* ...and so is Recruit your party (FB-5, art review 2026-11-21 #2; Tyler RD-Q6 a): its press is the foot's, a link to All characters, where

@@ -88,13 +88,18 @@ async function pure(base) {
 
   /* ── RP-PRESS ── */
   const W = await from('src/shell/death-replay.js');
-  const button = Object.assign(el(), {}), box = Object.assign(el(), { querySelector: () => button }), root = { querySelector: (s) => (s === '.hsum-why' ? box : null) };
+  let wrote = 0;
+  const attrs = { getAttribute(k) { return this.dataset[k.slice(5)] ?? null; }, setAttribute(k, v) { wrote++; this.dataset[k.slice(5)] = v; } };
+  const button = Object.assign(el(), { dataset: {} }, attrs), box = Object.assign(el(), { querySelector: () => button }), root = { querySelector: (s) => (s === '.hsum-why' ? box : null) };
   const asked = []; let reply = {};
   const ctx = { account: { server: { rpc: async (fn, a) => { asked.push([fn, a.p_session]); return reply; } } }, refresh() {} };
   const shows = async (id, died, ans, hunt = 'krells_hold') => {
     const cur = { id, hunt, report: { died: died ? [1] : [], deaths: [] } };
-    reply = ans; box.hidden = true;
-    W.patchWatch(ctx, root, cur, [cur]); await null; await null; await null; await null; W.patchWatch(ctx, root, cur, [cur]);
+    reply = ans;
+    /* the report's own order: "Why did we die?" (./why-died.mjs) shows its block when it has something to say or the replay stands in it */
+    const paint = () => { box.hidden = !W.watchStands(cur, [cur]); W.patchWatch(ctx, root, cur, [cur]); };
+    paint(); await null; await null; await null; await null; paint();
+    wrote = 0; paint(); if (wrote) say(false, 'RP-PRESS: a repaint that changes nothing wrote ' + wrote + ' attributes');
     return !button.hidden && !box.hidden;
   };
   const yes = { ok: true, status: 200, body: { ...ANSWER, ok: true } }, no = { ok: true, status: 200, body: { ok: false, error: 'rate_limited' } };
@@ -104,6 +109,7 @@ async function pure(base) {
   say(!(await shows('s3', false, yes)) && asked.length === 2, 'RP-PRESS: a hunt nobody died in asks nothing and shows none');
   say(!(await shows('s4', true, no)), 'RP-PRESS: a death with no replay shows none');
   say(!(await shows('s5', true, { ok: false, status: 404, body: null })) && !(await shows('s6', true, yes)) && asked.length === 4, 'RP-PRESS: a server without replays is asked no more');
+  say(/patchWhy\(root, cur, parts, watchStands\(cur, parts\)\)/.test(readFileSync(join(base, 'src/shell/windows/hunt-summary.js'), 'utf8')), "RP-PRESS: the report does not keep the block open for a replay that stands in it alone");
   return fails;
 }
 
@@ -115,9 +121,10 @@ const MUTANTS = [
   ['every monster stands from the start', 'src/hunt-view/death-playback.js', 'steps[si].atMs <= t)', 'true)'],
   ['moving back keeps the last run', 'src/hunt-view/death-playback.js', 'if (ms < at) begin(ms); else {', '{'],
   ['a page asleep plays on', 'src/hunt-view/death-playback.js', 'Math.min(STALL_MS, Math.max(0, t - last))', 'Math.max(0, t - last)'],
-  ['the press stands with no replay', 'src/shell/death-replay.js', "typeof ASKED.get(session) === 'object'", 'ASKED.has(session)'],
+  ['the press stands with no replay', 'src/shell/death-replay.js', "!!ASKED.get(session) && typeof ASKED.get(session) === 'object'", 'ASKED.has(session)'],
   ['every paint asks', 'src/shell/death-replay.js', 'if (session && !ASKED.has(session)) ask', 'if (session) ask'],
-  ["the Tower's block stays shut", 'src/shell/death-replay.js', "if (has) prop(box, 'hidden', false);", ''],
+  ["the Tower's block stays shut", 'src/shell/windows/hunt-summary.js', 'patchWhy(root, cur, parts, watchStands(cur, parts))', 'patchWhy(root, cur, parts)'],
+  ['every paint writes its session again', 'src/shell/death-replay.js', "attr(button, 'data-session', has ? session : '');", "button.setAttribute('data-session', has ? session : '');"],
 ];
 
 process.exitCode = await runPureGuard({ guard: 'tests/death-replay.mjs', green: 'a real death plays from its clip to the fall, and its press shows only where there is one',

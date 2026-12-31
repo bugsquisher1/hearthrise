@@ -170,7 +170,7 @@ export function rangeWords(r, level, cutPermille, risk, levelXp, others) {
     safe ? '' : die].filter(Boolean).join(LINES);
 }
 
-/** WHAT ONE DEATH TAKES, as a label: the one line for every place that says it (a ground on Bold, a boss room: room-death.js). Arguments as rangeWords'. Pure. */
+/** WHAT ONE DEATH TAKES, as a label: the one line for every place that says it (a ground past Depth 25). Arguments as rangeWords'. Pure. */
 export function dieWords(level, cutPermille, levelXp) {
   const cut = Number.isInteger(cutPermille) && cutPermille > 0 ? Math.min(1000, cutPermille) : 0;
   /* one decimal at most: 6% x (1 - 750/1000) = 1.5%. The share a death takes at THIS Level (lane/level-costs: the lesser of the share

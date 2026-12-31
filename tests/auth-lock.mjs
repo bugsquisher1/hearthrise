@@ -58,6 +58,7 @@ function project(o = {}) {
     if (/\/auth\/v1\/token/.test(url)) {
       const rt = JSON.parse(req.postData() || '{}').refresh_token;
       st.refreshes.push(rt);
+      if (o.refreshHold) await o.refreshHold(st);
       await sleep(o.refreshMs || 400);
       if (st.refuseAll || !st.live.has(rt)) { st.refused.push(rt); return json(400, { code: 400, error_code: 'refresh_token_already_used', msg: 'Invalid Refresh Token: Already Used' }); }
       st.live.delete(rt);
@@ -117,6 +118,7 @@ async function checks(overrides) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
     const stub = project(o);
     await ctx.route(PROJECT, stub.route);
+    await ctx.routeWebSocket(PROJECT.replace('https', 'wss'), () => {});   // the push line: open, and silent (the lock is what this judges)
     await pinFonts(ctx);
     await ctx.addInitScript(WATCH);
     const first = await ctx.newPage();
@@ -150,9 +152,14 @@ async function checks(overrides) {
     }
     if (caught()) return fails;
     { // AL-2
-      const { ctx, stub, holderPage } = await profile(sessionOf('tok-0', 'rt-0', IN_WINDOW), { refreshMs: 1500 });
+      /* the server answers once both tabs have asked, for the lock or for the refresh: on a slow machine the second booted after the first was done, and nothing met (52732340734) */
+      let tabs = [];
+      const asked = (p) => p.evaluate(() => (window.__asks || []).length > 0).catch(() => false);
+      const refreshHold = async (st) => { for (let i = 0; i < 1200 && st.refreshes.length < 2 && !(tabs.length === 2 && (await Promise.all(tabs.map(asked))).every(Boolean)); i++) await sleep(50); };
+      const { ctx, stub, holderPage } = await profile(sessionOf('tok-0', 'rt-0', IN_WINDOW), { refreshMs: 500, refreshHold });
       const a = holderPage;
       const b = await ctx.newPage();
+      tabs = [a, b];
       await Promise.all([a.goto(base + '/play.html', { waitUntil: 'commit' }), b.goto(base + '/play.html', { waitUntil: 'commit' })]);
       const [ra, rb] = await Promise.all([roster(a), roster(b)]);
       if (!ra || !rb) fails.push('AL-2 a tab did not reach the roster (' + ra + ', ' + rb + ')');

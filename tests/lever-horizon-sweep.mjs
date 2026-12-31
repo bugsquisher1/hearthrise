@@ -60,8 +60,16 @@ import { join } from 'node:path';
 import { isMain } from './_is-main.mjs';
 
 /* THE ACCEPTED COLUMNS: settle-read columns client verbs write mid-hunt, neither refused nor held, each with the reason it is not a dodge
-   of a foreseen death, or the finding that says it is open. A `verbs` list scopes a row to those writers; none = every writer. */
+   of a foreseen death, or the finding that says it is open. A `verbs` list scopes a row to those writers; none = every writer. A `by` list scopes it to the
+   functions that write the column: what the row says of one trigger never excuses the same column written by another. */
+/* 3641-first-rat-king-rare.sql: its trigger stands on player_progress with a WHEN this guard does not read (it judges an UPDATE by its columns):
+   only the Rat King's own kill count (ev:kill_monster:rat_king) fires it. */
+const RAT_KING_BY = ['hr_first_rat_king_rare', 'hr_piece_seats_note', 'hr_rare_round_note'];
+const RAT_KING_VERBS = ['hr_chest_open', 'hr_farm_harvest', 'hr_farm_harvest_clear', 'hr_farm_harvest_replant', 'hr_farm_plant', 'hr_farm_tend', 'hr_gm_ban', 'hr_gm_return', 'hr_hunt_change', 'hr_hunt_equip',
+  'hr_hunt_leave', 'hr_hunt_party_kick', 'hr_hunt_preset_apply', 'hr_hunt_restock', 'hr_hunt_set_preset', 'hr_login_claim', 'hr_mark_seen', 'hr_trait_buy'];
 export const ACCEPTED = Object.freeze([
+  { col: 'account_kits.*', side: 'apply', verbs: ['hr_create_character', 'hr_create_hero', 'hr_recruit_company'],
+    why: 'the mark of a gift given once an account: the commit reads its first_rat_king and return: rows (3641, 3603), and these verbs write the starter\'s and the recruits\' own. A mark picks whether a gift lands after the fight, never a fight, an end or a pay' },
   { col: 'hr_clan_boss_fights.*', verbs: ['hr_clan_boss_call'],
     why: 'the Call only makes a new fight (2785-clan-boss.sql: one insert, on conflict do nothing, never an update): a settle reads a fight through the account\'s own fighter row of it, which only Enter writes, and Enter refuses an open hunt. No running window reads the new row, and an older fight\'s week and end never move' },
   { col: 'hr_gm_events.*', verbs: ['hr_gm_event_make', 'hr_gm_event_end'],
@@ -90,8 +98,8 @@ export const ACCEPTED = Object.freeze([
   { col: 'player_progress.*', verbs: ['hr_chest_open', 'hr_gm_ban', 'hr_hunt_change', 'hr_hunt_equip', 'hr_hunt_leave', 'hr_hunt_party_kick', 'hr_hunt_preset_apply', 'hr_hunt_restock',
     'hr_hunt_set_preset', 'hr_mark_seen'],
     why: 'the lifetime counters (1533-lifetime-hunting.sql, S-158): triggers add to life:hunts and life:hunt_ms as a session ends and to life:rares as a Chest\'s Signature lands. A settle reads only the deaths stat rows (kind stat, key deaths) and nothing in it reads a life: row, so no fight, end or pay moves' },
-  { col: 'hero_plans.*', verbs: ['hr_hunt_risk_set', 'hr_hunt_room_risk_set', 'hr_hunt_party_invite_own'],
-    why: 'the plan, not the hunt: hr_danger_freeze freezes the stance and start step on the instance at its first session, and a room\'s Risk in the insert that opens it (Security part C cleared S-17, S-50, H-4)' },
+  { col: 'hero_plans.*', verbs: ['hr_hunt_risk_set', 'hr_hunt_party_invite_own'],
+    why: 'the plan, not the hunt: hr_danger_freeze freezes the stance and start step on the instance at its first session (Security part C cleared S-17, S-50, H-4)' },
   { col: 'hero_plans.*', verbs: ['hr_hunt_depth_limit_set'],
     why: 'the plan, not the hunt (1929-depth-limit.sql, S-266): hr_danger_freeze copies the limit onto the instance with its Risk, and the settle bounds a step by the instance\'s own copy, so a limit moved in a hunt plays from the next one' },
   { col: 'hunt_parties.*', verbs: ['hr_hunt_party_invite_own', 'hr_hunt_party_kick'],
@@ -105,11 +113,21 @@ export const ACCEPTED = Object.freeze([
     why: 'a settle reads only worn pieces (hr_worn_traits_of): a sale refuses a worn piece (piece_worn), one or many of them (hr_piece_sell_one, 3266), and a Chest\'s Signature lands unworn (1163, worn_slot null); wearing it is hr_piece_wear, which answers hunt_open, or in a hunt hr_hunt_equip, which lands at the seed horizon (1490-hunt-equip-pieces.sql)' },
   { col: 'trait_pieces.user_id', verbs: ['hr_piece_give'],
     why: 'every settle read of trait_pieces is of a WORN piece (the read: hr_worn_traits_of, hr_worn_signature_of; the commit: hr_hunt_carry_land, hr_setup_gear_write, hr_apply\'s equip op, each on worn_slot): a give moves only a FREE piece, refused piece_worn once it holds the row (for update), and lands it unworn, so no window before or after the give reads it and the commit\'s worn-piece locks never wait on it (its row is unworn in every snapshot). Wearing it is hr_piece_wear, which answers hunt_open, or in a hunt hr_hunt_equip, which lands at the seed horizon (1267-piece-give.sql, Security S-114)' },
+  { col: 'trait_pieces.*', verbs: ['hr_piece_salvage'],
+    why: 'a settle reads only worn pieces (hr_worn_traits_of): a salvage refuses a worn piece (piece_worn, hr_carry_piece_refusal) once it holds the row, and deletes free ones alone, as hr_piece_sell does; hr_salvage_raise is a hero in town (3690-salvage.sql, S-460)' },
   { col: 'player_training_gear.*', verbs: ['hr_training_gear_open', 'hr_training_gear_switch'],
     why: 'training gear plays only on a yard, where nobody dies (hr_hunt_close_at closes a yard at the press); its item hours are server-banked and spent once' },
   { col: 'hero_talents.*', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'the grant works on the caller\'s own test account alone, takes the hunt lock first (hr_gm_hero_idle) and answers hero_busy for a hero that plays; a recruited hero is new, with no hunt' },
   { col: 'player_state.level_xp', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'as hero_talents above' },
   { col: 'player_state.talent_auto', verbs: ['hr_gm_grant_level'], why: 'as hero_talents above, never under an open hunt: the grant can carry a first hero past Level 9, where 3603-first-return.sql readies it' },
+  /* 3603-first-return.sql: hr_first_hero_make_ready runs in the commit too (a first hero reaches Level 9, or a swap opens its second hunt). What it reads decides whether that
+     hero's own waiting points and empty bar slots are filled after the window, once an account */
+  { col: 'hero_talent_log.*', side: 'apply', verbs: ['hr_talent_build_save', 'hr_talent_build_delete', 'hr_gm_grant_level', 'hr_recruit_company'], by: ['hr_talent_build_save', 'hr_talent_build_delete', 'hr_talent_standing', 'hr_first_hero_make_ready'],
+    why: 'the Talent journal: the commit asks it one thing, is there an auto or a reset line of the first hero (hr_first_hero_make_ready), and these write build_save, build_delete and standing lines alone, so the answer never moves. Never a fight, an end or a pay' },
+  { col: 'account_kits.*', side: 'apply', verbs: ['hr_gm_grant_level'], by: ['hr_first_hero_make_ready'],
+    why: 'the ready: marks, written once an account: the grant is on the caller\'s own test account alone and never under an open hunt (hr_gm_hero_idle), as hero_talents above' },
+  { col: 'account_quests.*', side: 'apply', verbs: ['hr_quest_claim'],
+    why: 'which First Steps are claimed, read by the commit in hr_first_hero_make_ready alone: with talents or bar claimed, the first hero\'s waiting points and empty slots are filled at its Level 9, once an account (account_kits ready:). The window played was rolled before it: no end, roll or pay of it moves. KNOWN AND ACCEPTED (Security 2026-12-31): the points are not held to the seed horizon, so the seconds already shown can go better than shown, as they do with no claim at all for a hero that never answered Auto-Allocate. A hero dies only past Depth 25 (3600-one-depth-rule.sql), so the most it can be worth is one death of one hero, once ever. A hold to now() + 34 s would keep the points from every hour of a hunt left on overnight that is still to be settled, the hero this file is for' },
   { col: 'player_state.hp', verbs: ['hr_gm_grant_level', 'hr_talent_auto_set', 'hr_talent_build_save'],
     why: 'the town Health a Talent change leaves (2260-town-health-talents.sql, trigger hr_town_hp_talents): hr_town_hp_whole writes nothing for a hero with an open hunt, and the verbs hold the hero\'s lock, so no hunt can open between its look and its write (2260 §4(e) plays it)' },
   { col: 'hero_talents.active', verbs: ['hr_talent_build_save', 'hr_talent_build_delete'],
@@ -171,6 +189,8 @@ export const ACCEPTED = Object.freeze([
   { col: 'hr_lb_hidden.*', side: 'apply', verbs: ['hr_gm_unban', 'hr_gm_ban'], why: 'a ranking\'s hidden flag, read when a Tower run ends (its board line), written only by a GM verb (the ban read HOLDS through its hunt stop\'s close until 1191-leave-one-hero.sql made that close an exit window, not a horizon)' },
   { col: 'hr_lb_hidden.*', side: 'apply', verbs: ['hr_account_keep'],
     why: 'the boards\' "leaving" line of an account set to be deleted (1322-account-privacy.sql): Keep deletes the line its request wrote. The commit reads the hidden lines only when a Tower or Catacombs run ends, to count the visible runs a finished one passed and to rank it (hr_tower_board_run_end, hr_mode_board_rank): the read feeds a board line, never a fight, an end or a landing (Security 2026-12-17)' },
+  ...[['trait_pieces.*'], ['rare_rounds.*'], ['trait_piece_seats.*', 'apply'], ['account_kits.*', 'apply'], ['hunt_session_events.*', 'apply']].map(([col, side]) => ({ col, side, verbs: RAT_KING_VERBS, by: RAT_KING_BY,
+    why: 'the first Rat King\'s Rare (3641-first-rat-king-rare.sql): these verbs write farm, login, trait and life: rows of player_progress, never a kill count, and the trigger fires on ev:kill_monster:rat_king alone, which only a settle\'s own commit raises. The piece it lands is unworn, and a settle reads only worn pieces' })),
 ]);
 
 /* THE COMMIT'S ANSWERS: functions the commit reaches that only build what it answers or announces once every member has landed. Their reads
@@ -286,7 +306,7 @@ export async function modelOf(db, root) {
   return { src, calls, reads, writes, trg, fires, closure, roots, settleFns, R, applyRoots, applyFns, A, cols };
 }
 
-const acceptedFor = (verb, t, c, side) => ACCEPTED.find((a) => (a.col === t + '.' + c || a.col === t + '.*') && (!a.verbs || a.verbs.includes(verb))
+const acceptedFor = (verb, t, c, side, f) => ACCEPTED.find((a) => (a.col === t + '.' + c || a.col === t + '.*') && (!a.verbs || a.verbs.includes(verb)) && (!a.by || a.by.includes(f))
   && (!a.side || a.side === side));
 
 /** The verdict over the chain in `db`: { rows: [{ verb, col, by, how }], red: [strings], stale: [cols] }. */
@@ -317,13 +337,13 @@ export async function sweep(db, root) {
         let how = null;
         if (refuses(verb)) how = 'REFUSES';
         else if (heldTable(w.t) || heldWriter(f) || heldByCallers(f, fns)) how = 'HOLDS';
-        else { const a = acceptedFor(verb, w.t, c, side); if (a) { how = 'ACCEPTED'; used.add(a.col + (a.side ? '@' + a.side : '')); } }
+        else { const a = acceptedFor(verb, w.t, c, side, f); if (a) { how = 'ACCEPTED'; used.add(a); } }
         rows.push({ verb, col: w.t + '.' + c, by: f, how, side });
         if (!how) red.push(`${verb} writes ${w.t}.${c} (in ${f}), which a settle reads (${side === 'read' ? 'the read' : 'the commit'}), with no hunt refusal, no horizon hold and no ACCEPTED reason`);
       }
     }
   }
-  const stale = ACCEPTED.filter((a) => !used.has(a.col + (a.side ? '@' + a.side : ''))).map((a) => a.col + (a.side ? ' (' + a.side + ')' : ''));
+  const stale = ACCEPTED.filter((a) => !used.has(a)).map((a) => a.col + (a.side ? ' (' + a.side + ')' : ''));
   return { rows, red: [...new Set(red)], stale, model: M };
 }
 

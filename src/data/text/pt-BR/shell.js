@@ -8,6 +8,7 @@ export const SHELL = {
   ready_pieces: { one: '{count} Peça de Traje a Receber', other: '{count} Peças de Traje a Receber' },
   ready_titles: { one: '{count} Título a Receber', other: '{count} Títulos a Receber' },
   ready_ultimate: 'Habilidade Suprema fora da Barra de Ação',
+  ready_talents: 'Pontos de Talento para Usar',
   ready_friends: { one: '{count} Pedido de Amizade', other: '{count} Pedidos de Amizade' },
   hero: 'Herói',
   level: 'Nível',

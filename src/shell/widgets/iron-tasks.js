@@ -17,7 +17,7 @@
 import '../../data/text/late/tasks.js';
 import '../../data/text/late/quests.js';
 import { QUEST_BY_ID } from '../../data/quests.js';
-import { showQuest, followedQuest, claimHere, inTownOnly } from '../quest-door.js';
+import { showQuest, followedQuest, claimHere, inTownOnly, atOnce } from '../quest-door.js';
 import { givesWords } from '../quest-words.js';
 import { choicesOf, questsOf, listedQuests, paysOf } from '../../session/quest-sections.js';
 import { claimQuest, claimQuests } from '../../session/quest-intents.js';
@@ -33,6 +33,7 @@ import { blessingsOf, nameOf } from '../../session/item-sections.js';
 import { rows, text, cls, attr, prop, style, markup, element } from '../../render/paint.js';
 import { gold, listWords, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
+import { plain } from '../../render/coach-marks.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { lateImport } from '../../utils/late-import.js';
 import { townStepsOf, townAsk } from '../back-in-town.js';
@@ -80,6 +81,9 @@ export function paidTodayOf(tally, now) {
   const from = Number.isFinite(end) ? end - DAY_MS : Math.floor(now / DAY_MS) * DAY_MS;
   return tally.recent.filter((r) => paidAt(r) >= from).sort((a, b) => paidAt(b) - paidAt(a));
 }
+
+/** Do the hunting tasks lead the list: in a hunt, with one held? Pure. */
+export const tasksFirst = (hunt, tally) => !!hunt && tally.held.length > 0;
 
 /** Which of the day's payments `paid` (paidTodayOf) the limit does not count, or null: a hero's first task is paid on top of it, the first
     time (1420-tally-lesson-free.sql), so "Claimed" stood over "0 / 3" (hunting review 2026-12-22, H23). Pure. */
@@ -147,7 +151,7 @@ function suggestionsOf(ctx, cs, sc) {
   const did = new Map(), peers = ctx.peers(), b = blessingsOf(cs);   // nothing pressed here stays as a Done row: a finished action leaves the list
   const crew = crewOf(peers, cs), town = companyRows([cs, ...crew], (h, spent) => townStepsOf(h, did, [], null, spent, peers, (q) => t('quests.one_' + q + '_t')));
   const free = blessRow(crew, cs, b ? b.freeUntil : null);
-  for (const s of town.steps) { const row = free && s.id === 'bless' ? null : suggestionOf(s, b ? b.freeUntil : null, cs.slot); if (row) out.push(row); }
+  for (const s of town.steps) { const row = s.id === 'quests' || (free && s.id === 'bless') ? null : suggestionOf(s, b ? b.freeUntil : null, cs.slot); if (row) out.push(row); }   // quest rewards stand in their own group above
   if (free) out.splice(out.findIndex((r) => r.id === 'ground') + 1 || out.length, 0, free);
   sc.steps = new Map(out.map((r) => [r.id, r.step]));
   return out;
@@ -156,7 +160,7 @@ function suggestionsOf(ctx, cs, sc) {
 /* What is ready to take, for the list and its icon. */
 const takenOf = (ctx) => readyOf(ctx).filter((r) => TAKEN.includes(r.id));
 /* its picture where no item is one, and its count's words; a hero's own names the hero where another is on screen */
-const READY_GLYPH = Object.freeze({ boss: 'uiTrophy', clan: 'uiBanner', pieces: 'navCharacter', titles: 'navCharacter', ultimate: 'uiStar', keys: 'uiKey', crops: 'uiSprout' });
+export const READY_GLYPH = Object.freeze({ daily: 'uiChest', boss: 'uiTrophy', clan: 'uiBanner', pieces: 'navCharacter', titles: 'navCharacter', ultimate: 'uiStar', talents: 'uiStar', keys: 'uiKey', crops: 'uiSprout' });
 function readyRow(ctx, r) {
   const own = r.slot === null || r.slot === ctx.character.slot ? null : ctx.peers().find((cs) => cs.slot === r.slot);
   return { id: 'ready-' + r.id, icon: r.item ? itemIconHtml(ctx.glyphs, r.item) : signHtml(ctx.glyphs, READY_GLYPH[r.id]), title: t('tasks.ready_' + r.id), verb: t('tasks.view'),
@@ -260,12 +264,12 @@ export function patchIronTasks(el, ctx) {
     const pays = paysOf(q), def = QUEST_BY_ID[q.id];
     const ready = claimHere(q), waits = ready && inTownOnly(q, ctx.peers());
     const gives = givesWords(q);
-    patchRow(li, { icon: pays.length ? itemIconHtml(ctx.glyphs, pays[0].item) : signHtml(ctx.glyphs, 'navBounty'), title: t('quests.one_' + q.id + '_t'), tip: t('quests.one_' + q.id),
+    patchRow(li, { icon: pays.length ? itemIconHtml(ctx.glyphs, pays[0].item) : signHtml(ctx.glyphs, 'navBounty'), title: t('quests.one_' + q.id + '_t'), tip: plain(t('quests.one_' + q.id)),
       words: ready ? gives + (waits ? '\n' + t('quests.in_town') : '') : t('quests.one_' + q.id + '_g') + '\n' + gives, step: 'quest-' + q.id, pending: sc.pending, verb: waits ? '' : ready ? t(choicesOf(q, ctx.peers()).length ? 'quests.choose' : 'quests.claim') : (h && !def.visit) || !def.leads ? '' : t('tasks.view') });
     cls(li, 'is-claim', ready && !waits);
   } });
   const all = groups('quest').querySelector('[data-step="quest-all"]'), rest = groups('quest').querySelector('.hk-more');
-  prop(all, 'hidden', quests.filter((q) => atOnce(ctx, q)).length < 2); prop(all, 'disabled', sc.pending);
+  prop(all, 'hidden', quests.filter((q) => atOnce(q, ctx.peers())).length < 2); prop(all, 'disabled', sc.pending);
   text(rest, t('quests.all'));
   prop(groups('ready'), 'hidden', !ready.length);
   rows(groups('ready').querySelector('ul'), ready.map((r) => readyRow(ctx, r)), { key: (r) => r.id, build: make, patch: (li, r) => patchRow(li, Object.assign(r, { step: r.id })) });
@@ -278,6 +282,10 @@ export function patchIronTasks(el, ctx) {
       words: [gold(r.gold), (r.qty > 1 ? r.qty + ' ' + itemNameFor(r.item, r.qty) : itemName(r.item)), r.cache ? itemName(r.cache) : ''].filter(Boolean).join(', ') });
     cls(li, 'is-fresh', view.fresh.has(r.claim));
   } });
+
+  /* in a hunt what it counts for comes first, over the quests of the town (played 2026-12-30: the Rat King's count was under the fold) */
+  const first = groups('held'), list = first.parentElement, over = tasksFirst(h, tally);
+  if (over !== (list.firstElementChild === first)) list[over ? 'prepend' : 'append'](first);
 
   const todo = h ? [] : suggestionsOf(ctx, cs, sc);
   prop(groups('do'), 'hidden', !todo.length);
@@ -323,13 +331,10 @@ export function patchIronTasks(el, ctx) {
   prop(box.querySelector('.hk-cache'), 'hidden', !cache);
 }
 
-/* Claim All takes what needs no choice */
-const atOnce = (ctx, q) => claimHere(q) && !inTownOnly(q, ctx.peers()) && !choicesOf(q, ctx.peers()).length;
-
 /* A suggested action's press: the window it names, or the report's own press for it. */
 function doTask(ctx, cs, sc, repaint, id) {
   if (id === 'quest-all') {
-    const done = questsOf(cs, ctx.peers()).open.filter((q) => atOnce(ctx, q)).map((q) => q.id);
+    const done = questsOf(cs, ctx.peers()).open.filter((q) => atOnce(q, ctx.peers())).map((q) => q.id);
     runIntent(sc, repaint, () => claimQuests(ctx.account, cs, done), t('quests.claiming'), () => '', cs);
     return;
   }

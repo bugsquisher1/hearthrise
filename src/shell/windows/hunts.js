@@ -34,6 +34,7 @@ import { wornWeightOf } from '../hunt-ground-facts.js';
 import { levelOf as levelRowOf } from '../../session/character-sections.js';
 import { huntName, partyMembershipOf } from '../../session/party-sections.js';
 import { startPartyHunt, settleTownActivity, inviteOwn, bringOwnHeroes, warnPartyGround, dropPartyPick } from '../../session/party-intents.js';
+import { limitFirst } from '../../session/danger-intents.js';
 import { wearForStart } from '../../session/carry-on-intents.js';
 import { leaveOrDisband, leaveWord, LEAVE_ASK } from '../widgets/party-panel.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
@@ -49,7 +50,7 @@ export { boldFloorWords };
 import { withMates } from '../fallen.js';
 import { rejoinWord } from '../../hunt-view/summary-model.js';
 import { canReplay, replayEnter, startReplay } from '../coach-replay.js';
-import { firstPartyFirst } from '../coach-start.js';
+import { firstPartyFirst } from '../coach-start.js'; import { firstPickWaits } from '../../session/quest-sections.js';
 import { huntRows, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, pickOf, recommendation, openingPick, diedOnPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
 import { gearStep } from '../../data/hunt-tutorial.js';
 import { groundTraits } from '../../render/source-names.js';
@@ -278,7 +279,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   const tip = heldCard(shown);
   coachedTab(sc, coachGround(tip));
   sc.paged = sc.paged || (sc.opened && phoneLook(ctx.doc)); sc.opened = false; sc.door = false;   // a phone opens on the recommended ground's page; Back leads to the others
-  if (followsAdvice(sc) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, sentGround(tip), level, taskGround(tallyOf(cs), list, level)).hunt; sc.auto = true; }
+  if (followsAdvice(sc) && list.length) { sc.pick = openingPick(rec, list, h ? { huntId: h.huntId, endReason: h.ended ? h.endReason : null } : null, sentGround(tip), level, taskGround(tallyOf(cs), list, level)).hunt; sc.auto = true; } if (iron && sc.auto && !phoneLook(ctx.doc) && firstPickWaits(cs, ctx.peers ? ctx.peers() : [cs])) sc.pick = null;
   /* a member its party is still out without opens on the party's ground, Rejoin under it */
   const rejoin = rejoinOf(party, now);
   if (rejoin && sc.auto && list.some((x) => x.hunt === rejoin)) sc.pick = rejoin;
@@ -410,7 +411,7 @@ export function patchPage(det, ctx, sc, v) {
   prop(det.querySelector('[data-hs-act="ask-wait"]'), 'hidden', !(armed && ask.without));
   prop(det.querySelector('[data-hs-act="enter-alone"]'), 'hidden', !(armed && ask.bring));   // the lit press brings the rest (go-ask.js)
   /* Enter (Go as, Find a party and Bring are patchGo's: off for a member too) and the foot's own presses: the Risk pick's stand in it too and are patchStance's (a member's stay off, HS-14) */
-  for (const b of det.querySelectorAll('.hw-hd-foot > button')) prop(b, 'disabled', ((sc.pending || (b === enter && sc.saving && sc.saving.enter)) && !(b === enter && sc.saving && !sc.saving.enter)) || (!!now && !(move && b === enter) && !['party-home', yard ? 'plan-here' : ''].includes(b.getAttribute('data-hs-act'))));
+  for (const b of det.querySelectorAll('.hw-hd-foot > button')) prop(b, 'disabled', (((sc.pending && b.getAttribute('data-hs-act') !== 'limit-fold') || (b === enter && sc.saving && sc.saving.enter)) && !(b === enter && sc.saving && !sc.saving.enter)) || (!!now && !(move && b === enter) && !['party-home', 'limit-fold', yard ? 'plan-here' : ''].includes(b.getAttribute('data-hs-act'))));
   /* ENTER OFF SAYS WHY, BESIDE IT (midgame panel 2026-11-01: a hero sent home by a friend's death, left in the party, read "the game is broken"), with the way out.
      ...and a ground this hero or a seat has outgrown (blind playthrough 2026-11-19, P1: a Level 5 leader's Enter with party stayed on for the
      Cellar and the refusal blamed the friend), by the server's Levels */
@@ -434,7 +435,6 @@ export function patchPage(det, ctx, sc, v) {
 const HERO_ACTS = ['seat', 'to-ready'];
 /** A boss room's refusal, and who held the party back when the server names the seats. Pure. */
 export const roomRefused = (said, r) => { const why = seatsWhy(r); return why ? [said + ' ' + why + '.', ownPressWords(r.seats, true)].filter(Boolean).join(' ') : said; };
-
 /** `repaint`: another window's own, whose presses these are too (Hunt Preparation, hunt-ready.js). */
 renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () => renderHunts.patch(body, shown)) {
   const ctx = leadCtx(shown);
@@ -447,8 +447,8 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
     return actAfter(shown, action, ev, el, (send) => runIntent(sc0, repaint, send, t('away.saving'), () => '', shown.character));
   }
   const cs = ctx.character, sc = scratchOf(cs);
-  /* Presses; and the Call out slider, which answers as it moves (an `input` a step, a `change` on release: boss-call-pane.js). */
-  if (ev.type !== 'click' && !(action === 'call-fights' && (ev.type === 'input' || ev.type === 'change'))) return false;
+  /* Presses; the Depth Limit typed, once it is done (its `change`); and the Call out slider, which answers as it moves (an `input` a step, a `change` on release: boss-call-pane.js). */
+  if (action === 'limit-typed' ? ev.type !== 'change' : ev.type !== 'click' && !(action === 'call-fights' && (ev.type === 'input' || ev.type === 'change'))) return false;
   const alone = action === 'enter-alone', hunt = alone ? scratchOf(ctx.character).pick : el.getAttribute('data-hunt');
   if (alone) action = 'enter'; else if (el.hasAttribute('data-replay')) return startReplay(ctx);
   if (action === 'enter' && firstPartyFirst(ctx, hunt)) return true;   // the first hunt is the party's, never one hero's
@@ -585,7 +585,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
     }
     /* What the hunt carries is the bag's own supplies, read after any setup change has landed; the Risk it names is the one on screen at the press. */
     const shown = friendRisk(ctx.account, cs, hunt);
-    runIntent(sc, repaint, () => withMates(ctx.account, cs, sends, hunt, () => asChosen(cs, sc, ctx, (preset) => wearForStart(ctx.account, cs, [cs]).then(() => cs.enterHunt(hunt, packFor(bagOf(cs)), preset, shown)), !rejoining)), t('hunts.setting_off', { ground: huntName(hunt) }), (res) => { sc.enterMsg = t('hunts.on_way', { ground: huntName(hunt) }) + (res && res.belowRange && row ? '. ' + aboveWords(row, levelOf(cs), riskOn(cs, hunt)) : ''); return sc.enterMsg; }, cs)
+    runIntent(sc, repaint, () => withMates(ctx.account, cs, sends, hunt, () => asChosen(cs, sc, ctx, (preset) => wearForStart(ctx.account, cs, [cs]).then(() => (rejoining ? null : limitFirst(ctx.account, cs, hunt))).then((kept) => (kept && !kept.ok ? kept : cs.enterHunt(hunt, packFor(bagOf(cs)), preset, shown))), !rejoining)), t('hunts.setting_off', { ground: huntName(hunt) }), (res) => { sc.enterMsg = t('hunts.on_way', { ground: huntName(hunt) }) + (res && res.belowRange && row ? '. ' + aboveWords(row, levelOf(cs), riskOn(cs, hunt)) : ''); return sc.enterMsg; }, cs)
       .then(thenClose);
     return true;
   }

@@ -87,7 +87,7 @@
   :root[data-ui="iron"] .hw-tally :is(.ht-list, .ht-mine) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
   :root[data-ui="iron"] .hw-tally :is(.ht-row, .ht-entry):nth-child(2) { border-top: 0; }
   /* two tasks side by side: the monster's face takes no line from the name and its ground */
-  :root[data-ui="iron"] .hw-tally .ht-row.has-face { grid-template-columns: 36px minmax(0, 1fr) 44px 94px auto; column-gap: 6px; }
+  :root[data-ui="iron"] .hw-tally .ht-row.has-face { grid-template-columns: 36px minmax(0, 1fr) 44px 132px auto; column-gap: 6px; }
   :root[data-ui="iron"] .hw-tally .ht-row.has-face > .ht-face { width: 36px; height: 36px; }
 }
 /* more tasks under the foot: an arrow there, on no task's words, until she is scrolled to the end */
@@ -588,6 +588,8 @@
 :root[data-ui="iron"] .ik-row { display: flex; justify-content: space-between; align-items: baseline; gap: calc(7 * var(--m-ap)); white-space: nowrap;
   font: 500 var(--t-body)/1.5 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-label); }
 :root[data-ui="iron"] .ik-row > :last-child { font-weight: 700; color: var(--k-value); }
+:root[data-ui="iron"] .ik-row.is-wrap { flex-wrap: wrap; row-gap: 0; }   /* a long pair in a narrow pane (Polish): the value takes a line of its own, never cut */
+:root[data-ui="iron"] .ik-row.is-wrap > :last-child { margin-left: auto; }
 :root[data-ui="iron"] .ik-row.is-sub > :last-child { font-weight: 500; color: var(--k-ink); }
 :root[data-ui="iron"] .ik-row.is-tag > :first-child { font: 700 var(--t-micro)/1.5 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
 :root[data-ui="iron"] .ik-row > :last-child.is-gain { color: var(--k-gain); }
@@ -1117,3 +1119,6 @@
 :root[data-ui="iron"]:lang(en) .hs-win { --t-micro: calc(15.5px * var(--ui-scale, 1)); }
 @media (max-height: 899px) { :root[data-ui="iron"]:lang(en) .hs-win { --t-micro: inherit; } }
 :root[data-ui="iron"]:lang(en) .hs-win :is(.hz-bars, .ld-ready, .ic-chest, .ic-faction) { --t-micro: calc(14.5px * var(--ui-scale, 1)); }   /* a hero's bars, Party Readiness beside a name of twenty letters, the Hearth Chest's costs and the Faction page's question: no room either */
+
+/* THE RING OF A LESSON IN A WINDOW stands on its control's own edge: outside it, the row under it, the window's scroll box or its foot cut one side off (played 2026-12-30) */
+:root[data-ui="iron"] .hs-win [data-coach-ring][data-coach-ring] { outline-offset: -3px; }

@@ -209,6 +209,10 @@ export const REASONS = Object.freeze({
     { cond: 'SC.pending || !d.ready', words: "SC.pick ? null : t('daily.choose')", where: 'Light the Fire with no reward chosen: its tooltip says to choose one; a claimed day hides it' },
     { cond: 'SC.pending', words: "text(root.querySelector('.hh-intent-msg'), SC.msg)", where: 'the three rewards while the server answers a claim: the line below says a refusal' },
   ],
+  /* Your First Rare (2026-12-30): off while the server answers; it opens only with a hero who can wear the piece, so with none it is on its way shut */
+  'src/shell/windows/your-first-rare.js': [
+    { cond: 'up.busy || !mine', words: "text($('footer > p'), up.msg ||", where: 'Equip while the server answers: the line under it says a refusal' },
+  ],
   /* the arena (2026-12-26): off while the server plays the fight, without four heroes, and once the day's ranked fights are spent */
   'src/shell/windows/arena.js': [
     { cond: 'p.pending || !p.heroes || (ranked', words: "!p.heroes ? t('arena.need_four') : p.msg", where: 'Fight: the line beside it says four heroes are needed; with none left today the ranked rows read Fights Left 0; while the server plays it, it reads its own busy word' },
@@ -217,6 +221,9 @@ export const REASONS = Object.freeze({
   /* the first win's card (2026-12-27): its title press is in flight, not refused; a refusal is the line under it */
   'src/shell/windows/boss-card.js': [
     { cond: 'PRESS.pending', words: "text($('.hh-intent-msg'), PRESS.msg)", where: 'Claim Title or Set as Title while the server answers: the line below says what it answered' },
+  ],
+  'src/shell/windows/first-rare.js': [
+    { cond: 'PRESS.pending || !!step.why', words: ': PRESS.msg || step.why)', where: 'Equip on the first Rare: the line under it says the rule that holds it, or what the server answered; while the server answers, the press is in flight' },
   ],
   'src/shell/death-replay-view.js': [
     { cond: 'at >= film.length', words: "at >= film.length ? 'early.watch_again'", where: 'Skip once a fight\'s film is over: the end stands on screen, and Play reads Watch Again' },
@@ -248,6 +255,10 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/windows/report-stage.js': [
     { cond: 'hold', words: "text(el.querySelector('.rr-msg'), st.msg || (hold ? t('details.why_equip'", where: 'Equip on an opened Rare: the line under the presses says "Equip: Available in Town" or the hunt\'s own rule, as Item Details does, and data-off-why and the title say it on a press' },
+  ],
+  'src/shell/windows/report-sell.js': [
+    { cond: 'st.pending || !!why', words: "why || gold(p.sell)", where: 'Sell on an opened Rare: the press\'s own second line says "Item Locked" or "Shop Limit Reached" in the price\'s place' },
+    { cond: 'st.pending || !!why', words: "why || partsText(yieldOf(cs, [p]))", where: 'Salvage beside it: "Item Locked" in the parts\' place' },
   ],
   /* upgrades put on during a hunt (hunt-upgrades.js): the next press waits for the pieces on their way, and says so itself */
   'src/shell/needs-you.js': [
@@ -334,7 +345,6 @@ export const REASONS = Object.freeze({
   /* the boss's page of Preparation in the new interface (Call Out and Boss Hall on one page) */
   'src/shell/windows/boss-iron.js': [
     { cond: 'n <= 1 : n >= top', words: "q ? t('bossfight.up_to', { n: top }) : ''", where: 'Fewer at one fight, More and Max at the most the stamina covers: the figure over the slider says the count and "Up to 40" under it' },
-    { cond: 'r.off', words: "text(foot.querySelector('.hw-stance-note'), r.said)", where: 'Careful / Steady / Bold for the boss: the line under the pick says a member\'s Risk is set by the party leader, that it is being read, or Sending…' },
     { cond: '!!why || !read.open', words: "text(cost.firstElementChild, why || side.cost[0])", where: 'Call Out / Open the hall: what holds it stands beside the press in place of its cost (Requires 10 Wins, Requires 1 Hall Key, Available in Town, Party Leader Only, Loading…); with a press out the page\'s line says Sending…' },
   ],
   'src/shell/windows/boss-call-pane.js': [
@@ -344,10 +354,6 @@ export const REASONS = Object.freeze({
   'src/shell/windows/world-boss-pane.js': [
     { cond: '!!why || v.pending', words: "text(box.querySelector('.hw-boss-why'), why)", where: 'Enter: the line beside it says why (a hero under the Level, a hunt under way, a member of another\'s party); while a press is out the status line says Entering' },
     { cond: 'v.pending', words: "t('boss.claiming')", where: 'Claim Rewards: off only while a press is out, and the status line says so; with nothing due it is hidden' },
-  ],
-  /* a boss panel's Risk (BR-1, 1117-boss-room-risk.sql): off for a member (its leader's Risk), until the server's `danger` section has come, and while a press is out */
-  'src/shell/windows/room-risk.js': [
-    { cond: 'risk === null || member || !!sc.pending || !!o.off', words: "sc.msg || (member ? t('hunts.room_risk_leader') : risk === null ? t('hunts.room_risk_reading') : '')", where: 'Careful / Steady / Bold on a boss panel: the line under the pick says a member\'s Risk is set by the party leader, that the Risk is being read, or Sending… for its own press (the page\'s line says it for another)' },
   ],
   /* a keyed hall's press (lane/b-barrow-boss-room): off while hunting, for a party member who is not its leader, with no key, and while the door opens */
   'src/shell/windows/boss-hall-pane.js': [
@@ -485,10 +491,9 @@ export const REASONS = Object.freeze({
     { cond: '!!off', words: "text(li.querySelector('.hw-fit-need'), short ? need.text : rule)", where: 'the fit row\'s need line ("Needs Level 30 — you\'re 28"), or in a hunt its rule ("Only another sword while hunting"); a copy of the worn piece: its change line reads "Same as worn" (fitDeltaHtml, fitOffWhy; C1-F18)' },
     { cond: 'sc.pending || off || short', words: 'pieceFitLines(p, need, { locked: off, lockWhy: rule })', where: 'a Trait piece\'s fit row: its need line (pieceFitLines) says the Level or the hunt\'s rule for it (huntWearWhy); where it was found is its own plain line (blind newcomer audit v0.3.10)' },
     /* a Trait piece's Sell (1072-piece-verbs.sql): off when the store prices none or the account's sales today are spent */
-    { cond: 'sc.pending || !!held || !bw || !!bw.off', words: 'bw.text + (bw.off ? \' · \' + bw.off : \'\')', where: 'a Trait piece\'s Break down (1408-break-down.sql): off in a hunt, which the button says' },
     { cond: 'sc.pending || !!storeWhy', words: "(storeWhy ? ' · ' + storeWhy : '')", where: 'a Trait piece\'s Deposit (1627-rare-storage-town.sql): off in a hunt, which the button says' },
     /* a locked Rare (2950-rare-lock.sql): the row's own Unlock says "Item locked" beside every press the lock holds off */
-    ...['sc.pending || !!held || !!why', 'sc.pending || !!held || !bw || !!bw.off', 'sc.pending || !!shut || !!held', 'sc.pending || !!held'].map((cond) => (
+    ...['sc.pending || !!held || !!why', 'sc.pending || !!shut || !!held', 'sc.pending || !!held'].map((cond) => (
       { cond, words: "held ? held + ' · ' + t('controls.unlock')", where: 'a locked Rare\'s presses: its Unlock, in the same row, reads "Item locked · Unlock", and data-off-why says it on a press' })),
     { cond: 'sc.pending || !!held || !!why', words: 'text(sellB, why ? why', where: 'a Trait piece\'s Sell: the button reads why it is off (the store does not buy it, no more sales today)' },
     /* Equip on the hero a Rare suits (piece-suits.js): off while that hero is out hunting */
@@ -663,7 +668,8 @@ export const REASONS = Object.freeze({
     { cond: 'ws.pending || !n || poor || over || small', words: "t(poor ? 'estate.gold_needed' : over ? 'estate.most' : small ? 'estate.least' : 'estate.donate_after')", where: 'Donate: the row over it reads Gold Needed, Maximum Donation or Minimum Donation in the loss color; with nothing typed the field is empty' },
   ],
   'src/shell/windows/depth-limit.js': [
-    { cond: "o.follower || o.pending || (Number(b.getAttribute('data-by')) < 0 ? want <= DEPTH_LIMIT.min : want >= DEPTH_LIMIT.max)", words: "text(box.querySelector('.hh-step-val'), want === null ? '' : String(want));", where: 'a step past either end: the number between the two presses is the end; a follower sees no presses, and the leader\'s limit is named under the plates' },
+    { cond: '!!o.follower || want === null', words: "prop(box.querySelector('.hw-limit-set'), 'hidden', !!o.follower);", where: 'the number: a follower sees no number box, the leader\'s limit is named under the plates; with no limit from the server yet it is empty, and the note reads Loading Depth Limit' },
+    { cond: "o.follower || o.pending || (Number(b.getAttribute('data-by')) < 0 ? want <= DEPTH_LIMIT.min : want >= DEPTH_LIMIT.max)", words: "if (box.ownerDocument.activeElement !== typed || typed.disabled) prop(typed, 'value', want === null ? '' : String(want));", where: 'a step past either end: the number between the two presses is the end; a follower sees no presses, and the leader\'s limit is named under the plates' },
   ],
   /* the Work Queue (3621-work-queue.sql): Add to Queue off while the queue is full, the order still short of an amount, or a press on its way; the x while one is */
   'src/shell/windows/work-iron/queue.js': [
@@ -857,6 +863,7 @@ export const REASONS = Object.freeze({
     { cond: '!set', words: "prop(p, 'hidden', !set)", where: 'a food, drink or ammunition slot before the settings load: the slot is empty and every settings control beside it is hidden' },
   ],
   'src/shell/widgets/iron-supplies.js': [
+    { cond: '!WINDOW_KINDS.some((k) => plans[k].rules.some((r) => r.on)', words: "t('ironhud.empty_supply')", where: 'an empty Food or Drink list says nothing is set' },
     { cond: 'atLeast(now)', words: "'<b>' + now + '%</b>'", where: 'Lower at the lowest percent: the number beside it is at its end' },
     { cond: 'atMost(now)', words: "'<b>' + now + '%</b>'", where: 'Higher at the highest percent: the number beside it is at its end' },
     { cond: "press('up', r.slot, t('ironhud.earlier')", words: "'<li class=\"hi-rule'", where: 'Earlier on the first row and Later on the last: the list\'s own order' },

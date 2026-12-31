@@ -34,7 +34,7 @@ import { cacheOpenHtml, cachesLeft, patchReportCache } from './report-cache.js';
 import { cacheGroundOf } from '../../data/ground-caches.js';
 import { isFirst } from '../iron-steps.js';
 import { rarePlans, wearPress, whyOn, wornBy, itemSays } from './report-wear.js';
-import { pieceName, standingWord } from '../piece-words.js';
+import { pieceName, rareTitle, standingWord } from '../piece-words.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { causeParts } from '../hunt-report.js';
 import { HUNT_REPORT } from '../../data/hunt-report.js';
@@ -74,7 +74,7 @@ export function dressReport(root, ctx) {
   const place = head.firstElementChild;
   for (const q of ['.hsum-head', '.hsum-reason']) place.appendChild(left.querySelector(q));
   /* the dot after the reason is the line's own text (tests/tally-window-pure.mjs TW-18), hidden with the reason (report.css) */
-  place.querySelector('.hsum-reason').after(make('<p class="rp-depth"><span class="rp-dot" aria-hidden="true">\u00b7</span><span class="rp-depth-words"></span></p>'), make('<p class="rp-gone" hidden></p>'));
+  place.querySelector('.hsum-reason').after(make('<p class="rp-depth"><span class="rp-dot" aria-hidden="true">\u00b7</span><span class="rp-depth-words"></span></p>'), make('<p class="rp-gone rp-fell-back" hidden></p>'), make('<p class="rp-gone rp-early" hidden></p>'));
   cols.before(head);
   const sec = (cls2, title, extra = '') => make('<section class="rp-grp ' + cls2 + '" hidden><h4 class="ik-sec"><span>' + title + '</span>' + extra + '</h4></section>');
   const seals = sec('rp-seals', t('summary.rp_seals'), '<button type="button" class="rr-auto" data-hs-act="rare-auto" hidden><i aria-hidden="true"></i><span>' + t('summary.rr_auto') + '</span></button>');
@@ -241,8 +241,11 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   const deep = depthSaid(depthOf(cur, cards), !!cur && !!cur.live);
   const whose = cur && heroes.length > 1 && list.length === 1 ? nameOf(cs) : '';
   text(q('.rp-depth-words'), [ret && cur.live && !(deep && whose) ? t(ON[kindOf(cur)] || 'early.wb_still') : '', deep ? t('summary.rp_depth', { depth: deep }) : '', whose].filter(Boolean).join('  ·  '));
+  /* why it fell back, in the header: the row in Hunt Highlights lay under the fold at 1440x900 (reviewed 2026-12-30) */
+  const fellBack = q('.rp-fell-back'), dep = cur ? depthOf(cur, cards) : null, cause = dep && dep.n > 0 ? causeParts(dep, cards.size > 1).slice(-1).join('') : '';
+  text(fellBack, cause); prop(fellBack, 'hidden', !cause);
   const early = leftEarly(cur, list);
-  text(q('.rp-gone'), early); prop(q('.rp-gone'), 'hidden', !early);
+  text(q('.rp-early'), early); prop(q('.rp-early'), 'hidden', !early);
   rows(q('.rp-figs'), end && end.kind === 'train' ? trainFigures(cur) : sums ? sums.figs : [], { key: (f) => f[0], build: () => element(doc, '<div><dt></dt><dd></dd><dd class="rp-sub"></dd></div>'),
     patch: (el, f) => { text(el.children[0], f[1]); text(el.children[1], f[2]); text(el.children[2], f[3]); } });
   patchBack(q('.rp-back'), ctx, { ret, cur, cards, heroes, first, way });
@@ -270,7 +273,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
     patch: (li, x) => {
       const b = li.firstElementChild;
       if (!x.s && !x.p) return;
-      const on = side === 'seal' && (x.s ? sealed && st.kind === x.s.r : !sealed && st.pick === x.p.id), name = x.s ? sealWords(x.s) : pieceName(x.p);
+      const on = side === 'seal' && (x.s ? sealed && st.kind === x.s.r : !sealed && st.pick === x.p.id), name = x.s ? sealWords(x.s) : (rareTitle(x.p) ? rareTitle(x.p) + ', ' : '') + pieceName(x.p);
       cls(b, 'is-sel', on); attr(b, 'aria-pressed', on ? 'true' : 'false'); attr(b, 'aria-label', name);
       attr(b, 'title', x.s ? name + '\n' + t('summary.rr_rule') : name + (x.p.stored ? '\n' + t('work.ir_stored') : ''));
       if (x.s) text(b.querySelector('.ik-q'), x.s.n > 1 ? whole(x.s.n) : '');
@@ -390,7 +393,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   const facts = left.querySelector('.rp-facts'), two = recruiting && cur ? [['ironhud.dealt', cur.dealt], ['ironhud.healed', cur.healed || null], ['ironhud.taken', cur.taken]].filter(([, n]) => Number.isInteger(n)) : [];
   prop(facts, 'hidden', !two.length);
   factRow(facts.querySelector('.rp-rows'), doc, two.map(([k, n]) => [t(k), whole(n)]));
-  patchFoot(root, ctx, { cur, newest, first, end, way, lead: step, ret, town, sc, risk, heroes });
+  patchFoot(root, ctx, { cur, newest, first, end, way, lead: step, ret, town, sc, risk, heroes, cards });
 }
 
 /* THE HEROES THE HUNT DOES NOT NAME, from their own away lines (Welcome Back): [{ slot, name, said }] */

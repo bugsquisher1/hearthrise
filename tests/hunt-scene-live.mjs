@@ -111,7 +111,8 @@
 //         runs dry asks at once, and a joining view's settle that brought nothing is asked again at once.
 //   LV-46 A SERVER THAT FIGHTS OTHERWISE (Tyler 2026-12-29, "they are all teleporting back across the map"): an engine release leaves this
 //         page's engine behind. The prediction is given up at three corrections in six saves, the site asked for a newer build, and the server's
-//         own windows drag nobody; corrections further apart than that never stop it.
+//         own windows drag nobody; corrections further apart than that never stop it,
+//         nor do those a friend's new Level explains (2026-12-31).
 //   LV-45 NOBODY DEAD IS LEFT STANDING AFTER A DRY SPELL (Tyler 2026-12-18, live v0.3.20: "a duplicate body staying there"): a four whose
 //         answers stop until the prediction is out of seeds, then start again from a start point a mate's save made that instant. Every
 //         monster drawn standing is one the prediction's world holds alive, within a second of the restart and to the run's end.
@@ -863,6 +864,21 @@ async function nodeRules(M) {
       k.from({ hunt_live: srv2.live('a'), hunt_server_now_ms: clock });
     }
     ok('LV-46', k.failure !== null && k.stats.reseeds === 2, `a setup that moved with each correction hid them: ${k.stats.reseeds} restarts, failure ${JSON.stringify(k.failure)}`);
+    /* a friend's new Level at every save (frozen numbers the browser cannot foresee) is no other engine: corrected each time, never given up */
+    const friend = LIVE_H.memberOf(LM, 'b', 1, 'melee_dps', 1), srv3 = LIVE_H.server(LM, [LIVE_H.memberOf(LM, 'a', 0, 'tank', 6), friend]);
+    clock = t0;
+    const w = new LiveLink({ timeline: M.TL.createTimeline({ delayMs: M.CFG.SESSION_CONFIG.liveDelayMs }), now: () => clock, emit: () => {} });
+    w.from({ hunt_live: srv3.live('a'), hunt_server_now_ms: t0 });
+    for (let n = 1; n <= 6; n++) {
+      const at = t0 + n * 16000;
+      for (; clock < at; clock += 16) w.advance(clock);
+      const c = srv3.commit(at);
+      w.from({ hunt_check: Object.assign({}, c.check, { world_hash: 'deadbeef' }), hunt_server_now_ms: at });
+      for (let i = 0; i < 40; i++, clock += 16) w.advance(clock);
+      friend.skills = { ...friend.skills, melee: LM.XP.skillXpForLevel('melee', 2 + n * 3) };
+      w.from({ hunt_live: srv3.live('a'), hunt_server_now_ms: clock });
+    }
+    ok('LV-46', w.failure === null && w.stats.reseeds === 6, `a friend who gained a Level at each save ended the live view: ${w.stats.reseeds} restarts (want 6), failure ${JSON.stringify(w.failure)}`);
   }
 
   { // LV-29 A TAB BACK FROM THE BACKGROUND CATCHES UP IN SLICES. A background tab's timers are throttled (a minute
@@ -2619,6 +2635,7 @@ const MUTANTS = [
   ['a correction does not name what differed (LV-32)', 'src/session/live-link.js', "      if (v === 'diverged') this._noteDiff(i);\n", '', /^LV-32: the correction/],
   ['the kite compares a last-bit Math (LV-33)', 'src/core/hunt/roles.js', 'const fromMean = (x, y) => Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));', 'const fromMean = (x, y) => Math.hypot(x - cx, y - cy);', /^LV-33/],
   ['a server that fights otherwise is corrected for ever (LV-46)', 'src/session/live-link.js', '.length >= OFF_SAVES; }', '.length >= Infinity; }', /^LV-46: the prediction was not/],
+  ["a friend's new Level counts as another engine (LV-46)", 'src/session/live-link.js', 'if (this._off && this.engine.friendsMoved(body.hunt_live)) this._saves.pop();', '', /^LV-46: a friend who gained/],
   ['a correction whose setup moved too is not counted (LV-46)', 'src/session/live-link.js', '    this._saved(v, hc.world_swing);\n', "    if (v === 'match') this._saved(v, hc.world_swing);\n", /^LV-46: a setup that moved/],
   ['corrections are counted however far apart (LV-46)', 'src/session/live-link.js', '.slice(-OF_SAVES)', '', /^LV-46: saves that agreed/],
   ['a failed prediction keeps the live delay and asks again (LV-28)', 'src/session/live-link.js', '    if (why === null || this.failure !== null) return false;', '    if (true) return false;', /^LV-28: (the live view did not stop|after the fall-back)/],
@@ -2709,9 +2726,9 @@ const MUTANTS = [
   ['a commit naming a moved peer key asks for nothing (LV-37)', 'src/session/live-link.js',
     '      else if (this.engine.peersStale(body.hunt_check)) { this.stats.refreshes++; this.want = true; }', '      else if (false) { this.stats.refreshes++; this.want = true; }', /^LV-37: a commit naming/],
   ["the browser never judges a commit's peer keys (LV-37)", 'src/hunt-view/live-engine.js',
-    'if (Object.hasOwn(st.peers, k) && st.peers[k] !== v) return true;', 'if (false) return true;', /^LV-37: a commit naming/],
-  ['a start point keys a peer by its setup alone (LV-37)', 'src/hunt-view/live-engine.js',
-    '(m.frozen ? frozenKey(m.frozen) : m.hero) ?? null', '(m.frozen ? m.frozen.hero : m.hero) ?? null', /^LV-37: the start point carrying/],
+    'Object.hasOwn(st.peers, k) && st.peers[k] !== v);', 'false);', /^LV-37: a commit naming/],
+  ['a start point keys a peer by its setup alone (LV-46)', 'src/hunt-view/live-engine.js',
+    '[String(m.key), frozenKey(m.frozen)]', '[String(m.key), JSON.stringify(m.frozen.hero)]', /^LV-46: a friend who gained a Level/],
 ];
 
 async function mutate() {

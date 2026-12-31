@@ -34,7 +34,7 @@ Keep them apart. A button never tells a story. A creature entry never reads like
 8. No question or story headings: "Who can die", "What next".
 9. No he, she, his, her or their in a label. Use a hero's name only where it tells the player which hero.
 10. The game never says "I" or "we". "Connection lost. Retrying…", not "I couldn't connect".
-11. "You" and "your" are fine in a sentence or tooltip. Not in onboarding steps, coach cards or talent guide cards (owner, 2026-12-21). Leave them out of labels, except to tell your things from someone else's: Your Heroes, Your Listings.
+11. "You" and "your" are fine in a sentence or tooltip. Quest cards and the tutorial speak to the player directly: "your heroes", "your party" (Tyler, 2026-12-30). They say why before how, name buttons and windows exactly and in gold (`**Start Hunt**` in the text table), and mostly stay under 25 words. Not in talent guide cards (owner, 2026-12-21). Leave them out of labels, except to tell your things from someone else's: Your Heroes, Your Listings.
 12. One thing has one name on every screen.
 13. Never shorten an action, price or item name to fit. Change the layout or the wording.
 14. American spelling. No semicolons in player text. No exclamation marks outside dialogue.

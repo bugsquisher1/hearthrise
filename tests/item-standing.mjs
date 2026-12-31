@@ -32,6 +32,9 @@
 //   IS-6  WHAT ITS RULE NEEDS (2026-12-23): a Signature whose rule starts from an ability has a Requires row naming the hero's own weapon
 //         type's (every weapon type's with no hero), red when its weapon has none or its bar lacks it, and never red before the server has
 //         said either; one table holds every Signature on every weapon type
+//   IS-7  A TRAINING ITEM IS LIT (Tyler 2026-12-30, "so ppl know they're special"): each of the sixteen draws its icon with its skill's light and
+//         nothing else does; its sheet is 8 frames by a row a skill, no two frames beside each other alike, painted only where the icon is
+//         clear, and in none of the standing frames' colours nor a sold weapon glow's
 //   IS-3  EVERY SURFACE GOES THROUGH IT: the bag and Storage pocket, the worn slots, the picked item and loot rows, the hunt summary's
 //         drop lines, the return card and the Tower chest's haul each call itemIconHtml; no other src/shell file writes an item's art
 //         path (PIXEL_DIR) into a page but the ones listed with why; nothing in src/shell or src/styles paints by the catalogue's rung;
@@ -313,6 +316,29 @@ async function pure(base) {
     const re = new RegExp("url\\('\\.\\./\\.\\./assets/ui/" + png.replace('.', '\\.') + "'\\)\\s+" + n + '\\s*/\\s*var\\(--art-' + n + '\\)');
     if (!re.test(src)) out.push('IS-4 ' + sel + ' does not draw ' + png + ' at its slice ' + n + ' (' + n + ' art px): ' + src);
   }
+  /* IS-7 */
+  const { TRAINING_GEAR_ITEMS, TRAINING_SKILLS } = await imp('src/data/training.js'), { PALETTE_RGB } = await imp('src/data/world/palette.js');
+  for (const g of TRAINING_GEAR_ITEMS) if (!B.itemIconHtml(G, g.id).includes('class="hh-icon is-train is-' + g.skill + '"')) out.push('IS-7 ' + g.id + ' is drawn unlit: ' + B.itemIconHtml(G, g.id));
+  if (/is-train/.test(plainIcon + rareIcon + B.itemIconHtml(G, 'bread'))) out.push('IS-7 an item that trains nothing is lit');
+  const lit = rule(hunt, '.hh-icon.is-train'), sheet = decodePNG(readFileSync(join(ROOT, 'assets', 'ui', 'train-glow.png'))), FR = sheet.width / 32;
+  if (!lit.includes("url('../../assets/ui/train-glow.png')") || !lit.includes('/ ' + FR * 100 + '% ' + TRAINING_SKILLS.length * 100 + '%') || !lit.includes('steps(' + FR + ') infinite') || sheet.height !== 32 * TRAINING_SKILLS.length) out.push('IS-7 the light\'s rule is not its sheet\'s ' + FR + ' frames: ' + lit);
+  if (!/prefers-reduced-motion: reduce\) \{ \.hh-icon\.is-train \{ animation: none; \} \}/.test(hunt)) out.push('IS-7 the light moves for a player who asked for less motion');
+  const taken = new Set(['#4fa8e8', '#a8e4ff', '#9b72d0', '#b8a0e2', '#f2a03a', '#ffd36a', '#e8c547', '#cfa25c'].map((c) => parseInt(c.slice(1), 16)).concat(...Object.values(PALETTE_RGB.weaponGlow)));
+  TRAINING_SKILLS.forEach((skill, row) => {
+    const y = Number((/background-position-y: ([\d.]+)%/.exec(rule(hunt, '.hh-icon.is-train.is-' + skill)) || [0, 0])[1]);
+    if (Math.abs(y - row * 100 / (TRAINING_SKILLS.length - 1)) > 0.01) out.push('IS-7 ' + skill + ' is lit from another skill\'s row');
+    const art = TRAINING_GEAR_ITEMS.filter((g) => g.skill === skill).map((g) => decodePNG(readFileSync(join(ROOT, 'assets', 'icons-bundle', 'pixel', 'items', g.id + '.png'))));
+    let was = null;
+    for (let f = 0; f < FR; f++) {
+      const px = [];
+      for (let i = 0; i < 1024; i++) { const o = ((row * 32 + (i >> 5)) * sheet.width + f * 32 + (i & 31)) * 4; px.push(sheet.data[o + 3] ? sheet.data[o] << 16 | sheet.data[o + 1] << 8 | sheet.data[o + 2] : -1); }
+      if (px.some((c) => taken.has(c))) out.push('IS-7 ' + skill + ' frame ' + f + ' burns in a standing\'s or a weapon glow\'s colour');
+      for (const im of art) if (px.filter((c, i) => c >= 0 && im.data[i * 4 + 3] < 128).length < 40) out.push('IS-7 ' + skill + ' frame ' + f + ' shows no light round an icon');
+      const key = px.join();
+      if (key === was) out.push('IS-7 ' + skill + ' frame ' + f + ' is the one before it');
+      was = key;
+    }
+  });
   /* IS-5 */
   const inks = { hunt, windows: win, summary: read('src/styles/summary.css') };
   for (const [name, css] of Object.entries(inks)) for (const m of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
@@ -362,6 +388,10 @@ const MUTANTS = [
   ['a Signature has no kind line', 'src/shell/item-lore.js', "  if (!it && Object.hasOwn(SIGNATURES, id)) return ", "  if (false) return "],
   ['the share card inks every find gold', 'src/shell/share-card.js', "fill: std ? std.ink : '--gold-2' }", "fill: '--gold-2' }"],
   ['the summary draws its own icon', 'src/shell/windows/hunt-summary-lines.js', "'<li class=\"hsum-item\"><span class=\"hsum-ico\">' + itemIconHtml(ctx.glyphs, x.it) + '</span>'", "'<li class=\"hsum-item\"><span class=\"hsum-ico\"><img src=\"' + PIXEL_DIR + x.it + '.png\"></span>'"],
+  ['a training item is drawn unlit', 'src/shell/widgets/bits.js', "ITEMS[id].type === 'training' ?", "false ?"],
+  ['every item is lit', 'src/shell/widgets/bits.js', "ITEMS[id] && ITEMS[id].type === 'training' ? ' is-train is-' + ITEMS[id].training.skill", "ITEMS[id] ? ' is-train is-' + ((ITEMS[id].training || {}).skill || 'melee')"],
+  ['a wand is lit as a shield', 'src/styles/hunt.css', '.hh-icon.is-train.is-magic { background-position-y: 66.6667%; }', '.hh-icon.is-train.is-magic { background-position-y: 100%; }'],
+  ['the light plays half its frames', 'src/styles/hunt.css', 'train-glow 1.6s steps(8) infinite', 'train-glow 1.6s steps(4) infinite'],
   ['the frame sits inside the icon', 'src/styles/hunt.css', 'inset: calc(-1 * var(--art-px));', 'inset: 0;'],
   ['the Signature frame at the Rare slice', 'src/styles/hunt.css', "std-frame-signature.png') 4 / var(--art-4)", "std-frame-signature.png') 3 / var(--art-3)"],
   /* (12-targets 8.14) a Very Rare drawn as a Rare again, one surface at a time */
@@ -372,7 +402,7 @@ const MUTANTS = [
   ['the share card inks a Very Rare blue', 'src/shell/share-card.js', "slice: 4, ink: '--rar-epic' }", "slice: 4, ink: '--rar-rare' }"],
   ['the chat says Very Rare in plain ink', 'src/social/chat-lines.js', '  return notice ? standingInked(out) : out;', '  return out;'],
   ['the summary cuts a find\'s name again', 'src/styles/summary.css', '.hsum-loot .hsum-name b { white-space: normal; line-height: 1.2; }', ''],
-  ['a Signature piece\'s card names its base', 'src/shell/windows/item-tip.js', "esc(std === 'signature' && opt.piece ? pieceName(opt.piece) : itemName(id))", 'esc(itemName(id))'],
+  ['a Signature piece\'s card names its base', 'src/shell/windows/item-tip.js', "esc(std === 'signature' && opt.piece ? pieceName(opt.piece) : rareTitle(opt.piece) || itemName(id))", 'esc(itemName(id))'],
   ['a Signature\'s card never says one plays a hero', 'src/shell/windows/item-tip.js', "  if (rule) h += '<p class=\"hw-tip-line\"><small>' + esc(t('item.sig_limit'))", "  if (false) h += '<p class=\"hw-tip-line\"><small>' + esc(t('item.sig_limit'))"],
   ['a Signature\'s card never says what it requires', 'src/shell/windows/item-tip.js', "  if (starts) h +=", "  if (false) h +="],
   ['the Requires row is never red', 'src/shell/windows/item-tip.js', "(starts.short ? ' is-short' : '')", "''"],
@@ -384,8 +414,8 @@ const MUTANTS = [
   ['the second ability a rule names is left out', 'src/shell/item-lore.js', "[s.move, ...s.reacts.map((r) => r.of)]", "[s.move]"],
   ['a saved bar is read by its old names', 'src/shell/item-lore.js', "ABILITIES[moveOf(now, x)]", "ABILITIES[x]"],
   ['a Signature\'s tooltip names no rule', 'src/shell/windows/item-tip.js', '  if (rule) h += \'<p class="hw-tip-line hw-tip-rule">', '  if (false) h += \'<p class="hw-tip-line hw-tip-rule">'],
-  ['a Rare\'s card names no Trait', 'src/shell/windows/item-tip.js', "  for (const tr of traitRules(opt.piece || id)) h +=", "  for (const tr of []) h +="],
-  ['a Tower weapon\'s card names no Trait', 'src/shell/windows/item-tip.js', "  for (const tr of traitRules(opt.piece || id)) h +=", "  for (const tr of traitRules(opt.piece)) h +="],
+  ['a Rare\'s card names no Trait', 'src/shell/windows/item-tip.js', "  for (const tr of traits) h +=", "  for (const tr of []) h +="],
+  ['a Tower weapon\'s card names no Trait', 'src/shell/windows/item-tip.js', "  for (const tr of traits) h +=", "  for (const tr of traitRules(opt.piece)) h +="],
   ['a plain item reads as no piece', 'src/shell/piece-words.js', "(typeof p === 'string' ? itemTraits(p) : ", "(typeof p === 'string' ? [] : "],
   ['a Trait\'s rule shows its rank I percent at every rank', 'src/render/source-names.js', "Math.min(shown.rank.length, Number.isInteger(rank) ? rank : 1) - 1)", "Math.min(shown.rank.length, 1) - 1)"],
   ['a trade\'s gain is never filled in', 'src/render/source-names.js', ".replace('{gain}', dec(traitSizeOf(TRAITS[id]).gainShown[i]))", ''],

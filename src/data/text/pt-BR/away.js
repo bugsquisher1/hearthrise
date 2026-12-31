@@ -255,6 +255,7 @@ export const AWAY = {
   regear_soon: 'Voltando para casa. Deixe esta página aberta.',
   regear_going: 'Voltando para a caçada…',
   regear_dress: 'Equipando e voltando para a caçada. Deixe esta página aberta.',
+  needs_talents: { one: '{name} tem {count} Ponto de Talento para usar.', other: '{name} tem {count} Pontos de Talento para usar.' },
   needs_recruits: { one: '{count} recruta está à espera para entrar com {name} no Nível {level}.', other: '{count} recrutas estão à espera para entrar com {name} no Nível {level}.' },
   needs_recruits_go: 'Recrutar',
   needs_open_storage: 'Abrir o Depósito',

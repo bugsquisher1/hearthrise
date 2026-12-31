@@ -282,8 +282,6 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/recruit-intents.js': { rule: 1 },
   'src/session/company-intents.js': { rule: 1 },
   'src/session/danger-intents.js': { rule: 1 },
-  /* lane/qa11-br1 (1117-boss-room-risk.sql): a boss room's Risk, one askVia on the one rule */
-  'src/session/room-risk.js': { rule: 1 },
   'src/session/farm-intents.js': { rule: 6 },
   'src/session/farm-tend.js': { rule: 1 },
   'src/session/hearth-intents.js': { rule: 1 },
@@ -323,8 +321,10 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/title-intents.js': { rule: 1 },
   /* 1992-store-buyback.sql: buying a sale back, one askVia on the one rule */
   'src/session/buyback-intents.js': { rule: 1 },
-  /* the Trait piece's wear and sale (1072-piece-verbs.sql): one ask, both verbs; Break Down's own; a Signature's upgrade (2833) and several sold at once (3266) go through the first */
-  'src/session/piece-intents.js': { rule: 2, rpcs: 4 },
+  /* the Trait piece's wear and sale (1072-piece-verbs.sql): one ask, every verb; a Signature's upgrade (2833) and several sold at once (3266) go through the first */
+  'src/session/piece-intents.js': { rule: 1, rpcs: 3 },
+  /* Salvage (3690-salvage.sql): the press and the second Trait, one askVia each; what a press says is tests/salvage-client.mjs's */
+  'src/session/salvage.js': { rule: 2 },
   'src/session/storage-chests.js': { rule: 1 },
   /* 1992-store-buyback.sql: a line sold to the Shop, bought back whole, one askVia on the one rule */
   'src/session/buyback-intents.js': { rule: 1 },
@@ -420,7 +420,6 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/rare-open.js', 'openRare', 'hr_piece_open', [{ id: '11111111-1111-4111-8111-111111111111' }]],
   ['src/session/flame-intents.js', 'burnRemains', 'hr_flame_burn', ['bones', 1]],
   ['src/session/flame-intents.js', 'setStoke', 'hr_flame_stoke_set', ['off']],
-  ['src/session/room-risk.js', 'setRoomRisk', 'hr_hunt_room_risk_set', ['millrace_sewer_called', 'steady']],
   ['src/session/farm-intents.js', 'plantCrop', 'hr_farm_plant', [0, 'turnip']],
   ['src/session/farm-intents.js', 'waterPlot', 'hr_farm_water', [0]],
   ['src/session/farm-intents.js', 'harvestPlot', 'hr_farm_harvest_replant', [0, true]],
@@ -461,7 +460,12 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/buyback-intents.js', 'buyBack', 'hr_store_buyback', [{ sale: '12', item: 'bones' }]],
   ['src/session/crown-intents.js', 'keepLook', 'hr_crown_store_buy', [{ item: 'look_ember_coat', crowns: 300 }]],
   ['src/session/storage-chests.js', 'putInChest', 'hr_storage_chest_put', ['millrace_crate', { items: ['normal_log'] }]],
-  ['src/session/piece-intents.js', 'breakPiece', 'hr_piece_break', [{ id: '11111111-1111-4111-8111-111111111111' }]],
+  /* a hero whose server salvages: the press reads the section's rule first */
+  ['src/session/salvage.js', 'salvageRares', 'hr_piece_salvage', (cs) => {
+    const read = cs.read.bind(cs); cs.read = (k) => (k === 'pieces' ? { pieces: [], salvage: { need: 20, weapon: { have: 0, rare: 4, very_rare: 12 }, armor: { have: 0, rare: 1, very_rare: 5 } } } : read(k));
+    return [[{ id: '11111111-1111-4111-8111-111111111111', rarity: 'rare', traits: [{ id: 'goaded', rank: 1 }], sell: 900 }]];
+  }],
+  ['src/session/salvage.js', 'raisePiece', 'hr_salvage_raise', [{ id: '11111111-1111-4111-8111-111111111111', forgeFee: 40000 }]],
   ['src/session/piece-intents.js', 'upgradeSignature', 'hr_signature_upgrade', [{ id: '11111111-1111-4111-8111-111111111111' }, { base: 'steel_warhammer', fee: 100 }]],
   ['src/session/piece-intents.js', 'sellPiece', 'hr_piece_sell', [{ id: '11111111-1111-4111-8111-111111111111', sell: 26184 }]],
   ['src/session/piece-intents.js', 'sellPieces', 'hr_piece_sell_many', [[{ id: '11111111-1111-4111-8111-111111111111', sell: 26184 }]]],

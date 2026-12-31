@@ -1055,7 +1055,7 @@ const MUTANTS = [
   ['the alerts ignore the windows in their row (HR-6)', 'src/shell/hud-room.js', 'return panels.concat(opened, windowsUp()).map((e)', 'return panels.map((e)'],
   ['the card with no room stays over the window (HR-6)', 'src/shell/hud-room.js', "alerts.classList.toggle('is-under-dock', lines.length > 0 && !at);", ''],
   ['an alert takes the place beside Chat before its own column (HR-15)', 'src/shell/hud.js', 'for (const own of [true, false]) for (const width of own ?', 'for (const own of [false]) for (const width of own ?'],
-  ['a short column shows a line cut (HR-15)', 'src/shell/hud-room.js', 'room = Math.floor(cut ? at.height - pad : floor - ceil);', 'room = cut ? Math.floor(at.height - pad) + 30 : Math.floor(floor - ceil);'],
+  ['a short column shows a line cut (HR-15)', 'src/shell/hud-room.js', 'room = Math.floor(cut ? at.height - pad - hang : floor - ceil);', 'room = cut ? Math.floor(at.height - pad) + 30 : Math.floor(floor - ceil);'],
   ['the lines that wait are not said (HR-15)', 'src/shell/hud-room.js', "if (cut) alerts.setAttribute('data-shown', cut); else", 'if (cut) ; else'],
   ['the hero is in no alert\'s way (HR-15)', 'src/shell/hud.js', 'for (const obst of [way.concat(hero), way]) {', 'for (const obst of [way]) {'],
   ['a hero who walks under an alert does not move it (HR-15)', 'src/shell/shell.js', '    if (heroUnder()) placeWidgets();\n', ''],

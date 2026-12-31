@@ -240,6 +240,8 @@ export function endedLineOf(list, heroOf) {
   /* a new account's first night in town: its last hunt ended by design before the page was shut, and said nothing of why the night earned nothing */
   if (shared && !fresh.length && states[0] === 'outgrown') return t(hunts.length === 1 ? 'away.lead_town_one' : 'away.lead_town_party', { name: named(hunts[0]) });
   if (shared && dead.length === died.length) return saidOf(hunts, states[0], heroOf);
+  /* the mates sent home with the one that ran out are out of stamina too (reviewed 2026-12-30: "Sol ran out of stamina" over a party of four, all at none) */
+  if (!died.length && states.includes('stamina') && states.every((s) => s !== null && (s === 'stamina' || !SAID.includes(s))) && hunts.every((a) => { const st = staminaOf(heroOf(a)); return !!st && st.shownMs < READY_MS; })) return t('away.lead_stamina_party');
   const names = dead.map(named).join(', ');
   const out = dead.length ? [t(states.includes('hunting') ? 'away.lead_died_rest' : 'away.lead_died_one', { name: names })] : [];
   /* beside a death, an end with no words of its own (the mates it sent home) adds nothing */

@@ -213,14 +213,6 @@ export const BAG_TEXT = Object.freeze({
   piece_sold: 'Sold for {gold}',
   piece_store_none: 'The shop does not buy this item',
   piece_sales_spent: 'Daily shop limit reached',
-  /* BREAK DOWN (1408-break-down.sql; core/break-down.js): a free Rare destroyed for parts of its Trait's home ground. The second press names them, and what the piece
-     is worth another way: whom it suits, else the store's price (a blind player traded a 6,465 gp Rare for 12 gp of parts, 2026-12-20) */
-  break_down: 'Break Down',
-  break_ask: 'The shop pays {gold}. Break it down for {parts} instead?',
-  break_ask_suit: 'This suits {name}. Break it down for {parts}?',
-  break_part: '{count} {name}',
-  breaking: 'Breaking down…',
-  broke: 'Received {parts}',
   /* GIVE A RARE TO A FRIEND WHO WAS IN THE HUNT (inventory/piece-give.js, 1267-piece-give.sql): the press, its ask, its answer, its off words */
   piece_give_to: 'Give to {name}',
   piece_give_ask: 'Give to {name}?',
@@ -297,7 +289,6 @@ export const BAG_TEXT = Object.freeze({
   iv_sell_selected: 'Sell Selected',
   iv_market: 'List on Market',
   iv_role_now: 'Combat Role changed to {role}.{loaded}',
-  iv_break: 'Break Down',
   iv_advanced: 'Advanced View',
   iv_effects: 'Active Effects',
   iv_worn_set: 'Equipment',

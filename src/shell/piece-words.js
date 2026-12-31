@@ -17,6 +17,7 @@
 //   levelWords(p)         "Item Level 60" from pieceLevel, '' with none
 //   standingWord(p)       "Rare" / "Very Rare" / "Signature"; an item id as its own Traits make it (item-standing.js standingOf)
 //   titleOf(p, name)     its rarity and name as one title, "Rare Iron Helm"
+//   rareTitle(p)         what a Rare is called at the head of its own card: its Trait and rank (titleOf stands under it). '' for all else
 //   pieceNewsOf(cs, told, who, nowMs)   the drop moment: one `rare` alert a piece this hero just found (the answer's hunt_settle.found,
 //                         or the section's newest finds of its open hunt), each once (`told` by id); and one a piece a friend just gave this
 //                         hero (its `given`, 1267-piece-give.sql), "Rare from Bram for Wenna: Iron Helm", while the gift is this fresh.
@@ -75,6 +76,14 @@ const traitsOf = (p) => (typeof p === 'string' ? itemTraits(p) : p && p.traits ?
 export function traitWords(p) {
   return traitsOf(p).map((tr) => (nameOf(tr.id) || tr.id) + (ROMAN[tr.rank] ? ' ' + ROMAN[tr.rank] : '')).join(' · ');
 }
+/** WHAT A RARE IS CALLED AT THE HEAD OF ITS OWN CARD: its Trait, never its base item's name (a Seal opened on "Steel Platelegs", the name and the
+    picture of a plain pair: ten reviews, 2026-12-29). One Trait stands with its rank; two are named alone, their ranks with their rules. The item is
+    in the line under it (titleOf). '' for a Signature, which has a name of its own, a mold and a plain item. */
+export function rareTitle(p) {
+  if (!p || typeof p !== 'object' || p.signature || p.rarity === 'mold') return '';
+  const all = traitsOf(p);
+  return all.length === 1 ? traitWords(p) : all.map((tr) => nameOf(tr.id) || tr.id).join(' · ');
+}
 export function nameWithTraits(p) {
   const words = traitWords(p);
   return (typeof p === 'string' ? itemName(p) : pieceName(p)) + (words ? ' · ' + words : '');
@@ -125,7 +134,7 @@ export function pieceNewsOf(cs, told, who, nowMs) {
       cue: findCue(p), find: { lead: who, name: t('summary.rp_seal', { count: 1, n: '1', rarity: standingWord(p) }), traits: '' } }
       /* opened, it stands in the same report, where any hero's goes on (reviews 2026-12-29: Open Inventory left the player on another hero) */
       : { item: p.base, action: 'seal', button: reportWord(), text: t('item.piece_found_for', { standing: standingWord(p), hero: who, name: pieceName(p) }) + (traitWords(p) ? ' · ' + traitWords(p) : ''),
-        cue: findCue(p), find: { lead: standingWord(p) + ' · ' + who, name: pieceName(p), traits: traitWords(p) } }),
+        cue: findCue(p), find: rareTitle(p) ? { lead: titleOf(p) + ' · ' + who, name: rareTitle(p), traits: '' } : { lead: standingWord(p) + ' · ' + who, name: pieceName(p), traits: traitWords(p) } }),
     hero: who, place, at: p.atMs, stays: p.rarity === 'signature' }; });
   /* a gift: the server moved a friend's Rare to this hero (the piece's `given`, its time the server's), told once a piece */
   const gifts = sec.pieces.filter((p) => p.given && p.foundBy === cs.slot && !p.worn && Number.isFinite(nowMs) && nowMs - p.given.atMs <= GIFT_NEWS_MS

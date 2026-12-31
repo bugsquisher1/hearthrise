@@ -120,7 +120,7 @@ export function huntMap(host) {
     style(board, 'transform', 'translate(' + st.x + 'px,' + st.y + 'px)');
   }
   function center() {
-    const chart = chartOf(), pin = chart.pins.find((p) => p.hunt === st.o.pick), [x, y] = pin ? spotOf(st.L, chart, pin.x, pin.y) : [st.L.W / 2, st.L.H / 2];
+    const chart = chartOf(), pin = chart.pins.find((p) => p.hunt === (st.o.pick || 'mill_cellar')), [x, y] = pin ? spotOf(st.L, chart, pin.x, pin.y) : [st.L.W / 2, st.L.H / 2];
     /* a box a little short of the whole land gives up the bare paper under it, never the names along its head */
     const low = st.L.H * st.s - box.clientHeight;
     move(box.clientWidth / 2 - x * st.s, low <= EDGE ? 0 : box.clientHeight / 2 - y * st.s);

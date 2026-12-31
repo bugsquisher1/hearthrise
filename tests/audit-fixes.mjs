@@ -212,7 +212,7 @@ async function pure(base) {
   /* AF-14 */
   const svc = src('shell/windows/shop-iron/services.js'), social = css('iron-social.css');
   ok('AF-14', !/x === r\b/.test(svc) && /x\.slot === r\.slot \? ' is-sel'/.test(svc) && /\.sp-tslot > \.ik-sock\.is-sel \{ outline:/.test(css('iron-shop.css')), 'the picked slot is marked');
-  ok('AF-14', svc.indexOf('pan += what;   //') > svc.indexOf('sp-nm is-small') && /r\.held < r\.kits \? saltsFrom\(r\.kit\)/.test(svc), 'the piece comes before the explanation, the salts say where they are');
+  ok('AF-14', svc.indexOf('pan += what;   //') > svc.indexOf('sp-nm is-small') && /r\.held < r\.kits \? heldByHtml\(.*?'sp-acts'\) \|\| saltsFrom\(r\.kit\)/.test(svc), 'the piece comes before the explanation, the salts say where they are');
   ok('AF-14', /\.so-friends\[data-short\] > \.so-foot > \.is-long \{ font-size: var\(--t-small\)/.test(social), 'who leaves for a friend is not in three tiny lines');
 
   {
@@ -247,7 +247,7 @@ async function pure(base) {
   shut.press('pl-PL'); open.press('pl-PL');
   ok('AF-16', same(shut.went, ['?skin=a&lang=pl-PL']) && same(open.went, ['reload']) && speak('?lang=pl-PL', false).code === 'pl-PL' && speak('?lang=xx', false).code === 'en', 'where nothing is kept the address carries the language', [shut.went, open.went]);
   const house = src('shell/windows/house-iron.js');
-  ok('AF-16', /foot: lackHtml\(st, o\.step\.items\) \+/.test(house) && /\.is-squat \.ti-lack ~ \.ik-row:not\(:has\(> \.is-loss\)\) \{ display: none; \}/.test(css('iron-town.css')), 'House says what its Upgrade waits for on a short screen');
+  ok('AF-16', /foot: lackHtml\(ctx, st, sc, o\.step\.items\) \+/.test(house) && /\.is-squat \.ti-lack ~ \.ik-row:not\(:has\(> \.is-loss\)\) \{ display: none; \}/.test(css('iron-town.css')), 'House says what its Upgrade waits for on a short screen');
   ok('AF-16', /talents_auto: 'Under Auto-Allocate Points, pick a Talent Tree and press Follow Talent Tree\./.test(src('data/text/coach.js')) && /ring\.closest\('\.itl-foot'\) && at\.side === 'bottom'\) \{ at\.tip \+= at\.x \+ 6; at\.x = -6; \}/.test(src('shell/iron-tip.js')), 'the Talents tip names each step and leaves the first tree');
   ok('AF-16', /pickParts\(v, sc, [^)]*, true\)/.test(src('shell/windows/talents/panel.js')) && /\.is-squat \.itl \.itl-pick\.is-beside > \.itl-option \{ padding-bottom: 0; \}/.test(css('iron-talents.css')) && /const nextWords = \(v, q, next\) => \{ const p = q\.free === 'first' \? premiumOf/.test(src('shell/windows/talents/pops.js')), 'both choices of a Talent are in view, and a free day\'s Reset is never priced');
   ok('AF-16', /if \(best && !\(map && map\.getClientRects\(\)\.length\)\) \{ sc\.pick = best;/.test(src('shell/windows/hunts.js')), 'a region\'s tab keeps the ground picked');
@@ -313,10 +313,8 @@ async function pure(base) {
   ok('AF-26', ['hunt-strip', 'hunt-ready-hero'].every((f) => /attr\(st, 'title', [^\n]*t\('hud\.stamina'\)\);/.test(src('shell/windows/' + f + '.js'))), 'Stamina on the Hunts window has one too');
   ok('AF-26', src('shell/widgets/iron-tasks.js').includes("r.qty + ' ' + itemNameFor(r.item, r.qty)"), 'two pelts read as one ("2 Pele de Lobo")');
 
-  /* AF-27 (reviews 2026-12-29): on a phone the boss's own Risk row says whose it is, so Bold there is not read as the hunt's; and only the picked weapon has the gold ring, for a finger leaves
+  /* AF-27 (reviews 2026-12-29): only the picked weapon has the gold ring, for a finger leaves
      hover behind on the card it tapped last */
-  const winCss = src('styles/windows.css'), callPane = src('shell/windows/boss-call-pane.js');
-  ok('AF-27', /riskHtml\([^\n]*t\('hunts\.call_risk'\)\)/.test(callPane) && !/^\s*\.hw-(?:room-row|hd-call)[^{\n]*\.hw-risk-l \{ display: none/m.test(winCss), 'the boss\'s Risk row has its name on a phone');
   ok('AF-27', !/box-shadow|border|outline/.test(/\.hero-way:hover \{([^}]*)\}/.exec(src('styles/app.css'))[1]), 'a card under the finger looks picked');
 
   /* AF-28 (reviews 2026-12-29): "Not equipped on" goes once the pieces are on */
@@ -340,7 +338,6 @@ async function pure(base) {
 
 const MUTANTS = [
   ['the Hunt Analyzer names a second Next Hunting Ground', 'src/data/text/early.js', "nu_ground: 'New at Level {level}'", "nu_ground: 'Next Hunting Ground'"],
-  ['the boss\'s Risk has no name on a phone', 'src/styles/windows.css', '.hw-room-row .hw-risk-l { width: min-content; line-height: 1.2; }', '.hw-room-row .hw-risk-l { display: none; }'],
   ['a tapped weapon looks picked', 'src/styles/app.css', '.hero-way:hover { background: var(--bg-2); }', '.hero-way:hover { box-shadow: 0 0 0 1px var(--accent); }'],
   ['DPS says nothing under the pointer', 'src/shell/widgets/iron-party.js', "t('widgets.dps_says')", "''"],
   ['Stamina says nothing on the Hunts window', 'src/shell/windows/hunt-strip.js', "      attr(st, 'title', busy ? null : t('hud.stamina'));\n", ''],
@@ -371,7 +368,7 @@ const MUTANTS = [
   ['Equip All names nobody', 'src/shell/windows/report-stage.js', "r.full ? t('summary.don_full', { names: listWords(r.full) }) : ''", "''"],
   ['a blocked browser keeps its language', 'src/platform/language.js', '    win.location.search = ', '    var none = '],
   ['the address\'s language is not read', 'src/platform/language.js', 'asked ? asked : set', 'set'],
-  ['House\'s Upgrade is off and silent', 'src/shell/windows/house-iron.js', 'lackHtml(st, o.step.items) + ', ''],
+  ['House\'s Upgrade is off and silent', 'src/shell/windows/house-iron.js', 'lackHtml(ctx, st, sc, o.step.items) + ', ''],
   ['the Talents tip skips a step', 'src/data/text/coach.js', 'Under Auto-Allocate Points, pick', 'Pick'],
   ['the Talents tip covers a tree', 'src/shell/iron-tip.js', 'at.x = -6; }', '}'],
   ['a region\'s tab takes the pick', 'src/shell/windows/hunts.js', 'if (best && !(map && map.getClientRects().length))', 'if (best)'],
@@ -396,7 +393,7 @@ const MUTANTS = [
   ['every hero is told of the update', 'src/shell/alerts.js', ", 'release'])", '])'],
   ['View Patch Notes opens nothing', 'src/shell/alert-goes.js', "notes: 'patch-notes', ", ''],
   ['the picked slot is never marked', 'src/shell/windows/shop-iron/services.js', "(x.slot === r.slot ? ' is-sel'", "(x === r ? ' is-sel'"],
-  ['the salts keep where they are to themselves', 'src/shell/windows/shop-iron/services.js', "(r.held < r.kits ? saltsFrom(r.kit) : '')", "''"],
+  ['the salts keep where they are to themselves', 'src/shell/windows/shop-iron/services.js', " || saltsFrom(r.kit) : '')", " : '')"],
   ['who leaves for a friend is squeezed', 'src/styles/iron-social.css', '> .is-long { font-size: var(--t-small); line-height: 1.25; }', '> .is-long { }'],
 
   ['the only healer steps out like any other', 'src/session/party-sections.js', 'rank.get(a) - rank.get(b) || b.seat - a.seat', 'a.seat - b.seat'],

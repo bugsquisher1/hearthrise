@@ -215,9 +215,8 @@ const ARMS = {
     const ans = await X.I.tallyBoard({ server: { rpc: async () => ({ ok: true, body: raw }) } }, X.session());
     if (!ans || ans.ok !== true || !ans.daily || ans.daily.cachePaid !== true) out.push('the client reads her answer as ' + JSON.stringify(ans && { ok: ans.ok, error: ans.error, daily: ans.daily }));
     else if (ans.board.map((r) => r.task + r.cache).join() !== raw.board.map((r) => r.task + (r.cache || null)).join()) out.push('the client reads other caches than her board: ' + JSON.stringify(ans.board.map((r) => r.cache)));
-    const near = X.WIN.foldBoard(raw.board.map((r) => ({ ...r, bandMin: r.band_min })), 24, true).near, plain = X.WIN.foldBoard(raw.board.map((r) => ({ ...r, bandMin: r.band_min })), 24).near;
+    const near = X.WIN.foldBoard(raw.board.map((r) => ({ ...r, bandMin: r.band_min })), 24).near;
     if (!near.length || near[0].bandMin !== Math.max(...near.map((r) => r.bandMin).filter((n) => n <= 24))) out.push('the daily board does not open on the ground nearest Level 24: ' + JSON.stringify(near.map((r) => r.bandMin)));
-    if (plain.map((r) => r.task).join() !== raw.board.filter((r) => !r.held && plain.some((p) => p.task === r.task)).map((r) => r.task).join()) out.push('off, the board changed its order');
     return out;
   },
 

@@ -54,6 +54,15 @@ export function mostKills(ctx, log) {
 
 /** The newest answer held for `account`, asked for by any window, or null. */
 export const logHeld = (account) => (LOGS.get(account) || {}).log || null;
+/** 'trait' or 'signature' when the piece `p` is the account's first ever with one of its Traits or its Signature, else '': by the server's count of every
+ *  find (`log.finds`, 3620-collection.sql) and never by the page's own. A server without that count, or a Rare it hasn't counted yet, says nothing. */
+export function firstFound(log, p) {
+  const finds = log && log.finds;
+  if (!finds || !p || !p.atMs) return '';
+  const first = (had) => !!had && had.n === 1 && Math.abs(new Date(had.at).getTime() - p.atMs) < 1000;   // a bought Rare is not a find: its own time is another
+  if (p.signature && finds.signature && first(finds.signature.get(p.signature))) return 'signature';
+  return finds.trait && (p.traits || []).some((x) => first(finds.trait.get(x.id))) ? 'trait' : '';
+}
 /** Asked again now, however new the answer held is (../widgets/iron-slayer.js: a hunt has ended, or a title is near). */
 export function renewLog(ctx, repaint) {
   const was = LOGS.get(ctx.account);

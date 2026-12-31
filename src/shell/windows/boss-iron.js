@@ -2,7 +2,7 @@
 // src/shell/windows/boss-iron.js — CALL OUT AND BOSS HALL IN THE NEW HUNTS WINDOW (?ui=iron; the owner-approved prototype, 2026-12-23,
 // art/ui-concepts/2026-12-23/boss-fights).
 //
-// On a ground with a boss fight of its own the page has a Boss tab. It brings its own foot, so one Risk and one main press stand at a time. From the top: the boss's room (./boss-room.js), what the boss does at each health mark, then
+// On a ground with a boss fight of its own the page has a Boss tab. It brings its own foot, so one main press stands at a time. From the top: the boss's room (./boss-room.js), what the boss does at each health mark, then
 //   Call Out    the fights in a row and their Stamina, or the wins still owed; what needs attention; what a win can drop
 //   Boss Hall   the key, the day's loot and the chance of a piece; what needs attention; the pieces; the hall's measured advice
 // It draws only what the two panels of today's window already know (boss-call-pane.js and boss-hall-pane.js readOf: the server's quote, gate and day) and sends
@@ -29,11 +29,11 @@ import { hastenOf, isAttack } from '../../data/foe-attacks.js';
 import { ABILITIES } from '../../data/abilities.js';
 import { ITEMS } from '../../data/items.js';
 import { CONSUMABLES } from '../../data/consumables.js';
-import { RISKS, HOLDER } from '../../data/danger.js';
+import { RISKS, DEFAULT_RISK, HOLDER } from '../../data/danger.js';
 import { prizeChance, prizeSlices } from '../../core/drops.js';
 import { prizeFitOf } from '../../core/prize-fit.js';
 import { huntPlayOf } from '../../core/hunt/play-rows.js';
-import { blessingsOf, equipmentOf } from '../../session/item-sections.js';
+import { equipmentOf } from '../../session/item-sections.js';
 import { settingsOf, serverNowOf } from '../../session/hunt-sections.js';
 import { hallStateOf } from '../../session/boss-quote.js';
 import { itemIconHtml, itemName, monsterName } from '../widgets/bits.js';
@@ -42,22 +42,17 @@ import { kindWords } from '../item-lore.js';
 import { rowNeed } from '../gear-gate.js';
 import { hallFood } from '../weak-food.js';
 import { storeName } from '../bar-draft.js';
-import { STANCE_IDS } from '../../session/danger-sections.js';
-import { stanceName } from './company-pane.js';
 import { stripSeats, staminaWords } from './hunt-strip.js';
 import { faceHtml, patchFace } from './hunt-iron-face.js';
 import { head, slotWord } from './hunt-loot.js';
-import { lossRows, patchPenalty, penaltyHtml } from './hunt-facts.js';
 import { hover, tipCard, tipLine, tipRow } from './depth-bits.js';
-import { riskState } from './room-risk.js';
-import { asksCall, lostNow, needNow, pickOf, readOf as readCall, underHim } from './boss-call-pane.js';
+import { asksCall, needNow, pickOf, readOf as readCall, underHim } from './boss-call-pane.js';
 import { keyDropper, readOf as readHall, weakFoods } from './boss-hall-pane.js';
 import { mountRoom, roomFit } from './boss-room.js';
 
 export { actCall, callRefusal } from './boss-call-pane.js';
 export { actHall, hallRefusal } from './boss-hall-pane.js';
 
-const kills = (risk) => !!risk && RISKS[risk].breakOff === false;
 
 /* ── THE FIGHT, from the game's own rows ── */
 const FIGHTS = new Map();
@@ -103,10 +98,9 @@ const pageHtml = () => '<section class="bf-page" hidden><div class="bf-room" ari
   + '<button type="button" class="hh-tool" data-step="1" aria-label="' + esc(t('bossfight.more')) + '">+</button><button type="button" class="hh-tool" data-step="max">' + esc(t('bossfight.max')) + '</button></div>'
   + '<section class="bf-owed" hidden><div class="hl-sec"></div><ul class="bf-wins"></ul></section>'
   + '<section class="bf-needs" hidden>' + head(t('depth.needs')) + '<ul class="hi-lines"></ul></section><section class="bf-drops"></section><section class="bf-advice"></section></section>';
-const riskPlate = (id) => '<button type="button" class="hh-tool hf-risk-go" data-hs-act="room-risk" data-risk="' + id + '" data-bf="risk-' + id + '" aria-pressed="false"><b>' + esc(stanceName(id)) + '</b><span>'
-  + esc(kills(id) ? t('bossfight.short_bold') : t('bossfight.short_safe', { pct: RISKS[id].fallPm / 10 })) + '</span><span class="' + (kills(id) ? 'is-warn' : '') + '">' + esc(t(kills(id) ? 'depth.death_possible' : 'depth.no_deaths')) + '</span></button>';
-const footHtml = () => '<section class="bf-foot" hidden><div class="hf-risk-head">' + IK.sec('', { attrs: { role: 'heading', 'aria-level': 4 } }) + '</div>'
-  + penaltyHtml(true) + '<p class="hw-stance-note" role="status"></p><div class="hf-risks" role="group">' + STANCE_IDS.map(riskPlate).join('') + '</div>'
+/* EVERY BOSS IS FOUGHT ONE WAY (Tyler 2026-12-30, 3691-boss-no-risk.sql): under this much health the party retreats, so no hero dies and the fight is lost */
+const HOLDS = RISKS[DEFAULT_RISK].fallPm;
+const footHtml = () => '<section class="bf-foot" hidden><div data-bf="retreat" tabindex="0">' + IK.row(t('bossfight.retreat'), t('bossfight.retreat_hp', { pct: HOLDS / 10 })) + '</div>'
   + '<p class="bf-ask" role="status"></p><div class="bf-do"><button type="button" class="hw-primary is-on bf-go"></button><button type="button" class="hh-tool bf-no">' + esc(BOSS_CALL_WORDS.cancel) + '</button><div class="bf-cost"><b></b><span></span></div></div></section>';
 
 /* Put in once: the page in its tab, its foot in the foot. */
@@ -176,12 +170,12 @@ function noFood(cs) {
   const s = settingsOf(cs), on = s ? s.slots.filter((x) => !x.empty) : [];
   return on.length > 0 && !on.some((x) => x.enabled !== false && x.action.type === 'consume' && (CONSUMABLES[x.action.id] || {}).kind === 'food');
 }
-/** The lines, the ones that cost the fight first: [{ key, head, say, hot, act, slot, words }]. `v`: { F, seats, risk, q, weak (boss-hall-pane.js weakFoods), need (boss-call-pane.js needNow) }. */
+/** The lines, the ones that cost the fight first: [{ key, head, say, hot, act, slot, words }]. `v`: { F, seats, q, weak (boss-hall-pane.js weakFoods), need (boss-call-pane.js needNow) }. */
 export function needsOf(v) {
-  const { F, seats, risk, q } = v, out = [], own = seats.filter((s) => s.cs), named = (who, k) => who + ' · ' + t(k);
+  const { F, seats, q } = v, out = [], own = seats.filter((s) => s.cs), named = (who, k) => who + ' · ' + t(k);
   const kit = (s) => ({ act: 'boss-loadout', slot: s.cs.slot, words: t('hunts.edit_loadouts') }), d = q && q.danger;
   if (F.kind === 'call' && d) {
-    if (v.need) out.push({ key: 'lost', head: t('bossfight.low_chance'), say: v.need === Infinity ? t('bossfight.low_chance_alone') : t('bossfight.low_chance_say', { risk: t('hunts.stance_' + risk), level: v.need }), hot: true });
+    if (v.need) out.push({ key: 'lost', head: t('bossfight.low_chance'), say: v.need === Infinity ? t('bossfight.low_chance_alone') : t('bossfight.low_chance_say', { level: v.need }), hot: true });
     if (underHim(q, F.row)) { const low = seats.filter((s) => s.level === d.lowest); out.push({ key: 'under', head: t('bossfight.under'), say: low.length === 1 ? t('bossfight.under_who', { name: low[0].name, level: d.lowest }) : t('bossfight.under_say', { level: d.lowest }) }); }
     const bare = d.noFood > 0 ? own.filter((s) => noFood(s.cs)).slice(0, d.noFood) : [], more = d.noFood - bare.length;
     for (const s of bare) out.push({ key: 'food:' + s.key, head: named(s.name, 'bossfight.no_food'), say: t('bossfight.no_food_say'), hot: true, ...kit(s) });
@@ -192,10 +186,6 @@ export function needsOf(v) {
   for (const x of v.weak || []) {
     const s = own.find((y) => y.cs === x.cs);
     if (s) out.push({ key: 'weak:' + s.key, head: named(s.name, 'bossfight.weak_food'), say: t('bossfight.weak_food_say', { food: storeName(x.weak.food), heal: whole(x.weak.heal), hp: whole(x.hpMax) }), hot: true, ...kit(s) });
-  }
-  if (kills(risk)) {
-    const bare = own.filter((s) => { const b = blessingsOf(s.cs); return !!b && b.tiers.length > 0 && !(b.permille > 0); });
-    if (bare.length) out.push({ key: 'bless', head: named(listWords(bare.map((s) => s.name), 4), 'bossfight.unblessed'), say: t('bossfight.unblessed_say'), hot: true, act: 'hunt-bless', words: t('hunts.f_blessings') });
   }
   return out.sort((a, b) => Number(!!b.hot) - Number(!!a.hot));
 }
@@ -270,7 +260,7 @@ function callSide(det, ctx, F, read, v) {
     });
   } else {
     figures(det, [[t('bossfight.fights'), String(n), q ? t('bossfight.up_to', { n: top }) : ''], [t('bossfight.stamina'), need === null ? DASH : fightTime(need), low ? t('bossfight.has', { name: low.name, time: staminaWords(low.staminaMs) }) : ''], [t('bossfight.limit'), limit, t('bossfight.each_fight')]], {
-      a: () => tipCard(t('bossfight.fights'), t('bossfight.fights_sub'), (q ? tipRow(t('bossfight.most_now'), whole(q.covers)) : '') + tipRow(t('bossfight.ends_early'), t('bossfight.ends_stamina')) + tipRow('', t(kills(v.risk) ? 'bossfight.ends_dies' : 'bossfight.ends_falls'))),
+      a: () => tipCard(t('bossfight.fights'), t('bossfight.fights_sub'), (q ? tipRow(t('bossfight.most_now'), whole(q.covers)) : '') + tipRow(t('bossfight.ends_early'), t('bossfight.ends_stamina')) + tipRow('', t('bossfight.ends_falls'))),
       b: () => tipCard(t('bossfight.stamina'), t('bossfight.count', { count: n, n }), tipRow(t('bossfight.each_fight'), fightTime(each)) + known.map((s) => tipRow(s.name, staminaWords(s.staminaMs))).join('')),
       c: null,
     });
@@ -323,29 +313,19 @@ function hallSide(det, ctx, F, read, v) {
   return { cost: [t('bossfight.for_item', { item: key }), t('bossfight.win_or_lose')], has, key, name, none: !!st && left === 0 };
 }
 
-/* ── THE FOOT: the room's own Risk, what Bold costs, and one press ── */
-const riskTip = (det, F, id) => {
-  const r = RISKS[id], hp = (pm) => t('bossfight.hp', { pct: Math.floor(pm / 10) });
-  return tipCard(stanceName(id), t('bossfight.risk_' + F.kind), tipLine(t('bossfight.about_' + id))
-    + (kills(id) ? lossRows(det, true) : tipRow(t('depth.retreats_below'), hp(r.fallPm)) + tipRow(t('depth.tank_retreats'), hp(r.fallPm * HOLDER.linePm / 1000)) + tipRow(t('depth.death_risk'), t('depth.risk_none')))
-    + tipLine(t('bossfight.apart', { boss: F.said })));
+/* ── THE FOOT: where the party retreats, and one press ── */
+const retreatTip = () => {
+  const row = (k, pm) => tipRow(t(k), t('bossfight.hp', { pct: Math.floor(pm / 10) }));
+  return tipCard(t('bossfight.retreat'), '', row('depth.retreats_below', HOLDS) + row('depth.tank_retreats', HOLDS * HOLDER.linePm / 1000) + tipRow(t('depth.death_risk'), t('depth.risk_none')) + tipLine(t('bossfight.retreat_say')));
 };
-function askWords(F, side, bold, lost) {
-  if (F.kind === 'call') return bold && lost ? t('bossfight.ask_lost_bold') : t(bold ? 'bossfight.ask_bold' : 'bossfight.ask_lost', { boss: F.said });
-  return [t('bossfight.ask_hall', { hall: side.name, item: side.key }), side.none ? t('bossfight.ask_no_loot') : '', bold ? t('bossfight.ask_dies') : ''].filter(Boolean).join(' ');
-}
+const askWords = (F, side) => (F.kind === 'call' ? t('bossfight.ask_lost', { boss: F.said }) : [t('bossfight.ask_hall', { hall: side.name, item: side.key }), side.none ? t('bossfight.ask_no_loot') : ''].filter(Boolean).join(' '));
 function patchFoot(det, ctx, F, read, v, side) {
-  const foot = det.querySelector('.bf-foot'), sc = read.sc, bold = kills(v.risk), hall = F.kind === 'hall', r = riskState(ctx, { room: F.room, sc, party: v.party, off: v.pending });
+  const foot = det.querySelector('.bf-foot'), sc = read.sc, hall = F.kind === 'hall';
   attr(foot, 'data-kind', F.kind);
-  text(foot.querySelector('.ik-sec'), t('bossfight.risk_' + F.kind));
-  attr(foot.querySelector('.hf-risks'), 'aria-label', t('bossfight.risk_' + F.kind));
-  for (const b of foot.querySelectorAll('[data-risk]')) { attr(b, 'aria-pressed', String(v.risk === b.getAttribute('data-risk'))); prop(b, 'disabled', r.off); }
-  text(foot.querySelector('.hw-stance-note'), r.said);
-  patchPenalty(det, foot.querySelector('.hf-pen'), bold);
-  tipsOn(det, Object.fromEntries(STANCE_IDS.map((id) => ['risk-' + id, () => riskTip(det, F, id)])));
-  const why = hall ? held(v) || (side.has ? '' : t('bossfight.need_item', { item: side.key })) : callWhy(F, read, v, side), asking = !!sc.warned && read.open && !why, lost = !hall && lostNow(ctx, v.party, read.q, F.row);
+  tipsOn(det, { retreat: retreatTip });
+  const why = hall ? held(v) || (side.has ? '' : t('bossfight.need_item', { item: side.key })) : callWhy(F, read, v, side), asking = !!sc.warned && read.open && !why;
   const go = foot.querySelector('.bf-go'), no = foot.querySelector('.bf-no'), cost = foot.querySelector('.bf-cost');
-  text(foot.querySelector('.bf-ask'), asking ? askWords(F, side, bold, lost) : '');
+  text(foot.querySelector('.bf-ask'), asking ? askWords(F, side) : '');
   cls(foot, 'is-asking', asking);
   text(go, hall ? putIn(BOSS_HALL_WORDS.press, { hall: side.name }) : putIn(BOSS_CALL_WORDS.press, { boss: F.said }));
   attr(go, 'data-hs-act', hall ? (asking ? 'hall-go' : 'hall-warn') : asking ? 'call-go' : asksCall(ctx, sc) ? 'call-warn' : 'call-now');
@@ -379,7 +359,7 @@ export function patchBossPage(det, ctx, v) {
   if (det.classList.contains('is-boss') !== on) { cls(det, 'is-boss', on); det.querySelector('.hw-hd-page').scrollTop = 0; }
   if (!on) return;
   const read = F.kind === 'call' ? readCall(ctx, { ...v, shown: true }) : readHall(ctx, v, F.row);
-  const seats = stripSeats(ctx.character, typeof ctx.peers === 'function' ? ctx.peers() : []).filter((s) => s.name), all = { ...v, seats, risk: riskState(ctx, { room: F.room, sc: read.sc, party: v.party }).risk };
+  const seats = stripSeats(ctx.character, typeof ctx.peers === 'function' ? ctx.peers() : []).filter((s) => s.name), all = { ...v, seats };
   text(page.querySelector('.bf-name > h4'), F.name);
   text(page.querySelector('.bf-name > span'), t('bossfight.level', { level: F.level }));
   markup(page.querySelector('.bf-marks'), marksHtml(F));
@@ -388,7 +368,7 @@ export function patchBossPage(det, ctx, v) {
   prop(page.querySelector('.bf-advice'), 'hidden', F.kind !== 'hall');
   attr(page, 'aria-label', F.name);
   const side = (F.kind === 'call' ? callSide : hallSide)(det, ctx, F, read, all);
-  patchNeeds(det, needsOf({ F, seats, risk: all.risk, q: 'q' in read ? read.q : null, need: F.kind !== 'call' ? null : needNow(ctx, v.party, 'q' in read ? read.q : null, F.row), weak: F.kind === 'hall' && F.row.storeFloor && !v.other ? weakFoods(ctx.character, ctx, v, F.row) : [] }));
+  patchNeeds(det, needsOf({ F, seats, q: 'q' in read ? read.q : null, need: F.kind !== 'call' ? null : needNow(ctx, v.party, 'q' in read ? read.q : null, F.row), weak: F.kind === 'hall' && F.row.storeFloor && !v.other ? weakFoods(ctx.character, ctx, v, F.row) : [] }));
   patchFoot(det, ctx, F, read, all, side);
   /* a boss still to be called out for the first time leaves the hunt's own foot in place: Start Hunt is the way to those wins, and the page says how many */
   const locked = 'owed' in side && side.owed && !v.now;

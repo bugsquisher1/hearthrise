@@ -6,8 +6,8 @@
 // roles the party lacks, so those stand picked first; every one of the ten starting weapons may be taken (1214-recruit-way-pick.sql). One
 // press recruits them all. Closing it recruits nobody and keeps what was typed until a reload.
 //
-// IT IS A NEW PLAYER'S FIRST SCREEN (src/app/first-entry.js; Tyler 2026-12-26: "The four heroes start together and fight the rats after one screen"): then its
-// line says the party fights by itself, and its one press, Start Hunt, recruits the heroes and starts the Mill Cellar.
+// IT IS A NEW PLAYER'S FIRST SCREEN (src/app/first-entry.js): it can't be put off then, and its press leaves the four in town, where the first quest leads to
+// the Mill Cellar on the Hunts map (Tyler 2026-12-30: "why don't we choose the mill cellar from the map so they get a feel for that portion of the game").
 //
 //   renderRecruit   the window; nameProblem(name, taken) a typed name's own fault, in words, before it is sent
 // ════════════════════════════════════════════════════════════════════════
@@ -24,7 +24,6 @@ import { nameOf, roleOf } from '../../session/item-sections.js';
 import { refusalText } from '../intent-words.js';
 import { itemIconHtml } from '../widgets/bits.js';
 import { firstPartyOf } from '../../session/recruit-sections.js';
-import { startFirstHunt } from '../coach-start.js';
 import { actInvite, inviteHtml, patchInvite } from './invite-row.js';
 import { offerOf, scratchOf, sendRecruits, sameTyped } from './recruits-pane.js';
 import '../../data/text/late/early.js';
@@ -103,7 +102,7 @@ renderRecruit.patch = function patchRecruit(body, ctx) {
   /* no one left to recruit and nothing asked: an empty box over the town says nothing (hunting review 2026-12-23, H59) */
   if (!o) queueMicrotask(() => ctx.wm.close('recruit'));
   const start = !!x && !!firstPartyOf(x.cs), shut = root.querySelector('[data-hs-act="recruit-close"]');
-  text(root.querySelector('.rc-lead'), start ? t('early.rc_first') : o ? t(o.ready ? 'early.rc_lead' : 'early.rc_wait', { count, name, level: o.ready ? o.level : o.at }) : '');
+  text(root.querySelector('.rc-lead'), start ? t('early.rc_party') : o ? t(o.ready ? 'early.rc_lead' : 'early.rc_wait', { count, name, level: o.ready ? o.level : o.at }) : '');
   rows(root.querySelector('.rc-list'), o ? o.slots.map((slot, i) => ({ slot, i })) : [], {
     key: (r) => String(r.slot),
     build: (r) => card(ctx, r),
@@ -132,7 +131,7 @@ renderRecruit.patch = function patchRecruit(body, ctx) {
   });
   /* a name's own fault stands beside its field, so the line under the heroes says only the rest */
   text(root.querySelector('.rc-msg'), p && p.faults.some(Boolean) && !sc.pending ? '' : sc.msg);
-  text(go, sc.pending ? t('heroes.recruiting') : start ? t('coach.start_sewer_go') : t('roster.recruits_go', { count }));
+  text(go, sc.pending ? t('heroes.recruiting') : t('roster.recruits_go', { count }));
   prop(go, 'hidden', !o); prop(go, 'disabled', sc.pending || !o || !o.ready);
   text(shut, o ? t('early.not_now') : t('controls.close')); prop(shut, 'hidden', start);
 };
@@ -153,11 +152,10 @@ renderRecruit.act = function actRecruit(ctx, body, action, ev, el) {
   if (sc.pending || !x.o.ready) return true;
   const bad = judge(ctx, p), focus = (at) => { const f = body.querySelectorAll('.rc-name input')[at]; if (f) f.focus(); };
   if (bad >= 0 || sameTyped(p.names) >= 0) { repaint(); focus(bad); return true; }
-  const start = !!firstPartyOf(x.cs);
   sendRecruits(ctx, { x, sc, typed: p.names.slice(), ways: p.ways.slice(), repaint, refused: focus }).then((r) => {
     if (r && !r.ok && Number.isInteger(r.index) && p.names[r.index].trim()) p.faults[r.index] = r.error === 'name_taken' ? t('early.n_used') : refusalText(r);
     repaint();
-    if (r && r.ok) { ctx.wm.close('recruit'); if (start) startFirstHunt(ctx, body); }
+    if (r && r.ok) ctx.wm.close('recruit');
   });
   return true;
 };

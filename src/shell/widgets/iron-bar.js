@@ -32,7 +32,7 @@ import { USE_LINES, BAR_ANSWER_MS } from '../../data/hunt-hud.js';
 import { sheafOfStore } from '../../data/supply-basics.js';
 import { heroVitalsOf } from '../../session/character-sections.js';
 import { huntOf, huntBagOf, staminaOf, analyzerOf } from '../../session/hunt-sections.js';
-import { bankOf, equipmentOf, skillsOf, nameOf } from '../../session/item-sections.js';
+import { bankOf, equipmentOf, skillsOf, nameOf, usableOf } from '../../session/item-sections.js';
 import { riskOn } from '../../session/danger-sections.js';
 import { switchOn } from '../../session/player-switch.js';
 import { vitalsNow, stockNow } from '../hud-predict.js';
@@ -44,7 +44,6 @@ import { serverBar, sendBar, answerWithin, settingsInHunt } from '../bar-draft.j
 import { actionName } from '../action-facts.js';
 import { refusalWords } from '../intent-words.js';
 import { BAR_SUPPLIES, barGroups, groupCells, groupOffers, hiddenCount, mayMove, withPriority, belowOf, PER_ROW } from '../bar-groups.js';
-import { foodStockOf } from './vitals-hub.js';
 import { nameEditorHtml } from '../inline-name.js';
 import { targetButtonsHtml, stanceButtonsHtml, distanceHtml, goldReserveHtml, effectsDoorHtml, followOf } from './settings-intent.js';
 import { firstTargetHtml } from './first-target.js';
@@ -57,6 +56,8 @@ import { startDraft, dropDraft, draftSet, editDraft, saveDraft, mayClose, withPr
 import { equipHtml, patchEquip, equipTipHtml, emptySocketTip, wearAmmo } from './iron-equip.js';
 import { openLayer, closeLayer, layerOpen, standOver, standClear, standAlone, showIronTip, hideIronTip, patchIronTip, onHover } from './iron-layers.js';
 import { effectsHtml, effectsRowHtml, patchEffects, effectTip, flipEffects } from './iron-effects.js';
+import { shareSupplies } from '../party-supply.js';
+import { outHunting } from '../training-words.js';
 import { hudSheet } from './iron-hud-sheet.js';
 import { bodyLoader } from '../body-loader.js';
 
@@ -138,13 +139,12 @@ export function useLines(supplies, risk, role) {
   return { food: top(supplies.food), drink: top(supplies.drink), fall: pm === null ? null : Math.floor(role === 'tank' ? (pm * HOLDER.linePm) / 10000 : pm / 10) };
 }
 
-/* What the hero carries for a supply slot: the server's own count for the slot less what the screen has played since, else the bag's (in town
-   with the account's Storage behind it, as a start draws it: vitals-hub.js foodStockOf). */
-function counterOf(cs, set, facts) {
-  const food = huntBagOf(cs) ? facts.bag : foodStockOf(facts.bag, bankOf(cs), set);
-  const of = (list, id) => { const l = (list || []).find((x) => x.id === id); return l ? l.qty : 0; };
+/* What the hero can spend for a supply slot, Storage counted (usableOf): `all` for the bag's items. Before Storage is known, the server's own count for the
+   slot less what the screen has played since. */
+function counterOf(cs, facts, all) {
+  const of = (list, id) => { const l = (list || []).find((x) => x.id === id); return l ? l.qty : 0; }, hunting = !!huntBagOf(cs), town = !hunting && !!bankOf(cs);
   const told = (sl, id) => (sl.twin && sl.twin.id === id ? sl.twin.n : sl.action.id === id ? sl.count : null);
-  return (sl, id) => (Number.isInteger(told(sl, id)) && !Object.hasOwn(ATTACK_KINDS, sl.action.id) ? stockNow(told(sl, id), facts.used, id) : of(sl.action.type === 'consume' ? food : facts.bag, id));
+  return (sl, id) => (!town && Number.isInteger(told(sl, id)) && !Object.hasOwn(ATTACK_KINDS, sl.action.id) ? stockNow(told(sl, id), facts.used, id) + (hunting ? of(all, id) - of(facts.bag, id) : 0) : of(all, id));
 }
 
 /* The conditions the supply used next waits for, by the engine's own test (none in town). */
@@ -156,7 +156,7 @@ function patchGroups(el, n, two) {
     text(gp.querySelector('.hi-gh'), label);
     gp.setAttribute('data-lanes', g.lanes.join(' '));   // where a tip's free slot is: a healer's damage abilities stand on the right (iron-coach.js ring)
     const cells = groupCells(g.at, n.plan.next, two, n.offers[k]), key = g.id + ':' + cells.map((c) => (c.plus ? '+' : c.later ? c.later.id + '@' : c.empty ? '-' : '') + c.slot).join();
-    if (PLAN.get(rows) !== key) { rows.innerHTML = rowsHtml(cells, PER_ROW, label); PLAN.set(rows, key); }
+    if (PLAN.get(rows) !== key) { rows.innerHTML = rowsHtml(cells, PER_ROW, label, g.id); PLAN.set(rows, key); }
   });
   for (const li of el.querySelectorAll('.hi-rows .hb-slot:not(.is-empty)')) patchCell(li, n.ctx, n.view(Number(li.getAttribute('data-slot'))));
 }
@@ -170,16 +170,16 @@ export function patchIronBar(el, ctx, b) {
   const h = huntOf(cs), hero = h && !h.ended ? h.hero : null, pct = foldOpen(cs, 'hb.pct');
   const two = foldOpen(cs, 'hb.second'), ctl = foldOpen(cs, 'hb.controls');
   const plan = barGroups(b.slots, role), skills = skillsOf(cs), worn = /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo || null;
-  const count = set ? counterOf(cs, set, b.facts) : null, supplies = /** @type {Record<string, ReturnType<typeof supplyPlan>>} */ ({});
-  if (set) for (const k of BAR_SUPPLIES) supplies[k] = supplyPlan(k, plan.supplies[k], set, { count, worn, bag: b.facts.bag, skills });
-  const castCtx = { bag: b.facts.bag, store: set ? set.store : [], skills, set };
+  const all = usableOf(cs, b.facts.bag), facts = { ...b.facts, bag: all }, count = set ? counterOf(cs, b.facts, all) : null, supplies = /** @type {Record<string, ReturnType<typeof supplyPlan>>} */ ({});
+  if (set) for (const k of BAR_SUPPLIES) supplies[k] = supplyPlan(k, plan.supplies[k], set, { count, worn, bag: all, skills });
+  const castCtx = { bag: all, store: set ? set.store : [], skills, set };
   /* one slot as it stands: read again by the tooltip while it shows */
   const view = (i) => {
-    const sl = b.slots[i], why = slotWhy(sl, b.facts), conflict = b.conflicts.get(i) || null;
+    const sl = b.slots[i], why = slotWhy(sl, facts), conflict = b.conflicts.get(i) || null;
     return { i, sl, why, conflict, rank: plan.rank.get(i) || 0, conflictRank: conflict ? plan.rank.get(conflict.by) || null : null, cast: castOf(sl.action, castCtx), filled: filledNow(cs, sl), st: slotState(sl, why, coolOf(cs, sl, b.casts, b.now), conflict) };
   };
   const offers = groupOffers(plan.groups, b.slots, set ? set.discipline : null, skills);
-  const n = { ctx, set, role, plan, offers, supplies, view, hero, castCtx, v, facts: b.facts, left: 0, lines: /** @type {any} */ (null) };
+  const n = { ctx, set, role, plan, offers, supplies, view, hero, castCtx, v, facts, carried: b.facts, left: 0, lines: /** @type {any} */ (null) };
   NOW.set(el, n);
   watchRight(el);
 
@@ -227,7 +227,7 @@ export function patchIronBar(el, ctx, b) {
   if (layerOpen(el, 'supplies')) {
     const win = el.querySelector('.hi-supwin.is-open');
     if (!set || (win.classList.contains('is-equip') && !lastSlotOf(role))) closeLayer(el, 'supplies');
-    else if (win.classList.contains('is-equip')) patchEquip(win, ctx, { plan: supplies.ammo, role, arm: set.arm, set, bag: b.facts.bag }, SAYS.get(el));
+    else if (win.classList.contains('is-equip')) patchEquip(win, ctx, { plan: supplies.ammo, role, arm: set.arm, set, bag: b.facts.bag, all }, SAYS.get(el));
     else patchSupplies(win, ctx, draftPlans(n), restores(n), SAYS.get(el));
   }
   comeBack(ctx, el, b.repaint);
@@ -248,7 +248,7 @@ function patchLastSlot(el, bar, role) {
 
 /* The food and drink plans of the open Supplies window: its unsaved copy of the bar (iron-draft.js), with the same counts. */
 function draftPlans(n) {
-  const cs = n.ctx.character, set = draftSet(cs, n.set), at = barGroups(set.slots, n.role).supplies, count = counterOf(cs, set, n.facts);
+  const cs = n.ctx.character, set = draftSet(cs, n.set), at = barGroups(set.slots, n.role).supplies, count = counterOf(cs, n.carried, n.facts.bag);
   return { food: supplyPlan('food', at.food, set, { count }), drink: supplyPlan('drink', at.drink, set, { count }) };
 }
 
@@ -293,19 +293,19 @@ function tipOfMedal(el) {
 /* A food, drink or ammunition in the open window: a rule's row, one on offer, or one that fits the Equipment slot. */
 function tipOfItem(el, row) {
   const n = NOW.get(el), k = row.getAttribute('data-kind'), of = row.getAttribute('data-rule'), id = row.getAttribute('data-id');
-  const carried = (x) => ((n.facts.bag || []).find((r) => r.id === x) || { qty: 0 }).qty;
+  const has = (x) => ((n.facts.bag || []).find((r) => r.id === x) || { qty: 0 }).qty;
   if (of !== null) {
     const rule = () => (k === 'ammo' ? NOW.get(el).supplies : draftPlans(NOW.get(el)))[k].rules.find((r) => r.slot === Number(of));
     const r = rule();
     if (!r || !r.id) return null;
-    return k === 'ammo' ? () => { const x = rule() || r; return equipTipHtml(n.ctx, x.id || r.id, carried(x.id || r.id), x.price === null ? '' : stockWords(x)); } : () => { const x = rule() || r; return foodTipHtml(n.ctx, { kind: k, id: x.id, n: x.n, price: x.price }, restores(NOW.get(el)), x.sl); };
+    return k === 'ammo' ? () => { const x = rule() || r; return equipTipHtml(n.ctx, x.id || r.id, has(x.id || r.id), x.price === null ? '' : stockWords(x)); } : () => { const x = rule() || r; return foodTipHtml(n.ctx, { kind: k, id: x.id, n: x.n, price: x.price }, restores(NOW.get(el)), x.sl); };
   }
   if (k === 'ammo') {
     const from = row.getAttribute('data-from'), sold = from === 'shop' ? n.set.store.find((x) => x.id === id) : null, stored = from === 'storage';
-    return () => equipTipHtml(n.ctx, id, stored ? ((bankOf(n.ctx.character) || []).find((r) => r.id === id) || { qty: 0 }).qty : carried(id), sold ? stockWords({ price: sold.price, sheaf: sheafOfStore(sold), n: null }) : '', stored);
+    return () => equipTipHtml(n.ctx, id, stored ? ((bankOf(n.ctx.character) || []).find((r) => r.id === id) || { qty: 0 }).qty : has(id), sold ? stockWords({ price: sold.price, sheaf: sheafOfStore(sold), n: null }) : '', stored);
   }
   const c = CONSUMABLES[id], sold = c && c.source === 'store' ? n.set.store.find((x) => x.id === id) : null;
-  return () => foodTipHtml(n.ctx, { kind: k, id, n: carried(id), price: sold ? sold.price : null }, restores(NOW.get(el)));
+  return () => foodTipHtml(n.ctx, { kind: k, id, n: has(id), price: sold ? sold.price : null }, restores(NOW.get(el)));
 }
 
 /* The hover of `hit`, or null for a thing with none. */
@@ -433,6 +433,20 @@ function comeBack(ctx, el, repaint) {
   if (!mayClose(ctx.character) && food && !food.disabled) queueMicrotask(() => { if (el.isConnected && !layerOpen(el, 'supplies')) openSupplies(ctx, el, food, repaint); });
 }
 
+/* USE FOR ALL HEROES (Tyler 2026-12-30: "set them for your whole party with one button"): this hero's food and drink, on for the others too */
+let sharing = false;
+async function shareAll(ctx, el, repaint) {
+  if (sharing) return;
+  sharing = true;
+  SAYS.set(el, t('shell.saving')); repaint();
+  const r = await shareSupplies(ctx.character, ctx.peers()), out = [];
+  if (r.set.length) out.push(t('ironhud.share_done', { count: r.set.length }) + (r.set.some(outHunting) ? ' ' + t('ironhud.share_next') : ''));
+  if (r.full.length) out.push(t('ironhud.share_full', { names: r.full.map((h) => nameOf(h) || '').join(', ') }));
+  if (r.error) out.push(refusalWords(r.error));
+  sharing = false;
+  SAYS.set(el, out.join(' ') || t('ironhud.share_same')); repaint();
+}
+
 function actSupplies(ctx, el, hit, { repaint, openOn }) {
   const cs = ctx.character, x = hit.getAttribute('data-x'), slot = Number(hit.getAttribute('data-n')), win = hit.closest('.hi-supwin');
   const say = (r) => { SAYS.set(el, !r || r.ok || r.error === 'busy' ? '' : r.words || refusalWords(r.error)); repaint(); };
@@ -440,7 +454,7 @@ function actSupplies(ctx, el, hit, { repaint, openOn }) {
     const page = win.querySelector('.hi-add'), was = page.classList.contains('is-open');
     closePop(el);
     if (was) return;
-    fillOffers(win, ctx, draftSet(cs, NOW.get(el).set), NOW.get(el).castCtx.bag, restores(NOW.get(el)), bankOf(cs));
+    fillOffers(win, ctx, draftSet(cs, NOW.get(el).set), NOW.get(el).facts.bag, restores(NOW.get(el)), bankOf(cs));
     style(page, '--hi-was', win.querySelector('.hi-rules').offsetHeight + 'px');   // never shorter than the rules it takes the place of
     openLayer(el, 'pop', page, { doc: ctx.doc, go: hit, keeps: (n) => win.contains(n), onClose: repaint });
     repaint();
@@ -503,7 +517,7 @@ export function actIronBar(ctx, el, action, ev, hit, { repaint, openOn, drop }) 
   hideIronTip(el);
   if (slot) {
     if (!empty) openMenu(ctx, el, li);
-    else if (hit.hasAttribute('data-slot')) openOn(ctx, Number(hit.getAttribute('data-slot')), 'spells');
+    else if (hit.hasAttribute('data-slot')) openOn(ctx, Number(hit.getAttribute('data-slot')), 'spells', hit.getAttribute('data-grp'));
     return true;
   }
   if (action === 'hi-pop') openPop(ctx, el, hit.getAttribute('data-x'));
@@ -519,6 +533,7 @@ export function actIronBar(ctx, el, action, ev, hit, { repaint, openOn, drop }) 
   }
   if (action === 'hi-supply') openSupplies(ctx, el, hit, repaint);
   if (action === 'hi-sup-close') leave(ctx, el);
+  if (action === 'hi-sup-all') shareAll(ctx, el, repaint);
   if (action === 'hi-sup-discard') { dropDraft(cs); closeLayer(el, 'supplies'); }
   if (action === 'hi-sup-save') {
     closePop(el);

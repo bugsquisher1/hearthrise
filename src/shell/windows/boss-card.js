@@ -7,31 +7,38 @@
 //   shownRows(fight, names, hpMax)        [[label, who, value]] of a fight this page showed whole, else none (pure)
 //   tallyRows(cards, heroes, whole_)      the same for a hall, from the server's tally of each hero (pure)
 //   gearFirst(drops)                      the same split: what a hero can wear, each in its own frame, and the rest in one line (pure)
+//   waitsFor(el)                          a first Rare on it is still to equip: it stands until it is closed (its place is .bc-rare, filled by the Rare's own file)
 //   raiseCard(el)                         the banner opens and the gear comes up a piece at a time, from the start (../../styles/boss-card.css)
-//   buildCard(doc, glyphs) · patchCard(el, ctx, up) · pressCard(ctx, up, event) -> true when the press closes it
+//   buildCard(doc, glyphs) · patchCard(el, ctx, up, gone) (`gone`: the part of its time that has run, 0 to 1) · pressCard(ctx, up, event) -> true when the press closes it
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/bossfight.js';
 import { ITEMS } from '../../data/items.js';
 import { MONSTERS } from '../../data/monsters.js';
+import { BOSS_KILL_REPORTS } from '../../data/play-switches.js';
 import { roomOfHunt } from '../../data/boss-halls.js';
 import { headPathFor } from '../../data/monster-art.js';
-import { rows, text, prop, attr, markup, element } from '../../render/paint.js';
+import { rows, text, prop, cls, attr, markup, element } from '../../render/paint.js';
 import { whole, shortTime, secondsWords } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { glyphSvg } from '../launcher.js';
 import { IK } from '../../render/iron-kit.js';
-import { analyzerOf, partyOf } from '../../session/hunt-sections.js';
+import { analyzerOf, partyOf, serverNowOf } from '../../session/hunt-sections.js';
 import { titlesOf } from '../../session/character-sections.js';
 import { buyTitle, wearTitle } from '../../session/title-intents.js';
+import { setSwitch } from '../../session/player-switch.js';
 import { nameOf } from '../../session/item-sections.js';
 import { endedSessionOf } from '../../hunt-view/summary-model.js';
+import { summaryDone } from '../../hunt-view/summary-recorder.js';
 import { rowNeed } from '../gear-gate.js';
 import { refusalText } from '../intent-words.js';
 import { itemIconHtml, itemName, itemNameFor } from '../widgets/bits.js';
 import { titleBadgeHtml } from './character/title-art.js';
 import { fightOf, heroesOf, titleOfCall } from '../boss-reports.js';
+import { firstFind } from '../first-rare-door.js';
+import { titleOf } from '../piece-words.js';
+import { firstRareOf, patchRare, pressRare } from './first-rare.js';
 
-const DROPS_SHOWN = 6;
+const DROPS_SHOWN = 6, GAP = 6;
 /* one card stands at a time: its title's press on the way, and what the server refused it with */
 const PRESS = { pending: false, msg: '' };
 
@@ -88,19 +95,31 @@ export function buildCard(doc, glyphs) {
   return element(doc, '<section class="bc" role="status"><header><span class="bc-face"><img alt="" draggable="false"></span><h3></h3></header><div class="bc-body ik-panel">'
     + '<button type="button" class="hs-close" data-bc="close" aria-label="' + t('controls.close') + '">' + glyphSvg(glyphs, 'uiClose') + '</button><p class="bc-fell">' + t('bossfight.vic_fell') + '</p>'
     + '<div class="bc-title"><i aria-hidden="true"></i><b></b><button type="button" class="hh-tool" data-bc="title"></button><em>' + t('bossfight.vic_worn') + '</em></div>'
-    + '<div class="bc-drops">' + IK.sec(t('bossfight.vic_drops')) + '<ul class="bc-gear"></ul><ul class="bc-rest"></ul></div><dl></dl><p class="hh-intent-msg" aria-live="polite"></p><p class="bc-on">' + t('bossfight.vic_goes_on') + '</p></div></section>');
+    + '<div class="bc-rare" hidden></div><div class="bc-drops">' + IK.sec(t('bossfight.vic_drops')) + '<ul class="bc-gear"></ul><ul class="bc-rest"></ul></div><dl></dl><p class="hh-intent-msg" aria-live="polite"></p><p class="bc-on">' + t('bossfight.vic_goes_on') + '</p><button type="button" class="hh-tool is-primary bc-next" data-bc="close">' + t('bossfight.vic_report') + '</button>'
+    + '<button type="button" class="hh-tool is-link bc-off" data-bc="off" title="' + t('bossfight.vic_off_tip') + '">' + t('bossfight.vic_off') + '</button><div class="bc-time" aria-hidden="true"><i></i></div></div></section>');
 }
 
-export function raiseCard(el) { el.classList.remove('is-new'); void el.offsetWidth; el.classList.add('is-new'); }
+/* under the health bar of what is being fought (Tyler's picture 2026-12-30: his head stood on it), where it stands as the card opens; the sheet leaves its place free when nothing is being fought in that moment, and puts his own "Defeated" plate away */
+/** Is there something on it the player has still to answer: a Rare not worn (`data-open`)? It never closes by itself then. */
+export const waitsFor = (el) => { const r = el.querySelector('.bc-rare'); return !r.hidden && r.hasAttribute('data-open'); };
 
-export function patchCard(el, ctx, up) {
+export function raiseCard(el) {
+  el.style.top = '';
+  const low = Math.max(...[...el.ownerDocument.querySelectorAll('.hi-target:not(.hs-boss)')].map((x) => x.getBoundingClientRect().bottom), 0) + GAP - el.getBoundingClientRect().top;
+  if (low > 0) el.style.top = Math.ceil(el.offsetTop + low) + 'px';
+  el.classList.remove('is-new'); void el.offsetWidth; el.classList.add('is-new');
+}
+
+export function patchCard(el, ctx, up, gone = 0) {
   const $ = (q) => el.querySelector(q), call = up.called ? roomOfHunt(up.run.hunt) : null, face = headPathFor(up.boss) || '', an = analyzerOf(ctx.character), view = an && (an.party || an.hero);
   if ($('.bc-face > img').getAttribute('src') !== face) attr($('.bc-face > img'), 'src', face);
   text($('h3'), call ? call.Boss : MONSTERS[up.boss].name);
-  const drops = dropsOf(up, view ? view.loot : Object.entries((up.run.tally && up.run.tally.loot) || {}).map(([item, count]) => ({ item, count })));
+  /* his first Rare in its place (./first-rare.js); beside it the Bones he always leaves are not listed */
+  const rare = patchRare($('.bc-rare'), ctx, firstFind(ctx) ? null : up), find = rare ? null : firstRareOf(ctx, up);   // a new account's is a drop like any other here, and has a window of its own once this card is closed (../first-rare-door.js)
+  const drops = dropsOf(up, view ? view.loot : Object.entries((up.run.tally && up.run.tally.loot) || {}).map(([item, count]) => ({ item, count }))).filter((d) => !(rare || find) || d[1] !== null).concat(find ? [[find.base, 1, titleOf(find)]] : []);
   prop($('.bc-drops'), 'hidden', !drops.length);
   const { gear, rest } = gearFirst(drops), build = (d) => element(ctx.doc, '<li><i>' + itemIconHtml(ctx.glyphs, d[0]) + '</i><span></span></li>'), piece = (d) => element(ctx.doc, '<li><i>' + itemIconHtml(ctx.glyphs, d[0]) + '</i><span></span><small></small></li>');
-  rows($('.bc-gear'), gear, { key: (d) => d[0], build: piece, patch: (/** @type {HTMLElement} */ li, [id, n]) => { li.style.setProperty('--bc-n', String(gear.findIndex((d) => d[0] === id))); text(li.querySelector('span'), n > 1 ? whole(n) + ' ' + itemNameFor(id, n) : itemName(id)); text(li.lastElementChild, rowNeed(ctx.character, id)); } });
+  rows($('.bc-gear'), gear, { key: (d) => d[0], build: piece, patch: (/** @type {HTMLElement} */ li, [id, n, name]) => { cls(li, 'is-rare', !!name); li.style.setProperty('--bc-n', String(gear.findIndex((d) => d[0] === id))); text(li.querySelector('span'), name || (n > 1 ? whole(n) + ' ' + itemNameFor(id, n) : itemName(id))); text(li.lastElementChild, rowNeed(ctx.character, id)); } });
   rows($('.bc-rest'), rest, { key: (d) => d[0], build, patch: (li, [id, n]) => { text(li.lastElementChild, n === null ? itemName(id) : whole(n) + ' ' + itemNameFor(id, n)); } });
   prop($('.bc-gear'), 'hidden', !gear.length); prop($('.bc-rest'), 'hidden', !rest.length);
   rows($('dl'), rowsOf(ctx, up), { key: (r) => r[0], build: () => element(ctx.doc, '<div><dt></dt><dd><span></span><b></b></dd></div>'),
@@ -112,7 +131,11 @@ export function patchCard(el, ctx, up) {
     prop(press, 'hidden', !step.act); prop($('.bc-title > em'), 'hidden', !!step.act); prop(press, 'disabled', PRESS.pending);
     text(press, t(step.act === 'wear' ? 'bossfight.vic_wear' : 'bossfight.vic_claim'));
   }
-  prop($('.bc-on'), 'hidden', up.last);
+  prop($('.bc-on'), 'hidden', up.last || rare);
+  prop($('.bc-next'), 'hidden', !up.over || summaryDone(ctx.character, up.run.id));   // the one way on: a new player's first boss left them with no lit press (Tyler 2026-12-30)
+  /* what is left of its time on screen, on a hunt that goes on */
+  prop($('.bc-time'), 'hidden', up.over || waitsFor(el)); cls(el, 'is-out', !up.over);
+  $('.bc-time > i').style.width = Math.round((1 - gone) * 1000) / 10 + '%';
   text($('.hh-intent-msg'), PRESS.msg);
 }
 
@@ -120,6 +143,9 @@ export function pressCard(ctx, up, e) {
   const b = e.target.closest('[data-bc]'), act = b && b.getAttribute('data-bc');
   if (act) e.stopPropagation();
   if (act === 'close') { PRESS.msg = ''; return true; }
+  /* the player's own switch, also in Settings: no boss's card again (Tyler 2026-12-30) */
+  if (act === 'off') { PRESS.msg = ''; setSwitch(heroesOf(ctx), BOSS_KILL_REPORTS, false, serverNowOf(ctx.character)); return true; }
+  if (act === 'rare') { pressRare(ctx, up, e); return false; }
   if (act !== 'title' || PRESS.pending) return false;
   const id = titleOfCall(roomOfHunt(up.run.hunt)), step = titleStep(ctx, id);
   if (!step.act) return false;

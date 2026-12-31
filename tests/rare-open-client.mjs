@@ -11,7 +11,7 @@
 // ci-run: node tests/rare-open-client.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/rare-open-client.mjs --mutate
 //
-// mutant-anchors: src/session/piece-sections.js src/session/rare-open.js src/shell/piece-words.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/shell/windows/report-wear.js src/session/piece-intents.js src/shell/windows/storage-rares.js src/shell/rare-square.js src/shell/windows/report-cards.js src/shell/windows/report-cache.js src/session/hunt-summaries.js src/shell/loot-for.js
+// mutant-anchors: src/session/piece-sections.js src/session/rare-open.js src/shell/piece-words.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/shell/windows/report-wear.js src/shell/windows/report-sell.js src/session/piece-intents.js src/shell/windows/storage-rares.js src/shell/rare-square.js src/shell/windows/report-cards.js src/shell/windows/report-cache.js src/session/hunt-summaries.js src/shell/loot-for.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   RC-1 THE SECTION (piece-sections.js): an unopened Rare is what 1511-rare-sealed.sql says of it, its id, rarity, finder and time. It is never
@@ -36,6 +36,8 @@
 //   RC-10 THE FOUND COUNT (report-stage.js foundIn): the Rares this hunt found stay counted as their Seals open; another hunt's Seal never is;
 //         a hunt still on counts every own hero's
 //   RC-11 a cache in Loot Kept (review 2026-12-23 H84): its count is what is left to open, and Open is for the hero who holds one, whoever is on screen
+//   RC-15 SELL (report-sell.js, Tyler 2026-12-30 "here we need sell option too"): the open Rare's press says the server's price, asks once, and sends one sale at that
+//         price; another price asks again; locked, stored, worn or over the day's sales, nothing is sent
 //   RC-12 a Seal found after the report's first look leads it (review 2026-12-23 H89), and never over what the player pressed
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
@@ -77,7 +79,7 @@ async function pure(base) {
   is('RC-2 a sealed Signature is one too', gold && [gold.cue, gold.find && gold.find.name], ['signature', 'Signature Seal']);
   is('RC-2 an opened find\'s alert has', !!helm && /Bronze Helm/.test(helm.text) && helm.item === 'bronze_helm', true);
   is('RC-2 ...and its press opens the report too, never another hero\'s Inventory', helm && [helm.action, helm.button], ['seal', 'Hunt Summary']);
-  is('RC-2 ...and an opened Rare its name and its Traits in lines', helm && [helm.cue, helm.find], ['rare', { lead: 'Rare · Sella', name: 'Bronze Helm', traits: 'Ash Walker I' }]);
+  is('RC-2 ...and an opened Rare is named by its Trait, its item beside its rarity', helm && [helm.cue, helm.find], ['rare', { lead: 'Rare Bronze Helm · Sella', name: 'Ash Walker I', traits: '' }]);
   const late = W.pieceNewsOf(hero({}, { hunt: { session_id: SID, hunt_id: 'mill_cellar', ended: true }, hunt_settle: { found: [{ id: ID(3), rarity: 'rare', at_ms: NOW, unopened: true }] } }), () => false, 'Sella', NOW);
   is('RC-2 the settle\'s own find is told', late.map((a) => a.text), ['Rare Seal for Sella']);
 
@@ -279,6 +281,31 @@ async function pure(base) {
   is('RC-8 a find\'s press asks for its own Seal, once', [Q.takeSquareWish(wisher), Q.takeSquareWish(wisher), Q.takeSquareWish(null)], ['very_rare', null, null]);
   Q.rareSquareWish(wisher);
   is('RC-8 the square\'s press asks for the best', Q.takeSquareWish(wisher), '');
+  /* RC-15: the press, its question and the one sale, against a server that keeps what it was asked */
+  {
+    const SL = await load('src/shell/windows/report-sell.js'), sent = [];
+    const account = { server: { rpc: async (name, args) => { sent.push([name, args.p_piece, args.p_gold]); return { ok: false, error: 'network' }; } } };
+    const node = () => ({ hidden: true, disabled: false, textContent: '', attrs: {}, getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }, setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; }, hasAttribute(k) { return k in this.attrs; } });
+    const btn = () => { const b = node(), kids = { b: node(), small: node() }; return Object.assign(b, { querySelector: (q) => kids[q], says: () => [kids.b.textContent, kids.small.textContent, b.attrs['aria-label']] }); };
+    const see = (over, st, loose = true, sec = {}) => { const h = hero({ pieces: [raw(2, 'bronze_helm', 'helmet', { sell: 6465, ...over })], ...sec }), b = btn(); SL.patchSell(b, st, h, S.pieceById(h, ID(2)), loose); return [h, b]; };
+    const st = { pick: ID(2) }, foot = {}, act = (h, on = st) => SL.actSell(on, foot, () => {}, { account }, h);
+    const [h1, b1] = see({}, st);
+    is('RC-15 the press says the price', [b1.hidden, b1.disabled, b1.says()], [false, false, ['Sell', '6,465 gp', 'Sell for 6,465 gp']]);
+    act(h1); await 0;
+    is('RC-15 the first press only asks', [sent.length, /^Sell .*Bronze Helm.*\?$/.test(st.msg), see({}, st)[1].says()[0]], [0, true, 'Confirm']);
+    const [h2, b2] = see({ sell: 7000 }, st);
+    is('RC-15 another price asks again', b2.says(), ['Sell', '7,000 gp', 'Sell for 7,000 gp']);
+    act(h2); await 0;
+    is('RC-15 ...and sends nothing', sent.length, 0);
+    act(h2); await new Promise((d) => setTimeout(d, 5));
+    is('RC-15 the second press sends one sale at the price shown', sent, [['hr_piece_sell', ID(2), 7000]]);
+    sent.length = 0;
+    const none = (over, sec) => { const z = { pick: ID(2) }, [h, b] = see(over, z, true, sec); act(h, z); act(h, z); return [b.hidden, b.disabled, b.hidden ? null : b.says()[1]]; };
+    is('RC-15 a locked Rare, the day\'s sales spent, one in Storage, one the Shop does not buy', [none({ locked: true }), none({}, { sell_left: 0 }), none({ stored: true }), none({ sell: null })],
+      [[false, true, 'Item Locked'], [false, true, 'Shop Limit Reached'], [true, false, null], [true, false, null]]);
+    is('RC-15 ...and none of them is sent', sent.length, 0);
+    is('RC-15 one on its way to a hero has no press', see({}, { pick: ID(2) }, false)[1].hidden, true);
+  }
   /* RC-14: four finds over a fight are one card a rarity, on a phone and a computer alike, gone together; a Signature waits for its press (first-hour reviews 2026-12-29) */
   const AW = await load('src/shell/widgets/alerts.js'), AP = await load('src/shell/alert-prefs.js'), AD = await load('src/data/alerts.js');
   const find = (n, slot, who, rarity) => ({ key: 'a' + n, slot, kind: 'rare', hero: who, text: who, piece: { id: ID(n), unopened: true, rarity }, find: { lead: who, name: '', traits: '' } });
@@ -289,7 +316,7 @@ async function pure(base) {
   is('RC-14 opened finds too, with no card to share for several', AW.shownAlerts({ alerts: { list: () => seen14 }, peers: () => [] }).map((a) => a.text + '|' + a.share), ['Rare Drops ×2 · Ada, Bo|null', 'Bo|Share']);
   const news14 = (rarity) => W.pieceNewsOf(hero({ pieces: [shut(3, rarity)] }), () => false, 'Ada', NOW).map((a) => a.stays);
   is('RC-14 only a Signature waits for its press', [news14('rare'), news14('very_rare'), news14('signature')], [[false], [false], [true]]);
-  /* RC-9: the sheet's words against the buttons at 156 of its 196: `tall` is how high they stand at each step, the later steps smaller */
+  /* RC-9: the sheet's words against the buttons at 148 of its 196: `tall` is how high they stand at each step, the later steps smaller */
   const fitted = (tall, p, width = 660) => {
     const on = new Set(), at = {}, name = { offsetTop: 20, get offsetHeight() { return tall[on.has('is-wide') ? 3 : on.has('is-tight') ? 2 : on.has('is-long') ? 1 : 0]; },
       classList: { add: (c) => on.add(c), remove: (c) => on.delete(c), contains: (c) => on.has(c), toggle: (c, v) => (v ? on.add(c) : on.delete(c)) } };
@@ -297,12 +324,12 @@ async function pure(base) {
     G.fitWords(ink, p);
     return { on: [...on], again: (q) => { G.fitWords(ink, q); return [...on]; } };
   };
-  const one = raw(1, 'bronze_helm', 'helmet'), two = raw(2, 'bronze_helm', 'helmet'), heights = [190, 170, 150, 130];
-  is('RC-9 what fits stays as it is', fitted([136, 120, 100, 90], one).on, []);
-  is('RC-9 a tall name gets smaller, then its Traits run on, then they take the sheet', [fitted([150, 136, 100, 90], one).on, fitted([190, 160, 136, 90], one).on, fitted(heights, one).on],
+  const one = raw(1, 'bronze_helm', 'helmet'), two = raw(2, 'bronze_helm', 'helmet'), heights = [190, 170, 150, 128];
+  is('RC-9 what fits stays as it is', fitted([128, 120, 100, 90], one).on, []);
+  is('RC-9 a tall name gets smaller, then its Traits run on, then they take the sheet', [fitted([150, 128, 100, 90], one).on, fitted([190, 160, 128, 90], one).on, fitted(heights, one).on],
     [['is-long'], ['is-long', 'is-tight'], ['is-long', 'is-tight', 'is-wide']]);
   const sheet = fitted(heights, one);
-  heights[0] = 136;
+  heights[0] = 128;
   is('RC-9 a piece is measured once, and the next one afresh', [sheet.again(one).length, sheet.again(two).length], [3, 0]);
   return out;
 }
@@ -310,6 +337,9 @@ async function pure(base) {
 const RD = 'src/shell/windows/report-side.js', PI = 'src/session/piece-intents.js', SR = 'src/shell/windows/storage-rares.js', SQ = 'src/shell/rare-square.js';
 const PS = 'src/session/piece-sections.js', RO = 'src/session/rare-open.js', PW = 'src/shell/piece-words.js', RS = 'src/shell/windows/report-stage.js';
 const MUTANTS = [
+  ['RC-15 a Rare is sold unasked', 'src/shell/windows/report-sell.js', 'if (asksFirst(st, { key: keyOf(p)', 'if (false && asksFirst(st, { key: keyOf(p)'],
+  ['RC-15 a new price is sold on the old answer', 'src/shell/windows/report-sell.js', "'sell:' + p.id + ':' + p.sell", "'sell:' + p.id"],
+  ['RC-15 a locked Rare is sold', 'src/shell/windows/report-sell.js', "(p.locked ? t('details.why_locked') : ", '('],
   ['RC-14 every find is a card of its own', 'src/shell/alert-prefs.js', "(a.piece.unopened ? 'seal|' : 'find|') + a.piece.rarity : null", 'null : null'],
   ['RC-14 a find stands until it is closed', 'src/data/alerts.js', "share: 'Share', fadeMs: 45000", "share: 'Share'"],
   ['RC-14 a Signature leaves by itself', PW, "stays: p.rarity === 'signature'", 'stays: false'],

@@ -23,7 +23,7 @@ export const CONTROLS = {
   enter: 'Wejdź',
   key_enter: 'Enter',
   enter_anyway: 'Wejdź mimo to',
-  enter_with_party: 'Wejdź z drużyną',
+  enter_with_party: 'Rozpocznij polowanie',
   set_anyway: 'Ustaw mimo to',
   sure: 'Potwierdź',
   pay_ask: 'Zapłacić {price}? Zostanie ci {left}.',

@@ -241,12 +241,12 @@ async function pure(base) {
   }
 
   { // TW-22 (1555, 2026-12-22): a task counted for a four says a time to a party and none to a hero alone, a paid cache is in her words, and
-    // her board opens on the ground nearest the hero only while the server's daily board is on
+    // her board opens on the ground nearest the hero, daily board or not (played 2026-12-30: at Level 5 the one task in reach stood last of five)
     const row = { task: 'bellstone_deserters', bandMin: 24 }, alone = M.TW.rowLevelParts(row).join(' · '), four = M.TW.rowLevelParts(row, { party: true }).join(' · ');
     if (alone !== 'Level 24' || four !== 'Level 24, about 30m') fails.push('TW-22 a four\'s task reads ' + JSON.stringify([alone, four]));
     const pay = (cache) => M.TW.keeperSay(Object.assign({}, M.TS.tallyOf(characterOf({ tally: clone(TALLY) })), { held: [], paidToday: 1, recent: [{ claim: 'c', at: null, task: 'glade_poachers', gold: 4900, item: 'steel_helm', qty: 1, pick: 'piece', cache }] }), false, true, null, []);
     if (pay('cache_mosslight_glade') !== "There you go, 4,900 gp, a Steel Helm and a Poacher's Sack. Want another task?" || pay(null) !== 'There you go, 4,900 gp and a Steel Helm. Want another?') fails.push('TW-22 her pay line reads ' + JSON.stringify([pay('cache_mosslight_glade'), pay(null)]));
-    const rows = [{ task: 'a', bandMin: 5 }, { task: 'b', bandMin: 24 }, { task: 'c', bandMin: 16 }], at = (on) => M.TW.foldBoard(rows, 16, on).near.map((r) => r.task).join('');
+    const rows = [{ task: 'a', bandMin: 5 }, { task: 'b', bandMin: 24 }, { task: 'c', bandMin: 16 }], young = [{ task: 'a', bandMin: 8 }, { task: 'b', bandMin: 12 }, { task: 'c', bandMin: 5 }], at = (level, list = rows) => M.TW.foldBoard(list, level).near.map((r) => r.task).join('');
 /* 2340: what the bag had no room for, named; a pay she could not make says both are full; the reader keeps only the pay's own ids */
     const sent = (stored, cache = 'cache_mosslight_glade') => { const row = { claim: 'c', at: null, task: 'glade_poachers', gold: 4900, item: 'steel_helm', qty: 1, pick: 'piece', cache, stored };
       const tl = M.TS.parseTally(Object.assign(clone(TALLY), { held: [], paid_today: 1, recent: [row] })); return M.TW.keeperSay(tl, false, true); };
@@ -257,7 +257,7 @@ async function pure(base) {
     const lineOf = (stored) => M.TA.tallyPaidLines(characterOf({ tally: Object.assign(clone(TALLY), { recent: [{ claim: 'c', at: null, task: 'glade_poachers', gold: 4900, item: 'steel_helm', qty: 1, pick: 'piece', stored }] }) }), 'Brask')[0];
     const [went, stayed] = [lineOf(['steel_helm']), lineOf([])];
     if (!/ Sent to Storage: a Steel Helm\.$/.test(went.text) || went.action !== 'storage' || went.button !== 'Open Storage' || /Storage/.test(stayed.text) || 'action' in stayed) fails.push('TW-22 the notice of a pay sent to Storage reads ' + JSON.stringify([went, stayed]));
-    if (at(true) !== 'cab' || at(false) !== 'abc') fails.push('TW-22 the board\'s order reads ' + JSON.stringify([at(true), at(false)]));
+    if (at(16) !== 'cab' || at(5, young) !== 'cab') fails.push('TW-22 the board\'s order reads ' + JSON.stringify([at(16), at(5, young)]));
   }
 
   { // TW-21 (critic 1, 2026-12-13): F8, her day's pay used up says "paid after reset" on every board row, on a done entry and in the HUD, as
@@ -311,6 +311,9 @@ async function pure(base) {
     if (await none.go(120000)) fails.push('TW-23 a hero with no tally section was read again');
   }
 
+  /* TW-23 (played 2026-12-30 at 1280x720): only the lesson's own Take lets the page move, so the task it took and its reward stay in sight */
+  if (!/sc\.hold = el\.hasAttribute\('data-coach-ring'\) \? null : holdNext\(el\);/.test(readFileSync(join(base, 'src/shell/windows/tally.js'), 'utf8'))) fails.push('TW-23 the lesson\'s Take holds the board under the pointer and hides the task it took');
+
   { // TW-24 (2026-12-23): the first task is the game's own gift, so its leaving with the Mill Cellar goes unsaid, whatever her board's answer lists
     const outgrew = Object.assign(clone(BOARD), { released: [{ task: 'cellar_giant_rats', hunt: 'mill_cellar', at: '2025-10-17T11:50:00.000Z' }] });
     const answer = /** @type {any} */ (await M.TI.tallyBoard({ server: { rpc: async () => ({ ok: true, status: 200, body: outgrew, closed: false }) } }, characterOf(TOWN)));
@@ -345,6 +348,7 @@ async function pure(base) {
 /* The twelve mutants of tests/tally-window.mjs planted where no page is needed, moved here verbatim (lane/c-rules-in-node 2026-11-20).
    Each is caught by the rule the page's verdict named for it on nightly 44730692384. */
 const MUTANTS = [
+  ['the lesson\'s Take hides the task it took', 'src/shell/windows/tally.js', "el.hasAttribute('data-coach-ring') ? null : holdNext(el)", 'holdNext(el)'],
   ['Abandon leaves the task on the other heroes', 'src/shell/windows/tally.js', '  for (const o of (peers || []).filter(holds)) {', '  for (const o of [].filter(holds)) {'],
   ['a held lesson counts against the day\'s pays', 'src/shell/windows/tally.js', 'tally.held.filter((x) => x.task !== TALLY_TASKS[0].id).length', 'tally.held.length'],
   ['the last pay of the day is not said', 'src/shell/windows/tally.js', "left === 1 && tally.held.length ? t('tally.board_last') : ''", "''"],
@@ -373,7 +377,7 @@ const MUTANTS = [
   ['her pay line forgets Storage', 'src/shell/windows/tally.js', "if (justPaid && paid && (paid.stored || []).length) return paidStoredSay(paid);", ''],
   ['the notice of a pay in Storage opens the Inventory', 'src/shell/tally-asks.js', ", action: 'storage', button: t('away.needs_open_storage') }", ' }'],
   ['her pay line forgets the cache', 'src/shell/windows/tally.js', "paid.cache ? 'tally.say_paid_cache' : 'tally.say_paid'", "'tally.say_paid'"],
-  ['the board changes its order with the daily board off', 'src/shell/windows/tally.js', '  if (daily) open.sort(', '  open.sort('],
+  ['the board stands in no order of Levels', 'src/shell/windows/tally.js', '  open.sort((a, b) => at(a) - at(b));', ''],
   ['a hero alone reads a four\'s time', 'src/shell/windows/tally.js', "const time = four ? (o.party ? ", "const time = four ? (true ? "],
   /* TW-23: the day that ends under an open page */
   ['a day that ended is never read again', 'src/session/town-poll.js', 'serverNow < ends + DAY_SLACK_MS) return false;', 'true) return false;'],

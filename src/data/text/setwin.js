@@ -87,7 +87,7 @@ export const SETWIN_TEXT = Object.freeze({
   row_names: 'Monster Names',
   row_names_h: 'Shows monster names during hunts. Boss names are always shown.',
   row_bosskill: 'Show Boss Kill Reports',
-  row_bosskill_h: 'Opens the Hunt Report after a win in a boss\'s hall. When off, the win is still in Hunt History.',
+  row_bosskill_h: 'Shows a card after the first win over a boss, and opens the Hunt Report after a win in a boss\'s hall. When off, the win is still in Hunt History.',
   row_every: 'Show All Windows',
   row_every_h: 'Lists every window in the menu, including those not yet unlocked.',
   row_stack: 'Keep Several Windows Open',

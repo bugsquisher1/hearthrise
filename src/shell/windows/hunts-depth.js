@@ -10,7 +10,7 @@
 // patchDepth(root, ctx, sc, v)   after every patch of the page. sc.guide, sc.gtab, sc.cmp, sc.stat: the guide's own place; sc.seen: the Depth being read
 // actDepth(sc, action, el, repage)  the section's and the guide's presses. None of them sends anything.
 // ════════════════════════════════════════════════════════════════════════
-import { dangerSays, dangerTip } from './danger-words.js';
+import { dangerSays, dangerTip, earlyOf } from './danger-words.js';
 import '../../data/text/late/depth.js';
 import { text, attr, cls, prop } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -91,7 +91,7 @@ export function patchDepth(root, ctx, sc, v) {
   patchPerf(det, v.bests && v.bests.grounds[hunt], !!v.party && v.party.seats.length > 1);
   prop(box, 'hidden', !f);
   wirePlates(det);
-  if (f) { patchDanger(box, risk === 'bold' ? hunt : ''); patchSection(box, ctx, sc, hunt, f); }
+  if (f) { patchDanger(box, risk === 'bold' || earlyOf(hunt) ? hunt : ''); patchSection(box, ctx, sc, hunt, f); }
   patchLoot(root, ctx, sc, hunt, f, () => ctx.refresh('hunts'));
   patchCompare(root, ctx, sc, v);
   attr(box.querySelector('.hd-guide'), 'aria-pressed', String(!!sc.guide && !!f));
@@ -121,7 +121,7 @@ function patchSection(box, ctx, sc, hunt, f) {
   HELD.set(box, { f, sc, ctx });
   /* on a return the readings say the sentence over the picture in numbers: where the page is too short for both, it is their tooltip (hunts-iron.css) */
   if (first) hover(box.querySelector('.hd-trip'), () => { const g = HELD.get(box).f; return g.last === null || g.live ? '' : tipCard(t('depth.head'), '', tipLine(returnWords(g))); });
-  if (first) hover(box.querySelector('.hd-read'), () => { const h = HELD.get(box); return tipCard(t('depth.tip_title'), t('depth.tip_sub'), tipLine(t('depth.tip_rows')) + tipLine(previewWords(h.f))); });
+  if (first) hover(box.querySelector('.hd-read'), () => { const h = HELD.get(box); return tipCard(t('depth.tip_title'), t('depth.tip_sub'), tipLine(t('depth.tip_rows')) + tipLine(t('depth.per_hour')) + tipLine(previewWords(h.f))); });
   /* a hidden tab has no width: its picture waits for the tab */
   const wide = Math.floor(box.clientWidth / 2);
   if (wide < 80) return;
@@ -139,7 +139,7 @@ function patchSection(box, ctx, sc, hunt, f) {
     prop(el, 'hidden', n === null);
     if (n === null) return;
     if (mark && !mark.dpDrawn) { mark.dpDrawn = true; drawMark(mark, k); }
-    text(el.querySelector('i'), t(label)); text(el.querySelector('b'), ofDepths(n, f.of));
+    text(el.querySelector('i'), t(label)); text(el.querySelector('b'), ofDepths(n, f.limit));
   };
   cell('last', f.live ? 'depth.now' : 'depth.last', f.last);
   cell('deep', 'depth.deep', visited ? f.deep : null);
@@ -150,7 +150,7 @@ function patchSection(box, ctx, sc, hunt, f) {
   prop(box.querySelector('.hd-intro'), 'hidden', f.live && visited);
   text(box.querySelector('.hd-intro'), visited ? returnWords(f) : t('depth.intro', { n: SAFE_DEPTH }));
   /* another Depth is read, never set: the line says where the hunt really starts */
-  const aside = f.live && visited ? t('depth.stays_now', { at: ofDepths(at0, f.of) }) : t('depth.stays_start', { at: ofDepths(at0, f.of) });
+  const aside = f.live && visited ? t('depth.stays_now', { at: ofDepths(at0, f.limit) }) : t('depth.stays_start', { at: ofDepths(at0, f.limit) });
   const say = (d) => {
     const at = d || read, line = box.querySelector('.hd-read');
     text(box.querySelector('.hd-note'), at !== at0 ? aside : f.live && visited ? '' : t('depth.starts', { n: at0 }));
@@ -159,8 +159,8 @@ function patchSection(box, ctx, sc, hunt, f) {
     for (const [, k] of ROWS) text(line.querySelector('[data-k="' + k + '"] b'), times(f.factors[k][at - 1]));
   };
   say(0);
-  const bar = box.querySelector('.dp-bar'), key = [wide, f.of, at0, f.deep, f.last, visited, LANG()].join('|');
-  const o = { w: wide, of: f.of, start: at0, deep: Math.min(f.of, f.deep || 0), last: Math.min(f.of, f.last || 0), end: (f.deep || 0) >= f.of, sel: 0, at: read, over: say, tip: (d) => depthTip(f, d, tipLine(previewWords(f))) };   // no `pick`: the Depth a hunt starts at is the server's rule, so the bar here is read, never pressed (2026-12-24)
+  const bar = box.querySelector('.dp-bar'), key = [wide, f.of, f.limit, at0, f.deep, f.last, visited, LANG()].join('|');
+  const o = { w: wide, of: f.of, start: at0, deep: Math.min(f.of, f.deep || 0), last: Math.min(f.of, f.last || 0), ...(f.of < f.limit ? {} : { end: (f.deep || 0) >= f.of }), sel: 0, at: read, over: say, tip: (d) => depthTip(f, d, tipLine(previewWords(f))) };   // no `pick`: the Depth a hunt starts at is the server's rule, so the bar here is read, never pressed (2026-12-24)
   if (bar.dpKey === key && bar.dpBar) { bar.dpBar.o = o; if (bar.dpBar.hover) say(bar.dpBar.hover); return; }
   bar.dpKey = key;
   mountBar(bar, o);

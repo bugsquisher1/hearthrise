@@ -38,7 +38,7 @@ import { combatHtml, patchCombat, actCombat, keepPinned, isPinned } from './chat
 import { crierButtonHtml, crierBarHtml, crierMarkHtml, patchCrier, actCrier } from './chat-crier-door.js';
 import { showTip, hideTip } from './item-tip.js';
 import { standingOf } from '../item-standing.js';
-import { pieceName } from '../piece-words.js';
+import { nameWithTraits } from '../piece-words.js';
 import { glyphSvg } from '../launcher.js';
 import { keylessOn, withoutKeys } from '../key-words.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
@@ -100,7 +100,7 @@ function partsHtml(parts) {
        (1207-piece-drop-notice.sql) names the piece: its own name (a Signature's), its frame, and its card on a press (data-piece) */
     const std = standingOf(p.piece || p.item);
     return '<button type="button" class="hc-link' + (std ? ' is-' + std : '') + '" data-hs-act="link" data-item="' + esc(p.item) + '"'
-      + (p.piece ? ' data-piece="' + esc(JSON.stringify(p.piece)) + '"' : '') + '>' + esc(p.piece ? '[' + pieceName(p.piece) + ']' : linkLabel(p.item)) + '</button>';
+      + (p.piece ? ' data-piece="' + esc(JSON.stringify(p.piece)) + '"' : '') + '>' + esc(p.piece ? '[' + nameWithTraits(p.piece) + ']' : linkLabel(p.item)) + '</button>';
   }).join('');
 }
 

@@ -300,7 +300,7 @@ async function scaledRule({ fails, open, shot }) {
     const at = lang + ' ' + scale + ' ' + width + 'x' + height, base = homeReport(false, 15120000);
     Object.assign(base.residue.huntSummaries[0], { hunt: 'bellstone_cut', xp: 6092175, gold: 1093542, lootValue: 52095, balance: 1085875, supplyCost: 59762, ms: 37140000, kills: 2792, lvFrom: 27, lvTo: 32, first: ['banded_deserter', 'cut_jackdaw', 'pit_drowned', 'sergeant_brill'] });
     const o = await open({ ...base, viewport: { width, height }, scale, names: NAMES, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: (e) => { base.mutateEnv(e); delete e.party; hatFound('iron_helm')(e); e.level = Object.assign({}, e.level, { level: 60 });
-      Object.assign(e.pieces.pieces[0], { base: 'steel_helm', rarity: 'very_rare', il: 40, traits: [{ id: 'keepers_carry', rank: 1 }, { id: 'rat_catcher', rank: 1 }] }); } });
+      Object.assign(e.pieces.pieces[0], { base: 'steel_helm', rarity: 'very_rare', il: 40, traits: [{ id: 'keepers_carry', rank: 1 }, { id: 'rat_catcher', rank: 1 }], sell: 18886 }); e.pieces.salvage = { need: 20, weapon: { have: 3, rare: 4, very_rare: 12 }, armor: { have: 7, rare: 1, very_rare: 5 } }; } });
     if (!o.up || !(await openReport(o)) || !(await wait(o.page, (q) => { const s = document.querySelector(q + '.rp-shelf [data-hs-act="rare-show"]'); if (s && !document.querySelector(q + '.rr-verdict')?.getClientRects().length) s.click(); const b = document.querySelector(q + '.rr-verdict > button'); return !!b && b.getClientRects().length > 0; }, HS, 8000))) { fails.push('EI-34 CONTROL: no comparison at ' + at); await o.ctx.close(); continue; }
     await o.page.waitForTimeout(600);
     const g = await o.page.evaluate((w) => {
@@ -315,6 +315,15 @@ async function scaledRule({ fails, open, shot }) {
       const body = document.querySelector(w + '.hs-win-body'), left = document.querySelector(w + '.rr-left');
       const last = [...document.querySelectorAll(w + '.rr-traits li')].pop(), press = document.querySelector(w + '.rr-wear');
       if (!last || ink(last).bottom > press.getBoundingClientRect().top + 1) out.push('the last Trait lies under Equip' + (last ? ' by ' + Math.round(ink(last).bottom - press.getBoundingClientRect().top) : ''));
+      /* a Very Rare's two Traits in its name ran on under Found By (2026-12-29) */
+      const lines = (e) => { range.selectNodeContents(e); return [...range.getClientRects()]; };
+      for (const n of all(w + '.rr-kick, ' + w + '.rr-name > b, ' + w + '.rr-traits li')) for (const s of all(w + '.rr-stats dt, ' + w + '.rr-stats dd')) if (lines(n).some((r) => lines(s).some((x) => over(r, x)))) out.push(n.textContent.trim().slice(0, 20) + ' runs into ' + s.textContent.trim());
+      /* Equip, Sell, Salvage and Deposit are one row on the sheet, each word inside its press (2026-12-30) */
+      const presses = all(w + '.rr-ink ~ .rr-presses:not(.is-next) > button'), sheet = document.querySelector(w + '.rr-sheet').getBoundingClientRect(), nextUp = all(w + '.rr-presses.is-next > button')[0];
+      if (!presses.some((b) => b.matches('.rr-sell'))) out.push('no Sell on the sheet');
+      if (!presses.some((b) => b.matches('.rr-salvage'))) out.push('no Salvage on the sheet');
+      for (const b of presses) for (const tab of all(w + '.rr-tabs .ik-tab')) if (over(b.getBoundingClientRect(), ink(tab))) out.push(b.textContent + ' covers ' + tab.textContent.trim());
+      for (const b of presses) { const r = b.getBoundingClientRect(); if (Math.abs(r.top - presses[0].getBoundingClientRect().top) > 1 || r.left < sheet.left || r.right > sheet.right || b.scrollWidth > b.clientWidth + 1 || r.height > 60 || (nextUp && over(r, nextUp.getBoundingClientRect()))) out.push(b.textContent + ' leaves the row of presses'); }
       return { columns: columns.length, col: Math.round(columns[0].getBoundingClientRect().width), out: [...new Set(out)], wide: body.scrollWidth - body.clientWidth, tall: body.scrollHeight - body.clientHeight, left: left.scrollWidth - left.clientWidth, win: Math.round(body.getBoundingClientRect().width), art: getComputedStyle(document.documentElement).getPropertyValue('--dpr') };
     }, HS);
     await shot(o.page, 'early-scaled-' + at.replace(/ /g, '-'));
@@ -905,7 +914,7 @@ async function findRule({ fails, open, shot }) {
     const facts = await say('.rr-facts');
     if (!/Downgrade/i.test(facts) || !/Max Health/.test(facts) || /Magic Attack|Down the Drain/.test(facts)) fails.push('EI-9 the tank is told ' + facts);
     if (!/Magic Attack \+2/.test(await say('.rr-stats'))) fails.push('EI-9 the sheet leaves out what the hat gives: ' + (await say('.rr-stats')));
-    const under = await o.page.$eval(HS + '.rr-stats', (dl, q) => { while (dl.children.length < 7) dl.append(dl.lastElementChild.cloneNode(true)); return Math.round(dl.lastElementChild.getBoundingClientRect().bottom - document.querySelector(q).getBoundingClientRect().top); }, HS + '.rr-wear');   // a full sheet holds seven (SHEET_ROWS)
+    const under = await o.page.$eval(HS + '.rr-stats', (dl, q) => { while (dl.children.length < 6) dl.append(dl.lastElementChild.cloneNode(true)); return Math.round(dl.lastElementChild.getBoundingClientRect().bottom - document.querySelector(q).getBoundingClientRect().top); }, HS + '.rr-wear');   // a full sheet holds six (SHEET_ROWS)
     if (under > 0) fails.push('EI-9 the presses cover ' + under + ' px of the last row');
     const wear = await o.page.$eval(HS + '.rr-wear', (b) => [b.disabled, b.title, b.classList.contains('is-primary')].join());
     if (wear !== 'true,Lower Max Health · Available in Town,false' || (await say('.rr-msg')) !== 'Equip: Available in Town') fails.push('EI-9 Equip on a Downgrade a hunt refuses reads ' + wear + ' | ' + (await say('.rr-msg')));
@@ -924,10 +933,10 @@ async function findRule({ fails, open, shot }) {
 }
 
 /* EI-20 A WORN PIECE'S NAME STANDS WHOLE under an open Rare (played 2026-12-23: "Reinforced Apprentice…"; 172 of the game's 1,143 pieces have such a name): the
-   party's verdicts keep one line, whoever wears it, and the changes give up the line it takes, so the window grows no second scrollbar */
+   party's verdicts keep one line, whoever wears it, and the changes give up the line it takes, so the window grows no second scrollbar. At 662 px high: since the heroes stand small under an open Rare (2026-12-30), 768 has room to spare and showed no fault */
 async function wornNameRule({ fails, open, shot }) {
   for (const [helmet, name] of [['bronze_helm', 'Bronze Helm'], ['studded_helmet_reinforced', 'Reinforced Studded Leather Hood']]) {
-    const base = homeReport(false, 15120000), o = await open({ ...base, shippedFonts: true, mutateEnv: (e) => { base.mutateEnv(e); delete e.party; hatFound(helmet)(e); e.pieces.pieces[0].traits = [{ id: 'ash_walker', rank: 1 }]; } });
+    const base = homeReport(false, 15120000), o = await open({ ...base, viewport: { width: 1366, height: 662 }, shippedFonts: true, mutateEnv: (e) => { base.mutateEnv(e); delete e.party; hatFound(helmet)(e); e.pieces.pieces[0].traits = [{ id: 'ash_walker', rank: 1 }]; } });
     if (!o.up || !(await openReport(o)) || !(await wait(o.page, (w) => { const s = document.querySelector(w + '.rp-shelf [data-hs-act="rare-show"]'); if (s) s.click(); const b = document.querySelector(w + '.rr-verdict'); return !!b && b.getClientRects().length > 0; }, HS, 8000))) { fails.push('EI-20 no Rare opens over ' + name); await o.ctx.close(); continue; }
     await o.page.waitForTimeout(400);
     const at = await o.page.evaluate((w) => {
@@ -1063,8 +1072,8 @@ async function pickOnce({ fails, open, shot }, wand) {
     for (const [k, x] of Object.entries(v)) if (typeof x === 'function' ? !x(got[k]) : got[k] !== x) { fails.push('EI-23 ' + when + ' the report shows ' + JSON.stringify(got)); return; } };
   if (!o.up || !(await openReport(o)) || !(await wait(o.page, (q) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0; }, rare, 8000))) fails.push('EI-23 CONTROL: the report has no Rare');
   else {
-    const RARE_ON = { sheet: 'Apprentice Hat', ringed: 'Apprentice Hat', weighed: (n) => n > 0, line: '' }, HELM = { sheet: 'Bronze Helm', ringed: 'Bronze Helm', weighed: 4, line: 'Bronze Helm ×4' };
-    if ((await see()).sheet !== 'Apprentice Hat') await o.page.click(rare);
+    const RARE_ON = { ...(wand ? { sheet: 'Apprentice Hat', ringed: 'Apprentice Hat' } : { sheet: 'Down the Drain I', ringed: 'Down the Drain I, Apprentice Hat' }), weighed: (n) => n > 0, line: '' }, HELM = { sheet: 'Bronze Helm', ringed: 'Bronze Helm', weighed: 4, line: 'Bronze Helm ×4' };
+    if ((await see()).sheet !== RARE_ON.sheet) await o.page.click(rare);
     await want('with the Rare picked', RARE_ON);
     if (wand) { const n = await o.page.$$eval(HS + '.rr-facts dl', (l) => Math.max(...l.map((d) => d.children.length))); if (n !== 4) fails.push('EI-23 CONTROL: a caster reads ' + n + ' changes, want 4'); }
     await o.page.click(at('bronze_helm'));
@@ -1154,11 +1163,15 @@ async function heldRule({ fails, open, shot }) {
         if (n === 2) await shot(o.page, 'early-next-cache');
         if (n > 1) {
           /* a slow second click lands on rewards that came up a moment ago; and a press on a row of rewards no longer held asks for nothing */
-          if (n === 3) await press(1);
+          if (n === 3 && !(await wait(o.page, () => window.__soon === true, null, 6000))) fails.push('EI-10 CONTROL the press as the rewards appear was never made');
           await o.page.waitForTimeout(LOOK);
           if (n === 4) { await pressGone(); await o.page.waitForTimeout(300); }
           if (sent(o.s, 'hr_cache_pick').length !== n - 1) fails.push('EI-10 ' + (n === 4 ? 'a press on rewards no longer held' : 'a press as the rewards appear') + ' keeps one');
-          else await o.page.click(W + '.cb-offer >> nth=1');
+          else {
+            /* the page itself presses in the frame the next rewards come up: by the time a slow machine's test sees them, a player could have read them (52702757637) */
+            if (n === 2) await o.page.evaluate((w) => { const was = document.querySelectorAll(w + '.cb-offer')[1]; let away = false; const look = () => { const b = document.querySelectorAll(w + '.cb-offer')[1]; if (!b || b.disabled || b !== was) away = true; if (!away || !b || b.disabled) return requestAnimationFrame(look); b.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })); window.__soon = true; }; requestAnimationFrame(look); }, W);
+            await o.page.click(W + '.cb-offer >> nth=1');
+          }
         }
         else {   // a double-click chooses once: its second half would fall on the next cache's rewards
           const at = await o.page.locator(W + '.cb-offer').nth(1).boundingBox(), x = at.x + at.width / 2, y = at.y + at.height / 2;
@@ -1937,8 +1950,10 @@ const MUTANTS = [
   ['EI-40 the hero\'s own card reads Idle', 'src/shell/widgets/iron-fallen.js', 'back = out ? null : heroBackOf(cs);', 'back = null;'],
   ['EI-40 alone, the plate names a last hunt', 'src/shell/widgets/iron-fallen.js', 'if (back) text(', 'if (false) text('],
   ['EI-32 the stage keeps its full width on half a screen', 'src/styles/report.css', 'minmax(0, 1fr) calc(294 * var(--m-ap)); gap: calc(4 * var(--m-ap));', 'minmax(0, 1fr) calc(330 * var(--m-ap));'],
-  ['EI-26 the heroes stand tall on a small laptop', 'src/shell/windows/report-stage.js', 'high < (hunting ? HUNT_SHORT_PX : SHORT_PX)', 'false'],
+  ['EI-26 the heroes stand tall on a small laptop', 'src/shell/windows/report-stage.js', 'high < (OPEN_SHORT_PX[under] || SHORT_PX)', 'false'],
   ['EI-34 Compare runs into the next hero at 125 %', 'src/styles/report.css', '.rr-verdict { display: flex; flex-wrap: wrap;', '.rr-verdict { display: flex;'],
+  ['EI-34 two Traits in a name run into Found By', 'src/styles/report.css', '.rr-name.is-pair.is-wide > b { display: none; }', '.rr-name.is-pair.is-wide > b { display: block; }'],
+  ['EI-34 the Traits are fitted to where the presses stood before', 'src/shell/windows/report-stage.js', '74 / SHEET[1]', '78 / SHEET[1]'],
   ['EI-34 a long Trait lies under Equip at 125 %', 'src/shell/windows/report-stage.js', "'is-wide', 'is-least'", "'is-wide'"],
   ['EI-31 the box keeps its full height on a small laptop', 'src/styles/iron.css', '.rp-text { min-height: 84px; height: 84px; }', '.rp-text { min-height: 0; }'],
   ['EI-33 a report closed while it loaded opens again', 'src/shell/return-report.js', 'shut: () => now() - shutAt < JUST_MS', 'shut: () => false'],
@@ -1960,8 +1975,6 @@ const MUTANTS = [
   ['EI-21 a hero that cannot shoot is told in the old steps', 'src/shell/hunt-go.js', "return typeof document !== 'undefined' && uiIron(document) ? {", 'return false ? {'],
   ['EI-21 the line outlives the arrows it asked for', 'src/shell/alerts.js', "if (unsaid(a.id)) { alerts.splice(i, 1);", "if (false) { alerts.splice(i, 1);"],
   ['EI-23 four changes under a hero make the report taller', 'src/shell/windows/report-stage.js', 'if (row && row.levels && all.length >', 'if (false && all.length >'],
-  ['EI-23 a fourth change sits no closer on a short window', 'src/styles/report.css', '{ margin-top: 0; line-height: 1; }', '{ }'],
-  ['EI-23 a long number takes a line more on a short window', 'src/styles/report.css', '~ .rr-row .rr-lead em { display: none; }', '~ .rr-row .rr-lead em { }'],
   ['EI-23 a Rare keeps the sheet whatever is pressed', 'src/shell/windows/report-find.js', "st.side = again ? 'none' : 'loot';", 'st.side = null;'],
   ['EI-23 two squares are ringed', 'src/shell/windows/report-side.js', "on = side === 'loot' && r.it === st.loot", 'on = r.it === st.loot'],
   ['EI-23 a second press keeps the find', 'src/shell/windows/report-find.js', "again = st.side === 'loot' && st.loot === item", 'again = false'],
@@ -2089,8 +2102,8 @@ const MUTANTS = [
   ['EI-8 Hunt Again is on with no Stamina', 'src/shell/windows/hunt-summary-iron.js', "? t('summary.rp_tired') : '';", "? '' : '';"],
   ['EI-8 a nearly full bag goes unsaid', 'src/shell/windows/report-foot.js', "prop(q('.rp-bag'), 'hidden', !most || !says);", "prop(q('.rp-bag'), 'hidden', true);"],
   ['EI-9 why Equip is off lies over a hero\'s name', 'src/styles/report.css', '.is-inked ~ .rr-msg { left: auto; right: 0;', '.is-inked ~ .rr-msg { left: 0; right: auto; margin-top: 14px;'],
-  ['EI-9 the press lies on the tabs', 'src/styles/report.css', '.rr-presses { position: absolute; left: 0; right: 0; top: calc(78 *', '.rr-presses { position: absolute; left: 0; right: 0; top: calc(81 *'],
-  ['EI-9 the presses cover who found it', 'src/styles/report.css', 'top: calc(9 * var(--m-ap)); line-height: 1.2;', 'top: calc(13 * var(--m-ap));'],
+  ['EI-9 the press lies on the tabs', 'src/styles/report.css', '.is-inked > .rr-presses { top: calc(73 *', '.is-inked > .rr-presses { top: calc(84 *'],
+  ['EI-9 the presses cover who found it', 'src/styles/report.css', 'top: calc(9 * var(--m-ap)); line-height: 1.2;', 'top: calc(24 * var(--m-ap));'],
   ['EI-9 a Downgrade is the lit press', 'src/shell/windows/report-stage.js', "cls(wear, 'is-primary', can && (", "cls(wear, 'is-primary', can || ("],
   /* (a find on its way left the sheet on 2026-12-25, so the sheet has no word for it to lose: what can go wrong is that it stays) */
   ['EI-9 the hat on its way is still offered', 'src/shell/windows/report-stage.js', '&& !p.escrow && !going.has(p.id)', '&& !p.escrow'],

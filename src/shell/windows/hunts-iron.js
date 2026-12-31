@@ -55,7 +55,7 @@ export function ironWindowHtml(v) {
     + '<p class="hi-note hw-hunts-now"></p>' + v.event + TOWER_HTML
     + '<ul class="hw-hunt-list" role="listbox" aria-label="' + esc(t('hunts.win_list')) + '"></ul></section>'
     + '<section class="hi-map">' + chartHtml() + '<div class="hi-party" role="group" aria-label="' + esc(t('hunts.head_party')) + '"></div></section>'
-    + '<section class="hw-hunt-detail" aria-label="' + esc(t('hunts.win_page')) + '">' + ironPageHtml(v) + '</section></div>';
+    + '<section class="hw-hunt-detail" aria-label="' + esc(t('hunts.win_page')) + '">' + ironPageHtml(v) + '</section><p class="hi-nopick">' + esc(t('hunts.no_pick')) + '</p></div>';
 }
 
 const plaqueHtml = (r) => '<li class="hw-hunt ik-panel" role="option" data-hs-act="pick" data-hunt="' + esc(r.hunt) + '" tabindex="-1">'
@@ -101,7 +101,7 @@ export function ledgerLines(list, level, rec) {
    under the Hunt Report's own XP/h) */
 function groundTip(ctx, r, v) {
   const f = depthFacts(ctx.character, r.hunt, { level: v.level, party: v.party, bests: v.bests }), fit = fitWords(r, v.low), own = regionOf(r.hunt);
-  const facts = f ? [['depth.best_xp', f.xpH && whole(f.xpH)], ['depth.best_profit', f.profitH && gold(f.profitH)], ['depth.last', f.last && ofDepths(f.last)], ['depth.deep', f.deep && ofDepths(f.deep)]].filter((x) => x[1]) : [];
+  const facts = f ? [['depth.best_xp', f.xpH && whole(f.xpH)], ['depth.best_profit', f.profitH && gold(f.profitH)], ['depth.last', f.last && ofDepths(f.last, f.limit)], ['depth.deep', f.deep && ofDepths(f.deep, f.limit)]].filter((x) => x[1]) : [];
   /* what the ground is great for, and what the pick was read from: this company's own records, or the server's estimate */
   const by = paysTip(r.hunt) + (r.rec ? tipRow(t('hunts.tag_right_level'), t(v.rec.proven && v.rec.proven.hunt === r.hunt ? 'depth.rec_own' : 'depth.rec_guess')) : '');
   return tipCard(r.name, [t('hunts.band_short', { lo: r.band[0], hi: r.band[1] }), fitSay(fit), own && t('hunts.region_' + own)].filter(Boolean).join(' · '),

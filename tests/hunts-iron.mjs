@@ -122,7 +122,7 @@ const stepOf = (hunt, depth) => Array.from({ length: DANGER_GROUNDS[hunt].topSte
 
 /* a party of Level 28s with one ground hunted; `now`: the hunt the hero is on by itself, `risk` 'bold' a Depth Limit of 35, where heroes die,
    else 25: the server keeps the stance by the limit (3600-one-depth-rule.sql) */
-const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric', alone = false, dry = false, events = false, busy = false, paid = null, worn = '', best = 'lime_kilns', home = null, theirs = null, after = false, falls = false, both = false, tower = null } = {}) => (e) => {
+const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric', alone = false, dry = false, events = false, busy = false, paid = null, worn = '', best = 'lime_kilns', home = null, theirs = null, after = false, falls = false, both = false, tower = null, known = [] } = {}) => (e) => {
   if (after) Object.assign(e, { hunt_after: { choice: 'job', skill: null, grace_s: 60, job: { kind: 'trade_job', id: 'shaft_b0', left: 20 }, now: null, last: null }, company: { wear_upgrades: true, keep_going: false, if_one_falls: 'all_home', heroes: 4 } });
   if (!now) for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete e[k];
   const kit = [[name, 'sword', 'damage'], ['Brannoc', 'shield', 'tank'], ['Maela', 'staff', 'healer'], ['Tamsin', 'bow', 'damage']];
@@ -135,6 +135,7 @@ const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Al
   if (home) Object.assign(e.party, { hunt: home, hunt_risk: theirs, leader_seat: 1, members: e.party.members.map((m) => ({ ...m, hunting: m.seat > 0 })) });   // home, another player's heroes hunt on
   const at = stepOf('mosslight_glade', 14);
   e.danger = { risk, limit: risk === 'bold' ? 35 : 25, held: { mosslight_glade: at }, deepest: { mosslight_glade: stepOf('mosslight_glade', 16) }, deaths: { mosslight_glade: [stepOf('mosslight_glade', 19), Date.parse(e.now) - 3 * 3600e3] }, ...(now ? { playing: { hunt: now, from: risk, risk, limit: risk === 'bold' ? 35 : 25, start: stepOf(now, 10), step: at, cool: 0 } } : {}) };
+  for (const h of known) e.danger.deepest[h] = 0;   // hunted before: its Depth Limit is the one set, never a new ground's 25
   e.hunt_bests = { min_ms: 600000, grounds: { mosslight_glade: { party: { xp_h: 71200, balance_h: 9100, supply_h: 1240, deep: stepOf('mosslight_glade', 18) } } } };
   if (both) e.hunt_bests.grounds.mosslight_glade.solo = { xp_h: 30100, balance_h: 2200, supply_h: 310, deep: stepOf('mosslight_glade', 6) };   // hunted alone too: the party's record still counts
   if (tower !== null) {   // the Burning Tower's section: this hero's best floor there, and the Level its door asks
@@ -233,10 +234,11 @@ async function pure(base = ROOT) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
   const { dropScale, oddsAt, sealOf } = await imp('src/shell/loot-odds.js'), { lossPct, threatOf } = await imp('src/shell/ground-danger.js');
   const fails = [], bad = (id, what, v) => fails.push(id + ' ' + what + ' ' + JSON.stringify(v));
-  const { dangerSays, dangerTip } = await imp('src/shell/windows/danger-words.js'), { GROUND_DANGER } = await imp('src/data/ground-danger.js');
+  const { dangerSays, dangerTip, earlyOf } = await imp('src/shell/windows/danger-words.js'), { GROUND_DANGER } = await imp('src/data/ground-danger.js');
   for (const hunt of Object.keys(DANGER_GROUNDS)) {
     const row = GROUND_DANGER[hunt], says = dangerSays(hunt), tip = dangerTip(hunt), pct = (pm) => '+' + Math.round(pm / 10) + '%';
-    if (!row !== !says || !row !== !tip) bad('HU-26', hunt + ' and its danger', [says, tip]);
+    /* the first three grounds hit harder down to a Depth and roll no loot against it (2026-12-30): their line is danger-words.js earlyOf's */
+    if ((!row && !earlyOf(hunt)) !== !says || !says !== !tip) bad('HU-26', hunt + ' and its danger', [says, tip]);
     else if (row && (/depth\.|\{|undefined|NaN/.test(says + tip) || ![...new Set(Object.values(row.hits).map(String))].every((p) => tip.includes(p.split(',').map(pct).join(' / '))))) bad('HU-26', hunt + "'s numbers", tip);
   }
   for (const hunt of Object.keys(DANGER_GROUNDS)) for (const n of [1, 4]) {
@@ -314,8 +316,8 @@ async function checks(overrides, shots, opts) {
         if (!r.perf) fails.push('HU-13 the record is out of view on ' + risk + size);
         for (const tab of TABS) {
           await page.click(W + '[data-hs-act="hd-tab"][data-tab="' + tab + '"]');
-          await page.waitForTimeout(250);
-          const at = await page.evaluate(PAGE_END, W);
+          let at = null;
+          for (let i = 0; i < 12; i++) { await page.waitForTimeout(250); at = await page.evaluate(PAGE_END, W); if (!at.cut && at.over === at.arrow) break; }   // a busy runner draws the page's end later than its tab
           if (at.cut) fails.push('HU-13 ' + tab + ' ends through a row on ' + risk + size + ': ' + at.cut);
           if (at.over !== at.arrow) fails.push('HU-13 the arrow on ' + tab + ' on ' + risk + size + ' ' + JSON.stringify(at));
           if (at.over) {
@@ -530,7 +532,7 @@ async function checks(overrides, shots, opts) {
       const read = () => page.evaluate((w) => {
         const q = (x) => document.querySelector(w + x), box = q('.hw-limit'), foot = q('.hf-risks').getBoundingClientRect(), rect = (e) => e.getBoundingClientRect(), kids = [...box.children].slice(1).filter((e) => e.getClientRects().length).map(rect), own = q('.hd-danger'),
           set = q('.hw-limit-set'), at = set.getBoundingClientRect(), head = q('.hf-risk-head .ik-sec'), more = q('.hf-more').getBoundingClientRect(), beside = more.width > 0 && more.bottom > head.getBoundingClientRect().top + 1, left = Math.max(head.getBoundingClientRect().right, beside ? more.right : 0);   // the arrow stands on its own strip over the head (2026-12-23); beside it, the limit clears it
-        return { lang: document.documentElement.lang, up: box.getClientRects().length > 0, head: at.left >= left - 1 && (beside || !more.width || at.top >= more.bottom - 1) && at.right <= foot.right + 1 && at.top < head.getBoundingClientRect().bottom && at.bottom <= q('.hf-pen').getBoundingClientRect().top + 1, tip: set.title, says: box.innerText.replace(/\s+/g, ' ').trim(), line: new Set(kids.map((b) => Math.round((b.top + b.bottom) / 2 / 6))).size, meet: kids.some((b, i) => i && b.left < kids[i - 1].right + 4),
+        return { lang: document.documentElement.lang, up: box.getClientRects().length > 0, head: at.left >= left - 1 && (beside || !more.width || at.top >= more.bottom - 1) && at.right <= foot.right + 1 && at.top < head.getBoundingClientRect().bottom && at.bottom <= q('.hf-pen').getBoundingClientRect().top + 1, tip: set.title, says: box.innerText.replace(/\s+/g, ' ').trim().replace(/^− \+/, '− ' + q('.hh-step-val').value + ' +'), line: new Set(kids.map((b) => Math.round((b.top + b.bottom) / 2 / 6))).size, meet: kids.some((b, i) => i && b.left < kids[i - 1].right + 4),
           own: own.getClientRects().length ? [own.innerText.replace(/\s+/g, ' ').trim(), rect(own.lastElementChild).left > rect(own.firstElementChild).right + 4 && rect(own).height < 30, !!q('.hd-note').getClientRects().length].join('|') : '',
           out: kids.some((b) => b.right > foot.right + 1 || b.bottom > foot.top + 1), bar: Number(q('.hd-depth .dp-bar').getAttribute('aria-valuemax')),
           warn: [...document.querySelectorAll(w + '.hf-risk-go .is-warn')].map((e) => e.textContent).join(), lit: [...document.querySelectorAll(w + '.hf-risk-go[aria-pressed="true"]')].map((e) => e.dataset.to).join(), cut: [...document.querySelectorAll(w + '.hf-risk-go span')].some((e) => { const p = e.closest('.hf-risk-go').getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(e); const t = g.getBoundingClientRect(); return t.left < p.left || t.right > p.right || t.bottom > p.bottom; }) };
@@ -561,6 +563,23 @@ async function checks(overrides, shots, opts) {
         if (!(await max(25)) || (await read()).lit !== '25' || (await read()).own || (await seen(page, '.hf-pen'))) fails.push('HU-26 at Depth 25 nobody dies, and the page says else: ' + JSON.stringify(await read()));
         await by(-1, 7);   // no lower than 20
         if (!(await max(20))) fails.push('HU-26 the lowest Depth Limit ' + JSON.stringify(await read()));
+        /* (past Depth 50 the bar draws the party's own stretch, not every Depth to the limit: depth-bits.js drawnTo) */
+        /* the number itself is typed: Enter saves it, one past the scale is its end, and none puts the one that stands back */
+        const box = W + '.hw-limit .hh-step-val', type = async (v) => { await page.click(box, { clickCount: 3 }); await page.keyboard.type(v); await page.keyboard.press('Enter'); }, value = () => page.evaluate((q) => document.querySelector(q).value, box);
+        await type('180');
+        if (!(await max(50)) || (await value()) !== '180' || !(await wait(page, (w) => /18\s*\/\s*180/.test(document.querySelector(w + '.hd-depth').innerText), W, 4000))) fails.push('HU-26 a Depth Limit typed ' + JSON.stringify([await value(), await read()]));
+        const long = await read(), marks = await page.evaluate((w) => [...document.querySelectorAll(w + '.hd-depth .dp-ends > span')].map((e) => { const b = e.getBoundingClientRect(); return [e.textContent, b.left, b.right]; }), W);
+        await shot(page, 'hunts-iron-limit-180');
+        await type('900');
+        if (!(await wait(page, (w) => /18\s*\/\s*500/.test(document.querySelector(w + '.hd-depth').innerText), W, 8000)) || !(await max(50)) || (await value()) !== '500') fails.push('HU-26 a Depth Limit typed past the end ' + JSON.stringify([await value(), await read()]));
+        const far = await page.evaluate((w) => [...document.querySelectorAll(w + '.hd-depth .dp-ends > span')].map((e) => { const b = e.getBoundingClientRect(); return [e.textContent, b.left, b.right]; }), W);
+        for (const [n, l, want] of [[180, marks, '1,20,40,50'], [500, far, '1,20,40,50']]) if (l.map((x) => x[0]).join() !== want || l.some((x, i) => i && x[1] < l[i - 1][2] + 2)) fails.push('HU-26 the numbers under a bar of ' + n + ' Depths ' + JSON.stringify(l));
+        if (long.out || long.cut || (await read()).out) fails.push('HU-26 a long Depth Limit does not fit ' + JSON.stringify([long, await read()]));
+        await shot(page, 'hunts-iron-limit-500');
+        const kept = s.calls.length;
+        await type('x');
+        await page.waitForTimeout(600);
+        if ((await value()) !== '500' || s.calls.slice(kept).some((c) => c.name === 'hr_hunt_depth_limit_set')) fails.push('HU-26 no number typed ' + JSON.stringify(await value()));
       }
       await done('HU-26', it);
     }));
@@ -1043,7 +1062,7 @@ async function checks(overrides, shots, opts) {
       await done('HU-47', it);
     }
     if (runs('HU-51')) for (const [w, h] of [[1366, 641], [1280, 593]]) await Promise.all(['en', 'pt-BR', 'pl-PL'].map(async (lang) => {
-      const it = await show({ width: w, height: h }, { now: 'bellstone_cut', risk: 'bold', level: 40, lang }), { page } = it, at = 'HU-51 Bold at ' + w + 'x' + h + ' in a hunt ' + lang;
+      const it = await show({ width: w, height: h }, { now: 'bellstone_cut', risk: 'bold', level: 40, lang, known: ['hasks_ford'] }), { page } = it, at = 'HU-51 Bold at ' + w + 'x' + h + ' in a hunt ' + lang;
       {
         if (!(await wait(page, (q) => { const e = document.querySelector(q + '.hf-pen'); return !!e && !e.hidden; }, W, 6000))) fails.push('HU-51 CONTROL: Bold shows no cost ' + lang);
         await page.waitForTimeout(600);
@@ -1080,7 +1099,7 @@ async function checks(overrides, shots, opts) {
       await done('HU-50', it);
     }
     if (runs('HU-52')) {
-      const it = await show(SIZES[1], { now: 'mosslight_glade', risk: 'bold' }), { page } = it;
+      const it = await show(SIZES[1], { now: 'mosslight_glade', risk: 'bold', known: ['bellstone_cut'] }), { page } = it;
       if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push('HU-52 CONTROL: the window did not open');
       else {
         await page.click(W + '.hw-hunt-enter');
@@ -1419,14 +1438,14 @@ const MUTANTS = [
   ['HU-31 the party\'s two lines are not on the page', 'src/shell/windows/hunt-after-pane.js', 'const p = v.road ? partyMembershipOf(ctx.character) : null,', 'const p = null,'],
   ['HU-13 the arrow never shows', 'src/styles/hunts-iron.css', '.is-iron .is-more .hf-more { display: grid;', '.is-iron .is-more .hf-more { display: none;'],
   ['HU-3 Bold keeps its costs to itself', 'src/shell/windows/hunt-facts.js', "patchPenalty(det, pen, all.risk === 'bold');", 'patchPenalty(det, pen, false);'],
-  ['HU-26 past 35 a press moves one Depth', 'src/shell/windows/depth-limit.js', 'by > 0 ? at >= WARNED : at > WARNED', 'false'],
+  ['HU-26 past 35 a press moves one Depth', 'src/shell/windows/depth-limit.js', 'past(WARNED) ? FIVES : 1', '1'],
   ['HU-26 the presses before the first is sent are lost', 'src/shell/windows/company-pane.js', '{ sc.saving.limit = to; repaint(); return; }', 'return;'],
   ['HU-26 every plate past Depth 25 says the same', 'src/shell/windows/depth-limit.js', "n > WARNED ? 'depth.higher_risk' : 'depth.death_possible'", "'depth.death_possible'"],
   ['HU-26 the ground\'s danger is not named', 'src/shell/windows/hunts-depth.js', "prop(row, 'hidden', !says);", "prop(row, 'hidden', true);"],
   ['HU-26 the danger starts at the wrong Depth', 'src/shell/windows/danger-words.js', 'n: from + 1 }) : ', 'n: from }) : '],
-  ['HU-26 the danger stands on Steady', 'src/shell/windows/hunts-depth.js', "risk === 'bold' ? hunt : ''", 'hunt'],
+  ['HU-26 the danger stands on Steady', 'src/shell/windows/hunts-depth.js', "risk === 'bold' || earlyOf(hunt) ? hunt : ''", 'hunt'],
   ['pure: HU-26 a ground with no danger has one', 'src/shell/windows/danger-words.js', "from + 1 }) : '';", "from + 1 }) : 'Danger';"],
-  ['HU-26 the bar stops at Depth 20', 'src/shell/windows/depth-bits.js', '  return { of, levels,', '  return { of: DEPTHS, levels,'],
+  ['HU-26 the bar stops at Depth 20', 'src/shell/windows/depth-bits.js', '  return { of, limit, levels,', '  return { of: DEPTHS, limit, levels,'],
   ['HU-3 the bar\'s words name the wrong Depth', 'src/shell/windows/hunts-depth.js', "t('depth.intro', { n: SAFE_DEPTH })", "t('depth.intro', { n: 20 })"],
   ['HU-3 every Risk shows what a death takes', 'src/shell/windows/hunt-facts.js', "patchPenalty(det, pen, all.risk === 'bold');", 'patchPenalty(det, pen, true);'],
   ['HU-4 a ground with no record shows the record\'s place', 'src/shell/windows/hunts-depth.js', "prop(box.querySelector('.hd-perf-none'), 'hidden', any);", "prop(box.querySelector('.hd-perf-none'), 'hidden', true);"],

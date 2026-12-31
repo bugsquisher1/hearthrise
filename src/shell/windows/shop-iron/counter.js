@@ -10,6 +10,7 @@ import { IK } from '../../../render/iron-kit.js';
 import { ITEMS } from '../../../data/items.js';
 import { CROPS } from '../../../data/gathering.js';
 import { bagOf, huntBlockOf, nameOf } from '../../../session/item-sections.js';
+import { levelOf } from '../../../session/character-sections.js';
 import { gold, whole } from '../../../render/format.js';
 import { cls, markup } from '../../../render/paint.js';
 import { longWord } from '../../../render/name-fit.js';
@@ -22,6 +23,8 @@ import { acrossOf, lessOwned } from '../../equip-across.js';
 import { fullWords, outfitHeroes, outfitPlan, KEEP_GP } from '../../party-outfit.js';
 import { gearPicksOf, savingsOf } from '../../next-buy.js';
 import { upgradeOf } from '../../widgets/upgrade-line.js';
+import { depthsHtml } from '../../step-panels.js';
+import { questsOf } from '../../../session/quest-sections.js';
 import { targetOf, gotoKey } from '../../goto.js';
 import { buyFacts } from '../shop.js';
 import { t } from '../../../render/player-text.js';
@@ -62,6 +65,8 @@ const goalHtml = (label, price, free, attrs) => '<button type="button" class="sp
 /* A hero's upgrades as sockets side by side: the counter is one width at every size, so a row holds UPGRADES_SHOWN without overlap. More than that
    shows one fewer and a count of the rest, each named on its hover (play-through fin2 5: nine icons crowded over each other and into the price) */
 const UPGRADES_SHOWN = 5;
+/* Extra Hunting Time is no goal of a hero below this Level: its price was the one goal in a new player's first Shop, with 5,000 gp in hand (played 2026-12-30) */
+const EXTRA_FROM = 10;
 /* the letters a word of a hero's name may have in the narrow column */
 const NAME_FITS = 7;
 const wareWords = (b) => t('stall.ware', { name: itemName(b.id), price: gold(b.gold) });
@@ -107,6 +112,9 @@ export function restHtml(ctx, st, sc) {
     const marked = markedOf(ctx, st.shop ? st.shop.offers : []), open = marked.filter((o) => o.price <= free), n = open.length;
     html += IK.row(t(n && open.every((o) => onlyTrades(ctx, o)) ? 'stall.trades_for_sale' : 'stall.for_sale'), n ? whole(n) : t(marked.length || next ? 'stall.none_affordable' : 'stall.none')) + choicesHtml(ctx, open);
   }
+  /* on First Steps' own visit: what the stronger gear is for, in place of the gold's split (../../step-panels.js) */
+  const deep = depthsHtml(heroesOf(ctx), questsOf(ctx.character, heroesOf(ctx)));
+  if (deep) return { pan: html + deep, foot };
   /** @type {[string, string, number][]} */
   const parts = [['a', 'upgrades', spent], ['k', 'reserved', kept], ['f', 'available', free]];
   const seg = parts.filter(([k, , v]) => v > 0 || k !== 'a');
@@ -114,7 +122,7 @@ export function restHtml(ctx, st, sc) {
     + '<div class="sp-legend">' + seg.map(([k, label, v]) => '<span title="' + esc(t('stall.tip_' + label)) + '"><i class="is-' + k + '"></i>' + esc(t('stall.gold_' + label)) + '<b class="ik-gold">' + gold(v) + '</b></span>').join('') + '</div>';
   const block = huntBlockOf(ctx.character), save = savingsOf(ctx.character)[0];
   const goals = [next ? goalHtml(t('stall.goal_piece', { item: itemName(next.id), name: next.name }), next.gold, free, 'data-hs-act="ware" data-offer="' + esc(next.offer) + '" data-item="' + esc(next.id) + '" data-slot="' + next.slot + '"') : '',
-    block && block.available ? goalHtml(t('stall.goal_stamina', { hours: span(block.blockMs) }), block.price, free, 'data-hs-act="svc" data-svc="stam"') : '',
+    block && block.available && (levelOf(ctx.character) || { level: 0 }).level >= EXTRA_FROM ? goalHtml(t('stall.goal_stamina', { hours: span(block.blockMs) }), block.price, free, 'data-hs-act="svc" data-svc="stam"') : '',
     save ? goalHtml(save.name, save.gold, free, 'data-hs-goto="' + esc(gotoKey(targetOf(save.place)) || '') + '"') : ''].filter(Boolean);
   return { pan: html + (goals.length ? IK.sec(t('stall.sec_goals')) + goals.join('') : ''), foot };
 }

@@ -42,6 +42,9 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/farm-body.js': 'a crop and its seed (the seed\'s needs are its own line)',
   'src/shell/windows/inspect.js': 'what another player wears',
   'src/shell/windows/tally.js': 'Tamsin\'s reward',
+  'src/shell/step-panels.js': 'the food cooked beside the Shop\'s, two rows of numbers: nothing is pressed or worn there',
+  'src/shell/windows/first-steps-done.js': 'what the party may find next, a picture beside its name: no press',
+  'src/shell/windows/your-first-rare.js': 'only the heroes who can wear the Rare are offered it (wearersOf leaves out every one wearBlock refuses)',
   'src/shell/windows/daily.js': 'the Daily Reward\'s gifts, a pick of three and a prize: nothing is bought or worn from there',
   'src/shell/windows/work-iron/queue.js': 'what a queued job makes: the job was asked for already, and the list of jobs says what each asks',
   'src/shell/windows/hearth-forge.js': 'an item the account owns already, forged for whichever hero wears it: the forging changes no Level it asks, and Item Details says it',
@@ -97,6 +100,7 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/tower-iron/chest-view.js': 'what a Hearth Chest can hold and what one gave: no press there equips it (the Inventory and Item Details say what it asks)',
   'src/shell/quest-card.js': 'what a quest pays: no press there puts anything on, and every piece fits a hero of the Level it is paid at (tests/quests.mjs Q-8)',
   'src/shell/windows/quests.js': 'the quests and what each pays, as on the card: no press there puts anything on (tests/quests.mjs Q-8)',
+  'src/shell/windows/first-rare.js': 'the first Rat King\'s Rare: a piece the hero can\'t put on has its one press off, and the line beside it says why (gear-gate.js wearBlock)',
   'src/shell/windows/storage-rares.js': 'a Rare moved between the bag and Storage: a move asks nothing of the hero',
 });
 
@@ -219,7 +223,7 @@ async function pure(base) {
   }
 
   { // QX-WORDS
-    const BL = await imp('src/hunt-view/boss-loss.js'), WJ = await imp('src/shell/windows/work-jobs.js'), DO = await imp('src/shell/windows/inventory/doll.js'), RD = await imp('src/shell/room-death.js');
+    const BL = await imp('src/hunt-view/boss-loss.js'), WJ = await imp('src/shell/windows/work-jobs.js'), DO = await imp('src/shell/windows/inventory/doll.js'), RD = await imp('src/shell/windows/boss-call-pane.js');
     const { t } = await imp('src/render/player-text.js');
     const series = (o) => BL.seriesLine({ fights: 1, fight: 1, won: 0, paidGold: 0, paidStaminaMs: 120000, ...o });
     is('QX-WORDS', [series({}), series({ won: 1 }), series({ fights: 3, fight: 3, won: 2 })], ['Fight lost. Paid 2m of stamina.', 'Fight won. Paid 2m of stamina.', 'Won 2 of 3 fights. Paid 2m of stamina.'], 'a called room\'s fights');
@@ -228,7 +232,7 @@ async function pure(base) {
     is('QX-WORDS', WJ.inputWords({ id: 'meal_b0', face: 'cooked_shrimp', inputs: { shrimp: 1 } }), 'A batch of 146 Cooked Shrimp uses 1 Raw Shrimp', 'a kit\'s inputs');
     is('QX-WORDS', DO.DOLL.find(([s]) => s === 'necklace')[1], 'Necklace', 'the necklace\'s slot');
     is('QX-WORDS', [t('training.to_level', { hours: '1 hour', skill: 'Melee', level: 8 }), t('hunts.plan_is')], ['Melee 8 within 1 hour', '✓ Next Hunt'], 'the training pace and the plan\'s press');
-    if (/(\d+\.\d+)%/.test(t('hunts.room_safe', { pct: 45, tank: 31 })) || !/Math\.floor\(RISKS/.test(readFileSync(join(base, 'src/shell/room-death.js'), 'utf8')) || !RD) fails.push('QX-WORDS a boss room\'s tank line reads a part of a percent');
+    if (RD.retreatLine() !== 'Retreat: Below 25% Health (Tank 17%)') fails.push('QX-WORDS a boss room\'s tank line reads a part of a percent');
     const NB = readFileSync(join(base, 'src/shell/next-buy.js'), 'utf8');
     if (!NB.includes(".replace(/ \\d$/, '').toLowerCase()")) fails.push('QX-WORDS the next buy names "ring 1", a slot no window shows');
     const css = readFileSync(join(base, 'src/styles/app.css'), 'utf8');
@@ -266,7 +270,7 @@ const MUTANTS = [
   ['QX-CRIER a paid hero is called to the board', 'src/session/crier-facts.js', ' && tally.recent.length === 0', ''],
   ['QX-WORDS one fight counts itself', 'src/hunt-view/boss-loss.js', 'c.fight > 1 ? S.done.other :', 'true ? S.done.other :'],
   ['QX-WORDS the slot is an amulet\'s', 'src/shell/windows/inventory/doll.js', "['necklace', t('satchel.necklace'),", "['necklace', 'Amulet',"],
-  ['QX-WORDS a tank falls back at 31.5%', 'src/shell/room-death.js', 'Math.floor(RISKS[risk].fallPm * HOLDER.linePm / 10000)', 'RISKS[risk].fallPm * HOLDER.linePm / 10000'],
+  ['QX-WORDS a tank falls back at 31.5%', 'src/shell/windows/boss-call-pane.js', 'Math.floor(pm * HOLDER.linePm / 10000)', 'pm * HOLDER.linePm / 10000'],
 ];
 
 process.exit(await runPureGuard({ guard: GUARD, green: 'a row says what its piece asks, Rejoin opens the party\'s ground, an end is one line, a boss down says who got what, and the pass\'s words read plainly',

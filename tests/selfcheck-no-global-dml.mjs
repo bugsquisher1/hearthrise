@@ -902,6 +902,13 @@ export function scan(sources, playerTables) {
 // finding (an entry that matches nothing is RED — the list may not rot), and a
 // `proof` entry's strings must all still be present in the file.
 export const ACKNOWLEDGED = {
+  '3641-first-rat-king-rare.sql :: call :: hr_first_rat_king_rare': {
+    verdict: 'scoped-by-proof',
+    sites: 1,
+    why: 'The site hangs the trigger, it calls nothing. When the trigger does run, the delete names v_id alone: the piece the same function inserted a few lines before, '
+       + 'so no other hero\'s seats can be reached (read by Security, 2026-12-30).',
+    proof: ['returning id into v_id;', 'delete from public.trait_piece_seats x where x.piece_id = v_id;'],
+  },
   '2785-clan-boss.sql :: call :: hr_clan_boss_tick': {
     verdict: 'scoped-by-proof',
     sites: 8,

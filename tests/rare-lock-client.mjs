@@ -16,7 +16,7 @@
 //
 //   LC-1  a Rare's row says locked only when the server does; the ask names each Rare once and what to set
 //   LC-2  Item Details has Lock Item on a free and on a worn Rare; one press locks the whole cell of identical Rares, and unlocks it again
-//   LC-3  locked: Sell, List on Market, Break Down, Reroll Trait and Carry Over are off, Deposit is not, and Unlock Item stands with them
+//   LC-3  locked: Sell, List on Market, Reroll Trait and Carry Over are off, Deposit is not, and Unlock Item stands with them
 //   LC-4  several picked: a sale leaves the locked ones out and names them, one locked after the question stops it, and Lock covers stacks and Rares
 //   LC-5  the Shop and All Heroes sell no locked Rare
 // ════════════════════════════════════════════════════════════════════════
@@ -69,7 +69,7 @@ async function pure(base) {
   must(w.sent.length === 1 && verb === 'hr_piece_lock' && args.p_locked === true && args.p_pieces.slice().sort().join() === [id(1), id(2)].join(), 'LC-2 Lock Item on two of one Rare sent ' + JSON.stringify(w.sent));
   /* its presses stand in two groups, one open at a time: Rework and More (Tyler 2026-12-28) */
   const shut = w.html(); await w.press('it-rework'); const works = w.html(); await w.press('it-rest'); const h = w.html();
-  must(off(shut).join().startsWith('Sell') && off(shut).length === 1 && has(shut).includes('Unlock Item') && ['Break Down', 'Reroll Trait', 'Move Trait'].every((x) => off(works).includes(x)) && off(works).length === 4, 'LC-3 locked, off with its groups shut is ' + off(shut).join() + ', with Rework open ' + off(works).join());
+  must(off(shut).join().startsWith('Sell') && off(shut).length === 1 && has(shut).includes('Unlock Item') && ['Reroll Trait', 'Move Trait'].every((x) => off(works).includes(x)) && off(works).length === 3, 'LC-3 locked, off with its groups shut is ' + off(shut).join() + ', with Rework open ' + off(works).join());
   must(off(h).length === 2 && off(h).some((y) => y.startsWith('List on Market')) && off(h).some((x) => x.startsWith('Sell')), 'LC-3 locked, what is off is ' + off(h).join());
   must(has(h).includes('Unlock Item') && /Item Locked/.test(h) && has(h).some((x) => x.startsWith('Deposit')) && !off(h).some((x) => x.startsWith('Deposit')), 'LC-3 locked, the presses are ' + has(h).join());
   await w.press('m-lock');

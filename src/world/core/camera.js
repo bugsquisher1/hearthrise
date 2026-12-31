@@ -158,6 +158,19 @@ function fitted(c, u, k, f, ea, eb) {
   return w0 > h1 ? h1 : h0;   // the hero first: its figure never leaves the uncovered part for a fight
 }
 
+/* THE COVERED STRIPS ON THE ART TOO (owner's v0.3.53 at 3440x1440, 2026-12-26: Mosslight Glade ended in a black strip beside the Party panel, a willow
+   cut at the map's edge). A panel is shorter than its strip, so what lies past the map shows under it. Where the World is wide enough, a hunt's whole view
+   stays on the art: it moves on as far as leaves the viewed hero ART_KEEP_TILES of open World on that side, room for a healer standing back at Distance 5.
+   A small screen has no such room to give, and keeps its hero in the middle. */
+export const ART_KEEP_TILES = 6;
+
+/** How far a hunt's view starting at `s` (`v` long, `a` covered before and `b` after) moves to stay on `art` ([start, end, the World kept open beside the hero]), hero at `k`. */
+function onArt(s, k, v, a, b, [lo, hi, keep = Infinity]) {
+  if (k == null || hi - lo < v) return 0;
+  const d = Math.min(hi - v, Math.max(lo, s)) - s;
+  return d > 0 ? Math.min(d, Math.max(0, k - s - a - keep)) : Math.max(d, Math.min(0, k - s - v + b + keep));
+}
+
 /*
  * One camera axis. The view is `v` long with `a` covered before and `b` after;
  * the world (or the room) spans [lo, hi]. A span that fits the uncovered part is
@@ -188,10 +201,11 @@ function axis(t, k, v, a, b, lo, hi, m, whole, art, show, ka = 0, kb = 0, fit = 
        clamp: past the map the backend draws the ground's own edge (canvas-backend.js edgeFill), never flat void. Only a
        keep-only cover (a phone's sheet) may slide it. Then BOUNDED (Coordinator 2026-12-09, the Mill Cellar's half-black
        screen): art longer than the uncovered part keeps it on the art, the hero held inside it; art no longer than it is
-       centred in it. */
+       centred in it. The strips the panels cover stay on the art too where there is room (onArt, 2026-12-26). */
     const al = art[0], as = art[1] - art[0];
     if (as <= u) return al + (as - u) / 2 - a;
-    return Math.min(art[1] - u, Math.max(al, hold(t - u / 2))) - a;
+    const s = Math.min(art[1] - u, Math.max(al, hold(t - u / 2))) - a;
+    return s + onArt(s, k, v, a, b, art);
   }
   if (span > u) {
     c = hold(c);
@@ -219,8 +233,8 @@ function axis(t, k, v, a, b, lo, hi, m, whole, art, show, ka = 0, kb = 0, fit = 
 export function follow(target, view, world, inset, keep, margin, o = {}) {
   const i = cleanInset(inset), x0 = world.x || 0, y0 = world.y || 0, whole = o.wholeView !== false, A = o.art, S = o.show, F = o.fit, K = i.keep || cleanInset(null);
   return {
-    x: axis(target.x, keep ? keep.x : null, view.w, i.left, i.right, x0, x0 + world.w, margin || 0, whole, A && [A.x, A.x + A.w], S && S.x, K.left, K.right, F && F.x),
-    y: axis(target.y, keep ? keep.y : null, view.h, i.top, i.bottom, y0, y0 + world.h, margin || 0, whole, A && [A.y, A.y + A.h], S && S.y, K.top, K.bottom, F && F.y),
+    x: axis(target.x, keep ? keep.x : null, view.w, i.left, i.right, x0, x0 + world.w, margin || 0, whole, A && [A.x, A.x + A.w, A.keep], S && S.x, K.left, K.right, F && F.x),
+    y: axis(target.y, keep ? keep.y : null, view.h, i.top, i.bottom, y0, y0 + world.h, margin || 0, whole, A && [A.y, A.y + A.h, A.keep], S && S.y, K.top, K.bottom, F && F.y),
   };
 }
 
@@ -494,7 +508,7 @@ export function frameView(look, vw, vh, map, z, T, o = {}) {
   const target = mid(look) || { x: bounds.x + bounds.w / 2, y: bounds.y + bounds.h / 2 };
   const inset = cleanInset(o.inset);
   const hunt = map.kind === 'hunt';
-  const rule = hunt ? { art: { x: 0, y: 0, w: map.w * T, h: map.h * T }, fit: fightFit(o.foes, T, o.keep) } : {};
+  const rule = hunt ? { art: { x: 0, y: 0, w: map.w * T, h: map.h * T, keep: ART_KEEP_TILES * T }, fit: fightFit(o.foes, T, o.keep) } : {};
   const margin = hunt ? HUNT_KEEP_TILES * T : T;
   /* o.from / o.sinceMs: where the camera stood when the inset last changed, and how long ago (easedCam). */
   const size = { w: vw, h: vh };

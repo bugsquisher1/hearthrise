@@ -79,6 +79,7 @@ async function readyParty(world) {
 }
 
 const world = await openWorld({ port: PORT, tickMs: 10000, liveFiles: true, liveCalendar: true });
+await world.db.query('update public.hr_market_config set enabled = true');   // the Weighhouse is open to players; a rebuilt database starts with it shut (2027-02-14-market-on.sql)
 let ready = true;
 await readyParty(world).catch((e) => { ready = false; console.log('private-copy: the ready party was not made (' + e.message.slice(0, 300) + '). A new account still plays.'); });
 console.log('private-copy: open ' + world.url + '?ui=iron   (Ctrl-C ends it, nothing is kept)');

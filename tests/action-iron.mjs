@@ -40,6 +40,7 @@
 //   AC-18 on the Action Bar itself: an Offense ability dropped on a Support one takes its priority or trades with it, and dropped on an empty cell of
 //         either group it is the last; one intent each, and no food moves
 //   AC-16 a list scrolled to the pick stays there while the shell measures the window again
+//   AC-22 a + on the Action Bar opens the slot on its own side
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-75 | Configure Action in the new interface - whole at every size, one intent a press, nothing lost unasked
@@ -215,6 +216,9 @@ const list = scene('AC-3', () => L.kits(), async (page, s, must) => {
   const names = () => texts(page, C + '.cfa-list .cfa-ab > span > b'), held = () => page.evaluate(() => [...document.querySelectorAll('.cfa-list .is-held')].map((e) => e.getAttribute('data-id')).join());
   const some = await names();
   must(some.length > 2 && !await page.locator(C + '.cfa-ab.is-locked').count(), 'an ability the hero can\'t use is listed first', some);
+  /* what each is for, before a pointer rests on it (played 2026-12-30: a new player picked the second ability by its name alone) */
+  const small = (id) => one(page, pick(id) + ' small');
+  must(/Rupture$/.test(await small('rend')) && /Area$/.test(await small('red_harvest')), 'an ability\'s row does not say what it is for', [await small('rend'), await small('red_harvest')]);
   must(await held() === 'red_harvest,rend', 'the ticks are not on what the bar holds', await held());
   const all = Number((/\d+/.exec(await one(page, x('every')) || '') || [])[0]);
   await press(page, x('every'));
@@ -228,10 +232,10 @@ const list = scene('AC-3', () => L.kits(), async (page, s, must) => {
   must(await held() === 'red_harvest', 'the open slot\'s own action is ticked as held elsewhere', await held());
   await press(page, x('tab', '[data-tab="food"]'));
   const heads = await texts(page, C + '.cfa-head'), trout = await page.evaluate(() => [...document.querySelectorAll('.cfa-row[data-id="cooked_trout"] .cfa-n')].map((e) => e.textContent));
-  must(heads.length === 2 && /FOOD\s+HEALTH\s+PRICE\s+PER 100\s+CARRIED/i.test(heads[0]) && /DRINK\s+MANA/i.test(heads[1]), 'the columns of Food and Drink', heads);
+  must(heads.length === 2 && /FOOD\s+HEALTH\s+PRICE\s+PER 100\s+AVAILABLE/i.test(heads[0]) && /DRINK\s+MANA/i.test(heads[1]), 'the columns of Food and Drink', heads);
   must(trout.length === 4 && Number(trout[0]) > 0 && trout[3] === '140', 'a food\'s row', trout);
   await press(page, x('tab', '[data-tab="ammo"]'));
-  must(/DAMAGE\s+PRICE PER 100\s+CARRIED/i.test((await texts(page, C + '.cfa-head')).join()), 'the columns of Ammunition', await texts(page, C + '.cfa-head'));
+  must(/DAMAGE\s+PRICE PER 100\s+AVAILABLE/i.test((await texts(page, C + '.cfa-head')).join()), 'the columns of Ammunition', await texts(page, C + '.cfa-head'));
   must(!bars(s).length, 'a look through the lists sent a bar');
 });
 
@@ -245,7 +249,7 @@ const none = scene('AC-3', () => () => {}, async (page, s, must) => {
 const lobster = async (page) => { await press(page, x('tab', '[data-tab="food"]')); return page.evaluate(() => [...document.querySelectorAll('.cfa-row[data-id="cooked_lobster"] .cfa-n')].map((e) => e.textContent).pop() || null); };
 const inStore = (kit) => () => (e) => { kit()(e); delete e.inventory.cooked_lobster; e.bank = { cooked_lobster: 200 }; };
 const stored = scene('AC-3', inStore(L.kits), async (page, s, must) => { const n = await lobster(page); must(n === '200', 'food in Storage is not listed in town with its count', n); });
-const storedOut = scene('AC-3', inStore(L.kitsInHunt), async (page, s, must) => { const n = await lobster(page); must(n === null, 'food in Storage reads as carried in a hunt', n); });
+const storedOut = scene('AC-3', inStore(L.kitsInHunt), async (page, s, must) => { const n = await lobster(page); must(n === null, 'food in Storage the hunt never set out with reads as usable in it', n); });
 
 const firstFact = (page) => page.evaluate(() => document.querySelector('.cfa-facts').firstElementChild.innerText.replace(/\s+/g, ' ').trim());
 /* one of a pair (a player's report, 2026-12-25: "i just couldnt understand why my skill goes away when i added other one"): Butcher's Cut takes Gash's place */
@@ -493,7 +497,7 @@ const tips = scene('AC-12', () => withRunes(L.kitsInHunt()), async (page, s, mus
   await says(slot(1), /Red Harvest/); await says(x('slot', '.is-plus'), /Available Slot/); await says(C + '.is-held > .cfa-tick', /On Action Bar/i);
   await press(page, slot(0));
   await says(C + '[data-focus="earlier"]', /Use Earlier/); await says(C + '[data-focus="later"]', /Use Later/);
-  await says(x('rune'), /Rune.*Mana Cost.*Carried/s); await says(x('store'), /Shop Price/); await says(x('leave'), /Leave Hunt/);
+  await says(x('rune'), /Rune.*Mana Cost.*Available/s); await says(x('store'), /Shop Price/); await says(x('leave'), /Leave Hunt/);
   /* a heal used later than the hardest hit here allows, and a test that waits for monsters */
   await supply(page, 2);
   await page.fill(C + '[data-f="value"][data-i="0"]', '1'); await page.press(C + '[data-f="value"][data-i="0"]', 'Enter'); await settle(page);
@@ -531,6 +535,18 @@ const kept = scene('AC-20', () => L.kits(), async (page, s, must) => {
 
 /* the Save a lesson points at, as launcher-coach.js finds it */
 const RING = /inWin\('configure-action', '(\[data-x="save"\][^']*)'\)/.exec(readFileSync(new URL('../src/shell/launcher-coach.js', import.meta.url), 'utf8'))[1];
+/* played 2026-12-30: every + of the HUD opened the first side's slot */
+const sides = scene('AC-22', () => L.kitsInHunt(), async (page, s, must) => {
+  await page.keyboard.press('Escape'); await settle(page);
+  const groups = await page.evaluate(() => [...new Set([...document.querySelectorAll('.hi-bar .hb-slot.is-empty[data-slot]:not(.st-lock)')].map((e) => e.getAttribute('data-grp')))]);
+  must(groups.length === 2 && !groups.includes(null), 'the bar has no empty slot on each side', groups);
+  for (const g of groups) {
+    await page.click('.hi-bar .hb-slot.is-empty[data-slot][data-grp="' + g + '"]:not(.st-lock)'); await wait(page, () => !!document.querySelector('.cfa-slot.is-on')); await settle(page, 300);
+    const lit = await page.evaluate(() => document.querySelector('.cfa-slot.is-on').getAttribute('data-grp'));
+    must(lit === g, 'the empty slot of ' + g + ' opens another side', lit);
+    await page.keyboard.press('Escape'); await settle(page, 300);
+  }
+});
 const empty = scene('AC-13', () => L.kits(), async (page, s, must) => {
   const off = (n) => page.evaluate((q) => { const b = document.querySelector(q); return b.hidden || b.disabled || !b.getClientRects().length; }, foot(n));
   must(await off('cancel') && await off('clear') && !await page.locator(C + '.cfa-when:visible').count(), 'an empty slot can be emptied, discarded or given conditions');
@@ -620,7 +636,7 @@ const lessons = [...LOW, SIZES[0]].map((size) => scene('AC-15', () => withRunes(
 }, size));
 
 const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.argv.indexOf('--only') + 1].split(',') } : null;
-const RULES = [['AC-20', kept], ['AC-2', strip], ['AC-2', adds], ['AC-3', list], ['AC-3', none], ['AC-3', stored], ['AC-3', storedOut], ['AC-4', pointed], ['AC-5', conditions], ['AC-6', runes], ['AC-7', carries], ['AC-7', carriesNot], ['AC-8', moves], ['AC-17', later], ['AC-17', added], ['AC-17', gap], ['AC-17', again], ['AC-18', dropped], ['AC-19', swaps], ['AC-19', over], ['AC-9', hosted], ['AC-9', hostedLow], ['AC-10', refused], ['AC-12', tips], ['AC-12', wholeTip], ['AC-13', empty], ['AC-14', settles], ...lessons.map((f) => ['AC-15', f]), ['AC-16', stands]];
+const RULES = [['AC-20', kept], ['AC-2', strip], ['AC-2', adds], ['AC-3', list], ['AC-3', none], ['AC-3', stored], ['AC-3', storedOut], ['AC-4', pointed], ['AC-5', conditions], ['AC-6', runes], ['AC-7', carries], ['AC-7', carriesNot], ['AC-8', moves], ['AC-17', later], ['AC-17', added], ['AC-17', gap], ['AC-17', again], ['AC-18', dropped], ['AC-19', swaps], ['AC-19', over], ['AC-9', hosted], ['AC-9', hostedLow], ['AC-10', refused], ['AC-12', tips], ['AC-12', wholeTip], ['AC-13', empty], ['AC-22', sides], ['AC-14', settles], ...lessons.map((f) => ['AC-15', f]), ['AC-16', stands]];
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, null, async ({ fails, open, shot, runs }) => {
     if (runs('AC-1')) await looks(open, shot, fails);
@@ -647,11 +663,12 @@ const MUTANTS = [
   ['AC-2 the list jumps under the pointer', DIR + 'page.js', "v.seen = tabOf(a) + '|' + i + '|';", ''],
   ['AC-2 a pick the bar holds is put there twice', DIR + 'page.js', "const held = (editBar(cs) || []).findIndex((w) => w && keyOf(w.action) === keyOf(a))", 'const held = -1'],
   ['AC-2 a + opens the first group', DIR + 'strip.js', '(groups.find((g) => g.id === grp) || groups[0]).id', 'groups[0].id'],
+  ['AC-3 an ability is a name and a cost', DIR + 'list.js', 'familyOf(r.action.id) || kindOf(r.action.id)', 'familyOf(r.action.id)'],
   ['AC-3 Show All shows no more', DIR + 'list.js', 'rows: every || !some.length ? all :', 'rows: !some.length ? all :'],
   ['AC-3 a hero who can use none reads an empty list', DIR + 'list.js', 'rows: every || !some.length ? all :', 'rows: every ? all :'],
   ['AC-3 the open slot ticks its own action', DIR + 'page.js', 'q.wires.filter((w, i) => w && i !== s.open)', 'q.wires.filter((w) => w)'],
-  ['AC-3 food in Storage is hidden', DIR + 'page.js', 'bag: spendable(cs, carriedOf(cs), set),', 'bag: carriedOf(cs),'],
-  ['AC-3 a hunt counts Storage', DIR + 'page.js', 'bag: spendable(cs, carriedOf(cs), set),', "bag: carriedOf(cs).concat({ id: 'cooked_lobster', qty: 200 }),"],
+  ['AC-3 food in Storage is hidden', DIR + 'page.js', 'bag: usableOf(cs),', "bag: usableOf(cs).filter((r) => r.id !== 'cooked_lobster'),"],
+  ['AC-3 a hunt counts Storage', DIR + 'page.js', 'bag: usableOf(cs),', "bag: usableOf(cs).concat({ id: 'cooked_lobster', qty: 200 }),"],
   ['AC-4 the pointer changes nothing', DIR + 'page.js', "if (k && keyOf(v.hover) !== keyOf(k)) { v.hover = k; repaint(); }", ''],
   ['AC-4 the facts stay on the last row', DIR + 'page.js', 'if (v.hover && list.contains(ev.target) && !list.contains(to)) { v.hover = null; repaint(); }', ''],
   ['AC-4 under another tab the slot reads empty', DIR + 'page.js', 'const picked = listed || !d.action.id ? listed :', 'const picked = listed || true ? listed :'],

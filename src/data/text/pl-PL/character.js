@@ -258,4 +258,9 @@ export const CHARACTER = {
   c_to_boss: 'bossom',
   c_from_boss: 'od bossów',
   c_ammo: 'przy najwyżej {count} pozostałych strzałach',
+  about_damage: 'Obrażenia, jakie atak podstawowy bez trafienia krytycznego zadaje na łowiskach potworowi o tym samym Poziomie, bez uwzględnienia jego pancerza. Premie z Talentów i Cech nie są wliczone.',
+  about_halls: 'Obrażenia jednego ataku podstawowego przeciw wyzwanemu bossowi. Pancerz potwora je zmniejsza, a trafienie krytyczne zadaje o 50% więcej.',
+  about_elemental: 'Zmniejsza obrażenia od żywiołów otrzymywane na łowiskach w porównaniu z brakiem wyposażenia. Odporności liczą się osobno. Źródła: lekki pancerz, peleryny, buty, niektóre potrawy.',
+  about_physical: 'Zmniejsza obrażenia fizyczne otrzymywane na łowiskach w porównaniu z brakiem wyposażenia. Odporności liczą się osobno. Źródła: ciężki pancerz, peleryny, buty, niektóre potrawy.',
+  about_defense: 'Zwiększa szansę, że potwory chybią. Źródła: umiejętność Obrona, tarcze.',
 };

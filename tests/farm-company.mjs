@@ -40,6 +40,10 @@
 //              moves, the crop stays ripe; with a space in Storage each door lands it there once, says so and journals it; one space in the bag and
 //              it lands at the cap. A replant or a Tend whose seeds neither can take buys none, plants none, charges nothing and says so; with a
 //              space in Storage the seeds go there and straight into the ground
+//   FC-SEED    A SEED ANY HERO GETS, EVERY HERO CAN PLANT (3691-seeds-to-storage.sql; a player, 2026-12-30: "when I tried planting with another
+//              character, I couldn't access the seeds"). A seed bought at the Shop, given at the start or paid by the Farm quest is in Storage
+//              and in no bag, the other hero plants it at once, and a purchase says and journals where it went. Storage full: a seed it holds
+//              still lands there, a new one goes to the bag. Food bought beside it goes to the bag as before
 //   FC-GRANTS  anon reaches no farm verb, a client reaches no plan, view or lock
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 harness.
 //
@@ -559,6 +563,41 @@ const ARMS = {
     return p;
   },
 
+  async 'FC-SEED'(db, t) {
+    const p = [];
+    const bags = () => t.num("select count(*)::text from public.player_inventory where user_id = $1 and item_id like '%\\_seed'", [U]);
+    /* the purchase as the engine lands it: hr_apply, which no player's role may call, for this account */
+    const buy = async (items, slot = 0) => {
+      await db.query("select set_config('request.jwt.claim.sub', $1, true)", [U]);
+      const r = await t.one('select public.hr_apply($1, $2::int, (select version from public.player_state where user_id = $1 and slot = $2::int), $3::uuid, $4::text::jsonb)',
+        [U, slot, key(), JSON.stringify({ gold: 0, items, journal: { kind: 'shop', intent: 'shop_buy:seed.' + slot } })]);
+      await db.query("select set_config('request.jwt.claim.sub', '', true)");
+      return r;
+    };
+    const kit = await t.num("select sum(qty)::text from public.hr_start_kit_lines where kit = 'account' and item_id = $1", [SEED]);
+    if (!(kit > 0) || await t.sto(SEED) !== kit || await bags() !== 0) p.push('a new account has ' + await t.sto(SEED) + ' seeds in Storage and ' + await bags() + ' stacks in bags, the kit gives ' + kit);
+    /* the player's own case: hero 0 buys, hero 1 plants */
+    await t.stock(SEED, 0, 0);
+    await db.query('delete from public.account_farm_plots where user_id = $1', [U]);
+    const b = await buy({ [SEED]: 2, cooked_trout: 3 });
+    if (!b || b.ok !== true || js(b.stored) !== js({ [SEED]: 2 }) || await t.sto(SEED) !== 2 || await bags() !== 0 || await t.bag('cooked_trout') !== 3) p.push('a purchase of seeds and food answered ' + js(b) + ', Storage ' + await t.sto(SEED) + ', seed stacks in bags ' + await bags());
+    const said = await t.one("select count(*)::int from public.player_ledger where user_id = $1 and intent = 'shop_buy:seed.0' and item_id = $2 and qty = 2 and meta->>'to' = 'storage'", [U, SEED]);
+    if (said !== 1) p.push('the purchase left ' + said + ' journal rows for Storage');
+    const g = await t.plant(0, CROP, { slot: 1 });
+    if (!g || g.ok !== true || await t.sto(SEED) !== 1) p.push('the other hero planting it answered ' + js(g) + ', Storage ' + await t.sto(SEED));
+    /* the Farm quest's seeds */
+    await db.query("update public.hr_settings set value = '2020-01-01' where key = 'quests_from'");
+    await db.query("update public.hr_quests set level = 1 where quest_id = 'farm'");
+    const q = await t.as(U, "select public.hr_quest_claim(0, 'farm')", []), pays = await t.num("select sum(qty)::text from public.hr_quest_pays where quest_id = 'farm' and item_id = $1", [SEED]);
+    if (!q || q.error || !(pays > 0) || await t.sto(SEED) !== 1 + pays || await bags() !== 0) p.push('the Farm quest answered ' + js(q).slice(0, 120) + ', Storage ' + await t.sto(SEED) + ' (want ' + (1 + pays) + '), seed stacks in bags ' + await bags());
+    /* Storage full */
+    await db.query(`insert into public.account_bank (user_id, item_id, qty) select $1, i.item_id, 1 from public.hr_items i where i.item_id not like '%\\_seed'
+      and not exists (select 1 from public.account_bank x where x.user_id = $1 and x.item_id = i.item_id) order by i.item_id limit greatest(0, public.hr_storage_room_cap($1) - public.hr_storage_room_used($1))`, [U]);
+    const had = await t.sto(SEED), f = await buy({ [SEED]: 1, carrot_seed: 4 });
+    if (!f || f.ok !== true || await t.sto(SEED) !== had + 1 || await t.sto('carrot_seed') !== 0 || await t.bag('carrot_seed') !== 4) p.push('with Storage full a purchase answered ' + js(f) + ', carrot seeds in the bag ' + await t.bag('carrot_seed'));
+    return p;
+  },
+
   async 'FC-GRANTS'(db, t) {
     const p = [];
     const VERBS = ['hr_farm_harvest(integer,integer,uuid)', 'hr_farm_plant(integer,integer,text,uuid)', 'hr_farm_water(integer,integer,uuid)', 'hr_farm_upgrade_plot(integer,uuid,integer)'];
@@ -651,6 +690,11 @@ const MUTANTS = [
   ['FC-FUSE', H, 'the fuse is set under the honest most', 'c_day_trade_xp constant bigint := 1000000;', 'c_day_trade_xp constant bigint := 300000;'],
   ['FC-FUSE', H, 'the fuse is set out of reach', 'c_day_trade_xp constant bigint := 1000000;', 'c_day_trade_xp constant bigint := 9000000000;'],
   ['FC-FUSE', H, 'a refused harvest has already paid the crop', 'if v_day_xp + v_xp > c_day_trade_xp then', "insert into public.player_inventory as inv (user_id, slot, item_id, qty) values (v_uid, p_slot, v_crop.prod_item, 1) on conflict (user_id, slot, item_id) do update set qty = inv.qty + 1;\n  if v_day_xp + v_xp > c_day_trade_xp then"],
+  ['FC-SEED', SPLIT, 'A BOUGHT SEED STAYS WITH ITS BUYER', 'where t.value::bigint > 0 and public.hr_is_seed(t.key));', 'where false);'],
+  ['FC-SEED', SPLIT, 'food bought beside a seed goes to Storage too', 'where t.value::bigint > 0 and public.hr_is_seed(t.key));', 'where t.value::bigint > 0);'],
+  ['FC-SEED', SPLIT, 'a new seed goes past Storage\'s room', 'where not s.item = any (v_new[v_free + 1 : ]));', ');'],
+  ['FC-SEED', 'public.hr_create_character__as(integer,text)', 'the first seeds stay with the first hero', "where l.kit = 'account' and public.hr_is_seed(l.item_id)", 'where false'],
+  ['FC-SEED', 'public.hr_quest_claim(integer,text)', 'the quest\'s seeds stay with one hero', 'and not (public.hr_is_seed(v_g.item_id)', 'and not (false'],
   ['FC-GRANTS', null, 'anon may harvest', 'grant execute on function public.hr_farm_harvest(integer, integer, uuid) to anon', 'revoke execute on function public.hr_farm_harvest(integer, integer, uuid) from anon'],
   ['FC-GRANTS', null, 'a client may read any account\'s plan', 'grant execute on function public.hr_farm_tend_plan(uuid, integer, text, bigint) to authenticated', 'revoke execute on function public.hr_farm_tend_plan(uuid, integer, text, bigint) from authenticated'],
   ['FC-GRANTS', null, 'a client may write the company\'s trades', 'grant update on public.company_trade_xp to authenticated', 'revoke update on public.company_trade_xp from authenticated'],

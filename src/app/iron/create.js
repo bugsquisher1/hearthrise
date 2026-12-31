@@ -105,6 +105,7 @@ export function createScreen(win, stage, o) {
   /* the colors this weapon's outfit wears, each part by its name */
   function paintColors() {
     const id = outfitFor(set), row = OUTFIT_ROWS[id], colors = swatchColors(id, startColors(id, picks));
+    q('.id-colors').previousElementSibling.toggleAttribute('hidden', !row.regions.length);   // a look with one coloring had the heading over nothing (2026-12-30)
     q('.id-colors').innerHTML = row.regions.map((g) => {
       const part = row.parts[g];
       let h = '<span>' + esc(part) + '</span><div role="radiogroup" aria-label="' + esc(t('entry.color_of', { part })) + '">';
@@ -212,7 +213,7 @@ export function createScreen(win, stage, o) {
     all[to].focus();
   });
   input.addEventListener('input', () => { name = input.value; says(''); ready(); pose(); });
-  /* a short window stands the nine weapons in one row without names (iron-door.css): the card says which is which */
+  /* a short window stands the ten weapons in one row without names (iron-door.css): the card says which is which */
   for (const b of body.querySelectorAll('[data-id-set]')) { const s = b.getAttribute('data-id-set'); stage.tip(b, () => IK.tip({ icon: itemIcon(STARTER_SETS[s][0]), name: t('early.way_' + s), sub: t('early.rc_' + (ROLE[s] || FIGHTERS[fighterOf(s)].role)) }, '<p class="id-says">' + esc(DOES(s)) + '</p>'), q('.id-weapons')); }
   paintWay();
   paintColors();

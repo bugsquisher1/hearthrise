@@ -49,6 +49,8 @@ const HOME = 'src/styles/shell.css';
 
 /* The presses that are not buttons in the audit's sense, each the one look of its kind. A class here is a decision. */
 export const CONTROLS = Object.freeze({
+  // Your First Rare (your-first-rare.js): a hero it could go to; Use When's two ways of a hit that can wait for a wind-up (action-iron/when.js): the picked plate
+  'yr-to': 'choice', 'cfa-way': 'choice',
   // the title band (window-head.js): the window's key, close, Back and ? are the frame's own steel squares
   'hs-close': 'head', 'hs-back': 'head', 'hs-help': 'head',
   // the new Chat (chat-iron.js, iron-chat.css): the bare marks in its head; the room its field speaks to is the picked choice, a setting a row with its switch
@@ -79,7 +81,7 @@ export const CONTROLS = Object.freeze({
   // the new Settings (settings-iron/*, iron-settings.css): its pages, a row's switch, a key's cap, and a panel on the HUD's plan or in its list
   'si-cat': 'tab', 'si-tog': 'choice', 'si-key': 'choice', 'si-panel': 'choice',
   // the new Storage (storage-iron/*, iron-storage.css): a drawn chest is the picked choice; the quill on a chest's lid opens its name
-  'stg-chest': 'choice', 'stg-quill': 'head', 'ic-quill': 'head',
+  'stg-chest': 'choice', 'stg-quill': 'head', 'stg-u-x': 'head', 'ic-quill': 'head',
   // the new Farm, House and Havora (town-iron/*, iron-town.css): a plot, a room and a room's door are the scene's own marks; a powder is the picked choice; the pennants are Havora's tabs
   'ti-bed': 'choice', 'ti-room': 'choice', 'ti-door': 'choice', 'ti-pow': 'choice', 'ti-flag': 'tab', 'ti-trophy': 'row',
   // the Great Hearth's Forge (hearth-forge.js, forge.css): the mold and the item that go in are picked choices
@@ -121,6 +123,8 @@ export const CONTROLS = Object.freeze({
   'cfa-ab': 'row', 'cfa-row': 'row',
   // the new Hunts window: a hero's card under the map, a supply in Preparation's table (2026-12-24)
   'hi-seat': 'row', 'hi-tower': 'row', 'hp-cell': 'row',
+  // the bare mark on a hero's portrait: a new ability or Talent Points to spend (hero-todo.js, 2026-12-30)
+  'hp-todo': 'head',
   // the Hunt Report's own facts that lead somewhere (report-back.js, 2026-12-29): a value pressed to open its window
   'rb-go': 'row',
   /* the Depth Guide of the new interface (depth-guide.js): its book's tabs */

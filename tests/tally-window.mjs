@@ -321,8 +321,8 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
   const idle = (page) => wait(page, () => !document.querySelector('[data-hs-win="tally"] .hw-tally.is-pending'), null, 4000);
   const off = (page, sel) => page.evaluate((q) => { const e = document.querySelector(q); return !e || e.disabled; }, sel);
   try {
-    { // TW-1, TW-2, TW-3, TW-6
-      const { ctx, page, errors, s, up } = await open(clone(TOWN));
+    { // TW-1, TW-2, TW-3, TW-6: a Level 17 hero, so the Glade's row (Level 16) is the nearest and stands over Wickstead's
+      const { ctx, page, errors, s, up } = await open(Object.assign(clone(TOWN), { level: { xp: charXpForLevel(17), level: 17, into: 0, need: 100 } }));
       const opened = up && await show(page);
       if (!opened) fails.push('TW-1 her window did not open from Q');
       else {

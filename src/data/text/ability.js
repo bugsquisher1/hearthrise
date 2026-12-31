@@ -136,6 +136,7 @@ export const ABILITY_TEXT = Object.freeze({
   wind_up: 'Wind-Up',
   boss_limit: 'Boss Interrupt Limit',
   boss_times: '{n} in a Row',
+  kind_area: 'Area',
   area_damage: 'Area Damage',
   delays: 'Delays Next Attack',
   alone: 'Damage While Alone',

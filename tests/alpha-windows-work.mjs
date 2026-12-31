@@ -501,6 +501,8 @@ async function jobWordRules(base) {
   const me = peer(0, 'Tess', 1), held = JW.holderOf([me, peer(1, 'Wren', 3), peer(2, 'Bryn', 312)], me, short);
   if (!held || held.slot !== 2 || held.qty !== 312 || held.item !== 'copper_ore') fails.push('AW-J2c the holder of 312 Copper Ore reads ' + JSON.stringify(held));
   want('AW-J2c a short row a hero can fill', WJ.quoteParts(short, '', held).join('|'), 'Needs 2 Copper Ore, have 1. Bryn: 312');
+  { const few = { ...short, lack: 8 }, split = JW.holderOf([me, peer(1, 'Wren', 4), peer(2, 'Bryn', 5)], me, few);
+    if (!split || split.name !== 'Bryn' || JW.holderOf([me, peer(1, 'Wren', 2), peer(2, 'Bryn', 5)], me, few)) fails.push('AW-J2c what two heroes hold together is not offered: ' + JSON.stringify(split)); }
   if (JW.holderOf([me, peer(1, 'Wren', 0)], me, short) || JW.holderOf([peer(0, 'Tess', 99)].slice(0, 0), me, short)) fails.push('AW-J2c a hero with none is named');
   const away = peer(3, 'Dorn', 500, { session_id: '5d1c0f2e-0000-4000-8000-000000000001', hunt_id: 'mill_cellar', ended: false });
   if (JW.holderOf([me, away], me, short)) fails.push('AW-J2c a hero out hunting is asked to hand it over');
@@ -1209,7 +1211,7 @@ async function checks(overrides, shots, opts) {
       if (up) {
         /* the first card is the first hunt, one press away, with nothing to read before it (Tyler 2026-12-26: the four fight the rats after one screen) */
         const ptr = await page.evaluate(() => { const p = document.querySelector('.hs-pointer'); return p ? p.textContent.replace(/\s+/g, ' ') : null; });
-        if (!ptr || !/^The First Hunt .*Mill Cellar.*Start Hunt$/.test(ptr)) fails.push('AW-17 a fresh character sees no way into its first hunt: ' + JSON.stringify(ptr));
+        if (!ptr || !/^The First Hunt .*Tamsin's mill.*Start Hunt$/.test(ptr)) fails.push('AW-17 a fresh character sees no way into its first hunt: ' + JSON.stringify(ptr));
         if (shots) await shot(page, 'alpha-922x423-first-minute');
         /* AW-17b ONE PRESS (Tyler 2026-12-25: a player with no idea what this game is): the card itself starts the first hunt, so nothing else is
            ringed (until then a gold ring stood on the Hunts icon, then on the Mill Cellar's line). A player who opens Hunts anyway has the card at

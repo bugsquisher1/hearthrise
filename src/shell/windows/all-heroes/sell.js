@@ -8,6 +8,8 @@ import { gold } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { bagCapOf, bagOf, rulesOf, shopOf } from '../../../session/item-sections.js';
 import { sellPiece, sellPieces, storePieces } from '../../../session/piece-intents.js';
+import { salvageRares, salvages, yieldOf, MOST } from '../../../session/salvage.js';
+import { busyWords, gotWords } from '../../salvage-words.js';
 import { moveStorageMany } from '../../../session/storage-intents.js';
 import { piecesOf } from '../../../session/piece-sections.js';
 import { sellPlan, storeSpent } from '../../bag-model.js';
@@ -172,4 +174,23 @@ export function sellAll(ctx, sc, xs, repaint) {
     readSales(ctx, sc, repaint);
     return { ok: true };
   }, t('bag.selling'), () => t('allheroes.sold', { gold: gold(paid) }), ctx.character);
+}
+
+/** The unlocked Rares of `xs` that salvage, as many as one press takes; none while anything else is picked with them. */
+export const salvageList = (ctx, xs) => (xs.length && xs.every((x) => x.piece && x.kind === 'p' && salvages(ctx.character, x.piece)) ? xs.filter((x) => !x.locked).slice(0, MOST) : []);
+/** Why none of them can be salvaged now, or '': locked, or in Storage with no hero in town to take it out. */
+export const salvageOff = (ctx, xs) => (xs.every((x) => x.locked) ? t('details.why_locked') : xs.some((x) => x.piece.stored) && outHunting(rareSeller(ctx, xs)) ? t('details.why_town') : '');
+
+/** Salvage them for their parts: those in Storage come out first, in one ask, then all of them go in one. */
+export function salvageAll(ctx, sc, xs, repaint) {
+  const list = salvageList(ctx, xs), cs = list.length ? rareSeller(ctx, list) : null, pieces = list.map((x) => x.piece), stored = pieces.filter((p) => p.stored);
+  if (sc.pending || !cs || salvageOff(ctx, list)) return;
+  const got = yieldOf(cs, pieces);
+  sc.view = null; sc.undo = null;
+  runIntent(sc, repaint, async () => {
+    if (stored.length) { const out = await storePieces(ctx.account, cs, stored, false); if (!out.ok) return out; }
+    const r = await salvageRares(ctx.account, cs, pieces);
+    if (r.ok) sc.sel.clear();
+    return r;
+  }, busyWords(), () => gotWords(got, cs), cs);
 }

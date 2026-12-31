@@ -260,6 +260,7 @@ export const AWAY = {
   regear_soon: 'Powrót do domu. Nie zamykaj tej strony.',
   regear_going: 'Powrót na polowanie…',
   regear_dress: 'Zakładam sprzęt i wracam na polowanie. Nie zamykaj tej strony.',
+  needs_talents: '{name} ma do wydania {count} [punkt talentu|punkty talentów|punktów talentów].',
   needs_recruits: '{name} na Poziomie {level} może przyjąć do drużyny {count} [rekruta|rekrutów|rekrutów].',
   needs_recruits_go: 'Zrekrutuj',
   carry_press_some: 'Dalej ({n} z {free})',

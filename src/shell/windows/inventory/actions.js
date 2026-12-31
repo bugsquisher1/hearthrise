@@ -40,11 +40,11 @@ import { kindOf, equipSlotFor, equipOps, handsDropped, markSeen, namedFuelOf, sa
 import { cacheGroundOf } from '../../../data/ground-caches.js';
 import { assignToBar, barKind, barIndexOf, tidyBarAfterSwap } from '../../bar-assign.js';
 import { runIntent, refusalText } from '../../intent-words.js';
-import { t } from '../../../render/player-text.js';
+import '../../../data/text/late/salvage.js'; import { t } from '../../../render/player-text.js';
 import { tw, ironOn, equipWords } from './iron-words.js';
 import { barAbilities } from '../../../session/hunt-sections.js';
 import { pressSelect, toggleSelect, rangeTo, selectKey, clearSelection, selectedIds, settleSelection, selectOutgrown } from './selection.js';
-import { allLocked, lockPicked, orderOf, pickCount, pickedRares, planStands, putAway, putWords, rarePlan, sellPicked } from './rare-picks.js';
+import { allLocked, lockPicked, orderOf, pickCount, pickedRares, planStands, putAway, putWords, rarePlan, salvagePlan, sellPicked } from './rare-picks.js';
 import { gold } from '../../../render/format.js';
 import { giveItem } from '../../../session/storage-intents.js';
 import { REFUSAL_WORDS } from '../../../data/refusal-words.js';
@@ -271,11 +271,11 @@ function doSell(st, repaint) {
   const c = st.sc.confirm;
   if (!c || c.empty) return;
   if (saleMoved(c.plan, st.items, st.shop ? st.shop.bids : null, st.shop ? st.shop.store : null) || !planStands(st, c.rares)) { st.sc.confirm = null; repaint(); return; }
-  const lines = c.plan.lines, rares = c.rares ? c.rares.list : [];
+  const lines = c.plan.lines, rares = c.rares ? c.rares.list : [], salv = !!(c.rares && c.rares.salvage);
   st.sc.confirm = null;
-  send(st, repaint, () => sellPicked(st, lines, rares), t('bag.selling'), (r) => {
+  send(st, repaint, () => sellPicked(st, lines, rares, salv), t(salv ? 'salvage.busy' : 'bag.selling'), (r) => {
     if (r.stopped) return t('bag.piece_sold', { gold: gold(r.paid) }) + '. ' + refusalText(r.stopped, st.cs);   // what is left stays picked
-    clearSelection(st.sc);   // the action is done with it
+    clearSelection(st.sc); if (r.said) return r.said;   // the action is done with it
     return r && Number.isSafeInteger(r.paid) ? (ironOn() ? t('bag.piece_sold', { gold: gold(r.paid) }) : t('satchel.the_shop_paid', { paid: gold(r.paid) })) : t('satchel.sold');
   });
 }
@@ -478,7 +478,7 @@ function onDoll(ctx, st, action, ev, el, repaint) {
   /* the Rares strip under the bag: a piece opens its slot's line, where its Equip and Sell are (doll.js patchPieceFits) */
   if (action === 'piece-open') {
     const s = pieceSlotOf(freePiece(st, el.getAttribute('data-piece')));
-    if (s) { sc.slot = s; sc.sellPiece = null; sc.givePiece = null; sc.breakPiece = null; sc.msg = ''; sc.msgAt = null; el.closest('details')?.removeAttribute('open'); repaint(); }
+    if (s) { sc.slot = s; sc.sellPiece = null; sc.givePiece = null; sc.salvPiece = null; sc.msg = ''; sc.msgAt = null; el.closest('details')?.removeAttribute('open'); repaint(); }
     return true;
   }
   return false;
@@ -557,10 +557,10 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'sell-sel': askSell(st, selectedIds(sc, st.items), tw('controls.sell_selected'), repaint, rarePlan(st)); return true;
     case 'deposit-sel': doDeposit(st, repaint); return true;
     case 'deposit-one': if (cur) doDeposit(st, repaint, cur); return true;   // the new interface's picked-stack Deposit (?ui=iron, index.js)
-    case 'lock-sel': doLockMany(st, repaint); return true;
-    case 'clear-sel': clearSelection(sc); repaint(); return true;
+    case 'lock-sel': doLockMany(st, repaint); return true; case 'clear-sel': clearSelection(sc); repaint(); return true;
     case 'dispatch': doDispatch(ctx, st, repaint); return true;
     case 'plan-copy': case 'plan-copy-yes': case 'plan-copy-no': return actPlanCopy(ctx, st, action, el, repaint);
+    case 'salvage-sel': { const list = salvagePlan(st); if (list.length) askSell(st, [], t('salvage.salvage_picked'), repaint, { list, salvage: true }); return true; }
     case 'sell-cat': askSell(st, sellCatIds(st), t('controls.sell_all'), repaint); return true;
     case 'select-outgrown': selectOutgrown(sc, st.outgrown, st.rules ? st.rules.locked : null); sc.confirm = null; repaint(); return true;
     case 'confirm-yes': doSell(st, repaint); return true;

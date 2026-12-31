@@ -25,7 +25,7 @@ import { keepLastWords } from '../render/format.js';
 import { lootSale, upgradeNeeds } from './bag-model.js';
 import { homeOf, chestsOf } from '../session/home-sections.js';
 import { upgradeOf } from './widgets/upgrade-line.js';
-import { revealInWindow } from './widgets/bits.js';
+import { revealInWindow, underFloor } from './widgets/bits.js';
 import { draftOf, serverBar } from './bar-draft.js';
 import { trackOnce } from '../net/observability.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
@@ -42,6 +42,7 @@ import { inMiddle, offBtn, pagedCard, stepFoot, turnPage } from './coach-pages.j
 import { phoneCard } from './phone-steps.js';
 import { startTutorial } from './coach-start.js';
 import { actQuest, lessonsPut, questCoach, questFootHtml } from './quest-door.js';
+import { marked, plain } from '../render/coach-marks.js';
 import { replayCard, replayPress } from './coach-replay.js';
 import { noteLesson, tripLesson } from './coach-trips.js';
 import { restsNow, readMs, firstHourOf, firstTownOf, pastRested, visitOf, quietKey, quietOn, pacedBehind } from './coach-rest.js';
@@ -306,7 +307,7 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
   const open = !!also && ALSO_OPEN.get(cs) === card.id;
   return head + '<button type="button" class="hs-coach-min" data-hs-act="coach-min" aria-expanded="true" aria-label="'
     /* the switch off keeps the open card's cross (play-through 2026-12-22); ?ui=iron hides it (iron play-test P2-7: Got It and the dash, iron.css) */
-    + esc(t('coach.minimize_card', { title: card.title })) + '" title="' + esc(t('coach.minimize')) + '"></button>' + close + '<b class="hs-coach-title">' + esc(keepLastWords(card.title)) + '</b> <span class="hs-coach-text"' + (line ? ' title="' + esc(card.text) + '"' : '') + '>' + esc(card.text) + '</span>'
+    + esc(t('coach.minimize_card', { title: card.title })) + '" title="' + esc(t('coach.minimize')) + '"></button>' + close + '<b class="hs-coach-title">' + esc(keepLastWords(card.title)) + '</b> <span class="hs-coach-text"' + (line ? ' title="' + esc(plain(card.text)) + '"' : '') + '>' + marked(card.text) + '</span>'
     + (line ? ' <button type="button" class="hs-coach-more" data-hs-act="coach-more" aria-expanded="false" hidden>' + esc(t('coach.more')) + '</button>' : '')
     + (also ? ' <button type="button" class="hs-coach-more" data-hs-act="coach-more" aria-expanded="' + open + '">' + esc(t(open ? 'coach.less' : 'coach.more')) + '</button><span class="hs-coach-also"' + (open ? '' : ' hidden') + '>'
       + also.map((g) => '<span class="hs-coach-goal">' + esc(g) + '</span>').join('') + '</span>' : '')
@@ -382,10 +383,9 @@ function sameCardWords(have, html) {
   if (tab && tabNow && tab.data !== tabNow.data) tab.data = tabNow.data;
   const named = have.querySelectorAll('[aria-label]'), namedNow = p.querySelectorAll('[aria-label]');
   if (named.length === namedNow.length) namedNow.forEach((n, i) => { const v = n.getAttribute('aria-label'); if (named[i].getAttribute('aria-label') !== v) named[i].setAttribute('aria-label', v); });
-  const was = have.querySelector(':scope > .hs-coach-text');
-  if (!was) return;   // folded to its title: no words to follow
+  const was = have.querySelector(':scope > .hs-coach-text'); if (!was) return;   // folded to its title: no words to follow
   const now = p.querySelector(':scope > .hs-coach-text');
-  if (now && was.textContent !== now.textContent) was.textContent = now.textContent;
+  if (now && was.textContent !== now.textContent) was.innerHTML = now.innerHTML;
   /* the goals behind More follow the same numbers, open or shut */
   const said = have.querySelectorAll(':scope > .hs-coach-also > .hs-coach-goal'), goals = tpl.content.querySelectorAll('.hs-pointer > .hs-coach-also > .hs-coach-goal');
   if (said.length === goals.length) goals.forEach((g, i) => { if (said[i].textContent !== g.textContent) said[i].textContent = g.textContent; });
@@ -505,7 +505,7 @@ export function ringPlan(card, at) {
       if (g.boss) return ['.bf-go:not([disabled])', '.hw-call-press:not([disabled])', '.hw-hd-tab[data-tab="boss"][aria-selected="false"]'].map((q) => page + q).concat(line);
       if (g.any) return [inWin('hunts', '.hw-hunt-enter:not([disabled])')].concat(line);
       /* Enter while the ground is the picked one and on screen; else its line (a phone shows the list first); on a phone showing ANOTHER ground's page, the way back */
-      return [page + '.hw-hunt-enter:not([disabled])'].concat(line);
+      return [page + '.hw-hunt-enter:not([disabled])', page + '.hw-enter-holds > div:not([hidden]) [data-hs-act="stop-jobs"]:not([disabled])'].concat(line);   // a hero at work: its Stop (played 2026-12-30: the ring stayed on the picked ground)
     }
     case 'hunt_topbar': return ['[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]:not([disabled])'];
     case 'action_bar': {
@@ -593,8 +593,8 @@ export function ringCoach(ctx, card, roots) {
 }
 
 /* A CARD THAT REPORTS IS READ FROM ITS TOP (QA pass 11 B: "Next: Equip upgrades" rang the end card's Equip row, and the card opened 258 px down:
-   its ground, Level, XP, gold and why it ended off the top). On these the ring lands where its control stands; only a press on the coach scrolls to it. */
+   its ground, Level, XP, gold and why it ended off the top). On these the ring lands where its control stands; only a press on the coach scrolls to it. A press just under the edge comes up all the same: at 1280x593 the first report said Press Equip All, and it lay behind the foot (played 2026-12-30). */
 const LANDED = new WeakMap(), SETTLES_MS = 1500;   // a ringed control -> until when it is kept in view, and how far its window stood scrolled
 const scrollOf = (el) => { let px = 0; for (let p = el.parentElement; p && !p.hasAttribute('data-hs-win'); p = p.parentElement) px += p.scrollTop; return px; };
 const REPORTS = Object.freeze(['hunt-summary', 'away', 'death']);
-const onReport = (el) => { const w = el.closest('[data-hs-win]'); return !!w && REPORTS.includes(w.getAttribute('data-hs-win')); };
+const onReport = (el) => REPORTS.includes(el.closest('[data-hs-win]')?.getAttribute('data-hs-win')) && underFloor(el) > 72;

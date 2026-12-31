@@ -98,16 +98,17 @@
 :root[data-ui="iron"] .hi-bar :is(.hi-why.is-mana, .hi-st-mana > b) { color: var(--k-mp-0); }
 :root[data-ui="iron"] .hi-bar .hi-st-off > b { color: var(--k-count); }
 
-/* the item at two screen pixels to one of its own, set in the middle by its drawn part (iron-supplies.js centreArt), on a lit ground; its number hangs
+/* the whole item, set in the middle by its drawn part (iron-supplies.js centreArt), on a lit ground (at two to one the socket cut its edges off, Tyler 2026-12-30); its number hangs
    under the socket, off the art, and a supply the shop sells during the hunt says Shop over it */
 :root[data-ui="iron"] .hi-sup > .hi-sup-ico { position: absolute; inset: 2px; overflow: hidden; }
 :root[data-ui="iron"] .hi-sup:not(.is-empty) > .hi-sup-ico { background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--k-label) 46%, var(--k-body)) 0 22%, color-mix(in srgb, var(--k-label) 24%, var(--k-body)) 58%, var(--k-body)); }
-:root[data-ui="iron"] .hi-sup > .hi-sup-ico > * { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; translate: calc(var(--hi-ax, 0) * 1px) calc(var(--hi-ay, 0) * 1px); image-rendering: pixelated; }
+:root[data-ui="iron"] .hi-sup > .hi-sup-ico > * { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; translate: calc(var(--hi-ax, 0) * .75px) calc(var(--hi-ay, 0) * .75px); image-rendering: pixelated; }
 :root[data-ui="iron"] .hi-bar .hi-sup > .hi-qty { right: auto; left: 50%; bottom: -15px; z-index: 3; min-width: 26px; padding: 0 4px; transform: translateX(-50%); text-align: center; white-space: nowrap; line-height: 1.17; -webkit-text-stroke: 0; background: var(--k-tip-head); box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-bronze-dd); }
 :root[data-ui="iron"] .hi-sup > .hi-qty:empty { display: none; }
 :root[data-ui="iron"] .hi-sup > .hi-shop { display: none; position: absolute; left: 0; right: 0; top: 0; z-index: 2; pointer-events: none; text-align: center; font: 800 var(--t-micro)/1.17 var(--f-ui); color: var(--k-btn-hover); background: color-mix(in srgb, var(--k-bronze-dd) 88%, var(--k-void)); box-shadow: 0 1px 0 var(--k-void); }
 :root[data-ui="iron"] .hi-sup.is-shop > .hi-shop { display: block; }
-:root[data-ui="iron"] .hi-sup.is-shop > .hi-sup-ico { top: 14px; }
+:root[data-ui="iron"]:not([data-later~="tools"]) .hi-sup.is-shop > .hi-sup-ico { top: 14px; }
+:root[data-ui="iron"]:not([data-later~="tools"]) .hi-sup.is-shop > .hi-sup-ico > * { width: 32px; height: 32px; margin: -16px 0 0 -16px; translate: calc(var(--hi-ax, 0) * .5px) calc(var(--hi-ay, 0) * .5px); }
 :root[data-ui="iron"] .hi-sup:not(.is-empty) { background-image: url('../../assets/ui/iron/hud/act.png'); }
 :root[data-ui="iron"] .hi-sup.is-empty > .hi-lamp { display: none; }
 :root[data-ui="iron"] .hi-sup.is-empty > .hi-sup-ico { background: center / 32px 32px no-repeat; }
@@ -342,6 +343,15 @@
 :root[data-ui="iron"] .hp-m .hp-portrait:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); }
 :root[data-ui="iron"] .hp-portrait > canvas { width: 40px; height: 40px; border-radius: 0; clip-path: inset(4px); image-rendering: pixelated; }
 :root[data-ui="iron"] .hp-m .hp-lv { position: absolute; right: -4px; bottom: -3px; margin: 0; padding: 0 3px; font: 700 var(--t-micro)/1 var(--f-ui); line-height: 15px; color: var(--k-value); background: var(--k-void); }
+/* what this hero has to do now (hero-todo.js): the Action Bar's own plus for an ability, the Talents icon for points */
+:root[data-ui="iron"] .hp-todo { position: absolute; left: 1px; top: 30px; width: 22px; height: 22px; padding: 0; border: 0; background: url('../../assets/ui/iron/hud/plus.png') center / 22px 22px no-repeat var(--k-void); image-rendering: pixelated; cursor: pointer; }
+:root[data-ui="iron"] .is-expanded .hp-todo { left: 15px; top: 53px; }   /* the whole card has room under the portrait; the short one, its corner */
+:root[data-ui="iron"] .char-tab-row:has(> .hp-todo) { position: relative; }
+:root[data-ui="iron"] .char-tab-row > .hp-todo { left: 0; top: 22px; }
+:root[data-ui="iron"] .hp-todo[hidden] { display: none; }
+:root[data-ui="iron"] .hp-todo:not([data-todo="ability"]) { background-image: url('../../assets/ui/iron/hud/nav-talents.png'); background-size: 20px 20px; box-shadow: inset 0 0 0 1px var(--k-bronze); }
+:root[data-ui="iron"] .hp-todo:hover { filter: brightness(1.3); }
+:root[data-ui="iron"] .hp-todo:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); }
 :root[data-ui="iron"] .hp-m .hp-main { display: grid; gap: 3px; min-width: 0; }
 :root[data-ui="iron"] .hp-m .hp-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-width: 0; height: calc(var(--t-small) * 1.1 + 2px); overflow: hidden; padding: 0; line-height: 1.1; }
 :root[data-ui="iron"] .hp-m .hp-name { min-width: 0; max-width: calc(100% - 20px); font: 700 var(--t-small)/1.1 var(--f-label); letter-spacing: .06em; color: var(--k-title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -405,6 +415,7 @@
 :root[data-ui="iron"] .hp-set-go:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); }
 :root[data-ui="iron"] .hs-widget:has(.hp-manage.is-open) { z-index: 9; opacity: 1; }
 :root[data-ui="iron"] .hp-manage { display: none; }
+:root[data-ui="iron"] .hs-shell:has(.hp-manage.is-open) .hs-win[data-hs-win="death"] { visibility: hidden; }   /* the settings asked for stand in front; the death card is back once they close (reviewed 2026-12-30) */
 :root[data-ui="iron"] .hp-manage.is-open { position: absolute; left: calc(100% + 8px); top: 0; display: flex; flex-direction: column; box-sizing: border-box; width: 300px; padding: 8px 10px 10px; }
 :root[data-ui="iron"] .hp-manage.is-open.is-left { left: auto; right: calc(100% + 8px); }
 :root[data-ui="iron"] .hp-set-title { margin: 0 0 6px; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-title); }
@@ -498,6 +509,7 @@
 :root[data-ui="iron"] .hi-target.is-boss:not([hidden]) { width: 320px; }
 /* its Bleed hangs under the frame, so nothing in it moves as the stacks come and go (iron-bleed.js); the same drop as the World's mark */
 :root[data-ui="iron"] .hi-target { position: relative; }
+:root[data-ui="iron"]:has([data-hs-act="leave"][data-coach-ring]) .hi-target { visibility: hidden; }   /* the way home of the tutorial points at Leave Hunt from where it stands: half a frame looked cut off */
 :root[data-ui="iron"] .hi-bleed { position: absolute; left: 54px; top: calc(100% + 2px); display: flex; align-items: center; gap: 5px; margin: 0; padding: 2px 8px 2px 6px; background: var(--k-tip-head); box-shadow: 0 0 0 1px var(--k-bronze-dd); font: 700 var(--t-micro)/1.3 var(--f-ui); color: var(--k-value); white-space: nowrap; cursor: help; }
 :root[data-ui="iron"] .hi-bleed[hidden] { display: none; }
 :root[data-ui="iron"] .hi-bleed > i { flex: none; width: 10px; height: 14px; background: url('../../assets/ui/iron/hud/bleed.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
@@ -869,8 +881,8 @@
 :root[data-ui="iron"] .si-stats { position: fixed; z-index: 5; left: 288px; top: 66px; display: flex; gap: 10px; pointer-events: none; font: 700 var(--t-micro)/1 var(--f-ui); line-height: 16px; font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); text-shadow: 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 1px 0 0 var(--k-void), -1px 0 0 var(--k-void); }
 
 /* A NEW ACCOUNT'S SCREEN GROWS WITH FIRST STEPS (src/shell/first-screen.js data-later; reviewed 2026-12-28: 47 buttons on the first town screen). A bar's
-   part keeps its room, so nothing moves as it comes in. What a card rings is always shown. */
-:root[data-ui="iron"][data-later~="dock"] :is(.hi-dock-s, [data-hs-group-box="social"], .hi-dock-c:has([data-hs-open="wiki"])):not(:has([data-coach-ring])),
+   part keeps its room, so nothing moves as it comes in. What a card rings is always shown, and Hunts from the start: the first hunt is picked there. */
+:root[data-ui="iron"][data-later~="dock"] :is(.hi-dock-s > :not(:has([data-hs-open="hunts"])), [data-hs-group-box="social"], .hi-dock-c:has([data-hs-open="wiki"])):not(:has([data-coach-ring])),
 :root[data-ui="iron"][data-later~="tools"] :is(.hb-stam-buy, .hs-widget.is-online, .hs-widget.is-events, .hi-shop, .it-go, #panel-world .world-zoom),
 :root[data-ui="iron"][data-later~="tools"] .hi-bar .hi-town:not(:has([data-coach-ring])),
 :root[data-ui="iron"][data-later~="more"] :is(.hi-analyzer :is(.ha-tabs, .hi-an-next), .hp-set-go),

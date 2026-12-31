@@ -467,13 +467,13 @@ export function readyHelp(cs) {
   return i >= 0;
 }
 
-function readySlot(cs, i, kind) {
-  openSlot(cs, i, kind);
+function readySlot(cs, i, kind, grp) {
+  openSlot(cs, i, kind, grp);
   resetConfigureView(cs);
 }
 
-function openOn(ctx, i, kind) {
-  readySlot(ctx.character, i, kind);
+function openOn(ctx, i, kind, grp) {
+  readySlot(ctx.character, i, kind, grp);
   ctx.show('configure-action');
   ctx.refresh('configure-action');
 }

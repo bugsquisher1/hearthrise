@@ -90,6 +90,9 @@ function hidesWords(sheet, slot, ring, c) {
   return false;
 }
 
+/** Does a card `w` wide standing at `x` lie whole in a window `width` wide? Pure. */
+export const fitsAcross = (x, w, width, gap) => x >= gap && x + w <= width;
+
 /** Stand the coach's card in a window's own `slot` (shell.js .hs-win-coach) beside `ring`, a control of that window; with none on screen it keeps its band under the title.
     A control in a panel over the window (`.itl-pop`) gets it beside the panel; Start Hunt gets it over the ways to fight, never on them (`.hw-hd-foot`). */
 export function standInWindow(slot, ring, gap = 8) {
@@ -103,7 +106,8 @@ export function standInWindow(slot, ring, gap = 8) {
   const at = besideSpot(f ? { ...r, top: f.top, height: r.top + r.height - f.top } : r, panel && rel(panel), card.offsetHeight, sheet.clientWidth, sheet.clientHeight, gap);
   /* Talents: over its own checkbox the card lay on the first Talent Tree and its + (week audit 111), so it stands out over the frame's edge */
   if (ring.closest('.itl-foot') && at.side === 'bottom') { at.tip += at.x + 6; at.x = -6; }
-  if (isQuest(card) && hidesWords(sheet, slot, ring, { left: from.left + sheet.clientLeft + at.x, top: from.top + sheet.clientTop + at.y, right: from.left + sheet.clientLeft + at.x + card.offsetWidth, bottom: from.top + sheet.clientTop + at.y + card.offsetHeight })) { slot.dataset.band = card.dataset.coach; slot.classList.remove('is-near'); return; }
+  /* a panel as wide as its window leaves no room beside it: the card keeps its band, never half off the screen (played at 1366x768, 2026-12-30: Choose a Talent Tree) */
+  if ((panel && !fitsAcross(at.x, card.offsetWidth, sheet.clientWidth, gap)) || (isQuest(card) && hidesWords(sheet, slot, ring, { left: from.left + sheet.clientLeft + at.x, top: from.top + sheet.clientTop + at.y, right: from.left + sheet.clientLeft + at.x + card.offsetWidth, bottom: from.top + sheet.clientTop + at.y + card.offsetHeight }))) { slot.dataset.band = card.dataset.coach; slot.classList.remove('is-near'); return; }
   for (const [k, v] of [['--coach-x', at.x + 'px'], ['--coach-y', at.y + 'px'], ['--coach-tip', at.tip + 'px']]) if (slot.style.getPropertyValue(k) !== v) slot.style.setProperty(k, v);
   if (card.getAttribute('data-side') !== at.side) card.setAttribute('data-side', at.side);
 }

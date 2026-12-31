@@ -136,12 +136,16 @@ function sanitizeBagView(v) {
 
 /** The Storage window's remembered view: the category row and the sort (the same bag-model.js ids), `press: 'all'` when a plain press moves a whole stack,
     and the chest that stands open, or every chest in one grid (`combined`). */
+/* the food and drinks whose "used by no hero" line the player closed, the newest kept */
+export const UNUSED_MAX = 24;
 function sanitizeStoreView(v) {
   const out = sanitizeBagView(v);
   delete out.advanced;
   if (isObj(v) && v.press === 'all') out.press = 'all';
   if (isObj(v) && typeof v.chest === 'string' && ID.test(v.chest)) out.chest = v.chest;
   if (isObj(v) && v.combined === true) out.combined = true;
+  const unused = isObj(v) && Array.isArray(v.unused) ? [...new Set(v.unused.filter((x) => typeof x === 'string' && ID.test(x)))].slice(-UNUSED_MAX) : [];
+  if (unused.length) out.unused = unused;
   return out;
 }
 
@@ -382,6 +386,7 @@ const SANITIZERS = Object.freeze({
   chatTimes: sanitizeSwitch,        // display preference: whether Chat's lines show their time, one for every hero (src/data/panel-alpha.js); gates and spends nothing
   ultimateSeen: (v) => (typeof v === 'string' && /^[a-z_]{1,40}$/.test(v) ? v : undefined), // display state: the Ultimate Ability Talents has opened on because the action bar lacks it (src/shell/ultimate-waiting.js); gates and spends nothing
   vowSeen: (v) => (typeof v === 'string' && /^[a-z_]{1,40}$/.test(v) ? v : undefined), // display state: the Vow taken by Auto-Allocate that the player pressed Keep on (src/shell/windows/talents/overview.js); gates and spends nothing
+  abilitySeen: sanitizeBosses,      // display state: the abilities waiting for a slot as this hero's icon in the Party list was last pressed (src/shell/hero-todo.js); gates and spends nothing
   tasksSeen: sanitizeTasksSeen,     // display state: the newest paid hunting task the Tasks list has shown this hero (src/shell/widgets/iron-tasks.js); gates and spends nothing
   chatOpen: sanitizeSwitch,         // display preference: whether Chat stands open as the screen comes up, one for every hero (src/data/shell-windows.js startsOpen); gates and spends nothing
   sfxOn: sanitizeSwitch,           // display preference: whether sound effects play, one for every hero (src/data/sounds.js); gates and spends nothing

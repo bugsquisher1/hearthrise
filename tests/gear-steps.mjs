@@ -109,7 +109,8 @@ const IMPORTERS = Object.freeze({
 /* (and the Portuguese of danger.js's own rows, the Traits' names its keys: src/data/text/pt-BR/data/danger.js, tests/lang-pack.mjs) */
 const HOMES = new Set(['src/data/text/pt-BR/data/danger.js', 'src/data/text/pl-PL/data/danger.js', 'src/data/gear-steps.js', 'src/data/traits.js']);
 /* (the Talents window's Traits beside each Road, by id: the name comes from its one row; tests/talents-iron.mjs TI-0 draws every one) */
-const BY_ID = new Set(['src/data/road-says.js']);
+/* first-rare.js: the id alone picks out the piece the Rat King gives (3641), whose Trait its card explains in the Trait's own words */
+const BY_ID = new Set(['src/data/road-says.js', 'src/shell/windows/first-rare.js']);
 /* the doc's words for a ground and a slot heading */
 const DOC_GROUNDS = Object.freeze({
   'Muster Barrows': 'muster_barrows', 'Bellstone Cut': 'bellstone_cut', 'Hobb\'s Fell': 'hobbs_fell', 'The Saltings': 'the_saltings', 'Pyre Field': 'pyre_field', 'Krell\'s Hold': 'krells_hold', 'Carter\'s Rest': 'carters_rest',

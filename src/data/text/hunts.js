@@ -17,10 +17,6 @@ export const HUNTS_TEXT = Object.freeze({
   /* a keyed hall's tips: the party it would take, each role from that hero's kit (boss-hall-pane.js tipLines) */
   hall_your_party: 'Party: {roles}',
   hall_recommended: 'Recommended: {who}',
-  /* A BOSS ROOM'S OWN RISK PICK (src/shell/windows/room-risk.js riskHtml), named apart from the ground's Risk under Enter (fast-forward round 3,
-     pass H: Krell's Hold showed two rows both called Risk, the hall's first; Bold pressed there left the ground on Steady) */
-  hall_risk: 'Hall Risk',
-  call_risk: 'Boss Risk',
   /* "Bring your heroes" empty because this account's other heroes sit in a party this one is not in (audit 2026-11-15 F23):
      who, whose party, and the way out. {names} is a list ("Corwen, Ilsa and Maren"); {count} how many it names. Labels (Tyler 2026-11-14). */
   party_others_in: {
@@ -61,18 +57,12 @@ export const HUNTS_TEXT = Object.freeze({
   range_die_none: 'Death: No Level XP to lose',
   range_die_xp: 'Death: about −{xp} Level XP + skill XP',
   range_die_xp_blessed: 'Death: about −{xp} Level XP + skill XP (with Blessings)',
-  /* the same for another own hero of the party walking into a boss room (src/shell/room-death.js) */
+  /* the same for another own hero of the party (hunt-list.js worstDieWords) */
   seat_die: 'Death, {name}: about −{xp} Level XP + skill XP',
   seat_die_blessed: 'Death, {name}: about −{xp} Level XP + skill XP (with Blessings)',
   seat_die_none: 'Death, {name}: No Level XP to lose',
-  /* a called room or a keyed hall on its Risk (BR-1, 12-targets 15.2 part 7): {pct} the stance's own line, {tank} the holding tank's
-     (danger.js HOLDER: QA pass 12, a Steady four won with its tank at 22% under 'Falls back under 25% health'); Bold never falls back */
-  room_die: 'Death: Possible',
+  /* a called room or a keyed hall (boss-call-pane.js retreatLine): {pct} where the party retreats, {tank} the holding tank's own line (danger.js HOLDER) */
   room_safe: 'Retreat: Below {pct}% Health (Tank {tank}%)',
-  room_leader: 'Death: Bold Only',
-  room_risk_leader: 'Risk set by party leader',
-  room_risk_reading: 'Loading Risk…',
-  room_warned: 'Party warned',
   /* a seat in the danger lines (under the floor, Bold's floor): 'Brennick (5)' */
   seat_lv: '{name} ({level})',
   seats_under_safe: { one: 'Under Level {level}: {who}', other: 'Under Level {level}: {who}' },
@@ -159,6 +149,7 @@ export const HUNTS_TEXT = Object.freeze({
      a list of bare Trait names told a first-hour player nothing (2026-12-18). The word Trait itself is explained in the window's ? (glossary.js) */
   traits_line: 'Rare and Very Rare gear found here has one of these bonuses: {names}.',
   /* the lead line over the list */
+  no_pick: 'Select a hunting ground',
   lead_hunting: 'You\'re hunting {ground}. Leave to pick another hunt.',
   lead_leaving: 'Leaving {ground}',
   lead_party_out: 'You\'re hunting {ground}. Pick a ground to move your party there.',
@@ -177,7 +168,7 @@ export const HUNTS_TEXT = Object.freeze({
   bold_floor: 'A death can drop a hero below Level {level}: {who}',
   bold_floor_you: 'A death can drop the hero below Level {level}',
   lead_follower: 'Your party leader picks the hunt.',
-  lead_party: 'Pick a hunt, then press Enter with Party.',
+  lead_party: 'Pick a hunt, then press Start Hunt.',
   /* @sentence: the first line a new player reads in the window; it teaches the loop */
   lead_solo: 'Pick a hunt, then press Enter.',
   off_follower: '{leader} leads the party and picks the hunt.',
@@ -217,13 +208,8 @@ export const HUNTS_TEXT = Object.freeze({
   risk_next: 'Applies to your next hunt.',
   go_puts_on: 'Entering equips {setup} first',
   /* THE DANGER SCALE ON A GROUND'S PAGE (src/shell/windows/company-pane.js, 1056-danger-scale.sql). {depth} of {of}: the depth bar's notch. */
-  head_stance: 'Risk',
-  stance_careful: 'Careful',
-  stance_steady: 'Steady',
-  stance_bold: 'Bold',
   /* the ground held at its top Depth (company-pane.js, critics 2026-12-13 C1-F11): the engine climbs no step past it, so Bold goes no deeper */
   /* the open hunt after a death (12-targets 2.4): it plays one Risk safer to its end, the plan keeps the pick */
-  stance_next: 'Applies from next hunt',
   stance_leader: 'Depth Limit set by party leader',
   /* the pick is off until the server's `danger` section has come (say-why SW-2) */
   stance_reading: 'Loading Depth Limit…',

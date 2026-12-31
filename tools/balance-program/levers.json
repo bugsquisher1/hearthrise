@@ -8225,10 +8225,15 @@
      "file": "src/data/danger.js",
      "text": "stepMax: 4000,",
      "binding": "DANGER"
+    },
+    {
+     "file": "src/data/danger.js",
+     "text": "deepMax: 5000,",
+     "binding": "DANGER"
     }
    ],
-   "definition": "about half of each step arrives as more monsters: the pull is the as-built mean x (1 + pullStep)^step, held to a full box (pullMax), each monster carrying the rest; no step past stepMax",
-   "range": "pullStep 0 to powerStep (04 is silent on the split); pullMax a full box (DENSITY_FULL_BOX 8); stepMax keeps every number a safe float",
+   "definition": "about half of each step arrives as more monsters: the pull is the as-built mean x (1 + pullStep)^step, held to a full box (pullMax), each monster carrying the rest; no step past stepMax for the wage, the prices and the Burning Tower, and no hunt past deepMax (the deepest ground at Depth Limit 500)",
+   "range": "pullStep 0 to powerStep (04 is silent on the split); pullMax a full box (DENSITY_FULL_BOX 8); stepMax and deepMax keep every number a safe float",
    "touches": "how many stand in a pull on the scale, so the kill rate and the coin a pull pays",
    "outcomes": [
     "dps",
@@ -8270,7 +8275,7 @@
    },
    "flags": [],
    "evidence": "STATED (src/data/danger.js), CONFIRMED (read)",
-   "authored": "7e08b71143c94507"
+   "authored": "6c470c4b3ed42a34"
   },
   {
    "id": "danger.readiness",
@@ -19891,10 +19896,6 @@
    "why": "a unit: a Hearth Chest Signature's chance in parts per million (the rate is DROP_HOURS.rarity.signature.everyHours over a key's hours, lever gear.signatures)"
   },
   {
-   "at": "src/core/break-down.js#breakParts",
-   "why": "units: the last 6 hex digits (base 16) of a piece id pick its part (CARRY.partsBase is the lever of how many)"
-  },
-  {
    "at": "src/data/gear-cuts.js#raisedStatsOf",
    "why": "a unit: a base-36 digit names the stat field (FINE.levels and MASTERWORK.levels are the levers)"
   },
@@ -22908,6 +22909,7 @@
   "src/data/danger.js#DANGER": {
    "pin": "count",
    "keys": [
+    "deepMax",
     "powerStep",
     "pullMax",
     "pullStep",
@@ -22917,7 +22919,7 @@
     "stepMax",
     "woundsMs"
    ],
-   "typed": 8
+   "typed": 9
   },
   "src/data/danger.js#CLIMB": {
    "pin": "count",
@@ -22973,7 +22975,7 @@
     "stepsPerDepth",
     "to"
    ],
-   "typed": 6
+   "typed": 7
   },
   "src/data/danger.js#SAFE_DEPTH": {
    "pin": "count",

@@ -69,7 +69,7 @@ export async function rules(base) {
     env.hunt_bests.grounds.millrace_sewer = { solo: { xp_h: 1, balance_h: 1 } };
     is('FD-HOME', 'the report once The Sewer was hunted', step(null), null);
     /* the drawing itself is the browser's; this holds the one line that takes the report's own way to a ground away */
-    if (!/const step = [^\n]*reportStep\(ctx, heldCard\(ctx\), tipsOn\(ctx\)\)[^\n]*\n\s*if \(step\) \{ way\.lead = false; way\.ground = null; \}/.test(readFileSync(join(base, 'src/shell/windows/report-stage.js'), 'utf8').replace(/\r\n/g, '\n')))
+    if (!/const guide = [^\n]*heldCard\(ctx\)[^\n]*, step = [^\n]*reportStep\(ctx, guide, tipsOn\(ctx\)\)[^\n]*\n\s*if \(step\) \{ way\.lead = false; way\.ground = null; \}/.test(readFileSync(join(base, 'src/shell/windows/report-stage.js'), 'utf8').replace(/\r\n/g, '\n')))
       fails.push('FD-HOME the report that leads home still leads to a ground (report-stage.js)');
   }
 

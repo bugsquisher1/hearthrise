@@ -8,15 +8,18 @@
 //   RB-3  the next Level: the hero with the least time left; one without a rate has all of them read by XP; the name only where Levels differ
 //   RB-5  the next ground's label holds its Level, once
 //   RB-6  a Rare open during a hunt: under 930 px the heroes stand small, so its last Trait is over the foot
+//   RB-10 the ground to move on to is said once, in the foot, and opens Hunts there
 //   RB-4  drawn on a return to a running hunt, in English, Portuguese and Polish, on a computer, a small laptop and a phone: every word whole, inside the
 //         window, 12 px or more; its links open their windows; a report opened with no absence has none of it
 // Exit: 0 green · 1 a rule failed · 2 harness error.
+//   RB-12 with nothing new to show the report stands still, its scrollbar drawn as a player's is, at every window height and at every height of what it holds
 // ci-step: in-page-70 | The Hunt Report of a return - since the last visit, and what is next
 // ci-run: node tests/return-band.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/return-band.mjs --mutate
 // mutant-anchors: src/shell/windows/report-back.js src/shell/windows/report-side.js src/styles/report.css
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { ROOT, planted } from './_pure-guard.mjs';
@@ -25,7 +28,7 @@ const HOUR = 3600000, SID = '5d1c0f2e-0000-4000-8000-000000000001', NOW = 176070
 const line = (slot, facts = {}, over = {}) => ({ slot, kind: 'away', session: SID, at: NOW - HOUR, ...over, facts: { gone: HOUR, xp: 1000, lvFrom: 17, lvTo: 18, looted: 500, paid: 120, kills: 40, ...facts } });
 
 async function pure(base = ROOT) {
-  const fails = [], { sinceOf, levelGoal, placeLine } = await import(pathToFileURL(join(base, 'src/shell/windows/report-back.js')).href);
+  const fails = [], { sinceOf, levelGoal, placeLine, rewardGoal, abilityGoal, talentGoal } = await import(pathToFileURL(join(base, 'src/shell/windows/report-back.js')).href);
   const is = (id, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) fails.push(id + ' reads ' + JSON.stringify(got) + ', not ' + JSON.stringify(want)); };
   const two = [line(0), line(1, { xp: 1200, kills: 43, lvFrom: 18 })], of = (lines, ms = 11 * HOUR) => sinceOf({ lines, ms });
   is('RB-1 two heroes', of(two), { xp: 2200, levels: 1, coins: 1000, paid: 240, kills: 43 });
@@ -45,8 +48,32 @@ async function pure(base = ROOT) {
   const tower = placeLine({ ground: false, name: 'The Tower', level: 40, hunt: null }).slice(1, 4).join(' ');
   if (!/40/.test(tower) || /[{}]/.test(tower)) fails.push('RB-5 the Tower reads ' + tower);
   } catch (e) { fails.push('RB-5 ' + e.message); }
+  /* RB-7: the rewards a night's quests earned stand among the goals (played 2026-12-30: an iron weapon waited unsaid through a whole return) */
+  const steps = ['mill_cellar', 'bar', 'sewer', 'talents', 'task', 'meal', 'gear', 'again'], withQuests = (...open) => ({ slot: 0, status: 'open', record: { residue: {} }, read: (k) => ({ quests: { claimed: steps, open: open.map(([id, done]) => ({ id, done, gives: [{ slot: 0, item: 'iron_sword', qty: 1 }] })) }, level: { xp: 1, level: 12, into: 0, need: 100 } })[k] || null });
+  is('RB-7 one reward', (rewardGoal(withQuests(['iron', true], ['fish', false])) || []).slice(0, 4), ['quests', 'Quests', '1 Reward Ready', '']);
+  is('RB-7 two rewards', (rewardGoal(withQuests(['iron', true], ['fish', true])) || [])[2], '2 Rewards Ready');
+  is('RB-7 none', rewardGoal(withQuests(['fish', false])), null);
+  const back = readFileSync(join(base, 'src/shell/windows/report-back.js'), 'utf8'), foot = readFileSync(join(base, 'src/shell/windows/report-foot.js'), 'utf8');
+  is('RB-7 on the report', /next = \[goal [^\n]*\n\s*rewardGoal\(cs\), bar, points, /.test(back), true);
+  /* RB-9: abilities the hero has and uses in no slot stand among the goals, and an empty board gives them its place */
+  const slots = (held) => held.map((id) => ({ action: { type: 'ability', id }, enabled: true, conditions: [] })), BARS = (held) => ({ preset: 0, role: 'mage', discipline: 'destruction', slots: slots(held) });
+  const caster = (...held) => ({ slot: 0, status: 'open', record: { residue: {} }, read: (k) => (k === 'hunt_settings' ? BARS(held) : k === 'skills' ? { magic: { xp: 1, level: 16 } } : null) });
+  is('RB-9 two waiting', (abilityGoal(caster('arcane_barrier', 'fireball')) || []).slice(0, 3), ['bar', 'Available Abilities', '2']);
+  is('RB-9 none waiting', abilityGoal(caster('arcane_barrier', 'fireball', 'frost_lance', 'living_flame')), null);
+  /* RB-11: Talent Points the player places by hand stand among the goals and open Talents (new player review 2026-12-30: seven waited unsaid through a whole return) */
+  const points = (auto) => ({ slot: 0, status: 'open', record: { residue: {} }, read: (k) => (k === 'talents' ? { live: true, level: 9, auto, hand: 'shield', points: {}, weapons: auto ? { shield: { follow: 'gatehouse', steps: { gatehouse: 1 } } } : {}, hearth: {} } : null) });
+  const placed = talentGoal(points(false)) || [];
+  is('RB-11 by hand', [placed[0], placed[1], Number(placed[2]) > 0, (placed[4] || {}).win], ['talents', 'Talent Points', true, 'talents']);
+  is('RB-11 by itself', talentGoal(points(true)), null);
+  /* RB-10: a hunt still on names the ground to move on to once, in the foot, where it opens Hunts (played in Portuguese and Polish 2026-12-30: said twice, it took the
+     goals a second line and an open Rare's comparison ran under the buttons at 1366x768) */
+  is('RB-10 the goals leave the next ground to the foot', /\(cur\.live && outgrownNow\(cs\)\) \? null : placeGoal/.test(back) && /attr\(door, 'data-hs-goto', next \? gotoKey/.test(foot), true);
+  /* RB-8: the way on, said a moment later, never moves Return to Town and Hunt Again from under the pointer: it stands left of both */
+  is('RB-8 the foot\'s order', foot.indexOf('again.before(goOn)') > 0 && foot.indexOf('again.before(goOn)') < foot.indexOf('again.before(make(gearPress())'), true);
   const { heroesSmall } = await import(pathToFileURL(join(base, 'src/shell/windows/report-stage.js')).href);
-  is('RB-6 the heroes stand small', [[900, true], [900, false], [640, false], [940, true]].map((x) => heroesSmall(...x)), [true, false, true, false]);
+  is('RB-6 the heroes stand small', [[900, 'hunt'], [900, 'town'], [768, 'town'], [768, false], [640, false], [940, 'hunt'], [768, 'back'], [900, 'back']].map((x) => heroesSmall(...x)), [true, false, true, false, true, false, true, false]);
+  is('RB-6 so does the next ground (Damage Dealt was cut in half there, too)', /wait\.length > 0 \|\| on2\.next \|\|/.test(readFileSync(join(base, 'src/shell/windows/report-stage.js'), 'utf8')), true);
+  is('RB-6 a climb\'s floor counts as a line over them (Net Profit was cut in half at 1536x730, played 2026-12-30)', /querySelector\('[^']*\.re-top:not\(\[hidden\], \[data-kind="train"\]\)'\)[^;]*'back'/.test(readFileSync(join(base, 'src/shell/windows/report-stage.js'), 'utf8')), true);
   return fails;
 }
 
@@ -82,6 +109,8 @@ async function drawnRule({ fails, open, shot }) {
     if (lang === 'en') {
       const rare = await o.page.textContent(HS + '.rp-back [data-k="rares"] dd');
       if (rare !== '1') fails.push('RB-4 Rares Found counts ' + rare + ', and one of the two was found before the last visit');
+      const small = await o.page.evaluate((q) => { const row = document.querySelector(q), r = row.firstElementChild.getBoundingClientRect(); return !document.elementFromPoint(r.left + 3, r.top + r.height / 2)?.closest('.rb-go'); }, HS + '.rp-back [data-k="task"]');
+      if (small) fails.push('RB-4 a goal\'s label takes no press: a count alone is 7 px wide');
       await o.page.click(HS + '.rp-back [data-k="task"] .rb-go');
       if (!(await wait(o.page, () => !!document.querySelector('[data-hs-win="tally"]'), null, 5000))) fails.push('RB-4 Task Board opens nothing');
     }
@@ -97,7 +126,50 @@ async function drawnRule({ fails, open, shot }) {
   await o.ctx.close();
 }
 
-const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, () => pure(), async (k) => { await drawnRule(k); });
+/* RB-12 THE REPORT STANDS STILL (Tyler's clip, 2026-12-31: it jumped five times a second, for ever). Its scrollbar took 10 px from the ground's name, which stepped a size down; the report
+   was then short enough for no scrollbar, the name grew back, and round again. The name's column is set to just hold it, as four long figures beside it do, and the report grown
+   2 px at a time through the height where its scrollbar comes. */
+async function stillRule({ fails, open }) {
+  const o = await open({ viewport: { width: 1654, height: 898 }, bars: true, shippedFonts: true, ...away(HOUR), before: (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')) });
+  await o.page.waitForTimeout(800);
+  if (!(await o.page.$(HS))) await openWin(o.page, 'l', 'hunt-summary');
+  if (!(await wait(o.page, (q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, HS + '.rp-back', 12000))) { fails.push('RB-12 CONTROL: no report'); await o.ctx.close(); return; }
+  const moves = (settle) => o.page.evaluate(async ([q, ms]) => {
+    const box = document.querySelector(q.trim()), body = box.querySelector('.hs-win-body'), title = box.querySelector('.hsum-title'), seen = [];
+    await new Promise((k) => setTimeout(k, ms));
+    for (const end = performance.now() + 900; performance.now() < end;) { await new Promise((k) => requestAnimationFrame(k)); const s = [box.offsetHeight, body.clientWidth, title.className].join(' '); if (seen[seen.length - 1] !== s) seen.push(s); }
+    return { seen, over: body.scrollHeight - body.clientHeight, room: body.clientWidth };
+  }, [HS, settle]);
+  for (let height = 640; height <= 1000; height += 40) {
+    await o.page.setViewportSize({ width: 1654, height });
+    const r = await moves(700);
+    if (r.seen.length > 1) fails.push('RB-12 at 1654x' + height + ' the report keeps moving: ' + r.seen.slice(0, 4).join(', '));
+  }
+  await o.page.setViewportSize({ width: 1654, height: 1080 }); await o.page.waitForTimeout(700);   // room for it to grow
+  const start = await o.page.evaluate(async (q) => {
+    const box = document.querySelector(q.trim()), title = box.querySelector('.hsum-title'), place = title.closest('.rp-place'), pad = document.createElement('i'), gap = document.createElement('div'), r = document.createRange();
+    place.style.minWidth = '0'; place.style.flex = '1 1 0'; pad.className = 'zz-pad'; pad.style.cssText = 'display:block;flex:none;width:0'; place.after(pad);
+    gap.className = 'zz-gap'; gap.style.flex = 'none'; box.querySelector('.rr').append(gap);
+    await new Promise((k) => setTimeout(k, 100));
+    r.selectNodeContents(title); pad.style.width = title.clientWidth - Math.ceil(r.getBoundingClientRect().width) - 4 + 'px';
+    dispatchEvent(new Event('resize')); await new Promise((k) => setTimeout(k, 500));
+    return Math.max(0, parseFloat(box.style.getPropertyValue('--hs-most')) - box.offsetHeight - 6 || 0);
+  }, HS);
+  /* what made it move: the bar took its width from the words. Whether a name then changes size hangs on a machine's own letters, so the width is judged too */
+  const room = { no: new Set(), yes: new Set() };
+  for (let more = start; more <= start + 20; more += 2) {
+    await o.page.evaluate(([q, h]) => { document.querySelector(q + '.zz-gap').style.height = h + 'px'; dispatchEvent(new Event('resize')); }, [HS, more]);
+    const r = await moves(500);
+    room[r.over > 1 ? 'yes' : 'no'].add(r.room);
+    if (r.seen.length > 1) { fails.push('RB-12 with ' + more + ' px more in it the report keeps moving: ' + r.seen.slice(0, 4).join(', ')); break; }
+  }
+  if (!fails.length && !(room.yes.size && room.no.size)) fails.push('RB-12 CONTROL: it was not seen both with and without its scrollbar, from ' + start + ' px');
+  if (new Set([...room.no, ...room.yes]).size > 1) fails.push('RB-12 its scrollbar takes the words\' width: ' + [...room.no] + ' px without it, ' + [...room.yes] + ' with it');
+  if (o.errors.length) fails.push('RB-12 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
+const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, () => pure(), async (k) => { if (k.runs('RB-4', 'RB-6', 'RB-8')) await drawnRule(k); if (k.runs('RB-12')) await stillRule(k); });
 const BACK = 'src/shell/windows/report-back.js';
 const MUTANTS = [
   ['RB-1 a party\'s kills are added up', BACK, 'Math.max(0, ...f.map((x) => x.kills || 0))', 'sum((x) => x.kills || 0)'],
@@ -105,11 +177,20 @@ const MUTANTS = [
   ['RB-2 one hero\'s part stands for the party\'s', BACK, 'if (!lines.length || lines.some((a) => !a ||', 'lines = lines.filter(Boolean); if (!lines.length || lines.some((a) => !a ||'],
   ['RB-3 a hero with no rate counts as due now', BACK, 'list.every((x) => x.ms !== null)', 'true'],
   ['RB-5 the label waits for a Level nobody gives it', BACK, "t('early.nu_ground', { level: n.level })", "t('early.nu_ground')"],
-  ['RB-6 a hunt has the room of the town', 'src/shell/windows/report-stage.js', 'hunting ? HUNT_SHORT_PX : SHORT_PX', 'SHORT_PX'],
+  ['RB-7 the rewards are said with none to claim', BACK, "return count ? ['quests'", "return true ? ['quests'"],
+  ['RB-7 the goals leave the rewards out', BACK, '        rewardGoal(cs), bar, points', '        bar, points'],
+  ['RB-9 abilities in use count as waiting', BACK, 'set.slots, set.discipline', '[], set.discipline'],
+  ['RB-11 points are said with none waiting', BACK, "return count ? ['talents'", "return true ? ['talents'"],
+  ['RB-10 the next ground is said twice', BACK, 'way || (cur.live && outgrownNow(cs)) ?', 'way ?'],
+  ['RB-8 the way on pushes Return to Town along', 'src/shell/windows/report-foot.js', 'again.before(goOn)', 'again.after(goOn)'],
+  ['RB-6 a hunt has the room of the town', 'src/shell/windows/report-stage.js', 'OPEN_SHORT_PX[under] || SHORT_PX', 'SHORT_PX'],
+  ['RB-6 under the next ground the heroes stand tall', 'src/shell/windows/report-stage.js', 'wait.length > 0 || on2.next ||', 'wait.length > 0 ||'],
+  ['RB-6 a climb\'s heroes stand tall on a small laptop', 'src/shell/windows/report-stage.js', ', .re-top:not([hidden], [data-kind="train"])', ''],
   ['RB-4 every Rare of the hunt is counted', BACK, 'p.foundBy === a.slot && p.atMs > a.at', 'p.foundBy === a.slot'],
   ['RB-4 every report has the band', BACK, 'const on = !!ret && !!cur', 'const on = !!cur'],
   ['RB-4 the band is never painted', 'src/shell/windows/report-side.js', "patchBack(q('.rp-back'), ctx, { ret, cur, cards, heroes, first, way });", ''],
+  ['RB-12 the scrollbar takes the room of the ground\'s name', 'src/styles/report.css', 'margin-right: calc(var(--m-ap) - 10px); padding-right: calc(4 * var(--m-ap)); scrollbar-gutter: stable; }', '}'],
   ['RB-4 a long language runs out of the window', 'src/styles/report.css', '.rp-back dl { display: flex; flex-wrap: wrap;', '.rp-back dl { display: flex; width: max-content;'],
 ];
-const g = { guard: 'tests/return-band.mjs', green: 'a return says what came in since the last visit and what is next, in three languages and on every size', pure: () => pure(), checks, mutants: MUTANTS, companion: {}, judges: { 'RB-1': (over) => planted(over, pure), 'RB-2': (over) => planted(over, pure), 'RB-3': (over) => planted(over, pure), 'RB-5': (over) => planted(over, pure), 'RB-6': (over) => planted(over, pure) } };
+const g = { guard: 'tests/return-band.mjs', green: 'a return says what came in since the last visit and what is next, in three languages and on every size', pure: () => pure(), checks, mutants: MUTANTS, companion: {}, judges: { 'RB-1 ': (over) => planted(over, pure), 'RB-11': (over) => planted(over, pure), 'RB-2': (over) => planted(over, pure), 'RB-3': (over) => planted(over, pure), 'RB-5': (over) => planted(over, pure), 'RB-6': (over) => planted(over, pure), 'RB-7': (over) => planted(over, pure), 'RB-8': (over) => planted(over, pure), 'RB-10': (over) => planted(over, pure), 'RB-9': (over) => planted(over, pure) } };
 (process.argv.includes('--mutate') ? mutate(g) : plain(g)).then((code) => process.exit(code));

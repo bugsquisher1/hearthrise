@@ -4,28 +4,34 @@
 //
 //   SINCE LAST VISIT   XP Gained, Gold Collected, Kills and Rares Found between the last visit and this one, the party's sums. Left out where
 //                      the header already says it (the whole hunt ran while the player was away) and where a hero's part is not known.
-//   NEXT GOALS         the nearest Level, the hunt or hunting ground to go to, and the hunting task held.
+//   NEXT GOALS         the nearest Level, the quest rewards to claim, the hunt or hunting ground to go to, and the hunting task held.
 // Only on a return (../return-report.js returnOf). Display and links only: every number is the difference of two server answers
 // (../away-recap.js `facts`), a section's, or the ground's own data.
 //
-//   backHtml() · sinceOf(o) · levelGoal(list) · patchBack(el, ctx, v)
+//   backHtml() · sinceOf(o) · levelGoal(list) · rewardGoal(cs) · patchBack(el, ctx, v)
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/character.js';
 import '../../data/text/late/early.js';
 import '../../data/text/late/ironhud.js';
+import '../../data/text/late/quests.js';
 import '../../data/text/late/tasks.js';
 import { rows, text, prop, cls, attr, element } from '../../render/paint.js';
 import { whole, gold, shortTime, MINUS } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { levelOf } from '../../session/character-sections.js';
-import { nameOf } from '../../session/item-sections.js';
-import { analyzerOf } from '../../session/hunt-sections.js';
+import { nameOf, skillsOf } from '../../session/item-sections.js';
+import { analyzerOf, settingsOf } from '../../session/hunt-sections.js';
 import { piecesOf, piecesFoundIn } from '../../session/piece-sections.js';
 import { pathShows } from '../../session/path-sections.js';
+import { toPlace } from '../../session/talent-sections.js';
+import { rewardsReady } from '../../session/quest-sections.js';
 import { tallyOf, heldOn, tallyLine } from '../../session/tally-sections.js';
 import { AWAY_MIN_MS, ONE_SPAN_MS } from '../away-recap.js';
 import { goneOf } from '../return-report.js';
+import { barGroups, groupOffers } from '../bar-groups.js';
 import { adviceOf, nextGroundFrom } from '../hunt-list.js';
 import { nextPlace } from '../next-unlock.js';
+import { outgrownNow } from '../back-in-town.js';
 import { targetOf, gotoKey } from '../goto.js';
 import { kindOf } from './report-kind.js';
 
@@ -80,6 +86,27 @@ function levelLeft(ctx, o, live) {
 /* the next place by Level: a ground's label holds its Level, the Tower's stands behind the name */
 export const placeLine = (n) => ['place', n.ground ? t('early.nu_ground', { level: n.level }) : t('early.nu_place'), n.name, n.ground ? '' : t('early.rb_level', { level: n.level }), n.hunt ? targetOf({ kind: 'hunt', hunt: n.hunt }) : null];
 
+/** The quest rewards to claim: those of a night's quests, an iron weapon among them, were seen only once the report was shut and the Tasks list opened (played 2026-12-30). */
+export function rewardGoal(cs) {
+  const count = rewardsReady(cs).length;
+  return count ? ['quests', t('quests.quests'), t('quests.ready_n', { count }), '', targetOf({ kind: 'quests' })] : null;
+}
+
+/** How many abilities the hero on screen has and uses in no slot: a bar set by hand never fills itself, so a night's new ones went unused and unsaid (played
+    2026-12-30: at Level 16 the first hero had one attack, its recruits three). They open Configure Action on a free slot. */
+export function abilityGoal(cs) {
+  const set = settingsOf(cs);
+  if (!set) return null;
+  const n = groupOffers(barGroups(set.slots, set.role).groups, set.slots, set.discipline, skillsOf(cs)).reduce((m, g) => m + g.add.length, 0);
+  return n ? ['bar', t('early.rb_abilities'), whole(n), '', { win: 'configure-action', tab: null, find: null }] : null;
+}
+
+/** The Talent Points the hero on screen has to place by hand (new player review 2026-12-30: seven waited unsaid). They open Talents. */
+export function talentGoal(cs) {
+  const count = toPlace(cs);
+  return count ? ['talents', t('character.points', { count }), whole(count), '', { win: 'talents', tab: null, find: null }] : null;
+}
+
 /* where to hunt next: the one recommendation when it is another ground than this, else the next ground (or the Tower) by Level */
 function placeGoal(cs, hunt) {
   const best = nextGroundFrom(hunt, adviceOf(cs)), next = best ? null : nextPlace((levelOf(cs) || {}).level, hunt);
@@ -88,11 +115,11 @@ function placeGoal(cs, hunt) {
 }
 
 /* the task this hunt counts for, else another one held; with none, the board, while it still pays today */
-function taskGoal(ctx, cs, hunt) {
+function taskGoal(ctx, cs, hunt, full) {
   const tally = tallyOf(cs), board = { win: 'tally', tab: null, find: null };
   if (!tally || !pathShows(ctx.peers(), ctx.account)('tally')) return null;
   const held = heldOn(tally, hunt).concat(tally.held), h = held.find((x) => !x.done) || held[0];
-  return h ? ['task', t('tasks.hunting'), tallyLine(h), '', board] : tally.paidToday < tally.perDay ? ['task', t('tasks.hunting'), t('tasks.board'), '', board] : null;
+  return h ? ['task', t('tasks.hunting'), tallyLine(h), '', board] : !full && tally.paidToday < tally.perDay ? ['task', t('tasks.hunting'), t('tasks.board'), '', board] : null;
 }
 
 /** Paint the band. `ret` returnOf's answer (null: no return), `cur` the card told, `cards` the hunt's by hero slot, `heroes` the account's, `first` the
@@ -110,9 +137,9 @@ export function patchBack(el, ctx, { ret, cur, cards, heroes, first, way }) {
         rares > 0 ? ['rares', t('early.rb_rares'), whole(rares), ''] : null];
     }
     if (!first) {
-      const goal = levelGoal(own.map((o) => levelLeft(ctx, o, !!cur.live)).filter(Boolean));
+      const bar = abilityGoal(cs), points = talentGoal(cs), goal = levelGoal(own.map((o) => levelLeft(ctx, o, !!cur.live)).filter(Boolean));
       next = [goal ? ['level', t('ironhud.next_level'), goal.ms !== null ? shortTime(goal.ms) : whole(goal.xp) + ' XP', [goal.alike ? '' : goal.name, t('early.rb_level', { level: goal.level + 1 })].filter(Boolean).join(', ')] : null,
-        way ? null : placeGoal(cs, cur.hunt), taskGoal(ctx, cs, cur.hunt)];
+        rewardGoal(cs), bar, points, way || (cur.live && outgrownNow(cs)) ? null : placeGoal(cs, cur.hunt), taskGoal(ctx, cs, cur.hunt, !!(bar || points))];   // an empty board gives its place to new abilities and points; the ground to move on to is in the foot already, and twice took the goals a second line
     }
   }
   since = since.filter(Boolean); next = next.filter(Boolean);

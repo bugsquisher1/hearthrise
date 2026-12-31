@@ -8,6 +8,10 @@
 :root[data-ui="iron"] .is-iron > .hw-hunts-cols { grid-template-columns: 296px minmax(0, 1fr) 460px; column-gap: calc(9 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron :is(.hi-grounds, .hi-map, .hw-hunt-detail) { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 :root[data-ui="iron"] .is-iron .hw-hunt-detail { background: none; border: 0; }
+/* a new party's first pick: no ground's page yet (hunts.js firstPickWaits) */
+:root[data-ui="iron"] .hi-nopick { display: none; margin: 0; text-align: center; color: var(--k-label); }
+:root[data-ui="iron"] .hw-hunt-detail[hidden] { display: none; }
+:root[data-ui="iron"] .hw-hunt-detail[hidden] + .hi-nopick { display: block; align-self: center; }
 :root[data-ui="iron"] .is-iron [hidden] { display: none; }
 :root[data-ui="iron"] .is-iron .hi-note { margin: calc(2 * var(--m-ap)) 0 0; font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-meta); }
 :root[data-ui="iron"] .is-iron .hi-note:empty { display: none; }
@@ -128,6 +132,8 @@
 :root[data-ui="iron"] .hmap-pin.is-picked .hmap-name { background: var(--k-map-wax); color: var(--k-map-slip); text-shadow: none; box-shadow: 0 0 0 2px var(--k-mk-hide-3); }
 :root[data-ui="iron"] .hmap-pin:focus-visible { outline: none; }
 :root[data-ui="iron"] .hmap-pin:focus-visible .hmap-name { outline: 2px solid var(--k-map-wax); outline-offset: 2px; }
+:root[data-ui="iron"] .hs-win .hmap-pin[data-coach-ring][data-coach-ring] { outline: none; animation: none; }
+:root[data-ui="iron"] .hmap-pin[data-coach-ring] > .hmap-hit { outline: 3px solid var(--k-ember-3); outline-offset: 2px; box-shadow: 0 0 0 7px var(--k-mk-hide-3); animation: hs-coach-beat 1.2s steps(1) infinite; }   /* the pin itself is a point: its place wears the frame */
 :root[data-ui="iron"] .hmap-name > .hmap-seal { display: inline-block; width: 11px; height: 13px; margin-right: 4px; vertical-align: -2px; }
 /* the zoom: two plates in the paper's corner */
 :root[data-ui="iron"] .hmap-zoom { position: absolute; z-index: 4; right: 26px; bottom: 8px; display: flex; }
@@ -263,7 +269,7 @@
 :root[data-ui="iron"] .dp-bar:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: 1px; }
 :root[data-ui="iron"] .dp-ends { position: relative; height: 15px; font: 500 var(--t-micro)/1 var(--f-ui); color: var(--k-meta); font-variant-numeric: lining-nums; }
 :root[data-ui="iron"] .dp-ends > span { position: absolute; transform: translateX(-50%); }
-:root[data-ui="iron"] .hd-read { display: grid; grid-template-columns: max-content repeat(5, 1fr); column-gap: calc(3 * var(--m-ap)); margin: var(--m-ap) 0 0; text-align: center; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .hd-read { display: grid; grid-template-columns: max-content repeat(4, 1fr) 1.2fr 1.4fr; column-gap: calc(1 * var(--m-ap)); margin: var(--m-ap) 0 0; text-align: center; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .hd-read > span:first-child { text-align: left; padding-left: var(--m-ap); }
 :root[data-ui="iron"] .hd-read { align-items: end; }
 :root[data-ui="iron"] .hd-read i { display: block; }
@@ -324,12 +330,13 @@
 :root[data-ui="iron"] .is-iron .hw-limit > * { display: flex; align-items: center; column-gap: calc(2 * var(--m-ap)); margin: 0 0 calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron .hw-limit > .hw-limit-set { position: absolute; right: 0; top: 0; margin: 0; padding-left: calc(3 * var(--m-ap)); background: var(--k-body); }
 /* a Risk's own answer stands on that line too: the Depth Limit keeps its number and its presses and lends the answer its label's room */
-:root[data-ui="iron"] .is-iron .hw-hd-foot:has(.hw-limit:not([hidden]) > .hw-limit-set:not([hidden])) > .hh-intent-msg[data-of="risk"] { right: calc(30 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .hw-hd-foot:has(.hw-limit:not([hidden]) > .hw-limit-set:not([hidden])) > .hh-intent-msg[data-of="risk"] { right: calc(39 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron .hw-limit-name { display: none; }   /* the heading on the same line says it */
 :root[data-ui="iron"] .is-iron .hw-limit > [hidden], :root[data-ui="iron"] .is-iron.is-fight .hw-limit > p { display: none; }
 :root[data-ui="iron"] .is-iron .hw-limit b { font-weight: 700; color: var(--k-ink); }
 :root[data-ui="iron"] .is-iron .hw-limit .hh-step { background: none; box-shadow: none; }
-:root[data-ui="iron"] .is-iron .hw-limit .hh-step-val { min-width: calc(10 * var(--m-ap)); font-size: var(--t-small); }
+:root[data-ui="iron"] .is-iron .hw-limit .hh-step-val { box-sizing: border-box; width: calc(13 * var(--m-ap)); height: calc(9 * var(--m-ap)); margin: 0 calc(1 * var(--m-ap)); padding: 0; border: 1px solid var(--k-bronze-dd); border-radius: 0; outline: 0; background: var(--k-void); box-shadow: none; font: 700 var(--t-small)/1 var(--f-ui); color: var(--k-ink); text-align: center; cursor: text; }
+:root[data-ui="iron"] .is-iron .hw-limit .hh-step-val:is(:hover, :focus):not(:disabled) { border-color: var(--k-btn-sel); }
 :root[data-ui="iron"] .is-iron .hw-limit .hh-seg { min-width: 0; min-height: 0; width: calc(9 * var(--m-ap)); height: calc(9 * var(--m-ap)); margin: 0; padding: 0; border: 1px solid var(--k-bronze-dd); border-image: none; background: var(--k-mk-hide-1); box-shadow: none; font: 700 var(--t-small)/1 var(--f-ui); color: var(--k-btn); cursor: pointer; }
 :root[data-ui="iron"] .is-iron .hw-limit .hh-seg:not(:disabled):is(:hover, :focus-visible) { color: var(--k-btn-hover); border-color: var(--k-btn-sel); }
 :root[data-ui="iron"] .is-iron .hw-limit .hh-seg:disabled { opacity: .4; cursor: default; }
@@ -515,7 +522,7 @@
   :root[data-ui="iron"] .is-iron .hw-hd-page { padding: calc(4 * var(--m-ap)) calc(3 * var(--m-ap)) 0 var(--m-ap); margin-top: calc(-4 * var(--m-ap)); }
   :root[data-ui="iron"] .is-iron :is(.hd-depth, .hd-perf) { margin-bottom: calc(1.5 * var(--m-ap)); }
   /* the press keeps its metal and its size; the head's line gives it room above and below */
-  :root[data-ui="iron"] .is-iron .hd-head > .hd-guide { height: calc(15 * var(--m-ap)); margin-block: calc(-3 * var(--m-ap)); padding-block: 0; line-height: 1; }
+  :root[data-ui="iron"] .is-iron .hd-head > .hd-guide { height: calc(15 * var(--m-ap)); margin-block: calc(-5 * var(--m-ap)) calc(-1 * var(--m-ap)); padding-block: 0; line-height: 1; }
   :root[data-ui="iron"] .is-iron :is(.hd-head, .hd-intro) { margin-bottom: calc(1.5 * var(--m-ap)); }
   :root[data-ui="iron"] .is-iron .hd-intro { line-height: 1.2; }
   :root[data-ui="iron"] .is-iron .hd-trip { margin: var(--m-ap) 0 calc(.5 * var(--m-ap)); }
@@ -589,7 +596,7 @@
   :root[data-ui="iron"] .is-iron .hi-grounds { grid-area: 2 / 1; }
   :root[data-ui="iron"] .is-iron .hi-party { grid-area: 3 / 1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   :root[data-ui="iron"] .is-iron .hi-seat:not(.is-open) { grid-template: "face name" "face lv" "face st" "fit fit" / auto minmax(0, 1fr); margin: 0; padding: 0; }
-  :root[data-ui="iron"] .is-iron .hw-hunt-detail { grid-area: 2 / 2 / 4 / 3; }
+  :root[data-ui="iron"] .is-iron :is(.hw-hunt-detail, .hi-nopick) { grid-area: 2 / 2 / 4 / 3; }
   :root[data-ui="iron"] .is-iron .hc { position: static; grid-area: 2 / 1 / 4 / 2; min-height: 0; }
   :root[data-ui="iron"] .is-iron.is-versus .hi-grounds { visibility: hidden; }
 }
@@ -645,6 +652,8 @@
 /* the lowest screen (1280x593): Starting Depth says where the next hunt begins, so the line that says it again gives the Multipliers its room */
 @media (max-height: 620px) {
   :root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hd-note { display: none; }
+  :root[data-ui="iron"] .is-iron .hd-read b { line-height: 1.1; }
+  :root[data-ui="iron"] .is-iron .dp-ends { height: 13px; }
   :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hd-page[data-tab="overview"] > [data-pane="overview"] { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: calc(6 * var(--m-ap)); }
   :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hf-risks { gap: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hf-pen:not([hidden]) { left: calc(100% + 2 * var(--m-ap)); column-gap: calc(2 * var(--m-ap)); padding-inline: calc(2 * var(--m-ap)) 0; letter-spacing: -.015em; }

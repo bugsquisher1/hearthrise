@@ -364,7 +364,7 @@ function groundOf(cs, h, open = false) {
     parties came back at Level 16 to the Sewer, Levels 5 to 9, and nothing on the report said to move on). */
 export function outgrownNow(cs) {
   const h = huntOf(cs), g = h && !h.ended ? groundOf(cs, h, true) : null;
-  return g && g.past ? { band: g.was.band, name: g.row.name } : null;
+  return g && g.past ? { hunt: g.row.hunt, band: g.was.band, name: g.row.name } : null;
 }
 
 /**

@@ -130,6 +130,7 @@ export const BENCH_TEXT = Object.freeze({
   queue_remove: 'Remove {job}',
   queue_missed: '{job} not started: {why}',
   queue_storage: 'Storage Full',
+  queue_over: 'The queue needs {need} of Work Time. {left} is left after this job.',
   queue_gold: 'Not Enough Gold',
   stop_current: 'Stop Current Job',
   stop_note: 'Finished items are kept. Unused ingredients return to Storage.',
@@ -137,7 +138,7 @@ export const BENCH_TEXT = Object.freeze({
   /* THE FOOT */
   day_hero: '{name}\'s Work Time Remaining',
   resets_in: 'Resets In',
-  goes_to_storage: 'Finished goods go to Storage',
+  goes_to_storage: 'Finished goods go to Storage, shared by all heroes',
   /* THE WORKSTATIONS window's own lines */
   trade_level: '{trade} {level}',
   tier_label: 'Tier {tier} · {name}',

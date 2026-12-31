@@ -23,26 +23,24 @@ import { t } from '../../render/player-text.js';
 import { uiIron } from '../../render/ui-skin.js';
 import { runIntent } from '../intent-words.js';
 import { huntOf } from '../../session/hunt-sections.js';
+import { keepsLimit } from '../../session/quest-sections.js';
 import { huntName } from '../../session/party-sections.js';
 import { companyPlanOf } from '../../session/company-sections.js';
 import { setHeroPlan } from '../../session/company-intents.js';
-import { dangerOf, onScale, depthOf, depthNow, limitWord } from '../../session/danger-sections.js';
-import { setDepthLimit } from '../../session/danger-intents.js';
+import { choseLimit, dangerOf, onScale, depthOf, depthNow, limitOn, limitWord } from '../../session/danger-sections.js';
+import { limitFirst, setDepthLimit } from '../../session/danger-intents.js';
 import { partyOutOf } from '../../session/party-home.js';
 import { lootRoomOf } from '../../session/item-sections.js';
-import { LIMIT_PLATES, limitHtml, limitNow, limitStep, patchLimit, platesHtml, wantOf } from './depth-limit.js';
+import { LIMIT_PLATES, limitHtml, limitNow, limitStep, limitTyped, patchLimit, platesHtml, wantOf } from './depth-limit.js';
 import { asksFirst } from '../armed-ask.js';
 import { lateImport } from '../../utils/late-import.js';
 import { planAskOf } from '../go-ask.js';
 import { trainsNow } from '../training-words.js';
 
-/** A boss fight's Risk by its plain word (Careful, Steady, Bold): a hunting ground has none. */
-export const stanceName = (id) => t('hunts.stance_' + id);
-
 /** The Depth Limit (built once, beside the tier row; hidden off the scale). */
 export function stanceHtml() {
   return '<div class="hw-stance" hidden><h4 class="hw-hd-h">' + t('depth.limit') + '</h4><span class="hw-tiers is-on" role="group" aria-label="' + t('depth.limit') + '">'
-    + '<span class="hh-segs">' + platesHtml('<button type="button" class="hh-seg"', 'small') + '</span></span>' + limitHtml() + '<p class="hw-stance-note"></p><p class="hw-before-line is-short hw-stance-die"></p><p class="hw-stance-depth"></p></div>';
+    + '<span class="hh-segs">' + platesHtml('<button type="button" class="hh-seg"', 'small') + '</span></span>' + limitHtml() + '<p class="hw-stance-note"></p><p class="hw-before-line is-short hw-stance-die"></p><p class="hw-stance-depth"></p></div><button type="button" class="hh-tool hw-limit-fold" data-hs-act="limit-fold" aria-expanded="false" hidden></button>';
 }
 
 /** The pick on a scale ground: the server's Depth Limit pressed, and the depth this hero last held here. A member reads its leader's (the server refuses
@@ -50,8 +48,8 @@ export function stanceHtml() {
 export function patchStance(det, ctx, o) {
   const box = det.querySelector('.hw-stance');
   if (!box) return;
-  const on = onScale(o.hunt);
-  prop(box, 'hidden', !on);
+  const on = onScale(o.hunt), fold = det.querySelector('.hw-limit-fold');
+  prop(box, 'hidden', !on); if (fold) { const folds = on && !fold.closest('.is-iron'); /* the older phone look alone folds it */ prop(fold, 'hidden', !folds); cls(fold.parentElement, 'is-limit-shut', folds && fold.getAttribute('aria-expanded') !== 'true'); }
   if (!on) return;
   const d = dangerOf(ctx.character);
   /* the plan's limit is what a press moves; what the hunt under way plays (a death lowers it) is said on the note. A leader home while its own heroes hunt on
@@ -59,15 +57,17 @@ export function patchStance(det, ctx, o) {
      none where the server says none: a friend's hunt tells no limit (1911-party-hunt-risk.sql) */
   const theirs = o.out && o.out.playing && o.out.playing.hunt === o.hunt ? o.out.playing : null;
   const live = !!d && !!d.playing && d.playing.hunt === o.hunt ? d.playing : theirs;
-  const limit = !d ? null : o.follower || o.back ? (live && Number.isInteger(live.limit) ? live.limit : null) : wantOf(d, o.saving);
+  const limit = !d ? null : o.follower || o.back ? (live && Number.isInteger(live.limit) ? live.limit : null) : wantOf(limitOn(ctx.character, o.hunt), o.saving);
   for (const b of box.querySelectorAll('[data-to]')) {
     attr(b, 'aria-pressed', String(limit !== null && String(limit) === b.getAttribute('data-to')));
     prop(b, 'disabled', !d || o.pending || o.follower);
   }
   /* every reason the pick is off is said on the line under it (say-why SW-2): a member's limit is its leader's, and before the server's section comes it is being read */
-  text(box.querySelector('.hw-stance-note'), o.follower ? (limitWord(live) ? t('hunts.limit_leader', { limit: limitWord(live) }) : t('hunts.stance_leader')) : !d ? t('hunts.stance_reading') : limitNow(d, live));
+  text(box.querySelector('.hw-stance-note'), o.follower ? (limitWord(live) ? t('hunts.limit_leader', { limit: limitWord(live) }) : t('hunts.stance_leader')) : !d ? t('hunts.stance_reading') : limitNow(d, live) || (limitOn(ctx.character, o.hunt) !== d.limit ? t('depth.limit_new', { n: limit }) : ''));
   text(box.querySelector('.hw-stance-die'), o.die || '');
   prop(box.querySelector('.hw-stance-die'), 'hidden', !o.die);
+  /* a phone folds the row away (windows.css): the page under it had 26 px left (reviewed 2026-12-30) */
+  if (fold) text(fold, t('depth.limit') + ' ' + (limit ?? ''));
   patchLimit(det, ctx, { hunt: o.hunt, limit, follower: o.follower, pending: o.pending });
   const now = !!live && Number.isInteger(live.step), held = d ? now ? depthNow(live) : depthOf(o.hunt, d.held[o.hunt]) : null;
   text(box.querySelector('.hw-stance-depth'), !d ? '' : held ? t(now ? 'hunts.depth_now' : 'hunts.depth_held', held) : t('hunts.depth_new'));
@@ -111,13 +111,14 @@ export function patchPlan(det, ctx, o) {
 }
 
 /** Every press this pane draws on a ground's page: the window routes each of them to actPlan. */
-export const PLAN_ACTS = Object.freeze(['go-as', 'plan-here', 'limit']);
+export const PLAN_ACTS = Object.freeze(['go-as', 'plan-here', 'limit', 'limit-typed', 'limit-fold']);
 
 /* A PRESS WHILE A DEPTH LIMIT IS BEING SAVED IS KEPT (review 2026-12-23 H71: a limit, then Start Hunt within a third of a second, and the Start was lost
    without a word): the last one pressed is saved after it, and the page's Enter, `sc.saving.enter` its ground, goes once it is. A save refused sends neither. */
 const REST_MS = 350;
 async function saveLimit(ctx, sc, repaint, enter, to) {
   const cs = ctx.character, iron = uiIron(ctx.doc), busy = t('heroes.sending');
+  choseLimit(cs, sc.pick);
   if (sc.saving) { sc.saving.limit = to; repaint(); return; }
   if (sc.pending) return;
   /* the plates and the number say what is on, so the answer is only when it starts, on the head's own line (sayFoot): nothing moves under the pointer */
@@ -147,13 +148,20 @@ export function actPlan(ctx, sc, repaint, action, el, enter) {
     if (!hunt || !co) return true;
     const undo = co.planHunt === hunt;
     if (!sc.pending && asksFirst(sc, undo ? null : planAskOf(cs, hunt))) { repaint(); return true; }
-    runIntent(sc, repaint, () => setHeroPlan(ctx.account, cs, undo ? null : hunt), t('heroes.sending'),
+    runIntent(sc, repaint, async () => { const kept = undo ? null : await limitFirst(ctx.account, cs, hunt); return kept && !kept.ok ? kept : setHeroPlan(ctx.account, cs, undo ? null : hunt); }, t('heroes.sending'),
       () => (undo ? t('hunts.plan_undone') : t(trainsNow(cs) ? 'hunts.plan_train_saved' : uiIron(ctx.doc) ? 'hunts.ir_plan_saved' : 'hunts.plan_saved', { ground: huntName(hunt) })), cs);
     return true;
   }
+  if (action === 'limit-fold') { attr(el, 'aria-expanded', String(el.getAttribute('aria-expanded') !== 'true')); repaint(); return true; }
   if (action === 'limit') {
-    const d = dangerOf(cs), set = Number(el.getAttribute('data-to')), to = !d ? null : LIMIT_PLATES.includes(set) ? set : limitStep(sc, d, Number(el.getAttribute('data-by')));
-    if (to !== null && to !== wantOf(d, sc.saving)) saveLimit(ctx, sc, repaint, enter, to);
+    const now = limitOn(cs, sc.pick), set = Number(el.getAttribute('data-to')), to = now === null ? null : LIMIT_PLATES.includes(set) ? set : limitStep(sc, now, Number(el.getAttribute('data-by')));
+    if (to !== null && (to !== wantOf(now, sc.saving) || (!sc.saving && keepsLimit(cs)))) saveLimit(ctx, sc, repaint, enter, to);
+    return true;
+  }
+  if (action === 'limit-typed') {
+    const now = limitOn(cs, sc.pick), to = now === null ? null : limitTyped(el.value);
+    if (now !== null) el.value = String(to === null ? wantOf(now, sc.saving) : to);
+    if (to !== null && (to !== wantOf(now, sc.saving) || (!sc.saving && keepsLimit(cs)))) saveLimit(ctx, sc, repaint, enter, to);
     return true;
   }
   if (action === 'go-as') {

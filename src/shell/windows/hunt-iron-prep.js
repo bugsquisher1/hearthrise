@@ -13,13 +13,12 @@ import { text, cls, attr, markup } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { listWords, whole, capital, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
-import { CONSUMABLES } from '../../data/consumables.js';
 import { dec } from '../../data/lang.js';
 import { levelOf } from '../../session/character-sections.js';
-import { nameOf, blessingsOf, carriedOf } from '../../session/item-sections.js';
+import { bankOf, nameOf, blessingsOf } from '../../session/item-sections.js';
 import { settingsOf } from '../../session/hunt-sections.js';
 import { restoresOn } from '../../hunt-view/cast-view.js';
-import { itemIconHtml, itemName } from '../widgets/bits.js';
+import { itemIconHtml } from '../widgets/bits.js';
 import { amountOf, splitOf, OVER_S } from '../widgets/iron-supplies.js';
 import { beforeLines, reserveWords, supplyCells } from '../hunt-go.js';
 import { lastsOf } from '../supply-dry.js';
@@ -42,13 +41,10 @@ export function beforeRow(l) {
 }
 
 /* store food too weak for the ground, by its name: the new bar shows no slot numbers (next-copy review 2026-12-23 H47) */
-const weakRow = (w, h, hunt) => ({ label: t('hunting.food'), value: t(!w.hp ? 'bar.food_weak' : ownFood(h) ? 'depth.weak_food_after' : 'depth.weak_food', Object.assign({}, w, { own: ownFood(h), heal: whole(onGround(h, hunt, 'food', w.amount)) })), more: '' });
-/* the hero's own food, eaten before the store's, by its name, or '': the warning is of what comes after it (play review, 2026-12-28: "Salted Shrimp" beside a bag of Cooked Shrimp) */
-function ownFood(h) {
-  const set = settingsOf(h), has = new Set((carriedOf(h) || []).filter((r) => r.qty > 0).map((r) => r.id));
-  const sl = set && set.slots.find((s) => s && !s.empty && s.enabled !== false && s.action && s.action.type === 'consume' && has.has(s.action.id) && (CONSUMABLES[s.action.id] || {}).kind === 'food');
-  return sl ? itemName(sl.action.id) : '';
-}
+const weakRow = (w, h, hunt) => ({ label: t('hunting.food'), value: t(!w.hp ? 'bar.food_weak' : ownFood(h, hunt) ? 'depth.weak_food_after' : 'depth.weak_food', Object.assign({}, w, { own: ownFood(h, hunt), heal: whole(onGround(h, hunt, 'food', w.amount)) })), more: '' });
+/* the hero's own food, eaten before the store's, by its name, or '': the warning is of what comes after it (play review, 2026-12-28: "Salted Shrimp" beside a bag of
+   Cooked Shrimp; played 2026-12-30: and beside 75 the hunt takes from Storage) */
+const ownFood = (h, hunt) => { const at = (supplyCells(h, hunt) || {}).food; return at && at.own ? at.own.name : ''; };
 
 /**
  * WHAT NEEDS ATTENTION among the heroes a press sends (`going`: go-ask.js goingOwn): [{ key, cs, name, mine, label, words, short, bar, moves }]. A supply that is
@@ -92,8 +88,9 @@ function cellOf(k, c, who, kind = '', h = null, hunt = '') {
   if (!c) return { icon: null, words: '', tone: null, gives: '', tip: '' };
   const { own, store } = c, sub = who + ' · ' + t(k), sells = store ? tipRow(t('depth.when_out'), store.name) + tipRow(t('depth.price'), t('hunts.f_price', { price: store.price, each: store.each })) : tipRow(t('depth.when_out'), t('depth.nothing'));
   const n = UNIT[kind] && (own || store) ? amountFor(h, (own || store).id, kind, hunt) : 0, gives = givesWords(kind, n), does = givesTip(kind, n);
-  if (own) return { icon: own.id, words: own.free ? t('hunts.unlimited') : whole(own.n), tone: null, gives,
-    tip: tipCard(own.name, sub, does + (own.free ? tipRow(t('depth.carried'), t('hunts.unlimited')) : tipRow(t('depth.carried'), whole(own.n - own.stored)) + (own.stored ? tipRow(t('depth.stored'), whole(own.stored)) : '')) + sells) };
+  const inStore = own && h ? ((bankOf(h) || []).find((r) => r.id === own.id) || { qty: 0 }).qty : 0;
+  if (own) return { icon: own.id, words: own.free ? t('hunts.unlimited') : whole(own.all), tone: null, gives,
+    tip: tipCard(own.name, sub, does + tipRow(t('ironhud.can_use'), own.free ? t('hunts.unlimited') : whole(own.all)) + (inStore > 0 && !own.free ? tipRow(t('hud.ir_stored'), whole(inStore)) : '') + sells) };
   if (store) return { icon: store.id, words: t('depth.gp', { price: store.price }), tone: h && reserveWords(h) ? 'loss' : 'gold', gives, tip: tipCard(store.name, sub, does + tipRow(t('depth.price'), t('hunts.f_price', { price: store.price, each: store.each })) + tipLine(t('depth.as_used'))) };
   return { icon: null, words: t('hunts.f_none'), tone: 'loss', gives: '', tip: tipCard(t('hunts.f_none'), sub, tipLine(t('depth.no_slot_stock'))) };
 }
@@ -133,7 +130,7 @@ export const cellsHtml = () => '<div class="hp-cells">' + COLS.map(([k, label]) 
 /** The supplies of hero `h` on ground `hunt`, in `box` (cellsHtml's). Answers what they are (hunt-go.js supplyCells). */
 export function patchCells(box, ctx, h, hunt) {
   const who = nameOf(h) || t('away.your_hero'), c = /** @type {any} */ (supplyCells(h, hunt) || {}), shot = c.ammo || !c.rune ? 'hunting.ammo' : 'hunting.runes';
-  const cells = { food: cellOf('hunting.food', c.food, who, 'food', h, hunt), drink: cellOf('hunting.drink', c.drink, who, 'drink', h, hunt), shot: cellOf(shot, c.ammo || c.rune, who), bless: blessOf(blessingsOf(h), who) };
+  const cells = { food: cellOf('hunting.food', c.food, who, 'food', h, hunt), drink: cellOf('hunting.drink', c.drink, who, 'drink', h, hunt), shot: cellOf(shot, c.ammo || c.rune, who, '', h), bless: blessOf(blessingsOf(h), who) };
   for (const cell of box.querySelectorAll('.hp-cell')) {
     const k = cell.getAttribute('data-k'), x = cells[k], [label, sock, words, gives] = cell.children;
     if (!TIPS.has(cell)) hover(cell, () => TIPS.get(cell) || '');

@@ -1360,9 +1360,24 @@ async function hallDoor(page, tag, fails) {
       const inside = (r) => !!r && r.top >= s.top - 0.5 && r.bottom <= s.bottom + 0.5 && !window.__cross(r, foot);
       return { food: inside(window.__r('.hw-hd-hall .hw-hall-food')), press: inside(window.__r(press)) && window.__hits(press) }; });
   };
-  /* Bold's Depth Limit, on the same foot: both presses a thumb's (30 x 26 until the review of 2026-12-24) */
-  const limit = await page.evaluate(() => Array.from(document.querySelectorAll('.hw-hd-foot .hw-limit .hh-seg')).map((b) => { const r = b.getBoundingClientRect(), x = r.left + r.width / 2; let h = 0; for (let y = r.top - 30; y < r.bottom + 30; y++) if (document.elementFromPoint(x, y) === b) h++; return Math.round(r.width) + 'x' + h; }));
-  if (limit.length !== 2 || limit.some((x) => x.split('x').some((n) => n < 39))) fails.push('PH-32 [' + tag + '] the Depth Limit\'s presses are ' + JSON.stringify(limit));
+  /* the Depth Limit's own press opens its row, and stays where it was pressed, whole (played on a phone 2026-12-30: open, half of it lay under the screen's edge) */
+  const fold = () => page.evaluate(() => { const b = document.querySelector('.hw-limit-fold'), f = document.querySelector('.hw-hd-foot').getBoundingClientRect(), r = b.getBoundingClientRect(); return { open: b.getAttribute('aria-expanded'), whole: r.height > 20 && r.top >= f.top - 0.5 && r.bottom <= Math.min(f.bottom, innerHeight) + 0.5, above: r.bottom <= document.querySelector('.hw-hd-foot .hw-tiers').getBoundingClientRect().top + 0.5 }; });
+  await page.click('.hw-limit-fold', { timeout: 2500 }).catch(() => null);
+  await page.waitForTimeout(250);
+  const wide = page.viewportSize();
+  await page.setViewportSize({ width: 734, height: 343 });
+  await page.waitForTimeout(500);
+  const opened = await fold();
+  if (opened.open !== 'true' || !opened.whole || !opened.above) fails.push('PH-32 [' + tag + '] pressed, the Depth Limit reads ' + JSON.stringify(opened));
+  await page.setViewportSize(wide);
+  await page.waitForTimeout(500);
+  await page.evaluate(() => document.querySelector('.hw-hd-foot .hw-limit').scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(150);
+  /* Bold's Depth Limit, on the same foot: both presses and the number a thumb's (30 x 26 until the review of 2026-12-24) */
+  const limit = await page.evaluate(() => Array.from(document.querySelectorAll('.hw-hd-foot .hw-limit :is(.hh-seg, input)')).map((b) => { const r = b.getBoundingClientRect(), x = r.left + r.width / 2; let h = 0; for (let y = r.top - 30; y < r.bottom + 30; y++) if (document.elementFromPoint(x, y) === b) h++; return Math.round(r.width) + 'x' + h; }));
+  if (limit.length !== 3 || limit.some((x) => x.split('x').some((n) => n < 39))) fails.push('PH-32 [' + tag + '] the Depth Limit\'s presses are ' + JSON.stringify(limit));
+  await page.click('.hw-limit-fold', { timeout: 2500 }).catch(() => null);
+  await page.waitForTimeout(250);
   const head = await at('head');
   if (!head.food) fails.push('PH-32 [' + tag + '] with the hall\'s head at the page\'s top, its red food line is under the fold or under Enter');
   if (!head.press) fails.push('PH-32 [' + tag + '] with the hall\'s head at the page\'s top, its press is cut off or under Enter');
@@ -2338,7 +2353,7 @@ async function cardComesBack(o, tag, fails) {
   /* ...but never the Mill Cellar's: the fight waits for that tip, so the notice waits behind it (played 2026-12-26: a Talent notice left a paused fight with nothing to press) */
   const wear = (id) => page.evaluate((x) => { const c = document.querySelector('[data-hs-widget="hunt-topbar"] > .hs-pointer'), was = c.getAttribute('data-tutorial'); c.setAttribute('data-tutorial', x); window.dispatchEvent(new Event('resize')); return was; }, id);
   let was = null;
-  for (const id of ['cellar_food', 'quest_home']) {   // and the way home after a long hunt (played 2026-12-29: a Rare notice hid it)
+  for (const id of ['cellar_food', 'quest_home', 'quest_claim_gear']) {   // and the way home after a long hunt (played 2026-12-29: a Rare notice hid it)
     const wore = await wear(id); was = was || wore;
     await page.waitForTimeout(700);
     const held = await look(), over = await page.evaluate(() => { const l = document.querySelector('.hw-alert'); return !!l && getComputedStyle(l).visibility === 'visible'; });
@@ -2392,9 +2407,9 @@ async function thumbTown(page, tag, fails) {
   if (!(await openKey(page, 'h', 'hunts'))) { fails.push('PH-52 [' + tag + '] CONTROL: Hunts did not open'); return; }
   await page.click('.hw-hunt[data-hunt="millrace_sewer"]', { timeout: 4000 }).catch(() => null);
   await wait(page, () => document.querySelector('.hw-hd-lineup .hw-hd-mon.is-drawn'), null, 5000);
-  const f = await page.evaluate(() => ['.hw-plan-here', '.hw-hunt-enter', '.hw-hd-foot .hw-tiers'].map((q) => window.__r('[data-hs-win="hunts"] ' + q)).map((q) => q && [Math.round(q.top + q.height / 2), Math.round(q.left), Math.round(q.right)]));
-  if (f.some((q) => !q) || Math.max(...f.map((q) => q[0])) - Math.min(...f.map((q) => q[0])) > 4) fails.push('PH-52 [' + tag + '] Set as next hunt, the Risk and Enter are not on one row: ' + JSON.stringify(f));
-  else if (f[1][1] < f[0][2] || f[1][1] < f[2][2]) fails.push('PH-52 [' + tag + '] Enter is not at the row\'s end: ' + JSON.stringify(f));
+  const f = await page.evaluate(() => ['.hw-limit-fold', '.hw-hunt-enter'].map((q) => window.__r('[data-hs-win="hunts"] ' + q)).map((q) => q && [Math.round(q.top + q.height / 2), Math.round(q.left), Math.round(q.right)]));
+  if (f.some((q) => !q) || Math.max(...f.map((q) => q[0])) - Math.min(...f.map((q) => q[0])) > 4) fails.push('PH-52 [' + tag + '] the folded Depth Limit and Enter are not on one row: ' + JSON.stringify(f));
+  else if (f[1][1] < f[0][2]) fails.push('PH-52 [' + tag + '] Enter is not at the row\'s end: ' + JSON.stringify(f));
   const mon = await shortOf(page, '[data-hs-win="hunts"] .hw-hd-mon-name', 40);
   if (mon) fails.push('PH-52 [' + tag + '] a creature\'s name is under 40 px: ' + mon);
   /* a clan's box and a leaderboard name need a server's rows: their classes are drawn in the open window */
@@ -3517,10 +3532,12 @@ const MUTANTS = [
   ['PH-36 a tab never says where its hero is', 'src/app/character-strip.js', "  patchWhere(li.querySelector('.char-where'), x.doing.kind, glyphs);\n", '', ['four']],
   ['PH-36 a phone draws no place mark', 'src/styles/app.css', '  .char-where:not([hidden]) { display: grid; }\n', '', ['four']],
   ['PH-36 a hunting hero is marked in town', 'src/app/character-strip.js', "{ hunting: 'attack', training", "{ hunting: 'uiCastle', training", ['four']],
-  ['PH-32 the Depth Limit\'s row cuts the page over it', 'src/styles/windows.css', '{ row-gap: 2px; padding-block: 4px 6px; }', '{ }'],
+  ['PH-32 the Depth Limit\'s row cuts the page over it', 'src/styles/windows.css', '{ row-gap: 2px; padding-block: 4px 6px; }', '{ row-gap: 2px; padding-block: 60px; }'],
+  ['PH-32 the Depth Limit\'s number is a thin line to a thumb', 'src/styles/windows.css', '.hw-limit input { position: relative; height: 42px;', '.hw-limit input { position: relative; height: 16px;'],
+  ['PH-32 the Depth Limit\'s press goes under the screen once open', 'src/styles/windows.css', '.hw-limit-fold:not([hidden]) { display: block; }', '.hw-limit-fold:not([hidden]) { display: block; order: 1; }'],
   ['PH-32 the Depth Limit\'s presses are 26 px on a phone', 'src/styles/windows.css', "  .hw-hd-foot .hw-limit .hh-seg::before { content: ''; position: absolute; inset: -3px 0 -13px; }\n", ''],
   ['PH-40 the list leaves its spare room blank', 'src/shell/window-fit.js', "    if (n) { el.style.setProperty(MORE, cut / n + 'px'); el.setAttribute(TRIM, ''); return; }", ''],
-  ['PH-40 a creature\'s words stand under it on a phone', 'src/styles/windows.css', '  .hw-hunt-detail .hw-hd-mon { display: grid;', '  .hw-hunt-detail .hw-hd-mon { display: flex; flex-direction: column;'],
+  ['PH-40 a creature\'s words stand under it on a phone', 'src/styles/windows.css', '  .hw-hunt-detail .hw-hd-mon { display: grid;', '  .hw-hunt-detail .hw-hd-mon { display: flex; flex-direction: column; row-gap: 24px;'],
   ['PH-40 a head stands over nothing', 'src/shell/window-fit.js', '>= line - CUT_MIN_PX) { cut += Math.ceil(line - t); line = t; }', '>= line - CUT_MIN_PX) { ; }'],
   ['PH-37 the name shares a line with its depth', 'src/styles/hunt.css', '  .ht-ground { display: flex; flex-flow: column; flex: 0 1 auto;', '  .ht-ground { display: flex; flex: 0 1 auto;'],
   ['PH-37 a squeezed bar cuts its Risk', 'src/styles/hunt.css', '  .app .hs-widget.is-squeezed .ht-bar .ht-mark { flex: 1 1 0; margin: 0; white-space: normal; font-size-adjust: var(--f-ui-aspect); }\n', ''],
@@ -3536,8 +3553,9 @@ const MUTANTS = [
   ['PH-38 the panel cuts through the line under the seats', 'src/shell/hud-room.js', '    if (body.style.maxHeight !== v) body.style.maxHeight = v;\n', ''],
   ['PH-38 a phone seat keeps the desktop\'s mana bar', 'src/styles/hunt.css', '.is-thin .hp-main > .hh-gauge.is-mana { height: 5px; }\n', ''],
   ['PH-39 a card an alert hid stays hidden', 'src/shell/shell.js', "      w.classList.toggle('is-short-room', !!alert && room < SHORT_ROOM);", "      if (!!alert && room < SHORT_ROOM) w.classList.add('is-short-room');"],
-  ['PH-39 a notice takes the room of the Mill Cellar\'s tip', 'src/shell/shell.js', ' && !worldHud.querySelector(\'.hs-pointer:is([data-tutorial^="cellar_"], [data-tutorial="quest_home"]):not(.is-min)\')', ''],
-  ['PH-39 a notice lies over the Mill Cellar\'s tip', 'src/styles/windows.css', '  .app:has(.is-hunt-topbar > .hs-pointer:is([data-tutorial^="cellar_"], [data-tutorial="quest_home"]):not(.is-min)) .hs-widget.is-alerts { visibility: hidden; }\n', ''],
+  ['PH-39 a notice takes the room of the Mill Cellar\'s tip', 'src/shell/shell.js', ' && !worldHud.querySelector(\'.hs-pointer:is([data-tutorial^="cellar_"], [data-tutorial^="quest_home"], [data-tutorial^="quest_claim_"]):not(.is-min)\')', ''],
+  ['PH-39 a notice lies over a Claim', 'src/styles/windows.css', ', [data-tutorial^="quest_claim_"]):not(.is-min)) .hs-widget', '):not(.is-min)) .hs-widget'],
+  ['PH-39 a notice lies over the Mill Cellar\'s tip', 'src/styles/windows.css', '  .app:has(.hs-pointer:is([data-tutorial^="cellar_"], [data-tutorial^="quest_home"], [data-tutorial^="quest_claim_"]):not(.is-min)) .hs-widget.is-alerts { visibility: hidden; }\n', ''],
   ['PH-39 the camera never hears the card came back', 'src/shell/shell.js', "    if (card) widgets.push({ anchor: phoneLook(doc)", "    if (false) widgets.push({ anchor: phoneLook(doc)"],
   ['PH-9 the stamina panel stands over the coach card', 'src/styles/hunt.css', '  :root:has(.hb-buy.is-on) .hs-hud .hs-pointer { display: none; }\n', ''],
   ['PH-22 the create screen\'s legal links are a line tall', 'src/styles/app.css', '  .auth-legal:not(.is-links) .auth-link { padding: 11px 4px; margin: 0 -4px; }', '  .auth-legal:not(.is-links) .auth-link-x { padding: 11px 4px; }'],
@@ -3766,7 +3784,7 @@ const MUTANTS = [
   ['PH-52 the colors are 16 px again', 'src/styles/app.css', '.hero-dye { width: 100%; height: 32px; }', '.hero-dye { width: 16px; height: 16px; }'],
   ['PH-52 Pick Colors before a weapon is an empty page', 'src/app/hero-create.js', "(set ? '' : t('heroes.colors_pick_first'))", "''"],
   ['PH-52 the next unlock shares the XP\'s line', 'src/styles/windows.css', '  .hw-trades .hw-skill-next { grid-column: 1 / -1; white-space: normal; }\n', ''],
-  ['PH-52 Set as next hunt takes a row of its own', 'src/styles/windows.css', '  .hw-hd-foot .hw-plan-here { order: 1; flex: 1 1 40px;', '  .hw-hd-foot .hw-plan-here { order: 1; flex: 1 0 100%;'],
+  ['PH-52 the folded Depth Limit takes a row of its own', 'src/styles/windows.css', '.hw-limit-fold:not([hidden]) { display: block; }', '.hw-limit-fold:not([hidden]) { display: block; flex: 1 0 100%; }'],
   ['PH-52 the connection\'s line lies on the hunt bar', 'src/styles/app.css', '  body:has(.ht-bar .hh-intent-msg:not(:empty)) > .conn-line { top: 132px; }\n', ''],
   ['PH-52 nothing sent stays on the hunt bar', 'src/shell/widgets/hunt-topbar.js', "attr(msg, 'data-lost', null); text(msg, '');", "attr(msg, 'data-lost', null);"],
   ['PH-52 Town and Home are 30 px', 'src/styles/app.css', '  .char-place .world-scene { min-height: 40px;', '  .char-place .world-scene { min-height: 30px;'],

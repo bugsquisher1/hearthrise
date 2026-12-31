@@ -37,6 +37,9 @@
 //         buffs, purse, premium or bestiary; the viewer's own row stays whole.
 //   LV-OWN A NEW PARTY'S FIRST HUNT, VIEWED (Tyler 2026-12-29, heroes jumping): the player's own heroes come with their whole setup, so the
 //         browser foresees the Levels and skills all four gain and every commit matches; another player's hero stays frozen.
+//   LV-LEVEL A LEVEL IS NO CHANGED SETUP (2026-12-31, live-setup.js): a new party's start points, each hero built at its window's Level as the server
+//         builds it (its start bar, auto-spend's Talents), read as the setup the prediction runs through every Level it gained itself. A Talent the
+//         player learned, a setting and a Level from outside the hunt are each another setup, which restarts the view.
 //   LV-K  THE LEADER CHOOSES (Tyler 2026-10-20): a party whose leader (seat 1, a peer of the
 //         viewer) picked 7 and the viewer 3 runs 7 on the server, and the viewer's browser
 //         predicts that pull (every commit matches): the peer's frozen hero carries `lead`.
@@ -248,6 +251,7 @@ async function load(base) {
     GR: await u('src/core/hunt/grid.js'),
     LS: await u('src/core/hunt/leash.js'),
     SPAWN: await u('src/core/hunt-spawn.js'),
+    RD: Object.assign({}, await u('src/core/roads.js'), { disciplineOf: (await u('src/data/hunt-roles.js')).disciplineOf }),
     SB: await u('src/data/supply-basics.js'),
     XP: await u('src/core/xp.js'),
     MB: await u('src/core/member.js'),
@@ -617,6 +621,28 @@ function rules(M) {
     const rows = server(M, mixed).live('a').members;
     ok('LV-OWN', rows.map((m) => (m.frozen ? 'frozen' : 'whole') + (m.self ? '*' : '')).join() === 'whole*,whole,frozen',
       'the rows are ' + rows.map((m) => (m.frozen ? 'frozen' : 'whole') + (m.self ? '*' : '')).join() + " (want the player's two whole, the friend's frozen, though it stands in the same slot)");
+  }
+
+  { // LV-LEVEL: LV-OWN's four, their heroes built again at every start point (hunt-settle.js heroOf), Talents on auto-spend
+    const WEAPONS = ['hammer', 'shield', 'ranged', 'hammer'], hands = {};
+    const mis = ['melee_dps', 'tank', 'ranger', 'melee_dps'].map((role, i) => Object.assign(memberOf(M, 'a', i, role, 1), { key: 'a:' + i, slot: i, levelXp: M.XP.charXpForLevel(2) - 1 }));
+    const talents = (mi) => ({ live: true, auto: hands[mi.key] !== 'by hand', weapons: hands[mi.key] === 'by hand' ? {} : { [M.RD.disciplineOf(WEAPONS[mi.slot])]: standing(mi) }, hearth: standing(mi).hearth, favored: null, expertise: null });
+    const standing = (mi) => M.RD.standingBuild(M.RD.buildOn({ auto: true }, M.RD.disciplineOf(WEAPONS[mi.slot])), M.XP.charLevelFromXp(mi.levelXp));
+    const build = (extra) => { for (const mi of mis) mi.hero = M.SPAWN.heroSetup({ weaponType: WEAPONS[mi.slot], options: (extra && extra[mi.key]) || {}, bar: [], roads: talents(mi), level: M.XP.charLevelFromXp(mi.levelXp) }); };
+    build();
+    const same = [];
+    const r = run(M, mis, 96000, { onCommit: ({ E, srv }) => { build(); same.push(E.sameSetup(srv.live('a'))); } });
+    const off = r.verdicts.filter((x) => x.v !== 'match' && x.v !== 'ahead').length, lv = mis.map((m) => M.XP.charLevelFromXp(m.levelXp));
+    const now = () => r.E.sameSetup(r.srv.live('a'));
+    build({ 'a:1': { stance: 'defensive' } }); const setting = now();
+    hands['a:1'] = 'by hand'; build(); const talent = now();
+    delete hands['a:1']; build(); const back = now();
+    mis[1].levelXp = M.XP.charXpForLevel(lv[1] + 1); build(); const outside = now();
+    console.log(`  LV-LEVEL a new party's start points: ${same.filter(Boolean).length} of ${same.length} the setup it runs; Levels ${lv.join(', ')}; ${off} commits off`);
+    ok('LV-LEVEL', lv.every((n) => n > 1) && off === 0, `CONTROL: Levels ${lv.join(', ')} (want each past 1), ${off} commits off (want 0)`);
+    ok('LV-LEVEL', same.length >= 5 && same.every(Boolean) && back, `${same.filter((x) => !x).length} of ${same.length} start points read as a changed setup, for a Level alone (want 0)`);
+    ok('LV-LEVEL', !setting && !talent, `a changed setting reads the same (${setting}), a Talent choice reads the same (${talent}); want both false`);
+    ok('LV-LEVEL', !outside, 'a Level from outside the hunt reads as the setup the prediction runs');
   }
 
   { // LV-A: ARMOUR WEIGHTS, BOTH PATHS (ruling K7): the PEER tank wears a mixed set (leather dodges, a plate helm
@@ -2642,6 +2668,9 @@ const MUTANTS = [
   ['a non-holder steals from the holder (LV-T, live v0.2.24)', 'src/core/hunt/targeting.js', ' && (holds || onNonTank(m)));', ');', /^LV-T/],
   ['the holder never rotates (LV-T)', 'src/core/hunt/targeting.js', 'return tanks[runs % tanks.length];', 'return tanks[0];', /^LV-T/],
   ['a peer row carries its full setup (LV-P)', 'supabase/functions/hr-accrue/hunt-settle.js', '      if (!own) return', '      if (false) return', /^LV-P/],
+  ['a Level reads as a changed setup (LV-LEVEL)', 'src/hunt-view/live-setup.js', '  heroAtLevel(h, level);', '', /^LV-LEVEL: \d+ of/],
+  ["a Level's Talents read as a changed setup (LV-LEVEL)", 'src/hunt-view/live-setup.js', 'h.roads = standingBuild(h.roads, level);', 'h.roads = h.roads;', /^LV-LEVEL: \d+ of/],
+  ['a Level from outside the hunt is not seen (LV-LEVEL)', 'src/hunt-view/live-setup.js', 'levelOf(String(m.key)) >= level', 'true', /^LV-LEVEL: a Level from/],
   ["the player's other heroes come frozen (LV-OWN)", 'supabase/functions/hr-accrue/hunt-settle.js', '      if (!own) return', '      if (!self) return', /^LV-OWN: \d+ of/],
   ["a friend's hero in the viewer's other slot comes whole (LV-OWN)", 'supabase/functions/hr-accrue/hunt-settle.js', 'const own = String(m.user) === String(user),', 'const own = String(m.user) === String(user) || Number(m.slot) > 0,', /^LV-OWN: the rows/],
   ['the look-ahead is its own number at the edge (LV-H)', 'supabase/functions/hr-accrue/hunt-settle.js', 'export const LIVE_SEEDS = HUNT_TUNING.liveSeeds;', 'export const LIVE_SEEDS = 64;', /^LV-H/],
@@ -2683,7 +2712,7 @@ const MUTANTS = [
   ['a setup change is not written onto a standing hero (LV-S)', 'src/core/combat-sim.js', 'u.stance = s.stance;', 'void 0;', /^LV-S/],
   ['the party defaults read every member the read handed in, not the party standing (KNOWN-F1, LV-ROSTER)', 'src/core/combat-sim.js',
     '    const roles = rolesOf(inWorld(members)), round = roundPmAt(ctx, members, atMs);', '    const roles = rolesOf(members), round = roundPmAt(ctx, members, atMs);', /^LV-ROSTER/],
-  ['every start point reads as the setup already run (LV-S)', 'src/hunt-view/live-engine.js', 'setupOf(live) === st.setup,', 'true,', /^LV-S/],
+  ['every start point reads as the setup already run (LV-S)', 'src/hunt-view/live-engine.js', '&& sameHeroes(st.members,', '&& true || sameHeroes(st.members,', /^LV-S/],
   ['an empty own slot buys its store partner instead of falling to slot 2 (LV-$)', 'src/core/action-rules.js',
     "  if (c && c.source === 'own') return leftOf(hs, want) > 0 ? { id: want, source: 'own', price: 0 } : { why: 'none' };",
     "  if (c && c.source === 'own' && !(leftOf(hs, want) > 0) && shopShotFor(hs, want)) return { id: shopShotFor(hs, want).id, source: 'store', price: shopShotFor(hs, want).price };\n  if (c && c.source === 'own') return leftOf(hs, want) > 0 ? { id: want, source: 'own', price: 0 } : { why: 'none' };", /^LV-\$/],
@@ -2705,7 +2734,7 @@ const MUTANTS = [
   ['the commit names no peer keys (LV-PULL)', 'supabase/functions/hr-accrue/hunt-settle.js',
     'seeds: liveSeeds(inst, out.worldSwingTo, swingsPast(out.settledTo, nowMs)), ...(peers ? { peers } : {}) };', 'seeds: liveSeeds(inst, out.worldSwingTo, swingsPast(out.settledTo, nowMs)) };', /^LV-PULL: .*viewed/],
   ["the browser never judges a commit's peer keys (LV-PULL)", 'src/hunt-view/live-engine.js',
-    'if (Object.hasOwn(st.peers, k) && st.peers[k] !== v) return true;', 'if (false) return true;', /^LV-PULL: .*viewed/],
+    'Object.hasOwn(st.peers, k) && st.peers[k] !== v);', 'false);', /^LV-PULL: .*viewed/],
   ["a peer's key is its setup alone (LV-PULL)", 'src/core/member.js',
     'FROZEN_KEYS.filter((k) => !FROZEN_STATE_KEYS.includes(k))', "['hero']", /^LV-PULL: .*viewed/],
   ["a peer's key holds its HP: a restart every commit (LV-PULL)", 'src/core/member.js',

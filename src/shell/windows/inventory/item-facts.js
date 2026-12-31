@@ -19,7 +19,7 @@ import { MINUS, whole, shortTime } from '../../../render/format.js';
 import { mealPct } from '../../../core/hunt/amount.js';
 import { t } from '../../../render/player-text.js';
 import '../../../data/text/late/details.js';
-import { freePiecesOf, wornPieceOf } from '../../../session/piece-sections.js';
+import { freePiecesOf, waitingPiecesOf, wornPieceOf } from '../../../session/piece-sections.js';
 import { perkFacts } from '../../supply-says.js';
 import { kindWords } from '../../item-lore.js';
 import { imbueOfItem, imbueEffect, imbueHours, imbueSlotOf, imbueWornFrom } from '../../imbue-words.js';
@@ -42,8 +42,8 @@ export function subjectOf(st) {
   if (sc.carry || (sc.tab !== 'bag' && !sc.worn)) return null;
   if (sc.picking && pickedRares(st).cells) return null;   // a selection with Rares in it is the bar's
   if (sc.piece) {
-    const free = freePiecesOf(st.cs), piece = free.find((p) => p.id === sc.piece);
-    return piece ? { key: 'rare:' + piece.id, id: piece.base, piece, slot: null, qty: 1, same: copiesOf(free, piece) } : null;
+    const free = freePiecesOf(st.cs), piece = free.concat(waitingPiecesOf(st.cs)).find((p) => p.id === sc.piece);
+    return piece ? { key: 'rare:' + piece.id, id: piece.base, piece, slot: null, qty: 1, same: piece.forge ? [piece] : copiesOf(free, piece) } : null;
   }
   if (sc.worn) {
     const id = st.eq[sc.worn];

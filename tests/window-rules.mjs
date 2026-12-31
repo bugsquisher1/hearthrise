@@ -159,7 +159,10 @@ function gate(walks) {
       if (aside) continue;
       if (only) console.log(`${size} ${v.view}: ${v.score} (${v.words} words, ${v.numbers} numbers, ${v.presses} presses), the baseline is ${(base[size] || {})[v.view] ?? 'not set'}`);
       if (argv.includes('--write')) (base[size] ??= {})[v.view] = v.score;
-      else if (!only && tooDense(v.score, (base[size] || {})[v.view])) hit(size, v.view, 'density', `scores ${v.score}, the baseline is ${(base[size] || {})[v.view] ?? 'not set (--write)'}: put the rest behind Details, or cut it`);
+      else if (!only && tooDense(v.score, (base[size] || {})[v.view])) {
+        console.log('  what ' + size + ' ' + v.view + ' says: ' + v.lines.join(' / ').slice(0, 3000));   // 193 for 158 once in three runs, and its own answer did not say of what (52732340734)
+        hit(size, v.view, 'density', `scores ${v.score}, the baseline is ${(base[size] || {})[v.view] ?? 'not set (--write)'}: put the rest behind Details, or cut it`);
+      }
     }
   }
   if (!only) for (const k of Object.keys(ALLOW)) if (!used.has(k) && !SOME_RUNS.has(k)) out.set('stale-allow    ' + k + '  excuses nothing: drop the row', []);

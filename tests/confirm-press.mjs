@@ -11,7 +11,7 @@
 // ci-run: node tests/confirm-press.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/confirm-press.mjs --mutate
 //
-// mutant-anchors: src/shell/room-death.js src/shell/windows/inventory/grid.js src/shell/windows/boss-call-pane.js src/shell/windows/boss-hall-pane.js src/shell/armed-ask.js src/shell/go-ask.js src/shell/press-ack.js src/shell/carry-on.js src/shell/shell.js src/shell/windows/hunt-summary.js src/shell/windows/company-pane.js src/shell/windows/away.js src/shell/widgets/alerts.js src/shell/windows/services.js src/shell/windows/shop.js src/shell/windows/inventory/state.js src/shell/windows/house.js src/session/hunt-sections.js src/shell/hero-face.js src/shell/bag-model.js src/shell/intent-words.js src/shell/windows/clan.js src/shell/windows/inventory/key-ring.js src/shell/windows/chat-crier.js src/shell/needs-you/press.js
+// mutant-anchors: src/shell/windows/inventory/grid.js src/shell/windows/boss-call-pane.js src/shell/windows/boss-hall-pane.js src/shell/armed-ask.js src/shell/go-ask.js src/shell/press-ack.js src/shell/carry-on.js src/shell/shell.js src/shell/windows/hunt-summary.js src/shell/windows/company-pane.js src/shell/windows/away.js src/shell/widgets/alerts.js src/shell/windows/services.js src/shell/windows/shop.js src/shell/windows/inventory/state.js src/shell/windows/house.js src/session/hunt-sections.js src/shell/hero-face.js src/shell/bag-model.js src/shell/intent-words.js src/shell/windows/clan.js src/shell/windows/inventory/key-ring.js src/shell/windows/chat-crier.js src/shell/needs-you/press.js
 //
 // The real play.html on the alpha windows' harness (tests/_alpha-windows.mjs: supabase-js and the REST paths stubbed): the real buttons are pressed.
 //   CP-GO     F3 (P1: a hero died on one press): over a ground above the hero, the end card's Hunt again, Hunts' Enter and Set as next hunt each ask first
@@ -27,10 +27,8 @@
 //   CP-AGE    QA pass 11 F4: every question stands one age (armed-ask.js ASK_STANDS_MS), then its button reads its first words and its press asks again; one in flight
 //             does not age, a new question starts again
 //   CP-BLESS  QA pass 11 F4: the end card's Bless asks before gold, by its own button and line
-//   CP-ROOM   QA pass 11 F1 (P1: a Steady hero lost 170,019 Level XP in a called room whose panel said "Cost: no gold") and BR-1 (12-targets 15.2 parts 4, 6, 7):
-//             a called room and a keyed hall read their room's own Risk (the plan's with no pick): on a safe one where the party falls back, on Bold what a death
-//             takes, before the press and inside the confirm, in the engine's number with the server's Blessing cut. The pick sends ONE intent and moves only with
-//             the envelope; a leader's press on Bold tells the other accounts' seats first, and asks nothing if that was refused; a member reads its leader's
+//   CP-ROOM   Tyler 2026-12-30 (3691-boss-no-risk.sql): a called room and a keyed hall have no Risk to pick, whatever an old account saved: both say where the party
+//             retreats, before the press and inside the confirm, promise no death, and tell no friend of one
 //   CP-SWEEP  every window that draws or speaks a confirm holds it under its own id (armed-ask.js holdAsks), so the shell ends it
 //   CP-GOLD   QA pass 12: gold for a service or a thing kept asks once, with what is left, before any of it goes: founding a clan (100,000 gp on a double-click), a title's
 //             claim, a powder and a round, the Town Crier's line, the farm's soil, and every gift to the Works ("Give all 27,449 gp" left 0; live audit 2026-12-07: "Give 1,000 gp" went on one press).
@@ -51,7 +49,6 @@ const FAR = 'krells_hold', PLAN = 'coppercap_warrens', NEAR = 'mill_cellar', IN 
 const UID_ME = 'eeeeeeee-0000-4000-8000-00000000f001', UID_KELL = 'eeeeeeee-0000-4000-8000-00000000f002';   // CP-HAND's clan: this account leads, Kell is a member
 const INV_CLAN = 'eeeeeeee-0000-4000-8000-0000000000e2';   // CP-CLAN-NO: the clan whose invite waits for this account in the Clan window
 const { charXpForLevel } = await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href);
-const { levelDeathLoss } = await import(pathToFileURL(join(ROOT, 'src/core/action-rules.js')).href);
 const { HUNT_INDEX } = await import(pathToFileURL(join(ROOT, 'src/data/hunts.js')).href);
 const SERVICES = {
   time_blocks: { hunt: { kind: 'hunt', available: true, why: null, ms: 0, max_ms: 36000000, ceiling_ms: 50400000, block_ms: 7200000, price: 1400, n: 2, bought: 1, per_day: 2, level: 10 } },
@@ -88,6 +85,8 @@ const HELD_BY = Object.freeze({
   /* a mold's panel under the bag, and the Great Hearth's Forge in both looks (2672-hearth-molds.sql) */
   'src/shell/windows/inventory/mold.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/hearth-forge.js': 'src/shell/windows/hearth.js',
   'src/shell/windows/party-roster.js': 'src/shell/windows/party.js',
+  /* an opened Rare's Sell asks on the Hunt Report's stage, held under hunt-summary */
+  'src/shell/windows/report-sell.js': 'src/shell/windows/report-stage.js',
   /* the new interface's Heroes markup: its rename asks on the window's own scratch */
   'src/shell/windows/characters-iron.js': 'src/shell/windows/characters.js',
   /* the new interface's Shop: its sales and services ask on the Shop's own scratch */
@@ -831,99 +830,45 @@ async function checks(overrides, shots, opts = {}) {
           if (JSON.stringify(no.no) !== JSON.stringify([[['hr_clan_invite_decline', { p_clan: ID }]], ['c1']])) fails.push('CP-CLAN-NO Decline sent ' + JSON.stringify(no.no) + ', want ONE hr_clan_invite_decline naming the clan, and the line gone');
           if (JSON.stringify(no.yes) !== JSON.stringify([[['clan_join', { p_clan_id: ID }]], ['c1', 'c2']])) fails.push('CP-CLAN-NO Accept sent ' + JSON.stringify(no.yes) + ', want the join');
         }
-        /* CP-ROOM: the two boss rooms, the real panes on the real page's DOM, a hero with a Blessing on */
-        const xp = charXpForLevel(90) + 1234, half = levelDeathLoss(xp) - Math.floor(levelDeathLoss(xp) / 2);
-        const room = await page.evaluate(async ([levelXp]) => {
-          const BC = await import('/src/shell/windows/boss-call-pane.js'), BH = await import('/src/shell/windows/boss-hall-pane.js'), HD = await import('/src/data/boss-halls.js');
-          const hall = HD.hallFromGround('krells_hold');
-          const ROOMS = { call: 'millrace_sewer_called', hall: 'krells_hold_hall' };
-          let plan = { risk: 'careful', rooms: {} }, seats = [{ seat: 0, name: 'Bevis', level: 90 }, { seat: 1, name: 'Fenn', level: 90 }], leader = 0, refuse = false;
-          const calls = [];
-          const hero = (slot, name, held) => {
-            const at = { level: { xp: levelXp, level: 90, into: 1, need: 99 }, name, inventory: { [hall.key]: 1 },
-              blessings: { held: held ? [1] : [], permille: held ? 500 : 0, free_until: 30, tiers: [{ tier: 1, permille: 500, price: 14635, held }] },
-            };
-            const read = (k) => (k === 'danger' ? { risk: plan.risk, rooms: plan.rooms, held: {}, playing: null }
-              : k === 'party' ? { id: '5d1c0f2e-0000-4000-8000-00000000aa01', self_seat: slot, leader_seat: leader, max: 4, members: seats } : at[k]);
-            return { slot, status: 'open', record: { residue: {} }, read, load: async () => {}, timeline: null, serverNow: () => Date.now() };
-          };
-          const me = hero(0, 'Bevis', true), fenn = hero(1, 'Fenn', false);
+        /* CP-ROOM: the two boss rooms, the real panes on the real page's DOM, a party with another account's hero in it */
+        const room = await page.evaluate(async () => {
+          const BC = await import('/src/shell/windows/boss-call-pane.js'), BH = await import('/src/shell/windows/boss-hall-pane.js'), HD = await import('/src/data/boss-halls.js'), PS = await import('/src/session/party-sections.js');
+          const hall = HD.hallFromGround('krells_hold'), calls = [];
+          const at = { level: { level: 90, into: 1, need: 99 }, inventory: { [hall.key]: 1 },
+            /* an old account's saved Bold for both rooms and a deep Depth Limit: nothing on the page reads them */
+            danger: { risk: 'bold', limit: 100, rooms: { millrace_sewer_called: 'bold', krells_hold_hall: 'bold' }, held: {}, playing: null },
+            party: { id: '5d1c0f2e-0000-4000-8000-00000000aa01', self_seat: 0, leader_seat: 0, max: 4, members: [{ seat: 0, name: 'Bevis', level: 90 }, { seat: 1, name: 'Oda', level: 90 }] } };
+          const me = { slot: 0, status: 'open', record: { residue: {} }, read: (k) => at[k], load: async () => {}, timeline: null, serverNow: () => Date.now() };
           const quote = { call: 'rat_king', available: true, why: null, who: null, price: 0, fight_fee: 0, fee_pm: 1000, event: null, fight_stamina_ms: 120000, max_fights: 3, limit_ms: 600000, stamina_ms: 28800000,
             covers: 3, heroes: 1, seats: 2, alone: false, drops: [], danger: { boss_level: 25, under: 0, lowest: 90, tank: true, healer: true, no_food: 0 }, totals: { fee: [0, 0, 0], stamina_ms: [120000, 240000, 360000] } };
-          const ctx = { doc: document, glyphs: {}, character: me, peers: () => [me, fenn], now: () => Date.now(), refresh() {}, account: { characters: () => [me, fenn], server: { rpc: async (fn, body) => {
-            calls.push([fn, body]);
-            return fn === 'hr_hunt_party_warn' && refuse ? { ok: false, error: 'rate_limited', body: { ok: false, error: 'rate_limited' } } : { ok: true, body: { ok: true, quote, under: [], floor: null, envelope: {} } };
-          } } } };
-          const PS = await import('/src/session/party-sections.js');
-          /* the panels' own module, by the URL they loaded it under */
-          const AA = await import(new URL((await (await fetch('/src/shell/windows/boss-call-pane.js')).text()).match(/'([^']*armed-ask.js[^']*)'/)[1], location.origin + '/src/shell/windows/').href);
-          const PANEL = { call: [BC.callHtml, BC.patchCall, BC.actCall, 'call-warn', 'millrace_sewer', 'call-no'], hall: [BH.hallHtml, BH.patchHall, BH.actHall, 'hall-warn', 'krells_hold', 'hall-no'] };
-          /* one reading of a panel: the plan, the seats and who leads as the server says them; `pick` a press of the Risk */
-          const read = async (k, o) => {
-            const [html, patch, act, warn, hunt, no] = PANEL[k];
-            plan = { risk: o.risk || 'steady', rooms: o.pick ? { [ROOMS[k]]: o.pick } : {} }; leader = o.leader || 0; refuse = !!o.refuse; calls.length = 0;
-            seats = seats.slice(0, 2).concat(o.stranger ? [{ seat: 2, name: 'Oda', level: 90 }] : []);
+          const ctx = { doc: document, glyphs: {}, character: me, peers: () => [me], now: () => Date.now(), refresh() {}, account: { characters: () => [me], server: { rpc: async (fn, body) => { calls.push([fn, body.p_hunt || null]); return { ok: true, body: { ok: true, quote, envelope: {} } }; } } } };
+          const read = async (html, patch, act, k, hunt) => {
+            calls.length = 0;
             const host = document.createElement('div'); document.body.appendChild(host); host.innerHTML = html();
             const paint = () => patch(host, ctx, { hunt, party: PS.partyMembershipOf(me), now: null, pending: false, other: false });
             const settle = async () => { paint(); await new Promise((ok) => setTimeout(ok, 60)); paint(); };
             await settle();
-            const lines = [...host.querySelectorAll('.hw-room-die li')];
-            const above = host.querySelector('.hw-room-die').compareDocumentPosition(host.querySelector('.hw-call-press')) & 4 ? 'above' : 'below';
-            const segs = [...host.querySelectorAll('[data-hs-act="room-risk"]')];
-            const picked = () => segs.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.getAttribute('data-risk')).join();
-            const out = { lines: lines.map((li) => li.textContent), red: lines.map((li) => li.classList.contains('is-short')).join(), above, picked: picked(), off: segs.every((b) => b.disabled), note2: host.querySelector('.hw-room-risk .hw-stance-note').textContent };
-            if (o.press) { act(ctx, 'room-risk', paint, () => Promise.resolve({}), segs.find((b) => b.getAttribute('data-risk') === o.press)); await settle(); out.after = picked(); }
-            else { act(ctx, warn, paint, () => Promise.resolve({}), null); await settle(); }
-            const note = host.querySelector('.hw-call-warn.is-on .hw-room-note-die');
-            out.note = note ? note.textContent.split('\n') : null;
-            out.ends = note ? / retreats\n?$|Ends when the party retreats/.test(host.querySelector('.hw-call-warn.is-on').textContent) : null;
-            out.sent = calls.filter((c) => c[0] !== 'hr_boss_call_view' && c[1].p_hunt !== null).map((c) => [c[0], c[1].p_hunt, c[1].p_risk || null]);
-            /* the confirm, and a Start that waits for the friends told (1912-party-told-before-bold.sql): the telling stands while it is out, and goes once it is answered */
-            if (o.wait) {
-              let answer; const taken = async () => { const at = Date.now() + 60000; AA.ageAsks(at); AA.ageAsks(at + AA.TOLD_BACK_MS + 1); await new Promise((ok) => setTimeout(ok, 20)); return calls.filter((c) => c[0] === 'hr_hunt_party_warn' && c[1].p_hunt === null).length; };
-              let ran = 0; act(ctx, k + '-go', paint, () => { ran += 1; return new Promise((ok) => { answer = ok; }); }, null);
-              out.wait = [ran, await taken()]; answer({ ok: false, error: 'party_told' }); await settle(); out.wait.push(await taken());
-            }
-            act(ctx, no, paint, () => Promise.resolve({}), null);
-            /* Not yet: what was told is taken back once the confirm has been over a moment (1115-far-pick-taken-back.sql) */
-            if (o.back) { const at = Date.now() + 60000; AA.ageAsks(at); AA.ageAsks(at + AA.TOLD_BACK_MS + 1); await new Promise((ok) => setTimeout(ok, 20)); out.back = calls.filter((c) => c[0] === 'hr_hunt_party_warn' && c[1].p_hunt === null).length; }
+            const line = [...host.querySelectorAll('.hw-before-line')].find((e) => /^Retreat/.test(e.textContent)), pressed = host.querySelector('.hw-call-press'), up = () => !!host.querySelector('.hw-call-warn.is-on');
+            const out = { line: line ? line.textContent : null, above: !!line && !!(line.compareDocumentPosition(pressed) & 4), picks: host.querySelectorAll('[data-risk], .hw-room-die').length, before: up() };
+            act(ctx, k + '-warn', paint, () => Promise.resolve({}), null); await settle();
+            out.asks = up(); out.words = host.querySelector('.hw-call-warn').textContent;
+            let ran = 0; act(ctx, k + '-go', paint, () => { ran += 1; return Promise.resolve({ ok: true }); }, null); await settle();
+            Object.assign(out, { ran, after: up(), sent: calls.filter((c) => c[0] !== 'hr_boss_call_view') });
             host.remove();
             return out;
           };
-          const out = { seated: !!PS.partyMembershipOf(fenn) };
-          for (const k of ['call', 'hall']) {
-            /* no pick plays the default, whatever the plan's Depth Limit made its stance (3600-one-depth-rule.sql) */
-            out[k] = { safe: await read(k, { pick: 'careful', stranger: true }), bold: await read(k, { risk: 'steady', pick: 'bold' }), plan: await read(k, { risk: 'bold', pick: 'steady' }), none: await read(k, { risk: 'bold' }),
-              told: await read(k, { pick: 'bold', stranger: true, back: true }), untold: await read(k, { pick: 'bold', stranger: true, refuse: true }), press: await read(k, { pick: 'bold', press: 'steady' }), same: await read(k, { pick: 'bold', press: 'bold' }),
-              member: await read(k, { pick: 'bold', stranger: true, leader: 2 }), wait: await read(k, { pick: 'bold', stranger: true, wait: true }) };
-          }
-          return Object.assign(out, { rooms: ROOMS });
-        }, [xp]).catch((e) => ({ threw: String(e).slice(0, 400) }));
+          return { seated: !!PS.partyMembershipOf(me), call: await read(BC.callHtml, BC.patchCall, BC.actCall, 'call', 'millrace_sewer'), hall: await read(BH.hallHtml, BH.patchHall, BH.actHall, 'hall', 'krells_hold') };
+        }).catch((e) => ({ threw: String(e).slice(0, 400) }));
         if (room.threw) fails.push('HARNESS CP-ROOM threw: ' + room.threw);
         else for (const k of ['call', 'hall']) {
-          const r = room[k], hunt = room.rooms[k], eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-          const want = ['Death: Possible', 'Death: about −' + half.toLocaleString('en-US') + ' Level XP + skill XP (with Blessings)', 'Blessings: 1 / 1 (−50% XP loss on death)']
-            .concat(room.seated ? ['Death, Fenn: about −' + levelDeathLoss(xp).toLocaleString('en-US') + ' Level XP + skill XP'] : []);
-          const says = (w, at, lines, red) => { if (!eq(at.lines, lines) || at.above !== 'above' || at.red !== lines.map(() => red).join()) fails.push('CP-ROOM the ' + k + ' on ' + w + ' says before its press (' + at.above + ', red ' + at.red + ') ' + JSON.stringify(at.lines)); };
-          const asks = (w, at, lines, falls) => { if (!eq(at.note, lines) || at.ends !== falls) fails.push('CP-ROOM the ' + k + '\'s confirm on ' + w + ' says ' + JSON.stringify(at.note) + ', ends on a fall back: ' + at.ends); };
-          const careful = ['Retreat: Below 45% Health (Tank 31%)'], steady = ['Retreat: Below 25% Health (Tank 17%)'];
-          says('Careful', r.safe, careful, 'false'); asks('Careful', r.safe, careful, true);
-          says('its own Bold pick', r.bold, want, 'true'); asks('its own Bold pick', r.bold, want, false);
-          says('its own Steady pick over a Bold plan', r.plan, steady, 'false'); asks('its own Steady pick', r.plan, steady, true);
-          says('no pick beside a Bold plan', r.none, steady, 'false');
-          if ([r.safe.picked, r.bold.picked, r.plan.picked, r.none.picked].join() !== 'careful,bold,steady,steady') fails.push('CP-ROOM the ' + k + '\'s pick reads ' + [r.safe.picked, r.bold.picked, r.plan.picked, r.none.picked].join());
-          /* a press on a Risk that can kill tells the other account's seat first, and only then asks; nobody is told on a safe Risk or in a party of this account's own */
-          if (r.safe.sent.length || r.bold.sent.length) fails.push('CP-ROOM the ' + k + ' told somebody on a safe Risk or in its own party: ' + JSON.stringify([r.safe.sent, r.bold.sent]));
-          if (!eq(r.told.sent, [['hr_hunt_party_warn', hunt, null]]) || !r.told.note) fails.push('CP-ROOM the ' + k + '\'s Bold press with another account seated sent ' + JSON.stringify(r.told.sent) + ', asked ' + !!r.told.note);
-          if (r.told.back !== 1) fails.push('CP-ROOM the ' + k + '\'s Not yet took the telling back ' + r.told.back + ' times, want once');
-          if (!eq(r.wait.wait, [1, 0, 1])) fails.push('CP-ROOM the ' + k + '\'s Start that waits for a told friend: ran, taken back while out, taken back after = ' + JSON.stringify(r.wait.wait));
-          if (!eq(r.untold.sent, [['hr_hunt_party_warn', hunt, null]]) || r.untold.note) fails.push('CP-ROOM the ' + k + ' asks though the party was not told');
-          /* the pick: one intent, moved only by the server's own section; the one it stands on sends nothing */
-          if (!eq(r.press.sent, [['hr_hunt_room_risk_set', hunt, 'steady']]) || r.press.after !== 'bold' || r.press.note) fails.push('CP-ROOM the ' + k + '\'s Steady press sent ' + JSON.stringify(r.press.sent) + ', the pick reads ' + r.press.after);
-          if (r.same.sent.length) fails.push('CP-ROOM the ' + k + '\'s standing Risk pressed again sent ' + JSON.stringify(r.same.sent));
-          if (!eq(r.member.lines, ['Death: Bold Only']) || !r.member.off || r.member.picked !== '' || r.member.note2 !== 'Risk set by party leader') fails.push('CP-ROOM a member at the ' + k + ' reads ' + JSON.stringify([r.member.lines, r.member.off, r.member.picked, r.member.note2]));
+          const r = room[k];
+          if (!room.seated) fails.push('CP-ROOM CONTROL: the hero is in no party');
+          if (r.line !== 'Retreat: Below 25% Health (Tank 17%)' || !r.above || r.picks) fails.push('CP-ROOM the ' + k + ' says before its press ' + JSON.stringify([r.line, r.above, r.picks]));
+          if (r.before || !r.asks || !/Ends when the party retreats/.test(r.words) || /can die|anyone dies|on a death|Bold/i.test(r.words)) fails.push('CP-ROOM the ' + k + '\'s confirm reads ' + JSON.stringify([r.before, r.asks, r.words]));
+          if (r.ran !== 1 || r.after) fails.push('CP-ROOM the ' + k + '\'s Start ran ' + r.ran + ' times, its question up after: ' + r.after);
+          /* nobody can die there, so no friend is warned of it */
+          if (r.sent.length) fails.push('CP-ROOM the ' + k + ' sent ' + JSON.stringify(r.sent));
         }
-        if (!room.threw && !room.seated) fails.push('CP-ROOM CONTROL: the second hero is in no party');
         /* CP-PAID: the analyzer's lines are what was paid */
         const paid = await page.evaluate(async () => {
           const HS = await import('/src/session/hunt-sections.js');
@@ -973,18 +918,11 @@ const MUTANTS = [
   ['CP-AGE a purchase in flight ages', 'src/shell/armed-ask.js', '    if (sc.pending) continue;\n', ''],
   ['CP-BLESS the end card\'s Bless goes unasked', 'src/shell/windows/hunt-summary.js', 'if (ask && !askStands(sc, ask.key)) { armAsk(', 'if (false) { armAsk('],
   ['CP-BLESS its question reads as Hunt Again\'s', 'src/shell/windows/hunt-summary.js', 'askUp(sc) && !blessAsked(sc) && !aloneUp ?', 'askUp(sc) && !aloneUp ?'],
-  ['CP-ROOM the call says no death before its press', 'src/shell/windows/boss-call-pane.js', "  const r = patchRisk(box, ctx, { room: call.hunt, sc, party: v.party, now: v.now, off: v.pending });", "  const r = patchRisk(box, ctx, { room: call.hunt, sc, party: v.party, now: true, off: v.pending });"],
-  ['CP-ROOM the call\'s confirm says no death', 'src/shell/windows/boss-call-pane.js', "r.lines.join('\\n')", "''"],
-  ['CP-ROOM the hall says no death before its press', 'src/shell/windows/boss-hall-pane.js', "  const r = patchRisk(box, ctx, { room: hall.hunt, sc, party: v.party, now: v.now, off: v.pending });", "  const r = patchRisk(box, ctx, { room: hall.hunt, sc, party: v.party, now: true, off: v.pending });"],
-  ['CP-ROOM the hall\'s confirm says no death', 'src/shell/windows/boss-hall-pane.js', "r.lines.join('\\n')", "''"],
-  ['CP-ROOM the room forgets its own pick', 'src/session/room-risk.js', "(isObj(d.rooms) && Object.hasOwn(d.rooms, hunt) && stance(d.rooms[hunt])) || DEFAULT_RISK", "DEFAULT_RISK"],
-  ['CP-ROOM the pick moves before the server', 'src/shell/windows/room-risk.js', "  sc.warned = false;\n  runIntent(", "  sc.warned = false;\n  el.parentElement.querySelectorAll('[data-risk]').forEach((b) => b.setAttribute('aria-pressed', String(b === el)));\n  if (false) runIntent("],
-  ['CP-ROOM Bold tells nobody', 'src/shell/windows/room-risk.js', "!roomRiskKills(roomRiskOf(ctx.character, room)) || !strangersIn(ctx, party)", "true"],
-  ['CP-ROOM the ask stands though nobody was told', 'src/shell/windows/room-risk.js', "if (r && r.ok) { toldDrawn(", "if (r) { toldDrawn("],
-  ['CP-ROOM the telling is taken back under the Start that waits for it', 'src/shell/windows/room-risk.js', "() => !!sc.warned || !!sc.out,", "() => !!sc.warned,"],
-  ['CP-ROOM Not yet leaves the party told', 'src/shell/windows/room-risk.js', "toldDrawn(sc, ctx.character, () => !!sc.warned || !!sc.out,", "toldDrawn(sc, ctx.character, () => true,"],
-  ['CP-ROOM a safe Risk says a death', 'src/shell/room-death.js', "  if (RISKS[risk].breakOff !== false) return", "  if (false) return"],
-  ['CP-ROOM the Blessing cuts nothing', 'src/shell/room-death.js', 'cut: b ? b.permille : 0', 'cut: 0'],
+  ['CP-ROOM the call does not say where the party retreats', 'src/shell/windows/boss-call-pane.js', "'<p class=\"hw-before-line\">' + retreatLine() + '</p><button", "'<button"],
+  ['CP-ROOM the hall does not say where the party retreats', 'src/shell/windows/boss-hall-pane.js', "hw-hall-retreat\">' + retreatLine() + '</p>", "hw-hall-retreat\"></p>"],
+  ['CP-ROOM the tank retreats at the others\' line', 'src/shell/windows/boss-call-pane.js', "Math.floor(pm * HOLDER.linePm / 10000)", "pm / 10"],
+  ['CP-ROOM the call goes unasked', 'src/shell/windows/boss-call-pane.js', "{ sc.warned = true; repaint(); return true; }", "{ repaint(); return true; }"],
+  ['CP-ROOM the hall goes unasked', 'src/shell/windows/boss-hall-pane.js', "{ sc.warned = true; repaint(); return true; }", "{ repaint(); return true; }"],
   ['CP-GOLD every gold ask goes unasked', 'src/shell/intent-words.js', "  return asksFirst(sc, { key: what + price,", "  return price < 0 && asksFirst(sc, { key: what + price,"],
   ['CP-GOLD a clan is founded on one press', 'src/shell/windows/clan.js', '    if (!askStands(st, key + r.price)) {', '    if (false) {'],
   /* QA pass 15 B: the name is checked before the price, and Make leader asks once */

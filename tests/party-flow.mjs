@@ -167,7 +167,6 @@ const RISKN = '1112-party-notice-risk.sql';
 /* 1115-far-pick-taken-back.sql restates hr_party_notices_view last (a far pick's notice goes with the pick): its mutants plant there. */
 const PICK = '1115-far-pick-taken-back.sql';
 /* 1117-boss-room-risk.sql restates hr_hunt_party_warn last (a boss room's Risk): its mutants plant there (hr_danger_freeze, which 1562-world-boss.sql splices: the fn form). */
-const ROOMR = '1117-boss-room-risk.sql';
 /* 1116-party-nudge-own.sql restates hr_party_nudge last (the caller's own heroes too). */
 const OWNP = '1116-party-nudge-own.sql';
 const SRC = (f = FILE) => readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n');
@@ -1254,6 +1253,17 @@ const ARMS = {
       if (err(await risk(A, r)) !== 'ok') p.push('HARNESS: the leader\'s Depth Limit ' + LIMIT[r] + ' was refused');
       await want('a leader at Depth Limit ' + LIMIT[r], on, r);
     }
+    /* at a ground whose Levels B has reached, B is told only past the safe Depths, where it can die */
+    const easy = await one(db, `select g.hunt_id from public.hr_hunt_grounds g join public.hr_hunts h using (hunt_id) join public.hr_danger_grounds d on d.hunt_id = g.hunt_id
+                                where h.band_min <= 1 order by g.hunt_id limit 1`);
+    if (!easy) p.push('HARNESS: no ground on the scale opens at Level 1');
+    for (const [r, n] of [['steady', 0], ['bold', 1]]) {
+      if (err(await risk(A, r)) !== 'ok') p.push('HARNESS: the leader\'s Depth Limit ' + LIMIT[r] + ' was refused');
+      await db.query('delete from public.party_notices where user_id = $1', [B]);
+      await db.query('delete from public.hr_rate_counters');
+      const a = await warn(easy), told1 = (await one(db, 'select public.hr_state_of($1, 0)', [B])).party_notices.filter((x) => x.kind === 'ground_warn');
+      if (err(a) !== 'ok' || told1.length !== n || told1.some((x) => x.risk !== r)) p.push('a leader at Depth Limit ' + LIMIT[r] + ', at a ground of B\'s own Levels, tells B ' + JSON.stringify([told1, a]) + ', want ' + n);
+    }
     const row = (await db.query('delete from public.hr_danger_grounds where hunt_id = $1 returning *', [off])).rows[0];
     await want('a leader on bold, at a ground off the scale,', off, null);
     await db.query('insert into public.hr_danger_grounds (' + Object.keys(row).join(', ') + ') values (' + Object.keys(row).map((_, i) => '$' + (i + 1)).join(', ') + ')', Object.values(row));
@@ -1263,17 +1273,13 @@ const ARMS = {
     await want('a leader with no plan', on, def);
     await oldPlan(db, "insert into public.hero_plans (user_id, slot, risk) values ($1, 0, 'no_such_stance')", [A]);
     await want('a stance the catalogue does not hold', on, null);
-    /* A BOSS ROOM (1117-boss-room-risk.sql, BR-1): B is told on the one Risk that can kill, whatever its Level, in the room's own words; on the safe two nobody is */
-    const BH = await client('src/data/boss-halls.js');
-    for (const [r, words] of [['bold', 'Flow A calls out the Rat King on Bold. Flow B can die there.'], ['steady', ''], ['careful', '']]) {
-      if (err(await as(db, A, 'select public.hr_hunt_room_risk_set(0, $1, $2, $3::uuid)', [room, r, idem()])) !== 'ok') p.push('HARNESS: the leader\'s room Risk ' + r + ' was refused');
-      await db.query('delete from public.party_notices where user_id = $1', [B]);
-      await db.query('delete from public.hr_rate_counters');
-      const a = await warn(room), n = (await one(db, 'select public.hr_state_of($1, 0)', [B])).party_notices.filter((x) => x.kind === 'ground_warn');
-      const said = n.map((x) => PW.noticeWords(PS.noticesOf({ read: () => [x] })[0], { name: 'Flow B', ground: 'x', room: BH.roomOfHunt(x.hunt) })).join('|');
-      if (err(a) !== 'ok' || said !== words || n.some((x) => x.hunt !== room || x.risk !== r)) p.push('a room on ' + r + ' tells B ' + JSON.stringify([said, n, a]) + ', want ' + JSON.stringify(words));
-    }
-    if (err(await as(db, B, 'select public.hr_hunt_room_risk_set(0, $1, $2, $3::uuid)', [room, 'careful', idem()])) !== 'not_leader') p.push('a member set the room\'s Risk');
+    /* A BOSS ROOM (3691-boss-no-risk.sql): nobody can die there, so B is told of none, whatever its Level, over an old Bold pick and a deep Depth Limit */
+    await db.query(`insert into public.hero_plans (user_id, slot, depth_limit, room_risk) values ($1, 0, 100, jsonb_build_object($2::text, 'bold'))
+      on conflict (user_id, slot) do update set depth_limit = 100, room_risk = excluded.room_risk`, [A, room]);
+    await db.query('delete from public.party_notices where user_id = $1', [B]);
+    await db.query('delete from public.hr_rate_counters');
+    { const a = await warn(room), n = (await one(db, 'select public.hr_state_of($1, 0)', [B])).party_notices.filter((x) => x.kind === 'ground_warn');
+      if (err(a) !== 'ok' || n.length) p.push('a boss room tells B ' + JSON.stringify([n, a])); }
     /* a replayed key tells nobody twice, though the Risk moved between */
     await risk(A, 'bold');
     await db.query('delete from public.party_notices where user_id = $1', [B]);
@@ -1991,7 +1997,7 @@ MUTANTS.push(
   { arm: 'PF-RESTART', fn: 'hr_hunt_enter_for', why: '[#60] a restarted party instance keeps its first hunt\'s density and strikes',
     find: '                                       density = null, refusals = 0, version = version + 1\n',
     repl: '                                       version = version + 1\n' },
-  /* hr_danger_freeze: ROOMR writes it last whole and 1562-world-boss.sql SPLICES it (the world boss's opening step): planted in the live body */
+  /* hr_danger_freeze: 1117-boss-room-risk.sql writes it last whole and 1562-world-boss.sql SPLICES it (the world boss's opening step): planted in the live body */
   { arm: 'PF-RESTART', fn: 'hr_danger_freeze', why: '[QA12] a room\'s Risk is written while the last ground\'s still stands',
     find: 'v_ls, new.slot), v_i.hunt_id);\n', repl: 'v_ls, new.slot), v_i.hunt_id);\n  if v_room is distinct from v_i.room_risk then update public.hunt_instances set room_risk = v_room where id = new.instance_id; end if;\n' },
   /* the kick's body as the chain ends it: 1191-leave-one-hero.sql splices it in place (its close is hr_hunt_close_at, the Leave's) */
@@ -2063,15 +2069,11 @@ MUTANTS.push(
     find: '  if exists (select 1 from public.hr_danger_grounds g where g.hunt_id = p_hunt) then\n', repl: '  if true then\n' },
   { arm: 'PF-WARN-RISK', fn: 'hr_hunt_party_warn', why: 'the notice is written without its Risk',
     find: "v_uid, p_slot, p_hunt, v_risk);\n", repl: 'v_uid, p_slot, p_hunt);\n' },
-  /* a boss room (1117-boss-room-risk.sql, BR-1) */
-  { arm: 'PF-WARN-RISK', fn: 'hr_hunt_party_warn', why: 'a room on Bold tells nobody',
+  /* hr_danger_stances.break_off decides who is told (1117-boss-room-risk.sql) */
+  { arm: 'PF-WARN-RISK', fn: 'hr_hunt_party_warn', why: 'a hunt past the safe Depth tells nobody',
     find: '  v_kills := exists (select 1 from public.hr_danger_stances s where s.risk = v_risk and not s.break_off);\n', repl: '  v_kills := false;\n' },
   { arm: 'PF-WARN-RISK', fn: 'hr_hunt_party_warn', why: 'a room on a safe Risk warns',
     find: 's.risk = v_risk and not s.break_off);\n  -- FAR-PICK', repl: 's.risk = v_risk);\n  -- FAR-PICK' },
-  { arm: 'PF-WARN-RISK', fn: 'hr_hunt_party_warn', why: 'a room\'s notice names the ground\'s Risk',
-    find: '  v_risk := coalesce(v_room, v_risk);\n', repl: '' },
-  { arm: 'PF-WARN-RISK', file: ROOMR, why: 'a member sets the room\'s Risk',
-    find: "  if v_party is not null and not exists (select 1 from public.hunt_parties p where p.id = v_party and p.leader_user = v_uid and p.leader_slot = p_slot) then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'not_leader')); end if;\n", repl: '' },
   { arm: 'PF-WARN-RISK', fn: 'hr_party_notices_view', why: 'the section drops the Risk',
     find: "'hunt', n.hunt_id, 'risk', n.risk) as j", repl: "'hunt', n.hunt_id) as j" },
   /* 1912-party-told-before-bold.sql: the Start waits for the friend it told; a join on a higher Risk than it was shown is refused */

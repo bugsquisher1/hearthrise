@@ -32,7 +32,8 @@ import { serverNowOf } from '../../../session/hunt-sections.js';
 import { askAgain, slotsShort, rowOrderOf, rowQuoteOf, pickAmount, pickCount, lotAmount } from '../../../session/job-quotes.js';
 import { startTradeJob, startTradeOrder, endTradeJob } from '../../../session/trade-intents.js';
 import { runIntent, sayOff } from '../../intent-words.js';
-import { shutWords, feeShort, holderOf } from '../../job-words.js';
+import { shutWords, feeShort } from '../../job-words.js';
+import { holderAmong } from '../../held-by.js';
 import { trainsNow } from '../../training-words.js';
 import { stopTraining } from '../../../session/training-intents.js';
 import { withNeed } from '../../gear-gate.js';
@@ -44,7 +45,7 @@ import { STAMINA_MAX_MS } from '../../../data/hunt-sessions.js';
 import { perTryOf, hourGoodsOf, startedSaid, lastLineOf, offWords, fetchHeld } from '../work-jobs.js';
 import { TOOL_ITEMS, benchArt } from './benches.js';
 import { toolTip, toolLeft } from '../work-bench.js';
-import { queueHtml, queuePress, patchQueue, actQueue } from './queue.js';
+import { queueHtml, queuePress, patchQueue, actQueue, firstOf } from './queue.js';
 import { partyUse, runesFirst, kitHead, yieldOf, matsFor } from './supplies.js';
 import { jobThenOf } from '../../../session/job-then-sections.js';
 import { trainingOf as trainingQuotesOf, quoteFor } from '../../../session/training-sections.js';
@@ -55,7 +56,7 @@ import { skillWord, trainingRefusal } from '../../training-words.js';
 import { showHtml, hideTip } from '../item-tip.js';
 import { tipAttrs } from './tips.js';
 import { gainsHtml } from './who-gains.js';
-import { FIRST_BATCH, mealNow } from '../first-batch.js';
+import { FIRST_BATCH, mealNow } from '../first-batch.js'; import { mealHtml } from '../../step-panels.js';
 import { isMade } from '../../made-better.js';
 
 const PRESETS = Object.freeze([20, 100, 500]);
@@ -300,7 +301,8 @@ function coverHtml(hours, wantH, segs) {
 /* The first material the hero lacks for row `r` (its id), or null: the short line and its Go button name the same one (town review T115:
    "Not enough Bones" with 240 Bones owned and the Stings missing). */
 function lackOf(st, r, need) {
-  const lack = Object.entries(r.inputs || {}).find(([id, n]) => (st.held[id] || 0) < (need[id] ?? n));
+  const all = Object.entries(r.inputs || {}), short = (of) => all.find(([id, n]) => (st.held[id] || 0) < of(id, n));
+  const lack = short((_, n) => n) || short((id, n) => need[id] ?? n);   // what stops even one first (played 2026-12-30: it named Incisors for 100, and the Magic Essence for one was with another hero)
   return lack ? lack[0] : null;
 }
 function makerOf(st, r, need) {
@@ -312,8 +314,8 @@ function makerOf(st, r, need) {
 /* how many Masterworks what is held makes, 1 at the least: it is made one at a time, so "100 Masterwork Steel Swords, 83h" spoke of nobody's order (played 2026-12-27) */
 const canFinish = (r, held) => Math.max(1, Math.min(...Object.entries(r.inputs || {}).map(([id, n]) => Math.floor((held[id] || 0) / n))));
 
-/* the goods a job that cannot start yet is shown for: the amount pressed, else 100 (a Masterwork: canFinish) */
-const plannedOf = (view, r, held) => (view.asked && view.asked.id === r.id && view.asked.n > 0 ? view.asked.n : (KINDS[r.kind] || {}).sure ? canFinish(r, held) : 100);
+/* the goods a job that cannot start yet is shown for: the amount pressed, else 100 (a Masterwork or an Imbuement, which a helmet takes one of: canFinish) */
+const plannedOf = (view, r, held) => (view.asked && view.asked.id === r.id && view.asked.n > 0 ? view.asked.n : (KINDS[r.kind] || {}).sure || r.kind === 'imbuement' ? canFinish(r, held) : 100);
 
 /* what Add to Queue asks for: the order on the board, or for one whose materials the job before it may still make, the amount it is shown for */
 const queueAmount = (f, pv) => (f.asking ? null : f.ok ? (f.order ? f.order.amount : f.amount) : pv ? pv.amount : null);
@@ -414,7 +416,7 @@ export function patchBoard(board, ctx, st, view, r, v) {
   /* goods: the bar alone shows the work day, the Duration row its length ("Uses 9h 59m of the 10h Work Day" said Duration again: town review) */
   const supEl = order.querySelector('.wk-supply'), maker = shortNow ? makerOf(st, r, need) : null, hasLine = !!sup || shortNow || cut, lack = shortNow ? lackOf(st, r, need) : null;
   /* another hero in town holds enough of it for a lot: who, and the press that puts it in Storage, before the press that sends this hero to make more */
-  const holder = lack ? holderOf(ctx.peers ? ctx.peers() : null, cs, { item: lack, lack: Math.max(1, (r.inputs[lack] || 1) - (st.held[lack] || 0)) }) : null;
+  const holder = lack ? holderAmong(ctx, cs, [{ item: lack, lack: Math.max(1, (r.inputs[lack] || 1) - (st.held[lack] || 0)) }], 'skills-trade') : null;
   text(supEl.firstElementChild, shortNow ? t('bench.short_one', { item: itemNameFor(lack || Object.keys(r.inputs || {})[0] || r.face, 2) }) + (holder ? ' ' + t('work.job_held_by', { name: holder.name, qty: whole(holder.qty) }) : '')
     : cut ? t('bench.preset_short', { n: whole(f.made), item: itemNameFor(r.face, f.made) }) : sup ? sup.words : '');
   attr(supEl.firstElementChild, 'title', sup && !shortNow && !cut ? sup.tip : null);
@@ -428,8 +430,8 @@ export function patchBoard(board, ctx, st, view, r, v) {
   /* a Masterwork against what each hero wears now, before it is paid for (who-gains.js); it is made a few at a time, so the presets give their room */
   const isOne = isMade(r.face), fits = order.querySelector('.wk-fits');
   cls(order, 'is-made', isOne);
-  prop(fits, 'hidden', !isOne);
-  markup(fits, isOne ? gainsHtml(heroesOf(ctx), r.face) : '');
+  const gains = isOne ? gainsHtml(heroesOf(ctx), r.face) : mealHtml(ctx.glyphs, cs, r);
+  prop(fits, 'hidden', !gains); markup(fits, gains);
   /* START: on only with the server's order in hand, this hero free, no job running and the purse holding what it takes; a press on it off says why */
   const poor = f.ok && f.gold > 0 && st.gold !== null && f.gold > st.gold;
   const why = v.block || (v.job ? t('work.jobs_one') : '') || (st.list.off && !st.list.loading ? offWords(st.list.why) : '') || (!f.ok && !f.asking ? shutWords(cs, r) || (f.why ? offWords(f.why) : '') : '') || (poor ? feeShort(cs, f.gold) : '') || (slots && slots.sure ? tight : '');
@@ -491,8 +493,9 @@ function patchRun(board, st, r, job, pending, view) {
   const run = board.querySelector('.wk-run'), len = Math.max(1, job.endsAt - job.startedAt), left = msLeft(cs, job);
   const amount = job.amount ?? job.count * perTryOf(job.recipe), made = job.landed ? job.landed.made : 0;
   const jt = jobThenOf(cs), after = run.querySelector('[data-f="after"]');
-  prop(after, 'hidden', !jt);
-  if (jt) text(after.lastElementChild, jt.train ? t('bench.then_train', { skill: skillWord(jt.train) }) : t('bench.then_rest'));
+  const next = firstOf(st);   // a job lined up comes before the training or the rest (review 2026-12-30: "Then: Rests in town" over three waiting jobs)
+  prop(after, 'hidden', !jt && !next);
+  if (next || jt) text(after.lastElementChild, next || (jt.train ? t('bench.then_train', { skill: skillWord(jt.train) }) : t('bench.then_rest')));
   const leftRow = run.querySelector('[data-f="left"]');
   text(leftRow.lastElementChild, leftSpan(left));
   prop(leftRow, 'hidden', !!job.due);

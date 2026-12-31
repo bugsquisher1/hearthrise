@@ -116,14 +116,14 @@ const ARMS = {
     if (of({ version: '0.3.0', createdAtMs: at - DAY, read: new Set(['whats_new_0_3_0']) }) !== null) p.push('a read card shows again');
     /* a forNew row: a new account sees it with no fresh line; a later build with no date on the row still shows it, its fresh line
        waiting on the row's own date */
-    const open = [{ version: '0.3.0', card: 'open_card', lead: null, lines: ['share.news_030_risk'], fresh: 'share.news_030_fresh', since: null, forNew: true }];
+    const open = [{ version: '0.3.0', card: 'open_card', lead: null, lines: ['share.news_030_recruits'], fresh: 'share.news_030_fresh', since: null, forNew: true }];
     const nu = whatsNewOf({ version: '0.3.0', buildDate: day, read: new Set(), createdAtMs: at + 3600 * 1000, rows: open });
     if (!nu || nu.fresh !== null) p.push('a forNew row to a new account: ' + JSON.stringify(nu));
     const later = whatsNewOf({ version: '0.3.1', buildDate: day, read: new Set(), createdAtMs: at - DAY, rows: open });
     if (!later || later.fresh !== null) p.push('0.3.1 with no `since`: ' + JSON.stringify(later));
     /* only the NEWEST row: a newer release's card replaces an older unread one */
     const rows = [{ version: '0.3.0', card: 'old_card', lines: ['share.news_030_day'], fresh: null, since: null, forNew: true },
-      { version: '0.4.0', card: 'new_card', lines: ['share.news_030_risk'], fresh: null, since: null, forNew: true }];
+      { version: '0.4.0', card: 'new_card', lines: ['share.news_030_recruits'], fresh: null, since: null, forNew: true }];
     const newest = whatsNewOf({ version: '0.4.2', read: new Set(), rows });
     if (!newest || newest.card !== 'new_card') p.push('an older card than the newest: ' + JSON.stringify(newest));
     if (whatsNewOf({ version: '0.4.2', read: new Set(['new_card']), rows }) !== null) p.push('an older unread card shows once the newest is read');
@@ -187,8 +187,8 @@ const MUTANTS = [
   { arm: 'WN-CARD', why: 'a read card shows again', over: () => swap('src/app/whats-new.js', "if (!row || (read && typeof read.has === 'function' && read.has(row.card))) return null;", 'if (!row) return null;') },
   { arm: 'WN-CARD', why: 'every account reads the fresh line', over: () => swap('src/app/whats-new.js', 'const returning = Number.isFinite(createdAtMs) && Number.isFinite(since) && createdAtMs < since;', 'const returning = true;') },
   { arm: 'WN-CARD', why: 'the version gate is gone', over: () => swap('src/app/whats-new.js', '.filter((r) => semverCmp(r.version, version) <= 0)', '') },
-  { arm: 'WN-ROWS', why: 'the lead with a semicolon', over: () => swap('src/data/text/share.js', "'Hunts now run on Risk. Three recruits", "'Hunts now run on Risk; three recruits") },
-  { arm: 'WN-ROWS', why: 'a feature line written as a sentence', over: () => swap('src/data/text/share.js', "only Bold is deadly',", "only Bold is deadly.',") },
+  { arm: 'WN-ROWS', why: 'the lead with a semicolon', over: () => swap('src/data/text/share.js', "Three recruits join your company, and", "Three recruits join your company; and") },
+  { arm: 'WN-ROWS', why: 'a feature line written as a sentence', over: () => swap('src/data/text/share.js', "plus hunting blocks from the Shop',", "plus hunting blocks from the Shop.',") },
   { arm: 'WN-CARD', why: 'the open beta\'s card says the heroes came along', over: () => swap('src/data/whats-new.js', "fresh: 'share.news_beta_fresh'", "fresh: 'share.news_030_fresh'") },
   { arm: 'WN-CARD', why: 'a brand-new account sees the 0.3.0 card', over: () => swap('src/data/whats-new.js', "since: '2026-12-05', forNew: false,", "since: '2026-12-05', forNew: true,") },
   { arm: 'WN-CARD', why: 'a brand-new account sees the 0.3.1 card (newcomer audit 2026-12-05)', over: () => swap('src/data/whats-new.js', "since: '2026-12-06', forNew: false,", "since: '2026-12-06', forNew: true,") },

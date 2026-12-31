@@ -149,7 +149,6 @@ export const CLIENT_RPCS = Object.freeze({
   hr_hero_plan_set: 'this hero\'s plan ground, a ground id or null; the server checks it against its catalogue and edits an own party\'s ground in town (company-intents.js setHeroPlan; 1051-company-start.sql)',
   hr_hunt_depth_limit_set: 'how deep this hero\'s party may go, a whole Depth inside the catalogue\'s bounds; refused not clamped, the party leader\'s only, plays from the next hunt (danger-intents.js setDepthLimit; 1929-depth-limit.sql)',
   hr_hunt_back_cancel: 'Stay in Town: a slain hero waiting to go back to its hunt no longer does; the slot and a key, nothing else, and it moves no value (danger-intents.js stayInTown; 3602-hero-back.sql)',
-  hr_hunt_room_risk_set: 'this hero\'s Risk for one boss room, the room\'s hunt id and a catalogue word; refused not clamped, the party leader\'s only, plays from the next opening (room-risk.js setRoomRisk; 1117-boss-room-risk.sql)',
   hr_ground_setup_set:'this ground points at one of this hero\'s saved Setups: a ground id and a Setup number the server checks against its rows (company-intents.js setGroundSetup)',
   hr_party_lead_set: 'pin (or unpin) the leader of a party of this account\'s own heroes: an own hero\'s slot or null; the server refuses any other party (company-intents.js setPartyLead)',
   hr_party_lead_give: 'the party\'s leader hands the lead to another seat of that party, in town: a seat number the server checks under the party lock (not_leader / bad_seat / party_hunting); moves no value (party-intents.js giveLead; 1207-party-lead-give.sql)',
@@ -246,7 +245,8 @@ export const CLIENT_RPCS = Object.freeze({
      the `imbues` section showed; the server reads the band, takes the good from the bag then Storage and re-quotes the fee */
   hr_imbue_apply: 'one made imbuement onto this hero\'s slot in town at the fee the imbues section showed; refuses quote_changed, hunt_open, band_locked (imbue-intents.js applyImbue)',
   hr_imbue_extend: 'so many of one boss\'s own piece add hours to the imbuement worn on this hero\'s slot, in town; the client names ids alone (imbue-intents.js extendImbue; 2755-imbue-nine.sql)',
-  hr_piece_break: 'one free Trait piece destroyed for parts of its Trait\'s home ground; the server picks and counts them (piece-intents.js breakPiece)',
+  hr_piece_salvage: 'the account\'s own free Rares destroyed, all or none, for the store\'s price, Break Down\'s parts and a count; the server re-proves, prices and counts each, its day count holds (salvage.js takeRares; 3690-salvage.sql)',
+  hr_salvage_raise: 'the count and the fee shown for two Traits drawn once on one free Rare; the server re-prices, refuses quote_changed and salvage_short (salvage.js raisePiece; 3690-salvage.sql)',
   hr_signature_upgrade: 'a weapon the account holds used up in one free Signature weapon at the price shown; the server re-prices, refuses quote_changed (piece-intents.js upgradeSignature; 2833-signature-upgrade.sql)',
   /* UNOPENED RARES AND STORAGE FOR RARES (1510-rare-open.sql, 1512-rare-storage.sql; Security S-143, S-146): ids and a flag, never a value */
   hr_piece_open: 'one of the account\'s sealed Rares opened, or every one (no piece); no gold, item or owner moves (rare-open.js openRare)',

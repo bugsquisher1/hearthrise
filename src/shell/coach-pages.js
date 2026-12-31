@@ -47,7 +47,7 @@ const btn = (act, words) => '<button type="button" class="hs-coach-got" data-hs-
 /* the way out of the cards: Hide Tips, or a new account's Skip Tutorial (`skips`, its words: ./quest-card.js) */
 export const offBtn = (card) => '<button type="button" class="hs-coach-off" data-hs-act="' + (card.skips ? 'quest-skip' : 'coach-off') + '">' + esc(card.skips || t('coach.no_tips')) + '</button>';
 export const stepFoot = (card) => '<span class="hs-coach-foot">' + (card.page ? (card.replay ? '<button type="button" class="hs-coach-off" data-hs-act="coach-close">' + esc(t('coach.replay_end')) + '</button>' : card.door ? '' : offBtn(card)) + btn('coach-got', card.got)
-  : (card.skips ? offBtn(card) : '') + btn('coach-start', t(GO[card.id] || 'coach.start_sewer_go'))) + '</span>';
+  : (card.skips ? offBtn(card) : '') + btn('coach-start', card.go || t(GO[card.id] || 'coach.start_sewer_go'))) + '</span>';
 /** Does `card` stand in the middle of the screen: a page about nothing on it, or the tutorial's own button? */
 export const inMiddle = (card, inWin) => !inWin && !card.aside && !!card.rings && !card.rings.length && (card.page || (!!card.start && !card.stays));
 

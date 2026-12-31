@@ -17,6 +17,7 @@ import { askAgain } from '../../../session/job-quotes.js';
 import { goldOf, heldOf } from '../../../session/item-sections.js';
 import { itemNameFor } from '../../widgets/bits.js';
 import { runIntent } from '../../intent-words.js';
+import { holderAmong, heldByHtml, fetchHeldBy } from '../../held-by.js';
 import { feeShort, benchName, usableWords } from '../../job-words.js';
 import { goodsRows, goodsHtml } from '../work-bench.js';
 import { askHtml } from '../shop-iron/parts.js';
@@ -92,13 +93,16 @@ function whyOff(cs, trade, next, goods) {
 
 /* the question at the window's foot: the tier's gold and materials (Required, Owned over the bag and Storage, Missing; 1676-bench-goods.sql), then
    its answers. Gold is the table's first row, so a purse that falls short says by how much (town review: only materials said so) */
-function askTierHtml(cs, ask, next) {
+function askTierHtml(ctx, st, ask, next) {
+  const cs = st.cs;
   const goods = goodsRows(next, heldOf(cs)), name = benchName(ask.trade, ask.tier), purse = goldOf(cs);
   const goldRow = goods.length && purse !== null ? '<tr data-item="gold"><th scope="row">' + esc(t('work.bench_gold')) + '</th><td>' + whole(next.price) + '</td><td>' + whole(purse) + '</td><td'
     + (purse < next.price ? ' class="is-off"' : '') + '>' + whole(Math.max(0, next.price - purse)) + '</td></tr>' : '';
   const now = usableWords(next), today = now ? '<p class="wk-now">' + esc(now.n) + ' · ' + esc(now.why) + '</p>' : '';
   const table = goods.length ? goodsHtml(goods) : '', i = table.indexOf('</tr>') + 5;
   return (goods.length ? '<table class="wk-goods">' + table.slice(0, i) + goldRow + table.slice(i) + '</table>' : '') + today
+    /* a mate in town has enough of a material: who, and the press that puts it in Storage */
+    + (next.open ? heldByHtml(holderAmong(ctx, cs, goods.map((g) => ({ item: g.id, lack: g.missing })), 'skills-trade'), st.sc.pending, 'wk-held') : '')
     + askHtml({ q: t(goods.length ? 'bench.tier_ask_goods' : 'bench.tier_ask', { name, gold: gold(next.price) }), yes: t('bench.tier_buy', { gold: gold(next.price) }), off: whyOff(cs, ask.trade, next, goods) });
 }
 
@@ -117,7 +121,7 @@ export function patchTiers(panel, ctx, st, view, trade) {
   markup(panel.querySelector('.wk-house-f'), house.join(''));
   const ask = view.ask && view.ask.kind === 'tier' ? view.ask : null, next = ask ? (benchOf(st, ask.trade) || {}).next : null;
   const room = panel.parentElement.querySelector('.wk-tiers-ask'), asking = !!next && next.tier === ask.tier;
-  markup(room, asking ? askTierHtml(st.cs, ask, next) : '');
+  markup(room, asking ? askTierHtml(ctx, st, ask, next) : '');
   prop(room, 'hidden', !asking);
   cls(panel.parentElement, 'is-tier-ask', asking);
   /* the pressed tier stays in view above the question, once a question (the list shortens under it) */
@@ -134,6 +138,7 @@ export function actTiers(ctx, st, view, action, el, repaint) {
     repaint();
     return true;
   }
+  if (action === 'held-fetch') { fetchHeldBy(ctx, st.cs, sc, el, repaint); return true; }
   if (action === 'confirm-no' && view.ask && view.ask.kind === 'tier') { view.ask = null; repaint(); return true; }
   if (action === 'confirm-yes' && view.ask && view.ask.kind === 'tier') {
     const a = view.ask, next = (benchOf(st, a.trade) || {}).next;   // the question's materials are drawn from it

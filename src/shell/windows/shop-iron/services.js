@@ -32,6 +32,7 @@ import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { runIntent } from '../../intent-words.js';
 import { wherePlaces } from '../../item-lore.js';
 import { linkHtml, targetOf } from '../../goto.js';
+import { holderAmong, heldByHtml, fetchHeldBy } from '../../held-by.js';
 import { temperPaneOf } from '../temper-pane.js';
 import { t } from '../../../render/player-text.js';
 import { askHtml, dayLeftWords, faceHtml, heroAt, heroesOf, pairsHtml, saidHtml, span, whoHtml } from './parts.js';
@@ -58,7 +59,7 @@ function blessPan(ctx, st, sc) {
   }).join('');
   /* the free Level stands only while it is a price somebody here pays; a hero alone has its own press and no "all" */
   const sum = total(want), free = b && b.freeUntil && want.some((w) => !costOf(w)) ? b.freeUntil : null, alone = heroes.length < 2;
-  const pan = title(t('stall.room_bless')) + (cut === null ? '' : desc(t('stall.bless_what', { pct: Math.round(cut) + '%' }))) + desc(t('stall.bless_bold')) + rows + (free ? IK.row(t('stall.price'), t('stall.free_until', { level: free })) : '');
+  const pan = title(t('stall.room_bless')) + (cut === null ? '' : desc(t('stall.bless_what', { pct: Math.round(cut) + '%' }))) + desc(t('stall.bless_past')) + rows + (free ? IK.row(t('stall.price'), t('stall.free_until', { level: free })) : '');
   const foot = saidHtml(sc.msg) + (sum ? (alone ? '' : IK.row(t('stall.total_cost'), gold(sum), { tone: 'gold' })) + restRow(st, sum) : '')
     + (alone ? '' : '<div class="sp-acts">' + IK.btn(!want.length ? t('stall.bless_all_on') : sum ? t('stall.bless_rest', { price: gold(sum) }) : t('stall.bless_rest_free'), { act: 'bless-all', primary: want.length > 0, off: sc.pending || !want.length || !canPay(st, sum), cls: 'is-wide' }) + '</div>');
   return { pan, foot };
@@ -136,7 +137,7 @@ function temperPan(ctx, st, sc, view, h) {
   const gains = (r.kind === 'seat' ? r.rank : r.kind === 'rank' || r.kind === 'owed' ? 1 : 0) * TEMPER_STEPS.ilPerRank;
   /* what the rank takes and gives stands with its button, where a short screen never scrolls it away from the reason the button is off; a line each,
      so an arrow or a long price is never cut (review T02) */
-  foot += IK.row(t('stall.item_level'), gains ? r.level + ' → ' + (r.level + gains) : String(r.level)) + (r.kit ? IK.row(itemName(r.kit), whole(r.held) + ' / ' + whole(r.kits), { tone: r.held < r.kits ? 'loss' : '' }) + (r.held < r.kits ? saltsFrom(r.kit) : '') : '')
+  foot += IK.row(t('stall.item_level'), gains ? r.level + ' → ' + (r.level + gains) : String(r.level)) + (r.kit ? IK.row(itemName(r.kit), whole(r.held) + ' / ' + whole(r.kits), { tone: r.held < r.kits ? 'loss' : '' }) + (r.held < r.kits ? heldByHtml(holderAmong(ctx, h, [{ item: r.kit, lack: r.kits - r.held }], 'shop'), sc.pending, 'sp-acts') || saltsFrom(r.kit) : '') : '')
     + (r.fee === null ? '' : restRow(st, r.fee));
   if (r.kind === 'full' || r.kind === 'locked') pan += IK.row(t('stall.next_rank'), r.kind === 'full' ? t('stall.max_rank') : r.nextAt ? t('stall.needs_level', { level: r.nextAt }) : '—');
   if (r.why && !(r.kind === 'rank' && r.held < r.kits)) pan += desc(r.why);
@@ -237,6 +238,7 @@ export function actServices(ctx, st, sc, view, action, el, repaint) {
     return true;
   }
   if (action === 'stam' || action === 'temper') { ask(ctx, st, sc, view, action + ':' + h.slot, repaint); return true; }
+  if (action === 'held-fetch') { fetchHeldBy(ctx, h, sc, el, repaint); return true; }
   if (action === 'auto') {
     const n = Number(el.getAttribute('data-n'));
     runIntent(sc, repaint, () => setTimeRule(ctx.account, h, 'hunt', n), t('work.rule_setting'), () => '', h);

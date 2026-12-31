@@ -199,6 +199,7 @@
 :root[data-ui="iron"] .so-stand { position: relative; width: 200px; height: 262px; margin: 0 auto; overflow: hidden; }
 :root[data-ui="iron"] .so-stand > * { position: absolute; }
 :root[data-ui="iron"] .so-stand > .ic-niche { left: 30px; top: 0; width: 140px; height: 236px; background: url('../../assets/ui/iron/character/niche.png') 0 0 / 100% 100% no-repeat; }
+:root[data-ui="iron"] .so-stand:not(:has(> .so-hero)) > .ic-niche { display: none; }   /* no hero picked: the alcove alone read as a broken picture (reviewed 2026-12-30) */
 :root[data-ui="iron"] .so-stand > .ik-pedestal { left: 34px; top: 204px; width: 132px; height: 45px; background-size: 100% 100%; }
 :root[data-ui="iron"] .so-stand > .so-hero { left: -28px; top: -8px; }
 :root[data-ui="iron"] .so-stand > .so-hero[data-wide] { left: 4px; top: 50px; width: 192px; height: 192px; }   /* a blade, wings or a hat past the body's box (outfit-sprite.js FIGURE_WIDE): whole, a size smaller */

@@ -33,7 +33,7 @@ import { temperStepsOf, imbuesOf, nameOf, equipmentOf } from '../../../session/i
 import { levelOf } from '../../../session/character-sections.js';
 import { barAbilities } from '../../../session/hunt-sections.js';
 import { itemIconHtml, itemName, glyphSvg } from '../../widgets/bits.js';
-import { pieceName, pieceLevel, traitRules, standingWord } from '../../piece-words.js';
+import { pieceName, pieceLevel, rareTitle, titleOf, traitRules, standingWord } from '../../piece-words.js';
 import { signatureGroup } from '../../../data/signatures.js';
 import { signatureRuleOf, signatureNeedOf, signatureIdOf, flavourOf, usePlaces, wherePlaces } from '../../item-lore.js';
 import { placeLink, patchParts } from '../../goto.js';
@@ -50,6 +50,9 @@ import { bothWays, statTip } from '../../stat-names.js';
 import { perkFacts } from '../../supply-says.js';
 import { subjectOf, settleNext, typeWords, skillWord, statsOf, statName, statText, effectsOf, isWorn, heroRows, roleWords, wornName } from './item-facts.js';
 import { actsHtml, bestOf } from './item-presses.js';
+import '../../../data/text/late/salvage.js';
+import { raises, raiseWhy } from '../../salvage-words.js';
+import { partKind, salvageOf } from '../../../session/salvage.js';
 import { madeRows } from '../../made-better.js';
 import { demandOf, pieceDemandOf, demandWords } from '../../market-demand.js';
 import { partTypeOf } from './mold-door.js';
@@ -96,8 +99,8 @@ export function headHtml(st, ctx, sub, price, sold, lean = false) {
   const link = ctx.account && ctx.account.social && !piece ? small('m-link', 'uiChat', t('details.link'), false) : '';
   const lock = sub.slot && !piece ? '' : small('m-lock', 'uiLock', t(locked ? 'details.unlock' : 'details.lock'), locked, (!piece && !st.rules) || st.sc.pending);   // a Rare's is its own row's, worn or not (2950)
   return '<span class="hw-pick-ico it-pic' + (piece ? ' ' + pieceGem(piece) : '') + '">' + itemIconHtml(ctx.glyphs, piece || id) + '</span>'
-    + '<div class="it-name"><b class="it-title ' + (piece ? pieceGem(piece) : '') + '">' + esc(piece ? pieceName(piece) : itemName(id)) + '</b>'
-    + '<small>' + (piece ? '<i class="' + pieceGem(piece) + '">' + esc(standingWord(piece)) + '</i> ' : '') + esc(typeWords(id, piece)) + '</small>'
+    + '<div class="it-name"><b class="it-title ' + (piece ? pieceGem(piece) : '') + '">' + esc(piece ? rareTitle(piece) || pieceName(piece) : itemName(id)) + '</b>'
+    + '<small>' + (piece ? '<i class="' + pieceGem(piece) + '">' + esc(rareTitle(piece) ? titleOf(piece) : standingWord(piece)) + '</i> ' + (rareTitle(piece) ? '· ' : '') : '') + esc(typeWords(id, piece)) + '</small>'
     + '<div class="it-two">' + out.join('') + '</div></div><div class="it-tools">' + lock + link + '</div>';
 }
 
@@ -110,7 +113,14 @@ function stackHtml(tr, item, mine, rows, lean) {
     : brief ? IK.row(t('details.no_stack'), brief, { sub: true, cls: 'it-needs it-mates', attrs: { title: stackNames(tr.id) } }) : '';
 }
 const worksHtml = (cs, id) => { const w = worksOn(cs, id); return w ? IK.row(t('details.works_on'), w, { cls: 'it-needs' }) : ''; };
-function traitsHtml(st, id, piece, mine, rows, lean = false) {
+/* A Rare's empty second Trait: how many parts there are for it, or the press that adds it at its price (3690-salvage.sql) */
+function secondHtml(st, p) {
+  if (!raises(st.cs, p)) return '';
+  const rule = salvageOf(st.cs), short = raiseWhy(st.cs, p), no = rule[partKind(p)].have < rule.need ? short : p.locked ? t('details.why_locked') : st.away ? t('details.why_town') : short;
+  const words = no || t('salvage.add_for', { gold: gold(p.forgeFee) });
+  return '<div title="' + esc(t('salvage.count_tip', { need: rule.need })) + '">' + sec(t('salvage.trait'), no ? esc(words) : '<button type="button" class="hh-tool is-link it-more it-second" data-hs-act="it-ask" data-ask="raise" aria-label="' + esc(t('salvage.add')) + '"' + (st.sc.pending ? ' disabled' : '') + '>' + esc(words) + '</button>') + '</div>';
+}
+export function traitsHtml(st, id, piece, mine, rows, lean = false) {
   const cs = lean && mine ? mine.hero.cs : st.cs, hero = { equipment: cs === st.cs ? st.eq : equipmentOf(cs) || {}, bar: barAbilities(cs) }, sig = signatureRuleOf(id, piece, hero), item = itemOf(piece || id), list = traitRules(piece || id), perks = Object.entries((ITEMS[id] || {}).jewelPerks || {}).filter(([p]) => JEWEL_PERKS[p]);
   /* a Trait's name on its own line in the piece's rarity, its effect under it (the owner's Rare rule); a perk's name, then a row a fact */
   const line = (head, words, c = 'is-named' + (piece ? ' ' + pieceGem(piece) : '')) => '<p class="it-trait ' + c + '">' + (head ? '<b>' + esc(head) + '</b> ' : '') + esc(words) + '</p>';
@@ -122,11 +132,14 @@ function traitsHtml(st, id, piece, mine, rows, lean = false) {
     + (lean ? list.map((x, i) => sec(t('details.trait'), '<b class="it-by ' + pieceGem(piece) + '"' + (stackNames(item.traits[i].id) ? ' title="' + esc(t('details.no_stack') + ': ' + stackNames(item.traits[i].id)) + '"' : '') + '>' + esc(x.head) + '</b>') + line('', x.text, 'is-effect') + worksHtml(cs, item.traits[i].id) + stackHtml(item.traits[i], item, mine, rows, true)).join('')
       : list.length ? sec(t(list.length > 1 ? 'details.traits' : 'details.trait')) + list.map((x, i) => line(x.head, x.text) + worksHtml(cs, item.traits[i].id) + stackHtml(item.traits[i], item, mine, rows)).join('') : '')
     + (perks.length ? sec(t('panes.perks')) + perks.map(([p, pm]) => line(JEWEL_PERKS[p].name, '', 'is-named is-perk') + perkRows(p, pm).map(([k, v]) => IK.row(k, v)).join('')).join('') : '');
-  return html && '<div class="it-traits">' + html + '</div>';   // before Attributes on a very short screen (iron-inventory.css; audit 89: the effect lay under the presses)
+  const all = html + (piece ? secondHtml(st, piece) : '');
+  return all && '<div class="it-traits">' + all + '</div>';   // before Attributes on a very short screen (iron-inventory.css; audit 89: the effect lay under the presses)
 }
 const tone = (v) => (v > 0 ? 'is-gain' : v < 0 ? 'is-loss' : 'is-even');
 const hitWords = (h, gap = ' ') => esc(whole(h.basic[0]) + '–' + whole(h.basic[1])) + gap + '<i class="it-dx ' + tone(h.basicPm) + '">(' + changePct(h.basicPm) + ')</i>';
 const HALF_ROW = 24, HOLE = '\u0001';
+/* a row that names something: on a line of its own where half of one would print the name over its label (played 2026-12-30: "Replaces Fine Apprentice Robe Top", an Imbuement and its hours) */
+const named = (k, v, o) => IK.row(k, v, { ...o, cls: k.length + v.length > HALF_ROW - 2 ? 'is-wide' : '' });
 function factsHtml(st, sub, mine, rowsOf = [], lean = false) {
   const { id, piece, slot } = sub, it = ITEMS[id] || {};
   if (!isWorn(id)) {
@@ -161,8 +174,8 @@ function factsHtml(st, sub, mine, rowsOf = [], lean = false) {
   }
   if (slot) {
     const tp = (temperStepsOf(st.cs) || {})[slot], im = (imbuesOf(st.cs) || {})[slot];
-    if (tp && tp.rank) rows.push(IK.row(t('item.temper'), t(tp.seated ? 'item.temper_of' : 'item.temper_unseated', { rank: tp.rank, cap: tp.cap })));
-    if (im) rows.push(IK.row(t('item.imbued'), t('item.imbue_left', { name: im.name, left: shortTime(im.msLeft) })));
+    if (tp && tp.rank) rows.push(named(t('item.temper'), t(tp.seated ? 'item.temper_of' : 'item.temper_unseated', { rank: tp.rank, cap: tp.cap })));
+    if (im) rows.push(named(t('item.imbued'), t('item.imbue_left', { name: im.name, left: shortTime(im.msLeft) })));
   }
   /* the worn piece's name in the colour its slot is ringed in */
   const side = ammo ? '' : slot ? esc(t('details.worn_by', { hero: nameOf(st.cs) || '' }))
@@ -176,10 +189,10 @@ function factsHtml(st, sub, mine, rowsOf = [], lean = false) {
    says every attribute, so nothing given up is hidden. Then what it takes off that hero, and the Traits and offhand lost with it */
 function forHtml(r, rows, hit, weapon, x) {
   const better = r.verdict === 'best' || r.verdict === 'upgrade', out = weapon && better && rows.length > hit ? rows.slice(hit) : rows.slice(), lost = r.lost.filter((y) => y.used);
-  if (r.slot && r.verdict !== 'worn') out.push(IK.row(t('details.replaces'), r.worn ? wornName(r.worn) : t('details.empty_slot')));
+  if (r.slot && r.verdict !== 'worn') out.push(named(t('details.replaces'), r.worn ? wornName(r.worn) : t('details.empty_slot')));
   if (lost.length) out.push(IK.row(t('details.lost'), lost.map((y) => (y.signature ? t('details.signature') : traitRules({ base: '', traits: [y] })[0].head)).join(', '), { tone: 'loss', cls: 'is-wide', attrs: traitAttrs(lost) }));
-  if (r.freed || r.off) out.push(IK.row(t('details.removes_k'), r.off ? itemName(r.off.id) : t('satchel.offhand'), { tone: 'loss' }));
-  if (r.role && r.verdict === 'build') out.push(IK.row(t('details.why_role'), roleName(r.role)));
+  if (r.freed || r.off) out.push(named(t('details.removes_k'), r.off ? itemName(r.off.id) : t('satchel.offhand'), { tone: 'loss' }));
+  if (r.role && r.verdict === 'build') out.push(named(t('details.why_role'), roleName(r.role)));
   return sec(t('details.for_hero', { hero: r.hero.name }), chip(r, x)) + '<div class="it-two">' + out.join('') + '</div>';
 }
 
@@ -216,7 +229,10 @@ export function rowHtml(r, most, lines = 2) {
   while (room > least && linesOf(shown.map(said).concat(words)) > lines) shown = bothWays(main, --room, up);
   /* one number beside a Trait or an empty hand says the way they do not, or a Trade-off reads as two losses */
   const rises = r.levels > 0 || g.length > 0, falls = r.levels < 0 || l.length > 0 || r.freed || r.otherArm;
-  if (r.verdict === 'tradeoff' && shown.length === 1 && bits.length && !(rises && falls) && up(shown[0]) === rises) shown = [main.find((c) => up(c) !== rises)];
+  if (r.verdict === 'tradeoff' && shown.length === 1 && bits.length && !(rises && falls) && up(shown[0]) === rises) {
+    const other = main.find((c) => up(c) !== rises);   // none on armor of another role's weight that only gains
+    if (other) shown = [other];
+  }
   const nums = shown.map((c) => '<b class="' + tone(c.delta) + '">' + esc(said(c)) + '</b>');
   return nums.concat(bits).join('') || '<span>' + esc(t('details.no_change')) + '</span>';
 }

@@ -34,7 +34,6 @@ export const BOSSFIGHT_TEXT = Object.freeze({
   most_now: 'Fights Available',
   ends_early: 'Ends Early If',
   ends_stamina: 'Stamina runs out',
-  ends_dies: 'A hero dies',
   ends_falls: 'The party retreats',
   stamina: 'Stamina per Hero',
   has: '{name} has {time}',
@@ -54,8 +53,8 @@ export const BOSSFIGHT_TEXT = Object.freeze({
   under_who: 'Lowest hero: {name}, Level {level}.',
   under_say: 'Lowest hero: Level {level}.',
   /* played fights: src/data/boss-odds.js */
-  low_chance: 'Low Chance to Win',
-  low_chance_say: 'Recommended for this party on {risk}: Level {level}.',
+  low_chance: 'May Be Too Hard',
+  low_chance_say: 'Reach Level {level}, or bring better gear and Talents.',
   low_chance_alone: 'Rarely beaten by a single hero.',
   no_tank: 'No Tank',
   no_tank_say: 'A tank is a hero with a sword and a shield.',
@@ -66,8 +65,6 @@ export const BOSSFIGHT_TEXT = Object.freeze({
   no_food_count: { one: '{count} hero has no food for the fight.', other: '{count} heroes have no food for the fight.' },
   weak_food: 'Weak Food',
   weak_food_say: '{food} restores {heal} of {hp} HP.',
-  unblessed: 'Unblessed',
-  unblessed_say: 'A death costs twice as much XP.',
 
   /* THE DROPS */
   drops: 'Possible Drops',
@@ -131,15 +128,10 @@ export const BOSSFIGHT_TEXT = Object.freeze({
   party_say: 'Tank, Healer, Hammer, Mage',
   food: 'Recommended Food',
 
-  /* THE FOOT: the room's own Risk and one press */
-  risk_call: 'Boss Risk',
-  risk_hall: 'Hall Risk',
-  short_safe: 'Retreat at {pct}% HP',
-  short_bold: 'Fight to the End',
-  about_careful: 'The party retreats early. No hero can die.',
-  about_steady: 'The party fights longer before retreating. No hero can die.',
-  about_bold: 'The party fights to the end. A hero can die.',
-  apart: 'Applies only against {boss}.',
+  /* THE FOOT: where the party retreats, and one press */
+  retreat: 'Party Retreats',
+  retreat_hp: 'Hero Below {pct}% HP',
+  retreat_say: 'The party retreats before a hero dies. The fight is lost.',
   for_stamina: '{time} Stamina',
   for_item: '1 {item}',
   win_or_lose: 'Win or Lose',
@@ -154,18 +146,24 @@ export const BOSSFIGHT_TEXT = Object.freeze({
   in_town: 'Available in Town',
   party_out: 'Party on a Hunt',
   not_now: 'Not Available Now',
-  /* the question before a fight that can kill, that is likely lost, or that uses the key */
-  ask_bold: 'Call out {boss} on Bold? A hero can die.',
-  ask_lost: 'Call out {boss}? Defeat is likely.',
-  ask_lost_bold: 'Defeat is likely. A hero can die.',
+  /* the question before a fight that is likely lost, or that uses the key */
+  ask_lost: 'Call out {boss}? The fight may be too hard.',
   ask_hall: 'Open {hall}? This uses 1 {item}, win or lose.',
   ask_no_loot: 'No loot remains today.',
-  ask_dies: 'A hero can die.',
+
+  /* THE FIRST RARE on the Rat King's card (src/shell/windows/first-rare.js) */
+  fr_head: 'Rare Drop',
+  fr_trait: 'Rare equipment has a special bonus called a Trait. It works for as long as the item is equipped.',
+  fr_equip: 'Equip on {name}',
+  fr_coming: '{name} equips it within a minute.',
 
   /* A BOSS'S FIRST FALL (src/shell/windows/boss-card.js) */
   vic_fell: 'Defeated',
   vic_drops: 'Drops',
-  vic_goes_on: 'The hunt continues until Stamina or supplies run out, or the party leaves.',
+  vic_goes_on: 'The hunt continues until stamina or supplies run out, or the party leaves.',
+  vic_report: 'View Report',
+  vic_off: 'Don\'t Show Again',
+  vic_off_tip: 'Stops showing this card and opening the Hunt Report after a boss win. Can be turned on again in Settings.',
   vic_claim: 'Claim Title',
   vic_wear: 'Equip Title',
   vic_worn: 'Equipped',

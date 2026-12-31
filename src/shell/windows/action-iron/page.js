@@ -20,7 +20,7 @@ import { biggestBlowOn } from '../../../core/hunt/pull-cycle.js';
 import { runeSupplyOf } from '../../../core/hunt/conditions.js';
 import { huntOf, partyOf } from '../../../session/hunt-sections.js';
 import { treesOf } from '../../../session/played-slot.js';
-import { carriedOf, equipmentOf, skillsOf } from '../../../session/item-sections.js';
+import { bankOf, equipmentOf, skillsOf, usableOf } from '../../../session/item-sections.js';
 import { vitalsOf } from '../../../session/party-sections.js';
 import { IK } from '../../../render/iron-kit.js';
 import { whole } from '../../../render/format.js';
@@ -30,7 +30,6 @@ import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { actionName, healRisk, sharedCooldownWith, tabOf } from '../../action-facts.js';
 import { statusCard } from '../../status-words.js';
-import { spendable } from '../../widgets/vitals-hub.js';
 import { rowIn, tableOf } from '../../action-table.js';
 import { draftOf, editBar, editSet, hosted, keepInHost, moveSlot, openOther, rivalSlots } from '../../bar-draft.js';
 import { abilitySlots, roomAtEnd } from '../../bar-groups.js';
@@ -47,7 +46,7 @@ import { holdCopy } from './copy.js';
 import { factsHtml, runeTip, runesHtml } from './facts.js';
 import { keyOf, patchList, seePick, shownRows, tabsHtml } from './list.js';
 import { freeFor, groupsHtml, priorityHtml, readStrip } from './strip.js';
-import { condTip, metricOf, noteName, whenHtml, within } from './when.js';
+import { condTip, metricOf, momentOf, noteName, whenHtml, within } from './when.js';
 
 /* the niche, art px (iron-action.css .cfa-wall draws it at x2) */
 const WALL = Object.freeze({ w: 166, h: 36 });
@@ -64,12 +63,12 @@ const press = (x, key, primary) => IK.btn(t(key), { act: 'cfg', primary, attrs: 
 /* everything the window draws, read once a patch */
 function read(ctx, v, s, lastTab) {
   const cs = ctx.character, d = s.draft, set = editSet(cs), tab = lastTab(), skills = skillsOf(cs), worn = /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo;
-  /* what this hero can use now: in a hunt its bag; in town the Storage a start draws too, or food kept there reads 0 and stands behind Show All */
-  const facts = { bag: spendable(cs, carriedOf(cs), set), store: set.store, skills, trees: treesOf(cs), set, worn };
+  /* what this hero can use, Storage counted, or food kept there reads 0 and stands behind Show All */
+  const facts = { bag: usableOf(cs), bank: bankOf(cs), store: set.store, skills, trees: treesOf(cs), set, worn };
   const rowsOf = (kind) => tableOf(kind, { ...facts, discipline: set.discipline, role: set.role, picked: d.action }), table = rowsOf(tab), listed = rowIn(table, d.action), hover = v.hover ? rowIn(table, v.hover) : null;
   /* the pick stands in the facts whichever list is on show */
   const picked = listed || !d.action.id ? listed : rowIn(rowsOf(tabOf(d.action)), d.action);
-  const strip = readStrip(cs, s, set.role, tab, v.grp), p = partyOf(cs), h = huntOf(cs), vitals = vitalsOf(cs);
+  const strip = readStrip(cs, s, set.role, tab, v.grp || s.grp), p = partyOf(cs), h = huntOf(cs), vitals = vitalsOf(cs);
   const wires = strip.wires.slice();
   wires[s.open] = d.action.id ? d : null;
   const blow = h && h.huntId ? biggestBlowOn(h.huntId) : null, risk = healRisk(d, blow, vitals.hpMax), party = p ? p.members.length : 1, shown = shownRows(table, listed, v.all);
@@ -184,7 +183,7 @@ function tipOf(ctx, v, s, lastTab, key, el) {
   const dot = key.indexOf('.'), kind = dot < 0 ? key : key.slice(0, dot), id = key.slice(dot + 1), d = s.draft, cs = ctx.character, set = editSet(cs);
   if (kind === 'slot') {
     if (Number(id) === s.open) return null;   // the open slot's facts stand beside the list
-    return [() => slotTip(ctx, readBar(cs, { slots: readStrip(cs, s, set.role, lastTab(), v.grp).wires }, set), Number(id)), false];
+    return [() => slotTip(ctx, readBar(cs, { slots: readStrip(cs, s, set.role, lastTab(), v.grp || s.grp).wires }, set), Number(id)), false];
   }
   if (kind === 'free') return [label(t('ironhud.slot_open')), true];
   if (kind === 'earlier' || kind === 'later') return [label(kind === 'earlier' ? t('ironhud.earlier') : t('ironhud.later')), true];
@@ -282,7 +281,7 @@ export function actAction(host, ctx, v, lastTab, action, ev, hit, repaint) {
   if (x === 'cancel' && bar && bar.drop) bar.drop();
   /* emptied in the copy, under the list it stood in, and still the slot that is open */
   if (x === 'clear' && bar && bar.send) {
-    const p = readStrip(cs, s, (editSet(cs) || {}).role, lastTab(), v.grp), own = p.groups.find((g) => g.at.includes(s.open));
+    const p = readStrip(cs, s, (editSet(cs) || {}).role, lastTab(), v.grp || s.grp), own = p.groups.find((g) => g.at.includes(s.open));
     if (own) v.grp = own.id;
     v.hover = null;
     v.focus = x;
@@ -293,6 +292,11 @@ export function actAction(host, ctx, v, lastTab, action, ev, hit, repaint) {
     return true;
   }
   if (x === 'move') { moveSlot(cs, s.open, Number(hit.getAttribute('data-to')) - s.open, repaint); return true; }
+  if (x === 'way') {
+    const two = momentOf(d.action, d.conditions), to = hit.getAttribute('data-way') === 'ready' ? [] : two && !d.conditions.length ? two.conds : d.conditions;
+    if (two) { d.conditions = to; keepInHost(cs); v.focus = hit.getAttribute('data-focus'); repaint(); }
+    return true;
+  }
   if (x === 'every') { v.all = !v.all; v.seen = null; repaint(); return true; }
   if (x !== 'rune' && x !== 'store' && x !== 'leave') return undefined;
   if (hit.getAttribute('aria-disabled') !== 'true') {

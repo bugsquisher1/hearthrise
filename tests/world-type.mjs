@@ -303,6 +303,14 @@ async function pure(base) {
     same('past three the nearest clear place: a line up, then on its own body', placeFloats([1, 2, 3, 4, 5].map((id) => num(id, 1, 0)), AIR), [{ dx: 0, up: 0 }, { dx: 36, up: 12 }, { dx: -36, up: 12 }, { dx: 0, up: 24 }, { dx: 0, up: -24 }]);
     { const low = placeFloats([1, 2, 3, 4, 5, 6, 7].map((id) => num(id, 1, 0)), { ...AIR, unit: 2 }).filter((p) => p.up < 0 && Math.abs(p.dx) > 14); if (low.length) fails.push('WT-PLACE a number stands low on the next body: ' + JSON.stringify(low)); }
     same('a word stands a line up and leaves the foot to the number', placeFloats([num(1, 1, 0, { word: true }), num(2, 1, 0)], AIR), [{ dx: 0, up: 24 }, { dx: 0, up: 0 }]);
+    { /* a party in a column: the word stands beside its own hero, never on the one behind or ahead; alone it stands where it always did */
+      const word = num(1, 1, 0, { word: true, l: 80, r: 148 }), body = (unit, t) => ({ unit, l: 100, r: 128, t, b: t + 40 }), mem = new Map();
+      const got = placeFloats([word], { ...AIR, mem, bodies: [body(1, 104), body(2, 50)] })[0], p = at(word, got);
+      if (hit(p, body(2, 50)) || hit(p, body(1, 104)) || Math.abs(got.dx) < 34) fails.push('WT-PLACE a word stands on the hero ahead of its own: ' + JSON.stringify(got));
+      same('a word beside its hero stays there', placeFloats([word], { ...AIR, mem, bodies: [body(1, 104), body(2, 50)] }), [got]);
+      same('a word with nobody in its way rises over its own head', placeFloats([word], { ...AIR, bodies: [body(1, 104)] }), [{ dx: 0, up: 24 }]);
+      const right = placeFloats([word], { ...AIR, bodies: [body(1, 104), body(2, 50), { ...body(3, 104), l: 140, r: 168 }] })[0];
+      if (!(right.dx < 0)) fails.push('WT-PLACE a word beside its hero stands on the next body: ' + JSON.stringify(right)); }
     let seed = 11;
     const rnd = (n) => { seed = (seed * 48271) % 2147483647; return Math.floor((seed / 2147483647) * n); };
     /* a crowded fight: six bodies a tile apart, blows at any moment, every number a second long and rising: none over another or a name, with air; none moves once placed */
@@ -548,6 +556,8 @@ const MUTANTS = [
   ['WT-PLACE no air between two', 'src/world/core/plates.js', '!on(laid, dx, up, gapX * air, gapY * air)', '!on(laid, dx, up, 0, 0)'],
   ['WT-PLACE a number rises into a name', 'src/world/core/plates.js', 'b.t - up - rest < q.b', 'b.t - up < q.b'],
   ['WT-PLACE on another body\'s health bar', 'src/world/core/plates.js', 'const others = bars.filter((q) => q.unit === undefined || q.unit !== b.unit);', 'const others = [];'],
+  ['WT-PLACE a word lies over the party', 'src/world/core/plates.js', 'if (n < least && clear(p.dx, p.up))', 'if (false)'],
+  ['WT-PLACE a word beside its hero covers the next', 'src/world/core/plates.js', 'n = least ? covers(p) : 0', 'n = 0'],
   ['WT-PLACE its own bar pushes it off', 'src/world/core/plates.js', 'const others = bars.filter((q) => q.unit === undefined || q.unit !== b.unit);', 'const others = bars;'],
   ['WT-PLACE the first clear place, not the nearest', 'src/world/core/plates.js', '(!at || far(q) < far(at))', '!at'],
   ['WT-PLACE low on the next body', 'src/world/core/plates.js', '(Math.abs(q.dx) > w / 2 || q.up < -LOW * unit)', 'q.up < -LOW * unit'],

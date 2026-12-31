@@ -644,7 +644,7 @@ export function createCanvasBackend(o) {
     });
     const dim = Math.max(0, ...list.sprites.map((d) => (d.stands ? 0 : d.veil || 0))), fallen = dim > 0 ? list.sprites.filter((d) => d.fallen !== undefined).map((d) => d.fallen) : [];   // a boss dies, or your hero: the blows round the body step back too (veil), all but the one that did it
     const spots = placeFloats(floats.map(({ f, box }) => ({ ...box, id: f.id, unit: f.unit, rest: f.rest * z, big: f.big, heavy: f.heavy, faint: f.faint, word: f.kind === 'ability' || f.kind === 'ultimate' || f.kind === 'supply' })), {
-      plates: laid.map(({ box }) => box).concat(markHits, signs).map((q) => ({ l: q.l, r: q.r, t: q.t - 2, b: q.b })), bars: [...barBoxes, ...aimed], gapX: 4 * zs, gapY: 2 * zs, reach: 26 * zs, unit: zs, mem: floatSpots });
+      plates: laid.map(({ box }) => box).concat(markHits, signs).map((q) => ({ l: q.l, r: q.r, t: q.t - 2, b: q.b })), bars: [...barBoxes, ...aimed], bodies: barBoxes.map((q) => ({ l: (q.l + q.r) / 2 - 7 * z, r: (q.l + q.r) / 2 + 7 * z, t: q.b, b: q.b + 26 * z, unit: q.unit })), gapX: 4 * zs, gapY: 2 * zs, reach: 26 * zs, unit: zs, mem: floatSpots });
     floats.forEach(({ f, face, x: mid, k, px, box }, i) => {
       const x = mid + Math.round(spots[i].dx), y = box.b - Math.round(spots[i].up);
       ctx.globalAlpha = f.alpha * (f.faint ? HIT_WEIGHT.faintAlpha : 1) * (staysLit(f, fallen) ? 1 : 1 - FLOATS_DIM * dim);   // the words over a fallen boss stay lit

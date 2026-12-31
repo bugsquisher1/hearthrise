@@ -117,23 +117,26 @@ export function stackFloats(boxes, plates = []) {
 const FAN = Object.freeze([[0, 0], [1, 0.5], [-1, 0.5]]);
 const LOW = 26;   // art px under its first place: the middle of a short body
 const ROWS = Object.freeze([-2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2, 2.5, 3]);
+/* a word beside its body: the lines down from its first place it tries */
+const DOWN = Object.freeze([1, 2, 0]);
 const COLUMNS = Object.freeze([0, 1 / 3, -1 / 3, 2 / 3, -2 / 3, 1, -1]);
 
 /**
  * Where each float stands. The oldest is placed first and keeps the place it took (`mem`), so a number being read never moves for a new one;
  * of two the same age a big one goes first, then a heavy one, then the earlier. A new one takes the FAN's first place, then the nearest one, that is
  * clear of every name and every float, a place on another body's health bar counting as a line further; with none clear it rises over the middle until it is.
+ * A WORD that would stand on somebody else's body (`bodies`: a party in a column) stands beside its own instead, right then left, where that covers fewer.
  * Every float rises at one speed, so two clear of each other stay clear while their bodies stand; one a walk brings within half the air is placed again.
  * @param {{id?:any, unit?:any, l:number, r:number, t:number, b:number, age?:number, rest?:number, big?:boolean, heavy?:boolean, faint?:boolean, word?:boolean}[]} boxes  each
  *   float's box in screen px over the middle of its body, and how far it still rises (`rest`): it is placed clear of the names on its whole way up
- * @param {{plates?:{l:number, r:number, t:number, b:number}[], bars?:{l:number, r:number, t:number, b:number, unit?:any}[], gapX?:number,
+ * @param {{plates?:{l:number, r:number, t:number, b:number}[], bars?:{l:number, r:number, t:number, b:number, unit?:any}[], bodies?:{l:number, r:number, t:number, b:number, unit?:any}[], gapX?:number,
  *   gapY?:number, reach?:number, unit?:number, mem?:Map<any, {side:number, up:number}>}} [o]  the laid names; the health bars; the air
  *   between two floats; the furthest a float may stand to the side of its body (a long word only rises); the screen px of one art px, which
  *   `mem` is kept in so a zoom moves nothing; the places taken, by float id, rewritten to the floats given
  * @returns {{dx:number, up:number}[]} how far aside and up each one stands (screen px), in the boxes' order
  */
 export function placeFloats(boxes, o = {}) {
-  const { plates = [], bars = [], gapX = 0, gapY = 0, reach = Infinity, unit = 1, mem = new Map() } = o;
+  const { plates = [], bars = [], bodies = [], gapX = 0, gapY = 0, reach = Infinity, unit = 1, mem = new Map() } = o;
   const ageOf = (b) => (Number.isFinite(b.age) ? b.age : 0), rank = (b) => (b.big ? 2 : b.heavy ? 1 : b.faint ? -1 : 0);
   const order = boxes.map((_, i) => i).sort((i, j) => ageOf(boxes[j]) - ageOf(boxes[i]) || rank(boxes[j]) - rank(boxes[i]) || i - j);
   const laid = [], out = boxes.map(() => ({ dx: 0, up: 0 })), next = new Map();
@@ -168,6 +171,15 @@ export function placeFloats(boxes, o = {}) {
         else break;
       }
       at = { dx: 0, up };
+    }
+    if (b.word && bodies.length && !(had && at.dx === had.side * unit && at.up === had.up * unit)) {
+      const covers = (p) => bodies.reduce((n, q) => n + (b.l + p.dx < q.r && b.r + p.dx > q.l && b.t - p.up < q.b && b.b - p.up > q.t ? 1 : 0), 0);
+      const own = bodies.find((q) => q.unit === b.unit), aside = Math.ceil((w + (own ? own.r - own.l : 0)) / 2 + gapX / 2);
+      let least = covers(at);
+      for (const k of DOWN) for (const s of [1, -1]) {
+        const p = { dx: s * aside, up: -Math.ceil(k * (h + gapY)) }, n = least ? covers(p) : 0;
+        if (n < least && clear(p.dx, p.up)) { at = p; least = n; }
+      }
     }
     out[i] = at;
     laid.push({ l: b.l + at.dx, r: b.r + at.dx, t: b.t - at.up, b: b.b - at.up, unit: b.unit });

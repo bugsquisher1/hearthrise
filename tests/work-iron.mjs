@@ -685,7 +685,7 @@ async function checks(overrides, shots, opts) {
       s.env.job_queue.jobs = [{ id: 'q9', recipe: 'ore_b0', amount: 200 }]; s.env.trade_jobs.job = null; await pushEnvelope(page, s); await page.waitForTimeout(500);
       const still = await read();
       await shot(page, 'work-iron-queue-paused-' + viewport.width);
-      if (!thin.lost || thin.out.length || thin.hit.length || (!lang && !/^9,000,000 Cooked Shrimp: materials for [\d,]+$/.test(thin.lost))) fails.push('WK-27 a job short of materials' + at + ' reads ' + JSON.stringify(thin));
+      if (!thin.lost || thin.out.length || thin.hit.length || (!lang && !/^9,000,000 Cooked Shrimp: materials for [\d,]+ · The queue needs [^·]+$/.test(thin.lost))) fails.push('WK-27 a job short of materials' + at + ' reads ' + JSON.stringify(thin));
       if (!still.lost || still.out.length || still.hit.length || (!lang && still.lost !== 'Paused. Continues after the next job you start.')) fails.push('WK-27 a queue with no job running' + at + ' reads ' + JSON.stringify(still));
       s.env.trade_jobs.job = ran;
       s.env.job_queue = { max: 3, jobs: [], last: { state: 'waited', why: 'none', at: s.env.now, skipped: [{ recipe: 'meal_b0', amount: 300, why: 'short_inputs' }] } };

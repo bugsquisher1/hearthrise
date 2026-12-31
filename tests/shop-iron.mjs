@@ -293,7 +293,7 @@ async function manyRares(open, shot, fails) {
       s.answer = { hr_piece_sell_many: (b) => { s.env.pieces = Object.assign({}, s.env.pieces, { pieces: s.env.pieces.pieces.filter((p) => !b.p_pieces.includes(p.id)), sell_left: s.env.pieces.sell_left - b.p_pieces.length }); return Object.assign({ ok: true }, s.next()); } };
       const asks = () => sent(s, 'hr_piece_sell_many').map((c) => c.body.p_pieces.map((id, i) => Number(id.slice(-12)) + ':' + c.body.p_gold[i]).join()).join(' | ');
       const r0 = await look(page);
-      if (!/×3 2,100 gp/.test(r0.tags) || !/×2 600 gp/.test(r0.tags)) fails.push('SI-18 the squares read ' + r0.tags);
+      if (!/26 3 2,100 gp/.test(r0.tags) || !/26 2 600 gp/.test(r0.tags)) fails.push('SI-18 the squares read ' + r0.tags);
       await shot(page, 'si18-start');
       await go(act('pick-rares'));
       const r1 = await look(page);

@@ -78,9 +78,10 @@ export function patchQueue(board, ctx, st, job, amount) {
     patch: (el, j) => { markup(el.firstElementChild, itemIconHtml(ctx.glyphs, face(j.recipe))); text(el.children[1].firstChild, whole(j.amount)); text(el.children[1].lastChild, ' ' + itemNameFor(face(j.recipe), j.amount)); attr(el, 'title', named(j)); { const ms = jobMs(st, j); text(el.children[2], ms === null ? '' : leftSpan(ms)); } const x = el.lastElementChild;
       attr(x, 'data-id', j.id); attr(x, 'aria-label', t('bench.queue_remove', { job: named(j) })); attr(x, 'title', t('bench.queue_remove', { job: named(j) })); prop(x, 'disabled', !!st.sc.pending); } });
   if (jobs.length > had) board.scrollTop = board.scrollHeight;   // on a short window the line is under the fold: the job just added is seen
-  const said = jobs.length ? [overWords(st, job, jobs)] : lost.map((j) => t('bench.queue_missed', { job: named(j), why: whyWords(j.why) }));
-  if (jobs.length && !job) said.push(t('bench.queue_paused'));   // Stop starts nothing by itself: the line says what does (review 2026-12-31)
+  const said = jobs.length ? [] : lost.map((j) => t('bench.queue_missed', { job: named(j), why: whyWords(j.why) }));
   for (const s of shortJobs(jobs, (id) => rowOf(st, id), st.held, job && !job.due ? job.face : null)) said.push(t('bench.queue_short', { job: named(s.job), n: whole(s.n) }));
+  if (jobs.length && !job) said.push(t('bench.queue_paused'));   // Stop starts nothing by itself: the line says what does (review 2026-12-31)
+  if (jobs.length) said.push(overWords(st, job, jobs));
   text(box.querySelector('.wk-q-off'), said.filter(Boolean).join(' \u00b7 '));
   prop(add, 'hidden', !q || !job || !!job.due);
   const full = !!q && q.jobs.length >= q.max;

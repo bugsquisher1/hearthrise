@@ -946,7 +946,7 @@ async function pure(base = ROOT) {
   if (MD.tradingShut(hero3) || MD.tradingShut(hero2)) fails.push('SW-5 the market\'s reopening is not read for every hero');
   /* SW-6 MOSSBACK'S ENTER NAMES WHO HOLDS IT UP (played 2026-12-23: with Bryn at a job the server said "Bryn is not ready", with Hew at the yard
      "Party still hunting"): the hero at a job, the hero in training, then a hero out hunting; a member is told whose press it is; ready is '' */
-  const { doorOf, worldBossHtml } = await imp('src/shell/windows/world-boss-pane.js');
+  const { doorOf, goerOf, worldBossHtml } = await imp('src/shell/windows/world-boss-pane.js');
   const PID = '00000000-0000-4000-a000-0000000000b6', NAMES = ['Bryn', 'Hew'];
   const seat = (i, o = {}) => ({ slot: i, serverNow: () => 0, read: (k) => ({ name: NAMES[i], level: { xp: 9000, level: o.lv || 20, into: 1, need: 99 },
     party: { id: PID, max: 4, leader_seat: o.leads === 1 ? 1 : 0, self_seat: i, members: [0, 1].map((n) => ({ seat: n, name: NAMES[n], hunting: o.out === n, level: o.mate && n === 1 ? o.mate : 20 })) },
@@ -962,6 +962,9 @@ async function pure(base = ROOT) {
   const want = { ready: '', job: 'stop-jobs: Stop Job', yard: 'stop-training: Stop Training', both: 'stop-training: Stop Training, stop-jobs: Stop Job', member: '' };
   for (const k of Object.keys(want)) if (press[k] !== want[k]) fails.push('SW-6 with ' + k + ' his door offers ' + JSON.stringify(press[k]));
   for (const act of ['stop-training', 'stop-jobs']) if (!worldBossHtml().includes('data-hs-act="boss-' + act + '"')) fails.push('SW-6 his panel has no place for ' + act);
+  /* ...and with the account's own Hew leading, the press goes through him: only a friend's party is waited for (played 2026-12-27, the party's leader not on screen) */
+  const goes = (peers, o = { leads: 1 }) => goerOf(seat(0, o), peers).slot;
+  if ([goes([seat(0, { leads: 1 }), seat(1, { leads: 1 })]), goes([seat(0, { leads: 1 })]), goes([seat(0), seat(1)], {})].join() !== '1,0,0') fails.push('SW-6 a boss\'s Enter goes through the wrong hero');
   for (const k of Object.keys(said)) if (held[k] !== said[k]) fails.push('SW-6 Enter with ' + k + ' reads ' + JSON.stringify(held[k]));
   return fails;
 }
@@ -1090,6 +1093,7 @@ async function checks(over, withScreens) {
 
 /* [name, file, from, to, browser?] */
 const MUTANTS = [
+  ['SW-6 a party of one account waits for its leader on screen', 'src/shell/windows/world-boss-pane.js', 'return !party || party.isLeader ? cs :', 'return party ? cs :'],
   ['a Shop buy drops its refusal (runIntent swapped for a bare call)', 'src/shell/windows/shop.js',
     "runIntent(sc, repaint, () => cs.edgeIntent('shop_buy'", "void ((...a) => a[2]())(sc, repaint, () => cs.edgeIntent('shop_buy'"],
   ['the item menu greys Cook all with no words (the 10-25 bug)', 'src/shell/windows/inventory/menu.js',

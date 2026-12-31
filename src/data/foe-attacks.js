@@ -7,12 +7,14 @@ import { SWORD_ALONE } from './spirit-blades.js';
 export const ATTACKS = Object.freeze({ gateMs: 12000 });
 
 /* THE SWITCH: one row turns every one of these attacks on or off. Off, attacksOf answers none, so no creature has one (monster-formula.js derivedRow
-   reads it), no win is counted (attack-lore.js winTeaches), the Action Bar offers no condition about one (condition-metrics.js `attack`), and every
+   reads it), the Action Bar offers no condition about one (condition-metrics.js `attack`), and every
    hunt plays exactly as it did before them. The rows stay as written, so every guard reads the same tables. An edge deploy and a client push flip
    it, never a migration, and the three staged files go first. MUTABLE LIKE SPELL_SWITCH: a test or a what-if turns it on for its own run, before its first hunt.
    OFF until the owner has played it. ITS PRICE, paid in the same change (measured 2026-12-24, Levels 5-7, bars as handed out: the Sewer paid
-   5% less XP and gold on Careful with its attacks on, up to 11% on Steady): balance-sheet.js GROUND_XP_FIT millrace_sewer 0.9 to 0.95. `waiting`: the bosses that stay as they were when it goes on, each taken off this list by its own yes. */
-export const ATTACK_SWITCH = { live: false, waiting: ['rook_poacher', 'chief_coppercap', 'captain_hask', 'smolder', 'lord_krell'] };
+   5% less XP and gold on Careful with its attacks on, up to 11% on Steady): balance-sheet.js GROUND_XP_FIT millrace_sewer 0.9 to 0.95. `waiting`: the bosses that stay as they were when it goes on, each taken off this list by its own yes.
+   ONE ACCOUNT FIRST (3410-boss-attacks-early.sql, the server's switch `boss_attacks`): a hunt with a hero of such an account in it plays with them (withAttacks,
+   the instance's own word, the same for the engine and the browser); `mine` is the page's, whether the signed-in account may set a condition about one. */
+export const ATTACK_SWITCH = { live: false, mine: false, waiting: ['rook_poacher', 'chief_coppercap', 'captain_hask', 'smolder', 'lord_krell'] };
 
 const row = (o) => Object.freeze({ element: null, ...o });
 
@@ -52,32 +54,32 @@ export const FOE_ATTACK_SPELLS = Object.freeze({
 });
 
 const attack = (id, does, learn) => Object.freeze({ id, does, ...learn });
-/** What each creature does, in the Bestiary's order: { id (its spell row), does (the effect, one line), risk | kills }. */
+/** What each creature does, in the Bestiary's order: { id (its spell row), does (the effect, one line), kills (how many one hero must have to learn its Counter) }. */
 export const FOE_ATTACKS = Object.freeze({
   rat_king: Object.freeze([
-    attack('drain_ambush', 'Cannot be hit, then bites from behind', { risk: 'careful' }),
-    attack('sewer_fever', 'Poisons the whole party', { risk: 'steady' }),
-    attack('crushing_lash', 'Heavy damage in front', { risk: 'bold' }),
+    attack('drain_ambush', 'Cannot be hit, then bites from behind', { kills: 1 }),
+    attack('sewer_fever', 'Poisons the whole party', { kills: 2 }),
+    attack('crushing_lash', 'Heavy damage in front', { kills: 3 }),
   ]),
   rook_poacher: Object.freeze([
-    attack('moss_dressing', 'Restores Health', { risk: 'careful' }),
-    attack('dipped_arrows', 'Poisons the whole party', { risk: 'steady' }),
-    attack('the_whistle', 'Calls two Carrion Crows', { risk: 'bold' }),
+    attack('moss_dressing', 'Restores Health', { kills: 1 }),
+    attack('dipped_arrows', 'Poisons the whole party', { kills: 2 }),
+    attack('the_whistle', 'Calls two Carrion Crows', { kills: 3 }),
   ]),
   chief_coppercap: Object.freeze([
-    attack('slag_crust', 'Reduces damage taken', { risk: 'careful' }),
-    attack('polished_cauldron', 'Reflects Ice spells', { risk: 'steady' }),
-    attack('slag_pour', 'Heavy Fire damage to the whole party', { risk: 'bold' }),
+    attack('slag_crust', 'Reduces damage taken', { kills: 1 }),
+    attack('polished_cauldron', 'Reflects Ice spells', { kills: 2 }),
+    attack('slag_pour', 'Heavy Fire damage to the whole party', { kills: 3 }),
   ]),
   captain_hask: Object.freeze([
-    attack('behind_the_file', 'Cannot be hit, then strikes from behind', { risk: 'careful' }),
-    attack('hasks_price', 'Reduces the target\'s healing by 25% and raises the damage it takes by 7%', { risk: 'steady' }),
-    attack('officers_cut', 'Heavy damage to the most wounded hero', { risk: 'bold' }),
+    attack('behind_the_file', 'Cannot be hit, then strikes from behind', { kills: 1 }),
+    attack('hasks_price', 'Reduces the target\'s healing by 25% and raises the damage it takes by 7%', { kills: 2 }),
+    attack('officers_cut', 'Heavy damage to the most wounded hero', { kills: 3 }),
   ]),
   smolder: Object.freeze([
-    attack('white_heat', 'Reflects Fire spells', { risk: 'careful' }),
-    attack('turf_slam', 'Heavy damage in front', { risk: 'steady' }),
-    attack('drawn_breath', 'Fire damage, then lowers the party\'s damage', { risk: 'bold' }),
+    attack('white_heat', 'Reflects Fire spells', { kills: 1 }),
+    attack('turf_slam', 'Heavy damage in front', { kills: 2 }),
+    attack('drawn_breath', 'Fire damage, then lowers the party\'s damage', { kills: 3 }),
   ]),
   /* (a Hall is fought on no Risk, so his wins teach one each) */
   lord_krell: Object.freeze([
@@ -110,8 +112,18 @@ const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const NONE = Object.freeze([]);
 /** Is `id` one of these attacks (a spell row with a Counter)? */
 export const isAttack = (id) => typeof id === 'string' && own(FOE_ATTACK_SPELLS, id);
-/** Does creature `kind` use its attacks now: the switch is on and it is not one still waiting? */
-export const attacksOn = (kind) => ATTACK_SWITCH.live === true && !ATTACK_SWITCH.waiting.includes(kind);
+/* the fight being played: true or false, null outside one (a page's window, which reads the account's own) */
+let FIGHT = null;
+/** Run `fn`, one stretch of a fight whose hunt the server says plays with them (`on`), synchronous: the word stands for that call alone. */
+export function withAttacks(on, fn) {
+  const was = FIGHT;
+  FIGHT = on === true;
+  try { return fn(); } finally { FIGHT = was; }
+}
+/** Are they on at all, here: for everyone, or for the fight being played, or for the account reading a window? */
+export const attacksLive = () => ATTACK_SWITCH.live === true || (FIGHT === null ? ATTACK_SWITCH.mine === true : FIGHT);
+/** Does creature `kind` use its attacks now: they are on here and it is not one still waiting? */
+export const attacksOn = (kind) => attacksLive() && !ATTACK_SWITCH.waiting.includes(kind);
 /** The attacks of monster `kind`, in order ([] for one with none, and for every one that is switched off). */
 export const attacksOf = (kind) => (attacksOn(kind) && typeof kind === 'string' && own(FOE_ATTACKS, kind) ? FOE_ATTACKS[kind] : NONE);
 /** The spell boss `kind` casts faster once enraged (his row's `phases.hasten`), or null: his attacks, while they are on, take that spell's place. */
@@ -121,7 +133,7 @@ export const CALLERS = Object.freeze(Object.keys(FOE_ATTACKS).filter((k) => FOE_
 
 /** Called monster `kind`'s attacks while the switch is on: { spells, spellRows } to lay over its row, or null for one with none. */
 export function callAttacksOf(kind) {
-  const c = ATTACK_SWITCH.live === true && typeof kind === 'string' && own(CALL_ATTACKS, kind) ? CALL_ATTACKS[kind] : null;
+  const c = attacksLive() && typeof kind === 'string' && own(CALL_ATTACKS, kind) ? CALL_ATTACKS[kind] : null;
   if (!c || !attacksOn(c.of)) return null;
   const spells = FOE_ATTACKS[c.of].map((a) => a.id);
   return { spells, spellRows: Object.freeze(Object.fromEntries(spells.map((id) => [id, Object.freeze({ ...FOE_ATTACK_SPELLS[id], ...c.rows[id] })]))) };

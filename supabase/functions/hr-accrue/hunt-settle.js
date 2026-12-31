@@ -162,6 +162,7 @@ export function huntLive(inst, members, user, slot) {
       ...(tower !== null ? { tower_floor: tower } : {}),
       /* THE CLAN BOSS: his Broken attacks, so the browser's fight leaves them out as this settle does */
       ...(brokenOf(inst) ? { broken_attacks: brokenOf(inst) } : {}),
+      ...(inst.boss_attacks === true ? { boss_attacks: true } : {}),
       /* A LIVE EVENT: each member's Level XP windows by member key (src/core/live-events.js), so the browser's prediction earns what the server will */
       ...(members.some((m) => m.liveXp) ? { live_xp: Object.fromEntries(members.filter((m) => m.liveXp).map((m) => [m.key, m.liveXp])) } : {}),
       /* A TAVERN ROUND: each member's bought hours by member key, so the browser's blows land what the server's will */
@@ -1087,6 +1088,8 @@ export async function proposeHuntSettle(plan, toMs, attempt, clock, onSwing, swi
     /* the Tower's floor, the read's own (readHuntSettle proposes nothing on the Tower without one) */
     ...(towerOf(where.ground) ? { towerFloor: inst.tower_floor } : {}),
     ...(brokenOf(inst) ? { broken: brokenOf(inst) } : {}),
+    /* THE ATTACKS WITH A COUNTER, for a hunt with an account that has them early (3410-boss-attacks-early.sql) */
+    ...(inst.boss_attacks === true ? { attacks: true } : {}),
     ...(drops ? { traitDrops: drops } : {}),
     ...(molds ? { moldDrops: molds } : {}),
     ...(sigs ? { signatureDrops: sigs } : {}),

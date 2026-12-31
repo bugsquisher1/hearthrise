@@ -76,17 +76,10 @@ PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 ```
 
 ```text
-src/core/attack-lore.js — WHAT A PLAYER HAS LEARNED OF A CREATURE'S ATTACKS (owner 2026-12-23; the attacks: src/data/foe-attacks.js)
+WHAT A PLAYER HAS LEARNED (the attacks: src/data/foe-attacks.js `kills`)
 
-A BOSS teaches one attack a Risk: "you learn the bosses secret for beating it one time in easy, one time in steady and one time in bold". A
-win is his fall in a hunt on that Risk, at any Depth, counted for every hero of the party (countKill's own rule), each its own row of
-player_progress: `ev:boss_win:<risk>:<boss>`, kind 'stat', for good. A REGULAR MONSTER teaches its one attack at its kill count, off the
-kill counter the settle already keeps (goals.js bestiaryKey).
-
-THE WHOLE ACCOUNT LEARNS. The server's read (hr_boss_lore) gives an account's wins, a hero's most and never a sum: a party's one win is a row
-on each of its heroes. A regular monster's kills are likewise the hero's with the most. Nothing here pays anything: it is what the Bestiary
-may name, and a Counter works whether or not it is learned.
-
-Pure: no DOM, no clock, no rng. The counter is fed by the kill (hunt-rewards.js). The page that names what is learned is not built: it asks each attack's `risk` or `kills`
-(foe-attacks.js) against these rows.
+A BOSS teaches one attack a win: the first, the second and the third. (The owner's rule of 2026-12-23 was a win on each Risk; a boss fight has had no
+Risk since 3691-boss-no-risk.sql.) A REGULAR MONSTER teaches its one attack at its kill count. Both read the Bestiary's kill counter the settle already
+keeps (goals.js bestiaryKey), at the account's hero with the most and never a sum: a party's one win is a row on each of its heroes.
+Nothing here pays anything: it is what the Bestiary and the clan's board may name, and a Counter works whether or not it is learned.
 ```

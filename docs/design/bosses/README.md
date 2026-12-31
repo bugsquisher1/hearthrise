@@ -67,7 +67,7 @@ Then play it. Rook, Coppercap, Hask and Smolder follow one at a time. Krell come
 - Enrage no longer raises these attacks. A Tail Lash near the end could have felled a healthy hero.
 - The reward was first written as "60% more tries an hour". That compared against the new, slower start instead of today, and stamina is what runs out, not time.
 - Krell's three attacks were rewritten: one had no way to be stopped, and "stop the Colors first" was wrong by the numbers.
-- Not taken: "teach a Counter the first time it works" (wins on each Risk is the owner's ruling), and "cut the regular monsters' tricks" (already approved and built; they share the switch and can wait if the owner prefers).
+- Not taken: "teach a Counter the first time it works" (the owner chose wins; since boss fights lost their Risk it is the first, second and third win), and "cut the regular monsters' tricks" (already approved and built; they share the switch and can wait if the owner prefers).
 
 ## Built 2026-12-24: the other five, and what was measured
 

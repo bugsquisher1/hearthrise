@@ -11,8 +11,9 @@
 //   poison        it ticks on the whole party; its Counter lifts it from every hero at once, one event an attack; a cleanse does not
 //   turns         a pull of eight starts one of these every ATTACKS.gateMs, never eight together
 //   conditions    each condition holds only while its attack stands, in reach
-//   lore          a win on each Risk is counted (src/core/attack-lore.js), never by a boss on another list
 //   switch        off (ATTACK_SWITCH, as it ships) no creature has an attack, no called room changes and no condition about one is offered
+//   account       on for one account (3410-boss-attacks-early.sql): a fight told so has them and the next one, on the same engine, has none; the page's own
+//                 word opens the Action Bar's conditions and never reaches a fight
 //   called        the called Rat King uses the ground's three in place of his row's spells, at the called numbers, and his adds are as written
 //   broken        an attack Broken by a clan is gone from the clan Rat King's row in that fight alone, and nothing else of him changes
 //   even          an attack is as strong from an enraged boss as from a fresh one; a plain spell is not
@@ -49,7 +50,6 @@ async function load(root) {
   M.report = await imp('src/core/hunt/report.js');
   M.rows = await imp('src/core/hunt/play-rows.js');
   M.CM = await imp('src/data/condition-metrics.js');
-  M.lore = await imp('src/core/attack-lore.js');
   M.hall = await imp('src/core/hunt/hall-formula.js');
   M.spells = await imp('src/core/hunt/monster-spells.js');
   M.status = await imp('src/core/hunt/status.js');
@@ -98,7 +98,7 @@ const cases = {
       const row = kind === 'lord_krell' ? M.rows.huntPlayOf('krells_hold_hall').monsters[kind] : GROUND[kind] ? M.mf.formulaTable(GROUND[kind], M.MONSTERS)[kind] : t[kind], casts = M.MS.castsOf(row);
       for (const a of list) if (!casts.includes(a.id) || !M.MS.hasCounter(M.MS.spellOn(row, a.id))) return kind + ' does not play ' + a.id + ' where it stands: ' + casts;
       const boss = list.length === 3;
-      if (kind === 'lord_krell' ? list.map((a) => a.kills).join() !== '1,2,3' : boss ? list.map((a) => a.risk).join() !== 'careful,steady,bold' : list.length !== 1 || !(list[0].kills > 0)) return kind + ' teaches ' + JSON.stringify(list);
+      if (boss ? list.map((a) => a.kills).join() !== '1,2,3' : list.length !== 1 || !(list[0].kills > 0)) return kind + ' teaches ' + JSON.stringify(list);
     }
     /* a crushing blow stands in for the role's own wind-up: one monster never winds up two */
     if (M.MS.castsOf(t.rat_king).includes('tail_lash') || M.MS.castsOf(t.rat_king).length !== 3) return 'the Rat King casts ' + M.MS.castsOf(t.rat_king);
@@ -368,19 +368,6 @@ const cases = {
   },
 };
 
-cases.lore = (M) => {
-  const L = M.lore;
-  const t = sewer(M), hall = M.hall.hallTable('krells_hold_hall', M.MONSTERS);
-  if (!L.winTeaches('rat_king', t.rat_king) || L.winTeaches('drain_rat', t.drain_rat) || L.winTeaches('rat_king', M.MONSTERS.rat_king) || L.winTeaches('rat_king', null)) return 'a win teaches only where the boss used his attacks';
-  if (!hall || !hall.rat_king || L.winTeaches('rat_king', hall.rat_king)) return 'a Rat King off his ground, on his catalogue spells, taught one';
-  const c = L.makeWinCounter();
-  c.record('boss_win', 1, { target: 'rat_king', risk: 'bold' }); c.record('boss_win', 1, { target: 'rat_king', risk: 'careful' }); c.record('boss_win', 1, { target: 'rat_king', risk: 'bold' });
-  c.record('kill_monster', 1, { target: 'rat_king', risk: 'bold' }); c.record('boss_win', 1, { target: 'rat_king', risk: 'reckless' }); c.record('boss_win', 1, { target: 'no id', risk: 'bold' });
-  const ops = L.bossWinOps(c);
-  if (JSON.stringify(ops.map((o) => [o.kind, o.key, o.period, o.add])) !== JSON.stringify([['stat', 'ev:boss_win:bold:rat_king', '', 2], ['stat', 'ev:boss_win:careful:rat_king', '', 1]])) return 'the ops are ' + JSON.stringify(ops);
-  return ops.every((o) => o.key.length <= 64) && L.bossWinOps(null).length === 0 ? null : 'a key past 64';
-};
-
 cases.switch = (M) => {
   const S = M.FA.ATTACK_SWITCH, kinds = Object.keys(M.FA.FOE_ATTACKS), offered = () => M.CM.offeredMetrics().filter((m) => m.attack).map((m) => m.id).join();
   const rat = () => M.MS.castsOf(M.mf.formulaRow(M.MONSTERS.rat_king, 'millrace_sewer', 'rat_king')).join();
@@ -390,7 +377,6 @@ cases.switch = (M) => {
     if (kinds.some((k) => M.FA.attacksOf(k).length) || M.FA.callAttacksOf('rat_king_called') !== null) return 'a creature keeps its attacks with the switch off';
     if (rat().split(',').some((id) => M.FA.isAttack(id)) || M.rows.huntPlayOf('millrace_sewer_called').monsters) return 'a hunt still plays them with the switch off';
     if (offered() !== '' || M.CM.offeredMetrics().length !== M.CM.METRICS.length - M.CM.METRICS.filter((m) => m.attack).length) return 'the Action Bar offers ' + offered() + ' with the switch off';
-    if (M.lore.winTeaches('rat_king', sewer(M).rat_king)) return 'a win is counted with the switch off';
   } finally { S.live = true; }
   if (!on[0].includes('drain_ambush') || !on[1].startsWith('enemy_hiding,enemy_in_shell,enemy_healing,') || !on[1].endsWith(',party_poisoned')) return 'CONTROL: on, they are ' + JSON.stringify(on);
   /* ON FOR THE FIRST BOSS ALONE: one still waiting is as he was, on his ground, in his called room and in his Hall, and no condition for him is offered */
@@ -405,6 +391,26 @@ cases.switch = (M) => {
     S.waiting = LATER.filter((k) => k !== 'rook_poacher');
     return offered() === 'enemy_hiding,enemy_in_shell,enemy_healing,enemy_calling,party_poisoned' ? null : 'with Rook on the Action Bar offers ' + offered();
   } finally { S.waiting = []; }
+};
+
+cases.account = (M) => {
+  const S = M.FA.ATTACK_SWITCH, W = M.FA.withAttacks, offered = () => M.CM.offeredMetrics().some((m) => m.attack);
+  const casts = () => ['drain_ambush', M.MS.castsOf(M.rows.swingRows('millrace_sewer', M.rows.huntPlayOf('millrace_sewer'), true).rat_king)].reduce((id, l) => l.includes(id));
+  const room = () => !!M.rows.huntPlayOf('millrace_sewer_called').monsters;
+  const sim = (attacks) => { const seen = []; try { M.cs.simulateHuntInstance({ members: [] }, { toMs: 0, get ground() { seen.push(M.FA.attacksOn('rat_king')); throw new Error('read'); }, attacks }); } catch (e) { if (e.message !== 'read') throw e; } return seen[0]; };
+  S.live = false;
+  try {
+    const got = [casts(), W(true, casts), W(false, casts), W(true, casts), W(true, room), W(false, room)].join();
+    if (got !== 'false,true,false,true,true,false') return 'fights side by side read ' + got;
+    if (W(true, () => W(false, casts)) || !W(true, () => { W(false, casts); return casts(); })) return 'one fight inside another leaves its word behind';
+    try { W(true, () => { throw new Error('x'); }); } catch { /* the fight failed */ }
+    if (casts()) return 'a fight that failed left them on';
+    if (sim(true) !== true || sim(undefined) !== false) return 'the engine plays a hunt told so with ' + sim(true) + ', and one told nothing with ' + sim(undefined);
+    if (offered()) return 'the Action Bar offers them to everyone';
+    S.mine = true;
+    if (!offered()) return 'the account that has them is offered no condition';
+    return sim(undefined) === false && sim(true) === true ? null : "the page's word reached a fight";
+  } finally { S.live = true; S.mine = false; }
 };
 
 cases.broken = (M) => {
@@ -594,7 +600,7 @@ async function playCase(root) {
   const P = await loadPlay(root), M = await load(root);
   const slot = (id, metric) => ({ id: 'c_' + id, action: { type: 'ability', id }, conditions: metric ? [cond(metric)] : [] });
   const played = (windowMs) => {
-    const spells = {}, counters = {}, wins = {}; let falls = 0;
+    const spells = {}, counters = {}; let falls = 0;
     const x = P.run('millrace_sewer', 12, ROLES4, { spanMs: 1200000, windowMs, plan: { risk: 'steady', danger: 5 },
       bar: (role) => P.refBar('millrace_sewer').concat(role === 'ranger' ? [slot('hunters_mark', 'enemy_hiding')] : []),
       onWindow: (out) => { for (const e of out.events || []) {
@@ -602,15 +608,14 @@ async function playCase(root) {
         if (e.type === 'counter') counters[e.spell + (e.ok ? '' : ':no')] = (counters[e.spell + (e.ok ? '' : ':no')] || 0) + 1;
       }
       falls += (out.members[0].delta.journal.meta.km || {}).rat_king || 0;
-      for (const p of out.members) for (const o of p.delta.progress || []) if (o.key.startsWith('ev:boss_win:')) wins[p.key + ' ' + o.key] = (wins[p.key + ' ' + o.key] || 0) + o.add; } });
-    return { kills: x.kills, totals: JSON.stringify(x.totals), spells, counters, wins, falls };
+    } });
+    return { kills: x.kills, totals: JSON.stringify(x.totals), spells, counters, falls };
   };
   const closed = played(1200000), viewed = played(60000);
   if (!(closed.kills > 0)) return 'CONTROL: the four killed nothing in the Sewer';
   if (closed.totals !== viewed.totals || JSON.stringify(closed.spells) !== JSON.stringify(viewed.spells) || JSON.stringify(closed.counters) !== JSON.stringify(viewed.counters)) return 'a viewed and a closed hunt met other attacks: ' + JSON.stringify([closed.spells, viewed.spells, closed.counters, viewed.counters]);
   for (const id of SEWER) if (!(closed.spells[id] > 0)) return id + ' was never met in twenty minutes: ' + JSON.stringify(closed.spells);
   if (!(closed.falls > 0)) return 'CONTROL: the Rat King never fell';
-  for (const p of [closed, viewed]) if (Object.keys(p.wins).length !== 4 || !Object.entries(p.wins).every(([k, n]) => k.endsWith(' ev:boss_win:steady:rat_king') && n === p.falls)) return p.falls + ' falls on Steady are the wins ' + JSON.stringify(p.wins);
   return closed.counters.roost > 0 ? null : 'the bow never countered a Roost: ' + JSON.stringify(closed.counters);
 }
 
@@ -641,11 +646,12 @@ const mutants = [
   { name: 'the Counter lifts the poison from its caster alone', case: 'poison', edits: [[F, '(h !== u && !isAlly(u, h))', 'h !== u']] },
   { name: 'a cleanse takes the poison off', case: 'poison', edits: [['src/data/statuses.js', 'hurts(row) && !row.counter;', 'hurts(row);']] },
   { name: 'every monster of a pull does its own at once', case: 'turns', edits: [[S, '      if (sp.turns) takeTurn(inst, u);\n', '']] },
-  { name: 'a boss on another list teaches', case: 'lore', edits: [['src/core/attack-lore.js', '  return list.every((a) => casts.includes(a.id));', '  return true;']] },
   { name: 'the report counts no Counter', case: 'report', edits: [['src/core/hunt/report.js', "|| (ev.type === 'counter' && ev.ok === true))", ')']] },
-  { name: 'a boss beaten is not written', case: 'play', edits: [['supabase/functions/hr-accrue/accrue-hunt.js', '  for (const op of bossWinOps(s.bossWins)) progress.push(op);\n', '']] },
-  { name: 'the switch is not read', case: 'switch', edits: [['src/data/foe-attacks.js', 'ATTACK_SWITCH.live === true && !ATTACK_SWITCH.waiting', '!ATTACK_SWITCH.waiting']] },
-  { name: 'the Action Bar offers them early', case: 'switch', edits: [['src/data/condition-metrics.js', '!m.attack || (ATTACK_SWITCH.live === true && ', '!m.attack || (true && ']] },
+  { name: 'the switch is not read', case: 'switch', edits: [['src/data/foe-attacks.js', 'attacksLive() && !ATTACK_SWITCH.waiting', '!ATTACK_SWITCH.waiting']] },
+  { name: 'the Action Bar offers them early', case: 'switch', edits: [['src/data/condition-metrics.js', '!m.attack || (attacksLive() && ', '!m.attack || (true && ']] },
+  { name: 'one ground table for both kinds of hunt', case: 'account', edits: [['src/core/hunt/monster-formula.js', "groundId + (attacksLive() ? '+attacks' : '')", 'groundId']] },
+  { name: "the page's word reaches a fight", case: 'account', edits: [['src/data/foe-attacks.js', '(FIGHT === null ? ATTACK_SWITCH.mine === true : FIGHT)', '(ATTACK_SWITCH.mine === true || FIGHT === true)']] },
+  { name: 'the engine drops the word', case: 'account', edits: [['src/core/combat-sim.js', 'withAttacks(ctx.attacks === true,', 'withAttacks(false,']] },
   { name: 'a Broken attack is still used', case: 'broken', edits: [['src/core/hunt/play-rows.js', '!broken.includes(id)', 'true']] },
   { name: 'the called Rat King keeps his old spells', case: 'called', edits: [['src/core/hunt/play-rows.js', ' || callTable(groundId)', '']] },
   { name: 'the called numbers are the ground ones', case: 'called', edits: [['src/data/foe-attacks.js', '...FOE_ATTACK_SPELLS[id], ...c.rows[id]', '...FOE_ATTACK_SPELLS[id]']] },

@@ -2639,6 +2639,13 @@ jobs:
         run: |
           node tests/arena-db.mjs
           node tools/mutant-gate.mjs node tests/arena-db.mjs --mutate
+      # tests/boss-attacks-early.mjs
+      - name: Boss attacks for one account - its hunts have them watched and closed, nobody else's do, off means none
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/boss-attacks-early.mjs
+          node tools/mutant-gate.mjs node tests/boss-attacks-early.mjs --mutate
       # tests/boss-trials-server.mjs
       - name: Boss Trials - a try from the press to the board (3281)
         if: ${{ !cancelled() }}

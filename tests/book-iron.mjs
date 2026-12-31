@@ -30,6 +30,7 @@
 //         2026-12-23). On a half-screen page (955x936, 1024x768) no words of a page or of the top row stand over others, and the left page is wide enough to read
 //   BK-15 the Collection: a find is on the page of the ground its Seals or creatures are on and nowhere else, counted there and in All Grounds, by the server's
 //         record alone; one not found is dark and says so; an answer with no record claims nothing found or missing. No plain gear of a tier is a Rare Drop
+//   BK-16 a creature's attacks and the ability that stops each, once learned, for an account that has them (no browser)
 //   BK-14 a creature's role opens the page on whom creatures attack; its numbers are the engine's, and the search finds it by what it explains
 //   BK-12 in a hunt on a laptop's page (1366x641) the open book ends inside its window, clear of the action bar (hunting review 2026-12-23 H170)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -139,6 +140,16 @@ async function pure(base = ROOT) {
   const { mostKills, huntLog, RETRY_MS } = await imp('src/shell/windows/hunt-log.js'), named = { account: { character: (slot) => ({ read: (k) => (k === 'name' ? ['Ada', 'Edda'][slot] : null) }) } };
   const top = JSON.stringify([...mostKills(named, { kills: { 0: { drain_rat: 12000, rat: 5 }, 1: { drain_rat: 21000 } } })]);
   if (top !== '[["drain_rat",{"slot":1,"by":"Edda","kills":21000}],["rat",{"slot":0,"by":"Ada","kills":5}]]') bad('BK-11 the trophies are', top);
+  /* BK-16 a creature's attacks, for an account that has them alone: a Counter is learned by one hero's kills, never by two heroes' together */
+  {
+    const { attackRows } = await imp('src/shell/windows/book-iron/model.js'), { ATTACK_SWITCH } = await imp('src/data/foe-attacks.js'), { readHuntLog } = await imp('src/session/hunt-records.js');
+    const server = { rpc: async () => ({ ok: true, body: { ok: true, kills: { 0: { rat_king: 1, drain_rat: 600 }, 1: { rat_king: 2, drain_rat: 999, cistern_spider: 200 } }, found: {} } }) };
+    const read = async () => { const log = await readHuntLog({ server }), rec = { log: true, most: (id) => Math.max(0, ...Object.values(log.kills).map((k) => k[id] || 0)) }; return ['rat_king', 'drain_rat', 'cistern_spider', 'lord_krell'].map((id) => attackRows(rec, id).map((a) => a.name + '=' + a.counter).join()).join(' · '); };
+    const was = ATTACK_SWITCH.mine; let off, on;
+    try { ATTACK_SWITCH.mine = false; off = await read(); ATTACK_SWITCH.mine = true; on = await read(); } finally { ATTACK_SWITCH.mine = was; }
+    if (off !== ' ·  ·  · ') bad('BK-16 with the attacks off the pages read', off);
+    if (on !== 'Drain Ambush=hunters_mark,Sewer Fever=clear_spring,Tail Lash=null · Feed=null · Venom=clear_spring · ') bad('BK-16 the learned Counters read', on);
+  }
   /* an answer that never came is asked for again soon, not in five minutes; one that came stands */
   let asks = 0, now = 1e6; const real = Date.now, ctx = { character: null, account: { server: { rpc: async () => (++asks === 1 ? null : { ok: true, body: { ok: true, kills: { 0: { rat: 7 } }, found: {} } }) } } };
   const look = async (ms) => { now += ms; huntLog(ctx, () => {}); await new Promise((ok) => { setTimeout(ok, 5); }); return asks; };
@@ -515,6 +526,7 @@ async function planted(over) {
 }
 
 const MUTANTS = [
+  ['BK-16 one win teaches every Counter', 'src/shell/windows/book-iron/model.js', 'rec.most(id) >= a.kills', 'rec.most(id) > 0'],
   ['BK-1 a page too long is left to scroll', 'src/shell/windows/book-iron/page-creature.js', 'const over = () => L.scrollHeight - L.clientHeight;', 'const over = () => 0;'],
   ['BK-1 a tall creature keeps its full size on a low page', 'src/shell/windows/book-iron/page-creature.js', 'look.half = true;', ''],
   ['BK-12 a page with its own drawing keeps the medals it has no room for', 'src/shell/windows/book-iron/page-creature.js', "if (over() > 1) L.classList.add('is-tightest');", ''],
@@ -576,7 +588,7 @@ const MUTANTS = [
 
 async function main() {
   const g = { guard: 'tests/book-iron.mjs', green: 'every page of the Book draws at two sizes; kills, ranks, finds and Slayer titles are this hero\'s own, claimed and put on there; an item lists who drops it; five bookmarks, kept; View in Hunts opens the right ground; a title to claim is told once and marked; another hero\'s trophy names them; the live Book untouched',
-    pure, checks, mutants: MUTANTS, companion: {}, judges: { 'pure:': planted } };
+    pure, checks, mutants: MUTANTS, companion: {}, judges: { 'pure:': planted, 'BK-15': planted } };
   if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);
 }

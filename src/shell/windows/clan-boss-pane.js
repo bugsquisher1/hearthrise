@@ -21,7 +21,9 @@ import { t } from '../../render/player-text.js';
 import { CLAN_BOSS } from '../../data/clan-boss.js';
 import { callAttacksOf, FOE_ATTACK_SPELLS } from '../../data/foe-attacks.js';
 import { ABILITY_DIR } from '../../data/item-art.js';
-import { serverNowOf } from '../../session/hunt-sections.js';
+import { huntOf, serverNowOf } from '../../session/hunt-sections.js';
+import { levelOf } from '../../session/character-sections.js';
+import { nameOf } from '../../session/item-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { callClanBoss, claimSpoil, clanBossOf, collectCaches, enterClanBoss, followFight } from '../../session/clan-boss.js';
 import { settleBossEdge } from '../../session/world-boss.js';
@@ -30,7 +32,7 @@ import { refusalWords } from '../intent-words.js';
 import { levelWords, pieceName, standingWord, traitWords } from '../piece-words.js';
 import { abilityName, itemIconHtml, itemName, monsterName } from '../widgets/bits.js';
 import { showTip, hideTip } from './item-tip.js';
-import { doorOf } from './world-boss-pane.js';
+import { doorOf, goerOf } from './world-boss-pane.js';
 import { stopAtDoor } from '../stop-jobs.js';
 import { draw } from './character/iron-parts.js';
 
@@ -55,7 +57,15 @@ function sendDoor(cs, b, peers, now) {
   const f = b.fight;
   if (b.mine && b.mine.ms >= b.capMs) return { why: refusalWords('clan_boss_hours'), holds: [] };
   if (!b.mine && f.joinMs !== null && f.joinMs <= now) return { why: refusalWords('clan_boss_join_over'), holds: [] };
-  return doorOf(cs, b, peers);
+  return doorOf(goerOf(cs, peers), b, peers);
+}
+
+/* The clan's board is counted once a minute. A party of this player's own in the room stands on it from the first second (played 2026-12-27: four heroes in the fight under
+   "Heroes Fighting 0" and "No party has entered yet."). */
+function boardOf(cs, b) {
+  const { members } = b.fight, h = huntOf(cs), party = partyMembershipOf(cs), lv = levelOf(cs);
+  if (!b.mine || !h || h.ended || h.huntId !== CLAN_BOSS.hunt || members.some((x) => x.me)) return members;
+  return [{ name: nameOf(cs) || t('away.your_hero'), me: true, level: lv ? lv.level : 1, heroes: party ? party.seats.length : 1, ms: b.mine.ms, points: b.mine.points }, ...members];
 }
 
 /**
@@ -76,17 +86,17 @@ export function bossModel(cs, peers, now) {
       [t('clanboss.called_by'), t('clanboss.called_by_value')], ...next];
     m.call = b.canCall ? { off: false } : null;
   } else {
-    const dealt = f.size - f.left, claims = stand === 'fell' && !f.closed && f.claimsMs !== null && f.claimsMs > now, waiting = f.claimsFromMs !== null;
+    const board = boardOf(cs, b), dealt = f.size - f.left, claims = stand === 'fell' && !f.closed && f.claimsMs !== null && f.claimsMs > now, waiting = f.claimsFromMs !== null;
     m.health = { frac: f.size ? f.left / f.size : 1, words: stand === 'fell' ? t('clanboss.defeated') : f.size ? share(f.left, f.size) : pct(1) };
     /* what a claim asks for beside the time, while it can still be earned */
     const felled = b.mine && b.claimFalls && (stand === 'live' || waiting) ? [[t('clanboss.defeats'), t('clanboss.of_time', { time: whole(Math.min(b.mine.falls, b.claimFalls)), cap: whole(b.claimFalls) }), null, claimTip()]] : [];
-    m.members = f.members.map((x) => ({ name: x.name, me: x.me, level: t('clan.level', { level: whole(x.level) }), time: t('clanboss.of_time', { time: hoursTime(x.ms), cap: hoursTime(b.capMs) }), part: share(x.points, f.size) }));
+    m.members = board.map((x) => ({ name: x.name, me: x.me, level: t('clan.level', { level: whole(x.level) }), time: t('clanboss.of_time', { time: hoursTime(x.ms), cap: hoursTime(b.capMs) }), part: share(x.points, f.size) }));
     /* his attacks have a switch of their own (foe-attacks.js ATTACK_SWITCH): while it is off he uses none, so none is shown as waiting for its Counter */
     m.attacks = stand === 'fell' || !callAttacksOf(CLAN_BOSS.monster) ? [] : f.attacks.map((a) => { const row = FOE_ATTACK_SPELLS[a.id]; return { id: a.id, name: row ? row.n : a.id, counter: a.counter, says: a.counter ? t('clanboss.counter', { ability: abilityName(a.counter) }) : t('clanboss.counter_unknown'),
       broken: !!a.by, frac: a.by ? 1 : a.need ? a.n / a.need : 0, words: a.by ? t('clanboss.broken_by', { name: a.by }) : t('clanboss.of_time', { time: whole(Math.min(a.n, a.need)), cap: whole(a.need) }) }; });
     if (stand === 'live') {
       m.facts = [[t('clanboss.time_left'), f.endsMs === null ? '' : timeLeft(f.endsMs - now)], ...(!b.mine && f.joinMs !== null && f.joinMs > now ? [[t('clanboss.joining'), timeLeft(f.joinMs - now)]] : []),
-        [t('clanboss.heroes'), whole(f.members.reduce((n, x) => n + x.heroes, 0))], [t('clanboss.fight_time'), time], ...felled];
+        [t('clanboss.heroes'), whole(board.reduce((n, x) => n + x.heroes, 0))], [t('clanboss.fight_time'), time], ...felled];
     } else {
       m.facts = [...(stand === 'left' ? [[t('clanboss.result'), t('clanboss.escaped')], [t('clanboss.health_lost'), share(dealt, f.size)]] : []), [t('clanboss.fight_time'), time], ...felled,
         ...(waiting ? [[t('clanboss.claims_open'), timeLeft(Math.max(60000, f.claimsFromMs - now))]] : []), ...next];
@@ -192,7 +202,7 @@ export function actBoss(ctx, action, ev, el, wait, run, pending) {
   if (pending || !b) return true;
   if (action === 'cb-call') return wait('boss-call', t('clanboss.call_ask'), t('clanboss.call_yes'), () => run(callClanBoss(account, cs), ''));
   if (action === 'cb-stop-training' || action === 'cb-stop-jobs') stopAtDoor(ctx, action.slice('cb-'.length), (send, busy, done) => run(send(), done));
-  else if (action === 'cb-enter') run(enterClanBoss(account, cs), '');
+  else if (action === 'cb-enter') run(enterClanBoss(account, goerOf(cs, typeof ctx.peers === 'function' ? ctx.peers() : [])), '');
   else if (action === 'cb-claim') { const n = Number(el.getAttribute('data-n')); run(claimSpoil(account, cs, Number.isInteger(n) && n > 0 ? n : null), ''); }
   else if (action === 'cb-collect') run(collectCaches(account, cs), (r) => (r && r.paid ? t('clanboss.got', { item: itemName(r.paid.item), n: whole(r.paid.qty) }) : ''));
   else return false;

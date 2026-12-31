@@ -15,6 +15,7 @@ import { followLanguage } from '../session/language-pick.js';
 import { attach as recordHunts } from '../hunt-view/summary-recorder.js';
 import { followWorkSwitch } from '../session/work-switch.js';
 import { followFates } from '../session/item-fates.js';
+import { followFeatures } from '../session/feature-switches.js';
 
 /* Every hero the account opens is recorded for its hunt summary from its first envelope, so no hunt event is played unseen while
    the summary window's code waits for its first open (src/shell/renderers.js windowDoor). Registered here, before boot.js makes
@@ -24,6 +25,8 @@ observeSessions(recordHunts);
 observeSessions(followWorkSwitch);
 /* what became of a sold, stored or given item, for the hunt report's Loot Kept */
 observeSessions(followFates);
+/* what the server has switched on for this account alone, for the windows that offer it */
+observeSessions(followFeatures);
 /* the player's language follows their account: a newer pick held by a hero, or made on this device before signing in */
 if (typeof window !== 'undefined') followLanguage(window);
 

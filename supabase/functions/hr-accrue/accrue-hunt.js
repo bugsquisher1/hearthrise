@@ -50,7 +50,6 @@ import {
      or the free fall is anchored to a day nothing else agrees about. */
   utcDayKey,
 } from '../../../src/core/goals.js';
-import { bossWinOps } from '../../../src/core/attack-lore.js';
 import { catalogueHas } from './intents.js';
 import { nat, SKIP } from './accrual-contract.js';
 
@@ -184,7 +183,7 @@ export function accrueHunt(inp) {
   const sim = simulateHuntInstance(
     { world: world0, worldSwing: worldSwing0, nextSwingAtMs: Math.floor(nat(inp.instance.nextSwingAtMs, fromMs)), members: sides.map((s) => s.member) },
     { toMs, tickMs, seed, ground: inp.ground, grid: inp.grid, monsters: ctx.monsters, items: ctx.items,
-      ...(xpMultOf ? { xpMultOf } : {}), ...(findMultOf ? { findMultOf } : {}), ...(dmgPmOf ? { dmgPmOf } : {}), sessionMode: inp.sessionMode, ...(Number.isInteger(inp.towerFloor) ? { towerFloor: inp.towerFloor } : {}), ...(inp.broken ? { broken: inp.broken } : {}),
+      ...(xpMultOf ? { xpMultOf } : {}), ...(findMultOf ? { findMultOf } : {}), ...(dmgPmOf ? { dmgPmOf } : {}), sessionMode: inp.sessionMode, ...(Number.isInteger(inp.towerFloor) ? { towerFloor: inp.towerFloor } : {}), ...(inp.broken ? { broken: inp.broken } : {}), ...(inp.attacks ? { attacks: true } : {}),
       /* THE TRAIT ROLL (hunt-settle.js traitDropsOf, only when the server's read says it is on; 1071-trait-pieces.sql): its found list and
          pity are the objects the caller reads back */
       ...(inp.traitDrops ? { traitDrops: inp.traitDrops } : {}),
@@ -319,7 +318,6 @@ function memberDelta(s, summary, fromMs, toMs, tickMs) {
   stat('rare_drops', stats.rareDrops);
   for (const op of goalProgressOps(s.goals, toMs, events)) progress.push(op);
   for (const op of bestiaryProgressOps(s.bestiary, events)) progress.push(op);
-  for (const op of bossWinOps(s.bossWins)) progress.push(op);
   for (const op of collectionProgressOps(s.collection, events)) progress.push(op);
 
   /* THE SESSION IS SETTLED THROUGH THE INTERVAL OF ITS LAST SWING: settled_to

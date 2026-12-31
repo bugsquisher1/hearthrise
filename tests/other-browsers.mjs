@@ -17,6 +17,7 @@
 //   OB-2  no number field of the new interface draws the browser's own white arrows
 //   OB-3  a picture laid on with mix-blend-mode is see-through by itself: an engine that skips the blend drew a black sheet over the party's hall
 //   OB-4  the Clan Boss with his attacks switched off shows his rewards, not three Counters nobody can learn; switched on, his attacks
+//   OB-5  a player's own party stands on the clan's board from its first second in the fight, not after the minute's count
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -67,10 +68,17 @@ async function pure(base) {
   try {
     for (const [on, want] of [[false, [0, 2]], [true, [3, 0]]]) { const got = read(on); if (String(got) !== String(want)) fails.push('OB-4 attacks ' + (on ? 'on' : 'off') + ': [attacks, rewards] read ' + got + ', want ' + want); }
   } finally { ATTACK_SWITCH.live = was; }
+  /* OB-5 this player's own party stands on the clan's board before the minute's count has it, and once only after */
+  const at = (hunt, me) => { const m = clone(e); m.clan_boss.fight.members = me ? [{ name: 'Bryn', level: 20, heroes: 4, ms: 1000, points: 5, me: true }] : []; m.name = 'Bryn'; m.hunt = hunt ? { session_id: 's', hunt_id: hunt, ended: false, session: {} } : null;
+    m.clan_boss.mine = { ms: 1000, points: 5, falls: 0, may_claim: false, passed: false }; return bossModel({ read: (k) => m[k] || null }, [], Date.now()).members.map((x) => x.name).join(); };
+  const rows = [at('great_drain', false), at('great_drain', true), at(null, false)];
+  if (rows.join('|') !== 'Bryn|Bryn|') fails.push('OB-5 the clan\'s board reads ' + JSON.stringify(rows));
   return fails;
 }
 
+const clone = (o) => JSON.parse(JSON.stringify(o));
 const MUTANTS = [
+  ['OB-5 a party in the fight waits for the count', 'src/shell/windows/clan-boss-pane.js', '...members];', '].slice(1).concat(members);'],
   ['OB-1 the sign-in volume keeps Firefox\'s own knob', 'src/styles/iron-door.css', '.id-sound > input::-moz-range-thumb', '.id-sound > input::-moz-focus-outer'],
   ['OB-2 the arrows stand in Firefox', 'src/styles/iron.css', ':root[data-ui="iron"] input[type="number"] {', ':root[data-ui="iron"] .hw-menu .hw-amt-n {'],
   ['OB-3 a solid picture under a blend', 'src/styles/iron-social.css', "social/light.png'", "social/hall.png'"],

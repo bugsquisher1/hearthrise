@@ -1360,7 +1360,7 @@ const MUTANTS = [
   { name: 'a blow at the hero reads its weapon skill', case: 'skill', edits: [['src/core/hunt/amount.js', 'skillPm: int(u.skillDefPm) });', 'skillPm: int(u.skillOffPm) });']] },
   { name: 'the snapshot reads the skill, not its Level on the line', case: 'skill', edits: [['src/core/member.js', 'const skillGapPm = skillLv === null ? 0 : skillLv - 1000 * level;', 'const skillGapPm = 0;']] },
   { name: 'a hero behind a shield is held to the whole Level', case: 'skill', edits: [['src/core/member.js', 'usualSkillPm(kind, level, shielded)', 'usualSkillPm(kind, level, false)']] },
-  { name: 'a spellbook counts as a shield', case: 'skill', edits: [['src/core/member.js', 'const shielded = holdsShield(c.equipment, c.items);', 'const shielded = !!(c.equipment && c.equipment.shield);']] },
+  { name: 'a spellbook counts as a shield', case: 'skill', edits: [['src/core/member.js', 'shielded: holdsShield(c.equipment, c.items)', 'shielded: !!(c.equipment && c.equipment.shield)']] },
   { name: 'worn +skill never reaches the rating', case: 'skill', edits: [['src/core/member.js', 'usualSkillPm(kind, level, shielded), skillPlusOf(c.eq, skill))', 'usualSkillPm(kind, level, shielded), 0)']] },
   { name: 'training past ten levels over the usual counts a quarter', case: 'skill', edits: [['src/core/bands.js', 'far = Math.max(0, -gap - 1000 * POWER.skillFullLevels);', 'far = Math.sign(-gap) * Math.max(0, Math.abs(gap) - 1000 * POWER.skillFullLevels);']] },
   { name: 'a skill far under the usual counts whole', case: 'skill', edits: [['src/core/bands.js', 'far * POWER.weightSkillPastPm', 'far * POWER.weightSkillPm']] },

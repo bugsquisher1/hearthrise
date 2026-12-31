@@ -235,7 +235,7 @@ const MUTANTS = [
   { name: 'the page says three times the weakness', rule: 'IT-3', edits: [['src/shell/monster-facts.js', 'damagePct: pctOf(WEAKNESS_BONUS.damage)', 'damagePct: 3 * pctOf(WEAKNESS_BONUS.damage)']] },
   /* (the Hall's hits are on the grounds' scale since v0.3.49: blowAmount reads a Trait, and the gear part a Temper) */
   { name: 'the Hall reads no Trait', rule: 'IT-4', edits: [[A, "withTraits(heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source)), inst, source, 'offense', c)", "heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source))"]] },
-  { name: 'the Hall reads no Temper', rule: 'IT-4', edits: [['src/core/member.js', 'const itemsPm = gearPartPm(c.equipment, c.items, c.temperSteps, c.wornRarity);', 'const itemsPm = gearPartPm(c.equipment, c.items, null, c.wornRarity);']] },
+  { name: 'the Hall reads no Temper', rule: 'IT-4', edits: [['src/core/member.js', 'const itemsPm = gearPartPm(c.equipment, c.items, c.temperSteps, c.wornRarity),', 'const itemsPm = gearPartPm(c.equipment, c.items, null, c.wornRarity),']] },
   { name: 'the page reads the catalogue\'s Health', rule: 'IT-5', edits: [['src/shell/ground-fight.js', 'return { hp: Math.max(1, fights.hp || 1), maxHit: topHit(g, fights, a),', 'return { hp: MONSTERS[id].hp, maxHit: topHit(g, fights, a),']] },
   { name: 'Max Hit forgets the hero\'s Level', rule: 'IT-5', edits: [['src/shell/ground-fight.js', '(refHealth(level) / refHealth(scaleRow(g).refLevel))', '1']] },
   { name: 'Max Hit forgets the hero\'s Defense skill', rule: 'IT-5', edits: [['src/shell/ground-fight.js', 'const defensePart = (a) => (a.defense === null', 'const defensePart = (a) => (true']] },

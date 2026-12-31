@@ -258,7 +258,7 @@ const mutants = [
   { name: 'the frozen level reads the +skill', case: 'peers', edits: [['src/core/member.js',
     'for (const k of engineSkillsOf(m.hero.slots)) lv[k] = levelOf(m.state.skills, k);', 'for (const k of engineSkillsOf(m.hero.slots)) lv[k] = levelOf(m.state.skills, k) + ((m.skillPlus || {})[k] || 0);']] },
   { name: 'a +Defense piece never reaches the to-hit roll', case: 'defense', edits: [['src/core/member.js',
-    "(Number(levelsOf(state.skills).defense) || 1) + skillPlusOf(c.eq, 'defense') + (Number(c.eq.guardB) || 0)", '(Number(levelsOf(state.skills).defense) || 1) + (Number(c.eq.guardB) || 0)']] },
+    "(Number(levels.defense) || 1) + skillPlusOf(c.eq, 'defense') + (Number(c.eq.guardB) || 0)", '(Number(levels.defense) || 1) + (Number(c.eq.guardB) || 0)']] },
   /* THE TOWER'S TRAIT drifting back: a weapon that lost its Trait, a rank that slipped, a family split, the projection that reads none */
   { name: 'a Tower weapon is its twin again (no Trait)', case: 'trait', edits: [['src/data/traits.js', 'lamplighters_wand: 2, chandlers_wand: 2, ', 'lamplighters_wand: 2, ']] },
   { name: 'a Gold weapon\'s Trait slips a rank', case: 'trait', edits: [['src/data/traits.js', 'sextons_wand: 3', 'sextons_wand: 2']] },

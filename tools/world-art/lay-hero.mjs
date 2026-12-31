@@ -19,7 +19,7 @@ const TIMING = { idle: [5, true], walk: [10, true], hit: [12, false], attack: [1
 const LAY = { walk: [1, 2, 4, 5, 7, 8] };
 const PAL = [...new Set(readFileSync(join(ROOT, 'art/world/palette.json'), 'utf8').match(/#[0-9a-f]{6}/gi))].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
 const near = new Map();
-const snap = (r, g, b) => {
+export const snap = (r, g, b) => {
   const k = (r << 16) | (g << 8) | b;
   if (!near.has(k)) near.set(k, PAL.reduce((a, p) => { const d = (q) => 2 * (q[0] - r) ** 2 + 4 * (q[1] - g) ** 2 + 3 * (q[2] - b) ** 2; return d(p) < d(a) ? p : a; }));
   return near.get(k);

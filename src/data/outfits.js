@@ -68,7 +68,7 @@ const ROWS = Object.freeze({
   druid: drawn(row('Grove Robe', false, { head: 'Hood', body: 'Robe', feet: 'Boots' }), { head: 9, body: 11, feet: 4 }),
   /* the five women beside them (owner 2026-12-30: "we need female versions"): the knight, the berserker, the ranger, the sorcerer, the druid */
   shieldmaiden: drawn(row('Shieldmaiden’s Plate', false, { head: 'Hair', body: 'Waist Cloth' }), { head: 6, body: 13 }),
-  wolfmane: drawn(row('Wolfmane Furs', false, { head: 'Hair', body: 'Tunic' }), { head: 2, body: 5 }),
+  wolfmane: drawn(row('Wolfmane Furs', false, { head: 'Hair', body: 'Tunic' }), { head: 8, body: 5 }),
   wayfarer: drawn(row('Wayfarer’s Leathers', false, { head: 'Hair', body: 'Cloth' }), { head: 8, body: 13 }),
   stargazer: drawn(row('Stargazer’s Robe', false, { head: 'Hat', body: 'Robe', feet: 'Trim' }), { head: 15, body: 15, feet: 1 }),
   wildwood: drawn(row('Wildwood Robe', false, { head: 'Hair', body: 'Robe' }), { head: 3, body: 10 }),

@@ -9,12 +9,14 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './build.mjs';
 import { encodePNG } from './png.mjs';
-import { layHero, blade, steel, hex, on, at, put, each, RED, BLUE, WOOD } from './lay-hero.mjs';
+import { layHero, snap, blade, steel, hex, on, at, put, each, RED, BLUE, WOOD } from './lay-hero.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 
 const WOMEN = 'art/world-src/gen-2026-12-31-women';
 /** Sparks and arcs drawn along a blow go, and a glint that came back mint or white is plain steel. */
 const plain = (r, g, b) => { const lo = Math.min(r, g, b); if (lo > 226) return null; return lo > 150 && g - r > 10 && b - r < 40 ? hex('#c4ccd2') : undefined; };
+/** Wheat, not cream: in the town's evening light her pale hair turned gray and hung like an old man's beard. */
+const wheat = (r, g, b) => { const t = plain(r, g, b); if (t === null) return t; const c = t || snap(r, g, b); return String(c) === String(hex('#c9bfa0')) ? hex('#cfa25c') : c; };
 /** The staff behind her, lost under its crystal in a stride: a straight pole down to the ground wherever nothing covers it. */
 const pole = (im, tip, foot = 68) => {
   let sx = 0, n = 0, low = 0; each(im, (x, y, h) => { if (tip.includes(h) && y < 34) { sx += x; n++; low = Math.max(low, y); } });
@@ -50,9 +52,10 @@ const leaves = (im, read, dx, dy) => {
   const se = read('attack', 'south-east', '4.png'); each(se, (x, y, h) => { if (x >= 47 && y <= 42) put(im, x + dx, y + dy, h); });
 };
 const FLAME = { '#ffd36a': '#7ccf4a', '#e8c547': '#7ccf4a', '#f2a03a': '#4f8a3a', '#d9661f': '#8a6440', '#c23a2a': '#6e4c30' };
-/** Fur on her far shoulder came back in her hair's color. */
-const lit = (im) => each(im, (x, y, h) => { if (x < 34 && y > 38 && y < 48 && CREAM[h]) put(im, x, y, CREAM[h]); });
-const CREAM = { '#e6dcbc': '#c4ccd2', '#c9bfa0': '#969aa1', '#a88457': '#6e727a' }, GLINT = ['#c8e6e0', '#c4ccd2', '#f4ecd8', '#969aa1', '#6e727a'], CRYSTAL = ['#4fa8e8', '#a8e4ff'];
+/** The lit edge of the fur on her shoulders has her hair's color: outside the columns her hair hangs in, it is fur. */
+const FALL = { s: [26, 38], se: [27, 41], sw: [22, 36], ne: [18, 36], nw: [27, 45] };
+const furs = (im, f, dx = 8, dy = 14) => each(im, (x, y, h) => { if (CREAM[h] && (x - dx < FALL[f][0] || x - dx > FALL[f][1]) && y - dy > 17 && y - dy < 34) put(im, x, y, CREAM[h]); });
+const CREAM = { '#e6dcbc': '#c4ccd2', '#c9bfa0': '#969aa1', '#cfa25c': '#969aa1', '#a88457': '#6e727a' }, GLINT = ['#c8e6e0', '#c4ccd2', '#f4ecd8', '#969aa1', '#6e727a'], CRYSTAL = ['#4fa8e8', '#a8e4ff'];
 
 export const HEROES = {
   /* the knight again, in the newer drawing's detail: Veteran's Plate */
@@ -176,7 +179,7 @@ export const HEROES = {
   /* the woman berserker: long fair hair, wolf fur on her shoulders, an axe in each hand: Wolfmane Furs. To the east her axes came back as one, so those blows are the
      west's, seen from the other side */
   wolfmane: {
-    set: 'wardrobe21', src: WOMEN, who: 'berserker', canvas: 80, tint: plain,
+    set: 'wardrobe21', src: WOMEN, who: 'berserker', canvas: 80, tint: wheat,
     picks: {
       attack: {
         s: ['skill/1', 4, 4, 5, 6, 8], n: [1, 2, 4, 1, 6, 8], w: [2, 3, 4, 5, 6, 8], sw: [1, 3, 4, 5, 6, 8],
@@ -188,9 +191,11 @@ export const HEROES = {
       skill: { s: [1, 2, 4, 5, 6, 8], e: [1, 3, 4, 6, 7, 8].map((n) => '~w/skill/' + n), n: [1, 2, 4, 6, 7, 8], w: [1, 3, 4, 6, 7, 8] },
     },
     fix: {
+      ...Object.fromEntries(Object.keys(FALL).flatMap((f) => [['still/' + f, (im) => furs(im, f, 0, 0)], ['walk/' + f, (im) => furs(im, f)], ['attack/' + f, (im) => furs(im, f)]])),
+      'skill/s': (im) => furs(im, 's'),
       /* the far axe came back cream */
-      'walk/ne': (im) => each(im, (x, y, h) => { if (x < 31 && y > 54 && y < 68 && CREAM[h]) put(im, x, y, CREAM[h]); }),
-      'attack/s/5': (im) => { each(im, (x, y) => { if (y < 32 || y === 32 && x < 38) put(im, x, y, null); }); lit(im); }, 'attack/s/6': (im) => lit(im),
+      'walk/ne': (im) => { furs(im, 'ne'); each(im, (x, y, h) => { if (x < 31 && y > 54 && y < 68 && CREAM[h]) put(im, x, y, CREAM[h]); }); },
+      'attack/s/5': (im) => { each(im, (x, y) => { if (y < 32 || y === 32 && x < 38) put(im, x, y, null); }); },
       'skill/s/5': (im) => each(im, (x, y) => { if (y < 35 && x < 39) put(im, x, y, null); }),
       'skill/w/1': (im) => { alone(im); each(im, (x, y) => { if (y > 58 && x > 45 || y > 62 && x > 43) put(im, x, y, null); }); },
     },

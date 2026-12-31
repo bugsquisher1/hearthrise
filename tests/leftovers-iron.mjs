@@ -352,7 +352,7 @@ async function hearthRules(open, shot, fails) {
       await page.click(w('hearth') + '.ti-rem[data-item="grave_dust"]');
       await page.waitForTimeout(250);
       const said = await words(page, w('hearth') + '.ti-counter'), plan = burn(9000, 7, 96, 24, LEVEL), pct = (pm) => String(pm / 10);
-      for (const [what, re] of [['the Luck', 'Luck Rare Drop Chance'], ['the Luck\'s number', '\\+' + pct(luckPm(9000)) + '%'], ['the Luck after', 'Luck After Burning \\+' + pct(luckPm(plan.height)).replace('.', '\\.') + '%'], ['where they are', '96 in bags'], ['the press', 'Burn 96 Grave Dust']])
+      for (const [what, re] of [['the Luck', 'Luck Rare Drop Chance'], ['the Luck\'s number', '\\+' + pct(luckPm(9000)) + '%'], ['the Luck after', 'Luck After Burning \\+' + pct(luckPm(plan.height)).replace('.', '\\.') + '%'], ['the press', 'Burn 96 Grave Dust']])
         if (!new RegExp(re, 'i').test(said)) fails.push('LO-2 ' + what + ' is not in ' + JSON.stringify(said));
       if (burns().length) fails.push('LO-2 picking sent ' + JSON.stringify(burns()));
       await page.click(w('hearth') + '[data-hs-act="flame-burn"]');

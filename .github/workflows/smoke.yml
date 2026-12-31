@@ -3360,7 +3360,7 @@ jobs:
           node tests/chest-iron.mjs
           node tools/mutant-gate.mjs node tests/chest-iron.mjs --mutate
       # tests/heroes-iron.mjs
-      - name: Heroes under the new interface - rows whole in view, one page a hero, rename asks once
+      - name: Heroes under the new interface - rows whole in view, one page a hero, nothing said twice
         if: ${{ !cancelled() }}
         run: |
           node tests/heroes-iron.mjs

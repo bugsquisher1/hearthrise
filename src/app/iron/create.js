@@ -132,6 +132,8 @@ export function createScreen(win, stage, o) {
       const z = stage.zoom(), [x, y] = scene.at(f.at[0] - REACH.w / 2, f.at[1] - 54), [px, py] = scene.at(p.x, p.y + 9);
       standAt(spot, { left: x, top: y, width: REACH.w * z, height: REACH.h * z, px: px - x, py: py - y });
       spot.firstElementChild.setAttribute('aria-pressed', String(here)); spot.setAttribute('data-look', p.id);
+      const best = /** @type {HTMLElement|null} */ (spot.querySelector('.id-best'));
+      if (best) best.hidden = worn[i] !== BEST;   // Recommended is the Club's alone: it stood under the Scythe
     });
     const tag = /** @type {HTMLElement} */ (stage.hits.querySelector('.id-nametag'));
     if (!tag) return;

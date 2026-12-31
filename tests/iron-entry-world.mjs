@@ -153,6 +153,9 @@ try {
   /* the one at the fire wears what that weapon's hero wears in the game (a fresh player, 2026-12-31: a hooded brawler stood for the Scythe, a reaper stood in town) */
   const looks = {};
   for (const set of ['club', 'scythe', 'spirit_blades', 'mage', 'grimoire', 'tank']) { await page.click('[data-id-set="' + set + '"]'); looks[set] = await page.evaluate(() => { const b = document.querySelector('.id-spot [aria-pressed="true"]'); return b && b.parentElement.dataset.look; }); }
+  const marked = () => page.evaluate(() => { const b = document.querySelector('.id-plaque .id-best'); return !!b && getComputedStyle(b).display !== 'none'; }), after = await marked();
+  await page.click('[data-id-set="club"]');
+  step('EW-3 Recommended stands under the Club alone', !after && await marked(), 'after Spirit Blades ' + after + ', with the Club ' + await marked());
   const own = ['scythe', 'spirit_blades', 'grimoire'].filter((s) => looks[s] !== OUTFITS[WEAPON_OUTFIT[s]]);
   step('EW-3 the hero at the fire wears the picked weapon\'s own look', !own.length && new Set(Object.values(looks)).size === 6, JSON.stringify([own, looks]));
   step('EW-3 the three lines on weapons stay in sight', !hidden.length, hidden.join(' | '));

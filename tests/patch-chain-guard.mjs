@@ -61,6 +61,14 @@
 //            — i.e. as progress. It is also what stops this guard going green on
 //            an empty supabase/migrations.
 //
+//   PATCH-6  a migration numbered WHOLE_FROM or later edits installed text at
+//            all: a do-block that reads pg_get_functiondef or prosrc and executes
+//            something it built. No waiver. The body to restate is in
+//            supabase/current/<function>.sql, and
+//            `node tools/current-sql.mjs --migration <slug> <function>` starts
+//            the file. Judged on the block, not on the variables, because the
+//            reader behind PATCH-1 sees 195 of the 362 files this one finds.
+//
 //   A chain that got SHALLOWER (slice 7 restating a body) is a NOTE telling you
 //   to re-run --write — never a failure.
 //
@@ -122,7 +130,7 @@ import { join, normalize } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { isMain } from './_is-main.mjs';
-import { loadApplyOrder, NOTES_DIR, CHAIN_FILE, sidecarText, noteFileOf } from '../tools/lib/apply-order.mjs';
+import { loadApplyOrder, NOTES_DIR, CHAIN_FILE, sidecarText, noteFileOf, seqOfName } from '../tools/lib/apply-order.mjs';
 
 const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'));
 const MIGRATIONS = join(ROOT, 'supabase', 'migrations');
@@ -131,6 +139,9 @@ const BASELINE = join(ROOT, 'tests', 'patch-chain-guard.baseline.json');
 /** The audit's standing rule. A chain at or past this depth must be restated. */
 export const MAX_CHAIN_DEPTH = 2;
 /** The waiver, and the floor on how much of a reason counts as one. */
+/** From this number on a function is written whole. Lanes already in flight are numbered below it. */
+export const WHOLE_FROM = 4000;
+
 const ACK_RE = /^\s*--\s*RESTATEMENT-DEBT-ACK:\s*(.+?)\s*$/m;
 const ACK_HEAD_LINES = 120;
 const ACK_MIN_REASON = 20;
@@ -299,6 +310,13 @@ export function eventsIn(sqlText) {
   return events;
 }
 
+/** Does any do-block read an installed body and execute text it built? A literal, or a built grant, is not an edit. */
+export function editsInstalledText(sqlText) {
+  const reads = /\bpg_get_functiondef\b|\bprosrc\b/i;
+  const builds = /\bexecute\s+(?!on\b|function\b|procedure\b|(?:format\s*\(\s*)?'\s*(?:grant|revoke)\b|'(?:[^']|'')*'\s*(?:;|into\b|using\b))/i;
+  return doBlocks(stripSqlComments(sqlText)).some((b) => reads.test(b.text) && builds.test(b.text));
+}
+
 /** The acknowledgement waiver, if the file's header carries a real one. */
 export function ackOf(sqlText) {
   const head = sqlText.split(/\r?\n/).slice(0, ACK_HEAD_LINES).join('\n');
@@ -340,7 +358,8 @@ export function census(root) {
     let text;
     try { text = readFileSync(join(migDir, f), 'utf8'); } catch { continue; }
     const events = eventsIn(text);
-    const rec = { file: f, patched: new Map(), restated: [], ack: ackOf(text) };
+    const rec = { file: f, patched: new Map(), restated: [], ack: ackOf(text),
+      edits: seqOfName(f) >= WHOLE_FROM && editsInstalledText(text) };
     for (const e of events) {
       const c = get(e.fn);
       if (e.kind === 'restate') {
@@ -370,8 +389,13 @@ export function compare(now, base) {
   const known = new Set((base && base.knownMigrations) || []);
   const baseChains = new Map(Object.entries((base && base.chains) || {}));
 
-  // PATCH-1 / PATCH-4 — the new migrations.
+  // PATCH-1 / PATCH-4 / PATCH-6 — the new migrations.
   for (const [file, rec] of now.perFile) {
+    if (rec.edits) {
+      fail('PATCH-6', `${file} reads an installed function and executes an edited copy. From ${WHOLE_FROM} on `
+        + 'a function is written whole: start from supabase/current/<function>.sql with '
+        + '`node tools/current-sql.mjs --migration <slug> <function>`. There is no waiver.');
+    }
     const isNew = known.size > 0 && !known.has(file);
     if (rec.ack && !rec.ack.ok) {
       fail('PATCH-4', `${file}: RESTATEMENT-DEBT-ACK reason is ${rec.ack.reason.length} characters `
@@ -888,6 +912,30 @@ function selftest() {
     say(rest.problems.length === 0 && rest.notes.some((n) => n.includes('hr_demo')),
       'RESTATING the body instead is green, with a "run --write" note',
       `  → ${rest.problems.length} problem(s), ${rest.notes.length} note(s)`);
+
+    // PATCH-6, each way the past files wrote it, and what must stay legal
+    const ACK = '-- RESTATEMENT-DEBT-ACK: security hotfix on the money path, restatement is slice 7\n';
+    const G = "pg_get_functiondef('public.hr_demo(int)'::regprocedure)";
+    const whole = [
+      ['the plain shape, even with an ack', '4000-x.sql', patchFile('hr_demo', 1, ACK), true],
+      ['read through a strip in the declaration (3690)', '4000-x.sql',
+        `do $m$ declare v text := replace(${G}, chr(13), ''); begin v := replace(v, 'a', 'b'); execute v; end $m$;`, true],
+      ['read from pg_proc in a loop, edited inside the execute (3265)', '4000-x.sql',
+        "do $m$ declare v text; begin select replace(pg_get_functiondef(p.oid), chr(13), '') into v from pg_proc p; execute replace(v, 'a', 'a b'); end $m$;", true],
+      ['rebuilt from prosrc with format()', '4000-x.sql',
+        "do $m$ declare v text; begin select prosrc into v from pg_proc; execute format('create or replace function public.hr_demo(a int) returns int as %L', v); end $m$;", true],
+      ['the same edit numbered before the rule', '3999-x.sql', patchFile('hr_demo', 1, ACK), false],
+      ['a self-check that only reads the body', '4000-x.sql',
+        `do $c$ begin if ${G} not like '%x%' then raise exception 'no'; end if; execute 'select 1'; end $c$;`, false],
+      ['a built grant beside a read', '4000-x.sql',
+        `do $c$ begin perform ${G}; execute format('revoke all on function %s from public', 'x'); end $c$;`, false],
+      ['the function written whole', '4000-x.sql', files['1001-base.sql'], false],
+    ];
+    for (const [label, name, text, want] of whole) {
+      writeTree({ [name]: text });
+      const hit = compare(census(tmp), b0).problems.some((p) => p.check === 'PATCH-6');
+      say(hit === want, `PATCH-6 ${want ? 'refuses' : 'allows'}: ${label}`);
+    }
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 
   console.log(`\n  ${bad ? `${bad} arm(s) FAILED`

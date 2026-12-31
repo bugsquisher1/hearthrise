@@ -107,6 +107,8 @@ const midnight = (im, f) => {
   if (!low.length || Math.max(...neck) - Math.min(...neck) > 4) return;
   const n0 = Math.min(...neck), n1 = Math.max(...neck);
   for (const [x, y] of low) put(im, x, y, y === eyes + 3 ? '#a88457' : '#2b4a6a');
+  /* the front of her robe is one plain cloth: its folds, drawn as strands, hung from her chin like a beard */
+  for (let y = eyes + 4; y < eyes + 12; y++) for (let x = n0 - 1; x <= n1 + 1; x++) if (on(im, x, y) && at(im, x, y) === '#1a2c44') put(im, x, y, '#2b4a6a');
   for (const [x, y] of [[n0 - 1, eyes + 4], [n1 + 1, eyes + 4], ...Array.from({ length: n1 - n0 + 1 }, (_, i) => [n0 + i, eyes + 5])]) if (on(im, x, y) && !WOOD_OR_SKIN(of(x, y))) put(im, x, y, '#c9bfa0');
 };
 

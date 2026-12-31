@@ -39,8 +39,8 @@ if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 /* the eight steps as Tyler approved them (2026-12-28), written here and not read from the game's own table: a step lost there is red here */
 const STEPS = ['mill_cellar', 'bar', 'sewer', 'talents', 'task', 'meal', 'gear', 'again'];
 const QUIET_S = 25, SEEN = 0.6, LONGEST_S = 420, WATCH_MS = 1600;
-/* what a second press must never reach: the end of the tutorial, the end of a hunt, a thing thrown away or sold, another account's screen */
-const COSTS = '[data-hs-act="quest-skip"], [data-hs-act="leave"], [data-hs-act="sell"], [data-hs-act="salvage"], [data-hs-act="sign-out"], [data-x="clear"], [data-hs-act="rr-all"], [data-hs-act="stop-jobs"]';
+/* what a second press must never reach: the end of the tutorial, the end of a hunt, a thing thrown away or sold, All Heroes over the whole screen */
+const COSTS = '[data-hs-act="quest-skip"], [data-hs-act="leave"], [data-hs-act="sell"], [data-hs-act="salvage"], [data-hs-act="sign-out"], [data-x="clear"], [data-hs-act="rr-all"], [data-hs-act="stop-jobs"], .rp-ups';
 
 /* what each step may point at. `says`: a button with words of its own, and the card must say them */
 const row = (sel, says = false) => ({ sel, says });
@@ -96,6 +96,7 @@ const PLANTS = [
   ['the words stay on the pick while Save is ringed', 'src/shell/quest-card.js', swap('|| {}).n; if (ability)', '|| {}).name; if (ability)'), 'FS-1', 2],
   ['a Claim that is there and cannot be seen', 'src/styles/iron-hud.css', (text) => text + '\n:root .hs-coach-claim { opacity: .03 !important; }\n', 'FS-2', 1],
   ['Skip Tutorial where Claim was', 'src/shell/quest-card.js', (text) => text.replace(/(\n {4}\+ '<span class="hs-coach-foot">') \+ (\(first && !last \? '<button[^\n]*: ''\))(\n {4}\+ \(first \? '<small[^\n]*: ''\))/, '$1$3\n    + $2'), 'FS-3', 4],
+  ['View Upgrades slides under Equip All', 'src/shell/windows/report-side.js', swap("prop(all, 'hidden', !worn && ", "prop(all, 'hidden', "), 'FS-3', 1],
   ['a Claim that never pays', null, null, 'FS-4', 1],
 ];
 

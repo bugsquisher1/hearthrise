@@ -375,7 +375,10 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   prop(act.querySelector('[data-hs-act="rare-don"]'), 'hidden', !on); prop(act.querySelector('[data-hs-act="rare-don"]'), 'disabled', st.pending || sc.pending);
   if (on) text(act.querySelector('[data-hs-act="rare-don"]'), account.length > 1 ? t('summary.don_on', { name: nameOf(on.hero) || '' }) : t('controls.equip'));
   const all = sec2.querySelector('[data-hs-act="rare-don-all"]');
-  prop(all, 'hidden', plans.size + (plans.size ? st.rares.length : 0) < 2); prop(all, 'disabled', st.pending || sc.pending);
+  /* all put on: the button keeps its place and says so. Gone, View Upgrades slid under the pointer and a second click opened All Heroes over the whole screen (played with a Bow, 2026-12-31) */
+  const worn = !plans.size && !!cur && st.wornIn === cur.id;
+  prop(all, 'hidden', !worn && plans.size + (plans.size ? st.rares.length : 0) < 2); prop(all, 'disabled', worn || st.pending || sc.pending); cls(all, 'is-worn', worn);
+  text(all, t(worn ? 'summary.rr_worn' : 'details.equip_all'));
   patchView(sec2.querySelector('.rp-ups'), ctx, here && !!cur && !cur.live && !(town && town.waits));
   prop(stow, 'hidden', !here || !pick || !!on || !!gone); prop(stow, 'disabled', st.pending || sc.pending || !!(cur && cur.live));
   st.stow = mine;

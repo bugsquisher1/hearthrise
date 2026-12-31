@@ -167,11 +167,19 @@
 :root[data-ui="iron"] .id-weapon:is(:hover, :focus-visible) i { filter: brightness(1.5); }
 :root[data-ui="iron"] .id-weapon[aria-checked="true"] { color: var(--k-btn-sel); font-weight: 700; }
 :root[data-ui="iron"] .id-weapon[aria-checked="true"] i { border-image-source: url('../../assets/ui/iron/kit/well-focus.png'); box-shadow: 0 0 0 1px var(--k-new); }
-/* ten weapons are two named rows of five on a tall window; a short one stands them in one row, and the picked one is named below */
+/* ten weapons are two named rows of five; a laptop's window draws them smaller, and only one shorter still stands them in one row without their names, the picked one
+   named below (a 1440 x 900 window hid all ten names over 100 px of empty floor, played 2026-12-31) */
 :root[data-ui="iron"] .id-tall > .id-create > .id-fill { container: id-fill / size; }
 @container id-fill (max-height: 660px) {
+  :root[data-ui="iron"] .id-weapons i { height: 28px; border-width: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .id-weapons { margin-bottom: 0; }
+  :root[data-ui="iron"] .id-fill > .id-field { margin-bottom: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .id-fill > .ik-sec { margin-top: 5px; }
+  :root[data-ui="iron"] .id-fill:has(> .id-msg:not(:empty)) > .ik-sec { margin-top: 1px; }
+}
+@container id-fill (max-height: 600px) {
   :root[data-ui="iron"] .id-weapons { grid-template-columns: repeat(10, minmax(0, 1fr)); column-gap: 1px; }
-  :root[data-ui="iron"] .id-weapons i { border-width: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .id-weapons i { height: calc(21 * var(--m-ap)); }
   :root[data-ui="iron"] .id-weapon > span { display: none; }
 }
 :root[data-ui="iron"] .id-way > .id-head { display: flex; align-items: center; gap: calc(5 * var(--m-ap)); margin: 0 0 1px; min-height: 24px; }

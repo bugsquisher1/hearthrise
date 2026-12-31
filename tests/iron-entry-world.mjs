@@ -192,7 +192,10 @@ try {
       }
       const row = await page.evaluate(() => { const n = {}; for (const e of document.querySelectorAll('.id-weapon')) { const y = Math.round(e.getBoundingClientRect().top); n[y] = (n[y] || 0) + 1; } return Object.values(n); });
       if (new Set(row).size !== 1) lost12.push(at + 'the weapons stand in uneven rows: ' + row.join(' and '));
-      if (height > 900) {
+      if (height >= 900) {
+        /* every weapon is named under its square, whole, and nothing has to be scrolled to (played 2026-12-31: at 1440 x 900 ten bare icons) */
+        const dumb = await page.evaluate(() => { const fill = document.querySelector('.id-fill'); return [...document.querySelectorAll('.id-weapon > span')].filter((e) => !e.getClientRects().length || e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent + ' has no whole name').concat(fill.scrollHeight > fill.clientHeight + 1 ? ['the window is ' + (fill.scrollHeight - fill.clientHeight) + ' px short'] : []); });
+        if (dumb.length) lost12.push(at + dumb.join(', '));
         /* each weapon picked in turn: the squares of a row stand on one line and are one size (Tyler 2026-12-30: Spirit Blades, picked, sank its row), and no heading stands over nothing */
         for (const set of ['tank', 'spirit_blades', 'dual_axes', 'healer', 'ranger']) {
           await page.click('[data-id-set="' + set + '"]');

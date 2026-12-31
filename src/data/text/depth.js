@@ -176,6 +176,7 @@ export const DEPTH_TEXT = Object.freeze({
   /* THE FIXED HUNTING RISK */
   scroll_down: 'Scroll Down',
   about_safe: 'The party retreats before a hero dies.',
+  limit_lower: 'Lower to {n}',
   about_past: 'Past Depth {n}, a strong hit can kill a hero before the party retreats.',
   to_safe: 'To Depth {n}',
   past_safe: 'Past Depth {n}',

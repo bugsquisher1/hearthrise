@@ -16,6 +16,7 @@
 //   dressFoot(root, make) · patchFoot(root, ctx, v)
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/character.js';
+import '../../data/text/late/depth.js';
 import '../../data/text/late/early.js';
 import '../../data/text/late/ironhud.js';
 import { text, prop, cls, attr, style } from '../../render/paint.js';

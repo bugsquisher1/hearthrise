@@ -16,6 +16,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { levelOf } from '../../session/character-sections.js';
 import { nameOf } from '../../session/item-sections.js';
 import { paintHead } from '../hero-face.js';
+import { patchTodo, pressTodo, TODO_HTML } from '../hero-todo.js';
 import { heroKeyWord } from '../hero-keys.js';
 import { hudSheet } from './iron-hud-sheet.js';
 
@@ -127,13 +128,18 @@ export function dressStrip(host, heroes, recruits) {
     box.append(host.querySelector('.char-tabs'), host.querySelector('.char-tool.is-recruit'), host.querySelector('.char-invite'));
   }
   const order = Array.from(box.querySelectorAll('.char-tab, .char-unopened'));
+  const all = heroes.map((h) => h.cs), shown = heroes.find((h) => box.querySelector('.char-tab.is-shown[data-slot="' + h.x.slot + '"]')), on = shown ? shown.cs : all[0];
   for (const { cs, x } of heroes) {
     const tab = box.querySelector('.char-tab[data-slot="' + x.slot + '"]');
     if (!tab) continue;
     if (!tab.querySelector('.it-face')) {
       tab.prepend(element(doc, FACE_HTML));
       tab.querySelector('.char-tab-main').append(element(doc, STAM_HTML));
+      const todo = element(doc, TODO_HTML);
+      todo.addEventListener('click', () => pressTodo(todo));
+      tab.after(todo);
     }
+    patchTodo(tab.parentNode.querySelector('.hp-todo'), cs, { doc, heroes: all, account: null, on });
     const lv = (levelOf(cs) || {}).level || null, name = tab.querySelector('.char-tab-name');
     cls(name, 'is-long', name.textContent.length > LONG_NAME);
     if (cs.record) paintHead(doc, tab.querySelector('.it-face > img'), cs, HEAD_ART_PX);
@@ -176,7 +182,7 @@ export function undressStrip(host) {
   if (!box) return;
   if (FITS.has(host)) FITS.get(host).disconnect();
   FITS.delete(host);
-  for (const e of box.querySelectorAll('.it-face, .it-stam, .it-seat, .it-level')) e.remove();
+  for (const e of box.querySelectorAll('.it-face, .it-stam, .it-seat, .it-level, .hp-todo')) e.remove();
   cls(host, 'is-close', false);
   cls(host, 'is-icons', false);
   for (const e of box.querySelectorAll('.char-tab, .char-ally')) { cls(e, 'is-resting', false); cls(e.querySelector('.char-tab-name'), 'is-long', false); e.querySelector('.char-tab-main').removeAttribute('title'); }

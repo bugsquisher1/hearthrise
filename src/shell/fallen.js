@@ -9,7 +9,7 @@
 //
 //   diedWords(name, hunt, m)      "Tyler was killed by Sump Slime in The Sewer", the one headline of a death
 //   deathLine(cs, name, h, back)  the alert's line and press for the death that ended hunt `h`
-//   nowWords(cs)                  "Hunting alone in The Sewer", what the fallen hero does now
+//   nowWords(cs)                  "Hunting alone in The Sewer", what the fallen hero does now, or that it returns by itself (hero-back.sql)
 //   wayBackOf(account, cs)        { mate, party, hunt, seated } the own party it fell out of, or null once it is back (or there is none)
 //   fallenOf(account, cs)         the fallen own heroes to list beside `cs`: itself, and the ones out of its party
 //   seatKiller(account, cs, m)    the monster that killed seat `m`, or null
@@ -19,6 +19,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { huntOf, settingsOf } from '../session/hunt-sections.js';
 import { deathLogOf } from '../session/character-sections.js';
+import { heroBackOf } from '../session/hunt-after-sections.js';
+import { FALLEN } from '../data/danger.js';
 import { huntReportOf } from '../session/report-sections.js';
 import { partyMembershipOf, huntName } from '../session/party-sections.js';
 import { nameOf, bagOf } from '../session/item-sections.js';
@@ -63,6 +65,7 @@ export function deathLine(cs, name, h, back) {
 export function nowWords(cs) {
   const h = huntOf(cs);
   if (h && !h.ended) return trainingOf(h.huntId) ? t('death.now_training') : t('death.now_alone', { ground: huntName(h.huntId) });
+  if (heroBackOf(cs)) return t('death.now_back', { minutes: FALLEN.backS / 60 });
   return openJobOf(cs) ? t('death.now_work') : t('death.now_town');
 }
 
@@ -100,6 +103,12 @@ export function outOf(account, cs) {
   if (way) return way.hunt ? way : null;
   return p && p.hunt && !roomOfHunt(p.hunt) ? { mate: null, party: p.id, hunt: p.hunt, seated: true, full: false } : null;
 }
+
+/** `cs` and every other hero of this account that its party `way` (outOf's) hunts on without: who one Rejoin takes back, `cs` first (audit 86). Never one at Work. */
+export const outTogether = (account, cs, way) => [cs, ...heroes(account).filter((o) => {
+  const w = o === cs || openJobOf(o) ? null : outOf(account, o);
+  return !!w && w.party === way.party && w.hunt === way.hunt;
+})];
 
 /** The fallen own heroes the panel of `cs` lists, `cs` first: { cs, slot, name, how, why, now, back } (`back`: the press goes). */
 export function fallenOf(account, cs) {
@@ -141,6 +150,16 @@ export async function walkIn(account, cs, hunt, risk = null) {
   await settleTownActivity(cs);
   const s = settingsOf(cs);
   return wearForStart(account, cs, [cs]).then(() => cs.enterHunt(hunt, packFor(bagOf(cs)), s ? s.preset : 0, risk));
+}
+/** `go`, this hero's own way back into `hunt`, then every other of `all` (go-ask.js goingOwn), one after another: one Rejoin takes them all (audit 86). The first refusal is the answer. */
+export async function withMates(account, cs, all, hunt, go) {
+  const rest = all.filter((o) => o !== cs).map((o) => [o, friendRisk(account, o, hunt)]), first = await go();   // each Risk read before anyone moves
+  if (!first || !first.ok) return first;
+  for (const [o, risk] of rest) {
+    const r = await walkIn(account, o, hunt, risk);
+    if (!r || !r.ok) return r;
+  }
+  return first;
 }
 /** ...and what came of it. */
 export const rejoinedWords = (cs, r) => t(r && r.seated ? 'death.back_seated' : 'death.back_going', { name: nameOf(cs) || t('away.your_hero') });

@@ -69,6 +69,10 @@ declare
     /* the first hour (FB-5): the kits an account was paid (1038-start-kits.sql), so a wiped account is paid them again as new, and what
        the coach taught it (1039-account-coach.sql), so it walks the first hour again */
     'account_kits', 'account_coach',
+    /* the quests an account was paid for (3592-account-quests.sql): a wiped account starts as new, so its quests do too */
+    'account_quests',
+    /* the Collection's finds (3620-collection.sql): what a wiped account found is gone with its heroes */
+    'account_finds',
     'active_bounty', 'character_names', 'character_presence', 'chat_messages', 'chat_whispers',
     'clan_bans', 'clan_invites', 'clan_ledger', 'clan_members', 'clan_order_ballots', 'clan_order_votes', 'clan_requests', 'clan_stores', 'clan_tavern',
     'clan_withdrawals', 'clan_work_labour', 'clan_work_orders', 'clans',
@@ -132,7 +136,7 @@ declare
     'hr_ledger_hours_state',
     /* the company's plan lines and each hero's plan (1051-company-start.sql): no row is the defaults, which a wiped account starts on;
        hero_plans keys on player_state, so it goes in the same TRUNCATE */
-    'company_plans', 'hero_plans',
+    'company_plans', 'hero_plans', 'hunt_start_kept',
     /* each company's trade XP (1059-company-trades.sql): the one copy every hero's trade rows project; it goes with player_skills */
     'company_trades',
     /* the Great Hearth's fire (1043-hearthrise.sql): an account's fuel a day and the world boss falls that marked it, earned by heroes
@@ -146,6 +150,10 @@ declare
     'hr_clan_boss_fights', 'hr_clan_boss_fighters', 'hr_clan_boss_spoils', 'hr_clan_boss_claims', 'hr_clan_boss_luck',
     /* the half minute before each death (2700-death-replay.sql): each row keys on a hunt the wipe clears */
     'death_replays',
+    /* Boss Trials (3281-boss-trials.sql): the tries and the week's best scores of heroes the wipe clears; both key on player_state */
+    'hr_trial_tries', 'hr_trial_best', 'hr_trial_weeks',
+    /* the arena (3200-arena.sql, 3201-arena-ladder.sql): saved parties and fights name heroes the wipe clears by slot, and the ratings and their log are theirs */
+    'arena_parties', 'arena_fights', 'arena_ranks', 'arena_rank_log',
     'party', 'party_hunt', 'party_hunt_roster_log', 'party_hunt_tally', 'party_invite', 'party_member', 'party_notices', 'party_seekers',
     'party_settle_boundary', 'party_tick_lease',
     'player_action_sets', 'player_blessings', 'player_cosmetics', 'player_equipment', 'player_hunt_active', 'player_hunt_presets',
@@ -167,6 +175,8 @@ declare
     /* a Hearth Mold's recipe and the parts in it, and each forging's offer (2672-hearth-molds.sql): both key on trait_pieces' rows, of
        heroes the wipe clears */
     'hearth_molds', 'hearth_forgings',
+    /* what an account's salvaged Rares count for (3690-salvage.sql): of Rares the wipe clears */
+    'salvage_counts',
     /* a paid cache opening's finds not picked yet, and the caches each account opened a day (1438-ground-caches.sql): of heroes the wipe
        clears; a wiped account starts with none open and its day's cap whole */
     'cache_offers', 'cache_days', 'cache_steered',
@@ -190,6 +200,8 @@ declare
     'trade_jobs', 'company_trade_xp', 'company_stock',
     /* what a hero's finished job handed over to training (1687-job-then-train.sql): of jobs the wipe clears */
     'trade_job_then',
+    /* the Work Queue's lined-up jobs and the ones about to start (3621-work-queue.sql): a hero's, gone with it */
+    'trade_job_queue', 'trade_job_next',
     /* the hall's works an account bought (1099-hall-work-buy.sql): paid with gold the wipe also clears; a wiped account's hall starts bare */
     'account_hall_works',
     /* the workbench tiers bought and the tools worn (1502-work-benches.sql): gold and work the wipe also clears */
@@ -198,7 +210,7 @@ declare
        so they go in the same TRUNCATE */
     'hero_weapon_glows', 'hero_weapon_glow_pick',
     /* the town mounts an account bought and the one each hero rides (1569-mounts.sql): paid with gold the wipe also clears */
-    'account_mounts', 'hero_mount_pick',
+    'account_mounts', 'hero_mount_pick', 'account_daily_rewards',
     'session_claims', 'social_presence', 'town_bodies', 'town_moves', 'town_positions', 'town_seen', 'town_snapshot', 'world_finds',
     /* what a Game Master gave back (2073-gm-return.sql), which reads as rows of the journal cleared here, the scrolls of deaths it clears (2380-death-scrolls.sql), and the rounds of Find
        the Game Master (2075-gm-find.sql) */
@@ -244,19 +256,23 @@ declare
   c_no_player constant text[] := array[
     /* where each account id lives (1322-account-privacy.sql): table and column names, no person */
     'hr_account_data_map',
+    /* Salvage's one row (3690-salvage.sql): what a second Trait takes */
+    'hr_salvage_rules',
     'hr_activities', 'hr_bench_tax_rates', 'hr_blessing_rule', 'hr_blessing_tiers', 'hr_bounty_board_monsters', 'hr_bounty_monsters',
     'hr_castle_buildings', 'hr_castle_items', 'hr_castle_tiers', 'hr_catalogue_meta', 'hr_character_sheet_engine', 'hr_chat_config',
     'hr_client_rpc_baseline', 'hr_client_write_baseline', 'hr_companion_grants', 'hr_crop_plot_tier', 'hr_crops', 'hr_danger_grounds', 'hr_danger_rules', 'hr_danger_stances', 'hr_db_samples', 'hr_depot_config',
     'hr_dungeon_loot', 'hr_dungeons', 'hr_equip_slots', 'hr_farm_yield_perk', 'hr_feast_foods', 'hr_flags', 'hr_gem_unlocks', 'hr_gm_wall_allow',
-    'hr_ground_session_modes', 'hr_ground_tiers', 'hr_time_blocks', 'hr_time_standing', 'hr_level_costs', 'hr_hall_works', 'hr_bench_tiers', 'hr_work_tool', 'hr_work_fits', 'hr_trade_tools', 'hr_weapon_glows', 'hr_mounts', 'hr_crown_store_items', 'hr_crown_store_rule','hr_talent_config', 'hr_talent_roads', 'hr_talent_disciplines', 'hr_work_day', 'hr_store_terms', 'hr_store_grounds', 'hr_trade_kinds', 'hr_trade_levers', 'hr_trade_xp', 'hr_trade_recipes', 'hr_trade_ground_bands','hr_hearth_named', 'hr_hearth_rule', 'hr_hearthfind_items', 'hr_hearthfind_meta', 'hr_hearthfind_sources', 'hr_hero_rename_rule', 'hr_hero_slots',
+    'hr_ground_session_modes', 'hr_ground_tiers', 'hr_time_blocks', 'hr_time_standing', 'hr_level_costs', 'hr_hall_works', 'hr_bench_tiers', 'hr_work_tool', 'hr_work_fits', 'hr_trade_tools', 'hr_weapon_glows', 'hr_mounts', 'hr_daily_rewards', 'hr_crown_store_items', 'hr_crown_store_rule','hr_talent_config', 'hr_talent_roads', 'hr_talent_disciplines', 'hr_work_day', 'hr_store_terms', 'hr_store_grounds', 'hr_trade_kinds', 'hr_trade_levers', 'hr_trade_xp', 'hr_trade_recipes', 'hr_trade_ground_bands','hr_hearth_named', 'hr_hearth_rule', 'hr_hearthfind_items', 'hr_hearthfind_meta', 'hr_hearthfind_sources', 'hr_hero_rename_rule', 'hr_hero_slots',
     'hr_hunt_abilities', 'hr_hunt_action_ids', 'hr_hunt_basic_supplies', 'hr_hunt_condition_limits', 'hr_hunt_condition_metrics', 'hr_hunt_config',
     'hr_hunt_cover_items', 'hr_hunt_end_reasons', 'hr_hunt_ground_spawns', 'hr_hunt_grounds', 'hr_hunt_kill_bounds', 'hr_hunt_lanes', 'hr_hunt_limits',
     'hr_hunt_resumable_kinds', 'hr_hunt_role_rules', 'hr_hunt_roles', 'hr_hunt_roster', 'hr_hunt_set_options', 'hr_hunt_shields', 'hr_hunt_spawns',
     'hr_hunt_stances', 'hr_hunt_supplies', 'hr_hunt_target_modes', 'hr_hunt_travel', 'hr_hunt_vendor_value', 'hr_hunt_weapon_roles', 'hr_hunt_weapons',
-    'hr_hunt_world_shape', 'hr_hunts', 'hr_item_buffs', 'hr_item_cuts', 'hr_item_slots', 'hr_items', 'hr_ledger_config', 'hr_level_curve', 'hr_market_config',
+    'hr_hunt_world_shape', 'hr_hunts', 'hr_item_buffs', 'hr_item_cuts', 'hr_item_slots', 'hr_items', 'hr_ledger_config', 'hr_level_curve', 'hr_market_config', 'hr_call_config',
     'hr_market_premium_items', 'hr_name_blocklist', 'hr_outfit_dyes', 'hr_outfits', 'hr_players_online_cache', 'hr_plot_tier', 'hr_premium_login_reward',
     'hr_qm_offers', 'hr_recruit_jobs', 'hr_recruit_names', 'hr_recruit_rules', 'hr_room_perks', 'hr_runes', 'hr_server_secrets', 'hr_session_modes', 'hr_settings', 'hr_shop_supply_offers', 'hr_skill_curve', 'hr_flame_skill_curve', 'hr_skills',
     'hr_stamina_refill_rule', 'hr_start_equipment', 'hr_start_inventory', 'hr_start_kit', 'hr_start_kit_lines', 'hr_start_body', 'hr_start_skill_xp', 'hr_state_sections', 'hr_storage_chests',
+    /* the quests and what each pays (3592-account-quests.sql): the game's own lists, naming nobody */
+    'hr_quests', 'hr_quest_pays',
     'hr_tally_config', 'hr_tally_materials', 'hr_tally_pieces', 'hr_tally_tasks', 'hr_tick_cohort', 'hr_tick_cron_log',
     /* Tamsin's tier book (2027-04-08-tally-worn.generated.sql): the gear tier of every item worn in her slots, a catalogue */
     'hr_tally_tiers',
@@ -304,6 +320,8 @@ declare
     'hr_world_boss_rule', 'hr_world_boss_marks', 'hr_world_boss_cloaks',
     /* the Clan Boss's numbers and his attacks (2785-clan-boss.sql) */
     'hr_clan_boss_rule', 'hr_clan_boss_attacks',
+    /* Boss Trials' bosses and the titles each gives (3281-boss-trials.sql) */
+    'hr_trial_bosses',
     /* the Temper kit a band (1069-gear-phase-b-flame-temper-catalogue.generated.sql, lane/tp-server-1): one item a band, no player in it */
     'hr_temper_kits',
     /* the flame, Temper, imbuement, loot-pity and carry-over catalogues (1063-flame-temper-catalogue.generated.sql) */

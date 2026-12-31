@@ -23,16 +23,18 @@ export const BIG_MOVE_LOOK = Object.freeze({
 /* hottest first */
 export const FIRE = Object.freeze(['flame-hot', 'ember', 'flame', 'flame-deep', 'flame-dark']);
 export const HAIL = Object.freeze(['steel-lit', 'frost', 'frost', 'steel', 'steel-dark']);
+/** the party's own light: All Together, Give It Back */
+export const GOLD = Object.freeze(['steel-lit', 'spark', 'ember', 'flame', 'dust']);
 export const GRIT = Object.freeze(['spark', 'dust', 'dust', 'dust-dark', 'steel-edge']);
 
 const { flat } = BIG_MOVE_LOOK;
 const TAU = Math.PI * 2;
 /* the i-th of a fixed scatter, 0 to 1 */
-const spot = (i) => { const v = Math.sin(i * 127.1) * 43758.5453; return v - Math.floor(v); };
-const clamp = (v) => Math.max(0, Math.min(1, v));
+export const spot = (i) => { const v = Math.sin(i * 127.1) * 43758.5453; return v - Math.floor(v); };
+export const clamp = (v) => Math.max(0, Math.min(1, v));
 
 /* `alpha`: the owner's opacity; put(x, y, tone, n) keeps the last pixel put on a spot */
-function sheet(alpha, draw) {
+export function sheet(alpha, draw) {
   const set = new Map(), a = clamp(alpha);
   draw((x, y, tone, n = 16) => { const k = Math.round(n * a); if (k > 0) { x = Math.round(x); y = Math.round(y); set.set(x + ',' + y, { x, y, tone, n: k }); } });
   return [...set.values()];
@@ -108,6 +110,17 @@ export const pagePixels = (x, y, a, alpha, spark) => sheet(alpha, (put) => {
   if (spark) { disc(put, x, y, 2.5, (d) => (d < 0.5 ? 'flame-hot' : 'ember')); return; }
   const w = Math.max(1, Math.abs(Math.cos(a)) * 5), lean = 0.3 * Math.sin(a);
   for (let u = -w - 1; u <= w + 1; u++) for (let v = -6; v <= 6; v++) { const edge = Math.abs(u) > w || Math.abs(v) > 5; put(x + u, y + v + u * lean, edge ? 'steel-edge' : v % 3 === 0 && Math.abs(u) < w - 1 ? 'venom' : 'spark'); }
+});
+
+/** What a shield holds back at `age` of `ms`: sparks drawn in round (x, y), more of them and closer the longer it holds, on a slow turn. */
+export const gatherPixels = (x, y, age, ms, alpha) => sheet(alpha, (put) => {
+  const k = clamp(age / ms), n = 4 + Math.floor(12 * k), r = 17 - 5 * k;
+  if (age < 0 || age >= ms) return;
+  for (let i = 0; i < n; i++) {
+    const q = ((age / 900 + spot(i)) % 1), a = i * 2.4 + age / 700, far = r * (1.9 - 0.9 * q), big = k > 0.6 && i % 3 === 0 ? 2 : 1;
+    for (let u = 0; u <= big; u++) for (let v = 0; v <= big; v++) put(x + Math.cos(a) * far + u, y + Math.sin(a) * far * 0.8 + v, u + v ? 'ember' : 'spark', Math.round(5 + 11 * q));
+  }
+  ring(put, x, y + 10, r + 3, 1 + 2 * k, 'ember', Math.round(4 + 8 * k));
 });
 
 /** The streak behind a runner: `trail` its spots, the newest first. */

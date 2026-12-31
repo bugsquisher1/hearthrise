@@ -19,6 +19,7 @@
 import { ITEMS } from '../data/items.js';
 import { PIXEL_DIR, fileFor } from '../data/item-art.js';
 import { standingOf } from './item-standing.js';
+import { rareTitle, titleOf } from './piece-words.js';
 import { itemName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
 
@@ -43,7 +44,7 @@ export function cardDate(ms) {
 export function cardFacts(a) {
   if (!a || a.kind !== 'rare' || typeof a.item !== 'string' || !a.item) return null;
   /* a Trait piece's alert carries its row (piece-words.js pieceNewsOf): the card draws its Rare, Very Rare or Signature step, not its base's */
-  return { item: a.item, name: itemName(a.item), standing: standingOf(a.piece && typeof a.piece === 'object' ? a.piece : a.item), hero: typeof a.hero === 'string' ? a.hero : null,
+  return { item: a.item, name: rareTitle(a.piece) || itemName(a.item), what: rareTitle(a.piece) ? titleOf(a.piece) : t('shell.a_rare_find'), standing: standingOf(a.piece && typeof a.piece === 'object' ? a.piece : a.item), hero: typeof a.hero === 'string' ? a.hero : null,
     place: typeof a.place === 'string' ? a.place : null, date: cardDate(a.at),
     icon: ITEMS[a.item] ? PIXEL_DIR + fileFor(a.item) : null };
 }
@@ -67,7 +68,7 @@ export function cardLayout(f) {
   if (f.icon && std) steps.push({ op: 'nine', src: std.src, slice: std.slice, x: 32 - iconScale, y: (h - well) / 2 + 8 - iconScale, size: icon * iconScale + 2 * iconScale, px: iconScale });
   if (f.icon) steps.push({ op: 'icon', src: f.icon, x: 32, y: (h - well) / 2 + 8, size: icon * iconScale });
   const lines = [
-    { text: t('shell.a_rare_find'), font: '600 13px', family: '--f-ui', fill: '--ink-3' },
+    { text: f.what || t('shell.a_rare_find'), font: '600 13px', family: '--f-ui', fill: '--ink-3' },
     { text: f.name, font: '600 24px', family: '--f-display', fill: std ? std.ink : '--gold-2' },
     f.hero && { text: t('shell.found_by', { hero: f.hero }), font: '500 16px', family: '--f-ui', fill: '--ink' },
     f.place && { text: t('shell.in', { place: f.place }), font: '500 14px', family: '--f-ui', fill: '--ink-2' },

@@ -17,6 +17,7 @@ import { SHIELD_ITEMS } from './shields.js';
 import { BANDED, bandedRowsOf } from './banded-weapons.js';
 import { BANDED_PIECES, bandedArmorRowsOf } from './banded-armor.js';
 import { JOURNEYMAN, JOURNEYMAN_ITEMS, JOURNEYMAN_PIECES } from './journeyman-pieces.js';
+import { MASTER, MASTER_ITEMS, MASTER_PIECES } from './master-pieces.js';
 import { CALL_ITEMS } from './boss-calls.js';
 import { JEWELRY_ITEMS } from './jewelry.js';
 import { GROUND_PACKS } from './grounds/index.js';
@@ -25,6 +26,7 @@ import { TRAINING_GEAR_ITEM_ROWS } from './training.js';
 import { CHEST_ITEM_ROWS, towerWeaponItems } from './chests.js';
 import { CACHE_ITEMS } from './ground-caches.js';
 import { FIST_LINE, FIST_ITEMS } from './fists.js';
+import { SPIRIT_BLADES } from './spirit-blades.js';
 import { catacombArmorItems, CATACOMB_ARMOR_SHIPPED } from './catacomb-armor.js';
 import { worldBossItems } from './world-boss.js';
 import { scaleItemLevels, tierLevel, DANGER_GROUNDS, GEAR_STEPS } from './danger.js';
@@ -228,6 +230,7 @@ export const ITEMS={
   practice_spellbook:{n:'Practice Spellbook',icon:'📕',v:1,type:'offhand',slot:'shield',offhand:'spellbook',discipline:'destruction',tier:1,rarity:'common',reqSkill:'level',reqLv:1},
   practice_scythe:{n:'Practice Scythe',icon:'⛓️',v:1,type:'weapon',slot:'weapon',weaponType:'axe',discipline:'scythe',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
   practice_grimoire:{n:'Practice Grimoire',icon:'📓',v:1,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'grimoire',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
+  ...(SPIRIT_BLADES.live ? { practice_spirit_blades:{n:'Practice Spirit Blades',icon:'✨',v:1,type:'weapon',slot:'weapon',weaponType:'magic',discipline:SPIRIT_BLADES.key,twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1} } : {}),
   practice_staff:{n:'Practice Staff',icon:'🔮',v:1,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'restoration',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
   /* Klappa's Klub (Tyler 2026-11-03, the tribute to Andy; style-gear.js holds the reforge): the club hero's rung between the Practice Club and the
      Iron Warhammer: the formula's club at its own Level 5, between the two (tests/style-gear.mjs SG-7; it was the Iron Warhammer's damage with
@@ -256,13 +259,13 @@ export const ITEMS={
   steel_platebody:{n:'Steel Platebody',icon:'🦺',v:1500,type:'armor',slot:'body'},
 
   /* ── Recipe outputs: cooking ──
-     Each cooked food heals more than its raw form AND grants a stacking buff
-     when eaten via the Eat Now flow. Buff durations scale with tier so the
-     player invests cooking XP for longer effects.
+     Each cooked food heals more than its raw form. A crafted meal's own effect
+     in a hunt is its supply perk (src/data/supply-perks.js), never a `buff`
+     here: no food carries one since 2026-12-27.
 
      b220 — `foodClass` (crafting-cooking-taxonomy §5): every cooked food is
      either a PROVISION (`healing`) or a FEAST/DRAUGHT (`buff`). The split is by
-     ROLE, not by "has a buff", because every cooked food carries one:
+     ROLE:
        • healing — the staple you eat to get HP back. This is the ONLY pool
          auto-eat may draw from (auto-eat = heal only, design law).
        • buff    — a prepared dish or drink you time deliberately, like a
@@ -284,26 +287,21 @@ export const ITEMS={
        ~40% above the buyback (90 / 275 / 1200): raising `v` past 30 / 90
        turns the counter into an infinite gold faucet, and
        cooked_lobster.v must stay < 400 (price 2000/5). The b526 smoke
-       regression asserts price > buyback as a rule rather than as literals,
-       so it bites whichever side moves.
+       regression asserts price > buyback, so it bites whichever side moves.
        Buying is also deliberately worse than cooking — you forgo the Fishing
        and Cooking XP — which is what keeps the fire the standard answer and
        the counter the emergency one. */
   cooked_shrimp: {
     n:'Cooked Shrimp', icon:'🍤', v:2, heals:96, foodTier:1, foodClass:'healing',
-    buff:{type:'gather_speed', magnitude:1,  durationMs:120000},
   },
   cooked_trout: {
     n:'Cooked Trout', icon:'🐠', v:5, heals:168, foodTier:2, foodClass:'healing',
-    buff:{type:'all_xp', magnitude:2,  durationMs:180000},
   },
   cooked_lobster: {
     n:'Cooked Lobster', icon:'🦞', v:10, heals:300, foodTier:3, foodClass:'healing',
-    buff:{type:'drop_rate', magnitude:3,  durationMs:300000},
   },
   cooked_shark: {
     n:'Cooked Shark', icon:'🍣', v:29, heals:528, foodTier:4, foodClass:'healing',
-    buff:{type:'damage', magnitude:4, durationMs:360000},
   },
 
   /* ── Recipe outputs: smithing (bars) ── */
@@ -397,8 +395,7 @@ export const ITEMS={
   duskwood_plank: {n:'Duskwood Plank', icon:'🪵', v:250},
   /* Fishing gap-fillers (10 / 66) */
   frostfin:        {n:'Raw Frostfin', icon:'❄️', v:70, heals:216},
-  cooked_frostfin: {n:'Frostfin Supper', icon:'🍲', v:21, heals:456, foodTier:4, foodClass:'healing',
-    buff:{type:'defense', magnitude:5, durationMs:360000}},
+  cooked_frostfin: {n:'Frostfin Supper', icon:'🍲', v:21, heals:456, foodTier:4, foodClass:'healing'},
   /* ── "Reed & Tide" (game-designer ruling, 2026-09-13) ─────────────────
      The four fish that close the Trout(20)→Lobster(40) silence, their cooked
      forms, and the two multi-input dishes that give late cooking a reason to
@@ -411,8 +408,7 @@ export const ITEMS={
      auto-eat pool gains rungs rather than a cliff. `river_chowder` heals 30
      and `fishers_pie` is the one Feast of the batch (foodClass 'buff'). */
   pikeperch:             {n:'Raw Pikeperch', icon:'🐟', v:15, heals:96},
-  cooked_pikeperch:      {n:'Grilled Pikeperch', icon:'🐠', v:5, heals:192, foodTier:2, foodClass:'healing',
-    buff:{type:'gather_speed', magnitude:2, durationMs:180000}},
+  cooked_pikeperch:      {n:'Grilled Pikeperch', icon:'🐠', v:5, heals:192, foodTier:2, foodClass:'healing'},
   /* THE ROASTS (lane/hunt-drops-2, 2026-12-20): what Cooking makes of the two hunted meats. Each heals a quarter more than its band's fish
      (Cooked Shrimp 96, Cooked Trout 168), so a wolf hunt feeds the next one */
   /* the Mill Cellar's and The Sewer's meat (Tyler 2026-12-25: "we can just make meat drop from the rats or something always"): a new party's first meal, a quarter over the Shop's shrimp */
@@ -420,8 +416,7 @@ export const ITEMS={
   roast_wolf:            {n:'Roast Wolf', icon:'🍖', v:2, heals:120, foodTier:1, foodClass:'healing'},
   bear_steak:            {n:'Bear Steak', icon:'🍖', v:2, heals:210, foodTier:2, foodClass:'healing'},
   goldgill:              {n:'Raw Goldgill', icon:'🐟', v:20, heals:132},
-  cooked_goldgill:       {n:'Goldgill Steak', icon:'🍣', v:10, heals:276, foodTier:3, foodClass:'healing',
-    buff:{type:'drop_rate', magnitude:2, durationMs:300000}},
+  cooked_goldgill:       {n:'Goldgill Steak', icon:'🍣', v:10, heals:276, foodTier:3, foodClass:'healing'},
   /* Fishing (55 / 90) — swordfish also fills the old 40→76 dead zone.
      ── "DEEP WATERS" HEAL CLIMB (game-designer ruling, content pack 8) ──────
      A higher fish is better food: Lobster 25 < Swordfish 32 < Frostfin 38
@@ -442,11 +437,9 @@ export const ITEMS={
           still prefers the CHEAPEST food that covers the deficit first.
      v / foodTier / foodClass / buff are unchanged. */
   swordfish:        {n:'Raw Swordfish', icon:'🐠', v:40, heals:168},
-  cooked_swordfish: {n:'Swordfish Steak', icon:'🍥', v:13, heals:384, foodTier:3, foodClass:'healing',
-    buff:{type:'damage', magnitude:3, durationMs:300000}},
+  cooked_swordfish: {n:'Swordfish Steak', icon:'🍥', v:13, heals:384, foodTier:3, foodClass:'healing'},
   moonfish:         {n:'Raw Moonfish', icon:'🌙', v:110, heals:288},
-  cooked_moonfish:  {n:'Moonfish Fillet', icon:'🍣', v:32, heals:600, foodTier:4, foodClass:'healing',
-    buff:{type:'all_xp', magnitude:3, durationMs:420000}},
+  cooked_moonfish:  {n:'Moonfish Fillet', icon:'🍣', v:32, heals:600, foodTier:4, foodClass:'healing'},
   /* Farming (62 / 75 / 88) */
   goldenroot:      {n:'Goldenroot', icon:'🥕', v:260, heals:144},
   goldenroot_seed: {n:'Goldenroot Seed', icon:'🌱', v:90,  seed:'goldenroot'},
@@ -765,6 +758,11 @@ for (const [id, row] of Object.entries(JOURNEYMAN_ITEMS)) {
   if (Object.prototype.hasOwnProperty.call(ITEMS, id)) throw new Error('journeyman piece ' + id + ' is already an item');
   ITEMS[id] = { ...row };
 }
+/* THE LEVEL 30 STEP (src/data/master-pieces.js): the same five slots and perks, a tier up. New ids only. */
+for (const [id, row] of Object.entries(MASTER_ITEMS)) {
+  if (Object.prototype.hasOwnProperty.call(ITEMS, id)) throw new Error('master piece ' + id + ' is already an item');
+  ITEMS[id] = { ...row };
+}
 
 /* EVERY PIECE'S STATS ARE DERIVED (lane/gear-catalogue-steps, 2026-11-22; src/data/gear-profiles.js, src/core/gear-stats.js): the rows
    above and the ground packs' carry no base stat by hand and no offset (28-named-pieces.md); tools/gen-gear.mjs writes
@@ -821,7 +819,7 @@ const STAMPED_ELSEWHERE = new Set(Object.values(DANGER_GROUNDS).filter((g) => Nu
   && MATERIAL_TIERS[g.ladderTier - 1].iL !== g.gearLevel).map((g) => g.ladderTier));
 export const ITEM_LEVELS = (() => {
   const out = { ...SCALE_ITEM_LEVELS, ...Object.fromEntries(BANDED_PIECES.map((id) => [id, BANDED.iL])),
-    ...Object.fromEntries(JOURNEYMAN_PIECES.map((id) => [id, JOURNEYMAN.iL])) };
+    ...Object.fromEntries(JOURNEYMAN_PIECES.map((id) => [id, JOURNEYMAN.iL])), ...Object.fromEntries(MASTER_PIECES.map((id) => [id, MASTER.iL])) };
   for (const [id, it] of Object.entries(ITEMS)) {
     if (!it || !Number.isInteger(it.step)) continue;
     const iL = tierLevel(it.step), stamp = out[id];

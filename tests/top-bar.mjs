@@ -11,7 +11,7 @@
 //
 // Tyler 2026-11-16: "Our top menu bar is starting to get long again, are there some things we can either combine or move to clean
 // it up? It's getting a bit overwhelming." The row had grown back to 19 icons (WORLD_SHELL.md §1 started at 8). The windows a player
-// opens now and then moved one press under a group's icon (src/data/shell-windows.js LAUNCHER_GROUPS: Town, Social, Menu); every key
+// opens now and then moved one press under a group's icon (src/data/shell-windows.js LAUNCHER_GROUPS: Places, Social, Menu); every key
 // stayed. play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs) on tests/fixtures/alpha-envelope.json.
 //   TB-1  (no browser) THE ROW IS SHORT: the plan (launcher-menu.js barPlan) holds at most BAR_MAX buttons for any hero, a Game Master too;
 //         every group is in LAUNCHER_GROUPS and holds two windows or more (a group of one is a wasted press); every window with an
@@ -34,7 +34,7 @@
 //         that moved on may redraw it)
 //   TB-6  A PHONE'S MENU IS A SHEET (922x423 and 667x375): it stands at the right edge under the row, as tall as the screen allows,
 //         every line inside it at a thumb's height, none cut, no text under 12 px; never a bottom bar
-//   TB-7  A MENU NEVER LIES OVER THE COACH'S PRESSES (1440x900, 1440x420 and 922x423; the Coordinator's read 2026-11-16: the Town menu covered
+//   TB-7  A MENU NEVER LIES OVER THE COACH'S PRESSES (1440x900, 1440x420 and 922x423; the Coordinator's read 2026-11-16: the Places menu covered
 //         the card's Got it): with a card up in town, each group's menu open, no visible press of the card (Got it, Don't show tips,
 //         fold, close) overlaps the menu, and each still takes its press (the topmost element at its middle is its own). Both of the
 //         desktop card's places: docked in the World's right column (1440x900, hud-room.js dockTownCoach), and hung under the row when
@@ -79,6 +79,12 @@ export const BAR_MAX = 8;
 
 const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
+/* Where `q` is drawn, asked again for up to 3 s: with the row rebuilt at every paint (one of the planted faults) an icon can be gone at the instant
+   it is asked for, and the proof crashed on it. No width when it is never drawn. */
+const boxOf = async (page, q) => {
+  for (let i = 0; i < 30; i++) { const b = await page.evaluate((x) => { const e = document.querySelector(x), r = e && e.getBoundingClientRect(); return r && r.width ? { x: r.x, y: r.y, width: r.width, height: r.height } : null; }, q); if (b) return b; await page.waitForTimeout(100); }
+  return { x: 0, y: 0, width: 0, height: 0 };
+};
 const wait = (page, fn, arg, ms = 20000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
 const SIZES = [{ width: 1440, height: 900, touch: false }, { width: 922, height: 423, touch: true }, { width: 667, height: 375, touch: true }];
 
@@ -89,6 +95,11 @@ function fresh(e) {
   for (const k of Object.keys(e.skills)) if (['melee', 'defense', 'inner_flame', 'magic', 'ranged'].includes(k)) e.skills[k] = { xp: 0, level: 1 };
   e.tally = { held: [], paid_today: 0, per_day: 10, held_max: 3, weight: null, order: [], recent: [], day_ends_at: '2099-01-01T00:00:00Z' };
 }
+/* a hero at the Thicket's door with no task taken: the one tip left is Tamsin's (tamsins_task), whose control stands inside a group's menu (TB-5). The new hero's
+   own first tip is the Mill Cellar's since 2026-12-26 */
+const TASK_CARD = 'tamsins_task';
+const OTHER_CARDS = (await import(pathToFileURL(join(ROOT, 'src/data/hunt-tutorial.js')).href)).HUNT_TUTORIAL.map((c) => c.id).filter((id) => id !== TASK_CARD);
+function taskWaits(e) { fresh(e); e.state = Object.assign({}, e.state, { level_xp: 60000 }); if (e.level) delete e.level; e.inventory = {}; }
 function town(e) {
   for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete e[k];
   e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null });
@@ -198,7 +209,7 @@ async function checks(overrides, shots, firstRed = false) {
       if (!up || !(await wait(page, () => document.querySelector('.ht-bar [data-hs-act="details"]')))) fails.push('TB-10 the hunt never came up');
       else {
         const icon = (id) => '.hs-launchers > .hs-launch[data-hs-open="' + id + '"]', ALL = '.char-tool.is-all';
-        const mouse = async (q, how = 'click') => { const b = await page.locator(q).first().boundingBox(); if (!b) { fails.push('TB-10 nothing to press at ' + q); return; } await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 3 }); await page.mouse[how](b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(220); };
+        const mouse = async (q, how = 'click') => { const b = await boxOf(page, q); if (!b.width) { fails.push('TB-10 nothing to press at ' + q); return; } await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 3 }); await page.mouse[how](b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(220); };
         /* the window on top at its own head and middle: 'front', 'behind' or 'shut' */
         const at = (id) => page.evaluate((w) => { const e = document.querySelector('[data-hs-win="' + w + '"]:not(.is-leaving)'); if (!e) return 'shut'; const r = e.getBoundingClientRect();
           return [[.5, .04], [.95, .5], [.5, .5]].every(([x, y]) => { const h = document.elementFromPoint(r.left + r.width * x, r.top + r.height * y); return h && e.contains(h); }) ? 'front' : 'behind'; }, id);
@@ -225,7 +236,7 @@ async function checks(overrides, shots, firstRed = false) {
           if ((await panel()) !== 'visible') fails.push('TB-12 Hunt details from Character (the panel ' + first + ' before) left the panel ' + (await panel()));
         }
         await closeAll(page);
-        { const q = '[data-hs-group="town"]', b = await page.locator(q).first().boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.keyboard.press('c'); await page.waitForTimeout(60); await page.mouse.up(); await page.waitForTimeout(250);
+        { const q = '[data-hs-group="town"]', b = await boxOf(page, q); if (!b.width) fails.push('TB-13 Town is not drawn in the bar'); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.keyboard.press('c'); await page.waitForTimeout(60); await page.mouse.up(); await page.waitForTimeout(250);
           if (!(await page.$('.hs-launch-menu'))) fails.push('TB-13 a window opened while Town was held down, and the press opened no menu');
           if (!(await page.evaluate((q2) => document.querySelector(q2).classList.contains('is-open'), icon('character')))) fails.push('TB-13 the row never caught up after the press');
           await page.keyboard.press('Escape'); }
@@ -233,7 +244,7 @@ async function checks(overrides, shots, firstRed = false) {
         await closeAll(page); await page.evaluate((q) => { for (const detail of [1, 2]) document.querySelector(q).dispatchEvent(new MouseEvent('click', { bubbles: true, detail })); }, icon('hunts')); await page.waitForTimeout(220); await want('TB-11', 'two clicks of one double tap on Hunts', 'hunts', 'front');
         /* TB-15: the press itself opens the window, so a click that never comes loses nothing; its own click then shuts nothing */
         for (const id of ['hunts', 'inventory']) {
-          await closeAll(page); const b = await page.locator(icon(id)).boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.waitForTimeout(200); await want('TB-15', 'the button down on ' + id, id, 'front');
+          await closeAll(page); const b = await boxOf(page, icon(id)); if (!b.width) { fails.push('TB-15 ' + id + ' is not drawn in the bar'); continue; } await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.waitForTimeout(200); await want('TB-15', 'the button down on ' + id, id, 'front');
           await page.mouse.move(b.x + b.width / 2, b.y + 300, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(200); await want('TB-15', 'a press on ' + id + ' that slid off the icon', id, 'front');
         }
         /* TB-16: wide targets where there is room, and a hovered item's card beside the bag */
@@ -265,7 +276,7 @@ async function checks(overrides, shots, firstRed = false) {
       if (!up || !(await wait(page, () => document.querySelector('.ht-bar [data-hs-act="details"]')))) fails.push('TB-10 (several open) the hunt never came up');
       else {
         const icon = (id) => '.hs-launchers > .hs-launch[data-hs-open="' + id + '"]';
-        const mouse = async (q) => { const b = await page.locator(q).first().boundingBox(); if (!b) { fails.push('TB-10 nothing to press at ' + q); return; } await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 3 }); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(220); };
+        const mouse = async (q) => { const b = await boxOf(page, q); if (!b.width) { fails.push('TB-10 nothing to press at ' + q); return; } await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 3 }); await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(220); };
         const at = (id) => page.evaluate((w) => { const e = document.querySelector('[data-hs-win="' + w + '"]:not(.is-leaving)'); if (!e) return 'shut'; const r = e.getBoundingClientRect();
           return [[.5, .04], [.95, .5], [.5, .5]].every(([x, y]) => { const h = document.elementFromPoint(r.left + r.width * x, r.top + r.height * y); return h && e.contains(h); }) ? 'front' : 'behind'; }, id);
         const want = async (what, id, is) => { const got = await at(id); if (got !== is) fails.push('TB-10 (several open) ' + what + ': ' + id + ' is ' + got + ', want ' + is); };
@@ -322,7 +333,7 @@ async function checks(overrides, shots, firstRed = false) {
         if (!work) fails.push('TB-4 CONTROL: no Work icon in the row');
         else {
           await page.mouse.click(work[0], work[1]);
-          if (!(await opened(page, 'skills-trade')) || (await menu()) !== null) fails.push('TB-4 a press on Work with the Town menu open: windows ' + (await openWins(page)).join(',') + ', menu ' + (await menu()) + ', want Work open and the menu shut');
+          if (!(await opened(page, 'skills-trade')) || (await menu()) !== null) fails.push('TB-4 a press on Work with the Places menu open: windows ' + (await openWins(page)).join(',') + ', menu ' + (await menu()) + ', want Work open and the menu shut');
           await closeAll(page);
         }
         await tryPress(page, '[data-hs-group="town"]');
@@ -382,11 +393,11 @@ async function checks(overrides, shots, firstRed = false) {
     }
 
     for (const size of SIZES.slice(0, 2)) { // TB-5
-      const { ctx, page, up, s } = await open(size, fresh, { coach: { read: ['styles'] } });
+      const { ctx, page, up, s } = await open(size, taskWaits, { coach: { read: OTHER_CARDS, hid: ['to_the_cellar'] } });
       if (!up) { fails.push('TB-5 [' + tag(size) + '] the World never came up'); await ctx.close(); continue; }
       await page.waitForTimeout(600);
       const card = await page.evaluate(() => { const p = document.querySelector('.hs-launchers .hs-pointer'); return p ? p.getAttribute('data-tutorial') : null; });
-      if (card !== 'tamsins_rats') { fails.push('TB-5 [' + tag(size) + '] CONTROL: the new hero\'s card is ' + card + ', not tamsins_rats'); await ctx.close(); continue; }
+      if (card !== TASK_CARD) { fails.push('TB-5 [' + tag(size) + '] CONTROL: the card is ' + card + ', not ' + TASK_CARD); await ctx.close(); continue; }
       const r0 = await ringed(page);
       if (r0.join() !== 'group:' + groupOf('tally')) fails.push('TB-5 [' + tag(size) + '] with the menu shut the ring is on ' + JSON.stringify(r0) + ', want the ' + groupOf('tally') + ' icon alone');
       /* The row draws the ring itself, where the coach would put it, so a paint finds the row unchanged and leaves it be: rings
@@ -429,7 +440,7 @@ async function checks(overrides, shots, firstRed = false) {
       else {
         await page.waitForTimeout(400);
         const inWin = await page.evaluate(() => { const p = document.querySelector('[data-hs-win="tally"] > .hs-win-coach .hs-pointer'); return p ? p.getAttribute('data-tutorial') : null; });
-        if (inWin !== 'tamsins_rats') fails.push('TB-5 [' + tag(size) + '] her window holds the card ' + inWin);
+        if (inWin !== TASK_CARD) fails.push('TB-5 [' + tag(size) + '] her window holds the card ' + inWin);
       }
       await ctx.close();
       if (firstRed && fails.length) return fails;

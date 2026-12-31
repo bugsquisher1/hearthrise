@@ -2,7 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tests/path-reveal.mjs — THE PATH DECIDES WHICH WINDOWS THE TOP BAR SHOWS (lane/ux-reveal; 02-architecture.md 8b.2 item 2, 8b.6 lane 3).
 //
-//   PR-1  a Level 1 hero who has never hunted sees Hunts, Inventory, Character, Book, Friends and the Town menu's Shop and Tamsin's
+//   PR-1  a Level 1 hero who has never hunted sees Hunts, Inventory, Character, Book, Friends and the Places menu's Shop and Tamsin's
 //         tally, and not Work, Storage, Market, Farm, House, Party or Clan (Friends from the start: fit bar C7)
 //   PR-2  each step opens exactly its windows: the first hunt's end and Level 5 give Storage, Level 5 the Market (the Weighhouse,
 //         market release 1: hunt-tutorial.js WEIGHHOUSE_LEVEL), a party gives Party, Clan and Work (the first meal is cooked before The Sewer, 2026-12-25), Level 6 Farm and House.
@@ -82,7 +82,9 @@ const shownSet = (heroes) => { const s = pathShows(heroes); return new Set(launc
 }
 /* PR-4 */
 {
-  const ALWAYS = new Set(['settings', 'report', 'plan-share', 'havora', 'hearth', 'training', 'tower']);
+  /* the arena stands there once the server says it is open to the account, whatever the Level: every kit in it is on loan */
+  /* ...and the daily reward once the server sends it: an account without Premium has no such row */
+  const ALWAYS = new Set(['arena', 'daily', 'settings', 'report', 'patch-notes', 'quests', 'plan-share', 'havora', 'hearth', 'training', 'tower']);
   const loose = launchers.filter((w) => !OPENED_BY.has(w) && !ALWAYS.has(w));
   check('PR-4', loose.length === 0, 'every launcher window is opened by a Path row or listed as always shown' + (loose.length ? ' (loose: ' + loose.join(', ') + ')' : ''));
 }

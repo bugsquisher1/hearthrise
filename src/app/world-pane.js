@@ -24,7 +24,9 @@ import { standing, standAgain } from '../shell/start-open.js';
 import { logFor } from '../hunt-view/combat-log.js';
 import { passEnded } from '../hunt-view/summary-recorder.js';
 import { crewOf } from '../shell/company-chores.js';
-import { pickHunt } from '../shell/windows/hunts.js';
+import { pickHunt, pickedHuntOf } from '../shell/windows/hunts.js';
+import { FIRST_HUNT } from '../shell/coach-start.js';
+import { firstPartyOf } from '../session/recruit-sections.js';
 import { worldTargetOf } from '../shell/menu-providers.js';
 import { TAP_WINDOWS } from '../data/world/stations.js';
 import { SINK_TAPS } from '../data/world/sink-taps.js';
@@ -55,7 +57,7 @@ const shownOr = (id, character) => (rowOffered(ROW_OF.get(id), character) ? id :
  * THE HOME'S TAPS WERE NAMED AND NEVER OPENED (audit 2026-11-18 A4: the Garden signpost showed a hand and did nothing): the World
  * emitted 'room' and 'house' and nothing here answered them.
  * THE FIRE IS THE GREAT HEARTH (?ui=iron, `iron`; town review 2026-12-23: the fire opened The Burning Tower): there a press on it opens its own
- * window, where Remains burn. The Tower stays on Havora's Hearth page and in the Town menu, and the chest on the ledge still opens the chest.
+ * window, where Remains burn. The Tower stays on Havora's Hearth page and in the Places menu, and the chest on the ledge still opens the chest.
  */
 export function tapWindowOf(kind, d, character, iron = false) {
   const detail = d || {};
@@ -193,8 +195,10 @@ export async function mountWorldPane(host, character, o) {
     /* ?ui=iron: the page turns as the new scene's first frame is drawn (../world/scene-turn.js): the panels paint and the camera hears their room first */
     const onScene = uiIron(doc) ? () => { if (shell) { shell.paint(); place(); } } : undefined;
     /* ...and a pointer on a creature's Bleed mark says what it is (../shell/widgets/iron-bleed.js) */
-    const onMark = uiIron(doc) ? (m) => { const hud = ironHud(doc); if (hud) { if (m) hud.showBleed(doc, stage, m, m.n); else hud.hideBleed(doc); } } : undefined;
-    runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice, held: opts.standing && opts.standing.view, personOf, onScene, onMark, onFirst: drawn });
+    const onMark = uiIron(doc) ? (m) => { const hud = ironHud(doc); if (hud) { if (m) hud.showMark(doc, stage, m); else hud.hideMark(doc); } } : undefined;
+    /* the ground this hero would enter (../world/next-ground.js): a new player's first, else the one picked in Hunts */
+    const next = () => ([character, ...(typeof opts.peers === 'function' ? opts.peers() : [])].some((c) => firstPartyOf(c)) ? FIRST_HUNT : pickedHuntOf(character));
+    runtime = await bootWorld(pane, { view, next, character, emit, town, peers: opts.peers, chrome, onChoice, held: opts.standing && opts.standing.view, personOf, onScene, onMark, onFirst: drawn });
     runtime.sync();
   } catch (e) {
     console.error('[world] the world failed to load', e);

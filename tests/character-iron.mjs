@@ -26,6 +26,9 @@
 //   CI-9  WHERE A NUMBER COMES FROM (a player, 2026-12-24: "base + items"): on the engine's own sheet (hr-accrue characterSheetOf) the parts add up to
 //         the server's total for every way to fight; the rows and cards name them and the next unlock, read off the skill's own level; a total the
 //         parts do not add up to stands alone
+//   CI-11 the pointer on a weapon glow's line draws that glow on the hero in the niche, bought or not; leaving takes it off; nothing is sent
+//   CI-12 WHICH SIGNATURE WORKS (a player with five on, 2026-12-29: three read as active, and the one that worked was cut off the list): every Trait and
+//         Signature worn is listed; the ones the server says do not work stand last, named and Inactive, with no effect as if it worked
 //   CI-10 THE DAMAGE TAB (owner 2026-12-25: "min/max hits", and "these %'s should add up": every source's row multiplies to the total): the basic attack reads the server's Damage at Balanced and 10% more, with its row, on
 //         Offensive; every line is least to most; more of the skill never hits for less; the bar's ability cards name health in town too
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -41,6 +44,7 @@ import { ITEMS } from '../src/data/items.js';
 import { vitalsOf } from '../src/core/vitals.js';
 import { nextSkillUnlock, skillParts, statParts } from '../src/shell/stat-parts.js';
 import { characterSheetOf } from '../supabase/functions/hr-accrue/character-sheet.js';
+import { PALETTE_RGB } from '../src/data/world/palette.js';
 import { isMet } from '../src/shell/monster-facts.js';
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { autoBuild, talentsAt } from './_talents.mjs';
@@ -74,7 +78,7 @@ const hero = (town, o = {}) => (e) => {
   for (const [k, l] of [['melee', 66], ['defense', 61], ['magic', 12], ['ranged', 9]]) e.skills[k] = { xp: Math.floor(skillXpForLevel(k, l) + (skillXpForLevel(k, l + 1) - skillXpForLevel(k, l)) * 0.4), level: l };
   e.equipment = { weapon: 'mithril_sword', shield: 'mithril_faced_shield', body: 'mithril_platebody', helmet: 'mithril_helm', boots: 'mithril_boots', gloves: 'mithril_gauntlets', pants: 'mithril_platelegs', ring1: 'copper_ring' };
   const piece = (n, base, slot, rarity, traits) => ({ id: '00000000-0000-4000-8000-00000000000' + n, base, slot, rarity, traits, il: 60, worn: { slot: 0, equip_slot: slot }, sell: 100 });
-  e.pieces = { pieces: [piece(1, 'mithril_sword', 'weapon', 'very_rare', [{ id: 'worrier', rank: 2 }]), piece(2, 'mithril_platebody', 'body', 'rare', [{ id: 'clear_head', rank: 1 }]),
+  e.pieces = { pieces: [piece(1, 'mithril_sword', 'weapon', 'very_rare', [{ id: 'worrier', rank: 2 }]), piece(2, 'mithril_platebody', 'body', 'rare', [{ id: 'slack_water', rank: 1 }]),
     piece(3, 'copper_ring', 'ring1', 'rare', [{ id: 'keepers_carry', rank: 3 }])], sell_left: 10 };
   e.character_sheet = { level: 64, max_hp: 4310, bestiary: { slain: 41, total: 107 }, fresh: true, combat: { role: 'melee_dps', weapon_type: 'sword', move_speed: 3200, damage: { min: 18, max: 28 }, damage_halls: { min: 1, max: 214 }, accuracy_pct: 86.4,
     crit_pct: 7.5, defence: 402, regen_pct: 100, dodge_pct: 12, absorb_pct: 31, ward: 9, steady_pct: 4, physical_pct: 7.1, elemental_pct: 4.4, xp: { perks: 0.06, buffs: 0.05, combat: 0.1 } } };
@@ -82,7 +86,7 @@ const hero = (town, o = {}) => (e) => {
   e.live_events = [{ id: 'hearthrise', type: 'xp_bonus', dial: 'xpPm', pm: 1250, scope: ['world'], starts: '2020-01-01T00:00:00Z', ends: iso(Date.now() + 38 * HOUR), live: true, sized: 'fire', lit: true }];
   e.hunt_bests = { min_ms: 600000, grounds: { pyre_field: { solo: null, party: { xp_h: 184200, balance_h: 21400 } }, muster_barrows: { solo: { xp_h: 90100, balance_h: 9100 }, party: { xp_h: 151800, balance_h: 24900 } } } };
   e.outfit = { worn: 'knight', base: { head: 3, body: 6, legs: 13, feet: 0 }, owned: ['knight', 'berserker', 'ranger', 'sorcerer', 'druid'] };
-  e.weapon_glow = { owned: [], shown: null, count: 2, level: 64, available: true, why: null, next: { tier: 'ember', hours_pm: 150000, price: 1970850 } };
+  e.weapon_glow = { owned: [], shown: null, count: 2, level: 64, available: true, why: null, next: { tier: 'ember', hours_pm: 20000, price: 262780 } };
   e.titles = { worn: 'ratcatcher', rows: [['ratcatcher', 'the Ratcatcher', 0, 2500, 2500, true], ['wolfer', 'the Wolfslayer', 3000, 5000, 5000], ['gamekeeper', 'the Warden', 10000, 2500, 912], ['potbreaker', 'the Potbreaker', 40000, 10000, 7312],
     ['slayer_gray_wolf', 'the Gray Wolf Slayer', 0, 10000, 10000, true]]
     .map(([id, words, price, kills, have, held]) => ({ id, words, price, kills, have, held: !!held, worn: id === 'ratcatcher' })) };
@@ -93,6 +97,17 @@ const hero = (town, o = {}) => (e) => {
     ...[899, 898].map((id) => ({ id, at: iso(Date.now() - 4 * DAY), hunt: 'the_burning_tower', monster: 'wolf', xp: 0 }))];
   e.stamina = { ms: 9 * HOUR, at: iso(Date.now()), max_ms: 12 * HOUR, hunting: false };
   Object.assign(e, o);
+};
+/* the player's own set of 2026-12-29: five Signatures, the boots' put on first, and three Rares with four Traits */
+const FIVE = (e) => {
+  hero(true)(e);
+  const on = [['weapon', 'mithril_sword', 'barrow_knights_blade'], ['shield', 'coppercap_shield', 'bannermans_pavise'], ['boots', 'steel_boots', 'slake_waders'], ['gloves', 'mithril_gauntlets', 'pikemans_gauntlets'], ['ring2', 'seam_jasper_band', 'drowned_signet']];
+  const rares = [['necklace', 'warlords_torc', 'rare', [['ash_collar', 2]]], ['belt', 'steel_belt', 'very_rare', [['numbed', 1], ['splitting_wedge', 2]]], ['cape', 'warband_bulwark', 'rare', [['captains_due', 1]]]];
+  const row = (n, slot, base, rarity, more, worn) => ({ id: '00000000-0000-4000-8000-0000000000' + (10 + n), base, slot, rarity, traits: [], il: 60, sell: 100, ...more, worn: { slot: 0, equip_slot: slot, ...worn } });
+  for (const [slot, base] of [...on, ...rares]) e.equipment[slot] = base;
+  delete e.equipment.ring1;
+  e.pieces = { sell_left: 10, pieces: on.map(([slot, base, signature], i) => row(i, slot, base, 'signature', { signature }, { active: slot === 'boots' }))
+    .concat(rares.map(([slot, base, rarity, tr], i) => row(i + 5, slot, base, rarity, { traits: tr.map(([id, rank]) => ({ id, rank })) }))) };
 };
 /** A new hero alone, before the first Trait, title or faction. */
 const young = (e) => {
@@ -185,12 +200,33 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('CI-1 console errors at ' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }));
+    if (runs('CI-12')) await Promise.all([[1366, 768], [1920, 1080]].map(async ([width, height]) => {
+      const { ctx, page, errors, up } = await start({ viewport: { width, height }, mutateEnv: FIVE, shippedFonts: true });
+      if (!up || !(await opened(page))) fails.push('CI-12 CONTROL: the window did not open at ' + width);
+      else {
+        await shot(page, 'character-iron-' + width + '-five-signatures');
+        const rows = await page.$$eval(W + '.ic-trait', (l) => l.map((e) => ({ off: e.classList.contains('is-off'), says: [...e.querySelectorAll('b, .ic-trait-does')].filter((x) => !x.parentElement.closest('.ic-trait-does')).map((x) => x.textContent.trim()).join(' ') })));
+        const off = rows.filter((r) => r.off), on = rows.filter((r) => !r.off), say = (w) => fails.push('CI-12 at ' + width + ' ' + w + ': ' + JSON.stringify(rows));
+        if (rows.length !== 9) say('nine effects are worn');
+        if (on.length !== 5 || !on.some((r) => /^Slake Waders Each kill heals you for 4%/i.test(r.says))) say('the Signature that works is not among what works');
+        if (rows.slice(0, 5).some((r) => r.off) || off.map((r) => r.says).sort().join() !== ["Bannerman's Pavise", "Barrow Knight's Blade", 'Drowned Signet', "Pikeman's Gauntlets"].map((n) => n + ' Inactive Signature Effect').join()) say('four Signatures do not work');
+        await page.hover(W + '.ic-trait.is-off');
+        await page.waitForTimeout(350);
+        const card = await page.$$eval('.hw-tip', (l) => l.filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ')).join(' '));
+        await shot(page, 'character-iron-' + width + '-five-signatures-card');
+        if (!/Signature Effect Inactive/i.test(card) || !/first equipped/i.test(card)) fails.push('CI-12 the card of one that does not work reads ' + card);
+        const look = await page.evaluate(LOOK, W);
+        if (!look || !look.kept || look.over || look.wide > 1) fails.push('CI-12 the long list breaks the window at ' + width + ': ' + JSON.stringify(look));
+      }
+      if (errors.length) fails.push('CI-12 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }));
     if (runs('CI-2')) {
       const { ctx, page, up } = await start({ mutateEnv: hero(true) });
       if (!up || !(await opened(page))) fails.push('CI-2 CONTROL: the window did not open');
       else {
         /* (Damage: the Damage tab's Basic Attack, not the server row's 18–28, which leaves Talents and Traits out: tests/hit-numbers.mjs HN-VIEW) */
-        const want = { Health: '4,310', Mana: '1,240', Stamina: '9h', 'Item Level': '56', Role: 'Melee', Damage: '20–30', 'Hit Chance': '86.4%', 'Critical Chance': '17.5%', 'Defense Rating': '402', 'Physical Protection': '7.1%', 'Elemental Protection': '4.4%', 'Level XP Bonus': '+25%', 'Skill XP Bonus': '+11%', 'Highest XP/h': '184,200', 'Highest Profit/h': '24,900 gp', Bestiary: '41 / 107' };
+        const want = { Health: '4,310', Mana: '1,240', Stamina: '9h', 'Item Level': '57', Role: 'Melee', Damage: '20–30', 'Hit Chance': '86.4%', 'Critical Chance': '12.5%', 'Defense Rating': '402', 'Physical Protection': '7.1%', 'Elemental Protection': '4.4%', 'Level XP Bonus': '+25%', 'Skill XP Bonus': '+11%', 'Highest XP/h': '184,200', 'Highest Profit/h': '24,900 gp', Bestiary: '41 / 107' };
         await wait(page, (q) => [...document.querySelectorAll(q + '.ic-over .ik-row')].some((r) => /Bestiary\s*\d/.test(r.textContent)), W);   // blank until the log's answer is in, or the lack of one
         const got = await page.evaluate(FACTS, W), bad = Object.keys(want).filter((k) => got[k] !== want[k]);
         /* no log of kills on this server: the sheet's own pair. With one, the Book's count (town review T71: 4/104 here, 3/99 there) */
@@ -203,7 +239,7 @@ async function checks(overrides, shots, opts) {
         const says = { melee: await worth('melee'), defense: await worth('defense'), magic: await worth('magic') };
         if (!/^\s*Melee 66 .*Healing \+13\.4%/i.test(says.melee) || !/Taken \+2\.1%/.test(says.defense) || !/Magic/i.test(says.magic) || /Healing/.test(says.magic)) fails.push('CI-2 the skill cards read ' + JSON.stringify(says));
         const traits = await page.$$eval(W + '.ic-trait', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
-        if (traits.length !== 3 || !/5% more damage to Bleeding enemies/.test(traits.join())) fails.push('CI-2 the worn Traits read ' + JSON.stringify(traits));
+        if (traits.length !== 3 || !/5% more damage to Bleeding enemies/.test(traits.join()) || !/while the party's [\w ]*health is above 95%/.test(traits.join()) || /&|#\d/.test(traits.join())) fails.push('CI-2 the worn Traits read ' + JSON.stringify(traits));
         await tab(page, 'stats');
         const said = await page.$eval(W + '.ic-stats', (e) => e.innerText);
         const life = await page.evaluate(FACTS, W), own = { Hunts: '412', 'Total Hunting Time': '1284h', 'Rare Drops': '9', Deaths: '7' };
@@ -254,7 +290,7 @@ async function checks(overrides, shots, opts) {
         if (skills !== 'Melee 40 +2,Ranged 1,Magic 1,Defense 50 +1') fails.push('CI-9 the combat skills read ' + skills);
         for (const [what, at, says] of [['Melee', '.ic-skill:has([data-skill="melee"])', /^\s*Melee 42 Combat Skill Trained 40 Toll-Keeper's Sword \+2 XP to Melee 41 [\d,]+ Train to 45 to Use Carved Runes Damage and Healing \+2\.7%\s*$/i],
           ['Health', '.ik-row:has-text("Health")', /Level 51 650 Heavy Armor \(6\/6\) \+182/], ['Damage', '.ik-row:has-text("Damage")', /Without Equipment or Food 10–15/], ['Hit Chance', '.ik-row:has-text("Hit Chance")', /Without Equipment 79\.6% Equipment \+6\.6% Maximum 97%/],
-          ['Critical Chance', '.ik-row:has-text("Critical Chance")', /Equipment 0% Set Bonus \(5 Pieces\) \+4% Talents \+10% Maximum 60%/], ['Defense Rating', '.ik-row:has-text("Defense Rating")', /Defense Skill 50 Mithril[^+]* \+11 Mossback Defense Cloak \+1/]]) {
+          ['Critical Chance', '.ik-row:has-text("Critical Chance")', /Equipment 0% Set Bonus \(5 Pieces\) \+4% Talents \+5% Maximum 60%/], ['Defense Rating', '.ik-row:has-text("Defense Rating")', /Defense Skill 50 Mithril[^+]* \+11 Mossback Defense Cloak \+1/]]) {
           await page.hover(W + at);
           await page.waitForTimeout(350);
           const card = await page.$$eval('.hw-tip', (l) => l.filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ')).join(' '));
@@ -270,6 +306,20 @@ async function checks(overrides, shots, opts) {
       if (!b.up || !(await opened(b.page))) fails.push('CI-9 CONTROL: the second window did not open');
       else { const r = await b.page.evaluate(FACTS, W); if (r.Health !== '837' || r['Defense Rating'] !== '67') fails.push('CI-9 parts that do not add up are shown: ' + JSON.stringify([r.Health, r['Defense Rating']])); }
       await b.ctx.close();
+      /* on a small laptop each name is whole beside its parts ("Hit C...", "Chance de Acerto" on three lines: the 50-party audit, 2026-12-26) */
+      for (const [lang, width, height] of [['en', 1366, 641], ['pt-BR', 1366, 641], ['pl-PL', 1366, 641], ['en', 1920, 911], ['pt-BR', 1920, 911], ['pl-PL', 2560, 1240]]) {
+        const k = await start({ viewport: { width, height }, mutateEnv: priced(...FIGHTERS.tank), shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } });
+        if (!k.up || !(await opened(k.page))) fails.push('CI-9 CONTROL: the window did not open in ' + lang);
+        else {
+          await shot(k.page, 'character-iron-parts-' + height + '-' + lang);
+          const r = await k.page.evaluate((w) => { const l = [...document.querySelectorAll(w + '.ic-over .ik-row')], pane = document.querySelector(w + '.ic-pane');
+            return { rows: l.filter((e) => e.querySelector('.ic-from')).length, scrolls: pane.scrollHeight - pane.clientHeight, cut: l.filter((e) => { const s = e.firstElementChild, b = e.lastElementChild.getBoundingClientRect(); return s.scrollWidth > s.clientWidth + 1 || (e.querySelector('.ic-from') && s.offsetHeight > 1.6 * parseFloat(getComputedStyle(s).fontSize)) || b.right > e.getBoundingClientRect().right + 1; }).map((e) => e.textContent) }; }, W);
+          if (r.rows < 3) fails.push('CI-9 CONTROL: ' + r.rows + ' rows show their parts in ' + lang);
+          if (r.cut.length) fails.push('CI-9 a name is cut beside its number at ' + width + 'x' + height + ' in ' + lang + ': ' + r.cut.join(' | '));
+          if (process.env.CI_SAY) console.log(lang, JSON.stringify(r));
+        }
+        await k.ctx.close();
+      }
     }
     if (runs('CI-3')) {
       const { ctx, page, errors, up } = await start({ mutateEnv: hero(true) });
@@ -310,6 +360,9 @@ async function checks(overrides, shots, opts) {
         const slayer = await page.evaluate((w) => { const b = document.querySelector(w + '[data-title="slayer_gray_wolf"]'), p = b && b.closest('.ic-title-row'); return p ? p.innerText.replace(/\s+/g, ' ') : ''; }, W);
         if (!/^Gray Wolf Slayer .*Owned Equip$/i.test(slayer.trim())) fails.push('CI-4 a held Slayer title reads ' + JSON.stringify(slayer));
         /* the server sends it last; what the hero holds stands first */
+        /* 128: a price says it is one */
+        const price = await page.evaluate((w) => { const b = document.querySelector(w + '[data-title="wolfer"]'), p = b && b.closest('.ic-title-row').querySelector(':scope > b'); return p ? p.textContent : ''; }, W);
+        if (price !== 'Cost 3,000 gp') fails.push('CI-4 beside Claim stands ' + JSON.stringify(price));
         const order = await page.$$eval(W + '.ic-title-row [data-title]', (all) => all.map((b) => b.getAttribute('data-title')).slice(0, 2).join());
         if (order !== 'ratcatcher,slayer_gray_wolf') fails.push('CI-4 the titles held stand ' + order);
         await page.click(W + '[data-title="slayer_gray_wolf"]');
@@ -380,6 +433,34 @@ async function checks(overrides, shots, opts) {
         }
       }
       if (errors.length) fails.push('CI-6 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+    if (runs('CI-11')) {
+      const { ctx, page, errors, s, up } = await start({ mutateEnv: hero(true), shippedFonts: true });
+      if (!up || !(await opened(page))) fails.push('CI-11 CONTROL: the window did not open');
+      else {
+        await tab(page, 'outfit');
+        /* how many pixels of the hero in the niche are one of the tier's own two colors */
+        const lit = (tier) => page.evaluate(([w, rgb]) => {
+          const c = document.querySelector(w + 'canvas.ic-preview'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+          let n = 0;
+          for (let i = 0; i < d.length; i += 4) if (d[i + 3] && rgb.some((x) => Math.abs(d[i] - (x >> 16)) + Math.abs(d[i + 1] - ((x >> 8) & 255)) + Math.abs(d[i + 2] - (x & 255)) < 12)) n++;
+          return n;
+        }, [W, PALETTE_RGB.weaponGlow[tier]]);
+        const settles = async (tier, want) => { for (let i = 0; i < 40; i++) { if (want(await lit(tier))) return true; await page.waitForTimeout(100); } return false; };
+        const line = (tier) => page.locator(W + '.gw-tier[data-tier="' + tier + '"]');
+        await line('ember').waitFor({ state: 'attached' });
+        const bare = { ember: await lit('ember'), steel: await lit('steel') };
+        for (const tier of ['ember', 'steel']) {
+          await line(tier).hover();
+          if (!(await settles(tier, (n) => n > bare[tier] + 20))) fails.push('CI-11 the pointer on the ' + tier + ' line draws no glow on the hero: ' + bare[tier] + ' px before, ' + (await lit(tier)) + ' after');
+          await shot(page, 'character-iron-glow-' + tier);
+        }
+        await page.mouse.move(2, 2);
+        if (!(await settles('steel', (n) => n === bare.steel)) || (await lit('ember')) !== bare.ember) fails.push('CI-11 the glow stays on the hero after the pointer leaves');
+        if (sent(s, 'hr_weapon_glow_buy').length + sent(s, 'hr_weapon_glow_pick').length) fails.push('CI-11 looking at a glow asks the server');
+      }
+      if (errors.length) fails.push('CI-11 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
     if (runs('CI-10')) for (const [style, pm] of [['balanced', 1000], ['offensive', 1100]]) {
@@ -526,11 +607,16 @@ async function checks(overrides, shots, opts) {
 
 const DIR = 'src/shell/windows/character/';
 const MUTANTS = [
+  ['CI-12 the list stops at five', DIR + 'iron-overview.js', "+ list.map((x, i) => {", "+ list.slice(0, 5).map((x, i) => {"],
+  ['CI-12 every Signature reads as at work', DIR + 'iron-facts.js', 'piece.worn.active === false });', 'false });'],
+  ['CI-12 the server\'s word is dropped', 'src/session/piece-sections.js', "typeof r.worn.active === 'boolean'", 'false'],
+  ['CI-9 a name gives way to its parts', 'src/styles/iron-character.css', '.ik-row:has(> b > .ic-from)) { flex-wrap: wrap; row-gap: 0; }', '.ik-row:has(> b > .ic-from)) { }'],
+  ['CI-2 an apostrophe in a Trait shows its code (the 50-party audit, 2026-12-26)', 'src/shell/status-words.js', "line.split(/(\\d+(?:[.,]\\d+)*%?)/).map((part, i) => (i % 2 ? '<b>' + part + '</b>' : esc(part))).join('')", "esc(line).replace(/\\d[\\d.,]*%?/g, (n) => '<b>' + n + '</b>')"],
   ['CI-1 a small screen keeps the full form', DIR + 'iron.js', "const short = (needs[key] || 0) > root.offsetHeight + 1 &&", 'const short = false &&'],
   ['CI-1 a long title is cut', 'src/styles/iron-character.css', '.ic-title { text-wrap: balance; }', '.ic-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }'],
   ['CI-1 a tab with no room pushes the foot out', 'src/styles/iron-character.css', '.ic-pane { flex: 1; min-height: 0; overflow: hidden auto;', '.ic-pane { flex: none; overflow: visible;'],
   ['CI-1 the window follows each tab\'s own height', 'src/styles/iron-character.css', 'flex: 0 1 auto; height: calc(262 * var(--m-ap)); }', 'flex: 0 1 auto; }'],
-  ['CI-1 XP loses its label at a high Level', 'src/styles/iron-character.css', '.ic-under > .ik-row { flex-wrap: wrap; ', '.ic-under > .ik-row { '],
+  ['CI-1 XP loses its label at a high Level', 'src/styles/iron-character.css', ':is(.ic-over .ik-row, .ik-row:has(> b > .ic-from)) {', '.ik-row:has(> b > .ic-from) {'],
   ['CI-1 a tab paints another tab\'s columns', DIR + 'iron.js', "else patch(pane, ctx, sc, book);", 'else patch(root, ctx, sc, book);'],
   ['CI-2 a knock-out in the Tower counts as a death', DIR + 'iron-facts.js', ' - runFallsOf(cs)', ''],
   ['CI-2 the event is added to Skill XP', DIR + 'iron-facts.js', "kind: 'level', name: w.name", "kind: 'skill', name: w.name"],
@@ -549,6 +635,7 @@ const MUTANTS = [
   ['CI-3 the cards never open', DIR + 'iron.js', "if (POINTS.includes(ev.type)) { onPointer(ctx, root, ev); return false; }", "if (POINTS.includes(ev.type)) return false;"],
   ['CI-3 the keyboard opens no card', DIR + 'iron.js', "['mouseover', 'mouseout', 'focusin', 'focusout']", "['mouseover', 'mouseout']"],
   ['CI-3 a face shows no hero', DIR + 'iron.js', "ctx.goTo(slot, 'character');", ''],
+  ['CI-4 a title\'s price reads as what it pays', DIR + 'iron-titles.js', "'<small>' + esc(t('character.cost')) + '</small> ' + ", ''],
   ['CI-4 the titles held stand where the server sent them', DIR + 'iron-titles.js', '.slice().sort((a, b) => Number(b.held) - Number(a.held))', ''],
   ['CI-4 a Slayer title is put on in small letters', DIR + 'titles.js', "r.words.replace(/^the /, '')", 'r.words'],
   ['CI-4 Change Faction sends at once', DIR + 'iron-faction.js', "act: 'fx-swap', off", "act: 'fx-confirm', off"],
@@ -565,6 +652,7 @@ const MUTANTS = [
   ['CI-7 the open card outlives the press', DIR + 'iron-outfit.js', "if (ev.type === 'click' && action === 'mount-do') hideTip(ctx.doc);", ''],
   ['CI-7 Unequip does nothing', DIR + 'iron-outfit.js', "if (ev.type === 'click' && actMount(ctx, action, el, repaint, sc)) return true;", "if (ev.type === 'click' && el.dataset.mount && actMount(ctx, action, el, repaint, sc)) return true;"],
   ['CI-7 the equipped mount is not marked', DIR + 'iron-outfit.js', "cls(b, 'is-sel', l.on);", ''],
+  ['CI-11 a glow is only seen after the Buy', 'src/shell/windows/character/glow-body.js', 'sc.over !== undefined ? sc.over : w.shown', 'w.shown'],
   ['CI-6 the Faction tab shows with no faction', DIR + 'iron.js', "prop(b, 'hidden', id === 'faction' && !side);", ''],
 ];
 

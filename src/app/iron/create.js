@@ -15,7 +15,6 @@ import { ITEMS } from '../../data/items.js';
 import { ACCOUNT_KIT, HERO_KIT, STARTER_SETS, START_BODY } from '../../data/start-kit.js';
 import { START_GOLD } from '../../data/how-to-play.js';
 import { BASE_REGIONS, DYE_COUNT, OUTFIT_ROWS, lookColors, startColors, swatchColors } from '../../data/outfits.js';
-import { RECRUITS } from '../../data/recruits.js';
 import { escapeHtml as esc, roveStep } from '../../utils/dom.js';
 import { whole, gold, secondsWords } from '../../render/format.js';
 import { IK } from '../../render/iron-kit.js';
@@ -29,30 +28,30 @@ import { focusOffTouch } from '../sign-in.js';
 import { colorOf } from './dyes.js';
 import { node, link, messageHtml, standAt } from './parts.js';
 
-/* the five who stand at the fire, where, and the weapons each one is: the shield bearer, and the mage hold either of two, the melee fighter one of three (ROLE: a set
+/* the five who stand at the fire, where, and the weapons each one is: the shield bearer, and the mage hold either of two, the melee fighter one of four (ROLE: a set
    whose role is not its figure's) */
 const ROLE = Object.freeze({ javelin: 'offtank' });
 const FIGHTERS = Object.freeze([
-  { sets: ['tank', 'javelin'], at: [716, 646], role: 'tank' }, { sets: ['club', 'dual_axes', 'scythe'], at: [740, 708], role: 'melee' }, { sets: ['ranger'], at: [800, 713], role: 'ranger' },
+  { sets: ['tank', 'javelin'], at: [716, 646], role: 'tank' }, { sets: ['club', 'dual_axes', 'scythe', 'spirit_blades'], at: [740, 708], role: 'melee' }, { sets: ['ranger'], at: [800, 713], role: 'ranger' },
   { sets: ['mage', 'grimoire'], at: [860, 708], role: 'mage' }, { sets: ['healer'], at: [884, 646], role: 'healer' }]);
-const SETS = Object.freeze(['tank', 'javelin', 'club', 'dual_axes', 'scythe', 'ranger', 'mage', 'grimoire', 'healer']);
+const SETS = Object.freeze(['tank', 'javelin', 'club', 'dual_axes', 'scythe', 'spirit_blades', 'ranger', 'mage', 'grimoire', 'healer']);
 const BEST = 'club';
 /* what a set's weapon casts (src/data/abilities.js), and the line under its name: what it costs or spares a new hero */
-const CASTS = Object.freeze({ tank: 'shield', javelin: 'javelin', club: 'club', dual_axes: 'dual_axe', scythe: 'scythe', ranger: 'ranged', mage: 'destruction', grimoire: 'grimoire', healer: 'restoration' });
-const WHY = Object.freeze({ tank: 'tank', javelin: 'javelin', club: 'club', dual_axes: 'dual_axes', scythe: 'scythe', ranger: 'ranger', mage: 'spells', grimoire: 'spells', healer: 'spells' });
+const CASTS = Object.freeze({ tank: 'shield', javelin: 'javelin', club: 'club', dual_axes: 'dual_axe', scythe: 'scythe', spirit_blades: 'spirit_blades', ranger: 'ranged', mage: 'destruction', grimoire: 'grimoire', healer: 'restoration' });
+const WHY = Object.freeze({ tank: 'tank', javelin: 'javelin', club: 'club', dual_axes: 'dual_axes', scythe: 'scythe', spirit_blades: 'spells', ranger: 'ranger', mage: 'spells', grimoire: 'spells', healer: 'spells' });
 const DOES = (set) => (['mage', 'ranger', 'healer'].includes(set) ? t('entry.does_' + set) : t('early.does_' + set));
 const fighterOf = (set) => FIGHTERS.findIndex((f) => f.sets.includes(set));
 const REACH = Object.freeze({ w: 48, h: 66 });   // the art px round a hero that take a press
 
 /** The abilities a new hero with `set` has at Level 1, the ones only its weapon casts first. Pure. */
 export function firstAbilities(set) {
-  const d = CASTS[set], all = Object.values(ABILITIES).filter((a) => a.active && !a.unlock && a.disciplines.includes(d));
+  const d = CASTS[set], all = Object.values(ABILITIES).filter((a) => a.active && !a.unlock && !a.tree && a.disciplines.includes(d));
   return all.filter((a) => !a.universal).concat(all.filter((a) => a.universal));
 }
 /** What a new hero with `set` wears and holds: item ids. Pure. */
 export const firstGear = (set) => STARTER_SETS[set].concat(set === 'ranger' ? ['bronze_arrows', 'bronze_bolts'] : [], START_BODY[set]);
 /** Everything the account's first hero with `set` is given beside its gear: [item, count], food first; a whetstone only to a weapon it hones, as the server pays it. Pure. */
-export const firstSupplies = (set) => Object.entries(Object.assign({}, HERO_KIT, ACCOUNT_KIT)).filter(([id]) => ITEMS[id].reqSkill !== 'melee' || ['tank', 'club', 'dual_axes', 'scythe'].includes(set));
+export const firstSupplies = (set) => Object.entries(Object.assign({}, HERO_KIT, ACCOUNT_KIT)).filter(([id]) => ITEMS[id].reqSkill !== 'melee' || ['tank', 'club', 'dual_axes', 'scythe', 'spirit_blades'].includes(set));
 
 const itemIcon = (id) => PIXEL_DIR + id + '.png';
 const itemName = (id) => (ITEMS[id] && ITEMS[id].n) || sourceName(id);
@@ -73,9 +72,9 @@ export function createScreen(win, stage, o) {
     + SETS.map((s) => '<button type="button" class="id-weapon" role="radio" data-id-set="' + s + '" aria-label="' + esc(t('entry.weapon_' + s)) + '"><i><img src="' + esc(itemIcon(STARTER_SETS[s][0])) + '" alt="" width="32" height="32"></i><span>' + esc(t('entry.weapon_' + s)) + '</span></button>').join('') + '</div>'
     + '<div class="id-way"></div>'
     + IK.sec(t('entry.colors')) + '<div class="id-colors"></div>'
-    + (o.unnamed ? '' : '<div class="id-supplies">' + IK.sec(t('entry.supplies')) + link(t('entry.view_all'), { 'data-id-kit': '' }) + '</div><dl class="id-kit"><div><dt>' + esc(t('entry.food')) + '</dt><dd>' + whole(HERO_KIT.cooked_shrimp) + ' ' + esc(itemName('cooked_shrimp'))
+    + (o.unnamed ? '' : '<div class="id-supplies">' + IK.sec(t('entry.supplies')) + link(t('entry.view_all'), { 'data-id-kit': '' }) + '</div><dl class="id-kit"><div><dt>' + esc(t('entry.food')) + '</dt><dd>' + esc(itemName('cooked_shrimp')) + ' ×' + whole(HERO_KIT.cooked_shrimp)
       + '</dd></div><div><dt>' + esc(t('entry.weapons')) + '</dt><dd>' + esc(t('entry.all_practice')) + '</dd></div><div><dt>' + esc(t('entry.gold')) + '</dt><dd>' + gold(START_GOLD) + '</dd></div></dl>')
-    + IK.sec(t('entry.party')) + '<p class="id-grow">' + esc(o.unnamed ? t('entry.name_first') : t('entry.party_grow', { level: RECRUITS.atLevel })) + '</p>'
+    + IK.sec(t('entry.party')) + '<p class="id-grow">' + esc(o.unnamed ? t('entry.name_first') : t('entry.party_grow')) + '</p>'
     + '</div><footer class="id-go">' + IK.btn(t('entry.back'), { attrs: { 'data-id-back': '' } }) + '<span class="id-need"></span>' + IK.btn(t('entry.enter'), { primary: true, cls: 'id-main', attrs: { 'data-id-enter': '' } }) + '</footer></div>');
   const q = (s) => /** @type {HTMLElement} */ (body.querySelector(s));
   const input = /** @type {HTMLInputElement} */ (q('input')), msg = q('.auth-message'), enter = /** @type {HTMLButtonElement} */ (q('[data-id-enter]'));
@@ -106,6 +105,7 @@ export function createScreen(win, stage, o) {
   /* the colors this weapon's outfit wears, each part by its name */
   function paintColors() {
     const id = outfitFor(set), row = OUTFIT_ROWS[id], colors = swatchColors(id, startColors(id, picks));
+    q('.id-colors').previousElementSibling.toggleAttribute('hidden', !row.regions.length);   // a look with one coloring had the heading over nothing (2026-12-30)
     q('.id-colors').innerHTML = row.regions.map((g) => {
       const part = row.parts[g];
       let h = '<span>' + esc(part) + '</span><div role="radiogroup" aria-label="' + esc(t('entry.color_of', { part })) + '">';
@@ -213,7 +213,7 @@ export function createScreen(win, stage, o) {
     all[to].focus();
   });
   input.addEventListener('input', () => { name = input.value; says(''); ready(); pose(); });
-  /* a short window stands the nine weapons in one row without names (iron-door.css): the card says which is which */
+  /* a short window stands the ten weapons in one row without names (iron-door.css): the card says which is which */
   for (const b of body.querySelectorAll('[data-id-set]')) { const s = b.getAttribute('data-id-set'); stage.tip(b, () => IK.tip({ icon: itemIcon(STARTER_SETS[s][0]), name: t('early.way_' + s), sub: t('early.rc_' + (ROLE[s] || FIGHTERS[fighterOf(s)].role)) }, '<p class="id-says">' + esc(DOES(s)) + '</p>'), q('.id-weapons')); }
   paintWay();
   paintColors();

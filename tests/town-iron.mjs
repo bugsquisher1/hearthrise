@@ -14,6 +14,11 @@
 //         four materials stand in view by name at 1366×768, short or ready, with an answer's line under them too
 //   TI-4  Havora: a flame and a round ask with Cancel and the press by name before gold leaves; a donation asks with the amount typed, Cancel sends nothing, the yes sends that amount ONCE,
 //         and an amount over the purse or the day's limit can't be sent
+//   TI-10 the Tavern's owner stands over its counter with a name and one line; a press on her says the next, every line before one comes back, and sends nothing; no other tab shows her
+//   TI-12 seeds only another hero in town holds: the bare field and the seed's row say whose, and Move to Storage is that hero's one deposit (reviews 2026-12-28)
+//   TI-13 a material short in the House that another hero in town has enough of: Held by that hero, and Move to Storage is that hero's one deposit, after which the build opens
+//   TI-11 a townsperson the art build put on the set's second page is cut from that page in the town windows (2026-12-26: the set outgrew one sheet, and
+//         the Tavern's owner was about to be cut from the wrong one)
 //   TI-5  what the server doesn't send (who offered, who bought a round) is left out, never made up
 //   TI-7  the House's trophies: one framed for each creature a single hero has brought to Nemesis, on the wall and in its own room, never two heroes' kills added together; a trophy
 //         opens that creature's page in the Bestiary; with none, or with no answer from the server, there is no room for them
@@ -25,8 +30,10 @@
 // ci-step: in-page-70 | Farm, House and Havora under the new interface - drawn and in view, gold asks first, one purchase a press
 // ci-run: node tests/town-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/town-iron.mjs --mutate
-// mutant-anchors: src/styles/iron.css src/shell/windows/farm-iron.js src/shell/windows/house-iron.js src/shell/windows/town-iron/trophies.js src/shell/windows/hunt-log.js src/shell/windows/havora-iron.js src/shell/windows/havora/index.js src/shell/windows/house.js src/styles/iron-town.css
+// mutant-anchors: src/shell/held-by.js src/styles/iron.css src/shell/windows/farm-iron.js src/shell/windows/house-iron.js src/shell/windows/town-iron/trophies.js src/shell/windows/town-iron/strip.js src/shell/windows/hunt-log.js src/shell/windows/havora-iron.js src/shell/windows/havora/index.js src/shell/windows/house.js src/shell/windows/item-tip.js src/styles/iron-town.css
 // ════════════════════════════════════════════════════════════════════════
+import { FOLK } from '../src/data/world/town/folk.js';
+import { t as playerText } from '../src/render/player-text.js';
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
 import { PROPERTY_TIERS, ROOM_RUNGS, STORAGE_CHESTS } from '../src/data/homestead-tiers.js';
@@ -264,6 +271,15 @@ async function heldRoomRule(open, shot, fails) {
         if (rows < 2 && !acts) fails.push('TI-9 ' + kind + ', ' + k + ' says only ' + JSON.stringify(says));
         if (k === 'deed' && !has && /Cellar/.test(says)) fails.push('TI-9 ' + kind + ' is sold a Cellar: ' + says);
       }
+      /* a room's card lies over none of the rooms beside it (week audit, 2026-12-27) */
+      await page.setViewportSize({ width: 1120, height: 768 });   // no room for the card beside the window
+      await page.waitForTimeout(300);
+      await page.hover(w('house') + '.ti-door[data-id="works"]');   // the last: a card at its side lay on those before it
+      await page.waitForTimeout(250);
+      const over = await page.evaluate((e) => { const c = document.querySelector('.hw-tip.is-on'), r = c && c.getBoundingClientRect(); return !r ? 'no card' : [...document.querySelectorAll(e + '.ti-door')].filter((d) => { const b = d.getBoundingClientRect(); return b.width && Math.min(b.right, r.right) - Math.max(b.left, r.left) > 1 && Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top) > 1; }).map((d) => d.getAttribute('data-id')).join(); }, w('house'));
+      if (over) fails.push('TI-9 ' + kind + ', the card of a hovered room: ' + over);
+      await page.setViewportSize(SIZES[0]);
+      await page.waitForTimeout(300);
       if (kind === 'a Manor') { await page.click(w('house') + '.ti-door[data-id="garden"]'); await page.mouse.move(5, 300); await page.waitForTimeout(600); await shot(page, 'town-iron-house-manor'); }
     }
     if (errors.length) fails.push('TI-9 console errors (' + kind + '): ' + errors.slice(0, 2).join(' | '));
@@ -337,6 +353,35 @@ async function havoraRules(open, fails, runs) {
   }
 }
 
+async function ownerRule(open, fails) {
+  const { ctx, page, errors, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: account }), got = await town(page, true), at = w('havora') + '.ti-owner';
+  if (!up || !(await show(page, 'havora'))) fails.push('TI-10 CONTROL: Havora did not open');
+  else {
+    if (await page.$(at)) fails.push('TI-10 the owner of the Tavern stands over the Hearth');
+    await page.click(w('havora') + '.ti-flag[data-tab="round"]');
+    await wait(page, (e) => !!document.querySelector(e), at, 5000);
+    const n = got.length, heard = [], lines = FOLK.town_common.find((f) => f.id === 'tavern_keeper').says.map((id) => playerText(id));
+    for (let i = 0; i < lines.length; i++) { heard.push(await page.$eval(at + ' .ti-owner-say', (e) => e.textContent)); await page.click(at); await page.waitForTimeout(150); }
+    const name = await page.$eval(at + ' b', (e) => e.textContent), back = await page.$eval(at + ' .ti-owner-say', (e) => e.textContent);
+    /* TI-11: her art as the window cuts it, against the same frames cut here from the page of the set she is packed on */
+    const off = await page.evaluate(async () => {
+      const src = (f) => performance.getEntriesByType('resource').map((r) => r.name).find((u) => u.includes(f)), { folk } = await import(src('/town-iron/strip.js')), { loadAtlasPages } = await import(src('/world/atlas.js'));
+      const { manifest, images } = await loadAtlasPages({ doc: document, version: new URL(src('/world/atlas.js')).searchParams.get('v') }, 'townsfolk'), wrong = [];
+      for (const [id, row] of Object.entries(manifest.sprites)) {
+        const [w, h] = row.frame, [sx, sy] = row.anims.idle.dirs.s[0], c = document.createElement('canvas'), got = folk(id).image.getContext('2d').getImageData(0, 0, w, h).data;
+        c.width = w; c.height = h; c.getContext('2d').drawImage(images[(row.page || 1) - 1], sx, sy, w, h, 0, 0, w, h);
+        const want = c.getContext('2d').getImageData(0, 0, w, h).data;
+        if (!want.some(Boolean) || want.some((v, i) => v !== got[i])) wrong.push(id);
+      }
+      return images.length < 2 ? ['CONTROL: the townsfolk fit one page'] : wrong;
+    });
+    if (off.length) fails.push('TI-11 drawn from the wrong page of the townsfolk: ' + off.join(', '));
+    if (heard.slice().sort().join('|') !== lines.slice().sort().join('|') || back !== heard[0] || name !== playerText('people.tavern_keeper') || got.length !== n) fails.push('TI-10 the owner ' + name + ' says ' + JSON.stringify(heard.concat(back)) + ' and sent ' + (got.length - n));
+  }
+  if (errors.length) fails.push('TI-10 console errors: ' + errors.slice(0, 2).join(' | '));
+  await ctx.close();
+}
+
 async function switchOff(open, fails) {
   const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: account });
   await town(page, true);
@@ -376,13 +421,78 @@ async function liveFacts(open, fails) {
   await ctx.close();
 }
 
+/* reviews 2026-12-28: 0 seeds and "Nothing to Tend" for one hero, 8 seeds in another's bag */
+async function mateSeedsRule(open, shot, fails) {
+  let moved = false;
+  const { ctx, page, s, up } = await open({ viewport: SIZES[0], before: iron, names: { 0: 'Aldric', 1: 'Berta' }, mutateEnv: (e) => { e.account = Object.assign({}, e.account, { max_concurrent: 4 }); }, each: (e, slot) => {
+    account(e);
+    e.skill_inputs = { from: ['bag', 'storage'] }; e.farm_land.plots = []; e.farm_tend = { harvest: [], plant: [], water: [], empty: [], seeds: [], gold: 0, choices: [] };
+    e.inventory = slot === 1 && !moved ? { turnip_seed: 8 } : {};
+    e.bank = moved ? { turnip_seed: 8 } : {};
+  } });
+  if (!up || !(await show(page, 'farm'))) fails.push('TI-12 CONTROL: the Farm did not open');
+  else {
+    s.answer = { hr_bank_move_many: () => { moved = true; return { ok: true, count: 1 }; } };
+    const pan = () => page.$eval(w('farm') + '.ti-pan', (e) => e.innerText.replace(/\s+/g, ' ')), was = await pan();
+    await shot(page, 'town-iron-farm-mate');
+    if (!/Turnip Seed Held by Berta Move to Storage/i.test(was)) fails.push('TI-12 with 8 seeds in Berta\'s bag the field reads ' + JSON.stringify(was));
+    await page.click(w('farm') + '.ti-bed[data-plot="0"]');
+    await page.waitForTimeout(250);
+    const line = () => page.$eval(w('farm') + '.ti-line[data-crop="turnip"]', (e) => e.innerText.replace(/\s+/g, ' ')), row = await line();
+    if (!/Held by Berta Move to Storage/i.test(row)) fails.push('TI-12 the seed\'s row reads ' + JSON.stringify(row));
+    else {
+      await page.click(w('farm') + '.ti-line[data-crop="turnip"] [data-hs-act="seedfetch"]');
+      await wait(page, (q) => /Seeds Owned: 8/i.test(document.querySelector(q).innerText), w('farm') + '.ti-line[data-crop="turnip"]', 6000);
+      const sent = s.calls.filter((c) => c.name === 'hr_bank_move_many').map((c) => c.body || c.args || c), now = await line();
+      if (sent.length !== 1 || sent[0].p_slot !== 1) fails.push('TI-12 the press sent ' + JSON.stringify(sent) + ', want Berta\'s seeds to Storage, once');
+      if (!/Seeds Owned: 8\s*Plant/i.test(now)) fails.push('TI-12 with the seeds in Storage the row reads ' + JSON.stringify(now));
+    }
+  }
+  await ctx.close();
+}
+/* Pat's report 2026-12-30, the class of it: a build one plank short said "Berta carries 1" and gave no way to use it */
+async function mateGoodsRule(open, shot, fails) {
+  let moved = false;
+  const { ctx, page, s, up } = await open({ viewport: SIZES[0], before: iron, shippedFonts: true, names: { 0: 'Aldric', 1: 'Berta' }, mutateEnv: (e) => { e.account = Object.assign({}, e.account, { max_concurrent: 4 }); }, each: (e, slot) => {
+    poor(e);
+    if (slot === 1) e.inventory = moved ? {} : { oak_plank: 3 };
+    e.bank = Object.assign({}, e.bank, { oak_plank: moved ? 3 : 0 });
+  } });
+  if (!up || !(await show(page, 'house'))) fails.push('TI-13 CONTROL: the House did not open');
+  else {
+    s.answer = { hr_bank_move_many: () => { moved = true; return { ok: true, count: 1 }; } };
+    await page.click(w('house') + '.ti-door[data-id="deed"]');
+    await page.waitForTimeout(250);
+    const was = await foot(page, 'house');
+    await shot(page, 'town-iron-house-mate');
+    /* a new tab opens one hero alone (played 2026-12-30: nothing was offered until the mate had been opened by hand): short, the rest are opened, once; not short, none */
+    const asked = await page.evaluate(async () => {
+      const { holderAmong } = await import('/src/shell/held-by.js'), got = [], ctx = { character: { slot: 0 }, peers: () => [], account: { notOpen: () => [{ slot: 1 }], open: async (n) => { got.push(n); return { ok: false }; } }, refresh() {} };
+      holderAmong(ctx, ctx.character, [{ item: 'oak_plank', lack: 0 }], 'house'); const none = got.length;
+      holderAmong(ctx, ctx.character, [{ item: 'oak_plank', lack: 1 }], 'house'); holderAmong(ctx, ctx.character, [{ item: 'oak_plank', lack: 1 }], 'house');
+      return none + '|' + got.join();
+    });
+    if (asked !== '0|1') fails.push('TI-13 the closed heroes asked for read ' + asked + ', want none with nothing short, then hero 1 once');
+    if (!/Held by Berta Oak Plank ×3 Move to Storage/i.test(was)) fails.push('TI-13 with 3 Oak Planks in Berta\'s bag the foot reads ' + JSON.stringify(was));
+    else {
+      await act(page, 'house', 'held-fetch');
+      const ok = await wait(page, (q) => { const b = document.querySelector(q); return !!b && !b.disabled; }, w('house') + '.ti-foot [data-hs-act="house-ask"]', 6000), sent = s.calls.filter((c) => c.name === 'hr_bank_move_many').map((c) => c.body), now = await foot(page, 'house');
+      if (sent.length !== 1 || sent[0].p_slot !== 1 || JSON.stringify(sent[0].p_items) !== '[{"item":"oak_plank","dir":"deposit"}]') fails.push('TI-13 the press sent ' + JSON.stringify(sent) + ', want Berta\'s planks to Storage, once');
+      if (!ok || /Berta/.test(now)) fails.push('TI-13 with the planks in Storage the foot reads ' + JSON.stringify(now));
+    }
+  }
+  await ctx.close();
+}
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     if (runs('TI-1')) await looks(open, shot, fails);
     if (runs('TI-2')) { await farmRules(open, fails); await firstCropRule(open, fails); }
+    if (runs('TI-12')) await mateSeedsRule(open, shot, fails);
+    if (runs('TI-13')) await mateGoodsRule(open, shot, fails);
     if (runs('TI-3')) await houseRules(open, fails);
     if (runs('TI-9')) await heldRoomRule(open, shot, fails);
     if (runs('TI-4', 'TI-5')) await havoraRules(open, fails, runs);
+    if (runs('TI-10') || runs('TI-11')) await ownerRule(open, fails);
     if (runs('TI-6')) await switchOff(open, fails);
     if (runs('TI-8')) await liveFacts(open, fails);
     if (runs('TI-7')) await trophyRules(open, shot, fails);
@@ -425,6 +535,16 @@ async function trophyRules(open, shot, fails) {
   if (walls[1] !== walls[2]) fails.push('TI-7 CONTROL: two bare walls differ');
 }
 const MUTANTS = [
+  ['TI-13 a hero not opened yet is never read', 'src/shell/held-by.js', 'if (short.some((s) => s.lack > 0)) openRest(ctx, win);', ''],
+  ['TI-13 a mate\'s planks are not offered', 'src/shell/windows/house-iron.js', "if (mate) return heldByHtml(mate, sc.pending, 'ti-acts');", ''],
+  ['TI-13 the press does nothing', 'src/shell/windows/house-iron.js', "if (action === 'held-fetch') { fetchHeldBy(ctx, cs, sc, el, repaint); return true; }", ''],
+  ['TI-13 this hero deposits what the mate holds', 'src/shell/held-by.js', "moveStorageMany(ctx.account, from, [item], 'deposit')", "moveStorageMany(ctx.account, cs, [item], 'deposit')"],
+  ['TI-12 a mate\'s seeds are not told', 'src/shell/windows/farm-iron.js', 'const mate = r.why || r.held ?', 'const mate = true ?'],
+  ['TI-12 this hero deposits what the mate holds', 'src/shell/windows/farm-body.js', "moveStorageMany(ctx.account, from, [item], 'deposit')", "moveStorageMany(ctx.account, cs, [item], 'deposit')"],
+  ['TI-12 an idle field says nothing of a mate\'s seeds', 'src/shell/windows/farm-iron.js', 'if (bare) pan +=', 'if (false) pan +='],
+  ['TI-10 a press on the owner says nothing new', 'src/shell/windows/havora-iron.js', "if (action === 'owner') { said = (said + 1) % KEEPER_SAYS.length;", "if (action === 'owner') {"],
+  ['TI-11 a townsperson on page 2 is cut from page 1', 'src/shell/windows/town-iron/strip.js', 'art.images[(row.page || 1) - 1]', 'art.images[0]'],
+  ['TI-10 the owner stands over every tab', 'src/shell/windows/havora-iron.js', "!== tab, tab === 'round');", '!== tab, true);'],
   ['TI-2 a retired crop stands locked for good', 'src/shell/windows/farm-iron.js', "Object.keys(CROPS).filter((id) => !('retired' in CROPS[id]))", 'Object.keys(CROPS)'],
   ['TI-1 the Farm stops above the action bar', 'src/data/shell-windows.js', "id: 'farm', size: 'l', ironWidth: 1240,", "id: 'farm', size: 'm', ironWidth: 1100,"],
   ['TI-1 the counter\'s foot hangs under the window', 'src/styles/iron-town.css', '.ti-foot { flex: none;', '.ti-foot { flex: none; position: relative; top: 90px;'],
@@ -443,6 +563,7 @@ const MUTANTS = [
   ['TI-5 a list of rounds nobody sent', 'src/shell/windows/havora-iron.js', "+ (s && s.rounds ? IK.sec(t('estate.recent_rounds'))", "+ (s && !s.rounds ? IK.sec(t('estate.recent_rounds')) : s && s.rounds ? IK.sec(t('estate.recent_rounds'))"],
   ['TI-9 a held Cellar has a door again', 'src/shell/windows/house-iron.js', "(k === 'cellar' ? !!st.cellar : ", '('],
   ['TI-7 two heroes\' kills are added together', 'src/shell/windows/hunt-log.js', 'if (n > (best.has(id) ? best.get(id).kills : 0)) best.set(id, { slot, by, kills: n });', 'best.set(id, { slot, by, kills: n + (best.has(id) ? best.get(id).kills : 0) });'],
+  ['TI-9 a room\'s card lies on the rooms beside it', 'src/shell/windows/item-tip.js', '(label || inRow) && !touch', 'label && !touch'],
   ['TI-7 a trophy says kills and no hero', 'src/shell/windows/house-iron.js', "[t('estate.hero'), o.by], ", ''],
   ['TI-7 every creature killed is a trophy', 'src/shell/windows/town-iron/trophies.js', 'masteryRank(id, o.kills) >= MASTERY.length', 'masteryRank(id, o.kills) >= 0'],
   ['TI-7 a trophy hangs by a Level no page shows', 'src/shell/windows/town-iron/trophies.js', 'level: shownLevelOf(MONSTERS[id])', 'level: MONSTERS[id].level'],

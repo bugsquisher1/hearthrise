@@ -33,6 +33,7 @@ export const ALLHEROES_TEXT = Object.freeze({
   bag_empty: 'Inventory Empty',
   no_match: 'No Items Found',
   equip_all_n: 'Equip Upgrades ({n})',
+  equip_every_n: 'Equip All ({n})',
   equip_all_short: 'Equip ({n})',
   /* the shelf */
   storage: 'Storage',
@@ -41,7 +42,7 @@ export const ALLHEROES_TEXT = Object.freeze({
   rares_note: 'Any hero can equip these',
   rares_none: 'No Rares',
   storage_none: 'Storage Empty',
-  sealed: Object.freeze({ one: 'Open {count} Seal', other: 'Open {count} Seals' }),
+  sealed: Object.freeze({ one: 'View {count} Seal', other: 'View {count} Seals' }),
   /* the panel on the right */
   hint_head: 'Item Details',
   hint_pick: 'Select an item to compare it across heroes.',
@@ -98,9 +99,9 @@ export const ALLHEROES_TEXT = Object.freeze({
   picked_none: 'Select items on any hero or in Storage.',
   worth: 'Shop Value',
   locked_stay: Object.freeze({ one: '{count} locked item stays.', other: '{count} locked items stay.' }),
+  unsold_stay: Object.freeze({ one: '{count} item has no Shop price.', other: '{count} items have no Shop price.' }),
   lock_all: 'Lock',
   unlock_all: 'Unlock',
-  clear: 'Clear Selection',
   sell_ask: Object.freeze({ one: 'Sell {count} item for {gold}?', other: 'Sell {count} items for {gold}?' }),
   /* while something is dragged */
   drop_move: 'Move to {hero}',

@@ -29,6 +29,7 @@ const ALL_WEAPON = 'its four weapon versions are imported without weapon keys (2
 const GIFT = 'a Christmas gift look, drawn with every weapon and no weapon key (2026-12-25): no glow rings its weapon';
 const NEW_WEAPON = 'imported without a weapon key (2026-12-24): the key is owed, so no glow rings its weapon yet';
 export const NO_WEAPON = Object.freeze({
+  bladecaller: 'empty hands: its blades circle it, drawn by the hunt (src/hunt-view/blade-dance.js)',
   sweeps_coat: 'the keeper carries nothing in hand: a coat, a hood and a key on a chain',
   flamebearer: 'the Flamebearer is drawn unarmed: plate and a tabard',
   emberkeeper: 'the Emberkeeper is drawn unarmed: plate and a hood',

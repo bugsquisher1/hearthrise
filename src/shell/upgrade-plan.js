@@ -19,6 +19,10 @@
 //                    (src/core/vitals.js: armour weight against the Level)
 //   strictly better  no number lower and at least one higher, over the WHOLE worn
 //                    set (so breaking a set bonus or a -1 accuracy penalty counts)
+//   a free Rare      goes on for its Trait and its Item Levels (Tyler 2026-12-27: 44 loose Rares on live beat the worn piece by the engine's own steps and
+//                    were refused for one plain number): more steps than the slot's is enough, what falls is said beside what it adds (`costs`), and a perk,
+//                    a +skill, a bane or a resistance that plays is never given up for it (upgrade-pick.js keepsRest). A Trait another slot already
+//                    wears at its rank counts for nothing (counted)
 //   jewelry perks    a crafted piece's perks (src/data/jewelry.js) are numbers too, as the
 //                    worn set plays them (combat.js jewelPerksOf: each perk once, the largest
 //                    worn): a Follow-through ring beats a plain one, a second Keen ring beside
@@ -92,7 +96,7 @@ import { ARMOUR_WEIGHT } from '../data/core-model.js';
 import { MONSTER_CLASSES } from '../core/bane.js';
 import { pickUpgrades, banePctOf, EPS, DIMS, perksIn, perkOf, resistsIn, resistOf } from '../core/upgrade-pick.js';
 import { itemName } from './widgets/bits.js';
-import { traitWords, pieceName, standingWord } from './piece-words.js';
+import { traitWords, titleOf } from './piece-words.js';
 import { t } from '../render/player-text.js';
 import { MINUS } from '../render/format.js';
 import { baneKindName, isStartKit } from './bag-model.js';
@@ -153,8 +157,9 @@ export function gainsOf(before, after, cost = false) {
     out.push({ label: label[k], text: sign + (k === 'steady' || k === 'might' ? dec(d / 10) + '%' : k === 'crit' ? dec(Math.round(d * 1000) / 10) + '%' : Math.round(d)) + ' ' + label[k] });
   }
   if (cost) return out;
-  /* a perk gained or raised, by the name the piece and the tooltip give it (upgradeWords drops it when the piece's name says it) */
-  for (const p of perksIn(after, before)) if (perkOf(after, p) > perkOf(before, p)) out.push({ label: JEWEL_PERKS[p].name, perk: p, text: t('shop.upgrade_adds_perk', { perk: JEWEL_PERKS[p].name }) });
+  /* a perk gained, or raised by how much (a Level 30 ring over the Level 15 one of its perk), by the name the piece and the tooltip give it (upgradeWords drops it when the piece's name says it) */
+  for (const p of perksIn(after, before)) if (perkOf(after, p) > perkOf(before, p)) out.push({ label: JEWEL_PERKS[p].name, perk: p, text: perkOf(before, p) > 0
+    ? '+' + dec((perkOf(after, p) - perkOf(before, p)) / 10) + '% ' + JEWEL_PERKS[p].name : t('shop.upgrade_adds_perk', { perk: JEWEL_PERKS[p].name }) });
   /* a bane gained: listed after the stats, so the preview's first gain stays the accuracy or damage it adds */
   for (const c of MONSTER_CLASSES) if (after.banes[c] > before.banes[c] + EPS) out.push({ label: 'bane', bane: c, text: t('item.bane_more', { pct: banePctOf(after.banes[c]), kind: baneKindName(c) }) });
   /* a resistance gained where it plays, last for the same reason */
@@ -183,25 +188,38 @@ function pastPractice(o) {
  * @param {{ bag: {id:string, qty:number}[], equipment: object, skills: object|null, level: number|null, prefer?: string|null, chosen?: string|null, pieces?: object|null, free?: any[]|null }} o
  *        `pieces`: the Trait pieces the hero wears (piece-sections.js wornPiecesOf), weighed in steps by the core's pick; `free`: the
  *        account's free Rares this hero may put on (upgrade-line.js freeFor)
- * @returns {{ ops: object, picks: {slot:string, id:string, piece?:string, name?:string, replaces:string|null, gains:{label:string,text:string}[], costs?:{label:string,text:string}[], ends?:number, byHand?:boolean}[],
+ * @returns {{ ops: object, picks: {slot:string, id:string, piece?:string, name?:string, replaces:string|null, gains:{label:string,text:string,perk?:string}[], costs?:{label:string,text:string}[], ends?:number, byHand?:boolean}[],
  *             wear: {slot:string, piece:string}[], choices: {slot:string, ids:string[], keeps?:string}[] }}  `ops` is the ONE `equip` delta (empty: nothing to do);
- *             `costs`: what a move to the chosen weight gives up; `wear`: the free Rares it puts on, each its own hr_piece_wear
+ *             `costs`: what a move to the chosen weight, or a free Rare, gives up; `wear`: the free Rares it puts on, each its own hr_piece_wear
  */
 export function upgradePlan(o) {
+  /* ONE ANSWER WHILE NOTHING MOVED: the Hunt Report asks for four heroes and the Shop's whole shelf, several times over, on every tick, and one plan is up to 20 ms (the
+     report held the page 400 ms as it opened and 105 ms of every 250 while it stood open, 2026-12-27). What it was read from is the key, read whole */
+  const key = JSON.stringify(o), had = PLANS.get(key), plan = had || freshPlan(o);
+  PLANS.delete(key);
+  PLANS.set(key, plan);   // the last asked is the last to go
+  if (PLANS.size > PLANS_KEPT) PLANS.delete(PLANS.keys().next().value);
+  return plan;
+}
+/** @type {Map<string, ReturnType<typeof freshPlan>>} */
+const PLANS = new Map(), PLANS_KEPT = 32;
+function freshPlan(o) {
   const p = pickUpgrades({ ...pastPractice(o), asRare });
   /* a free Rare the pick puts on (its `piece`): named as itself, "Rare Oak Staff", its Traits the gain at its base's numbers */
   const freeOf = (id) => ((o && Array.isArray(o.free) ? o.free : []).find((x) => x && x.id === id) || null);
   const plusGain = (id, pc, slot, was) => { const n = plusOf(id, pc) - (was ? plusOf(was, (o && o.pieces && o.pieces[slot]) || null) : 0); return n > 0 ? [{ label: 'rarity', text: t('item.rarity_bonus_of', { n }) }] : []; };
   const wornRare = (slot) => (o && o.pieces && o.pieces[slot]) || null;
+  /* a free Rare goes on for its Trait though a number falls (core keepsRest), so its line says what falls and the Trait that comes off */
+  const traitCosts = (was, worn, pc) => { const w = worn && was ? traitWords(worn) : was ? traitWords(was) : ''; return w && w !== traitWords(pc) ? [{ label: 'trait', text: MINUS + w }] : []; };
   const pieceGains = (pc) => (traitWords(pc) ? [{ label: 'trait', text: t('shop.upgrade_adds_perk', { perk: traitWords(pc) }) }] : []);
   return {
     ops: p.ops,
     picks: p.picks.map((k) => {
       const pc = k.piece ? freeOf(k.piece) : null, before = asRare(k.before, k.replaces, wornRare(k.slot)), after = pc ? k.after : asRare(k.after, k.id, null);
       return { slot: k.slot, id: k.id, replaces: k.replaces, gains: gainsOf(before, after).concat(pc ? pieceGains(pc) : traitGains(k.id, k.replaces), plusGain(k.id, pc, k.slot, k.replaces)),
-        ...(k.piece ? { piece: k.piece, name: pc ? (standingWord(pc) + ' ' + pieceName(pc)).trim() : itemName(k.id) } : {}),
+        ...(k.piece ? { piece: k.piece, name: pc ? titleOf(pc) : itemName(k.id) } : {}),
         ...(k.byHand ? { byHand: true } : {}),
-        ...(k.moved ? { costs: gainsOf(before, after, true) } : {}), ...(k.ends ? { ends: k.ends } : {}) };
+        ...(k.moved || k.piece ? { costs: gainsOf(before, after, true).concat(k.piece ? traitCosts(k.replaces, wornRare(k.slot), pc) : []) } : {}), ...(k.ends ? { ends: k.ends } : {}) };
     }),
     /* the free Rares it puts on, each its own hr_piece_wear (upgrade-line.js wearPlan): never part of `ops` */
     wear: p.picks.filter((k) => k.piece).map((k) => ({ slot: k.slot, piece: k.piece })),

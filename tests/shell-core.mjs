@@ -75,7 +75,7 @@ function harness(WMmod, opts) {
     schedule: (fn, ms) => env.timers.push({ fn, ms }),
     sizeOf: o.sizeOf,
     iron: o.iron ? () => true : undefined,   // the new interface's switch (src/render/ui-skin.js): rows take their size class
-    stack: () => o.stack !== false,   // the dock's own rules; W31 plays the default, one window at a time
+    pressIn: o.pressIn, stack: () => o.stack !== false,   // the dock's own rules; W31 plays the default, one window at a time
   });
   const events = [];
   wm.subscribe((e) => events.push(e));
@@ -489,11 +489,11 @@ async function runTests(mods) {
     hu.wm.from('inventory', () => hu.wm.open('hunts'));
     hu.wm.from('hunts', () => hu.wm.open('hunt-party'));
     ok(!hu.wm.isOpen('hunts') && hu.wm.back('hunt-party') && hu.wm.isOpen('hunts'), 'Party opened from Hunts takes its place, and Back returns to it');
-    /* ...and Esc brings a map or a board back that gave way, whether the key or a press inside it opened the next one (town review T140) */
+    /* ...and Esc brings a map or a board back that gave way to a press inside it; one that gave way to a key or an icon stays shut (logic audit 2026-12-27) */
     const esc = harness(WM, { windows: SW, width: 1920, iron: true, stack: false });
     esc.wm.open('shop'); esc.wm.toggle('inventory');
-    ok(!esc.wm.isOpen('shop') && esc.wm.dismiss('inventory') && esc.wm.isOpen('shop'), 'Esc after the Inventory over the Shop leaves ' + esc.wm.openIds());
-    esc.wm.close('shop'); esc.wm.open('characters');
+    ok(!esc.wm.isOpen('shop') && esc.wm.dismiss('inventory') && !esc.wm.openIds().length, 'Esc after the Inventory over the Shop leaves ' + esc.wm.openIds());
+    esc.wm.open('characters');
     esc.wm.from('characters', () => esc.wm.open('character'));
     ok(!esc.wm.isOpen('characters') && esc.wm.dismiss('character') && esc.wm.isOpen('characters'), 'Esc after View Character leaves ' + esc.wm.openIds());
     /* the switch off keeps today's: Talents lies over the dock and a window opened after it stands on it */
@@ -505,7 +505,7 @@ async function runTests(mods) {
     const { wm, events } = harness(WM, { windows: SW, width: 2560, stack: false });
     wm.open('character');
     const at = events.length;
-    wm.open('skills-trade');
+    wm.from('character', () => wm.open('skills-trade'));
     eq([events.length - at, events[events.length - 1].open], [1, ['skills-trade']], 'a window taking another\'s place is told once, when both are done');
     wm.dismiss('skills-trade');
     eq([events.length - at, events[events.length - 1].open], [2, ['character']], 'a window shut, and the one it replaced back, is told once');
@@ -572,22 +572,35 @@ async function runTests(mods) {
     many.wm.open('character'); many.wm.open('skills-trade');
     eq(many.wm.openIds(), ['character', 'skills-trade'], 'the switch Keep several windows open leaves the dock its own rules');
   });
-  t('W31b one window at a time keeps the way back (critic audit 2026-12-21: Character, Hunts, Esc left no window and a second Esc opened Settings): Esc, the X and the key again bring back what a window replaced, pairs whole', () => {
+  t('W31b a window opened by its key or icon just closes, one opened from inside another returns to it (logic audit 2026-12-27: four windows looked at took four presses to clear)', () => {
     const { wm } = harness(WM, { windows: SW, width: 2560, stack: false });
     wm.open('character'); wm.open('hunts');
     eq(wm.openIds(), ['hunts'], 'Hunts did not take Character\'s place');
     ok(wm.handleKey(key('Escape')), 'Esc on Hunts did nothing');
-    eq(wm.openIds(), ['character'], 'Esc on Hunts did not bring Character back');
-    ok(wm.handleKey(key('Escape')), 'Esc on Character did nothing');
-    eq(wm.openIds(), [], 'Esc on Character brought something back or opened a menu');
-    wm.open('inventory'); wm.open('character'); wm.open('wiki'); wm.open('hunts');
-    eq(wm.openIds(), ['hunts'], 'Hunts did not take the Book\'s place');
-    wm.dismiss('hunts');
-    eq(wm.openIds(), ['wiki'], 'the X on Hunts did not bring the Book back');
-    wm.toggle('wiki');
-    eq(wm.openIds(), ['inventory', 'character'], 'shutting the Book did not bring back the bag and Character together');
-    wm.open('hunts'); wm.clearWay();
+    eq(wm.openIds(), [], 'Esc on Hunts brought Character back');
+    wm.open('character'); wm.open('wiki'); wm.dismiss('wiki');
+    eq(wm.openIds(), [], 'the X on the Book brought Character back');
+    wm.open('character'); wm.open('hunts'); wm.toggle('hunts');
+    eq(wm.openIds(), [], 'the key again on Hunts brought Character back');
+    wm.open('character'); wm.open('hunts'); wm.from('hunts', () => wm.open('wiki'));
+    eq(wm.openIds(), ['wiki'], 'the Book opened inside Hunts did not take its place');
+    ok(wm.comesBack('hunts') && !wm.comesBack('character'), 'only Hunts is under the Book');
+    wm.handleKey(key('Escape'));
+    eq(wm.openIds(), ['hunts'], 'Esc on the Book opened inside Hunts did not return to Hunts');
+    wm.handleKey(key('Escape'));
+    eq(wm.openIds(), [], 'Esc on Hunts brought Character back after a step inside');
+    wm.open('hunts'); wm.open('hunt-summary'); wm.dismiss('hunt-summary');
+    eq(wm.openIds(), ['hunts'], 'the Hunt Report the game opened did not give Hunts back');
+    wm.toggle('hunt-summary'); wm.dismiss('hunt-summary');
+    eq(wm.openIds(), [], 'the Hunt Report opened by its key brought Hunts back');
+    wm.open('inventory'); wm.open('character'); wm.from('character', () => wm.open('wiki')); wm.dismiss('wiki');
+    eq(wm.openIds(), ['inventory', 'character'], 'shutting the Book opened inside Character did not bring back the pair it stood in');
+    wm.from('character', () => wm.open('hunts')); wm.clearWay();
     eq(wm.openIds(), [], 'the way into a hunt brought a replaced window back over the fight');
+    let menu = null;   // the window whose menu answers a press (windows/float-menu.js): Report, from a friend's Actions
+    const m = harness(WM, { windows: SW, width: 2560, stack: false, pressIn: () => menu }).wm;
+    m.open('friends'); menu = 'friends'; m.open('report-player'); menu = null; m.dismiss('report-player');
+    eq(m.openIds(), ['friends'], 'Report Player, opened from the menu in Friends, did not return to Friends');
   });
   t('W19 Back returns to the window a press came from, along the chain', () => {
     const { wm } = harness(WM, { windows: SW, width: 1440 });
@@ -1132,6 +1145,10 @@ async function runTests(mods) {
         hunt_analyzer: { hero: { kills: 644, coins: 1956, waste: 400 } } })[k] });
     const back = AR.awayRecapOf(env(T0 + H2));
     ok(back && /^Brannoc: Meadowbrook Thicket, 2h, \+[\d,]+ XP(, \+[\d,]+ gp)?$/.test(back.brief), 'the same absence as one chat line (the new interface): ' + (back && back.brief));
+    /* nine days away after a twelve hour hunt read "216h" (play review 2026-12-28): the line says the hunt's own part of it */
+    const long = env(T0 + 108 * H2, true), was = long.read;
+    long.read = (k) => (k === 'hunt' ? { ...was(k), session: { end_reason: 'stamina', ended_at: new Date(T0 + 6 * H2).toISOString() } } : was(k));
+    ok(/Thicket, 12h, /.test((AR.awayRecapOf(long) || {}).brief), 'a 12 hour hunt, read nine days later, says ' + (AR.awayRecapOf(long) || {}).brief);
     ok(back && back.kind === 'away' && /^Away 2h · Brannoc hunted Meadowbrook Thicket · Level 5 to 10, /.test(back.text)
       && /Level 5 to 10/.test(back.text) && /\+842 gold/.test(back.text) && !/1,142 gold|99,185|98,185/.test(back.text) && /544 kills/.test(back.text) && /· Still hunting$/.test(back.text),
       'the return line: ' + JSON.stringify(back));
@@ -2072,7 +2089,7 @@ async function runTests(mods) {
       cs.env = env([row('ratcatcher', 'the Ratcatcher', 2500, 2500, 1500), row('wolfer', 'the Wolfslayer', 10, 5000, 3000)]);
       for (const fn of cs.subs) fn(cs, 'changed');
       const line = centre.list().find((a) => a.kind === 'title');
-      ok(line && line.text === 'Cass earned the title Ratcatcher. Claim it for 1,500 gp.' && line.action === 'titles' && line.button === 'Open Titles',
+      ok(line && line.text === 'Cass earned the title Ratcatcher. Cost to claim: 1,500 gp.' && line.action === 'titles' && line.button === 'Open Titles',
         'the title earned: ' + JSON.stringify(line));
       for (const fn of cs.subs) fn(cs, 'changed');
       ok(centre.list().filter((a) => a.kind === 'title').length === 1, 'told once');
@@ -2080,7 +2097,7 @@ async function runTests(mods) {
       cs.env = env([row('ratcatcher', 'the Ratcatcher', 2600, 2500, 1500), row('wolfer', 'the Wolfslayer', 5000, 5000, 3000), row('gamekeeper', 'the Warden', 3000, 2500, 10000, true)]);
       for (const fn of cs.subs) fn(cs, 'changed');
       const lines = centre.list().filter((a) => a.kind === 'title').map((a) => a.text);
-      ok(lines.length === 2 && lines[0] === 'Cass earned the title Wolfslayer. Claim it for 3,000 gp.', 'the next title: ' + JSON.stringify(lines));
+      ok(lines.length === 2 && lines[0] === 'Cass earned the title Wolfslayer. Cost to claim: 3,000 gp.', 'the next title: ' + JSON.stringify(lines));
       centre.destroy();
       /* a new page: what was told stays told (the saved list) */
       const again = centreOf(cs, 1);
@@ -2149,6 +2166,18 @@ async function runTests(mods) {
         ['nothing on its way', run(env('s-1', null, {}), env(null, null, {})), ''],
       ];
       for (const [what, got, want] of cases) ok(got === want, what + ': ' + JSON.stringify(got));
+      /* back in town the press is kept: the pieces go on, and nothing is said unless the server refuses (2026-12-29); into another hunt it can only be said */
+      const asked = (next) => {
+        const cs = heroOf(env('s-1', [BOOTS], {}), null, T0), sent = [], centre = centreOf(cs, 1);
+        cs.edgeIntent = (v, a) => { sent.push(v + ' ' + JSON.stringify(a)); return Promise.resolve({ ok: true }); };
+        cs.env = next;
+        for (const fn of cs.subs) fn(cs, 'changed');
+        const said = centre.list().some((a) => a.kind === 'notworn');
+        centre.destroy();
+        return sent.join() + ' said ' + said;
+      };
+      const home = asked(env(null, null, {})), on = asked(env('s-2', null, {}));
+      ok(home === 'equip {"equip":{"boots":"bronze_boots"}} said false' && on === ' said true', 'an Equip the hunt\'s end came before, home then in another hunt: ' + JSON.stringify([home, on]));
     });
 
     /* ── R3k-R3m: the post-patch audit's return findings (2026-11-18, v0.2.139: B3 B4 B5) ── */
@@ -2572,7 +2601,10 @@ const MUTANTS = [
   { test: 'W31', file: WM_FILE, from: "      const others = open.filter((x) => x !== id && turns(x) && !leaving.has(x) && !rows.get(x).startsOpen);", to: "      const others = open.filter((x) => x !== id && !leaving.has(x));" },
   { test: 'W31', file: 'src/data/shell-windows.js', from: ", beside: Object.freeze(['character']) }),", to: " }),"},
   { test: 'W31b', file: WM_FILE, from: '    if (l.length) return pages.has(l[l.length - 1]) ? back(l[l.length - 1]) : dismiss(l[l.length - 1]);', to: '    if (l.length) return pages.has(l[l.length - 1]) ? back(l[l.length - 1]) : close(l[l.length - 1]);' },
-  { test: 'W31b', file: WM_FILE, from: '      if (gone.length && !returning) tookPlace.set(id, gone);', to: '      if (gone.length && !returning) tookPlace.set(id, gone.slice(-1));' },
+  { test: 'W31b', file: WM_FILE, from: '      if (returns && gone.length && !returning) tookPlace.set(id, gone);', to: '      if (returns && gone.length && !returning) tookPlace.set(id, gone.slice(-1));' },
+  { test: 'W31b', file: WM_FILE, from: '      if (returns && gone.length && !returning)', to: '      if (gone.length && !returning)' },
+  { test: 'W31b', file: WM_FILE, from: 'opener || (o.pressIn ? o.pressIn() : null)', to: 'opener' },
+  { test: 'W31b', file: WM_FILE, from: '      const returns = by || (rows.get(id).interrupts && !byHandNow);', to: '      const returns = by;' },
   { test: 'W18', file: 'src/data/shell-windows.js', from: "    beside: Object.freeze(['storage', 'shop', 'character']) }", to: "    beside: Object.freeze(['storage']) }" },
   { test: 'W19', file: WM_FILE, from: '    if (by) cameFrom.set(id, by); else if (!returning) cameFrom.delete(id);', to: '    cameFrom.delete(id);' },
   { test: 'W19', file: WM_FILE, from: '    try { close(id); openWindow(to); }', to: '    try { close(id); }' },
@@ -2730,7 +2762,9 @@ const MUTANTS = [
   { test: 'R31', file: 'src/shell/alerts.js', from: " || (a.kind === 'crops' && !crops.standing())", to: '' },
   { test: 'R31', file: 'src/shell/alerts.js', from: '    if (crop) now.push(crop);\n', to: '' },
   { test: 'R31', file: 'src/shell/alerts.js', from: '    awaitCrops(cs);\n', to: '' },
-  { test: 'R32', file: 'src/shell/alerts.js', from: ', notWorn(cs)]) if', to: ']) if' },
+  { test: 'R32', file: 'src/shell/alerts.js', from: 'const lost = notWorn(cs);', to: 'const lost = null;' },
+  { test: 'R32', file: 'src/shell/alerts.js', from: 'if (lost && !putOnAtHome(', to: 'if (lost && !((..._) => false)(' },
+  { test: 'R32', file: 'src/shell/town-news.js', from: "if ((h && !h.ended) || typeof cs", to: "if (typeof cs" },
   { test: 'R32', file: 'src/shell/town-news.js', from: 'eq[p.slot] !== p.item || (', to: 'true || (' },
   { test: 'R32', file: 'src/shell/town-news.js', from: ' || (!!p.piece && (!on || on.id !== p.piece))', to: '' },
   { test: 'R32', file: 'src/shell/town-news.js', from: '(!was || was.session === open)', to: '(true)' },

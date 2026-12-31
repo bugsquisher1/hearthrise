@@ -31,7 +31,7 @@ export function cueLine(id, d, heroes) {
   const ev = d.ev, read = d.at.read || {};
   const name = (u) => (read.heroes && (read.heroes.get(u) || {}).name) || (u === read.viewed && read.self && read.self.name) || t('battle.someone');
   if (id === 'levelup') return levelLine(name(ev.u), ev.level);
-  if (id === 'boss') return t('battle.defeats', { a: name(ev.u), b: monsterName(d.at.kindOf(ev.t)) });
+  if (id === 'boss' || id === 'boss_end') return t('battle.defeats', { a: name(ev.u), b: monsterName(d.at.kindOf(ev.t)) });
   if (id === 'rare') {
     const u = Number.isInteger(ev.u) ? ev.u : read.viewed;
     const own = (heroes || []).find((cs) => { const h = huntOf(cs); return !!h && h.huntId === read.huntId && h.hero.unit === u && (!h.hero.name || h.hero.name === name(u)); });

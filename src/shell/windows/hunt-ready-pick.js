@@ -15,7 +15,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { gold, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { SHELL_WINDOWS } from '../../data/shell-windows.js';
-import { bagOf, bankOf, carriedOf, equipmentOf, nameOf, skillsOf } from '../../session/item-sections.js';
+import { bagOf, bankOf, equipmentOf, nameOf, skillsOf, usableOf } from '../../session/item-sections.js';
 import { companyWearLines, wearInputOf } from '../../core/upgrade-pick.js';
 import { huntOf, settingsOf } from '../../session/hunt-sections.js';
 import { companyPlanOf } from '../../session/company-sections.js';
@@ -23,7 +23,7 @@ import { outHunting } from '../training-words.js';
 import { itemIconHtml, itemName } from '../widgets/bits.js';
 import { ammoOffers, shotOf, wearAmmo } from '../widgets/iron-equip.js';
 import { offersOf } from '../widgets/iron-supplies.js';
-import { equipUpgrades, wearInput } from '../widgets/upgrade-line.js';
+import { equipUpgrades, freeInParty, wearInput } from '../widgets/upgrade-line.js';
 import { upgradePlan } from '../upgrade-plan.js';
 import { assignToBar } from '../bar-assign.js';
 import { serverBar, storeName } from '../bar-draft.js';
@@ -69,7 +69,7 @@ export function openSupply(ctx, viewed, h, el, hunt, sc, repaint) {
   const kind = t(k === 'food' ? 'hunting.food' : k === 'drink' ? 'hunting.drink' : 'hunting.ammo'), now = x && (x.own || x.store);
   const list = shots ? shotsFor(h, now ? now.id : null).map((r) => row(ctx.glyphs, { act: 'use', id: r.id, from: r.from, icon: r.shown, name: r.store ? storeName(r.shown) : itemName(r.shown), better: r.better,
     gives: t('ironhud.gives', { n: whole(shotOf(r.shown).str), what: t('ironhud.damage') }), stock: r.store ? gold(r.store.price) : whole(r.n), gold: !!r.store }))
-    : offersOf(k, set, carriedOf(h) || [], bankOf(h)).map((r) => row(ctx.glyphs, { act: 'use', id: r.id, icon: r.id, name: r.name, gives: givesWords(k, onGround(h, hunt, k, r.amount)), stock: r.price === null ? whole(r.n) : gold(r.price), gold: r.price !== null }));
+    : offersOf(k, set, usableOf(h) || [], bankOf(h)).map((r) => row(ctx.glyphs, { act: 'use', id: r.id, icon: r.id, name: r.name, gives: givesWords(k, onGround(h, hunt, k, r.amount)), stock: r.price === null ? whole(r.n) : gold(r.price), gold: r.price !== null }));
   const rule = '<button type="button" role="menuitem" class="hw-mi" data-hs-act="rule">' + esc(wordOf(shots ? 'inventory' : 'configure-action')) + '</button>';
   menuAt(ctx, el, title(h, kind) + (list.length ? list.join('') : '<p class="hw-menu-say">' + esc(t('ready.none_other')) + '</p>') + rule, kind, (act, b) => {
     if (act === 'rule') { pressCell(ctx, viewed, el); return; }
@@ -82,7 +82,7 @@ export function openSupply(ctx, viewed, h, el, hunt, sc, repaint) {
 export function upgradesFor(heroes) {
   const taken = new Set(), out = new Map();
   for (const h of heroes) {
-    const hero = wearInput(h), plan = upgradePlan(Object.assign({}, hero, { free: hero.free.filter((p) => !taken.has(p.id)) }));
+    const hero = wearInput(h), plan = upgradePlan(Object.assign({}, hero, { free: freeInParty(h, hero.free, taken, heroes) }));
     for (const p of plan.picks) if (p.piece) taken.add(p.piece);
     out.set(h, plan);
   }

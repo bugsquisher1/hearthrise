@@ -20,6 +20,7 @@
 //   SM-9  in Portuguese and Polish at 1366×768 nothing is cut or scrolled sideways, and a page inside another window has one name on the plate, with Back beside it
 //   SM-8  the switch off: the live windows as they were, the new bodies, their sheet and their words never asked for
 //   SM-10 Blocked players in Settings opens Friends on its block list, in both interfaces
+//   SM-11 the live event's line never moves the action bar: in a hunt and in town, both rows of abilities open, the bar stays where one row had it, and the line stands beside it, whole
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-8 | The small windows under the new interface - whole at both sizes, one intent a press, the server's own answers
@@ -27,7 +28,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/small-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/small-iron/account.js src/shell/windows/small-iron/layout.js src/shell/windows/small-iron/report.js src/shell/windows/small-iron/share.js
 // mutant-anchors: src/shell/windows/small-iron/credits.js src/styles/iron-small.css src/app/iron/leaving.js src/shell/windows/account.js src/shell/windows/report-player.js
-// mutant-anchors: src/session/plan-share.js src/shell/windows/plan-share.js src/shell/windows/settings.js src/shell/windows/settings-iron.js src/shell/windows/friends.js src/styles/iron.css
+// mutant-anchors: src/shell/shell.js src/shell/iron-place.js src/styles/iron-hud.css src/session/plan-share.js src/shell/windows/plan-share.js src/shell/windows/settings.js src/shell/windows/settings-iron.js src/shell/windows/friends.js src/styles/iron.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, pageRun, plain, mutate, openWin, pushEnvelope } from './_alpha-windows.mjs';
 import { encodePlanCode } from '../src/core/plan-code.js';
@@ -41,7 +42,7 @@ const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }];
 const DIR = 'src/shell/windows/small-iron/';
 const w = (id) => '[data-hs-win="' + id + '"] ';
 const LINE = { id: S.id(60), channel: 'global', from_id: S.ROOK, from_name: 'Rook', from_slot: 0, name: 'Rook', body: 'sell me gold cheap or ill find you', level: 15, created_at: '2026-12-22T18:00:00Z' };
-const CODE = encodePlanCode({ ground: 'meadowbrook_thicket', risk: 'bold', lines: { if_one_falls: 'all_home', wear_upgrades: 'on' } });
+const CODE = encodePlanCode({ ground: 'meadowbrook_thicket', limit: 35, lines: { if_one_falls: 'all_home', wear_upgrades: 'on' } });
 /* a code that carries talents alone, more than a Level 7 hero has to spend */
 const BUILD = autoBuild('shield', 25), POINTS = spentRoad(BUILD) + spentHearth(BUILD), TREE = encodePlanCode({ build: BUILD });
 const PURGE = new Date(Date.now() + 7 * 86400000 - 60000).toISOString();   // asked for a minute ago
@@ -49,7 +50,7 @@ const PURGE = new Date(Date.now() + 7 * 86400000 - 60000).toISOString();   // as
 const town = (e) => {
   S.alone(e);
   e.company = { wear_upgrades: true, if_one_falls: 'hunt_on', plan_hunt: 'mill_cellar', heroes: 1, lead_pinned: false };
-  e.danger = { risk: 'careful', held: {}, playing: null };
+  e.danger = { risk: 'steady', limit: 25, held: {}, playing: null };
 };
 
 /* the answers these windows read, and every intent as it came */
@@ -330,7 +331,7 @@ async function shareRules(open, shot, fails) {
   const r = await up(open, fails, 'SM-6', 'plan-share'), { page, s } = r, PS = w('plan-share');
   if (r.ok) {
     await page.evaluate(() => { navigator.clipboard.writeText = (v) => { window.__copied = v; return Promise.resolve(); }; });
-    const own = encodePlanCode({ ground: 'mill_cellar', risk: 'careful', lines: { if_one_falls: 'hunt_on', wear_upgrades: 'on' } });
+    const own = encodePlanCode({ ground: 'mill_cellar', limit: 25, lines: { if_one_falls: 'hunt_on', wear_upgrades: 'on' } });
     await r.act('ps-copy');
     const copied = await page.evaluate(() => window.__copied);
     if (copied !== own || !/Copied/i.test(await r.words('[data-hs-act="ps-copy"]'))) fails.push('SM-6 Copy copied ' + JSON.stringify(copied) + ', this hero\'s plan is ' + own);
@@ -340,11 +341,11 @@ async function shareRules(open, shot, fails) {
     await fill(page, 'plan-share', '.sm-ps-paste', CODE);
     await r.act('ps-read');
     const table = await r.words('.sm-ps-table');
-    if (!/Setting Current From Code Ground .*Mill Cellar .*Meadowbrook Thicket Risk Careful Bold Equip Upgrades On Same .* 3 changes/i.test(table + ' ' + await r.words('.sm-ps-plan .sm-foot'))) fails.push('SM-6 a loaded code reads ' + JSON.stringify(await r.words('.sm-ps-plan')));
+    if (!/Setting Current From Code Ground .*Mill Cellar .*Meadowbrook Thicket Depth Limit 25 35 Equip Upgrades On Same .* 3 changes/i.test(table + ' ' + await r.words('.sm-ps-plan .sm-foot'))) fails.push('SM-6 a loaded code reads ' + JSON.stringify(await r.words('.sm-ps-plan')));
     const n = s.calls.length;
     await r.act('ps-use');
     await page.waitForTimeout(900);
-    const went = s.calls.slice(n).filter((c) => /plan|risk|company|danger|setup/.test(c.name));
+    const went = s.calls.slice(n).filter((c) => /plan|risk|company|danger|depth|setup/.test(c.name));
     if (went.length !== 3) fails.push('SM-6 Apply Plan sent ' + JSON.stringify(went.map((c) => [c.name, c.body])) + ', want the three settings that change');
     await shot(page, 'small-share-used');
   }
@@ -359,14 +360,14 @@ async function shareRules(open, shot, fails) {
     if (!held[0] || held[1] !== held[2] || !/Copy failed\. Code selected\./.test(await q.words())) fails.push('SM-6 a refused Copy leaves ' + JSON.stringify(held) + ' and says ' + JSON.stringify(await q.words('.sm-ps-say')));
     await fill(q.page, 'plan-share', '.sm-ps-paste', TREE);
     await q.act('ps-read');
-    if (await row() !== 'Talents Saves to Saved Builds | None | ' + POINTS + ' points Above Hero Level') fails.push('SM-6 a code\'s talents read ' + JSON.stringify(await row()));
+    if (await row() !== 'Talents Saves to Builds | None | ' + POINTS + ' points Above Hero Level') fails.push('SM-6 a code\'s talents read ' + JSON.stringify(await row()));
     await shot(q.page, 'small-share-talents');
     const n = q.s.calls.length;
     await q.act('ps-use');
     await q.page.waitForTimeout(900);
     const went = q.s.calls.slice(n).filter((c) => /talent/.test(c.name));
     if (went.length !== 1 || went[0].name !== 'hr_talent_build_save' || went[0].body.p_weapon !== 'shield' || JSON.stringify(went[0].body.p_build.steps) !== JSON.stringify(BUILD.steps)) fails.push('SM-6 Apply Plan on talents sent ' + JSON.stringify(went.map((c) => [c.name, c.body])).slice(0, 300));
-    if (await row() !== 'Talents Saves to Saved Builds | None | Saved' || !(await q.page.$eval(PS + '[data-hs-act="ps-use"]', (e) => e.disabled))) fails.push('SM-6 talents just saved read ' + JSON.stringify(await row()));
+    if (await row() !== 'Talents Saves to Builds | None | Saved' || !(await q.page.$eval(PS + '[data-hs-act="ps-use"]', (e) => e.disabled))) fails.push('SM-6 talents just saved read ' + JSON.stringify(await row()));
     await shot(q.page, 'small-share-talents-saved');
   }
   await q.done();
@@ -388,6 +389,54 @@ async function blockedDoor(open, shot, fails) {
     }
     await r.ctx.close();
   }
+}
+
+/* the third party audit, 133: at 1366x768 a coming weekend's line stood in the row of the bar's second row, and the bar slid left over Loot, Combat and Chat */
+async function eventLine(open, shot, fails) {
+  const H = 3600000, at = (e, h) => new Date((e.hunt ? e.hunt_server_now_ms : Date.parse(e.now)) + h * H).toISOString();
+  const soon = (e) => ({ id: 'glade_weekend', type: 'ground_finds', dial: 'findPm', pm: 1250, scope: ['mosslight_glade'], starts: at(e, 66), ends: at(e, 138), live: false, sized: null, lit: false, boss: null });
+  /* the Christmas week's own line, on now: the longest a player reads (play review 2026-12-28) */
+  const on = (e) => ({ id: 'christmas', type: 'xp_bonus', dial: 'xpPm', pm: 1250, scope: ['world'], starts: at(e, -30), ends: at(e, 118), live: true, sized: null, lit: false, boss: null });
+  await Promise.all([['en', false], ['pl-PL', false], ['en', true], ['pt-BR', true]].map(async ([lang, home]) => {
+    const o = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, mutateEnv: (e) => { if (home) town(e); e.live_events = [home ? on(e) : soon(e)]; if (home) e.work_day = { cap_ms: 10 * H, today_ms: 0, left_ms: 10 * H, premium: false }; e.level = { ...e.level, level: 40 }; },
+      before: async (page) => { await page.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang); } });
+    if (!o.up || !(await wait(o.page, () => !!document.querySelector('.hs-event') && !!document.querySelector('.hi-key[data-x="hb.second"]'), null, 8000))) fails.push('SM-11 no line or no bar in ' + lang);
+    else for (const [width, height] of [[1366, 768], [1366, 641], [1440, 900]]) {
+      await o.page.setViewportSize({ width, height });
+      const seen = [];
+      for (const two of ['false', 'true']) {
+        await o.page.evaluate((on) => { const k = document.querySelector('.hi-key[data-x="hb.second"]'); if (k.getAttribute('aria-pressed') !== on) k.click(); }, two);
+        await o.page.waitForTimeout(700);
+        seen.push(await o.page.evaluate(() => {
+          const stam = document.querySelector('[data-hs-widget="action-bar"] .hi-stam');
+          const box = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); };
+          const line = document.querySelector('.hs-event'), t = document.createRange(); t.selectNodeContents(line);
+          const r = t.getBoundingClientRect();
+          return { bar: box('[data-hs-widget="action-bar"]'), line: [r.left, r.top, r.right, r.bottom].map(Math.round), online: (document.querySelector('.hs-online') || {}).offsetWidth ? box('.hs-online') : null,
+            stam: stam && stam.offsetWidth ? (({ left, top, right, bottom }) => [left, top, right, bottom].map(Math.round))(stam.parentElement.getBoundingClientRect()) : null };
+        }));
+      }
+      const [one, two] = seen, where = lang + ' at ' + width + 'x' + height + (home ? ' in town ' : ' in a hunt ') + JSON.stringify(seen);
+      await shot(o.page, 'sm-11-' + width + 'x' + height + '-' + lang + (home ? '-town' : ''));
+      if (one.bar[0] !== two.bar[0]) fails.push('SM-11 the bar moves for its second row in ' + where);
+      if (two.line[0] < two.bar[2] && two.line[3] > two.bar[1] && two.line[1] < two.bar[3]) fails.push('SM-11 the line lies on the bar in ' + where);
+      const under = seen.find((x) => x.stam && x.line[0] < x.stam[2] && x.line[2] > x.stam[0] && x.line[3] > x.stam[1] && x.line[1] < x.stam[3]);
+      if (under) fails.push('SM-11 the line lies under Stamina in ' + where);
+      if (two.line[2] > width || (two.online && two.line[3] > two.online[1] + 2)) fails.push('SM-11 the line leaves its place in ' + where);
+    }
+    /* a window over its corner: the line waits, it never crosses to the window's other side, through Chat (play review 2026-12-28, 31) */
+    if (home) {
+      await o.page.setViewportSize({ width: 1366, height: 641 });
+      await o.page.keyboard.press('b');
+      await wait(o.page, () => !!document.querySelector('[data-hs-win="inventory"]'), null, 8000);
+      await o.page.waitForTimeout(900);
+      const lineAt = () => o.page.evaluate(() => { const w = document.querySelector('[data-hs-win="inventory"]'), e = document.querySelector('.hs-event'), a = w && w.getBoundingClientRect(), r = e.getBoundingClientRect(); return !w ? 'no Inventory' : getComputedStyle(e).visibility === 'visible' && r.width > 0 && r.right <= a.left + 2 ? 'left of the Inventory at ' + Math.round(r.left) : ''; });
+      let said = ''; for (let i = 0; i < 25 && !said; i++) { said = await lineAt(); if (!said) await o.page.waitForTimeout(100); }   // a slow machine moves the line late (52732340734)
+      if (said) fails.push('SM-11 with the Inventory open the line stands ' + said + ' in ' + lang);
+      await shot(o.page, 'sm-11-inventory-' + lang);
+    }
+    await o.ctx.close();
+  }));
 }
 
 async function creditsRules(open, fails) {
@@ -426,6 +475,7 @@ async function checks(overrides, shots, opts) {
     if (runs('SM-8')) await switchOff(open, fails);
     if (runs('SM-9')) await tongues(open, shot, fails);
     if (runs('SM-10')) await blockedDoor(open, shot, fails);
+    if (runs('SM-11')) await eventLine(open, shot, fails);
   });
 }
 const MUTANTS = [
@@ -455,6 +505,10 @@ const MUTANTS = [
   ['SM-10 Settings opens Friends where it was', 'src/shell/windows/settings.js', 'if (r && r.open && r.tab) ctx.wm.openTab(r.open, r.tab);', 'if (r && r.open && r.tab) ctx.show(r.open);'],
   ['SM-10 the new Settings opens Friends where it was', 'src/shell/windows/settings-iron.js', 'if (r && r.open && r.tab) ctx.wm.openTab(r.open, r.tab); else ', ''],
   ['SM-10 Friends does not take the tab it was asked for', 'src/shell/windows/friends.js', 'if (want) { st.tab = want; st.pick = null; }', ''],
+  ['SM-11 the bar slides for the line', 'src/shell/shell.js', "hud.isMoved('events') || !besideBar(o, e)", 'true'],
+  ['SM-11 the line runs under Stamina in town', 'src/shell/iron-place.js', 'stam && stam.parentElement', 'null'],
+  ['SM-11 the line crosses to the other side of a window', 'src/styles/iron-hud.css', '.is-events.is-beside { visibility: hidden; }', '.is-events.is-beside { }'],
+  ['SM-11 the line keeps to one line', 'src/styles/iron-hud.css', '.hs-event { display: block; text-align: right; white-space: normal; text-wrap: balance; }', '.hs-event { }'],
   ['SM-8 the new Account is drawn for everyone', 'src/shell/windows/social-iron/door.js', 'uiIron(', '!uiIron('],
 ];
 async function main() {

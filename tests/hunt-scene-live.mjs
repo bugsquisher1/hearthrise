@@ -109,6 +109,9 @@
 //   LV-39 A MATE'S PENDING LEAVE NEVER STANDS THE PICTURE STILL (QA pass 11): a prediction that differs while a mate's leave is pending is
 //         handed its start point with the next ask (the edge's own askOf), so something standing on screen moves the whole time; one that
 //         runs dry asks at once, and a joining view's settle that brought nothing is asked again at once.
+//   LV-46 A SERVER THAT FIGHTS OTHERWISE (Tyler 2026-12-29, "they are all teleporting back across the map"): an engine release leaves this
+//         page's engine behind. The prediction is given up at three corrections in six saves, the site asked for a newer build, and the server's
+//         own windows drag nobody; corrections further apart than that never stop it.
 //   LV-45 NOBODY DEAD IS LEFT STANDING AFTER A DRY SPELL (Tyler 2026-12-18, live v0.3.20: "a duplicate body staying there"): a four whose
 //         answers stop until the prediction is out of seeds, then start again from a start point a mate's save made that instant. Every
 //         monster drawn standing is one the prediction's world holds alive, within a second of the restart and to the run's end.
@@ -227,6 +230,7 @@ function envFor(nowMs, enteredMs, heroes, fromMs) {
      outfits     { seat: outfit }: the party section's member `outfit` ({ id, colors }) by seat
      pane        () => { book, wear }: the art of the World pane showing the hunt now, read at each frame's mount (LV-61; default every set in)
      fps         frames drawn per second (default 60; a long hunt draws fewer to stay quick)
+     apart       (on) => void: puts another build's rows in, and back, round each server commit (LV-46)
      tamper      (body) => void: every hr-accrue answer's body, changed in place before the session reads it (LV-28)
      onStale     told when the session asks the server link's stale() (LV-28: the reload banner's check)
      env         (e) => void: every envelope the server answers, changed in place before it is sent (LV-43)
@@ -251,6 +255,8 @@ async function playLive(M, LM, book, mis, spanMs, onFrame, opt) {
   const o = opt || {};
   const T0 = LIVE_H.T0;
   const srv = LIVE_H.server(LM, mis, o.hunt ? { hunt: o.hunt } : undefined);
+  /* both sides share the engine's modules here: another build's rows stand only while the server fights */
+  if (o.apart) { const fight = srv.commit; srv.commit = (to) => { o.apart(true); try { return fight(to); } finally { o.apart(false); } }; }
   const OFF = 3000000;
   const entered = T0 - (o.travelMs ?? TRAVEL_MS);
   const viewer = o.viewer || mis[0].user;
@@ -799,6 +805,64 @@ async function nodeRules(M) {
     ok('LV-28', stale === 1, `the site was asked ${stale} time(s) whether a newer build is out, want once`);
     /* a tank that stands and fights moves in about 15 % of its frames (220/1500 live); a frozen hunt in none */
     ok('LV-28', frames > 0 && moving >= frames * 0.05, `the hunt stood still on screen after the fall-back: ${moving} of ${frames} frames moved`);
+  }
+
+  { // LV-46 A SERVER THAT FIGHTS OTHERWISE
+    const was = ['rat', 'slime', 'hive_wasp'].flatMap((id) => LIVE_H.rowsOf(LM, id, [LM.ENGINE_MONSTERS, LM.MONSTERS, M.MONSTERS])).map((m) => [m, m.atk]);
+    const apart = (on) => { for (const [m, atk] of was) m.atk = on ? Math.ceil(atk * 1.4) + 3 : atk; };
+    const SPAN = 150000;
+    let stale = 0, goneAt = null, prev = null, fast = 0, frames = 0, atStop = null;
+    const cs = await playLive(M, LM, book, [LIVE_H.memberOf(LM, 'a', 0, 'tank', 6)], SPAN, ({ s, f, T0, cs: c }) => {
+      if (goneAt === null && c.liveLink.failure !== null) { goneAt = s - T0; atStop = { ...c.liveLink.stats }; }
+      /* 25 s after the stop the clock is the server-paced one: from there nobody may be dragged */
+      const on = goneAt !== null && s >= T0 + goneAt + 25000;
+      const at = new Map(f.units.filter((d) => d.side === 'hero' || d.unit === c.liveLink.engine.selfUnit?.()).map((d) => [d.unit, d]));
+      if (f.hero) at.set('hero', f.hero);
+      if (on && prev) { frames++; for (const [u, d] of at) { const p = prev.get(u); if (p) fast = Math.max(fast, Math.hypot(d.x - p.x, d.y - p.y)); } }
+      prev = new Map([...at].map(([u, d]) => [u, { x: d.x, y: d.y }]));
+    }, { apart, onStale: () => stale++ });
+    const link = cs.liveLink;
+    console.log(`  LV-46 a server that fights otherwise: ${JSON.stringify(atStop)}, given up ${goneAt === null ? 'never' : Math.round(goneAt / 1000) + ' s in'} (${link.failure}), ${stale} version check(s); after it the hero's largest step in a frame ${fast.toFixed(2)} tiles over ${frames} frames`);
+    ok('LV-46', goneAt !== null && atStop.reseeds === 2, `the prediction was not given up at the third correction (${JSON.stringify(atStop || link.stats)})`);
+    ok('LV-46', stale === 1 && !link.engine.running(), `the site was asked ${stale} time(s) for a newer build, want once; running ${link.engine.running()}`);
+    ok('LV-46', frames > 1000 && fast > 0 && fast <= 0.5, `the server's own windows dragged the hero ${fast.toFixed(2)} tiles in one frame (${frames} frames)`);
+    /* corrections far apart are no other engine's: two, then four saves that agree, then one, and only the third within six stops it */
+    const { LiveLink } = await import(pathToFileURL(join(M.base, 'src/session/live-link.js')).href + V);
+    const t0 = LIVE_H.T0, srv = LIVE_H.server(LM, [LIVE_H.memberOf(LM, 'a', 0, 'tank', 6)]);
+    let clock = t0;
+    const l = new LiveLink({ timeline: M.TL.createTimeline({ delayMs: M.CFG.SESSION_CONFIG.liveDelayMs }), now: () => clock, emit: () => {} });
+    l.from({ hunt_live: srv.live('a'), hunt_server_now_ms: t0 });
+    const hpAt = M.WS.FIELDS.unit.findIndex(([k]) => k === 'hp'), seen = [];
+    for (let n = 1; n <= 9; n++) {
+      const at = t0 + n * 16000;
+      for (; clock < at; clock += 16) l.advance(clock);
+      const c = srv.commit(at);
+      if (n > 2 && n < 7) l.from({ hunt_check: c.check, hunt_server_now_ms: at });
+      else {
+        const enc = JSON.parse(srv.inst.world);
+        enc.u.find((u) => u[1] === 'hero')[hpAt] -= 1;
+        srv.inst.world = JSON.stringify(enc);
+        l.from({ hunt_live: srv.live('a'), hunt_server_now_ms: at });
+      }
+      for (let k = 0; k < 40; k++, clock += 16) l.advance(clock);
+      seen.push(l.failure === null ? l.stats.reseeds : 'off');
+    }
+    ok('LV-46', seen.join() === '1,2,2,2,2,2,3,4,off', 'saves that agreed were not counted (restarts by save: ' + seen.join() + ', want 1,2,2,2,2,2,3,4,off)');
+    /* a hero whose setup moved with the save (a peer's Level, in the first hunt every save) restarts with no second verdict: counted all the same */
+    const mi = LIVE_H.memberOf(LM, 'a', 0, 'tank', 6), srv2 = LIVE_H.server(LM, [mi]);
+    clock = t0;
+    const k = new LiveLink({ timeline: M.TL.createTimeline({ delayMs: M.CFG.SESSION_CONFIG.liveDelayMs }), now: () => clock, emit: () => {} });
+    k.from({ hunt_live: srv2.live('a'), hunt_server_now_ms: t0 });
+    for (let n = 1; n <= 3; n++) {
+      const at = t0 + n * 16000;
+      for (; clock < at; clock += 16) k.advance(clock);
+      const c = srv2.commit(at);
+      k.from({ hunt_check: Object.assign({}, c.check, { world_hash: 'deadbeef' }), hunt_server_now_ms: at });
+      for (let i = 0; i < 40; i++, clock += 16) k.advance(clock);
+      mi.hero = Object.assign({}, mi.hero, { density: n + 1 });
+      k.from({ hunt_live: srv2.live('a'), hunt_server_now_ms: clock });
+    }
+    ok('LV-46', k.failure !== null && k.stats.reseeds === 2, `a setup that moved with each correction hid them: ${k.stats.reseeds} restarts, failure ${JSON.stringify(k.failure)}`);
   }
 
   { // LV-29 A TAB BACK FROM THE BACKGROUND CATCHES UP IN SLICES. A background tab's timers are throttled (a minute
@@ -1397,11 +1461,12 @@ async function nodeRules(M) {
     }
     /* a mate's: the viewer fights on (The rest hunt on), asks about it once, and goes back to confirming once the server is past it */
     {
-      /* an archer and a frail mace on the Thicket: the mace is the one hit */
+      /* an archer and a frail mace on the Sewer: the mace is the one hit (on the Thicket, whose wolves lie all round the glade since 2026-12-27, he walks
+         longer to his first pull and heals on the way) */
       const pair = () => [LIVE_H.memberOf(LM, 'a', 0, 'ranger', 6), frail(LIVE_H.memberOf(LM, 'b', 1, 'melee_dps', 1))];
       const mis = pair();
       for (const m of mis) m.hero = Object.assign({}, m.hero, { leaveTogether: false });
-      const r = play(mis, 'meadowbrook_thicket');
+      const r = play(mis, 'millrace_sewer');
       const ask = r.till(30000), end = r.link.engine.end();
       ok('LV-44', !!ask && ask.kind === 'end' && r.link.running(), `a mate's end: ${JSON.stringify(ask)}, the viewer ${r.link.running() ? 'fights on' : 'stopped'}`);
       if (ask && end) {
@@ -1416,7 +1481,7 @@ async function nodeRules(M) {
       }
       /* All come home too: a mate's death sends only that hero home (lane/bag-full-party, hunt-sessions.js ENDS_ALONE; 12-targets 2.4), so the
          viewer fights on after the same one ask */
-      const h = play(pair(), 'meadowbrook_thicket'), a2 = h.till(30000);
+      const h = play(pair(), 'millrace_sewer'), a2 = h.till(30000);
       if (a2 && h.link.engine.end()) h.frames(h.link.engine.end().at + 400);
       ok('LV-44', !!a2 && a2.kind === 'end' && h.link.running() && !h.link.ended(), `a mate's death under All come home was asked ${JSON.stringify(a2)}; the prediction ${h.link.ended() ? 'ended' : 'runs on'}`);
     }
@@ -2012,21 +2077,23 @@ async function nodeRules(M) {
     }
   }
 
-  { // LV-62 NO GHOST PACK: the Glade's four, two Levels under it, on the scale at step 50, which falls back on its first pull: the packs stood up at 50 are re-formed smaller
+  { // LV-62 NO GHOST PACK: the Glade's four, five Levels under it, on the scale at step 68, which falls back on its first pulls: the packs stood up at 50 and over are re-formed smaller
     /* watched throughout, viewed again after another hero, and a tab back from the background: a restart never places them again */
     /* (viewed again on a stopped clock: on the real one a busy machine slices the catch-up and that save lands past 17 s) */
-    for (const [tag, opt] of [['watched', {}], ['viewed again', { viewer: 'u0', unview: [LIVE_H.T0 + 40000, LIVE_H.T0 + 89000], clears: true, clock: () => 0 }], ['tab back', { pause: [LIVE_H.T0 + 62000, LIVE_H.T0 + 88500] }]]) {
+    for (const [tag, opt] of [['watched', {}], ['viewed again', { viewer: 'u0', unview: [LIVE_H.T0 + 40000, LIVE_H.T0 + 89000], clears: true, clock: () => 0 }], ['tab back', { pause: [LIVE_H.T0 + 85000, LIVE_H.T0 + 111500] }]]) {
     /* (the Sewer's own four until its Level went to 5: it now holds step 50. A pull shrinks only under step 34, and the Thicket's four at 8 falls there too but
        leaves the restart mutant uncaught) */
     /* (Balanced, as on the defaults before 1621: on the new ones this four's packs fall before the step moves and no old monster is left to draw) */
     const mis = ['tank', 'melee_dps', 'ranger', 'melee_dps'].map((role, i) => {
-      const m = Object.assign(LIVE_H.memberOf(LM, 'u' + i, i, role, 14, { stance: 'balanced' }), { huntId: 'mosslight_glade' });
-      return Object.assign(m, { hero: { ...m.hero, lead: i === 0, ...(i === 0 ? { risk: 'steady', danger: 50 } : {}) } });
+      const m = Object.assign(LIVE_H.memberOf(LM, 'u' + i, i, role, 11, { stance: 'balanced' }), { huntId: 'mosslight_glade' });
+      return Object.assign(m, { hero: { ...m.hero, lead: i === 0, ...(i === 0 ? { risk: 'steady', danger: 68 } : {}) } });
     });
     const steps = new Set(), since = new Map();
     /* (under 34 is where a pull shrinks. Until 6659fdfed9 of 2026-12-23, which made Frost Slam strike, a save fell between the first fall back and the second and
-       read 32; both now land inside one save, which reads 14) */
-    /* a restart can only place them again when it comes back in the very save the pack was re-formed in (86 s into this hunt, saved at 90) */
+       read 32; both then landed inside one save, which read 14. With the packs all round their rooms the first lands in the first save: step 68; and since the
+       leader walks on into the room (2026-12-27) no pack that is whole was left to re-form there: Level 12 at step 72. The pack goes for the first hero in line since
+       v0.3.58, and none was re-formed there again: Level 11 at step 68, of the nine tried) */
+    /* a restart can only place them again when it comes back in the very save the pack was re-formed in (saved at 112 s into this hunt) */
     const back = (opt.unview || opt.pause || [])[1];
     let frames = 0, longest = 0, who = null, most = 0, was = new Set(), reformed = [];
     await playLive(M, LM, book, mis, 150000, ({ s, f, cs, T0, srv }) => {
@@ -2053,7 +2120,7 @@ async function nodeRules(M) {
     // server reads the action set afresh at every settle (hunt-settle.js memberInput), so the change reaches
     // the next commit; the browser kept predicting with the old setup until a later commit diverged.
     const NEW = { stance: 'offensive', distance: 3, chase: false, target_mode: 'weakest' };
-    const mis = [LIVE_H.memberOf(LM, 'a', 0, 'tank', 6)];
+    const mis = [LIVE_H.memberOf(LM, 'a', 0, 'ranger', 6)];   // (a Bow: a melee hero's Distance is always 1)
     let last = null, sent = null, done = false, answered = null, reseedAt = null, before = null, after = null, server = null;
     const cs = await playLive(M, LM, book, mis, 90000, ({ s, cs: c, T0, srv }) => {
       server = srv;
@@ -2069,7 +2136,7 @@ async function nodeRules(M) {
     }, { rpc: (name, args) => {
       if (name !== 'hr_action_set_options') return undefined;
       /* the server stores the options; its next settle reads them (the stub's commits read `mis`) */
-      mis[0].hero = LM.SPAWN.heroSetup({ weaponType: 'shield', options: Object.assign({}, args.p_opts), bar: [], partyRoles: ['tank', 'melee_dps'] });
+      mis[0].hero = LM.SPAWN.heroSetup({ weaponType: 'ranged', options: Object.assign({}, args.p_opts), bar: [], partyRoles: ['ranger'] });
       return { ok: true, body: { ok: true, preset: 0, options: args.p_opts } };
     } });
     after = cs.liveStats();
@@ -2499,7 +2566,7 @@ const MUTANTS = [
   ['a denied end leaves the prediction standing (LV-44)', 'src/session/live-link.js', '    if (this.engine.ended()) this._denied = this.want = true;\n', '    if (this.engine.ended()) this.want = true;\n', /^LV-44: a denied end/],
   ['a denied end wants no start point (LV-44)', 'src/session/live-link.js', '    if (this.engine.ended()) this._denied = this.want = true;\n', '    if (this.engine.ended()) this._denied = true;\n', /^LV-44: denied/],
   ['a mate\'s end asks for a start point besides (LV-44)', 'src/session/live-link.js', '    if (asked === true && this._end !== null) this.want = false;', '    if (false) this.want = false;', /^LV-44: a mate's end the server/],
-  ['the next hunt asks the last one\'s end (LV-44)', 'src/session/live-link.js', '    this._end = this._endAsked = null; this._denied = false;\n', '', /^LV-44: the end outlived/],
+  ['the next hunt asks the last one\'s end (LV-44)', 'src/session/live-link.js', '    this._end = this._endAsked = null; this._denied = false;', '', /^LV-44: the end outlived/],
   /* Tyler 2026-12-23: a boss's death on screen is saved then (LV-44b) */
   ['a boss killed waits for the ordinary poll (LV-44b)', 'src/session/live-link.js', '    this._noteBoss(now);', '', /^LV-44b: \(.*his death was asked/],
   ['a boss killed inside the floor waits it out (LV-44b)', 'src/session/live-link.js', "this._bossLook ? 'end' : on;", 'this._bossLook ? on : on;', /^LV-44b: \(a mate saved.*(told of the save|took the asks)/],
@@ -2551,6 +2618,9 @@ const MUTANTS = [
   ['a held verdict that differs waits for the next poll (LV-32)', 'src/session/live-link.js', 'this.want = true; if (this._asked) this._asked(); }', 'this.want = true; }', /^LV-32: a held verdict/],
   ['a correction does not name what differed (LV-32)', 'src/session/live-link.js', "      if (v === 'diverged') this._noteDiff(i);\n", '', /^LV-32: the correction/],
   ['the kite compares a last-bit Math (LV-33)', 'src/core/hunt/roles.js', 'const fromMean = (x, y) => Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));', 'const fromMean = (x, y) => Math.hypot(x - cx, y - cy);', /^LV-33/],
+  ['a server that fights otherwise is corrected for ever (LV-46)', 'src/session/live-link.js', '.length >= OFF_SAVES; }', '.length >= Infinity; }', /^LV-46: the prediction was not/],
+  ['a correction whose setup moved too is not counted (LV-46)', 'src/session/live-link.js', '    this._saved(v, hc.world_swing);\n', "    if (v === 'match') this._saved(v, hc.world_swing);\n", /^LV-46: a setup that moved/],
+  ['corrections are counted however far apart (LV-46)', 'src/session/live-link.js', '.slice(-OF_SAVES)', '', /^LV-46: saves that agreed/],
   ['a failed prediction keeps the live delay and asks again (LV-28)', 'src/session/live-link.js', '    if (why === null || this.failure !== null) return false;', '    if (true) return false;', /^LV-28: (the live view did not stop|after the fall-back)/],
   ['a failed prediction never asks for a newer build (LV-28)', 'src/session/live-link.js', "    if (this._stale) { try { this._stale(); }", "    if (false) { try { this._stale(); }", /^LV-28: the site was asked/],
   /* A tab back from the background catches up in slices, and lands the restart one task would have (LV-29). */
@@ -2585,7 +2655,7 @@ const MUTANTS = [
   ['a second kill of a corpse plays its fall again (LV-19)', 'src/hunt-view/scene.js', '        if (falls && dead.has(ev.t)) return true;\n', '', /^LV-19/],
   ['a corpse lies ten seconds among its living twins (LV-60)', 'src/hunt-view/scene-timing.js', '  corpseMs: 3000,', '  corpseMs: 10000,', /^LV-60/],
   ['the timeline keeps the book row of a corpse the screen is done with (LV-25)', 'src/hunt-view/timeline.js', '(past(u, fromMs) || (gone.has(u) && v[2] === 0))', 'past(u, fromMs)', /^LV-25/],
-  ['a corpse turns to face what it last swung at (LV-19)', 'src/hunt-view/scene.js', '          corpse = hook.fallAt(id, age, fell);\n', '          corpse = hook.fallAt(id, age, { dir, diag, hx, hy });\n', /^LV-19/],
+  ['a corpse turns to face what it last swung at (LV-19)', 'src/hunt-view/scene.js', '          corpse = fallPose(id, age) || hook.fallAt(id, age, fell);\n', '          corpse = hook.fallAt(id, age, { dir, diag, hx, hy });\n', /^LV-19/],
   ['a corpse lies where the timeline puts it now (LV-24, Andy a16)', 'src/hunt-view/scene.js', '          ({ x, y } = fell);\n', '', /^LV-24/],
   ['a finished corpse is never forgotten: a long hunt holds every unit it spawned (LV-25)', 'src/hunt-view/scene.js',
     ' && tl.forget(u, now)) { for (const m of perUnit) m.delete(u);', ' && false) { for (const m of perUnit) m.delete(u);', /^LV-25/],

@@ -11,6 +11,7 @@
 //   upgradesFor(cs)              Equip Upgrades' plan          gearRead(ctx)   one read of the account, kept while its sections stand
 //   gearGroups(ctx, cs, list)    a bag's stacks in those four, then what is no gear
 //   useOfSquare(read, cs, x)     one square's use and the hero it is for, for the marks (widgets/gear-marks.js)
+//   storedSpare(ctx, list) · bagHasSpare(ctx, cs)   Storage's spare stacks; has this hero's bag any (the way out of full bags: make-room.js, all-heroes/shelf.js)
 //   upgradesWaiting(ctx)         how many squares are an upgrade for someone: View Upgrades shows while there is one
 //   askUpgrades() / takeUpgradesAsked()   View Upgrades was pressed, so All Heroes opens on its Gear tab, once
 // Display only: every press is judged by the server.
@@ -22,10 +23,13 @@ import { itemLevelOf } from '../core/hunt/danger.js';
 import { bagOf, bankOf, equipmentOf, presetsOf, roleOf, rulesOf, shopOf, skillsOf } from '../session/item-sections.js';
 import { freePiecesOf, pieceById, storedPiecesOf, wornPieceOf } from '../session/piece-sections.js';
 import { levelOf } from '../session/character-sections.js';
+import { settingsOf } from '../session/hunt-sections.js';
 import { huntGear } from './gear-gate.js';
 import { upgradeOf } from './widgets/upgrade-line.js';
 import { itemOf, rowsFor } from './item-verdicts.js';
 import { judgeFor, spareOf } from './loot-for.js';
+import { isRareOnly } from './bag-model.js';
+import { loadoutNeeds } from '../core/upgrade-pick.js';
 
 /** The worn slots in the order a hero is read. */
 const SLOTS = Object.freeze(['weapon', 'shield', 'helmet', 'cape', 'body', 'gloves', 'belt', 'pants', 'boots', 'necklace', 'earrings', 'ring1']);
@@ -56,9 +60,10 @@ export function betterOwned(cs, id) {
 }
 
 /* the best piece of the account for each slot of `cs` that lies in another hero's bag or in Storage: [{ id }], each over what it wears and what its own
-   Equip Upgrades would put there. Read from the top Item Level down and stopped at the first that is an upgrade, so a bag of spares costs nothing */
-function wantedBy(cs, plan, loose) {
-  const eq = equipmentOf(cs) || {}, own = new Set((bagOf(cs) || []).map((r) => r.id)), out = [], done = new Set();
+   Equip Upgrades would put there. Read from the top Item Level down and stopped at the first that is an upgrade, so a bag of spares costs nothing.
+   `done`: slots not asked about (equip-across.js: one it already gives a piece to) */
+export function wantedBy(cs, plan, loose, done = new Set()) {
+  const eq = equipmentOf(cs) || {}, own = new Set((bagOf(cs) || []).map((r) => r.id)), out = [];
   const worn = (k) => (eq[k] ? gearLevel(eq[k], wornPieceOf(cs, k) || null) : 0);
   const planned = new Map(plan ? plan.picks.map((p) => [p.slot, gearLevel(p.id)]) : []);
   for (const id of loose) {
@@ -74,6 +79,9 @@ function wantedBy(cs, plan, loose) {
   return out;
 }
 
+/** Item ids as wantedBy reads them: the highest Item Level first. */
+export const bestFirst = (ids) => bySlot(ids.map((id) => ({ id }))).map((r) => r.id).sort((a, b) => gearLevel(b) - gearLevel(a));
+
 let kept = { key: '', read: null }, now = null;
 /**
  * ONE READ OF THE ACCOUNT, kept while its bags, worn sets, Levels, locks, Storage and Rares stand. A window paints some 200 squares in one go and nothing
@@ -88,6 +96,19 @@ export function gearRead(ctx) {
   queueMicrotask(() => { now = null; });
   return read;
 }
+const idsOf = (plan) => new Set((plan ? plan.picks : []).map((p) => p.piece || p.id));
+/* THE PARTY'S PLANS: a free Rare goes to one hero (played 2026-12-28: Equip All said 8 and put on 7, two heroes counting one ring), the one its Trait is
+   sized on where that hero would wear it, else the first it is an upgrade for */
+function sharedPlans(heroes) {
+  const own = new Map(heroes.map((h) => [h, upgradesFor(h)])), taken = new Set(), out = new Map();
+  for (const h of heroes) {
+    const mine = (p) => !taken.has(p.id) && !(p.suits && heroes.some((o) => o !== h && p.suits.includes((roleOf(o) || {}).id) && idsOf(own.get(o)).has(p.id)));
+    const plan = own.get(h), said = plan && plan.picks.some((p) => p.piece) ? upgradeOf(h, undefined, mine) : plan;
+    for (const p of said ? said.picks : []) if (p.piece) taken.add(p.piece);
+    out.set(h, said);
+  }
+  return out;
+}
 function readAll(ctx) {
   const heroes = heroesIn(ctx), bank = bankOf(ctx.character) || [], rares = freePiecesOf(ctx.character).concat(storedPiecesOf(ctx.character));
   const shop = (cs) => { const s = shopOf(cs); return s ? [...s.bids] : null; };
@@ -95,9 +116,9 @@ function readAll(ctx) {
   const all = !(ctx.account && typeof ctx.account.notOpen === 'function' && ctx.account.notOpen().length);
   const key = JSON.stringify([all, bank, rares, heroes.map((h) => { const r = rulesOf(h); return [h.slot, equipmentOf(h), bagOf(h), (levelOf(h) || {}).level, skillsOf(h), roleOf(h), presetsOf(h), !!huntGear(h), r && [[...r.locked], r.loot], shop(h)]; })]);
   if (kept.key === key && kept.read.heroes.every((h, i) => h === heroes[i])) return kept.read;
-  const plans = new Map(heroes.map((h) => [h, upgradesFor(h)])), picks = new Map(heroes.map((h) => [h, new Set((plans.get(h) ? plans.get(h).picks : []).map((p) => p.piece || p.id))]));
+  const plans = sharedPlans(heroes), picks = new Map(heroes.map((h) => [h, idsOf(plans.get(h))]));
   const loose = [...new Set(heroes.flatMap((h) => (bagOf(h) || []).filter((r) => !lockedOn(h, r.id)).map((r) => r.id)).concat(bank.map((r) => r.id)))].filter(isGear);
-  const top = bySlot(loose.map((id) => ({ id }))).map((r) => r.id).sort((a, b) => gearLevel(b) - gearLevel(a)), who = new Map();
+  const top = bestFirst(loose), who = new Map();
   const want = new Map();
   for (const h of heroes) for (const id of wantedBy(h, plans.get(h), top)) want.set(id, [...(want.get(id) || []), h]);
   /* several could use it: the one Item Details recommends it for (a hood wore one hero's face and was recommended for another, 2026-12-26) */
@@ -157,6 +178,15 @@ export function upgradesWaiting(ctx) {
   for (const id of held) if (read.who.has(id)) n++;
   return n;
 }
+
+/** Storage's stacks nobody needs: no hero can use one, no loadout names it and no hero locked it. A party of Level 55 stood two days with Storage and its bags full, its spare
+    gear 19 and 20 of a kind in Storage, where only a piece at a time could be sold (week audit 132). */
+export function storedSpare(ctx, list = bankOf(ctx.character) || []) {
+  const read = gearRead(ctx), saved = new Set(read.heroes.flatMap((h) => Object.keys(loadoutNeeds(presetsOf(h), (settingsOf(h) || { discipline: null }).discipline, {}))));
+  return list.filter((r) => isGear(r.id) && !isRareOnly(ITEMS[r.id]) && !saved.has(r.id) && !read.heroes.some((h) => lockedOn(h, r.id)) && useOfSquare(read, null, r).use === 'spare');
+}
+/** Has this hero's bag gear that Sell Spare Gear would sell? */
+export const bagHasSpare = (ctx, cs) => { const s = gearRead(ctx).spare.get(cs); return !!s && s.size > 0; };
 
 let asked = false;
 export const askUpgrades = () => { asked = true; };

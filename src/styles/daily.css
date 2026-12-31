@@ -1,0 +1,72 @@
+/* ════════════════════════════════════════════════════════════════════════
+   daily.css — THE PREMIUM DAILY REWARD, FEED THE HEARTH (src/shell/windows/daily.js): the Hearth's fire, the day's choices, the week. Loaded the first time it opens.
+   ════════════════════════════════════════════════════════════════════════ */
+/* `--dr-fire`: the fire's height, so the press always stands over the Hunting HUD without a scroll (a 768 px laptop has 388 px for all of it) */
+.dr { --dr-fire: clamp(240px, calc(100vh - 528px), 300px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.dr [hidden] { display: none; }
+.dr .hh-icon { width: 64px; height: 64px; image-rendering: pixelated; }
+.dr-scene { position: relative; height: var(--dr-fire); overflow: hidden; background: var(--k-void); box-shadow: 0 0 0 1px var(--k-bronze-dd); }
+/* the choices' room goes to the fire, so the window keeps its size */
+.is-claimed > .dr-scene { height: calc(var(--dr-fire) + 92px); }
+.dr-fire { position: absolute; inset: 0; }
+.dr-fire canvas { image-rendering: pixelated; }
+.dr-fire .ti-live { position: absolute; pointer-events: none; }
+/* the pup's name and how far it has grown, over the scene's top left */
+.dr-pup { position: absolute; top: 10px; left: 10px; z-index: 1; font: 600 var(--t-small)/1.2 var(--f-ui); color: var(--k-value); }
+.dr-pup > div { display: grid; grid-template-columns: auto auto; column-gap: 10px; row-gap: 5px; padding: 6px 9px 7px; background: color-mix(in srgb, var(--k-void) 82%, transparent); }
+.dr-pup b { font-weight: 600; color: var(--k-title); }
+.dr-pup span { text-align: right; font-variant-numeric: tabular-nums; }
+.dr-pup i { grid-column: 1 / -1; height: 4px; background: linear-gradient(var(--k-ember-2), var(--k-ember-2)) 0 0 / var(--at) 100% no-repeat var(--k-rule-dark); }
+.dr-won { position: absolute; inset: 12px 12px 14px; display: grid; justify-items: center; align-content: space-between; }
+.dr-won > b { font: 700 var(--t-h2)/1.2 var(--f-display); color: var(--k-title); text-align: center; text-shadow: 0 2px 0 var(--k-void), 0 0 6px var(--k-void), 0 0 12px var(--k-void); }
+/* it stands over the flames' tips, not in their light */
+.dr-won.is-new > .hh-icon { animation: dr-rise .9s steps(18) .25s backwards; }
+.dr-won.is-new > b { animation: dr-show .3s steps(4) 1s backwards; }
+@keyframes dr-rise { from { transform: translateY(132px); opacity: 0; } 30% { opacity: 1; } }
+@keyframes dr-show { from { opacity: 0; } }
+.dr-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.dr-picks[data-n="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.dr-pick { --fl: var(--k-title); display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 80px; padding: 7px 10px; text-align: left; cursor: pointer;
+  border: 1px solid var(--k-bronze-dd); background: linear-gradient(to top, color-mix(in srgb, var(--fl) 26%, transparent), transparent 62%) var(--k-void); font: 600 var(--t-body)/1.2 var(--f-ui); color: var(--k-value); }
+.dr-picks[data-n="4"] .dr-pick { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 2px; padding: 5px 4px 7px; text-align: center; }
+.dr-scene:has(+ .dr-picks[data-n="4"]:not([hidden])) { height: calc(var(--dr-fire) - 22px); }
+.dr-pick[data-flame="honey"] { --fl: var(--m-torch-1); }
+.dr-pick[data-flame="marsh"] { --fl: var(--m-frost-0); }
+.dr-pick[data-flame="borax"] { --fl: var(--powder-borax); }
+.dr-pick[data-flame="cinnabar"] { --fl: var(--powder-cinnabar); }
+.dr-pick[data-flame="quicklime"] { --fl: var(--powder-quicklime); }
+.dr-pick:hover { border-color: var(--k-head); }
+.dr-pick[aria-pressed="true"] { border-color: var(--k-title); box-shadow: inset 0 0 0 1px var(--k-title); color: var(--k-title); }
+.dr-pick:focus-visible { outline: 2px solid var(--k-title); outline-offset: 2px; }
+.dr-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 44px; }
+.dr-foot > .hw-primary { flex: none; margin-left: auto; min-width: 152px; }
+.dr-when { flex: 1; min-width: 0; text-align: right; font: 500 var(--t-small)/1.25 var(--f-ui); font-variant-numeric: tabular-nums; color: var(--k-value); }
+.dr-week { flex: none; display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.dr-day { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; height: 44px; background: var(--k-void); box-shadow: inset 0 0 0 1px var(--k-rule-dark); font: 600 var(--t-small)/1 var(--f-ui); color: var(--k-count); }
+.dr-day > i { font-style: normal; white-space: nowrap; }
+.dr-day.is-last { padding: 0 10px 0 6px; }
+.dr-day .hh-icon { width: 32px; height: 32px; }
+.dr-day.is-taken { background: color-mix(in srgb, var(--k-ember-2) 45%, var(--k-void)); box-shadow: inset 0 0 0 1px var(--k-bronze-dd); color: var(--k-title); }
+.dr-day.is-now { box-shadow: inset 0 0 0 2px var(--k-title); color: var(--k-title); }
+:root[data-ui="iron"] .dr > .hh-intent-msg:empty { display: none; }
+@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
+  .dr { --dr-fire: 200px; gap: 8px; }
+  .dr-scene:has(+ .dr-picks[data-n]), .is-claimed > .dr-scene { height: 200px; }
+  .dr .hh-icon { width: 32px; height: 32px; }
+  .dr-won > .hh-icon { width: 64px; height: 64px; }
+  .dr-picks, .dr-picks[data-n="4"] { gap: 6px; }
+  .dr-foot > .hw-primary { min-width: 0; }
+}
+/* no room for a choice's picture beside its name, nor for the week beside the press (daily.js sets both from the page's own size) */
+.dr.is-tight .dr-pick { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 4px; min-height: 72px; padding: 6px 3px; text-align: center; font-size: var(--t-small); }
+.dr.is-tight > .dr-foot { flex-wrap: wrap; gap: 8px; }
+.dr.is-tight .dr-week { flex: 1 1 100%; gap: 3px; }
+.dr.is-tight .dr-day { flex: 1; min-width: 0; height: 40px; }
+.dr.is-tight .dr-day.is-last { flex: none; }
+.dr.is-tight > .dr-foot > .hw-primary { flex: 1; }
+.dr.is-tight .dr-when:empty { display: none; }
+/* a short screen: the fire on the left, what to press beside it; claimed, the fire takes the row */
+.dr.is-short:not(.is-claimed) { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-content: start; }
+.dr.is-short:not(.is-claimed) > .dr-scene:has(+ .dr-picks[data-n]) { grid-row: 1 / span 3; height: 240px; }
+.dr.is-short.is-claimed > .dr-scene { height: 200px; }
+@media (prefers-reduced-motion: reduce) { .dr-won.is-new > * { animation: none; } }

@@ -20,27 +20,27 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 <!-- GENERATED:COUNTS (tools/balance-program/levers.mjs --write) -->
 | Category | Levers | Global | Archetype | Content | Exception | On a knob | Not playable | A test asserts it |
 |---|---|---|---|---|---|---|---|---|
-| Base damage coefficients | 18 | 17 | 1 | 0 | 0 | 4 | 12 | 9 |
+| Base damage coefficients | 19 | 18 | 1 | 0 | 0 | 4 | 13 | 10 |
 | Skill scaling | 10 | 7 | 0 | 3 | 0 | 1 | 3 | 6 |
-| Level scaling | 9 | 7 | 0 | 0 | 2 | 4 | 3 | 6 |
+| Level scaling | 10 | 8 | 0 | 0 | 2 | 4 | 4 | 7 |
 | Weapon power and attack frequency | 6 | 2 | 3 | 1 | 0 | 1 | 0 | 2 |
-| Spell coefficients, costs, cooldowns and areas | 28 | 6 | 1 | 20 | 1 | 1 | 4 | 17 |
+| Spell coefficients, costs, cooldowns and areas | 29 | 6 | 1 | 21 | 1 | 1 | 5 | 18 |
 | Healing and shielding | 2 | 0 | 0 | 1 | 1 | 0 | 0 | 0 |
 | Armor and mitigation | 8 | 5 | 2 | 0 | 1 | 3 | 2 | 3 |
 | Resistances | 5 | 2 | 0 | 2 | 1 | 0 | 2 | 2 |
 | Critical chance and damage | 3 | 1 | 1 | 0 | 1 | 1 | 0 | 0 |
 | Life and mana leech | 2 | 0 | 0 | 2 | 0 | 0 | 1 | 0 |
 | Regeneration | 6 | 5 | 0 | 0 | 1 | 2 | 4 | 3 |
-| Monster HP, damage, armor, resistances and behavior | 41 | 17 | 9 | 6 | 9 | 5 | 26 | 30 |
-| Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
-| Monster XP and loot values | 28 | 16 | 0 | 6 | 6 | 2 | 18 | 20 |
-| Equipment stats and progression | 34 | 13 | 5 | 13 | 3 | 0 | 21 | 25 |
+| Monster HP, damage, armor, resistances and behavior | 45 | 21 | 9 | 6 | 9 | 5 | 30 | 34 |
+| Spawn pacing and encounter composition | 11 | 9 | 0 | 2 | 0 | 0 | 5 | 5 |
+| Monster XP and loot values | 29 | 17 | 0 | 6 | 6 | 2 | 19 | 21 |
+| Equipment stats and progression | 36 | 13 | 6 | 14 | 3 | 0 | 22 | 26 |
 | Imbuement effects | 2 | 1 | 0 | 1 | 0 | 0 | 2 | 1 |
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
-| Economy sources and sinks | 61 | 47 | 2 | 12 | 0 | 0 | 54 | 48 |
-| **All** | **296** | 164 | 30 | 74 | 28 | 25 | 167 | 187 |
+| Economy sources and sinks | 62 | 47 | 2 | 13 | 0 | 0 | 55 | 49 |
+| **All** | **308** | 172 | 31 | 77 | 28 | 25 | 177 | 197 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
@@ -170,7 +170,7 @@ Each row below is a flag on a lever, with its evidence label. The sources are th
 | contradictory | `mon.danger-ramp` The gentle-ground ramp | A Level threshold that changes combat math. 44 asks for Tyler's explicit yes. Tyler S-15 a (2026-11-21) approved "gentle first grounds" | 44 X-DANGER-RAMP. Rulings-of-record S-15 |
 | contradictory | `mon.roles` Monster roles | The boss blow is held to a third of the FLOOR hero's HP however deep he lives: a designer rule, never ruled by Tyler | 44 X-BOSS-FLOOR-CAP, CONFIRMED |
 | contradictory | `mon.art-tier-scale` Monster damage by art tier | A monster's damage depends on its art | 44 summary item 7 |
-| contradictory | `mon.rows` A monster row's stats (formula rows and hand rows) | The Rat King's attack is held at 6 so his Tail Lash stays under 35% of the floor hero: the cap should bound his spell, not his attack | 44 X-NAMED-RAT-KING, CONFIRMED |
+| contradictory | `mon.rows` A monster row's stats (formula rows and hand rows) | The Rat King's attack is held at 6 so his Mace Swing stays under 35% of the floor hero: the cap should bound his spell, not his attack | 44 X-NAMED-RAT-KING, CONFIRMED |
 | contradictory | `mon.spells` Monster spells | Three spells had their multiples lowered so the +10% monster step would not pass 35% of a floor hero (Hot Coal, Bone Slide, Snuff the Candles): a bound written as three rows | 44 X-SPELL-HOLDS, HYPOTHESIS (rows not read) |
 | contradictory | `mon.boss-kinds` Boss kinds and the ramp | The boss blow is held to a third of the FLOOR hero's HP however deep he lives: a designer rule, never ruled by Tyler | 44 X-BOSS-FLOOR-CAP, CONFIRMED |
 | contradictory | `mon.boss-rooms` Boss room clocks (halls and called bosses) | GR-30's hall number acts on HP against a fixed clock, so a hall is won or lost at a DPS threshold: a cliff by construction, like the tiers. Nobody has sized a hall at Levels 25, 52 and 75 | 02-world GR-30 PROVISIONAL. Cliff COMPUTED from the rule, HYPOTHESIS until the hall grader plays it |
@@ -229,8 +229,9 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-built | `cache.price` Ground caches: the pace, the fee and what an opening offers | Economy sources and sinks | opened in town, outside a hunted cell |
 | not-built | `carry.price` Carry-over: parts and a fee a Trait step | Economy sources and sinks | the verb waits for trait_pieces (wave 4) |
 | not-built | `flame.levers` The Inner Flame: burn, room, luck, top rank, curve, fuel worth | Rare-drop probabilities | no roller reads luck until lane/drop-formula (wave 4). The switch inner_flame is off |
-| not-built | `gear.cuts` Gear cuts and Fine: how far a cut moves a plain piece, how often a drop lands as one or as Fine, and how often another weight or kind of weapon drops | Equipment stats and progression | the cut stat shift is read by the item rows. No engine path re-derives them from the dial |
+| not-built | `gear.cuts` Gear cuts and Fine (owned pieces only since 2026-12-26): how far a cut moves a plain piece, what Fine adds, and how often another weight or kind of weapon drops | Equipment stats and progression | the cut stat shift is read by the item rows. No engine path re-derives them from the dial |
 | not-built | `gear.ground-tier` The base tier a scale ground drops | Equipment stats and progression | read as the item Level of every scale drop (danger.js scaleItemLevels, lane/r10) and the base of the power step. No matrix RUN names a scale ground |
+| not-built | `gear.masterwork` Masterwork: how far a finished plain piece rises and the work it takes | Equipment stats and progression | read by the item rows at load, as Fine is |
 | not-built | `gear.named-piece` A ground's named Scarce piece, a rung over its base | Equipment stats and progression | read as the item Level of one Scarce drop and the gear part it makes. No matrix RUN names a scale ground |
 | not-built | `gear.signatures` Signatures: each named piece's one rule, as reaction rows | Equipment stats and progression | dark: SIGNATURE_RULES.live false, nothing drops or hands one. Only the tests hand a hero `wornSignature` (tests/hunt-core/signature-rules.mjs) |
 | not-built | `gear.slot-weights` Gear slot weights | Equipment stats and progression | the power step (R9) reads it |
@@ -247,7 +248,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-built | `resist.storm-necrotic` Storm mana burn and Necrotic heal cut | Resistances | dark behind src/data/necrotic-storm.js live: false. The knobs stormDrain and necroticCut move numbers no cell reads until a patch switches it on |
 | not-built | `signature.near-fall` Near fall-back: how close to the stance's line a Signature's reaction fires | Equipment stats and progression | no Signature row reacts to it |
 | not-built | `spell.answers` The answers to a wind-up: Parried's window, the push bound and a boss's limit | Spell coefficients, costs, cooldowns and areas | no played bar slots Parry or Stagger yet: both are the player's picks, off every default bar (23 section 9 step 8 re-runs the move table) |
-| not-built | `spell.big-moves` The moves that leap, throw, tear loose and run | Spell coefficients, costs, cooldowns and areas | no played bar picks one yet |
+| not-built | `spell.big-moves` The Ultimate Abilities and the one Talent that lunges | Spell coefficients, costs, cooldowns and areas | no played bar picks one yet |
 | not-built | `spell.status-keys` Stacking keys: how one effect's sources count | Spell coefficients, costs, cooldowns and areas | no hero carries an add-key status yet |
 | not-built | `spell.statuses-hidden` The hidden statuses (E2): Poison, Armor Break, Weakened, Silenced, Burning Ground, Guarded, Emboldened, Renewing, and the engine pieces: Mending, Echo, Sapped, Frozen Ground, Blunted, Kindled, Steeped, Stoked, Whetted, Braced | Spell coefficients, costs, cooldowns and areas | hidden: no move, Trait or Signature lands them yet (the Roads, the Wraps) |
 | not-built | `temper.steps` Temper on steps: ranks by Level, price in hours of wage, the re-seat | Equipment stats and progression | the switch temper_steps is off and the Temper Kit is not an item. T1 measured with tools/balance-program/candidates/temper-5.json |
@@ -256,6 +257,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `amount.blow-top` A hero's blow at a gap of 0, by weapon type | Base damage coefficients | played by the V1 probe. No matrix run plans a stance |
 | not-in-runs | `amount.cut-steps` What a gear cut moves on a scaled ground | Armor and mitigation | the matrix kits wear standard pieces, never a cut |
 | not-in-runs | `amount.defense-split` Armor and ward by armor weight | Armor and mitigation | played by the V1 probe. No matrix run plans a stance |
+| not-in-runs | `amount.first-arm` What the first real weapon adds on the first three grounds | Base damage coefficients | played on real parties dressed down to an early Level |
 | not-in-runs | `amount.first-bonus` What the first helmet, legs and boots add to a hero's blows on the two starting grounds | Base damage coefficients | every matrix kit wears all three pieces |
 | not-in-runs | `amount.pressure` What a monster's row blow lands at a gap of 0 | Monster HP, damage, armor, resistances and behavior | played by the V1 probe (stage3 cells). No matrix run plans a stance |
 | not-in-runs | `amount.roll-spread` The one roll of every amount | Base damage coefficients | played by the V1 probe. No matrix run plans a stance |
@@ -266,13 +268,19 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `danger.climb` The climb and the fall back | Spawn pacing and encounter composition | played by the V1 probe only |
 | not-in-runs | `danger.coin-below` Coin under the reference depth | Monster XP and loot values | a pure rule: tests/party-pay.mjs PP-3 (PP-1 retired 2026-12-12, one kind of hunt) |
 | not-in-runs | `danger.coin-level` The scale's coin level | Monster XP and loot values | played by the V1 probe only |
-| not-in-runs | `danger.deep` Depths past 20, on Bold alone | Monster XP and loot values | the matrix cells play Steady |
+| not-in-runs | `danger.deep` Depths past 20 | Monster XP and loot values | the matrix cells play Steady |
+| not-in-runs | `danger.deep-blows` Monster blows past Depth 25 | Monster HP, damage, armor, resistances and behavior | played on real parties (tools/real-parties) |
+| not-in-runs | `danger.deep-coin` Gold past Depth 22 | Monster XP and loot values | the matrix cells play Steady |
+| not-in-runs | `danger.early-blows` Monster blows on the first three grounds | Monster HP, damage, armor, resistances and behavior | played on real parties dressed down to an early Level |
 | not-in-runs | `danger.entry-steps` A ground pays its first Levels at its own rate | Monster XP and loot values | no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the first Levels |
 | not-in-runs | `danger.fade-past-band` An outgrown ground fades past its band | Monster XP and loot values | no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the outgrown Levels |
+| not-in-runs | `danger.fallen-back` A slain hero's return | Level scaling | the server's, over several hunts |
 | not-in-runs | `danger.formula-step` Where a formula ground's reference monsters stand | Monster HP, damage, armor, resistances and behavior | played by the V1 probe only (tools/balance-program/redesign/tuning/roles) |
 | not-in-runs | `danger.friend-pay` Heroes of two or more accounts at a kill earn a little more Level XP | Monster XP and loot values | the balance runs play own fours, which never read it |
+| not-in-runs | `danger.ground` What a ground's monsters do past Depth 25 | Monster HP, damage, armor, resistances and behavior | played on real parties (tools/real-parties) |
 | not-in-runs | `danger.ground-rates` What every hunting ground pays, by one rule | Monster XP and loot values | solved by tools/ground-rates.mjs --write, which plays every ground |
 | not-in-runs | `danger.holder-line` The holding tank's line | Monster HP, damage, armor, resistances and behavior | played by spell-run.mjs (plan P) on the real engine |
+| not-in-runs | `danger.late-health` Monster Health past Level 48 | Monster HP, damage, armor, resistances and behavior | played on real parties (tools/real-parties/leveling) |
 | not-in-runs | `danger.loot-step` Loot follows depth | Monster XP and loot values | played by the V1 probe (candidate loot-depth-off pairs it away) |
 | not-in-runs | `danger.open-gap` A start ground pays from its opening step | Monster XP and loot values | played by tests/early-pace.mjs on the new player's life (tools/balance-sim/life.mjs) |
 | not-in-runs | `danger.party-pay` A party pays each head more Level XP than alone | Monster XP and loot values | no fight reads it: a party cell's Level XP times it |
@@ -324,7 +332,8 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `reward.tower-first-gold` The Burning Tower's first-climb gold | Monster XP and loot values | the matrix plays no climb |
 | not-in-runs | `roles.close-alone` The hero roles that slip the close when they hunt alone | Monster HP, damage, armor, resistances and behavior | played by supply-bands.mjs on a scratch copy of the row. No matrix run plans a stance |
 | not-in-runs | `roles.table` Monster roles (reach, range, splash, held, blow) | Monster HP, damage, armor, resistances and behavior | played by the V1 probe with --styles (lineups) against the roles-off candidate. No matrix run plans a stance |
-| not-in-runs | `signature.upgrade` A Signature weapon's upgrade: its price | Economy sources and sinks | a purse price: no measured hunt pays it |
+| not-in-runs | `signature.upgrade` A Signature's upgrade: its price | Economy sources and sinks | a purse price: no measured hunt pays it |
+| not-in-runs | `spell.spirit-blades` Spirit Blades: its abilities, their statuses and the guard of a blade at home | Spell coefficients, costs, cooldowns and areas | played on real parties (tools/real-parties) |
 | not-in-runs | `sustain.mana-seconds` The reference healer's mana in seconds of casting | Regeneration | a definition checked against the heal row and the pool, not a dial the engine reads yet |
 | not-in-runs | `sustain.shares` Sustain shares at the reference (regeneration, heal spells, food) | Regeneration | a reading the V1 probe makes (tools/balance-program/redesign/foundations/run.mjs). The engine reads the heal rows and rates, not these yet |
 | outside-hunt | `damage.permanent-cap` Cap on permanent perks | Base damage coefficients | the kits hold no House rooms or renown, so no cell carries a permanent perk to cap |
@@ -332,6 +341,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | outside-hunt | `econ.block-rule-offer` When the standing block rule is offered | Economy sources and sinks | a coach card's trigger, never read by a cell |
 | outside-hunt | `econ.block-rule-reserve` The standing block rule's purse reserve | Economy sources and sinks | a purse rule, never read by a cell. Tools/balance-program/redesign/sinks/ledger.mjs models it |
 | outside-hunt | `econ.clans` Founding a clan | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |
+| outside-hunt | `econ.daily-reward` The Premium daily reward, seven days over and over | Economy sources and sinks | a gift in town, never read by a cell |
 | outside-hunt | `econ.faction-stock` The quartermasters' stock (the two sides' pieces) | Economy sources and sinks | a piece is claimed or bought in town, never by a cell |
 | outside-hunt | `econ.hall-works` Hall Works price | Economy sources and sinks | a purchase in town, never read by a cell |
 | outside-hunt | `econ.hearth` The Hearth: named fuels and their burn | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |

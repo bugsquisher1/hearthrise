@@ -37,6 +37,8 @@
 /* the item art's own size mark, a dot in its corner for 12 hours, says nothing about a skill */
 :root[data-ui="iron"] .tr-ico { flex: none; width: 32px; height: 32px; clip-path: polygon(0 0, 100% 0, 100% 82%, 82% 82%, 82% 100%, 0 100%); }
 :root[data-ui="iron"] .tr-ico .hh-icon { display: block; width: 32px; height: 32px; }
+/* the four tabs' pictures name a skill, not an item to use: only the item's own socket is lit */
+:root[data-ui="iron"] .tr-ico .hh-icon { background: none; animation: none; }
 
 /* ── THE TALLY STICK ── */
 :root[data-ui="iron"] .tr-stick { position: relative; margin: 26px 0 24px; }
@@ -56,7 +58,7 @@
 :root[data-ui="iron"] .tr-gear { display: flex; align-items: center; gap: calc(5 * var(--m-ap)); margin: calc(2 * var(--m-ap)) 0 var(--m-ap); }
 :root[data-ui="iron"] .tr-gear > .ik-sock { flex: none; }
 :root[data-ui="iron"] .tr-vs { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: calc(8 * var(--m-ap)); text-align: right; line-height: 1.15; color: var(--k-label); }
-:root[data-ui="iron"] .tr-vs > span { text-align: left; white-space: nowrap; }
+:root[data-ui="iron"] .tr-vs > span { text-align: left; }
 :root[data-ui="iron"] .tr-vs > em { font: 700 var(--t-micro)/1.15 var(--f-label); font-style: normal; color: var(--k-count); }
 :root[data-ui="iron"] .tr-vs > b { color: var(--k-value); }
 :root[data-ui="iron"] .tr-vs > .is-item { color: var(--k-new); }
@@ -102,7 +104,9 @@
 :root[data-ui="iron"] .tr-to span { display: block; line-height: 1.1; color: var(--k-label); }
 :root[data-ui="iron"] .tr-to b { font: 700 var(--t-h2)/1.2 var(--f-display); color: var(--k-value); }
 :root[data-ui="iron"] .tr-to .is-to > b { color: var(--k-new); }
-:root[data-ui="iron"] .tr-to u { margin-left: calc(3 * var(--m-ap)); text-decoration: none; font-weight: 700; color: var(--k-label); }
+:root[data-ui="iron"] .tr-to u { text-decoration: none; font-weight: 700; color: var(--k-label); }
+:root[data-ui="iron"] .tr-to > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: calc(3 * var(--m-ap)); }   /* the share drops under a long skill instead of running into the arrow (words audit 137) */
+:root[data-ui="iron"] .tr-to > div > span { flex: 1 0 100%; }
 :root[data-ui="iron"] .tr-to.is-long b { font-size: var(--t-small); }
 :root[data-ui="iron"] .tr-to.is-long u { display: block; margin: 0; }
 :root[data-ui="iron"] .tr-tiles.is-long b { white-space: normal; line-height: 1.1; }
@@ -124,6 +128,7 @@
 :root[data-ui="iron"] .tr-tile.is-cut { opacity: .62; }
 :root[data-ui="iron"] .tr-tile > em { display: block; font: 700 var(--t-micro)/1.15 var(--f-ui); font-style: normal; color: var(--k-gold); }
 :root[data-ui="iron"] .tr-tile > b { display: block; font: 700 var(--t-micro)/1.4 var(--f-display); letter-spacing: -.03em; color: var(--k-value); }
+:root[data-ui="iron"]:lang(pl) .tr-tile > b { letter-spacing: -.07em; }   /* "Strzelectwo" (words audit 160) */
 :root[data-ui="iron"] .tr-tile > u { display: block; text-decoration: none; font-weight: 700; color: var(--k-new); }
 :root[data-ui="iron"] .tr-bar { display: block; height: 8px; margin: 2px calc(4 * var(--m-ap)) 3px; padding: 2px; box-sizing: border-box; background: var(--k-void); box-shadow: inset 0 0 0 1px var(--k-groove); }
 :root[data-ui="iron"] .tr-bar > i { display: block; height: 4px; background: linear-gradient(var(--k-new) 25%, var(--k-ember-3) 25% 50%, var(--k-ember-1) 50%); }
@@ -156,6 +161,8 @@
   :root[data-ui="iron"] .tr-c { grid-column: 3; grid-row: 1 / 3; min-width: 0; }
   :root[data-ui="iron"] .tr-vs { column-gap: calc(5 * var(--m-ap)); }
   :root[data-ui="iron"] .tr-gear { gap: calc(4 * var(--m-ap)); }
+  :root[data-ui="iron"] .tr .tr-stops .tr-drop { padding-inline: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .tr-to.is-long b { letter-spacing: -.05em; }
   :root[data-ui="iron"] .tr-cells { gap: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"] .tr-cells b { font-size: var(--t-small); }
   :root[data-ui="iron"] .tr-plate { padding-inline: calc(2 * var(--m-ap)); }

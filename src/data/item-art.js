@@ -22,7 +22,7 @@ export const PIXEL_DIR = 'assets/icons-bundle/pixel/items/';
 /* THE ABILITY ICONS: 32x32 pixel tiles, one per ability, under assets/icons-bundle/pixel/abilities/<id>.png
    (ported from the hunt sim's set, the same 32 px grid as the items; Rend, Protective Ward, Frost Slam,
    Shelter, Stagger, Parry, Gash, Sweeping Blow and Power Strike are drawn in that family by tools/world-art/ability-tiles.mjs, the last forty-four, each weapon's own of 2026-12-23, by
-   tools/world-art/weapon-ability-tiles.py). A new ability with no tile is a tests/pixel-icons.mjs finding. */
+   tools/world-art/weapon-ability-tiles.py, and Spirit Blades' twelve by spirit-blade-icons.py). A new ability with no tile is a tests/pixel-icons.mjs finding. */
 export const ABILITY_DIR = 'assets/icons-bundle/pixel/abilities/';
 /* signs with no item or ability behind them: a status effect a creature lays (fx_*), a task's or a window's mark (sign_*) */
 export const SIGN_DIR = 'assets/icons-bundle/pixel/signs/';
@@ -40,7 +40,8 @@ export const ABILITY_ART = Object.freeze(['challenge', 'flame_strike', 'power_st
   'pinning_throw', 'impale', 'spear_volley', 'hunters_resolve', 'shield_brace', 'finishing_throw', 'barbed_spear', 'hold_ground',
   'reap', 'long_cut', 'full_circle', 'shackle', 'gather_in', 'far_hook', 'harvest_ring', 'tangle', 'last_sheaf',
   'ink_lash', 'unwrite', 'slow_rot', 'turn_the_page', 'blood_ledger', 'last_page', 'kindling_page',
-  'shield_bash', 'iron_wall', 'bristle', 'rime_strike', 'shield_throw', 'slow_water', 'thorn_ward', 'nettle_field', 'held_breath',
+  'shield_bash', 'iron_wall', 'bristle', 'rime_strike', 'shield_throw', 'give_it_back', 'topple', 'all_together', 'get_behind_me', 'bleed_them_dry', 'white_out', 'nothing_wasted', 'living_flame', 'turned_to_a_toad', 'twice_the_size', 'reflection', 'dead_weight', 'battering_ram', 'straight_through', 'sentry_turret', 'not_yet', 'dont_let_go', 'scarecrow', 'powder_keg', 'crossed_out', 'back_from_the_page', 'thrown_back', 'harvest_supper', 'hammerfall', 'let_fly', 'short_fuse', 'breaking_wave', 'bowled_over', 'tear_loose', 'loose_binding', 'slow_water', 'thorn_ward', 'nettle_field', 'held_breath',
+  'there_and_back', 'burning_blades', 'called_home', 'wide_orbit', 'crossed_blades', 'stuck_fast', 'frozen_blades', 'three_ways', 'closed_circle', 'every_blade', 'dead_center', 'one_for_each',
   'mend']);   // no weapon casts Mend (2026-12-23), but its Road is on the Talents map until the new Talents replace it
 
 /* THE SHOP'S BASIC SUPPLIES (salted food, thin drinks, plain ammo) are not items, so they are not under
@@ -85,4 +86,6 @@ export const ITEM_ART_AHEAD = Object.freeze([
   /* the Greenfire Smelter's (tools/world-art/bellowsmouth-icon.mjs) */
   'bellowsmouth_wand',
   /* the Chain Scythe's, the Javelin's and the Grimoire's Signatures (tools/world-art/import-signature-icons-2026-12-05.mjs PICKS_NEW_WEAPONS) */
-  'hobbs_come_along', 'sowers_regret', 'gatekeepers_answer', 'old_splinter', 'next_of_kin', 'hags_long_list']);
+  'hobbs_come_along', 'sowers_regret', 'gatekeepers_answer', 'old_splinter', 'next_of_kin', 'hags_long_list',
+  /* Spirit Blades' (tools/world-art/spirit-blade-icons.py): the two Signatures, the tower's four in key order and the Banded Company's, before their rows land */
+  'the_fourth_blade', 'lantern_moths', 'knife_grinders_blades', 'ford_lantern_blades', 'candle_bearers_blades', 'first_spark_blades', 'banded_spirit_blades']);

@@ -102,7 +102,7 @@ function stale(sc, r, cs) {
 }
 
 /** Everything for sale now, every page. */
-function readForSale(ctx, cs, sc) {
+export function readForSale(ctx, cs, sc) {
   return once(sc, 'browse', async () => {
     const rows = [];
     let after;
@@ -204,13 +204,13 @@ const RARES_PAGE = 25;
 const raresKey = (f) => [f.slot, f.rarity, f.trait, f.rank].join('|');
 
 /** Browse's Rares: the first page for the two filters, or (`more`) the next page after the rows read. A read whose filters moved while it
-    was out is dropped and asked again for the filters standing. */
-export function readRares(ctx, cs, sc, more) {
+    was out is dropped and asked again for the filters standing. `keep`: that many rows stand on screen, so as many are read before any moves. */
+export function readRares(ctx, cs, sc, more, keep = 0) {
   const f = sc.rares;
   if (more && !f.next) return Promise.resolve();
   return once(sc, 'rares', async () => {
-    const key = raresKey(f);
-    const r = await marketPieces(cs, { slot: f.slot || undefined, rarity: f.rarity || undefined, trait: f.trait || undefined, minRank: f.trait && f.rank > 1 ? f.rank : undefined, after: more ? f.next : undefined, limit: RARES_PAGE });
+    const key = raresKey(f), ask = { slot: f.slot || undefined, rarity: f.rarity || undefined, trait: f.trait || undefined, minRank: f.trait && f.rank > 1 ? f.rank : undefined, limit: RARES_PAGE };
+    const r = await marketPieces(cs, { ...ask, after: more ? f.next : undefined });
     if (raresKey(f) !== key) { setTimeout(() => readRares(ctx, cs, sc), 0); return null; }
     if (!r.ok) { stale(sc, r, cs); ctx.refresh('market'); return r; }
     takeRules(sc, r.body.rules, cs);
@@ -221,10 +221,18 @@ export function readRares(ctx, cs, sc, more) {
     f.forging = forgeOpen(cs);
     f.byTrait = !!by && typeof by === 'object' && (by.trait || '') === f.trait && by.min_rank === (f.trait ? f.rank : 1);
     if (!f.byTrait && f.trait) { f.trait = ''; f.rank = 1; setTimeout(() => readRares(ctx, cs, sc), 0); return null; }
-    const had = more && f.rows ? f.rows : [];
-    const seen = new Set(had.map((x) => x.id));
-    f.rows = had.concat(page.rows.filter((x) => !seen.has(x.id)));
-    f.next = page.next;
+    let had = more && f.rows ? f.rows : [], next = page.next;
+    const add = (list) => { const seen = new Set(had.map((x) => x.id)); had = had.concat(list.filter((x) => !seen.has(x.id))); };
+    add(page.rows);
+    while (next && had.length < keep) {
+      const q = await marketPieces(cs, { ...ask, after: next });
+      if (raresKey(f) !== key) { setTimeout(() => readRares(ctx, cs, sc), 0); return null; }
+      if (!q.ok) { stale(sc, q, cs); ctx.refresh('market'); return q; }
+      const p = piecesPageOf(q.body);
+      add(p.rows); next = p.next;
+    }
+    f.rows = had;
+    f.next = next;
     sc.readMsg = '';
     ctx.refresh('market');
   });

@@ -205,6 +205,7 @@ function fakeWorld(M) {
   const calls = [];
   const hunting = new Set();  // 'uid:slot' out on a hunt (the server holds no body for it)
   const back = new Set();     // 'uid:slot' back from a hunt: its hunt section names the ENDED session; set down at the arrival
+  const training = new Set(); // 'uid:slot' in training: an open session on a training ground, its body in town (3226-training-in-its-yard.sql)
   /* 'uid:slot' -> { weapon, outfit }: what a character holds and chose, as TW-16 reads the chain: its walker's
      role is its own `role` section's (the worn weapon's, hunt-roles.js roleForWeapon = hr_hunt_weapon_roles), its
      outfit the one it chose. A character with no look is the healer the older rules expect. */
@@ -235,6 +236,7 @@ function fakeWorld(M) {
         const e = hunting.has(key) ? clone(FIXTURE) : townEnvelope(names.get(uid));
         /* hr_hunt_section_view names the open OR NEWEST session: a hero home from a hunt still has one, ended */
         if (!hunting.has(key) && back.has(key)) e.hunt = Object.assign(clone(FIXTURE.hunt), { ended: true });
+        if (training.has(key)) e.hunt = Object.assign(clone(FIXTURE.hunt), { hunt_id: 'training_yard_melee' });
         const l = looks.get(key);
         if (l) {
           e.role = { id: roleOfLook(l), weapon: l.weapon };
@@ -279,7 +281,7 @@ function fakeWorld(M) {
     accrue: async () => ({ ok: true, body: { accrued: false } }),
   });
   /* the role the server names for a walker with a look (TW-16 sets it from the chain's body) */
-  const world = { pos, stands, names, blocks, calls, hunting, back, looks, link, walkerRole: roleOfLook, IDLE, ARRIVE };
+  const world = { pos, stands, names, blocks, calls, hunting, back, training, looks, link, walkerRole: roleOfLook, IDLE, ARRIVE };
   return world;
 }
 const tick = () => new Promise((ok) => setTimeout(ok, 0));
@@ -703,6 +705,13 @@ async function pureRules(M) {
     again = await b.seen();
     if (again.length || w11.calls.slice(mark).some(asksForBody))
       fail('TW-11 a character that went hunting still stands in town: own slots ' + JSON.stringify(again));
+    // a character in training is in town, at the yard (Tyler 2026-12-26: "Training needs to not be at the hunting gate"): kept alive as any other
+    w11.hunting.delete(TYLER + ':1'); w11.training.add(TYLER + ':1');
+    await b.a.character(1).load();
+    if (b.a.character(1).read('hunt').hunt_id !== 'training_yard_melee') fail('TW-11 HARNESS: the parked character never read its training');
+    const drill = w11.calls.length;
+    again = await b.seen();
+    if (again.join() !== '1' || !w11.calls.slice(drill).some(asksForBody)) fail('TW-11 a parked character in training is not in town: own slots ' + JSON.stringify(again));
     b.a.close(0); b.a.close(1);
   }
   // TW-13: viewed while it hunts, then another character is viewed: back from the hunt, it stands where the server sets it down.
@@ -1039,7 +1048,7 @@ async function pageRules(overrides, shots) {
     if (moves.some((c) => c.body.p_x !== 4 || c.body.p_y !== 11)) fail('TW-8 the hero did not start on its server stand (4,11): it published ' + JSON.stringify(moves.map((c) => [c.body.p_x, c.body.p_y])));
     if (moves.length > 5) fail('TW-8 the hero published ' + moves.length + ' times in about 3 s');
     if (shots) await page.screenshot({ path: join(shots, 'town-two-heroes-1440x900.png') });
-    const scan = await page.evaluate(() => {
+    const look = () => page.evaluate(() => {
       const cv = document.querySelector('.world-canvas');
       const r = cv.getBoundingClientRect();
       const seen = {}, at = {};
@@ -1053,6 +1062,9 @@ async function pageRules(overrides, shots) {
       }
       return Object.assign(seen, { at });
     });
+    /* Andy is drawn once his answer and his picture are in: a slow machine had neither in those 3 s (52655067219) */
+    let scan = await look();
+    for (let i = 0; i < 12 && !scan.Andy; i++) { await page.waitForTimeout(1000); scan = await look(); }
     if (scan.Andy !== 'Inspect|Message|Add friend|Invite to party|Block|Report') fail('TW-8 a right-click on Andy gave ' + JSON.stringify(scan));
     if (scan.Tyler) fail('TW-8 the viewed hero opened a player menu on itself');
     /* TW-35 */
@@ -1287,19 +1299,20 @@ const PURE_MUTANTS = [
   ['go names more than a station', 'src/session/town-presence.js', "rpc('hr_town_go', { p_slot: this._slot, p_station: station })", "rpc('hr_town_go', { p_slot: this._slot, p_station: station, p_x: 1 })"],
   ['go sends a bad station', 'src/session/town-presence.js', "(station !== null && !(typeof station === 'string' && STATION.test(station)))", 'false'],
   ['an unviewed character has no body after a boot', 'src/session/account-session.js', '    this._towns.get(slot).stand();\n', ''],
-  ['the presence has no town to stand in', 'src/session/account-session.js', "busy: () => huntOpenIn(cs.read('hunt')), town: SCENE_MAPS.town,", "busy: () => huntOpenIn(cs.read('hunt')),"],
+  ['the presence has no town to stand in', 'src/session/account-session.js', "busy: () => { const h = cs.read('hunt'); return huntOpenIn(h) && !trainingOf(h.hunt_id); }, town: SCENE_MAPS.town,", "busy: () => { const h = cs.read('hunt'); return huntOpenIn(h) && !trainingOf(h.hunt_id); },"],
   ['left mid-hunt, a character never stands in town again', 'src/session/town-presence.js', '    if (!this._map) { this.stand(); return; }\n', '    if (!this._map) return;\n'],
   ['boot opens only the viewed character', 'src/session/account-session.js', '    await Promise.all(want.map((slot) => this._openOnce(slot)));\n', '    void want;\n'],
   ['closing a character keeps its body in town', 'src/session/account-session.js', 'if (town) { this._towns.delete(slot); town.destroy(); }', 'void town;'],
-  ['a hero back from a hunt still counts as hunting', 'src/session/account-session.js', "busy: () => huntOpenIn(cs.read('hunt')),", "busy: () => !!cs.read('hunt'),"],
+  ['a hero back from a hunt still counts as hunting', 'src/session/account-session.js', "busy: () => { const h = cs.read('hunt'); return huntOpenIn(h) && !trainingOf(h.hunt_id); },", "busy: () => !!cs.read('hunt'),"],
+  ['a parked hero in training is taken for one out hunting', 'src/session/account-session.js', "return huntOpenIn(h) && !trainingOf(h.hunt_id);", "return huntOpenIn(h);"],
   ['an ended hunt section is an open hunt', 'src/session/roster-read.js', " && h.ended !== true;\n}", ';\n}'],
-  ['a walker\'s role is the retired action-set pick (live v0.2.31: every peer in plate)', 'supabase/migrations/2633-weapon-looks.sql',
+  ['a walker\'s role is the retired action-set pick (live v0.2.31: every peer in plate)', 'supabase/migrations/3595-wolf-pup.sql',
     "'role', r.v->>'id',\n           -- WEAPON-LOOKS", "'role', public.hr_chat_role_pick(p_user, p_slot),\n           -- WEAPON-LOOKS"],
   ['a walker\'s chosen outfit is dropped', 'src/session/town-presence.js', 'OUTFIT.test(w.outfit.id) ? w.outfit.id : null', 'OUTFIT.test(w.outfit.id) ? null : null'],
 ];
 const PAGE_MUTANTS = [
   ['the World never tells the presence it is in town', 'src/world/sandbox-scene.js', "  else town.show(map.kind === 'town' ? map.id : null);\n", ''],
-  ['the pane never hands the World its presence', 'src/app/world-pane.js', 'runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice, held: opts.standing && opts.standing.view, personOf, onScene, onMark, onFirst: drawn });', 'runtime = await bootWorld(pane, { view, character, emit, peers: opts.peers, chrome, onChoice, held: opts.standing && opts.standing.view, personOf, onScene, onMark, onFirst: drawn });'],
+  ['the pane never hands the World its presence', 'src/app/world-pane.js', 'runtime = await bootWorld(pane, { view, next, character, emit, town, peers: opts.peers, chrome, onChoice, held: opts.standing && opts.standing.view, personOf, onScene, onMark, onFirst: drawn });', 'runtime = await bootWorld(pane, { view, next, character, emit, peers: opts.peers, chrome, onChoice, held: opts.standing && opts.standing.view, personOf, onScene, onMark, onFirst: drawn });'],
   ['a switch starts the hero at the map start', 'src/world/world-boot.js', "const at = held ? town.placeOn(map.id) : heroPosOn(G, map.id);", 'const at = heroPosOn(G, map.id);'],
   ['each pane mount makes a new display scratch', 'src/app/world-pane.js', '  const scratch = scratchOf(character);', "  const scratch = { choice: 'town' };"],
   ['the home scene stays in town', 'src/world/sandbox-scene.js', "  else town.show(map.kind === 'town' ? map.id : null);", "  else if (map.kind === 'town') town.show(map.id);"],

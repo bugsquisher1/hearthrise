@@ -14,7 +14,7 @@
 // ci-run: node tests/market-pieces-window.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/market-pieces-window.mjs --mutate
 //
-// mutant-anchors: src/shell/windows/market/rares.js src/shell/windows/market/sell-pieces.js src/shell/windows/market/sell.js src/shell/windows/market/offers.js src/shell/windows/market/ledger.js src/shell/windows/market/browse.js src/shell/windows/inventory/actions.js
+// mutant-anchors: src/shell/windows/market/rares.js src/shell/windows/market/sell-pieces.js src/shell/windows/market/sell.js src/shell/windows/market/offers.js src/shell/windows/market/ledger.js src/shell/windows/market/browse.js src/shell/windows/inventory/actions.js src/shell/windows/market/index.js
 // mutant-writes-tree: no — page mutants are served overrides (tests/_alpha-windows.mjs pageRun)
 //
 // The real play.html on the alpha windows' harness (tests/_alpha-windows.mjs: supabase-js and the REST paths stubbed), two accounts in two
@@ -28,6 +28,7 @@
 //   MPW-BROWSE  the buyer, another account: Browse's Rares shows the row whole (its name, Trait and rank, item Level, where it was found, the
 //               price and the time left); Buy's first press sends nothing and asks on the row with the price; the second sends ONE
 //               market_piece_buy with the row's price as its ceiling; the row leaves, and the buyer's History names the piece bought
+//   MPW-OTHERS  the seller's own open Browse, on another screen while the buyer buys: back on the page, the piece sold is no longer for sale
 //   MPW-BOOKS   the seller's History names the piece sold and what it paid; Cancel on the other listing sends ONE market_cancel, says the
 //               piece is back, and Sell's Rares offers it again
 //   MPW-TWINS   a Wanted filled from two equal lots in one press writes two trades alike at one instant: History and an item's recent sales show both
@@ -239,7 +240,7 @@ async function checks(overrides, shots, opts) {
       }
       await S.ctx.close();
     }
-    if (!runs('MPW-SELL', 'MPW-BROWSE', 'MPW-BOOKS')) return;
+    if (!runs('MPW-SELL', 'MPW-BROWSE', 'MPW-OTHERS', 'MPW-BOOKS')) return;
     const book = { listings: [], history: { seller: [], buyer: [] }, bought: [] };
     const A = await open({ mutateEnv: inTown(clone(SELLER_PIECES)) });
     A.s.answer = { 'hr-accrue': marketStub(book, A.s, 'seller') };
@@ -305,11 +306,16 @@ async function checks(overrides, shots, opts) {
     const r = found ? await rowText(b, W + '.hw-mk-rlist', 'Rare Steel Helm') : null;
     if (!found) fails.push('MPW-BROWSE Browse\'s Rares does not show the listed piece');
     else {
-      for (const [what, re] of [['its Trait and rank', /Last File II/], ['its item Level', /Item Level 50/], ['where it was found', /Found at [^\n]*Muster Barrows, Depth 3/], ['its price', /30,000 gp/], ['its time left', /7 days left/]]) {
+      for (const [what, re] of [['its Trait and rank', /Last File II/], ['its item Level', /Item Level 53/], ['where it was found', /Found at [^\n]*Muster Barrows, Depth 3/], ['its price', /30,000 gp/], ['its time left', /7 days left/]]) {
         if (!re.test(r)) fails.push('MPW-BROWSE the row does not say ' + what + ': ' + JSON.stringify(r));
       }
       const cheap = await b.evaluate(() => [...document.querySelectorAll('.hw-mk-rlist li b')].map((x) => x.textContent));
       if (cheap[0] !== 'Rare Steel Helm') fails.push('MPW-BROWSE the rows are not cheapest first: ' + JSON.stringify(cheap));
+      /* MPW-OTHERS: the seller's page stands on Browse's Rares, the player on the buyer's */
+      await tab(a, 'browse');
+      await a.click(W + '.hw-mk-browse .hw-cat[data-cat="pieces"]');
+      if (!(await wait(a, () => /Rare Steel Helm/.test(document.querySelector('.hw-mk-rlist').innerText), null, 6000))) fails.push('MPW-OTHERS CONTROL: the seller\'s Browse does not show the piece');
+      await a.evaluate(() => { document.hasFocus = () => false; });
       const n0 = sent(B.s, 'hr-accrue', 'market_piece_buy').length;
       await pressIn(b, W + '.hw-mk-rlist', 'Rare Steel Helm', 'mr-buy');
       await b.waitForTimeout(500);
@@ -323,6 +329,9 @@ async function checks(overrides, shots, opts) {
       if (buys.length !== 1 || JSON.stringify(buys[0].market) !== JSON.stringify({ listing: book.bought[0] ? book.bought[0].listing : '?', max: 30000 }))
         fails.push('MPW-BROWSE the second press did not send ONE market_piece_buy with the row\'s price as its ceiling: ' + JSON.stringify(buys));
       if (await rowText(b, W + '.hw-mk-rlist', 'Rare Steel Helm')) fails.push('MPW-BROWSE the bought row is still for sale');
+      await a.waitForTimeout(5500);
+      await a.evaluate(() => { document.hasFocus = () => true; });
+      if (!(await wait(a, () => ![...document.querySelectorAll('.hw-mk-rlist li b')].some((x) => x.textContent === 'Rare Steel Helm'), null, 6000))) fails.push('MPW-OTHERS the seller\'s Browse still sells the piece another account bought');
       await tab(b, 'history');
       const hist = await wait(b, () => /Bought Rare Steel Helm · Last File II for 30,000 gp/.test(document.querySelector('.hw-mk-hist').innerText), null, 6000);
       if (!hist) fails.push('MPW-BROWSE the buyer\'s History does not name the piece bought: ' + JSON.stringify(await textOf(b, W + '.hw-mk-hist')));
@@ -358,6 +367,7 @@ async function checks(overrides, shots, opts) {
 
 const TWINS = "twinKeys((h) => [h.at, h.what, h.item || h.crit.slot, h.qty, h.piece && h.piece.id ? h.piece.id : ''].join(':'))";
 const MUTANTS = [
+  ['MPW-OTHERS Browse is read only when it opens', 'src/shell/windows/market/index.js', 'else keepCurrent(ctx, cs, sc);', ''],
   ['MPW-MATCH Sell never says the Shop pays more', 'src/shell/windows/market/sell.js', 'shopMatch(rules, qty, ask, bid, bids) : null;', 'null : null;'],
   ['MPW-RETRY Try Again is off on a smaller stack', 'src/shell/windows/market/sell.js', "const stops = g ? '' : why || shortFee;", 'const stops = why || shortFee;'],
   ['MPW-RETRY the sheet leaves with the whole stack listed', 'src/shell/windows/market/sell.js', '(held ? { id: f.pick, qty: 0 } : null)', 'null'],

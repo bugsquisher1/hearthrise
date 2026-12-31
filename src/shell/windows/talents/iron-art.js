@@ -13,6 +13,8 @@
 // AN ABILITY HAS ONE ICON everywhere: a new picture under its name changes the bar, the map and every Talent of it at once.
 // ════════════════════════════════════════════════════════════════════════
 import { ABILITY_ART, ABILITY_DIR } from '../../../data/item-art.js';
+import { ABILITIES } from '../../../data/abilities.js';
+import { ALWAYS_ON } from '../../../data/roads.js';
 import { rng } from '../market/iron-art.js';
 import { bytesOf, readsTrue, urlOf } from '../../../render/true-pixels.js';
 
@@ -51,11 +53,14 @@ const LOOK = Object.freeze({
   harvest: ['full_circle', 'area', 'single+area', 'people+power', 'area'],
   short_chain: ['shackle', 'power', 'time+crack', 'mute+weak', 'power'],
   full_barn: ['gather_in', 'heal', 'heal+heart', 'people+guard', 'heal'],
+  pinwheel: ['wide_orbit', 'area', 'area+hand', 'people+weak', 'area'],
+  true_flight: ['there_and_back', 'power', 'single+fireland', 'power+time', 'single'],
+  near_at_hand: ['one_for_each', 'guard', 'people+heart', 'people+guard', 'guard'],
   long_watch: ['take_cover', 'mana', 'mana+hand', 'bubble+guard', 'hand'],
 });
 /* emblems.png, one 32 px tile after another; `cut_`: the weapon alone, for a Talent's plate */
 const EMBLEMS = Object.freeze(['crit', 'health', 'guard', 'healing', 'mana', 'provisions', 'swarm', 'brutes', 'hunters', 'warhammer', 'staff', 'cut_warhammer', 'cut_staff', 'blade', 'ember_blade', 'bow']);
-const TYPE_LOOK = Object.freeze({ shield: 'blade', sword: 'ember_blade', club: 'warhammer', dual_axe: 'harrow', ranged: 'bow', crossbow: 'siege_bolt', javelin: 'impale', scythe: 'reap', restoration: 'staff', destruction: 'fireball', grimoire: 'slow_rot' });
+const TYPE_LOOK = Object.freeze({ shield: 'blade', sword: 'ember_blade', club: 'warhammer', dual_axe: 'harrow', ranged: 'bow', crossbow: 'siege_bolt', javelin: 'impale', scythe: 'reap', restoration: 'staff', destruction: 'fireball', grimoire: 'slow_rot', spirit_blades: 'there_and_back' });
 
 /* where each piece lies on the sheet: [x, y, w, h] */
 const PIECES = Object.freeze({
@@ -133,12 +138,20 @@ const tileOf = (doc, id) => { const c = canvasOf(doc, TILE, TILE); c.getContext(
 const kept = (key, make) => { if (!ICONS.has(key)) ICONS.set(key, urlOf(make())); return ICONS.get(key); };
 /** An attribute, a Favored Enemy or a weapon with no ability of its own; '' until the pictures land (every icon here). */
 export const emblem = (doc, id) => (!SHEET ? '' : kept('emblem|' + id, () => tileOf(doc, id)));
-const pictureOf = (doc, id) => (EMBLEMS.includes(id) ? emblem(doc, id) : abilityIcon(id));
+/* a weapon's own picture is cut from a sheet: until that lands, or where one lost picture keeps it back, the ability its hand is known by stands there (Reckoning's
+   was a broken picture, 2026-12-29) */
+const STAND_IN = Object.freeze({ warhammer: 'anvil_drop', staff: 'greater_mend', blade: 'challenge', ember_blade: 'power_strike', bow: 'precision_shot' });
+const pictureOf = (doc, id) => (EMBLEMS.includes(id) && emblem(doc, id)) || abilityIcon(STAND_IN[id] || id);
 export const roadIcon = (doc, id) => pictureOf(doc, LOOK[id][0]);
 export const typeIcon = (doc, weapon) => pictureOf(doc, TYPE_LOOK[weapon]);
 
-/** The picture a part names (panel.js): ['road', id] | ['talent', road, 'c1' | 'c2' | 'vow', i] | ['emblem', id] | ['weapon', type]. */
-export const iconOf = (doc, [kind, id, at, i]) => (kind === 'road' ? roadIcon(doc, id) : kind === 'talent' ? talentIcon(doc, id, at, i) : kind === 'weapon' ? typeIcon(doc, id) : emblem(doc, id));
+/** The picture a part names (panel.js): ['road', id] | ['talent', road, 'c1' | 'c2' | 'vow', i] | ['emblem', id] | ['weapon', type] | ['ability', id] | ['item', id].
+    @type {(doc: any, part: any[]) => string} */
+export const iconOf = (doc, [kind, id, at, i]) => (kind === 'item' ? 'assets/icons-bundle/pixel/items/' + id + '.png' : kind === 'road' ? roadIcon(doc, id) : kind === 'ability' ? ultimateIcon(doc, id) : kind === 'talent' ? talentIcon(doc, id, at, i) : kind === 'weapon' ? typeIcon(doc, id) : emblem(doc, id));
+
+/* an ability's own icon; an Ultimate with none of its own yet: its Road's picture with its mark, the third of the second pick in LOOK */
+const RIDES = Object.freeze(Object.fromEntries(Object.entries(ALWAYS_ON).map(([road, a]) => [a.id, road]).concat(Object.values(ABILITIES).filter((a) => a.tree).map((a) => [a.id, a.tree])).filter(([id, road]) => !ABILITY_ART.includes(id) && LOOK[road][3].split('+').length > 2)));
+const ultimateIcon = (doc, id) => (RIDES[id] ? talentIcon(doc, RIDES[id], 'c2', 2) : abilityIcon(id));
 
 /** The icon of a Talent of Road `id`: the `i`th of the pick `at`, or its Vow. */
 export function talentIcon(doc, id, at, i = 0) {

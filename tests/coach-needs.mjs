@@ -28,4 +28,17 @@ const css = readFileSync(new URL('../src/styles/shell.css', import.meta.url), 'u
 const rule = css.split('\n').find((l) => l.startsWith('.is-coach-docked > .hs-launchers > .hs-pointer:not(.is-min) > .hs-coach-text'));
 ok(!!rule && /min-height: 1lh/.test(rule), 'CN-3 the docked town card keeps a line of words');
 
+/* CN-4 the ring of a lesson is whole inside a window: outside its control, the row under it or the window's scroll box cut a side off (played 2026-12-30) */
+const inWin = readFileSync(new URL('../src/styles/iron.css', import.meta.url), 'utf8').split('\n').find((l) => l.startsWith(':root[data-ui="iron"] .hs-win [data-coach-ring]')), off = Number((/outline-offset: (-?\d+)px/.exec(inWin || '') || [])[1]);
+ok(off <= -3, 'CN-4 a lesson\'s ring in a window stands on its control (' + off + ' px)');
+/* CN-5 one choice at a time: the talent beside the first Talent Tree choice, with a Learn Rank of its own, steps back until it is made */
+const road = readFileSync(new URL('../src/styles/iron-talents.css', import.meta.url), 'utf8').split('\n').find((l) => /\[data-pop="auto"\] \.itl-three\) \.itl-side \{/.test(l));
+ok(!!road && Number((/opacity: ([\d.]+)/.exec(road) || [])[1]) < .5, 'CN-5 the talent beside the first Talent Tree choice steps back');
+/* CN-6 the Hunt Report's quest card, with a reward on it, keeps clear of the window's title: a line of words alone may stand higher (played 2026-12-30) */
+const rep = readFileSync(new URL('../src/styles/report.css', import.meta.url), 'utf8').split('\n'), up = (q) => Number((/margin: calc\((-\d+) \* var\(--m-ap\)\)/.exec(rep.find((l) => l.includes('> .hs-win-coach:has(> .hs-pointer' + q)) || '') || [])[1]);
+ok(up(' > .hs-quest-pays)') > up('.is-line) { position'), 'CN-6 the report\'s quest card clears its title (' + up(' > .hs-quest-pays)') + ' against ' + up('.is-line) { position') + ')');
+/* CN-7 a beaten boss's title too wide for its column steps down like any other (fitTitle's is-mid, is-long): its own size held it on two lines in Portuguese and pushed the taught gains out of view */
+const won = rep.filter((l) => /\.hsum-title\.is-won/.test(l) && /font-size/.test(l));
+ok(won.length === 1 && won[0].includes(':not(.is-mid, .is-long)'), 'CN-7 a won title steps down when it is too wide');
+
 process.exit(bad ? 1 : 0);

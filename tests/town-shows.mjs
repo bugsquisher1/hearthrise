@@ -101,9 +101,12 @@ const PARTS = Object.freeze({ '2027-02-28-sink-price-plan.sql': ['hr_sink_price'
 /* and 2730-training-in-town.sql, last: the show, the fire and their page let a training hero in, over each file's own image */
 const PINNED_LATER = [['2027-02-27-town-shows.sql', 'hr_hearth_burn'], ['2027-02-27-town-shows.sql', 'hr_hearth_flame_of'], [SEAMS, 'hr_town_look'], [SEAMS, 'hr_town_view'], ['1104-weapon-glow-seen.sql', 'hr_social_party_view'],
   ['2027-02-27-gold-given.sql', 'hr_lb_boards']];
-/* and 2672-hearth-molds.sql wrote again a body 2124 pins, hr_market_mine, which is none of this arm's: 2124 goes back without its row for it;
-   so with 3010-chat-from-level-5.sql and hr_whisper_send */
-const WRITTEN_SINCE = Object.freeze({ '2124-who-is-shown.sql': [/,\n    \('public\.hr_market_mine\(uuid,integer\)', '[0-9a-f]{32}', '[0-9a-f]{32}'\)(?=\) q\()/, /\n    \('public\.hr_whisper_send\(integer,text,text,uuid\)', '[0-9a-f]{32}', '[0-9a-f]{32}'\),/] });
+/* and 2672-hearth-molds.sql wrote again a body 2124 pins, hr_market_mine, which is none of this arm's: 2124 goes back without its row for it.
+   3110-offer-names.sql wrote hr_offer_send and hr_offer_view again the same way, 3010-chat-from-level-5.sql hr_whisper_send, and
+   3262-clan-level-of-hero.sql hr_clan_roster */
+const WRITTEN_SINCE = Object.freeze({ '2124-who-is-shown.sql': [/\n    \('public\.hr_whisper_send\(integer,text,text,uuid\)', '[0-9a-f]{32}', '[0-9a-f]{32}'\),/, /\n    \('public\.hr_offer_send\(integer,uuid,text,bigint,bigint,text\)', '[0-9a-f]{32}', '[0-9a-f]{32}'\),/,
+  /\n    \('public\.hr_offer_view\(integer\)', '[0-9a-f]{32}', '[0-9a-f]{32}'\),/, /,\n    \('public\.hr_market_mine\(uuid,integer\)', '[0-9a-f]{32}', '[0-9a-f]{32}'\)(?=\) q\()/,
+  /\n    \('public\.hr_clan_roster\(\)', '[0-9a-f]{32}', '[0-9a-f]{32}'\),/] });
 function stillIts(f, text) {
   return (WRITTEN_SINCE[f] || []).reduce((t, row) => { if (!row.test(t)) throw new Error('harness: ' + f + ' no longer pins ' + row); return t.replace(row, ''); }, text);
 }
@@ -464,6 +467,8 @@ const ARMS = {
       for (const [file, fn] of PINNED_LATER) await db.exec(ownBody(MIG(file), fn));
       await asOldLadder((sql) => db.exec(sql), async () => { for (const f of CHAIN) await db.exec(PARTS[f] ? PARTS[f].map((fn) => ownBody(plantIn(f), fn)).join(String.fromCharCode(10)) : plantIn(f)); });
       await plannedHelpers(db);
+      await db.exec(MIG('3226-training-in-its-yard.sql'));   // over the planned helpers' images, as a replay does
+      await db.exec(ownBody(MIG('3595-wolf-pup.sql'), 'hr_town_look'));   // the newest look, over 2633's image
     } catch (e) {
       out.push('the second apply refused: ' + String(e.message).split('\n')[0].slice(0, 180));
       await db.exec('rollback to savepoint again');
@@ -601,7 +606,7 @@ const ARMS = {
     if (got.map((r) => r.h + ':' + r.pm).join() !== '4:1050,12:1050,20:1050') out.push('three rounds added ' + JSON.stringify(got));
     if (!got[0] || !got[0].from_now || got.some((r, i) => i && r.f !== got[i - 1].t)) out.push('the hours do not run end to end from the first press: ' + JSON.stringify(got));
     const after = X.HW.bonusRows(X.TI.parseSinks(await as(db, A, 'select public.hr_town_sinks_view(0)'))).map((r) => r.join(' ')).join(' | ');
-    if (after !== 'Party Damage +5% | Time Remaining 36:00h') out.push('after three rounds the window reads: ' + after);
+    if (after !== 'Party Damage +5% | Time Remaining 36h') out.push('after three rounds the window reads: ' + after);
     for (const role of ['anon', 'authenticated', 'service_role']) if (await one(db, "select has_table_privilege($1, 'public.account_round_hours', 'select, insert, update, delete')", [role])) out.push(role + ' reaches the bought hours');
     return out;
   },

@@ -19,6 +19,7 @@
 //   std-frame-very-rare.png 9x9, slice 4: the Very Rare frame (arcane; two studs a corner, one a Trait)
 //   std-frame-hearthforged.png 9x9, slice 4: the Hearthforged frame (torch; three studs a corner, one a Trait)
 //   std-frame-signature.png 9x9, slice 4: the Signature frame (gold, bronze and a torch-lit corner point)
+//   train-glow.png        256x128: the light round a training item's icon (hunt.css .is-train), 8 frames across, a row a skill
 //   iron/map/tack.png      6x6: the bronze tack in each corner of the map (?ui=iron)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createImage, encodePNG, decodePNG } from './world-art/png.mjs';
@@ -188,6 +189,45 @@ function tack() {
   return im;
 }
 
+/* THE TRAINING ITEMS' LIGHT (Tyler 2026-12-30: "make the training weapons have a glowing effect or something so ppl know they're special").
+   A green ring round the weapon's own silhouette, on the icon's grid: it brightens, a second ring opens outside it, both fall back, and
+   two sparks light on the rim. Venom and leaf: the one light no Rare, Very Rare, Hearthforged or Signature frame wears and no weapon glow sold in the game
+   burns with. Drawn BEHIND the icon and only outside it, so the 12 h, the 24 h and the bound copy share a row. Rows: hunt.css .is-train. */
+export const TRAIN_ROWS = Object.freeze(['sword', 'bow', 'wand', 'shield']);
+const TRAIN = { inner: ['#73944c', '#7ccf4a', '#7ccf4a', '#7ccf4a', '#7ccf4a', '#7ccf4a', '#7ccf4a', '#7ccf4a'],
+  outer: [null, null, '#2c4a2c', '#3d6234', '#557a3e', '#3d6234', '#2c4a2c', null], spark: '#e6dcbc' };
+function trainGlow() {
+  const S = 32, N = TRAIN.inner.length, im = img(S * N, S * TRAIN_ROWS.length), near4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  TRAIN_ROWS.forEach((word, row) => {
+    const src = decodePNG(readFileSync(new URL('../assets/icons-bundle/pixel/items/training_' + word + '_12h.png', import.meta.url)));
+    /* the hours' pip in the corner is a label, not the weapon */
+    const solid = (x, y) => src.data[(y * S + x) * 4 + 3] >= 128 && !(x > 26 && y > 26);
+    /* the open air round the weapon, walked in from the edge: the gap between a bow and its string stays dark */
+    const air = new Set(), walk = [[0, 0]];
+    while (walk.length) {
+      const [x, y] = walk.pop(), k = y * S + x;
+      if (x < 0 || y < 0 || x >= S || y >= S || air.has(k) || solid(x, y)) continue;
+      air.add(k);
+      for (const [dx, dy] of near4) walk.push([x + dx, y + dy]);
+    }
+    const ringOf = (hit) => [...air].filter((k) => near4.some(([dx, dy]) => { const x = k % S + dx, y = Math.floor(k / S) + dy; return x >= 0 && y >= 0 && x < S && y < S && hit(x, y); })).sort((a, b) => a - b);
+    const inner = ringOf(solid), on = new Set(inner), outer = ringOf((x, y) => on.has(y * S + x)).filter((k) => !on.has(k));
+    for (let f = 0; f < N; f++) {
+      const dot = (k, c) => im.put(f * S + k % S, row * S + Math.floor(k / S), c);
+      if (TRAIN.outer[f]) for (const k of outer) dot(k, TRAIN.outer[f]);
+      for (const k of inner) dot(k, TRAIN.inner[f]);
+      /* two sparks a round, on opposite sides of the rim: a point, a cross, a point */
+      [[1, 0.2], [4, 0.7]].forEach(([from, at]) => {
+        const age = f - from, k = outer[Math.floor(outer.length * at)];
+        if (age < 0 || age > 2) return;
+        dot(k, TRAIN.spark);
+        if (age === 1) for (const [dx, dy] of near4) { const x = k % S + dx, y = Math.floor(k / S) + dy; if (x >= 0 && y >= 0 && x < S && y < S) dot(y * S + x, TRAIN.spark); }
+      });
+    }
+  });
+  return im;
+}
+
 const ART = {
   'steel-frame.png': frame,
   'steel-frame-thin.png': thin,
@@ -201,6 +241,7 @@ const ART = {
   'std-frame-very-rare.png': () => veryRareFrame(),
   'std-frame-hearthforged.png': hearthforgedFrame,
   'std-frame-signature.png': signatureFrame,
+  'train-glow.png': trainGlow,
   'iron/map/tack.png': tack,
 };
 

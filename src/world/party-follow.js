@@ -97,7 +97,7 @@ export function followInto(follow, o) {
     const early = (k) => { const p = o.early && !named.has(k) ? peerOf(k) : null; return p && !(o.busy && o.busy(p)) ? bodyOf(p) : null; };
     bodies = keys.map((k) => (took.has(k) ? { ...took.get(k), key: k } : early(k))).filter(Boolean);
   } else bodies = keys.map(peerOf).filter(Boolean).map(bodyOf);
-  o.f.units = o.f.units.concat(follow.frame(o.map, o.f.hero, bodies, o.sprites, o.now));
+  o.f.units = o.f.units.concat(follow.frame(o.map, o.f.lead || o.f.hero, bodies, o.sprites, o.now));
   return o.f;
 }
 
@@ -109,7 +109,7 @@ export function createPartyFollow(o = {}) {
     /**
      * @param {object} map  the compiled town or home map
      * @param {{x: number, y: number, dir: string, riding?: boolean}} lead  the viewed hero as drawn
-     * @param {{key: string, id: string, dye?: any, glow?: any, mount?: string|null, plate?: object, ref?: object}[]} bodies  the followers' looks, in seat order
+     * @param {{key: string, id: string, dye?: any, glow?: any, mount?: string|null, pup?: number|null, plate?: object, ref?: object}[]} bodies  the followers' looks, in seat order
      * @param {object} sprites  the map's sprite book (the walk clip's length)
      * @param {number} now  ms
      * @returns {object[]} the units to draw
@@ -133,7 +133,7 @@ export function createPartyFollow(o = {}) {
         /* standing, a follower faces the way the party faces; it rides for as long as its lead's walk, so a turn's short pause never
            drops it off its mount for a blink */
         units.push({ id: b.id, x: onPixel(at.x), y: onPixel(at.y), dir: at.moving ? at.dir : lead.dir, diag: at.moving ? at.diag : null, anim, age: at.moving ? age : age + breathOffset(i + 1),
-          dye: b.dye == null ? null : b.dye, glow: b.glow == null ? null : b.glow, plate: b.plate || null, ref: b.ref || null, party: true,
+          dye: b.dye == null ? null : b.dye, glow: b.glow == null ? null : b.glow, plate: b.plate || null, ref: b.ref || null, party: true, pup: b.pup || null,
           ride: map.kind === 'town' ? rideOf(b.mount, lead.riding ? { ...at, moving: true, far: true } : at) : null });
       });
       for (const k of Array.from(feet.keys())) if (!live.has(k)) feet.delete(k);

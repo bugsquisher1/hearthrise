@@ -23,6 +23,7 @@ import { rowNeed } from '../gear-gate.js';
 import { askUpgrades, gearLevel, gearRead, isGear, upgradesWaiting, useOfSquare } from '../gear-use.js';
 import { paintHead } from '../hero-face.js';
 import { nameOf } from '../../session/item-sections.js';
+import { shownLevel } from '../iron-stats.js';
 
 /** All Heroes is a mouse's screen: is there the room for its columns (all-heroes.css)? */
 export const heroesFit = (view) => !!view && view.innerWidth >= 1240 && fits(view, COMPUTER_QUERY);
@@ -49,7 +50,7 @@ const faceMark = (cs) => '<img class="gm-who" alt="" draggable="false" data-who=
 export function marksHtml(ctx, cs, x, u) {
   if (!x.piece && !isGear(x.id)) return '';
   const read = gearRead(ctx), use = u || useOfSquare(read, cs, x), cut = cutOf(x), short = !x.eq && (cs ? !!rowNeed(cs, x.id) : read.all && read.heroes.length > 0 && read.heroes.every((h) => rowNeed(h, x.id)));
-  return '<span class="gm-marks" aria-hidden="true">' + levelMark(gearLevel(x.id, x.piece || null), short ? ' is-short' : cut && cut.cut === 'fine' ? ' is-fine' : '') + (cut ? cutMark(cut.cut) : '')
+  return '<span class="gm-marks" aria-hidden="true">' + levelMark(shownLevel(gearLevel(x.id, x.piece || null)), short ? ' is-short' : cut && cut.cut === 'fine' ? ' is-fine' : '') + (cut ? cutMark(cut.cut) : '')
     + (use.use === 'up' ? '<i class="gm-up"></i>' : use.use === 'who' ? faceMark(use.hero) : '') + '</span>';
 }
 
@@ -96,8 +97,6 @@ const KEY = 'steel_boots';
 export function keyHtml(ctx, icon) {
   const read = gearRead(ctx), other = read.heroes.find((h) => h !== ctx.character) || null;
   const row = (marks, words, extra = '') => '<li><span class="ik-sock has-gm' + extra + '">' + icon(KEY) + '<span class="gm-marks">' + marks + '</span></span><span>' + esc(words) + '</span></li>';
-  const cut = (kind, words) => '<li class="is-cut">' + cutMark(kind) + '<span>' + esc(words) + '</span></li>';
-  return '<ul class="gm-key">' + row(levelMark(40, ''), t('gear.key_level')) + row(levelMark(43, ' is-fine'), t('gear.key_fine')) + row(levelMark(60, ' is-short'), t('gear.key_short'))
-    + row('<i class="gm-up"></i>', t('gear.key_up')) + (other ? row(faceMark(other), t('gear.key_who')) : '')
-    + cut('reinforced', t('gear.key_reinforced')) + cut('fitted', t('gear.key_fitted')) + cut('heavy', t('gear.key_heavy')) + cut('true', t('gear.key_true')) + '</ul>';
+  return '<ul class="gm-key">' + row(levelMark(40, ''), t('gear.key_level')) + row(levelMark(60, ' is-short'), t('gear.key_short'))
+    + row('<i class="gm-up"></i>', t('gear.key_up')) + (other ? row(faceMark(other), t('gear.key_who')) : '') + '</ul>';
 }

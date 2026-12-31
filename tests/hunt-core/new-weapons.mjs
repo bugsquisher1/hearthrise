@@ -11,7 +11,7 @@
 //   gather-in         the next swing heals every hero 2.5% of its Health for each monster hit, at most five, once; Last Sheaf shields them instead
 //   tangle            the next Reap makes each monster it pulls wait 2 s longer for its swing, once
 //   harvest-ring      a second off Reap for each monster hit
-//   impale-line       two in a line, never a third, both bleeding
+//   impale-line       three in a line, never a fourth, all bleeding
 //   resolve-feeds     Hunter's Resolve gives back half of what it deals, never past full Health
 //   finishing-throw   harder on a monster under 35% of its Health than on a whole one
 //   braces            Shield Brace cuts more than Hold Ground, Hold Ground lasts longer
@@ -20,6 +20,8 @@
 //   turn-the-page     the caster's curses land on every monster within 2 tiles, none farther, nobody else's; never cast with no curse to copy
 //   blood-ledger      the caster's own curse ticks feed it a quarter, only while it stands; another hero's never do
 //   last-page         a marked monster's fall hurts those beside it by 5% of its maximum Health, once; an unmarked one's does not
+//   rupture-moves     Full Circle, Harvest Ring, Impale and Barbed Spear each spend one Rupture Rune: the hero's own first, else the Shop's bought
+//                     for a bar saved with no rune on it, and with no gold they wait and the hunt goes on; both circles bleed all they hit
 //   both-paths        the real settle in 10-minute windows (the browser closed) and in 100-second windows (viewed) plays one hunt with both
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -162,11 +164,11 @@ const cases = {
     return x.h.cds.reap === 6000 ? null : 'three hit left Reap ready at ' + x.h.cds.reap + ', want 6000';
   },
   'impale-line': (M) => {
-    const x = facing(M, [{ x: 13, y: 3 }, { x: 14, y: 3 }, { x: 15, y: 3 }], { role: 'skirmisher' });
+    const x = facing(M, [{ x: 13, y: 3 }, { x: 14, y: 3 }, { x: 15, y: 3 }, { x: 16, y: 3 }], { role: 'skirmisher' });
     x.sc.rng = { int: (lo, hi) => hi, chance: () => true };
     x.cast('impale');
     const hit = x.mons.map((m) => (m.hp < BIG.hp ? 1 : 0) + (holds(m, 'bleed') ? 1 : 0)).join();
-    return hit === '2,2,0' ? null : 'Impale down a line of three struck and bled ' + hit + ', want 2,2,0';
+    return hit === '2,2,2,0' ? null : 'Impale down a line of four struck and bled ' + hit + ', want 2,2,2,0';
   },
   'resolve-feeds': (M) => {
     const fed = (hp) => { const x = facing(M, [{ x: 13, y: 3 }], { role: 'skirmisher', hp, maxHp: 1000 }); x.sc.rng = { int: (lo, hi) => hi, chance: () => true }; x.cast('hunters_resolve'); return { got: x.h.hp - hp, took: BIG.hp - x.mons[0].hp }; };
@@ -243,6 +245,27 @@ const cases = {
     if (fall(false) !== '0,0') return 'an unmarked monster burst: ' + fall(false);
     return fall(true) === '250,0' ? null : 'a marked monster of 5000 Health hurt its neighbors by ' + fall(true) + ', want 250,0';
   },
+  'rupture-moves': (M) => {
+    const play = (id, bag, purse) => {
+      const hs = supplySession(M, { bag, purse, runes: true });
+      const x = oneHero(M, { role: OWN.scythe.includes(id) ? 'melee_dps' : 'skirmisher', maxHit: 1000, mana: 100, maxMana: 100 }, { range: 1, hs, bar: [slot(id)] }, [{ ...BIG, x: 13, y: 3 }, { ...BIG, x: 13, y: 4 }]);
+      x.sc.rng = { int: (lo, hi) => hi, chance: () => true };
+      M.abilities.castAbilities(x.inst, x.sc);
+      const c = x.sc.events.find((e) => e.type === 'cast');
+      return { hs, by: c ? c.source + ':' + c.supply : null, bled: x.w.units.filter((u) => u.side === 'mon' && holds(u, 'bleed')).length };
+    };
+    const price = M.SB.BASIC_INDEX.plain_rupture_rune.price;
+    for (const id of ['full_circle', 'harvest_ring', 'impale', 'barbed_spear']) {
+      const own = play(id, { chalked_rupture_rune: { loaded: 3 } }, 1000);
+      if (own.by !== 'own:chalked_rupture_rune' || own.hs.bag.chalked_rupture_rune.left !== 2 || own.hs.purse !== 1000) return id + ' with 3 Rupture Runes carried cast on ' + own.by + ', ' + own.hs.bag.chalked_rupture_rune.left + ' left, ' + own.hs.purse + ' gp';
+      const bare = play(id, {}, 1000);
+      if (bare.by !== 'store:plain_rupture_rune' || bare.hs.purse !== 1000 - price || bare.hs.runesOut) return id + ' on a bar with no rune chosen and none carried cast on ' + bare.by + ' with ' + bare.hs.purse + ' gp left';
+      const poor = play(id, {}, 0);
+      if (poor.by || poor.hs.runesOut) return id + ' with no gold ' + (poor.by ? 'cast on ' + poor.by : 'ended the hunt');
+      if (OWN.scythe.includes(id) && bare.bled !== 2) return id + ' bled ' + bare.bled + ' of the 2 it hit';
+    }
+    return null;
+  },
   'both-paths': async (M) => {
     const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
     const P = await loadPlay(M.root), ground = 'muster_barrows';
@@ -272,7 +295,7 @@ const cases = {
 };
 
 const mutants = [
-  { name: 'the pinned monster stays on the ally', case: 'pinning-throw', edits: [['src/data/abilities.js', "turnsMs: 4000", 'turnsMs: 0']] },
+  { name: 'the pinned monster stays on the ally', case: 'pinning-throw', edits: [['src/data/abilities.js', "status: 'chill', turnsMs: 4000", "status: 'chill', turnsMs: 0"]] },
   { name: 'a curse is copied from anybody', case: 'turn-the-page', edits: [['src/core/hunt/status.js', 's.left > 0 && s.src === src && rowOf(s).affliction === true', 's.left > 0 && rowOf(s).affliction === true']] },
   { name: 'it reads any hero\'s curse for its aim', case: 'turn-the-page', edits: [['src/core/hunt/conditions.js', 's.left > 0 && s.src === hero.id && STATUSES[s.s] &&', 's.left > 0 && STATUSES[s.s] &&']] },
   { name: 'the page turns nothing', case: 'turn-the-page', edits: [['src/core/hunt/abilities.js', 'if (row.spreads) copyAfflictions(', 'if (false) copyAfflictions(']] },
@@ -289,13 +312,16 @@ const mutants = [
   { name: 'Far Hook moves a hero with Chase off', case: 'far-hook', edits: [['src/core/hunt/drag.js', 'cheb(u, m) <= 1 || u.chase !== true', 'cheb(u, m) <= 1']] },
   { name: 'Far Hook settles for the monster beside the hero', case: 'far-hook', edits: [['src/core/hunt/drag.js', 'is(inst, m, FAR) ? 1 : 2)', 'is(inst, m, FAR) ? 1 : 5)']] },
   { name: 'Far Hook runs out ahead of the pull', case: 'far-hook', edits: [['src/core/hunt/drag.js', '(!waits && dist2', '(dist2']] },
-  { name: 'a stunned monster swings', case: 'far-hook', edits: [['src/core/hunt/damage.js', "if (u.statuses && hasEffect(u, 'stuns')) continue;", '']] },
-  { name: 'a boss is stunned', case: 'far-hook', edits: [['src/core/hunt/status.js', 'row && row.stuns && isMonster(unit)', 'row && false']] },
+  { name: 'a stunned monster swings', case: 'far-hook', edits: [['src/core/hunt/damage.js', 'if (u.statuses && isHeld(u)) continue;', '']] },
+  { name: 'a boss is stunned', case: 'far-hook', edits: [['src/core/hunt/status.js', 'row && (row.stuns || row.blinds || row.flees) && isMonster(unit)', 'row && (row.blinds || row.flees) && isMonster(unit)']] },
   { name: 'the pull leaves no mark', case: 'reap-pulls', edits: [['src/core/hunt/drag.js', "applyStatus(inst, m, statusRow('pulled')", "0 && applyStatus(inst, m, statusRow('pulled')"]] },
   { name: 'the chain echoes back and forth', case: 'shackle', edits: [['src/core/hunt/damage.js', ' && !(ability && ability.link)', ' && !(ability && ability.link && r.dmg < 100)']] },
   { name: 'the swing heals without end', case: 'gather-in', edits: [['src/core/hunt/drag.js', '  u.statuses = u.statuses.filter((s) => s !== st);', '']] },
   { name: 'Harvest Ring gives one second in all', case: 'harvest-ring', edits: [['src/core/hunt/abilities.js', 'row.hastens.ms * reached.length', 'row.hastens.ms']] },
-  { name: 'Impale stops at one', case: 'impale-line', edits: [['src/data/abilities.js', "maxHits: 2, hitPm: ", "maxHits: 1, hitPm: "]] },
+  { name: 'Full Circle bleeds nothing', case: 'rupture-moves', edits: [['src/data/abilities.js', "pm: 1600 }, status: 'bleed',", "pm: 1600 },"]] },
+  { name: 'Barbed Spear is free again', case: 'rupture-moves', edits: [['src/data/abilities.js', "rune: 'chalked_rupture_rune', target: 'enemy', hitPm: 1300", "target: 'enemy', hitPm: 1300"]] },
+  { name: 'Harvest Ring is free again', case: 'rupture-moves', edits: [['src/data/abilities.js', "rune: 'chalked_rupture_rune', target: 'ring', maxHits: 8, hitPm: 270", "target: 'ring', maxHits: 8, hitPm: 270"]] },
+  { name: 'Impale stops at one', case: 'impale-line', edits: [['src/data/abilities.js', "maxHits: 3, hitPm: 1300", "maxHits: 1, hitPm: 1300"]] },
 ];
 
 await suiteH4('hunt-core/new-weapons', cases, mutants);

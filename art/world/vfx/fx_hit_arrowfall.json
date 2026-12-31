@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_arrowfall",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_arrowfall.png",
+  "frame": [
+    35,
+    50
+  ],
+  "anchor_px": [
+    17,
+    31
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 14,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Arrowfall: three arrows come down out of the sky and stand in the ground."
+}

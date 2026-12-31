@@ -10,7 +10,8 @@
 //   huntAfterOf(cs) -> { choice, skill, graceS, job: { kind, id, left } | null,
 //                        now: { session, choice, skill } | null (the running hunt's frozen choice),
 //                        last: { session, choice, skill, done: { state, why, kind, id, left, skill, place,
-//                                fee, purse, need, hunt, keep } | null } | null (the newest ENDED hunt's) } | null (no section yet)
+//                                fee, purse, need, hunt, keep, back, atMs, limit, from, calm } | null } | null (the newest ENDED hunt's) } | null (no section yet)
+//   heroBackOf(cs)    the wait of a hero that fell on Bold and goes back by itself: { session, atMs, hunt, limit, from, calm }, or null
 // PURE.
 // ════════════════════════════════════════════════════════════════════════
 
@@ -18,10 +19,13 @@ const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const WORD = /^[a-z0-9_]{1,64}$/;
 const word = (v) => (typeof v === 'string' && WORD.test(v) ? v : null);
 const nat = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
+const when = (v) => { const ms = typeof v === 'string' ? Date.parse(v) : NaN; return Number.isFinite(ms) ? ms : null; };
 
 /* What came of a hunt's choice, as the server wrote it on the hunt. KEEP GOING (1186-keep-going.sql): `keep` (waiting a minute for the
-   server's press), `kept` (it went: `hunt` where to); a hero that could not go reads its fall-back state with `keep` (why it stayed). */
-const AFTER_STATES = Object.freeze(['resumed', 'waited', 'pending', 'started', 'keep', 'kept']);
+   server's press), `kept` (it went: `hunt` where to); a hero that could not go reads its fall-back state with `keep` (why it stayed). THE RETURN AFTER A DEATH ON
+   BOLD (hero-back.sql): `back` (waiting in town until `atMs`, for the hunt at Depth Limit `limit`, `from` before the death; `calm`: that hunt stays on
+   Steady), `returned` (it went); a hero that did not go reads its fall-back state with `back` (why). */
+const AFTER_STATES = Object.freeze(['resumed', 'waited', 'pending', 'started', 'keep', 'kept', 'back', 'returned']);
 
 function jobOf(j) {
   if (!isObj(j) || !word(j.kind) || !word(j.id)) return null;
@@ -31,7 +35,8 @@ function jobOf(j) {
 function doneOf(d) {
   if (!isObj(d) || !AFTER_STATES.includes(d.state)) return null;
   return Object.freeze({ state: d.state, why: word(d.why), kind: word(d.kind), id: word(d.id), left: nat(d.left), skill: word(d.skill),
-    place: word(d.place), fee: nat(d.fee), purse: nat(d.purse), need: nat(d.need), hunt: word(d.hunt), keep: word(d.keep) });
+    place: word(d.place), fee: nat(d.fee), purse: nat(d.purse), need: nat(d.need), hunt: word(d.hunt), keep: word(d.keep),
+    back: word(d.back), atMs: when(d.at), limit: nat(d.limit), from: nat(d.from), calm: d.calm === true });
 }
 
 function planOf(l) {
@@ -44,4 +49,10 @@ export function huntAfterOf(cs) {
   const s = cs && typeof cs.read === 'function' ? cs.read('hunt_after') : undefined;
   if (!isObj(s) || !word(s.choice)) return null;
   return Object.freeze({ choice: s.choice, skill: word(s.skill), graceS: nat(s.grace_s), job: jobOf(s.job), now: planOf(s.now), last: planOf(s.last) });
+}
+
+/** The wait of a hero that fell on Bold: when it goes back and to what, or null (not waiting). */
+export function heroBackOf(cs) {
+  const a = huntAfterOf(cs), last = a && a.last, d = last && last.done;
+  return d && d.state === 'back' && d.atMs !== null && d.hunt ? { session: last.session, atMs: d.atMs, hunt: d.hunt, limit: d.limit, from: d.from, calm: d.calm } : null;
 }

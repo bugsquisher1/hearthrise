@@ -4,7 +4,7 @@ import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:f
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
-import { suiteH4, oneHero, steps, supplySession, rngOf, loadData } from './fixtures/h4.js';
+import { suiteH4, oneHero, steps, supplySession, rngOf, loadData, archived } from './fixtures/h4.js';
 import { hero, mon, world, instOf, subStep, ROOT, loadCore } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 
@@ -573,7 +573,7 @@ const cases = {
     const kit = { ranged: ['ranger', 7], crossbow: ['ranger', 7], javelin: ['skirmisher', 4], destruction: ['mage', 7], grimoire: ['mage', 7], restoration: ['healer', 7], shield: ['tank', 1] };
     const windup = () => ({ s: 'heavy_blow', ms: 1600, left: 900, kind: 'cone', x: 13, y: 3, dx: -1, dy: 0, r: 0, len: 2 });
     for (const d of M.AD.DISCIPLINE_IDS) {
-      const open = ends(d).filter((r) => !r.unlock);
+      const open = ends(d).filter((r) => !r.unlock && !r.tree);
       if (open.length !== 1) return d + ' has ' + open.length + ' interrupts open from the start: ' + open.map((r) => r.id);
       const swap = rows.find((r) => r.pair === open[0].id && r.target === 'enemy' && !r.rune);
       if (swap && swap.interrupts !== true) return d + ' loses its interrupt by choosing ' + swap.n;
@@ -582,7 +582,7 @@ const cases = {
       const x = oneHero(M, { role, acc: 1000, maxHit: 40, target: 10, mana: 500, maxMana: 500, hp: 900, maxHp: 1000 },
         { hs: supplySession(M, { bag }), range, ammo: 'iron_arrows', bar: [{ action: { type: 'ability', id: row.id }, conditions: [], join: 'and' }] },
         [{ x: 13, y: 3, hp: 5000, maxHp: 5000 }, { x: 13, y: 4, hp: 5000, maxHp: 5000 }]);
-      x.sc.rng = rngOf(M, 21);
+      x.sc.rng = rngOf(M, 21); x.h.blades = 3;   // (Spirit Blades' interrupt sends two)
       const [own, near] = [10, 11].map((id) => x.inst.world.units.find((u) => u.id === id));
       own.cast = windup(); near.cast = windup();
       M.abilities.castAbilities(x.inst, x.sc);
@@ -672,25 +672,25 @@ const cases = {
     const sw = swings(a);
     if (sw.length !== 1 || sw[0].type !== 'miss' || sw[0].parried !== true || sw[0].atMs !== 1000) return 'the first swing after the Parry was not nulled: ' + JSON.stringify(sw);
     if (a.h.hp !== 900) return 'the parried swing hurt the hero: hp ' + a.h.hp;
-    /* (spent on that blow, inside its 2 s: the next one finds nothing to spend) */
+    /* (spent on that blow, inside its 3 s: the next one finds nothing to spend) */
     if ((a.m.statuses || []).some((s) => s.s === 'parried') || !a.sc.events.some((e) => e.type === 'status_off' && e.status === 'parried' && e.atMs === 1000)) return 'the parried swing kept its stack';
     run(a, 1100, 4000, [M.damage.resolveAttacks, ST.tickStatuses]);
     const after = swings(a);
     if (after.length < 2 || after[1].parried === true) return 'the swing after the parried one was nulled too: ' + JSON.stringify(after.slice(0, 2));
-    /* a swing past the 2 s window: plain */
-    const b = fight(2500);
+    /* a swing past the 3 s window: plain */
+    const b = fight(3500);
     M.abilities.castAbilities(b.inst, b.sc);
-    run(b, 100, 2600, [M.damage.resolveAttacks, ST.tickStatuses]);
+    run(b, 100, 3600, [M.damage.resolveAttacks, ST.tickStatuses]);
     const bs = swings(b);
-    if (!bs.length || bs[0].parried === true) return 'a swing after the 2 s window was parried: ' + JSON.stringify(bs[0]);
-    /* a blow 2 s after the Parry, a group spell's 2 s wind-up landing (the designer, lane/roads-wave3: Parried 2.1 s): nulled */
+    if (!bs.length || bs[0].parried === true) return 'a swing after the 3 s window was parried: ' + JSON.stringify(bs[0]);
+    /* a blow 2.6 s after the Parry, a 2 s wind-up landing from a slowed caster (Parried lasted 2.1 s and missed it, 2026-12-28): nulled */
     /* (the world step's order: a status ticks in the sub-step it lands, so the cast's own sub-step ticks it too) */
-    const g = fight(2000);
+    const g = fight(2600);
     M.abilities.castAbilities(g.inst, g.sc);
     ST.tickStatuses(g.inst, g.sc);
-    run(g, 100, 2100, [M.damage.resolveAttacks, ST.tickStatuses]);
+    run(g, 100, 2700, [M.damage.resolveAttacks, ST.tickStatuses]);
     const gs = swings(g);
-    if (!gs.length || gs[0].parried !== true || gs[0].atMs !== 2000) return 'a blow 2 s after the Parry was not nulled: ' + JSON.stringify(gs[0]);
+    if (!gs.length || gs[0].parried !== true || gs[0].atMs !== 2600) return 'a blow 2.6 s after the Parry was not nulled: ' + JSON.stringify(gs[0]);
     /* a wind-up's landing: Parry on its own rule answers it, and the wind-up lands on nobody */
     const T = MS.MONSTER_SPELLS, was = MS.SPELL_SWITCH.live, span = MS.SPELL_STAGGER.spanPm, had = Object.prototype.hasOwnProperty.call(M.MONSTERS.rat, 'spells'), list = M.MONSTERS.rat.spells;
     T.zz_heavy = { n: 'Heavy Blow', shape: 'ring', r: 1, range: 1, windupMs: 1600, cdMs: 20000, hitPm: 2000, element: null };
@@ -972,8 +972,9 @@ const cases = {
     const L = M.AD.ABILITY_LANES;
     if (L.offense !== 2000 || L.support !== 2000 || L.heal !== 1000 || Object.keys(L).length !== 3) return 'the lanes are ' + JSON.stringify(L);
     for (const r of Object.values(M.AD.ABILITIES)) {
+      /* (Every Blade strikes by a status that circles its hero) */
       /* (a party-only ability holds first and hits second: Frost Slam stays beside the Challenge, 2026-12-23) */
-      const want = M.AD.heals(r) ? 'heal' : M.AD.landsBlow(r) && r.party !== true ? 'offense' : 'support';
+      const want = M.AD.heals(r) ? 'heal' : (M.AD.landsBlow(r) || r.id === 'every_blade') && r.party !== true ? 'offense' : 'support';
       if (r.lane !== want) return r.id + ' rides ' + r.lane + ', want ' + want;
     }
     const hs = supplySession(M, { bag: { iron_arrows: { loaded: 50 } } });
@@ -1434,8 +1435,8 @@ const mutants = [
   { name: 'a parry is never spent', case: 'parry-spends-the-next-blow', edits: [['src/core/hunt/status.js', '  unit.statuses = list.filter((s) => s !== st);\n', '']] },
   { name: 'a parried wind-up lands', case: 'parry-spends-the-next-blow', edits: [['src/core/hunt/monster-spells.js', "  const parried = turned && struck.length > 0 && spendFlag(u, 'parry', sc);", '  const parried = false;']] },
   { name: 'Parry lands on a target still Parried', case: 'parry-spends-the-next-blow', edits: [['src/core/hunt/abilities.js', '      const fresh = landsBlow(row) || !row.status ? at : at.filter((m) => !holds(m, row.status));', '      const fresh = at;']] },
-  { name: 'Parried outlives its 2s', case: 'parry-spends-the-next-blow', edits: [['src/data/statuses.js', "key: 'parried', durationMs: 2100,", "key: 'parried', durationMs: 4000,"]] },
-  { name: 'Parried misses a 2s wind-up again', case: 'parry-spends-the-next-blow', edits: [['src/data/statuses.js', "key: 'parried', durationMs: 2100,", "key: 'parried', durationMs: 2000,"]] },
+  { name: 'Parried outlives its 3s', case: 'parry-spends-the-next-blow', edits: [['src/data/statuses.js', "key: 'parried', durationMs: 3000,", "key: 'parried', durationMs: 5000,"]] },
+  { name: 'Parried misses a slowed 2s wind-up again', case: 'parry-spends-the-next-blow', edits: [['src/data/statuses.js', "key: 'parried', durationMs: 3000,", "key: 'parried', durationMs: 2000,"]] },
   { name: 'Gash bleeds nothing', case: 'gash-cuts-the-ring', edits: [['src/data/abilities.js', "target: 'ring', maxHits: 8, hitPm: 400, base: [2, 4], status: 'bleed',", "target: 'ring', maxHits: 8, hitPm: 400, base: [2, 4],"]] },
   { name: 'the real settle ends no wind-up', case: 'wave3-both-paths', also: ['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures'],
     edits: [['src/core/hunt/abilities.js', '    if (row.interrupts === true && m.id === ', '    if (false && m.id === ']] },
@@ -1556,11 +1557,11 @@ const mutants = [
     edits: [['src/core/hunt/abilities.js', '      if (heals(row)) { healOne(u, u, amount().heal, sc, sg, row, piped, cast); break; }\n',
       "      if (heals(row)) { u.shield = amount().heal; u.shieldBy = u.id; sc.emit(makeEvent('shield', sc.atMs, { u: u.id, t: u.id, amount: u.shield })); break; }\n"]] },
   { name: 'a saved Mend slot plays nothing (each weapon\'s own recovery)', case: 'mend-heals-only-the-hurt',
-    edits: [['src/core/hunt-spawn.js', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id), o.level);', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id) === id, o.level);']] },
+    edits: [['src/core/hunt-spawn.js', 'const bar = placeBar(o.bar, role, (id) => learnedMove(moveOf(discipline, id), steps), o.level, steps && { d: discipline, steps });', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id) === id, o.level);']] },
   { name: '[spell-content] the sickness mark adds nothing', case: 'sickness-marks-what-it-hits',
     edits: [['src/core/hunt/damage.js', ' ? Math.min(mostOn(inst), target.markPm) : 0) + takenPmOf(target, inst);', ' ? Math.min(mostOn(inst), target.markPm) : 0);']] },
   { name: '[spell-content] an area spell marks only its aim', case: 'sickness-marks-what-it-hits',
-    edits: [['src/core/hunt/abilities.js', '   // (a burst: the ones round its target take a share)\n        afflict(m);\n', '\n']] },
+    edits: [['src/core/hunt/abilities.js', 'strike(m, saved);\n        afflict(m);\n', 'strike(m, saved);\n']] },
   { name: '[spell-content] the sickness mark never wears off', case: 'sickness-marks-what-it-hits',
     edits: [['src/core/hunt/status.js', '      st.left -= sc.dtMs;\n      const row = rowOf(st);\n', '      const row = rowOf(st);\n      if (ticks(row)) st.left -= sc.dtMs;\n']] },
   { name: 'the mark is drawn but adds nothing', case: 'mark-adds-damage',
@@ -1574,13 +1575,13 @@ const mutants = [
   { name: 'a rune casts a sixth tier', case: 'rows-validate',
     edits: [['src/data/stonecraft.js', 'ammoPerShot: 1, family, runeTier: t.tier });', 'ammoPerShot: 1, family, runeTier: t.tier === 5 ? 6 : t.tier });']] },
   { name: 'an active ability names a rune no bag can hold', case: 'rows-validate',
-    edits: [['src/data/abilities.js', "rune: 'chalked_rupture_rune', target: 'enemy',", "rune: 'life_rune', target: 'enemy',"]] },
+    edits: [['src/data/abilities.js', "mana: 8, rune: 'chalked_rupture_rune', target: 'enemy',", "mana: 8, rune: 'life_rune', target: 'enemy',"]] },
   { name: 'the bar fires its last usable ability', case: 'first-usable-in-order',
     edits: [['src/core/hunt/abilities.js', "  const rows = slotsFor(h, 'ability').filter(", "  const rows = slotsFor(h, 'ability').slice().reverse().filter("]] },
   { name: 'a cast does not lock its lane', case: 'lane-blocks-second-cast',
     edits: [['src/core/hunt/abilities.js', "  if (readyAt(hero.lanes, row.lane) > atMs) return 'lane';", '']] },
   { name: 'a cast does not set its cooldown', case: 'cd-set',
-    edits: [['src/core/hunt/abilities.js', "  if (readyAt(hero.cds, row.id) > atMs || readyAt(hero.cds, pairedWith(row.id)) > atMs || clockOf(hero, row, atMs) === null) return 'cooldown';", '']] },
+    edits: [['src/core/hunt/abilities.js', "  if (readyAt(hero.cds, row.id) > atMs || rivalsOf(row.id).some((id) => readyAt(hero.cds, id) > atMs) || clockOf(hero, row, atMs) === null) return 'cooldown';", '']] },
   { name: 'mana is not checked', case: 'no-mana-no-cast',
     edits: [['src/core/hunt/abilities.js', "  if (int(hero.mana) < mana && !paysWithoutMana(hero, row, mana, atMs)) return 'mana';", ''], ['src/core/hunt/abilities.js', "    if (int(hero.mana) < mana && !paysWithoutMana(hero, row, mana, sc.atMs)) return { why: 'mana' };", '']] },
   { name: 'the gate waits for the listed mana', case: 'no-mana-no-cast',
@@ -1649,8 +1650,8 @@ const mutants = [
     edits: [['src/shell/bar-draft.js', "|| same(startConditions(was)) || DEFAULT_SLOTS.some((s) => was && s.action.id === was.id && same(s.conditions))) return startConditions(next);", ') return startConditions(next);']] },
   { name: '[area-client] a picked count starts below 0', case: 'configure-words', also: ['src'],
     edits: [['src/shell/bar-draft.js', "  const any = m.value === 'count' && m.ops.includes('gte'), ids", '  const any = false, ids']] },
-  { name: '[turning cut] the sword shares it again (owner 2026-12-23: no weapons share skills)', case: 'turning-blow-is-the-hammers',
-    edits: [['src/data/abilities.js', "type: 'area', disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, target: 'ring', maxHits: 8, hitPm: 600", "type: 'area', disciplines: ['club', 'sword'], lane: 'offense', cdMs: 8000, mana: 8, target: 'ring', maxHits: 8, hitPm: 600"]] },
+  { name: '[turning cut] another melee weapon shares it (owner 2026-12-23: no weapons share skills)', case: 'turning-blow-is-the-hammers',
+    edits: [['src/data/abilities.js', "type: 'area', disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, target: 'ring', maxHits: 8, hitPm: 600", "type: 'area', disciplines: ['club', 'spirit_blades'], lane: 'offense', cdMs: 8000, mana: 8, target: 'ring', maxHits: 8, hitPm: 600"]] },
   { name: '[turning cut] the tank\'s too', case: 'turning-blow-is-the-hammers',
     edits: [['src/data/abilities.js', "type: 'area', disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, target: 'ring', maxHits: 8, hitPm: 600", "type: 'area', disciplines: ['club', 'shield'], lane: 'offense', cdMs: 8000, mana: 8, target: 'ring', maxHits: 8, hitPm: 600"]] },
   /* THE TANK RUNE SPELLS (board 2026-11-19 section 6) */
@@ -1675,9 +1676,9 @@ const mutants = [
   { name: '[tank runes] a shell does not say who cast it', case: 'party-shield-shells-the-party',
     edits: [['src/core/hunt/shields.js', "  t.shieldBy = by ? by.id : null;\n", '']] },
   { name: '[tank runes] Frost Slam deals no damage again', case: 'frost-slam-hits-and-chills',
-    edits: [['src/core/hunt/abilities.js', "        if (landsBlow(row)) strike(m, loop", "        if (landsBlow(row) && row.id !== 'frost_slam') strike(m, loop"]] },
+    edits: [['src/core/hunt/abilities.js', "        if (landsBlow(row)) strike(m, saved", "        if (landsBlow(row) && row.id !== 'frost_slam') strike(m, saved"]] },
   { name: '[tank runes] Chill ignores the rune tier', case: 'frost-slam-hits-and-chills',
-    edits: [['src/core/hunt/status.js', "  if (!ticks(row) && !row.thorns) return row.tierPermille[tier - 1];\n", "  if (!ticks(row) && !row.thorns) return 1000;\n"]] },
+    edits: [['src/core/hunt/status.js', "  if (!ticks(row) && !row.thorns && !row.releases && !row.edges) return row.tierPermille[tier - 1];\n", "  if (!ticks(row) && !row.thorns && !row.releases && !row.edges) return 1000;\n"]] },
   { name: '[tank runes] a slow reads its row, not its stack', case: 'frost-slam-hits-and-chills',
     edits: [['src/core/hunt/status-effects.js', '  slowPm: (u, row, st) => slowAt(row, st.scale),', '  slowPm: (u, row) => row.slowPm,']] },
   { name: '[tank runes] a stronger chill keeps the weaker stack', case: 'frost-slam-hits-and-chills',
@@ -1700,5 +1701,8 @@ const mutants = [
   { name: 'the lanes are not persisted', case: 'clocks-survive-a-cut',
     edits: [['src/core/hunt/abilities.js', "['regenPm', 'int'], ['lanes', 'json'], ['cds', 'json'],", "['regenPm', 'int'], ['cds', 'json'],"]] },
 ];
+
+/* the sword used alone is archived: its cases play on a copy with it open (fixtures/h4.js) */
+for (const k of ['lunge-opens-until-lunge-moves', 'parry-spends-the-next-blow', 'wave3-both-paths', 'mend-heals-only-the-hurt', 'hero-area-shapes']) cases[k] = archived(cases[k]);
 
 await suiteH4('hunt-core/abilities', cases, mutants);

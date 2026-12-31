@@ -11,7 +11,7 @@ import '../../data/text/late/crew.js';
 import { IK } from '../../render/iron-kit.js';
 import { attr } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
-import { escapeHtml as esc } from '../../utils/dom.js';
+import { copyText, escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { streamerOn } from '../../render/streamer.js';
 import { TOWN_NAME } from '../../data/world/town/plan.js';
@@ -180,8 +180,7 @@ export function actIron(ctx, root, st, action, ev, el, repaint, run, asked) {
   if (action === 'so-hero') { st.hero = Number(el.getAttribute('data-slot')); repaint(); return true; }
   if (action === 'so-tip') return true;
   if (action === 'fr-copy') {
-    const nav = ctx.doc.defaultView && ctx.doc.defaultView.navigator;
-    if (st.link && nav && nav.clipboard) nav.clipboard.writeText(st.link).then(() => { st.copied = true; repaint(); }, () => {});
+    if (st.link) copyText(ctx.doc.defaultView, root.querySelector('.so-link-f'), st.link).then((how) => { st.copied = how === 'copied'; st.msg = st.copied ? '' : t('clan.link_select'); repaint(); });
     return true;
   }
   const who = playerTargetOf(el);
@@ -189,7 +188,12 @@ export function actIron(ctx, root, st, action, ev, el, repaint, run, asked) {
   if (st.pending) return true;
   if (action === 'fr-add') { add(); return true; }
   if (action === 'fr-star') { const f = social.friends.friends().find((x) => x.id === id); if (f) run(mark(ctx.account, id, { favorite: !f.favorite }), ''); return true; }
-  if (action === 'fr-yes' || action === 'fr-no') { run(social.friends.answer(id, action === 'fr-yes'), action === 'fr-yes' ? t('social.friend_added') : t('crew.request_declined')); return true; }
+  if (action === 'fr-yes' || action === 'fr-no') {
+    /* the last request taken: on to the new friend, whose Invite to Party is there (2026-12-27, 35: an empty Requests tab) */
+    const onward = (r) => { if (action === 'fr-yes' && r && r.ok !== false && social.friends.incoming().every((x) => x.id === id)) Object.assign(st, { tab: 'friends', pick: id, hero: null }); return r; };
+    run(social.friends.answer(id, action === 'fr-yes').then(onward), action === 'fr-yes' ? t('social.friend_added') : t('crew.request_declined'));
+    return true;
+  }
   if (action === 'fr-back') { run(social.friends.remove(id), t('crew.request_cancelled')); return true; }
   if (action === 'fr-unblock') { const p = social.blocks.list().find((x) => atOf(x) === id); run(social.blocks.set(id, false), p ? t('crew.unblocked', { name: p.name }) : ''); return true; }
   if (action === 'fr-quiet') { run(setQuiet(ctx.account, ctx.character, el.getAttribute('aria-checked') === 'true'), ''); return true; }

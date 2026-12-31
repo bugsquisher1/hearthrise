@@ -16,5 +16,7 @@ export const NOT_READ = Object.freeze([
   [/^src\/data\/credits\.js /, 'names, licences and copyright lines: they stand as their owners write them (src/render/credits.js words the page)'],
   [/^src\/data\/gm-notices\.js /, 'the Announce page\'s starting texts: each holds its three languages itself, and the Discord post is the owner\'s own English (tests/gm-notices-page.mjs NP-8)'],
   [/^src\/data\/gm-events\.js /, 'the Game Master\'s ready events: each holds its three languages itself (tests/gm-events-page.mjs EP-4, EP-8)'],
+  [/ ARENA_HOUSE\.\d+\.heroes\.\d+\.name$/, 'the given names of the arena\'s house heroes: a name stands as it is in every language, as a player\'s hero\'s does'],
+  [/^src\/data\/grounds\/dens\.js /, 'the tiles a pack stands on, two digits a monster'],
   [/ SANDBOX|sandbox\.js |maps\/index\.js WORLD_MAPS\.sandbox/, 'the art team\'s map'],
 ]);

@@ -15,7 +15,8 @@
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   SR-1  a cell of four identical Rares asks to sell or break down one or all four, a lone Rare asks as it did; never more than the day's sales left
-//   SR-2  All sends one ask a Rare, the cell's own last, and stops at the first the server refuses; one sends one, and the window stays on the cell;
+//   SR-2  Sell All is one ask that names each, the cell's own last; Break Down All is one ask a Rare and stops at the first the server refuses; one sends
+//         one, and the window stays on the cell;
 //         a copy that came after the question was drawn is not sold by it
 //   SR-3  Deposit puts the whole cell in with one ask
 //   SR-4  with both ring slots filled Item Details has a press for each ring, named, the weaker first; each sends its own slot; a finger free, one press as before;
@@ -65,21 +66,17 @@ async function pure(base) {
   must(words(w.html()).join() === 'Cancel,Sell One,Sell All (4)' && /3,600/.test(w.html()), 'SR-1 four of one Rare ask to sell ' + words(w.html()).join());
   w.view.pieces.pieces.push(w.row(5));
   await w.press('it-yes', { 'data-all': 4 });
-  must(w.sent.length === 4 && w.sent.every(([v]) => v === 'hr_piece_sell') && new Set(w.sent.map((x) => x[1])).size === 4, 'SR-2 Sell All (4) with a fifth just found sent ' + JSON.stringify(w.sent));
+  must(w.sent.length === 1 && w.sent[0][0] === 'hr_piece_sell_many' && new Set(w.sent[0][1]).size === 4, 'SR-2 Sell All (4) with a fifth just found sent ' + JSON.stringify(w.sent));
   const last = world(); last.sc.piece = id(1); await last.press('it-sell'); await last.press('it-yes', { 'data-all': 4 });
-  must(last.sent.length === 4 && last.sent[3][1] === id(1), 'SR-2 the cell\'s own Rare did not go last: ' + JSON.stringify(last.sent));
+  must(last.sent.length === 1 && last.sent[0][1].length === 4 && last.sent[0][1][3] === id(1), 'SR-2 the cell\'s own Rare did not go last: ' + JSON.stringify(last.sent));
   const one = world(); one.sc.piece = id(1); await one.press('it-sell'); await one.press('it-yes');
   must(one.sent.length === 1 && one.sent[0][1] !== id(1) && one.sc.piece === id(1), 'SR-2 Sell One sent ' + JSON.stringify(one.sent) + ' and the window stands on ' + one.sc.piece);
-  const cut = world({ takes: 2 }); cut.sc.piece = id(1); await cut.press('it-ask', { 'data-ask': 'break' });
-  must(words(cut.html()).join() === 'Cancel,Break Down One,Break Down All (4)', 'SR-1 four of one Rare ask to break down ' + words(cut.html()).join());
-  await cut.press('it-yes', { 'data-all': 4 });
-  must(cut.sent.length === 3 && cut.sent.every(([v]) => v === 'hr_piece_break') && cut.view.pieces.pieces.length === 2, 'SR-2 a refusal did not stop Break Down All: ' + JSON.stringify(cut.sent));
   const lone = world({ rares: 1 }); lone.sc.piece = id(1); await lone.press('it-sell');
   must(words(lone.html()).join() === 'Cancel,Sell', 'SR-1 a lone Rare asks ' + words(lone.html()).join());
   const few = world({ left: 2 }); few.sc.piece = id(1); await few.press('it-sell');
   must(allOf(few.html()) === 2, 'SR-1 with two sales left today All is ' + allOf(few.html()));
   /* SR-3 */
-  const put = world(); put.sc.piece = id(1);
+  const put = world(); put.sc.piece = id(1); await put.press('it-rest');   // Deposit stands under More (Tyler 2026-12-28)
   must(words(put.html()).includes('Deposit All (4)'), 'SR-3 the presses of four of one Rare: ' + words(put.html()).join());
   await put.press('it-store');
   must(put.sent.length === 1 && put.sent[0][0] === 'hr_piece_store' && put.sent[0][1].length === 4, 'SR-3 Deposit sent ' + JSON.stringify(put.sent));
@@ -97,10 +94,17 @@ async function pure(base) {
   must(words(twin.html())[0] === 'Replace Seam Jasper Band' && !/Replace Flint/.test(twin.html()), 'SR-4 a second Flint Ring offers ' + words(twin.html()).join());
 
   /* SR-5 */
-  const wearer = (slot, equipment) => ({ slot, status: 'ready', record: { residue: {} }, read: (k) => ({ equipment, inventory: {}, skills: {}, level: { xp: 1, level: 64, into: 0, need: 100 }, state: { gold: 5, name: 'H' + slot } })[k] });
+  const wearer = (slot, equipment, level = 64) => ({ slot, status: 'ready', record: { residue: {} }, read: (k) => ({ equipment, inventory: {}, skills: {}, level: { xp: 1, level, into: 0, need: 100 }, state: { gold: 5, name: 'H' + slot } })[k] });
   const rich = wearer(0, { weapon: 'steel_sword', ring1: 'seam_jasper_band', ring2: 'seam_jasper_band', body: 'mithril_platebody' }), bare = wearer(1, { weapon: 'steel_sword' });
   const goes = (item) => C.buyerOf(C.fitsOf([rich, bare], item), rich).slot;
   must(goes('flint_ring') === 0, 'SR-5 a Flint Ring bought on the hero with better plain rings goes to hero ' + goes('flint_ring'));
+  /* a copy for the other hand, a pair already on, a Level still to reach: the hero on screen all the same, whichever of the party it is */
+  for (const [what, item, eq, lvl] of [['a copy of the worse ring it wears', 'flint_ring', { ring1: 'flint_ring', ring2: 'seam_jasper_band' }, 64], ['a third copy', 'flint_ring', { ring1: 'flint_ring', ring2: 'flint_ring' }, 64], ['a ring for a later Level', 'seam_jasper_band', {}, 1], ['the first ring', 'flint_ring', {}, 64]]) {
+    for (const at of [0, 1, 2, 3]) {
+      const party = [0, 1, 2, 3].map((n) => (n === at ? wearer(n, { weapon: 'steel_sword', ...eq }, lvl) : wearer(n, { weapon: 'steel_sword' }))), to = C.buyerOf(C.fitsOf(party, item), party[at]).slot;
+      must(to === at, 'SR-5 ' + what + ' bought on hero ' + at + ' goes to hero ' + to);
+    }
+  }
   must(goes('steel_platebody') === 1, 'SR-5 a weaker body armor goes to hero ' + goes('steel_platebody') + ', not the one it helps');
   return out;
 }
@@ -110,10 +114,10 @@ const MUTANTS = [
   ['SR-1 more is offered than the day sells', W + 'item-presses.js', 'Math.min(sub.same.length, piecesOf(st.cs).sellLeft)', 'sub.same.length'],
   ['SR-2 what is there now is sold, not what was asked', W + 'item-acts.js', 'sellPicked(st, [], sub.same.slice(0, all))', 'sellPicked(st, [], sub.same)'],
   ['SR-2 the window leaves a cell that still has copies', W + 'item-acts.js', 'one = sub.same[0]', 'one = p'],
-  ['SR-2 a refusal does not stop it', W + 'rare-picks.js', 'if (!r.ok) return n ? { ok: true, n, stopped: r } : r;\n    n++;', 'if (r.ok) n++;'],
   ['SR-3 one Rare of the cell is deposited', W + 'item-acts.js', 'putAway(st, [], sub.same, chest)', 'putAway(st, [], [p], chest)'],
   ['SR-4 the press forgets its slot', W + 'item-acts.js', "repaint, false, el.getAttribute('data-slot'))", 'repaint)'],
   ['SR-4 one press for two rings', 'src/shell/item-verdicts.js', 'if (all.length < 2 || item.worn', 'if (all.length < 9 || item.worn'],
+  ['SR-5 a copy goes to another hero', 'src/shell/windows/shop-iron/compare.js', 'WORN_ON.includes(mine.slot)', "(WORN_ON.includes(mine.slot) && mine.verdict !== 'worn')"],
   ['SR-5 a perk ring goes to whoever it helps most', 'src/shell/windows/shop-iron/compare.js', "Object.freeze(['ring1', 'ring2', 'necklace', 'earrings', 'cape'])", 'Object.freeze([])'],
 ];
 

@@ -59,21 +59,21 @@ export function deriveAll(GS, items, fists, sample, itemLevels = {}) {
 
 const num = (v) => (Number.isInteger(v) ? String(v) : String(Math.round(v * 1000) / 1000));
 export function render(all, items = {}, fields = []) {
-  const cut = (id) => !!(Object.prototype.hasOwnProperty.call(items, id) && items[id] && (typeof items[id].cut === 'string' || items[id].fine === true));
+  const cut = (id) => !!(Object.prototype.hasOwnProperty.call(items, id) && items[id] && (typeof items[id].cut === 'string' || items[id].fine === true || items[id].masterwork === true));
   const body = (s) => (Object.keys(s).length ? '{ ' + Object.entries(s).map(([k, v]) => k + ': ' + num(v)).join(', ') + ' }' : '{}');
   const lines = Object.keys(all).filter((id) => !cut(id)).sort().map((id) => '  ' + JSON.stringify(id) + ': f(' + body(all[id]) + '),');
   /* each cut base's step: how far its cuts move a stat off the base (the formula's own, read off the first cut it has) */
   /* in the order the catalogue made the cut rows (src/data/gear-cuts.js cutRowsOf: CUT_IDS order, a base it holds), so no id is written twice */
   const steps = new Map();
   for (const id of Object.keys(items)) {
-    if (!cut(id) || !all[id] || items[id].fine) continue;
+    if (!cut(id) || !all[id] || items[id].fine || items[id].masterwork) continue;
     const base = items[id].cutOf;
     if (steps.has(base)) continue;
     steps.set(base, all[base] ? Math.max(...Object.keys({ ...all[id], ...all[base] }).filter((k) => k !== 'iL').map((k) => Math.abs((all[id][k] || 0) - (all[base][k] || 0)))) : 0);
   }
-  /* each Fine piece's step: every stat it moves off its base, by the field's place and the points (gear-cuts.js fineStatsOf) */
+  /* each Fine piece's step: every stat it moves off its base, by the field's place and the points (gear-cuts.js raisedStatsOf), and each Masterwork piece's */
   const points = (k, v) => (k === 'critB' ? Math.round(v * 1000) : v);
-  const fines = Object.keys(items).filter((id) => items[id] && items[id].fine === true && all[id]).map((id) => fields.map((k, i) =>
+  const raisedBy = (mark) => Object.keys(items).filter((id) => items[id] && items[id][mark] === true && all[id]).map((id) => fields.map((k, i) =>
     [i.toString(36), points(k, all[id][k] || 0) - points(k, (all[items[id].cutOf] || {})[k] || 0)]).filter(([, d]) => d).map(([i, d]) => i + d).join(',') || '-');
   const wordLines = (words) => {
     const out = [];
@@ -92,9 +92,12 @@ export function render(all, items = {}, fields = []) {
     '// order items.js makes the cut rows (CUT_IDS order).',
     'export const CUT_STEPS =',
     ...wordLines([...steps.values()].join(' ')),
-    '// Each cut base\'s Fine piece (gear-cuts.js fineStatsOf): the fields it moves by place, and by how much, in the same order.',
+    '// Each cut base\'s Fine piece (gear-cuts.js raisedStatsOf): the fields it moves by place, and by how much, in the same order.',
     'export const FINE_STEPS =',
-    ...wordLines(fines.join(' ')),
+    ...wordLines(raisedBy('fine').join(' ')),
+    '// The same words for the Masterwork pieces, in MASTERWORK_BASES order.',
+    'export const MASTERWORK_STEPS =',
+    ...wordLines(raisedBy('masterwork').join(' ')),
     '',
   ].join('\n');
 }
@@ -164,7 +167,7 @@ if (isMain(import.meta.url)) {
       process.exit(0);
     }
     writeFileSync(OUT, text);
-    const cuts = Object.keys(all).filter((id) => L.ITEMS[id] && (typeof L.ITEMS[id].cut === 'string' || L.ITEMS[id].fine)).length;
+    const cuts = Object.keys(all).filter((id) => L.ITEMS[id] && (typeof L.ITEMS[id].cut === 'string' || L.ITEMS[id].fine || L.ITEMS[id].masterwork)).length;
     console.log('gen-gear: wrote ' + (Object.keys(all).length - cuts) + ' pieces to src/data/gear-stats.generated.js (' + cuts + ' cuts derived, worked out at load)');
   } catch (e) { console.error(String(e && e.stack || e)); process.exit(2); }
 }

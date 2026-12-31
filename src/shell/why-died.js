@@ -11,6 +11,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/early.js';
 import { whyDied } from '../core/hunt/why-died.js';
+import { SAFE_DEPTH } from '../data/danger.js';
 import { LANG } from '../data/lang.js';
 import { depthOf, onScale } from '../session/danger-sections.js';
 import { cls, prop, text } from '../render/paint.js';
@@ -37,9 +38,9 @@ const cap = (s) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
 /** The two sentences for the server's facts. `name(seat)`: a hero's name. The heaviest cause says what went wrong; both say what to change. */
 export function whyLines(facts, name) {
   const found = whyDied(facts);
-  if (!found) return [t('early.why_unclear'), t('early.why_unclear_do', { risk: t('hunts.stance_steady') })];
+  if (!found) return [t('early.why_unclear'), t('early.why_unclear_do', { limit: SAFE_DEPTH })];
   const at = depthOf(facts.hunt, facts.step);
-  const vars = (c) => ({ name: name(c.seat), level: c.level, need: c.need, depth: at ? at.depth : '', risk: t('hunts.stance_bold'), safe: t('hunts.stance_steady'), spell: abilityName('challenge') });
+  const vars = (c) => ({ name: name(c.seat), level: c.level, need: c.need, depth: at ? at.depth : '', spell: abilityName('challenge') });
   const [a, b] = found.causes, dead = facts.seats.find((s) => s.died).seat;
   const wrong = t('early.why_' + keysOf(a) + (a.id === 'deep' && !at ? '_plain' : ''), Object.assign(vars(a), a.id === 'no_healing' ? { name: name(dead) } : null));
   const change = (c) => t('early.why_' + keysOf(c) + '_do', vars(c));

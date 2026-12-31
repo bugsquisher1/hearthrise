@@ -6,7 +6,6 @@
 // it, from the server's own sections, and says why here; a press from a screen behind the server reads the same words as a refusal.
 //   jobBlock(cs, shown)      why this hero can't go anywhere: its job, or ''; by name when another hero is on screen
 //   partyJobBlock(cs, peers) the same for a party's start: this hero, else the own hero in its party that is at a job, by name
-//   partyYardBlock(cs, peers) the same for a climb's or a descent's door: the own heroes beside it that train, by name
 //   jobHolders(cs, peers, party) the own heroes whose jobs hold that press, this one first: Hunts' one press stops them
 //   leaderJobHolds(cs, peers, block) a door's off line is a member's party at a job: Leave party stands beside it
 //   pressJobBlock(cs, peers, party)  the one a press meets: a party's start partyJobBlock's, a press that walks this hero alone jobBlock's
@@ -27,6 +26,7 @@ import { partyMembershipOf } from '../session/party-sections.js';
 import { TRADES } from '../data/trades.js';
 import { DANGER_GROUNDS, GEAR_STEPS } from '../data/danger.js';
 import { HUNT_INDEX } from '../data/hunts.js';
+import { REFUSAL_WORDS } from '../data/refusal-words.js';
 import { whole, gold, hoursWords, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { itemName, itemNameFor } from './widgets/bits.js';
@@ -105,12 +105,14 @@ export function jobBlock(cs, shown = cs) {
 
 const memberJobWords = (h, job) => t(job.due ? 'work.block_member_done' : 'work.block_member', { who: nameOf(h) || t('away.your_hero'), name: job.name });
 
-/** The own heroes at a job that hold a press, this one first: every own seat of its party for a party's start (`party`), else this hero alone. Pure. */
-export function jobHolders(cs, peers, party) {
-  const mine = party ? partyMembershipOf(cs) : null;
-  const beside = mine ? (peers || []).filter((p) => p !== cs && (partyMembershipOf(p) || {}).id === mine.id) : [];
-  return [cs, ...beside].filter((h) => openJobOf(h));
+/** This hero and the own heroes in its party, this one first. Pure. */
+export function ownSeats(cs, peers) {
+  const mine = partyMembershipOf(cs);
+  return [cs, ...(mine ? (peers || []).filter((p) => p !== cs && (partyMembershipOf(p) || {}).id === mine.id) : [])];
 }
+
+/** The own heroes at a job that hold a press, this one first: every own seat of its party for a party's start (`party`), else this hero alone. Pure. */
+export const jobHolders = (cs, peers, party) => (party ? ownSeats(cs, peers) : [cs]).filter((h) => openJobOf(h));
 
 /** The same for a party's start: this hero's job, else the job of the own hero beside it (another account's is the server's to say); a leader
     held by two or more reads all their names. `shown`: jobBlock's. */
@@ -125,15 +127,8 @@ export function partyJobBlock(cs, peers, shown = cs) {
 /** Is `block`, why a door is off, the party's job holding a MEMBER there ("Leave party to go alone")? Both run doors offer Leave party beside it. */
 export function leaderJobHolds(cs, peers, block) {
   const mine = partyMembershipOf(cs);
-  return !!mine && !mine.isLeader && !!block && block === partyJobBlock(cs, peers);
-}
-
-/** The same for a climb or a descent, whose door takes every seat or none: the own heroes in its party that train, "Oriane is training.", or '' (played
-    2026-12-23: the server's refusal read "Party member still hunting" over a party with nobody in a hunt). Pure. */
-export function partyYardBlock(cs, peers) {
-  const mine = partyMembershipOf(cs);
-  return !mine ? '' : (peers || []).filter((p) => p !== cs && (partyMembershipOf(p) || {}).id === mine.id && trainsNow(p))
-    .map((p) => t('away.carry_training', { name: nameOf(p) || t('away.your_hero') })).join(' ');
+  const job = mine && !mine.isLeader && block ? partyJobBlock(cs, peers) : '';
+  return !!job && block.includes(job);
 }
 
 /** The job that holds ONE press: a party Start (`party`: the leader's press walks every seat in) by any own seat's job (partyJobBlock); a
@@ -214,7 +209,8 @@ export function shortOf(r, held) {
 
 /**
  * THE HERO WHO HOLDS WHAT A SHORT ROW LACKS (playtest loop 6: a job said "have 0" while a recruit's bag held the stack, and the player went bag by
- * bag): the account's other hero in town whose bag holds enough of it, the most first, or null. A job reads this hero's bag and Storage, so the
+ * bag): the account's other hero in town who holds the most of it, where all of them together hold enough (played 2026-12-30: 8 Magic Essence short, with 5, 4
+ * and 1 in three bags, and no way was offered), or null. A job reads this hero's bag and Storage, so the
  * press beside it puts that stack in Storage. Pure over the sections. @returns {{slot:number, name:string, qty:number, item:string}|null}
  */
 export function holderOf(peers, cs, short) {
@@ -222,8 +218,8 @@ export function holderOf(peers, cs, short) {
   const has = peers.filter((o) => o && o !== cs && !outHunting(o)).map((o) => {
     const r = (bagOf(o) || []).find((x) => x.id === short.item);
     return { slot: o.slot, name: nameOf(o) || '', qty: r ? r.qty : 0, item: short.item };
-  }).filter((h) => h.name && h.qty >= short.lack);
-  return has.sort((a, b) => b.qty - a.qty || a.slot - b.slot)[0] || null;
+  }).filter((h) => h.name && h.qty > 0);
+  return has.reduce((n, h) => n + h.qty, 0) >= short.lack ? has.sort((a, b) => b.qty - a.qty || a.slot - b.slot)[0] : null;
 }
 
 /** A workstation at a tier: "Sturdy Forge" (1502-work-benches.sql). Pure. */
@@ -239,6 +235,7 @@ export function shutWords(cs, r) {
   if (q.error === 'rung_locked') return needsWords(r.trade, q.need ?? r.rLevel, q.level);
   if (q.error === 'band_locked') return bandWords(r.band, Object.keys(r.inputs || {}));
   if (q.error === 'bench_locked' && q.need) return t('work.job_bench', { name: benchName(r.trade, q.need) });
+  if (q.error === 'item_locked') return REFUSAL_WORDS.item_locked;   // a Masterwork's plain piece the hero has locked (3317-work-item-lock.sql)
   if (q.error === 'short_inputs') return t('work.job_short');
   /* work left, but under one try of this job (1109 need_ms): how much it needs and how much is left */
   if (q.error === 'work_cap' && q.needMs > 0 && q.leftMs > 0) return t('work.job_time_short', { need: hoursWords(q.needMs), left: hoursWords(q.leftMs) });
@@ -260,7 +257,7 @@ export function jobRefusal(r, cs) {
   if (!r) return null;
   if (r.error === 'trade_job_open') return jobBlock(cs) || t('work.block_job_any');
   if (r.verb === 'trade_job_end') return r.error === 'no_job' ? t('work.job_gone') : null;
-  if (r.verb !== 'trade_job') return null;
+  if (r.verb !== 'trade_job' && r.verb !== 'job_queue_add') return null;
   const b = r.body || {};
   if (r.error === 'busy') return t(Object.hasOwn(DOING, b.doing) ? DOING[b.doing] : 'work.block_busy');
   if (r.error === 'rung_locked' && Number.isInteger(b.need)) return needsWords(b.trade, b.need, b.level);

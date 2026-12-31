@@ -3,6 +3,6 @@ export const TALENTS = {
   tab: 'Talenty',
   loading: 'Wczytywanie mapy…',
   hearth: 'Palenisko',
-  auto_spent: '{hero}: wydano {count} [punkt|punkty|punktów] talentów ({roads})',
-  auto_spent_heroes: 'Punkty talentów wydane dla {count} [bohatera|bohaterów|bohaterów]',
+  auto_spent: '{hero}: automatycznie wydano {count} [punkt talentu|punkty talentów|punktów talentów] ({roads}).',
+  auto_spent_heroes: 'Automatycznie wydano punkty talentów u {count} [bohatera|bohaterów|bohaterów].',
 };

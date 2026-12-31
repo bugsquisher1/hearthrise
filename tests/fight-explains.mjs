@@ -12,10 +12,10 @@
 // ci-run: node tools/mutant-gate.mjs node tests/fight-explains.mjs --mutate
 // mutant-anchors: src/shell/widgets/action-bar.js src/shell/widgets/fight-tips.js src/shell/windows/configure-action.js src/data/glossary.js
 //
-//   FE-1  a slot that waits for a skill level prints it on the slot ("Melee 5"; "Lv 5" on a phone), inside the slot and, on a desktop, under its icon
+//   FE-1  a slot that waits for a skill level prints it on the slot ("Melee 8"; "Lv 8" on a phone), inside the slot and, on a desktop, under its icon
 //   FE-2  every fight control says what it does in the bar's tooltip: under the pointer, on the keyboard's focus, and on a phone by a hold
 //         (which changes nothing) or a tap (which also acts); the lines follow the server's settings and role
-//   FE-3  Configure action: its ? explains slot order, the condition and runes; Move down swaps the slot with the next one; the list opens on
+//   FE-3  Configure action: its ? explains slot order, the condition, runes, abilities, Mana and cooldowns; Move down swaps the slot with the next one; the list opens on
 //         the moves this hero can use now, and "Show all N" (N the real count) brings the locked rest
 //   FE-4  the hunt bar's steps end on "Ends at Level 5", inside the bar (a phone's bar has no steps)
 //
@@ -40,11 +40,12 @@ const lineRe = (line) => new RegExp(line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') 
 const LOAD_MS = 15000;
 const wait = (page, fn, arg, ms = LOAD_MS) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
 
-/* A new hero's Cellar: a sword, no skill over 1, Sweeping Blow (Melee 5) on slot 2. */
+/* A new hero's Cellar: Sword and Shield, no skill over 1, Frost Slam (its first Level-gated attack) on slot 2. */
+const GATED = 'frost_slam', GATE = ABILITIES[GATED].unlock;
 function cellarHero() {
   const e = clone(FIXTURE);
-  Object.assign(e.hunt_settings, { role: 'melee_dps', discipline: 'sword', stance: 'offensive' });
-  e.hunt_settings.slots[1] = { action: { type: 'ability', id: 'turning_cut' }, conditions: [] };
+  Object.assign(e.hunt_settings, { role: 'tank', discipline: 'shield', stance: 'offensive' });
+  e.hunt_settings.slots[1] = { action: { type: 'ability', id: GATED }, conditions: [] };
   e.skills = { melee: { xp: 0, level: 1 } };
   e.state = Object.assign({}, e.state, { level_xp: charXpForLevel(3) });
   delete e.level;
@@ -96,7 +97,7 @@ async function checks(overrides, shots) {
         const r = g.getBoundingClientRect(), i = li.querySelector('.hh-icon').getBoundingClientRect();
         return { words: seen.textContent, inside: r.left >= b.left && r.right <= b.right && r.bottom <= b.bottom, under: r.top >= i.bottom - 1, px: parseFloat(getComputedStyle(seen).fontSize) };
       });
-      if (!cap || cap.words !== (phone ? 'Lv 5' : 'Melee 5') || !cap.inside || cap.px < 12 || (!phone && !cap.under)) fails.push('FE-1 [' + tag + '] a locked slot does not print its level: ' + JSON.stringify(cap));
+      if (!cap || cap.words !== (phone ? 'Lv ' : 'Melee ') + GATE || !cap.inside || cap.px < 12 || (!phone && !cap.under)) fails.push('FE-1 [' + tag + '] a locked slot does not print its level: ' + JSON.stringify(cap));
       await shot(page, '1-slot-caption-' + tag);
       /* FE-4 */
       const end = await page.evaluate(() => { const x = document.querySelector('.ht-end'), b = x.closest('.ht-bar').getBoundingClientRect(), q = x.getBoundingClientRect(); return { words: x.textContent, seen: q.width > 0, inside: q.left >= b.left && q.right <= b.right, bar: Math.round(b.height) }; });
@@ -170,7 +171,7 @@ async function checks(overrides, shots) {
       if (!phone) {
         await page.click('[data-hs-win="configure-action"] .hs-help');
         const said = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="configure-action"] .hs-win-help [data-gloss-row]')).filter((x) => x.getClientRects().length).map((x) => x.getAttribute('data-gloss-row')).join());
-        if (said !== 'slot_order,condition,runes') fails.push('FE-3 its ? explains ' + JSON.stringify(said));
+        if (said !== 'slot_order,condition,runes,ability,mana,cooldown') fails.push('FE-3 its ? explains ' + JSON.stringify(said));
         await shot(page, '7-help-' + tag);
       }
       const seen = [];
@@ -181,7 +182,7 @@ async function checks(overrides, shots) {
         await wait(page, () => document.querySelector('.ca-rank').textContent.startsWith('Slot 3,'), null, 3000);
         const rank = await page.textContent('.ca-rank');
         const bar = s.calls.map((c) => c.body.p_opts && c.body.p_opts.slots).filter(Boolean).pop();
-        if (!rank.startsWith('Slot 3,') || !/cross_cut/.test(JSON.stringify((bar || [])[2] || ''))) fails.push('FE-3 [' + tag + '] Move down did not take slot 2 to slot 3: ' + rank + ' ' + JSON.stringify(s.calls.slice(-2)).slice(0, 300));
+        if (!rank.startsWith('Slot 3,') || !JSON.stringify((bar || [])[2] || '').includes(GATED)) fails.push('FE-3 [' + tag + '] Move down did not take slot 2 to slot 3: ' + rank + ' ' + JSON.stringify(s.calls.slice(-2)).slice(0, 300));
       }
       await ctx.close();
     }

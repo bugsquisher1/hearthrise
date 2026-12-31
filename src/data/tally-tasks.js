@@ -176,6 +176,35 @@ export const TALLY_TASKS = Object.freeze([
   row({ id: 'bellstone_pit_drowned', hunt: 'bellstone_cut', monster: 'pit_drowned', label: 'Pit Drowned', count: 26, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'coppercap_warrens' }),
   row({ id: 'warrens_goblin_skulkers', hunt: 'coppercap_warrens', monster: 'goblin_skulker', label: 'Goblin Skulkers', count: 50, party: false, turns: true, daily: true, soloPm: null }),
   row({ id: 'warrens_foremen', hunt: 'coppercap_warrens', monster: 'hobgoblin_foreman', label: 'Hobgoblin Foremen', count: 8, party: false, turns: true, daily: true, soloPm: null, fourPm: 650 }),
+  /* THE GROUNDS WITH NO TASK (2026-12-27): eleven open grounds had none, four of them under Level 85 and every one past it, so a hero at 95 was
+     offered the Hold's Gatekeepers and nothing after. Counted as the nine above are: half an hour of a FOUR's kills (held-four.mjs, the ground's entry
+     Level, its floor kit, the start bar, Steady, 1 h x 2 seeds). Kills an hour: Lost Visitors 132, Rosehips 31, Topiary Bulls 18, Slaglings 150,
+     Goblin Coalers 83, Turncoat Smelters 18, Ice Blocks 134, Ice Cutters 74, Frozen Pikemen 37, Ogre Buckers 128, Ogre Hurlers 56, Camp Boars 69. Real
+     parties on Bold at Depth 25 (tools/real-parties) take 15 to 45 minutes over any of the nineteen. Three a ground to Level 69, so one sits out a day.
+     HER PIECES are the next tier where the ground drops the one a hero already wears: the Maze pays Steel (worn at 30), the Icehouse the Barrows'
+     Mithril (50), the Fell the Pyre Field's Rune (70). The Smelter pays its own Steel, as the Warrens do. */
+  row({ id: 'quickthorn_visitors', hunt: 'quickthorn_maze', monster: 'lost_visitor', label: 'Lost Visitors', count: 65, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'coppercap_warrens' }),
+  row({ id: 'quickthorn_rosehips', hunt: 'quickthorn_maze', monster: 'rosehip', label: 'Rosehips', count: 16, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'coppercap_warrens' }),
+  row({ id: 'quickthorn_topiary_bulls', hunt: 'quickthorn_maze', monster: 'topiary_bull', label: 'Topiary Bulls', count: 9, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'coppercap_warrens' }),
+  row({ id: 'smelter_slaglings', hunt: 'greenfire_smelter', monster: 'slagling', label: 'Slaglings', count: 75, party: false, turns: true, daily: true, soloPm: null }),
+  row({ id: 'smelter_goblin_coalers', hunt: 'greenfire_smelter', monster: 'goblin_coaler', label: 'Goblin Coalers', count: 40, party: false, turns: true, daily: true, soloPm: null }),
+  row({ id: 'smelter_turncoats', hunt: 'greenfire_smelter', monster: 'turncoat_smelter', label: 'Turncoat Smelters', count: 9, party: false, turns: true, daily: true, soloPm: null }),
+  row({ id: 'icehouse_ice_blocks', hunt: 'the_icehouse', monster: 'ice_block', label: 'Ice Blocks', count: 65, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'muster_barrows' }),
+  row({ id: 'icehouse_ice_cutters', hunt: 'the_icehouse', monster: 'ice_cutter', label: 'Ice Cutters', count: 36, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'muster_barrows' }),
+  row({ id: 'icehouse_frozen_pikemen', hunt: 'the_icehouse', monster: 'frozen_pikeman', label: 'Frozen Pikemen', count: 18, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'muster_barrows' }),
+  row({ id: 'fell_ogre_buckers', hunt: 'hobbs_fell', monster: 'ogre_bucker', label: 'Ogre Buckers', count: 60, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'pyre_field' }),
+  row({ id: 'fell_ogre_hurlers', hunt: 'hobbs_fell', monster: 'ogre_hurler', label: 'Ogre Hurlers', count: 28, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'pyre_field' }),
+  row({ id: 'fell_camp_boars', hunt: 'hobbs_fell', monster: 'camp_boar', label: 'Camp Boars', count: 34, party: false, turns: true, daily: true, soloPm: null, piecesFrom: 'pyre_field' }),
+  /* PAST LEVEL 85, one a ground, as the March has: Ash Sowers 77 an hour, Hide Slingers 48, Quicklime Wights 53, Moss Hags 58, Kobold Lampers 47,
+     Dead Colliers 83, Body-Takers 130. The Ash Gardens pay the Tanyards' Emberforged set, worn at 90. The four grounds from Sallow Moss on drop no armor
+     of their own, so they pay that set to a hero who still lacks a piece of it, and their materials to everyone else. */
+  row({ id: 'ash_sowers', hunt: 'ash_gardens', monster: 'ash_sower', label: 'Ash Sowers', count: 38, party: false, daily: true, soloPm: null, piecesFrom: 'the_tanyards' }),
+  row({ id: 'tanyards_hide_slingers', hunt: 'the_tanyards', monster: 'hide_slinger', label: 'Hide Slingers', count: 24, party: false, daily: true, soloPm: null }),
+  row({ id: 'kilns_quicklime_wights', hunt: 'lime_kilns', monster: 'quicklime_wight', label: 'Quicklime Wights', count: 26, party: false, daily: true, soloPm: null }),
+  row({ id: 'moss_hags', hunt: 'sallow_moss', monster: 'moss_hag', label: 'Moss Hags', count: 28, party: false, daily: true, soloPm: null, piecesFrom: 'the_tanyards' }),
+  row({ id: 'delvings_kobold_lampers', hunt: 'cobalt_delvings', monster: 'kobold_lamper', label: 'Kobold Lampers', count: 24, party: false, daily: true, soloPm: null, piecesFrom: 'the_tanyards' }),
+  row({ id: 'charwood_dead_colliers', hunt: 'charwood', monster: 'dead_collier', label: 'Dead Colliers', count: 40, party: false, daily: true, soloPm: null, piecesFrom: 'the_tanyards' }),
+  row({ id: 'gallowgate_body_takers', hunt: 'gallowgate', monster: 'body_taker', label: 'Body-Takers', count: 65, party: false, daily: true, soloPm: null, piecesFrom: 'the_tanyards' }),
 ]);
 
 /** What each task does on the daily board: { id: { turns, sits, groundOrd, cache } }. `turns` how many tasks of its ground take turns (null:

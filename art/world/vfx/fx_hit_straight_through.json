@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_straight_through",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_straight_through.png",
+  "frame": [
+    54,
+    31
+  ],
+  "anchor_px": [
+    25,
+    15
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 16,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Straight Through: one line of light passes through the body and three rings open on it."
+}

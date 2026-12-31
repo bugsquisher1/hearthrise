@@ -99,11 +99,13 @@ const BUDGET = Object.freeze({
   fpsP5Min: 45,            // the 5th-percentile 1 s bucket
   longFrameMs: 100,        // no frame the PAGE held above this (its Long Tasks inside the gap), outside the hidden span and its resume
   longFramesMax: 6,        // frames the page held > 50 ms, outside the hidden span and its resume (a whole-browser stall is reported apart)
-  heapGrowthMb: 1.5,       // the JS heap's OBJECTS, warm-up -> end, compiled code apart (heapBytes), both after a forced GC, the probe's own
+  heapGrowthMb: 1.8,       // the JS heap's OBJECTS, warm-up -> end, compiled code apart (heapBytes), both after a forced GC, the probe's own
                            // records stopped and released first (2026-10-22: they were 4-7 of CI's 8.7 MB). Was 4 MB of the used heap, code
                            // and all: the JIT's code grows with each release's code paths (CI: 2.9, 3.4, 4.0, 3.3, 4.2 MB on v0.2.137-141, red on
                            // 141 run 44476966121); local v0.2.140 / 141: used +3.4 / +3.7, of it code +2.5 / +2.7, objects +0.73 / +0.75;
                            // this measure on 141: objects +0.7, code +2.4, used +3.2. 1.5 keeps the room an object leak had before (4 less the code)
+                           // 1.5 -> 1.8 on v0.3.58: v0.3.57 read 1.4 here and on CI, v0.3.58 1.55 (more abilities and effects held once drawn), and 1.7
+                           // over 10 minutes where a leak at that rate would read 3.9; both planted leaks below still turn it red
   domGrowth: 150,          // elements, warm-up -> the death, the combat log's lines apart (they are capped on their own)
   addedPerMin: 3000,       // DOM nodes added per minute (a per-frame rebuild adds tens of thousands)
   analyzerBehindMs: 2500,  // the analyzer's session clock against the hunt's real elapsed time

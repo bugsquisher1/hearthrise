@@ -23,7 +23,7 @@ const STALL_MS = 250;
 /* The preferences the scene reads off a hero (floating text, effects, zoom): the viewer's own, copied, so nothing pressed here is saved. */
 const prefsOf = (cs) => Object.assign({}, cs && cs.record && cs.record.residue);
 
-async function unzip(base64) {
+export async function unzip(base64) {
   const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
   return JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
 }
@@ -36,12 +36,14 @@ export async function readClips(answer) {
 }
 
 /**
- * @param {any} answer  hr_death_replay: { hunt, died_ms, seats: [{ seat, name, mine, viewed, died, outfit, colors, glow }] }
+ * @param {any} answer  hr_death_replay: { hunt, died_ms, whole?, seats: [{ seat, name, mine, viewed, died, outfit, colors, glow }] }
  * @param {any[]} clips  readClips
  * @param {{ clock: () => number, like?: any }} o  like: the real hero whose display preferences it takes
  */
 export function createPlayback(answer, clips, o) {
-  const from = Math.max(clips[0].fromMs, answer.died_ms - CLIP_LEAD_MS), to = Math.max(answer.died_ms + 1, Math.min(clips[clips.length - 1].toMs, answer.died_ms + CLIP_TAIL_MS));
+  const all = answer.whole === true;   // an arena fight plays from its first step to its last (arena-film.js)
+  const from = all ? clips[0].fromMs : Math.max(clips[0].fromMs, answer.died_ms - CLIP_LEAD_MS);
+  const to = all ? clips[clips.length - 1].toMs : Math.max(answer.died_ms + 1, Math.min(clips[clips.length - 1].toMs, answer.died_ms + CLIP_TAIL_MS));
   const length = to - from, diedAt = answer.died_ms - from;
   const unitOf = new Map(), heldBy = new Map();
   for (const c of clips) for (const [u, [seat, weapon, role]] of Object.entries(c.heroes)) { unitOf.set(seat, Number(u)); heldBy.set(seat, { weapon, role_pick: role }); }
@@ -56,7 +58,7 @@ export function createPlayback(answer, clips, o) {
   const data = {
     state: { active_kind: 'combat', active_id: answer.hunt }, name: fell.name,
     outfit: { worn: fell.outfit, base: fell.colors, owned: [] }, weapon_glow: { shown: fell.glow },
-    party: { self_seat: fell.seat, self: unitOf.get(fell.seat), members: seats.map((s) => ({ seat: s.seat, unit: unitOf.get(s.seat), name: s.name, outfit: s.outfit, ...heldBy.get(s.seat) })) },
+    party: { foes: answer.foes || null, self_seat: fell.seat, self: unitOf.get(fell.seat), members: seats.map((s) => ({ seat: s.seat, unit: unitOf.get(s.seat), name: s.name, outfit: s.outfit, ...heldBy.get(s.seat) })) },
     party_people: seats.map((s) => ({ seat: s.seat, user: '00000000-0000-4000-8000-' + String(s.seat).padStart(12, '0'), name: s.name, colors: s.colors, glow: s.glow })),
     hunt: null,
   };
@@ -90,7 +92,7 @@ export function createPlayback(answer, clips, o) {
   begin(0);
 
   const hunt = HUNT_INDEX[answer.hunt], scratch = {};
-  const view = { _world: scratch, _huntId: hunt ? hunt.id : null, activeMonster: (hunt && hunt.spawns && hunt.spawns[0] && hunt.spawns[0].monster) || null, _huntAnalyzer: null, playerName: fell.name, playerTitle: null };
+  const view = { _world: scratch, _huntId: hunt || all ? answer.hunt : null, activeMonster: (hunt && hunt.spawns && hunt.spawns[0] && hunt.spawns[0].monster) || (all ? answer.hunt : null), _huntAnalyzer: null, playerName: fell.name, playerTitle: null };
   return {
     character: cs, view: () => view, length, diedAt, fell: fell.name,
     /** Where the picture stands (ms from the start), and is it moving. */

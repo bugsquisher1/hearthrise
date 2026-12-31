@@ -55,6 +55,11 @@ export const TITLES = Object.freeze({
     name: 'Slagbreaker', words: 'the Slagbreaker', price: 0, kills: 1,
     monsters: Object.freeze(['chief_coppercap_called']), label: 'Wins in Chief Coppercap\'s Hall', noun: 'win in Chief Coppercap\'s Hall',
   }),
+  /* THE STORY'S LAST FIGHT (Tyler 2026-12-29: Lord Krell gave no title and no card). His first kill in his hall, no gold. */
+  krellsbane: Object.freeze({
+    name: 'Krellsbane', words: 'the Krellsbane', price: 0, kills: 1,
+    monsters: Object.freeze(['lord_krell']), label: 'Wins in Krell\'s Hall', noun: 'win in Krell\'s Hall',
+  }),
 });
 
 /** What the first three to find the Game Master earn (2075-gm-find.sql's row): no kill or price gives it. */

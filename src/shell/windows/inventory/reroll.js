@@ -21,6 +21,7 @@
 //   offerRows(q)                              the offer as rows, the Trait it was drawn for last; [] with none open · Pure
 //   actReroll(st, action, el, repaint, send)  'reroll-pay' and 'reroll-take'; false for any other action
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/details.js';
 import '../../../data/text/late/sinks.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
@@ -31,6 +32,7 @@ import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
 import { freePiecesOf, wornPieceOf } from '../../../session/piece-sections.js';
 import { askReroll, rerollOf, rerollTrait, pickTrait } from '../../../session/trait-reroll.js';
 import { pieceName, traitRules } from '../../piece-words.js';
+import { hitOnPiece } from '../../trait-stack.js';
 
 const VERB = 'trait_reroll';
 
@@ -97,6 +99,9 @@ export function patchReroll(line, st, ctx, o) {
   const opened = box.getAttribute('data-piece') !== p.id;
   attr(box, 'data-piece', p.id);
   askReroll(st.account, st.cs, p.id, opened, () => { if (typeof ctx.refresh === 'function') ctx.refresh('inventory'); });
+  /* a Trait that would count for nothing on this hero says so before the gold is spent and before it is taken */
+  const heroes = st.account && typeof st.account.characters === 'function' ? st.account.characters() : [st.cs];
+  const clash = (id, was) => hitOnPiece(id, { ...p, traits: p.traits.map((x) => (x.id === was ? { ...x, id } : x)) }, heroes, st.cs);
   const c = rerollOf(st.cs, p.id), own = openRow(c.q), list = own ? offerRows(c.q) : traitRows(c.q), off = rerollOffWhy(st, c, o);
   text(box.querySelector('.hw-carry-head'), t('sinks.reroll_head', { trait: own ? ruleOf(own.trait, own.rank).head : pieceName(p) }));
   text(box.querySelector('.hw-reroll-why'), sc.msgAt === 'reroll' && sc.msg ? sc.msg : off || saysOf(c.q, own));
@@ -105,11 +110,14 @@ export function patchReroll(line, st, ctx, o) {
   cls(listEl, 'is-prices', !own);
   rows(listEl, list, {
     key: (x) => x.id,
-    build: (x) => element(ctx.doc, '<li class="hw-fit" data-trait="' + esc(x.id) + '"><span class="hw-fit-name"><b></b><small class="hw-fit-delta"></small></span>'
+    build: (x) => element(ctx.doc, '<li class="hw-fit" data-trait="' + esc(x.id) + '"><span class="hw-fit-name"><b></b><small class="hw-fit-delta"></small><small class="hw-fit-need" hidden></small></span>'
       + '<span class="hw-fit-acts"><button type="button" class="hh-tool" data-hs-act="reroll-take" data-trait="' + esc(x.id) + '"></button></span></li>'),
     patch: (li, x) => {
       text(li.querySelector('b'), x.head);
       text(li.querySelector('.hw-fit-delta'), x.mine ? t('sinks.reroll_current', { rule: x.rule }) : x.rule);
+      const hit = clash(x.id, own ? own.trait : x.id), no = li.querySelector('.hw-fit-need');
+      prop(no, 'hidden', !hit);
+      text(no, hit ? t('details.no_stack') + ': ' + hit : '');
       const b = li.querySelector('button'), why = own ? (o.locked ? o.lockWhy : '') : rerollOffWhy(st, c, o, x.at);
       attr(b, 'data-hs-act', own ? 'reroll-take' : 'reroll-pay');
       text(b, own ? t(x.mine ? 'sinks.reroll_keep' : 'sinks.reroll_take') : x.fee === null ? t('sinks.reroll') : payWords('sinks.reroll_for', x.id, x.fee));

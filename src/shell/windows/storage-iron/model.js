@@ -8,7 +8,7 @@ import { t } from '../../../render/player-text.js';
 import { itemName } from '../../widgets/bits.js';
 import { view } from '../../bag-model.js';
 import { standingOf } from '../../item-standing.js';
-import { nameWithTraits, standingWord } from '../../piece-words.js';
+import { nameWithTraits, titleOf } from '../../piece-words.js';
 import { STARTER } from '../../../session/storage-chests.js';
 import { IRON_CATS, groupOf, inGroup } from '../inventory/iron-kinds.js';
 
@@ -24,7 +24,7 @@ export const ARTS = 5;
 export function prefsOf(v) {
   const o = v || {};
   return { cat: o.cat === 'rares' ? 'rares' : groupOf(o.cat), sort: SORT_IDS.has(o.sort) ? o.sort : 'newest', press: o.press === 'all' ? 'all' : 'one',
-    chest: typeof o.chest === 'string' ? o.chest : STARTER, combined: o.combined === true };
+    chest: typeof o.chest === 'string' ? o.chest : STARTER, combined: o.combined === true, unused: Array.isArray(o.unused) ? o.unused : [] };
 }
 
 /** A chest's name on its tab: the player's, else its first word ("Millrace"), else Starter. */
@@ -66,7 +66,7 @@ export function shownIn(store, bank, stored, at, o) {
   const one = at.mode === 'chest' ? at.chest.id : null;
   const mine = one ? bank.filter((r) => store.chestOf(r.id) === one) : bank;
   const q = String(o.query || '').trim().toLowerCase();
-  const says = (p) => (standingWord(p) + ' ' + nameWithTraits(p) + ' ' + itemName(p.base)).toLowerCase();
+  const says = (p) => (titleOf(p, nameWithTraits(p)) + ' ' + itemName(p.base)).toLowerCase();
   const pieces = (one ? stored.filter((p) => (p.chest || STARTER) === one) : stored).filter((p) => !q || says(p).includes(q));
   const found = view(mine, { cat: 'all', sort: o.sort === 'rarity' ? 'value' : o.sort, query: o.query, bids: new Map(mine.map((r) => [r.id, (ITEMS[r.id] && ITEMS[r.id].v) || 0])), seen: o.seen });
   if (o.sort === 'rarity') found.sort((a, b) => rungOf(b.id) - rungOf(a.id));

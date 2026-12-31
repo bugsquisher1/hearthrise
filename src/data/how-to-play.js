@@ -17,7 +17,7 @@
 //                one short heading and one or two sentences each, searchable.
 //
 // No number is restated that the game holds elsewhere except the ruled ones
-// (the stamina day, 4 heroes at once, one hero first and its recruits at Level 5); copy only. Every line is held to what the game
+// (the stamina day, 4 heroes at once, one hero first and its recruits before the first hunt); copy only. Every line is held to what the game
 // does now (QA pass 15: Help said a hunt stops a job, crafting uses the bag and all 4 slots open from the start, none of it true). The armor
 // weights' words and numbers are read from src/data/armour-weights.js, the
 // death's share and hours from src/data/hunt-sessions.js DEATH_XP_LOSS and DEATH_HOURS, the Blessing's free Level from
@@ -34,7 +34,7 @@ import { DEATH_XP_LOSS, DEATH_HOURS } from './hunt-sessions.js';
 import { BLESSING } from './blessings.js';
 import { STAMINA_MAX_MS } from './hunt-sessions.js';
 import { RULED } from './time-blocks.js';
-import { DEPTHS } from './danger.js';
+import { DEPTH_LIMIT, FALLEN, SAFE_DEPTH } from './danger.js';
 import { ROAD_RULES } from './roads.js';
 import { TALENT_RESET } from './talent-reset.js';
 import { RECRUITS } from './recruits.js';
@@ -70,6 +70,8 @@ export const STARTER_PICKS = Object.freeze([
     cost: 'Fireball uses Fire runes and some mana. Make runes in town, or buy them as you cast. A store rune is ' + CHARGE_SHEAF + ' casts.' }),
   pick('grimoire', 'Grimoire', 'Curses monsters from the back row', 'Uses mana and Poison runes', {
     cost: 'Curses use Poison runes and some mana. Make runes in town, or buy them as you cast. Each store rune lasts for ' + CHARGE_SHEAF + ' casts.' }),
+  pick('spirit_blades', 'Spirit Blades', 'Three blades circle you and cut up close', 'Uses mana and Fire runes', {
+    cost: 'Burning Blades uses Fire runes and some mana. Make runes in town, or buy them as you cast. Each store rune lasts for ' + CHARGE_SHEAF + ' casts.' }),
   pick('healer', 'Staff', 'Heals the party', 'Uses mana and drinks', {
     /* its heals are Water rune spells (abilities.js greater_mend); said like the wand's, never a bare "Uses runes" beside "Uses mana" (QA pass 8).
        THE KIT IS CRAFTED (20-v030-the-roads.md 1.4): runes are made in town, the store's the fallback a hunt buys as it casts */
@@ -95,6 +97,8 @@ export const HOW_YOU_FIGHT = Object.freeze([
     'Casts spells', 'Uses mana and drinks'),
   style('curse', 'mage', ['practice_grimoire'], 'Grimoire',
     'Curses monsters from the back row', 'Uses mana and Poison runes'),
+  style('circle', 'melee_dps', ['practice_spirit_blades'], 'Spirit Blades',
+    'Three blades circle you and cut up close', 'Uses mana and Fire runes'),
   style('heal', 'healer', ['practice_staff'], 'Staff',
     'Heals the party', 'Uses mana and drinks'),
 ]);
@@ -111,14 +115,14 @@ export const HELP_NOTES = Object.freeze([
     'Hunting uses one minute of stamina a minute.\nOutside a hunt it refills just as fast, even offline.\nYou can hold up to ' + STAMINA_MAX_MS.free / 3600000
     + ' hours, or ' + STAMINA_MAX_MS.premium / 3600000 + ' with premium.\nA hunting block adds ' + RULED.hunt.blockMin / 60 + ' hours, and you can buy '
     + RULED.hunt.perDay + ' a day.'),
-  note('depth', 'Depth and Risk',
-    'Every ground has ' + DEPTHS + ' Depths. Your party goes deeper by itself while fights go well.\nIt backs off when a fight gets too close.\nEach Depth has tougher monsters and gives more XP, gold and loot.\n'
-    + 'You set a Risk for each ground: Careful, Steady or Bold.\nSteady is the default.\nBold goes deeper for better rewards, past Depth ' + DEPTHS + ', and it\'s the only Risk where you can die.'),
+  note('depth', 'Depth',
+    'Your party goes deeper by itself while fights go well.\nIt backs off when a fight gets too close.\nEach Depth has tougher monsters and gives more XP, gold and loot.\n'
+    + 'The Depth Limit sets how deep your party can go. It starts at ' + DEPTH_LIMIT.start + '.\nHeroes can die only past Depth ' + SAFE_DEPTH + ', and the danger grows with every Depth.'),
   note('talents', 'Talents',
-    'Each Level from Level ' + ROAD_RULES.opensAt + ' to ' + ROAD_RULES.steadyTo + ' grants 1 Talent Point, either a Tree Point or a Hearth Point. Later points come less often.\nTree Points go to the 3 Talent Trees of your weapon type. Hearth Points raise the 6 attributes every hero has.\n'
+    'Each Level from Level ' + ROAD_RULES.opensAt + ' to ' + ROAD_RULES.steadyTo + ' grants 1 Talent Point, alternating between the 3 Talent Trees of your weapon type and The Hearth. Later points come less often.\nThe Hearth raises the 6 attributes every hero has.\n'
     + 'Auto-Allocate spends points on the Talent Tree you choose first, then on the other Trees, even while the game is closed.\nTalents can be reset in town, free until Level ' + TALENT_RESET.freeUntilLevel + '.'),
   note('weapon', 'Weapons and styles',
-    'There are no classes. Your weapon sets how you fight.\nA sword and shield keep monsters on you.\nHatchets or a club hit hard up close.\nA scythe pulls monsters in and cuts them down.\nA bow or crossbow shoots from range.\nA javelin and shield attack from medium range and take hits well.\nA wand and spellbook cast spells.\nA grimoire curses monsters.\nA staff heals.\nTo switch, equip another weapon from your bag.'),
+    'There are no classes. Your weapon sets how you fight.\nA sword and shield keep monsters on you.\nHatchets or a club hit hard up close.\nA scythe pulls monsters in and cuts them down.\nA bow or crossbow shoots from range.\nA javelin and shield attack from medium range and take hits well.\nA wand and spellbook cast spells.\nA grimoire curses monsters.\nSpirit Blades circle you and cut monsters up close.\nA staff heals.\nTo switch, equip another weapon from your bag.'),
   note('supplies', 'Food and drink',
     'Food heals and drink restores mana.\nSupplies you carry are used first and cost nothing.\nStore supplies cost gold each time you use one, and the hunt ends when your gold runs out.\nFor raw fish and meat, press Cook in your bag to open its Cooking job.'),
   note('bar', 'Action Bar',
@@ -137,9 +141,9 @@ export const HELP_NOTES = Object.freeze([
   note('town', 'Work in town',
     'Between hunts, your heroes can gather, farm and craft in town.\nOpen Work (G), press a skill, then a job.\nJobs keep going while you\'re offline.\nCrafting uses materials from your bag first, then Storage.\nWhat you make goes to Storage.\nStop a job before you start a hunt.\nWhen the hunt ends, your hero can go back to the job, wait or train.'),
   note('heroes', 'Several heroes',
-    'You start with one hero.\nAt Level ' + RECRUITS.atLevel + ', you recruit ' + RECRUITS.count + ' more heroes in one press.\nAll ' + (RECRUITS.count + 1) + ' heroes play at once.\nYour own heroes join your party right away.'),
+    'You start with one hero.\n' + RECRUITS.count + ' more join before the first hunt.\nAll ' + (RECRUITS.count + 1) + ' heroes play at once.\nYour own heroes join your party right away.'),
   note('death', 'Death',
-    'You can only die on Bold. On Careful and Steady, your party retreats first.\nWhen a hero dies, that hero returns to town. In a party, the others keep hunting on Steady.\nYou lose ' + Math.round(DEATH_XP_LOSS * 100) + '% of your Level XP, at most ' + DEATH_HOURS + ' hours of progress, and that can drop you a Level.\nA Blessing cuts that loss. Get one in the Shop, under Services. It\'s free below Level ' + BLESSING.freeUntilLevel + '.'),
+    'Heroes can die only past Depth ' + SAFE_DEPTH + '. In a boss fight, the party retreats before a hero dies.\nA fallen hero returns to town and rejoins the hunt after ' + FALLEN.backS / 60 + ' minutes. In a party, the others hunt on.\nThe hero loses ' + Math.round(DEATH_XP_LOSS * 100) + '% of Level XP, at most ' + DEATH_HOURS + ' hours of progress, and can drop a Level.\nA Blessing cuts that loss. Get one in the Shop, under Services. It\'s free below Level ' + BLESSING.freeUntilLevel + '.'),
 ]);
 
 /** Every problem with the tables, as strings. Empty = valid. */

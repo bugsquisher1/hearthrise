@@ -75,7 +75,7 @@ const engine = (c) => async (text, params) => {
 /* ── THE WORLD: a fresh database, two heroes of one account and a friend's, one connection an actor ── */
 async function world(M) {
   const { db, name } = await bootPg({ template: TEMPLATE, log: (s) => console.log(s) });
-  const conns = [], w = { db, name, M, problems: [], notes: [], sold: {}, found: new Set() };
+  const conns = [], w = { db, name, M, problems: [], notes: [], sold: {}, found: new Set(), bare: new Set() };
   const open = async (label) => { const c = await attachPg(name); c.label = label; c.pid = await one(c, 'select pg_backend_pid()'); conns.push(c); return c; };
   w.close = async () => { for (const c of conns) await c.close(); await db.close(); };
   try {
@@ -176,7 +176,9 @@ async function audit(w, label) {
     for (const [n, l] of Object.entries(await loadoutsOf(w, UID, slot))) {
       if (l.piece && (l.piece !== w.rare || l.gear.body !== BASE)) bad(`LOADOUT ${n} of hero ${slot} names the Rare over ${l.gear.body}`);
       /* a sword loadout stays one: a sword, a shield, and in each slot the kit's or what a hunt dropped and the hero then wore */
-      const torn = !swords.includes(l.gear.weapon) || !l.gear.shield || Object.values(l.gear).some((item) => !GEARS.includes(item) && !w.found.has(item)) || Object.keys(KIT).some((k) => !l.gear[k]);
+      /* a dress that read the hero with its shield and wrote just after a bow took it off puts a sword on over no shield (2026-12-29): worn so, so saved so */
+      const bare = w.bare.has(slot) && !l.gear.shield;
+      const torn = !swords.includes(l.gear.weapon) || (!l.gear.shield && !bare) || Object.values(l.gear).some((item) => !GEARS.includes(item) && !w.found.has(item)) || Object.keys(KIT).some((k) => !l.gear[k] && !(bare && k === 'shield'));
       if (!WITHOUT && Number(n) < LOADOUT.FREE && torn) bad(`LOADOUT ${n} of hero ${slot} is a set no Save made: ${say(l.gear)}`);
       if (!WITHOUT && Number(n) >= LOADOUT.FREE && l.gear.weapon === BOW && l.gear.shield) bad(`LOADOUT ${n} of hero ${slot} holds a bow and a shield`);
     }
@@ -349,7 +351,8 @@ async function storm(M) {
   const verbs = {
     use: (c, s) => use(c, s, roll(4)), save: (c, s) => save(c, s, LOADOUT.FREE + roll(2), 'Free'), start: async (c, s) => { const all = roll(3) === 0 ? [0, 1] : [s]; return start(c, all, await quote(c, all)); },
     body: (c, s) => equip(w, c, s, { body: [KIT.body, BASE, IRON][roll(3)] }), bow: (c, s) => equip(w, c, s, { weapon: BOW, shield: null }), sword: (c, s) => equip(w, c, s, { weapon: KIT.weapon, shield: KIT.shield }),
-    rare: (c, s) => wear(c, s, w.rare), leave: (c, s) => leave(c, s), settle, dress: async (c) => { const r = await M.CW.runCompanyWear({ exec: engine(c), user: UID, slot: 0, intentId: idem(), slots: [0, 1] }); return { ...r.body, ok: r.status === 200, heroes: null }; },
+    rare: (c, s) => wear(c, s, w.rare), leave: (c, s) => leave(c, s), settle, dress: async (c) => { const r = await M.CW.runCompanyWear({ exec: engine(c), user: UID, slot: 0, intentId: idem(), slots: [0, 1] });
+      for (const h of (r.status === 200 && r.body.heroes) || []) if (h.wore && h.wore.weapon) w.bare.add(h.slot); return { ...r.body, ok: r.status === 200, heroes: null }; },
   };
   const deck = ['use', 'use', 'use', 'save', 'start', 'start', 'body', 'bow', 'sword', 'rare', 'leave', 'leave', 'settle', 'settle', 'dress'];
   const crew = [w.A, w.B, w.S, ...w.more];

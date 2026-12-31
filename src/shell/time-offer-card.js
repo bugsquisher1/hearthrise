@@ -22,10 +22,11 @@ import { escapeHtml as esc } from '../utils/dom.js';
 import { timeOfferOf } from '../session/time-sections.js';
 import { huntBlockOf, goldOf } from '../session/item-sections.js';
 import { homeOf } from '../session/home-sections.js';
-import { huntOf, staminaOf } from '../session/hunt-sections.js';
+import { huntOf, staminaOf, serverNowOf } from '../session/hunt-sections.js';
+import { townFree, workDayAt } from '../session/trade-sections.js';
 import { nextWorkPrice, worksOpen } from './windows/house-works.js';
 import { answerTimeOffer } from '../session/time-intents.js';
-import { hoursWords, gold } from '../render/format.js';
+import { hoursWords, gold, shortTime } from '../render/format.js';
 import { runIntent } from './intent-words.js';
 import { targetOf } from './goto.js';
 import { t } from '../render/player-text.js';
@@ -54,6 +55,18 @@ export function offerShown(cs) {
   return left && block && left.shownMs >= block.blockMs ? null : o;
 }
 
+/* a hero with less Stamina than this is out of it; with less Work Time than this it has no job worth the walk */
+const OUT_MS = 15 * 60000, WORK_MS = 30 * 60000;
+
+/** WORK COMES BEFORE THE PURSE (third party audit 67: two new parties ran out of Stamina the morning after sign-up, and the one tip was
+    "238,032 gp" with 10h of free Work Time unsaid on all four heroes). While the hero of the hunting offer stands free in town with Work Time
+    left, the card says so and opens Work; the extra time is its second sentence, and its own card once a job runs. { leftMs, out }, or null. */
+export function workFirst(cs, o) {
+  if (!o || o.kind !== 'hunt' || !townFree(cs)) return null;
+  const st = staminaOf(cs), srv = serverNowOf(cs), day = workDayAt(cs, Number.isFinite(srv) ? srv : Date.now());
+  return st && day && day.leftMs >= WORK_MS ? { leftMs: day.leftMs, out: st.shownMs < OUT_MS } : null;
+}
+
 /** THE GOLD'S FIRST ANSWER (critic 2026-12-13 C1-F26: "+2 h for 222,304 gp · Your purse is filling up" while the House sat unbought): the
     hunting card's sentence names the House deed the purse covers (gold alone, its tier reached) or, the works open, the next work it covers,
     so the block is never pushed as what the gold is for. Words only: every price and gate is the server's section. Null for none. Pure over cs. */
@@ -80,16 +93,18 @@ export function offerCardHtml(cs) {
   const priced = !!q && q.available && !!q.price, said = q ? { hours: hoursWords(q.blockMs), price: gold(q.price) } : null;
   const block = said ? (iron ? t(!priced ? 'coach.io_time_each' : q.party ? 'coach.io_time_party' : 'coach.io_time', said) : t(priced ? 'coach.offer_block_price' : 'coach.offer_block', said))
     : wp ? t(iron ? 'coach.io_works_price' : 'coach.offer_works_price', { price: gold(wp) }) : '';
-  const title = t(works ? 'coach.offer_works_title' : 'coach.offer_title');
+  const work = workFirst(cs, o);
+  const title = t(works ? 'coach.offer_works_title' : !work ? 'coach.offer_title' : work.out ? 'coach.stamina_out_title' : 'coach.stamina_low_title');
+  const sub = work ? t('coach.pg_work_time_t') + ': ' + shortTime(work.leftMs) : block;
   /* THE PRICE IS NEVER A SCROLL AWAY (fast-forward QA 2026-12-11, 750x342 under the hunt bar: the block's price line sat in the words'
      46 px scroll box, under the offer's sentence): it stands under the title, outside the box that scrolls (shell.css .hs-coach-price). */
-  return '<p class="hs-pointer is-offer" role="note" data-tutorial="' + OFFER_CARD + '" data-coach="' + OFFER_CARD + (sc.pending ? ':wait' : '') + '">'
-    + '<b class="hs-coach-title">' + esc(title) + '</b> ' + (block ? '<small class="hs-coach-sub hs-coach-price">' + esc(block) + '</small>' : '')
-    + '<span class="hs-coach-text">' + esc(works ? t(iron ? 'coach.io_works' : 'coach.offer_works') : goldFirstWords(cs) || t('coach.offer'))
-    + (works || iron ? '' : '<small class="hs-coach-sub">' + esc(t('coach.offer_later')) + '</small>')
+  return '<p class="hs-pointer is-offer" role="note" data-tutorial="' + OFFER_CARD + '" data-coach="' + OFFER_CARD + (sc.pending ? ':wait' : work ? ':work' : '') + '">'
+    + '<b class="hs-coach-title">' + esc(title) + '</b> ' + (sub ? '<small class="hs-coach-sub hs-coach-price">' + esc(sub) + '</small>' : '')
+    + '<span class="hs-coach-text">' + esc(works ? t(iron ? 'coach.io_works' : 'coach.offer_works') : work ? t('coach.stamina_out') + ' ' + t('coach.offer') : goldFirstWords(cs) || t('coach.offer'))
+    + (works || work || iron ? '' : '<small class="hs-coach-sub">' + esc(t('coach.offer_later')) + '</small>')
     + (sc.msg ? '<small class="hs-coach-sub hs-coach-say" role="status">' + esc(sc.msg) + '</small>' : '') + '</span>'
     + '<span class="hs-coach-foot hs-coach-answers" role="group" aria-label="' + esc(title) + '">'
-    + '<button type="button" class="hs-coach-got" data-hs-act="time-offer" data-go="1"' + off + '>' + esc(t(works ? 'coach.offer_works_open' : 'coach.offer_open')) + '</button>'
+    + '<button type="button" class="hs-coach-got" data-hs-act="time-offer" ' + (work ? 'data-work' : 'data-go') + '="1"' + off + '>' + esc(t(works ? 'coach.offer_works_open' : work ? 'coach.open_work' : 'coach.offer_open')) + '</button>'
     + '<button type="button" class="hs-coach-off" data-hs-act="time-offer"' + off + '>' + esc(t('coach.offer_not_now')) + '</button>'
     + '</span></p>';
 }
@@ -123,11 +138,15 @@ export function answerOffer(ctx, go = false, doc = null) {
     .then((r) => { if (r && r.ok) sc.answered = { kind: o.kind, at: Date.now() }; return r; });
 }
 
-/** A press on the card (from the coach's own act, wherever the card is drawn). True when the action was the card's. */
-export function actTimeOffer(ctx, el, action, ev) {
+/** A press on the card (from the coach's own act, wherever the card is drawn). True when the action was the card's. `markRead` marks a tip read
+    for the account: the work card says what the tip `stamina_out` does, so its Not Now is that tip's too. */
+export function actTimeOffer(ctx, el, action, ev, markRead = null) {
   if (action !== 'time-offer') return false;
   if (ev.type !== 'click') return true;
   const b = ev.target && ev.target.closest ? ev.target.closest('[data-hs-act="time-offer"]') : null;
-  if (b) answerOffer(ctx, b.hasAttribute('data-go'), (el && el.ownerDocument) || ctx.doc || null);
+  /* Work opens and answers nothing: the offer stands until its own Services or Not Now */
+  if (b && b.hasAttribute('data-work')) { const at = { win: 'skills-trade', tab: 'jobs', find: null }; if (ctx.wm.goTo(at.win, at) && typeof ctx.refresh === 'function') ctx.refresh(at.win); }
+  else if (b && markRead && workFirst(ctx.character, offerShown(ctx.character))) { markRead('stamina_out'); answerOffer(ctx, false, (el && el.ownerDocument) || ctx.doc || null); }
+  else if (b) answerOffer(ctx, b.hasAttribute('data-go'), (el && el.ownerDocument) || ctx.doc || null);
   return true;
 }

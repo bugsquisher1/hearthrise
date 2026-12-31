@@ -50,6 +50,9 @@
 .hw-co-stats b.is-loss { color: var(--red); }
 /* THE CHOICE: one row a plain piece, a radio group. The picked row is lifted a rung and marked gold at its left edge. */
 .hw-co-h { margin: 12px 2px 2px; }
+.hw-co-next { display: flex; justify-content: space-between; gap: 12px; margin: 10px 2px 2px; padding: 4px 8px; }
+.hw-co-next[hidden] { display: none; }
+.hw-co-next > span { color: var(--ink-2); }
 .hw-co-list .hw-fit { padding: 4px 8px; cursor: pointer; }
 .hw-co-list .hw-fit:hover { background: var(--surf-panel); }
 .hw-co-list .hw-fit[aria-checked="true"] { background: var(--bg-3); box-shadow: inset 3px 0 0 var(--gold); }
@@ -65,7 +68,8 @@
 .hw-co-cant > summary::before { content: ''; margin-right: 8px; border: solid transparent; border-width: 4px 0 4px 6px; border-left-color: var(--ink-3); }
 .hw-co-cant[open] > summary::before { transform: rotate(90deg); }
 .hw-co-cant > summary:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
-.hw-co-cant .hw-fit { padding: 4px 8px; opacity: .7; }
+.hw-co-cant .hw-fit { padding: 4px 8px; }
+.hw-co-cant.is-never .hw-fit { opacity: .7; }
 /* THE FOOT: what it costs beside the one press; the sentence that says what is missing, or asks, on its own line above. */
 .hw-co-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; padding-top: 8px; border-top: 2px solid var(--steel-sep); }
 /* the line keeps its room and the press its width, so the second press lands where the first did */
@@ -74,7 +78,10 @@
 .hw-co-costs { flex: 1 1 220px; margin: 0; column-gap: 10px; row-gap: 2px; }
 .hw-co-costs dt, .hw-co-costs dd { font-size: var(--t-micro); }
 .hw-co-costs .is-short dd { color: var(--red); }
-.hw-co-foot > .hh-tool.is-primary { flex: none; margin-left: auto; min-width: 240px; min-height: 44px; padding: 0 18px; }
+.hw-co-foot > .hh-tool.is-primary { flex: none; order: 2; margin-left: auto; min-width: 240px; min-height: 44px; padding: 0 18px; }
+/* the hero's job in the way: Stop Job before the price */
+.hw-co-foot > .hw-co-stop:not([hidden]) { flex: none; order: 1; min-height: 44px; margin-left: auto; padding: 0 18px; }
+.hw-co-foot.is-held > .hh-tool.is-primary { margin-left: 0; }
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   /* a phone's sheet scrolls as one (the Inventory's own phone rule): the foot stays at the sheet's foot, over the list */
   [data-hs-win="inventory"] .hw-inv.is-carry { display: block; overflow: visible; }
@@ -89,6 +96,7 @@
   .hw-co-list .hw-fit { padding: 2px 8px; }
   .hw-co .hw-co-foot > .hw-why:empty { display: none; }
   .hw-co .hw-co-foot > .hh-tool.is-primary { min-width: 196px; padding: 0 4px; font-size: var(--t-micro); letter-spacing: 0; }
+  .hw-co .hw-co-foot.is-held > .hh-tool.is-primary { display: none; }   /* a job holds the hero: Stop Job takes the place of Carry Over until it ends, so the Parts and the Work keep their width */
   .hw-co-lead { font-size: var(--t-small); margin-bottom: 3px; }
   .hw-co-stage { gap: 6px 8px; padding: 5px 8px 5px; }
   .hw-co-card { column-gap: 8px; min-height: 0; }

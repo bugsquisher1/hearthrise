@@ -67,6 +67,7 @@ export function patchParty(ul, ctx, r) {
       const st = li.querySelector('.hi-seat-st'), busy = s.busy || '', known = Number.isFinite(s.staminaMs);   // another player's Stamina is not told to this one: no label without its value
       prop(st, 'hidden', !known && !busy);
       text(st.firstElementChild, busy || t('hunts.strip_stamina'));
+      attr(st, 'title', busy ? null : t('hud.stamina'));
       text(st.lastElementChild, known && !busy ? staminaWords(s.staminaMs) : '');
     },
   });

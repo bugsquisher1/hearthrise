@@ -8,15 +8,19 @@
 import '../../data/text/late/depth.js';
 import { rows, text, cls, prop, attr, element, markup } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { whole, gold, withSeps } from '../../render/format.js';
+import { whole, millions, gold, withSeps } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { fitWords, adviceOf, pickOf } from '../hunt-list.js';
 import { heldOn, tallyLine } from '../../session/tally-sections.js';
 import { rowLines } from '../live-events-view.js';
-import { patchParts } from '../goto.js';
+import { gotoAttr, patchParts, targetOf } from '../goto.js';
+import { towerOf } from '../../session/tower-sections.js';
+import { towerGateOf } from '../../session/gate-sections.js';
+import '../../data/text/late/ascent.js';
+import '../../data/text/late/tower.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { levelOf } from '../../session/character-sections.js';
-import { chartHtml, patchChart, regionOf, lastDepthReached } from './hunt-chart.js';
+import { chartHtml, patchChart, regionOf, lastDepthReached, deepestOn } from './hunt-chart.js';
 import { ironPageHtml } from './hunt-iron-page.js';
 import { modeBest, depthFacts, ofDepths, hover, tipCard, tipLine, tipRow } from './depth-bits.js';
 import { fitSay } from './hunt-iron-face.js';
@@ -28,21 +32,34 @@ export { patchIronGround, patchTabs, homeWords, backWords } from './hunt-iron-pa
 export { anyShort } from './hunt-iron-prep.js';
 export { pressHero } from './hunt-iron-acts.js';
 export { heldBack } from './hunt-compare.js';
-export { ironFacts, riskHtml } from './hunt-facts.js';
+export { ironFacts, limitFootHtml, gapWords } from './hunt-facts.js';
 export { stripSeats, staminaWords } from './hunt-strip.js';
 export { patchDepth, actDepth } from './hunts-depth.js';
+
+/* THE BURNING TOWER'S PLACE OVER THE GROUNDS (2026-12-29: two of ten reviewers never found it, for only the Places menu named it): this hero's best floor there and
+   how many it has, or the Level its door asks. A press opens its window; it is no ground, so it stands outside the list. */
+const TOWER_HTML = '<button type="button" class="hi-tower ik-panel"' + gotoAttr(targetOf({ kind: 'tower' })) + ' hidden><b></b><span></span><small></small></button>';
+function patchTower(el, cs) {
+  const tw = towerOf(cs), gate = towerGateOf(cs), shut = !!gate && gate.level < gate.need;
+  prop(el, 'hidden', !tw);
+  if (!tw) return;
+  text(el.children[0], t('ascent.tower_name'));
+  text(el.children[1], shut ? t('ascent.required_level') : t('ascent.best_line', { best: tw.bestFloor ? t('tower.start_floor', { floor: whole(tw.bestFloor) }) : t('ascent.none_yet') }));
+  text(el.children[2], shut ? whole(gate.need) : t('ascent.tower_floors', { top: whole(tw.rules.floorTop) }));
+  cls(el, 'is-shut', shut);
+}
 
 /** The window, built once per opening. `v`: { event, foot }, hunts.js's own: the world boss's place leads the grounds, where the approved list has room. */
 export function ironWindowHtml(v) {
   return '<div class="hw-hunts-cols"><section class="hi-grounds">'
-    + '<p class="hi-note hw-hunts-now"></p>' + v.event
+    + '<p class="hi-note hw-hunts-now"></p>' + v.event + TOWER_HTML
     + '<ul class="hw-hunt-list" role="listbox" aria-label="' + esc(t('hunts.win_list')) + '"></ul></section>'
     + '<section class="hi-map">' + chartHtml() + '<div class="hi-party" role="group" aria-label="' + esc(t('hunts.head_party')) + '"></div></section>'
-    + '<section class="hw-hunt-detail" aria-label="' + esc(t('hunts.win_page')) + '">' + ironPageHtml(v) + '</section></div>';
+    + '<section class="hw-hunt-detail" aria-label="' + esc(t('hunts.win_page')) + '">' + ironPageHtml(v) + '</section><p class="hi-nopick">' + esc(t('hunts.no_pick')) + '</p></div>';
 }
 
 const plaqueHtml = (r) => '<li class="hw-hunt ik-panel" role="option" data-hs-act="pick" data-hunt="' + esc(r.hunt) + '" tabindex="-1">'
-  + '<b class="hw-hunt-name">' + esc(r.name) + '</b><span class="hw-hunt-lv"></span><span class="hw-hunt-pay"><b></b><span></span></span><span class="hw-hunt-tag"><b></b><span></span></span>'
+  + '<b class="hw-hunt-name">' + esc(r.name) + '</b><span class="hw-hunt-lv"></span><span class="hw-hunt-pay"><span></span> <b></b></span><span class="hw-hunt-deep"><span></span> <b></b></span><span class="hw-hunt-tag"><b></b><span></span></span>'
   + '<small class="hw-hunt-tally"></small><span class="hw-hunt-events"></span></li>';
 
 /* the one heading, over the first ground above the party: { hunt: its key among the lines, head } */
@@ -80,14 +97,15 @@ export function ledgerLines(list, level, rec) {
   return at < 0 ? lines : [...lines.slice(0, at), ABOVE, ...lines.slice(at)];
 }
 
-/* one ground's tooltip: how it suits the party, and the hero's own record there */
+/* one ground's tooltip: how it suits the party, and the hero's own record there, with what a record counts (a weekend's bonus XP is left out, so it reads
+   under the Hunt Report's own XP/h) */
 function groundTip(ctx, r, v) {
   const f = depthFacts(ctx.character, r.hunt, { level: v.level, party: v.party, bests: v.bests }), fit = fitWords(r, v.low), own = regionOf(r.hunt);
   const facts = f ? [['depth.best_xp', f.xpH && whole(f.xpH)], ['depth.best_profit', f.profitH && gold(f.profitH)], ['depth.last', f.last && ofDepths(f.last)], ['depth.deep', f.deep && ofDepths(f.deep)]].filter((x) => x[1]) : [];
   /* what the ground is great for, and what the pick was read from: this company's own records, or the server's estimate */
   const by = paysTip(r.hunt) + (r.rec ? tipRow(t('hunts.tag_right_level'), t(v.rec.proven && v.rec.proven.hunt === r.hunt ? 'depth.rec_own' : 'depth.rec_guess')) : '');
   return tipCard(r.name, [t('hunts.band_short', { lo: r.band[0], hi: r.band[1] }), fitSay(fit), own && t('hunts.region_' + own)].filter(Boolean).join(' · '),
-    by + (facts.length ? facts.map(([k, x]) => tipRow(t(k), x)).join('') : tipLine(t('depth.no_records'))));
+    by + (facts.length ? facts.map(([k, x]) => tipRow(t(k), x)).join('') + tipLine(t('depth.qualifying_1')) : tipLine(t('depth.no_records'))));
 }
 const TIPS = new WeakMap();   // a ground's line -> what its tooltip reads
 
@@ -121,9 +139,15 @@ export function patchGrounds(root, ctx, sc, v) {
       patchCrown(lv, ctx.doc, t('hunts.band_short', { lo: r.band[0], hi: r.band[1] }), lastDepthReached(v.bests, r.hunt));
       /* AN HOUR'S PAY IS THE HERO'S OWN RECORD (owner 2026-12-22): its best over a hunt of ten minutes, of the kind the party hunts; nothing before one */
       const pay = li.querySelector('.hw-hunt-pay'), xp = best && best.xpH > 0;
-      text(pay.firstElementChild, xp ? whole(best.xpH) : '');
-      text(pay.lastElementChild, xp ? ' ' + t('depth.per_hour') : '');
+      /* ...said to be its best (Tyler 2026-12-27: "these numbers are kind of weird"), a million and more cut short: the tooltip has every figure */
+      text(pay.firstElementChild, xp ? t('depth.best_xph') : '');
+      text(pay.lastElementChild, xp ? millions(best.xpH) : '');
       prop(pay, 'hidden', !xp);
+      /* ...and the deepest Depth it has ever reached there, alone or in a party: the record its next hunt can beat (2026-12-29) */
+      const deep = li.querySelector('.hw-hunt-deep'), depth = deepestOn(v.bests, r.hunt);
+      text(deep.firstElementChild, depth ? t('depth.col_deep') : '');
+      text(deep.lastElementChild, depth ? whole(depth) : '');
+      prop(deep, 'hidden', !depth);
       const tag = li.querySelector('.hw-hunt-tag'), said = v.current === r.hunt ? 'now' : next === r.hunt ? 'next' : r.tutorial ? 'tutorial' : rec.fresh && rec.fresh.hunt === r.hunt ? 'fresh' : null;
       text(tag.firstElementChild, r.rec ? t('hunts.tag_right_level') : '');
       text(tag.children[1], said ? t(TAGS[said]) : '');
@@ -137,6 +161,7 @@ export function patchGrounds(root, ctx, sc, v) {
       });
     },
   });
+  patchTower(root.querySelector('.hi-tower'), cs);
   patchParty(root.querySelector('.hi-party'), ctx, list.find((r) => r.hunt === sc.pick) || null);
   patchChart(root, cs, sc, { list, level: low, next, bests: v.bests });
 }

@@ -131,9 +131,9 @@ export const PUBLISH = Object.freeze([
   'assets/brand/hearth-square.png',                          // Hearth Square behind the account screens (src/app/auth-backdrop.js)
   'assets/brand/hearthrise-icon.png',                        // the tab icon (64 px; SITE-13)
   'assets/brand/hearthrise-icon-16.png',                     // the same at 16 px, drawn for that size
-  'assets/brand/share-hunt.jpg',                             // the link preview: the game as it is, 1200x630 (index.html og:image)
+  'assets/brand/share-party.jpg',                             // the link preview: the game as it is, 1200x630 (index.html og:image)
   'status.json',                                             // the team's deploy or outage notice (tools/site-status.mjs, src/net/site-status.js)
-  'assets/brand/screen-hunt.jpg',                            // the front page's one screenshot of the game (index.html)
+  'assets/brand/front-party.jpg',                            // the front page's one screenshot of the game (index.html)
   'assets/ui/iron/*.png',                                    // the new interface's materials (?ui=iron, src/render/ui-skin.js; windows.css IRON · foundation)
   'assets/ui/iron/kit/*.png',                                // the new interface's kit: the approved frame, sockets, plates, fire (iron.css IRON · kit)
   'assets/icons/gold.svg',                                   // the coin beside the gold in the new interface's Inventory (iron-inventory.css)
@@ -210,8 +210,14 @@ export const LEFT_OUT = Object.freeze({
    Raised 2026-12-26 to 53 MB: v0.3.52 with Greenfire Smelter redrawn is 50.04 MB as copied, 47.9 MB as served, and the five redrawn grounds
    after it add about 0.4 MB each (a ground's sheets are fetched only on a hunt there); the last deploy step took 8 s (run 51838549113).
    Raised 2026-12-26 to 54 MB: 53.07 MB as copied with Wickstead, the Meadowbrook Thicket and the Mosslight Glade each one painted sheet
-   (1.05 MB more, a sheet fetched only on a hunt there) in place of a floor painted in the browser; five pieces no ground lays are gone. */
-export const SITE_BUDGET_BYTES = 54 * 1024 * 1024;
+   (1.05 MB more, a sheet fetched only on a hunt there) in place of a floor painted in the browser; five pieces no ground lays are gone.
+   Raised 2026-12-26 to 58 MB: 56.93 MB as copied with the last nine open grounds painted, the Muster Barrows to Gallowgate (about 0.4 MB each, every
+   atlas squeezed, a sheet fetched only on a hunt there); v0.3.53's deploy step took 8 s (run 51994621609). The closed grounds' sheets stay home.
+   Raised 2026-12-27 to 59 MB: 58.1 MB as copied, 55.8 MB as served, with the party's sounds and the boss moments (their sounds, Captain Hask's death,
+   the first win's card: about 0.4 MB); the same 8 s step carries it.
+   Raised 2026-12-27 to 60 MB: 59.07 MB as copied, with v0.3.57's Ultimate Abilities, four more in v0.3.58 (sounds, tiles, texts) and the moving grounds.
+   Raised 2026-12-28 to 61 MB: 60.13 MB as copied with Spirit Blades (its tiles, hero, sounds and texts, about 0.4 MB with the last Ultimate Abilities) */
+export const SITE_BUDGET_BYTES = 61 * 1024 * 1024;
 
 const MARKER = '.built-by-build-site';
 const VENDOR = 'src/vendor/';   // third-party bundles, pinned by hash: they load nothing by path, and are not ours to read
@@ -280,9 +286,11 @@ export async function artFacts(root = ROOT, opened = []) {
   const [{ ITEMS }, art, { BASIC_SUPPLIES }, sets, { atlasPaths }, mart] = await Promise.all([
     at('src/data/items.js'), at('src/data/item-art.js'), at('src/data/supply-basics.js'), at('src/data/world/atlas-sets.js'), at('src/data/world/art-budget.js'), at('src/data/monster-art.js')]);
   const png = (dir, ids) => ids.map((id) => dir + id + '.png');
-  const closed = await closedSheets(root, opened), { SHEETS } = await at('src/shell/windows/town-iron/brush.js');
+  /* a sheet a town window paints with is on every player's screen, whatever ground it was drawn for: the road to Morrow is Choose a Side's (2026-12-26) */
+  const { SHEETS } = await at('src/shell/windows/town-iron/brush.js'), town = Array.from(new Set(Object.values(SHEETS).flat())).filter((s) => s !== 'props').map((s) => atlasPaths(s).image);
+  const closed = (await closedSheets(root, opened)).filter((p) => !town.includes(p));
   return {
-    closed, town: Array.from(new Set(Object.values(SHEETS).flat())).filter((s) => s !== 'props').map((s) => atlasPaths(s).image),
+    closed, town,
     artSet: art.ITEM_ART_SET,
     item: png(art.PIXEL_DIR, Object.keys(ITEMS).concat(art.ITEM_ART_AHEAD)),
     head: png(mart.HEAD_DIR, mart.HEAD_ART.concat(mart.HEAD_ART_AHEAD)),
@@ -876,7 +884,7 @@ async function selftest() {
     ['a window behind a helper that builds its address (src/shell/renderers.js 12-09)', grown(host, "\nconst at = (rel) => new URL(rel, import.meta.url).href;\nexport const LATE = at('./" + posix.basename(host) + "');\n"), facts, undefined, 'SITE-12', host],
     ['a policy page served with its notes', served('legal/PRIVACY_POLICY.md', () => raw('legal/PRIVACY_POLICY.md')), facts, undefined, 'SITE-14', 'legal/PRIVACY_POLICY.md'],
     ['the changelog served with every old release', served(NOTES, () => raw(NOTES)), facts, undefined, 'SITE-14', NOTES],
-    ['the tab icon is a big picture again', served('play.html', (t) => t.replace('assets/brand/hearthrise-icon.png', 'assets/brand/share-hunt.jpg')), facts, undefined, 'SITE-13', 'share-hunt.jpg'],
+    ['the tab icon is a big picture again', served('play.html', (t) => t.replace('assets/brand/hearthrise-icon.png', 'assets/brand/share-party.jpg')), facts, undefined, 'SITE-13', 'share-party.jpg'],
     ['CONTROL a comment that says new URL(rel, import.meta.url)', grown(host, "\n// at(rel) was new URL(rel, import.meta.url)\n"), facts, undefined, null],
     ['CONTROL a runtime module URL at its importer\'s own stamp (game-master.js)', grown(host, "\nexport const LATE = new URL('./" + posix.basename(host) + "', import.meta.url).href + new URL(import.meta.url).search;\n"), facts, undefined, null],
     ['CONTROL a comment that names the new file', grown(host, "\n// the horn is '" + HORN + "'\n/* under `assets/sfx/` */\n", withHorn), facts, undefined, null],

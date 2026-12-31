@@ -3,8 +3,11 @@
 //
 // The one recruit press (./recruits-pane.js, 1053-recruits.sql) in a window of its own: each hero to come stands on the stone with the
 // weapon that sets its role and a name the player may leave empty. The server's `recruits` section says how many, at what Level and which
-// roles the party lacks, so those stand picked first; every one of the nine starting weapons may be taken (1214-recruit-way-pick.sql). One
+// roles the party lacks, so those stand picked first; every one of the ten starting weapons may be taken (1214-recruit-way-pick.sql). One
 // press recruits them all. Closing it recruits nobody and keeps what was typed until a reload.
+//
+// IT IS A NEW PLAYER'S FIRST SCREEN (src/app/first-entry.js): it can't be put off then, and its press leaves the four in town, where the first quest leads to
+// the Mill Cellar on the Hunts map (Tyler 2026-12-30: "why don't we choose the mill cellar from the map so they get a feel for that portion of the game").
 //
 //   renderRecruit   the window; nameProblem(name, taken) a typed name's own fault, in words, before it is sent
 // ════════════════════════════════════════════════════════════════════════
@@ -20,6 +23,8 @@ import { STARTER_SETS } from '../../data/start-kit.js';
 import { nameOf, roleOf } from '../../session/item-sections.js';
 import { refusalText } from '../intent-words.js';
 import { itemIconHtml } from '../widgets/bits.js';
+import { firstPartyOf } from '../../session/recruit-sections.js';
+import { actInvite, inviteHtml, patchInvite } from './invite-row.js';
 import { offerOf, scratchOf, sendRecruits, sameTyped } from './recruits-pane.js';
 import '../../data/text/late/early.js';
 import '../../data/text/late/roster.js';
@@ -28,7 +33,7 @@ import '../../data/text/late/roster.js';
    word: the five held close on the first row, the bow and the three that cast on the second (early.css .rc-ways) */
 const WAYS = Object.freeze({
   tank: Object.freeze({ role: 'tank', word: 'tank' }), javelin: Object.freeze({ role: 'skirmisher', word: 'offtank' }),
-  club: Object.freeze({ role: 'melee_dps', word: 'melee' }), dual_axes: Object.freeze({ role: 'melee_dps', word: 'melee' }), scythe: Object.freeze({ role: 'melee_dps', word: 'melee' }),
+  club: Object.freeze({ role: 'melee_dps', word: 'melee' }), dual_axes: Object.freeze({ role: 'melee_dps', word: 'melee' }), scythe: Object.freeze({ role: 'melee_dps', word: 'melee' }), spirit_blades: Object.freeze({ role: 'melee_dps', word: 'melee' }),
   ranger: Object.freeze({ role: 'ranger', word: 'ranger' }), mage: Object.freeze({ role: 'mage', word: 'mage' }), grimoire: Object.freeze({ role: 'mage', word: 'mage' }), healer: Object.freeze({ role: 'healer', word: 'healer' }),
 });
 const SETS = Object.freeze(Object.keys(WAYS));
@@ -63,7 +68,7 @@ function wantArt(ctx) {
 }
 
 export function renderRecruit() {
-  return '<div class="rc"><header class="rc-head"><h3>' + esc(t('early.rc_head')) + '</h3><p class="rc-lead"></p></header><ol class="rc-list"></ol>'
+  return '<div class="rc">' + inviteHtml() + '<header class="rc-head"><h3 class="rc-title">' + esc(t('early.rc_head')) + '</h3><p class="rc-lead"></p></header><ol class="rc-list"></ol>'
     + '<footer class="rc-foot"><dl class="rc-tally"></dl><p class="rc-msg" role="status" aria-live="polite"></p>'
     + IK.btn(t('early.not_now'), { act: 'recruit-close' }) + IK.btn('', { act: 'recruit-send', primary: true }) + '</footer></div>';
 }
@@ -88,7 +93,7 @@ function tallyOf(first, p) {
 
 renderRecruit.patch = function patchRecruit(body, ctx) {
   const root = body.querySelector('.rc'), x = offerOf(ctx), sc = scratchOf(ctx.character);
-  wantArt(ctx);
+  wantArt(ctx); patchInvite(root, ctx);
   const o = x ? x.o : null, p = x ? picksOf(x) : null, count = o ? o.slots.length : 0;
   const first = o ? heroesOf(ctx).find((cs) => cs && cs.slot === o.first) : null, name = (first && nameOf(first)) || t('away.your_hero');
   const go = root.querySelector('[data-hs-act="recruit-send"]');
@@ -96,7 +101,8 @@ renderRecruit.patch = function patchRecruit(body, ctx) {
   if (!o && sc.pending) { text(go, t('heroes.recruiting')); prop(go, 'disabled', true); return; }
   /* no one left to recruit and nothing asked: an empty box over the town says nothing (hunting review 2026-12-23, H59) */
   if (!o) queueMicrotask(() => ctx.wm.close('recruit'));
-  text(root.querySelector('.rc-lead'), o ? t(o.ready ? 'early.rc_lead' : 'early.rc_wait', { count, name, level: o.ready ? o.level : o.at }) : '');
+  const start = !!x && !!firstPartyOf(x.cs), shut = root.querySelector('[data-hs-act="recruit-close"]');
+  text(root.querySelector('.rc-lead'), start ? t('early.rc_party') : o ? t(o.ready ? 'early.rc_lead' : 'early.rc_wait', { count, name, level: o.ready ? o.level : o.at }) : '');
   rows(root.querySelector('.rc-list'), o ? o.slots.map((slot, i) => ({ slot, i })) : [], {
     key: (r) => String(r.slot),
     build: (r) => card(ctx, r),
@@ -127,13 +133,14 @@ renderRecruit.patch = function patchRecruit(body, ctx) {
   text(root.querySelector('.rc-msg'), p && p.faults.some(Boolean) && !sc.pending ? '' : sc.msg);
   text(go, sc.pending ? t('heroes.recruiting') : t('roster.recruits_go', { count }));
   prop(go, 'hidden', !o); prop(go, 'disabled', sc.pending || !o || !o.ready);
-  text(root.querySelector('[data-hs-act="recruit-close"]'), o ? t('early.not_now') : t('controls.close'));
+  text(shut, o ? t('early.not_now') : t('controls.close')); prop(shut, 'hidden', start);
 };
 
 renderRecruit.events = ['input', 'keydown', 'focusout'];
 renderRecruit.act = function actRecruit(ctx, body, action, ev, el) {
   const x = offerOf(ctx), sc = scratchOf(ctx.character), repaint = () => ctx.refresh('recruit');
   if (action === 'recruit-close') { if (ev.type === 'click') ctx.wm.close('recruit'); return ev.type === 'click'; }
+  if (actInvite(ctx, action, ev, 'recruit')) return true;
   if (!x) return false;
   const p = picksOf(x), i = Number(el.getAttribute('data-i'));
   if (action === 'recruit-way' && ev.type === 'click') { if (!sc.pending) { p.ways[i] = el.getAttribute('data-set'); repaint(); } return true; }

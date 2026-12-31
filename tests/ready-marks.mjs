@@ -10,6 +10,9 @@
 //   RM-3  nothing that costs gold marks: a title with a price
 //   RM-4  another hero's own thing marks no window of the hero on screen, and stands in the Tasks list
 //   RM-5  a number that already stands on an icon stays, and a window the player has not reached has no mark
+//   RM-7  an Ultimate Ability learned and not on a bar the player saved stands in the Tasks list, and Talents opens on it once (play review, 2026-12-28)
+//   RM-8  a party hero's icon (src/shell/hero-todo.js) stands for a new ability, with the bar's own gold plus, or for points placed by hand; it goes with its press or once done, one a hero,
+//         none with Auto-Allocate placing the points or for an ability the bar offers no plus for, and its press opens that window on that hero (Tyler, 2026-12-30)
 //   RM-6  the farm's crate carries the ! on the map, on a thing that stands there, whose tap opens the Farm
 // ci-step: client-guards | Ready marks - a crop, a key or a reward that waits carries a mark until it is taken
 // ci-run: node tests/ready-marks.mjs
@@ -18,11 +21,20 @@
 import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
 import { renderLaunchers } from '../src/shell/launcher.js';
 import { actMenu } from '../src/shell/launcher-menu.js';
-import { marksFor, readyKey, readyOf, readyWords } from '../src/shell/ready-marks.js';
-import { tasksIconHtml } from '../src/shell/widgets/iron-tasks.js';
+import { SIGN_OF } from '../src/data/item-art.js';
+import { TAKEN, marksFor, readyKey, readyOf, readyWords } from '../src/shell/ready-marks.js';
+import { READY_GLYPH, openReady, tasksIconHtml } from '../src/shell/widgets/iron-tasks.js';
 import { readAnswered, readSent } from '../src/session/offer-view.js';
 import { SITE_OPENS } from '../src/data/world/stations.js';
 import { FARM_MARK, farmRipe } from '../src/world/town-farm.js';
+import { waitingUltimate } from '../src/shell/ultimate-waiting.js';
+import { TODO_HTML, freshen, patchTodo, pressTodo, todoOf, todoWords } from '../src/shell/hero-todo.js';
+import { draftOf } from '../src/shell/bar-draft.js';
+import { barGroups, groupOffers } from '../src/shell/bar-groups.js';
+import { settingsOf } from '../src/session/hunt-sections.js';
+import { skillsOf } from '../src/session/item-sections.js';
+import { openTalents } from '../src/shell/windows/talents/presses.js';
+import { ABILITIES, isUltimate } from '../src/data/abilities.js';
 import { farmFieldOf } from '../src/session/farm-sections.js';
 
 let fails = 0;
@@ -57,7 +69,7 @@ const taskMark = (ctx) => (/<b class="hk-n">([^<]*)</.exec(tasksIconHtml(ctx)) |
 const ripe = ctxOf([hero(0, { farm_land: field(2, 1) })]);
 ok('RM-1', way(ripe) === 'town' && way(ripe, 'town') === 'farm,town', 'two ripe plots mark ' + way(ripe, 'town'));
 ok('RM-1', taskMark(ripe) === '!' && /2 plots ready to harvest/.test(tasksIconHtml(ripe)), 'the Tasks icon carries "' + taskMark(ripe) + '"');
-ok('RM-1', /data-tip="Town · 2 plots ready to harvest"/.test(renderLaunchers(ripe)), 'Town\'s hover does not say what is ready');
+ok('RM-1', /data-tip="Places · 2 plots ready to harvest"/.test(renderLaunchers(ripe)), 'Places\' hover does not say what is ready');
 for (const [what, f] of [['growing crops', field(0, 3)], ['an empty field', field(0)], ['no field', null]]) { const c = ctxOf([hero(0, { farm_land: f })]); ok('RM-1', way(c, 'town') === '' && taskMark(c) === '' && readyKey(c) === '', what + ' marks ' + way(c, 'town')); }
 const stale = [hero(0, { farm_land: field(2) }), hero(1, { farm_land: field(0, 2) }, '2026-12-25T06:05:00Z')];
 ok('RM-1', readyKey(ctxOf(stale)) === '' && readyKey(ctxOf([...stale].reverse())) === '', 'an older copy of the field still marks it after the harvest');
@@ -86,6 +98,10 @@ ok('RM-3', readyKey(ctxOf([hero(0, { titles: title(1500) })])) === '', 'a title 
 const other = ctxOf([hero(0), hero(1, { tower: tower(1) })]);
 ok('RM-4', way(other, 'town') === '' && taskMark(other) === '!' && readyOf(other)[0].slot === 1, 'another hero\'s key marks ' + (way(other, 'town') || 'nothing') + ', Tasks "' + taskMark(other) + '"');
 
+{ const went = []; openReady(Object.assign(other, { goTo: (...a) => went.push(a.join()), wm: { openTab: (...a) => went.push('here ' + a.join()), open: (w) => went.push('no tab ' + w) } }), readyOf(other)[0]);
+  openReady(Object.assign(keys(2, 0), { wm: other.wm }), readyOf(keys(2, 0))[0]);
+  ok('RM-4', went.join(' ') === '1,tower,chest here tower,chest', 'View on a waiting Hearth Chest opens ' + went.join(' ')); }
+
 /* RM-5 */
 const bag = hero(0, { titles: title(0), talents: null }), young = ctxOf([Object.assign(hero(0, { farm_land: field(1), path: { step: 0 } }), { record: { residue: {} } })]);
 ok('RM-5', way(ctxOf([bag])) === 'character', 'a mark leaked to another icon');
@@ -95,6 +111,51 @@ ok('RM-5', readyOf(young).every((r) => renderLaunchers(young).includes('data-hs-
 ok('RM-6', farmRipe(farmFieldOf(hero(0, { farm_land: field(1) }))) && !farmRipe(farmFieldOf(hero(0, { farm_land: field(0, 2) }))) && !farmRipe(null), 'the map\'s mark is not the ripe crop\'s');
 ok('RM-6', Object.entries(SITE_OPENS).some(([at, o]) => at.endsWith(':' + FARM_MARK.x + ',' + FARM_MARK.y) && o.window === 'farm'), 'the mark stands on ' + JSON.stringify(FARM_MARK) + ', which opens no Farm');
 for (const r of [...readyOf(ripe), ...readyOf(keys(1, 0)), ...readyOf(asked)]) ok('RM-6', !/shell\.|\{/.test(readyWords(r)), 'no words for ' + r.id);
+
+/* ...and a picture beside it (played 2026-12-30: Daily Reward stood beside an empty square); the crops' is the crop */
+for (const id of TAKEN) ok('RM-6', id === 'crops' || !!SIGN_OF[READY_GLYPH[id]] || id === 'ultimate', 'no picture for ' + id);
+
+/* RM-7 */
+const slotOf = (id) => ({ action: { type: 'ability', id } }), saved = (bar, steps, seen) => { const res = { showEveryWindow: { on: true, at: 1 }, ...(seen ? { ultimateSeen: seen } : {}) };
+  const h = hero(0, { hunt_settings: { preset: 0, discipline: 'shield', slots: bar.map(slotOf) }, talents: { hand: 'shield', weapons: { shield: { steps } } } });
+  h.record.residue = res; h.setResidue = (k, v) => { res[k] = v; return true; }; return h; };
+const OLD = ['power_strike', 'challenge'], late = saved(OLD, { gatehouse: 8 }), id = (waitingUltimate(late) || {}).id;
+ok('RM-7', isUltimate(id) && ABILITIES[id].tree === 'gatehouse' && readyKey(ctxOf([late])) === 'ultimate:0:1' && taskMark(ctxOf([late])) === '!', 'a saved bar without its Ultimate reads ' + id + ', ' + readyKey(ctxOf([late])));
+ok('RM-7', !waitingUltimate(saved(OLD, { gatehouse: 7 })) && !waitingUltimate(saved(OLD.concat(id), { gatehouse: 8 })) && !waitingUltimate(saved(OLD, { gatehouse: 8 }, id)), 'seven Talent Points, one on the bar, or one already shown still waits');
+const opensOn = openTalents(late).sel;
+ok('RM-7', opensOn === 's|gatehouse|7' && readyKey(ctxOf([late])) === '' && openTalents(late).sel === null, 'Talents opens on ' + opensOn + ', then ' + readyKey(ctxOf([late])));
+
+/* RM-8 */
+const LV = (n) => ({ melee: { level: n, xp: 0 }, defense: { level: n, xp: 0 }, magic: { level: n, xp: 0 }, ranged: { level: n, xp: 0 } });
+const party = (bar, n, tal = {}) => { const res = {}, set = { preset: 0, discipline: 'shield', role: 'tank', slots: Array.from({ length: 20 }, (_, i) => (bar[i] ? slotOf(bar[i]) : { empty: true })) };
+  const h = hero(1, { hunt_settings: set, skills: LV(n), talents: { live: true, level: 6, auto: false, hand: 'shield', points: {}, weapons: {}, hearth: {}, ...tal } });
+  h.record.residue = res; h.setResidue = (k, v) => { res[k] = v; return true; }; h.set = set; return h; };
+const plus = (h) => { const s = settingsOf(h); return groupOffers(barGroups(s.slots, s.role).groups, s.slots, s.discipline, skillsOf(h)).flatMap((o) => o.add); };
+const fresh = party([], 6), waits = plus(fresh), full = party(waits, 6);
+ok('RM-8', waits.length > 1 && todoOf(fresh)?.id === 'ability' && todoOf(fresh).ids.join() === waits.join() && waits.every((x) => todoWords(todoOf(fresh)).includes(ABILITIES[x].n)), 'a hero with ' + waits.join() + ' to add has ' + JSON.stringify(todoOf(fresh)));
+ok('RM-8', todoOf(full)?.id === 'talents' && todoOf(full).n > 0 && todoOf(full, (w) => w !== 'talents') === null, 'with them on the bar the points read ' + JSON.stringify(todoOf(full)));
+const byItself = { auto: true, weapons: { shield: { follow: 'gatehouse', steps: { gatehouse: 1 } } } };
+ok('RM-8', todoOf(party(waits, 6, byItself)) === null, 'Auto-Allocate\'s points are left to the player: ' + JSON.stringify(todoOf(party(waits, 6, byItself))));
+ok('RM-8', todoOf(party(Array(20).fill('power_strike'), 6, byItself)) === null, 'a bar with no free slot is asked for one');
+{ const one = party([], 6, byItself), at = {}, b = { setAttribute: (k, v) => { at[k] = v; }, getAttribute: (k) => at[k] ?? null, removeAttribute: (k) => { delete at[k]; } };
+  const lit = { on: false }, paint = (cs) => patchTodo(b, cs, { doc: { querySelector: () => (lit.on ? {} : null) }, heroes: [one], account: null, on: lit.on ? hero(0, { quests: { live: true, step: 'gear', open: [], done: [] } }) : one });
+  paint(one);
+  ok('RM-8', b.hidden === false && at['data-win'] === 'configure-action' && at['data-slot'] === '1' && at['data-app'] === undefined && /data-app="open-hero"/.test(TODO_HTML), 'the icon leads to ' + JSON.stringify(at));
+  pressTodo(b);
+  ok('RM-8', draftOf(one).open === 0 && at['data-win'] === 'configure-action', 'its press stands on slot ' + draftOf(one).open);
+  await new Promise((r) => setTimeout(r, 5));
+  paint(one);
+  ok('RM-8', b.hidden === true && todoOf(one) === null, 'its press left ' + JSON.stringify(todoOf(one)));
+  one.read = party([], 30, byItself).read;
+  const later = todoOf(one);
+  ok('RM-8', later?.id === 'ability' && later.ids.every((x) => !waits.includes(x)), 'an ability learned after it reads ' + JSON.stringify(later));
+  paint(null);
+  ok('RM-8', b.hidden === true, 'another player\'s hero carries it');
+  paint(one); const before = b.hidden; lit.on = true; paint(one);
+  ok('RM-8', before === false && b.hidden === true, 'it stands beside a control First Steps lights'); }
+{ let reads = 0; const at = (n) => ({ level: { xp: 0, level: n, into: 0, need: 9 } }), off = hero(2, at(6)); off.load = () => { reads += 1; };
+  freshen(off); off.glance = { env: at(7) }; freshen(off); freshen(off);
+  ok('RM-8', reads === 1, 'a hero off screen that gained a Level is read ' + reads + ' times'); }
 
 console.log(fails ? 'ready-marks: ' + fails + ' red' : 'ready-marks: green');
 process.exit(fails ? 1 : 0);

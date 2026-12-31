@@ -160,8 +160,10 @@
 :root[data-ui="iron"] .hk-what { display: grid; gap: 1px; min-width: 0; }
 :root[data-ui="iron"] .hk-what > b { font: 700 var(--t-micro)/1.15 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .hk-what > small { font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-label); overflow-wrap: anywhere; }
+:root[data-ui="iron"] .hk-group.is-quest .hk-what > small { white-space: pre-line; }
 :root[data-ui="iron"] .hk-end { font: 700 var(--t-micro)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); white-space: nowrap; }
 :root[data-ui="iron"] .hk-end:empty { display: none; }
+:root[data-ui="iron"] .hk-task.is-claim .hk-what > b { color: var(--k-new); }
 :root[data-ui="iron"] .hk-group.is-paid .hk-end, :root[data-ui="iron"] .hk-task.is-done .hk-what > small { color: var(--k-gain); }
 /* paid since the list was last open */
 :root[data-ui="iron"] .hk-task.is-fresh { background: linear-gradient(90deg, color-mix(in srgb, var(--k-bronze) 36%, transparent), color-mix(in srgb, var(--k-bronze) 12%, transparent)); box-shadow: inset 3px 0 0 var(--k-xp-0); }
@@ -174,6 +176,8 @@
 :root[data-ui="iron"] .hk-do:focus-visible { outline: 2px solid var(--k-btn-sel); outline-offset: 1px; }
 :root[data-ui="iron"] .hk-do:disabled { opacity: .5; cursor: default; }
 :root[data-ui="iron"] .hk-do[hidden] { display: none; }
+:root[data-ui="iron"] .hk-task.is-asked .hk-what > small { white-space: pre-line; color: var(--k-value); }
+:root[data-ui="iron"] .hk-task.is-asked .hk-do { box-shadow: inset 0 0 0 1px var(--k-gold); color: var(--k-count-ink); }
 :root[data-ui="iron"] .hk-task > .hk-strip { grid-column: 2 / 4; margin: 4px 1px 2px; }
 :root[data-ui="iron"] .hk-task.is-off { opacity: .62; }
 :root[data-ui="iron"] .hk-none { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 5px 8px 7px 10px; }
@@ -186,6 +190,7 @@
 :root[data-ui="iron"] .hk-more[hidden] { display: none; }
 :root[data-ui="iron"] .hk-tasks > .hh-intent-msg { flex: none; margin: 0; padding: 4px 10px; border-top: 1px solid color-mix(in srgb, var(--k-hair) 45%, transparent); font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .hk-tasks > .hh-intent-msg:empty { display: none; }
+:root[data-ui="iron"] .hk-tasks > .hh-intent-msg.is-asked { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }   /* its row says it; a reader still hears it */
 :root[data-ui="iron"] .hk-tasks > footer { display: flex; align-items: center; justify-content: space-between; flex: none; gap: 8px; padding: 5px 8px 5px 10px; border-top: 1px solid color-mix(in srgb, var(--k-hair) 45%, transparent); }
 :root[data-ui="iron"] .hk-cache[hidden] { display: none; }
 

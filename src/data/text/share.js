@@ -25,7 +25,7 @@ export const SHARE_TEXT = Object.freeze({
   nothing: 'No changes',
   /* the editor's rows: a part, what the code holds, and the hero's own beside it */
   part_ground: 'Ground',
-  part_risk: 'Risk',
+  part_limit: 'Depth Limit',
   part_wear_upgrades: 'Equip Upgrades',
   part_if_one_falls: 'When Stamina or Supplies Run Out',
   part_build: 'Talents',
@@ -46,7 +46,7 @@ export const SHARE_TEXT = Object.freeze({
   err_code_version: 'Code from another version',
   err_code_damaged: 'Code damaged',
   err_unknown_ground: 'Unknown ground',
-  err_unknown_stance: 'Unknown Risk',
+  err_unknown_limit: 'Unknown Depth Limit',
   err_unknown_talent: 'Unknown talent',
   err_bad_build: 'Invalid build',
 
@@ -54,8 +54,7 @@ export const SHARE_TEXT = Object.freeze({
   news_head: 'New in {version}',
   news_got_it: 'Got it',
   news_030_fresh: 'Your heroes came with you into this version. Hunts, gear and prices work differently now, so look over each hero before you hunt.',
-  news_030_lead: 'Hunts now run on Risk. Three recruits join your company, and your heroes work trades between hunts.',
-  news_030_risk: 'Risk: Careful, Steady or Bold, and only Bold is deadly',
+  news_030_lead: 'Three recruits join your company, and your heroes work trades between hunts.',
   news_030_recruits: 'Recruits: 3 more heroes join at Level 5',
   news_030_day: 'Hunting day: 12 hours, plus hunting blocks from the Shop',
   news_031_lead: 'Talent Trees are open. Your heroes earn talent points, Rares drop with Traits, and your gear can be tempered and imbued.',
@@ -70,10 +69,11 @@ export const SHARE_TEXT = Object.freeze({
   news_beta_lead: 'Everyone starts at Level 1 with a cellar full of rats. Nobody wiped the rats.',
   news_beta_languages: 'Languages: English, Português and Polski',
   news_beta_bugs: 'Bugs: report one in Settings, under Help',
-  /* the Christmas gift's card (Tyler 2026-12-25: every account picks one of three free skins) */
-  news_xmas_lead: 'Merry Christmas! Choose Santa, Krampus or Snowman as a free skin for your account.',
-  news_xmas_who: 'Unlocked for: every hero on your account, permanently',
+  /* the Christmas gift's card (Tyler 2026-12-25: three free skins; 2026-12-26: accounts made by then own all three) */
+  news_xmas_lead: 'Merry Christmas! Santa, Krampus and Snowman are free skins, yours for good.',
+  news_xmas_all: 'All three: accounts created by December 26',
+  news_xmas_one: 'Choose one: accounts created December 27 to January 6',
   news_xmas_weapons: 'Weapons: each skin works with every weapon type',
-  news_xmas_where: 'Choose: in town, or in Character under Outfit',
+  news_xmas_where: 'Equip: in Character under Outfit, on each hero separately',
   months: 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec',
 });

@@ -131,3 +131,17 @@ function* sceneSetsSteps(map, row, book, tables) {
   for (const id of actorIds(row)) note(book.frame(id).set);
   return fetchOrder(sets, groundTiles, book);
 }
+
+/**
+ * `sets` with those a `w` x `h` view (art px) round tile `at` draws ahead of the rest, each half in the order it had: the sheets of a corner of town
+ * nobody is looking at stood ahead of the largest the first view needs (phone line, 2026-12-27: 0.8 s of the wait for the town). Pure.
+ */
+export function viewFirst(sets, map, book, tables, at, w, h) {
+  const T = map.T || 32, view = { ox: (at[0] + 0.5) * T - w / 2, oy: (at[1] + 0.5) * T - h / 2, w, h }, seen = new Set();
+  const meets = (d) => d.x < view.ox + w && d.x + d.w > view.ox && d.y < view.oy + h && d.y + d.h > view.oy;
+  const f = composeFrame(map, book, { hero: { x: at[0], y: at[1] } }, view, tables, T);
+  for (const l of [f.decals, f.sprites, f.raised]) for (const d of l) if (d.set && meets(d)) seen.add(d.set);
+  if (map.streets) for (const id of map.streets.textures) { const t = book.tile(id, '1111', 0); if (t) seen.add(t.set); }
+  for (const id of [...SCENE_OUTFITS, ...(FOLK[map.id] || []).map((p) => p.body)]) seen.add(book.frame(id).set);
+  return sets.filter((s) => seen.has(s)).concat(sets.filter((s) => !seen.has(s)));
+}

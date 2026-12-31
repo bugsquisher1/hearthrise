@@ -1,0 +1,36 @@
+{
+  "id": "gg_winter_gibbets",
+  "class": "building",
+  "style": "s1",
+  "material": "native",
+  "source": "gg_winter_gibbets.png",
+  "frame": [
+    114,
+    92
+  ],
+  "anchor_px": [
+    57,
+    91
+  ],
+  "footprint": [
+    4,
+    2
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "generate-image-v2",
+    "image": "gen-2026-12-14/gallowgate/picks/pieces/gg_gibbet_row"
+  },
+  "notes": "Gallowgate: the gibbets on their mound, the grass on it under snow (gallows/gg_gibbet_row, every line of it its own).",
+  "drawn": "tools/world-art/gallows-ground.mjs",
+  "of": "gallows/gg_gibbet_row"
+}

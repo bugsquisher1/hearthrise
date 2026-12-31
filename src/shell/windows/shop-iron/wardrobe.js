@@ -82,13 +82,13 @@ function lookHtml(f, r) {
     + (lock ? '<i class="sp-pad"></i>' : '') + '</button>';
 }
 
-function patchLooks(host, r, view, pick) {
+function patchLooks(host, r, view, pick, again) {
   const tabs = FILTERS.filter(([k]) => k !== 'kept' || (r.c && r.c.open) || r.list.some((f) => f.kept));
   if (!tabs.some(([k]) => k === view.shelf)) view.shelf = 'all';
   markup(host.querySelector('.sp-cats'), tabs.map(([k, w, has]) => IK.tab(t(w), { on: k === view.shelf, n: r.list.filter(has).length, act: 'wd-shelf', attrs: { 'data-shelf': k } })).join(''));
   const box = host.querySelector('.sp-case'), shelves = shelvesOf(r, view), kind = 'is-looks' + (r.c && r.c.open ? ' is-priced' : '');
   fitShelves(box, 'looks|' + view.shelf + '|' + r.cs.slot, (cols) => markup(box, shelves.map(([head, note, looks]) => shelfHtml(cols, { head, note }, looks.map((f) => lookHtml(f, r)), kind)).join('')
-    || '<p class="sp-note">' + esc(t('annex.none_kept')) + '</p>'));
+    || '<p class="sp-note">' + esc(t('annex.none_kept')) + '</p>'), false, again);
   for (const b of box.querySelectorAll('.sp-look')) attr(b, 'aria-pressed', String(b.getAttribute('data-look') === pick.id));
   const { art, gen } = artNow();
   if (art) for (const c of box.querySelectorAll('canvas[data-sprite]')) if (c.getAttribute('data-gen') !== String(gen) && drawOutfit(c, art, c.getAttribute('data-sprite'), { scale: 1, crop: STAND })) attr(c, 'data-gen', String(gen));
@@ -158,7 +158,7 @@ export function patchFitting(left, counter, ctx, sc, view, again) {
   wantArt(ctx.doc, r.list.map((x) => x.sprite), again);
   if (sc.ask && !sc.pending && JSON.stringify(askOf(r, f)) !== sc.ask.said) sc.ask = null;
   cls(counter, 'is-picked', false);
-  patchLooks(left, r, view, f);
+  patchLooks(left, r, view, f, again);
   patchRoom(counter.querySelector('.sp-stage'), ctx, r, f, TURN[sc.wd.dir % TURN.length], f.keep.shown, again);
   markup(counter.querySelector('.sp-pan'), panHtml(ctx, r, f));
   markup(counter.querySelector('.sp-foot'), footHtml(r, sc, f));

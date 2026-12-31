@@ -181,9 +181,10 @@ async function checks(overrides, shots, opts) {
       const cdp = await c2.newCDPSession(p2), at = await p2.$eval(q, (e) => { e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + 20, y: r.top + r.height / 2 }; });
       const touch = async (ms) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] }); await p2.waitForTimeout(ms); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p2.waitForTimeout(400); };
       const picked = () => p2.$eval(q, (e) => e.matches('[aria-pressed="true"]')), was = await picked();
-      await touch(750);
+      await touch(1200);   // well past the hold: at 750 ms a slow phone's page met the lift first (52624335437)
       await shot(p2, 'touch-' + tag);
-      const m = await menu(p2);
+      let m = await menu(p2);
+      for (let i = 0; i < 20 && !m; i++) { await p2.waitForTimeout(100); m = await menu(p2); }
       if (!m || !m.all.includes(words)) fails.push('RC-7 [' + tag + '] a finger held on a ware opens ' + JSON.stringify(m));
       if (await picked() !== was) fails.push('RC-7 [' + tag + '] the release after a hold picked the ware');
       await p2.keyboard.press('Escape');

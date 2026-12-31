@@ -436,7 +436,7 @@ export const COMBAT = [
       at('src/data/statuses.js', "  mending: Object.freeze({ id: 'mending'"), at('src/data/statuses.js', "  echo: Object.freeze({ id: 'echo'"),
       at('src/data/statuses.js', "  sapped: Object.freeze({ id: 'sapped'"), at('src/data/statuses.js', "  frozen_ground: Object.freeze({ id: 'frozen_ground'"),
       at('src/data/statuses.js', "  blunted: Object.freeze({ id: 'blunted'"), at('src/data/statuses.js', "  kindled: Object.freeze({ id: 'kindled'"),
-      at('src/data/statuses.js', "  steeped: Object.freeze({ id: 'steeped'"),
+      at('src/data/statuses.js', "  steeped: Object.freeze({ id: 'steeped'"), at('src/data/statuses.js', "durationMs: kind === 'drink' ? 20000 : 60000"),
       /* (lane/designer-sig-batch4) #24 Stoker's Ring: an Ice spell readies the next Fire spell +45% */
       at('src/data/statuses.js', "  stoked: Object.freeze({ id: 'stoked'"),
       /* (lane/signatures-batch-5) Troll Picker's Hooks' Whetted Rend +40%, #33 Teamster's Mitts' Braced: the next blow at the hero at half */
@@ -473,14 +473,15 @@ export const COMBAT = [
     tests: [['tests/hunt-core/abilities.mjs', 'parry-spends-the-next-blow, stagger-ends-a-wind-up, wave3-both-paths'], ['tests/hunt-core/monster-spells.mjs', 'boss-two-in-a-row']], testReads: ['STATUSES', 'ABILITY_RULES'],
     perturb: NP('not-built', 'no played bar slots Parry or Stagger yet: both are the player\'s picks, off every default bar (23 section 9 step 8 re-runs the move table)'),
     ev: 'CONFIRMED (read; tests/hunt-core/abilities.mjs)' }),
-  L('spell.big-moves', 'spells', 'content', 'The moves that leap, throw, tear loose and run', {
-    at: [at('src/data/roads.js', 'export const LEAP = '), at('src/data/roads.js', 'export const LOOP = '), at('src/data/roads.js', 'export const RIP = '), at('src/data/roads.js', 'export const FLING = '),
-      at('src/data/roads.js', 'export const FUSE = '), at('src/data/roads.js', 'export const DASH = '), at('src/data/roads.js', 'export const PAGES = '), at('src/data/roads.js', 'export const WAVE = '),
-      at('src/core/hunt/big-moves.js', 'const BIG_APART_MS = '), at('src/core/hunt/big-moves.js', 'u.roads.pages / 10')],
-    def: 'eight Talents, one a weapon: how far each reaches (tiles), its own clock beside the ability\'s (clockMs), the share round a Skewer\'s target (restPm), its time on screen (ms), how long one keeps a party mate\'s waiting, and Steady, which keeps an enemy just stunned from being stunned again (statuses.js)',
-    range: 'clocks and times whole sub-steps; restPm 0..1000; tiles 1..8',
-    touches: 'hits on a pack, so kills and pay of a party that picks one; settled on real parties 2026-12-25', out: [...KILL], f: ['C-AREA'],
-    tests: [['tests/hunt-core/big-moves.mjs', 'every move, watched and with the browser closed']], testReads: ['LEAP', 'FLING', 'WAVE'],
+  L('spell.big-moves', 'spells', 'content', 'The Ultimate Abilities and the one Talent that lunges', {
+    at: [at(ABIL, 'const ULTIMATE_MS = '), at('src/data/roads.js', 'export const DASH = '), at('src/core/hunt/big-moves.js', 'const BIG_APART_MS = '),
+      at('src/core/hunt/last-ultimates.js', 'export const ECHO_MS = '), at('src/data/roads.js', 'export const FLAME = '), at('src/data/roads.js', 'export const SAVED = '), at('src/data/roads.js', 'export const ALWAYS_ON = '),
+      at(ABIL, 'const HITS = '), at(ABIL, 'const PACK = '), at('src/data/roads.js', 'export const COVER = '),
+      at('src/core/hunt/pack-state.js', 'export const INK = ')],
+    def: 'the wait every Ultimate Ability shares; the lunge of Through the Ranks: its reach (tiles), its own clock (clockMs) and time on screen (ms); and how long one that leaps or strikes a wide area keeps a party mate\'s waiting. What each Ultimate does is its own row of ABILITIES (carries, drains, drinksPm, far, landMs, ms, r, restPm, rides, savedLeast, sharePm, spendsSaved, spreads, steps) and of STATUSES (barePm, bitesPm, burstsMs, coversPm, endsPm, fightsPm, r, shotMs, shotPm, storesPm, throwsPm, whirlsPm); HITS and PACK are how many enemies most of them wait for',
+    range: 'clocks and times whole sub-steps; tiles 1..8',
+    touches: 'hits on a pack, so kills and pay of a party that plays one; settled on real parties (tools/real-parties)', out: [...KILL], f: ['C-AREA'],
+    tests: [['tests/hunt-core/big-moves.mjs', 'every move, watched and with the browser closed']], testReads: ['ULTIMATE_MS', 'DASH'],
     perturb: NP('not-built', 'no played bar picks one yet'),
     ev: 'CONFIRMED (read; tests/hunt-core/big-moves.mjs)' }),
   L('spell.default-bar', 'spells', 'archetype', 'When the default bar casts', {
@@ -596,6 +597,16 @@ export const COMBAT = [
     tests: [['tests/hunt-core/status-effects.mjs', 'each status ticks or applies, keys and caps'], ['tests/hunt-core/late-abilities.mjs', 'each does what its row says']], testReads: ['STATUSES', 'statusRow'],
     perturb: P(),
     ev: 'MEASURED (2026-12-24: Shackled at 350 earned a party with no tank 22% more, so 200); the last balance hunts wait for the release' }),
+  L('spell.spirit-blades', 'spells', 'content', 'Spirit Blades: its abilities, their statuses and the guard of a blade at home', {
+    at: [at('src/data/spirit-blades.js', '  guardPm: 40,'), at('src/data/spirit-blades.js', "  row({ id: 'there_and_back'"), at('src/data/spirit-blades.js', "  { id: 'burning_blades', name: 'Burning Blades'")],
+    rows: rows('the ability rows, the statuses they lay and when the default bar casts them', [home('src/data/spirit-blades.js#SPIRIT_BLADES', 'count'), home('src/data/spirit-blades.js#BLADE_ABILITIES', 'count'),
+      home('src/data/spirit-blades.js#TIERS', 'count'), home('src/data/spirit-blades.js#BLADE_STATUSES', 'count'), home('src/data/rule-subjects.js#BLADE_BAR', 'count')]),
+    def: 'three blades circle the hero, each at home taking guardPm off the damage it takes; an ability sends `blades` of them out for awayMs, and hitPm, blowPm and takenPm are read as on every other weapon\'s rows',
+    range: 'permille above 0; whole ms; an Ultimate Ability is 40 s',
+    touches: 'a hero with Spirit Blades: its damage and what it takes', out: [...KILL, ...SURVIVE], f: ['C-STATUS'],
+    tests: [['tests/hunt-core/spirit-blades.mjs', 'out-and-home, every-blade and one-for-each']], testReads: ['SPIRIT_BLADES'],
+    perturb: NP('not-in-runs', 'played on real parties (tools/real-parties)'),
+    ev: 'MEASURED (tools/real-parties 2026-12-28, six live parties, Bold at Depth 25): kills -12% to +5% against the best other melee weapon' }),
   L('spell.moves-monsters', 'spells', 'content', 'How far and how many an ability moves or turns: drags, reach, links, turnsMs', {
     at: [at('src/core/hunt/targeting.js', 'const TURN_TILES = 3;')],
     rows: rows('drags, hooks, reach, links and turnsMs on ABILITIES rows', [ABIL_ROWS], fields(field(ABIL, 'ABILITIES', 'drags'), field(ABIL, 'ABILITIES', 'reach'), field(ABIL, 'ABILITIES', 'links'), field(ABIL, 'ABILITIES', 'turnsMs'), field(ABIL, 'ABILITIES', 'low.*'))),
@@ -811,7 +822,7 @@ export const COMBAT = [
     perturb: NP('not-in-runs', 'played by the V1 probe; no matrix run plans a stance'),
     ev: 'STATED (04 section 2: plus or minus 20%)' }),
   L('amount.blow-top', 'base-damage', 'global', 'A hero\'s blow at a gap of 0, by weapon type', {
-    at: [at('src/data/amount.js', 'blowTopBp: Object.freeze({ sword: 580, hammer: 740, axe: 595, scythe: 740, ranged: 600, magic: 820, grimoire: 697, neutral: 580 }),')],
+    at: [at('src/data/amount.js', 'blowTopBp: Object.freeze({ sword: 580, hammer: 740, axe: 595, scythe: 740, ranged: 600, magic: 820, grimoire: 697, spirit_blades: 520, neutral: 580 }),')],
     def: 'on the scale a hero\'s basic blow tops at blowTopBp / 10000 of the reference health of the monster\'s ground Level x (1 + powerStep) ^ (its offense rating - the ground\'s reference rating); a move\'s share (hitRange, healPm, shieldPm, a tick\'s blowPm) multiplies it; a heal reads the healer\'s own Level\'s reference health',
     range: 'hundredths of a percent, above 0. FITTED to today\'s reference company (MID kits at Level 60 on Muster Barrows: sword 43, hammer 55, axe 44, bow 45, wand 63, staff 58 over 740), so the reference fight starts where it was. The base share of the move row family (04 section 13: a style that trails everywhere is read here first)',
     touches: 'every hero amount on the scale, so kill speed, heals and shells, and what each style holds', out: [...KILL, 'healPerH'], f: ['C-HERO-POWER'],
@@ -826,6 +837,14 @@ export const COMBAT = [
     tests: [['tests/hunt-core/amount.mjs', 'first: a filled slot adds its share there, an empty one takes nothing anywhere']], testReads: ['AMOUNT'],
     perturb: NP('not-in-runs', 'every matrix kit wears all three pieces'),
     ev: 'MEASURED (2026-12-25; docs/design/redesign/12-targets.md section 43)' }),
+  L('amount.first-arm', 'base-damage', 'global', 'What the first real weapon adds on the first three grounds', {
+    at: [at('src/data/amount.js', 'firstArm: Object.freeze({'), at('src/core/hunt/amount.js', 'export const armBonus = (g, u) =>')],
+    def: 'in the Sewer, Meadowbrook Thicket and Wickstead a hero whose weapon is of item Level fromLevel or later deals and heals bp / 10000 more, fadeBp less for each of its last Levels there and nothing from hero Level `to` on; never under 1, and 1 on every other ground',
+    range: 'a bonus the comparison calls an Upgrade for every weapon type (tests/pair-picks.mjs), small enough that a practice weapon still finishes every one of the three grounds. the owner\'s yes (2026-12-29)',
+    touches: 'what a 21,000 gp weapon is worth at Levels 10 to 18', out: KILL, f: ['C-HERO-POWER'],
+    tests: [['tests/hunt-core/amount.mjs', 'arm: every Level 10 weapon adds its bonus there, a practice weapon nothing']], testReads: ['AMOUNT'],
+    perturb: NP('not-in-runs', 'played on real parties dressed down to an early Level'),
+    ev: 'MEASURED (2026-12-29, real parties dressed down, Bold, Depth 25, an hour or two each): a Level 10 weapon in the Thicket and Wickstead +21 to +28% Level XP over a practice one, +5 to +7% before' }),
   L('amount.pressure', 'monster-stats', 'global', 'What a monster\'s row blow lands at a gap of 0', {
     at: [at('src/data/amount.js', 'pressurePm: 450,')],
     def: 'on the scale a monster\'s blow is its row\'s blow at the step x pressurePm / 1000 x refHealth(hero Level) / refHealth(ground refLevel) x (1 + powerStep) ^ (the ground\'s reference rating - the hero\'s armor or ward rating): the armor chain (dodge, absorb, ward, the 60% cap) is gone on the scale, and this one number stands where it took 40 to 50% of a blow at the reference company',

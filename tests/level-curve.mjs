@@ -80,7 +80,7 @@ import { createHash } from 'node:crypto';
 import { isMain } from './_is-main.mjs';
 import * as XP from '../src/core/xp.js';
 import { LEVEL_CURVE, LEVEL_PACE, LEVEL_HOURS, levelHoursOf } from '../src/data/core-model.js';
-import { DANGER_GROUNDS, GEAR_STEPS } from '../src/data/danger.js';
+import { DANGER_GROUNDS, DEPTHS, GEAR_STEPS, lateHealthPm } from '../src/data/danger.js';
 import { insideOneTier } from '../src/core/bands.js';
 import { paceFingerprint, loadPaceData, referenceRate } from '../tools/balance-sim/pace.mjs';
 import { HANDOFF_MAX_H } from './early-pace.mjs';
@@ -100,7 +100,20 @@ const C7_BAND = 0.2, C7_OVER = 10, C7_SEEDS = 2, C7_HOURS = 2;
    or longer, before the kill bonuses: 1.01 times the table in the middle (0.50 to 1.51); the same engine at held depth: 1.13 to 1.67 over all 58 cells, 1.4 in the
    middle, on the old skill rule and the new one alike. So the table's promise is kept by the game as played, and a cell is held both ways round
    1.4. Re-read BOTH when a kill rate or the hours table moves. */
+/* PLAYED TO DEPTH 20 (`limit`, 2026-12-29), where every number here was read. Since one Depth rule stands on every ground (Tyler, 2026-12-29: "Yes, on every ground") a hunt starts with a
+   Depth Limit of 25, and its five more Depths pay on top: 1.08 to 1.14 times the same four's hour on the Slake, Krell's Hold, the Wyvern Roost and Sallow Moss, the pay the rule was approved with. */
 const C7_AT_DEPTH = 1.4;
+/* RULED BY TYLER (2026-12-27, 18:10Z, by card: "Let leveling at Muster Barrows go 6% faster at Level 70, for stronger Tempering?" "Yes, allow it"): this one cell reads
+   1.89 with a Tempering rank at 4 Item Levels, 1.79 before, over the band's 1.83. It is judged, in the same band, round what it read before, so a rise past 2.15 is red. */
+/* RULED BY TYLER (2026-12-27, on packs that rest about their rooms: "Yes, and leave gold and XP as they are"): a four with no tank kills slower on two late
+   grounds and their Level XP is not raised for it. Each cell is judged, in the same band, round what it read at the ruling, so a further loss is still red.
+   Cobalt Delvings at 142 read 0.75 then; stronger Tempering (v0.3.56) brings it to 0.91, inside the band every ground is held to, so it has no cell here any more.
+   The same ruling, the other way: stronger Tempering and those packs together read 1.83 (1.85 over 8 seeds) at Muster Barrows, Level 60, and 1.86 at The Slake, Level 57, over the band's 1.83
+   and 1.85, 1.81 and 1.77 before the packs. Real parties on Bold at Depth 25 earn 2 to 7% more Level XP on the two than on v0.3.56. The two are red past 1.87 and 1.88. */
+/* RULED BY TYLER (2026-12-29, 18:21Z, by card: "Keep the tougher early fights, even though new parties level about 10% slower there?" "Yes, keep them tough"): monsters on the first three
+   grounds hit harder from Depth 5 (danger.js EARLY_BLOWS), so a four holds less deep and is paid less. With no such blows the same cells read 1.15, 1.17, 1.27, 1.26 and 1.29. A new account
+   still reaches Level 16 in its first night. Each cell is judged, in the same band, round what it read at the ruling, so a further loss is red. */
+const C7_RULED = { millrace_sewer: { 7: 0.90, 9: 0.95 }, meadowbrook_thicket: { 10: 1.10, 14: 1.04 }, wickstead: { 13: 1.11 }, ash_gardens: { 95: 0.91, 99: 0.86 }, muster_barrows: { 60: 1.56, 70: 1.79 }, the_slake: { 57: 1.57 } };
 /* A HUNT OF ROOMS HAS NO HELD DEPTH (`rooms`, src/data/hunt-grounds.js: the Mill Cellar since The First Adventure, 2026-12-25): its five rooms are cleared once and
    its boss ends the hunt, so nobody stands there at a depth for hours, which is all this claim measures. Its pace is a first hour's, and tests/early-pace.mjs holds
    that: Level 5 in 0.05 to 0.085 h, no Level cheaper than the one before. */
@@ -235,7 +248,8 @@ function judge(w) {
   for (const { ground: g, L } of cellsOf(w.scaleGrounds, w.shard)) {
     const m = w.held && w.held[g] && w.held[g][L];
     if (!m || !Number.isFinite(m.ratio)) { out.push(`C7: ${g} at Level ${L} was not measured`); continue; }
-    const want = (C7_AT_DEPTH * (DANGER_GROUNDS[g].xpPm ?? 1000)) / 1000;   // a ground that leans teaches its lean more or less (ground-rates.js)
+    /* a ground that leans teaches its lean more or less, and one with more monster Health is asked that much less of its hour (tools/lib/ground-rates.mjs) */
+    const want = C7_RULED[g]?.[L] ?? (C7_AT_DEPTH * (DANGER_GROUNDS[g].xpPm ?? 1000)) / lateHealthPm(refLevelOf(g));
     if (!(Math.abs(m.ratio / want - 1) <= C7_BAND)) out.push(`C7: a Steady four at its held depth on ${g}, Level ${L}, earns ${m.ratio.toFixed(2)}x the hours table (${Math.round(m.xpHeadH)} of ${Math.round(m.table)} Level XP a head an hour; band ${1 - C7_BAND}-${1 + C7_BAND} of ${want.toFixed(2)}x)`);
   }
   /* C8: the hours formula's promises (w.hours: the engine's hours a Level, src/core/hunt/danger.js hoursForLevel) */
@@ -260,7 +274,7 @@ async function measureHeld({ start, behind, cells: picked }) {
     /* A GROUND INSIDE ONE GEAR TIER (29-tuning-pass.md 7.5, lane/scale-grounds-2): its companies wear its own tier, as its band was cut; at the
        Thicket's top Level the Lab's MID kit is iron (item Level 20 since the Glade stamps it), a company that has outgrown the ground */
     const own = behind ? { maxIl: DANGER_GROUNDS[g].gearLevel - 3 * GEAR_STEPS.tierSteps - 1 } : insideOneTier(g) ? { maxIl: DANGER_GROUNDS[g].gearLevel + GEAR_STEPS.tierSteps - 1 } : {};
-    return MIXED.map((styles) => ({ id: `${g}:${L}:${styles[0]}`, ground: g, L, styles, risk: 'steady', hours: C7_HOURS, seeds: C7_SEEDS, holdLevel: true, ...own, ...(Number.isInteger(start) ? { start } : {}) }));
+    return MIXED.map((styles) => ({ id: `${g}:${L}:${styles[0]}`, ground: g, L, styles, risk: 'steady', limit: DEPTHS, hours: C7_HOURS, seeds: C7_SEEDS, holdLevel: true, ...own, ...(Number.isInteger(start) ? { start } : {}) }));
   });
   const res = await playCells(ROOT, cells.flat(), { workers: WORKERS });
   const held = {};
@@ -281,9 +295,10 @@ async function careerProbe() {
     const { companyOf } = await import('../tools/balance-sim/plans.mjs');
     const { RECRUITS } = await import('../src/data/recruits.js');
     const R = await loadCellRunner(ROOT);
-    /* the pace plan's company: its first hero alone from the Level under the recruits' to the one past it, so the recruits join and hunt */
+    /* the pace plan's company: its first hero alone from the Level under the recruits' to the one past it, so the recruits join and hunt; recruits from Level 1
+       start with it, and the probe goes two Levels past the Cellar's end */
     const at = RECRUITS.atLevel;
-    const out = runCareer(R, { id: 'C9', party: companyOf('hammer'), recruits: RECRUITS, startLevel: at - 1, targetLevel: at + 1, maxHours: 1, chunkH: 0.1, seed: 0, root: ROOT,
+    const out = runCareer(R, { id: 'C9', party: companyOf('hammer'), recruits: RECRUITS, startLevel: Math.max(1, at - 1), targetLevel: at > 1 ? at + 1 : LEVEL_PACE.early.level + 2, maxHours: 1, chunkH: 0.1, seed: 0, root: ROOT,
       recommend: (levels) => recommendedHunt(levels).hunt });
     const ok = !!out && Array.isArray(out.trace) && out.trace.length >= 2 && out.hours > 0;
     if (!ok) return { ok, why: 'it recorded no chunk' };
@@ -311,8 +326,9 @@ const withGround = (w, band) => {
 /* the fingerprint of the data with one monster row or the Hunts window's pick changed */
 const withMonster = (w, id, field, k) => paceFingerprint({ ...w.D, MONSTERS: { ...w.D.MONSTERS, [id]: { ...w.D.MONSTERS[id], [field]: w.D.MONSTERS[id][field] * k } } }, w.snap.ceiling);
 const firstGlade = (w) => Object.values(w.D.OPEN_GROUNDS).find((g) => g.id === 'mosslight_glade').pockets[0].spawns[0].monster;
-/* C7's measurement with every Level XP an hour times k */
-const scaleHeld = (w, k) => Object.fromEntries(Object.entries(w.held).map(([g, byL]) => [g, Object.fromEntries(Object.entries(byL).map(([L, m]) => [L, { ...m, xpHeadH: m.xpHeadH * k, ratio: m.ratio * k }]))]));
+/* C7's measurement with every Level XP an hour times k, or only the cells `on` names */
+const isRuled = ({ ground, L }) => C7_RULED[ground]?.[L] !== undefined;
+const scaleHeld = (w, k, on = () => true) => Object.fromEntries(Object.entries(w.held).map(([g, byL]) => [g, Object.fromEntries(Object.entries(byL).map(([L, m]) => [L, on({ ground: g, L }) ? { ...m, xpHeadH: m.xpHeadH * k, ratio: m.ratio * k } : m]))]));
 
 /* Planted defects: each must turn its claim red. */
 const MUTANTS = [
@@ -321,6 +337,7 @@ const MUTANTS = [
   ['C1', 'the curve was re-tuned without re-measuring', { curve: (w) => { const c = JSON.parse(JSON.stringify(w.curve)); c.brackets[2].bend += 1; return c; }, rowsFollow: true }],
   ['C1', 'a Glade monster pays double XP since the measurement', { fingerprint: (w) => withMonster(w, firstGlade(w), 'xp', 2) }],
   ['C1', 'a Glade monster has 20% more HP since the measurement', { fingerprint: (w) => withMonster(w, firstGlade(w), 'hp', 1.2) }],
+  ['C1', 'the Slake has more monster Health since the measurement', { fingerprint: (w) => paceFingerprint({ ...w.D, healthPm: (g) => w.D.healthPm(g) + (g === 'the_slake' ? 100 : 0) }, w.snap.ceiling) }],
   ['C1', 'the Hunts window sends a company to the Warrens from Level 41', { fingerprint: (w) => paceFingerprint({ ...w.D, recommend: (L) => (L >= 41 ? 'coppercap_warrens' : w.D.recommend(L)) }, w.snap.ceiling) }],
   ['C1', 'a new ground opens under the ceiling (Levels 25-40)', { fingerprint: (w) => withGround(w, [25, 40]) }],
   ['C1', 'a new ground opens one Level under the ceiling', { fingerprint: (w) => withGround(w, [w.snap.ceiling - 1, w.snap.ceiling + 15]) }],
@@ -333,6 +350,7 @@ const MUTANTS = [
   /* C7 planted on the measurement (the engine's own mutant, the opening climb counted, runs in main below) */
   ['C7', 'a kill pays double at depth', { held: (w) => scaleHeld(w, 2) }],
   ['C7', 'a kill pays a quarter short at depth', { held: (w) => scaleHeld(w, 0.75) }],
+  ['C7', 'the ruled cells alone lose two fifths', { held: (w) => scaleHeld(w, 0.6, cellsOf(w.scaleGrounds, w.shard).some(isRuled) ? isRuled : undefined) }],
   ['C7', 'a scale ground never measured', { held: (w) => ({ ...w.held, [cellsOf(w.scaleGrounds, w.shard)[0].ground]: undefined }) }],
   ['C7', 'a second scale ground opens with no reference Level', { scaleGrounds: (w) => [...w.scaleGrounds, 'probe_ground'] }],
   /* C8 planted on the hours function (a lever move the design would not make) */

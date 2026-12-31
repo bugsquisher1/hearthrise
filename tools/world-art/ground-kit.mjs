@@ -25,6 +25,15 @@ export function lanesOf(ways) {
     return d;
   };
 }
+/** Where a px lies along the nearest of those lanes: { off: px from its middle, at: px from its start, side: which side and how far }, or null past `reach`. */
+export function alongOf(ways, reach) {
+  const segs = ways.flatMap((w) => { let run = 0; return w.slice(1).map((b, i) => { const a = w[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]) * T, s = { ax: a[0] * T, ay: a[1] * T, ux: (b[0] - a[0]) * T / len, uy: (b[1] - a[1]) * T / len, len, run, last: i === w.length - 2 }; run += len; return s; }); });
+  return (px, py) => {
+    let best = null;
+    for (const s of segs) { const x = px - s.ax, y = py - s.ay, far = x * s.ux + y * s.uy; if (far < (s.run ? -20 : 0) || far > s.len + (s.last ? 0 : 20)) continue; const t = Math.max(0, Math.min(s.len, far)), off = Math.hypot(x - t * s.ux, y - t * s.uy); if (off < reach && (!best || off < best.off)) best = { off, at: s.run + t, side: x * -s.uy + y * s.ux }; }
+    return best;
+  };
+}
 /** Where a party fights: `list` of [the middle x, y, half width, half height, its name] in tiles. (px, py) -> { k: 0-1, how far in; room }. */
 export function calmOf(list) {
   return (px, py) => {
@@ -56,8 +65,19 @@ function pieceOf({ of, hues, stems = [[0, 0, false]] }) {
   for (const [right, down, turned] of stems) for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) { const c = p.at(turned ? p.w - 1 - x : x, y); if (c) data.set([...rgb(c).slice(0, 3), 255], ((y + down) * width + x + right) * 4); }
   return { width, height, data };
 }
+/** A piece the game has, given to a ground under a name of its own: `of` 'set/id', its colors moved by `hues` (a map, or a function of the color), its class by `kind`, stood on `anchor` over `footprint`; `turned` the other way round, half its loop on. The rest of it, its source too, is the first one's. */
+export function twin({ tool, place, set, id, of, hues = {}, kind, material, anchor, footprint, turned, what }) {
+  const at = (q) => join(ROOT, ART_DIR, q), from = JSON.parse(readFileSync(at(of + '.json'), 'utf8')), img = decodePNG(readFileSync(at(join(dirname(of), from.source))));
+  for (let i = 0; i < img.data.length; i += 4) { const was = '#' + Buffer.from(img.data.subarray(i, i + 3)).toString('hex'), to = img.data[i + 3] && (typeof hues === 'function' ? hues(was) : hues[was]); if (to) img.data.set(rgb(to), i); }
+  if (turned) {
+    const was = Buffer.from(img.data), fw = from.frame[0], many = img.width / fw;
+    for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) { const f = (Math.floor(x / fw) + (many >> 1)) % many, o = (y * img.width + f * fw + fw - 1 - x % fw) * 4; was.copy(img.data, (y * img.width + x) * 4, o, o + 4); }
+  }
+  writeFileSync(at(join(set, id + '.png')), encodePNG(img));
+  writeFileSync(at(join(set, id + '.json')), JSON.stringify({ ...from, id, class: kind || from.class, material: material || from.material, anchor_px: anchor || from.anchor_px, footprint: footprint || from.footprint, source: id + '.png', drawn: 'tools/world-art/' + tool + '.mjs', of, notes: place + ': ' + what + ' (' + of + ', every line of it its own).' }, null, 2) + '\n');
+}
 /** A painter's run: writes its sheet and its pieces, or with --check says whether the committed sheet is this one's. `pieces`: { id, set, of, hues, stems, kind, what }. */
-export function runPainter({ tool, place, set, sheet, paint, pieces = [] }) {
+export function runPainter({ tool, place, set, sheet, paint, also = {}, pieces = [] }) {
   const file = join(ROOT, ART_DIR, set, sheet + '.png'), img = paint();
   if (process.argv.includes('--check')) {
     const same = Buffer.compare(Buffer.from(decodePNG(readFileSync(file)).data), img.data) === 0;
@@ -65,6 +85,14 @@ export function runPainter({ tool, place, set, sheet, paint, pieces = [] }) {
     process.exit(same ? 0 : 1);
   }
   writeFileSync(file, encodePNG(img));
+  /* a ground's other looks (src/data/world/ground-looks.js): each the part of the sheet that differs, a fill of its own */
+  for (const [id, { of, paint: own, what }] of Object.entries(also)) {
+    const from = JSON.parse(readFileSync(join(ROOT, 'art', dirname(of), 'note.json'), 'utf8'))[basename(of)], q = own(), cols = q.width / T, rows = q.height / T, at = join(ROOT, ART_DIR, set, id);
+    writeFileSync(at + '.png', encodePNG(q));
+    writeFileSync(at + '.json', JSON.stringify({ id, class: 'terrain', kind: 'fill', painted: true, style: 's1', material: 'native', source: id + '.png', lower: 'painted', upper: 'painted', cycle: [cols, rows],
+      pixellab: { tool: from.endpoint, image: from.job }, notes: place + ': ' + what + ' (its pieces art/' + dirname(of) + ') by tools/world-art/' + tool + '.mjs.',
+      tiles: { 1111: Array.from({ length: cols * rows }, (_, k) => [k % cols, Math.floor(k / cols)]) } }, null, 2) + '\n');
+  }
   for (const q of pieces) {
     const p = pieceOf(q), by = 'tools/world-art/' + tool + '.mjs', at = join(ROOT, ART_DIR, q.set, q.id), from = JSON.parse(readFileSync(join(ROOT, 'art', dirname(q.of), 'note.json'), 'utf8'))[basename(q.of)];
     writeFileSync(at + '.png', encodePNG(p));

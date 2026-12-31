@@ -41,7 +41,7 @@
 //                       and the Staff's
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { suiteH4, oneHero, supplySession, rngOf } from './fixtures/h4.js';
+import { suiteH4, oneHero, supplySession, rngOf, archived } from './fixtures/h4.js';
 import { hero, mon, world, instOf, subStep } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 
@@ -223,8 +223,8 @@ const cases = {
     return go(60000) === 0 ? null : 'Red Wager was cast at 200 Health, with a price of 100';
   },
   'anvil-drop': (M) => {
-    const A = M.AD.ABILITIES, top = Object.values(A).reduce((a, b) => ((b.hitPm || 0) > (a.hitPm || 0) ? b : a));
-    if (top.id !== 'anvil_drop') return top.id + ' hits harder than Anvil Drop (' + top.hitPm + ' of ' + A.anvil_drop.hitPm + ')';
+    const A = M.AD.ABILITIES, top = Object.values(A).filter((r) => !r.tree).reduce((a, b) => ((b.hitPm || 0) > (a.hitPm || 0) ? b : a));
+    if (top.id !== 'anvil_drop') return top.id + ', no Ultimate, hits harder than Anvil Drop (' + top.hitPm + ' of ' + A.anvil_drop.hitPm + ')';
     const go = (hp) => {
       const x = oneHero(M, { role: 'melee_dps', maxHit: 100 }, { range: 1, hs: runes(M), slots: M.conditions.heroSlots([slot('anvil_drop', { action: { type: 'ability', id: 'anvil_drop', own: ['chalked_earth_rune'] }, conditions: M.AD.suggestedTrigger(A.anvil_drop) })], null) }, [{ x: 13, y: 3, hp, maxHp: 50000 }]);
       x.sc.rng = rngOf(M, 9); x.h.mana = 100;
@@ -472,25 +472,25 @@ const cases = {
 
 const mutants = [
   { name: 'a bar plays both of a pair', case: 'one-of-a-pair', edits: [['src/core/hunt/conditions.js', 's.enabled !== false && !second(s)) out.push', 's.enabled !== false) out.push']] },
-  { name: 'a name reaches the early one alone', case: 'a-name-holds-both', edits: [['src/data/abilities.js', ' || (!!ABILITIES[id].pair && isMove(ABILITIES[id].pair, name))', '']] },
+  { name: 'a name reaches the early one alone', case: 'a-name-holds-both', edits: [['src/data/abilities.js', ' || (!!ABILITIES[id].pair && !ABILITIES[id].tree && isMove(ABILITIES[id].pair, name))', '']] },
   { name: 'a rule that names the later one is lost with it', case: 'a-name-holds-both', edits: [['src/core/hunt/conditions.js', " || (typeof v === 'string' && pairedWith(v) === c.value)", '']] },
   { name: 'a late ability is lost in another weapon\'s hand', case: 'a-name-holds-both', edits: [['src/data/abilities.js', 'base = (ABILITIES[id] && ABILITIES[id].pair) || id;', 'base = id;']] },
-  { name: 'a swap in a hunt casts at once', case: 'a-swap-keeps-the-clock', edits: [['src/core/hunt/abilities.js', ' || readyAt(hero.cds, pairedWith(row.id)) > atMs', '']] },
+  { name: 'a swap in a hunt casts at once', case: 'a-swap-keeps-the-clock', edits: [['src/core/hunt/abilities.js', ' || rivalsOf(row.id).some((id) => readyAt(hero.cds, id) > atMs)', '']] },
   { name: 'a pair crosses weapon types', case: 'bad-pair-refused', edits: [['src/data/checks/abilities.js', ' || !r.disciplines.every((d) => o.disciplines.includes(d))', '']] },
-  { name: 'two late rows share an early one', case: 'bad-pair-refused', edits: [['src/data/checks/abilities.js', "if (Object.values(rows).some((x) => x !== r && x.pair === r.pair)) bad(", 'if (false) bad(']] },
+  { name: 'two late rows share an early one', case: 'bad-pair-refused', edits: [['src/data/checks/abilities.js', "if (Object.values(rows).some((x) => x !== r && x.pair === r.pair && x.tree === r.tree)) bad(", 'if (false) bad(']] },
   { name: 'armor cuts a Barbed tick', case: 'barbed-ignores-armor', edits: [['src/core/hunt/status.js', '...(row.pierces ? { pierces: true } : {})', '']] },
   { name: 'a wide area strikes a 3x3', case: 'hail-reaches-wider', edits: [['src/data/abilities.js', 'ABILITY_RULES.areaSide + (row.side || 0) +', 'ABILITY_RULES.areaSide +']] },
   { name: 'Ember Bed leaves no fire', case: 'ember-bed-burns', edits: [['src/data/abilities.js', ", patch: 'ember_bed'", '']] },
-  { name: 'Hush strikes what it silences', case: 'hush-silences', edits: [['src/core/hunt/abilities.js', 'if (landsBlow(row)) strike(m, loop', 'strike(m, loop']] },
+  { name: 'Hush strikes what it silences', case: 'hush-silences', edits: [['src/core/hunt/abilities.js', 'if (landsBlow(row)) strike(m, saved', 'strike(m, saved']] },
   { name: 'Slip Away turns nobody', case: 'slip-away', edits: [['src/core/hunt/abilities.js', 'if (row.sheds) shedFrom(inst, sc, u);', '']] },
   { name: 'Slip Away takes a Challenged monster off its tank', case: 'slip-away', edits: [['src/core/hunt/targeting.js', 'if (m.target !== u.id || m.holdMs > 0) continue;', 'if (m.target !== u.id) continue;']] },
-  { name: 'a monster still reaches for the hero that slipped away', case: 'slip-away', edits: [['src/core/hunt/monster-roles.js', "if (hasEffect(h, 'unseen')) {", 'if (false) {']] },
+  { name: 'a monster still reaches for the hero that slipped away', case: 'slip-away', edits: [['src/core/hunt/monster-roles.js', "if (hasEffect(h, 'unseen') || hasEffect(h, 'stuns')) {", 'if (false) {']] },
   { name: 'only its own kill readies Press On', case: 'press-on-again', edits: [['src/core/hunt/damage.js', "if (k.startsWith(AGAIN) && h.cds[k] === target.id)", 'if (false)']] },
   { name: 'any monster\'s fall readies Press On', case: 'press-on-again', edits: [['src/core/hunt/damage.js', 'k.startsWith(AGAIN) && h.cds[k] === target.id', 'k.startsWith(AGAIN)']] },
   { name: 'one blow spends the whole guard', case: 'measured-guard', edits: [['src/core/hunt/status.js', 'if (!rowOf(s).each || kept.has(s.s)) return !!rowOf(s).each;', 'if (!rowOf(s).each || kept.has(s.s)) return false;']] },
   { name: 'Measured Guard lays one guard', case: 'measured-guard', edits: [['src/data/abilities.js', 'selfStacks: 3', 'selfStacks: 1']] },
   { name: 'anyone\'s blow deepens the wound', case: 'deep-wound', edits: [['src/core/hunt/status.js', 's.left > 0 && s.src === src && rowOf(s).deepens === true', 's.left > 0 && rowOf(s).deepens === true']] },
-  { name: 'a tick deepens the wound', case: 'deep-wound', edits: [['src/core/hunt/damage.js', "if (isMonster(target) && u !== null && isHero(source) && !(ability && ability.dot) && Array", 'if (isMonster(target) && u !== null && isHero(source) && Array']] },
+  { name: 'a tick deepens the wound', case: 'deep-wound', edits: [['src/core/hunt/damage.js', "if (isFoe(target) && u !== null && isHero(source) && !(ability && ability.dot) && Array", 'if (isFoe(target) && u !== null && isHero(source) && Array']] },
   { name: 'a wound without end', case: 'deep-wound', edits: [['src/core/hunt/status.js', ' || countOf(unit, st.s) >= rowOf(st).maxStacks) return;', ') return;']] },
   { name: 'Windrow stops where Harrow does', case: 'long-lines', edits: [['src/data/abilities.js', "len: 4, maxHits: 5, hitPm: 700", "len: 2, maxHits: 5, hitPm: 700"]] },
   { name: 'Half Moon strikes the next tile alone', case: 'long-lines', edits: [['src/data/abilities.js', "target: 'ring', r: 2, maxHits: 8, hitPm: 560", "target: 'ring', maxHits: 8, hitPm: 560"]] },
@@ -504,15 +504,15 @@ const mutants = [
   { name: 'Grudge waits for a wound', case: 'grudge', edits: [['src/core/hunt/abilities.js', 'const readies = (r) => !!r.castPm || ', 'const readies = (r) => ']] },
   { name: 'caltrops cut and never slow', case: 'caltrops', edits: [['src/data/statuses.js', "damageType: 'physical', lays: 'hobbled'", "damageType: 'physical'"]] },
   { name: 'caltrops slow and never cut', case: 'caltrops', edits: [['src/core/hunt/status.js', 'if (!row.damageType) return;', 'return;']] },
-  { name: 'the caltrops\' slow adds to a Chill', case: 'caltrops', edits: [['src/data/statuses.js', "name: 'Slowed', key: 'chill'", "name: 'Slowed', key: 'caltrops'"]] },
+  { name: 'the caltrops\' slow adds to a Chill', case: 'caltrops', edits: [['src/data/statuses.js', "id: 'hobbled', name: 'Slowed', key: 'chill'", "id: 'hobbled', name: 'Slowed', key: 'caltrops'"]] },
   { name: 'Limepot poisons nobody', case: 'limepot', edits: [['src/data/abilities.js', "element: 'poison', status: 'limed'", "element: 'poison'"]] },
   { name: 'a hero dug in loads no faster', case: 'dug-in', edits: [['src/core/hunt/damage.js', 'slowed(u, quickened(u, COMBAT_BALANCE.tickMs), inst)', 'slowed(u, COMBAT_BALANCE.tickMs, inst)']] },
   { name: 'digging in costs nothing', case: 'dug-in', edits: [['src/data/statuses.js', 'quickPm: 1000, takenPm: 250', 'quickPm: 1000']] },
   { name: 'Shield Bash weakens nothing', case: 'shield-bash', edits: [['src/data/abilities.js', "hitPm: 450, interrupts: true, status: 'bashed'", 'hitPm: 450']] },
   { name: 'Iron Wall shells the party', case: 'iron-wall', edits: [['src/data/abilities.js', "target: 'self', shieldPm: 7000, base: 60,", "target: 'party', radius: 8, shieldPm: 7000, base: 60,"]] },
   { name: 'nothing that hits a hero is hurt', case: 'bristle', edits: [['src/core/hunt/damage.js', 'for (const th of thornsOf(target)) {', 'for (const th of []) {']] },
-  { name: 'a tick is hurt back', case: 'bristle', edits: [['src/core/hunt/damage.js', "isMonster(source) && !(ability && ability.dot) && Array.isArray(target.statuses)", 'isMonster(source) && Array.isArray(target.statuses)']] },
-  { name: 'Bristle waits for a wound', case: 'bristle', edits: [['src/core/hunt/abilities.js', ' || !!r.thorns || !!r.feedsPm', ' || !!r.feedsPm']] },
+  { name: 'a tick is hurt back', case: 'bristle', edits: [['src/core/hunt/damage.js', "isFoeOf(target, source) && !(ability && ability.dot) && Array.isArray(target.statuses)", 'isFoeOf(target, source) && Array.isArray(target.statuses)']] },
+  { name: 'Bristle waits for a wound', case: 'bristle', edits: [['src/core/hunt/abilities.js', ' || !!r.thorns || !!r.releases', ' || !!r.releases']] },
   { name: 'Rime Strike lands no harder on a Chilled monster', case: 'rime-strike', edits: [['src/data/abilities.js', "element: 'frost', vsStatus: Object.freeze({ status: 'chill', pm: 1250 }), magicXpMult: 250,", "element: 'frost', magicXpMult: 250,"]] },
   { name: 'Slow Water heals at once', case: 'slow-water', edits: [['src/data/abilities.js', "healPm: 4400, base: 70, fx: Object.freeze({ hotAll: true, hotMs: 8000 }),", 'healPm: 4400, base: 70,']] },
   { name: 'the ward has no thorns', case: 'thorn-ward', edits: [['src/core/hunt/abilities.js', 'if (row.allyStatus) for (const o of allyTargets(inst, u, row, t)) lay(row.allyStatus, o);', '']] },
@@ -524,5 +524,8 @@ const mutants = [
   { name: 'a breath held across the map', case: 'held-breath', edits: [['src/data/abilities.js', "target: 'party', radius: 8, allyStatus: 'held_breath'", "target: 'party', radius: 30, allyStatus: 'held_breath'"]] },
   { name: 'a wager over a wager', case: 'red-wager', edits: [['src/core/hunt/abilities.js', '!holds(hero, row.selfStatus) && ', '']] },
 ];
+
+/* the sword used alone is archived: its cases play on a copy with it open (fixtures/h4.js) */
+for (const k of ['one-of-a-pair', 'press-on-again', 'measured-guard', 'long-lines', 'a-name-holds-both', 'both-paths']) cases[k] = archived(cases[k]);
 
 await suiteH4('hunt-core/late-abilities', cases, mutants);

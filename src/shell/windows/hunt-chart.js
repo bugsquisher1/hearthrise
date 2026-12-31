@@ -55,11 +55,13 @@ export function huntedOf(cs) {
   return (hunt) => seen.has(hunt) || !!d && Number.isInteger(d.held[hunt]);
 }
 
-/** Whether a ground's last Depth was reached, alone or in a party. `bests`: huntBestsOf. Pure. */
-export function lastDepthReached(bests, hunt) {
-  const row = bests && bests.grounds[hunt];
-  return !!row && [row.solo, row.party].some((b) => { const at = b ? depthOf(hunt, b.deep) : null; return !!at && at.depth >= DEPTHS; });
+/** The deepest Depth a hero has reached on a ground, alone or in a party (the server's record), or null. `bests`: huntBestsOf. Pure. */
+export function deepestOn(bests, hunt) {
+  const row = bests && bests.grounds[hunt], all = row ? [row.solo, row.party].flatMap((b) => { const at = b ? depthOf(hunt, b.deep) : null; return at ? [at.depth] : []; }) : [];
+  return all.length ? Math.max(...all) : null;
 }
+/** Whether a ground's last Depth was reached, alone or in a party. Pure. */
+export const lastDepthReached = (bests, hunt) => (deepestOn(bests, hunt) || 0) >= DEPTHS;
 
 /** Paint the map for the list as the window holds it. `v`: { list (rows of ./hunts.js), level, next (the plan's next ground, the server's), bests }. */
 export function patchChart(root, cs, sc, v) {

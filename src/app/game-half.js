@@ -40,7 +40,7 @@ export { renderHeroCreate } from './hero-create-door.js';
 /* an account set to be deleted signs in to its way back (1322-account-privacy.sql): the screen and its one ask */
 export { renderAccountLeaving } from './account-leaving.js';
 export { keepAccount } from '../session/account-privacy.js';
-export { firstTaskWithin } from './first-entry.js';
+export { openFirstScreen } from './first-entry.js';
 export { finishRecruits } from './party-unit.js';
 export { askWords, fullWords } from './slot-offer.js';
 export { characterListHtml, loadingCardHtml } from './character-list.js';
@@ -49,8 +49,11 @@ export { paintWhatsNew } from './whats-new.js';
 export { createAlertCenter } from '../shell/alerts.js';
 export { mountMarketWatch } from '../shell/market-watch.js';
 export { mountOfferWatch } from '../shell/offer-watch.js';
+export { mountReleaseNews } from '../shell/release-news.js';
 /* own heroes out on one ground, each alone, and the press that makes them a party */
 export { mountSplitWatch } from '../shell/own-party.js';
+/* a back-row hero cut off with nobody set to help it */
+export { mountBackRowWatch } from '../shell/back-row-watch.js';
 /* the social watch says a clan's word in the game's own words (the whole text table): game half, never the sign-in screen's (lane/signin-weight) */
 export { mountSocialWatch } from '../shell/social-watch.js';
 export { SocialSession } from '../social/social-session.js';

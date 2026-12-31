@@ -22,7 +22,7 @@
 //              at once. The alert's Open Trade as a first open lands on the Trade tab, its offer drawn
 //   WD-SHUT    a window shut before its code came keeps no wish: the Market opens on Browse with no stack picked, the Tower on Climb
 //   WD-ASK     a Market buy that asked is unasked once the window was shut: a window behind a door holds its asks where the shell ends them
-//   WD-TOWER   the Town menu's Hearth Chest is the Tower's first open: tower-stage.js lost once, then the Chest tab; the menu's Burning
+//   WD-TOWER   the Places menu's Hearth Chest is the Tower's first open: tower-stage.js lost once, then the Chest tab; the menu's Burning
 //              Tower line on the open window; nothing held fetched again
 //   WD-CARD    a climb's end card lost once: the summary says so and its presses stand, then the card is drawn; Open chest lands on the
 //              Tower's Chest tab, its first open
@@ -32,7 +32,7 @@
 //              Works tab, its foot's line drawn; the Tavern's tap on the open window lands on Round. Shut while it loads, it opens again on Hearth
 //   WD-CLAN    the Clan's first open with clan-intents.js lost once, then the window; Enter in its search asks the server (a window's own
 //              extra events reach it through the door)
-//   WD-HOUSE   the Town menu's House with house-dummy.js lost once, then the window; a Build it asked for is unasked once shut. The home's sign
+//   WD-HOUSE   the Places menu's House with house-dummy.js lost once, then the window; a Build it asked for is unasked once shut. The home's sign
 //              as its first open; Escape while it loads shuts it, nothing comes back by itself, and it opens again
 //   WD-SETTINGS the fight settings' Effects door as its first open with data/settings.js lost once, then the Effects page, its search live.
 //              Shut while it loads, it opens again on its first category
@@ -383,7 +383,7 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
-    if (runs('WD-HOUSE')) { // WD-HOUSE: the Town menu's line is the House's first open
+    if (runs('WD-HOUSE')) { // WD-HOUSE: the Places menu's line is the House's first open
       const { ctx, page, up, errors } = await open({ mutateEnv: withHome });
       if (!up) fails.push('HARNESS WD-HOUSE the screen did not mount');
       else {
@@ -745,6 +745,24 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
+    if (runs('WD-NAME')) { // WD-NAME: the Hunt Report bears its own name while its code loads ("Hunt summary", then "Hunt Report": the 50-party audit, 2026-12-26)
+      let go = () => {}; const gate = new Promise((ok) => { go = ok; });
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: inTown, before: async (p) => {
+        await p.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
+        await p.route('**/windows/hunt-summary.js*', async (r) => { await gate; return r.continue(); }); } });
+      if (!up) fails.push('HARNESS WD-NAME the screen did not mount');
+      else {
+        const name = () => page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunt-summary"]'); return w && w.querySelector('.hs-win-name').textContent + (w.querySelector('[data-hs-door]') ? ' (loading)' : ''); });
+        await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'l', code: 'KeyL', bubbles: true })));
+        await page.waitForTimeout(700);
+        const first = await name(); go();
+        await page.waitForFunction(() => !document.querySelector('[data-hs-win="hunt-summary"] [data-hs-door]'), null, { timeout: 8000 }).catch(() => {});
+        await page.waitForTimeout(300);
+        const said = [first, await name()].join();
+        if (said !== 'Hunt Report (loading),Hunt Report') fails.push('WD-NAME the report\'s title reads ' + said);
+      }
+      await ctx.close();
+    }
     if (runs('WD-JOIN')) { // WD-JOIN: a window that opens itself, its code lost once
       let asks = 0;
       const { ctx, page, up } = await open({ mutateEnv: (e) => { inTown(e); e.factions = Object.assign({}, FACTIONS, { can_join: true }); },
@@ -842,6 +860,7 @@ const MUTANTS = [
   ['WD-CONFIG a slot opened again keeps its last view', 'src/shell/windows/configure-action-door.js', 'if (body) body.resetConfigureView(cs);', 'void cs;'],
   ['WD-PARTY Party loads with the town', 'src/shell/renderers.js', "import { renderTraining } from './windows/training-door.js';", "import { renderTraining } from './windows/training-door.js';\nimport './windows/party.js';"],
   ['WD-WARM nothing comes behind the town', 'src/shell/renderers.js', 'for (const w of WARM) w.warm(refresh);', 'void refresh;'],
+  ['WD-NAME the report is named by its row while it loads', 'src/shell/window-door.js', ': named ? named(ctx) : null', ': null'],
   ['WD-IRON the rest wait for their press', 'src/shell/renderers.js', 'if (uiIron(host.document)) next();', 'void next;'],
   ['WD-IRON a first open waits twice', 'src/shell/body-loader.js', 'await Promise.all(bodies.slice(before).map((b) => b.load()));', 'bodies.slice(before);'],
   ['WD-IRON the Hunt Report\'s stage waits for the first report', 'src/shell/windows/hunt-summary-iron.js', ", 'report'), true);", ", 'report'));"],

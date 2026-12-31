@@ -24,6 +24,7 @@ import { openWorld } from '../tools/qa/local-world.mjs';
 /* The words come from the text home and the formatter the section uses (src/data/text/shop.js, src/render/format.js), never a pasted copy. */
 import { t } from '../src/render/player-text.js';
 import { gold } from '../src/render/format.js';
+import { TEMPER_STEPS } from '../src/data/temper.js';
 
 const args = process.argv.slice(2);
 const shots = args.includes('--shots') ? resolvePath(args[args.indexOf('--shots') + 1]) : null;
@@ -106,14 +107,14 @@ try {
   if (shots) await a.shot('temper-asked');
   await page.waitForTimeout(700);
   await page.click('.hw-temper-row[data-slot="weapon"] [data-hs-act="temper"]');
-  const plus = t('shop.temper_status_plus', { slot: 'Weapon', rank: 1, max: 5, level: 42, plus: 2 });
+  const plus = t('shop.temper_status_plus', { slot: 'Weapon', rank: 1, max: 5, level: 40 + TEMPER_STEPS.ilPerRank, plus: TEMPER_STEPS.ilPerRank });
   const said = t('shop.temper_done', { slot: 'Weapon', rank: 1 });
   /* the row moves with the answer's envelope, the line with the answer's words a moment after */
   await page.waitForFunction(([want, line]) => { const e = document.querySelector('.hw-temper-row[data-slot="weapon"] .hw-temper-now'), m = document.querySelector('.hw-temper-msg');
     return e && e.textContent === want && m && m.textContent === line; }, [plus, said], { timeout: 20000 }).catch(() => {});
   r = await read();
   const done = r.rows.find((x) => x.slot === 'weapon'), body = r.rows.find((x) => x.slot === 'body');
-  step('TW-3 the next press tempers the weapon to 1, from the answer', done.now === plus && done.next === t('shop.temper_next_at', { level: 80 }) && done.btnHidden
+  step('TW-3 the next press tempers the weapon to 1, from the answer', done.now === plus && done.next === t('shop.temper_next_at', { level: 2 * TEMPER_STEPS.rankEvery }) && done.btnHidden
     && r.msg === said, JSON.stringify(done) + ' | ' + r.msg);
   step('TW-3 a slot now short of salts says how many more and where they are made', !!body && body.off && /^Requires \d+ more Fine Tempering Salts$/.test(body.why) && /Smithing/.test(body.where) && body.link && /^Temper — [\d,]+ gp$/.test(body.btn), JSON.stringify(body));
   if (shots) await a.shot('temper-done');

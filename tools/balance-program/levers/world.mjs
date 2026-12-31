@@ -113,7 +113,7 @@ export const WORLD = [
     tests: [['tests/hunt-core/engine-parity.mjs', 'the engine fields the rows']], testReads: ['MONSTERS', 'STAT_FORMULA'],
     perturb: P('a patch on a hand row\'s line; formula rows move only through the formula knobs (a hand edit is re-written by the regen)'),
     flags: [flag('redundant', '118 of 190 rows bypass the formula for no design reason; which of them a live hunt still fields is a HYPOTHESIS (53-review-world counts 103 unused)', '44 X-HAND-ROWS, CONFIRMED'),
-      flag('contradictory', 'The Rat King\'s attack is held at 6 so his Tail Lash stays under 35% of the floor hero: the cap should bound his spell, not his attack', '44 X-NAMED-RAT-KING, CONFIRMED')],
+      flag('contradictory', 'The Rat King\'s attack is held at 6 so his Mace Swing stays under 35% of the floor hero: the cap should bound his spell, not his attack', '44 X-NAMED-RAT-KING, CONFIRMED')],
     ev: 'CONFIRMED (read); counts by --write' }),
   L('mon.level-by-tier', 'monster-stats', 'exception-accidental', 'A Level from the art tier', {
     at: [at('src/data/core-model.js', 'export const MONSTER_LEVEL_BY_TIER = ')],
@@ -240,6 +240,14 @@ export const WORLD = [
     perturb: P(),
     ev: 'MEASURED (lane/engine-movement, play-ground 30 min a ground, 2026-12-06)' }),
 
+  L('spawn.pack-notice', 'spawn', 'global', 'How near a resting pack sees the leader', {
+    at: [at('src/data/hunt-tuning.js', 'packNotice: 3')],
+    def: 'a pack spread round its room is pulled when one of it has the walking leader within 3 tiles in sight and he is as near the room\'s open ground, or when he is beside one (src/core/hunt/pull-cycle.js travel, natural packs 2026-12-27)',
+    range: 'whole tiles, 1 or more',
+    touches: 'how far the party walks into a room before its pull, so pulls an hour', out: ['killsPerH', 'levelXpPerH'], f: ['E12'],
+    perturb: P(),
+    ev: 'CONFIRMED (read)' }),
+
   /* THE DANGER SCALE (lane/v1-climb: probe V1, V1.1 and wave 1; 02 package 3, 04 sections 1, 5, 7 to 9). One integer step in place of the
      three tiers, a climb and a fall back read off each pull's lowest HP, pulls on readiness, pay by depth from the hours table. It plays only
      where a plan names a stance on a ground of DANGER_GROUNDS (Muster Barrows); no matrix RUN names one, so every row below is played by the
@@ -254,9 +262,9 @@ export const WORLD = [
     perturb: NP('not-in-runs', 'the V1 probe plays it (a patch of this line moves its held step); no matrix run plans a stance'),
     ev: 'MEASURED (v1-climb.mjs, 8 seeds x 12 h a cell, 2026-11-22)' }),
   L('danger.pull', 'spawn', 'global', 'Danger pull growth', {
-    at: [at(DZ, 'pullStep: 0.00175,'), at(DZ, 'pullMax: 8,'), at(DZ, 'stepMax: 4000,')],
-    def: 'about half of each step arrives as more monsters: the pull is the as-built mean x (1 + pullStep)^step, held to a full box (pullMax), each monster carrying the rest; no step past stepMax',
-    range: 'pullStep 0 to powerStep (04 is silent on the split); pullMax a full box (DENSITY_FULL_BOX 8); stepMax keeps every number a safe float',
+    at: [at(DZ, 'pullStep: 0.00175,'), at(DZ, 'pullMax: 8,'), at(DZ, 'stepMax: 4000,'), at(DZ, 'deepMax: 5000,')],
+    def: 'about half of each step arrives as more monsters: the pull is the as-built mean x (1 + pullStep)^step, held to a full box (pullMax), each monster carrying the rest; no step past stepMax for the wage, the prices and the Burning Tower, and no hunt past deepMax (the deepest ground at Depth Limit 500)',
+    range: 'pullStep 0 to powerStep (04 is silent on the split); pullMax a full box (DENSITY_FULL_BOX 8); stepMax and deepMax keep every number a safe float',
     touches: 'how many stand in a pull on the scale, so the kill rate and the coin a pull pays', out: KILL, f: ['C-PULL', 'E10'],
     tests: [['tests/hunt-core/danger.mjs', 'scale: no jump across a size change']], testReads: ['DANGER'],
     perturb: NP('not-in-runs', 'played by the V1 probe only'),
@@ -295,9 +303,9 @@ export const WORLD = [
     ev: 'MEASURED (V1, V1.1: 12 seeds x 12 h x 4 cells)' }),
   L('danger.stances', 'monster-stats', 'archetype', 'Risk stance thresholds', {
     at: [at(DZ, "careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful', attackPm: 250 }),"), at(DZ, "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),"),
-      at(DZ, "bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250 }),")],
+      at(DZ, "bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70 }),")],
     def: 'a stance is its fall back trigger and its climb threshold, permille of max HP read on the lowest HP any hero reached in a pull; a death settles it one notch safer. Bold (breakOff false) fights a pull on past its trigger and breaks it off only under its last line, lastPm (src/core/hunt/danger.js breakLineOf). attackPm: the share of its damage an attack with a Counter deals on that stance (src/core/hunt/foe-attacks.js; no attack is switched on)',
-    range: 'fallPm < cleanPm <= 1000; Bold\'s lastPm under its fallPm (tools/gen-danger.mjs refuses one that is not). RD-Q3 a: Careful and Steady never die, Bold is the only stance that can. C-4: Bold dies 0.3 to 1.5 times a party-day',
+    range: 'fallPm < cleanPm <= 1000; Bold\'s lastPm under its fallPm (tools/gen-danger.mjs refuses one that is not). RD-Q3 a: Careful and Steady never die, Bold is the only stance that can, and on a hunting ground only past SAFE_DEPTH (the one Depth rule, 2026-12-29). C-4: Bold dies 0.3 to 1.5 times a party-day',
     touches: 'where a company holds and how often it dies: Steady 250/450 and Careful 0 deaths in 48 seed-days, Bold 120/300 0.4 to 1.1 deaths a day; Bold 80/300 since lane/tuning-pass (2026-11-23: on Muster Barrows formula monsters Bold at 120 died 0 to 0.17 a day and won every day; at 80 0.25 on Muster and 1.0 on Hask Ford, 8 seeds x 10 h; tools/balance-program/redesign/tuning/r2)', out: SURVIVE, f: ['C-TIER'],
     tests: [['tests/hunt-core/danger.mjs', 'rule and breakoff: the trigger and the climb threshold']], testReads: ['RISKS'],
     perturb: NP('player-policy', 'the stance is the player\'s risk choice; the V1 and V2 probes play each'),
@@ -319,14 +327,14 @@ export const WORLD = [
     tests: [['tests/hunt-core/danger.mjs', 'pay: one kill at the reference step pays the hours table, a step deeper (1 + payStepXp) more, held at gapMax']], testReads: ['PAY'],
     perturb: NP('not-in-runs', 'played by the V1 probe only; the server bounds it (hr_danger_level_xp_max, 1055)'),
     ev: 'MEASURED (refKillsHead: v1-climb.mjs base:steady 481 kills an hour), STATED (gapMax)' }),
-  L('danger.deep', 'monster-rewards', 'global', 'Depths past 20, on Bold alone', {
-    at: [at(DZ, 'export const DEEP = Object.freeze({')],
-    def: 'a Bold hunt climbs past its ground\'s topStep, stepsPerDepth steps a Depth, to the hunt\'s Depth Limit (start for a player who set none, at most the last row\'s `to`); a step there pays (1 + the row\'s payStepXp) over PAY.gapMax, coin and loot their own step. SQL twin deep_pay_ppm, hr_danger_level_xp_max (1820)',
-    range: 'to 25 at 0.7% a step; 35 at 0.45% past 25 once the new Talents are in (combat plan, release 2)',
-    touches: 'what the best-geared party earns on Bold over Steady, and how often it dies', out: [...PACE, ...GOLD], f: ['P01', 'P02', 'P22'],
+  L('danger.deep', 'monster-rewards', 'global', 'Depths past 20', {
+    at: [at(DZ, 'export const DEEP = Object.freeze({'), at(DZ, 'export const SAFE_DEPTH = 25;')],
+    def: 'a hunt climbs past its ground\'s topStep, stepsPerDepth steps a Depth, to its Depth Limit (start for a player who set none, at most the last row\'s `to`); down to SAFE_DEPTH nobody can die, past it a pull is fought to the end; a step there pays (1 + the row\'s payStepXp) over PAY.gapMax, coin and loot their own step, and findPm makes a Rare likelier past Depth 20. SQL twin deep_pay_ppm, hr_danger_level_xp_max (1820)',
+    range: '0.7% a step to 35 and 0.45% to 100; the safe Depth and the start at 25 (Tyler 2026-12-29, "Yes, on every ground")',
+    touches: 'what a party earns past the safe Depths, and how often it dies there', out: [...PACE, ...GOLD], f: ['P01', 'P02', 'P22'],
     tests: [['tests/hunt-core/danger.mjs', 'the Depth Limit: the deepest step a stance and a limit allow, and its pay']], testReads: ['DEEP', 'DEPTH_LIMIT'],
     perturb: NP('not-in-runs', 'the matrix cells play Steady'),
-    ev: 'MEASURED (the decision audit\'s combined run, 2026-12-23: Bold to Depth 25 best-geared, a death every 64 h)' }),
+    ev: 'MEASURED (19 real parties, ten-hour nights, against themselves on Steady at 20, 2026-12-29): limit 25 no deaths, XP +16%, gold +10%; limit 35 a death in 4 nights of 19, XP +47%, gold +4%' }),
   L('danger.coin-level', 'monster-rewards', 'global', 'The scale\'s coin level', {
     at: [at(DZ, 'floor: 0.575, coinPm: 6100,')],
     def: 'a scale kill\'s coin is its row\'s roll x coinPm / 1000, before the pull\'s share and the depth ratio (src/core/hunt/danger.js dangerDial)',
@@ -520,6 +528,54 @@ export const WORLD = [
     tests: [['tests/hunt-core/amount.mjs', 'ground-gear: the second count, and a Level gained in the same gear'], ['tests/hunt-core/danger.mjs', 'power: a tier moves the blow by both counts']], testReads: ['POWER'],
     perturb: NP('not-in-runs', 'played on real parties (tools/real-parties)'),
     ev: 'MEASURED (tools/real-parties 2026-12-25, seven parties, Bold at Depth 25, an hour x 4 seeds): a tier up +11.6% Level XP (5 to 13), +5.5% before; a tier down -8.2%' }),
+  L('danger.late-health', 'monster-stats', 'global', 'Monster Health past Level 48', {
+    at: [at(DZ, 'LATE_HEALTH = Object.freeze({ from: 48, to: 100, pm: 250 })')],
+    def: 'a ground whose reference Level is past `from` gives every monster more Health, in a straight line to pm permille more at `to` and no more after (src/core/hunt/monster-formula.js derivedRow); a blow and what a kill pays stay',
+    range: 'pm at most 250: the owner\'s yes, 2026-12-26 ("up to 25% at Level 100")',
+    touches: 'how fast a company levels past Level 50', out: [...KILL], f: ['C-TIER'],
+    tests: [['tests/hunt-core/monster-formula.mjs', 'late: the Health past Level 48, and nothing before it'], ['tests/ground-rates.mjs', 'GR-11: the pay never gives the slowdown back']], testReads: ['LATE_HEALTH', 'lateHealthPm', 'healthPm'],
+    perturb: NP('not-in-runs', 'played on real parties (tools/real-parties/leveling)'),
+    ev: 'MEASURED (tools/real-parties 2026-12-26, four live parties, Bold at Depth 25): hours a Level +5% at 60, +12% at 80, +20% at 100, no deaths' }),
+  L('danger.deep-blows', 'monster-stats', 'global', 'Monster blows past Depth 25', {
+    at: [at(DZ, 'DEEP_BLOWS = Object.freeze({ fromLevel: 50, fromDepth: SAFE_DEPTH, perStep: 0.0021 })')],
+    def: 'on a ground whose reference Level is fromLevel or later, each step past Depth fromDepth makes a monster\'s blow perStep harder, over the step\'s own growth (src/core/hunt/danger.js deepBlows); Health and pay stay',
+    range: 'at most 20% at Depth 35: half of the owner\'s yes of 2026-12-27, halved 2026-12-28 so nobody hunting past 25 starts dying of it',
+    touches: 'how often a hero dies past Depth 25', out: [...KILL], f: ['C-TIER'],
+    tests: [['tests/hunt-core/danger.mjs', 'blows: harder past Depth 25 from The Icehouse up, and nothing before it']], testReads: ['DEEP_BLOWS', 'dangerDial', 'dmgPm'],
+    perturb: NP('not-in-runs', 'played on real parties (tools/real-parties)'),
+    ev: 'MEASURED (tools/real-parties 2026-12-28, the four live parties past Depth 25, Bold, Depth Limit 35, 10 h x 6 seeds): a death in 8 of 24 nights at 0.00421; at this value the two parties that died had none in 12. Older: tools/real-parties/deep-blows.txt' }),
+  L('danger.deep-coin', 'monster-rewards', 'global', 'Gold past Depth 22', {
+    at: [at(DZ, 'start: SAFE_DEPTH, coinFrom: 22,')],
+    def: 'past Depth coinFrom a step pays half the coin growth an earlier step does (src/core/hunt/danger.js coinDepthRatio); XP and drops keep theirs. SQL twin: the coin ceiling of 3601',
+    range: 'coinFrom 22: gold after supplies past the safe Depths about level with the gold at them (Tyler 2026-12-28)',
+    touches: 'what a deeper hunt earns', out: [...GOLD], f: ['P21', 'P22'],
+    tests: [['tests/hunt-core/danger.mjs', 'the Depth Limit: the deepest step a stance and a limit allow, and its pay']], testReads: ['DEEP'],
+    perturb: NP('not-in-runs', 'the matrix cells play Steady'),
+    ev: 'MEASURED (ten real parties raised to each ground, ten-hour nights, 2026-12-28): net gold on Bold level with Steady at 25 and 35' }),
+  L('danger.ground', 'monster-stats', 'global', 'What a ground\'s monsters do past Depth 25', {
+    at: [at('src/data/ground-danger.js', 'export const DANGER_CURVE = Object.freeze({ from: SAFE_DEPTH, at: 35 });'), at('src/data/ground-danger.js', 'export const GUARDS_MAX = 800;'), at('src/data/ground-danger.js', 'export const GROUND_DANGER = Object.freeze({')],
+    def: 'eight grounds each have one danger from Depth from, the row\'s own number at Depth at, and growing in a straight line with no end (a protector spares at most GUARDS_MAX permille): archers pick one hero, the next pack walks in on a long fight, one monster protects its pack, or stalkers hit much harder (src/core/hunt/ground-danger.js). It takes the place of danger.deep-blows there',
+    range: 'no death to Depth 25; one night in 4 with a death at 35 for a prepared party (Tyler 2026-12-28 and 29)',
+    touches: 'how often a hero dies past Depth 25, and what a tank, a healer and food are worth', out: [...KILL], f: ['C-TIER'],
+    tests: [['tests/hunt-core/ground-danger.mjs', 'harder']], testReads: ['GROUND_DANGER', 'harderBy', 'guardedBy'],
+    perturb: NP('not-in-runs', 'played on real parties (tools/real-parties)'),
+    ev: 'MEASURED (19 real parties, ten-hour nights, 2026-12-29): a death in 4 nights of 19 at 35, none of them the four live parties past Depth 25' }),
+  L('danger.fallen-back', 'level-scaling', 'global', 'A slain hero\'s return', {
+    at: [at(DZ, 'FALLEN = Object.freeze({ backS: 900, limitDrop: 5 })')],
+    def: 'a slain hero goes back to its party backS seconds later, and the hunt\'s Depth Limit is limitDrop under the Depth it fell at for the rest of it, never under SAFE_DEPTH (3602-hero-back.sql)',
+    range: '15 minutes and 5 Depths: the owner\'s yes, 2026-12-28',
+    touches: 'what a death costs a night', out: [...PACE, ...GOLD], f: ['C-TIER'],
+    tests: [['tests/hero-back.mjs', 'HB-']], testReads: ['FALLEN'],
+    perturb: NP('not-in-runs', 'the server\'s, over several hunts'),
+    ev: 'MEASURED (the same nights, 2026-12-28)' }),
+  L('danger.early-blows', 'monster-stats', 'global', 'Monster blows on the first three grounds', {
+    at: [at(DZ, 'EARLY_BLOWS = Object.freeze({ fromDepth: 5, toDepth: 15, pm: Object.freeze({ millrace_sewer: 1500, meadowbrook_thicket: 900, wickstead: 450 }) })')],
+    def: 'on these grounds a blow grows in a straight line from Depth fromDepth to pm permille more at Depth toDepth and stays there (src/core/hunt/danger.js earlyBlows); Health and pay stay, and so do the first Depths and the Mill Cellar',
+    range: 'a brand-new four is pushed back once in its first hour, and no party dies of it. the owner\'s yes, 2026-12-29',
+    touches: 'how often a new party falls back, and what food, armor and a real weapon are worth to it', out: [...KILL, ...SURVIVE], f: ['C-TIER'],
+    tests: [['tests/hunt-core/danger.mjs', 'early: the first three grounds alone, from Depth 5 to 15']], testReads: ['EARLY_BLOWS', 'dangerDial', 'dmgPm'],
+    perturb: NP('not-in-runs', 'played on real parties dressed down to an early Level'),
+    ev: 'MEASURED (2026-12-29, two real parties dressed down to Levels 5 to 9, Bold, Depth 25, 70 to 120 min): 1 to 3 falls back where there were none, no deaths, Level XP 1 to 15% less with practice weapons. A real Level 15 four that stays in the Sewer on practice weapons, 4 h: Level XP 187,000 to 133,000 an hour (-29%), gold 58,000 to 36,000, Depth 13 held; the same four in Wickstead earns 223,000, with Level 10 weapons 271,000' }),
   /* THE FOUNDATIONS (lane/foundations-block, 26-architecture-pass.md ranks 2, 3 and 6): the skill part, loot by depth, the band in absolute
      steps. Played by the V1 probe (tools/balance-program/redesign/foundations/run.mjs); no matrix run plans a stance. */
   L('danger.power-skill', 'monster-stats', 'global', 'What a combat skill is worth', {

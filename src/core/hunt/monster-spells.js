@@ -56,7 +56,7 @@
 // ============================================================
 
 import { atTier } from './dial.js';
-import { ABILITY_RULES } from '../../data/abilities.js';
+import { ABILITY_RULES, ABILITIES } from '../../data/abilities.js';
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { spellOn, castsOf, specOf, spellHit, marked, mends, hasCounter, SHIELD_BRACE, firstCastSteps, mendCapOf } from '../../data/monster-spells.js';
 import { monsterMaxHit } from '../combat.js';
@@ -71,9 +71,10 @@ import { landHit, restart, slowedWindup, rowOf } from './damage.js';
 import { stepsOn } from './amount.js';
 import { swingRow, spellCdOf } from './boss-phases.js';
 import { healTaken } from './heal-cut.js';
-import { hasEffect } from './status-effects.js';
+import { hasEffect, isHeld } from './status-effects.js';
 import { spendFlag, spendOnce } from './status.js';
 import { breaksOff } from './danger.js';
+import { knockDown } from './knockdown.js';
 import { isEnemy, isAlly, isMonster, isHero } from './sides.js';
 import { queueOn, reactorsOf } from './react-queue.js';
 
@@ -177,7 +178,8 @@ function castTarget(inst, u, sp) {
   const t = unitById(inst, u.target);
   if (!t || !t.alive || !isEnemy(u, t)) return null;
   const d = cheb(u, t);
-  return d > sp.range || (d > 1 && !los(inst.grid, u, t)) ? null : t;
+  /* (blinded, White Out: only what it can touch) */
+  return d > (hasEffect(u, 'blinds') ? 1 : sp.range) || (d > 1 && !los(inst.grid, u, t)) ? null : t;
 }
 
 /* Start spell `id` (row `sp`) when its caster can: in a fight, standing, with a target (castTarget). Its shape is placed now; a
@@ -233,7 +235,7 @@ function land(inst, sc, u, sp) {
   /* A PARRIED CASTER (statuses.js `parry`, the sword's Parry): the landing is its blow, so it lands nothing; the stack is spent on it, every
      hero it covered is missed and its spell_end says why. A mend, or a landing that covers nobody, strikes no hero and spends none. An
      attack with another Counter is not turned by one: No Effect, and the Parry stands for the caster's next blow (src/data/foe-attacks.js) */
-  const turned = !hasCounter(sp) || sp.counter === 'parry';
+  const turned = !hasCounter(sp) || (ABILITIES[sp.counter] || {}).status === 'parried';   // (a Parry's answer: Spirit Blades' Crossed Blades)
   const by = hasCounter(sp) ? parrierOf(inst, u) : null;
   const parried = turned && struck.length > 0 && spendFlag(u, 'parry', sc);
   if (by && lands && struck.length) { if (turned) saidBraced(sc, by, u, id, 'parry'); else noEffect(sc, by, u, id, 'parry'); }
@@ -266,6 +268,7 @@ function land(inst, sc, u, sp) {
     const tag = sp.bracePm > 0 ? (held ? { id, mult: sp.bracePm } : plain) : marked(sp) && h.shieldWorn === true ? braced : plain;
     landHit(inst, sc, u, h, piped ? (lo + top) / 2 : sc.rng.int(lo, top), sp.element || null, tag, false);
   }
+  if (struck.length && marked(sp)) knockDown(inst, sc, u, struck);
   /* the landing was the caster's blow: a one-blow status it held (statuses.js `once`, Blunted) is spent on it */
   if (struck.length) spendOnce(u, sc);
 }
@@ -319,7 +322,7 @@ export function castSpells(inst, sc) {
       continue;
     }
     /* A SILENCED caster (status-effects.js: Cold Palm's Silenced) starts nothing while it lasts; its waits run on, so it casts when it ends */
-    if (hasEffect(u, 'stuns')) continue;
+    if (isHeld(u)) continue;
     /* (an attack with a Counter ignores silence: Hush is no second way to stop one) */
     const hushed = hasEffect(u, 'silence');
     for (const id of list) {

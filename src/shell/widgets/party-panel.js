@@ -42,6 +42,7 @@ import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { ROLE_GLYPH } from '../../data/hunt-hud.js';
 import { partyOf, liveHpOf, liveHeroOf, unitOfSeat } from '../../session/hunt-sections.js';
 import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.js';
+import { nameOf } from '../../session/item-sections.js';
 import { heroVitalsOf } from '../../session/character-sections.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { afterLeave, disbandParty, leaveParty } from '../../session/party-intents.js';
@@ -75,8 +76,8 @@ function memberHtml(glyphs, iron) {
     + '<button type="button" class="hh-tool hp-kick" data-hs-act="kick" hidden>' + t('controls.remove') + '</button></div>'
     + '<p class="hp-turn"></p>'
     + gaugeHtml('hp', t('widgets.health')) + gaugeHtml('mana', t('widgets.mana'))
-    + '<dl class="hp-stats"><dt>DPS</dt><dd class="hp-dps"></dd><dt>' + t('widgets.total') + '</dt><dd class="hp-dealt"></dd>'
-    + '<dt>HPS</dt><dd class="hp-hps"></dd><dt>' + t('widgets.total') + '</dt><dd class="hp-healed"></dd></dl>'
+    + '<dl class="hp-stats"><dt title="' + t('widgets.dps_says') + '">DPS</dt><dd class="hp-dps"></dd><dt>' + t('widgets.total') + '</dt><dd class="hp-dealt"></dd>'
+    + '<dt title="' + t('widgets.hps_says') + '">HPS</dt><dd class="hp-hps"></dd><dt>' + t('widgets.total') + '</dt><dd class="hp-healed"></dd></dl>'
     + '</div></li>';
 }
 
@@ -230,6 +231,14 @@ export function liveRoster(cs, r) {
   return Object.assign({}, r, { members, hold: holdView(Object.assign({}, r, { members }), turns) });
 }
 
+/** Leave Party, and who went: with another hero of the player's still seated (out hunting with the friend), the answer names the one that left (audit 92). */
+export async function leaveAndSay(account, cs) {
+  const seats = [...partyPeopleOf(cs).values()].filter((x) => x.id === account.userId).length, name = nameOf(cs);
+  const r = await leaveParty(account, cs);
+  if (!r || !r.ok) return r;
+  return { ...r, said: name && seats > 1 && seats > (r.left || []).length ? t('shell.left_the_party', { name }) : t('widgets.left_the_party') };
+}
+
 /**
  * LEAVE PARTY and DISBAND (leader): ONE intent each, the only path to either. This board and the Party window's
  * Your party tab (src/shell/windows/party-roster.js) both press it. True when `action` was one of the two.
@@ -239,7 +248,7 @@ export function leaveOrDisband(ctx, cs, sc, repaint, action) {
   /* ...and asks first, as Disband and Remove do (friends playthrough 2026-12-13 F9: one press, no question, the hero out of a friend's party) */
   if (action === 'leave') {
     if (asksFirst(sc, { key: LEAVE_ASK, words: t('party.leave_ask') })) { repaint(); return true; }
-    runIntent(sc, repaint, () => leaveParty(ctx.account, cs), t('widgets.leaving'), () => t('widgets.left_the_party'));
+    runIntent(sc, repaint, () => leaveAndSay(ctx.account, cs), t('widgets.leaving'), (r) => r.said);
   }
   else if (action === 'disband') {
     /* It asks twice, on every screen (panels 2026-11-01: one press, no question, party gone): the first press arms it, and its words say so. */
@@ -452,11 +461,12 @@ renderPartyPanel.act = function actPartyPanel(ctx, el, action, ev, btn) {
   if (!cs || (drawnHud() && drawnHud().actHero(ctx, action, btn, ev, el))) return;
   const sc = scOf(el);
   const repaint = () => renderPartyPanel.patch(el, ctx);
-  if (action !== 'fallen-back') sc.fellAt = null;
+  if (action !== 'fallen-back' && action !== 'fallen-stay') sc.fellAt = null;
   if (holdAct(ctx, cs, sc, repaint, action, btn, liveRoster(cs, rosterOf(cs)).hold)) return;
   if (ruleAct(ctx, cs, sc, repaint, action, rosterOf(cs))) return;
   if (leaveOwnAct(ctx, cs, sc, repaint, action)) return;
   if (leaveOrDisband(ctx, cs, sc, repaint, action)) return;
   if (action === 'fallen-back') backAct(ctx, sc, repaint, btn);
+  if (action === 'fallen-stay') drawnHud().stayAct(ctx, sc, repaint, fallenOf(ctx.account, cs).find((f) => String(f.slot) === btn.getAttribute('data-slot')));
   if (action === 'kick') removeSeat(ctx, cs, sc, repaint, btn);
 };

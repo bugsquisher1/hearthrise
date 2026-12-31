@@ -56,6 +56,7 @@
 import { HUNT_ROLES } from './hunt-roles.js';
 import { STATUSES } from './statuses.js';
 import { ABILITIES } from './abilities.js';
+import { SPIRIT_BLADES } from './spirit-blades.js';
 import { loc } from './lang.js';
 import { ATTACK_SWITCH, attacksOn } from './foe-attacks.js';
 
@@ -125,6 +126,12 @@ export const METRICS = Object.freeze([
      the rule names, an attack goes to that enemy (conditions.js foeWhere). A role, never a name: a hero who leaves or dies takes no rule along. No tank and no
      off-tank among them, since theirs is held. */
   Object.freeze({ id: 'enemy_attacking', say: 'an enemy is attacking', tip: 'An enemy is attacking', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, subject: ATTACKED }),
+  /* THE MOMENTS THE ULTIMATE ABILITIES WAIT FOR (Tyler, 2026-12-28): a Brute, a Warder or a boss in reach, which an attack goes to (conditions.js foeWhere); a curse
+     or an Affliction of the party's on the target; one of the stronger roles has fallen in this fight; how many are attacking from more than a tile away */
+  Object.freeze({ id: 'enemy_strong', say: 'a Brute, a Warder or a boss is in range', tip: 'A Brute, a Warder or a boss is in range', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true }),
+  Object.freeze({ id: 'target_cursed', say: 'your target is cursed by the party', tip: 'Target is cursed by the party', value: 'bool', ops: Object.freeze(['eq']) }),
+  Object.freeze({ id: 'strong_fallen', say: 'a strong enemy is dead', tip: 'A strong enemy is dead', value: 'bool', ops: Object.freeze(['eq']) }),
+  Object.freeze({ id: 'enemies_shooting', say: 'the pack has', unit: noun('monster attacking from range', 'monsters attacking from range'), value: 'count', ops: NUM, range: Object.freeze([0, 25]) }),
   Object.freeze({ id: 'in_fight', say: 'the fight is on', value: 'bool', ops: Object.freeze(['eq']) }),
   /* the slot's own attack, its element and its weapon type, against its aim (else my target): it takes more from it, or less */
   Object.freeze({ id: 'target_weak', say: 'your target is weak to it', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true }),
@@ -166,6 +173,12 @@ export const METRICS = Object.freeze([
   /* the stacks of one stacking status on the hero's own target: "your target has at least 3 Bleed stacks" */
   Object.freeze({ id: 'target_stacks', say: 'your target has', tip: 'Target {who}', subjectAfter: true, value: 'count', ops: NUM,
     range: Object.freeze([0, STACK_MAX]), subject: STACKS }),
+  /* SPIRIT BLADES (Tyler 2026-12-27: "make blade management a combat rule"): how many circle the hero now, and how many are out. A hero that holds
+     none fails both. Only while the weapon is live */
+  ...(SPIRIT_BLADES.live ? [
+    Object.freeze({ id: 'blades_home', say: 'you have', tip: 'Blades home', unit: noun('blade home', 'blades home'), value: 'count', ops: NUM, range: Object.freeze([0, SPIRIT_BLADES.count]) }),
+    Object.freeze({ id: 'blades_away', say: 'you have', tip: 'Blades away', unit: noun('blade away', 'blades away'), value: 'count', ops: NUM, range: Object.freeze([0, SPIRIT_BLADES.count]) }),
+  ] : []),
   /* the last ability this hero cast in this hunt ON THE SLOT'S OWN LANE (a supply slot or a stop rule: on any lane), so a Mark between two
      strikes never breaks a rotation (abilities.js fire writes it; persisted with the world): "your last move is Rend" */
   Object.freeze({ id: 'last_move', say: 'your last move', tip: 'Last move', value: 'move', ops: Object.freeze(['eq', 'ne']) }),

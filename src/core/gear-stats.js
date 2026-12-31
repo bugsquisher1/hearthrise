@@ -45,7 +45,7 @@ export function profileKeyOf(row) {
     if (t === 'axe') return row.discipline === 'scythe' ? 'scythe' : 'hatchets';
     if (t === 'fists') return 'fists';
     if (t === 'ranged') return row.discipline === 'crossbow' || row.discipline === 'javelin' ? row.discipline : 'bow';
-    if (t === 'magic') return row.discipline === 'restoration' ? 'staff' : row.discipline === 'grimoire' ? 'grimoire' : 'wand';
+    if (t === 'magic') return row.discipline === 'restoration' ? 'staff' : row.discipline === 'grimoire' ? 'grimoire' : row.discipline === 'spirit_blades' ? 'spirit_blades' : 'wand';
     return null;
   }
   if (s === 'shield') return row.offhand === 'spellbook' ? 'spellbook' : 'shield';
@@ -128,7 +128,7 @@ export function gearStats(base) {
   return Number.isInteger(base.levelsUp) && base.levelsUp > 0 ? finer(base, p, out) : out;
 }
 
-/* A FINE PIECE (src/data/gear-profiles.js FINE) is better and never a trade: what its item Levels raise it keeps, a penalty stays its base's,
+/* A FINE OR MASTERWORK PIECE (src/data/gear-profiles.js FINE, MASTERWORK) is better and never a trade: what its item Levels raise it keeps, a penalty stays its base's,
    and where the rounding moves nothing its profile's largest stat gains one point (as a cut never moves under one) */
 function finer(base, p, up) {
   const under = gearStats({ ...base, iL: Math.max(0, base.iL - base.levelsUp), levelsUp: 0 });

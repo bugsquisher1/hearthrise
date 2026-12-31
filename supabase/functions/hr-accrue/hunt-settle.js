@@ -168,12 +168,11 @@ export function huntLive(inst, members, user, slot) {
       ...(members.some((m) => m.roundBonus) ? { round_bonus: Object.fromEntries(members.filter((m) => m.roundBonus).map((m) => [m.key, m.roundBonus])) } : {}) },
     seeds: liveSeeds(inst, from),
     members: members.map((m) => {
-      const self = String(m.user) === String(user) && Number(m.slot) === Number(slot);
-      /* THE VIEWER'S OWN member: its full engine input. EVERY OTHER member: only its frozen numbers
+      const own = String(m.user) === String(user), self = own && Number(m.slot) === Number(slot);
+      /* THE PLAYER'S OWN HEROES: their full engine input, so the browser foresees the Levels and skills each gains between two saves (a new
+         party was corrected at nearly every save of its first hunt: Levels 1 to 5 in two minutes). ANOTHER PLAYER'S: only its frozen numbers
          (src/core/member.js frozenOf; Tyler 2026-10-20: no skills, gear, perks, premium or bestiary). */
-      if (!self) {
-        return { key: m.key, seat: m.seat, unitId: m.unitId, self: false, frozen: row(m) };
-      }
+      if (!own) return { key: m.key, seat: m.seat, unitId: m.unitId, self, frozen: row(m) };
       return { key: m.key, seat: m.seat, unitId: m.unitId, self, huntSession: m.huntSession,
         skills: m.skills, levelXp: m.levelXp, xpFrac: m.xpFrac, hp: m.hp, gold: m.gold,
         equipment: m.equipment, buffs: m.buffs, perks: m.perks, hero: m.hero };
@@ -367,6 +366,15 @@ export function workerFull(b) {
   if (workerRoom(b) >= HUNT_RUN_MIN_MS) return false;
   if (b.worker.fullAt === null) b.worker.fullAt = b.worker.now();
   return true;
+}
+/** A verb whose engine run is not a hunt's (arena.js): has this worker room to begin one? Asked as the call comes in. */
+export function workerReady(worker = liveWorker) { handedWork(worker); return !workerFull({ worker }); }
+/** That run, on the worker's meter: `run(cut)` plays until `cut()` says its time is up (`mostMs`, or the room the worker has left) and answers null then;
+    null and no run where calls that came in with this one have used the room since. */
+export function meteredRun(run, mostMs, worker = liveWorker, tick = perfNow) {
+  if (workerFull({ worker })) return null;
+  const t0 = tick(), until = t0 + Math.max(HUNT_RUN_MIN_MS, Math.min(mostMs, workerRoom({ worker })));
+  return timedEngine(tick, t0, worker, () => run(() => tick() >= until)).out;
 }
 /* a new call, handed over long after the worker was full (above) */
 function handedWork(w) {
@@ -563,7 +571,7 @@ export function huntSessionFromRead(h, instanceId) {
 const refusal = (status, error, extra) => ({ status, body: { ok: false, error, ...(extra || {}) } });
 
 /** The hero a member input plays as (hunt-spawn.js heroSetup), the settle's and the talent build test's (./talent-test.js): null with no role. */
-export const heroOf = (m) => heroSetup({ weaponType: m._weaponType, options: m._options, bar: m._bar, leaveTogether: m._leaveTogether, fallTogether: m._fallTogether,
+export const heroOf = (m) => heroSetup({ weaponType: m._weaponType, options: m._options, bar: m._bar, leaveTogether: m._leaveTogether, fallTogether: m._fallTogether, back: m._back,
   wornTraits: m._wornTraits, wornSignature: m._wornSignature, wornImbues: m._wornImbues, readAtMs: m._readAtMs,
   roads: m._roads, level: charLevelFromXp(m.levelXp), lead: m._leads, hold: m._hold });
 
@@ -1153,6 +1161,8 @@ export function memberInput(m, inst, perks) {
     _leaveTogether: m.leave_together === true,
     /* ...and its answer for a death or a full bag (1913-party-fall-together.sql); a server without the key sends nobody home for one */
     _fallTogether: m.fall_together === true,
+    /* ...and whether it stands up in the hunt it fell from (hero-back.sql): the hunt's own Risk plays again */
+    _back: m.back === true,
     /* A LIVE EVENT (2027-03-22-live-events.sql hr_live_xp_windows, through hr_hunt_instance_read `live_xp`): this member's own Level XP
        windows [[fromMs, toMs, pm], ...] over the span, already switched per account, summed and capped by the server; none, null. */
     liveXp: Array.isArray(m.live_xp) && m.live_xp.length ? m.live_xp : null,

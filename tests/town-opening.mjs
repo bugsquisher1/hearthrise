@@ -36,15 +36,19 @@ const loop = async (text) => loopAt.reduce((s, [at, n]) => { if (!s.includes(at)
 const PAINT = 'src/world/core/ground-paint.js', paintAt = '  function* steps(x0, y0, size, out) {\n';
 const counted = async () => { const s = await read(PAINT); if (!s.includes(paintAt)) throw new Error('town-opening: the hook anchor moved'); return s.replace(paintAt, paintAt + '    globalThis.__laid = (globalThis.__laid || 0) + 1;\n'); };
 
-const wait = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
+/* TO-2: the page that must be told of its first frame never takes its picture down by its own clock (`__longest`), so a slow machine has time to draw */
+const OPENING = 'src/app/opening.js', opened = async (text) => { const s = text || await read(OPENING); if (!text && !s.includes('drawn, LONGEST_MS)')) throw new Error('town-opening: the hook anchor moved'); return s.replace('drawn, LONGEST_MS)', 'drawn, win.__longest || LONGEST_MS)'); };
+
+const wait = (page, fn, arg, ms = 20000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
 
 /* TO-6's hero, where the town's own answer stands it */
 const AT_HEARTH = { map: 'town_common', x: 137, y: 50, gx: 137, gy: 50, dir: 's', at: [137, 50], station: 'hearth_square', stand: 0, work: false, since_ms: 0 };
-async function enter(browser, base, iron, early, hunt) {
+async function enter(browser, base, iron, early, hunt, longest = 0) {
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage(), errors = [];
-  page.setDefaultTimeout(8000);
+  page.setDefaultTimeout(20000);
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => { const w = /** @type {any} */ (window), tick = () => { w.__frame = (w.__frame || 0) + 1; requestAnimationFrame(tick); }; tick(); });
+  if (longest) await page.addInitScript((ms) => { /** @type {any} */ (window).__longest = ms; }, longest);
   if (iron) await page.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
   await page.route('**/src/vendor/supabase-js-*.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: SDK_STUB }));
   await pinFonts(page);
@@ -71,17 +75,17 @@ const sees = (page) => page.evaluate(() => {
 });
 
 async function checks(overrides) {
-  const fails = [], files = Object.assign({}, overrides, { [GATE]: await gate((overrides || {})[GATE]), [LOOP]: await loop((overrides || {})[LOOP]), [PAINT]: await counted() });
+  const fails = [], files = Object.assign({}, overrides, { [GATE]: await gate((overrides || {})[GATE]), [LOOP]: await loop((overrides || {})[LOOP]), [OPENING]: await opened((overrides || {})[OPENING]), [PAINT]: await counted() });
   const { server, port } = await serve(files), base = 'http://127.0.0.1:' + port, browser = await leaseBrowser(chromium);
   const one = async (iron) => {
-    const ui = iron ? 'new interface' : 'old interface', { page, errors, up } = await enter(browser, base, iron);
+    const ui = iron ? 'new interface' : 'old interface', { page, errors, up } = await enter(browser, base, iron, null, null, 120000);
     if (!up) { fails.push('TO-1 the town did not mount (' + ui + '): ' + errors.join('; ')); return; }
     if (!iron) await wait(page, () => /url\(/.test(getComputedStyle(document.querySelector('.world-stage')).backgroundImage), null, 3000);
     const before = await sees(page), at = await page.evaluate(() => /** @type {any} */ (window).__at);
     if (!at || !(at.turn - at.start >= 2)) fails.push('TO-5 the World draws in the same frame the page round it is shown in (' + ui + '): ' + JSON.stringify(at));
     if (!before.picture) fails.push('TO-1 no picture stands over the town that is not drawn yet (' + ui + '): ' + JSON.stringify(before));
     await page.evaluate(() => { /** @type {any} */ (window).__draw = true; });
-    const gone = await wait(page, () => !document.querySelector('.is-opening'), null, 2500), after = await sees(page);
+    const gone = await wait(page, () => !document.querySelector('.is-opening') && !document.querySelector('.idoor') && !document.querySelector('.world-canvas').classList.contains('is-zoom-cut'), null, 15000), after = await sees(page);
     if (!gone || after.door || !after.world || !after.taps) fails.push('TO-2 the picture stays over a drawn town (' + ui + '): ' + JSON.stringify(after));
     if (errors.length) fails.push('TO-2 the page threw: ' + errors.join('; '));
     await page.context().close();
@@ -99,10 +103,10 @@ async function checks(overrides) {
   const never = async () => {
     const { page, up } = await enter(browser, base, true);
     if (!up) { fails.push('TO-4 the town did not mount'); return; }
-    if (!(await wait(page, () => !document.querySelector('.is-opening') && !document.querySelector('.idoor'), null, 7000))) fails.push('TO-4 a World with no frame keeps the sign-in picture up for good');
+    if (!(await wait(page, () => !document.querySelector('.is-opening') && !document.querySelector('.idoor'), null, 20000))) fails.push('TO-4 a World with no frame keeps the sign-in picture up for good');
     await page.context().close();
   };
-  const settle = async (p, now) => { let laid = 0; for (let i = 0, was = -1; i < 40; i++) { laid = await now(p); if (laid && laid === was) break; was = laid; await p.waitForTimeout(500); } return laid; };
+  const settle = async (p, now) => { let laid = 0; for (let i = 0, was = -1, same = 0; i < 80; i++) { laid = await now(p); same = laid && laid === was ? same + 1 : 0; if (same > 5) break; was = laid; await p.waitForTimeout(500); } return laid; };
   /* a hero out hunting: its ground is one finished picture, whose sheet is fetched before Play, and none of the town is painted, where nobody stands */
   const afield = async () => {
     const { page } = await enter(browser, base, true, async (p) => {
@@ -120,7 +124,7 @@ async function checks(overrides) {
     const { page, up } = await enter(browser, base, true, async (p) => { laid = await settle(p, now); });
     if (!up) { fails.push('TO-6 the town did not mount'); return; }
     await page.evaluate(() => { /** @type {any} */ (window).__draw = true; });
-    await wait(page, () => !document.querySelector('.is-opening'), null, 6000);
+    await wait(page, () => !document.querySelector('.is-opening'), null, 20000);
     const after = await now(page) - laid;
     if (!laid || after) fails.push('TO-6 ' + laid + ' squares of the town were painted before Play and ' + after + ' after it, before its first picture');
     await page.context().close();

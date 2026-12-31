@@ -34,8 +34,6 @@ async function main() {
     const p = await world.play({ account: 'marlow', viewport: { width: 1366, height: 768 } });
     await p.createHero('Marlow');
     const pid = (await sql(`select id from auth.users where email like 'marlow@%'`)).id;
-    await p.enterHunt('mill_cellar');
-    await world.skip(2);
     /* one sale in the journal, as a sale writes it: played far enough to own an iron sword would take hours */
     const item = (await sql(`select min(item_id) i from public.hr_item_slots where equip_slot = 'weapon'`)).i;
     await db.query(`insert into public.player_ledger (user_id, slot, kind, intent, qty, gold, gold_in, xp_in, qty_in, gems_in, meta) values ($1, 0, 'shop', 'vendor_sell_many:1:probe', 0, 40, 0, 0, 0, 0, $2::jsonb)`, [pid, JSON.stringify({ lines: { [item]: [1, 40] } })]);
@@ -52,14 +50,18 @@ async function main() {
     page.setDefaultTimeout(15000);
     const tab = (id) => page.click(WIN + ' [data-hs-act="tab"][data-tab="' + id + '"]');
 
+    /* the four walk the Mill Cellar in about two minutes of the clock, and a slow machine took longer to make the accounts below: they go in now */
+    await p.enterHunt('mill_cellar');
+    await world.skip(0.2);
     await openGm(world, gm, 'players');
-    const listed = await has(page, WIN + ' .gm-pick', /Marlow/);
+    const row1 = WIN + ' .gm-pick:has-text("4 heroes")', listed = await has(page, WIN + ' .gm-pick', /Mill Cellar.*4 heroes/);   // the four, under the name of the hero seen last
+    const rowSaid = await words(page, WIN + ' .gm-pick');   // before the pick, for a red line that says why
     await shot(page, 'players');
-    await page.click(WIN + ' .gm-pick:has-text("Marlow")');
+    await page.click(row1);
     const one = await has(page, WIN + ' .gp-one', /Mill Cellar/);
     await shot(page, 'one-player');
     const all = await words(page, WIN);
-    step('GP-1 the list, one player\'s hunt and account, no email', listed && one && !/@/.test(all), { listed, one, mail: /@/.test(all) });
+    step('GP-1 the list, one player\'s hunt and account, no email', listed && one && !/@/.test(all), { listed, one, mail: /@/.test(all), row: rowSaid });
 
     const before = { gold: await gold(), held: await held() };
     await page.click(WIN + ' .gp-one >> text=Item History');
@@ -102,6 +104,7 @@ async function main() {
     await newCode(world, gm);
     const begun = await has(page, WIN + ' .gf-now', /Hidden in Town/);
     /* the player finds it as players do: a hero in the square, right-clicked, then Inspect */
+    await f.shutFirstScreen();
     const inspect = await (async () => {
       await f.page.click('[data-hs-notice] [data-hs-act], .hs-notice button', { timeout: 2000 }).catch(() => {});
       for (let y = 300; y <= 560; y += 26) for (let x = 440; x <= 1000; x += 26) {

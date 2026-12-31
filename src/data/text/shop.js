@@ -77,7 +77,7 @@ export const SHOP_TEXT = Object.freeze({
   /* {cost}: free is said as the row says it (QA pass 10 F4: "Next costs 0 gp" under "Bless for free") */
   bless_cost: 'Cost: {price}.',
   /* WHAT A BLESSING IS, ABOVE THE ROWS (Tyler 2026-12-18: "why not explain what a blessing is instead of just having a toggle") */
-  bless_why: 'Consumed by one death on a Bold hunt.',
+  bless_why: 'Consumed by one death.',
   bless_cost_one: 'Cost: {price}.',
   bless_cost_free: 'Cost: Free.',
   bless_cost_next_free: 'Next Blessing: Free.',
@@ -321,7 +321,7 @@ export const SHOP_TEXT = Object.freeze({
   offer_listing: 'For {name}, {rest}',
   offer_history_declined: 'Offer declined: {what}. Returned to Storage',
   /* the weapon a look swings (src/data/outfits.js `swing`) */
-  swing_axe: 'Axe',
+  swing_axe: 'Hatchet',
   swing_bow: 'Bow',
   swing_mace: 'Hammer',
   swing_staff: 'Staff',

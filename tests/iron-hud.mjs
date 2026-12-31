@@ -57,6 +57,9 @@
 //   IH-36 the Ammo window offers every better shot the hero can use, wherever it stands: carried, in Storage, the Shop's by the shot, and the best nobody
 //         has; the one pressed takes the place of the bar's own pick, and a slot with a condition stays (Tyler 2026-12-24)
 //   IH-34 an ability's rows say all it does: its number against the basic attack, and what a weapon's own ability adds to it (2026-12-23)
+//   IH-37 a supply reads as all the hero can use, Storage counted, and what of it is in Storage (Aaron, 2026-12-28, took it out by hand before every hunt; Tyler, 2026-12-30:
+//         an empty bag over a full Storage was outlined in red): low and out only when the bag, Storage and the Shop's rule are; that hunts use it by themselves, never
+//         of one no slot names; in a hunt only a supply it set out with counts Storage's (1176)
 //   IH-7  the HUD's own words exist in all three languages, with the same {tokens}
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron HUD - the Hunting HUD behind its switch draws by its rules
@@ -90,6 +93,7 @@ import { TOWER_RULES } from '../src/data/tower.js';
 import { taskKills } from '../src/shell/hud-predict.js';
 import { tipHtml } from '../src/shell/windows/item-tip.js';
 import { t } from '../src/render/player-text.js';
+import { bankOf, carriedOf, usableOf } from '../src/session/item-sections.js';
 import { DOCK_ICONS, dockPlan } from '../src/shell/iron-dock.js';
 import { renderAnalyzer } from '../src/shell/widgets/analyzer.js';
 import { shortTime, lengthWords, timeLeft } from '../src/render/format.js';
@@ -106,13 +110,13 @@ import { keepsRow } from '../src/shell/widgets/party-leave.js';
 import { coachBeside, coachColumn, fullFeed } from '../src/shell/hud-room.js';
 import { tipTop } from '../src/shell/iron-tip.js';
 import { barGroups, groupCells, groupOffers, mayMove } from '../src/shell/bar-groups.js';
-import { effectRows, landsWords, rowsHtml, slotState, loadoutName } from '../src/shell/widgets/iron-slots.js';
+import { effectRows, landsWords, rowsHtml, slotState, loadoutName, filledNow } from '../src/shell/widgets/iron-slots.js';
 import { ABILITIES, DISCIPLINE_IDS } from '../src/data/abilities.js';
 import { castOf } from '../src/shell/cast-facts.js';
 import { unmetOf } from '../src/shell/widgets/iron-waits.js';
 import { noShot } from '../src/shell/ammo-plan.js';
 import { wornRoleKey, roleForWeapon, shotArmOf } from '../src/data/hunt-roles.js';
-import { supplyPlan, offersOf, splitOf, lastSlotOf } from '../src/shell/widgets/iron-supplies.js';
+import { supplyPlan, offersOf, splitOf, lastSlotOf, whereOf, usedInHunts } from '../src/shell/widgets/iron-supplies.js';
 import { settingsOf } from '../src/session/hunt-sections.js';
 import { settingsInHunt } from '../src/shell/bar-draft.js';
 import { costLine } from '../src/shell/cast-facts.js';
@@ -188,7 +192,7 @@ function underIron(run) {
 }
 
 const SETTING33 = ROWS33['panel.effects'];
-const REAL = { layUnder, ammoOffers, firingFor, pickShot, effectRows, landsWords, effectCells, tellEffect, effectTipHtml, noteEffects, flipEffects, effectsHtml, barHtml: () => ironBarHtml({ doc: null }, { prepDoor: '' }), emptySocketTip, noShot, settingsInHunt, costLine, lowItems, bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const REAL = { filledNow, usableOf, whereOf, usedInHunts, layUnder, ammoOffers, firingFor, pickShot, effectRows, landsWords, effectCells, tellEffect, effectTipHtml, noteEffects, flipEffects, effectsHtml, barHtml: () => ironBarHtml({ doc: null }, { prepDoor: '' }), emptySocketTip, noShot, settingsInHunt, costLine, lowItems, bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -253,6 +257,9 @@ export function check(M) {
   ok('IH-6', drawn.length > 10, 'the sheet draws only ' + drawn.length + ' of the HUD\'s pictures');
   const have = new Set(readdirSync(join(ROOT, ART)));
   for (const f of new Set(drawn)) ok('IH-6', have.has(f), f + ' is drawn and not in ' + ART);
+  /* (iron.css gives every slot's ::before a socket plate; an Ultimate's gold frame takes that place, so it takes the plate off: 2026-12-28 it covered the picture) */
+  const gold = /\.hb-slot\.is-ult::before\s*\{([^}]*)\}/.exec(M.sheet);
+  ok('IH-6', !!gold && /border-image:\s*none/.test(gold[1]) && /act-gold\.png/.test(gold[1]), 'an Ultimate\'s gold frame keeps the socket plate, which covers its picture');
   ok('IH-6', M.publish.includes(ART + '*.png'), ART + '*.png is not published');
   /* IH-8 */
   const tabs = [...M.analyzer().matchAll(/class="ha-sec" data-sec="(\w+)" data-tab="(\w*)"/g)].map((m) => m[1] + ':' + m[2]);
@@ -327,6 +334,10 @@ export function check(M) {
   ok('IH-15', food(10, stop).low && !food(10, stop).backed, 'ten left with nothing behind it reads as backed');
   ok('IH-15', (food(0).next || {}).id === 'salted_shrimp' && food(0).next.price === 3 && !food(0).low, 'an empty bag does not turn to the shop\'s food');
   ok('IH-15', food(0, stop).next === null, 'with nothing left and no shop the food is still ' + JSON.stringify(food(0, stop).next));
+  /* report #76: a slot naming the Shop's drink spends the hero's own first, so it shows that one and its count (the Shop behind it) */
+  const own76 = (n, slots = [use('salted_shrimp', 45)]) => M.supplyPlan('food', [0], { ...SET, slots }, { count: (_, id) => (id === 'cooked_shrimp' ? n : 0) });
+  ok('IH-15', own76(40).next.id === 'cooked_shrimp' && own76(40).next.n === 40 && own76(40).next.price === null && own76(10).backed, 'a Shop slot with 40 of the hero\'s own reads ' + JSON.stringify(own76(40).next));
+  ok('IH-15', (own76(0).next || {}).price === 3 && own76(40, [use('salted_shrimp', 45), use('cooked_shrimp', 60)]).next?.price === 3, 'a Shop slot with none of its own left, or with a slot of its own for them, is not the Shop\'s');
   const offSet = { ...SET, slots: BAR.map((x, i) => (i === 1 ? { ...x, enabled: false } : x)) };
   ok('IH-15', (food(40, offSet).next || {}).id === 'salted_shrimp', 'a rule switched off is still the one in use');
   /* the server's name for a loadout nobody has named is the window's word, a player's own name stands */
@@ -402,6 +413,9 @@ export function check(M) {
   ok('IH-20', ids20(M.withPress(wire, 'down', 0, [0, 2])) === 'salted_shrimp,power_strike,cooked_shrimp,-,-' && ids20(wire).startsWith('cooked_shrimp'), 'Use Later answers ' + ids20(M.withPress(wire, 'down', 0, [0, 2])) + ', or it changed the bar it was given');
   ok('IH-20', M.withPress(wire, 'more', 0, [0, 2])[0].conditions[0].value === 65 && wire[0].conditions[0].value === 60 && M.withPress(wire, 'toggle', 2, [0, 2])[2].enabled === false && M.withPress(wire, 'remove', 2, [0, 2])[2] === null, 'a press does not do what it says to the copy alone');
   ok('IH-20', ids20(M.withSupply(wire, 'salted_shark', [0, 2])) === 'cooked_shrimp,power_strike,salted_shrimp,salted_shark,-' && M.withSupply(wire.map((w) => w || cast('stagger')), 'salted_shark', [0, 2]) === null, 'a shop food is not put after the last rule, or a full bar takes it');
+  /* (the gold button that kills fill says how many, only in a hunt) */
+  const fills = (cds, hunt = HUNT21, id = 'harvest_supper') => String(M.filledNow({ read: (x) => (x === 'hunt' ? hunt : null), live: { peek: () => ({ st: { world: { units: [{ id: 1, cds }] }, where: { ground: {} } } }) } }, cast(id)));
+  ok('IH-20', fills({}) === '0,5' && fills({ '~full': 3 }) === '3,5' && fills({}, null) === 'null' && fills({}, HUNT21, 'power_strike') === 'null', 'the kills on the gold button read ' + [fills({}), fills({ '~full': 3 }), fills({}, null), fills({}, HUNT21, 'power_strike')].join(' | '));
   /* IH-21 */
   let hear = null;
   const cs21 = { timeline: { subscribe: (fn) => { hear = fn; return () => {}; } }, read: (s) => (s === 'hunt' ? HUNT21 : null) }, at21 = M.targetOf(cs21), blow = (o) => hear({ type: 'dmg', u: 1, t: 7, amount: 5, ability: 'basic', ...o });
@@ -454,6 +468,20 @@ export function check(M) {
   const free32 = says32(in32('mill_pond'), 5), paid32 = says32(in32('mill_cellar'), 5), over32 = says32(in32('mill_pond', true), 5);
   ok('IH-32', free32 === '0,false,Cost: 1 Salted Shrimp (0 g),0', 'in his room the food reads ' + free32);
   ok('IH-32', paid32.startsWith(',true,Cost: 1 Salted Shrimp') && !paid32.includes('(0 g)') && paid32.endsWith(',2') && over32 === paid32, 'elsewhere it reads ' + paid32 + ', after his hunt ' + over32);
+  /* IH-37 */
+  const cs37 = ({ bag = 0, stored = 2299, count = 301, left = null, other = false, slot = use('cooked_shrimp', 60) }) => ({ read: (k) => (k === 'hunt_settings' ? { ...saved, slots: [{ ...slot, count }] } : k === 'inventory' ? (bag ? { cooked_shrimp: bag } : {})
+    : k === 'bank' ? { cooked_shrimp: stored } : k === 'hunt' && left !== null ? { ...HUNT21, session: { ...HUNT21.session, bag: [{ item: other ? 'turnip_juice' : 'cooked_shrimp', left }] } } : null) });
+  const says37 = (o, n, named = true) => { const cs = cs37(o), w = M.whereOf(cs, { id: 'cooked_shrimp', n }, named ? M.settingsInHunt(cs).slots[0] : null); return [w.n, w.stored, w.auto].join(); };
+  const all37 = (o) => { const r = (M.usableOf(cs37(o)) || []).find((x) => x.id === 'cooked_shrimp'); return r ? r.qty : 0; };
+  ok('IH-37', all37({}) === 2299 && all37({ bag: 40 }) === 2339 && all37({ stored: 1998, left: 301 }) === 2299, 'all a hero can use reads ' + [all37({}), all37({ bag: 40 }), all37({ stored: 1998, left: 301 })]);
+  ok('IH-37', all37({ stored: 1998, left: 0 }) === 1998 && all37({ stored: 1998, left: 5, other: true }) === 0, 'a supply used up in a hunt, or one it never set out with, reads ' + [all37({ stored: 1998, left: 0 }), all37({ stored: 1998, left: 5, other: true })]);
+  ok('IH-37', says37({}, 2299) === '2299,2299,true' && says37({ stored: 1998, left: 301 }, 2299) === '2299,1998,true', 'the food reads ' + says37({}, 2299) + ', in a hunt ' + says37({ stored: 1998, left: 301 }, 2299));
+  ok('IH-37', says37({ stored: 0, bag: 5, count: 5 }, 5) === '5,0,false' && says37({}, 0, false) === '2299,2299,false', 'an empty Storage, or a food on no slot, is used by itself');
+  /* the red outline: with nothing in the bag and no Shop rule behind it, Storage's 2,299 are no alarm, and an empty Storage is */
+  const low37 = (o) => { const cs = cs37(o), set = { ...M.settingsInHunt(cs), supplySource: 'bag', onEmpty: 'stop' }, all = M.usableOf(cs) || []; const p = M.supplyPlan('food', [0], set, { count: (_, id) => (all.find((x) => x.id === id) || { qty: 0 }).qty }); return p.next ? p.low : 'out'; };
+  ok('IH-37', low37({}) === false && low37({ stored: 1998, left: 3 }) === false && low37({ stored: 0, bag: 3 }) === true && low37({ stored: 0 }) === 'out', 'the warning reads ' + [low37({}), low37({ stored: 1998, left: 3 }), low37({ stored: 0, bag: 3 }), low37({ stored: 0 })]);
+  ok('IH-37', M.usedInHunts([cs37({ slot: use('salted_shrimp', 60) }), cs37({})], 'cooked_shrimp') && !M.usedInHunts([cs37({})], 'turnip_juice') && !M.usedInHunts([cs37({ slot: { ...use('cooked_shrimp', 60), enabled: false } })], 'cooked_shrimp'),
+    'Storage\'s tip names a food no hero uses, or not one a hero does');
   /* IH-33 */
   const hero33 = (id, o = {}) => ({ id, side: 'hero', kind: 'hero', alive: true, statuses: [], cds: {}, shield: 0, reacts: [], ...o });
   const QC = { id: 'quarry_chain', sig: true, on: 'hit_taken', do: 'boon', to: 'self', status: 'guarded', ms: 4000, clockMs: 6000 };
@@ -478,9 +506,20 @@ export function check(M) {
   const bare33 = Object.keys(STATUSES).filter((id) => !existsSync(new URL('../' + laid33(id).good.concat(laid33(id).bad)[0].icon, import.meta.url)));
   ok('IH-33', !bare33.length, 'no picture for ' + bare33.join());
   /* (the bar shows what stands on a hero: a status an ability lays on its enemy, a pull, a lift or a Trait's mark leaves on one, or a creature's own attack lays on itself is not told there) */
-  const onFoe33 = new Set(['pulled', 'hauled', 'steady', 'kept', ...Object.values(FOE_ATTACK_SPELLS).filter((a) => a.shape === 'self' && a.lays).map((a) => a.lays), ...Object.values(ABILITIES).filter((a) => a.status && a.target !== 'self' && a.target !== 'ally').map((a) => a.status)]);
+  const onFoe33 = new Set(['pulled', 'hauled', 'steady', 'kept', ...Object.values(FOE_ATTACK_SPELLS).filter((a) => a.shape === 'self' && a.lays).map((a) => a.lays), ...Object.values(ABILITIES).filter((a) => a.status && a.target !== 'self' && a.target !== 'ally').map((a) => a.status),
+    ...(Object.values(ABILITIES).some((a) => a.fuses) ? ['panicked'] : []), ...Object.values(ABILITIES).filter((a) => a.patch && STATUSES[a.patch].lays).map((a) => STATUSES[a.patch].lays)]);
   const mute33 = Object.keys(STATUSES).filter((id) => !onFoe33.has(id) && !STATUSES[id].ground && !STATUSES[id].parry && !M.tellEffect({ kind: 'status', id, amt: null, pw: null }, null) && (harmful(STATUSES[id]) ? !['stun', 'silence'].some((w) => id.includes(w)) : true));
   ok('IH-33', !mute33.length, 'an effect says nothing of what it does: ' + mute33.join());
+  /* Tyler 2026-12-27, on Stepped Up: a shared shield, and its faster attacks left out. An effect of several parts tells each */
+  const told33 = (id, o = {}) => M.tellEffect({ kind: 'status', id, amt: null, pw: null, n: 1, ...o }, null), PARTS33 = ['quickPm', 'takenPm', 'unseen', 'dealtPm', 'healCutPm', 'slowPm', 'armorPm'];
+  const half33 = Object.keys(STATUSES).filter((id) => { const n = PARTS33.filter((k) => STATUSES[id][k]).length; return n > 1 && told33(id).split('. ').length !== n; });
+  ok('IH-33', !half33.length, 'an effect tells one of its parts alone: ' + half33.join());
+  ok('IH-33', told33('stepped_up') === 'Basic attacks are 100% faster. Takes 7% less damage.', 'Stepped Up says ' + told33('stepped_up'));
+  ok('IH-33', told33('hasks_price', { pw: 700 }) === 'Takes 7% more damage. Receives 25% less healing.', "Hask's Price says " + told33('hasks_price', { pw: 700 }));
+  ok('IH-33', told33('grudge', { n: 3 }).includes('90%'), 'three of Grudge say ' + told33('grudge', { n: 3 }));
+  const lone33 = (id) => M.effectCells({ list: [{ u: 1, kind: 'status', id, from: 0, to: 9000, ms: 9000, by: 1, src: null, pw: null, n: 1 }], signature: null }, { unit: 1, at: 100 }).good[0];
+  ok('IH-33', lone33('stepped_up').icon.endsWith('/fx_stepped_up.png'), 'Stepped Up is drawn as ' + lone33('stepped_up').icon);
+  ok('IH-33', lone33('dug_in').icon.endsWith('/dug_in.png') && tip33(lone33('dug_in')).includes('Source|Dug In'), 'Dug In met mid-hunt is drawn as ' + lone33('dug_in').icon + ' and says ' + tip33(lone33('dug_in')));
   const res33 = {}, cs33 = { record: { residue: res33 }, setResidue: (k, v) => { res33[k] = v; } }, flips33 = [0, 1].map(() => { M.flipEffects(cs33); return res33[SETTING33.bind.field]; });
   ok('IH-33', flips33.join() === 'false,true', 'the switch in Combat Rules sets the pick in Settings to ' + flips33.join());
   ok('IH-33', SETTING33.default === true && SETTING33.bind.field === 'statusFx', 'the effects are off for a hero whose player never chose');
@@ -490,11 +529,12 @@ export function check(M) {
   /* IH-34 */
   const rows34 = (id) => { const k = castOf({ type: 'ability', id }, {}); return (M.landsWords(k) + ' ' + M.effectRows(k)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); };
   const extra = Object.values(ABILITIES).filter((a) => a.few || a.vsStatus || a.opens || a.leechPm || a.selfStatus || a.patch || (a.fx && a.fx.cleanse));
+  ok('IH-34', Object.keys(ABILITIES).every((id) => !/(^|[^\d.,])0%/.test(rows34(id))), 'an ability lists a row of 0%: ' + Object.keys(ABILITIES).filter((id) => /(^|[^\d.,])0%/.test(rows34(id))));
   ok('IH-34', extra.length > 7 && extra.every((a) => M.effectRows(castOf({ type: 'ability', id: a.id }, {})) !== ''), 'an ability says nothing of what it adds: ' + extra.filter((a) => M.effectRows(castOf({ type: 'ability', id: a.id }, {})) === '').map((a) => a.id));
   const odd = Object.keys(ABILITIES).filter((id) => /undefined|NaN|null|ironhud\.|[{}]/.test(rows34(id)));
   ok('IH-34', !odd.length, 'broken words on ' + odd.map((id) => id + ': ' + rows34(id)));
-  const want34 = { cross_cut: /^\d+% of Basic Attack 3 or Fewer Enemies \+60% Damage$/, harrow: /Enemies with Bleed \+40% Damage$/, lunge: /Primary Target \+40% Damage$/, red_harvest: /Healing 40% of Damage Dealt$/,
-    stand_fast: /^8% of Max Health Damage Taken −\d+% for 6s$/, dig_in: /^24% of Max Health over 8s$/, clear_spring: /Removes Harmful Effects$/, firepot: /Burning Ground 6s Damage per Second \d+% of Basic Attack$/ };
+  const want34 = { burning_blades: /^Extra Damage \d+% of Basic Attack × 3 Duration 10s Applies Burning/, every_blade: /^Damage per Second \d+% of Basic Attack Duration 8s$/, harrow: /Enemies with Bleed \+40% Damage$/, red_harvest: /Healing 40% of Damage Dealt$/,
+    stand_fast: /^8% of Max Health Damage Taken −\d+% for 6s$/, dig_in: /^24% of Max Health over 8s$/, clear_spring: /Removes Harmful Effects$/, give_it_back: /^Per Hit Taken \d+% of Basic Attack Duration 8s$/, let_fly: /^Damage per Second \d+% of Basic Attack Duration 8s$/, short_fuse: /Area Damage \d+% of Basic Attack$/, firepot: /Burning Ground 6s Damage per Second \d+% of Basic Attack$/ };
   const off34 = Object.keys(want34).filter((id) => !want34[id].test(rows34(id)));
   ok('IH-34', !off34.length, 'the rows read ' + off34.map((id) => id + ': ' + rows34(id)));
   ok('IH-34', DISCIPLINE_IDS.every((d) => typeof en['arm_' + d] === 'string' || typeof enIron['arm_' + d] === 'string'), 'a lock has no word for a weapon type: ' + DISCIPLINE_IDS.filter((d) => !enIron['arm_' + d]));
@@ -533,6 +573,7 @@ const MUTANTS = [
   ['IH-4', 'the rows keep the launcher\'s order', { dockPlan: (p, t) => ({ ...dockPlan(p, t), sockets: p.filter((e) => e.row).map((e) => e.row).concat(t) }) }],
   ['IH-5', 'what is still to come reads 0m', { timeLeft: (ms) => (ms === 0 ? '0m' : timeLeft(ms)) }],
   ['IH-5', 'the unit stands apart from its number', { shortTime: (ms) => shortTime(ms).replace(/(\d)([hm])/g, '$1 $2') }],
+  ['IH-6', 'a plate over the Ultimate\'s picture', { sheet: SHEET.replace('border: 0; border-image: none; box-shadow: none; background: url(\'../../assets/ui/iron/hud/act-gold', 'background: url(\'../../assets/ui/iron/hud/act-gold') }],
   ['IH-6', 'a rule outside the switch', { sheet: SHEET + '\n.hs-widget { opacity: 0; }' }],
   ['IH-6', 'a picture that is not there', { sheet: SHEET + '\n:root[data-ui="iron"] .x { background: url("../../assets/ui/iron/hud/no-such.png"); }' }],
   ['IH-6', 'the art is not published', { publish: PUBLISH.filter((p) => !p.startsWith(ART)) }],
@@ -563,11 +604,17 @@ const MUTANTS = [
   ['IH-14', 'a switched-off slot reads ready', { slotState: (sl, ...a) => slotState({ ...sl, enabled: true }, ...a) }],
   ['IH-15', 'low is never backed', { supplyPlan: (...a) => ({ ...supplyPlan(...a), backed: false }) }],
   ['IH-15', 'a switched-off rule is used', { supplyPlan: (k, at, set, o) => supplyPlan(k, at, { ...set, slots: set.slots.map((x) => ({ ...x, enabled: true })) }, o) }],
+  ['IH-15', 'a Shop slot never shows the hero\'s own', { supplyPlan: (k, at, set, o) => supplyPlan(k, at, set, { ...o, count: (sl, id) => (sl.action.id === id ? o.count(sl, id) : 0) }) }],
   ['IH-15', 'the shop is not counted', { supplyPlan: (k, at, set, o) => supplyPlan(k, at, { ...set, store: [] }, o) }],
+  ['IH-37', 'Storage is left out', { usableOf: (cs) => carriedOf(cs) }],
+  ['IH-37', 'a hunt counts any food in Storage', { usableOf: (cs) => { const m = new Map((carriedOf(cs) || []).map((r) => [r.id, r.qty])); for (const r of bankOf(cs) || []) m.set(r.id, (m.get(r.id) || 0) + r.qty); return [...m].map(([id, qty]) => ({ id, qty })); } }],
+  ['IH-37', 'a food no slot names is said to be used', { whereOf: (...a) => ({ ...whereOf(...a), auto: true }) }],
+  ['IH-37', 'any food in Storage is said to be used', { usedInHunts: () => true }],
   ['IH-16', 'a tank falls back where everyone does', { useLines: (x, r) => useLines(x, r, 'melee') }],
   ['IH-16', 'the food line is the lowest rule', { useLines: (x, r, w) => ({ ...useLines(x, r, w), food: 45 }) }],
   ['IH-16', 'the line lies on the other ring', { linePixels: (at, l, p) => linePixels(at, !l, p) }],
   ['IH-16', 'the line is measured from the top', { linePixels: (at, l, p) => linePixels(1 - at, l, p) }],
+  ['IH-20', 'the gold button never says how many kills', { filledNow: () => null }],
   ['IH-17', 'the percent runs past its ends', { stepPct: (v, by) => v + by * 5 }],
   ['IH-18', 'an offer lost what it restores', { offersOf: (...a) => offersOf(...a).map((o) => ({ ...o, amount: null })) }],
   ['IH-18', 'the shop stands before the bag', { offersOf: (...a) => offersOf(...a).reverse() }],
@@ -606,11 +653,14 @@ const MUTANTS = [
   ['IH-33', 'a bad effect stands with the good', { effectCells: (f, o) => { const c = effectCells(f, o); return { good: c.good.concat(c.bad), bad: [] }; } }],
   ['IH-33', 'a shield shows what it began with', { effectCells: (f, o) => effectCells(f, { ...o, shield: null }) }],
   ['IH-33', 'an effect names no source', { effectTipHtml: (c, n, u) => effectTipHtml({ ...c, x: { ...c.x, src: null } }, n, u) }],
+  ['IH-33', 'an effect of two parts tells the last alone', { tellEffect: (...a) => tellEffect(...a).split('. ').pop() }],
+  ['IH-33', 'Stepped Up wears the shared shield', { effectCells: (f, o) => { const c = effectCells(f, o); for (const x of c.good) x.icon = x.icon.replace('fx_stepped_up', 'fx_shield'); return c; } }],
   ['IH-33', 'an effect says nothing of what it does', { tellEffect: () => '' }],
   ['IH-33', 'the switch stands on the bar again', { effectsHtml: () => effectsHtml() + '<button type="button" role="switch"></button>' }],
   ['IH-33', 'the switch is lost from Combat Rules', { barHtml: () => REAL.barHtml().replace('hi-fx-switch', '') }],
   ['IH-33', 'the switch only turns on', { flipEffects: (cs) => cs.setResidue('statusFx', true) }],
   ['IH-33', 'a blow in the swing is not told', { noteEffects: (b, w, u, _e, at) => noteEffects(b, w, u, [], at) }],
+  ['IH-34', 'a row of nothing is listed', { effectRows: (k) => effectRows(k) + '<i>Damage per Second</i> <b>0%</b>' }],
   ['IH-34', 'what an ability adds is left out', { effectRows: () => '' }],
   ['IH-34', 'only the number is said', { landsWords: (k) => String(k.row.hitPm) }],
   ['IH-25', 'a gap waits over Leave Party', { keepsRow: (_i, _c, h, own) => h && own > 1 }],
@@ -636,5 +686,5 @@ if (process.argv.includes('--selftest')) {
   process.exit(bad ? 1 : 0);
 }
 for (const r of reds) console.log('✗ ' + r);
-if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-36 hold');
+if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-37 hold');
 process.exit(reds.length ? 1 : 0);

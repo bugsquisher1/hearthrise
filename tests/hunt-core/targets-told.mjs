@@ -19,10 +19,10 @@ const load = async (root) => {
   M.danger = await imp('src/core/hunt/danger.js'); M.AD = await imp('src/data/abilities.js'); M.drag = await imp('src/core/hunt/drag.js');
   return M;
 };
-/* tank 1, mage 2 with the least health, healer 3; `more` heroes and one creature of `kind` on `target`, in a fight on the Danger scale */
+/* tank 1 beside the creature (one still running in at him keeps to him: monster-roles.js runsIn), mage 2 with the least health, healer 3; `more` heroes and one creature of `kind` on `target`, in a fight on the Danger scale */
 function fight(M, kind, target, o = {}) {
   const m = mon(M, 10, 0, 14, 3, { kind, target, ...(o.mon || {}) });
-  const units = [hero(M, 1, 12, 3, { role: 'tank', maxHp: 60, hp: 60 }), hero(M, 2, 17, 5, { role: 'mage', maxHp: 30, hp: 30 }), hero(M, 3, 11, 6, { role: 'healer', maxHp: 40, hp: 40 }), ...(o.more || []), m];
+  const units = [hero(M, 1, 13, 3, { role: 'tank', maxHp: 60, hp: 60 }), hero(M, 2, 17, 5, { role: 'mage', maxHp: 30, hp: 30 }), hero(M, 3, 11, 6, { role: 'healer', maxHp: 40, hp: 40 }), ...(o.more || []), m];
   const w = world(M, units, { phase: 'fight', leader: 1 });
   M.danger.openDanger(w, 'steady', 0); w.packs[0].aggro = true;
   const inst = instOf(M, w), sc = subStep(0);
@@ -67,8 +67,8 @@ const MUTANTS = [
   { name: 'a stalker is held the whole hold', case: 'stalker', edits: [['src/data/monster-roles.js', 'heldPm: 500', 'heldPm: 1000']] },
   { name: 'a held creature is Challenged again', case: 'stalker', edits: [[T, 'm.target !== k.id && (!(m.holdMs > 0) || lent(m)) && cheb(m, k)', 'm.target !== k.id && cheb(m, k)']] },
   { name: 'a second tank takes from the main tank', case: 'second', edits: [[T, '(holds || onNonTank(m))', 'true']] },
-  { name: 'a pinned creature is not held', case: 'pinning', edits: [[T, 'o.queued = false; o.holdMs = ms; }', 'o.queued = false; }']] },
-  { name: 'a pull turns the creature on the scythe', case: 'reap', edits: [['src/core/hunt/drag.js', 'setDown(inst, m, best.x, best.y); m.queued = false;', 'setDown(inst, m, best.x, best.y); m.queued = false; m.target = u.id;']] },
+  { name: 'a pinned creature is not held', case: 'pinning', edits: [[T, 'o.queued = false; o.holdMs = isPlaced(o) ? Math.min(ms, ARENA_FIGHT.challengeMs) : ms; }', 'o.queued = false; }']] },
+  { name: 'a pull turns the creature on the scythe', case: 'reap', edits: [['src/core/hunt/drag.js', 'setDown(inst, m, at.x, at.y); m.queued = false;', 'setDown(inst, m, at.x, at.y); m.queued = false; m.target = u.id;']] },
   { name: 'the default Challenge has no condition', case: 'health', edits: [['src/data/rule-subjects.js', "tank: Object.freeze([slot('challenge')", "tank: Object.freeze([slot('challenge', [])"]] },
 ];
 

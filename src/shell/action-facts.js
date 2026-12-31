@@ -19,11 +19,13 @@
 // Display only: every number is a catalogue row or the server's projection.
 // ════════════════════════════════════════════════════════════════════════
 import { ATTACK_KINDS } from '../data/condition-metrics.js';
-import { ABILITIES, RETIRED_MOVES, abilitySkill, areaSpec, landsBlow, moveName, pairedWith, shells, partyOnly, alonePmOf } from '../data/abilities.js';
+import { ABILITIES, RETIRED_MOVES, abilitySkill, areaSpec, isUltimate, landsBlow, moveName, pairedWith, shells, partyOnly, rivalsOf, learnedMove, TREE_SKILL_STEP, alonePmOf } from '../data/abilities.js';
+import { roadOf } from '../data/roads.js';
 import { heldMorePct, heldLessPct } from '../core/hunt/amount.js';
 import { aimsAtMonsters, runeSupplyOf } from '../core/hunt/conditions.js';
 import { CONSUMABLES, CONSUMABLE_RULES } from '../data/consumables.js';
 import { BURST_TILES, STATUSES, SWING_MAX, slowAt, slowScaleAt } from '../data/statuses.js';
+import { SWORD_ALONE } from '../data/spirit-blades.js';
 import { HUNT_ROLES, ROLE_KEYS, shootsItem } from '../data/hunt-roles.js';
 import { ITEMS } from '../data/items.js';
 import { MONSTER_ROLES } from '../data/monster-roles.js';
@@ -62,7 +64,7 @@ export function actionName(a) {
    its discipline (ROLE_KEYS). No two weapon types share a move (owner 2026-12-23). */
 export function weaponsFor(r) {
   const ds = r.disciplines;
-  return wordsOfKeys(Object.keys(ROLE_KEYS).filter((k) => ds.includes(ROLE_KEYS[k].discipline))) || joinWords(ds, 'or');
+  return wordsOfKeys(Object.keys(ROLE_KEYS).filter((k) => ds.includes(ROLE_KEYS[k].discipline) && !(k === 'sword' && SWORD_ALONE.archived))) || joinWords(ds, 'or');
 }
 
 /* The worn sets that play any of `roles`, in words ("Bow or Crossbow"), each word once (ROLE_KEYS). */
@@ -128,6 +130,9 @@ export function weaponWarning(a, disc, role, skills, arm = null) {
    not sent reads 1, as the engine's does), else null: the bar's refusal (reasonOf) and Configure action's row (rowNeed) read it. */
 const unlockHave = (r, skills) => (r && r.unlock && skills ? (skills[abilitySkill(r)] || { level: 1 }).level : null);
 
+/** What a Talent Tree's big move `r` (abilities.js `tree`) is unlocked by: "8 points in Siege". */
+export const treeNeed = (r) => t('bar.row_need_tree', { n: TREE_SKILL_STEP, tree: roadOf(r.tree).n });
+
 /**
  * WHAT A LOCKED ROW NEEDS, short, on Configure action's list (UI audit 2026-11-18: a lock with no requirement): the FIRST thing
  * that stops it, in the order the bar's refusal names it (reasonOf, without its "Requires"): the worn sets that cast or shoot it
@@ -136,12 +141,13 @@ const unlockHave = (r, skills) => (r && r.unlock && skills ? (skills[abilitySkil
  * a locked row can still be picked (the bar is set up for the next weapon).
  */
 export function rowNeed(a, ctx) {
-  const { discipline = null, role = null, skills = null, arm = null } = ctx || {};
+  const { discipline = null, role = null, skills = null, arm = null, trees = null } = ctx || {};
   const level = (skill, lv) => t('bar.row_need_level', { skill: skillName(skill), level: lv });
   if (a && a.type === 'ability' && ABILITIES[a.id]) {
     const r = ABILITIES[a.id];
     if (!discipline) return t('bar.no_weapon');
     if (!r.universal && !r.disciplines.includes(discipline)) return weaponsFor(r);
+    if (learnedMove(r.id, trees) !== r.id) return treeNeed(r);
     const have = unlockHave(r, skills);
     return have !== null && have < r.unlock ? level(abilitySkill(r), r.unlock) : null;
   }
@@ -277,7 +283,7 @@ export function factsOf(a, ctx) {
     if (self && self.takenPm < 0) numbers.push(t(self.each ? 'bar.effect_guard_hits' : 'bar.effect_guard', Object.assign({ pct: -heldMorePct(self.takenPm), secs: secs(self.durationMs) }, self.each ? { n: r.selfStacks } : null)));
     if (self && self.thorns) numbers.push(t('bar.effect_thorns', { pct: thornPct(self, k.version), secs: secs(self.durationMs) }));
     if (self && self.castPm) numbers.push(t('bar.effect_next', { action: nextCastName(self), pct: self.castPm / 10, secs: secs(self.durationMs) }));
-    if (self && self.gathers) numbers.push(t('bar.effect_gathers', { pct: self.castPm / 10, max: (self.castPm * self.maxStacks) / 10 }));
+    if (self && self.gathers && self.castPm) numbers.push(t('bar.effect_gathers', { pct: self.castPm / 10, max: (self.castPm * self.maxStacks) / 10 }));
     if (self && self.drinksPm) numbers.push(t('bar.effect_drinks', { pct: self.drinksPm / 10, secs: secs(self.durationMs) }));
     if (r.spreads) numbers.push(t('bar.effect_spreads', { n: r.spreads }));
     if (r.drags) numbers.push(t('bar.effect_drags', { n: r.drags, tiles: r.reach }));
@@ -405,15 +411,14 @@ export function noteCast(w, ev, unit, now) {
     engine's gate: src/core/hunt/abilities.js gateOf), so an ability picked in a hunt never reads ready while the one it replaced still cools. `at`: Map
     of ability -> the time it was last cast. Pure. */
 export function lastCast(id, at) {
-  const other = pairedWith(id), mine = at.get(id), its = other ? at.get(other) : undefined;
-  return Number.isFinite(its) && !(mine >= its) ? [other, its] : [id, mine];
+  return rivalsOf(id).reduce((last, other) => { const its = at.get(other); return Number.isFinite(its) && !(last[1] >= its) ? [other, its] : last; }, [id, at.get(id)]);
 }
 
 /* The two slots of a pair (abilities.js `pair`), the first of them on. */
-const rivals = (a, b) => a.enabled !== false && a.action.type === 'ability' && b.action.type === 'ability' && pairedWith(a.action.id) === b.action.id;
+const rivals = (a, b) => a.enabled !== false && a.action.type === 'ability' && b.action.type === 'ability' && rivalsOf(a.action.id).includes(b.action.id);
 
 /**
- * Which slots can never fire, and why: Map index -> { by: earlier index, why }.
+ * Which slots can never fire, and why: Map index -> { by: the index in its way, why, and for a pair `of`: the other's name }.
  * The engine walks a lane's slots in order and fires the first that passes and can
  * act (conditions.js pickSlot), so a later slot never fires when an earlier one
  * does the same action under conditions it always meets. The second of a pair (abilities.js `pair`) never fires either (placeBar), whatever
@@ -421,11 +426,14 @@ const rivals = (a, b) => a.enabled !== false && a.action.type === 'ability' && b
  */
 export function conflictsOf(wires) {
   const out = new Map();
+  /* the Ultimate goes first wherever its slot stands (placeBar): the ability it blocks never fires, before it on the bar or after */
+  const big = wires.findIndex((w) => !!w && w.enabled !== false && w.action.type === 'ability' && isUltimate(w.action.id));
   wires.forEach((b, j) => {
     if (!b) return;
+    if (big >= 0 && j !== big && rivals(wires[big], b)) { out.set(j, { by: big, pair: true, of: actionName(wires[big].action), why: t('bar.pair_blocked', { action: actionName(wires[big].action), slot: big + 1 }) }); return; }
     for (let i = 0; i < j; i++) {
       const a = wires[i];
-      if (a && rivals(a, b)) { out.set(j, { by: i, pair: true, why: t('bar.pair_blocked', { action: actionName(a.action), slot: i + 1 }) }); break; }
+      if (a && j !== big && rivals(a, b)) { out.set(j, { by: i, pair: true, of: actionName(a.action), why: t('bar.pair_blocked', { action: actionName(a.action), slot: i + 1 }) }); break; }
       if (!a || !weaker(a, b)) continue;
       if (a.action.type === b.action.type && a.action.id === b.action.id) {
         out.set(j, { by: i, why: t('bar.blocked_by', { action: actionName(a.action), slot: i + 1 }) });
@@ -478,7 +486,7 @@ export function reasonOf(sl, set, bag, hero, worn, skills, pack) {
   /* "N Cooked Shrimp wait in your backpack. Press this slot to carry them in." for what the bag holds, or null. */
   const waiting = (n) => (n > 0 ? t('bar.waiting', { count: n, n: whole(n) }) : null);
   /* The same, naming the item ("3 Cooked Shrimp wait in your backpack…"). */
-  const waitingItem = (n, id) => (n > 0 ? t('bar.waiting_item', { count: n, n: whole(n), item: itemNameFor(id, n) }) : null);
+  const waitingItem = (n, id) => (n > 0 ? t('bar.waiting_item', { count: n, n: whole(n), item: itemNameFor(id, n > 1 ? 2 : 1) }) : null);
   const inPack = (id) => ((pack || []).find((r) => r.id === id) || {}).have || 0;
   const SERVER = { code: 'server', text: t('bar.server_refused'), glyph: 'uiLock', strike: true };
   if (a.type === 'ability') {

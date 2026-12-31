@@ -491,11 +491,12 @@ const rowWith = (monster, over) => () => {
 const groundWith = (M, monster, over) => ({ ground: rowWith(monster, over)(), grid: gridOf(M) });
 /* Ghouls: a low hero dies there (the DEATH arms). */
 const deadlyRow = rowWith('ghoul');
-/* A DOOMED HERO'S LONG HUNT (NO-DODGE-LEVERS, FLUSH-HORIZON, END-FLOOR: a death two minutes and more in): wolves everywhere, the hero set
+/* A DOOMED HERO'S LONG HUNT (NO-DODGE-LEVERS, FLUSH-HORIZON, END-FLOOR: a death two minutes and more in): gnolls everywhere (wolves until each hero had
+   an Armor Expertise of its own, 3195: it lived through the 20 minutes; on gnolls it dies 584 s in), the hero set
    down in the west room's far corner. From the corridor's west end its way in went round through the west room once the leader planned
    round the monsters standing (lane/combat-fixes-1207, pull-cycle.js travel), and the death came 48.5 s in; from the corridor beside its
    wolf, 25.6 s. */
-const longWolfRow = rowWith('wolf', { start: [[2, 3]] });
+const longDoomRow = rowWith('gnoll', { start: [[2, 3]] });
 /* The fixture's rats and wolf in pockets 0-1 (pickups), ghouls in pocket 2 (the death): one window holds
    both (tests/settle-hooks.mjs H-ALL). The party is set down in the east room, by pocket 0: from the corridor its walk to pocket 0
    passes pocket 2's ghoul, which it pulls first since lane/engine-movement (pull-cycle.js packOnTheWay), so the death came before
@@ -2172,11 +2173,11 @@ async function leaveArm(db, M, path) {
     if (!inst || inst.open !== 0 || inst.world !== false) say(`after the last Leave the instance holds ${JSON.stringify(inst)}, want no hunt open and no world`);
   });
 
-  /* (3) A DOOMED HERO (NO-DODGE-LEVERS's wolves: its death some 25 s and more in) */
+  /* (3) A DOOMED HERO (on skeletons: its death some 25 s and more in) */
   await inTx(db, async () => {
     await db.query(`select setval('public.hr_test_uuid_seq', $1::bigint, false)`, [4000]);
     await pinNow(BASE);
-    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: longWolfRow, hp: null, fromMs: BASE });
+    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: rowWith('skeleton', { start: [[2, 3]] }), hp: null, fromMs: BASE });
     const same = (s) => JSON.stringify([s.events, s.deaths, s.death_xp, s.level_xp, s.session.end_reason, s.session.ended_at]);
     const play = async (at) => {
       await db.query('savepoint leave_dodge');
@@ -2444,7 +2445,7 @@ const DB_ARMS = {
       try { return await one(db, sql, args); } finally { await db.query("select set_config('request.jwt.claim.sub', '', true)"); }
     };
     /* Two setups saved in town: 0 (the doomed hero's bar) and 1, the same gear, standing defensive. */
-    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: longWolfRow, hunt: HELD_HUNT, hp: null, fromMs: BASE, beforeEnter: async () => {
+    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: longDoomRow, hunt: HELD_HUNT, hp: null, fromMs: BASE, beforeEnter: async () => {
       /* (0 first: a save copies the setup in use into the one saved) */
       for (const [what, sql] of [['saving setup 0', `select public.hr_hunt_preset_save(0, 0, 'Brawl', $1::uuid)`],
         ['saving setup 1', `select public.hr_hunt_preset_save(0, 1, 'Guard', $1::uuid)`],
@@ -2535,7 +2536,7 @@ const DB_ARMS = {
       try { return await one(db, sql, args); } finally { await db.query("select set_config('request.jwt.claim.sub', '', true)"); }
     };
     await db.query('savepoint fh_arm');
-    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: longWolfRow, hunt: HELD_HUNT, hp: null, fromMs: BASE, beforeEnter: async () => {
+    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: longDoomRow, hunt: HELD_HUNT, hp: null, fromMs: BASE, beforeEnter: async () => {
       for (const [what, sql] of [['saving setup 0', `select public.hr_hunt_preset_save(0, 0, 'Brawl', $1::uuid)`],
         ['saving setup 1', `select public.hr_hunt_preset_save(0, 1, 'Guard', $1::uuid)`],
         ['setup 1 stands defensive', `select public.hr_action_set_options(0, 1, '{"stance": "defensive"}'::jsonb, $1::uuid)`]]) {
@@ -2735,7 +2736,7 @@ const DB_ARMS = {
   }),
   PARITY: async (db, M) => inTx(db, async () => {
     const problems = [];
-    const { sid } = await hunter(db, M, { ...STRONG, minutesAgo: 10, options: { stance: 'defensive', distance: 3 } });
+    const { sid } = await hunter(db, M, { ...STRONG, minutesAgo: 10, options: { stance: 'defensive', chase: false } });
     const exec = makeExec(db);
     await db.query('savepoint parity');
     const runs = {};
@@ -3928,20 +3929,20 @@ const DB_ARMS = {
     });
     if (seen3.closed && seen3.viewed && canon(seen3.closed) !== canon(seen3.viewed)) problems.push(`leave on empty: browser closed vs viewed wrote different rows ${firstDiff(canon(seen3.closed), canon(seen3.viewed))}`);
 
-    /* (3b) A BAR SAVED UNDER A SHARED ABILITY'S OLD NAME (1997-runes-out-renamed.sql): a sword's Flame Strike slot is played as Kindled Edge, and
+    /* (3b) A BAR SAVED UNDER A SHARED ABILITY'S OLD NAME (1997-runes-out-renamed.sql): a Spirit Blades hero's Flame Strike slot is played as Burning Blades, and
        that is the spell the engine says ran dry. The hunt ends as (3)'s does; a spell the slot never was is still refused. */
     for (const forged of [false, true]) await inTx(db, async () => {
       await pinNow(FROM);
-      const old = { type: 'ability', id: 'flame_strike', own: [CHALKED], onEmpty: 'leave' }, h = await hunter(db, M, { ...mage({ ...old, id: 'kindled_edge' }, { [CHALKED]: CARRIED, bronze_sword: 1 }, [{ item: CHALKED, qty: CARRIED }]),
-        beforeEnter: () => admin(db, UID, { equip: { weapon: 'bronze_sword', shield: null, ammo: null } }) });
-      await db.query("update public.player_action_sets set slots = replace(slots::text, 'kindled_edge', 'flame_strike')::jsonb where user_id = $1", [UID]);
+      const old = { type: 'ability', id: 'flame_strike', own: [CHALKED], onEmpty: 'leave' }, h = await hunter(db, M, { ...mage({ ...old, id: 'burning_blades' }, { [CHALKED]: CARRIED, iron_spirit_blades: 1 }, [{ item: CHALKED, qty: CARRIED }]),
+        beforeEnter: () => admin(db, UID, { equip: { weapon: 'iron_spirit_blades', shield: null, ammo: null } }) });
+      await db.query("update public.player_action_sets set slots = replace(slots::text, 'burning_blades', 'flame_strike')::jsonb where user_id = $1", [UID]);
       if (forged) {
         await pinNow(h.from + 30000);
         const x = await settleTo(db, M, h.from + 30000, { tamper: (p) => { p.members[0].hunt.ended = { reason: 'runes_out', at: p.members[0].hunt.to, ability: 'fireball' }; } });
         if (!x.res || x.res.error !== 'end_not_proven') problems.push(`(3b) Fireball proved a Flame Strike slot dry: ${JSON.stringify(x.res).slice(0, 200)}`);
       } else if (await settle('closed', h)) {
         const s = await snapshot(db, h.sid);
-        if (s.session.end_reason !== 'runes_out') problems.push(`(3b) a Flame Strike slot played as Kindled Edge ended ${s.session.end_reason}, want runes_out`);
+        if (s.session.end_reason !== 'runes_out') problems.push(`(3b) a Flame Strike slot played as Burning Blades ended ${s.session.end_reason}, want runes_out`);
         if ((await ownSpent(h.sid, CHALKED)) !== CARRIED) problems.push(`(3b) it ended with ${CARRIED - (await ownSpent(h.sid, CHALKED))} ${CHALKED} unspent`);
       }
     });
@@ -4656,6 +4657,8 @@ const DB_ARMS = {
   STAMINA: async (db, M) => inTx(db, async () => {
     const problems = [];
     const { sid, from } = await hunter(db, M, { ...STRONG, stamina: 30 * 2000 });
+    /* 3603-first-return.sql fills a new hero's Stamina once, at its first long hunt's end: this one has had it, so what the settle wrote is what is read */
+    await db.query(`insert into public.account_kits (user_id, grant_key, slot, set_id) values ($1, 'return:0', 0, null) on conflict do nothing`, [UID]);
     /* 1536-best-with-the-end.sql: the settle that ends the hunt already holds its new best (this transaction is still open, so a fold left to the commit has not
        run): the hunt is made long enough to count and an older best stands to be beaten. */
     await db.query(`update public.hunt_sessions set entered_at = entered_at - interval '15 minutes' where id = $1`, [sid]);
@@ -5493,7 +5496,7 @@ const DB_ARMS = {
       problems.push(`the hero's Talents read ${JSON.stringify(tl)}: want Level 25's points placed along ${road.follow}`);
     }
     const lean = await one(db, 'select public.hr_hunt_member_state($1::uuid, 0)', [UID]);
-    if (canon(lean.talents) !== canon({ live: true, auto: true, weapons: {}, hearth: {}, favored: null })) problems.push(`the member read hands the engine ${JSON.stringify(lean.talents)}`);
+    if (canon(lean.talents) !== canon({ live: true, auto: true, weapons: {}, hearth: {}, favored: null, expertise: null })) problems.push(`the member read hands the engine ${JSON.stringify(lean.talents)}`);
     const at = h.from + 90000;
     const propose = async (state, auto) => {
       await db.query('delete from public.hero_talents where user_id = $1 and slot = 0', [UID]);
@@ -5512,23 +5515,26 @@ const DB_ARMS = {
     if (await propose(R.standingBuild(R.buildOn({ auto: true, weapons: { [hand]: { follow: other } } }, hand), 25), false) === banked) problems.push(`the Road ${other} played as ${road.follow}`);
     await propose(road, true);
     await db.query('update public.hr_talent_config set live = false where id');
-    if (await propose(road, true) !== off) problems.push('the switch off did not play as a hero with no Talents');
+    /* (off is a hero with nothing learned, who still has its weapon type's Armor Expertise: 3195-armor-expertise.sql) */
+    const dark = await propose(road, true);
+    if (dark !== await propose(null, false)) problems.push('the switch off did not play as a hero with no Talents');
+    if (dark === off) problems.push('a hero that chose no Armor Expertise played as one with none');
     return problems;
   }),
   /* BOTH-PATH-TALENTS (Security 2026-12-04 part C, C-2's lighting note; CLAUDE.md §4): auto-spend's points of a Level are written at the commit,
      the window's END, which the tick's 90 s windows (browser closed) and a player's irregular instants (viewed) place apart; the engine places
-     them from the swing the Level arrives. A Level 25 hero with its points banked, 300 XP short of 26, auto-spend on, with nothing learned and
+     them from the swing the Level arrives. A Level 29 hero with its points banked, 300 XP short of 30 (whose point is a big one: a small one can be lost in whole points of damage), auto-spend on, with nothing learned and
      with a hand-made start on another Road it chose to follow: both timelines write the same rows and the same build, the one
      src/core/roads.js places at that Level. */
   'BOTH-PATH-TALENTS': async (db, M) => inTx(db, async () => {
     const problems = [], { R, D } = await roadsMods(M);
-    const step = M.XP.charXpForLevel(26) - M.XP.charXpForLevel(25);
+    const step = M.XP.charXpForLevel(30) - M.XP.charXpForLevel(29);
     const odd = (from) => [from + 7001, from + 33333, from + 61234, from + 200001, from + 333333, from + SPAN_MS];
     for (const way of ['nothing learned', 'a Road of its own']) {
       await db.query('savepoint s0_way');
       await db.query('update public.hr_talent_config set live = false where id');
       let hand = null, mine = {};
-      const h = await hunter(db, M, { ...STRONG, realGround: true, hunt: TALENT_GROUND, levelXpOver: step - 300, beforeEnter: async () => {
+      const h = await hunter(db, M, { ...STRONG, level: 29, realGround: true, hunt: TALENT_GROUND, levelXpOver: step - 300, beforeEnter: async () => {
         await db.query('update public.hr_talent_config set live = true where id');
         hand = await one(db, 'select d.discipline from public.hr_talent_disciplines d where d.role_key = public.hr_hunt_weapon_of($1::uuid, 0)', [UID]);
         if (way !== 'nothing learned') {
@@ -5547,7 +5553,7 @@ const DB_ARMS = {
       await db.query('rollback to savepoint s1_talents');
       const b = await go(odd);
       const lv = M.XP.charLevelFromXp(Number(a.s.level_xp));
-      if (!(lv >= 26)) return [`CONTROL: the hero ended at Level ${lv}, want a Level inside the hunt`];
+      if (!(lv >= 30)) return [`CONTROL: the hero ended at Level ${lv}, want a Level inside the hunt`];
       const want = R.standingBuild(R.buildOn({ auto: true, weapons: { [hand]: mine } }, hand), lv);
       if (!a.n || canon(a.n.weapons) !== canon({ [hand]: { ...rowOf(want), ...(mine.follow ? { follow: mine.follow } : {}) } }) || canon(a.n.hearth) !== canon(want.hearth)) {
         problems.push(`${way}: at Level ${lv} the server holds ${JSON.stringify(a.n)}, not the engine's ${JSON.stringify(want)}`);
@@ -5804,7 +5810,7 @@ const DB_ARMS = {
     const pinNow = (ms) => db.query(`select set_config('hr.test_now', $1, true)`, [new Date(ms).toISOString()]);
     const onClock = { clock: pinNow };
     await pinNow(BASE);
-    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: longWolfRow, hp: null, fromMs: BASE });
+    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: longDoomRow, hp: null, fromMs: BASE });
     const look = () => snapshot(db, h.sid, UIDS[0]);
     const base = makeExec(db);
     const seen = [];
@@ -6544,7 +6550,7 @@ const DB_ARMS = {
        [1, 2]) the 20 minutes held two covers, each of a bone the same window looted. */
     /* the store's Salted Trout (its derived price, lane/econ-levers: the 8 g shrimp let the coins outrun the meals) */
     const meal = M.SB.BASIC_SUPPLIES.find((x) => x.id === 'salted_trout').price;
-    await db.query('insert into public.hr_hunt_cover_items (item_id, unit) values ($1, $2) on conflict (item_id) do update set unit = $2', ['bones', meal]);
+    await db.query('insert into public.hr_hunt_cover_items (item_id, unit) values ($1, $2) on conflict (item_id) do update set unit = $2', ['bones', 1]);   // (a bone is worth 1 gp since 3170: with an Armor Expertise B eats less)
     const exec = makeExec(db);
     /* (1) honest windows until the next one's proposal sells B's bones to cover its store food */
     let at = null;
@@ -7139,7 +7145,7 @@ const DB_ARMS = {
     const nowMs = Number(await one(db, 'select floor(extract(epoch from now()) * 1000)::bigint'));
     await settleTo(db, M, nowMs - 10000);
     await asUser(db, UID);
-    const ch = await one(db, 'select public.hr_action_set_options(0, 0, $1::jsonb, $2::uuid)', [JSON.stringify({ stance: 'offensive', distance: 4 }), idem()]);
+    const ch = await one(db, 'select public.hr_action_set_options(0, 0, $1::jsonb, $2::uuid)', [JSON.stringify({ stance: 'offensive', distance: 4, chase: true }), idem()]);
     await db.query(`select set_config('request.jwt.claim.sub', '', true)`);
     if (!ch || ch.ok !== true) return [...problems, `CONTROL: the options change was refused: ${JSON.stringify(ch)}`];
     /* LEVER-HORIZON (1005-lever-horizon.sql): a fight lever plays from the first window past the seed horizon (since
@@ -7155,7 +7161,8 @@ const DB_ARMS = {
     await settleTo(db, M, nowMs + 36000);
     await settleTo(db, M, nowMs + 60000);
     const u2 = await unitNow();
-    if (!u2 || u2.stance !== 'offensive' || u2.dist !== 4) problems.push(`a mid-hunt change left the unit at ${JSON.stringify(u2 && { stance: u2.stance, dist: u2.dist })} past its horizon`);
+    /* (the saved Distance 4 is a Bow's: a close weapon stands next to its target whatever it says, hunt-roles.js heldDistance) */
+    if (!u2 || u2.stance !== 'offensive' || u2.chase !== true || u2.dist !== 1) problems.push(`a mid-hunt change left the unit at ${JSON.stringify(u2 && { stance: u2.stance, chase: u2.chase, dist: u2.dist })} past its horizon`);
     return problems;
   }),
   'TICK-0': async (db, M) => inTx(db, async () => {
@@ -7285,7 +7292,7 @@ async function runArms(root, db, only) {
 const MUTANTS = [
   /* TALENTS (1946-talent-roads.sql): auto-spend's points played at the commit only, and the settle's read of the build */
   { arm: 'BOTH-PATH-TALENTS', name: "[talents] the engine plays the window's build, not auto-spend's points from the swing a Level arrives (C-2 lighting note)", file: join('src', 'core', 'hunt', 'road-rows.js'),
-    from: 'grantsOf(standingBuild(hero.roads, level))', to: 'grantsOf(standingBuild(hero.roads, 25))' },
+    from: 'grantsOf(standingBuild(hero.roads, level))', to: 'grantsOf(standingBuild(hero.roads, 29))' },
   { arm: 'TALENTS-LIT', name: '[talents] the settle never hands the engine that auto-spend is on', file: join(FN, 'hunt-settle.js'),
     from: "!Array.isArray(tl.weapons) ? tl : null,", to: '!Array.isArray(tl.weapons) ? { ...tl, auto: false } : null,' },
   { arm: 'TALENTS-LIT', name: '[talents] the settle never hands the engine the build', file: join(FN, 'hunt-settle.js'),
@@ -7388,7 +7395,7 @@ const MUTANTS = [
   { arm: 'SPELL-CONTENT', name: '[spell-content] Protective Ward shields nothing', file: 'src/core/hunt/abilities.js',
     from: '      shell(t);\n', to: '' },
   { arm: 'SPELL-CONTENT', name: '[spell-content] Pestilence marks nothing', file: 'src/core/hunt/abilities.js',
-    from: '    if (!row.status) return;', to: "    if (!row.status || row.target === 'area') return;" },
+    from: '    if (!row.status || unlured(inst, row, m)) return;', to: "    if (!row.status || row.target === 'area' || unlured(inst, row, m)) return;" },
   { arm: 'BUFF', name: 'the hunt never re-measures the buff queue (a buff never pays)', file: 'src/core/combat-sim.js',
     from: "      if (typeof m.buffsAt === 'function') m.buffsAt(atMs);\n", to: '' },
   { arm: 'BUFF', name: '[C2 buff queue at the read clock] the queue is measured once, at the window start', file: 'src/core/member.js',

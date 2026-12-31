@@ -29,7 +29,7 @@
 // each own hero's own Leave (../../session/party-home.js bringPartyHome). Another account's seat is never touched: its player leaves it.
 // ════════════════════════════════════════════════════════════════════════
 import { setLeaveTogether, setFallTogether } from '../../session/party-intents.js';
-import { partyOutOf, bringPartyHome } from '../../session/party-home.js';
+import { ownPartyOut, partyOutOf, bringPartyHome } from '../../session/party-home.js';
 import { runIntent } from '../intent-words.js';
 import { text, attr, prop, cls } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
@@ -81,14 +81,17 @@ export function ruleHtml() {
 /* The press's word by how many of the account's own heroes are out in this party; none under two. */
 const OWN_WORDS = Object.freeze({ 2: 'party.leave_own_both', 3: 'party.leave_own_three', 4: 'party.leave_own_four' });
 /** "Leave, all four" for `n` own heroes going, or null under two: this press's word, and the hunt bar's in a party all the account's own. */
-export const leaveOwnWord = (n) => (OWN_WORDS[n] ? t(OWN_WORDS[n]) : null);
+export function leaveOwnWordOf(account, cs) {
+  const n = ownPartyOut(account, cs).length, out = OWN_WORDS[n] ? partyOutOf(account, cs) : null;
+  return !out ? null : t(out.others.length ? 'party.leave_own_mine' : OWN_WORDS[n]);   // "(Both)" beside a friend's hero read as both players (played 2026-12-29)
+}
 /** How long the first press stands armed (the board's 3 s: a stray press ends nothing). */
 export const LEAVE_OWN_ARMED_MS = 3000;
 /** The press's part: { show, n }, n this account's own heroes hunting in the party of `cs` (party-home.js partyOutOf). Pure over the sections. */
 export function leaveOwnView(account, cs) {
   const out = cs ? partyOutOf(account, cs) : null;
   const n = out ? out.own.length : 0;
-  return { show: !!OWN_WORDS[n], n };
+  return { show: !!OWN_WORDS[n], n, friends: !!out && out.others.length > 0 };
 }
 /** Patch the press from `v` (leaveOwnView) inside `el`; `sc` is the window's scratch (its arm and its intent in flight). */
 export function patchLeaveOwn(el, v, sc) {
@@ -96,7 +99,7 @@ export function patchLeaveOwn(el, v, sc) {
   if (!b) return;
   if (!v.show) sc.leaveOwnArmed = false;
   prop(b, 'hidden', !v.show);
-  text(b, v.show ? t(sc.leaveOwnArmed ? 'party.leave_own_arm' : OWN_WORDS[v.n]) : '');
+  text(b, v.show ? t(sc.leaveOwnArmed ? 'party.leave_own_arm' : v.friends ? 'party.leave_own_mine' : OWN_WORDS[v.n]) : '');
   prop(b, 'disabled', !!sc.pending);
 }
 /** A press on it: the first arms it, the second (inside LEAVE_OWN_ARMED_MS) sends every own hero's Leave. True when `action` was its. */

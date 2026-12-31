@@ -14,9 +14,10 @@ import { text, cls, prop, attr, element } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { uiIron } from '../../render/ui-skin.js';
-import { goldKeptOf } from '../../hunt-view/summary-model.js';
+import { goldKeptOf, huntAgainOf } from '../../hunt-view/summary-model.js';
 import { spanWords } from '../after-hunt.js';
 import { ownPartyOf } from '../carry-on.js';
+import { plannedHunt } from '../go-ask.js';
 import { serverNowOf, staminaOf } from '../../session/hunt-sections.js';
 import { unopenedOf } from '../../session/piece-sections.js';
 import { bodyLoader } from '../body-loader.js';
@@ -34,7 +35,7 @@ export function ironTown(ctx, town) {
   /* EVERY HERO IS ABOVE THE GROUND'S LEVELS: the next one leads the foot, and Hunt Again stands beside it (outside audit 2026-12-25: a party
      back from its first night at Level 16 was led into the Sewer, Levels 5 to 9, again, the next ground hidden behind its unopened Rares) */
   const past = town.primary !== 'party' && town.steps.some((s) => s.id === 'ground' && !s.done && s.past);
-  return { steps: town.steps, list: [], primary: past || town.primary === 'ground' ? 'ground' : town.primary === 'party' ? 'party' : 'again', beside: past && town.primary !== 'ground' };
+  return { waits: town.waits === true, steps: town.steps, list: [], primary: past || town.primary === 'ground' ? 'ground' : town.primary === 'party' ? 'party' : 'again', beside: past && town.primary !== 'ground' };
 }
 
 /* a party that left its hunt lands in town a hero at a time, up to a flush apart */
@@ -50,8 +51,14 @@ export function againWait(ctx, cs, cur, route, own) {
   const going = own ? ctx.account.characters().filter((o) => own.includes(o.slot)) : [cs];
   return going.every((o) => { const s = staminaOf(o); return !!s && s.msLeft <= 0 && s.shownMs < SPENT_MS; }) ? t('summary.rp_tired') : '';
 }
-/** Hunt Again keeps one name under the switch, whoever goes; the Risk it plays stands in the foot (./report-foot.js). `words`: today's name for it. */
-export const againName = (ctx, cs, cur, route, own, words) => (ironOn(ctx) && (own || words === t('controls.hunt_again') || partyComing(ctx, cs, cur, route)) ? t('summary.rp_again') : words);
+/** What Hunt Again sends: the hunt told, or, under the switch, the ground set as the next hunt (../go-ask.js plannedHunt).
+    @returns {{ hunt: string, bag: any, preset: number, hours: number, next?: string } | null} */
+export function againOf(ctx, cs, cur) {
+  const args = huntAgainOf(cur), next = args && ironOn(ctx) ? plannedHunt(cs, ctx.peers(), cur) : null;
+  return next ? Object.assign({}, args, { hunt: next, next }) : args;
+}
+/** Hunt Again keeps one name under the switch, whoever goes (`next`: a planned ground, so "Start Next Hunt"); the Risk it plays stands in the foot (./report-foot.js). `words`: today's name for it. */
+export const againName = (ctx, cs, cur, route, own, words, next = null) => (next ? t('summary.rp_start_next') : ironOn(ctx) && (own || words === t('controls.hunt_again') || partyComing(ctx, cs, cur, route)) ? t('summary.rp_again') : words);
 
 /* the stage is only the new interface's: its code comes behind the town with the report's own (../body-loader.js `iron`). It came with the first report,
    which stood black on "Loading…" for seconds after the first Leave Hunt (final review 2026-12-23 B6). */
@@ -116,6 +123,7 @@ export function patchIronReport(root, ctx, { cur, climb, room = null, name, rare
   else if (on) {
     if (!stage.hasAttribute('data-stage')) { stage.innerHTML = STAGE.body.stageHtml(); attr(stage, 'data-stage', ''); }
     STAGE.body.patchStage(root, stage, ctx, { cur, climb, room, rares: rares || [], mates, loot, newest, town, sc, risk, first });
+    fitTitle(root.querySelector('.hsum-title'), ctx);   // once the figures beside it have taken their room
     growLeft(cols);
   }
   return on;
@@ -180,6 +188,17 @@ export function whoRow(el, who) {
   prop(el, 'hidden', !who);
   text(el.querySelector('.ir-who-k'), who ? t('summary.ir_found_by') : '');
   text(el.querySelector('b'), who || '');
+}
+
+const FITTED = new WeakMap();
+/** A ground's name whole in its column: at its own size, else a size down (is-mid), else two (is-long). Measured once a name, width and set of faces
+    ("Głogowy Labir..." at 2560 wide, the 50-party audit 2026-12-26: its length alone said it fits). */
+function fitTitle(el, ctx) {
+  const w = el.clientWidth, key = el.textContent + '|' + w + '|' + ctx.doc.fonts?.status;
+  if (!w || FITTED.get(el) === key) return;
+  FITTED.set(el, key);
+  cls(el, 'is-mid', false); cls(el, 'is-long', false);
+  for (const step of ['is-mid', 'is-long']) if (el.scrollWidth > w) cls(el, step, true);
 }
 
 const TITLES = Object.freeze({ train: 'early.re_title_train', climb: 'early.re_title_climb', descent: 'early.re_title_descent' });

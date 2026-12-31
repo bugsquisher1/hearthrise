@@ -5,6 +5,243 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.60 — 2026-12-31 (Deeper Hunts)
+
+**Hunting grounds no longer have a Risk. The Depth Limit takes its place.**
+- Down to Depth 25, the party retreats before a hero dies. Past Depth 25, heroes can die, and the danger grows with every Depth.
+- The Depth Limit goes from 20 to 500 and starts at 25. A party that hunted on Careful or Steady now goes down to 25. A party on Bold keeps its Depth Limit.
+- Rares are 25% more likely past Depth 20 for everyone.
+- Boss fights have no Risk either. The party retreats before a hero dies, and the fight is lost.
+
+**Eight hunting grounds have a danger of their own past Depth 25.** It grows with every Depth.
+- Focus Fire at Mosslight Glade, The Icehouse and The Tanyards: archers and casters all attack the same hero and hit harder. A red arrow marks the hero.
+- Protector at Coppercap Warrens and Krell's Hold: all monsters hit harder, and one in each pack reduces the damage the others take. A blue shield marks it.
+- Reinforcements at The Slake and Pyre Field: all monsters hit harder, and more from the next pack join a long fight.
+- Stalkers at Muster Barrows: they hit much harder and attack the hero with the lowest maximum health.
+
+**A slain hero comes back to the hunt.** The hero returns after 15 minutes. For the rest of the hunt, the Depth Limit is 5 below the Depth of the death, never below 25. Select Stay in Town to keep the hero home.
+
+**Gold per kill grows more slowly past Depth 22.** XP grows more slowly past Depth 35. Drops are the same.
+
+**Spare Rares can be salvaged instead of sold.** Sell gives gold. Salvage gives Weapon Parts or Armor Parts. A salvaged Rare can't be bought back.
+- 10 parts and a gold fee add a second Trait to a Rare. Two Traits come up, and you choose one. The Rare becomes Very Rare, with 10 more Item Levels.
+- Item Details shows, under the Trait, how many of the 10 parts you have.
+- Rare weapons give and take Weapon Parts. All other Rares give and take Armor Parts. Signatures can only be sold.
+
+**Work Queue.** Up to 3 jobs wait behind the one a hero is working on and start by themselves. Press Add to Queue in Work. It's on computers only for now.
+
+**Use for All Heroes.** Set a food or drink from Storage for your whole party in one press. It's on computers only for now. Supplies now shows everything you can use, Storage included.
+
+**Seeds are shared by all your heroes.** Seeds now go to Storage when bought or earned, so every hero can plant them. Seeds already in your heroes' bags move there too.
+
+The House, Work benches and Tempering now show which hero holds a material you need, with Move to Storage beside it.
+
+**New accounts have a better first day.** First Steps teaches the basics in one short sitting, and every step pays a reward. More quests follow in the Quests window, six of them about Work.
+- First Steps now says why each choice matters: which abilities to use and when, which Talent Tree to follow, which food to bring and how deep to hunt.
+- When you choose your first Talent Tree, the three stand side by side with what each one gives once complete, and what it takes away.
+- The last step ends with First Steps Complete, which shows what the party has done, how long it can keep hunting and what comes next. It's on computers only for now.
+- The first Rare a new account opens has its own window, with what its Trait does and which hero should wear it. It's on computers only for now.
+- The first Rat King a new account defeats in The Sewer always drops a Rare.
+- The first hero spends its Talent Points and fills its Action Bar by itself after its first trip to The Sewer, as recruits do from the start. Anything you set yourself stays.
+- A new account's first long hunt refills Stamina once for each hero.
+- Training weapons now glow green, so they are easy to spot in your bag.
+- Already playing? The optional quests are open to you too. Anything you have already done can be claimed right away in Quests.
+
+**Monsters hit harder in three early hunting grounds.** The extra damage grows from Depth 5 to Depth 15 in The Sewer, Meadowbrook Thicket and Wickstead. A party that can't hold a Depth retreats, as before.
+
+**Level 10 weapons are much stronger early on.** In the same three grounds they add up to 16% damage and healing. The bonus fades out as heroes outgrow each ground. The Shop shows the change in damage.
+
+**Daily Reward.** Open Daily Reward from the menu and choose one reward a day for the whole account. It needs Premium, and every hero has Premium during the beta. A missed day costs nothing. A wolf pup comes with the first reward and grows as you claim more.
+
+**Five Ultimate Abilities are stronger.**
+- Topple deals 43% more damage.
+- Loose Binding's copies deal triple damage instead of double.
+- Back From the Page fights beside you for 20 seconds instead of 12.
+- All Together now takes the place of Raking Shot, so it can stand beside Flame Volley.
+- Don't Let Go now takes the place of Finishing Throw, so it can stand beside Impale.
+
+**More to look back on.**
+- The Book has a Collection of every Trait, Signature and Rare Drop your account has found, with the chance of each.
+- The Hunt Report compares XP/h and Profit/h with your last hunt on the same ground.
+- Hunts shows the deepest Depth you've reached on each ground, and The Burning Tower with its number of floors.
+- Defeating Lord Krell gives the title Krellsbane.
+
+**Easier to use.**
+- A hero with a new ability or Talent Points to spend shows a small icon by the portrait. Press it to go there.
+- The Hunt Report can sell, salvage or deposit a Rare as you open its Seal.
+- Seals of the same rarity share one card. It leaves after 45 seconds. A Signature stays until you close it.
+- Equip All also uses gear from your other heroes' bags and Storage.
+- A worn Signature that has no effect is marked in Character and Item Details.
+- Computers always show the new interface.
+
+**Fixes.**
+- Heroes no longer jump when the game saves a hunt.
+- The bag counts each rarity of Seal by itself.
+- Gold Collected no longer drops during a hunt.
+- Item Details shows its buttons again on a Rare that only helps a hero of another role.
+
+## v0.3.59 — 2026-12-29 (Frozen Screen Fix)
+
+- The screen no longer freezes in The Sewer for Level 5 to 7 heroes with a Chain Scythe or Spirit Blades.
+
+## v0.3.58 — 2026-12-28 (Livelier Hunts)
+
+**There are now 33 Ultimate Abilities.** Every talent tree has one. A hero gets it free with the eighth Talent Point in a tree, whichever Talent you pick there.
+- A hero can have one Ultimate Ability on the Action Bar at a time. Add it from Talents.
+- If you never changed a hero's Action Bar, the Ultimate Ability is already on it. If you did, Add Ultimate Ability in Tasks takes you to it.
+- Heroes who had picked an Ultimate Ability keep it, and now also have the Talent recommended there.
+
+**New Weapon: Spirit Blades.** Three glowing blades circle you while your hands stay empty. They cut enemies up close and use Magic Skill.
+- Your blades are your armor. Each blade beside you reduces damage taken by 4%. Abilities send blades out, and you take more damage until they return.
+- Nine abilities and three Ultimate Abilities, including Wide Orbit, Crossed Blades and Every Blade.
+- Three Talent Trees: Pinwheel for area damage, True Flight for a single target and Near at Hand for party protection.
+- Two new Action Bar conditions, Blades Home and Blades Away.
+- Every tier has its own look. The Shop sells Iron and Banded Spirit Blades, and the higher tiers drop on hunts.
+- Two new Signatures: The Fourth Blade drops at Hask's Ford, and Lantern Moths drops in Mosslight Glade.
+- New heroes can start with Practice Spirit Blades.
+- A sword without a shield now uses Sword and Shield's abilities and Talent Trees.
+
+**The whole pack attacks your first hero in line.** That's your Tank if you have one. Without a Tank it's the hero the party follows, so put someone sturdy there. Marksmen, Casters and Stalkers pick their own targets once they're close, and Challenge pulls the whole pack to your Tank.
+
+**Monsters no longer wait in a circle.** At every hunting ground they now rest, eat, talk, spar or walk around their area until your party arrives. In the Meadowbrook Thicket, Old Grayjaw's wolves lie around a dead deer.
+
+**Monsters hit harder past Depth 25 at The Icehouse and every later hunting ground.** Each Depth past 25 adds more damage, up to 18% more at Depth 35. Monster Health, XP and gold per kill are the same. Depth 25 and shallower don't change.
+
+**The Goblin Digger's Blasting Charge does 40% less damage at Coppercap Warrens.** It hits your whole party and caused most of the deaths there. It still hits all of your heroes.
+
+**Send a hero to help the back row.** A hero with a melee weapon or javelin can now go to a back-row hero who is cut off from the party. Set one of that hero's attacks to Enemy Attacking: Any Ranged Hero on the Action Bar. The attack then pulls up to 3 of the enemies it hits. Set this way, the attack isn't used in other fights. To use it there too, put it in a second slot as well. If none of your heroes can do this yet, a tip shows the first time it happens. Back-row heroes being chased also fall back toward your tank on their own now.
+
+**Rune attacks for the Chain Scythe and Javelin.** Full Circle, Harvest Ring, Impale and Barbed Spear now use a Rupture Rune each cast. Heroes use your own first, then buy Plain ones as they hunt. A Plain one costs 1 gp for every 2 casts.
+- Full Circle and Harvest Ring now inflict Bleed. Their hit deals 40% less damage than before.
+- Impale and Barbed Spear hit about twice as hard. Impale strikes up to 3 enemies instead of 2.
+
+**Sell many Rares at once in the Shop.** Select Spare Rares picks the ones no hero needs. Signatures and Very Rares are left out.
+
+**Equip Upgrades picks better Rares.** It now puts on a better Rare even if one stat goes down, and shows you what goes down.
+
+**Nineteen new tasks from Tamsin.** Every open hunting ground now has at least one. The last ones are at Gallowgate.
+
+**Rings and earrings for Level 30.** The Shop sells three new rings and two new pairs of earrings for 45,000 gp each.
+
+**Upgrade Signature works on more gear.** It now takes armor, shields, belts and capes. The Signature gets the Level and stats of a better item and keeps its own effect. The better item is destroyed.
+
+**Ember Glow is cheaper.** It costs about 300,000 gp, down from about 2 million. Steel Glow now costs about 6 million gp, up from about 4 million. Glows only change how a weapon looks.
+
+**Continue Hunting is safer.** It now picks the ground where your party earned the most Level XP. It moves to a harder ground only after a hunt with no deaths there, or on one at least as hard, at the same Risk. Otherwise the party hunts on the same ground again.
+
+**The hunting grounds move now.** Wheat sways at Wickstead, embers rise in the Ash Gardens and steam drifts over the Tanyards. Every other ground has something small of its own.
+
+**Wickstead isn't always the same.** Some days it is burning, harvested, abandoned or in the rain.
+
+**Bosses look the part.** An enraged boss burns with dark red flames. Captain Hask has his own death animation, and his loot rises from the ashes. Your first win over each boss shows a card with its drops and who dealt and took the most damage. You can turn the Hunt Report after a boss win on or off in Settings.
+
+**Fights sound like all four of your heroes are in them.** Each part of Havora has its own background sound too, and the background is quieter.
+
+**Smaller changes.**
+- In the Inventory, Upgrade Bag is now called Expand Bag. All Heroes has a new Equip All button that gears up every hero in one press.
+- Buy Work Time with the + beside it in town, or beside the time left in Work.
+- In Work, Max stays on Max when you switch to another hero.
+- Opening many caches is much faster. The next one opens as soon as you choose a reward, and Open All no longer stops partway.
+- Closing a window no longer brings back the one you had open before it.
+- Combat Rules buttons say what they set: Target, Fighting Style, Loadout and Movement.
+- Supplies shows how much food and drink is in Storage. Heroes use them on their own in hunts.
+- A boss that is too strong for your party shows Low Chance to Win before you start.
+- A dog plays on the bridge in town. Watch your step.
+- Hunts start faster and the town shows up sooner, most of all on slower computers.
+- Patch Notes can be read in the game: open the Menu and pick Patch Notes.
+- Lord Krell has been redrawn. In a hunt, a tall boss's head is no longer hidden by its Health bar.
+- Dozens of smaller fixes, most of them for small laptops, full bags and words that were cut off.
+
+## v0.3.57 — 2026-12-28 (Christmas Window and Market Fixes)
+
+- The Christmas window no longer shakes on smaller screens.
+- The Market's Browse list now updates by itself when an item is sold.
+
+## v0.3.56 — 2026-12-27 (Better Crafted Items)
+
+**Crafted food, drinks and ammo have their own effects.** Carrot Juice gives 11% Attack Speed for 20 seconds. Cooked Lobster cuts the damage you take by 10% for a minute. Monsters hit by Steel Arrows deal 7% less damage for 4 seconds. Crafted bolts and whetstones have effects too. The Shop's versions don't. Each item's card shows its effect and numbers.
+
+**Tempering is twice as strong.** Each rank now adds 4 Item Levels instead of 2, including the ranks you already have. Ranks 2 to 5 open at Levels 50, 75, 100 and 125, down from 80, 120, 160 and 200. Prices are the same.
+
+**Smaller fixes.**
+- Cooked Shrimp and Grilled Pikeperch no longer list a Gathering Speed bonus. It never did anything.
+
+## v0.3.55 — 2026-12-27 (Simpler Gear and a Faster Start)
+
+**Gear is simpler.** Fine, Fitted, Reinforced, Heavy and True pieces no longer drop, so plain gear stacks in your bag. The ones you own still work and sell as before. Every Rare is now 3 Item Levels higher, including the ones you own.
+
+**Choose your Armor Expertise.** It's a new free bonus in Talents. Pick 8% less damage taken, 8% Dodge Chance or 5% Critical Chance for each hero. You can change it in town. It starts on the one that fits your weapon.
+
+**Monsters past Level 50 have more Health.** It starts small at The Icehouse and grows to 25% more at hunting grounds for Level 100 and up. XP and gold per kill stay the same, so leveling is slower: about 5% at Level 60 and 20% at Level 100. Hunting grounds before The Icehouse are unchanged.
+
+**New players start with a party of four.** Name your heroes and start your first hunt from one screen. Tips about Talents, food and tasks come later, one each time you return to town.
+
+**Heroes train in the Training Yard.** They no longer stand at the hunting gate. Heroes on Work jobs now face what they're working on, and nobody walks outside a bridge's railing.
+
+**Nine new people live in Havora.** They include a lamplighter, a miner and a fisherman. The quarry has a new floor, and rock you can't cross now has a raised edge.
+
+**Nine more hunting grounds redrawn.** The Muster Barrows, Hobb's Fell, The Pyre Field, Krell's Hold, Lime Kilns, Sallow Moss, Charwood, Cobalt Delvings and Gallowgate have new ground, walls and light. The Lime Kilns' five monsters are redrawn too. Paths, monster spots and loot are the same as before.
+
+**Every early player owns all three Christmas skins.** If you made your account by December 26, Santa, Krampus and Snowman are yours for good.
+
+**Signature Effects are easier to read.** Each one now names the abilities your hero uses.
+
+**Sell Spare Gear when full bags stop a hunt.** The button is right there and shows every hero's spare gear.
+
+**Smaller fixes.**
+- Bring All and Enter now always takes your party to the hunting ground you picked.
+- Buy and Equip All no longer stops for everyone when one hero's bag is full. The Shop names the hero with the full bag, and one press buys the whole set.
+- Equip Upgrades works with a nearly full bag. Old pieces go to Storage.
+- Rings, necklaces, earrings and capes from the Shop go to the hero on screen.
+- In the Market, the Suggested price never pays you less than the Shop does.
+- Welcome Back stays closed once you close it.
+- In Hunts on a small laptop, the Depth numbers stay in view when you pick Bold.
+- The world no longer goes black after your graphics card restarts, for example when your computer wakes up.
+- Food and drinks you add during a hunt now show on the Action Bar with their count.
+- The Hunt Report says at the top when heroes left early, and why.
+- Work shows every material and amount on small laptops, and the Cache window keeps its buttons in view.
+- Hunts tells you before you start when a hero's bag and Storage are both nearly full.
+- Carry Over tells you when the hero is at a job, and you can stop the job right there.
+- The Hunt Report no longer runs together when your screen or browser is scaled to 125%.
+- Leave Hunt says "Press again to leave" after the first press.
+- The three Talent Trees fit side by side in every language.
+- A hero who leaves a party hunt now gets the Rejoin the Party tip.
+- The Out of Stamina tip only shows when Stamina is low, and it points to Work before extra hunting time.
+- Your browser asks before it closes the page while a Bold party hunt waits to start.
+- Hunt Report buttons fit in Portuguese and Polish.
+- Many windows now fit small laptops and half a screen.
+
+## v0.3.54 — 2026-12-26 (Wider Windows and Bigger Fights)
+
+**Your tank can be knocked down.** A Brute's heavy attack can knock your tank down for 1.5 seconds, at most once every 20 seconds. The nearest other Tank, Melee DPS or Off-Tank then gains Stepped Up for 20 seconds: basic attacks are 100% faster and it takes 7% less damage. Up to 2 enemies attacking the tank turn on that hero. Interrupting the attack or using Stand Fast prevents the knockdown. It doesn't happen in World Boss or Clan Boss fights.
+
+**Off-Tanks group enemies up.** Pinning Throw now pulls enemies next to your tank, and an Off-Tank stands beside the tank when there is room. With two tanks in a party, the second one's Challenge and Shield Throw pull enemies to the first. Bosses, Brutes and Warders cannot be pulled.
+
+**Three new Ultimate Abilities.** Give It Back is in the Gatehouse talent tree, Topple in Siege and All Together in Pathfinder. Each unlocks at the eighth point in its tree. Add it to your Action Bar from Talents.
+
+**Find your weapon's Ultimate Ability.** In Talents, it now has a gold frame and its own name. Press it to see what it does and what it requires, then press Plan Build to try a build with it.
+
+**Bigger Work and Shop windows.** On a wide screen, both windows now use the room at their sides. Work shows more without scrolling, and the Shop shows more than twice as many items during a hunt on a 1920-pixel-wide screen.
+
+**Workers carry goods to the right place.** Heroes on Work jobs now carry their logs, ore, fish, crops and food to places around the Great Hearth.
+
+**See what a Trait does while comparing gear.** Hover a Trait or Signature Effect in a comparison to see what it does.
+
+**Harry and Ellie are at the Great Hearth.** Click them to talk.
+
+**Kiara owns The Copper Tankard.** Click her by the tavern door to talk.
+
+**Open a pile of caches at once.** Quick Open keeps the reward with the highest Shop Value from each cache. It stops at Rares and upgrades so you can choose. Click a cache in your bag to find it.
+
+**Burn your spare Bones.** Auto-Burn can now use Bones too. When a hunt begins, Bones above the amount you keep burn on the Great Hearth and raise your Luck. At first, it keeps every Bone you have now. Change the amount or turn it off at the Great Hearth.
+
+**Smaller fixes.**
+- Your heroes no longer stand hidden behind the bars at the top of the screen during a hunt.
+- Hunts opens on the ground recommended for your party, even when a tip talks about an easier one.
+- Trait Effects no longer shows odd symbols in place of apostrophes.
+- On a small laptop screen, Hunts now shows the ground you clicked while you hunt.
+- Hit Chance and long ground names are no longer cut short.
+
 ## v0.3.53 — 2026-12-26 (More Redraws and Triple Training)
 
 **Training Items triple XP.** They used to double it. The hours each one lasts and the prices stay the same, and hours your heroes already have left count too.

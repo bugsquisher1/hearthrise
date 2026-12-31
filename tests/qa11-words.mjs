@@ -10,12 +10,11 @@
 // ci-run: node tests/qa11-words.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/qa11-words.mjs --mutate
 //
-// mutant-anchors: src/shell/windows/company-pane.js src/shell/windows/hunts.js src/shell/hunt-list.js src/shell/hunt-go.js src/shell/room-death.js src/hunt-view/summary-model.js src/shell/after-hunt.js src/shell/needs-you/cannot-start.js src/world/home-scene.js src/data/world/house-layouts.js src/shell/windows/tally.js src/shell/windows/character/deaths.js src/shell/windows/hunt-summary.js src/shell/windows/training.js src/shell/hunt-report.js src/shell/back-in-town.js src/social/players-online.js src/app/slot-offer.js src/data/hunt-tutorial.js
+// mutant-anchors: src/shell/windows/company-pane.js src/shell/windows/hunts.js src/shell/hunt-list.js src/shell/hunt-go.js src/hunt-view/summary-model.js src/shell/after-hunt.js src/shell/needs-you/cannot-start.js src/world/home-scene.js src/data/world/house-layouts.js src/shell/windows/tally.js src/shell/windows/character/deaths.js src/shell/windows/hunt-summary.js src/shell/windows/training.js src/shell/hunt-report.js src/shell/back-in-town.js src/social/players-online.js src/app/slot-offer.js src/data/hunt-tutorial.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   QW-DIE    F1's sweep: a Bold ground in the hero's range names what a death takes, in the engine's own loss with the server's Blessing cut; Careful and Steady
-//             name none; a boss room names it on Bold, and on a safe Risk where it falls back (BR-1), for this hero and each own hero beside it (the page half: confirm-press CP-ROOM)
-//   QW-RISK   pass 12: under a ground's entry neither Careful's line nor Bold's says a pay the hero does not get
+//             name none (a boss room has no death to name: confirm-press CP-ROOM)
 //   QW-GOLD   F2, pass 12: a ground so far above a hero that it loses gold says so, by that ground's own measured lines (tests/far-ground.mjs FG-6 plays them)
 //   QW-TALLY  F3: every task a lone hero and a four can both take says both times, the four's never the longer, and no row says one time for all
 //   QW-PRICE  F5: before Enter a store supply is priced by the ground's whole range, the server's rule; with no ground picked by its own row
@@ -62,16 +61,6 @@ async function pure(base) {
       const page = readFileSync(join(base, 'src/shell/windows/hunts.js'), 'utf8');
       if ((page.match(/levelXpOf\(cs\), stakes[,) ]/g) || []).length !== 3) fails.push('QW-DIE the hunt page does not read the party\'s deaths');
     }
-    const RD = await imp('src/shell/room-death.js');
-    const hero = (level, held) => cs({ level: { xp: charXpForLevel(level) + 5, level, into: 1, need: 9 }, name: 'Fenn', blessings: { held: [], permille: held ? 500 : 0, free_until: 30, tiers: [{ tier: 1, permille: 500, price: 900, held }] } });
-    const said = RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, null, 'bold');
-    const l40 = AR.levelDeathLoss(charXpForLevel(40) + 5);
-    if (said[0] !== 'Death: Possible' || said[1] !== 'Death: about −' + whole(l40 - Math.floor(l40 / 2)) + ' Level XP + skill XP (with Blessings)' || !/^Blessings: 1 \/ 1/.test(said[2])) fails.push('QW-DIE a boss room reads ' + JSON.stringify(said));
-    if (!/^Blessings: None\. Next Blessing: 900 gp \(Shop › Services\)$/.test(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')[2] || '')) fails.push('QW-DIE a boss room with no Blessing reads ' + JSON.stringify(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')));
-    /* BR-1: a boss room on a safe Risk says where its party falls back, the stance's own line and the holding tank's, and no death; under another account's leader it says the one Risk that kills */
-    const safe = ['careful', 'steady'].map((r) => RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, null, r).join('|'));
-    if (safe.join(' / ') !== 'Retreat: Below 45% Health (Tank 31%) / Retreat: Below 25% Health (Tank 17%)') fails.push('QW-DIE a boss room on Careful and Steady reads ' + safe.join(' / '));
-    if (RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, { id: 'p', isLeader: false }, null).join('|') !== 'Death: Bold Only') fails.push('QW-DIE a room another account leads reads ' + JSON.stringify(RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, { id: 'p', isLeader: false }, null)));
   }
 
   { // QW-CHAT a chat line sent too fast says it is messages; every other chat refusal keeps its own words
@@ -92,29 +81,15 @@ async function pure(base) {
   { // QW-GOLD
     const at = (hunt, under, risk) => (HL.rangeWords(row(hunt), row(hunt).band[0] - under, 0, risk) || '').split('\n')[1];
     const NEAR = 'Fewer kills, better loot', LOW = 'Few kills, little XP or gold', CAN = 'Few kills, can lose gold', LOSES = 'Few kills, loses gold';
-    const want = [['krells_hold', 'steady', [[9, NEAR], [10, CAN], [24, CAN], [25, LOSES], [80, LOSES]]], ['krells_hold', 'careful', [[9, NEAR], [10, CAN], [34, CAN], [35, LOSES]]],
-      ['krells_hold', 'bold', [[80, 'Much higher risk, better loot']]], ['muster_barrows', 'steady', [[25, CAN], [29, CAN], [30, LOSES]]], ['muster_barrows', 'careful', [[10, CAN], [54, CAN]]],
-      ['hasks_ford', 'careful', [[10, LOW], [11, CAN], [44, CAN]]], ['hasks_ford', 'steady', [[22, CAN], [23, LOSES]]], ['the_slake', 'careful', [[10, CAN], [29, CAN], [30, LOSES]]],
-      ['mosslight_glade', 'steady', [[9, NEAR], [11, CAN], [15, CAN]]], ['mosslight_glade', 'careful', [[12, LOW], [13, CAN]]], ['pyre_field', 'steady', [[19, CAN], [20, LOSES]]], ['pyre_field', 'careful', [[29, CAN], [30, LOSES]]], ['coppercap_warrens', 'careful', [[26, CAN], [27, LOSES]]],
-      ['the_icehouse', 'steady', [[9, NEAR], [15, CAN], [16, LOSES]]], ['the_icehouse', 'careful', [[10, CAN], [44, CAN]]], ['ash_gardens', 'steady', [[15, CAN], [16, LOSES]]], ['ash_gardens', 'careful', [[10, CAN], [34, CAN], [35, LOSES]]]];
+    const want = [['krells_hold', 'steady', [[9, NEAR], [10, CAN], [17, CAN], [18, LOSES], [80, LOSES]]], ['krells_hold', 'careful', [[9, NEAR], [15, LOW], [16, CAN], [29, CAN], [30, LOSES]]],
+      ['krells_hold', 'bold', [[80, 'Much higher risk, better loot']]], ['muster_barrows', 'steady', [[22, CAN], [23, LOSES]]], ['muster_barrows', 'careful', [[10, CAN], [54, CAN]]],
+      ['hasks_ford', 'careful', [[10, LOW], [11, CAN], [44, CAN]]], ['hasks_ford', 'steady', [[22, CAN], [23, LOSES]]], ['the_slake', 'careful', [[22, LOW], [23, CAN], [24, CAN], [25, LOSES]]],
+      ['mosslight_glade', 'steady', [[9, NEAR], [11, CAN], [15, CAN]]], ['mosslight_glade', 'careful', [[12, LOW], [13, CAN]]], ['pyre_field', 'steady', [[17, CAN], [18, LOSES]]], ['pyre_field', 'careful', [[24, CAN], [25, LOSES]]], ['coppercap_warrens', 'careful', [[26, CAN], [27, LOSES]]],
+      ['the_icehouse', 'steady', [[9, NEAR], [15, CAN], [16, LOSES]]], ['the_icehouse', 'careful', [[10, LOW], [11, CAN], [29, CAN], [30, LOSES]]], ['ash_gardens', 'steady', [[22, CAN], [23, LOSES]]], ['ash_gardens', 'careful', [[10, CAN], [34, CAN], [35, LOSES]]]];
     for (const [hunt, risk, list] of want) for (const [under, words] of list) if (at(hunt, under, risk) !== words) fails.push('QW-GOLD ' + under + ' Levels under ' + hunt + ' on ' + risk + ' reads ' + JSON.stringify(at(hunt, under, risk)));
     /* every ground a hero can stand 10 Levels under has its own lines, and one with none promises no pay */
     for (const r of rows) if (r.band[0] > 10 && !HL.LOSES_GOLD_UNDER[r.hunt]) fails.push('QW-GOLD ' + r.hunt + ' has no measured lines');
     if (HL.aboveWords({ hunt: 'unmeasured', band: [60] }, 40, 'careful') !== CAN) fails.push('QW-GOLD an unmeasured ground promises ' + HL.aboveWords({ hunt: 'unmeasured', band: [60] }, 40, 'careful'));
-  }
-
-  { // QW-RISK: under the entry no Risk's line promises pay (Careful out-earned Steady there, Bold dies); at the entry it does
-    const PANE = await imp('src/shell/windows/company-pane.js');
-    const el = (a = {}) => ({ a, textContent: '', hidden: false, disabled: false, getAttribute(k) { return k in this.a ? this.a[k] : null; }, setAttribute(k, v) { this.a[k] = String(v); }, hasAttribute(k) { return k in this.a; }, removeAttribute(k) { delete this.a[k]; } });
-    const line = (risk, level) => {
-      const small = [el(), el()], press = Object.assign(el({ 'data-risk': risk }), { querySelectorAll: () => small });
-      const box = Object.assign(el(), { querySelectorAll: () => [press], querySelector: (q) => (/note|depth|gold|die/.test(q) ? el() : null) });
-      PANE.patchStance({ querySelector: (q) => (q === '.hw-limit' ? null : box) }, { character: cs({ danger: { risk, limit: 20, held: {}, playing: null }, gold_estimate: level === null ? undefined : { level, grounds: {} } }) }, { hunt: 'muster_barrows', pending: false, follower: false });
-      return small.map((e) => e.textContent).join(' · ');
-    };
-    const reads = [['careful', 54, 'No Death · Retreats'], ['careful', 55, 'No Death · Shallow'], ['bold', 30, 'Death Risk · Rares +25%'], ['bold', 60, 'Death Risk · Rares +25%'],
-      ['steady', 30, 'No Death · Safe Depth'], ['steady', 60, 'No Death · Deeper'], ['careful', null, 'No Death · Shallow']];
-    for (const [risk, level, want] of reads) if (line(risk, level) !== want) fails.push('QW-RISK ' + risk + ' at Level ' + level + ' reads ' + JSON.stringify(line(risk, level)));
   }
 
   { // QW-TALLY
@@ -146,15 +121,15 @@ async function pure(base) {
   }
 
   { // QW-PRICE
-    const HG = await imp('src/shell/hunt-go.js'), SB = await imp('src/data/supply-basics.js'), W = await imp('src/core/wage.js'), { DANGER_GROUNDS, DANGER } = await imp('src/data/danger.js');
+    const HG = await imp('src/shell/hunt-go.js'), SB = await imp('src/data/supply-basics.js'), W = await imp('src/core/wage.js'), { DANGER_GROUNDS, DANGER, DEEP, DEPTHS, SAFE_DEPTH } = await imp('src/data/danger.js');
     const store = [{ id: 'salted_shrimp', kind: 'heal', partner: 'cooked_shrimp', heals: 72, mana: 0, price: 4 }];
     const slot = { slot: 0, action: { type: 'consume', id: 'salted_shrimp' }, conditions: [], join: 'and', usable: true };
     const food = (o, hunt) => (HG.beforeLines(cs(Object.assign({ hunt_settings: { preset: 0, presets: [], slots: [slot], store }, state: { gold: 5000 }, inventory: {}, equipment: { weapon: 'practice_sword' } }, o)), { hunt }) || []).find((l) => l.id === 'food') || {};
-    const g = DANGER_GROUNDS.krells_hold, use = (step) => SB.storeUsePrice('salted_shrimp', W.depthStep('krells_hold', step));
-    const open = food({ danger: { risk: 'steady', held: {}, playing: null } }, 'krells_hold').text;
-    if (!(use(g.topStep) > use(g.floorStep)) || open !== 'Food: Salted Shrimp (' + use(g.floorStep) + '–' + use(g.topStep) + ' gp)') fails.push('QW-PRICE a ground not yet held prices the food ' + JSON.stringify(open));
-    const deep = food({ danger: { risk: 'steady', held: { krells_hold: g.topStep }, playing: null } }, 'krells_hold').text, from = use(g.topStep - DANGER.startMargin);
-    if (deep !== 'Food: Salted Shrimp (' + (from < use(g.topStep) ? from + '–' : '') + use(g.topStep) + ' gp)') fails.push('QW-PRICE a ground held at its top prices the food ' + JSON.stringify(deep));
+    const g = DANGER_GROUNDS.krells_hold, END = g.topStep + DEEP.stepsPerDepth * (SAFE_DEPTH - DEPTHS), use = (step) => SB.storeUsePrice('salted_shrimp', W.depthStep('krells_hold', step));
+    const open = food({ danger: { risk: 'steady', limit: 25, held: {}, playing: null } }, 'krells_hold').text;
+    if (!(use(g.topStep) > use(g.floorStep)) || open !== 'Food: Salted Shrimp (' + use(g.floorStep) + '–' + use(END) + ' gp)') fails.push('QW-PRICE a ground not yet held prices the food ' + JSON.stringify(open));
+    const deep = food({ danger: { risk: 'steady', limit: 25, held: { krells_hold: g.topStep }, playing: null } }, 'krells_hold').text, from = use(g.topStep - DANGER.startMargin);
+    if (deep !== 'Food: Salted Shrimp (' + (from < use(END) ? from + '–' : '') + use(END) + ' gp)') fails.push('QW-PRICE a ground held at its top prices the food ' + JSON.stringify(deep));
     if (food({}, null).text !== 'Food: Salted Shrimp (4 gp)') fails.push('QW-PRICE with no ground picked the food reads ' + JSON.stringify(food({}, null).text));
   }
 
@@ -241,7 +216,6 @@ async function pure(base) {
 }
 
 const MUTANTS = [
-  ['Bold promises a pay it does not bring (QW-RISK)', 'src/data/text/hunts.js', "stance_line_bold: 'Death Risk · Rares +25%'", "stance_line_bold: 'Death Risk · High Pay'"],
   ['QW-UNIT the House is bought in the House', 'src/data/hunt-tutorial.js', "t(deed.name === say('House') ? 'coach.goal_house' : 'coach.goal_deed'", "t('coach.goal_deed'"],
   ['QW-DIE a Bold ground in range names no death', 'src/shell/hunt-list.js', "  return r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ?", "  return false ?"],
   ['QW-DIE a Steady ground names a death', 'src/shell/hunt-list.js', "r && risk === 'bold' && Number.isInteger(level) && level >= r.band[0] ?", "r && Number.isInteger(level) && level >= r.band[0] ?"],
@@ -251,14 +225,10 @@ const MUTANTS = [
   ['QW-CHAT the party tab says "No messages yet"', 'src/shell/windows/chat.js', "t(NONE_YET[tab] || 'social.no_messages_yet')", "t('social.no_messages_yet')"],
   ['QW-DIE the hunt page forgets the party', 'src/shell/windows/hunts.js', "levelXpOf(cs), stakes });", "levelXpOf(cs), stakes: [] });"],
   ['QW-DIE Hunt Again forgets the party', 'src/shell/go-ask.js', "lv.xp : null, stakesOf(how.heroes, cs));", "lv.xp : null);"],
-  ['QW-DIE a boss room forgets its Blessings', 'src/shell/room-death.js', "  if (said) out.push(said);\n", ''],
-  ["QW-DIE the tank's own line is the party's", 'src/shell/room-death.js', 'RISKS[risk].fallPm * HOLDER.linePm / 10000', 'RISKS[risk].fallPm / 10'],
   ['QW-GOLD a far Steady ground hides its loss', 'src/shell/hunt-list.js', "sure && gap >= sure ? 'hunts.far_loses_gold' :", "false ? 'hunts.far_loses_gold' :"],
   ['QW-GOLD a far Careful ground hides its risk', 'src/shell/hunt-list.js', "may && (risk === 'steady' || gap >= may)", "may && risk === 'steady'"],
   ['QW-GOLD one rule for every ground', 'src/shell/hunt-list.js', 'LOSES_GOLD_UNDER[r.hunt] || [0, 0, 1]', '[20, 60, 20]'],
   ['QW-GOLD an unmeasured ground promises pay', 'src/shell/hunt-list.js', '|| [0, 0, 1]', '|| [0, 0, 0]'],
-  ['QW-RISK a Risk promises pay under the entry', 'src/shell/windows/company-pane.js', "lv < DANGER_GROUNDS[o.hunt].entryLevel", 'false'],
-  ['QW-RISK no Risk ever says its pay', 'src/shell/windows/company-pane.js', "lv < DANGER_GROUNDS[o.hunt].entryLevel", 'true'],
   ['QW-TALLY an evening of wolves for a four', 'src/data/tally-tasks.js', "label: 'Gray Wolves', count: 18, hoursPm: 800, party: false, soloPm: [500, 1000], fourPm: 150", "label: 'Gray Wolves', count: 18, hoursPm: 800, party: false, soloPm: [5000, 6000], fourPm: 5000"],
   ['QW-TALLY a daily task takes a four half its day', 'src/data/tally-tasks.js', "label: 'Orchard Boars', count: 8, party: false, turns: true, daily: true, soloPm: null,", "label: 'Orchard Boars', count: 80, party: false, turns: true, daily: true, soloPm: null, fourPm: 5000,"],
   ['QW-TALLY her gold follows the count', 'src/data/tally-tasks.js', "gold: goldOf(r, hoursPm) }", "gold: Math.round(goldOf(r, hoursPm) * r.count / 60) }"],

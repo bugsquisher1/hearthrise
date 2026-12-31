@@ -21,7 +21,7 @@
 // Every control is one intent, off from the press until the server answered;
 // the window changes only from the re-read envelope. Nothing is predicted.
 // ════════════════════════════════════════════════════════════════════════
-import { invitesOf, partyMembershipOf, friendRoomOf, huntName } from '../../session/party-sections.js';
+import { invitesOf, inviteOver, partyMembershipOf, friendRoomOf, huntName } from '../../session/party-sections.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { whyLine } from '../widgets/why-line.js';
@@ -33,7 +33,8 @@ import { t } from '../../render/player-text.js';
 import { holdAsks } from '../armed-ask.js';
 import { keylessOn } from '../key-words.js';
 import { homeThenJoin, joinHomeOf } from '../../session/party-home.js';
-import { joinedWords, andWords } from '../../data/party-words.js';
+import { joinedWords } from '../../data/party-words.js';
+import { roomWords } from '../menu-providers.js';
 import { socialDoor, HOST, hostIn } from './social-iron/door.js';
 
 /* THE NEW INTERFACE'S PARTY (?ui=iron, ./party-iron.js) */
@@ -101,8 +102,7 @@ export function fullWords(account, cs, made) {
 /** What a sent invite says: who makes room for the friend, as the right-click Invite says it (menu-providers.js), or that it went. `bare`: only that it
     went, for a hero of your own, and where the seats say who leaves (?ui=iron, party-iron.js: with a long name the foot's line was cut). Pure. */
 export function invitedWords(account, cs, who, bare) {
-  const room = bare ? [] : friendRoomOf(account, cs).names;
-  return room.length ? t(room.length > 1 ? 'party.invite_room' : 'party.invite_room_one', { name: who, room: andWords(room) }) : t('social.invite_sent_to', { r: who });
+  return bare ? t('social.invite_sent_to', { r: who }) : roomWords(friendRoomOf(account, cs), who);
 }
 
 renderParty.patch = function patchParty(body, ctx) {
@@ -118,9 +118,7 @@ renderParty.patch = function patchParty(body, ctx) {
   const seatsKey = partyKey + ':' + (mine ? mine.seats.length : 0);
   if (sc.msgSeats !== seatsKey) { if (sc.msgSeats !== undefined && !sc.pending) sc.msg = ''; sc.msgSeats = seatsKey; }
   /* ...and so does an invitation answered or taken back ("Invite sent to Bertold." stood after Bertold declined); one that has just gone out does not */
-  const asked = (mine && mine.invited) || [];
-  if (sc.wasInvited && !sc.pending && sc.wasInvited.some((n) => !asked.includes(n))) sc.msg = '';
-  sc.wasInvited = asked;
+  if (inviteOver(sc, mine)) sc.msg = '';
   /* The tab the player picked (Your party only while in one); until then Your party while in one, else Invites. */
   const picked = sc.tab === 'party' && !mine && !host ? null : sc.tab;
   if (host) { IRON.patch(host, () => renderParty.patch(body, ctx), (m) => m.patchIron(host, ctx, sc, picked || (inv.length && !mine ? 'invites' : 'party'))); return; }

@@ -36,6 +36,7 @@ export const PLANTS = Object.freeze([
   ['town_shrub_low', 116, 21],
   ['town_shrub_low', 120, 21],
   ['town_well', 105, 29],
+  ['town_firewood', 111, 47], ['town_fish_rack', 128, 55],
   ['town_barrels', 130, 41],
   ['town_firewood', 128, 29],
   ['town_handcart', 130, 45],
@@ -133,5 +134,5 @@ export const PLANTS = Object.freeze([
   ['town_tallgrass', 4, 85], ['town_tallgrass', -21, 86], ['town_bluebells', -12, 86], ['town_tallgrass', 3, 86], ['town_tallgrass', 5, 86],
   ['town_poppies', 7, 86], ['town_shrub_low', -13, 87], ['town_shrub_low', -10, 87], ['town_tallgrass', 4, 87], ['town_daisies', 58, 87],
   ['town_daisies', -19, 88], ['town_fern', -14, 88], ['town_shrub_low', 34, 82], ['town_lilies', 94, 13], ['town_lilies', 91, 60],
-  ['town_lilies', 90, 72], ['town_lilies', 92, 72], ['town_lilies', 91, 77], ['town_lilies', 92, 82], ['town_lilies', 92, 86],
+  ['town_lilies', 90, 69], ['town_lilies', 92, 70], ['town_lilies', 91, 79], ['town_lilies', 92, 82], ['town_lilies', 92, 86],
 ].map((r) => Object.freeze(r)));

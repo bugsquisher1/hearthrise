@@ -300,7 +300,7 @@ export async function closeReplays() {
  *        chain left them (armed: 2027-05-14-arm-switches.sql), so the calendar's
  *        windows run on the wall clock. Default false: quietCalendar below.
  * @param {boolean} [opts.raw] hand back the chain end exactly as the files left
- *        it: none of the three harness switches below (open, premium, calendar).
+ *        it: none of the harness switches below.
  *        For tests/schema-drift.mjs's second apply, which compares the chain end
  *        with itself after the staged tail runs again.
  * @param {Function} [opts.onStep] bootChain's: called after each step this replay applies itself.
@@ -517,6 +517,7 @@ export async function bootReplay({ patches, seedBefore, tolerant = false, upTo, 
     if (!keepClosed) await openTheGame(db);
     await premiumPerCharacter(db);
     await fixtureHeroDoor(db);
+    await openRequestBudget(db);
     if (!liveCalendar) await quietCalendar(db);
   }
   endCapture();
@@ -570,6 +571,17 @@ async function fixtureHeroDoor(db) {
       insert into public.hr_gm_wall_allow (rpc, why) values ('hr_create_character', 'test harness only') on conflict do nothing;
     end if;
   end $door$;`);
+}
+
+/* THE REQUEST BUDGET (supabase/migrations/3111-request-budget.sql) counts an account's requests by the minute on the server's clock. A guard
+   that plays hours through the REST shim in seconds would run out of it, and a slow machine would not, so the harness turns its dial up. The
+   budget itself is proven at its shipped size by tests/request-budget.mjs, which sets the dial back. */
+async function openRequestBudget(db) {
+  await db.exec(`do $budget$ begin
+    if to_regclass('public.hr_call_config') is not null then
+      update public.hr_call_config set calls_per_minute = 1000000;
+    end if;
+  end $budget$;`);
 }
 
 /* THE LIVE CALENDAR (2027-05-14-arm-switches.sql arms the live events for

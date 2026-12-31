@@ -17,6 +17,7 @@ import { STYLE_GEAR_DESC } from './style-gear.js';
 import { BANDED_DESC } from './banded-weapons.js';
 import { BANDED_ARMOR_DESC } from './banded-armor.js';
 import { JOURNEYMAN_DESC } from './journeyman-pieces.js';
+import { MASTER_DESC } from './master-pieces.js';
 import { SHIELD_DESC } from './shields.js';
 import { TRAINING_GEAR_DESC } from './training.js';
 import { CALL_ITEM_DESC } from './boss-calls.js';
@@ -56,13 +57,13 @@ const STEP_LORE = Object.freeze({
   cerecloth: 'Cerecloth is the waxed linen the Keepers wrap the dead in',
 });
 const stepWordOf = (it, mat) => (it.armourClass === 'leather' ? mat.words.leather[0] : it.armourClass === 'cloth' || it.slot === 'cape' ? mat.words.cloth[0]
-  : it.discipline === 'javelin' ? mat.id   // a javelin is named for its metal head
+  : it.discipline === 'javelin' || it.discipline === 'spirit_blades' ? mat.id   // a javelin is named for its metal head
   : it.weaponType === 'ranged' || it.weaponType === 'magic' || it.offhand === 'spellbook' ? mat.words.wood[0] : mat.id);
 const STEP_DESC = Object.fromEntries(Object.entries({ ...GEAR_ITEMS, ...SHIELD_ITEMS, ...SLOT_ITEMS }).filter(([, it]) => it && Number.isInteger(it.step) && STEP_MATERIALS.some((m) => m.step === it.step)).map(([id, it]) => {
   const mat = STEP_MATERIALS.find((m) => m.step === it.step), word = mat ? stepWordOf(it, mat) : null;
   if (!word || !STEP_LORE[word]) throw new Error('item-descriptions.js: ' + id + ' is a step-tier piece whose word (' + word + ') has no STEP_LORE line');
   const n = it.n.toLowerCase();
-  return [id, (/s$/.test(n) ? 'A pair of ' + n : (/^[aeiou]/.test(n) ? 'An ' : 'A ') + n) + '. ' + STEP_LORE[word]];
+  return [id, (/blades$/.test(n) ? 'Three ' + n : /s$/.test(n) ? 'A pair of ' + n : (/^[aeiou]/.test(n) ? 'An ' : 'A ') + n) + '. ' + STEP_LORE[word]];
 }));
 
 export const ITEM_DESC = {
@@ -94,7 +95,7 @@ export const ITEM_DESC = {
   ...CHAMPION_DESC,   // W0: the five field champions' relics
   ...DRINK_DESC,      // lane S2: the six mana drinks
   ...IMBUE_DESC,      // lane c-loot-loop: the imbuement slot's items
-  ...BANDED_DESC, ...BANDED_ARMOR_DESC, ...JOURNEYMAN_DESC,
+  ...BANDED_DESC, ...BANDED_ARMOR_DESC, ...JOURNEYMAN_DESC, ...MASTER_DESC,
   ...STYLE_GEAR_DESC, // lane c-style-gear: the two new tier-2 weapons
   ...SHIELD_DESC,     // lane b-spell-roles: the five shields
   ...TRAINING_GEAR_DESC, // lane/c-training-gear: the training items, one line a skill
@@ -132,7 +133,7 @@ export const ITEM_DESC = {
   'etched_poison_rune': 'A Poison rune that needs a fair amount of skill. Wear gloves, because the etching stains your hands',
   'carved_poison_rune': 'A Poison rune for someone with a lot of skill. Moss won\'t grow anywhere near it',
   'graven_poison_rune': 'The strongest Poison rune, and it takes the most skill to use. The deep cut smells like a swamp',
-  'chalked_rupture_rune': 'Rend, Gash and Butcher’s Cut use one of these each time. The red chalk mark looks like a fresh scratch',
+  'chalked_rupture_rune': 'Your Rupture spells use one of these each cast. The red chalk mark looks like a fresh scratch',
   'scored_rupture_rune': 'A better Rupture rune that needs a bit more skill to use. The mark looks like a torn hide',
   'etched_rupture_rune': 'A Rupture rune that needs a fair amount of skill. The etched lines always look wet',
   'carved_rupture_rune': 'A Rupture rune for someone with a lot of skill. The carved tear snags on your clothes',
@@ -202,18 +203,18 @@ export const ITEM_DESC = {
   'carrot_seed': 'Carrot seed that grows quickly and reliably on an early plot',
   'choirbone': 'A bone that makes a singing sound when you hit it. It only drops in the Hunt',
   'coal': 'Black coal, the fuel that feeds every smelting fire',
-  'cooked_frostfin': 'A hot frostfin dinner. For six minutes after you eat it, you take a little less damage from every hit',
-  'cooked_goldgill': 'A shiny seared goldgill steak. Eat it and your hunts bring in better loot',
-  'cooked_lobster': 'Buttered lobster claw meat. Eat it and you\'ll have better luck with loot',
-  'cooked_moonfish': 'A soft moonfish fillet. Every skill you train learns faster while it lasts',
-  'cooked_pikeperch': 'Pikeperch grilled on a stick by the river. Eat it and you\'ll gather faster',
+  'cooked_frostfin': 'A hot frostfin dinner. However long you cook it, the first bite is cold',
+  'cooked_goldgill': 'A seared goldgill steak with the shiny golden skin left on',
+  'cooked_lobster': 'Buttered lobster claw meat. Cracking the shell takes longer than eating it',
+  'cooked_moonfish': 'A soft moonfish fillet, so pale it almost glows on the plate',
+  'cooked_pikeperch': 'Pikeperch grilled on a stick by the river. Watch out for the bones',
   'roast_rat': 'A whole rat on a stick, roasted until the tail curls. It heals more than shrimp',
   'roast_wolf': 'Wolf meat roasted slow over the coals. It\'s tough, but it heals more than shrimp',
   'bear_steak': 'A fat bear steak, grilled until it drips. It heals more than trout',
   'cooked_shark': 'A thick seared shark steak that fighters eat to hit harder',
   'cooked_shrimp': 'A warm handful of cooked shrimp. It\'s the first thing every new cook learns to make',
   'cooked_swordfish': 'A thick swordfish steak. It\'s a big meal, and it makes you hit harder',
-  'cooked_trout': 'Trout crisped over the coals. Eat it and your skills train a little faster',
+  'cooked_trout': 'Trout crisped over the coals until the skin crackles',
   'copper_ore': 'Soft copper ore. Smelt it into bronze bars at the forge',
   'copper_ring': 'A plain copper ring that gives your attack and strength a small boost',
   'dark_sigil': 'A sigil with runes cut into it that\'s always cold to the touch',
@@ -420,6 +421,7 @@ export const ITEM_DESC = {
   'practice_spellbook': 'Carry it next to a wand. It has the first spells every mage learns',
   'practice_scythe': 'Hold it in both hands to pull monsters off their feet and cut them down up close. It\'s a hay scythe tied to a well chain',
   'practice_grimoire': 'Hold it in both hands to curse monsters from the back row. It\'s a school copybook, and the handwriting is terrible',
+  'practice_spirit_blades': 'Fight up close with empty hands while three blades circle you. They\'re blunt tin blades on a borrowed charm',
   'practice_staff': 'Use it to fight as a healer and keep your party alive. It\'s a straight hazel staff',
   'klappas_club': 'It went into the Hearth twice. It came back out twice',
   'oak_practice_blade': 'An oak practice sword wrapped in hide. It\'s for learning to swing, not for killing',
@@ -562,6 +564,7 @@ const CUT_LINES = Object.freeze({
   true: '{a} balanced true so it lands where you aim. It hits a little lighter',
   heavy: '{a} weighted heavy so it hits harder. It is harder to aim',
   fine: '{n} made with care. Better than the plain {one} in every way',
+  masterwork: '{n} taken apart and rebuilt by a crafter',
 });
 const bare = (n) => { const w = String(n).toLowerCase(); return w.charAt(0).toUpperCase() + w.slice(1); };
 /* ...and a piece named in the plural says "they" (playtest 2026-12-20: "A leather boots ... It sits stiff") */
@@ -571,6 +574,7 @@ const CUT_LINES_MANY = Object.freeze({
   true: '{a} balanced true so they land where you aim. They hit a little lighter',
   heavy: '{a} weighted heavy so they hit harder. They are harder to aim',
   fine: CUT_LINES.fine,
+  masterwork: CUT_LINES.masterwork,
 });
 /* ...and a book is written, not balanced or weighted (a fresh reader, 2026-12-23) */
 const CUT_LINES_BOOK = Object.freeze({
@@ -583,5 +587,5 @@ const CUT_LINES_BOOK = Object.freeze({
 for (const [id, c] of Object.entries(CUT_OF)) {
   if (Object.prototype.hasOwnProperty.call(ITEM_DESC, id)) throw new Error('cut ' + id + ' already has its own line');
   if (ITEMS[c.base]) ITEM_DESC[id] = (ITEMS[c.base].discipline === 'grimoire' ? CUT_LINES_BOOK : namedMany(ITEMS[c.base].n) ? CUT_LINES_MANY : CUT_LINES)[c.cut].replace('{a}', aName(ITEMS[c.base].n))
-    .replace('{n}', bare(ITEMS[c.base].n)).replace('{one}', /hatchets$/i.test(ITEMS[c.base].n) ? 'ones' : /s$/i.test(ITEMS[c.base].n) ? 'pair' : 'one');
+    .replace('{n}', bare(ITEMS[c.base].n)).replace('{one}', /(hatchets|blades)$/i.test(ITEMS[c.base].n) ? 'ones' : /s$/i.test(ITEMS[c.base].n) ? 'pair' : 'one');
 }

@@ -30,14 +30,17 @@ export function openLayer(el, kind, node, { doc, go = null, keeps = null, onClos
   closeLayer(el, kind);
   cls(node, 'is-open', true);
   if (go) attr(go, 'aria-expanded', 'true');
+  /* the bar of a hero no longer on screen: its panel went with it, and takes no more presses */
+  const gone = () => { if (!el.isConnected) closeLayer(el, kind); return !el.isConnected; };
   const onKey = (e) => {
+    if (gone()) return;
     if (!(e.key === 'Escape') || (kind === 'supplies' && layerOpen(el, 'pop'))) return;   // Escape closes the top one only
     e.preventDefault(); e.stopPropagation();
     if (!mayClose()) return;
     closeLayer(el, kind);
     if (go && go.isConnected) go.focus();
   };
-  const onDown = (e) => { if (!node.contains(e.target) && !(go && go.contains(e.target)) && !(keeps && keeps(e.target)) && mayClose()) closeLayer(el, kind); };
+  const onDown = (e) => { if (!gone() && !node.contains(e.target) && !(go && go.contains(e.target)) && !(keeps && keeps(e.target)) && mayClose()) closeLayer(el, kind); };
   doc.addEventListener('keydown', onKey, true);
   doc.addEventListener('pointerdown', onDown, true);
   if (!LAYERS.has(el)) LAYERS.set(el, new Map());

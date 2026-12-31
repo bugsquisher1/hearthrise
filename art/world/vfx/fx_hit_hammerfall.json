@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_hammerfall",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_hammerfall.png",
+  "frame": [
+    52,
+    29
+  ],
+  "anchor_px": [
+    27,
+    4
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 14,
+      "loop": false,
+      "dirs": {
+        "s": 8
+      }
+    }
+  ],
+  "notes": "Hammerfall: the floor cracks open in six lines and its slabs tip up."
+}

@@ -46,7 +46,7 @@ export const EVENT_FX = Object.freeze({
   rare_drop: row({ fx: 'fx_loot_sparkle', at: 'viewed', lift: CHEST, reward: true }),
   mold_found: row({ fx: 'fx_death_ember', at: 't', lift: 0.3, monsterOnly: true, reward: true }),   // the monster that held a Hearth Mold bursts into embers
   rare_roll: null,   // a party's roll: its rare_drop (same instant, the winner) plays the sparkle; the roll is a log line
-  ended: null, death: null, slot_dry: null, pack_reset: null, pull: null, respawn: null, wipe: null, boss_phase: null,
+  ended: null, death: null, slot_dry: null, pack_reset: null, pull: null, pack_joins: null, respawn: null, wipe: null, boss_phase: null,
   /* a monster's spell: its mark on the ground is drawn from marks.js (the server's tiles), not a sprite row here */
   spell: null, spell_end: null,
   counter: null,   // what met an attack (src/data/foe-attacks.js): its words over the monster say it
@@ -89,32 +89,53 @@ export const LOOT_FALL = Object.freeze({
   keepMs: 120000,                 // and one nothing fell for in this long is only in the loot list
   sparkPx: 20, turnMs: 3100,      // a Rare's sparks: how far out, one turn's length
 });
-/* ...and a Trait piece's wax seal among them: the best first, longer on the ground than the rest, and over a Very Rare or a Signature a column of light. */
+/* ...and a Trait piece's wax seal among them: the best first, longer on the ground than the rest, each in a light of its own rarity. */
 export const SEAL_FALL = Object.freeze({
   order: Object.freeze(['signature', 'very_rare', 'rare']),
   tone: Object.freeze({ rare: 'rare', very_rare: 'epic', signature: 'unique' }),   // tokens.css --world-drop-<tone>, and its picture's name
   art: 'assets/ui/iron/report/seal-',   // + tone + .png, the Hunt Report's own seal: 40 x 48, the largest thing that falls
   longerMs: 2400,
-  beam: Object.freeze(['very_rare', 'signature']), beamPx: 108, beamMs: 420,   // how tall the column stands, how long it takes to rise
-  sparkPx: 32,                    // and how far out its sparks turn
+  sparkPx: 32,                    // how far out its sparks turn
+  lightMs: 200,                   // its light (MOMENT_LIGHT) starts this long after it pops, so the ring runs out as it lands
 });
+/* THE LIGHT A FIND OR A LEVEL STANDS IN (src/world/render/moment-light.js), by its tone, in art px and ms: how tall and how wide the column, how
+   long it takes to rise and how long it stands, its motes, and the ring that runs out on the ground as it lands. The rarer the find, the taller
+   and the longer: a Rare's is gone before the seal is, so a long hunt stays calm (owner 2026-12-26: a Rare seal went by unseen). It lies behind
+   whoever stands there, so it never covers the fight. `gold`: a find's column is a pillar of gold in its rarity's color (Tyler 2026-12-27: "a brief golden
+   pillar of light rising from the dropped item"): a Rare item or seal's is over in two seconds. */
+const light = (o) => Object.freeze(o);
+export const MOMENT_LIGHT = Object.freeze({
+  rare: light({ tall: 118, wide: 11, riseMs: 340, holdMs: 1200, motes: 6, ring: 26, gold: true }),
+  level: light({ tall: 88, wide: 17, riseMs: 320, holdMs: 1500, motes: 8, ring: 34 }),
+  epic: light({ tall: 132, wide: 13, riseMs: 440, holdMs: 4600, motes: 6, ring: 30, gold: true }),
+  unique: light({ tall: 150, wide: 15, riseMs: 600, holdMs: 4600, motes: 8, ring: 36, gold: true }),
+});
+export const MOMENT_FADE_MS = 500, MOMENT_RING_MS = 560;
 
 export const HIT_FX = Object.freeze({
   ability: Object.freeze({
-    power_strike: 'fx_power_strike', stagger: 'fx_power_strike', flame_strike: 'fx_flame_volley_puff', rend: 'fx_x_slash', gash: 'fx_x_slash',
-    precision_shot: 'fx_crossbow_bolt_impact', flame_volley: 'fx_flame_volley_puff',
-    lunge: 'fx_power_strike', crack_plate: 'fx_power_strike', kindled_edge: 'fx_flame_volley_puff', cross_cut: 'fx_x_slash', reprisal: 'fx_power_strike',
-    harrow: 'fx_x_slash', red_harvest: 'fx_x_slash', siege_bolt: 'fx_crossbow_bolt_impact', skewer: 'fx_crossbow_bolt_impact', firepot: 'fx_fire_rune_burst',
-    shield_bash: 'fx_shield_blow', shield_throw: 'fx_shield_blow', rime_strike: 'fx_frost_lance_shatter', nettle_field: 'fx_natures_wrath',
-    anvil_drop: 'fx_power_strike', quake_line: 'fx_x_slash', caltrops: 'fx_crossbow_bolt_impact', limepot: 'fx_natures_wrath',
-    press_on: 'fx_power_strike', rimed_edge: 'fx_frost_lance_shatter', half_moon: 'fx_x_slash', butchers_cut: 'fx_x_slash', windrow: 'fx_x_slash',
-    barbed_arrow: 'fx_crossbow_bolt_impact', arrowfall: 'fx_crossbow_bolt_impact', rime_volley: 'fx_frost_lance_shatter', ember_dart: 'fx_fire_rune_burst', hailfall: 'fx_frost_lance_shatter', ember_bed: 'fx_flame_volley_puff',
+    /* ONE HIT, ONE ABILITY (2026-12-27; tests/world-assets.mjs [own-hit]): no two abilities share a picture. 46 shared nine of them. The fx_hit_ rows
+       here are drawn from the ability's own icon by tools/world-art/ability-hits.mjs; the older ones stay with the ability they were drawn for */
+    power_strike: 'fx_power_strike', shield_bash: 'fx_shield_blow', cross_cut: 'fx_x_slash', flame_volley: 'fx_flame_volley_puff', reap: 'fx_scythe_cut',
+    fireball: 'fx_fire_rune_burst', frost_lance: 'fx_frost_lance_shatter', green_sickness: 'fx_natures_wrath',
+    flame_strike: 'fx_hit_flame_strike', rime_strike: 'fx_hit_rime_strike', shield_throw: 'fx_hit_shield_throw', give_it_back: 'fx_hit_give_it_back', frost_slam: 'fx_hit_frost_slam',
+    lunge: 'fx_hit_lunge', kindled_edge: 'fx_hit_kindled_edge', reprisal: 'fx_hit_reprisal', press_on: 'fx_hit_press_on', rimed_edge: 'fx_hit_rimed_edge', half_moon: 'fx_hit_half_moon',
+    turning_cut: 'fx_hit_sweeping_blow', crack_plate: 'fx_hit_sunder_armor', anvil_drop: 'fx_hit_anvil_drop', quake_line: 'fx_hit_quake_line', topple: 'fx_hit_topple', stagger: 'fx_hit_stagger',
+    rend: 'fx_hit_rend', gash: 'fx_hit_gash', harrow: 'fx_hit_harrow', red_harvest: 'fx_hit_red_harvest', butchers_cut: 'fx_hit_butchers_cut', windrow: 'fx_hit_windrow',
+    precision_shot: 'fx_hit_precision_shot', raking_shot: 'fx_hit_raking_shot', barbed_arrow: 'fx_hit_barbed_arrow', arrowfall: 'fx_hit_arrowfall', rime_volley: 'fx_hit_rime_volley', all_together: 'fx_hit_all_together',
+    siege_bolt: 'fx_hit_siege_bolt', skewer: 'fx_hit_skewer', firepot: 'fx_hit_firepot', caltrops: 'fx_hit_caltrops', limepot: 'fx_hit_limepot',
+    full_circle: 'fx_hit_full_circle', far_hook: 'fx_hit_far_hook', harvest_ring: 'fx_hit_harvest_ring',
+    ember_dart: 'fx_hit_ember_dart', hailfall: 'fx_hit_hailfall', ember_bed: 'fx_hit_ember_bed', hoarfrost: 'fx_hit_hoarfrost', nettle_field: 'fx_hit_nettle_field',
+    /* the Ultimate Abilities (Tyler's yes 2026-12-28) */
+    white_out: 'fx_hit_white_out', bleed_them_dry: 'fx_hit_bleed_them_dry', nothing_wasted: 'fx_hit_nothing_wasted', dead_weight: 'fx_hit_dead_weight',
+    battering_ram: 'fx_hit_battering_ram', hammerfall: 'fx_hit_hammerfall', straight_through: 'fx_hit_straight_through', short_fuse: 'fx_hit_short_fuse', sentry_turret: 'fx_hit_sentry_turret',
+    powder_keg: 'fx_hit_powder_keg', bowled_over: 'fx_hit_bowled_over', dont_let_go: 'fx_hit_dont_let_go', tear_loose: 'fx_hit_tear_loose', scarecrow: 'fx_hit_scarecrow',
+    crossed_out: 'fx_hit_crossed_out', loose_binding: 'fx_hit_loose_binding', living_flame: 'fx_hit_living_flame',
     /* the new weapons' own (tools/world-art/import-weapon-fx-2026-12-24.mjs) */
     pinning_throw: 'fx_pinning_throw', impale: 'fx_impale', spear_volley: 'fx_spear_volley', hunters_resolve: 'fx_hunters_resolve',
     finishing_throw: 'fx_finishing_throw', barbed_spear: 'fx_barbed_spear',
-    reap: 'fx_scythe_cut', long_cut: 'fx_long_cut', far_hook: 'fx_scythe_cut', full_circle: 'fx_scythe_cut', harvest_ring: 'fx_scythe_cut',
+    long_cut: 'fx_long_cut',
     ink_lash: 'fx_ink_lash', unwrite: 'fx_unwrite', slow_rot: 'fx_slow_rot', turn_the_page: 'fx_turn_the_page', kindling_page: 'fx_kindling_page', last_page: 'fx_last_page',
-    fireball: 'fx_fire_rune_burst', frost_lance: 'fx_frost_lance_shatter', green_sickness: 'fx_natures_wrath',
   }),
   /* a curse's picture shows as it lands; its ticks (a `dot` of the same id) show their element's spark only */
   once: new Set(['slow_rot', 'kindling_page', 'barbed_spear']),
@@ -144,7 +165,8 @@ export const HIT_FX = Object.freeze({
    spells land where they are aimed; their burst is the hit. */
 const BOLT = Object.freeze({ ranger: 'fx_crossbow_bolt_projectile', skirmisher: 'fx_thrown_spear', mage: 'fx_wand_bolt', healer: 'fx_staff_bolt' });
 export const PROJECTILE = Object.freeze({
-  ability: Object.freeze({ fireball: null, green_sickness: null,
+  ability: Object.freeze({ fireball: null, green_sickness: null, all_together: null, sentry_turret: null, powder_keg: null, crossed_out: null, back_from_the_page: null, thrown_back: null,   // (its arrow is drawn by big-moves.js, held until the party's blows land with it)
+   
     ink_lash: null, unwrite: null, slow_rot: null, turn_the_page: null, kindling_page: null, last_page: null }),   // a Grimoire writes on its target: no wand orb flies
   role: BOLT,
   /* THE VIEWED HERO'S ARROW BY ITS WORN AMMO (lane/art-gen-1209-combat): an arrow tier flies its own head; bolts and a party's
@@ -206,6 +228,9 @@ export const DEATH_FX = row({
     Vermin: 'fx_death_vermin', Construct: 'fx_death_construct', Plant: 'fx_death_plant', Dragon: 'fx_death_dragon', Elemental: 'fx_death_elemental',
     'Extra Dimensional': 'fx_death_wisp' }),
 });
+
+/* What hangs over a monster's head for seconds, and how many of its frame's rows are drawn, from the top: a number stays under it, never on it (canvas-backend.js). */
+export const HEAD_SIGNS = new Map([[EVENT_FX.mark.fx, 15]]);
 
 /* A BLOW'S WEIGHT (ART_DIRECTION §11): a hero's critical hit prints gold, `scale` times a hit's size, with a `popMs` pop to `pop` and back; so
    does, in its own red, a blow that took a hero at least `heavyShare` of its max HP (combat-juice.js weightOf). */

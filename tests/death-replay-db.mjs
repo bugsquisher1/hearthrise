@@ -28,14 +28,17 @@ import { HARNESS } from './hunt-sessions-settle.mjs';
 import { buildFour, lightSwitches, OWN_FOUR } from './per-player-cost.mjs';
 import { bootReplay } from './schema-replay.mjs';
 import { isMain } from './_is-main.mjs';
+import { DANGER_GROUNDS, DEEP, DEPTHS } from '../src/data/danger.js';
 import { readClips } from '../src/hunt-view/death-playback.js';
 
 const { ROOT, loadEdge, pinDice, one, q, makeExec, groundsOf } = HARNESS;
 const UID = '00000000-0000-4000-8000-00000000d1e0', OTHER = '00000000-0000-4000-8000-00000000d1e1';
 const js = JSON.stringify;
 const POLL_MS = 16000, FLUSH_MS = 90000, SPAN_MS = 15 * 60000;
-/* per-player-cost's Level 50 four on a ground too deep for it */
+/* per-player-cost's Level 50 four on a ground too deep for it, at Depth 33, past the safe ones, where a hero dies */
 const SHAPE = { ...OWN_FOUR, hunt: 'krells_hold', level: 70 };
+
+const DEEP_STEP = DANGER_GROUNDS.krells_hold.topStep + DEEP.stepsPerDepth * (33 - DEPTHS);
 
 const claim = (db, uid) => db.query("select set_config('request.jwt.claims', $1, true), set_config('request.jwt.claim.sub', $2, true)", [JSON.stringify({ sub: uid, role: 'authenticated' }), uid]);
 const ask = async (db, uid, sid) => { await claim(db, uid); await db.query('delete from public.hr_rate_counters where user_id = $1', [uid]); return one(db, 'select public.hr_death_replay($1::uuid)', [sid]); };
@@ -49,15 +52,16 @@ async function party(db, M) {
   let times = 0;
   const as = async (uid) => {
     await claim(db, uid);
-    if (++times === 2) {   // seated, not yet out: the leader puts the party on Bold
-      const r = await one(db, "select public.hr_hunt_risk_set(0, 'bold', $1::uuid)", [crypto.randomUUID()]);
-      if (!r || r.ok !== true) throw new Error('Bold refused: ' + JSON.stringify(r).slice(0, 200));
+    if (++times === 2) {   // seated, not yet out: the leader lets the party go past the safe Depths
+      const r = await one(db, 'select public.hr_hunt_depth_limit_set(0, 60, $1::uuid)', [crypto.randomUUID()]);
+      if (!r || r.ok !== true) throw new Error('the Depth Limit was refused: ' + JSON.stringify(r).slice(0, 200));
     }
   };
   const { slots, sids } = await buildFour(db, M, UID, SHAPE, { as });
   const t = `date_trunc('second', now() - make_interval(secs => ${SPAN_MS / 1000 + 120}))`;
   await db.query(`update public.hunt_sessions set entered_at = ${t} - interval '1 minute', hunt_from = ${t}, settled_to = ${t}, next_swing_at = ${t} where id = any ($1::uuid[])`, [sids]);
   await db.query(`update public.hunt_instances i set settled_to = ${t}, next_swing_at = ${t} from public.hunt_sessions h where h.instance_id = i.id and h.id = any ($1::uuid[])`, [sids]);
+  await db.query('update public.hunt_instances i set world = null, danger = $2, danger_top = $2 from public.hunt_sessions h where h.instance_id = i.id and h.id = any ($1::uuid[])', [sids, DEEP_STEP]);
   return { slots, sids };
 }
 
@@ -81,7 +85,7 @@ async function hunt(db, M, { open, late = 0, exec = makeExec(db), each = async (
   for (let now = start + late + (open ? POLL_MS + 37 : FLUSH_MS); now <= start + SPAN_MS; now += open ? POLL_MS : FLUSH_MS) {
     const alive = await q(db, 'select slot from public.hunt_sessions where id = any ($1::uuid[]) and ended_at is null order by slot', [sids]);
     if (!alive.length) break;
-    const o = { exec, user: UID, slot: alive[0].slot, bucket: null, grounds: groundsOf(M), atMs: now };
+    const o = { exec, user: UID, slot: alive[0].slot, bucket: null, grounds: groundsOf(M), atMs: now, budget: M.HS.engineBudget(undefined, () => 0, () => 0, null) };   /* no engine time counted: a busy computer cuts no window short, so two runs save at the same moments */
     const v = await M.HS.settleHunt(open ? { ...o, mode: 'settle', project: true, live: true, poll: true, confirm: true, look: true, minWindowMs: 13000 } : { ...o, mode: 'tick', minWindowMs: 0 });
     kinds.push(v.outcome);
     await each(sids, now);

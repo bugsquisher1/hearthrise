@@ -562,6 +562,14 @@ export const INTENT_REGISTRY = Object.freeze({
   /* TEST A TALENT BUILD (./talent-test.js) — a READ. `talent_test` is NOT an hr_rate_gate bucket (as `market_read`): hr_talent_test_read spends its
      own counters, 6 a minute and 60 an hour an account, before anything else is read. No key: a repeat plays the same fights. */
   talent_test: Object.freeze({ bucket: 'talent_test', needsKey: false, collectsFirst: false }),
+  /* AN ARENA PRACTICE FIGHT (./arena.js) — as talent_test: hr_arena_read spends its own counters, 6 a minute and 90 an hour. The key is
+     kept with its fight (3200-arena.sql): a press asked about again is answered with the fight it made, and a ranked one is rated once. */
+  arena_fight: Object.freeze({ bucket: 'arena_fight', needsKey: true, collectsFirst: false }),
+  /* BOSS TRIALS (./trial.js). Neither is an hr_rate_gate bucket: hr_trial_open and hr_trial_saved spend their own counters (12 and 6 a minute an
+     account) before anything else. `trial_fight` needs a key: a repeat answers the same try and never spends a second. No settle first: a copy
+     of the hero fights, and its hunt goes on untouched. */
+  trial_fight: Object.freeze({ bucket: 'boss_trial', needsKey: true, collectsFirst: false }),
+  trial_film: Object.freeze({ bucket: 'boss_trial_film', needsKey: false, collectsFirst: false }),
   /* ── THE WEIGHHOUSE (market lane 2; ./market.js, 2027-01-12-market-account.sql) ──
      THE WRITES: `bucket: 'shop'`, the b355 ruling kept. Every market write spends
      ONE `shop` token at the edge before any database work (the boolean gate for a
@@ -729,6 +737,13 @@ export const INTENT_ERRORS = Object.freeze({
   FEATURE_OFF: 'feature_off',
   TEST_NO_FIGHT: 'test_no_fight',
   TEST_BUSY: 'test_busy',
+  /* AN ARENA FIGHT (./arena.js):
+       bad_arena     400 — `arena` is no fight to play (request.js readArena), or the mode needs an opponent and none is named
+       arena_four    409 — one of the four slots holds no hero
+       no_opponent   409 — the party named is gone, or is the caller's own */
+  BAD_ARENA: 'bad_arena',
+  /* 400 — trial_fight, trial_film: `board` is no Boss Trials board (request.js readBoard) */
+  BAD_BOARD: 'bad_board',
 
   /* ── THE GOLD VERBS (b351) ───────────────────────────────────────────────
      Read the pairs. Each one exists because collapsing it into its neighbour

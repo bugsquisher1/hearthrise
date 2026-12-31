@@ -9,10 +9,11 @@
 import '../../../data/text/late/annex.js';
 import '../../../data/text/late/ironhud.js';
 import { ATTACK_KINDS } from '../../../data/condition-metrics.js';
+import { isUltimate } from '../../../data/abilities.js';
 import { CONSUMABLES } from '../../../data/consumables.js';
 import { ABILITY_ART, ABILITY_DIR } from '../../../data/item-art.js';
 import { EQUIP_SLOT_META } from '../../../data/gathering.js';
-import { bagOf, bankOf, equipmentOf, skillsOf, skillLevelsOf, carriedOf } from '../../../session/item-sections.js';
+import { bagOf, bankOf, equipmentOf, skillsOf, skillLevelsOf, usableOf } from '../../../session/item-sections.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { pieceById, wornPieceOf } from '../../../session/piece-sections.js';
 import { IK } from '../../../render/iron-kit.js';
@@ -25,7 +26,7 @@ import { barGroups, freeAfter, groupOffers } from '../../bar-groups.js';
 import { castOf } from '../../cast-facts.js';
 import { pieceName } from '../../piece-words.js';
 import { actionIconHtml, itemIconHtml, itemName } from '../../widgets/bits.js';
-import { KIND_NAME, foodTipHtml } from '../../widgets/iron-supplies.js';
+import { KIND_NAME, foodTipHtml, whereRows } from '../../widgets/iron-supplies.js';
 import { emptyTipHtml, whenRows } from '../../widgets/iron-waits.js';
 import { slotNumbers } from '../../widgets/iron-slots.js';
 import { abilitySub, hintHtml, saysHtml } from '../../ability-says.js';
@@ -116,16 +117,19 @@ export function readBar(cs, draft, view) {
   const slots = draft ? draft.slots.map(viewSlot) : [], plan = barGroups(slots, view ? view.role : null), offers = groupOffers(plan.groups, slots, view ? view.discipline : null, skillsOf(cs));
   const counts = new Map();
   for (const s of view ? view.slots : []) if (s && !s.empty && Number.isInteger(s.count)) counts.set(keyOfAction(s.action), s.count);
+  /* a supply counts all the hero can use, Storage too: a full Storage behind an empty bag read 0 in red (Tyler, 2026-12-30) */
+  const has = new Map((usableOf(cs) || []).map((r) => [r.id, r.qty]));
+  for (const s of slots) if (!s.empty && s.action.type !== 'ability' && has.has(s.action.id)) counts.set(keyOfAction(s.action), Math.max(counts.get(keyOfAction(s.action)) || 0, has.get(s.action.id)));
   const { food, drink, ammo } = plan.supplies;
   return { slots, free: plan.free, next: plan.next, rank: plan.rank, counts, store: (view && view.store) || [], role: view ? view.role : null, set: view,
     groups: [{ id: 'supplies', name: t('ironhud.supplies'), at: food.concat(drink, ammo), per: SUPPLY_COLS, add: null }].concat(plan.groups.map((g, i) => ({ id: 'group_' + g.id, name: t('ironhud.group_' + g.id), at: g.at, per: ABILITY_COLS, add: offers[i].add }))) };
 }
 
-/* what a tile shows in its corner: how many are carried, Shop for one bought at each use, 0 for one that has run out */
+/* what a tile shows in its corner: how many the hero can use, Shop for one bought at each use, 0 for one that has run out */
 function stockHtml(cs, b, sl) {
   const shop = '<small class="ld-shop">' + esc(t('ironhud.shop')) + '</small>';
   if (sl.action.type === 'ability') {
-    const k = castOf(sl.action, { bag: carriedOf(cs), store: b.store, skills: skillsOf(cs), set: b.set }), rune = k && k.rune;
+    const k = castOf(sl.action, { bag: usableOf(cs), store: b.store, skills: skillsOf(cs), set: b.set }), rune = k && k.rune;
     return !rune || !rune.id ? '' : rune.source === 'store' ? shop : '<small class="ld-qty">' + whole(rune.have) + '</small>';
   }
   const n = b.counts.get(keyOfAction(sl.action)) || 0, c = CONSUMABLES[sl.action.id];
@@ -136,8 +140,8 @@ function stockHtml(cs, b, sl) {
 const whenLine = (sl) => (sl.enabled === false ? t('ironhud.off') : '');
 function tileHtml(ctx, b, g, i) {
   const sl = b.slots[i], name = actionName(sl.action);
-  return '<li class="ld-cell' + (sl.enabled === false ? ' is-off' : '') + '" data-slot="' + i + '" data-grp="' + g.id + '" data-tip="slot.' + i + '" data-hs-act="b-slot" role="button" tabindex="0" aria-label="'
-    + esc([name, b.rank.has(i) ? t('ironhud.priority') + ' ' + b.rank.get(i) : '', whenLine(sl)].filter(Boolean).join(', ')) + '"><span class="ld-ico">' + actionIconHtml(ctx.glyphs, sl.action) + '</span>'
+  return '<li class="ld-cell' + (sl.enabled === false ? ' is-off' : '') + (isUltimate(sl.action.id) ? ' is-ult' : '') + '" data-slot="' + i + '" data-grp="' + g.id + '" data-tip="slot.' + i + '" data-hs-act="b-slot" role="button" tabindex="0" aria-label="'
+    + esc([name, b.rank.has(i) ? t('ironhud.priority') + ' ' + b.rank.get(i) : isUltimate(sl.action.id) ? t('ironhud.ultimate') : '', whenLine(sl)].filter(Boolean).join(', ')) + '"><span class="ld-ico">' + actionIconHtml(ctx.glyphs, sl.action) + '</span>'
     + (b.rank.has(i) ? '<small class="ld-pri">' + b.rank.get(i) + '</small>' : '') + stockHtml(ctx.character, b, sl) + '</li>';
 }
 function groupHtml(ctx, b, g) {
@@ -169,16 +173,16 @@ export function slotTip(ctx, b, i) {
   if (!sl || sl.empty) return '';
   const a = sl.action, off = sl.enabled === false ? IK.row(t('ironhud.automation'), t('ironhud.off'), { tone: 'loss' }) : '';
   if (a.type === 'ability') {
-    const k = castOf(a, { bag: carriedOf(cs), store: b.store, skills: skillsOf(cs), set: b.set });
+    const k = castOf(a, { bag: usableOf(cs), store: b.store, skills: skillsOf(cs), set: b.set });
     if (!k) return IK.tip({ name: actionName(a) }, off, whenRows(sl));
     return IK.tip({ icon: ABILITY_ART.includes(a.id) ? ABILITY_DIR + a.id + '.png' : null, name: actionName(a), sub: abilitySub(a.id) },
-      off + saysHtml(a.id) + slotNumbers(k, null, b.store) + hintHtml(a.id), IK.row(t('ironhud.priority'), String(b.rank.get(i))) + whenRows(sl));
+      off + saysHtml(a.id) + slotNumbers(k, null, b.store) + hintHtml(a.id), (b.rank.has(i) ? IK.row(t('ironhud.priority'), String(b.rank.get(i))) : '') + whenRows(sl));
   }
   const c = CONSUMABLES[a.id], n = b.counts.get(keyOfAction(a)) || 0;
   if (c) { const row = c.source === 'store' ? b.store.find((r) => r.id === a.id) : null; return foodTipHtml(ctx, { kind: c.kind === 'drink' ? 'drink' : 'food', id: a.id, n, price: row ? row.price : null }, (_, amount) => amount, sl); }
   /* a shot, or "the loaded ammunition": whatever the hero wears in the slot */
   const shot = Object.hasOwn(ATTACK_KINDS, a.id) ? (equipmentOf(cs) || {}).ammo : a.id;
-  return IK.tip({ name: actionName(a), sub: KIND_NAME.ammo }, off + (shot && shot !== a.id ? IK.row(t('ironhud.worn'), itemName(shot)) : '') + IK.row(t('hud.ir_carried'), whole(n), n > 0 ? {} : { tone: 'loss' }), whenRows(sl));
+  return IK.tip({ name: actionName(a), sub: KIND_NAME.ammo }, off + (shot && shot !== a.id ? IK.row(t('ironhud.worn'), itemName(shot)) : '') + (shot ? whereRows(cs, { id: shot, n }, null, !(n > 0)) : ''), whenRows(sl));
 }
 /** An empty tile's: what the group could still take. */
 export function freeTip(b, id) {

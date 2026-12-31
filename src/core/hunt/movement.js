@@ -29,8 +29,8 @@ import { HUNT_TUNING } from '../../data/hunt-tuning.js';
 import { walkable, astar, bfsTo, bfsWithin, cheb, dist2, stepCost, tileKey } from './grid.js';
 import { leashAllows, inArea } from './leash.js';
 import { trackStep } from './events.js';
-import { isHero, isMonster } from './sides.js';
-import { hasEffect } from './status-effects.js';
+import { isHero, isMonster, isPlaced, sideOf, turnOf } from './sides.js';
+import { hasEffect, paceOf } from './status-effects.js';
 
 /* What this module keeps on the persisted world (world-state.js encodes it). */
 export const PERSISTED = Object.freeze({
@@ -57,6 +57,9 @@ export function unitById(inst, id) {
   for (let i = 0; i < us.length; i++) if (us[i].id === id) return us[i];
   return null;
 }
+/** WHO HERO `u` FOLLOWS: the pull leader; in an arena, whose two sides each have one, its own side's (`inst.leads`, src/core/arena/fight.js). */
+export const leaderFor = (inst, u) => (isPlaced(u) ? (inst.leads && inst.leads[sideOf(u)]) || null : leaderOf(inst));
+
 export const leaderOf = (inst) => {
   const k = Number.isInteger(inst.world.leader) ? unitById(inst, inst.world.leader) : null;
   return k && k.alive ? k : null;
@@ -85,7 +88,7 @@ function blocks(inst, u, x, y) {
 /** Plan a path for `u`; the leash vetoes every tile a monster may not stand on. */
 function plan(inst, u, gx, gy, avoid) {
   const veto = (x, y) => !leashAllows(inst, u, x, y) || (avoid ? avoid(x, y) : false);
-  return astar(inst.grid, u.x, u.y, gx, gy, veto, HUNT_TUNING.pathNodeCap);
+  return astar(inst.grid, u.x, u.y, gx, gy, veto, HUNT_TUNING.pathNodeCap, turnOf(inst, u));
 }
 
 /** Is there a way to (gx, gy) for `u` round every monster standing now (occupancy fresh)? */
@@ -101,7 +104,7 @@ export function reachable(inst, u, gx, gy) {
  * tiles longer than the straight one: a corridor a monster fills is waited out, never walked round the map (as wayRound, below).
  */
 export function goToNearest(inst, u, goal, veto, slack) {
-  const p = bfsTo(inst.grid, u.x, u.y, goal, (x, y) => blocks(inst, u, x, y) || !leashAllows(inst, u, x, y) || (veto ? veto(x, y) : false), HUNT_TUNING.pathNodeCap);
+  const p = bfsTo(inst.grid, u.x, u.y, goal, (x, y) => blocks(inst, u, x, y) || !leashAllows(inst, u, x, y) || (veto ? veto(x, y) : false), HUNT_TUNING.pathNodeCap, turnOf(inst, u));
   if (!p) return null;
   if (!p.length) { clearGoal(u); return [u.x, u.y]; }
   const end = p[p.length - 1];
@@ -116,7 +119,7 @@ export function goToNearest(inst, u, goal, veto, slack) {
  * `veto(x, y)` refusing more (grid.bfsWithin): { tiles: [[x, y, moves], …] fewest moves first, pathTo(x, y) }.
  */
 export function reachWithin(inst, u, steps, veto) {
-  return bfsWithin(inst.grid, u.x, u.y, steps, (x, y) => blocks(inst, u, x, y) || !leashAllows(inst, u, x, y) || (veto ? veto(x, y) : false));
+  return bfsWithin(inst.grid, u.x, u.y, steps, (x, y) => blocks(inst, u, x, y) || !leashAllows(inst, u, x, y) || (veto ? veto(x, y) : false), turnOf(inst, u));
 }
 
 /** THE WAY ROUND (pull-cycle.js travel): aim `u` at (gx, gy) round every monster standing when that is at most `slack` steps longer than
@@ -136,12 +139,19 @@ export function setDown(inst, u, x, y) {
 }
 
 /** Aim `u` at (gx, gy). The same goal keeps its path (MV-01); no path = stand. `avoid(x, y)` (optional) refuses more tiles on the
-    way (roles.js: a ranged hero's walk keeps off the tiles beside a monster). */
-export function setGoal(inst, u, gx, gy, avoid = null) {
+    way (roles.js: a ranged hero's walk keeps off the tiles beside a monster), at most `slack` steps longer than the plain way: a doorway the
+    pack fills is waited out, never walked round the map (2026-12-27: a healer left a Wickstead barn's fight for a walk of 90 tiles). */
+export function setGoal(inst, u, gx, gy, avoid = null, slack = Infinity) {
   if (u.goal && u.goal[0] === gx && u.goal[1] === gy && (u.path.length || (u.x === gx && u.y === gy))) return;
   u.goal = [gx, gy];
   u.path = plan(inst, u, gx, gy, avoid) || [];
+  if (u.path.length <= slack) return;
+  const plain = plan(inst, u, gx, gy) || [];
+  if (u.path.length > plain.length + slack) u.path = plain;
 }
+
+/** Does somebody else than `u` stand on (x, y), as of the last occupancy()? */
+export const takenBy = (inst, u, x, y) => { const k = tileKey(inst.grid, x, y), m = inst.occ.mon.get(k); return (!!m && m !== u) || (inst.occ.hero.get(k) || 0) > 0; };
 
 /** May monster or hero `u` be set down on (x, y): open ground its leash allows. */
 export const landable = (inst, u, x, y) => walkable(inst.grid, x, y) && leashAllows(inst, u, x, y);
@@ -189,7 +199,7 @@ function tryNextStep(inst, u, sc) {
 
 /** Spend one sub-step of `u`'s travel budget (MV-02). Answers whether it moved. */
 export function stepUnit(inst, u, sc) {
-  let budget = Math.floor((u.speed * sc.dtMs) / 1000);
+  let budget = Math.floor((paceOf(u) * sc.dtMs) / 1000);
   let moved = false;
   for (let guard = 0; guard < 4 && budget > 0; guard++) {
     if (!atRest(u)) {
@@ -337,8 +347,15 @@ const claimed = (claims, x, y) => { for (const s of claims) if (s[0] === x && s[
  */
 export function standable(inst, hero, pocket, x, y, claims = null) {
   if (!inst.occ) occupancy(inst);
+  if (inst.ground.arena === true && stacked(inst, hero, x, y)) return false;
   return walkable(inst.grid, x, y) && !inst.occ.mon.has(tileKey(inst.grid, x, y))
     && inArea(inst, pocket, x, y) && !(claims ? claimed(claims, x, y) : taken(inst, hero, x, y));
+}
+
+/* AN ARENA'S HEROES STAND APART: none chooses a tile right above or below one another hero stands on or walks to, so no name or Health bar is
+   drawn over another hero (2026-12-26: six of eight stood in one column). Eight heroes always leave a tile free beside a target. */
+function stacked(inst, hero, x, y) {
+  return inst.world.units.some((v) => { if (v === hero || !v.alive) return false; const t = heldTile(v); return t[0] === x && Math.abs(t[1] - y) === 1; });
 }
 
 /**
@@ -348,10 +365,13 @@ export function standable(inst, hero, pocket, x, y, claims = null) {
  * standable test of most of the square, and the list is exactly the old one filtered by `keep`.
  */
 export function candidateTiles(inst, hero, pocket, cx, cy, r, keep = null) {
-  const claims = claimsOf(inst, hero);
+  const claims = claimsOf(inst, hero), turn = turnOf(inst, hero);
   const out = [];
-  for (let y = cy - r; y <= cy + r; y++) {
-    for (let x = cx - r; x <= cx + r; x++) if ((!keep || keep(x, y)) && standable(inst, hero, pocket, x, y, claims)) out.push([x, y]);
+  for (let j = 0 - r; j <= r; j++) {
+    for (let i = 0 - r; i <= r; i++) {
+      const x = cx + (turn & 1 ? 0 - i : i), y = cy + (turn & 2 ? 0 - j : j);
+      if ((!keep || keep(x, y)) && standable(inst, hero, pocket, x, y, claims)) out.push([x, y]);
+    }
   }
   return out;
 }

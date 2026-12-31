@@ -88,6 +88,9 @@ async function doorArm(boot) {
   const wantAttacks = ATTACKS.map((a) => [a.id, FOE_ATTACK_SPELLS[a.id].counter, a.risk, c.breakEach[a.id]]).sort((x, y) => (x[0] < y[0] ? -1 : 1));
   if (!same(mine, wantAttacks)) bad.push('CB-DATA his attacks are ' + JSON.stringify(mine) + ', the data says ' + JSON.stringify(wantAttacks));
   if (!same(Object.keys(CALL_ATTACKS[c.monster].rows), Object.keys(c.breakEach))) bad.push('CB-DATA an attack he uses cannot be Broken');
+  /* the clan's chat line spells each attack in SQL: it is the name the game shows (3391: he has no tail, so Tail Lash is Mace Swing) */
+  const said = await one(db, "select prosrc from pg_proc where oid = 'public.hr_clan_boss_tick()'::regprocedure");
+  for (const id of Object.keys(c.breakEach)) if (!said.includes("'" + FOE_ATTACK_SPELLS[id].n + "'")) bad.push('CB-NAMES the clan chat has no "' + FOE_ATTACK_SPELLS[id].n + '"');
   for (const lv of [10, 41, 90, 180]) for (const d of [-400, -30, 0, 45, 5000]) {
     const step = calledStep(lv, g) + d, got = await num(db, 'select public.hr_clan_boss_points($1, $2)', [step, lv]), exp = pointsOfFall(step, lv, g, c.fallPoints);
     if (got !== exp) bad.push('CB-DATA a fall at step ' + step + ', Level ' + lv + ' is ' + got + ' points, the data\'s rule ' + exp);
@@ -193,8 +196,12 @@ async function fightArm(boot) {
   await db.query('update public.hr_clan_boss_fighters set countered = countered || jsonb_build_object($1::text, $2::int) where user_id = $3', [FIRST, c.breakEach[FIRST] * 2, A]);
   await tick(db); await tick(db);
   if (await lines(db, 'broke the Rat King%') !== 1 || !same(await one(db, 'select public.hr_clan_boss_broken($1)', [B]), [FIRST])) bad.push('CB-BROKEN one break made ' + await lines(db, 'broke the Rat King%') + ' lines, the engine reads ' + JSON.stringify(await one(db, 'select public.hr_clan_boss_broken($1)', [B])));
+  /* the poison he left on a four just before the break may still be cured, once, in the first 90 seconds (2026-12-27: Brena's healer does); after that never again */
+  const [a1b, b1b] = [await fighter(db, A), await fighter(db, B)];
+  await hunt(db, M, A, 'closed', from + 30 * 60000, 1.5); await hunt(db, M, B, 'viewed', from + 30 * 60000, 1.5);
   const [a2, b2] = [await fighter(db, A), await fighter(db, B)];
-  await hunt(db, M, A, 'closed', from + 30 * 60000, 30); await hunt(db, M, B, 'viewed', from + 30 * 60000, 30);
+  for (const [u, x, y] of [[A, a1b, a2], [B, b1b, b2]]) if (y.countered[FIRST] - x.countered[FIRST] > 1) bad.push('CB-BROKEN ' + NAMES[u] + '\'s four countered a broken attack ' + (y.countered[FIRST] - x.countered[FIRST]) + ' times in its first 90 seconds');
+  await hunt(db, M, A, 'closed', from + 31.5 * 60000, 28.5); await hunt(db, M, B, 'viewed', from + 31.5 * 60000, 28.5);
   const [a3, b3] = [await fighter(db, A), await fighter(db, B)];
   for (const [u, x, y] of [[A, a2, a3], [B, b2, b3]]) {
     if (y.countered[FIRST] !== x.countered[FIRST]) bad.push('CB-BROKEN ' + NAMES[u] + '\'s four countered a broken attack ' + (y.countered[FIRST] - x.countered[FIRST]) + ' more times');
@@ -379,6 +386,7 @@ const MUTANTS = [
   { name: 'the eighth hour is not the last', arm: 'fight', fn: CREDIT, find: ', r.cap_hours * 3600000::bigint - x.fight_ms);', repl: ');', want: /CB-HOURS past/ },
   { name: 'the engine is not told what is broken', arm: 'fight', fn: F('hr_clan_boss_broken', 'uuid'), find: "e.value->'id' order by", repl: "'\"none\"'::jsonb order by", want: /CB-BROKEN/ },
   { name: 'an attack breaks every minute', arm: 'fight', fn: TICK, find: "or f.broken @> jsonb_build_array(jsonb_build_object('id', a.attack_id))", repl: '', want: /CB-BROKEN one break|more than one row/ },
+  { name: 'the chat says an attack\'s old name', arm: 'door', fn: TICK, find: "else 'Mace Swing' end", repl: "else 'Tail Lash' end", want: /CB-NAMES/ },
   { name: 'he falls again every minute', arm: 'fight', fn: TICK, find: 'fell_at = f.fell_at, claims_end', repl: 'fell_at = null, claims_end', want: /CB-FALL|hr_clan_boss_spoils_pkey/ },
   { name: 'an hour makes a claim', arm: 'fight', fn: TICK, find: 'x.fight_ms >= r.reward_hours * 3600000::bigint and', repl: '', want: /CB-FALL a member an hour/ },
   { name: 'the Spoils are laid at the fall', arm: 'fight', fn: TICK, find: 'if v_shut and f.fell_at is not null then', repl: 'if f.fell_at is not null then', want: /CB-FALL the fall closed/ },

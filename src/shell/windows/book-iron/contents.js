@@ -19,12 +19,14 @@ import { headOf, itemPicture } from './pictures.js';
 import { formulaName } from './page-formula.js';
 import { armsOf, skillWord, howWord } from './page-reading.js';
 import { depthName } from './page-depth.js';
+import { ALL_FINDS, shelves, countOf, countAll } from './collection.js';
+import { share } from './page-collection.js';
 import { targetsName, targetsWords } from './page-targets.js';
 
 const guideName = (id) => (id === TARGETS ? targetsName() : depthName(id));
 
 const nameIn = (kind) => (id) => library()[kind].get(id).name;
-export const PAGE_NAME = Object.freeze({ bestiary: nameIn('creatures'), grounds: (id) => (isGuidePage(id) ? guideName(id) : nameIn('grounds')(id)), items: nameIn('items'), traits: (id) => (HOW_TO.includes(id) ? howWord(id) : slotWord(id)), skills: skillWord, glossary: wordOf, formulas: formulaName });
+export const PAGE_NAME = Object.freeze({ bestiary: nameIn('creatures'), collection: (id) => (id === ALL_FINDS ? t('book.all_grounds') : shelves().get(id).name), grounds: (id) => (isGuidePage(id) ? guideName(id) : nameIn('grounds')(id)), items: nameIn('items'), traits: (id) => (HOW_TO.includes(id) ? howWord(id) : slotWord(id)), skills: skillWord, glossary: wordOf, formulas: formulaName });
 
 /* a slot's picture: the first plain piece worn there */
 const PIECE = new Map();
@@ -75,6 +77,10 @@ export function contents(k, box, o) {
       }
     },
     grounds() { box.append(head(t('depth.guide')), ...DEPTH_PAGES.map(plain), head(t('book.combat')), plain(TARGETS)); for (const [region, list] of groupBy(lib.grounds.values(), (g) => g.region)) box.append(head(region ? t('hunts.region_' + region) : t('book.sec_grounds'), t('book.level')), ...list.map((g) => ground(g.id))); },
+    collection() {
+      box.append(row(['collection', ALL_FINDS], PAGE_NAME.collection(ALL_FINDS), { count: share(countAll(rec).all) }), head(t('book.sec_grounds'), t('book.found')),
+        ...[...shelves().values()].map((s) => { const c = countOf(s, rec).all; return row(['collection', s.id], s.name, { count: share(c), faint: c[0] === 0 }); }));
+    },
     items() { box.append(head(t('book.items'), whole(LISTS.items().length)), ...LISTS.items().map((id) => item(id, { count: whole(lib.sources.get(id).length) }))); },
     traits() {
       for (const id of LISTS.traits()) box.append(HOW_TO.includes(id) ? plain(id) : row(['traits', id], slotWord(id), { pic: pieceFor(id) && itemPicture(k.doc, pieceFor(id)), count: whole(lib.traits.filter((x) => x.slot === id).length) }));

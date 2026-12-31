@@ -17,6 +17,7 @@ import { actionIconHtml } from '../../widgets/bits.js';
 import { actionName } from '../../action-facts.js';
 import { conditionWords, conditionTip, openSlotIn } from '../../bar-draft.js';
 import { resetConfigureView } from '../configure-action-door.js';
+import { isUltimate } from '../../../data/abilities.js';
 import { withPriority } from '../../bar-groups.js';
 import { dropPlan, SLOTS } from '../../prep-draft.js';
 import { slotStock } from '../../../session/hunt-sections.js';
@@ -86,7 +87,7 @@ export function patchGrid(root, ctx, sc, view, off) {
 
 /* OPEN CONFIGURE ACTION ON SLOT i OF THE COPY: hosted, so its Move up and Move down write to the copy, and its Save and Empty slot
    write the copy and then save it (`save`, the builder's Save): one press keeps the change. */
-function openOn(ctx, sc, i, save, kind) {
+function openOn(ctx, sc, i, save, kind, grp) {
   const cs = ctx.character;
   const host = {
     bar: () => sc.draft.slots.slice(),
@@ -96,7 +97,7 @@ function openOn(ctx, sc, i, save, kind) {
     after: () => ctx.refresh('hunt-prep'),
     save,
   };
-  openSlotIn(cs, i, host, kind);
+  openSlotIn(cs, i, host, kind, grp);
   resetConfigureView(cs);
   ctx.show('configure-action');
   ctx.refresh('configure-action');
@@ -153,7 +154,8 @@ function startDrag(ctx, sc, repaint, ev, el) {
     const to = e.type === 'pointerup' ? tileAt(doc, grid, e, grp) : null;
     /* an ability on an empty tile of either group takes the last priority (../../bar-groups.js) */
     const last = to && kindOf(grp) === 'abilities' && to.classList.contains('is-empty');
-    const plan = !d() || !to ? null : last ? withPriority(d().slots, g.from, SLOTS) : dropPlan(d().slots, g.from, slotOf(to));
+    const fixed = (i) => { const w = d().slots[i]; return !!w && isUltimate(w.action.id); };   // an Ultimate goes first: no order to change
+    const plan = !d() || !to || fixed(g.from) || (!last && fixed(slotOf(to))) ? null : last ? withPriority(d().slots, g.from, SLOTS) : dropPlan(d().slots, g.from, slotOf(to));
     if (plan) { d().slots = plan; sc.sorted = false; sc.cleared = false; sc.basic = false; }
     sc.swallowUntil = ctx.now() + SWALLOW_MS;
     repaint();
@@ -180,11 +182,11 @@ export function actGrid(ctx, body, sc, repaint, ev, el, save) {
       return false;
     case 'keydown':
       if (!(ev.key === 'Enter' || ev.key === ' ')) return false;
-      if (d && !sc.pending) openOn(ctx, sc, i, save, kind);
+      if (d && !sc.pending) openOn(ctx, sc, i, save, kind, grp);
       return true;
     case 'click':
       if (sc.swallowUntil && ctx.now() < sc.swallowUntil) { sc.swallowUntil = 0; return true; }
-      if (d && !sc.pending) openOn(ctx, sc, i, save, kind);
+      if (d && !sc.pending) openOn(ctx, sc, i, save, kind, grp);
       return true;
     default: return false;
   }

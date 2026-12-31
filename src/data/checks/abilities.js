@@ -10,7 +10,8 @@ import { FIST_LINE } from '../fists.js';
 import { MONSTER_ROLES } from '../monster-roles.js';
 import { AURAS } from '../auras.js';
 import { STATUSES } from '../statuses.js';
-import { ABILITY_LANES, DISCIPLINES, DISCIPLINE_IDS, ABILITY_TYPES, ABILITY_RULES, ABILITIES, AREA_TARGETS, landsBlow, heals, shells, areaSpec, countersOf, DISCIPLINE_SKILL } from '../abilities.js';
+import { SPIRIT_BLADES } from '../spirit-blades.js';
+import { ULTIMATE_MS, ABILITY_LANES, DISCIPLINES, DISCIPLINE_IDS, ABILITY_TYPES, ABILITY_RULES, ABILITIES, AREA_TARGETS, landsBlow, heals, shells, areaSpec, countersOf, DISCIPLINE_SKILL } from '../abilities.js';
 
 /* a line no player meets (the wraps sample, src/data/fists.js): it plays the shield's free strike and has no Counter */
 const HIDDEN_LINES = Object.freeze([FIST_LINE.family]);
@@ -40,14 +41,36 @@ export function validate(rows = ABILITIES) {
     /* A PAIR: a late row and an early one of every weapon type it has (a sample may give the early one to another too) and of its type, each in one pair at most, the early one with none of its own. */
     if (r.pair !== undefined) {
       const o = rows[r.pair];
-      if (!o || o === r || o.pair !== undefined || o.type !== r.type || !r.disciplines.every((d) => o.disciplines.includes(d)) || !(r.unlock > (o.unlock || 1))) bad('pair names an early row of its weapon type and its type, unlocked before it');
-      if (Object.values(rows).some((x) => x !== r && x.pair === r.pair)) bad('pair ' + r.pair + ' is another row\'s too');
+      if (!o || o === r || o.pair !== undefined || o.type !== r.type || !r.disciplines.every((d) => o.disciplines.includes(d)) || !(r.tree !== undefined || r.unlock > (o.unlock || 1))) bad('pair names an early row of its weapon type and its type, unlocked before it');
+      if (Object.values(rows).some((x) => x !== r && x.pair === r.pair && x.tree === r.tree)) bad('pair ' + r.pair + ' is another row\'s too');
     }
+    /* A TALENT TREE'S BIG MOVE: beside a pair (one of each tree a pair; two trees of one weapon may each teach one), unlocked by its tree alone. */
+    if (r.tree !== undefined && (typeof r.tree !== 'string' || r.pair === undefined || r.unlock !== undefined || r.takes !== undefined)) bad('tree names a Talent Tree, on a row with a pair and no unlock of its own');
+    if (r.tree !== undefined && r.cdMs !== ULTIMATE_MS) bad('an Ultimate Ability is ready again after ULTIMATE_MS, as every one is');
+    const permille = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
+    if (r.calls !== undefined && (!(Number.isInteger(r.calls) && r.calls >= 1 && r.calls <= 4) || !landsBlow(r) || r.target !== 'enemy')) bad('calls is 1..4 blows an ally, on a blow at one enemy');
+    if (r.fells !== undefined && !(r.fells && r.target === 'enemy' && r.topplesMs && permille(r.fells.r, 1, 2) && permille(r.fells.restPm, 1, 1000))) bad('fells is { r: 1..2 tiles, restPm }, on a blow at one enemy with topplesMs');
+    if (r.fuses !== undefined && !(r.fuses && r.target === 'area' && r.status === 'fused' && permille(r.fuses.r, 1, 2) && permille(r.fuses.hitPm, 1, 10000) && permille(r.fuses.steps, 1, 12))) bad('fuses is { r: 1..2 tiles, hitPm, steps }, on an area that leaves the lit arrow');
+    if (r.leap !== undefined && !(r.leap && r.target === 'enemy' && r.reach === r.leap.reach && permille(r.leap.r, 1, 3) && permille(r.leap.landMs, 1, 2000) && permille(r.leap.turnsMs, 1, 10000) && permille(r.leap.sharePm, 1, 1000))) bad('leap is { reach (the row\'s own), r: 1..3 tiles, landMs, turnsMs, sharePm }, on a blow at one enemy');
+    if (r.wave !== undefined && !(r.wave && r.target === 'party' && permille(r.wave.r, 1, 8) && permille(r.wave.far, 0, 4) && permille(r.wave.sharePm, 1, 2000) && permille(r.wave.ms, 1, 2000))) bad('wave is { r, far: 0..4 tiles, sharePm, ms }, on a party heal');
+    if (r.blazes !== undefined && !(STATUSES[r.blazes] && STATUSES[r.blazes].kindles && r.element === 'ember')) bad('blazes is a status that kindles, on a fire blow');
+    if (r.topplesMs !== undefined && (!(Number.isInteger(r.topplesMs) && r.topplesMs > 0) || !landsBlow(r))) bad('topplesMs is a time, on a blow');
+    if (r.shownMs !== undefined && (!(Number.isInteger(r.shownMs) && r.shownMs > 0) || r.tree === undefined)) bad('shownMs is a time in the air, on a Talent Tree\'s own ability');
+    if (r.rescues !== undefined && !(r.rescues === true && r.target === 'ally' && r.allyStatus && r.whenBelowPct)) bad('rescues is true on an ally row with an allyStatus and a line');
+    if (r.spendsSaved !== undefined && !(Number.isInteger(r.spendsSaved) && r.spendsSaved > 0 && landsBlow(r) && r.target === 'area' && Number.isInteger(r.savedLeast) && r.savedLeast > 0)) bad('spendsSaved is a permille on an area blow that waits for savedLeast');
+    if (r.drains !== undefined && !(Number.isInteger(r.drains) && r.drains > 0 && landsBlow(r) && AREA_TARGETS.includes(r.target))) bad('drains is a permille on a shape that lands blows');
+    if (r.drinksPm !== undefined && !(r.drains && permille(r.drinksPm, 1, 200))) bad('drinksPm is 1..200, beside drains');
+    if (r.hexes !== undefined && !(r.hexes === true && r.target === 'enemy' && r.status !== undefined && !landsBlow(r))) bad('hexes is true, on a status laid on one enemy');
+    if (r.slams !== undefined && !(r.slams && r.target === 'enemy' && permille(r.slams.r, 1, 3) && permille(r.slams.restPm, 1, 1000) && permille(r.slams.turnsMs, 1, 10000) && r.reach && r.topplesMs)) bad('slams is { r: 1..3 tiles, restPm, turnsMs }, on a blow with a reach and topplesMs');
+    if (r.rams !== undefined && !(r.rams === true && r.target === 'line' && r.topplesMs)) bad('rams is true, on a line with topplesMs');
+    if (r.rides !== undefined && !(permille(r.rides, 1, 10000) && r.target === 'enemy' && r.reach && r.topplesMs && r.shownMs)) bad('rides is the ms its target turns on the caster, on a blow at one enemy with a reach, topplesMs and shownMs');
+    if (r.lures !== undefined && !(r.lures && permille(r.lures.r, 1, 4) && permille(r.lures.hitPm, 1, 5000) && r.target === 'area' && r.status === 'lured')) bad('lures is { r: 1..4 tiles, hitPm }, on an area that lays lured');
+    if (r.kegs !== undefined && !(r.kegs && permille(r.kegs.r, 1, 4) && permille(r.kegs.hitPm, 1, 5000) && r.target === 'enemy' && r.status === 'keg')) bad('kegs is { r: 1..4 tiles, hitPm }, on a blow at one enemy that lays keg');
+    if (r.carries !== undefined && !(permille(r.carries, 1, 8) && r.target === 'enemy' && landsBlow(r))) bad('carries is 1..8 tiles, on a blow at one enemy');
     /* A row takes over from a move its own weapon no longer holds, and one row a weapon does. */
     if (r.takes !== undefined && (typeof r.takes !== 'string' || r.takes === r.id || Object.values(rows).some((o) => o !== r && o.disciplines.some((d) => r.disciplines.includes(d)) && (o.id === r.takes || o.takes === r.takes)))) {
       bad('takes names a move its weapon no longer holds, each taken over once a weapon');
     }
-    const permille = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
     if (r.few !== undefined && !(r.few && permille(r.few.n, 1, 7) && permille(r.few.pm, 1001, 3000) && landsBlow(r))) bad('few is { n: 1..7 monsters, pm: 1001..3000 } on a row that lands blows');
     if (r.vsStatus !== undefined && !(r.vsStatus && Object.prototype.hasOwnProperty.call(STATUSES, r.vsStatus.status) && permille(r.vsStatus.pm, 1001, 3000) && landsBlow(r))) bad('vsStatus is { status, pm: 1001..3000 } on a row that lands blows');
     if (r.low !== undefined && !(r.low && permille(r.low.pct, 1, 99) && permille(r.low.pm, 1001, 3000) && landsBlow(r))) bad('low is { pct: 1..99 of the target\'s health, pm: 1001..3000 } on a row that lands blows');
@@ -55,17 +78,25 @@ export function validate(rows = ABILITIES) {
     if (r.keeps !== undefined && !(r.keeps === true && r.turnsMs)) bad('keeps is true beside turnsMs');
     if (r.stunMs !== undefined && !(r.target === 'enemy' && Number.isInteger(r.stunMs) && r.stunMs >= STATUSES.stunned.durationMs && r.stunMs % step === 0)) bad('stunMs is whole sub-steps, at least a Stun, on a row that takes one monster');
     if (r.tossMs !== undefined && !(r.target === 'enemy' && Number.isInteger(r.tossMs) && r.tossMs > 0 && landsBlow(r))) bad('tossMs is a time in the air on a row that hits one monster');
-    if (r.spreads !== undefined && !(r.target === 'enemy' && permille(r.spreads, 1, 3) && landsBlow(r))) bad('spreads is 1..3 tiles on a row that hits one monster');
+    if (r.spreads !== undefined && !(r.target === 'enemy' && permille(r.spreads, 1, r.copies ? 5 : 3) && landsBlow(r))) bad('spreads is 1..3 tiles (5 for one that copies) on a row that hits one monster');
     if (r.turns !== undefined && !(r.turnsMs && permille(r.turns, 2, 3))) bad('turns is 2..3 monsters beside turnsMs');
-    if (r.reach !== undefined && !(r.target === 'enemy' && permille(r.reach, 2, 7))) bad('reach is 2..7 tiles on a row that takes one monster');
+    if (r.reach !== undefined && !(r.target === 'enemy' && permille(r.reach, 2, 7)) && !(r.rescues && permille(r.reach, 2, 7))) bad('reach is 2..7 tiles on a row that takes one monster');
     if (r.drags !== undefined && !(r.reach && permille(r.drags, 1, 4) && landsBlow(r))) bad('drags is 1..4 monsters on a row with a reach that lands blows');
     if (r.hooks !== undefined && !(r.hooks === true && r.reach && !r.drags && landsBlow(r))) bad('hooks is true on a row with a reach that lands blows and drags nothing');
     if (r.links !== undefined && !(r.target === 'enemy' && permille(r.links, 1, 6) && STATUSES[r.status] && STATUSES[r.status].linkPm)) bad('links is 1..6 tiles on a row whose status chains (linkPm)');
+    /* (SPIRIT BLADES: how many leave and for how long; the ones that come home; the shapes only a blade flies) */
+    if ((r.blades !== undefined || r.awayMs !== undefined) && !(permille(r.blades, 1, SPIRIT_BLADES.count) && Number.isInteger(r.awayMs) && r.awayMs > 0 && r.awayMs % step === 0 && r.disciplines.join() === SPIRIT_BLADES.key)) bad('blades is 1..' + SPIRIT_BLADES.count + ' beside a whole awayMs, on Spirit Blades alone');
+    if (r.recalls !== undefined && !(r.recalls === true && r.blades === undefined && r.disciplines.join() === SPIRIT_BLADES.key)) bad('recalls is true on a Spirit Blades row that sends none');
+    if (r.holds !== undefined && !(r.holds === true && r.blades)) bad('holds is true on a row that sends blades');
+    if (r.perBlade !== undefined && !(r.perBlade === true && r.recalls && landsBlow(r))) bad('perBlade is true on a row that recalls and lands blows');
+    if (r.returns !== undefined && !(r.returns === true && r.blades && AREA_TARGETS.includes(r.target) && landsBlow(r))) bad('returns is true on a shape a blade flies');
+    if (r.darts !== undefined && !(r.darts === r.blades && r.reach && landsBlow(r))) bad('darts is its blades, on a row with a reach that lands blows');
+    if (r.lends !== undefined && !(r.lends === true && r.blades && r.target === 'party' && r.allyStatus)) bad('lends is true on a party row with blades and an allyStatus');
     if (r.hastens !== undefined && !(r.hastens && rows[r.hastens.move] && Number.isInteger(r.hastens.ms) && r.hastens.ms > 0 && r.hastens.ms % step === 0 && AREA_TARGETS.includes(r.target))) bad('hastens is { move, ms } on a shape');
     if (r.opens !== undefined && !(permille(r.opens, 1, 1000) && landsBlow(r))) bad('opens is a whole permille 1..1000 on a row that lands blows');
     if (r.selfStatus !== undefined && !(r.target === 'self' && Object.prototype.hasOwnProperty.call(STATUSES, r.selfStatus))) bad('selfStatus is a statuses.js id on a self row');
     if (r.allyStatus !== undefined && !(['ally', 'party'].includes(r.target) && Object.prototype.hasOwnProperty.call(STATUSES, r.allyStatus))) bad('allyStatus is a statuses.js id on an ally or a party row');
-    if (r.patch !== undefined && !(AREA_TARGETS.includes(r.target) && landsBlow(r) && STATUSES[r.patch] && STATUSES[r.patch].ground)) bad('patch is a ground status on a shape that lands blows');
+    if (r.patch !== undefined && !((AREA_TARGETS.includes(r.target) || r.leap) && landsBlow(r) && STATUSES[r.patch] && STATUSES[r.patch].ground)) bad('patch is a ground status on a shape that lands blows');
     if (r.fx !== undefined && !(heals(r) && Object.keys(r.fx).every((k) => ['hotAll', 'hotMs', 'cleanse'].includes(k)))) bad('fx is a heal row\'s hotAll, hotMs and cleanse');
     if (!Number.isInteger(r.cdMs) || r.cdMs <= 0 || r.cdMs % step) bad('cdMs is not a whole number of sub-steps');
     for (const k of ['mana', 'ammo', 'magicXpMult']) if (!Number.isInteger(r[k]) || r[k] < 0) bad(k + ' must be an integer >= 0');
@@ -92,7 +123,7 @@ export function validate(rows = ABILITIES) {
     }
     /* A row that lands no blow has no element to land it as (its words would name one that never strikes). */
     if (DAMAGING.includes(r.target) && !landsBlow(r) && 'element' in r) bad('an element on a row that lands no blow');
-    if (r.hitPm !== undefined && (!DAMAGING.includes(r.target) || !Number.isInteger(r.hitPm) || r.hitPm < 100 || r.hitPm > 4000)) bad('hitPm is a damaging row\'s whole share of the blow, 100..4000');
+    if (r.hitPm !== undefined && (!DAMAGING.includes(r.target) || !Number.isInteger(r.hitPm) || r.hitPm < 100 || r.hitPm > (r.tree ? 10000 : 4000))) bad('hitPm is a damaging row\'s whole share of the blow, 100..4000, an Ultimate\'s to 10000');
     for (const k of ['healPm', 'shieldPm']) if (r[k] !== undefined && !(Number.isInteger(r[k]) && r[k] >= 100 && r[k] <= 20000)) bad(k + ' is a whole share of the blow, 100..20000');
     if (r.healHpPm !== undefined && !(Number.isInteger(r.healHpPm) && r.healHpPm >= 1 && r.healHpPm <= 1000 && r.target === 'self')) bad('healHpPm is a self-heal\'s whole share of its own max HP, 1..1000');
     /* THE BEGINNER'S FLOOR (`base`, the header's first hours): a hit's [lo, hi] beside its hitPm, a heal's or a shell's whole number
@@ -121,7 +152,7 @@ export function validate(rows = ABILITIES) {
     if (r.again !== undefined && !(r.again === true && landsBlow(r))) bad('again is true on a row that lands blows, or absent');
     if (r.selfStacks !== undefined && !(Number.isInteger(r.selfStacks) && r.selfStatus && STATUSES[r.selfStatus] && r.selfStacks >= 2 && r.selfStacks <= STATUSES[r.selfStatus].maxStacks)) bad('selfStacks is 2 or more of its selfStatus, up to its maxStacks');
     if (r.costHpPm !== undefined && !(Number.isInteger(r.costHpPm) && r.costHpPm >= 1 && r.costHpPm <= 300 && r.target === 'self' && r.selfStatus)) bad('costHpPm is a whole permille 1..300 of the caster\'s Health on a self row with a selfStatus');
-    if (['ally', 'self'].includes(r.target) && !heals(r) && !shells(r) && !r.selfStatus && !r.allyStatus) bad('a friendly target with no heal and no shield');
+    if (['ally', 'self'].includes(r.target) && !heals(r) && !shells(r) && !r.selfStatus && !r.allyStatus && !r.feeds) bad('a friendly target with no heal and no shield');
     /* A PARTY row heals or shields every living hero within its radius (the tiles round the caster), never both, or lays its `allyStatus` alone. */
     if (r.target === 'party' && !heals(r) && !shells(r) && !r.allyStatus) bad('a party row with no heal, no shield and no status');
     /* A heal or a shell lands on a friend, never on a monster. */

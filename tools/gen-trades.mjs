@@ -62,7 +62,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 2753-imbuements-trade-formulas-catalogue (feat/imbuements-first-nine, 2026-12-24; owner 2026-12-24, the first nine imbuements): the 25 recipes; the ten retired leave the list (a job
    already running lands from its own row). ORDER: after 2750. */
 /* 3121-rat-meat-trade-formulas-catalogue (The First Adventure, Tyler 2026-12-25): 2753 is history; Cook Rat Meat joins the list. */
-export const OUT_NAME = '3121-rat-meat-trade-formulas-catalogue.generated.sql';
+/* 3318-masterwork-trade-formulas-catalogue (2026-12-27): 3121 is history and this forward file carries it whole, with the five Masterwork jobs. */
+/* 3342-masterwork-held-trade-formulas-catalogue (2026-12-27): 3318 is live and history; this forward file is it whole with the five Masterwork jobs closed (`ships` 'later'),
+   as live has held them since that night (the owner: "Let's hold off on switching it on"). */
+export const OUT_NAME = '3342-masterwork-held-trade-formulas-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* THE PINS the self-check holds, a sample (tests/trade-formulas.mjs TF-TWIN sweeps every Level, rung, band and step on the replayed
@@ -230,7 +233,7 @@ export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME);
 function buildSqlRaw(r) {
   const L = r.lever;
   const cols = Object.keys(L);
-  const kindRows = r.kinds.map((k) => `  (${lit(k.id)}, ${lit(k.trade)}, ${lit(k.stage)}, ${lit(k.line)}, ${k.opens}, ${lit(k.ships)}, ${lit(k.rolls)}, ${k.lifePm}, ${k.final}, ${k.workUh}, ${k.ownUh}, `
+  const kindRows = r.kinds.map((k) => `  (${lit(k.id)}, ${lit(k.trade)}, ${lit(k.stage)}, ${lit(k.line)}, ${k.opens}, ${lit(k.ships)}, ${lit(k.rolls)}, ${k.lifePm}, ${k.final}, ${k.sure}, ${k.workUh}, ${k.ownUh}, `
     + `${jsonLit(Object.fromEntries(k.inputs.map((i) => [i.kind, i.n])))}, ${jsonLit(Object.fromEntries(k.hunted.map((h) => [h.stream, h.pm])))})`).join(',\n');
   const xpRows = r.xp.map((x, i) => `(${i + 1}, ${x})`).join(', ');
   const shipped = r.kinds.filter((k) => k.ships === 'v030').length;
@@ -302,6 +305,8 @@ do \$ships\$ begin
     alter table public.hr_trade_kinds drop constraint if exists hr_trade_kinds_ships_check;
     alter table public.hr_trade_kinds add constraint hr_trade_kinds_ships_check check (ships in ('v030', 'later', 'tools')); end if;
 end \$ships\$;
+/* A SURE KIND (a Masterwork, src/data/trades.js FINISH_KINDS): never fails and hands nothing back, whatever its Level, bench or fitting */
+alter table public.hr_trade_kinds add column if not exists sure boolean not null default false;
 create table if not exists public.hr_trade_xp (
   level int    primary key check (level between 1 and 99),
   xp    bigint not null check (xp >= 0)
@@ -343,10 +348,10 @@ comment on table public.hr_trade_ground_bands is '${OUT_NAME}: each Danger scale
 insert into public.hr_trade_levers (id, ${cols.join(', ')}, power_step) values
   (true, ${cols.map((c) => L[c]).join(', ')}, '${r.powerStep}'::float8)
 on conflict (id) do update set ${[...cols, 'power_step'].map((c) => `${c} = excluded.${c}`).join(', ')};
-insert into public.hr_trade_kinds (kind, trade, stage, line, opens, ships, rolls, life_pm, final, work_uh, own_uh, inputs, hunted) values
+insert into public.hr_trade_kinds (kind, trade, stage, line, opens, ships, rolls, life_pm, final, sure, work_uh, own_uh, inputs, hunted) values
 ${kindRows}
 on conflict (kind) do update set trade = excluded.trade, stage = excluded.stage, line = excluded.line, opens = excluded.opens,
-  ships = excluded.ships, rolls = excluded.rolls, life_pm = excluded.life_pm, final = excluded.final, work_uh = excluded.work_uh, own_uh = excluded.own_uh,
+  ships = excluded.ships, rolls = excluded.rolls, life_pm = excluded.life_pm, final = excluded.final, sure = excluded.sure, work_uh = excluded.work_uh, own_uh = excluded.own_uh,
   inputs = excluded.inputs, hunted = excluded.hunted;
 delete from public.hr_trade_recipes where recipe <> all (array[${r.recipes.map((x) => lit(x.id)).join(', ')}]);
 insert into public.hr_trade_recipes (recipe, kind, trade, band, rung, r_level, face, name, inputs, imbue, out) values
@@ -554,7 +559,7 @@ begin
   if not found or p_rung is null then return null; end if;
   v_r := 1 + (p_rung - 1) * c.rung_span;
   if p_rung < k.opens or p_rung > c.rung_count or least(c.max_level, greatest(1, coalesce(p_level, 1))) < v_r then return null; end if;
-  v_y := public.hr_trade_yield_pm(p_level, v_r, p_mastery, p_bench_pm);
+  v_y := case when k.sure then 1000 else public.hr_trade_yield_pm(p_level, v_r, p_mastery, p_bench_pm) end;
   v_per := public.hr_trade_speed_pm(p_level)::numeric * least(${r.paceMax}, greatest(1, coalesce(p_tool_pm, 1000)));
   v_unit := k.own_uh::numeric * 3600000;
   v_att := greatest(0, least(div(greatest(0, coalesce(p_elapsed_ms, 0)) * v_per, v_unit), greatest(0, coalesce(p_count, 0))))::bigint;

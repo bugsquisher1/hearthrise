@@ -18,6 +18,7 @@
 // action is ONE intent with the controls off until the server answers
 // (actions.js). Patched in place (src/render/paint.js).
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/salvage.js';
 import { BAG_CATS, BAG_SORTS, isNew, bagValue, lootToSell, upgradeNeeds, saleMoved, view as bagView, kindOf } from '../../bag-model.js';
 import { homeOf, chestsOf } from '../../../session/home-sections.js';
 import { usePlaces, wherePlaces } from '../../item-lore.js';
@@ -47,7 +48,8 @@ import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
 import { t } from '../../../render/player-text.js';
 import { ironOn, tw } from './iron-words.js';
 import { selectedIds, selectionWords, lockLabel } from './selection.js';
-import { allLocked, pickedRares, planStands } from './rare-picks.js';
+import { allLocked, pickedRares, planStands, salvagePlan } from './rare-picks.js';
+import { forWords } from '../../salvage-words.js';
 import { planCopyHtml, patchPlanCopy } from './plan-copy.js';
 import { cacheLineHtml } from './slot-doors.js';
 import { moldSquaresHtml, moldPanelHtml, patchMolds } from './mold-door.js';
@@ -120,6 +122,7 @@ const msgHtml = () => '<p class="hh-intent-msg" role="status" aria-live="polite"
 /** The selection line ("3 selected · value 120 gp", selection.js) with its bulk tools (the glossary's words, controls.js); it shows while a selection stands. */
 export const selBarHtml = () => '<div class="hw-bulk"><span class="hw-selcount"></span>'
   + '<button type="button" class="hh-tool" data-hs-act="sell-sel">' + tw('controls.sell_selected') + '</button>'
+  + '<button type="button" class="hh-tool" data-hs-act="salvage-sel" hidden>' + t('salvage.salvage_picked') + '</button>'
   + '<button type="button" class="hh-tool" data-hs-act="deposit-sel">' + t('controls.deposit') + '</button>'
   + '<button type="button" class="hh-tool" data-hs-act="lock-sel">' + t('controls.lock') + '</button>'
   + '<button type="button" class="hh-tool" data-hs-act="clear-sel">' + t('controls.clear') + '</button></div>';
@@ -294,6 +297,8 @@ export function patchTools(root, st, ctx) {
   const depWhy = storeOffWhy(st.cs);
   text(root.querySelector('.hw-selcount'), [selectionWords(selIds, st.items, st.shop ? st.shop.bids : null, rares), depWhy].filter(Boolean).join(' · '));
   prop(root.querySelector('[data-hs-act="sell-sel"]'), 'disabled', sc.pending || !st.shop);
+  const salv = root.querySelector('[data-hs-act="salvage-sel"]');   // Rares alone
+  prop(salv, 'hidden', !salvagePlan(st).length); prop(salv, 'disabled', sc.pending);
   const dep = root.querySelector('[data-hs-act="deposit-sel"]');
   prop(dep, 'disabled', sc.pending || !!depWhy);
   attr(dep, 'data-off-why', depWhy || null);
@@ -344,7 +349,7 @@ export function patchTools(root, st, ctx) {
     text(cf.querySelector('.hw-confirm-q'), words[0]);
     text(cf.querySelector('.hw-confirm-note'), words.slice(1).join(' '));
     const yes = cf.querySelector('[data-hs-act="confirm-yes"]');
-    text(yes, sc.confirm.empty ? t('satchel.nothing_to_sell') : t('satchel.sell_for', { total: gold(sc.confirm.plan.total + (sc.confirm.rares ? sc.confirm.rares.total : 0)) }));
+    text(yes, sc.confirm.empty ? t('satchel.nothing_to_sell') : sc.confirm.rares && sc.confirm.rares.salvage ? forWords(st.cs, sc.confirm.rares.list) : t('satchel.sell_for', { total: gold(sc.confirm.plan.total + (sc.confirm.rares ? sc.confirm.rares.total : 0)) }));
     prop(yes, 'disabled', sc.pending || sc.confirm.empty);
   }
   /* The window's own line: what was not pressed on a line of its own (a sale, a lock, a bury). */

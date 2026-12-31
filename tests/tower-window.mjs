@@ -17,7 +17,7 @@
 //
 // mutant-anchors: src/data/text/tower.js src/styles/shell.css src/shell/windows/tower.js src/shell/windows/tower-chest.js src/shell/tower-stage.js src/shell/tower-words.js src/shell/tower-end-card.js src/shell/windows/hunt-summary.js src/session/tower-sections.js src/session/tower-intents.js src/shell/windows/havora/index.js src/session/character-sections.js src/shell/widgets/tower-bar.js src/hunt-view/summary-recorder.js src/data/shell-windows.js src/shell/back-in-town.js src/shell/windows/inventory/state.js src/shell/windows/inventory/actions.js src/shell/item-lore.js src/session/gate-sections.js src/shell/launcher-menu.js src/shell/launcher.js src/styles/tower.css
 //
-// THE QA GATE (2026-11-17): the Town menu's Burning Tower line (only with the section) and one re-read each opening (TW-1, TW-2); the Story
+// THE QA GATE (2026-11-17): the Places menu's Burning Tower line (only with the section) and one re-read each opening (TW-1, TW-2); the Story
 // folds on a tab press and greets with Keeper Rowe (TW-2); the chest's "Weapon chance: 16%" (TW-4); a free fall upsells no Blessing and no
 // "Defeated", a party member leaving is a label row, the floor clock never past its limit (TW-6); TW-9 THE KEY WARDEN IN THE BAG: Use on the
 // strip, its tip's "Used for", the menu's two presses in one open menu, Sell and a "Super Rare" confirmation once owned.
@@ -314,9 +314,9 @@ async function checks(overrides, shots, { arm = null } = {}) {
       });
       if (fall.tap !== 'tower' || fall.section !== 'tower' || fall.orElse !== 'inventory' || fall.key !== null || fall.launcher === false || fall.group !== 'town' || fall.label !== 'Burning Tower')
         fails.push('TW-1 the Hearth tap row is ' + JSON.stringify(fall));
-      /* the Town menu offers the Tower only while the server sends its section */
+      /* the Places menu offers the Tower only while the server sends its section */
       const town = await menuLines(page, 'town');
-      if (!town.length || town.includes('tower')) fails.push('TW-1 with the switch off the Town menu reads ' + JSON.stringify(town));
+      if (!town.length || town.includes('tower')) fails.push('TW-1 with the switch off the Places menu reads ' + JSON.stringify(town));
       if (await page.evaluate(() => !!document.querySelector('[data-hs-win="tower"]'))) fails.push('TW-1 with the switch off a Tower window is open');
       if (verbs(s).length) fails.push('TW-1 with the switch off the page sent ' + verbs(s).map((c) => c.name));
       if (errors.length) fails.push('TW-1 console errors: ' + errors.slice(0, 3).join(' | '));
@@ -377,10 +377,10 @@ async function checks(overrides, shots, { arm = null } = {}) {
         await page.click('[data-hs-win="tower"] [data-hs-act="story"]');
         const story = await page.evaluate(() => { const st = document.querySelector('[data-hs-win="tower"] .tt-story'); return !st.hidden && st.querySelectorAll('p').length; });
         if (story !== 5) fails.push('TW-2 the Story link shows ' + story + ' paragraphs');
-        /* the Story is Keeper Rowe's ledge (Tyler 2026-11-16: Holly leads a faction); a tab press shows that tab, the Story folded away
+        /* the Story is Keeper Rowe's ledge (Tyler 2026-11-16: Ellie leads a faction); a tab press shows that tab, the Story folded away
            (QA gate 2026-11-17: it stayed drawn over Climb and Chest) */
         const words = await page.evaluate(() => document.querySelector('[data-hs-win="tower"] .tt-story').textContent);
-        if (/Holly/.test(words) || !/Keeper Rowe tells you to mind the ash pile/.test(words)) fails.push('TW-2 the Story still greets with Holly');
+        if (/Ellie/.test(words) || !/Keeper Rowe tells you to mind the ash pile/.test(words)) fails.push('TW-2 the Story still greets with Ellie');
         await page.click('[data-hs-win="tower"] .hw-tab[data-tab="chest"]');
         const folded = await wait(page, () => document.querySelector('[data-hs-win="tower"] .tt-story').hidden
           && document.querySelector('[data-hs-win="tower"] [data-pane="chest"].is-on'), null, 3000);
@@ -431,14 +431,14 @@ async function checks(overrides, shots, { arm = null } = {}) {
          another player's climb moves the rank and rivals, which only the hero's own envelope states */
       await replay(page);
       const town = await menuLines(page, 'town');
-      if (!town.includes('tower')) fails.push('TW-2 the Town menu has no Burning Tower line: ' + JSON.stringify(town));
+      if (!town.includes('tower')) fails.push('TW-2 the Places menu has no Burning Tower line: ' + JSON.stringify(town));
       await page.waitForTimeout(400);
       const before = loads(s);
       await pressBar(page, 'tower').catch(() => {});
-      if (!(await wait(page, () => document.querySelector('[data-hs-win="tower"] .tt-pane.is-on'), null, 4000))) fails.push('TW-2 the Town menu line opened no Tower window');
+      if (!(await wait(page, () => document.querySelector('[data-hs-win="tower"] .tt-pane.is-on'), null, 4000))) fails.push('TW-2 the Places menu line opened no Tower window');
       for (let i = 0; i < 40 && loads(s) <= before; i++) await page.waitForTimeout(50);
       if (loads(s) <= before) fails.push('TW-2 opening the Tower window re-read nothing (' + before + ' -> ' + loads(s) + ')');
-      /* THE HEARTH CHEST'S OWN LINE (QA audit 2026-11-18 N2: the chest was reached only through Burning Tower, then Chest): the Town menu lists it right
+      /* THE HEARTH CHEST'S OWN LINE (QA audit 2026-11-18 N2: the chest was reached only through Burning Tower, then Chest): the Places menu lists it right
          under the Tower's line, and its press opens the Tower window on its Chest, from a closed window and from one open on the Climb */
       for (const from of ['closed', 'climb']) {
         await replay(page);
@@ -448,7 +448,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         await page.click('.hs-launchers [data-hs-group="town"]').catch(() => {});
         const lines = await page.evaluate(() => Array.from(document.querySelectorAll('.hs-launch-menu .hs-launch-item')).map((b) => [b.getAttribute('data-hs-open'), b.getAttribute('data-hs-tab'), b.textContent.trim()]));
         const at = lines.findIndex((l) => l[0] === 'tower' && !l[1]);
-        if (at < 0 || JSON.stringify(lines[at + 1]) !== JSON.stringify(['tower', 'chest', 'Hearth Chest'])) fails.push('TW-2 the Town menu has no Hearth Chest line under the Tower\'s (' + from + '): ' + JSON.stringify(lines));
+        if (at < 0 || JSON.stringify(lines[at + 1]) !== JSON.stringify(['tower', 'chest', 'Hearth Chest'])) fails.push('TW-2 the Places menu has no Hearth Chest line under the Tower\'s (' + from + '): ' + JSON.stringify(lines));
         await page.click('.hs-launch-menu [data-hs-tab="chest"]', { timeout: 2500 }).catch(() => {});
         if (!(await wait(page, () => document.querySelector('[data-hs-win="tower"] [data-pane="chest"].is-on') && !document.querySelector('.hs-launch-menu'), null, 4000)))
           fails.push('TW-2 the Hearth Chest line did not open the Tower on its Chest (' + from + '): ' + JSON.stringify(await page.evaluate(() => [!!document.querySelector('[data-hs-win="tower"]'), (document.querySelector('[data-hs-win="tower"] .tt-pane.is-on') || { dataset: {} }).dataset.pane, !!document.querySelector('.hs-launch-menu')])));
@@ -500,7 +500,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       s.env.hunt = clone(BASE_ENV.hunt);
       await replay(page); await openTower(page);
       v = await climbView(page);
-      if (!v || v.go !== 'off' || v.why !== 'Not available while hunting') fails.push('TW-3 out hunting Enter reads ' + JSON.stringify(v && [v.go, v.why]));
+      if (!v || v.go !== 'off' || v.why !== 'Tyler is hunting.') fails.push('TW-3 out hunting Enter reads ' + JSON.stringify(v && [v.go, v.why]));
       if (errors.length) fails.push('TW-3 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
     }
@@ -1275,7 +1275,7 @@ const MUTANTS = [
   ['TW-13 the answer stands under the door, on its presses', 'src/shell/windows/tower.js', '  if (msg.parentNode !== foot) foot.append(msg);\n', ''],
   ['TW-13 the answer sticks over the start and Enter', 'src/styles/tower.css', '.hs-win .tt-foot > .hh-intent-msg:not(:empty) { position: static; order: 1;', '.hs-win .tt-foot > .hh-intent-msg:not(:empty) { position: static; order: 1; transform: translateY(50px);'],
   ['TW-13 a climb running keeps its door', 'src/shell/windows/tower.js', "  cls(root.querySelector('.tt-climb-foot'), 'is-running', !!out && !out.ended);\n", ''],
-  ['TW-3 Enter is on while hunting', 'src/shell/windows/tower.js', "  if (h && !h.ended) return h.huntId === tw.hunt ? t('tower.off_climbing') : busyWords(cs, t('tower.off_hunting'));", '  if (false) return \'\';'],
+  ['TW-3 Enter is on while hunting', 'src/shell/windows/tower.js', "  if (holds.length) return holds.map((x) => x.words).join(' ');\n", ''],
   ['TW-3 a refusal is not re-read', 'src/session/tower-intents.js', "const RE_READS = Object.freeze(['bad_landing', ", "const RE_READS = Object.freeze(['nope', "],
   ['TW-4 Use sends a stoke count of its own', 'src/session/tower-intents.js', 'p_count: count, p_stokes: stokes, p_idem: newIdem()', 'p_count: count, p_stokes: 1, p_idem: newIdem()'],
   ['TW-4 the chance is the page\'s own', 'src/shell/windows/tower-chest.js', "k.chancePpm !== null ? ppmWords(k.chancePpm) : ''", "k.chancePpm !== null ? ppmWords(k.basePm * 1000) : ''"],
@@ -1336,9 +1336,9 @@ const MUTANTS = [
   ['TW-6 Open Chest shows for a climb with no key', 'src/shell/windows/hunt-summary.js', "    prop(toTower, 'hidden', !climb || !tw || !climb.keys.length);", "    prop(toTower, 'hidden', !climb || !tw);"],
   /* the QA gate's polish (2026-11-17) */
   ['TW-6 QA: the floor clock runs past the floor\'s limit', 'src/shell/widgets/tower-bar.js', 'Math.min(limit, Math.max(0, live.endsAtMs - shown))', 'Math.max(0, live.endsAtMs - shown)'],
-  ['TW-1 QA: the Tower has no Town menu line', 'src/data/shell-windows.js', "key: null, noShortcut: true, group: 'town', section: 'tower'", "key: null, noShortcut: true, launcher: false, section: 'tower'"],
-  /* QA audit 2026-11-18 N2: the Hearth Chest's own line in the Town menu */
-  ['TW-2 N2: the Hearth Chest has no Town menu line', 'src/data/shell-windows.js', ", menuTabs: Object.freeze([Object.freeze({ tab: 'chest', label: 'Hearth Chest', glyph: 'uiKey' })])", ''],
+  ['TW-1 QA: the Tower has no Places menu line', 'src/data/shell-windows.js', "key: null, noShortcut: true, group: 'town', section: 'tower'", "key: null, noShortcut: true, launcher: false, section: 'tower'"],
+  /* QA audit 2026-11-18 N2: the Hearth Chest's own line in the Places menu */
+  ['TW-2 N2: the Hearth Chest has no Places menu line', 'src/data/shell-windows.js', ", menuTabs: Object.freeze([Object.freeze({ tab: 'chest', label: 'Hearth Chest', glyph: 'uiKey' })])", ''],
   ['TW-2 N2: the Hearth Chest line opens the Tower on its Climb', 'src/shell/launcher-menu.js', 'if (tab) ctx.wm.openTab(id, tab); else ctx.wm.open(id);', 'ctx.wm.open(id);'],
   ['TW-2 N2: the menu draws no line of a row\'s tabs', 'src/shell/launcher.js', " + (r.menuTabs || []).map((m) => tabItemHtml(ctx, r, m, marks)).join('')", ''],
   ['TW-2 QA: an opening reads nothing', 'src/shell/windows/tower.js', "if (!hunting && typeof cs.load === 'function') cs.load();", ''],

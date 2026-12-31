@@ -136,16 +136,17 @@ const cases = {
     /* The engine copy under test (a planted root has src/core + src/data; the edge is read from the repo). */
     const engine = textOf(M.root, ['src/core'], null) + '\n' + textOf(ROOT, ['supabase/functions/hr-accrue'], null);
     const client = textOf(ROOT, CLIENT_DIRS, null);
-    /* A condition that asks whether a monster holds a boost (conditions.js enemy_raised) is no reader of the boost: something must apply it */
-    const applied = textOf(M.root, ['src/core'], /src\/core\/hunt\/conditions\.js$/) + '\n' + textOf(ROOT, ['supabase/functions/hr-accrue'], null);
+    /* A condition that asks whether a monster holds a boost (conditions.js enemy_raised) is no reader of the boost: something must apply it.
+       Nor are Boss Trials' two files, whose boards carry a `blowPm` of their own (data/trials.js) */
+    const applied = textOf(M.root, ['src/core'], /src\/core\/(hunt\/(conditions|trial-rows)|arena\/trial)\.js$/) + '\n' + textOf(ROOT, ['supabase/functions/hr-accrue'], null);
     const suggest = suggestText(M.root);
     const versioned = versionText(M.root);
     const calls = /\bversionOf\(/.test(engine) && /\babilitySkill\(/.test(engine) && /\bownHitSkill\(/.test(engine);
-    const amounted = amountText(M.root), amounts = /\bcastAmount\(/.test(engine) && /\bhitRange\(/.test(engine);
+    const amounted = amountText(M.root), amounts = /\bcastAmount\(/.test(engine) && /\bhitRange\(blow, row\)/.test(engine);
     const listed = listText(M.root), lists = /\bmoveOf\(discipline\b/.test(strip(readFileSync(join(M.root, 'src/core/hunt-spawn.js'), 'utf8')));
     const counted = countText(M.root), paired = fnText(readFileSync(join(M.root, 'src/data/abilities.js'), 'utf8'), 'export const pairOf = ', '\n');
-    /* (the engine rolls every hit through hitRange, which calls blowShare: the share's reader) */
-    const shaped = shapeText(M.root), shapes = /\bareaSpec\(/.test(engine) && /\bhitRange\(/.test(engine);
+    /* (the engine rolls every hit through hitRange(blow, row): another caller, the sentry turret or the big arrow's aim, is no hit, which calls blowShare: the share's reader) */
+    const shaped = shapeText(M.root), shapes = /\bareaSpec\(/.test(engine) && /\bhitRange\(blow, row\)/.test(engine);
     const partied = partyText(M.root), parties = /\bpartyOnly\(/.test(engine);
     const dead = [];
     const check = (kind, keys, display, suggested) => {
@@ -184,22 +185,23 @@ const cases = {
 
 const mutants = [
   { name: '[spell-roles] heroSetup stops reading the discipline lists', case: 'every-row-field-has-a-reader',
-    edits: [['src/core/hunt-spawn.js', '(id) => moveOf(discipline, id)', '(id) => id']] },
+    edits: [['src/core/hunt-spawn.js', '(id) => learnedMove(moveOf(discipline, id), steps)', '(id) => id']] },
   { name: '[weapon abilities] no rule counts the Counters', case: 'every-row-field-has-a-reader',
     edits: [['src/data/checks/abilities.js', '&& countersOf(d).filter((id) => !rows[id].pair).length !==', '&& 0 !==']] },
   { name: '[late abilities] a bar plays both of a pair (nothing asks pairOf)', case: 'every-row-field-has-a-reader',
     edits: [['src/core/hunt/conditions.js', "const p = s.action.type === 'ability' ? pairOf(s.action.id) : null;", 'const p = null;']] },
   { name: '[late abilities] no blow reads that a tick goes through armor', case: 'every-row-field-has-a-reader',
-    edits: [['src/core/hunt/status.js', '...(row.pierces ? { pierces: true } : {})', '...{}'], ['src/core/hunt/damage.js', 'ability.pierces === true', 'false']] },
+    edits: [['src/core/hunt/status.js', '...(row.pierces ? { pierces: true } : {})', '...{}'], ['src/core/hunt/ultimates.js', '...(STATUSES[id].pierces ? { pierces: true } : {})', '...{}'], ['src/core/hunt/damage.js', 'ability.pierces === true', 'false']] },
   { name: '[late abilities] no monster reads that a hero slipped away', case: 'every-row-field-has-a-reader',
     edits: [['src/core/hunt/monster-roles.js', "hasEffect(h, 'unseen')", 'false'], ['src/core/hunt/targeting.js', " || hasEffect(hero, 'unseen')", '']] },
   { name: 'a row promises a field nothing reads', case: 'every-row-field-has-a-reader',
     edits: [['src/data/abilities.js', "target: 'mark',\n    bonusPct: 20, durMs: 8000 }),", "target: 'mark',\n    bonusPct: 20, durMs: 8000, slowPct: 30 }),"]] },
   { name: 'the mark bonus is never applied', case: 'every-row-field-has-a-reader',
     edits: [['src/core/hunt/abilities.js', 't.markPm = row.bonusPct * 10;', 't.markPm = 200;']] },
-  /* the bleed's share of the caster's blow (statuses.js blowPm, the spell rule) is read by status.js stackScale alone */
+  /* the bleed's share of the caster's blow (statuses.js blowPm, the spell rule) is read by status.js stackScale, and by the blade that lays it again (damage.js edgeOf) */
   { name: 'bleed stops reading its share of the blow', case: 'every-row-field-has-a-reader',
-    edits: [['src/core/hunt/status.js', '  return Math.max(row.tierPermille[tier - 1], Math.floor((hit * row.blowPm * row.tierPermille[tier - 1]) / 1000));', '  return Math.max(row.tierPermille[tier - 1], Math.floor((hit * 33 * row.tierPermille[tier - 1]) / 1000));']] },
+    edits: [['src/core/hunt/status.js', '  return Math.max(row.tierPermille[tier - 1], Math.floor((hit * row.blowPm * row.tierPermille[tier - 1]) / 1000));', '  return Math.max(row.tierPermille[tier - 1], Math.floor((hit * 33 * row.tierPermille[tier - 1]) / 1000));'],
+      ['src/core/hunt/damage.js', 'top * row.blowPm * pm - st.scale', 'top * 33 * pm - st.scale'], ['src/core/hunt/damage.js', 'top * row.blowPm * row.tierPermille[best]', 'top * 33 * row.tierPermille[best]']] },
   { name: '[spell rule] the engine stops asking castAmount (a heal row promises a share the engine never lands)', case: 'every-row-field-has-a-reader',
     edits: [['src/core/hunt/abilities.js', '    const a = /** @type {{ hit?: number[], heal?: number, shield?: number }} */ (castAmount(row, blow, u.maxHp, pm) || {});', '    const a = /** @type {{ hit?: number[], heal?: number, shield?: number }} */ ({ heal: 10, shield: 10 });'],
       ['src/core/hunt/abilities.js', "const landsShield = (u, row, pm, inst) => {\n  const a = castAmount(row, unitOf(inst, u), u && u.maxHp, pm);", "const landsShield = () => 10;\nconst unusedShield = (u, row, pm, inst) => {\n  const a = null && unitOf(inst, u);"]] },
@@ -230,7 +232,7 @@ const mutants = [
     edits: [['src/data/condition-metrics.js', '.filter((s) => s.maxStacks > 1 && !s.hidden && !s.ground));', '.filter((s) => s.maxStacks > 1 && !s.ground));'],
       ['src/data/condition-metrics.js', '.filter((s) => !s.hidden && !s.ground).map((s) => s.id));', '.filter((s) => !s.ground).map((s) => s.id));']] },
   { name: '[e2] the status reader stops reading dealtPm by its field', case: 'every-row-field-has-a-reader',
-    edits: [['src/core/hunt/status-effects.js', '  dealtPm: (u, row) => n(row.dealtPm),', "  dealtPm: (u, row) => n(row['dealt' + 'Pm']),"]] },
+    edits: [['src/core/hunt/status-effects.js', '  dealtPm: (u, row) => n(row.dealtPm),', "  dealtPm: (u, row) => n(row['dealt' + 'Pm']),"], ['src/core/hunt/pack-state.js', 'r.dealtPm < 0', "r['dealt' + 'Pm'] < 0"]] },
   { name: 'a persisted unit field nothing reads', case: 'every-persisted-unit-field-is-read',
     edits: [['src/core/hunt/abilities.js', "['markUntil', 'int'], ['lastMove', 'json'], ['openOn', 'int?'], ['openPm', 'int']]),", "['markUntil', 'int'], ['lastMove', 'json'], ['openOn', 'int?'], ['openPm', 'int'], ['slowUntil', 'int']]),"]] },
 ];

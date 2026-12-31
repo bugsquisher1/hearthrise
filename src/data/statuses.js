@@ -71,11 +71,21 @@
 // A MODIFIER (no effect of its own):
 //   pulled        true on the mark a pull leaves (drag.js dragTo): it does nothing itself; status-effects.js wasPulled reads it, and a row's `vsStatus`
 //   affliction    true on a status that ticks its holder: Turn the Page copies it and Blood Ledger drinks from it
+// THE CRAFTED SUPPLIES' (src/data/supply-perks.js; each fixed, on the hero):
+//   speedPm      permille FASTER its unit walks (supply-perks.js paceOf)         coolPm    permille SHORTER a cooldown that starts under it (coolOf)
+//   healPm       permille MORE its hero's heals land (heal-rules.js landHeal)    gainPm    permille MORE every heal it takes lands (heal-cut.js healIn)
+//   costPm       permille LESS its abilities and mana attacks cost, under 0      wardPm    permille LESS a blow with an element does to it, under 0
+//   leechPm      its own hits give it back this share of the HP they took        mendsPm   the hit gives the most hurt hero this share of its max Health back
+//   onHit        a status id: each of its own hits leaves it on the monster (supply-perks.js strikes)
 // A MODIFIER (no effect of its own):
+//   supply        'meal' or 'drink': the one of its kind its hero carries at a time (supply-perks.js grantMeal)
 //   counter       the one ability id whose cast takes it off (src/data/foe-attacks.js, src/core/hunt/foe-attacks.js counterLands)
 //   once          true: what the row does holds for its unit's NEXT BLOW only, and the stack is spent once that blow has landed (status.js
 //                 spendOnce: damage.js resolveAttacks after a swing and its splash, monster-spells.js after a wind-up's landing). A tick
 //                 is no blow (15 #1: "the first blow from each monster you taunt lands at half")
+//   releases      tiles: as it wears off, blowPm of its unit's blow for each stack lands on every monster that near it (Give It Back; status.js release)
+//   coversPm      permille of each blow at its unit that lands on the hero who laid it in its place (Get Behind Me; damage.js landOn)
+//   blinds        true: its monster can't shoot or cast from afar: it walks up to the holding tank (White Out; shooters.js, targeting.js, monster-spells.js). Never a boss
 //   thorns        true: each blow its unit takes lands blowPm of the caster's own blow, at the rune's tier, as damageType on what dealt it (damage.js landHit); it
 //                 has no tick of its own. A tick answers nothing
 //   gathers       true, on a castPm row in stacks: each blow its unit takes lays one more, ending with the first, and the cast spends them all (status.js)
@@ -93,6 +103,7 @@
 import { HUNT_TUNING } from './hunt-tuning.js';
 import { PHYSICAL, isElement } from './elements.js';
 import { NECROTIC_STORM } from './necrotic-storm.js';
+import { SPIRIT_BLADES, BLADE_STATUSES, BLADE_STATUS_KEYS } from './spirit-blades.js';
 
 /* THE STACKING KEYS a status row may name (15 "Stacking keys", 22 section 4.2): how a key's stacks count. capPm: an `add` key's total
    held to this size, permille (absent: no cap). */
@@ -138,13 +149,39 @@ export const STATUS_KEYS = Object.freeze({
   stunned: Object.freeze({ combine: 'strongest' }),
   steady: Object.freeze({ combine: 'strongest' }),
   kept: Object.freeze({ combine: 'strongest' }),
+  knocked_down: Object.freeze({ combine: 'strongest' }),
+  stepped_up: Object.freeze({ combine: 'strongest' }),
   shackled: Object.freeze({ combine: 'strongest' }),
   gather_in: Object.freeze({ combine: 'strongest' }),
   last_sheaf: Object.freeze({ combine: 'strongest' }),
   tangle: Object.freeze({ combine: 'strongest' }),
   /* the shield's and the staff's: a hero that hurts what hits it, a patch of nettles, a party that takes less */
   bristling: Object.freeze({ combine: 'strongest' }),
+  holding_back: Object.freeze({ combine: 'strongest' }),
+  behind_me: Object.freeze({ combine: 'strongest' }),
+  white_out: Object.freeze({ combine: 'strongest' }),
+  ablaze: Object.freeze({ combine: 'strongest' }),
+  broken_ground: Object.freeze({ combine: 'strongest' }),
+  unsteady: Object.freeze({ combine: 'strongest' }),
+  axes_aloft: Object.freeze({ combine: 'strongest' }),
+  fused: Object.freeze({ combine: 'strongest' }),
+  panicked: Object.freeze({ combine: 'strongest' }),
+  snow_blind: Object.freeze({ combine: 'strongest' }),
   thorned: Object.freeze({ combine: 'strongest' }),
+  toad: Object.freeze({ combine: 'strongest' }),
+  not_yet: Object.freeze({ combine: 'strongest' }),
+  lured: Object.freeze({ combine: 'strongest' }),
+  scarecrow: Object.freeze({ combine: 'strongest' }),
+  aloft: Object.freeze({ combine: 'strongest' }),
+  pinned: Object.freeze({ combine: 'strongest' }),
+  keg: Object.freeze({ combine: 'strongest' }),
+  crossed: Object.freeze({ combine: 'strongest' }),
+  thrown_back: Object.freeze({ combine: 'strongest' }),
+  paged: Object.freeze({ combine: 'strongest' }),
+  supper: Object.freeze({ combine: 'strongest' }),
+  giant: Object.freeze({ combine: 'strongest' }),
+  reflected: Object.freeze({ combine: 'strongest' }),
+  sentry_turret: Object.freeze({ combine: 'strongest' }),
   nettles: Object.freeze({ combine: 'strongest' }),
   held_breath: Object.freeze({ combine: 'strongest' }),
   /* (lane/signatures-batch-2) a monster's next blow, cut (15 #1 Bannerman's Pavise): its own key, so it adds to Weakened and never
@@ -162,6 +199,25 @@ export const STATUS_KEYS = Object.freeze({
   mending: Object.freeze({ combine: 'add' }),          // a heal laid over time: each caster's its own stack
   echo: Object.freeze({ combine: 'add' }),             // a second hit a few seconds later
   frozen_ground: Object.freeze({ combine: 'strongest' }),
+  /* THE CRAFTED SUPPLIES' (src/data/supply-perks.js): one meal's and one drink's effect a hero (supply-perks.js grantMeal), so each kind is a
+     key of its own and the two add; what a crafted arrow, bolt or whetstone leaves; what a meal's or drink's own hits leave */
+  supply_speed: Object.freeze({ combine: 'strongest' }),
+  supply_quick: Object.freeze({ combine: 'strongest' }),
+  supply_deals: Object.freeze({ combine: 'strongest' }),
+  supply_takes: Object.freeze({ combine: 'strongest' }),
+  supply_heals: Object.freeze({ combine: 'strongest' }),
+  supply_gains: Object.freeze({ combine: 'strongest' }),
+  supply_cools: Object.freeze({ combine: 'strongest' }),
+  supply_costs: Object.freeze({ combine: 'strongest' }),
+  supply_wards: Object.freeze({ combine: 'strongest' }),
+  supply_thorns: Object.freeze({ combine: 'strongest' }),
+  supply_hits: Object.freeze({ combine: 'strongest' }),
+  supply_leech: Object.freeze({ combine: 'strongest' }),
+  charge_wound: Object.freeze({ combine: 'strongest' }),
+  charge_dull: Object.freeze({ combine: 'strongest' }),
+  charge_quick: Object.freeze({ combine: 'strongest' }),
+  charge_mark: Object.freeze({ combine: 'strongest' }),
+  charge_mend: Object.freeze({ combine: 'strongest' }),
   /* THE ATTACKS WITH A COUNTER (src/data/foe-attacks.js): what a monster lays on the party, and on itself */
   foe_poison: Object.freeze({ combine: 'strongest' }),
   hard_shell: Object.freeze({ combine: 'strongest' }),
@@ -171,6 +227,8 @@ export const STATUS_KEYS = Object.freeze({
   foe_choke: Object.freeze({ combine: 'strongest' }),
   foe_colors: Object.freeze({ combine: 'strongest' }),
   hauled: Object.freeze({ combine: 'strongest' }),     // the last hero to haul a monster holds it
+  /* Spirit Blades' own, only while they are live (src/data/spirit-blades.js) */
+  ...(SPIRIT_BLADES.live ? BLADE_STATUS_KEYS : {}),
 });
 
 /* The most every short effect together takes off a blow at a hero, permille (Stand Fast 15%, Guarded's key 30%, Braced half): PROVISIONAL */
@@ -179,6 +237,8 @@ export const HERO_CUT_CAP_PM = 500;
 const TIERS = Object.freeze([1000, 1100, 1200, 1300, 1400]);
 /* a monster casts no rune: its status has one tier */
 const ONE_TIER = Object.freeze([1000]);
+/* a crafted meal's or drink's effect on the hero (src/data/supply-perks.js): a drink's 20 s, a meal's a minute */
+const supply = (id, name, key, kind, fx) => Object.freeze({ id, name, key, hidden: true, supply: kind, durationMs: kind === 'drink' ? 20000 : 60000, maxStacks: 1, ...fx });
 
 /* The five rune tiers (src/data/runes.js): Rend's bleed lands +10% a tier above Chalked, the step every rune spell takes
    (runes.js RUNE_TIERS stepPm), so a Graven Rupture Rune's bleed ticks 1.4x a Chalked one's.
@@ -188,6 +248,7 @@ const ONE_TIER = Object.freeze([1000]);
    (tools/balance-sim/staged/spell-audit.mjs section 4); under about a blow of 30 the tier alone holds it, the first hours' bleed
    (abilities.js `base`, the beginner's floor, Tyler 32-8). */
 export const STATUSES = Object.freeze({
+  ...(SPIRIT_BLADES.live ? BLADE_STATUSES : {}),
   bleed: Object.freeze({
     id: 'bleed', name: 'Bleed', key: 'bleed',
     tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 6000, maxStacks: 5,
@@ -199,10 +260,9 @@ export const STATUSES = Object.freeze({
      vulnerability for a short duration"; lane b-spell-content, PROVISIONAL): one stack, 6 s, +10% from every blow. */
   sickness: Object.freeze({ id: 'sickness', name: 'Sickness', key: 'monster_takes_more', durationMs: 6000, maxStacks: 1, takenPm: 100 }),
   /* PARRIED (the sword's Parry, docs/design/redesign/23-spell-audit.md section 4: "your target's next blow within 2 s lands 0"): the
-     monster's next blow, a swing or a wind-up's landing, lands nothing, and the stack is spent on it. Its 2.1 s is Parry's window (the
-     designer, lane/roads-wave3): a status ticks in the sub-step it lands, so 2000 covered a blow up to 1.9 s off and missed every 2 s
-     group spell the cast's own rule ("my target is winding up") fires on. 2100 answers them, so that rule never casts a Parry that whiffs */
-  parried: Object.freeze({ id: 'parried', name: 'Parried', key: 'parried', durationMs: 2100, maxStacks: 1, parry: true }),
+     monster's next blow, a swing or a wind-up's landing, lands nothing, and the stack is spent on it. Its window is 3 s: a status ticks
+     in the sub-step it lands, and a slowed caster's 1.6 s wind-up took 2.1 s, so the 2.1 s it had ran out as the Rat King's Tail Lash landed (2026-12-28) */
+  parried: Object.freeze({ id: 'parried', name: 'Parried', key: 'parried', durationMs: 3000, maxStacks: 1, parry: true }),
   /* CHILL (Tyler 2026-11-08, the area-spells design: Hoarfrost's frost; PROVISIONAL, the designer's numbers): its unit's
      swings and spell windups run 30% longer for 4 s, one stack. BY RUNE TIER (the tank rune spells, board 2026-11-19 piece 3):
      30 / 35 / 40 / 45 / 50% on a Chalked .. Graven Ice Rune's cast, for every Ice spell (Hoarfrost, Frost Slam). */
@@ -264,6 +324,45 @@ export const STATUSES = Object.freeze({
      on each monster struck. DUG IN: the crossbow loads twice as fast (`quickPm`) and the hero takes more. */
   grudge: Object.freeze({ id: 'grudge', name: 'Grudge', key: 'grudge', hidden: true, durationMs: 10000, maxStacks: 5, castPm: 300,
     castOf: Object.freeze(['crack_plate']), gathers: true }),
+  /* GIVE IT BACK (the Gatehouse's big move): each blow taken lays one more stack (`gathers`), and as it wears off every stack's share of the tank's blow lands
+     on every monster within `releases` tiles (status.js release) */
+  holding_back: Object.freeze({ id: 'holding_back', name: 'Give It Back', key: 'holding_back', hidden: true, durationMs: 8000, maxStacks: 20, gathers: true,
+    releases: 2, blowPm: 80, tierPermille: ONE_TIER, damageType: 'physical' }),
+  /* THE NEXT FIVE (Tyler, 2026-12-27): GET BEHIND ME covers its hero; WHITE OUT's snow blinds
+     what stands in it, a second at a time; LIVING FLAME is the Wildfire's own burn, which moves on when its monster falls (ultimates.js) */
+  behind_me: Object.freeze({ id: 'behind_me', name: 'Get Behind Me', key: 'behind_me', hidden: true, durationMs: 10000, maxStacks: 1, coversPm: 500 }),
+  white_out: Object.freeze({ id: 'white_out', name: 'White Out', key: 'white_out', hidden: true, refresh: 'keep',
+    ground: Object.freeze({ r: 3 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 10000, maxStacks: 1, blowPm: 40, tierPermille: TIERS, damageType: 'frost', lays: 'snow_blind' }),
+  snow_blind: Object.freeze({ id: 'snow_blind', name: 'Blinded', key: 'snow_blind', hidden: true, durationMs: 1500, maxStacks: 1, blinds: true }),
+  living_flame: Object.freeze({ id: 'living_flame', name: 'Living Flame', key: 'burning', hidden: true,
+    tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 4000, maxStacks: 1, blowPm: 50, tierPermille: ONE_TIER, damageType: 'ember' }),
+  ablaze: Object.freeze({ id: 'ablaze', name: 'Living Flame', key: 'ablaze', hidden: true, durationMs: 12000, maxStacks: 1, kindles: true }),
+  /* THE FOUR THAT GO ON AFTER THE CAST (src/core/hunt/lasting-ultimates.js, 2026-12-28): HAMMERFALL's ground and what it does to who stands on it, LET IT FLY's
+     axes round their hero, SHORT FUSE's lit arrow and the fear of it */
+  broken_ground: Object.freeze({ id: 'broken_ground', name: 'Hammerfall', key: 'broken_ground', hidden: true, refresh: 'keep',
+    ground: Object.freeze({ r: 2 }), tick: Object.freeze([1, 1]), everyMs: 500, durationMs: 8000, maxStacks: 1, blowPm: 1, tierPermille: ONE_TIER, lays: 'unsteady' }),
+  unsteady: Object.freeze({ id: 'unsteady', name: 'Off Balance', key: 'unsteady', hidden: true, durationMs: 1000, maxStacks: 1, slowPm: 1000, speedPm: -500 }),
+  axes_aloft: Object.freeze({ id: 'axes_aloft', name: 'Let It Fly', key: 'axes_aloft', hidden: true, durationMs: 8100, maxStacks: 1, whirlsMs: 1000, whirlsPm: 300, sweepsWide: 2, barePm: 400 }),
+  fused: Object.freeze({ id: 'fused', name: 'Short Fuse', key: 'fused', hidden: true, durationMs: 3200, maxStacks: 1, burstsMs: 3000 }),
+  panicked: Object.freeze({ id: 'panicked', name: 'Panicked', key: 'panicked', hidden: true, durationMs: 1600, maxStacks: 1, flees: true }),
+  /* THE LAST TREES' ULTIMATE ABILITIES (src/core/hunt/last-ultimates.js): an enemy that is a toad, a hero twice its size, a mage whose spells come twice, a crossbow
+     that shoots by itself, a hero that will not fall */
+  toad: Object.freeze({ id: 'toad', name: 'Toad', key: 'toad', hidden: true, durationMs: 14000, maxStacks: 1, stuns: true, takenPm: 250 }),
+  giant: Object.freeze({ id: 'giant', name: 'Twice the Size', key: 'giant', hidden: true, durationMs: 12000, maxStacks: 1, takenPm: -200, sweeps: 2 }),
+  reflected: Object.freeze({ id: 'reflected', name: 'Reflection', key: 'reflected', hidden: true, durationMs: 16000, maxStacks: 1, echoes: 1000 }),
+  sentry_turret: Object.freeze({ id: 'sentry_turret', name: 'Sentry Turret', key: 'sentry_turret', hidden: true, durationMs: 16000, maxStacks: 1, shotMs: 1200, shotPm: 1300, shoves: 2 }),
+  not_yet: Object.freeze({ id: 'not_yet', name: 'Not Yet', key: 'not_yet', hidden: true, durationMs: 8000, maxStacks: 1, quickPm: 1000, undying: true, bitesPm: 80 }),
+  /* (late-ultimates.js: SCARECROW on what it draws and on its hero, POWDER KEG, CROSSED OUT) */
+  lured: Object.freeze({ id: 'lured', name: 'Lured', key: 'lured', hidden: true, durationMs: 4000, maxStacks: 1, stuns: true }),
+  scarecrow: Object.freeze({ id: 'scarecrow', name: 'Scarecrow', key: 'scarecrow', hidden: true, durationMs: 4100, maxStacks: 1, burstsMs: 4000 }),
+  aloft: Object.freeze({ id: 'aloft', name: 'In the Air', key: 'aloft', hidden: true, durationMs: 3000, maxStacks: 1, stuns: true, sureFor: Object.freeze(['ranged', 'crossbow', 'javelin']) }),
+  pinned: Object.freeze({ id: 'pinned', name: 'Pinned', key: 'pinned', hidden: true, durationMs: 4100, maxStacks: 1, stuns: true, tornMs: 4000 }),
+  keg: Object.freeze({ id: 'keg', name: 'Powder Keg', key: 'keg', hidden: true, durationMs: 5300, maxStacks: 1, burstsMs: 5000, storesPm: 500 }),
+  crossed: Object.freeze({ id: 'crossed', name: 'Crossed Out', key: 'crossed', hidden: true, durationMs: 10000, maxStacks: 1, endsPm: 350 }),
+  /* (THROWN BACK, BACK FROM THE PAGE and HARVEST SUPPER, on heroes) */
+  thrown_back: Object.freeze({ id: 'thrown_back', name: 'Thrown Back', key: 'thrown_back', hidden: true, durationMs: 7000, maxStacks: 1, throwsPm: 1000 }),
+  paged: Object.freeze({ id: 'paged', name: 'Back From the Page', key: 'paged', hidden: true, durationMs: 20000, maxStacks: 1, inks: true }),
+  supper: Object.freeze({ id: 'supper', name: 'Harvest Supper', key: 'supper', hidden: true, durationMs: 12000, maxStacks: 1, quickPm: 600 }),
   caltrops: Object.freeze({ id: 'caltrops', name: 'Caltrops', key: 'caltrops', hidden: true, refresh: 'keep',
     ground: Object.freeze({ r: 1 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 8000, maxStacks: 3, blowPm: 36,
     tierPermille: TIERS, damageType: 'physical', lays: 'hobbled' }),
@@ -291,6 +390,10 @@ export const STATUSES = Object.freeze({
   steady: Object.freeze({ id: 'steady', name: 'Steady', key: 'steady', hidden: true, durationMs: 5000, maxStacks: 1, mark: true }),
   /* turned by a throw or a leap: a Stalker, which breaks off a Challenge halfway, stays for all of that hold (monster-roles.js reaimOf) */
   kept: Object.freeze({ id: 'kept', name: 'Kept', key: 'kept', hidden: true, durationMs: 1000, maxStacks: 1, mark: true }),
+  /* a tank on the ground after a Brute's heavy hit (src/core/hunt/knockdown.js): the one Stun a hero can take */
+  knocked_down: Object.freeze({ id: 'knocked_down', name: 'Knocked Down', key: 'knocked_down', hidden: true, durationMs: 1500, maxStacks: 1, stuns: true }),
+  /* the front fighter who takes over while the tank is down (knockdown.js KD-4): basic attacks twice as fast, and it takes a little less */
+  stepped_up: Object.freeze({ id: 'stepped_up', name: 'Stepped Up', key: 'stepped_up', hidden: true, durationMs: 20000, maxStacks: 1, quickPm: 1000, takenPm: -70 }),
   shackled: Object.freeze({ id: 'shackled', name: 'Shackled', key: 'shackled', hidden: true, durationMs: 8000, maxStacks: 1, linkPm: 200 }),
   gather_in: Object.freeze({ id: 'gather_in', name: 'Gather In', key: 'gather_in', hidden: true, durationMs: 12000, maxStacks: 1, feedsPm: 25 }),
   last_sheaf: Object.freeze({ id: 'last_sheaf', name: 'Last Sheaf', key: 'last_sheaf', hidden: true, durationMs: 12000, maxStacks: 1, shellsPm: 30 }),
@@ -388,6 +491,42 @@ export const STATUSES = Object.freeze({
   hasks_price: Object.freeze({ id: 'hasks_price', name: "Hask's Price", key: 'foe_curse', hidden: true, counter: 'clear_spring', durationMs: 12000, maxStacks: 1,
     takenPm: 100, healCutPm: Object.freeze({ hero: 250, monster: 250 }) }),
   choking: Object.freeze({ id: 'choking', name: 'Choking', key: 'foe_choke', hidden: true, counter: 'siege_bolt', durationMs: 8000, maxStacks: 1, dealtPm: -350 }),
+  /* THE CRAFTED SUPPLIES (Tyler 2026-12-25; which item leaves which: src/data/supply-perks.js). Hidden: no bar condition reads one. PROVISIONAL
+     until Tyler picks the numbers. DRINKS, 20 s: */
+  quick_step: supply('quick_step', 'Quick Step', 'supply_speed', 'drink', { speedPm: 300 }),
+  limber: supply('limber', 'Limber', 'supply_quick', 'drink', { quickPm: 112 }),
+  high_color: supply('high_color', 'High Color', 'supply_deals', 'drink', { dealtPm: 80 }),
+  good_cheer: supply('good_cheer', 'Good Cheer', 'supply_heals', 'drink', { healPm: 150 }),
+  quick_wits: supply('quick_wits', 'Quick Wits', 'supply_cools', 'drink', { coolPm: 150 }),
+  fire_in_hand: supply('fire_in_hand', 'Fire in Hand', 'supply_hits', 'drink', { onHit: 'cordial_burn' }),
+  /* MEALS, a minute: */
+  well_fed: supply('well_fed', 'Well Fed', 'supply_gains', 'meal', { gainPm: 150 }),
+  scurry: supply('scurry', 'Scurry', 'supply_speed', 'meal', { speedPm: 150 }),
+  wolfish: supply('wolfish', 'Wolfish', 'supply_hits', 'meal', { onHit: 'wolf_bite' }),
+  light_supper: supply('light_supper', 'Light Supper', 'supply_quick', 'meal', { quickPm: 112 }),
+  thick_set: supply('thick_set', 'Thickset', 'supply_takes', 'meal', { takenPm: -60 }),
+  bristle_bones: supply('bristle_bones', 'Fish Bones', 'supply_thorns', 'meal', { thorns: true, blowPm: 200, tierPermille: ONE_TIER, damageType: 'physical' }),
+  clear_broth: supply('clear_broth', 'Clear Broth', 'supply_costs', 'meal', { costPm: -200 }),
+  hard_shelled: supply('hard_shelled', 'Hard-Shelled', 'supply_takes', 'meal', { takenPm: -100 }),
+  sword_arm: supply('sword_arm', 'Sword Arm', 'supply_deals', 'meal', { dealtPm: 80 }),
+  cold_hands: supply('cold_hands', 'Cold Hands', 'supply_hits', 'meal', { onHit: 'frostfin_chill' }),
+  blood_up: supply('blood_up', 'Blood Up', 'supply_leech', 'meal', { leechPm: 50, dealtPm: 50 }),
+  moonlit: supply('moonlit', 'Moonlit', 'supply_wards', 'meal', { wardPm: -200 }),
+  /* what they leave on a monster */
+  cordial_burn: Object.freeze({ id: 'cordial_burn', name: 'Burning', key: 'burning', hidden: true,
+    tick: Object.freeze([1, 1]), everyMs: 2000, durationMs: 4000, maxStacks: 1, blowPm: 40, tierPermille: ONE_TIER, damageType: 'ember' }),
+  wolf_bite: Object.freeze({ id: 'wolf_bite', name: 'Bitten', key: 'charge_wound', hidden: true,
+    tick: Object.freeze([1, 1]), everyMs: 2000, durationMs: 4000, maxStacks: 1, blowPm: 30, tierPermille: ONE_TIER, damageType: 'physical' }),
+  frostfin_chill: Object.freeze({ id: 'frostfin_chill', name: 'Slowed', key: 'chill', hidden: true, durationMs: 3000, maxStacks: 1, slowPm: 100 }),
+  /* CHARGES, by metal: each basic attack that lands leaves its own */
+  iron_barbs: Object.freeze({ id: 'iron_barbs', name: 'Iron Barbs', key: 'charge_wound', hidden: true,
+    tick: Object.freeze([1, 1]), everyMs: 2000, durationMs: 4000, maxStacks: 1, blowPm: 40, tierPermille: ONE_TIER, damageType: 'physical' }),
+  steel_edge: Object.freeze({ id: 'steel_edge', name: 'Winded', key: 'charge_dull', hidden: true, durationMs: 4000, maxStacks: 1, dealtPm: -70 }),
+  mithril_light: Object.freeze({ id: 'mithril_light', name: 'Light Hand', key: 'charge_quick', hidden: true, durationMs: 4000, maxStacks: 1, quickPm: 112 }),
+  rune_mark: Object.freeze({ id: 'rune_mark', name: 'Rune-Marked', key: 'charge_mark', hidden: true, durationMs: 4000, maxStacks: 1, takenPm: 70 }),
+  ember_heads: Object.freeze({ id: 'ember_heads', name: 'Ember Splinters', key: 'charge_wound', hidden: true,
+    tick: Object.freeze([1, 1]), everyMs: 2000, durationMs: 4000, maxStacks: 1, blowPm: 80, tierPermille: ONE_TIER, damageType: 'ember' }),
+  first_light: Object.freeze({ id: 'first_light', name: 'First Light', key: 'charge_mend', hidden: true, durationMs: 1000, maxStacks: 1, mendsPm: 10 }),
   colors_raised: Object.freeze({ id: 'colors_raised', name: 'Raise the Colors', key: 'foe_colors', hidden: true, counter: 'unwrite', durationMs: 12000, maxStacks: 1, dealtPm: 300 }),
 });
 
@@ -396,7 +535,7 @@ export const ticks = (row) => Array.isArray(row.tick);
 
 /** Does row `row` do its bearer harm: a damage tick, a heal cut, a slow, a silence, more taken, less dealt, less armor? A ground patch is its
     holder's, never on it. */
-export const hurts = (row) => !!row && !row.ground && ((ticks(row) && !row.heals) || !!row.healCutPm || row.slowPm > 0 || row.silence === true || row.stuns === true
+export const hurts = (row) => !!row && !row.ground && ((ticks(row) && !row.heals && !row.circles) || !!row.healCutPm || row.slowPm > 0 || row.silence === true || row.stuns === true
   || row.parry === true || row.takenPm > 0 || row.dealtPm < 0 || row.armorPm < 0);
 
 /** A HARMFUL row on a hero (a cleanse takes it off, src/core/hunt/heal-rules.js). A row with a `counter` goes for that ability alone. */
@@ -426,15 +565,24 @@ export const SWING_MAX = 5;
 const SIGNED = Object.freeze(['takenPm', 'dealtPm', 'armorPm']);
 /* the Chain Scythe's (the header) */
 const SCYTHE = Object.freeze(['linkPm', 'feedsPm', 'shellsPm', 'stallsMs']);
+/* the crafted supplies' (the header) */
+/* the last trees' (src/core/hunt/ultimates.js): `sweeps` tiles round a hero its basic attack also lands on; `echoes` permille of each attack spell cast again; `shotMs` how
+   often a sentry turret shoots, `shotPm` of the hero's blow a shot; `undying` no blow takes its hero under 1 HP; `bitesPm` of its Health back a basic attack that lands;
+   `burstsMs` when what stands or burns goes off; `storesPm` of what its holder loses is kept for that; `endsPm` of its Health and under, a hit finishes it;
+   `throwsPm` of its hero's blow is what an arrow or spell turned round lands for; `inks` that an ink copy fights beside its hero (src/core/hunt/pack-state.js INK);
+   `kindles` its hero's fire abilities set what they hit alight; `whirlsMs` how often its hero's axes pass everyone within `sweepsWide` tiles, `whirlsPm` of its blow,
+   and `barePm` of a basic attack is what its fists land meanwhile; `flees` its holder runs from the party and does nothing else */
+const ULTIMATE = Object.freeze(['sureFor', 'tornMs', 'shoves', 'sweeps', 'echoes', 'shotMs', 'undying', 'bitesPm', 'burstsMs', 'storesPm', 'endsPm', 'throwsPm', 'inks', 'kindles', 'whirlsMs', 'whirlsPm', 'sweepsWide', 'barePm', 'flees']);
+const SUPPLIED = Object.freeze(['speedPm', 'healPm', 'gainPm', 'coolPm', 'costPm', 'wardPm', 'leechPm', 'mendsPm']);
 const TICK_FIELDS = Object.freeze(['tick', 'everyMs', 'blowPm', 'damageType', 'heals', 'lays']);
 const KNOWN = new Set(['id', 'name', 'key', 'durationMs', 'maxStacks', 'refresh', 'hidden', ...TICK_FIELDS, 'tierPermille', 'ground',
-  ...SIGNED, 'slowPm', 'silence', 'stuns', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces', 'each', 'deepens', 'gathers', 'quickPm', 'thorns', 'bares', 'burstPm', 'drinksPm', 'affliction', ...SCYTHE, 'pulled', 'mark', 'keepPm', 'mirrors', 'counter']);
+  ...SIGNED, 'slowPm', 'silence', 'stuns', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces', 'each', 'deepens', 'gathers', 'quickPm', 'thorns', 'releases', 'coversPm', 'blinds', 'bares', 'burstPm', 'drinksPm', 'affliction', ...SCYTHE, ...ULTIMATE, 'shotPm', ...SUPPLIED, 'onHit', 'supply', 'pulled', 'mark', 'keepPm', 'mirrors', 'counter', 'edges', 'circles', 'fallsPm']);
 /** The effects a row carries, by name: tick, ground, takenPm, dealtPm, armorPm, slowPm, quickPm, silence, stuns, parry, healCutPm, castPm, thorns, mark, keepPm. */
 export function effectsOf(row) {
   const out = [];
   if (row.tick !== undefined) out.push('tick');
   if (row.ground !== undefined) out.push('ground');
-  for (const k of [...SIGNED, 'slowPm', 'quickPm', 'silence', 'stuns', 'parry', 'healCutPm', 'castPm', 'thorns', 'bares', 'burstPm', 'drinksPm', 'keepPm', 'mirrors', ...SCYTHE, 'mark']) if (row[k] !== undefined) out.push(k);
+  for (const k of [...SIGNED, 'slowPm', 'quickPm', 'silence', 'stuns', 'parry', 'healCutPm', 'castPm', 'thorns', 'releases', 'coversPm', 'blinds', 'bares', 'burstPm', 'drinksPm', 'keepPm', 'mirrors', ...SCYTHE, ...ULTIMATE, ...SUPPLIED, 'onHit', 'mark', 'edges']) if (row[k] !== undefined) out.push(k);
   return out;
 }
 
@@ -467,20 +615,41 @@ export function validateStatus(row) {
   }
   if (row.slowPm !== undefined && (!Number.isInteger(row.slowPm) || row.slowPm <= 0 || row.slowPm > 1000)) out.push(at + 'slowPm must be an integer 1..1000');
   if (row.quickPm !== undefined && !(Number.isInteger(row.quickPm) && row.quickPm > 0 && row.quickPm <= 1000 && row.slowPm === undefined)) out.push(at + 'quickPm must be an integer 1..1000, never beside a slow');
+  for (const k of SUPPLIED) if (row[k] !== undefined && !(Number.isInteger(row[k]) && row[k] !== 0 && Math.abs(row[k]) <= 500 && (k === 'speedPm' || (row[k] < 0) === (k === 'costPm' || k === 'wardPm')))) out.push(at + k + ' is a whole permille up to 500, a cost or a ward under 0 and the rest over it');
+  if (row.onHit !== undefined && !(typeof row.onHit === 'string' && ID.test(row.onHit) && row.onHit !== row.id)) out.push(at + 'onHit names the status its hero\'s hits leave');
+  if (row.supply !== undefined && row.supply !== 'meal' && row.supply !== 'drink') out.push(at + 'supply is meal or drink');
   if (row.silence !== undefined && row.silence !== true) out.push(at + 'silence is true or absent');
   if (row.stuns !== undefined && row.stuns !== true) out.push(at + 'stuns is true or absent');
   if (row.parry !== undefined && row.parry !== true) out.push(at + 'parry is true or absent');
+  if (row.blinds !== undefined && row.blinds !== true) out.push(at + 'blinds is true or absent');
   if (row.bares !== undefined && row.bares !== true) out.push(at + 'bares is true or absent');
   if (row.pulled !== undefined && row.pulled !== true) out.push(at + 'pulled is true or absent');
   if (row.stallsMs !== undefined && !(Number.isInteger(row.stallsMs) && row.stallsMs > 0 && row.stallsMs % HUNT_TUNING.stepMs === 0)) out.push(at + 'stallsMs is whole sub-steps');
-  for (const k of ['burstPm', 'drinksPm', 'linkPm', 'feedsPm', 'shellsPm']) if (row[k] !== undefined && !(Number.isInteger(row[k]) && row[k] >= 1 && row[k] <= 1000)) out.push(at + k + ' is a whole permille 1..1000');
+  for (const k of ['coversPm', 'burstPm', 'drinksPm', 'linkPm', 'feedsPm', 'shellsPm']) if (row[k] !== undefined && !(Number.isInteger(row[k]) && row[k] >= 1 && row[k] <= 1000)) out.push(at + k + ' is a whole permille 1..1000');
   if (row.affliction !== undefined && !(row.affliction === true && row.tick && !row.heals && !row.ground)) out.push(at + 'affliction is true on a status that ticks its holder, or absent');
+  if (row.sweeps !== undefined && !(Number.isInteger(row.sweeps) && row.sweeps >= 1 && row.sweeps <= 3)) out.push(at + 'sweeps is 1..3 tiles');
+  if (row.echoes !== undefined && !(Number.isInteger(row.echoes) && row.echoes >= 1 && row.echoes <= 1000)) out.push(at + 'echoes is a whole permille 1..1000');
+  if (row.shotMs !== undefined && !(Number.isInteger(row.shotMs) && row.shotMs > 0 && row.shotMs % HUNT_TUNING.stepMs === 0 && Number.isInteger(row.shotPm) && row.shotPm > 0)) out.push(at + 'shotMs is whole sub-steps, beside a shotPm');
+  if (row.burstsMs !== undefined && !(Number.isInteger(row.burstsMs) && row.burstsMs > 0 && row.burstsMs % HUNT_TUNING.stepMs === 0 && row.burstsMs < row.durationMs)) out.push(at + 'burstsMs is whole sub-steps, before the status ends');
+  for (const k of ['storesPm', 'endsPm', 'throwsPm']) if (row[k] !== undefined && !(Number.isInteger(row[k]) && row[k] >= 1 && row[k] <= 1000)) out.push(at + k + ' is a whole permille 1..1000');
+  if (row.inks !== undefined && row.inks !== true) out.push(at + 'inks is true or absent');
+  if (row.shoves !== undefined && !(Number.isInteger(row.shoves) && row.shoves >= 1 && row.shoves <= 3)) out.push(at + 'shoves is 1..3 tiles');
+  if (row.sureFor !== undefined && !(Array.isArray(row.sureFor) && row.sureFor.length > 0)) out.push(at + 'sureFor names the weapon types');
+  if (row.tornMs !== undefined && !(Number.isInteger(row.tornMs) && row.tornMs > 0 && row.tornMs % HUNT_TUNING.stepMs === 0 && row.tornMs < row.durationMs)) out.push(at + 'tornMs is whole sub-steps, before the status ends');
+  if (row.kindles !== undefined && row.kindles !== true) out.push(at + 'kindles is true or absent');
+  if (row.flees !== undefined && row.flees !== true) out.push(at + 'flees is true or absent');
+  if (row.whirlsMs !== undefined && !(Number.isInteger(row.whirlsMs) && row.whirlsMs > 0 && row.whirlsMs % HUNT_TUNING.stepMs === 0 && row.whirlsPm > 0 && Number.isInteger(row.sweepsWide) && row.sweepsWide >= 1 && row.sweepsWide <= 3)) out.push(at + 'whirlsMs is whole sub-steps, beside a whirlsPm and a sweepsWide of 1..3 tiles');
+  for (const k of ['whirlsPm', 'barePm']) if (row[k] !== undefined && !(Number.isInteger(row[k]) && row[k] >= 1 && row[k] <= 1000)) out.push(at + k + ' is a whole permille 1..1000');
   if (row.unseen !== undefined && row.unseen !== true) out.push(at + 'unseen is true or absent');
   if (row.pierces !== undefined && !(row.pierces === true && row.tick && !row.heals && !row.ground)) out.push(at + 'pierces is true on a status that ticks its holder, or absent');
   if (row.each !== undefined && !(row.each === true && row.once === true)) out.push(at + 'each is true on a once status, or absent');
   if (row.deepens !== undefined && !(row.deepens === true && row.tick && !row.heals && !row.ground && row.maxStacks > 1)) out.push(at + 'deepens is true on a status that ticks its holder in stacks, or absent');
-  if (row.gathers !== undefined && !(row.gathers === true && row.castPm && row.maxStacks > 1)) out.push(at + 'gathers is true on a raised next cast in stacks, or absent');
+  if (row.gathers !== undefined && !row.releases && !(row.gathers === true && row.castPm && row.maxStacks > 1)) out.push(at + 'gathers is true on a raised next cast in stacks, or absent');
   if (row.keepPm !== undefined && (!Number.isInteger(row.keepPm) || row.keepPm < 1 || row.keepPm > 999)) out.push(at + 'keepPm must be an integer 1..999 (a shell never takes a whole blow)');
+  /* (Spirit Blades', src/data/spirit-blades.js) */
+  if (row.edges !== undefined && !(typeof row.edges === 'string' && ID.test(row.edges) && row.edges !== row.id && row.tick === undefined && Number.isInteger(row.blowPm) && row.blowPm >= 1 && row.blowPm <= 1000 && isElement(row.damageType))) out.push(at + 'edges names the status a raised basic attack lays, beside a blowPm 1..1000 and an element');
+  if (row.circles !== undefined && !(row.circles && Number.isInteger(row.circles.r) && row.circles.r >= 1 && row.circles.r <= 3 && row.tick && !row.heals && !row.ground)) out.push(at + 'circles is { r: 1..3 } on a status that ticks what stands round its holder');
+  if (row.fallsPm !== undefined && !(row.circles && Number.isInteger(row.fallsPm) && row.fallsPm >= 1000 && row.fallsPm <= 5000)) out.push(at + 'fallsPm is a whole permille 1000..5000 on a status that circles');
   if (row.mirrors !== undefined && !(isElement(row.mirrors) && row.counter !== undefined)) out.push(at + 'mirrors is an element, on a status with a counter');
   if (row.counter !== undefined && !(typeof row.counter === 'string' && ID.test(row.counter))) out.push(at + 'counter is an ability id');
   if (row.mark !== undefined && row.mark !== true) out.push(at + 'mark is true or absent');
@@ -502,10 +671,12 @@ export function validateStatus(row) {
   }
   if (row.guard !== undefined && (row.healCutPm === undefined || !isElement(row.guard))) out.push(at + 'guard is an element id on a heal-cutting status');
   /* tierPermille: a ticking row's (required) or a slowing row's (optional), never a fixed one's (Bible §17) */
-  if (row.tierPermille !== undefined && row.tick === undefined && row.slowPm === undefined && !row.thorns) out.push(at + 'only a ticking, a slowing or a thorned status has a tierPermille');
+  if (row.tierPermille !== undefined && row.tick === undefined && row.slowPm === undefined && !row.thorns && !row.releases && !row.edges) out.push(at + 'only a ticking, a slowing or a thorned status has a tierPermille');
   /* THORNS: a tick's own numbers (blowPm, tierPermille, damageType), landed for each blow taken in place of each second */
   if (row.thorns !== undefined && !(row.thorns === true && row.tick === undefined && row.ground === undefined && row.slowPm === undefined && Number.isInteger(row.blowPm) && row.blowPm >= 1 && row.blowPm <= 1000
     && row.tierPermille !== undefined && (row.damageType === PHYSICAL || isElement(row.damageType)))) out.push(at + 'thorns is true beside a blowPm 1..1000, a tierPermille and a damageType, on a status that neither ticks nor slows');
+  if (row.releases !== undefined && !(Number.isInteger(row.releases) && row.releases >= 1 && row.releases <= 3 && row.gathers === true && row.tick === undefined && row.thorns === undefined
+    && Number.isInteger(row.blowPm) && row.blowPm >= 1 && row.blowPm <= 1000 && row.tierPermille !== undefined && row.damageType === PHYSICAL)) out.push(at + 'releases is 1..3 tiles on a status that gathers, beside a blowPm 1..1000, a tierPermille and physical damage');
   if (row.tierPermille !== undefined) {
     const p = tierListProblem(row.tierPermille);
     if (p) out.push(at + p);
@@ -530,7 +701,7 @@ export function validateStatus(row) {
     }
     if (row.heals === undefined && !(row.lays !== undefined && row.damageType === undefined) && row.damageType !== PHYSICAL && !isElement(row.damageType)) out.push(at + 'damageType must be physical or an element id, got ' + row.damageType);
   } else {
-    for (const k of TICK_FIELDS) if (row[k] !== undefined && !(row.thorns && (k === 'blowPm' || k === 'damageType'))) out.push(at + 'a status that does not tick has no ' + k);
+    for (const k of TICK_FIELDS) if (row[k] !== undefined && !((row.thorns || row.releases || row.edges) && (k === 'blowPm' || k === 'damageType'))) out.push(at + 'a status that does not tick has no ' + k);
   }
   if (row.ground !== undefined) {
     const g = row.ground;

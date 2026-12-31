@@ -501,20 +501,19 @@ async function mutate() {
   });
   /* GP-2: an open pack naming a file that is not in the order */
   await bites('GP-2 an open pack whose file is in no apply order', async () => { const p = await plantAll([g]); try { gp2(); } finally { unplant(p); } });
-  /* GP-3: a PARTLY folded pack (Krell's Hold: every whole file folds it but the faction catalogue) whose row moves with no whole file re-issued: the
-     Grave Guard's shield row turned into a body, so its kill bound reads a new drop set that neither its applied file nor a whole file carries */
+  /* GP-3: a PARTLY folded pack (Hobb's Fell: every whole file folds it but the faction catalogue) whose row moves with no whole file re-issued: its first
+     creature's Mithril Helm turned into a Mithril Platebody, worth more than anything it drops, so its kill bound reads a drop set that neither its applied
+     file nor a whole file carries. (Krell's Hold stood here until v0.3.58: a Boss Trial names his hall, so no world renders without that pack.) */
   await bites('GP-3 a partly folded pack row moved with no whole file re-issued', async () => {
-    const file = join(GROUNDS_DIR(), 'krells_hold', 'pack.js'), was = readFileSync(file, 'utf8');
-    /* (lane/scale-grounds-sweep step 1 put Krell's Hold on rune 80: the shield row is the Runebound Shield. The plant is a Rune Platebody, worth more
-       than his legs, his best piece, so the kill bound moves; a Rune Helm is worth less than the legs and moved nothing) */
-    const planted = was.replace("{ id: 'runebound_shield', everyHours: ", "{ id: 'rune_platebody', everyHours: ");
+    const file = join(GROUNDS_DIR(), 'hobbs_fell', 'pack.js'), was = readFileSync(file, 'utf8');
+    const planted = was.replace("{ id: 'mithril_helm', everyHours: ", "{ id: 'mithril_platebody', everyHours: ");
     if (planted === was) throw new Error('the GP-3 mutant planted nothing');
     const { writeFileSync } = await import('node:fs');
-    /* Krell's Hold is folded into every whole file now, so the mutant reads it as the paragraph above had it: folded everywhere but the faction
-       catalogue. Its control (the same fold, no row moved) is green, so the bite is the moved row's */
-    const UNFOLD = { krells_hold: outOf('gen-factions.mjs') };
+    /* every whole file folds it now, so the mutant reads it folded everywhere but the faction catalogue. Its control (the same fold, no row moved) is
+       green, so the bite is the moved row's */
+    const UNFOLD = { hobbs_fell: outOf('gen-factions.mjs') };
     const before = fail.length; gp3(UNFOLD);
-    if (fail.length !== before) { fail.length = before; throw new Error('GP-3 control: the unfolded Krell\'s Hold reads red with no row moved'); }
+    if (fail.length !== before) { fail.length = before; throw new Error('GP-3 control: the unfolded Hobb\'s Fell reads red with no row moved'); }
     writeFileSync(file, planted);
     try { gp3(UNFOLD); } finally { writeFileSync(file, was); }
   });

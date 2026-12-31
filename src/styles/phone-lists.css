@@ -1,0 +1,192 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   phone-lists.css — THE MENU'S WINDOWS AS PAGES OF A PHONE (Tyler 2026-12-27; src/shell/widgets/phone-hud.js loads it after phone-pages.css, whose
+   head and frame every page has). A list fills its page; what is picked in it rises from the foot as a sheet while <html data-ph-more>
+   stands (src/shell/widgets/phone-more.js). The bottom's faces pick the hero, so no page has its own row of heroes.
+   ══════════════════════════════════════════════════════════════════════════ */
+:root[data-ph-page]:where(:not([data-ph-page="other"], [data-ph-page="character"], [data-ph-page="inventory"], [data-ph-page="chat"], [data-ph-page="hunts"], [data-ph-page="training"])) #app #panel-world .hs-win-body > * { padding-inline: 14px; box-sizing: border-box; width: 100%; max-width: none; margin-inline: 0; padding-bottom: 8px; }
+:root[data-ph-page]:where(:not([data-ph-page="other"], [data-ph-page="character"], [data-ph-page="inventory"], [data-ph-page="chat"], [data-ph-page="hunts"], [data-ph-page="training"])) #app #panel-world :is(.ik-tabs, .so-tabs) { max-width: none; }
+
+/* ── the details: a sheet over the bottom, its handle on its edge ── */
+:root[data-ph-more] .ph { z-index: 1; }
+:root[data-phone] .ph.is-quiet .ph-nav[data-coach-ring] { outline: none; animation: none; }
+:root:not([data-ph-more]):is([data-ph-page="talents"], [data-ph-page="skills-trade"], [data-ph-page="market"], [data-ph-page="configure-action"]) #app #panel-world :is(.itl-side, .wk-board, .mk-ctr, .cfa-side) { display: none; }
+:root[data-ph-more]:is([data-ph-page="talents"], [data-ph-page="skills-trade"], [data-ph-page="market"], [data-ph-page="configure-action"], [data-ph-page="shop"]) #app #panel-world :is(.itl-side, .wk-board, .mk-ctr, .cfa-side, .sp > .sp-counter) { display: block; position: absolute; z-index: 9; inset: auto 0 calc(-1 * var(--ph-foot)); box-sizing: border-box; width: auto; height: auto; min-height: 0; max-height: calc(100dvh - 60px); margin: 0; padding: 0 14px calc(14px + var(--ph-safe)); border: 0; border-top: 30px solid transparent; background: linear-gradient(var(--k-bronze), var(--k-bronze-dd)) center 12px / 56px 6px no-repeat border-box, var(--k-body) border-box; box-shadow: 0 -2px 0 var(--k-bronze), 0 0 0 100vmax color-mix(in srgb, var(--k-void) 66%, transparent); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; scroll-padding: 8px 0 120px; animation: ph-up 180ms ease-out; }
+/* a lesson stands over the sheet it is about, and the sheet leaves it room */
+:root[data-ph-more] #app #panel-world .hs-win[data-hs-win] > .hs-win-coach { position: relative; z-index: 10; }
+:root[data-ph-more] #app #panel-world .hs-win[data-hs-win]:has(> .hs-win-coach > .hs-pointer:not(.is-min)) :is(.itl-side, .wk-board, .mk-ctr, .cfa-side, .sp-counter) { max-height: calc(100dvh - 176px); }
+
+/* ── Talents: the tree has the page ── */
+:root[data-ph-page="talents"] #app #panel-world .hs-win-body { position: relative; overflow: visible; }
+:root[data-ph-page="talents"] #app #panel-world .itl, :root[data-ph-page="talents"] #app #panel-world .itl-main { position: static; overflow: visible; }
+:root[data-ph-page="talents"] #app #panel-world .itl > .itl-over-foot:not(:empty) { inset: 0; box-sizing: border-box; width: auto; max-width: none; max-height: none; background: var(--k-body); }
+:root[data-ph-page="talents"] #app #panel-world .itl-over-foot > .itl-pop { min-height: 100%; padding: 10px 14px 0; border: 0; box-shadow: none; background: none; display: flex; flex-direction: column; }
+:root[data-ph-page="talents"] #app #panel-world .itl-over-foot .itl-act { margin-top: auto; padding: 8px 0 10px; }
+:root[data-ph-page="talents"] #app #panel-world .itl-over-foot .itl-act > button { min-height: 46px; }
+:root[data-ph-page="talents"] #app #panel-world .itl { gap: 6px; padding-bottom: 8px; }
+:root[data-ph-page="talents"] #app #panel-world :is(.itl-party, .itl-back) { display: none; }
+:root[data-ph-page="talents"] #app #panel-world .itl-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0 -14px; padding: 0; }
+:root[data-ph-page="talents"] #app #panel-world .itl-tabs { width: 100%; box-sizing: border-box; padding: 0 6px; background: var(--k-void); border-bottom: 1px solid var(--k-groove); }
+:root[data-ph-page="talents"] #app #panel-world .itl-main { flex: 1 1 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / 100%; gap: 0; margin: 0 -14px; }
+:root[data-ph-page="talents"] #app #panel-world .itl-view { width: 100%; }
+:root[data-ph-page="talents"] #app #panel-world .itl-side > .itl-body { overflow: visible; height: auto; max-height: none; }
+:root[data-ph-page="talents"] #app #panel-world .itl-side > .ik-tabs { margin: 0 -14px 8px; }
+:root[data-ph-page="talents"] #app #panel-world .itl-side .itl-act > button { flex: 1; min-height: 48px; }
+:root[data-ph-page="talents"] #app #panel-world .itl-foot { flex: none; }
+:root[data-ph-page="talents"] #app #panel-world .itl-foot > .hh-tool { min-height: 44px; }
+
+/* ── Action Bar: one slot, what can stand in it, and when it is used ── */
+:root[data-ph-page="configure-action"] #app #panel-world .hs-win[data-hs-win="configure-action"] { transform: none; width: auto; min-width: 100%; max-width: 100%; height: auto; }
+:root[data-ph-page="configure-action"] #app #panel-world .hs-win[data-hs-win="configure-action"] > .hs-win-body { padding: 0; margin: 0; overflow: visible; }
+:root[data-ph-page="configure-action"] #app #panel-world .cfa-host { width: 100%; height: 100%; margin: 0; padding: 0; container-type: normal; }
+:root[data-ph-page="configure-action"] #app #panel-world .cfa { display: flex; flex-direction: column; gap: 6px; height: 100%; margin: 0; padding: 8px 14px; box-sizing: border-box; }
+:root[data-ph-page="configure-action"] #app #panel-world .cfa-strip { flex: none; display: block; }
+:root[data-ph-page="configure-action"] #app #panel-world .cfa-groups { display: flex; flex-wrap: nowrap; gap: 12px; width: auto; margin: 0; overflow: auto hidden; scrollbar-width: none; }
+:root[data-ph-page="configure-action"] #app #panel-world .cfa-mid { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+:root[data-ph-page="configure-action"] #app #panel-world .cfa-left { flex: 1 1 0; min-height: 0; width: 100%; display: flex; flex-direction: column; }
+:root[data-ph-page="configure-action"] #app #panel-world .cfa-list { flex: 1 1 0; min-height: 0; max-height: none; overflow: hidden auto; }
+:root[data-ph-page="configure-action"] #app #panel-world .cfa-tabs { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0; margin: 0 -14px; padding: 0 14px 6px; }
+:root[data-ph-page="configure-action"] #app #panel-world .cfa-tabs > .ik-tabs { flex: 1 0 calc(100% + 28px); margin: 0 -14px 6px; }
+:root[data-ph-page="configure-action"] #app #panel-world :is(.cfa-when, .cfa-prio) { margin-top: 10px; }
+:root[data-ph-page="configure-action"] #app #panel-world .cfa-line:not(.is-add) { height: auto; padding-bottom: 14px; row-gap: 8px; }
+:root[data-ph-page="configure-action"] #app #panel-world .cfa-line:not(:has(> .is-op)) > .cfa-sel { flex: 1 1 0; min-width: 0; }
+:root[data-ph-page="configure-action"] #app #panel-world .hs-win > .hs-win-coach:not(:empty) { margin: 0; }
+:root[data-ph-page="configure-action"] #app #panel-world .hs-win > .hs-win-coach > .hs-pointer { margin: 4px 14px 6px; }
+:root[data-ph-page="configure-action"] #app #panel-world .cfa-line:not(:has(> .is-op)) > .cfa-fill { display: none; }
+:root[data-ph-page="configure-action"] #app #panel-world .cfa-line.is-add { height: 40px; }
+:root[data-ph-page="configure-action"] #app #panel-world .cfa-line :is(select, .cfa-val, .cfa-val > input, button) { height: 36px; min-height: 36px; }
+:root[data-ph-page="configure-action"] #app #panel-world .cfa-line .cfa-val { align-items: center; }
+:root[data-ph-page="configure-action"] #app #panel-world .cfa-line :is(.cfa-step, .cfa-drop) { width: 40px; min-width: 40px; }
+:root[data-ph-page="configure-action"] #app #panel-world .cfa-foot { flex: none; display: flex; flex-wrap: wrap; gap: 6px 8px; }
+:root[data-ph-page="configure-action"] #app #panel-world .cfa-foot > button { flex: 1 1 0; min-width: 0; min-height: 44px; height: auto; padding-inline: 4px; white-space: normal; line-height: 1.1; }
+:root[data-ph-page="configure-action"] #app #panel-world .cfa-foot > .cfa-say { flex: 1 0 100%; margin: 0; }
+:root[data-ph-page="configure-action"] #app #panel-world .cfa-foot > .cfa-say:empty { display: none; }
+:root[data-ph-more][data-ph-page="configure-action"] #app #panel-world .cfa-mid > .cfa-side { padding-bottom: calc(96px + var(--ph-safe)); }
+:root[data-ph-more][data-ph-page="configure-action"] #app #panel-world .cfa-foot { position: absolute; z-index: 10; inset: auto 0 calc(-1 * var(--ph-foot)); padding: 8px 14px calc(14px + var(--ph-safe)); background: var(--k-body); border-top: 1px solid var(--k-groove); }
+
+/* ── Work: the trades, their jobs, and the hero's Work Time ── */
+:root[data-ph-page="skills-trade"] #app #panel-world .wk, :root[data-ph-page="skills-trade"] #app #panel-world .wk-main { position: static; overflow: visible; container-type: normal; }
+:root[data-ph-page="skills-trade"] #app #panel-world .wk { gap: 0; padding: 0; }
+:root[data-ph-page="skills-trade"] #app #panel-world .wk-crew { display: none; }
+:root[data-ph-page="skills-trade"] #app #panel-world .wk-rack { flex: none; margin: 0; padding: 6px 10px 4px; background: var(--k-void); }
+:root[data-ph-page="skills-trade"] #app #panel-world .wk-main { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 0; padding: 0; }
+:root[data-ph-page="skills-trade"] #app #panel-world .wk-main > .wk-left { flex: 1 1 0; min-height: 0; height: auto; max-height: none; padding: 8px 14px; overflow: hidden auto; }
+:root[data-ph-page="skills-trade"] #app #panel-world .wk-main > .wk-left > ul { flex: none; max-height: none; overflow: visible; }
+:root[data-ph-more][data-ph-page="skills-trade"] #app #panel-world .wk-main > .wk-board { container-type: inline-size; padding-bottom: 0; }
+:root[data-ph-page="skills-trade"] #app #panel-world .wk.is-tiers > :is(.wk-rack, .wk-main, .wk-foot) { display: none; }
+:root[data-ph-page="skills-trade"] #app #panel-world .wk-rack { grid-auto-columns: max-content; gap: 0 8px; }
+:root[data-ph-page="skills-trade"] #app #panel-world .wk-tiers .wk-bench { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+:root[data-ph-page="skills-trade"] #app #panel-world .wk-tiers .wk-tcs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
+:root[data-ph-page="skills-trade"] #app #panel-world .wk-tiers .wk-bench-n { text-align: left; }
+:root[data-ph-page="skills-trade"] #app #panel-world .wk.is-after > :is(.wk-rack, .wk-main) { display: none; }
+:root[data-ph-page="skills-trade"] #app #panel-world .wk > .wk-after { margin: 0; padding: 14px; }
+:root[data-ph-page="skills-trade"] #app #panel-world .wk > .wk-tiers:not([hidden]) { flex: 1 1 0; padding: 10px 14px 28px; }
+:root[data-ph-page="skills-trade"] #app #panel-world .wk-do { padding-bottom: calc(14px + var(--ph-safe)); }
+:root[data-ph-page="skills-trade"] #app #panel-world .wk-foot { flex-flow: row wrap; margin: 0; padding: 4px 14px 8px; background: var(--k-void); border-top: 1px solid var(--k-groove); }
+
+/* ── The Weighhouse: the ledger has the page ── */
+:root[data-ph-page="market"] #app #panel-world .mk-in, :root[data-ph-page="market"] #app #panel-world .hw-mk { position: static; }
+:root[data-ph-page="market"] #app #panel-world .mk-in { display: flex; flex-direction: column; }
+:root[data-ph-page="market"] #app #panel-world .mk-top { flex: none; }
+:root[data-ph-page="market"] #app #panel-world .mk-top > .ik-tabs { margin: 0 -14px; }
+:root[data-ph-page="market"] #app #panel-world .mk-book { flex: 1 1 0; min-height: 0; height: auto; margin-bottom: 8px; }
+:root[data-ph-page="market"] #app #panel-world .mk-sheet { height: auto; max-height: none; overflow: visible; }
+:root[data-ph-page="market"] #app #panel-world .mk-scene { display: none; }
+:root[data-ph-page="market"] #app #panel-world .is-wide .mk-leaves { display: block; overflow: hidden auto; overscroll-behavior: contain; }
+:root[data-ph-page="market"] #app #panel-world .is-wide .mk-ctr { display: none; }
+:root[data-ph-page="market"] #app #panel-world .mk-foot { flex: none; padding-bottom: 8px; }
+
+/* ── Shop and Storage: the goods have the page ── */
+:root[data-ph-page="shop"] #app #panel-world .sp { position: static; padding: 0; }
+:root[data-ph-page="shop"] #app #panel-world .sp > .sp-left { flex: 1.7 1 0; padding: 0; }
+:root[data-ph-page="shop"] #app #panel-world .sp > .sp-counter { padding-inline: 14px; }
+:root:not([data-ph-more])[data-ph-page="shop"] #app #panel-world .sp[data-tab="services"] > .sp-counter { display: none; }
+:root[data-ph-page="shop"] #app #panel-world .sp[data-tab="services"] > .sp-left { padding: 0 10px 8px; box-sizing: border-box; }
+:root[data-ph-page="shop"] #app #panel-world .sp[data-tab="services"] { container-type: normal; }
+:root[data-ph-page="shop"] #app #panel-world .sp-hd > [data-hs-act="back"] { display: none; }
+:root[data-ph-page="shop"] #app #panel-world .sp-niche-b { height: auto; min-height: 46px; background-size: 100% 100%; }
+:root[data-ph-page="shop"] #app #panel-world .sp-niche-b > b { font-size: var(--t-small); line-height: 1.1; letter-spacing: .02em; }
+:root[data-ph-page="shop"] #app #panel-world .sp-purse { right: 14px; }
+:root[data-ph-page="storage"] #app #panel-world .stg { height: 100%; margin: 0; padding: 0 0 8px; box-sizing: border-box; }
+:root[data-ph-page="storage"] #app #panel-world .stg > :not(.stg-tabs) { margin-inline: 14px; }
+:root:is([data-ph-page="shop"], [data-ph-page="storage"]) #app #panel-world :is(.sp-cats, .stg-tabs) { margin-inline: 0; width: 100%; }
+
+/* ── the people's pages ── */
+:root:is([data-ph-page="hunt-party"], [data-ph-page="friends"], [data-ph-page="clan"], [data-ph-page="honor"]) #app #panel-world .so-host { padding: 0; }
+:root:is([data-ph-page="hunt-party"], [data-ph-page="friends"], [data-ph-page="clan"], [data-ph-page="honor"]) #app #panel-world .so { margin: 0; padding: 0 14px 8px; box-sizing: border-box; width: 100%; max-width: none; }
+:root:is([data-ph-page="hunt-party"], [data-ph-page="friends"], [data-ph-page="clan"], [data-ph-page="honor"]) #app #panel-world .so-top > .so-tabs { flex: 1 0 100%; margin: 0 -14px 10px; max-width: none; }
+:root[data-ph-page="tower"] #app #panel-world .bt { padding-top: 8px; }
+:root[data-ph-page="tower"] #app #panel-world .bt-door > .hw-after { grid-template-columns: minmax(0, 1fr) auto; }
+:root[data-ph-page="tower"] #app #panel-world .bt-door .hw-after-pick { max-width: none; }
+:root[data-ph-page="tower"] #app #panel-world .bt-pl > :is(span, b, em) { overflow: visible; white-space: normal; }
+:root[data-ph-page="tower"] #app #panel-world .bt-pl > b { font-size: var(--t-body); }
+:root:is([data-ph-page="hunt-party"], [data-ph-page="friends"], [data-ph-page="clan"], [data-ph-page="honor"]) #app #panel-world .so-top > .so-field { margin: 0; }
+:root[data-ph-page="hunt-party"] #app #panel-world .so-camp { height: 214px; }
+:root[data-ph-page="hunt-party"] #app #panel-world .so-foot > .so-bonuses { flex: 1 0 100%; }
+:root[data-ph-page="hunt-party"] #app #panel-world .so-foot > .so-gap { display: none; }
+:root[data-ph-page="hunt-party"] #app #panel-world .so-foot > button { flex: 1 1 0; min-width: 0; min-height: 44px; padding-inline: 4px; white-space: normal; line-height: 1.1; }
+:root[data-ph-page="hunt-party"] #app #panel-world .so-foot > .hw-primary { flex: 1 0 100%; }
+:root[data-ph-page="friends"] #app #panel-world :is(.so-post-h, .so-lan) { padding-left: 0; background: none; }
+:root[data-ph-page="friends"] #app #panel-world .so-post > .so-post-none { padding-left: 0; background: none; }
+:root[data-ph-page="honor"] #app #panel-world .so-lb > .so-lb-list { margin: 0 -14px 8px; padding: 0 6px; background: var(--k-void); border-bottom: 1px solid var(--k-groove); }
+:root:is([data-ph-page="settings"], [data-ph-page="report"], [data-ph-page="patch-notes"], [data-ph-page="plan-share"], [data-ph-page="credits"], [data-ph-page="account"]) #app #panel-world .hs-win-body > * { padding-top: 10px; }
+:root[data-ph-page="settings"] #app #panel-world .si-foot > button { min-width: 0; min-height: 44px; height: auto; white-space: normal; line-height: 1.1; }
+:root[data-ph-page="storage"] #app #panel-world .stg-foot > button { flex: 1 1 150px; min-width: 0; min-height: 44px; height: auto; white-space: normal; line-height: 1.1; }
+:root[data-ph-page="hunt-party"]:not(:lang(en)) #app #panel-world .so-seat-n { font-size: var(--t-small); letter-spacing: 0; }
+:root[data-ph-page="training"]:not(:lang(en)) #app #panel-world .tr-stops .hh-tool { letter-spacing: 0; padding-inline: 2px; }
+:root[data-ph-page="training"]:not(:lang(en)) #app #panel-world .tr-stops { gap: 4px; }
+:root[data-ph-page="training"]:not(:lang(en)) #app #panel-world .tr-plaque b { letter-spacing: 0; }
+:root[data-ph-page="storage"] #app #panel-world .stg.is-hunt > .stg-say.is-said { bottom: 12px; height: auto; }
+:root[data-ph-page="storage"] #app #panel-world .stg-find { height: auto; gap: 8px; }
+:root[data-ph-page="storage"] #app #panel-world .stg-find > .ik-search { flex: 1 1 110px; min-width: 96px; }
+:root[data-ph-page="storage"] #app #panel-world .stg-find > button { flex: 0 1 auto; min-width: 0; min-height: 44px; height: auto; margin: 0; padding-inline: 4px; white-space: normal; line-height: 1.1; }
+:root[data-ph-page] #app #panel-world .rdy.is-iron { box-sizing: border-box; padding: 8px 14px; }   /* Hunt Preparation ran from edge to edge */
+
+/* ── the town's pages ── */
+:root:is([data-ph-page="havora"], [data-ph-page="hearth"], [data-ph-page="farm"], [data-ph-page="house"]) #app #panel-world .ti { overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: 0; }
+:root:is([data-ph-page="havora"], [data-ph-page="hearth"], [data-ph-page="farm"], [data-ph-page="house"]) #app #panel-world .ti > .ti-counter { flex: none; display: block; overflow: visible; }
+:root:is([data-ph-page="havora"], [data-ph-page="hearth"], [data-ph-page="farm"], [data-ph-page="house"]) #app #panel-world .ti-counter > .ti-pan { max-height: none; overflow: visible; }
+:root:is([data-ph-page="havora"], [data-ph-page="hearth"], [data-ph-page="farm"], [data-ph-page="house"]) #app #panel-world .ti-counter > .ti-foot { position: sticky; z-index: 3; bottom: 0; padding-bottom: 8px; background: var(--k-body); }
+:root[data-ph-page="clan"] #app #panel-world .so-cl > * { flex: none; height: auto; max-height: none; overflow: visible; }
+:root[data-ph-page]:where(:not([data-ph-page="other"], [data-ph-page="character"], [data-ph-page="inventory"], [data-ph-page="chat"], [data-ph-page="hunts"], [data-ph-page="training"])) #app #panel-world :is(.ti-field, .so-steps) { margin-inline: auto; }
+:root[data-ph-page]:where(:not([data-ph-page="other"], [data-ph-page="character"], [data-ph-page="inventory"], [data-ph-page="chat"], [data-ph-page="hunts"], [data-ph-page="training"])) #app #panel-world .ti-hearth .ti-scene { width: 324px; margin-inline: auto; }
+:root[data-ph-page]:where(:not([data-ph-page="other"], [data-ph-page="character"], [data-ph-page="inventory"], [data-ph-page="chat"], [data-ph-page="hunts"], [data-ph-page="training"])) #app #panel-world .bk-pages { margin-left: 18px; }
+:root[data-ph-page]:where(:not([data-ph-page="other"], [data-ph-page="character"], [data-ph-page="inventory"], [data-ph-page="chat"], [data-ph-page="hunts"], [data-ph-page="training"])) #app #panel-world .bk-index { width: 256px; }
+:root[data-ph-page]:where(:not([data-ph-page="other"], [data-ph-page="character"], [data-ph-page="inventory"], [data-ph-page="chat"], [data-ph-page="hunts"], [data-ph-page="training"])) #app #panel-world .bk-tabs { margin-left: 12px; }
+
+/* ── the smallest phone: a lesson needs the tabs' room, or its ability is out of sight ── */
+@media (orientation: portrait) and (max-height: 600px) {
+  :root[data-ph-page="configure-action"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .cfa-tabs { display: none; }
+}
+
+/* ── held sideways ── */
+@media (max-height: 420px) {
+:root:is([data-ph-page="hunt-party"], [data-ph-page="friends"], [data-ph-page="clan"], [data-ph-page="honor"]) #app #panel-world .so-top { flex-wrap: nowrap; }
+:root:is([data-ph-page="hunt-party"], [data-ph-page="friends"], [data-ph-page="clan"], [data-ph-page="honor"]) #app #panel-world .so-top > .so-tabs { flex: 1 1 auto; margin: 0 10px 0 -14px; }
+:root:is([data-ph-page="hunt-party"], [data-ph-page="friends"], [data-ph-page="clan"], [data-ph-page="honor"]) #app #panel-world .so-top > .so-field { flex: 0 1 330px; min-width: 0; flex-wrap: nowrap; }
+:root:is([data-ph-page="hunt-party"], [data-ph-page="friends"], [data-ph-page="clan"], [data-ph-page="honor"]) #app #panel-world .so-field > .ik-search { flex: 1 1 140px; min-width: 140px; }
+:root[data-ph-page="hunt-party"] #app #panel-world .so-foot > :is(.so-bonuses, button, .hw-primary) { flex: 0 1 auto; }
+:root[data-ph-page="hunt-party"] #app #panel-world .so-foot > .hw-primary { margin-left: auto; }
+:root[data-ph-page="hunt-party"] #app #panel-world .so-foot > .so-bonuses { display: none; }
+:root[data-ph-page="market"] #app #panel-world .mk-tools { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; }
+:root[data-ph-page="market"] #app #panel-world .mk-tools > .ik-search > input { min-width: 0; width: 0; flex: 1 1 0; }
+:root[data-ph-page="market"] #app #panel-world .mk-tools > .ik-search { flex: 1 1 0; min-width: 0; }
+:root[data-ph-page="market"] #app #panel-world .mk-tools > :is(.mk-drops, .hh-tool) { flex: none; }
+:root[data-ph-page="market"]:not(:lang(en)) #app #panel-world .mk-tools .hh-tool { max-width: 92px; padding-inline: 2px; font-size: var(--t-micro); letter-spacing: 0; white-space: normal; line-height: 1; }
+:root[data-ph-page="market"]:not(:lang(en)) #app #panel-world .mk-top > .ik-tabs { flex: 0 1 auto; min-width: 0; margin-right: 0; }
+:root[data-phone]:not(:lang(en)) .ph-navs .ph-nav > span { letter-spacing: -.9px; }
+:root[data-ph-page="training"]:not(:lang(en)) #app #panel-world .tr-plaque { gap: 4px; padding-inline: 4px; }
+:root[data-ph-page="training"]:not(:lang(en)) #app #panel-world .tr-plaque b { font-size: var(--t-micro); }
+:root[data-ph-page="shop"]:not(:lang(en)) #app #panel-world .sp-sign { padding-inline: 0; font-size: var(--t-micro); letter-spacing: -.02em; }
+:root[data-ph-page="shop"]:not(:lang(en)) #app #panel-world .sp-signs { gap: 1px; }
+:root[data-ph-page="market"]:not(:lang(en)) #app #panel-world .mk-tools { min-width: 290px; }
+:root[data-ph-page="market"] #app #panel-world .mk-foot { display: none; }
+:root[data-ph-page="shop"] #app #panel-world .sp-niche-b { min-height: 72px; }
+:root[data-ph-page="shop"] #app #panel-world .sp[data-tab="services"] > .sp-left { flex: 1 0 100%; max-width: none; }
+:root[data-ph-page="hunt-party"]:not(:lang(en)) #app #panel-world .so-seat-n { gap: 3px; font: 700 var(--t-micro)/1.2 var(--f-ui); }
+:root[data-ph-page="honor"] #app #panel-world .so-honor > .so-foot { margin-bottom: 16px; }
+:root[data-ph-page="tower"] #app #panel-world .bt-door { flex-wrap: wrap; }
+:root[data-ph-page="tower"] #app #panel-world .bt-door > .bt-start { display: flex; align-items: center; gap: 8px; }
+:root[data-ph-page="tower"] #app #panel-world .bt-door > .hw-after { flex: 1 0 100%; grid-template-columns: 200px max-content minmax(0, 1fr); }
+:root[data-ph-page="tower"] #app #panel-world .bt-door .hw-after-wear { grid-area: 1 / 2 / 3 / 3; }
+:root[data-ph-page="tower"] #app #panel-world .bt-door .hw-after-note { grid-area: 1 / 3 / 3 / 4; align-self: start; margin: 0; }
+}

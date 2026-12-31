@@ -60,7 +60,7 @@
 /* THE WARDROBE (src/shell/windows/wardrobe.js): two racks of looks on the left, the picked look standing on the right. A rack is a sunk
    well of figures, no card borders: each look its idle at 2 whole device px an art px (--art-px), its name and its state under it; the picked
    one is lit, a look this hero cannot equip is dimmed (its why on the tile). The preview is the same figure at 4 device px an art px. */
-.hw-wd { display: grid; grid-template-columns: minmax(0, 1fr) calc(84 * var(--art-px) + 12px); gap: 10px; align-items: start; }
+.hw-wd { display: grid; grid-template-columns: minmax(0, 1fr) calc(128 * var(--art-px) + 12px); gap: 10px; align-items: start; }
 .hw-wd-rack { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(42 * var(--art-px) + 8px), 1fr)); gap: 2px; margin: 0 0 10px; padding: 4px;
   list-style: none; background: var(--bg-1); box-shadow: var(--hw-well); }
 .hw-wd-tile { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 2px 4px; border: 0; background: none;
@@ -72,10 +72,10 @@
 .hw-wd-tile.is-worn small { color: var(--gold-2); }
 .hw-wd-tile.is-off canvas { opacity: .45; }
 .hw-wd-tile.is-off { color: var(--ink-2); }
-.hw-wd-face { flex: none; width: calc(42 * var(--art-px)); height: calc(45 * var(--art-px)); image-rendering: pixelated; }
+.hw-wd-face { flex: none; width: calc(64 * var(--art-px)); height: calc(60 * var(--art-px)); margin-inline: calc(-11 * var(--art-px)); image-rendering: pixelated; }
 .hw-wd-look { position: sticky; top: 0; display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 .hw-wd-stage { position: relative; align-self: center; padding: 6px; background: var(--bg-1); box-shadow: var(--hw-well); }
-.hw-wd-preview { display: block; width: calc(84 * var(--art-px)); height: calc(90 * var(--art-px)); image-rendering: pixelated; }
+.hw-wd-preview { display: block; width: calc(128 * var(--art-px)); height: calc(120 * var(--art-px)); image-rendering: pixelated; }
 .hw-wd-turn { position: absolute; right: 4px; bottom: 4px; }
 .hw-wd-name { margin: 0; font-weight: 700; color: var(--ink); }
 .hw-wd-state { margin: 0; }
@@ -463,7 +463,7 @@
 .hw-reroll, .hw-guide { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line-soft); }
 .hw-reroll[hidden], .hw-guide[hidden] { display: none; }
 /* the Trait reroll (inventory/reroll.js) and the party's guide (party-guide.js) stand in the same block: a head, a line, rows; the paid press last */
-.hw-reroll-pay { display: flex; justify-content: flex-end; margin: 4px 2px 0; }
+.hw-reroll-pay { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin: 4px 2px 0; }
 .hw-reroll-pay[hidden] { display: none; }
 .hw-carry-head { margin: 0 2px 2px; font-size: var(--t-small); font-weight: 700; color: var(--ink); }
 .hw-carry-sub { margin: 0 2px 4px; font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
@@ -517,6 +517,8 @@
 .hw-boss-after { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--ink-2); font-size: var(--t-small); }
 .hw-boss-after[hidden] { display: none; }
 .hw-boss-go { display: contents; }
+.hw-boss-stops { display: flex; flex-wrap: wrap; gap: 6px; }
+.hw-boss-stops[hidden] { display: none; }
 .hw-boss-rows { display: flex; flex-wrap: wrap; gap: 2px 20px; margin: 4px 0; }
 .hw-boss-rows > div { display: flex; gap: 6px; font-size: var(--t-small); }
 .hw-boss-rows dt { color: var(--ink-2); }
@@ -667,7 +669,8 @@
 .hw-limit { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 18px; font-size: var(--t-micro); color: var(--ink-2); }
 .hw-limit[hidden], .hw-limit > [hidden] { display: none; }
 .hw-limit > * { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
-.hw-limit b { color: var(--ink); font-weight: 700; }
+.hw-limit b, .hw-limit input { color: var(--ink); font-weight: 700; }
+.hw-limit input { width: 40px; box-sizing: border-box; padding: 0; border: 0; background: none; font-family: inherit; font-size: inherit; }
 .hw-hd-foot .hw-limit .hh-seg { min-height: 26px; }
 .hw-hunt-pack { margin: 8px 0 0; font-size: var(--t-micro); color: var(--ink-2); }
 .hw-hunt-pack:empty { display: none; }
@@ -748,18 +751,11 @@
 .hw-call-drop b { font-weight: 400; color: var(--ink); }
 .hw-call-drop span { white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 .hw-call-danger { margin: 0 0 6px; padding: 0; list-style: none; }
-.hw-risk-l { font-size: var(--t-micro); color: var(--ink); }
-.hw-room-die { margin: 0 0 6px; }
-.hw-room-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px; }
 .hw-hall-food { margin: 4px 0; }
-/* ...on a phone the pick (its group still named for a reader) and its press fit one row, so a hall's food line, what a death takes and its press stand in view together */
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   /* the hall's lines stand close: with its head at the top the press ends whole even where the page gave up a row (PH-32) */
-  .hw-hd-hall .hw-call-line, .hw-hd-hall .hw-room-die { margin-bottom: 2px; }
+  .hw-hd-hall :is(.hw-call-line, .hw-hall-retreat) { margin-bottom: 2px; }
   .hw-hall-food { margin: 0; }
-  .hw-room-row { column-gap: 8px; }
-  .hw-room-row .hw-risk-l { display: none; }
-  .hw-room-row .hh-seg { padding: 0 6px; }
 }
 /* A keyed hall (boss-hall-pane.js): the door first, then what wins under it, a step apart from the press. */
 .hw-hall-bars { margin-top: var(--gap); white-space: pre-line; }
@@ -1121,6 +1117,11 @@
      hall's row) and the depth give the ground's page its room (PH-25, PH-40) */
   .hw-hd-foot .hw-stance-depth, .hw-hd-foot .hw-stance > h4 { display: none; }
   .hw-hd-foot .hw-tiers .hh-seg { min-height: 40px; padding: 0 2px; line-height: 1.05; }
+  /* the three Depths share what Enter leaves of the row: a long word goes on a second line, never the plates (PH-40) */
+  .hw-hd-foot .hw-stance > .hw-tiers { flex: 1 1 200px; min-width: 0; max-width: max-content; }
+  .hw-hd-foot .hw-tiers .hh-segs { width: 100%; }
+  .hw-hd-foot .hw-tiers .hh-seg { flex: 1 1 0; min-width: 0; }
+  .hw-hd-foot .hw-tiers .hh-seg small { white-space: normal; }
   /* ...the pick and Enter share the first row, and Set as next hunt with them where it fits (audit 2026-12-18 at 844x390: one creature in view
      over a foot of two rows of presses); the row runs from Enter at its right end, so the press that has no room is the one that wraps */
   .hw-hd-foot { flex-direction: row-reverse; justify-content: flex-end; }
@@ -1167,6 +1168,7 @@
   /* Bold's Depth Limit takes a thumb's 40 px in the gap over its row and the words under it: a taller row pushed the hall's press under Enter (PH-32) */
   .hw-hd-foot .hw-limit .hh-seg { position: relative; min-width: 40px; }
   .hw-hd-foot .hw-limit .hh-seg::before { content: ''; position: absolute; inset: -3px 0 -13px; }
+  .hw-hd-foot .hw-limit input { position: relative; height: 42px; margin: -3px 0 -13px; padding: 0 0 10px; font-size: var(--t-small); }   /* 16 px: an iPhone zooms the page in on a smaller field */
   .hs-win .hw-tab { min-height: 40px; }
   /* a job's Amount stays narrow, so its row's words keep their lines and the first Start stays in the sheet (phone-touch PH-42) */
   .hs-win .hw-work-row > .hw-job-amt { margin-right: 4px; }
@@ -1247,6 +1249,10 @@
 /* The recruit press (recruits-pane.js, Tyler RD-Q6 a): above the heroes while the server offers it; a row a recruit, its job then its name. */
 .hw-recruits { margin: 0 0 8px; }
 .hw-recruits[hidden] { display: none; }
+/* another player's invite, inside the window that hides its line (src/shell/windows/invite-row.js) */
+.hw-invite:not([hidden]) { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 6px 10px; border-left: 4px solid var(--gold); background: var(--bg-2); color: var(--ink); }
+.hw-invite > p { flex: 1; min-width: 0; margin: 0; text-align: left; }
+.hw-invite > button { flex: none; }
 .hw-recruits-lead:empty { display: none; }
 /* the offer as two rows (iron play-test P1-4: "Recruits Available: 3 · Recruit Level 5") */
 .hw-recruits-facts { display: grid; grid-template-columns: max-content max-content; gap: 2px 24px; margin: 0 0 6px; }
@@ -1278,7 +1284,11 @@
 .hs-widget.is-alerts:has(.hw-alerts.is-empty) { pointer-events: none; }
 .hw-alerts.is-empty { display: none; }
 /* a tutorial page in the middle of the screen is read first: a notice lay over its Next on a phone (played 2026-12-25) */
-.app:has(.hs-pointer.is-middle) .hs-widget.is-alerts { visibility: hidden; }
+.app:has(.hs-pointer.is-middle) .hs-widget.is-alerts:not(:has(.hw-alert:is([data-kind="invite"], [data-kind="friend"]))) { visibility: hidden; }   /* never another player's ask (reviewed 2026-12-29: two friends, and no way to say yes) */
+/* ...and so is the Mill Cellar's tip: the fight waits for it, and a notice over it left nothing to press (played 2026-12-26), the way home, and a Claim (2026-12-30) */
+@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
+  .app:has(.hs-pointer:is([data-tutorial^="cellar_"], [data-tutorial^="quest_home"], [data-tutorial^="quest_claim_"]):not(.is-min)) .hs-widget.is-alerts { visibility: hidden; }
+}
 .hw-alert-list { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; width: var(--hs-alert-w, 360px); max-width: calc(100vw - 24px); max-height: var(--hs-room, none); overflow-y: auto; }
 /* Each alert is a HUD plate in the thin steel frame; its kind is the 4 px bar inside its left edge (gold a rare
    find, red a fall, steel the rest). */
@@ -1665,9 +1675,9 @@
 .ht-row-go, .ht-row-lvl { display: block; }
 .ht-row-name small > .ht-row-sep { display: none; }
 .ht-pay { display: flex; flex-direction: column; min-width: 0; }
-.ht-pay b { font-weight: 700; color: var(--ink); white-space: nowrap; }
+.ht-pay b { font-weight: 700; color: var(--ink); }
 .ht-pay .ht-pay-cache { color: var(--gold-2); }
-.ht-pay .ht-pay-cache:empty { display: none; }
+.ht-pay :is(.ht-pay-cache, .ht-pay-party):empty { display: none; }
 /* the once note: one line under her board, not under every row */
 .ht-board-once { margin: 4px 2px 0; font-size: var(--t-micro); color: var(--gold-2); line-height: 1.35; }
 .ht-board-once:empty { display: none; }
@@ -1882,3 +1892,23 @@
   select:not(#_) { appearance: none; padding-right: 20px; background: linear-gradient(45deg, transparent 50%, var(--gold) 50%) right 11px center / 5px 5px no-repeat,
     linear-gradient(135deg, var(--gold) 50%, transparent 50%) right 6px center / 5px 5px no-repeat, var(--bg-0); }
 }
+
+/* ── The Quests window (windows/quests.js), the same on a computer and a phone ── */
+.hq-list { max-height: 560px; overflow: hidden auto; padding-right: 10px; }
+.hq-list h3 { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 4px; font: 700 var(--t-small)/1.2 var(--f-label); color: var(--k-title); }
+.hq-list section:first-child h3 { margin-top: 0; }
+.hq-list ul { margin: 0; padding: 0; list-style: none; }
+.hq-row { display: flex; align-items: center; gap: 12px; min-height: 28px; padding: 6px 0; border-top: 1px solid color-mix(in srgb, var(--k-hair) 40%, transparent); }
+.hq-row .hh-icon { flex: none; width: 32px; height: 32px; image-rendering: pixelated; }
+.hq-what { flex: 1; min-width: 0; display: grid; gap: 2px; font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-value); }
+.hq-what > small { font-size: var(--t-micro); color: var(--k-count); }
+.hq-row b { font: 700 var(--t-small)/1.3 var(--f-ui); color: var(--k-title); }
+/* a reward that is one of several: a press for each, under its row */
+.hq-row:has(> .hq-picks) { flex-wrap: wrap; }
+.hq-picks { flex: 1 0 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.hq-pick { display: grid; grid-template-columns: 32px 1fr; column-gap: 8px; align-content: center; align-items: center; min-height: 44px; padding: 4px 8px; text-align: left; color: var(--k-title, var(--ink)); background: none; border: 1px solid var(--k-hair, var(--line-strong)); cursor: pointer; }
+.hq-pick .hh-icon { grid-row: 1 / 3; }
+.hq-pick > small { font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-count, var(--ink-2)); }
+.hq-pick[aria-pressed="true"] { border-color: var(--k-title, var(--gold)); background: color-mix(in srgb, var(--k-title, var(--gold)) 18%, transparent); }
+.hq-row.is-name { justify-content: space-between; padding: 3px 0; border: 0; }
+.hq-row.is-name :is(b, span) { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-count); }

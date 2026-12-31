@@ -205,11 +205,11 @@ const MUTATIONS = {
         + 'create table if not exists public.hr_client_write_baseline (',
   },
   detector_still_narrow: {
-    /* the detector's last restatement: link 33, 2700-death-replay.sql (tools/derive-grant-hygiene.mjs, base 2180's link 32). Planted in
+    /* the detector's last restatement: link 35, 3281-boss-trials.sql (tools/derive-grant-hygiene.mjs, base 3200's link 34). Planted in
        1032 it was replayed over by link 26 and its verdict was vacuous (run 47398510074's CONTROL); planted in 1129 by link 27 the same way
-       (lane/market-pieces moved it); planted in 1275 by link 29 (lane/market-wanted-server, run 50818132047's CONTROL); links 30 (1550), 31 (1618), 32 (2180) and 33 (2700) re-derived it in turn. The name stays a
+       (lane/market-pieces moved it); planted in 1275 by link 29 (lane/market-wanted-server, run 50818132047's CONTROL); links 30 (1550), 31 (1618), 32 (2180), 33 (2700), 34 (3200) and 35 (3281) re-derived it in turn. The name stays a
        literal so tests/mutant-anchors.mjs checks these anchors in that named file. */
-    migration: '2700-death-replay.sql',
+    migration: '3281-boss-trials.sql',
     why: 'C3 — check (4) goes back to TRUNCATE/REFERENCES/TRIGGER only, so a client write grant on '
        + 'a table with RLS on and no write policy is invisible again',
     /* Anchored on the BASELINE JOINS inside the LIVE detector body (the last

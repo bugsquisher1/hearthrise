@@ -34,7 +34,7 @@ Keep them apart. A button never tells a story. A creature entry never reads like
 8. No question or story headings: "Who can die", "What next".
 9. No he, she, his, her or their in a label. Use a hero's name only where it tells the player which hero.
 10. The game never says "I" or "we". "Connection lost. Retrying…", not "I couldn't connect".
-11. "You" and "your" are fine in a sentence or tooltip. Not in onboarding steps, coach cards or talent guide cards (owner, 2026-12-21). Leave them out of labels, except to tell your things from someone else's: Your Heroes, Your Listings.
+11. "You" and "your" are fine in a sentence or tooltip. Quest cards and the tutorial speak to the player directly: "your heroes", "your party" (Tyler, 2026-12-30). They say why before how, name buttons and windows exactly and in gold (`**Start Hunt**` in the text table), and mostly stay under 25 words. Not in talent guide cards (owner, 2026-12-21). Leave them out of labels, except to tell your things from someone else's: Your Heroes, Your Listings.
 12. One thing has one name on every screen.
 13. Never shorten an action, price or item name to fit. Change the layout or the wording.
 14. American spelling. No semicolons in player text. No exclamation marks outside dialogue.
@@ -182,7 +182,7 @@ Seals are named for their rarity: Rare Seal, Very Rare Seal, Signature Seal. The
 | Select Outgrown Gear | Select Outgrown | |
 | Sell for 200 gp | Sell to the Shop · 200 gp | |
 | List on Market | List on the Market, Post | |
-| Upgrade Bag (+20 Slots) | Expand Storage | gold buys bag slots, see 14.8 |
+| Expand Bag (+20 Slots) | Expand Storage, Upgrade Bag | gold buys bag slots, see 14.8; Upgrade is for gear |
 | Gold After Purchase, Gold After Donation | Remaining Gold, Gold After, Gold Left, Left After | Available Gold is what the player has now |
 
 **Verdicts,** the same words in every comparison:
@@ -204,7 +204,7 @@ Comparison headings: New, Lost, and the changed stats ("−8 Attack · −7 Stre
 | Trait Effects, No Active Traits | No Traits Equipped | only when no Trait is worn |
 | Total Hunting Time, Highest XP/h, Highest Profit/h, Next Level in 3h 12m | Time Hunted, Best XP/h | owner, 2026-12-22 review. "Hunting Time" in a narrow column |
 | View Talents, View Talent Tree | Open Her Road, Open the Full Map | |
-| Talent Tree, Tree Points, Follow Talent Tree | Road, Path | Tyler, 2026-12-25. "Tree" alone once Talent Tree has been said in the same line. Each Tree keeps its own name (Gatehouse) |
+| Talent Tree, Follow Talent Tree, Points | Road, Path, Tree Points, Hearth Points | Tyler, 2026-12-25; both kinds of point are "Points" since 2026-12-28. "Tree" alone once Talent Tree has been said in the same line. Each Tree keeps its own name (Gatehouse) |
 | Points Invested | Spent | |
 | Available | Open Road | |
 | Unlocks at Level 24 | Locked | |
@@ -213,7 +213,7 @@ Comparison headings: New, Lost, and the changed stats ("−8 Attack · −7 Stre
 | +1 per Level | Every Level | |
 | Learn Talent, Cost 1 Talent Point | Learn, Cost 1 Point | owner, 2026-12-22 review |
 | Current · Level 22, Preview · Level 200 | Level 22, Level 200 | owner, 2026-12-22 review |
-| Active Bonuses, Lingering Effects, Offense & Defense, Damage & Efficiency | Total Bonuses, Lasting Effect, Power or Guard, Damage or Mana | owner, 2026-12-22 review |
+| All Bonuses (Talents), Lingering Effects, Offense & Defense, Damage & Efficiency | Total Bonuses, Lasting Effect, Power or Guard, Damage or Mana | owner, 2026-12-22 review |
 | 0/2 Borrowed Talents | 0/2 Borrowed | |
 | Show Recommended Path | Recommended Path | shows only |
 | Auto-Allocate Points | Auto-pick Recommended Route, Apply Recommended Build | owner, 2026-12-22 review. On or Off; spends present and future points |
@@ -259,7 +259,7 @@ A production quote is an amount and what it covers: "Turnip Juice ×730" and "En
 | Bless Aldric — 16,629 gp | Buy Blessing | |
 | Bless Remaining Heroes — 33,258 gp | Bless All | |
 | Buy and Equip All — 3,900 gp | Buy Gear | |
-| Tempering, +1 Item Level per Rank | Temper, +1 Item Level a rank | |
+| Tempering, +4 Item Levels per Rank | Temper, +1 Item Level a rank | |
 | Bold Hunts Only, Death Risk | Deaths Happen On | |
 | Active During Beta | On During the Beta | |
 | Extra Hunting Time | Hunting Block | the service heading. Its text says "Restores 2h of Stamina." |
@@ -282,7 +282,7 @@ Never swap average, median, estimated value and last sale. Name the number for h
 | Combat, Maximum Hit | Combat Statistics, Max Hit | |
 | Rewards per Kill | | |
 | Sells for 14 gp | Shop Sale | |
-| House Construction, Trait Transfer | House Works, Moves a Trait | |
+| House Construction, Move Trait | House Works, Moves a Trait, Trait Transfer, Carry Over | Move Trait: Tyler, 2026-12-28 |
 | Anatomical Studies | Anatomy Study | |
 | Undiscovered, Not Yet Found | Not Found | |
 
@@ -599,7 +599,7 @@ These win over any older word in this guide.
 
 Not the owner's own words, but in the design they approved: the task groups are Suggested Actions, Hunting Tasks and Completed. A paid task and an opened Daily Cache read Claimed, an unopened cache Not Claimed.
 
-Settled by the game's own rules, where the brief's example would have been false: Recommended Level and Heroes in Range (not Level Requirements and Eligible Heroes), Typical Price (not Average Price), Level XP for the Drillmaster (not combat XP), Upgrade Bag for bought slots (not Expand Storage), Requires Level 30 for gear (never a skill or a weapon), When Stamina or Supplies Run Out (one setting covers both).
+Settled by the game's own rules, where the brief's example would have been false: Recommended Level and Heroes in Range (not Level Requirements and Eligible Heroes), Typical Price (not Average Price), Level XP for the Drillmaster (not combat XP), Expand Bag for bought slots (not Expand Storage), Requires Level 30 for gear (never a skill or a weapon), When Stamina or Supplies Run Out (one setting covers both).
 
 ### Recruit Heroes, ground caches, Welcome Back and the death card (approved for building, 17:38 UTC)
 

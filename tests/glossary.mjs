@@ -26,7 +26,7 @@ import { GLOSSARY } from '../src/data/glossary.js';
 import { GLOSSARY_TEXT } from '../src/data/text/glossary.js';
 import { COACH_TEXT } from '../src/data/text/coach.js';
 import { THE_PATH } from '../src/data/the-path.js';
-import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
+import { SHELL_WINDOWS, LAUNCHER_GROUPS } from '../src/data/shell-windows.js';
 import { HUNT_INDEX } from '../src/data/hunts.js';
 import { ITEMS } from '../src/data/items.js';
 import { MONSTERS } from '../src/data/monsters.js';
@@ -40,16 +40,18 @@ import { tipOf } from '../src/render/gloss.js';
 import { headHtml } from '../src/shell/window-head.js';
 
 /* A control's own label or a press word on a card, never a game word: the card names the button, the button names itself. */
-export const NOT_WORDS = Object.freeze(['All', 'Burn', 'Collect', 'Cook', 'Enter', 'Equip', 'Follow', 'Harvest', 'Later', 'Leave', 'Plant', 'Put', 'Save', 'Services', 'Spend', 'Start', 'Take', 'HP', 'XP', 'Health',
+export const NOT_WORDS = Object.freeze(['All', 'Burn', 'Collect', 'Cook', 'Enter', 'Equip', 'Follow', 'Harvest', 'Later', 'Leave', 'Plant', 'Put', 'Save', 'Services', 'Spend', 'Start', 'Take', 'Use', 'When' /* the ability's Use When */, 'HP', 'XP', 'Health',
   'More', 'Loot', 'Rules', 'Sell',   // the Inventory's More > Loot Rules press and the rule's own Sell (?ui=iron, the loot-rules card)
   'Upgrades',   // the Equip Upgrades press, named in the first gear card (?ui=iron, sewer_gear_up)
   'New', 'Loadout',   // the Loadouts window's New Loadout and Save Loadout presses (?ui=iron, the iron_loadout card)
+  'Places',   // the top bar's Places menu, its own label (?ui=iron)
   'Purchase',   // "+2h per Purchase" on the offer of hunting time: the deal itself, in a price line's title case
   'Action',   // the Action Bar, the HUD's own label (as a window's)
   'Add',   // the Inventory's Add to Action Bar press
   'Chance',   // Rare Drop Chance, the bonus's own label on the Hearth and the crew
   'Buy', 'Winding', 'Up', 'Junk', 'Out',   // the Shop's Buy and Equip All, the condition Target Is Winding Up, the Shop's Sell All Junk, Hunts' Call Out press
   'Supplies', 'Supply', 'Edit', 'Cooking',   // the Action Bar's Supplies group, its Add Supply and Edit Slot presses, Work's Start Cooking
+  'Places',   // the lower Town button and its menu, a label of the bar (2026-12-29: it was Town)
   'Time',   // Work Time, the label beside its bar in Work (its row is Town Work)
   'Tank', 'Healer', 'Damage']);   // the genre's three party roles (CLAUDE.md §11: a term every RPG player knows needs no row)
 
@@ -70,6 +72,7 @@ export function namesOf() {
   const names = new Set();
   const add = (s) => { for (const w of String(s || '').split(/[\s'’]+/)) if (w) names.add(w); };
   for (const w of SHELL_WINDOWS) { add(w.label); add(w.title); for (const tab of w.menuTabs || []) add(tab.label); }
+  for (const g of LAUNCHER_GROUPS) add(g.label);   // the menus the windows open from (Places)
   for (const h of Object.values(HUNT_INDEX)) add(h.name);
   for (const i of Object.values(ITEMS)) add(i && (i.name || i.n));
   for (const i of Object.values(SLOT_ITEMS)) add(i && (i.name || i.n));

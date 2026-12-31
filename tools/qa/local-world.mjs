@@ -8,7 +8,7 @@
 // a small GoTrue shim (sign-up from the real screen, real ES256 tokens the real jwt.js verifies).
 //
 //   node tools/qa/local-world.mjs smoke [--shots DIR] [--viewport 1280x720] [--touch]
-//        fresh account -> hero -> Mill Cellar -> skip until it ends itself at Level 5 (outgrown) -> its end card (Recruit your party leads) -> Go on alone (into town while a coach card waits, then Hunts) -> a 2nd hunt there,
+//        fresh account -> hero -> Mill Cellar -> skip until it ends itself at Level 5 (outgrown) -> its end card (the four at Level 5) -> Go on alone (into town while a coach card waits, then Hunts) -> a 2nd hunt there,
 //        skipped 5 + 10 min past the 1st (it fights and earns in the skip) -> leave -> summary -> bag -> reload -> a town wait. Exit 0 green, 1 red, 2 harness, 3 refused.
 //        A machine's first run replays the whole chain (75 s on the dev PC 2026-11-19); after that tests/pglite-template.mjs restores the longest cached prefix, shared by every worktree, so this is a
 //        manual tool, not a CI guard. HR_LOCAL_WORLD_TRACE=1 logs every call over 500 ms. HR_CHROME picks the browser (tests/_chrome.mjs).
@@ -47,6 +47,7 @@
 // A skip moves the hunt back rather than the clock on, so the browser's last-seen stamp (residue `awaySeen`, away-recap.js) would read
 // the real seconds that passed: "While you were away (10 min)" after 200 min (panel 2026-11-01). `away: true` moves the stamp with it, as a
 // real absence does; use it with the page closed, since an open tab renews the stamp and was never away.
+// An OPEN page holds its own copy of the Hunt Reports it keeps, on the old clock: reload it after a skip or a wait before reading a report of two hunts on one ground.
 // Only this process's in-memory database moves.
 //
 // A DAY SKIP (world.days(n), `skip --days N`; audit 2026-11-29b H-1) is the other way to pass time: the CLOCK moves and no row does.
@@ -200,6 +201,11 @@ export async function moveClocks(tx, ms, how = {}) {
   }
   if ((await tx.query(`select to_regclass('public.hunt_session_events') is not null as t`)).rows[0].t) {
     await tx.query(`update public.hunt_session_events set at = at - make_interval(secs => $1::float8 / 1000)`, [ms]);
+  }
+  /* The Hunt Reports the page keeps (residue `huntSummaries`) name each hunt's end on the same clock. Left on the wall, an earlier hunt lay inside the
+     running one after a wait and its report told the two as one: the first one's Level, First Kills and start (12 of 20 reviewers, 2026-12-28; never on a real clock). */
+  for (const r of (await tx.query(`select user_id, slot, (client_state->'huntSummaries')::text as v from public.player_state where jsonb_typeof(client_state->'huntSummaries') = 'array'`)).rows) {
+    await tx.query(`update public.player_state set client_state = jsonb_set(client_state, '{huntSummaries}', $3::jsonb) where user_id = $1 and slot = $2`, [r.user_id, r.slot, JSON.stringify(shiftEpochs(JSON.parse(r.v), ms))]);
   }
   if (how.away) {
     await tx.query(`update public.player_state set client_state = jsonb_set(client_state, '{awaySeen,at}', to_jsonb((client_state->'awaySeen'->>'at')::bigint - $1::bigint))
@@ -798,7 +804,7 @@ export async function openWorld(o = {}) {
        then hr-job-then's (1654): the training kept for after a job never started here (town review of the new UI, 2026-12-23). */
     if (Date.now() - jobsAt >= 60000) {
       jobsAt = Date.now();
-      for (const name of ['hr-trade-jobs', 'hr-job-then']) {
+      for (const name of ['hr-trade-jobs', 'hr-job-queue', 'hr-job-then']) {
         const job = (await db.query('select command from cron.job where jobname = $1', [name])).rows[0];
         if (job) await db.query(job.command);
       }
@@ -1025,11 +1031,15 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
       await page.screenshot({ path: file });
       return file;
     },
-    /* the account's first hero (one hero first, Tyler RD-Q6 a: the rest come in the recruit press at Level 5, in All characters) */
+    /* the account's first hero (one hero first, Tyler RD-Q6 a: the rest come in the first screen's one press, which starts the Mill Cellar: enterHunt) */
+    /* A new account's windows open one by one with its quests (src/data/quests.js), Hunts and Chat among them. A walk about something else plays an account done
+       with them all, so every window answers; createHero's `{ quests: true }` keeps the quests, as a new player has them. */
+    endQuests: () => world.db.query("insert into public.account_quests (user_id, quest_id, slot, paid) select u.id, q.quest_id, 0, '{0,1,2,3}' from auth.users u, public.hr_quests q where u.email = $1 on conflict do nothing", [email]),
     /* A NEW HERO STANDS AT THE HEARTH WITH ITS FIRST TASK TAKEN (src/app/first-entry.js): `{ task: true }` plays that, the first entry as a
        player meets it, and `{ hunt: true }` goes on into the Mill Cellar by the presses the coach names. The default refuses the page's
        one take (the server never sees it), for the walks that start with no task: the game's own refusal path. Harness only. */
-    async createHero(name, slot = 0, set = 'club', { hunt = false, task = hunt } = {}) {
+    async createHero(name, slot = 0, set = 'club', { hunt = false, task = hunt, quests = false } = {}) {
+      if (!quests) await this.endQuests();
       const FIRST = /\/rest\/v1\/rpc\/hr_tally_accept(\?|$)/;
       const refuse = (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'harness_town' }) });
       if (!task) await page.route(FIRST, refuse);
@@ -1045,21 +1055,47 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
     /** Settings -> Show every window, as a player turns it on: a window the Path opens later (Work, at Level 5) then answers its key at once. */
     async showEveryWindow() {
       const box = '[data-hs-win="settings"] [data-sid="ui.showEveryWindow"]';
+      await this.shutFirstScreen();   // Escape shuts it before it opens Settings
       await page.keyboard.press('Escape');
       await page.waitForSelector(box, { state: 'attached' });
       await page.$eval(box, (e) => { if (!e.checked) e.click(); });
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => !document.querySelector('[data-hs-win="settings"]'));
     },
+    /** The first screen (src/app/first-entry.js) stands over a new party's hero on every entry until its hunt begins: put it away, as a player who shuts it. */
+    async shutFirstScreen() {
+      const first = '.hs-win:is([data-hs-win="characters"], [data-hs-win="recruit"]):not([hidden], .is-leaving)';
+      for (let i = 0; i < 3 && await page.$(first); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
+    },
     /** Hunts window -> the ground -> Enter (the same two presses a player makes). Entering the hunt it is in presses nothing. */
     async enterHunt(huntId) {
       const here = await page.waitForSelector('[data-hs-act="leave"]:not([hidden])', { timeout: 3000 }).then(() => true, () => false);
       const { HUNT_INDEX } = await import('../../src/data/hunts.js');
       if (here && (await page.evaluate(() => document.querySelector('.ht-name')?.textContent || '')) === (HUNT_INDEX[huntId] || {}).name) return;
+      await this.shutFirstScreen();
       await page.click('[data-hs-open="hunts"]');
       await page.click('.hw-hunt[data-hunt="' + huntId + '"]');
       await page.click('.hw-hunt-enter');
+      /* a new player's first hunt is the four's: the press brings the first screen back (src/shell/coach-start.js), and its own press recruits them and starts the Cellar */
+      const go = '.hs-win:not([hidden], .is-leaving) :is([data-hs-act="recruit-go"], [data-hs-act="recruit-send"])', out = '[data-hs-act="leave"]:not([hidden])';
+      const next = await Promise.race([page.waitForSelector(out).then(() => ''), page.waitForSelector(go).then(() => go)]);
+      if (next) {
+        await page.click(go);
+        /* on a computer that press only recruits: the Mill Cellar is then picked in Hunts like any ground (src/shell/quest-card.js, 2026-12-30) */
+        if (/recruit-send/.test(go) && await page.evaluate(() => document.documentElement.getAttribute('data-ui') === 'iron')) {
+          await page.waitForSelector('[data-hs-win="recruit"]:not(.is-leaving)', { state: 'detached' }).catch(() => {});
+          if (!await page.isVisible('.hw-hunt[data-hunt="' + huntId + '"]')) await page.click('[data-hs-open="hunts"]');
+          await page.click('.hw-hunt[data-hunt="' + huntId + '"]');
+          await page.click('.hw-hunt-enter');
+        }
+      }
       await page.waitForSelector('[data-hs-act="leave"]');
+    },
+    /** The four's first hunt, played to its own end: about two minutes, home at Level 5. */
+    async firstHunt() {
+      await this.enterHunt('mill_cellar');
+      for (let i = 0; i < 6 && !await page.$('.hsum-card .hsum-title'); i++) { await world.skip(2); await page.waitForSelector('[data-hs-win="hunt-summary"]', { timeout: 15000 }).catch(() => null); }
+      await page.waitForSelector('[data-hs-win="hunt-summary"] .hsum-card.is-on');
     },
     async reload() { await page.reload({ waitUntil: 'load' }); await page.waitForSelector('.char-row, .hs-launchers, [data-closed-notice]'); },
     close: async () => { driver.contexts.delete(ctx); await ctx.close(); },
@@ -1080,10 +1116,11 @@ async function smoke({ shots, viewport, touch, site }) {
     step('fresh account: created and signed in from the real screens', /Create Hero/.test(await p.text()), (await p.text()).slice(0, 120));
     await p.shot('characters');
     await p.createHero('Smokey', 0, 'club', { task: true });
-    const card = await p.page.waitForSelector('.hs-pointer[data-tutorial="to_the_cellar"]', { timeout: 20000 }).then(() => true, () => false);
+    /* a new account's first screen is its party (src/app/first-entry.js): three recruits filled in, and one press that starts the first hunt */
+    const card = await p.page.waitForSelector('.hs-win:is([data-hs-win="characters"], [data-hs-win="recruit"]):not([hidden], .is-leaving) :is([data-hs-act="recruit-go"], [data-hs-act="recruit-send"])', { timeout: 20000 }).then(() => true, () => false);
     await p.shot('town');
     const first = (await world.db.query(`select b.station_id, b.stand_no, (select count(*)::int from public.hunt_sessions) hunts from public.town_bodies b`)).rows[0];
-    step('hero created, standing at the Hearth, the coach on its first hunt', card && first && first.station_id === 'hearth_square' && first.stand_no === 1 && first.hunts === 0, JSON.stringify({ card, first }));
+    step('hero created, standing at the Hearth, the party to recruit on screen', card && first && first.station_id === 'hearth_square' && first.stand_no === 1 && first.hunts === 0, JSON.stringify({ card, first }));
     await p.enterHunt('mill_cellar');
     await p.shot('hunting');
     const sql = async (q) => (await world.db.query(q)).rows[0];
@@ -1102,17 +1139,19 @@ async function smoke({ shots, viewport, touch, site }) {
     await p.shot('summary-outgrown');
     const summary = await p.page.evaluate(() => document.querySelector('.hsum-card')?.innerText.replace(/\s+/g, ' ') || '');
     const againOff = await p.page.evaluate(() => { const b = document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="again"]'); return !b || b.disabled; });
-    /* A fresh account's lone hero at Level 5 has recruits waiting (Tyler RD-Q6 a, 1052/1053 recruits; back-in-town.js `party`): the card's
-       one gold press is Recruit your party, and the next ground stays as its own row, "Next Hunting Ground" (never "Hunt on at", owner 2026-12-22) */
+    /* The four hunted the Cellar together, so the card names all four at Level 5, asks nobody to recruit, and the next ground stands as its own row,
+       "Next Hunting Ground" (never "Hunt on at", owner 2026-12-22) */
+    const four = await sql(`select count(*)::int as n, min(public.hr_level_of(h.user_id, h.slot))::int as lv from public.hunt_sessions h where h.hunt_id = 'mill_cellar' and h.end_reason = 'outgrown'`);
+    const five = (summary.match(/\b1 → 5 \+/g) || []).length;
     const lead = await p.page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="hunt-summary"] button.is-primary')).filter((b) => b.offsetParent !== null).map((b) => b.textContent));
     /* the next ground is the one the Hunts advice names for this hero (the Thicket or the Sewer, by way), not a fixed row */
     const nextId = { 'Meadowbrook Thicket': 'meadowbrook_thicket', 'The Sewer': 'millrace_sewer' }[(/Next Hunting Ground (Meadowbrook Thicket|The Sewer)/.exec(summary) || [])[1]];
     /* why, in the card's own words (src/data/text/summary.js end_outgrown, summary-model.js), at the Cellar's Level */
     const why = (await import('../../src/data/text/summary.js')).SUMMARY_TEXT.end_outgrown.replace('{level}', '5');
-    step('the end card opens by itself: why, Recruit your party leads, the next ground beside it, no Hunt Again',
+    step('the end card opens by itself: why, the four at Level 5, the next ground, nobody to recruit, no Hunt Again',
       ended && /Level XP/.test(summary) && summary.includes(why) && !!nextId
-      && JSON.stringify(lead) === '["Recruit Party"]' && againOff,
-      JSON.stringify({ againOff, lead, summary: summary.slice(0, 400) }));
+      && !lead.includes('Recruit Party') && five === 4 && four.n === 4 && four.lv >= 5 && againOff,
+      JSON.stringify({ againOff, lead, five, four, summary: summary.slice(0, 400) }));
     /* this walk goes on alone. Go on alone walks through town (back-in-town.js aloneWay, the designer's 2026-12-10 re-read): while the coach
        holds a town card the summary closes into town with that card up, and the player opens Hunts from the top bar as any town visit does;
        with no town card left it opens Hunts on that ground (a link, goto.js). Either way the second hunt goes there (on a phone the ground's
@@ -1147,7 +1186,7 @@ async function smoke({ shots, viewport, touch, site }) {
     const before = await sql(fight);
     const skipped = await world.skip(10);
     console.log('       ' + JSON.stringify(skipped));
-    step('skip 10 min: the real tick settled it, no backlog left', skipped.moved === 1 && skipped.lagMs < 100000, JSON.stringify(skipped));
+    step('skip 10 min: the real tick settled it, no backlog left', skipped.moved === 4 && skipped.lagMs < 100000, JSON.stringify(skipped));
     const after = await sql(fight);
     /* (lane/scale-early-grounds) a kill pays a share of the hero's own Level by the hours a Level takes; the claim is that it fought IN this
        skip (a skip of the clocks alone idles): Level XP, combat rows and their coin all moved during it */
@@ -1268,6 +1307,11 @@ async function selftest() {
     if (aged.mark.at !== T + 120000 - 30 * 60000 || new Date(aged.at).getTime() !== T + 120000 - 30 * 60000 || aged.mark.xp !== 5 || aged.away !== null) {
       fails.push('an absence did not age the watched mark (and only its clocks): ' + JSON.stringify(aged));
     }
+    /* THE PAGE'S KEPT HUNT REPORTS MOVE TOO: the hunt that ended before the running one began still ends before it after a wait */
+    await pg.query(`insert into public.player_state (user_id, slot, client_state) values (7, 9, $1)`, [JSON.stringify({ huntSummaries: [{ id: 'a', at: T, ms: 60000, kills: 49 }], other: T })]);
+    await pg.transaction((tx) => moveClocks(tx, 30 * 60000, {}));
+    const kept = (await pg.query(`select client_state as c from public.player_state where slot = 9`)).rows[0].c;
+    if (kept.huntSummaries[0].at !== T - 30 * 60000 || kept.huntSummaries[0].ms !== 60000 || kept.huntSummaries[0].kills !== 49 || kept.other !== T) fails.push('a wait left a kept Hunt Report behind (and may move only its clock): ' + JSON.stringify(kept));
     /* THE REPORT'S DRY INSTANT AND THE EVENT ROWS MOVE WITH entered_at (audit 2026-11-29b B-04: "Out of Cooked Shrimp at 3 h 18 min") */
     await pg.exec(`create table public.hunt_session_tally (session_id int primary key, report jsonb not null default '{}'::jsonb);
       create table public.hunt_session_events (id int primary key, session_id int, at timestamptz)`);

@@ -41,13 +41,15 @@ import { stepsOn, healAmount, chainHeal } from './amount.js';
 import { traitsField } from './trait-rules.js';
 import { healIn } from './heal-cut.js';
 import { brim } from './shields.js';
-import { isHero, isEnemy, isMonster } from './sides.js';
+import { isHero, isEnemy, isMonster, isFoeOf, inFight } from './sides.js';
 import { isBossRow } from '../../data/bosses.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { cheb } from './grid.js';
 import { ABILITIES, isMove } from '../../data/abilities.js';
 import { lastsFor } from './trait-acts.js';
 import { keptFor } from './signature-moves.js';
+import { noteMove } from './imbue-tally.js';
+import { saveOver } from './ultimates.js';
 
 export const PERSISTED = Object.freeze({ unit: Object.freeze([['statuses', 'json']]), world: Object.freeze([]), pack: Object.freeze([]) });
 
@@ -78,7 +80,7 @@ export function stackScale(row, source, unit) {
   if (!Number.isInteger(tier) || tier < 1 || tier > row.tierPermille.length) {
     throw new Error('status: rune tier ' + tier + ' is outside 1..' + row.tierPermille.length + ' for ' + row.id);
   }
-  if (!ticks(row) && !row.thorns) return row.tierPermille[tier - 1];
+  if (!ticks(row) && !row.thorns && !row.releases && !row.edges) return row.tierPermille[tier - 1];
   return Math.max(row.tierPermille[tier - 1], Math.floor((hit * row.blowPm * row.tierPermille[tier - 1]) / 1000));
 }
 
@@ -187,8 +189,8 @@ export function spendFlag(unit, flag, sc) {
  */
 export function applyStatus(inst, unit, row, source, sc) {
   if (!unit || unit.alive !== true) return null;
-  /* (a boss is never stunned) */
-  if (row && row.stuns && isMonster(unit) && isBossRow((inst.monsters || MONSTERS)[unit.kind])) return null;
+  /* (a boss is never stunned, blinded or frightened) */
+  if (row && (row.stuns || row.blinds || row.flees) && isMonster(unit) && isBossRow((inst.monsters || MONSTERS)[unit.kind])) return null;
   const bad = validateStatus(row);
   if (bad.length) throw new Error('applyStatus: ' + bad.join('; '));
   if (statusRow(row.id) !== row) throw new Error('applyStatus: ' + row.id + ' is not the statuses.js row');
@@ -245,6 +247,7 @@ function inPatch(unit, m, st, r) {
 function healTick(inst, sc, unit, st, n, traits) {
   const cut = healIn(inst, unit, n), missing = Math.max(0, Math.floor(Number(unit.maxHp) || 0) - Math.floor(Number(unit.hp) || 0)), got = Math.max(0, Math.min(cut, missing));
   brim(sc, unit, cut - missing);
+  if (st.src !== null) saveOver(inst, inst.world.units.find((x) => x.id === st.src), unit, cut - missing);
   sc.emit(makeEvent('status_tick', sc.atMs, { t: unit.id, status: st.s, amount: got, heals: true }));
   if (got > 0) {
     unit.hp = Math.floor(Number(unit.hp) || 0) + got;
@@ -354,6 +357,16 @@ function tickOne(inst, sc, unit, row, st, units, part = 1) {
     return;
   }
   const source = st.src === null ? null : (units.find((u) => u.id === st.src) || null);
+  /* A BLADE THAT CIRCLES ITS HOLDER (`circles`: Every Blade, One for Each) cuts every enemy near it, wherever it walks, for the hero that sent it;
+     its last cut lands `fallsPm` of a plain one */
+  if (row.circles) {
+    const pm = row.fallsPm && st.left <= 0 ? row.fallsPm : 1000;
+    let cut = 0;
+    for (const m of units) if (m.alive === true && isEnemy(unit, m) && inFight(m) && cheb(m, unit) <= row.circles.r) cut += landHit(inst, sc, source, m, piped ? (amount * pm) / 1000 : Math.floor((amount * pm) / 1000), row.damageType, { id: st.s, dot: true }).dmg || 0;
+    if (source && cut) noteMove(inst, source, st.s, cut);
+    sc.emit(makeEvent('status_tick', sc.atMs, { t: unit.id, status: st.s, amount: cut, element: row.damageType, x: unit.x, y: unit.y }));
+    return;
+  }
   if (!piped) sc.emit(makeEvent('status_tick', sc.atMs, { t: unit.id, status: st.s, amount, element: row.damageType }));
   const hit = landHit(inst, sc, source, unit, amount, row.damageType, { id: st.s, dot: true, ...(row.pierces ? { pierces: true } : {}) });
   if (piped) sc.emit(makeEvent('status_tick', sc.atMs, { t: unit.id, status: st.s, amount: hit.dmg || 0, element: row.damageType }));
@@ -383,6 +396,16 @@ export function tickStatuses(inst, sc) {
     const gone = new Set(list.filter((st) => st.left <= 0).map((st) => st.s));
     unit.statuses = list.filter((st) => st.left > 0);
     for (const id of gone) if (!countOf(unit, id)) sc.emit(makeEvent('status_off', sc.atMs, { t: unit.id, status: id }));
+    const held = list.filter((st) => st.left <= 0 && rowOf(st).releases > 0);
+    if (held.length) release(inst, sc, unit, held);
+  }
+}
+
+/* WHAT A HERO HELD BACK (statuses.js `releases`, Give It Back): each stack's share of its blow, on every monster in the fight within that many tiles */
+function release(inst, sc, u, held) {
+  const row = rowOf(held[0]), amount = Math.floor(held.reduce((a, st) => a + st.scale, 0) / 1000);
+  for (const m of inst.world.units.filter((o) => o.alive === true && isFoeOf(u, o) && inFight(o) && cheb(o, u) <= row.releases).sort((a, b) => a.id - b.id)) {
+    if (m.alive === true) noteMove(inst, u, 'give_it_back', landHit(inst, sc, u, m, Math.max(1, amount), null, { id: 'give_it_back' }).dmg);
   }
 }
 

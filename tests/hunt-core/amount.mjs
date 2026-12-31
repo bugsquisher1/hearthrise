@@ -64,7 +64,8 @@ async function load(root) {
 const G = 'muster_barrows';
 /* an rng that always draws its lowest (a roll of 1000 - spread) and never lands a chance */
 const LOW = Object.freeze({ chance: () => false, int: (a) => a });
-const instOn = (risk, M) => ({ world: { risk, units: [] }, ground: { id: G }, monsters: M.MONSTERS, tier: null });
+/* Bold is fought past SAFE_DEPTH alone (src/core/hunt/danger.js stanceAt): its hunt stands one Depth past it */
+const instOn = (risk, M) => ({ world: { risk, units: [], ...(risk === 'bold' ? { danger: M.dangerData.DANGER_GROUNDS[G].topStep + M.dangerData.DEEP.stepsPerDepth * (M.dangerData.SAFE_DEPTH + 1 - M.dangerData.DEPTHS) } : {}) }, ground: { id: G }, monsters: M.MONSTERS, tier: null });
 /* a hero whose ratings sit at Level L with gear part `g` (thousandths) and its skill on its line */
 const heroAt = (L, g, o = {}) => ({ side: 'hero', id: 1, alive: true, heroLv: L, gearPm: g, armorGearPm: g, wardPm: g, skillGapPm: 0, blowBp: 740, ...o });
 const rat = Object.freeze({ side: 'mon', id: 2, kind: 'rat', alive: true });
@@ -205,7 +206,7 @@ const cases = {
         A.healAmount(on, h, 1000, { rng: LOW, trace: th });
         const taken = takes + (risk === 'bold' ? k : 0), what = 'on ' + risk + ' a Level ' + h.heroLv + ' hero (entry ' + E + ') ' + who;
         if (off(td.steps, deals)) return what + ' deals ' + td.steps + ' steps, want ' + deals;
-        if (off(tt.steps, taken)) return what + ' takes ' + tt.steps + ' steps, want ' + taken + ' (grown on Bold alone)';
+        if (off(tt.steps, taken)) return what + ' takes ' + tt.steps + ' steps, want ' + taken + ' (grown past the safe Depths alone)';
         if (off(th.steps, heals)) return what + ' heals at ' + th.steps + ' steps, want ' + heals;
       }
     }
@@ -573,6 +574,31 @@ cases.first = (M) => {
   return peer.emptyBp === all ? null : 'the browser\'s peer carries ' + peer.emptyBp;
 };
 
+/* THE FIRST REAL WEAPON (2026-12-29; data/amount.js firstArm): a Level 10 weapon of every kind adds its bonus to blows and heals on the first three grounds,
+   less for each of the last three Levels before the ground's own end, and nothing anywhere else. A practice weapon's blow is the blow of a hero with no such field. */
+cases.arm = (M) => {
+  const A = M.amount, I = M.ITEMS, G = M.dangerData.DANGER_GROUNDS;
+  const snapOf = (weapon) => { const kit = { weapon }, { eq, setBonus, profile } = M.member.loadoutOf(kit, I); return M.member.heroSnapshot({ skills: {}, levelXp: 0 }, { eq, equipment: kit, items: I, bonus: () => 0, setBonus, profile }); };
+  const old = Object.keys(I).filter((id) => I[id].slot === 'weapon' && /^practice_/.test(id)), real = Object.keys(I).filter((id) => I[id].slot === 'weapon' && I[id].reqLv === 10 && /^(iron|oak|long)/.test(id));
+  if (old.length < 9 || real.length < 9) return 'CONTROL: ' + old.length + ' practice weapons and ' + real.length + ' of Level 10';
+  for (const id of old) if (snapOf(id).realArm !== undefined) return id + ' counts as a real weapon';
+  for (const id of real) if (snapOf(id).realArm !== 1) return id + ' does not count as a real weapon';
+  const END = { millrace_sewer: 12, meadowbrook_thicket: 17, wickstead: 19 };
+  for (const id of Object.keys(G)) for (const [back, want] of [[9, 1.16], [4, 1.16], [3, 1.12], [1, 1.04], [0, 1], [-150, 1]]) {
+    const lv = (END[id] || 14) - back, got = A.armBonus({ id }, { heroLv: lv, realArm: 1 }), on = id in END;
+    if (Math.abs(got - (on ? want : 1)) > 1e-9) return id + ' multiplies a real weapon at Level ' + lv + ' by ' + got;
+    if (A.armBonus({ id }, { heroLv: lv }) !== 1) return id + ' moves a practice weapon';
+  }
+  const inst = instOn('steady', M), L0 = refL(M), R = 1000 * gearL(M), start = { ...inst, ground: { ...inst.ground, id: 'wickstead' } }, at = (on, o) => A.blowAmount(on, { source: heroAt(15, R, o), target: rat, mean: 1e7, el: 1000, critMult: 1.5, rng: LOW });
+  if (Math.abs(at(start, { realArm: 1 }) / at(start, {}) - 1.16) > 1e-3) return 'a real weapon makes a blow ' + at(start, { realArm: 1 }) / at(start, {}) + ' of a practice one';
+  if (at(inst, { realArm: 1 }) !== at(inst, {})) return 'a real weapon moves a blow at Level ' + L0;
+  const heal = (o) => A.healAmount(start, heroAt(15, R, o), 1e6, { rng: LOW });
+  if (Math.abs(heal({ realArm: 1 }) / heal({}) - 1.16) > 1e-3) return 'a real staff makes a heal ' + heal({ realArm: 1 }) / heal({});
+  const side = M.member.memberSide({ key: 'a', seat: 0, equipment: { weapon: real[0] }, skills: {}, levelXp: 0, hp: 100, gold: 0, hero: { role: 'melee_dps', slots: [] } }, { items: I });
+  const peer = M.member.frozenSide({ key: 'a', seat: 0, unitId: 1, frozen: M.member.frozenOf(side, [], 0, M.MONSTERS) }).member.snapshot();
+  return peer.realArm === 1 ? null : 'the browser\'s peer carries ' + peer.realArm;
+};
+
 const A = 'src/core/hunt/amount.js';
 cases.refco = (M) => {
   const A = M.amount, D = M.amountData, R = M.refCo.refCompany;
@@ -738,7 +764,7 @@ const mutants = [
   { name: 'the first Levels short are not free', case: 'under', edits: [[A, ' - 1000 * POWER.underKitFree', '']] },
   { name: 'the entry steps on the blow taken only', case: 'under', edits: [[A, '/ 1000 - underEntrySteps(inst, source);', '/ 1000;']] },
   { name: 'the entry steps on the blow dealt only', case: 'under', edits: [[A, '/ 1000 + underEntryTaken(inst, target);', '/ 1000;']] },
-  { name: 'a blow at a hero under the entry is grown on every stance', case: 'under', edits: [[A, "(inst.world.risk === 'bold' ? underEntrySteps(inst, u) : 0)", 'underEntrySteps(inst, u)']] },
+  { name: 'a blow at a hero under the entry is grown on every stance', case: 'under', edits: [[A, "(stanceOf(inst) === 'bold' ? underEntrySteps(inst, u) : 0)", 'underEntrySteps(inst, u)']] },
   { name: 'the entry steps on Bold alone', case: 'under', edits: [[A, 'const g = inst ? groundRow(inst.ground) : null;', "const g = inst && inst.world.risk === 'bold' ? groundRow(inst.ground) : null;"]] },
   { name: 'a heal reads no step under the entry', case: 'under', edits: [[A, ' / 1000 - underEntrySteps(inst, u);', ' / 1000;']] },
   { name: 'an imbuement never reaches the fight', case: 'imbue', edits: [[A, 'const rows = u.imbues ? imbueRows(', 'const rows = false ? imbueRows(']] },
@@ -760,7 +786,7 @@ const mutants = [
   { name: 'the Tower and the Catacombs back on the old chain', case: 'own-level-rooms', edits: [[A, 'ground.tower === true || typeof ground.hall', 'typeof ground.hall']] },
   { name: 'a keyed hall back on the old chain', case: 'own-level-rooms', edits: [[A, "ground.tower === true || typeof ground.hall === 'string'", 'ground.tower === true']] },
   { name: 'gear counts once on a ground again', case: 'ground-gear', edits: [['src/data/danger.js', 'groundGearPm: 2000,', 'groundGearPm: 1000,']] },
-  { name: 'the second count is against the hero\'s own Level', case: 'ground-gear', edits: [[A, 'gearTwice(gearPm, row.gearLevel) : 0;', 'gearTwice(gearPm, L / 1000) : 0;']] },
+  { name: 'the second count is against the hero\'s own Level', case: 'ground-gear', edits: [[A, 'gearTwice(gearPm, row.gearLevel) *', 'gearTwice(gearPm, L / 1000) *']] },
   { name: 'gear counts once in a run again', case: 'run-gear', edits: [['src/data/tower.js', '  gearPm: 2000,', '  gearPm: 1000,']] },
   { name: 'a run counts gear once on a blow', case: 'run-gear', edits: [[A, '      gap += gearAgainSteps(inst.ground, source, source.gearPm);\n', '']] },
   { name: 'a run counts gear once on a heal', case: 'run-gear', edits: [[A, 'gearAgainSteps(inst.ground, u, u.gearPm) + ', '']] },
@@ -781,20 +807,25 @@ const mutants = [
   { name: 'the worn bonus never reaches a heal', case: 'might', edits: [[A, "c)) + mightSteps(u);", 'c));']] },
   { name: 'the worn bonus does nothing against a called boss', case: 'might', edits: [[A, " + (channel === 'defense' ? 0 : mightSteps(u));", ';']] },
   { name: 'the worn bonus guards its wearer', case: 'might', edits: [[A, "(channel === 'defense' ? 0 : mightSteps(u))", 'mightSteps(u)']] },
-  { name: 'the first set adds nothing', case: 'first', edits: [[A, '      base *= firstBonus(inst.ground, source);\n', '']] },
+  { name: 'a real weapon adds nothing to a blow', case: 'arm', edits: [[A, ' * armBonus(inst.ground, source);', ';']] },
+  { name: 'a real staff adds nothing to a heal', case: 'arm', edits: [[A, ' * armBonus(inst.ground, u)) * (u.roads', ') * (u.roads']] },
+  { name: 'a practice weapon counts as a real one', case: 'arm', edits: [['src/data/amount.js', 'fromLevel: 20, bp: 1600', 'fromLevel: 1, bp: 1600']] },
+  { name: 'the bonus never fades', case: 'arm', edits: [[A, 'Math.min(ARM.bp, ARM.fadeBp * (ARM.to[g.id] - lvOf(u)))', 'ARM.bp']] },
+  { name: 'the peer forgets its real weapon', case: 'arm', edits: [['src/core/member.js', ' ...(snap.realArm ? { realArm: 1 } : {}),', '']] },
+  { name: 'the first set adds nothing', case: 'first', edits: [[A, 'firstBonus(inst.ground, source) * armBonus', 'armBonus']] },
   { name: 'an empty slot costs a blow (the first build of 2026-12-25)', case: 'first', edits: [[A, '(10000 + FIRST_SET - int(u.emptyBp)', '(10000 - int(u.emptyBp)']] },
   { name: 'the bonus holds on every ground', case: 'first', edits: [[A, 'g && FIRST.grounds.includes(g.id)', 'g']] },
   { name: 'the peer forgets its empty slots', case: 'first', edits: [['src/core/member.js', ' ...(snap.emptyBp ? { emptyBp: snap.emptyBp } : {}),', '']] },
   { name: 'the peer drops the worn bonus', case: 'might', edits: [['src/core/member.js', ' ...(snap.mightPm ? { mightPm: snap.mightPm } : {}),', '']] },
   { name: 'armor and ward swapped', case: 'slope', edits: [[A, 'gearPm: int(ward ? u.wardPm : u.armorGearPm)', 'gearPm: int(ward ? u.armorGearPm : u.wardPm)']] },
   { name: 'a heavy piece spends evenly', case: 'slope', edits: [['src/data/amount.js', 'heavy: Object.freeze({ armorSteps: 15, wardSteps: -15,', 'heavy: Object.freeze({ armorSteps: 0, wardSteps: 0,']] },
-  { name: 'every hero in heavy is paid as a tank', case: 'slope', edits: [['src/core/hunt/amount.js', "tank = disciplineOf(wornRoleKey(eq, items)) === 'shield'", 'tank = true']] },
+  { name: 'every hero in heavy is paid as a tank', case: 'slope', edits: [['src/core/hunt/amount.js', "tank = wornRoleKey(eq, items) === 'shield'", 'tank = true']] },
   { name: 'a shield adds nothing to heavy', case: 'slope', edits: [['src/core/hunt/amount.js', '(tank && split.shieldArmorSteps) || split.armorSteps', 'split.armorSteps']] },
   { name: 'the split is a share of the item Level', case: 'slope', edits: [['src/core/hunt/amount.js', '    armorPm += w * (il + (split ? (tank && split.shieldArmorSteps) || split.armorSteps : 0) + cut);', '    armorPm += Math.floor((w * il * (split ? 1000 + 17 * split.armorSteps : 1000)) / 1000);']] },
   { name: 'the reference health read at the hero\'s Level for a blow at a monster', case: 'reference', edits: [[A, '(topBpOf(source) / 10000) * refHealth(L0);', '(topBpOf(source) / 10000) * refHealth(lvOf(source));']] },
-  { name: 'pressure never read', case: 'reference', edits: [[A, 'base = c.mean * (AMOUNT.pressurePm / 1000) *', 'base = c.mean *']] },
+  { name: 'pressure never read', case: 'reference', edits: [[A, 'base = whole = c.mean * (AMOUNT.pressurePm / 1000) *', 'base = whole = c.mean *']] },
   { name: 'a monster\'s blow at a hero read on the ground\'s Level alone', case: 'scale', edits: [[A, ' * (refHealth(Lh) / refHealth(L0));', ';']] },
-  { name: 'a heal read on the ground\'s Level', case: 'scale', edits: [[A, ': (mean / 1000) * (topBpOf(u) / 10000) * refHealth(L)) *', ': (mean / 1000) * (topBpOf(u) / 10000) * refHealth(refLevelOf(inst.ground))) *']] },
+  { name: 'a heal read on the ground\'s Level', case: 'scale', edits: [[A, ': (mean / 1000) * (topBpOf(u) / 10000) * refHealth(L) * armBonus(inst.ground, u)) *', ': (mean / 1000) * (topBpOf(u) / 10000) * refHealth(refLevelOf(inst.ground))) *']] },
   { name: 'nearest is the lower step', case: 'exact', edits: [[A, '  const n = mult * mult <= ratioOf(lo) * ratioOf(hi) ? lo : hi;', '  const n = lo;']] },
   { name: 'marks share one limit again', case: 'sources', edits: [[A, '  if (c.markPm) cond += sumSteps(c.markPm);', '  if (c.markPm) cond += held(sumSteps(c.markPm));']] },
   { name: 'slows share one limit again', case: 'conditional', edits: [[A, 'cond -= sumSteps(c.slowPm);', 'cond -= held(sumSteps(c.slowPm));']] },
@@ -804,11 +835,11 @@ const mutants = [
   { name: 'one status gives its raw number', case: 'sources', edits: [['src/core/hunt/damage.js', 'const mostOn = (inst) => (stepsOn(inst) ? SOURCE_MOST_PM : Infinity);', 'const mostOn = () => Infinity;']] },
   { name: 'no conditional ceiling', case: 'conditional', edits: [[A, 'const held = (n) => (n > CAP ? CAP : n);', 'const held = (n) => n;']] },
   { name: 'a round is not read', case: 'round', edits: [[A, 'if (source.roundPm > 0) base *= (1000 + source.roundPm) / 1000;', '']] },
-  { name: 'no hit is ever critical', case: 'crit', edits: [[A, '  c.crit = chance > 0 && c.rng.chance(chance / 1000);', '  c.crit = false;']] },
+  { name: 'no hit is ever critical', case: 'crit', edits: [[A, '  c.crit = (chance > 0 && c.rng.chance(chance / 1000)) || (isFoe(target) && isHero(source) && sureCrit(source, target, c.tag));', '  c.crit = false;']] },
   { name: 'a critical hit hits no harder', case: 'crit', edits: [[A, '(c.crit ? c.critMult : 1)', '1']] },
   { name: 'the Talents\' chance is not rolled', case: 'crit', edits: [[A, ' + (u.roads ? int(u.roads.crit) / 10 : 0)', '']] },
   { name: 'a critical hit is not told', case: 'crit', edits: [['src/core/hunt/damage.js', '    if (c.crit) Object.assign(r, { crit: true });\n', '']] },
-  { name: 'a hero with no chance draws for one', case: 'crit', edits: [[A, 'c.crit = chance > 0 && c.rng', 'c.crit = c.rng']] },
+  { name: 'a hero with no chance draws for one', case: 'crit', edits: [[A, 'c.crit = (chance > 0 && c.rng', 'c.crit = (c.rng']] },
   { name: 'bane adds nothing', case: 'conditional', edits: [[A, 'held(stepsOf(int(c.banePm || 1000) / 1000))', '0']] },
   { name: 'a slow is a gain', case: 'conditional', edits: [[A, '  if (c.slowPm > 0) cond -= sumSteps(', '  if (c.slowPm > 0) cond += sumSteps(']] },
   { name: 'no roll', case: 'roll', edits: [[A, '  const roll = c.rng.int(1000 - sp, 1000 + sp);\n  /* A CRITICAL HIT:', '  const roll = 1000;\n  /* A CRITICAL HIT:']] },

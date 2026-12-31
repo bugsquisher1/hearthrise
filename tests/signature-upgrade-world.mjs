@@ -3,16 +3,20 @@
 //
 // One hero with Klappa's Klub, a Steel Warhammer in the bag and a Rune Warhammer in Storage opens the Klub in the Inventory, reads the before and after,
 // picks a weapon, presses once (asked, nothing moved), presses again (paid once, that weapon gone, the other untouched), puts the Klub on and hunts with it.
-//   node tests/signature-upgrade-world.mjs [--shots DIR [--sharp]]     exit 0 green, 1 red, 2 harness. A manual guard, as tests/hearth-forge-world.mjs is.
+// Then armor (3330-signature-armor-upgrade.sql): a Lamplighter's Robe takes a robe and never a platebody, a Bannerman's Pavise a shield and never a spellbook, each at its slot's price.
+// `--lang pt-BR` or `pl-PL` plays only the armor part in that language, for the pictures, read by a person. A phone's own Inventory has no Upgrade page yet.
+//   node tests/signature-upgrade-world.mjs [--shots DIR [--sharp]] [--lang pt-BR|pl-PL]     exit 0 green, 1 red, 2 harness. A manual guard, as tests/hearth-forge-world.mjs is.
 import { mkdirSync } from 'node:fs';
 import { join, resolve as resolvePath } from 'node:path';
 import { openWorld } from '../tools/qa/local-world.mjs';
 import { settleHero } from '../tools/qa/settled-hero.mjs';
 import { upgradeFee } from '../src/core/signature-upgrade.js';
 import { ITEMS } from '../src/data/items.js';
+import { SIGNATURE_DROPS, SIGNATURES } from '../src/data/signatures.js';
 import { pressBar } from './_bar.mjs';
 
 const args = process.argv.slice(2), shots = args.includes('--shots') ? resolvePath(args[args.indexOf('--shots') + 1]) : null;
+const lang = args.includes('--lang') ? args[args.indexOf('--lang') + 1] : null;
 let reds = 0, n = 0;
 const step = (name, ok, detail) => { console.log((ok ? '  ✓ ' : '  ✗ ') + name + (ok ? '' : ' — ' + JSON.stringify(detail))); if (!ok) reds++; };
 const shot = async (page, name) => { if (!shots) return; mkdirSync(shots, { recursive: true }); await page.waitForTimeout(400); await page.screenshot({ path: join(shots, String(++n).padStart(2, '0') + '-' + name + '.png') }); };
@@ -33,7 +37,7 @@ async function main() {
   let seen = null;
   const world = await openWorld({ tickMs: false }), { db } = world, sql = async (q, p) => (await db.query(q, p)).rows;
   try {
-    const p = await world.play({ account: 'marlow', viewport: { width: 1440, height: 900 }, ...(args.includes('--sharp') ? { scale: 2 } : {}) }), { page } = p;
+    const p = await world.play({ account: 'marlow', viewport: { width: 1440, height: 900 }, locale: lang || 'en-US', ...(args.includes('--sharp') ? { scale: 2 } : {}) }), { page } = p;
     seen = page; page.setDefaultTimeout(8000);
     await page.addInitScript(() => localStorage.setItem('hr-ui-skin', localStorage.getItem('test-look') || 'iron'));
     const uid = await settleHero(p, sql);
@@ -42,6 +46,31 @@ async function main() {
     let kill = 0;
     const klub = async () => (await sql(`insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, signature, hunt_id, step, depth, instance_id, kill_unit, at_ms)
       values ($1, 0, 'klappas_club', 'weapon', 5, 'signature', '[]', 'klappas_club', 'meadowbrook_thicket', 600, 1, gen_random_uuid(), $2, $3) returning id`, [uid, ++kill, Date.now()]))[0].id;
+    /* armor and shields: the item in the bag that fits, and one of another kind that must not be offered */
+    const armor = async () => {
+      for (const [sig, good, other] of [['lamplighters_robe', 'warlock_body', 'mithril_platebody'], ['bannermans_pavise', 'mithril_faced_shield', 'maple_spellbook']]) {
+        const slot = SIGNATURES[sig].slot, base = SIGNATURE_DROPS[sig].base, fee = upgradeFee(slot, ITEMS[good].iL);
+        const piece = (await sql(`insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, signature, hunt_id, step, depth, instance_id, kill_unit, at_ms)
+          values ($1, 0, $2, $3, $4, 'signature', '[]', $5, 'meadowbrook_thicket', 600, 1, gen_random_uuid(), $6, $7) returning id`, [uid, base, slot, ITEMS[base].iL, sig, ++kill, Date.now()]))[0].id;
+        for (const i of [good, other]) await sql('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 1)', [uid, i]);
+        await sql('update public.account_wallet set gold = $2 where user_id = $1', [uid, GOLD]);
+        await p.reload().catch(() => {});
+        await open(page, 'inventory');
+        await page.click(INV + ' [data-piece="' + piece + '"]');
+        await page.click(act(INV, 'it-carry'));
+        const priced = await has(page, INV + ' .hw-co-foot', new RegExp(fee.toLocaleString(lang || 'en-US').replace(/[^0-9]/g, '.'))), said = await words(page, INV + ' .hw-co');
+        const offered = await page.locator(INV + ' .hw-co-list [data-base="' + other + '"]').count();
+        await shot(page, sig + '-page');
+        await page.click(act(INV, 'carry-to')); await page.waitForTimeout(500); await shot(page, sig + '-ask');
+        await page.click(act(INV, 'carry-to')); await page.waitForTimeout(2500); await shot(page, sig + '-done');
+        const now = (await sql('select base, item_level as il, signature from public.trait_pieces where id = $1', [piece]))[0];
+        const left = (await sql('select item_id from public.player_inventory where user_id = $1 and item_id = any($2) and qty > 0', [uid, [good, other]])).map((x) => x.item_id);
+        const paid = GOLD - Number((await sql('select gold::bigint g from public.account_wallet where user_id = $1', [uid]))[0].g);
+        step('UW-8 ' + sig + ' takes ' + good + ', never ' + other + ', at ' + fee + ' gp', priced && !offered && now.base === good && now.il === ITEMS[good].iL && now.signature === sig && paid === fee && left.length === 1 && left[0] === other,
+          { priced, offered, now, left, paid, said });
+      }
+    };
+    if (lang) { await armor(); step('UW-6 no page error', !p.errors.length, p.errors); return; }
     const id = await klub();
     await sql('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 1)', [uid, STEEL]);
     await sql('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, 1)', [uid, RUNE]);
@@ -70,9 +99,9 @@ async function main() {
     await page.click(act(INV, 'it-carry'));
     const at = await has(page, INV + ' .hw-co', /Unchanged/), first = await words(page, INV + ' .hw-co');
     await shot(page, 'upgrade-page');
-    step('UW-1 the page says what is used up, before and after, and the price', at && /Rune Warhammer/.test(first) && /Destroyed/.test(first) && first.includes(upgradeFee(ITEMS[RUNE].iL).toLocaleString('en-US')) && /Klappa/.test(first), first);
+    step('UW-1 the page says what is used up, before and after, and the price', at && /Rune Warhammer/.test(first) && /Destroyed/.test(first) && first.includes(upgradeFee('weapon', ITEMS[RUNE].iL).toLocaleString('en-US')) && /Klappa/.test(first), first);
     await page.click(INV + ' .hw-co-list [data-base="' + STEEL + '"]');
-    const picked = await has(page, act(INV, 'carry-to'), new RegExp(upgradeFee(ITEMS[STEEL].iL).toLocaleString('en-US')));
+    const picked = await has(page, act(INV, 'carry-to'), new RegExp(upgradeFee('weapon', ITEMS[STEEL].iL).toLocaleString('en-US')));
     const before = await held();
     await page.click(act(INV, 'carry-to'));
     const asked = await has(page, INV + ' .hw-co-foot', /Destroys Steel Warhammer/), same = JSON.stringify(await held()) === JSON.stringify(before);
@@ -81,7 +110,7 @@ async function main() {
     await page.click(act(INV, 'carry-to'));
     const done = await has(page, INV + ' .hw-co', /is now Item Level/), after = await held();
     await shot(page, 'upgrade-done');
-    step('UW-3 the second pays once: that weapon gone, the other kept, the Klub still the Klub', done && after.bag === 0 && after.bank === 1 && after.gold === GOLD - upgradeFee(ITEMS[STEEL].iL) && after.piece.base === STEEL && after.piece.il === ITEMS[STEEL].iL && after.piece.signature === 'klappas_club',
+    step('UW-3 the second pays once: that weapon gone, the other kept, the Klub still the Klub', done && after.bag === 0 && after.bank === 1 && after.gold === GOLD - upgradeFee('weapon', ITEMS[STEEL].iL) && after.piece.base === STEEL && after.piece.il === ITEMS[STEEL].iL && after.piece.signature === 'klappas_club',
       { after, said: await words(page, INV + ' .hw-co') });
     await page.keyboard.press('Escape');
     await page.waitForTimeout(600);
@@ -101,7 +130,7 @@ async function main() {
     if (await tile.count()) {
       await tile.click();
       await page.click(act(ALL, 'ah-view') + '[data-view="carry"]');
-      const aside = await has(page, ALL, /Weapon Used/);
+      const aside = await has(page, ALL, /Item Consumed/);
       await shot(page, 'all-heroes');
       await page.click(act(ALL, 'ah-carry-go')); await has(page, ALL, /Destroys Rune Warhammer/); await page.click(act(ALL, 'ah-carry-go'));
       await page.waitForTimeout(2500);
@@ -109,6 +138,7 @@ async function main() {
       await shot(page, 'all-heroes-done');
       step('UW-5 All Heroes upgrades the second with the one in Storage', aside && row.base === RUNE && (await held()).bank === 0, { aside, row, said: (await words(page, ALL)).slice(-500) });
     } else step('UW-5 All Heroes shows the Klub', false, (await words(page, ALL)).slice(0, 500));
+    await armor();
     step('UW-6 no page error', !p.errors.length, p.errors);
   } catch (e) {
     if (seen) await shot(seen, 'stopped').catch(() => {});

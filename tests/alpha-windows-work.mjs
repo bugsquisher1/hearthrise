@@ -46,7 +46,6 @@
 //   AW-J9 THE IRON WORK BOARD IN A HUNT AT 1366x768 (?ui=iron): the picked job's Start is in view, off, and says why no job can start
 //   AW-73 ON A PHONE THE CARD'S CROSS IS DRAWN IN ITS BUTTON (door panel 2026-11-04): static, it lay over the words in the middle of every closable card
 // ════════════════════════════════════════════════════════════════════════
-import { PAGES } from '../src/data/tutorial-pages.js';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, tradeJobsFixture, quotesAnswer } from './_client-harness.mjs';
@@ -335,11 +334,15 @@ async function jobWordRules(base) {
   want('the heroes a lone press stops', JW.jobHolders(lead, [lead, mate, third], false).length, 0);
   /* the Burning Tower's and the Catacombs' door takes every seat or none: a seat at the Training Yard is named, never "Party member still hunting" (played 2026-12-23) */
   const yardMate = at(null, { name: 'Tibb', party: party('22222222-2222-4222-8222-222222222222'), hunt: { session_id: 's1', hunt_id: 'training_yard_magic', ended: false } });
-  want('a climb with an own hero in training', JW.partyYardBlock(lead, [lead, yardMate, third]), 'Tibb is training.');
-  want('a climb with nobody in training', JW.partyYardBlock(lead, [lead, third]) + JW.partyYardBlock(at(null), [yardMate]), '');
+  /* ...and every one of them by name, each reason with the press that ends it (Tyler 2026-12-27: "tower doesn't tell me why i can't join it") */
+  const SJ = await imp('src/shell/stop-jobs.js'), holds = (cs, peers) => SJ.doorHolds(cs, peers).map((x) => [x.words, x.press || ''].join('|')).join(' / ');
+  const seat = (name, hunt, j = null) => at(j, { name, party: party('22222222-2222-4222-8222-222222222222'), hunt: { session_id: 's2', hunt_id: hunt, ended: !hunt } });
+  want('a door over heroes in training, at a job and out hunting', holds(lead, [lead, yardMate, seat('Oren', 'training_yard_melee'), seat('Pell', 'mill_cellar'), mate]),
+    'Pell is hunting.| / Tibb and Oren are training. Stop their training first.|Stop Training / Wren is at a job (Catch Shrimp). Stop the job first.|Stop Job');
+  want('a door over nobody, and over a hero of another party', holds(lead, [lead]) + holds(at(null), [yardMate]), '');
   const TW = await imp('src/shell/windows/tower.js'), CT = await imp('src/shell/windows/tower-catacombs.js');
-  want('the Tower\'s door over an own hero in training', TW.enterBlock(lead, { hunt: 'burning_tower', checkpoints: [1] }, 1, [lead, yardMate]), 'Tibb is training.');
-  want('the Catacombs\' door over an own hero in training', CT.descentBlock(lead, { gate: null }, null, 1, [lead, yardMate]), 'Tibb is training.');
+  want('the Tower\'s door over an own hero in training', TW.enterBlock(lead, { hunt: 'burning_tower', checkpoints: [1] }, 1, [lead, yardMate]), 'Tibb is training. Stop the training first.');
+  want('the Catacombs\' door over an own hero in training', CT.descentBlock(lead, { gate: null }, null, 1, [lead, yardMate]), 'Tibb is training. Stop the training first.');
   const TI = await imp('src/session/trade-intents.js');
   const ends = [], refuse = {};
   const acct = { server: { rpc: async (name, a) => { ends.push(name + ':' + a.p_slot + ':' + a.p_early); return { ok: true, body: refuse[a.p_slot] ? { ok: false, error: refuse[a.p_slot] } : { ok: true } }; } } };
@@ -403,6 +406,7 @@ async function jobWordRules(base) {
   want('rung_locked row', JW.shutWords(purse(0), row({ ok: false, error: 'rung_locked', need: 21, level: 3 })), 'Requires Smithing 21, now 3');
   want('work_cap row', JW.shutWords(purse(0), row({ ok: false, error: 'work_cap' })), 'No Work Time left today');
   want('insufficient_gold row', JW.shutWords(purse(36), row({ ok: false, error: 'insufficient_gold', fee: 113, countCap: 10 })), 'Cost: 113 gp (77 gp short)');
+  want('a locked weapon a Masterwork takes', JW.shutWords(purse(0), row({ ok: false, error: 'item_locked' })), 'Item locked');
   want('an unknown refusal row', JW.shutWords(purse(0), row({ ok: false, error: 'bad_recipe' })), 'Not open yet');
   want('an open row', JW.shutWords(purse(0), row({ ok: true, count: 1, fee: 0 })), '');
   /* AW-J2q QA PASS 7: the server's count is the TRIES the time left fits (1109) and `made` what they should make, so a row says both when
@@ -497,6 +501,8 @@ async function jobWordRules(base) {
   const me = peer(0, 'Tess', 1), held = JW.holderOf([me, peer(1, 'Wren', 3), peer(2, 'Bryn', 312)], me, short);
   if (!held || held.slot !== 2 || held.qty !== 312 || held.item !== 'copper_ore') fails.push('AW-J2c the holder of 312 Copper Ore reads ' + JSON.stringify(held));
   want('AW-J2c a short row a hero can fill', WJ.quoteParts(short, '', held).join('|'), 'Needs 2 Copper Ore, have 1. Bryn: 312');
+  { const few = { ...short, lack: 8 }, split = JW.holderOf([me, peer(1, 'Wren', 4), peer(2, 'Bryn', 5)], me, few);
+    if (!split || split.name !== 'Bryn' || JW.holderOf([me, peer(1, 'Wren', 2), peer(2, 'Bryn', 5)], me, few)) fails.push('AW-J2c what two heroes hold together is not offered: ' + JSON.stringify(split)); }
   if (JW.holderOf([me, peer(1, 'Wren', 0)], me, short) || JW.holderOf([peer(0, 'Tess', 99)].slice(0, 0), me, short)) fails.push('AW-J2c a hero with none is named');
   const away = peer(3, 'Dorn', 500, { session_id: '5d1c0f2e-0000-4000-8000-000000000001', hunt_id: 'mill_cellar', ended: false });
   if (JW.holderOf([me, away], me, short)) fails.push('AW-J2c a hero out hunting is asked to hand it over');
@@ -946,6 +952,17 @@ async function checks(overrides, shots, opts) {
           const moved = sent(s, 'hr_trade_job_start').slice(starts1);
           if (moved.length !== 1 || moved[0].body.p_count !== 3) fails.push('AW-22 a count typed, Start pressed and the row moved under it, sent ' + JSON.stringify(moved.map((c) => c.body)));
           s.countMs = 0;
+          /* AN AMOUNT PICKED SAYS ONE TIME, on the list's row and on its card (review 2026-12-29: "8m, free" beside "Takes 4m") */
+          s.env.trade_jobs.job = null;
+          await pushEnvelope(page, s);
+          await wait(page, (w) => !document.querySelector(w + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]').disabled, W, 8000);
+          const times = () => page.evaluate((w) => [' .hw-jobs-line[data-id="meal_b0"] .hw-jpick-why', ' .hw-job[data-id="meal_b0"] .hw-job-quote'].map((q) => ((document.querySelector(w + q).textContent.replace(/\u00a0/g, ' ').match(/\d+ ?[hms]\b( ?\d+ ?[ms]\b)?/) || [''])[0])), W);
+          const whole = await times();
+          await page.fill(W + ' .hw-job[data-id="meal_b0"] .hw-job-count', '2');
+          await page.keyboard.press('Tab');
+          await page.waitForTimeout(900);
+          const two = await times();
+          if (!whole[0] || whole[0] !== whole[1] || !two[0] || two[0] !== two[1] || two[0] === whole[0]) fails.push('AW-22 the row and the card of a job say two times: ' + JSON.stringify([whole, two]));
           /* THE HEARTH'S LINE IS GONE (the fuel runs left with the old Inner Flame skill, lane/cloud-retire-flame-skill 2026-12-05): the Work
              window carries no hearth line or Stop, and a pointer the server no longer runs draws none */
           s.env.state = Object.assign({}, s.env.state, { active_kind: 'artisan', active_id: 'fuel_bones', active_since: s.env.now, accrued_to: s.env.now });
@@ -966,14 +983,14 @@ async function checks(overrides, shots, opts) {
       }
     }
 
-    if (runs('AW-J9')) { // AW-J9 the iron Work board in a hunt at 1366x768 keeps the picked job's Start whole, off, with its reason (the approved board, 2026-12-22)
+    if (runs('AW-J9')) for (const width of [1366, 1040]) { // AW-J9 (1040: the narrow board, squeezed as 1366's was until the window took the room at its sides, 2026-12-26) the iron Work board in a hunt keeps the picked job's Start whole, off, with its reason (the approved board, 2026-12-22)
       const W = '[data-hs-win="skills-trade"]';
       const hunting = (e) => {
         e.state = Object.assign({}, e.state, { bank_cap: 40 });
         e.work_day = { cap_ms: 36000000, today_ms: 0, left_ms: 36000000, premium: false };
         e.trade_jobs = tradeJobsFixture(e.now, { cooking: 3, smithing: 5 });
       };
-      const { ctx, page, errors, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: hunting, before: (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')) });
+      const { ctx, page, errors, up } = await open({ viewport: { width, height: 768 }, mutateEnv: hunting, before: (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')) });
       if (!up || !(await openWin(page, 'g', 'skills-trade'))) fails.push('AW-J9 the hunt\'s Work window did not open under the switch');
       else {
         await wait(page, (w) => { const b = document.querySelector(w + ' .wk-start'); return !!b && b.getClientRects().length > 0 && !!b.getAttribute('data-off-why'); }, W, 6000).catch(() => {});
@@ -986,15 +1003,15 @@ async function checks(overrides, shots, opts) {
           return { off: go.disabled, why: go.getAttribute('data-off-why') || '', seen: !!top && go.contains(top), foot: Math.round(g.bottom), winFoot: Math.round(win.getBoundingClientRect().bottom),
             said: said && !said.hidden && said.getClientRects().length ? said.textContent : '', amount: !!nb && nb.height > 0 && nb.top >= bv.top - 1 && nb.bottom <= g.top + 1 };
         }, W);
-        if (process.env.AWJ9_SAY) console.log('AW-J9', JSON.stringify(r));
+        if (process.env.AWJ9_SAY) console.log('AW-J9', width, JSON.stringify(r));
         if (!r) fails.push('AW-J9 the Work board drew no Start under the switch');
         else {
-          if (!r.off || !r.why) fails.push('AW-J9 in a hunt the board does not say why no job can start: ' + JSON.stringify(r));
-          if (r.why && r.said !== r.why) fails.push('AW-J9 the reason Start is off is not in view beside it: ' + JSON.stringify(r));
-          if (!r.amount) fails.push('AW-J9 the squeezed board hides the Amount row under its fold: ' + JSON.stringify(r));
-          if (!r.seen || r.foot > r.winFoot) fails.push('AW-J9 the picked job\'s Start is cut or covered: ' + JSON.stringify(r));
+          if (!r.off || !r.why) fails.push('AW-J9 in a hunt the board does not say why no job can start: ' + JSON.stringify([width, r]));
+          if (r.why && r.said !== r.why) fails.push('AW-J9 the reason Start is off is not in view beside it: ' + JSON.stringify([width, r]));
+          if (!r.amount) fails.push('AW-J9 the squeezed board hides the Amount row under its fold: ' + JSON.stringify([width, r]));
+          if (!r.seen || r.foot > r.winFoot) fails.push('AW-J9 the picked job\'s Start is cut or covered: ' + JSON.stringify([width, r]));
         }
-        await shot(page, 'work-iron-1366-hunt');
+        await shot(page, 'work-iron-' + width + '-hunt');
       }
       if (errors.length) fails.push('AW-J9 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
@@ -1192,21 +1209,16 @@ async function checks(overrides, shots, opts) {
       /* (the shipped faces: the stand-in ones are no player's, and nine trades stood 21 px over the sheet on the real ones while this rule was green) */
       const { ctx, page, up } = await open({ viewport: { width: 922, height: 423 }, mutateEnv: fresh, shippedFonts: true });
       if (up) {
-        /* the first card says what the game is, a page at a time (src/data/tutorial-pages.js to_the_cellar), then where the first hunt starts */
-        const said = () => page.evaluate(() => { const p = document.querySelector('.hs-pointer'); return p ? p.textContent.replace(/\s+/g, ' ') : null; });
-        const next = async () => { await page.evaluate(() => { const b = document.querySelector('.hs-pointer [data-hs-act="coach-got"]'); if (b) b.click(); }); await page.waitForTimeout(300); };
-        const hello = await said();
-        if (!/^\s*Welcome to Hearthrise/.test(hello || '')) fails.push('AW-17 a fresh character is not told what the game is first: ' + JSON.stringify(hello));
-        for (let i = 0; i < PAGES.to_the_cellar.length; i++) await next();
-        const ptr = await said();
-        if (!ptr || !/^The First Hunt .*Mill Cellar.*Start Tutorial$/.test(ptr)) fails.push('AW-17 a fresh character sees no way into its first hunt: ' + JSON.stringify(ptr));
+        /* the first card is the first hunt, one press away, with nothing to read before it (Tyler 2026-12-26: the four fight the rats after one screen) */
+        const ptr = await page.evaluate(() => { const p = document.querySelector('.hs-pointer'); return p ? p.textContent.replace(/\s+/g, ' ') : null; });
+        if (!ptr || !/^The First Hunt .*Tamsin's mill.*Start Hunt$/.test(ptr)) fails.push('AW-17 a fresh character sees no way into its first hunt: ' + JSON.stringify(ptr));
         if (shots) await shot(page, 'alpha-922x423-first-minute');
         /* AW-17b ONE PRESS (Tyler 2026-12-25: a player with no idea what this game is): the card itself starts the first hunt, so nothing else is
            ringed (until then a gold ring stood on the Hunts icon, then on the Mill Cellar's line). A player who opens Hunts anyway has the card at
            the top of the sheet, with no Start over the list's own. */
         const ringed = () => page.evaluate(() => Array.from(document.querySelectorAll('[data-coach-ring]')).map((e) => (e.getAttribute('data-hs-open') || e.getAttribute('data-hunt') || e.className) + (e.getClientRects().length ? '' : ':hidden')));
         const r0 = await ringed();
-        if (r0.length) fails.push('AW-17b a fresh character\'s ring is on ' + JSON.stringify(r0) + ' beside a card with its own Start Tutorial');
+        if (r0.length) fails.push('AW-17b a fresh character\'s ring is on ' + JSON.stringify(r0) + ' beside a card with its own Start Hunt');
         /* AW-73 ON A PHONE THE CARD'S CROSS IS DRAWN IN ITS BUTTON (door panel 2026-11-04): static, it lay over the words in the middle of every closable card. */
         const cross = await page.evaluate(() => {
           const p = document.createElement('p'); p.className = 'hs-pointer has-close';
@@ -1222,7 +1234,7 @@ async function checks(overrides, shots, opts) {
           const r1 = await ringed();
           const inWin = await page.evaluate(() => { const p = document.querySelector('[data-hs-win="hunts"] > .hs-win-coach .hs-pointer'); return p ? p.textContent.replace(/\s+/g, ' ') : null; });
           if (r1.length) fails.push('AW-17b with Hunts open on the phone the ring is on ' + JSON.stringify(r1));
-          if (!inWin || !/The First Hunt/.test(inWin) || !/Got It/.test(inWin) || /Start Tutorial/.test(inWin)) fails.push('AW-17b the card is not inside the Hunts sheet, in its words for there: ' + JSON.stringify(inWin));
+          if (!inWin || !/The First Hunt/.test(inWin) || !/Got It/.test(inWin) || /Start Hunt/.test(inWin)) fails.push('AW-17b the card is not inside the Hunts sheet, in its words for there: ' + JSON.stringify(inWin));
           if (shots) await shot(page, 'alpha-922x423-first-minute-hunts');
           await page.keyboard.press('Escape');
           await page.waitForTimeout(300);
@@ -1276,6 +1288,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['AW-22 the row keeps the whole order\'s time under a picked amount', 'src/shell/windows/work-jobs.js', 'pickWords(cs, s.quote ? s : r, v)', 'pickWords(cs, r, v)'],
   ['AW-60 the Shop forgets the House', 'src/shell/windows/shop.js', 'const needs = upgradeNeeds(homeOf(st.cs), chestsOf(st.cs));', 'const needs = undefined;'],
   ['AW-60 the tooltip says nothing of a stack no one buys', 'src/shell/windows/item-tip.js', 'const sale = saleWords(id);', "const sale = '';"],
   ['AW-60n the Sell note runs on again (audit A14)', 'src/data/text/shop.js', "  spare_keeps: 'Kept: Equipped Gear, Upgrades, Rares',", "  spare_keeps: 'Kept: Equipped Gear, Upgrades, Rares. It keeps what you wear, better gear and Rares.',"],
@@ -1348,7 +1361,7 @@ const MUTANTS = [
      lane/cloud-retire-flame-skill 2026-12-05) */
   ['AW-22 the trades read this build\'s Levels', 'src/shell/windows/skills.js', "        text(li.querySelector('.hw-skill-lv'), String(r.level));\n        const p = tradeProgress(r);", "        text(li.querySelector('.hw-skill-lv'), '1');\n        const p = tradeProgress(r);"],
   /* AW-J1 pure: `jobs:` mutants are judged by jobsRules on a temp copy of src (tickerMutant) */
-  ['jobs: a recipe with no face is drawn', 'src/session/job-quotes.js', "    if (!isObj(r) || !id(r.id) || !id(r.face) || !id(r.trade)) continue;", "    if (!isObj(r) || !id(r.id) || !id(r.trade)) continue;"],
+  ['jobs: a recipe with no face is drawn', 'src/session/job-quotes.js', "    if (!isObj(r) || !id(r.id) || !id(r.face) || !id(r.trade) || isShutKind(r.kind)) continue;", "    if (!isObj(r) || !id(r.id) || !id(r.trade) || isShutKind(r.kind)) continue;"],
   ['jobs: a refusal reads as a quote', 'src/session/job-quotes.js', '  if (q.ok === true) {', '  if (q.ok !== undefined) {'],
   ['jobs: a list not answered reads as an empty one', 'src/session/job-quotes.js', ': { loading: !(h && h.off), off: true,', ': { loading: false, off: true,'],
   ['jobs: the last job stays blank', 'src/session/job-quotes.js', 'last: lastOf(b.last, rows), stock', 'last: null, stock'],
@@ -1374,10 +1387,11 @@ const MUTANTS = [
   ['jobs: a hero at work reads idle', 'src/session/party-sections.js', "? openJobOf(cs) : null;", '? null : null;'],
   ['jobs: a hunt is not blocked for a hero at work', 'src/shell/job-words.js', "  return job ? t(job.due ? 'work.block_job_done' : 'work.block_job', { name: job.name }) : '';", "  return '';"],
   ['jobs: a leader\'s job reads "Your job" on another hero\'s page', 'src/shell/job-words.js', "  if (job && shown !== cs) return memberJobWords(cs, job);\n", ''],
-  ['jobs: the Tower\'s door forgets the hero in training', 'src/shell/windows/tower.js', " || partyYardBlock(cs, peers);", ';'],
-  ['jobs: the Catacombs\' door forgets the hero in training', 'src/shell/windows/tower-catacombs.js', " || partyYardBlock(cs, peers);", ';'],
+  ['jobs: the Tower\'s door forgets the hero in training', 'src/shell/windows/tower.js', "  const holds = doorHolds(cs, peers);", '  const holds = [];'],
+  ['jobs: the Catacombs\' door forgets the hero in training', 'src/shell/windows/tower-catacombs.js', "  const holds = doorHolds(cs, peers);", '  const holds = [];'],
+  ['jobs: a door names only the hero on screen', 'src/shell/stop-jobs.js', "const own = ownSeats(cs, peers), out", "const own = [cs], out"],
   ['jobs: Hunts forgets which hero is on screen', 'src/shell/windows/hunts.js', "pressJobBlock(cs, peers, !back, shown);", "pressJobBlock(cs, peers, !back);"],
-  ['jobs: a party start forgets the own hero at work', 'src/shell/job-words.js', 'return [cs, ...beside].filter(', 'return [cs].filter('],
+  ['jobs: a party start forgets the own hero at work', 'src/shell/job-words.js', '(party ? ownSeats(cs, peers) : [cs])', '[cs]'],
   ['jobs: another party\'s worker blocks this one', 'src/shell/job-words.js', '(partyMembershipOf(p) || {}).id === mine.id)', '(partyMembershipOf(p) || {}).id)'],
   ['jobs: a finished job is told to stop', 'src/shell/job-words.js', "t(job.due ? 'work.block_job_done' : 'work.block_job',", "t('work.block_job',"],
   ['jobs: the press stops a finished job early', 'src/session/trade-intents.js', "endTradeJob(account, h, !(job && job.due))", "endTradeJob(account, h, true)"],

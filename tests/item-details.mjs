@@ -41,6 +41,7 @@ import { wornSum } from '../src/shell/windows/inventory/iron-sums.js';
 import { upgradePlan } from '../src/shell/upgrade-plan.js';
 import { heroSnapshot, loadoutOf } from '../src/core/member.js';
 import { ITEMS } from '../src/data/items.js';
+import { lendBuffs } from './_lent-buffs.mjs';
 import { mealPct } from '../src/core/hunt/amount.js';
 import { TRAITS } from '../src/data/traits.js';
 import { baseOfCut } from '../src/data/gear-cuts.js';
@@ -80,6 +81,11 @@ export function checks(o = {}) {
   must('ID-1', broke.verdict === 'tradeoff' && crit && crit.delta < -0.02, 'a piece that breaks the set reads ' + broke.verdict + ' ' + JSON.stringify(broke.changes));
   const hands = [['oak_crossbow', { weapon: 'longbow' }, 'downgrade', false], ['iron_sword', { weapon: 'stone_maul' }, 'tradeoff', true], ['iron_sword', { weapon: 'bronze_sword' }, 'upgrade', false], ['maple_bow', { weapon: 'longbow' }, 'upgrade', false]];
   for (const [id, eq, v, freed] of hands) { const r = V.verdictFor(V.itemOf(id), hero(0, eq)); must('ID-1', r.verdict === v && r.freed === freed, id + ' over ' + eq.weapon + ' reads ' + r.verdict + ', off-hand ' + (r.freed ? 'empty' : 'as it was')); }
+  /* the first weapon a player buys is an Upgrade for the kind it is, Spirit Blades' Magic numbers read from the front row too (first-hour reviews 2026-12-29: 21,000 gp, No Difference) */
+  for (const kind of ['sword', 'hatchets', 'warhammer', 'scythe', 'javelin', 'spirit_blades', 'grimoire', 'wand', 'staff', 'bow']) {
+    const real = { grimoire: 'oak_grimoire', wand: 'oak_wand', staff: 'oak_staff', bow: 'longbow' }[kind] || 'iron_' + kind, old = 'practice_' + (kind === 'warhammer' ? 'club' : kind);
+    must('ID-1', ITEMS[real] && ITEMS[old] && of(real, hero(0, { weapon: old }, 10)) === 'upgrade', real + ' over ' + old + ' reads ' + (ITEMS[real] && ITEMS[old] ? of(real, hero(0, { weapon: old }, 10)) : 'nothing: no such item'));
+  }
   /* a Catacombs helmet's Damage and Healing is a number of every role: the plain helm a tier up gives it away, so it is no plain Upgrade (gear check 2026-12-23 G18) */
   const cap = V.verdictFor(V.itemOf('rune_helm'), hero(0, Object.assign({}, melee, { helmet: 'cranemans_helm' }), 85)), might = cap.changes.find((c) => c.key === 'mightPm');
   must('ID-1', cap.verdict === 'tradeoff' && might && might.delta === -15 && might.main, 'a Rune Helm over a Craneman\'s Helm reads ' + cap.verdict + ' ' + JSON.stringify(cap.changes));
@@ -109,7 +115,7 @@ export function checks(o = {}) {
     ['pikemans_gauntlets', 'mithril_gauntlets', tank, 'tank', true], ['pikemans_gauntlets', 'mithril_gauntlets', axes, 'hatchet hero', false], ['stokers_ring', 'ruby_signet', mage, 'mage', true], ['stokers_ring', 'ruby_signet', bow, 'ranger', false],
     ['slake_waders', 'steel_boots', bow, 'ranger', true], ['bannermans_pavise', 'coppercap_shield', { weapon: 'steel_sword', shield: 'mithril_faced_shield' }, 'tank', true],
     ['bannermans_pavise', 'coppercap_shield', { weapon: 'iron_javelin', shield: 'mithril_faced_shield' }, 'javelin hero', true],
-    ['ledgehide_breeches', 'mithril_platelegs', { weapon: 'steel_sword' }, 'sword hero', true], ['ledgehide_breeches', 'mithril_platelegs', tank, 'tank', false], ['ledgehide_breeches', 'mithril_platelegs', { weapon: 'iron_javelin', shield: 'mithril_faced_shield' }, 'javelin hero', true], ['quarry_chain', 'ruby_signet', mage, 'mage', true]]) must('ID-3', sigOn(sig, base, eq) === on, sig + ' reads as ' + (on ? 'no ' : '') + 'help for a ' + who);
+    ['ledgehide_breeches', 'mithril_platelegs', { weapon: 'steel_spirit_blades' }, 'Spirit Blades hero', true], ['ledgehide_breeches', 'mithril_platelegs', tank, 'tank', false], ['ledgehide_breeches', 'mithril_platelegs', { weapon: 'iron_javelin', shield: 'mithril_faced_shield' }, 'javelin hero', true], ['quarry_chain', 'ruby_signet', mage, 'mage', true]]) must('ID-3', sigOn(sig, base, eq) === on, sig + ' reads as ' + (on ? 'no ' : '') + 'help for a ' + who);
   /* a rule that names an ability holds for each weapon's own in that place (abilities.js isMove), and one of several is enough (review 2026-12-24: six Signatures read as unused on weapons that play them) */
   const sword = { weapon: 'steel_sword' }, xbow = { weapon: 'maple_crossbow' };
   for (const [sig, base, eq, who, on] of [['kobold_idol', 'ruby_signet', sword, 'sword hero', true], ['charred_sabre', 'steel_sword', sword, 'sword hero', true], ['pikemans_gauntlets', 'mithril_gauntlets', sword, 'sword hero', true], ['barrow_knights_blade', 'steel_sword', sword, 'sword hero', true],
@@ -174,8 +180,7 @@ export function checks(o = {}) {
   if (o.perks || !Object.keys(o).length) perksKept(V, must);
   if (o.rares || !Object.keys(o).length) rareChecks(V, o, must);
   /* ID-12 */
-  const meals = Object.keys(ITEMS).filter((id) => ITEMS[id].buff && ['damage', 'defense'].includes(ITEMS[id].buff.type));
-  must('ID-12', meals.length >= 3, 'only ' + meals.length + ' damage and defense meals to read');
+  const meals = Object.keys(LENT_BUFFS);
   for (const id of meals) {
     const b = ITEMS[id].buff, cut = b.type === 'defense', row = (o.effectsOf || Facts.effectsOf)(id, 40).find((x) => x[0] === DETAILS_TEXT['buff_' + b.type]);
     const shown = row ? row[1] : 'nothing', real = mealPct(b.type, b.magnitude), n = Number(shown.replace(/[^\d.]/g, ''));
@@ -183,6 +188,10 @@ export function checks(o = {}) {
   }
   return bad;
 }
+
+/* ID-12's meals: no food in the game carries a long buff since 2026-12-27, and the card still says one a row holds, so three lend it here */
+const LENT_BUFFS = Object.freeze({ cooked_shark: ['damage', 4, 300000], cooked_swordfish: ['damage', 3, 300000], cooked_frostfin: ['defense', 5, 300000] });
+await lendBuffs(ITEMS, LENT_BUFFS);
 
 /* ID-9, one way of fighting a role */
 const WAYS = Object.freeze({ tank: { weapon: 'practice_sword', shield: 'practice_shield' }, melee_dps: { weapon: 'practice_hatchets' }, ranger: { weapon: 'practice_bow' }, skirmisher: { weapon: 'practice_javelin', shield: 'practice_shield' }, mage: { weapon: 'practice_wand' }, healer: { weapon: 'practice_staff' } });
@@ -199,9 +208,10 @@ function rightGear(V, must) {
   const lead = (eq, bag = []) => { const h = Object.assign(hero(0, eq, 21), { bag: bag.map((id) => ({ id, qty: 1 })) }); const r = V.verdictFor(V.itemOf(robe), h); return V.ledTo(r) || r.verdict === 'upgrade'; };
   must('ID-9', !lead({ ...apollo, pants: 'bronze_platelegs_fine' }), 'a tank is led to a Rare robe over Fine Bronze Platelegs');
   must('ID-9', !lead(apollo, ['iron_platelegs_fitted']), 'a tank with bare legs is led to a Rare robe with platelegs in the bag');
-  /* the +Skill a role fights with is never given away at one item Level; a Rare whose Trait is idle gives way to better numbers at as many steps */
-  const cloak = on(plan({ ...apollo, cape: 'mossback_cloak_defense_1' }, ['mossback_cloak_focus_1']), 'cape'), helm = on(plan({ ...apollo, helmet: 'iron_helm' }, ['banded_helm'], { helmet: rareOf('iron_helm', 'keepers_carry') }), 'helmet');
-  must('ID-9', cloak === null && helm === 'banded_helm', 'a tank\'s Defense Cloak goes off for ' + cloak + ', and a Rare Iron Helm with a healing Trait gives way to ' + helm);
+  /* the +Skill a role fights with is never given away at one item Level; a Rare whose Trait is idle gives way to the first
+     plain piece whose Item Level passes its own (33 for Iron: a Banded Helm at 30 no longer does, a Steel one at 40 does) */
+  const cloak = on(plan({ ...apollo, cape: 'mossback_cloak_defense_1' }, ['mossback_cloak_focus_1']), 'cape'), helm = (id) => on(plan({ ...apollo, helmet: 'iron_helm' }, [id], { helmet: rareOf('iron_helm', 'keepers_carry') }), 'helmet');
+  must('ID-9', cloak === null && helm('banded_helm') === null && helm('steel_helm') === 'steel_helm', 'a tank\'s Defense Cloak goes off for ' + cloak + ', and a Rare Iron Helm with a healing Trait gives way to ' + helm('banded_helm') + ' and ' + helm('steel_helm'));
   /* every role, every armor slot, every piece of its own weight against every piece of another */
   let n = 0, outgrown = 0;
   for (const [role, hands] of Object.entries(WAYS)) {
@@ -288,6 +298,7 @@ const MUTANTS = [
   ['ID-6', 'a number with no name', { statName: (k) => (k === 'mightPm' ? '' : Names.statName(k)) }],
   ['ID-6', 'a number no verdict reads', { STAT_KEYS: Verdicts.STAT_KEYS.filter((k) => k !== 'mightPm') }],
   ['ID-2', 'the first hero is Recommended', { verdictsFor: (item, hs) => hs.map((h, i) => Object.assign(Verdicts.verdictFor(item, h), i ? {} : { verdict: 'best' })) }],
+  ['ID-1', 'Spirit Blades read by the melee numbers', { verdictFor: over((r) => (r.changes.some((c) => c.key === 'magicAtkB') && r.hero.role === 'melee_dps' ? Object.assign(r, { verdict: 'same' }) : r)) }],
   ['ID-2', 'a Signature the weapon cannot play is Recommended', { verdictsFor: (item, hs) => { const out = Verdicts.verdictsFor(item, hs), top = out.find((r) => r.verdict === 'best') || out.find((r) => r.verdict === 'upgrade'); if (top) top.verdict = 'best'; return out; } }],
   ['ID-3', 'a plain piece is no press over its own Rare', { verdictFor: (item, h) => { const r = Verdicts.verdictFor(item, h); return Object.assign(r, { copy: r.copy || (!item.piece && h.eq[r.slot] === item.id) }); } }],
   ['ID-3', 'any Trait counts for any hero', { verdictFor: over((r) => (r.gain.length && r.verdict === 'same' ? Object.assign(r, { verdict: 'upgrade' }) : r)) }],

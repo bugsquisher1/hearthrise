@@ -51,11 +51,12 @@ export const PARTY_TEXT = Object.freeze({
      reading, the server invites when it is home (1268-leave-then.sql) */
   invite_from_hunt: 'You left the hunt and invited {name}.',
   invite_coming_home: 'Returning to town to invite {name}…',
-  room_hunt: 'Pick a hunt',
-  invite_room: 'Invite sent to {name}. {room} will leave the party when {name} joins.',
+  room_hunt: 'Open Hunts: {names}',
+  invite_room: 'Invite sent to {name}. {room} will leave the party when {name} joins. {more} may also leave.',
+  invite_room_may: 'Invite sent to {name}. {more} may leave the party when {name} joins.',
   invite_room_one: 'Invite sent to {name}. {room} will leave the party when {name} joins.',
   /* the Party window of a full party whose own heroes can make room, before an invite goes out */
-  invite_full: 'Party full. When a friend joins, your newest heroes leave the party to make room.',
+  invite_full: 'Party full. One or two of your heroes leave when a friend joins.',
   invite_hunting: 'Party out hunting',
   /* THE PARTY'S ONE RULE (1093-party-rule.sql, src/shell/widgets/party-leave.js): its label is away.line_falls, its picks away.line_hunt_on
      and away.line_all_home (the company card's own words). A seat that does not lead reads who picks it. */
@@ -72,6 +73,7 @@ export const PARTY_TEXT = Object.freeze({
   leave_own_both: 'Leave Hunt (Both)',
   leave_own_three: 'Leave Hunt (All 3)',
   leave_own_four: 'Leave Hunt (All 4)',
+  leave_own_mine: 'Leave Hunt (Your Heroes)',
   leave_own_arm: 'Press again to confirm',
   /* A SEAT'S OWN END while the party hunts on (the party view's members[].ended): its board row, and the line the rest read once */
   seat_left: 'Left the hunt',
@@ -81,16 +83,16 @@ export const PARTY_TEXT = Object.freeze({
   seat_removed: 'Removed by {name}',
   seat_died: 'Died',
   /* A FRIEND LEADS ON BOLD (friends playthrough 2026-12-13 F5): the members' own line once the hunt runs (party-end-lines.js boldPickLine) */
-  bold_pick: '{who} picked Bold, so {name} can die here.',
-  bold_pick_bare: '{who} picked Bold, so {name} can die here and has no Blessing.',
-  bold_by: '{who} picked Bold. Heroes can die in this hunt.',
-  bold_by_bare: '{who} picked Bold. Heroes can die in this hunt. No Blessing: {names}.',
+  bold_pick: '{who} set a Depth Limit past {n}, so {name} can die here.',
+  bold_pick_bare: '{who} set a Depth Limit past {n}, so {name} can die here and has no Blessing.',
+  bold_by: '{who} set a Depth Limit past {n}. Heroes can die in this hunt.',
+  bold_by_bare: '{who} set a Depth Limit past {n}. Heroes can die in this hunt. No Blessing: {names}.',
   /* OWN HEROES OUT ON ONE GROUND, EACH ALONE (src/shell/own-party.js): the alert and the ground page; then its press, on its way and done */
   split: '{names} are each hunting {ground} alone. In one party they hunt deeper, and each of them gets more XP and gold.',
   split_tank: '{name} holds enemy attention.',
   split_healer: '{name} heals the whole party.',
-  split_risk: '{name} will lead, so everyone will hunt with the same Risk as {name}: {risk}.',
-  split_bold: '{name} will lead, so everyone hunts at Bold Risk, where heroes can die.',
+  split_risk: '{name} will lead, so everyone hunts to Depth Limit {limit}.',
+  split_bold: '{name} will lead, so everyone hunts to Depth Limit {limit}. Heroes can die past Depth {n}.',
   split_go: 'Invite All',
   /* the top bar's Invite all (character-strip.js): what it does, its press under way, and the second press a Bold leader asks for */
   invite_all_title: 'Invite every hero on the account',

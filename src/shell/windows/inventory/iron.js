@@ -20,6 +20,7 @@
 // the hero strip's and the Work window's to say.
 // Every count, price and gate is the server's envelope (state.js); nothing here predicts one.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/salvage.js';
 import '../../../data/text/late/early.js';
 import { IK } from '../../../render/iron-kit.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
@@ -29,7 +30,7 @@ import { t } from '../../../render/player-text.js';
 import { tw } from './iron-words.js';
 import { piecesOf, freePiecesOf, wornPieceOf } from '../../../session/piece-sections.js';
 import { glyphSvg, itemIconHtml, itemName } from '../../widgets/bits.js';
-import { pieceName, standingWord } from '../../piece-words.js';
+import { titleOf } from '../../piece-words.js';
 import { patchNeed } from './pockets.js';
 import { upgradeLineHtml } from '../../widgets/upgrade-line.js';
 import { heroesFit, markSquare, patchView, useWords } from '../../widgets/gear-marks.js';
@@ -108,17 +109,18 @@ function empties(st, filled, form, over) {
 }
 
 function patchCells(root, st, ctx, rare) {
-  const waits = (patchRareSlot(root, ctx) ? 1 : 0) + (patchScrolls(root, st, ctx) ? 1 : 0) + patchMolds(root, st, ctx), carried = patchHuntSupplies(root, st, ctx), form = root.getAttribute('data-form') || 'full';
+  const waits = patchRareSlot(root, ctx) + (patchScrolls(root, st, ctx) ? 1 : 0) + patchMolds(root, st, ctx), carried = patchHuntSupplies(root, st, ctx), form = root.getAttribute('data-form') || 'full';
   const list = rare.list.map((p) => ({ key: 'rare:' + p.id, p })).concat(st.shown.map((r) => ({ key: r.id, r })));
   const spaces = st.loaded ? empties(st, list.length + waits, form, carried) : 0;
   for (let i = 0; i < spaces; i++) list.push({ key: ' space:' + i });
   patchBagCells(root, st, ctx, list, {
     piece: (p) => element(ctx.doc, pieceCell(ctx.glyphs, p)),
     patchPiece: (li, p) => {
-      const n = rare.n.get(p.id), words = standingWord(p) + ' ' + pieceName(p) + (n > 1 ? ' ×' + n : '') + (p.locked ? t('satchel.locked') : '') + patchNeed(li, st.cs, p.base) + useWords(markSquare(li, ctx, st.cs, { id: p.base, piece: p }));
+      const n = rare.n.get(p.id), words = titleOf(p) + (n > 1 ? ' ×' + n : '') + (p.locked ? t('satchel.locked') : '') + patchNeed(li, st.cs, p.base) + (p.forge ? ', ' + t('salvage.waiting') : '') + useWords(markSquare(li, ctx, st.cs, { id: p.base, piece: p }));
       text(li.querySelector('.hw-count'), n > 1 ? '×' + n : '');
       attr(li, 'aria-label', words);
       cls(li, 'is-locked', p.locked);
+      cls(li, 'is-choosing', !!p.forge);
       cls(li, 'is-cur', st.sc.piece === p.id);
       attr(li, 'aria-selected', String(st.sc.sel.has(rareKey(p.id))));
     },
@@ -236,11 +238,13 @@ function paintBag(root, st, ctx, overWords) {
 export function fitIronBag(root, repaint) {
   const frame = root.closest('.hs-win'), body = root.parentElement, view = root.ownerDocument.defaultView;
   if (!frame || !body || !view || !frame.offsetHeight || FITTING.has(root)) return;
+  if (root.classList.contains('is-pending') && root.hasAttribute('data-form')) return;   // the line that says so goes with its answer: the bag shrank and grew back on each press
   const was = root.getAttribute('data-form') || 'full';
-  if (phoneLook(root.ownerDocument)) { root.setAttribute('data-form', 'full'); return; }   // a phone's window is the page: the bag takes what the foot leaves (phone.css)
-  const cap = parseFloat(frame.style.maxHeight) || parseFloat(view.getComputedStyle(frame).maxHeight) || Infinity;
+  if (phoneLook(root.ownerDocument)) { root.setAttribute('data-form', 'full'); placeLow(root, true); return; }   // a phone's window is the page: the bag takes what the foot leaves (phone.css), and the deposits wait in More
+  const cap = tallCap(root, frame, view, parseFloat(frame.style.maxHeight) || parseFloat(view.getComputedStyle(frame).maxHeight) || Infinity);
   const need = frame.offsetHeight - body.clientHeight + tallOf(root) + (was === 'short' ? extraOf(root) : 0);
-  const want = need > Math.min(cap, roomOverBar(frame, need - extraOf(root))) + 1 ? 'short' : 'full';
+  const low = LOW.get(root) || 0, room = Math.min(cap, roomOverBar(frame, need + low - extraOf(root))), want = need + low > room + 1 ? 'short' : 'full';
+  if (want === 'full') setLow(root, 0, 0); else if (was === 'short') fitLow(root, () => frame.offsetHeight - body.clientHeight + tallOf(root) - Math.min(cap, room));
   if (want === was && root.hasAttribute('data-form')) return;
   root.setAttribute('data-form', want);
   if (want === was) return;
@@ -248,6 +252,47 @@ export function fitIronBag(root, repaint) {
   try { repaint(); } finally { FITTING.delete(root); }
 }
 const FITTING = new WeakSet();
+/* THE SHORT FORM NEVER ANSWERS ITS OWN CAP (UI audit 2026-12-27: at 1366x641 in town one press of Equip Upgrades left the bag at four rows for good). In town a
+   window too tall for the room over the action bar stands over it, and a short one is held above it (window-fit.js), so once short the bag had only the
+   short form's room. The most room it was given stands while the screen and the window's place do; a hunt lets nothing over the bar. */
+const TALL = new WeakMap();   // the page -> { at, cap }
+function tallCap(root, frame, view, cap) {
+  if (!root.querySelector('.iv-store.is-town')) { TALL.delete(root); return cap; }
+  const at = [view.innerWidth, view.innerHeight, frame.style.left, frame.style.top, frame.classList.contains('is-floating')].join(), had = TALL.get(root);
+  const most = had && had.at === at ? Math.max(had.cap, cap) : cap;
+  if (most < Infinity) TALL.set(root, { at, cap: most });
+  return most;
+}
+/* THE LOW FORM (the 50-party audit, 2026-12-26: at 1366x641 in a hunt Upgrade Bag hung under the frame, and beside Storage the whole foot lay on the action
+   bar): where even four rows are too tall in a hunt, Upgrade Bag and the second line's All Heroes wait in More, then the bag gives up rows. In town the deposits keep their row. */
+const LOW = new WeakMap();   // the px the low form has saved, so the short one comes back with the room for it
+const LEAST = Object.freeze({ wide: 3, folded: 1 });   // beside Storage a tip's card takes the height of three rows until it is read
+function setLow(root, rows, saved) {
+  placeLow(root, !!rows);
+  if (rows && rows < ROWS.short) root.style.setProperty('--iv-rows', String(rows)); else root.style.removeProperty('--iv-rows');
+  if (rows) LOW.set(root, saved); else LOW.delete(root);
+}
+/* the presses themselves move, so each is there once; Upgrade Bag's question stands in the foot's place, never in the fold */
+function placeLow(root, low) {
+  cls(root, 'is-low', low);
+  const lows = root.querySelector('.iv-lows'), store = root.querySelector('.iv-store'), heroes = root.querySelector('.iv-heroes'), foot = root.querySelector('.iv-foot');
+  const twoLines = root.classList.contains('is-folded') || !/^en/.test(root.ownerDocument.documentElement.lang || 'en');
+  const put = (el, inside, home, before) => { if (el.parentElement !== (inside ? lows : home)) (inside ? lows : home).insertBefore(el, inside ? null : before); };
+  /* beside Item Details in a hunt the one line has no room for it either: it ran 52 px past the frame (audit 88) */
+  const tight = root.classList.contains('is-tight') && !store.classList.contains('is-town');
+  put(heroes, (low && twoLines) || tight, foot, foot.querySelector('.hw-bulk'));
+  put(store, low && !store.classList.contains('is-asked'), root, foot.nextSibling);
+}
+/* `past()`: how far the window runs past its room as it stands */
+function fitLow(root, past) {
+  const asks = past() + (LOW.get(root) || 0);
+  if (asks <= 1 || root.querySelector('.iv-store.is-town')) { setLow(root, 0, 0); return; }
+  const now = rowsOf(root), step = extraOf(root) / (ROWS.full - ROWS.short);
+  placeLow(root, true);
+  const rows = Math.max(LEAST[root.classList.contains('is-folded') ? 'folded' : 'wide'], Math.min(ROWS.short, now - Math.ceil((past() - 1) / step)));
+  setLow(root, rows, 0);
+  LOW.set(root, asks - past());
+}
 /* the window's own content, without the Item Details window standing beside it */
 const tallOf = (root) => Math.max(root.clientHeight, ...[...root.children].filter((e) => !e.classList.contains('iv-item')).map((e) => e.offsetTop + e.offsetHeight));
 /* the room a placed window has over the action bar (../../iron-place.js roomOver); a docked one is capped by the shell */
@@ -255,10 +300,11 @@ function roomOverBar(frame, short) {
   const bar = frame.classList.contains('is-floating') && frame.ownerDocument.querySelector('[data-hs-widget="action-bar"]');
   return bar ? roomOver(frame.getBoundingClientRect().top, bar.getBoundingClientRect().top, short) : Infinity;
 }
+const rowsOf = (root) => parseFloat(root.style.getPropertyValue('--iv-rows')) || (root.getAttribute('data-form') === 'short' ? ROWS.short : ROWS.full);
 /* the px two more rows take, read off the frame every page stands in (iron-inventory.css .iv-view: its rows of 24 art px, less the last gap), never
    off the bag's squares or the worn set: Key Ring and Loot Rules hide the squares and Storage folds the worn set away, so it read 0, each form
    called for the other, and the game froze (town review T79) */
 function extraOf(root) {
-  const rows = root.getAttribute('data-form') === 'short' ? ROWS.short : ROWS.full;
+  const rows = rowsOf(root);
   return (ROWS.full - ROWS.short) * root.querySelector('.iv-view').offsetHeight * 24 / (rows * 24 - 2);
 }

@@ -84,8 +84,8 @@
 :root[data-ui="iron"] .wk-prog-level { font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .wk-prog-xp { font: 500 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-label); }
 :root[data-ui="iron"] .wk-prog-bar { position: relative; margin: calc(2.5 * var(--m-ap)) 0; }
-:root[data-ui="iron"] .wk-gain { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(90deg, var(--k-gold) 0 3px, var(--k-bronze-d) 3px 5px); opacity: .85; animation: wk-gain 1.6s ease-in-out infinite; }
-@keyframes wk-gain { 0%, 100% { opacity: .85; } 50% { opacity: .45; } }
+:root[data-ui="iron"] .wk-gain { position: absolute; top: 0; bottom: 0; box-sizing: border-box; border: 1px solid var(--k-bronze-d); background: repeating-linear-gradient(135deg, var(--k-bronze-d) 0 1px, transparent 1px 5px); opacity: .9; animation: wk-gain 1.6s ease-in-out infinite; }   /* to come, so hollow: full gold beside "0 / 314 XP" read as done */
+@keyframes wk-gain { 0%, 100% { opacity: .9; } 50% { opacity: .5; } }
 :root[data-ui="iron"] .wk-prog :is(.wk-prog-next, .wk-prog-gain) { font: 500 var(--t-small)/1.35 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
 :root[data-ui="iron"] .wk-prog b { color: var(--k-ink); }
 :root[data-ui="iron"] .wk-prog .is-up, :root[data-ui="iron"] .wk .is-up { color: var(--k-gain); }
@@ -108,6 +108,11 @@
 :root[data-ui="iron"] .wk-board > * { flex-shrink: 0; }   /* the board scrolls; its parts keep their height, so the sticky Start stays at the board's foot */
 :root[data-ui="iron"] .wk-board > .ik-sec { flex: none; margin-bottom: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .wk-name { font: 700 var(--t-h2)/1.2 var(--f-display); letter-spacing: .04em; color: var(--k-title); }
+/* beside the job's name, on its line: what the crafted goods do in a hunt. Short of room it is cut, and the item's card has it whole */
+:root[data-ui="iron"] .wk-head { display: flex; justify-content: space-between; align-items: baseline; gap: calc(4 * var(--m-ap)); min-width: 0; }
+:root[data-ui="iron"] .wk-head > .wk-name { min-width: 0; }
+:root[data-ui="iron"] .wk-perk { min-width: 0; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 var(--t-small)/1.3 var(--f-ui); color: var(--k-gain); }
+:root[data-ui="iron"] .wk-perk:empty { display: none; }
 :root[data-ui="iron"] .wk-empty { padding: calc(8 * var(--m-ap)) 0; text-align: center; color: var(--k-label); }
 /* the conversion on the trade's work surface: the ingredients, the station (with the hero at it while it works) and the arrow, the goods */
 :root[data-ui="iron"] .wk-conv { position: relative; flex: none; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: calc(6 * var(--m-ap)); margin: calc(2 * var(--m-ap)) 0 calc(4 * var(--m-ap)); padding: calc(6 * var(--m-ap)) calc(8 * var(--m-ap)) calc(5 * var(--m-ap));
@@ -176,6 +181,17 @@
 :root[data-ui="iron"] .wk-busy-t { white-space: nowrap; }
 :root[data-ui="iron"] .wk .wk-busy-end { flex: none; min-width: calc(60 * var(--m-ap)); margin: 0 0 0 auto; }
 :root[data-ui="iron"] .wk-busy-ask .hw-confirm { margin: 0; }
+/* THE WORK QUEUE (queue.js): Add to Queue stands before Stop Current Job; the jobs lined up run along the board's foot */
+:root[data-ui="iron"] .wk .wk-q-add { flex: none; margin: 0 0 0 auto; }
+:root[data-ui="iron"] .wk .wk-q-add:not([hidden]) + .wk-busy-end { margin-left: 0; }
+:root[data-ui="iron"] .wk .wk-q-add[hidden], :root[data-ui="iron"] .wk-q[hidden] { display: none; }
+:root[data-ui="iron"] .wk-q { display: flex; flex-wrap: wrap; align-items: center; gap: calc(2 * var(--m-ap)) calc(5 * var(--m-ap)); margin-top: calc(2 * var(--m-ap)); font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
+:root[data-ui="iron"] .wk-q-l > b { color: var(--k-value); }
+:root[data-ui="iron"] .wk-q-jobs { display: flex; flex-wrap: wrap; gap: calc(2 * var(--m-ap)) calc(6 * var(--m-ap)); margin: 0; padding: 0; list-style: none; }
+:root[data-ui="iron"] .wk-q-jobs > li { display: flex; align-items: center; gap: calc(2 * var(--m-ap)); color: var(--k-value); }
+:root[data-ui="iron"] .wk-q-jobs > li > b { font-weight: 500; }
+:root[data-ui="iron"] .wk-q-jobs > li > b > i { font-style: normal; }
+:root[data-ui="iron"] .hs-win .wk.wk .wk-q-x { min-width: 0; width: 28px; padding-inline: 0; }
 /* TRAIN AFTER THIS JOB (order.js trainHtml): the switch, its skills while on, a note under them; Start keeps the right edge */
 :root[data-ui="iron"] .wk-train { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: calc(2 * var(--m-ap)) calc(4 * var(--m-ap)); min-width: 0; }
 :root[data-ui="iron"] .wk-train[hidden], :root[data-ui="iron"] .wk-train [hidden] { display: none; }
@@ -193,7 +209,35 @@
 :root[data-ui="iron"] .wk-train:not([hidden]):has(> .wk-train-skills:not([hidden])) ~ .wk-why { flex: 1 0 100%; order: -1; max-width: none; }
 :root[data-ui="iron"] .wk-why:not([hidden]) + .wk-start { margin-left: 0; }
 :root[data-ui="iron"] .wk-why[hidden] { display: none; }
+:root[data-ui="iron"] .wk-free:not([hidden]) { margin-left: 8px; }
 :root[data-ui="iron"] .wk .wk-start { min-width: calc(60 * var(--m-ap)); margin: 0 0 0 auto; }
+/* A MASTERWORK AGAINST WHAT THE HEROES WEAR (who-gains.js): a hero a row, what is worn and the verdict on one line, the changes under them */
+:root[data-ui="iron"] .wk-order.is-made .wk-presets { display: none; }
+:root[data-ui="iron"] .wk-fits-h { display: flex; align-items: baseline; gap: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-fits-h > .ik-sec { flex: 1; margin: 0; }
+/* A Hot Meal's own: the Shop's food beside the one made here (src/shell/step-panels.js) */
+:root[data-ui="iron"] .st-cmp { width: 100%; margin-top: var(--m-ap); border-collapse: collapse; font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums; }
+:root[data-ui="iron"] .st-cmp :is(td, th) { padding: 1px 6px; text-align: center; vertical-align: middle; }
+:root[data-ui="iron"] .st-cmp thead th { white-space: nowrap; font-size: var(--t-micro); font-weight: 400; color: var(--k-value); }
+:root[data-ui="iron"] .st-cmp thead th > span { margin-left: 6px; vertical-align: middle; }
+:root[data-ui="iron"] .st-cmp thead th > .hh-icon { width: 32px; height: 32px; vertical-align: middle; image-rendering: pixelated; }
+:root[data-ui="iron"] .st-cmp tbody th { padding-left: 0; text-align: left; font-weight: 400; color: var(--k-label); }
+:root[data-ui="iron"] .st-cmp td { font-weight: 700; color: var(--k-value); }
+:root[data-ui="iron"] .st-cmp td:last-child { color: var(--k-gain); }
+:root[data-ui="iron"] .wk-fits-none { font: 700 var(--t-small)/1.3 var(--f-ui); color: var(--k-loss); }
+:root[data-ui="iron"] .wk-fits > ul { margin: var(--m-ap) 0 0; padding: 0; list-style: none; }
+:root[data-ui="iron"] .wk-fits li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: calc(4 * var(--m-ap)); align-items: baseline; padding: calc(1.5 * var(--m-ap)) 0; font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .wk-fits li + li { box-shadow: inset 0 1px 0 var(--k-rule-dark); }
+:root[data-ui="iron"] .wk-fit-n { font-weight: 700; color: var(--k-ink); }
+:root[data-ui="iron"] .wk-fit-w { min-width: 0; color: var(--k-label); }
+:root[data-ui="iron"] .wk-fit-v { display: flex; align-items: baseline; gap: calc(4 * var(--m-ap)); white-space: nowrap; }
+:root[data-ui="iron"] .wk-fit-v > em { font-style: normal; font-weight: 700; color: var(--k-label); }
+:root[data-ui="iron"] .wk .wk-fit-v > button { min-height: 0; margin: 0; padding: 0; }
+:root[data-ui="iron"] .wk-fit-d { grid-column: 1 / -1; display: flex; flex-wrap: wrap; column-gap: calc(6 * var(--m-ap)); color: var(--k-label); }
+:root[data-ui="iron"] .wk-fit-d > b { font-weight: 500; }
+:root[data-ui="iron"] .wk-fits :is(.is-gain, .is-up) { color: var(--k-gain); }
+:root[data-ui="iron"] .wk-fits :is(.is-loss, .is-down) { color: var(--k-loss); }
+
 /* the job at work: its facts, the note and Stop, the ask Stop raises */
 :root[data-ui="iron"] .wk-run { display: flex; flex-direction: column; gap: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .wk-run-do { display: flex; align-items: center; justify-content: space-between; gap: calc(6 * var(--m-ap)); }
@@ -201,16 +245,16 @@
 :root[data-ui="iron"] .wk .wk-end { margin: 0 0 0 auto; }
 :root[data-ui="iron"] .wk-run-ask .hw-confirm { margin: 0; }
 
-/* ── THE FOOT: the purse, the hero's work time, when the day turns, where goods go, Buy Job Time ── */
+/* ── THE FOOT: the purse, the hero's work time, what more of it costs, when the day turns, where goods go ── */
 :root[data-ui="iron"] .wk-foot { display: flex; align-items: center; gap: calc(5 * var(--m-ap)); margin-top: calc(4 * var(--m-ap)); padding-top: calc(2 * var(--m-ap)); box-shadow: inset 0 1px 0 var(--k-rule-dark); font: 500 var(--t-body)/1.3 var(--f-ui); }
 :root[data-ui="iron"] .wk-coin { display: flex; align-items: center; gap: calc(3 * var(--m-ap)); color: var(--k-value); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .wk-coin-i { width: 16px; height: 16px; background: url('../../assets/icons/gold.svg') center / contain no-repeat; }
 :root[data-ui="iron"] :is(.wk-dayw, .wk-resets, .wk-goes) { white-space: nowrap; font-size: var(--t-small); font-variant-numeric: lining-nums; color: var(--k-label); }
+/* on a laptop the long line takes a second one in place of running past the edge (Portuguese, 2026-12-30) */
+:root[data-ui="iron"] .wk-goes { min-width: 0; white-space: normal; text-align: right; text-wrap: balance; }
 :root[data-ui="iron"] :is(.wk-dayw, .wk-resets) > b { margin-left: .2em; color: var(--k-value); }
-:root[data-ui="iron"] .wk-gap { flex: 1; margin-left: calc(-5 * var(--m-ap)); }   /* with a hero name of twenty letters the spare room is gone, and its gap with it: the note keeps two lines (T146) */
+:root[data-ui="iron"] .wk-gap { flex: 1; }
 :root[data-ui="iron"] .wk .wk-foot > button { flex: none; margin: 0; }
-/* a long word in Polish or Portuguese wraps where goods go, never pushes Buy Job Time out of the window (town review T146) */
-:root[data-ui="iron"] .wk-foot > .wk-goes { flex: 0 1 auto; min-width: 0; white-space: normal; text-align: right; line-height: 1.2; }
 /* XP and the Level it reaches: the Level wraps under the XP rather than being cut (T146) */
 :root[data-ui="iron"] .wk-facts .ik-row[data-f="xp"] > b { white-space: normal; text-align: right; }
 :root[data-ui="iron"] .wk-facts .ik-row[data-f="xp"] > b > .is-up { white-space: nowrap; }
@@ -218,7 +262,7 @@
   background: var(--k-body); box-shadow: 0 -1px 0 var(--k-groove), 0 -6px 12px color-mix(in srgb, var(--k-void) 70%, transparent); }   /* over the board's foot, just above Buy Job Time, so its question and buttons stay in the window (town review T43) */
 :root[data-ui="iron"] .wk-blocks .hw-work-blocks { position: relative; }
 :root[data-ui="iron"] .wk-blocks .hw-confirm.is-on { position: static; }   /* the question takes the pane's place rather than lying over its first line */
-:root[data-ui="iron"] .wk-blocks .hw-work-blocks.is-asking > :not(.hw-confirm) { display: none; }
+:root[data-ui="iron"] .wk-blocks .hw-work-blocks.is-asking > .hw-tools { display: none; }
 :root[data-ui="iron"] .wk-said { min-height: calc(9 * var(--m-ap)); margin: 0; font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-xp-0); }
 :root[data-ui="iron"] .wk-said:empty { display: none; }
 
@@ -262,6 +306,8 @@
 :root[data-ui="iron"] .wk-tiers-ask[hidden] { display: none; }
 :root[data-ui="iron"] .wk.is-tier-ask .wk-tiers { grid-row: 1 / 4; }
 :root[data-ui="iron"] .wk-tiers-ask .hw-confirm { margin: 0; }
+:root[data-ui="iron"] .wk-tiers-ask > .ik-row { padding-inline: calc(3 * var(--m-ap)); }   /* a mate holds a short material: who, on the table's own columns, then the press (../shell/held-by.js) */
+:root[data-ui="iron"] .wk-held { display: flex; justify-content: flex-end; padding: var(--m-ap) calc(3 * var(--m-ap)); }
 /* what the pressed tier takes besides gold: a row a good, its three counts in columns, over its question */
 :root[data-ui="iron"] .wk-goods { width: 100%; border-collapse: collapse; background: var(--k-body); font: 500 var(--t-small)/1.4 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-ink); }
 :root[data-ui="iron"] .wk-goods th { padding: var(--m-ap) calc(3 * var(--m-ap)); font-weight: 500; text-align: left; }
@@ -337,24 +383,25 @@
   :root[data-ui="iron"] .wk-jobs { flex: none; overflow: visible; }
 }
 :root[data-ui="iron"] .wk { container: wk / size; }
-@container wk (max-height: 400px) {
+@container wk (max-height: 430px) {
   :root[data-ui="iron"] .wk-crew .ik-sock { width: calc(17 * var(--m-ap)); height: calc(17 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-crew .ik-bar { display: none; }
 }
 /* the left column as short as while the hero trains on a laptop: the jobs take the next tier's room, which All Workstations shows whole (review T117: a row and a half) */
-@container wk-left (max-height: 345px) { :root[data-ui="iron"] .wk-bn-next { display: none; } }
+@container wk-left (max-height: 370px) { :root[data-ui="iron"] .wk-bn-next { display: none; } }
 /* a tier card's price and its Upgrade keep inside the card's column (town review T87) */
 :root[data-ui="iron"] .wk-nw { white-space: nowrap; }
 :root[data-ui="iron"] .wk-tc-state.is-price { color: var(--k-gold); }
 :root[data-ui="iron"] .wk .wk-tc > button.wk-tc-state { max-width: 100%; box-sizing: border-box; }
 /* A NARROW WINDOW (a browser on half the screen; review T134; every wider screen gives this one 920): the amounts keep their row without its word, and a hero's name and a trade's stand whole */
 :root[data-ui="iron"] .hs-win[data-hs-win="skills-trade"] .hs-win-body:has(.wk) { container: work / inline-size; }
+/* on half a screen Buy with its price beside a name of twenty letters takes the note's room (WK-9) */
+@container work (max-width: 1100px) { :root[data-ui="iron"] .wk-goes { display: none; } }
 @container work (max-width: 910px) {
   :root[data-ui="iron"] .wk-amt-l { display: none; }
   /* what goes in, the station and what comes out in one row, and the foot on one line without its note: the job's own facts stand in view between them */
   :root[data-ui="iron"] .wk-conv { gap: calc(4 * var(--m-ap)); padding-inline: calc(4 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-st-name { max-width: 128px; white-space: normal; text-align: center; }
-  :root[data-ui="iron"] .wk-goes { display: none; }
   /* job time that will cost gold takes the Shop's price's place, or it stands under Start */
   :root[data-ui="iron"] .wk-order.is-buying [data-f="worth"] { display: none; }
   :root[data-ui="iron"] :is(.wk-bench, .wk-house) { grid-template-columns: 118px minmax(0, 1fr); }
@@ -394,3 +441,110 @@
 :root[data-ui="iron"] .wk .wk-kit-row > button { margin: 0; justify-self: stretch; }
 :root[data-ui="iron"] .wk-kit-none { padding: calc(3 * var(--m-ap)) 0; color: var(--k-label); }
 :root[data-ui="iron"] .wk-kit-none[hidden] { display: none; }
+/* A WIDE WINDOW (every World from 1280 up; Tyler 2026-12-26: "take up more room so you don't have to scroll as much"). Over a hunt the window stands between the
+   hunt's bar and the action bar, so the room is at its sides: the order stands beside the conversion, and at 1500 and wider the jobs in two columns with the
+   Level and the workstation side by side under them */
+:root[data-ui="iron"] .hs-win[data-hs-win="skills-trade"] .hs-win-body:has(.wk) { margin: calc(-6 * var(--m-ap)) 0 calc(-5 * var(--m-ap)); }   /* close under the title plate and down to the coals, as the Hunt Report is */
+@container work (min-width: 1180px) { :root[data-ui="iron"] .wk { height: 640px; } }
+@container wk (min-width: 1180px) and (min-height: 390px) {   /* lower still (1280x720 or 1366x641 over a hunt), the order scrolls under the conversion with Start at its foot, as in a narrow window */
+  :root[data-ui="iron"] .wk-main { grid-template-columns: 250px minmax(0, 1fr); column-gap: 20px; }
+  :root[data-ui="iron"] .wk-board { display: grid; grid-template-columns: minmax(0, 1fr) 376px; grid-template-rows: auto auto auto auto auto minmax(min-content, 1fr) auto auto auto; column-gap: 20px; }
+  :root[data-ui="iron"] .wk-board > :is(.wk-kit-head, .wk-empty, .wk-last) { grid-column: 1 / -1; }
+  :root[data-ui="iron"] .wk-head { grid-area: 2 / 1; align-self: center; }
+  :root[data-ui="iron"] .wk-conv { grid-area: 3 / 1 / 7 / 2; flex-wrap: nowrap; align-items: center; align-content: center; }
+  :root[data-ui="iron"] .wk-conv:has(> .wk-onboard:not([hidden])) { flex-wrap: wrap; }
+  :root[data-ui="iron"] .wk-conv:has(.wk-in:nth-child(4)) { gap: calc(3 * var(--m-ap)); padding-inline: calc(3 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-conv:has(.wk-in:nth-child(4)) .wk-ins { gap: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-conv:has(.wk-in:nth-child(4)) :is(.wk-in, .wk-out) { min-width: 0; width: 88px; }
+  :root[data-ui="iron"] :is(.wk-do, .wk-do-r) { display: contents; }
+  :root[data-ui="iron"] .wk-amt { grid-area: 2 / 2; justify-content: space-between; }
+  :root[data-ui="iron"] .wk-amt-l { display: none; }
+  :root[data-ui="iron"] .hs-win .wk.wk .wk-presets > button { min-width: 48px; padding-inline: 2px; }
+  :root[data-ui="iron"] .hs-win .wk.wk .wk-typed > button { width: 30px; min-width: 0; }
+  :root[data-ui="iron"] .wk .wk-num { width: 6.5ch; padding: 0 2px; }
+  :root[data-ui="iron"] .wk-cover { grid-area: 3 / 2; }
+  :root[data-ui="iron"] .wk-supply { grid-area: 4 / 2; }
+  :root[data-ui="iron"] .wk-facts { grid-area: 5 / 2; grid-template-columns: minmax(0, 1fr); }
+  :root[data-ui="iron"] .wk-fits { grid-area: 6 / 2; }
+  :root[data-ui="iron"] .wk-train { grid-area: 7 / 1 / 9 / 2; align-self: end; align-content: end; }
+  :root[data-ui="iron"] .wk-train:not([hidden]) ~ .wk-why, :root[data-ui="iron"] .wk-why { grid-area: 7 / 2; max-width: none; }
+  :root[data-ui="iron"] .wk .wk-start, :root[data-ui="iron"] .wk .wk-busy-end { grid-area: 8 / 2; justify-self: end; }
+  :root[data-ui="iron"] .wk .wk-q-add { grid-area: 8 / 2; justify-self: start; margin: 0; }
+  :root[data-ui="iron"] .wk-q { grid-area: 9 / 1 / 10 / -1; }
+  :root[data-ui="iron"] .wk-busy { grid-area: 7 / 2; }
+  :root[data-ui="iron"] .wk-busy-ask { grid-area: 7 / 2 / 9 / 3; }
+  :root[data-ui="iron"] .wk-run { grid-area: 2 / 2 / 9 / 3; }
+  :root[data-ui="iron"] .wk-run > .wk-run-do { flex-wrap: wrap; } :root[data-ui="iron"] .wk-run-note { flex: 1 1 100%; }
+}
+/* A MASTERWORK IN A NARROW WINDOW: its heroes stand two to a line without their heading, in the room of the bar (one piece covers no work day), of the name (it is
+   under what comes out) and of a step of the pictures, so who gains is read over Start */
+@container work (max-width: 1179px) {
+  /* a narrow board: the picture and the amount, the name under the mouse, so all three jobs stand on one line */
+  :root[data-ui="iron"] .wk-q-jobs > li > b > span { display: none; }
+  :root[data-ui="iron"] .wk-q-jobs { column-gap: calc(4 * var(--m-ap)); }
+  :root[data-ui="iron"] :is(.wk-order.is-made > .wk-cover, .wk-fits-h > .ik-sec, .wk-board:has(> .wk-order.is-made:not([hidden])) > .wk-head, .wk-board:has(> .wk-order.is-made:not([hidden])) :is(.wk-out-name, .wk-st-name)) { display: none; }
+  :root[data-ui="iron"] .wk-fits > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(10 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-fits li + li { box-shadow: none; }
+  :root[data-ui="iron"] .wk-board:has(> .wk-order.is-made) > .wk-conv { margin-block: var(--m-ap); padding-block: calc(3 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-board:has(> .wk-order.is-made) > .wk-conv .wk-sock { width: calc(24 * var(--m-ap)); height: calc(24 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-board:has(> .wk-order.is-made) > .wk-conv .wk-sock .hh-icon { width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); }
+}
+@container wk (min-width: 1380px) and (min-height: 390px) {
+  :root[data-ui="iron"] .wk-main { grid-template-columns: 468px minmax(0, 1fr); }
+  :root[data-ui="iron"] .wk-left { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr) auto auto; column-gap: 18px; }
+  :root[data-ui="iron"] .wk-left > :is(.wk-jobs-h, .wk-jobs) { grid-column: 1 / -1; }
+  :root[data-ui="iron"] .wk-jobs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; align-content: start; overflow: hidden auto; }
+  :root[data-ui="iron"] .wk-job-li + .wk-job-li { margin-top: 0; }
+  :root[data-ui="iron"] .wk-left > .wk-prog-h { grid-area: 3 / 1; } :root[data-ui="iron"] .wk-prog { grid-area: 4 / 1; }
+  :root[data-ui="iron"] .wk-left > .wk-bench-h { grid-area: 3 / 2; } :root[data-ui="iron"] .wk-bench-now { grid-area: 4 / 2; }
+}
+/* ...and low as well (over a hunt with both rows of the action bar open): the heroes on one step less and the job sockets a step smaller, so ten jobs stand in view.
+   What the job adds to the Level is the order's Skill XP row */
+@container wk (min-width: 1380px) and (min-height: 390px) and (max-height: 560px) {
+  :root[data-ui="iron"] .wk-crew .ik-sock { width: calc(18 * var(--m-ap)); height: calc(18 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-crew .ik-bar, :root[data-ui="iron"] .wk-prog-gain { display: none; }
+  :root[data-ui="iron"] .wk-rack { margin-top: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-main { margin-top: 0; }
+  :root[data-ui="iron"] .wk-foot { margin-top: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-job { grid-template-columns: calc(18 * var(--m-ap)) minmax(0, 1fr); column-gap: calc(4 * var(--m-ap)); padding: 1px 0; }
+  :root[data-ui="iron"] .wk-job .ik-sock { width: calc(18 * var(--m-ap)); height: calc(18 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-left > :is(.wk-prog-h, .wk-bench-h) { margin-top: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-prog-bar { margin-block: calc(1.5 * var(--m-ap)); }
+}
+/* one column of jobs (a laptop): its sockets a step smaller, a job more in view */
+@container wk (min-width: 1180px) and (max-width: 1379px) {
+  :root[data-ui="iron"] .wk-job .ik-sock { width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); }
+}
+/* over a hunt on a laptop: the goods are named under what comes out, so the heading over them gives its line to Train After This Job */
+@container wk (min-width: 1180px) and (min-height: 390px) and (max-height: 430px) {
+  :root[data-ui="iron"] :is(.wk-head, .wk-cover, .wk-order [data-f="tool"]) { display: none; }
+  :root[data-ui="iron"] .wk-train:not([hidden]) ~ .wk-why, :root[data-ui="iron"] .wk-why { grid-row: 8; justify-self: start; align-self: center; max-width: 50%; margin-left: 0; text-align: left; }
+  :root[data-ui="iron"] .wk-conv { grid-row-start: 2; margin: var(--m-ap) 0; padding-block: var(--m-ap); }
+  :root[data-ui="iron"] .wk-conv .wk-sock { width: calc(24 * var(--m-ap)); height: calc(24 * var(--m-ap)); }
+  :root[data-ui="iron"] :is(.wk-in, .wk-out) { gap: 1px; } :root[data-ui="iron"] :is(.wk-in, .wk-out) > b { font-size: var(--t-small); }
+}
+/* a tall board (in town): the workstation, what goes in and what comes out a step larger, where they are three or fewer */
+@container wk-board (min-width: 900px) and (min-height: 380px) {
+  :root[data-ui="iron"] .wk-conv:not(:has(.wk-in:nth-child(3))) { --m-ap: 3px; }
+}
+/* THE LOWEST BOARD (1366x641 over a hunt, 1280x593 with a tip over the page): the materials showed as pictures alone, their amounts under the fold. A tip stands
+   in the frame's own band, as it does in Hunts, and what goes in and what comes out read beside their pictures, in view over Start */
+@media (max-height: 899px) {
+  :root[data-ui="iron"] .hs-win[data-hs-win="skills-trade"]:not(.is-floating) > .hs-win-coach:not(:empty) { position: relative; z-index: 4; margin: calc(-15 * var(--m-ap)) 0 calc(-1 * var(--m-ap)); }
+  :root[data-ui="iron"] .hs-win[data-hs-win="skills-trade"]:not(.is-floating) > .hs-win-coach > .hs-pointer.is-line { min-height: 0; border: 0; padding-block: 0; line-height: 1.2; }
+}
+/* 1366x641 in town: four materials beside the order, their names on two lines without the workstation's picture, so Start stays whole under them */
+@container wk-board (max-height: 300px) {
+  :root[data-ui="iron"] .wk-conv.wk-conv:has(.wk-in:nth-child(4)) .wk-station { display: none; }
+  :root[data-ui="iron"] .wk-conv.wk-conv:has(.wk-in:nth-child(4)) :is(.wk-in, .wk-out) { width: 100px; }
+  :root[data-ui="iron"] .wk-conv.wk-conv:has(.wk-in:nth-child(4)) .wk-ins { gap: 4px; }
+}
+@container wk-board (max-height: 240px) {
+  :root[data-ui="iron"] :is(.wk-head, .wk-station) { display: none; }
+  :root[data-ui="iron"] .wk-board .wk-conv.wk-conv.wk-conv { gap: calc(6 * var(--m-ap)); margin-top: 0; }
+  :root[data-ui="iron"] .wk-board .wk-conv.wk-conv.wk-conv > .wk-ins { display: grid; grid-template-columns: repeat(2, auto); gap: calc(2 * var(--m-ap)) calc(8 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-board .wk-conv.wk-conv.wk-conv :is(.wk-in, .wk-out) { display: grid; grid-template-columns: auto auto; align-content: center; justify-content: start; justify-items: start; gap: 0 calc(3 * var(--m-ap)); width: auto; min-width: 0; max-width: 270px; text-align: left; }
+  :root[data-ui="iron"] .wk-board .wk-conv.wk-conv.wk-conv :is(.wk-in, .wk-out) > :not(.wk-sock) { grid-column: 2; }
+  :root[data-ui="iron"] .wk-board .wk-conv.wk-conv.wk-conv .wk-sock { grid-row: 1 / span 2; width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); }
+  :root[data-ui="iron"] .wk-board .wk-conv.wk-conv.wk-conv .wk-sock .hh-icon { width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
+}

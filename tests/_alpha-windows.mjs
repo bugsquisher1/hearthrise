@@ -155,17 +155,17 @@ const BOOT_MS = 60000;
 /* A reload: the stub keeps the session, so the page comes back to the character (or its picker). */
 export async function reloadAndPlay(page) {
   await page.reload({ waitUntil: BOOTED, timeout: BOOT_MS });
-  await wait(page, () => document.querySelector('.hs-launchers') || document.querySelector('[data-app="play"][data-slot="0"]'));
-  if (!(await page.$('.hs-launchers'))) await page.click('[data-app="play"][data-slot="0"]');
-  return wait(page, () => document.querySelector('.hs-launchers'));
+  await wait(page, () => document.querySelector('.hs-launchers') || document.querySelector('[data-app="play"][data-slot="0"]'), null, BOOT_MS);
+  if (!(await page.$('.hs-launchers'))) await page.click('[data-app="play"][data-slot="0"]', { timeout: 20000 });
+  return wait(page, () => document.querySelector('.hs-launchers'), null, BOOT_MS);
 }
 
 async function signInAndPlay(page, base) {
   await page.goto(base + '/play.html', { waitUntil: BOOTED, timeout: BOOT_MS });
   await signIn(page);
-  await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
+  await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'), null, BOOT_MS);   // the machine's time, not a rule: a look of six pages at once opened none in 8 s (52610139792)
   await page.click('[data-app="play"][data-slot="0"]');
-  return wait(page, () => document.querySelector('.hs-launchers'));
+  return wait(page, () => document.querySelector('.hs-launchers'), null, BOOT_MS);
 }
 
 /* A new full envelope, the way the live game gets one: a settle the SERVER committed (the world tick, another
@@ -191,7 +191,7 @@ export async function openWin(page, key, id) {
   await page.keyboard.press(key);
   /* built, and a window behind a door (src/shell/window-door.js) past its loading line. The wait is a ceiling: a busy machine took over 3 s to
      fetch a window's file (social-iron and character-iron read "did not open" on a clean copy), and one that never opens is red all the same */
-  return waitWin(page, id, 9000);
+  return waitWin(page, id, 25000);
 }
 export const count = (page, id) => page.evaluate((i) => { const li = document.querySelector('.hw-pocket[data-item="' + i + '"]'); return li ? li.querySelector('.hw-count').textContent : null; }, id);
 export const sent = (s, name, verb) => s.calls.filter((c) => c.name === name && (!verb || c.body.verb === verb));
@@ -201,6 +201,9 @@ export const sent = (s, name, verb) => s.calls.filter((c) => c.name === name && 
    rule to the end (each browser mutant cost a whole suite, ~154 s, on run 41339988105). A HARNESS line does not stop it,
    so a later named rule still judges exactly as before. The clean control and the plain run see every rule. */
 const STOP = Symbol('first red');
+
+/* a page test played with every hero in one look, each picture it takes read for what cuts a hero (tests/art-in-frames.mjs --stages) */
+const WORN = process.env.HR_WORN ? await import('./_heroes-whole.mjs') : null;
 
 /** One guard's page rules: its pure rules first when nothing is planted (a page mutant never runs them), then ONE stub
     server serving `overrides` in place of their files and ONE Chromium, and `body({ fails, open, shot, runs })` runs the rules in
@@ -226,7 +229,7 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
     const page = await ctx.newPage();
     /* a browser lists 250 files and stops: past them "never asked for" reads true of anything (LO-3's mutant escaped, 2026-12-23) */
     await page.addInitScript(() => performance.setResourceTimingBufferSize(5000));
-    page.setDefaultTimeout(6000);
+    page.setDefaultTimeout(15000);
     const errors = [];
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
@@ -243,12 +246,15 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
     await stub(page, s);
     /* a case's own routes, set before the page asks for anything (a file held or lost from the first load on) */
     if (o.before) await o.before(page);
+    if (WORN) await WORN.wearing(page, process.env.HR_WORN);
     const up = await signInAndPlay(page, base);
     return { ctx, page, errors, s, up };
   };
-  const shot = async (page, name) => { if (shots) await page.screenshot({ path: join(shots, name + '.png') }); };
+  const said = new Set(); let worn = 0;
+  const shot = async (page, name) => { if (WORN) for (const x of await page.evaluate(WORN.MEASURE).then((r) => { worn += r.read; return r.bad; })) if (!said.has(x) && said.add(x)) console.log(x.slice(0, 5) + name + ': ' + x.slice(5)); if (shots) await page.screenshot({ path: join(shots, name + '.png') }); };
   try {
     await body({ fails, open, shot, runs });
+    if (WORN) console.log('heroes read: ' + worn);
   } catch (e) {
     /* A step that threw is HARNESS, never a rule (2026-10-22: AW-8's disabled click "caught" every later
        mutant). A rule whose control a mutant can hide checks for the control and fails BY NAME. */

@@ -58,7 +58,7 @@ export function formulaPage(k, L, R, o) {
     party_xp() {
       const time = (h) => { const m = Math.round(h * 60); return t('book.hours_mins', { h: Math.floor(m / 60), m: m % 60 }); };
       head('book.base_xp'); rule(over(t('book.to_next'), t('book.rule_kills', { kills: whole(T.kills) }))); head('book.xp_hero'); rule(t('book.rule_party') + ' × ', over(t('book.party_bonus'), t('book.heroes_alive')));
-      head('book.bonuses'); row(t('book.party_bonus'), '× ' + dec(T.party)); row(t('book.party_players'), '× ' + dec(T.coop)); row(t('book.each_depth'), '+' + pct(T.step));
+      head('book.bonuses'); row(t('book.party_bonus'), '× ' + dec(T.party)); row(t('book.party_players'), '× ' + dec(T.coop)); row(t('book.each_depth', { n: T.deep.from }), '+' + pct(Number(T.deep.more.toFixed(3))));
       R.append(k.head(t('book.example')), k.row(t('book.ground'), x.ground), k.row(t('book.heroes'), whole(x.heroes)), ...[[x.lo, made], [x.hi, f.example.other]].flatMap(([h, xp]) => [k.head(t('book.level_n', { level: whole(h.level) })), k.row(t('book.to_next'), whole(h.need)), k.row(t('book.hours_level'), time(h.hours)), result(t('book.xp_kill'), whole(xp))]));
     },
     max() {

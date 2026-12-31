@@ -16,6 +16,11 @@
 import { t } from '../../render/player-text.js';
 let OWNER = null;   // { onAct, onClose, alive }
 let WATCH = 0;
+let HOME = null;     // the window the menu was opened in, or null
+let ACTING = null;   // HOME while one of the menu's entries runs
+
+/** The window whose menu is answering a press now, or null: what that press opens leads back there (window-manager.js pressIn). */
+export const menuWindow = () => ACTING;
 
 function menuEl(doc) {
   let el = doc.querySelector('.hw-menu');
@@ -26,7 +31,9 @@ function menuEl(doc) {
   el.setAttribute('aria-label', t('panes.item_actions'));
   el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-hs-act]');
-    if (b && !b.disabled && OWNER) OWNER.onAct(b.getAttribute('data-hs-act'), e, b);
+    if (!b || b.disabled || !OWNER) return;
+    ACTING = HOME;
+    try { OWNER.onAct(b.getAttribute('data-hs-act'), e, b); } finally { ACTING = null; }
   });
   el.addEventListener('keydown', (e) => {
     /* (Esc is the document's, below: its capture runs first wherever the focus is, so the menu never sees one) */
@@ -65,6 +72,8 @@ export function openFloatMenu(doc, html, at, owner) {
   el.classList.add('is-on');
   OWNER = owner;
   const view = doc.defaultView;
+  const press = view.event && view.event.target, from = press && press.closest && press.closest('.hs-win');
+  if (!press || !press.closest || !press.closest('.hw-menu')) HOME = from ? from.getAttribute('data-hs-win') : null;   // a menu that draws itself anew keeps its window
   const w = el.offsetWidth, h = el.offsetHeight;
   el.style.left = Math.round(Math.max(4, Math.min(view.innerWidth - w - 4, at.x))) + 'px';
   el.style.top = Math.round(Math.max(4, Math.min(view.innerHeight - h - 4, at.y))) + 'px';
@@ -74,6 +83,20 @@ export function openFloatMenu(doc, html, at, owner) {
   if (field && field.select) field.select();
   clearInterval(WATCH);
   WATCH = view.setInterval(() => { if (OWNER && !OWNER.alive()) closeFloatMenu(doc); }, 300);
+}
+
+/**
+ * The open menu's own line (`.hw-menu-say`) says `text`, or goes (null). Its presses stay under the pointer: a line with no room below them stands under
+ * the menu's title and the menu grows up (week audit 102: the Block question was drawn below the screen).
+ */
+export function menuLine(doc, text) {
+  const el = doc.querySelector('.hw-menu'), line = el && el.querySelector('.hw-menu-say'), first = el && el.querySelector('button');
+  if (!line || !first) return;
+  const was = first.getBoundingClientRect().top;
+  if (text !== null) line.textContent = text;
+  line.hidden = text === null;
+  if (el.getBoundingClientRect().bottom > doc.defaultView.innerHeight - 4) el.insertBefore(line, first);
+  el.style.top = Math.max(4, Math.round(el.offsetTop + was - first.getBoundingClientRect().top)) + 'px';
 }
 
 /**

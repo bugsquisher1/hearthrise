@@ -938,7 +938,7 @@
   {
    "id": "X-NAMED-RAT-KING",
    "where": "src/data/balance-sheet.js:336 FORMULA_EXCEPTIONS.rat_king",
-   "what": "His attack is held at 6 where the formula says 8, so his Tail Lash stays under 35% of the floor hero's HP",
+   "what": "His attack is held at 6 where the formula says 8, so his Mace Swing stays under 35% of the floor hero's HP",
    "why": "Tyler 2026-11-18 \"open at 5\" plus the designer's 35% boss rule",
    "class": 3,
    "status": "C",

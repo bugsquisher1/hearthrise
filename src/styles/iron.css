@@ -87,7 +87,7 @@
   :root[data-ui="iron"] .hw-tally :is(.ht-list, .ht-mine) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
   :root[data-ui="iron"] .hw-tally :is(.ht-row, .ht-entry):nth-child(2) { border-top: 0; }
   /* two tasks side by side: the monster's face takes no line from the name and its ground */
-  :root[data-ui="iron"] .hw-tally .ht-row.has-face { grid-template-columns: 36px minmax(0, 1fr) 44px 94px auto; column-gap: 6px; }
+  :root[data-ui="iron"] .hw-tally .ht-row.has-face { grid-template-columns: 36px minmax(0, 1fr) 44px 132px auto; column-gap: 6px; }
   :root[data-ui="iron"] .hw-tally .ht-row.has-face > .ht-face { width: 36px; height: 36px; }
 }
 /* more tasks under the foot: an arrow there, on no task's words, until she is scrolled to the end */
@@ -199,11 +199,22 @@
   border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/btn.png') 3 fill / calc(3 * var(--m-ap)) stretch; }
 :root[data-ui="iron"] .hs-pointer .hs-coach-got:hover { color: var(--k-btn-hover); border-image-source: url('../../assets/ui/iron/kit/btn-hover.png'); }
 :root[data-ui="iron"] .hs-pointer .hs-coach-got:active { color: var(--k-btn-down); border-image-source: url('../../assets/ui/iron/kit/btn-down.png'); }
+:root[data-ui="iron"] .hs-quest-pays { border-top-color: color-mix(in srgb, var(--k-hair) 40%, transparent); }
+:root[data-ui="iron"] .hs-quest-pays > i { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-count); }
+:root[data-ui="iron"] .hs-quest-pay > b { color: var(--k-gold); }
 :root[data-ui="iron"] .hs-pointer .hs-coach-tab { font: 700 var(--t-small)/1 var(--f-label); letter-spacing: .06em; color: var(--k-head); }
 /* inside a window it is one low line, so the window keeps its own room */
 :root[data-ui="iron"] .hs-win-coach > .hs-pointer { margin: calc(2 * var(--m-ap)) calc(8 * var(--m-ap)) 0; box-shadow: none; }
 :root[data-ui="iron"] .hs-win-coach > .hs-pointer.is-line { border-width: calc(3 * var(--m-ap)); border-image-width: calc(4 * var(--m-ap)); padding-left: calc(5 * var(--m-ap)); }
 :root[data-ui="iron"] .hs-win-coach > .hs-pointer.is-line > .hs-coach-min { top: -2px; }
+/* THE CLOSE BUTTON STAYS THE PLAYER'S (play review, 2026-12-28: at 1536x730 the tip lay over it): where a low screen draws the tip up over the title band,
+   its row lets presses through and its card ends before the button.
+   Configure Action lets presses through its whole tip instead, and keeps the width for its list (iron-action.css) */
+:root[data-ui="iron"] .hs-win:is([data-hs-win="skills-trade"], [data-hs-win="hunts"], [data-hs-win="inventory"], [data-hs-win="hunt-summary"]) > .hs-win-coach { pointer-events: none; }
+:root[data-ui="iron"] .hs-win:is([data-hs-win="skills-trade"], [data-hs-win="hunts"], [data-hs-win="inventory"], [data-hs-win="hunt-summary"]) > .hs-win-coach > .hs-pointer { pointer-events: auto; }
+@media (max-height: 899px) {
+  :root[data-ui="iron"] .hs-win:is([data-hs-win="skills-trade"], [data-hs-win="hunts"], [data-hs-win="inventory"], [data-hs-win="hunt-summary"]) > .hs-win-coach > .hs-pointer:not(.is-min) { margin-inline-end: calc(8 * var(--m-ap) + 30px); }
+}
 
 
 /* ── THE ANALYZER'S LISTS (critic 2026-12-21 P2-10: "Cooked Shrimp (o…", and the top row sliced under the tabs once sections were open): a row is
@@ -426,9 +437,10 @@
   border: calc(2 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/cell.png') 2 fill / calc(2 * var(--m-ap)) stretch;
   background: none; box-shadow: none; font: 700 var(--t-micro)/1 var(--f-ui); color: var(--k-head); cursor: help;
 }
-/* the help line under the plate: a groove under it, never a second band */
-:root[data-ui="iron"] .hs-win-help { background: none; border-bottom: 0; box-shadow: 0 calc(2 * var(--m-ap)) 0 var(--k-void), 0 calc(3 * var(--m-ap)) 0 var(--k-groove);
-  margin-bottom: calc(3 * var(--m-ap)); color: var(--k-label); font-size: var(--t-small); }
+/* the help lies on the body as a plaque and scrolls inside it (window-head.js overBody), so nothing under it moves */
+:root[data-ui="iron"] .hs-win-help { position: absolute; z-index: 6; top: var(--help-top, 0); left: var(--help-left, 0); right: var(--help-right, 0); box-sizing: border-box; overflow: auto;
+  max-height: calc(100% - var(--help-top, 0px) - var(--help-bottom, 0px)); padding: calc(3 * var(--m-ap)) calc(5 * var(--m-ap)); border: calc(4 * var(--m-ap)) solid transparent;
+  border-image: url('../../assets/ui/iron/kit/panel.png') 4 fill / calc(4 * var(--m-ap)) stretch; background: none; color: var(--k-label); font-size: var(--t-small); }
 
 /* ── THE CORNER FIRE (IK.fire(), drawn into every window by window-head.js): coals heaped into the two lower corners, thinning toward the
    middle, the centre dark; a light warm glow above. Each half is clipped to its own half of the rail, so the heaps never meet. One set of
@@ -516,7 +528,6 @@
 :root[data-ui="iron"] .ik-sock.is-spare .gm-il { opacity: .75; }
 :root[data-ui="iron"] .gm-key { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .gm-key > li { display: grid; grid-template-columns: calc(22 * var(--m-ap)) minmax(0, 1fr); gap: 12px; align-items: center; }
-:root[data-ui="iron"] .gm-key > .is-cut { grid-template-columns: 14px minmax(0, 1fr); }
 :root[data-ui="iron"] .ik-sock > .ik-key { position: absolute; left: calc(1.5 * var(--m-ap)); top: 0; pointer-events: none; font: 700 var(--t-micro)/1 var(--f-ui); color: var(--k-head);
   text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void); }
 :root[data-ui="iron"] .ik-sock[class*=" r-"]::before { content: ''; position: absolute; z-index: 1; left: calc(2 * var(--m-ap)); top: calc(2 * var(--m-ap));
@@ -577,6 +588,8 @@
 :root[data-ui="iron"] .ik-row { display: flex; justify-content: space-between; align-items: baseline; gap: calc(7 * var(--m-ap)); white-space: nowrap;
   font: 500 var(--t-body)/1.5 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-label); }
 :root[data-ui="iron"] .ik-row > :last-child { font-weight: 700; color: var(--k-value); }
+:root[data-ui="iron"] .ik-row.is-wrap { flex-wrap: wrap; row-gap: 0; }   /* a long pair in a narrow pane (Polish): the value takes a line of its own, never cut */
+:root[data-ui="iron"] .ik-row.is-wrap > :last-child { margin-left: auto; }
 :root[data-ui="iron"] .ik-row.is-sub > :last-child { font-weight: 500; color: var(--k-ink); }
 :root[data-ui="iron"] .ik-row.is-tag > :first-child { font: 700 var(--t-micro)/1.5 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
 :root[data-ui="iron"] .ik-row > :last-child.is-gain { color: var(--k-gain); }
@@ -704,15 +717,16 @@
 :root[data-ui="iron"] .hw-tip-stats > .is-name { color: var(--k-gold); }
 :root[data-ui="iron"] .hw-tip-stats dd { color: var(--m-bone-1); }
 :root[data-ui="iron"] .hw-tip-cmp { font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .07em; color: var(--m-bronze-3); margin-top: calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-tip-delta .is-gain { color: var(--k-gain); }
-:root[data-ui="iron"] .hw-tip-delta .is-loss { color: var(--k-loss); }
+:root[data-ui="iron"] .hw-tip-stats dd > i { font-style: normal; }
+:root[data-ui="iron"] :is(.hw-tip-delta, .hw-tip-stats) .is-gain { color: var(--k-gain); }
+:root[data-ui="iron"] :is(.hw-tip-delta, .hw-tip-stats) .is-loss { color: var(--k-loss); }
 :root[data-ui="iron"] .hw-tip-need { color: var(--m-bone-0); }
 :root[data-ui="iron"] .hw-tip-need.is-short { color: var(--k-loss); }
 :root[data-ui="iron"] .hw-tip-line { margin-top: calc(3 * var(--m-ap)); color: var(--m-bone-0); }
 :root[data-ui="iron"] .hw-tip-line small { font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .07em; color: var(--m-bronze-3); }
 
-:root[data-ui="iron"] .hw-tip-line.is-row { display: flex; align-items: baseline; justify-content: space-between; gap: calc(6 * var(--m-ap)); font-weight: 700; color: var(--m-bone-1); font-variant-numeric: lining-nums tabular-nums; }
-:root[data-ui="iron"] .hw-tip-line.is-row small { font: 500 var(--t-small)/1.35 var(--f-ui); letter-spacing: 0; color: var(--m-bone-0); flex: none; }
+:root[data-ui="iron"] .hw-tip-line.is-row { display: flex; align-items: baseline; justify-content: space-between; gap: calc(6 * var(--m-ap)); font-weight: 700; color: var(--m-bone-1); font-variant-numeric: lining-nums tabular-nums; text-align: right; }
+:root[data-ui="iron"] .hw-tip-line.is-row small { font: 500 var(--t-small)/1.35 var(--f-ui); letter-spacing: 0; color: var(--m-bone-0); flex: 0 99 auto; text-align: left; }   /* a long label takes a second line, never its value the card's edge (Polish, 2026-12-27) */
 :root[data-ui="iron"] .hw-tip-line.is-row + .hw-tip-line.is-row { margin-top: var(--m-ap); }
 
 /* ══ IRON · menus and alerts (town review T17): what opens beside a press, and the lines over Chat. ══ */
@@ -726,7 +740,7 @@
 :root[data-ui="iron"] .hw-menu { max-width: calc(180 * var(--m-ap)); }
 :root[data-ui="iron"] .hs-launch-menu { min-width: calc(116 * var(--m-ap)); }
 :root[data-ui="iron"] :is(.hw-mi, .hs-launch-item) { min-height: calc(15 * var(--m-ap)); padding: 0 calc(5 * var(--m-ap)); font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-label); }
-:root[data-ui="iron"] .hs-launch-item { min-height: calc(17 * var(--m-ap)); }
+:root[data-ui="iron"] .hs-launch-item { min-height: clamp(26px, (100vh - var(--menu-off, 314px)) / 12, 17 * var(--m-ap)); }   /* the Places menu's twelve rows stand whole on a low screen: Hearth Chest and Work lay under its edge with no sign of them (week audit 114) */
 :root[data-ui="iron"] :is(.hw-mi, .hs-launch-item):is(:hover, :focus-visible):not(:disabled) { color: var(--k-btn-hover); background: var(--k-rule-dark); }
 :root[data-ui="iron"] .hw-mi:focus-visible { outline: 0; box-shadow: inset calc(1.5 * var(--m-ap)) 0 0 var(--k-bronze); }
 :root[data-ui="iron"] .hw-mi:disabled { color: var(--k-btn-off); }
@@ -761,6 +775,9 @@
   border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/tip.png') 4 fill / calc(4 * var(--m-ap)) stretch; image-rendering: pixelated; }
 :root[data-ui="iron"] .hs-key-note { position: fixed; z-index: 80; margin: 0; display: flex; align-items: baseline; gap: calc(5 * var(--m-ap)); pointer-events: none; }
 :root[data-ui="iron"] .hs-key-note[hidden] { display: none; }
+:root[data-ui="iron"] .hs-key-note { flex-wrap: wrap; max-width: 320px; }
+:root[data-ui="iron"] .hs-key-note > small { flex-basis: 100%; font: inherit; color: var(--k-meta); }
+:root[data-ui="iron"] .hs-key-note > small:empty { display: none; }
 :root[data-ui="iron"] .hs-key-note > b { font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .07em; color: var(--k-head); }
 
 /* AN ALERT: the same plate, its kind the bar inside its left edge (a rare find's gold, a fall's red, bronze the rest). */
@@ -769,10 +786,9 @@
   font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .hw-alert::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: calc(1.5 * var(--m-ap)); background: var(--k-bronze); }
 :root[data-ui="iron"] .hw-alert[data-kind="rare"]::before { background: var(--k-gold); }
-/* a find's line stands in its rarity's color, as it does everywhere else, under its own wax seal while it is sealed (review 2026-12-23 H81) */
+/* a find's line stands in its rarity's color, as it does everywhere else (review 2026-12-23 H81) */
 :root[data-ui="iron"] .hw-alert[data-std]::before { background: var(--std-ink); }
-:root[data-ui="iron"] .hw-alert[data-std]:not(.is-big) .hw-alert-text { color: var(--std-ink); }
-:root[data-ui="iron"] .hw-find-wax { display: block; width: calc(11 * var(--m-ap)); height: calc(11 * var(--m-ap)); background: url('../../assets/ui/iron/report/bag-rare.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .hw-alert[data-std]:not(.is-find) .hw-alert-text { color: var(--std-ink); }
 :root[data-ui="iron"] .hw-alert:is([data-kind="fall"], [data-kind="death"])::before { background: var(--k-loss); }
 :root[data-ui="iron"] .hw-alert-glyph { color: var(--k-head); }
 /* its close in the corner, so a line with no press of its own stays one line */
@@ -786,6 +802,7 @@
 :root[data-ui="iron"] :where(.hs-win, .hw-alert) :where(input[type="checkbox"]):disabled { opacity: .5; cursor: default; }
 /* Report a Problem: its foot lies on the window's own stone */
 :root[data-ui="iron"] .rp-foot { background: none; }
+@media (max-height: 899px) { :root[data-ui="iron"] .rp-text { min-height: 84px; height: 84px; } }   /* so Send stands under what else is sent, never on it (Polish at 1366x641) */
 
 /* ══ IRON · character-talents — lane 5: Character, Talents. Only this lane writes between this line and the next IRON mark. ══ */
 
@@ -1049,20 +1066,39 @@
 :root[data-ui="iron"] .rr-trait-name { display: block; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .03em; color: var(--rar-rare); }
 :root[data-ui="iron"] .rr-trait-name:empty { display: none; }
 :root[data-ui="iron"] .rr-trait-name[data-r="very_rare"] { color: var(--rar-epic); }
+:root[data-ui="iron"] .ic-trait .rr-trait-name[data-r="signature"] { color: var(--rar-unique); }
 :root[data-ui="iron"] :is(.rr-ink, .ir-find)[data-r="rare"] :is(.rr-kick, .rr-trait-name) { color: var(--m-ink-rare); }
 :root[data-ui="iron"] :is(.rr-ink, .ir-find)[data-r="very_rare"] :is(.rr-kick, .rr-trait-name) { color: var(--m-ink-epic); }
 :root[data-ui="iron"] .ir-seal[data-r="very_rare"] .ir-find-name { color: var(--m-ink-epic); }
 :root[data-ui="iron"] .ir-seal[data-r="signature"] .ir-find-name { color: var(--m-ink-red); }
 /* the square of unopened Rares on the return card (the Inventory's own is iron-inventory.css): the seal is drawn over the whole socket */
+:root[data-ui="iron"] .ir-seals { display: flex; gap: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .ir-seal .m-socket { position: relative; width: calc(22 * var(--m-ap)); height: calc(22 * var(--m-ap)); padding: 0; background: none; cursor: pointer; }
 :root[data-ui="iron"] .rr-square[hidden] { display: none; }
-/* A SEALED VERY RARE OR SIGNATURE, FOUND: its own wax seal on the plate, hero and ground over the name (widgets/alerts.js `is-big`) */
-:root[data-ui="iron"] .hw-alert.is-big { grid-template-columns: auto 1fr auto auto; gap: calc(1 * var(--m-ap)) calc(6 * var(--m-ap)); padding: calc(4 * var(--m-ap)) calc(4 * var(--m-ap)) calc(3 * var(--m-ap)) calc(7 * var(--m-ap)); }
-:root[data-ui="iron"] .hw-find-seal { display: block; width: calc(40 * var(--m-ap)); height: calc(48 * var(--m-ap)); margin: calc(-5 * var(--m-ap)) 0 calc(-3 * var(--m-ap)); background: url('../../assets/ui/iron/report/seal-epic.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+/* A FIND: its own wax seal (or the piece) on the plate, the hero under the name (widgets/alerts.js `is-find`). A Rare shows the seal's disc,
+   its ribbon under the plate; a Very Rare or a Signature (`is-big`) the whole seal and larger words. Just found, the seal is stamped on and one
+   band of its light crosses the plate, in whole steps (owner 2026-12-26: "the rare seal notification deserves more excitement") */
+:root[data-ui="iron"] .hw-alert.is-find { display: grid; grid-template: 'seal name name' auto 'seal lead go' auto 'seal traits share' auto 'seal note note' auto / auto 1fr auto; align-items: center; gap: 0 calc(5 * var(--m-ap)); padding: calc(2 * var(--m-ap)) calc(3 * var(--m-ap)) calc(2 * var(--m-ap)) calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-alert.is-find > .hw-alert-glyph { grid-area: seal; }
+:root[data-ui="iron"] .hw-alert.is-find > .hw-alert-text { display: contents; }
+:root[data-ui="iron"] .hw-alert.is-find > .hw-alert-do { grid-area: go; min-height: 0; height: calc(15 * var(--m-ap)); padding-block: 0; }
+:root[data-ui="iron"] .hw-alert.is-find > .hw-alert-share { grid-area: share; justify-self: end; min-height: 0; height: calc(15 * var(--m-ap)); padding-block: 0; margin-top: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-alert.is-find .hw-find-name { grid-area: name; padding-right: calc(9 * var(--m-ap)); font: 700 var(--t-h2)/1.15 var(--f-display); color: var(--std-ink); }
+:root[data-ui="iron"] .hw-alert.is-find .hw-find-lead { grid-area: lead; font: 700 var(--t-micro)/1.15 var(--f-label); letter-spacing: .03em; color: var(--k-label); }
+:root[data-ui="iron"] .hw-alert.is-find .hw-find-traits { grid-area: traits; font: 600 var(--t-small)/1.3 var(--f-ui); color: var(--std-ink); }
+:root[data-ui="iron"] .hw-alert.is-find .hw-find-note { grid-area: note; font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .hw-alert.is-find :is(.hw-find-traits, .hw-find-note):empty { display: none; }
+:root[data-ui="iron"] .hw-find-seal { display: block; width: calc(40 * var(--m-ap)); height: calc(35 * var(--m-ap)); margin: calc(-3 * var(--m-ap)) 0 calc(-2 * var(--m-ap)); background: url('../../assets/ui/iron/report/seal-rare.png') 0 0 / calc(40 * var(--m-ap)) calc(48 * var(--m-ap)) no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .is-big .hw-find-seal { height: calc(48 * var(--m-ap)); margin: calc(-8 * var(--m-ap)) 0 calc(-6 * var(--m-ap)); background-image: url('../../assets/ui/iron/report/seal-epic.png'); }   /* the whole seal, hanging over the plate's edge */
 :root[data-ui="iron"] .hw-alert[data-std="signature"] .hw-find-seal { background-image: url('../../assets/ui/iron/report/seal-unique.png'); }
-:root[data-ui="iron"] .hw-alert.is-big .hw-find-lead { font: 700 var(--t-micro)/1.3 var(--f-label); letter-spacing: .05em; color: var(--k-label); }
-:root[data-ui="iron"] .hw-alert.is-big .hw-find-name { font: 700 var(--t-h2)/1.15 var(--f-display); color: var(--std-ink); }
-:root[data-ui="iron"] .hw-alert.is-big .hw-find-traits:empty { display: none; }
+:root[data-ui="iron"] .hw-alert.is-big .hw-find-name { font-size: var(--t-num); }
+:root[data-ui="iron"] .hw-alert.is-new { clip-path: inset(0); }
+:root[data-ui="iron"] .hw-alert.is-new > .hw-alert-glyph { animation: hw-find-stamp .3s steps(3, end) both; }
+:root[data-ui="iron"] .hw-alert.is-new::after { content: ''; position: absolute; inset: 0 auto 0 0; width: calc(14 * var(--m-ap)); background: color-mix(in srgb, var(--std-ink) 34%, transparent); box-shadow: calc(18 * var(--m-ap)) 0 0 calc(-3 * var(--m-ap)) color-mix(in srgb, var(--std-ink) 20%, transparent); pointer-events: none; animation: hw-find-sweep .7s .3s steps(24) both; }
+:root[data-ui="iron"] .hw-alert.is-new.is-big::after { animation-duration: 1s; animation-iteration-count: 2; }
+@keyframes hw-find-stamp { from { transform: scale(1.75); opacity: 0; } 34% { opacity: 1; } to { transform: none; } }
+@keyframes hw-find-sweep { from { transform: translateX(-60px) skewX(-18deg); } to { transform: translateX(420px) skewX(-18deg); } }
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .hw-alert.is-new > .hw-alert-glyph, :root[data-ui="iron"] .hw-alert.is-new::after { animation: none; } :root[data-ui="iron"] .hw-alert.is-new::after { content: none; } }
 :root[data-ui="iron"] .rr-square .rr-seal { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 
 /* THE SCROLL BAR of every window (owner 2026-12-23: "make the scroll bar easier to see"): a bronze bolt in a dark slot, brown ink on paper, 10 px wide.
@@ -1078,3 +1114,11 @@
   :root[data-ui="iron"] :is(.dg-leaf, .bk-index, .bk-leaf, .mk-rows, .hw-work-row)::-webkit-scrollbar-track { background: var(--m-paper-3); }
   :root[data-ui="iron"] :is(.dg-leaf, .bk-index, .bk-leaf, .mk-rows, .hw-work-row)::-webkit-scrollbar-thumb { border-color: var(--m-paper-3); background: var(--m-ink-2); box-shadow: none; }
 }
+
+/* small text a step up in a tall screen's windows, in English (owner 2026-12-26: "some secondary text is quite small"); the HUD, a laptop, Portuguese and Polish have no room for it */
+:root[data-ui="iron"]:lang(en) .hs-win { --t-micro: calc(15.5px * var(--ui-scale, 1)); }
+@media (max-height: 899px) { :root[data-ui="iron"]:lang(en) .hs-win { --t-micro: inherit; } }
+:root[data-ui="iron"]:lang(en) .hs-win :is(.hz-bars, .ld-ready, .ic-chest, .ic-faction) { --t-micro: calc(14.5px * var(--ui-scale, 1)); }   /* a hero's bars, Party Readiness beside a name of twenty letters, the Hearth Chest's costs and the Faction page's question: no room either */
+
+/* THE RING OF A LESSON IN A WINDOW stands on its control's own edge: outside it, the row under it, the window's scroll box or its foot cut one side off (played 2026-12-30) */
+:root[data-ui="iron"] .hs-win [data-coach-ring][data-coach-ring] { outline-offset: -3px; }

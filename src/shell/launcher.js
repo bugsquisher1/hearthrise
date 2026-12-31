@@ -11,10 +11,12 @@ import { escapeHtml as esc } from '../utils/dom.js';
 import { gmOf } from '../session/character-sections.js';
 import { streamerOn } from '../render/streamer.js';
 import { pathShows } from '../session/path-sections.js';
+import { stepShuts } from '../session/quest-sections.js';
 import { leftOf, talentsOf } from '../session/talent-sections.js';
 import { glyphSvg } from './widgets/bits.js';
 import { barPlan, menuOpenOf, actMenu } from './launcher-menu.js';
 import { pointerFor, actCoach, rowRing, coachFactsOf, heldCard } from './launcher-coach.js';
+import { idleLit } from './idle-ring.js';
 import { t } from '../render/player-text.js';
 import { uiIron } from '../render/ui-skin.js';
 import { keyOf } from './key-map.js';
@@ -80,11 +82,11 @@ function waitingOf(ctx, r, marks) {
 /* The name under an icon (shell-windows.js `named`, and every group); a phone's row has no room for it (shell.css). */
 const wordHtml = (label) => '<span class="hs-launch-word">' + esc(label) + '</span>';
 const iconHtml = (ctx, r, on, ringed, marks) => {
-  const key = keyLabel(keyOf(r)), { n, words } = waitingOf(ctx, r, marks);
+  const key = keyLabel(keyOf(r)), { n, words } = waitingOf(ctx, r, marks), idle = !ringed && r.id === 'hunts' && idleLit(ctx.character);
   return '<button type="button" class="hs-launch' + (on ? ' is-open' : '') + '" data-hs-open="' + esc(r.id) + '"'
     + ' aria-pressed="' + on + '" aria-label="' + esc(r.label) + (key ? ' (' + esc(key) + ')' : '') + (n ? ', ' + esc(words) : '') + '"'
-    + ' data-tip="' + esc(n ? r.label + ' · ' + words : r.label) + '" data-key="' + esc(key) + '"' + (ringed ? ' data-coach-ring=""' : '') + '>'
-    + glyphSvg(ctx.glyphs, r.glyph) + (r.named === true ? wordHtml(r.label) : '') + (n ? '<span class="hs-launch-count" aria-hidden="true">' + n + '</span>' : '') + '</button>';
+    + ' data-tip="' + esc(n ? r.label + ' · ' + words : r.label) + '" data-key="' + esc(key) + '"' + (ringed ? ' data-coach-ring=""' : idle ? ' data-idle-ring=""' : '') + '>'
+    + glyphSvg(ctx.glyphs, r.glyph) + (r.named === true ? wordHtml(r.label) : '') + (idle ? '<span class="hs-idle-word" aria-hidden="true">' + esc(t('coach.start_sewer_go')) + '</span>' : '') + (n ? '<span class="hs-launch-count" aria-hidden="true">' + n + '</span>' : '') + '</button>';
 };
 const readyAttrs = (label, ready) => (ready.length ? ' title="' + esc(markWords(ready)) + '" aria-label="' + esc(label + ', ' + markWords(ready)) + '"' : '');
 /* A member of a group's menu: its glyph, its name and its key (a touch screen has no keys: shell.css). */
@@ -103,7 +105,7 @@ const tabItemHtml = (ctx, r, m, marks) => {
 /* A group's account press (src/data/shell-windows.js MENU_ACCOUNT: Character list, Sign out): the app's own (data-app, src/app/boot.js), after its windows. */
 const appItemHtml = (ctx, p) => '<button type="button" role="menuitem" class="hs-launch-item is-account" data-hs-act="launch-app" data-app="' + esc(p.app) + '">'
   + glyphSvg(ctx.glyphs, p.glyph) + '<span class="hs-launch-label">' + esc(t(uiIron(ctx.doc) ? p.iron : p.text)) + '</span></button>';
-/* `too`: rows of the icon row that the group's menu lists as well (src/data/shell-windows.js `menuToo`: Work in the Town menu) */
+/* `too`: rows of the icon row that the group's menu lists as well (src/data/shell-windows.js `menuToo`: Work in the Places menu) */
 function groupHtml(ctx, e, open, ring, menu, too, marks) {
   const g = e.group, shown = menu === g.id;
   const on = e.rows.some((r) => open.has(r.id));
@@ -152,7 +154,7 @@ export function renderLaunchers(ctx) {
   const marks = marksFor(ctx), plan = barPlan(rows), icon = (r) => iconHtml(ctx, r, open.has(r.id), ring === r.id, marks), group = (e) => groupHtml(ctx, e, open, ring, menu, too, marks);
   /* ?ui=iron: the row stands as a dock at the bottom right (iron-dock.js), the purse alone at the top */
   const talents = ctx.wm.row && ctx.wm.row('talents');
-  const hud = ironHud(ctx.doc), row = hud ? hud.dockHtml(ctx, plan, rowOffered(talents, ctx.character) ? talents : null, icon, group) + hud.tasksIconHtml(ctx) + hud.heroesHtml(ctx) + soundHtml(ctx) + purseHtml(ctx) : plan.map((e) => (e.row ? icon(e.row) : group(e))).join('') + soundHtml(ctx);
+  const hud = ironHud(ctx.doc), row = hud ? hud.dockHtml(ctx, plan, rowOffered(talents, ctx.character) && !(stepShuts(heroesHeld(ctx)) || (() => false))('talents') ? talents : null, icon, group) + hud.tasksIconHtml(ctx) + hud.heroesHtml(ctx) + soundHtml(ctx) + purseHtml(ctx) : plan.map((e) => (e.row ? icon(e.row) : group(e))).join('') + soundHtml(ctx);
   return '<nav class="hs-launchers" aria-label="' + t('shell.windows') + '">' + row + (ctx.hud && ctx.hud.isShown('hunt-topbar') ? '' : pointerFor(ctx)) + '</nav>';
 }
 

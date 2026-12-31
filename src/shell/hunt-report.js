@@ -8,8 +8,8 @@
 //                    saved.
 //   THE RULES BLOCK  each bar slot that fired, how often and its share of the damage or healing; each that never fired and why; and
 //                    the change line when the bar changed since the last hunt on this ground.
-// THE CAUSE LINE (lane R5, package 9) closes the risk block on a Danger scale ground: where the hunt held and on which Risk, the deepest
-// it went, and why it fell back ("Held Depth 12 of 20 on Steady. Fell back once: Bran at 23% to a Brute."), from the server's report
+// THE CAUSE LINE (lane R5, package 9) closes the risk block on a Danger scale ground: where the hunt held, the deepest
+// it went, and why it fell back ("Held Depth 12. Fell back once: Bran at 23% to a Brute."), from the server's report
 // (`deep`, `falls`, 1057-danger-falls.sql) and the session's end stance; the return card (./windows/away.js) shows the same line.
 // Nothing here counts, prices or predicts: the lines say what the server counted.
 //   causeLine(d)               the cause line from the report's depth facts, '' off the scale
@@ -35,11 +35,11 @@ import { ABILITIES, abilitySkill } from '../data/abilities.js';
 import { IMBUE_RULES, imbueRuleOf } from '../data/imbue-rules.js';
 import { CONSUMABLES } from '../data/consumables.js';
 import { spanWords } from './after-hunt.js';
+import { ALWAYS_ON } from '../data/roads.js';
 import { nameOf, sourceName } from '../render/source-names.js';
 import { HUNT_REPORT } from '../data/hunt-report.js';
 import { changedSlot } from '../hunt-view/hunt-report.js';
 import { deathXp } from '../hunt-view/death-explain.js';
-import { STANCE_IDS } from '../session/danger-sections.js';
 
 /* A share in permille as a whole percent; a hero still standing never reads 0% (6 permille is "1%"). */
 const pct = (pm) => (pm > 0 ? Math.max(1, Math.floor(pm / 10)) : 0);
@@ -47,6 +47,8 @@ const pct = (pm) => (pm > 0 ? Math.max(1, Math.floor(pm / 10)) : 0);
 const what = (uses) => (nameOf(uses) ? sourceName(uses) : itemName(uses));
 /** WHAT EACH WORN IMBUEMENT DID, the server's counts [[imbuement, n]] as [its name, "18,420 extra damage"]. */
 export const imbueDid = (list) => (list || []).filter(([im]) => imbueRuleOf(im)).map(([im, n]) => [IMBUE_RULES[im].name, t('report.imb_' + imbueRuleOf(im).raises, { count: n, n: whole(n) })]);
+/** What each ability a Talent Tree teaches did, off the same counts: [[its name, "1,428,300 damage reflected"]]. */
+export const moveDid = (list) => (list || []).filter(([id]) => (ABILITIES[id] ? ABILITIES[id].tree : Object.values(ALWAYS_ON).some((a) => a.id === id))).map(([id, n]) => [abilityName(id), t('report.move_' + id, { count: n, n: whole(n) })]);
 export { pct as healthPct, what as usedName };   // the new interface's Details say them too (./windows/report-details.js)
 /** The lowest-health words in the house's voice: "from a Rat" for a swing (`swing`, a text key), "from Barn Spider's Venom Spray" for a
     spell (`spell`); `low` { pm, by, blow }, `o` the line's other values. */
@@ -82,7 +84,7 @@ export function riskLines(r, xpH, rates, who = '') {
   for (const l of cause) out.push({ text: l });
   if (cause.length) for (const l of earnedParts(rates, r.depth)) out.push({ text: l });
   if (cause.length) for (const l of ledgerLines(r.depth)) out.push({ text: l });
-  for (const [name, did] of imbueDid(r.imb)) out.push({ text: t('report.imb_line', { name, did }) });
+  for (const [name, did] of imbueDid(r.imb).concat(moveDid(r.imb))) out.push({ text: t('report.imb_line', { name, did }) });
   return out;
 }
 
@@ -110,8 +112,8 @@ const FELL = Object.freeze({
   more_party: ['report.fell_many_more_party', 'report.fell_many_more_died_party'],
 });
 
-/** THE CAUSE LINE (lane R5) from the report's depth facts (src/hunt-view/hunt-report.js depthFacts): where the hunt held and on which Risk,
-    the deepest it went, and why it fell back: "Held Depth 12 of 20 on Steady. Fell back once: Bran at 23% to a Brute." Depths only, never a
+/** THE CAUSE LINE (lane R5) from the report's depth facts (src/hunt-view/hunt-report.js depthFacts): where the hunt held,
+    the deepest it went, and why it fell back: "Held Depth 12. Fell back once: Bran at 23% to a Brute." Depths only, never a
     step. '' off the scale. `party`: a party's card, whose falls are the party's ("Party fell back"). */
 export const causeLine = (d, party = false) => sentences(causeParts(d, party));
 /* a row's fact as a sentence of a line (the return card's, where the facts share one line) */
@@ -120,10 +122,8 @@ const sentences = (parts) => parts.map((s) => (/[.!?…]$/.test(s) ? s : s + '.'
 export function causeParts(d, party = false) {
   if (!d) return [];
   const parts = [];
-  const stance = d.risk && STANCE_IDS.includes(d.risk) ? t('hunts.stance_' + d.risk) : null;
-  /* a death settles the Risk one notch safer for that hunt (12-targets 2.4): the Risk it ended on says why it is not the one picked (QA pass 11 A12) */
-  if (d.held !== null && stance) parts.push(t(d.deep !== null && d.deep <= d.held ?'report.depth_held_top' : 'report.depth_held', { depth: d.held, of: d.of, stance: d.after && d.risk !== 'bold' ? t('report.stance_after', { stance }) : stance }));
-  if (d.deep !== null && (d.held === null || !stance || d.deep > d.held)) parts.push(t('report.depth_deep', { deep: d.deep, of: d.of }));
+  if (d.held !== null) parts.push(t(d.deep !== null && d.deep <= d.held ? 'report.depth_held_top' : 'report.depth_held', { depth: d.held }));
+  if (d.deep !== null && (d.held === null || d.deep > d.held)) parts.push(t('report.depth_deep', { deep: d.deep }));
   if (!d.n || !d.last) parts.push(t(party ? 'report.fell_none_party' : 'report.fell_none'));
   else {
     const [name, pm, monster] = d.last;

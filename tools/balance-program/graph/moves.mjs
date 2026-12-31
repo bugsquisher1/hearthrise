@@ -85,6 +85,7 @@ export const LEVER_MOVES = Object.freeze({
   'spell.javelin-statuses': ['~status.tick', '~status.mark'],
   'spell.grimoire-statuses': ['~status.tick', '~status.mark'],
   'spell.scythe-statuses': ['~status.tick', '~status.mark'],
+  'spell.spirit-blades': ['~status.tick', '~status.mark'],
   'armor.hero-cut-cap': [['-mon.vuln', 'takenPmOf holds a hero\'s own cuts at this cap: raised, a hero with several of them takes less']],
   'spell.status-keys': ['~status.mark'],
   'heal.shares': ['+hero.healCast', '+hero.shell'],
@@ -124,6 +125,7 @@ export const LEVER_MOVES = Object.freeze({
   'gear.accessories': ['~gear.perk', '~hero.crit', '~hero.skill'],
   'gear.jewel-perks': ['+gear.perk'],
   'gear.journeyman': ['+gear.perk'],
+  'gear.master': ['+gear.perk'],
   'gear.uniques': ['+gear.armor', '+gear.special'],
   'gear.item-stats': ['~gear.armor', '~gear.weapon'],
   // ── supplies ──
@@ -141,7 +143,7 @@ export const LEVER_MOVES = Object.freeze({
   'econ.blessing-price': ['+blessing.price'],
   'econ.house': ['+sink.house', '~perk.permanent'],
   'gear.hearth-molds': [['+sink.other', 'a dearer forging takes more gold and parts for each Trait added (hearth-molds.js MOLD.rerolls)']],
-  'signature.upgrade': [['+sink.other', 'more steps a Signature weapon\'s upgrade is charged for take more gold (gear-steps.js SIGNATURE_UPGRADE)']],
+  'signature.upgrade': [['+sink.other', 'more steps a Signature\'s upgrade is charged for take more gold (carry-ranks.js SIGNATURE_UPGRADE)']],
   'econ.training': ['+hero.skillXp', '+sink.other'],
   'econ.town-work': ['~town.skill', '~hero.skillXp'],
   'econ.jewelry-crafting': ['+sink.other', '~gear.perk'],
@@ -160,7 +162,7 @@ export const LEVER_MOVES = Object.freeze({
   'spell.answers': [['-tier.dmg', 'a Parried monster\'s next blow lands nothing, and a Staggered one loses its wind-up and swings pushMs later (abilities.js answer, damage.js resolveAttacks, monster-spells.js land)']],
   /* THE OPENING GAP (lane/regen-throw EP-6): a start ground pays its XP gap from openStep + PAY.openGap, not its band's refStep (danger.js payRefOf) */
   'danger.open-gap': [['~kill.xp', 'the start ground XP gap is read from openStep + openGap (danger.js payRefOf, hunt/danger.js gapOf)']],
-  'danger.deep': [['+kill.xp', 'on Bold a hunt climbs past its ground\'s top to its Depth Limit and each step there pays 1 + payStepXp more (danger.js DEEP)']],
+  'danger.deep': [['+kill.xp', 'a hunt climbs past its ground\'s top to its Depth Limit and each step there pays 1 + payStepXp more (danger.js DEEP)']],
   'danger.pay': [['+kill.xp', 'on a stance a kill pays a share of the killer\'s own Level from the hours table (danger.js levelShareXp, read by xp-share.js), x the depth ratio'],
     ['+kill.coin', 'on a stance a kill\'s coin is the roll x the pull\'s share x the depth ratio at the wage\'s coin ratio (dangerDial coinPm, read by hunt-rewards.js payKill)']],
   /* THE POWER STEP ON GEAR (lane/r9; declared by lane/econ-levers on the merge, the base's graph --check named it) */
@@ -168,6 +170,12 @@ export const LEVER_MOVES = Object.freeze({
     ['-tier.hp', 'a blow at a monster is multiplied by the same ratio, the same as less health to take']],
   'danger.power-gear-below': [['-tier.dmg', 'under the ground\'s base a gear step counts weightGearBelowPm: a smaller cut on a blow at the hero (danger.js gearSteps)'],
     ['-tier.hp', 'and a smaller cut on the hero\'s own blow']],
+  'danger.late-health': ['+tier.hp'],
+  'danger.deep-blows': ['+tier.dmg'],
+  'danger.deep-coin': [['+kill.coin', 'the Depth a step\'s coin starts to grow half as fast at: later, more coin (danger.js coinDepthRatio, read by dangerDial coinPm)']],
+  'danger.ground': [['+tier.dmg', 'a deep ground\'s monsters hit harder over their own blow (hunt/ground-danger.js harderBy, read by damage.js landHit)']],
+  'danger.fallen-back': [['~death.mode', 'how long a slain hero is out of its party\'s hunt, and how much lower the party hunts after it (3592-hero-back.sql)']],
+  'danger.early-blows': ['+tier.dmg'],
   'danger.power-gear-again': [['-tier.dmg', 'a gear step counts once more against the ground\'s own kit, on a blow at the hero (amount.js gearAgainSteps)'],
     ['-tier.hp', 'and on the hero\'s own blow, the same as less health to take']],
   /* THE FOUNDATIONS (lane/foundations-block): the skill part of the power step, the reference skill line and the healer's mana seconds */
@@ -225,6 +233,7 @@ export const LEVER_MOVES = Object.freeze({
   'reward.tower-first-gold': [['+gold.day', 'the first clear of each landing pays the account once, gold in that no formula in the register writes (src/data/tower.js TOWER_FIRST_GOLD, 1591)']],
   'econ.start-gold': [['+gold.day', 'a new hero\'s first purse is gold in, and no formula in the register writes it']],
   'econ.tally': [['+gold.day', 'a tally\'s reward is gold in, and no formula in the register writes it']],
+  'econ.daily-reward': [['+gold.day', 'the food, drinks, salts and materials given are supplies not bought or goods sold (hr_daily_claim), at most 1.5 hours of wage a week (tests/daily-reward.mjs DR-7), and no formula in the register writes it']],
   'econ.piece-value': [['+gold.day', 'a Trait piece sold to the store is gold in at the piece floor share x V (src/data/piece-price.js floorSharePm, src/core/piece-value.js pieceStoreBid, hr_piece_sell), and no formula in the register writes it']],
   'econ.faction-stock': [['+sink.other', 'a paid hall or mount piece is gold out, once a company, priced at its top Level (src/data/factions.js stockPrice)']],
   'econ.clans': [['~gold.day', 'clan fees and gifts move gold between accounts, and no formula in the register writes it']],
@@ -232,6 +241,7 @@ export const LEVER_MOVES = Object.freeze({
   'econ.offline-cap': [['+stamina', 'the cap on the hours a hunt runs unwatched, and no formula in the register writes it']],
   /* GEAR IN STEPS (src/data/gear-steps.js, lane/g-gear-steps): no formula in the register writes the step model yet */
   'gear.step-tier': [['~gear.tier', 'tierSteps is the item Levels a base tier spans and wearAhead how early a piece is worn (gear-steps.js tierLevel), so it moves the Level a tier is worn at']],
+  'gear.masterwork': [['+gear.weapon', 'a finished piece is its plain base `levels` item Levels up, in every slot it is made for (src/data/gear-cuts.js cutRowsOf)']],
   'gear.rarity-levels': [['+gear.weapon', 'a worn piece counts as an item of its Level plus its rarity\'s, in every slot (src/core/gear-level.js)']],
   'gear.slot-weights': [['~gear.weapon', 'the weights split a kit\'s item Level between slots, summing to 1000 (GS-1): a raised slot takes share from the others'],
     ['~gear.armor', 'the same split, the armor slots\' side']],
@@ -263,7 +273,7 @@ export const LEVER_MOVES = Object.freeze({
   'temper.steps': [['+gear.special', 'each seated rank is +1 item Level on its slot inside the gear part (danger.js gearPartPm)'], ['+sink.temper', 'ranks and re-seats are priced in hours of wage, burned']],
   'imbue.rules': [['+gear.special', 'an imbuement is 2 steps on its cell in the consumable slice (power-ledger.js), once the fight reads its condition'], ['+sink.other', 'the apply fee and the parts are burned']],
   'carry.price': [['+sink.other', 'parts and a fee in hours of wage a Trait step, burned (carry-over.js carryQuote)']],
-  'signature.upgrade': [['+sink.other', 'a fee in gold on the weapon used up, burned (signature-upgrade.js upgradeFee, carry-over.js carryFee)']],
+  'signature.upgrade': [['+sink.other', 'a fee in gold on the item used up, burned (signature-upgrade.js upgradeFee, carry-over.js carryFee)']],
   'reroll.price': [['+sink.other', 'a flat price by the piece\'s item Level and the Trait\'s rank, burned (group-sinks.js rerollFee)']],
   /* (lane/hunt-drops-3) the ground caches: one about every everyHours a hero, opened in town for a fee, one of its offers kept */
   'cache.price': [['+sink.other', 'opening a cache burns feeHoursPm of the ground\'s wage (ground-caches.js CACHE, priced by the server from 1437)'],

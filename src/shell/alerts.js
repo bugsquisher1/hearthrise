@@ -71,7 +71,7 @@ import { deathSeen } from './death-popup.js';
 import { summaryClosedFor, forgetUnreadSummary, pastToRead, recordPast } from '../hunt-view/summary-recorder.js';
 import { awayRecapOf, awayRecapFrom, awayLineNow, awaySettled, stampAway as stampNow, markBack, backWithNoStamp, pinAway, unpinAway } from './away-recap.js';
 import { askPastHunt } from '../session/past-hunt.js';
-import { jobDoneOf, titleNewsOf, renameNewsOf, notWornWatch } from './town-news.js';
+import { jobDoneOf, titleNewsOf, renameNewsOf, notWornWatch, putOnAtHome } from './town-news.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { askLastJob } from '../session/job-quotes.js';
 import { pieceNewsOf, pieceNewsOver } from './piece-words.js'; import { createFindQueue } from '../session/find-hold.js';
@@ -130,8 +130,8 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
     const w = warned(n), said = noticeLine(n, w ? w.names : who(cs), w && w.heroes ? w.heroes : [cs]);   // a pick over own heroes: one line (party-end-lines.js warnedOf)
     if (!said) continue;
     const line = { id: 'party:' + n.id, kind: n.kind === 'ground_warn' ? 'partywarn' : 'party', session: null, text: said, party: w ? w.party : undefined, seat: w ? w.seat : undefined };
-    /* stepped out for a friend: the line's press opens the pair's Hunts on its leader, so they go hunting again (party-end-lines.js steppedOutOf) */
-    if (n.kind === 'room' && w) Object.assign(line, { action: 'hunts', button: t('party.room_hunt'), go: w.go });
+    /* stepped out for a friend: the line's press opens the pair's Hunts on its leader and names them: it is not the friend's party (reviews 2026-12-28) (party-end-lines.js steppedOutOf) */
+    if (n.kind === 'room' && w) Object.assign(line, { action: 'hunts', button: t('party.room_hunt', { names: w.names }), go: w.go });
     out.push(line);
   }
   /* Tamsin's payments (tally-asks.js). */
@@ -198,7 +198,7 @@ const JOB_RESULT_MS = 8000;
 /* a field due this moment is still read no sooner than this */
 const CROP_READ_MS = 5000;
 /* The kinds whose same words standing twice say nothing new (an invite each has its own Join, so it is never folded). */
-const DEDUPE = new Set(['ended', 'death', 'party', 'whisper']);
+const DEDUPE = new Set(['ended', 'death', 'party', 'whisper', 'release']);
 /* THE LINES THAT WAIT FOR AN ANSWER THE SERVER STILL HOLDS (fast-forward round 3, pass I: a friend request and a party invite made before
    Level 5 were saved as seen on their first showing, and after a reload nothing pointed to them while the Friends and Party windows were still
    hidden): told once on a page, NEVER saved as seen, so every load raises the line again for as long as the server lists the ask. The ask
@@ -443,7 +443,9 @@ export function createAlertCenter(account, opts) {
     /* a friend leads this hunt on Bold: the members are told on their own screen (party-end-lines.js boldPickLine) */
     const bold = boldPickLine(account, cs, who);
     if (bold) now.push(bold);
-    for (const c of [titleNewsOf(cs, (id) => wasSeen(cs, id)), renameNewsOf(cs, (id) => wasSeen(cs, id)), notWorn(cs)]) if (c) now.push(c);
+    for (const c of [titleNewsOf(cs, (id) => wasSeen(cs, id)), renameNewsOf(cs, (id) => wasSeen(cs, id))]) if (c) now.push(c);
+    const lost = notWorn(cs);
+    if (lost && !putOnAtHome(account, cs, lost.left, () => { if (watching.has(cs.slot) && fire(cs, lost)) changed(); })) now.push(lost);
     /* A Trait piece this hero just found (piece-words.js: the answer's hunt_settle.found, or a frame's fresh find), once a piece. */
     now.push(...pieceNewsOf(cs, (id) => wasSeen(cs, id), who(cs), typeof cs.serverNow === 'function' ? cs.serverNow() : NaN)
       .filter((c) => !c.id.startsWith('piece:') || !finds.hold(c.id, cs, c.piece.id, () => { if (watching.has(cs.slot) && fire(cs, c)) changed(); })));

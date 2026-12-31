@@ -14,9 +14,9 @@
 //
 // The shown character is AccountSession.viewed, a view pointer: a switch remounts only the pane; it streams live and the others play
 // on the server (a plain read a minute, CharacterSession.setViewed). A reload signs back in from the stored session and reopens the
-// heroes this tab had open, the shown one shown (AccountSession.lastOpen; designer 10-30 #8: a hero picked once is never picked again
+// heroes this tab had open, the shown one shown (AccountSession.lastOpen; a hero picked once is never picked again
 // by hand), while the server still loads them; else the characters screen. A fresh tab reopens the heroes this device played last
-// (critic 2026-12-21 P2-11); a sign-in and a sign-out start at the list.
+// too; a sign-in and a sign-out start at the list.
 //
 // THE CLOSED GAME: the first 403 hr_closed (an account not on the allowlist) replaces everything with the closed notice
 // (closed-notice.js: the account id to pass on, and Check again).
@@ -27,14 +27,14 @@
 // A DEAD SESSION (a refused refresh, or a sign-out in another tab) closes every character and lands on sign-in with one plain line;
 // nothing is retried in the background.
 //
-// A LOGIN THE AUTH SERVER COULD NOT RENEW (audit 2026-12-17 client #1: no network at boot drew the sign-in form over a good login):
+// A LOGIN THE AUTH SERVER COULD NOT RENEW (no network at boot drew the sign-in form over a good login):
 // auth.unreachable() keeps it, so the page shows Reconnecting, asks again (retry.js: backed off, at once when back online, or when
 // supabase-js renews it itself, onChange 'refreshed') and goes on to the game with no password. A refused login is over: the sign-in
 // form. One still renewing after RECONNECT_SHOW_MS shows the same screen while it waits.
 //
 // ANOTHER ACCOUNT SIGNED IN ON THIS DEVICE (another tab; auth.js 'switched'): the page plays ONE account, so it reloads as the one the
 // device now holds. Until then its server link sends nothing (auth.tokensFor: its own login's token only), so no call or answer
-// crosses between accounts (Andy 2026-11-06).
+// crosses between accounts.
 // ════════════════════════════════════════════════════════════════════════
 
 import { SUPABASE_CONFIG, createSupabaseClient, authLockFor, captchaFor } from '../net/supabase-bootstrap.js';
@@ -42,7 +42,7 @@ import { createBootTiming } from '../net/boot-timing.js';
 import { createAuth, AUTH_COPY, DISCORD } from '../net/auth.js';
 import { SESSION_CONFIG } from '../session/config.js';
 import { createServerLink } from '../session/server.js';
-import { renderAuthScreen, AUTH_BRAND } from './sign-in.js';
+import { renderAuthScreen, AUTH_BRAND, firstMode, rememberHere } from './sign-in.js';
 import { renderBannedNotice, renderClosedNotice } from './closed-notice.js';
 import { startObservability, track, trackOnce, useHeroReaders } from '../net/observability.js';
 import { GAME_MODULES } from './game-modules.js';
@@ -292,7 +292,7 @@ function startApp(win, site) {
     try { await gameHalf; } catch (e) { gameFailed(e); return; } finally { starting = false; }
     if (account) return;
     if (!auth.userId()) { showAuth('sign-in'); return; }   // signed out while it arrived
-    obs.identify(auth.userId());
+    obs.identify(auth.userId()); rememberHere(win);
     loadGlyphs(win);   // the icon atlas, for the game screen (glyphs-loader.js): fetched while the roster is read
     /* the town's sheets likewise (src/world/prewarm.js): a cold Play after a release no longer waits for 2.5 MB */
     /* ...for THIS session only: the pass asks before every slice and sheet whether its account is still the page's, so a
@@ -322,7 +322,7 @@ function startApp(win, site) {
       else if (s === 'ok' && gone) { gone = false; if (account) account.backOnline(); }
     });
     watchers = [{ destroy: offLine }, G.mountPicturesBack(doc), mountPressAck(doc, account.intents), G.mountSoundWatch(win, account), mountConnectionLine(doc, undefined, { words: (s) => lostWords(s, online(), site.last()), ask: (s) => (s === 'lost' && online() ? site.get(false) : null) }), mountOffWhy(doc), mountLauncherNames(doc), G.mountMarketWatch(win, account, alerts), G.mountSocialWatch(account, alerts),
-      G.mountOfferWatch(account, alerts), G.mountSplitWatch(account, alerts), G.mountTownCriers(win, account), G.mountNoticeWatch(win, account), G.mountIronWatch(win, account, alerts)];   // the town criers' tips in Global chat (display only, never sent)
+      G.mountOfferWatch(account, alerts), G.mountReleaseNews(account, alerts, createdAtOf(auth)), G.mountSplitWatch(account, alerts), G.mountBackRowWatch(account, alerts), G.mountTownCriers(win, account), G.mountNoticeWatch(win, account), G.mountIronWatch(win, account, alerts)];   // the town criers' tips in Global chat (display only, never sent)
     if (liveOverlayWanted(win.location.search)) watchers.push(mountLiveOverlay(win, account));
     account.social.chat.followAlerts(alerts);   // the alerts are also the chat's System lines
     /* arrived by a friend's link: one ask once signed in (GR-72), from the game half (friend-link.js is one of its modules: the Friends
@@ -419,8 +419,7 @@ function startApp(win, site) {
         if (a !== account) return false;
         roster = read;
         rosterSlots = read.filter((r) => r.exists).map((r) => r.slot);
-        /* THE FIRST MINUTE (first-entry.js): the hero just made opens in town at the Great Hearth, its rat task taken */
-        return play(slot, rosterSlots, true);
+        return play(slot, rosterSlots);
       },
       back: () => showCharacters(),
     };
@@ -429,7 +428,7 @@ function startApp(win, site) {
 
   /* Play one hero, then open `others` beside it (a press: every hero the roster holds; a reload: the ones the tab had
      open). False when it could not open. */
-  async function play(slot, others = rosterSlots, first = false) {
+  async function play(slot, others = rosterSlots) {
     const a = account;
     const r = await a.open(slot);
     if (!r.ok) {
@@ -441,9 +440,6 @@ function startApp(win, site) {
     }
     if (a !== account) return false;
     a.view(slot);
-    /* taken before the game shows, so the coach's first card is the hunt; a call with no answer stops waiting (first-entry.js FIRST_WAIT_MS) */
-    if (first) await G.firstTaskWithin(a, r.session, (f, ms) => win.setTimeout(f, ms));
-    if (a !== account) return false;
     const next = new Set(others);
     soon = next;
     await showGame();
@@ -451,6 +447,7 @@ function startApp(win, site) {
     /* the account's other characters play too (in town for everyone), unviewed */
     if (account === a) await a.openOthers(others);
     if (account === a) G.finishRecruits(a, alerts);   // seats a Recruit press still owes
+    if (account === a && pane) G.openFirstScreen(pane.shell, a, uiIron(doc));   // a new player's party, picked before anything else (first-entry.js)
     /* any it could not open (the server's limit, a failed load) now show in the strip as not open, with Play */
     if (soon === next) { soon = new Set(); if (strip) strip.patch(); }
     /* The game screen is reported only now, with every hero this page opens read: the player's choice about being recorded
@@ -477,7 +474,7 @@ function startApp(win, site) {
     const want = openAfter;
     openAfter = null;
     if (!main || !cs) return;
-    if (pane && pane.slot === cs.slot && !again) { if (want) pane.shell.open(want); return; }
+    if (pane && pane.slot === cs.slot && !again) { if (want) openIn(want); return; }
     const seq = ++paneSeq;
     /* A HERO NO SCREEN SHOWED got glances, not its whole character (1184-frame-slim.sql): its whole state is read before a window draws or
        gates on it (glance.js whenCurrent: at once when it holds nothing newer). A later switch supersedes this one. */
@@ -493,13 +490,14 @@ function startApp(win, site) {
     const nav = root.querySelector('nav.char-strip');
     if (nav && p.shell && p.shell.menu) p.shell.menu.attach(nav, G.stripTargetOf);
     if (strip) strip.patch();
-    if (want) pane.shell.open(want);
+    if (want) openIn(want);
   }
+  const openIn = (want) => (want.tab ? pane.shell.wm.openTab(want.win, want.tab) : pane.shell.open(want.win));
 
-  /** Show another open character, and open one of its windows there (an alert's next action). */
-  function goTo(slot, winId) {
+  /** Show another open character, and open one of its windows there (an alert's next action), on `tab` when given. */
+  function goTo(slot, winId, tab = null) {
     if (!account) return;
-    openAfter = winId || null;
+    openAfter = winId ? { win: winId, tab } : null;
     if (account.viewed === slot) { showPane(); return; }
     account.view(slot);
   }
@@ -521,7 +519,7 @@ function startApp(win, site) {
     if (a.character(slot)) { goTo(slot, winId); return; }
     const r = await a.open(slot);
     if (a !== account) return;
-    if (r.ok) { openAfter = winId; a.view(slot); }
+    if (r.ok) { openAfter = winId ? { win: winId, tab: null } : null; a.view(slot); }
     else if (strip) strip.refused(slot, r.reason === 'limit' ? 'full' : 'failed');
   }
 
@@ -576,7 +574,7 @@ function startApp(win, site) {
     else if (auth.unreachable()) showReconnecting(true);
     else {
       const d = badLink && door();
-      showAuth(d ? 'expired' : 'sign-in');
+      showAuth(d ? 'expired' : badLink ? 'sign-in' : firstMode(win));
       const m = badLink && !d && root.querySelector('.auth-message');
       if (m) m.textContent = AUTH_COPY.linkExpired;
     }

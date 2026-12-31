@@ -49,6 +49,7 @@
 
 import { BANDED_PIECES } from './banded-armor.js';
 import { JOURNEYMAN_PIECES } from './journeyman-pieces.js';
+import { MASTER_PIECES } from './master-pieces.js';
 import { RUNE_TIERS, RUNE_FAMILIES, runeId, runeName, isRune, runeTierOf, craftLevel } from './runes.js';
 import { ITEMS } from './items.js';
 import { DRINK_ITEMS } from './drinks.js';
@@ -268,15 +269,17 @@ export const SHOP_ARMORY = Object.freeze({
   hoursPm: 1500,
   /* an armor piece but a body, which costs what a weapon does: a set of six is 6.5 h of wage (the banded armor, playtest loop 8) */
   pieceHoursPm: 1000,
+  /* a Level 30 ring or pair of earrings (master-pieces.js): a purse saved for, 45,000 gp, where a Level 15 one is an hour's */
+  masterHoursPm: 3000,
   tier: 2,
   /* every kind's Level 10 rung, its shield and spellbook too (2026-12-25: they waited as Rare reveals, and all drop plainly now, base-drops.js FIRST_WEAPONS) */
   /* the banded step between Iron and Steel (banded-weapons.js): every family, and its armor (banded-armor.js), sold here alone */
-  /* the Level 15 step (journeyman-pieces.js): the slots no monster fills, a perk a piece */
-  items: Object.freeze(['iron_sword', 'iron_warhammer', 'longbow', 'oak_staff', 'oak_crossbow', 'iron_javelin', 'iron_scythe', 'oak_grimoire',
-    'iron_hatchets', 'oak_wand', 'ironbound_shield', 'oak_spellbook', ...JOURNEYMAN_PIECES,
+  /* the Level 15 step (journeyman-pieces.js): the slots no monster fills, a perk a piece; and its Level 30 step (master-pieces.js) */
+  items: Object.freeze(['iron_sword', 'iron_warhammer', 'longbow', 'oak_staff', 'oak_crossbow', 'iron_javelin', 'iron_scythe', 'oak_grimoire', 'iron_spirit_blades',
+    'iron_hatchets', 'oak_wand', 'ironbound_shield', 'oak_spellbook', ...JOURNEYMAN_PIECES, ...MASTER_PIECES,
     ...BANDED_PIECES]),
 });
-export const armoryHoursPm = (item) => (['weapon', 'body'].includes(ITEMS[item].slot) ? SHOP_ARMORY.hoursPm : SHOP_ARMORY.pieceHoursPm);
+export const armoryHoursPm = (item) => (MASTER_PIECES.includes(item) ? SHOP_ARMORY.masterHoursPm : ['weapon', 'body'].includes(ITEMS[item].slot) ? SHOP_ARMORY.hoursPm : SHOP_ARMORY.pieceHoursPm);
 export const armoryPrice = (item) => wageListPrice(armoryHoursPm(item), Number(ITEMS[item].iL) || 1);
 /* A good the store sells whole (a tool, a piece, a jewel, a seed): the store's ask for its book, never typed. */
 const good = (item, kind) => sell(item, kind, null, storeAsk(Number(ITEMS[item].v) || 0));

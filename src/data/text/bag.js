@@ -178,7 +178,7 @@ export const BAG_TEXT = Object.freeze({
   not_worn_heroes: 'Items not equipped on {count} heroes. The hunt ended first.',
   hunt_weapon_only: 'Only another {type} can be equipped during a hunt.',
   hunt_weapon_town: 'Unarmed heroes can equip a weapon only in town.',
-  hunt_type_axe: 'pair of axes',
+  hunt_type_axe: 'pair of hatchets',
   /* the Club way's weapons are hammer-typed (items.js practice_club, stone_maul): a club hero reads its own word (blind newcomer audit v0.3.10) */
   hunt_type_hammer: 'club or hammer',
   hunt_type_bow: 'bow',
@@ -213,14 +213,6 @@ export const BAG_TEXT = Object.freeze({
   piece_sold: 'Sold for {gold}',
   piece_store_none: 'The shop does not buy this item',
   piece_sales_spent: 'Daily shop limit reached',
-  /* BREAK DOWN (1408-break-down.sql; core/break-down.js): a free Rare destroyed for parts of its Trait's home ground. The second press names them, and what the piece
-     is worth another way: whom it suits, else the store's price (a blind player traded a 6,465 gp Rare for 12 gp of parts, 2026-12-20) */
-  break_down: 'Break Down',
-  break_ask: 'The shop pays {gold}. Break it down for {parts} instead?',
-  break_ask_suit: 'This suits {name}. Break it down for {parts}?',
-  break_part: '{count} {name}',
-  breaking: 'Breaking down…',
-  broke: 'Received {parts}',
   /* GIVE A RARE TO A FRIEND WHO WAS IN THE HUNT (inventory/piece-give.js, 1267-piece-give.sql): the press, its ask, its answer, its off words */
   piece_give_to: 'Give to {name}',
   piece_give_ask: 'Give to {name}?',
@@ -249,10 +241,10 @@ export const BAG_TEXT = Object.freeze({
   imbue_needs_piece: 'Equip an item in this slot first',
   /* Carry over (inventory/carry.js; 1144-carry-over.sql): every Trait of a free piece onto a plain base, the old base destroyed */
   reroll: 'Reroll Trait',
-  carry: 'Carry Over',
-  carrying: 'Carrying over…',
+  carry: 'Move Trait',
+  carrying: 'Moving Trait…',
   carried: 'Carried over onto {name}',
-  /* a Signature weapon's upgrade (inventory/upgrade.js; 2833-signature-upgrade.sql) */
+  /* a Signature's upgrade (inventory/upgrade.js; 2833-signature-upgrade.sql) */
   sig_upgrade: 'Upgrade Signature',
   sig_upgrading: 'Upgrading…',
   /* THE NEW INVENTORY (?ui=iron, inventory/iron.js): its section heads, the worn set's sums (inventory/iron-sums.js) and its foot */
@@ -297,7 +289,6 @@ export const BAG_TEXT = Object.freeze({
   iv_sell_selected: 'Sell Selected',
   iv_market: 'List on Market',
   iv_role_now: 'Combat Role changed to {role}.{loaded}',
-  iv_break: 'Break Down',
   iv_advanced: 'Advanced View',
   iv_effects: 'Active Effects',
   iv_worn_set: 'Equipment',

@@ -15,23 +15,23 @@
 import '../../../data/text/late/annex.js';
 import '../../../data/text/late/configure.js';
 import '../../../data/text/late/ironhud.js';
-import { pairedWith } from '../../../data/abilities.js';
+import { isUltimate, rivalsOf } from '../../../data/abilities.js';
 import { biggestBlowOn } from '../../../core/hunt/pull-cycle.js';
 import { runeSupplyOf } from '../../../core/hunt/conditions.js';
 import { huntOf, partyOf } from '../../../session/hunt-sections.js';
-import { carriedOf, equipmentOf, skillsOf } from '../../../session/item-sections.js';
+import { treesOf } from '../../../session/played-slot.js';
+import { bankOf, equipmentOf, skillsOf, usableOf } from '../../../session/item-sections.js';
 import { vitalsOf } from '../../../session/party-sections.js';
 import { IK } from '../../../render/iron-kit.js';
 import { whole } from '../../../render/format.js';
-import { attr, cls, markup, prop, text } from '../../../render/paint.js';
 import { phoneLook } from '../../../render/phone-look.js';
+import { attr, cls, markup, prop, text } from '../../../render/paint.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { actionName, healRisk, sharedCooldownWith, tabOf } from '../../action-facts.js';
 import { statusCard } from '../../status-words.js';
-import { spendable } from '../../widgets/vitals-hub.js';
 import { rowIn, tableOf } from '../../action-table.js';
-import { draftOf, editBar, editSet, hosted, keepInHost, moveSlot, openOther, rivalSlot } from '../../bar-draft.js';
+import { draftOf, editBar, editSet, hosted, keepInHost, moveSlot, openOther, rivalSlots } from '../../bar-draft.js';
 import { abilitySlots, roomAtEnd } from '../../bar-groups.js';
 import { carryFor } from '../../carry-in.js';
 import { startSupply, withSupply } from '../../rune-supply.js';
@@ -46,7 +46,7 @@ import { holdCopy } from './copy.js';
 import { factsHtml, runeTip, runesHtml } from './facts.js';
 import { keyOf, patchList, seePick, shownRows, tabsHtml } from './list.js';
 import { freeFor, groupsHtml, priorityHtml, readStrip } from './strip.js';
-import { condTip, metricOf, whenHtml, within } from './when.js';
+import { condTip, metricOf, momentOf, noteName, whenHtml, within } from './when.js';
 
 /* the niche, art px (iron-action.css .cfa-wall draws it at x2) */
 const WALL = Object.freeze({ w: 166, h: 36 });
@@ -63,21 +63,23 @@ const press = (x, key, primary) => IK.btn(t(key), { act: 'cfg', primary, attrs: 
 /* everything the window draws, read once a patch */
 function read(ctx, v, s, lastTab) {
   const cs = ctx.character, d = s.draft, set = editSet(cs), tab = lastTab(), skills = skillsOf(cs), worn = /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo;
-  /* what this hero can use now: in a hunt its bag; in town the Storage a start draws too, or food kept there reads 0 and stands behind Show All */
-  const facts = { bag: spendable(cs, carriedOf(cs), set), store: set.store, skills, set, worn };
+  /* what this hero can use, Storage counted, or food kept there reads 0 and stands behind Show All */
+  const facts = { bag: usableOf(cs), bank: bankOf(cs), store: set.store, skills, trees: treesOf(cs), set, worn };
   const rowsOf = (kind) => tableOf(kind, { ...facts, discipline: set.discipline, role: set.role, picked: d.action }), table = rowsOf(tab), listed = rowIn(table, d.action), hover = v.hover ? rowIn(table, v.hover) : null;
   /* the pick stands in the facts whichever list is on show */
   const picked = listed || !d.action.id ? listed : rowIn(rowsOf(tabOf(d.action)), d.action);
-  const strip = readStrip(cs, s, set.role, tab, v.grp), p = partyOf(cs), h = huntOf(cs), vitals = vitalsOf(cs);
+  const strip = readStrip(cs, s, set.role, tab, v.grp || s.grp), p = partyOf(cs), h = huntOf(cs), vitals = vitalsOf(cs);
   const wires = strip.wires.slice();
   wires[s.open] = d.action.id ? d : null;
   const blow = h && h.huntId ? biggestBlowOn(h.huntId) : null, risk = healRisk(d, blow, vitals.hpMax), party = p ? p.members.length : 1, shown = shownRows(table, listed, v.all);
   return { cs, set, tab, facts, table, picked, hover, strip, wires, vitals, shown, risk: risk && Number.isFinite(risk.at) ? { ...risk, max: vitals.hpMax } : null, alone: party < 2,
-    note: setupState(d, party, set.role), shares: sharedCooldownWith(wires, s.open), open: shown.rows.filter((r) => !r.locked && !r.none).length, carry: d.action.id ? (carryFor(cs, d.action) || [])[0] || null : null,
-    /* the ability this one competes with, and whether a Save takes it off another slot of the bar */
-    rivalOf: (id) => { const o = pairedWith(id); return { rival: o ? abilityName(o) : '', replaces: !!o && (rivalSlot(wires, s.open, { type: 'ability', id }) >= 0 || !!s.out && s.out.slot.action.id === o) }; },
-    /* what a Save takes off the bar for the pick: the action its slot held, and the other of a pair out of its own slot */
-    gone: [s.was && d.action.id && keyOf(s.was.action) !== keyOf(d.action) ? s.was.action : null, s.out ? s.out.slot.action : null].filter(Boolean).map((a) => actionName(a)),
+    note: setupState(d, party, set.role, wires), shares: sharedCooldownWith(wires, s.open), open: shown.rows.filter((r) => !r.locked && !r.none).length, carry: d.action.id ? (carryFor(cs, d.action) || [])[0] || null : null,
+    /* the abilities this one competes with, and whether a Save takes one off another slot of the bar. An Ultimate names what it blocks: that a hero has one of
+       them is a row of its own (facts.js) */
+    rivalOf: (id) => { const all = rivalsOf(id), on = rivalSlots(wires, s.open, { type: 'ability', id }).map((k) => wires[k].action.id), out = on.concat(s.out.map((o) => o.slot.action.id).filter((x) => all.includes(x) && !on.includes(x)));
+      return { rival: (out.length ? out : all.filter((x) => !isUltimate(id) || !isUltimate(x))).map(abilityName).join(', '), replaces: out.length > 0 }; },
+    /* what a Save takes off the bar for the pick: the action its slot held, and each rival out of its own */
+    gone: [s.was && d.action.id && keyOf(s.was.action) !== keyOf(d.action) ? s.was.action : null, ...s.out.map((o) => o.slot.action)].filter(Boolean).map((a) => actionName(a)),
     /* the pick casts on its own runes, another row on what a pick starts with */
     actionOf: (r) => (picked && r === picked ? d.action : startSupply(r.action, set.store)),
     /* the share of Health (or Mana) the slot's own first test uses it at */
@@ -108,6 +110,8 @@ export function patchAction(host, ctx, v, lastTab) {
   if (!on) { if (!host.firstElementChild) text(host, t('controls.loading')); return; }
   if (!host.querySelector('.cfa')) {
     host.innerHTML = FRAME;
+    /* a phone's details hold when it is used and its order too: one sheet says all of the pick (src/styles/phone-lists.css) */
+    if (phoneLook(ctx.doc)) host.querySelector('.cfa-side').append(host.querySelector('.cfa-when'), host.querySelector('.cfa-prio'));
     attr(host.querySelector('.cfa-groups'), 'aria-label', t('configure.slots'));
     attr(host.querySelector('.cfa-list'), 'aria-label', t('configure.list'));
     host.querySelector('.cfa-foot').insertAdjacentHTML('beforeend', press('clear', 'ironhud.clear') + press('cancel', 'ironhud.discard') + press('save', 'ironhud.save', true));
@@ -131,7 +135,7 @@ export function patchAction(host, ctx, v, lastTab) {
      height the shell fitted it to (window-fit.js), or it stood at one row over an empty half */
   const at = q.tab + '|' + s.open, room = at + '|' + d.conditions.length, now = room + '|' + keyOf(d.action);
   if (list.getAttribute('data-room') !== room) { attr(list, 'data-room', room); list.style.maxHeight = ''; redrawn(list); }
-  if (v.seen !== now) { if (phoneLook(ctx.doc)) host.querySelector('.cfa-mid').scrollTop = 0; else seePick(list, !v.seen || !v.seen.startsWith(at + '|')); v.seen = now; }   // upright on a phone the pick stands over the list (phone.css)
+  if (v.seen !== now) { seePick(list, !v.seen || !v.seen.startsWith(at + '|')); v.seen = now; }
   patchSide(host, ctx, q, s);
   const say = host.querySelector('.cfa-say'), foot = (x) => host.querySelector('.cfa-foot [data-x="' + x + '"]');
   text(say, s.msg || (changed ? t('ironhud.unsaved') : ''));
@@ -179,7 +183,7 @@ function tipOf(ctx, v, s, lastTab, key, el) {
   const dot = key.indexOf('.'), kind = dot < 0 ? key : key.slice(0, dot), id = key.slice(dot + 1), d = s.draft, cs = ctx.character, set = editSet(cs);
   if (kind === 'slot') {
     if (Number(id) === s.open) return null;   // the open slot's facts stand beside the list
-    return [() => slotTip(ctx, readBar(cs, { slots: readStrip(cs, s, set.role, lastTab(), v.grp).wires }, set), Number(id)), false];
+    return [() => slotTip(ctx, readBar(cs, { slots: readStrip(cs, s, set.role, lastTab(), v.grp || s.grp).wires }, set), Number(id)), false];
   }
   if (kind === 'free') return [label(t('ironhud.slot_open')), true];
   if (kind === 'earlier' || kind === 'later') return [label(kind === 'earlier' ? t('ironhud.earlier') : t('ironhud.later')), true];
@@ -190,7 +194,7 @@ function tipOf(ctx, v, s, lastTab, key, el) {
   if (kind === 'leave') return [() => IK.tip({ name: t('configure.leave') }, '<p>' + esc(t(runeSupplyOf(d.action).own.length ? 'configure.leave_tip' : 'configure.leave_off')) + '</p>'), false];
   const q = read(ctx, v, s, lastTab);
   if (kind === 'risk') return q.risk ? [() => IK.tip({ name: t('configure.risk') }, '<p>' + esc(t('configure.risk_tip')) + '</p>'), false] : null;
-  if (kind === 'note') return q.note.k ? [() => IK.tip({ name: q.note.k === 'waits' ? t('configure.waits', { n: q.note.need }) : t('configure.never') }, '<p>' + esc(q.note.text) + '</p>'), false] : null;
+  if (kind === 'note') return q.note.k ? [() => IK.tip({ name: noteName(q.note) }, '<p>' + esc(q.note.text || t('configure.kept_tip')) + '</p>'), false] : null;
   return kind === 'rune' || kind === 'store' ? [() => runeTip(d.action, q.facts, id, kind === 'store'), false] : null;
 }
 
@@ -231,7 +235,7 @@ export function actAction(host, ctx, v, lastTab, action, ev, hit, repaint) {
     const tip = key ? tipOf(ctx, v, s, lastTab, key, on) : null;
     if (tip) showHtml(ctx.doc, on, 'cfa|' + key + '|' + s.open + '|' + JSON.stringify(s.draft), tip[0], tip[1]);
     const row = ev.target.closest('[data-x="pick"]'), k = row ? { type: row.getAttribute('data-type'), id: row.getAttribute('data-id') } : null;
-    if (k && !phoneLook(ctx.doc) && keyOf(v.hover) !== keyOf(k)) { v.hover = k; repaint(); }
+    if (k && keyOf(v.hover) !== keyOf(k)) { v.hover = k; repaint(); }
     return false;
   }
   if (ev.type === 'mouseout' || ev.type === 'focusout') {
@@ -277,7 +281,7 @@ export function actAction(host, ctx, v, lastTab, action, ev, hit, repaint) {
   if (x === 'cancel' && bar && bar.drop) bar.drop();
   /* emptied in the copy, under the list it stood in, and still the slot that is open */
   if (x === 'clear' && bar && bar.send) {
-    const p = readStrip(cs, s, (editSet(cs) || {}).role, lastTab(), v.grp), own = p.groups.find((g) => g.at.includes(s.open));
+    const p = readStrip(cs, s, (editSet(cs) || {}).role, lastTab(), v.grp || s.grp), own = p.groups.find((g) => g.at.includes(s.open));
     if (own) v.grp = own.id;
     v.hover = null;
     v.focus = x;
@@ -288,6 +292,11 @@ export function actAction(host, ctx, v, lastTab, action, ev, hit, repaint) {
     return true;
   }
   if (x === 'move') { moveSlot(cs, s.open, Number(hit.getAttribute('data-to')) - s.open, repaint); return true; }
+  if (x === 'way') {
+    const two = momentOf(d.action, d.conditions), to = hit.getAttribute('data-way') === 'ready' ? [] : two && !d.conditions.length ? two.conds : d.conditions;
+    if (two) { d.conditions = to; keepInHost(cs); v.focus = hit.getAttribute('data-focus'); repaint(); }
+    return true;
+  }
   if (x === 'every') { v.all = !v.all; v.seen = null; repaint(); return true; }
   if (x !== 'rune' && x !== 'store' && x !== 'leave') return undefined;
   if (hit.getAttribute('aria-disabled') !== 'true') {

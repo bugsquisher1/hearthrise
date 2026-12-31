@@ -15,6 +15,11 @@
 //   CG-3  it stays away: on a hunt, under Level 10 (the first party ground), with nothing to pick, beside another window
 //   CG-4  picked on another device a moment before: the server's refusal is said, the popup offers nothing more
 //   CG-5  at 1440x900, 1366x641, 1280x720 and a phone's 922x423, under both interfaces and in the game's own fonts: the note, every skin and both presses are in view
+//   CG-6  an account that owns all three (the first players', 3220-gift-looks-all.sql): told so once under its own mark, though it saw the old popup;
+//         no pick, no question, nothing sent but one hr_outfit_set a press; a different skin on each of two heroes, each shown by what it wears;
+//         all three on the Outfit tab's list, with no door; every word and press in view on a laptop and a phone
+//   CG-7  it stands still at every height, scrollbars drawn as a player's browser draws them: over a second the picture and the window keep one size, and
+//         a press on a skin picks it (a player, 2026-12-27: it moved up and down and no skin could be clicked)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (each page picks its interface by itself)
 // ci-step: in-page-73 | The Christmas gift - opens once in town, one pick asked about first, never on a hunt
@@ -161,6 +166,75 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('CG-6')) {
+      const mine = (e) => { town(31, [])(e); e.outfit = Object.assign({}, e.outfit, { worn: null, owned: ['knight', 'witch', ...GIFTS] }); };
+      const { ctx, page, s } = await open({ mutateEnv: mine, names, each: (e, slot) => { each(e, slot); if (slot === 1) e.outfit = Object.assign({}, e.outfit, { worn: GIFTS[2] }); }, before: iron });
+      s.coach.read.push('gift_christmas_2026');
+      if (!(await opens(page))) need('CG-6', false, 'the popup did not open for an account that saw the old one');
+      else {
+        const said = await words(page, W);
+        need('CG-6', /All three Christmas skins are yours for good/.test(said) && !/Pick a skin|One per account|Decide Later/.test(said), 'its words: ' + said);
+        need('CG-6', s.coach.read.includes('gift_christmas_2026_all'), 'the account is not marked as told');
+        await wait(page, (q) => document.querySelectorAll(q + ' .gf-heroes button').length === 4, W);
+        await page.waitForTimeout(1200);
+        await shot(page, 'all');
+        await look(page, GIFTS[0]);
+        await page.evaluate((q) => { const b = document.querySelector(q); b.click(); b.click(); }, W + ' [data-hs-act="gf-go"]');
+        await page.waitForTimeout(700);
+        const put = sent(s, 'hr_outfit_set');
+        need('CG-6', put.length === 1 && put[0].body.p_slot === 0 && put[0].body.p_outfit === GIFTS[0] && !sent(s, 'hr_gift_look_pick').length, 'Equip sent ' + JSON.stringify(put.map((c) => c.body)));
+        await page.click(W + ' [data-hs-act="gf-hero"][data-slot="1"]');
+        await page.waitForTimeout(500);
+        need('CG-6', (await page.$eval(W + ' .gf-skin[aria-pressed="true"]', (b) => b.getAttribute('data-look')).catch(() => null)) === GIFTS[2] && /Equipped/.test(await words(page, W + ' [data-hs-act="gf-go"]')), 'the second hero is not shown by the skin it wears');
+        await look(page, GIFTS[1]);
+        await press(page, 'gf-go');
+        await page.waitForTimeout(700);
+        const two = sent(s, 'hr_outfit_set').slice(1).map((c) => c.body.p_slot + ' ' + c.body.p_outfit).join();
+        need('CG-6', two === '1 ' + GIFTS[1], 'the second hero\'s own skin sent ' + two);
+        await shot(page, 'all-second');
+        await press(page, 'gf-back');
+        await wait(page, (q) => !document.querySelector(q), W);
+        need('CG-6', !(await door(page)), 'the Outfit tab offers a pick');
+        const listed = await page.$$eval('[data-hs-win="character"] [data-hs-act="of-pick"]', (bs) => bs.map((b) => b.getAttribute('data-outfit')));
+        need('CG-6', GIFTS.every((id) => listed.includes(id)), 'the outfits listed: ' + listed);
+        await page.fill('[data-hs-win="character"] [data-hs-act="of-search"]', '').catch(() => {});
+        await page.$eval('[data-hs-win="character"] [data-outfit="' + GIFTS[2] + '"]', (b) => b.scrollIntoView({ block: 'center' })).catch(() => {});
+        await page.waitForTimeout(900);
+        await shot(page, 'all-tab');
+        await page.reload();
+        await wait(page, () => !!document.querySelector('.hs-launchers'), null, 15000);
+        need('CG-6', !(await opens(page, 4000)), 'it opened a second time');
+      }
+      await ctx.close();
+      for (const [w, h, skin] of [[1366, 641, 'iron'], [922, 423, 'today']]) {
+        const o = await open({ mutateEnv: mine, names, each, viewport: { width: w, height: h }, shippedFonts: true, before: skin === 'iron' ? iron : undefined }), at = w + 'x' + h;
+        if (await opens(o.page)) {
+          await o.page.waitForTimeout(900);
+          await shot(o.page, 'all-' + at);
+          const out = await o.page.$$eval(W + ' :is(.gf-note, .gf-skin > b, .gf-foot button, .gf-say)', (es) => es.filter((e) => { const r = e.getBoundingClientRect(); return !r.width || r.x < 0 || r.y < 0 || r.right > innerWidth || r.bottom > innerHeight; }).map((e) => e.innerText.slice(0, 40)));
+          need('CG-6', !out.length, at + ': out of view: ' + out.join(' | '));
+        } else need('CG-6', false, at + ': the popup did not open');
+        await o.ctx.close();
+      }
+    }
+    if (runs('CG-7')) {
+      const { ctx, page } = await open({ mutateEnv: town(), names, each, viewport: { width: 1280, height: 593 }, shippedFonts: true, bars: true, before: iron });
+      if (!(await opens(page))) need('CG-7', false, 'the popup did not open');
+      else for (const [w, h] of [[1280, 593], [1100, 560], [1366, 620], [1366, 638], [1366, 641], [1440, 900]]) {
+        await page.setViewportSize({ width: w, height: h });
+        await page.waitForTimeout(500);
+        const sizes = await page.evaluate((q) => new Promise((done) => {
+          const seen = new Set(), from = performance.now(), win = document.querySelector(q);
+          const look = () => { seen.add(win.querySelector('canvas').offsetHeight + ' in ' + win.offsetWidth + 'x' + win.offsetHeight + ' at ' + win.offsetTop); if (performance.now() - from < 1000) requestAnimationFrame(look); else done([...seen]); };
+          look();
+        }), W);
+        need('CG-7', sizes.length === 1, w + 'x' + h + ': it moves: ' + sizes.join(' | '));
+        const id = GIFTS[h % GIFTS.length];
+        await page.click(W + ' [data-look="' + id + '"]', { timeout: 2000 }).catch(() => {});
+        need('CG-7', await page.$eval(W + ' [data-look="' + id + '"]', (b) => b.getAttribute('aria-pressed') === 'true'), w + 'x' + h + ': a press on a skin does not pick it');
+      }
+      await ctx.close();
+    }
     if (runs('CG-5')) {
       for (const [w, h, skin] of [[1440, 900, 'iron'], [1366, 641, 'iron'], [1280, 720, 'today'], [922, 423, 'today']]) {
         const { ctx, page } = await open({ mutateEnv: town(), names, each, viewport: { width: w, height: h }, shippedFonts: true, before: skin === 'iron' ? iron : undefined });
@@ -186,7 +260,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
-  ['CG-1 the popup opens on every sign-in', 'src/shell/gift-due.js', '(!coach.read.has(GIFT_SEEN) || GIFT_LEFT.has(ctx.account)) && ', ''],
+  ['CG-1 the popup opens on every sign-in', 'src/shell/gift-due.js', '(!coach.read.has(giftMark(ctx)) || GIFT_LEFT.has(ctx.account)) && ', ''],
   ['CG-1 closed, the gift is lost', 'src/shell/windows/character/outfit.js', "prop(door, 'hidden', !n);", "prop(door, 'hidden', true);"],
   ['CG-1 a hero switch loses the popup', 'src/shell/windows/gift.js', 'GIFT_LEFT.add(ctx.account);', ''],
   ['CG-1 Decide Later does not end it after a switch', 'src/shell/windows/gift.js', 'GIFT_LEFT.delete(ctx.account);', ''],
@@ -198,6 +272,11 @@ const MUTANTS = [
   ['CG-3 a hero read later is not heard', 'src/shell/gift-due.js', "if (why === 'opened') fn();", ''],
   ['CG-3 it opens over a window', 'src/shell/gift-due.js', "!ctx.wm.openIds().some((id) => id !== 'chat') && ", ''],
   ['CG-4 a refused pick reads as kept', 'src/shell/windows/gift.js', "() => pickGiftLook(ctx.account, cs, look),", "() => pickGiftLook(ctx.account, cs, look).then(() => ({ ok: true })),"],
+  ['CG-6 the account that saw the old popup is never told', 'src/shell/gift-due.js', '(giftsAll(ctx).length ? GIFT_ALL_SEEN : GIFT_SEEN)', 'GIFT_SEEN'],
+  ['CG-6 an early account reads that it picks one', 'src/shell/windows/gift.js', "t(all.length ? 'gift.note_all' : 'gift.note')", "t('gift.note')"],
+  ['CG-6 the skin goes on the hero in view, not the one shown', 'src/shell/windows/gift.js', '() => cs.saveOutfit(look)', '() => ctx.character.saveOutfit(look)'],
+  ['CG-6 a hero is shown by the last skin pressed', 'src/shell/windows/gift.js', 'if (giftsAll(ctx).length) sc.look = null;', ''],
+  ['CG-7 the picture is sized by the box its own scrollbar narrows', 'src/shell/windows/gift-scene.js', 'const scale = sceneScale(doc.defaultView)', 'const scale = wide < 600 ? 2 : 3'],
   ['CG-5 the picture pushes the presses out of view', 'src/shell/windows/gift-scene.js', 'const H = 84,', 'const H = 260,'],
 ];
 

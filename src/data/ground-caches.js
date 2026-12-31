@@ -5,7 +5,7 @@
 // WHAT. Every open ground drops its own named cache about every `everyHours` hunted hours a hero (personal loot: each hero rolls its own), as
 // one of the ground's OWN drop rows (src/data/hunt-grounds.js folds CACHE_DROPS last, so no earlier draw on the seeded stream moves). Opening
 // one in town burns `feeHoursPm` of the ground's wage and shows `offers` things of different kinds; the hero keeps one:
-//   gear   a Fine plain piece the ground drops, of the kind the opener wears (src/data/gear-cuts.js)
+//   gear   a plain piece the ground drops, of the kind the opener wears
 //   parts  `parts` of one of the ground's own parts (src/data/carry-parts.js)
 //   bench  a Temper kit, an imbuement or Remains for the hearth flame (src/core/ground-caches.js benchOf)
 //   coin   `coinHoursPm` of the ground's wage
@@ -37,6 +37,7 @@ export const CACHE = Object.freeze({
   saleHoursPm: 40,      // what the shop pays for a sealed one: under the coin offer's 50 over the fee, so opening pays best (was 70 with coin at 333)
   offers: 3,
   parts: 6,
+  kitsFrom: 40,         // the ground Level a bench offer first holds Temper kits at
   kits: 3,              // Temper kits in a bench offer (TEMPER_STEPS.kitHoursPm: about a third of an hour's worth)
   remains: 100,         // Remains in a bench offer, about an hour and a half of a ground's
   traitOneIn: 15,       // one cache in so many offers a Trait piece (band 6 to 15)

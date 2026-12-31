@@ -62,6 +62,7 @@ import { homeOf, chestsOf } from '../session/home-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { partyMembershipOf, assignmentOf } from '../session/party-sections.js';
 import { towerWaits } from '../session/tower-sections.js';
+import { rewardsReady } from '../session/quest-sections.js';
 import { rested } from './away-party.js';
 import { recruitsOf } from '../session/recruit-sections.js';
 import { nextGroundFrom, adviceOf, huntRows } from './hunt-list.js';
@@ -123,11 +124,11 @@ function crewOf(cs) {
 
 /**
  * The Back in town steps from the server's sections, and which press is the gold one.
- * @param {{ plan: object|null, bag: {id:string,qty:number}[]|null, rules: {locked:Set<string>, loot:object}|null, bids: Bids|null,
+ * @param {{ name?: string, plan: object|null, bag: {id:string,qty:number}[]|null, rules: {locked:Set<string>, loot:object}|null, bids: Bids|null,
  *           store?: {limit:number, left:number, goods:Set<string>}|null, spent?: number,
  *           blessings: {tiers:{tier:number,price:number,held:boolean,permille?:number}[], freeUntil:number|null}|null, purse: number|null, did: Map<string,string>,
  *           buy?: {kind?:string, title:string, what?:string|null, words:string, icon:string|null, glyph?:string|null, place:object}|null, free?: boolean,
- *           ground?: {row:{hunt:string,name:string,band:number[]}, levels:number[], past?:boolean}|null, outgrown?: boolean, needs?: Set<string>|null, sold?: string[], tower?: boolean, work?: boolean,
+ *           ground?: {row:{hunt:string,name:string,band:number[]}, levels:number[], past?:boolean}|null, outgrown?: boolean, needs?: Set<string>|null, sold?: string[], quests?: string[], questName?: (id: string) => string, tower?: boolean, work?: boolean,
  *           party?: {name:string, ground:string, count:number, level?:number, first?:boolean}|null, crew?: number, led?: boolean, blessQuiet?: boolean,
  *           near?: {used:number,cap:number,near:boolean}|null, bank?: {id:string}[]|null, depot?: {used:number, cap:number, reserved?:number}|null, grow?: {next:{offer:string,gold:number,adds:number}|null}|null,
  *           spare?: {lines:{item:string,qty:number}[]}|null, side?: {id:string, words:string}[]|null }} o
@@ -235,7 +236,7 @@ export function townSteps(o) {
   add({ id: 'bless', count: offer ? missing.length : 0, title: b && b.tiers.length === 1 ? t('summary.bless_none') : t('summary.bless_n', { names: listWords(missing.map((x) => ROMAN[x.tier] || String(x.tier))) }),
     /* the price is the row's fact; what a Blessing does is its hover (critic iron-play P1-4: three sentences under one row) */
     words: !offer ? '' : price, tip: offer ? does : '',
-    verb: t('summary.bless'), icon: null, tiers: missing.map((x) => x.tier), cost });
+    verb: t('summary.bless'), icon: null, tiers: missing.map((x) => x.tier), cost, name: (o && o.name) || '' });
   /* RECRUIT YOUR PARTY (designer D-1, the Path's first_level_5; Tyler RD-Q6 a): a ground outgrown while the server offers the recruit press.
      The press opens All characters, where ONE press makes the recruits (windows/recruits-pane.js); the next ground stays, "Go on alone" */
   const crew = o && Number.isInteger(o.crew) ? o.crew : 1;
@@ -260,6 +261,8 @@ export function townSteps(o) {
       verb: t(party ? 'summary.alone_go' : 'controls.show'), icon: null, glyph: 'uiMap', town: !!party,
       words: t('summary.ground_up_words', { ground: g.row.name, band: t('hunts.levels_range', { lo: g.row.band[0], hi: g.row.band[1] }) }), place: { kind: 'hunt', hunt: g.row.hunt } });
   }
+  /* quests: finished ones wait for town, and a phone's report covers their Claim (reviewed 2026-12-29: four rewards lay unclaimed through two returns) */
+  if (o && o.quests && o.quests.length) out.push({ id: 'quests', count: o.quests.length, done: false, title: t('summary.quests_n', { count: o.quests.length }), words: o.questName ? listWords(o.quests.map(o.questName), 4) : '', verb: t('controls.show'), icon: null, glyph: 'navBounty', place: { kind: 'quests' } });
   /* tower: the first climb, the press once the chores are done */
   if (o && o.tower && !o.led) out.push({ id: 'tower', count: 1, done: false, title: t('summary.tower_title'), words: t('summary.tower_words'), verb: t('summary.tower_go'), icon: null, glyph: 'uiFlame', place: { kind: 'tower' } });
   /* buy: one line, last, never the gold press (its press only opens the window where it is bought) */
@@ -293,15 +296,15 @@ export function buyOf(cs, plan, heroes) {
     icon: all.buys[0].id, place: { kind: 'shop', item: all.buys[0].id } };
 }
 
-/** This character's steps, from what the server sent. `did`: the steps pressed on this card, `sold`: the junk its sale took with no plan (the window's scratch), `spent`: townSteps', `heroes`: the account's open heroes (Sell spare gear keeps what any of them would wear). */
-export function townStepsOf(cs, did, sold, card, spent, heroes) {
+/** This character's steps, from what the server sent. `did`: the steps pressed on this card, `sold`: the junk its sale took with no plan (the window's scratch), `spent`: townSteps', `questName`: a quest's title, from a caller that holds the quests' words. `heroes`: the account's open heroes (Sell spare gear keeps what any of them would wear). */
+export function townStepsOf(cs, did, sold, card, spent, heroes, questName) {
   const shop = shopOf(cs), plan = upgradeOf(cs), bag = bagOf(cs), rules = rulesOf(cs);
   /* the steps follow the hunt the server holds ended (the summary shows them on that hunt's card only) */
   const h = huntOf(cs);
   const free = !!h && h.ended && sessionModeOfHunt(h.huntId).deathLossPm === 0;
   const blessQuiet = card != null && !blessDay(BLESS_DAY, cs, card, serverNowOf(cs) ?? Date.now());
-  return townSteps({ plan, bag, near: bagRoomOf(cs), bank: bankOf(cs), depot: depotOf(cs), grow: bagExpandOf(cs), rules, bids: shop ? shop.bids : null, store: shop ? shop.store : null, spent, spare: rules ? spareOf(cs, bag || [], rules, shop, heroes) : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: buyOf(cs, plan, heroes), free, ground: groundOf(cs, h), blessQuiet,
-    outgrown: !!h && h.ended && h.endReason === 'outgrown', tower: towerWaits(cs) && rested(cs),
+  return townSteps({ name: nameOf(cs), plan, bag, near: bagRoomOf(cs), bank: bankOf(cs), depot: depotOf(cs), grow: bagExpandOf(cs), rules, bids: shop ? shop.bids : null, store: shop ? shop.store : null, spent, spare: rules ? spareOf(cs, bag || [], rules, shop, heroes) : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: buyOf(cs, plan, heroes), free, ground: groundOf(cs, h), blessQuiet,
+    outgrown: !!h && h.ended && h.endReason === 'outgrown', tower: towerWaits(cs) && rested(cs), quests: rewardsReady(cs), questName,
     work: !!h && h.ended && h.endReason === 'stamina' && !rested(cs) && assignmentOf(cs).kind === 'idle', needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h), crew: crewOf(cs), led: !!(partyMembershipOf(cs) && !partyMembershipOf(cs).isLeader) });
 }
 
@@ -348,14 +351,20 @@ export function outgrownGroundOf(cs) {
 
 /* The next ground off the hunt the server holds ended (hunt-list.js nextGroundFrom: the Hunts window's own advice) and the Levels it was read for, or null.
    No step up: the ground never hunted the advice names (`fresh`), except off a ground outgrown, where the server's Keep going walks the road alone. */
-function groundOf(cs, h) {
-  const advice = h && h.ended ? adviceOf(cs) : null;
+function groundOf(cs, h, open = false) {
+  const advice = h && (h.ended || open) ? adviceOf(cs) : null;
   /* a huntRows() row (recommendation types it a bare object) */
   const row = /** @type {{hunt: string, name: string, band: number[]}|null} */ (advice && (nextGroundFrom(h.huntId, advice) || (h.endReason === 'outgrown' ? null : advice.fresh)));
   if (!row || !advice) return null;
   /* `past`: every hero is above the hunted ground's Levels, so the way on leads the new interface's report (hunt-summary-iron.js ironTown) */
   const was = huntRows().find((r) => r.hunt === h.huntId);
-  return { row, levels: advice.levels, past: !!was && !!advice.said && row.band[0] > was.band[0] && Math.min(...advice.levels) > was.band[1] };
+  return { row, levels: advice.levels, past: !!was && !!advice.said && row.band[0] > was.band[0] && Math.min(...advice.levels) > was.band[1], was };
+}
+/** THE HUNT STILL ON HAS BEEN OUTGROWN: every hero is above its ground's Levels and the advice names a higher one, { band, name }, else null (play reviews 2026-12-29: three
+    parties came back at Level 16 to the Sewer, Levels 5 to 9, and nothing on the report said to move on). */
+export function outgrownNow(cs) {
+  const h = huntOf(cs), g = h && !h.ended ? groundOf(cs, h, true) : null;
+  return g && g.past ? { hunt: g.row.hunt, band: g.was.band, name: g.row.name } : null;
 }
 
 /**
@@ -380,7 +389,7 @@ export function spareWords(s, max = Infinity) {
     stands; the press after the question goes. The sale names its dearest pieces first (town review 2026-12-23 T147: the wand it sold was the "1 more");
     the press's tip names them all (windows/report-foot.js). Pure. */
 export function townAsk(s) {
-  if (s && s.id === 'bless' && s.cost > 0) return { key: 'bless:' + s.cost, words: t('summary.bless_ask', { price: gold(s.cost) }) };
+  if (s && s.id === 'bless' && s.cost > 0) return { key: 'bless:' + s.cost, words: t('summary.bless_ask', { name: s.name, price: gold(s.cost) }) };
   if (s && s.id === 'room' && s.cost > 0) return { key: 'room:' + s.cost, words: t('summary.room_ask', { price: gold(s.cost) }) };
   if (s && s.id === 'spare' && s.count > 0) return { key: 'spare:' + s.count + ':' + s.gold, words: s.title + '?' + (s.pieces || s.words ? '\n' + (s.pieces ? spareWords(s, Array.isArray(s.per) && s.per.length > 1 ? 2 : 3) : s.words) : '') };
   return null;

@@ -26,7 +26,7 @@ import { recruitsOf } from '../../session/recruit-sections.js';
 import { companyPlanOf } from '../../session/company-sections.js';
 import { bringOrder, invitesOf, partyMembershipOf, partyPeopleOf, friendRoomOf, bringable, huntName, vitalsOf, roleIdOf } from '../../session/party-sections.js';
 import { setPartyLead } from '../../session/company-intents.js';
-import { afterLeave, cancelInvite, disbandParty, giveLead, leaveParty } from '../../session/party-intents.js';
+import { afterLeave, cancelInvite, disbandParty, giveLead } from '../../session/party-intents.js';
 import { bringPartyHome, joinHomeOf, partyOutOf } from '../../session/party-home.js';
 import { askGuide, guideOf, hireGuide } from '../../session/party-guide.js';
 import { trainsNow } from '../training-words.js';
@@ -34,8 +34,9 @@ import { refusalWords, runIntent } from '../intent-words.js';
 import { gotoKey, targetOf } from '../goto.js';
 import { markPlayer, playerTargetOf, entriesFor } from '../context-menu.js';
 import { menuProvidersOf } from '../menu-providers.js';
+import { limitWord } from '../../session/danger-sections.js';
 import { fallenOf, wayBackOf, rejoinAsk, rejoinPress, rejoinRisk, rejoinedWords } from '../fallen.js';
-import { rosterOf, liveRoster, seatPlayer, seatOffline, leaveOff, disbandOff } from '../widgets/party-panel.js';
+import { leaveAndSay, rosterOf, liveRoster, seatPlayer, seatOffline, leaveOff, disbandOff } from '../widgets/party-panel.js';
 import { ruleView, ruleAct } from '../widgets/party-leave.js';
 import { holdAct } from '../widgets/party-hold.js';
 import { openFloatMenu, closeFloatMenu } from './float-menu.js';
@@ -225,7 +226,7 @@ function cancelPress(c, name, sc, label) {
 function openSeats(ctx, cs, c, sc) {
   const asked = (c.p && c.p.invited) || [], lone = !c.p && (ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : [cs]).length < 2;
   const rec = lone ? recruitsOf(cs) : null, room = asked.length ? friendRoomOf(ctx.account, cs) : null, leaves = new Map();
-  if (room && room.full) for (const n of room.names) leaves.set(n, t('crew.leaves_when', { name: asked[0] }));
+  if (room && room.full) room.names.forEach((n, i) => leaves.set(n, t(i < room.sure ? 'crew.leaves_when' : 'crew.may_leave_when', { name: asked[0] })));
   const cloth = new Map();
   for (const b of banners(c.seats)) for (let i = b.i; i < b.i + b.n; i++) cloth.set(i, b.cloth);
   return { rec, leaves, cloth, at: (k) => (asked[k] ? { name: asked[k], sub: t('crew.invited'), press: cancelPress(c, asked[k], sc) }
@@ -257,7 +258,7 @@ function settingsHtml(c, sc, card, short) {
       + (hold.warn ? '<p class="so-warn">' + esc(hold.warn) + '</p>' : '');
   }
   if (c.p.hunt && (short || !ruleView(r, 'fall').show)) h += setRow(esc(t(r.anyHunting ? 'crew.ground' : 'crew.last_hunt')), '<b>' + esc(huntName(c.p.hunt)) + '</b>');
-  if (c.p.huntRisk) h += setRow(esc(t('hunts.head_stance')), '<b>' + esc(t('hunts.stance_' + c.p.huntRisk)) + '</b>');
+  if (c.p.huntRisk) h += setRow(esc(t('depth.limit')), '<b>' + esc(limitWord({ risk: c.p.huntRisk })) + '</b>');
   return h;
 }
 
@@ -284,8 +285,8 @@ function letterHtml(ctx, cs, c, i, sc) {
   /* a short name stands under its picture; with a long one they are a line of their own ("Ada ThornCorra", town review 2026-12-23 T127) */
   const names = come.map((o) => nameOf(o) || ''), apart = names.some((n) => n.length > 7);
   const line = (k, v, o = '') => '<p class="so-l-r' + o + '"><span>' + esc(k) + '</span><b>' + esc(v) + '</b></p>';
-  /* a hunt under way names its ground alone, clear of the seal, and its Risk (1911-party-hunt-risk.sql); a letter with no room for both drops the faces, never the names */
-  return '<article class="so-letter' + (i.risk ? ' is-told' : '') + (apart ? ' is-apart' : '') + (apart && (i.risk || come.length > 2) ? ' is-full' : '') + '"><h4>' + esc(t('crew.invitation')) + '</h4><h3>' + esc(i.from) + '</h3>' + (i.hunt ? (i.risk ? '<p class="so-l-r"><b>' + esc(huntName(i.hunt)) + '</b></p>' : line(t('crew.last_hunt'), huntName(i.hunt))) : '') + (i.risk ? line(t('hunts.head_stance'), t('hunts.stance_' + i.risk), i.risk === 'bold' ? ' is-warn' : '') : '') + (band ? line(t('crew.rec_level'), band[0] + '–' + band[1]) : '')
+  /* a hunt under way names its ground alone, clear of the seal, and its Depth Limit (1911-party-hunt-risk.sql); a letter with no room for both drops the faces, never the names */
+  return '<article class="so-letter' + (i.risk ? ' is-told' : '') + (apart ? ' is-apart' : '') + (apart && (i.risk || come.length > 2) ? ' is-full' : '') + '"><h4>' + esc(t('crew.invitation')) + '</h4><h3>' + esc(i.from) + '</h3>' + (i.hunt ? (i.risk ? '<p class="so-l-r"><b>' + esc(huntName(i.hunt)) + '</b></p>' : line(t('crew.last_hunt'), huntName(i.hunt))) : '') + (i.risk ? line(t('depth.limit'), limitWord({ risk: i.risk }), i.risk === 'bold' ? ' is-warn' : '') : '') + (band ? line(t('crew.rec_level'), band[0] + '–' + band[1]) : '')
     + '<hr>' + (come.length ? '<h4>' + esc(t('crew.joining')) + '</h4><div class="so-l-faces">' + come.map((o, n) => '<span><i class="so-l-f">' + faceHtml(lookOf(o)) + '</i>' + (apart ? '' : esc(names[n])) + '</span>').join('') + '</div>'
       + (apart ? '<p class="so-l-names">' + names.map((n) => '<span>' + esc(n) + '</span>').join(', ') + '</p>' : '') : '')
     + (bar ? '<p class="so-l-bar">' + esc(bar) + '</p>' : leaves ? line(t('crew.on_joining'), t(leaves), ' is-warn') : '')
@@ -347,7 +348,7 @@ export function patchIron(root, ctx, sc, tab) {
 }
 
 /* the shapes of the heroes still to be recruited, by the weapon sets the server names (src/data/start-kit.js STARTER_SETS) */
-const SET_ROLE = Object.freeze({ tank: 'tank', javelin: 'skirmisher', dual_axes: 'melee_dps', club: 'melee_dps', scythe: 'melee_dps', mage: 'mage', grimoire: 'mage', ranger: 'ranger', healer: 'healer' });
+const SET_ROLE = Object.freeze({ tank: 'tank', javelin: 'skirmisher', dual_axes: 'melee_dps', club: 'melee_dps', scythe: 'melee_dps', spirit_blades: 'melee_dps', mage: 'mage', grimoire: 'mage', ranger: 'ranger', healer: 'healer' });
 function ghostsOf(rec, from) {
   const out = [];
   rec.slots.forEach((_, k) => { out[from + k] = SET_ROLE[rec.sets[k]] || 'tank'; });
@@ -419,7 +420,7 @@ export function actIron(ctx, root, sc, action, ev, el, repaint, invite) {
     repaint();
     return true;
   }
-  if (action === 'so-leave') { ask(sc, 'leave', t('crew.leave_ask'), t('crew.leave'), () => runIntent(sc, repaint, () => leaveParty(ctx.account, cs), t('widgets.leaving'), () => t('widgets.left_the_party'))); repaint(); return true; }
+  if (action === 'so-leave') { ask(sc, 'leave', t('crew.leave_ask'), t('crew.leave'), () => runIntent(sc, repaint, () => leaveAndSay(ctx.account, cs), t('widgets.leaving'), (r) => r.said)); repaint(); return true; }
   if (action === 'so-disband') {
     const q = guideOf(cs).q, held = q && q.state !== 'none' ? q.guide : null;
     ask(sc, 'disband', held ? t('crew.disband_ask_guide', { guide: guideName(held) }) : t('crew.disband_ask'), t('controls.disband'), () => runIntent(sc, repaint, () => disbandParty(ctx.account, cs), t('widgets.disbanding'), () => t('widgets.party_disbanded')));

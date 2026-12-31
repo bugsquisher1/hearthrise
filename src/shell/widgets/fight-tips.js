@@ -11,8 +11,8 @@
 // (core/hunt/damage.js), Chase and Distance core/hunt/roles.js (tankPos, meleePos,
 // rangedPos, keepDistance), Target core/hunt/targeting.js. Display only.
 // ════════════════════════════════════════════════════════════════════════
-import { HUNT_STANCES } from '../../data/rule-subjects.js';
-import { HUNT_ROLES } from '../../data/hunt-roles.js';
+import { HUNT_STANCES, ROLE_DEFAULTS } from '../../data/rule-subjects.js';
+import { HUNT_ROLES, heldDistance } from '../../data/hunt-roles.js';
 import { SHELL_WINDOWS } from '../../data/shell-windows.js';
 import { settingsOf } from '../../session/hunt-sections.js';
 import { attr, cls, style } from '../../render/paint.js';
@@ -53,11 +53,11 @@ export function fightTip(id, val, s) {
   /* CHASE (roles.js): on, melee walks to its target and a ranged hero to its Distance; off, at Distance 1 nobody steps, above it the hero backs off */
   if (id === 'chase') {
     const on = !s || s.chase !== false;
-    return { name: t('prep.chase'), line: t(on ? (melee ? 'bar.tip_chase_melee' : 'bar.tip_chase_ranged') : s.distance > 1 ? 'bar.tip_chase_away' : 'bar.tip_chase_hold') };
+    return { name: t('prep.chase'), line: t(on ? (melee ? 'bar.tip_chase_melee' : 'bar.tip_chase_ranged') : heldDistance(s.role, s.distance) > 1 ? 'bar.tip_chase_away' : 'bar.tip_chase_hold') };
   }
-  /* DISTANCE: a melee hero fights beside its target whatever it says, until Chase is off and it backs away */
-  const away = melee && s.chase === false && s.distance > 1;
-  return { name: t('prep.distance'), line: t(away ? 'bar.tip_distance_away' : melee ? 'bar.tip_distance_melee' : 'bar.tip_distance_ranged') };
+  /* DISTANCE: a melee hero fights beside its target whatever its setup saves (hunt-roles.js heldDistance) */
+  if (row && row.leads) return { name: t('prep.distance'), line: t('bar.tip_distance_off_tank', { near: 1, own: ROLE_DEFAULTS[s.role].dist }) };
+  return { name: t('prep.distance'), line: t(melee ? 'bar.tip_distance_melee' : 'bar.tip_distance_ranged') };
 }
 
 const STATE = new WeakMap();   // the bar element -> { at, keyed, touch, timer, held, off }

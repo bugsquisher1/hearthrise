@@ -16,7 +16,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
-export const EVENT_VERSION = 11;
+export const EVENT_VERSION = 12;
 
 /* type → its required fields. `u` acts, `t` is acted on (unit ids). */
 export const EVENT_TYPES = Object.freeze({
@@ -33,6 +33,8 @@ export const EVENT_TYPES = Object.freeze({
   /* leash.js / pull-cycle.js */
   pack_reset: Object.freeze(['pocket']),
   pull: Object.freeze(['pocket']),
+  /* pull-cycle.js: pack `next` heard a long fight, and `n` of its monsters walk in on the one at `pocket` (ground-danger.js next_pack) */
+  pack_joins: Object.freeze(['pocket', 'next', 'n']),
   respawn: Object.freeze(['pocket']),
   wipe: Object.freeze([]),
   /* danger.js: a pull on the Danger scale ended. step: the step it was made at; to: the step the next is made at; low: the lowest HP any

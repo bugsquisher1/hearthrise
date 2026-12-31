@@ -30,6 +30,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { BAR_SLOTS } from '../../data/hunt-hud.js';
 import { ABILITIES } from '../../data/abilities.js';
+import { STRIKES } from '../../core/hunt/help.js';
 import { huntOf, settingsOf, slotStock, wireSlot } from '../../session/hunt-sections.js';
 import { text, cls, attr, element, keyedChild, prop, style } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
@@ -62,7 +63,8 @@ const SLOTS = BAR_SLOTS.rows * BAR_SLOTS.cols;
 const SLOT_DRAG = 'application/x-hr-bar-slot';
 const LONG_PRESS_MS = 450;
 const KINDS = new Set(Object.keys(ATTACK_KINDS));
-const PRESS = new WeakMap();   // the bar element -> { timer, held }
+const TAP_READ_MS = 8000;      // an ability tapped in a hunt is read this long, then its tooltip goes
+const PRESS = new WeakMap();   // the bar element -> { timer, held, touch, stood (its tooltip was up when the finger came down), off }
 const DROP = new WeakMap();    // the bar element -> { from, to, off } while the drop menu is open
 const PANEL = new WeakMap();   // the bar element -> the open sheet's listener cleanup (phone)
 const CASTS = new WeakMap();   // the CharacterSession -> its cast clocks (action-facts.js noteCast)
@@ -206,7 +208,7 @@ function factsNow(cs) {
 }
 
 /* The hover for slot i: a short read-only summary (Tyler 2026-11-08), the same facts Configure action shows (hoverLines). */
-function tipHtml(i, ctx) {
+function tipHtml(i, ctx, tapped) {
   const set = settingsInHunt(ctx.character);
   const s = set && set.slots[i];
   if (!s || s.empty) return '<b>' + t('widgets.slot', { i: i + 1 }) + '</b><p>' + t('widgets.empty_press_to_set_a_spell_rune_or') + '</p>';
@@ -214,7 +216,8 @@ function tipHtml(i, ctx) {
   const facts = factsNow(ctx.character);
   const lines = hoverLines(wires[i], { bag: spendable(ctx.character, facts.bag, set), store: set.store, skills: facts.skills, set, worn: facts.worn }, slotWhy(s, facts), conflictsOf(wires, set).get(i));
   return '<b>' + esc(actionName(s.action)) + '</b><small class="hb-tip-n">' + t('widgets.slot', { i: i + 1 }) + '</small>'
-    + lines.map((l) => (l.cls === 'is-setup' ? '<hr>' : '') + '<p' + (l.cls ? ' class="' + l.cls + '"' : '') + '>' + esc(l.text) + '</p>').join('');
+    + lines.map((l) => (l.cls === 'is-setup' ? '<hr>' : '') + '<p' + (l.cls ? ' class="' + l.cls + '"' : '') + '>' + esc(l.text) + '</p>').join('')
+    + (tapped ? '<p class="is-warn is-tap">' + esc(t('widgets.tap_again')) + '</p>' : '');
 }
 
 /* THE SLOTS' PAGE PRESS (phone playtest 2026-10-31: at 667 px slots 5-10 and 15-20 read as gone, a swipe nobody tries): on
@@ -245,10 +248,11 @@ function pageSlots(el) {
 /* What the open tip shows, by tip: re-read on every display tick, written only when it says something new (it was rebuilt four times a second: panel 10-31). */
 const TIP_SAYS = new WeakMap();
 function showTip(el, li, ctx) {
+  const press = PRESS.get(el);
   const tip = el.querySelector('.hb-tip');
   const i = Number(li.getAttribute('data-slot'));
   hideFightTip(el);
-  const says = tipHtml(i, ctx);
+  const says = tipHtml(i, ctx, !!press && !!press.off);
   if (TIP_SAYS.get(tip) !== says || tip.getAttribute('data-for') === null) { TIP_SAYS.set(tip, says); tip.innerHTML = says; }
   attr(tip, 'data-for', String(i));
   cls(tip, 'is-on', true);
@@ -256,7 +260,16 @@ function showTip(el, li, ctx) {
   const bar = el.querySelector('.hb-bar').getBoundingClientRect(), r = li.getBoundingClientRect(), w = tip.offsetWidth;
   style(tip, 'left', Math.round(Math.max(0, Math.min(bar.width - w, r.left - bar.left + r.width / 2 - w / 2))) + 'px');
 }
-function hideTip(el) { const tip = el.querySelector('.hb-tip'); cls(tip, 'is-on', false); attr(tip, 'data-for', null); }
+/* A FINGER'S FIRST TAP ON AN ABILITY IN A HUNT READS IT (review 2026-12-29: two players tapped one to use it and its settings opened over the fight): the tooltip says
+   how it is used and that a second tap changes it. It goes by itself, or with a press anywhere else. */
+function readTap(ctx, el, li, press) {
+  const doc = ctx.doc, onDown = (e) => { if (!li.contains(e.target)) hideTip(el); }, timer = setTimeout(() => hideTip(el), TAP_READ_MS);
+  hideTip(el);
+  doc.addEventListener('pointerdown', onDown, true);
+  press.off = () => { clearTimeout(timer); doc.removeEventListener('pointerdown', onDown, true); press.off = null; };
+  showTip(el, li, ctx);
+}
+function hideTip(el) { const press = PRESS.get(el); if (press && press.off) press.off(); const tip = el.querySelector('.hb-tip'); cls(tip, 'is-on', false); attr(tip, 'data-for', null); }
 
 renderActionBar.patch = function patchActionBar(el, ctx) {
   const cs = ctx.character;
@@ -283,7 +296,7 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
     cls(li, 'is-next', i === next);
     patchCooldown(li, sl, casts, now);
   }
-  if (iron) iron.patchIronBar(el, ctx, { slots, conflicts, facts, casts, now });
+  if (iron) iron.patchIronBar(el, ctx, { slots, conflicts, facts, casts, now, repaint: () => renderActionBar.patch(el, ctx) });
   const set = s && s.presets.find((p) => p.preset === s.preset);
   const nm = el.querySelector('.hb-set');
   const setName = set && iron ? iron.loadoutName(set.name) : set ? set.name : '';   // one nobody named is Loadout 1 in its menu too, as on the press that opens it (played through 2026-12-24)
@@ -445,13 +458,22 @@ export function readyAmmo(cs) {
   return i !== null;
 }
 
-function readySlot(cs, i, kind) {
-  openSlot(cs, i, kind);
+/** Configure Action made ready on the slot of `cs` that would hold an attack set to Enemy Attacking (an alert's Configure Action, ../back-row-watch.js):
+    an empty one, else its first attack; false with neither. */
+export function readyHelp(cs) {
+  const s = settingsOf(cs), bar = s ? Array.from({ length: SLOTS }, (_, i) => s.slots[i]) : [];
+  const free = bar.findIndex((x) => !x || x.empty), i = free >= 0 ? free : bar.findIndex((x) => x.action.type === 'ability' && STRIKES.includes((ABILITIES[x.action.id] || {}).target));
+  if (i >= 0) readySlot(cs, i, 'spells');
+  return i >= 0;
+}
+
+function readySlot(cs, i, kind, grp) {
+  openSlot(cs, i, kind, grp);
   resetConfigureView(cs);
 }
 
-function openOn(ctx, i, kind) {
-  readySlot(ctx.character, i, kind);
+function openOn(ctx, i, kind, grp) {
+  readySlot(ctx.character, i, kind, grp);
   ctx.show('configure-action');
   ctx.refresh('configure-action');
 }
@@ -487,6 +509,7 @@ renderActionBar.act = function actActionBar(ctx, el, action, ev, hit) {
   /* the door to Settings > Effects: the one Settings window on its own tab (window-manager.js openTab) */
   if (action === 'effects' && ev.type === 'click') { if (iron) iron.closePop(el); ctx.wm.openTab('settings', 'effects'); return; }
   if (action.startsWith('stam-')) { actStaminaBuy(ctx, el, action, ev, () => renderActionBar.patch(el, ctx)); return; }
+  if (action.startsWith('wtime-')) { if (iron) iron.actWorkBuy(ctx, el, action, ev, () => renderActionBar.patch(el, ctx)); return; }
   if (action === 'panel' && ev.type === 'click') { setPanel(ctx, el, !PANEL.has(el)); return; }
   if (action === 'drop' && ev.type === 'click') {
     const d = DROP.get(el);
@@ -498,13 +521,15 @@ renderActionBar.act = function actActionBar(ctx, el, action, ev, hit) {
   }
   if (action !== 'slot') return;
   const i = Number(hit.getAttribute('data-slot'));
-  const press = PRESS.get(el) || { timer: null, held: false };
+  const press = PRESS.get(el) || { timer: null, held: false, touch: false, stood: false, off: null };
   PRESS.set(el, press);
   switch (ev.type) {
     case 'mouseover': showTip(el, hit, ctx); return;
-    case 'mouseout': if (!hit.contains(ev.relatedTarget)) hideTip(el); return;
+    case 'mouseout': if (!hit.contains(ev.relatedTarget) && !press.off) hideTip(el); return;   // a tap's own mouse leaves at once: its tooltip stays
     case 'pointerdown':
       press.held = false;
+      press.touch = ev.pointerType === 'touch';
+      press.stood = !!press.off && el.querySelector('.hb-tip').getAttribute('data-for') === String(i);
       if (ev.pointerType === 'touch') press.timer = setTimeout(() => { press.held = true; showTip(el, hit, ctx); }, LONG_PRESS_MS);
       return;
     /* A long press's tooltip reads while the thumb is down and goes with it (phone panel 2026-11-01: still open 4 minutes later). */
@@ -523,6 +548,7 @@ renderActionBar.act = function actActionBar(ctx, el, action, ev, hit) {
     case 'click':
       /* A long press showed the tooltip: that press does not also open the window. */
       if (press.held) { press.held = false; return; }
+      if (press.touch && !press.stood && !hit.classList.contains('is-empty') && huntOf(ctx.character)) { readTap(ctx, el, hit, press); return; }
       hideTip(el);
       openOn(ctx, i);
       return;

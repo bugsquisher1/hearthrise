@@ -79,7 +79,7 @@ function creatureFrames(doc, art, id) {
 export const lookOf = (h) => (h.cs ? { sprite: heroSprite(h.cs), dye: heroDye(h.cs) } : { sprite: outfitSprite(h.look && h.look.outfit, h.look && h.look.role, h.look && h.look.weapon), dye: (h.look && h.look.dye) || null });
 
 /* a hero's idle frames facing the boss, in its own colors */
-async function heroFrames(doc, look) {
+export async function heroFrames(doc, look) {
   const [head, body, legs, feet] = String(look.dye || '').split('.').map(Number), colors = look.dye ? lookColors(look.sprite, { head, body, legs, feet }) : null;
   const [art, masks] = await Promise.all([outfitArt(doc, VERSION, [look.sprite]), colors ? outfitMasks(doc, VERSION, [look.sprite]).catch(() => null) : null]);
   const row = art.sets.map((s) => s.manifest.sprites[look.sprite]).find(Boolean), dirs = row && row.anims.idle.dirs, n = dirs ? (dirs.e || dirs.s).length : 0, dyes = dyesOf(colors, doc), out = [];
@@ -118,8 +118,8 @@ function castOf(doc, room, w, h, o) {
   const F = floorAt(h), cast = [], lamps = room.lamps.map((l) => ({ x: w * l.x, y: l.top === undefined ? F - l.up : -l.top, r: l.r * FIGURE.reach, c: l.c.map((v) => v * FIGURE.lamp) }));
   const put = (frames, x, y, dim) => {
     if (!frames) return;
-    /* a tall one steps forward in a low room, so its crown is never cut */
-    const wide = frames[0].width, high = frames[0].height, base = Math.max(y, Math.min(h - 2, high + 3)), X = Math.round(x - wide / 2) - 1, Y = base - high - 1;
+    /* a tall one steps forward in a low room, past its front edge if it must: its feet go out of the picture, never its head */
+    const wide = frames[0].width, high = frames[0].height, base = Math.max(y, high + 3), X = Math.round(x - wide / 2) - 1, Y = base - high - 1;
     cast.push({ x: X, y: Y, w: wide, base, dim, k: cast.length, f: frames.map((f) => {
       const c = canvasOf(doc, wide + 2, high + 2);
       pen(c).drawImage(f, 1, 1);

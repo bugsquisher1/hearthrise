@@ -3,7 +3,7 @@
 //
 // The code itself is src/core/plan-code.js (made and read with no authority). This module is the hero's side:
 //   heroPlanOf(cs)              the plan the SERVER holds for this hero, read from its envelope: the plan's ground (or the ground its next
-//                               Start repeats), the stance, the company's two lines, and the Talents it has learned on the weapon type in
+//                               Start repeats), the Depth Limit, the company's two lines, and the Talents it has learned on the weapon type in
 //                               hand, with its Hearth (none while the Talents switch is off). Display only
 //   shareCodeOf(cs)             that plan as a code, or null (nothing to share yet)
 //   planChanges(cs, plan, kept) THE EDITOR: what a decoded plan would change on THIS hero, one row a part:
@@ -13,7 +13,7 @@
 //   usePlan(account, cs, plan)  THE PRESS: each 'send' row as the player's own existing intent, one after another, stopping at the first
 //                               refusal (the server's word is said). { ok, sent, kept, error?, part? }, `kept` the build it saved
 //
-// Nothing here writes another player's state or any value that crosses to one: every send names this hero's slot and a catalogue word,
+// Nothing here writes another player's state or any value that crosses to one: every send names this hero's slot and a catalogue word or a Depth Limit,
 // and the server checks each one (company-intents.js, danger-intents.js, carry-on-intents.js, talent-intents.js). Every screen number
 // changes only from the envelope each answer carries.
 // ════════════════════════════════════════════════════════════════════════
@@ -22,9 +22,8 @@ import { levelFor, spentHearth, spentRoad } from '../core/roads.js';
 import { companyPlanOf, planGroundOf } from './company-sections.js';
 import { buildOf, talentsOf } from './talent-sections.js';
 import { dangerOf } from './danger-sections.js';
-import { DEFAULT_RISK } from '../data/danger.js';
 import { setHeroPlan } from './company-intents.js';
-import { setRisk } from './danger-intents.js';
+import { setDepthLimit } from './danger-intents.js';
 import { setCompanyLine } from './carry-on-intents.js';
 import { saveBuild } from './talent-intents.js';
 
@@ -35,20 +34,20 @@ const same = (a, b) => a.weapon === b.weapon && ['steps', 'picks', 'bonus', 'hea
 const pointsIn = (b) => spentRoad(b) + spentHearth(b);
 
 /** The order the editor lists and the press sends the parts in: the ground first (the build is saved on it), the build last. */
-const PLAN_PARTS = Object.freeze(['ground', 'risk', 'wear_upgrades', 'if_one_falls', 'build']);
+const PLAN_PARTS = Object.freeze(['ground', 'limit', 'wear_upgrades', 'if_one_falls', 'build']);
 
 /* The ground the hero's next Start goes to: the plan's, else the one it hunted last (the Start repeats it); company-sections.js planGroundOf,
    the one reading. */
 const groundOf = (cs, co) => planGroundOf(cs, co);
 
-/** The plan the server holds for this hero ({ ground, risk, lines, build }, each null when unknown). Display only. */
+/** The plan the server holds for this hero ({ ground, limit, lines, build }, each null when unknown). Display only. */
 function heroPlanOf(cs) {
   const co = companyPlanOf(cs), d = dangerOf(cs), tl = talentsOf(cs);
   const ground = groundOf(cs, co);
   const build = tl && tl.hand ? buildOf(tl, tl.hand) : null;
   return {
     ground,
-    risk: d ? d.risk || DEFAULT_RISK : null,   // a hero that never picked plays the default (danger-sections.js riskOn)
+    limit: d ? d.limit : null,
     lines: { wear_upgrades: co ? (co.wearOn ? 'on' : 'off') : null, if_one_falls: co && co.falls !== 'mixed' ? co.falls : null },
     build: build && Object.keys(build.steps).length ? build : null,
   };
@@ -70,7 +69,7 @@ export function planChanges(cs, plan, kept = null) {
     const from = co ? groundOf(cs, co) : null;
     rows.push({ part: 'ground', to: plan.ground, from, state: !co ? 'unread' : from === plan.ground ? 'same' : 'send' });
   }
-  if (plan.risk) rows.push({ part: 'risk', to: plan.risk, from: d ? d.risk || DEFAULT_RISK : null, state: !d ? 'unread' : (d.risk || DEFAULT_RISK) === plan.risk ? 'same' : 'send' });
+  if (plan.limit) rows.push({ part: 'limit', to: plan.limit, from: d ? d.limit : null, state: !d ? 'unread' : d.limit === plan.limit ? 'same' : 'send' });
   for (const line of ['wear_upgrades', 'if_one_falls']) {
     const to = plan.lines && plan.lines[line];
     if (!to) continue;
@@ -88,7 +87,7 @@ export function planChanges(cs, plan, kept = null) {
 /* One part as the hero's own intent. */
 function sendPart(account, cs, row) {
   if (row.part === 'ground') return setHeroPlan(account, cs, row.to);
-  if (row.part === 'risk') return setRisk(account, cs, row.to);
+  if (row.part === 'limit') return setDepthLimit(account, cs, row.to);
   if (row.part === 'build') return saveBuild(account, cs, { weapon: row.to.build.weapon, build: row.to.build });
   return setCompanyLine(account, cs, row.part, row.to);
 }

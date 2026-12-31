@@ -98,7 +98,7 @@ const WANT = {
   town: 'Back in town',
 };
 /* The why reads the Level died at (the row's level_from, in range), not the hero's Level now (the fixture's is 1). */
-const WHY_IN_RANGE = 'Wear better armor, eat sooner, or set Risk to Steady in Hunts.';
+const WHY_IN_RANGE = 'Wear better armor, eat sooner, or lower the Depth Limit in Hunts.';
 
 /* ── DP-0: the words, in node ── */
 async function pure(base) {
@@ -532,17 +532,23 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
             await k.page.evaluate(() => { const b = document.querySelector('[data-hs-win="shop"] .hw-tab[data-tab="sell"]'); if (b) b.click(); });
             const openNow = () => k.page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win]:not(.is-leaving):not([data-hs-win="chat"])')).map((w) => {
               const on = w.querySelector('[role="tab"][aria-selected="true"]'); return w.getAttribute('data-hs-win') + ':' + (on ? on.getAttribute('data-tab') : ''); }).sort().join());
-            const was = await openNow(), want = desk ? 'inventory:bag,shop:sell' : 'shop:sell';
-            if (was !== want) fails.push('DP-14 [' + tag + '] CONTROL: before the switch ' + was + ' is open, want ' + want);
+            const want = desk ? 'inventory:bag,shop:sell' : 'shop:sell';
+            /* a slow machine draws a window's inside after its frame: read once it stands, or as it is after 5 s */
+            const until = async (ok) => { for (let i = 0; i < 25 && !(await ok()); i++) await k.page.waitForTimeout(200); };
+            const dressed = async (weapon) => { if (!desk) return true; const b = await bag(); return !!b && b.weapon === weapon; };
             /* the Inventory open over the switch is the shown hero's, where it stood (owner 2026-12-22): its weapon socket is the fixture's own
                for each hero (slot 1 the Druid's oak_staff, slot 0 Tyler's iron_sword), never the hero left */
             const bag = () => k.page.evaluate(() => { const w = document.querySelector('[data-hs-win="inventory"]:not(.is-leaving)'); if (!w) return null;
               const r = w.getBoundingClientRect(), s = w.querySelector('.hw-doll .hw-slot[data-slot="weapon"]');
               return { at: Math.round(r.x) + ',' + Math.round(r.y), weapon: s && s.getAttribute('data-item') }; });
+            await until(async () => (await openNow()) === want && dressed('oak_staff'));
+            const was = await openNow();
+            if (was !== want) fails.push('DP-14 [' + tag + '] CONTROL: before the switch ' + was + ' is open, want ' + want);
             const bagWas = desk ? await bag() : null;
             if (desk && (!bagWas || bagWas.weapon !== 'oak_staff')) fails.push('DP-14 [' + tag + '] CONTROL: the Inventory on slot 1 reads ' + JSON.stringify(bagWas) + ', want the oak_staff worn');
             await showHero(k.page, 0);
             await k.page.waitForTimeout(900);
+            await until(async () => (await openNow()) === want && dressed('iron_sword'));
             const now = await openNow();
             if (now !== want) fails.push('DP-14 [' + tag + '] a switch from ' + was + ' stands on ' + (now || 'no window') + ', want the same windows and tabs and no summary already seen');
             const bagNow = desk ? await bag() : null;
@@ -651,7 +657,7 @@ const MUTANTS = [
   ['the hunt bar alone hides the Town / Home row', 'src/styles/app.css', '.app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .char-place', '.app.is-game:has(.ht-bar) .char-place'],
   ['the pane never names its scene', 'src/world/world-boot.js', "    panel.setAttribute('data-scene', sc.kind);", '    void 0;'],
   ['the plate behind a window names nothing (DP-9)', 'src/styles/hunt.css', '  .app:has(.hs-win:not(.is-leaving)) .ht-bar .ht-ground { display: flex; min-width: 0; }', '  .app:has(.hs-win:not(.is-leaving)) .ht-bar .ht-ground { display: none; }'],
-  ['the summary opens over the popup','src/shell/shell.js', "if (cs && (takeFresh(cs) || standOver(ctx)) && !deathPopupOf(cs) && !(wm.isOpen('death') && (!uiIron(doc) || deathSubject(ctx))))", 'if (cs && takeFresh(cs))'],
+  ['the summary opens over the popup','src/shell/shell.js', "if (cs && moment.ready(ctx) && (takeFresh(cs, ctx.peers()) || standOver(ctx)) && !deathPopupOf(cs) && !(wm.isOpen('death') && (!uiIron(doc) || deathSubject(ctx))) && !moment.holds(ctx))", 'if (cs && takeFresh(cs))'],
 ];
 
 async function main() {

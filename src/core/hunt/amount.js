@@ -35,6 +35,7 @@
 
 import { DANGER, DANGER_GROUNDS, scaleRowOf, GEAR_STEPS, POWER } from '../../data/danger.js';
 import { AMOUNT } from '../../data/amount.js';
+import { ARENA_FIGHT } from '../../data/arena.js';
 import { runRulesOf } from '../../data/tower.js';
 import { VITALS, ARMOUR_WEIGHT, refHealthOf } from '../../data/core-model.js';
 import { powSquare } from '../../data/wage.js';
@@ -47,8 +48,9 @@ import { withTraits } from './trait-rules.js';
 import { familyOf } from './monster-roles.js';
 import { imbueRows, bellyPm, stepsForPm } from '../imbue.js';
 import { COMBAT_BALANCE } from '../combat.js';
-import { dangerOn, itemLevelOf } from './danger.js';
-import { isHero, isMonster } from './sides.js';
+import { dangerOn, stanceOf, itemLevelOf } from './danger.js';
+import { sideOf, isHero, isMonster, isFoe, isRival } from './sides.js';
+import { effectPm, sureCrit } from './status-effects.js';
 import { disciplineOf, wornRoleKey } from '../../data/hunt-roles.js';
 import { roadDealt, roadTaken, roadHeal, roadShare } from './road-rows.js';
 
@@ -80,13 +82,13 @@ export function underEntrySteps(inst, u) {
   const short = ready - (int(u.gearPm) + skillPmOf(u)) / 2 - 1000 * POWER.underKitFree;
   return Math.min(under * POWER.underEntrySteps, Math.max(0, Math.round((short * POWER.underKitSteps) / 1000)));
 }
-const underEntryTaken = (inst, u) => (inst.world.risk === 'bold' ? underEntrySteps(inst, u) : 0);
+const underEntryTaken = (inst, u) => (stanceOf(inst) === 'bold' ? underEntrySteps(inst, u) : 0);
 
 /** A ROOM READ AT EVERYONE'S OWN LEVEL (Tyler 2026-12-24): the Burning Tower, the Catacombs' descent (both `tower`) and a keyed hall (`hall`)
-    stand on no Danger step, so no reference company stands between the two sides. A hero's blow is its weapon's share of its OWN Level's reference
+    and an arena (`arena`, src/core/arena/fight.js) and a boss trial (`trial`, trial-rows.js) stand on no Danger step, so no reference company stands between the two sides. A hero's blow is its weapon's share of its OWN Level's reference
     health, moved by its rating over its Level (as a heal is everywhere), and a monster's blow is its row's own number, which the hero's health and
     rating answer: a floor or a boss is as hard as its row says, for every Level. Mana, food and drink are the item's own numbers there. */
-export const atOwnLevel = (ground) => !!ground && (ground.tower === true || typeof ground.hall === 'string');
+export const atOwnLevel = (ground) => !!ground && (ground.tower === true || typeof ground.hall === 'string' || ground.arena === true || ground.trial === true);
 const onScale = (inst) => dangerOn(inst.world) && refLevelOf(inst.ground) !== null;
 /** Is the pipeline on for `inst`? On the Danger scale, on a ground whose row names the Level it was built for, and in a room read at own Levels. */
 export const stepsOn = (inst) => !!inst && (atOwnLevel(inst.ground) || onScale(inst));
@@ -118,7 +120,8 @@ export function gearAgainSteps(ground, u, gearPm) {
   if (run) return ((run.gearPm - 1000) / 1000) * (ratingPm({ levelPm: L, gearPm: int(gearPm) }) - L) / 1000;
   /* (a room that is no ground names its own kit: the Damage tab's, src/shell/hit-numbers.js) */
   const row = own(DANGER_GROUNDS, ground.id) ? DANGER_GROUNDS[ground.id] : ground;
-  return Number.isInteger(row.gearLevel) ? gearTwice(gearPm, row.gearLevel) : 0;
+  /* (a boss trial counts it again and again, `gearTimes`: a contest is worth dressing for, src/data/trials.js) */
+  return Number.isInteger(row.gearLevel) ? gearTwice(gearPm, row.gearLevel) * (row.gearTimes || 1) : 0;
 }
 const gearTwice = (gearPm, L) => ((POWER.groundGearPm - 1000) * (int(gearPm) - 1000 * L)) / 1000 / 1000;
 
@@ -210,7 +213,7 @@ export function mealPct(type, magnitude) {
 export function defenseGearPm(equipment, items, temperSteps, wornRarity = null) {
   const eq = equipment || {}, W = GEAR_STEPS.slotPm;
   const at = (slot) => (eq[slot] && items ? items[eq[slot]] : null);
-  const weapon = at('weapon'), tank = disciplineOf(wornRoleKey(eq, items)) === 'shield';
+  const weapon = at('weapon'), tank = wornRoleKey(eq, items) === 'shield';
   const carried = weapon && weapon.twoHanded === true ? GEAR_STEPS.twoHand : null;
   let armorPm = 0, wardPm = 0;
   for (const slot of Object.keys(W)) {
@@ -229,6 +232,12 @@ export function defenseGearPm(equipment, items, temperSteps, wornRarity = null) 
 
 /** A hero's TOP SHARE of a basic blow, hundredths of a percent of a reference health (data/amount.js blowTopBp by its weapon type). */
 export const topBpOf = (u) => (u && Number.isInteger(u.blowBp) && u.blowBp > 0 ? u.blowBp : AMOUNT.blowTopBp.neutral);
+
+/** THE FIRST REAL WEAPON (data/amount.js firstArm): `realArmOf` is 1 for a worn weapon row of its item Level or later, and `armBonus` what it adds to a blow
+    or a heal on ground `g`: 1 on every other ground and past the Levels it fades over. */
+const ARM = AMOUNT.firstArm;
+export const realArmOf = (it) => (it && itemLevelOf(it) >= ARM.fromLevel ? 1 : 0);
+export const armBonus = (g, u) => (u.realArm && g && own(ARM.to, g.id) ? 1 + Math.max(0, Math.min(ARM.bp, ARM.fadeBp * (ARM.to[g.id] - lvOf(u)))) / 10000 : 1);
 
 /** THE STARTING GROUNDS' BONUS (data/amount.js firstBonus): `emptyBpOf` is what a hero's empty helmet, legs and boots slots leave of the first
     set's share, hundredths of a percent (0 with all three on, so a dressed hero carries nothing), and `firstBonus` what the pieces and the first
@@ -294,6 +303,25 @@ const sumSteps = (pm) => stepsOf(Math.max(1, 1000 + pm) / 1000);
    blowAmount counts: the share the Talents' party limits stand beside (road-rows.js) */
 const statusMult = (pm) => (pm ? ratioOf(sumSteps(pm)) : 1);
 
+/* A HERO'S BLOW AT A HERO (an arena, src/core/arena/fight.js): the blow's share of the TARGET's own reference health, at the arena's pressure
+   (data/arena.js), moved by one rating against the other and by everything both of them wear, carry and know. A tick whose hero has fallen
+   reads the target alone. */
+function rivalBlow(inst, c) {
+  const { source, target } = c, by = isHero(source) ? source : null;
+  let base = (c.mean / 1000) * (topBpOf(source) / 10000) * refHealth(lvOf(target)) * (ARENA_FIGHT.pressurePm / 1000) * ((inst.world.arena.pressed[sideOf(target)] || 1000) / 1000), gap = 0, cond = 0;
+  if (by) {
+    base *= (by.arenaPm || 1000) / 1000;
+    if (by.roads) base *= roadDealt(inst, by, target, c, statusMult(Math.max(0, int(c.dealerPm))));
+    gap = (offensePm(by) - defensePm(target, c.ward)) / 1000;
+    cond += ledgerSteps(by, 'offense', withTraits(heroRows(by, 'offense', c, inst, target).concat(auraRowsOn(inst, by)), inst, by, 'offense', c)) + strikeSteps(c)
+      + (Number.isFinite(c.ammoSt) ? c.ammoSt : by.ammoSt || 0) + mightSteps(by);
+  }
+  if (target.roads) base *= roadTaken(inst, target, { party: statusMult(int(c.guardedPm)), foes: statusMult(Math.min(0, int(c.dealerPm))) / statusMult(int(c.slowPm)) });
+  cond -= ledgerSteps(target, 'defense', withTraits(heroRows(target, 'defense', c, inst, source).concat(auraRowsOn(inst, target)), inst, target, 'defense', c));
+  cond -= cutStepsOf(int(target.wornCutPm)) + stepsOf(1000 / Math.max(1, c.el));
+  return { base, gap, cond };
+}
+
 /**
  * ONE BLOW ON THE SCALE (damage.js hurt): c = { source, target, mean (the move's mean, in the source's units: a hero's thousandths of its top,
  * a monster's row blow), mult (permille: a version's step, a store shot's share, stances, a guard), el (the target's element permille for
@@ -309,12 +337,13 @@ export function blowAmount(inst, c) {
   const Lh = lvOf(isHero(hero) || !plain ? hero : inst.world.units.find(isHero));
   const R = plain ? 1000 * Lh : refRatingPm(inst.ground), L0 = plain ? Lh : refLevelOf(inst.ground);
   const mult = (Number.isFinite(c.mult) ? c.mult : 1000) / 1000;
-  let base, gap = 0, cond = 0;
-  if (isMonster(target)) {
+  let base, whole = 0, gap = 0, cond = 0;
+  if (isRival(target)) ({ base, gap, cond } = rivalBlow(inst, c));
+  else if (isMonster(target)) {
     /* a hero's blow at a monster (a source that has left: the reference) */
     base = (c.mean / 1000) * (topBpOf(source) / 10000) * refHealth(L0);
     if (isHero(source)) {
-      base *= firstBonus(inst.ground, source);
+      base *= firstBonus(inst.ground, source) * armBonus(inst.ground, source);
       /* A TAVERN ROUND (combat-sim.js roundPmAt): a plain share of the blow, outside the ledger, so no cap on conditional steps takes it back */
       if (source.roundPm > 0) base *= (1000 + source.roundPm) / 1000;
       /* THE TALENTS (road-rows.js): plain shares, the same way */
@@ -328,7 +357,7 @@ export function blowAmount(inst, c) {
     cond += stepsOf(c.el / 1000);
   } else {
     /* a monster's blow at a hero (a tick whose monster has left: the same, from the reference) */
-    base = c.mean * (AMOUNT.pressurePm / 1000) * (refHealth(Lh) / refHealth(L0));
+    base = whole = c.mean * (AMOUNT.pressurePm / 1000) * (refHealth(Lh) / refHealth(L0));
     if (target.roads) base *= roadTaken(inst, target, { party: statusMult(int(c.guardedPm)), foes: statusMult(Math.min(0, int(c.dealerPm))) / statusMult(int(c.slowPm)) });
     gap = (R - defensePm(target, c.ward)) / 1000 + underEntryTaken(inst, target);
     gap -= gearAgainSteps(inst.ground, target, c.ward ? target.wardPm : target.armorGearPm);
@@ -348,9 +377,11 @@ export function blowAmount(inst, c) {
   const sp = AMOUNT.rollSpreadPm;
   const roll = c.rng.int(1000 - sp, 1000 + sp);
   /* A CRITICAL HIT: its own draw, made only by a hero with a chance of one, after the blow's roll */
-  const chance = isMonster(target) && isHero(source) ? critChancePm(source) : 0;
-  c.crit = chance > 0 && c.rng.chance(chance / 1000);
+  const chance = isFoe(target) && isHero(source) ? critChancePm(source) : 0;
+  c.crit = (chance > 0 && c.rng.chance(chance / 1000)) || (isFoe(target) && isHero(source) && sureCrit(source, target, c.tag));
   const n = Math.max(1, Math.round(base * mult * (c.crit ? c.critMult : 1) * (roll / 1000) * ratioAt(steps)));
+  /* (a boss trial counts a blow before anything the hero wears took from it) */
+  if (inst.ground.trial === true) c.raw = Math.round(whole * mult * (roll / 1000));
   if (c.trace && typeof c.trace === 'object') Object.assign(c.trace, { base, mult, gap, cond, steps, ratio: ratioAt(steps), roll, crit: c.crit, n });
   return n;
 }
@@ -362,7 +393,8 @@ export function blowAmount(inst, c) {
  */
 export function healAmount(inst, u, mean, c) {
   const L = lvOf(u);
-  const base = (c.hp ? mean : (mean / 1000) * (topBpOf(u) / 10000) * refHealth(L)) * (u.roads ? roadHeal(u, c) : 1);
+  /* (a shell in an arena wears out as a heal does there: heal-cut.js `fadePm`) */
+  const base = (c.hp ? mean : (mean / 1000) * (topBpOf(u) / 10000) * refHealth(L) * armBonus(inst.ground, u)) * (u.roads ? roadHeal(u, c) : 1) * (c.shell && u.fadePm > 0 ? (1000 - u.fadePm) / 1000 : 1);
   const gap = gearAgainSteps(inst.ground, u, u.gearPm) + (offensePm(u) - 1000 * L) / 1000 - underEntrySteps(inst, u);
   const cond = ledgerSteps(u, 'heal', withTraits(heroRows(u, 'heal', c, inst, null).concat(auraRowsOn(inst, u)), inst, u, 'heal', c)) + mightSteps(u);
   const steps = gap + cond;
@@ -379,7 +411,7 @@ export function healAmount(inst, u, mean, c) {
     least 1 mana once both are rounded at the hero's Level (a cost never falls under 1). `plain`: the cost with no Talent's share, what the
     cast trains Magic on (abilities.js fire). */
 export function manaOn(inst, u, n, full, plain) {
-  const k = !plain && u.roads && u.roads.mana ? roadShare(u, 'mana') : 1;
+  const k = plain ? 1 : (u.roads && u.roads.mana ? roadShare(u, 'mana') : 1) * (1 + effectPm(u, 'costPm') / 1000);
   if (!(n > 0) || !onScale(inst)) return n > 0 && k !== 1 ? Math.max(1, Math.round(n * k)) : n;
   const L0 = refLevelOf(inst.ground);
   const at = (m) => Math.max(1, Math.round((m * k * refMana(lvOf(u))) / refMana(L0)));

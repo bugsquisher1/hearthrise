@@ -21,6 +21,7 @@ import { goldOf, bankOf } from '../../../session/item-sections.js';
 import { MARKET_TABS } from '../../market-model.js';
 import { WANT_RARITIES, WANTED_KIND } from '../../market-wanted.js';
 import { askUp } from '../../armed-ask.js';
+import { traitAttr } from '../../trait-tip.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { slotTraits } from '../../../render/source-names.js';
@@ -119,7 +120,7 @@ function patchPop(v, leaf) {
   const { root, cs, sc } = v, drops = leaf === 'goods' ? [sortDrop(cs)] : (leaf === 'rares' ? raresDrops(sc) : []).concat((leaf === 'rares' || leaf === 'wanted') && sc.wform.piece ? wantSlotDrop(sc) : []), pop = root.querySelector('.mk-pop'), d = drops.find((x) => x.id === sc.iron.drop);
   prop(pop, 'hidden', !d);
   if (!d) return;
-  markup(pop, d.opts.map(([id, l]) => '<button type="button" class="mk-opt" role="option" data-hs-act="mi-pick" data-drop="' + d.id + '" data-v="' + esc(id) + '" aria-selected="' + (id === d.on) + '">' + esc(l) + '</button>').join(''));
+  markup(pop, d.opts.map(([id, l]) => '<button type="button" class="mk-opt" role="option" data-hs-act="mi-pick" data-drop="' + d.id + '" data-v="' + esc(id) + '" aria-selected="' + (id === d.on) + '"' + (d.id === 'trait' && id ? traitAttr([{ id, rank: sc.rares.rank }]) : '') + '>' + esc(l) + '</button>').join(''));
   const at = root.querySelector('[aria-haspopup][data-drop="' + d.id + '"]');
   if (!at) return;
   const b = at.getBoundingClientRect(), box = pop.offsetParent ? pop.offsetParent.getBoundingClientRect() : b;
@@ -194,7 +195,7 @@ function pickFrom(o, drop, val) {
 export function actIron(o, action, ev, el) {
   const { ctx, cs, sc, repaint } = o, f = sc.offers;
   /* the hover card: a Rare's piece, an offer's item */
-  if (action === 'mi-rare' || action === 'mi-want' || action === 'mi-offer' || action === 'mi-offer-item') {
+  if (action === 'mi-rare' || action === 'mi-want' || action === 'mi-offer' || action === 'mi-offer-item' || action === 'mi-name') {
     if (ev.type === 'mouseover') {
       const l = action === 'mi-rare' ? (sc.rares.rows || []).find((x) => x.id === el.getAttribute('data-listing')) : null, id = l ? l.piece.base : el.getAttribute('data-item');
       if (id) showTip(ctx.doc, el, id, Object.assign({ ground: heroGroundOf(cs) }, l ? { piece: l.piece } : {}));
@@ -202,7 +203,7 @@ export function actIron(o, action, ev, el) {
     }
     if (ev.type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
   }
-  if (ev.type !== 'click') return false;
+  if (ev.type !== 'click' || action === 'mi-name') return false;
   hideTip(ctx.doc);
   if (actWantedList(o, action, el)) return true;
   if (action === 'mi-drop') { const d = el.getAttribute('data-drop'); sc.iron.drop = sc.iron.drop === d ? null : d; repaint(); return true; }

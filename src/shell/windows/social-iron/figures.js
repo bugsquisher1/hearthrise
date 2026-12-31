@@ -7,7 +7,7 @@
 // The look is the server's: an outfit it named, else the hero's role's own (hunt-outfits.js outfitSprite). Nothing here is a number.
 // ════════════════════════════════════════════════════════════════════════
 import { motionReduced, breathAt } from '../../../render/motion.js';
-import { outfitArt, outfitMasks, outfitHead, drawOutfit, dyesOf } from '../../../render/outfit-sprite.js';
+import { outfitArt, outfitMasks, outfitHead, drawOutfit, dyesOf, FIGURE_WIDE } from '../../../render/outfit-sprite.js';
 import { outfitSprite } from '../../../data/hunt-outfits.js';
 import { lookColors } from '../../../data/outfits.js';
 import { heroSprite, heroDye } from '../../../session/hero-look.js';
@@ -25,7 +25,8 @@ const MOST = 240;   // lit frames kept: four heroes' twelve steps and room for t
 /** What a hero is drawn as: { sprite, dye }. `who`: an open hero of this account, or { outfit, role, weapon, dye } as the server named them. */
 export const lookOf = (who) => (who && typeof who.read === 'function' ? { sprite: heroSprite(who), dye: heroDye(who) } : { sprite: outfitSprite(who && who.outfit, who && who.role, who && who.weapon), dye: (who && who.dye) || null });
 
-const marks = (look) => ' data-so-sprite="' + look.sprite + '"' + (look.dye ? ' data-so-dye="' + look.dye + '"' : '');
+/* `data-wide`: a look past the body's box, which a low stand sets lower (outfit-sprite.js) */
+const marks = (look) => ' data-so-sprite="' + look.sprite + '"' + (FIGURE_WIDE.includes(look.sprite) ? ' data-wide' : '') + (look.dye ? ' data-so-dye="' + look.dye + '"' : '');
 /** A hero standing: `dir` the way it faces, `light` a fire's side and strength (-1..1, 0 none), `still` held on one frame. */
 export const figureHtml = (look, o = /** @type {{ dir?: string, light?: number, still?: boolean, cls?: string }} */ ({})) => '<canvas class="so-hero' + (o.cls ? ' ' + o.cls : '') + '" width="64" height="64" aria-hidden="true"' + marks(look)
   + ' data-so-dir="' + (o.dir || 's') + '"' + (o.light ? ' data-so-light="' + o.light + '"' : '') + (o.still ? ' data-so-still' : '') + '></canvas>';

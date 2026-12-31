@@ -108,6 +108,8 @@ function sanitizeSeen(v, max) {
   for (const [id, n, at] of rows.slice(0, max)) out[id] = [n, at];
   return out;
 }
+/** Boss ids, each once. */
+const sanitizeBosses = (v) => (Array.isArray(v) ? [...new Set(v.filter((id) => typeof id === 'string' && ITEM_ID.test(id)))].slice(0, 64) : []);
 const sanitizeBagSeen = (v) => sanitizeSeen(v, BAG_SEEN_MAX);
 const sanitizeStoreSeen = (v) => sanitizeSeen(v, STORE_SEEN_MAX);
 
@@ -134,12 +136,16 @@ function sanitizeBagView(v) {
 
 /** The Storage window's remembered view: the category row and the sort (the same bag-model.js ids), `press: 'all'` when a plain press moves a whole stack,
     and the chest that stands open, or every chest in one grid (`combined`). */
+/* the food and drinks whose "used by no hero" line the player closed, the newest kept */
+export const UNUSED_MAX = 24;
 function sanitizeStoreView(v) {
   const out = sanitizeBagView(v);
   delete out.advanced;
   if (isObj(v) && v.press === 'all') out.press = 'all';
   if (isObj(v) && typeof v.chest === 'string' && ID.test(v.chest)) out.chest = v.chest;
   if (isObj(v) && v.combined === true) out.combined = true;
+  const unused = isObj(v) && Array.isArray(v.unused) ? [...new Set(v.unused.filter((x) => typeof x === 'string' && ID.test(x)))].slice(-UNUSED_MAX) : [];
+  if (unused.length) out.unused = unused;
   return out;
 }
 
@@ -273,6 +279,8 @@ function sanitizeCoach(v) {
   if (typeof v.quiet === 'string' && /^[a-z0-9_]{1,256}$/.test(v.quiet) && typeof v.quietIn === 'string' && /^[A-Za-z0-9_:.-]{1,64}$/.test(v.quietIn)) {
     out.quiet = v.quiet; out.quietIn = v.quietIn;
   }
+  /* the lesson this trip to town has had up (src/shell/coach-trips.js), and the visit it was up in */
+  if (typeof v.lesson === 'string' && /^[a-z]{1,16}$/.test(v.lesson) && typeof v.lessonIn === 'string' && /^[A-Za-z0-9_:.-]{1,64}$/.test(v.lessonIn)) { out.lesson = v.lesson; out.lessonIn = v.lessonIn; }
   if (typeof v.back === 'string' && /^[A-Za-z0-9_:.-]{1,64}$/.test(v.back)) out.back = v.back;
   /* the last-seen stamp that return's line was told from (away-recap.js awayMinMsOf) */
   if (out.back && Number.isSafeInteger(v.backAt) && v.backAt >= 0) out.backAt = v.backAt;
@@ -366,6 +374,7 @@ const SANITIZERS = Object.freeze({
   stackWindows: sanitizeSwitch,     // display preference: windows stay open side by side instead of one at a time, one for every hero (src/data/the-path.js STACK_WINDOWS); gates and spends nothing
   useLines: sanitizeSwitch,         // display preference: the marks on the new action bar's Health and Mana rings, one for every hero (src/data/hunt-hud.js USE_LINES); gates and spends nothing
   showEveryWindow: sanitizeSwitch,  // display preference: the top bar lists every window and the Path hides none, one for every hero (src/data/the-path.js); gates and spends nothing
+  skipFirstSteps: sanitizeSwitch,   // display preference: a new account's tutorial skipped, one for every hero (src/data/quests.js SKIP_STEPS); every window shows, nothing is paid or unlocked
   fxSelf: valuePick(FX_ALPHA_ROW.self),       // display preference: how strong the viewed hero's effects look, one for every hero (src/hunt-view/fx-prefs.js); gates and spends nothing
   fxPeer: valuePick(FX_ALPHA_ROW.peer),       // display preference: the same for every other hero in the hunt; gates and spends nothing
   fxMonster: valuePick(FX_ALPHA_ROW.monster), // display preference: the same for the monsters' hits and spells; gates and spends nothing
@@ -375,6 +384,9 @@ const SANITIZERS = Object.freeze({
   scene: sanitizeScene,             // display state: Town or Home as the viewer last picked it, back after a reload (live audit 2026-12-07; src/app/world-pane.js); gates and spends nothing
   chatAlpha: valuePick(CHAT_ALPHA), // display preference: how dark the new Chat's shade is, a percent, one for every hero (src/data/panel-alpha.js); gates and spends nothing
   chatTimes: sanitizeSwitch,        // display preference: whether Chat's lines show their time, one for every hero (src/data/panel-alpha.js); gates and spends nothing
+  ultimateSeen: (v) => (typeof v === 'string' && /^[a-z_]{1,40}$/.test(v) ? v : undefined), // display state: the Ultimate Ability Talents has opened on because the action bar lacks it (src/shell/ultimate-waiting.js); gates and spends nothing
+  vowSeen: (v) => (typeof v === 'string' && /^[a-z_]{1,40}$/.test(v) ? v : undefined), // display state: the Vow taken by Auto-Allocate that the player pressed Keep on (src/shell/windows/talents/overview.js); gates and spends nothing
+  abilitySeen: sanitizeBosses,      // display state: the abilities waiting for a slot as this hero's icon in the Party list was last pressed (src/shell/hero-todo.js); gates and spends nothing
   tasksSeen: sanitizeTasksSeen,     // display state: the newest paid hunting task the Tasks list has shown this hero (src/shell/widgets/iron-tasks.js); gates and spends nothing
   chatOpen: sanitizeSwitch,         // display preference: whether Chat stands open as the screen comes up, one for every hero (src/data/shell-windows.js startsOpen); gates and spends nothing
   sfxOn: sanitizeSwitch,           // display preference: whether sound effects play, one for every hero (src/data/sounds.js); gates and spends nothing
@@ -397,6 +409,8 @@ const SANITIZERS = Object.freeze({
   sfxBack: sanitizeSwitch,          // display preference: whether sound plays while another window is in use, one for every hero; gates and spends nothing
   chatSize: wordPick(CHAT_SIZE),    // display preference: the size of Chat's lines, one for every hero (src/shell/windows/chat-iron.js); gates and spends nothing
   crierShown: sanitizeSwitch,       // display preference: whether Chat shows the Town Crier's lines and the townsfolk's tips, one for every hero (the same file); gates and spends nothing
+  bossReports: sanitizeSwitch,      // display preference: whether a boss's fall is told: the first one's card, a boss hall's report, one for every hero (src/shell/boss-reports.js); gates and spends nothing
+  bossesTold: sanitizeBosses,       // display state: the bosses whose first fall was told, so the card never comes twice (src/shell/boss-reports.js); gates and spends nothing
   chatClean: sanitizeSwitch,        // display preference: whether Chat hides offensive words, one for every hero (the same file); gates and spends nothing
   keys: wordPick(KEY_PICK),         // display preference: the keys the player moved, one for every hero (src/data/key-picks.js, src/shell/key-map.js); gates and spends nothing
   buyAsk: wordPick(CONFIRM_OVER),   // display preference: the gold a purchase asks first from, one for every hero (src/shell/spend-ask.js); it adds a question and spends nothing

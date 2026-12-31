@@ -49,6 +49,7 @@ export const SUMMARY_TEXT = Object.freeze({
   for_upgrade: 'Upgrade for {name}',
   /* the press names its hero, and the line under the find says why it is that one's (Tyler 2026-12-26) */
   don_on: 'Equip on {name}',
+  don_full: 'Inventory Full: {names}',
   don_why: '{weight} suits {name}\'s role',
   for_side: 'Trade-off for {name}',
   for_side_trade: 'Trade-off for {name}: {trade}',
@@ -151,6 +152,7 @@ export const SUMMARY_TEXT = Object.freeze({
   /* ...its press: the card closes and the hero stands in town, where the coach walks the town steps to that ground (back-in-town.js `town`) */
   alone_go: 'Go',
   /* the Burning Tower's first climb */
+  quests_n: 'Quest Rewards ({count})',
   tower_title: 'Climb the Burning Tower',
   tower_words: 'Each floor is harder than the last. If you lose a fight, you keep all your XP.',
   tower_go: 'Climb',
@@ -171,6 +173,7 @@ export const SUMMARY_TEXT = Object.freeze({
   crew_stacks: { one: '{name} 1 stack', other: '{name} {n} stacks' },
   crew_items: { one: '{name} 1 item', other: '{name} {n} items' },
   crew_one: '{name}: {words}',
+  crew_row: '{name} · {words}',
   equipping: 'Equipping…',
   equipped: { one: 'Equipped 1 piece', other: 'Equipped {count} pieces' },
   equipped_named: 'Equipped {items}',
@@ -212,6 +215,7 @@ export const SUMMARY_TEXT = Object.freeze({
   times_with: 'Returned with party',
   times_on: 'Hunting',
   times_row: '{time} · {why}',
+  left_early: { one: '{count} hero left early: {why}', other: '{count} heroes left early: {why}' },
   /* the ground's hunt ends at a Level (src/data/hunt-grounds.js endsAtLevel: the Mill Cellar's 5); {level} that Level, the _plain form when the
      card cannot name the ground's row. The card's Next ground row names where to go. */
   end_outgrown: 'Ready for the next hunting ground.',
@@ -234,7 +238,7 @@ export const SUMMARY_TEXT = Object.freeze({
   end_gold_out_floor: 'Gold Reserve of {floor} reached. Supply purchases stopped.',
   /* A RESERVE OF 0 IS NO RESERVE (QA pass 11 F6: "Gold reserve reached (0 gp) · Tip: lower the gold reserve"): the purse ran out */
   /* the end card's Bless, asked once when it costs gold (the Shop's Services asks the same) */
-  bless_ask: 'Bless for {price}? The Blessing is consumed on death.',
+  bless_ask: 'Bless {name} for {price}? The Blessing is consumed on death.',
   end_gold_gone_why: 'You ran out of gold. Supplies cost {spent} and monsters dropped {coins}.',
   end_gold_gone_floor: 'You ran out of gold, so you stopped buying supplies.',
   /* the bag's last space taken with Storage full too (2580-hunt-loot-to-storage.sql; the hunt ends bag_full): the card's Expand link sits beside it */
@@ -302,6 +306,7 @@ export const SUMMARY_TEXT = Object.freeze({
   rp_seals: 'Seals',
   /* {rarity} is item.rarity_* */
   rp_seal: { one: '{rarity} Seal', other: '{rarity} Seal ×{n}' },
+  rp_drops: { one: '{rarity} Drop', other: '{rarity} Drops ×{n}' },
   rp_found_now: 'Found This Hunt',
   rp_found_before: 'From Earlier Hunts',
   rp_slain: '{name} was slain by {monster}.',
@@ -314,15 +319,19 @@ export const SUMMARY_TEXT = Object.freeze({
   rp_held: 'Held by {name}',
   rp_highlights: 'Hunt Highlights',
   /* Hunt Highlights: a creature this hero had never killed before, and the hunt that beat the hero's best (the hero named where the party has several) */
+  rp_vs_xp: 'XP/h vs. Last Hunt',
+  rp_vs_net: 'Profit/h vs. Last Hunt',
+  rp_last_hunt: 'Last Hunt Here',
   rp_first: 'First Kill',
   rp_best_by: 'Personal Best ({name})',
   /* one hero's part of the party's damage, healing or damage taken */
-  rp_share: '{pct}% of Party Total',
+  rp_share: '{pct}% of Party',
   rp_standing: '{side} Standing',
   rp_spare_for: 'Sell Spare Gear for {total}',
   rp_next: 'Next Seal',
   /* the foot under the new UI: Hunt Again's one name, and why it waits; a Rare put on in a hunt goes on at the next save */
   rp_again: 'Hunt Again',
+  rp_start_next: 'Start Next Hunt',
   rp_coming: 'Party Returning to Town',
   rp_tired: 'No Stamina Remaining',
   rr_coming: 'Equipping',
@@ -342,6 +351,10 @@ export const SUMMARY_TEXT = Object.freeze({
   rr_item_level: 'Item Level',
   rr_req: 'Required Level',
   rr_ground: 'Found In',
+  rr_from: 'Dropped By',
+  rr_odds: 'Drop Chance',
+  rr_new_trait: 'New Trait',
+  rr_new_signature: 'New Signature Item',
   rr_level: 'Level',
   rr_from_to: '{from} → {to}',
   rr_xp: 'XP Gained',

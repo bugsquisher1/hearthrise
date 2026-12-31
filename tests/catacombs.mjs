@@ -144,6 +144,8 @@ async function storeFood(db, food) {
   const store = slots.filter((s) => s && s.id === 'd_food_store' && s.action && s.action.type === 'consume');
   if (store.length !== 1) throw new Error(`HARNESS: the hero's bar has ${store.length} store food slot(s), want 1: ${JSON.stringify(slots).slice(0, 300)}`);
   store[0].action.id = food;
+  /* its tree's Ultimate left off: Topple keeps a lone hero up past the settle's end, and the doors arm wants a fall (join of 3500-3504) */
+  for (const s of slots) if (s && s.action && s.action.id === 'topple') Object.assign(s, { action: { type: 'ability', id: 'turning_cut' }, conditions: [] });
   await db.query(`insert into public.player_action_sets (user_id, slot, preset, name, slots) values ($1, 0, public.hr_hunt_active_set($1, 0), 'Descent', $2::jsonb)
                   on conflict (user_id, slot, preset) do update set slots = excluded.slots`, [UID, JSON.stringify(slots)]);
 }

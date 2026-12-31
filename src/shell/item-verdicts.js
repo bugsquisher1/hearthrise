@@ -23,8 +23,8 @@
 import { ITEMS } from '../data/items.js';
 import { SIGNATURES } from '../data/signatures.js';
 import { expandItemSlot } from '../data/gathering.js';
-import { ABILITIES, disciplineAbilities, isMove, pairedWith } from '../data/abilities.js';
-import { shootsItem, shotArmOf, disciplineOf, wornRoleKey } from '../data/hunt-roles.js';
+import { ABILITIES, disciplineAbilities, isMove, rivalsOf } from '../data/abilities.js';
+import { shootsItem, shotArmOf, disciplineOf, wornRoleKey, roleWeaponOf } from '../data/hunt-roles.js';
 import { JEWEL_PERKS } from '../data/jewelry.js';
 import { armorSetBonus, jewelPerksOf } from '../core/combat.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
@@ -54,6 +54,10 @@ export const ROLE_KEYS = Object.freeze({
   mage: CASTER,
   healer: Object.freeze(['magicAtkB', 'magicStrB', 'magicPlus', 'mightPm', 'defB', 'steadyPm', 'mana', 'hp']),
 });
+/* ...and a front-row Magic weapon's (Spirit Blades, a melee_dps by its place): its damage reads Magic Attack and Magic Strength, so by the melee list a 21,000 gp
+   pair over the practice one read No Difference (first-hour reviews, 2026-12-29) */
+const FRONT_MAGIC = Object.freeze(['magicAtkB', 'magicStrB', 'magicPlus', 'mightPm', 'defB', 'critB', 'steadyPm', 'hp']);
+const keysOf = (hero) => (hero.role === 'melee_dps' && num(ITEMS[hero.eq.weapon], 'magicAtkB') > 0 ? FRONT_MAGIC : ROLE_KEYS[hero.role] || []);
 /* one point of each on one scale, to tell the best of several upgrades; a Trait of the hero's own seat outweighs a Tier of numbers */
 const WEIGH = Object.freeze({ hp: 1 / 40, mana: 1 / 40, critB: 200, mightPm: 1, steadyPm: 1 / 10, resist: 1 / 20, bane: 50 });
 /* a jewelry perk's size is no measure of its worth (Surge at 6.7% and Steady at 20% are sized to the same 1%: jewelry.js): each weighs as Keen's Critical Chance does */
@@ -109,7 +113,7 @@ const defenseIn = (eq, hero, slot = '', item = null) => Object.keys(eq).reduce((
 const resistOf = (eq, k) => Object.values(eq).reduce((n, id) => n + num((ITEMS[id] || {}).resistPm, k), 0);
 
 export function changesOf(item, hero, slot) {
-  const now = hero.eq, then = setAfter(item, hero, slot).eq, own = ROLE_KEYS[hero.role] || [], out = [];
+  const now = hero.eq, then = setAfter(item, hero, slot).eq, own = keysOf(hero), out = [];
   const add = (key, delta, main) => { const d = round(delta); if (d) out.push({ key, delta: d, main }); };
   /* five pieces of one tier and weight give Critical Chance (core/combat.js armorSetBonus): the piece that breaks a set gives it up (gear check G5) */
   const setCrit = (eq) => (armorSetBonus(eq, ITEMS) || { critB: 0 }).critB;
@@ -144,7 +148,7 @@ function plays(s, eq) {
   const runes = (family, of) => has.filter((a) => a.rune && (ITEMS[a.rune] || {}).family === family && (of === 'heal' ? a.lane === 'heal' : of === 'shell' ? a.shieldPm > 0 : true));
   const rune = (family, of) => !family || runes(family, of).length > 0;
   /* a rule that starts from one element and pays in another (Stoker's Ring) needs both on one bar: a Bow's Flame Volley and Rime Volley are a pair, so it holds one */
-  const both = (r) => !r.family || !s.family || r.family === s.family || runes(r.family, r.on).some((a) => runes(s.family).some((b) => pairedWith(a.id) !== b.id));
+  const both = (r) => !r.family || !s.family || r.family === s.family || runes(r.family, r.on).some((a) => runes(s.family).some((b) => !rivalsOf(a.id).includes(b.id)));
   const saves = s.saves || {}, raise = s.raise || {};
   /* one rule the hero can play is enough: Bannerman's Pavise hears a Challenge or a Pinning Throw. */
   /* "when a shield you cast breaks" names no ability: any shield cast will do, and `move` is only the picture it is drawn with (Grave Guard's Mail) */
@@ -169,7 +173,7 @@ export function stackMates(id) {
 export function stackClash(id, item, row, rows = []) {
   const u = traitUse(id);
   if (!u || !row || !row.slot || row.need) return null;
-  const find = (hero, slots, ok) => slots.map((k) => ({ it: wornIn(hero, k) })).flatMap(({ it }) => (it ? it.traits.map((tr) => ({ id: tr.id, item: it })) : [])).find((x) => ok(traitUse(x.id) || {}));
+  const find = (hero, slots, ok) => slots.map((k) => ({ it: wornIn(hero, k) })).flatMap(({ it }) => (it ? it.traits.map((tr) => ({ id: tr.id, rank: tr.rank, item: it })) : [])).find((x) => ok(traitUse(x.id) || {}));
   const mine = find(row.hero, Object.keys(setAfter(item, row.hero, row.slot).eq).filter((k) => k !== row.slot), (o) => o.key === u.key);
   if (mine) return { ...mine, hero: null };
   for (const r of u.party ? rows : []) {
@@ -195,17 +199,25 @@ export const ammoDamage = (id) => (id ? round(ratioAt(ammoStepsOf(id)) - 1) : 0)
    and a Trait that raises healing). True for armor of a weight the hero's role does not wear, over a piece of its own weight or with one in its bag it can put
    on. Over a bare slot with nothing better at hand it is judged on its numbers. */
 function offRole(item, hero, worn) {
-  if (!offRoleWeight(item.id, hero.role)) return false;
-  return (!!worn && !offRoleWeight(worn.id, hero.role))
-    || (hero.bag || []).some((r) => ITEMS[r.id] && ITEMS[r.id].slot === ITEMS[item.id].slot && !offRoleWeight(r.id, hero.role) && !unmetOf(r.id, hero));
+  if (!offRoleWeight(item.id, hero.role, hero.eq.weapon)) return false;
+  return (!!worn && !offRoleWeight(worn.id, hero.role, hero.eq.weapon))
+    || (hero.bag || []).some((r) => ITEMS[r.id] && ITEMS[r.id].slot === ITEMS[item.id].slot && !offRoleWeight(r.id, hero.role, hero.eq.weapon) && !unmetOf(r.id, hero));
 }
 
-/** May a screen lead the player to put this on, its press lit? A Trade-off only when it gives more than it costs and is armor of the hero's own weight. */
-export const ledTo = (row) => !!row && !row.offRole && !(row.score < 0);
+/* ANOTHER KIND OF WEAPON IS THE PLAYER'S OWN PICK (a player's report, 2026-12-28: a tank went from sword and shield to a wand on one press of Equip). Equip Upgrades never
+   changes the kind (upgrade-pick.js sameHands), so no screen recommends one either: with better numbers it is a Trade-off, never an Upgrade
+   (play review 2026-12-29: a club read Upgrade for a scythe hero). Empty hands have no kind to keep. */
+const otherArm = (item, slot, worn) => slot === 'weapon' && !!worn && roleWeaponOf(ITEMS[item.id]) !== roleWeaponOf(ITEMS[worn.id]);
+
+/** May a screen lead the player to put this on, its press lit? A Trade-off only when it gives more than it costs and is armor of the hero's own weight; never another role
+    or another kind of weapon. */
+export const ledTo = (row) => !!row && !row.offRole && !row.otherArm && row.verdict !== 'build' && !(row.score < 0);
+/** The hero's role before and after, when putting it on changes it to another, else null: such a press asks first. */
+export const roleMove = (row) => (row && row.verdict === 'build' && row.role && row.hero.role ? { from: row.hero.role, to: row.role } : null);
 
 export function verdictFor(item, hero, at = null) {
   const slot = at || slotFor(item, hero), worn = slot ? wornIn(hero, slot) : null;
-  const row = { hero, slot, worn, off: null, freed: false, changes: [], gain: [], lost: [], levels: 0, score: 0, verdict: 'cannot', need: null, ammo: false, copy: false, offRole: false, role: hero.role };
+  const row = { hero, slot, worn, off: null, freed: false, changes: [], gain: [], lost: [], levels: 0, score: 0, verdict: 'cannot', need: null, ammo: false, copy: false, offRole: false, otherArm: false, role: hero.role };
   if (item.worn && item.worn.hero === hero.slot) { row.verdict = 'worn'; return row; }
   row.need = unmetOf(item.id, hero);
   if (!slot || row.need) return row;
@@ -219,6 +231,7 @@ export function verdictFor(item, hero, at = null) {
   if (!item.piece && !(hero.pieces[slot] && hero.pieces[slot].base === hero.eq[slot]) && hero.eq[slot] === item.id) { row.verdict = 'same'; row.copy = true; return row; }
   const after = setAfter(item, hero, slot), role = roleOfSet(after.eq);
   row.offRole = offRole(item, hero, worn);
+  row.otherArm = otherArm(item, slot, worn);
   row.off = after.off.length ? wornIn(hero, after.off[0]) : null;
   /* a two-handed weapon counts for both hands (gear check G13: an iron sword over a maul read as an Upgrade) */
   row.freed = slot === 'weapon' && !!worn && (ITEMS[worn.id] || {}).twoHanded === true && ITEMS[item.id].twoHanded !== true && !after.eq.shield;
@@ -240,7 +253,7 @@ function judge(row) {
   const main = row.changes.filter((c) => c.main), up = main.some((c) => c.delta > 0) || row.levels > 0 || row.gain.some((tr) => tr.used), down = main.some((c) => c.delta < 0) || row.levels < 0 || row.lost.some((tr) => tr.used) || row.freed;
   row.score = row.levels + main.reduce((n, c) => n + c.delta * weighOf(c.key), 0)
     + row.gain.reduce((n, tr) => n + (!tr.used ? 0 : seatOf(tr) === row.hero.role ? SEAT_TRAIT : USED_TRAIT), 0);
-  row.verdict = up && (down || row.offRole) ? 'tradeoff' : up ? 'upgrade' : down ? 'downgrade' : 'same';
+  row.verdict = up && (down || row.offRole || row.otherArm) ? 'tradeoff' : up ? 'upgrade' : down ? 'downgrade' : 'same';
   return row;
 }
 
@@ -248,7 +261,7 @@ export function verdictsFor(item, heroes) {
   const out = (heroes || []).filter(Boolean).map((h) => verdictFor(item, h));
   if (out.length && out[0].slot === 'ammo') return out;
   /* a Signature is Recommended only to a hero whose weapon plays it; for the rest its numbers stay a plain Upgrade (Riverstone Earrings, a Water heal's, for a hammer hero: played 2026-12-25) */
-  const best = out.filter((r) => r.verdict === 'upgrade' && !r.gain.some((tr) => tr.signature && !tr.used)).sort((a, b) => b.score - a.score)[0];
+  const best = out.filter((r) => r.verdict === 'upgrade' && !r.otherArm && !r.gain.some((tr) => tr.signature && !tr.used)).sort((a, b) => b.score - a.score)[0];
   if (best) best.verdict = 'best';
   return out;
 }

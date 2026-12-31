@@ -7,13 +7,12 @@
 // tools/qa/local-world.mjs: the real play.html and engine on the replayed chain. Only this process's in-memory database moves.
 // A manual walk (tests/guards-unregistered.json); the card order is pinned in CI by tests/hunt-core/sewer.mjs first-hour-roads.
 //
-//   NS-1  town at minute 0: a card is on screen and names Tamsin's tally
-//   NS-2  the first hunt: a card is on screen under the hunt bar
-//   NS-3  the Cellar ends at Level 5: the end card's one gold press is Recruit your party and its words name the Sewer
-//   NS-4  Recruit N heroes: the same press seats every recruit in the first hero's party (the server's seats)
-//   NS-5  back in town: the end card leads to the Sewer, and once it is closed the coach card is Enter The Sewer as a Party, before Sell junk
+//   NS-1  a new hero in town: the first screen is up, three recruits on it and one gold press
+//   NS-2  that press seats all four in one party and starts the Mill Cellar on the server
+//   NS-3  the Cellar ends: Level 5 for all four, and the end card names The Sewer
+//   NS-5  back in town, tips pressed away: a card is Enter The Sewer as a Party
 //   NS-6  Hunts: Recommended names the Sewer and the Sewer is the picked line (card, list and end card name one ground)
-//   NS-7  Enter: four heroes hunt the Sewer on the server, four presses from the end card
+//   NS-7  Enter: four heroes hunt the Sewer on the server
 //   NS-8  the browser closed: the four hunts keep running on the server
 // mutant-anchors: none — a manual walk of the real game
 // ════════════════════════════════════════════════════════════════════════
@@ -42,44 +41,35 @@ try {
   let presses = 0;
   const press = async (sel) => { await page.click(sel); presses++; await page.waitForTimeout(2500); };
 
+  const open = () => sql(`select slot, hunt_id from public.hunt_sessions where ended_at is null order by slot`);
   await p.createHero('Stepper');
-  await page.waitForTimeout(1500);
-  const c1 = await card();
-  step('NS-1 town at minute 0: a card names Tamsin\'s tally', /Tamsin/.test(c1), c1);
-  await p.shot('town');
+  const START = '[data-hs-act="recruit-go"]:not([disabled]), [data-hs-act="recruit-send"]:not([disabled])';
+  const first = await page.waitForSelector(START, { timeout: 30000 }).then((b) => b.innerText(), () => '');
+  step('NS-1 the first screen is up on its own, one press on it', /Start Hunt/i.test(first), first || await card());
+  await p.shot('first-screen');
 
-  await p.enterHunt('mill_cellar');
-  await page.waitForTimeout(3000);
-  const c2 = await card();
-  step('NS-2 the first hunt: a card is on screen', c2.length > 0, c2);
+  await press(START);
+  for (let i = 0; i < 20 && (await open()).length < 4; i++) await page.waitForTimeout(1000);
+  const cellar = await open(), seated = (await sql(`select count(*)::int as n from public.hunt_party_members`))[0].n;
+  step('NS-2 one press: four heroes in one party hunt the Mill Cellar', seated === 4 && cellar.length === 4 && cellar.every((r) => r.hunt_id === 'mill_cellar') && presses === 1, seated + ' ' + JSON.stringify(cellar));
+  await p.shot('cellar');
 
-  for (let i = 0; i < 14; i++) { await world.skip(5); if ((await sql(`select ended_at from public.hunt_sessions order by entered_at desc limit 1`))[0].ended_at) break; }
-  await page.waitForSelector('.hsum-card', { timeout: 60000 });
+  for (let i = 0; i < 14 && (await open()).length; i++) await world.skip(1);
+  await page.waitForSelector('[data-hs-win="hunt-summary"]', { timeout: 60000 });
   await page.waitForTimeout(2000);
-  const sum = await page.evaluate(() => document.querySelector('.hsum-card').innerText.replace(/\s+/g, ' '));
-  const lead = await page.evaluate(() => [...document.querySelectorAll('[data-hs-win="hunt-summary"] button.is-primary')].filter((b) => b.offsetParent).map((b) => b.textContent));
-  step('NS-3 the end card: Recruit your party, and the Sewer named', JSON.stringify(lead) === '["Recruit Party"]' && /Sewer/.test(sum), JSON.stringify(lead) + ' ' + sum.slice(0, 300));
+  const sum = await page.evaluate(() => document.querySelector('[data-hs-win="hunt-summary"]').innerText.replace(/\s+/g, ' '));
+  const low = (await sql(`select min(level_xp)::int as xp, count(*)::int as n from public.player_state`))[0];
+  step('NS-3 the Cellar is over for all four and the end card names The Sewer', !(await open()).length && low.n === 4 && low.xp > 0 && /Sewer/.test(sum), JSON.stringify(low) + ' ' + sum.slice(0, 300));
   await p.shot('end-card');
 
-  presses = 0;
-  await press('[data-hs-win="hunt-summary"] button.is-primary');
-  await press('[data-hs-act="recruit-go"]');
-  await page.waitForTimeout(5000);
-  const seated = (await sql(`select count(*)::int as n from public.hunt_party_members`))[0].n;
-  const msg = await page.evaluate(() => document.querySelector('.hw-recruits-msg')?.textContent || '');
-  step('NS-4 one recruit press seats all four in one party', seated === 4 && /joined the party/.test(msg), seated + ' ' + msg);
-  await p.shot('recruited');
-
-  /* the Heroes window closed, the end card stands over the town again and leads on itself; closed too, the coach card names the first Talent Point and the Rat King task, then the same step */
-  const leads = () => page.evaluate(() => [...document.querySelectorAll('[data-hs-win="hunt-summary"] button.is-primary')].filter((b) => b.offsetParent).map((b) => b.textContent).join());
-  for (const b of await page.$$('.hs-win-close, [data-hs-close]')) await b.click().catch(() => {});
-  await page.waitForTimeout(2000);
-  const onward = await leads();
-  for (let i = 0; i < 4 && await leads(); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(600); }
-  await page.waitForTimeout(1500);
+  for (let i = 0; i < 4 && await page.$('[data-hs-win="hunt-summary"]'); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(600); }
   const cards = [await card()];
-  while (cards.length < 3 && /Talent Point|Rat King/.test(cards.at(-1))) { await page.click('button:has-text("Got It")'); await page.waitForTimeout(2000); cards.push(await card()); }
-  step('NS-5 back in town the next step is the Sewer as a party, on the end card and on the coach card', onward === 'Go to The Sewer' && /Enter The Sewer as a Party/.test(cards.at(-1)), onward + ' :: ' + cards.join(' >> '));
+  while (cards.length < 6 && !/Enter The Sewer as a Party/.test(cards.at(-1))) {
+    const got = page.locator('.hs-pointer .hs-coach-got').locator('visible=true').first();
+    if (await got.count()) await got.click().catch(() => {});
+    await page.waitForTimeout(2000); cards.push(await card());
+  }
+  step('NS-5 back in town a card is Enter The Sewer as a Party', /Enter The Sewer as a Party/.test(cards.at(-1)), cards.join(' >> '));
   await p.shot('town-party');
 
   await press('[data-hs-open="hunts"]');
@@ -92,9 +82,8 @@ try {
     if (!enter) break;
     await enter.click(); presses++; await page.waitForTimeout(4000);
   }
-  const open = await sql(`select slot, hunt_id from public.hunt_sessions where ended_at is null order by slot`);
-  step('NS-7 four heroes hunt the Sewer, four presses from the end card', open.length === 4 && open.every((r) => r.hunt_id === 'millrace_sewer') && presses <= 4,
-    presses + ' presses ' + JSON.stringify(open));
+  const sewer = await open();
+  step('NS-7 four heroes hunt the Sewer', sewer.length === 4 && sewer.every((r) => r.hunt_id === 'millrace_sewer'), presses + ' presses ' + JSON.stringify(sewer));
   await p.shot('hunting');
 
   await page.close();

@@ -20,7 +20,8 @@
 import { MENU_ENTRIES } from '../data/social-menu.js';
 import { refusalWords } from './intent-words.js';
 import { ASK_STANDS_MS } from './armed-ask.js';
-import { openFloatMenu, closeFloatMenu } from './windows/float-menu.js';
+import { openFloatMenu, closeFloatMenu, menuLine } from './windows/float-menu.js';
+export { menuWindow } from './windows/float-menu.js';
 import { escapeHtml as esc } from '../utils/dom.js';
 import { attr } from '../render/paint.js';
 import { t } from '../render/player-text.js';
@@ -117,12 +118,7 @@ export function mountContextMenu(ctx, roots, providers) {
     const html = '<b class="hw-menu-title">' + esc(title) + '</b>'
       + list.map((e) => '<button type="button" role="menuitem" class="hw-mi" data-hs-act="' + esc(e.id) + '"' + (e.off ? ' disabled' : '') + '>' + esc(e.label) + '</button>').join('')
       + '<p class="hw-menu-say" role="status" hidden></p>';
-    const say = (text) => {
-      const el = doc.querySelector('.hw-menu .hw-menu-say');
-      if (!el) return;
-      el.textContent = text;
-      el.hidden = false;
-    };
+    const say = (text) => menuLine(doc, text);
     let asked = '', age = 0;   // the entry asked in this opening: its next press runs it (a closed menu forgets it), for as long as any question stands (armed-ask.js)
     const unask = () => {
       view.clearTimeout(age);
@@ -141,7 +137,7 @@ export function mountContextMenu(ctx, roots, providers) {
           unask();
           if (ev.detail > 1) return;
           asked = e.id; btn.textContent = t('controls.sure'); say(e.ask);
-          age = view.setTimeout(() => { unask(); const line = doc.querySelector('.hw-menu .hw-menu-say'); if (line) line.hidden = true; }, ASK_STANDS_MS);
+          age = view.setTimeout(() => { unask(); say(null); }, ASK_STANDS_MS);
           return;
         }
         if (e.ask && ev.detail > 1) return;

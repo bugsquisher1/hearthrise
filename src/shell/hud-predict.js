@@ -6,7 +6,7 @@
 // HUD's XP ring and the analyzer's totals rise between saves from the SAME combat prediction the screen already plays
 // (src/hunt-view/live-engine.js gainsSince: the viewer's own Level XP and the kills it stood in the world for, after the envelope's
 // saved point). The arithmetic is the ledger's (src/hunt-view/hud-ledger.js, loaded with the engine). Level XP and kills are the engine's own;
-// coin is what those kills are worth on average (each kind's coin range, split by the heroes there). LOOT IS NEVER PREDICTED: the drop stream is
+// coin is the least those kills can have paid (each kind's lowest roll, split by the heroes there), so the save adds to it and never takes any back. LOOT IS NEVER PREDICTED: the drop stream is
 // the server's alone, and its value stands over the list of what dropped, one read for both (QA pass 11: an average kill's "Unsold loot value
 // 2 gp" over "Loot collected: Nothing yet", and 311 over a list of 309).
 //

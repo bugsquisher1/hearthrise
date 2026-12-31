@@ -5,8 +5,11 @@
 //   askCaches(account, cs, opened, done)   reads hr_cache_quote when one is owed (./held-quote.js); `moved` is the bag's caches, so a cache
 //                                          that lands or goes asks again
 //   cachesOf(cs)   { loading, off, why, q }, q { caches: { item: { fee, coin } }, offer: { id, item, offers } or null, day: { done, max }, press }
-//   openCache(account, cs, item)       ONE hr_cache_open at the fee the held quote shows
+//   openCache(account, cs, item, after)       ONE hr_cache_open at the fee the held quote shows. `behind`: sent on the heels of a pick (Open All).
+//                                      There before it, the server refuses it (one offer a hero) and it answers `early`: nothing moved
 //   pickOffer(account, cs, n)          ONE hr_cache_pick: offer `n` of the one the server holds
+//   openBest(account, cs, item, most)  ONE hr_cache_open_best (3190-caches-keep-best.sql): up to a press of one stack, the reward worth the most at the
+//                                      Shop kept from each; `opened.stop` says why the last one waits for the player: rare, upgrade or room
 //   openPlanned(account, cs)           ONE hr_cache_open_many for each cache the bag holds under an open plan, at the held quote's fee
 // An ok answer IS the character (rule 11) and its `cache` the fresh quote; a refusal's quote takes the held one's place before its words are
 // said, and the hero is re-read once (A20). Every fee, coin and offer is the server's: nothing here prices, draws or checks a rule.
@@ -59,10 +62,15 @@ export const askCaches = (account, cs, opened, done) => HOLD.ask(account, cs, KE
 export const cachesOf = (cs) => HOLD.of(cs, KEY);
 
 /* One press: the answer's envelope is the character, its quote the held one. */
-function press(cs, name, send) {
+function press(cs, name, send, behind = false) {
   return askVia(cs, name, async () => {
     const ans = await send(globalThis.crypto.randomUUID());
     const b = ans && isObj(ans.body) ? ans.body : {};
+    /* its quote is from before the pick: never taken */
+    if (behind && b.error === 'offer_open') return { ok: false, error: b.error, early: true };
+    /* a pick's answer that comes after the next cache's is older than what is held */
+    const old = !!cs.record && Number.isSafeInteger(b.version) && b.version < cs.record.version;
+    if (ans && ans.ok && b.ok === true && old) return { ok: true, took: offerOf(b.took), opened: isObj(b.opened) ? b.opened : null, stored: storedOf(b) };
     if (ans && ans.ok && b.ok === true) {
       /* the quote first: the load repaints a bag the opened cache has left, and the panel stays only for an offer it already holds (blind player
          2026-12-20: the last barrel paid and vanished with no pick). The bag the load brings then asks once more, a moved count. */
@@ -80,10 +88,17 @@ const usable = (account, cs) => !!account && !!account.server && !!cs && cs.stat
 const BAD = Object.freeze({ ok: false, error: 'bad_intent' });
 
 /** Open one `item` at the fee the held quote shows. */
-export function openCache(account, cs, item) {
+export function openCache(account, cs, item, behind = false) {
   const q = cachesOf(cs).q, c = q && id(item) ? q.caches[item] : null;
   if (!usable(account, cs) || !c) return Promise.resolve(BAD);
-  return press(cs, 'cache_open', (key) => account.server.rpc('hr_cache_open', { p_slot: cs.slot, p_item: item, p_fee: c.fee, p_idem: key }));
+  return press(cs, 'cache_open', (key) => account.server.rpc('hr_cache_open', { p_slot: cs.slot, p_item: item, p_fee: c.fee, p_idem: key }), behind);
+}
+
+/** Open as many of one stack as a press holds and never more than `most` (what the player confirmed), the server keeping the best of each: { ok, opened: { n, fee, items, coin, left, stop }, stored }. */
+export function openBest(account, cs, item, most) {
+  const q = cachesOf(cs).q, c = q && id(item) ? q.caches[item] : null;
+  if (!usable(account, cs) || !c) return Promise.resolve(BAD);
+  return press(cs, 'cache_open_best', (key) => account.server.rpc('hr_cache_open_best', { p_slot: cs.slot, p_item: item, p_fee: c.fee, p_most: most, p_idem: key }));
 }
 
 /** Keep offer `n` of the one the server holds. */

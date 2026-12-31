@@ -236,7 +236,7 @@ const MS = 'src/core/hunt/monster-spells.js';
 const UI = 'src/core/hunt/unit-index.js';
 const mutants = [
   { name: 'a raw kind read comes back (Follow reads the kind field)', case: 'no-raw-kind-reads',
-    edits: [[T, '  return on && on.alive && isEnemy(u, on) ? on.id : inst.world.leaderLast;', "  return on && on.alive && on.side === 'mon' ? on.id : inst.world.leaderLast;"]] },
+    edits: [[T, '  return on && on.alive && isEnemy(u, on) ? on.id : isPlaced(u) ? null : inst.world.leaderLast;', "  return on && on.alive && on.side === 'mon' ? on.id : inst.world.leaderLast;"]] },
   { name: 'a hero fights the monsters, whatever their side (targeting.js engaged)', case: 'a-turncoat-is-fought',
     edits: [[T, 'export const engaged = (inst, u) => engagedFoesOf(inst, sideOf(u));', 'export const engaged = (inst, u) => engagedMonstersOf(inst);']] },
   { name: 'the swing index groups the placed units by kind (unit-index.js)', case: 'a-turncoat-is-fought',
@@ -250,7 +250,7 @@ const mutants = [
   { name: 'the party is the heroes (conditions.js alliesOf)', case: 'the-bar-reads-sides',
     edits: [[C, 'const alliesOf = (inst, u) => alliesByIdOf(inst, sideOf(u));', 'const alliesOf = (inst, u) => inst.world.units.filter((a) => isHero(a) && a.alive).sort((a, b) => a.id - b.id);']] },
   { name: 'Follow follows only onto a monster (targeting.js followed)', case: 'the-bar-reads-sides',
-    edits: [[T, '  return on && on.alive && isEnemy(u, on) ? on.id : inst.world.leaderLast;', '  return on && on.alive && isMonster(on) ? on.id : inst.world.leaderLast;']] },
+    edits: [[T, '  return on && on.alive && isEnemy(u, on) ? on.id : isPlaced(u) ? null : inst.world.leaderLast;', '  return on && on.alive && isMonster(on) ? on.id : inst.world.leaderLast;']] },
   { name: 'ALONE counts every hero (abilities.js aloneIn)', case: 'the-bar-reads-sides',
     edits: [[A, '!world.units.some((o) => o !== hero && isAlly(hero, o) && o.alive === true);', '!world.units.some((o) => o !== hero && isHero(o) && o.alive === true);']] },
   { name: 'a heal takes every living hero (abilities.js allies)', case: 'heals-know-sides',

@@ -122,6 +122,9 @@
 :root[data-ui="iron"] .id-boardspot > span[hidden], :root[data-ui="iron"] .id-nametag[hidden] { display: none; }
 :root[data-ui="iron"] .id-plaque { left: var(--px); top: var(--py); transform: translateX(-50%); padding: 1px 9px 3px; font: 700 var(--t-micro)/1.15 var(--f-label); letter-spacing: .04em; color: var(--k-title); }
 :root[data-ui="iron"] .id-plaque > small { display: block; font: 500 var(--t-micro)/1.05 var(--f-ui); letter-spacing: 0; color: var(--k-label); }
+/* a laptop's page or a browser on half the screen: the five stand 180 or 120 px apart (stage.js), so a long name takes two lines; the panel says Recommended beside the weapon picked */
+:root[data-ui="iron"] .is-near .id-plaque { width: max-content; max-width: max(114px, calc(60px * var(--z) - 6px)); box-sizing: border-box; padding-inline: 4px; white-space: normal; text-wrap: balance; letter-spacing: 0; }
+:root[data-ui="iron"] .is-near .id-plaque > .id-best { display: none; }
 :root[data-ui="iron"] .id-spot > .id-mark:is(:hover, :focus-visible) + .id-plaque { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .id-spot > [aria-pressed="true"] + .id-plaque { color: var(--k-btn-hover); background: var(--k-body); box-shadow: 0 0 0 1px var(--k-void), 0 0 0 2px var(--k-warn), 0 0 0 3px var(--k-void); }
 :root[data-ui="iron"] .id-nametag { left: var(--px); top: var(--py); transform: translate(-50%, -100%); font: 700 var(--t-small)/1.1 var(--f-ui); color: var(--k-ink); }
@@ -153,18 +156,21 @@
 /* English stands a sentence to a line; the longer languages run on, in the same three lines */
 :root[data-ui="iron"] .id-rule:is(:lang(pt), :lang(pl)) { font-size: var(--t-small); line-height: 18px; }
 :root[data-ui="iron"] .id-rule > p:is(:lang(pt), :lang(pl)) { display: inline; }
-:root[data-ui="iron"] .id-weapons { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0 calc(2 * var(--m-ap)); margin: 0 0 calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .id-weapons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: start; gap: 0 calc(2 * var(--m-ap)); margin: 0 0 calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .id-weapon { padding: 0; border: 0; background: none; cursor: pointer; outline: none; text-align: center; font: 500 var(--t-micro)/1.1 var(--f-ui); color: var(--k-tab-n); }
+/* the squares of a row stand in line whatever their names need: "Spirit Blades", picked, took a second line and lifted its square (Tyler 2026-12-30) */
+:root[data-ui="iron"] .id-weapon > span { display: block; margin-inline: -6px; }
+:root[data-ui="iron"] .id-weapon:lang(en) > span { white-space: nowrap; }
 :root[data-ui="iron"] .id-weapons i { display: flex; align-items: center; justify-content: center; height: calc(21 * var(--m-ap)); margin: 0 0 1px; box-sizing: border-box; border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/well.png') 3 fill / calc(3 * var(--m-ap)) stretch; image-rendering: pixelated; }
-:root[data-ui="iron"] .id-weapons img { width: 32px; height: 32px; image-rendering: pixelated; }
+:root[data-ui="iron"] .id-weapons img { width: 32px; height: 32px; flex: none; image-rendering: pixelated; }
 :root[data-ui="iron"] .id-weapon:is(:hover, :focus-visible) { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .id-weapon:is(:hover, :focus-visible) i { filter: brightness(1.5); }
 :root[data-ui="iron"] .id-weapon[aria-checked="true"] { color: var(--k-btn-sel); font-weight: 700; }
 :root[data-ui="iron"] .id-weapon[aria-checked="true"] i { border-image-source: url('../../assets/ui/iron/kit/well-focus.png'); box-shadow: 0 0 0 1px var(--k-new); }
-/* nine weapons are two named rows on a tall window; a short one stands them in one row, and the picked one is named below */
+/* ten weapons are two named rows of five on a tall window; a short one stands them in one row, and the picked one is named below */
 :root[data-ui="iron"] .id-tall > .id-create > .id-fill { container: id-fill / size; }
 @container id-fill (max-height: 660px) {
-  :root[data-ui="iron"] .id-weapons { grid-template-columns: repeat(9, minmax(0, 1fr)); column-gap: 1px; }
+  :root[data-ui="iron"] .id-weapons { grid-template-columns: repeat(10, minmax(0, 1fr)); column-gap: 1px; }
   :root[data-ui="iron"] .id-weapons i { border-width: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"] .id-weapon > span { display: none; }
 }
@@ -181,6 +187,7 @@
 /* the Ranger's five pieces (both kinds of ammo) beside four abilities: 40 px sockets, or the last ability is cut off the window */
 :root[data-ui="iron"] .id-two:has(.ik-sock:nth-child(5)) .id-socks { gap: 0; }
 :root[data-ui="iron"] .id-two:has(.ik-sock:nth-child(5)) .ik-sock { width: 40px; height: 40px; background-size: 100% 100%; }
+:root[data-ui="iron"] .id-fill > .ik-sec[hidden] { display: none; }
 :root[data-ui="iron"] .id-colors { display: grid; gap: calc(2.5 * var(--m-ap)); }
 :root[data-ui="iron"] .id-colors > div { display: contents; }
 :root[data-ui="iron"] .id-colors:has([role]) { grid-template-columns: 1fr auto; column-gap: var(--m-ap); align-items: center; color: var(--k-label); }

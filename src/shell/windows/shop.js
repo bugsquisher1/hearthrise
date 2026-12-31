@@ -37,6 +37,8 @@
 // in place of the last answer (breaker BR3 2026-11-29: "Paid 1,500 gp." stood
 // over a press that bought nothing).
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/quests.js';
+import { owedOf } from '../../session/quest-sections.js';
 import { shopOf, bagOf, rulesOf, goldOf } from '../../session/item-sections.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { whole, gold, listWords } from '../../render/format.js';
@@ -65,7 +67,7 @@ import { moreHtml, showMore } from '../more.js';
 import { piecesOf, freePiecesOf } from '../../session/piece-sections.js';
 import { REFUSAL_WORDS } from '../../data/refusal-words.js';
 import { sellPiece, lockPieces } from '../../session/piece-intents.js';
-import { pieceName, traitWords, standingWord, nameWithTraits, levelWords } from '../piece-words.js';
+import { traitWords, nameWithTraits, levelWords, titleOf } from '../piece-words.js';
 import { paneDoor } from '../window-door.js';
 import { uiIron } from '../../render/ui-skin.js';
 import { bodyLoader } from '../body-loader.js';
@@ -196,7 +198,7 @@ function patchBuy(root, st, ctx) {
   patchGoals(root, st, ctx);
   /* The server's offers as the session reads them: gear and tools (item-sections.js shopOf drops any other kind),
      each kind under its own heading, in the server's order. */
-  const offers = st.shop ? st.shop.offers : [];
+  const offers = st.shop ? st.shop.offers : [], owed = new Set(owedOf(st.cs).map((r) => r.id));   // a finished quest gives it: the row says so
   for (const [kind] of BUY_GROUPS) {
     const mine = shelfFor(st.cs, offers.filter((o) => o.kind === kind));
     for (const el of root.querySelectorAll('.hw-buy-head[data-kind="' + kind + '"], .hw-buy-note[data-kind="' + kind + '"]')) cls(el, 'is-on', mine.length > 0);
@@ -212,7 +214,7 @@ function patchBuy(root, st, ctx) {
         /* "0 in the bag" is said only when it is not 0 (first-30 play 2026-11-12: it wrapped every new hero's row to three lines) */
         const held = st.qty.get(o.item) || 0;
         /* what this hero cannot wear yet, on the row: buying it is still allowed */
-        const mine = rowNeed(st.cs, o.item);
+        const mine = rowNeed(st.cs, o.item) || (owed.has(o.item) ? t('quests.waits') : '');
         text(li.querySelector('small'), t('town.each', { price: gold(o.price), whole: held ? t('town.in_the_bag', { held: whole(held) }) : '', does: does ? ', ' + does : '', need: need ? ', ' + need : '', mine: !need && mine ? ', ' + mine : '', gold: short ? t('town.need_more_2', { short: gold(short) }) : '' }));
         prop(li.querySelector('select'), 'value', String(n));
         const b = li.querySelector('[data-hs-act="buy"]');
@@ -270,7 +272,7 @@ function patchPieceSales(root, st, ctx, sales) {
       + '<span class="hw-ico">' + itemIconHtml(ctx.glyphs, s.piece) + '</span><span class="hw-line-name"><b></b><small></small></span>'
       + '<button type="button" class="hh-tool" data-hs-act="sell-piece" data-piece="' + esc(s.piece.id) + '"></button></li>'),
     patch: (li, s) => {
-      text(li.querySelector('b'), standingWord(s.piece) + ' ' + pieceName(s.piece));
+      text(li.querySelector('b'), titleOf(s.piece));
       /* its Traits and item Level, one short line (where it was found is its card's: a row of three lines crowded its Sell) */
       text(li.querySelector('small'), pieceLine(s.piece) + (s.piece.locked ? t('town.locked') : ''));
       const b = li.querySelector('button');
@@ -338,7 +340,7 @@ function patchSell(root, st, ctx) {
   const asked = sc.confirm && sc.confirm.piece ? sales.pieces.find((x) => x.piece.id === sc.confirm.piece) : null;
   if (asked) {
     const s = asked;
-    text(cf.querySelector('.hw-confirm-q'), t('shop.piece_sell_q', { name: standingWord(s.piece) + ' ' + nameWithTraits(s.piece) }));
+    text(cf.querySelector('.hw-confirm-q'), t('shop.piece_sell_q', { name: titleOf(s.piece, nameWithTraits(s.piece)) }));
     text(cf.querySelector('.hw-confirm-note'), t('shop.piece_sales_left', { n: whole(sales.left) }));
     const yes = cf.querySelector('[data-hs-act="confirm-yes"]');
     text(yes, t('shop.piece_sell_for', { gold: gold(sc.confirm.total) }));

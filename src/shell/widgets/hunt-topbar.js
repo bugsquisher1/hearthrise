@@ -31,9 +31,8 @@ import { tallyOf, heldOn, labelOf } from '../../session/tally-sections.js';
 import { tallyTask } from '../../data/tally-tasks.js';
 import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
 import { taskKills } from '../hud-predict.js';
-import { ownPartyOut } from '../../session/party-home.js';
 import { leaveNow } from '../return-report.js';
-import { leaveOwnWord } from './party-leave.js';
+import { leaveOwnWordOf } from './party-leave.js';
 import { ironHud, drawnHud } from './iron-door.js';
 import { huntReportOf } from '../../session/report-sections.js';
 import { depthFacts } from '../../hunt-view/hunt-report.js';
@@ -47,8 +46,9 @@ import { partyMembershipOf } from '../../session/party-sections.js';
 const LEAVE_KEY = HOTKEYS.find((h) => h.widget === 'hunt-topbar' && h.act === 'leave');
 
 /* LEAVE ASKS TWICE, as Backspace does (a leave can't be taken back): the first press arms the button for this long, its words "Press again to leave". */
-const SURE_MS = 10000;   // two blind players in a row lost it at 4 s, looking for what changed (playtest loops 3 and 4)
+const SURE_MS = 20000;   // two players in a row lost it at 4 s, looking for what changed (playtest loops 3 and 4), and a slow one three times at 10 s (2026-12-29)
 const SURE = new WeakMap();   // the button -> the timer that lets an unanswered first press go
+const KEPT_FROM = 80;   // narrower (a phone's "Leave"), the question has no room in the button's own width
 
 /* The pending leave's line, per CharacterSession.leaveCountdown phase (null: the press is still out). */
 const LEAVING = Object.freeze({ asked: 'hud.leaving', now: 'hud.leaving_now', late: 'hud.leaving_late' });
@@ -79,7 +79,6 @@ function ironTopbar(hud) {
     + '<span class="ht-tower" role="timer" hidden><b class="ht-floor"></b><span class="ht-floor-left"></span></span>'
     + hud.depthHtml()
     + '<span class="ht-steps" role="img" hidden><span class="ht-pips"></span><b class="ht-end"></b></span>'
-    + '<button type="button" class="ht-fact is-risk" data-hs-act="risk" title="' + t('party.open_hunts') + '"><span class="ht-k">' + t('hud.risk') + '</span><b class="ht-mark"></b></button>'
     + fact('is-fell', 'hud.ir_retreats', '<b class="ht-fell"></b>')
     + fact('is-clock', 'hud.ir_duration', '<b class="ht-clock"></b>')
     + '<span class="ht-wide ht-fee" hidden></span></div>'   // no held task here: under ?ui=iron tasks stand in the Tasks list only (owner 2026-12-22)
@@ -92,19 +91,19 @@ function ironTopbar(hud) {
     + '</div><span class="hh-intent-msg" role="status" aria-live="polite"></span></div>' + hud.targetHtml();
 }
 
-/** The Danger scale's live Risk and Depth as the banner's two facts: { risk, after, depth } ('' each off the scale), every figure the server's
+/** The Danger scale's live Depth as the banner's fact: { depth, at } ('' off the scale), every figure the server's
     `danger` section, as depthMark reads it. Pure. */
 export function ironMarks(cs, hunt) {
   const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
   const at = depthNow(p);
-  return at ? { risk: t('hunts.stance_' + p.risk), after: p.from !== p.risk, depth: t('hud.depth_value', { depth: at.depth, of: at.of }), at: at.depth } : { risk: '', after: false, depth: '', at: 0 };
+  return at ? { depth: t('hud.depth_value', { depth: at.depth, of: at.of }), at: at.depth } : { depth: '', at: 0 };
 }
 /** THE PARTY FELL BACK (critic 2026-12-21 P2-13: Depth went from 8 / 20 to 1 / 20 with nothing on screen saying why): this hunt's fall backs as
     the server's report counts them (1057-danger-falls.sql; the report keeps the last HUNT_REPORT.fallsMax, so that many reads "12+") and the
     Hunt Report's own cause line for the fact's tooltip; null with none, or off the Danger scale. Pure. */
 export function fellOf(cs, hunt) {
   const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
-  const f = p ? depthFacts(huntReportOf(cs), { hunt, risk: p.risk, step: p.step, from: p.from }) : null;
+  const f = p ? depthFacts(huntReportOf(cs), { hunt, risk: p.risk, step: p.step }) : null;
   if (!f || !f.n) return null;
   const crew = partyMembershipOf(cs);
   return { count: f.n >= HUNT_REPORT.fallsMax ? t('hud.fell_back_more', { n: f.n }) : String(f.n), why: causeLine(f, !!crew && crew.seats.length > 1) };
@@ -116,10 +115,7 @@ function patchIron(el, cs, h, train) {
   attr(fb.parentElement, 'title', fell ? fell.why : null);
   const name = el.querySelector('.ht-name');
   cls(name.parentElement, 'is-long', name.textContent.length > 20);   // on a laptop it starts at the plate's left, clear of the gold (iron-hud.css, town review T169)
-  const mark = el.querySelector('.ht-mark'), depth = el.querySelector('.ht-depth');
-  text(mark, m.risk);
-  attr(mark, 'title', m.after ? t('hud.risk_after') : null);
-  cls(mark, 'is-after', m.after);
+  const depth = el.querySelector('.ht-depth');
   text(depth, m.depth);
   drawnHud().glowDepth(depth.parentElement, cs, m.at ? h.sessionId : null, m.at);
   /* a Danger-scale ground's ladder counts the Depth, so its end ("20") is the Depth fact's own; a Level-ended ground keeps "Ends at Level 5" */
@@ -197,14 +193,18 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   if (msg.hasAttribute('data-lost') && connection.state() !== 'lost') { attr(msg, 'data-lost', null); text(msg, ''); }
   const leave = el.querySelector('.is-leave');
   const sure = leave.hasAttribute('data-sure') && (!train || !!iron);
-  const own = train ? null : leaveOwnWord(ownPartyOut(ctx.account, ctx.character).length);
+  const own = train ? null : leaveOwnWordOf(ctx.account, ctx.character);
   /* ?ui=iron: a "?" lights after the words, so who leaves stays said and the plate keeps its width under the pointer (iron-hud.css) */
   const ask = leave.querySelector('.ht-leave-sure'), swap = sure && !!ask;
+  /* the question stands in the button's own width, so the second tap lands where the first did: the bar grew under a tablet's finger and the tap opened the Report (2026-12-29) */
+  if (swap !== leave.hasAttribute('data-kept')) { const w = swap ? leave.offsetWidth : 0; leave.style.width = w >= KEPT_FROM ? w + 'px' : ''; attr(leave, 'data-kept', swap ? (w >= KEPT_FROM ? 'on' : 'no') : null); }
   prop(leave.querySelector('.ht-leave-hunt'), 'hidden', !!train || swap || !!own);
   text(leave.querySelector('.ht-leave-own'), own || '');
   prop(leave.querySelector('.ht-leave-own'), 'hidden', !own || swap);
   if (ask) prop(ask, 'hidden', !sure);
   prop(leave.querySelector('.ht-leave-train'), 'hidden', !train);
+  /* ...and the line under the plate says what the next press does: the "?" alone read as nothing at all (the third party audit, 2026-12-27) */
+  if (iron) { const again = t('hud.leave_again'); if (sure && !train) { if (!msg.textContent) text(msg, again); } else if (msg.textContent === again) text(msg, ''); }
   /* LEAVING (the leave pends until the server's leave_at, 2026-10-31-live-horizon.sql): from the press
      until the hunt is over the button is off, and the line beside it says how long is left, counted
      to the SERVER's leave_at on the server's clock (CharacterSession.leaveCountdown), never a device
@@ -247,13 +247,12 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   placeCoach(el, roomOfHunt(h && h.huntId) && !over ? '' : html);
 };
 
-/** THE DANGER SCALE'S LIVE DEPTH (danger-sections.js): the Risk the hunt stands at now and its depth on the ground's band, every figure the
-    server's `danger` section ("Steady, Depth 7 of 20"), never the raw step; '' off the scale. */
+/** THE DANGER SCALE'S LIVE DEPTH (danger-sections.js): its depth of its Depth Limit, every figure the
+    server's `danger` section ("Depth 7 of 25"), never the raw step; '' off the scale. */
 export function depthMark(cs, hunt) {
   const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
   const at = depthNow(p);
-  /* a death settles the Risk for this hunt only (`from` the one picked): the bar says so */
-  return at ? t(p.from === p.risk ? 'hud.depth_now' : 'hud.depth_after', { stance: t('hunts.stance_' + p.risk), depth: at.depth, of: at.of }) : '';
+  return at ? t('hud.depth_now', { depth: at.depth, of: at.of }) : '';
 }
 
 /** THE HELD TASK ON THIS GROUND, one line ('Giant Rats 3 of 15'), or '' with none held here: the server's count (tally section) plus its monster's
@@ -270,6 +269,7 @@ export function taskLine(cs, hunt) {
  * endsAtLevel: the Mill Cellar's Level 5) steps by Levels, from the server's Level and its progress; a Danger-scale ground steps by
  * Depth (depthMark's server step). `on` is how many pips are full, a fraction for the one filling. Display only. Pure.
  */
+const PIPS = 25;
 export function groundSteps(cs, hunt) {
   if (!hunt) return null;
   const g = HUNT_GROUNDS[hunt], ends = g && Number.isInteger(g.endsAtLevel) ? g.endsAtLevel : null;
@@ -283,7 +283,9 @@ export function groundSteps(cs, hunt) {
   const d = dangerOf(cs), p = d && d.playing && d.playing.hunt === hunt ? d.playing : null;
   const at = depthNow(p);
   if (!at) return null;
-  return { pips: at.of, on: at.depth, end: String(at.of), words: t('hud.steps_depth_aria', { depth: at.depth, of: at.of }) };
+  /* a pip a Depth, and past PIPS of them each stands for several */
+  const pips = Math.min(PIPS, at.of);
+  return { pips, on: at.depth * pips / at.of, end: String(at.of), words: t('hud.steps_depth_aria', { depth: at.depth, of: at.of }) };
 }
 
 function patchSteps(el, cs, hunt) {
@@ -323,7 +325,6 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   if (action === 'summary') { ctx.show('hunt-summary'); return; }
   if (action === 'depth') { drawnHud().openDepthGuide(ctx); return; }
   /* Risk is changed on this ground's page (2026-12-24: beside Depth, a press, it answered none) */
-  if (action === 'risk') { ctx.show('hunts'); return; }
   if (action === 'way-back') { drawnHud().actWayBack(ctx, el, () => renderHuntTopbar.patch(el, ctx)); return; }
   /* A TOGGLE (QA phone playtest 10-24: one press showed the analyzer over the bar for good): shows it, or hides it.
      A folded analyzer (it starts so below --hud-fold-below) opens on the press: hiding its title would read as nothing happening. */

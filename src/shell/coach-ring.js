@@ -7,9 +7,12 @@
 // Markup and geometry are launcher-coach.js's and iron-tip.js's. Nothing here is read as state.
 // ════════════════════════════════════════════════════════════════════════
 import { t } from '../render/player-text.js';
+import { sayMarked } from '../render/coach-marks.js';
 import { coachWindow } from '../data/hunt-tutorial.js';
 import { fitCoachLine, placeCoach, ringCoach, windowCoachHtml } from './launcher-coach.js';
 import { standInWindow } from './iron-tip.js';
+
+export { noteIdle } from './idle-ring.js';
 
 const slotsOf = (layer) => layer.querySelectorAll('[data-hs-win] > .hs-win-coach');
 
@@ -37,7 +40,7 @@ export function doorWords(roots, card, ring) {
     /* the panel's own words are said once: the second meal's card names the button (Tyler 2026-12-25: "we already mentioned") */
     const said = PRESSES.filter(([, key]) => card.id !== 'first_roast' || key === 'coach.press_pick_meal');
     const words = face && !win ? face : press ? t((said.find(([q]) => ring.matches(q)) || [null, 'coach.cellar_press'])[1], { press }) : (win && card.textIn) || card.text;
-    if (el.textContent !== words) el.textContent = words;
+    sayMarked(el, words);
   }
 }
 

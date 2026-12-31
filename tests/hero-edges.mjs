@@ -10,8 +10,10 @@
 //   HE-4  Stronger Hero Outlines reaches every edge, is off until picked and comes back after a reload
 //   HE-5  the edge's color is the outfit's own, lighter, past the drawing's dark outline; your hero's shows most, a stranger's least
 //   HE-6  with Stronger Hero Outlines on, after dark in town, your own hero's edge is laid again over the night, and only yours; off, or by day, none is
+//   HE-7  in a hunt's close fight (core/close-fight.js) every hero with a monster beside him wears his stronger edge and that monster a dark seam, with the setting off; a hero
+//         behind such a monster has his edge laid again over it, one in front of it not; nobody in town, and nobody away from the fight
 //   node tests/hero-edges.mjs [--mutate]
-// mutant-anchors: src/world/core/compose.js src/world/hero-edges.js src/world/render/hero-rim.js src/session/residue.js
+// mutant-anchors: src/world/core/compose.js src/world/hero-edges.js src/world/render/hero-rim.js src/session/residue.js src/world/core/close-fight.js
 // mutant-writes-tree: no — mutants are planted into a temp copy of src/
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
@@ -69,15 +71,24 @@ async function rules(base) {
   ok('HE-5', ['self', 'party', 'peer'].every((k) => R.EDGES[k + '+'][0] > R.EDGES[k][0] && R.EDGES[k + '+'][1] > R.EDGES[k][1]), 'the stronger outlines are no stronger');
   const bold = frame('town', { strong: true }).sprites, lone = R.overDark(bold, 0.5);
   ok('HE-6', !!lone && lone.rim === 'self+' && !R.overDark(bold, 0) && !R.overDark(town.sprites, 1) && !R.overDark(bold.filter((d) => d.rim !== 'self+'), 1), 'over the dark is laid the edge of ' + (lone ? lone.rim : 'nobody'));
+  const rat = (y, more) => ({ id: 'rat', x: 5, y, ref: { monster: 'rat' }, ...more }), fight = (kind, y, more) => C.composeFrame(blank(kind), book, { hero, units: [...units.slice(0, 2), rat(y, more)], t: 0 }, { ox: 0, oy: 0, w: 384, h: 384 }, tables, 32);
+  const of = (f, id) => (f.sprites.find((d) => (id === 'rat' ? d.id === 'rat' : d.rim && /self/.test(d.rim))) || {}).rim;
+  const front = fight('hunt', 6), back = fight('hunt', 4), away = fight('hunt', 8), dead = fight('hunt', 6, { under: true }), street = fight('town', 6);
+  ok('HE-7', of(front) === 'self+' && of(front, 'rat') === 'foe' && front.sprites.filter((d) => d.rim === 'party').length === 2, 'beside a monster they wear ' + worn(front));
+  ok('HE-7', [away, dead, street].every((f) => of(f) === 'self' && !of(f, 'rat')), 'away from a monster, over a dead one or in town they wear ' + [away, dead, street].map(worn).join(' | '));
+  ok('HE-7', R.behindFoes(front.sprites).length === 1 && !R.behindFoes(back.sprites).length && !R.behindFoes(street.sprites).length, 'the edges laid again are ' + [front, back, street].map((f) => R.behindFoes(f.sprites).length));
   return fails;
 }
 
 const K = 'src/world/core/compose.js', MUTANTS = [
-  ['monsters wear an edge (HE-1)', K, "|| u.plate.kind === 'gm') ? 'peer' : null", "|| u.plate.kind === 'gm' || u.plate.kind === 'ambient') ? 'peer' : null"],
+  ['monsters wear an edge (HE-1)', K, "|| u.plate.kind === 'gm') ? 'peer'", "|| u.plate.kind === 'gm' || u.plate.kind === 'ambient') ? 'peer'"],
   ['a stranger in town reads as the party (HE-2)', K, "map.kind === 'hunt' || u.party", "true"],
   ['the hovered hero looks like the rest (HE-3)', K, "key === edges.over || key === edges.chosen", "key === edges.chosen"],
   ['a press marks nobody (HE-3)', 'src/world/hero-edges.js', 'state.chosen = heroOf(pick);', ''],
-  ['the setting changes nothing (HE-4)', K, "(edges.strong ? '+' : '')", "''"],
+  ['the setting changes nothing (HE-4)', K, "(edges.strong || close ? '+' : '')", "(close ? '+' : '')"],
+  ['a hero in the thick of it wears the plain edge (HE-7)', K, "(edges.strong || close ? '+' : '')", "(edges.strong ? '+' : '')"],
+  ['a fallen monster makes a fight (HE-7)', 'src/world/core/close-fight.js', '!o.under && ', ''],
+  ['a hero is lost behind a monster (HE-7)', 'src/world/render/hero-rim.js', 'f.row > d.row', 'f.row < d.row'],
   ['the setting is lost on a reload (HE-4)', 'src/session/residue.js', '  heroEdge: sanitizeSwitch,', '  heroEdgeX: sanitizeSwitch,'],
   ['the edge is the black outline, lighter (HE-5)', 'src/world/render/hero-rim.js', 'const LOOK = 4;', 'const LOOK = 1;'],
   ['your hero is lost in the dark (HE-6)', 'src/world/render/hero-rim.js', 'dusk > 0 && sprites', 'dusk > 1 && sprites'],
@@ -89,7 +100,7 @@ async function main() {
   if (!process.argv.includes('--mutate')) {
     const fails = await rules(ROOT);
     for (const f of fails) console.log('  ✗ ' + f);
-    console.log(fails.length ? 'hero-edges: ' + fails.length + ' RED' : 'hero-edges: every hero wears its own colors, the hovered or pressed one gold or gray, and no monster wears any');
+    console.log(fails.length ? 'hero-edges: ' + fails.length + ' RED' : 'hero-edges: every hero wears its own colors, the hovered or pressed one gold or gray, and no monster wears any but a dark seam in a close fight');
     process.exit(fails.length ? 1 : 0);
   }
   const clean = await cleanControl(async () => rules(ROOT));

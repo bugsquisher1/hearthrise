@@ -1,13 +1,14 @@
 // tests/hunt-core/roads.mjs — THE TALENTS OF 2026-12-23: the rows (src/data/roads.js), the rules (src/core/roads.js) and what they do to a blow,
-// a heal and a cost (src/core/hunt/road-rows.js). Run by run-all.mjs. DARK until ROAD_RULES.live: the last case holds that a hunt whose heroes
-// were handed an empty build plays the hunt of heroes who were handed none, hit for hit.
+// a heal and a cost (src/core/hunt/road-rows.js). Run by run-all.mjs. A hero that learned nothing
+// still has its Armor Expertise, and nothing else: 'armor-expertise' and the last case hold both.
 //
 // mutant-anchors: src/data/roads.js src/core/roads.js src/core/hunt/road-rows.js src/core/hunt/amount.js src/core/hunt/damage.js src/core/hunt/abilities.js src/core/combat-sim.js src/core/hunt/talent-rows.js
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { loadCore, plant, makeReport, ROOT, judgeMutants, inMutantBatch, casesDone } from './fixtures/h1.js';
-import { H, E, inst2, world } from './fixtures/h2.js';
+import { H, E, inst2, sc2, world } from './fixtures/h2.js';
+import { swordAlone } from './fixtures/h4.js';
 import { loadPlay } from './fixtures/play-ground.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
@@ -118,20 +119,24 @@ const cases = {
     return null;
   },
 
-  /* AUTO-SPEND is a legal build at every Level on every Road, grows only by adding, and leaves the Vow and its point to the player */
-  'auto-spend-is-legal-and-swears-nothing': (M) => {
+  /* AUTO-SPEND is a legal build at every Level on every Road, grows only by adding, and takes its own Road's Vow, but one named in ROAD_RULES.vowByHand,
+     which it leaves to the player with the point for it */
+  'auto-spend-is-legal-and-swears-one': (M) => {
     for (const r of M.D.ROADS) {
       let was = null;
       for (const L of LEVELS) {
         const b = M.R.autoSpend(M.R.cleanBuild({ weapon: r.weapon, follow: r.id }), L), P = M.R.pointsAt(L), why = M.R.buildProblems(b, L);
         if (why.length) return r.id + ' at Level ' + L + ': ' + why.join();
-        if (Object.values(b.steps).some((n) => n === M.D.STEPS.length)) return r.id + ' at Level ' + L + ' took a Vow';
+        /* (the Tree it follows takes its Vow, Tyler 2026-12-27; no other one ever does) */
+        const full = M.D.STEPS.length, sworn = Object.keys(b.steps).filter((id) => b.steps[id] === full), hand = M.D.ROAD_RULES.vowByHand.includes(r.id), due = !hand && L >= M.D.ROAD_RULES.vowLevel ? r.id : '';
+        if (sworn.join() !== due) return r.id + ' at Level ' + L + ' swore ' + (sworn.join() || 'nothing');
         const left = P.road - M.R.spentRoad(b);
-        if (left !== (L >= M.D.ROAD_RULES.vowLevel ? 1 : 0)) return r.id + ' at Level ' + L + ' leaves ' + left + ' Road Points';
+        const kept = hand && L >= M.D.ROAD_RULES.vowLevel && b.steps[r.id] === full - 1 ? 1 : 0;
+        if (left !== kept) return r.id + ' at Level ' + L + ' leaves ' + left + ' Road Points';
         if (M.R.spentHearth(b) !== P.hearth) return r.id + ' at Level ' + L + ' leaves ' + (P.hearth - M.R.spentHearth(b)) + ' Hearth Points';
         /* the followed Road first, then the others: a second Road goes past its seventh step only from Level 100, a third never */
         const main = b.steps[r.id] || 0, others = M.D.roadsOf(r.weapon).filter((x) => x.id !== r.id).map((x) => b.steps[x.id] || 0), deep = others.filter((n) => n > M.D.ROAD_RULES.half).length;
-        if (others.some(Boolean) && main !== M.D.STEPS.length - 1) return r.id + ' at Level ' + L + ' spends on another Road from its step ' + main;
+        if (others.some(Boolean) && main !== (due ? full : full - 1)) return r.id + ' at Level ' + L + ' spends on another Road from its step ' + main;
         if (deep !== (L >= M.D.ROAD_RULES.secondRoadLevel ? 1 : 0)) return r.id + ' at Level ' + L + ' has ' + deep + ' other Roads past the seventh step';
         if (was && Object.keys(was.steps).some((id) => was.steps[id] > (b.steps[id] || 0))) return r.id + ' at Level ' + L + ' unlearned a step';
         was = b;
@@ -240,12 +245,12 @@ const cases = {
   /* THE FIRST ROAD STEPS (owner 2026-12-25; roads.js firstSteps): each adds firstStepBp on a starting ground, spread over the Roads or not, none past the
      third, and never moves the Talents' own damage */
   'the-first-steps': (M) => {
-    const { firstSteps: N, firstStepBp: B } = M.D.ROAD_RULES, [r, r2] = M.D.roadsOf('sword'), of = (steps) => rows(M, [build(M, 'sword', steps)])[0];
+    const { firstSteps: N, firstStepBp: B } = M.D.ROAD_RULES, [r, r2] = M.D.roadsOf('club'), of = (steps) => rows(M, [build(M, 'club', steps)])[0];
     if (N * B < 350 || N * B > 600) return 'the first Talents are worth ' + (N * B) / 100 + '%, not about a twentieth';
     for (let n = 0; n <= N + 2; n++) if (of({ [r.id]: n }).first !== B * Math.min(N, n)) return n + ' steps add ' + of({ [r.id]: n }).first;
     if (of({ [r.id]: 1, [r2.id]: 2 }).first !== N * B) return 'three steps over two Roads add ' + of({ [r.id]: 1, [r2.id]: 2 }).first;
     if (of({}).dealt !== 0) return 'a hero with no Talents hits ' + of({}).dealt + ' off its own damage';
-    return rows(M, [M.R.cleanBuild({ weapon: 'neutral' }), build(M, 'sword', { [r.id]: 3 })])[0].first === 0 ? null : 'a hero with no Roads to walk gains from them';
+    return rows(M, [M.R.cleanBuild({ weapon: 'neutral' }), build(M, 'club', { [r.id]: 3 })])[0].first === 0 ? null : 'a hero with no Roads to walk gains from them';
   },
   'heals-and-costs': (M) => {
     const rec = (self) => M.RR.partyRoads([{ self, types: null, roles: null, rolesBp: 0, allies: {}, foes: 0 }])[0];
@@ -268,7 +273,7 @@ const cases = {
   },
 
   /* A COUNTER'S COOLDOWN, 20% shorter on every reader of its row, and maximum Health */
-  'counters-and-health': (M) => {
+  'counters-and-health': async (M) => {
     const u = hero(M), r = rows(M, [build(M, 'shield', { shieldwall: 4, gatehouse: 8 }, { picks: { 'shieldwall.c1': 'ready_guard' } })])[0];
     M.RR.syncRoads(u, r, 1000);
     if (M.TR.rowFor(u, 'stand_fast').cdMs !== Math.round(M.AD.ABILITIES.stand_fast.cdMs * 0.8)) return 'Stand Fast waits ' + M.TR.rowFor(u, 'stand_fast').cdMs;
@@ -283,7 +288,7 @@ const cases = {
     M.RR.syncRoads(hurt, r, 1000);
     if (hurt.hp !== 1050) return 'a settle healed a hurt hero from 1050 to ' + hurt.hp;
     /* Light Harness costs 15% of maximum Health, and still does once syncUnit wrote the maximum without Talents again */
-    const light = hero(M), v = rows(M, [build(M, 'sword', { crosswind: 12 })])[0];
+    const N = await swordAlone(M, load), light = hero(M), v = rows(N, [build(N, 'sword', { crosswind: 12 })])[0];   // (Light Harness is an archived tree's)
     for (let i = 0; i < 2; i++) {
       light.maxHp = 1000;
       M.RR.syncRoads(light, v, 1000);
@@ -308,16 +313,49 @@ const cases = {
     return Math.abs(d - wd) > 1e-3 ? 'a blow lands x' + d + ', not x' + wd : Math.abs(t - wt) > 1e-3 ? 'a blow at the hero lands x' + t + ', not x' + wt : null;
   },
 
-  /* A WHOLE HUNT through the real settle: an empty build plays the hunt of no build, hit for hit; a real one plays the same hunt in ten-minute
+  /* ARMOR EXPERTISE (Tyler, 2026-12-26): one bonus a hero, its weapon type's own until it picks; 8% less damage taken, 8% of blows dodged on every
+     ground, 5% Critical Chance. A damage tick is no blow, so it is never dodged; and a build of nothing gives the bonus and nothing else */
+  'armor-expertise': (M) => {
+    const D = M.D, on = (id, weapon = 'sword') => M.R.buildOn({ weapons: {}, hearth: {}, expertise: id }, weapon);
+    for (const w of new Set(D.ROADS.map((r) => r.weapon))) {
+      const want = w === 'shield' ? 'defense' : 'crit';
+      if (on(null, w).expertise !== want || on('luck', w).expertise !== want) return w + ' starts on ' + on(null, w).expertise + ', not ' + want;
+      if (on('dodge', w).expertise !== 'dodge') return 'a chosen bonus is lost on ' + w;
+      const fx = M.R.effectsOf(on(null, w));
+      if (fx.length !== 1 || fx[0].from !== 'expertise:' + want) return 'a hero that learned nothing has ' + JSON.stringify(fx);
+    }
+    const u = hero(M), m = foe(M, 9, 'swarm'), inst = scaleFight(M, [u, m]);
+    [u.roads] = rows(M, [on('defense')]);
+    const t = shareOn(M, inst, u, m, null, true);
+    if (Math.abs(t - 0.92) > 1e-5) return 'Defense takes x' + t + ', not x0.92';
+    const [d] = rows(M, [on('dodge')]), turned = (ground, dot) => {
+      const sc = sc2(M, 7), h = hero(M, { hp: 1e9, maxHp: 1e9 }), k = ground || inst2(M, world(M, [h, m], { phase: 'fight' }));
+      k.monsters = M.MONSTERS;
+      h.roads = d;
+      for (let i = 0; i < 2000; i++) M.damage.landHit(k, sc, m, h, 1, null, dot ? { id: 'bleed', dot: true } : null);
+      return sc.events.filter((e) => e.type === 'miss' && e.dodge === true).length / 2000;
+    };
+    for (const [where, g] of [['on the scale', inst], ['off it', null]]) { const n = turned(g, false); if (Math.abs(n - 0.08) > 0.02) return 'Dodge turns aside ' + n + ' of the blows ' + where; }
+    if (turned(inst, true)) return 'a damage tick was dodged';
+    const [c] = rows(M, [on('crit')]);
+    return c.crit === 500 ? null : 'Critical Chance reads ' + c.crit;
+  },
+
+  /* A WHOLE HUNT through the real settle: heroes who learned nothing play with their Armor Expertise alone; a real build plays the same hunt in ten-minute
      windows and in 100-second ones (watched and closed), and wins more XP */
   'a-real-hunt-both-ways': async (M) => {
     const P = await loadPlay(M.root), roles = ['tank', 'melee_dps', 'ranger', 'healer'];
     const D = { tank: ['shield', 'vanguard'], melee_dps: [null, null], ranger: ['ranged', 'long_shot'], healer: ['restoration', 'withering'] };
     const learned = (role) => { const [w, road] = D[role]; if (!w) return { weapons: {}, hearth: FULL_HEARTH }; const b = M.R.autoSpend(M.R.cleanBuild({ weapon: w, follow: road }), 60); return { weapons: { [w]: { steps: b.steps, picks: b.picks } }, hearth: b.hearth, favored: 'swarm' }; };
     const play = (o) => { const seen = []; const r = P.run('coppercap_warrens', 34, roles, { spanMs: 600000, fullSet: true, secret: '77', plan: { risk: 'steady', danger: 20 }, onWindow: (x) => { for (const e of x.events || []) if (e.type === 'dmg' || e.type === 'heal') seen.push([e.atMs, e.type, e.u, e.t, e.amount]); }, ...o }); return { xp: r.levelXp, seen }; };
-    const none = play({}), empty = play({ learned: () => ({ weapons: {}, hearth: {} }) });
+    const none = play({}), pick = (id) => ({ learned: () => ({ weapons: {}, hearth: {}, expertise: id }) });
     if (none.seen.length < 200) return 'the hunt landed ' + none.seen.length + ' hits and heals';
-    if (JSON.stringify(none.seen) !== JSON.stringify(empty.seen)) return 'an empty build changed the hunt';
+    /* each of the three, watched (short windows) and closed (one long one): one hunt, and not the hunt of no bonus */
+    for (const id of M.D.EXPERTISE.map((x) => x.id)) {
+      const a = play(pick(id)), b = play({ ...pick(id), windowMs: 100000 });
+      if (JSON.stringify(a.seen) !== JSON.stringify(b.seen)) return id + ' plays one hunt watched and another closed';
+      if (JSON.stringify(a.seen) === JSON.stringify(none.seen)) return id + ' changes nothing in a whole hunt';
+    }
     const long = play({ learned }), short = play({ learned, windowMs: 100000 });
     if (JSON.stringify(long.seen) !== JSON.stringify(short.seen)) { const i = long.seen.findIndex((x, k) => JSON.stringify(x) !== JSON.stringify(short.seen[k])); return 'ten minutes and 100 seconds a window play two hunts, from ' + JSON.stringify(long.seen[i]) + ' against ' + JSON.stringify(short.seen[i]); }
     return long.xp > none.xp * 1.05 ? null : 'three damage builds won ' + long.xp + ' XP, none ' + none.xp;
@@ -326,20 +364,25 @@ const cases = {
 
 const D = 'src/data/roads.js', C = 'src/core/roads.js', RR = 'src/core/hunt/road-rows.js', AM = 'src/core/hunt/amount.js', DM = 'src/core/hunt/damage.js', SIM = 'src/core/combat-sim.js';
 const mutants = [
+  { name: 'Dodge turns no blow aside', case: 'armor-expertise', edits: [[RR, "const PLAIN = ['dodge', ", 'const PLAIN = [']] },
+  { name: 'Dodge is dead on the scale', case: 'armor-expertise', edits: [[DM, '(target.roads ? target.roads.dodge / 10 : 0)', '(target.roads && !piped ? target.roads.dodge / 10 : 0)']] },
+  { name: 'a hero that never chose has no bonus', case: 'armor-expertise', edits: [[C, ': expertiseFor(weapon), follow', ': null, follow']] },
   { name: 'the first steps add nothing', case: 'the-first-steps', edits: [[RR, 'first: g ? firstOf(g) : 0', 'first: 0']] },
   { name: 'a Vow with no cost', case: 'the-rows-are-whole', edits: [[D, "vow('hold_fast', 'Hold Fast', [fx('taken', -1000)], [fx('dealt', -500)])", "vow('hold_fast', 'Hold Fast', [fx('taken', -1000)], [fx('dealt', 500)])"]] },
   { name: 'a Hearth Point every Level', case: 'the-points', edits: [[C, 'Math.ceil(L / 2) - 1)', 'L - 1)']] },
   { name: 'the guides promise a point every Level to 61', case: 'the-points', edits: [[D, '  steadyTo: 53,', '  steadyTo: 61,']] },
   { name: 'a second Road before Level 100', case: 'what-may-be-learned', edits: [[C, "if (L < R.secondRoadLevel) return { why: 'level', level: R.secondRoadLevel };", '']] },
-  { name: 'auto-spend swears the Vow', case: 'auto-spend-is-legal-and-swears-nothing', edits: [[C, 'count(out.steps[r.id]) < VOW && !stepBlock', 'count(out.steps[r.id]) < FULL && !stepBlock']] },
-  { name: 'auto-spend fills the other Roads first', case: 'auto-spend-is-legal-and-swears-nothing', edits: [[C, 'for (const r of [main, ...roadsOf(b.weapon).filter((x) => x !== main)]) {', 'for (const r of [...roadsOf(b.weapon).filter((x) => x !== main), main]) {']] },
+  { name: 'auto-spend never swears its own Vow', case: 'auto-spend-is-legal-and-swears-one', edits: [[C, '(r === main && !byHand ? FULL : VOW)', 'VOW']] },
+  { name: 'auto-spend swears the Vow it leaves to the player', case: 'auto-spend-is-legal-and-swears-one', edits: [[C, 'R.vowByHand.includes(main.id)', 'false']] },
+  { name: 'auto-spend swears every Vow', case: 'auto-spend-is-legal-and-swears-one', edits: [[C, '(r === main && !byHand ? FULL : VOW)', 'FULL']] },
+  { name: 'auto-spend fills the other Roads first', case: 'auto-spend-is-legal-and-swears-one', edits: [[C, 'for (const r of [main, ...roadsOf(b.weapon).filter((x) => x !== main)]) {', 'for (const r of [...roadsOf(b.weapon).filter((x) => x !== main), main]) {']] },
   { name: 'a wounded hero is read at any Health', case: 'each-share-holds-on-its-condition', edits: [[RR, '  mid: (inst, u) => under(u, LINES.wounded),', '  mid: () => true,']] },
   { name: 'a burn is nobody\'s', case: 'each-share-holds-on-its-condition', edits: [[D, "burning: 'rune', ", '']] },
   { name: 'conditional cuts with no limit', case: 'cuts-and-their-limits', edits: [[RR, 'BP + Math.max(-LIMITS.lowTaken, when)', 'BP + when']] },
   { name: 'a hero\'s own cut with no limit', case: 'cuts-and-their-limits', edits: [[C, 'Math.max(-LIMITS[k], bp)', 'bp']] },
   { name: 'a hero shields itself with its party cut', case: 'the-party-shares', edits: [[RR, 'if (!x || j === i) return;', 'if (!x) return;']] },
-  { name: 'the party limit counts Talents alone', case: 'the-party-shares', edits: [[AM, 'party: statusMult(int(c.guardedPm))', 'party: 1']] },
-  { name: 'mana costs read nothing', case: 'heals-and-costs', edits: [[AM, "const k = !plain && u.roads && u.roads.mana ? roadShare(u, 'mana') : 1;", 'const k = 1;']] },
+  { name: 'the party limit counts Talents alone', case: 'the-party-shares', edits: [[AM, '    if (target.roads) base *= roadTaken(inst, target, { party: statusMult(int(c.guardedPm))', '    if (target.roads) base *= roadTaken(inst, target, { party: 1']] },
+  { name: 'mana costs read nothing', case: 'heals-and-costs', edits: [[AM, "const k = plain ? 1 : (u.roads && u.roads.mana ? roadShare(u, 'mana') : 1) *", 'const k = plain ? 1 :']] },
   { name: 'every ability waits less', case: 'counters-and-health', edits: [[RR, 'if (r.counter && a.counter) o.cdPm', 'if (r.counter) o.cdPm']] },
   { name: 'a Vow that costs Health costs none', case: 'counters-and-health', edits: [[RR, 'u.maxHp = r.hp > 0 ? Math.max(u.maxHp, max) : max;', 'u.maxHp = Math.max(u.maxHp, max);']] },
   { name: 'a hunt starts short of the Health Talents give', case: 'counters-and-health', edits: [[RR, 'if (full || u.hp > u.maxHp) u.hp = u.maxHp;', '']] },

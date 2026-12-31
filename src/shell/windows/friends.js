@@ -19,14 +19,14 @@
 // ════════════════════════════════════════════════════════════════════════
 import { refusalWords } from '../intent-words.js';
 import { trainingPhrase } from '../../session/training-sections.js';
-import { huntName } from '../../session/party-sections.js';
+import { huntName, inviteOver, partyMembershipOf } from '../../session/party-sections.js';
 import { skillName } from '../widgets/bits.js';
 import { lowerFirst } from '../../render/format.js';
 import { menuProvidersOf } from '../menu-providers.js';
 import { entriesFor, markPlayer, playerTargetOf } from '../context-menu.js';
 import { blocksHtml, patchBlocks, actBlocks } from './block-list.js';
 import { rows, text, cls, prop, element } from '../../render/paint.js';
-import { escapeHtml as esc } from '../../utils/dom.js';
+import { copyText, escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import '../../data/text/late/clan.js';
 import { socialDoor, HOST, hostIn } from './social-iron/door.js';
@@ -83,6 +83,11 @@ renderFriends.patch = function patchFriends(body, ctx) {
   /* Blocked players in Settings opens this window on its block list (window-manager.js openTab) */
   const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('friends') : null;
   if (want) { st.tab = want; st.pick = null; }
+  /* "Request sent" stays while a sent request waits: a yes takes it down */
+  const sent = social ? social.friends.outgoing().length : 0;
+  if (sent < st.sent && st.msg === ASK_WORDS.requested) st.msg = '';
+  st.sent = sent;
+  if (inviteOver(st, partyMembershipOf(ctx.character))) st.msg = '';   // "... will leave when Wren joins" stood after Wren had joined
   if (host) {
     if (social) { askLink(body, ctx, st); IRON.patch(host, () => renderFriends.patch(body, ctx), (m) => m.patchIron(host, ctx, st)); }
     else text(host, t('social.friends_unavailable'));
@@ -198,8 +203,7 @@ renderFriends.act = function actFriends(ctx, body, action, ev, el) {
     return true;
   }
   if (action === 'copy-link' && ev.type === 'click') {
-    const nav = ctx.doc && ctx.doc.defaultView && ctx.doc.defaultView.navigator;
-    if (st.link && nav && nav.clipboard) nav.clipboard.writeText(st.link).then(() => { st.copied = true; renderFriends.patch(body, ctx); }, () => {});
+    if (st.link) copyText(ctx.doc.defaultView, body.querySelector('.hf-link'), st.link).then((how) => { st.copied = how === 'copied'; st.msg = st.copied ? '' : t('clan.link_select'); renderFriends.patch(body, ctx); });
     return true;
   }
   const ask = () => {

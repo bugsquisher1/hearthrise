@@ -60,6 +60,8 @@
 //         upgrades offers the account's free Rare whose Trait suits the hero's seat at its base's numbers, its Trait the gain, over its plain
 //         twin, by its own hr_piece_wear and never in the `equip` delta; another seat is offered nothing and a plain piece of more steps still
 //         wins (CONTROLS); a hunt's plan holds none; the press sends the delta then the wear; the slot line lists the Rares first
+//   PC-16 A BETTER RARE GOES ON THOUGH ONE NUMBER FALLS (upgrade-pick.js keepsRest, counted): more steps than the worn piece's is enough, the line says
+//         what falls; a Trait another slot already wears counts for nothing
 //   PC-14 A FIT ROW SAYS ITS CHANGE AGAINST THE WORN PIECE (doll.js fitDeltaHtml fitOffWhy, state.js sameAsWorn; C1-F18, C1-F19): a Rare's row
 //         its stats then its Traits, "Same stats" at the worn base; a copy of the worn piece "Same as worn" and Sell, never Equip, its slot line
 //         row's Equip off with those words; a second ring is Equip
@@ -67,6 +69,8 @@
 //         breaks it; the slot line's Deposit and the Storage window's press each send ONE hr_piece_store for that piece and its direction in
 //         town, and nothing during a hunt, with Storage's own words; the kind and the search narrow the window's Rares; the refusal reads the same
 // ════════════════════════════════════════════════════════════════════════
+import { getHeapStatistics } from 'node:v8';
+import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
@@ -133,7 +137,7 @@ async function pure(base) {
   if (!nb || nb.kind !== 'rare' || nb.item !== 'steel_platebody' || !nb.piece || !/Steel Platebody/.test(nb.text) || !/First Rank III/.test(nb.text)) out.push('PC-2 a drop reads ' + JSON.stringify(nb));
   /* A VERY RARE IS A BIG MOMENT (12-targets 8.14): its line says so, wears both Traits and calls the find's chime (sounds.js `find`), a
      Signature's too; a Rare's calls none */
-  if (nb && nb.cue) out.push('PC-2 a Rare calls the big find\'s chime: ' + JSON.stringify(nb.cue));
+  if (nb && nb.cue !== 'rare') out.push('PC-2 a Rare falls in silence, or calls a big find\'s chime: ' + JSON.stringify(nb.cue));
   const vr = PW.pieceNewsOf(csOf({ pieces: { pieces: [row(B, { rarity: 'very_rare', traits: [{ id: 'first_rank', rank: 2 }, { id: 'pyre_tender', rank: 1 }] })], sell_left: 19 },
     hunt: { session_id: 's1', ended: false } }), () => false, 'Rook', NOW)[0];
   if (!vr || vr.cue !== 'find' || !/^Very Rare for Rook: .*First Rank II · Pyre Tender I$/.test(vr.text)) out.push('PC-2 a Very Rare drop reads ' + JSON.stringify(vr && [vr.cue, vr.text]));
@@ -176,6 +180,11 @@ async function pure(base) {
   const r = await PI.sellPiece({ server: server({ ok: true, body: { ok: false, error: 'quote_changed', gold: 40000 } }) }, cs, pa);
   if (r.ok || resynced !== 1) out.push('PC-4 a refused sale answered ' + JSON.stringify(r) + ' after ' + resynced + ' re-read(s)');
   sent.length = 0;
+  const pb = Object.assign({}, pa, { id: D, sell: 500 }), many = await PI.sellPieces({ server: server({ ok: true, body: env }) }, cs, [pa, pb]);
+  const [mn, ma] = sent[0] || [];
+  if (!many.ok || sent.length !== 1 || mn !== 'hr_piece_sell_many' || ma.p_slot !== 2 || ma.p_pieces.join() !== [B, D].join() || ma.p_gold.join() !== '39276,500' || !ma.p_idem) out.push('PC-4 a sale of two sent ' + JSON.stringify(sent));
+  sent.length = 0;
+  for (const bad of [[], [pa, pa], [pa, Object.assign({}, pb, { sell: null })]]) if ((await PI.sellPieces({ server: server({ ok: true, body: env }) }, cs, bad)).ok || sent.length) out.push('PC-4 a sale of ' + bad.length + ' that cannot stand went to the store');
   const none = await PI.sellPiece({ server: server({ ok: true, body: env }) }, cs, Object.assign({}, pa, { sell: null }));
   if (none.ok || sent.length) out.push('PC-4 a piece with no price went to the store');
 
@@ -183,6 +192,7 @@ async function pure(base) {
   const UL = await u('src/shell/widgets/upgrade-line.js'), CW = await u('supabase/functions/hr-accrue/company-wear.js');
   const KIT = { body: 'steel_platebody', helmet: 'steel_helm', pants: 'steel_platelegs', boots: 'steel_boots', weapon: 'steel_sword', shield: 'coppercap_shield' };
   /* a Level 140 hero in the steel kit, the bag's pieces and the pieces it wears (each a row of the section, worn by hero 0 in its slot) */
+  const { ITEMS } = await u('src/data/items.js');
   const heroEnv = (bag, worn, o = {}) => ({ ok: true, inventory: bag, equipment: Object.assign({}, KIT, o.equipment || {}), skills: {},
     level: { xp: 1, level: 140, into: 0, need: 100 }, tally: null, hunt_settings: null,
     pieces: { pieces: worn.map(([k, p], i) => row([A, B, C, D][i], Object.assign({ base: KIT[k], slot: k, worn: { slot: o.slot || 0, equip_slot: k } }, p))), sell_left: 20 } });
@@ -226,18 +236,25 @@ async function pure(base) {
   if (two.some((l) => l.item === 'steel_platebody')) out.push('PC-5 the Start passed a freed Rare\'s base to a hero: ' + JSON.stringify(two));
 
   /* PC-12 A TOWER WEAPON IS WEIGHED WITH ITS TRAIT, BOTH PATHS (lane/tower-weapon-keep): the Palisade Sword is the Iron Sword's numbers and
-     Pruning Cut II (a hunt counts gear twice, 2026-12-25, so a weapon's item Level is 720: iron 20 and the Tower's 20 make 28800, its Trait's 7 steps 35800, between the Steel Sword's 28800 and the Mithril one's 43200; the Bronze key's
+     Pruning Cut II (a hunt counts gear twice, 2026-12-25, so a weapon's item Level is 720: iron 20 and the Tower's 23 make 30960, its Trait's 7 steps 37960, between the Steel Sword's 28800 and the Mithril one's 43200; the Bronze key's
      weapons roll rank II since lane/v0312-grounds-design, Security S-116), the Toll-Keeper's Sword the Mithril one's and Pruning Cut II. Rank II's
-     7 steps sit off the plain ladder's 4-step rungs, so no plain sword ties a Tower weapon now: the tie is a Very Rare Iron Sword (the same 20 item Levels) with Pruning Cut II */
+     7 steps sit off the plain ladder's 4-step rungs, so no plain sword ties a Tower weapon now: the tie is a Very Rare Iron Sword (the same 23 item Levels) with Pruning Cut II */
   const tw = (label, bag, weapon, want, pieces = []) => both(label, heroEnv(bag, pieces, { equipment: { weapon } }), 'weapon', want, 'PC-12');
   tw('a worn Palisade Sword against a Steel Sword of fewer steps (its Trait outweighs better numbers)', { steel_sword: 1 }, 'palisade_sword', null);
-  tw('a worn Palisade Sword against a Fine Steel Sword (30960: more than its plain steps, fewer than those and its Trait)', { steel_sword_fine: 1 }, 'palisade_sword', null);
+  tw('a worn Palisade Sword against a Fine Steel Sword (30960: as many as its plain steps, fewer than those and its Trait)', { steel_sword_fine: 1 }, 'palisade_sword', null);
+  /* no sword the game has stands between the Palisade's plain steps and those with its Trait, so one is planted there: the Fine Steel Sword at Item Level 50 (36000) */
+  const fine = ITEMS.steel_sword_fine, fineLevel = fine.iL;
+  fine.iL = 50;
+  tw('a worn Palisade Sword against a Steel Sword at Item Level 50 (36000: more than its plain steps, fewer than those and its Trait)', { steel_sword_fine: 1 }, 'palisade_sword', null);
+  fine.iL = fineLevel;
   tw('a worn Palisade Sword against a Rune Sword of more steps (CONTROL)', { rune_sword: 1 }, 'palisade_sword', 'rune_sword');
   tw('a worn Palisade Sword against a Mithril Sword of more steps (its weapon counted once kept the Palisade Sword on)', { mithril_sword: 1 }, 'palisade_sword', 'mithril_sword');
   tw('a worn Toll-Keeper\'s Sword against a Rune Sword of fewer steps', { rune_sword: 1 }, 'tollkeepers_sword', null);
   tw('a worn Iron Sword against the Palisade Sword (its numbers and a Trait)', { palisade_sword: 1 }, 'iron_sword', 'palisade_sword');
   tw('a Very Rare Iron Sword (Pruning Cut II) against the Palisade Sword (its numbers, its item Levels and the same Trait: a tie keeps the piece)', { palisade_sword: 1 }, 'iron_sword', null,
     [['weapon', { base: 'iron_sword', rarity: 'very_rare', traits: [{ id: 'pruning_cut', rank: 2 }] }]]);
+  tw('a Very Rare Iron Sword (Pruning Cut I) against the Palisade Sword (the same steps plain, more with its Trait)', { palisade_sword: 1 }, 'iron_sword', 'palisade_sword',
+    [['weapon', { base: 'iron_sword', rarity: 'very_rare', traits: [{ id: 'pruning_cut', rank: 1 }] }]]);
   tw('a worn Bronze Sword with an Iron Sword and the Palisade Sword in the bag', { iron_sword: 1, palisade_sword: 1 }, 'bronze_sword', 'palisade_sword');
   tw('a Rare steel sword (File Breaker I) against the Toll-Keeper\'s Sword (more steps with its Trait)', { tollkeepers_sword: 1 }, 'steel_sword', 'tollkeepers_sword',
     [['weapon', { traits: [{ id: 'file_breaker', rank: 1 }] }]]);
@@ -282,7 +299,7 @@ async function pure(base) {
       getAttribute(k) { return this.at[k] ?? null; }, setAttribute(k, v) { this.at[k] = String(v); } };
     const doc = { documentElement: { classList: { contains: () => false } }, querySelector: (s) => (s === '.hw-tip' ? tip : null), createElement: () => tip,
       body: { appendChild() {} }, defaultView: { innerWidth: 1440, innerHeight: 900 } };
-    const el = { getAttribute: (k) => attrs[k] ?? null, getBoundingClientRect: () => ({ left: 600, right: 640, top: 100 }), contains: () => false, closest: () => null };
+    const el = { getAttribute: (k) => attrs[k] ?? null, getBoundingClientRect: () => ({ left: 600, right: 640, top: 100 }), contains: () => false, closest: () => null, classList: { contains: () => false } };
     DL.dollTip({ doc }, { cs: shopCs, eq: { body: 'steel_platebody' }, sc: { slot: 'body' } }, el, action);
     return (tip.innerHTML.match(/<small>Shop Pays<\/small>([^<]*)/) || [])[1] || null;
   };
@@ -371,7 +388,7 @@ async function pure(base) {
      a requirement); a Level short stays the red need (CONTROL) */
   const freeRare = { id: C, base: 'mithril_sword', rarity: 'rare', signature: null, traits: [], il: 20, ground: 'muster_barrows' };  // a Rare adds 10 to its base's 20
   const plainFit = DL.pieceFitLines(freeRare, null, {}), shortFit = DL.pieceFitLines(freeRare, { short: true, text: 'Requires Level 40' }, {});
-  if (plainFit.need !== '' || !/Item Level 30/.test(plainFit.from) || !/class="hw-fit-from"/.test(rareRow)) out.push('PC-10 a free Rare\'s fit lines read ' + JSON.stringify(plainFit));
+  if (plainFit.need !== '' || !/Item Level 33/.test(plainFit.from) || !/class="hw-fit-from"/.test(rareRow)) out.push('PC-10 a free Rare\'s fit lines read ' + JSON.stringify(plainFit));
   if (shortFit.need !== 'Requires Level 40' || shortFit.from !== '') out.push('PC-10 (CONTROL) a Level short reads ' + JSON.stringify(shortFit));
 
   /* PC-10b A RARE SAYS WHO OF THE ACCOUNT IT SUITS (blind playthrough 2026-12-13: a healer's Rare sat on the archer's screen with Equip and Sell, was
@@ -473,13 +490,39 @@ async function pure(base) {
     if (JSON.stringify(twinBag.wear) !== wantWear || 'weapon' in twinBag.ops) out.push('PC-13 its plain twin in the bag reads ' + JSON.stringify({ ops: twinBag.ops, wear: twinBag.wear }));
     const tank = planOf(freeEnv('tank', {}));
     /* (a Rare is more stats whoever's its Trait is, owner 2026-12-23: a tank takes it for those, its Trait unsaid) */
-    if (JSON.stringify(tank.wear) !== wantWear || UP.upgradeWords(tank) !== 'Upgrade: Rare Steel Sword (+10 Item Levels)') out.push('PC-13 a tank is offered the melee seat\'s Rare as ' + JSON.stringify([tank.wear, UP.upgradeWords(tank)]));
+    if (JSON.stringify(tank.wear) !== wantWear || UP.upgradeWords(tank) !== 'Upgrade: Rare Steel Sword (+13 Item Levels)') out.push('PC-13 a tank is offered the melee seat\'s Rare as ' + JSON.stringify([tank.wear, UP.upgradeWords(tank)]));
     /* ...a better weapon of the kind it wields is offered whoever's its Trait is, as its base alone (play-test 2026-12-23: an archer kept a Banded
        Longbow over two Rare Willow Longbows with the mage's Trait); another kind of weapon is not (CONTROL) */
     const inHand = (weapon) => { const e = freeEnv('tank', {}); return planOf(Object.assign(e, { equipment: Object.assign({}, e.equipment, { weapon }) })); };
     const step = inHand('iron_sword'), axes = inHand('iron_hatchets');
     if (JSON.stringify(step.wear) !== wantWear || /Worrier/.test(UP.upgradeWords(step)) || !/^Upgrade: Rare Steel Sword/.test(UP.upgradeWords(step))) out.push('PC-13 a tank in an Iron Sword is offered ' + JSON.stringify([step.wear, UP.upgradeWords(step)]));
     if ((axes.wear || []).length) out.push('PC-13 (CONTROL) a hero with hatchets is offered the Rare sword');
+    /* ...and armor of the hero's own weight the same way (third party audit 65: "Recommended" on the report, left off by Equip Upgrades); never another weight
+       (CONTROL); in a press for the party it waits for the hero its Trait is sized on */
+    const HU = await u('src/shell/hunt-upgrades.js'), hatOn = (role, slot = 0) => Object.assign(csOf({ ...heroEnv({}, []), equipment: { weapon: { healer: 'apprentice_staff', mage: 'apprentice_wand' }[role] || 'practice_sword' }, inventory: {}, skills: Object.fromEntries(['defense', 'melee', 'ranged', 'magic'].map((k) => [k, { level: 30, xp: 0 }])), level: { xp: 0, level: 30, into: 0, need: 1 },
+      role: { id: role }, hunt: { session_id: 's9', hunt_id: 'muster_barrows', ended: false, session: {}, hero: {}, pose: { units: [] } }, state: { active_kind: 'combat' },
+      pieces: { pieces: [row(F, { base: 'apprentice_helmet', slot: 'helmet', traits: [{ id: 'scatter_the_pack', rank: 1 }] })], sell_left: 20 } }), { slot });
+    const wears = (cs) => UL.upgradeOf(cs).picks.filter((k) => k.piece).map((k) => k.slot + ':' + k.piece).join(), hats = ['healer', 'mage', 'tank'].map((r) => wears(hatOn(r)));
+    if (JSON.stringify(hats) !== JSON.stringify(['helmet:' + F, 'helmet:' + F, ''])) out.push('PC-13 a Rare hat with the mage\'s Trait is offered to a healer, a mage and a tank as ' + JSON.stringify(hats));
+    /* ...and a jewel or a cape every hero may wear, for its item Levels (played 2026-12-28: four in Hunter Necklaces of Item Level 1 left a Rare of 53 with the mage's
+       Trait in the Rares); worn by nobody whose own is better (CONTROL) */
+    const neck = (role, necklace) => { const e = heroEnv({}, []); return wears(Object.assign(csOf(Object.assign(e, { equipment: { ...e.equipment, necklace }, level: { xp: 0, level: 48, into: 0, need: 1 }, role: { id: role },
+      pieces: { pieces: [row(F, { base: 'spidersilk_choker', slot: 'necklace', traits: [{ id: 'pike_wall', rank: 1 }] })], sell_left: 20 } })), { slot: 0 })); };
+    const necks = [neck('tank', 'hunter_necklace'), neck('healer', 'hunter_necklace'), neck('tank', 'warlords_torc')];
+    if (JSON.stringify(necks) !== JSON.stringify(['necklace:' + F, 'necklace:' + F, ''])) out.push('PC-13 a Rare necklace with the mage\'s Trait is offered to a tank, a healer and one in a Warlord\'s Torc as ' + JSON.stringify(necks));
+    const gets = (a, b) => HU.huntUpgradesOf([hatOn(a, 0), hatOn(b, 1)]).filter((x) => x.now.concat(x.held).some((k) => k.piece === F)).map((x) => x.cs.slot).join();
+    if (gets('healer', 'mage') !== '1' || gets('healer', 'tank') !== '0') out.push('PC-13 the party\'s press gives the mage\'s Rare hat to ' + JSON.stringify([gets('healer', 'mage'), gets('healer', 'tank')]));
+    /* PC-16 A BETTER RARE GOES ON THOUGH ONE NUMBER FALLS (Tyler 2026-12-27; 44 loose Rares of live heroes were refused for one): its item Levels and its Trait are
+       more steps than the worn sword's, and the line says what falls beside what it adds; one of fewer steps stays off (CONTROL). A Trait the other finger already
+       wears at that rank counts for nothing, so the same Rare ring twice is one ring and never two */
+    const over1 = (weapon, rank) => { const e = freeEnv('melee_dps', {}); e.equipment = Object.assign({}, e.equipment, { weapon }); e.pieces.pieces[0].traits = [{ id: 'worrier', rank }]; return planOf(e); };
+    const fell = over1('mithril_sword', 3), less = over1('mithril_sword', 1);
+    if (JSON.stringify(fell.wear) !== wantWear || !/adds Worrier III|Item Levels/.test(UP.upgradeWords(fell, 9, 9)) || !/\u2212\d+ /.test(UP.upgradeWords(fell))) out.push('PC-16 a Rare of more steps over a sword of bigger numbers reads ' + JSON.stringify([fell.wear, UP.upgradeWords(fell, 9, 9)]));
+    if (less.wear.length) out.push('PC-16 (CONTROL) a Rare of fewer steps goes on: ' + UP.upgradeWords(less));
+    const PICK = await u('src/core/upgrade-pick.js');
+    const rings = (worn) => PICK.pickUpgrades({ bag: [], equipment: { weapon: 'steel_sword', ring1: 'dawnforged_signet', ring2: 'spellstone_ring' }, skills: {}, level: 140,
+      pieces: { ring1: { base: 'dawnforged_signet', rarity: 'rare', traits: [{ id: worn, rank: 1 }] } }, free: [{ id: F, base: 'seam_jasper_band', rarity: 'rare', traits: [{ id: 'first_bloom', rank: 1 }] }] }).picks.map((k) => k.slot).join();
+    if (rings('banded_oath') !== 'ring2' || rings('first_bloom') !== '') out.push('PC-16 a Rare ring beside another Trait, then beside its own, goes on ' + JSON.stringify([rings('banded_oath'), rings('first_bloom')]));
     const more = planOf(freeEnv('melee_dps', { rune_sword: 1 }));
     if (more.ops.weapon !== 'rune_sword' || (more.wear || []).length) out.push('PC-13 (CONTROL) a plain sword of more steps reads ' + JSON.stringify({ ops: more.ops, wear: more.wear }));
     const GG = await u('src/shell/gear-gate.js');
@@ -522,11 +565,11 @@ async function pure(base) {
        the Very Rare one, and for the Tower's sword only its Melee Skill; between two of one rarity the stats say it all (CONTROL) */
     const lv = (id, worn, p) => BM.compare(id, worn, null, p).filter((d) => d.key === 'level').map((d) => d.text + ' ' + d.label).join(), VR = { id: A, base: 'mithril_sword', rarity: 'very_rare', il: 60, traits: [] };
     const steps = [lv('tollkeepers_sword', 'mithril_sword'), lv('mithril_sword', 'mithril_sword', { worn: VR }), lv('mithril_sword', 'steel_sword', { piece: VR }), lv('steel_sword', 'mithril_sword', { piece: { ...VR, base: 'steel_sword', il: 40 }, worn: VR }), lv('mithril_sword', 'steel_sword')];
-    if (steps.join('|') !== '+20 Item Level|\u221220 Item Level|+40 Item Level||') out.push('PC-14 a swap\'s item Levels read ' + steps.join('|'));
+    if (steps.join('|') !== '+23 Item Level|\u221223 Item Level|+43 Item Level||') out.push('PC-14 a swap\'s item Levels read ' + steps.join('|'));
     const best = BM.sortFits('weapon', ['mithril_sword_fine', 'tollkeepers_sword'].map((id) => ({ id, delta: BM.compare(id, 'mithril_sword', null) })), 'mithril_sword')[0].id;
     if (best !== 'tollkeepers_sword') out.push('PC-14 the weapon list puts ' + best + ' over the Tower\'s sword');
     const TIP = await u('src/shell/windows/item-tip.js'), tipOf = (o) => TIP.tipHtml('mithril_sword', { worn: 'mithril_sword', ...o });
-    if (!/Very Rare Mithril Sword[^]*20 Item Level/.test(tipOf({ wornPiece: VR })) || /hw-tip-vs/.test(tipOf({ piece: VR })) || /hw-tip-vs/.test(tipOf({}))) out.push('PC-14 the plain twin\'s tip does not name the Rare worn and its item Levels, or the worn piece\'s compares it with itself');
+    if (!/Very Rare Mithril Sword[^]*23 Item Level/.test(tipOf({ wornPiece: VR })) || /hw-tip-vs/.test(tipOf({ piece: VR })) || /hw-tip-vs/.test(tipOf({}))) out.push('PC-14 the plain twin\'s tip does not name the Rare worn and its item Levels, or the worn piece\'s compares it with itself');
     /* ...and its slot line row's Equip is off with those words; a plain other piece's is on, an unmet need still says itself (CONTROLS) */
     const off = typeof DL.fitOffWhy === 'function' ? DL.fitOffWhy : () => '';
     if (off({ copy: true, need: '', lockWhy: '', rule: '' }) !== 'Same as worn') out.push('PC-14 a copy of the worn piece\'s Equip is on: ' + JSON.stringify(off({ copy: true })));
@@ -591,7 +634,7 @@ const MUTANTS = [
   ['a worn Tower weapon is priced without its Trait', 'src/core/upgrade-pick.js', ': itemStepsPm(slot, cur, on);', ': plainStepsPm(slot, cur);'],
   ['a Tower weapon in the bag is priced without its Trait', 'src/core/upgrade-pick.js', 'const its = itemStepsPm(slot, id, o.role);', 'const its = plainStepsPm(slot, id);'],
   ['a Trait at the worn numbers is no gain', 'src/core/upgrade-pick.js', ' || (carries(id, o.role) && same(after, now))', ''],
-  ['two bag pieces at the same numbers go by id', 'src/core/upgrade-pick.js', ' || (x.at > c.at && same(x.after, c.after))', ''],
+  ['two bag pieces at the same numbers go by id', 'src/core/upgrade-pick.js', ' || (x.at > c.at && (same(x.after, c.after) || (!!x.piece && keepsRest(x.after, c.after))))', ''],
   ['better numbers drop a Trait of more steps', 'src/core/upgrade-pick.js', '(dominates(x.after, c.after) && x.at >= c.at)', 'dominates(x.after, c.after)'],
   ['a piece forgets its base\'s Trait', 'src/core/upgrade-pick.js', ', ...fixedTraitsOf(piece.base)]', ']'],
   ['the line says nothing of a Tower weapon\'s Trait', 'src/shell/upgrade-plan.js', '.concat(pc ? pieceGains(pc) : traitGains(k.id, k.replaces),', '.concat(pc ? pieceGains(pc) : [],'],
@@ -626,17 +669,23 @@ const MUTANTS = [
   ['a chest piece says a ground and a depth', 'src/shell/piece-words.js', "return !p || !p.ground ? '' : chestOf(p.ground) ? placeName(p.ground)", "return !p || !p.ground ? ''"],
   /* (lane/tower-trait-reads) a worn Tower weapon's slot says no step */
   ['a worn named piece\'s slot says no step', 'src/shell/windows/inventory/doll.js', "const step = piece ? standingWord(piece) : id ? standingWord(id) : '';", "const step = piece ? standingWord(piece) : '';"],
+  ['a Rare robe with another seat\'s Trait is left off', 'src/shell/widgets/upgrade-line.js', ' || wearsWeight(cs, p.base) ||', ' ||'],
+  ['a Rare jewel with an absent seat\'s Trait is left off', 'src/shell/widgets/upgrade-line.js', ' || anyoneWears(p.base) ?', ' ?'],
+  ['the first hero takes the Rare the mage\'s Trait is on', 'src/shell/widgets/upgrade-line.js', '!(p.suits && party.some(', '!(p.suits && [].some('],
   /* (lane/nc-loot, blind playthrough 2026-12-13) a free Rare its seat suits (PC-13), a fit row's change (PC-14) */
+  ['a free Rare waits for every number', 'src/core/upgrade-pick.js', ': keepsRest(after, held) &&', ': (dominates(after, held) || same(after, held)) &&'],
+  ['one Trait counts on both fingers', 'src/core/upgrade-pick.js', 'const weigh = (p) => pieceStepsPm(slot, counted(p, slot, worn, o), o.role);', 'const weigh = (p) => pieceStepsPm(slot, p, o.role);'],
+  ['a Rare\'s line hides what falls', 'src/shell/upgrade-plan.js', 'k.moved || k.piece ?', 'k.moved ?'],
   ['a free Rare is never weighed', 'src/core/upgrade-pick.js', 'free: freeInput(o && o.free), used: new Set(),', 'free: [], used: new Set(),'],
   ['a free Rare rides the equip delta', 'src/core/upgrade-pick.js', 'ctx.pieces[slot] = b.piece; continue; }', 'ctx.pieces[slot] = b.piece; }'],
-  ['the window offers another seat\'s Rare', 'src/shell/widgets/upgrade-line.js', 'wields(cs, p.base) ? [{ ...p, traits: [] }] : []', '[p]'],
-  ['another seat\'s Trait counts as a gain on its weapon', 'src/shell/widgets/upgrade-line.js', '[{ ...p, traits: [] }]', '[p]'],
-  ['a better weapon with another seat\'s Trait is not offered', 'src/shell/widgets/upgrade-line.js', 'wields(cs, p.base) ? [{ ...p, traits: [] }] : []', '[]'],
+  ['the window offers another seat\'s Rare', 'src/shell/widgets/upgrade-line.js', 'wields(cs, p.base) || wearsWeight(cs, p.base) || anyoneWears(p.base) ? [{ ...p, traits: [], suits: pieceSeats(p) }] : []', '[p]'],
+  ['another seat\'s Trait counts as a gain on its weapon', 'src/shell/widgets/upgrade-line.js', '[{ ...p, traits: [], suits: pieceSeats(p) }]', '[p]'],
+  ['a better weapon with another seat\'s Trait is not offered', 'src/shell/widgets/upgrade-line.js', 'wields(cs, p.base) || wearsWeight(cs, p.base) || anyoneWears(p.base) ? [{ ...p, traits: [], suits: pieceSeats(p) }] : []', '[]'],
   ['a weapon suits the seat of its Trait', 'src/shell/piece-suits.js', 'holds === null ? seats.includes(role)', 'true ? seats.includes(role)'],
   ['a hunt\'s plan leaves the Rare for town', 'src/shell/gear-gate.js', 'Object.entries(plan.ops || {}).concat(rares)', 'Object.entries(plan.ops || {})'],
   ['a Rare over its own plain base is no change', 'src/shell/gear-gate.js', 'b[k] !== id || id !== o[k]', 'b[k] !== id'],
   ['a plain item over a Rare of its base is no change', 'src/shell/gear-gate.js', 'huntPendingSlots(cs), huntPieceSlots(cs))', 'huntPendingSlots(cs))'],
-  ['the press never wears the Rare', 'src/shell/widgets/upgrade-line.js', 'const b = await wearPiece(account, cs, { id: w.piece }, w.slot);', 'const b = { ok: true };'],
+  ['the press never wears the Rare', 'src/shell/widgets/upgrade-line.js', 'const b = await withBagRoom(account, cs, () => wearPiece(account, cs, { id: w.piece }, w.slot));', 'const b = { ok: true };'],
   ['a rarity\'s item Levels are not said', 'src/shell/bag-model.js', 'const out = /** @type {any[]} */ (levelSwap(id, worn, p));', 'const out = /** @type {any[]} */ ([]);'],
   ['the weapon list ranks by stats alone', 'src/shell/bag-model.js', "n + (d.key === 'level' ? d.delta : 0), 0) }]", 'n, 0) }]'],
   ['the tip reads the plain twin of a worn Rare as the worn one', 'src/shell/windows/item-tip.js', '(!opt.wornPiece || (!!opt.piece && opt.piece.id === opt.wornPiece.id))', 'true'],
@@ -648,9 +697,12 @@ const MUTANTS = [
   ['Withdraw deposits', 'src/session/piece-intents.js', 'p_stored: stored === true', 'p_stored: true'],
   ['a press takes from the wrong side', 'src/shell/windows/storage-rares.js', "side === 'bank' ? storedPiecesOf(cs) : freePiecesOf(cs)", 'storedPiecesOf(cs).concat(freePiecesOf(cs))'],
   ['the search is not heard', 'src/shell/windows/storage-rares.js', ' && (!q ||', ' && (true ||'],
-  ['Deposit is sent during a hunt', 'src/shell/windows/inventory/piece-acts.js', "  if (why) { say(why, 'slot'); return; }\n  sc.sellPiece = null; sc.givePiece = null; sc.breakPiece = null;\n  const chest", "  sc.sellPiece = null; sc.givePiece = null; sc.breakPiece = null;\n  const chest"],
+  ['Deposit is sent during a hunt', 'src/shell/windows/inventory/piece-acts.js', "  if (why) { say(why, 'slot'); return; }\n  sc.sellPiece = null; sc.givePiece = null; sc.salvPiece = null;\n  const chest", "  sc.sellPiece = null; sc.givePiece = null; sc.salvPiece = null;\n  const chest"],
 ];
 
+/* every mutant loads the windows again and a process never lets a module go, so the whole list needs more than Node's 2 GB (it ran out on GitHub, 2026-12-26) */
+const roomy = getHeapStatistics().heap_size_limit > 3e9;
+if (process.argv.includes('--mutate') && !roomy) process.exit(spawnSync(process.execPath, ['--max-old-space-size=6144', ...process.argv.slice(1)], { stdio: 'inherit' }).status ?? 2);
 process.exitCode = await runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/piece-client.mjs', pure, mutants: MUTANTS,
   /* the Start's wear lines are the edge's own file (PC-5 closed), its imports of src the planted copy's */
   copy: ['supabase/functions/hr-accrue'],

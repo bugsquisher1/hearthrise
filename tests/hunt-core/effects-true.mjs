@@ -20,7 +20,7 @@
 // mutant-anchors: src/core/hunt/road-rows.js src/core/hunt/big-moves.js src/core/hunt/amount.js src/core/hunt/consumables.js src/data/gear-steps.js src/data/signatures.js
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
-import { suiteH4 } from './fixtures/h4.js';
+import { suiteH4, swordAlone } from './fixtures/h4.js';
 import { PLAY_TREES } from './fixtures/play-ground.mjs';
 import { loadLab } from './fixtures/effect-lab.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
@@ -41,9 +41,6 @@ const EXCEPTIONS = Object.freeze({
   'trait reciprocity': 'no percent on a blow; held: trait-acts.mjs give_back',
   'imbuement life_leech': 'a share of the damage back, no percent on a blow; held: amount.mjs leech',
   'imbuement thrift': 'uses fewer supplies, no percent on a blow; held: amount.mjs supply',
-  /* Gathering Speed (Cooked Shrimp, Cooked Pikeperch): town work is priced in the database (hr_trade_*), and no job there reads a meal, found 2026-12-25. Told to the
-     crafted supplies thread, whose meals each get an effect of their own (claude/project-thread-mnnutn) */
-  'meal gather_speed': 'does nothing: no town job reads a meal',
   /* two monsters by the same two heroes, the second of them winding up: seen in no quarter hour of hunting */
   'signature ledgehide_breeches parry': 'too rare to wait for; held: signature-rules.mjs guard-parry',
 });
@@ -79,24 +76,26 @@ const slot = (id) => ({ id: 's_' + id, action: { type: 'ability', id }, conditio
 async function load(root) {
   const imp = (p) => import(pathToFileURL(join(root, p)).href + sourceQuery(root));
   const P = await loadLab(root);
-  const { ROADS, HEARTH, FAVORED, TYPE_READS, LASTING_TYPE } = await imp('src/data/roads.js'), { buildOn, effectsOf } = await imp('src/core/roads.js');
+  const { ROADS, ALWAYS_ON, HEARTH, FAVORED, TYPE_READS, LASTING_TYPE } = await imp('src/data/roads.js'), { buildOn, effectsOf } = await imp('src/core/roads.js');
   const { TRAITS } = await imp('src/data/traits.js'), { traitRule } = await imp('src/render/source-names.js'), { ABILITIES } = await imp('src/data/abilities.js'), { STATUSES } = await imp('src/data/statuses.js');
   const { SIGNATURES } = await imp('src/data/signatures.js'), { ammoDamage } = await imp('src/shell/item-verdicts.js'), { AMOUNT } = await imp('src/data/amount.js'), { CONSUMABLES } = await imp('src/data/consumables.js'), { scaleRowOf } = await imp('src/data/danger.js');
   const { COMBAT_BALANCE } = await imp('src/core/combat.js'), { IMBUE_RULES } = await imp('src/data/imbue-rules.js'), { mealPct } = await imp('src/core/hunt/amount.js');
-  const M = { P, ROADS, HEARTH, FAVORED, TYPE_READS, LASTING_TYPE, buildOn, effectsOf, TRAITS, traitRule, ABILITIES, STATUSES, COMBAT_BALANCE, IMBUE_RULES, mealPct, SIGNATURES, ammoDamage, AMOUNT, CONSUMABLES, scaleRowOf };
+  const M = { P, ROADS, ALWAYS_ON, HEARTH, FAVORED, TYPE_READS, LASTING_TYPE, buildOn, effectsOf, TRAITS, traitRule, ABILITIES, STATUSES, COMBAT_BALANCE, IMBUE_RULES, mealPct, SIGNATURES, ammoDamage, AMOUNT, CONSUMABLES, scaleRowOf };
   /* (the charms NUMBERS wears, before the first hunt: the engine reads the item list once) */
   for (const [, , over] of NUMBERS.filter((n) => !n[2].reinforced)) { const id = 'lab_' + Object.keys(over)[0]; P.ITEMS[id] = { id, n: id, slot: 'charm', type: 'charm', ...over }; }
   M.lab = (o) => P.paired({ hunt: GROUND, L: LEVEL, ...o }).S;
   return M;
 }
-/* PLAY A SHORT HUNT, THEN A LONG ONE FOR WHAT IT COULD NOT READ. `play(names, spanMs)` answers { name: why or null }; most claims read in 25 seconds */
+/* PLAY A SHORT HUNT, THEN A LONG ONE FOR WHAT IT COULD NOT READ, then one three times as long. `play(names, spanMs)` answers { name: why or null }; most claims
+   read in 25 seconds. (The third, 2026-12-27: 10 more chance in 100 of a critical hit read 18 of 192 blows, 16 of them whole, one short of nine in ten) */
 function readAll(names, play, spanMs = 300000) {
-  const first = play(names, 25000), left = names.filter((n) => first[n]);
-  return left.length ? { ...first, ...play(left, spanMs) } : first;
+  let read = play(names, 25000);
+  for (const span of [spanMs, 3 * spanMs]) { const left = names.filter((n) => read[n]); if (left.length) read = { ...read, ...play(left, span) }; }
+  return read;
 }
 
 /* A PARTY WITH THE TESTED HERO IN IT: { roles (as the fixture plays them), seat, base } for a kit of effect-lab.mjs gearAt */
-const PLAYS_AS = { hatchets: 'melee_dps', scythe: 'melee_dps', swordsman: 'melee_dps', crossbow: 'ranger', grimoire: 'mage' };
+const PLAYS_AS = { hatchets: 'melee_dps', scythe: 'melee_dps', swordsman: 'melee_dps', crossbow: 'ranger', grimoire: 'mage', spirit_blades: 'melee_dps' };
 function partyFor(M, kit, o = {}) {
   const party = o.party || (['tank', 'melee_dps', 'mage', 'healer'].includes(kit) ? ['tank', 'melee_dps', 'mage', 'healer'] : ['tank', kit, 'mage', 'healer']);
   const seat = party.indexOf(kit);
@@ -165,7 +164,7 @@ function traits(M) {
 }
 
 /* ── TALENTS ── */
-const KIT_OF = { shield: 'tank', sword: 'swordsman', club: 'melee_dps', dual_axe: 'hatchets', ranged: 'ranger', crossbow: 'crossbow', javelin: 'skirmisher', scythe: 'scythe', restoration: 'healer', destruction: 'mage', grimoire: 'grimoire' };
+const KIT_OF = { shield: 'tank', sword: 'swordsman', club: 'melee_dps', dual_axe: 'hatchets', ranged: 'ranger', crossbow: 'crossbow', javelin: 'skirmisher', scythe: 'scythe', restoration: 'healer', destruction: 'mage', grimoire: 'grimoire', spirit_blades: 'spirit_blades' };
 /* the sum an effect shows on. `own`: the effects of the same sum its share is added to, beside its own kind */
 const WHERE = { taken: ['taken'], lowTaken: ['taken'], packTaken: ['taken'], hp: ['hp'], heal: ['healed', 'healLow'], healLow: ['healed', 'heal'], healIn: ['gotHeal'], shield: ['shield', 'heal'], recov: ['healed', 'heal'],
   mana: ['mana'], food: ['food'], counter: ['rest'], control: ['lasts'], allyTaken: ['allyTaken'], allyLowTaken: ['allyTaken'], allyDealt: ['allyDealt'], allyExec: ['allyDealt', 'allyDealt'], allyFresh: ['allyDealt', 'allyDealt'],
@@ -176,12 +175,15 @@ const WHOLE = ['dealt', 'crit', 'type', 'basic', 'bleed', 'affliction', 'heal', 
 const HURT = ['healLow', 'heal', 'healIn', 'allyLowTaken', 'allyHealIn', 'food', 'allyFood'], WORN = ['mid', 'lowTaken', 'shielded', 'shield', 'recov'], AT_ME = ['taken', 'lowTaken', 'guard'];
 /* a Talent that waits on something rare is read for longer, and a guard over windows that hold it from its cast to its end */
 const GUARDED = { spanMs: 180000, windowMs: 12000 };
-const PLAY = { old_scars: { spanMs: 2400000 }, broken_seals: { spanMs: 900000 }, rear_guard: GUARDED, broad_rim: GUARDED, slung_shield: GUARDED, shared_cover: GUARDED, covering_arm: GUARDED, even_load: { alone: true, scene: 'held' } };
+const PLAY = { old_scars: { spanMs: 2400000 }, broken_seals: { spanMs: 900000 }, rear_guard: GUARDED, broad_rim: GUARDED, slung_shield: GUARDED, shared_cover: GUARDED, covering_arm: GUARDED, even_load: { alone: true, scene: 'held' },
+  /* (an off-tank beside a tank seldom has three on it since it drags what it taunts to that tank, group-up.js) */
+  firm_ground: { alone: true, scene: 'held' } };
 /* a bar that holds the ability a Talent is about, where the hero's own does not, and on what ground */
 const BARS = { raised_shield: ['iron_wall'], hot_iron: ['flame_strike'], ready_guard: ['stand_fast'], hot_edge: ['kindled_edge'], ready_blade: ['parry'], second_breath: ['reprisal'], blood_debt: ['reprisal'], ready_swing: ['crack_plate'], ready_axes: ['rend'],
   red_meal: ['red_harvest'], old_scars: ['red_harvest'], last_one_up: ['red_harvest'], keen_eye: ['hunters_mark'], quick_crank: ['siege_bolt'], pavise: ['take_cover'], from_cover: ['take_cover'], long_barb: ['pinning_throw'], quick_throw: ['pinning_throw'],
   rear_guard: ['hold_ground'], broad_rim: ['hold_ground'], shared_cover: ['hold_ground'], covering_arm: ['hold_ground'], slung_shield: ['hold_ground'], strong_finish: ['finishing_throw'], quick_reel: ['reap'], heavy_links: ['shackle'],
-  running_water: ['clear_spring'], clear_mind: ['fireball'], quick_reader: ['unwrite'], long_curse: ['unwrite'], loose_leaves: ['slow_rot', 'turn_the_page'] };
+  running_water: ['clear_spring'], clear_mind: ['fireball'], quick_reader: ['unwrite'], long_curse: ['unwrite'], loose_leaves: ['slow_rot', 'turn_the_page'],
+  falling_spears: ['spear_volley'], caught_breath: ['mend'], black_ice: ['hoarfrost'] /* (its Ultimate stands in its place on the hero's own bar) */ };
 
 /** WHAT ONE CHANGE OF BUILD SAYS, an entry an effect: { k, type, sum, f, always, mine(ability) }. `was`, `now`: effectsOf the two builds. */
 function talentClaims(M, was, now, bar) {
@@ -229,7 +231,7 @@ const judgeTalent = (pairs, c) => c.k === 'crit' ? judgeCrit((pairs[c.sum] || []
 function readTalents(M, weapon, kit, asks) {
   const says = (b) => M.effectsOf(M.buildOn(b, weapon)), jobs = new Map(), claims = {}, why = {};
   for (const [name, was, now] of asks) {
-    claims[name] = talentClaims(M, says(was), says(now), BARS[name]);
+    claims[name] = talentClaims(M, says(was), says(now), BARS[name]).filter((c) => !MOVES[c.k]);   // (a move is read on its own, readMove)
     why[name] = claims[name].length ? {} : { row: 'its row changes nothing' };
     for (const c of claims[name]) {
       const play = { scene: HURT.includes(c.k) ? 'hurt' : WORN.includes(c.k) ? 'worn' : 'full', alone: AT_ME.includes(c.k) && kit !== 'tank', bar: BARS[name] || null, ...PLAY[name] }, key = JSON.stringify(play);
@@ -252,65 +254,30 @@ function readTalents(M, weapon, kit, asks) {
   }
   return asks.map(([name]) => ['talent ' + name, Object.values(why[name]).join('; ') || null]);
 }
-/* THE PICKS THAT ARE A MOVE (src/data/roads.js LEAP, TWICE, WAVE): the ability each rides on, played alone and off its clock with the pick and without it.
-   `share(hits, basic)`: [the share landed, of what], from its cast's own blows in order, { t, n } with a critical hit's extra off; `stuns`: what it hits is Stunned */
+/* WHAT A STEP GIVES THAT IS A MOVE (src/data/roads.js ALWAYS_ON; the rest are Ultimate Abilities, tests/hunt-core/big-moves.mjs): the ability each rides on, played alone
+   and off its clock with the step and without it. `share(hits)`: [the share landed, of what], from its cast's own blows in order, { t, n } with a critical hit's extra off */
 const twice = (hits) => { const by = new Map(); for (const h of hits) by.set(h.t, [...(by.get(h.t) || []), h.n]); const two = [...by.values()].filter((l) => l.length === 2); return [two.reduce((a, l) => a + l[1], 0), two.reduce((a, l) => a + l[0], 0), two.length]; };
-/* (the rest take a share of the blow at its own target, the hardest one) */
-const beside = (hits) => { const top = Math.max(...hits.map((h) => h.n)), rest = hits.length - 1; return [hits.reduce((a, h) => a + h.n, 0) - top, top * rest, rest]; };
-const MOVES = Object.freeze({
-  dash: { bar: 'cross_cut', share: twice }, loop: { bar: 'harrow', share: twice }, fuse: { bar: 'raking_shot', share: twice }, rip: { bar: 'spear_volley', share: twice },
-  leap: { bar: 'anvil_drop', share: beside, stuns: true }, fling: { bar: 'skewer', share: beside, stuns: true },
-  wave: { bar: 'circle_of_renewal', share: (hits, basic) => [hits.reduce((a, h) => a + h.n, 0), basic * hits.length, hits.length], stuns: true },
-});
-const ARMOR = ['brute', 'warder'], ROOM = 0.2; // how far the share may miss, as a share of it: every blow rolls its own damage
-function readMove(M, kit, [name, was, now], e) {
-  const mv = MOVES[e.k], at = partyFor(M, kit), sum = [0, 0, 0], basics = [], casts = [];
-  let plain = 0, stuns = 0;
+const MOVES = Object.freeze({ dash: { bar: 'cross_cut', share: twice } });
+const ROOM = 0.2; // how far the share may miss, as a share of it: every blow rolls its own damage
+function readMove(M, kit, ask, e, spanMs = 300000) {
+  const [name, was, now] = ask;
+  const mv = MOVES[e.k], at = partyFor(M, kit), sum = [0, 0, 0], casts = [];
+  let plain = 0;
   at.base.bar = (r, i) => (i === at.seat ? [slot(mv.bar)] : null);
-  M.lab({ ...at, spanMs: 300000, windowMs: 4000, force: SCENES.full, changes: { was: { learned: () => was }, now: { learned: () => now, against: 'was' } }, each: (n, w) => {
+  M.lab({ ...at, spanMs, windowMs: 4000, force: SCENES.full, changes: { was: { learned: () => was }, now: { learned: () => now, against: 'was' } }, each: (n, w) => {
     if (n !== 'now') return;
     const castOf = (list) => list.find((x) => x.type === 'cast' && x.u === w.me && x.ability === mv.bar), c = castOf(w.b), c0 = castOf(w.a);
     const blows = (list, k) => list.filter((x) => x.type === 'dmg' && x.u === w.me && x.ability === mv.bar && x.atMs === k.atMs).map((x) => ({ t: x.t, n: x.crit ? x.amount / CRIT : x.amount }));
-    for (const x of w.b) if (x.type === 'dmg' && x.u === w.me && (x.ability || 'basic') === 'basic') basics.push(x.crit ? x.amount / CRIT : x.amount);
     if (!c || !c0) return;
-    const landed = (list, k) => list.some((x) => x.type === 'status_on' && x.status === 'stunned' && x.atMs === k.atMs);
-    /* (a Brute's or a Warder's armor takes half of the blow the others are read against) */
-    const aimed = w.A.get(c.t) || w.B.get(c.t);
-    if (mv.share !== beside || (aimed && !ARMOR.includes((M.P.MONSTERS[aimed.kind] || {}).role))) casts.push(blows(w.b, c)); else return;
-    if (landed(w.b, c)) stuns++;
-    if (twice(blows(w.a, c0))[2] || landed(w.a, c0)) plain++;
+    casts.push(blows(w.b, c));
+    if (twice(blows(w.a, c0))[2]) plain++;
   } });
-  const basic = basics.reduce((a, x) => a + x, 0) / basics.length;
-  for (const hits of casts) if (hits.length > 1) mv.share(hits, basic).forEach((x, i) => { sum[i] += x; });
+  for (const hits of casts) if (hits.length > 1) mv.share(hits).forEach((x, i) => { sum[i] += x; });
+  /* (too few of its blows found a second enemy beside the first: a hunt three times as long) */
+  if (sum[2] < 10 && spanMs === 300000) return readMove(M, kit, ask, e, 3 * spanMs);
   const got = sum[0] / sum[1], want = e.bp / 10000;
   const why = sum[2] < 10 ? 'only ' + sum[2] + ' blows of it in ' + casts.length + ' casts' : near(got, want) > ROOM * want ? sum[2] + ' blows land ' + (100 * got).toFixed(0) + '% where the card says ' + 100 * want + '%'
-    : mv.stuns && stuns * 2 < casts.length ? 'it Stuns in ' + stuns + ' of ' + casts.length + ' casts' : plain ? 'the ability does it without the pick' : null;
-  return ['talent ' + name, why && e.k + ': ' + why];
-}
-/* THE CURSES THAT MOVE (roads.js PAGES): every other monster is near its end, so it falls cursed. What a curse ticks for where it moved to, against what a
-   curse the hero cast ticks for on the same kind of monster (each kind takes its own share of a blow); without the pick none moves */
-function readPages(M, kit, [name, was, now], e) {
-  const at = partyFor(M, kit), cast = {}, moved = {};
-  let moves = 0, plain = 0;
-  at.base.bar = (r, i) => (i === at.seat ? [slot('slow_rot')] : null);
-  const ends = (w) => { SCENES.full(w); w.units.filter((u) => u.side === 'mon' && u.alive).forEach((u, i) => { if (i % 2 === 0) u.hp = Math.max(1, Math.round(u.maxHp * 0.3)); }); };
-  M.lab({ ...at, spanMs: 1500000, windowMs: 12000, force: ends, changes: { was: { learned: () => was }, now: { learned: () => now, against: 'was' } }, each: (n, w) => {
-    if (n !== 'now') return;
-    const turns = (list) => list.filter((x) => x.type === 'status_on' && x.from !== undefined), kind = new Map([...w.B.values()].map((u) => [u.id, u.kind]));
-    /* a tick that fells its monster is cut to the Health it had left, so it says nothing of the curse's strength */
-    const fell = new Set(w.b.filter((x) => x.type === 'kill').map((x) => x.t + ' ' + x.atMs));
-    plain += turns(w.a).length; moves += turns(w.b).length;
-    /* the newest curse laid on each monster, a moved one or the hero's own: whose tick this is */
-    const last = new Map();
-    for (const x of w.b) {
-      if (x.type === 'status_on' && x.status === 'slow_rot') last.set(x.t, x.stacks !== 1 ? null : x.from !== undefined ? moved : cast);
-      const into = x.type === 'dmg' && x.u === w.me && x.ability === 'slow_rot' && kind.has(x.t) && !fell.has(x.t + ' ' + x.atMs) && last.get(x.t);
-      if (into) (into[kind.get(x.t)] = into[kind.get(x.t)] || []).push(x.crit ? x.amount / CRIT : x.amount);
-    }
-  } });
-  const total = (l) => l.reduce((a, x) => a + x, 0), both = Object.keys(moved).filter((k) => cast[k] && cast[k].length >= 10), old = both.flatMap((k) => cast[k]), after = both.flatMap((k) => moved[k]);
-  const got = total(after) / both.reduce((a, k) => a + moved[k].length * total(cast[k]) / cast[k].length, 0) - 1, want = e.bp / 10000;
-  const why = moves < 20 || old.length < 100 || after.length < 100 ? 'only ' + moves + ' curses moved' : near(got, want) > 0.3 * want ? 'a moved curse ticks ' + pct(1 + got) + ' where the card says ' + pct(1 + want) : plain ? 'curses move without the pick' : null;
+    : plain ? 'the ability does it without the step' : null;
   return ['talent ' + name, why && e.k + ': ' + why];
 }
 /* every step of a weapon type's three Roads that adds something */
@@ -320,7 +287,8 @@ function talents(M, weapon) {
     const build = (n, a = 0, b = 0, bonus = 0) => ({ weapons: { [weapon]: { steps: { [r.id]: n }, ...(bonus ? { bonus: { [r.id]: bonus } } : {}), picks: { [r.id + '.c1']: r.c1[a].id, [r.id + '.c2']: r.c2[b].id } } }, hearth: {} });
     asks.push([r.id, build(11), build(11, 0, 0, 400)]); // (near five ranks at once: one alone is under a point of a blow)
     r.c1.forEach((o, i) => asks.push([o.id, build(3), build(4, i)]));
-    r.c2.forEach((o, i) => { const e = o.fx.find((x) => x.k === 'pages' || MOVES[x.k]), ask = [o.id, build(7), build(8, 0, i)]; if (e) moves.push((e.k === 'pages' ? readPages : readMove)(M, KIT_OF[weapon], ask, e)); else asks.push(ask); });
+    r.c2.forEach((o, i) => asks.push([o.id, build(7), build(8, 0, i)]));
+    const on = M.ALWAYS_ON[r.id]; if (on) moves.push(readMove(M, KIT_OF[weapon], [on.id, build(7), build(8)], on.fx[0]));
     asks.push([r.vow.id, build(11), build(12)]);
   }
   return [...readTalents(M, weapon, KIT_OF[weapon], asks), ...moves];
@@ -367,8 +335,10 @@ function gear(M) {
     out.push(['meal ' + type, readAll([type], (ids, spanMs) => ({ [type]: judge(M.lab({ ...at, spanMs, force: SCENES.full, changes: { [type]: buff(type, n) } })[type].pairs[sum], 1 + (sum === 'taken' ? -1 : 1) * M.mealPct(type, n) / 100, { whole: true }) }))[type]]);
   }
   /* what a meal adds to pay: skill XP by its own percent, and finds by theirs, read at a fifth and at twice as many, since a few percent of a chance is all luck */
-  const kinds = new Set(Object.values(M.P.ITEMS).filter((it) => it.heals && it.buff).map((it) => it.buff.type)), sure = new Set(Object.values(M.P.MONSTERS).flatMap((m) => (m.drops || []).filter((d) => d.ch >= 1).map((d) => d.id)));
+  const sure = new Set(Object.values(M.P.MONSTERS).flatMap((m) => (m.drops || []).filter((d) => d.ch >= 1).map((d) => d.id)));
   const PAY = { all_xp: [20, (o) => Object.values(o.delta.xp || {})], drop_rate: [100, (o) => Object.entries(o.delta.items || {}).filter(([id]) => !sure.has(id)).map(([, k]) => k)] };
+  /* (no food in the game carries a buff since 2026-12-27: the kinds a hunt pays are still read, and a meal's own where one comes back) */
+  const kinds = new Set([...Object.keys(PAY), ...Object.values(M.P.ITEMS).filter((it) => it.heals && it.buff).map((it) => it.buff.type)]);
   for (const type of kinds) {
     if (['damage', 'defense'].includes(type)) continue;
     if (!PAY[type]) { out.push(['meal ' + type, 'no hunt reads it']); continue; }
@@ -404,7 +374,8 @@ const blow = (who, at, sign = -1) => (e, p, x) => e.type === 'dmg' && !!x.was &&
 const less = (at) => (p) => 1 - p[at] / 100, more = (at) => (p) => 1 + p[at] / 100;
 const LOW = { hp: 0.4, mana: 1 }, HALF = { hp: 0.5, mana: 1 }, DYING = { foes: 0.04 };
 const SIGS = Object.freeze({
-  cairn_belt: { kit: 'tank', hp: 0.32, held: true, does: shell(1) },
+  /* on a bar with no shield of its own: with one, the belt's fired in 17 windows of 199, or in 1 once the mages stood elsewhere, the same hunt otherwise */
+  cairn_belt: { kit: 'tank', bar: ['frost_slam'], hp: 0.32, held: true, does: shell(1) },
   barrow_knights_blade: { kit: 'swordsman', bar: ['cross_cut', 'power_strike', 'lunge'], does: shell(0) },
   ossuary_helm: { kit: 'tank', bar: ['frost_slam'], does: (e, p, x) => e.type === 'shield' && e.t === x.me && x.of(e) < p[1] + 0.1 && near(x.of(e) / p[0], Math.round(x.of(e) / p[0])) < 0.05 },
   grave_lantern: { kit: 'tank', free: true, spanMs: 400000, windowMs: 6000, does: (e, p, x) => e.type === 'shield' && e.t === x.me && x.of(e) < p[1] + 0.1 && near(x.of(e) / p[0], Math.round(x.of(e) / p[0])) < 0.05 },
@@ -457,7 +428,7 @@ const SIGS = Object.freeze({
     let n = 0, free = 0;
     for (const e of x.b) if (e.u === x.me && (e.type === 'miss' || (e.type === 'dmg' && e.ability === 'basic'))) { if (n === 3) { free++; n = 0; } if (e.type === 'dmg') n++; }
     return [[(x.outA.hunt.uses.steel_arrows || 0) - free, x.outB.hunt.uses.steel_arrows || 0]]; } },
-  hearth_masons_cloak: { kit: 'healer', hp: 0.01, held: true, plan: { risk: 'bold', danger: 1 }, does: (e, p, x) => e.type === 'dmg' && Number.isInteger(e.saved) && e.hp === 1 },
+  hearth_masons_cloak: { kit: 'healer', spanMs: 1800000, hp: 0.01, held: true, plan: { risk: 'bold', danger: 4000, depthLimit: 26 }, does: (e, p, x) => e.type === 'dmg' && Number.isInteger(e.saved) && e.hp === 1 },
   riverstone_earrings: { kit: 'healer', hp: 0.4, mana: 0.3, ends: (x) => [[x.b.filter((e) => e.type === 'heal' && e.u === x.me && ((x.M.ABILITIES[e.ability] || {}).rune || '').includes('water')).length * (x.p[0] / 100) * x.A.get(x.me).maxMana, x.B.get(x.me).mana - x.A.get(x.me).mana]] },
   sergeants_sash: { kit: 'healer', hp: 1, mana: 0.3, windowMs: 6000, ends: (x) => [...x.A.values()].filter((u) => x.hero(u.id) && !x.b.some((e) => e.u === u.id && ['cast', 'drink'].includes(e.type))).map((u) => [(u.mana - Math.round(u.maxMana * 0.3)) * (1 + x.p[0] / 100), x.B.get(u.id).mana - Math.round(u.maxMana * 0.3)]) },
   bellowsmouth_wand: { kit: 'mage', bar: ['fireball'], does: (e, p, x) => e.type === 'cast' && e.ability === 'fireball' && x.b.some((o) => o.atMs === e.atMs && lays('stunned', 'foe')(o, p, x)) },
@@ -468,6 +439,8 @@ const SIGS = Object.freeze({
   old_splinter: { kit: 'skirmisher', bar: ['impale'], does: (e, p, x) => e.type === 'cast' && e.u === x.me && e.how === 'spit' },
   next_of_kin: { kit: 'grimoire', bar: ['slow_rot'], does: (e, p, x) => e.type === 'dmg' && e.u === x.me && e.ability === 'slow_rot' && x.b.some((o) => o.type === 'dmg' && o.u === x.me && o.ability === 'slow_rot' && o.atMs === e.atMs && o.t !== e.t) },
   hags_long_list: { kit: 'grimoire', bar: ['slow_rot', 'last_page'], windowMs: 8000, does: (e, p, x) => e.u === x.me && !x.hero(e.t) && (e.ability === 'last_page' || lays('last_page', 'foe')(e, p, x)) },
+  the_fourth_blade: { kit: 'spirit_blades', does: lays('echo', 'foe') },
+  lantern_moths: { kit: 'spirit_blades', ...DYING, does: (e, p, x) => e.type === 'dmg' && e.u === x.me && e.ability === 'lantern_moths' && !x.hero(e.t) },
   'bannermans_pavise shield_throw': { kit: 'tank', bar: ['shield_throw'], does: lays('guarded', 'hero'), then: ['taken', less(0)] },
 });
 /* the scene one of them is read in, the same for both sides */
@@ -485,7 +458,9 @@ const sceneFor = (r, seat) => (r.free ? null : (w) => {
 const ASIDE = new Set(['rule_passed', 'rule_wait', 'xp', 'xp_group', 'mark']);
 function signatures(M, ids) {
   return ids.map((name) => {
-    const id = name.split(' ')[0], r = SIGS[name], at = partyFor(M, r.kit, { base: r.plan ? { plan: r.plan } : {} }), p = [...M.SIGNATURES[id].tip.matchAll(/(\d+(?:\.\d+)?)%/g)].map((m) => Number(m[1]));
+    const id = name.split(' ')[0], r = SIGS[name], at = partyFor(M, r.kit, { base: r.plan ? { plan: r.plan } : {} }), said = M.SIGNATURES[id],
+      /* the card's rule, a weapon's own sentence after it (src/shell/item-lore.js signatureRuleOf) */
+      p = [...[said.tip, ...Object.values(said.tipFor || {})].join(' ').matchAll(/(\d+(?:\.\d+)?)%/g)].map((m) => Number(m[1]));
     const { equipment } = at.base;
     if (r.bar) at.base.bar = (q, i) => (i === at.seat ? r.bar.map(slot) : null);
     if (r.with) at.base.signature = (q, i) => r.with[i] || null;
@@ -550,6 +525,7 @@ function supplies(M) {
 
 /* THE VERDICT ON A LIST of [claim, why or null]: a claim that does not show is red but for its exception, and an exception that shows is red */
 function verdict(list) {
+  if (!list.length) return 'no claim was read';   // (the sword's Talents, once archived, passed by being none)
   const seen = new Set(list.map(([n]) => n));
   if (seen.size !== list.length) return 'two claims share a name: ' + list.map(([n]) => n).filter((n, i, all) => all.indexOf(n) !== i).join(', ');
   const bad = list.filter(([n, w]) => (w === null) === Object.hasOwn(EXCEPTIONS, n)).map(([n, w]) => n + ': ' + (w === null ? 'shows now, so take it off EXCEPTIONS' : w));
@@ -569,7 +545,7 @@ const cases = {
     return verdict([['trait brimful', null]]) && verdict([['trait worrier', 'no']]) && !verdict([['trait worrier', null], ['trait brimful', 'no']]) ? null : 'the exceptions list lets a claim by';
   },
   traits: async (M) => verdict(traits(await lab(M))),
-  ...Object.fromEntries(Object.keys(KIT_OF).map((w) => ['talents-' + w, async (M) => verdict(talents(await lab(M), w))])),
+  ...Object.fromEntries(Object.keys(KIT_OF).map((w) => ['talents-' + w, async (M) => verdict(talents(await (w === 'sword' ? swordAlone(M, load) : lab(M)), w))])),   // (the archived sword's, on a copy with it open)
   hearth: async (M) => verdict(hearth(await lab(M))),
   ...Object.fromEntries([0, 1, 2].map((n) => ['signatures-' + (n + 1), async (M) => verdict(signatures(await lab(M), Object.keys(SIGS).filter((_, i) => i % 3 === n)))])),
   supplies: async (M) => verdict(supplies(await lab(M))),
@@ -584,11 +560,7 @@ const RR = 'src/core/hunt/road-rows.js', AM = 'src/core/hunt/amount.js';
 const mutants = [
   { name: 'a Talent on a type of ability never lands', case: 'talents-sword', edits: [[RR, 'if (k && r.types[k]) bp += r.types[k];', 'if (k && r.types[k]) bp += 0;']] },
   { name: 'a Counter Talent takes half off the cooldown it says', case: 'talents-sword', edits: [[RR, 'o.cdPm = Math.round(r.counter / 10);', 'o.cdPm = Math.round(r.counter / 20);']] },
-  { name: 'the way back of a run lands half of what its card says', case: 'talents-sword', edits: [[RR, 'sharePm: Math.round(r[how] / 10) });', 'sharePm: Math.round(r[how] / 20) });']] },
-  { name: 'the leap strikes round it for half of what its card says', case: 'talents-club', edits: [[RR, 'sharePm: Math.round(r.leap / 10) });', 'sharePm: Math.round(r.leap / 20) });']] },
-  { name: 'no curse moves', case: 'talents-grimoire', edits: [['src/core/hunt/big-moves.js', '    if (!to) continue;\n    const emit', '    if (to || !to) continue;\n    const emit']] },
-  { name: 'a curse moves no stronger', case: 'talents-grimoire', edits: [['src/core/hunt/big-moves.js', '1000 + Math.round(u.roads.pages / 10)', '1000']] },
-  { name: 'the wave Stuns nobody', case: 'talents-restoration', edits: [['src/core/hunt/big-moves.js', 'if (movable(inst, m)) stunFrom(inst, sc, u, m, row.wave.ms);', ';']] },
+  { name: 'the way back of a run lands half of what its card says', case: 'talents-sword', edits: [[RR, 'sharePm: Math.round(r.dash / 10) });', 'sharePm: Math.round(r.dash / 20) });']] },
   { name: 'the wand lifts nobody', case: 'signatures-3', edits: [['src/core/hunt/big-moves.js', '&& movable(inst, m) && stunFrom(', '&& false && stunFrom(']] },
   { name: 'the Favored Enemy is worth half', case: 'hearth', edits: [[RR, 'r.roles.includes(roleOf(inst, t))) bp += r.rolesBp;', 'r.roles.includes(roleOf(inst, t))) bp += r.rolesBp / 2;']] },
   { name: 'a Trait card promises more than its rank gives', case: 'traits', edits: [['src/data/gear-steps.js', 'shownPct: Object.freeze({ rank: Object.freeze([3, 5, 7])', 'shownPct: Object.freeze({ rank: Object.freeze([3, 5, 10])']] },

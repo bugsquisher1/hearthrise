@@ -76,6 +76,19 @@ async function asideRules(base = ROOT) {
   return bad;
 }
 
+/* IC-0, the corner over the dock, over the src at `base` (a mutant's own copy) */
+async function cornerRules(base = ROOT) {
+  const bad = [], { besideDock } = await import(pathToFileURL(join(base, 'src/shell/window-fit.js')).href);
+  /* the 50-party audit's 93: at 1280 x 593 the Character window's corner lay over the dock, so it ended above it, 338 px tall over 180 empty ones */
+  const dock = [{ left: 1087, top: 456, width: 190, height: 137 }], off = (left, width, top = 75) => besideDock({ left, top, width, height: 338 }, dock, 8);
+  const steps = [off(173, 934), off(173, 900), off(300, 934), off(10, 1097), off(173, 934, 20)];
+  if (steps.join() !== '28,0,0,0,0') bad.push('IC-0 a window whose corner meets the dock steps left by ' + steps + ' (want 28 for a corner; 0 when it is clear, far under it, has no room, or the screen is tall)');
+  /* a board taller than what the dock leaves steps off its corner on a taller screen too (1280 x 720: Tamsin's board showed one row of tasks); one that fits stays in the middle */
+  const board = [500, 380].map((need) => besideDock({ left: 170, top: 66, width: 940, height: 390 }, [{ left: 1088, top: 545, width: 175, height: 150 }], 8, need));
+  if (board.join() !== '30,0') bad.push('IC-0 a board that needs more than the dock leaves steps left by ' + board + ' (want 30, and 0 for one that fits)');
+  return bad;
+}
+
 /* IC-5, over the src at `base` (a mutant's own copy) */
 async function turnRules(base = ROOT) {
   const load = (f) => import(pathToFileURL(join(base, f)).href), { createWindowManager: create } = await load('src/shell/window-manager.js'), { SHELL_WINDOWS: windows } = await load('src/data/shell-windows.js');
@@ -136,7 +149,7 @@ async function pure() {
   wm.open('inventory'); wm.close('inventory'); wm.close('character'); wm.open('character');
   if (wm.layout().find((x) => x.id === 'character').y < 12) bad.push('IC-0 a window left out of reach reopens there');
   if (!offDock(300, 100) || offDock(130, 100) || offDock(14, 100)) bad.push('IC-7 where a window let go on the right docks: ' + [offDock(300, 100), offDock(130, 100), offDock(14, 100)]);
-  return bad.concat(await turnRules(), await asideRules(), await slideRules());
+  return bad.concat(await cornerRules(), await turnRules(), await asideRules(), await slideRules());
 }
 
 const LOOK = (id) => {
@@ -303,7 +316,8 @@ const STILL = async ({ id, ends }) => {
   for (let n = 1; n <= 8; n++) {
     const row = document.createElement('li'), places = []; row.textContent = 'Row ' + n; row.style.height = '90px'; list.append(row);
     for (let k = 0; k < 6; k++) await frame();   // the longer page is measured in the frame after it is drawn
-    for (let i = 0; i < 10; i++) { by.style.minHeight = 20 + i % 2 * 3 + 'px'; for (let k = 0; k < 4; k++) { await frame(); const now = at(); if (now !== places[places.length - 1]) places.push(now); } }
+    /* eight frames a change: on a loaded machine the window measures itself up to six frames late, and four missed the bounce (2026-12-27); and 120 ms, since its observers can run later still (52536719418) */
+    for (let i = 0; i < 10; i++) { by.style.minHeight = 20 + i % 2 * 3 + 'px'; for (let k = 0, t = performance.now(); k < 8 || performance.now() - t < 120; k++) { await frame(); const now = at(); if (now !== places[places.length - 1]) places.push(now); } }
     if (w.querySelector('.hs-win-body').matches('[data-hs-trim]')) cut++;
     if (new Set(places).size < places.length) moved.push(n + ' rows: ' + places.join(' / '));   // a longer page may take a new place; back where it was is a bounce
   }
@@ -348,11 +362,13 @@ const LIFTS = async (id) => {
   const w = document.querySelector('.hs-win[data-hs-win="' + id + '"]:not(.is-leaving)'), by = document.querySelector('[data-hs-widget="alerts"]'), page = w.querySelector('.cfa-facts');
   const held = w.style.maxHeight, wait = (ms) => new Promise((ok) => setTimeout(ok, ms)); let n = 0;
   const eye = new MutationObserver((l) => { n += l.filter((m) => m.target === w).length; }); eye.observe(w, { attributes: true, attributeFilter: ['style'] });
-  const jig = async (k) => { n = 0; for (let i = 0; i < k; i++) { by.style.minHeight = 20 + i % 2 * 3 + 'px'; await wait(40); } return n; };
+  const turn = () => w.querySelector('.cfa-list').dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true }));
+  const jig = async (k, wheel) => { n = 0; for (let i = 0; i < k; i++) { if (wheel) turn(); by.style.minHeight = 20 + i % 2 * 3 + 'px'; await wait(40); } return n; };
   await jig(4);
   const idle = await jig(8), row = document.createElement('p'); row.style.height = '400px';
-  w.querySelector('.cfa-list').dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true })); page.append(row);
-  const turning = await jig(8); n = 0; await wait(700);
+  turn(); page.append(row);
+  /* the wheel turns at every step: one turn and eight steps took a slow machine past the wheel's rest (WHEEL_MS), and the fit after it read as one under it (52624335437) */
+  const turning = await jig(8, true); n = 0; for (let i = 0; i < 40 && !n; i++) await wait(100);
   const rested = n; row.remove(); by.style.minHeight = ''; eye.disconnect();
   return { held, idle, turning, rested };
 };
@@ -525,8 +541,10 @@ const MUTANTS = [
   ['IC-16 a popup is fitted under a turning wheel', 'src/shell/window-fit.js', 'const WHEEL_MS = 600;', 'const WHEEL_MS = 0;'],
   ['IC-15 half a creature\'s frame stands out over a popup', 'src/shell/shell.js', "framesUnder(worldHud.querySelectorAll('.hi-target'), modals);", ''],
   ['IC-7 every drop on the right docks', 'src/shell/iron-place.js', 'wm.dock(id);\n    if (offDock(y, frame.offsetTop))', 'wm.dock(id);\n    if (false)'],
+  ['IC-0 a board is held to one row over the dock', 'src/shell/window-fit.js', 'Math.max(LOW_PX, need + gap)', 'LOW_PX'],
+  ['IC-0 a corner over the dock halves the window (audit 93)', 'src/shell/window-fit.js', 'by <= CORNER_PX && at.left - by >= gap ? by : 0', '0'],
   ['IC-3 a tab re-centres the window', 'src/shell/window-fit.js', 'pressed.has(w) ? drops.get(w) : null)', 'null)'],
 ];
 
-const g = { guard: 'tests/iron-centre.mjs', green: 'every window opens centred clear of the bar and the dock, and stays in reach wherever it is dragged', pure, checks, mutants: MUTANTS, companion: {}, judges: { 'IC-5': (over) => tickerMutant(over, turnRules), 'IC-8': (over) => tickerMutant(over, asideRules), 'IC-6 the slid bar': (over) => tickerMutant(over, slideRules) } };
+const g = { guard: 'tests/iron-centre.mjs', green: 'every window opens centred clear of the bar and the dock, and stays in reach wherever it is dragged', pure, checks, mutants: MUTANTS, companion: {}, judges: { 'IC-0 a corner over the dock': (over) => tickerMutant(over, cornerRules), 'IC-0 a board is held': (over) => tickerMutant(over, cornerRules), 'IC-5': (over) => tickerMutant(over, turnRules), 'IC-8': (over) => tickerMutant(over, asideRules), 'IC-6 the slid bar': (over) => tickerMutant(over, slideRules) } };
 process.exit(process.argv.includes('--mutate') ? await mutate(g) : await plain(g));

@@ -63,8 +63,8 @@ export function folk(name, clip = 'idle', dir = 's') {
   c.width = w * at.length; c.height = h;
   const x = c.getContext('2d');
   if (!x) return null;
-  at.forEach(([sx, sy], i) => x.drawImage(art.image, sx, sy, w, h, i * w, 0, w, h));
-  return { image: c, n: at.length, fps: a.fps || 5, breath: a === row.anims.idle };
+  at.forEach(([sx, sy], i) => x.drawImage(art.images[(row.page || 1) - 1], sx, sy, w, h, i * w, 0, w, h));
+  return { image: c, n: at.length, fps: a.fps || 5, breath: a === row.anims.idle, anchor: row.anchor };
 }
 
 /** One of the account's heroes in a scene: a canvas with their feet at X, Y, their own look painted when it lands. o.pause: beats held between two rounds of the clip. */

@@ -112,6 +112,8 @@ export const CLIENT_RPCS = Object.freeze({
   hr_create_hero: 'make the hero in an owned slot with its name, four dye indices and the starter set picked, all or nothing (AccountSession.create)',
   hr_death_facts: 'a read: what a death in one of this account\'s own hunts was made of, for the hunt report\'s button; a session id; writes nothing (src/shell/why-died.js, 2200)',
   hr_death_replay: 'a read: the last half minute before each death of a hunt the caller could read, for Watch Replay on the hunt report; writes nothing (src/shell/death-replay.js, 2700)',
+  hr_arena_ranked: 'a read: this account\'s arena rating, rank and record this season, and the fifty highest; writes nothing (src/session/arena.js, 3201)',
+  hr_arena: 'a read: this account\'s arena party and last ten practice fights, and three other saved parties to fight; writes nothing (src/session/arena.js, 3200)',
   hr_hunt_log: 'a read: this account\'s kills a monster and items obtained a ground, for the Hunts window; writes nothing (src/session/hunt-records.js, 1647)',
   hr_hunt_records: 'a read: this hero\'s newest hunts on one ground, for the Depth Guide\'s Recent Hunts; writes nothing (src/session/hunt-records.js, 1643)',
   hr_account_coach: 'the account\'s tutorial cards read and taught: card ids added as a bounded union, never a whole list to replace (src/session/account-coach.js)',
@@ -124,6 +126,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_hunt_analyzer: 'a read: the server\'s analyzer of one of this hero\'s own sessions (the slot and a session id), once per page for the hunt a yard took over, so its away card keeps its Gold, Kills and Best find (past-hunt.js askPastHunt); rate-gated, nothing moves',
   /* Trade between players (1092-market-reserved.sql, lane/a29-trade; 13-market.md 2.10): an offer is a Weighhouse listing reserved for one
      player, so every rule is the market's; the take and the seller's cancel are the market's own engine verbs (market_buy, market_cancel). */
+  hr_daily_claim: 'claim the account\'s Premium daily reward: the slot, the number of the reward the player saw and, which of that day\'s choices; the server holds the day, the count, Premium and the goods, and pays a number once (daily-reward.js claimDaily; 3593-daily-rewards.sql)',
   hr_offer_send: 'offer a Storage stack to one player: the slot, the item, a count, the seller\'s own price each (bounded between the shop\'s bid and the ceiling) and the name the player typed, which the SERVER resolves; a fresh key (offer-intents.js sendOffer)',
   hr_offer_decline: 'send an offer made to this account back to its maker: the slot and the listing id, with a fresh key; nothing of the caller\'s moves (offer-intents.js declineOffer)',
   hr_offer_view: 'a read: the offers made to this account and the ones it made, the other player named by the server (offer-intents.js readOffers); rate-gated, nothing moves',
@@ -134,6 +137,8 @@ export const CLIENT_RPCS = Object.freeze({
   hr_training_gear_open: 'open one sealed training item of the hero\'s into its bank for that skill: the slot and the item id, with a fresh key; the server takes it from the bag or Storage (training-intents.js openGear)',
   hr_training_gear_switch: 'the hero\'s own "Use the training item" switch for one skill: the slot, a skill id and on/off, with a fresh key; no value (training-intents.js useGear)',
   hr_job_then_set: 'the combat skill the hero trains when a town job finishes by itself, or null for off: the slot, a skill id the server checks against its training grounds, with a fresh key; no price, count or job is sent and no value moves (job-then-intents.js setJobThen; the start is hr_job_then_start on the server, 1687-job-then-train.sql)',
+  hr_job_queue_add: 'line a job up behind the one the hero works: the slot, a recipe id and an amount, with a fresh key; nothing is taken or priced here, and the start asks the server\'s own quote on its clock (job-queue.js queueAdd; 3621-work-queue.sql)',
+  hr_job_queue_drop: 'take a lined-up job off the queue again: the slot and the queued row\'s id; only the caller\'s own row goes and no value moves (job-queue.js queueDrop; 3621-work-queue.sql)',
   hr_hunt_after_set: 'what the hero does when a hunt ends on its own: the slot, a choice id the data lists and, for training, a skill id, with a fresh key; no price, count or job is sent and no value moves (hunt-after-intents.js setHuntAfter)',
   /* Tyler's first playtest (10-18): going hunting and the home storage, both live, reviewed server verbs. */
   hr_hunt_enter: 'go hunting with names and counts of own supplies; band, stamina and stock are the server’s (CharacterSession.enterHunt; CharacterSession.huntAgain, the Hunt Again card)',
@@ -142,9 +147,8 @@ export const CLIENT_RPCS = Object.freeze({
   /* CARRY ON (1024-carry-on.sql, Tyler RULED 27-1): the plan is a read; the press names slots, the gold figure the player was shown and a key */
   hr_carry_on_plan: 'what one Carry on press would do for each of the caller\'s own heroes: the slots, nothing else; a read, nothing moves (carry-on-intents.js carryOnPlan)',
   hr_hero_plan_set: 'this hero\'s plan ground, a ground id or null; the server checks it against its catalogue and edits an own party\'s ground in town (company-intents.js setHeroPlan; 1051-company-start.sql)',
-  hr_hunt_risk_set: 'this hero\'s plan stance on the Danger scale, a catalogue word or none; refused not clamped, the party leader\'s only, plays from the next hunt (danger-intents.js setRisk; 1056-danger-scale.sql)',
-  hr_hunt_depth_limit_set: 'how deep this hero\'s party may go on Bold, a whole Depth inside the catalogue\'s bounds; refused not clamped, the party leader\'s only, plays from the next hunt (danger-intents.js setDepthLimit; 1929-depth-limit.sql)',
-  hr_hunt_room_risk_set: 'this hero\'s Risk for one boss room, the room\'s hunt id and a catalogue word; refused not clamped, the party leader\'s only, plays from the next opening (room-risk.js setRoomRisk; 1117-boss-room-risk.sql)',
+  hr_hunt_depth_limit_set: 'how deep this hero\'s party may go, a whole Depth inside the catalogue\'s bounds; refused not clamped, the party leader\'s only, plays from the next hunt (danger-intents.js setDepthLimit; 1929-depth-limit.sql)',
+  hr_hunt_back_cancel: 'Stay in Town: a slain hero waiting to go back to its hunt no longer does; the slot and a key, nothing else, and it moves no value (danger-intents.js stayInTown; 3602-hero-back.sql)',
   hr_ground_setup_set:'this ground points at one of this hero\'s saved Setups: a ground id and a Setup number the server checks against its rows (company-intents.js setGroundSetup)',
   hr_party_lead_set: 'pin (or unpin) the leader of a party of this account\'s own heroes: an own hero\'s slot or null; the server refuses any other party (company-intents.js setPartyLead)',
   hr_party_lead_give: 'the party\'s leader hands the lead to another seat of that party, in town: a seat number the server checks under the party lock (not_leader / bad_seat / party_hunting); moves no value (party-intents.js giveLead; 1207-party-lead-give.sql)',
@@ -155,6 +159,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_carry_on: 'ONE press sends the caller\'s own heroes back to their last hunt through the existing doors: the slots (or none for the account), the Blessings gold the plan showed (it only refuses: quote_changed) and a key; no ground, count, item or price (carry-on-intents.js carryOn)',
   /* Tyler RD-Q6 a (1053-recruits.sql): a GRANT once an account. The Level, XP, jobs, slots, kit and colors are the server's. */
   hr_recruit_company: 'the recruit press, once an account: a name the player typed (or none: the server names that recruit) and a practice set id (or none: the offered job; 1214-recruit-way-pick.sql) for each recruit and a key; no Level, XP, slot or count (recruit-intents.js recruitCompany)',
+  hr_bank_wear: 'one unit the account holds in Storage onto its own hero with a full Inventory; what comes off goes to Storage, value-neutral, all or nothing (storage-intents.js wearStored)',
   hr_bank_move_many: 'move many whole stacks between the bag and the home storage in one call, value-neutral, all or nothing (storage-intents.js moveStorageMany)',
   hr_key_ring_store: 'move a count of one chest key off this hero\'s Key Ring into the home storage, value-neutral (storage-intents.js storeRingKey)',
   hr_item_give: 'give a count of one bag stack to another hero of the same account, value-neutral, never across accounts (storage-intents.js giveItem; 1456-item-give.sql)',
@@ -182,6 +187,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_action_set_rename: 'name the action set the bar shows (preset-intents.js renameActionSet)',
   hr_account_items: 'where an item is across this account, a read (AccountSession.findItems)',
   /* The Roll of Honor (2027-02-12-leaderboard-heroes.sql): a board id and a row count; places, names and numbers are the server’s. */
+  hr_boss_trials: 'one Boss Trials board of the week, its best heroes, this account\'s own best and tries left: a read (boss-trials.js readTrials, 3281)',
   hr_leaderboard: 'one board of the Roll of Honor: its top heroes and this account\'s own heroes on it, a read (honor-roll.js readBoard)',
   /* The party (S1, 2026-10-23-hunt-party.sql): slot + party id or seat only; no user id crosses. */
   hr_hunt_party_leave: 'leave this character’s party (CharacterSession.leaveParty)',
@@ -232,13 +238,15 @@ export const CLIENT_RPCS = Object.freeze({
   hr_title_wear: 'wear a title this hero holds, or null to take it off; moves no value (title-intents.js wearTitle)',
   /* THE TRAIT PIECES (1072-piece-verbs.sql; src/session/piece-intents.js): a piece is a row the server owns, named by its id */
   hr_piece_wear: 'one of the account\'s Trait pieces onto this hero in town; the server re-proves the piece and the slot (piece-intents.js wearPiece)',
+  hr_piece_sell_many: 'the store buys several free Trait pieces in one press, all or none, each at the price the section showed; the server re-proves and re-prices each, its day count holds (piece-intents.js sellPieces)',
   hr_piece_sell: 'the store buys one free Trait piece at the price the pieces section showed; refuses quote_changed (piece-intents.js sellPiece)',
   hr_piece_give: 'one free Rare to a friend\'s hero the pieces section names (it sat in the hunt the Rare dropped in); the server re-proves the seat, the friendship, the 48 h, once ever and three a day, and moves no gold (piece-intents.js givePiece; 1267-piece-give.sql)',
   /* IMBUEMENTS (1078-imbue-fee-timer.sql, lit by 1136-imbue-live.sql; src/session/imbue-intents.js): a catalogue id, its kind's slot and the fee
      the `imbues` section showed; the server reads the band, takes the good from the bag then Storage and re-quotes the fee */
   hr_imbue_apply: 'one made imbuement onto this hero\'s slot in town at the fee the imbues section showed; refuses quote_changed, hunt_open, band_locked (imbue-intents.js applyImbue)',
   hr_imbue_extend: 'so many of one boss\'s own piece add hours to the imbuement worn on this hero\'s slot, in town; the client names ids alone (imbue-intents.js extendImbue; 2755-imbue-nine.sql)',
-  hr_piece_break: 'one free Trait piece destroyed for parts of its Trait\'s home ground; the server picks and counts them (piece-intents.js breakPiece)',
+  hr_piece_salvage: 'the account\'s own free Rares destroyed, all or none, for the store\'s price, Break Down\'s parts and a count; the server re-proves, prices and counts each, its day count holds (salvage.js takeRares; 3690-salvage.sql)',
+  hr_salvage_raise: 'the count and the fee shown for two Traits drawn once on one free Rare; the server re-prices, refuses quote_changed and salvage_short (salvage.js raisePiece; 3690-salvage.sql)',
   hr_signature_upgrade: 'a weapon the account holds used up in one free Signature weapon at the price shown; the server re-prices, refuses quote_changed (piece-intents.js upgradeSignature; 2833-signature-upgrade.sql)',
   /* UNOPENED RARES AND STORAGE FOR RARES (1510-rare-open.sql, 1512-rare-storage.sql; Security S-143, S-146): ids and a flag, never a value */
   hr_piece_open: 'one of the account\'s sealed Rares opened, or every one (no piece); no gold, item or owner moves (rare-open.js openRare)',
@@ -257,6 +265,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_cache_quote: 'read-only: the caches this hero holds, each one\'s fee, the offer the server holds open and the day\'s count (ground-caches.js askCaches)',
   hr_cache_open: 'one cache opened in town at the fee the read showed; the server re-prices, takes the cache and the fee, draws the offer; refuses quote_changed, offer_open, cache_day_cap (ground-caches.js openCache)',
   hr_cache_pick: 'one thing of the server\'s own open offer kept, by its place in the offer; refuses no_offer, not_offered (ground-caches.js pickOffer)',
+  hr_cache_open_best: 'a pile of caches opened at the fee the read showed, as many as the purse, the day and one press allow, the server keeping the reward worth the most of each; refuses quote_changed, offer_open, item_locked, cache_day_cap (ground-caches.js openBest)',
   hr_cache_open_many: 'a stack under an open plan opened, as many as the purse, the day and one press allow, each pick the plan\'s; refuses no_plan, quote_changed (ground-caches.js openPlanned)',
   hr_guide_quote: 'read-only: the party\'s guide, its shares and the next share\'s price (party-guide.js askGuide)',
   hr_guide_hire: 'gold for one share of the party\'s guide at the fee the read showed; the server re-prices under the party lock, refuses quote_changed (party-guide.js hireGuide)',
@@ -287,6 +296,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_storage_chest_build: 'build the account’s next storage chest at the quoted price; the server gates, prices and debits it (home-intents.js buildChest)',
   hr_storage_chest_put: 'move stored stacks and the account’s Rares into one of its Storage chests, value-neutral, all or nothing (storage-chests.js putInChest; 1540-storage-chests-apart.sql)',
   hr_storage_chest_name: 'name one of the account’s Storage chests, or restore its own name; only the account reads it (storage-chests.js nameChest)',
+  hr_quest_claim: 'take a finished starter quest\'s goods, once an account: a slot and a quest id; the server judges the quest and names the goods (quest-intents.js claimQuest; 3592-account-quests.sql)',
   hr_blessing_buy: 'buy one blessing tier at the quoted price, 0 under the free level (CharacterSession.buyBlessing)',
   /* Tyler 2026-10-22 (2026-12-04-hero-rename.sql): the first name is free (hr_create_hero); a change sends the QUOTED price. */
   hr_hero_rename: 'change a named hero’s name at the price the rename section quoted; the server checks the rules, the hunt and the price (CharacterSession.renameHero)',
@@ -303,6 +313,7 @@ export const CLIENT_RPCS = Object.freeze({
   /* THE TALENTS (1946-talent-roads.sql; src/session/talent-intents.js): a build as it should stand, by the table's ids; never a point count or a
      Level. The two prices are only compared with the server's own (quote_changed); MONEY, on the pre-EA Security list */
   hr_talent_learn: 'the Talents of one weapon type, the Hearth and the Favored Enemy as they should stand; the server counts the points, keeps what is learned (needs_reset) and judges every step against its table (talent-intents.js learnTalents)',
+  hr_talent_expertise_set: 'which of the three free bonuses a hero has, by its id, in town only; the server keeps the list (talent-intents.js setExpertise)',
   hr_talent_auto_set: 'auto-spend on one Road of a weapon type, or off; on, the server places every point left and each new one, never a Vow (talent-intents.js setTalentAuto)',
   hr_talent_reset: 'every Talent point back, in town, at the price the section\'s `reset` quote names (0 for a free one): the price only compared under the hero\'s lock, the day\'s cap and the gold the server\'s; journalled (talent-intents.js resetTalents)',
   hr_talent_build_save: 'a saved build: what is learned, a planned one checked whole against the table (it teaches nothing), or a name of up to 24 characters. A pasted share code lands here (talent-intents.js saveBuild, plan-share.js)',
@@ -430,6 +441,10 @@ export const CLIENT_EDGE_INTENTS = Object.freeze({
   gm_stop: ['gm'],
   /* "Wear upgrades" at the company's Start (hr-accrue company-wear.js): the heroes going out by slot; the server picks every piece. */
   company_wear: ['slots'],
+  /* an arena practice fight (hr-accrue arena.js, 3200-arena.sql): slots, weapon types, targets and an opponent's id; nothing is paid or spent */
+  arena_fight: ['arena'],
+  trial_fight: ['board'],
+  trial_film: ['board'],
 });
 
 /* The `market` object's subfields per verb (edge-intents.js MARKET_FIELDS = hr-accrue request.js readMarket). */

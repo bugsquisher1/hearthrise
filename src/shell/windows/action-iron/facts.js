@@ -6,9 +6,10 @@
 // A spell's runes stand under it: which carried tiers it uses, and what follows when they run out (../../rune-supply.js, the engine's rule).
 // Every number is a catalogue row's or the server's; nothing here gates or sends.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/ability.js';
 import '../../../data/text/late/configure.js';
 import '../../../data/text/late/ironhud.js';
-import { ABILITIES, abilitySkill, areaSpec, heals, landsBlow, partyOnly, shells, versionOf } from '../../../data/abilities.js';
+import { ABILITIES, abilitySkill, areaSpec, heals, landsBlow, learnedMove, partyOnly, shells, versionOf } from '../../../data/abilities.js';
 import { ATTACK_KINDS } from '../../../data/condition-metrics.js';
 import { CONSUMABLE_RULES } from '../../../data/consumables.js';
 import { ITEMS } from '../../../data/items.js';
@@ -21,9 +22,10 @@ import { gold, whole, MINUS } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { abilitySub, hintHtml, saysHtml, statusRows } from '../../ability-says.js';
-import { weaponsFor } from '../../action-facts.js';
+import { treeNeed, weaponsFor } from '../../action-facts.js';
 import { storeChoices } from '../../bar-draft.js';
 import { castOf } from '../../cast-facts.js';
+import { perkFacts } from '../../supply-says.js';
 import { runeTiers, withSupply } from '../../rune-supply.js';
 import { effectRows, landsWords } from '../../widgets/iron-slots.js';
 import { splitOf } from '../../widgets/iron-supplies.js';
@@ -66,6 +68,7 @@ function abilityRows(a, c, p) {
   return (lands ? row(landsLabel(r), lands) : '') + row('ironhud.cooldown', during(r.cdMs)) + row('ironhud.mana_cost', k.mana > 0 ? whole(k.mana) : t('ironhud.none'))
     + (fits ? '' : row('configure.weapon', weaponsFor(r), { tone: 'loss' }))
     + (short ? row('configure.unlocked', t('configure.at_level', { skill, level: r.unlock }), { tone: 'loss' }) : '')
+    + (r.tree ? row('configure.unlocked', treeNeed(r), learnedMove(r.id, c.trees) === r.id ? {} : { tone: 'loss' }) : '')
     + effectRows(k) + statusRows(r, k.version)
     + row('configure.targets', targetsOf(r))
     + (r.ammo > 0 ? row('ironhud.ammo_used', t('configure.per_cast', { n: r.ammo })) : '')
@@ -73,6 +76,7 @@ function abilityRows(a, c, p) {
     + (fits && r.unlock && !short ? row('configure.unlocked', t('configure.at_level', { skill, level: r.unlock })) : '')
     + (party ? row('ironhud.party_only', t('ironhud.yes'), p.alone ? { tone: 'loss' } : {}) : '')
     + (p.rival && !p.replaces ? row('configure.exclusive', p.rival) : '')
+    + (r.tree ? row('ability.ultimates', t('ability.one_a_hero')) : '')
     + (p.shares ? row('ironhud.shared_cooldown', p.shares, { tone: 'gold' }) : '');
 }
 
@@ -83,16 +87,21 @@ function against(value, a, b, unit, moreIsBetter) {
   const d = b === null || b === undefined || a === null ? 0 : Math.round((a - b) * 10) / 10;
   return esc(value) + (d ? ' <i class="is-' + ((d > 0) === moreIsBetter ? 'gain' : 'loss') + '">' + (d > 0 ? '+' : MINUS) + esc(unit(Math.abs(d))) + '</i>' : '');
 }
-/** `r`, `picked`: ../../action-table.js rows. `share`: the slot's own "Health below N%", or null; `max`: the hero's full Health or Mana. */
-function supplyRows(r, picked, share, max) {
+/* a crafted supply's own effect (../../supply-says.js); the Shop's has none */
+const perkHtml = (id) => perkFacts(id).map(([k, v]) => IK.row(k, v)).join('');
+/* what of a supply lies in Storage, under how many the hero can use in all */
+const storedRow = (id, c) => { const n = ((c.bank || []).find((x) => x.id === id) || { qty: 0 }).qty; return n > 0 ? row('hud.ir_stored', whole(n), { sub: true }) : ''; };
+/** `c`: page.js facts. `r`, `picked`: ../../action-table.js rows. `share`: the slot's own "Health below N%", or null; `max`: the hero's full Health or Mana. */
+function supplyRows(r, c, picked, share, max) {
   const food = r.kind === 'food', stat = t(food ? 'hud.hp' : 'hud.mana'), cmp = picked && picked !== r && picked.kind === r.kind ? picked : null, html = { html: true };
   const s = r.amount > 0 ? splitOf(r.amount) : null, waste = s && share !== null && max > 0 ? r.amount - Math.round((max * (100 - share)) / 100) : 0;
   return (cmp ? IK.sec(t('configure.compared_to', { name: cmp.name })) : '')
     + row('ironhud.restores', against(t('configure.of_stat', { n: r.amount === null ? '—' : whole(r.amount), what: stat }), r.amount, cmp && cmp.amount, whole, true), html)
     + (s ? row('ironhud.at_once', whole(s.now), { sub: true }) + IK.row(t('ironhud.over_time', { secs: secs(CONSUMABLE_RULES.overTimeMs) }), whole(s.rest), { sub: true }) : '')
+    + (r.store ? row('perk.effect', t('ironhud.none')) : perkHtml(r.action.id))
     + (r.price !== null ? row('ironhud.shop_price', against(t('ironhud.price_each', { price: gold(r.price) }), r.price, cmp && cmp.price, gold, false), html) : '')
     + (r.per !== null ? IK.row(t('ironhud.per_hundred', { what: stat }), against(t('configure.gp', { n: dec((r.per * 100).toFixed(1)) }), r.per * 100, cmp && cmp.per !== null ? cmp.per * 100 : null, (n) => t('configure.gp', { n: dec(n) }), false), html) : '')
-    + (r.store ? '' : row('hud.ir_carried', whole(r.carry || 0), r.carry > 0 ? {} : { tone: 'loss' }))
+    + (r.store ? '' : row('ironhud.can_use', whole(r.carry || 0), r.carry > 0 ? {} : { tone: 'loss' }) + storedRow(r.action.id, c))
     + row('ironhud.shared_cooldown', during(CONSUMABLE_RULES.laneMs))
     + (waste > 0 ? IK.row(t('configure.wasted', { pct: share }), t('configure.of_stat', { n: whole(waste), what: stat }), { tone: 'gold' }) : '');
 }
@@ -100,8 +109,8 @@ function ammoRows(r, c) {
   if (Object.hasOwn(ATTACK_KINDS, r.action.id)) return (c.worn ? row('ironhud.worn', itemName(c.worn)) : row('ironhud.worn', t('ironhud.none'), { tone: 'loss' })) + row('configure.used', t('configure.used_last'));
   const shop = (c.store || []).find((x) => x.partner === r.action.id);
   return (r.need ? row('configure.requires', r.need, { tone: 'loss' }) : '')
-    + (r.amount ? row('ironhud.damage', '+' + r.amount) : '') + row('ironhud.spent', t(r.free ? 'ironhud.never_spent' : 'ironhud.per_shot'))
-    + row('hud.ir_carried', r.carry > 0 ? whole(r.carry) : t('ironhud.none'))
+    + (r.amount ? row('ironhud.damage', '+' + r.amount) : '') + perkHtml(r.action.id) + row('ironhud.spent', t(r.free ? 'ironhud.never_spent' : 'ironhud.per_shot'))
+    + row('ironhud.can_use', r.carry > 0 ? whole(r.carry) : t('ironhud.none')) + storedRow(r.action.id, c)
     + (r.free ? '' : (shop ? row('ironhud.shop_price', t('ironhud.price_shots', { price: gold(shop.price), n: sheafOfStore(shop) })) : '') + row('ironhud.used_first', t('configure.own_then_shop')));
 }
 
@@ -118,7 +127,7 @@ export function factsHtml(q, r, pick) {
       html: replacesHtml(q.rivalOf(id), (pick && q.gone) || []) + saysHtml(id, 'cfa-says', (kw) => ' tabindex="0" data-hs-act="cfg-tip" data-tip="kw.' + kw + '"') + abilityRows(q.actionOf(r), q.facts, { pick, alone: q.alone, shares: pick ? q.shares : '', ...q.rivalOf(id) }) + hintHtml(id) };
   }
   if (r.kind === 'ammo') return { name: Object.hasOwn(ATTACK_KINDS, id) ? t('configure.equipped_ammo') : r.name, sub: t('ironhud.ammo_used'), glow: '', html: ammoRows(r, q.facts) };
-  return { name: r.name, sub: t(r.kind === 'food' ? 'hud.food' : 'hud.drink'), glow: r.kind === 'drink' ? 'frost' : '', html: supplyRows(r, q.picked, q.share(r.kind), r.kind === 'food' ? q.vitals.hpMax : q.vitals.manaMax) };
+  return { name: r.name, sub: t(r.kind === 'food' ? 'hud.food' : 'hud.drink'), glow: r.kind === 'drink' ? 'frost' : '', html: supplyRows(r, q.facts, q.picked, q.share(r.kind), r.kind === 'food' ? q.vitals.hpMax : q.vitals.manaMax) };
 }
 
 /* ── A SPELL'S RUNES ── */
@@ -151,5 +160,5 @@ export function runeTip(a, c, id, shop) {
   const over = gain === null ? '' : IK.row(t('configure.compared_to', { name: itemName(buys) }), gain ? (gain > 0 ? '+' : MINUS) + Math.abs(gain) + '%' : '0%', gain ? { tone: gain > 0 ? 'gain' : 'loss' } : {});
   return IK.tip({ name: x.name, sub: t('ironhud.rune') }, need + (lands ? row(landsLabel(k.row), lands) : '') + over + row('ironhud.mana_cost', whole(k.mana)),
     shop ? row('ironhud.shop_price', t('ironhud.price_uses', { price: gold(x.price), n: sheafOfStore((c.store || []).find((r) => r.id === id)) }))
-      : row('hud.ir_carried', whole(x.have), x.have > 0 ? {} : { tone: 'loss' }) + row('configure.in_use', t(x.ticked ? 'configure.yes_when' : 'configure.no')));
+      : row('ironhud.can_use', whole(x.have), x.have > 0 ? {} : { tone: 'loss' }) + storedRow(id, c) + row('configure.in_use', t(x.ticked ? 'configure.yes_when' : 'configure.no')));
 }

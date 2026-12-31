@@ -1,14 +1,14 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/hunt-ready.js — HUNT PREPARATION (?ui=iron; owner 2026-12-24, "i like layout 1"): every hero of the party side by side, what the
-// party does together, and the hunt's own Risk and Start.
+// party does together, and the hunt's own Depth Limit and Start.
 //
 // It replaced the Hunts window's Preparation tab, which drew one hero's settings under a list of them all: "it's not clear who i'm viewing", "that's
 // messy". It opens as a page of Hunts from its Preparation press and from Party Settings, before a hunt and during one. The columns are
 // ./hunt-ready-hero.js, the menus over them ./hunt-ready-pick.js.
 //
 // ONE RULE FOR BOTH WINDOWS: the picked ground, the question in the air and the press being sent are the Hunts window's own scratch, and its page
-// (./hunts.js patchPage) and its presses draw and send the Risk, what holds a Start and the Start here too. During a hunt the foot gives way: the hunt's
-// Risk and loadout rules were fixed when it started. This module sends a hero's loadout, supplies and after-hunt choice; the server judges each.
+// (./hunts.js patchPage) and its presses draw and send the Depth Limit, what holds a Start and the Start here too. During a hunt the foot gives way: the hunt's
+// Depth Limit and loadout rules were fixed when it started. This module sends a hero's loadout, supplies and after-hunt choice; the server judges each.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ready.js';
 import '../../data/text/late/depth.js';
@@ -35,7 +35,7 @@ import { useSetup } from './hunt-prep/setups.js';
 import { sayFoot } from './company-pane.js';
 import { afterHtml } from './hunt-after-pane.js';
 import { footHtml, heroOf } from './hunt-detail.js';
-import { riskHtml } from './hunt-facts.js';
+import { limitFootHtml } from './hunt-facts.js';
 import { stripSeats } from './hunt-strip.js';
 import { leadCtx } from './hunt-scratch.js';
 import { ironHere, patchPage, rejoinOf, renderHunts, scratchOf } from './hunts.js';
@@ -54,7 +54,7 @@ export function renderHuntReady(shown) {
   dropAsk(sc);
   return '<div class="rdy is-iron"><div class="rdy-page">' + columnsHtml()
     + '<section class="rdy-party">' + IK.sec(words, { attrs: { role: 'heading', 'aria-level': 4 } }) + afterHtml(words) + '</section></div>'
-    + '<p class="hw-hunt-warn"></p><div class="rdy-foot"><div class="rdy-ground"><h3></h3><p></p>' + IK.btn(t('ready.change_ground'), { act: 'ready-hunts', link: true }) + '</div>' + footHtml(riskHtml()) + '</div></div>';
+    + '<p class="hw-hunt-warn"></p><div class="rdy-foot"><div class="rdy-ground"><h3></h3><p></p>' + IK.btn(t('ready.change_ground'), { act: 'ready-hunts', link: true }) + '</div>' + footHtml(limitFootHtml()) + '</div></div>';
 }
 
 /* the ground the window speaks of: the one hunted, else the one picked in Hunts, else the one it would open on */
@@ -103,6 +103,7 @@ renderHuntReady.patch = function patchHuntReady(body, shown) {
   if (gone(ctx, sc, h, now)) return;
   const rejoin = rejoinOf(party, now), r = groundOf(cs, sc, now, rejoin), seats = stripSeats(cs, peers), own = seats.filter((s) => s.cs).map((s) => s.cs), lv = levelOf(cs), out = !!now || !!rejoin;
   cls(root, 'is-out', out);
+  attr(root.querySelector('.rdy-page'), 'data-hs-ends', root.ownerDocument.documentElement.hasAttribute('data-phone') ? '' : null);   // the phone look's page scrolls to the sheet's foot (window-fit.js)
   patchColumns(root, ctx, { seats, own, hunt: r.hunt, now: out, off: sc.pending, ups: out ? new Map() : upgradesFor(own),
     bring: freeHeroes(cs, peers), split: splitHere(ctx.account, cs, r.hunt), may: !out && (!party || (party.isLeader && !party.full)) });
   text(root.querySelector('.rdy-ground > h3'), r.name);
@@ -111,7 +112,7 @@ renderHuntReady.patch = function patchHuntReady(body, shown) {
   patchPage(root, ctx, sc, { r, level: lv ? lv.level : null, size: party ? party.seats.length : 1, party, follower: !!party && !party.isLeader, now, bests: huntBestsOf(cs), rejoin, shown, ready: true });
   prop(root.querySelector('.rdy-party'), 'hidden', root.querySelector('.hw-after').hidden);
   cls(root, 'is-pending', sc.pending);
-  sayFoot(root.querySelector('.hw-hd-foot > .hh-intent-msg'), sc);
+  sayFoot(root.querySelector('.hw-hd-foot > .hh-intent-msg'), sc, ctx);
   stand(root);
   if (attr(root, 'data-set', '1')) new ResizeObserver(() => { if (root.isConnected) stand(root); }).observe(root.querySelector('.rdy-page'));   // its letters and the frame's room may come after the first paint
 };

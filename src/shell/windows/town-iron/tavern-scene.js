@@ -165,7 +165,7 @@ export function drawTavern(host, doc, lively) {
   over((r, x) => theRoom(r, x, w, h, lively));
   const fire = strip(IMG.hf_grate, 64, 8, L - 1, fl - 62, 8);
   if (fire) { fire.classList.add('is-grate'); host.appendChild(fire); }
-  person(host, 'folk_market_woman', 'idle', 's', BX + 36, fl - 13, 0);
+  person(host, 'folk_tavern_keeper', 'idle', 's', BX + 36, fl - 13, 0);
   over((r, x) => theBar(r, x, BX, fl));
   patrons(host, doc, w, h, lively);
 }

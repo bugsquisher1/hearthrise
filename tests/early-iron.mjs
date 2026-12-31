@@ -11,6 +11,15 @@
 //   EI-1  Recruit Heroes: a row for each hero the server offers, its weapon saying the role; a bad name stops the press and says why; one ask
 //   EI-2  the Cache: its price on Open, one press to pay it; three rewards, and the press on one keeps it (nothing after it), what was kept on the last page
 //   EI-3  the death card: who fell and to what, the server's own XP lost and saved, Bless; a window opened beside it never moves it over the hero tabs
+//   EI-35 the first screen's Start Hunt in view at 1366x641 and 1280x593 with the names clear of it, and in view lower still or under a tip, in three languages
+//   EI-33 Welcome Back that comes late stays closed once closed, and waits while a window the player just opened is open (the 50-party audit, 2026-12-26)
+//   EI-36 Open All waits and goes on when the server says a press came too soon, and after a choice that was refused (a player on live, 2026-12-28)
+//   EI-37 at a choice of an Open All, Quick Open takes over the rest: asked first, lit until the choice, which starts it
+//   EI-38 the next cache of an Open All leaves with the choice, no other screen between, each reward kept once: also with the two out of order and an answer lost
+//   EI-39 each Seal's square counts its own rarity, in the bag and on the return card, and opens the report on it (owner 2026-12-29)
+//   EI-31 Report a Problem at 1366x641 in the three languages: Send stands under the line that says what else is sent (the 50-party audit, 2026-12-26)
+//   EI-32 the report on half a screen (955x936) with a six-figure hunt and its highlights: every line of the column and of the stage whole, no bar across, in three languages
+//   EI-34 the report where the screen is scaled (110, 125 and 175 %), in three languages: each hero's comparison in its own column, no word on another, the last Trait over Equip
 //   EI-4  Welcome Back: the hunt's report tells the return of a hunt it holds, one that ended before the player left too (H177), and no other (a job, training, another hunt, the switch off); a job's own card has no gray plates
 //   EI-5  the switch off: the live windows as they were, and the new stylesheet never asked for
 //   EI-6  the first Hunt Report: no Town Tasks, gold or stamina on it (owner 2026-12-22: "i thought we were removing town tasks from this screen?");
@@ -28,7 +37,11 @@
 //   EI-10 a Cache opened from the report (H84): every own hero's caches in one window; Open All pays one at a time and opens the next after each choice, a double-click choosing once,
 //         a press in the first half second or on rewards no longer held choosing nothing
 //         hero's, each paid for by its own holder; the report then offers what it found no more, and never the older panel under the line
-//   EI-12 a death on a running hunt's report: whose it was and the Risk it lowered
+//   EI-29 Quick Open: its count is what the day and the purse allow; the first press asks with the total, a double-click too; a stop puts the rewards up and the choice
+//         carries it on; at the end how many, what they cost and why the rest stay sealed; no room for a reward says to sell an item (Tyler 2026-12-26)
+//   EI-40 a hero slain on Bold goes back by itself (3602-hero-back.sql): the time left, the lower Depth Limit and Stay in Town on the death card and the hero's
+//         own card, in three languages; with nobody left hunting the plate names where it returns to
+//   EI-12 a death on a running hunt's report: whose it was and the Depth Limit the hunt goes on with
 //   EI-13 a finished hunt's report stands still (H93): as its left column needs more room the window takes it in one step and keeps it, bars drawn as a
 //         player's browser draws them, at 1920x1080 and 1911x936; Open All leaves Loot Kept where it stands
 //   EI-14 a report opened afresh starts on the newest hunt (H92), whatever older one was read last; it comes back from the Inventory as it was left
@@ -46,16 +59,18 @@
 //   EI-24 upgrades on a return to a hunt still running: Equip Upgrades on the foot, nobody leaves; what the hunt refuses is named, and Equip and Go Back In asks first
 //   EI-25 a finished hunt's report keeps its best finds: a Very Rare is counted and stands on the shelf beside the Rare, and leads (playtest 2026-12-24)
 //   EI-28 Loot Kept keeps what was equipped, sold, stored or given, dimmed and marked, with no press left on it; found again, it is as it was (2026-12-25)
+//   EI-30 a ground's name is whole on the report at every width, in Polish too, and only one with no room is drawn smaller (the 50-party audit, 2026-12-26)
 //   EI-11 a Seal found after the report's first look (H89): opened again, the report stands on the Seal with its Break Seal
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-70 | The early game under the new interface - recruits, Caches, the death card, Welcome Back, the first Hunt Report
 // ci-run: node tests/early-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/early-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/report-gear.js src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/iron.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css src/shell/windows/report-side.js src/shell/window-manager.js src/shell/windows/report-wear.js src/shell/windows/report-live.js src/shell/shell.js src/shell/go-ask.js src/shell/hunt-go.js src/shell/alerts.js src/shell/widgets/alerts.js src/shell/widgets/action-bar.js src/shell/upgrade-plan.js src/shell/windows/report-find.js src/shell/windows/hunts.js src/shell/pair-view.js src/session/item-fates.js
+// mutant-anchors: src/shell/cache-queue.js src/shell/windows/inventory/cache.js src/shell/windows/report-gear.js src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/iron.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css src/shell/windows/report-side.js src/shell/window-manager.js src/shell/windows/report-wear.js src/shell/windows/report-live.js src/shell/shell.js src/shell/go-ask.js src/shell/hunt-go.js src/shell/alerts.js src/shell/widgets/alerts.js src/shell/widgets/action-bar.js src/shell/upgrade-plan.js src/shell/windows/report-find.js src/shell/windows/hunts.js src/shell/pair-view.js src/session/item-fates.js src/shell/rare-square.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { wait, openWin, pushEnvelope, sent, clone, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { pressBar } from './_bar.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { UID } from './_client-harness.mjs';
@@ -95,6 +110,38 @@ async function allWeapons(page, R, fails, lang) {
       return b.dataset.set + (q.left >= c.left && q.right <= c.right && q.bottom <= Math.min(c.bottom, innerHeight) && b.contains(hit) ? '' : ' hidden'); }).sort().join(); }));
     if (cards.length !== 3 || cards.some((w) => w !== all)) fails.push('EI-1 the weapons a recruit can be given at ' + size.width + 'x' + size.height + ' in ' + lang + ': ' + JSON.stringify(cards));
   }
+}
+
+/* EI-35 the first screen's press in view on a small laptop, no part of the page under it (the third party audit, 2026-12-27: at 1366x641 a line of Start Hunt showed) */
+async function recruitLowRule({ fails, open, shot }) {
+  const R = '[data-hs-win="recruit"] ';
+  await Promise.all([['en', true], ['en'], ['pt-BR'], ['pl-PL']].map(async ([lang, tip]) => {
+    const o = await open({ viewport: { width: 1366, height: 641 }, shippedFonts: true, before: async (pg) => { await iron(pg); if (lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, oneHero: true, mutateEnv: (e) => { inTown(e); e.recruits = RECRUITS; } });
+    if (!o.up || !(await wait(o.page, () => !!document.querySelector('.char-tool.is-recruit'), null, 6000))) fails.push('EI-35 no Recruit Heroes press in ' + lang);
+    else {
+      await o.page.click('.char-tool.is-recruit');
+      await wait(o.page, (r) => document.querySelectorAll(r + '.rc-hero').length === 3, R, 6000);
+      await o.page.waitForTimeout(1200);   // the page before the game fades off it
+      if (!tip) await o.page.addStyleTag({ content: '.hs-win[data-hs-win="recruit"] :has(> .hs-pointer), .hs-win[data-hs-win="recruit"] .hs-pointer { display: none; }' });   // a new player's first screen has no tip over it
+      for (const [width, height] of [[1366, 641], [1280, 593], [1280, 540]]) {
+        await o.page.setViewportSize({ width, height }); await o.page.waitForTimeout(400);
+        await shot(o.page, 'recruit-' + width + 'x' + height + '-' + lang + (tip ? '-tip' : ''));
+        const r = await o.page.evaluate((r) => {
+          const box = (e) => e.getBoundingClientRect(), b = document.querySelector(r + '.rc-foot > .hw-primary'), m = box(b), room = box(document.querySelector(r + '.hs-win-body'));
+          const top = box(document.querySelector(r + '.rc-foot')).top, low = Math.max(...[...document.querySelectorAll(r + '.rc-fault')].map((e) => box(e).bottom));
+          return { seen: m.height > 20 && m.top >= room.top && m.bottom <= Math.min(room.bottom, innerHeight) + 1 && b.contains(document.elementFromPoint(m.left + m.width / 2, m.top + m.height / 2)), under: Math.round(low - top) };
+        }, R);
+        /* a recruit in a scythe look, by its mark alone: Name still over the buttons (it lay 32 px under them, 2026-12-27) */
+        if (!tip && height === 593) {
+          const under = await o.page.evaluate((r) => { const all = [...document.querySelectorAll(r + '.rc-stand > canvas')], had = all.map((c) => c.hasAttribute('data-wide')); all.forEach((c) => c.setAttribute('data-wide', ''));
+            const low = Math.max(...[...document.querySelectorAll(r + '.rc-name > input')].map((e) => e.getBoundingClientRect().bottom)) - document.querySelector(r + '.rc-foot').getBoundingClientRect().top; all.forEach((c, i) => { if (!had[i]) c.removeAttribute('data-wide'); }); return all.length === 3 ? Math.round(low) : 999; }, R);
+          if (under > 0) fails.push('EI-35 with a scythe at ' + width + 'x' + height + ' in ' + lang + ' Name lies ' + under + ' px under the buttons');
+        }
+        if (!r.seen || (!tip && height > 560 && r.under > 0)) fails.push('EI-35 Start at ' + width + 'x' + height + ' in ' + lang + (tip ? ' under a tip ' : ' ') + JSON.stringify(r));
+      }
+    }
+    await o.ctx.close();
+  }));
 }
 
 async function recruitRule({ fails, open, shot }) {
@@ -181,6 +228,112 @@ async function cacheRule({ fails, open, shot }) {
   await o.ctx.close();
 }
 
+/* EI-30 a ground's name stands whole on the report in Polish, its longest ("Głogowy Labir..." at 2560 wide, the 50-party audit 2026-12-26), and one that fits keeps its size */
+async function placeRule({ fails, open, shot }) {
+  for (const [hunt, width, height, lang] of [['quickthorn_maze', 2560, 1300, 'pl-PL'], ['quickthorn_maze', 1366, 768, 'pl-PL'], ['coppercap_warrens', 1366, 768, 'pl-PL'], ['millrace_sewer', 1366, 768, 'en']]) {
+    const base = homeReport(false, 15120000), where = hunt + ' ' + lang + ' at ' + width;
+    Object.assign(base.residue.huntSummaries[0], { hunt, xp: 3214496, gold: 420590, ms: 28920000, kills: 1802 });
+    const o = await open({ ...base, viewport: { width, height }, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } });
+    /* as wide a night's figures leave it: 285 px for the name once they are drawn, so a name fitted before them is caught */
+    if (lang !== 'en') await o.page.addStyleTag({ content: '.rp-head:has(.rp-figs dd:not(:empty)) .rp-place { max-width: 285px; }' });
+    if (!o.up || !(await openReport(o)) || !(await dressed(o.page))) fails.push('EI-30 CONTROL: no report of ' + where);
+    else {
+      await o.page.waitForTimeout(500);
+      await shot(o.page, 'early-place-' + hunt + '-' + width);
+      const n = await o.page.$eval(HS + '.hsum-title', (e) => ({ words: e.textContent, wide: e.scrollWidth, room: e.clientWidth, down: /is-(mid|long)/.test(e.className) }));
+      if (n.wide > n.room) fails.push('EI-30 the ground\'s name is cut, ' + where + ': ' + JSON.stringify(n));
+      if (lang === 'en' && n.down) fails.push('EI-30 a name with room is drawn small: ' + JSON.stringify(n));
+    }
+    await o.ctx.close();
+  }
+}
+
+/* EI-32 THE REPORT ON HALF A SCREEN (the 50-party audit, 2026-12-26: "+385,118 g", "Banded Deserte", half a seal and a bar under the column) */
+async function halfRule({ fails, open, shot }) {
+  for (const lang of ['en', 'pt-BR', 'pl-PL']) {
+    const base = homeReport(false, 15120000);
+    Object.assign(base.residue.huntSummaries[0], { hunt: 'bellstone_cut', xp: 3050136, gold: 385118, lootValue: 23166, balance: 405957, supplyCost: 2327, ms: 43200000, kills: 3431, lvFrom: 34, lvTo: 37,
+      first: ['banded_deserter', 'cut_jackdaw', 'pit_drowned', 'sergeant_brill'], loot: [['bronze_helm', 1], ['rat_tail', 38]] });
+    const o = await open({ ...base, viewport: { width: 955, height: 936 }, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } });
+    if (!o.up || !(await openReport(o)) || !(await dressed(o.page))) fails.push('EI-32 CONTROL: no report in ' + lang);
+    else {
+      await o.page.waitForTimeout(500);
+      const r = await o.page.evaluate((w) => { const left = document.querySelector(w + '.rr-left'), box = left.getBoundingClientRect(), end = box.left + left.clientWidth, seen = [...left.querySelectorAll('.ik-row, .ik-row > *, .rp-shelf > li, .ik-sec > *')].filter((e) => e.getClientRects().length);
+        return { rows: left.querySelectorAll('.rp-high .ik-row').length, words: left.innerText.replace(/\s+/g, ' ').slice(0, 400), cut: seen.filter((e) => e.getBoundingClientRect().right > end + 1 || (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline')).map((e) => (e.textContent || e.className).slice(0, 40)), bar: left.scrollWidth > left.clientWidth,
+          heroes: document.querySelectorAll(w + '.rr-heroes > li').length, off: [...document.querySelectorAll(w + '.rr-heroes > li, ' + w + '.rr-facts > section')].filter((e) => e.getBoundingClientRect().right > left.closest('.hs-win-body').getBoundingClientRect().right).map((e) => e.textContent.slice(0, 20)),
+          stage: [...document.querySelectorAll(w + '.rr :is(.rr-facts, .rr-row) :is(dt, dd, b, h4, span)')].filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.textContent.slice(0, 40)) }; }, HS);
+      await shot(o.page, 'early-report-half-' + lang);
+      if (!r.rows) fails.push('EI-32 CONTROL: no Hunt Highlights in ' + lang + ': ' + r.words);
+      if (r.cut.length || r.bar || r.stage.length) fails.push('EI-32 cut on half a screen in ' + lang + ': ' + JSON.stringify(r));
+      if (r.heroes !== 4 || r.off.length) fails.push('EI-32 the stage in ' + lang + ' shows ' + r.heroes + ' heroes, ' + r.off.join(', ') + ' past its edge');
+    }
+    await o.ctx.close();
+    /* a Rare found and a piece picked: the scroll stands beside the squares, never on them, and each hero's comparison in its own column */
+    const p = await open({ ...base, viewport: { width: 955, height: 936 }, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: (e) => { base.mutateEnv(e); hatFound('iron_helm')(e); e.inventory = { bronze_helm: 1, rat_tail: 38 }; } });
+    if (!p.up || !(await openReport(p)) || !(await wait(p.page, (w) => !!document.querySelector(w + '.rp-loot [data-it="bronze_helm"]'), HS, 8000))) fails.push('EI-32 CONTROL: no report with a Rare in ' + lang);
+    else {
+      await p.page.click(HS + '.rp-loot [data-it="bronze_helm"]'); await p.page.waitForTimeout(600);
+      const r = await p.page.evaluate((w) => { const box = (e) => e.getBoundingClientRect(), all = (q) => [...document.querySelectorAll(w + q)].filter((e) => e.getClientRects().length), sheet = box(document.querySelector(w + '.rr-paper')), paper = sheet.left + sheet.width * 0.03;
+        return { under: all('.rp-seals *, .rp-loot *').filter((e) => box(e).top < sheet.bottom && box(e).right > paper).map((e) => (e.textContent || e.className).slice(0, 30)),
+          out: all('.rr-facts > section').flatMap((s) => [...s.querySelectorAll('*')].filter((e) => e.getClientRects().length && box(e).right > box(s).right + 1).map((e) => e.textContent.slice(0, 30))) }; }, HS);
+      await shot(p.page, 'early-report-half-picked-' + lang);
+      if (r.under.length || r.out.length) fails.push('EI-32 with a piece picked in ' + lang + ': ' + JSON.stringify(r));
+      /* the picked piece's words have the column's width, its press under them, and no pick moves what stands below (2026-12-27: "Brązowy Hełm" and "×4" on two lines beside Deposit) */
+      const picks = [];
+      for (const it of ['rat_tail', 'bronze_helm']) {
+        await p.page.click(HS + '.rp-loot [data-it="' + it + '"]'); await p.page.waitForTimeout(250);
+        picks.push(await p.page.evaluate((w) => { const act = document.querySelector(w + '.rp-act'), box = (e) => e.getBoundingClientRect(), b = [...act.querySelectorAll('button')].filter((e) => e.getClientRects().length), words = act.firstElementChild;
+          return { room: Math.round(box(words).width), of: Math.round(box(act).width), presses: b.length, beside: b.filter((e) => box(e).top < box(words).bottom - 1).length, out: b.filter((e) => box(e).right > box(act).right + 1).length, tall: Math.round(box(act).height) }; }, HS));
+      }
+      if (picks.some((x) => x.room < x.of - 1 || !x.presses || x.beside || x.out) || picks[0].tall !== picks[1].tall) fails.push('EI-32 the picked piece in ' + lang + ' has no room for its words: ' + JSON.stringify(picks));
+    }
+    await p.ctx.close();
+  }
+}
+
+/* EI-34 THE REPORT WHERE THE SCREEN IS SCALED (andyklappa, 2026-12-26, at 125 %: "RECOMMENDED" under "Compare", a name over the next hero's). A frame is drawn a whole number
+   of screen px, so at 125 % one is 1.6 CSS px and not 2, and columns counted in frame px lost a fifth of their width while the words kept their size. Every word of the
+   comparison stays in its hero's column and on nobody else's, at the scales Windows and a browser offer, in three languages */
+async function scaledRule({ fails, open, shot }) {
+  const NAMES = { 0: 'Cheeseburger Eddie', 1: 'Apollo', 2: 'Fremulon', 3: 'Lady Saphina' };
+  for (const [lang, scale, width, height] of [['en', 1.25, 1536, 730], ['pt-BR', 1.25, 1536, 730], ['pl-PL', 1.25, 1536, 730], ['en', 1.25, 1536, 960], ['en', 1.1, 1745, 830], ['pl-PL', 1.75, 1280, 640]]) {
+    const at = lang + ' ' + scale + ' ' + width + 'x' + height, base = homeReport(false, 15120000);
+    Object.assign(base.residue.huntSummaries[0], { hunt: 'bellstone_cut', xp: 6092175, gold: 1093542, lootValue: 52095, balance: 1085875, supplyCost: 59762, ms: 37140000, kills: 2792, lvFrom: 27, lvTo: 32, first: ['banded_deserter', 'cut_jackdaw', 'pit_drowned', 'sergeant_brill'] });
+    const o = await open({ ...base, viewport: { width, height }, scale, names: NAMES, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: (e) => { base.mutateEnv(e); delete e.party; hatFound('iron_helm')(e); e.level = Object.assign({}, e.level, { level: 60 });
+      Object.assign(e.pieces.pieces[0], { base: 'steel_helm', rarity: 'very_rare', il: 40, traits: [{ id: 'keepers_carry', rank: 1 }, { id: 'rat_catcher', rank: 1 }], sell: 18886 }); e.pieces.salvage = { need: 20, weapon: { have: 3, rare: 4, very_rare: 12 }, armor: { have: 7, rare: 1, very_rare: 5 } }; } });
+    if (!o.up || !(await openReport(o)) || !(await wait(o.page, (q) => { const s = document.querySelector(q + '.rp-shelf [data-hs-act="rare-show"]'); if (s && !document.querySelector(q + '.rr-verdict')?.getClientRects().length) s.click(); const b = document.querySelector(q + '.rr-verdict > button'); return !!b && b.getClientRects().length > 0; }, HS, 8000))) { fails.push('EI-34 CONTROL: no comparison at ' + at); await o.ctx.close(); continue; }
+    await o.page.waitForTimeout(600);
+    const g = await o.page.evaluate((w) => {
+      const all = (q, in_ = document) => [...in_.querySelectorAll(q)].filter((e) => e.getClientRects().length), range = document.createRange(), ink = (e) => { range.selectNodeContents(e); return range.getBoundingClientRect(); };
+      const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2, out = [];
+      const columns = [...all(w + '.rr-facts > section'), ...all(w + '.rr-heroes > li')];
+      for (const s of columns) {
+        const box = s.getBoundingClientRect(), words = all('b, small, button, dt, dd, .rr-more', s).filter((e) => e.textContent.trim() && !e.querySelector('b, small, button')).map((e) => [e.textContent.trim(), ink(e)]);
+        for (const [t, r] of words) if (r.right > box.right + 1 || r.left < box.left - 1) out.push(t + ' leaves its column');
+        words.forEach(([t, r], i) => words.slice(i + 1).forEach(([u, x]) => { if (over(r, x)) out.push(t + ' on ' + u); }));
+      }
+      const body = document.querySelector(w + '.hs-win-body'), left = document.querySelector(w + '.rr-left');
+      const last = [...document.querySelectorAll(w + '.rr-traits li')].pop(), press = document.querySelector(w + '.rr-wear');
+      if (!last || ink(last).bottom > press.getBoundingClientRect().top + 1) out.push('the last Trait lies under Equip' + (last ? ' by ' + Math.round(ink(last).bottom - press.getBoundingClientRect().top) : ''));
+      /* a Very Rare's two Traits in its name ran on under Found By (2026-12-29) */
+      const lines = (e) => { range.selectNodeContents(e); return [...range.getClientRects()]; };
+      for (const n of all(w + '.rr-kick, ' + w + '.rr-name > b, ' + w + '.rr-traits li')) for (const s of all(w + '.rr-stats dt, ' + w + '.rr-stats dd')) if (lines(n).some((r) => lines(s).some((x) => over(r, x)))) out.push(n.textContent.trim().slice(0, 20) + ' runs into ' + s.textContent.trim());
+      /* Equip, Sell, Salvage and Deposit are one row on the sheet, each word inside its press (2026-12-30) */
+      const presses = all(w + '.rr-ink ~ .rr-presses:not(.is-next) > button'), sheet = document.querySelector(w + '.rr-sheet').getBoundingClientRect(), nextUp = all(w + '.rr-presses.is-next > button')[0];
+      if (!presses.some((b) => b.matches('.rr-sell'))) out.push('no Sell on the sheet');
+      if (!presses.some((b) => b.matches('.rr-salvage'))) out.push('no Salvage on the sheet');
+      for (const b of presses) for (const tab of all(w + '.rr-tabs .ik-tab')) if (over(b.getBoundingClientRect(), ink(tab))) out.push(b.textContent + ' covers ' + tab.textContent.trim());
+      for (const b of presses) { const r = b.getBoundingClientRect(); if (Math.abs(r.top - presses[0].getBoundingClientRect().top) > 1 || r.left < sheet.left || r.right > sheet.right || b.scrollWidth > b.clientWidth + 1 || r.height > 60 || (nextUp && over(r, nextUp.getBoundingClientRect()))) out.push(b.textContent + ' leaves the row of presses'); }
+      return { columns: columns.length, col: Math.round(columns[0].getBoundingClientRect().width), out: [...new Set(out)], wide: body.scrollWidth - body.clientWidth, tall: body.scrollHeight - body.clientHeight, left: left.scrollWidth - left.clientWidth, win: Math.round(body.getBoundingClientRect().width), art: getComputedStyle(document.documentElement).getPropertyValue('--dpr') };
+    }, HS);
+    await shot(o.page, 'early-scaled-' + at.replace(/ /g, '-'));
+    if (process.env.HR_BOXES) console.log(at, JSON.stringify(g));
+    if (g.columns !== 8) fails.push('EI-34 CONTROL: ' + g.columns + ' columns at ' + at);
+    if (g.out.length || g.wide > 1 || g.left > 1) fails.push('EI-34 at ' + at + ': ' + JSON.stringify(g));
+    await o.ctx.close();
+  }
+}
+
 async function deathRule({ fails, open, shot }) {
   const o = await open({ ...VIEW, shippedFonts: true, before: iron, mutateEnv: died });
   const W = '[data-hs-win="death"] ';
@@ -230,7 +383,7 @@ function slainWorld() {
   tyler.party.members[0].name = 'Aldric';
   tyler.party.members.push({ unit: null, seat: 2, hunting: false, name: 'Brannoc', weapon: 'shield', role_pick: 'tank', hp: 0, hp_max: 150, dealt: 90, healed: 0, ended: { why: 'died', at } });
   tyler.party_people = [{ seat: 0, user: UID, slot: 0, name: 'Aldric' }, { seat: 2, user: UID, slot: 1, name: 'Brannoc' }];
-  tyler.danger = { risk: 'bold', held: {}, playing: { hunt: 'millrace_sewer', from: 'bold', risk: 'steady', start: 0, step: 0, cool: 0 } };
+  tyler.danger = { risk: 'bold', limit: 35, held: {}, playing: { hunt: 'millrace_sewer', from: 'bold', risk: 'bold', limit: 35, start: 0, step: 0, cool: 0 } };
   druid.skills = Object.assign({}, druid.skills, { level: 0 }); druid.state = Object.assign({}, druid.state, { level_xp: 0 }); druid.gold = 5000;   // Level 1, under the Sewer's floor
   druid.hunt = Object.assign(clone(tyler.hunt), { session_id: FELL, ended: true, session: { hunt_from: before, end_reason: 'died', ended_at: at, phase: 'ended' } });
   druid.party = Object.assign(clone(tyler.party), { self_seat: 2, self: null });
@@ -278,24 +431,12 @@ async function slainRule({ fails, open, shot }) {
       await shot(o.page, 'early-slain-' + name.slice(0, 12).replace(' ', ''));
     }
     env[1].name = named; await push(1); await o.page.waitForTimeout(300);
-    if (!/Risk Bold → Steady A death lowers Risk for the rest of the hunt\. On Steady, the party retreats before a hero dies\./.test(say)) fails.push('EI-7 the card does not say what the lower Risk means: ' + say.slice(0, 400));
+    /* no Risk is said of a hunting ground: a death is told by its Depth, and by the Depth Limit it lowers (EI-40) */
+    if (/Risk|Steady|Bold/.test(say)) fails.push('EI-7 the card names a Risk: ' + say.slice(0, 400));
     if (!/Blessing None/.test(say)) fails.push('EI-7 the card says a Blessing none was held for: ' + say.slice(0, 300));
-    /* H147: until that hunt saves, its Risk still reads Bold: the card says what the death made it; a hunt the party began since keeps its own Risk */
-    const party = env[0].danger.playing, began = env[0].hunt.session.hunt_from, risks = [];
-    for (const from of [began, new Date(Date.parse(env[0].now) + 60000).toISOString()]) {
-      env[0].danger.playing = Object.assign({}, party, { risk: 'bold' }); env[0].hunt.session.hunt_from = from;
-      await push(0); await o.page.waitForTimeout(500);
-      risks.push((await text(o.page, W + '.dc-party')).replace(/ A death.*/, ''));
-    }
-    /* no start sent with the Risk (the party's row, when no hero of the account holds the hunt's record): it is said as it stands, never lowered again ("Steady → Careful" after a death on Bold, 2026-12-25) */
-    env[0].danger.playing = null; for (const e of env) e.party.hunt_risk = 'steady'; env[0].hunt.session.hunt_from = began;
-    await push(0); await o.page.waitForTimeout(500);
-    risks.push(await text(o.page, W + '.dc-party'));
-    if (!/Risk Steady(?! →)/.test(risks.at(-1))) fails.push('EI-7 a Risk with no start is lowered a second time: ' + risks.pop());
-    for (const e of env) delete e.party.hunt_risk;
-    env[0].danger.playing = party; env[0].hunt.session.hunt_from = began;
-    await push(0); await o.page.waitForTimeout(500);
-    if (!/Risk Bold → Steady/.test(risks[0]) || !/Risk Bold(?! →)/.test(risks[1])) fails.push('EI-7 before the party\'s hunt has saved, and in a hunt begun since, the card reads ' + JSON.stringify(risks));
+    /* waiting to go back, the longer card, which reaches the Chat's place (EI-40) */
+    env[1].hunt_after = { choice: 'wait', skill: null, grace_s: 0, job: null, now: null, last: { session: FELL, choice: 'wait', skill: null, done: { state: 'back', at: new Date(Date.parse(env[1].now) + 720000).toISOString(), hunt: 'millrace_sewer', from: 40, limit: 35 } } };
+    await push(1); await wait(o.page, (w) => { const b = document.querySelector(w + '[data-hs-act="death-stay"]'); return !!b && b.getClientRects().length > 0; }, W, 4000);
     await o.page.evaluate(() => document.activeElement && document.activeElement.blur());
     await o.page.keyboard.press('Enter');
     await wait(o.page, () => !!document.querySelector('[data-hs-win="chat"]'), null, 6000);
@@ -304,6 +445,7 @@ async function slainRule({ fails, open, shot }) {
     if (lies !== 'under') fails.push('EI-7 Chat lies ' + lies + ' the card, not under it');
     await shot(o.page, 'early-slain-chat');
     await o.page.evaluate(() => { document.activeElement.blur(); document.querySelector('[data-hs-close="chat"]').click(); });
+    delete env[1].hunt_after; await push(1); await wait(o.page, (w) => { const b = document.querySelector(w + '[data-hs-act="death-stay"]'); return !!b && !b.getClientRects().length; }, W, 4000);
     await o.page.waitForTimeout(300);
     const back = await o.page.evaluate((w) => Number(getComputedStyle(document.querySelector(w.trim()), '::before').opacity), W);
     if (!(back >= 0.94)) fails.push('EI-7 the fight reads through the card: its ground is ' + back);
@@ -313,7 +455,7 @@ async function slainRule({ fails, open, shot }) {
     await o.page.click(W + '[data-hs-act="death-way"]');
     await o.page.waitForTimeout(300);
     const ask = await text(o.page, W + '.dc-say'), after = await box(W + '.dc-foot');
-    if (ask !== 'Brannoc is 4 Levels below the recommended minimum.' || (await text(o.page, W + '[data-hs-act="death-way"]')) !== 'Rejoin Anyway' || calls() !== was) fails.push('EI-7 Rejoin asks ' + JSON.stringify(ask) + ' and has sent ' + (calls() - was));
+    if (ask !== 'Brannoc is 4 Levels below the recommended minimum. Death: No Level XP to lose' || (await text(o.page, W + '[data-hs-act="death-way"]')) !== 'Rejoin Anyway' || calls() !== was) fails.push('EI-7 Rejoin asks ' + JSON.stringify(ask) + ' and has sent ' + (calls() - was));
     if (Math.abs(after.t - foot.t) > 16) fails.push('EI-7 the ask moves the presses ' + (after.t - foot.t) + ' px under the pointer');
     await o.page.click(W + '[data-hs-act="death-more"]');
     await o.page.waitForTimeout(300);
@@ -333,13 +475,74 @@ async function slainRule({ fails, open, shot }) {
     else {
       await o.page.click(CARD + '[data-hs-act="fallen-back"]');
       await o.page.waitForTimeout(300);
-      if ((await text(o.page, CARD + '.hp-fell-msg')) !== 'Brannoc is 4 Levels below the recommended minimum.' || calls() !== was) fails.push('EI-7 the hero\'s own card asks ' + JSON.stringify(await text(o.page, CARD)));
+      if ((await text(o.page, CARD + '.hp-fell-msg')) !== 'Brannoc is 4 Levels below the recommended minimum. Death: No Level XP to lose' || calls() !== was) fails.push('EI-7 the hero\'s own card asks ' + JSON.stringify(await text(o.page, CARD)));
     }
   }
   if (o.errors.length) fails.push('EI-7 console errors: ' + o.errors.slice(0, 2).join(' | '));
   await o.ctx.close();
   await leftRule({ fails, open, shot });
   await leadRule({ fails, open, shot });
+}
+
+/* EI-40 THE RETURN AFTER A DEATH (3602-hero-back.sql): the wait on the death card, the hero's own card and the plate, and Stay in Town, which sends its one verb
+   and takes the wait away; with nobody left hunting the card heads it Return to the Hunt and the plate names the ground */
+async function backRule({ fails, open, shot }) {
+  for (const lang of ['en', 'pt-BR', 'pl-PL']) {
+    const env = slainWorld(), W = '[data-hs-win="death"] ', CARD = '.hp-fell ', at = Date.parse(env[0].now), sent = [];
+    const plan = (done) => ({ choice: 'wait', skill: null, grace_s: 0, job: null, now: null, last: { session: FELL, choice: 'wait', skill: null, done } });
+    env[1].hunt_after = plan({ state: 'back', at: new Date(at + 720000).toISOString(), hunt: 'millrace_sewer', from: 40, limit: 35 });
+    const heroes = twoHeroes(env), o = await open({ ...VIEW, shippedFonts: true, before: async (page) => {
+      await heroes(page);
+      if (lang !== 'en') await page.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang);
+      await page.route(/hr_hunt_back_cancel/, (r) => {
+        sent.push(JSON.parse(r.request().postData())); env[1].hunt_after = plan({ state: 'waited', back: 'stayed' });
+        return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, envelope: Object.assign(withServerLevel(clone(env[1])), { version: 5000 }) }) });
+      });
+    } });
+    if (o.up) {   // as slainRule: the party's next save brings the card
+      await wait(o.page, () => !!document.querySelector('.hp-fell'), null, 8000);
+      await o.page.evaluate(([uid, e]) => window.__hub.send('hr:' + uid + ':0', { t: 'state', frame: 900, env: e }), [UID, Object.assign(withServerLevel(clone(env[0])), { version: 900 })]);
+    }
+    const ok = o.up && (await wait(o.page, (w) => { const b = document.querySelector(w + '[data-hs-act="death-stay"]'); return !!b && b.getClientRects().length > 0; }, W, 9000));
+    if (!ok) { fails.push('EI-40 ' + lang + ': the death card offers no Stay in Town: ' + (await text(o.page, W)).slice(0, 300)); await o.ctx.close(); continue; }
+    await o.page.waitForTimeout(400);
+    await shot(o.page, 'early-back-' + lang);
+    const card = await text(o.page, W + '.dc-party'), own = await text(o.page, CARD);
+    if (lang === 'en') {
+      if (!/Depth Limit 40 → 35 Returns In 1[12]m Stay in Town$/.test(card)) fails.push('EI-40 the card says of the return: ' + card);
+      if (!/Havora · Returns in 1[12]m$/.test(own)) fails.push('EI-40 the hero\'s own card reads ' + own);
+    }
+    if (lang === 'pl-PL') {   // the death card closed: the presses are on the hero's own card
+      await o.page.click('[data-hs-close="death"]');
+      await wait(o.page, (c) => { const b = document.querySelector(c + '[data-hs-act="fallen-stay"]'); return !!b && b.getClientRects().length > 0; }, CARD, 4000);
+      await shot(o.page, 'early-back-own');
+    }
+    const cut = await o.page.evaluate((sel) => sel.flatMap((s) => [...document.querySelectorAll(s)]).filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent), [W + '.ik-row > *', W + 'button', CARD + 'p', CARD + '[data-hs-act^="fallen"]']);
+    if (cut.length) fails.push('EI-40 ' + lang + ': cut: ' + cut.join(' | '));
+    await o.page.click(lang === 'pl-PL' ? CARD + '[data-hs-act="fallen-stay"]' : W + '[data-hs-act="death-stay"]');
+    if (!(await wait(o.page, (s) => s.every((q) => { const b = document.querySelector(q); return !b || !b.getClientRects().length; }), [W + '[data-hs-act="death-stay"]', CARD + '[data-hs-act="fallen-stay"]'], 5000))) fails.push('EI-40 ' + lang + ': the wait still stands after Stay in Town');
+    if (sent.length !== 1 || sent[0].p_slot !== 1 || Object.keys(sent[0]).sort().join() !== 'p_idem,p_slot') fails.push('EI-40 ' + lang + ': Stay in Town sent ' + JSON.stringify(sent));
+    if (o.errors.length) fails.push('EI-40 console errors: ' + o.errors.slice(0, 2).join(' | '));
+    await o.ctx.close();
+  }
+  await backAloneRule({ fails, open, shot });
+}
+/* the last one down: nobody hunts on, and the hero on screen goes back by itself */
+async function backAloneRule({ fails, open, shot }) {
+  const W = '[data-hs-win="death"] ', e = clone(TWO[0]);
+  e.now = '2025-10-17T12:00:00Z';   // the stub town's own clock
+  delete e.party; delete e.party_people; died(e);
+  e.hunt_after = { choice: 'wait', skill: null, grace_s: 0, job: null, now: null, last: { session: e.hunt.session_id, choice: 'wait', skill: null, done: { state: 'back', at: new Date(Date.parse(e.now) + 600000).toISOString(), hunt: 'millrace_sewer', from: 25, limit: 25 } } };
+  const o = await open({ ...VIEW, before: twoHeroes([e]) });
+  if (!o.up || !(await wait(o.page, (w) => !!document.querySelector(w + '.dc'), W, 8000))) fails.push('EI-40 CONTROL: no death card for the hero alone');
+  else {
+    await o.page.waitForTimeout(400);
+    await shot(o.page, 'early-back-alone');
+    const card = await text(o.page, W + '.dc-party'), plate = await text(o.page, '.ht-name');
+    if (!/^Return to the Hunt Depth Limit 25 Returns In (9|10)m Stay in Town$/.test(card)) fails.push('EI-40 alone, the card reads ' + card);
+    if (!/^Returning to .*Sewer in (9|10)m$/.test(plate)) fails.push('EI-40 alone, the plate reads ' + plate);
+  }
+  await o.ctx.close();
 }
 
 /* the slain hero LEADS the party that hunts on (H70): its Hunts window has the way back in as its main press, never a restart on the Risk it died on, and
@@ -427,6 +630,87 @@ async function returnRule({ fails, open }) {
   await o.ctx.close();
 }
 
+/* EI-39 EACH SEAL'S COUNT IS ITS OWN (owner 2026-12-29: "i have 5 seals for example, it says 5 signature seals"): four Rares and a Signature stood in one square, the
+   Signature's Seal over a 5, in the bag and on the return card */
+async function sealCountRule({ fails, open, shot }) {
+  const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: (e) => { const session = e.hunt.session_id; inTown(e);
+    e.pieces = { pieces: ['rare', 'signature', 'rare', 'rare', 'rare'].map((rarity, i) => ({ id: RARE.slice(0, -1) + i, rarity, unopened: true, found_by: 0, session, at_ms: ENDED + i })), sell_left: 60, give_left: 5, auto_open: false }; } });
+  const read = (at) => o.page.evaluate((q) => [...document.querySelectorAll(q + ' .rr-square')].filter((b) => b.getClientRects().length).map((b) => [b.querySelector('canvas').getAttribute('data-r'), b.querySelector('.n').textContent, b.getAttribute('aria-label')].join('|')).join(), at);
+  const want = 'signature||Signature Seal,rare|4|Rare Seal ×4', INV = '[data-hs-win="inventory"]';
+  const drawnAll = (at) => wait(o.page, (q) => [...document.querySelectorAll(q + ' .rr-square:not([hidden]) canvas')].every((c) => c.hasAttribute('data-r')) && !!document.querySelector(q + ' .rr-square:not([hidden])'), at, 6000);
+  if (o.up) await openWin(o.page, 'b', 'inventory');
+  if (!o.up || !(await drawnAll(INV))) fails.push('EI-39 CONTROL: no Seal at the front of the bag');
+  else {
+    await shot(o.page, 'early-seals-bag');
+    const bag = await read(INV);
+    if (bag !== want) fails.push('EI-39 the bag counts four Rares and a Signature as ' + bag);
+    /* the return card, on a stand of its own: what a job's return shows */
+    await o.page.evaluate(async (pieces) => {
+      const A = await import('/src/shell/windows/away-iron.js'), d = document.createElement('div');
+      d.className = 'haway ik'; d.id = 'ei39'; d.style.cssText = 'position:fixed;left:40px;top:120px;width:520px;z-index:9999';
+      d.innerHTML = '<ul class="haway-rows"></ul><h4 class="haway-next-head"></h4>';
+      document.querySelector('.hs-shell').append(d);
+      const cs = { slot: 0, read: (k) => (k === 'pieces' ? pieces : undefined), record: { residue: {} }, subscribe: () => () => {} };
+      A.patchIronAway(d, { doc: document, character: cs, peers: () => [], account: null, alerts: { list: () => [] } }, { list: [], best: null });
+    }, o.s.env.pieces);
+    if (!(await drawnAll('#ei39'))) fails.push('EI-39 CONTROL: no Seal on the return card');
+    await shot(o.page, 'early-seals-return');
+    const card = await read('#ei39');
+    if (card !== want) fails.push('EI-39 the return card counts four Rares and a Signature as ' + card);
+    await o.page.evaluate(() => document.querySelector('#ei39').remove());
+    /* the blue square opens the report on the blue Seals */
+    if (bag === want) {
+      await o.page.click(INV + ' .rr-square[data-r="rare"]');
+      if (!(await wait(o.page, (w) => { const b = document.querySelector(w + '.rr-kind.is-sel'); return !!b && b.getAttribute('data-r') === 'rare'; }, HS, 6000))) fails.push('EI-39 the Rare Seals\' square opens the report on another Seal');
+    }
+  }
+  await o.ctx.close();
+}
+
+/* EI-31 REPORT A PROBLEM ON A SMALL LAPTOP (the 50-party audit, 2026-12-26: in Polish, Send lay on the line that says what else is sent; it keeps its 14 px under it) */
+async function problemRule({ fails, open, shot }) {
+  for (const lang of ['pl-PL', 'pt-BR', 'en']) {
+    const o = await open({ viewport: { width: 1366, height: 641 }, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); } }), P = '[data-hs-win="report"] ';
+    if (o.up) await pressBar(o.page, 'report');
+    if (!o.up || !(await wait(o.page, (p) => { const e = document.querySelector(p + '.rp-foot'); return !!e && e.getClientRects().length > 0; }, P, 8000))) fails.push('EI-31 CONTROL: ' + lang + ' the window did not open');
+    else {
+      await o.page.waitForTimeout(400);
+      const r = await o.page.evaluate((p) => { const b = (q) => document.querySelector(p + q).getBoundingClientRect(); return { said: Math.round(b('.rp-what').bottom), send: Math.round(b('[data-hs-act="send"]').top), foot: Math.round(b('[data-hs-act="send"]').bottom), win: Math.round(b('.hs-win-body').bottom), box: Math.round(b('.rp-text').height) }; }, P);
+      if (r.send < r.said + 12 || r.foot > r.win) fails.push('EI-31 ' + lang + ' Send stands ' + JSON.stringify(r));
+      await shot(o.page, 'early-report-problem-' + lang);
+    }
+    await o.ctx.close();
+  }
+}
+
+/* EI-33 A WELCOME BACK THAT COMES LATE (the 50-party audit, 2026-12-26): closed while it still loaded it stays closed, and it never opens over a window the player
+   has just opened; one left open from before the absence does not hold it, and with nothing open it comes at once. The real follow over a window manager of four calls */
+async function lateRule({ fails, open }) {
+  const o = await open({ ...VIEW, before: iron });
+  if (!o.up) { fails.push('EI-33 the page did not mount'); await o.ctx.close(); return; }
+  const got = await o.page.evaluate(async () => {
+    const { renderAway } = await import('/src/shell/windows/away.js'), S = 'aaaaaaaa-1111-4111-8111-111111111111';
+    const cs = { slot: 0, read: () => null, record: { residue: { huntSummaries: [{ id: S, hunt: 'millrace_sewer', at: 1766400000000, ms: 3600000, kills: 5, xp: 10, gold: 1, loot: [], supplies: [] }] } }, subscribe: () => () => {} };
+    const walk = (before, moves) => {
+      const up = new Set(before), hear = new Set(), told = new Set(), said = () => { for (const f of [...told]) f(); }, moved = () => { for (const f of [...hear]) f(); }, seen = [];
+      let lines = [];
+      const wm = { openIds: () => [...up], isOpen: (id) => up.has(id), open: (id) => { up.add(id); moved(); }, close: (id) => { if (up.delete(id)) moved(); }, subscribe: (f) => { hear.add(f); return () => hear.delete(f); } };
+      const ctx = { doc: document, character: cs, peers: () => [], wm, alerts: { list: () => lines, subscribe: (f) => { told.add(f); return () => told.delete(f); }, dismiss: (k) => { lines = lines.filter((a) => a.key !== k); } } };
+      const off = renderAway.follow(ctx, () => {});
+      for (const m of moves) {
+        if (m === 'lines') { lines = [{ kind: 'away', slot: 0, key: 'k', session: S, facts: { hunt: 'millrace_sewer', gone: 7200000 } }]; said(); } else if (m[0] === '+') wm.open(m.slice(1)); else wm.close(m.slice(1));
+        seen.push(up.has('hunt-summary') || up.has('away'));
+      }
+      off();
+      return seen.join() + ' ' + lines.length;
+    };
+    return { alone: walk([], ['lines']), shut: walk([], ['+hunt-summary', '-hunt-summary', '+market', 'lines', '-market']), shop: walk([], ['+shop', 'lines', '-shop']), old: walk(['inventory'], ['lines']), chat: walk([], ['+chat', 'lines']) };
+  }).catch((e) => ({ error: String(e).slice(0, 300) }));
+  const want = { alone: 'true 1', shut: 'true,false,false,false,false 0', shop: 'false,false,true 1', old: 'true 1', chat: 'false,true 1' };
+  for (const k of Object.keys(want)) if (got[k] !== want[k]) fails.push('EI-33 ' + k + ' reads ' + JSON.stringify(got.error || got[k]) + ', not ' + want[k]);
+  await o.ctx.close();
+}
+
 async function offRule({ fails, open }) {
   const o = await open({ ...VIEW, mutateEnv: died });
   if (!o.up || !(await wait(o.page, () => !!document.querySelector('[data-hs-win="death"] :is(.hdeath-title, .dc)'), null, 8000))) fails.push('EI-5 the live death card did not open');
@@ -495,10 +779,10 @@ async function reportRule({ fails, open, shot }) {
     await shot(o.page, 'early-report');
     const say = await text(o.page, HS);
     if (/Town Tasks|Hunting Task|Claimed|Seals|Stamina|Sell Junk|Sell Spare/i.test(say) || (await drawn(o.page, HS + '.hsum-step'))) fails.push('EI-6 the report still lists tasks, Seals or stamina: ' + say.slice(0, 900));
-    for (const [what, re] of [['the first hunt', /First Hunt Complete/], ['the recruits', /Tank Healer Ranger Your Party Awaits/], ['the boss they are for', /The Gnawler is too strong for one hero/],
+    for (const [what, re] of [['the first hunt', /First Hunt Complete/], ['the recruits', /Tank Healer Ranger Your Party Awaits/], ['how many may join', /3 more heroes can join the party/],
       ['the Levels gained', /Hero Level 1 → 5/], ['the skill gained', /Melee Skill 1 → 4/], ['its damage and healing (H165)', /Damage Dealt 1,964 Healing Done 22,898 Damage Taken 212/]])
       if (!re.test(say)) fails.push('EI-6 the report leaves out ' + what + ': ' + say.slice(0, 900));
-    const cut = await o.page.evaluate((w) => { const box = document.querySelector(w.trim()).getBoundingClientRect(); return [...document.querySelectorAll(w + ':is(.rn-next, .rn-party, .hsum-actions) *')].filter((e) => e.getClientRects().length && e.textContent.trim() && (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' || e.getBoundingClientRect().bottom > box.bottom)).map((e) => e.textContent.trim().slice(0, 40)); }, HS);
+    const cut = await o.page.evaluate((w) => { const box = document.querySelector(w.trim()).getBoundingClientRect(); return [...document.querySelectorAll(w + ':is(.rn-next, .rn-party, .hsum-actions) *')].filter((e) => e.getClientRects().length && e.textContent.trim() && (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' && !e.querySelector('canvas') || e.getBoundingClientRect().bottom > box.bottom)).map((e) => e.textContent.trim().slice(0, 40)); }, HS);
     if (cut.length) fails.push('EI-6 words cut or past the window: ' + cut.slice(0, 4).join(' | '));
     await o.page.click(HS + '.rn-recruit');
     if (!(await wait(o.page, () => document.querySelectorAll('[data-hs-win="recruit"] .rc-hero').length === 3, null, 6000))) fails.push('EI-6 Recruit Heroes on the report does not open the recruits');
@@ -583,7 +867,7 @@ async function footRule({ fails, open, shot }) {
     const was = where(await presses(o.page));
     await o.page.click(HS + '.rp-spare'); await o.page.waitForTimeout(350);
     if (sold()) fails.push('EI-8 the first press on Sell Spare Gear sells ' + sold() + ' times');
-    if (!/Sell 4 Spare Pieces for 72 gp\? Outgrown: Shortbow/.test(await foot()) || names(await presses(o.page)) !== 'Confirm | Return to Town | Hunt Again') fails.push('EI-8 the sale is not asked: ' + (await foot()));
+    if (!/Sell 4 Spare Pieces for 72 gp\? Outgrown: Shortbow/.test(await foot()) || names(await presses(o.page)) !== 'Sell | Return to Town | Hunt Again') fails.push('EI-8 the sale is not asked: ' + (await foot()));
     const near = (x, y) => x.split(/[-,]/).every((n, i) => Math.abs(Number(n) - Number(y.split(/[-,]/)[i])) <= 1);
     if (!near(where(await presses(o.page)), was) || Math.abs((await tall()) - before) > 1) fails.push('EI-8 the question moves the presses or the window: ' + was + ' to ' + where(await presses(o.page)) + ', ' + before + ' to ' + (await tall()));
     await o.page.waitForTimeout(500);
@@ -605,7 +889,7 @@ async function footRule({ fails, open, shot }) {
     const inv = o.s.env.inventory, more = Object.fromEntries(Object.keys(ITEMS).filter((id) => !(inv || {})[id]).slice(0, 92 - Object.keys(inv || {}).length).map((id) => [id, 1]));
     o.s.env.inventory = Object.assign({}, inv, more); o.s.env.state = Object.assign({}, o.s.env.state, { bank_cap: 100 });
     await pushEnvelope(o.page, o.s); await o.page.waitForTimeout(400);
-    if (!/Bag Space 92 \/ 100/.test(await text(o.page, HS + '.hsum-foot')) || /Upgrade Bag|Deposit/.test(await text(o.page, HS + '.hsum-foot'))) fails.push('EI-8 a nearly full bag: the foot reads ' + (await text(o.page, HS + '.hsum-foot')));
+    if (!/Bag Space 92 \/ 100/.test(await text(o.page, HS + '.hsum-foot')) || /Expand Bag|Deposit/.test(await text(o.page, HS + '.hsum-foot'))) fails.push('EI-8 a nearly full bag: the foot reads ' + (await text(o.page, HS + '.hsum-foot')));
     await shot(o.page, 'early-foot-bag');
   }
   if (o.errors.length) fails.push('EI-8 console errors with no Stamina: ' + o.errors.slice(0, 2).join(' | '));
@@ -630,6 +914,8 @@ async function findRule({ fails, open, shot }) {
     const facts = await say('.rr-facts');
     if (!/Downgrade/i.test(facts) || !/Max Health/.test(facts) || /Magic Attack|Down the Drain/.test(facts)) fails.push('EI-9 the tank is told ' + facts);
     if (!/Magic Attack \+2/.test(await say('.rr-stats'))) fails.push('EI-9 the sheet leaves out what the hat gives: ' + (await say('.rr-stats')));
+    const under = await o.page.$eval(HS + '.rr-stats', (dl, q) => { while (dl.children.length < 6) dl.append(dl.lastElementChild.cloneNode(true)); return Math.round(dl.lastElementChild.getBoundingClientRect().bottom - document.querySelector(q).getBoundingClientRect().top); }, HS + '.rr-wear');   // a full sheet holds six (SHEET_ROWS)
+    if (under > 0) fails.push('EI-9 the presses cover ' + under + ' px of the last row');
     const wear = await o.page.$eval(HS + '.rr-wear', (b) => [b.disabled, b.title, b.classList.contains('is-primary')].join());
     if (wear !== 'true,Lower Max Health · Available in Town,false' || (await say('.rr-msg')) !== 'Equip: Available in Town') fails.push('EI-9 Equip on a Downgrade a hunt refuses reads ' + wear + ' | ' + (await say('.rr-msg')));
     const why = await box('.rr-msg', true), press = await box('.rr-wear'), name = await box('.rr-heroes b', true), tab = await box('.rr-tabs .ik-tab:last-child', true), first = await box('.rr-tabs .ik-tab', true);
@@ -647,10 +933,10 @@ async function findRule({ fails, open, shot }) {
 }
 
 /* EI-20 A WORN PIECE'S NAME STANDS WHOLE under an open Rare (played 2026-12-23: "Reinforced Apprentice…"; 172 of the game's 1,143 pieces have such a name): the
-   party's verdicts keep one line, whoever wears it, and the changes give up the line it takes, so the window grows no second scrollbar */
+   party's verdicts keep one line, whoever wears it, and the changes give up the line it takes, so the window grows no second scrollbar. At 662 px high: since the heroes stand small under an open Rare (2026-12-30), 768 has room to spare and showed no fault */
 async function wornNameRule({ fails, open, shot }) {
   for (const [helmet, name] of [['bronze_helm', 'Bronze Helm'], ['studded_helmet_reinforced', 'Reinforced Studded Leather Hood']]) {
-    const base = homeReport(false, 15120000), o = await open({ ...base, shippedFonts: true, mutateEnv: (e) => { base.mutateEnv(e); delete e.party; hatFound(helmet)(e); e.pieces.pieces[0].traits = [{ id: 'ash_walker', rank: 1 }]; } });
+    const base = homeReport(false, 15120000), o = await open({ ...base, viewport: { width: 1366, height: 662 }, shippedFonts: true, mutateEnv: (e) => { base.mutateEnv(e); delete e.party; hatFound(helmet)(e); e.pieces.pieces[0].traits = [{ id: 'ash_walker', rank: 1 }]; } });
     if (!o.up || !(await openReport(o)) || !(await wait(o.page, (w) => { const s = document.querySelector(w + '.rp-shelf [data-hs-act="rare-show"]'); if (s) s.click(); const b = document.querySelector(w + '.rr-verdict'); return !!b && b.getClientRects().length > 0; }, HS, 8000))) { fails.push('EI-20 no Rare opens over ' + name); await o.ctx.close(); continue; }
     await o.page.waitForTimeout(400);
     const at = await o.page.evaluate((w) => {
@@ -691,14 +977,16 @@ async function bestFindRule({ fails, open, shot }) {
    columns lies under the foot ("Cracked Ore I" was cut in two there) */
 const PAIR = '.pv-over ';
 async function pairRule({ fails, open, shot }) {
-  for (const [w, h] of [[1366, 768], [1600, 905]]) {
+  for (const [w, h] of [[1366, 768], [1366, 641], [1600, 905]]) {
     const [on, got] = h > 899 ? ['Banded Robe Top', 'Banded Platebody'] : ['Iron Helm', 'Steel Helm'], base = homeReport(false, 15120000), o = await open({ ...base, viewport: { width: w, height: h }, shippedFonts: true, mutateEnv: (e) => { base.mutateEnv(e); delete e.party; hatFound('iron_helm')(e); if (h > 899) { e.equipment = { weapon: 'oak_staff', body: 'banded_robe_body' }; e.pieces.pieces[0].slot = 'body'; } Object.assign(e.pieces.pieces[0], { base: h > 899 ? 'banded_platebody' : 'steel_helm', rarity: 'very_rare', il: 40, traits: [{ id: 'keepers_carry', rank: 1 }, { id: 'rat_catcher', rank: 1 }] }); e.level = Object.assign({}, e.level, { level: 60 }); } });
     if (!o.up || !(await openReport(o)) || !(await wait(o.page, (q) => { const s = document.querySelector(q + '.rp-shelf [data-hs-act="rare-show"]'); if (s && !document.querySelector(q + '.rr-verdict')?.getClientRects().length) s.click(); const b = document.querySelector(q + '.rr-verdict > button'); return !!b && b.getClientRects().length > 0; }, HS, 8000))) { fails.push('EI-26 no Compare under an open Rare at ' + w + 'x' + h + ': ' + (await text(o.page, HS + '.rr-facts'))); await o.ctx.close(); continue; }
     await o.page.waitForTimeout(500);
     await shot(o.page, 'early-compare-columns-' + h);
     const at = await o.page.evaluate((q) => { const all = (x) => [...document.querySelectorAll(q + x)].filter((e) => e.getClientRects().length), foot = document.querySelector(q + '.hsum-foot').getBoundingClientRect().top, body = document.querySelector(q + '.hs-win-body');
-      return { words: all('.rr-verdict').map((v) => v.textContent.replace(/\s+/g, ' ').trim()), under: all('.rr-facts dl > div, .rr-more').filter((e) => e.getBoundingClientRect().bottom > foot + 1).length, over: body.scrollHeight - body.clientHeight, lines: Math.max(...all('.rr-facts dl').map((d) => d.children.length)) }; }, HS);
+      return { words: all('.rr-verdict').map((v) => v.textContent.replace(/\s+/g, ' ').trim()), hid: all('.rr-verdict').filter((e) => e.getBoundingClientRect().bottom > foot + 1).length, under: all('.rr-facts dl > div, .rr-more').filter((e) => e.getBoundingClientRect().bottom > foot + 1).length, over: body.scrollHeight - body.clientHeight, lines: Math.max(...all('.rr-facts dl').map((d) => d.children.length)) }; }, HS);
     if (at.words.length !== 4 || at.words.some((x) => (h > 899 ? x !== 'Compare' : !/^(Recommended|Upgrade)Compare$/.test(x)))) fails.push('EI-26 the heroes read ' + JSON.stringify(at.words));
+    /* a small laptop with its browser's bars on: who the item suits stands under it, no scroll first (logic audit 2026-12-27) */
+    if (h === 641 && at.hid) fails.push('EI-26 ' + at.hid + ' heroes\' verdicts lie under the foot at 1366x641');
     if (h > 899 && (at.under || at.over > 1)) fails.push('EI-26 ' + at.under + ' lines lie under the foot at ' + w + 'x' + h + ', ' + JSON.stringify(at));
     await o.page.hover(HS + '.rr-worn');
     if (!(await wait(o.page, (l) => { const c = document.querySelector('.hw-tip.is-on .pv'); return !!c && c.innerText.includes(l[0]) && c.innerText.includes(l[1]); }, [on, got], 4000))) fails.push('EI-26 the pointer over the worn item shows no comparison');
@@ -784,8 +1072,8 @@ async function pickOnce({ fails, open, shot }, wand) {
     for (const [k, x] of Object.entries(v)) if (typeof x === 'function' ? !x(got[k]) : got[k] !== x) { fails.push('EI-23 ' + when + ' the report shows ' + JSON.stringify(got)); return; } };
   if (!o.up || !(await openReport(o)) || !(await wait(o.page, (q) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0; }, rare, 8000))) fails.push('EI-23 CONTROL: the report has no Rare');
   else {
-    const RARE_ON = { sheet: 'Apprentice Hat', ringed: 'Apprentice Hat', weighed: (n) => n > 0, line: '' }, HELM = { sheet: 'Bronze Helm', ringed: 'Bronze Helm', weighed: 4, line: 'Bronze Helm ×4' };
-    if ((await see()).sheet !== 'Apprentice Hat') await o.page.click(rare);
+    const RARE_ON = { ...(wand ? { sheet: 'Apprentice Hat', ringed: 'Apprentice Hat' } : { sheet: 'Down the Drain I', ringed: 'Down the Drain I, Apprentice Hat' }), weighed: (n) => n > 0, line: '' }, HELM = { sheet: 'Bronze Helm', ringed: 'Bronze Helm', weighed: 4, line: 'Bronze Helm ×4' };
+    if ((await see()).sheet !== RARE_ON.sheet) await o.page.click(rare);
     await want('with the Rare picked', RARE_ON);
     if (wand) { const n = await o.page.$$eval(HS + '.rr-facts dl', (l) => Math.max(...l.map((d) => d.children.length))); if (n !== 4) fails.push('EI-23 CONTROL: a caster reads ' + n + ' changes, want 4'); }
     await o.page.click(at('bronze_helm'));
@@ -875,11 +1163,15 @@ async function heldRule({ fails, open, shot }) {
         if (n === 2) await shot(o.page, 'early-next-cache');
         if (n > 1) {
           /* a slow second click lands on rewards that came up a moment ago; and a press on a row of rewards no longer held asks for nothing */
-          if (n === 3) await press(1);
+          if (n === 3 && !(await wait(o.page, () => window.__soon === true, null, 6000))) fails.push('EI-10 CONTROL the press as the rewards appear was never made');
           await o.page.waitForTimeout(LOOK);
           if (n === 4) { await pressGone(); await o.page.waitForTimeout(300); }
           if (sent(o.s, 'hr_cache_pick').length !== n - 1) fails.push('EI-10 ' + (n === 4 ? 'a press on rewards no longer held' : 'a press as the rewards appear') + ' keeps one');
-          else await o.page.click(W + '.cb-offer >> nth=1');
+          else {
+            /* the page itself presses in the frame the next rewards come up: by the time a slow machine's test sees them, a player could have read them (52702757637) */
+            if (n === 2) await o.page.evaluate((w) => { const was = document.querySelectorAll(w + '.cb-offer')[1]; let away = false; const look = () => { const b = document.querySelectorAll(w + '.cb-offer')[1]; if (!b || b.disabled || b !== was) away = true; if (!away || !b || b.disabled) return requestAnimationFrame(look); b.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })); window.__soon = true; }; requestAnimationFrame(look); }, W);
+            await o.page.click(W + '.cb-offer >> nth=1');
+          }
         }
         else {   // a double-click chooses once: its second half would fall on the next cache's rewards
           const at = await o.page.locator(W + '.cb-offer').nth(1).boundingBox(), x = at.x + at.width / 2, y = at.y + at.height / 2;
@@ -904,6 +1196,281 @@ async function heldRule({ fails, open, shot }) {
     if (!/No longer in the inventory/.test(await line()) || /OPEN/.test(await line()) || (await drawn(o.page, HS + '.hw-cache'))) fails.push('EI-10 the report still offers the cache it found: ' + (await line()));
   }
   if (o.errors.length) fails.push('EI-10 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
+/* EI-29 QUICK OPEN (Tyler 2026-12-26: 14 of 15 accounts held 8 to 230 caches): 30 caches on each of four heroes, a day that allows 80 more. The question says how many
+   and what they cost, nothing is paid before the second press; the server's stop puts its rewards up, the choice starts it again; past the day the rest stay sealed */
+/* `w`: { w.bag, w.day, w.gold, offer, w.stopAt, w.room }, what the stub server holds and when its next pile stops */
+async function pileWorld(open, view, w) {
+  const DAY = 200, COIN = FEE * 1.5;   // (a cache holds half again its fee in gold, as on live)
+  let purseAt = 1000;
+  const PRIZE = { ...OFFER, offers: [w.piece ? { kind: 'gear', item: w.piece, qty: 1 } : OFFER.offers[0], { kind: 'coin', qty: COIN }, { kind: 'parts', item: 'sluice_crust', qty: 4 }] };
+  const quote = (slot) => ({ ok: true, caches: w.bag[slot] > 0 ? { [C]: { fee: FEE, coin: COIN } } : {}, offer: w.offer && w.offer.slot === slot ? w.offer.o : null, day: { done: w.day, max: DAY }, press: 25 });
+  const o = await open({ ...view, shippedFonts: true, names: ['Bram', 'Mira', 'Wren', 'Cass'], mutateEnv: (e) => {
+    inTown(e); e.party = homeParty(false); e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 });
+  }, each: (e, slot = 0) => {
+    e.gold = w.gold; e.gold_v = ++purseAt; e.state = Object.assign({}, e.state, { gold: w.gold, gold_v: e.gold_v });
+    e.inventory = Object.assign({}, e.inventory, { [C]: w.bag[slot] }); if (!w.bag[slot]) delete e.inventory[C];
+    if (w.gear && slot === 0) e.inventory[w.gear] = 1;
+  } });
+  o.s.answer = {
+    hr_cache_quote: (b) => quote(b.p_slot),
+    hr_cache_open_best: (b) => {
+      let n = Math.min(25, w.bag[b.p_slot], DAY - w.day, b.p_most, Math.floor(w.gold / FEE)), stop = null;
+      if (n < 1) return { ok: false, error: 'cache_day_cap', quote: quote(b.p_slot) };
+      if (w.stopAt && n >= w.stopAt) { n = w.stopAt; stop = w.room ? 'room' : 'upgrade'; w.stopAt = 0; w.offer = { slot: b.p_slot, o: PRIZE }; } else if (w.stopAt) w.stopAt -= n;
+      w.bag[b.p_slot] -= n; w.day += n; w.gold += n * (COIN - FEE);
+      return Object.assign(o.s.next(b.p_slot), { cache: quote(b.p_slot), opened: { item: C, n, fee: n * FEE, items: { sluice_crust: 3 }, coin: COIN * n, left: w.bag[b.p_slot], stop } });
+    },
+    hr_cache_pick: (b) => { if (!w.offer || w.offer.o.id !== b.p_offer) return { ok: false, error: 'no_offer', quote: quote(b.p_slot) }; const got = w.offer.o.offers[b.p_n]; w.offer = null; if (got.kind === 'gear') w.gear = got.item; return Object.assign(o.s.next(b.p_slot), { cache: quote(b.p_slot), took: got }); },
+    hr_cache_open: (b) => { if (w.offer && w.offer.slot === b.p_slot) return { ok: false, error: 'offer_open', quote: quote(b.p_slot) }; w.bag[b.p_slot]--; w.day++; w.gold -= FEE; w.offer = { slot: b.p_slot, o: { ...PRIZE, id: OID.slice(0, -3) + String(100 + w.day) } }; return Object.assign(o.s.next(b.p_slot), { cache: quote(b.p_slot) }); },
+  };
+  await pushEnvelope(o.page, o.s);
+  return o;
+}
+/* EI-37 AN OPEN ALL TURNED INTO A QUICK OPEN (a player on live, 2026-12-28: 165 caches one by one, 24 minutes, and no way to quicken it but to close the window):
+   at a choice Quick Open asks for the rest, this hero's own among them; confirmed it stays lit and pays nothing until the choice, which starts it */
+async function turnRule({ fails, open, shot }) {
+  const W = '[data-hs-win="cache"] ', w = { bag: [6, 5, 0, 0], day: 0, gold: 1e6, offer: null, stopAt: 0, room: false }, o = await pileWorld(open, { ...VIEW, before: iron }, w);
+  const n = (verb) => sent(o.s, verb).length, quick = W + '[data-hs-act="cb-quick"]', all = W + '[data-hs-act="cb-all"]', cell = '.hw-pocket[data-item="' + C + '"]';
+  const reads = (sel, re) => wait(o.page, ([q, r]) => { const b = document.querySelector(q); return !!b && !b.hidden && !b.disabled && new RegExp(r, 'i').test(b.textContent); }, [sel, re], 6000);
+  if (!o.up || !(await openWin(o.page, 'b', 'inventory')) || !(await wait(o.page, (c) => !!document.querySelector(c), cell, 5000))) fails.push('EI-37 CONTROL: the bag shows no Cache');
+  else {
+    await o.page.click(cell);
+    await o.page.click('.hw-pick .hw-primary');
+    if (!(await reads(all, '22,660'))) fails.push('EI-37 CONTROL: no Open All for eleven: ' + (await text(o.page, W + '.cb-foot')));
+    await o.page.click(all);
+    if (!(await reads(quick, 'Quick Open \\(10\\)'))) fails.push('EI-37 a choice of an Open All does not offer the ten left: ' + (await text(o.page, W)).slice(0, 300));
+    else {
+      await shot(o.page, 'turn-1-choice');
+      const size = o.page.viewportSize();
+      for (const [width, height] of [[1366, 641], [1280, 555]]) {
+        await o.page.setViewportSize({ width, height }); await o.page.waitForTimeout(400);
+        const cut = await o.page.evaluate((q) => { const low = Math.min(document.querySelector(q + '.cb-foot').getBoundingClientRect().top, innerHeight), b = document.querySelector(q + '[data-hs-act="cb-quick"]').getBoundingClientRect(); return [...document.querySelectorAll(q + ':is(.cb-name, .cb-use, .cb-line, .cb-facts > div)')].filter((e) => e.textContent.trim() && e.getBoundingClientRect().bottom > low + 1).map((e) => e.textContent.trim().slice(0, 30)).concat(b.bottom > innerHeight ? ['the press'] : []); }, W);
+        await shot(o.page, 'turn-1-choice-' + height);
+        if (cut.length) fails.push('EI-37 at ' + width + 'x' + height + ' the press covers ' + JSON.stringify(cut));
+      }
+      await o.page.setViewportSize(size); await o.page.waitForTimeout(300);
+      await o.page.click(quick);
+      if (!(await reads(quick, '^Confirm$')) || !/Open 10 caches for 20,600 gp\?/.test(await text(o.page, W + '.cb-msg'))) fails.push('EI-37 it does not ask with the total: ' + (await text(o.page, W + '.cb-foot')));
+      await o.page.waitForTimeout(LOOK);
+      await o.page.click(quick);
+      if (!(await reads(quick, 'Quick Open \\(10\\)')) || !(await o.page.$(quick + '[aria-pressed="true"]')) || n('hr_cache_open_best')) fails.push('EI-37 confirmed, it does not wait lit for the choice: ' + (await text(o.page, W + '.cb-foot')) + ' ' + n('hr_cache_open_best'));
+      if (!/^Quick Open starts after this reward is chosen\.$/.test((await text(o.page, W + '.cb-msg')).trim())) fails.push('EI-37 confirmed, nothing says what it waits for: ' + (await text(o.page, W + '.cb-msg')));
+      await shot(o.page, 'turn-2-lit');
+      if (!/btn-sel/.test(await o.page.$eval(quick, (b) => getComputedStyle(b).borderImageSource))) fails.push('EI-37 lit, it has not the look of a pressed button');
+      /* pressed again it is out, and asks once more */
+      await o.page.waitForTimeout(LOOK); await o.page.click(quick);
+      if (!(await wait(o.page, (q) => !document.querySelector(q + '[aria-pressed]'), quick, 3000))) fails.push('EI-37 a second press does not put it out');
+      await o.page.waitForTimeout(LOOK); await o.page.click(quick); await reads(quick, '^Confirm$');
+      await o.page.waitForTimeout(LOOK); await o.page.click(quick); await wait(o.page, (q) => !!document.querySelector(q + '[aria-pressed="true"]'), quick, 3000);
+      await o.page.click(W + '.cb-offer >> nth=1');
+      if (!(await wait(o.page, (q) => { const e = document.querySelector(q + '.cb'); return !!e && e.dataset.step === 'done'; }, W, 8000)) || w.bag.join() !== '0,0,0,0' || n('hr_cache_open') !== 1 || n('hr_cache_pick') !== 1 || n('hr_cache_open_best') !== 2)
+        fails.push('EI-37 the choice does not open the rest: ' + w.bag + ' ' + [n('hr_cache_open'), n('hr_cache_pick'), n('hr_cache_open_best')] + ' ' + (await text(o.page, W)).slice(0, 200));
+      await shot(o.page, 'turn-3-done');
+    }
+  }
+  if (o.errors.length) fails.push('EI-37 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+/* EI-38 THE WAIT BETWEEN TWO CACHES (a tester on live, 2026-12-28: "the loading time in between is too slow"): the next press leaves with the choice, the rewards'
+   page stays, and each cache is still paid once and kept once: answered in order, the open there first, and the choice's own answer lost on the way */
+async function nextRule({ fails, open, shot }) {
+  const W = '[data-hs-win="cache"] ', w = { bag: [6, 0, 0, 0], day: 0, gold: 1e6, offer: null, stopAt: 0, room: false, piece: 'bronze_helm' }, o = await pileWorld(open, { ...VIEW, before: iron }, w);
+  const cell = '.hw-pocket[data-item="' + C + '"]', all = W + '[data-hs-act="cb-all"]', net = { late: 0, lose: 0, slow: 0 }, log = [], keyed = new Set(), nap = (ms) => new Promise((go) => setTimeout(go, ms));
+  await o.page.route(/\/hr_cache_(open|pick)(\?|$)/, async (route) => {
+    const verb = route.request().url().split('?')[0].split('/').pop(), pick = verb === 'hr_cache_pick', lose = pick && net.lose-- > 0, at = Date.now(), body = JSON.parse(route.request().postData() || '{}');
+    if (pick) await nap(net.late);
+    /* a key the server has decided is answered with what stands now (hr_cache_replayed): the page's own second try */
+    const again = keyed.has(body.p_idem), said = again ? Object.assign(o.s.next(body.p_slot), { replayed: true, cache: o.s.answer.hr_cache_quote(body) }) : o.s.answer[verb](body), row = { verb, at, ok: !again && said.ok !== false };
+    if (row.ok) keyed.add(body.p_idem);
+    log.push(row);
+    await nap(400 + (pick ? net.slow : 0));
+    row.done = Date.now();
+    await (lose ? route.abort() : route.fulfill({ contentType: 'application/json', body: JSON.stringify(said) }));
+  });
+  const ready = (left) => wait(o.page, ([q, n]) => { const b = document.querySelector(q + '.cb:not([data-turn]) .cb-offer'); return !!b && !b.disabled && document.querySelector(q + '[data-fig="c"] dd').textContent === n; }, [W, left ? String(left) : ''], 15000);
+  const done = (verb) => log.filter((x) => x.verb === verb && x.ok).length;
+  if (!o.up || !(await openWin(o.page, 'b', 'inventory')) || !(await wait(o.page, (c) => !!document.querySelector(c), cell, 5000))) fails.push('EI-38 CONTROL: the bag shows no Cache');
+  else {
+    await o.page.click(cell);
+    await o.page.click('.hw-pick .hw-primary');
+    await wait(o.page, (q) => { const b = document.querySelector(q); return !!b && !b.hidden && !b.disabled; }, all, 5000);
+    await o.page.click(all);
+    for (const [left, how, say] of [[5, {}, 'in order'], [4, { late: 250 }, 'the next cache\'s press there first'], [3, { lose: 1 }, 'the choice\'s answer lost once'], [2, { slow: 500 }, 'the choice\'s answer last']]) {
+      if (!(await ready(left))) { fails.push('EI-38 no rewards to choose from (' + say + '): ' + JSON.stringify(log.slice(-3)) + ' ' + (await text(o.page, W)).slice(0, 200)); break; }
+      Object.assign(net, { late: 0, lose: 0, slow: 0 }, how);
+      await o.page.waitForTimeout(LOOK);
+      await o.page.evaluate((q) => { const el = document.querySelector(q + '.cb'), seen = window.__steps = new Set(); window.__eye = new MutationObserver(() => seen.add(el.dataset.step)); window.__eye.observe(el, { attributes: true, attributeFilter: ['data-step'], childList: true, subtree: true }); }, W);
+      const from = log.length;
+      /* the first keeps the piece, whose words must not turn from an upgrade into one owned while it leaves */
+      const nth = left === 5 ? 0 : 1, use = W + '.cb-offers > li:nth-child(' + (nth + 1) + ') .cb-use', was = await text(o.page, use);
+      if (nth === 0) await o.page.evaluate(([q, u, h]) => { window.__said = []; const el = document.querySelector(q + '.cb'), eye = new MutationObserver(() => { const li = document.querySelector(u); if (el.hasAttribute('data-turn') && li && li.textContent !== h) window.__said.push(li.textContent); }); eye.observe(el, { attributes: true, childList: true, subtree: true, characterData: true }); }, [W, use, was]);
+      await o.page.click(W + '.cb-offer >> nth=' + nth);
+      if (left === 5) { await o.page.waitForTimeout(330); await shot(o.page, 'next-1-between'); }
+      if (!(await ready(left - 1))) { fails.push('EI-38 the next cache does not come (' + say + '): ' + JSON.stringify(log.slice(from)) + ' ' + (await text(o.page, W)).slice(0, 200)); break; }
+      const seen = await o.page.evaluate(() => { window.__eye.disconnect(); return [...window.__steps].join(); }), [a, b] = ['hr_cache_pick', 'hr_cache_open'].map((v) => log.slice(from).find((x) => x.verb === v));
+      if (nth === 0) { const said = await o.page.evaluate(() => window.__said); if (said.length) fails.push('EI-38 the reward chosen changes its words as it leaves: ' + JSON.stringify([was, said[0]])); }
+      if (seen !== 'open') fails.push('EI-38 another screen stands between two caches (' + say + '): ' + seen);
+      if (!a || !b || b.at >= a.done) fails.push('EI-38 the next cache waits for the choice\'s answer (' + say + ')');
+      if (done('hr_cache_pick') !== 6 - left || done('hr_cache_open') !== 7 - left || w.bag[0] !== left - 1) fails.push('EI-38 ' + (6 - left) + ' choices (' + say + ') kept ' + done('hr_cache_pick') + ', paid ' + done('hr_cache_open') + ', left ' + w.bag[0]);
+    }
+    await shot(o.page, 'next-2-landed');
+    /* the window's own count of what was kept is whole too, once the last is chosen */
+    Object.assign(net, { slow: 0 });
+    for (const left of [1, 0]) { if (!(await ready(left))) break; await o.page.waitForTimeout(LOOK); await o.page.click(W + '.cb-offer >> nth=1'); }
+    const end = await wait(o.page, (q) => { const el = document.querySelector(q + '.cb'); return el.dataset.step === 'done' && /received/.test(el.textContent); }, W, 5000), tail = await text(o.page, W);
+    if (!end || !tail.includes('+' + (5 * FEE * 1.5).toLocaleString('en-US') + ' gp') || !/Opened\s*6/i.test(tail)) fails.push('EI-38 the end does not say six opened and their gold: ' + tail.slice(0, 200) );
+  }
+  const loud = o.errors.filter((e) => !/ERR_FAILED/.test(e));   // (the answer lost on purpose)
+  if (loud.length) fails.push('EI-38 console errors: ' + loud.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+async function pileRule({ fails, open, shot }) {
+  const W = '[data-hs-win="cache"] ', w = { bag: [30, 30, 30, 30], day: 120, gold: 1e6, offer: null, stopAt: 32, room: false }, o = await pileWorld(open, { ...VIEW, before: iron }, w);
+  const asked = () => sent(o.s, 'hr_cache_open_best').map((c) => c.body), quick = W + '[data-hs-act="cb-quick"]', msg = () => text(o.page, W + '.cb-msg');
+  const reads = (sel, re) => wait(o.page, ([q, r]) => { const b = document.querySelector(q); return !!b && !b.hidden && !b.disabled && new RegExp(r, 'i').test(b.textContent); }, [sel, re], 8000);
+  const cell = '.hw-pocket[data-item="' + C + '"]';
+  if (!o.up || !(await openWin(o.page, 'b', 'inventory')) || !(await wait(o.page, (c) => !!document.querySelector(c), cell, 5000))) fails.push('EI-29 CONTROL: the bag shows no Cache');
+  else {
+    await o.page.click(cell);
+    await o.page.click('.hw-pick .hw-primary');
+    if (!(await reads(quick, 'Quick Open \\(80\\)'))) fails.push('EI-29 Quick Open does not stop its count at the day\'s 80: ' + (await text(o.page, W + '.cb-foot')));
+    else {
+      if (!(await reads(W + '[data-hs-act="cb-all"]', '164,800'))) fails.push('EI-29 Open All counts past the day: ' + (await text(o.page, W + '.cb-foot')));
+      await shot(o.page, 'quick-1-sealed');
+      /* the low laptops (the second party audit, 2026-12-27): the presses stood under the window's lower edge */
+      const size = o.page.viewportSize();
+      for (const [width, height] of [[1366, 641], [1280, 593]]) {
+        await o.page.setViewportSize({ width, height }); await o.page.waitForTimeout(400);
+        const off = await o.page.evaluate((q) => { const v = document.querySelector('[data-hs-win="cache"]').getBoundingClientRect(), all = [...document.querySelectorAll(q + '.cb-foot button')].filter((b) => b.getClientRects().length); return all.length ? all.filter((b) => { const r = b.getBoundingClientRect(); return r.bottom > Math.min(v.bottom, innerHeight) || !b.contains(document.elementFromPoint(r.left + r.width / 2, r.bottom - 3)); }).map((b) => b.textContent) : ['none']; }, W);
+        await shot(o.page, 'quick-1-sealed-' + width);
+        if (off.length) fails.push('EI-29 the Cache at ' + width + 'x' + height + ' hides ' + off.join(', '));
+      }
+      await o.page.setViewportSize(size); await o.page.waitForTimeout(300);
+      /* a double-click only asks */
+      await o.page.dblclick(quick);
+      if (!(await reads(quick, '^Confirm$')) || !/80 caches for 164,800 gp\?.*Shop Value.*Rares and upgrades/.test(await msg()) || asked().length) fails.push('EI-29 the first press says ' + JSON.stringify([await msg(), asked().length]));
+      await shot(o.page, 'quick-2-ask');
+      await o.page.click(quick);
+      if (!(await wait(o.page, (w) => document.querySelectorAll(w + '.cb-offer').length === 3, W, 8000))) fails.push('EI-29 the upgrade does not stop it: ' + (await text(o.page, W)).slice(0, 300));
+      else {
+        if (asked().map((b) => b.p_slot + ':' + b.p_fee).join() !== '0:2060,0:2060,1:2060') fails.push('EI-29 the pile asked ' + JSON.stringify(asked()));
+        await shot(o.page, 'quick-3-stopped');
+        /* 127: on a short laptop the choice shows every line of all three rewards, none under the window's edge or its foot */
+        for (const [width, height] of [[1366, 768], [1366, 641], [1280, 555]]) {
+          await o.page.setViewportSize({ width, height }); await o.page.waitForTimeout(400);
+          const cut = await o.page.evaluate((q) => {
+            const body = document.querySelector(q + '.hs-win-body'), low = Math.min(body.getBoundingClientRect().bottom, document.querySelector(q + '.cb-foot').getBoundingClientRect().top, innerHeight);
+            return { rows: document.querySelectorAll(q + '.cb-facts > div').length, cut: [...document.querySelectorAll(q + ':is(.cb-name, .cb-use, .cb-line, .cb-facts > div)')].filter((e) => e.textContent.trim() && e.getBoundingClientRect().bottom > low + 1).map((e) => e.textContent.trim().slice(0, 30)) };
+          }, W);
+          await shot(o.page, 'quick-3-stopped-' + height);
+          if (!cut.rows || cut.cut.length) fails.push('EI-29 a reward\'s lines at ' + width + 'x' + height + ' are cut: ' + JSON.stringify(cut));
+        }
+        await o.page.setViewportSize(size); await o.page.waitForTimeout(300);
+        await o.page.waitForTimeout(LOOK);
+        await o.page.click(W + '.cb-offer >> nth=0');
+        if (!(await wait(o.page, (w) => /Opened 80 caches for 164,800 gp\. Daily cache limit reached/.test((document.querySelector(w + '.cb-msg') || {}).textContent || ''), W, 10000))) fails.push('EI-29 the choice does not carry it on to the day\'s end: ' + (await text(o.page, W)).slice(0, 400));
+        if (sent(o.s, 'hr_cache_pick').length !== 1 || sent(o.s, 'hr_cache_open').length || w.bag.join() !== '0,0,10,30') fails.push('EI-29 it left ' + w.bag + ' after ' + sent(o.s, 'hr_cache_pick').length + ' choices');
+        if (await drawn(o.page, quick) || await drawn(o.page, W + '[data-hs-act="cb-all"]')) fails.push('EI-29 a pile is still offered past the day');
+        await shot(o.page, 'quick-4-day');
+        /* a new day, a purse for ten of the forty, and no room for the fourth one's reward */
+        Object.assign(w, { day: 0, gold: FEE * 10 + 500, stopAt: 4, room: true });
+        await o.page.click(W + '[data-hs-close]');
+        await pushEnvelope(o.page, o.s);
+        w.bag[0] = 5;
+        const before = asked().length;
+        await pushEnvelope(o.page, o.s);
+        if (!(await openWin(o.page, 'b', 'inventory')) || !(await wait(o.page, (c) => !!document.querySelector(c), cell, 5000))) fails.push('EI-29 CONTROL: the bag did not open again');
+        await o.page.click(cell);
+        await o.page.click('.hw-pick .hw-primary');
+        /* Bram's five count once the server has priced them; pressed before that, the ten are all Wren's (a busy machine, 2026-12-29) */
+        if (!(await wait(o.page, (q) => /92,700/.test((document.querySelector(q) || {}).textContent || ''), W + '[data-hs-act="cb-all"]', 8000))) fails.push('EI-29 CONTROL: Bram\'s five are never priced');
+        if (!(await reads(quick, 'Quick Open \\(10\\)'))) fails.push('EI-29 with gold for ten it counts ' + (await text(o.page, W + '.cb-foot')));
+        else {
+          await o.page.click(quick);
+          await reads(quick, '^Confirm$');
+          await o.page.click(quick);
+          if (!(await wait(o.page, (w) => document.querySelectorAll(w + '.cb-offer').length === 3, W, 8000)) || asked().length !== before + 1 || !/Bag and Storage full\. Sell an item first\./.test(await msg())) fails.push('EI-29 with no room for a reward it says ' + JSON.stringify([asked().length - before, await msg()]));
+          await shot(o.page, 'quick-5-room');
+          /* the gold kept on the way would pay for more: it still ends at the ten confirmed */
+          await o.page.waitForTimeout(LOOK);
+          await o.page.click(W + '.cb-offer >> nth=1');
+          if (!(await wait(o.page, (q) => /Opened 10 caches for 20,600 gp/.test((document.querySelector(q + '.cb-msg') || {}).textContent || ''), W, 8000)) || w.bag.join() !== '0,0,5,30') fails.push('EI-29 ten were confirmed and it left ' + w.bag + ', saying ' + (await msg()));
+        }
+      }
+    }
+  }
+  if (o.errors.length) fails.push('EI-29 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+/* ...and in the bag of today's look, which is what a phone shows: the panel under the stack opens that stack */
+async function pilePhoneRule({ fails, open, shot }) {
+  const w = { bag: [30, 0, 0, 0], day: 0, gold: 1e6, offer: null, stopAt: 6, room: false }, o = await pileWorld(open, { viewport: { width: 844, height: 390 }, touch: true }, w), P = '.hw-cache ', quick = P + '[data-hs-act="cache-quick"]';
+  const asked = () => sent(o.s, 'hr_cache_open_best').map((c) => c.body), why = () => text(o.page, P + '.hw-cache-why'), cell = '.hw-pocket[data-item="' + C + '"]';
+  const reads = (sel, re) => wait(o.page, ([q, r]) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0 && !b.disabled && new RegExp(r, 'i').test(b.textContent); }, [sel, re], 8000);
+  if (!o.up || !(await openWin(o.page, 'b', 'inventory')) || !(await wait(o.page, (c) => !!document.querySelector(c), cell, 5000))) fails.push('EI-29 CONTROL: a phone\'s bag shows no Cache');
+  else {
+    await o.page.click(cell);
+    await o.page.click('.hw-pick .hw-primary');
+    if (!(await reads(quick, 'Quick Open \\(30\\)'))) fails.push('EI-29 a phone\'s bag has no Quick Open: ' + (await text(o.page, P)));
+    else {
+      await shot(o.page, 'phone-1-sealed');
+      await o.page.click(quick);
+      if (!(await reads(quick, '^Confirm$')) || !/30 caches for 61,800 gp\?.*other 2 are lost/.test(await why()) || asked().length) fails.push('EI-29 a phone\'s first press says ' + JSON.stringify([await why(), asked().length]));
+      const seen = () => wait(o.page, (q) => { const b = document.querySelector(q).getBoundingClientRect(); return b.height > 0 && b.bottom <= innerHeight; }, quick, 2000);
+      if (!(await seen())) fails.push('EI-29 the question pushes Confirm off a phone\'s screen');
+      await shot(o.page, 'phone-2-ask');
+      await o.page.click(quick);
+      if (!(await wait(o.page, (q) => document.querySelectorAll(q + '.hw-cache-offer li').length === 3, P, 8000))) fails.push('EI-29 a phone\'s pile does not stop: ' + (await text(o.page, P)));
+      else {
+        await wait(o.page, (q) => { const b = document.querySelector(q + '[data-hs-act="cache-keep"]'); return !!b && !b.disabled; }, P, 6000);
+        await shot(o.page, 'phone-3-stopped');
+        await o.page.click(P + '[data-hs-act="cache-keep"] >> nth=0');
+        if (!(await reads(P + '.hw-cache-why', 'Opened 30 caches for 61,800 gp\\. Rewards Kept: 92,700 gp, 6 Sluice Crusts, Fine Adept Sash\\.')) || w.bag[0]) fails.push('EI-29 a phone\'s pile ends on ' + JSON.stringify([await why(), w.bag[0], asked().length]));
+        await shot(o.page, 'phone-4-done');
+      }
+    }
+  }
+  if (o.errors.length) fails.push('EI-29 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
+/* EI-36 OPEN ALL GOES ON WHEN THE SERVER SAYS WAIT (a player on live, 2026-12-28: "Too many changes at once" ended it, and the choice after it fell back to the first
+   screen): a choice and an open each refused once go again by themselves, unsaid; a choice refused for no room leaves its rewards up, and the next press carries on */
+async function waitRule({ fails, open, shot }) {
+  const base = homeReport(false, 15120000), W = '[data-hs-win="cache"] ', paid = new Set(), kept = new Set(), no = { pick: ['rate_limited', null, 'bag_and_storage_full'], open: [null, 'rate_limited'] };
+  base.residue.huntSummaries[0].loot = [[C, 1], ['rat_tail', 38]];
+  const o = await open({ ...base, mutateEnv: (e) => { base.mutateEnv(e); e.gold = e.state.gold = 90000; e.gold_v = 999; e.inventory = Object.assign({}, e.inventory, { [C]: 1 }); } });
+  const after = () => { const e = o.s.next(); e.inventory = Object.assign({}, e.inventory); delete e.inventory[C]; return e; }, owed = { ...QUOTE, caches: {}, offer: OFFER }, done = { ...QUOTE, caches: {} };
+  o.s.answer = { hr_cache_quote: (b) => (kept.has(b.p_slot) ? done : paid.has(b.p_slot) ? owed : QUOTE),
+    hr_cache_open: (b) => { const e = no.open.shift(); if (e) return { ok: false, error: e }; paid.add(b.p_slot); return Object.assign(after(), { cache: owed }); },
+    hr_cache_pick: (b) => { const e = no.pick.shift(); if (e) return { ok: false, error: e }; kept.add(b.p_slot); return Object.assign(after(), { cache: done, took: OFFER.offers[1] }); } };
+  const ready = () => wait(o.page, (w) => { const b = document.querySelector(w + '.cb-offer'); return !!b && !b.disabled; }, W, 6000), n = (verb) => sent(o.s, verb).length, msg = () => text(o.page, W + '.cb-msg');
+  const choose = async () => { await o.page.waitForTimeout(LOOK); await o.page.click(W + '.cb-offer >> nth=1'); }, all = W + '[data-hs-act="cb-all"]';
+  if (!o.up || !(await openReport(o)) || !(await dressed(o.page))) fails.push('EI-36 CONTROL: the report did not open');
+  else {
+    await o.page.click(HS + '.rp-loot [data-it="' + C + '"]');
+    await o.page.click(HS + '.rp-open');
+    if (!(await wait(o.page, (q) => { const b = document.querySelector(q); return !!b && !b.hidden && !b.disabled; }, all, 6000))) fails.push('EI-36 CONTROL: no Open All: ' + (await text(o.page, W)).slice(0, 200));
+    else {
+      await o.page.click(all);
+      await ready(); await choose();
+      await until(() => n('hr_cache_pick') === 1);
+      await o.page.waitForTimeout(400);
+      if (/too many/i.test(await msg())) fails.push('EI-36 the wait is said as a refusal: ' + (await msg()));
+      const went = await until(() => n('hr_cache_pick') === 2 && n('hr_cache_open') === 3, 12000);
+      if (!went || !(await ready())) fails.push('EI-36 Open All stops when the server says wait: ' + n('hr_cache_pick') + ' choices and ' + n('hr_cache_open') + ' opens sent, ' + (await text(o.page, W)).slice(0, 200));
+      else {
+        await choose();
+        if (!(await until(() => n('hr_cache_pick') === 3)) || !(await wait(o.page, (w) => /full/i.test((document.querySelector(w + '.cb-msg') || {}).textContent || ''), W, 4000))) fails.push('EI-36 a choice with no room says ' + JSON.stringify(await msg()));
+        await ready(); await choose();
+        if (!(await until(() => n('hr_cache_open') === 4))) fails.push('EI-36 the choice after a refused one falls back to the first screen: ' + (await text(o.page, W)).slice(0, 200));
+      }
+    }
+  }
+  if (o.errors.length) fails.push('EI-36 console errors: ' + o.errors.slice(0, 2).join(' | '));
   await o.ctx.close();
 }
 
@@ -954,7 +1521,7 @@ async function foldRule({ fails, open, shot }) {
   }
 }
 
-/* EI-12 A DEATH ON THE RUNNING REPORT: whose it was, and the Risk it lowered, as the death card says it (the line was written and never once shown) */
+/* EI-12 A DEATH ON THE RUNNING REPORT: whose it was, and the Depth Limit the hunt goes on with (the line was written and never once shown) */
 async function fellRule({ fails, open, shot }) {
   const env = slainWorld(), W = '[data-hs-win="death"] ';
   env[0].death_log = [Object.assign({}, env[1].death_log[0], { session: env[0].hunt.session_id })];   // the hero on screen fell and went back in
@@ -967,7 +1534,7 @@ async function fellRule({ fails, open, shot }) {
   else {
     await o.page.waitForTimeout(400);
     const say = await text(o.page, HS + '.rp-deaths');
-    if (!/Aldric/.test(say) || !/Risk Bold → Steady/.test(say)) fails.push('EI-12 the running report leaves out the death or the Risk it lowered: ' + say);
+    if (!/Aldric/.test(say) || !/Depth Limit 35/.test(say)) fails.push('EI-12 the running report leaves out the death or the Depth Limit: ' + say);
     await shot(o.page, 'early-fell');
   }
   if (o.errors.length) fails.push('EI-12 console errors: ' + o.errors.slice(0, 2).join(' | '));
@@ -1070,8 +1637,9 @@ async function newestRule({ fails, open }) {
     const now = await (async () => { await shut(); await openReport(o); return title(); })();
     if (/Meadowbrook Thicket/.test(now)) fails.push('EI-14 opened again, the report still tells ' + now);
     if (/Meadowbrook Thicket/.test(now) || (await readOld())) {
-      await o.page.keyboard.press('b');   // the player's own key: openWin shuts what is open first
-      await wait(o.page, (w) => !document.querySelector(w), HS, 4000);
+      /* from a press inside the report (its Open Inventory, drawn on a full bag): by its key the Inventory just closes (tests/shell-core.mjs W45) */
+      await o.page.evaluate((w) => { const b = document.createElement('button'); b.setAttribute('data-hs-act', 'bag'); document.querySelector(w + '.hsum-foot').append(b); b.click(); b.remove(); }, HS);
+      if (!(await wait(o.page, (w) => !document.querySelector(w) && !!document.querySelector('[data-hs-win="inventory"]'), HS, 4000))) fails.push('EI-14 CONTROL: the Inventory did not take the report\'s place');
       await o.page.keyboard.press('Escape');
       if (!(await wait(o.page, (w) => !!document.querySelector(w + '.hsum-title'), HS, 4000)) || !/Meadowbrook Thicket/.test(await title())) fails.push('EI-14 back from the Inventory, the older hunt being read is gone: ' + (await title()));
     }
@@ -1117,7 +1685,7 @@ async function gearRule({ fails, open, shot }) {
     Object.assign(e, { equipment: { weapon: 'practice_bow', body: 'bronze_platebody' }, inventory: { copper_ring: 1, leather_body: 1 }, tally: { held: [], paid_today: 0, per_day: 5, held_max: 2, weight: 'medium', order: [], recent: [] },
       danger: { risk: 'steady', held: { mill_cellar: 150 }, playing: { hunt: 'mill_cellar', from: 'steady', risk: 'steady', start: 0, step: 150, cool: 0 } } });
     delete e.party;
-  }, residue: { awaySeen: { s: '5d1c0f2e-0000-4000-8000-000000000001', at: 1760702400000 - 7200000, lv: 7, xp: 0 } } });
+  }, residue: { awaySeen: { s: '5d1c0f2e-0000-4000-8000-000000000001', at: 1760702400000 - 432240000, lv: 7, xp: 0 } } });
   o.s.answer = { hr_hunt_equip: () => { const e = o.s.env; e.hunt_equip = { pending: [{ equip_slot: 'ring1', item: 'copper_ring', piece: null, lands_at_ms: Date.parse(e.now) + 40000 }] }; return { ok: true }; } };
   const foot = () => o.page.evaluate((w) => { const q = (s) => document.querySelector(w + s), said = (e) => (e && e.getClientRects().length ? e.innerText.trim() : ''), b = q('.rp-gear');
     return [said(b) + (b && b.disabled ? ' off' : ''), said(q('.rp-unfit')), said(q('.hsum-foot .hh-intent-msg'))].join(' | '); }, HS);
@@ -1127,14 +1695,33 @@ async function gearRule({ fails, open, shot }) {
   if (!o.up || !(await wait(o.page, (q) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0; }, HS + '.rp-gear', 12000))) fails.push('EI-24 a return with upgrades in the bag offers no press');
   else {
     await reads('Welcome Back', 'Equip Upgrades | ' + no + ' | ');
+    if (!(await wait(o.page, (w) => /Away 5 days$/.test((document.querySelector(w + '.rp-kick') || {}).textContent || ''), HS, 4000))) fails.push('EI-24 a return after 120h 4m reads ' + (await text(o.page, HS + '.rp-kick')));
     await shot(o.page, 'early-gear');
+    /* four presses as long as Portuguese has them: the last ran out of the window at 1920x911 (the second party audit, 2026-12-27) */
+    const size = o.page.viewportSize();
+    for (const [width, height] of [[1920, 911], [1366, 641], [1280, 593]]) {
+      await o.page.setViewportSize({ width, height }); await o.page.waitForTimeout(400);
+      const r = await o.page.evaluate((w) => {
+        const foot = document.querySelector(w + '.hsum-foot'), acts = foot.querySelector('.hsum-actions'), win = foot.closest('.hs-win').getBoundingClientRect(), pads = ['Vender Equipamento de Sobra por 11.106 gp', 'Voltar à Cidade', 'Caçar de Novo', 'Ir para o Labirinto dos Espinheiros'].map((x) => Object.assign(document.createElement('button'), { className: 'hh-tool', textContent: x }));
+        const was = [...acts.children]; acts.replaceChildren(...pads);
+        const words = [...foot.children].find((e) => e !== acts && e.getClientRects().length), out = pads.filter((b) => { const x = b.getBoundingClientRect(); return x.right > win.right - 8 || x.left < win.left + 8 || x.bottom > win.bottom; }).map((b) => b.textContent), room = words ? Math.round(words.getBoundingClientRect().width) : null;
+        const lines = new Set(pads.map((b) => Math.round(b.getBoundingClientRect().top))).size, tall = Math.round(foot.getBoundingClientRect().height); acts.replaceChildren(...was); return { out, room, lines, tall }; }, HS);
+      /* ...on one line: two took the heroes' results off a low screen (third party audit 64) */
+      if (r.lines !== 1 || r.tall > 76) fails.push('EI-24 four presses at ' + width + 'x' + height + ' take ' + r.lines + ' lines, the foot ' + r.tall + ' px');
+      /* ...and Loot Kept's two, as Polish has them, hold their own words */
+      const loose = await o.page.evaluate((w) => { const m = document.querySelector(w + '.rp-more'), box = m.closest('details'), css = box.style.cssText, on = box.open, pads = ['Załóż wszystko', 'Zobacz ulepszenia'].map((x) => Object.assign(document.createElement('button'), { className: 'hh-tool', textContent: x })), was = [...m.children]; m.replaceChildren(...pads); box.open = true; box.style.cssText = 'display: block; width: 290px;';   // this report kept no loot, so its section is opened for them
+        const range = document.createRange(), bad = pads.filter((b) => { range.selectNodeContents(b); const t = range.getBoundingClientRect(), x = b.getBoundingClientRect(); return !x.width || t.left < x.left + 4 || t.right > x.right - 4 || x.right > m.getBoundingClientRect().right + 1; }).map((b) => b.textContent); m.replaceChildren(...was); box.open = on; box.style.cssText = css; return bad; }, HS);
+      if (loose.length) fails.push('EI-24 at ' + width + 'x' + height + ' the words run out of ' + loose.join(', '));
+      if (r.out.length || (r.room !== null && r.room < 150)) fails.push('EI-24 four long presses at ' + width + 'x' + height + ' read ' + JSON.stringify(r));
+    }
+    await o.page.setViewportSize(size); await o.page.waitForTimeout(300);
     await press();
-    await reads('a ring on its way', 'Equipping… off |  | 1 upgrade will be equipped within a minute. Leaving the hunt first cancels it.');
+    await reads('a ring on its way', 'Equipping… off |  | 1 upgrade will be equipped within a minute, or on return to town.');
     const ops = sent(o.s, 'hr_hunt_equip').map((c) => JSON.stringify(c.body.p_ops)).join();
     if (ops !== '{"ring1":"copper_ring"}' || left()) fails.push('EI-24 Equip Upgrades sent ' + ops + ' and ' + left() + ' leaves');
     Object.assign(o.s.env, { hunt_equip: { pending: [] }, inventory: { leather_body: 1 }, equipment: { weapon: 'practice_bow', body: 'bronze_platebody', ring1: 'copper_ring' } });
     await pushEnvelope(o.page, o.s);
-    await reads('with the ring on', 'Equip and Go Back In |  | 1 upgrade will be equipped within a minute. Leaving the hunt first cancels it.');
+    await reads('with the ring on', 'Equip and Go Back In |  | 1 upgrade will be equipped within a minute, or on return to town.');
     await o.page.waitForTimeout(500);
     await press();
     await reads('the way out', 'Confirm |  | Returning to the hunt can reduce its Depth.');
@@ -1353,11 +1940,24 @@ async function dryRule({ fails, open, shot }) {
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
-    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-28', wentRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule], ['EI-22', foldRule], ['EI-23', pickRule], ['EI-24', gearRule], ['EI-25', bestFindRule], ['EI-26', pairRule], ['EI-27', decidedRule]]) if (k.runs(id)) await rule(k);
+    for (const [id, rule] of [['EI-1', recruitRule], ['EI-35', recruitLowRule], ['EI-2', cacheRule], ['EI-30', placeRule], ['EI-3', deathRule], ['EI-40', backRule], ['EI-4', returnRule], ['EI-39', sealCountRule], ['EI-31', problemRule], ['EI-32', halfRule], ['EI-34', scaledRule], ['EI-33', lateRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-28', wentRule], ['EI-36', waitRule], ['EI-37', turnRule], ['EI-38', nextRule], ['EI-29', pileRule], ['EI-29', pilePhoneRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule], ['EI-22', foldRule], ['EI-23', pickRule], ['EI-24', gearRule], ['EI-25', bestFindRule], ['EI-26', pairRule], ['EI-27', decidedRule]]) if (k.runs(id)) await rule(k);
   });
 }
 
 const MUTANTS = [
+  ['EI-40 the card says nothing of the return', 'src/shell/windows/death-iron.js', 'return b && b.session === d.row.session ? b : null;', 'return null;'],
+  ['EI-40 Stay in Town keeps quiet', 'src/shell/windows/death-iron.js', "() => stayInTown(ctx.account, cs)", '() => ({ ok: true })'],
+  ['EI-40 the hero\'s own card reads Idle', 'src/shell/widgets/iron-fallen.js', 'back = out ? null : heroBackOf(cs);', 'back = null;'],
+  ['EI-40 alone, the plate names a last hunt', 'src/shell/widgets/iron-fallen.js', 'if (back) text(', 'if (false) text('],
+  ['EI-32 the stage keeps its full width on half a screen', 'src/styles/report.css', 'minmax(0, 1fr) calc(294 * var(--m-ap)); gap: calc(4 * var(--m-ap));', 'minmax(0, 1fr) calc(330 * var(--m-ap));'],
+  ['EI-26 the heroes stand tall on a small laptop', 'src/shell/windows/report-stage.js', 'high < (OPEN_SHORT_PX[under] || SHORT_PX)', 'false'],
+  ['EI-34 Compare runs into the next hero at 125 %', 'src/styles/report.css', '.rr-verdict { display: flex; flex-wrap: wrap;', '.rr-verdict { display: flex;'],
+  ['EI-34 two Traits in a name run into Found By', 'src/styles/report.css', '.rr-name.is-pair.is-wide > b { display: none; }', '.rr-name.is-pair.is-wide > b { display: block; }'],
+  ['EI-34 a long Trait lies under Equip at 125 %', 'src/shell/windows/report-stage.js', "'is-wide', 'is-least'", "'is-wide'"],
+  ['EI-31 the box keeps its full height on a small laptop', 'src/styles/iron.css', '.rp-text { min-height: 84px; height: 84px; }', '.rp-text { min-height: 0; }'],
+  ['EI-33 a report closed while it loaded opens again', 'src/shell/return-report.js', 'shut: () => now() - shutAt < JUST_MS', 'shut: () => false'],
+  ['EI-33 a late report opens over the player\'s window', 'src/shell/return-report.js', 'busy: () => holds ||', 'busy: () => false && holds &&'],
+  ['EI-30 a long ground name keeps its size', 'src/shell/windows/hunt-summary-iron.js', "if (el.scrollWidth > w) cls(el, step, true);", ''],
   ['EI-26 the word Trade-off comes back', 'src/shell/windows/report-stage.js', "v && row.verdict !== 'tradeoff' ? v.words", 'v ? v.words'],
   ['EI-26 no comparison under the pointer', 'src/shell/windows/hunt-summary.js', "renderHuntSummary.events = Object.freeze(['mouseover', 'mouseout']);", 'renderHuntSummary.events = Object.freeze([]);'],
   ['EI-26 the comparison names no Trait\'s words', 'src/shell/pair-view.js', "traitRules(piece || id).map((r) => [r.head, r.text])", "traitRules(piece || id).map((r) => [r.head, ''])"],
@@ -1374,8 +1974,6 @@ const MUTANTS = [
   ['EI-21 a hero that cannot shoot is told in the old steps', 'src/shell/hunt-go.js', "return typeof document !== 'undefined' && uiIron(document) ? {", 'return false ? {'],
   ['EI-21 the line outlives the arrows it asked for', 'src/shell/alerts.js', "if (unsaid(a.id)) { alerts.splice(i, 1);", "if (false) { alerts.splice(i, 1);"],
   ['EI-23 four changes under a hero make the report taller', 'src/shell/windows/report-stage.js', 'if (row && row.levels && all.length >', 'if (false && all.length >'],
-  ['EI-23 a fourth change sits no closer on a short window', 'src/styles/report.css', '{ margin-top: 0; line-height: 1; }', '{ }'],
-  ['EI-23 a long number takes a line more on a short window', 'src/styles/report.css', '~ .rr-row .rr-lead em { display: none; }', '~ .rr-row .rr-lead em { }'],
   ['EI-23 a Rare keeps the sheet whatever is pressed', 'src/shell/windows/report-find.js', "st.side = again ? 'none' : 'loot';", 'st.side = null;'],
   ['EI-23 two squares are ringed', 'src/shell/windows/report-side.js', "on = side === 'loot' && r.it === st.loot", 'on = r.it === st.loot'],
   ['EI-23 a second press keeps the find', 'src/shell/windows/report-find.js', "again = st.side === 'loot' && st.loot === item", 'again = false'],
@@ -1394,7 +1992,7 @@ const MUTANTS = [
   ['EI-15 nothing says who holds a piece another hero wants (H135)', 'src/shell/windows/report-side.js', 'pick && !box && !cur.live && !on ? holderOf(pick) :', 'false ? holderOf(pick) :'],
   ['EI-15 the line that names the holder moves what stands under it (H135)', 'src/shell/windows/report-side.js', "cls(sec2, 'is-held', !cur || cur.live ? false : kept.some((r) => (plans.has(r.it) ? !!whyOn(plans.get(r.it), account) : !!holderOf(r))));", "cls(sec2, 'is-held', false);"],
   ['EI-15 the report offers only Deposit for an upgrade (T103)', 'src/shell/windows/report-side.js', 'const on = pick && !box ? plans.get(pick.it) || null : null', 'const on = null'],
-  ['EI-15 an upgrade in another hero\'s bag can only be put away', 'src/shell/windows/report-wear.js', 'const from = hero && home(hero) &&', 'const from = null &&'],
+  ['EI-15 an upgrade in another hero\'s bag can only be put away', 'src/shell/windows/report-wear.js', 'const from = hero && !holders.includes(hero) ?', 'const from = false ?'],
   ['EI-15 an upgrade given over is lost from the shelf', 'src/shell/windows/report-side.js', '[...r.slots, ...(st.given.get(r.it) || [])]', 'r.slots'],
   ['EI-15 the press names no hero (Tyler 2026-12-26)', 'src/shell/windows/report-side.js', "account.length > 1 ? t('summary.don_on', { name: nameOf(on.hero) || '' }) : t('controls.equip')", "t('controls.equip')"],
   ['EI-15 an upgrade is offered both ways', 'src/shell/windows/report-side.js', "'hidden', !here || !pick || !!on || !!gone", "'hidden', !here || !pick || !!gone"],
@@ -1410,7 +2008,7 @@ const MUTANTS = [
   ['EI-13 the Seals\' row goes while they open', 'src/shell/windows/report-side.js', '!any && !st.shelf && (folded || !found)', '!(stacks.length + finds.length)'],
   ['EI-14 the older hunt read last is the next report (H92)', 'src/shell/windows/hunt-summary-iron.js', "if (!ctx.wm.cameBack('hunt-summary')) sc.pick = null;", ''],
   ['EI-14 the Inventory loses the hunt being read', 'src/shell/window-manager.js', 'if (returning) cameBack.add(id); else cameBack.delete(id);', ''],
-  ['EI-12 the lowered Risk is looked for in the Depth', 'src/shell/windows/report-side.js', 'falls.length ? leadPlays(ctx.account, cs.slot, cur.hunt) : null', 'falls.length ? depthOf(cur, cards) : null'],
+  ['EI-12 the Depth Limit is looked for in the Depth', 'src/shell/windows/report-side.js', 'falls.length ? leadPlays(ctx.account, cs.slot, cur.hunt) : null', 'falls.length ? depthOf(cur, cards) : null'],
   ['EI-11 a report first opened on an empty hunt never picks a Seal (H89)', 'src/shell/windows/report-stage.js', 'if (st.pick === undefined || st.pick === null || gone || ((again || fold) && st.pick === st.led)) {', 'if (st.pick === undefined || gone) {'],
   ['EI-20 a worn piece\'s name is cut at two lines', 'src/styles/report.css', '.rr-worn b { display: block;', '.rr-worn b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;'],
   ['EI-20 one long name drops its own hero\'s verdict', 'src/styles/report.css', 'grid-template: subgrid / minmax(0, 1fr); }', 'grid-template: auto auto 1fr / minmax(0, 1fr); }'],
@@ -1418,10 +2016,40 @@ const MUTANTS = [
   ['EI-20 the changes give up no line for a long name', 'src/shell/windows/report-stage.js', 'room - tall); else', 'room); else'],
   ['EI-9 Close stands beside Continue Hunting', 'src/shell/windows/report-foot.js', "'hidden', !home.hidden || (live && !run))", "'hidden', !home.hidden)"],
   ['EI-10 only the hero on screen\'s caches are in the window', 'src/shell/windows/cache.js', 'const v = viewOf(ctx, sc), cs = v.cs, c = cachesOf(cs)', 'const v = viewOf({ ...ctx, peers: null }, sc), cs = v.cs, c = cachesOf(cs)'],
-  ['EI-10 Open All stops after one', 'src/shell/windows/cache.js', "sc.run = action === 'cb-all';", 'sc.run = false;'],
+  ['EI-37 the hero at the choice is left out of the rest', 'src/shell/cache-queue.js', '(chosen || !q.offer)', '!q.offer'],
+  ['EI-37 the press goes on at once', 'src/shell/windows/cache.js', "else Object.assign(sc, { run: 'best', turned: true, msg: t('early.cb_quick_next') });", "else { Object.assign(sc, { run: 'best', turned: true, msg: '' }); openPile(ctx, sc, again); }"],
+  ['EI-37 a confirmed press says nothing', 'src/shell/windows/cache.js', "msg: t('early.cb_quick_next') }", "msg: '' }"],
+  ['EI-38 the next cache waits for the choice\'s answer', 'src/shell/windows/cache.js', 'if (ahead && ahead.cs === cs) sent =', 'if (false) sent ='],
+  ['EI-38 the reward chosen changes its words as it leaves', 'src/shell/windows/cache.js', 'if (v.turn) return;', ''],
+  ['EI-38 the first screen comes back between two', 'src/shell/windows/cache.js', 'if (ahead) sc.turn = { v, n, item: ahead.item };', ''],
+  ['EI-38 a press that came before the choice ends Open All', 'src/shell/windows/cache.js', 'if (r.early) continue;', ''],
+  ['EI-38 a choice answered last brings its own moment back', 'src/session/ground-caches.js', 'b.version < cs.record.version;', 'false;'],
+  ['EI-38 the answer of a press that came early brings the old rewards back', 'src/session/ground-caches.js', "if (behind && b.error === 'offer_open') return", "if (false) return"],
+  ['EI-36 a wait ends Open All', 'src/shell/windows/cache.js', "if (r.ok || r.error !== 'rate_limited' || n >= AGAIN_MOST) return r;", 'return r;'],
+  ['EI-36 a refused choice ends Open All', 'src/shell/windows/cache.js', '/* refused, the rewards are still up: the next choice carries the run on */', 'if (!a.ok) sc.run = false;'],
+  ['EI-10 Open All stops after one', 'src/shell/windows/cache.js', "sc.run = action === 'cb-all' ? 'each' : false;", 'sc.run = false;'],
+  ['EI-29 the presses scroll out of a low window', 'src/styles/early.css', '.cb-foot { position: sticky;', '.cb-foot { position: static;'],
+  ['EI-24 four long presses run out of the report', 'src/styles/report.css', '{ grid-area: 3 / 1 / auto / -1; gap: 6px;', '{ grid-area: 3 / 1 / auto / -1; flex-wrap: nowrap; gap: 160px;'],
+  ['EI-24 two long presses under Loot Kept run out of their frames', 'src/styles/report.css', '.rp-more > button { flex: 1 0 auto;', '.rp-more > button { flex: 1 1 0; overflow: hidden;'],
+  ['EI-24 days away read in hours', 'src/shell/windows/report-side.js', '{ time: spanWords(ret.ms) }', '{ time: lengthWords(ret.ms) }'],
+  ['EI-29 the day\'s limit is left out of the total', 'src/shell/cache-queue.js', 'Math.min(s.qty, day - sum.count,', 'Math.min(s.qty,'],
+  ['EI-29 the purse is left out of the count', 'src/shell/cache-queue.js', 'purse === null || !fee ? Infinity', 'true ? Infinity'],
+  ['EI-29 the first press pays', 'src/shell/windows/cache.js', "if (!askStands(sc, 'quick')) {", 'if (false) {'],
+  ['EI-29 a choice ends the pile', 'src/shell/windows/cache.js', "if (sc.run === 'best') { await openPile(ctx, sc, again); return; }", "if (sc.run === 'best') { sc.run = false; again(); return; }"],
+  ['EI-29 a reward with no room waits without a word', 'src/shell/windows/cache.js', "sc.full = o.stop === 'room';", 'sc.full = false;'],
+  ['EI-29 the bag\'s own panel pays at the first press', 'src/shell/windows/inventory/cache.js', "if (!askStands(sc, 'quick:' + item)) {", 'if (false) {'],
+  ['EI-29 a choice in the bag\'s panel ends the pile', 'src/shell/windows/inventory/cache.js', 'if (held.run) {', 'if (false) {'],
+  ['EI-29 gold kept on the way opens more than was confirmed', 'src/shell/windows/cache.js', 'sc.most -= o.n;', ''],
+  ['EI-29 the day\'s end goes unsaid', 'src/shell/windows/cache.js', "why = left ? cacheOffWhy({ cs: left.cs }, cachesOf(left.cs), left.item) : ''", "why = ''"],
   ['EI-10 a double-click chooses from the next cache too', 'src/shell/windows/cache.js', 'held && read && !(ev.detail > 1)', 'held && read'],
   ['EI-10 a slow second click keeps a reward nobody read', 'src/shell/windows/cache.js', 'held && read && !(ev.detail > 1)', 'held && !(ev.detail > 1)'],
   ['EI-10 a press on rewards no longer held keeps one of the next', 'src/shell/windows/cache.js', "held = v.step === 'open' && el.getAttribute('data-offer') === offerKey(v)", "held = v.step === 'open'"],
+  ['EI-29 the rewards draw tall on a short laptop', 'src/styles/early.css', '.cb[data-step="open"] .cb-pic { height: calc(36 * var(--m-ap)); }', '.cb[data-step="open"] .cb-pic { height: calc(68 * var(--m-ap)); }'],
+  ['EI-29 the empty foot keeps its height over the last line', 'src/styles/early.css', ':not(:has(> button:not([hidden]))) { min-height: 0; padding: 0; }', ':not(:has(> button:not([hidden]))) { padding: 0; }'],
+  ['EI-32 the picked piece\'s press stands beside its name on half a screen', 'src/styles/report.css', '.rp-loot > .rp-act { grid-template-columns: minmax(0, 1fr); align-content', '.rp-loot > .rp-act { align-content'],
+  ['EI-35 a scythe pushes Name under the buttons', 'src/styles/early.css', '.rc:has([data-wide]) .rc-title { display: none; }', '.rc:has([data-wide]) .rc-title { display: block; }'],
+  ['EI-35 the first screen\'s press scrolls away with the page', 'src/styles/early.css', '.rc > .rc-foot { position: sticky;', '.rc > .rc-foot { position: static;'],
+  ['EI-35 the figures push the names under the press', 'src/styles/early.css', 'clamp(calc(47 * var(--m-ap)), calc(100vh - 547px), calc(62 * var(--m-ap)))', 'calc(62 * var(--m-ap))'],
   ['EI-1 the window stands empty with no hero left to recruit (H59)', 'src/shell/windows/recruit.js', "if (!o) queueMicrotask(() => ctx.wm.close('recruit'));", ''],
   ['EI-1 two names on each other', 'src/shell/shell.js', "for (const w of wins) w.classList.toggle('is-plate-under'", "for (const w of wins) if (!w.classList.contains('is-modal')) w.classList.toggle('is-plate-under'"],
   ['EI-1 the weapons stand in one row and the last are hidden', 'src/styles/early.css', 'display: grid; grid-template-columns: repeat(5, max-content); justify-content: space-between; gap: 4px 2px;', 'display: flex; gap: 2px;'],
@@ -1435,9 +2063,7 @@ const MUTANTS = [
   ['EI-7 a slain hero\'s name of twenty letters keeps the wide type (A8)', 'src/shell/widgets/iron-fallen.js', 'sizeName(name, x.name);', ''],
   ['EI-7 a slain hero keeps its place in the party', 'src/shell/widgets/iron-fallen.js', 'return !own || !slots.has(own.slot);', 'return true;'],
   ['EI-7 the fight shows through the card', 'src/styles/early.css', '::before { opacity: .96;', '::before { opacity: .74;'],
-  ['EI-7 a Risk with no start is lowered twice', 'src/shell/windows/death-iron.js', 'plays.risk && plays.from === plays.risk', 'plays.risk && (!plays.from || plays.from === plays.risk)'],
-  ['EI-7 the card says Bold until the hunt saves', 'src/shell/windows/death-iron.js', "h.huntFromMs <= d.row.atMs) plays", "false) plays"],
-  ['EI-7 a new hunt\'s Risk is taken for the old one\'s', 'src/shell/windows/death-iron.js', "h.huntFromMs <= d.row.atMs) plays", "true) plays"],
+  ['EI-40 the card leaves out the Depth Limit a death lowered', 'src/shell/windows/death-iron.js', "(back.from > back.limit ? back.from + ' \\u2192 ' : '')", "''"],
   ['EI-7 Chat lies over the card', 'src/shell/shell.js', "keep.has('death') && uiIron(doc) ? 9 : p.z", "false ? 9 : p.z"],
   ['EI-7 a long press never takes a second line', 'src/styles/early.css', 'white-space: normal; text-wrap: balance; }', '}'],
   ['EI-7 Details lengthen the card again', 'src/styles/early.css', '.dc-swap > * { grid-area: 1 / 1; min-width: 0; }', '.dc-swap > * { min-width: 0; }'],
@@ -1448,10 +2074,13 @@ const MUTANTS = [
   ['EI-7 Return to Town asks nothing', 'src/shell/windows/hunts.js', "uiIron(ctx.doc) && asksFirst(sc, { key: HOME_ASK", "false && asksFirst(sc, { key: HOME_ASK"],
   ['EI-7 the card stays up in town', 'src/shell/death-popup.js', '(!mine || mine.ended) && ctx.wm', 'false && ctx.wm'],
   ['EI-7 no way back once the card is closed', 'src/shell/widgets/iron-fallen.js', "IK.btn('', { act: 'fallen-back', cls: 'is-primary' })", "IK.btn('', { act: 'fallen-back', attrs: { hidden: true } })"],
+  ['EI-39 every Seal is counted on each square', 'src/shell/rare-square.js', 'n = held.get(r) || 0,', 'n = held.has(r) ? list.length : 0,'],
+  ['EI-39 a square opens the report on the best Seal, not its own', 'src/shell/rare-square.js', "rareSquareWish(ctx.account, rarity || '');", 'rareSquareWish(ctx.account);'],
   ['EI-4 the report tells a hunt it does not hold', 'src/shell/return-report.js', 'top && top.id === a.session ?', 'top ?'],
   ['EI-4 the gray plates come back to the return card', 'src/styles/iron.css', '.haway :is(.ir-roster, .haway-rows) { border: 0; border-image: none; padding: 0; }', '.haway :is(.ir-roster, .haway-rows) { padding: 0; }'],
   ['EI-4 the report tells a job', 'src/shell/return-report.js', 'a.work || ', ''],
   ['EI-4 the old card tells a hunt that ended before the break (H177)', 'src/shell/return-report.js', '!a.facts || a.facts.tookOver', '!a.facts || a.facts.idle === true || a.facts.tookOver'],
+  ['EI-24 four presses take two lines', 'src/styles/report.css', '{ grid-area: 3 / 1 / auto / -1; gap: 6px; margin: 2px; }', '{ }'],
   ['EI-8 the foot\'s facts sit on its rail', 'src/styles/report.css', '.hsum-foot:has(> :is(.hh-intent-msg:empty, .rp-purse[hidden])) > .hsum-actions { grid-row: 1; }', '.hsum-foot:has(> .hh-intent-msg:empty) > .hsum-actions { }'],
   ['EI-5 the new death card is drawn for everyone', 'src/shell/windows/death.js', 'if (ctx && uiIron(ctx.doc)) return deathCardHtml();', 'if (ctx) return deathCardHtml();'],
   ['EI-6 the Town Tasks stand on the report again', 'src/shell/windows/hunt-summary-iron.js', 'list: [], primary:', 'list: town.steps, primary:'],
@@ -1472,7 +2101,8 @@ const MUTANTS = [
   ['EI-8 Hunt Again is on with no Stamina', 'src/shell/windows/hunt-summary-iron.js', "? t('summary.rp_tired') : '';", "? '' : '';"],
   ['EI-8 a nearly full bag goes unsaid', 'src/shell/windows/report-foot.js', "prop(q('.rp-bag'), 'hidden', !most || !says);", "prop(q('.rp-bag'), 'hidden', true);"],
   ['EI-9 why Equip is off lies over a hero\'s name', 'src/styles/report.css', '.is-inked ~ .rr-msg { left: auto; right: 0;', '.is-inked ~ .rr-msg { left: 0; right: auto; margin-top: 14px;'],
-  ['EI-9 the press lies on the tabs', 'src/styles/report.css', '.rr-presses { position: absolute; left: 0; right: 0; top: calc(78 *', '.rr-presses { position: absolute; left: 0; right: 0; top: calc(81 *'],
+  ['EI-9 the press lies on the tabs', 'src/styles/report.css', '.is-inked > .rr-presses { top: calc(76.5 *', '.is-inked > .rr-presses { top: calc(84 *'],
+  ['EI-9 the presses cover who found it', 'src/styles/report.css', 'top: calc(9 * var(--m-ap)); line-height: 1.2;', 'top: calc(24 * var(--m-ap));'],
   ['EI-9 a Downgrade is the lit press', 'src/shell/windows/report-stage.js', "cls(wear, 'is-primary', can && (", "cls(wear, 'is-primary', can || ("],
   /* (a find on its way left the sheet on 2026-12-25, so the sheet has no word for it to lose: what can go wrong is that it stays) */
   ['EI-9 the hat on its way is still offered', 'src/shell/windows/report-stage.js', '&& !p.escrow && !going.has(p.id)', '&& !p.escrow'],
@@ -1488,6 +2118,8 @@ const MUTANTS = [
 async function main() {
   const g = { guard: 'tests/early-iron.mjs', green: 'recruits by weapon with one ask; a Cache priced, opened and chosen from in a press each; the death card on the server\'s row; Welcome Back only for the report\'s own hunt; the first Hunt Report leads to the next ground and the recruits, with no Town Tasks; the switch off leaves the live windows',
     pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+  const only = process.argv.indexOf('--only');   // while a rule is written: --only EI-35
+  if (only > 0) g.checks = (o, s, opts) => checks(o, s, Object.assign({}, opts, { rules: process.argv[only + 1].split(',') }));
   if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);
 }

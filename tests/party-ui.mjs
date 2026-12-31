@@ -915,6 +915,17 @@ async function pureRules(M, base) {
     const invites = () => srv.calls.filter((c) => c[0] === 'hr_hunt_party_invite_own').map((c) => c[1].p_other_slot).join();
     const all = await M.PI.bringOwnHeroes(acc, c0, [1, 2, 3]);
     if (!all.ok || all.joined.join() !== '1,2,3' || invites() !== '1,2,3') return 'Bring all sent ' + invites() + ' and answered ' + JSON.stringify(all);
+    /* and one read a hero, after the last seat: one after each seat was most of what a new player's first Start cost the database (launch crowd test) */
+    const read = srv.calls.map((c) => (c[0] === 'hr_load' ? c[1].p_slot : 'seat')).join();
+    if (read !== 'seat,seat,seat,0,1') return 'Bring all read the heroes between its seats: ' + read;
+    /* a seat refused after another was taken: the answer is the refusal, and who did join is read */
+    srv.calls.length = 0;
+    { const was = srv.rpc;
+      srv.rpc = async (n, args) => (args && args.p_other_slot === 2 ? (srv.calls.push([n, args]), { ok: true, body: { ok: false, error: 'party_full' } }) : was(n, args));
+      const half = await M.PI.bringOwnHeroes(acc, c0, [1, 2, 3]);
+      srv.rpc = was;
+      if (half.ok || half.error !== 'party_full' || half.joined.join() !== '1' || invites() !== '1,2' || !srv.calls.some((c) => c[0] === 'hr_load' && c[1].p_slot === 1)) return 'a Bring all refused on its second seat answered ' + JSON.stringify([half, srv.calls]);
+    }
     srv.calls.length = 0;
     srv.reply = { ok: false, error: 'party_full' };
     const stop = await M.PI.bringOwnHeroes(acc, c0, [1, 2, 3]);
@@ -1199,6 +1210,9 @@ async function pureRules(M, base) {
     const hankRoom = M.PS.friendRoomOf({ userId: UID }, heroOf(1, company(false)));
     if (hankRoom.steppable !== 2 || hankRoom.names.join() !== 'Ivo,Pell') return 'a seat that does not lead offers the leader to step out: ' + JSON.stringify(hankRoom);
     if (room.names.join() !== 'Ivo,Pell') return 'the friend\'s share steps out ' + JSON.stringify(room) + ' (want the two newest seats, never the leader or the inviter)';
+    /* the party's only tank steps out last and its only healer next to last (audit 83; the server's 3263-friend-joins.sql) */
+    const tankLast = { ...company(false), members: [seat(0, 'Eddie', 'bow'), seat(1, 'Hank', 'hammer'), seat(2, 'Pell', 'staff'), seat(3, 'Ivo', 'shield')] };
+    if (M.PS.friendRoomOf({ userId: UID }, heroOf(0, tankLast)).names.join() !== 'Hank,Pell') return 'a friend\'s share steps out the only tank: ' + JSON.stringify(M.PS.friendRoomOf({ userId: UID }, heroOf(0, tankLast)));
     /* the friend's Join: one rpc, the invite and the account's others in the join order (the healer first, the invited hero's own job last) */
     const calls = [];
     const role = (weapon) => ({ weapon });
@@ -1237,6 +1251,14 @@ async function pureRules(M, base) {
     return true;
   });
 
+  /* AL-FELL-HOME (week audit 2026-12-27, 96): "14m of stamina left, then Kett comes home too", with Kett's death card open: a hero that is not hunting is home already */
+  await t('AL-FELL-HOME', async () => {
+    const E = await import(M.U('src/shell/party-end-lines.js')), st = (seat, name, hunting, low = null) => ({ seat, name, hunting, staminaLowMs: low });
+    const says = (kett) => E.staminaLines({ id: 'p', me: 0, leaveTogether: true, seats: [st(0, 'Bento', true), st(1, 'Ivo', true, 840000), st(2, 'Kett', kett)] }, 's', 'Bento', () => true).map((x) => x.text).join();
+    const got = [says(true), says(false)];
+    return got[0] === 'Ivo: 14m of stamina left, then Bento and Kett come home too' && got[1] === 'Ivo: 14m of stamina left, then Bento comes home too' || 'the notice reads ' + JSON.stringify(got);
+  });
+
   /* UI-FULL (first-hour audit 2026-12-18: the Party window's Invite by name said "Invite sent" from a full four and no more): a full party says
      before the invite that its own newest heroes make room, or that it can't now; the sent line names who steps out, as the menu's does. */
   await t('UI-FULL', async () => {
@@ -1246,10 +1268,21 @@ async function pureRules(M, base) {
       : k === 'party_people' ? Array.from({ length: n }, (_, i) => ({ seat: i, user: i ? uid : UID, slot: i, name: 'H' + i })) : undefined) });
     const acct = { userId: UID }, FRIEND = '99999999-0000-4000-8000-000000000041';
     const got = [W.fullWords(acct, hero(3, false)), W.fullWords(acct, hero(4, false)), W.fullWords(acct, hero(4, true)), W.fullWords(acct, hero(4, false, FRIEND)),
-      W.invitedWords(acct, hero(4, false), 'Mira', false), W.invitedWords(acct, hero(2, false), 'Mira', false)];
-    const want = ['', 'Party full. When a friend joins, your newest heroes leave the party to make room.', 'The party is hunting. Invite after it returns to town.', 'Party full',
-      'Invite sent to Mira. H3 and H2 will leave the party when Mira joins.', 'Invite sent to Mira.'];
+      W.invitedWords(acct, hero(4, false), 'Mira', false), W.invitedWords(acct, hero(2, false), 'Mira', false),
+      W.invitedWords(acct, hero(3, false), 'Mira', false)];
+    const want = ['', 'Party full. One or two of your heroes leave when a friend joins.', 'The party is hunting. Invite after it returns to town.', 'Party full',
+      'Invite sent to Mira. H3 will leave the party when Mira joins. H2 may also leave.', 'Invite sent to Mira.', 'Invite sent to Mira. H2 may leave the party when Mira joins.'];
     return JSON.stringify(got) === JSON.stringify(want) || 'the Party window reads ' + JSON.stringify(got);
+  });
+
+  /* UI-INVITE-OVER (the friends play, 2026-12-27: "H3 will leave when Wren joins" stood after Wren had joined): the line about an invitation goes once it
+     is answered or taken back, and stays while it stands, while one goes out, and when another is sent beside it. */
+  await t('UI-INVITE-OVER', async () => {
+    const { inviteOver } = await import(M.U('src/session/party-sections.js'));
+    const sc = {}, look = (invited, pending = false) => { sc.pending = pending; return inviteOver(sc, { invited }); };
+    const got = [look([]), look(['Wren'], true), look(['Wren']), look(['Wren', 'Bram']), look(['Bram']), look(['Bram']), look([])];
+    const want = [false, false, false, false, true, false, true];
+    return JSON.stringify(got) === JSON.stringify(want) || 'an invitation reads as over ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
   });
 
   /* AL-JOIN-SAID (first-hour audit 2026-12-18: a Join the server refused made the toast vanish with no word, its invite gone with the refusal's own
@@ -1354,7 +1387,7 @@ async function pureRules(M, base) {
     const mine = [mk(0, true, mixed), mk(1, true, mixed)];
     const macct = { userId: UID, characters: () => mine };
     const sc = {};
-    if (shown(macct, mine[0], sc) !== 'Leave Hunt (Both)') return 'two own heroes beside a friend read ' + shown(macct, mine[0], sc);
+    if (shown(macct, mine[0], sc) !== 'Leave Hunt (Your Heroes)') return 'two own heroes beside a friend read ' + shown(macct, mine[0], sc);
     /* the first press arms and sends nothing; the second sends each own Leave once */
     let paints = 0;
     const repaint = () => { paints++; };
@@ -1365,7 +1398,7 @@ async function pureRules(M, base) {
     if (log.join() !== 'leave:0,leave:1') return 'the second press sent ' + JSON.stringify(log);
     if (M.PL.leaveOwnAct({ account: macct }, mine[0], sc, repaint, 'rule-all-home') !== false) return 'the press answers for another control';
     /* THE HUNT BAR'S LEAVE (beta audit 2026-12-18: it took one of four home, the rest hunted on unsaid): all of an own party, by its word, on the
-       second press; beside a friend's seat the hero on screen alone, as ever */
+       second press; beside a friend's seats every own hero, never the friend's (the second sense audit 2026-12-27: they hunted on without their tank) */
     const bar = async (account, cs) => {
       log.length = 0;
       const dom = fakeDom(), btn = dom.el.querySelector('.is-leave'), ctx = { character: cs, account, now: () => 0, wm: { openIds: () => [], isOpen: () => false, rows: () => [] } };
@@ -1382,7 +1415,7 @@ async function pureRules(M, base) {
     /* ...and on the line "The rest hunt on" it takes its one hero, as the coach's "Send one to cook" teaches */
     const rest = [0, 1, 2, 3].map((n) => mk(n, true, own, false));
     bars.push(await bar({ userId: UID, characters: () => rest }, rest[0]));
-    if (bars[0] !== 'Leave Hunt (All 4)|0|leave:2,leave:0,leave:1,leave:3' || bars[1] !== '-|0|leave:0' || bars[2] !== '-|0|leave:0') return 'the hunt bar\'s Leave in an own four, then beside a friend: ' + JSON.stringify(bars);
+    if (bars[0] !== 'Leave Hunt (All 4)|0|leave:2,leave:0,leave:1,leave:3' || bars[1] !== 'Leave Hunt (Your Heroes)|0|leave:0,leave:1' || bars[2] !== '-|0|leave:0') return 'the hunt bar\'s Leave in an own four, then beside a friend: ' + JSON.stringify(bars);
     return true;
   });
 
@@ -1512,6 +1545,7 @@ async function pureRules(M, base) {
     const w1 = M.PEL.warnedOf(pa, fay, note, who), w2 = M.PEL.warnedOf(pa, ivo, note, who);
     if (!w1 || w1.names !== 'Fay and Ivo' || w1.go !== 3 || w2.go !== 3 || !w2 || w1.seat !== w2.seat || w1.party !== PAIR) return 'the stepped-out pair reads ' + JSON.stringify([w1, w2]);
     if (M.PW.noticeWords(note, { name: w1.names }) !== 'Bryn joined, so Fay and Ivo stepped out to make room') return 'the line reads ' + JSON.stringify(M.PW.noticeWords(note, { name: w1.names }));
+    if (!/button: t\('party\.room_hunt', \{ names: w\.names \}\), go: w\.go/.test(readFileSync(new URL('../src/shell/alerts.js', import.meta.url), 'utf8'))) return 'the press names nobody: it opens the hunts of the pair, not of the friend';
     return true;
   });
 
@@ -2102,7 +2136,7 @@ async function pureRules(M, base) {
     const centre2 = M.AL.createAlertCenter(acc2);
     for (const s of [2, 0, 1]) await (await acc2.open(s)).session.load();
     const warns = centre2.list().filter((a) => a.kind === 'partywarn').map((a) => a.text);
-    return (warns.length === 1 && warns[0] === 'Bramwell picked Mosslight Glade on Steady, above ' + all + '’s Level') || 'one pick over three own heroes reads ' + JSON.stringify(warns);
+    return (warns.length === 1 && warns[0] === 'Bramwell picked Mosslight Glade, above ' + all + '’s Level') || 'one pick over three own heroes reads ' + JSON.stringify(warns);
   });
 
   /* AL-QA9 (QA pass 9: "Mirelle: Left the hunt · The rest hunt on" closed, 12 s, reload: back on every hero): the server's seat end carries a
@@ -2169,15 +2203,15 @@ async function pureRules(M, base) {
       return said && [line()];
     };
     const bare = await read();
-    if (!bare || bare.text !== 'Bramwell picked Bold, so Annika can die here and has no Blessing.' || bare.action !== 'bless' || bare.button !== 'Blessings') return 'an unblessed member reads ' + JSON.stringify(bare);
+    if (!bare || bare.text !== 'Bramwell set a Depth Limit past 25, so Annika can die here and has no Blessing.' || bare.action !== 'bless' || bare.button !== 'Blessings') return 'an unblessed member reads ' + JSON.stringify(bare);
     const blessed = await read({ held: true });
-    if (!blessed || blessed.text !== 'Bramwell picked Bold, so Annika can die here.' || blessed.action !== 'party') return 'a blessed member reads ' + JSON.stringify(blessed);
+    if (!blessed || blessed.text !== 'Bramwell set a Depth Limit past 25, so Annika can die here.' || blessed.action !== 'party') return 'a blessed member reads ' + JSON.stringify(blessed);
     /* the new interface: true of one hero or four, and only a hero with no Blessing is named (review 2026-12-23) */
     const doc = globalThis.document;
     globalThis.document = /** @type {any} */ ({ documentElement: { getAttribute: (k) => (k === 'data-ui' ? 'iron' : null) } });
     try {
       const got = [await read(), await read({ held: true })].map((a) => a && a.text + ' ' + a.action);
-      if (got.join('|') !== 'Bramwell picked Bold. Heroes can die in this hunt. No Blessing: Annika. bless|Bramwell picked Bold. Heroes can die in this hunt. party') return 'under the new UI a member reads ' + JSON.stringify(got);
+      if (got.join('|') !== 'Bramwell set a Depth Limit past 25. Heroes can die in this hunt. No Blessing: Annika. bless|Bramwell set a Depth Limit past 25. Heroes can die in this hunt. party') return 'under the new UI a member reads ' + JSON.stringify(got);
     } finally { if (doc === undefined) delete globalThis.document; else globalThis.document = doc; }
     for (const [why, o] of [['on Steady', { from: 'steady' }], ['once a death took the party to Steady (H145)', { risk: 'steady' }], ['as the leader', { seat: 0 }],
       ['under an own leader', { people: [{ seat: 0, user: '33333333-0000-4000-8000-000000000001', slot: 1, name: 'Bramwell' }, { seat: 1, user: '33333333-0000-4000-8000-000000000001', slot: 0, name: 'Annika' }] }]]) {
@@ -2496,11 +2530,11 @@ async function pureRules(M, base) {
     if (lines().length !== 1) return 'an unknown kind raised a line: ' + JSON.stringify(lines().map((a) => a.text));
     await cs.load();
     if (lines().length !== 1) return 'a re-read repeated a notice: ' + lines().length;
-    /* THE RISK in it (12-targets 12; 1112-party-notice-risk.sql): the notice of each ask is its own line, its Risk the server's; a stance this client does not know reads as none.
+    /* THE RISK in it (12-targets 12; 1112-party-notice-risk.sql): the notice of each ask is its own line, its stance the server's: bold goes past Depth 25 and says so (3600-one-depth-rule.sql), any other reads as none.
        One notice in the record at a time (the section is replaced by each read), so the last line is that read's. */
-    const PLAIN = 'Bramwell picked Mosslight Glade, above Tyler’s Level', ON = (w) => 'Bramwell picked Mosslight Glade on ' + w + ', above Tyler’s Level';
+    const PLAIN = 'Bramwell picked Mosslight Glade, above Tyler’s Level', DEEP = 'Bramwell picked Mosslight Glade, past Depth 25 and above Tyler’s Level. Tyler can die there.';
     const picks = () => centre.list().filter((a) => a.kind === 'partywarn' && !a.session).map((a) => a.text);
-    for (const [n, risk, want] of [[1, 'bold', ON('Bold') + '. Tyler can die there.'], [2, 'steady', ON('Steady')], [3, 'careful', ON('Careful')], [4, null, PLAIN], [5, 'no_such_stance', PLAIN]]) {
+    for (const [n, risk, want] of [[1, 'bold', DEEP], [2, 'steady', PLAIN], [3, 'careful', PLAIN], [4, null, PLAIN], [5, 'no_such_stance', PLAIN]]) {
       srv.env[0].party_notices = [{ id: id(n), kind: 'ground_warn', who: 'Bramwell', hunt: 'mosslight_glade', risk }];
       await cs.load();
       const read = M.PS.noticesOf(cs), got = centre.list().find((a) => a.id === 'party:' + id(n));
@@ -2511,7 +2545,7 @@ async function pureRules(M, base) {
     { const low = srv.env[0].level; srv.env[0].level = { level: 20, xp: 200000, into: 0, need: 1000 };
       srv.env[0].party_notices = [{ id: id('a'), kind: 'ground_warn', who: 'Bramwell', hunt: 'mosslight_glade', risk: 'bold' }];
       await cs.load();
-      if (picks().join('|') !== 'Bramwell picked Mosslight Glade on Bold. Tyler can die there.') return 'a hero in range, on Bold, reads ' + JSON.stringify(picks());
+      if (picks().join('|') !== 'Bramwell picked Mosslight Glade, past Depth 25. Tyler can die there.') return 'a hero in range, on Bold, reads ' + JSON.stringify(picks());
       srv.env[0].level = low; }
     /* THE NEWEST FAR PICK ALONE STANDS (played 2026-12-02: "on Bold" beside "on Steady" for two minutes): the section, newest first. The newest takes every older line down at
        once, two that come in one read raise one line, another kind of notice takes none down, and a read with no pick in it takes it down: the pick was dropped, or is one
@@ -2519,10 +2553,10 @@ async function pureRules(M, base) {
     const far = (n, hunt, risk) => ({ id: id(n), kind: 'ground_warn', who: 'Bramwell', hunt, risk });
     srv.env[0].party_notices = [far(8, 'mosslight_glade', 'bold'), far(9, 'mosslight_glade', 'steady'), far(1, 'mosslight_glade', 'bold')];
     await cs.load();
-    if (picks().join('|') !== ON('Bold') + '. Tyler can die there.') return 'two picks in one read stand as ' + JSON.stringify(picks());
+    if (picks().join('|') !== DEEP) return 'two picks in one read stand as ' + JSON.stringify(picks());
     srv.env[0].party_notices = [{ id: id(0), kind: 'left', who: 'Solace' }, ...srv.env[0].party_notices];
     await cs.load();
-    if (picks().join('|') !== ON('Bold') + '. Tyler can die there.' || !lines().some((a) => a.text === 'Solace left the party')) return 'a leave after the pick reads ' + JSON.stringify(lines().map((a) => a.text));
+    if (picks().join('|') !== DEEP || !lines().some((a) => a.text === 'Solace left the party')) return 'a leave after the pick reads ' + JSON.stringify(lines().map((a) => a.text));
     srv.env[0].party_notices = [{ id: id(0), kind: 'left', who: 'Solace' }];
     await cs.load();
     if (picks().length || !lines().some((a) => a.text === 'Solace left the party')) return 'a far pick the server lists no longer reads ' + JSON.stringify(lines().map((a) => a.text));
@@ -2531,7 +2565,7 @@ async function pureRules(M, base) {
     if (picks().length) return 'a dropped pick came back: ' + JSON.stringify(picks());
     srv.env[0].party_notices = [{ id: '22222222-0000-4000-8000-000000000010', kind: 'ground_warn', who: 'Bramwell', hunt: 'mosslight_glade', risk: 'steady' }];
     await cs.load();
-    if (picks().join('|') !== ON('Steady')) return 'the pick told again reads ' + JSON.stringify(picks());
+    if (picks().join('|') !== PLAIN) return 'the pick told again reads ' + JSON.stringify(picks());
     /* The leader went: the warned ground is over once a hunt runs (the scan retires it). */
     srv.env[0].hunt = Object.assign(open, { session_id: '5d1c0f2e-0000-4000-8000-0000000000bb' });
     await cs.load();
@@ -3467,12 +3501,12 @@ const PURE_MUTANTS = [
   ['each stepped-out hero reads its own line (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', "seat: p ? 'room:' + n.who : undefined", "seat: p ? 'room:' + cs.slot : undefined"],
   ['the stepped-out line names one hero (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', "  return { names: andWords(heroes.map(who)), party: p ? p.id : undefined", "  return { names: who(cs), party: p ? p.id : undefined"],
   ['a full party says nothing before the invite (UI-FULL)', 'src/shell/windows/party.js', "  if (!room.full) return '';\n", "  return '';\n"],
-  ['the sent invite names no one who steps out (UI-FULL)', 'src/shell/windows/party.js', 'const room = bare ? [] : friendRoomOf(account, cs).names;', 'const room = [];'],
+  ['the sent invite names no one who steps out (UI-FULL)', 'src/shell/windows/party.js', 'return bare ? t(', 'return true ? t('],
   ['a refused Join whose invite is gone says nothing (AL-JOIN-SAID)', 'src/shell/widgets/alerts.js', 'up === false ? why && withNote(a.text, why) : ', ''],
   ['a full company reads Party Full on a friend\'s Invite (UI-FRIEND)', 'src/shell/menu-providers.js', "return !room.steppable ? t('shell.party_full') : room.hunting ?", "return true ? t('shell.party_full') : room.hunting ?"],
   ['a full company out hunting offers the Invite (UI-FRIEND)', 'src/shell/menu-providers.js', ": room.hunting ? t('party.invite_hunting') : null;", ': null;'],
   ['the leader steps out for a friend (UI-FRIEND)', 'src/session/party-sections.js', "s.seat !== p.me && s.seat !== p.leader) own.push(s);", "s.seat !== p.me) own.push(s);"],
-  ['the oldest seats step out first (UI-FRIEND)', 'src/session/party-sections.js', "own.sort((a, b) => b.seat - a.seat);", "own.sort((a, b) => a.seat - b.seat);"],
+  ['the oldest seats step out first (UI-FRIEND)', 'src/session/party-sections.js', "own.sort((a, b) => rank.get(a) - rank.get(b) || b.seat - a.seat);", "own.sort((a, b) => a.seat - b.seat);"],
   ['the Join brings no one (UI-FRIEND)', 'src/session/party-intents.js', 'bring: bringOrder(cs, others).slice(0, 3).map((o) => o.slot) };', 'bring: [] };'],
   ['the Join brings by slot, not by job (UI-FRIEND)', 'src/session/party-sections.js', "return (r && r === mine ? 10 : 0) + (i < 0 ? 5 : i); };", "return 0; };"],
   ['the Join re-reads only the invited hero (UI-FRIEND)', 'src/session/party-intents.js', 'p_bring: bring, p_idem: newIdem() });\n    return joinedOf(ans, await settled(cs, ans, [cs].concat(others)));', 'p_bring: bring, p_idem: newIdem() });\n    return joinedOf(ans, await settled(cs, ans, [cs]));'],
@@ -3539,7 +3573,7 @@ const PURE_MUTANTS = [
   ['an alert fires on every read', 'src/shell/alerts.js', '    if (WAITS.has(c.kind) ? mine.has(c.id) : wasSeen(cs, c.id)) return false;\n', ''],
   ['the shown ids are not kept for the next visit', 'src/shell/alerts.js', "    cs.setResidue('alerts', { off: Array.isArray(r.off) ? r.off : [], seen: (Array.isArray(stored) ? stored : []).concat(ids).slice(-ALERTS_SEEN_MAX) });\n", ''],
   ['a switched-off kind still alerts', 'src/shell/alerts.js', '    if (!alertShown(cs, c.kind, account.characters())) return false;\n', ''],
-  ['the rare alert has no Share', 'src/data/alerts.js', ", button: 'Open Inventory', share: 'Share' })", ", button: 'Open Inventory' })"],
+  ['the rare alert has no Share', 'src/data/alerts.js', ", button: 'Open Inventory', share: 'Share',", ", button: 'Open Inventory',"],
   ['the rare alert forgets where it was found', 'src/shell/hunt-event-alerts.js', 'place: huntName(h.huntId),', 'place: null,'],
   ['the card names no hero', 'src/shell/share-card.js', "f.hero && { text: t('shell.found_by', { hero: f.hero }),", "false && { text: t('shell.found_by', { hero: f.hero }),"],
   ['the icon is smoothed to a fractional scale', 'src/shell/share-card.js', 'size: icon * iconScale });', 'size: icon * iconScale + 3 });'],
@@ -3590,9 +3624,14 @@ const PURE_MUTANTS = [
   ['the own-heroes Leave sends only the pressing hero home', 'src/shell/widgets/party-leave.js', '() => bringPartyHome(ctx.account, cs)', '() => cs.leaveHunt()'],
   /* iron play-test P2-17: the board never prints the hunt bar's Leave Hunt (All 4) a second time */
   ['the party board prints the hunt bar\'s Leave again', 'src/shell/widgets/party-panel.js', 'covered ? { show: false, n: own.n } : own', 'own'],
-  ['the hunt bar leaves an own party with one hero', 'src/shell/widgets/hunt-topbar.js', 'leaveOwnWord(ownPartyOut(ctx.account, ctx.character).length)', 'leaveOwnWord(1)'],
+  ['the hunt bar leaves an own party with one hero', 'src/shell/widgets/hunt-topbar.js', 'leaveOwnWordOf(ctx.account, ctx.character)', 'null'],
+  ['beside a friend the press says Both', 'src/shell/widgets/party-leave.js', 't(out.others.length ?', 't(false ?'],
+  ['beside a friend the board says Both', 'src/shell/widgets/party-leave.js', 'friends: !!out && out.others.length > 0', 'friends: false'],
   ['the hunt bar takes all home on The rest hunt on', 'src/session/party-home.js', ' || p.leaveTogether === false', ''],
-  ['the hunt bar takes own heroes out of a friend\'s party', 'src/session/party-home.js', '  return p.seats.every((s) => mine.has(s.seat)) ?', '  return true ?'],
+  ['a fallen hero comes home a second time', 'src/shell/party-end-lines.js', 'o.hunting && (o.seat', '(o.seat'],
+  ['a hero that may stay is said to leave', 'src/shell/menu-providers.js', 'room.names.slice(0, room.sure)', 'room.names.slice(0)'],
+  ['an answered invitation still stands on the line', 'src/session/party-sections.js', 'was.some((n) => !asked.includes(n))', 'false'],
+  ['beside a friend the hunt bar leaves with one hero', 'src/session/party-home.js', '  return [cs, ...was.own.filter((o) => o !== cs)];', '  return was.others.length ? [] : [cs, ...was.own.filter((o) => o !== cs)];'],
   ['the party board never draws the own-heroes Leave', 'src/shell/widgets/party-panel.js', '  patchLeaveOwn(el, covered ? { show: false, n: own.n } : own, sc);\n', ''],
   /* PR-8b THE SECOND LINE (1913-party-fall-together.sql) */
   ['a press on the second line sets the first', 'src/shell/widgets/party-leave.js', "tip: 'party.down_tip', set: setFallTogether", "tip: 'party.down_tip', set: setLeaveTogether"],
@@ -3636,7 +3675,7 @@ const PURE_MUTANTS = [
   ['the oldest far pick takes the newest down (PR-TRUTH, 12-targets 12)', 'src/shell/party-end-lines.js', 'far(a) ? now.find(far) : null;', 'far(a) ? now.filter(far).pop() : null;'],
   ['the member\'s alert forgets the Risk (PR-TRUTH, 12-targets 12)', 'src/session/party-sections.js', 'risk: STANCE_IDS.includes(n.risk) ? n.risk : null });', 'risk: null });'],
   ['a stance the client does not know is handed on (PR-TRUTH)', 'src/session/party-sections.js', 'risk: STANCE_IDS.includes(n.risk) ? n.risk : null });', 'risk: n.risk });'],
-  ['the Bold words on Steady (PR-TRUTH, 12-targets 12)', 'src/data/party-words.js', "(RISKS[risk].breakOff === false ? '. ' + say('{name} can die there.') : '')", "'. ' + say('{name} can die there.')"],
+  ['the Bold words on Steady (PR-TRUTH, 12-targets 12)', 'src/data/party-words.js', "(RISKS[risk].breakOff === false ? '. ' + say(ctx.many ? '{names} can die there.' : '{name} can die there.') : '')", "'. ' + say('{name} can die there.')"],
   /* lane/bag-full-party: the full bag's own words; an own hero's full bag or death is no "soon" for the one on screen under All come home */
   ['a full bag that brought the party home reads as a leave (PR-TRUTH)', 'src/data/party-words.js', "  bag_full: 'Your party returned to town. {member}’s bag and Storage are full.',\n", ''],
   ['a full bag or a death is said to come home with the hero on screen (PR-TRUTH)', 'src/shell/party-end-lines.js', "ENDS_ALONE.includes(h.endReason) ? p.fallTogether === true && !runRulesOf(h.huntId) : p.leaveTogether === true", 'p.leaveTogether === true'],
@@ -3701,11 +3740,11 @@ const PAGE_MUTANTS = [
   ['the answer never says who stayed in town (UI-AWAY)', 'src/shell/go-ask.js', "left.length ? [t('hunts.party_left'", "false ? [t('hunts.party_left'"],
   ['the second press still sends one hero alone (UI-BRING)', 'src/shell/windows/hunts.js', 'if (ask && ask.bring && !alone) {', 'if (false) {'],
   ['Enter alone is never offered (UI-BRING)', 'src/shell/windows/hunts.js', "'hidden', !(armed && ask.bring));", "'hidden', true);"],
-  ['a press brings the heroes and never starts (UI-BRING)', 'src/shell/windows/hunts.js', "go && !go.disabled) renderHunts.act(ctx, body, 'enter', ev, go, repaint);", 'false) return;'],
+  ['a press brings the heroes and never starts (UI-BRING)', 'src/shell/windows/hunts.js', "go && !go.disabled && go.getAttribute('data-hunt') === hunt) renderHunts.act(ctx, body, 'enter', ev, go, repaint);", 'false) return;'],
   ['the Start\'s answer drops who the server left in town (UI-AWAY)', 'src/session/party-intents.js', '    return left.length ? Object.assign(out, { left }) : out;', '    return out;'],
   ['a confirm whose words left the screen still counts as given (UI-ASK)', 'src/shell/armed-ask.js', 'a.key === key && !!a.words && sc.msg === a.words && ', 'a.key === key && '],
   ['the button of a leader alone under the floor never reads Enter Anyway (UI-ASK)', 'src/shell/windows/hunts.js', 'const armed = !!ask && askStands(sc, ask.key);', 'const armed = !!ask && ask.tell && askStands(sc, ask.key);'],
-  ['Enter with party stays on while in flight', 'src/shell/windows/hunts.js', "'disabled', (sc.pending && !(b === enter && sc.saving && !sc.saving.enter)) || (!!now && ", "'disabled', (!!now && "],
+  ['Enter with party stays on while in flight', 'src/shell/windows/hunts.js', "'disabled', ((sc.pending || (b === enter && sc.saving && sc.saving.enter)) && !(b === enter && sc.saving && !sc.saving.enter)) || (!!now && ", "'disabled', (!!now && "],
   ['a member may press Start', 'src/shell/windows/hunts.js', '  if (only || trains || job) prop(enter, \'disabled\', true); replayEnter', '  replayEnter'],
   ['the strip tab is no menu target', 'src/app/character-strip.js', '  markPlayer(b, uid ? { id: uid, name: x.name, slot: x.slot } : null);', '  markPlayer(b, null);'],
   ['the invite toast cannot answer', 'src/shell/widgets/alerts.js', "  if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => (action === 'alert-do' ? homeThenJoin(ctx.account, cs, a.invite) : cs.answerInvite(a.invite, false))); return; }", "  if (a.action === 'join') return;"],

@@ -447,7 +447,7 @@ cases.even = (M) => {
   const lash = M.FA.FOE_ATTACK_SPELLS.crushing_lash, fresh = hit(lash, 4000), late = hit(lash, 400), p1 = hit(plain, 4000), p2 = hit(plain, 400);
   if (!(fresh > 0) || !(p1 > 0)) return 'neither landed: ' + [fresh, late, p1, p2];
   if (!(p2 > p1 * 1.3)) return 'CONTROL: an enraged boss casts a plain spell for ' + p2 + ' after ' + p1;
-  return Math.abs(late - fresh) < fresh * 0.1 ? null : 'an enraged Tail Lash hits for ' + late + ' after ' + fresh;
+  return Math.abs(late - fresh) < fresh * 0.1 ? null : 'an enraged Mace Swing hits for ' + late + ' after ' + fresh;
 };
 
 cases.hush = (M) => {
@@ -538,13 +538,13 @@ cases.mirror = (M) => {
   }
   return null;
 };
-/* THE CUT AT THE WEAKEST: the hero with the least of its Health left as it starts, never the tank; a Parry stops it */
+/* THE CUT AT THE WEAKEST: the hero with the least of its Health left as it starts, never the tank; a Parry stops it (Spirit Blades' Crossed Blades) */
 cases.weakest = (M) => {
   const four = () => [H(M, 1, 13, 3, 'tank', { target: 10, hp: 900 }), H(M, 2, 11, 3, 'ranger', { hp: 4000 }), H(M, 3, 10, 4, 'mage', { hp: 1500, maxHp: 2000 }), H(M, 4, 9, 3, 'healer', { hp: 4200 })];
   const a = duel(M, 'captain_hask', 'officers_cut', four(), { steps: 25 }), took = of(a.sc, 'dmg', (e) => e.ability === 'officers_cut');
   if (took.map((e) => e.t).join() !== '3') return 'the cut landed on ' + took.map((e) => e.t);
-  const sword = four(); sword[1] = H(M, 2, 13, 4, 'melee_dps', { target: 10, hp: 4000 });
-  const b = duel(M, 'captain_hask', 'officers_cut', sword, { steps: 25, slots: { 2: [['parry', cond('enemy_aiming')]] } });
+  const sword = four(); sword[1] = Object.assign(H(M, 2, 13, 4, 'melee_dps', { target: 10, hp: 4000 }), { blades: 3 });
+  const b = duel(M, 'captain_hask', 'officers_cut', sword, { steps: 25, slots: { 2: [['crossed_blades', cond('enemy_aiming')]] } });
   return met(b.sc, 'officers_cut').length === 1 && !of(b.sc, 'dmg', (e) => e.ability === 'officers_cut').length ? null : 'the Parry did not stop the cut: ' + JSON.stringify(of(b.sc, 'counter'));
 };
 /* WHAT THE REST LEAVE BEHIND: a curse halves healing and raises what is taken, the smoke lowers what is dealt, the Colors raise it, and each Counter
@@ -625,7 +625,7 @@ const mutants = [
   { name: 'the Counter braces nothing', case: 'crush', edits: [[S, 'held = holder !== null;', 'held = false;']] },
   { name: 'the tank braces for himself alone', case: 'crush', edits: [[S, 'const tag = sp.bracePm > 0 ? (held ?', 'const tag = sp.bracePm > 0 ? (held && h === holder ?']] },
   { name: 'Careful softens no attack', case: 'careful', edits: [[S, 'hasCounter(sp) ? attackHit(inst, monsterMaxHit(plainRow)) : ', '']] },
-  { name: 'every Risk softens the attacks', case: 'careful', edits: [[F, 'RISKS[inst.world.risk].attackPm : undefined', 'RISKS.careful.attackPm : undefined']] },
+  { name: 'every Risk softens the attacks', case: 'careful', edits: [[F, 'RISKS[stanceOf(inst)].attackPm : undefined', 'RISKS.careful.attackPm : undefined']] },
   { name: 'a Counter waits on its cooldown', case: 'always', edits: [['src/core/hunt/abilities.js', "gate === 'cooldown' && answers(inst, hero, row, cx);", 'false;']] },
   { name: 'every Counter is ready for every attack', case: 'always', edits: [[F, '(!!m.cast && meets(row.id, m.cast.counter)) || lifts(m));', 'true);']] },
   { name: 'an aim holds its slot back', case: 'always', edits: [['src/core/hunt/conditions.js', '(m.aims === true && c.value === true) || ', '']] },
@@ -633,7 +633,7 @@ const mutants = [
   { name: 'a ready Counter is free', case: 'always', edits: [['src/core/hunt/abilities.js', 'const mana = react && react.free ? 0', 'const mana = lifted || (react && react.free) ? 0']] },
   { name: 'a stance is recast while it stands', case: 'always', edits: [[F, ' && !(u.statuses || []).some((s) => s.s === row.selfStatus && s.left > 0);', ';']] },
   { name: 'Stagger ends an attack', case: 'only-counter', edits: [[S, '  if (u.cast.counter) {', '  if (false) {']] },
-  { name: 'a Parry turns an attack', case: 'only-counter', edits: [[S, "const turned = !hasCounter(sp) || sp.counter === 'parry';", 'const turned = true;']] },
+  { name: 'a Parry turns an attack', case: 'only-counter', edits: [[S, "const turned = !hasCounter(sp) || (ABILITIES[sp.counter] || {}).status === 'parried';", 'const turned = true;']] },
   { name: 'a shell keeps nothing', case: 'shell', edits: [[D, '  if (kept < 1000) mult = (mult * kept) / 1000;\n', ''], [D, '  if (kept < 1000) n = Math.floor((n * kept) / 1000);\n', '']] },
   { name: 'any ability breaks a shell', case: 'shell', edits: [[F, 'meets(ability, STATUSES[s.s].counter));', 'STATUSES[s.s].counter);'], [F, 'if (LIFTS.has(ability)) for', 'for']] },
   { name: 'it feeds at full health', case: 'feed', edits: [[S, ' || (hasCounter(sp) && !ready(inst, u, sp))', '']] },
@@ -664,7 +664,7 @@ const mutants = [
   { name: 'a mirror throws nothing back', case: 'mirror', edits: [[D, 'if (isMonster(target) && thrownBack(', 'if (false && thrownBack(']] },
   { name: 'a mirror throws every element back', case: 'mirror', edits: [[F, 'STATUSES[s.s].mirrors === element', 'STATUSES[s.s].mirrors']] },
   { name: 'a mirror throws a tick back', case: 'mirror', edits: [[F, ' || ability.dot || ', ' || ']] },
-  { name: "the wand's other Counter does nothing", case: 'mirror', edits: [[F, 'ABILITIES[ability].pair === counter)', 'false)']] },
+  { name: "the wand's other Counter does nothing", case: 'mirror', edits: [[F, '(ABILITIES[ability].pair === counter || ABILITIES[ability].takes === counter)', 'false']] },
   { name: 'the cut at the weakest takes whoever he fights', case: 'weakest', edits: [[F, "sp.aim === 'weak' ?", "sp.aim === 'side' ?"]] },
   { name: 'the cut at the weakest takes the tank', case: 'weakest', edits: [[F, '!isTank(h)).sort((a, b) => a.hp * b.maxHp', 'true).sort((a, b) => a.hp * b.maxHp']] },
   { name: 'a long wind-up is read as any', case: 'signs', edits: [['src/core/hunt/conditions.js', 'r.windupMs >= 3000 && !r.hides && !r.calls', 'r.windupMs > 0']] },

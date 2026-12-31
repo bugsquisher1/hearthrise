@@ -11,9 +11,9 @@
 //   fxName, fxShort, fxSays, signed   an effect in words (src/data/text/roads.js)
 // No server write and no DOM: the presses are presses.js.
 // ════════════════════════════════════════════════════════════════════════
-import { ABILITIES, pairedWith } from '../../../data/abilities.js';
+import { ABILITIES } from '../../../data/abilities.js';
 import { STATUSES } from '../../../data/statuses.js';
-import { EFFECTS, FAVORED, HEARTH, LEAP, LOOP, PAGES, TWICE, WAVE, LIMITS, ROADS, ROAD_RULES, STEPS, attributeOf, favoredOf, roadOf, roadsOf } from '../../../data/roads.js';
+import { ALWAYS_ON, EFFECTS, EXPERTISE, expertiseFor, expertiseOf, FAVORED, HEARTH, LIMITS, ROADS, ROAD_RULES, STEPS, attributeOf, favoredOf, roadOf, roadsOf } from '../../../data/roads.js';
 import { bonusBlock, bothAt, buildOn, buildProblems, cleanBuild, effectsOf, heldAt, hearthBlock, levelFor, PLAN_LEVEL, pointsAt, spentHearth, spentRoad, stepBlock } from '../../../core/roads.js';
 import { ROAD_SAYS } from '../../../data/road-says.js';
 import { hasText, t } from '../../../render/player-text.js';
@@ -23,6 +23,7 @@ import { dec, joinWords } from '../../../data/lang.js';
 import { HUNT_INDEX } from '../../../data/hunts.js';
 import { huntOpenIn } from '../../../session/roster-read.js';
 import { buildOf, talentsOf } from '../../../session/talent-sections.js';
+import { abilityName } from '../../widgets/bits.js';
 
 export const FULL = STEPS.length, VOW = FULL - 1;
 /** A plan may stand for any Level: the server judges a saved one at the last (1946 hr_talent_build_save). */
@@ -46,6 +47,10 @@ export function viewOf(cs, sc) {
 export const stepsOn = (b, id) => b.steps[id] || 0;
 export const ranksOn = (b, id) => b.hearth[id] || 0;
 export const keepsBoth = (b, id, c) => b.both.includes(id + '.' + c);
+/** THE ULTIMATE OF ROAD `id`: the ability it teaches (abilities.js `tree`), or the one it keeps on (`always`, roads.js ALWAYS_ON: no slot, nothing given up). It comes with the eighth step, whichever Talent is picked there. Null for a Road with none. */
+export const skillOf = (id) => Object.values(ABILITIES).find((a) => a.tree === id && a.active) || (Object.hasOwn(ALWAYS_ON, id) ? { ...ALWAYS_ON[id], always: true } : null);
+/** The Ultimate of Road `r` by its name, or ''. */
+export const bigIn = (r) => { const a = skillOf(r.id); return a ? abilityName(a.id) : ''; };
 /** The Roads walked past the seventh step, the furthest first. */
 export const deepRoads = (b) => Object.keys(b.steps).filter((id) => b.steps[id] > ROAD_RULES.half).sort((x, y) => b.steps[y] - b.steps[x] || (b.bonus[y] || 0) - (b.bonus[x] || 0));
 /** The Road a build is known by: its furthest, or null. */
@@ -83,8 +88,6 @@ export function reachRank(v, id, to) {
 export function reachBonus(v, id) {
   return { n: 1, build: cleanBuild({ ...v.b, bonus: { ...v.b.bonus, [id]: (v.b.bonus[id] || 0) + 1 } }), block: bonusBlock(v.b, id, v.level) };
 }
-/** What a pick says once it keeps every Talent it offers. */
-export const keptWords = (id, c) => t(roadOf(id)[c].length > 2 ? 'roads.all_talents' : 'roads.both');
 /** The build with the other Talent at a pick, and with both. */
 export const switched = (b, id, c, pick) => cleanBuild({ ...b, picks: { ...b.picks, [id + '.' + c]: pick } });
 export const withBoth = (b, id, c) => cleanBuild({ ...b, both: b.both.concat(id + '.' + c) });
@@ -95,6 +98,8 @@ export function without(b, id, k) {
   return cleanBuild({ ...b, steps, bonus });
 }
 export const atRank = (b, id, n) => cleanBuild({ ...b, hearth: { ...b.hearth, [id]: n } });
+/** Is Road `id` held at its seventh step by another one the hero walked further (until a reset, or Level 100)? */
+export const heldBack = (v, id) => { const deep = deepRoads(v.b); return !v.plan && deep.length > 0 && !deep.includes(id) && deep.length >= roadsOpen(v); };
 /** Does this press walk a Road past its seventh step for the first time (what the hero is asked about)? */
 export const commits = (v, id, k) => !v.plan && k >= ROAD_RULES.half && stepsOn(v.b, id) <= ROAD_RULES.half;
 
@@ -108,7 +113,8 @@ export function stepName(id, k) {
 }
 export function whyWords(v, block, n, id) {
   switch (block.why) {
-    case 'level': return t('roads.requires_level', { level: block.level });
+    case 'level': if (id && block.level === ROAD_RULES.secondRoadLevel && heldBack(v, id)) return t('roads.requires_reset');
+      return t('roads.requires_level', { level: block.level });
     case 'roads': return t('roads.roads_chosen');
     case 'pick': return t('roads.requires', { what: pickName(id, block.at) });
     case 'choose': return t('roads.choose_one');
@@ -121,6 +127,7 @@ export function whyWords(v, block, n, id) {
 export function lockOf(v, id, k) {
   const n = stepsOn(v.b, id);
   if (k < n) return '';
+  if (k >= ROAD_RULES.half && heldBack(v, id)) return t('roads.requires_reset');   // what ends it, before the steps under it
   const r = reach(v, id, k);
   if (!r.block) return '';
   return r.block.why !== 'points' ? whyWords(v, r.block, r.n, id) : k > n ? t('roads.requires', { what: stepName(id, k - 1) }) : '';
@@ -155,6 +162,7 @@ export const FIRST_FX = Object.freeze({ k: 'dealt', bp: ROAD_RULES.firstStepBp }
 export function totalsOf(b) {
   const out = new Map();
   for (const e of effectsOf(b)) {
+    if (e.from.startsWith('always:')) continue;   // (an Ultimate Ability that is always on, no number of the build's: skillOf says it)
     const key = keyOf(e), x = out.get(key) || { key, bp: 0, src: [] };
     x.bp += e.bp;
     x.src.push([sourceName(b, e.from), e.bp, e.from]);
@@ -167,6 +175,7 @@ function sourceName(b, from) {
   const [kind, id] = from.split(':');
   if (kind === 'road') return roadOf(id).n;
   if (kind === 'hearth') return attributeOf(id).n;
+  if (kind === 'expertise') return t('roads.expertise');
   for (const r of roadsOf(b.weapon)) { if (kind === 'vow' && r.vow.id === id) return r.vow.n; const o = r.c1.concat(r.c2).find((x) => x.id === id); if (o) return o.n; }
   return '';
 }
@@ -180,6 +189,14 @@ export function changesOf(a, b) {
 /* hundredths of a percent as a player reads them: 0.35, 4.3, 12.5 */
 const amount = (bp) => { const n = Math.abs(bp) / 100; return dec(n >= 1 ? Math.round(n * 10) / 10 : Math.round(n * 100) / 100) + '%'; };
 export const share = amount;
+/** What Road `r` gives once it is walked to its end alone, with the choices Auto-Allocate makes: its two largest gains, those that always count first,
+    then every cost: [name, amount, tone]. What a hero reads before it follows one (Tyler, 2026-12-30). */
+export function endOf(r) {
+  const picks = Object.fromEntries(['c1', 'c2'].map((k, i) => [r.id + '.' + k, r[k][r.picks[i]].id]));
+  const all = [...totalsOf(cleanBuild({ weapon: r.weapon, steps: { [r.id]: STEPS.length }, picks })).values()].filter((x) => x.bp), good = (x) => goodOf(x.key, x.bp) > 0, always = (x) => { const e = EFFECTS[kindOf(x.key)]; return e.when || (e.as && EFFECTS[e.as].when) ? 1 : 0; };
+  const gains = all.filter(good).sort((a, b) => always(a) - always(b) || Math.abs(b.bp) - Math.abs(a.bp)).slice(0, 2);
+  return gains.concat(all.filter((x) => !good(x))).map((x) => [fxShort(x.key), signed(x.bp), good(x) ? 'gain' : 'loss']);
+}
 export const signed = (bp) => (bp ? (bp < 0 ? MINUS : '+') + amount(bp) : '0%');
 /* an effect's kind as its rows spell it: lowTaken, fx_low_taken */
 const spelled = (key) => key.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase());
@@ -198,8 +215,8 @@ function movesOf(weapon, key) {
 /** One effect as a sentence, naming the abilities it means on weapon type `weapon`. */
 export function fxSays(e, weapon) {
   const key = keyOf(e), says = spelled(key) + (e.bp > 0 ? '_up' : '_down'), moves = movesOf(weapon, key);
-  return moves.length && hasText('roads.do_' + says + '_of') ? t('roads.do_' + says + '_of', { p: amount(e.bp), move: joinWords(moves) }) : t('roads.do_' + says, { p: amount(e.bp), ...(e.k === 'leap' ? { move: ABILITIES[LEAP.of].n, reach: LEAP.reach, r: LEAP.r, hold: LEAP.turnsMs / 1000, level: ABILITIES[LEAP.of].unlock } : e.k === 'loop' ? { a: ABILITIES[LOOP.of].n, b: ABILITIES[pairedWith(LOOP.of)].n, r: LOOP.r, s: LOOP.clockMs / 1000 } : TWICE[e.k] ? { move: ABILITIES[TWICE[e.k].of].n, r: TWICE[e.k].r || TWICE[e.k].near || 0, ...(TWICE[e.k].restPm ? { q: amount(TWICE[e.k].restPm * 10) } : {}), s: (TWICE[e.k].clockMs || TWICE[e.k].cdMs) / 1000 } : e.k === 'pages' ? { r: PAGES.r, s: PAGES.clockMs / 1000 } : e.k === 'wave' ? { move: ABILITIES[WAVE.of].n, r: WAVE.r, s: WAVE.clockMs / 1000 } : {}) });
+  return moves.length && hasText('roads.do_' + says + '_of') ? t('roads.do_' + says + '_of', { p: amount(e.bp), move: joinWords(moves) }) : t('roads.do_' + says, { p: amount(e.bp) });
 }
 export const saysAll = (list, weapon) => list.map((e) => fxSays(e, weapon));
 export const eachRank = (list) => list.map((e) => fxName(keyOf(e)) + ' ' + signed(e.bp)).join(', ');
-export { keyOf as fxKey, FAVORED, HEARTH, attributeOf, favoredOf, roadOf, roadsOf };
+export { keyOf as fxKey, EXPERTISE, expertiseFor, expertiseOf, FAVORED, HEARTH, attributeOf, favoredOf, roadOf, roadsOf };

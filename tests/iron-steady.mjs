@@ -87,9 +87,9 @@ function pure() {
   const [on, off] = ['steps(12)', 'ease-in-out'].map((easing) => [0, 1].map((computedOffset) => ({ computedOffset, easing }))), pace = (duration, frames, iterations = Infinity) => pictureMs({ duration, iterations }, frames);
   const held = [pace(1800, on), pace(17000, off), pace(900, off), pace(2000, on, 1), pace(1200, [0, 0.5, 1].map((computedOffset) => ({ computedOffset, easing: 'steps(1)' }))), pace(300, on)].join();
   if (held !== '150,150,0,0,600,50') bad.push('IY-12 the pace of a twelve-picture fire, a breath, a quick motion, one that ends, a beat and a fast fire: ' + held);
-  /* the first hunt's card has its own button, Start Tutorial (Tyler 2026-12-25: the Mill Cellar is never picked in Hunts): it names no press of the Hunts window in either look */
+  /* the first hunt is started on the first screen (src/app/first-entry.js), never picked in Hunts: the card names no other window, and inside it only that window's own press */
   const cellar = HUNT_TUTORIAL.find((c) => c.id === 'to_the_cellar'), inCellar = { ...cellar, textIn: cellar.inWindow };
-  if (cellar.start !== 'mill_cellar' || /Start Hunt|Enter|Hunts window/.test(say(cellar, false, false, true) + say(inCellar, true, false, true))) bad.push('IY-0 the new UI\'s first hunt tip reads ' + JSON.stringify(say(inCellar, true, false, true)));
+  if (cellar.start !== 'mill_cellar' || /Enter|Hunts/.test(say(cellar, false, false, true) + say(inCellar, true, false, true)) || say(inCellar, true, false, true) !== 'Press Start Hunt.') bad.push('IY-0 the new UI\'s first hunt tip reads ' + JSON.stringify([say(cellar, false, false, true), say(inCellar, true, false, true)]));
   if (say(cellar, false, false, false) !== cellar.text) bad.push('IY-0 today\'s first hunt tip changed its words');
   /* Town / Home: the place on screen wears the HUD's selected colour, the other the muted label (copy-tonight QA #4: Home looked lit in Havora) */
   const css = readFileSync(new URL('../src/styles/iron.css', import.meta.url), 'utf8');
@@ -191,7 +191,7 @@ async function checks(overrides, shots, opts) {
         mutateEnv: (e) => { town(e); e.gold = 90000; e.gold_v = 1; e.inventory = Object.assign({}, e.inventory, { [C]: 1 }); } });
       s.answer = { hr_cache_quote: () => QUOTE };
       if (up) await page.evaluate(() => { const b = document.createElement('button'); b.setAttribute('data-hs-open', 'hunt-summary'); document.querySelector('.hs-launchers').appendChild(b); b.click(); b.remove(); });
-      const drawn = up && await wait(page, (w) => { const e = document.querySelector(w + '.rp-loot [data-it]'); return !!e && e.getClientRects().length > 0; }, R, 6000);
+      const drawn = up && await wait(page, (w) => { const e = document.querySelector(w + '.rp-loot [data-it]'); return !!e && e.getClientRects().length > 0; }, R, 30000);   // a slow machine opens the report late (52641195793)
       if (!drawn) fails.push('IY-2 CONTROL: the Hunt Report shows no Loot Kept');
       else {
         await go(page, R + '.rp-loot [data-it="' + C + '"]');
@@ -484,9 +484,10 @@ async function checks(overrides, shots, opts) {
         want(await see(), { rares: 3, all: true }, 'Ctrl+A');
         await page.keyboard.press('Control+a'); await page.waitForTimeout(200);
         /* Deposit: the stack in its one ask, both Rares in theirs */
+        let refuse = false;
         s.answer = { hr_bank_move_many: () => { delete s.env.inventory.rat_tail; return Object.assign({ ok: true, count: 1 }, s.next()); },
           hr_piece_store: (b) => { without(b.p_pieces); return Object.assign({ ok: true }, s.next()); },
-          hr_piece_sell: (b) => { if (b.p_piece === id(1)) return { ok: false, error: 'sell_day_cap', sold: 20, max: 20 }; without([b.p_piece]); return Object.assign({ ok: true }, s.next()); } };
+          hr_piece_sell_many: (b) => { if (refuse) return { ok: false, error: 'sell_day_cap', sold: 20, max: 20 }; without(b.p_pieces); return Object.assign({ ok: true }, s.next()); } };
         await go(page, cell(3), ctrl); await go(page, cell(4), ctrl); await go(page, B + '.hw-pocket[data-item="rat_tail"]', ctrl);
         await go(page, B + '[data-hs-act="deposit-sel"]'); await page.waitForTimeout(600);
         const put = sent(s, 'hr_piece_store'), moved = sent(s, 'hr_bank_move_many');
@@ -499,7 +500,8 @@ async function checks(overrides, shots, opts) {
         await go(page, B + '[data-hs-act="deposit-sel"]'); await page.waitForTimeout(600);
         want(await see(), { rares: 1, msg: /^Deposited 1 stack\. .*full/i }, 'a Deposit stopped half way');
         await page.keyboard.press('Escape'); await page.waitForTimeout(200);
-        /* Sell: asked with the Rares named, nothing sent before the yes; the second refused, so the first is said as sold and the square is still picked */
+        /* Sell: asked with the Rares named, nothing sent before the yes; the stack sold and the Rares refused, so the stack is said as sold and the square is
+           still picked; then both Rares in ONE ask, each at its own price */
         await go(page, cell(1), ctrl); await page.keyboard.press('Delete'); await page.waitForTimeout(300);
         want(await see(), { ask: 'Sell 2 Rares? | Sell for 2,000 gp' }, 'the sale\'s question');
         /* a Signature and a Very Rare beside a Rare are named, not counted as Rares (playtest 2026-12-24) */
@@ -507,11 +509,18 @@ async function checks(overrides, shots, opts) {
           return m.pickWords(1, [p({}), p({ rarity: 'signature', signature: 'cairn_belt' }), p({ rarity: 'very_rare' }), p({})]); });
         if (named !== '1 stack, 1 Signature, 1 Very Rare, 2 Rares') fails.push('IY-11 a sale of four finds and a stack names ' + JSON.stringify(named));
         if (shots) await shot(page, 'steady-rares-sale');
-        if (sent(s, 'hr_piece_sell').length) fails.push('IY-11 a Rare was sold before the yes');
+        if (sent(s, 'hr_piece_sell_many').length) fails.push('IY-11 a Rare was sold before the yes');
         await go(page, B + '[data-hs-act="confirm-yes"]'); await page.waitForTimeout(600);
-        const sold = sent(s, 'hr_piece_sell').map((x) => x.body.p_piece.slice(-1) + ':' + x.body.p_gold).join();
-        if (sold !== '2:1000,1:1000') fails.push('IY-11 the yes sent ' + sold);
-        want(await see(), { rares: 1, msg: /1,000 gp\. .*limit/ }, 'a sale stopped half way');
+        const asks = () => sent(s, 'hr_piece_sell_many').map((x) => x.body.p_pieces.map((p, i) => p.slice(-1) + ':' + x.body.p_gold[i]).join()).join(' | ');
+        if (asks() !== '2:1000,1:1000') fails.push('IY-11 the yes sent ' + asks());
+        want(await see(), { rares: 0, bar: '', msg: /2,000 gp/ }, 'after the sale');
+        s.env.inventory.rat_tail = 5; s.env.pieces = Object.assign({}, s.env.pieces, { pieces: [FREE[2]] }); refuse = true;
+        s.answer['hr-accrue'] = (b) => { if (b.verb === 'vendor_sell_many') delete s.env.inventory.rat_tail; return { accrued: true, ...s.next(), ...(b.verb === 'vendor_sell_many' ? { ok: true, receipt: { gold: 246 } } : {}) }; };
+        await pushEnvelope(page, s); await page.waitForTimeout(300);
+        await go(page, cell(3), ctrl); await go(page, B + '.hw-pocket[data-item="rat_tail"]', ctrl); await page.keyboard.press('Delete'); await page.waitForTimeout(300);
+        want(await see(), { ask: /^Sell 1 stack, 1 Rare\? / }, 'the question for a stack and a Rare');
+        await go(page, B + '[data-hs-act="confirm-yes"]'); await page.waitForTimeout(600);
+        want(await see(), { rares: 1, msg: /246 gp\. .*limit/ }, 'a sale stopped half way');
       }
       if (errors.length) fails.push('IY-11 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
@@ -671,10 +680,12 @@ async function checks(overrides, shots, opts) {
 const IRON = 'src/shell/windows/inventory/iron.js', SHEET = 'src/styles/iron-inventory.css';
 /* what holds the new Configure Action still: its own height, and a body that takes no size from what it holds */
 const HELD = `:root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] { height: 552px; }
+/* a lesson over it takes about 90 px: with the height for it the window grows, or it fell back to the low window's narrow words (Tyler's screen 1911 x 936, 2026-12-30) */
+:root[data-ui="iron"] .hs-win[data-hs-win="configure-action"]:has(> .hs-win-coach:not(:empty)) { height: 648px; }
 :root[data-ui="iron"] .hs-shell .hs-win[data-hs-win="configure-action"] > .hs-win-body:not([hidden]) { display: flex; flex-direction: column; min-height: 0; margin-top: -12px; padding: 2px 12px 4px; overflow: hidden; }
 :root[data-ui="iron"] .hs-shell .hs-win > .is-page[data-hs-win="configure-action"]:not([hidden]) { display: flex; flex-direction: column; min-height: 0; margin-top: -12px; padding-top: 2px; padding-bottom: 4px; overflow: hidden; }
 :root[data-ui="iron"] .cfa-host { flex: 1; display: flex; flex-direction: column; min-height: 0; container: cfa / size; }`;
-const LOOSE = HELD.replace('height: 552px;', 'height: auto;').replace('container: cfa / size;', 'container: cfa / inline-size;');
+const LOOSE = HELD.replace('height: 552px;', 'height: auto;').replace('height: 648px;', 'height: auto;').replace('container: cfa / size;', 'container: cfa / inline-size;');
 const MUTANTS = [
   ['IY-14 the foot spreads past the bag', 'src/styles/iron-inventory.css', 'align-items: center; gap: calc(3.5 * var(--m-ap)); white-space: nowrap;', 'align-items: center; gap: calc(20 * var(--m-ap)); white-space: nowrap;'],
   ['IY-14 All Heroes leaves the screen in Polish', 'src/styles/iron-inventory.css', ':not(:lang(en)) .iv-foot { flex-wrap: wrap;', ':not(:lang(en)) .iv-foot { flex-wrap: nowrap;'],

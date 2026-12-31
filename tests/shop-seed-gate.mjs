@@ -22,7 +22,7 @@
 //                Farming and the account's plot tier, hr_farm_plant's two gates), and the data's (src/data/gathering.js CROPS, src/core/
 //                farm.js requiredPlotLevel) agree; a seed the field takes, a tool and a piece carry none
 //   SG-REFUSE    the edge refuses the probe seed `offer_locked` with the section's own `needs` and the envelope it judged on: no gold, no
-//                bag row, no ledger row, no intent key claimed
+//                bag or Storage row, no ledger row, no intent key claimed
 //   SG-ONE-GATE  each gate alone shuts it: at the crop's Farming on tier 1 land the refusal names only the plot tier; with the land at its
 //                tier the same press sells, at the catalogue price, one `shop` ledger row
 //   SG-KEY       a key refused while shut buys ONCE when pressed again after the gates open; its replay moves nothing
@@ -59,8 +59,11 @@ const EDGE = 'supabase/functions/hr-accrue/';
 const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((y) => [y, x[y]])) : x));
 
 const purse = (db) => goldOf((sql, p) => db.query(sql, p).then((r) => r.rows), UID, 0);
-const held = async (db, item) => Number(await one(db, 'select coalesce((select qty from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2), 0)', [UID, item]));
-const shopRows = async (db) => Number(await one(db, "select count(*)::int from public.player_ledger where user_id = $1 and kind = 'shop'", [UID]));
+/* the bag and Storage together: a bought seed lands in Storage (3691-seeds-to-storage.sql) */
+const held = async (db, item) => Number(await one(db, `select coalesce((select qty from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2), 0)
+  + coalesce((select qty from public.account_bank where user_id = $1 and item_id = $2), 0)`, [UID, item]));
+/* the purchases, each one row with its gold; goods that land in Storage have a row of their own (2342's hr_storage_land, meta.to) */
+const shopRows = async (db) => Number(await one(db, "select count(*)::int from public.player_ledger where user_id = $1 and kind = 'shop' and meta->>'to' is distinct from 'storage'", [UID]));
 const section = async (db) => (await one(db, "select public.hr_state_of($1, 0)->'shop'", [UID])) || { offers: [] };
 const rowOf = (sec, item) => (sec.offers || []).find((o) => o.item === item) || null;
 /* the edge's own verb, as the engine runs it; the rate budget cleared first (a real player presses seconds apart) */
@@ -166,9 +169,9 @@ const ARMS = {
         join public.hr_shop_supply_offers o on o.item_id = c.seed_item and o.kind = 'seed' where c.req_lv <= 1 and t.plot_tier <= 1 order by o.price limit 1`))[0];
     if (!open) return ['harness: no seed on sale is open to a new company'];
     await hero(db, M);
-    const g0 = await purse(db);
+    const g0 = await purse(db), h0 = await held(db, open.item_id);   // the account starts with some of it
     const r = await buy(db, SB, open.offer_id);
-    if (r.status !== 200 || !r.body || r.body.ok !== true || await purse(db) !== g0 - open.price || await held(db, open.item_id) !== 1)
+    if (r.status !== 200 || !r.body || r.body.ok !== true || await purse(db) !== g0 - open.price || await held(db, open.item_id) !== h0 + 1)
       p.push(`the ${open.item_id} a new company can plant answered ${r.status} ${JSON.stringify(r.body && r.body.error)}`);
     return p;
   },

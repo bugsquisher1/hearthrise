@@ -19,7 +19,7 @@ import { ITEMS } from '../../../data/items.js';
 import { towerOf } from '../../../session/tower-sections.js';
 import { towerDoorHtml } from '../../tower-words.js';
 import { text, cls, attr, prop } from '../../../render/paint.js';
-import { whole, gold, dayLeft, hoursMinutes } from '../../../render/format.js';
+import { whole, gold, dayLeft, hoursWords } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { runIntent, refusalText, refusalWords, paysFirst, payWord } from '../../intent-words.js';
 import { holdAsks } from '../../armed-ask.js';
@@ -83,7 +83,7 @@ export function bonusRows(s) {
   if (!b) return [];
   const adds = s.round.price === null ? null : b.hours[s.round.n];
   return [[t('town.party_damage'), '+' + whole(Math.round((b.pm - 1000) / 10)) + '%'],
-    [t('town.bonus_time_left'), b.leftMs > 0 ? hoursMinutes(b.leftMs) : t('town.bonus_not_active')]]
+    [t('town.bonus_time_left'), b.leftMs > 0 ? hoursWords(b.leftMs) : t('town.bonus_not_active')]]
     .concat(adds ? [[t('town.next_round_adds'), t('town.bonus_hours', { n: whole(adds) })]] : []);
 }
 

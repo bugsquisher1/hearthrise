@@ -19,6 +19,10 @@
 //         with a refusal standing the two lines are whole or gone, never half behind the window
 //   EW-10 the hero list with hours of two digits and minutes of stamina ("10h 28m / 12h", a hunting hero's): no line is cut in the three languages
 //   EW-11 with every spot for new players taken, Create Account says so in the three languages and links the Discord server in a new tab
+//   EW-12 in a browser on half the screen (955x936) and on a laptop's page (1280x720, 1536x730, 1280x593, 1440x900, 1911x936, 1920x1080) the weapons stand in even rows, on the tall ones each picked in turn, and no fighter's name lies on another in the three languages (the 50-party audit, 2026-12-26)
+//   EW-14 the first screen's one press recruits the three and leaves the four in town; Hunts, the Mill Cellar on the map and Start Hunt are each ringed in turn, and the server
+//         holds all four in the Mill Cellar
+//   EW-13 Create Account says how old a player must be, in the three languages
 // The lines themselves are mutation-proven by tests/iron-entry.mjs. mutant-anchors: none — a walk of the real game
 // ════════════════════════════════════════════════════════════════════════
 import { mkdirSync } from 'node:fs';
@@ -106,6 +110,8 @@ try {
     await page.click('[data-id-go="create"]');
     await screen('create');
     await small(lang + ' account', false);
+    const age = { en: W, 'pt-BR': PT, 'pl-PL': PL }[lang].age;
+    step('EW-13 Create Account says the age to play, ' + lang, !!age && (await page.textContent('.id-agree')).includes(age), age);
     await form({ email: MAIL, password: PASSWORD, confirm: 'something-else-again' });
     await says();
     await small(lang + ' refused', true);
@@ -127,6 +133,8 @@ try {
   await form({ confirm: PASSWORD });
   await page.waitForSelector('[data-id-resend]');
   step('EW-2 the confirmation email names the address', (await page.innerText('.id-win')).includes(MAIL));
+  await page.locator('[data-id-go="create"]').click({ timeout: 4000 }).catch(() => {});   // Change Email (the 50-party audit, 100)
+  step('EW-2 Change Email goes back to the form with the address in it', await page.waitForSelector('[data-id-screen="create"] input[name="email"]', { timeout: 4000 }).then((e) => e.inputValue(), () => '') === MAIL);
   await page.click('[data-id-go="sign-in"]');
   await screen('sign-in');
   await form({ email: MAIL, password: PASSWORD });
@@ -156,7 +164,10 @@ try {
   const short = await says();
   step('EW-3 a short name is said and sends nothing', !!short && (await heroes()).length === 0, short);
   await shot('create-hero');
+  const food = await page.evaluate(() => document.querySelector('.id-kit dd').textContent);
+  step('EW-3 the food you start with reads as an item and a count (third party audit 72)', /^Cooked Shrimp ×\d+$/.test(food), food);
 
+  const lost12 = [];
   for (const lang of ['pt-BR', 'pl-PL', 'en']) {
     await read(lang);
     await page.waitForSelector('.id-create');
@@ -169,7 +180,36 @@ try {
       for (const c of await cut()) lost8.push(lang + ' ' + set + ': ' + c);
     }
     await shot('create-hero-' + lang);
+    for (const [width, height] of [[955, 936], [1280, 720], [1536, 730], [1280, 593], [1440, 900], [1911, 936], [1920, 1080]]) {
+      const at = lang + ' ' + width + 'x' + height + ' ';
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(500);
+      const names = await page.evaluate(() => [...document.querySelectorAll('.id-plaque')].map((e) => { const b = e.getBoundingClientRect(); return { n: e.innerText.replace(/\s+/g, ' '), l: b.left, r: b.right, t: b.top, b: b.bottom }; }));
+      if (names.length !== 5 || names.some((x) => !x.n)) lost12.push(at + 'CONTROL: ' + names.length + ' names');
+      for (const [i, x] of names.entries()) {
+        if (x.l < 0 || x.r > width || x.b > height) lost12.push(at + 'off the page: ' + x.n);
+        for (const y of names.slice(i + 1)) if (x.l < y.r && y.l < x.r && x.t < y.b && y.t < x.b) lost12.push(at + x.n + ' lies on ' + y.n);
+      }
+      const row = await page.evaluate(() => { const n = {}; for (const e of document.querySelectorAll('.id-weapon')) { const y = Math.round(e.getBoundingClientRect().top); n[y] = (n[y] || 0) + 1; } return Object.values(n); });
+      if (new Set(row).size !== 1) lost12.push(at + 'the weapons stand in uneven rows: ' + row.join(' and '));
+      if (height > 900) {
+        /* each weapon picked in turn: the squares of a row stand on one line and are one size (Tyler 2026-12-30: Spirit Blades, picked, sank its row), and no heading stands over nothing */
+        for (const set of ['tank', 'spirit_blades', 'dual_axes', 'healer', 'ranger']) {
+          await page.click('[data-id-set="' + set + '"]');
+          const bad = await page.evaluate(() => {
+            const art = [...document.querySelectorAll('.id-weapon')].map((b) => { const r = b.getBoundingClientRect(), i = (b.querySelector('.ik-sock, img, canvas') || b).getBoundingClientRect(); return { n: b.textContent, t: Math.round(r.top), y: Math.round(i.top), w: Math.round(i.width), h: Math.round(i.height) }; });
+            const lead = (x) => art.find((o) => Math.abs(o.t - x.t) < 30), off = art.filter((x) => x.t !== lead(x).t || x.y !== lead(x).y || x.w !== lead(x).w || x.h !== lead(x).h).map((x) => x.n);
+            const bare = [...document.querySelectorAll('.id-fill > .ik-sec')].filter((h) => h.getClientRects().length && h.nextElementSibling && !h.nextElementSibling.getBoundingClientRect().height).map((h) => 'nothing under ' + h.textContent);
+            return off.concat(bare);
+          });
+          if (bad.length) lost12.push(at + set + ' picked, out of line: ' + bad.join(', '));
+        }
+      }
+      await shot('create-hero-' + width + 'x' + height + '-' + lang);
+    }
+    await page.setViewportSize({ width: 1366, height: 768 });
   }
+  step('EW-12 the weapons stand in even rows, and no fighter\'s name lies on another in a half-width window or on a laptop', !lost12.length, lost12.join(' | '));
   step('EW-8 no word or press is cut in three languages', !lost8.length, lost8.join(' | '));
 
   await page.fill('[name=hero]', NAME);
@@ -213,6 +253,16 @@ try {
   await page.click('.id-main');
   await inGame();
   step('EW-6 Play enters the game', true);
+  /* EW-14: the first hunt is picked on the map (Tyler 2026-12-30) */
+  const out4 = async () => (await world.db.query('select hunt_id from public.hunt_sessions where ended_at is null')).rows.map((r) => r.hunt_id), lit = [];
+  await page.click('[data-hs-act="recruit-send"]:not([disabled])', { timeout: 20000 });
+  for (const sel of ['[data-hs-open="hunts"][data-coach-ring]', '.hmap-pin[data-hunt="mill_cellar"][data-coach-ring] > .hmap-hit', '.hw-hunt-enter[data-coach-ring]']) {
+    lit.push(await page.waitForSelector(sel, { timeout: 20000 }).then(async (e) => { if (!lit.length) lit.quiet = !(await out4()).length; await e.click(); return true; }, () => sel));
+    if (lit.length === 2) await shot('first-pick');
+  }
+  for (let i = 0; i < 20 && (await out4()).length < 4; i++) await page.waitForTimeout(500);
+  const four = await out4();
+  step('EW-14 the first hunt is picked on the map, each press ringed', lit.every((x) => x === true) && lit.quiet && four.length === 4 && four.every((h) => h === 'mill_cellar'), JSON.stringify([lit, lit.quiet, four]));
   step('EW-7 no page error', !errors.length, errors.join(' | '));
   step('EW-7 nothing left the machine', !offsite.length && !world.offsite.length, [...offsite, ...world.offsite].slice(0, 5).join(' | '));
 } catch (e) {

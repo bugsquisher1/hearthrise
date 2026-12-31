@@ -614,7 +614,7 @@ const MUTANTS = [
   ['P', 'the position written onto G', 'src/world/store.js', [['export function notePos(G, map, x, y) {', 'export function notePos(G, map, x, y) {\n  G.pos = { map, x, y };']]],
   ['T', 'every answer re-places the peer on the server\'s tile (a jump)', 'src/world/town-scene.js', [['else aim(p, w, now);', 'else p = null;']]],
   ['T', 'a peer never walks: it stands on each answer\'s tile', 'src/world/town-scene.js', [["if (!p.goal || p.goal[0] !== goal[0] || p.goal[1] !== goal[1]) { p.goal = goal; p.steer.walkTo(goal, now, false); }", 'p.goal = goal;']]],
-  ['T', 'a re-aim restarts the walk clip', 'src/world/town-scene.js', [['const { anim, age } = walkClip(o.sprites[id], at, p.steer.restMs(now), pickFacing);', "const { anim } = walkClip(o.sprites[id], at, p.steer.restMs(now), pickFacing); const age = p.steer.restMs(now);"]]],
+  ['T', 'a re-aim restarts the walk clip', 'src/world/town-scene.js', [['|| walkClip(o.sprites[id], at, p.steer.restMs(now), pickFacing);', "|| { ...walkClip(o.sprites[id], at, p.steer.restMs(now), pickFacing), age: p.steer.restMs(now) };"]]],
   ['T', 'a walker the server stopped naming stays', 'src/world/town-scene.js', [['if (!live.has(id)) people.delete(id);', 'void live;']]],
   ['T', 'peers wear one outfit', 'src/world/town-scene.js', [['const id = outfitSprite(p.w.outfit, p.w.role, p.w.weapon);', "const id = outfitSprite(null, 'tank');"]]],
   ['T', 'a peer ignores the outfit its character chose', 'src/world/town-scene.js', [['const id = outfitSprite(p.w.outfit, p.w.role, p.w.weapon);', 'const id = outfitSprite(null, p.w.role, p.w.weapon);']]],
@@ -632,7 +632,7 @@ const MUTANTS = [
   ['H', 'the Garden opens the House, not the Farm', 'src/data/world/house-layouts.js', [["ROOM_WINDOWS = Object.freeze({ garden: 'farm' });", 'ROOM_WINDOWS = Object.freeze({});']]],
   ['H', 'the hatch starts the hunt', 'src/world/world-boot.js', [["    hunt: (id) => emit('entrance', { hunt: id }),", "    hunt: (id) => { win.startHunt(id); return emit('entrance', { hunt: id }); },"]]],
   ['S', 'a corner-cutting walk', 'src/world/core/path.js', [['if (dx && dy) return walkable', 'if (false) return walkable']]],
-  ['S', 'the hero walks to its station on its own again', 'src/world/walk-scene.js', [['at = trip || steer.step(now), load', 'at = trip || (steer.restMs(now) >= 3000 && steer.walkTo(map.stations.combat || map.start, now, false), steer.step(now)), load']]],
+  ['S', 'the hero walks to its station on its own again', 'src/world/walk-scene.js', [['real = trip || steer.step(now);', 'real = trip || (steer.restMs(now) >= 3000 && steer.walkTo(map.stations.combat || map.start, now, false), steer.step(now));']]],
   ['S', 'a station tap opens it but never walks there', 'src/world/walk-scene.js', [["      else if (act.kind === 'window') steer.walkTo(besideOf(pick, act), now, true);", '']]],   // every station opens a window since the bench cut
   ['S', 'a hunt ends where the hero stood before it', 'src/world/world-boot.js', [['walk = null; lastWalk = null; keys.clear(); forgetPos(G);', 'walk = null; lastWalk = null; keys.clear();']]],
   ['S', 'forgetPos forgets nothing', 'src/world/store.js', [['  delete worldOf(G).pos;', '  void worldOf(G);']]],
@@ -646,7 +646,7 @@ const MUTANTS = [
   ['D', 'the draw ignores the diagonal (four facings forever)', 'src/world/core/compose.js', [["const dir = book.facing(u.id, anim, u.dir || 's', u.diag);", "const dir = u.dir || 's';"]]],
   ['D', 'a diagonal step forgets its diagonal', 'src/world/steer-local.js', [['diag = diagonalOf(next[0] - fx, next[1] - fy);', 'diag = null;']]],
   ['D', 'a missing diagonal falls to its east/west half, not to facingFor\'s cardinal', 'src/world/core/facing.js', [['if (diag && dirs[diag]) return diag;', 'if (diag) return dirs[diag] ? diag : diag[1];']]],
-  ['D', 'the walk scene drops the diagonal', 'src/world/walk-scene.js', [['dir: at.dir, diag: at.diag,', 'dir: at.dir,']]],
+  ['D', 'the walk scene drops the diagonal', 'src/world/walk-scene.js', [['diag: pose ? pose.diag : face ? face.diag : at.diag,', 'diag: null,']]],
   ['D', 'the hunt hero carries no diagonal', 'src/world/choreo.js', [['diag: diagonalOf(head[0], head[1]) }', 'diag: null }']]],
 ];
 

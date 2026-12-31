@@ -3,7 +3,7 @@
 //
 // Tyler 2026-10-18 (the flow) and 2026-10-21 (a slot names ONE item; the game never
 // picks one), built to the art direction spec of 2026-10-21 (Charcoal & Gold):
-//   top       "Slot 3 · tried after slot 2", the Spells | Food & drink | Ammo tabs (a rune spell is a spell, Tyler
+//   top       "Slot 3 · tried after slot 2", the Abilities | Food & drink | Ammo tabs (a rune spell is a spell, Tyler
 //             2026-11-08), Earlier / Later
 //   sentence  the slot read as one editable sentence: "Eat [Salted Trout] when [my HP]
 //             [is at or below] [−45+]%", then "and …" for each further condition (all
@@ -30,6 +30,7 @@ import { heroTitle } from '../hero-title.js';
 import { uiIron } from '../../render/ui-skin.js';
 import { METRICS, MAX_CONDITIONS } from '../../data/condition-metrics.js';
 import { huntOf, partyOf } from '../../session/hunt-sections.js';
+import { treesOf } from '../../session/played-slot.js';
 import { vitalsOf } from '../../session/party-sections.js';
 import { biggestBlowOn } from '../../core/hunt/pull-cycle.js';
 import { carriedOf, skillsOf, equipmentOf } from '../../session/item-sections.js';
@@ -37,13 +38,14 @@ import { rows, text, attr, prop, cls, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { actionIconHtml, itemNameFor } from '../widgets/bits.js';
 import { spendable } from '../widgets/vitals-hub.js';
-import { SLOTS, draftOf, openSlot, cancelOpen, keepInHost, conditionFor, valueIds, blankCondition, doorRule, saveOpen, emptyOpen, moveSlot, editBar, editSet, hosted, opWords, unitWords, countNoun, pickerKey, conditionsAfterPick, valueName } from '../bar-draft.js';
+import { SLOTS, draftOf, openSlot, cancelOpen, keepInHost, conditionFor, valueIds, blankCondition, lessonRule, saveOpen, emptyOpen, moveSlot, editBar, editSet, hosted, opWords, unitWords, countNoun, pickerKey, conditionsAfterPick, valueName } from '../bar-draft.js';
 import { startSupply } from '../rune-supply.js';
 import { runesHtml, patchRunes, runesEdit } from './configure-runes.js';
 import { TABS, tabOf, factsOf, carried, healWarning, weaponWarning, sharedCooldownOf } from '../action-facts.js';
 import { whyFacts, slotWhy, setupNote } from '../slot-waits.js';
 import { rangeFor, subjectsFor, testsFor } from '../action-tests.js';
 import { glyphSvg } from '../launcher.js';
+import { heldCard } from '../launcher-coach.js';
 import { tableOf, rowIn, cellsOf, sentenceOf, compareLines, wasteLine, effectLine, pickHint } from '../action-table.js';
 import { carryFor, carryWords, askCarry } from '../carry-in.js';
 import { whole, sepHtml } from '../../render/format.js';
@@ -244,7 +246,7 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   const tab = tabShown(cs, s, v);
   /* What a use costs and lands is this hero's (cast-facts.js): its bag, the server's store rows, its skills, its supply setting, its worn ammo. */
   const facts = { bag, store: set.store, skills: skillsOf(cs), set, worn: /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo };
-  const table = tableOf(tab, { discipline: set.discipline, role: set.role, bag, store: set.store, skills: facts.skills, set, worn: facts.worn, picked: d.action });
+  const table = tableOf(tab, { discipline: set.discipline, role: set.role, bag, store: set.store, skills: facts.skills, trees: treesOf(cs), set, worn: facts.worn, picked: d.action });
   const picked = rowIn(table, d.action);
   /* THE TOP LINE */
   text(root.querySelector('.ca-rank'), t('hunting.slot', { open: s.open + 1, open2: s.open === 0 ? t('hunting.tried_first') : t('hunting.tried_after_slot', { open: s.open }) }));
@@ -407,7 +409,7 @@ renderConfigureAction.act = function actConfigureAction(ctx, body, action, ev, h
       /* A slot with no condition yet, or still holding the last pick's own untouched, starts with its action's own, written
          on it: food at HP below 50%, drink at mana below 30%, a heal or a shield under its threshold, an area at two monsters
          (nothing hidden behind it). Conditions the player changed are theirs and stay (bar-draft.js conditionsAfterPick). */
-      d.conditions = doorRule(cs.live?.lessonDoor?.(), d.action) || conditionsAfterPick(d.conditions, was, d.action);
+      d.conditions = lessonRule((heldCard(ctx) || {}).id === 'king_ahead', d.action) || conditionsAfterPick(d.conditions, was, d.action);
     }
     else if (x === 'all') v.all = true;
     else if (x === 'find') {

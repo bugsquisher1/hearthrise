@@ -5,7 +5,7 @@
 // the next hunt started Depths higher up. The hunt's own rules let most pieces on while it runs (hr_hunt_equip, gear-gate.js huntPlan), so the
 // card sends that. A piece those rules refuse is named, and going out for it stays the player's own press.
 //
-//   upgradesIn(cs, taken)        one hero's upgrades: { ops, now, held } (`now` picks go on in the hunt, `held` wait for town). A free Rare is
+//   upgradesIn(cs, taken, party) one hero's upgrades: { ops, now, held } (`now` picks go on in the hunt, `held` wait for town). A free Rare is
 //                                the account's, so one given to a hero (`taken`) is not offered to the next. Pure
 //   huntUpgradesOf(peers)        that for every hero of `peers`, in order: [{ cs, ops, now, held }], heroes with nothing better left out. Pure
 //   depthAtStake(goers)          can "go back in" cost Depth: a goer hunts deeper than its ground opens. All of them gone, the next hunt starts
@@ -19,13 +19,13 @@ import { dangerOf, depthOf } from '../session/danger-sections.js';
 import { answerLost } from '../session/market-gesture.js';
 import { huntEquip } from '../session/hunt-equip-intents.js';
 import { upgradePlan } from './upgrade-plan.js';
-import { wearInput } from './widgets/upgrade-line.js';
+import { freeInParty, wearInput } from './widgets/upgrade-line.js';
 import { huntGear, huntPlan, huntPendingSlots } from './gear-gate.js';
 
 const keyOf = (p) => p.slot + ':' + (p.piece || p.id);
 
-export function upgradesIn(cs, taken = new Set()) {
-  const hero = wearInput(cs), plan = upgradePlan(Object.assign({}, hero, { free: hero.free.filter((p) => !taken.has(p.id)) }));
+export function upgradesIn(cs, taken = new Set(), party = [cs]) {
+  const hero = wearInput(cs), plan = upgradePlan(Object.assign({}, hero, { free: freeInParty(cs, hero.free, taken, party) }));
   const cut = huntPlan(cs, plan), on = new Set(cut.picks.map(keyOf)), coming = new Set(huntPendingSlots(cs));
   for (const p of cut.picks) if (p.piece) taken.add(p.piece);
   /* a slot whose piece is still on its way is judged once it is on */
@@ -34,7 +34,7 @@ export function upgradesIn(cs, taken = new Set()) {
 
 export function huntUpgradesOf(peers) {
   const taken = new Set();
-  return peers.map((cs) => Object.assign({ cs }, upgradesIn(cs, taken))).filter((u) => u.now.length || u.held.length);
+  return peers.map((cs) => Object.assign({ cs }, upgradesIn(cs, taken, peers))).filter((u) => u.now.length || u.held.length);
 }
 
 export const depthAtStake = (goers) => goers.some((cs) => {
@@ -45,9 +45,10 @@ export const depthAtStake = (goers) => goers.some((cs) => {
 export async function equipInHunt(account, slots) {
   const taken = new Set();
   let on = 0, stop = /** @type {{ ok: false, error: string } | null} */ (null);
-  for (const cs of slots.map((s) => account.character(s))) {
-    if (!cs || cs.status === 'closed' || !huntGear(cs)) continue;
-    const { ops, now } = upgradesIn(cs, taken);
+  const party = slots.map((s) => account.character(s)).filter((cs) => cs && cs.status !== 'closed');
+  for (const cs of party) {
+    if (cs.status === 'closed' || !huntGear(cs)) continue;
+    const { ops, now } = upgradesIn(cs, taken, party);
     if (!now.length) continue;
     const r = await huntEquip(account, cs, Object.assign({}, ops));
     if (r.ok === true) { on += now.length; continue; }

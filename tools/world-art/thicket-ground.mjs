@@ -17,6 +17,7 @@ import { rgb, stone, VOID } from './stonework.mjs';
 import { rockMask, farFrom } from './cavework.mjs';
 import { drawing, turf, water, sow, plant } from './woodwork.mjs';
 import { T, lanesOf, calmOf, cellAt, keepDry, stoneFord, runPainter } from './ground-kit.mjs';
+import { relight, swapOn } from './relight.mjs';
 import GRID from '../../src/data/world/maps/meadowbrook_thicket.grid.js';
 
 const ROWS = GRID.rows, GW = ROWS[0].length, W = GW * T, H = ROWS.length * T;
@@ -116,6 +117,28 @@ const GREAT = [['oak', 3.2, 16.9, 0], ['oak', 23.8, 15.8, 1], ['oak', 25.8, 25.6
   ['birch', 26, 2.9, 0], ['birch', 24.6, 2.4, 1], ['birch', 34.6, 2.9, 1], ['birch', 1.1, 4.6, 0], ['birch', 1.3, 9.6, 1], ['birch', 16.8, 11.8, 0], ['birch', 18.2, 12.3, 1], ['birch', 21, 12.6, 0], ['birch', 6.6, 13.6, 1], ['birch', 35, 9.8, 0], ['birch', 58.6, 5.6, 0],
   ['fallen', 17.6, 10.6, 0], ['crag', 15.4, 14.6, 0], ['crag', 45.4, 27.2, 1], ['briar', 53.6, 12.95, 0], ['briar', 40.4, 11.9, 1], ['briar', 35.6, 24.7, 0], ['dead', 34, 39.4, 0]];
 
+/* the hour: the sun low in the upper right, coming through the trunks over every clearing in shafts; the wood between them in its own shade.
+   A clearing, in tiles: [x, y, reach across, reach down, then its shafts from its middle: where, half its width] */
+const CLEARINGS = [
+  [49.6, 33, 7.8, 4.4, [[-6.4, 1.5], [-0.2, 2.9], [5.8, 1.5]]], [14.6, 19, 7.6, 4.8, [[-4.6, 2.2], [1.8, 2.6]]], [16.4, 4.6, 7.6, 3.8, [[-5.4, 1.4], [0.6, 2.4], [5.6, 1.6]]],
+  [50, 5.8, 7.2, 4.2, [[-2.2, 2.8], [4.6, 1.5]]], [45.4, 19.8, 7.8, 4.4, [[-5.6, 1.6], [0.4, 1.9], [5.2, 2.2]]], [10.6, 32.8, 7.4, 4.2, [[-3.4, 2.7], [3.6, 1.7]]],
+];
+const HOUR = [[0.46, 0.53, 0.52], [0.58, 0.64, 0.58], [0.72, 0.76, 0.66], [0.86, 0.86, 0.72], [0.98, 0.95, 0.79], [1.1, 1.06, 0.88], [1.24, 1.26, 1.06], [1.38, 1.46, 1.24]];
+/** `open`: how far a px is from the wood, px. */
+function hourAt(px, py, open) {
+  const x = px / T, y = py / T; let best = 0.12 + Math.min(1, open / 44) * 0.16;
+  for (const [i, [cx, cy, rx, ry, shafts]] of CLEARINGS.entries()) {
+    if (Math.abs(x - cx) > rx * 1.4 || Math.abs(y - cy) > ry * 1.9) continue;
+    const room = Math.max(0, 1.34 - Math.hypot((x - cx) / rx, (y - cy) / ry)), s = i * 10;
+    /* a shaft's sides are leaves: they wander, and the light dies over a tile and a half, not at a line */
+    const u = x - cx + (y - cy) * 0.95 + (noise(px, py, 46, 921 + s) - 0.5) * 2 + (noise(px, py, 17, 922 + s) - 0.5) * 1.1 + (noise(px, py, 6, 924 + s) - 0.5) * 0.5;
+    const beam = Math.max(0, ...shafts.map(([m, a], k) => (1 - Math.abs(u - m - (k - 1) * (y - cy) * 0.08) / a) * 1.25)), leaves = noise(px, py, 15, 923 + s) > 0.7 ? 0.66 : 1;
+    const falls = Math.min(1, Math.max(0, (y - cy + ry * 1.46) * 0.45)) * Math.min(1, Math.max(0, (cy + ry * 1.27 - y) * 0.42)), lit = Math.min(1, beam) * leaves * falls * Math.min(1, room + 0.42);
+    best = Math.max(best, Math.min(0.58, room * 0.8), lit);
+  }
+  return best;
+}
+
 /** The whole paint: { width, height, data }. */
 export function paintThicket() {
   const { mask: wood } = rockMask(ROWS, (c) => c === '#', { soft: 13, stray: 0.55, seed: 431 }), { mask: brook } = rockMask(ROWS, (c) => c === '~' || c === '=', { soft: 15, stray: 0.46, scale: 44, seed: 432 }), { mask: ford } = rockMask(ROWS, (c) => c === ':', { soft: 8, stray: 0.5, scale: 26, seed: 433 });
@@ -135,12 +158,16 @@ export function paintThicket() {
     data.set(rgb(c), i * 4);
   }
   stoneFord(ROWS, brook, data, (px, py) => fordAt(px, py, true));
+  const bare = Buffer.from(data);
   const inWood = (x, y) => wood[y * W + x] === 1 && cell(x, y) === '#', over = (x, y) => (wood[y * W + x] === 1 || brook[y * W + x] === 1) && '#~'.includes(cell(x, y));
   const of = { oak: drawing(TS + 'town_oak.png'), fir: drawing(TS + 'town_fir.png'), spruce: drawing(TS + 'town_spruce.png'), dead: drawing(TS + 'town_dead_oak.png'), old: drawing(PO + 'oak.png', LEAFED), birch: drawing(PO + 'birch.png', HALF), fallen: drawing(PO + 'fallen-oak.png'), crag: drawing(PO + 'crag.png'), briar: drawing(PO + 'briar.png') };
   const near = (x, y) => GREAT.some(([id, a, b]) => Math.abs(x - a * T) < of[id].w * (LOW.includes(id) ? 0.5 : 0.22) && y > b * T - of[id].h * 0.5 && y < b * T + (LOW.includes(id) ? 30 : 8));
   const young = drawing(TS + 'town_spruce_young.png'), birch = of.birch, pine = drawing('world/common/pine.png', UNDER), low = drawing(TS + 'town_shrub_low.png', UNDER), shrub = drawing(TS + 'town_shrub.png', UNDER), fern = drawing(TS + 'town_fern.png'), bramble = drawing('world/forest/th_bramble.png');
   sow(sheet, (x, y) => inWood(x, y) && !near(x, y) && toBrook[y * W + x] > 16, [[birch, 0.9, 40], [young, 1.2, 56], [pine, 1.5, 34], [low, 4, 22], [shrub, 1.4, 26], [fern, 1.6, 34], [bramble, 0.6, 44]], { step: 26, seed: 491, wild: 11, kindAt: (x, y) => (x < 29 * T && y < 14 * T ? [0, 1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6]) });
   for (const [id, x, y, turned] of [...GREAT].sort((a, b) => a[2] - b[2])) plant(sheet, of[id], Math.round(x * T), Math.round(y * T), { turned: !!turned, solid: over, shade: LOW.includes(id) ? undefined : '#0b0a0c' });
+  /* the brook keeps the sky in it, not the boughs over it; the slime's green is no grass's */
+  relight(sheet, { stages: HOUR, without: ['#7ccf4a'], rag: 0.2, at: (x, y) => (brook[y * W + x] && data.readUInt32LE((y * W + x) * 4) === bare.readUInt32LE((y * W + x) * 4) ? null : hourAt(x, y, Math.min(toWood[y * W + x], 99))) });
+  swapOn(sheet, (x, y) => !'#~'.includes(cell(x, y)), { '#0b0a0c': '#17141a' });
   return { width: W, height: H, data };
 }
 

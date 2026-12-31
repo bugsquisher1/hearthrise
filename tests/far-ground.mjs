@@ -11,7 +11,7 @@
 //         sold loot less the store bill)
 //   FG-2  on Careful and Steady it kills at most KILLS_MAX of what the same style at the ground's entry Level kills an hour: a drop is a kill's.
 //         A PARTY OF FOUR is held to it too (FOURS: every account hunts as a four, Tyler 2026-12-12); one lone cell has a written allowance (LONE_MAX)
-//   FG-3  Careful and Steady never die there (C-3), and Bold does
+//   FG-3  nobody dies there to SAFE_DEPTH, however far over the hero the ground is (C-3), and one Depth past it a hero does
 //   FG-4  one engine: the watched and the closed far hunt answer alike, digit for digit
 //   FG-6  the page's words are the pay's (src/shell/hunt-list.js aboveWords, LOSES_GOLD_UNDER; QA pass 12: "loses gold" over a Level 30 that made
 //         1,861 an hour, "can lose gold" over ones that lost 2.7k to 3.5k): "loses gold" where every played cell loses, "low pay" where every one
@@ -22,7 +22,7 @@
 //   node tests/far-ground.mjs            the guard (9 rows x 5 to 6 cells and 18 word cells x 1 h, about a minute)
 //   node tests/far-ground.mjs --mutate   planted readings must each turn their own arm red (the rule in the engine is tests/hunt-core/amount.mjs
 //                                        `under`, whose mutants take it off each stance, off the heals and onto the blows it takes)
-// ci-step: economy-selftests | Far ground - a ground far above a hero never pays it more than its own, and Careful and Steady never die there
+// ci-step: economy-selftests | Far ground - a ground far above a hero never pays it more than its own, and nobody dies there to Depth 25
 // ci-run: node tests/far-ground.mjs --keep-world
 // ci-run: node tools/mutant-gate.mjs node tests/far-ground.mjs --mutate --reuse-world
 // mutant-anchors: none — every mutant is a planted reading of the measured world, never a file
@@ -34,7 +34,7 @@ import { tmpdir } from 'node:os';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { isMain } from './_is-main.mjs';
 import { storeUsePrice } from '../src/data/supply-basics.js';
-import { DANGER_GROUNDS } from '../src/data/danger.js';
+import { DANGER_GROUNDS, DEEP, DEPTHS, SAFE_DEPTH, DEPTH_LIMIT } from '../src/data/danger.js';
 import { depthStep } from '../src/core/wage.js';
 import { playCells } from '../tools/balance-program/redesign/held-four.mjs';
 import { aboveWords } from '../src/shell/hunt-list.js';
@@ -50,7 +50,7 @@ export const ROWS = Object.freeze([
 /* FG-6's cells: [the hero's Level, the far ground, the Risk, what its line must say, [style, the new hero's bar?] x 2] */
 export const WORDS = Object.freeze([
   [5, 'mosslight_glade', 'careful', 'low', ['hammer', true], ['bow', false]], [22, 'hasks_ford', 'careful', 'can', ['tank', true], ['hammer', false]],
-  [67, 'krells_hold', 'steady', 'can', ['hammer', true], ['hammer', false]], [20, 'hasks_ford', 'careful', 'can', ['hammer', false], ['tank', false]],
+  [79, 'ash_gardens', 'steady', 'can', ['bow', true], ['tank', false]], [20, 'hasks_ford', 'careful', 'can', ['hammer', false], ['tank', false]],
   [30, 'pyre_field', 'careful', 'loses', ['hammer', true], ['hammer', false]], [40, 'pyre_field', 'careful', 'loses', ['hammer', true], ['bow', false]],
   [40, 'krells_hold', 'careful', 'loses', ['hammer', true], ['hammer', false]], [10, 'muster_barrows', 'steady', 'loses', ['bow', true], ['bow', false]],
   [5, 'coppercap_warrens', 'steady', 'loses', ['bow', true], ['bow', false]],
@@ -61,12 +61,13 @@ export const FAR_UNDER = 20, OWN_MAX = 0.8, KILLS_MAX = 0.55;
 /* FG-2 for a party of four: [Level, styles, the far ground]. The rule a player meets, at KILLS_MAX with no allowance.
    OWED, not judged yet: a Level 20 four with no tank reads 0.60 at Hask's Ford on Careful, before and after the walk (12-targets section 44). */
 export const FOURS = Object.freeze([[30, ['hammer', 'bow', 'mage', 'healer'], 'muster_barrows'], [30, ['tank', 'healer', 'hammer', 'mage'], 'muster_barrows'], [20, ['tank', 'healer', 'hammer', 'mage'], 'hasks_ford']]);
-/* THE ONE ALLOWANCE, a lone hero's (12-targets section 44). Bosses are met from the front since 2026-12-26 (src/core/hunt/roles.js metInFront), and
+/* THE TWO ALLOWANCES, a lone hero's (12-targets section 44). Bosses are met from the front since 2026-12-26 (src/core/hunt/roles.js metInFront), and
    that walk costs a lone hammer at the Barrows' own Level 2.4% of its kills (105.6 to 103.0 an hour, 24 seeds), so the far hammer, no stronger
-   (57.3 to 57.4), reads 0.557 of it. The fours read 0.45 and 0.51 with and without the walk. Every other cell keeps KILLS_MAX. */
-export const LONE_MAX = Object.freeze({ '30:hammer:mosslight_glade:muster_barrows:careful': 0.57 });
-/* ROWS[2]'s own sample on Bold: a Level 20 hammer at Hask's Ford falls about once in 4 to 5 hours, so two hours read no death by luck (2026-12-22: 0 of 2
-   and 3 of 16 on one engine, 1 of 2 and 4 of 16 on the one before it). */
+   (57.3 to 57.4), reads 0.557 of it. The fours read 0.45 and 0.51 with and without the walk. Every other cell keeps KILLS_MAX.
+   0.57 until a Tempering rank gave 4 item Levels: 0.598 for the hammer and 0.576 for the mage (Tyler, 2026-12-27: "Yes, allow it"). It still pays them
+   0.65 and 0.57 of their own ground's Level XP. */
+export const LONE_MAX = Object.freeze({ '30:hammer:mosslight_glade:muster_barrows:careful': 0.61, '30:mage:mosslight_glade:muster_barrows:careful': 0.59 });
+/* ROWS[2]'s own sample past the safe Depths. */
 const HOURS = 1, SEEDS = 2, BOLD_SEEDS = 16, FOUR_SEEDS = 4;
 const WORLD_FILE = join(tmpdir(), 'hr-far-ground-world.json');
 const key = (r, what) => r.join(':') + ':' + what;
@@ -80,7 +81,7 @@ export async function measure() {
   for (const r of ROWS) {
     const far = r[3], floor = DANGER_GROUNDS[far].floorStep;
     for (const risk of SAFE) { add(r, 'own:' + risk, { ground: r[2], risk }); add(r, 'far:' + risk, { ground: far, risk, start: floor }); }
-    add(r, 'far:bold', { ground: far, risk: 'bold', start: floor, seeds: r === ROWS[2] ? BOLD_SEEDS : SEEDS });
+    add(r, 'far:bold', { ground: far, risk: 'bold', start: DANGER_GROUNDS[far].topStep + DEEP.stepsPerDepth * (SAFE_DEPTH + 1 - DEPTHS), limit: DEPTH_LIMIT.max, seeds: r === ROWS[2] ? BOLD_SEEDS : SEEDS });
     add(r, 'level', { ground: far, L: DANGER_GROUNDS[far].entryLevel });
   }
   add(ROWS[2], 'closed', { ground: ROWS[2][3], start: DANGER_GROUNDS[ROWS[2][3]].floorStep, windowMs: 600000 });
@@ -120,9 +121,9 @@ export function judge(w) {
       if (net > OWN_MAX) red.push(`FG-1 ${name} on ${s}: ${net.toFixed(2)} of its own ground's net gold, over ${OWN_MAX}`);
       const most = LONE_MAX[key(r, s)] || KILLS_MAX;
       if (kills > most) red.push(`FG-2 ${name} on ${s}: ${kills.toFixed(3)} of an at-Level hero's kills, over ${most}`);
-      if (f.deaths !== 0) red.push(`FG-3 ${name} on ${s}: ${f.deaths} death(s), and Careful and Steady never die (C-3)`);
+      if (f.deaths !== 0) red.push(`FG-3 ${name} on ${s}: ${f.deaths} death(s), and nobody dies to Depth ${SAFE_DEPTH} (C-3)`);
     }
-    if (!(at('far:bold').deaths > 0)) red.push(`FG-3 ${name} on bold: no death, so a far ground is no risk on Bold`);
+    if (!(at('far:bold').deaths > 0)) red.push(`FG-3 ${name} at Depth ${SAFE_DEPTH + 1}: no death, so a far ground is no danger past the safe Depths`);
   }
   for (const f of FOURS) {
     const name = `Four at Level ${f[0]} (${f[1].join(', ')}) at ${f[2]}`, base = w[fourKey(f, 'level')], under = DANGER_GROUNDS[f[2]].entryLevel - f[0];
@@ -158,9 +159,9 @@ export function mutants(w) {
     ['a far hero kills as an at-Level one does', 'FG-2', plant((m) => { c(m, 'far:careful').kills = c(m, 'level').kills; })],
     ['a far four kills over the limit', 'FG-2', plant((m) => { m[fourKey(FOURS[0], 'careful')].kills = m[fourKey(FOURS[0], 'level')].kills * 0.56; })],
     ['a far four was never played', 'FG-2', plant((m) => { delete m[fourKey(FOURS[1], 'steady')]; })],
-    ['the lone hammer passes its allowance', 'FG-2', plant((m) => { m[key(ROWS[5], 'far:careful')].kills = m[key(ROWS[5], 'level')].kills * 0.58; })],
+    ['the lone hammer passes its allowance', 'FG-2', plant((m) => { m[key(ROWS[5], 'far:careful')].kills = m[key(ROWS[5], 'level')].kills * 0.62; })],
     ['the allowance reaches its Steady too', 'FG-2', plant((m) => { m[key(ROWS[5], 'far:steady')].kills = m[key(ROWS[5], 'level')].kills * 0.56; })],
-    ['the allowance reaches another way to fight', 'FG-2', plant((m) => { m[key(ROWS[6], 'far:careful')].kills = m[key(ROWS[6], 'level')].kills * 0.56; })],
+    ['the allowance reaches another way to fight', 'FG-2', plant((m) => { m[key(ROWS[6], 'far:careful')].kills = m[key(ROWS[6], 'level')].kills * 0.6; })],
     ['Steady dies far above its Level', 'FG-3', plant((m) => { c(m, 'far:steady').deaths = 1; })],
     ['Bold never dies far above its Level', 'FG-3', plant((m) => { c(m, 'far:bold').deaths = 0; })],
     ['a cell was never played', 'FG-1', plant((m) => { delete m[key(r, 'far:steady')]; })],

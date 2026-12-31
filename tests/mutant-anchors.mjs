@@ -189,6 +189,14 @@ export function mutantLists(src, { all = false, file = null, register = REGISTER
     if (end < 0) continue;
     out.push({ name: m[1], line: src.slice(0, m.index).split('\n').length, text: src.slice(at, end), named });
   }
+  /* `const Q = 'src/x.js', MUTANTS = [` (2026-12-28): the list is not its line's first name, so four files stood unread and fx-settings' FS-9 went stale unseen
+     until v0.3.58's full run */
+  for (const m of src.matchAll(/^[ \t]*(?:export\s+)?(?:const|let)\s+[A-Za-z_$][\w$]*\s*=\s*[^[{\n;].*?,\s*([A-Za-z_$][\w$]*)\s*=\s*([[{])[ \t]*(?:\/\/.*)?$/gm)) {
+    if (!(reg.names.has(m[1]) || LIST_NAME.test(m[1])) || reg.not.has(m[1])) continue;
+    const at = m.index + m[0].lastIndexOf(m[2] + m[0].slice(m[0].lastIndexOf(m[2]) + 1));
+    const end = closeOf(src, at);
+    if (end > 0) out.push({ name: m[1], line: src.slice(0, m.index).split('\n').length, text: src.slice(at, end), named: true });
+  }
   return out;
 }
 
@@ -247,6 +255,10 @@ function constants(src, ctx) {
         if (typeof v === 'string' || Number.isFinite(v) || (typeof v === 'function' && !isOpaque(v) && /=>/.test(m[2]))) ctx.env[k] = v;
       }
     } catch { /* stays opaque */ }
+  }
+  /* the plain strings of a line that ends by opening a list: `const Q = 'src/x.js', MUTANTS = [` */
+  for (const m of src.matchAll(/^[ \t]*(?:export\s+)?(?:const|let)\s+(.*,)\s*[A-Za-z_$][\w$]*\s*=\s*[[{][ \t]*(?:\/\/.*)?$/gm)) {
+    for (const [, k, , v] of m[1].matchAll(/([A-Za-z_$][\w$]*)\s*=\s*(['"])([^'"\\]*)\2\s*,/g)) if (!(k in ctx.env)) ctx.env[k] = v;
   }
   /* multi-line UPPER_CASE data tables: `const FILES = { renderers: 'src/…', … };` */
   for (const m of src.matchAll(/^(?:export\s+)?const\s+([A-Z_][A-Z0-9_]*)\s*=\s*(?:Object\.freeze\()?([[{])/gm)) {
@@ -744,6 +756,7 @@ function selftest() {
     };
     const FAULTS = (a) => `const FAULTS = [\n  ['f1', 'src/a.js', '${a}', ''],\n  ['f2', 'src/a.js', 'export const x = 1;', ''],\n];\n`;
     which('a stale anchor in a list under a new name (its shape reads it)', FAULTS('export const z = 3;'), /STALE .*FAULTS "f1"/);
+    which('a list declared after a comma (`const Q = …, MUTANTS = [`)', "const Q = 'src/a.js', PLANTS = [\n  ['late', Q, 'export const z = 3;', ''],\n];\n", /STALE .*PLANTS "late"/);
     which('the same list with live anchors is read and green', FAULTS('export const y = 2;'), 0, { more: 2 });
     which('a self-check silencer pair by its name (GATE_BLIND)', "const GATE_BLIND = ['select 8', 'select 0'];\n", /STALE .*GATE_BLIND/);
     const BODY = "const BODY = { a: { find: 'select 6', repl: 'x' } };\n";

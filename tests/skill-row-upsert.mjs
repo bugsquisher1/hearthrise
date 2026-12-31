@@ -74,6 +74,54 @@ const LATE_SKILL = 'ranged';   // the incident skill (stonemason) was cut in the
 const SEEDED_SKILL = 'defense';   // mining left hr_skills with the bench cut (1079), Inner Flame with its retirement (1162-1164): the combat skills stay
 const JUNK_SKILL = 'definitely_not_a_skill_zzz';
 
+/** SKILL-8, the one rule that reads the file and no database: the file mutant is judged by it alone (HR_SKILL_ROW_TEXT). */
+async function textRules() {
+  /* ── SKILL-8 — §0's PREDECESSOR ANCHOR MUST DISCRIMINATE (Security S1) ────
+     THIS IS THE ONLY ASSERTION HERE THAT DOES NOT NEED A DATABASE, and it
+     guards the mistake that has now been made three times on this one chain:
+     anchoring a "has my predecessor been applied?" gate on a term the
+     predecessor merely MENTIONS rather than on the thing it CHANGED.
+
+     This file's §0 first anchored on `too_many_equip_ops`. Measured over the
+     two hr_apply bodies: fight-carry 1, equip-release-codes 2 — because
+     fight-carry's equip block is what RAISES the code. The gate would have
+     passed against a database that never received equip-release-codes. The
+     same class mis-certified equip-release-codes itself as applied to
+     production when it had not been.
+
+     So: every term §0 uses must be ABSENT from the predecessor-of-the-
+     predecessor and PRESENT in the predecessor. A positive and a negative
+     control, which is the only shape of this check that can fail honestly. */
+  const readMig = async (f) => (await readFile(
+    join(ROOT, 'supabase', 'migrations', f), 'utf8')).replace(/\r\n/g, '\n');
+  const applyBody = (sql) => {
+    const i = sql.indexOf('create or replace function public.hr_apply(');
+    return i < 0 ? '' : sql.slice(i, sql.indexOf('\nend $$;\n', i));
+  };
+  const ANCHOR = "'bad_equip', 'unknown_equip_slot', 'wrong_slot', 'requirement_not_met',";
+  const mine = await readMig('2026-08-18-skill-row-upsert.sql');
+  const s0 = mine.slice(0, mine.indexOf('-- ── 1. hr_apply'));
+  ok(s0.includes(ANCHOR.replace(/'/g, "''")),
+    'SKILL-8: §0 no longer checks the c_release_codes array literal — it is back to a term that '
+    + 'fight-carry also contains, so the predecessor gate cannot refuse an unpatched database.');
+  const fcBody = applyBody(await readMig('2026-08-17-fight-carry.sql'));
+  const erBody = applyBody(await readMig('2026-08-18-equip-release-codes.sql'));
+  ok(fcBody.length > 1000 && erBody.length > 1000,
+    'SKILL-8: could not extract one of the two hr_apply bodies — the control is not a control.');
+  ok(!fcBody.includes(ANCHOR),
+    `SKILL-8 (the NEGATIVE control): ${JSON.stringify(ANCHOR)} is present in fight-carry's hr_apply, `
+    + 'so it does NOT discriminate and §0 would pass against a database missing '
+    + 'equip-release-codes. Pick an anchor that is unique to the predecessor.');
+  ok(erBody.includes(ANCHOR),
+    `SKILL-8 (the POSITIVE control): ${JSON.stringify(ANCHOR)} is absent from equip-release-codes' `
+    + 'hr_apply, so §0 would refuse to install onto the very body this file was derived from.');
+  // And the term that FAILED review, named, so nobody reaches for it again.
+  ok(fcBody.includes('too_many_equip_ops'),
+    'SKILL-8: `too_many_equip_ops` is no longer in fight-carry — the historical note in §0 and the '
+    + 'reason this control exists have gone stale; re-measure before trusting either.');
+  return problems;
+}
+
 export async function guard() {
   let db;
   try { ({ db } = await bootReplay()); } catch (e) {
@@ -244,49 +292,7 @@ export async function guard() {
     `SKILL-7: a 12,000,001 XP grant returned ${JSON.stringify(r)} — expected xp_clamp. The `
     + 'per-call ceiling is the only bound on a single grant.');
 
-  /* ── SKILL-8 — §0's PREDECESSOR ANCHOR MUST DISCRIMINATE (Security S1) ────
-     THIS IS THE ONLY ASSERTION HERE THAT DOES NOT NEED A DATABASE, and it
-     guards the mistake that has now been made three times on this one chain:
-     anchoring a "has my predecessor been applied?" gate on a term the
-     predecessor merely MENTIONS rather than on the thing it CHANGED.
-
-     This file's §0 first anchored on `too_many_equip_ops`. Measured over the
-     two hr_apply bodies: fight-carry 1, equip-release-codes 2 — because
-     fight-carry's equip block is what RAISES the code. The gate would have
-     passed against a database that never received equip-release-codes. The
-     same class mis-certified equip-release-codes itself as applied to
-     production when it had not been.
-
-     So: every term §0 uses must be ABSENT from the predecessor-of-the-
-     predecessor and PRESENT in the predecessor. A positive and a negative
-     control, which is the only shape of this check that can fail honestly. */
-  const readMig = async (f) => (await readFile(
-    join(ROOT, 'supabase', 'migrations', f), 'utf8')).replace(/\r\n/g, '\n');
-  const applyBody = (sql) => {
-    const i = sql.indexOf('create or replace function public.hr_apply(');
-    return i < 0 ? '' : sql.slice(i, sql.indexOf('\nend $$;\n', i));
-  };
-  const ANCHOR = "'bad_equip', 'unknown_equip_slot', 'wrong_slot', 'requirement_not_met',";
-  const mine = await readMig('2026-08-18-skill-row-upsert.sql');
-  const s0 = mine.slice(0, mine.indexOf('-- ── 1. hr_apply'));
-  ok(s0.includes(ANCHOR.replace(/'/g, "''")),
-    'SKILL-8: §0 no longer checks the c_release_codes array literal — it is back to a term that '
-    + 'fight-carry also contains, so the predecessor gate cannot refuse an unpatched database.');
-  const fcBody = applyBody(await readMig('2026-08-17-fight-carry.sql'));
-  const erBody = applyBody(await readMig('2026-08-18-equip-release-codes.sql'));
-  ok(fcBody.length > 1000 && erBody.length > 1000,
-    'SKILL-8: could not extract one of the two hr_apply bodies — the control is not a control.');
-  ok(!fcBody.includes(ANCHOR),
-    `SKILL-8 (the NEGATIVE control): ${JSON.stringify(ANCHOR)} is present in fight-carry's hr_apply, `
-    + 'so it does NOT discriminate and §0 would pass against a database missing '
-    + 'equip-release-codes. Pick an anchor that is unique to the predecessor.');
-  ok(erBody.includes(ANCHOR),
-    `SKILL-8 (the POSITIVE control): ${JSON.stringify(ANCHOR)} is absent from equip-release-codes' `
-    + 'hr_apply, so §0 would refuse to install onto the very body this file was derived from.');
-  // And the term that FAILED review, named, so nobody reaches for it again.
-  ok(fcBody.includes('too_many_equip_ops'),
-    'SKILL-8: `too_many_equip_ops` is no longer in fight-carry — the historical note in §0 and the '
-    + 'reason this control exists have gone stale; re-measure before trusting either.');
+  await textRules();
 
   guard.report = [
     `SKILL: ${LATE_SKILL} row created by the grant and accumulated to ${await xpOf(LATE_SKILL)}; `
@@ -368,6 +374,8 @@ async function mutate() {
   noteDirtyTree([...new Set(fileMutants.map((m) => m.file))], { cwd: ROOT });
   const runGuard = (env) => spawnSync(process.execPath, [join(ROOT, 'tests', 'skill-row-upsert.mjs')],
     { encoding: 'utf8', timeout: 900000, env: { ...process.env, ...env } });
+  const clean = runGuard({ HR_SKILL_ROW_TEXT: '1' });
+  if (clean.status !== 0) { console.log(`  ✗ CONTROL: the file as it stands fails its own rule (exit ${clean.status})`); bad++; }
   for (const m of MUTANTS) {
     let out;
     if (m.live) {
@@ -389,7 +397,8 @@ async function mutate() {
       }
       if (!planted) { bad++; continue; }
       await writeFile(path, mutated, 'utf8');
-      try { out = runGuard({}); } finally { await writeFile(path, original, 'utf8'); }
+      /* its own rule alone: a replay from the edited file on took 15 minutes on a busy runner and was cut off there (2026-12-28) */
+      try { out = runGuard({ HR_SKILL_ROW_TEXT: '1' }); } finally { await writeFile(path, original, 'utf8'); }
     }
     /* CAUGHT means a SKILL assertion failed (exit 1) — and not because the chain
        would not apply. A harness exit (2), a timeout or a SKILL-SQL line is not a catch. */
@@ -414,7 +423,7 @@ if (isMain(import.meta.url)) {
     const bad = await mutate();
     (await import('./mutation-safety.mjs')).finish(bad ? 1 : 0);
   }
-  const found = await guard();
+  const found = process.env.HR_SKILL_ROW_TEXT ? await textRules() : await guard();
   if (found.length) {
     console.log('skill-row upsert — FAILED:');
     for (const p of found) console.log('  x ' + p);

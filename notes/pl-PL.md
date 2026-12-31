@@ -1,3 +1,240 @@
+## v0.3.60 — 2026-12-31 (Głębsze polowania)
+
+**Łowiska nie mają już Ryzyka. Zastępuje je Limit Głębi.**
+- Do Głębi 25 drużyna wycofuje się, zanim bohater zginie. Poniżej Głębi 25 bohaterowie mogą zginąć, a zagrożenie rośnie z każdą Głębią.
+- Limit Głębi wynosi od 20 do 500, na początku 25. Drużyna, która polowała przy Ostrożnym lub Zwykłym Ryzyku, schodzi teraz do Głębi 25. Drużyna przy Śmiałym Ryzyku zachowuje swój Limit Głębi.
+- Poniżej Głębi 20 Rzadkie przedmioty trafiają się o 25% częściej u wszystkich.
+- Walki z bossami też nie mają już Ryzyka. Drużyna wycofuje się, zanim bohater zginie, a walka jest wtedy przegrana.
+
+**Osiem łowisk ma własne zagrożenie poniżej Głębi 25.** Rośnie z każdą Głębią.
+- Wspólny cel na łowiskach Polana Mchoświatła, Lodownia i Garbarnie: strzelcy i czarownicy atakują tego samego bohatera i uderzają mocniej. Bohatera oznacza czerwona strzałka.
+- Obrońca na łowiskach Nory Miedzianego Łba i Twierdza Krella: wszystkie potwory uderzają mocniej, a jeden w każdej grupie zmniejsza obrażenia zadawane pozostałym. Oznacza go niebieska tarcza.
+- Posiłki na łowiskach Grzęzawisko i Pole Stosów: wszystkie potwory uderzają mocniej, a do długiej walki dołączają kolejne z następnej grupy.
+- Tropiciele na łowisku Kurhany Kompanii: uderzają dużo mocniej i atakują bohatera o najniższym maksymalnym zdrowiu.
+
+**Zabity bohater wraca na polowanie.** Bohater wraca po 15 minutach. Do końca polowania Limit Głębi jest o 5 mniejszy niż Głębia, na której zginął, ale nie mniejszy niż 25. Wybierz Zostań w mieście, aby bohater nie wracał.
+
+**Złoto za zabicie rośnie wolniej poniżej Głębi 22.** XP rośnie wolniej poniżej Głębi 35. Łupy się nie zmieniają.
+
+**Zbędne Rzadkie przedmioty można przetworzyć zamiast sprzedawać.** Sprzedaż daje złoto. Przetworzenie daje części broni lub części pancerza. Przetworzonego przedmiotu nie można odkupić.
+- Za 10 części i opłatę w złocie dodasz drugą Cechę do Rzadkiego przedmiotu. Pojawią się dwie Cechy, wybierasz jedną. Przedmiot staje się Bardzo Rzadki, a jego poziom rośnie o 10.
+- Opis przedmiotu pokazuje pod Cechą, ile z 10 części już masz.
+- Rzadka broń daje części broni i ich wymaga. Pozostałe Rzadkie przedmioty dają części pancerza i ich wymagają. Przedmioty Unikatowe można tylko sprzedać.
+
+**Kolejka prac.** Za pracą, którą bohater właśnie wykonuje, mogą czekać 3 kolejne. Zaczynają się same. Naciśnij Dodaj do kolejki w oknie Praca. Na razie tylko na komputerze.
+
+**Dodaj wszystkim bohaterom.** Jednym naciśnięciem ustawisz jedzenie lub napój z Magazynu dla całej drużyny. Na razie tylko na komputerze. Zapasy pokazują teraz wszystko, czego możesz użyć, także z Magazynu.
+
+**Nasiona są wspólne dla wszystkich bohaterów.** Kupione i zdobyte nasiona trafiają teraz do Magazynu, więc każdy bohater może je sadzić. Nasiona z toreb twoich bohaterów też tam trafią.
+
+Dom, warsztaty w Pracy i Hartowanie pokazują teraz, który bohater ma brakujący materiał, a obok jest Przenieś do Magazynu.
+
+**Nowe konta mają lepszy pierwszy dzień.** Pierwsze kroki uczą podstaw za jednym razem, a każdy krok daje nagrodę. Kolejne misje czekają w oknie Misje, sześć z nich dotyczy Pracy.
+- Pierwsze kroki wyjaśniają teraz, dlaczego każdy wybór ma znaczenie: których zdolności używać i kiedy, którym drzewkiem talentów iść, jakie jedzenie zabrać i jak głęboko polować.
+- Gdy wybierasz pierwsze drzewko talentów, trzy drzewka stoją obok siebie. Przy każdym widać, co daje po ukończeniu, a co odbiera.
+- Ostatni krok kończy się oknem „Pierwsze kroki ukończone”. Pokazuje ono, co drużyna już osiągnęła, jak długo może jeszcze polować i co ją czeka. Na razie tylko na komputerze.
+- Pierwszy Rzadki przedmiot otwarty na nowym koncie ma własne okno. Pokazuje, co robi jego Cecha i który bohater powinien go założyć. Na razie tylko na komputerze.
+- Pierwszy Król Szczurów pokonany w Kanałach na nowym koncie zawsze zostawia Rzadki przedmiot.
+- Pierwszy bohater sam wydaje punkty talentów i zapełnia pasek akcji po pierwszej wyprawie do Kanałów, tak jak rekruci od początku. To, co ustawisz samodzielnie, zostaje.
+- Pierwsze długie polowanie na nowym koncie raz odnawia wigor każdego bohatera.
+- Broń treningowa świeci teraz na zielono, więc łatwo ją znaleźć w torbie.
+- Grasz już od dawna? Misje opcjonalne są też dla ciebie. Nagrody za to, co już masz za sobą, odbierzesz od razu w oknie Misje.
+
+**Potwory biją mocniej na trzech wczesnych łowiskach.** Dodatkowe obrażenia rosną od Głębi 5 do 15 w Kanałach, Gąszczu Meadowbrook i Wickstead. Drużyna, która nie wytrzymuje na danej Głębi, wycofuje się jak dotąd.
+
+**Broń od 10. poziomu jest na początku dużo silniejsza.** Na tych trzech łowiskach daje do 16% więcej obrażeń i leczenia. Premia maleje, gdy bohaterowie przerastają łowisko. Sklep pokazuje zmianę obrażeń.
+
+**Nagroda dzienna.** Otwórz okno Nagroda dzienna z menu i wybierz jedną nagrodę dziennie dla całego konta. Wymaga Premium, a w czasie bety każdy bohater ma Premium. Opuszczony dzień nic nie kosztuje. Z pierwszą nagrodą przychodzi wilcze szczenię, które rośnie z kolejnymi odebranymi nagrodami.
+
+**Pięć zdolności ostatecznych jest silniejszych.**
+- Powalenie zadaje o 43% więcej obrażeń.
+- Kopie Luźnej Oprawy zadają potrójne obrażenia zamiast podwójnych.
+- Powrót z Kart walczy u twojego boku przez 20 sekund zamiast 12.
+- Wszyscy Razem zajmuje teraz miejsce Przeszywającego Strzału, więc może stać obok Salwy Płomieni.
+- Nie Puszczaj zajmuje teraz miejsce Rzutu Dobijającego, więc może stać obok Przebicia.
+
+**Więcej wspomnień.**
+- Księga ma Kolekcję wszystkich Cech, przedmiotów Unikatowych i rzadkich łupów znalezionych na twoim koncie, z szansą na każdy z nich.
+- Raport z polowania porównuje XP/h i Zysk/h z twoim ostatnim polowaniem na tym samym łowisku.
+- Polowania pokazują największą Głębię osiągniętą na każdym łowisku oraz Płonącą Wieżę z liczbą pięter.
+- Pokonanie Lorda Krella daje tytuł Zguba Krella.
+
+**Łatwiejsza obsługa.**
+- Bohater z nową zdolnością lub punktami talentów do wydania ma małą ikonę przy portrecie. Naciśnij ją, aby tam przejść.
+- W Raporcie z polowania sprzedasz, przetworzysz lub odłożysz Rzadki przedmiot zaraz po otwarciu Pieczęci.
+- Pieczęcie tej samej rzadkości mają jedną wspólną kartę. Znika po 45 sekundach. Karta przedmiotu Unikatowego zostaje, dopóki jej nie zamkniesz.
+- Załóż wszystko używa też ekwipunku z toreb innych bohaterów i z Magazynu.
+- Założony przedmiot Unikatowy, który nie działa, jest oznaczony w oknie Postać i w Opisie przedmiotu.
+- Na komputerze gra zawsze pokazuje nowy interfejs.
+
+**Poprawki.**
+- Bohaterowie nie przeskakują już, gdy gra zapisuje polowanie.
+- Torba liczy Pieczęcie każdej rzadkości osobno.
+- Zebrane złoto nie spada już w trakcie polowania.
+- Opis przedmiotu znów pokazuje przyciski przy Rzadkim przedmiocie, który pomaga tylko bohaterowi o innej roli.
+
+## v0.3.59 — 2026-12-29 (Poprawka zawieszonego ekranu)
+
+- Ekran nie zawiesza się już w Kanałach u bohaterów na poziomach od 5 do 7 z Kosą na Łańcuchu lub Duchowymi Ostrzami.
+
+## v0.3.58 — 2026-12-28 (Żywsze polowania)
+
+**Są teraz 33 zdolności ostateczne.** Ma ją każde drzewko talentów. Bohater dostaje ją za darmo z ósmym punktem talentu w drzewku, niezależnie od wybranego tam Talentu.
+- Bohater może mieć na pasku akcji jedną zdolność ostateczną naraz. Dodaj ją z okna Talentów.
+- Jeśli pasek akcji bohatera nie był nigdy zmieniany, zdolność ostateczna już na nim jest. Jeśli był, wybierz Dodaj zdolność ostateczną w Zadaniach.
+- Bohaterowie, którzy mieli wybraną zdolność ostateczną, zachowują ją i mają teraz także polecany tam Talent.
+
+**Nowa broń: Duchowe Ostrza.** Trzy świecące ostrza krążą wokół ciebie, a twoje ręce pozostają puste. Tną wrogów z bliska i korzystają z umiejętności Magia.
+- Ostrza są twoją zbroją. Każde ostrze przy bohaterze zmniejsza otrzymywane obrażenia o 4%. Zdolności wysyłają ostrza, a do ich powrotu otrzymujesz więcej obrażeń.
+- Dziewięć zdolności i trzy zdolności ostateczne, w tym Szeroka Orbita, Skrzyżowane Ostrza i Wszystkie Ostrza.
+- Trzy drzewka talentów: Wiatraczek do obrażeń obszarowych, Pewny Lot na jeden cel i Pod Ręką do ochrony drużyny.
+- Dwa nowe warunki na Pasku akcji: Ostrza przy bohaterze i Ostrza wysłane.
+- Każdy poziom ekwipunku ma własny wygląd. Sklep sprzedaje Żelazne i Okute Duchowe Ostrza, a lepsze zdobywa się na polowaniach.
+- Dwa nowe przedmioty Unikatowe: Czwarte Ostrze można zdobyć na łowisku Bród Haska, a Ćmy z Latarni na łowisku Polana Mchoświatła.
+- Nowi bohaterowie mogą zacząć z Ćwiczebnymi Duchowymi Ostrzami.
+- Miecz bez tarczy korzysta teraz ze zdolności i drzewek talentów zestawu Miecz i tarcza.
+
+**Cała grupa potworów atakuje twojego pierwszego bohatera w szeregu.** To twój Tank, jeśli go masz. Bez Tanka jest to bohater, za którym idzie drużyna, więc postaw tam kogoś wytrzymałego. Strzelcy, Czarownicy i Tropiciele sami wybierają cele, gdy podejdą blisko, a Wyzwanie ściąga całą grupę na twojego Tanka.
+
+**Potwory nie czekają już w kręgu.** Na każdym łowisku odpoczywają teraz, jedzą, rozmawiają, ćwiczą walkę albo chodzą po okolicy, dopóki nie przyjdzie twoja drużyna. W Gąszczu Meadowbrook wilki Starej Szaroszczęki leżą wokół martwego jelenia.
+
+**Potwory uderzają mocniej na Głębiach większych niż 25 na łowisku Lodownia i na wszystkich późniejszych.** Każda kolejna Głębia zwiększa obrażenia, aż do 18% więcej na Głębi 35. Zdrowie potworów oraz XP i złoto za zabicie się nie zmieniają. Do Głębi 25 włącznie nic się nie zmienia.
+
+**Ładunek Wybuchowy Goblina Kopacza zadaje o 40% mniej obrażeń na łowisku Nory Miedzianego Łba.** Trafia całą drużynę i powodował tam większość śmierci. Nadal trafia wszystkich twoich bohaterów.
+
+**Wyślij bohatera na pomoc tylnemu rzędowi.** Bohater z bronią do walki wręcz lub oszczepem może teraz ruszyć do bohatera z tylnego rzędu, który został odcięty od drużyny. Na pasku akcji ustaw jeden z jego ataków z warunkiem Wróg atakuje: Dowolnego bohatera dystansowego. Atak ściąga do 3 trafionych wrogów. Ten atak nie jest używany w innych walkach, więc dodaj go też do drugiego miejsca, jeśli chcesz jedno i drugie. Jeśli nikt nie ma takiego ustawienia, przy pierwszej takiej sytuacji pojawi się podpowiedź. Ścigani bohaterowie z tylnego rzędu sami wycofują się teraz w stronę tanka.
+
+**Ataki z runą dla Kosy na Łańcuchu i Oszczepu.** Pełny Krąg, Krąg Żniw, Przebicie i Kolczasty Oszczep zużywają teraz Runę Rozdarcia przy każdym użyciu. Bohaterowie najpierw biorą własne runy, a potem w trakcie polowania kupują Proste, po 1 gp za 2 użycia.
+- Pełny Krąg i Krąg Żniw nakładają teraz Krwawienie. Ich cios zadaje o 40% mniej obrażeń niż wcześniej.
+- Przebicie i Kolczasty Oszczep zadają około dwa razy więcej obrażeń. Przebicie trafia do 3 wrogów zamiast 2.
+
+**W Sklepie sprzedasz wiele Rzadkich przedmiotów naraz.** „Zaznacz zbędne Rzadkie” wybiera te, których nie potrzebuje żaden bohater. Unikatowe i Bardzo Rzadkie pomija.
+
+**Załóż ulepszenia wybiera lepsze Rzadkie.** Zakłada teraz lepszy Rzadki przedmiot, nawet jeśli jedna statystyka spada, i pokazuje, co spada.
+
+**Dziewiętnaście nowych zleceń od Tamsin.** Każde otwarte łowisko ma teraz co najmniej jedno. Ostatnie dotyczą Szubienicznej Bramy.
+
+**Pierścienie i kolczyki na 30. Poziom.** Sklep sprzedaje trzy nowe pierścienie i dwie nowe pary kolczyków po 45 000 gp.
+
+**„Ulepsz unikat” działa na więcej przedmiotów.** Teraz także na pancerze, tarcze, pasy i peleryny. Unikat przejmuje Poziom i statystyki lepszego przedmiotu, a zachowuje własny efekt. Lepszy przedmiot zostaje zniszczony.
+
+**Blask Żaru jest tańszy.** Kosztuje około 300 000 gp zamiast około 2 milionów. Blask Stali kosztuje teraz około 6 milionów gp zamiast około 4 milionów. Blaski zmieniają tylko wygląd broni.
+
+**Kontynuuj polowanie jest bezpieczniejsze.** Wybiera teraz łowisko, na którym drużyna zdobyła najwięcej XP Poziomu. Przechodzi na trudniejsze łowisko dopiero po polowaniu bez śmierci na nim albo na innym, co najmniej równie trudnym, przy tym samym Ryzyku. W przeciwnym razie drużyna poluje znów na tym samym łowisku.
+
+**Łowiska teraz się poruszają.** W Wickstead kołysze się pszenica, w Popielnych Ogrodach unosi się żar, a nad Garbarniami snuje się para. Każde inne łowisko też ma coś małego swojego.
+
+**Wickstead nie zawsze jest takie samo.** Czasem płonie, czasem jest po żniwach, opuszczone albo w deszczu.
+
+**Bossowie robią większe wrażenie.** Rozwścieczony boss płonie ciemnoczerwonym ogniem. Kapitan Hask ma własną scenę śmierci, a jego łupy wyłaniają się z popiołu. Pierwsza wygrana z każdym bossem pokazuje kartę z łupami oraz z tym, kto zadał i otrzymał najwięcej obrażeń. W Ustawieniach wybierzesz, czy po wygranej z bossem ma się otwierać raport z polowania.
+
+**W walkach słychać całą czwórkę twoich bohaterów.** Każda część Havory ma też własne dźwięki tła, a tło jest cichsze.
+
+**Mniejsze zmiany.**
+- W oknie „Wszyscy bohaterowie” w Ekwipunku nowy przycisk „Załóż wszystko” ubiera wszystkich bohaterów naraz.
+- Kup czas pracy przyciskiem + obok niego w mieście albo obok pozostałego czasu w oknie Praca.
+- W oknie Praca Maks. zostaje na Maks., gdy przełączasz się na innego bohatera.
+- Otwieranie wielu skrzynek jest dużo szybsze. Następna otwiera się, gdy tylko wybierzesz nagrodę, a Otwórz wszystkie nie zatrzymuje się już w połowie.
+- Zamknięcie okna nie przywraca już tego, które było otwarte przed nim.
+- Przyciski zasad walki mówią, co ustawiają: Cel, Styl walki, Zestaw i Ruch.
+- Zapasy pokazują, ile jedzenia i napojów jest w Magazynie. Bohaterowie sami z nich korzystają na polowaniach.
+- Przed walką ze zbyt silnym bossem gra pokazuje „Małe szanse na wygraną”.
+- Na moście w mieście bawi się pies. Patrz pod nogi.
+- Polowania zaczynają się szybciej, a miasto pojawia się wcześniej, zwłaszcza na wolniejszych komputerach.
+- Listę zmian można czytać w grze: otwórz Menu i wybierz „Lista zmian”.
+- Lord Krell został narysowany od nowa. Na polowaniu pasek zdrowia nie zasłania już głowy wysokiego bossa.
+- Dziesiątki mniejszych poprawek, głównie dla małych laptopów, pełnych toreb i uciętych napisów.
+
+## v0.3.57 — 2026-12-28 (Poprawki świątecznego okna i Targu)
+
+- Świąteczne okno nie drży już na mniejszych ekranach.
+- Na Targu lista w zakładce Przeglądaj odświeża się teraz sama, gdy ktoś kupi przedmiot.
+
+## v0.3.56 — 2026-12-27 (Lepsze wytwarzane przedmioty)
+
+**Wytworzone jedzenie, napoje i amunicja mają własne efekty.** Sok z Marchwi daje 11% szybkości ataku na 20 sekund. Gotowany Homar zmniejsza otrzymywane obrażenia o 10% przez minutę. Potwory trafione Stalowymi Strzałami zadają o 7% mniej obrażeń przez 4 sekundy. Wytworzone bełty i osełki też mają efekty. Wersje ze Sklepu ich nie mają. Karta każdego przedmiotu pokazuje jego efekt i wartości.
+
+**Hartowanie jest dwa razy mocniejsze.** Każda ranga daje teraz 4 poziomy przedmiotu zamiast 2, także te, które już masz. Rangi od 2 do 5 otwierają się na poziomach 50, 75, 100 i 125 zamiast 80, 120, 160 i 200. Ceny się nie zmieniły.
+
+**Mniejsze poprawki.**
+- Gotowana Krewetka i Grillowany Sandacz nie pokazują już premii do Szybkości zbierania. Ta premia nigdy nie działała.
+
+## v0.3.55 — 2026-12-27 (Prostszy ekwipunek i szybszy start)
+
+**Ekwipunek jest prostszy.** Przednie, Dopasowane, Wzmocnione, Ciężkie i Wyważone części już nie wypadają, więc zwykły ekwipunek układa się w torbie w stosy. Te, które masz, działają i sprzedają się jak dotąd. Każdy rzadki przedmiot ma teraz poziom przedmiotu wyższy o 3, także te, które już masz.
+
+**Wybierz Specjalizację w pancerzu.** To nowa darmowa premia w Talentach. Dla każdego bohatera wybierz o 8% mniej otrzymywanych obrażeń, 8% szansy na unik lub 5% szansy na trafienie krytyczne. Możesz ją zmienić w mieście. Na początku ustawiona jest ta, która pasuje do broni.
+
+**Potwory powyżej poziomu 50 mają więcej Zdrowia.** Wzrost zaczyna się od niewielkiego na łowisku Lodownia i sięga 25% na łowiskach od poziomu 100. XP i złoto za zabicie się nie zmieniają, więc zdobywanie poziomów trwa dłużej: o około 5% na poziomie 60 i 20% na poziomie 100. Łowiska przed Lodownią pozostają bez zmian.
+
+**Nowi gracze zaczynają z drużyną czterech bohaterów.** Nazwij bohaterów i rozpocznij pierwsze polowanie z jednego ekranu. Wskazówki o Talentach, jedzeniu i zadaniach pojawiają się później, po jednej przy każdym powrocie do miasta.
+
+**Bohaterowie trenują na Placu Treningowym.** Nie stoją już przy bramie na polowania. Bohaterowie w pracy patrzą teraz na to, co robią, a nikt nie chodzi za barierką mostu.
+
+**W Havorze mieszka dziewięć nowych osób.** Są wśród nich latarnik, górnik i rybak. Kamieniołom ma nowe podłoże, a skała, przez którą nie przejdziesz, ma teraz uniesioną krawędź.
+
+**Dziewięć kolejnych łowisk narysowanych od nowa.** Kurhany Kompanii, Poręba Hobba, Pole Stosów, Twierdza Krella, Wapienniki, Mszar Sallowa, Charwood, Kobaltowe Sztolnie i Gallowgate mają nowe podłoże, ściany i światło. Pięć potworów z Wapienników też jest narysowanych od nowa. Ścieżki, miejsca potworów i łupy są takie same jak wcześniej.
+
+**Pierwsi gracze mają wszystkie trzy świąteczne skórki.** Jeśli twoje konto powstało do 26 grudnia, Święty Mikołaj, Krampus i Bałwan są twoje na zawsze.
+
+**Unikatowe efekty łatwiej przeczytać.** Każdy wymienia teraz zdolności, których używa twój bohater.
+
+**Sprzedaj zbędny sprzęt, gdy pełne torby zatrzymają polowanie.** Przycisk jest od razu pod ręką i pokazuje zbędny sprzęt każdego bohatera.
+
+**Mniejsze poprawki.**
+- „Weź wszystkich i wejdź” zawsze zabiera teraz drużynę na wybrany teren łowiecki.
+- „Kup i załóż wszystko” nie zatrzymuje się już dla wszystkich, gdy jeden bohater ma pełną torbę. Sklep podaje, który to bohater, a jedno kliknięcie kupuje cały zestaw.
+- „Załóż ulepszenia” działa przy prawie pełnej torbie. Stare części trafiają do Magazynu.
+- Pierścienie, naszyjniki, kolczyki i peleryny ze Sklepu trafiają do bohatera na ekranie.
+- Na Targu sugerowana cena nigdy nie daje mniej niż Sklep.
+- „Witaj ponownie” pozostaje zamknięte, gdy je zamkniesz.
+- W oknie Polowania na małym laptopie liczby Głębi pozostają widoczne po wybraniu ryzyka „Śmiałe”.
+- Świat nie robi się już czarny po restarcie karty graficznej, na przykład gdy komputer się wybudza.
+- Jedzenie i napoje dodane podczas polowania są teraz widoczne na Pasku akcji wraz z liczbą sztuk.
+- Raport z polowania podaje na górze, że bohaterowie odeszli wcześniej i dlaczego.
+- Praca pokazuje wszystkie materiały i ilości na małych laptopach, a okno Skrzynki ma przyciski zawsze na widoku.
+- Okno Polowania ostrzega przed startem, gdy torba bohatera i Magazyn są prawie pełne.
+- „Przenieś Cechy” informuje, że bohater pracuje, i pozwala od razu zatrzymać pracę.
+- Raport z polowania nie zlewa się już, gdy ekran lub przeglądarka ma skalę 125%.
+- „Opuść polowanie” po pierwszym kliknięciu pokazuje „Kliknij znowu, aby wyjść”.
+- Trzy drzewka talentów mieszczą się obok siebie w każdym języku.
+- Bohater, który opuści polowanie drużyny, dostaje teraz wskazówkę „Wróć do drużyny”.
+- Wskazówka „Brak wigoru” pojawia się tylko wtedy, gdy wigoru jest mało, i najpierw kieruje do Pracy, a dopiero potem do dodatkowego czasu polowania.
+- Przeglądarka pyta, zanim zamknie stronę, gdy polowanie drużyny z ryzykiem „Śmiałe” czeka na start.
+- Przyciski Raportu z polowania mieszczą się po portugalsku i po polsku.
+- Wiele okien mieści się teraz na małych laptopach i na połowie ekranu.
+
+## v0.3.54 — 2026-12-26 (Szersze okna i cięższe walki)
+
+**Twój tank może zostać przewrócony.** Ciężki cios Osiłka może przewrócić tanka na 1,5 sekundy, najwyżej raz na 20 sekund. Najbliższy inny bohater w roli Tanka, DPS wręcz lub Drugiego Tanka zyskuje wtedy efekt „Na pierwszej linii” na 20 sekund: podstawowe ataki są szybsze o 100%, a otrzymywane obrażenia mniejsze o 7%. Do 2 wrogów atakujących tanka zwraca się przeciwko temu bohaterowi. Przerwanie ciosu lub użycie zdolności „Nieugięta Postawa” zapobiega przewróceniu. Nie dzieje się to w walkach z Bossem świata ani bossem klanu.
+
+**Drugi tank zbiera wrogów w jednym miejscu.** Przygważdżający Rzut przyciąga teraz wrogów do tanka drużyny, a Drugi tank staje obok niego, gdy jest miejsce. Gdy w drużynie są dwa tanki, Wyzwanie i Rzut Tarczą drugiego przyciągają wrogów do pierwszego. Bossów, Osiłków i Osłaniaczy nie da się przyciągnąć.
+
+**Trzy nowe zdolności ostateczne.** Z Nawiązką jest w drzewku talentów Dom Bramny, Powalenie w Oblężeniu, a Wszyscy Razem w Przepatrywaczu. Każda odblokowuje się przy ósmym punkcie w swoim drzewku. Dodaj ją do paska akcji z okna Talentów.
+
+**Znajdź zdolność ostateczną swojej broni.** W Talentach ma teraz złotą ramkę i własną nazwę. Kliknij ją, aby zobaczyć, co robi i czego wymaga, a potem kliknij Zaplanuj build, aby wypróbować build z tą zdolnością.
+
+**Większe okna Pracy i Sklepu.** Na szerokim ekranie oba okna korzystają teraz z miejsca po bokach. Praca pokazuje więcej bez przewijania, a Sklep podczas polowania pokazuje ponad dwa razy więcej przedmiotów na ekranie o szerokości 1920 pikseli.
+
+**Pracujący bohaterowie noszą towary we właściwe miejsca.** Bohaterowie w pracy noszą teraz kłody, rudę, ryby, plony i jedzenie do miejsc wokół Wielkiego Paleniska.
+
+**Sprawdź działanie Cechy podczas porównywania ekwipunku.** Najedź kursorem na Cechę lub unikatowy efekt w porównaniu, aby zobaczyć, co robi.
+
+**Harry i Ellie są przy Wielkim Palenisku.** Kliknij ich, aby porozmawiać.
+
+**Kiara jest właścicielką tawerny Miedziany Kufel.** Kliknij ją przy drzwiach tawerny, aby porozmawiać.
+
+**Otwórz cały stos skrzynek naraz.** Szybkie otwieranie zachowuje z każdej skrzynki nagrodę o najwyższej wartości w sklepie. Zatrzymuje się przy rzadkich przedmiotach i ulepszeniach, abyś mógł wybrać. Znajdziesz je po kliknięciu skrzynki w torbie.
+
+**Spalaj zbędne Kości.** Automatyczne spalanie zużywa teraz także Kości. Na początku polowania Kości powyżej zachowanej liczby spalają się w Wielkim Palenisku i zwiększają Szczęście. Na start zachowujesz wszystkie Kości, które masz teraz. Liczbę zmienisz, a spalanie wyłączysz przy Wielkim Palenisku.
+
+**Mniejsze poprawki.**
+- Twoi bohaterowie nie chowają się już za paskami u góry ekranu podczas polowania.
+- Okno Polowania otwiera się na łowisku zalecanym dla twojej drużyny, nawet gdy wskazówka mówi o łatwiejszym.
+- „Działanie Cech” nie pokazuje już dziwnych symboli zamiast apostrofów.
+- Na małym ekranie laptopa okno Polowania pokazuje teraz łowisko, które klikniesz podczas polowania.
+- Szansa trafienia i długie nazwy łowisk nie są już ucinane.
+
 ## v0.3.53 — 2026-12-26 (Kolejne odnowione łowiska i potrójny trening)
 
 **Przedmioty treningowe potrajają XP.** Wcześniej podwajały. Czas działania i ceny się nie zmieniają, a godziny, które twoi bohaterowie już mają, też się liczą.

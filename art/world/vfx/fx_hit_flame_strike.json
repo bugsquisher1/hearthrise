@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_flame_strike",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_flame_strike.png",
+  "frame": [
+    44,
+    59
+  ],
+  "anchor_px": [
+    15,
+    31
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 15,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Flame Strike: a sword of fire swung upward, tongues of flame left along its way."
+}

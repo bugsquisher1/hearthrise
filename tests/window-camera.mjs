@@ -176,9 +176,9 @@ async function enter(browser, base, viewport, residue, perSlot, contextOpts) {
   /* the page load is the machine's, not a rule: a cold module graph on a slow disk took 12 s (2026-10-22) */
   await page.goto(base + '/play.html', { waitUntil: 'load', timeout: 30000 });
   await signIn(page);
-  await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
+  await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'), null, 45000);
   await page.click('[data-app="play"][data-slot="0"]');
-  const up = await wait(page, () => window.__world && window.__world.stats().walk && window.__world.screenOf(0, 0) && !document.querySelector('.is-opening') && document.querySelector('.hs-launchers'));
+  const up = await wait(page, () => window.__world && window.__world.stats().walk && window.__world.screenOf(0, 0) && !document.querySelector('.is-opening') && document.querySelector('.hs-launchers'), null, 45000);
   await page.waitForTimeout(400);
   return { ctx, page, errors, up };
 }
@@ -417,9 +417,9 @@ async function playOne(browser, base, viewport, env, stand, iron = false, more =
   await stubSlots(page, s);
   await page.goto(base + '/play.html', { waitUntil: 'load', timeout: 30000 });
   await signIn(page);
-  await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
+  await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'), null, 45000);
   await page.click('[data-app="play"][data-slot="0"]');
-  const up = await wait(page, () => window.__world && window.__world.stats().frames > 0 && document.querySelector('.hs-launchers'));
+  const up = await wait(page, () => window.__world && window.__world.stats().frames > 0 && document.querySelector('.hs-launchers'), null, 45000);
   return { ctx, page, errors, up, s };
 }
 const SIZES = [['1440x900', { width: 1440, height: 900 }], ['1280x800', { width: 1280, height: 800 }], ['922x423', { width: 922, height: 423 }]];
@@ -640,7 +640,7 @@ async function stillInMenus(browser, base) {
         if (cell[0] !== stands[slot].x || !(await windowUp(page))) fails.push('HARNESS ' + tag + ' hero ' + slot + ' stands on ' + cell + ' with these windows: ' + (await windowUp(page)));
         if (m.x || m.y) fails.push(tag + ' the World moved ' + m.x + ', ' + m.y + ' px as a hero in plain sight was picked with Inventory open');
       }
-      const away = await moved(page, pick(2), 1500), seen = await page.evaluate(() => window.__world.heroAt());
+      const away = await moved(page, pick(2), 5000), seen = await page.evaluate(() => window.__world.heroAt());
       if (!away.x) fails.push(tag + ' a hero picked out of sight was never framed');
       if (!(seen.x > 0 && seen.x < 1911 && seen.y > 60 && seen.y < 780)) fails.push(tag + ' a hero picked out of sight stands off the screen: ' + JSON.stringify(seen));
       await pick(0)();
@@ -679,7 +679,7 @@ async function townStandsStill(browser, base) {
       const tag = 'WC-15 [' + width + 'x' + height + ', ' + where + ']';
       const { ctx, page, errors, up } = await playOne(browser, base, { width, height }, env, stand, true);
       try {
-        if (!up || !(await wait(page, () => window.__world.stats().kind === 'town' && window.__world.stats().walk && window.__wm(), null, 20000))) { fails.push('HARNESS ' + tag + ' the town did not mount'); continue; }
+        if (!up || !(await wait(page, () => window.__world.stats().kind === 'town' && window.__world.stats().walk && window.__wm(), null, 60000))) { fails.push('HARNESS ' + tag + ' the town did not mount'); continue; }
         await page.evaluate(() => { const wm = window.__wm(); for (const id of wm.openIds()) wm.close(id); });
         await page.waitForTimeout(1500);
         const seen = await page.evaluate(async () => {
@@ -1036,17 +1036,17 @@ async function townZoom(browser, base) {
   const fails = [];
   const zoomNow = (page) => page.evaluate(() => window.__world.stats().z);
   const shown = (page) => page.evaluate(() => { const b = document.querySelector('.world-zoom'); return !!b && !b.hidden && b.getBoundingClientRect().width > 0; });
+  const stands = async (page, tile) => { let q = null; for (let i = 0, was = ''; i < 30; i++, was = JSON.stringify(q)) { q = await page.evaluate(([x, y]) => window.__world.screenOf(x, y), tile); if (JSON.stringify(q) === was) break; await page.waitForTimeout(100); } return q; };
   async function hits(page, tag) {
     const at = TAP_AT[tag];
-    const p = await page.evaluate(([x, y]) => window.__world.screenOf(x, y), at);
+    const p = await stands(page, at);   // a press lands once the view has stopped: a busy runner's landed on the tile that was there before the zoom
     await page.mouse.click(p.x, p.y);
     await page.waitForTimeout(150);
     const mark = await page.evaluate(() => window.__world.stats().walk.mark);
     if (!mark || mark.x !== at[0] || mark.y !== at[1]) fails.push('WC-8 [' + tag + '] a press on tile ' + at + ' walked to ' + JSON.stringify(mark));
     /* the view follows the hero to that tile: the peer is pressed once it stands still, since a busy runner's press lands where the peer was */
     await page.waitForFunction(() => !window.__world.stats().walk.mark, null, { timeout: 8000 }).catch(() => {});
-    let q = null;
-    for (let i = 0, was = ''; i < 30; i++, was = JSON.stringify(q)) { q = await page.evaluate(([x, y]) => window.__world.screenOf(x, y), PEER_AT); if (JSON.stringify(q) === was) break; await page.waitForTimeout(100); }
+    const q = await stands(page, PEER_AT);
     await page.mouse.click(q.x, q.y, { button: 'right' });
     await page.waitForFunction(() => !!document.querySelector('.hw-menu.is-on'), null, { timeout: 3000 }).catch(() => {});
     const menu = await page.evaluate(() => { const m = document.querySelector('.hw-menu.is-on'); return m ? m.querySelector('.hw-menu-title').textContent : null; });
@@ -1301,7 +1301,7 @@ const MUTANTS = [
   ['the town takes a window\'s room while the hero stands still (WC-15)', 'src/world/render/canvas-backend.js', 'if (framed === inset || !(hunt || fresh || was !== stood)) return;', 'if (framed === inset) return;'],
   ['the town never takes a new room, the hero walking or not (WC-15)', 'src/world/render/canvas-backend.js', '(hunt || fresh || was !== stood)', '(hunt || fresh)'],
   ['each server answer paints a training hero\'s panels away, as if a hunt were coming (WC-16)', 'src/world/world-boot.js', "    if (running) turn.aim(hunts.ready() ? sceneNow().kind : activityOf(view()) ? 'hunt' : 'town');", "    if (running && activityOf(view())) { panel.toggleAttribute('data-coming', true); queueMicrotask(() => panel.removeAttribute('data-coming')); }"],
-  ['the scene hands the camera no monsters (WC-13)', 'src/world/world-boot.js', 'fight: f.fight, foes: f.foes,', 'fight: f.fight,'],
+  ['the scene hands the camera no monsters (WC-13)', 'src/world/world-boot.js', 'fight: f.fight, foes: f.foes.map(', 'fight: f.fight, foes: [].map('],
 ];
 
 /* Two layers keep the World still as a window docks: the shell counts no window in the room it hands over, and a town whose hero stands takes no new room

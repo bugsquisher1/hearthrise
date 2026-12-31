@@ -17,7 +17,6 @@ import '../../data/text/late/early.js';
 import '../../data/text/late/tasks.js';
 import { SCENE_SIZES } from '../../data/depth-scenes.js';
 import { headPathFor } from '../../data/monster-art.js';
-import { MONSTERS } from '../../data/monsters.js';
 import { tallyTask } from '../../data/tally-tasks.js';
 import { rows, text, prop, cls, attr, element } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
@@ -25,6 +24,7 @@ import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { creatureArt } from '../../render/creature-sprite.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
+import { partyMembershipOf } from '../../session/party-sections.js';
 import { levelOf } from '../../session/character-sections.js';
 import { targetOf, gotoKey } from '../goto.js';
 import { residentsOf } from '../hunt-ground-facts.js';
@@ -47,7 +47,7 @@ export function nextHtml() {
 /** Where the player goes from here: { ground, offer, lead }, the Recommended ground's step home and the server's recruits, each null for none; `lead`: the hunt left no
     other way on. */
 export function wayOn(cs, town) {
-  const offer = recruitsOf(cs);
+  const p = partyMembershipOf(cs), offer = p && p.seats.length >= PARTY ? null : recruitsOf(cs);   // four of two players is a full party (2026-12-27, 26: "Recruit Heroes")
   return { lead: !!town && town.primary === 'ground', ground: (town ? town.steps.find((s) => s.id === 'ground' && !s.done) : null) || null, offer: offer && offer.ready ? offer : null };
 }
 
@@ -98,39 +98,29 @@ function drawGround(cv, ctx, hunt, repaint, only = null) {
   });
 }
 
-/* THE BOSS LEFT FOR THE PARTY (../last-room.js): his ground drawn with him alone in it, and who goes. The press is the foot's. */
-function patchBoss(next, ctx, { hunt, boss }, heroes) {
-  const [level, size] = next.querySelectorAll('.rn-rows > .ik-row'), lv = heroes.map((o) => (levelOf(o) || {}).level).filter(Number.isInteger), row = MONSTERS[boss], met = lv.length > 0 && Math.min(...lv) >= row.level;
-  text(next.querySelector('h3'), row.name);
-  text(level.lastElementChild, whole(row.level)); cls(level.lastElementChild, 'is-met', met); cls(level.lastElementChild, 'is-short', !met);
-  text(size.lastElementChild, t('early.nx_party_n', { n: heroes.length, of: PARTY })); cls(size.lastElementChild, 'is-met', heroes.length >= PARTY); cls(size.lastElementChild, 'is-short', heroes.length < PARTY);
-  drawGround(next.querySelector('.rn-view'), ctx, hunt, () => { attr(next.querySelector('.rn-view'), 'data-sig', null); ctx.refresh('hunt-summary'); }, [boss]);
-}
-
 /**
  * Paint the panels. `way` wayOn's, `card` the hunt told, `open` false while a Rare holds the stage, `heroes` the account's, `drawHero(canvas, cs)`
  * and `drawRole(canvas, set)` the stage's own figures, `wordOf(set)` a role's name. Answers { next, party }: which of them stand.
  */
 export function patchNext(el, ctx, { way, card, open, paid, heroes, drawHero, drawRole, wordOf, nameOf }) {
-  const next = el.querySelector('.rn-next'), party = el.querySelector('.rn-party'), boss = open && way.room && way.room.ready ? way.room : null, g = open ? way.ground : null, offer = open ? way.offer : null;
-  prop(next, 'hidden', !g && !boss); prop(party, 'hidden', !offer); cls(next, 'is-boss', !!boss); prop(next.querySelector('.rn-go'), 'hidden', !!boss);
-  text(next.querySelector('.rn-kick'), boss ? t('early.lr_kick') : t('tasks.hunt'));
-  if (boss) patchBoss(next, ctx, boss, heroes);
+  const next = el.querySelector('.rn-next'), party = el.querySelector('.rn-party'), g = open ? way.ground : null, offer = open ? way.offer : null;
+  prop(next, 'hidden', !g); prop(party, 'hidden', !offer);
   if (g) {
     const hunt = g.place.hunt, [lo, hi] = g.band, lv = heroes.map((o) => (levelOf(o) || {}).level).filter(Number.isInteger), go = next.querySelector('.rn-go');
     text(next.querySelector('h3'), g.name); text(go, t('early.nx_go', { ground: g.name })); attr(go, 'data-hs-goto', gotoKey(targetOf(g.place)));
     cls(go, 'is-primary', way.lead && !offer);
     const [level, size] = next.querySelectorAll('.rn-rows > .ik-row'), says = (row, words, met) => { const b = row.lastElementChild; text(b, words); cls(b, 'is-met', met); cls(b, 'is-short', !met); };
     says(level, lo + '–' + hi, lv.length > 0 && Math.min(...lv) >= lo);
-    says(size, t('early.nx_party_n', { n: heroes.length, of: PARTY }), heroes.length >= PARTY);
+    const n = Math.max(heroes.length, ((partyMembershipOf(ctx.character) || {}).seats || []).length);
+    says(size, t('early.nx_party_n', { n, of: PARTY }), n >= PARTY);
     drawGround(next.querySelector('.rn-view'), ctx, hunt, () => { attr(next.querySelector('.rn-view'), 'data-sig', null); ctx.refresh('hunt-summary'); });
   }
   if (offer) {
     const first = heroes[0], stand = [{ k: 'h', cs: first }, ...offer.sets.map((set, i) => ({ k: i + ':' + set, set }))];
     rows(party.querySelector('.rn-stand'), stand, { key: (x) => x.k, build: () => element(ctx.doc, '<li><canvas aria-hidden="true"></canvas><span></span></li>'),
       patch: (li, x) => { cls(li, 'is-here', !!x.cs); text(li.lastElementChild, x.cs ? nameOf(x.cs) : wordOf(x.set)); if (x.cs) drawHero(li.firstElementChild, x.cs); else drawRole(li.firstElementChild, x.set); } });
-    text(party.querySelector('p'), way.room ? t('early.lr_awaits', { boss: MONSTERS[way.room.boss].name, count: offer.slots.length }) : t('early.nx_awaits_line', { level: offer.at, count: offer.slots.length }));
+    text(party.querySelector('p'), t('early.nx_awaits_line', { count: offer.slots.length }));
     rows(party.querySelector('.rn-marks'), milestonesOf(card, offer, paid), { key: (r) => r[0], build: () => element(ctx.doc, '<li><i aria-hidden="true"></i><span></span><b></b></li>'), patch: patchMark });
   }
-  return { next: !!g || !!boss, party: !!offer };
+  return { next: !!g, party: !!offer };
 }

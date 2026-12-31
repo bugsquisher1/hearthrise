@@ -98,6 +98,7 @@ export const SWEEP_NOT_LEVERS = Object.freeze({
   'catalogue-coherence.js': [[/^(ITEMS|MONSTERS)\./, 'a re-export of items.js and monsters.js, read there']],
   'gm-events.js': [[/^SAID\.xp_bonus$/, 'the sentences an event is announced with, keyed by its kind: words, no number (the size is the server\'s, classed as event:xp_bonus)']],
   'supplies.js': [[/^SUPPLIES\./, 'the supply view of items.js rows, read there']],
+  'spirit-blades.js': [[/^BLADE_ABILITIES\.\*\.magicXpMult$/, 'the Spirit Blades rows of abilities.js ABILITIES, read there: Magic Skill XP by the Mana spent, as every other ability with it']],
   /* "dominanceMaxPm" reads as xp to the sweep (Ma-xP-m): it is a Trait guard, the share of cells a Trait may be best on, checked by
      tests/gear-steps.mjs GS-3 and registered as lever gear.trait-budget; no fight, purse or clock reads it */
   'gear-steps.js': [[/^GEAR_STEPS\.dominanceMaxPm$/, 'a Trait guard (GS-3, lever gear.trait-budget), not XP: the sweep reads "MaxPm" as xp']],
@@ -105,20 +106,13 @@ export const SWEEP_NOT_LEVERS = Object.freeze({
      only by src/core/hunt/danger.js dangerDial beside the depth ratio, which the classed carriers of a ground's or a tier's coin never reach */
   /* a ground's own coin level (2026-12-24): solved from played hunts by one rule, lever danger.ground-rates, read only by danger.js coinLevelOf */
   'ground-rates.js': [[/^GROUND_RATES\.\*\.(coinPm|xpPm)$/, 'a ground\'s own pay, solved by one rule (tools/lib/ground-rates.mjs RATE_RULE, whose dials are the levers) and never typed']],
-  'danger.js': [[/^DANGER_GROUNDS\.\*\.xpPm$/, 'which way a ground leans, joined from ground-rates.js'], [/^RISKS\.bold\.findPm$/, 'Bold\'s Rare bonus (lever danger.stances), read by hunt-rewards.js riskFinds on every hero of the party alike'],
+  'danger.js': [[/^DANGER_GROUNDS\.\*\.xpPm$/, 'which way a ground leans, joined from ground-rates.js'], [/^DEEP\.findPm$/, 'the Rare bonus past Depth 20 (lever danger.deep, levers/world.mjs), read by hunt-rewards.js deepFinds on every hero of the party alike'],
     [/^PAY\.coinPm$/, 'the scale\'s coin level (lever danger.coin-level, levers.mjs), read by danger.js dangerDial, not a ground or tier coin dial'],
     [/^DANGER_GROUNDS\.\*\.coinPm$/, 'a scale ground\'s own coin level in PAY.coinPm\'s place (lever danger.ground-rates), solved by tools/ground-rates.mjs, read by danger.js coinLevelOf'],
     [/^DANGER_GROUNDS\.\*\.(boss|rest)XpPm$/, 'which kill of a ground pays its Level XP, an hour the same (lever danger.boss-pay, levers.mjs; tests/hunt-core/danger.mjs bosspay), read by danger.js killWeight'],
     [/^GEAR_STEPS\.dominanceMaxPm$/, 'gear-steps.js GEAR_STEPS re-exported by danger.js (lane/r9), the same Trait guard as in gear-steps.js']],
   /* a boss kind is its base role (the elite) times its encounter's row: the boss side of the monster stat formula, as STAT_FORMULA above is
      the monster side. What a boss pays is what it is written to, not a lever a player stacks (levers.mjs registers it as mon.boss-kinds) */
-  /* which cut a landed plain piece is (docs/design/redesign/30-gear-cuts.md): the share of a row that lands Reinforced, Fitted, True or Heavy.
-     No more drops (the row's own die picks it, tests/gear-cuts.mjs GC-2), no more gold (a cut sells as its base, GC-3) and no more power (a
-     cut trades two numbers of its base's budget, tests/gear-stats.mjs GSF-12) */
-  'gear-profiles.js': [[/^GEAR_CUTS\.\*\.dropPm$/, 'which cut a landed plain piece is: no drop, gold or stat budget moves (GC-2, GC-3, GSF-12)'],
-    /* Fine adds no drop: it is a share of the plain row's own die. What it adds is FINE.levels item Levels and a half more at the shop, which
-       the Lab read as under 1% of a hunt's income (lane/hunt-drops: Sewer, Wickstead, Glade, a four, 3 seeds x 4 h) */
-    [/^FINE\.dropPm$/, 'which share of plain drops lands Fine: a split of the row\'s own die, no more drops (GC-2)']],
   /* the party guide's share (lane/trait-reroll): bought with gold for one hunt, registered as lever guide.price; its luck stays under the
      flame's ceiling (FLAME.luckMaxPm) and its Level XP is read by the server's own bound */
   'group-sinks.js': [[/^GUIDES\.(tracker|drillmaster)\.(luckPm|xpPm)$/, 'what one share of a party guide gives its next hunt (lever guide.price, levers.mjs)']],

@@ -8,7 +8,8 @@ import { rows, text, element } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { itemName, itemIconHtml } from '../widgets/bits.js';
 import { withNeed } from '../gear-gate.js';
-import { pieceName, traitWords, ruleWords, standingWord, levelWords, standingClass } from '../piece-words.js';
+import { ruleWords } from '../item-lore.js';
+import { pieceName, traitWords, standingWord, levelWords, standingClass } from '../piece-words.js';
 import { t } from '../../render/player-text.js';
 import { MONSTERS } from '../../data/monsters.js';
 
@@ -41,12 +42,15 @@ export function rareLines(host, ctx, list) {
       text(el.querySelector('small'), [x.by ? t('summary.rare_by', { standing: standingWord(x.p), name: x.by }) : standingWord(x.p), levelWords(x.p)].filter(Boolean).join(' · '));
       text(el.querySelector('b'), pieceName(x.p));
       text(el.querySelector('.hsum-traits'), traitWords(x.p));
-      text(el.querySelector('.hsum-rule'), ruleWords(x.p));
+      text(el.querySelector('.hsum-rule'), ruleWords(x.p, ctx.character));
     },
   });
 }
 
-/** A boss beaten for the first time on this card's hunt: its monster id, or null. */
-export const bossWon = (card) => (card && !card.live && (card.first || []).find((m) => MONSTERS[m] && MONSTERS[m].boss === true)) || null;
+/** A boss beaten for the first time on this card's hunt: its monster id, or null. The boss before one it calls to its side (Krell before Captain Hask). */
+export const bossWon = (card) => {
+  const won = card && !card.live ? (card.first || []).filter((m) => MONSTERS[m] && MONSTERS[m].boss === true) : [];
+  return won.find((m) => !MONSTERS[m].add) || won[0] || null;
+};
 /** The boss whose fall ended the hunt (the Gnawler's ends the Mill Cellar's): its name, for the report's head, or ''. */
 export const wonOver = (card) => (bossWon(card) && card.reason === 'outgrown' ? MONSTERS[bossWon(card)].name : '');

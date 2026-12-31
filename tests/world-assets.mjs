@@ -111,6 +111,7 @@
 //  plants a floated chest, a 50 px hero, an off-palette pixel, a baked shadow,
 //  an iso-corner chest and a hand-edited atlas pixel into real sprites.
 // ════════════════════════════════════════════════════════════════════════
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, existsSync, writeFileSync, mkdtempSync, cpSync, rmSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -134,6 +135,7 @@ import { HELD } from '../tools/world-art/outfit-masks.mjs';
 import { HUNT_INDEX } from '../src/data/hunts.js';
 import { HUNT_ART_ALIAS } from '../src/data/monster-art.js';
 import { effectIds, DEATH_FX, HIT_FX, PROJECTILE } from '../src/data/hunt-vfx.js';
+import { ABILITIES, landsBlow } from '../src/data/abilities.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { ITEMS } from '../src/data/items.js';
 import { clipFacing } from '../src/world/core/facing.js';
@@ -145,7 +147,7 @@ import { OPEN_GROUNDS as HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
 import { REGION_KITS, SIGNATURE_MAX } from '../src/data/world/region-kits.js';
 import { kitFindings } from '../tools/world-art/region-kit.mjs';
 /* NOBODY WADES (Tyler 2026-11-14): an open tile is never painted water with no bridge or stone under the feet */
-import { wetFootFindings, FOOTHOLD_IDS } from '../tools/world-art/crossings.mjs';
+import { wetFootFindings, SEES_WATER } from '../tools/world-art/crossings.mjs';
 import { MATERIALS } from '../src/data/world/terrain.js';
 import { lock, regradeFinding, paletteLocked, rimLight } from '../tools/world-art/lock.mjs';
 import { importTileset, wangTiles, tileRows, keyOf } from '../tools/world-art/tileset.mjs';
@@ -339,6 +341,16 @@ function ringFindings(monsters, sprites, atlasOf, floorOf, worn = wornBy(), kits
 }
 /* [kit] and [wet] read a CLOSED ground too (2026-12-23): read only once open, the Greenfire Smelter's paint faults showed on its opening day */
 const GROUND_MAPS = Object.freeze([...WORLD_MAPS, ...STAGED_MAPS]);
+
+/* [wet] on the grounds whose floor shares its water's colours (crossings.mjs BLIND): the pixels can't tell a wade there, so the water of the
+   walk mask is pinned to the painting it was drawn with. A repainted ground is looked at, then pinned again with the hash the finding prints. */
+const POOLS = Object.freeze({ millrace_sewer: '410e02b15b46591e', cobalt_delvings: '0bb3fbef39b52228', sallow_moss: '0bb3fbef39b52228', unmarked_catacombs: 'c84f39aecdfbe5ff' });   // the zone grounds share one layout
+const poolOf = (m) => createHash('sha256').update(m.rows.map((r) => [...r].map((c) => { const t = MATERIALS[m.legend[c]] || {}; return t.solid && t.flat ? '~' : '.'; }).join('')).join('\n')).digest('hex').slice(0, 16);
+function wetFindings(maps, atlases, pools = POOLS) {
+  const seen = new Map(), out = wetFootFindings({ maps, atlases, materials: MATERIALS, seen });
+  for (const m of maps) if (seen.has(m.id) && seen.get(m.id) < SEES_WATER && pools[m.id] !== poolOf(m)) out.push({ rule: 'wet', id: m.id, x: 'pool', y: 'mask', detail: `${m.id}: its floor is painted in its water's colours, and its walk mask's water (${poolOf(m)}) is not the pool it was painted with (${pools[m.id] || 'no pin'})` });
+  return out;
+}
 /** groundId → the median luminance of its map's painted floor under its spawn tiles, from the shipped atlases. */
 function floorsOf(atlases, maps = WORLD_MAPS) {
   const terrains = new Map();
@@ -520,7 +532,8 @@ function plantedUnits(units, count, w = 64, h = 64) {
 
 /* COMBAT EFFECTS (lane/art-gen-1209-combat): every effect the hunt table names ships in the vfx set; every monster family that
    can die has its own death burst; every arrow the shop sells flies its own head; a boss's blow, which can land on the whole
-   party at once, never hides them (the Rat King's did, 2026-12-25). Inputs are plain so --selftest can plant. */
+   party at once, never hides them (the Rat King's did, 2026-12-25). [own-hit]: every ability that lands a blow has a hit of its own, shared with no
+   other (46 shared nine, 2026-12-27), and it leaves the monster in view: past half of the body for two frames at most. Inputs are plain so --selftest can plant. */
 const HERO_BOX = [25, 38], COVER_MAX = 0.5;   // a hero's body, art px, and the most of it one frame of that blow may cover
 function heroCover(id) {
   const side = JSON.parse(readFileSync(join(ROOT, 'art', 'world', 'vfx', id + '.json'), 'utf8')), im = decodePNG(readFileSync(join(ROOT, 'art', 'world', 'vfx', id + '.png')));
@@ -532,6 +545,31 @@ function heroCover(id) {
     most = Math.max(most, n / (bw * bh));
   }
   return most;
+}
+/* how many frames of effect `id` cover more than COVER_MAX of a body standing at its anchor */
+const HIDES_FOR = 2;
+function hiddenFrames(id) {
+  const side = JSON.parse(readFileSync(join(ROOT, 'art', 'world', 'vfx', id + '.json'), 'utf8')), im = decodePNG(readFileSync(join(ROOT, 'art', 'world', 'vfx', id + '.png')));
+  const [w, h] = side.frame, [bw, bh] = HERO_BOX, x0 = side.anchor_px[0] - (bw >> 1), y0 = side.anchor_px[1] - (bh >> 1);
+  let hidden = 0;
+  for (let f = 0; f * w < im.width; f++) {
+    let n = 0;
+    for (let y = Math.max(0, y0); y < Math.min(h, y0 + bh); y++) for (let x = Math.max(0, x0); x < Math.min(w, x0 + bw); x++) if (im.data[(y * im.width + f * w + x) * 4 + 3]) n++;
+    if (n / (bw * bh) > COVER_MAX) hidden++;
+  }
+  return hidden;
+}
+function ownHitFindings({ hits = HIT_FX.ability, strikes = Object.values(ABILITIES).filter(landsBlow).map((a) => a.id), hidden = hiddenFrames,
+  flown = readFileSync(join(ROOT, 'src', 'hunt-view', 'blade-dance.js'), 'utf8') } = {}) {
+  const out = [], by = {};
+  /* a Spirit Blades attack is its blades: each flies its own way and marks what it cuts (hunt-view/blade-dance.js), so it is told apart by that */
+  for (const a of strikes) if (!hits[a] && !flown.includes(`'${a}'`)) out.push(`own-hit: ability ${a} lands a blow with no hit effect of its own (hunt-vfx.js HIT_FX.ability)`);
+  for (const [a, id] of Object.entries(hits)) (by[id] ||= []).push(a);
+  for (const [id, who] of Object.entries(by)) {
+    if (who.length > 1) out.push(`own-hit: ${who.join(', ')} share the hit effect ${id}, so none can be told from the others`);
+    if (id.startsWith('fx_hit_')) { const n = hidden(id); if (n > HIDES_FOR) out.push(`own-hit: ${id} hides the body it strikes for ${n} frames, at most ${HIDES_FOR}`); }
+  }
+  return out;
 }
 function combatFxFindings(seen, { ids = effectIds(), families = [...new Set(Object.values(MONSTERS).map((m) => m.family))].filter((f) => f && f !== 'Dummy'),
   deathFamily = DEATH_FX.family, arrows = Object.keys(ITEMS).filter((k) => ITEMS[k].slot === 'ammo' && k.endsWith('_arrows')), ammo = PROJECTILE.ammo, cover = heroCover(HIT_FX.boss) } = {}) {
@@ -582,13 +620,14 @@ function guard() {
   for (const f of ringFindings(liveMonsters(), seen, atlasOf, floorsOf(atlases))) fails.push(f);
   for (const f of aliasFindings(seen)) fails.push(f);
   for (const f of combatFxFindings(seen)) fails.push(f);
+  for (const f of ownHitFindings()) fails.push(f);
   for (const [id, set] of Object.entries(REQUIRED_TERRAIN)) {
     const m = atlases.find((a) => a.manifest.set === set);
     if (!m || !m.manifest.terrain[id]) fails.push(`content: no terrain "${id}" in set ${set}`);
   }
   for (const f of style1Findings(style1Input())) fails.push(`style-1: [${f.rule}] ${f.detail}`);
   for (const f of kitFindings(kitInput(atlases))) fails.push(`kit: [${f.kind}] ${f.detail}`);
-  for (const f of wetFootFindings({ maps: GROUND_MAPS, atlases, materials: MATERIALS })) fails.push(`map: [wet] ${f.detail}`);
+  for (const f of wetFindings(GROUND_MAPS, atlases)) fails.push(`map: [wet] ${f.detail}`);
   for (const f of proTilesetFindings()) fails.push(f);
   const { findings, drift } = checkAll(ROOT);
   for (const f of findings) fails.push(`source: [${f.rule}] ${f.id}: ${f.detail}`);
@@ -732,6 +771,7 @@ function selftest(atlases) {
   s1('an effect naming a drawing script that is not in the tree', 's1-source', planted({ class: 'vfx', drawn: 'tools/world-art/no-such-script.mjs' }));
   s1('a world sprite claiming a drawing script', 's1-source', planted({ class: 'barrel', drawn: 'tools/world-art/glance-spark.mjs' }));
   s1('a standing sprite claiming the season\'s script', 's1-source', planted({ class: 'tree', drawn: 'tools/world-art/season-art.mjs' }));
+  s1('a standing sprite claiming the flags\' script', 's1-source', planted({ class: 'part', drawn: 'tools/world-art/arena-flags.mjs' }));
   s1('a building claiming the town-life script', 's1-source', planted({ class: 'lot', drawn: 'tools/world-art/town-life.mjs' }));
   /* a floor painted by rule is one of the named, by its own script, and a floor */
   s1('a floor nobody named, claiming a painter', 's1-source', planted({ class: 'terrain', painted: true, drawn: 'tools/world-art/cellar-ground.mjs' }));
@@ -782,12 +822,12 @@ function selftest(atlases) {
   const KIT_MUTANTS = 10;
 
   // NOBODY WADES: the shipped grounds are dry underfoot; each crossing put back the way it shipped before 2026-11-14 is named by [wet].
-  const wetOf = (maps) => wetFootFindings({ maps, atlases, materials: MATERIALS });
+  const wetOf = (maps, pools) => wetFindings(maps, atlases, pools);
   const wetClean = wetOf(GROUND_MAPS);
   if (wetClean.length) { console.error('world-assets --selftest: harness — a shipped ground already wades: ' + wetClean.slice(0, 3).map((f) => f.detail).join('; ')); process.exit(2); }
   const reworked = (map, fn) => GROUND_MAPS.map((m) => (m.id === map ? { ...m, objects: fn(m.objects.slice()) } : m));
-  const wetCase = (name, at, maps) => {
-    const hit = wetOf(maps).some((f) => `${f.id} ${f.x},${f.y}` === at);
+  const wetCase = (name, at, maps, pools) => {
+    const hit = wetOf(maps, pools).some((f) => `${f.id} ${f.x},${f.y}` === at);
     if (hit) console.log(`  ✓ ${name}: caught by [wet] at ${at}`);
     else { escaped++; console.log(`  ✗ ${name}: NOT caught by [wet] at ${at}`); }
   };
@@ -797,11 +837,12 @@ function selftest(atlases) {
   wetCase("a tile of the Glade's brook opened to walking", 'mosslight_glade 28,19', opened('mosslight_glade', 28, 19));
   wetCase("Wickstead's footbridge taken up", 'wickstead 29,8', reworked('wickstead', (o) => o.filter((x) => x.id !== 'wk_footbridge')));
   wetCase("a tile of Wickstead's brook opened to walking", 'wickstead 31,12', opened('wickstead', 31, 12));
-  wetCase("the stone taken out of the Sallow Moss's pool", 'sallow_moss 22,22', reworked('sallow_moss', (o) => o.filter((x) => !(FOOTHOLD_IDS.includes(x.id) && x.x === 22 && x.y === 22))));
+  wetCase("a tile of the Sallow Moss's pool opened to walking", 'sallow_moss pool,mask', opened('sallow_moss', 21, 20));
+  wetCase('a ground the pixels cannot judge, with no pool pinned', 'sallow_moss pool,mask', GROUND_MAPS, { ...POOLS, sallow_moss: undefined });
   wetCase("the Thicket's raft taken up", 'meadowbrook_thicket 30,5', reworked('meadowbrook_thicket', (o) => o.filter((x) => !(x.id === 'mb_log_bridge_long' && x.x === 30 && x.y === 5))));
   wetCase("the Warrens' Drop on one span", 'coppercap_warrens 51,21', reworked('coppercap_warrens', (o) => o.filter((x) => !(x.id === 'cw_plank_bridge_wide' && x.y === 23))));
   wetCase("a hot slag tile of the Greenfire Smelter opened to walking", 'greenfire_smelter 36,15', opened('greenfire_smelter', 36, 15));
-  const WET_MUTANTS = 8;
+  const WET_MUTANTS = 9;
 
   // PIXELLAB 2026-11-11: the real pro sets read clean; a grade on palette-locked art and each bad tileset is named.
   const proClean = proTilesetFindings();
@@ -1068,7 +1109,7 @@ function selftest(atlases) {
     rmSync(tmp, { recursive: true, force: true });
   }
   /* [combat-fx]: a named effect missing from the vfx set, a family with no burst, an arrow with no art, a boss's blow drawn over the whole hero; the shipped tree is the control */
-  const FX_MUTANTS = 4;
+  const FX_MUTANTS = 7;
   {
     const seenFx = {};
     for (const { manifest: m } of atlases) if (!KEY_SETS[m.set]) for (const id of Object.keys(m.sprites)) seenFx[id] = { set: m.set };
@@ -1083,6 +1124,16 @@ function selftest(atlases) {
     for (const [name, over] of cases) {
       if (combatFxFindings(seenFx, over).length) console.log(`  ✓ ${name}: caught by [combat-fx]`);
       else { escaped++; console.log(`  ✗ ${name}: NOT caught by [combat-fx]`); }
+    }
+    if (ownHitFindings().length) { console.error('world-assets --selftest: harness — the shipped hit effects are not clean: ' + ownHitFindings().join('; ')); process.exit(2); }
+    for (const [name, over] of [
+      ['two abilities that land with one picture', { hits: { ...HIT_FX.ability, topple: HIT_FX.ability.lunge } }],
+      ['an ability that strikes with no hit of its own', { hits: { ...HIT_FX.ability, quake_line: undefined } }],
+      ['a hit that hides the monster it lands on', { hidden: () => 5 }],
+      ['a Spirit Blades attack whose blades have no way of their own', { flown: readFileSync(join(ROOT, 'src', 'hunt-view', 'blade-dance.js'), 'utf8').replaceAll("'wide_orbit'", "'gone'") }],
+    ]) {
+      if (ownHitFindings(over).length) console.log(`  ✓ ${name}: caught by [own-hit]`);
+      else { escaped++; console.log(`  ✗ ${name}: NOT caught by [own-hit]`); }
     }
   }
   console.log(escaped ? `world-assets --selftest: RED — ${escaped} planted defect(s) escaped` : `world-assets --selftest: all ${mutants.length + 13 + FX_MUTANTS + LIVE_MUTANTS + RESTYLE_MUTANTS + MASK_MUTANTS + KIT_MUTANTS + PRO_MUTANTS + WET_MUTANTS + PAGE_MUTANTS} planted defects caught; ${controls.length + 4 + PRO_CONTROLS} clean controls silent`);

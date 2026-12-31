@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_bleed_them_dry",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_bleed_them_dry.png",
+  "frame": [
+    51,
+    52
+  ],
+  "anchor_px": [
+    25,
+    21
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 15,
+      "loop": false,
+      "dirs": {
+        "s": 8
+      }
+    }
+  ],
+  "notes": "Bleed Them Dry: the blood is pulled in from all round and bursts."
+}

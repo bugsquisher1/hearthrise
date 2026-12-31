@@ -1,0 +1,38 @@
+{
+  "id": "fell_axe_stump",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "fell_axe_stump.png",
+  "frame": [
+    50,
+    55
+  ],
+  "anchor_px": [
+    25,
+    53
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "generate-image-v2",
+    "name": "town3/green-a",
+    "image": "4407cfbb-71b3-4315-9067-ba71c744e4cf",
+    "seed": 1113
+  },
+  "notes": "Hobb's Fell: an axe left in a stump (townside/town_stump_axe, every line of it its own).",
+  "drawn": "tools/world-art/fell-ground.mjs",
+  "of": "townside/town_stump_axe"
+}

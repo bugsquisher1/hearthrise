@@ -43,6 +43,7 @@ import { ROOT } from './_client-harness.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { levelBlock } from './_server-level.mjs';
 import { FIXTURE, plain, mutate, shardPlan, tickerMutant } from './_alpha-windows.mjs';
+import { TEMPER_STEPS } from '../src/data/temper.js';
 import { manyName } from '../src/data/plurals.js';
 import { vendorPriceOf } from '../supabase/functions/hr-accrue/catalogue.js';
 
@@ -302,7 +303,7 @@ async function planRules(base) {
      the plan press is a short label, not "Go here at the next Start" */
   {
     const { t } = await imp('src/render/player-text.js');
-    const cards = ['tamsins_rats', 'tamsins_task', 'tamsins_task_party', 'count_done_town'].map((k) => t('coach.' + k, { label: 'Giant Rats', count: 25, gold: 100 }));
+    const cards = ['tamsins_task', 'tamsins_task_party', 'count_done_town'].map((k) => t('coach.' + k, { label: 'Giant Rats', count: 25, gold: 100 }));
     if (cards.some((c) => /^Town/.test(c) || !/^Open Tamsin's Tally \(Q\) and /.test(c)) || t('hunts.plan_here') !== 'Set as Next Hunt' || !t('hunts.plan_saved', { ground: 'X' }).includes(t('away.carry_press'))) fails.push('AW-27w the first-hour labels read ' + JSON.stringify([...cards, t('hunts.plan_here')]));
   }
   /* AW-27x THE HUNT BAR'S RISK MARK KEEPS ITS GAP (QA pass 8 at 922x423: "The SewerRisk Careful"): every flex rule for .ht-mark gives it a margin */
@@ -505,7 +506,7 @@ async function planRules(base) {
   if (/Blessing/.test(oneFree)) fails.push('AW-97 one Blessing, the rest free, still nags before you go: ' + JSON.stringify(oneFree));
   /* AW-27 A MOVE THE WORN WEAPON CAN'T USE SPENDS NOTHING: a club hero is not warned about Flame Volley's runes (QA 2026-11-04) */
   const clubSay = say(sess({ hunt_settings: { preset: 0, presets: [], discipline: 'club', slots: [slot('ability', 'flame_volley', 0), slot('ability', 'power_strike', 0)], store: RUNES } }));
-  if (/Flame Volley|Fire rune|^Runes:/.test(clubSay)) fails.push('AW-27 a club hero is told about another weapon\'s runes: ' + JSON.stringify(clubSay));
+  if (/Flame Volley|Fire [Rr]une|Runes:/.test(clubSay)) fails.push('AW-27 a club hero is told about another weapon\'s runes: ' + JSON.stringify(clubSay));
   /* AW-27 A WEAPON SWAP PUTS THE WORN WEAPON'S MOVES IN FRONT (QA 2026-11-04: bow to club kept Hunter's Mark, Flame Volley and Precision Shot struck in 1-3, Power Strike in 7)
      AND TAKES NONE OFF (report #79, 2026-11-09: staff to spellbook deleted a Healer's four staff spells, and the staff again brought none back): the moves trade places, food never moves */
   const { barAfterSwap } = await imp('src/shell/bar-assign.js');
@@ -526,12 +527,19 @@ async function planRules(base) {
   const { settingsView } = await imp('src/session/hunt-sections.js');
   const seen = (discipline, slots) => settingsView({ preset: 0, discipline, slots });
   const tankBar = [barSlot('ability', 'challenge'), barSlot('ability', 'power_strike'), barSlot('ability', 'mend'), barSlot('consume', 'cooked_shrimp')];
-  const readAs = (v) => v.slots.map((x) => x.action.id).join(' ');
+  const readAs = (v) => v.slots.filter((x) => x && !x.empty).map((x) => x.action.id).join(' ');
   const onShield = seen('shield', tankBar), onHammer = barAfterSwap(seen('club', tankBar));
   if (readAs(onShield) !== 'challenge power_strike stand_fast cooked_shrimp') fails.push('AW-27 a saved sword and shield bar reads ' + JSON.stringify(readAs(onShield)));
   if (ids(onHammer) !== 'crack_plate dig_in challenge cooked_shrimp - - - -') fails.push('AW-27 that bar on a hammer reads ' + JSON.stringify(ids(onHammer)));
   const tankAgain = barAfterSwap(seen('shield', (onHammer || []).filter(Boolean)));
   if (tankAgain !== null || readAs(seen('shield', (onHammer || []).filter(Boolean))) !== 'power_strike stand_fast challenge cooked_shrimp') fails.push('AW-27 the shield back on reads ' + JSON.stringify(readAs(seen('shield', (onHammer || []).filter(Boolean)))));
+  /* AW-27 ...AND BACK IN THE ORDER THE PLAYER GAVE IT (the third party audit, 134): the swap's own reordering is undone by the next, until the player edits the bar */
+  const { barFromOwn } = await imp('src/shell/bar-assign.js');
+  const tried = {}, wield = (d, slots) => barFromOwn(tried, seen(d, slots)) || slots, plain = (w) => readAs(seen('shield', w));
+  const hammer = wield('club', tankBar), home = wield('shield', hammer);
+  if (ids(hammer) !== 'crack_plate dig_in challenge cooked_shrimp - - - -' || plain(home) !== plain(tankBar)) fails.push('AW-27 a hammer tried and put back leaves ' + JSON.stringify([ids(hammer), ids(home)]));
+  const again = wield('club', home), edited = [again[1], again[0], ...again.slice(2)], kept = wield('shield', edited);
+  if (plain(kept) !== plain(edited)) fails.push('AW-27 an order the player edited on the hammer is put back to the old one: ' + JSON.stringify([plain(edited), plain(kept)]));
   /* AW-27 A BOW WITH NOTHING LOADED WON'T ATTACK, AND THE PAGE SAYS SO BEFORE ENTER (the kit's bow: 0 kills in 7 minutes) */
   const bowSet = (o) => sess({ hunt_settings: { preset: 0, presets: [], role: 'ranger', slots: [], store: STORE }, inventory: { bronze_arrows: 50 }, ...o });
   const empty = say(bowSet({ equipment: { weapon: 'practice_bow' } }));
@@ -606,14 +614,14 @@ async function planRules(base) {
     if (Object.keys(steady).some((k) => /hunting|est|net/.test(k))) bad('a ground\'s facts carry an estimate', Object.keys(steady));
     /* ...and each ground's plaque says the hero's best recorded hour (modeBest over the server's hunt_bests), never the server's estimate (depth-bits.js modeBest, of the kind the party hunts) */
     { const src = readFileSync(join(base, 'src/shell/windows/hunts-iron.js'), 'utf8');
-      if (/estimateOf/.test(src) || !src.includes("text(pay.firstElementChild, xp ? whole(best.xpH) : '')") || !src.includes('best = modeBest(v.bests && v.bests.grounds[r.hunt], v.size > 1).best')) bad('a plaque reads an estimate, or not the best recorded hour', 'hunts-iron.js'); }
+      if (/estimateOf/.test(src) || !src.includes("text(pay.lastElementChild, xp ? millions(best.xpH) : '')") || !src.includes('best = modeBest(v.bests && v.bests.grounds[r.hunt], v.size > 1).best')) bad('a plaque reads an estimate, or not the best recorded hour', 'hunts-iron.js'); }
     /* AW-FIN3-8 (final walkthrough 2026-12-22): the Blessings a death on Bold counts are a press that opens the Shop's Blessings */
-    { const row = /<button[^>]*data-hs-act="hunt-bless"[^>]*data-k="blessed"/.test(HF.riskHtml()), acts = readFileSync(join(base, 'src/shell/windows/hunts.js'), 'utf8').includes("if (action === 'hunt-bless')");
+    { const row = /<button[^>]*data-hs-act="hunt-bless"[^>]*data-k="blessed"/.test(HF.penaltyHtml()), acts = readFileSync(join(base, 'src/shell/windows/hunts.js'), 'utf8').includes("if (action === 'hunt-bless')");
       if (!row || !acts) bad('AW-FIN3-8 the Blessings count is no press', { row, acts }); }
     /* AW-FIN3-11 a card whose row was redrawn under the pointer goes once the pointer is over anything else (no mouseout ever came) */
     { const TIP = await imp('src/shell/windows/item-tip.js'), cl = new Set(), el = { classList: { add: (c) => cl.add(c), remove: (c) => cl.delete(c), toggle: (c, on) => (on ? cl.add(c) : cl.delete(c)) }, setAttribute() {}, getAttribute: () => null, style: {}, offsetWidth: 100, offsetHeight: 50, innerHTML: '' };
       const doc = { documentElement: { classList: { contains: () => false } }, querySelector: () => el, defaultView: { innerWidth: 1366, innerHeight: 768 } };
-      const row = { isConnected: true, contains: (n) => n === row, closest: () => null, getBoundingClientRect: () => ({ left: 400, right: 500, top: 100 }) };
+      const row = { isConnected: true, contains: (n) => n === row, closest: () => null, classList: { contains: () => false }, getBoundingClientRect: () => ({ left: 400, right: 500, top: 100 }) };
       TIP.showHtml(doc, row, 'k', () => 'x'); TIP.tipLeft(doc, row); const kept = cl.has('is-on');
       row.isConnected = false; TIP.tipLeft(doc, { id: 'the new row' });
       if (!kept || cl.has('is-on')) bad('AW-FIN3-11 the card over a redrawn row', { kept, still: cl.has('is-on') }); }
@@ -647,6 +655,15 @@ async function planRules(base) {
     const cyrus = fighter(0, 'salted_shrimp', {}), una = fighter(1, 'salted_lobster', { cooked_shark: 424 }), needs = PG.needsOf(cyrus, [cyrus, una], 'muster_barrows', null);
     const lines = needs.map((l) => [l.cs.slot, l.label, l.words, l.bar || ''].join('/')).join(' | ');
     if (lines !== '0/Food/Salted Shrimp restores 67 of 998 HP. Use Salted Lobster./ | 1/Food/Not on the Action Bar: Cooked Shark ×424/cooked_shark') bad('Needs Attention reads', lines);
+    /* ...and beside the hero's own food on the bar it says when that food comes in (play review, 2026-12-28) */
+    const fed = sess({ hunt_settings: { preset: 0, presets: [], slots: [slot('consume', 'cooked_shrimp', 60), slot('consume', 'salted_shrimp', null)], store: STORE }, inventory: { cooked_shrimp: 60 },
+      state: { gold: 500, hp: 998, max_hp: 998 }, level: { xp: 1, level: 55, into: 0, need: 1000 } }), after = PG.needsOf(fed, [fed], 'muster_barrows', null).map((l) => l.words).join(' | ');
+    if (after !== 'When Cooked Shrimp runs out, Salted Shrimp from the Shop restores 67 of 998 HP. Salted Lobster restores more.') bad('weak food beside the hero\'s own reads', after);
+    /* ...eaten from Storage as from the bag, and a stray piece no slot names is no line (played 2026-12-30: 75 shrimp from Storage unsaid, one Roast Rat said on four heroes) */
+    const fromStore = (bag, stored) => { const h = sess({ hunt_settings: { preset: 0, presets: [], slots: [slot('consume', 'cooked_shrimp', 60), slot('consume', 'salted_shrimp', null)].map((s, i) => (i ? s : { ...s, stored })), store: STORE }, inventory: bag,
+      state: { gold: 500, hp: 998, max_hp: 998 }, level: { xp: 1, level: 55, into: 0, need: 1000 } }); return PG.needsOf(h, [h], 'muster_barrows', null).map((l) => l.words).join(' | '); };
+    if (fromStore({ roast_rat: 1 }, 75) !== after) bad('food from Storage beside one Roast Rat reads', fromStore({ roast_rat: 1 }, 75));
+    if (!/Not on the Action Bar: Roast Rat ×5/.test(fromStore({ roast_rat: 5 }, 75))) bad('five Roast Rats reads', fromStore({ roast_rat: 5 }, 75));
     const { heroOf } = await imp('src/shell/windows/hunt-detail.js'), press = (n) => heroOf({ peers: () => [cyrus, una] }, cyrus, { getAttribute: () => n });
     if (press('1') !== una || press('0') !== cyrus || press(null) !== cyrus) bad('a press on a hero\'s line acts for another', [press('1') === una, press(null) === cyrus]);
     const worn = { weapon: 'practice_bow' }, gear = gearOf('millrace_sewer', worn).map((x) => x.id), rest = [...materialsOf('millrace_sewer', worn), ...raresOf('millrace_sewer', worn)].map((x) => x.id);
@@ -1606,6 +1623,19 @@ async function panelLeftovers(base) {
     const { manyName } = await imp('src/data/plurals.js');
     const many = ['Kitchen Knife', 'Bronze Bar', 'Coarse Whetstone', 'Mudlark Hook', 'Copper Ore', 'Raw Shrimp', 'Big Bones', 'Ledger Leaf', 'Pup Milk Tooth', 'Ruby', 'Foreman\'s Lash', 'Turnip Juice', 'Training Sword (12 h)', 'Bundle of Bolts'].map(manyName).join(', ');
     if (many !== 'Kitchen Knives, Bronze Bars, Coarse Whetstones, Mudlark Hooks, Copper Ore, Raw Shrimp, Big Bones, Ledger Leaves, Pup Milk Teeth, Rubies, Foreman\'s Lashes, Turnip Juice, Training Sword (12 h), Bundles of Bolts') fails.push('AW-63r more than one reads ' + many);
+    /* ...and in Portuguese, where the rank of an imbuement read "Barriga Cheia Is" (the second party audit, 2026-12-27) */
+    const pt = ['Barriga Cheia I', 'Economia III', 'Barra de Bronze', 'Camarão Cru', 'Carne de Rato Crua', 'Runa de Terra Riscada', 'Manto de Quitina Trançada'].map((await imp('src/data/text/pt-BR/plurals.js')).manyName).join();
+    if (pt !== 'Barrigas Cheias I,Economias III,Barras de Bronze,Camarões Crus,Carnes de Rato Cruas,Runas de Terra Riscadas,Mantos de Quitina Trançada') fails.push('AW-63r more than one in Portuguese reads ' + pt);
+    /* a rarity stands after the name in Portuguese and Polish, where it bends to no noun: "Rzadki Brązowe Nogawice" (2026-12-29) */
+    const { titleOf } = await imp('src/shell/piece-words.js'), title = [titleOf({ base: 'iron_helm', rarity: 'rare' }, 'X'), titleOf({ base: 'iron_helm' }, 'X')];
+    for (const l of ['pt-BR', 'pl-PL']) { const row = Object.values(await imp('src/data/text/' + l + '/item.js'))[0]; title.push(row.standing_name.replace('{standing}', row.rarity_rare).replace('{name}', 'X')); }
+    if (title.join() !== 'Rare X,X,X (Raro),X (Rzadki)') fails.push('AW-63s a rarity and a name read ' + title.join());
+    /* the Damage tab names every tier of rune: the first was blank (the second party audit, 2026-12-27) */
+    const { RUNE_TIERS } = await imp('src/data/runes.js');
+    for (const at of ['', 'pt-BR/', 'pl-PL/']) { const rows = Object.values(await imp('src/data/text/' + at + 'character.js'))[0], none = RUNE_TIERS.filter((x) => !rows['runes_' + x.tier]).map((x) => x.name); if (none.length) fails.push('AW-63r the Damage tab has no name for ' + none + ' runes in ' + (at || 'English')); }
+    /* a price nobody has paid, in Portuguese: "Preço Típico" is masculine and read "Nenhuma" (the second party audit, 2026-12-27) */
+    const mk = Object.values(await imp('src/data/text/pt-BR/market.js'))[0], parts = readFileSync(join(base, 'src/shell/windows/market/iron-parts.js'), 'utf8');
+    if (mk.never_priced !== 'Nenhum' || !/s\.typical === null \? t\('market\.never_priced'\)/.test(parts)) fails.push('AW-63r a price nobody has paid reads ' + mk.never_priced + ' in Portuguese');
     const { sameTyped } = await imp('src/shell/windows/recruits-pane.js');
     const twice = [['Brannock', '', 'brannock '], ['', '', ''], ['A', 'B', 'C']].map(sameTyped);
     if (twice.join() !== '2,-1,-1') fails.push('AW-63r one name typed twice reads ' + twice.join());
@@ -1783,8 +1813,8 @@ async function panelLeftovers(base) {
     const sewer = { hunt: 'millrace_sewer', band: [5, 12] };
     const four = { me: 0, seats: [{ seat: 0, name: 'Brenna', level: 5 }, { seat: 1, name: 'Dalla', level: 5 }, { seat: 2, name: 'Edrin', level: 6 }] };
     if (HW.boldFloorWords(sewer, 'bold', four, 5, true) !== 'Can Drop Below Level 5 on Death: 2 of 3 Heroes' || HW.boldFloorWords(sewer, 'bold', null, 5, true) !== 'Can Drop Below Level 5 on Death: This Hero') fails.push('AW-63b the new page\'s floor row reads ' + HW.boldFloorWords(sewer, 'bold', four, 5, true));
-    if (HW.boldFloorWords(sewer, 'bold', four, 5) !== 'Bold: a death can drop a hero below Level 5: Brenna (5), Dalla (5)' || HW.boldFloorWords(sewer, 'steady', four, 5) !== '' || HW.boldFloorWords(sewer, 'bold', null, 6) !== ''
-      || HW.boldFloorWords(sewer, 'bold', null, 5) !== 'Bold: a death can drop the hero below Level 5') fails.push('AW-63b Bold at the floor reads ' + HW.boldFloorWords(sewer, 'bold', four, 5));
+    if (HW.boldFloorWords(sewer, 'bold', four, 5) !== 'A death can drop a hero below Level 5: Brenna (5), Dalla (5)' || HW.boldFloorWords(sewer, 'steady', four, 5) !== '' || HW.boldFloorWords(sewer, 'bold', null, 6) !== ''
+      || HW.boldFloorWords(sewer, 'bold', null, 5) !== 'A death can drop the hero below Level 5') fails.push('AW-63b Bold at the floor reads ' + HW.boldFloorWords(sewer, 'bold', four, 5));
   }
   const { overBagWords } = await imp('src/shell/windows/inventory/index.js');
   if (overBagWords(99, 100) !== '' || !/^Bag full/.test(overBagWords(114, 100))) fails.push('AW-63 a bag past its spaces says ' + overBagWords(114, 100));
@@ -1856,7 +1886,7 @@ async function playtestRules(base) {
   if (extra.length) fails.push('AW-80 the bag keeps as carry parts what hr_carry_parts never takes: ' + extra.join(', '));
   if (lootToSell([{ id: 'rat_tail', qty: 3 }]).join() !== 'rat_tail') fails.push('AW-80 CONTROL: plain junk is no longer sold');
   const { usesOf } = await imp('src/shell/item-lore.js');
-  if (!usesOf(parts[0]).includes('Used for Trait Transfer')) fails.push('AW-80 a carry part\'s card reads ' + JSON.stringify(usesOf(parts[0])));
+  if (!usesOf(parts[0]).includes('Used for Move Trait')) fails.push('AW-80 a carry part\'s card reads ' + JSON.stringify(usesOf(parts[0])));
   /* AW-WS: WHAT A PART IS FOR FOLLOWS THE SERVER'S WORK SWITCH (1681-work-switch-marker.sql): off, or not said, no item's card
      names workstations. On, every good a tier takes says so. Sell All junk keeps the nine hunted parts either way: Carry over spends each
      of them too. Through the page's own door (src/app/game-half.js). */
@@ -1969,11 +1999,11 @@ async function playtestRules(base) {
   const worn = plain(tipHtml('iron_helm', { worn: 'iron_helm', temper: { rank: 3, cap: 5, seated: true, itemLevel: 20 }, imbue: { name: 'Fire Ward', msLeft: 20 * 3600000 } }));
   const bag = plain(tipHtml('iron_helm', {}));
   const il = Math.floor(Number(ITEMS.iron_helm && (ITEMS.iron_helm.iL || ITEMS.iron_helm.reqLv)));
-  if (!worn.includes('|Item Level|26|') || !worn.includes('|Temper|3 of 5|') || !worn.includes('|Imbued|Fire Ward · 20h left|')) fails.push('AW-84 a worn tempered, imbued helm\'s card reads ' + worn.slice(0, 300));
+  if (!worn.includes('|Item Level|' + (20 + 3 * TEMPER_STEPS.ilPerRank) + '|') || !worn.includes('|Temper|3 of 5|') || !worn.includes('|Imbued|Fire Ward · 20h left|')) fails.push('AW-84 a worn tempered, imbued helm\'s card reads ' + worn.slice(0, 300));
   if (!(il > 0) || !bag.includes('|Item Level|' + il + '|') || bag.includes('|Temper|')) fails.push('AW-84 a bag helm\'s card reads ' + bag.slice(0, 200));
   /* a Level-0 piece with two ranks seated is Item Level 2 (the local-world play: the card said none); arrows are a supply, no item Level */
   const leather = plain(tipHtml('leather_body', { worn: 'leather_body', temper: { rank: 2, cap: 1, seated: true, itemLevel: 0 } }));
-  if (!leather.includes('|Item Level|4|') || !leather.includes('|Temper|2 of 5|')) fails.push('AW-84 a tempered Level-0 body\'s card reads ' + leather.slice(0, 300));
+  if (!leather.includes('|Item Level|' + 2 * TEMPER_STEPS.ilPerRank + '|') || !leather.includes('|Temper|2 of 5|')) fails.push('AW-84 a tempered Level-0 body\'s card reads ' + leather.slice(0, 300));
   if (plain(tipHtml('mithril_arrows', {})).includes('Item Level')) fails.push('AW-84 an arrow\'s card names an item Level');
   /* AW-85 */
   const { talentsOf } = await imp('src/session/talent-sections.js');
@@ -1994,7 +2024,7 @@ async function playtestRules(base) {
   const on = (n) => ({ destruction: { steps: { wildfire: n }, picks: {}, both: [], bonus: {} } });
   const told = [at(0, sec({ level: 4, weapons: on(1), auto: true })), at(0, sec({ level: 6, weapons: on(3), auto: true })),
     at(1, sec({ level: 4, weapons: on(1) })), at(1, sec({ level: 6, weapons: on(3) }))].map((x) => (x ? x.kind + ':' + x.text : null));
-  if (told[0] !== null || told[1] !== 'talent:Mira: 2 Talent points spent (Wildfire)' || told[2] !== null || told[3] !== null)
+  if (told[0] !== null || told[1] !== 'talent:Mira: Auto-Allocate spent 2 Talent Points (Wildfire).' || told[2] !== null || told[3] !== null)
     fails.push('AW-85 the talent line reads ' + JSON.stringify(told) + ' (want nothing on a load or with the rule off, one line naming the road at a level-up)');
   /* AW-105 (live audit 2026-12-07): a Buy or Recruit press that cannot go looks off, by the server's values */
   const { gearBuyOff } = await imp('src/shell/windows/training.js');
@@ -2078,7 +2108,7 @@ const MUTANTS = [
   ['item truth: panel: a request already answered still toasts (AW-61)', 'src/shell/social-watch.js', "(a.kind === 'friend' && !asked.has(a.id)) || ", ''],
   ['item truth: panel: a message already read still toasts (AW-61)', 'src/shell/social-watch.js', " || (a.kind === 'whisper' && !unread.has(a.peer))", ''],
   ['item truth: Before you go never looks in Storage', 'src/shell/hunt-go.js', 'const could = drawable(carried, stored);', 'const could = carried;'],
-  ['item truth: Before you go hides the spare juice', 'src/shell/hunt-go.js', "const spare = usable && HEADS_UP_KINDS.has(kind) ? spareWords(kind, could, barNames(s), carriedOnly) : '';", "const spare = '';"],
+  ['item truth: Before you go hides the spare juice', 'src/shell/hunt-go.js', "const spare = usable && HEADS_UP_KINDS.has(kind) ? spareWords(kind, some, barNames(s), carriedOnly) : '';", "const spare = '';"],
   ['item truth: Before you go nags about what is on the bar', 'src/shell/hunt-go.js', "const barNames = (s) => new Set(s.slots.filter((sl) => !sl.empty && sl.enabled !== false && sl.action.type === 'consume').flatMap((sl) => [sl.action.id, ownVersionOf(sl.action.id, s.slots)]));", 'const barNames = () => new Set();'],
   ['item truth: Before you go calls the own version of a Shop drink unused', 'src/shell/hunt-go.js', '.flatMap((sl) => [sl.action.id, ownVersionOf(sl.action.id, s.slots)]));', '.map((sl) => sl.action.id));'],
   ['ff6: the tip prices and heals by the Shop\'s row over the hero\'s own version', 'src/shell/cast-facts.js', 'return qtyOf(c && c.bag, twin) > 0 ? twin : id;', 'return id;'],
@@ -2094,7 +2124,7 @@ const MUTANTS = [
   ['item truth: panel: the leader enters alone', 'src/hunt-view/summary-model.js', "return party.isLeader ? { how: 'party', why: '' } :", "return party.isLeader ? { how: 'enter', why: '' } :"],
   /* (three fuel run mutants, Burn all's old number, a finished run read as working and a run over at once, retired with their subject:
      lane/cloud-retire-flame-skill, 2026-12-05) */
-  ['item truth: a closed whisper line comes back on a reload (AW-61)', 'src/shell/alerts.js', "const DEDUPE = new Set(['ended', 'death', 'party', 'whisper']);", "const DEDUPE = new Set(['ended', 'death', 'party']);"],
+  ['item truth: a closed whisper line comes back on a reload (AW-61)', 'src/shell/alerts.js', "const DEDUPE = new Set(['ended', 'death', 'party', 'whisper', 'release']);", "const DEDUPE = new Set(['ended', 'death', 'party', 'release']);"],
   ['item truth: panel: a whisper toasts for every line', 'src/shell/social-watch.js', '      if (had) { had.id = id; had.text = whisperWords(c.name); }\n      else alerts.say(', '      alerts.say('],
   ['item truth: a closed whisper line says only its first whisper closed (AW-61)', 'src/shell/social-watch.js', '      if (had) { had.id = id; had.text = whisperWords(c.name); }', '      if (had) continue;'],
   ['item truth: panel: a whisper with no news toasts', 'src/shell/social-watch.js', 'const last = c.unread > 0 ?', 'const last = true ?'],
@@ -2105,7 +2135,7 @@ const MUTANTS = [
   ['item truth: panel: an id an older page saved silences a waiting line', 'src/shell/alerts.js', 'if (WAITS.has(c.kind) ? mine.has(c.id) : wasSeen(cs, c.id)) return false;', 'if (wasSeen(cs, c.id)) return false;'],
   ['item truth: panel: a live whisper fills the saved list', 'src/shell/alerts.js', '    if (!c.transient && !WAITS.has(c.kind) && c.kind !== \'away\') keepSeen', '    if (!WAITS.has(c.kind) && c.kind !== \'away\') keepSeen'],
   ['plans: AW-21 Equip upgrades puts a shield on', 'src/core/upgrade-pick.js', "const STYLE_SLOTS = new Set(['shield', 'ammo']);", "const STYLE_SLOTS = new Set(['ammo']);"],
-  ['plans: AW-21 a hero with no weight stays bare (played 2026-11-04)', 'src/core/upgrade-pick.js', "return chosen || wornWeightOf(equipment || {}) || WEIGHT_FOR_ROLE[role] || null;", "return chosen || null;"],
+  ['plans: AW-21 a hero with no weight stays bare (played 2026-11-04)', 'src/core/upgrade-pick.js', "return chosen || wornWeightOf(equipment || {}) || suitedWeight(role, ITEMS[(equipment || {}).weapon]);", "return chosen || null;"],
   /* THE WEIGHT RULE (designer ruling 2b of 2026-11-18, undoing the 139 audit's B6): (1) a bare armor slot takes any weight that beats bare, and with
      no piece of the hero's weight in a tie the one that guards most; (2) a worn piece off the weight chosen at Tamsin's moves to it, never to a lower tier */
   ['plans: AW-21 a bare armor slot waits for the hero\'s weight (B6 back, ruling 2b)', 'src/core/upgrade-pick.js', "meets(it, o.skills, o.level) && weightFits(curIt, it, o.chosen)\n", "meets(it, o.skills, o.level) && weightFits(curIt, it, o.chosen) && !(!curIt && o.prefer && ARMOUR_SLOTS.includes(slot) && weightOf(it) !== o.prefer)\n"],
@@ -2118,7 +2148,7 @@ const MUTANTS = [
   ['plans: AW-21 a move to the chosen weight hides what it gives up (ruling 2b)', 'src/shell/upgrade-plan.js', '.concat((p.costs || []).slice(0, gains))', ''],
   ['plans: AW-21 the window never reads the role', 'src/shell/widgets/upgrade-line.js', "prefer: preferredWeight(chosen, eq, s ? s.role : null) };", "prefer: chosen };"],
   ['plans: AW-21 the server dresses a hero in the weight Tamsin pays it in', 'src/core/upgrade-pick.js', "const chosen = dressWeight(equipment);", "const chosen = (read('tally') || {}).weight || null;"],
-  ['plans: AW-21 only a tank is dressed in its role\'s weight', 'src/core/upgrade-pick.js', "WEIGHT_FOR_ROLE[roleForWeapon(wornRoleKey(equipment, ITEMS))] || null : null;", "({ tank: 'heavy' })[roleForWeapon(wornRoleKey(equipment, ITEMS))] || null : null;"],
+  ['plans: AW-21 only a tank is dressed in its role\'s weight', 'src/core/upgrade-pick.js', "suitedWeight(roleForWeapon(wornRoleKey(equipment, ITEMS)), ITEMS[equipment.weapon]) : null;", "({ tank: 'heavy' })[roleForWeapon(wornRoleKey(equipment, ITEMS))] || null : null;"],
   ['plans: Equip upgrades lets a set bonus hold a hero below the next tier', 'src/core/upgrade-pick.js', '  const set = !fits.some((id) => tierStep(ITEMS[id], curIt)) && !free.some((p) => tierStep(ITEMS[p.base], curIt));', '  const set = true;'],
   ['plans: AW-21 a piece\'s resistance is not on its card (lane/c-krell-uniques)', 'src/shell/bag-model.js', "    if (v > 0) out.push({ key: 'resistPm.' + k, label: resistLabel(k), value: v, text: '−' + cutWords(v) });\n", ''],
   ['plans: AW-21 the card reads a resistance as a tenth of itself', 'src/shell/bag-model.js', "    if (v > 0) out.push({ key: 'resistPm.' + k, label: resistLabel(k), value: v, text: '−' + cutWords(v) });", "    if (v > 0) out.push({ key: 'resistPm.' + k, label: resistLabel(k), value: v, text: '−' + cutWords(v / 10) });"],
@@ -2146,6 +2176,7 @@ const MUTANTS = [
   ['plans: AW-27 a shared cooldown reads as never firing', 'src/data/text/bar.js', "  shared_cooldown: 'Shares a cooldown with {action} in slot {slot}.',", "  shared_cooldown: 'Never fires. {action} in slot {slot} always goes first.',"],
   ['plans: Equip upgrades sees no worth in a ring\'s perks', 'src/core/upgrade-pick.js', '  for (const p of perksIn(a, b)) { if (perkOf(a, p) < perkOf(b, p)) return false; if (perkOf(a, p) > perkOf(b, p)) more = true; }\n', ''],
   ['plans: Before you go names a struck spell without its fix', 'src/shell/hunt-go.js', "fixes: fixes.length ? t('hunting.pick_on_the_slot'", "fixes: fixes.length > 9 ? t('hunting.pick_on_the_slot'"],
+  ['plans: H47 one piece of food left over is a line', 'src/shell/hunt-go.js', '|| r.qty > 4)', '|| r.qty > 0)'],
   ['plans: H47 weak food names a slot number again', 'src/shell/windows/hunt-iron-prep.js', 'l.weak ? weakRow(l.weak, h, hunt) :', 'false ? null :'],
   ['plans: H47 a press on a hero\'s line acts for the hero on screen', 'src/shell/windows/hunt-detail.js', "ctx.peers().find((o) => String(o.slot) === el.getAttribute('data-slot')) || cs", 'cs'],
   ['plans: AW-27 store food too weak for the ground goes unsaid', 'src/shell/hunt-go.js', '    const weak = weakFoodLine(s, o && o.hunt, v.level, v.hpMax);\n    if (weak) out.push(weak);\n', ''],
@@ -2176,7 +2207,7 @@ const MUTANTS = [
   ['plans: AW-27H the loaded half misses a name the window calls', 'src/shell/windows/hunts-iron.js', 'patchIronGround, patchTabs, homeWords, backWords } from', 'patchIronGround, homeWords, backWords } from'],
   ['plans: AW-27H Steady reads a death', 'src/shell/windows/hunt-facts.js', "const safe = (risk) => risk === 'careful' || risk === 'steady';", "const safe = (risk) => risk === 'careful';"],
   ['plans: AW-27H a Blessing leaves the skill loss whole', 'src/shell/windows/hunt-facts.js', 'LOSS_PCT * (1000 - least) / 100', 'LOSS_PCT * 1000 / 100'],
-  ['plans: AW-27H a plaque reads the estimate again', 'src/shell/windows/hunts-iron.js', "text(pay.firstElementChild, xp ? whole(best.xpH) : '');", "text(pay.firstElementChild, String(v.est || ''));"],
+  ['plans: AW-27H a plaque reads the estimate again', 'src/shell/windows/hunts-iron.js', "text(pay.lastElementChild, xp ? millions(best.xpH) : '');", "text(pay.lastElementChild, String(v.est || ''));"],
   ['plans: AW-27H an estimate stands beside the ground again', 'src/shell/windows/hunt-facts.js', "  return { share, death };", "  return { share, death, hunting: v.est ? [['hunts.f_xp_h', String(v.est.xp), '']] : [] };"],
   ['plans: AW-27H Equipment lists the materials', 'src/shell/hunt-ground-facts.js', "(d.band === 'scarce') !== gear || ", ''],
   ['plans: AW-27 a club hero is warned about another weapon', 'src/shell/hunt-go.js', 'if (moveOffWeapon(s.discipline, a.id)) return null;', ''],
@@ -2186,6 +2217,11 @@ const MUTANTS = [
   ['plans: AW-64 the store\'s arrows read as one gold a shot', 'src/shell/hunt-go.js', "x2: t('prep.per_shots', { n: sheafOfStore(st) }) })));", "x2: '' })));"],
   ['plans: AW-27 three spells read as a fallback ("then")', 'src/shell/hunt-go.js', "acast: A_CAST })).join('. ');", "acast: A_CAST })).join(', then ');"],
   ['qa9: AW-63r a full party is told how to invite', 'src/shell/windows/characters.js', '(full || phone ? null :', '(phone ? null :'],
+  ['qa9: AW-63r the first rune has no name on the Damage tab', 'src/data/text/character.js', "  runes_1: 'Chalked Runes',", ''],
+  ['qa9: AW-63r a price nobody has paid takes the wrong gender', 'src/shell/windows/market/iron-parts.js', "s.typical === null ? t('market.never_priced')", "s.typical === null ? none"],
+  ['qa9: AW-63s the rarity stands before the name in Polish', 'src/data/text/pl-PL/item.js', "standing_name: '{name} ({standing})'", "standing_name: '{standing} {name}'"],
+  ['qa9: AW-63r a rank takes a plural in Portuguese', 'src/data/text/pt-BR/plurals.js', ' || /^[IVX]+$/.test(words[i])', ''],
+  ['qa9: AW-63r a raw meat keeps one raw beside many in Portuguese', 'src/data/text/pt-BR/plurals.js', 'out.concat(rest(words.slice(i), words[0]))', 'out.concat(words.slice(i))'],
   ['qa9: AW-63r a counted item takes no plural', 'src/data/plurals.js', "  return (m[1] || '') + many;", '  return name;'],
   ['qa9: AW-63r a name typed twice goes to the server', 'src/shell/windows/recruits-pane.js', 'seen.indexOf(n) < i);', 'false);'],
   ['qa9: AW-63x the guide stands over the press', 'src/shell/windows/recruits-pane.js', '<p class="hs-note hw-recruits-lead"></p>', '<ul class="hw-recruits-guide"></ul><p class="hs-note hw-recruits-lead"></p>'],
@@ -2199,6 +2235,8 @@ const MUTANTS = [
   ['qa9: AW-63t a leader\'s press seats nobody', 'src/shell/windows/recruits-pane.js', 'export const seatsRecruits = (party) => !party || party.isLeader === true;', 'export const seatsRecruits = (party) => !party;'],
   ['plans: AW-27 each store rune is said on its own', 'src/shell/hunt-go.js', "    if (same) same.names.push(p.store.name);\n    else spends.push(", "    spends.push("],
   ['plans: AW-27 a family\'s store rune said twice behind its own runes', 'src/shell/hunt-go.js', "    if (said.has(p.store.name)) continue;\n", ''],
+  ['plans: AW-27 a weapon tried leaves the bar in its order', 'src/shell/bar-assign.js', 'same(read(k.left), now) ? read(k.own) : now', 'false ? read(k.own) : now'],
+  ['plans: AW-27 a swap undoes the order the player gave', 'src/shell/bar-assign.js', 'k && same(read(k.left), now) ?', 'k ?'],
   ['plans: AW-27 a weapon swap leaves its moves struck on the bar', 'src/shell/bar-assign.js', '  const off = (w) => moveOffWeapon(set.discipline, w.action.id);', '  const off = (w) => false;'],
   ['plans: AW-27 a weapon swap takes the other weapon moves off the bar (report #79)', 'src/shell/bar-assign.js', '  const order = moves.filter((w) => !off(w)).concat(moves.filter(off));', '  const order = moves.filter((w) => !off(w)).concat(moves.filter(off).map(() => null));'],
   ['plans: Hunt prep calls an empty food slot short', 'src/shell/hunt-go.js', "itemNameFor(cook.raw, cook.n) }) : ''), short: false });", "itemNameFor(cook.raw, cook.n) }) : ''), short: !usable });"],
@@ -2218,7 +2256,7 @@ const MUTANTS = [
   ['plans: AW-65 a store rune above the level says only that the server refused', 'src/shell/action-facts.js', "    if (sl.usable === false && sl.why === 'store_level') {", '    if (false) {'],
   ['plans: AW-27 a store rune above the level is promised as what casts', 'src/shell/hunt-go.js', "  const off = sl.why === 'store_off' || sl.why === 'store_level';", "  const off = sl.why === 'store_off';"],
   ['plans: AW-64 a worn slot with none left is not said', 'src/shell/hunt-go.js', "const parts = carriedOnly && !own.length ? [t('hunts.f_none')] : (dry ? [dry] : [])", "const parts = carriedOnly && !own.length ? [t('hunts.f_none')] : []"],
-  ['plans: AW-64 a stack no shot reaches is not said', 'src/shell/hunt-go.js', ": t('hunting.not_on_the_bar', { qty: whole(spare.qty), item: itemNameFor(spare.id, spare.qty) }) : '')", ": '' : '')"],
+  ['plans: AW-64 a stack no shot reaches is not said', 'src/shell/hunt-go.js', ": t('hunting.not_on_the_bar', { qty: whole(spare.qty), item: itemNameFor(spare.id, spare.qty > 1 ? 2 : 1) }) : '')", ": '' : '')"],
   ['plans: AW-64 a whetstone reads as a spare arrow', 'src/shell/hunt-go.js', ': carried.filter((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id], s.arm) && ammoPerShot', ': carried.filter((r) => r.qty > 0 && ammoPerShot'],
   /* the loaded slot's shot is read where its cost line is (cast-facts.js stockOf since v0.2.111; bar-draft storeOf no longer sees `worn`) */
   ['plans: AW-64 the loaded slot names a store shot it never buys', 'src/shell/cast-facts.js', "const id = Object.prototype.hasOwnProperty.call(ATTACK_KINDS, a.id) ? worn : a.id;", "const id = Object.prototype.hasOwnProperty.call(ATTACK_KINDS, a.id) ? 'steel_arrows' : a.id;"],
@@ -2229,8 +2267,8 @@ const MUTANTS = [
   ['plans: AW-70c spare gear sells a chest\'s find', 'src/shell/bag-model.js', ' && !soldByHand(r.id) && !rare(r.id)', ' && !rare(r.id)'],
   ['plans: AW-70c a Tower weapon alone is kept', 'src/shell/bag-model.js', 'it.towerKey || it.catacombTier || it.event', 'it.towerKey'],
   ['plans: AW-70c Sell All gear sells a chest\'s find', 'src/shell/windows/inventory/state.js', ' && !soldByHand(id));', ');'],
-  ['plans: AW-70 spare gear sells a higher tier', 'src/shell/bag-model.js', "return !w || (Number.isInteger(w.tier) && it.tier > w.tier); });", 'return !w; });'],
-  ['plans: AW-70 spare gear sells what an empty slot could wear', 'src/shell/bag-model.js', "return !w || (Number.isInteger(w.tier) && it.tier > w.tier); });", "return !!w && Number.isInteger(w.tier) && it.tier > w.tier; });"],
+  ['plans: AW-70 spare gear sells a higher tier', 'src/shell/bag-model.js', "return !w || (Number.isInteger(w.tier) && (it.tier > w.tier || (it.tier === w.tier && plainLevel(id) > plainLevel(worn[s])))); });", 'return !w; });'],
+  ['plans: AW-70 spare gear sells what an empty slot could wear', 'src/shell/bag-model.js', "return !w || (Number.isInteger(w.tier) && (it.tier > w.tier || (it.tier === w.tier && plainLevel(id) > plainLevel(worn[s])))); });", "return !!w && Number.isInteger(w.tier) && it.tier > w.tier; });"],
   ['plans: AW-70 spare gear sells a Rare', 'src/shell/bag-model.js', ' && !rare(r.id) && ((!!o', ' && ((!!o'],
   ['plans: AW-70 spare gear overrides a Keep plan', 'src/shell/bag-model.js', "    && plans[r.id] !== 'keep' && plans[r.id] !== 'deposit').map((r) => r.id);", "    ).map((r) => r.id);"],
   ['plans: AW-70b Select outgrown takes a mate\'s upgrade', 'src/shell/windows/inventory/state.js', "wantedOf(cs, list, [cs, ...(typeof ctx.peers === 'function' ? ctx.peers() : [])])", 'wantedOf(cs, list, [cs])'],

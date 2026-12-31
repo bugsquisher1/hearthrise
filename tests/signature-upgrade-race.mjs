@@ -39,7 +39,7 @@ const MUTANTS = {
   take_not_checked: { race: 'R1', why: 'the take\'s answer is not read: one weapon goes into two Signatures',
     edits: [[UP, "if coalesce(v_take->>'ok', 'false') <> 'true' then", 'if false then']] },
 };
-const WEAPON = 'steel_warhammer', BASE = 'klappas_club', FEE = upgradeFee(ITEMS[WEAPON].iL), ASK = 50000;
+const WEAPON = 'steel_warhammer', BASE = 'klappas_club', FEE = upgradeFee('weapon', ITEMS[WEAPON].iL), ASK = 50000;
 
 async function world(plant) {
   const { db, name } = await bootPg({ template: process.env.HR_PG_TEMPLATE || undefined, log: (s) => console.log(s) });

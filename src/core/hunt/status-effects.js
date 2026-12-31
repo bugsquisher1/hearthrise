@@ -16,6 +16,7 @@
 // ============================================================
 
 import { STATUSES, STATUS_KEYS, slowAt } from '../../data/statuses.js';
+import { HUNT_TUNING } from '../../data/hunt-tuning.js';
 import { isHero } from './sides.js';
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -29,6 +30,12 @@ const VALUE = Object.freeze({
   armorPm: (u, row) => n(row.armorPm),
   slowPm: (u, row, st) => slowAt(row, st.scale),
   quickPm: (u, row) => n(row.quickPm),
+  speedPm: (u, row) => n(row.speedPm),
+  healPm: (u, row) => n(row.healPm),
+  gainPm: (u, row) => n(row.gainPm),
+  coolPm: (u, row) => n(row.coolPm),
+  costPm: (u, row) => n(row.costPm),
+  wardPm: (u, row) => n(row.wardPm),
   healCutPm: (u, row, st) => (!row.healCutPm ? 0
     : isHero(u) ? Math.floor((row.healCutPm.hero * (Number.isInteger(st.scale) ? st.scale : 1000)) / 1000) : row.healCutPm.monster),
   /* A WIND-UP'S SLOW (monster-spells.js begin, damage.js slowedWindup): the stack's slow at its wind-up share (`wu`, a branch's: Slowing
@@ -120,3 +127,22 @@ export function hasEffect(u, flag) {
   for (const st of list) { const row = rowOfStack(st); if (row && !row.ground && row[flag] === true && st.left > 0) return true; }
   return false;
 }
+
+/** Does unit `u` do nothing of its own now: Stunned, or running from the party (statuses.js `stuns`, `flees`)? */
+export const isHeld = (u) => hasEffect(u, 'stuns') || hasEffect(u, 'flees');
+
+/** A unit's walking speed now, millitiles a second (movement.js): its own, raised by a drink's or cut by broken ground (statuses.js speedPm). */
+export function paceOf(u) {
+  const pm = u.statuses && u.statuses.length ? effectPm(u, 'speedPm') : 0;
+  return pm ? Math.floor((u.speed * (1000 + pm)) / 1000) : u.speed;
+}
+
+/** A cooldown of `ms` that hero `u` starts now (abilities.js), cut by a drink's (coolPm), up to a whole sub-step. */
+export function coolOf(u, ms) {
+  const pm = effectPm(u, 'coolPm'), step = HUNT_TUNING.stepMs;
+  return pm > 0 ? Math.ceil((ms * (1000 - pm)) / (1000 * step)) * step : ms;
+}
+
+/** Is a blow by hero `u` at monster `m` a Critical Hit whatever its chance (statuses.js `sureFor`: a shot at something in the air)? A tick never is. */
+export const sureCrit = (u, m, tag) => !(tag && tag.dot) && Array.isArray(m.statuses) && m.statuses.length > 0
+  && m.statuses.some((st) => st.left > 0 && STATUSES[st.s] && !!STATUSES[st.s].sureFor && STATUSES[st.s].sureFor.includes(u.weaponType));

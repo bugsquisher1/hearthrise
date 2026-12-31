@@ -40,17 +40,17 @@ import { kindOf, equipSlotFor, equipOps, handsDropped, markSeen, namedFuelOf, sa
 import { cacheGroundOf } from '../../../data/ground-caches.js';
 import { assignToBar, barKind, barIndexOf, tidyBarAfterSwap } from '../../bar-assign.js';
 import { runIntent, refusalText } from '../../intent-words.js';
-import { t } from '../../../render/player-text.js';
+import '../../../data/text/late/salvage.js'; import { t } from '../../../render/player-text.js';
 import { tw, ironOn, equipWords } from './iron-words.js';
 import { barAbilities } from '../../../session/hunt-sections.js';
 import { pressSelect, toggleSelect, rangeTo, selectKey, clearSelection, selectedIds, settleSelection, selectOutgrown } from './selection.js';
-import { allLocked, lockPicked, orderOf, pickCount, pickedRares, planStands, putAway, putWords, rarePlan, sellPicked } from './rare-picks.js';
+import { allLocked, lockPicked, orderOf, pickCount, pickedRares, planStands, putAway, putWords, rarePlan, salvagePlan, sellPicked } from './rare-picks.js';
 import { gold } from '../../../render/format.js';
 import { giveItem } from '../../../session/storage-intents.js';
 import { REFUSAL_WORDS } from '../../../data/refusal-words.js';
 import { storeOffWhy } from '../../storage-model.js';
 import { itemName } from '../../widgets/bits.js';
-import { showTip, hideTip } from '../item-tip.js';
+import { showTip, hideTip } from '../item-tip.js'; import { madeRows } from '../../made-better.js';
 import { demandOf } from '../../market-demand.js';
 import { openFloatMenu, closeFloatMenu } from '../float-menu.js';
 import { offerForSale } from '../market-door.js';
@@ -63,7 +63,7 @@ import { bagShows, pageShows, junkIds } from './iron-kinds.js';
 import { askElsewhere } from './elsewhere.js';
 import { skillsOf, bagOf } from '../../../session/item-sections.js';
 import { stopBury, namedBlock, burnNamed, cookTarget } from './bury.js';
-import { equipUpgrades } from '../../widgets/upgrade-line.js';
+import { equipUpgrades, withBagRoom } from '../../widgets/upgrade-line.js';
 import { wearBlock, huntGear, huntBase, huntOps } from '../../gear-gate.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { wornPieceOf } from '../../../session/piece-sections.js';
@@ -128,7 +128,7 @@ export function bagTipOpts(st, id) {
     level: heroLevel(st.cs),
     equipment: st.eq,
     bar: barAbilities(st.cs),
-    ground: heroGroundOf(st.cs),
+    ground: heroGroundOf(st.cs), rows: madeRows(st.account && typeof st.account.characters === 'function' ? st.account.characters() : [st.cs], id),
     want: demandOf(st.cs, id),
   };
 }
@@ -152,8 +152,8 @@ function say(st, repaint, msg, at) {
 
 
 /* The equip, then the bar it left moves behind on (bar-assign.js). The gear changed either way; a bar the server would not restate is the answer the window's line says. */
-async function equipAndTidy(cs, ops) {
-  const ans = await cs.edgeIntent('equip', { equip: ops });
+async function equipAndTidy(account, cs, ops) {
+  const ans = await withBagRoom(account, cs, () => cs.edgeIntent('equip', { equip: ops }));
   if (!ans || !ans.ok) return ans;
   const tidied = await tidyBarAfterSwap(cs, ops);
   return tidied && !tidied.ok ? tidied : ans;
@@ -188,7 +188,7 @@ function wear(st, repaint, slot, id, at) {
   const said = id ? equipWords(st.eq, ops) : null;
   sc.wearing = { slots: [slot], items: id ? [id] : [] };
   return send(st, repaint, async () => {
-    try { return await equipAndTidy(st.cs, ops); } finally { sc.wearing = null; }
+    try { return await equipAndTidy(st.account, st.cs, ops); } finally { sc.wearing = null; }
   /* a new way to fight is said on the window's own line: the stack the press was on has left the bag */
   }, id ? t('bag.equipping') : t('bag.taking_off'), said ? () => said : null, said ? null : at);
 }
@@ -271,11 +271,11 @@ function doSell(st, repaint) {
   const c = st.sc.confirm;
   if (!c || c.empty) return;
   if (saleMoved(c.plan, st.items, st.shop ? st.shop.bids : null, st.shop ? st.shop.store : null) || !planStands(st, c.rares)) { st.sc.confirm = null; repaint(); return; }
-  const lines = c.plan.lines, rares = c.rares ? c.rares.list : [];
+  const lines = c.plan.lines, rares = c.rares ? c.rares.list : [], salv = !!(c.rares && c.rares.salvage);
   st.sc.confirm = null;
-  send(st, repaint, () => sellPicked(st, lines, rares), t('bag.selling'), (r) => {
+  send(st, repaint, () => sellPicked(st, lines, rares, salv), t(salv ? 'salvage.busy' : 'bag.selling'), (r) => {
     if (r.stopped) return t('bag.piece_sold', { gold: gold(r.paid) }) + '. ' + refusalText(r.stopped, st.cs);   // what is left stays picked
-    clearSelection(st.sc);   // the action is done with it
+    clearSelection(st.sc); if (r.said) return r.said;   // the action is done with it
     return r && Number.isSafeInteger(r.paid) ? (ironOn() ? t('bag.piece_sold', { gold: gold(r.paid) }) : t('satchel.the_shop_paid', { paid: gold(r.paid) })) : t('satchel.sold');
   });
 }
@@ -478,13 +478,13 @@ function onDoll(ctx, st, action, ev, el, repaint) {
   /* the Rares strip under the bag: a piece opens its slot's line, where its Equip and Sell are (doll.js patchPieceFits) */
   if (action === 'piece-open') {
     const s = pieceSlotOf(freePiece(st, el.getAttribute('data-piece')));
-    if (s) { sc.slot = s; sc.sellPiece = null; sc.givePiece = null; sc.breakPiece = null; sc.msg = ''; sc.msgAt = null; el.closest('details')?.removeAttribute('open'); repaint(); }
+    if (s) { sc.slot = s; sc.sellPiece = null; sc.givePiece = null; sc.salvPiece = null; sc.msg = ''; sc.msgAt = null; el.closest('details')?.removeAttribute('open'); repaint(); }
     return true;
   }
   return false;
 }
 
-const DOLL_ACTS = new Set(['hunt-supply', 'slot', 'fit-row', 'wear', 'unequip', ...PIECE_ACTS, 'give-piece', 'market-piece', 'piece-open', 'imbue', 'imbue-more', 'carry-piece', 'carry-pick', 'carry-to', 'carry-back', 'reroll-piece', 'reroll-pay', 'reroll-take']);
+const DOLL_ACTS = new Set(['hunt-supply', 'slot', 'fit-row', 'wear', 'unequip', ...PIECE_ACTS, 'give-piece', 'market-piece', 'piece-open', 'imbue', 'imbue-more', 'carry-piece', 'carry-pick', 'carry-to', 'carry-stop-job', 'carry-back', 'reroll-piece', 'reroll-pay', 'reroll-take']);
 
 function onPocket(ctx, body, st, action, ev, el, repaint) {
   const sc = st.sc;
@@ -546,7 +546,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'tab': sc.tab = pageShows(st, setPref, el.getAttribute('data-tab')); sc.menu = null; leaveAsks('inventory'); hideTip(ctx.doc); repaint(); return true;
     case 'cat': bagShows(st, setPref); setPref(st.cs, 'cat', el.getAttribute('data-cat')); if (st.group) { if (sc.tab !== 'bag') leaveAsks('inventory'); sc.tab = 'bag'; repaint(); } return true;
     /* the new interface's own presses (?ui=iron, iron.js): the picked stack's panel shut, Advanced view shut, Sort by Value on and off, the junk still held sold */
-    case 'rare-square': pressRareSquare(ctx); return true;
+    case 'rare-square': pressRareSquare(ctx, el.getAttribute('data-r')); return true;
     case 'item-close': sc.cursor = null; sc.cache = null; sc.scroll = false; sc.mold = null; clearSelection(sc); dropAsk(sc); repaint(); return true;
     case 'advanced-close': setPref(st.cs, 'advanced', false); return true;
     case 'sort-value': setPref(st.cs, 'sort', st.prefs.sort === 'value' ? 'type' : 'value'); return true;
@@ -557,10 +557,10 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'sell-sel': askSell(st, selectedIds(sc, st.items), tw('controls.sell_selected'), repaint, rarePlan(st)); return true;
     case 'deposit-sel': doDeposit(st, repaint); return true;
     case 'deposit-one': if (cur) doDeposit(st, repaint, cur); return true;   // the new interface's picked-stack Deposit (?ui=iron, index.js)
-    case 'lock-sel': doLockMany(st, repaint); return true;
-    case 'clear-sel': clearSelection(sc); repaint(); return true;
+    case 'lock-sel': doLockMany(st, repaint); return true; case 'clear-sel': clearSelection(sc); repaint(); return true;
     case 'dispatch': doDispatch(ctx, st, repaint); return true;
     case 'plan-copy': case 'plan-copy-yes': case 'plan-copy-no': return actPlanCopy(ctx, st, action, el, repaint);
+    case 'salvage-sel': { const list = salvagePlan(st); if (list.length) askSell(st, [], t('salvage.salvage_picked'), repaint, { list, salvage: true }); return true; }
     case 'sell-cat': askSell(st, sellCatIds(st), t('controls.sell_all'), repaint); return true;
     case 'select-outgrown': selectOutgrown(sc, st.outgrown, st.rules ? st.rules.locked : null); sc.confirm = null; repaint(); return true;
     case 'confirm-yes': doSell(st, repaint); return true;

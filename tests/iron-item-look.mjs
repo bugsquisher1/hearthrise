@@ -30,7 +30,7 @@
 //   IL-24 a Trade-off reads Compare; a verdict's press and the pointer over the worn piece show both items side by side; Escape shuts only that
 //   IL-17 a Signature names the ability its rule starts from, plain with it on the action bar, in red without it or with a weapon that has none;
 //         a rule that starts from no ability has no such row
-//   IL-18 at 1366 x 641 in Portuguese the longest hover card stands whole on the page, its last row too
+//   IL-18 at 1366 x 641 in Portuguese, and 566 tall, the longest hover card stands whole on the page, its last row too
 //   IL-19 a Trait beside a worn one of its kind says which piece takes its place; its tooltip names every other of the kind
 //   IL-20 a ring with Surge: its name on its own line, then the chance and the 50% as label and value rows, each on one line, in the three languages
 //         (owner, 2026-12-23, on "6.7% of your spells, abilities and heals land half again as hard")
@@ -42,13 +42,17 @@
 //         every hero (owner 2026-12-25: "min/max hits")
 //   IL-24 an imbuement over the hero's Level reads whole in the Inventory and the Shop, in three languages: the card says what it does with the Level under it,
 //         marked as short; the picked item's facts never stand on each other or leave their window (2026-12-25: its effect ran over "Required Level")
+//   IL-26 a plain Steel Sword beside a Fine one says whose upgrade its Masterwork is, on the card under the pointer, in the open window and in View Upgrades; one that is nobody's says nothing, and nothing does while the jobs are closed
+//         (Tyler 2026-12-27: "know when it's worth to increase base items")
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | An item under the new interface - its comparison, its menu and its hover card read whole and alike
 // ci-run: node tests/iron-item-look.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-item-look.mjs --mutate
-// mutant-anchors: src/shell/pair-view.js src/shell/hud-room.js src/styles/iron-inventory.css src/styles/iron.css src/shell/windows/inventory/item-place.js src/shell/windows/inventory/iron-item.js src/shell/windows/inventory/item-presses.js src/shell/windows/inventory/iron-menu.js src/shell/windows/item-tip.js src/shell/iron-stats.js src/shell/gear-gate.js src/shell/windows/inventory/actions.js src/shell/piece-words.js src/shell/item-verdicts.js src/shell/windows/inventory/item-facts.js src/shell/windows/shop-iron.js
+// mutant-anchors: src/shell/made-better.js src/shell/pair-view.js src/shell/hud-room.js src/styles/iron-inventory.css src/styles/iron.css src/shell/windows/inventory/item-place.js src/shell/windows/inventory/iron-item.js src/shell/windows/inventory/item-presses.js src/shell/windows/inventory/iron-menu.js src/shell/windows/item-tip.js src/shell/iron-stats.js src/shell/gear-gate.js src/shell/windows/inventory/actions.js src/shell/piece-words.js src/shell/item-verdicts.js src/shell/windows/inventory/item-facts.js src/shell/windows/shop-iron.js
 // ════════════════════════════════════════════════════════════════════════
+import { reopened } from './_masterwork-open.mjs';
 import { wait, openWin, pageRun, plain, mutate, LEVEL_5_XP } from './_alpha-windows.mjs';
+import { charXpForLevel } from '../src/core/xp.js';
 
 const B = '[data-hs-win="inventory"] ', RARE = '44444444-4444-4444-8444-444444444444';
 const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
@@ -59,7 +63,7 @@ const bag = (e) => {
   e.state = Object.assign({}, e.state, { bank_cap: 100, level_xp: LEVEL_5_XP * 400 });
   e.inventory = Object.assign({}, e.inventory, { apprentice_staff: 1, apprentice_primer: 1 });
   e.bag_rules = Object.assign({}, e.bag_rules, { loot: { iron_helm: 'deposit', rat_tail: 'ignore' } });
-  e.pieces = { pieces: [{ id: RARE, base: 'steel_helm', slot: 'helmet', rarity: 'rare', traits: [{ id: 'last_file', rank: 2 }], il: 40, worn: null, escrow: null, sell: 18886 }], sell_left: 20, give_left: 3 };
+  e.pieces = { pieces: [{ id: RARE, base: 'steel_helm', slot: 'helmet', rarity: 'rare', traits: [{ id: 'last_file', rank: 2 }], il: 40, worn: null, escrow: null, sell: 18886, forge_fee: 50000 }], salvage: { need: 20, rare: 1, very_rare: 5, have: 12 }, sell_left: 20, give_left: 3 };
 };
 const town = (e) => { bag(e); for (const k of HUNT) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null }); };
 const openBag = async (page) => await openWin(page, 'b', 'inventory') && wait(page, (b) => { const w = document.querySelector(b + '.iv-well'); return !!w && w.getBoundingClientRect().height > 0 && !!document.querySelector(b + '.hw-pocket[data-item="iron_helm"]'); }, B);
@@ -70,6 +74,22 @@ const CARD = () => { const c = document.querySelector('.hw-tip.is-on'); return c
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
+    /* a WORN Rare's Trait has its name on a line of its own over the effect, in the Rare's color (the bag's Rare names it beside the heading, below) */
+    if (runs('IL-3')) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); const base = e.equipment.boots;
+        e.pieces.pieces.push(Object.assign({}, e.pieces.pieces[0], { id: RARE.slice(0, -1) + '7', base, slot: 'boots', il: 10, sell: 900, traits: [{ id: 'floodmark', rank: 1 }], worn: { slot: 0, equip_slot: 'boots' } })); } });
+      if (up && await openBag(page)) await go(page, B + '.hw-doll [data-slot="boots"]');
+      const r = up ? await page.evaluate((b) => {
+        const p = document.querySelector(b + '.it-trait.is-named'), n = p && p.querySelector('b'), name = document.querySelector(b + '.it-name > b'); if (!n || !name) return null;
+        const g = document.createRange(); g.selectNodeContents(p.lastChild);
+        return { under: g.getBoundingClientRect().top >= n.getBoundingClientRect().bottom - 1, trait: getComputedStyle(n).color, rare: getComputedStyle(name).color, plain: getComputedStyle(p).color };
+      }, B) : null;
+      await shot(page, 'item-worn-rare');
+      if (!r) fails.push('IL-3 CONTROL: no worn Rare with a Trait is open');
+      else if (!r.under) fails.push('IL-3 a worn Trait\'s effect stands on its name\'s line');
+      else if (r.trait !== r.rare || r.trait === r.plain) fails.push('IL-3 a worn Trait\'s name is ' + r.trait + ', the Rare ' + r.rare);
+      await ctx.close();
+    }
     for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
       if (!runs('IL-1', 'IL-2', 'IL-3', 'IL-4', 'IL-5', 'IL-23')) break;
       const at = ' at ' + viewport.width + 'x' + viewport.height, tag = 'item-' + viewport.width + '-';
@@ -106,7 +126,7 @@ async function checks(overrides, shots, opts) {
         await go(page, B + '.hw-pockets > li[data-piece]');
         await shot(page, tag + 'rare');
         const r = await page.evaluate((b) => {
-          const q = (s) => document.querySelector(b + s), p = q('.it-trait'), n = p && p.querySelector('b'), name = q('.it-name > b'), v = q('.it-v');
+          const q = (s) => document.querySelector(b + s), p = q('.it-trait'), n = q('.it-by'), name = q('.it-name > b'), v = q('.it-v');
           if (!n || !name || !v) return null;
           const g = document.createRange();
           g.selectNodeContents(p.lastChild);
@@ -193,8 +213,8 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
-    if (runs('IL-10')) {
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); e.party_invites = [{ id: '55555555-5555-4555-8555-555555555555', party: '66666666-6666-4666-8666-666666666666', hunt: 'mill_cellar', from: 'Rook' }]; } });
+    if (runs('IL-10')) {   // a party invite is the one notice that may stand over a window (tests/iron-top.mjs IT-38)
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); e.party_notices = [{ id: '22222222-0000-4000-8000-000000000001', kind: 'declined', who: 'Rook' }]; } });
       const LINE = (b) => { const l = document.querySelector('.hw-alert'), r = l && l.getBoundingClientRect(), p = document.querySelector(b + '.iv-item.is-on'), q = p && p.getBoundingClientRect(), shown = !!r && r.height > 0 && l.checkVisibility({ visibilityProperty: true, opacityProperty: true });
         return { shown, item: !!q, over: shown && !!q && r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom }; };
       if (!up || !(await openBag(page)) || !(await wait(page, () => !!document.querySelector('.hw-alert')))) fails.push('IL-10 CONTROL: no alert beside the open bag');
@@ -357,7 +377,8 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('IL-13')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
       const { ctx, page, up } = await open({ viewport, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); e.equipment = { weapon: 'bronze_sword', body: 'bronze_platebody', ammo: 'mithril_whetstone' };
-        Object.assign(e.pieces.pieces[0], { base: 'leather_boots', slot: 'boots', il: 0 }); e.inventory = Object.assign({}, e.inventory, { iron_whetstone: 50, chalked_fire_rune: 90 }); } });
+        Object.assign(e.pieces.pieces[0], { base: 'leather_boots', slot: 'boots', il: 0 }); e.inventory = Object.assign({}, e.inventory, { iron_whetstone: 50, chalked_fire_rune: 90 });
+        e.imbues = { worn: { body: { imbue: 'iron_ward_1', band: 20, quality: 'plain', ms_left: 72000000 } }, fees: {}, wearable: {} }; } });
       const at = ' at ' + viewport.width + ': ', said = () => page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on'); return e ? e.innerText.replace(/\s+/g, ' ') : ''; }, B);
       if (!up || !(await openBag(page))) fails.push('IL-13 CONTROL: the Inventory did not open' + at);
       else {
@@ -365,6 +386,10 @@ async function checks(overrides, shots, opts) {
         const body = await said();
         await shot(page, 'item-' + viewport.width + '-worn-body');
         if (!/Max Health \+4\.6%/i.test(body)) fails.push('IL-13 a plate body does not say what it gives' + at + body);
+        /* an Imbuement's name and hours printed over the word Imbuement in the 390 px it has beside Chat on a 1536 screen (played 2026-12-30) */
+        const laid = await page.evaluate((b) => { const pane = document.querySelector(b + '.iv-item.is-on'), was = pane.style.width; pane.style.width = '390px'; const out = [...document.querySelectorAll(b + '.iv-item.is-on .it-two > .ik-row')].map((e) => { const box = (x) => { const g = document.createRange(); g.selectNodeContents(x); return g.getBoundingClientRect(); }, k = box(e.firstElementChild), v = box(e.lastElementChild); return [e.textContent, v.left < k.right + 2 && v.top < k.bottom - 2 && k.top < v.bottom - 2]; }); pane.style.width = was; return out; }, B);
+        if (!laid.some((r) => /Iron Ward/.test(r[0]))) fails.push('IL-13 CONTROL: no Imbuement on the plate' + at + body);
+        if (laid.some((r) => r[1])) fails.push('IL-13 a value lies over its label' + at + JSON.stringify(laid.filter((r) => r[1])));
         await go(page, B + '[data-hs-act="it-wide"]');
         const over = await page.evaluate((b) => [...document.querySelectorAll(b + '.it-over > td')].map((c) => { c.style.fontSize = '125%';   /* room for a machine whose letters run wider: on GitHub's the word just fitted */ const g = document.createRange(); g.selectNodeContents(c); return [c.textContent, new Set([...g.getClientRects()].map((r) => Math.round(r.top))).size]; }), B);
         await shot(page, 'item-' + viewport.width + '-worn-body-all');
@@ -373,7 +398,7 @@ async function checks(overrides, shots, opts) {
         await go(page, B + '[data-piece="' + RARE + '"]');
         const boots = await said();
         await shot(page, 'item-' + viewport.width + '-rare-one');
-        if (!/Item Level 11(?!\d)/i.test(boots)) fails.push('IL-13 a Level 1 Rare says no Item Level' + at + boots);
+        if (!/Item Level 14(?!\d)/i.test(boots)) fails.push('IL-13 a Level 1 Rare says no Item Level' + at + boots);
         await go(page, B + '.hw-pocket[data-item="iron_whetstone"]');
         const stone = await said();
         await shot(page, 'item-' + viewport.width + '-whetstone');
@@ -399,7 +424,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('IL-15')) for (const lang of ['en', 'pl-PL', 'pt-BR']) {
       const speak = (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang);
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: speak, shippedFonts: true, mutateEnv: (e) => { town(e); e.state.level_xp = LEVEL_5_XP * 9000; e.equipment = { weapon: 'stone_maul', body: 'bronze_platebody' }; e.inventory = Object.assign({}, e.inventory, { studded_body_fine: 1, steel_sword: 1, archmage_cloak: 1 }); } });
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: speak, shippedFonts: true, mutateEnv: (e) => { town(e); e.state.level_xp = LEVEL_5_XP * 9000; e.equipment = { weapon: 'stone_maul', body: 'bronze_platebody' }; e.inventory = Object.assign({}, e.inventory, { studded_body_fine: 1, steel_sword: 1, archmage_cloak: 1, iron_platebody: 1 }); } });
       if (!up || !(await openBag(page))) fails.push('IL-15 CONTROL: the Inventory did not open in ' + lang);
       /* three long numbers on a short screen's one line: a row says fewer, not more lines (no item in this party's bag moves three at once since gear counts twice) */
       const said = await page.evaluate(async () => {
@@ -408,7 +433,7 @@ async function checks(overrides, shots, opts) {
         return [1, 9].map((lines) => rowHtml(r, 3, lines).split('<b').length - 1);
       });
       if (!(said[0] >= 1 && said[0] < said[1] && said[1] === 3)) fails.push('IL-15 a row on one line says ' + said[0] + ' numbers, on nine ' + said[1]);
-      if (up) for (const id of ['studded_body_fine', 'archmage_cloak', 'steel_sword']) {
+      if (up) for (const id of ['studded_body_fine', 'archmage_cloak', 'steel_sword', 'iron_platebody']) {
         await go(page, B + '.hw-pocket[data-item="' + id + '"]');
         await shot(page, 'item-1366-' + lang + '-' + id);
         const bad = await page.evaluate(([b, id]) => {
@@ -422,6 +447,7 @@ async function checks(overrides, shots, opts) {
           for (const e of body.querySelectorAll('.it-rows > li')) if (words(e.querySelector('.it-chg')).right > e.querySelector('.it-v').getBoundingClientRect().left) out.push('under the verdict: ' + e.textContent);
           for (const e of body.querySelectorAll('.it-rest > *')) if (e.scrollWidth > e.clientWidth + 1 || words(e).right > e.getBoundingClientRect().right) out.push('press cut: ' + e.textContent);
           const lit = body.closest('.iv-item').querySelector('.hw-primary'), cell = document.querySelector(b + '.hw-pocket.is-cur'), worn = document.querySelector(b + '.hw-slot.is-versus');
+          if (id === 'iron_platebody' && !lit) out.push('CONTROL: a plain upgrade has no lit press');
           if (lit && !/btn-sel\.png/.test(getComputedStyle(lit).borderImageSource)) out.push('the lit press has no ember line');
           if (!cell || getComputedStyle(cell).boxShadow === 'none') out.push('the open item has no ring');
           if (worn && getComputedStyle(worn).boxShadow === 'none') out.push('the worn piece has no ring');
@@ -446,6 +472,12 @@ async function checks(overrides, shots, opts) {
         const c = await page.evaluate(() => { const e = document.querySelector('.hw-tip.is-on'), r = e && e.getBoundingClientRect(); return e && { rows: e.children.length, top: Math.round(r.top), foot: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right) }; });
         if (!c || c.rows < 8) fails.push('IL-18 CONTROL: no long card: ' + JSON.stringify(c));
         else if (c.top < 0 || c.foot > 641 || c.left < 0 || c.right > 1366) fails.push('IL-18 the card runs off the page: ' + JSON.stringify(c));
+        /* a shorter page yet: only its comparison in two columns keeps it whole */
+        await page.setViewportSize({ width: 1366, height: 566 }); await page.mouse.move(2, 2); await page.waitForTimeout(300);
+        await page.hover(B + '.hw-pockets > li[data-piece]');
+        await wait(page, () => !!document.querySelector('.hw-tip.is-on'), null, 4000);
+        const low = await page.evaluate(() => { const r = document.querySelector('.hw-tip.is-on').getBoundingClientRect(); return { top: Math.round(r.top), foot: Math.round(r.bottom) }; });
+        if (low.top < 0 || low.foot > 566) fails.push('IL-18 on a page 566 px tall the card runs off: ' + JSON.stringify(low));
       }
       await ctx.close();
     }
@@ -461,15 +493,18 @@ async function checks(overrides, shots, opts) {
         await go(page, B + '.hw-pockets > li[data-piece]');
         await page.evaluate((b) => { const r = document.querySelector(b + '.iv-item .it-needs'); if (r) r.scrollIntoView({ block: 'center' }); }, B);
         await shot(page, 'item-stack-641-' + lang);
-        const c = await page.evaluate((b) => { const p = document.querySelector(b + '.iv-item.is-on'), r = p && p.querySelector('.it-facts .it-needs'), l = p && p.querySelector('.it-trait.is-named'); return { row: r ? r.innerText.replace(/\s+/g, ' ') : '', tip: l ? l.title : '', wide: r ? r.scrollWidth - r.clientWidth : 0 }; }, B);
+        const c = await page.evaluate((b) => { const p = document.querySelector(b + '.iv-item.is-on'), r = p && p.querySelector('.it-facts .it-needs'); return { row: r ? r.innerText.replace(/\s+/g, ' ') : '', wide: r ? r.scrollWidth - r.clientWidth : 0 }; }, B);
+        /* the row's hover card is the worn Trait's own, and lists every Trait of the kind */
+        if (c.row) await page.hover(B + '.iv-item.is-on .it-facts .it-needs'); await page.waitForTimeout(400);
+        c.tip = await page.evaluate(() => [...document.querySelectorAll('.hw-tip.is-on .hw-tip-line')].map((e) => e.innerText.replace(/\s+/g, ' ')).filter((x) => x.includes(', ')).join(' / '));
         if (!/\(.+\)/.test(c.row) || (lang === 'en' && !/^Doesn't Stack With Banded Oath \(.*Copper Ring\)$/i.test(c.row)) || c.wide > 1) fails.push('IL-19 in ' + lang + ' the worn ring that takes the Trait\'s place reads ' + JSON.stringify(c));
-        if (c.tip.split(', ').length < 2) fails.push('IL-19 in ' + lang + ' the Trait names what it never stacks with as ' + JSON.stringify(c.tip));
+        if (c.tip.split(', ').length < 2) fails.push('IL-19 in ' + lang + ' the worn Trait\'s card names what it never stacks with as ' + JSON.stringify(c.tip));
       }
       await ctx.close();
     }
     if (runs('IL-16')) for (const lang of ['en', 'pl-PL', 'pt-BR']) {
       const speak = (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang);
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: speak, shippedFonts: true, mutateEnv: (e) => { town(e); Object.assign(e.pieces.pieces[0], { rarity: 'very_rare', traits: [{ id: 'last_file', rank: 2 }, { id: 'worrier', rank: 1 }] }); } });
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: speak, shippedFonts: true, mutateEnv: (e) => { town(e); } });
       /* `foot`: scrolled to its foot and read as that scroll is told, before the next repaint writes the line anyway */
       const read = (foot = false) => page.evaluate(async ([b, down]) => {
         const p = document.querySelector(b + '.iv-item.is-on'), body = p && p.querySelector('.it-body');
@@ -477,19 +512,27 @@ async function checks(overrides, shots, opts) {
         if (down) await new Promise((r) => { body.addEventListener('scroll', r, { once: true }); setTimeout(r, 1000); body.scrollTop = body.scrollHeight; });
         const says = p.querySelector('.it-below > *'), line = (says || p.querySelector('.it-acts')).getBoundingClientRect().top, words = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
         const btns = [...p.querySelectorAll('.it-acts button')];
-        return { says: says ? says.textContent : '', under: [...p.querySelectorAll('.it-rows > li')].filter((e) => e.getBoundingClientRect().bottom > line + 2).length, acts: btns.map((e) => e.getAttribute('data-hs-act')),
+        const pl = p.querySelector('.ik-plate'), was = p.style.width;   // at the 390 px it has beside Chat on a 1536 screen
+        p.style.width = '390px';
+        const pw = words(pl), pr = pl.getBoundingClientRect(), title = (getComputedStyle(pl).overflow === 'visible' || pl.scrollWidth <= pl.clientWidth + 1) && pw.left > pr.left && pw.right < pr.right;
+        p.style.width = was;
+        return { title, says: says ? says.textContent : '', under: [...p.querySelectorAll('.it-rows > li')].filter((e) => e.getBoundingClientRect().bottom > line + 2).length, acts: btns.map((e) => e.getAttribute('data-hs-act')),
           cut: btns.concat(says || []).filter((e) => words(e).left < e.getBoundingClientRect().left || words(e).right > e.getBoundingClientRect().right).map((e) => e.textContent) };
       }, [B, foot]);
       if (!up || !(await openBag(page))) fails.push('IL-16 CONTROL: the Inventory did not open in ' + lang);
-      else for (const [what, sel] of [['a helmet', '.hw-pocket[data-item="iron_helm"]'], ['a Rare', '.hw-pockets > li[data-piece]']]) {
-        const at = ' for ' + what + ' in ' + lang;
+      else for (const [what, sel] of [['a helmet', '.hw-pocket[data-item="iron_helm"]'], ['a Rare', '.hw-pockets > li[data-piece]'], ['a Rare on a 530 px page', '.hw-pockets > li[data-piece]']]) {
+        const at = ' for ' + what + ' in ' + lang, low = what.endsWith('page'), rare = what.startsWith('a Rare');
+        /* since week audit 89 the window ends at the page's foot, so at 641 every hero is in view and only a lower page puts some under the presses */
+        if (low) { await page.setViewportSize({ width: 1366, height: 530 }); await page.waitForTimeout(300); await go(page, B + '.hw-pocket[data-item="iron_helm"]'); }
         await go(page, B + sel);
         await shot(page, 'item-641-' + lang + '-' + what.slice(2));
         const shut = await read();
         if (!shut) { fails.push('IL-16 CONTROL: no Item Details' + at); continue; }
-        if (shut.acts.join() !== 'primary,it-sell,it-rest') fails.push('IL-16 the presses beside More read ' + shut.acts.join() + at);
+        if (!shut.title) fails.push('IL-16 the title is cut' + at);
+        if (shut.acts.join() !== (rare ? 'primary,it-sell,it-rework,it-rest' : 'primary,it-sell,it-rest')) fails.push('IL-16 the presses beside More read ' + shut.acts.join() + at);
         if (shut.under ? !shut.says.includes(String(shut.under)) : shut.says) fails.push('IL-16 ' + shut.under + ' heroes are under the presses and the line says "' + shut.says + '"' + at);
-        if (what === 'a Rare' && !shut.under) fails.push('IL-16 CONTROL: every hero is in view' + at);
+        if (rare && !low && shut.under) fails.push('IL-16 ' + shut.under + ' heroes are under the presses at 641' + at);
+        if (low && !shut.under) fails.push('IL-16 CONTROL: every hero is in view' + at);
         if (shut.says) {
           const wheel = await read(true);
           if (wheel.under || wheel.says) fails.push('IL-16 scrolled to its foot the line still says "' + wheel.says + '"' + at);
@@ -501,13 +544,13 @@ async function checks(overrides, shots, opts) {
         }
         await go(page, B + '[data-hs-act="it-rest"]');
         const all = await read();
-        for (const act of what === 'a Rare' ? ['it-market', 'it-store', 'it-ask'] : ['it-market', 'deposit-one', 'it-ask']) if (!all.acts.includes(act)) fails.push('IL-16 More does not hold ' + act + at);
+        for (const act of rare ? ['it-market', 'it-store'] : ['it-market', 'deposit-one', 'it-ask']) if (!all.acts.includes(act)) fails.push('IL-16 More does not hold ' + act + at);
         const cut = [...new Set(shut.cut.concat(all.cut))];
         if (cut.length) fails.push('IL-16 press cut: ' + cut.join(', ') + at);
         await page.keyboard.press('Escape');
         await page.waitForTimeout(250);
         const back = await read();
-        if (!back || back.acts.length !== 3) fails.push('IL-16 Escape with More open leaves ' + (back ? back.acts.join() : 'no window') + at);
+        if (!back || back.acts.length !== shut.acts.length) fails.push('IL-16 Escape with More open leaves ' + (back ? back.acts.join() : 'no window') + at);
       }
       if (lang === 'en') {
         await page.setViewportSize({ width: 1366, height: 768 });
@@ -518,10 +561,24 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('IL-26')) for (const [weapon, want, shut] of [['steel_sword_fine', 'Masterwork Steel Sword Upgrade for Maren, Oswin'], ['mithril_sword', ''], ['steel_sword_fine', '', true]]) {   // `shut`: as shipped, the jobs closed
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: shut ? iron : reopened(iron), shippedFonts: true, names: { 0: 'Maren', 1: 'Oswin', 2: 'Tilda', 3: 'Corvin' },
+        each: (e, slot) => { e.equipment = { weapon: slot < 2 ? weapon : 'willow_wand' }; }, mutateEnv: (e) => { town(e); e.state.level_xp = charXpForLevel(52); e.inventory = { ...e.inventory, iron_helm: 1, steel_sword: 1 }; e.pieces.pieces = []; } });
+      const at = ' beside a ' + weapon;
+      if (!up || !(await openBag(page))) { fails.push('IL-26 CONTROL: the Inventory did not open'); await ctx.close(); continue; }
+      const flat = (q) => page.evaluate((s) => [...document.querySelectorAll(s)].map((e) => e.innerText.replace(/\s+/g, ' ')).filter((x) => /Masterwork/.test(x)).join(' / '), q);
+      await page.hover(B + '.hw-pocket[data-item="steel_sword"]'); await page.waitForTimeout(400);
+      const tip = await flat('.hw-tip.is-on .hw-tip-line.is-row');
+      await go(page, B + '.hw-pocket[data-item="steel_sword"]');
+      const win = await flat(B + '.iv-item.is-on .it-made');
+      await shot(page, 'item-made-' + weapon);
+      if (tip !== want || win !== want) fails.push('IL-26 a plain Steel Sword' + at + ' reads ' + JSON.stringify([tip, win]) + ', want ' + JSON.stringify(want));
+      await ctx.close();
+    }
     if (runs('IL-17')) {
       const sig = (n, base, signature) => ({ id: RARE.slice(0, -1) + n, base, slot: 'necklace', rarity: 'signature', signature, traits: [], il: 60, worn: null, escrow: null, sell: 900 });
-      for (const [what, weapon, ability, red] of /* an old bar's Flame Strike plays as the sword's own Kindled Edge; a weapon with neither reads both */
-        [['Kindled Edge on the bar', 'iron_sword', 'kindled_edge', false], ['an old bar\'s Flame Strike', 'iron_sword', 'flame_strike', false], ['no Kindled Edge on the bar', 'iron_sword', 'mend', true], ['a hammer', 'iron_warhammer', 'flame_strike', true]]) {
+      for (const [what, weapon, ability, red] of /* an old bar's Flame Strike plays as Spirit Blades' own Burning Blades; a weapon with neither reads both */
+        [['Burning Blades on the bar', 'iron_spirit_blades', 'burning_blades', false], ['an old bar\'s Flame Strike', 'iron_spirit_blades', 'flame_strike', false], ['no Burning Blades on the bar', 'iron_spirit_blades', 'mend', true], ['a hammer', 'iron_warhammer', 'flame_strike', true]]) {
         const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => {
           town(e); e.equipment = { weapon }; e.pieces.pieces = [sig(1, 'cobalt_necklace', 'kobold_idol'), Object.assign(sig(2, 'mithril_belt', 'cairn_belt'), { slot: 'belt' })];
           e.hunt_settings = Object.assign({}, e.hunt_settings, { slots: e.hunt_settings.slots.map((x) => (x && x.action && x.action.type === 'ability' ? Object.assign({}, x, { action: Object.assign({}, x.action, { id: ability }) }) : x)) });
@@ -530,7 +587,7 @@ async function checks(overrides, shots, opts) {
         await go(page, B + '[data-piece="' + RARE.slice(0, -1) + '1"]');
         await shot(page, 'item-signature-' + what.replace(/ /g, '-').toLowerCase());
         const row = await page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on .it-needs'), v = e && e.lastElementChild; return e && { words: e.innerText.replace(/\s+/g, ' '), red: v.classList.contains('is-loss'), whole: e.scrollWidth <= e.clientWidth + 1 }; }, B);
-        if (!row || !/Kindled Edge or Rimed Edge \(Sword\)/.test(row.words) || /Flame Strike or Rime Strike/.test(row.words) !== (weapon !== 'iron_sword') || !row.whole) fails.push('IL-17 Kobold Idol with ' + what + ' names its ability as ' + JSON.stringify(row));
+        if (!row || !/Burning Blades or Frozen Blades \(Spirit Blades\)/.test(row.words) || /Flame Strike or Rime Strike/.test(row.words) !== (weapon !== 'iron_spirit_blades') || !row.whole) fails.push('IL-17 Kobold Idol with ' + what + ' names its ability as ' + JSON.stringify(row));
         else if (row.red !== red) fails.push('IL-17 Kobold Idol with ' + what + ' is ' + (row.red ? 'red' : 'not red') + ': ' + row.words);
         await go(page, B + '[data-piece="' + RARE.slice(0, -1) + '2"]');
         const none = await page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on'); return e && { effect: /Signature Effect/i.test(e.innerText), row: !!e.querySelector('.it-needs') }; }, B);
@@ -626,6 +683,7 @@ const MUTANTS = [
   ['IL-10 the alerts do not count Item Details', 'src/shell/hud-room.js', ", .hs-win:not(.is-leaving) .iv-item.is-on'", "'"],
   ['IL-10 nothing says the item closed', INV + 'iron-item.js', 'versus(root, st, null); tellHud(pane, ctx); return;', 'versus(root, st, null); return;'],
   ['IL-1 four columns of one width', SHEET, '.it-table { width: 100%; ', '.it-table { width: 100%; table-layout: fixed; '],
+  ['IL-13 a long name prints over its label', INV + 'iron-item.js', "k.length + v.length > HALF_ROW - 2 ? 'is-wide' : ''", "''"],
   ['IL-2 the window shrinks to a question', INV + 'item-place.js', 'Math.max(own, held)', 'own'],
   ['IL-3 the effect runs on after the name', SHEET, '.it-trait.is-named > b { display: block; ', '.it-trait.is-named > b { '],
   ['IL-3 a Trait\'s name in gold on every rarity', SHEET, '.it-trait > b { color: var(--it-rar, var(--k-gold)); }', '.it-trait > b { color: var(--k-gold); }'],
@@ -640,28 +698,29 @@ const MUTANTS = [
   ['IL-9 two presses share one line whatever they say', SHEET, 'flex: 1 1 0; min-width: max-content;', 'flex: 1 1 0; min-width: 0;'],
   ['IL-9 the first column gives its words up to a long name', SHEET, 'overflow-wrap: normal;', 'overflow-wrap: anywhere;'],
   ['IL-12 the next item takes the place of the piece put on', INV + 'item-acts.js', 'afterIt(st, sub, { slot: mine ? row.slot : null });', 'afterIt(st, sub);'],
+  ['IL-26 a good base says nothing', 'src/shell/made-better.js', 'return names.length ?', 'return 0 ?'],
   ['IL-12 the next item opened carries the answer', INV + 'item-facts.js', "if (!subjectOf(st) && sc.msgAt === 'item') sc.msgAt = null;", ''],
   ['IL-15 every hero says three numbers', INV + 'iron-item.js', 'while (room > least && linesOf(shown.map(said).concat(words)) > lines) shown = bothWays(main, --room, up);', 'shown = bothWays(main, 9, up);'],
   ['IL-15 a label never folds', SHEET, '.it-body .ik-row > :first-child { min-width: 0; white-space: normal; ', '.it-body .ik-row > :first-child { '],
   ['IL-15 a press is a third of the row in every language', SHEET, 'width: auto; min-width: max-content; padding-inline: calc(2 * var(--m-ap));', 'flex: 0 0 30%; min-width: 0;'],
   ['IL-15 the open item is not ringed', SHEET, '.hw-pocket.is-cur) { box-shadow: inset 0 0 0', '.hw-pocket.is-cur) { outline: 0 none; --x: 0 0 0'],
   ['IL-15 the lit press is a plain one', 'src/styles/shell.css', 'padding-bottom: calc(3 * var(--m-ap)); border-image-source:', 'padding-bottom: calc(3 * var(--m-ap)); --x:'],
-  ['IL-15 a long title is cut', SHEET, 'justify-content: center; overflow: visible; letter-spacing: .02em;', 'letter-spacing: .06em;'],
+  ['IL-16 a title is cut on a small laptop', SHEET, 'letter-spacing: .06em; justify-content: center; overflow: visible; }', 'letter-spacing: .06em; }'],
   ['IL-14 the menu\'s Equip only warns', INV + 'item-acts.js', "action !== 'm-equip' || !id", 'true || !id'],
   ['IL-13 Equipped breaks like an item name', INV + 'iron-item.js', "r.verdict === 'worn' ? 'is-whole' : ''", "''"],
   ['IL-13 a plate body keeps its Max Health to itself', INV + 'iron-item.js', 'if (v || w) rows.push(', 'if (false) rows.push('],
   ['IL-13 a Level 1 Rare has no Item Level', 'src/shell/piece-words.js', '? shownLevel(il) : null', '? null : null'],
   ['IL-13 a Whetstone is an Upgrade with no numbers', 'src/shell/item-verdicts.js', '.filter((c) => c.delta);\n    return judge(row);', ".filter((c) => c.delta);\n    row.verdict = 'upgrade';\n    return row;"],
   ['IL-13 a rune is compared as gear', INV + 'item-facts.js', ' && !isRune(ITEMS[id]);', ';'],
-  ['IL-16 every press stands out on a very short screen', INV + 'item-presses.js', 'o.tiny && rest.length > 2', 'false'],
+  ['IL-16 every press stands out on a very short screen', INV + 'item-presses.js', 'o.tiny && !folds && rest.length > 2', 'false'],
   ['IL-16 More on a 768 px screen', INV + 'item-place.js', 'TINY_VIEW = 740', 'TINY_VIEW = 800'],
   ['IL-16 nothing says heroes are under the presses', INV + 'item-place.js', 'markup(below, more ?', 'markup(below, false ?'],
   ['IL-16 the line stays at the foot', INV + 'item-place.js', '() => tellBelow(pane), { passive', '() => {}, { passive'],
   ['IL-16 the line goes nowhere', INV + 'item-place.js', 'b.scrollTop = b.scrollHeight', 'b.scrollTop = b.scrollTop'],
-  ['IL-16 Escape shuts the window with More open', INV + 'item-acts.js', 'else if (sc.itMore === sub.key) sc.itMore = null; else', 'else'],
+  ['IL-16 Escape shuts the window with More open', INV + 'item-acts.js', 'else if (sc.itMore && sc.itMore.startsWith(sub.key)) sc.itMore = null; else', 'else'],
   ['IL-17 a Signature names no ability', INV + 'iron-item.js', "+ (need ? IK.row(", "+ (false ? IK.row("],
   ['IL-17 the row is never red', INV + 'iron-item.js', "need.short ? 'loss' : ''", "''"],
-  ['IL-17 the action bar is not read', INV + 'iron-item.js', 'bar: barAbilities(st.cs) }', 'bar: null }'],
+  ['IL-17 the action bar is not read', INV + 'iron-item.js', 'bar: barAbilities(cs) }', 'bar: null }'],
   ['IL-20 a perk is one line of words', INV + 'iron-item.js', "perkRows(p, pm).map(([k, v]) => IK.row(k, v)).join('')", "'<p>' + perkRows(p, pm).map((x) => x.join(' ')).join(' ') + '</p>'"],
   ['IL-6 a press says twice why it is off (H174)', 'src/shell/windows/inventory/item-presses.js', 'whyRows([...why.values()])', '[...why.values()]'],
   ['IL-18 a tall card compares in one column', 'src/styles/iron.css', '.is-tall .hw-tip-delta { columns: 2; }', '.is-tall .hw-tip-delta { columns: 1; }'],
@@ -673,6 +732,8 @@ const MUTANTS = [
 async function main() {
   const g = { guard: 'tests/iron-item-look.mjs', green: 'four heroes\' comparison stands in its columns; Item Details holds its size; a Rare\'s Trait has its own line; the menu and the hover card speak the new interface\'s words',
     pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+  const only = process.argv.indexOf('--only');   // while a rule is written: --only IL-13,IL-15
+  if (only > 0) g.checks = (o, s, opts) => checks(o, s, Object.assign({}, opts, { rules: process.argv[only + 1].split(',') }));
   if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);
 }

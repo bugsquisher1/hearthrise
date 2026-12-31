@@ -1,7 +1,7 @@
 // src/data/text/pt-BR/link.js — src/data/text/link.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const LINK = {
   hero: 'Herói',
-  tally: 'Contagem',
+  tally: 'Mural',
   a_member: 'Um membro',
   adventurer: 'Aventureiro',
   a_hunt: 'uma caçada',

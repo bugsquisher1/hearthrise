@@ -29,6 +29,7 @@ export const ITEM_TEXT = Object.freeze({
   imbued: 'Imbued',
   imbue_left: '{name} · {left} left',
   piece_found_depth: '{ground}, Depth {depth}',
+  standing_name: '{standing} {name}',
   piece_found_for: '{standing} for {hero}: {name}',
   /* the same find still under its seal (?ui=iron): its name is what opening it tells */
   piece_sealed_for: '{standing} Seal for {hero}',
@@ -60,6 +61,7 @@ export const ITEM_TEXT = Object.freeze({
   sig_on_javelin: 'Javelin and Shield',
   sig_on_destruction: 'Wand',
   sig_on_grimoire: 'Grimoire',
+  sig_on_spirit_blades: 'Spirit Blades',
   sig_on_scythe: 'Scythe',
   sig_on_restoration: 'Staff',
   type_weapon: 'Weapon',
@@ -138,7 +140,7 @@ export const ITEM_TEXT = Object.freeze({
   outfit_unlocks: 'Unlocks the {outfit} outfit for this hero',
   house_asks: 'Used to build the House',
   temper_asks: 'Used to temper gear',
-  carry_asks: 'Used for Trait Transfer',
+  carry_asks: 'Used for Move Trait',
   bench_asks: 'Used to upgrade workstations',
   /* a crafted hand tool, and a tool fitting (1523-work-tools.sql, 1693-tool-fittings.sql) */
   tool_use: 'Lasts {hours} of work in {skill} jobs',

@@ -62,8 +62,9 @@ async function main() {
     }
   };
   const first = (page) => page.evaluate(() => {
-    const c = document.querySelector('.hs-pointer[data-coach]');
-    return c ? { id: c.getAttribute('data-coach'), text: c.innerText.replace(/\s+/g, ' ').trim() } : null;
+    /* the first screen: the recruits over the new hero (src/app/first-entry.js) */
+    const c = document.querySelector('[data-hs-win="characters"]:not([hidden]) .hw-recruits:not([hidden])');
+    return c ? { press: c.querySelector('[data-hs-act="recruit-go"]').textContent, text: c.innerText.replace(/\s+/g, ' ').trim() } : null;
   });
   try {
     /* WW-1: the game opened for the walk, then closed below, as the procedure wants it */
@@ -98,7 +99,7 @@ async function main() {
     await db.query(`insert into public.player_progress (user_id, slot, kind, key, period_key, value) values ($1, 0, 'flag', 'character_slot:2', '', 1)`, [me]);
     const held = await sql(`select (select count(*)::int from public.hunt_sessions where user_id = $1 and ended_at is null) open, (select count(*)::int from public.market_listings where user_id = $1) listed,
       (select client_state from public.player_state where user_id = $1 and slot = 0) residue, public.hr_hero_slots_of($1::uuid) slots, (select count(*)::int from public.player_ledger where user_id = $1) ledger`, [me]);
-    step('WW-1 a played veteran: an open hunt, a listing, a bought slot, a ledger and residue on the server', held.open === 1 && held.listed === 1 && JSON.stringify(held.slots) === JSON.stringify([...new Set([...fresh, 2])].sort((a, b) => a - b)) && held.ledger > 0 && held.residue.coach && Array.isArray(held.residue.huntSummaries || []) && Object.keys(held.residue).length >= 3,
+    step('WW-1 a played veteran: an open hunt, a listing, a bought slot, a ledger and residue on the server', held.open === 4 && held.listed === 1 && JSON.stringify(held.slots) === JSON.stringify([...new Set([...fresh, 2])].sort((a, b) => a - b)) && held.ledger > 0 && held.residue.coach && Array.isArray(held.residue.huntSummaries || []) && Object.keys(held.residue).length >= 3,
       JSON.stringify({ ...held, residue: Object.keys(held.residue), fresh }));
     await shot(page, 'veteran-before');
     const oldSession = (await sql(`select id from public.hunt_sessions where user_id = $1 and ended_at is null`, [me])).id;
@@ -153,7 +154,7 @@ async function main() {
     /* WW-6: the control is a brand-new account on its first run through the same screens */
     await db.query(`update public.hr_flags set enabled = false where key = 'closed_mode'`);
     const f = await world.play({ account: 'newcomer', viewport: { width: 1366, height: 768 } });
-    await f.createHero('Fern', 0, 'club', { task: true });   // with the first Tally task the game takes, as the new hero below has it
+    await f.createHero('Fern', 0, 'club', { task: true, quests: true });   // with its quests and the first Tally task the game takes, as the new hero below has it
     await f.page.waitForTimeout(1500);
     const control = await first(f.page);
     const newcomerId = (await sql(`select id from auth.users where email like 'newcomer@%'`)).id;
@@ -170,7 +171,7 @@ async function main() {
     await shot(page, 'new-hero');
     const screen = await page.evaluate(() => ({ summary: !!document.querySelector('[data-hs-win="hunt-summary"]'), death: !!document.querySelector('[data-hs-win="death"]'), text: document.body.innerText }));
     const moved = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="chat"]'); return w ? w.style.transform || '' : ''; });
-    step('WW-6 the old name is free and a new hero in slot 0 gets the first card a brand-new account gets; no summary, no death, no away line, nothing said', control && mine && mine.id === control.id && !screen.summary && !screen.death && !/Offline Progress/.test(screen.text) && !SAYS_WHAT_HAPPENED.test(screen.text),
+    step('WW-6 the old name is free and a new hero in slot 0 gets the first screen a brand-new account gets; no summary, no death, no away line, nothing said', control && mine && mine.press === 'Start Hunt' && mine.text === control.text && !screen.summary && !screen.death && !/Offline Progress/.test(screen.text) && !SAYS_WHAT_HAPPENED.test(screen.text),
       JSON.stringify({ control, mine, screen: { ...screen, text: screen.text.slice(0, 300) }, moved }));
 
     /* WW-7 */
@@ -186,15 +187,14 @@ async function main() {
     step('WW-7 the new hero\'s residue holds none of the old cards, summaries or stamps, and it starts level with a brand-new account\'s', !stale && JSON.stringify(startMine) === JSON.stringify(startNew) && startMine.bag.length > 0, JSON.stringify({ flat: flat.slice(0, 300), startMine, startNew }));
     const levelAtStart = (await sql(`select level_xp::bigint xp, public.hr_level_of($1::uuid, 0) lv from public.player_state where user_id = $1 and slot = 0`, [me]));
 
-    /* WW-8: the real engine */
-    await page.click('[data-hs-open="hunts"]');
-    await page.click('.hw-hunt[data-hunt="mill_cellar"]');
-    await page.click('.hw-hunt-enter');
-    await page.waitForSelector('[data-hs-act="leave"]');
-    await world.skip(8);
-    const fought = await sql(`select level_xp::bigint xp, (select count(*)::int from public.player_ledger where user_id = $1 and kind = 'hunt') windows from public.player_state where user_id = $1 and slot = 0`, [me]);
+    /* WW-8: the real engine, with every window open */
+    await p.endQuests(); await p.reload();
+    await p.enterHunt('mill_cellar');
+    await world.skip(0.8);
+    await world.skip(0.8);
     await home(page);
     const summed = await page.waitForFunction(() => /Mill Cellar/.test(document.querySelector('.hsum-card .hsum-title')?.textContent || ''), null, { timeout: 60000 }).then(() => true, () => false);
+    const fought = await sql(`select level_xp::bigint xp, (select count(*)::int from public.player_ledger where user_id = $1 and kind = 'hunt') windows from public.player_state where user_id = $1 and slot = 0`, [me]);
     await shot(page, 'first-summary');
     step('WW-8 Level 1, and the real engine fights its first hunt through to a summary', levelAtStart.lv === 1 && Number(fought.xp) > Number(levelAtStart.xp) && summed, JSON.stringify({ levelAtStart, fought, summed }));
 

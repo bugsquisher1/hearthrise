@@ -9,7 +9,7 @@ import '../../data/text/late/boss.js';
 import { text, prop, cls, attr, rows, element } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { dec } from '../../data/lang.js';
-import { whole, timeLeft, pct, listWords } from '../../render/format.js';
+import { whole, timeLeft, pct } from '../../render/format.js';
 import { WORLD_BOSS, WORLD_BOSS_MARKS, WORLD_BOSS_BUFF } from '../../data/world-boss.js';
 import { LIVE_EVENT_SHOWN } from '../../data/live-events.js';
 import { trainingOf } from '../../data/training.js';
@@ -19,11 +19,14 @@ import { partyMembershipOf, huntName } from '../../session/party-sections.js';
 import { levelOf } from '../../session/character-sections.js';
 import { nameOf } from '../../session/item-sections.js';
 import { refusalWords } from '../intent-words.js';
-import { partyJobBlock } from '../job-words.js';
+import { doorHolds, stopAtDoor } from '../stop-jobs.js';
 import { afterChoices } from '../hunt-after.js';
 import { worldBossOf, enterWorldBoss, claimWorldBoss, settleBossEdge } from '../../session/world-boss.js';
 
 const BUFF_PCT = dec(WORLD_BOSS_BUFF.damagePm / 10);
+
+/* what holds Enter and can be ended from here has its press beside the reason, as at the Tower */
+const STOPS = '<span class="hw-boss-stops" hidden>' + ['stop-training', 'stop-jobs'].map((act) => '<button type="button" class="hh-tool" data-hs-act="boss-' + act + '" hidden></button>').join('') + '</span>';
 
 /* Three short rows, so the grounds below keep their room on a laptop (1366x768: the old column of lines left one ground on the list and cut the page's name):
    his name with the two presses at its end, the facts with his health, the three rewards side by side. */
@@ -31,7 +34,7 @@ export function worldBossHtml() {
   return '<section class="hw-boss" aria-label="' + t('boss.heading') + '"><header class="hw-boss-head"><h4 class="hw-boss-name"></h4><small class="hw-boss-kind"></small>'
     /* what the hero goes on to when his event closes the hunt (1801-world-boss-after.sql): the ground page's own choice, picked where he is entered */
     + '<label class="hw-boss-after"><span>' + t('away.when_ends') + '</span><select class="hh-select" data-hs-act="after"></select></label>'
-    + '<small class="hw-boss-why" role="status"></small><span class="hw-boss-go"><button type="button" class="hh-tool" data-hs-act="boss-claim">' + t('boss.claim') + '</button>'
+    + '<small class="hw-boss-why" role="status"></small>' + STOPS + '<span class="hw-boss-go"><button type="button" class="hh-tool" data-hs-act="boss-claim">' + t('boss.claim') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="boss-enter">' + t('boss.enter') + '</button></span></header>'
     + '<dl class="hw-boss-rows"></dl>'
     + '<span class="hw-skill-bar hw-boss-bar" role="meter" aria-label="' + t('boss.health') + '" aria-valuemin="0" aria-valuemax="100"><i class="hw-skill-fill"></i></span>'
@@ -75,21 +78,17 @@ function factsOf(cs, b, ref) {
 
 const openHunt = (cs) => { const h = huntOf(cs); return h && !h.ended ? h.huntId : null; };
 
-/** Why Enter is off, or '': the hero's own hunt, a party's member, a hero at a job or in training (named: the server's answer was "Bryn is not
-    ready", and "Party still hunting" of a hero at the yard, played 2026-12-23), a party still out, its Level. The server decides again. */
-export function offWhy(cs, b, peers) {
-  const party = partyMembershipOf(cs), lv = levelOf(cs), mine = openHunt(cs);
-  if (mine && !trainingOf(mine)) return t('boss.off_hunting');
-  if (party && !party.isLeader) return t('boss.off_member');
-  const job = partyJobBlock(cs, peers);
-  if (job) return job;
-  const seated = party ? (peers || []).filter((p) => p !== cs && (partyMembershipOf(p) || {}).id === party.id) : [];
-  const yard = [cs, ...seated].filter((p) => trainingOf(openHunt(p)));
-  if (yard.length) return t('training.hold', { count: yard.length, list: listWords(yard.map((p) => nameOf(p) || t('away.your_hero')), yard.length) });
-  if (party && party.anyHunting) return refusalWords('party_hunting');
+/** Why Enter is off and what ends it: { why, holds }. A member reads whose press it is; then every own hero out hunting, in training or at a job, by
+    name (doorHolds; the server's answer was "Bryn is not ready", played 2026-12-23), a party still out, its Level. The server decides again. */
+export function doorOf(cs, b, peers) {
+  const only = (why) => ({ why, holds: [] }), party = partyMembershipOf(cs), lv = levelOf(cs), mine = openHunt(cs);
+  if (party && !party.isLeader) return only(t(mine && !trainingOf(mine) ? 'boss.off_hunting' : 'boss.off_member'));
+  const holds = doorHolds(cs, peers || []);
+  if (holds.length) return { why: holds.map((x) => x.words).join(' '), holds };
+  if (party && party.anyHunting) return only(refusalWords('party_hunting'));
   /* the server wants every seat at his Level, and `levelOf` is the Level's bar, not a number: read as one, this reason never showed at all */
   const under = lv && lv.level < b.minLevel ? { name: nameOf(cs) } : party ? party.seats.find((s) => s.level !== null && s.level < b.minLevel) : null;
-  return under ? t('boss.off_level', { who: under.name || t('away.your_hero'), level: b.minLevel }) : '';
+  return only(under ? t('boss.off_level', { who: under.name || t('away.your_hero'), level: b.minLevel }) : '');
 }
 
 /* "When the hunt ends", the ground page's own select (hunt-after-pane.js) and its press: while he can be entered, since a hunt's plan is fixed at Enter. */
@@ -126,11 +125,19 @@ export function patchWorldBoss(host, ctx, v) {
     text(li.querySelector('small'), m.none ? '' : m.claimed ? t('boss.claimed') : b.points >= m.points ? t('boss.ready') : '');
     cls(li, 'is-ready', !m.none && !m.claimed && b.points >= m.points);
   } });
-  const why = b.live ? offWhy(cs, b, ctx.peers()) : '', enter = box.querySelector('[data-hs-act="boss-enter"]'), claim = box.querySelector('[data-hs-act="boss-claim"]');
+  const { why, holds } = b.live ? doorOf(cs, b, ctx.peers()) : { why: '', holds: [] }, enter = box.querySelector('[data-hs-act="boss-enter"]'), claim = box.querySelector('[data-hs-act="boss-claim"]');
   prop(enter, 'hidden', !b.live);
   prop(enter, 'disabled', !!why || v.pending);
   text(box.querySelector('.hw-boss-why'), why);
   patchPlan(box, cs, b.live && (!why || why === t('boss.off_member')), !!v.pending);   // a member picks its own too
+  const stops = box.querySelector('.hw-boss-stops');
+  for (const el of stops.children) {
+    const hold = holds.find((x) => x.act && x.press && el.getAttribute('data-hs-act') === 'boss-' + x.act);
+    prop(el, 'hidden', !hold);
+    prop(el, 'disabled', !!v.pending);
+    text(el, hold ? hold.press : '');
+  }
+  prop(stops, 'hidden', Array.from(stops.children).every((el) => el.hidden));
   prop(claim, 'hidden', b.due < 1);
   prop(claim, 'disabled', v.pending);
 }
@@ -143,8 +150,9 @@ function paidWords(r) {
 
 /** The panel's presses; `run(send, busy, done)` is hunts.js's (its status line). True when the action was this panel's. */
 export function actWorldBoss(ctx, action, repaint, run) {
-  if (action !== 'boss-enter' && action !== 'boss-claim') return false;
   const cs = ctx.character;
+  if (action === 'boss-stop-training' || action === 'boss-stop-jobs') { stopAtDoor(ctx, action.slice('boss-'.length), run); return true; }
+  if (action !== 'boss-enter' && action !== 'boss-claim') return false;
   if (action === 'boss-enter') run((told) => enterWorldBoss(ctx.account, cs, told), t('boss.entering'), () => '', true);
   else run(() => claimWorldBoss(ctx.account, cs), t('boss.claiming'), paidWords, false);
   repaint();

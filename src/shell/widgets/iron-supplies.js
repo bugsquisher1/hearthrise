@@ -3,7 +3,7 @@
 // ability slots and stand once each on the bar).
 //
 //   the sockets          one a kind, showing the supply used next: the first rule that is on and has something to spend. Low is ten or
-//                        fewer carried: amber with another rule or the shop behind it, a red rim with nothing behind it
+//                        fewer left in all, Storage counted (usableOf): amber with another rule or the shop behind it, a red rim with nothing behind it
 //   the Supplies window  every rule the hero's twenty slots hold for food and drink, in the order they are used: what each restores, earlier
 //                        or later, the percent, on or off, remove, add. The same saved slots Configure Action edits, never a second copy
 //                        (ammunition's rules stand in the Equipment window: iron-equip.js)
@@ -11,14 +11,14 @@
 // The window's presses edit a copy of the bar and Save sends it (iron-draft.js); this file only draws.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ironhud.js';
-import { CONSUMABLES, CONSUMABLE_RULES } from '../../data/consumables.js';
+import { CONSUMABLES, CONSUMABLE_RULES, ownVersionOf } from '../../data/consumables.js';
 import { ATTACK_KINDS } from '../../data/condition-metrics.js';
 import { ITEMS } from '../../data/items.js';
 import { sheafOfStore } from '../../data/supply-basics.js';
 import { HUNT_ROLES, shootsItem } from '../../data/hunt-roles.js';
 import { ammoPerShot, honeOf } from '../../core/ammo.js';
-import { settingsOf } from '../../session/hunt-sections.js';
-import { skillsOf } from '../../session/item-sections.js';
+import { settingsOf, slotStock } from '../../session/hunt-sections.js';
+import { bankOf, skillsOf, usableOf } from '../../session/item-sections.js';
 import { IK } from '../../render/iron-kit.js';
 import { text, attr, cls, style } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
@@ -34,7 +34,7 @@ import { atLeast, atMost, isChanged } from './iron-draft.js';
 import { drawSweep } from './iron-slots.js';
 import { statusRow, leftRow, line, waitRows, whenRows, whenWords } from './iron-waits.js';
 
-/** Carried units at or under which a supply is low. */
+/** Units left in all at or under which a supply is low. */
 export const LOW = 10;
 const LOW_HONE = 2;                    // ...a whetstone lasts fifty swings
 const SHOWN = new WeakMap();            // the window's body -> the markup it holds
@@ -92,6 +92,35 @@ export function needRow(cs, id) {
   return need ? IK.row(need.brief, t(need.short ? 'ironhud.not_met' : 'ironhud.is_met'), { tone: need.short ? 'loss' : 'gain' }) : '';
 }
 
+/**
+ * How much of its own food, drink or shot a hero can spend, and how much of that lies in Storage: { n: in all, stored, auto: hunts use Storage's by themselves }
+ * (Aaron, 2026-12-28, took the rest out by hand before every hunt; Tyler, 2026-12-30: "It saying \"carried\" is the issue"). A start draws from Storage and
+ * the hunt refills from it (1197, 1176). `r.n`: what the bar counted (usableOf). `sl`: its slot, null for one on offer. Pure over the sections.
+ */
+export function whereOf(cs, r, sl = null) {
+  const of = (list) => ((list || []).find((x) => x.id === r.id) || { qty: 0 }).qty, stored = of(bankOf(cs)), n = r.n === null ? null : sl ? r.n || 0 : Math.max(r.n || 0, of(usableOf(cs)));
+  const saved = sl && sl.enabled !== false ? slotStock(sl) : null;
+  return { n, stored, auto: stored > 0 && !!saved && saved.id === r.id && n !== 0 };
+}
+
+/** Does a hero of `heroes` use food or drink `id` from Storage: a slot that is on names it, or the Shop's food it stands in for. Pure over the sections. */
+export const usedInHunts = (heroes, id) => heroes.some((h) => { const set = settingsOf(h); return !!set && set.slots.some((s) => !s.empty && s.enabled !== false && s.action.type === 'consume' && (slotStock(s) || { id: null }).id === id); });
+
+/** "Used in Hunts: Automatically", as a tooltip's label and value. */
+export const autoRow = () => [t('ironhud.used_in_hunts'), t('ironhud.automatically')];
+
+/** A supply's stock in a tooltip: what the hero can use in all, then what of it is in Storage. `bad`: it runs low, or none is left. */
+export function whereRows(cs, r, sl, bad) {
+  const w = whereOf(cs, r, sl);
+  return IK.row(t('ironhud.can_use'), w.n === null ? t('ironhud.unlimited_v') : whole(w.n), bad ? { tone: 'loss' } : {}) + (w.stored > 0 && w.n !== null ? IK.row(t('hud.ir_stored'), whole(w.stored), { sub: true }) : '') + (w.auto ? IK.row(...autoRow()) : '');
+}
+
+/** ...and on its row of a window, the same two numbers. */
+export function whereCell(cs, r) {
+  const w = whereOf(cs, r, r.sl);
+  return '<b>' + whole(w.n) + '</b><small>' + t('ironhud.can_use') + '</small>' + (w.stored > 0 ? '<small class="hi-more">' + t('prep.plus_storage', { n: whole(w.stored) }) + '</small>' : '');
+}
+
 /* What stands behind a slot of `kind` when it fires: { id, n (null: never runs out), price, sheaf, some }. `count(sl)` is the bar's own count. */
 function stockOf(sl, kind, set, count, worn) {
   const storeOn = set.supplySource === 'store' || set.onEmpty === 'switch';
@@ -103,7 +132,10 @@ function stockOf(sl, kind, set, count, worn) {
   }
   const c = CONSUMABLES[sl.action.id];
   if (c && c.source === 'store') {
-    const row = set.store.find((r) => r.id === sl.action.id) || null;
+    const row = set.store.find((r) => r.id === sl.action.id) || null, own = ownVersionOf(c.id, set.slots);
+    /* the engine spends the hero's own version first (report #76), unless a slot of its own names it */
+    const n = own !== c.id && !set.slots.some((x) => x.action && x.action.id === own) ? count(sl, own) || 0 : 0;
+    if (n > 0) return { id: own, n, price: null, sheaf: 1, some: true, stored: storeOn && !!row };
     return { id: sl.action.id, n: null, price: row ? row.price : null, sheaf: 1, some: storeOn && !!row };
   }
   const n = count(sl, sl.action.id) || 0;
@@ -112,7 +144,7 @@ function stockOf(sl, kind, set, count, worn) {
 
 /**
  * The rules of one kind and the one used next: { kind, of (the last slot's: lastSlotOf), arm (the weapon that shoots it, or null), rules: [{ slot, sl, id, n, price, sheaf, some, on }], next (a rule, or null), low,
- * backed, dry (a shooter with nothing it can fire: ammo-plan.js noShot) }. `at` are the kind's slots (bar-groups.js), `count(sl, id)` what is carried. Ammunition's next is the shot no condition rules
+ * backed, dry (a shooter with nothing it can fire: ammo-plan.js noShot) }. `at` are the kind's slots (bar-groups.js), `count(sl, id)` and `bag` what the hero can spend in all. Ammunition's next is the shot no condition rules
  * (ammo-plan.js), which a shooter's worn ammunition is with no slot at all. Pure over the server's sections.
  */
 export function supplyPlan(kind, at, set, { count, worn = null, bag = null, skills = null }) {
@@ -126,7 +158,7 @@ export function supplyPlan(kind, at, set, { count, worn = null, bag = null, skil
       next = { slot: null, sl: null, on: true, some: true, ...rule, id: has ? shot.id : shot.store.id, n: shot.free ? null : has ? shot.n : null, price: has ? null : shot.store.price, sheaf: has ? 1 : sheafOfStore(shot.store), stored: !!shot.store };
     }
   }
-  /* a whetstone is worn in the same slot and is no one's shot (core/ammo.js honeOf): what the hero carries of it */
+  /* a whetstone is worn in the same slot and is no one's shot (core/ammo.js honeOf): what the hero has of it */
   if (kind === 'ammo' && !next && honeOf({ ammo: worn }, ITEMS) && HUNT_ROLES[set.role] && HUNT_ROLES[set.role].melee) {
     const n = ((bag || []).find((r) => r.id === worn) || { qty: 0 }).qty;
     if (n > 0) next = { slot: null, sl: null, on: true, some: true, hone: true, id: worn, n, price: null, sheaf: 1 };
@@ -196,10 +228,11 @@ export function supplyTipHtml(ctx, p, restores, now) {
   if (!r) return IK.tip({ name: planName(p), sub: t('ironhud.empty_supply') }, '', IK.row(t('ironhud.click'), t('ironhud.set_supplies')));
   const amount = p.kind === 'ammo' ? null : amountOf(settingsOf(ctx.character), r.id);
   let body = stateRows(p, now) + '<div class="ik-tip-rule"></div>' + (amount ? givesRows(p.kind, restores(p.kind, amount), r.price) : '');
-  body += IK.row(t(r.price !== null ? 'ironhud.shop_price' : 'hud.ir_carried'), p.next ? stockWords(r) : '0', p.low || !p.next ? { tone: 'loss' } : {});
+  const bad = p.low || !p.next;
+  body += r.price === null ? whereRows(ctx.character, r, r.sl || r, bad) : IK.row(t('ironhud.shop_price'), stockWords(r), bad ? { tone: 'loss' } : {});
   body += r.sl && (r.sl.conditions.length || p.kind !== 'ammo') ? whenRows(r.sl) : r.hone ? '' : IK.row(t('ironhud.use_when'), t('ironhud.every_shot'));
   if (p.kind !== 'ammo') body += IK.row(t('ironhud.shared_cooldown'), t('ironhud.secs', { n: CONSUMABLE_RULES.laneMs / 1000 }));
-  const rest = p.rules.filter((x) => x.slot !== r.slot && x.on && x.id);
+  const rest = (r.stored && r.sl && p.kind !== 'ammo' ? [{ id: r.sl.action.id, some: true }] : []).concat(p.rules.filter((x) => x.slot !== r.slot && x.on && x.id));
   const foot = rest.map((x, i) => IK.row(i ? '' : t('ironhud.backup'), itemName(x.id) + (x.some ? '' : ', ' + t('ironhud.none_left')))).join('');
   return IK.tip({ name: itemName(r.id), sub: planName(p) }, body, foot);
 }
@@ -208,7 +241,7 @@ export function supplyTipHtml(ctx, p, restores, now) {
 export function foodTipHtml(ctx, r, restores, rule = null) {
   const cs = ctx.character, amount = amountOf(settingsOf(cs), r.id), shop = r.price !== null;
   return IK.tip({ name: itemName(r.id), sub: KIND_NAME[r.kind] }, givesRows(r.kind, amount ? restores(r.kind, amount) : 0, r.price) + IK.row(t('ironhud.shared_cooldown'), t('ironhud.secs', { n: CONSUMABLE_RULES.laneMs / 1000 })) + needRow(cs, r.id),
-    IK.row(t(shop ? 'ironhud.shop_price' : 'hud.ir_carried'), shop ? t('ironhud.price_each', { price: gold(r.price) }) : whole(r.n || 0), !shop && !(r.n > 0) ? { tone: 'loss' } : {}) + (rule ? whenRows(rule) : ''));
+    (shop ? IK.row(t('ironhud.shop_price'), t('ironhud.price_each', { price: gold(r.price) })) : whereRows(cs, r, rule, rule ? !(r.n > 0) : false)) + (rule ? whenRows(rule) : ''));
 }
 
 /* ── the Supplies window ── */
@@ -238,7 +271,7 @@ export function ruleHtml(ctx, p, r, i, gives) {
     /* picture, name and effect are one press: the picture alone did nothing (owner 2026-12-24) */
     + press('edit', r.slot, named + ': ' + t('ironhud.configure'), '<span class="hi-r-ico">' + (r.id ? itemIconHtml(ctx.glyphs, r.id) : '') + '</span><span class="hi-r-name"><b>' + esc(named) + '</b><small>' + t(!r.on ? 'ironhud.off' : !r.some ? 'ironhud.none_left' : uses ? 'ironhud.used_first' : 'ironhud.backup') + '</small></span>' + gives)
     + '<span class="hi-when">' + when + '</span>'
-    + '<span class="hi-stock"><b>' + (r.price !== null ? gold(r.price) : r.n === null ? t('ironhud.unlimited_v') : whole(r.n)) + '</b><small>' + (r.price !== null ? (r.sheaf > 1 ? t('ironhud.shop_shots', { n: r.sheaf }) : t('ironhud.shop_each')) : t('hud.ir_carried')) + '</small></span>'
+    + '<span class="hi-stock">' + (r.price === null && r.n !== null ? whereCell(ctx.character, r) : '<b>' + (r.price !== null ? gold(r.price) : r.n === null ? t('ironhud.unlimited_v') : whole(r.n)) + '</b><small>' + (r.price !== null ? (r.sheaf > 1 ? t('ironhud.shop_shots', { n: r.sheaf }) : t('ironhud.shop_each')) : t('ironhud.can_use')) + '</small>') + '</span>'
     + press('toggle', r.slot, t('ironhud.automation'), '', ' role="switch" aria-checked="' + r.on + '"') + press('remove', r.slot, t('ironhud.remove'), '×') + '</li>';
 }
 
@@ -281,7 +314,7 @@ export function patchBody(pane, ctx, html, msg) {
 }
 
 /**
- * What Add Supply offers of `kind`: every food or drink carried or sold that has no rule yet, what the hero carries first, each run from the
+ * What Add Supply offers of `kind`: every food or drink the hero has or the Shop sells that has no rule yet, the hero's own first, each run from the
  * least it restores to the most: [{ kind, id, name, n, price, amount, stored }]. `price` is null for one the player has. One that lies in Storage (`bank`) is offered
  * too, `stored` true: the server feeds a hunt from there once a rule names it (1176-hunt-restock-storage.sql). Pure over the server's sections.
  */
@@ -299,7 +332,7 @@ export function offersOf(kind, set, bag, bank = []) {
 export function fillOffers(pane, ctx, set, bag, restores, bank) {
   const all = WINDOW_KINDS.map((k) => [k, offersOf(k, set, bag, bank)]).filter(([, l]) => l.length);
   const offer = (r) => '<button type="button" class="hh-seg" data-hs-act="hi-rule" data-x="pick" data-id="' + esc(r.id) + '" data-kind="' + r.kind + '"><span class="hi-r-ico">' + itemIconHtml(ctx.glyphs, r.id) + '</span><b>' + esc(r.name) + '</b>'
-    + givesHtml(r.kind, restores(r.kind, r.amount)) + '<span class="hi-stock"><b>' + (r.price === null ? whole(r.n) : gold(r.price)) + '</b><small>' + t(r.stored ? 'hud.ir_stored' : r.price === null ? 'hud.ir_carried' : 'ironhud.shop_each') + '</small></span></button>';
+    + givesHtml(r.kind, restores(r.kind, r.amount)) + '<span class="hi-stock"><b>' + (r.price === null ? whole(r.n) : gold(r.price)) + '</b><small>' + t(r.stored ? 'hud.ir_stored' : r.price === null ? 'ironhud.can_use' : 'ironhud.shop_each') + '</small></span></button>';
   pane.querySelector('.hi-add').innerHTML = (all.length ? all.map(([k, l]) => '<div class="hi-offers">' + IK.sec(KIND_NAME[k]) + l.map(offer).join('') + '</div>').join('')
     : '<p class="hi-rule-none">' + t('ironhud.no_other') + '</p>');
 }

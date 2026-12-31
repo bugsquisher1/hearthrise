@@ -17,10 +17,6 @@ export const HUNTS_TEXT = Object.freeze({
   /* a keyed hall's tips: the party it would take, each role from that hero's kit (boss-hall-pane.js tipLines) */
   hall_your_party: 'Party: {roles}',
   hall_recommended: 'Recommended: {who}',
-  /* A BOSS ROOM'S OWN RISK PICK (src/shell/windows/room-risk.js riskHtml), named apart from the ground's Risk under Enter (fast-forward round 3,
-     pass H: Krell's Hold showed two rows both called Risk, the hall's first; Bold pressed there left the ground on Steady) */
-  hall_risk: 'Hall risk',
-  call_risk: 'Boss risk',
   /* "Bring your heroes" empty because this account's other heroes sit in a party this one is not in (audit 2026-11-15 F23):
      who, whose party, and the way out. {names} is a list ("Corwen, Ilsa and Maren"); {count} how many it names. Labels (Tyler 2026-11-14). */
   party_others_in: {
@@ -61,16 +57,12 @@ export const HUNTS_TEXT = Object.freeze({
   range_die_none: 'Death: No Level XP to lose',
   range_die_xp: 'Death: about −{xp} Level XP + skill XP',
   range_die_xp_blessed: 'Death: about −{xp} Level XP + skill XP (with Blessings)',
-  /* the same for another own hero of the party walking into a boss room (src/shell/room-death.js) */
+  /* the same for another own hero of the party (hunt-list.js worstDieWords) */
   seat_die: 'Death, {name}: about −{xp} Level XP + skill XP',
   seat_die_blessed: 'Death, {name}: about −{xp} Level XP + skill XP (with Blessings)',
   seat_die_none: 'Death, {name}: No Level XP to lose',
-  /* a called room or a keyed hall on its Risk (BR-1, 12-targets 15.2 part 7): {pct} the stance's own line, {tank} the holding tank's
-     (danger.js HOLDER: QA pass 12, a Steady four won with its tank at 22% under 'Falls back under 25% health'); Bold never falls back */
-  room_die: 'Death: Possible',
+  /* a called room or a keyed hall (boss-call-pane.js retreatLine): {pct} where the party retreats, {tank} the holding tank's own line (danger.js HOLDER) */
   room_safe: 'Retreat: Below {pct}% Health (Tank {tank}%)',
-  room_leader: 'Death: Bold Only',
-  room_warned: 'Party warned',
   /* a seat in the danger lines (under the floor, Bold's floor): 'Brennick (5)' */
   seat_lv: '{name} ({level})',
   seats_under_safe: { one: 'Under Level {level}: {who}', other: 'Under Level {level}: {who}' },
@@ -137,12 +129,12 @@ export const HUNTS_TEXT = Object.freeze({
   /* the press once set, pressed (company-pane.js patchPlan); what each does is its tooltip: "Set as next hunt" never said that nothing starts (2026-12-18) */
   plan_is: '✓ Next Hunt',
   plan_tip: 'Sets the next hunt. Press Continue to start it.',
-  ir_plan_tip: 'Sets the next hunt. Start it with "Continue" in the Hunt Report.',
+  ir_plan_tip: 'Sets the next hunt. "Start Next Hunt" in the Hunt Report starts it.',
   plan_clear_tip: 'Clear Next Hunt',
   /* nothing starts a hunt by itself, a job's end included (Tyler 27-1: one press, no hunt without one); QA pass 16 set it while a job ran
      and waited for it to start */
   plan_saved: 'Next hunt: {ground}. Press Continue to start it.',
-  ir_plan_saved: 'Next hunt: {ground}. Start it with "Continue" in the Hunt Report.',
+  ir_plan_saved: 'Next hunt: {ground}. "Start Next Hunt" in the Hunt Report starts it.',
   /* ...set while the hero trains */
   plan_train_saved: 'Next hunt: {ground}. Stop training, then start it.',
   plan_train_tip: 'Sets the next hunt. Stop training, then start it.',
@@ -157,6 +149,7 @@ export const HUNTS_TEXT = Object.freeze({
      a list of bare Trait names told a first-hour player nothing (2026-12-18). The word Trait itself is explained in the window's ? (glossary.js) */
   traits_line: 'Rare and Very Rare gear found here has one of these bonuses: {names}.',
   /* the lead line over the list */
+  no_pick: 'Select a hunting ground',
   lead_hunting: 'You\'re hunting {ground}. Leave to pick another hunt.',
   lead_leaving: 'Leaving {ground}',
   lead_party_out: 'You\'re hunting {ground}. Pick a ground to move your party there.',
@@ -172,8 +165,8 @@ export const HUNTS_TEXT = Object.freeze({
   bring_enter_one: 'Bring {name} and Enter',
   enter_alone: 'Enter Alone',
   /* Bold at the ground's floor Level: a death takes some total XP, so it CAN take the Level, under the floor (levelDeathLoss) */
-  bold_floor: 'Bold: a death can drop a hero below Level {level}: {who}',
-  bold_floor_you: 'Bold: a death can drop the hero below Level {level}',
+  bold_floor: 'A death can drop a hero below Level {level}: {who}',
+  bold_floor_you: 'A death can drop the hero below Level {level}',
   lead_follower: 'Your party leader picks the hunt.',
   lead_party: 'Pick a hunt, then press Enter with Party.',
   /* @sentence: the first line a new player reads in the window; it teaches the loop */
@@ -183,7 +176,11 @@ export const HUNTS_TEXT = Object.freeze({
   off_party_out: 'Your party is still hunting {ground}.',
   /* THE LEADER MOVES THE PARTY (src/shell/party-move.js, newcomer audit 2026-12-11): one press brings every own hero home, then the party goes */
   move_here: 'Move Party Here',
-  move_risk: 'Restart on {stance}',
+  move_limit: 'Restart at Depth Limit {n}',
+  past_depth: 'Past Depth {n}',
+  limit_over: 'Over {n}',
+  limit_upto: 'Up to {n}',
+  limit_leader: 'Depth Limit set by party leader: {limit}',
   move_off: '{names} still hunting {ground}',
   moving: 'Party returning to town…',
   party_home: 'Return to Town',
@@ -211,38 +208,18 @@ export const HUNTS_TEXT = Object.freeze({
   risk_next: 'Applies to your next hunt.',
   go_puts_on: 'Entering equips {setup} first',
   /* THE DANGER SCALE ON A GROUND'S PAGE (src/shell/windows/company-pane.js, 1056-danger-scale.sql). {depth} of {of}: the depth bar's notch. */
-  head_stance: 'Risk',
-  stance_careful: 'Careful',
-  stance_steady: 'Steady',
-  stance_bold: 'Bold',
-  /* RD-Q3 a (Tyler 2026-11-22): Careful and Steady fall back before a death, only Bold dies (lane/first-hour-rewrite: the old lines said
-     "Rare deaths" and "Occasional deaths", which the ruling makes a bug) */
-  /* the three stand together, each under its Risk's name on its own press (2026-12-18): death first, then what it pays or does, two short parts with one ' · ' between;
-     each part as short as the old "Can't die" (a phone's foot holds the three Risks, Set as Next Hunt and Enter on one row: phone-touch PH-52, PH-25) */
-  stance_line_careful: 'No Death · Shallow',
-  stance_line_steady: 'No Death · Deeper',
-  stance_line_bold: 'Death Risk · Rares +25%',
-  /* under the ground's entry: the same without the pay (company-pane.js) */
-  stance_under_careful: 'No Death · Retreats',
-  stance_under_steady: 'No Death · Safe Depth',
-  stance_under_bold: 'Death Risk · Rares +25%',
   /* the ground held at its top Depth (company-pane.js, critics 2026-12-13 C1-F11): the engine climbs no step past it, so Bold goes no deeper */
-  stance_saved: 'Risk set to {stance}, starting with your next hunt.',
-  stance_saved_now: 'Risk set to {stance}.',
-  stance_next_is: 'Your next hunt is on {stance}.',
   /* the open hunt after a death (12-targets 2.4): it plays one Risk safer to its end, the plan keeps the pick */
-  stance_after: 'Risk was lowered after a death.',
-  stance_next: 'Applies from next hunt',
-  stance_leader: 'Risk set by party leader',
+  stance_leader: 'Depth Limit set by party leader',
   /* the pick is off until the server's `danger` section has come (say-why SW-2) */
-  stance_reading: 'Loading Risk…',
+  stance_reading: 'Loading Depth Limit…',
   /* said as the report's cause line says it (visual pass 2: "Held depth: Depth 1 of 20" said depth twice) */
   depth_now: 'Now at Depth {depth} of {of}',
   depth_held: 'Last held Depth {depth} of {of}',
   depth_new: 'Starts at Depth 1',
   /* how Depth works, on the ground's page (tests/danger-client.mjs DC-17 holds the figures to src/core/hunt/danger.js) */
   depth_how: 'Depth Rules',
-  depth_how_moves: 'Every ground has {of} Depths, and a party on Bold Risk can go past them. Your party goes deeper by itself while fights go well, and backs off when a fight gets too dangerous.',
+  depth_how_moves: 'Your party goes deeper by itself while fights go well, and retreats when a fight gets too dangerous. Heroes can die only past Depth 25.',
   depth_how_pays: 'Each Depth has tougher monsters that give more XP, gold and loot. A kill at Depth {of} gives about two to four times the XP of one at Depth 1.',
   depth_how_low: 'Heroes near a hunting ground\'s lowest Level earn extra XP there. The bonus shrinks with each Level a hero is under it, and is gone at 10 Levels under. Heroes whose gear and skills are far too weak for the ground also deal less damage and heal less.',
   /* what an hour here makes this company on Steady, from the depth it opens at, as the server measured it (1119-ground-pay.generated.sql) */
@@ -260,7 +237,7 @@ export const HUNTS_TEXT = Object.freeze({
   /* "Press again" (QA pass 14: "Press Enter" read as the keyboard's key, and a phone has none) */
   enter_anyway_hint: 'Press again to go.',
   /* a friend's running hunt, before a hero joins it or goes back to it (go-ask.js boldJoin) */
-  join_bold: 'This hunt is on Bold. Heroes can die.',
+  join_bold: 'This hunt goes past Depth 25. Heroes can die.',
   /* the purse at the Gold Reserve, which the store never spends (src/shell/hunt-go.js reserveWords): under Needs Attention, and asked before a hunt a supply is already out for */
   reserve_ends: 'No supplies can be bought below the {keep} Gold Reserve. The hunt ends when supplies run out.',
   /* Set as next hunt over a ground above the hero (QA pass 10 F3): the same ask, its press named */
@@ -355,7 +332,5 @@ export const HUNTS_TEXT = Object.freeze({
   return_town_ask: 'Return to Town?',
   floor_n: 'Can Drop Below Level {level} on Death: {n} of {of} Heroes',
   floor_one: 'Can Drop Below Level {level} on Death: This Hero',
-  risk_this: 'This Hunt: {from} → {to}',
-  risk_plan: 'Next Hunt: {stance}',
   unlimited: 'Unlimited',
 });

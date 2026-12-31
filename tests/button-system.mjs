@@ -49,6 +49,8 @@ const HOME = 'src/styles/shell.css';
 
 /* The presses that are not buttons in the audit's sense, each the one look of its kind. A class here is a decision. */
 export const CONTROLS = Object.freeze({
+  // Your First Rare (your-first-rare.js): a hero it could go to; Use When's two ways of a hit that can wait for a wind-up (action-iron/when.js): the picked plate
+  'yr-to': 'choice', 'cfa-way': 'choice',
   // the title band (window-head.js): the window's key, close, Back and ? are the frame's own steel squares
   'hs-close': 'head', 'hs-back': 'head', 'hs-help': 'head',
   // the new Chat (chat-iron.js, iron-chat.css): the bare marks in its head; the room its field speaks to is the picked choice, a setting a row with its switch
@@ -60,6 +62,12 @@ export const CONTROLS = Object.freeze({
   'ik-cell': 'head',
   // the speaker beside the icon row (launcher.js): a bare mark, struck through while sound is off
   'hs-sound': 'head',
+  // the Tavern's owner at her bar (havora-iron.js, iron-town.css): the painted scene is pressed whole for her next line
+  'ti-owner': 'row',
+  // the Arena (windows/arena.js, arena.css): a hero of the party, pressed whole to change what it does; a party to fight, picked from a list
+  'ar-hero': 'choice', 'ar-foe': 'row',
+  // Boss Trials (windows/trials.js, iron-trials.css): one of the three boards, pressed whole
+  'trl-job': 'tab',
   // tabs: underlined words under the band
   'hw-tab': 'tab', 'hw-hd-tab': 'tab', 'hmap-tab': 'tab', 'st-tab': 'tab', 'ha-tab': 'tab', 'ca-tab': 'tab', 'char-tab': 'tab',
   // the new Hunts window (hunts-iron.css, depth-guide.css): the Loot tab's lists, the Depth Guide's chapters, the hunt under way over another ground's page, the map's zoom
@@ -73,11 +81,11 @@ export const CONTROLS = Object.freeze({
   // the new Settings (settings-iron/*, iron-settings.css): its pages, a row's switch, a key's cap, and a panel on the HUD's plan or in its list
   'si-cat': 'tab', 'si-tog': 'choice', 'si-key': 'choice', 'si-panel': 'choice',
   // the new Storage (storage-iron/*, iron-storage.css): a drawn chest is the picked choice; the quill on a chest's lid opens its name
-  'stg-chest': 'choice', 'stg-quill': 'head', 'ic-quill': 'head',
+  'stg-chest': 'choice', 'stg-quill': 'head', 'stg-u-x': 'head', 'ic-quill': 'head',
   // the new Farm, House and Havora (town-iron/*, iron-town.css): a plot, a room and a room's door are the scene's own marks; a powder is the picked choice; the pennants are Havora's tabs
   'ti-bed': 'choice', 'ti-room': 'choice', 'ti-door': 'choice', 'ti-pow': 'choice', 'ti-flag': 'tab', 'ti-trophy': 'row',
   // the Great Hearth's Forge (hearth-forge.js, forge.css): the mold and the item that go in are picked choices
-  'hg-pick': 'choice',
+  'hg-pick': 'choice', 'hq-pick': 'choice',
   // the new Great Hearth (hearth-iron.js): the Remains on the hearth's step and how full Auto-burn keeps the fire are picked choices, Sell the Rest a switch
   'ti-rem': 'choice', 'ti-keep': 'choice', 'ti-check': 'choice',
   // the new Loadouts (hunt-prep/loadouts.js, iron-loadouts.css): a hero standing on the boards is the picked choice
@@ -114,14 +122,18 @@ export const CONTROLS = Object.freeze({
   // Configure Action of the new interface (action-iron/list.js): an ability, a food or an ammunition is a row pressed whole
   'cfa-ab': 'row', 'cfa-row': 'row',
   // the new Hunts window: a hero's card under the map, a supply in Preparation's table (2026-12-24)
-  'hi-seat': 'row', 'hp-cell': 'row',
+  'hi-seat': 'row', 'hi-tower': 'row', 'hp-cell': 'row',
+  // the bare mark on a hero's portrait: a new ability or Talent Points to spend (hero-todo.js, 2026-12-30)
+  'hp-todo': 'head',
+  // the Hunt Report's own facts that lead somewhere (report-back.js, 2026-12-29): a value pressed to open its window
+  'rb-go': 'row',
   /* the Depth Guide of the new interface (depth-guide.js): its book's tabs */
   'dg-tab': 'tab',
   // the iron Character: a death's row, a dye's swatch and an outfit's or title's card
   /* the Talents window of the new interface (talents/iron*.js): a rank on the stone, one of two Talents, a Road or a saved build in a list, the switch of Auto-Allocate */
   'itl-stop': 'choice', 'itl-add': 'choice', 'itl-option': 'choice', 'itl-choice': 'choice', 'itl-auto': 'choice', 'itl-back': 'row', 'itl-more': 'choice',
   'ic-death': 'row', 'ic-dye': 'choice', 'ic-card': 'choice',
-  'hs-name': 'row', 'hr-who': 'row', 'hero-dye': 'choice', 'hw-jpick': 'row', 'hw-fold-go': 'row', 'hmap-pin': 'row',
+  'hs-name': 'row', 'hr-who': 'row', 'hero-dye': 'choice', 'hw-jpick': 'row', 'hw-fold-go': 'row', 'hmap-pin': 'row', 'dr-pick': 'choice', 'rb-go': 'row',
   // the way to fight a new hero is made with (src/app/hero-create.js pickCardsHtml): a sunk well, the gold edge when picked
   'hero-way': 'choice',
   // the Talents window (talents/index.js): a Road's name, its stops, one of two Talents

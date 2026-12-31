@@ -33,6 +33,7 @@ const { TEXT } = await import('./_text-table.mjs');
 const ENGLISH = new Set([...Object.entries(PACK.src), ...Object.entries(TEXT).flatMap(([s, t]) => Object.entries(t).map(([k, en]) => [typeof en === 'string' ? en : en.other, PACK.rows[s + '.' + k]]))]
   .filter(([en, to]) => en !== to && /[a-z]{3}/i.test(en)).map(([en]) => en.trim()));
 ENGLISH.delete('Enter');   // the key, on the Chat window's cap
+ENGLISH.delete('Mana');   // the same word in Portuguese and Polish; only shell.mana_word, inside a sentence, is written small
 const fails = [], t0 = Date.now();
 const step = (name, ok, got = '') => {
   console.log((ok ? '  ok   ' : '  RED  ') + name + (ok ? '' : ' -- ' + String(got).slice(0, 900)) + '  (' + Math.round((Date.now() - t0) / 1000) + ' s)');

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/rare-open-world.mjs — RARES OPENED BY HAND, PLAYED: THE REAL GAME UNDER ?ui=iron, NO PRODUCTION.
+// site-ui: today (each page picks its interface by itself)
 //
 //   node tests/rare-open-world.mjs [--shots DIR] [--viewport 1366x768]     exit 0 green, 1 red, 2 harness
 //
@@ -53,15 +54,11 @@ try {
   const press = (sel) => p.page.click(WIN + ' ' + sel);
 
   await p.enterHunt('mill_cellar');
-  const last = 'select id, instance_id, end_reason, ended_at from public.hunt_sessions where user_id = $1 order by entered_at desc limit 1';
+  const last = 'select id, instance_id, end_reason, ended_at from public.hunt_sessions where user_id = $1 and slot = 0 order by entered_at desc limit 1';   // the party's four each have one: a find is its finder's own
   let s = (await sql(last, [uid]))[0];
   for (let i = 0; i < 12 && !s.ended_at; i++) { await world.skip(5); s = (await sql(last, [uid]))[0]; }
   step('CONTROL the first hunt ended', !!s.ended_at, JSON.stringify(s));
-  /* the rest of the company, so the stage holds four */
-  await p.page.waitForSelector(WIN + ' [data-hs-act="next-ground"]', { timeout: 60000 });
-  await press('[data-hs-act="next-ground"]');
-  await p.page.click('[data-hs-win="characters"] [data-hs-act="recruit-go"]', { timeout: 20000 });
-  await p.page.waitForTimeout(3000);
+  await p.page.waitForSelector(WIN + ' .hsum-card.is-on', { timeout: 60000 });   // the four hunted it together, so the stage holds four
 
   await enter('?ui=iron');
   step('RW-1 the default is written: this account opens by hand', (await section()).auto_open === false, JSON.stringify(await section()));

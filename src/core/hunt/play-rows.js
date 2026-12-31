@@ -6,6 +6,7 @@ import { MONSTERS } from '../../data/monsters.js';
 import { runRulesOf } from '../../data/tower.js';
 import { formulaOn, formulaTable } from './monster-formula.js';
 import { hallTable } from './hall-formula.js';
+import { trialTable } from './trial-rows.js';
 import { CLAN_BOSS } from '../../data/clan-boss.js';
 import { callAttacksOf } from '../../data/foe-attacks.js';
 
@@ -21,7 +22,7 @@ import { callAttacksOf } from '../../data/foe-attacks.js';
  */
 export function huntPlayOf(groundId) {
   if (runRulesOf(groundId)) return { monsters: null };
-  return { monsters: hallTable(groundId, MONSTERS) || callTable(groundId) || groundDropsOn(groundId, MONSTERS) };
+  return { monsters: trialTable(groundId) || hallTable(groundId, MONSTERS) || callTable(groundId) || groundDropsOn(groundId, MONSTERS) };
 }
 
 /* A CALLED ROOM'S ROWS with the attacks that have a Counter (foe-attacks.js CALL_ATTACKS): the called boss uses them in place of his row's spells,

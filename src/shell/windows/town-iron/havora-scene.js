@@ -6,7 +6,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { IMG, el, rn, lit, std, pxCanvas } from './brush.js';
 import { flameMark } from './estate-brush.js';
-import { strip, folk } from './strip.js';
+import { strip, folk, beat, pxCss, still } from './strip.js';
 
 /** The night over the square down to `hor`; the shop fronts stand in it unless `open`. */
 export function night(x, r, w, hor, open) {
@@ -30,21 +30,61 @@ export function person(host, who, clip, dir, X, Y, at) {
 }
 
 /* the light each flame throws, "r,g,b" */
-const GLOW = Object.freeze({ cinnabar: '255,92,60', quicklime: '255,250,226', borax: '120,230,130', honey: '255,206,96', amber: '255,160,70', marsh: '150,214,110', mosslight: '130,236,190', verdigris: '110,214,200' });
-/** The Great Hearth with `flame` in it (null: its own fire); `flare`: the flame has just been thrown. */
-export function drawHearth(host, flame, flare) {
-  const w = host.clientWidth >> 1, h = host.clientHeight >> 1, X0 = ((w - 352) / 2) | 0, Y0 = h - 30 - 416, c = GLOW[flame] || '255,170,80';
+const GLOW = Object.freeze({ cinnabar: '255,92,60', quicklime: '255,250,226', borax: '120,230,130', honey: '255,206,96', amber: '255,160,70', marsh: '120,196,255', mosslight: '130,236,190', verdigris: '110,214,200' });
+/* where the picture's top edge cuts the Hearth when it is near: 12 px over the fire */
+const NEAR = -240;
+/* THE SPARKS a flare throws, in the flame's light: from the logs up past the picture's edge, each on its own drift, gone in under two seconds */
+function sparks(w, h, X, Y, c) {
+  const n = rn(41), all = Array.from({ length: 46 }, () => ({ x: X + (n() - 0.5) * 76, y: Y - n() * 30, up: 2.4 + n() * 3.6, side: (n() - 0.5) * 2.2, at: (n() * 9) | 0, life: 14 + n() * 14, big: n() < 0.4 }));
+  const box = el('canvas'), g = box.getContext('2d');
+  box.className = 'ti-live'; box.width = w; box.height = h; box.style.cssText = pxCss({ left: 0, top: 0, width: w * 2, height: h * 2 });
+  let i = 0;
+  if (g) beat(box, 50, () => {
+    g.clearRect(0, 0, w, h);
+    let left = false;
+    for (const p of all) {
+      const age = i - p.at;
+      if (age < p.life) left = true;
+      if (age < 0 || age >= p.life) continue;
+      g.fillStyle = age < p.life * 0.35 ? '#fffbe8' : 'rgb(' + c + ')';
+      const s = p.big && age < p.life * 0.7 ? 2 : 1;
+      g.fillRect((p.x + p.side * age + Math.sin((age + p.x) / 3) * 2) | 0, (p.y - p.up * age) | 0, s, s);
+    }
+    i++;
+    if (!left) { box.remove(); return false; }
+    return true;
+  });
+  return box;
+}
+/** The Great Hearth with `flame` in it (null: its own fire); `flare`: the flame has just been thrown. `near`: the fire itself fills the picture (the daily reward,
+    ../daily.js), its sparks flying with the flare; else the whole Hearth stands on the square. */
+export function drawHearth(host, flame, flare, near = false) {
+  const w = host.clientWidth >> 1, h = host.clientHeight >> 1, X0 = ((w - 352) / 2) | 0, Y0 = near ? NEAR : h - 30 - 416, floor = Y0 + 354, c = GLOW[flame] || '255,170,80';
   const kids = [pxCanvas(w, h, (r, x) => {
-    night(x, r, w, h - 92); plaza(x, w, h - 92, h);
-    const v = x.createLinearGradient(0, h - 92, 0, h);
+    night(x, r, w, floor); plaza(x, w, floor, h);
+    const v = x.createLinearGradient(0, floor, 0, floor + 92);
     v.addColorStop(0, 'rgba(8,8,12,.7)'); v.addColorStop(1, 'rgba(8,8,12,.28)');
-    x.fillStyle = v; x.fillRect(0, h - 92, w, 92);
+    x.fillStyle = v; x.fillRect(0, floor, w, 92);
     if (IMG.greath) x.drawImage(IMG.greath, X0, Y0);
     if (IMG.ghstair) x.drawImage(IMG.ghstair, X0 + 84, Y0 + 417);
     lit(x, X0 + 178, Y0 + 322, 120, 0.3, c); lit(x, X0 + 178, Y0 + 322, 54, 0.24, c);
     for (const bowl of [112, 239]) lit(x, X0 + bowl, Y0 + 273, 18, 0.3, '255,190,100');
   }), strip(IMG['hf_' + flame] || IMG.hf_base, 92, 8, X0 + 128, Y0 + 252, 8), flare ? strip(IMG['hl_' + flame], 92, 6, X0 + 128, Y0 + 252, 10, { once: true }) : null];
+  if (near && flare) kids.push(sparks(w, h, X0 + 174, Y0 + 320, c));
   host.replaceChildren(...kids.filter(Boolean));
+}
+
+/** The wolf pup (src/data/pup.js sprite `id`) by the near fire, drawn over it; `arrives`: it walks in from the edge, for the reward that brought it or grew it. */
+export function drawPup(host, id, arrives) {
+  const w = host.clientWidth >> 1, h = host.clientHeight >> 1, X = Math.min((w >> 1) + 104, w - 40), Y = h - 12;
+  const stand = (clip, dir, x) => { const f = folk(id, clip, dir), fw = f && f.image.width / f.n; return f && strip(f.image, fw, f.n, x - f.anchor[0], Y - f.anchor[1], f.fps, { breath: f.breath, at: 1 }); };
+  const rest = stand('idle', 'sw', X), from = w - X + 30, walk = arrives && !still(host.ownerDocument) ? stand('walk', 'w', X) : null;
+  if (!rest) return;
+  if (!walk) { host.appendChild(rest); return; }
+  let left = from;
+  const lay = () => { walk.style.transform = 'translateX(' + left * 2 + 'px)'; };
+  lay(); host.appendChild(walk);
+  beat(walk, 40, () => { left -= 2; if (left > 0) { lay(); return true; } walk.replaceWith(rest); return false; });
 }
 
 /* ── THE HALL'S LOT ── */

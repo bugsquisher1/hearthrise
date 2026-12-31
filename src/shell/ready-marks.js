@@ -22,6 +22,11 @@ import { offersNow } from '../session/offer-view.js';
 import { CROPS } from '../data/gathering.js';
 import { offersOf } from './market-news.js';
 import { outHunting } from './training-words.js';
+import { dailyOf } from '../session/daily-reward.js';
+import { serverNowOf } from '../session/hunt-sections.js';
+import { questsOf } from '../session/quest-sections.js';
+import { claimHere, inTownOnly } from './quest-door.js';
+import { waitingUltimate } from './ultimate-waiting.js';
 import { t } from '../render/player-text.js';
 
 /* One reading of a section object: an envelope replaces it whole, and the shell asks four times a second. */
@@ -60,19 +65,28 @@ function cropsOf(heroes) {
   return { n: ready.length, item: ready.length && CROPS[ready[0].crop] ? CROPS[ready[0].crop].prod : null };
 }
 
+/* the Premium daily reward, one of several to choose, so no one item pictures it; First Steps says one thing at a time */
+const dailyReady = (cs) => { const d = dailyOf(cs, serverNowOf(cs)); return d && d.ready && !(questsOf(cs) || {}).step ? { n: 1 } : { n: 0 }; };
+
+/* a finished quest; during First Steps the card itself holds the Claim */
+const questsOwed = (cs) => { const q = questsOf(cs); return { n: q && !q.step ? q.open.filter((r) => claimHere(r) && !inTownOnly(r, [cs])).length : 0 }; };
+
 /* kind -> its window, and `own`: a hero's own, read for each (the hero on screen first) */
 const KINDS = Object.freeze([
+  { id: 'daily', win: 'daily', all: (heroes) => dailyReady(heroes[0]) },
   { id: 'crops', win: 'farm', all: cropsOf },
   { id: 'boss', win: 'hunts', all: (heroes) => bossOf(heroes[0]) },
   { id: 'clan', win: 'clan', all: (heroes) => clanOf(heroes[0]) },
   { id: 'keys', win: 'tower', tab: 'chest', own: (cs) => (outHunting(cs) ? null : keysOf(cs)) },
   { id: 'pieces', win: 'character', tab: 'faction', own: piecesOf },
   { id: 'titles', win: 'character', tab: 'titles', own: freeTitlesOf },
+  { id: 'ultimate', win: 'talents', own: (cs) => ({ n: waitingUltimate(cs) ? 1 : 0 }) },
+  { id: 'quests', win: 'quests', apart: true, all: (heroes) => questsOwed(heroes[0]) },
   { id: 'offers', win: 'market', tab: 'offers', social: (account) => { const v = offersOf(offersNow(account)); return v ? v.forYouTotal : 0; } },
   { id: 'friends', win: 'friends', social: (account) => (account.social && account.social.friends ? account.social.friends.incoming().length : 0) },
 ]);
-/** The kinds the Tasks list holds: a thing to take. What another player asks stands on its own window's way alone. */
-export const TAKEN = Object.freeze(KINDS.filter((k) => !k.social).map((k) => k.id));
+/** The kinds the Tasks list holds under Ready Now: a thing to take (`apart`: it has its own part of the list). What another player asks stands on its own window's way alone. */
+export const TAKEN = Object.freeze(KINDS.filter((k) => !k.social && !k.apart).map((k) => k.id));
 
 export function readyOf(ctx) {
   const on = ctx.character, peers = ctx.peers ? ctx.peers() : [on];

@@ -35,6 +35,7 @@
 //           RE-FITTED on the hunting grounds' damage and the skills change (Tyler 2026-12-24), to today's win rates: 60 a minute to x1.6.
 //           At the floor his card's four wins about 78%, a gear tier under 8%, three heroes at 98 90%. A steeper ramp (200) lost the three
 //   keeper  a run ground's door warden (the Burning Tower's landing Keeper, a Catacomb vault door): a short fight inside a climb
+//   trial   a boss trial's (src/data/trials.js): the hall boss's row with no ramp of his own, the trial's rise in its place, and no health to bring down
 //   add     a named add (Captain Hask standing up for Lord Krell): a boss with his own kit inside another boss's fight, no ramp of his own.
 //           Fitted with the hall: half an elite's HP (he is a question inside the fight, not a second wall), x2 blow, to-hit +0.45, x2 defense
 // tests/boss-formula.mjs holds every row to these rules and every boss row of the catalogue to a kind.
@@ -46,6 +47,7 @@ export const BOSS_KINDS = Object.freeze({
   ground: Object.freeze({ role: 'elite', hpPpm: 3125000, blowPpm: 1100000, xpPpm: 1043478, hitPm: 0, defensePm: 1000, armorPm: 500, floorCapPm: 330, rampPm: 40, rampCapPm: 1400 }),
   hall: Object.freeze({ role: 'elite', hpPpm: 28500000, blowPpm: 3300000, xpPpm: 1043478, hitPm: 450, defensePm: 2300, armorPm: 500, floorCapPm: 650, rampPm: 60, rampCapPm: 1600 }),
   keeper: Object.freeze({ role: 'elite', hpPpm: 3125000, blowPpm: 1100000, xpPpm: 1043478, hitPm: 0, defensePm: 1000, armorPm: 500, floorCapPm: 330, rampPm: 100, rampCapPm: 1800 }),
+  trial: Object.freeze({ role: 'elite', hpPpm: 28500000, blowPpm: 3300000, xpPpm: 1043478, hitPm: 450, defensePm: 1000, armorPm: 300, floorCapPm: null, rampPm: 0, rampCapPm: 1000 }),
   add: Object.freeze({ role: 'elite', hpPpm: 500000, blowPpm: 2000000, xpPpm: 1043478, hitPm: 450, defensePm: 2000, armorPm: 500, floorCapPm: 400, rampPm: 0, rampCapPm: 1000 }),
 });
 

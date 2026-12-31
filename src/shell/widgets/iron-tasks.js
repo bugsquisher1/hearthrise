@@ -2,6 +2,7 @@
 // src/shell/widgets/iron-tasks.js — THE TASKS LIST UNDER ?ui=iron (the early game prototype, approved by the owner 2026-12-22), in the Tally
 // widget's place (./tally-hud.js): one icon at the top with a count, and the list it opens.
 //
+//   Quests             a new account's quests (../../data/quests.js), with what each pays; a finished one has its Claim, an open one the way to its window
 //   Ready Now          what waits to be taken, any hero's (../ready-marks.js), in a hunt too; a press opens the window that does it
 //   Completed          the hunting tasks paid today. Tamsin's tasks pay by themselves when the hunt ends (owner, 2026-12-22), so a row reads
 //                      Claimed and nothing here is pressed to be paid
@@ -9,11 +10,17 @@
 //                      runs the report's own press (windows/hunt-summary.js doTown), fetched on the first one
 //   Hunting Tasks      the tasks held, the server's count, and why a finished one is not paid yet
 //
-// With no payment to show, the icon carries a ! while anything is Ready Now. The icon's number is the payments the list has not shown yet: opening the list shows them (residue `tasksSeen`), and so does the Hunt Report
+// With no payment to show, the icon carries a ! while anything is Ready Now or a quest waits to be claimed. The icon's number is the payments the list has not shown yet: opening the list shows them (residue `tasksSeen`), and so does the Hunt Report
 // that brought a hero's first one. In a hunt the icon carries a strip, how far the task on this ground is.
 // Every number is the server's (tally-sections.js tallyOf); nothing here gates or counts. Fetched by ./iron-door.js.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/tasks.js';
+import '../../data/text/late/quests.js';
+import { QUEST_BY_ID } from '../../data/quests.js';
+import { showQuest, followedQuest, claimHere, inTownOnly, atOnce } from '../quest-door.js';
+import { givesWords } from '../quest-words.js';
+import { choicesOf, questsOf, listedQuests, paysOf } from '../../session/quest-sections.js';
+import { claimQuest, claimQuests } from '../../session/quest-intents.js';
 import { tallyOf, resetWords, countsIn, heldOn, storedWords } from '../../session/tally-sections.js';
 import { tallyTask } from '../../data/tally-tasks.js';
 import { headPathFor } from '../../data/monster-art.js';
@@ -26,12 +33,12 @@ import { blessingsOf, nameOf } from '../../session/item-sections.js';
 import { rows, text, cls, attr, prop, style, markup, element } from '../../render/paint.js';
 import { gold, listWords, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
-import { phoneLook } from '../../render/phone-look.js';
+import { plain } from '../../render/coach-marks.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { lateImport } from '../../utils/late-import.js';
 import { townStepsOf, townAsk } from '../back-in-town.js';
 import { companyRows, crewOf, bagHeroOf, openChoice } from '../company-chores.js';
-import { holdAsks, dropAsk, askStands } from '../armed-ask.js';
+import { holdAsks, dropAsk, askStands, askUp } from '../armed-ask.js';
 import { targetOf } from '../goto.js';
 import { TAKEN, readyOf, readyWords } from '../ready-marks.js';
 import { runIntent } from '../intent-words.js';
@@ -75,6 +82,9 @@ export function paidTodayOf(tally, now) {
   return tally.recent.filter((r) => paidAt(r) >= from).sort((a, b) => paidAt(b) - paidAt(a));
 }
 
+/** Do the hunting tasks lead the list: in a hunt, with one held? Pure. */
+export const tasksFirst = (hunt, tally) => !!hunt && tally.held.length > 0;
+
 /** Which of the day's payments `paid` (paidTodayOf) the limit does not count, or null: a hero's first task is paid on top of it, the first
     time (1420-tally-lesson-free.sql), so "Claimed" stood over "0 / 3" (hunting review 2026-12-22, H23). Pure. */
 export function bonusOf(tally, paid) {
@@ -108,13 +118,15 @@ export function suggestionOf(s, free, me = null) {
     return Object.assign(row, { title: t('tasks.choose'), tip: s.words, words: per.length > 1 ? per.map((p) => p.name + NBSP + p.step.count).join(', ')
       : (per.length && per[0].slot !== me ? per[0].name + ': ' : '') + (meta ? meta.label : '') + (s.count > 1 ? ' +' + (s.count - 1) : '') });
   }
-  if (s.id === 'sell' || s.id === 'spare') return Object.assign(row, { title: t(s.id === 'sell' ? 'tasks.sell' : 'tasks.spare'), words: [gold(s.gold), s.day].filter(Boolean).join(', ') });
+  /* whose it sells: the Shop's own line has these words for one hero (UI audit 2026-12-27: 6,880 gp here, 1,829 gp there) */
+  const whose = !s.per ? '' : s.per.length > 1 ? t('tasks.every') : s.per[0].slot !== me ? s.per[0].name : '';
+  if (s.id === 'sell' || s.id === 'spare') return Object.assign(row, { title: t(s.id === 'sell' ? 'tasks.sell' : 'tasks.spare'), words: [gold(s.gold), whose, s.day].filter(Boolean).join(', ') });
   if (s.id === 'deposit') return Object.assign(row, { title: t('tasks.deposit'), words: t('tasks.deposit_n', { count: s.count }) });
   /* a nearly full bag (../bag-relief.js): what each press frees or adds, and what it costs, before it is pressed */
   if (s.id === 'materials') return Object.assign(row, { title: t('tasks.materials'), words: t('tasks.deposit_n', { count: s.count }), tip: s.words });
   if (s.id === 'room') return Object.assign(row, { title: t('tasks.room'), words: s.count > 1 ? t('tasks.room_crew', { count: s.count, n: whole(s.adds), price: gold(s.cost) }) : t('tasks.room_n', { n: whole(s.adds), price: gold(s.cost) }), tip: s.words, verb: t('tasks.room_go') });
-  if (s.id === 'bless') return Object.assign(row, { title: t('tasks.bless'), words: s.cost > 0 || !free ? gold(s.cost) : t('tasks.bless_free', { level: free }), verb: t('tasks.bless_go') });
-  if (s.id === 'ground') return Object.assign(row, { title: t('tasks.hunt'), words: s.name, verb: t('tasks.hunt_go') });
+  if (s.id === 'bless') return Object.assign(row, { title: t('tasks.bless'), words: s.cost > 0 || !free ? [s.name, gold(s.cost)].filter(Boolean).join(', ') : t('tasks.bless_free', { level: free }), verb: t('tasks.bless_go') });
+  if (s.id === 'ground') return Object.assign(row, { title: t('tasks.hunt'), words: s.name, verb: t('tasks.view') });
   if (s.id === 'tower') return Object.assign(row, { words: t('tasks.tower'), tip: s.words });
   if (s.id === 'buy') return Object.assign(row, { title: s.what ? t('tasks.buy') : s.title, words: s.what || s.words, tip: s.what ? s.words : null, verb: t('tasks.view') });
   return row;
@@ -137,9 +149,9 @@ function suggestionsOf(ctx, cs, sc) {
     out.push({ id: 'recruit', title: t('tasks.recruit'), words: t('tasks.recruit_n', { count: offer.slots.length }), verb: t('tasks.recruit_go'), item: null, art: ART.recruit, glyph: null, step: { id: 'recruit', place: { kind: 'recruits' } } });
   }
   const did = new Map(), peers = ctx.peers(), b = blessingsOf(cs);   // nothing pressed here stays as a Done row: a finished action leaves the list
-  const crew = crewOf(peers, cs), town = companyRows([cs, ...crew], (h, spent) => townStepsOf(h, did, [], null, spent, peers));
+  const crew = crewOf(peers, cs), town = companyRows([cs, ...crew], (h, spent) => townStepsOf(h, did, [], null, spent, peers, (q) => t('quests.one_' + q + '_t')));
   const free = blessRow(crew, cs, b ? b.freeUntil : null);
-  for (const s of town.steps) { const row = free && s.id === 'bless' ? null : suggestionOf(s, b ? b.freeUntil : null, cs.slot); if (row) out.push(row); }
+  for (const s of town.steps) { const row = s.id === 'quests' || (free && s.id === 'bless') ? null : suggestionOf(s, b ? b.freeUntil : null, cs.slot); if (row) out.push(row); }   // quest rewards stand in their own group above
   if (free) out.splice(out.findIndex((r) => r.id === 'ground') + 1 || out.length, 0, free);
   sc.steps = new Map(out.map((r) => [r.id, r.step]));
   return out;
@@ -148,15 +160,15 @@ function suggestionsOf(ctx, cs, sc) {
 /* What is ready to take, for the list and its icon. */
 const takenOf = (ctx) => readyOf(ctx).filter((r) => TAKEN.includes(r.id));
 /* its picture where no item is one, and its count's words; a hero's own names the hero where another is on screen */
-const READY_GLYPH = Object.freeze({ boss: 'uiTrophy', clan: 'uiBanner', pieces: 'navCharacter', titles: 'navCharacter', keys: 'uiKey', crops: 'uiSprout' });
+export const READY_GLYPH = Object.freeze({ daily: 'uiChest', boss: 'uiTrophy', clan: 'uiBanner', pieces: 'navCharacter', titles: 'navCharacter', ultimate: 'uiStar', keys: 'uiKey', crops: 'uiSprout' });
 function readyRow(ctx, r) {
   const own = r.slot === null || r.slot === ctx.character.slot ? null : ctx.peers().find((cs) => cs.slot === r.slot);
   return { id: 'ready-' + r.id, icon: r.item ? itemIconHtml(ctx.glyphs, r.item) : signHtml(ctx.glyphs, READY_GLYPH[r.id]), title: t('tasks.ready_' + r.id), verb: t('tasks.view'),
     words: [own ? nameOf(own) : '', r.id === 'crops' ? t('tasks.ready_plots', { count: r.n }) : r.id === 'keys' ? t('tasks.ready_held', { count: r.n }) : ''].filter(Boolean).join(', ') };
 }
-/* its window, on the hero whose it is */
-function openReady(ctx, r) {
-  if (r.slot !== null && r.slot !== ctx.character.slot) { if (ctx.goTo) ctx.goTo(r.slot, r.win); return; }
+/** Its window on its tab, on the hero whose it is (another hero's Hearth Chest opened the Burning Tower's own tab: play review, 2026-12-28). */
+export function openReady(ctx, r) {
+  if (r.slot !== null && r.slot !== ctx.character.slot) { if (ctx.goTo) ctx.goTo(r.slot, r.win, r.tab); return; }
   if (r.tab) ctx.wm.openTab(r.win, r.tab); else ctx.wm.open(r.win);
 }
 
@@ -166,10 +178,10 @@ export function tasksIconHtml(ctx) {
   if (!tally) return '';
   const n = view.open ? 0 : unseenOf(tally, seenOf(cs)).length, h = huntingOf(cs);
   const here = h ? heldOn(tally, h.huntId)[0] : null;
-  const ready = n || view.open ? [] : takenOf(ctx);
-  const word = esc(n ? t('tasks.count_new', { count: n }) : [t('tasks.tasks'), ...ready.map(readyWords)].join('\n'));
+  const ready = n || view.open ? [] : takenOf(ctx), claims = view.open ? 0 : (questsOf(cs, ctx.peers()) || { open: [] }).open.filter((q) => q.done && !inTownOnly(q, ctx.peers())).length;
+  const word = esc([n ? t('tasks.count_new', { count: n }) : t('tasks.tasks'), ...(claims ? [t('quests.ready', { count: claims })] : []), ...ready.map(readyWords)].join('\n'));
   return '<button type="button" class="hk-tasks-go' + (view.open ? ' is-on' : '') + '" data-hs-act="tasks" aria-expanded="' + view.open + '" title="' + word + '" aria-label="' + word + '"><i class="hk-tasks-ico" aria-hidden="true"></i>'
-    + (n || ready.length ? '<b class="hk-n">' + (n || '!') + '</b>' : '')
+    + (n || claims || ready.length ? '<b class="hk-n">' + (n || '!') + '</b>' : '')
     + (here ? '<span class="hk-strip' + (here.done ? ' is-done' : '') + '" aria-hidden="true"><i style="width:' + Math.floor(100 * taskKills(cs, here) / here.target) + '%"></i></span>' : '') + '</button>';
 }
 
@@ -193,7 +205,8 @@ const groupHtml = (id, word, more = '') => '<section class="hk-group is-' + id +
 export function ironTasksHtml() {
   return '<section class="hk-tasks hi-piece ik" aria-label="' + t('tasks.tasks') + '"><header data-hs-wdrag><b>' + t('tasks.tasks') + '</b>'
     + '<button type="button" class="hi-cell is-minus" data-hs-act="tasks-close" title="' + t('tasks.close') + '" aria-label="' + t('tasks.close') + '"></button></header><div class="hk-tasks-body">'
-    + groupHtml('ready', t('tasks.ready')) + '</section>' + groupHtml('paid', t('tasks.completed')) + '</section>'
+    + groupHtml('quest', t('quests.quests'), '<button type="button" class="hk-do" data-hs-act="task-do" data-step="quest-all">' + t('quests.claim_all') + '</button>')
+    + '<button type="button" class="hk-more" data-hs-act="quest-more"></button></section>' + groupHtml('ready', t('tasks.ready')) + '</section>' + groupHtml('paid', t('tasks.completed')) + '</section>'
     + groupHtml('do', t('tasks.suggested')) + '<button type="button" class="hk-more" data-hs-act="task-more"></button></section>'
     + groupHtml('held', t('tasks.hunting'), '<span class="hk-paid">' + t('tasks.claimed_of') + ' <b></b></span>') + '<p class="hk-none"><span></span><small></small><button type="button" class="hk-do" data-hs-act="task-board">' + t('tasks.board') + '</button></p></section></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p>'
@@ -206,7 +219,8 @@ const build = (ctx) => () => element(ctx.doc, '<li class="hk-task"><span class="
 function patchRow(li, r) {
   markup(li.querySelector('.hk-ico'), r.icon);
   text(li.querySelector('b'), r.title);
-  text(li.querySelector('small'), r.words);
+  /* the question stands in the row that asks it, beside the press that answers it */
+  text(li.querySelector('small'), r.asked || r.words); cls(li, 'is-asked', !!r.asked);
   text(li.querySelector('.hk-end'), r.end || '');
   attr(li, 'title', r.tip || null);
   const go = li.querySelector('.hk-do'), strip = li.querySelector('.hk-strip'), pending = r.pending === true;
@@ -225,7 +239,7 @@ function roomFor(el, box, doc) {
   const card = an ? null : doc.querySelector('.hs-launchers > .hs-pointer:not(.is-min)');
   const from = an ? an.getBoundingClientRect().bottom + 8 : world.top + 12;
   /* --hs-room (hud-room.js): pushed aside by a window it ends above the open Chat */
-  style(box, 'max-height', phoneLook(box.ownerDocument) ? null : 'min(' + Math.max(150, Math.round((dock ? dock.getBoundingClientRect().top : world.bottom) - from - 44 - (card ? card.offsetHeight + 20 : 0))) + 'px, var(--hs-room, 100vh))');
+  style(box, 'max-height', 'min(' + Math.max(150, Math.round((dock ? dock.getBoundingClientRect().top : world.bottom) - from - 44 - (card ? card.offsetHeight + 20 : 0))) + 'px, var(--hs-room, 100vh))');
 }
 
 /** Patch the list in place. */
@@ -244,6 +258,19 @@ export function patchIronTasks(el, ctx) {
   roomFor(el, box, ctx.doc);
 
   const paid = paidTodayOf(tally, now), groups = (id) => box.querySelector('.hk-group.is-' + id), ready = takenOf(ctx);
+  const held = questsOf(cs, ctx.peers()), quests = listedQuests(held, followedQuest());
+  prop(groups('quest'), 'hidden', !held);
+  rows(groups('quest').querySelector('ul'), quests, { key: (q) => q.id, build: make, patch: (li, q) => {
+    const pays = paysOf(q), def = QUEST_BY_ID[q.id];
+    const ready = claimHere(q), waits = ready && inTownOnly(q, ctx.peers());
+    const gives = givesWords(q);
+    patchRow(li, { icon: pays.length ? itemIconHtml(ctx.glyphs, pays[0].item) : signHtml(ctx.glyphs, 'navBounty'), title: t('quests.one_' + q.id + '_t'), tip: plain(t('quests.one_' + q.id)),
+      words: ready ? gives + (waits ? '\n' + t('quests.in_town') : '') : t('quests.one_' + q.id + '_g') + '\n' + gives, step: 'quest-' + q.id, pending: sc.pending, verb: waits ? '' : ready ? t(choicesOf(q, ctx.peers()).length ? 'quests.choose' : 'quests.claim') : (h && !def.visit) || !def.leads ? '' : t('tasks.view') });
+    cls(li, 'is-claim', ready && !waits);
+  } });
+  const all = groups('quest').querySelector('[data-step="quest-all"]'), rest = groups('quest').querySelector('.hk-more');
+  prop(all, 'hidden', quests.filter((q) => atOnce(q, ctx.peers())).length < 2); prop(all, 'disabled', sc.pending);
+  text(rest, t('quests.all'));
   prop(groups('ready'), 'hidden', !ready.length);
   rows(groups('ready').querySelector('ul'), ready.map((r) => readyRow(ctx, r)), { key: (r) => r.id, build: make, patch: (li, r) => patchRow(li, Object.assign(r, { step: r.id })) });
   prop(groups('paid'), 'hidden', !paid.length);
@@ -252,18 +279,22 @@ export function patchIronTasks(el, ctx) {
     const task = tallyTask(r.task);
     patchRow(li, { icon: faceHtml(task && task.monster), title: t('tasks.defeated', { name: nameOfTask(r.task) }), end: t(r === bonus ? 'tasks.bonus' : r.stored.length ? 'tasks.stored' : 'tasks.claimed'),
       tip: [r === bonus ? t('tasks.bonus_tip') : '', r.stored.length ? t('tasks.stored_tip', { items: storedWords(r, itemNameFor).join(', ') }) : ''].filter(Boolean).join('\n') || null,
-      words: [gold(r.gold), (r.qty > 1 ? r.qty + ' ' : '') + itemName(r.item), r.cache ? itemName(r.cache) : ''].filter(Boolean).join(', ') });
+      words: [gold(r.gold), (r.qty > 1 ? r.qty + ' ' + itemNameFor(r.item, r.qty) : itemName(r.item)), r.cache ? itemName(r.cache) : ''].filter(Boolean).join(', ') });
     cls(li, 'is-fresh', view.fresh.has(r.claim));
   } });
+
+  /* in a hunt what it counts for comes first, over the quests of the town (played 2026-12-30: the Rat King's count was under the fold) */
+  const first = groups('held'), list = first.parentElement, over = tasksFirst(h, tally);
+  if (over !== (list.firstElementChild === first)) list[over ? 'prepend' : 'append'](first);
 
   const todo = h ? [] : suggestionsOf(ctx, cs, sc);
   prop(groups('do'), 'hidden', !todo.length);
   const suggest = (n) => {
-    const shown = todo.slice(0, n), more = box.querySelector('.hk-more');
+    const shown = todo.slice(0, n), more = groups('do').querySelector('.hk-more');
     rows(groups('do').querySelector('ul'), shown, { key: (r) => r.id, build: make, patch: (li, r) => patchRow(li, {
       icon: r.item ? itemIconHtml(ctx.glyphs, r.item) : r.art ? imgHtml(r.art) : signHtml(ctx.glyphs, r.glyph || 'navBounty'),
       title: r.title, words: r.words, tip: r.tip, step: r.id, pending: sc.pending,
-      verb: askStands(sc, (townAsk(r.step) || { key: '' }).key) ? t('controls.sure') : r.verb }) });
+      verb: r.verb, asked: askStands(sc, (townAsk(r.step) || { key: '' }).key) ? sc.msg : '' }) });
     prop(more, 'hidden', shown.length === todo.length);
     text(more, t('tasks.more', { count: todo.length - shown.length }));
   };
@@ -288,7 +319,7 @@ export function patchIronTasks(el, ctx) {
   prop(box.querySelector('footer'), 'hidden', ask && !cache);
   /* THE HUNTING TASKS STAY IN VIEW: on a short screen fewer suggestions stand over them, measured once for each room and content */
   const most = view.all || todo.length <= SUGGESTED + 1 ? todo.length : SUGGESTED, body = box.querySelector('.hk-tasks-body');
-  const key = [view.all, box.style.maxHeight, el.style.cssText, ready.length, paid.length, tally.held.length, ...todo.map((r) => r.id + r.title + r.words)].join('|');
+  const key = [view.all, box.style.maxHeight, el.style.cssText, quests.length, ready.length, paid.length, tally.held.length, ...todo.map((r) => r.id + r.title + r.words)].join('|');
   if (sc.fitKey === key) suggest(sc.fit);
   else {
     let n = most;
@@ -296,12 +327,24 @@ export function patchIronTasks(el, ctx) {
     while (!view.all && n > SUGGESTED_MIN && body.scrollHeight > body.clientHeight + 1) suggest(--n);
     if (body.clientHeight) Object.assign(sc, { fitKey: key, fit: n });
   }
-  text(box.querySelector('.hh-intent-msg'), sc.msg);
+  text(box.querySelector('.hh-intent-msg'), sc.msg); cls(box.querySelector('.hh-intent-msg'), 'is-asked', askUp(sc));
   prop(box.querySelector('.hk-cache'), 'hidden', !cache);
 }
 
 /* A suggested action's press: the window it names, or the report's own press for it. */
 function doTask(ctx, cs, sc, repaint, id) {
+  if (id === 'quest-all') {
+    const done = questsOf(cs, ctx.peers()).open.filter((q) => atOnce(q, ctx.peers())).map((q) => q.id);
+    runIntent(sc, repaint, () => claimQuests(ctx.account, cs, done), t('quests.claiming'), () => '', cs);
+    return;
+  }
+  const quest = (questsOf(cs, ctx.peers()) || { open: [] }).open.find((q) => 'quest-' + q.id === id);
+  if (quest) {
+    if (!claimHere(quest)) { view.open = false; showQuest(ctx, quest.id); repaint(); return; }   // the list shuts: the card it asked for stands in its place
+    if (choicesOf(quest, ctx.peers()).length) { view.open = false; ctx.wm.open('quests'); repaint(); return; }   // picked there
+    runIntent(sc, repaint, () => claimQuest(ctx.account, cs, quest.id), t('quests.claiming'), () => '', cs);
+    return;
+  }
   const ready = takenOf(ctx).find((r) => 'ready-' + r.id === id);
   if (ready) { openReady(ctx, ready); return; }
   const s = sc.steps && sc.steps.get(id);
@@ -325,6 +368,7 @@ export function actIronTasks(ctx, el, action, ev, btn) {
   const cs = ctx.character, repaint = () => patchIronTasks(el, ctx);
   if (action === 'tasks-close') toggleTasks(ctx);
   else if (action === 'task-more') { view.all = true; repaint(); }
+  else if (action === 'quest-more') ctx.wm.open('quests');
   else if (action === 'task-board') ctx.wm.open('tally');
   else if (action === 'task-do') doTask(ctx, cs, scratchOf(cs), repaint, btn.getAttribute('data-step'));
   else return false;

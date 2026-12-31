@@ -74,9 +74,9 @@
 .rw-option.is-open.is-sel > b::after { background: var(--gold-2); }
 .rw-option:disabled { opacity: .55; cursor: default; }
 .rw-deeds { flex: none; display: grid; gap: 6px; }
-.rw-act { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rw-act { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 .rw :is(.hw-primary, .hh-tool) { margin: 0; }
-.rw-act p { color: var(--ink-2); font-size: var(--t-micro); }
+.rw-act p { margin-right: auto; color: var(--ink-2); font-size: var(--t-micro); }
 .rw-act b { color: var(--ink); }
 .rw-act p > span { display: block; color: var(--gold-2); font-variant-numeric: lining-nums; }
 .rw-acts { flex: none; display: flex; justify-content: flex-end; gap: 8px; }
@@ -94,8 +94,12 @@
 /* ── Phone, landscape: the sheet is the whole width; every press is a thumb's height ── */
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .hs-win[data-hs-win="talents"] { width: 100%; max-width: 100%; }
+  /* it is the whole page, with no World beside it: a notice waits until it closes, the hero's count says so (the third party audit, 129) */
+  :root:has(.hs-win[data-hs-win="talents"]:not(.is-leaving)) .hs-widget.is-alerts { visibility: hidden; }
   /* the coach's card has no World beside a sheet this wide: over the foot, clear of the Roads' names and Follow Road (it stood off the screen, played 2026-12-25) */
   #panel-world .hs-win[data-hs-win="talents"]:not(.is-modal) > .hs-win-coach > .hs-pointer:not(.is-min) { left: 10px; top: auto; bottom: 8px; z-index: 5; }
+  /* ...and over the foot's row while the ring is on a press in it: the card lay on Auto-Allocate Points, the very button it named (2026-12-26) */
+  #panel-world .hs-win[data-hs-win="talents"]:not(.is-modal):has(.rw-foot [data-coach-ring]) > .hs-win-coach > .hs-pointer:not(.is-min) { bottom: 60px; }
   .hs-win[data-hs-win="talents"] .hs-win-body { padding: 4px 6px 6px; }
   .rw { gap: 6px; }
   .rw-main { height: auto; }

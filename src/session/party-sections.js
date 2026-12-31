@@ -34,7 +34,7 @@
 
 import { roleForWeapon, WEAPON_ROLES } from '../data/hunt-roles.js';
 import { HUNT_INDEX } from '../data/hunts.js';
-import { huntOf, staminaOf, cappedAt, serverNowOf } from './hunt-sections.js';
+import { huntOf, staminaOf, cappedAt, serverNowOf, MOST_SEATS } from './hunt-sections.js';
 import { trainingPhrase } from './training-sections.js';
 import { openJobOf } from './trade-sections.js';
 import { STANCE_IDS } from './danger-sections.js';
@@ -48,7 +48,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HUNT = /^[a-z0-9_]{1,64}$/;
 const OUTFIT = /^[a-z0-9_]{1,32}$/;
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-const seatNo = (v) => (Number.isInteger(v) && v >= 0 && v <= 7 ? v : null);
+const seatNo = (v) => (Number.isInteger(v) && v >= 0 && v < MOST_SEATS ? v : null);
 const name = (v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 40) : t('link.adventurer'));
 const weapon = (v) => (typeof v === 'string' && Object.prototype.hasOwnProperty.call(WEAPON_ROLES, v) ? v : null);
 /* A seat's own end as the server says it (1093-party-rule.sql): an end reason's word and its instant, else null. */
@@ -102,7 +102,7 @@ export function partyMembershipOf(cs) {
   if (!isObj(p) || typeof p.id !== 'string' || !UUID.test(p.id) || !Array.isArray(p.members)) return null;
   const hunt = typeof p.hunt === 'string' && HUNT.test(p.hunt) ? p.hunt : null;
   const at = Date.parse(String(read(cs, 'now'))), now = serverNowOf(cs);
-  const seats = p.members.slice(0, 8).map((m) => seatOf(m, hunt, at, now)).filter(Boolean).sort((a, b) => a.seat - b.seat);
+  const seats = p.members.slice(0, MOST_SEATS).map((m) => seatOf(m, hunt, at, now)).filter(Boolean).sort((a, b) => a.seat - b.seat);
   const me = seatNo(p.self_seat);
   if (me === null || !seats.some((s) => s.seat === me)) return null;
   ownHere(cs, seats, me);
@@ -156,7 +156,7 @@ export function partyPeopleOf(cs) {
   const v = read(cs, 'party_people');
   const out = new Map();
   if (!Array.isArray(v)) return out;
-  for (const p of v.slice(0, 8)) {
+  for (const p of v.slice(0, MOST_SEATS)) {
     if (!isObj(p) || seatNo(p.seat) === null || typeof p.user !== 'string' || !UUID.test(p.user)) continue;
     /* dye: the hero's four colors as the look's key (2027-03-05-hero-colors.sql), or null: drawn as the art is */
     out.set(p.seat, { id: p.user, slot: Number.isInteger(p.slot) ? p.slot : null, name: name(p.name), dye: dyeKeyOf(p.colors) });
@@ -297,10 +297,22 @@ export function bringOrder(cs, others) {
     .map((o) => ({ o, k: rank(o) })).sort((a, b) => a.k - b.k || a.o.slot - b.o.slot).map((x) => x.o);
 }
 
+/** True once an invitation that stood at the last look (`sc.wasInvited`) is answered or taken back. `p` the party, or null. */
+export function inviteOver(sc, p) {
+  const was = sc.wasInvited, asked = (p && p.invited) || [];
+  if (!sc.pending) sc.wasInvited = asked;
+  return !!was && !sc.pending && was.some((n) => !asked.includes(n));
+}
+
+/* the jobs a party keeps when a friend joins, the most needed last */
+const KEPT_JOBS = Object.freeze(['healer', 'tank']);
+
 /**
  * WHO MAKES ROOM FOR A FRIEND (1232 hr_party_room_seats, read off this account's own records): when `cs`'s party is full and a friend
- * joins with their share (the four split by account), this account's newest seats step out, never the leader's, never `cs`'s. Returns
- * { full, hunting, names }: names the heroes, newest first, that would step out (empty: the party has room, or none of its own can go).
+ * joins with their share (the four split by account), this account's newest seats step out, never the leader's, never `cs`'s; the party's only
+ * tank goes last and its only healer next to last (3263-friend-joins.sql). Returns
+ * { full, hunting, names, sure }: names the heroes, in order, that would step out for a full share (empty: the party has room, or none of its own can
+ * go), the first `sure` of them for a friend with one hero too: how many a friend has is not told here.
  * Display only: the server decides at the Join. Pure.
  */
 export function friendRoomOf(account, cs) {
@@ -309,10 +321,15 @@ export function friendRoomOf(account, cs) {
   const people = partyPeopleOf(cs);
   const own = [];
   for (const s of p.seats) { const who = people.get(s.seat); if (who && who.id === (account && account.userId) && s.seat !== p.me && s.seat !== p.leader) own.push(s); }
-  own.sort((a, b) => b.seat - a.seat);
+  /* the seat no other of its job stays for: another tank that can't step out, or one seated before it */
+  const alone = (s) => !p.seats.some((o) => o.seat !== s.seat && o.role === s.role && (!own.includes(o) || o.seat < s.seat));
+  const last = (s) => (KEPT_JOBS.includes(s.role) && alone(s) ? KEPT_JOBS.indexOf(s.role) + 1 : 0);
+  const rank = new Map(own.map((s) => [s, last(s)]));
+  own.sort((a, b) => rank.get(a) - rank.get(b) || b.seat - a.seat);
   const users = new Set(Array.from(people.values()).map((x) => x.id));
   const max = p.max || p.seats.length;
   const share = Math.max(1, Math.floor(max / (users.size + 1)));
   const need = Math.max(0, p.seats.length + share - max);
-  return { full: p.full, hunting: p.anyHunting, names: own.slice(0, need).map((s) => s.name), steppable: own.length };
+  const sure = Math.max(0, p.seats.length + 1 - max);   // a friend with one hero takes one seat: the rest of `names` may stay
+  return { full: p.full, hunting: p.anyHunting, names: own.slice(0, need).map((s) => s.name), sure, steppable: own.length };
 }

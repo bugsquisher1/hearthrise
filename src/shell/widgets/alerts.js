@@ -29,6 +29,7 @@
 //                                it opens Hunt prep on that hero instead
 //   Select Ammo                  a hero that cannot shoot (?ui=iron): Configure
 //                                Action on that hero's ammunition
+//   Configure Action             a back-row hero is cut off (../back-row-watch.js): that window on the slot of the hero that could help
 //   Accept / Decline             a clan's invite (1127-clan-nudge.sql): the account's ordinary join
 //                                verb, or its no (hr_clan_invite_decline, 1129-clan-review-d.sql),
 //                                the same way; the server decides it afresh
@@ -50,7 +51,7 @@ import { asksFirst, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { boldJoin, friendRisk, goAskOf } from '../go-ask.js';
 import { wayBackOf, rejoinAsk, rejoinAndSay } from '../fallen.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
-import { readyAmmo } from './action-bar.js';
+import { readyAmmo, readyHelp } from './action-bar.js';
 import { homeThenJoin } from '../../session/party-home.js';
 import { splitOf, inviteAll, groupedLine, closeSplit, inviting } from '../own-party.js';
 import { joinedWords } from '../../data/party-words.js';
@@ -59,11 +60,13 @@ import { tallyAskText } from '../tally-asks.js';
 import { lateImport } from '../../utils/late-import.js';
 import { itemIconHtml } from './bits.js';
 import { standingOf } from '../item-standing.js';
-import { isBigFind, reportWord } from '../piece-words.js';
+import { isBigFind, reportWord, standingWord } from '../piece-words.js';
 import { rowNeed } from '../gear-gate.js';
 import { rareSquareWish } from '../rare-square.js';
+import { stillOff } from '../town-news.js';
 import { t } from '../../render/player-text.js';
 import { uiIron } from '../../render/ui-skin.js';
+import { findGroup } from '../alert-prefs.js';
 import { gold } from '../../render/format.js';
 
 /* THE CLAN'S INTENTS load with the Clan window (on need: the town's boot path, SITE-10). An invite's Accept asks for them by URL when it is
@@ -92,15 +95,39 @@ const askOf = (ctx, a) => {
   return ask && { key: ask.key + a.key, words: ask.words };
 };
 
+/* A FIND JUST MADE stamps itself onto its plate (iron.css `is-new`); one drawn again (another hero on screen) only stands there. */
+const STAMP_MS = 1500;
+const justFound = (a) => Number.isFinite(a.born) && performance.now() - a.born < STAMP_MS;
+/* SEALS OF ONE RARITY, ONE PLATE (2026-12-26): each find is a large plate now, so a long hunt's Rare seals stand as one, "Rare Seal ×3", with the heroes
+   who found them; a new one is the plate's newest, so it stamps in again. A Signature always stands alone. */
+function addSeal(row, a) {
+  row.parts.push(a);
+  row.keys.push(a.key);
+  if (!row.slots.includes(a.slot)) row.slots.push(a.slot);
+  const names = [...new Set(row.parts.map((p) => p.hero))], n = row.parts.length;
+  row.find = { ...row.find, traits: '', name: t(a.piece.unopened ? 'summary.rp_seal' : 'summary.rp_drops', { count: n, n: String(n), rarity: standingWord(a.piece) }), lead: names.join(', ') };
+  row.share = null;   // a card is one find's
+  row.text = row.find.name + ' · ' + row.find.lead;
+}
+
 /* MANY HEROES, ONE LINE (QA pass 16: four heroes earning the Warden at once stood four lines over the fight): the lines of a kind that merges
    (data/alerts.js `merge`) stand as ONE where the first of them stood, saying how many heroes; its press opens the hero on screen's when it is
    one of them, else the first's, and its close closes them all. Each line is still the alert centre's, told once. */
+/* "Returning to town to join…" is over once that hero sits in another party than the one it left (`leaves`, null for none; review 2026-12-28) */
+function arrived(ctx, a) {
+  if (a.leaves === undefined && a.kind !== 'notworn') return false;
+  const cs = ctx.peers().find((p) => p.slot === a.slot);
+  if (a.kind === 'notworn') return !!cs && !stillOff(cs, a.left || []).length;   // put on since
+  const p = cs ? partyMembershipOf(cs) : null;
+  return !!p && p.id !== a.leaves;
+}
+
 export function shownAlerts(ctx) {
   /* "While you were away" is its own card (windows/away.js, UI audit 2026-11-18 #2), never a line here; nor is an end the Hunt summary says (`log`).
      WHILE THE CARD STANDS NO LINE STANDS BESIDE IT (Tyler 2026-12-07: three "has ended · Out of stamina" toasts beside the card): the card is the
      moment's one read, and closing it reads the lines it told (away.js dismissAll); the rest wait in the centre and show after it */
   if (ctx.wm && typeof ctx.wm.isOpen === 'function' && (ctx.wm.isOpen('away') || (ctx.wm.isOpen('hunt-summary') && returnOf(ctx)))) return [];
-  const all = ctx.alerts ? ctx.alerts.list().filter((a) => a.kind !== 'away').filter((a) => !a.log) : [];
+  const all = ctx.alerts ? ctx.alerts.list().filter((a) => a.kind !== 'away').filter((a) => !a.log).filter((a) => !arrived(ctx, a)) : [];
   const out = [], one = new Map();
   const parties = new Map();
   for (const a of all) {
@@ -115,6 +142,8 @@ export function shownAlerts(ctx) {
       row.pending = row.pending || a.pending;
       continue;
     }
+    const seal = findGroup(a);
+    if (seal) { if (one.has(seal)) addSeal(one.get(seal), a); else { const r = { ...a, keys: [a.key], slots: [a.slot], parts: [a] }; one.set(seal, r); out.push(r); } continue; }
     const kind = /** @type {{ merge?: string } | undefined} */ (ALERT_INDEX[a.kind]);
     /* a party tally card merges with the cards of the SAME take only (its task and taker, tally-asks.js `take`): two takes are two asks */
     const at = a.kind + (a.take ? '|' + a.take : '') + (a.page ? '|page' : '');
@@ -193,19 +222,21 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
     build: (a) => {
       const li = alertRow(ctx);
       /* a Trait piece's line wears its standing's color, and a big find (piece-words.js isBigFind) the piece itself in its frame, or its Seal */
-      const std = a.piece ? standingOf(a.piece) : null, big = !!a.find && isBigFind(a.piece);
-      li.querySelector('.hw-alert-glyph').innerHTML = !big && std && a.piece.unopened && ctx.iron() ? '<i class="hw-find-wax"></i>' : !big ? glyphSvg(ctx.glyphs, a.glyph) : a.piece.unopened ? '<i class="hw-find-seal"></i>' : itemIconHtml(ctx.glyphs, a.piece);
+      const std = a.piece ? standingOf(a.piece) : null, big = !!a.find && isBigFind(a.piece), plate = big || (!!a.find && uiIron(ctx.doc));   // the new interface draws every find as a plate, a big one larger
+      li.querySelector('.hw-alert-glyph').innerHTML = !plate ? glyphSvg(ctx.glyphs, a.glyph) : a.piece.unopened ? '<i class="hw-find-seal"></i>' : itemIconHtml(ctx.glyphs, a.piece);
       li.setAttribute('data-kind', a.kind);
       if (std) li.setAttribute('data-std', std);
       cls(li, 'is-big', big);
-      if (a.find) li.querySelector('.hw-alert-text').innerHTML = '<small class="hw-find-lead"></small> <b class="hw-find-name"></b> <span class="hw-find-traits"></span> <span class="hw-find-note"></span>';
+      cls(li, 'is-find', plate);
+      cls(li, 'is-new', plate && justFound(a));
+      if (plate) li.querySelector('.hw-alert-text').innerHTML = '<small class="hw-find-lead"></small> <b class="hw-find-name"></b> <span class="hw-find-traits"></span> <span class="hw-find-note"></span>';
       for (const b of li.querySelectorAll('button, input')) b.setAttribute('data-alert', a.key);
       return li;
     },
     patch: (li, a) => {
       const armed = asks.msgAt === a.key && askUp(asks), msg = armed ? asks.msg : a.msg;
       const line = li.querySelector('.hw-alert-text');
-      if (a.find) { for (const k of ['lead', 'name', 'traits']) text(line.querySelector('.hw-find-' + k), a.find[k]); text(line.querySelector('.hw-find-note'), msg || rowNeed(ctx.peers().find((p) => p.slot === a.slot), a.piece.base)); }
+      if (li.classList.contains('is-find')) { for (const k of ['lead', 'name', 'traits']) text(line.querySelector('.hw-find-' + k), a.find[k]); text(line.querySelector('.hw-find-note'), msg || rowNeed(ctx.peers().find((p) => p.slot === a.slot), a.piece.base)); }
       else text(line, uiIron(ctx.doc) ? rankKept(withNote(a.text, msg)) : withNote(a.text, msg));
       const go = li.querySelector('.hw-alert-do'), { words, off, hidden } = alertDoor(ctx, a, armed);
       text(go, words);
@@ -238,6 +269,7 @@ async function settle(ctx, el, a, send) {
   if (!cs) return;
   ctx.alerts.mark(a.key, true, '');
   renderAlerts.patch(el, ctx);
+  const from = partyMembershipOf(cs), leaves = from ? from.id : null;
   let r;
   try { r = await send(cs); } catch (e) { r = { ok: false, error: 'network' }; }
   if (r.ok) ctx.alerts.dismiss(a.key);
@@ -247,7 +279,7 @@ async function settle(ctx, el, a, send) {
      refusal's own re-read took the line down before its reason was on it: the reason stands on a line of its own. A Join that worked says who
      joined, as the Party window does, or that the hero is still walking home for it. */
   const said = a.action !== 'join' ? '' : up === false ? why && withNote(a.text, why) : !r.ok ? '' : r.pending ? t('party.join_coming_home') : Array.isArray(r.joined) ? joinedWords(r) : '';
-  if (said) ctx.alerts.say(cs, { id: 'joinsaid:' + a.invite + ':' + Date.now(), kind: 'party', session: null, transient: true, text: said });
+  if (said) ctx.alerts.say(cs, { id: 'joinsaid:' + a.invite + ':' + Date.now(), kind: 'party', session: null, transient: true, text: said, ...(r.ok && r.pending ? { leaves } : {}) });
   renderAlerts.patch(el, ctx);
 }
 
@@ -339,7 +371,7 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
     /* a private message opens on its own conversation */
     if (a.tab && ctx.account && ctx.account.social) ctx.account.social.want(a.tab);
     /* a sealed Rare: the Hunt Report opens on a Seal of its rarity */
-    if (a.action === 'seal') rareSquareWish(ctx.account, a.piece.rarity);
+    if (a.action === 'seal' && a.piece.unopened) rareSquareWish(ctx.account, a.piece.rarity);
     /* a title earned: the Character window on its Titles tab for the hero on screen, else that hero and its Character window */
     if (a.action === 'titles' && ctx.wm && ctx.character && (a.slots || [a.slot]).includes(ctx.character.slot)) { ctx.wm.openTab('character', 'titles'); return; }
     /* a Slayer title to claim (./iron-slayer.js): its creature's page, for the hero on screen; another hero's Book opens on it by itself */
@@ -353,6 +385,7 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
     if (a.action === 'bless' && ctx.wm && ctx.character && (a.slots || [a.slot]).includes(ctx.character.slot)) { ctx.wm.openTab('shop', 'services'); return; }
     /* a hero with nothing to shoot: Configure Action on that hero's ammunition; with no slot free for it, Preparation */
     if (a.action === 'ammo') { const cs = ctx.peers().find((p) => p.slot === a.slot); if (cs && ctx.goTo) ctx.goTo(a.slot, readyAmmo(cs) ? 'configure-action' : 'hunt-prep'); return; }
+    if (a.action === 'helpbar') { const cs = ctx.peers().find((p) => p.slot === a.slot); if (cs && ctx.goTo) ctx.goTo(a.slot, readyHelp(cs) ? 'configure-action' : 'hunt-prep'); return; }
     /* the party's line is said once, by whichever own hero heard it: it never takes a party mate off the screen (QA pass 10), nor does a mate's Seal */
     const here = !!ctx.character && !!ctx.account && opensHere(a, ctx.character, ctx.account.character(a.slot));
     /* a pair that stepped out for a friend: its leader's Hunts (`go`, party-end-lines.js steppedOutOf) */

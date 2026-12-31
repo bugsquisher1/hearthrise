@@ -2,6 +2,7 @@
   "projection": {
     "top": [
       "account",
+      "arena",
       "bag_expand",
       "bag_rules",
       "bank",
@@ -17,6 +18,7 @@
       "companions",
       "company",
       "crowns",
+      "daily",
       "danger",
       "death_log",
       "depot",
@@ -47,6 +49,7 @@
       "imbues",
       "inventory",
       "inventory_complete",
+      "job_queue",
       "job_then",
       "key_ring",
       "leave_then",
@@ -70,6 +73,8 @@
       "presence",
       "progress",
       "progress_truncated",
+      "pup",
+      "quests",
       "recruits",
       "rename",
       "renown_high",
@@ -127,5 +132,5 @@
       "tool_carry"
     ]
   },
-  "generatedAt": "2026-12-25"
+  "generatedAt": "2026-12-29"
 }

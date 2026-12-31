@@ -176,12 +176,12 @@ async function door(db, which, o = {}) {
   await db.exec('begin');
   try {
     const read = new Map();
-    for (const at of [top - 1, top, top + 1, bold, bold + 1, DANGER.stepMax]) {
+    for (const at of [top - 1, top, top + 1, bold, bold + 1, DANGER.deepMax]) {
       await db.query('update public.hunt_instances set world = null, danger = $2, danger_top = $2 where id = $1', [inst, at]);
       read.set(at, Number(await one(db, 'select public.hr_store_step($1::uuid, $2::uuid, 0)', [inst, uids[0]])));
     }
     for (const [at, got] of read) if (got !== depthStep(MUSTER, at)) problems.push(tag('SS-CEIL') + ' at step ' + at + ' the server prices at wage step ' + got + ', want ' + depthStep(MUSTER, at));
-    if (!(depthStep(MUSTER, bold) > depthStep(MUSTER, top)) || depthStep(MUSTER, DANGER.stepMax) !== depthStep(MUSTER, bold)) problems.push(tag('SS-CEIL') + ' CONTROL: the client\'s price has no ceiling past step ' + bold);
+    if (!(depthStep(MUSTER, bold) > depthStep(MUSTER, top)) || depthStep(MUSTER, DANGER.deepMax) !== depthStep(MUSTER, bold)) problems.push(tag('SS-CEIL') + ' CONTROL: the client\'s price has no ceiling past step ' + bold);
   } finally { await db.exec('rollback'); }
   return { problems, opened, units };
 }
@@ -210,7 +210,7 @@ const MUTANTS = [
   { name: 'the step is the frozen start, not the window\'s depth', fn: 'public.hr_store_step(uuid,uuid,integer)',
     find: "then floor((v_w->>'step')::numeric) else v_i.danger end", repl: 'then v_i.danger else v_i.danger end', want: /^SS-(BILL|READ) / },
   { name: 'the step has no pay ceiling (gap_max)', fn: 'public.hr_store_step(uuid,uuid,integer)',
-    find: 'least(v_step - v_g.ref_step, v_g.gap_max::numeric)', repl: '(v_step - v_g.ref_step)', want: /^SS-CEIL .*at step 4000 the server/ },
+    find: 'least(v_step - v_g.ref_step, v_g.gap_max::numeric)', repl: '(v_step - v_g.ref_step)', want: /^SS-CEIL .*at step \d+ the server/ },
   { name: 'the scale prices by the hero\'s Level', fn: 'public.hr_store_step(uuid,uuid,integer)',
     find: "if v_w is null or coalesce(v_w->>'risk', '') <> '' then", repl: 'if false then', want: /^SS-(BILL|READ) / },
   { name: 'the scale prices at the raw Danger step', fn: 'public.hr_store_step(uuid,uuid,integer)',
@@ -250,8 +250,10 @@ async function main() {
   if (process.argv.includes('--mutate')) {
     let escaped = 0;
     for (const m of MUTANTS) {
+      const open = [];   // closed after each: two whole databases a mutant, all kept, ran a runner out of memory (run 52382271126)
       const boot = async () => {
         const b = await bootReplay();
+        open.push(b.db);
         const def = await one(b.db, 'select pg_get_functiondef($1::regprocedure)', [m.fn]);
         if (!def || !def.replace(/\r/g, '').includes(m.find)) throw new Error('HARNESS: ' + m.fn + ' has no ' + JSON.stringify(m.find.slice(0, 70)));
         await b.db.exec(def.replace(/\r/g, '').replace(m.find, () => m.repl));
@@ -259,6 +261,7 @@ async function main() {
       };
       let got = [];
       try { got = await plain(boot, needsDoor(m) ? ['fire'] : []); } catch (e) { got = ['THREW ' + String(e && e.message).slice(0, 200)]; }
+      for (const db of open) await db.close();
       if (got.some((p) => /HARNESS/.test(p))) { console.log('  HARNESS ' + m.name + ': ' + got.find((p) => /HARNESS/.test(p))); process.exitCode = 2; return; }
       const hit = got.some((p) => m.want.test(p));
       if (!hit) escaped++;

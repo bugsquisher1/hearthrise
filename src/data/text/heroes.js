@@ -11,7 +11,7 @@
 export const HEROES_TEXT = Object.freeze({
   /* A TITLE EARNED (src/shell/town-news.js; QA audit 2026-11-18 A24: titles unlocked with nobody told). {title} its name, {price} the
      server's, {count} how many more are waiting. */
-  title_ready: '{name} earned the title {title}. Claim it for {price}.',
+  title_ready: '{name} earned the title {title}. Cost to claim: {price}.',
   title_ready_free: '{name} earned the title {title}. It\'s free to claim.',
   title_ready_more: { one: '{name} earned {title} and 1 more title.', other: '{name} earned {title} and {count} more titles.' },
   /* the lines of several heroes at once, one line (widgets/alerts.js shownAlerts; QA pass 16: four over the fight) */
@@ -171,12 +171,12 @@ export const HEROES_TEXT = Object.freeze({
   recruits_head: 'Recruits',
   /* WHAT THE RECRUITS ARE FOR (Tyler 2026-12-18, a fresh account on live: "the creation of your next 3 characters need to be HEAVILY
      explained"): under the press, the same whether they are ready or still to come (recruits-pane.js) */
-  recruits_why: 'A party of four hunts together and takes on grounds one hero can\'t. The next ground, the Sewer, is built for a party.',
+  recruits_why: 'Up to four heroes hunt together. Every hunting ground is built for a party.',
   recruits_roles: 'Recommended party: 1 Tank (Sword and Shield), 1 Healer (Staff), 2 DPS.',
   /* any hero equips any weapon in town (how-to-play.js HOW_YOU_FIGHT_LEAD) */
   recruits_change: 'The weapon sets how a hero fights. You can change it later by equipping another weapon in town.',
   recruits_work: 'Between hunts, every hero can also work a trade in town, like mining, fishing, farming or cooking. Open Work to start one. Trade Levels are shared by all your heroes.',
-  recruits_next: 'Then open Hunts and take your party to the Sewer.',
+  recruits_next: 'Open Hunts to pick a hunting ground for the party.',
   recruits_wait: { one: '{count} recruit joins when {name} reaches Level {at}', other: '{count} recruits join when {name} reaches Level {at}' },
   /* two rows, never a dot chain (iron play-test P1-4) */
   recruits_count: 'Recruits Available',
@@ -194,5 +194,5 @@ export const HEROES_TEXT = Object.freeze({
      ask that never settles says so with Retry (QA pass 8). */
   sheet_loading: 'Loading combat stats…',
   sheet_failed: 'Combat stats unavailable. Try again.',
-  ready_short: 'Missing: {what}',
+  ready_short: 'Not Ready: {what}',
 });

@@ -13,7 +13,7 @@ import { pointerCardOf, goalHideOf } from '../session/tutorial-sections.js';
 import { HUNT_TUTORIAL, coachIcon, coachWindow, nextActionOf } from '../data/hunt-tutorial.js';
 import { tallyOf } from '../session/tally-sections.js';
 import { bagOf, rulesOf, shopOf, equipmentOf, nameOf } from '../session/item-sections.js';
-import { levelOf } from '../session/character-sections.js';
+import { gmOf, levelOf } from '../session/character-sections.js';
 import { huntOf, serverNowOf } from '../session/hunt-sections.js';
 import { COACH_HID_MAX } from '../session/residue.js';
 import { coachOf, taughtElsewhere } from '../session/account-coach.js';
@@ -25,7 +25,7 @@ import { keepLastWords } from '../render/format.js';
 import { lootSale, upgradeNeeds } from './bag-model.js';
 import { homeOf, chestsOf } from '../session/home-sections.js';
 import { upgradeOf } from './widgets/upgrade-line.js';
-import { revealInWindow } from './widgets/bits.js';
+import { revealInWindow, underFloor } from './widgets/bits.js';
 import { draftOf, serverBar } from './bar-draft.js';
 import { trackOnce } from '../net/observability.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
@@ -38,11 +38,13 @@ import { keylessOn, coachWords } from './key-words.js';
 import { pathShows } from '../session/path-sections.js';
 import { outfitFact } from './coach-outfit.js';
 import { cardNow } from './coach-card.js';
-import { backToFight, inMiddle, pagedCard, stepFoot, turnPage } from './coach-pages.js';
+import { inMiddle, offBtn, pagedCard, stepFoot, turnPage } from './coach-pages.js';
 import { phoneCard } from './phone-steps.js';
 import { startTutorial } from './coach-start.js';
+import { actQuest, lessonsPut, questCoach, questFootHtml } from './quest-door.js';
+import { marked, plain } from '../render/coach-marks.js';
 import { replayCard, replayPress } from './coach-replay.js';
-import { roomWaiting } from './last-room.js';
+import { noteLesson, tripLesson } from './coach-trips.js';
 import { restsNow, readMs, firstHourOf, firstTownOf, pastRested, visitOf, quietKey, quietOn, pacedBehind } from './coach-rest.js';
 
 /**
@@ -142,7 +144,7 @@ export function coachFactsOf(cs, account) {
     upgrades: bag && eq ? upgradeOf(cs).picks.map((p) => p.id) : null,
     outfit: outfitFact(cs, open, () => FACTS.delete(cs)),
     back: (cs.record && cs.record.residue && cs.record.residue.coach && cs.record.residue.coach.back) || null,
-    roomWaits: !!roomWaiting({ account }, cs),   // the Gnawler, for a party that has not fought him (last-room.js)
+    lesson: tripLesson(cs, open),   // one lesson a trip to town (coach-trips.js)
     advised: advisedHunt(cs),   // the ground the Hunts window recommends this hero or its party, or null
     grouped: drawnHud()?.barSays,   // ?ui=iron: how a tip names that bar
     /* the windows the Path shows the account (lane/ux-reveal): no card points at a window the top bar does not show yet */
@@ -168,8 +170,8 @@ const heroesOf = (ctx) => {
   const all = ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : [];
   return !ctx.character || all.includes(ctx.character) ? all : all.concat(ctx.character);
 };
-/** Are the tips on for this player (the coach's cards here, the town criers in chat)? */
-export function tipsOn(ctx) { return switchOn(heroesOf(ctx), TIPS); }
+/** Are the tips on for this player (the coach's cards here, the town criers in chat)? Never for the Game Master. */
+export function tipsOn(ctx) { return !gmOf(ctx.character) && switchOn(heroesOf(ctx), TIPS); }
 /** The cards this character hid with Got it on this visit (ids), or null when this client cannot record one. */
 export function coachHidOf(cs) {
   if (!cs || !cs.record || typeof cs.setResidue !== 'function') return null;
@@ -234,9 +236,7 @@ function noteCard(cs, from, to) {
   if (ORDER.has(to.id)) trackOnce('tutorial_card', { slot, card: to.id, state: 'shown' }, slot + ':' + to.id + ':shown');
 }
 
-/** The card the coach shows now: the server's (pointerCardOf, with the shell's facts), or one still being read (above). */
-/** The summary's Next press for a held step (heldStep): its ACTION ("Next: Equip upgrades"), never what happened ("Next: Better gear
-    found", QA pass 9): src/data/hunt-tutorial.js nextActionOf. '' with no step. */
+/** The summary's Next press for a held step (heldStep): its ACTION ("Next: Equip upgrades"), never what happened (src/data/hunt-tutorial.js nextActionOf). '' with none. */
 export const nextPressWords = (card) => (card ? t('summary.coach_next', { action: nextActionOf(card) }) : '');
 
 /** The held card when it is a STEP to take (the summary's Next press), null for a tip: a knowledge card only teaches, and
@@ -246,23 +246,23 @@ export function heldStep(ctx) {
   return c && c.done && !c.knowledge ? c : null;
 }
 
-export const heldCard = (ctx) => { const again = replayCard(ctx); if (again) return again; const c = serverCard(ctx), hud = c && ironHud(ctx.doc); return pagedCard(ctx, backToFight(ctx, hud ? hud.stepCard(ctx, c) : phoneCard(ctx, c))); };   // ?ui=iron: as it stands over the windows open (./iron-steps.js)
+/* The card the coach shows now, where it stands over the windows open: ?ui=iron ./iron-steps.js, else ./phone-steps.js, after its pages */
+const standNow = (ctx, c) => { const hud = c && ironHud(ctx.doc); return pagedCard(ctx, hud ? hud.stepCard(ctx, c) : phoneCard(ctx, c)); };
+export const heldCard = (ctx) => replayCard(ctx) || questCoach(ctx, { tips: tipsOn(ctx), stand: standNow, usual: serverCard });   // a new account's quest first (./quest-door.js)
 /** Does the phone's report leave the next step to that tip? */
-export const homeFirst = (ctx) => { const c = ironHud(ctx.doc) ? null : heldCard(ctx); return !!c && c.win === 'hunt-summary' && c.id !== 'last_room' && c.id !== 'go_below'; };
+export const homeFirst = (ctx) => { const c = ironHud(ctx.doc) ? null : heldCard(ctx); return !!c && c.win === 'hunt-summary' && c.id !== 'go_below'; };
 function serverCard(ctx) {
   const cs = ctx.character;
   /* tips off: nothing shown and nothing rung (the server's chain still moves on its own facts) */
-  if (cs && !tipsOn(ctx)) { HELD.delete(cs); const must = cardNow(ctx, cs, coachFactsOf(cs, ctx.account || null)); return must && (must.door || must.start) ? must : null; }   // but a lesson the hunt waits for, and the tutorial's own button
+  if (cs && !tipsOn(ctx)) { HELD.delete(cs); const must = cardNow(ctx, cs, coachFactsOf(cs, ctx.account || null)); return must && must.start ? { ...must, aside: true } : null; }   // but the tutorial's own button, at the side with its dash
   /* a card hidden with Got it is never the pointer's, nor HELD for its reading time: a press always acts ("Fights on its own" ignored Got it, 2026-11-20) */
-  let sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined;
-  /* a meal that finishes while the player is choosing the hunt waits: the tip for Hunts gave way to the food's, which no sheet over the World shows (played on a phone, 2026-12-26) */
-  if (sh && ctx.wm && ctx.wm.isOpen('hunts')) sh = { ...sh, hid: new Set([...(sh.hid || []), 'roast_wait', 'first_roast']) };
+  let sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined; const put = cs && lessonsPut(cs); if (put) sh = { ...sh, hid: new Set([...(sh.hid || []), ...put]) };
   const without = (past) => pointerCardOf(cs, { ...sh, hid: new Set([...((sh && sh.hid) || []), ...past]) }), card = pastRested(ctx, cardNow(ctx, cs, sh), without);
   if (card && quietOn(cs, card)) { HELD.delete(cs); return pacedBehind(cs, card, without); }
   const now = typeof ctx.now === 'function' ? ctx.now() : null;
   if (!cs || now === null) return card;
   const had = HELD.get(cs);
-  const show = (c, since) => { if (!had || had.card.id !== c.id) noteCard(cs, had ? had.card : null, c); HELD.set(cs, { card: c, since }); return c; };
+  const show = (c, since) => { if (!had || had.card.id !== c.id) noteCard(cs, had ? had.card : null, c); HELD.set(cs, { card: c, since }); if (!had || had.card.id !== c.id) noteLesson(cs, c, ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : []); return c; };
   if (!card) { HELD.delete(cs); return null; }
   if (!had || had.card.id === card.id) return show(card, had ? had.since : now);
   return show(card, now);
@@ -298,16 +298,16 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
      teaches (residue `coach.read`, markCoachRead) and hides one a server fact finishes (residue `coach.hid`, markCoachHid:
      the chain's progress stays the server's). Don't show tips turns the player's switch off (src/data/tips.js). Both are
      offered only where this client can record the press, so neither is ever a button that does nothing. */
-  /* a door's card (hunt-tutorial.js `door`) has no foot: it goes when its press is made or the room begins */
-  const foot = card.page || (card.start && (!inWin || card.startIn)) ? stepFoot(card) : card.door ? ''
-    : coachReadOf(cs) ? '<span class="hs-coach-foot"><button type="button" class="hs-coach-off" data-hs-act="coach-off">' + esc(t('coach.no_tips'))
-    + '</button><button type="button" class="hs-coach-got" ' + (card.shuts ? 'data-hs-close="' + card.shuts + '">' + esc(t('coach.close')) : 'data-hs-act="coach-got">' + esc(card.got || t('coach.got_it'))) + '</button></span>' : '';
+  /* (a `door` card, one beside the press it asks for, has no foot) */
+  const foot = card.quest && !card.page && !card.shuts ? questFootHtml(card) : card.page || (card.start && (!inWin || card.startIn)) ? stepFoot(card) : card.door || (card.stays && !card.shuts) ? ''
+    : coachReadOf(cs) ? '<span class="hs-coach-foot">' + offBtn(card)
+    + '<button type="button" class="hs-coach-got" ' + (card.shuts ? 'data-hs-close="' + card.shuts + '">' + esc(t('coach.close')) : 'data-hs-act="coach-got">' + esc(card.got || t('coach.got_it'))) + '</button></span>' : '';
   /* WHAT NEXT IS ONE GOAL: the others stay one press away, under More, and shut again with each new goal. */
   const also = Array.isArray(card.also) && card.also.length ? card.also : null;
   const open = !!also && ALSO_OPEN.get(cs) === card.id;
   return head + '<button type="button" class="hs-coach-min" data-hs-act="coach-min" aria-expanded="true" aria-label="'
     /* the switch off keeps the open card's cross (play-through 2026-12-22); ?ui=iron hides it (iron play-test P2-7: Got It and the dash, iron.css) */
-    + esc(t('coach.minimize_card', { title: card.title })) + '" title="' + esc(t('coach.minimize')) + '"></button>' + close + '<b class="hs-coach-title">' + esc(keepLastWords(card.title)) + '</b> <span class="hs-coach-text"' + (line ? ' title="' + esc(card.text) + '"' : '') + '>' + esc(card.text) + '</span>'
+    + esc(t('coach.minimize_card', { title: card.title })) + '" title="' + esc(t('coach.minimize')) + '"></button>' + close + '<b class="hs-coach-title">' + esc(keepLastWords(card.title)) + '</b> <span class="hs-coach-text"' + (line ? ' title="' + esc(plain(card.text)) + '"' : '') + '>' + marked(card.text) + '</span>'
     + (line ? ' <button type="button" class="hs-coach-more" data-hs-act="coach-more" aria-expanded="false" hidden>' + esc(t('coach.more')) + '</button>' : '')
     + (also ? ' <button type="button" class="hs-coach-more" data-hs-act="coach-more" aria-expanded="' + open + '">' + esc(t(open ? 'coach.less' : 'coach.more')) + '</button><span class="hs-coach-also"' + (open ? '' : ' hidden') + '>'
       + also.map((g) => '<span class="hs-coach-goal">' + esc(g) + '</span>').join('') + '</span>' : '')
@@ -383,10 +383,9 @@ function sameCardWords(have, html) {
   if (tab && tabNow && tab.data !== tabNow.data) tab.data = tabNow.data;
   const named = have.querySelectorAll('[aria-label]'), namedNow = p.querySelectorAll('[aria-label]');
   if (named.length === namedNow.length) namedNow.forEach((n, i) => { const v = n.getAttribute('aria-label'); if (named[i].getAttribute('aria-label') !== v) named[i].setAttribute('aria-label', v); });
-  const was = have.querySelector(':scope > .hs-coach-text');
-  if (!was) return;   // folded to its title: no words to follow
+  const was = have.querySelector(':scope > .hs-coach-text'); if (!was) return;   // folded to its title: no words to follow
   const now = p.querySelector(':scope > .hs-coach-text');
-  if (now && was.textContent !== now.textContent) was.textContent = now.textContent;
+  if (now && was.textContent !== now.textContent) was.innerHTML = now.innerHTML;
   /* the goals behind More follow the same numbers, open or shut */
   const said = have.querySelectorAll(':scope > .hs-coach-also > .hs-coach-goal'), goals = tpl.content.querySelectorAll('.hs-pointer > .hs-coach-also > .hs-coach-goal');
   if (said.length === goals.length) goals.forEach((g, i) => { if (said[i].textContent !== g.textContent) said[i].textContent = g.textContent; });
@@ -395,7 +394,8 @@ function sameCardWords(have, html) {
 /** The coach's fold, open, Got it and close presses, from wherever it is drawn (this row, the hunt top bar, a window).
  *  Close records the read of a card a read finishes; any other card it only folds. True when handled. */
 export function actCoach(ctx, el, action, ev) {
-  if (actTimeOffer(ctx, el, action, ev)) return true;
+  if (actTimeOffer(ctx, el, action, ev, (id) => markCoachRead(ctx.character, { id }))) return true;
+  if (actQuest(ctx, action, ev)) return true;
   if (action === 'coach-start') { if (ev.type === 'click') startTutorial(ctx, heldCard(ctx), el); return true; }
   if (action !== 'coach-min' && action !== 'coach-open' && action !== 'coach-got' && action !== 'coach-close' && action !== 'coach-more' && action !== 'coach-off') return false;
   if (ev.type !== 'click') return true;
@@ -437,12 +437,12 @@ export function actCoach(ctx, el, action, ev) {
   const doc = el.ownerDocument;
   const hadFocus = !!doc && !!doc.activeElement && el.contains(doc.activeElement);
   /* Opening clears the mark: the card the player now sees is the one they have seen. The reads are the account's and do not move. */
-  /** @type {{ back?: string, backAt?: number, hid?: string[], hidIn?: string, quiet?: string, quietIn?: string }} */
+  /** @type {{ back?: string, backAt?: number, hid?: string[], hidIn?: string, quiet?: string, quietIn?: string, lesson?: string, lessonIn?: string }} */
   const keep = {};
   const r = cs.record && cs.record.residue && cs.record.residue.coach;
   if (r && r.back) { keep.back = r.back; if (Number.isSafeInteger(r.backAt)) keep.backAt = r.backAt; }
   if (r && Array.isArray(r.hid) && r.hid.length && typeof r.hidIn === 'string') { keep.hid = r.hid.slice(); keep.hidIn = r.hidIn; } // a fold keeps this visit's hides
-  if (r && typeof r.quiet === 'string' && typeof r.quietIn === 'string') { keep.quiet = r.quiet; keep.quietIn = r.quietIn; }   // ...and its quiet card
+  for (const k of ['quiet', 'quietIn', 'lesson', 'lessonIn']) if (r && typeof r[k] === 'string') keep[k] = r[k];   // ...its quiet card, and this trip's lesson
   cs.setResidue('coach', Object.assign(action === 'coach-min' ? { min: true, seen: card.id } : { seen: card.id }, keep));
   /* The box is redrawn on the residue change (one repaint per task): keep the keyboard on the coach's control. */
   if (hadFocus) queueMicrotask(() => { const b = el.querySelector('[data-hs-act^="coach-"]'); if (b) b.focus(); });
@@ -462,11 +462,12 @@ const groupOfWindow = (id) => { const r = SHELL_WINDOWS.find((w) => w.id === id)
 
 /** The ground a Hunts card names: the one it enters, or the one its words name (ring.hunt: the first Risk pick); null for another card. */
 export const coachGround = (card) => (card && card.anchor === 'hunt_picker' ? (card.done && card.done.hunt) || (card.ring && card.ring.hunt) || null : null);
+/** ...and the ground it SENDS the party to, which Hunts opens on. A card about something else never moves the pick: the Rat King's opened a Level 29 party on The Sewer, and Start Hunt took it there (2026-12-26). */
+export const sentGround = (card) => (card && card.ring && (card.ring.boss || card.ring.any) ? null : coachGround(card));
 
 /* ── THE COACH'S GOLD RING (designer playtest 2026-10-24, 5/10 desktop, 4/10 phone: no card rang a real control) ──
    Huntera's quick start (memory `huntera-tutorial-model`, mechanics only) rings the very control the card names.
-   ONE control on screen carries `data-coach-ring` (src/styles/shell.css: a pixel gold ring, no glow): the deepest
-   step of the card's way that is on screen now, e.g. Hunts' icon -> the Mill Cellar's line -> Enter. The icon row draws its own ring (renderLaunchers,
+   ONE control on screen carries `data-coach-ring` (src/styles/shell.css: a pixel gold ring, no glow): the deepest step of the card's way that is on screen now, e.g. Hunts' icon -> the Mill Cellar's line -> Enter. The icon row draws its own ring (renderLaunchers,
    coachIcon). A card whose controls live in a window shows inside it (shell.js, coachWindow). Display only: gates, spends and stores nothing (§6). */
 const inWin = (id, q) => '[data-hs-win="' + id + '"] ' + q, TALENTS_DOOR = '.hs-launchers [data-hs-open="talents"]';
 
@@ -499,10 +500,12 @@ export function ringPlan(card, at) {
         return (card.hooks || []).concat(hunt ? [inWin('hunts', '.hw-hunt[data-hunt="' + hunt + '"]'), '[data-hs-win="hunts"]:not(:has([data-hs-act="bring-all"], [data-hs-act="bring"])) .hs-win-head .hs-back'] : []);
       }
       if (!hunt) return [];
-      /* as every hunt card, Enter while the ground is the picked one and on screen; else its line (a phone shows the list first); on a phone
-         showing ANOTHER ground's page, the way back to the list (a card's tier press, ring.tier, left with the tiers: lane/retire-tier-chain) */
-      return [inWin('hunts', '.hw-hunt-enter[data-hunt="' + hunt + '"]:not([disabled])'),
-        inWin('hunts', '.hw-hunt[data-hunt="' + hunt + '"]'), '[data-hs-win="hunts"]:not(:has(.hw-hunt-enter[data-hunt="' + hunt + '"])) .hs-win-head .hs-back'];
+      const line = [inWin('hunts', '.hw-hunt[data-hunt="' + hunt + '"]'), '[data-hs-win="hunts"]:not(:has(.hw-hunt-enter[data-hunt="' + hunt + '"])) .hs-win-head .hs-back'], page = '[data-hs-win="hunts"]:has(.hw-hunt-enter[data-hunt="' + hunt + '"]) ';
+      /* a boss's fight is on its page's Boss tab, never the ground's Start Hunt; the Risk's card is about whichever ground is picked */
+      if (g.boss) return ['.bf-go:not([disabled])', '.hw-call-press:not([disabled])', '.hw-hd-tab[data-tab="boss"][aria-selected="false"]'].map((q) => page + q).concat(line);
+      if (g.any) return [inWin('hunts', '.hw-hunt-enter:not([disabled])')].concat(line);
+      /* Enter while the ground is the picked one and on screen; else its line (a phone shows the list first); on a phone showing ANOTHER ground's page, the way back */
+      return [page + '.hw-hunt-enter:not([disabled])', page + '.hw-enter-holds > div:not([hidden]) [data-hs-act="stop-jobs"]:not([disabled])'].concat(line);   // a hero at work: its Stop (played 2026-12-30: the ring stayed on the picked ground)
     }
     case 'hunt_topbar': return ['[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]:not([disabled])'];
     case 'action_bar': {
@@ -573,7 +576,7 @@ export function ringCoach(ctx, card, roots) {
      first night's hunt at 30 minutes on a ring that said nothing): only a card on screen, open or folded to its tab, rings its control. Off
      screen, only a control inside an OPEN window still rings: the return's own step rows on the hunt summary, which say the step themselves */
   const all = offerOwnsCoach(ctx) ? [] : ringPlan(card, { open: (id) => ctx.wm.isOpen(id), configuring: bar.configuring, edited: bar.edited, cond0: bar.cond0, tests: bar.tests, weight: tl ? !!tl.weight : null });
-  const plan = !all.length || (card && card.door) || coachOnScreen(roots, card) || phoneLook(ctx.doc) ? all : all.filter((q) => { const m = /^\[data-hs-win="([a-z0-9-]+)"\]/.exec(q); return !!m && ctx.wm.isOpen(m[1]); });
+  const plan = !all.length || (card && (card.door || card.quest)) || coachOnScreen(roots, card) || phoneLook(ctx.doc) ? all : all.filter((q) => { const m = /^\[data-hs-win="([a-z0-9-]+)"\]/.exec(q); return !!m && ctx.wm.isOpen(m[1]); });
   let target = null;
   for (const q of plan) {
     for (const r of roots) { const el = r.querySelector(q), at = el && (shown(el) ? el : phoneStand(ctx.doc, el)); if (at) { target = at; break; } }
@@ -583,15 +586,15 @@ export function ringCoach(ctx, card, roots) {
   /* a ring that lands below a window's fold (Tamsin's Take under her weight row, a ground low in the list) is scrolled
      into view inside its window as it lands, and while a window just opened still grows (the Rat King's Take, 1366x768): only the window's own scroll box moves, never the page or the World */
   if (target && !target.hasAttribute('data-coach-ring')) { target.setAttribute('data-coach-ring', ''); LANDED.set(target, { ends: Date.now() + SETTLES_MS, at: scrollOf(target) }); }
-  const land = target && (!onReport(target) || phoneLook(target.ownerDocument)) ? LANDED.get(target) : null;
+  const land = target && !onReport(target) ? LANDED.get(target) : null;
   if (land && scrollOf(target) !== land.at) land.ends = 0;   // the player scrolled: the list is theirs (the Shop's sale list went back to its top on a phone, 2026-12-26)
   if (land && Date.now() < land.ends) { revealInWindow(target); land.at = scrollOf(target); }
   return target;
 }
 
 /* A CARD THAT REPORTS IS READ FROM ITS TOP (QA pass 11 B: "Next: Equip upgrades" rang the end card's Equip row, and the card opened 258 px down:
-   its ground, Level, XP, gold and why it ended off the top). On these the ring lands where its control stands; only a press on the coach scrolls to it. */
+   its ground, Level, XP, gold and why it ended off the top). On these the ring lands where its control stands; only a press on the coach scrolls to it. A press just under the edge comes up all the same: at 1280x593 the first report said Press Equip All, and it lay behind the foot (played 2026-12-30). */
 const LANDED = new WeakMap(), SETTLES_MS = 1500;   // a ringed control -> until when it is kept in view, and how far its window stood scrolled
 const scrollOf = (el) => { let px = 0; for (let p = el.parentElement; p && !p.hasAttribute('data-hs-win'); p = p.parentElement) px += p.scrollTop; return px; };
 const REPORTS = Object.freeze(['hunt-summary', 'away', 'death']);
-const onReport = (el) => { const w = el.closest('[data-hs-win]'); return !!w && REPORTS.includes(w.getAttribute('data-hs-win')); };
+const onReport = (el) => REPORTS.includes(el.closest('[data-hs-win]')?.getAttribute('data-hs-win')) && underFloor(el) > 72;

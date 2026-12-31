@@ -131,7 +131,8 @@ const CASES = {
     const at = (step, heroes) => M.tiers.atTier(d, M.danger.dangerDial(ground, step, heroes));
     /* the monsters' reference step is the formula's anchor (formulaStepOf: Muster's 590, apart from the pay's refStep, its four's hold) */
     const anchor = M.danger.formulaStepOf(g), r0 = at(anchor, 4);
-    if (!close(r0.hp, s.hp, 0.002)) return 'the Knight stands at ' + r0.hp + ' health on the reference step, its derivation says ' + Math.round(s.hp);
+    const tall = s.hp * M.dangerData.lateHealthPm(g.refLevel) / 1000;   // more monster Health from Level 50
+    if (!close(r0.hp, tall, 0.002)) return 'the Knight stands at ' + r0.hp + ' health on the reference step, its derivation says ' + Math.round(tall);
     const top0 = M.combat.monsterMaxHit(r0);
     if (!close(top0, s.maxHit, 0.01)) return 'the Knight\'s biggest blow on the reference step is ' + top0 + ', its derivation says ' + s.maxHit.toFixed(1);
     const r20 = at(anchor + 20, 4);
@@ -141,7 +142,7 @@ const CASES = {
       const want = Math.max(1, Math.min(DANGER.pullMax, Math.round(h * F.encounterPerHero)));
       if (dz.pull[0] !== want) return h + ' heroes meet a pull of ' + dz.pull[0] + ' on the reference step, not heroes x encounterPerHero (' + want + ')';
       const each = M.tiers.atTier(d, dz).hp;
-      if (!close(each, s.hp, 0.02)) return h + ' heroes meet a Knight of ' + each + ' health, not the reference ' + Math.round(s.hp);
+      if (!close(each, tall, 0.02)) return h + ' heroes meet a Knight of ' + each + ' health, not the reference ' + Math.round(tall);
       for (const step of [0, g.floorStep, g.refStep, g.topStep]) {
         /* (S-125) a small company's kill pays the four's coin less what its pull's whole monsters round up past its share (danger.js wholePullPay) */
         const pulls = [h, 4].map((n) => M.danger.dangerDial(ground, step, n).pull[0]), whole = step > anchor ? Math.min(1, (h * pulls[1]) / (4 * pulls[0])) : 1;
@@ -230,7 +231,7 @@ const CASES = {
       if (anchor !== g.refStep) apart++;
       if (at === anchor && dz.pull[0] !== refPull) return gid + ': the reference four meets a pull of ' + dz.pull[0] + ' on the formula\'s anchor, not 4 x encounterPerHero';
       const scaleAt = Math.pow(1 + M.dangerData.DANGER.powerStep, at - anchor) * (refPull / dz.pull[0]);
-      const own = (g.hpPm || 1000) / 1000;   // the ground's own health dial (the Bone Wing's 900)
+      const own = ((g.hpPm || 1000) * M.dangerData.lateHealthPm(g.refLevel)) / 1e6;   // the ground's own health dial (the Bone Wing's 900), and more Health from Level 50
       /* the pull grows from the anchor's (4 x encounterPerHero there) by pullStep a step, so at the pay's reference it is that pull's */
       const { DANGER: DZ } = M.dangerData, wantRefPull = Math.max(1, Math.min(DZ.pullMax, Math.round(refPull * Math.pow(1 + DZ.pullStep, g.refStep - anchor))));
       /* the pull at step 0, before any rounding, is sized from the anchor: where a ground's refStep sits a few steps off it the rounded pull
@@ -294,6 +295,27 @@ const CASES = {
   },
   /* ONE RAMP FOR EVERY BOSS (src/data/bosses.js, lane/tower-boss-formula): a formula boss keeps its row's boss kind, so boss-phases.js ramps
      it on its own fight clock exactly as a stat-sheet boss; the formula writes no ramp of its own */
+  /* MORE MONSTER HEALTH FROM LEVEL 50 (Tyler 2026-12-26, "up to 25% at Level 100"): none to Hask's Ford's Level, a quarter from Level 100 on, never less at a later Level, and
+     a monster's Health on its ground is what carries it. Its blows and its pay stand */
+  late(M) {
+    const { lateHealthPm, DANGER_GROUNDS } = M.dangerData;
+    for (const [L, want] of [[1, 1000], [46, 1000], [48, 1000], [100, 1250], [175, 1250]]) if (lateHealthPm(L) !== want) return 'Level ' + L + ' has ' + lateHealthPm(L) + ' of its Health, not ' + want;
+    for (let L = 2; L <= 200; L++) if (lateHealthPm(L) < lateHealthPm(L - 1)) return 'Level ' + L + ' has less Health than the Level before';
+    const g = DANGER_GROUNDS.pyre_field, id = [...M.grounds.monstersOn(M.grounds.HUNT_GROUNDS.pyre_field)].find((m) => M.MONSTERS[m].boss !== true && M.mf.formulaRow(M.MONSTERS[m], 'pyre_field')), row = M.MONSTERS[id];
+    if (!id) return 'CONTROL: no monster on the Pyre Field stands on the formula';
+    const hp = M.tiers.atTier(M.mf.formulaRow(row, 'pyre_field'), M.danger.dangerDial(M.grounds.HUNT_GROUNDS.pyre_field, M.danger.formulaStepOf(g), 4)).hp, bare = M.mf.roleStats(row.role, g, row.boss === true ? 'boss' : 'pull').hp;
+    return close(hp / bare, 1.154, 0.01) ? null : id + ' stands at ' + (hp / bare).toFixed(3) + ' of its role on the Pyre Field, not 1.154';
+  },
+  /* THE GOBLIN DIGGER'S BLAST (Tyler 2026-12-26, "40% weaker"): it still hits all four, at 0.6 of what the Foreman's heavy hit, a Brute's in the same pack, takes; his Health
+     and his plain blow stay a Brute's */
+  digger(M) {
+    const [d, f] = ['goblin_digger', 'hobgoblin_foreman'].map((id) => M.mf.formulaRow(M.MONSTERS[id], 'coppercap_warrens'));
+    const a = d.spellRows && d.spellRows.blasting_charge, b = f.spellRows && f.spellRows.lash_sweep;
+    if (!a || !b) return 'CONTROL: the Digger or the Foreman winds up no blow';
+    if (a.shape !== 'group') return 'the blast is a ' + a.shape + ', no longer at all four';
+    if (d.hp !== f.hp || d.atk !== f.atk) return 'the Digger is no plain Brute: ' + d.hp + ' Health and ' + d.atk + ' a blow, the Foreman ' + f.hp + ' and ' + f.atk;
+    return close(a.hitPm / b.hitPm, 0.6, 0.005) ? null : 'the blast hits for ' + (a.hitPm / b.hitPm).toFixed(3) + ' of a Brute\'s heavy hit, not 0.6';
+  },
   'tower-on'(M) { return M.towerData.TOWER_RULES.monsters === 'formula' ? CASES.tower(M) : 'CONTROL: the Tower is not switched on'; },
   ramp(M) {
     const hask = M.mf.formulaRow(M.MONSTERS.captain_hask, 'muster_barrows'), knight = M.mf.formulaRow(M.MONSTERS.muster_knight, 'muster_barrows');
@@ -397,6 +419,10 @@ const MUTANTS = [
   { name: 'the pull ignores the party', case: 'dial', on: true, edits: [['src/core/hunt/danger.js', 'const nf = formulaBasePull(fg, heroes);', 'const nf = formulaBasePull(fg, REF_HEROES);']] },
   { name: 'coin follows the formula\'s pull', case: 'dial', on: true, edits: [['src/core/hunt/danger.js', '  return { ...dial, whole, pull: [pull, pull, pull, pull], hpPm: each, dmgPm: each };', '  return { ...dial, whole, pull: [pull, pull, pull, pull], hpPm: each, dmgPm: each, coinPm: dial.coinPm * (nf / pull) };']] },
   { name: 'the row is not written over the dial', case: 'dial', on: true, edits: [['src/core/hunt/monster-formula.js', 'const out = { ...row, hp: Math.max(1, Math.round((s.hp / m) * hpPm * own1.hp / 1e6)),', 'const out = { ...row, hp: Math.max(1, Math.round(s.hp * hpPm * own1.hp / 1e6)),']] },
+  { name: 'the Goblin Digger blasts at full strength', case: 'digger', on: true, edits: [['src/data/monsters.js', "role: 'brute', roomPm: { hp: 1000, atk: 1000, windup: 600 },", "role: 'brute',"]] },
+  { name: 'the later grounds get no more Health', case: 'late', on: true, edits: [['src/core/hunt/monster-formula.js', '(ownPm * lateHealthPm(L)) / 1000', 'ownPm']] },
+  { name: 'monsters get more Health from Level 40', case: 'late', on: true, edits: [['src/data/danger.js', 'LATE_HEALTH = Object.freeze({ from: 48,', 'LATE_HEALTH = Object.freeze({ from: 40,']] },
+  { name: 'more Health past what Tyler said yes to', case: 'late', on: true, edits: [['src/data/danger.js', 'to: 100, pm: 250 })', 'to: 100, pm: 300 })']] },
   { name: 'the switch is always on', case: 'switch', edits: [['src/core/hunt/monster-formula.js', "return g && g.monsters === 'formula' && Number.isInteger(g.refStep)", 'return g && Number.isInteger(g.refStep)']] },
   { name: 'a derived row drops its content', case: 'switch', on: true, edits: [['src/core/hunt/monster-formula.js', 'const out = { ...row, hp:', 'const out = { role: row.role, tier: row.tier, hp:']] },
   { name: 'the Tower plays the formula off its switch', case: 'tower', edits: [['src/core/hunt/tower.js', "if (run.monsters === 'formula' && reach &&", 'if (reach &&']] },

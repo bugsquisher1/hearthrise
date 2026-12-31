@@ -9,21 +9,23 @@
 //   ... --shots DIR                           the page at each size, for the visual gate
 //
 //   BI-1  each boss at 1366x768, 1911x936 and 2560x1440, and at 1366 in Polish and Portuguese: his room is drawn, his three health marks are
-//         under it, the Risk and the press are whole in the window, no word is cut, and a longer page ends on a whole row with an arrow
-//   BI-2  the boss has a tab of his own beside the hunt's, on a ground with one alone: his page takes the hunt's foot, so one Risk and one main press
+//         under it, where the party retreats and the press are whole in the window, no word is cut, and a longer page ends on a whole row with an arrow
+//   BI-2  the boss has a tab of his own beside the hunt's, on a ground with one alone: his page takes the hunt's foot, so one row of plates (the ground's Depth Limit; a boss has none to pick, Tyler 2026-12-30) and one main press
 //         stand at a time, and any other tab brings the hunt's back
 //   BI-3  Call Out: the slider, its two steps and Max pick the fights, a held step goes on, never past what the stamina covers; the stamina is the
-//         server's own total for that count, never a product made here; on Steady with nothing wrong one press sends that count and the quoted price
-//   BI-4  on Bold, and with a hero under the boss's Level, the first press asks and sends nothing; Cancel takes the question away; the second sends one call
-//   BI-5  the wins still owed: each hero's own count, no slider, the press off with what it takes beside it, and nothing sent
-//   BI-6  Boss Hall: the key, the day's loot and the chance, nineteen pieces; the press always asks, then sends one entry; with no key it is off and says so
-//   BI-7  what the page says of a fight is the rules' own: the hall's advice, "twice as often", what no Blessing costs, a short word for every piece in the
+//         server's own total for that count, never a product made here; with nothing wrong one press sends that count and the quoted price
+//   BI-4  into a fight likely lost the first press asks and sends nothing; Cancel takes the question away; the second sends one call
+//   BI-5  the wins still owed: each hero's own count, no slider, and the hunt's own foot in place of the boss's: Start Hunt is how they are won (2026-12-29:
+//         the tab had one press, and it was off). Nothing sent
+//   BI-6  Boss Hall: the key, the day's loot and the chance, twenty pieces; the press always asks, then sends one entry; with no key it is off and says so
+//   BI-7  what the page says of a fight is the rules' own: the hall's advice, "twice as often", a short word for every piece in the
 //         three languages, a room for every boss, his own page's Level, an add's name counted in Polish
+//   BI-9  a fight is said to be likely lost by the whole party, its Risk and its past win, never by one hero's Level alone
 //   BI-8  over a hunt nothing can be sent from it, and it says where it can
 //   BI-9  no answer from the server: the press stays off, first loading, then not available
 //   BI-10 the switch off: today's two panels, and neither this module nor its sheet is asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-45 | Call Out and Boss Hall under the new interface - fit at three sizes, one Risk at a time, the server's own numbers, a question before a risky fight
+// ci-step: in-page-45 | Call Out and Boss Hall under the new interface - fit at three sizes, one press at a time, the server's own numbers, a question before a risky fight
 // ci-run: node tests/boss-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/boss-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/boss-iron.js src/shell/windows/boss-door.js src/shell/windows/boss-call-pane.js src/shell/windows/hunt-facts.js src/styles/boss-iron.css src/data/boss-rooms.js src/data/monsters.js src/data/text/pl-PL/plurals.js
@@ -56,13 +58,13 @@ const OWED = { hunt: 'coppercap_warrens', level: 60, quote: quote('chief_copperc
 const KRELL = { hunt: 'krells_hold', level: 110, keys: 2, hall: hall() };
 
 /* a party of four in town, or on the hunt `now` */
-const account = ({ level, keys = 0, hall: day = null, risk = 'steady', now = null }) => (e) => {
+const account = ({ level, keys = 0, hall: day = null, now = null }) => (e) => {
   if (!now) for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete e[k];
   else e.hunt.hunt_id = now;
   e.level = level; e.skills.level = charXpForLevel(level);
   e.state = Object.assign({}, e.state, { level_xp: charXpForLevel(level) }, now ? {} : { active_kind: 'idle', active_id: null });
   e.stamina = { ms: 9 * 3600e3, at: e.now, max_ms: 12 * 3600e3, hunting: !!now };
-  e.danger = { risk, held: {} };
+  e.danger = { risk: 'steady', held: {}, limit: 25, rooms: {} };
   e.party = { id: '11111111-1111-4111-8111-111111111111', hunt: now, max: 4, leader_seat: 0, self_seat: 0, leader: 1, self: 1, open: true, leave_together: false, invited: [],
     members: [['Aldric', 'sword', 'damage'], ['Brannoc', 'shield', 'tank'], ['Maela', 'staff', 'healer'], ['Tamsin', 'bow', 'damage']]
       .map(([name, weapon, role], i) => ({ seat: i, unit: null, name, level, weapon, role, hunting: !!now, away: false, hp: 200, hp_max: 220, mana: 50, mana_max: 60, stamina_ms: (9 - i) * 3600e3 })) };
@@ -99,14 +101,13 @@ const LOOK = (w) => {
 /* ── the rules no page is needed for, over the src at `base` ── */
 async function pure(base = ROOT) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href), fails = [], bad = (id, what, v) => fails.push(id + ' ' + what + ' ' + JSON.stringify(v));
-  const { BOSS_ROOMS, ROOM_SIZES, HALL_ADVICE } = await imp('src/data/boss-rooms.js'), { BOSS_HALLS } = await imp('src/data/boss-halls.js'), { BOSS_CALLS } = await imp('src/data/boss-calls.js'), { BLESSING } = await imp('src/data/blessings.js');
+  const { BOSS_ROOMS, ROOM_SIZES, HALL_ADVICE } = await imp('src/data/boss-rooms.js'), { BOSS_HALLS } = await imp('src/data/boss-halls.js'), { BOSS_CALLS } = await imp('src/data/boss-calls.js');
   const { MONSTERS: M, shownLevelOf } = await imp('src/data/monsters.js'), { BOSSFIGHT_TEXT } = await imp('src/data/text/bossfight.js'), { fightOn, needsOf, prizesOf, callDrops, fightTime } = await imp('src/shell/windows/boss-iron.js');
   /* the hall's advice, as numbers, says what the hall's own tip lines say */
   for (const [id, a] of Object.entries(HALL_ADVICE)) {
     const said = ((BOSS_HALLS[id] || {}).bars || []).join('\n'), want = ['Eat under ' + a.eat + '%', 'when ' + a.circle.heroes + ' are under ' + a.circle.under + '%', 'Greater Mend under ' + a.mend + '%'].concat(a.party ? ['a tank, a healer, a hammer and a mage'] : []);
     if (want.some((x) => !said.includes(x))) bad('BI-7', 'the advice of ' + id + ' is not its hall\'s', [a, said]);
   }
-  if (BLESSING.cutPm !== 500) bad('BI-7', 'a death with no Blessing no longer costs twice as much', BLESSING.cutPm);
   const grounds = Object.values(BOSS_CALLS).map((c) => c.from).concat(Object.keys(BOSS_HALLS));
   for (const hunt of grounds) {
     const F = fightOn(hunt);
@@ -124,8 +125,14 @@ async function pure(base = ROOT) {
   for (const hunt of grounds) for (const x of fightOn(hunt).waves.filter((y) => y.n > 1)) { const one = PACK.src[M[x.id].name]; if (!one || manyName(one, x.n) === one) bad('BI-7', 'one add\'s name beside a count in Polish', x.n + ' ' + one); }
   /* what needs attention: a missing tank says so and asks nothing, a hero under the boss's Level stands first */
   const F = fightOn('millrace_sewer'), q = { danger: { bossLevel: 16, under: 1, lowest: 9, tank: false, healer: true, noFood: 0 } }, seats = [{ key: 'a', name: 'Ann', level: 9 }, { key: 'b', name: 'Bo', level: 20 }];
-  const list = needsOf({ F, seats, risk: 'steady', q });
-  if (list.map((l) => l.key + (l.hot ? '!' : '')).join() !== 'under!,tank' || !list[0].say.includes('Ann')) bad('BI-7', 'what needs attention', list);
+  const list = needsOf({ F, seats, q, need: 17 });
+  if (list.map((l) => l.key + (l.hot ? '!' : '')).join() !== 'lost!,under,tank' || !list[1].say.includes('Ann') || !list[0].say.includes('17')) bad('BI-7', 'what needs attention', list);
+  /* BI-9 a fight is called likely lost by the party that goes, never by one Level alone (owner's playtest 2026-12-26: a Level 9 four with a tank and a healer read it and won) */
+  const { lostWith } = await imp('src/shell/windows/boss-call-pane.js'), room = (o) => ({ danger: { bossLevel: 16, under: 1, lowest: 9, tank: true, healer: true, noFood: 0, ...o } });
+  for (const [what, o, x, want] of [['his four at Level 9', {}, { heroes: 4 }, false], ['one bar with no food', { noFood: 1 }, { heroes: 4 }, true],
+    ['no healer', { healer: false }, { heroes: 4 }, true], ['no tank', { tank: false }, { heroes: 4 }, true], ['alone', { tank: false, healer: false }, { heroes: 1 }, true], ['Level 4', { lowest: 4 }, { heroes: 4 }, true],
+    ['Level 7', { lowest: 7 }, { heroes: 4 }, true], ['...who won it before', { lowest: 7 }, { heroes: 4, won: true }, false], ['won before, with no tank now', { lowest: 7, tank: false }, { heroes: 4, won: true }, true],
+    ['Level 60 with no food', { lowest: 60, noFood: 2 }, { heroes: 4 }, false]]) if (lostWith(room(o), BOSS_CALLS.rat_king, x) !== want) bad('BI-9', what, !want);
   if (fightTime(150000).replace(/\u00a0/g, ' ') !== '2m 30s' || fightTime(600000) !== '10m') bad('BI-7', 'a length', [fightTime(150000), fightTime(600000)]);
   return fails;
 }
@@ -154,7 +161,7 @@ async function checks(overrides, shots, opts) {
     /* a run of pages at once, never more than four */
     const four = async (jobs) => { const all = jobs.slice(); await Promise.all([0, 1, 2, 3].map(async () => { while (all.length) await all.shift()(); })); };
 
-    if (runs('BI-1')) await four([...SIZES.map((v) => [v, '']), [SIZES[0], 'pl-PL'], [SIZES[0], 'pt-BR']].flatMap(([viewport, lang]) => [['rat', RAT], ['low', LOW], ['owed', OWED], ['krell', KRELL], ['bold', { ...KRELL, risk: 'bold' }]].map(([k, o]) => async () => {
+    if (runs('BI-1')) await four([...SIZES.map((v) => [v, '']), [SIZES[0], 'pl-PL'], [SIZES[0], 'pt-BR']].flatMap(([viewport, lang]) => [['rat', RAT], ['low', LOW], ['owed', OWED], ['krell', KRELL]].map(([k, o]) => async () => {
       const at = k + ' at ' + viewport.width + (lang ? ' in ' + lang : ''), it = await show('BI-1', viewport, { ...o, lang });
       if (it.ok) {
         await wait(it.page, PAINTED, W, 8000);   // its pictures come after the page
@@ -175,8 +182,9 @@ async function checks(overrides, shots, opts) {
       if (!runs('BI-2')) return;
       const it = await show('BI-2', SIZES[0], RAT, 'hunt'), { page } = it;
       if (it.ok) {
-        const state = async () => ({ hunt: await up(page, '.hw-hunt-enter'), risk: await up(page, '.hf-risk [data-hs-act="stance"]'), boss: await up(page, '.bf-page'), go: await up(page, '.bf-go'), room: await up(page, '.bf-foot [data-hs-act="room-risk"]') });
-        const HUNT = { hunt: true, risk: true, boss: false, go: false, room: false }, BOSS = { hunt: false, risk: false, boss: true, go: true, room: true };
+        const state = async () => ({ hunt: await up(page, '.hw-hunt-enter'), risk: await up(page, '.hf-risk [data-hs-act="limit"]'), boss: await up(page, '.bf-page'), go: await up(page, '.bf-go'), retreat: (await up(page, '.bf-foot [data-bf="retreat"]')) && (await read(page, '.bf-foot [data-bf="retreat"]')), picks: await page.$$eval(W + '.bf-foot [data-risk]', (l) => l.length) });
+        const RETREAT = 'Party Retreats Hero Below 25% HP';
+        const HUNT = { hunt: true, risk: true, boss: false, go: false, retreat: false, picks: 0 }, BOSS = { hunt: false, risk: false, boss: true, go: true, retreat: RETREAT, picks: 0 };
         for (const [side, want] of [[null, HUNT], ['boss', BOSS], ['overview', HUNT]]) {
           if (side) { await press(page, '.hw-hd-tab[data-tab="' + side + '"]'); if (side === 'boss') await wait(page, (w) => { const b = document.querySelector(w + '.bf-go'); return !!b && b.getClientRects().length > 0; }, W, 8000); await page.waitForTimeout(300); }
           const is = await state();
@@ -212,10 +220,10 @@ async function checks(overrides, shots, opts) {
         await press(page, '.bf-go');
         await page.waitForTimeout(400);
         const calls = sent(s, 'hr_boss_call');
-        if (calls.length !== 1 || calls[0].p_call !== 'rat_king' || calls[0].p_fights !== 39 || calls[0].p_price !== 0) fails.push('BI-3 one press on Steady sent ' + JSON.stringify(calls));
+        if (calls.length !== 1 || calls[0].p_call !== 'rat_king' || calls[0].p_fights !== 39 || calls[0].p_price !== 0) fails.push('BI-3 one press sent ' + JSON.stringify(calls));
       }
       await done('BI-3', it);
-    }, ...[['on Bold', { ...RAT, risk: 'bold' }, /on Bold\? A hero can die\./], ['under the boss\'s Level', LOW, /Defeat is likely\./]].map(([what, o, asks]) => async () => {
+    }, ...[['under the boss\'s Level', LOW, /Defeat is likely\./]].map(([what, o, asks]) => async () => {
       if (!runs('BI-4')) return;
       const it = await show('BI-4', SIZES[0], o), { page, s } = it;
       if (it.ok) {
@@ -236,8 +244,8 @@ async function checks(overrides, shots, opts) {
       if (!runs('BI-5')) return;
       const it = await show('BI-5', SIZES[0], OWED), { page, s } = it;
       if (it.ok) {
-        const is = { wins: await read(page, '.bf-wins'), slide: await up(page, '.bf-slide'), off: await page.$eval(W + '.bf-go', (b) => b.disabled), why: await read(page, '.bf-cost') };
-        if (is.wins !== 'Aldric 7/10 Brannoc ✓ 10/10 Maela 4/10 Tamsin ✓ 10/10' || is.slide || !is.off || !/^Requires 10 Chief Coppercap Wins$/.test(is.why) || sent(s, 'hr_boss_call').length) fails.push('BI-5 the wins owed read ' + JSON.stringify(is));
+        const is = { wins: await read(page, '.bf-wins'), slide: await up(page, '.bf-slide'), go: await up(page, '.bf-go'), hunt: await up(page, '.hw-hunt-enter'), risk: await up(page, '.hf-risk [data-hs-act="limit"]') };
+        if (is.wins !== 'Aldric 7/10 Brannoc ✓ 10/10 Maela 4/10 Tamsin ✓ 10/10' || is.slide || is.go || !is.hunt || !is.risk || sent(s, 'hr_boss_call').length) fails.push('BI-5 the wins owed read ' + JSON.stringify(is));
       }
       await done('BI-5', it);
     }, async () => {
@@ -245,7 +253,7 @@ async function checks(overrides, shots, opts) {
       const it = await show('BI-6', SIZES[0], KRELL), { page, s } = it;
       if (it.ok) {
         const is = { figs: await read(page, '.bf-figs'), pieces: await page.$$eval(W + '.bf-prize', (l) => l.length), cost: await read(page, '.bf-cost') };
-        if (is.figs !== 'Hall Key 2 1 Used to Enter Party Loot 4/4 Available Today Equipment Chance 46% First Win: 100%' || is.pieces !== 19 || is.cost !== '1 Hall Key Win or Lose') fails.push('BI-6 the hall reads ' + JSON.stringify(is));
+        if (is.figs !== 'Hall Key 2 1 Used to Enter Party Loot 4/4 Available Today Equipment Chance 46% First Win: 100%' || is.pieces !== 20 || is.cost !== '1 Hall Key Win or Lose') fails.push('BI-6 the hall reads ' + JSON.stringify(is));
         await press(page, '.bf-go'); await page.waitForTimeout(400);
         if (!/uses 1 Hall Key, win or lose/.test(await read(page, '.bf-ask') || '') || sent(s, 'hr_boss_hall_enter').length) fails.push('BI-6 the key is spent unasked: ' + JSON.stringify([await read(page, '.bf-ask'), sent(s, 'hr_boss_hall_enter')]));
         await press(page, '.bf-go'); await page.waitForTimeout(400);
@@ -307,13 +315,15 @@ const MUTANTS = [
   ['BI-1 a grid of drops is one row', 'src/shell/windows/hunt-facts.js', "el.matches(CELLS) && getComputedStyle(el).display === 'grid'", 'false'],
   ['BI-1 the small steps are wide plates', CSS, '.bf-slide > .hh-tool { min-width: calc(14 * var(--m-ap));', '.bf-slide > .hh-tool { min-width: calc(120 * var(--m-ap));'],
   ['BI-1 the press keeps its wide letters in every language', CSS, 'padding-inline: var(--m-ap); font-size: var(--t-small); letter-spacing: 0; }', 'padding-inline: calc(20 * var(--m-ap)); }'],
-  ['BI-2 the hunt\'s own foot stays under the boss', CSS, '.is-boss .hw-hd-foot > :not(', '.is-bossed .hw-hd-foot > :not('],
+  ['BI-2 the hunt\'s own foot stays under the boss', CSS, '.is-boss:not(.is-locked) .hw-hd-foot > :not(', '.is-bossed .hw-hd-foot > :not('],
   ['BI-2 every ground has a Boss tab', 'src/shell/windows/hunt-iron-page.js', "prop(b, 'hidden', k === 'boss' && !v.boss);", "prop(b, 'hidden', false);"],
   ['BI-3 the stamina is multiplied here', IRON, 'q.totals.staminaMs[n - 1]', 'q.staminaMs * n'],
   ['BI-3 Max goes past what the stamina covers', IRON, 'Math.min(q.maxFights, q.covers)', 'q.maxFights'],
   ['BI-3 a held step moves once', IRON, 'held = view.setTimeout(', 'void (() => 0)('],
-  ['BI-4 Bold goes unasked', 'src/shell/windows/boss-call-pane.js', 'roomRiskKills(riskOfRoom(', '!roomRiskKills(riskOfRoom('],
+  ['BI-4 a fight likely lost goes unasked', 'src/shell/windows/boss-call-pane.js', '=> lostNow(ctx, sc.party, sc.quote, sc.call);', '=> false;'],
+  ['BI-2 the page does not say where the party retreats', IRON, "IK.row(t('bossfight.retreat'), t('bossfight.retreat_hp', { pct: HOLDS / 10 }))", "''"],
   ['BI-5 a hero short of wins reads as done', IRON, 'return x ? x.have : wins.need;', 'return wins.need;'],
+  ['BI-5 the wins owed leave no Start Hunt', IRON, "const locked = 'owed' in side && side.owed && !v.now;", "const locked = false;"],
   ['BI-5 the wins owed leave the slider', IRON, "prop(page.querySelector('.bf-slide'), 'hidden', owed);", "prop(page.querySelector('.bf-slide'), 'hidden', false);"],
   ['BI-6 a hall with no key can be opened', IRON, "(side.has ? '' : t('bossfight.need_item', { item: side.key }))", "''"],
   ['BI-8 a hunt does not hold the door', IRON, ": v.now ? t('bossfight.in_town') :", ':'],
@@ -321,12 +331,13 @@ const MUTANTS = [
   ['BI-10 the new page is loaded for everyone', DOOR, 'uiIron(ctx.doc)', 'true'],
   ['pure: BI-7 the advice is another hall\'s', 'src/data/boss-rooms.js', 'eat: 75', 'eat: 70'],
   ['pure: BI-7 a called boss reads his pay Level', 'src/data/monsters.js', 'level: 16, shownLevel: 10,', 'level: 16,'],
+  ['pure: BI-9 a party is judged by one Level again', 'src/shell/windows/boss-call-pane.js', '&& d.lowest < need;', '&& underHim(q, call);'],
   ['pure: BI-7 an add is counted by one name', 'src/data/text/pl-PL/plurals.js', "'Goblin Kopacz': ['Gobliny Kopacze'", "'Goblin Kopac': ['Gobliny Kopacze'"],
   ['pure: BI-7 a missing tank stands before a hero who will lose', IRON, 'sort((a, b) => Number(!!b.hot) - Number(!!a.hot))', 'reverse()'],
 ];
 
 async function main() {
-  const g = { guard: 'tests/boss-iron.mjs', green: 'each boss\'s page fits at three sizes and in three languages; one Risk and one press at a time; the server\'s own stamina, wins and prizes; a question before a risky fight; today\'s window untouched',
+  const g = { guard: 'tests/boss-iron.mjs', green: 'each boss\'s page fits at three sizes and in three languages; one press at a time and no Risk to pick; the server\'s own stamina, wins and prizes; a question before a risky fight; today\'s window untouched',
     pure, checks, mutants: MUTANTS, companion: {}, judges: { 'pure:': planted } };
   if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);

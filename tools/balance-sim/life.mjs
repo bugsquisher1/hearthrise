@@ -78,8 +78,8 @@ export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300,
   const W = await world(root), { R, recommendedHunt, T, G, OPEN, floorOf, topOf, floorStepOf } = W, XP = xp || R.XP;
   const seats = party.map(() => ({ levelXp: 0, skills: {} }));
   /* recruits { atLevel, levelsUnder, maxLevel } (src/data/recruits.js RECRUITS; career.mjs, one kind of hunt 2026-12-12): party[0] hunts alone
-     until it reaches atLevel, then the rest join at its Level (less levelsUnder, never past maxLevel) with no skill XP */
-  let on = recruits && party.length > 1 ? 1 : party.length;
+     until it reaches atLevel, then the rest join at its Level (less levelsUnder, never past maxLevel) with no skill XP; at Level 1 the four start together */
+  let on = recruits && party.length > 1 && recruits.atLevel > 1 ? 1 : party.length;
   const hunting = () => seats.slice(0, on);
   const bank = party.map(() => ({ coin: 0, loot: 0, store: 0, deaths: 0 }));
   const lv = (s) => XP.charLevelFromXp(s.levelXp);
@@ -101,8 +101,8 @@ export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300,
     const levels = hunting().map(lv), L = Math.min(...levels);
     /* fine (tests/early-pace.mjs): three minutes under Level 8. A quarter hour keeps the first hero alone past the recruits' Level 5, and dates the
        Levels it spans by raw XP, which reads Level 7 at 3x Level 6's time on a curve whose XP an hour is level from 5 on (2026-12-20) */
-    const chunkH = L < 5 && fine ? 0.02 : L < 8 ? (fine ? 0.05 : 0.25) : L < 12 ? 0.5 : 1,
-    /* the ground goes by the engine's Levels: on a planted curve (xp) a hero the Cellar has ended for would else replay an empty hunt for ever */ engineLv = hunting().map((s) => R.XP.charLevelFromXp(s.levelXp));
+    let chunkH = L < 5 && fine ? 0.02 : L < 8 ? (fine ? 0.05 : 0.25) : L < 12 ? 0.5 : 1;
+    /* the ground goes by the engine's Levels: on a planted curve (xp) a hero the Cellar has ended for would else replay an empty hunt for ever */ const engineLv = hunting().map((s) => R.XP.charLevelFromXp(s.levelXp));
     let ground = recommendedHunt(engineLv).hunt, tier = 'normal', extra = {};
     /* the idle newcomer stays in the Cellar for its first 6 hours, or until the Cellar's hunt ends for it (hunt-grounds.js endsAtLevel: the
        end card then names the advised ground, which it takes) */
@@ -123,6 +123,9 @@ export async function playLife({ party, policy = 'rec', to = 50, maxHours = 300,
     }
     if (policy === 'push') { const ok = OPEN.filter((g) => floorOf(g) <= L + 10).sort((a, b) => floorOf(b) - floorOf(a)); if (ok.length) ground = ok[0]; }
     /* (the deadly and dangerous policies' harder tiers left with the tier rows, lane/retire-tier-chain: every chunk plays the ground as built) */
+    /* a party walks a ground of rooms once and its end sends it home (hunt-grounds.js `rooms`): three minutes is the Cellar's whole walk (7,181 Level XP each, as
+       played 2026-12-26), where a longer chunk went back in and paid it twice */
+    if (on > 1 && G.HUNT_GROUNDS[ground].rooms === true) chunkH = 0.05;
     const cell = { id: 'life:' + chunk, ground, party: party.slice(0, on), startBySeat: hunting().map((s) => ({ levelXp: s.levelXp, skills: { ...s.skills } })), hours: chunkH, seeds: 1,
       seedBase: seedBase + chunk, segmentH: chunkH, windowMs: 600000, supply: 'store', ...(plain ? {} : { profile: 'played' }),
       /* traitDrops: the server's Trait roll (hunt-settle.js traitDropsOf), one object the whole life, so pity carries chunk to chunk (lane v0311-rare-rate) */

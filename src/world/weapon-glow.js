@@ -75,6 +75,7 @@ export function createWeaponGlow(o) {
   return {
     /** Has this sprite's weapon key settled (landed or failed, or the outfit has none)? A paint's signature reads it: the key landing changes the picture. */
     ready(id) { const s = setOf(id); return !s || s.state !== 'loading'; },
+    forget: () => art.clear(),
     /** The glow's pixels over one frame, or null. glow: { tier: 'ember'|'steel', phase: 0|1 }. */
     ring(id, row, image, sx, sy, w, h, glow) {
       const ramp = glow && PALETTE_RGB.weaponGlow[glow.tier];

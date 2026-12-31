@@ -131,6 +131,7 @@ import { isMain as isEntryModule } from './_is-main.mjs';
 import { strip } from './_js-strip.mjs';
 import { plant as plantTree } from './hunt-core/fixtures/h1.js';
 import { GEAR_ITEMS } from '../src/data/gear-tiers.js';
+import { CUT_IDS, CUT_OF } from '../src/data/gear-cuts.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../src/data/signatures.js';
 import { ARMOUR_WEIGHT, ARMOUR_SLOTS } from '../src/data/core-model.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../src/core/vitals.js';
@@ -164,6 +165,8 @@ const TALLY_TASKS = tallyRows();
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 /* RETIRED IMBUEMENTS: nobody makes them any more, the made ones players own still go on and still work */
+/* no drop lands Fine or cut since 2026-12-26 (Tyler: plain pieces stack); a hero may still wear one */
+const RETIRED_GEAR = Object.keys(CUT_OF).filter((id) => CUT_OF[id].cut !== 'masterwork');   // a crafter makes those
 const RETIRED_IMBUES = Object.keys(IMBUE_RULES).filter((id) => !imbueMade(id)).map(imbueItemOf);
 /* the module C11 judges: the shipped one, or a planted copy of the tree's (mutate() only: the bench cut's lists are frozen at load) */
 const LIVE = Object.freeze({ ITEMS, reachableSources, plannedDoors, UNREACHABLE_FATES, UNREACHABLE_CEILING });
@@ -337,7 +340,10 @@ export function protectedFails({ items = ITEMS, signatures = SIGNATURES_PLANT ||
 const WORN = { weapon: 1, armor: 1, jewelry: 1, offhand: 1 };
 export function madeGearFails({ jobs = jobFaces(), items = ITEMS } = {}) {
   const out = [];
-  const rows = jobs.map((j) => ({ id: j.id, output: j.output }));
+  /* THE ONE GOOD WORN GEAR A JOB HANDS BACK (owner 2026-12-25, "make it all worth crafting"): a Masterwork, and only for its own plain piece, so the piece
+     still comes from a hunt and the job only betters it */
+  const finishes = (j) => { const c = CUT_OF[j.output]; return !!(c && c.cut === 'masterwork' && (j.inputs || []).includes(c.base)); };
+  const rows = jobs.filter((j) => !finishes(j)).map((j) => ({ id: j.id, output: j.output }));
   if (jobs.length < 100) out.push(`C17 only ${jobs.length} jobs: nothing to judge`);
   for (const r of rows) {
     const it = r.output ? items[r.output] : null;
@@ -473,10 +479,10 @@ export function check({ read = realRead, unreachable = UNREACHABLE } = {}) {
   const awaiting = new Set(AWAITING_ROSTER);
   const staleAwait = AWAITING_ROSTER.filter((id) => !ITEMS[id] || src.has(id));
   if (staleAwait.length) fails.push(`C1 stale AWAITING_ROSTER row(s) — the id gained a source or left ITEMS, delete the row: ${staleAwait.join(', ')}`);
-  /* RETIRED_DROPS and RETIRED_IMBUES: kept for the bags that hold them, sourceless for good. A row with a source, or no ITEMS row, is stale. */
-  const retired = new Set([...RETIRED_DROPS, ...RETIRED_IMBUES]);
+  /* RETIRED_DROPS, RETIRED_IMBUES and RETIRED_GEAR: kept for the bags that hold them, sourceless for good. A row with a source, or no ITEMS row, is stale. */
+  const retired = new Set([...RETIRED_DROPS, ...RETIRED_IMBUES, ...RETIRED_GEAR]);
   const staleRetired = [...retired].filter((id) => !ITEMS[id] || src.has(id));
-  if (staleRetired.length) fails.push(`C1 stale RETIRED_DROPS or RETIRED_IMBUES row(s) — something drops or makes it again, or it left ITEMS: ${staleRetired.join(', ')}`);
+  if (staleRetired.length) fails.push(`C1 stale RETIRED_DROPS, RETIRED_IMBUES or RETIRED_GEAR row(s) — something drops or makes it again, or it left ITEMS: ${staleRetired.join(', ')}`);
   const noSource = ids.filter((id) => !src.has(id) && !awaiting.has(id) && !retired.has(id) && !PENDING_SOURCE[id]);
   const stalePendingSource = Object.keys(PENDING_SOURCE).filter((id) => !ITEMS[id] || src.has(id));
   if (stalePendingSource.length) fails.push(`C1 stale PENDING_SOURCE row(s) — the id gained a source or left ITEMS, delete the row: ${stalePendingSource.join(', ')}`);
@@ -1160,6 +1166,8 @@ async function mutate() {
   run('a job forges a shield', 'C17 __mut_job makes steelgrate', job('steelgrate'));
   run('a job stitches a cloak', 'C17 __mut_job makes graypelt_cloak', job('graypelt_cloak'));
   run('a job sets a plain ring', 'C17 __mut_job makes banded_signet', job('banded_signet'));
+  run('a job makes a Masterwork from bars alone', 'C17 __mut_job makes steel_sword_masterwork', job('steel_sword_masterwork'));
+  run('a job makes a Fine piece', 'C17 __mut_job makes steel_sword_fine', job('steel_sword_fine'));
   run('no job at all (the rule judges nothing)', 'C17 only 0', () => { JOBS_PLANT = []; return { restore: () => { JOBS_PLANT = null; } }; });
 
   /* C21 — one good in, a handful out at most (QA pass 13's "1 Raw Shrimp into 146", replanted three ways). */

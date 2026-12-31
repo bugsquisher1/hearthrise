@@ -98,7 +98,7 @@ function analyzerOf(tally, unitId, side) {
   if (!t) return null;
   const hero = side && side.member && side.member.hero;
   return { dealt: t.dealt, taken: t.taken, healed: t.healed,
-    report: reportProposal(t.report, barPlayedOf(hero ? hero.slots : null), gearWornOf(side && side.mi ? side.mi.equipment : null, side ? side.catalogue : null), imbueCounts(side && side.hs ? side.hs.tally : null)) };
+    report: reportProposal(t.report, barPlayedOf(hero ? hero.slots : null), gearWornOf(side && side.mi ? side.mi.equipment : null, side ? side.catalogue : null), imbueCounts(side && side.hs ? side.hs.tally : null), hero ? hero.wornTraits : null) };
 }
 
 /* THE RECORD OF A ROOM'S FIGHT, called or a keyed hall (Tyler 2026-11-05: a losing line naming the phase; hunt_session_tally.fight), display only: where the boss stood when this

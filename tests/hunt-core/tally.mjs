@@ -130,13 +130,13 @@ const cases = {
   'a-tally-fault-never-stops-the-settle': async () => {
     const { loadPlay, PLAY_TREES } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
     const { noteFaults, SETTLE_FAULT_TAG } = await import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/hunt-settle.js')).href);
-    const HUNTS = [['mosslight_glade', [20, 20], ['tank', 'healer']], ['muster_barrows', [1], ['tank']]];
+    const HUNTS = [['mosslight_glade', [20, 20], ['tank', 'healer']], ['krells_hold', [1], ['tank']]];
     const playOn = async (root) => {
       const P = await loadPlay(root);
       return HUNTS.map(([hunt, L, roles]) => {
         const wins = [];
         /* (Balanced: a tank's default is Defensive since 2026-12-22, and the lone one must die here. Muster Barrows, not the Warrens: with Stand Fast
-           on its bar a lone Level 1 tank lives through six minutes there since 2026-12-23) */
+           on its bar a lone Level 1 tank lives through six minutes there since 2026-12-23. Krell's Hold since a pack rests round its room, 2026-12-27: he lives through six at the Barrows too) */
         P.run(hunt, L, roles, { spanMs: 6 * 60000, windowMs: 120000, dropEnded: true, options: () => ({ stance: 'balanced' }), onWindow: (out) => {
           const { faults, members, ...rest } = out;
           wins.push({ out, faults: faults || [], value: JSON.stringify({ ...rest, members: members.map(({ analyzer, ...m }) => m) }) });
@@ -373,6 +373,28 @@ const cases = {
   /* AN-11 THE PROPOSAL IS IN THE DATABASE'S SHAPE (1053-hunt-report.sql hr_hunt_report_ok refuses any other, and a refused window counts
      toward a forfeit): ids [a-z0-9_] (a rule's 24 long), reasons [a-z_], at most 32 rules and 8 reasons a rule; a good report goes through
      whole, empty parts left out. */
+  /* HOW OFTEN EACH WORN TRAIT HELPED (Tyler 2026-12-28): a hero's own hits, hits taken and heals, and how many its Trait held on; no tick, no
+     food, no monster's own, each hero its own; said for the Traits worn alone, a Trait that never held at 0, and two windows add up. */
+  'report-traits': async (M) => {
+    const R = await import(pathToFileURL(join(M.root, 'src/core/hunt/report.js')).href + M.V), { TRAITS } = await import(pathToFileURL(join(M.root, 'src/data/traits.js')).href + M.V);
+    const w = [
+      ev('dmg', 1000, { u: 1, t: 8, amount: 5, tr: 'rams_head,snuffed' }), ev('dmg', 1100, { u: 1, t: 8, amount: 5 }), ev('dmg', 1150, { u: 1, t: 8, amount: 1, dot: true, tr: 'rams_head' }),
+      ev('dmg', 1200, { u: 8, t: 1, amount: 5, tr: 'numbed,hasks_bargain' }), ev('dmg', 1300, { u: 8, t: 1, amount: 5 }), ev('dmg', 1350, { u: 9, t: 2, amount: 5 }), ev('dmg', 1360, { u: null, t: 1, amount: 5 }),
+      ev('heal', 1400, { u: 2, t: 1, amount: 9, ability: 'greater_mend', tr: 'keepers_carry' }), ev('heal', 1450, { u: 2, t: 1, amount: 2, ability: 'no_ability', tr: 'keepers_carry' }), ev('heal', 1500, { u: 1, t: 1, amount: 4, item: 'wheat_bread' }), ev('heal', 1600, { u: 9, t: 8, amount: 4, spell: 'ooze' }),
+    ];
+    const t = M.tally.tallyEvents(w, Object.assign({}, ROSTER, { scale: { step: 600, fromMs: 1000, toMs: 2000, seats: { 1: 0, 2: 1 } } })).heroes;
+    const say = (r, ids) => JSON.stringify(R.reportProposal(r, null, null, null, ids && ids.map((id) => ({ id, rank: 1 }))).tr), one = say(t[1].report, ['rams_head', 'full_wick', 'numbed', 'keepers_carry', 'brimful', 'no_such', 'hasks_bargain']);
+    if (one !== '{"rams_head":1,"rams_head_of":2,"full_wick":0,"full_wick_of":2,"numbed":1,"numbed_of":2,"hasks_bargain":0,"hasks_bargain_of":2}') return 'hero 1 reads ' + one;
+    if (say(t[2].report, ['keepers_carry', 'numbed']) !== '{"keepers_carry":1,"keepers_carry_of":1,"numbed":0,"numbed_of":1}') return 'hero 2 reads ' + say(t[2].report, ['keepers_carry', 'numbed']);
+    if (say(t[1].report, null) !== undefined) return 'with nothing worn it reads ' + say(t[1].report, null);
+    const both = say(R.addReport(t[1].report, t[1].report), ['rams_head']);
+    if (both !== '{"rams_head":2,"rams_head_of":4}') return 'two windows read ' + both;
+    /* the database's cap (3591-trait-report.sql: 80 keys of 32 letters) holds the most a hero can wear: past it every settle of that hero is refused */
+    const { GEAR_STEPS: G } = await import(pathToFileURL(join(M.root, 'src/data/gear-steps.js')).href + M.V), most = 2 * Object.values(G.traitSlots).flat().length * Math.max(...Object.values(G.traitsByRarity));
+    if (most > 80) return 'a hero can wear Traits of ' + most + ' keys, past the database\'s 80';
+    const odd = Object.keys(TRAITS).filter((id) => !/^[a-z0-9_]{1,29}$/.test(id) || Object.hasOwn(TRAITS, id + '_of'));
+    return odd.length ? 'a Trait id the report cannot carry: ' + odd.join() : null;
+  },
   'report-proposal-shape': async (M) => {
     const R = await import(pathToFileURL(join(M.root, 'src/core/hunt/report.js')).href + M.V);
     const good = { low: { pm: 40, by: 'rat', blow: 'basic', at: 5 }, close: 1, fired: { e1: 2 }, waits: { e2: { mana: 1 } } };
@@ -598,6 +620,11 @@ const mutants = [
     edits: [['src/core/hunt/tally.js', 'const walk = roster && roster.scale ? ledgerWalk(events, roster.scale) : null;', "const walk = ledgerWalk(events, (roster && roster.scale) || { step: 0 });"]] },
   { name: 'the proposal keeps a source and a seat the database refuses', case: 'report-ledger',
     edits: [['src/core/hunt/report.js', 'const heal = capped12(r.heal, ID64, 16), took = capped12(r.took, SEAT, 10);', 'const heal = capped12(r.heal, /./, 16), took = capped12(r.took, /./, 10);']] },
+  { name: 'a tick counts as a hit', case: 'report-traits', edits: [['src/core/hunt/report.js', "ev.type !== 'heal') || ev.dot ||", "ev.type !== 'heal') ||"]] },
+  { name: 'a trade\'s cost counts as a hit helped', case: 'report-traits', edits: [['src/core/hunt/report.js', ' && TRAITS[x].raises === kind) bump', ') bump']] },
+  { name: 'food counts as a heal', case: 'report-traits', edits: [['src/core/hunt/report.js', '!mine || !heals(ABILITIES[ev.ability])', '!mine']] },
+  { name: 'a Trait that never held is left out', case: 'report-traits', edits: [['src/core/hunt/report.js', 'if (of > 0 && of <= MAX12) {', 'if (of > 0 && of <= MAX12 && seen[w.id]) {']] },
+  { name: 'the fold drops the Traits', case: 'report-traits', edits: [['src/core/hunt/report.js', "'attacks', 'countered', 'tr']) if", "'attacks', 'countered']) if"]] },
   { name: 'a window that does not close is let through', case: 'regen-closes-the-window',
     edits: [['src/core/hunt/tally.js', "    if (regen < 0) throw new Error(", "    if (false) throw new Error("]] },
 ];

@@ -10,13 +10,16 @@
 //   sideOf(st, piece)            which row's pick is ringed: 'seal', 'loot' or 'none'
 //   pickFind(st, item) · pickPiece(st, id) · pickSeals(st, seal)   the presses; the first two true when the pick was put away
 //   findFacts(p)                 its kind, what it does, and the sheet's rows
+//   placeFacts(p, fact)          the rows that say where a Rare or Signature comes from
 // Display only.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/details.js';
 import { ITEMS } from '../../data/items.js';
 import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
+import { huntName } from '../../session/party-sections.js';
 import { flavourOf } from '../item-lore.js';
+import { signaturesOn } from '../loot-odds.js';
 import { pieceLevel, traitRules } from '../piece-words.js';
 import { effectsOf, isWorn, skillWord, typeWords } from './inventory/item-facts.js';
 
@@ -49,4 +52,10 @@ export function findFacts(p) {
   const il = p.gear ? pieceLevel(p) : null, need = p.gear && it.reqLv > 1 ? (!it.reqSkill || it.reqSkill === 'level' ? t('details.need_level') : t('details.need_skill', { skill: skillWord(it.reqSkill) })) : '';
   return { kind: typeWords(p.base, null), rules: own.length || !words ? own : [{ head: '', text: words }],
     rows: [...(p.gear ? [] : effectsOf(p.base)), ...(il ? [[t('item.item_level'), whole(il)]] : []), ...(need ? [[need, whole(it.reqLv)]] : []), ...(p.n > 1 ? [[t('details.quantity'), whole(p.n)]] : [])] };
+}
+
+/* WHAT A SIGNATURE DROPS FROM AND HOW OFTEN, as the Loot tab says it, so the player knows how rare the find is and where the next one is; any other piece, its ground */
+export function placeFacts(p, fact) {
+  const x = p.signature && p.ground ? signaturesOn(p.ground).find((s) => s.id === p.signature) : null;
+  return x ? [fact(t('summary.rr_from'), x.monster), fact(t('summary.rr_odds'), t('hunts.odds_in', { n: whole(Math.round(1 / x.chance)) }))] : p.ground ? [fact(t('summary.rr_ground'), huntName(p.ground))] : [];
 }

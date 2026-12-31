@@ -113,7 +113,7 @@ async function huntsPure(imp) {
   const STORE = FIXTURE.hunt_settings.store;
   /* Who lives here: each creature's share of the ground's spawn points (Tyler 10-18: a common majority, some uncommon, a rare). */
   const cellar = residentsOf('mill_cellar').map((m) => m.id + ':' + m.band + ':' + m.level).join();
-  if (cellar !== 'cellar_spider:common:4,grain_beetle:uncommon:3,cellar_rat:uncommon:1,rat:uncommon:2,gnawler:rare:5') fails.push('AW-25 the Mill Cellar lives as ' + cellar);
+  if (cellar !== 'rat:common:2,grain_beetle:common:3,cellar_spider:common:4,cellar_rat:uncommon:1,gnawler:rare:5') fails.push('AW-25 the Mill Cellar lives as ' + cellar);
   const thicket = residentsOf('meadowbrook_thicket').map((m) => m.id + ':' + m.band).join();
   if (thicket !== 'gray_whelp:common,gray_wolf:common,briarcoat_wolf:uncommon,dire_gray:rare,grayjaw:rare') fails.push('AW-25 the Thicket lives as ' + thicket);
   for (const r of huntRows()) if (!residentsOf(r.hunt).some((m) => m.band === 'common')) fails.push('AW-25 ' + r.hunt + ' has no common creature');
@@ -853,7 +853,7 @@ async function checks(overrides, shots, opts) {
         if (!dots.cards) fails.push('AW-25 CONTROL: narrowed, no creature card wrapped');
         if (!dots.goDots) fails.push('AW-25 CONTROL: no Go as line has a dot to measure');
         if (dots.narrow.alone.length) fails.push('AW-25 a wrapped line starts or ends on a dot: ' + JSON.stringify(dots.narrow.alone));
-        if (p.name !== 'Mill Cellar' || p.theme !== HUNTS.mill_cellar.theme || mons !== 'cellar_spider:Level 4 · common|grain_beetle:Level 3 · uncommon|cellar_rat:Level 1 · uncommon|rat:Level 2 · uncommon|gnawler:Level 5 · boss')
+        if (p.name !== 'Mill Cellar' || p.theme !== HUNTS.mill_cellar.theme || mons !== 'rat:Level 2 · common|grain_beetle:Level 3 · common|cellar_spider:Level 4 · common|cellar_rat:Level 1 · uncommon|gnawler:Level 5 · boss')
           fails.push('AW-25 the Mill Cellar page reads ' + JSON.stringify({ name: p.name, theme: p.theme, mons }));
         /* the fixture hero wears Leather Boots, so the medium line reads first; the Cellar holds no Rare since the Hive Wasp left it
            (2026-12-25), so no creature carries one and the heading is away */
@@ -1093,7 +1093,7 @@ async function checks(overrides, shots, opts) {
           || sewer.sets.length !== 1 || !sewer.mons.some((m) => m.id === 'rat_king' && m.carrier && m.how === 'Level 10 · boss')) fails.push('AW-25 the Sewer page reads ' + JSON.stringify({ name: sewer.name, sets: sewer.sets, rares: sewer.rares, mons: sewer.mons.map((m) => m.id + ':' + m.how) }));
         /* the area casters, one note under the line (lane/d-area-playtest), never a taller card */
         const castNote = await page.evaluate((w) => { const n = document.querySelector(w + '.hw-hd-casts'); return n && !n.hidden ? n.textContent : null; }, W);
-        if (castNote !== 'Abilities: Heavy Blow (Sump Slime, Cistern Spider), Tail Lash (Rat King)') fails.push('AW-25 the Sewer\'s casters note reads ' + JSON.stringify(castNote));
+        if (castNote !== 'Abilities: Heavy Blow (Sump Slime, Cistern Spider), Mace Swing (Rat King)') fails.push('AW-25 the Sewer\'s casters note reads ' + JSON.stringify(castNote));
         const pp = await party();
         if (!pp || pp[0] !== 'Heroes: 1–4' || pp[1] !== 'Invite a player' || !/^To bring your other heroes, open Heroes\./.test(pp[2])) fails.push('AW-28 the Sewer page\'s party path reads ' + JSON.stringify(pp));
         /* Invite a player is a link: its words start on the section's edge with the lines around it, as Hunt prep's do (visual pass 2: a

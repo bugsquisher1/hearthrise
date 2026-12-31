@@ -4,7 +4,7 @@
 // Hunting review 2026-12-23 H48: under Details stood the old card's sentences, "Safe" and "Never under 25% health" (one hero's) over "The party fell
 // back 5 times, last when Barrow Pikeman took Una to 4% health" (the party's). Each fact is a row now, and says whose it is by where it stands:
 //   TIME IN HUNT        a row a hero, how long and what ended it, when they did not go home as one (../hunt-times.js)
-//   LOWEST HEALTH       a row a hero, with what struck it   ·   DEPTH  the Risk, where the hunt stood, the deepest and the last Retreat
+//   LOWEST HEALTH       a row a hero, with what struck it   ·   DEPTH  where the hunt stood, the deepest and the last Retreat
 //   IMBUEMENTS          a row a worn imbuement, what it did for its hero
 //   XP GAINED           a row a hero   ·   HEALING SOURCES  the party's   ·   SUPPLY CONSUMPTION  the party's, what ran out and the cost an hour
 //   ATTACKS COUNTERED   the party's, a row an attack with a Counter: stopped, of all it met
@@ -23,11 +23,10 @@ import { whole, gold, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { nameOf } from '../../session/item-sections.js';
-import { STANCE_IDS } from '../../session/danger-sections.js';
 import { changedSlot } from '../../hunt-view/hunt-report.js';
 import { sanitizeSummaries } from '../../hunt-view/summary-model.js';
 import { summariesOf } from '../../hunt-view/summary-recorder.js';
-import { firedByFood, healthPct, imbueDid, usedName } from '../hunt-report.js';
+import { firedByFood, healthPct, imbueDid, moveDid, usedName } from '../hunt-report.js';
 import { abilityName, itemName, monsterName, skillName } from '../widgets/bits.js';
 import { timesOf, stillOut } from '../hunt-times.js';
 import { depthOf, longestOf, partsOf } from './report-cards.js';
@@ -58,9 +57,7 @@ function healthRows(party) {
 
 function depthRows(cur, d) {
   if (!d) return [];
-  const risk = d.risk && STANCE_IDS.includes(d.risk) ? t('hunts.stance_' + d.risk) : '', at = (n) => whole(n) + ' / ' + whole(d.of);
-  const out = [risk ? [t('early.dc_risk'), d.after && d.risk !== 'bold' ? t('early.rd_risk_after', { stance: risk }) : risk] : null,
-    d.held !== null ? [t(cur.live ? 'early.rd_depth_now' : 'early.rd_depth_end'), at(d.held)] : null, d.deep !== null ? [t('early.rd_deepest'), at(Math.max(d.deep, d.held || 0))] : null,
+  const out = [d.held !== null ? [t(cur.live ? 'early.rd_depth_now' : 'early.rd_depth_end'), whole(d.held)] : null, d.deep !== null ? [t('early.rd_deepest'), whole(Math.max(d.deep, d.held || 0))] : null,
     [t('hud.ir_retreats'), whole(d.n) + (d.n >= HUNT_REPORT.fallsMax ? '+' : '')]];
   if (d.n > 0 && d.last) {
     const [name, pm, monster] = d.last;
@@ -81,12 +78,12 @@ function costRows(party, d) {
     .map(([depth, each]) => [t('early.rd_cost_at', { depth }), gold(each.reduce((n, x) => n + x[1], 0))]);
 }
 
-/* what each hero's imbuements did, its sessions of this hunt added up */
-function imbueRowsOf(party) {
+/* what each hero's imbuements did (`said` imbueDid) or its Talent Tree's own ability (moveDid), its sessions of this hunt added up */
+function countRowsOf(party, said) {
   return party.flatMap(({ name, card }) => {
     const sum = new Map();
     for (const c of partsOf(card)) for (const [im, n] of (c.report && c.report.imb) || []) sum.set(im, (sum.get(im) || 0) + n);
-    return imbueDid([...sum]).map(([imbue, did]) => [party.length > 1 ? name + ' · ' + imbue : imbue, did]);
+    return said([...sum]).map(([what, did]) => [party.length > 1 ? name + ' · ' + what : what, did]);
   });
 }
 
@@ -126,7 +123,8 @@ export function detailsOf({ cur, party, hero, prev, d, out = [] }) {
     { id: 'xp', title: t('summary.ir_fig_xp'), rows: party.length > 1 ? xp.map((x) => [x.name, t('summary.ir_xp', { amount: whole(x.card.xp) })]) : [] },
     { id: 'heal', title: t('early.rd_heal'), rows: heal },
     { id: 'attacks', title: t('early.rd_attacks'), rows: attackRows(d) },
-    { id: 'imb', title: t('satchel.imbuements'), rows: imbueRowsOf(party) },
+    { id: 'move', title: t('report.move_head'), rows: countRowsOf(party, moveDid) },
+    { id: 'imb', title: t('satchel.imbuements'), rows: countRowsOf(party, imbueDid) },
     { id: 'sup', title: t('hunting.supplies_used'), rows: supplyRows(party, d) },
     { id: 'use', title: t('report.rules_head'), of: party.length > 1 && who ? who.name : '', rows: who ? usageRows(who.card, prev) : [] },
   ].filter((s) => s.rows.length);

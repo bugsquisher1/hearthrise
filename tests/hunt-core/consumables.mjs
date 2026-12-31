@@ -25,6 +25,13 @@ const cases = {
     if (drinks(b.sc).length !== 1 || b.h.mana <= 10 || b.h.hp !== 100) return 'drink did not raise mana alone (hp ' + b.h.hp + ', mana ' + b.h.mana + ')';
     return null;
   },
+  /* a hero carrying a drink none of its slots names goes without (a player handed 1,200 Tomato Juice to each of four heroes set to Turnip Juice, 2026-12-30) */
+  'only-what-a-slot-names': (M) => {
+    const slot = (id) => ({ action: { type: 'consume', id }, conditions: M.conditions.suggestedConditions({ type: 'consume', id }), join: 'and' });
+    const play = (id) => { const x = oneHero(M, { hp: 100, mana: 10 }, { hs: supplySession(M, { bag: { tomato_juice: { loaded: 1200 } } }), bar: [slot(id)] }); steps(x.inst, x.sc, consume(M), 100, 0); return drinks(x.sc).length; };
+    const off = play('turnip_juice'), on = play('tomato_juice');
+    return off === 0 && on > 0 ? null : 'set to Turnip Juice it drank ' + off + ' times, set to Tomato Juice ' + on;
+  },
   /* CO-05 / CO-01: half at once, the other half over 6 s in 1 s ticks, exactly the amount. */
   'half-now-half-over-6s': (M) => {
     const { h, inst, sc } = oneHero(M, { hp: 40, maxHp: 210 }, { hs: supplySession(M, { bag: { cooked_trout: { loaded: 1 } } }) });
@@ -453,7 +460,7 @@ const mutants = [
   { name: 'the starter bar forgets its own drink (the store\'s juice only)', case: 'starter-bar',
     edits: [['src/data/start-kit.js', "  startSlot('d_drink_own', 'turnip_juice', 'self_mana_pct', 30),\n", '']] },
   { name: 'every hero gets the starter food, not only a new one', case: 'starter-bar',
-    edits: [['src/core/hunt/conditions.js', '  const fresh = !list.some(keep);', '  const fresh = !has(\'consume\');']] },
+    edits: [['src/core/hunt/conditions.js', '  const fresh = !list.some((s) => s && !slotProblem(s));', '  const fresh = !has(\'consume\');']] },
   { name: 'an empty stack stops eating (the store never takes over)', case: 'never-stops-when-out',
     edits: [['src/core/action-rules.js', "    if (!storeAllowed(hs)) return { why: 'store_off' };", "    if (hs) return { why: 'store_off' };"]] },
   { name: 'a store use the purse cannot pay ends nothing', case: 'never-stops-when-out',

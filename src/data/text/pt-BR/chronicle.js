@@ -44,4 +44,8 @@ export const CHRONICLE = {
   title_hold: 'Lorde Krell',
   teaser_hold: 'Há um castelo no fim da estrada.',
   page_hold: 'O castelo de Krell fica no alto da colina, no fim da estrada do norte. Seus homens andam pelas muralhas com lavradores que ele obrigou a trabalhar, e os vigias que Hask tirou da travessia naquela noite também acabaram na folha de pagamento dele. Os oficiais que ele desenterrou dos Túmulos da Companhia guardam sua cripta.\n\nKrell hoje é um homem velho. Passa os dias no salão, com a lista da companhia na mesa e aquele fogo às costas, e nunca pode deixá-lo apagar. No instante em que apagar, todos os soldados que ele matou estarão soltos, e todos sabem onde ele mora.\n\nO Guardião do Portão carrega a chave do salão. Se as histórias estiverem certas, aqueles soldados só vão descansar quando alguém matar Krell e queimar aquela lista na Grande Fogueira.',
+  title_roster: 'A Lista',
+  teaser_roster: 'Krell guarda uma lista na mesa.',
+  opens_roster: 'Abre após a derrota do Lorde Krell',
+  page_roster: 'Krell morreu diante do seu fogo, e o fogo não apagou. Os sacerdotes dele o acenderam antes que a maioria tivesse cabelos brancos, e ele nunca precisou de Krell.\n\nA lista ainda estava na mesa, ao lado do jantar. Não é um livro grande. Todos os nomes estão na letra do Capitão Hask, porque Krell o obrigou a anotar cada um que estava vendendo, e Krell riscava o nome quando o serviço estava feito. Hask é o último nome do livro. Esse ele também escreveu com a própria mão.\n\nPor isso os soldados ainda estão lá, no vau, nos túmulos e no Campo das Piras, e vão continuar se levantando até aquele livro queimar na Grande Fogueira. Ele nunca tinha saído do salão de Krell. Agora saiu.',
 };

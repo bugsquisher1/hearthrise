@@ -5,9 +5,10 @@
 // the shop's price. The rows and their numbers are ../../action-table.js tableOf's, the server's; what the hero can use now stands first and Show All
 // adds the rest. The markup is written when the rows change; the pick, the tick and the light are patched on it, so no row is redrawn under a pointer.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/ability.js';
 import '../../../data/text/late/configure.js';
 import '../../../data/text/late/ironhud.js';
-import { ABILITIES } from '../../../data/abilities.js';
+import { ABILITIES, areaSpec, heals, landsBlow, shells } from '../../../data/abilities.js';
 import { ATTACK_KINDS } from '../../../data/condition-metrics.js';
 import { dec } from '../../../data/lang.js';
 import { ITEMS } from '../../../data/items.js';
@@ -44,24 +45,26 @@ const pressed = (r) => ' role="option" data-hs-act="cfg" data-x="pick" data-type
 const tick = '<i class="cfa-tick" role="img" data-tip="held" aria-label="' + esc(t('ironhud.on_bar')) + '">✓</i>';
 
 const familyOf = (id) => { const r = ABILITIES[id], f = r && r.rune && ITEMS[r.rune] ? ITEMS[r.rune].family : null; return f && RUNE_FAMILIES[f] ? RUNE_FAMILIES[f].label : ''; };
+/* what a cast is for where it is no plain blow, in a word: a new player picked the second ability by its name alone (played 2026-12-30) */
+export const kindOf = (id) => { const r = ABILITIES[id]; return !r ? '' : landsBlow(r) ? (r.type === 'area' || areaSpec(r) || r.spreads ? t('ability.kind_area') : '') : heals(r) ? t('ironhud.healing') : shells(r) ? t('ironhud.shield') : ''; };
 /* `out`: the ability on the bar this one takes the place of, said before it is pressed (a player, 2026-12-25: "my skill goes away when i added other one") */
 const abilityHtml = (ctx, r, out) => '<button type="button" class="cfa-ab' + lock(r) + '"' + pressed(r) + '>' + actionIconHtml(ctx.glyphs, r.action) + '<span><b>' + esc(r.name) + '</b><small>'
-  + (out && !r.locked ? '<u class="is-swap">' + esc(t('configure.swaps', { name: out })) + '</u>' : r.locked ? esc(r.need || '') : (r.amount > 0 ? '<u class="is-mana">' + esc(t('configure.mana', { n: r.amount })) + '</u>' : '') + '<u>' + esc(r.cooldown) + '</u>' + esc(familyOf(r.action.id))) + '</small></span>' + tick + '</button>';
+  + (out && !r.locked ? '<u class="is-swap">' + esc(t('configure.swaps', { name: out })) + '</u>' : r.locked ? esc(r.need || '') : (r.amount > 0 ? '<u class="is-mana">' + esc(t('configure.mana', { n: r.amount })) + '</u>' : '') + '<u>' + esc(r.cooldown) + '</u>' + esc(familyOf(r.action.id) || kindOf(r.action.id))) + '</small></span>' + tick + '</button>';
 const part = (name, rows, ctx, outOf) => (rows.length ? IK.sec(name) + '<div class="cfa-two">' + rows.map((r) => abilityHtml(ctx, r, outOf(r.action.id))).join('') + '</div>' : '');
 
-/* a supply's cells: what it restores or adds, its price, the price of a hundred, what is carried */
+/* a supply's cells: what it restores or adds, its price, the price of a hundred, how many the hero can use */
 const DASH = '—';
-const carriedWords = (r) => (r.carry === 'store' || (!(r.carry > 0) && r.price !== null) ? t('ironhud.shop') : r.carry === null ? DASH : whole(r.carry));
-const cellsOf = (r) => (r.kind === 'ammo' ? [r.amount ? '+' + r.amount : DASH, r.free ? t('configure.free') : r.per === null ? DASH : gold(Math.round(r.per * 100)), carriedWords(r)]
-  : [r.amount === null ? DASH : whole(r.amount), r.price === null ? DASH : gold(r.price), r.per === null ? DASH : t('configure.gp', { n: dec((r.per * 100).toFixed(1)) }), carriedWords(r)]);
+const stockWords = (r) => (r.carry === 'store' || (!(r.carry > 0) && r.price !== null) ? t('ironhud.shop') : r.carry === null ? DASH : whole(r.carry));
+const cellsOf = (r) => (r.kind === 'ammo' ? [r.amount ? '+' + r.amount : DASH, r.free ? t('configure.free') : r.per === null ? DASH : gold(Math.round(r.per * 100)), stockWords(r)]
+  : [r.amount === null ? DASH : whole(r.amount), r.price === null ? DASH : gold(r.price), r.per === null ? DASH : t('configure.gp', { n: dec((r.per * 100).toFixed(1)) }), stockWords(r)]);
 const nameOf = (r) => (Object.hasOwn(ATTACK_KINDS, r.action.id) ? t('configure.equipped_ammo') : r.name);
 const rowHtml = (ctx, r, worn) => {
   const under = r.locked ? r.need || '' : Object.hasOwn(ATTACK_KINDS, r.action.id) && worn ? itemName(worn) : '';
   return '<button type="button" class="cfa-row' + lock(r) + '"' + pressed(r) + '>' + actionIconHtml(ctx.glyphs, Object.hasOwn(ATTACK_KINDS, r.action.id) && worn ? { type: 'attack_with_item', id: worn } : r.action)
     + '<span><b>' + esc(nameOf(r)) + '</b>' + tick + (under ? '<small>' + esc(under) + '</small>' : '') + '</span>' + cellsOf(r).map((v) => '<span class="cfa-n">' + esc(v) + '</span>').join('') + '</button>';
 };
-const HEADS = Object.freeze({ food: ['hud.hp', 'configure.price', 'configure.per_100', 'hud.ir_carried'], drink: ['hud.mana', 'configure.price', 'configure.per_100', 'hud.ir_carried'],
-  ammo: ['ironhud.damage', 'configure.per_100_shots', 'hud.ir_carried'] });
+const HEADS = Object.freeze({ food: ['hud.hp', 'configure.price', 'configure.per_100', 'ironhud.can_use'], drink: ['hud.mana', 'configure.price', 'configure.per_100', 'ironhud.can_use'],
+  ammo: ['ironhud.damage', 'configure.per_100_shots', 'ironhud.can_use'] });
 const RUN = Object.freeze({ food: 'hud.food', drink: 'hud.drink', ammo: 'ironhud.ammo_used' });
 
 /**

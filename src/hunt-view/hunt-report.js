@@ -15,8 +15,7 @@
 //                         (danger-sections.js depthOf), never a raw step. `held` the depth the hunt stood at (an ended one's
 //                         risk_end / danger_end, an open one's `danger` section), `deep` the deepest the report counted, `n` the
 //                         falls back the report keeps (the last HUNT_REPORT.fallsMax), `last` the newest one's hero, HP permille (0:
-//                         it died) and monster, `after` true when a hero died in it (the rest of the hunt played one Risk safer:
-//                         danger.js RISKS afterDeath). Null off the scale.
+//                         it died) and monster. Null off the scale.
 //                         THE LEDGER (19-power-ledger L7) rides it: `heal` [[source, pm]] the company's healing by source (the largest
 //                         HUNT_REPORT.ledgerShown, each a share of all of it), `took` [[name, seat, pm]] each seat's share of the damage
 //                         taken, largest first, `sup` [[depth, gold an hour]] the store supplies at the depths held longest (at least
@@ -43,8 +42,8 @@ const lastFall = (falls) => { const f = falls[falls.length - 1]; return [f.name 
 /**
  * The cause line's facts (see the header).
  * @param {ReturnType<typeof import('../session/report-sections.js').reportFrom>} rep
- * @param {{ hunt?: string|null, risk?: string|null, step?: number|null, from?: string|null, deaths?: object[], since?: number }} o  the ground, the Risk and step the hunt
- *   stood at, the Risk it was picked on (an open hunt's) and this hero's deaths in it
+ * @param {{ hunt?: string|null, risk?: string|null, step?: number|null, deaths?: object[], since?: number }} o  the ground, the Risk and step the hunt
+ *   stood at
  */
 export function depthFacts(rep, o = {}) {
   if (!onScale(o.hunt)) return null;
@@ -52,11 +51,8 @@ export function depthFacts(rep, o = {}) {
   if (!held && !deep) return null;
   const all = rep && Array.isArray(rep.falls) ? rep.falls : [], falls = all.filter((x) => !(x.at <= o.since));   // `since`: the return card's, its own absence's
   return { risk: STANCE_IDS.includes(o.risk) ? o.risk : null, held: held ? held.depth : null, deep: deep ? deep.depth : null,
-    of: Math.max(held ? held.of : 0, deep ? deep.of : 0), n: falls.length, last: falls.length ? lastFall(falls) : null, ...(settled(all, o) ? { after: true } : {}), ...ledgerFacts(rep, o.hunt, held ? held.depth : null, held ? o.step : null) };
+    of: Math.max(held ? held.of : 0, deep ? deep.of : 0), n: falls.length, last: falls.length ? lastFall(falls) : null, ...ledgerFacts(rep, o.hunt, held ? held.depth : null, held ? o.step : null) };
 }
-
-/* Did a death settle this hunt's Risk (danger.js RISKS afterDeath)? A fall at no health, this hero's own death, or the open hunt's Risk off the one picked. */
-const settled = (falls, o) => falls.some((x) => x.pm === 0) || (Array.isArray(o.deaths) && o.deaths.length > 0) || (!!o.from && o.from !== o.risk);
 
 /* THE LEDGER'S FACTS (the header's `heal`, `took`, `sup`): shares in permille of the whole, the server's counters only. */
 function ledgerFacts(rep, hunt, heldDepth = null, heldStep = null) {

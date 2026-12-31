@@ -18,7 +18,7 @@
 //   TP-1 THE PRESS IN TOWN (21 7.5 step 5): lit, the Level 60 hero's Steel sword row reads Temper 0, the next rank's server quote (the band's
 //        Fine Tempering Salts and the fee, hr_temper_rank_quote) and the salts held in the bag and Storage; its body row (Mithril, no Mithril
 //        salts held) is off and says how many more. The first press only ASKS (its words name the salts, the gold and the purse left); the
-//        next is ONE hr_temper_rank at the quoted fee whose answer is the hero (no re-read: rule 11): rank 1 seated, Item Level 42 (+2), the
+//        next is ONE hr_temper_rank at the quoted fee whose answer is the hero (no re-read: rule 11): rank 1 seated, Item Level 44 (+4), rank 2 open at Level 50 and short of salts, the
 //        salts taken from the bag then Storage, the purse the fee lighter, one journal row. A reload reads it. Worn Mithril, the row says
 //        Not seated and offers the server's seat price; ask, then ONE hr_temper_seat: seated on the new tier.
 //   TP-2 BOTH PATHS: the closed hunt (90 s windows, the world tick) and the viewed one (30 s, the player's hello) from one anchor store the same
@@ -38,6 +38,9 @@ import { isMain } from './_is-main.mjs';
 import { bootReplay, closeReplays, ROOT } from './schema-replay.mjs';
 import { prepare } from '../tools/settle-cost.mjs';
 import { plant } from './hunt-core/fixtures/h1.js';
+import { TEMPER_STEPS } from '../src/data/temper.js';
+
+const RISE = TEMPER_STEPS.ilPerRank;   // item Levels a rank gives
 
 const GROUND = 'hasks_ford';
 const ANCHOR = Date.UTC(2026, 10, 1, 12, 0, 0);
@@ -156,7 +159,7 @@ async function townPresses(C, { db, uids }, out, ev) {
   /* the answer: ONE hr_temper_rank, the hero from its envelope */
   await a.press('weapon');
   const r1 = a.row('weapon'), h1 = await held(db, A, SALTS), j1 = await journal(db, A);
-  if (JSON.stringify(a.calls) !== '["hr_temper_rank"]' || !r1 || r1.rank !== 1 || r1.kind !== 'locked' || r1.level !== 42 || r1.nextAt !== 80
+  if (JSON.stringify(a.calls) !== '["hr_temper_rank"]' || !r1 || r1.rank !== 1 || r1.kind !== 'rank' || !r1.why || r1.level !== 40 + RISE || r1.nextAt !== 2 * TEMPER_STEPS.rankEvery
       || C.IS.goldOf(a.cs) !== g0 - Q.fee || await purse(db, A) !== g0 - Q.fee || h1.bag !== 0 || h1.storage !== 5 - (Q.kits - 1)
       || j1.length !== 1 || j1[0].intent !== 'temper:weapon:' + Q.fee || a.msg() !== C.T.t('shop.temper_done', { slot: 'Weapon', rank: 1 })) {
     out.push('TP-1 the answered press sent ' + JSON.stringify(a.calls) + ' and the hero reads ' + JSON.stringify({ row: r1, gold: C.IS.goldOf(a.cs), was: g0, fee: Q.fee, held: h1, journal: j1, line: a.msg() }));
@@ -165,7 +168,7 @@ async function townPresses(C, { db, uids }, out, ev) {
   const again = heroClient(C, db, A, () => true);
   await again.cs.load();
   const r2 = again.row('weapon');
-  if (!r2 || r2.rank !== 1 || r2.level !== 42) out.push('TP-1 a reload reads ' + JSON.stringify(r2));
+  if (!r2 || r2.rank !== 1 || r2.level !== 40 + RISE) out.push('TP-1 a reload reads ' + JSON.stringify(r2));
   again.cs.close();
   /* a higher tier worn: the rank waits for its re-seat at the server's price */
   await db.query("update public.player_equipment set item_id = $2 where user_id = $1 and slot = 0 and equip_slot = 'weapon'", [A, NEW_WEAPON]);
@@ -179,7 +182,7 @@ async function townPresses(C, { db, uids }, out, ev) {
   await a.press('weapon');
   await a.press('weapon');
   const s1 = a.row('weapon'), t1 = await temperRows(db, A);
-  if (JSON.stringify(a.calls) !== '["hr_temper_seat"]' || !s1 || s1.kind !== 'locked' || s1.level !== ilNew + 2 || await purse(db, A) !== g1 - seat
+  if (JSON.stringify(a.calls) !== '["hr_temper_seat"]' || !s1 || s1.kind !== 'rank' || s1.level !== ilNew + RISE || await purse(db, A) !== g1 - seat
       || t1.length !== 1 || t1[0].seated_tier !== Math.floor(ilNew / 20) || a.msg() !== C.T.t('shop.temper_seat_done', { slot: 'Weapon' })) {
     out.push('TP-1 the re-seat sent ' + JSON.stringify(a.calls) + ' and reads ' + JSON.stringify({ row: s1, rows: t1, paid: g1 - await purse(db, A), seat, line: a.msg() }));
   }

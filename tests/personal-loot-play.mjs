@@ -64,7 +64,7 @@ const KITS = Object.freeze({
   healer: { weapon: 'practice_staff', body: 'apprentice_body' },
 });
 const OFF_WEIGHT = 0.15, OFF_WEAPON = 0.2;
-const WAYS = Object.freeze({ tank: { weight: 'heavy', weapon: 'sword', shield: true }, ranger: { weight: 'medium', weapon: 'ranged', shield: false },
+const WAYS = Object.freeze({ tank: { weight: 'heavy', weapon: 'shield', shield: true }, ranger: { weight: 'medium', weapon: 'ranged', shield: false },
   mage: { weight: 'light', weapon: 'destruction', shield: false }, healer: { weight: 'light', weapon: 'restoration', shield: false } });
 
 /* a seeded stream that records every chance asked of it (the rewards' dice: chance, int, next) */

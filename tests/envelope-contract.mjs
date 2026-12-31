@@ -38,6 +38,7 @@
 //  PENDING with an owner. --mutate renames one field per server producer
 //  (and the settle response's timeline keys) and each must go red.
 // ════════════════════════════════════════════════════════════════════════
+import { isShutKind } from '../src/session/open-jobs.js';
 import { readFileSync, readdirSync, statSync, mkdtempSync, cpSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -154,7 +155,7 @@ function contract(R, cs, body, tl) {
   need('party', !!mine && isNum(mine.staminaMs) && mine.staminaMs > 0 && !!theirs && theirs.staminaMs === null, 'the seats\' stamina reads ' + JSON.stringify([mine && mine.staminaMs, theirs && theirs.staminaMs]));
   /* 1532-hunt-report-numbers.sql: the hunt's own totals and the creatures it killed for the first time, from a real settle */
   const told = body.hunt && body.hunt.session && body.hunt.session.tally;
-  need('hunt', !!told && isNum(told.dealt) && told.dealt > 0 && isNum(told.healed) && isNum(told.taken) && told.taken > 0 && Array.isArray(told.first_kills) && told.first_kills.length > 0
+  need('hunt', !!told && isNum(told.dealt) && told.dealt > 0 && isNum(told.healed) && isNum(told.taken) && told.taken >= 0 && Array.isArray(told.first_kills) && told.first_kills.length > 0
     && told.first_kills.every((id) => !!R.M.MONSTERS[id]), 'the tally says ' + JSON.stringify(told && { dealt: told.dealt, healed: told.healed, taken: told.taken, first_kills: told.first_kills }));
   const pm = R.PS.partyMembershipOf(cs);
   /* THE PARTY'S ONE RULE (1093-party-rule.sql hr_party_leave_together_of): the leader's line, unsaid All come home (1111-party-home-together.sql,
@@ -262,6 +263,9 @@ function contract(R, cs, body, tl) {
   // train after a job (1687-job-then-train.sql): a hero that never set it reads off, with no last job
   const jt = R.JT.jobThenOf(cs);
   need('job_then', !!jt && jt.train === null && jt.last === null, 'jobThenOf yields ' + JSON.stringify(jt) + ' from ' + JSON.stringify(body.job_then));
+  // the Work Queue (3621-work-queue.sql): a hero with nothing lined up reads an empty queue and its size
+  const jq = R.WQ.queueOf(cs);
+  need('job_queue', !!jq && jq.max === 3 && jq.jobs.length === 0 && jq.skipped.length === 0, 'queueOf yields ' + JSON.stringify(jq) + ' from ' + JSON.stringify(body.job_queue));
   // each ground's Setup (2026-12-05-hunt-setup-per-ground.sql `hunt_setup`, read by company-sections.js groundSetupOf for Go as and the plan)
   const hs = body.hunt_setup;
   const hk = hs && typeof hs === 'object' ? Object.keys(hs) : [];
@@ -300,7 +304,7 @@ function contract(R, cs, body, tl) {
   // the recruit press (1053-recruits.sql, Tyler RD-Q6 a): this account's one hero, past the press's Level, is offered it: three recruits in
   // the empty slots at a Level no higher than the hero's, each a job the company lacks
   const rc = R.RC.recruitsOf(cs);
-  need('recruits', !!rc && rc.ready === true && Number.isInteger(rc.at) && rc.at > 1 && Number.isInteger(rc.level) && rc.level >= rc.at && rc.slots.length === 3
+  need('recruits', !!rc && rc.ready === true && Number.isInteger(rc.at) && rc.at >= 1 && Number.isInteger(rc.level) && rc.level >= rc.at && rc.slots.length === 3
     && !rc.slots.includes(rc.first) && rc.sets.length === 3 && new Set(rc.sets).size === 3,
     'recruitsOf yields ' + JSON.stringify(rc) + ' from ' + JSON.stringify(body.recruits));
   // the hero's own counters (`progress`, 1533-lifetime-hunting.sql): its finished hunts, their time and its Rares, the Character screen's lifetime rows
@@ -529,6 +533,12 @@ function sheetContract(R, cs, body) {
   /* mounts (1569-mounts.sql hr_mounts_view): projected and null while the `mounts` switch is off, and the reader yields no section */
   need('mounts', 'mounts' in body && body.mounts === null && R.MT.mountsOf(cs) === null,
     'mountsOf yields ' + JSON.stringify(R.MT.mountsOf(cs)) + ' from ' + JSON.stringify(body.mounts));
+  /* daily (3593-daily-rewards.sql hr_daily_view) and pup (3595-wolf-pup.sql hr_pup_view), after the first claim (seedS2): the second reward is next and waits, the
+     first is read back, and the pup it brought follows this hero */
+  const dr = R.DR.dailyOf(cs), pp = R.HL.pupOf(cs);
+  need('daily', !!dr && dr.n === 2 && dr.ready === false && dr.gives.length === 3 && !!dr.last && dr.last.pick === 'borax' && dr.last.qty === 1 && Number.isFinite(Date.parse(dr.endsAt)),
+    'dailyOf yields ' + JSON.stringify(dr) + ' from ' + JSON.stringify(body.daily));
+  need('pup', !!pp && pp.slot === 0 && pp.stage === 1 && R.HL.heroPup(cs) === 1, 'pupOf yields ' + JSON.stringify(pp) + ' from ' + JSON.stringify(body.pup));
   /* tally_party (1177-tally-party.sql): a hero in no party reads its setting off and no card */
   const tp = R.TP.tallyPartyOf(cs);
   need('tally_party', !!tp && tp.follow === false && tp.asks.length === 0, 'tallyPartyOf yields ' + JSON.stringify(tp) + ' from ' + JSON.stringify(body.tally_party));
@@ -536,6 +546,10 @@ function sheetContract(R, cs, body) {
      projected (the key is there, null) and the reader yields none */
   need('hunt_equip', 'hunt_equip' in body && body.hunt_equip === null && Array.isArray(R.HE.huntEquipOf(cs)) && R.HE.huntEquipOf(cs).length === 0,
     'huntEquipOf yields ' + JSON.stringify(R.HE.huntEquipOf(cs)) + ' from ' + JSON.stringify(body.hunt_equip));
+  /* quests (3592-account-quests.sql): a new account's First Steps, nothing claimed, the first one open and every piece it gives a real item */
+  const qs = R.QS.questsOf(cs);
+  need('quests', !!qs && qs.claimed.size === 0 && qs.step === 1 && qs.open.length === 1 && qs.open[0].id === 'mill_cellar' && qs.open[0].gives.length > 0,
+    'questsOf yields ' + JSON.stringify(qs && { ...qs, claimed: [...qs.claimed] }) + ' from ' + JSON.stringify(body.quests));
   const dl = R.CS.deathLogOf(cs);
   need('death_log', !!dl && dl.length === 1 && dl[0].monster === 'rat' && dl[0].xp === 5 && !!dl[0].hunt,
     'deathLogOf yields ' + JSON.stringify(dl) + ' from ' + JSON.stringify(body.death_log));
@@ -549,7 +563,7 @@ export const CONTRACT_KEYS = Object.freeze(['hunt', 'hunt_track', 'hunt_events',
   'skill_inputs', 'setup_slots', 'titles', 'temper_steps', 'imbues', 'bag_expand', 'gm', 'hallmark', 'level', 'skill_levels', 'live_events', 'notices', 'training', 'factions', 'hunt_after', 'boss_halls',
   'tally_party', 'tower', 'key_ring', 'entry_gates', 'catacomb', 'features', 'hearth_fire', 'presence', 'company', 'hunt_setup', 'recruits', 'danger',
   'work_day', 'gold_estimate', 'watched', 'talents', 'pieces', 'hunt_settle', 'trade_jobs', 'flame', 'weapon_glow', 'mounts', 'hall_works', 'hunt_equip',
-  'leave_then', 'crowns', 'world_boss', 'clan_boss', 'job_then']);
+  'leave_then', 'crowns', 'world_boss', 'clan_boss', 'job_then', 'daily', 'pup', 'quests', 'job_queue']);
 
 /* What lane S2's sections are seeded with before the settle (each verb through the real RPC). */
 const SEED = Object.freeze({ name: 'Contract Hero', inviter: 'Contract Inviter', lock: 'cooked_shrimp', loot: 'normal_log',
@@ -579,6 +593,9 @@ async function seedS2(db, M, H) {
     await db.query('insert into public.hunt_session_tally (session_id, user_id, slot, xp, coins) values ($1, $2, 0, $3::jsonb, $4)', [id, me, JSON.stringify({ level: xp }), coins]);
     await db.query('select public.hr_hunt_best_fold($1)', [id]);
   };
+  /* daily and pup: the first of the Premium daily rewards, taken by the verb while it hunts, so it lies in Storage */
+  if (await H.one(db, "select public.hr_feature_on('daily_reward', $1)", [me])) await ok(me, "select public.hr_daily_claim(0, 1, 'borax')");
+  await db.query("select set_config('request.jwt.claim.sub', '', true)");
   await past('3 hours', 500, 0);
   /* hunt_bests: an earlier 30-minute solo hunt on the Mill Cellar, finished and folded by the server's own fold
      (2026-11-04-hunt-bests.sql): 1,000 XP and 100 gp of coins in half an hour = 2,000 XP and 200 gp an hour. */
@@ -617,7 +634,7 @@ async function readers(root) {
     TS: await import(u('src/session/tally-sections.js')), JW: await import(u('src/session/jewelry-sections.js')), WB: await import(u('src/session/world-boss.js')), CB: await import(u('src/session/clan-boss.js')), LE: await import(u('src/session/live-event-sections.js')), NS: await import(u('src/session/notice-sections.js')),
     TR: await import(u('src/session/training-sections.js')), FX: await import(u('src/session/faction-sections.js')),
     TWR: await import(u('src/session/tower-sections.js')), CAT: await import(u('src/session/catacomb-sections.js')),
-    HA: await import(u('src/session/hunt-after-sections.js')), JT: await import(u('src/session/job-then-sections.js')), CO: await import(u('src/session/company-sections.js')), DG: await import(u('src/session/danger-sections.js')),
+    HA: await import(u('src/session/hunt-after-sections.js')), JT: await import(u('src/session/job-then-sections.js')), WQ: await import(u('src/session/job-queue.js')), CO: await import(u('src/session/company-sections.js')), DG: await import(u('src/session/danger-sections.js')),
     GE: await import(u('src/session/gold-estimate-sections.js')), HW: await import(u('src/session/hall-works-sections.js')),
     RC: await import(u('src/session/recruit-sections.js')), LT: await import(u('src/session/leave-then-sections.js')),
     CR: await import(u('src/session/crowns-sections.js')),
@@ -625,8 +642,9 @@ async function readers(root) {
     TD: await import(u('src/data/roads.js')), RO: await import(u('src/core/roads.js')),
     WG: await import(u('src/session/weapon-glow-sections.js')),
     MT: await import(u('src/session/mount-sections.js')),
+    DR: await import(u('src/session/daily-reward.js')), HL: await import(u('src/session/hero-look.js')),
     CIF: await import(u('src/shell/windows/character/iron-facts.js')),
-    TP: await import(u('src/session/tally-party.js')),
+    TP: await import(u('src/session/tally-party.js')), QS: await import(u('src/session/quest-sections.js')),
     HW: await import(u('src/session/hall-works-sections.js')), HWD: await import(u('src/data/hall-works.js')),
     PC: await import(u('src/session/piece-sections.js')),
     HE: await import(u('src/session/hunt-equip-sections.js')),
@@ -668,6 +686,8 @@ async function realBody(db, M, H) {
     await H.settleTo(db, M, t);
     poses.push(await H.one(db, 'select public.hr_hunt_section_view($1::uuid, 0)', [H.UIDS[0]]));
   }
+  /* what each seat took: with two tanks an enemy goes to the one that holds the pull (2026-12-26), so the other may take nothing */
+  const took = (await db.query("select user_id, coalesce((taken->>'total')::bigint, 0)::int as n from public.hunt_session_tally")).rows;
   await seedS2(db, M, H);
   /* LIVE EVENTS (1043-hearthrise.sql): the XP switch on for everyone and the Hearthrise's window holding now (inside this test's
      transaction only), so the section lists it and the fire is projected; set AFTER the settle above, so no settle number moves. */
@@ -705,7 +725,7 @@ async function realBody(db, M, H) {
   const at = h.from + 6 * 60000 + 60000;
   const v = await M.HS.settleHunt({ exec, user: H.UIDS[0], slot: 0, mode: 'settle', bucket: null, project: true,
     grounds: H.groundsOf(M), atMs: at, minWindowMs: 0 });
-  return { v, h, poses };
+  return { v, h, poses, took };
 }
 
 /* The engine's `sheet` verb module from `root` (the edge mutants load a mutated copy). */
@@ -714,7 +734,9 @@ const loadSheet = (root) => import(pathToFileURL(join(root, FN, 'character-sheet
 async function check(db, M, H, R, SH) {
   const problems = [];
   await H.inTx(db, async () => {
-    const { v, poses } = await realBody(db, M, H);
+    const { v, poses, took } = await realBody(db, M, H);
+    const own = took.find((x) => x.user_id === H.UIDS[0]), says = v && v.body && v.body.hunt && v.body.hunt.session && v.body.hunt.session.tally;
+    if (!took.some((x) => x.n > 0) || !own || !says || says.taken < own.n) problems.push({ sec: 'hunt', msg: 'the damage taken reads ' + JSON.stringify([says && says.taken, took]) });
     if (!v || v.status !== 200 || !v.body || v.body.ok !== true || v.body.settled !== true) {
       problems.push({ sec: 'CONTROL', msg: 'the player-door settle answered ' + JSON.stringify(v && { status: v.status, reason: v.reason, body: v.body && { ok: v.body.ok, settled: v.body.settled, error: v.body.error } }) });
       return;
@@ -771,7 +793,9 @@ async function jobsContract(db, M, R, H) {
   const raw = await as('select public.hr_trade_job_quotes(0)');
   const list = await read();
   need(raw && raw.ok === true && raw.recipes.length >= 100, 'hr_trade_job_quotes answered ' + JSON.stringify(raw).slice(0, 200));
-  need(!list.loading && !list.off && list.rows.length === raw.recipes.length, 'the Jobs list reads ' + JSON.stringify({ loading: list.loading, off: list.off, why: list.why, rows: list.rows.length, raw: raw.recipes.length }));
+  /* the page leaves out the jobs nobody can start (src/session/open-jobs.js: the Masterwork ones, 2026-12-27), and no other */
+  const shown = raw.recipes.filter((r) => !isShutKind(r.kind));
+  need(!list.loading && !list.off && list.rows.length === shown.length && shown.length > 100, 'the Jobs list reads ' + JSON.stringify({ loading: list.loading, off: list.off, why: list.why, rows: list.rows.length, raw: raw.recipes.length }));
   const bad = list.rows.filter((r) => { const x = raw.recipes.find((y) => y.id === r.id); return !x || r.face !== x.face || r.trade !== x.trade || r.rLevel !== x.r_level || (!x.inputs || typeof x.inputs !== 'object' || JSON.stringify(Object.entries(r.inputs).sort()) !== JSON.stringify(Object.entries(x.inputs).sort()))
     || !r.quote || r.quote.ok !== x.quote.ok || (x.quote.ok ? r.quote.count !== x.quote.count || r.quote.fee !== x.quote.fee || !(r.quote.lenMs > 0) : r.quote.error !== x.quote.error); });
   need(!bad.length, bad.length + ' rows are not the server\'s, first ' + JSON.stringify([bad[0], bad[0] && raw.recipes.find((y) => y.id === bad[0].id)]).slice(0, 400));
@@ -793,7 +817,8 @@ async function jobsContract(db, M, R, H) {
   return out;
 }
 
-/* Each mutant renames ONE server field; the named section must go red. */
+// mutant-anchors: supabase/migrations/3263-friend-joins.sql
+/* Each mutant renames ONE server field (or empties it: the inviter's name); the named section must go red. */
 const DB_MUTANTS = [
   ['hunt', 'public.hr_hunt_section_view(uuid,integer)', "'session_id', s.id,", "'sessionid', s.id,"],
   ['hunt', 'public.hr_hunt_section_view(uuid,integer)', "'mana_regen', case", "'manaregen', case"],
@@ -831,7 +856,7 @@ const DB_MUTANTS = [
   ['setup_slots', 'public.hr_setup_slots_view(uuid,integer)', "jsonb_build_object('count', v_lim,", "jsonb_build_object('slots', v_lim,"],
   ['titles', 'public.hr_titles_view(uuid,integer)', "'rows', coalesce(jsonb_agg(", "'list', coalesce(jsonb_agg("],
   ['titles', 'public.hr_titles_view(uuid,integer)', "'have', case when t.slayer", "'count', case when t.slayer"],
-  ['party_invites', 'public.hr_party_invites_view(uuid,integer)', "'from', public.hr_character_name(", "'sender', public.hr_character_name("],
+  ['party_invites', 'public.hr_party_invites_view(uuid,integer)', 'then public.hr_social_name(i.from_user) else public.hr_character_name(i.from_user, i.from_slot) end', 'then null else null end'],
   ['party_notices', 'public.hr_party_notices_view(uuid,integer)', "'who', left(public.hr_character_name(", "'actor', left(public.hr_character_name("],
   ['time_blocks', 'public.hr_time_quote(uuid,integer,text)', "'ceiling_ms', v_ceil, 'block_ms', v_block,", "'ceiling_ms', v_ceil, 'block', v_block,"],
   /* the ONE-Blessing view (1063-level-costs.sql) builds its one-row `tiers` with jsonb_build_array */

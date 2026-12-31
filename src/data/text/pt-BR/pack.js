@@ -7,10 +7,14 @@ import { HEARTH } from './hearth.js';
 import { CARRY } from './carry.js';
 import { ROSTER } from './roster.js';
 import { EARLY } from './early.js';
+import { TRIALS } from './trials.js';
 import { GIFT } from './gift.js';
+import { QUESTS } from './quests.js';
+import { DAILY } from './daily.js';
 import { ENTRY } from './entry.js';
 import { CHARACTER } from './character.js';
 import { SINKS } from './sinks.js';
+import { SALVAGE } from './salvage.js';
 import { FORGE } from './forge.js';
 import { TALENTS } from './talents.js';
 import { TALLY } from './tally.js';
@@ -93,7 +97,10 @@ import { HOUSE } from './house.js';
 import { JEWEL } from './jewel.js';
 import { CREW } from './crew.js';
 import { READY } from './ready.js';
+import { ARENA } from './arena.js';
 import { GEAR } from './gear.js';
+import { PERK } from './perk.js';
+import { PHONE } from './phone.js';
 import { BOSSFIGHT } from './bossfight.js';
 import { ALERTS as D_ALERTS } from './data/alerts.js';
 import { BARE_WORDS as D_BARE_WORDS } from './data/bare-words.js';
@@ -138,10 +145,14 @@ const SURFACES = {
   tasks: TASKS,
   roster: ROSTER,
   early: EARLY,
+  trials: TRIALS,
   gift: GIFT,
+  quests: QUESTS,
+  daily: DAILY,
   entry: ENTRY,
   character: CHARACTER,
   sinks: SINKS,
+  salvage: SALVAGE,
   forge: FORGE,
   talents: TALENTS,
   tally: TALLY,
@@ -222,7 +233,10 @@ const SURFACES = {
   jewel: JEWEL,
   crew: CREW,
   ready: READY,
+  arena: ARENA,
   gear: GEAR,
+  perk: PERK,
+  phone: PHONE,
   bossfight: BOSSFIGHT,
 };
 /** @type {Record<string, string | { one: string, other: string }>} */

@@ -6,7 +6,7 @@
 //   node tests/boss-call-db.mjs            the guard
 //   node tests/boss-call-db.mjs --mutate   every planted defect must turn it red
 //
-// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/2027-03-12-boss-call.sql supabase/migrations/2027-03-22-live-events.sql supabase/migrations/2027-04-05-call-out-alone.sql supabase/migrations/2027-04-24-boss-call-series.sql supabase/migrations/1912-party-told-before-bold.sql supabase/migrations/1943-tally-called-wins.sql supabase/migrations/2130-party-start-rules.sql
+// mutant-anchors: supabase/migrations/3691-boss-no-risk.sql supabase/migrations/1117-boss-room-risk.sql supabase/migrations/2027-03-12-boss-call.sql supabase/migrations/2027-03-22-live-events.sql supabase/migrations/2027-04-05-call-out-alone.sql supabase/migrations/2027-04-24-boss-call-series.sql supabase/migrations/1912-party-told-before-bold.sql supabase/migrations/1943-tally-called-wins.sql supabase/migrations/2130-party-start-rules.sql
 //
 // TYLER'S RULING, 2026-11-14 ("BOSS CALL = option B with your adjustments"): a slider to fight the called boss N times in a row, on the one engine; each fight
 // costs stamina plus a small gold fee; no daily cap (stamina is the limit); pays only his drops, only on a win. This guard plays it on both doors.
@@ -40,8 +40,8 @@
 //              the Sewer still counts one
 //   BD-SERIES  N fights in a row through both doors: each win rolls his table once, each fight is charged once to each hero (stamina and fee), the room's time
 //              drains and rests nothing, it ends at its count; a pair the same; the session shows the server's count
-//   BD-RISK    (BR-1, 1117-boss-room-risk.sql) the room's Risk, the leader's own pick or the default: Steady turns a doomed pair and a lone hero back, through both
-//              doors, on one instant: `fell_back`, no death row, no Level XP or skill XP lost, nothing paid; a series ends on it; the jobs that die are Bold's
+//   BD-RISK    (3691-boss-no-risk.sql; Tyler 2026-12-30) nobody picks a Risk: over an old Bold pick and Depth Limit 100 a doomed pair and a lone hero turn back, through both
+//              doors, on one instant: `fell_back`, no death row, no Level XP or skill XP lost, nothing paid; a series ends on it; the jobs that die are rooms opened on Bold before it
 //   BD-REUSE   (QA pass 12, P1: after any Danger ground a party's first call was a 409 till it was remade) ONE PARTY, ONE INSTANCE, EVERY HUNT IT STARTS,
 //              on both doors: ground to room on each Risk, a fall back, a death, a series won and a leave between, the room called again on another Risk,
 //              ground again, under a new leader: every start opens, and exactly one of the ground's Risk and the room's stands on the instance. The
@@ -69,6 +69,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { pressTold } from './_told-party.mjs';
+import { playOn } from './_old-room-stance.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
@@ -120,12 +121,9 @@ async function as(db, uid, sql, params) {
 }
 const call = (db, uid, fights, price, key, id = 'rat_king', slot = 0) => as(db, uid, 'select public.hr_boss_call($1, $2, $3::int, $4::bigint, $5::uuid)', [slot, id, fights, price, key || idem()]);
 const view = (db, uid) => as(db, uid, `select public.hr_boss_call_view(0, 'rat_king')`);
-/* THE ROOM'S RISK (1117-boss-room-risk.sql): a job is Bold's unless it names another (a fight played to its end, as every room was); '' picks nothing (the default). */
-async function pickRisk(db, uid, risk) {
-  if (risk === '') return;
-  const r = await as(db, uid, 'select public.hr_hunt_room_risk_set(0, $1, $2, $3::uuid)', [KING.hunt, risk || 'bold', idem()]);
-  if (!r || r.ok !== true) throw new Error('harness: the Risk answered ' + JSON.stringify(r));
-}
+/* THE ROOM'S STANCE: a job plays its fight to its end, as a room opened before 3691-boss-no-risk.sql on Bold does, unless it names another; '' is the shipped rule,
+   over an old saved pick and a deep Depth Limit (_old-room-stance.mjs). */
+const pickRisk = (db, uid, risk) => playOn(db, uid, KING.hunt, risk === undefined ? 'bold' : risk);
 const deathRows = async (db, uids) => Number(await one(db, `select count(*) from public.player_ledger where user_id = any($1::uuid[]) and intent in ('death', 'death_xp')`, [uids]));
 const openIn = async (db, party) => Number(await one(db, 'select count(*) from public.hunt_sessions where instance_id = $1 and ended_at is null', [party]));
 const calls = (db, uid) => q(db, `select slot, kind, intent, gold, meta from public.player_ledger where user_id = $1 and intent like 'boss\\_call:%' order by id`, [uid]);
@@ -467,9 +465,9 @@ const JOBS = [
   /* A HERO ALONE (the designer's ruling 2, 2026-11-10): the same room and the same fight for one seat, through both doors. */
   { name: 'a lone kill', want: ['boss_felled'], level: 60, uids: [10], lone: true, felled: true, row: null, stood: [0, 0] },
   { name: 'a lone death', want: ['died'], level: 2, uids: [11], lone: true, gear: [{}], row: null },
-  /* BD-RISK: the same doomed pair on the default (Steady, no pick), and the doomed hero alone on Careful: turned back, never killed. */
+  /* BD-RISK: the same doomed pair and the doomed hero alone on the shipped rule: turned back, never killed. */
   { name: 'a fall back', want: ['fell_back'], level: 2, uids: [32, 33], gear: [{}, {}], row: null, risk: '' },
-  { name: 'a lone fall back', want: ['fell_back'], level: 2, uids: [34], lone: true, gear: [{}], row: null, risk: 'careful' },
+  { name: 'a lone fall back', want: ['fell_back'], level: 2, uids: [34], lone: true, gear: [{}], row: null, risk: '' },
 ];
 
 /* What the bag gained since `inv0` (rows of user, item, qty), as { user: { item: qty } }. */
@@ -624,7 +622,7 @@ const SERIES = [
   { name: 'three wins alone', fights: 3, uids: [16], lone: true, want: ['boss_felled'], paid: [3], won: 3 },
   { name: 'three wins, a pair', fights: 3, uids: [17, 18], want: ['boss_felled', 'boss_felled'], paid: [3, 3], won: 3 },
   { name: 'a loss in the second fight', arm: 'BD-LOSS', fights: 3, uids: [19], lone: true, after1: { hp: 100000000, atk: 60000, aim: 100000, spells: [] }, want: ['died'], paid: [2], won: 1 },
-  { name: 'a fall back in the second fight', arm: 'BD-RISK', fights: 3, uids: [35], lone: true, after1: { hp: 100000000, atk: 60000, aim: 100000, spells: [] }, want: ['fell_back'], paid: [2], won: 1, risk: 'steady' },
+  { name: 'a fall back in the second fight', arm: 'BD-RISK', fights: 3, uids: [35], lone: true, after1: { hp: 100000000, atk: 60000, aim: 100000, spells: [] }, want: ['fell_back'], paid: [2], won: 1, risk: '' },
   { name: 'out of stamina alone', arm: 'BD-STAM', fights: 5, uids: [20], lone: true, pools: [2], want: ['stamina'], paid: [2], won: 2 },
   { name: 'a pair, one out of stamina', arm: 'BD-STAM', fights: 5, uids: [21, 22], pools: [null, 1], want: ['party_member_left', 'stamina'], paid: [1, 1], won: 1, by: [1, 'stamina'] },
   { name: 'out of gold', arm: 'BD-GOLD', fights: 5, uids: [23], lone: true, purse: 3, want: ['gold_out'], paid: [2], won: 2 },
@@ -756,22 +754,22 @@ async function seriesDoors(door, boot) {
 }
 
 /* BD-REUSE: one party through every hunt it starts, on one instance (hunt_instances.id is the party's). Each row opens on what the row before left
-   there. `plan` the leader's ground Risk, `pick` its Risk for the room (null: none), `risk` / `room` what must stand; a `fight` is the real
+   there. `limit` the leader's Depth Limit on a ground (its Risk follows: 3600-one-depth-rule.sql), `pick` its Risk for the room (null: none), `risk` / `room` what must stand; a `fight` is the real
    engine's to its end (its row planted on his), no `fight` a leave. */
 const DEADLY = Object.freeze({ hp: 100000000, atk: 60000, aim: 100000, spells: [] });
 const WALK = [
-  { on: 'ground', plan: 'bold', risk: 'bold', room: null },
+  { on: 'ground', limit: 35, risk: 'bold', room: null },
   { on: 'room', pick: 'steady', risk: null, room: 'steady', fight: DEADLY, want: 'fell_back' },
-  { on: 'ground', plan: 'careful', risk: 'careful', room: null },
+  { on: 'ground', limit: 25, risk: 'steady', room: null },
   { on: 'room', pick: 'bold', risk: null, room: 'bold', fight: DEADLY, want: 'died' },
   { on: 'room', pick: 'careful', risk: null, room: 'careful', fights: 2, fight: SOFT, want: 'boss_felled' },
-  { on: 'ground', plan: 'steady', risk: 'steady', room: null },
+  { on: 'ground', limit: 25, risk: 'steady', room: null },
   { on: 'room', pick: 'careful', risk: null, room: 'careful' },
   { on: 'room', pick: 'bold', risk: null, room: 'bold' },
-  { on: 'ground', plan: 'bold', risk: 'bold', room: null },
+  { on: 'ground', limit: 35, risk: 'bold', room: null },
   /* THE LEAD MOVES: the new leader's own plan and pick, never the old one's */
   { on: 'room', lead: 1, pick: 'careful', risk: null, room: 'careful', fight: DEADLY, want: 'fell_back' },
-  { on: 'ground', lead: 1, plan: null, risk: 'steady', room: null },
+  { on: 'ground', lead: 1, limit: null, risk: 'steady', room: null },
   { on: 'room', lead: 1, pick: 'steady', risk: null, room: 'steady' },
 ];
 async function reuseDoors(door, boot) {
@@ -788,9 +786,9 @@ async function reuseDoors(door, boot) {
     const tag = `BD-REUSE ${door} ${n + 1} (${w.on} after ${n ? WALK[n - 1].on + (WALK[n - 1].want ? ' ' + WALK[n - 1].want : ' left') : 'nothing'})`;
     const uid = uids[w.lead || 0];
     await db.query('update public.hunt_parties set leader_user = $2, leader_slot = 0 where id = $1', [pid, uid]);
-    if (w.plan) {
-      const set = await as(db, uid, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', [w.plan, idem()]);
-      if (!set || set.ok !== true) throw new Error('harness: the plan answered ' + JSON.stringify(set));
+    if (w.limit) {
+      const set = await as(db, uid, 'select public.hr_hunt_depth_limit_set(0, $1, $2::uuid)', [w.limit, idem()]);
+      if (!set || set.ok !== true) throw new Error('harness: the Depth Limit answered ' + JSON.stringify(set));
     }
     if (w.pick) await pickRisk(db, uid, w.pick);
     for (const u of uids) await db.query("update public.player_state set hp = 1000000, stamina_ms = 36000000, stamina_at = now() where user_id = $1 and slot = 0", [u]);
@@ -829,8 +827,8 @@ async function forged(boot) {
   const M = await H.loadEdge(H.ROOT);
   await db.query('update public.hr_hunt_config set enabled = true where id');
   const uids = UIDS.slice(0, 2);
-  /* Level 42: with its Talents (1946-talent-roads.sql) a Level 60 pair fells him at 80 s, inside the first window */
-  const pid = await party(db, M, uids, { level: 42, names: 'Bossf' });
+  /* Level 38: with its Talents (1946-talent-roads.sql) and its Armor Expertise (3195-armor-expertise.sql) a Level 42 pair ends the fight inside the first window */
+  const pid = await party(db, M, uids, { level: 38, names: 'Bossf' });
   const made = await call(db, uids[0], 2, FEE);
   if (made.ok !== true) return ['BD-FORGED the call answered ' + JSON.stringify(made)];
   const anchorMs = Date.UTC(2026, 9, 25, 12, 0, 0);
@@ -1040,6 +1038,8 @@ const FN = { view: 'public.hr_hunt_view(uuid)', admit: 'public.hr_hunt_admit(uui
   pays: 'public.hr_boss_call_pays(jsonb,text)', plan: 'public.hr_boss_call_plan(uuid,jsonb,timestamp with time zone)', step: 'public.hr_boss_call_step(uuid,integer,uuid,jsonb,jsonb)',
   inst: 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', tally: 'public.hr_tally_called_win(uuid,integer,uuid,text,timestamp with time zone)', freeze: 'public.hr_danger_freeze()', read: 'public.hr_hunt_member_read(public.hunt_sessions)' };
 const MUTANTS = [
+  { name: 'an old saved pick is played (3691-boss-no-risk.sql)', fn: 'public.hr_room_risk_of(uuid,integer,text)', find: 'select r.default_risk from public.hr_danger_rules r where r.id and public.hr_boss_room(p_hunt)',
+    repl: "select coalesce((select hp.room_risk->>p_hunt from public.hero_plans hp where hp.user_id = p_user and hp.slot = p_slot), (select r.default_risk from public.hr_danger_rules r where r.id and public.hr_boss_room(p_hunt)))", arm: 'doors', want: /BD-RISK/ },
   /* BD-REUSE (QA pass 12): 1117's freeze as it landed first wrote the room's Risk ahead of clearing the ground's (hunt_instances_room_risk_ck) */
   { name: 'the freeze writes the room\'s Risk while the last ground\'s still stands', fn: FN.freeze, find: 'v_ls, new.slot), v_i.hunt_id);\n',
     repl: 'v_ls, new.slot), v_i.hunt_id);\n  if v_room is distinct from v_i.room_risk then update public.hunt_instances set room_risk = v_room where id = new.instance_id; end if;\n', arm: 'reuse', want: /BD-REUSE fire 2 .*room_risk_ck/ },

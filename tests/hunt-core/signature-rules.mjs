@@ -231,7 +231,7 @@ const cases = {
     /* BATCH 7 (2026-12-22, 15 "Batch 7": the first under Level 40) */
     const BATCH_7 = ['quarry_chain'], KLUB = ['klappas_club'];   // (Tyler's own, 2026-12-24)
     /* THE MOVES (2026-12-25): a Signature that changes how a move moves the pack */
-    const MOVES = ['hobbs_come_along', 'gatekeepers_answer', 'next_of_kin', 'sowers_regret', 'old_splinter', 'hags_long_list', 'bellowsmouth_wand'];
+    const MOVES = ['hobbs_come_along', 'gatekeepers_answer', 'next_of_kin', 'sowers_regret', 'old_splinter', 'hags_long_list', 'the_fourth_blade', 'lantern_moths', 'bellowsmouth_wand'];   // (Spirit Blades' two, 2026-12-27)
     const ids = Object.keys(M.SG.SIGNATURES);
     if (ids.join() !== SAMPLE.concat(BATCH_2, BATCH_3, BATCH_4, BATCH_5, BATCH_6, BATCH_7, KLUB, MOVES).join()) return 'the Signatures are ' + ids + ', not the ruled sample, batches 2 to 7, the Klub and the moves';
     /* (batch 4 is 14 rows: these nine and the five rewritten; batch 5 is 9 rows on 8 new pieces, plus the Candle's reshape) */
@@ -1538,17 +1538,17 @@ const cases = {
         /* (its own target casts nothing: a Cairn Wight) */
         const own = E(M, 10, 0, 11, 3, 1, { kind: 'cairn_wight', hp: 90000, maxHp: 90000 }), m = E(M, 11, 0, o.mx || 13, 3, 2, { hp: 90000, maxHp: 90000 });
         const inst = fight(M, [u, a, own, m], { risk: null });
-        const slots = [{ action: { type: 'ability', id: 'parry' }, conditions: M.AD.suggestedTrigger(M.AD.ABILITIES.parry), join: 'and' }];
+        const slots = [{ action: { type: 'ability', id: 'crossed_blades' }, conditions: M.AD.suggestedTrigger(M.AD.ABILITIES.crossed_blades), join: 'and' }];
         inst.heroes = { 1: { hs: supplySession(M, { runes: true }), actionSet: 'hunt', range: 1, slots: M.conditions.heroSlots(slots, null) } };
-        u.target = 10;
+        u.target = 10; u.blades = 3;   // (Spirit Blades' Crossed Blades: the Parry of a sword used alone is archived)
         if (worn) wear(M, u, 'ledgehide_breeches');
         M.movement.occupancy(inst);
         const sc = sc2(M, 102);
         at(inst, sc, 0); M.MSP.castSpells(inst, sc); M.RX.drainReactions(inst, sc); M.abilities.castAbilities(inst, sc); M.RX.drainReactions(inst, sc);
-        const c = sc.events.find((e) => e.type === 'cast' && e.ability === 'parry');
+        const c = sc.events.find((e) => e.type === 'cast' && e.ability === 'crossed_blades');
         return { winds: sc.events.some((e) => e.type === 'spell' && e.u === 11 && e.t === 2), t: c ? c.t : null, parried: stacksOf(m, 'parried').length };
       };
-      if (M.AD.suggestedTrigger(M.AD.ABILITIES.parry)[0].metric !== 'target_winding_up') return 'CONTROL: Parry\'s own rule';
+      if (M.AD.suggestedTrigger(M.AD.ABILITIES.crossed_blades)[0].metric !== 'target_winding_up') return 'CONTROL: Parry\'s own rule';
       const got = { worn: play(true, {}), plain: play(false, {}), far: play(true, { ax: 14 }), off: play(true, { mx: 14 }) };
       if (!Object.values(got).every((g) => g.winds)) return 'CONTROL: the wind-ups ' + JSON.stringify(got);
       if (got.worn.t !== 11 || got.worn.parried !== 1 || got.plain.t !== null) return 'a monster beside the sword winding up at the mage beside it: the Breeches\' Parry on ' + got.worn.t + ', a plain sword\'s on ' + got.plain.t + ' (want 11, none)';
@@ -1786,9 +1786,12 @@ const cases = {
       const saves = new Set();
       /* (the Bold four: a Level 55 four at step 880 (760 until tank armor grew heavier, 2026-12-24: every step from 800 to 1000 plays the same; 680 until its heroes' default stances moved, 2026-12-22, and 720 until weapon types answered on every hit), at Muster's entry so POWER.underEntrySteps reads 0 (lane/far-above-danger; it was a Level 45 four) meets a would-be death at 10 s, the Cloak saves it and the next comes at 118 s, past its
          span of 110 s: a death's leave lands at the settle boundary, so the hunt after a death is its window's, CLAUDE.md section 6.
-         The Bold four's own secret (2026-12-25): critical hits took a draw of their own and gear counts twice; one secret in three has a death in the span.
+         The Bold four's own secret (2026-12-25): critical hits took a draw of their own and gear counts twice; one secret in three has a death in the span; its 9th since packs rest round their room and drinks, meals and
+         arrows have effects of their own (2026-12-27): of the first 24, nine have the plain four's death, and six of those have none with the Cloak on.
+         Its first since the one Depth rule (Tyler 2026-12-29): nobody dies down to Depth 25, so this four hunts at Depth Limit 26; of the first 12
+         secrets three have the plain four's death, and none of those has one with the Cloak on.
          lane/engine-movement: a ranged hero in range stands to shoot, and that death came at 145 s with a span of 140 s) */
-      const r = P.run('muster_barrows', risk === 'bold' ? 55 : 60, four, { spanMs: span || (risk === 'bold' ? 110000 : 900000), windowMs, secret: risk === 'bold' ? '11' : '-4611686018427387904', options: () => ({ ...(risk === 'bold' ? {} : { stance: 'balanced' }), risk: risk || 'steady', danger: risk === 'bold' ? 880 : 570 }),
+      const r = P.run('muster_barrows', risk === 'bold' ? 55 : 60, four, { spanMs: span || (risk === 'bold' ? 110000 : 900000), windowMs, secret: risk === 'bold' ? '1' : '-4611686018427387904', options: () => ({ ...(risk === 'bold' ? {} : { stance: 'balanced' }), risk: risk || 'steady', danger: risk === 'bold' ? 880 : 570, ...(risk === 'bold' ? { depth_limit: 26 } : {}) }),
         ...(risk === 'bold' ? { start: usual } : {}),
         /* (Steady plays Balanced, the stance this seed's lows were found on: a tank's default is Defensive since 2026-12-22 and nobody sinks under the Key's line) */
         equipment: (role, i, L) => ({ ...P.kitFor(L, role), ...(role === 'ranger' ? { ammo: 'steel_arrows' } : {}) }),
@@ -2096,7 +2099,7 @@ const mutants = [
   { name: 'a line-less hp_below passes the check', case: 'rows', edits: [['tests/hunt-core/fixtures/react-check.mjs', "  if (e.on === 'hp_below' && e.belowPm === undefined) out.push('hp_below names its line (belowPm)');\n", '']] },
   { name: 'the line is read when the queue drains, not as the blow lands', case: 'low-health-shield', edits: [[RQ, ' && holdsNow(u, row, ctx, inst.atMs) && holdsToo(inst, u, row, ctx)) (inst.reactQ', ' && holdsToo(inst, u, row, ctx)) (inst.reactQ']] },
   { name: 'the hero\'s own health is never queued', case: 'low-health-shield', edits: [[DM, "  if (target.alive) queueOn(inst, target, 'hp_below', { t: target });\n", '']] },
-  { name: 'a death is the killer\'s only', case: 'pass-on-death', edits: [[DM, "for (const h of rs) queueOn(inst, h, 'death',", "for (const h of rs) if (h === source) queueOn(inst, h, 'death',"]] },
+  { name: 'a death is the killer\'s only', case: 'pass-on-death', edits: [[DM, "for (const h of rs) if (isEnemy(h, target)) queueOn(inst, h, 'death',", "for (const h of rs) if (h === source) queueOn(inst, h, 'death',"]] },
   { name: 'a Mark moves onto a marked monster', case: 'pass-on-death', edits: [[RX, '(o) => !(int(o.markUntil) > sc.atMs)', '() => true']] },
   { name: 'a passed Mark starts its time again', case: 'pass-on-death', edits: [[RX, 'm.markPm = ctx.markPm; m.markUntil = ctx.markUntil;', 'm.markPm = ctx.markPm; m.markUntil = ctx.markUntil + 1000;']] },
   { name: 'a passed status loses its scale', case: 'pass-on-death', edits: [[RX, 'st.left = was.left; st.scale = was.scale;', 'st.left = was.left;']] },
@@ -2129,7 +2132,7 @@ const mutants = [
   { name: 'Kindled is never spent', case: 'break-kindle', edits: [[ST, '  unit.statuses = list.filter((s) => s !== spent && !(all && s.s === spent.s));\n', '']] },
   { name: 'a heal reads its line after the heal', case: 'heal-guard', edits: [[HRL, '{ t, ability: row.id, was, dmg: landed }', '{ t, ability: row.id, dmg: landed }']] },
   { name: 'a boon ignores its strength', case: 'heal-guard', edits: [[RX, '  if (row.pw) for (const s of t.statuses) if (s.s === st.id && s.src === u.id && s.left === st.durationMs) s.pw = row.pw;\n', '']] },
-  { name: 'a shell\'s blow queues nothing', case: 'absorb-reflect', edits: [[DM, "  if (Number.isInteger(shellBy) && r.absorbed > 0 && isHero(target) && isMonster(source)) queueOn(inst, unitById(inst, shellBy), 'absorb', { t: target, src: source, dmg: r.absorbed });\n", '']] },
+  { name: 'a shell\'s blow queues nothing', case: 'absorb-reflect', edits: [[DM, "  if (Number.isInteger(shellBy) && r.absorbed > 0 && isHero(target) && isFoeOf(target, source)) queueOn(inst, unitById(inst, shellBy), 'absorb', { t: target, src: source, dmg: r.absorbed });\n", '']] },
   /* (lane/designer-sig-metric) the Hat at the 50% that read 19.6 pace steps, over the band */
   { name: 'the Hat sends back half', case: 'absorb-reflect', edits: [[SG, "reacts: [{ on: 'absorb', do: 'reflect', pm: 250 }]", "reacts: [{ on: 'absorb', do: 'reflect', pm: 500 }]"]] },
   { name: 'a status ignores its reach', case: 'low-mend-blunt', edits: [[RX, 'const list = Number.isInteger(row.r) ?', 'const list = false ?']] },
@@ -2169,7 +2172,7 @@ const mutants = [
   { name: 'the Claw reads any cast', case: 'bleed-one-more', edits: [[SG, "reacts: [{ on: 'cast', family: 'rupture', do: 'status', status: 'bleed' }", "reacts: [{ on: 'cast', do: 'status', status: 'bleed' }"]] },
   { name: 'every is never counted', case: 'every-fifth-death', edits: [[RX, '    if (c !== 0) return;\n', '']] },
   { name: 'a party heal lands on the wearer only', case: 'every-fifth-death', edits: [[RX, "for (const t of row.to === 'party' ? partyOf(inst, u) : [ctx.t]) {", 'for (const t of [u]) {']] },
-  { name: 'the Key heals the wearer\'s own hits too', case: 'ally-low-heal', edits: [[DM, '  if (blow && isMonster(source)) for (const h of rs) if (h !== target && isAlly(h, target)) queueOn(', '  if (blow && isMonster(source)) for (const h of rs) if (isAlly(h, target) || h === target) queueOn(']] },
+  { name: 'the Key heals the wearer\'s own hits too', case: 'ally-low-heal', edits: [[DM, '  if (blow && isFoeOf(target, source)) for (const h of rs) if (h !== target && isAlly(h, target)) queueOn(', '  if (blow && isFoeOf(target, source)) for (const h of rs) if (isAlly(h, target) || h === target) queueOn(']] },
   /* (lane/designer-sig-batch4) the Key at the 40% line and 8% that read 84.2 pace steps on Carter's Rest, over the band */
   { name: 'the Key at 40% and 8%', case: 'ally-low-heal', edits: [[SG, "{ on: 'ally_hit', belowPm: 300, do: 'heal', to: 'target', pm: 30, clockMs: 20000,", "{ on: 'ally_hit', belowPm: 400, do: 'heal', to: 'target', pm: 80, clockMs: 20000,"]] },
   { name: 'the Key has no clock', case: 'ally-low-heal', edits: [[SG, "pm: 30, clockMs: 20000, per: 'target' }", "pm: 30 }"]] },
@@ -2185,7 +2188,7 @@ const mutants = [
   { name: 'the Tooth\'s line at 30%', case: 'single-low-double', edits: [[SG, "{ on: 'hit', single: true, belowPm: 500,", "{ on: 'hit', single: true, belowPm: 300,"]] },
   /* (lane/signatures-batch-4: the Mitts' mana on a kill is retired with its row; the wearer's mana doer is #27's) */
   { name: 'boss is never read', case: 'low-target-party', edits: [[RQ, '(row.boss !== true || bossOf(inst, ctx.t))', 'true']] },
-  { name: 'the Idol says its row\'s 10%', case: 'gain-as-dealt', edits: [[SG, "Shackle or Tangle increases your party\\'s damage by 7% for 4s", "Shackle or Tangle increases your party\\'s damage by 10% for 4s"]] },
+  { name: 'the Idol says its row\'s 10%', case: 'gain-as-dealt', edits: [[SG, "your party deals 7% more damage for 4s", "your party deals 10% more damage for 4s"]] },
   { name: 'the Signet\'s boon falls under its words', case: 'gain-as-dealt', edits: [[SG, "status: 'emboldened', pw: 700", "status: 'emboldened', pw: 400"]] },
   { name: 'the Signet reads a target at any health', case: 'low-target-party', edits: [[SG, "on: 'hit', belowPm: 500, do: 'boon', to: 'party', status: 'emboldened', pw: 700", "on: 'hit', do: 'boon', to: 'party', status: 'emboldened', pw: 700"]] },
   { name: 'a moment\'s monsters are never read', case: 'pull-chill', edits: [[RX, '    : Array.isArray(ctx.list) ? ctx.list : [ctx.src || ctx.t];', '    : [ctx.src || ctx.t];']] },
@@ -2193,7 +2196,7 @@ const mutants = [
      under on five shapes. The seam stays for a future pull row, which brings its real-settle case back: HANDOFFS 2026-11-28 designer-sig-batch4) */
   /* (lane/signatures-batch-4, P9: a blow at a hero reads its striker's role; the stalker Boots a planted row since lane/signatures-batch-5,
      their three data mutants retired with the row: the Boots' own are windup-blunt's) */
-  { name: 'role reads the moment\'s hero, never its striker', case: 'ally-low-blunt', edits: [[RX, 'const monsterOf = (ctx) => (ctx.src && isMonster(ctx.src) ? ctx.src : ctx.t && isMonster(ctx.t) ? ctx.t : null);', 'const monsterOf = (ctx) => (ctx.t && isMonster(ctx.t) ? ctx.t : null);']] },
+  { name: 'role reads the moment\'s hero, never its striker', case: 'ally-low-blunt', edits: [[RX, 'const monsterOf = (ctx) => (ctx.src && isFoe(ctx.src) ? ctx.src : ctx.t && isFoe(ctx.t) ? ctx.t : null);', 'const monsterOf = (ctx) => (ctx.t && isFoe(ctx.t) ? ctx.t : null);']] },
   { name: 'single is never read', case: 'single-carry', edits: [[RQ, '(row.single !== true || singleOf(ctx.ability))', 'true']] },
   /* ── batch 4 (lane/signatures-batch-4): each row's case, each engine piece's mutant ── */
   { name: 'a broken shell names no breaker', case: 'shell-break-blunt', edits: [[DM, "'shield_break', { t: target, src: source });", "'shield_break', { t: target });"]] },
@@ -2299,8 +2302,8 @@ const mutants = [
   { name: 'the Chain Guards at two', case: 'chain-pack-guard', edits: [[SG, "{ on: 'hit_taken', min: 3,", "{ on: 'hit_taken', min: 2,"]] },
   { name: 'the Chain Guards the party', case: 'chain-pack-guard', edits: [[SG, "to: 'self', status: 'guarded', ms: 4000, clockMs: 6000 }", "to: 'party', status: 'guarded', ms: 4000, clockMs: 6000 }"]] },
   { name: 'the Chain has no clock', case: 'chain-pack-guard', edits: [[SG, "ms: 4000, clockMs: 6000 }", "ms: 4000 }"]] },
-  { name: 'a hit taken counts the fallen', case: 'chain-pack-guard', edits: [[DM, 'm.alive === true && isMonster(m) && m.target === t.id', 'isMonster(m) && m.target === t.id']] },
-  { name: 'a hit taken counts every monster', case: 'chain-pack-guard', edits: [[DM, 'isMonster(m) && m.target === t.id ? 1', 'isMonster(m) ? 1']] },
+  { name: 'a hit taken counts the fallen', case: 'chain-pack-guard', edits: [[DM, 'm.alive === true && isFoeOf(t, m) && m.target === t.id', 'isFoeOf(t, m) && m.target === t.id']] },
+  { name: 'a hit taken counts every monster', case: 'chain-pack-guard', edits: [[DM, 'isFoeOf(t, m) && m.target === t.id ? 1', 'isFoeOf(t, m) ? 1']] },
 ];
 
 const R = makeReport('signature-rules');

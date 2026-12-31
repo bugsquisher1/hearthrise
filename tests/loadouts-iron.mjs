@@ -104,8 +104,8 @@ async function looks(open, shot, fails) {
       if (!r.ok) { fails.push('LD-1 ' + at + ': Loadouts did not open'); await r.ctx.close(); continue; }
       let first = null;
       const look = async (what) => {
-        await r.page.waitForTimeout(120);
-        const v = await r.page.evaluate(LOOK, W);
+        let v = null;
+        for (let i = 0; i < 12; i++) { await r.page.waitForTimeout(i ? 250 : 120); v = await r.page.evaluate(LOOK, W); if (!v.off && !v.out.length && !v.cut.length && !v.over.length) break; }   // a busy runner sets the window in its place after it is up
         await shot(r.page, 'loadouts-' + (at + '-' + what).replace(/[^\w]+/g, '-'));
         first = first || v.size;
         if (v.off || v.out.length || v.scrolls > 1 || v.cut.length || v.over.length || v.size !== first) fails.push('LD-1 ' + at + ', ' + what + ': ' + JSON.stringify({ ...v, first }));
@@ -159,15 +159,25 @@ async function edits(open, fails) {
   const r = await window1(open, L.kits());
   if (!r.ok) { fails.push('LD-3 Loadouts did not open'); await r.ctx.close(); return; }
   const { page, s } = r;
-  await stand(page, 2); await page.waitForTimeout(500);
+  /* DISTANCE IS THE LOADOUT'S OWN ROLE'S, whatever is worn (2026-12-28): with axes on, the Bow's loadout steps and saves, the shield's stays at 1 */
+  const far = () => page.evaluate((w) => [document.querySelector(w + '.ld-dist').textContent].concat([...document.querySelectorAll(w + '.ld-step')].map((b) => (b.disabled ? 'off' : 'on'))).join(), W);
+  await stand(page, 3); await page.waitForTimeout(500);
+  await page.click(W + '.ld-step[data-val="1"]'); await page.click(W + '.ld-step[data-val="1"]');
+  const bow = await far();
   s.calls.length = 0;
-  await act(page, 'd-stance', '[data-val="balanced"]'); await act(page, 'd-chase'); await act(page, 'd-step', '[data-val="1"]').catch(() => page.click(W + '.ld-step[data-val="1"]'));
+  await act(page, 'save'); await settled(page, s, 0);
+  const shot = sent(s, 'hr_action_set_options')[0];
+  if (bow !== '3,on,on' || !shot || shot.body.p_opts.distance !== 3) fails.push('LD-3 the Bow loadout\'s Distance reads ' + bow + ' and Save sent ' + JSON.stringify(shot && shot.body.p_opts.distance) + ' (want 3)');
+  await stand(page, 2); await page.waitForTimeout(500);
+  if (await far() !== '1,off,off') fails.push('LD-3 the shield loadout\'s Distance reads ' + await far() + ' (want 1 and both steps off)');
+  s.calls.length = 0;
+  await act(page, 'd-stance', '[data-val="balanced"]'); await act(page, 'd-chase');
   await page.fill(W + '.ld-gold input', '450'); await page.keyboard.press('Tab'); await act(page, 'sort');
   if (wrote(s).length) fails.push('LD-3 an edit sent ' + JSON.stringify(wrote(s)));
   await act(page, 'save');
   await settled(page, s, 0);
   const one = sent(s, 'hr_action_set_options'), o = one[0] && one[0].body.p_opts;
-  if (wrote(s).join() !== 'set_options:1' || !o || o.stance !== 'balanced' || o.gold_floor !== 450 || o.distance !== 2 || !Array.isArray(o.slots) || o.slots.length !== 20) fails.push('LD-3 Save sent ' + JSON.stringify([wrote(s), o && { ...o, slots: o.slots && o.slots.length }]));
+  if (wrote(s).join() !== 'set_options:1' || !o || o.stance !== 'balanced' || o.gold_floor !== 450 || o.distance !== 1 || !Array.isArray(o.slots) || o.slots.length !== 20) fails.push('LD-3 Save sent ' + JSON.stringify([wrote(s), o && { ...o, slots: o.slots && o.slots.length }]));
   s.calls.length = 0;
   await act(page, 'd-stance', '[data-val="defensive"]'); await act(page, 'save-use'); await settled(page, s, 0);
   if (wrote(s).join() !== 'set_options:1,apply:1') fails.push('LD-3 Save and Equip sent ' + JSON.stringify(wrote(s)));
@@ -339,6 +349,10 @@ async function names(open, shot, fails) {
   const called = await page.evaluate(() => ['.hi-pop-go', '.hs-name-t'].map((q) => document.querySelector('.hi-pop.is-preset ' + q).textContent.trim()));
   if (!/Loadout \d$/.test(called[0]) || !called[0].endsWith(called[1])) fails.push('LD-9 the loadout is named ' + JSON.stringify(called));
   if (!(await over())) fails.push('LD-9 a notice lies over the bar\'s open panel');
+  /* each press says what it sets over what it is set to, and stands no taller for it (logic audit 2026-12-27: Nearest, Offensive and Chase named nothing) */
+  const rail = await page.evaluate(() => [...document.querySelectorAll('.hi-pop-go')].map((b) => { const l = b.querySelector('small'), v = b.querySelector('span'), r = (e) => e.getBoundingClientRect();
+    return { says: l ? l.textContent : '', over: !l || r(l).bottom <= r(v).top + 1, high: Math.round(r(b).height) }; }));
+  if (rail.map((x) => x.says).join() !== 'Target,Fighting Style,Loadout,Movement,' || rail.some((x) => !x.over || x.high > 38)) fails.push('LD-9 the Combat Rules presses read ' + JSON.stringify(rail));
   await page.click('.hi-pop.is-more > .hi-pop-go'); await page.click('.hi-pop.is-more .hb-effects'); await page.waitForTimeout(300);
   if (await over()) fails.push('LD-9 the notices stay under the bar with its panel shut');
   if ((await pop('more')).open) fails.push('LD-9 the Action Bar\'s More panel stays open behind Settings');
@@ -446,7 +460,10 @@ async function newRole(open, fails) {
   const { page } = r, B = '[data-hs-win="inventory"] ';
   if (!(await openWin(page, 'b', 'inventory')) || !(await wait(page, (w) => !!document.querySelector(w + '[data-item="practice_bow"]'), B))) { fails.push('LD-13 the bow is not in the Inventory'); await r.ctx.close(); return; }
   await page.click(B + '[data-item="practice_bow"]'); await page.waitForTimeout(250);
-  await page.click(B + '[data-hs-act="primary"]');
+  /* it changes the role, so the first press asks and the second equips (keep-the-role.mjs) */
+  await page.click(B + '[data-hs-act="primary"]'); await page.waitForTimeout(250);
+  if (wrote(r.s).length) fails.push('LD-13 a bow that changes the role went on without asking: ' + JSON.stringify(wrote(r.s)));
+  await page.click(B + '[data-hs-act="it-yes"]');
   await wait(page, (w) => [...document.querySelectorAll(w + '.hh-intent-msg')].some((e) => /Ranger/.test(e.textContent)), B, 4000);
   const said = await page.evaluate((w) => [...document.querySelectorAll(w + '.hh-intent-msg')].map((e) => e.textContent).filter(Boolean).join('|'), B);
   if (!/^Combat Role changed to Ranger\./.test(said) || /Packs/.test(said)) fails.push('LD-13 a bow equipped over the axes of the loadout in use says ' + JSON.stringify(said));
@@ -610,7 +627,7 @@ async function tips(open, fails) {
   for (const [q, want] of [['[data-hs-act="d-chase"]', /^Chase.*Moves to Target.*Holds at 1 Tile/s], ['.ld-step[data-val="1"]', /^Distance.*Tiles From Target.*1/s], ['.ld-dist', /^Distance.*Tiles From Target/s], ['.ld-gold input', /^Gold Reserve/], ['[data-hs-act="sort"]', /^Sort.*conditions/s],
     ['[data-hs-act="clear"]', /^Clear/], ['[data-hs-act="d-stance"][data-val="balanced"]', /^Balanced/]]) {
     await page.mouse.move(5, 5); await page.waitForTimeout(150);
-    await page.hover(W + q); await page.waitForTimeout(450);
+    await page.hover(W + q, { force: true }); await page.waitForTimeout(450);
     const says = await page.evaluate(() => [...document.querySelectorAll('.ik-tip')].filter((e) => e.getClientRects().length).map((e) => e.textContent).join('|'));
     if (!want.test(says)) fails.push('LD-12 ' + q + ' says ' + JSON.stringify(says));
   }

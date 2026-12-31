@@ -72,6 +72,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { decodePNG } from '../tools/world-art/png.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { openManifest } from '../src/data/world/art-budget.js';
+const PITS = new Set(['arena', 'arena_flags', 'arena_great']);   // the arena's maps: no hunt stands on them (src/data/arena.js)
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
@@ -96,7 +97,7 @@ async function load(base) {
   ].map(imp));
   await imp('src/world/hunt-maps.js');   // the hunting grounds' half (hunt-door.js): in, as it is once the town has stood a moment
   const townMaps = await imp('src/data/world/maps/town-maps.js');
-  const hl = await imp('src/world/core/hunt-light.js'), hlData = await imp('src/data/world/hunt-light.js');
+  const hl = await imp('src/world/core/hunt-light.js'), hlData = await imp('src/data/world/hunt-light.js'), looks = await imp('src/data/world/ground-looks.js');
   const atlasM = await imp('src/world/atlas.js');
   const manifests = {};
   /* every set on any grid (atlas-sets.js LOADED_SETS): the sandbox map lints against its own grid's art */
@@ -105,7 +106,7 @@ async function load(base) {
   const atlasReaders = readdirSync(join(base, 'src'), { recursive: true }).map((f) => String(f).replace(/\\/g, '/'))
     .filter((f) => f.endsWith('.js') && /import\s*\{[^}]*\bATLAS_SETS\b[^}]*\}\s*from/.test(readFileSync(join(base, 'src', f), 'utf8')));
   return { grid, zsort, roofs, shadows, camera, mapc, path, wang, route, compose, nullb, bookm, maps, terrain, hunts, budget, manifests, atlasReaders,
-    hl, hlData, sceneSets, outfits, grounds, vfx, layouts, homeScene, atlasSets: sets, chunksM, canvasM, platesM, bannerM, viewSheets, imagesM, gv, rough, folk, stations, mobileQ, walk, seeThrough, townMaps, atlasM,
+    hl, hlData, looks, sceneSets, outfits, grounds, vfx, layouts, homeScene, atlasSets: sets, chunksM, canvasM, platesM, bannerM, viewSheets, imagesM, gv, rough, folk, stations, mobileQ, walk, seeThrough, townMaps, atlasM,
     bootSrc: readFileSync(join(base, 'src/world/world-boot.js'), 'utf8'), canvasSrc: readFileSync(join(base, 'src/world/render/canvas-backend.js'), 'utf8'),
     worldCss: readFileSync(join(ROOT, 'src/styles/world.css'), 'utf8'), tokensCss: readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8') };
 }
@@ -175,7 +176,8 @@ async function check(M) {
     for (const id of Object.keys(rows)) {
       /* the map's middle: a hunt camera is the hero's middle at every edge (camera.js), so a start in a corner shows a quarter of the map */
       const cm = compiled(id), f = frame(id, { x: Math.floor(cm.w / 2), y: Math.floor(cm.h / 2) }, {}, wide);
-      ok('Z3', f.sprites.length > 10 && f.sprites.every((d, i) => !i || M.zsort.compareDraw(f.sprites[i - 1], d) <= 0), id + ': the draw list is empty or not in y-sort order');
+      /* the arena's pits are bare sand (their fighters are what is drawn), so they are only held to the order */
+      ok('Z3', (f.sprites.length > 10 || PITS.has(id)) && f.sprites.every((d, i) => !i || M.zsort.compareDraw(f.sprites[i - 1], d) <= 0), id + ': the draw list is empty or not in y-sort order');
     }
   });
 
@@ -599,7 +601,7 @@ async function check(M) {
     ok('L0', new Set(ids).size === ids.length, 'two maps share an id');
     for (const m of M.maps.WORLD_MAPS) for (const p of M.mapc.lintMap(m, tables)) ok('L0', false, p.code + ' ' + p.msg);
     for (const [kind, id] of Object.entries(M.maps.SCENE_MAPS)) ok('L0', rows[id] && rows[id].kind === kind, 'SCENE_MAPS.' + kind + ' is not a ' + kind + ' map');
-    for (const m of M.maps.WORLD_MAPS) for (const h of m.hunts) ok('L0', !!M.hunts.HUNT_INDEX[h], m.id + ' renders unknown hunt ' + h);
+    for (const m of M.maps.WORLD_MAPS) for (const h of m.hunts) ok('L0', !!M.hunts.HUNT_INDEX[h] || (PITS.has(m.id) && h === m.id), m.id + ' renders unknown hunt ' + h);
     /* A STAGED map (maps/index.js STAGED_MAPS: a staged hunt's, its painted ground still to come) passes every
        rule but the ground art's: lintMap without `terrains`. Opening it is tests/hunt-core/forest-cave.mjs staged-until-art. */
     const stagedTables = Object.assign({}, tables, { terrains: null });
@@ -829,7 +831,7 @@ async function check(M) {
           : k === 'drawImage' ? (...a) => log.push('d' + (a[0] && typeof a[0].id === 'string' ? a[0].id : '?') + ':' + a.slice(1).join(','))
           : () => g),
       });
-      const c = { width: 0, height: 0, log, getContext: () => g, addEventListener() {}, setAttribute() {}, remove() {},
+      const c = { width: 0, height: 0, log, getContext: () => g, heard: {}, addEventListener(type, fn) { this.heard[type] = fn; }, setAttribute() {}, remove() {},
         getBoundingClientRect: () => ({ left: 0, top: 0, width: 1440, height: 900 }) };
       canvases.push(c);
       return c;
@@ -912,6 +914,17 @@ async function check(M) {
     ok('W5', typeof onResize === 'function' && resizedHeld >= 1 && blanked === 0 && firstSize === '1440x900' && shown.width === 1440 && shown.height === 800,
       'a resize met while a frame is held must keep the last frame (' + blanked + ' of ' + resizedHeld + ' held frame(s) resized, so cleared, the shown canvas from '
       + firstSize + '; after the paint ' + shown.width + 'x' + shown.height + ', want 1440x800)');
+    /* W5 (report #82: "Black screened again while fishing. Zooming in/out resolved"): the graphics card starts again and blanks every kept
+       picture, telling only the ones a frame draws on. The ground's chunks are not told: each must be baked again, or the ground stays black under a hero who stands. */
+    const chunk = (c) => c.width === 16 * T && c.height === 16 * T, blank = canvases.slice(paneFrom).filter(chunk), madeBefore = canvases.length;
+    for (const c of canvases.slice()) if (c.width && c.heard.contextrestored) c.heard.contextrestored();
+    let again = 0;
+    while (!cb.ready(state) && again < 10000) again++;
+    cb.sync(state);
+    const fresh2 = canvases.slice(madeBefore).filter(chunk).length;
+    ok('W5', again >= 1 && fresh2 > 0 && blank.every((c) => !c.width),
+      'a graphics card that starts again blanks the kept ground: ' + blank.filter((c) => c.width).length + ' of ' + blank.length + ' blank chunk(s) still drawn, ' + fresh2 + ' baked again');
+    ok('W5', blank.length > 0, 'CONTROL: no chunk was kept when the graphics card started again');
     /* W5 A FIGHT IS NOT READ EVERY FRAME (2026-12-24): while each frame differs most are painted unread, every one of them is painted, and a scene that
        comes to rest is held within a few frames */
     const k0 = cb.snapshot().kept;
@@ -1287,7 +1300,7 @@ async function check(M) {
       drawn = b.snapshot().last;
     } catch (e) { drawn = null; }
     ok('G2', drawn && drawn.sprites.some((d) => d.set === '') && drawn.sprites.some((d) => d.set === 'heroes'), 'with an atlas missing, the scene must still compose (stubs for its sprites, real art for the rest)');
-    const order = ['list.decals', 'shadows(g, list', 'list.sprites', 'list.raised', 'light(g, list', 'ctx.drawImage(comp.c', 'overlay(list'];
+    const order = ['list.decals', 'shadows(g, list', 'for (const d of list.sprites)', 'list.raised', 'light(g, list', 'ctx.drawImage(comp.c', 'overlay(list'];
     const draw = M.canvasSrc.slice(M.canvasSrc.indexOf('function draw('));
     const pos = order.map((k) => draw.indexOf(k));
     ok('G3', pos.every((p, i) => p > 0 && (!i || pos[i - 1] < p)), 'canvas-backend draw() must paint ground, decals, shadows, sprites, raised, light, blit, screen overlay in that order (' + pos.join(',') + ')');
@@ -1420,9 +1433,9 @@ async function check(M) {
       'the worn sets ' + JSON.stringify(M.atlasSets.WORN_SETS) + ' are not hero sets whose outfits the book draws from them');
     /* ...and no client module reads every set: the World's first open, the Hunts window's creatures and the rest read FIRST_OPEN_SETS */
     ok('A3', !M.atlasReaders.length, 'src/' + M.atlasReaders.join(', src/') + ' reads ATLAS_SETS, the worn sets included: every player would fetch the faction looks\' manifest (read FIRST_OPEN_SETS)');
-    ok('A3', !M.atlasSets.FIRST_OPEN_SETS.some((s) => worn.has(s)) && !M.atlasSets.FIRST_OPEN_SETS.some((s) => Object.hasOwn(M.atlasSets.PLACE_SETS, s) || Object.hasOwn(M.atlasSets.MOUNT_SETS, s) || Object.hasOwn(M.atlasSets.SEASON_SETS, s))
-      && M.atlasSets.FIRST_OPEN_SETS.length === M.atlasSets.ATLAS_SETS.length - worn.size - Object.keys(M.atlasSets.PLACE_SETS).length - Object.keys(M.atlasSets.MOUNT_SETS).length - Object.keys(M.atlasSets.SEASON_SETS).length,
-      'FIRST_OPEN_SETS is not every set but the worn, the mount, the season and the place ones: ' + M.atlasSets.FIRST_OPEN_SETS.join(', '));
+    ok('A3', !M.atlasSets.FIRST_OPEN_SETS.some((s) => worn.has(s)) && !M.atlasSets.FIRST_OPEN_SETS.some((s) => Object.hasOwn(M.atlasSets.PLACE_SETS, s) || Object.hasOwn(M.atlasSets.MOUNT_SETS, s) || Object.hasOwn(M.atlasSets.SEASON_SETS, s) || Object.hasOwn(M.atlasSets.PUP_SETS, s))
+      && M.atlasSets.FIRST_OPEN_SETS.length === M.atlasSets.ATLAS_SETS.length - worn.size - Object.keys(M.atlasSets.PLACE_SETS).length - Object.keys(M.atlasSets.MOUNT_SETS).length - Object.keys(M.atlasSets.SEASON_SETS).length - Object.keys(M.atlasSets.PUP_SETS).length,
+      'FIRST_OPEN_SETS is not every set but the worn, the mount, the season, the pup\'s and the place ones: ' + M.atlasSets.FIRST_OPEN_SETS.join(', '));
     /* A4  THE TOWN'S SETS ARE ENOUGH FOR THE TOWN (lane/town-perf-1217): with their manifests alone in the book (and a bigger home's entry sets, entrySetsOf), the town and every home compile
        to the same map and load the same sheets, in the same order, as with all of them, and none of the twelve is there for nothing. The
        World reads these before its first frame and the hunting grounds' after it (src/world/hunt-door.js): a sprite of any other set would
@@ -1444,6 +1457,19 @@ async function check(M) {
     ok('A4', M.atlasSets.HUNT_SETS.length + townSets.length === M.atlasSets.FIRST_OPEN_SETS.length && calm.length >= 2, 'HUNT_SETS and TOWN_SETS are not every set but the worn and the place ones');
     ok('A4', M.maps.WORLD_MAPS.filter((r) => r.kind !== 'hunt').map((r) => r.id).sort().join() === M.townMaps.TOWN_MAPS.map((r) => r.id).sort().join(),
       'the maps the town loads with (src/data/world/maps/town.js) are not the maps of every scene that is no hunt');
+    /* A6  WHAT THE TOWN OPENS ON COMES FIRST (2026-12-27: the Sewer's and the yard's sheets stood ahead of the largest the first view needs): round the
+       new hero's stand every sheet the null backend draws in a laptop's view is fetched ahead of every one it doesn't, none lost and none added. */
+    {
+      const row = rows.town_common, map = compiled('town_common'), all = M.sceneSets.sceneSets(map, row, book, tables), at = M.stations.STATIONS.find((s) => s.kind === 'idle').stands[0], view = { w: 683, h: 384 };
+      const first = M.sceneSets.viewFirst(all, map, book, tables, at, view.w, view.h);
+      const b = M.nullb.createNullBackend({ book, tables, view });
+      b.mount(); b.setMap(map); b.sync({ hero: { x: at[0], y: at[1] }, t: 0, props: [], fx: [], units: [] });
+      const l = b.snapshot().last, x0 = (at[0] + 0.5) * T - view.w / 2 + 40, y0 = (at[1] + 0.5) * T - view.h / 2 + 40, seen = new Set();   // 40 px in: the two frame the hero a little differently
+      for (const k of ['decals', 'sprites', 'raised']) for (const d of l[k] || []) if (d.set && d.x < x0 + view.w - 80 && d.x + d.w > x0 && d.y < y0 + view.h - 80 && d.y + d.h > y0) seen.add(d.set);
+      const last = Math.max(...[...seen].map((s) => first.indexOf(s)));
+      ok('A6', first.slice().sort().join() === all.slice().sort().join(), 'the sheets the town is fetched in are not its own: ' + first.join(', '));
+      ok('A6', seen.size >= 5 && ['sewer', 'havora-floor'].every((s) => !seen.has(s) && first.indexOf(s) > last), 'the town opens on ' + [...seen].join(', ') + ', fetched in the order ' + first.join(', '));
+    }
     /* non-vacuity: the Common leaves out a sheet the hunting grounds need (else A2 proves nothing about boot) */
     const town = new Set(M.sceneSets.sceneSets(compiled('town_common'), rows.town_common, book, tables));
     const ground = new Set(base.filter((r) => r.kind === 'hunt').flatMap((r) => M.sceneSets.sceneSets(compiled(r.id), r, book, tables)));
@@ -1577,8 +1603,9 @@ async function check(M) {
   fam('HL', () => {
     const { HUNT_LIGHT, EDGE_VEIL } = M.hlData;
     for (const [id, r] of Object.entries(HUNT_LIGHT)) {
-      const row = rows[id];
+      const own = id.split(':')[0], row = id.includes(':') && rows[own] ? M.looks.lookRows(rows[own])[id] : rows[id] || staged[id];   // a ground painted before it opens (STAGED_MAPS) has its light waiting for it
       ok('HL', row && row.kind === 'hunt', id + ': a light row names a hunt map');
+      if (!row) continue;
       if (r.ambient) ok('HL', new RegExp('--world-light-' + r.ambient + ':\\s*#[0-9a-f]{6};', 'i').test(M.tokensCss), id + ': ambient ' + r.ambient + ' has no --world-light token');
       if (r.haze) ok('HL', new RegExp('--world-haze-' + r.haze[0] + ':\\s*#[0-9a-f]{6};', 'i').test(M.tokensCss) && r.haze[1] > 0 && r.haze[1] <= 0.15, id + ': haze ' + r.haze + ' has no --world-haze token, or is thick enough to hide a floor');
       if (r.rim) ok('HL', r.rim.at.length === r.rim.n.length && r.rim.at.every((a, i) => i === 0 || a > r.rim.at[i - 1]), id + ': rim bands must step outward');
@@ -1716,6 +1743,7 @@ const MUTANTS = [
   ['W6', 'a frame places every object of the map again', 'src/world/core/compose.js', [['    if (!near(b[4 * i], b[4 * i + 1], b[4 * i + 2], b[4 * i + 3])) continue;\n', '']]],
   ['W6', 'the cull drops art that reaches into the view from its west edge', 'src/world/core/compose.js', [['if (!near(b[4 * i], b[4 * i + 1], b[4 * i + 2], b[4 * i + 3])) continue;', 'if (!near(b[4 * i], b[4 * i + 1], 0, b[4 * i + 3])) continue;']]],
   ['W5', 'the World closes in between two pulls and out again in each', 'src/world/render/canvas-backend.js', [['const ZOOM_IN_HOLD_MS = 20000;', 'const ZOOM_IN_HOLD_MS = 1500;']]],
+  ['W5', 'the ground stays black once the graphics card starts again', 'src/world/render/canvas-backend.js', [['    ground.again(); hold = true;', '    hold = true;']]],
   ['W5', 'the backend keeps no lean: a kiting party jerks the view', 'src/world/render/canvas-backend.js', [['lead: hunt ? lead : undefined,', 'lead: undefined,']]],
   ['W5', 'a fight is read whole every frame', 'src/world/render/canvas-backend.js', [['if (moving >= MOVING_FRAMES) {', 'if (false) {']]],
   ['W5', 'an unread frame stands on old ground', 'src/world/render/canvas-backend.js', [['    if (floorChanged(list.decals, fv.view)) floorTurn++;', '    if (unread <= 0 && floorChanged(list.decals, fv.view)) floorTurn++;']]],
@@ -1761,6 +1789,7 @@ const MUTANTS = [
   ['A1', 'the scene sheets forget the heroes', 'src/world/scene-sets.js', [['  const ids = new Set(SCENE_OUTFITS);', '  const ids = new Set();']]],
   /* the homes set names Quickthorn Maze after the Keep since dc26189f06 */
   ['A5', 'the Keep draws from a place set that does not name it', 'src/data/world/atlas-sets.js', [["'home_manor', 'home_keep', 'quickthorn_maze']", "'home_manor', 'quickthorn_maze']"]]],
+  ['A6', 'the town fetches a corner nobody looks at first', 'src/world/scene-sets.js', [['  return sets.filter((s) => seen.has(s)).concat(sets.filter((s) => !seen.has(s)));', '  return sets.slice();']]],
   ['A3', 'every scene loads the faction looks again', 'src/world/scene-sets.js', [['  const ids = new Set(SCENE_OUTFITS);', '  const ids = new Set(Object.values(OUTFITS));']]],
   ['A3', 'the first open reads the faction looks\' manifest again', 'src/world/atlas.js', [["import { TOWN_SETS, FIRST_OPEN_SETS } from '../data/world/atlas-sets.js", "import { TOWN_SETS, ATLAS_SETS as FIRST_OPEN_SETS } from '../data/world/atlas-sets.js"]]],
   ['A4', 'the town opens without the manifest of a set it draws from', 'src/data/world/atlas-sets.js', [["'hearth', 'havora', 'havora-floor', 'townside']", "'hearth', 'havora', 'townside']"]]],
@@ -1786,6 +1815,7 @@ const MUTANTS = [
   ['N', 'compose drops a unit\'s title', 'src/world/core/compose.js', [["title: u.plate.title || null, kind: u.plate.kind,", 'kind: u.plate.kind,']]],
   ['W5', 'a ground opens at x2 and cuts to its auto zoom later (the jumpy tower entry)', 'src/world/render/canvas-backend.js', [['        autoZoom(state, win.performance.now(), true);', '        void 0;']]],
   ['HL', 'the veil starts on one ruled line (no rag)', 'src/world/core/hunt-light.js', [['return d <= 0 ? 0 : d + (hash2(Math.floor(along / v.run), side) % (v.rag + 1));', 'return d <= 0 ? 0 : d;']]],
+  ['HL', 'a light row names a ground no map has', 'src/data/world/hunt-light.js', [['  the_saltings: row({', '  the_saltmarsh: row({']]],
   ['HL', 'the rim paints the inner band over the outer one', 'src/world/core/hunt-light.js', [['for (let k = 0; k < rim.at.length; k++) {', 'for (let k = rim.at.length - 1; k >= 0; k--) {']]],
   ['N', 'compose drops your own title', 'src/world/core/compose.js', [["title: state.title || null, kind: 'self'", "kind: 'self'"]]],
 ];

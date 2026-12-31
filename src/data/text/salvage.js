@@ -1,0 +1,42 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/data/text/salvage.js — SALVAGE'S WORDS: a spare Rare for parts, and the second Trait they buy (src/shell/salvage-words.js; 3690-salvage.sql).
+// Joined by the windows that say them (./late/salvage.js), so the town's load never carries it.
+// ════════════════════════════════════════════════════════════════════════
+export const SALVAGE_TEXT = Object.freeze({
+  salvage: 'Salvage',
+  salvage_for: 'Salvage for {parts}',
+  weapon: 'Weapon Parts',
+  armor: 'Armor Parts',
+  weapon_n: { one: '{count} Weapon Part', other: '{count} Weapon Parts' },
+  armor_n: { one: '{count} Armor Part', other: '{count} Armor Parts' },
+  salvage_one: 'Salvage One',
+  salvage_all: 'Salvage All ({n})',
+  salvage_picked: 'Salvage Selected',
+  ask: 'Salvage {item}?',
+  busy: 'Salvaging…',
+  got: 'Received {parts}',
+  so_far: '{parts} ({have}\u00a0/\u00a0{need} for a second Trait)',
+  gain: '+{n} ({have} / {need})',
+  count_tip: '{need} parts and a gold fee add a second Trait to a Rare, making it Very Rare. Weapons take Weapon Parts, everything else Armor Parts.',
+  buys: 'Second Trait on a Rare',
+  buyback: 'Buy Back',
+  no: 'Unavailable',
+  /* A SECOND TRAIT ON A RARE */
+  add: 'Add Second Trait',
+  add_ask: 'Add a second Trait to {item}?',
+  add_for: 'Add — {gold}',
+  adding: 'Adding…',
+  short_weapon: '{have} / {need} Weapon Parts',
+  short_armor: '{have} / {need} Armor Parts',
+  unequip: 'Unequip First',
+  rarity: 'Rarity',
+  fee: 'Fee',
+  item_level: 'Item Level',
+  to: '{from} → {to}',
+  trait: 'Second Trait',
+  trait_v: 'Rank {rank}, Choose 1 of 2',
+  choose: 'Choose a Trait',
+  take: 'Take',
+  taking: 'Saving…',
+  waiting: 'Trait Not Chosen',
+});

@@ -29,7 +29,7 @@
 //             rect, doors and blocking, and needs no kit, floor or roof
 //   path      [[x,y], …] corner waypoints of a CLOSED loop of straight 8-way legs
 //   spawns [[x,y]], stations { name: [x,y] }, exits [{ x, y, to }], start [x,y]
-//   patches   [{ terrain, rect:[x,y,w,h] }] (ground: null only) a district's painted fill laid into the
+//   patches   [{ terrain, rect:[x,y,w,h] }] (ground: null, or a hunting ground's look, src/data/world/ground-looks.js) a district's painted fill laid into the
 //             placeholder tones (Hearth Square's paving), in its cycle from the rect's corner
 //   streets   (a town) its painted ground: the streets, yards and walls core/ground-paint.js lays over the tiles (src/data/world/town/streets.js)
 //   blend     { pairs: [terrain…], alias?: { material: material } } (ground: null only) the town's ground as
@@ -130,6 +130,8 @@ export function compileMap(row, tables) {
     return { id: b.id, rect: r, wall: b.wall, floor: b.floor, doors, windows: b.windows || [], chimney: b.chimney == null ? null : b.chimney,
       closed, painted, roof: painted ? null : { rect: rectOf(b.roof.rect), kind: b.roof.kind } };
   });
+  /* a bridge's railings and the ends they stand on: its art is walked on, these cells of it are not */
+  for (const [rx, ry, rw, rh] of row.rails || []) for (let y = ry; y < ry + rh; y++) for (let x = rx; x < rx + rw; x++) mask[y * w + x] = 1;
   const objects = [], lit = [];
   for (const o of row.objects || []) {
     const s = sprites[o.id];
@@ -146,7 +148,7 @@ export function compileMap(row, tables) {
     groundTerrain: row.ground, ground, mask, maskHash: maskHash(mask, w, h), faces, objects, lights: lit, buildings,
     path: expandPath(row.path) || [], spawns: row.spawns || [], stations: row.stations || {},
     exits: row.exits || [], start: row.start, frame: row.frame ? rectOf(row.frame) : null, focus: row.focus || null,
-    streets: row.streets || null,
+    streets: row.streets || null, look: row.look || null,
     patches: (row.patches || []).map((p) => ({ terrain: p.terrain, rect: rectOf(p.rect) })),
     blend: row.blend ? Object.assign({ pairs: row.blend.pairs.slice(), alias: Object.assign({}, row.blend.alias || {}) },
       row.blend.rough ? { rough: row.blend.rough } : {}) : null,
@@ -390,7 +392,7 @@ export function lintMap(row, tables) {
   if (row.focus && !inside(row.focus[0], row.focus[1])) bad('L-WHOLE', 'focus ' + JSON.stringify(row.focus) + ' is not a whole tile inside the map');
   for (const p of row.patches || []) {
     const r = p.rect || [];
-    if (row.ground !== null) bad('L-KIND', 'a patch on a map with a ground terrain (patches lay art into a placeholder-tone town)');
+    if (row.ground !== null && !row.look) bad('L-KIND', 'a patch on a map with a ground terrain (patches lay art into a placeholder-tone town)');
     if (terrains && !terrains[p.terrain]) bad('L-KIND', 'patch ground "' + p.terrain + '" is not a terrain in any atlas');
     if (r.length !== 4 || !inside(r[0], r[1]) || !inside(r[0] + r[2] - 1, r[1] + r[3] - 1)) bad('L-WHOLE', 'patch ' + p.terrain + ' ' + JSON.stringify(r) + ' is not whole tiles inside the map');
   }

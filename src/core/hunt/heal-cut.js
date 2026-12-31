@@ -24,8 +24,12 @@ import { effectPm } from './status-effects.js';
 import { healInPm } from './talent-rows.js';
 
 /** The permille unit `u` loses from every heal now (status-effects.js effectPm: the strongest live heal-cutting stack's), 0 with none,
-    never the whole heal. */
-export const healCutPmOf = (u) => Math.min(999, effectPm(u, 'healCutPm'));
+    never the whole heal. IN AN ARENA healing fades as the fight goes on (`fadePm`, written on every hero by src/core/arena/fight.js and on
+    no hunt's), on what the status leaves. */
+export const healCutPmOf = (u) => {
+  const pm = effectPm(u, 'healCutPm');
+  return Math.min(999, u.fadePm > 0 ? 1000 - Math.floor(((1000 - Math.min(1000, pm)) * (1000 - u.fadePm)) / 1000) : pm);
+};
 
 /** What a heal of `n` lands on `u` (before its missing-HP cap, which each caller keeps): n less its cut. `n` itself with no cut. */
 export function healTaken(u, n) {
@@ -40,6 +44,6 @@ export function healTaken(u, n) {
  */
 export function healIn(inst, u, n) {
   const cut = healTaken(u, n);
-  const pm = cut > 0 ? healInPm(inst, u) : 0;
+  const pm = cut > 0 ? healInPm(inst, u) + effectPm(u, 'gainPm') : 0;
   return pm ? Math.max(0, cut + Math.floor((cut * pm) / 1000)) : cut;
 }

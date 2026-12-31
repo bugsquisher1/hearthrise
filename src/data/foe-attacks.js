@@ -1,6 +1,7 @@
 // src/data/foe-attacks.js — THE ATTACKS PLAYERS FIGURE OUT: each has ONE COUNTER, the ability that stops it (owner 2026-12-23).
 // What each field of a row means, and why: docs/design/bosses/attack-code.md. A new attack is a row here, not code; its rules:
 // tests/hunt-core/fixtures/foe-attack-rules.js. PURE ESM. Data only.
+import { SWORD_ALONE } from './spirit-blades.js';
 
 /** gateMs: the least time between two `turns` attacks in one fight, whoever starts them. LEVER. */
 export const ATTACKS = Object.freeze({ gateMs: 12000 });
@@ -21,7 +22,7 @@ export const FOE_ATTACK_SPELLS = Object.freeze({
   drain_ambush: row({ n: 'Drain Ambush', shape: 'strike', aim: 'back', range: 6, windupMs: 8000, cdMs: 25000, hitPm: 5500, hides: true, counter: 'hunters_mark' }),
   sewer_fever: row({ n: 'Sewer Fever', shape: 'group', range: 6, windupMs: 1200, cdMs: 25000, lays: 'sewer_fever', tickPm: 340, element: 'poison', counter: 'clear_spring' }),
   /* (it stands in for his role's own wind-up, monster-formula.js derivedRow: the Rat King's Hall keeps `tail_lash`) */
-  crushing_lash: row({ n: 'Tail Lash', shape: 'cone', len: 2, range: 1, windupMs: 2000, cdMs: 14000, hitPm: 10000, bracePm: 250, counter: 'stand_fast' }),
+  crushing_lash: row({ n: 'Mace Swing', shape: 'cone', len: 2, range: 1, windupMs: 2000, cdMs: 14000, hitPm: 10000, bracePm: 250, counter: 'stand_fast' }),
   /* ── Rook the Poacher, the Glade: he won't stay down, and he calls for help ── */
   moss_dressing: row({ n: 'Moss Dressing', shape: 'self', range: 6, windupMs: 1200, cdMs: 12000, belowPm: 700, lays: 'moss_dressing', healPm: 60, counter: 'rend' }),
   dipped_arrows: row({ n: 'Dipped Arrows', shape: 'group', range: 6, windupMs: 1200, cdMs: 9000, lays: 'dipped_arrows', tickPm: 300, element: 'poison', counter: 'clear_spring' }),
@@ -33,7 +34,7 @@ export const FOE_ATTACK_SPELLS = Object.freeze({
   /* ── Captain Hask, the Muster Barrows: protect the weakest ── */
   behind_the_file: row({ n: 'Behind the File', shape: 'strike', aim: 'back', range: 6, windupMs: 5000, cdMs: 25000, hitPm: 2500, hides: true, counter: 'hunters_mark' }),
   hasks_price: row({ n: "Hask's Price", shape: 'group', range: 6, windupMs: 1200, cdMs: 24000, lays: 'hasks_price', counter: 'clear_spring' }),
-  officers_cut: row({ n: "Officer's Cut", shape: 'strike', aim: 'weak', range: 6, windupMs: 2000, cdMs: 14000, hitPm: 1500, counter: 'parry' }),
+  officers_cut: row({ n: "Officer's Cut", shape: 'strike', aim: 'weak', range: 6, windupMs: 2000, cdMs: 14000, hitPm: 1500, counter: SWORD_ALONE.archived ? 'crossed_blades' : 'parry' }),
   /* ── Smolder, the Charwood: he burns and he smothers ── */
   white_heat: row({ n: 'White Heat', shape: 'self', range: 6, windupMs: 1200, cdMs: 22000, lays: 'white_heat', tickPm: 900, counter: 'frost_lance' }),
   turf_slam: row({ n: 'Turf Slam', shape: 'cone', len: 2, range: 1, windupMs: 2000, cdMs: 14000, hitPm: 3500, bracePm: 250, counter: 'stand_fast' }),

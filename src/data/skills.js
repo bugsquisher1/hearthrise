@@ -29,6 +29,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { FIST_LINE } from './fists.js';
+import { SPIRIT_BLADES } from './spirit-blades.js';
 
 export const SKILLS_DEF = {
   melee: { name: 'Melee', icon: '⚔️', cat: 'combat' },
@@ -46,7 +47,9 @@ export const COMBAT_SKILLS = Object.freeze(Object.keys(SKILLS_DEF).filter((id) =
    (CORE_MODEL.md §4). Magic is trained by mana spent, never by damage. */
 export const FAMILY_SKILL = Object.freeze({ sword: 'melee', hammer: 'melee', axe: 'melee', ranged: 'ranged', magic: 'magic', neutral: 'melee',
   /* the wraps (src/data/fists.js): Melee, only while the fist sample is live */
-  ...(FIST_LINE.live ? { [FIST_LINE.family]: 'melee' } : {}) });
+  ...(FIST_LINE.live ? { [FIST_LINE.family]: 'melee' } : {}),
+  /* Spirit Blades (src/data/spirit-blades.js): Magic, trained by what they cut as a front-row weapon is, only while they are live */
+  ...(SPIRIT_BLADES.live ? { [SPIRIT_BLADES.key]: 'magic' } : {}) });
 /* The families whose landed blows pay damage XP (magic pays per mana spent). A striking row that names its own skill trains that
    one instead (src/data/abilities.js ownHitSkill). */
-export const DAMAGE_XP_FAMILIES = Object.freeze(['sword', 'hammer', 'axe', 'ranged', 'neutral', ...(FIST_LINE.live ? [FIST_LINE.family] : [])]);
+export const DAMAGE_XP_FAMILIES = Object.freeze(['sword', 'hammer', 'axe', 'ranged', 'neutral', ...(FIST_LINE.live ? [FIST_LINE.family] : []), ...(SPIRIT_BLADES.live ? [SPIRIT_BLADES.key] : [])]);

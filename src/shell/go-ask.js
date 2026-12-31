@@ -32,9 +32,11 @@ import { emptyWords, tiredWords } from './hunt-go.js';
 import { trainsNow } from './training-words.js';
 import { ownPressWords } from './intent-words.js';
 export { dryWords } from './hunt-go.js';
-import { dangerOf, riskOn } from '../session/danger-sections.js';
+import { dangerOf, limitOn, riskOn } from '../session/danger-sections.js';
 import { huntName, partyMembershipOf } from '../session/party-sections.js';
 import { levelOf } from '../session/character-sections.js';
+import { huntOf } from '../session/hunt-sections.js';
+import { openJobOf } from '../session/trade-sections.js';
 import { companyPlanOf } from '../session/company-sections.js';
 import { blessingsOf, nameOf } from '../session/item-sections.js';
 import { t } from '../render/player-text.js';
@@ -107,11 +109,11 @@ function floorAskOf(o, lead) {
   if (under.some((s) => s.seat !== lead.me)) {
     const key = warnKey(r.hunt, under, o.risk), told = !o.own || lead.seats.length > o.own;
     if (o.compared && !told) return null;
-    return o.own ? { key, words: t(told ? 'hunts.party_warned' : 'hunts.enter_anyway_hint'), tell: told } : { key, words: sentence(underWords(r, under, o.risk)) + ' ' + t(ironPage() ? 'hunts.party_warned_iron' : 'hunts.party_warned'), tell: true };
+    return o.own ? { key, words: o.gap(r, lead, level) + (told ? ' ' + t('hunts.party_warned_iron') : ''), tell: told } : { key, words: sentence(underWords(r, under, o.risk)) + ' ' + t(ironPage() ? 'hunts.party_warned_iron' : 'hunts.party_warned'), tell: true };
   }
   const alone = o.rejoining ? '' : aloneWords(party, o.free);
   if (alone) return o.free.some((f) => f.job) ? { key: r.hunt + ':alone', words: askWords(alone), tell: false } : { key: r.hunt + ':alone', words: alone, tell: false, bring: o.free };
-  return !o.compared && rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;
+  return !o.compared && rangeWords(r, level) ? { key: r.hunt + ':me', words: o.own ? o.gap(r, lead, level) : t('hunts.enter_anyway_hint'), tell: false } : null;
 }
 
 /** Whose press starts this hero's party in the Tower or the Catacombs, off the account's open heroes: the hero itself with no party or while it leads,
@@ -122,12 +124,20 @@ export function starterOf(cs, peers) {
   return (peers || []).find((o) => { const q = partyMembershipOf(o); return !!q && q.id === p.id && q.isLeader; }) || null;
 }
 
-/** THIS ACCOUNT'S HEROES A PRESS SENDS (`peers` the account's open sessions): a leader's Start takes every own hero seated in its party, any other
-    press (a lone Enter, a seat back into its party's hunt) the hero alone. Pure over the sections. */
+/** THE GROUND SET AS THE NEXT HUNT, when the report of `cur` stands before another one and nobody of the party hunts: its Hunt Again starts that ground (hr_carry_on reads the
+    plan), so its press says so (played 2026-12-29: "Hunt Again" under a Quickthorn Maze report started Mosslight Glade, and the tip named a "Continue" the report has not). Else null. */
+export function plannedHunt(cs, peers, cur) {
+  const lead = starterOf(cs, peers), plan = lead ? companyPlanOf(lead) : null, p = partyMembershipOf(cs);
+  return cur && !cur.live && plan && plan.planHunt && plan.planHunt !== cur.hunt && !(p && p.anyHunting) ? plan.planHunt : null;
+}
+
+/** THIS ACCOUNT'S HEROES A PRESS SENDS (`peers` the account's open sessions): a leader's Start takes every own hero seated in its party, a seat
+    back into its party's hunt (`rejoining`) every own one the party hunts on without, none at Work (audit 86), a lone Enter the hero alone. Pure over the sections. */
 export function goingOwn(peers, cs, party, rejoining) {
   if (!cs) return [];
-  if (!party || !party.isLeader || rejoining || !Array.isArray(peers)) return [cs];
-  return [cs, ...peers.filter((o) => o && o !== cs && (partyMembershipOf(o) || {}).id === party.id)].sort((a, b) => a.slot - b.slot);
+  if (!party || !(party.isLeader || rejoining) || !Array.isArray(peers)) return [cs];
+  const home = (o) => { const h = huntOf(o); return (!h || h.ended) && !openJobOf(o); };
+  return [cs, ...peers.filter((o) => o && o !== cs && (partyMembershipOf(o) || {}).id === party.id && (!rejoining || home(o)))].sort((a, b) => a.slot - b.slot);
 }
 
 /** WHAT A DEATH TAKES FROM EACH OTHER HERO GOING (`heroes`: goingOwn's), [{ name, xp, cut }]: its Level XP and its own Blessings' cut, the server's. */
@@ -262,13 +272,16 @@ export function leadPlays(account, slot, hunt, joins) {
   if (on) return on;
   if (p && p.huntRisk && p.hunt === hunt) return { risk: p.huntRisk };
   if (p && !p.isLeader) c = seated.find((o) => partyMembershipOf(o).isLeader);
-  return c && !p?.anyHunting ? { risk: riskOn(c, hunt) } : undefined;
+  return c && !p?.anyHunting ? { risk: riskOn(c, hunt), limit: limitOn(c, hunt) } : undefined;
 }
 
 /** The Risk a ground's page speaks of: this hero's own; on the ground its party hunts on without it (`rejoin`), the one that hunt plays, for a member and,
     under ?ui=iron, for its leader too, so the page's press is the way back in, never a restart (review 2026-12-23 H70: a death on Bold left its slain leader
     "Restart on Bold" and no Rejoin). */
-export const riskHere = (ctx, cs, hunt, rejoin) => (rejoin === hunt && (uiIron(ctx.doc) || !partyMembershipOf(cs)?.isLeader) && (leadPlays(ctx.account, cs.slot, hunt) || {}).risk) || riskOn(cs, hunt);
+const playsThere = (ctx, cs, hunt, rejoin) => (rejoin === hunt && (uiIron(ctx.doc) || !partyMembershipOf(cs)?.isLeader) && leadPlays(ctx.account, cs.slot, hunt)) || {};
+export const riskHere = (ctx, cs, hunt, rejoin) => playsThere(ctx, cs, hunt, rejoin).risk || riskOn(cs, hunt);
+/** ...and its Depth Limit, by the same rule. */
+export const limitHere = (ctx, cs, hunt, rejoin) => playsThere(ctx, cs, hunt, rejoin).limit || limitOn(cs, hunt);
 
 /** THE RISK SHOWN FOR A FRIEND'S HUNT THIS HERO WOULD WALK INTO: `cs`'s party hunts and no hero of this account leads it. 'none' where the page was told
     of none; null for any other hunt (one led from here is on the Risk its own player picked), which no press says. A hero in no party, planned beside one of

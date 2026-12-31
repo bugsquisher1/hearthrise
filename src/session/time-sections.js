@@ -11,6 +11,10 @@
 // Display only: every envelope replaces these, every press re-reads, and the server decides every purchase.
 // ════════════════════════════════════════════════════════════════════════
 
+import { workDayAt } from './trade-sections.js';
+import { serverNowOf } from './hunt-sections.js';
+import { DAY_MS, utcDayStart } from '../core/work-day.js';
+
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const count = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
 const read = (cs, key) => (cs && typeof cs.read === 'function' ? cs.read(key) : undefined);
@@ -31,6 +35,30 @@ export function workBlockOf(cs) {
     price: q.available ? q.price : null, blockMs: q.block_ms, perDay: q.per_day, boughtToday: q.bought,
     leftMs: count(q.left_ms) ?? 0, capMs: count(q.cap_ms) ?? 0,
   };
+}
+
+/* the last read asked for a hero's block, and the least time between two */
+const ASKED = new WeakMap();
+const ASK_EVERY_MS = 60000;
+
+/** THE BLOCK'S ANSWER RUNS OUT WHILE THE HERO STANDS IN TOWN (Tyler on live, 2026-12-27: 22 minutes left at a job, and the window still said the
+    day was too short for 2 h more): the section is as old as the hero's last read, hours at a long job. True when the clock and the day's work
+    left now say otherwise than it does. Pure. */
+export function workBlockOld(cs, nowMs) {
+  const q = workBlockOf(cs), day = workDayAt(cs, nowMs);
+  if (!q || !day) return false;
+  if (utcDayStart(nowMs) > utcDayStart(Date.parse(read(cs, 'time_blocks').work.at))) return true;   // yesterday's count and price
+  if (q.why === 'block_limit') return false;
+  const fits = day.leftMs + q.blockMs <= utcDayStart(nowMs) + DAY_MS - nowMs;
+  return fits !== q.available;
+}
+
+/** Read the hero again when its block's answer has run out, at most once a minute (the Work window, each time it is drawn). */
+export function freshWorkBlock(cs) {
+  const srv = serverNowOf(cs), now = Number.isFinite(srv) ? srv : Date.now(), last = ASKED.get(cs);
+  if (!workBlockOld(cs, now) || (last !== undefined && Math.abs(now - last) < ASK_EVERY_MS)) return;
+  ASKED.set(cs, now);
+  cs.load();
 }
 
 /** The hero's standing rule for `kind` ('hunt' | 'work'): { upTo, maxPrice, boughtToday, perDay, reserve, price }, upTo 0 when off,

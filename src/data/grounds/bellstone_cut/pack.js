@@ -74,7 +74,7 @@ export default definePack({
         { id: 'iron_hatchets', everyHours: 1.3, ch: 0.0147, band: 'scarce' },
         { id: 'iron_boots', everyHours: 1.24, ch: 0.0154, band: 'scarce' }, { id: 'studded_boots', everyHours: 1.24, ch: 0.0154, band: 'scarce' }, { id: 'adept_boots', everyHours: 1.24, ch: 0.0154, band: 'scarce' },
         { id: 'iron_helm', everyHours: 1.24, ch: 0.0154, band: 'scarce' }, { id: 'studded_helmet', everyHours: 1.24, ch: 0.0154, band: 'scarce' }, { id: 'adept_helmet', everyHours: 1.24, ch: 0.0154, band: 'scarce' },
-        { id: 'ironbound_shield', everyHours: 11.2, ch: 0.0017, band: 'rare' }],
+        { id: 'ironbound_shield', everyHours: 11.9, ch: 0.0016, band: 'rare' }],
       hp: 38, atk: 14, aim: 45, evasion: 13, def: 1, xp: 173, gp: [6, 16], formula: true },
     cut_jackdaw: {
       name: 'Cut Jackdaw', icon: '🐦', tier: 2, level: 26, cls: 'vermin', family: 'Vermin', speed: 4400,

@@ -30,6 +30,9 @@ import { blessAll, blessEveryHero, heroesToBless } from '../../bless-all.js';
 import { premiumGives, premiumStatus } from '../../premium-words.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { runIntent } from '../../intent-words.js';
+import { wherePlaces } from '../../item-lore.js';
+import { linkHtml, targetOf } from '../../goto.js';
+import { holderAmong, heldByHtml, fetchHeldBy } from '../../held-by.js';
 import { temperPaneOf } from '../temper-pane.js';
 import { t } from '../../../render/player-text.js';
 import { askHtml, dayLeftWords, faceHtml, heroAt, heroesOf, pairsHtml, saidHtml, span, whoHtml } from './parts.js';
@@ -56,7 +59,7 @@ function blessPan(ctx, st, sc) {
   }).join('');
   /* the free Level stands only while it is a price somebody here pays; a hero alone has its own press and no "all" */
   const sum = total(want), free = b && b.freeUntil && want.some((w) => !costOf(w)) ? b.freeUntil : null, alone = heroes.length < 2;
-  const pan = title(t('stall.room_bless')) + (cut === null ? '' : desc(t('stall.bless_what', { pct: Math.round(cut) + '%' }))) + desc(t('stall.bless_bold')) + rows + (free ? IK.row(t('stall.price'), t('stall.free_until', { level: free })) : '');
+  const pan = title(t('stall.room_bless')) + (cut === null ? '' : desc(t('stall.bless_what', { pct: Math.round(cut) + '%' }))) + desc(t('stall.bless_past')) + rows + (free ? IK.row(t('stall.price'), t('stall.free_until', { level: free })) : '');
   const foot = saidHtml(sc.msg) + (sum ? (alone ? '' : IK.row(t('stall.total_cost'), gold(sum), { tone: 'gold' })) + restRow(st, sum) : '')
     + (alone ? '' : '<div class="sp-acts">' + IK.btn(!want.length ? t('stall.bless_all_on') : sum ? t('stall.bless_rest', { price: gold(sum) }) : t('stall.bless_rest_free'), { act: 'bless-all', primary: want.length > 0, off: sc.pending || !want.length || !canPay(st, sum), cls: 'is-wide' }) + '</div>');
   return { pan, foot };
@@ -114,26 +117,31 @@ function stamPan(ctx, st, sc, view, h) {
 
 /* ── TEMPERING ── */
 const temperRow = (h, view) => { const v = temperPaneOf(h); return v && v.rows.length ? v.rows.find((r) => r.slot === view.tslot) || v.rows[0] : null; };
+/* short of the salts: where they are made or sold, each a link, as Item Details says it */
+const saltsFrom = (kit) => { const at = wherePlaces(kit).slice(0, 1).map((w) => linkHtml(w.words, targetOf(w.place))).join(''); return at ? '<p class="sp-from">' + at + '</p>' : ''; };
 function temperPan(ctx, st, sc, view, h) {
   const v = temperPaneOf(h), lv = levelOf(h), max = TEMPER_STEPS.ranks;
-  let pan = title(t('stall.room_temper')) + desc(v ? t('stall.temper_what', { count: TEMPER_STEPS.ilPerRank }) : t('stall.temper_wait')) + (v ? whoHtml(heroesOf(ctx), h.slot) : ''), foot = saidHtml(sc.msg);
+  let pan = title(t('stall.room_temper')) + (v ? '' : desc(t('stall.temper_wait'))) + (v ? whoHtml(heroesOf(ctx), h.slot) : ''), foot = saidHtml(sc.msg);
   if (!v) return { pan, foot };
+  const what = desc(t('stall.temper_what', { count: TEMPER_STEPS.ilPerRank }));
   if (!v.rows.length) {
+    pan += what;
     if (v.opensAt && Number.isFinite(v.opensAt)) pan += IK.sec(t('stall.sec_needs')) + IK.row(t('stall.hero_level'), (lv ? lv.level : '—') + ' / ' + v.opensAt, { tone: 'loss' }) + IK.row(t('stall.ranks_slot'), String(max)) + IK.row(t('stall.temper_cost'), t('stall.temper_pays'));
     else pan += desc(t('stall.temper_none'));
     return { pan, foot };
   }
   const r = temperRow(h, view);
-  pan += '<div class="sp-tslots">' + v.rows.map((x) => '<span class="sp-tslot"><button type="button" class="ik-sock is-eq' + (x === r ? ' is-sel' : '') + '" data-hs-act="tslot" data-slot="' + esc(x.slot) + '" aria-pressed="' + (x === r) + '" aria-label="' + esc(slotWord(x.slot) + ', ' + t('stall.rank', { n: x.rank, max })) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, x.item) + '</span></button>'
+  pan += '<div class="sp-tslots">' + v.rows.map((x) => '<span class="sp-tslot"><button type="button" class="ik-sock is-eq' + (x.slot === r.slot ? ' is-sel' : '') + '" data-hs-act="tslot" data-slot="' + esc(x.slot) + '" aria-pressed="' + (x.slot === r.slot) + '" aria-label="' + esc(slotWord(x.slot) + ', ' + t('stall.rank', { n: x.rank, max })) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, x.item) + '</span></button>'
     + '<span class="sp-pips" aria-hidden="true">' + Array.from({ length: max }, (_, i) => '<i' + (i < x.rank ? ' class="is-' + (x.kind === 'seat' ? 'off' : 'on') + '"' : '') + '></i>').join('') + '</span></span>').join('') + '</div>'
     + '<h4 class="sp-nm is-small">' + esc(itemName(r.item)) + '</h4><p class="sp-ty">' + esc(slotWord(r.slot) + ' · ' + t(r.kind === 'seat' ? 'stall.rank_off' : 'stall.rank', { n: r.rank, max })) + '</p>';
   const gains = (r.kind === 'seat' ? r.rank : r.kind === 'rank' || r.kind === 'owed' ? 1 : 0) * TEMPER_STEPS.ilPerRank;
   /* what the rank takes and gives stands with its button, where a short screen never scrolls it away from the reason the button is off; a line each,
      so an arrow or a long price is never cut (review T02) */
-  foot += IK.row(t('stall.item_level'), gains ? r.level + ' → ' + (r.level + gains) : String(r.level)) + (r.kit ? IK.row(itemName(r.kit), whole(r.held) + ' / ' + whole(r.kits), { tone: r.held < r.kits ? 'loss' : '' }) : '')
+  foot += IK.row(t('stall.item_level'), gains ? r.level + ' → ' + (r.level + gains) : String(r.level)) + (r.kit ? IK.row(itemName(r.kit), whole(r.held) + ' / ' + whole(r.kits), { tone: r.held < r.kits ? 'loss' : '' }) + (r.held < r.kits ? heldByHtml(holderAmong(ctx, h, [{ item: r.kit, lack: r.kits - r.held }], 'shop'), sc.pending, 'sp-acts') || saltsFrom(r.kit) : '') : '')
     + (r.fee === null ? '' : restRow(st, r.fee));
   if (r.kind === 'full' || r.kind === 'locked') pan += IK.row(t('stall.next_rank'), r.kind === 'full' ? t('stall.max_rank') : r.nextAt ? t('stall.needs_level', { level: r.nextAt }) : '—');
   if (r.why && !(r.kind === 'rank' && r.held < r.kits)) pan += desc(r.why);
+  pan += what;   // the slots and the picked piece first: on a short screen the explanation is what scrolls (week audit 110)
   const press = r.fee !== null, ok = press && !r.why && canPay(st, r.fee);
   foot += '<div class="sp-acts">' + IK.btn(!press ? t('stall.temper_plain') : t(r.kind === 'seat' ? 'stall.restore' : 'stall.temper', { price: gold(r.fee) }), { act: 'temper', primary: ok, off: sc.pending || !ok, cls: 'is-wide', attrs: { 'data-off-why': r.why || null } }) + '</div>';
   return { pan, foot };
@@ -230,6 +238,7 @@ export function actServices(ctx, st, sc, view, action, el, repaint) {
     return true;
   }
   if (action === 'stam' || action === 'temper') { ask(ctx, st, sc, view, action + ':' + h.slot, repaint); return true; }
+  if (action === 'held-fetch') { fetchHeldBy(ctx, h, sc, el, repaint); return true; }
   if (action === 'auto') {
     const n = Number(el.getAttribute('data-n'));
     runIntent(sc, repaint, () => setTimeRule(ctx.account, h, 'hunt', n), t('work.rule_setting'), () => '', h);

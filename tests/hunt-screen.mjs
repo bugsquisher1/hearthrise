@@ -70,7 +70,7 @@
 //         analyzer; at 1440x900 all three start open
 //   HS-14 THE LEADER CHOOSES THE RISK (Tyler 2026-10-20; re-aimed from the retired tier picker, 12-targets 8.4 item 4): a party
 //         member's Risk picks on a ground's page (company-pane.js) are off, its line says the leader sets the Risk, and a press
-//         sends nothing; the leader's picks are on, and its press is ONE hr_hunt_risk_set naming the stance
+//         sends nothing; the leader's picks are on, and its press is ONE hr_hunt_depth_limit_set naming the Depth
 //   HS-15 LEAVE HUNT: the press answers at once ("Leaving…" beside the button, which is off, sent
 //         once); a number shows within about a second (from the leave's own answer, the settle after
 //         it still out): "Leaving in Ns" to the SERVER's leave_at on the server's clock (3 h ahead of
@@ -477,7 +477,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const got2 = s.sent('hr_action_set_options').slice(b2).map((c) => JSON.stringify(c.body.p_opts));
         if (got2.length !== 1 || got2[0] !== '{"chase":true}') fails.push('HS-27 the town Chase sent ' + JSON.stringify(got2));
         if (shots) await page.screenshot({ path: join(shots, 'town-1440x900-fight-panel.png') });
-        /* Every slot too, in town: an empty slot opens Configure action, whose tabs are Spells | Food & drink | Ammo
+        /* Every slot too, in town: an empty slot opens Configure action, whose tabs are Abilities | Food & drink | Ammo
            (Tyler 2026-10-25: ammo on its own tab, never mixed in with food and drink; Tyler 2026-11-08: a rune spell is a spell, the
            Runes tab merged into Spells; HS-7 reads the same in a hunt). */
         await page.click('.hb-slot[data-slot="5"]');
@@ -784,6 +784,11 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           if (got.length !== 1 || got[0] !== want) fails.push('HS-12 ' + label + ' sent ' + JSON.stringify(got) + ' (all: ' + JSON.stringify(s.calls.filter((c) => c.name === 'hr_action_set_options').map((c) => c.body.p_opts)) + ')');
         };
         await one('the target', () => page.selectOption(P + ' [data-opt="target_mode"]', 'weakest'), '{"target_mode":"weakest"}', { target_mode: 'weakest' });
+        /* A melee hero's Distance is 1 and steps nowhere (2026-12-28); the server then says it holds a Bow, and it steps */
+        const steps = (p) => [document.querySelector(p + ' [data-show="distance"]').textContent].concat([...document.querySelectorAll(p + ' [data-opt="distance"]')].map((b) => (b.disabled ? 'off' : 'on'))).join();
+        const tankAt = await page.evaluate(steps, P);
+        if (tankAt !== '1,off,off') fails.push('HS-12 a tank\'s Distance reads ' + tankAt + ' (want 1 and both steps off)');
+        s.env.hunt_settings.role = 'ranger';
         const chase0 = FIXTURE.hunt_settings.chase;
         await one('chase', () => page.click(P + ' [data-opt="chase"]'), JSON.stringify({ chase: !chase0 }), { chase: !chase0 });
         const d0 = FIXTURE.hunt_settings.distance;
@@ -976,7 +981,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const wantLines = Object.entries(fx.xp).filter(([k]) => k !== 'level').sort((x, y) => y[1] - x[1])
           .map(([k, v]) => [k.charAt(0).toUpperCase() + k.slice(1), '+' + v.toLocaleString('en-US'), fx.skills[k].per_hour.toLocaleString('en-US') + '/h',
             /* …and its next level in, as the server sent it (eta_h hours; a maxed skill's 0 says nothing). */
-            fx.skills[k].eta_h > 0 ? 'next Level in ' + Math.floor(fx.skills[k].eta_h) + ':' + String(Math.round(fx.skills[k].eta_h * 60) % 60).padStart(2, '0') + 'h' : '']);
+            fx.skills[k].eta_h > 0 ? 'next Level in ' + [[Math.floor(fx.skills[k].eta_h), 'h'], [Math.round(fx.skills[k].eta_h * 60) % 60, 'm']].filter(([n]) => n).map(([n, u]) => n + u).join(' ') : '']);
         const wantTotal = Object.entries(fx.xp).filter(([k]) => k !== 'level').reduce((t, [, v]) => t + v, 0).toLocaleString('en-US');
         if (JSON.stringify(training.lines) !== JSON.stringify(wantLines) || training.total !== wantTotal) {
           fails.push('HS-4 the premium Training tab shows ' + JSON.stringify(training) + '; the server sent ' + JSON.stringify({ wantLines, wantTotal }));
@@ -1142,11 +1147,11 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const reads = (x, want) => !!x && want.includes(n(x)) && /^Leaving in \d+s$/.test(x.t);
         const press = () => page.evaluate(() => { const b = document.querySelector('.ht-bar [data-hs-act="leave"]'); if (b) b.click(); });
         await pauseClock(page);
-        /* IT ASKS FIRST, as Backspace does (a leave can't be taken back): the button says so, nothing is sent, and unanswered for 10 s it reads Leave again */
+        /* IT ASKS FIRST, as Backspace does (a leave can't be taken back): the button says so, nothing is sent, and unanswered for 20 s it reads Leave again */
         const word = () => page.evaluate(() => { const b = document.querySelector('.ht-bar [data-hs-act="leave"]'); return b.innerText.replace(/\s+/g, ' ').trim().toLowerCase() + '/' + b.disabled; });
         await press();
         const ask1 = await word(), sent1 = s.sent('hr_hunt_leave').length;
-        await drive(page, { maxMs: 10300 });
+        await drive(page, { maxMs: 20300 });
         const ask2 = await word();
         if (ask1 !== 'press again to leave/false' || sent1 || !/^leave( hunt)?\/false$/.test(ask2) || s.sent('hr_hunt_leave').length) fails.push('HS-15 one press of Leave hunt does not ask and let go: ' + JSON.stringify([ask1, sent1, ask2, s.sent('hr_hunt_leave').length]));
         await press();
@@ -1437,12 +1442,12 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           if (!picks.ok) fails.push('HS-7 the metric picker is not the registry: ' + picks.shown.join(','));
           if (!/^Slot 3, used after slot 2$/.test(picks.title)) fails.push('HS-7 the window opened on "' + picks.title + '", not slot 3');
           if (picks.picked !== 'Cooked Trout' || picks.tab !== 'Food & Drink') fails.push('HS-7 the server’s action is not the picked choice on its tab: ' + picks.picked + ' / ' + picks.tab);
-          /* AMMO HAS ITS OWN TAB (Tyler 2026-10-25): Spells | Food & drink | Ammo (Tyler 2026-11-08: the Runes tab merged into Spells,
+          /* AMMO HAS ITS OWN TAB (Tyler 2026-10-25): Abilities | Food & drink | Ammo (Tyler 2026-11-08: the Runes tab merged into Spells,
              "why bother having a 'spells' and 'runes' section"); Food & drink lists food and drink only, and every shot is under Ammo. */
           const tabsOf = async () => page.evaluate(() => ({ tabs: Array.from(document.querySelectorAll('.ca-tab')).map((b) => b.textContent),
             runs: Array.from(document.querySelectorAll('.ca-runs .ca-run')).map((r) => r.getAttribute('data-run')) }));
           const onFood = await tabsOf();
-          if (onFood.tabs.join('|') !== 'Spells|Food & Drink|Ammo') fails.push('HS-7 the tabs read ' + onFood.tabs.join(' | '));
+          if (onFood.tabs.join('|') !== 'Abilities|Food & Drink|Ammo') fails.push('HS-7 the tabs read ' + onFood.tabs.join(' | '));
           if (onFood.runs.join() !== 'food,drink') fails.push('HS-7 the Food & drink tab lists the runs ' + JSON.stringify(onFood.runs) + ' (ammo mixed in?)');
           await page.click('.ca-tab[data-tab="ammo"]');
           await wait(page, () => document.querySelector('.ca-tab[data-tab="ammo"][aria-selected="true"]'), null);
@@ -1982,7 +1987,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           locked: b.classList.contains('is-locked'), lock: getComputedStyle(b.querySelector('.ca-lock')).display !== 'none',
           need: (b.querySelector('.ca-need-t') || {}).textContent || '' })) }));
       const firstLocked = sp.rows.findIndex((r) => r.locked);
-      if (sp.tab !== 'spells') fails.push('HS-8 an empty slot opened on ' + sp.tab + ', not Spells');
+      if (sp.tab !== 'spells') fails.push('HS-8 an empty slot opened on ' + sp.tab + ', not Abilities');
       if (firstLocked < 1 || sp.rows.slice(firstLocked).some((r) => !r.locked) || sp.rows.some((r) => r.locked !== r.lock)) fails.push('HS-8 the Spells list is not castable first, then locked with the lock showing: ' + JSON.stringify(sp.rows));
       else {
         /* a row locked by its WEAPON says which weapon casts it; one the weapon casts at a later LEVEL in its skill ("Melee 12": the tank's
@@ -2098,35 +2103,35 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await page.click('.hw-hunt[data-hunt="' + picked + '"]');
         const read = () => page.evaluate(() => {
           const box = document.querySelector('.hw-hunt-detail .hw-stance');
-          return box ? { hidden: box.hidden, off: [...box.querySelectorAll('[data-risk]')].map((b) => b.disabled),
-            on: (box.querySelector('[data-risk][aria-pressed="true"]') || { getAttribute: () => null }).getAttribute('data-risk'),
+          return box ? { hidden: box.hidden, off: [...box.querySelectorAll('[data-to]')].map((b) => b.disabled),
+            on: (box.querySelector('[data-to][aria-pressed="true"]') || { getAttribute: () => null }).getAttribute('data-to'),
             note: box.querySelector('.hw-stance-note').textContent } : null;
         });
-        const member = await wait(page, () => { const b = document.querySelector('.hw-hunt-detail .hw-stance'); return b && !b.hidden && b.querySelector('[data-risk]'); }, null);
+        const member = await wait(page, () => { const b = document.querySelector('.hw-hunt-detail .hw-stance'); return b && !b.hidden && b.querySelector('[data-to]'); }, null);
         const m = await read();
-        if (!member || !m || m.hidden) fails.push('HS-14 a member sees no Risk on a ground of the scale: ' + JSON.stringify(m));
+        if (!member || !m || m.hidden) fails.push('HS-14 a member sees no Depth Limit on a ground of the scale: ' + JSON.stringify(m));
         else {
-          if (m.off.some((x) => !x)) fails.push('HS-14 a member\'s Risk picks are on: ' + JSON.stringify(m.off));
-          if (m.note !== HUNTS_TEXT.stance_leader) fails.push('HS-14 a member\'s Risk line reads "' + m.note + '", not the leader\'s');
-          if (m.on !== 'steady') fails.push('HS-14 the Risk does not show the server\'s Steady: ' + m.on);
+          if (m.off.some((x) => !x)) fails.push('HS-14 a member\'s Depth Limit picks are on: ' + JSON.stringify(m.off));
+          if (m.note !== HUNTS_TEXT.stance_leader) fails.push('HS-14 a member\'s Depth Limit line reads "' + m.note + '", not the leader\'s');
+          if (m.on !== null) fails.push('HS-14 a member home is shown a Depth Limit of its own as the party\'s: ' + m.on);
         }
-        const asks = () => s.calls.filter((c) => c.name === 'hr_hunt_risk_set').length;
+        const asks = () => s.calls.filter((c) => c.name === 'hr_hunt_depth_limit_set').length;
         const before = asks();
-        await page.evaluate(() => { for (const b of document.querySelectorAll('.hw-hunt-detail .hw-stance [data-risk]')) b.click(); });
+        await page.evaluate(() => { for (const b of document.querySelectorAll('.hw-hunt-detail .hw-stance [data-to]')) b.click(); });
         await page.waitForTimeout(500);
-        if (asks() !== before) fails.push('HS-14 a member\'s Risk press sent an intent');
-        /* The leader (the crown passes to seat 0): its picks are on, and a press is ONE intent naming the stance. */
+        if (asks() !== before) fails.push('HS-14 a member\'s Depth Limit press sent an intent');
+        /* The leader (the crown passes to seat 0): its picks are on, and a press is ONE intent naming the Depth. */
         s.env.party = Object.assign({}, s.env.party, { leader_seat: 0 });
         await pushEnvelope(page, s);
-        const lead = await wait(page, () => { const b = document.querySelector('.hw-hunt-detail .hw-stance'); return b && [...b.querySelectorAll('[data-risk]')].every((x) => !x.disabled); }, null);
-        if (!lead) fails.push('HS-14 the leader does not get its Risk picks: ' + JSON.stringify(await read()));
+        const lead = await wait(page, () => { const b = document.querySelector('.hw-hunt-detail .hw-stance'); return b && [...b.querySelectorAll('[data-to]')].every((x) => !x.disabled); }, null);
+        if (!lead) fails.push('HS-14 the leader does not get its Depth Limit picks: ' + JSON.stringify(await read()));
         else {
           const sentBefore = asks();
-          await page.click('.hw-hunt-detail .hw-stance [data-risk="bold"]');
+          await page.click('.hw-hunt-detail .hw-stance [data-to="35"]');
           await until(() => asks() > sentBefore);
           await page.waitForTimeout(300);
-          const sent = s.calls.filter((c) => c.name === 'hr_hunt_risk_set').slice(sentBefore).map((c) => c.body.p_risk);
-          if (JSON.stringify(sent) !== JSON.stringify(['bold'])) fails.push('HS-14 the leader\'s Bold press sent ' + JSON.stringify(sent) + ' (want ONE hr_hunt_risk_set, bold)');
+          const sent = s.calls.filter((c) => c.name === 'hr_hunt_depth_limit_set').slice(sentBefore).map((c) => c.body.p_limit);
+          if (JSON.stringify(sent) !== JSON.stringify([35])) fails.push('HS-14 the leader\'s Depth 35 press sent ' + JSON.stringify(sent) + ' (want ONE hr_hunt_depth_limit_set, 35)');
         }
       } else fails.push('HS-14 the town did not mount');
       await ctx.close();
@@ -2293,7 +2298,7 @@ const MUTANTS = [
   ['keyed rows rebuild every row (HS-2: a new envelope patches the party row it drew)', 'src/render/paint.js', 'let el = held.get(k) || (kept && kept.get(k));', 'let el = null;'],
   ['a setting shows before the server confirms', 'src/shell/widgets/settings-intent.js', [["  attr(root, 'data-pending', true);\n", "  attr(root, 'data-pending', true);\n  root.__want = el;\n"],
     ["else if (key === 'stance') attr(el, 'aria-pressed', String(v === el.getAttribute('data-val')));", "else if (key === 'stance') attr(el, 'aria-pressed', String(pending ? root.__want === el : v === el.getAttribute('data-val')));"]]],
-  ['controls stay on while an intent is in flight', 'src/shell/widgets/settings-intent.js', "prop(el, 'disabled', pending || v === null);", "prop(el, 'disabled', v === null);"],
+  ['controls stay on while an intent is in flight', 'src/shell/widgets/settings-intent.js', "prop(el, 'disabled', pending || v === null || (", "prop(el, 'disabled', v === null || ("],
   /* Re-anchored 10-22 (v0.2.28 shard 2): the hub reads carriedOf; the fault is the bag read mid-hunt, so bagOf is imported and read. */
   ['the hub counts the bag mid-hunt, not the hunt bag (HS-18, Brannoc 10-22)', 'src/shell/widgets/vitals-hub.js', [["import { vitalsNow, carriedNow } from '../hud-predict.js';", "import { vitalsNow } from '../hud-predict.js';\nimport { bagOf } from '../../session/item-sections.js';"],
     ['  const food = foodOf(spendable(cs, carriedNow(cs), set), set);', '  const food = foodOf(bagOf(cs), set);']]],
@@ -2322,7 +2327,7 @@ const MUTANTS = [
      `.hs-widget > .hs-pointer` line, so a top planted there no longer reached the card; the dock's place lost, the card stands at the hunt bar's own corner, over it */
   ['the tutorial card hangs over the hunt bar', 'src/styles/shell.css', '.hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer { left: var(--coach-x); top: var(--coach-y); }', '.hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer { left: 0; top: 0; }'],
   ['one press of Leave hunt leaves (HS-15)', 'src/shell/widgets/hunt-topbar.js', "const asked = btn.hasAttribute('data-sure');", 'const asked = true;'],
-  ['Leave hunt stays armed for good (HS-15)', 'src/shell/widgets/hunt-topbar.js', 'const SURE_MS = 10000;', 'const SURE_MS = 4e6;'],
+  ['Leave hunt stays armed for good (HS-15)', 'src/shell/widgets/hunt-topbar.js', 'const SURE_MS = 20000;', 'const SURE_MS = 4e6;'],
   ['an ended hunt still offers Leave hunt','src/shell/widgets/hunt-topbar.js', "  prop(leave, 'hidden', over && !leave.hasAttribute('data-pending'));\n", ''],
   ['Leave hunt forgets a pending leave', 'src/shell/widgets/hunt-topbar.js', "  const cd = over ? null : ctx.character.leaveCountdown(typeof ctx.passNow === 'function' ? ctx.passNow() : undefined);", "  const cd = null;"],
   ['the leave countdown reads the device clock', 'src/session/character-session.js', "leaveCountdown(at, Number.isFinite(at0) ? this.timeline.serverNowAt(at0) : this.serverNow(),", "leaveCountdown(at, Date.now(),"],
@@ -2331,7 +2336,7 @@ const MUTANTS = [
   ['the countdown line is not shown', 'src/shell/widgets/hunt-topbar.js', "  prop(line, 'hidden', !leaving || over);", "  prop(line, 'hidden', true);"],
   ['the leave closes a whole poll late', 'src/session/hunt-poll.js', "  return closeMs === null ? ms : Math.min(ms, closeMs);", "  return ms;"],
   ['a free character gets no basic analyzer', 'src/shell/widgets/analyzer.js', 'const a = analyzerOf(ctx.character);', 'const a = premium ? analyzerOf(ctx.character) : null;'],
-  ['the Training tab drops each skill\'s next level in', 'src/shell/widgets/analyzer.js', "text(li.querySelector('.ha-eta'), it.nextMs === null ? '' : iron ? t('hud.ir_next', { time: timeLeft(it.nextMs) }) : t('hud.an_next_in', { time: hoursMinutes(it.nextMs) }));", ''],
+  ['the Training tab drops each skill\'s next level in', 'src/shell/widgets/analyzer.js', "text(li.querySelector('.ha-eta'), it.nextMs === null ? '' : iron ? t('hud.ir_next', { time: timeLeft(it.nextMs) }) : t('hud.an_next_in', { time: hoursWords(it.nextMs) }));", ''],
   ['the metric picker is a hard-coded list', 'src/shell/windows/configure-action.js', "fill(test, testsFor(a, m.id).map((x) => [x.id, x.say]));", "fill(test, [['self_hp_pct', 'My HP %'], ['self_mana_pct', 'My mana %']]);"],
   ['the controls stay on while a bar intent is in flight', 'src/shell/windows/configure-action.js', '  const off = s.pending;', '  const off = false;'],
   ['the bar hides in town', 'src/data/hud-widgets.js', "removable: true, when: 'always',\n    phone: Object.freeze({ dy: 2 }),", "removable: true, when: 'hunt',\n    phone: Object.freeze({ dy: 2 }),"],
@@ -2377,7 +2382,7 @@ const MUTANTS = [
   ['the raw Level XP row says "before bonuses" again (HS-25)', 'src/shell/windows/hunt-summary.js', "['rawXpH', t('hud.an_raw_xp_h'), whole]", "['rawXpH', 'Level XP per hour before bonuses', whole]"],
   ['a free summary shows raw XP per hour (HS-25)', 'src/shell/windows/hunt-summary.js', "prop(dd.parentNode, 'hidden', !!cur.train || cur[k] === null || cur[k] === undefined);", "prop(dd.parentNode, 'hidden', !!cur.train);"],
   ['a docked window covers the analyzer again (HS-26)', 'src/shell/shell.js', "clearOfDock(home, fixed, others, DOCK_EDGE, stage) : home.left,", 'home.left : home.left,'],
-  ['the moved analyzer moves the camera (HS-26)', 'src/shell/shell.js', 'const left = dockHome.has(el) ? dockHome.get(el) : r.left - b.left;', 'const left = r.left - b.left;'],
+  ['the moved analyzer moves the camera (HS-26)', 'src/shell/shell.js', 'const left = dockHome.has(el) ? dockHome.get(el) : r.left - b.left, tall', 'const left = r.left - b.left, tall'],
 ];
 
 /* THE RULES A MUTANT RUNS (lane/inpage-timeouts3, 2026-12-04: Hunt screen shard 9 of 13 ran 21.2 min of in-page-15's 34 on 47336044489, three of

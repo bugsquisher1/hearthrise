@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_half_moon",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_half_moon.png",
+  "frame": [
+    54,
+    22
+  ],
+  "anchor_px": [
+    23,
+    15
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 14,
+      "loop": false,
+      "dirs": {
+        "s": 6
+      }
+    }
+  ],
+  "notes": "Half Moon: a wide half circle of steel passes over the head."
+}

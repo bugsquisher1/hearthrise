@@ -57,6 +57,9 @@ const RETIRED_KEYS = /hearthbound-save-v2|hearthrise:save-backup:|hearthrise:cha
 
 /* Every entry: where (repo path), match (regex over ~120 chars of context), reason. */
 const ALLOW = [
+  { where: 'src/data/settings.js', match: /Applies to this device only\. The game reloads when you change it\./, reason: 'the scope of the Interface setting of one touch screen (2026-12-29), not of a save' },
+  { where: 'src/data/text/pl-PL/data/settings.js', match: /Applies to this device only\. The game reloads when you change it\./, reason: 'the scope of the Interface setting of one touch screen (2026-12-29), not of a save' },
+  { where: 'src/data/text/pt-BR/data/settings.js', match: /Applies to this device only\. The game reloads when you change it\./, reason: 'the scope of the Interface setting of one touch screen (2026-12-29), not of a save' },
   { where: 'src/data/text/setwin.js', match: /device_tip: 'This device only\. Other devices keep their own\.'/, reason: 'the scope of a setting that belongs to one device (the frame rate, full screen), not of a save' },
   { where: 'src/data/text/setwin.js', match: /row_this_computer: 'This Device Only'/, reason: 'the same scope as a row of the Settings guide' },
 ];

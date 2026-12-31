@@ -14,6 +14,7 @@ import { SIGNATURES } from '../../../data/signatures.js';
 import { boostRow, chancePpm } from '../../../core/chest-odds.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { itemName } from '../../widgets/bits.js';
+import { playOf, signatureRuleOf } from '../../item-lore.js';
 import { signatureShown } from '../tower-chest.js';
 import { showTip, showHtml, hideTip } from '../item-tip.js';
 import { pct, mult, spanWords, piecesOf, contentsOf } from './chest-model.js';
@@ -64,7 +65,7 @@ const CARDS = {
   spent: (m) => card(t('hearthchest.spent'), '', para(m.n > 1 ? t('hearthchest.tip_each', { n: whole(m.boost.cost), count: m.n }) : t('hearthchest.tip_per_chest', { n: whole(m.boost.cost) })) + (m.n > 1 ? para(t('hearthchest.tip_start', { n: whole(m.sum.upfront) })) : '')),
   found: () => card(t('hearthchest.found'), '', para(t('hearthchest.tip_found'))),
   sig: (m, id) => { const s = m.k.signatures.find((x) => x.signature === id), x = signatureShown(id);
-    return x ? card(x.name, signatureKind(id), (s ? line(t('hearthchest.tip_per'), pct(s.ppm)) + para(t('hearthchest.tip_separate')) : '') + (SIGNATURES[id].tip ? para(SIGNATURES[id].tip) : '')) : ''; },
+    return x ? card(x.name, signatureKind(id), (s ? line(t('hearthchest.tip_per'), pct(s.ppm)) + para(t('hearthchest.tip_separate')) : '') + para(signatureRuleOf(id, null, playOf(m.cs)))) : ''; },
   log: (m, words) => card(t('hearthchest.warmth'), '', para(words)),
 };
 
@@ -79,15 +80,19 @@ function itemCard(doc, el, m, kind, id) {
 /** Hovers on the tab's root, once. `read()` is the page's model now, or null. */
 export function watchTips(root, read) {
   const doc = root.ownerDocument, at = (e) => (e.target && e.target.closest ? e.target.closest('[data-ic-tip]') : null);
+  let picked = null;   // the press just made, by its card's name (the page draws it anew): the card is away until the mouse comes back to it (the third party audit, 126: a key's card lay over the page it had changed)
   const show = (e) => {
-    const el = at(e), m = el && root.contains(el) ? read() : null;
+    const el = at(e), quiet = picked && (e.type === 'focusin' || (el && el.getAttribute('data-ic-tip') === picked)), m = el && !quiet && root.contains(el) ? read() : null;   // the page gives the drawn key its focus back: no reason for a card
     if (!m) return;
+    picked = null;
     const name = el.getAttribute('data-ic-tip'), cut = name.indexOf(':'), kind = cut < 0 ? name : name.slice(0, cut), rest = cut < 0 ? '' : name.slice(cut + 1);
     if (['piece', 'rare', 'always', 'got'].includes(kind) && rest !== CINDERS) { itemCard(doc, el, m, kind, rest); return; }
     const html = rest === CINDERS ? CARDS.cinders(m) : Object.hasOwn(CARDS, kind) ? CARDS[kind](m, rest) : '';
     if (html) showHtml(doc, el, 'ic|' + html, () => html);
   };
-  const hide = (e) => { const el = at(e); if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) hideTip(doc); };
+  const hide = (e) => { const el = at(e); if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) { if (e.type === 'mouseout') picked = null; hideTip(doc); } };
+  root.addEventListener('click', (e) => { const el = at(e); if (el && el.closest('button')) { picked = el.getAttribute('data-ic-tip'); hideTip(doc); } });
+  root.addEventListener('keydown', () => { picked = null; });
   for (const type of ['mouseover', 'focusin']) root.addEventListener(type, show);
   for (const type of ['mouseout', 'focusout']) root.addEventListener(type, hide);
 }

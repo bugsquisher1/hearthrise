@@ -29,6 +29,11 @@ export const NIGHT_RUNS = Object.freeze({
   'node tests/lineup-v4.mjs --joined=3 --keep-world': 'whole hunts by every mix of four, an hour of them: party balance, which no release waits for',
   'node tests/mutant-control.mjs': 'the clean half of the database proofs, which run at night; it proves nothing about the game',
   'node tests/pglite-template.mjs --verify --for=db-replay': 'the test database\'s own cache; every restore checks its fingerprint by day',
+  'node tests/art-in-frames.mjs --every': 'every kind of control pressed and four looks at two sizes; each window and its tabs are read by day in the look that needs the most room',
+  'node tests/art-in-frames.mjs --stages': 'whole tests of four other windows played again in that look; each of them runs by day in its own',
+  'node tests/words-in-boxes.mjs --every --lang=en': 'every control of every window pressed at four sizes, ten minutes a language; each window and its tabs are read by day',
+  'node tests/words-in-boxes.mjs --every --lang=pt': 'every control of every window pressed at four sizes, ten minutes a language; each window and its tabs are read by day',
+  'node tests/words-in-boxes.mjs --every --lang=pl': 'every control of every window pressed at four sizes, ten minutes a language; each window and its tabs are read by day',
   'node tests/utc-midnight-replay.mjs --night --shard=1/4': 'ten more seconds around midnight; three clock times run by day',
   'node tests/utc-midnight-replay.mjs --night --shard=2/4': 'ten more seconds around midnight; three clock times run by day',
   'node tests/utc-midnight-replay.mjs --night --shard=3/4': 'ten more seconds around midnight; three clock times run by day',
@@ -87,6 +92,8 @@ export const OPEN = Object.freeze({
   'tests/outfit-masks.mjs': WORLD,
   'tests/town-walk.mjs': WORLD,
   'tests/strike-lays.mjs': WORLD,
+  'tests/art-in-frames.mjs': SCREEN,
+  'tests/words-in-boxes.mjs': SCREEN,
   'tests/world-assets.mjs': WORLD,
   'tests/world-core.mjs': WORLD,
   'tests/world-town-home.mjs': WORLD,
@@ -97,6 +104,30 @@ export const OPEN = Object.freeze({
   'tests/start-kit-pace.mjs': PACE,
   'tests/perf-budget.mjs': SPEED,
 });
+
+/* ON A RELEASE THAT IS ITS OWN SWEEP TOO (2026-12-28). v0.3.58's first full run went red in 13 parts and 10 of them were nothing but a planted fault of a
+   look, wording or balance test that no longer showed; none was a fault in the game. The tests themselves still run on every release. A proof of
+   an OPEN test, and an OPEN test's night run, wait for the nightly there as well, except where the screen is one a player buys on: */
+export const BUYS = Object.freeze(['tests/services-window.mjs', 'tests/farm-window.mjs', 'tests/alpha-windows-work.mjs']);
+/** Does this command wait for the nightly even on a release that proves everything? What the nightly finds red is asked by the next look
+    before a release (tools/before-release.local.mjs), which no release run starts without. Pure. */
+export function waitsOnSweep(cmd, guard = guardFileOf(cmd), { open = OPEN, nights = NIGHT_RUNS, buys = BUYS } = {}) {
+  const inner = unwrapGate(cmd);
+  return !!guard && !isProtected(guard, open) && !buys.includes(norm(guard)) && (PROOF_FLAG.test(inner) || Object.hasOwn(nights, runKey(inner)));
+}
+
+/* THE OLD INTERFACE'S LOOK TESTS (Tyler, 2026-12-29: "get rid of the old ui"). A computer draws the new one alone; a phone and a tablet still draw
+   these windows, so every one of the tests goes on running by day. Nobody changes the old windows now, and their planted faults were about 500 of
+   the night's machine-minutes: one of these proofs runs when something it reads changed (the look before a release asks it), never every night.
+   They go with the old windows, once a phone has the new ones. */
+export const OLD_LOOK = Object.freeze([
+  'alpha-windows-frame', 'alpha-windows-hunts', 'alpha-windows-return', 'alpha-windows-storage', 'boss-call-window', 'catacombs-window',
+  'character-window', 'death-popup', 'device-px', 'faction-window', 'field-contrast', 'hud-reachable', 'hunt-screen', 'live-events-window',
+  'party-ui', 'preset-names', 'question-rows', 'say-why', 'tally-window', 'top-bar', 'tower-window', 'town-walk', 'wiki-window', 'window-camera',
+  'window-doors', 'window-focus'
+].map((n) => `tests/${n}.mjs`));
+/** Is this a proof the nightly leaves to the look before a release? Pure. */
+export const restsAtNight = (cmd, guard = guardFileOf(cmd), old = OLD_LOOK) => !!guard && old.includes(norm(guard)) && PROOF_FLAG.test(unwrapGate(cmd));
 
 const norm = (p) => p.replace(/\\/g, '/').replace(/^\.\//, '');
 export const isProtected = (guard, open = OPEN) => !Object.hasOwn(open, norm(guard));

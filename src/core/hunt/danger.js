@@ -24,7 +24,8 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
-import { DANGER, CLIMB, RISKS, PAY, scaleRowOf, GEAR_STEPS, HOLDER, payRefOf, DANGER_GROUNDS, DEPTHS, DEEP, DEPTH_LIMIT, depthLimitOk } from '../../data/danger.js';
+import { DANGER, CLIMB, RISKS, PAY, scaleRowOf, GEAR_STEPS, HOLDER, payRefOf, DANGER_GROUNDS, DEPTHS, DEEP, DEEP_BLOWS, EARLY_BLOWS, SAFE_DEPTH, DEPTH_LIMIT, depthLimitOk, DEFAULT_RISK } from '../../data/danger.js';
+import { groundDangerOf } from '../../data/ground-danger.js';
 import { MONSTER_FORMULA } from '../../data/monster-roles.js';
 import { holderTank } from './targeting.js';
 import { WAGE, powSquare } from '../../data/wage.js';
@@ -46,7 +47,7 @@ export const PERSISTED = Object.freeze({
 });
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
-const clampStep = (s) => Math.max(0, Math.min(DANGER.stepMax, Number.isInteger(s) ? s : 0));
+const clampStep = (s) => Math.max(0, Math.min(DANGER.deepMax, Number.isInteger(s) ? s : 0));
 /* THE TOP OF THE GROUND (lane/r10-more-grounds; 12-targets.md 3.2): no step past its band's topStep (DANGER_GROUNDS), so the climb stops at
    depth 20 on every stance and a start held from before plays there; a ground with no row is held only by the scale's stepMax. */
 const stepOn = (ground, s) => {
@@ -55,12 +56,22 @@ const stepOn = (ground, s) => {
 };
 /* PAST THE TOP (src/data/danger.js DEEP): the steps a Depth Limit of `limit` adds under `ground`'s own top; none in an event room or off the scale. */
 const deepStepsOf = (ground, limit) => (ground && own(DANGER_GROUNDS, ground.id) ? DEEP.stepsPerDepth * Math.max(0, limit - DEPTHS) : 0);
-/** THE DEEPEST STEP a hunt on `risk` may stand at: the ground's top, and past it to the Depth Limit only on a stance that fights its pulls out (Bold).
-    `limit`: the hunt's own (hr_hunt_instance_read `depth_limit`); absent or out of range, DEEP.start. */
+/** THE DEEPEST STEP a hunt on `risk` may stand at: its Depth Limit, held to SAFE_DEPTH on a stance that breaks its pulls off (a hunt opened on Careful or
+    Steady before the one Depth rule). `limit`: the hunt's own (hr_hunt_instance_read `depth_limit`); absent or out of range, DEEP.start. The server's twin:
+    hr_danger_deepest. */
 export function deepestStep(ground, risk, limit) {
   const row = groundRow(ground), top = row && Number.isInteger(row.topStep) ? row.topStep : DANGER.stepMax;
-  return own(RISKS, risk) && RISKS[risk].breakOff === false ? Math.min(DANGER.stepMax, top + deepStepsOf(ground, depthLimitOk(limit) ? limit : DEEP.start)) : top;
+  if (!own(RISKS, risk)) return top;
+  const to = depthLimitOk(limit) ? limit : DEEP.start;
+  return Math.min(DANGER.deepMax, top + deepStepsOf(ground, RISKS[risk].breakOff === false ? to : Math.min(to, SAFE_DEPTH)));
 }
+/** THE STANCE A PULL AT `step` IS FOUGHT ON (src/data/danger.js SAFE_DEPTH), of a hunt whose own is `risk`: on a hunting ground one that fights to the end
+    breaks off as Steady does down to SAFE_DEPTH. A Risk of a boss or an event room is itself. */
+export const stanceAt = (ground, risk, step) => (own(RISKS, risk) && RISKS[risk].breakOff === false && ground && own(DANGER_GROUNDS, ground.id)
+  && deepOn(ground, step) <= SAFE_STEPS ? DEFAULT_RISK : risk);
+const SAFE_STEPS = DEEP.stepsPerDepth * (SAFE_DEPTH - DEPTHS);
+/** ...of the instance `inst`, at the step in force. */
+export const stanceOf = (inst) => stanceAt(inst.ground, inst.world.risk, inst.world.danger);
 
 /** True when this world plays the Danger scale (its plan named a stance). The server freezes a stance only on a ground of
     DANGER_GROUNDS (hr_danger_grounds); the engine plays what it was handed. */
@@ -89,7 +100,7 @@ function basePull(ground) {
  * THE DIAL OF STEP `step` ON `ground` (read through src/core/hunt/dial.js atTier / levelAtTier by every engine reader):
  *   pull   monsters a pull, one entry per party size (the same for every size, as a tier's)
  *   hpPm   each monster's health, permille of its row: the step's ratio over the pull, times the as-built mean over this pull's size
- *   dmgPm  each monster's blow, the same share
+ *   dmgPm  each monster's blow, the same share, and past Depth 25 on a later ground deepBlows more
  *   aimPm, lvPm  1000: its aim and its Level stay the row's, so the step's growth is the ratio exactly, once on health and once on blow
  *   xpPm   1000: a kill's Level XP on the scale is a share of each killer's own Level (levelShareXp, xp-share.js), never its row's
  *   coinPm a kill's coin: PAY.coinPm x the pull's share (coinShareAt) x the depth ratio at COIN_STEP (hunt-rewards.js payKill): a pull of any
@@ -111,7 +122,8 @@ export function dangerDial(ground, step, heroes = REF_HEROES) {
   const lvl = coinLevelOf(ground);
   if (lvl !== PAY.coinPm) dial.coinPm = (dial.coinPm * lvl) / PAY.coinPm;
   dial.dropPm = dropPmAt(ground, s, n0);
-  return formulaPull(ground, s, heroes, dial);
+  const out = formulaPull(ground, s, heroes, dial), harder = deepBlows(ground, s) * earlyBlows(ground, s);
+  return harder === 1 ? out : { ...out, dmgPm: out.dmgPm * harder };
 }
 /* A KILL'S COIN SHARE OF ITS PULL (systems audit, 2026-12-23): a pull of any size pays one pull's coin, so an hour's coin moves with the depth ratio
    alone. On the formula the share is the pull the four FIGHTS over its own at the reference step, as its drops read it; at the reference it is the
@@ -196,11 +208,16 @@ const COIN_STEP = (1 + WAGE.payStepCoin) * (1 + DANGER.powerStep) - 1;
    the floor): a lone hero kills as many a head as a four's seat (the Thicket 122 to 124 an hour) and fights no support seat, so at the
    wage's 0.4% a step its coin read 0.85 to 1.10 of the four's head while its Level XP read 0.5. The four's edge is its depth, and gold now
    pays it. Over the reference nothing moves: the reference hour, the wage anchor and the server's coin ceiling a kill are unchanged. */
+/** What a kill's coin gains a step past Depth DEEP.coinFrom: half the step (tools/gen-danger.mjs grows the server's ceiling by it past Depth 35). */
+export const DEEP_COIN_STEP = COIN_STEP / 2;
 const COIN_BELOW = (1 + PAY.coinBelow) * (1 + DANGER.powerStep) - 1;
-/** A kill's coin depth ratio at step `step` on `ground`: the wage's ratio at or over the reference, coinBelow under it (floored at coinFloor). */
+/** A kill's coin depth ratio at step `step` on `ground`: the wage's ratio at or over the reference, half its growth past Depth DEEP.coinFrom, coinBelow
+    under the reference (floored at coinFloor). */
 export function coinDepthRatio(ground, step, level = null) {
   const g = Math.trunc(gapOf(ground, step, level));
-  return g >= 0 ? powStep(1 + COIN_STEP, g) : Math.max(PAY.coinFloor, 1 / powStep(1 + COIN_BELOW, -g));
+  if (g < 0) return Math.max(PAY.coinFloor, 1 / powStep(1 + COIN_BELOW, -g));
+  const slow = Math.min(g, Math.max(0, deepOn(ground, step) - DEEP.stepsPerDepth * (DEEP.coinFrom - DEPTHS)));
+  return powStep(1 + COIN_STEP, g - slow) * powStep(1 + DEEP_COIN_STEP, slow);
 }
 /** What a hero of `level` is paid of its even share of a kill's coin: its own gap's ratio over the dial's (hunt-rewards.js payKill; levelGap). */
 export const coinLevelRatio = (ground, step, level) => coinDepthRatio(ground, step, level) / coinDepthRatio(ground, step);
@@ -217,12 +234,25 @@ const paidOn = (ground, s) => { const row = groundRow(ground); return row ? Math
    edge's settle reach the same last bit (tests/hunt-scene-live.mjs LV-33). One home: src/data/wage.js powSquare. */
 export const powStep = powSquare;
 
-/* The steps `step` stands past the ground's top (Bold's Depths past 20, src/data/danger.js DEEP): each lifts the gap's ceiling by one, so every one pays. */
-const deepOn = (ground, step) => {
+/** The steps `step` stands past the ground's top (its Depths past 20, src/data/danger.js DEEP): each lifts the gap's ceiling by one, so every one pays. */
+export const deepOn = (ground, step) => {
   const row = groundRow(ground);
   return row ? Math.max(0, stepOn(ground, step) - row.topStep) : 0;
 };
-/* WHAT THE DEEP STEPS PAY OVER PAY.payStepXp, where a DEEP row sets its own rate (none does yet: 1). Kept whole a row, so the answer is a product of whole powers. */
+/* HOW MUCH HARDER A BLOW LANDS past DEEP_BLOWS.fromDepth on a ground of its Level or later with no danger of its own (src/data/ground-danger.js): 1
+   anywhere else, to the bit. */
+function deepBlows(ground, step) {
+  const row = groundRow(ground), past = deepOn(ground, step) - DEEP.stepsPerDepth * (DEEP_BLOWS.fromDepth - DEPTHS);
+  return past > 0 && row.refLevel >= DEEP_BLOWS.fromLevel && !groundDangerOf(ground.id) ? powStep(1 + DEEP_BLOWS.perStep, past) : 1;
+}
+/* ...and on the first grounds, from EARLY_BLOWS.fromDepth down: a straight line in Depths to the ground's `pm` more, then level. 1 anywhere else, to the bit. */
+function earlyBlows(ground, step) {
+  const row = groundRow(ground), E = EARLY_BLOWS, most = E.pm[ground && ground.id];
+  if (!row || !most) return 1;
+  const depth = 1 + ((step - row.floorStep) * (DEPTHS - 1)) / (row.topStep - row.floorStep);
+  return 1 + (most * Math.max(0, Math.min(1, (depth - E.fromDepth) / (E.toDepth - E.fromDepth)))) / 1000;
+}
+/* WHAT THE DEEP STEPS PAY OVER PAY.payStepXp, where a DEEP row sets its own rate. Kept whole a row, so the answer is a product of whole powers. */
 function deepRate(ground, step) {
   let left = deepOn(ground, step), from = DEPTHS, r = 1;
   for (const row of DEEP.rows) {
@@ -360,8 +390,9 @@ export function levelShareXp(level, step, ground) {
 }
 /** THE MOST ONE KILL PAYS a hero of `level` alone at any step, on a ground that leans to no side: the share at the scale's kill rate and the gap's ceiling, and every
     deep row whole past it. The server's ceiling a kill (tools/gen-danger.mjs hr_danger_level_xp_max) is this number. */
-export const mostKillXp = (level) => levelShareAt(level, PAY.refKillsHead) * powStep(1 + PAY.payStepXp, PAY.gapMax) * DEEP_MOST;
-const DEEP_MOST = DEEP.rows.reduce((r, row, i) => r * powSquare(1 + row.payStepXp, (row.to - (i ? DEEP.rows[i - 1].to : DEPTHS)) * DEEP.stepsPerDepth), 1);
+export const mostKillXp = (level, past = 0) => levelShareAt(level, PAY.refKillsHead) * powStep(1 + PAY.payStepXp, PAY.gapMax) * DEEP_MOST
+  * powStep(1 + DEEP.rows[1].payStepXp, Math.max(0, past - DEEP_FULL));
+const DEEP_FULL = (DEEP.rows[0].to - DEPTHS) * DEEP.stepsPerDepth, DEEP_MOST = powSquare(1 + DEEP.rows[0].payStepXp, DEEP_FULL);
 /** WHAT A KILL PAYS OF THE LEVEL SHARE where a boss walks among the pack (DANGER_GROUNDS bossXpPm / restXpPm): the boss by its Health, every
     other kill a little under, the hour the same. 1 on every other ground. */
 export function killWeight(ground, boss) {
@@ -447,18 +478,18 @@ export function noteHurt(inst, u, source) {
 export const breaksOff = (inst) => {
   /* (a practice fight has no fall back: its heroes are held over the line, practice.js heldBlow) */
   if (!dangerOn(inst.world) || practiceOf(inst)) return false;
-  const st = RISKS[inst.world.risk], line = breakLineOf(st);
+  const st = RISKS[stanceOf(inst)], line = breakLineOf(st);
   return inst.world.low < line && (st.breakOff === false || marginPm(inst) < line);
 };
 /** The line a stance breaks a pull off under, permille: its fall line, or a `breakOff: false` stance's last line (0 with none: never). */
 export const breakLineOf = (st) => (st.breakOff !== false ? st.fallPm : Number.isInteger(st.lastPm) ? st.lastPm : 0);
 
-/** NO DEATHS ON CAREFUL AND STEADY (owner 2026-12-22: "if a huge hit occurs they don't die and just retreat and heal up"; damage.js landHit, right
+/** NO DEATHS DOWN TO SAFE_DEPTH, NOR ON CAREFUL AND STEADY (owner 2026-12-22: "if a huge hit occurs they don't die and just retreat and heal up"; damage.js landHit, right
     after the blow lands): on a stance that breaks its pulls off (every one but Bold), a blow or a tick `r` that took hero `t` to 0 leaves it at
     1 HP. It is under every line, so no monster swings again and the pull breaks off at the next sub-step (breaksOff): an ordinary fall back. The party
     loses CLIMB.fallSteps and rests as after any other, so nobody holds a Depth by it. */
 export function stanceSave(inst, t, r) {
-  if (!r.killed || !isHero(t) || !dangerOn(inst.world) || RISKS[inst.world.risk].breakOff === false) return;
+  if (!r.killed || !isHero(t) || !dangerOn(inst.world) || RISKS[stanceOf(inst)].breakOff === false) return;
   t.hp = 1;
   r.dmg = Math.max(0, r.dmg - 1);
   r.killed = false;
@@ -498,7 +529,7 @@ export function pullEnds(inst, sc, cleared = false) {
   const w = inst.world;
   if (!dangerOn(w)) return null;
   /* `low` the HP the event names, `margin` what the stance reads (the holder on its own line, marginPm) */
-  const st = RISKS[w.risk], from = w.danger, low = w.low, margin = marginPm(inst);
+  const st = RISKS[stanceOf(inst)], from = w.danger, low = w.low, margin = marginPm(inst);
   const cooling = w.cool > 0;
   if (cooling) w.cool -= 1;
   let why = 'hold', to = from;
@@ -517,9 +548,10 @@ export function pullEnds(inst, sc, cleared = false) {
   const cause = why === 'fall' || why === 'death'
     ? { ...(Number.isSafeInteger(w.lowHero) ? { hero: w.lowHero } : {}), monster: w.lowBy || 'unknown' } : null;
   wholeMargin(w);
-  /* A DEATH SETTLES THE STANCE (RISKS afterDeath): the rest of the hunt plays the stance one notch safer, from the next pull */
-  if (why === 'death' && own(RISKS, st.afterDeath)) w.risk = st.afterDeath;
-  /* ...and no step past what the stance it plays from here may stand at: the ground's top, or on Bold the hunt's Depth Limit */
+  /* A DEATH IN AN EVENT ROOM SETTLES THE STANCE (RISKS afterDeath): the rest of it plays the stance one notch safer. On a hunting ground the server lowers the
+     hunt's Depth Limit instead (src/data/danger.js FALLEN) */
+  if (why === 'death' && own(RISKS, st.afterDeath) && !own(DANGER_GROUNDS, inst.ground.id)) w.risk = st.afterDeath;
+  /* ...and no step past the Depth Limit */
   w.danger = Math.min(stepOn(inst.ground, to), deepestStep(inst.ground, w.risk, inst.depthLimit));
   sc.emit(makeEvent('danger', sc.atMs, { step: from, to: w.danger, low, why, risk: w.risk, ...cause }));
   return w.danger !== from ? applyStep(inst) : null;

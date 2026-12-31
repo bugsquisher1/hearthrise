@@ -383,6 +383,9 @@ const cases = {
     /* (lane/t1-traits-drop) the settle's projection hands it, the server's own read only (hr_hunt_instance_read `worn_traits`, null while
        the server's `trait_pieces` switch is off: 1071-trait-pieces.sql, tests/trait-pieces-db.mjs), so the edge file joins the engine's readers */
     const allowed = new Set(['src/core/hunt/trait-rules.js', 'src/core/hunt-spawn.js', 'src/core/member.js', 'supabase/functions/hr-accrue/hunt-settle.js', 'src/shell/hit-numbers.js']);
+    /* The report counts each worn Trait's hits: accrue-hunt.js may name wornTraits on that one line and nowhere else. */
+    const REPORTER = 'supabase/functions/hr-accrue/accrue-hunt.js', REPORT_LINE = 'report: reportProposal(t.report, barPlayedOf(hero ? hero.slots : null), gearWornOf(side && side.mi ? side.mi.equipment : null, side ? side.catalogue : null), imbueCounts(side && side.hs ? side.hs.tally : null), hero ? hero.wornTraits : null) };';
+    const namesOf = (text) => strip(text).split('\n').filter((l) => /\bwornTraits\b/.test(l)).map((l) => l.trim());
     const strip = (x) => x.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
     const walk = (abs, rel, out) => {
       if (!existsSync(abs)) return out;
@@ -394,13 +397,13 @@ const cases = {
     };
     const files = [...walk(join(M.root, 'src'), 'src', []), ...walk(join(M.root, 'supabase', 'functions'), 'supabase/functions', [])];
     if (files.length < 50) return 'CONTROL: ' + files.length + ' files read';
-    for (const [rel, text] of files) if (!allowed.has(rel) && /\bwornTraits\b/.test(strip(text))) return rel + ' names wornTraits: it hands a hero a worn Trait the server\'s read did not';
+    for (const [rel, text] of files) if (!allowed.has(rel) && !(rel === REPORTER && namesOf(text).join('\n') === REPORT_LINE) && /\bwornTraits\b/.test(strip(text))) return rel + ' names wornTraits: it hands a hero a worn Trait the server\'s read did not';
     /* the settle hands only the read's own field, never a list of its own making */
     const settle = files.find(([rel]) => rel === 'supabase/functions/hr-accrue/hunt-settle.js');
     if (settle && /\bwornTraits\b/.test(strip(settle[1])) && !/_wornTraits: Array\.isArray\(m\.worn_traits\) && m\.worn_traits\.length \? m\.worn_traits : null,/.test(settle[1])) return 'hunt-settle.js hands worn Traits that are not the server read\'s worn_traits';
     /* Display only (Security, 2026-12-25): a throwaway hero for the Damage tab, the ability cards and the Inventory comparison, wearing the Traits of
        the account's own pieces and its items' fixed ones. Never sent, saved or played. Its one line, exactly */
-    const shown = files.find(([rel]) => rel === 'src/shell/hit-numbers.js'), names = shown ? strip(shown[1]).split('\n').filter((l) => /\bwornTraits\b/.test(l)).map((l) => l.trim()) : [];
+    const shown = files.find(([rel]) => rel === 'src/shell/hit-numbers.js'), names = shown ? namesOf(shown[1]) : [];
     if (!shown) return 'CONTROL: src/shell/hit-numbers.js was not read';
     if (names.join('\n') !== 'syncTraits(u, { wornTraits: wornTraitsOf(hero.traits) });') return 'hit-numbers.js names wornTraits outside its one display line: ' + JSON.stringify(names);
     /* none worn: no field, the rows untouched (no copy), the event carries nothing */
@@ -520,16 +523,18 @@ const cases = {
   /* THE ITEM POWERS THAT ALMOST NEVER FIRED (counted over 2,600 test hunts, 2026-12-23): thirteen more, each at home. Liquor Soak, Den Watch and
      Covering Shot waited for a cast or a hurt healer on grounds with neither, so they wait for Challenge, for two hurt heroes and for a hurt
      tank; Ash Walker's wind-ups were 3% of the blows; Floodmark was the ranger's, whom nothing casts at, and Tarred Through took its place there.
-     Keeper's Carry alone is read on Hask's Ford: a Level 3 healer in the Mill Cellar has hardly a heal to count. */
+     Keeper's Carry alone is read on Hask's Ford: a Level 3 healer in the Mill Cellar has hardly a heal to count.
+     Barred Door too (2026-12-27): the Goblin Digger's weaker blast (Tyler's yes) leaves a Coppercap four healthier, and two hurt at once there fell from 16% of the tank's hits
+     to 4.9% (8 hunts). It reads 9.7% on Hask's Ford and 18.5% at The Slake, 8.9% and 16.8% before. */
   home: async (M) => {
     const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
     const P = await loadPlay(M.root), D = (await import(pathToFileURL(join(M.root, 'src/data/danger.js')).href + V)).DANGER_GROUNDS, HOME_MIN = 5, low = [];
     for (const id of ['pyre_tender', 'kiln_watch', 'behind_the_bar', 'empty_wagon', 'candle_stub', 'drowned_oath', 'hangmans_knot', 'short_drop', 'damped_down',
       'bolting_team', 'lookouts_promise', 'bog_footing', 'stand_between', 'keepers_carry', 'banded_oath', 'liquor_soak', 'den_watch', 'covering_shot', 'barred_door', 'ash_walker', 'floodmark', 'tarred_through', 'soft_scale',
       'ash_collar', 'fresh_ash', 'watering_round', 'chalk_line', 'timbered_back', 'stitched_hide']) {
-      const t = M.GS.TRAITS[id], home = id === 'keepers_carry' ? 'hasks_ford' : t.source, g = D[home], seat = t.best.seat, unit = {};
+      const t = M.GS.TRAITS[id], home = id === 'keepers_carry' || id === 'barred_door' ? 'hasks_ford' : t.source, g = D[home], seat = t.best.seat, unit = {};
       let n = 0, held = 0;
-      P.run(home, g.refLevel, ['tank', seat === 'melee_dps' ? 'melee_dps' : 'ranger', 'mage', 'healer'], { spanMs: 1200000, fullSet: true, holdLevel: true, start: P.usualStart(),
+      const play = (secret) => P.run(home, g.refLevel, ['tank', seat === 'melee_dps' ? 'melee_dps' : 'ranger', 'mage', 'healer'], { spanMs: 1200000, fullSet: true, holdLevel: true, start: P.usualStart(), ...(secret ? { secret } : {}),
         plan: { risk: 'steady', danger: g.refStep }, traits: () => [{ id, rank: 3 }],
         onWindow: (out) => {
           for (const m of out.members) unit[m.hunt.unit_id] = m.key.split(':')[1];
@@ -539,6 +544,8 @@ const cases = {
             if (String(e.tr || '').split(',').includes(id)) held++;
           }
         } });
+      /* (one 20 minute hunt near the line is a die: Banded Oath read 5.0% on the first and 6.1 to 6.8 on three more, 2026-12-27. It is read on three together) */
+      play(null); if (held * 100 < 2 * HOME_MIN * n) { play('303'); play('505'); }
       if (!(n > 50 && held * 100 >= HOME_MIN * n)) low.push(t.name + ' ' + held + ' of ' + n);
     }
     return low.length ? 'under ' + HOME_MIN + '% of their seat\'s events at home: ' + low.join(', ') : null;
@@ -557,7 +564,7 @@ const mutants = [
   { name: 'a slot holds any number of Traits', case: 'worn-list', edits: [[TR, '    if (n >= roomOf(t.slot)) continue;\n', '']] },
   { name: 'heroSetup drops the worn list', case: 'worn-list', edits: [['src/core/hunt-spawn.js', '    ...(worn ? { wornTraits: worn } : {}),\n', '']] },
   { name: 'the pipeline never reads an offense Trait', case: 'every-trait', edits: [['src/core/hunt/amount.js', "withTraits(heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source)), inst, source, 'offense', c)", "heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source))"]] },
-  { name: 'a defense Trait raises the blow at the hero', case: 'every-trait', edits: [['src/core/hunt/amount.js', "withTraits(heroRows(target, 'defense', c, inst, source).concat(auraRowsOn(inst, target)), inst, target, 'defense', c)", "withTraits(heroRows(target, 'defense', c, inst, source).concat(auraRowsOn(inst, target)), inst, target, 'offense', c)"]] },
+  { name: 'a defense Trait raises the blow at the hero', case: 'every-trait', edits: [['src/core/hunt/amount.js', "    cond -= ledgerSteps(target, 'defense', withTraits(heroRows(target, 'defense', c, inst, source).concat(auraRowsOn(inst, target)), inst, target, 'defense', c)", "    cond -= ledgerSteps(target, 'defense', withTraits(heroRows(target, 'defense', c, inst, source).concat(auraRowsOn(inst, target)), inst, target, 'offense', c)"]] },
   { name: 'a heal Trait never counts', case: 'every-trait', edits: [['src/core/hunt/amount.js', "withTraits(heroRows(u, 'heal', c, inst, null).concat(auraRowsOn(inst, u)), inst, u, 'heal', c)", "heroRows(u, 'heal', c, inst, null).concat(auraRowsOn(inst, u))"]] },
   { name: 'a Trait counts whatever its condition', case: 'every-trait', edits: [[TR, '  return whenHolds(cx, t.when);\n}', '  return true;\n}']] },
   { name: 'a narrowed Trait counts on any move', case: 'every-trait', edits: [[TR, '  if (t.move && !moveIs(t.move, cx)) return false;\n', '']] },

@@ -120,7 +120,7 @@ export function huntMap(host) {
     style(board, 'transform', 'translate(' + st.x + 'px,' + st.y + 'px)');
   }
   function center() {
-    const chart = chartOf(), pin = chart.pins.find((p) => p.hunt === st.o.pick), [x, y] = pin ? spotOf(st.L, chart, pin.x, pin.y) : [st.L.W / 2, st.L.H / 2];
+    const chart = chartOf(), pin = chart.pins.find((p) => p.hunt === (st.o.pick || 'mill_cellar')), [x, y] = pin ? spotOf(st.L, chart, pin.x, pin.y) : [st.L.W / 2, st.L.H / 2];
     /* a box a little short of the whole land gives up the bare paper under it, never the names along its head */
     const low = st.L.H * st.s - box.clientHeight;
     move(box.clientWidth / 2 - x * st.s, low <= EDGE ? 0 : box.clientHeight / 2 - y * st.s);
@@ -183,7 +183,9 @@ export function huntMap(host) {
 
   function draw() {
     const w = box.clientWidth, h = box.clientHeight;
-    if (!w || !h) return;
+    /* hidden (a hunt on a small laptop), it holds no drawing: what stood there may be another region's, and is drawn anew once there is room (the 50-party
+       audit, 2026-12-26: a press marked the old region's pins, threw, and the ground's page never turned) */
+    if (!w || !h) { st.L = null; return; }
     const { o, s } = st, chart = chartOf(), L = st.L = lay(w, h), key = [o.region, L.z, L.W, L.H].join(' ');
     style(host, '--hmap-s', String(s));
     cls(host, 'is-far', s === 1); cls(host, 'is-large', L.z === 'n' || L.z === 'l');

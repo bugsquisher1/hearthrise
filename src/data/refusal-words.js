@@ -78,6 +78,19 @@ const REROLL_WORDS = Object.freeze({
   insufficient_gold: 'Not enough gold',
 });
 
+/* Salvage, and the second Trait it buys (3690-salvage.sql; src/session/salvage.js) */
+const SALVAGE_WORDS = Object.freeze({
+  quote_changed: 'The price changed. Check it again.',
+  not_open: 'Not open yet',
+  piece_worn: 'Unequip It First',
+  piece_escrowed: 'In Use or Listed for Sale',
+  not_salvaged: 'Not a Rare',
+  salvage_short: 'Not enough parts',
+  hunt_open: 'Traits can\'t be added during a hunt.',
+  unknown_piece: 'That Rare Is Gone',
+  insufficient_gold: 'Not enough gold',
+});
+
 const RARE_OPEN_WORDS = Object.freeze({ unknown_piece: 'That Rare Is Gone', pieces_dark: 'Rares Cannot Be Opened Now', bad_slot: 'Hero Not Found', no_character: 'Hero Not Found',
   bad_value: 'Seal Setting Not Saved', bad_intent: 'The Rare Did Not Open' });
 /* A Rare into Storage or out of it (1512-rare-storage.sql; src/session/piece-intents.js storePieces) */
@@ -102,6 +115,7 @@ const CACHE_WORDS = Object.freeze({
   bad_quote: 'Price unavailable. Try again.',
   quote_changed: 'The price changed. Check it again.',
   insufficient_gold: 'Not enough gold',
+  bag_and_storage_full: 'Bag and Storage full. Sell an item first.',
 });
 
 /* A code that reads better for the verb the engine refused (its answer echoes `verb`): verb -> code -> line, checked
@@ -109,6 +123,8 @@ const CACHE_WORDS = Object.freeze({
 export const REFUSAL_VERB_WORDS = Object.freeze({
   /* opening a Rare, and Auto Open (1510-rare-open.sql; src/session/rare-open.js) */
   piece_open: RARE_OPEN_WORDS,
+  piece_salvage: SALVAGE_WORDS,
+  salvage_raise: SALVAGE_WORDS,
   piece_auto_open: RARE_OPEN_WORDS,
   piece_store: RARE_STORE_WORDS,
   piece_lock: (({ unknown_piece, piece_escrowed, piece_sealed }) => Object.freeze({ unknown_piece, piece_escrowed, piece_sealed }))(RARE_STORE_WORDS),   // 2950-rare-lock.sql
@@ -168,6 +184,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   reroll_pick: REROLL_WORDS,
   cache_open: CACHE_WORDS,
   cache_pick: CACHE_WORDS,
+  cache_open_best: CACHE_WORDS,
   cache_open_many: CACHE_WORDS,
   /* One share of the party's guide (1369-party-guide.sql hr_guide_hire, src/session/party-guide.js) */
   guide_hire: Object.freeze({
@@ -262,6 +279,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   /* The Talents (1946-talent-roads.sql): the codes of their own are REFUSAL_WORDS', these are the ones another verb says differently */
   talent_learn: TALENT_WORDS,
   talent_auto: TALENT_WORDS,
+  talent_expertise: TALENT_WORDS,
   talent_build: TALENT_WORDS,
   talent_reset: Object.freeze({ ...TALENT_PRICE_WORDS, hunt_open: 'Talents can only be reset in town.' }),
   talent_use: Object.freeze({ ...TALENT_PRICE_WORDS, hunt_open: 'Builds can only be changed in town.' }),
@@ -282,6 +300,16 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     short_inputs: 'Not enough materials',
     storage_full: 'Storage is full. Make room first.',
   }),
+  /* The Work Queue (3621-work-queue.sql hr_job_queue_add): what a pressed Start meets for the job itself, a full queue, and a job that ended as this one was added. */
+  job_queue_add: Object.freeze({
+    not_open: 'Jobs are not open yet',
+    bad_amount: 'Order a whole number of lots',
+    bad_recipe: 'Not a job you can run',
+    rung_locked: 'Trade Level too low',
+    band_locked: 'Requires a hunt on a hunting ground with this metal',
+    queue_full: 'Work queue full',
+    no_job: 'No job running',
+  }),
   trade_job_end: Object.freeze({
     not_open: 'Jobs are not open yet',
     no_job: 'No job running',
@@ -289,6 +317,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   }),
   /* loot the bag can't hold goes to Storage (2580-hunt-loot-to-storage.sql), so only both full keep a hero home */
   hunt_enter: Object.freeze({ bag_full: 'Bag and Storage full' }),
+  quest_claim: Object.freeze({ bag_full: 'Bag and Storage full' }),
+  daily_claim: Object.freeze({ bag_full: 'Bag and Storage full', premium_required: 'Premium Required', bad_reward: 'Reward Not Available' }),
   bank_move: Object.freeze({ bank_full: 'Storage full' }),
   key_ring_store: Object.freeze({ bank_full: 'Storage full' }),
   /* Many stacks in one press (2027-04-13-bank-move-many.sql): all of them went, or none did. */
@@ -477,6 +507,9 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   chat: Object.freeze({ rate_limited: 'Too many messages at once. Try again in a moment.', http_429: 'Too many messages at once. Try again in a moment.' }),
   /* Report a player (1326-player-reports.sql): every refusal about the other player is one answer, said one way. */
   report_player: Object.freeze({ no_player: 'Can\'t report that', day_limit: 'Report limit reached for today', rate_limited: 'Too many reports at once. Try again in a minute.' }),
+  /* Boss Trials (3281-boss-trials.sql; hr-accrue trial.js) */
+  boss_trials: Object.freeze({ no_tries: 'No tries left today', trial_over: 'This boss has left. The next trial has begun.', no_replay: 'No fight to watch', no_role: 'Equip a weapon first', feature_off: 'Not open yet', test_busy: 'The fight didn\'t finish. Fight again to finish it.',
+    rate_limited: 'Too many tries at once. Try again in a minute.' }),
   /* A Scroll of Wrongful Death (2380-death-scrolls.sql). */
   scroll_use: Object.freeze({ hunt_open: 'Available in Town', hero_busy: 'Available in Town', no_scroll: 'That scroll is no longer in your bag' }),
   /* The friend link at sign-up (1044-friend-link.sql, GR-72). */
@@ -509,6 +542,8 @@ export const REFUSAL_WORDS = Object.freeze({
   piece_stored: 'In Storage. Withdraw it first.',   // 1512-rare-storage.sql: the sale, Break Down, a gift, Carry Over, a reroll
   piece_sealed: 'Break Its Seal First',   // 2031-flat-rerolls.sql: a reroll's read or press on a Rare still sealed (RARE_STORE_WORDS says the same)
   not_sellable: 'The Shop doesn\'t buy this',
+  salvage_short: 'Not enough parts',
+  not_salvaged: 'Not a Rare',
   sell_day_cap: 'Daily Shop sales limit reached',
   store_budget: 'Daily limit on town goods reached',   // 1288-store-day-budget.sql; with gold left in the day, src/shell/intent-words.js storeWords says how much
   not_giftable: 'Only a Rare or Very Rare can be given',
@@ -522,10 +557,10 @@ export const REFUSAL_WORDS = Object.freeze({
   receive_day_cap: 'Recipient gift limit reached (3 a day)',
   /* Carry over (1144-carry-over.sql: hr_carry_over, hr_carry_quotes), and a Signature's upgrade (2833) */
   signature: 'A Signature cannot be carried over',
-  not_signature: 'Only a Signature weapon can be upgraded',
-  wrong_kind: 'Different weapon type',
-  not_higher: 'The weapon used must have a higher Item Level than the Signature',
-  no_trait: 'No Trait to carry over',
+  not_signature: 'Only Signature weapons, armor and shields can be upgraded',
+  wrong_kind: 'The item consumed must be the same item type as the Signature',
+  not_higher: 'The item consumed must have a higher Item Level than the Signature',
+  no_trait: 'No Trait to move',
   lower_tier: 'Lower tier than the piece',
   not_plain: 'Already carries a Trait',
   no_item_level: 'Cannot take a Trait',
@@ -703,6 +738,9 @@ export const REFUSAL_WORDS = Object.freeze({
   no_version: 'No version for this weapon',
   gift_taken: 'Skin already chosen on this account',
   gift_closed: 'Christmas gift ended',
+  quest_level: 'Level Too Low',
+  quest_unfinished: 'Quest Not Complete',
+  unknown_quest: 'Quest Not Available',
   /* the Crowns store (1263-crowns-book.sql): closed until Crowns can be bought; a balance short of the price */
   crowns_closed: 'Crowns store not open yet',
   short_crowns: 'Not enough Crowns',
@@ -714,6 +752,7 @@ export const REFUSAL_WORDS = Object.freeze({
   bank_full: 'Bag full',   // the engine's `bank` is the hero's bag (hr_apply); a move into Storage says Storage (REFUSAL_VERB_WORDS bank_move)
   chest_full: 'Chest full',
   storage_full: 'Storage full',
+  queue_full: 'Work queue full',
   insufficient_bank: 'Not enough in Storage',
   /* The loot plan and Dispatch loot (2027-01-23-loot-dispatch.sql). */
   nothing_to_dispatch: 'No Deposit or Sell rules set',
@@ -852,9 +891,9 @@ export const REFUSAL_WORDS = Object.freeze({
   /* Carry on (1024-carry-on.sql): a hero in another account's party waits for that leader's Start; a press with every hero busy. */
   party_leader: 'The party leader must start the hunt',
   /* a friend's hero a Carry on does not take into a hunt that can kill it (1588-carry-on-with-friends.sql). */
-  bold_own: 'Each player must join a Bold hunt themselves',
+  bold_own: 'Each player must join a hunt past Depth 25 themselves',
   /* 1912-party-told-before-bold.sql: a friend's running hunt plays another Risk than the page showed; a Start on Bold that is still telling the party. */
-  risk_changed: 'The Risk changed. Check it again.',
+  risk_changed: 'The Depth Limit changed. Check it again.',
   party_told: 'Party notified. Press again to enter.',
   nothing_to_carry_on: 'Every hero is busy. There is no hunt to continue.',
   activity_locked: 'Level too low for that hunt',
@@ -954,9 +993,6 @@ export const REFUSAL_WORDS = Object.freeze({
   unknown_reforge: 'Can\'t reforge that piece that way',
   /* A verb naming a ground the server has no row for. */
   bad_hunt: 'No monster count to set here',
-  /* The stance on the Danger scale (hr_hunt_risk_set, 1056-danger-scale.sql). */
-  bad_risk: 'Pick Careful, Steady or Bold',
-  bad_room: 'Not a boss room',   // hr_hunt_room_risk_set (1117): no called room or keyed hall
   unknown_supply: 'Not a hunt supply',
   bad_bag: 'Those supplies don\'t work. Nothing was sent.',
   too_many_lines: 'Too many supply kinds',

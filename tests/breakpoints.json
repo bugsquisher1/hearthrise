@@ -11,13 +11,14 @@
     },
     "recommendation": "document the 1024px form; converge the 900px and 640px rules onto it"
   },
-  "measured": "2026-12-26",
+  "measured": "2026-12-29",
   "canonical": [
     {
       "query": "(max-width: 540px), (max-height: 540px) and (max-width: 1024px)",
-      "count": 39,
+      "count": 41,
       "files": {
         "app.css": 7,
+        "arena.css": 1,
         "book.css": 2,
         "carry.css": 1,
         "character.css": 1,
@@ -33,7 +34,7 @@
         "shell.css": 2,
         "summary.css": 1,
         "tower.css": 1,
-        "windows.css": 12,
+        "windows.css": 13,
         "work.css": 2,
         "world.css": 1
       },
@@ -43,10 +44,12 @@
     },
     {
       "query": "(prefers-reduced-motion: reduce)",
-      "count": 27,
+      "count": 31,
       "files": {
         "app.css": 2,
+        "boss-card.css": 1,
         "carry.css": 1,
+        "early.css": 1,
         "forge.css": 1,
         "iron-chest.css": 1,
         "iron-door.css": 2,
@@ -57,7 +60,8 @@
         "iron-tower.css": 1,
         "iron-town.css": 2,
         "iron-work.css": 1,
-        "iron.css": 1,
+        "iron.css": 2,
+        "phone-hud.css": 1,
         "phone.css": 1,
         "report.css": 2,
         "shell.css": 3,
@@ -71,8 +75,9 @@
     },
     {
       "query": "(max-height: 899px)",
-      "count": 21,
+      "count": 26,
       "files": {
+        "arena.css": 1,
         "boss-iron.css": 1,
         "depth-guide.css": 1,
         "early.css": 1,
@@ -89,8 +94,8 @@
         "iron-top.css": 1,
         "iron-tower.css": 1,
         "iron-town.css": 3,
-        "iron-work.css": 1,
-        "iron.css": 1,
+        "iron-work.css": 2,
+        "iron.css": 4,
         "report.css": 1
       },
       "spellings": [
@@ -98,13 +103,74 @@
       ]
     },
     {
-      "query": "(orientation: portrait)",
-      "count": 3,
+      "query": "(max-height: 420px)",
+      "count": 5,
       "files": {
-        "phone.css": 3
+        "phone-hud.css": 1,
+        "phone-lists.css": 1,
+        "phone-pages.css": 1,
+        "phone.css": 2
+      },
+      "spellings": [
+        "(max-height: 420px)"
+      ]
+    },
+    {
+      "query": "(max-width: 1180px)",
+      "count": 5,
+      "files": {
+        "hunt-ready.css": 1,
+        "iron-door.css": 1,
+        "report.css": 2,
+        "shell.css": 1
+      },
+      "spellings": [
+        "(max-width: 1180px)"
+      ]
+    },
+    {
+      "query": "(orientation: portrait)",
+      "count": 5,
+      "files": {
+        "phone.css": 5
       },
       "spellings": [
         "(orientation: portrait)"
+      ]
+    },
+    {
+      "query": "(orientation: portrait) and (max-height: 600px)",
+      "count": 5,
+      "files": {
+        "phone-hud.css": 1,
+        "phone-lists.css": 1,
+        "phone-pages.css": 1,
+        "phone.css": 2
+      },
+      "spellings": [
+        "(orientation: portrait) and (max-height: 600px)"
+      ]
+    },
+    {
+      "query": "(min-width: 1280px) and (max-height: 800px)",
+      "count": 4,
+      "files": {
+        "early.css": 3,
+        "iron-hud.css": 1
+      },
+      "spellings": [
+        "(min-width: 1280px) and (max-height: 800px)"
+      ]
+    },
+    {
+      "query": "(max-height: 620px)",
+      "count": 2,
+      "files": {
+        "early.css": 1,
+        "hunts-iron.css": 1
+      },
+      "spellings": [
+        "(max-height: 620px)"
       ]
     },
     {
@@ -141,26 +207,6 @@
       ]
     },
     {
-      "query": "(max-height: 420px)",
-      "count": 1,
-      "files": {
-        "phone.css": 1
-      },
-      "spellings": [
-        "(max-height: 420px)"
-      ]
-    },
-    {
-      "query": "(max-width: 1180px)",
-      "count": 1,
-      "files": {
-        "shell.css": 1
-      },
-      "spellings": [
-        "(max-width: 1180px)"
-      ]
-    },
-    {
       "query": "(max-width: 1500px) and (min-height: 900px)",
       "count": 1,
       "files": {
@@ -181,23 +227,13 @@
       ]
     },
     {
-      "query": "(min-width: 1280px) and (max-height: 800px)",
+      "query": "(min-width: 1280px) and (max-height: 600px)",
       "count": 1,
       "files": {
-        "iron-hud.css": 1
+        "early.css": 1
       },
       "spellings": [
-        "(min-width: 1280px) and (max-height: 800px)"
-      ]
-    },
-    {
-      "query": "(orientation: portrait) and (max-height: 600px)",
-      "count": 1,
-      "files": {
-        "phone.css": 1
-      },
-      "spellings": [
-        "(orientation: portrait) and (max-height: 600px)"
+        "(min-width: 1280px) and (max-height: 600px)"
       ]
     },
     {

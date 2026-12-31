@@ -9,7 +9,7 @@
 //   actLock(…)                    every press whose name begins `gl-`
 //   unlocked(account)             whether the pages may be pressed
 //   ACCESS                        the Record page's part: the authenticators, and Shut Off All Tools
-// A PAGE HALF FILLED IN OUTLIVES THE FIFTEEN MINUTES: it is hidden, and stands again after the next code. Lock Now takes it away.
+// A PAGE HALF FILLED IN OUTLIVES THE TWO HOURS: it is hidden, and stands again after the next code. Lock Now takes it away.
 // A RISKY TOOL ASKS HERE for its new code (codeFrom) while its own press waits.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/gmtools.js';
@@ -33,7 +33,7 @@ export const unlocked = (account) => { const st = stateOf(account); return st.on
 
 const codeBox = (cls, label) => '<input class="gl-code ' + cls + '" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="' + DIGITS + '" data-hs-act="' + cls + '" aria-label="' + esc(label) + '">';
 const doorHtml = () => '<div class="gl-code-page" hidden><h3 class="gl-title">' + esc(t('gmtools.code')) + '</h3>' + codeBox('gl-open-code', t('gmtools.code'))
-  + IK.row(t('gmtools.unlocks_for'), t('gmtools.minutes', { n: 15 })) + IK.row(t('gmtools.code_from'), t('gmtools.app')) + IK.btn(t('gmtools.unlock'), { primary: true, act: 'gl-unlock', cls: 'gl-full' }) + '</div>'
+  + IK.row(t('gmtools.unlocks_for'), t('gmtools.hours', { n: 2 })) + IK.row(t('gmtools.code_from'), t('gmtools.app')) + IK.btn(t('gmtools.unlock'), { primary: true, act: 'gl-unlock', cls: 'gl-full' }) + '</div>'
   + '<div class="gl-first" hidden><h3 class="gl-title">' + esc(t('gmtools.setup')) + '</h3><div class="gl-first-setup"></div></div>'
   + '<div class="gl-off" hidden><h3 class="gl-title">' + esc(t('gmtools.off_title')) + '</h3>' + IK.row(t('gmtools.off_where'), t('gmtools.off_dash')) + IK.btn(t('gmtools.retry'), { act: 'gl-read', cls: 'gl-full' }) + '</div>'
   + '<div class="gl-wait" hidden><p class="gl-reading"></p>' + IK.btn(t('gmtools.retry'), { act: 'gl-read', cls: 'gl-retry' }) + '</div>';

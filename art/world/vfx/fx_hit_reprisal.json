@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_reprisal",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_reprisal.png",
+  "frame": [
+    38,
+    41
+  ],
+  "anchor_px": [
+    12,
+    18
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 14,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Reprisal: a cut with a red edge, the blood drawn back toward the blade."
+}

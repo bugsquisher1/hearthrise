@@ -130,8 +130,8 @@ export const MONSTERS = {
   rat: { name: 'Giant Rat', icon: '🐀', tier: 1, level: 2, cls: 'vermin', family: 'Vermin',
     role: 'swarm', roomPm: { hp: 1000, atk: 750 },
     hp: 7, atk: 3, aim: 15, evasion: 7, def: 0, xp: 14, gp: [1, 1], formula: true, speed: 3400,
-    drops: [{ id: 'raw_rat_meat', ch: 1, band: 'common' }, { id: 'wheat', everyHours: 0.06, ch: 0.88, band: 'common' }, { id: 'bones', everyHours: 0.0513, ch: 1, band: 'common' },
-      { id: 'giant_rat_hide', everyHours: 0.1347, ch: 0.392, band: 'uncommon' }] },
+    drops: [{ id: 'raw_rat_meat', ch: 1, band: 'common' }, { id: 'wheat', everyHours: 0.06, ch: 0.538, band: 'common' }, { id: 'bones', everyHours: 0.0513, ch: 1, band: 'common' },
+      { id: 'giant_rat_hide', everyHours: 0.1347, ch: 0.24, band: 'uncommon' }] },
   /* THE MILL CELLAR'S ROOMS (The First Adventure, Tyler 2026-12-25): the small Rat, the armored beetle, the spiders that swarm and the
      miniboss. `roomPm`: this row's own share of its role's health and blow on a formula ground (monster-formula.js derivedRow) */
   cellar_rat: { name: 'Rat', icon: '🐀', tier: 1, level: 1, cls: 'vermin', family: 'Vermin',
@@ -141,13 +141,13 @@ export const MONSTERS = {
   grain_beetle: { name: 'Grain Beetle', icon: '🪲', tier: 1, level: 3, cls: 'vermin', family: 'Vermin',
     role: 'swarm', roomPm: { hp: 900, atk: 800 },
     hp: 8, atk: 3, aim: 14, evasion: 6, def: 1, xp: 18, gp: [1, 1], formula: true, speed: 2400,
-    drops: [{ id: 'wheat', everyHours: 0.06, ch: 0.66, band: 'common' },
-      { id: 'bronze_helm', everyHours: 4.94, ch: 0.00801, band: 'scarce' }, { id: 'leather_helmet', everyHours: 4.94, ch: 0.00801, band: 'scarce' }, { id: 'apprentice_helmet', everyHours: 4.94, ch: 0.00801, band: 'scarce' }] },
+    drops: [{ id: 'wheat', everyHours: 0.06, ch: 0.538, band: 'common' },
+      { id: 'bronze_helm', everyHours: 4.94, ch: 0.00654, band: 'scarce' }, { id: 'leather_helmet', everyHours: 4.94, ch: 0.00654, band: 'scarce' }, { id: 'apprentice_helmet', everyHours: 4.94, ch: 0.00654, band: 'scarce' }] },
   cellar_spider: { name: 'Cellar Spider', icon: '🕷️', tier: 1, level: 4, cls: 'vermin', family: 'Vermin',
     role: 'swarm', roomPm: { hp: 560, atk: 500 },
     hp: 7, atk: 3, aim: 15, evasion: 8, def: 0, xp: 16, gp: [1, 1], formula: true, speed: 3600,
-    drops: [{ id: 'silk_thread', everyHours: 0.159, ch: 0.124, band: 'common' },
-      { id: 'bronze_helm', everyHours: 4.94, ch: 0.00401, band: 'scarce' }, { id: 'leather_helmet', everyHours: 4.94, ch: 0.00401, band: 'scarce' }, { id: 'apprentice_helmet', everyHours: 4.94, ch: 0.00401, band: 'scarce' }] },
+    drops: [{ id: 'silk_thread', everyHours: 0.159, ch: 0.203, band: 'common' },
+      { id: 'bronze_helm', everyHours: 4.94, ch: 0.00654, band: 'scarce' }, { id: 'leather_helmet', everyHours: 4.94, ch: 0.00654, band: 'scarce' }, { id: 'apprentice_helmet', everyHours: 4.94, ch: 0.00654, band: 'scarce' }] },
   gnawler: { name: 'The Gnawler', icon: '🐀', tier: 1, level: 5, cls: 'vermin', family: 'Vermin', boss: true,
     role: 'brute', roomPm: { hp: 1300, atk: 1500, windup: 6000 },
     hp: 60, atk: 5, aim: 18, evasion: 8, def: 1, xp: 120, gp: [10, 20], formula: true, speed: 3000,
@@ -760,7 +760,7 @@ export const MONSTERS = {
     elements: { ember: 25, frost: -15, poison: 50 },
     role: 'caster',
     hp: 612, atk: 6, aim: 25, evasion: 22, def: 8, xp: 1844, gp: [79, 239], formula: true, speed: 2800,
-    /* his spells (monster-spells.js): the Tail Lash his tank stands in, and the Squeal the whole party takes */
+    /* his spells (monster-spells.js): the Mace Swing his tank stands in, and the Squeal the whole party takes */
     spells: ['tail_lash', 'squeal'],
     drops: [{ id: 'bones', ch: 1, band: 'common' }, { id: 'knotted_tails', everyHours: 2.67, ch: 0.15, band: 'uncommon' }, { id: 'crown_shard', everyHours: 28.6, ch: 0.014, band: 'rare' }, { id: 'kingsgrate', everyHours: 25, ch: 0.016, band: 'rare' }, { id: 'rat_kings_knot', everyHours: 28.6, ch: 0.014, band: 'rare' }, { id: 'rat_kings_crown', everyHours: 270, ch: 0.00148, band: 'trophy' }] },
 
@@ -828,7 +828,8 @@ export const MONSTERS = {
   goblin_digger: { name: 'Goblin Digger', icon: '👺', tier: 3, level: 40, cls: 'humanoid', family: 'Humanoid', formation: true,
     /* one override (weapon): the copper pot over its eyes turns a blade; a hammer rings it. */
     weaponWeak: 'hammer', weaponResist: ['sword'],
-    role: 'brute',
+    /* his blast hits all four: 40% weaker (Tyler 2026-12-26, tools/real-parties/warrens.txt) */
+    role: 'brute', roomPm: { hp: 1000, atk: 1000, windup: 600 },
     hp: 226, atk: 18, aim: 22, evasion: 27, def: 10, xp: 949, gp: [18, 52], formula: true, speed: 2600,
     spells: ['blasting_charge'],
     drops: [{ id: 'copper_ore', everyHours: 0.04167, ch: 0.768, band: 'common' }, { id: 'coal', everyHours: 0.0833, ch: 0.384, band: 'common' }, { id: 'bones', everyHours: 0.0667, ch: 0.48, band: 'common' }, { id: 'dented_copper_pot', everyHours: 0.4167, ch: 0.0768, band: 'uncommon' },
@@ -844,7 +845,7 @@ export const MONSTERS = {
     spells: ['lash_sweep'],
     drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'iron_ore', everyHours: 0.3333, ch: 0.576, band: 'common' }, { id: 'coal', everyHours: 0.3333, ch: 0.576, band: 'common' }, { id: 'foremans_lash', everyHours: 2.5, ch: 0.0768, band: 'uncommon' },
       { id: 'steel_platebody', everyHours: 4.55, ch: 0.0422, band: 'scarce' }, { id: 'boarhide_body', everyHours: 4.55, ch: 0.0422, band: 'scarce' }, { id: 'scholar_body', everyHours: 4.55, ch: 0.0422, band: 'scarce' },
-      { id: 'coppercap_shield', everyHours: 4.55, ch: 0.0422, band: 'scarce' }, { id: 'steel_hatchets', everyHours: 12.9, ch: 0.0149, band: 'rare' }] },
+      { id: 'coppercap_shield', everyHours: 4.55, ch: 0.0422, band: 'scarce' }, { id: 'steel_hatchets', everyHours: 14, ch: 0.0137, band: 'rare' }, { id: 'steel_spirit_blades', everyHours: 14, ch: 0.0137, band: 'rare' }] },
   chief_coppercap: { name: 'Chief Coppercap', icon: '👑', tier: 3, level: 52, cls: 'humanoid', family: 'Humanoid', formation: true, boss: true,
     /* one override (element): the polished cauldron he wears for a crown sheds frost. */
     elements: { frost: 25, poison: -15 },

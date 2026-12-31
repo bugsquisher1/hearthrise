@@ -40,21 +40,24 @@ export const plateOf = (w) => ({ text: (w.gm && !/^GM\b/.test(w.name) ? say('GM'
 
 const STILL = Object.freeze({ at: () => null, land: () => false, load: () => null });   // a hero with no trips (extras-door.js: the late half lost)
 
+/** What a moment changes in how a hero is drawn: in the air, in the water, under it. */
+export const drawnIn = (seen) => (seen ? { hop: seen.hop || 0, wade: seen.wade || 0, ...(seen.gone ? { alpha: 0 } : null) } : null);
+
 /**
  * The town's people, frame by frame, for ONE map. frame(walkers, now) → units.
  * @param {object} map  compileMap() output for a town map
- * @param {{sprites: object, limits?: object, trips?: any}} o  the atlas book's sprites (for the walk clip's length)
+ * @param {{sprites: object, limits?: object, trips?: any, atWork?: any, ready?: (id: string) => boolean, moments?: () => any}} o  the atlas book's sprites (for the walk clip's length)
  */
 export function createTownCast(map, o) {
   const limits = o.limits || TOWN_PRESENCE;
   const onPixel = onPixelOf(map.T || GRIDS.base.T);   // a map compiled without a grid is the base grid's
   const people = new Map();   // id -> { steer, goal: [x, y], dir, w, seat (its place in the breath), feet }
-  const late = extras(), trips = o.trips || (late && late.createTownTrips(map));
+  const late = extras(), trips = o.trips || (late && late.createTownTrips(map)), atWork = o.atWork || (late && late.createAtWork(map));
 
   function place(w, now) {
     const at = standOn(map, [w.x, w.y]);
     const steer = createSteer(map, at);
-    const p = { steer, goal: null, dir: w.dir, w, seat: people.size, feet: late ? late.createTripFeet(trips, map) : STILL };
+    const p = { steer, goal: null, dir: w.dir, w, seat: people.size, feet: late ? late.createTripFeet(trips, map) : STILL, stance: late && late.createStance() };
     aim(p, w, now);
     return p;
   }
@@ -70,9 +73,10 @@ export function createTownCast(map, o) {
      * @param {object[]} walkers  TownPresence.walkers()
      * @param {number} now  ms
      * @param {number} [clock]  the server's clock, ms: when each hero at work carries its goods (town-trips.js); absent, none does
+     * @param {string[]} [apart]  'id:slot' of the walkers drawn elsewhere (the viewed hero's own party behind it): no moment is theirs
      * @returns {object[]} the units to draw
      */
-    frame(walkers, now, clock) {
+    frame(walkers, now, clock, apart) {
       const live = new Set();
       for (const w of walkers || []) {
         /* a person is a CHARACTER (its user and slot): one account's two characters are two people */
@@ -92,22 +96,30 @@ export function createTownCast(map, o) {
         if (!p) { p = place(w, now); people.set(key, p); }
       }
       for (const id of Array.from(people.keys())) if (!live.has(id)) people.delete(id);
-      const units = [];
-      for (const p of people.values()) {
+      const units = [], moments = o.moments && o.moments();
+      for (const [key, p] of people) {
         const step = p.steer.step(now), works = p.w.work === true && !step.moving && p.w.x === p.w.gx && p.w.y === p.w.gy;
-        const trip = p.feet.at(works ? p.goal : null, p.w.station, clock), at = trip || step, load = p.feet.load();
+        const trip = p.feet.at(works ? p.goal : null, p.w.station, clock), real = trip || step;
+        /* a small moment of its own (town-moments.js): drawn there, its feet and everything the server said untouched */
+        const seen = moments && !(apart && apart.includes(key)) ? moments.over(key, { ...real, ride: rideOf(p.w.mount, real) }, now) : null, at = seen || real, load = p.feet.load(seen);
         if (load && o.sprites[load.id]) units.push(load);
         const id = outfitSprite(p.w.outfit, p.w.role, p.w.weapon);
-        const { anim, age } = walkClip(o.sprites[id], at, p.steer.restMs(now), pickFacing);
+        /* at its work it faces it (at-work.js), whatever way it walked up; the server's facing is only its last step's */
+        const cell = p.w.work === true && atWork && !seen && !trip && !step.moving ? p.steer.cell() : null, face = cell && atWork.face(cell, p.w.station);
+        /* ...and does it, a tool in its hands (pose): off its stand by a step, eased back as it leaves */
+        const pose = face && atWork.pose(cell, p.w.station, clock, p.stance, now, id, o.ready), draw = pose && pose.draw, off = pose || !p.stance ? null : p.stance.to(null, now), T = map.T || GRIDS.base.T;
+        if (pose) units.push(...pose.units.filter((x) => o.sprites[x.id]));
+        const { anim, age } = (pose && pose.walk && { anim: 'walk', age: pose.walk }) || (face && atWork.swing(cell, p.w.station, clock, o.sprites[id])) || (at.anim ? at : null) || walkClip(o.sprites[id], at, p.steer.restMs(now), pickFacing);
         units.push({
-          id, x: onPixel(at.x), y: onPixel(at.y), dir: trip || at.moving ? at.dir : p.dir, diag: at.moving ? at.diag : null, anim, age: anim === 'idle' ? age + breathOffset(p.seat) : age,
+          id: draw ? draw.id : id, x: pose ? pose.x : onPixel(at.x) + (off ? off.x / T : 0), y: pose ? pose.y : onPixel(at.y) + (off ? off.y / T : 0), bare: draw ? draw.bare : pose && pose.walk ? true : null, frame: draw ? draw.frame : null,
+          dir: draw ? 'e' : pose ? pose.dir : face ? face.dir : seen || trip || at.moving ? at.dir : p.dir, diag: pose ? pose.diag : face ? face.diag : at.moving ? at.diag : null, ...drawnIn(seen), anim: draw ? 'attack' : anim, age: anim === 'idle' ? age + breathOffset(p.seat) : age,
           /* its own colors, as the server's walker named them (dye indices, src/world/hero-dye.js draws them) */
           dye: p.w.dye,
           /* its weapon glow, as the server's walker named it (src/world/weapon-glow-door.js draws it) */
           glow: p.w.glow,
           /* the mount the server's walker named, ridden while it walks (core/riding.js) */
-          mount: p.w.mount, ride: rideOf(p.w.mount, at),
-          plate: plateOf(p.w),
+          mount: p.w.mount, ride: rideOf(p.w.mount, at), pup: p.w.pup,
+          plate: seen && seen.gone ? { ...plateOf(p.w), alpha: 1 } : plateOf(p.w),
           /* who this is, for the player menu: the server's account id and slot */
           ref: { player: { id: p.w.id, name: p.w.name, slot: p.w.slot, gm: p.w.gm === true }, work: p.w.work === true },
         });

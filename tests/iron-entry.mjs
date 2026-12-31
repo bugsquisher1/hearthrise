@@ -10,10 +10,11 @@
 // ci-run: node tests/iron-entry.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-entry.mjs --mutate
 //
-// mutant-anchors: src/app/iron/account-forms.js src/app/iron/create.js src/app/iron/notices.js src/app/iron/servers.js src/session/roster-visit.js src/render/hero-name.js src/data/text/entry.js
+// mutant-anchors: src/app/iron/account-forms.js src/app/iron/create.js src/app/iron/notices.js src/app/iron/servers.js src/shell/release-notes.js src/session/roster-visit.js src/render/hero-name.js src/data/text/entry.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   IE-OWNER   the owner's own sentences stand word for word
+//   IE-TERMS   the age the Create Account screen says is the Terms' own, and the Terms count the heroes the game gives, in three languages
 //   IE-WORDS   every answer of the sign-in service has this screen's line, and a wrong password never says which half was wrong
 //   IE-KIT     each weapon's gear, abilities and supplies are the rows the server grants
 //   IE-SAYS    every ability a hero can cast says what it does, and what it says is on its row: its shape, its element, what it lands
@@ -34,7 +35,8 @@ const GUARD = 'tests/iron-entry.mjs';
 const NOW = Date.parse('2026-12-22T20:00:00Z'), HOUR = 3600000;
 const OWNER = { tagline: 'Every adventure begins at the hearth.', genre: 'An idle MMORPG. Play solo or with friends.', rule_1: 'Your weapon determines how you fight.',
   rule_2: 'Train any combat skill and switch weapons freely in town.', rule_3: 'Your hero can master them all.',
-  party_grow: 'Start with one hero. Reach Level {level} to recruit three more and build your own party of four.' };
+  /* the four start together (Tyler 2026-12-26, "Party of four fights first") */
+  party_grow: 'Three more heroes join before the first hunt.' };
 
 async function pure(base) {
   const fails = [], imp = (p) => import(pathToFileURL(join(base, p)).href);
@@ -44,6 +46,17 @@ async function pure(base) {
 
   for (const [k, v] of Object.entries(OWNER)) is('IE-OWNER', ENTRY_TEXT[k], v, k);
 
+  { // IE-TERMS
+    const { HERO_SLOTS } = await imp('src/data/shops.js'), four = { '': 'four characters', 'pt-BR/': 'quatro personagens', 'pl-PL/': 'cztery postacie' };
+    is('IE-TERMS', HERO_SLOTS.count, 4, 'the heroes an account has');
+    for (const [dir, words] of Object.entries(four)) {
+      const age = (/\n  age: '([^']+)'/.exec(readFileSync(join(base, 'src/data/text', dir, 'entry.js'), 'utf8')) || [])[1] || '';
+      const terms = readFileSync(join(ROOT, 'legal', dir, 'TERMS_OF_SERVICE.md'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+      const n = (/\d+/.exec(age) || [])[0], first = (/\n## 1\.[\s\S]*?(\d+)/.exec(terms) || [])[1];
+      is('IE-TERMS', n, first, dir + ' the age to play');
+      if (!terms.includes(words)) fails.push('IE-TERMS ' + dir + ' Terms do not say ' + words);
+    }
+  }
   { // IE-WORDS
     const { wordsFor } = await imp('src/app/iron/account-forms.js'), { AUTH_COPY } = await imp('src/net/auth.js');
     is('IE-WORDS', wordsFor(AUTH_COPY.signInFailed), 'Incorrect email or password.', 'a wrong password');
@@ -73,20 +86,23 @@ async function pure(base) {
   }
 
   { // IE-SAYS
-    const { abilitySays } = await imp('src/shell/ability-says.js'), { ABILITY_TEXT } = await imp('src/data/text/ability.js'), A = await imp('src/data/abilities.js'), { MONSTER_ROLES } = await imp('src/data/monster-roles.js'), { STATUSES: S } = await imp('src/data/statuses.js');
+    const { abilitySays, statusRows } = await imp('src/shell/ability-says.js'), { ABILITY_TEXT } = await imp('src/data/text/ability.js'), A = await imp('src/data/abilities.js'), { MONSTER_ROLES } = await imp('src/data/monster-roles.js'), { STATUSES: S } = await imp('src/data/statuses.js'), { ALWAYS_ON } = await imp('src/data/roads.js');
     const live = Object.values(A.ABILITIES).filter((a) => a.active);
-    is('IE-SAYS', Object.keys(ABILITY_TEXT).filter((k) => k.startsWith('does_')).sort(), live.map((a) => 'does_' + a.id).sort(), 'the lines and the abilities');
+    /* (the nine of a sword used alone keep their lines while that weapon type is archived: spirit-blades.js SWORD_ALONE) */
+    const { SWORD_ALONE } = await imp('src/data/spirit-blades.js'), KEPT = SWORD_ALONE.archived ? ['lunge', 'kindled_edge', 'cross_cut', 'reprisal', 'parry', 'press_on', 'rimed_edge', 'half_moon', 'measured_guard', 'through_the_ranks'].map((id) => 'does_' + id) : [];
+    is('IE-SAYS', Object.keys(ABILITY_TEXT).filter((k) => k.startsWith('does_') && !KEPT.includes(k)).sort(), live.concat(Object.values(ALWAYS_ON)).map((a) => 'does_' + a.id).sort(), 'the lines and the abilities');
     /* a word in a line and the fact of the row it stands on: neither without the other */
-    const HOLDS = [[/\bfire(ball)?\b|flam/, (a) => a.element === 'ember'], [/\bice\b|frost/, (a) => a.element === 'frost'], [/poison/, (a) => a.element === 'poison'], [/Chill/, (a) => a.status === 'chill' || (a.vsStatus && a.vsStatus.status === 'chill')],
-      [/Sick/, (a) => a.status === 'sickness'], [/inflict(s|ing) Bleed/, (a) => a.status === 'bleed'], [/Burning/, (a) => (S[a.status] || {}).key === 'burning'], [/shield/, (a) => A.shells(a) || (S[a.selfStatus] || {}).shellsPm > 0], [/interrupts/, (a) => a.interrupts === true],
-      [/adjacent enem/, (a) => a.target === 'ring'], [/ line\b/, (a) => a.target === 'line'], [/surrounding|around/, (a) => a.target === 'area'], [/nearby party members/, (a) => a.target === 'party'],
-      [/estores (\d|health)|\b[Hh]eal(s|ing)?\b/, (a) => A.heals(a) || a.leechPm > 0 || (S[a.selfStatus] || {}).drinksPm > 0 || (S[a.selfStatus] || {}).feedsPm > 0], [/rioritizes/, (a) => Array.isArray(a.prefers)]];
+    const HOLDS = [[/\bfire(ball)?\b|flam/, (a) => a.element === 'ember'], [/\bice\b|frost/, (a) => a.element === 'frost'], [/poison/, (a) => a.element === 'poison'], [/Chill/, (a) => a.status === 'chill' || (a.vsStatus && a.vsStatus.status === 'chill') || (S[a.selfStatus] || {}).edges === 'chill'],
+      [/Sick/, (a) => a.status === 'sickness'], [/inflict(s|ing) Bleed/, (a) => a.status === 'bleed'], [/Burning/, (a) => (S[a.status] || {}).key === 'burning' || (S[a.selfStatus] || {}).edges === 'burning'], [/shield/, (a) => A.shells(a) || (S[a.selfStatus] || {}).shellsPm > 0], [/interrupts/, (a) => a.interrupts === true],
+      [/adjacent enem/, (a) => a.target === 'ring' && !(a.r > 1) && !a.drains], [/ line\b/, (a) => a.target === 'line'], [/surrounding|around/, (a) => a.target === 'area'], [/nearby party members|every ally within/, (a) => a.target === 'party'],
+      [/estores (\d|health)|\b[Hh]eal(s|ing)?\b/, (a) => A.heals(a) || a.leechPm > 0 || (S[a.selfStatus] || {}).drinksPm > 0 || (S[a.selfStatus] || {}).feedsPm > 0 || (S[a.selfStatus] || {}).bitesPm > 0 || a.spendsSaved > 0 || a.feeds > 0 || a.drinksPm > 0], [/rioritizes/, (a) => Array.isArray(a.prefers) || !!(a.slams || a.rides || a.hexes) || !!(S[a.selfStatus] || {}).shoves || !!(S[a.selfStatus] || {}).inks]];
     for (const a of live) {
       const says = ABILITY_TEXT['does_' + a.id] ? abilitySays(a.id) : '';
       if (/[{}]|undefined|NaN/.test(says)) fails.push('IE-SAYS ' + a.id + ' names a number its row has not: ' + says);
       if (/this hero|a few|several|Best /i.test(says)) fails.push('IE-SAYS ' + a.id + ' is in the old voice (language guide, section 10): ' + says);
       for (const [word, fact] of HOLDS) if (word.test(says) !== !!fact(a)) fails.push('IE-SAYS ' + a.id + ' ' + (fact(a) ? 'leaves out ' : 'claims ') + word.source + ': ' + says);
-      if (says.endsWith(" Bosses can't be interrupted more than 2 times in a row.") !== (a.interrupts === true)) fails.push('IE-SAYS ' + a.id + ': the limit on a boss: ' + says);
+      /* how often a boss can be interrupted is a row under the line, not a sentence on every one of them (Tyler 2026-12-27) */
+      if (statusRows(a, 1).includes('Boss Interrupt Limit') !== (a.interrupts === true)) fails.push('IE-SAYS ' + a.id + ': the limit on a boss: ' + statusRows(a, 1));
       for (const id of a.prefers || []) if (!says.includes(MONSTER_ROLES[id].name)) fails.push('IE-SAYS ' + a.id + ' does not name ' + MONSTER_ROLES[id].name);
     }
   }
@@ -147,19 +163,20 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['IE-TERMS another age than the Terms', 'src/data/text/entry.js', 'at least 13 years', 'at least 12 years'],
   ['IE-OWNER a rewritten tagline', 'src/data/text/entry.js', "tagline: 'Every adventure begins at the hearth.'", "tagline: 'Every adventure starts at the hearth.'"],
   ['IE-WORDS an answer dropped from the list', 'src/app/iron/account-forms.js', "'notConfirmed', 'rateLimited',", "'rateLimited',"],
-  ['IE-KIT a Wand is promised whetstones', 'src/app/iron/create.js', "['tank', 'club', 'dual_axes', 'scythe'].includes(set)", 'true'],
+  ['IE-KIT a Wand is promised whetstones', 'src/app/iron/create.js', "['tank', 'club', 'dual_axes', 'scythe', 'spirit_blades'].includes(set)", 'true'],
   ['IE-KIT no arrows beside the Bow', 'src/app/iron/create.js', "set === 'ranger' ? ['bronze_arrows', 'bronze_bolts'] : []", '[]'],
   ['IE-SAYS an ability with no line', 'src/data/text/ability.js', "  does_harrow: '", "  does_harow: '"],
-  ['IE-SAYS no interrupt names the limit on a boss', 'src/shell/ability-says.js', 'ABILITIES[id].interrupts === true ?', 'false ?'],
+  ['IE-SAYS no interrupt names the limit on a boss', 'src/shell/ability-says.js', 'r.interrupts === true ?', 'false ?'],
   ['IE-SAYS a line that claims a Chill', 'src/data/text/ability.js', 'powerful burst of fire.', 'powerful burst of fire and applies Chill.'],
   ['IE-KIT abilities above Level 1 listed', 'src/app/iron/create.js', 'a.active && !a.unlock &&', 'a.active &&'],
   ['IE-NAME any length passes', 'src/render/hero-name.js', 'v.length < 3 || v.length > 20', 'v.length < 1'],
   ['IE-SERVERS online before an answer', 'src/app/iron/servers.js', 'state.up === true ?', 'state.up !== false ?'],
-  ['IE-NOTES an older release in the player\'s language stands', 'src/app/iron/notices.js', '(!n || own.version === n.version)', 'true'],
-  ['IE-NOTES a list runs together', 'src/app/iron/notices.js', '|\\n(?=- )', ''],
-  ['IE-NOTES every release at once', 'src/app/iron/notices.js', 'end < 0 ? rest :', 'end !== -2 ? rest :'],
+  ['IE-NOTES an older release in the player\'s language stands', 'src/shell/release-notes.js', '(!n || own.version === n.version)', 'true'],
+  ['IE-NOTES a list runs together', 'src/shell/release-notes.js', '|\\n(?=- )', ''],
+  ['IE-NOTES every release at once', 'src/shell/release-notes.js', 'end < 0 ? rest :', 'end !== -2 ? rest :'],
   ['IE-AWAY a reload is an absence', 'src/session/roster-visit.js', 'AWAY_FROM_MS = 10 * 60 * 1000', 'AWAY_FROM_MS = 1000'],
   ['IE-AWAY only the server\'s mark is read', 'src/session/roster-visit.js', 'const was = lastLookOf(cs, page)', 'const was = watchedOf(cs)'],
   ['IE-AWAY another hunt\'s kills claimed', 'src/session/roster-visit.js', 'h && h.sessionId === was.s ? analyzerOf', 'h ? analyzerOf'],

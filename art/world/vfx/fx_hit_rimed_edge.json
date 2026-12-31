@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_rimed_edge",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/ability-hits.mjs",
+  "material": "light",
+  "source": "fx_hit_rimed_edge.png",
+  "frame": [
+    37,
+    51
+  ],
+  "anchor_px": [
+    18,
+    22
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 15,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Rimed Edge: a cut that grows a row of ice along its line."
+}

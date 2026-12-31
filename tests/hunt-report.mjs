@@ -7,7 +7,7 @@
 //   node tests/hunt-report.mjs            the guard (pure Node: the real modules, no browser, no database)
 //   node tests/hunt-report.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: src/shell/windows/hunt-summary-iron.js src/session/tutorial-sections.js src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js src/shell/windows/report-live.js src/shell/windows/report-details.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/shell/window-fit.js src/shell/windows/report-find.js
+// mutant-anchors: src/shell/windows/report-last.js src/styles/report.css src/shell/upgrade-plan.js src/shell/loot-for.js src/shell/windows/hunt-summary-iron.js src/session/tutorial-sections.js src/hunt-view/hunt-report.js src/shell/hunt-report.js src/session/report-sections.js src/session/hunt-summaries.js src/hunt-view/summary-model.js src/session/hunt-sections.js src/hunt-view/summary-recorder.js src/shell/windows/away.js src/data/text/report.js src/shell/windows/report-live.js src/shell/windows/report-details.js src/shell/windows/report-stage.js src/shell/windows/report-side.js src/shell/window-fit.js src/shell/windows/report-find.js
 // ci-step: client-guards | The hunt report reads the server's counters, the same card viewed and closed, plain words, bounded in the residue
 // ci-run: node tests/hunt-report.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-report.mjs --mutate
@@ -26,6 +26,7 @@
 //   HR-DETAILS   under ?ui=iron the report's Details are label and value rows for the whole party: each hero's lowest health, no "Safe" or "Never under 25%"
 //                beside a party's Retreats (H48), the supplies and what ran out for whom, and the picked hero's abilities with why one was never used
 //   HR-ROOM      under ?ui=iron the report's left column grows into the World's room to show what it holds, and gives it back
+//   HR-PRESS     the heroes' drawings, wider than their places, take no press meant for Break Seal or Open All over them (played 2026-12-28)
 //   HR-PICK      under ?ui=iron Loot Kept's pick starts over with the next hunt's report, and with the window unless the player made it
 //   HR-LIVE      under ?ui=iron a running hunt's totals and loot are the Hunt Analyzer's (review 2026-12-23 H32: 7 kills beside its 20): the party's
 //                view when every seat is this account's, else each hero's own; an ended hunt keeps its cards; no share of the party while the
@@ -35,6 +36,8 @@
 //                at 23%, Giant Rat)" (depths read off src/core/bands.js depthAt, never hand-computed), the same off the free analyzer (browser closed), off the
 //                stored card and on the return card, the open hunt's from the `danger` section; a death, a nameless fall, none, the
 //                cap's "or more"; nothing off the scale; depths only (a forged step-sized depth is dropped by the residue)
+//   HR-LAST      a hunt's hourly XP and profit against the hero's hunt before it on the same ground: the one just before, alone and in a party apart, a hunt too
+//                short for a rate passed over, none on a first hunt nor a running one, asked once a report
 //   HR-LEDGER    THE LEDGER LINES (19-power-ledger L7): the server's report `heal`, `took` (with hr_hunt_view's `seats` names) and `sup`
 //                read the same off the `hunt` section and the free analyzer (browser closed): "Healing: Mend 41% · Greater Mend 30% ·
 //                Shelter 19%", "Damage taken: Bran 64% · Ash 36%", "Supplies/hr at Depth 12: 4,180" (a depth held under supMinMs left out), on
@@ -46,6 +49,8 @@
 //                health 44%", "Bran took no damage") and the party on the falls ("Party fell back 2 times (last Yeva at 28%, ...)"), the
 //                card naming its hero when its party table stands or its own report hurt two seats or more (a live card, no table, too);
 //                a hero alone keeps the bare words
+//   HR-OPEN      the report never holds the page: a plan and a hero are read once while nothing moved and again once it did, and the bags are weighed behind the
+//                first paint, a hero a task
 //   HR-RESIDUE   the card keeps the facts through the residue's bound, and a forged or oversized report is cut to its bound or dropped
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -55,6 +60,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { harnessFail, verdict } from './_mutant-verdict.mjs';
+import { judgeMutants, inMutantBatch } from './_mutant-batch.mjs';
 import { depthAt } from '../src/core/bands.js';
 import { HUNT_REPORT } from '../src/data/hunt-report.js';
 
@@ -64,8 +70,8 @@ async function load(root) {
   const u = (p) => import(pathToFileURL(join(root, p)).href);
   return { RS: await u('src/session/report-sections.js'), HR: await u('src/hunt-view/hunt-report.js'), HSUM: await u('src/session/hunt-summaries.js'),
     W: await u('src/shell/hunt-report.js'), HSEC: await u('src/session/hunt-sections.js'), SM: await u('src/hunt-view/summary-model.js'),
-    REC: await u('src/hunt-view/summary-recorder.js'), AWAY: await u('src/shell/windows/away.js'), SUMW: await u('src/shell/windows/hunt-summary.js'),
-    HEAL: await u('src/core/hunt/heal-rules.js'), TS: await u('src/session/tutorial-sections.js'), ROOT: root };
+    REC: await u('src/hunt-view/summary-recorder.js'), AWAY: await u('src/shell/windows/away.js'), SUMW: await u('src/shell/windows/hunt-summary.js'), SUMT: await u('src/shell/windows/hunt-summary-town.js'),
+    HEAL: await u('src/core/hunt/heal-rules.js'), TS: await u('src/session/tutorial-sections.js'), LAST: await u('src/shell/windows/report-last.js'), ROOT: root };
 }
 
 /* NOT A LABEL (Tyler 2026-11-14, as tests/gold-estimate.mjs GE-WORDS): a semicolon or a dash, or a colon that joins clauses (lower case after it).
@@ -102,7 +108,7 @@ const SCALE = Object.freeze(Object.assign({}, SERVER, { deep: 650, falls: [
 const HUNT_VIEW = Object.freeze({ session_id: 's7', ended: true, session: { id: 's7', hunt_id: MUSTER, ended_at: new Date(START + 7200000).toISOString(),
   end_reason: 'stamina', risk_end: 'steady', danger_end: 632, tally: { kills: 50, report: SCALE } } });
 /* the cause facts, one a row on the hunt summary (causeParts); the return card's one line says each as a sentence (causeLine) */
-const CAUSE_ROWS = [`Held Depth ${D632} of 20 on Steady`, `Deepest reached: Depth ${D650} of 20`, 'Retreated 2 times, last when Giant Rat took Bran to 23% health'];
+const CAUSE_ROWS = [`Held Depth ${D632}`, `Deepest reached: Depth ${D650}`, 'Retreated 2 times, last when Giant Rat took Bran to 23% health'];
 const CAUSE = CAUSE_ROWS.map((x) => x + '.').join(' ');
 
 const ARMS = {
@@ -217,23 +223,18 @@ const ARMS = {
     const open = csOf({ hunt: { session_id: 's8', session: { id: 's8', hunt_id: MUSTER, tally: { report: SCALE } } },
       danger: { risk: 'bold', held: {}, playing: { hunt: MUSTER, from: 'bold', risk: 'steady', start: 600, step: 650, cool: 0 } } });
     const live = X.W.causeLine(X.REC.depthFactsOf(open, 's8'));
-    if (!live.startsWith(`Held Depth ${D650} of 20 on Steady after a death, the deepest you reached. Retreated 2 times, last when `)) out.push('the open hunt reads ' + JSON.stringify(live));
-    /* THE ABSENCE'S FALLS (QA pass 11's class): the return card counts the falls after its stamp, the Risk a death settled still said */
+    if (!live.startsWith(`Held Depth ${D650}, the deepest of the hunt. Retreated 2 times, last when `)) out.push('the open hunt reads ' + JSON.stringify(live));
+    /* THE ABSENCE'S FALLS (QA pass 11's class): the return card counts the falls after its stamp, the depth still said */
     const told = SCALE.falls, since = (at) => X.W.causeLine(X.REC.depthFactsOf(open, 's8', at));
     const later = [since(told[0].at), since(told[told.length - 1].at)];
-    if (told.length !== 2 || !/Steady after a death, the deepest you reached\. (Retreated once|\w+ was killed by)/.test(later[0]) || !/Steady after a death, the deepest you reached\. Never retreated/.test(later[1])) out.push('the falls since a stamp read ' + JSON.stringify(later));
+    if (told.length !== 2 || !/^Held Depth \d+, the deepest of the hunt\. (Retreated once|\w+ was killed by)/.test(later[0]) || !/^Held Depth \d+, the deepest of the hunt\. Never retreated/.test(later[1])) out.push('the falls since a stamp read ' + JSON.stringify(later));
     /* one fall that was a death, a fall with no name and an unknown monster, none at all */
     const one = (fall) => X.W.causeLine(X.HR.depthFacts(X.RS.reportFrom({ deep: 650, falls: [fall] }), { hunt: MUSTER, risk: 'careful', step: 650 }));
-    if (one({ at: 1, from: 650, to: 530, hero: 2, pm: 0, monster: 'rat', name: 'Cole' }) !== `Held Depth ${D650} of 20 on Careful after a death, the deepest you reached. Cole was killed by Giant Rat.`) out.push('a death reads ' + JSON.stringify(one({ at: 1, from: 650, to: 530, pm: 0, monster: 'rat', name: 'Cole' })));
-    /* QA pass 11 A12: Bold settles to Steady after one death and the return read "Held Depth 5 (Steady)": the card keeps that a death settled it, through the
-       residue, for a death of this hero the falls no longer hold, and never on a hunt nobody died in or one that ended on Bold */
-    const settled = (o, falls) => X.HSUM.sanitizeSummary({ id: 's7', hunt: MUSTER, report: X.HR.reportFacts(X.RS.reportFrom({ deep: 650, falls }), Object.assign({ hunt: MUSTER, step: 650 }, o)) }).report.depth;
+    if (one({ at: 1, from: 650, to: 530, hero: 2, pm: 0, monster: 'rat', name: 'Cole' }) !== `Held Depth ${D650}, the deepest of the hunt. Cole was killed by Giant Rat.`) out.push('a death reads ' + JSON.stringify(one({ at: 1, from: 650, to: 530, pm: 0, monster: 'rat', name: 'Cole' })));
     const DIED = [{ at: 1, from: 650, to: 530, hero: 2, pm: 0, monster: 'rat', name: 'Cole' }], BACK = [{ at: 1, from: 650, to: 632, hero: 2, pm: 230, monster: 'rat', name: 'Cole' }];
-    const stances = [settled({ risk: 'steady' }, DIED), settled({ risk: 'steady', deaths: [{ xpLost: { level: 5 } }] }, BACK), settled({ risk: 'steady' }, BACK), settled({ risk: 'bold' }, DIED)].map((d) => (/^Held Depth \d+ of 20 on ([A-Z][a-z]+(?: after a death)?)[.,]/.exec(X.W.causeLine(d)) || [])[1]);
-    /* ...and the coach's "Backed off a depth to stay alive" never follows a hunt somebody died in (QA pass 11 A12, in town right after a death) */
+    /* the coach's "Backed off a depth to stay alive" never follows a hunt somebody died in (QA pass 11 A12, in town right after a death) */
     const falls = [BACK, DIED, BACK.concat(DIED)].map((x) => X.TS.tutorialFactsOf(csOf({ level: { level: 9, xp: 100, into: 1, need: 99 }, state: { level_xp: 100 }, hunt: { ...HUNT_VIEW, hunt_id: MUSTER, session: { ...HUNT_VIEW.session, tally: { kills: 5, report: { deep: 650, falls: x } } } } }), {}).falls);
     if (falls.join() !== '1,0,0') out.push('the coach counts falls ' + falls.join() + ' of a fall back, a death and both, want 1,0,0');
-    if (stances.join(', ') !== 'Steady after a death, Steady after a death, Steady, Bold') out.push('the Risk a hunt ended on reads ' + stances.join(', '));
     if (!/\. Retreated once, when an unknown creature took Hero to 9% health\.$/.test(one({ at: 1, from: 650, to: 632, pm: 95, monster: 'unknown' }))) out.push('a nameless fall reads ' + JSON.stringify(one({ at: 1, from: 650, to: 632, pm: 95, monster: 'unknown' })));
     if (!/Never retreated\.$/.test(X.W.causeLine(X.HR.depthFacts(X.RS.reportFrom({ deep: 650 }), { hunt: MUSTER, risk: 'steady', step: 640 })))) out.push('no falls says nothing of them');
     /* the cap: the server keeps the last 12, so 12 reads as "or more" */
@@ -402,6 +403,9 @@ const ARMS = {
     const out2 = (h, on) => Object.assign({}, h, { read: (k) => (k === 'hunt' ? { id: '00000000-0000-4000-8000-000000000007', hunt: MUSTER, entered_at: '2026-11-22T09:00:00.000Z', ended_at: on ? null : NOW } : h.read(k)) }), left = (more) => card(20, 900, 600000, Object.assign({ live: false, reason: 'left', at: Date.parse(NOW) - 9000 }, more));
     const come = (on, more) => RL.comingHome({ character: lead, peers: () => [lead, out2(mate, on)] }, left(more));
     const waits2 = [come(true), come(false), come(true, { reason: 'stamina' }), come(true, { at: Date.parse(NOW) - 60000 }), come(true, { hunt: 'elsewhere' }), RL.comingHome({ character: lead, peers: () => [lead] }, left())].join();
+    /* the 50-party audit's 91: one hero left, the rest hunt on, and its report read a dash for 40 s */
+    const goes = (at) => RL.comingHome({ character: lead, peers: () => [lead, Object.assign(out2(mate, true), { leaveAt: () => at })] }, left());
+    if (goes(null) || !goes(Date.parse(NOW) + 5000)) out.push('a report waits for a party that hunts on, or not for one coming home: ' + [goes(null), goes(Date.parse(NOW) + 5000)]);
     if (waits2 !== 'true,false,false,false,false,false') out.push('the totals wait for a hero on its way: ' + waits2);
     if (!/told: sums, coming: newest && !end && comingHome\(ctx, cur\)/.test(readFileSync(join(X.ROOT, 'src/shell/windows/report-stage.js'), 'utf8'))) out.push('the report never asks whether the party is home');
     /* H138: a hero who went back in with Rejoin Party is hours behind the one who stayed; the moment of the save is what counts, never the length of the hunt */
@@ -450,7 +454,7 @@ const ARMS = {
     const read = (o) => Object.fromEntries(RD.detailsOf(Object.assign({ cur: ivo, party, hero: 0, prev: null, d: depth }, o)).map((s) => [s.id + (s.of ? ' ' + s.of : ''), s.rows.map((r) => r[0] + ' = ' + r[1] + (r[2] ? ' (' + r[2] + ')' : '')).join('; ')]));
     const got = read({}), want = {
       low: 'Ivo = 61% · Giant Rat; Una = 4% · Giant Rat (loss); Times Under 25% Health = 2',
-      depth: 'Risk = Steady; Depth at End = 1 / 20; Deepest Depth = 4 / 20; Retreats = 5; Last Retreat = Una at 4% Health (loss); Caused By = Giant Rat',
+      depth: 'Depth at End = 1; Deepest Depth = 4; Retreats = 5; Last Retreat = Una at 4% Health (loss); Caused By = Giant Rat',
       xp: 'Ivo = 2,000 XP; Una = 600 XP', heal: 'Mend = 64%; Cooked Shrimp = 18%',
       sup: 'Cooked Shrimp = ×12; Cooked Shrimp Ran Out = Una, 3m In (loss); Supply Cost/h at Depth 1 = 1,000 gp',
       'use Ivo': 'Power Strike = ×34 · 31% of Damage; Cooked Shrimp = ×3; Spring Tide = Requires Magic ' + ABILITIES.spring_tide.unlock + ' (off); Thin Turnip Juice = Condition Never Met (off)',
@@ -461,11 +465,16 @@ const ARMS = {
     if (solo.xp || !/; Slot 1 Changed To = Power Strike$/.test(solo.use || '')) out.push('a hero alone reads ' + JSON.stringify([solo.xp, solo.use]));
     /* WHO LEFT, WHEN AND WHY (owner 2026-12-23: one hero of four hunted on alone all night and no report said so): in the order they went, the ones still out
        last; a companion known only by another card's `ends`; nothing at all for a party that went home as one */
-    const HT = await u('src/shell/hunt-times.js'), H1 = 3600000, end = (n, o) => ({ name: n, card: card(n, Object.assign({ at: 9 * H1, ms: 3 * H1 }, o)) }), says = (party, out) => HT.timesOf({ cur: party[0].card, party, out }).map((r) => r.join(': ')).join(' | ');
+    const endOf = (await u('src/hunt-view/summary-model.js')).endLabel, HT = await u('src/shell/hunt-times.js'), H1 = 3600000, end = (n, o) => ({ name: n, card: card(n, Object.assign({ at: 9 * H1, ms: 3 * H1 }, o)) }), says = (party, out) => HT.timesOf({ cur: party[0].card, party, out }).map((r) => r.join(': ')).join(' | ');
     const died = end('Una', { at: 2 * H1, ms: 1.5 * H1, reason: 'died' }), bag = end('Ivo', { reason: 'bag_full', ends: [['Rook', 'left', H1, 1.5 * H1], ['Una', 'died', 1.5 * H1, 2 * H1 + 400]] });
     for (const [what, is, wants] of [['a death, a full bag, a friend who left and one still out', says([bag, died], ['Shoota']), 'Rook: 1h · Left the hunt | Una: 1h 30m · Died | Ivo: 3h · Bag full | Shoota: Hunting'],
       ['one death that brought everyone back', says([end('Ivo', { reason: 'party_member_died' }), end('Una', { reason: 'died' })]), 'Una: 3h · Died | Ivo: 3h · Returned with party'],
       ['a party that went home as one', says([end('Ivo', { reason: 'stamina' }), end('Una', { reason: 'stamina' })]), ''], ['a hero alone', says([end('Ivo', { reason: 'died' })]), '']]) if (is !== wants) out.push('Time in Hunt for ' + what + ' reads ' + JSON.stringify(is) + ', want ' + JSON.stringify(wants));
+    /* ...and the top of the report of the hero that stayed says it (the second party audit, 2026-12-27: three bags filled in the first hours, "Ran out of stamina" on top) */
+    const stay = card('s', { at: 9 * H1, ms: 9 * H1, reason: 'stamina' }), full = [1, 2, 5].map((h) => card('b' + h, { at: h * H1, ms: h * H1, reason: 'bag_full' }));
+    for (const [what, is, wants] of [['three full bags', HT.leftEarly(stay, [stay, ...full]), '3 heroes left early: ' + endOf('bag_full')], ['one full bag in a hunt still on', HT.leftEarly({ ...stay, live: true, reason: '' }, [full[0]]), '1 hero left early: ' + endOf('bag_full')],
+      ['a full bag, no Stamina and a death', HT.leftEarly(stay, [full[0], card('n', { at: H1, ms: H1, reason: 'stamina' }), card('d', { at: 2 * H1, ms: 2 * H1, reason: 'died' })]), '1 hero left early: ' + endOf('bag_full') + ' · 1 hero left early: ' + endOf('stamina')],
+      ['a party home as one', HT.leftEarly(stay, [stay, card('x', { at: 9 * H1, ms: 9 * H1, reason: 'stamina' })]), ''], ['the hero whose bag filled', HT.leftEarly(full[0], [stay, full[0]]), '']]) if (is !== wants) out.push('Left early for ' + what + ' reads ' + JSON.stringify(is) + ', want ' + JSON.stringify(wants));
     if (Object.keys(read({ party: [{ slot: 0, name: 'Ivo', card: card('n', {}) }], d: null })).length) out.push('a hunt with nothing counted has Details');
     return out;
   },
@@ -503,6 +512,11 @@ const ARMS = {
     if (cols.style.minHeight !== '620px' || win.style.maxHeight !== '815px') out.push('a report 92 px too tall for it asks for ' + cols.style.minHeight + ' held at "' + win.style.maxHeight + '", want 620px in 815px');
     return out;
   },
+  'HR-PRESS': async (X) => {
+    const css = readFileSync(join(X.ROOT, 'src/styles/report.css'), 'utf8');
+    return /\.rr-heroes canvas \{ pointer-events: none; \}/.test(css) ? [] : ['the heroes\' drawings take the presses over them'];
+  },
+
   /* HR-PICK (?ui=iron; the owner's notes replayed 2026-12-23): Bones picked on the first hunt's report stayed picked on The Sewer's, two rows out of
      sight, with a Strongbox leading the shelf */
   'HR-PICK': async (X) => {
@@ -534,6 +548,36 @@ const ARMS = {
     st.side = 'none'; paint('d', ['box']); if (st.side !== null) out.push('the next hunt\'s report keeps the last one\'s pick put away');
     return out;
   },
+  /* THE REPORT NEVER HOLDS THE PAGE (2026-12-27: 390 ms as it opened on a geared four, then 105 ms of every 250 while it stood open) */
+  'HR-OPEN': async (X) => {
+    const out = [], u = (p) => import(pathToFileURL(join(X.ROOT, p)).href);
+    const { upgradePlan } = await u('src/shell/upgrade-plan.js'), { judgeFor } = await u('src/shell/loot-for.js');
+    const hero = (level, weapon = 'bronze_sword') => ({ bag: [{ id: 'steel_sword', qty: 1 }], equipment: { weapon }, skills: null, level, pieces: null, free: [], prefer: null, chosen: null });
+    const one = upgradePlan(hero(60));
+    if (one.picks.map((p) => p.id).join() !== 'steel_sword') out.push('CONTROL: a Level 60 hero with a Bronze Sword is not offered the Steel one');
+    if (upgradePlan(hero(60)) !== one) out.push('Equip Upgrades is worked out again though nothing moved');
+    if (upgradePlan(hero(5)).picks.length || upgradePlan(hero(60, 'steel_sword')).picks.length) out.push('a kept plan answers for another Level or another sword');
+    /* a find read for a hero: his sections once a record, and again with the next one */
+    let reads = 0;
+    const cs = { slot: 0, status: 'open', record: {}, serverNow: () => START, read: (k) => { reads++; return cs.now[k]; }, now: { equipment: { weapon: 'bronze_sword' }, level: { level: 60, xp: 0, into: 0, need: 9 } } };
+    const first = judgeFor(cs, 'steel_sword'), n = reads;
+    judgeFor(cs, 'iron_sword'); judgeFor(cs, 'steel_helm');
+    if (!first || first.verdict !== 'upgrade' || !n) out.push('CONTROL: the Steel Sword reads ' + JSON.stringify(first) + ' in ' + n + ' reads');
+    if (reads !== n) out.push('every find reads the whole hero again: ' + (reads - n) + ' reads more');
+    cs.record = {}; cs.now = { ...cs.now, equipment: { weapon: 'steel_sword' } };
+    const next = judgeFor(cs, 'steel_sword');
+    if (next && next.verdict === 'upgrade') out.push('a hero who put the sword on is still told it is an upgrade');
+    /* the first paint leaves the bags unweighed; each hero is weighed in a task of its own, then the card is painted whole, once */
+    const jobs = [], took = [], view = { requestAnimationFrame: (f) => jobs.push(f), setTimeout: (f) => jobs.push(f) };
+    const ctx = { character: cs, iron: () => true, doc: { defaultView: view, documentElement: { getAttribute: () => 'iron' } }, peers: () => [cs], refresh: (id) => took.push(id), account: null };
+    const sc = { did: new Map(), sold: { id: null, bySlot: {} } }, open = () => X.SUMT.townIn(ctx, cs, sc, 's1');
+    if (!open().waits || !open().waits) out.push('the first paint weighs every bag');
+    let tasks = 0;
+    while (jobs.length && tasks < 20) { jobs.shift()(); tasks++; }
+    if (took.join() !== 'hunt-summary' || tasks < 4) out.push('the card is painted whole ' + took.length + ' times, after ' + tasks + ' tasks');
+    if (open().waits) out.push('the bags stay unweighed once they are');
+    return out;
+  },
   'HR-RESIDUE': async (X) => {
     const out = [];
     const f = X.HR.reportFacts(X.RS.reportFrom(SERVER), { deaths: DEATHS, reason: 'heals_out', enteredMs: START });
@@ -549,9 +593,28 @@ const ARMS = {
     }
     return out;
   },
+  'HR-LAST': async ({ LAST }) => {
+    const red = [], at = (h) => new Date(START + h * 3600000).toISOString(), row = (h, xpH, profitH, mode = 'party') => ({ at: at(h), mode, risk: 'steady', ms: 1200000, deep: 12, xpH, profitH });
+    const rows = [row(9, 1200, 90), row(8, 5000, 5000, 'solo'), row(7, null, null), row(6, 1000, 100), row(5, 400, 400)];
+    const d = LAST.againstLast(rows, START + 9 * 3600000 + 400);
+    if (!d || d.xp !== 20 || d.profit !== -10) red.push('the hunt before it reads ' + JSON.stringify(d));
+    if (LAST.againstLast(rows, START + 5 * 3600000) || LAST.againstLast(rows, START) || LAST.againstLast(null, START)) red.push('a first hunt is compared with one');
+    let asks = 0, again = 0;
+    const body = { ok: true, hunts: rows.map((r) => ({ at: r.at, mode: r.mode, risk: r.risk, ms: r.ms, end: null, deep: r.deep, xp_h: r.xpH, profit_h: r.profitH })) };
+    const ctx = { character: { slot: 0, status: 'live' }, account: { server: { rpc: async () => { asks++; return { ok: true, body }; } } } };
+    const card = { id: 's9', hunt: 'mosslight_glade', at: START + 9 * 3600000, xpH: 1200 }, read = (c) => LAST.lastLines(ctx, c, () => { again++; }).map((l) => l[1] + ' ' + l[2]).join(' | ');
+    if (read({ ...card, live: true }) || asks) red.push('a running hunt is compared');
+    read(card); read(card); await new Promise((ok) => setTimeout(ok));
+    if (asks !== 1 || again !== 1) red.push('one report asked ' + asks + ' times and painted again ' + again);
+    if (read(card) !== '+20% gold | \u221210% loss') red.push('the rows read "' + read(card) + '"');
+    return red;
+  },
 };
 
 const MUTANTS = [
+  ['a hunt alone is the last one of a party', 'HR-LAST', 'src/shell/windows/report-last.js', 'r.mode === mine.mode && ', ''],
+  ['a hunt too short for a rate hides the comparison', 'HR-LAST', 'src/shell/windows/report-last.js', ' && r.xpH).sort(', ').sort('],
+  ['the server is asked at every paint', 'HR-LAST', 'src/shell/windows/report-last.js', '!had || had.id !== card.id', 'true'],
   ['a slot that never fired reads its first wait, not its most frequent', 'HR-FACTS', 'src/hunt-view/hunt-report.js', '(best === null || w[why] > w[best])', '(best === null)'],
   /* QA pass 6 */
   ['a locked move reads the mana it was asked first (F14)', 'HR-FACTS', 'src/hunt-view/hunt-report.js', "return 'unlock';", "return '';"],
@@ -583,8 +646,6 @@ const MUTANTS = [
   ['a party\'s card says nothing of the XP split', 'HR-LEDGER', 'src/shell/hunt-report.js', "if (Array.isArray(d.took) && d.took.length > 1) out.push(t('report.ledger_xp'));", ''],
   ['a hero alone is told of a split', 'HR-LEDGER', 'src/shell/hunt-report.js', "if (Array.isArray(d.took) && d.took.length > 1) out.push(t('report.ledger_xp'));", "out.push(t('report.ledger_xp'));"],
   ['the coach calls a hunt with a death a fall back', 'HR-CAUSE', 'src/session/tutorial-sections.js', 'r.falls.some((x) => x.pm === 0) ? 0 : r.falls.length', 'r.falls.filter((x) => x.pm > 0).length'],
-  ['the Risk a death settled reads as the one picked', 'HR-CAUSE', 'src/shell/hunt-report.js', "d.after && d.risk !== 'bold' ? t('report.stance_after', { stance }) : stance", 'stance'],
-  ['the residue forgets that a death settled the Risk', 'HR-CAUSE', 'src/session/hunt-summaries.js', "...(v.after === true ? { after: true } : {}),", ''],
   ['the healing shares are of the shown sources only', 'HR-LEDGER', 'src/hunt-view/hunt-report.js', '.map(([src, n]) => [src, permille(n, healAll)])', '.map(([src, n], _i, a) => [src, permille(n, a.reduce((x, y) => x + y[1], 0))])'],
   ['the seats are not named by the server', 'HR-LEDGER', 'src/session/report-sections.js', 'took: tookOf(raw.took, raw.seats)', 'took: tookOf(raw.took, null)'],
   ['the supplies read past the deepest depth reached', 'HR-LEDGER', 'src/hunt-view/hunt-report.js', 'Math.min(mid, top)', 'mid'],
@@ -618,6 +679,7 @@ const MUTANTS = [
   ['only the hero on screen is told under Details (H48)', 'HR-DETAILS', 'src/shell/windows/report-details.js', 'const told = party.filter((x) => reported(x.card));', 'const told = party.slice(0, 1).filter((x) => reported(x.card));'],
   ['a friend who went home first is left out of Time in Hunt', 'HR-DETAILS', 'src/shell/hunt-times.js', 'of c.ends || []) {', 'of []) {'],
   ['one end read on two cards stands twice', 'HR-DETAILS', 'src/shell/hunt-times.js', 'Math.abs(r.at - at) < SAME_MS)) gone', 'r.at === at)) gone'],
+  ['the top of the report never says who left early', 'HR-DETAILS', 'src/shell/hunt-times.js', 'cur.at - c.at >= SAME_MS)) why', 'false)) why'],
   ['a hero still out is not told', 'HR-DETAILS', 'src/shell/hunt-times.js', '    ...on.map((r)', '    ...[].map((r)'],
   ['the session a hero fell in is left out of its lowest health', 'HR-DETAILS', 'src/shell/windows/report-details.js', '(b[0] < a[0] ? b : a)', '(b[0] > a[0] ? b : a)'],
   ['an ability never used gives no reason', 'HR-DETAILS', 'src/shell/windows/report-details.js', "WHY.includes(why) ? t('early.rd_why_' + why) : ", ''],
@@ -629,6 +691,7 @@ const MUTANTS = [
   ['a report that grows has no cap for a moment', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', "px('--hs-most') ? whole + 'px' : ''", "''"],
   ['a Depth\'s Supply Cost is one hero\'s', 'HR-DETAILS', 'src/shell/windows/report-details.js', 'gold(each.reduce((n, x) => n + x[1], 0))', 'gold(each[0][1])'],
   ['the report grows past the World', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', 'Math.round(row + Math.min(Math.max(0, spare), rows - row))', 'Math.round(rows)'],
+  ['the drawings cover the presses', 'HR-PRESS', 'src/styles/report.css', '.rr-heroes canvas { pointer-events: none; }', '.rr-heroes canvas { }'],
   ['the last report\'s find stays picked on the next one', 'HR-PICK', 'src/shell/windows/report-stage.js', 'st.loot = null; st.side = null;', 'st.side = null;'],
   ['a find\'s lore ends without its full stop', 'HR-PICK', 'src/shell/windows/report-find.js', ".replace(/([^.!?])$/, '$1.')", ''],
   ['a Rare pressed again stays on the sheet', 'HR-PICK', 'src/shell/windows/report-find.js', 'st.side === null && st.pick === id', 'false'],
@@ -638,7 +701,8 @@ const MUTANTS = [
   ['the party of a hero who rejoined is told over that hero\'s hours', 'HR-LIVE', 'src/shell/windows/report-live.js', 'serverNowOf(cs), whole)', 'serverNowOf(cs))'],
   ['...and with that hero\'s kills', 'HR-LIVE', 'src/session/hunt-sections.js', 'num(v.room_kills) ?? hero.kills', 'hero.kills'],
   ['the hunt of a hero who rejoined began when it came back', 'HR-LIVE', 'src/shell/windows/report-live.js', 'return Math.min(cur.since, ', 'return Math.max(cur.since, '],
-  ['half the hunt is told while a hero is on its way home', 'HR-LIVE', 'src/shell/windows/report-live.js', 'return !!c && c.hunt === cur.hunt;', 'return false;'],
+  ['half the hunt is told while a hero is on its way home', 'HR-LIVE', 'src/hunt-view/summary-recorder.js', 'return !!c && c.hunt === cur.hunt &&', 'return false &&'],
+  ['a report waits for a party that hunts on (audit 91)', 'HR-LIVE', 'src/hunt-view/summary-recorder.js', " && (typeof o.leaveAt !== 'function' || o.leaveAt() !== null)", ''],
   ['a friend\'s party reads as this account\'s own', 'HR-LIVE', 'src/shell/windows/report-live.js', '.length >= p.seats.length)', '.length > 0)'],
   ['with a friend along only the hero on screen counts the kills since the save (H128)', 'HR-LIVE', 'src/shell/windows/report-live.js', 'return v ? asCard(mateNow(cs, v.hero), ms) : c;', 'return c;'],
   ['a hero there longer is never on an old save (H138)', 'HR-LIVE', 'src/shell/windows/report-live.js', '.map((c) => c.saved);', '.map((c) => c.ms);'],
@@ -649,6 +713,12 @@ const MUTANTS = [
   ['the player\'s two heroes read as the whole party (H129)', 'HR-LIVE', 'src/shell/windows/report-stage.js', 'evenOf(cards) && allOwn(ctx, cards)', 'evenOf(cards)'],
   ['a friend who has left since is forgotten', 'HR-LIVE', 'src/shell/windows/report-live.js', '.every(([name]) => !name || own.includes(name))', '.every(() => true)'],
   ['a share of two moments shows', 'HR-LIVE', 'src/shell/windows/report-live.js', '<= TOGETHER_MS', '<= Infinity'],
+  ['Equip Upgrades is worked out at every ask', 'HR-OPEN', 'src/shell/upgrade-plan.js', 'plan = had || freshPlan(o)', 'plan = freshPlan(o)'],
+  ['a kept plan forgets the Level', 'HR-OPEN', 'src/shell/upgrade-plan.js', 'const key = JSON.stringify(o)', 'const key = JSON.stringify({ ...o, level: 0 })'],
+  ['a find reads the whole hero', 'HR-OPEN', 'src/shell/loot-for.js', '  if (had) return had;\n', ''],
+  ['a find is judged by the record before', 'HR-OPEN', 'src/shell/loot-for.js', '.filter((r) => r.record === cs.record)', ''],
+  ['the report weighs every bag as it opens', 'HR-OPEN', 'src/shell/windows/hunt-summary-town.js', "return { steps: [], primary: 'again', waits: true };", 'return townOf(ctx, cs, sc, id);'],
+  ['the card is never painted whole', 'HR-OPEN', 'src/shell/windows/hunt-summary-town.js', "      view.setTimeout(() => ctx.refresh('hunt-summary'));", ''],
   ['a report with only a low reads as none','HR-FACTS', 'src/session/report-sections.js', "if (!isObj(raw) || !Object.keys(raw).length) return null;", "if (!isObj(raw) || !raw.fired) return null;"],
 ];
 
@@ -671,24 +741,28 @@ async function main() {
     console.log(fails.length ? `hunt-report: ${fails.length} RED` : `hunt-report: green (${Object.keys(ARMS).join(', ')})`);
     process.exit(fails.length ? 1 : 0);
   }
-  const clean = await runAll(await load(ROOT));
+  const clean = inMutantBatch() ? [] : await runAll(await load(ROOT));
   if (clean.length) { console.error('hunt-report --mutate: the clean tree is red: ' + clean.join(' | ')); process.exit(2); }
   let escaped = 0, harness = 0;
-  for (const [name, arm, file, find, repl] of MUTANTS) {
+  /* in batches (tests/_mutant-batch.mjs): 94 planted copies of src in one process took 3 GB, over Node 20's heap on GitHub (run 52086270521) */
+  const said = await judgeMutants(MUTANTS, async ([, arm, file, find, repl]) => {
     const dir = mkdtempSync(join(tmpdir(), 'hr-rep-'));
     try {
       cpSync(join(ROOT, 'src'), join(dir, 'src'), { recursive: true, filter: (s) => !/\.(png|webp|jpg|ogg|mp3)$/.test(s) });
       const f = join(dir, file);
       const src = readFileSync(f, 'utf8').split(String.fromCharCode(13)).join('');
-      if (src.split(find).length !== 2) { console.error(`HARNESS: ${file} has no single ${JSON.stringify(find.slice(0, 60))}`); process.exit(2); }
+      if (src.split(find).length !== 2) return { kind: 'harness', why: `${file} has no single ${JSON.stringify(find.slice(0, 60))}` };
       writeFileSync(f, src.replace(find, () => repl));
       /* caught only by a line its arm named; a throw is HARNESS (exit 2), nothing at all an escape */
-      const v = verdict(await runAll(await load(dir), arm));
-      if (v.kind === 'caught') console.log(`  caught  ${name} (${v.rule}): ${v.line.slice(0, 140)}`);
-      else if (v.kind === 'harness') { console.log(`  HARNESS ${name} (${arm}): ${v.why.slice(0, 140)}`); harness++; }
-      else { console.log(`  ESCAPED ${name} (${arm})`); escaped++; }
+      return verdict(await runAll(await load(dir), arm));
     } finally { rmSync(dir, { recursive: true, force: true }); }
-  }
+  });
+  MUTANTS.forEach(([name, arm], i) => {
+    const v = said[i];
+    if (v && v.kind === 'caught') console.log(`  caught  ${name} (${v.rule}): ${v.line.slice(0, 140)}`);
+    else if (!v || typeof v === 'string' || v.kind === 'harness') { console.log(`  HARNESS ${name} (${arm}): ${String((v && v.why) || v).slice(0, 140)}`); harness++; }
+    else { console.log(`  ESCAPED ${name} (${arm})`); escaped++; }
+  });
   console.log(escaped || harness ? `hunt-report --mutate: ${escaped} ESCAPED, ${harness} HARNESS`
     : `hunt-report --mutate: ${MUTANTS.length}/${MUTANTS.length} caught, each by its named arm`);
   process.exit(escaped ? 1 : harness ? 2 : 0);

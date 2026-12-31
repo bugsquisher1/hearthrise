@@ -9,7 +9,7 @@
 
 export const BAR_TEXT = Object.freeze({
   /* The Configure action window's tabs (a rune spell is a spell: Tyler 2026-11-08), and the loaded-ammo slot's name. */
-  tab_spells: 'Spells',
+  tab_spells: 'Abilities',
   tab_food: 'Food & Drink',
   tab_ammo: 'Ammo',
   loaded_ammo: 'Gear ammo',
@@ -31,8 +31,8 @@ export const BAR_TEXT = Object.freeze({
   tip_chase_away: 'Chase off: the hero steps back when a monster gets close.',
   tip_chase_hold: 'Chase off: the hero holds position in a fight.',
   tip_distance_ranged: 'Tiles the hero keeps from its target.',
+  tip_distance_off_tank: 'Tiles the hero keeps from its target. At Distance {near} or {own}, an Off-Tank stands next to the tank when there is room.',
   tip_distance_melee: 'Distance is for ranged heroes. A melee hero fights next to its target.',
-  tip_distance_away: 'That\'s too far for a melee hero. Set it to 1 or turn Chase on.',
   /* The First target (src/shell/widgets/first-target.js; the Krell's Hold design's piece 4): the monster a hero goes for first on
      one ground, remembered per ground, so the line under it names the ground. Labels, not sentences (Tyler 2026-11-14). */
   first_target: 'First target',
@@ -78,6 +78,7 @@ export const BAR_TEXT = Object.freeze({
   target_party_shield: 'Shields every hero near you',
   /* one target that lands only its status (Parry: the status's own words, one row a status) */
   target_status_enemy_parried: 'Parries the target',
+  target_status_enemy_toad: 'Turns the target into a toad',
 
   /* A spell's effect lines. */
   effect_mark: 'Target takes {pct}% more damage for {secs}s',
@@ -271,6 +272,7 @@ export const BAR_TEXT = Object.freeze({
   col_name: 'Name',
   /* a locked row's skill wait, after its lock (action-facts.js rowNeed): "Melee 10" */
   row_need_level: '{skill} {level}',
+  row_need_tree: '{n} points in {tree}',
   /* the same wait on a bar slot too small for the skill's name (action-bar.js .hb-cap-short) */
   /* Configure action: the two presses that swap this slot with the one before or after it, and the press under a list that shows only
      what this hero can use now ({n}: every row of the list) */
@@ -328,8 +330,11 @@ export const BAR_TEXT = Object.freeze({
   cond_i_lack: 'lack',
   /* a count with its noun, by metric (bar-draft.js countTail): {who} is the subject read after it, {name} the stacking status */
   cond_n_enemies_in_range: { one: '{count} monster in range', other: '{count} monsters in range' },
+  cond_n_enemies_shooting: { one: '{count} monster attacking from range', other: '{count} monsters attacking from range' },
   cond_n_enemies_in_aoe: { one: '{count} monster', other: '{count} monsters' },
   cond_n_allies_below: { one: '{count} hero under {who}', other: '{count} heroes under {who}' },
   cond_n_enemy_casting: { one: '{count} monster casting at {who}', other: '{count} monsters casting at {who}' },
   cond_n_target_stacks: { one: '{count} {name} stack', other: '{count} {name} stacks' },
+  cond_n_blades_home: { one: '{count} blade home', other: '{count} blades home' },
+  cond_n_blades_away: { one: '{count} blade away', other: '{count} blades away' },
 });

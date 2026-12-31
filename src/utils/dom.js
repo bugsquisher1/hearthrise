@@ -1,6 +1,6 @@
 // ============================================================
 // src/utils/dom.js — the one HTML escaper every renderer shares, and the one
-// rule for who owns a key press. Zero-dependency and side-effect-free.
+// rule for who owns a key press, and the one way to copy text. Zero-dependency and side-effect-free.
 // ============================================================
 
 /* The inputs a player TYPES into (a checkbox, a range or a button is not one). */
@@ -58,4 +58,20 @@ export function escapeHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
   );
+}
+
+/**
+ * Copy `value`: the clipboard, else the browser's copy of a selection (inside itch.io's frame the clipboard is refused). `el` is the field or the
+ * element that shows it, left selected so the player can copy it by hand.
+ * @returns {Promise<'copied'|'selected'>}
+ */
+export async function copyText(win, el, value) {
+  const select = () => {
+    if (typeof el.select === 'function') { el.focus({ preventScroll: true }); el.select(); return; }
+    const s = win.getSelection(), r = win.document.createRange();
+    r.selectNodeContents(el); s.removeAllRanges(); s.addRange(r);
+  };
+  try { await win.navigator.clipboard.writeText(value); select(); return 'copied'; } catch (e) { /* no permission, or no clipboard here: next way */ }
+  select();
+  try { return win.document.execCommand('copy') ? 'copied' : 'selected'; } catch (e) { return 'selected'; }
 }

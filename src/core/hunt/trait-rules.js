@@ -50,7 +50,7 @@ import { ABILITIES } from '../../data/abilities.js';
 import { STATUSES } from '../../data/statuses.js';
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { holds as barHolds, compare } from './conditions.js';
-import { isHero, isAlly, isMonster } from './sides.js';
+import { isHero, isAlly, isMonster, isFoe, isFoeOf } from './sides.js';
 import { rowOf as standsIn } from './monster-roles.js';
 
 const NONE = Object.freeze([]);
@@ -167,15 +167,15 @@ const onFire = (inst, m) => (Array.isArray(m.statuses) && m.statuses.some((st) =
 
 /* does condition `w` hold in Trait context `cx` (the header's readings, else the bar's own) */
 function whenHolds(cx, w) {
-  const units = cx.inst.world.units, m = isMonster(cx.other) ? cx.other : null;
+  const units = cx.inst.world.units, m = isFoe(cx.other) ? cx.other : null;
   switch (w.metric) {
-    case 'attackers': return compare(w.op, units.filter((x) => isMonster(x) && x.alive === true && x.target === cx.u.id).length, w.value);
+    case 'attackers': return compare(w.op, units.filter((x) => isFoeOf(cx.u, x) && x.alive === true && x.target === cx.u.id).length, w.value);
     case 'front_pair': return bool(standsIn(cx.u) === 'front' && units.some((h) => h !== cx.u && isHero(h) && h.alive === true && isAlly(h, cx.u) && standsIn(h) === 'front'), w);
     case 'hauled': return bool(m ? Array.isArray(m.statuses) && m.statuses.some((st) => st.s === 'hauled' && st.src === cx.wearer.id) && !(m.markPm > 0 && m.markUntil > cx.bar.atMs) : null, w);
     case 'shielded': return bool(Number(cx.u.shield) > 0, w);
     case 'own_shield': return bool(Number(cx.u.shield) > 0 && cx.u.shieldBy === cx.u.id, w);
     case 'on_fire': return bool(m ? onFire(cx.inst, m) : null, w);
-    case 'own_alone': return bool(m ? cx.u.target === m.id && !units.some((h) => h !== cx.u && isHero(h) && h.alive === true && h.target === m.id) : null, w);
+    case 'own_alone': return bool(m ? cx.u.target === m.id && !units.some((h) => h !== cx.u && isHero(h) && isAlly(h, cx.u) && h.alive === true && h.target === m.id) : null, w);
     case 'target_stacks': return !!m && compare(w.op, Array.isArray(m.statuses) ? m.statuses.filter((x) => x.s === w.subject).length : 0, w.value);
     case 'enemies_in_aoe': return compare(w.op, cx.tag && Number.isInteger(cx.tag.area) ? cx.tag.area : 0, w.value);
     case 'target_weak': return bool(cx.channel === 'offense' && cx.el !== null ? (cx.el > 1000 || cx.weaponPm > 1000 || !!(cx.tag && cx.tag.answerPm > 1000)) : null, w);

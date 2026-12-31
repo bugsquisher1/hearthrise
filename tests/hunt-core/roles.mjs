@@ -33,8 +33,12 @@ const NOTCH = Object.freeze([
  * Answers the occupied neighbours (the pack's monsters beside him) from 10 to 30 s after the pull (mean, min), his
  * tile and its room (roles.js roomAt) at the pull and at 30 s, and whether the pack ever reset (a leash break).
  */
+/* a ground whose packs stand in the ring round their pull tile, not round the room (grounds/dens.js, 2026-12-27): the corners below are read against one
+   (the channel room's round (30, 28), where its two bats stood when its corner was measured) */
+const RING = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
+const ringed = (g) => ({ ...g, pockets: g.pockets.map((pk, p) => { const at0 = g.id === 'millrace_sewer' && p === 2 ? [30, 28] : pk.pull, at = (l) => l && l.map((s, i) => ({ ...s, x: at0[0] + RING[i][0], y: at0[1] + RING[i][1] })); return pk.spread ? { ...pk, spread: false, pack: at(pk.pack), spawns: at(pk.spawns) } : pk; }) });
 function boxFight(M, gid, p, at, o = {}) {
-  const { ground: row, grid } = M.hg.huntGroundOf(M.grounds.HUNT_GROUNDS[gid].hunt), ground = row.rooms === true ? loopCellar(row) : row;   // (its corners, with packs that stand from the start)
+  const { ground: row, grid } = M.hg.huntGroundOf(M.grounds.HUNT_GROUNDS[gid].hunt), ground = row.rooms === true ? loopCellar(row) : o.asPlaced ? row : ringed(row);   // (the cellar's corners, with packs that stand from the start)
   const hero = { role: 'tank', maxHp: 1e9, hp: 1e9, acc: 0, maxHit: 0, def: 1e6, element: '' };
   if (o.chase === false) hero.settings = { chase: false, dist: 1 };
   const w = M.hs.newHuntWorld(ground, grid, [hero], { density: o.density || 8 });
@@ -94,8 +98,9 @@ function hiddenTank(M, gid, p, roles, density, dist) {
     out.n++;
     const sees = (u) => M.abilities.inReach({ grid }, u, M.roleData.HUNT_ROLES.healer.range, tank);
     /* (one read on its way to a tile that reaches him is a walk, not a wall: at Distance 3 it comes 2 tiles farther in from the Pyre
-       Field's P5 door. Two reads in a row are hidden, walking or not; from 5, where no ground asks for the walk, one is) */
-    const walks = dist < 5 && !!heal.goal && heal.path.length > 0 && sees({ x: heal.goal[0], y: heal.goal[1] });
+       Field's P5 door. Two reads in a row are hidden, walking or not. From 5 too since 2026-12-27: the tank steps to open ground
+       as a pack comes at him from round its room) */
+    const walks = !!heal.goal && heal.path.length > 0 && sees({ x: heal.goal[0], y: heal.goal[1] });
     if (sees(heal)) { walked = false; continue; }
     if (walks && !walked) { walked = true; continue; }
     out.hidden++; out.at = [[heal.x, heal.y], [tank.x, tank.y]];
@@ -175,7 +180,7 @@ const OPEN_CASES = Object.freeze([
 ]);
 
 /* the packs a party meets on `g`: every one, or on a ground of rooms the party's own */
-const partyRoute = (g) => new Set(g.rooms === true ? [g.route[g.partyRoom]] : g.route);
+const partyRoute = (g) => new Set(g.route);
 
 const cases = {
   /* THE OPEN GROUND (Tyler + Andy 2026-10-25: "we need to fix pathing so that the tank doesn't stand next to the
@@ -196,6 +201,13 @@ const cases = {
       if (r.roomTo < r.roomFrom) return where + ': he walked into worse ground: room ' + r.roomFrom + ' at ' + r.from + ', ' + r.roomTo + ' at ' + r.to;
     }
     console.log('    open ground, occupied of 8 (before -> after): ' + line.join(' | '));
+    /* as they are placed, met where the route brings him in: a pack from round its room still makes its box, never in the doorway (tools/packs-at-rest.mjs PR7).
+       (Krell's Hold's first two and its fifth hold shooters, who come no nearer than they shoot) */
+    for (const g of Object.values(M.grounds.OPEN_GROUNDS)) for (const [p, pk] of g.pockets.entries()) {
+      if (!pk.spread || (g.id === 'krells_hold' && [0, 1, 4].includes(p))) continue;
+      const r = boxFight(M, g.id, p, null, { asPlaced: true });
+      if (r.error || r.reset || r.mean < 7) return g.id + ' P' + p + ' as placed: ' + (r.error || (r.reset ? 'the pack reset' : 'a box of ' + r.mean.toFixed(1) + ', met at ' + r.from + ', standing at ' + r.to));
+    }
     const best = boxFight(M, 'coppercap_warrens', 1, null);
     if (best.error) return best.error;
     if (String(best.to) !== String(best.from) || best.min < 7) return 'the Copper Face (the best in reach is his own tile): engaged at ' + best.from + ', stood at ' + best.to + ', box ' + best.mean.toFixed(1) + ' (min ' + best.min + ')';
@@ -674,6 +686,21 @@ const cases = {
     const set = M.hs.heroSetup({ weaponType: 'ranged', options: { distance: 4, stance: 'defensive', chase: null }, bar: [] }).settings;
     return JSON.stringify(set) === JSON.stringify({ dist: 4, stance: 'defensive' }) ? null : 'heroSetup carries ' + JSON.stringify(set) + ' for the picks distance 4, stance defensive (chase unset)';
   },
+  /* THE DISTANCE TRAP (2026-12-28): a Bow's setup saves Chase off and Distance 3; a melee weapon worn with it walked away from every
+     enemy and never landed a blow. A melee role is held to its own reach, in the settings and in the fight; the rest keep their number. */
+  'melee-never-keeps-a-bows-distance': (M) => {
+    const own = { chase: false, dist: 3 };
+    const got = ['tank', 'melee_dps', 'skirmisher', 'ranger', 'mage', 'healer'].map((r) => M.roles.settingsOf(r, own, [r]).dist).join();
+    if (got !== '1,1,3,3,3,3') return 'Distance 3 fights at ' + got + ' (tank, Melee DPS, Off-Tank, Ranged, Magic, Healer)';
+    const row = M.hg.huntGroundOf(M.grounds.HUNT_GROUNDS.mill_cellar.hunt), ground = row.ground, grid = row.grid;
+    const hero = { role: 'melee_dps', maxHp: 1e9, hp: 1e9, acc: 1e6, maxHit: 50, def: 1e6, element: '', settings: own };
+    const w = M.hs.newHuntWorld(ground, grid, [hero], { density: 8 }), h = w.units[0];
+    for (const m of w.units) if (m.side === 'mon') { m.hp = 1e9; m.maxHp = 1e9; }
+    const heroes = { [h.id]: { hs: M.AR.newHuntSession({ id: 'bows-distance', huntFromMs: 0, purse: 1e9 }), slots: M.conditions.heroSlots([], null), actionSet: 'hunt', range: 1, ammo: null } };
+    for (let i = 0; i < 40; i++) M.worldstep.stepSwing(w, { ground, grid, heroes, swingMs: 2000, atMs: i * 2000, rng: M.rng.createRng(M.rng.hashSeed('bows-distance', 'mill_cellar', 0, i)) });
+    const dealt = w.units.reduce((n, m) => n + (m.side === 'mon' ? m.maxHp - m.hp : 0), 0);
+    return dealt > 0 ? null : 'a Hammer with a Bow\'s Distance saved dealt nothing in 80 s';
+  },
   /* spec §3.2 #3: the pull leader is the first hero by role order (tank, Melee DPS, Ranger, Mage, Healer), ties by id. */
   'pull-leader-order': (M) => {
     const u = (id, role) => ({ id, side: 'hero', role });
@@ -702,9 +729,9 @@ const cases = {
      the Voidmaw Scepter were cut, docs/design/redesign/28-named-pieces.md). */
   'every-magic-weapon-has-a-discipline': (M) => {
     const RW = M.roleData.roleWeaponOf;
-    const loose = Object.keys(M.ITEMS).filter((id) => M.ITEMS[id] && M.ITEMS[id].weaponType === 'magic' && !['destruction', 'restoration', 'grimoire'].includes(M.ITEMS[id].discipline));
+    const loose = Object.keys(M.ITEMS).filter((id) => M.ITEMS[id] && M.ITEMS[id].weaponType === 'magic' && !['destruction', 'restoration', 'grimoire', 'spirit_blades'].includes(M.ITEMS[id].discipline));
     if (loose.length) return 'magic weapons with no discipline: ' + loose.join(', ');
-    const want = { demoncaller_staff: 'staff', void_censer: 'staff', oak_wand: 'wand', duskwood_wand: 'wand', oak_grimoire: 'grimoire' };
+    const want = { demoncaller_staff: 'staff', void_censer: 'staff', oak_wand: 'wand', duskwood_wand: 'wand', oak_grimoire: 'grimoire', steel_spirit_blades: 'spirit_blades' };
     for (const [id, key] of Object.entries(want)) if (RW(M.ITEMS[id]) !== key) return id + ' plays ' + RW(M.ITEMS[id]) + ', want ' + key;
     return M.ITEMS.demoncaller_staff.twoHanded === true ? null : 'the Demoncaller staff is one-handed (a staff fills both hands, Tyler 10-19)';
   },
@@ -731,7 +758,7 @@ const cases = {
     const sword = M.hs.heroSetup({ weaponType: 'sword', options: {}, bar: [], partyRoles: [] });
     const acts = (h) => h.slots.filter((s) => s.slot.action.type === 'ability').map((s) => s.slot.action.id);
     if (tank.role !== 'tank' || !acts(tank).includes('challenge')) return 'sword and shield: role ' + tank.role + ', bar ' + acts(tank);
-    if (sword.role !== 'melee_dps' || acts(sword).includes('challenge') || acts(sword).includes('power_strike') || acts(sword).join() !== 'lunge,cross_cut,parry') return 'a sword alone (its own Lunge, Cross Cut and Parry, no rune ability on a new bar: starter-bars ruling 10-29): role ' + sword.role + ', bar ' + acts(sword);
+    if (sword.role !== 'melee_dps' || acts(sword).includes('challenge') || acts(sword).join() !== 'power_strike,shield_throw,stand_fast') return 'a sword alone (Sword and Shield\'s, never its Challenge, since the sword alone is archived): role ' + sword.role + ', bar ' + acts(sword);
     return null;
   },
   /* DISCIPLINE LISTS LIVE IN DATA ONLY (roadmap p15, audit c03): the club is its own discipline (the axes' sweep,
@@ -795,13 +822,13 @@ const mutants = [
   { name: 'with no clear tile a healer leaves the tank out of its reach', case: 'healer-leaves-its-band-to-reach-the-tank', edits: [[R, '  if (!to && holds && !(lost && near)) {', '  if (!to && holds) {']] },
   { name: 'a healer goes in for a tile that never reaches the tank', case: 'healer-leaves-its-band-to-reach-the-tank', edits: [[R, '!(lost && near)', '!lost']] },
   { name: 'a healer in range of its target alone looks no farther (the grounds)', case: 'no-ground-hides-the-leader-from-the-healer', edits: [[R, '  if (!to && lost) to = find((x, y) => attacks(x, y) && reaches(x, y));\n', ''], [R, '!(lost && near)', 'true']] },
-  { name: 'a healer never asks if it reaches the tank', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '  const k = row.tends && fronted(inst) ? leaderOf(inst) : null;', '  const k = null;']] },
-  { name: 'a healer never asks if it reaches the tank (the grounds)', case: 'no-ground-hides-the-leader-from-the-healer', edits: [[R, '  const k = row.tends && fronted(inst) ? leaderOf(inst) : null;', '  const k = null;']] },
+  { name: 'a healer never asks if it reaches the tank', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '  const k = row.tends && fronted(inst, h) ? leaderFor(inst, h) : null;', '  const k = null;']] },
+  { name: 'a healer never asks if it reaches the tank (the grounds)', case: 'no-ground-hides-the-leader-from-the-healer', edits: [[R, '  const k = row.tends && fronted(inst, h) ? leaderFor(inst, h) : null;', '  const k = null;']] },
   { name: 'the healer row does not tend', case: 'no-ground-hides-the-leader-from-the-healer', edits: [['src/data/hunt-roles.js', ' tends: true,', '']] },
-  { name: 'every ranged hero keeps the tank in reach', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '  const k = row.tends && fronted(inst) ? leaderOf(inst) : null;', '  const k = fronted(inst) ? leaderOf(inst) : null;']] },
+  { name: 'every ranged hero keeps the tank in reach', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '  const k = row.tends && fronted(inst, h) ? leaderFor(inst, h) : null;', '  const k = fronted(inst, h) ? leaderFor(inst, h) : null;']] },
   { name: 'with nobody in front a ranged hero keeps out of the ring all the same', case: 'ranged-keeps-out-of-the-ring', edits: [[R, '  if (!front) return;\n', '']] },
-  { name: 'with nobody in front a healer keeps its leader in reach all the same', case: 'healer-keeps-the-leader-in-reach', edits: [[R, 'row.tends && fronted(inst) ? leaderOf', 'row.tends ? leaderOf']] },
-  { name: 'only a tank counts as the front', case: 'ranged-keeps-out-of-the-ring', edits: [[R, "some((x) => rowOf(x) === 'front')", "some((x) => x.role === 'tank')"]] },
+  { name: 'with nobody in front a healer keeps its leader in reach all the same', case: 'healer-keeps-the-leader-in-reach', edits: [[R, 'row.tends && fronted(inst, h) ? leaderFor', 'row.tends ? leaderFor']] },
+  { name: 'only a tank counts as the front', case: 'ranged-keeps-out-of-the-ring', edits: [[R, "some((x) => rowOf(x) === 'front' &&", "some((x) => x.role === 'tank' &&"]] },
   { name: 'reach is range alone, walls or not', case: 'healer-keeps-the-leader-in-reach', edits: [[R, ' <= row.range * row.range && los(inst.grid, { x, y }, k);', ' <= row.range * row.range;']] },
   { name: 'the kiting healer never looks for the tank', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '    if (reaches && !reaches(h.x, h.y)) {', '    if (false) {']] },
   { name: 'a healer with no tile that reaches the tank gives up its own', case: 'healer-keeps-the-leader-in-reach', edits: [[R, '  if (!near && shoots) { stand(); return; }\n', '']] },
@@ -849,9 +876,10 @@ const mutants = [
   { name: 'heroSetup bakes a default in (KNOWN-F1: the party a read saw)', case: 'settings-read-the-party-standing',
     edits: [['src/core/hunt-spawn.js', "  const own = (k, as) => (opt[k] === undefined || opt[k] === null ? {} : { [as]: opt[k] });", "  const own = (k, as) => ({ [as]: pick(k, as === 'chase') });"]] },
   { name: 'the leader is the first hero by id', case: 'pull-leader-order', edits: [[R, "    const r = isHero(u) ? ROLE_ORDER.indexOf(u.role) : -1;", "    const r = isHero(u) && ROLE_ORDER.includes(u.role) ? 0 : -1;"]] },
+  { name: 'a melee weapon keeps a Bow\'s saved Distance (the Distance trap, 2026-12-28)', case: 'melee-never-keeps-a-bows-distance', edits: [['src/core/hunt/roles.js', '  s.dist = heldDistance(role, s.dist);\n', '']] },
   { name: 'a staff offers the Mage too', case: 'role-from-weapon', edits: [['src/data/hunt-roles.js', "  staff: key(['healer'], 'restoration'),", "  staff: key(['mage', 'healer'], 'restoration'),"]] },
   { name: 'a wand plays the Healer', case: 'role-from-weapon', edits: [['src/data/hunt-roles.js', "  wand: key(['mage'], 'destruction'),", "  wand: key(['healer'], 'destruction'),"]] },
-  { name: 'a sword alone plays the tank again (audit c02)', case: 'role-from-weapon', edits: [['src/data/hunt-roles.js', "  sword: key(['melee_dps'], 'sword'),", "  sword: key(['tank'], 'shield'),"]] },
+  { name: 'a sword alone plays the tank again (audit c02)', case: 'role-from-weapon', edits: [['src/data/hunt-roles.js', "  sword: key(['melee_dps'], SWORD_ALONE.archived ? 'shield' : 'sword'),", "  sword: key(['tank'], 'shield'),"]] },
   { name: 'a sword and a shield play no tank', case: 'the-shield-makes-the-tank',
     edits: [['src/data/hunt-roles.js', "export const SHIELD_ARM = Object.freeze({ sword: 'shield', neutral: 'shield' });", "export const SHIELD_ARM = Object.freeze({ neutral: 'shield' });"]] },
   { name: 'a crossbow and a shield play the tank', case: 'the-shield-makes-the-tank',
@@ -871,7 +899,7 @@ const mutants = [
   { name: 'the club bleeds', case: 'the-club-is-its-own-discipline',
     edits: [['src/data/abilities.js', "  ab({ id: 'rend', n: 'Rend', type: 'primary', counter: true, disciplines: ['dual_axe'],", "  ab({ id: 'rend', n: 'Rend', type: 'primary', counter: true, disciplines: ['dual_axe', 'club'],"]] },
   { name: 'a stored bar keeps an ability its discipline does not hold', case: 'the-club-is-its-own-discipline',
-    edits: [['src/core/hunt-spawn.js', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id), o.level);', 'const bar = placeBar(o.bar, role, null, o.level);']] },
+    edits: [['src/core/hunt-spawn.js', 'const bar = placeBar(o.bar, role, (id) => learnedMove(moveOf(discipline, id), steps), o.level, steps && { d: discipline, steps });', 'const bar = placeBar(o.bar, role, null, o.level);']] },
   { name: 'a magic weapon ignores its discipline', case: 'role-from-weapon', edits: [['src/data/hunt-roles.js', "  if (item.weaponType === 'magic') return MAGIC_ROLE_WEAPON[item.discipline] || 'wand';", "  if (item.weaponType === 'magic') return 'wand';"]] },
 ];
 

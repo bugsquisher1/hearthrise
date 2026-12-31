@@ -16,15 +16,17 @@ import { MONSTER_NAMES } from '../data/world/monster-names.js';
 import { FLASH } from '../data/play-switches.js';
 import { towerLookOf, liveFloorOf } from './tower-look.js';
 import { heroesOf } from './hero-roster.js';
+import { dangerOf } from '../session/danger-sections.js';
 import { findsIn } from '../session/piece-sections.js';
 import { equipmentOf } from '../session/item-sections.js';
 import { ITEMS } from '../data/items.js';
+import { bladesIn } from './blade-dance.js';
 
-/** The viewed hero's worn weapon's items.js weaponType ('neutral': bare hands) and worn ammo id (null: none), as the envelope says. */
+/** The viewed hero's worn weapon's items.js weaponType ('neutral': bare hands), worn ammo id (null: none) and whether it carries a shield, as the envelope says. */
 export function wornCombatOf(cs) {
-  const eq = /** @type {{weapon?: string, ammo?: string}} */ (equipmentOf(cs) || {});
+  const eq = /** @type {{weapon?: string, ammo?: string, shield?: string}} */ (equipmentOf(cs) || {});
   const w = eq.weapon && ITEMS[eq.weapon];
-  return { weapon: w ? w.weaponType || null : 'neutral', ammo: eq.ammo && ITEMS[eq.ammo] ? eq.ammo : null };
+  return { weapon: w ? w.weaponType || null : 'neutral', ammo: eq.ammo && ITEMS[eq.ammo] ? eq.ammo : null, shield: !!eq.shield && (ITEMS[eq.shield] || {}).offhand === 'shield' };
 }
 
 /* The account's open heroes with `cs` among them: who a player switch's newest pick is read from (player-switch.js). */
@@ -54,7 +56,9 @@ export function readHunt(cs, peers) {
   const viewed = h?.hero.unit ?? live.find((x) => x.self)?.unit ?? (p ? p.self : null);
   /* Show Text From (src/data/play-switches.js TEXT_FROM): with Viewed Hero Only, a number shows when it is on the viewed hero or by it */
   const mine = (u, by) => ((cs && cs.record && cs.record.residue) || {}).textFrom !== 'me' || u === viewed || by === viewed;
+  const other = ((cs && cs.read && cs.read('party')) || {}).foes;   // an arena fight's other parties, [unit, 1 to 3] (arena-film.js); no hunt has one
   return {
+    foes: Array.isArray(other) ? new Map(other) : null,
     units: h ? h.units : new Map(),
     heroes,
     people,
@@ -67,6 +71,7 @@ export function readHunt(cs, peers) {
     entrance: h ? entranceOf(h.huntId) : null,
     huntName: h && HUNT_INDEX[h.huntId] ? HUNT_INDEX[h.huntId].name : null,
     huntId: h ? h.huntId : null, fx: fxAlphaOf(cs, peers), show: fxShowOf(openHeroes(cs, peers)),   // the Effects sliders as opacities (fx-prefs.js) and which effects show at all (fx-queue.js), read each frame
+    playing: (dangerOf(cs) || {}).playing || null,   // the Risk and the step in force (ground-marks.js)
     huntFromMs: h ? h.huntFromMs : null,
     self: selfMemberOf(p),
     loot: lootCountsOf(cs), coins: coinsCountOf(cs), pays: !h || sessionModeOfHunt(h.huntId).coin,   // what the party has found, as the last save counts it, and whether kills here pay coin (loot-fall.js)
@@ -76,10 +81,12 @@ export function readHunt(cs, peers) {
     look: heroSprite(cs),
     /* ...and its colors, the same section's (hero-look.js) */
     /* the viewed hero's weapon and ammo, for its own blow's spark and arrow (hunt-vfx.js HIT_FX.weapon, PROJECTILE.ammo): display only */
-    worn: wornCombatOf(cs),
+    worn: wornCombatOf(cs), blades: bladesIn(equipmentOf(cs)),
     dye: heroDye(cs), glow: heroGlow(cs),   // ...and its weapon glow, the `weapon_glow` section's (hero-look.js)
     /* the viewed hero's Level as the server's envelope says it (the level-up moment watches it rise) */
     level: (levelOf(cs) || {}).level ?? null,
+    /* ...and each of this party's own heroes', by its unit (level-moment.js) */
+    levels: finders.map((o) => ({ slot: o.slot, unit: o === cs ? viewed : huntOf(o).hero.unit, level: (levelOf(o) || {}).level ?? null })),
     /* the viewed hero's worn title, under its name (Tyler 2026-11-08); the party section carries no member's title yet */
     title: wornTitleOf(cs),
     /* does this type's text show over that target? `u` and `by`: whom it is on and whose it is (none: no hero's in particular) */

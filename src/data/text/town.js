@@ -47,10 +47,11 @@ export const TOWN_TEXT = Object.freeze({
     ago_w: '{n}w ago',
   }),
   depth: Object.freeze({
-    /* THE DEPTH LIMIT on the Risk pick, which today's Hunts window draws too (windows/depth-limit.js, company-pane.js) */
+    /* THE DEPTH LIMIT, which today's Hunts window draws too (windows/depth-limit.js, company-pane.js) */
     limit: 'Depth Limit',
-    limit_tip: 'The deepest Depth your party can reach on Bold. Past Depth {of}, heroes are more likely to die, and after a death the rest of the hunt is on Steady.',
+    limit_tip: 'The deepest Depth your party can reach. Heroes can die only past Depth {safe}. When a hero dies, the hunt\'s Depth Limit drops to {drop} below that Depth.',
     higher_risk: 'Higher Death Risk',
+    limit_range: 'Depth Limit: {min}–{max}',
     limit_less: 'Lower Depth Limit',
     limit_more: 'Raise Depth Limit',
     limit_now: 'Depth Limit {n} this hunt',
@@ -59,6 +60,13 @@ export const TOWN_TEXT = Object.freeze({
     last_death: 'Last Death',
     death_at: 'Depth {n}, {ago}',
     death_possible: 'Death Possible',
+    no_deaths: 'No Deaths',
+    at: 'Depth {n}',
+  }),
+  details: Object.freeze({
+    /* a worn Signature that does not work, in an item's tooltip and on Character (windows/item-tip.js, iron-overview.js) */
+    signature: 'Signature Effect',
+    signature_off: 'Inactive',
   }),
   farm: Object.freeze({
     loading: 'Loading the farm…',
@@ -104,9 +112,9 @@ export const TOWN_TEXT = Object.freeze({
     loading: 'Loading the map…',
     /* the alert when Auto-Allocate placed points (src/shell/talent-news.js): {hero}, {count}, {roads} the Roads' names, `hearth` for points on the Hearth */
     hearth: 'The Hearth',
-    auto_spent: Object.freeze({ one: '{hero}: {count} Talent point spent ({roads})', other: '{hero}: {count} Talent points spent ({roads})' }),
+    auto_spent: Object.freeze({ one: '{hero}: Auto-Allocate spent {count} Talent Point ({roads}).', other: '{hero}: Auto-Allocate spent {count} Talent Points ({roads}).' }),
     /* ...the same lines of two or more heroes stand as one (src/data/alerts.js `merge`): {count} the heroes */
-    auto_spent_heroes: 'Talent points spent for {count} heroes',
+    auto_spent_heroes: 'Auto-Allocate spent Talent Points for {count} heroes.',
   }),
   tally: Object.freeze({
     follow: 'Auto-Accept Leader\'s Tasks',
@@ -139,6 +147,7 @@ export const TOWN_TEXT = Object.freeze({
     havora_open: 'Burning Tower',
     start_floor: 'Floor {floor}',
     off_hunting: 'Not available while hunting',
+    hold_hunting: Object.freeze({ one: '{list} is hunting.', other: '{list} are hunting.' }),
     off_party_hunting: 'Party member still hunting',
     bad_floor: 'Floor not available',
     off_level: 'Requires Level {level}',
@@ -162,6 +171,7 @@ export const TOWN_TEXT = Object.freeze({
     family_staff: 'Staff',
     family_wand: 'Wand',
     family_grimoire: 'Grimoire',
+    family_spirit_blades: 'Spirit Blades',
     family_scythe: 'Scythe',
     family_hatchets: 'Hatchets',
     family_crossbow: 'Crossbow',

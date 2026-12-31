@@ -164,7 +164,7 @@ function deathReading(name, s, blessed, p) {
 /* one rank learned, so there is something to give back: a reset with nothing learned is refused (1810's build_empty) */
 async function learnOne(db) {
   await db.query('delete from public.hr_rate_counters where user_id = $1', [UID]);
-  const r = await asOwner(db, UID, "select public.hr_talent_learn(0, 'sword', $1::jsonb, '{}'::jsonb, null, $2::uuid)", [JSON.stringify({ steps: { [FIRST_ROAD.sword]: 1 } }), idem()]);
+  const r = await asOwner(db, UID, "select public.hr_talent_learn(0, 'spirit_blades', $1::jsonb, '{}'::jsonb, null, $2::uuid)", [JSON.stringify({ steps: { [FIRST_ROAD.spirit_blades]: 1 } }), idem()]);
   if (!r || r.ok !== true) throw new Error('CONTROL: a rank could not be learned: ' + JSON.stringify(r).slice(0, 200));
 }
 

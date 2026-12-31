@@ -902,6 +902,13 @@ export function scan(sources, playerTables) {
 // finding (an entry that matches nothing is RED — the list may not rot), and a
 // `proof` entry's strings must all still be present in the file.
 export const ACKNOWLEDGED = {
+  '3641-first-rat-king-rare.sql :: call :: hr_first_rat_king_rare': {
+    verdict: 'scoped-by-proof',
+    sites: 1,
+    why: 'The site hangs the trigger, it calls nothing. When the trigger does run, the delete names v_id alone: the piece the same function inserted a few lines before, '
+       + 'so no other hero\'s seats can be reached (read by Security, 2026-12-30).',
+    proof: ['returning id into v_id;', 'delete from public.trait_piece_seats x where x.piece_id = v_id;'],
+  },
   '2785-clan-boss.sql :: call :: hr_clan_boss_tick': {
     verdict: 'scoped-by-proof',
     sites: 8,
@@ -1146,6 +1153,18 @@ export const ACKNOWLEDGED = {
       "'xp', round(coalesce((v_xp->>'level')::numeric, 0) / p_wall_h),",
     ],
   },
+  '3503-free-ultimates-talents.sql :: dml :: update hero_talent_builds': {
+    verdict: 'backfill',
+    sites: 1,
+    why: 'Section 2 is the file\'s WORK, not its self-check: a saved build that picked one of the eight Ultimate '
+       + 'Abilities (free with the tree now, Tyler 2026-12-28) holds that tree\'s recommended Talent there, as the '
+       + 'learned builds beside it do. Only a pick naming a retired choice is met, no point or price moves, and a '
+       + 're-apply finds none.',
+    proof: [
+      "where b.build->'picks'->>v_key = v_was;",
+      "raise notice 'FREE-ULTIMATES: % learned builds and % saved builds moved', v_n, v_b;",
+    ],
+  },
   '2026-11-27-account-depot.sql :: call :: hr_depot_fold': {
     verdict: 'staged-backfill',
     sites: 1,
@@ -1222,6 +1241,16 @@ export const ACKNOWLEDGED = {
       'alter table public.account_bank add column chest_id text;',
     ],
   },
+  '3112-journal-lines.sql :: dml :: update player_ledger': {
+    verdict: 'staged-backfill',
+    why: 'The first block is the file\'s WORK, not a self-check: the one-time change of the text of old listings\' journal lines. It writes the '
+       + '`intent` alone, keeps each old text in hr_ops.journal_lines_was first, refuses if any other column of those rows moved, and finds '
+       + 'nothing on a second apply. The self-check after it only reads.',
+    proof: [
+      'insert into hr_ops.journal_lines_was (id, user_id, intent)',
+      "raise exception 'journal-lines: more than the text moved'; end if;",
+    ],
+  },
   '2027-01-13-rune-ladder-cut.sql :: call :: hr_cut_item_holders': {
     verdict: 'staged-backfill',
     sites: 3,
@@ -1260,6 +1289,18 @@ export const ACKNOWLEDGED = {
     proof: [
       "    if to_regclass('cron.job_run_details') is null then\n      create table cron.job_run_details (",
       "      v_cron := 'probe';",
+    ],
+  },
+  '3600-one-depth-rule.sql :: dml :: update hero_plans': {
+    verdict: 'staged-backfill',
+    sites: 3,
+    why: 'The migration\'s own work, not its self-check (Tyler 2026-12-29, one Depth rule on every ground): each saved plan\'s '
+       + 'Risk becomes its boss rooms\' pick, a deep limit kept on a Risk that falls back goes to the start, and the '
+       + 'stance follows the limit. Settings only: no gold, item, XP or Level. All three run only while the rule\'s '
+       + 'trigger is absent, so a second apply moves nothing. `sites` is pinned at 3.',
+    proof: [
+      "  if not exists (select 1 from pg_trigger where tgrelid = 'public.hero_plans'::regclass and tgname = 'hr_plan_risk_follows') then\n    update public.hero_plans hp set room_risk = ",
+      '    create trigger hr_plan_risk_follows before insert or update of risk, depth_limit on public.hero_plans for each row execute function public.hr_plan_risk_follows();\n    update public.hero_plans set risk = risk where risk is not null;\n  end if;',
     ],
   },
 };

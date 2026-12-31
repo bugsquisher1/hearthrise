@@ -18,7 +18,7 @@
 //   (GA-LONE, a hero alone recommended a ground that reads as its own, RETIRED: one kind of hunt, Tyler 2026-12-12; the list reads no size)
 //   GA-OUT    an outgrown ground fades (27 F-1b, PAY.levelSteps; tests/hunt-core/danger.mjs `level` is the rule): every shape, back at its own hold a gear tier past a
 //             ground's band, is paid under the hours table there and no more than at its top, and from Level 5 to 110 the ground it is sent to is its own band's or at most a
-//             tier past it (before, the Thicket paid a Level 110 four most)
+//             tier past it (before, the Thicket paid a Level 110 four most). A tank alone is held to LONE_TANK_TO
 //   GA-STEP   THE NEXT GROUND IS A STEP UP (lane/ladder-10-30, 12-targets C-11 at the same Level): past the band of a ground that fades (DANGER_GROUNDS fadeSteps), the
 //             starter four back at its hold is told MOVE_ON_PM of that ground's hour or more by the next tier's ground whose band holds it, at every Level it does
 //   GA-NIGHT  A FIRST NIGHT IN THE SEWER STILL PAYS (2026-12-23): its band tops at 9 and a twelve-hour night started at 7 ends at 15 or 16, so its fade is what a new
@@ -48,12 +48,13 @@ import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { isMain } from './_is-main.mjs';
-import { DANGER, DANGER_GROUNDS, GEAR_STEPS } from '../src/data/danger.js';
+import { DANGER, DANGER_GROUNDS, GEAR_STEPS, lateHealthPm } from '../src/data/danger.js';
 import { HUNT_INDEX } from '../src/data/hunts.js';
 import { GROUND_PAY } from '../src/data/ground-pay.js';
 import { payPm, estimate } from '../src/core/gold-estimate.js';
 import { recommendation, huntRows, bestPaid, NEXT_BAND_PM, MOVE_ON_PM } from '../src/shell/hunt-list.js';
 import { playCells } from '../tools/balance-program/redesign/held-four.mjs';
+import { tougherPm } from '../tools/lib/ground-rates.mjs';
 import { cellOf, readCell } from '../tools/balance-program/redesign/ground-pay.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -61,11 +62,16 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const OFF = 0.17, PICK_OFF = 110, ROAD_OFF = 0.7;
 export const SOLO_HELD = Object.freeze(['millrace_sewer', 'bellstone_cut', 'coppercap_warrens', 'hasks_ford', 'the_icehouse', 'the_slake', 'the_tanyards', 'lime_kilns', 'sallow_moss', 'cobalt_delvings', 'gallowgate']), SOLO_MAX_PM = 1300, SOLO_X_PM = 1400;
 /* the Sewer (Levels 5 to 9, about an hour of a lone hero's life): a lone hammer really makes 1800 to 2070 net there on the bar it is given and 960 to 1110 on a
-   recorded player's, a four 1290 a head (4 seeds, 2026-12-25). It made 1850 to 1880 before the first armor set's bonus too, while the stored rows said 1480 */
-export const SOLO_FIRST_PM = Object.freeze({ millrace_sewer: 2200 }), SOLO_FIRST_X_PM = Object.freeze({ millrace_sewer: 1800 });
+   recorded player's, a four 1290 a head (4 seeds, 2026-12-25). It made 1850 to 1880 before the first armor set's bonus too, while the stored rows said 1480.
+   1457 since the Sewer's monsters hit harder from Depth 5 (EARLY_BLOWS, 2026-12-29), so the ceiling came down from 2200 to stand as close over it */
+export const SOLO_FIRST_PM = Object.freeze({ millrace_sewer: 1900 }), SOLO_FIRST_X_PM = Object.freeze({ millrace_sewer: 1800 });
 /* what a four's hour at the Sewer keeps four Levels past its band: 918 of 1000 told at fadeSteps 6, 820 at 10, 400 at 55 */
 export const FIRST_NIGHT_PM = 870;
 /* GA-ON: the early road's grounds that share Levels, the earlier first */
+/* A TANK ALONE PAST THIS LEVEL (2026-12-26, more monster Health from Level 50): its own grounds pay it under NEXT_BAND_PM of what the Sewer does, so the pick names an early
+   one, as the server's own road pick does (1239). It stood within a hair of that before (355 against 381 at 110). Every party of two or more, and every other
+   hero alone, is held to 110 */
+export const LONE_TANK_TO = 105;
 export const ROW_OFF = 45;   // what a stored row may miss a measured one by (ground-pay.mjs --write)
 export const ROAD_ON = Object.freeze([['millrace_sewer', 'meadowbrook_thicket'], ['meadowbrook_thicket', 'wickstead']]);
 const SEED = 7000;
@@ -147,7 +153,7 @@ export function judge(pay, advise, w, files = sourceFiles(), pick = recommendati
       const later = rec.said && L > rec.row.band[1] ? fit.find((r) => r.band[1] > rec.row.band[1] && pays[r.hunt] * 1000 >= NEXT_BAND_PM * Math.max(...fit.map((x) => pays[x.hunt]))) : null;
       if (later) red.push(`GA-ROAD ${shape} at ${L} is kept in ${rec.row.hunt}, past its band, where ${later.hunt} pays ${pays[later.hunt]}`);
       if (!rec.said) red.push(`GA-OUT ${shape} at ${L} is sent nowhere`);
-      else if (L > rec.row.band[1] + T) red.push(`GA-OUT ${shape} at ${L} is sent to ${rec.row.hunt}, ${L - rec.row.band[1]} Levels past its band`);
+      else if (L > rec.row.band[1] + T && !(shape === 'tank' && L > LONE_TANK_TO)) red.push(`GA-OUT ${shape} at ${L} is sent to ${rec.row.hunt}, ${L - rec.row.band[1]} Levels past its band`);
     }
   }
   if (told.out < 200 || told.best < 200) red.push('GA-OUT CONTROL: ' + JSON.stringify(told));
@@ -160,9 +166,10 @@ export function judge(pay, advise, w, files = sourceFiles(), pick = recommendati
     for (let L = row.topLevel + 1; L <= row.topLevel + 40; L++) {
       const fit = ups.filter((n) => HUNT_INDEX[n].band[0] <= L && L <= HUNT_INDEX[n].band[1]);
       if (!fit.length) continue;
-      const was = held4(g, L), up = Math.max(...fit.map((n) => held4(n, L) ?? -Infinity));
+      const was = held4(g, L), all = fit.map((n) => [held4(n, L) ?? -Infinity, tougherPm(g, n, DANGER_GROUNDS, lateHealthPm)]), up = Math.max(...all.map(([v]) => v));
       stepped++;
-      if (!(was !== null && up * 1000 >= was * MOVE_ON_PM)) red.push(`GA-STEP a four at ${L}, past ${g}'s band, is told ${Math.round(up)} by ${fit.join('/')} over ${Math.round(was)} there`);
+      /* a tenth more on monsters of one Health, and never under what staying pays */
+      if (!(was !== null && up > was && all.some(([v, tough]) => v * 1e6 >= was * MOVE_ON_PM * tough))) red.push(`GA-STEP a four at ${L}, past ${g}'s band, is told ${Math.round(up)} by ${fit.join('/')} over ${Math.round(was)} there`);
     }
   }
   if (stepped < 20) red.push('GA-STEP CONTROL: ' + stepped + ' Levels judged');
@@ -249,9 +256,10 @@ export function mutants(w, files) {
     ['the Sewer drops to its floor four Levels past its band (fadeSteps 55)', 'GA-NIGHT', [moved((h, c, p) => (h === 'millrace_sewer' && c.level > 9 ? { ...p, xp: Math.round(p.xp * 0.5), net: Math.round(p.net * 0.3) } : p)), advise, w, files]],
     ['the Sewer fades 12 steps a Level past its band, not 6 (10 is a pass since its rows past 9 read 1.08 more, 2026-12-25)', 'GA-NIGHT', [moved((h, c, p) => (h === 'millrace_sewer' && c.level > 9 ? { ...p, xp: Math.round(p.xp / 1.007 ** (6 * (c.level - 9))), net: Math.round(p.net / 1.007 ** (6 * (c.level - 9))) } : p)), advise, w, files]],
     ['the Sewer keeps its pay through the Thicket\'s Levels', 'GA-NIGHT', [moved((h, c, p) => (h === 'millrace_sewer' && c.level > 9 && c.level < 15 ? { ...p, xp: 1600, net: 1350 } : p)), advise, w, files]],
-    /* THE THICKET'S FIRST LEVELS WITHOUT ITS entrySteps, PLANTED (the played hour of 2026-12-23 over 1.007 to the power of 28 at 8 and 14 at 9), and its XP alone */
-    ['the Thicket pays Levels 8 and 9 no more than its Depth does', 'GA-ON', [moved((h, c, p) => (h === 'meadowbrook_thicket' && c.level < 10 ? { ...p, xp: Math.round(p.xp / 1.007 ** (14 * (10 - c.level))), net: Math.round(p.net / 1.007 ** (14 * (10 - c.level))) } : p)), advise, w, files]],
-    ['the Sewer out-levels the Thicket at 8 and 9 for the same hour', 'GA-ON', [moved((h, c, p) => (h === 'millrace_sewer' && (c.level === 8 || c.level === 9) ? { ...p, xp: p.xp + 300, net: p.net - 300 } : p)), advise, w, files]],
+    /* THE THICKET'S FIRST LEVELS WITHOUT ITS entrySteps, PLANTED (the played hour of 2026-12-23 over 1.007 to the power of 28 at 8 and 14 at 9), and its XP alone.
+       60 and 30 since the Sewer's tougher fights pay it less (2026-12-29): with 28 the Thicket is still the better ground, so that is no fault any more */
+    ['the Thicket pays Levels 8 and 9 sixty and thirty steps less than it does', 'GA-ON', [moved((h, c, p) => (h === 'meadowbrook_thicket' && c.level < 10 ? { ...p, xp: Math.round(p.xp / 1.007 ** (30 * (10 - c.level))), net: Math.round(p.net / 1.007 ** (30 * (10 - c.level))) } : p)), advise, w, files]],
+    ['the Sewer out-levels the Thicket at 8 and 9 for the same hour', 'GA-ON', [moved((h, c, p) => (h === 'millrace_sewer' && (c.level === 8 || c.level === 9) ? { ...p, xp: p.xp + 500, net: p.net - 500 } : p)), advise, w, files]],
     /* S-126 C-1, PLANTED: the Cut's lone hammer at its 2026-12-17 reading (topStep 245: 1598 net at 24, given bar) */
     ['a lone hammer farms Bellstone Cut (S-126 C-1)', 'GA-SOLO', [moved((h, c, p) => (h === 'bellstone_cut' && c.role === 'melee_dps' ? { ...p, net: Math.max(p.net, 1598) } : p)), advise, w, files]],
     ['the Hunts window tells a lone hammer three quarters of its hour in the Sewer (what it said to 2026-12-25)', 'GA-LONE', [moved((h, c, p) => (h === 'millrace_sewer' && c.role === 'melee_dps' ? { ...p, xp: Math.round(p.xp * 0.75), gold: Math.round(p.gold * 0.75), net: Math.round(p.net * 0.75) } : p)), advise, w, files]],

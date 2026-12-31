@@ -17,6 +17,7 @@ import { staminaOf } from '../../session/hunt-sections.js';
 import { partyPeopleOf } from '../../session/party-sections.js';
 import { glyphSvg } from '../launcher.js';
 import { gaugeHtml } from './bits.js';
+import { freshen, patchTodo, pressTodo, TODO_HTML } from '../hero-todo.js';
 import { openLayer, closeLayer, layerOpen } from './iron-layers.js';
 
 export const FACE = 20;   // art px a side: the head and shoulders, shown at two
@@ -24,13 +25,13 @@ export const FACE = 20;   // art px a side: the head and shoulders, shown at two
 /** One seat's markup: party-panel.js memberHtml's hooks in the card's order. */
 export function ironMemberHtml(glyphs) {
   return '<li class="hp-m is-card ik-panel" data-hs-act="hero">'
-    + '<button type="button" class="hp-portrait"><canvas width="' + FACE + '" height="' + FACE + '" aria-hidden="true"></canvas><span class="hp-lv"></span></button>'
+    + '<button type="button" class="hp-portrait"><canvas width="' + FACE + '" height="' + FACE + '" aria-hidden="true"></canvas><span class="hp-lv"></span></button>' + TODO_HTML
     + '<div class="hp-main"><div class="hp-line"><b class="hp-name"></b>'
     + '<span class="hp-lead" role="img" aria-label="' + t('party.leader_mark') + '" title="' + t('party.leader_mark') + '" hidden>' + glyphSvg(glyphs, 'uiCrown') + '</span>'
     + '<span class="hp-role"></span><span class="hp-state"></span></div>'
     + gaugeHtml('hp', t('widgets.health')) + gaugeHtml('mana', t('widgets.mana'))
     + '<p class="hp-turn"></p>'
-    + '<div class="hp-stats"><span>DPS <b class="hp-dps"></b></span><span>HPS <b class="hp-hps"></b></span><span class="hp-stam" title="' + t('ironhud.stamina_left') + '"><i aria-hidden="true"></i><b></b></span>'
+    + '<div class="hp-stats"><span title="' + t('widgets.dps_says') + '">DPS <b class="hp-dps"></b></span><span title="' + t('widgets.hps_says') + '">HPS <b class="hp-hps"></b></span><span class="hp-stam" title="' + t('hud.stamina') + '"><i aria-hidden="true"></i><b></b></span>'
     + '<button type="button" class="hh-tool is-link hp-kick" data-hs-act="kick" hidden>' + t('controls.remove') + '</button></div></div></li>';
 }
 
@@ -55,7 +56,7 @@ export function paintBust(doc, canvas, sprite, dye) {
   Promise.all([outfitArt(doc, v, [sprite]), outfitMasks(doc, v, [sprite])]).then(([art, masks]) => {
     const at = outfitHead(art, sprite, doc);
     if (canvas.getAttribute('data-face-of') !== sig || !at) return;
-    drawOutfit(canvas, art, sprite, { dir: 's', scale: 1, dyes, masks, crop: [Math.max(0, Math.round(at.cx) - FACE / 2), Math.max(0, Math.round(at.top)), FACE, FACE] });
+    drawOutfit(canvas, art, sprite, { dir: 's', scale: 1, dyes, masks, crop: [Math.max(0, Math.round(at.cx) - FACE / 2), Math.max(0, Math.round(at.top) - 2), FACE, FACE] });
   }).catch(() => {});   // the socket stays empty; the next card asks again
 }
 
@@ -86,6 +87,9 @@ export function patchIronMember(el, m, ctx, selfSeat) {
   /* a friend's stamina is the hunt's own word for the seat, when it sends one */
   const stam = own && own.cs ? staminaOf(own.cs) : null, left = stam ? stam.shownMs : m.staminaMs;
   text(el.querySelector('.hp-stam > b'), Number.isFinite(left) ? shortTime(left) : '–');
+  const cs = own && own.cs;
+  if (cs && cs !== ctx.character) freshen(cs);
+  patchTodo(el.querySelector('.hp-todo'), cs, { doc: ctx.doc, heroes: ctx.peers(), account: ctx.account, on: ctx.character });
   attr(el.querySelector('.hp-kick'), 'title', t('ironhud.remove_tip', { name: m.name }));
   attr(el.querySelector('.hp-dps').parentNode, 'title', t('ironhud.dealt') + ': ' + short(m.dealt));
   attr(el.querySelector('.hp-hps').parentNode, 'title', t('ironhud.healed') + ': ' + short(m.healed));
@@ -126,6 +130,7 @@ function toggleSettings(ctx, el, go) {
 export function actHero(ctx, action, btn, ev, el) {
   if (action === SETTINGS) { toggleSettings(ctx, el, btn); return true; }
   if (action === READY) { closeLayer(el, SETTINGS); ctx.wm.open(READY); return true; }
+  if (action === 'hero-todo') { if (ev.type === 'click') pressTodo(btn); return true; }
   if (action !== 'hero') return false;
   const face = btn.querySelector('.hp-portrait');
   if (!face.hasAttribute('data-app')) return true;

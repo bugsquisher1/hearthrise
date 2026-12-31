@@ -25,6 +25,11 @@
 //   --fit-from L  with --fit: the same hold from Level L, the floor of a new ground UNDER the ceiling (lane/b-ground-pack phase 3):
 //            every bracket starting under its floor keeps what it costs, so a ground fits the curve from its own floor up and
 //            never re-prices the Levels under it (re-measure first: the careers play it)
+//   --late now.json --against was.json   no careers: a change that moved only the later grounds. Each Level whose recommended ground was sampled (ground-pay.mjs --measure --sample, the
+//            starter four at its hold, in this checkout and in one without the change, on the same dice) takes its measured rate times what that ground now pays over what it paid; the hours to
+//            a Level follow. A Level on any other ground stands. With --write. (An hour a company at each Level instead read half its pace: a company climbs to its hold over many hours)
+//   --early DIR   a change that moved only the start (the Mill Cellar, the recruits): the careers of `sim.mjs --plan paceearly` in DIR give the Levels under
+//            EARLY_JOIN, and every later total moves by the hours they save or add. A later ground that moved too needs --late or the whole plan. With --write
 //   --write  the committed snapshot tools/balance-sim/level-pace.json that tests/level-curve.mjs judges the curve with
 //   --dash   the Balance Dashboard's level data (level-pace.json, findings.json, balance-cells.csv) into DIR
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -35,6 +40,7 @@ import { createHash } from 'node:crypto';
 import { simplex } from './lp.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 import { sourceQuery } from '../lib/version-stamp.mjs';
+import { pairedLift } from '../balance-program/redesign/ground-pay.mjs';
 import { RECRUITS } from '../../src/data/recruits.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -44,7 +50,7 @@ const u = (p) => pathToFileURL(join(ROOT, p)).href;
 
 /* ── THE FINGERPRINT: the data a ground's Level XP an hour is made of, and where a company is sent. A change to any
    of it makes the measured pace stale (tests/level-curve.mjs C1). Monsters on the open grounds: xp, hp, level, atk,
-   def (never loot); every open ground: its hunt, band, stat profile (groupFit), respawn and pockets (spawns and packs);
+   def (never loot); every open ground: its hunt, band, stat profile (groupFit), more monster Health (danger.js lateHealthPm), respawn and pockets (spawns and packs);
    and the Hunts window's default pick at every Level to the ceiling (its behaviour, not its source:
    a comment edit to the recommendation trips nothing, a new pick does).
    PER GROUND, UNDER THE CEILING (lane/b-ground-pack, phase 3): `ceiling` is the snapshot's (the top of the content it measured).
@@ -61,7 +67,7 @@ export function paceFingerprint(D, ceiling = null) {
   const ids = new Set();
   const g = grounds.map((x) => {
     for (const p of x.pockets) for (const s of [...(p.pack || []), ...(p.spawns || [])]) ids.add(s.monster);
-    return { id: x.id, hunt: x.hunt, band: D.HUNT_INDEX[x.hunt].band, groupFit: x.groupFit, respawnMs: x.respawnMs,
+    return { id: x.id, hunt: x.hunt, band: D.HUNT_INDEX[x.hunt].band, groupFit: x.groupFit, respawnMs: x.respawnMs, ...(D.healthPm(x.hunt) > 1000 ? { healthPm: D.healthPm(x.hunt) } : {}),
       pockets: x.pockets.map((p) => ({ pack: (p.pack || []).map((s) => [s.monster, s.n]), spawns: (p.spawns || []).map((s) => [s.monster, s.n]) })) };
   });
   const m = [...ids].sort().map((id) => { const r = D.MONSTERS[id] || {}; return [id, r.xp, r.hp, r.level, r.atk, r.def]; });
@@ -75,7 +81,9 @@ export async function loadPaceData(root = ROOT) {
   const { MONSTERS } = await import(v('src/data/monsters.js'));
   const { BUILD } = await import(v('src/build-info.js'));
   const { recommendedHunt } = await import(v('src/shell/hunt-list.js') + sourceQuery(root));
-  return { OPEN_GROUNDS: G.OPEN_GROUNDS, HUNT_INDEX, MONSTERS, recommend: (L) => { const r = recommendedHunt([L, L, L, L]); return r ? r.hunt : null; } };
+  const { DANGER_GROUNDS, lateHealthPm } = await import(v('src/data/danger.js'));
+  const healthPm = (g) => (DANGER_GROUNDS[g] ? lateHealthPm(DANGER_GROUNDS[g].refLevel) : 1000);
+  return { OPEN_GROUNDS: G.OPEN_GROUNDS, HUNT_INDEX, MONSTERS, healthPm, recommend: (L) => { const r = recommendedHunt([L, L, L, L]); return r ? r.hunt : null; } };
 }
 
 /** The targets the CAREERS are held to: LEVEL_PACE.targets less the one LEVEL_PACE.newPlayer holds on the start-kit hero
@@ -263,6 +271,45 @@ function exactStepAt(curve, level, step) {
 }
 
 /* ── RUN ── */
+/** `old` with the Levels on a ground in `lift` (ground-pay.mjs pairedLift) paid what it now pays of what it did: { snap, was }. */
+export function lateSnapshot(old, lift, { D, XP, BUILD, LEVEL_PACE, BLESSING }) {
+  const was = old.rate, rate = { ...was }, moved1 = [];
+  for (const L of Object.keys(was).map(Number)) { const x = lift[D.recommend(L)]; if (x && x.four) { rate[L] = Math.round(was[L] * x.four.xp); moved1.push(L); } }
+  if (!moved1.length) throw new Error('pace --late: no Level is sent to a sampled ground');
+  const from = Math.min(...moved1);
+  const step = (L) => XP.charXpForLevel(L + 1) - XP.charXpForLevel(L), before = referenceRate(old, LEVEL_PACE.contract), now = referenceRate({ ...old, rate }, LEVEL_PACE.contract);
+  const more = (M) => { let h = 0; for (let L = from; L < M; L++) h += step(L) / now(L) - step(L) / before(L); return h; };
+  const moved = (o, dp) => Object.fromEntries(Object.entries(o).map(([M, h]) => [M, Number(M) <= from || h === null ? h : Math.round((h + more(Number(M))) * dp) / dp]));
+  const ref = hoursTo(XP.charXpForLevel, now, LEVEL_PACE.targets.map((t) => t[0])), measuredHours = moved(old.measuredHours, 1000);
+  const snap = { ...old, generated: new Date().toISOString(), commit: (() => { try { return execSync('git rev-parse --short HEAD', { cwd: ROOT }).toString().trim(); } catch { return null; } })(), version: BUILD.version,
+    fingerprint: paceFingerprint(D, old.ceiling), reference: old.reference.replace(/; Level \d+ on: .*$/, '') + '; Level ' + from + ' on: times what the ground now pays of what it did (pace.mjs --late)', rate, measuredHours,
+    careers: Object.fromEntries(Object.entries(old.careers).map(([s, c]) => [s, { ...c, hours: Math.round((c.hours + more(old.ceiling)) * 100) / 100, hoursTo: moved(c.hoursTo, 100) }])),
+    table: Object.fromEntries(LEVEL_PACE.targets.map(([L, T]) => [L, { ...old.table[L], target: T, hours: Math.round(ref[L] * 10) / 10, err: Math.round((ref[L] / T - 1) * 1000) / 1000, measured: measuredHours[L] != null ? Math.round(measuredHours[L] * 10) / 10 : null }])),
+    death: old.death.map((d) => { const hrs = d.xpLost / now(d.level); return d.level < from ? d : { ...d, unblessedHours: Math.round(hrs * 100) / 100, blessedHours: Math.round(hrs * (1 - BLESSING.cutPm / 1000) * 100) / 100 }; }) };
+  return { snap, was };
+}
+
+/** The Level the first Levels' own careers (sim.mjs --plan paceearly) meet the snapshot's long ones. */
+export const EARLY_JOIN = 10;
+/** `old` with the Levels under EARLY_JOIN read from `careers`, the first Levels played alone: { snap, was, saved }. */
+export function earlySnapshot(old, careers, { D, XP, BUILD, LEVEL_PACE }) {
+  const missing = old.styles.filter((s) => !careers.some((c) => c.id === 'P:pace:' + s + ':s0' && Number.isFinite(c.milestones['0:' + EARLY_JOIN])));
+  if (missing.length) throw new Error('pace --early: no career to Level ' + EARLY_JOIN + ' for ' + missing.join(', '));
+  const fresh = ratesOf(careers), was = old.rate, rate = { ...was };
+  for (let L = 1; L < EARLY_JOIN; L++) if (fresh[L] !== undefined) rate[L] = fresh[L];
+  const at = (L) => median(careers.map((c) => c.milestones['0:' + L] ?? null)), saved = at(EARLY_JOIN) - old.measuredHours[EARLY_JOIN];
+  const moved = (o, own, by, dp) => Object.fromEntries(Object.entries(o).map(([M, h]) => [M, h === null ? h : Math.round((Number(M) <= EARLY_JOIN ? own(M) ?? h : h + by) * dp) / dp]));
+  const now = referenceRate({ ...old, rate }, LEVEL_PACE.contract), ref = hoursTo(XP.charXpForLevel, now, LEVEL_PACE.targets.map((t) => t[0]));
+  const measuredHours = moved(old.measuredHours, at, saved, 1000);
+  const snap = { ...old, generated: new Date().toISOString(), commit: (() => { try { return execSync('git rev-parse --short HEAD', { cwd: ROOT }).toString().trim(); } catch { return null; } })(), version: BUILD.version,
+    fingerprint: paceFingerprint(D, old.ceiling), rate, measuredHours,
+    reference: old.reference.replace(/its three recruits from Level \d+/, 'its three recruits from Level ' + RECRUITS.atLevel).replace(/; Levels under \d+: [^;]*/, '') + '; Levels under ' + EARLY_JOIN + ': played alone (pace.mjs --early)',
+    careers: Object.fromEntries(Object.entries(old.careers).map(([s, c]) => { const e = careers.find((x) => x.id === 'P:pace:' + s + ':s0'), by = e.milestones['0:' + EARLY_JOIN] - c.hoursTo[EARLY_JOIN];
+      return [s, { ...c, hours: Math.round((c.hours + by) * 100) / 100, hoursTo: moved(c.hoursTo, (M) => e.milestones['0:' + M], by, 100) }]; })),
+    table: Object.fromEntries(LEVEL_PACE.targets.map(([L, T]) => [L, { ...old.table[L], target: T, hours: Math.round(ref[L] * 10) / 10, err: Math.round((ref[L] / T - 1) * 1000) / 1000, measured: measuredHours[L] != null ? Math.round(measuredHours[L] * 10) / 10 : null }])) };
+  return { snap, was, saved };
+}
+
 async function main() {
   const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : d; };
   const flag = (k) => process.argv.includes('--' + k);
@@ -274,6 +321,16 @@ async function main() {
   const HS = await import(u('src/data/hunt-sessions.js') + sourceQuery(ROOT));
   const D = await loadPaceData();
   const PACE = resolve(arg('pace', join(HERE, 'out', 'pace')));
+  if (arg('late', null)) { const s = lateSnapshot(JSON.parse(readFileSync(SNAPSHOT, 'utf8')), pairedLift(...['late', 'against'].map((k) => JSON.parse(readFileSync(resolve(arg(k)), 'utf8')))), { D, XP, BUILD, LEVEL_PACE, BLESSING });
+    for (const L of [50, 60, 80, 100, 120, 140, 160]) console.log('Level ' + L + ': ' + s.was[L] + ' -> ' + s.snap.rate[L]);
+    console.log('hours to a Level: ' + JSON.stringify(s.snap.measuredHours) + '\n' + JSON.stringify(s.snap.table));
+    if (flag('write')) { writeFileSync(SNAPSHOT, JSON.stringify(s.snap, null, 1) + '\n'); console.log('pace: wrote ' + SNAPSHOT.replace(ROOT, '.')); }
+    return; }
+  if (arg('early', null)) { const s = earlySnapshot(JSON.parse(readFileSync(SNAPSHOT, 'utf8')), readRows(resolve(arg('early'))).filter((r) => r.kind === 'career'), { D, XP, BUILD, LEVEL_PACE });
+    for (let L = 1; L <= EARLY_JOIN; L++) console.log('Level ' + L + ': ' + s.was[L] + ' -> ' + s.snap.rate[L]);
+    console.log('Level ' + EARLY_JOIN + ' comes ' + Math.round(s.saved * 60) + ' minutes later than it did\nhours to a Level: ' + JSON.stringify(s.snap.measuredHours) + '\n' + JSON.stringify(s.snap.table));
+    if (flag('write')) { writeFileSync(SNAPSHOT, JSON.stringify(s.snap, null, 1) + '\n'); console.log('pace: wrote ' + SNAPSHOT.replace(ROOT, '.')); }
+    return; }
   /* THE FOUR'S PACE (one kind of hunt, Tyler 2026-12-12): each career is a company as an account grows one (plans.mjs companyOf: the first
      hero of a way alone to RECRUITS.atLevel, then its three recruits), read on the first hero (seat 0, keyed by its way) */
   const careers = readRows(PACE).filter((r) => r.kind === 'career' && /^P:pace:/.test(r.id) && !Number.isInteger(r.density));

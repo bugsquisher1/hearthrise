@@ -37,6 +37,7 @@
 import { simulateHuntInstance, fightItems } from '../core/combat-sim.js';
 import { memberSide, frozenSide, frozenKey } from '../core/member.js';
 import { huntGroundOf } from '../core/hunt-ground.js';
+import { paceOf } from '../core/hunt/status-effects.js';
 import { goneOf } from './gone-units.js';
 import { huntTimeline, worldKey } from '../core/hunt-track.js';
 import { markPulls } from './pulls.js';
@@ -49,7 +50,6 @@ import { engaged } from '../core/hunt/targeting.js';
 import { testSlot, aimsAtMonsters, ignores } from '../core/hunt/conditions.js';
 import { aloneIn } from '../core/hunt/abilities.js';
 import { xpMultFor, partyDmgFor } from '../core/live-events.js';
-import { lessonDoor } from '../core/hunt/pull-cycle.js';
 import { towerOf, towerEndsAt } from '../core/hunt/tower.js';
 import { noteGains, noteEnd, noteBoss, hudGainsSince, viewerCoinPm } from './hud-ledger.js';
 import { openEffects, noteEffects, effectsAt } from './effect-ledger.js';
@@ -149,7 +149,7 @@ export function slotTesterOf(world, grid, member, items, atMs) {
 }
 
 /** THE ENGINE AS ITS LINK DRIVES IT: this engine and the link's stand-in before it loads (live-link.js IDLE) share it. The rest
- * (heroUnits, tower, spellWait, lessonDoor, gainsSince) its readers test with `typeof` first, so the stand-in leaves them out.
+ * (heroUnits, tower, spellWait, gainsSince) its readers test with `typeof` first, so the stand-in leaves them out.
  * @typedef {{ running: () => boolean, ended: () => boolean, stalled: () => boolean, failed: () => (string | null), end: () => ({ at: number, shown: number } | null), bossFell: () => (number | null), endsOnBoss?: () => boolean,
  *   seededUntil: () => (number | null), seed: (live: any) => boolean, stop: () => void, catchingUp: () => boolean,
  *   behindMs: (serverNowMs: number) => number, openCasts: () => object[], sameSetup: (live: any) => boolean, peersStale: (hc: any) => boolean,
@@ -235,7 +235,7 @@ export function createLiveEngine(o) {
     };
     if (!seeded(s)) { const e = new Error('live: no combat seed for the next swing'); e.starved = true; throw e; }
     const at = s.next, speeds = new Map(), before = s.world ? s.world.units.slice() : [];
-    for (const u of before) speeds.set(u.id, u.speed);
+    for (const u of before) speeds.set(u.id, paceOf(u));
     const sim = simulateHuntInstance({ world: s.world, nextSwingAtMs: at, members: s.sides.map((x) => x.member),
       worldSwing: s.worldSwing },
     { toMs: at + 1, tickMs: COMBAT_BALANCE.tickMs, seed, ground: s.where.ground, grid: s.where.grid, monsters, items: s.items,
@@ -267,7 +267,7 @@ export function createLiveEngine(o) {
     const tl = Object.assign(huntTimeline(sim.track, sim.events.filter(predicted), at, sim.nextSwingAtMs, at, sim.units), { endUnits, gone: /** @type {{u: number, atMs: number}[]} */ ([]) });
     tl.gone = goneOf(before, s.world ? s.world.units : [], tl.hunt_track, tl.hunt_events, s.next);
     const alive = new Set();
-    for (const u of (s.world ? s.world.units : [])) { if (!speeds.has(u.id)) speeds.set(u.id, u.speed); alive.add(u.id); } markPulls(tl.hunt_track, tl.hunt_events, s.drawn);
+    for (const u of (s.world ? s.world.units : [])) { if (!speeds.has(u.id)) speeds.set(u.id, paceOf(u)); alive.add(u.id); } markPulls(tl.hunt_track, tl.hunt_events, s.drawn);
     timeSteps(tl.hunt_track, (id) => speeds.get(id), s.drawn);
     for (const id of s.drawn.keys()) if (!alive.has(id)) s.drawn.delete(id);
     return tl;
@@ -442,8 +442,6 @@ export function createLiveEngine(o) {
       if (!u || !u.spellCds || !(u.cast || isInt(u.target))) return null;
       return { leftMs: Math.max(0, Number(u.spellCds[spell]) || 0), casting: u.cast && u.cast.s === spell ? Math.max(0, u.cast.left) : null, atMs: st.next };
     },
-    /** The lesson this prediction's heroes wait at a door for (pull-cycle.js lessonDoor), or null. Display only. */
-    lessonDoor: () => (st && st.world && !st.ended ? lessonDoor(st.where.ground, st.world) : null),
     /**
      * Run every swing whose boundary the server clock has reached; each one's playback batch goes to
      * `feed` (timeline.ingest's shape). Answers how many swings ran.

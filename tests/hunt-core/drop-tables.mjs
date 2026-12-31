@@ -78,7 +78,10 @@ const TOTAL_RISE_MAX = 0.25;    // Tyler 2026-10-23: total value up to +25% over
    elite's purse, so the Glade's value per hero-hour in the ladder kit read 6364, +26% on the old pin. RE-PINNED 2026-11-13 (lane/d-no-profit-molds; was 6364):
    the bear's hand-kept purse [13, 40] went back to the formula's [11, 32] when the +10% floor it served was retired (NO PROFIT MOLDS, Tyler 2026-11-13),
    so the same rule measures 6214 (-2%). The cause is that one row; the rest of the Glade is unchanged. */
-const TOTAL_TODAY = Object.freeze({ mill_cellar: 1869, millrace_sewer: 3822, meadowbrook_thicket: 2707, coppercap_warrens: 7424, mosslight_glade: 6214,
+/* mill_cellar RE-PINNED 2026-12-27 (was 1869): the four's rooms hold twice the rats (Tyler 2026-12-26, "Party of four fights first"), so an HOUR of it reads 5750. No hero
+   plays that hour: the ground shuts at Level 5 and its boss sends the party home after one walk of about two minutes, some 480 gp a hero, once in its life
+   (played 2026-12-26: 501, 503, 438 and 476), and security's read of 2026-12-27 found no way to farm it. */
+const TOTAL_TODAY = Object.freeze({ mill_cellar: 5750, millrace_sewer: 3822, meadowbrook_thicket: 2707, coppercap_warrens: 7424, mosslight_glade: 6214,
   /* a NEW ground has no pre-conversion value: its pin is its neighbours' by floor, the Thicket (L5) to the Glade (L16)
      interpolated at Wickstead's L8 (lane b-greenhaven-6, designer 2026-10-28): 2285 + (3834 - 2285) x 3/11.
      RE-PINNED 2026-12-12 (was 2707): Wickstead's floor moved to Level 10 (the level curve's L8 -> 9 step, C6), so the same rule reads at L10:

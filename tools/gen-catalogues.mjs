@@ -256,7 +256,12 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
 /* 2930-banded-kinds-items-catalogue (claude/project-thread-pff25g, 2026-12-25; src/data/banded-weapons.js): 2808 is staged before it and this forward file carries it
    whole. The Banded Scythe, Javelin and Grimoire are added; no row moves. ORDER: before 2931 to 2934. EDGE: after the engine that plays them. */
 /* 3120-first-adventure-items-catalogue (The First Adventure, 2026-12-25): 2930 is history by then and this forward file carries it whole. */
-const OUT = join(ROOT, 'supabase', 'migrations', '3120-first-adventure-items-catalogue.generated.sql');
+/* 3311-masterwork-items-catalogue (2026-12-27): 3120 is history and this forward file carries it whole, with the five Masterwork pieces. */
+/* 3362-master-items-catalogue (claude/project-thread-jirztm, 2026-12-27; src/data/master-pieces.js): 3311 is staged before it and this forward file carries it whole. Five rows are
+   added, the Level 30 rings and earrings; no row moves. ORDER: first of the four, 3362 to 3365. EDGE: before the engine. */
+/* 3560-spirit-blades-items-catalogue (claude/project-thread-19prx3, 2026-12-27; src/data/spirit-blades.js): 3362-master-items-catalogue is staged before it and this forward file carries it whole,
+   with Spirit Blades and the sword used alone archived. */
+const OUT = join(ROOT, 'supabase', 'migrations', '3560-spirit-blades-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already
@@ -268,7 +273,9 @@ const OUT_ITEM_BUFFS = join(ROOT, 'supabase', 'migrations',
   /* THE COOKBOOK CUT (lane/d-kingsgrate-rivets, 2026-11-18): 2026-09-13 is APPLIED history; the three cut feasts' buff rows leave, ONE forward file, the same wholesale replace. */
   /* THE BENCH CUT (lane/bench-cut-assembled, 2026-11-29; 09 4.17): 2027-05-22 is APPLIED history; the cut's cooked foods, pies and feasts' buff rows
      leave, ONE forward file, the same wholesale replace, BEFORE their items leave hr_items (1085, OUT) so no buff row ever names a missing item. */
-  '1082-bench-cut-item-buffs-catalogue.generated.sql');
+  /* 3310: 1082 is APPLIED history; the two gather_speed rows leave (no town job reads a meal, 2026-12-25), ONE forward file, the same wholesale replace. */
+  /* 3327: 3310 is history too; the seven cooked fish lose their long buff (a crafted meal's own effect replaced it), ONE forward file, the same wholesale replace. */
+  '3577-fish-buffs-item-buffs-catalogue.generated.sql');
 /* THE THIRD GENERATED FILE (2026-09-13, buffs step 3). hr_room_perks is the
    ROOM RUNG -> PERK payload, the same table src/data/perks.js holds for the two
    JS runtimes, so hr_apply can price the Cellar's buffDuration under the
@@ -546,10 +553,12 @@ const itemBuffs = itemIds
     }
     return { item_id: id, type: b.type, magnitude: b.magnitude, duration_ms: b.durationMs };
   });
-if (itemBuffs.length === 0) {
-  die('no item in src/data/items.js carries a `buff` — hr_item_buffs would be seeded EMPTY and every '
-    + 'buff_apply would answer bad_buff_item. A catalogue that is silently empty is the always-null '
-    + 'probe this repo has been bitten by nine times.');
+/* HOW MANY FOODS CARRY A LONG BUFF, declared: none since 2026-12-27 (a crafted meal's effect is its supply perk now), so an empty list is
+   a decision here and never a reader that stopped finding rows. A food given a `buff` changes this number in the same commit. */
+const BUFF_FOODS = 0;
+if (itemBuffs.length !== BUFF_FOODS) {
+  die(`${itemBuffs.length} items in src/data/items.js carry a \`buff\` and BUFF_FOODS declares ${BUFF_FOODS} — a buff food was added or `
+    + 'lost. If that is meant, change BUFF_FOODS with it.');
 }
 const BUFF_TYPES = [...new Set(itemBuffs.map((r) => r.type))].sort();
 
@@ -1510,7 +1519,7 @@ const sqlItemBuffs = `-- ══════════════════�
 --   a preflight in tests/run-sql-tests.mjs and tests/run-smoke.mjs.
 --
 --   catalogue digest: ${BUFF_DIGEST}
---   rows: ${itemBuffs.length} buff foods across ${BUFF_TYPES.length} types (${BUFF_TYPES.join(', ')})
+--   rows: ${itemBuffs.length} buff foods across ${BUFF_TYPES.length} types (${BUFF_TYPES.join(', ') || 'none'})
 --
 -- WHAT THIS IS FOR. hr_apply's \`buff_apply\` delta key carries ONE field — the
 -- ITEM ID — and resolves the effect HERE, under the character lock, from the
@@ -1552,8 +1561,8 @@ create table if not exists public.hr_item_buffs (
 -- Wholesale replace. One transaction with the insert below it.
 delete from public.hr_item_buffs;
 
-insert into public.hr_item_buffs (item_id, type, magnitude, duration_ms) values
-${valuesBlock(itemBuffs, (r) => `  (${q(r.item_id)},${q(r.type)},${n(r.magnitude)},${n(r.duration_ms)})`)};
+${itemBuffs.length ? `insert into public.hr_item_buffs (item_id, type, magnitude, duration_ms) values
+${valuesBlock(itemBuffs, (r) => `  (${q(r.item_id)},${q(r.type)},${n(r.magnitude)},${n(r.duration_ms)})`)};` : '-- no food carries a long buff (tools/gen-catalogues.mjs BUFF_FOODS): the list is empty on purpose'}
 
 -- ── RLS + grants. World-readable (the client renders the same data out of
 --    src/data/items.js anyway), writable by NOBODY but the migration owner.
@@ -1967,8 +1976,12 @@ const { BASIC_SUPPLIES: RUNE_STORE } = await imp('src/data/supply-basics.js');
    Firepot (the crossbow's) join the Fire family, Clear Spring (the staff's) the Water family; every other spell unchanged, the same create or replace.
    THE LATE ABILITIES (claude/project-thread-b3aj5x, 2026-12-23; owner's batch two): 1932-weapon-abilities-rune-spells is STAGED before it; the forward file
    comes after 2622-late-abilities-hunt-sessions-catalogue (its self-check compares the two at its own place): Ember Dart and Ember Bed join the Fire family,
-   Rime Volley, Hailfall and Rimed Edge the Ice family, Butcher's Cut the Rupture family; every other spell unchanged, the same create or replace. */
-const OUT_RUNE_SPELLS = join(ROOT, 'supabase', 'migrations', '2623-late-abilities-rune-spells.generated.sql');
+   Rime Volley, Hailfall and Rimed Edge the Ice family, Butcher's Cut the Rupture family; every other spell unchanged, the same create or replace.
+   THE SCYTHE'S AND THE JAVELIN'S RUNES (claude/project-thread-nqbf04, 2026-12-27; Tyler's yes): 2623-late-abilities-rune-spells is APPLIED history; the forward file comes
+   after 3430-rune-moves-hunt-sessions-catalogue (its self-check compares the two at its own place): Full Circle and Harvest Ring (reading Melee), Impale and
+   Barbed Spear (reading Ranged) join the Rupture family; every other spell unchanged, the same create or replace.
+   SPIRIT BLADES (claude/project-thread-19prx3, 2026-12-27): 3431 is staged before it; the blades' rune spells join, and a sword alone's leave with it. */
+const OUT_RUNE_SPELLS = join(ROOT, 'supabase', 'migrations', '3573-spirit-blades-rune-spells.generated.sql');
 const runeSpells = {};
 for (const id of Object.keys(RUNE_ABILITIES).sort()) {
   const row = RUNE_ABILITIES[id];
@@ -2005,13 +2018,11 @@ const sqlRuneSpells = `-- ══════════════════
 -- WHAT THIS IS FOR. hr_hunt_rune_state (2027-02-21-hunt-carry-in.sql) and hr_hunt_rune_store_state + hr_hunt_slot_check
 -- (2027-03-08-rune-ladder-slots.sql), which hr_hunt_settings_view's \`usable\` reads: { ability: { skill,
 -- runes: { item: the level in that skill its version needs }, store: { store row: the level its version needs } } }.
--- Server-only. New in this file (claude/project-thread-b3aj5x, 2026-12-23; owner's batch two): the Wand's Ember Dart and Ember Bed join the
--- Fire family and its Hailfall the Ice family, all three reading Magic; the Bow's Rime Volley (reading Ranged) and
--- the Sword's Rimed Edge join the Ice family and the Axes' Butcher's Cut the Rupture family (both reading Melee). Carried
--- from 1932-weapon-abilities-rune-spells.generated.sql (STAGED): every other spell's runes and store rows, unchanged.
+-- Server-only. New in this file (claude/project-thread-nqbf04, 2026-12-27; Tyler's yes): the Chain Scythe's Full Circle and Harvest Ring (reading
+-- Melee) and the Javelin's Impale and Barbed Spear (reading Ranged) join the Rupture family. Carried from 2623-late-abilities-rune-spells.generated.sql (APPLIED): every other spell's runes and store rows.
 --
--- APPLY ORDER: after 2622-late-abilities-hunt-sessions-catalogue.generated.sql (this file's self-check compares hr_hunt_abilities with
---              it), before 2624-late-abilities-metrics.sql, the hr-accrue deploy and the client. SAFE TO RE-RUN (create or replace).
+-- APPLY ORDER: after 3430-rune-moves-hunt-sessions-catalogue.generated.sql (this file's self-check compares hr_hunt_abilities with
+--              it) and the hr-accrue deploy, before 3432-rune-moves-bar.sql and the client. SAFE TO RE-RUN (create or replace).
 -- ══════════════════════════════════════════════════════════════
 
 create or replace function public.hr_hunt_rune_spells()
@@ -2072,7 +2083,7 @@ end $$;
    hr_start_inventory and hr_start_equipment stay what they were (the whole kit a no-pick first hero holds, read by the sell and
    market rules as "a kit item"); the generator proves the two views agree. */
 const { ACCOUNT_KIT, HERO_KIT, STARTER_SETS, DEFAULT_SET } = await imp('src/data/start-kit.js');
-const OUT_KIT_LINES = join(ROOT, 'supabase', 'migrations', '2625-javelin-kit-lines.generated.sql');
+const OUT_KIT_LINES = join(ROOT, 'supabase', 'migrations', '3562-spirit-blades-kit-lines.generated.sql');
 const kitLines = [];
 for (const [kit, rows] of [['account', ACCOUNT_KIT], ['hero', HERO_KIT]]) {
   for (const id of Object.keys(rows).sort()) {
@@ -2185,7 +2196,7 @@ const SET_IDS = Object.keys(STARTER_SETS).sort();
 const { START_BODY } = await imp('src/data/start-kit.js');
 const bodyLines = [];
 {
-  const { wornRoleKey, roleForWeapon, WEIGHT_FOR_ROLE } = await imp('src/data/hunt-roles.js');
+  const { wornRoleKey, roleForWeapon, suitedWeight } = await imp('src/data/hunt-roles.js');
   const { ARMOUR_WEIGHT } = await imp('src/data/core-model.js');
   const { GEAR_LADDERS } = await imp('src/data/gear-tiers.js');
   for (const set of Object.keys(START_BODY)) if (!STARTER_SETS[set]) die(`START_BODY names "${set}", which is no STARTER_SETS row`);
@@ -2197,7 +2208,8 @@ const bodyLines = [];
     if (slots.length !== 1 || slots[0] !== 'body') die(`START_BODY.${set} names "${id}", which is no body piece (it fits ${slots.join(', ') || 'nothing'})`);
     const worn = wornOf(set);
     if (worn.some((l) => l.equip_slot === 'body')) die(`START_BODY.${set}: the set already wears a practice item in the body slot`);
-    const weight = WEIGHT_FOR_ROLE[roleForWeapon(wornRoleKey(Object.fromEntries(worn.map((l) => [l.equip_slot, l.item_id])), ITEMS))];
+    const eq = Object.fromEntries(worn.map((l) => [l.equip_slot, l.item_id]));
+    const weight = suitedWeight(roleForWeapon(wornRoleKey(eq, ITEMS)), ITEMS[eq.weapon]);
     const ladder = GEAR_LADDERS.find((l) => l.key.endsWith(':body') && ARMOUR_WEIGHT[l.key.split(':')[0]] === weight);
     if (!ladder || ladder.ids[0] !== id) die(`START_BODY.${set} names "${id}", not the first ${weight} body piece (${ladder ? ladder.ids[0] : 'no ladder'})`);
     bodyLines.push({ set_id: set, item_id: id, equip_slot: 'body' });
@@ -2342,7 +2354,7 @@ end $$;
    hr_recruit_company (1053-recruits.sql) reads all three. */
 const { RECRUITS, RECRUIT_GIVEN, RECRUIT_FAMILY, validateRecruits } = await imp('src/data/recruits.js');
 const { HERO_SLOTS } = await imp('src/data/shops.js');
-const OUT_RECRUITS = join(ROOT, 'supabase', 'migrations', '1052-recruits-catalogue.generated.sql');
+const OUT_RECRUITS = join(ROOT, 'supabase', 'migrations', '3230-party-start-recruits-catalogue.generated.sql');
 {
   const bad = validateRecruits(RECRUITS, Object.keys(STARTER_SETS), HERO_SLOTS.count);
   if (bad.length) { console.error('recruits: ' + bad.join('; ')); process.exit(1); }
@@ -2375,6 +2387,9 @@ create table if not exists public.hr_recruit_rules (
   max_level     integer  not null check (max_level >= 1),
   recruit_count integer  not null check (recruit_count between 1 and 5)
 );
+-- the press may open at Level 1: a new player's four heroes start together (Tyler, 2026-12-26)
+alter table public.hr_recruit_rules drop constraint if exists hr_recruit_rules_at_level_check;
+alter table public.hr_recruit_rules add constraint hr_recruit_rules_at_level_check check (at_level >= 1);
 create table if not exists public.hr_recruit_jobs (
   rank   smallint primary key check (rank >= 1),
   set_id text     not null unique check (set_id ~ '^[a-z][a-z0-9_]{0,31}$')
@@ -2386,9 +2401,9 @@ create table if not exists public.hr_recruit_names (
 alter table public.hr_recruit_rules enable row level security;
 alter table public.hr_recruit_jobs enable row level security;
 alter table public.hr_recruit_names enable row level security;
-comment on table public.hr_recruit_rules is '1052-recruits-catalogue.generated.sql: when the recruits come and at what Level, generated from src/data/recruits.js RECRUITS. Read by hr_recruit_offer. Server-only.';
-comment on table public.hr_recruit_jobs is '1052-recruits-catalogue.generated.sql: the STARTER_SETS ids a recruit may wear, in the order the company needs them (src/data/recruits.js RECRUITS.jobs). Server-only.';
-comment on table public.hr_recruit_names is '1052-recruits-catalogue.generated.sql: the given and family names an unnamed recruit is named from (src/data/recruits.js). Server-only.';
+comment on table public.hr_recruit_rules is '3230-party-start-recruits-catalogue.generated.sql: when the recruits come and at what Level, generated from src/data/recruits.js RECRUITS. Read by hr_recruit_offer. Server-only.';
+comment on table public.hr_recruit_jobs is '3230-party-start-recruits-catalogue.generated.sql: the STARTER_SETS ids a recruit may wear, in the order the company needs them (src/data/recruits.js RECRUITS.jobs). Server-only.';
+comment on table public.hr_recruit_names is '3230-party-start-recruits-catalogue.generated.sql: the given and family names an unnamed recruit is named from (src/data/recruits.js). Server-only.';
 
 delete from public.hr_recruit_rules;
 insert into public.hr_recruit_rules (only_row, at_level, levels_under, max_level, recruit_count) values

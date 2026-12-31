@@ -4,7 +4,7 @@ import { huntName, partyMembershipOf, partyPeopleOf, noticesOf } from '../sessio
 import { huntOf } from '../session/hunt-sections.js';
 import { nameOf, blessingsOf } from '../session/item-sections.js';
 import { dangerOf } from '../session/danger-sections.js';
-import { RISKS } from '../data/danger.js';
+import { RISKS, SAFE_DEPTH } from '../data/danger.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { levelOf } from '../session/character-sections.js';
 import { cameHomeWords, staminaLowWords, andWords, noticeWords } from '../data/party-words.js';
@@ -37,12 +37,12 @@ const seatEndId = (p, s) => 'partyend:' + p.id + ':' + s.seat + ':' + (s.ended.a
     PARTY for the account (alerts.js fire folds it by party: QA pass 13, four own heroes each raised it; QA pass 14, three own heroes low
     together raised one line a seat), raised once another seat than this hero's is low. It names every low seat (this hero's too, `hero`),
     at the soonest one's minutes, then the own heroes it would send home that are not low themselves (`ownSeat`: another open own hero's
-    seat), in seat order so every own hero words it alike. Live: its words are each read's (alerts.js LIVE). */
+    seat; one that fell is home already), in seat order so every own hero words it alike. Live: its words are each read's (alerts.js LIVE). */
 export function staminaLines(p, session, hero, ownSeat) {
   const low = p ? p.seats.filter((s) => s.hunting && s.staminaLowMs !== null) : [];
   if (!low.some((s) => s.seat !== p.me)) return [];
   const named = (s) => (s.seat === p.me ? hero : s.name);
-  const ours = p.seats.filter((o) => (o.seat === p.me || ownSeat(p.id, o.seat)) && !low.includes(o)).sort((a, b) => a.seat - b.seat).map(named);
+  const ours = p.seats.filter((o) => o.hunting && (o.seat === p.me || ownSeat(p.id, o.seat)) && !low.includes(o)).sort((a, b) => a.seat - b.seat).map(named);
   return [{ id: 'lowstam:' + session + ':party', kind: 'partywarn', session, party: p.id, seat: null,
     text: staminaLowWords(low.slice().sort((a, b) => a.seat - b.seat).map(named), Math.min(...low.map((s) => s.staminaLowMs)), ours, p.leaveTogether === true) }];
 }
@@ -69,7 +69,7 @@ export function allUnder(heroes, hunt) {
 /** Notice `n` as `heroes` read it, `name` their names: the alert's line and the desktop's (desk-news.js); '' for a kind this client does not know. A hero a leader's
     Start left in town after its death (`stayed`, 2130-party-start-rules.sql) reads that it stays and that its own Join is the way in, in the lines the Start and the refusal use. Pure. */
 export const noticeLine = (n, name, heroes) => n.kind === 'stayed' ? t(heroes.length > 1 ? 'hunts.stay_town_many' : 'hunts.stay_town', { names: name }) + '. ' + (n.hunt && roomOfHunt(n.hunt) ? t('hunts.stay_room', { names: name }) : refusalWords('bold_own') + '.')
-  : noticeWords(n, { name, ground: n.hunt ? huntName(n.hunt) : null, room: n.hunt ? roomOfHunt(n.hunt) : null, under: allUnder(heroes, n.hunt) });
+  : noticeWords(n, { name, ground: n.hunt ? huntName(n.hunt) : null, under: allUnder(heroes, n.hunt), many: heroes.length > 1 });
 
 /** ONE JOIN, ONE LINE (friends flow 2026-12-13: two heroes stepped out for a friend read two lines): for a `room` notice of hero `cs`, the own
     heroes seated with it that hold the same notice (the friend who joined), named in slot order, the party's fold key, and `go`: the slot of
@@ -86,10 +86,9 @@ function steppedOutOf(account, cs, n, who) {
   return { names: andWords(heroes.map(who)), party: p ? p.id : undefined, seat: p ? 'room:' + n.who : undefined, go };
 }
 
-/** A FRIEND LEADS ON BOLD (friends playthrough 2026-12-13 F5: a member was taken into a "Can die" hunt with only "Risk Bold" in small type):
-    once hero `cs`'s hunt runs on a Risk that can kill (danger.js RISKS breakOff false, the server's `danger.playing.risk`: the Risk played now, so
-    never after a death took the party to Steady) under a leader that is
-    another player's hero, ONE line for the account's heroes seated there, "Bramwell picked Bold · Annika can die here", and the Blessings press
+/** A FRIEND LEADS PAST SAFE_DEPTH (friends playthrough 2026-12-13 F5: a member was taken into a "Can die" hunt with only "Risk Bold" in small type):
+    once hero `cs`'s hunt runs on a Risk that can kill (danger.js RISKS breakOff false, the server's `danger.playing.risk`) under a leader that is
+    another player's hero, ONE line for the account's heroes seated there, "Bramwell set a Depth Limit past 25, so Annika can die here", and the Blessings press
     while one of them holds none. Display only: the Risk is the leader's server-side pick. Null else. Pure. */
 export function boldPickLine(account, cs, who) {
   const h = huntOf(cs), p = partyMembershipOf(cs), d = dangerOf(cs);
@@ -101,7 +100,7 @@ export function boldPickLine(account, cs, who) {
   if ((lead && self && lead.id === self.id) || account.characters().some((o) => mine(o) && partyMembershipOf(o).me === p.leader)) return null;
   const heroes = account.characters().filter((o) => o === cs || (mine(o) && huntOf(o) && !huntOf(o).ended)).sort((a, b) => a.slot - b.slot);
   const unblessed = heroes.filter((o) => { const b = blessingsOf(o); return !!b && !b.tiers.some((x) => x.held); }), bare = unblessed.length > 0;
-  const vars = { who: p.leaderName || t('party.a_member'), name: andWords(heroes.map(who)), names: unblessed.map(who).join(', ') };
+  const vars = { n: SAFE_DEPTH, who: p.leaderName || t('party.a_member'), name: andWords(heroes.map(who)), names: unblessed.map(who).join(', ') };
   /* the new interface names only the heroes with no Blessing, each true alone ("Aldwin and Sabeth can die here and has no Blessing") */
   const line = uiIron(globalThis.document) ? (bare ? 'party.bold_by_bare' : 'party.bold_by') : bare ? 'party.bold_pick_bare' : 'party.bold_pick';
   return { id: 'boldpick:' + h.sessionId, kind: 'partywarn', session: h.sessionId, party: p.id, seat: 'bold:' + p.leader,
@@ -190,10 +189,10 @@ export function partyEndFold(cs, h) {
 /** ONE END, ONE LINE, AND THE CARD (QA pass 13: a party's way home was its card, a toast and a System line): does the Hunt summary of the hero on screen
     say `cs`'s end? Its own does, and its party's: 'same' where both ended at one instant, 'soon' where the seats come home together (the server's
     `leave_together`; a boss room ends for all) and that hero's record has not come yet; '' else. The line is then the System tab's alone (alerts.js
-    `log`); a hero's own end at the same instant is said by the card and by no line. `iron` (?ui=iron): so is the party's own Leave, whose heroes each leave
+    `log`); a hero's own end at the same instant is said by the card and by no line. `iron` (any screen, a phone's since it was reviewed 2026-12-28: "Party ended: left the hunt" stood there through four steps): so is the party's own Leave, whose heroes each leave
     at their own swing (hunting review 2026-12-23: "Party ended: left the hunt" beside the open report, and a Chat line a hero), and a climb's or a descent's
     knock-outs, a hero at a time, which its report counts (played 2026-12-23: "Party ended: knocked out" beside it for minutes). Pure. */
-export function onCard(cs, account, iron = uiIron(globalThis.document)) {
+export function onCard(cs, account, iron = !!globalThis.document) {
   const v = account.viewed === null ? cs : account.character(account.viewed);
   if (!v || v === cs) return v ? 'own' : '';
   const h = huntOf(cs), k = huntOf(v), p = partyMembershipOf(cs), q = partyMembershipOf(v);

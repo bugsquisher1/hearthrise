@@ -35,7 +35,7 @@
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { makeReport, ROOT, plant, loadCore, mon, hero, world, instOf, subStep, judgeMutants, inMutantBatch } from './fixtures/h1.js';
-import { oneHero, supplySession, rngOf, loadData } from './fixtures/h4.js';
+import { oneHero, supplySession, rngOf, loadData, swordAlone } from './fixtures/h4.js';
 import { H, E, inst2, sc2, world as world2, PARTY_GROUND } from './fixtures/h2.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
@@ -84,8 +84,8 @@ const wither = (M, inst, u) => M.status.applyStatus(inst, u, M.ST.STATUSES.withe
 
 const cases = {
   /* A LEECH IS A HEAL: Healing Power and Recovery Talents raise what Reprisal gives back, a Vow's Healing Received cuts it, Reave has no Recovery */
-  'leech-talents': (X) => {
-    const M = X.M;
+  'leech-talents': async (X) => {
+    const M = await swordAlone(X.M, load);   // (Reprisal is the archived sword's)
     const cast = (id, self) => {
       const x = oneHero(M, { hp: 10, maxHp: 100000, maxHit: 4000, mana: 100 }, { bar: [slot(id)], skills: { melee: M.XP.skillXpForLevel('melee', 60) },
         hs: supplySession(M, { bag: { etched_bone_rune: { loaded: 10 } } }) }, [{ x: 13, y: 3, hp: 500000, maxHp: 500000 }]);
@@ -422,11 +422,11 @@ const mutants = [
   { name: 'Configure action reads no role', case: 'tank-party-only',
     edits: [['src/shell/slot-waits.js', '  const alone = aloneNote(d.action, party, role);', '  const alone = aloneNote(d.action, party);']] },
   { name: 'a stand-in strike starts no strike\'s cooldown (an addition to the bar)', case: 'strike-clocks',
-    edits: [['src/core/hunt/abilities.js', ', took ? { [took]: sc.atMs + ABILITIES[took].cdMs } : {});', ');']] },
+    edits: [['src/core/hunt/abilities.js', ', took ? { [took]: sc.atMs + coolOf(u, ABILITIES[took].cdMs) } : {});', ');']] },
   { name: 'a stand-in strike fires on its own cooldown alone', case: 'strike-clocks',
-    edits: [['src/core/hunt/abilities.js', '  if (readyAt(hero.cds, row.id) > atMs || readyAt(hero.cds, pairedWith(row.id)) > atMs || clockOf(hero, row, atMs) === null) return \'cooldown\';', '  if (readyAt(hero.cds, row.id) > atMs) return \'cooldown\';']] },
+    edits: [['src/core/hunt/abilities.js', '  if (readyAt(hero.cds, row.id) > atMs || rivalsOf(row.id).some((id) => readyAt(hero.cds, id) > atMs) || clockOf(hero, row, atMs) === null) return \'cooldown\';', '  if (readyAt(hero.cds, row.id) > atMs) return \'cooldown\';']] },
   { name: 'a stand-in strike starts the clock for its own cooldown', case: 'strike-clocks',
-    edits: [['src/core/hunt/abilities.js', 'took ? { [took]: sc.atMs + ABILITIES[took].cdMs } : {}', 'took ? { [took]: sc.atMs + row.cdMs } : {}']] },
+    edits: [['src/core/hunt/abilities.js', 'took ? { [took]: sc.atMs + coolOf(u, ABILITIES[took].cdMs) } : {}', 'took ? { [took]: sc.atMs + row.cdMs } : {}']] },
   { name: 'validate takes a strike replacing one off its lists', case: 'strike-clocks',
     edits: [['src/data/checks/abilities.js', "        else if (r.disciplines.some((d) => !o.disciplines.includes(d))) bad(", "        else if (false) bad("]] },
   { name: 'a slime stops halving the new two', case: 'sample-rows',

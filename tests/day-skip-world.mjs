@@ -59,6 +59,9 @@ try {
     extract(timezone from now())::int as zone_s, extract(timezone from timestamptz '2026-07-01 00:00+00')::int as july_s`))[0];
   const pageNow = () => p.page.evaluate(() => Date.now());
 
+  /* the four's first hunt is about two minutes, so the hunt that crosses midnight is their second: The Sewer */
+  await p.firstHunt();
+
   /* TEN MINUTES BEFORE THE NEXT UTC MIDNIGHT, on the server's clock, so the hunt below runs across it whatever the wall says */
   let lead = Math.ceil(Date.now() / DAY) * DAY - Date.now() - 10 * 60000;
   if (lead < 5 * 60000) lead += DAY;
@@ -82,14 +85,17 @@ try {
   step('DS-2 day D: a gift of 100 counts on the day (given 100, per_day less 100 left)',
     gaveD && gaveD.ok === true && Number(viewD.given_today) === 100 && Number(viewD.left_today) === perDay - 100 && perDay > 100, JSON.stringify({ gaveD, viewD }));
 
-  // ── DS-3 (enter) ── the Cellar, entered with the two presses a player makes, ten minutes before midnight
-  await p.enterHunt('mill_cellar');
-  const session = (await sql(`select id from public.hunt_sessions where user_id = $1 and ended_at is null`, [uid]))[0];
+  // ── DS-3 (enter) ── The Sewer, entered with the two presses a player makes, ten minutes before midnight
+  await p.enterHunt('millrace_sewer');
+  const session = (await sql(`select id from public.hunt_sessions where user_id = $1 and slot = 0 and ended_at is null`, [uid]))[0];
   await p.shot('hunting-before-midnight');
 
   // ── DS-1 ── one day on, for everyone
   const before = { db: await dbNow(), page: await pageNow(), proc: Date.now(), wall: performance.timeOrigin + performance.now() };
   const moved = await world.days(1);
+  /* the page's own polls while the clock jumped under it: its token ran out mid-step, and is renewed once (the header of local-world.mjs). None may follow */
+  const during = [refused.splice(0), p.errors.splice(0)];
+  step('DS-1 the skip itself refused nothing but a token the jump ran out', during[0].every((r) => /^401 /.test(r)) && during[1].every((e) => /status of 401/.test(e)), JSON.stringify(during));
   const after = { db: await dbNow(), page: await pageNow(), proc: Date.now(), wall: performance.timeOrigin + performance.now() };
   console.log('       ' + JSON.stringify(moved));
   const wallMs = after.wall - before.wall;
@@ -119,8 +125,8 @@ try {
     from public.player_ledger l where l.user_id = $1 and l.kind = 'combat' and l.meta ? 'to' order by l.at`, [uid]);
   const worst = rows.reduce((m, r) => Math.max(m, Math.abs(r.at - r.to)), 0);
   const sides = rows.filter((r) => dayOf(r.at) !== dayOf(r.to)).length;
-  step('DS-3 the Cellar ended itself across the midnight (outgrown), not stopped by the server',
-    hunt && hunt.end_reason === 'outgrown' && Date.parse(hunt.ended_at) > midnight, JSON.stringify(hunt));
+  step('DS-3 The Sewer ran across the midnight to its own end (stamina), not stopped by the server',
+    hunt && hunt.end_reason === 'stamina' && Date.parse(hunt.ended_at) > midnight, JSON.stringify(hunt));
   step('DS-3 every combat row journalled within two steps of its window\'s end, each on its window\'s own day, on both days',
     rows.length > 4 && worst <= 120000 && sides === 0 && rows.some((r) => r.at < midnight) && rows.some((r) => r.at >= midnight),
     JSON.stringify({ rows: rows.length, worstMs: Math.round(worst), offDay: sides, first: rows[0], last: rows[rows.length - 1] }));
@@ -132,9 +138,10 @@ try {
   // ── DS-4 ── the page, signed in throughout
   const inTown = await reload();
   const reloaded = await pageNow();
+  const level = Number((await sql('select public.hr_level_of($1, 0) as l', [uid]))[0].l);
   const status = await p.page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
-  step('DS-4 a reload after the day lands in town on the server\'s day, the hunt\'s end on the screen (Level 5, outgrown)',
-    inTown && Math.abs(reloaded - Date.now()) < 5000 && /In town/.test(status) && /outgrown/i.test(status), JSON.stringify({ inTown, reloaded, server: Date.now(), status: status.slice(0, 300) }));
+  step('DS-4 a reload after the day lands in town on the server\'s day, at the Level the hunt\'s end left',
+    inTown && Math.abs(reloaded - Date.now()) < 5000 && /Havora Town Home/.test(status) && level > 5 && new RegExp('Lv\\. ' + level + '\\b').test(status), JSON.stringify({ inTown, level, reloaded, server: Date.now(), status: status.slice(0, 300) }));
   step('DS-4 no call the page made was refused across the day', refused.length === 0, refused.slice(0, 8).join(' | '));
   step('DS-4 no console errors', p.errors.length === 0, p.errors.slice(0, 5).join(' | '));
   await p.shot('reloaded');

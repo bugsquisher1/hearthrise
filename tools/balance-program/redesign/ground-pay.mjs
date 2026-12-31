@@ -15,6 +15,9 @@
 //                   than in that one (refaded), so no estimate falls while pay rises. --played <ground-rates.js>: the steps the rows were played on, where they moved since. Repeat with
 //                   ground-rates.mjs --past from the same played table until no steps move
 //   --lift <cells.json>,... --grounds a,b   combat or gear moved: each of those grounds times what its cells played over what the table tells (lifted), the four and the smaller parties apart, where that is over RATE_RULE.goldBand
+//   --measure <out.json> --sample   a few cells a ground: its first, reference and last Level on the given bar, from the hold the table tells
+//   --lift <now.json> --against <was.json>   the same cells played in this checkout and in one without the change: each ground times now over was (pairedLift), whatever its size, since
+//                   both halves met the same dice. For a change too small for a lone hour to show (more monster Health from Level 50, 2026-12-26)
 //
 // THE GRID: every open ground (and the Levels past its band, since a company may stay), seven shapes (the starter four and pair, and each role alone), two
 // bars (`given`: start-kit.js START_BAR and the role's own moves; `own`: a recorded player's, tools/balance-sim/played.mjs), two openings (`floor`: Depth 1, a
@@ -64,11 +67,12 @@ export async function readCell(c, x) {
     held: Math.round(x.held), deaths: x.deaths };
 }
 
-async function measure(out, workers, seed, only = OPEN, shapes = Object.keys(SHAPE_STYLES), past = false) {
+async function measure(out, workers, seed, only = OPEN, shapes = Object.keys(SHAPE_STYLES), past = false, near = null) {
   const grid = [];
   for (const g of only) for (const L of g === 'mill_cellar' ? CELLAR_KNOTS : knotsOf(g)) {
     const [lo, hi] = HUNT_INDEX[g].band;
     if (past && L <= hi) continue;
+    if (near !== null && L > hi + near) continue;
     if (g !== 'mill_cellar' && (L < lo || (L > hi + 12 && !PAST.includes(L)))) continue;
     for (const shape of shapes) for (const bar of ['given', 'own']) grid.push([g, L, shape, bar]);
   }
@@ -82,6 +86,16 @@ async function measure(out, workers, seed, only = OPEN, shapes = Object.keys(SHA
     writeFileSync(out, JSON.stringify(res));
     console.log(tag, Math.min(grid.length, i + 120), '/', grid.length);
   }
+}
+
+/** A few cells a ground, each from the hold the table tells, so two checkouts play the same hours (--lift --against). */
+async function sample(out, workers, seed, only, shapes) {
+  const cells = only.flatMap((g) => [...new Set([HUNT_INDEX[g].band[0], DANGER_GROUNDS[g].refLevel, HUNT_INDEX[g].band[1]])].flatMap((L) => shapes.map((shape) =>
+    cellOf(g, L, shape, 'given', Math.round(rowAt(GROUND_PAY[g][shape], L)[7]), { seedBase: seed }))));
+  const got = await playCells(ROOT, cells, { workers }), res = {};
+  for (const c of cells) res[c.id + ' hold'] = await readCell(c, got[c.id]);
+  writeFileSync(out, JSON.stringify(res));
+  console.log('sampled ' + cells.length + ' cells into ' + out);
 }
 
 /* the fewest of `rows` ([Level, six numbers, hold]) that read every one of them back within `off` permille (the hold within 12 steps), straight between */
@@ -189,10 +203,25 @@ export function liftOf(cells, pay = GROUND_PAY, own = GROUND_PAY_OWN) {
   return Object.fromEntries(Object.entries(by).map(([g, sizes]) => [g, Object.fromEntries(Object.entries(sizes).map(([z, v]) => { const [xp, gold] = [0, 1].map((k) => Math.exp(v.reduce((a, x) => a + x[k], 0) / v.length)); return [z, { xp, gold }]; }))]));
 }
 
+/** What `now`'s cells paid over the same cells in `was`, a ground: { ground: { four, few: { xp, gold } } }, the mean of the logs. A cell only one of them has is refused. */
+export function pairedLift(now, was) {
+  const by = {}, ids = Object.keys(now);
+  const odd = [...ids.filter((id) => !was[id]), ...Object.keys(was).filter((id) => !now[id])];
+  if (odd.length) throw new Error('ground-pay: played on one side only: ' + odd.slice(0, 3).join(', '));
+  for (const id of ids) {
+    const [g, , s] = id.split(' '), [a, b] = [now[id], was[id]];
+    if (Math.min(a.xpPm, a.grPm, b.xpPm, b.grPm) > 30) ((by[g] ??= {})[sizeOf(s)] ??= []).push([Math.log(a.xpPm / b.xpPm), Math.log(a.grPm / b.grPm)]);
+  }
+  return Object.fromEntries(Object.entries(by).map(([g, sizes]) => [g, Object.fromEntries(Object.entries(sizes).map(([z, v]) => { const [xp, gold] = [0, 1].map((k) => Math.exp(v.reduce((a, x) => a + x[k], 0) / v.length)); return [z, { xp, gold }]; }))]));
+}
+
 /** `rows` with every Level past `top` replaced by `more`, and one at `top` itself, where the line turns. */
 export const pastRows = (rows, more, top) => [...withRow(rows, top).filter((r) => r[0] <= top), ...more];
 
-function write(files, only = OPEN, shapes = Object.keys(SHAPE_STYLES), past = false) {
+/** The other way round: the Levels to `top` from `now`, every later one as it was (--near: a change that ends with the ground's own Levels). */
+export const nearRows = (was, now, top) => [...now.filter((r) => r[0] <= top), ...withRow(was, top + 1).filter((r) => r[0] > top)];
+
+function write(files, only = OPEN, shapes = Object.keys(SHAPE_STYLES), past = false, near = null) {
   const all = files.map((f) => JSON.parse(readFileSync(f, 'utf8')));
   const at = (k, tag) => { const xs = all.map((r) => r[k + ' ' + tag]).filter(Boolean); if (!xs.length) throw new Error('ground-pay: no cell ' + k + ' ' + tag);
     return ['xpPm', 'grPm', 'netPm', 'held'].map((f) => xs.reduce((a, x) => a + x[f], 0) / xs.length); };
@@ -207,7 +236,7 @@ function write(files, only = OPEN, shapes = Object.keys(SHAPE_STYLES), past = fa
       if (!shapes.includes(s)) { pay[g][s] = GROUND_PAY[g][s]; own[g][s] = GROUND_PAY_OWN[g][s]; continue; }
       const rows = levels.map((L) => { const f = at([g, L, s, 'given'].join(' '), 'floor'), h = at([g, L, s, 'given'].join(' '), 'hold');
         return [L, ...f.slice(0, 3).map(ten), ...h.slice(0, 3).map(ten), Math.max(DANGER_GROUNDS[g].floorStep, Math.round(f[3]) - DANGER.startMargin)]; });
-      const top = HUNT_INDEX[g].band[1], join = (was, now) => (past ? pastRows(was, now, top) : now);
+      const top = HUNT_INDEX[g].band[1], join = (was, now) => (past ? pastRows(was, now, top) : near !== null ? nearRows(was, now, top + near) : now);
       pay[g][s] = join(GROUND_PAY[g] && GROUND_PAY[g][s], cut(rows, 45));
       n += pay[g][s].length;
       own[g][s] = join(GROUND_PAY_OWN[g] && GROUND_PAY_OWN[g][s], cut(levels.map((L) => { const at2 = (bar, t) => at([g, L, s, bar].join(' '), t); return [L, ...['floor', 'hold'].flatMap((t) => [0, 1, 2].map((k) => ten(at2('own', t)[k] - at2('given', t)[k])))]; }), 90));
@@ -225,7 +254,9 @@ if (isMain(import.meta.url)) {
   if (odd.length) { console.error('ground-pay: not an open ground: ' + odd.join(', ')); process.exit(2); }
   const shapes = opt('--shapes') ? opt('--shapes').split(',') : Object.keys(SHAPE_STYLES);
   if (shapes.some((s) => !(s in SHAPE_STYLES))) { console.error('ground-pay: not a shape: ' + shapes.join(', ')); process.exit(2); }
-  if (opt('--measure')) await measure(opt('--measure'), Number(opt('--workers')) || 6, Number(opt('--seed')) || 0, only, shapes, argv.includes('--past'));
+  const near = opt('--near') === null ? null : Number(opt('--near'));   // the last Level past a ground's band to measure or write
+  if (opt('--measure') && argv.includes('--sample')) await sample(opt('--measure'), Number(opt('--workers')) || 6, Number(opt('--seed')) || 0, only, shapes);
+  else if (opt('--measure')) await measure(opt('--measure'), Number(opt('--workers')) || 6, Number(opt('--seed')) || 0, only, shapes, argv.includes('--past'), near);
   else if (opt('--recoin')) {
     const imp = (f) => import(pathToFileURL(f).href), before = (await imp(resolve(opt('--recoin')))).GROUND_RATES, after = (await imp(join(ROOT, 'src', 'data', 'ground-rates.js'))).GROUND_RATES;
     const read = JSON.parse(readFileSync(join(ROOT, 'tools', 'balance-program', 'ground-pay-rates.json'), 'utf8')).grounds;
@@ -245,12 +276,16 @@ if (isMain(import.meta.url)) {
     const { pay, own } = refaded({ pay: told.GROUND_PAY, own: told.GROUND_PAY_OWN }, { pay: GROUND_PAY, own: GROUND_PAY_OWN }, paid, share, since);
     console.log('wrote ' + save(pay, own) + ': the Levels past each last one moved by what a kill pays');
   }
+  else if (opt('--lift') && opt('--against')) {
+    const read = (k) => JSON.parse(readFileSync(opt(k), 'utf8')), by = Object.fromEntries(Object.entries(pairedLift(read('--lift'), read('--against'))).filter(([g]) => only.includes(g))), { pay, own } = lifted(by);
+    console.log('wrote ' + save(pay, own) + ': ' + Object.entries(by).map(([g, x]) => `${g} ` + Object.entries(x).map(([z, u]) => `${z} Level XP x${u.xp.toFixed(3)}, gold x${u.gold.toFixed(3)}`).join(', ')).join('; '));
+  }
   else if (opt('--lift')) {
     const by = liftOf(opt('--lift').split(',').map((f) => JSON.parse(readFileSync(f, 'utf8')))), off = (u) => (Math.max(Math.abs(u.xp - 1), Math.abs(u.gold - 1)) > RATE_RULE.goldBand ? u : { xp: 1, gold: 1 });
     /* a reading inside the rule's own band is done: it stands */
     const mine = Object.fromEntries(Object.entries(by).filter(([g]) => only.includes(g)).map(([g, x]) => [g, Object.fromEntries(Object.entries(x).map(([z, u]) => [z, off(u)]))]).filter(([, x]) => Object.values(x).some((u) => u.gold !== 1))), { pay, own } = lifted(mine);
     console.log('wrote ' + save(pay, own) + ': ' + Object.entries(mine).map(([g, x]) => `${g} ` + Object.entries(x).map(([z, u]) => `${z} Level XP x${u.xp.toFixed(3)}, gold x${u.gold.toFixed(3)}`).join(', ')).join('; '));
   }
-  else if (opt('--write')) write(opt('--write').split(','), only, shapes, argv.includes('--past'));
+  else if (opt('--write')) write(opt('--write').split(','), only, shapes, argv.includes('--past'), near);
   else { console.error('ground-pay: --measure <out.json> --write <in.json>,... or --recoin <old ground-rates.js> or --refade <old checkout> or --lift <cells.json>,...'); process.exit(2); }
 }

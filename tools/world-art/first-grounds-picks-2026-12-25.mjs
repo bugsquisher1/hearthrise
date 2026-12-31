@@ -122,21 +122,21 @@ export const PICKS = Object.freeze({
      low, wide, on four fists, and no pole */
   color_sergeant: { from: 'color_sergeant_b', set: 'slake', cls: 'miniboss', newest: true, shrink: 5 / 6, lift: 1, rim: [2, 8] },
   /* THE MUSTER BARROWS. */
-  barrow_pikeman: { from: 'barrow_pikeman_b', set: 'muster', cls: 'brute_wide', lift: 1, rim: [3, 4], newest: true, shrink: 3 / 4 },
-  cairn_wight: { from: 'cairn_wight_b', set: 'muster', cls: 'brute_wide', lift: 1, rim: [2, 4], newest: true, shrink: 5 / 6 },
+  barrow_pikeman: { from: 'barrow_pikeman_b', set: 'muster', cls: 'brute_wide', lift: 1, rim: [1, 5, 'earth', 'bronze'], newest: true, shrink: 3 / 4 },
+  cairn_wight: { from: 'cairn_wight_b', set: 'muster', cls: 'brute_wide', lift: 1, rim: [2, 8], newest: true, shrink: 5 / 6 },
   /* the ground's leader, the Barrow Knight, stands a head over them */
-  barrow_knight: { from: 'muster_knight_b', set: 'muster', cls: 'champion', lift: 1, rim: [3, 4], newest: true, shrink: 5 / 6, turn: { attack: { s: 'se' } },
+  barrow_knight: { from: 'muster_knight_b', set: 'muster', cls: 'champion', lift: 1, rim: [1, 8], newest: true, shrink: 5 / 6, turn: { attack: { s: 'se' } },
     clips: { attack: { by: { e: [0, 0, 1, 4, 5, 7], w: [0, 0, 1, 4, 5, 7] } } } },
   /* his cloak blew out twice his width as he walked to the right */
-  captain_hask: { from: 'captain_hask', set: 'muster', cls: 'boss', lift: 1, rim: [2, 4, 'cloth'], newest: true, mirror: { walk: { e: 'w' } } },
+  captain_hask: { from: 'captain_hask', set: 'muster', cls: 'boss', lift: 1, rim: [1, 5, 'cloth'], newest: true, mirror: { walk: { e: 'w' } } },
   /* HOBB'S FELL. Foreman Hobb rides on the thing he works; the others are his crew and the wood itself. */
-  foreman_hobb: { from: 'foreman_hobb', set: 'fellfolk', cls: 'boss', lift: 1, rim: [2, 4], newest: true, takes: { attack: { e: 1, w: 1, ne: 1 } }, mirror: { attack: { nw: 'ne' } },
+  foreman_hobb: { from: 'foreman_hobb', set: 'fellfolk', cls: 'boss', lift: 1, rim: [2, 8], newest: true, takes: { attack: { e: 1, w: 1, ne: 1 } }, mirror: { attack: { nw: 'ne' } },
     /* side on, his swing began with a gray crescent in the air */
     clips: { attack: { by: { e: [0, 0, 7, 4, 5, 7], w: [0, 0, 7, 4, 5, 7], ne: [0, 1, 3, 3, 7, 8] } } } },
-  ogre_bucker: { from: 'ogre_bucker', set: 'fellfolk', cls: 'brute_wide', rim: [2, 4], newest: true },
-  ogre_hurler: { from: 'ogre_hurler', set: 'fellfolk', cls: 'brute_wide', rim: [3, 4], newest: true, shrink: 5 / 6, clips: { attack: { by: { e: [1, 3, 4, 5, 7, 8], w: [1, 3, 4, 5, 7, 8] } } } },
-  camp_boar: { from: 'camp_boar', set: 'fellfolk', cls: 'beast_wide', lift: 2, rim: [2, 5], newest: true },
-  pitch_pine: { from: 'pitch_pine', set: 'fellfolk', cls: 'brute_wide', lift: 2, rim: [2, 5], newest: true, shrink: 7 / 8,
+  ogre_bucker: { from: 'ogre_bucker', set: 'fellfolk', cls: 'brute_wide', rim: [2, 8], newest: true },
+  ogre_hurler: { from: 'ogre_hurler', set: 'fellfolk', cls: 'brute_wide', rim: [3, 8], newest: true, shrink: 5 / 6, clips: { attack: { by: { e: [1, 3, 4, 5, 7, 8], w: [1, 3, 4, 5, 7, 8] } } } },
+  camp_boar: { from: 'camp_boar', set: 'fellfolk', cls: 'beast_wide', lift: 2, rim: [1, 8], newest: true },
+  pitch_pine: { from: 'pitch_pine', set: 'fellfolk', cls: 'brute_wide', lift: 2, rim: [1, 8], newest: true, shrink: 7 / 8,
     clips: { attack: { by: { e: [0, 2, 3, 7, 1, 8], w: [0, 2, 3, 7, 1, 8] } } } },
   /* THE PYRE FIELD. What the fires left: three men burned into one, a man who carries his furnace, a hound with coals in its ribs, and smoke that lies down like a snake. */
   provost: { from: 'provost', set: 'pyrefolk', cls: 'boss', lift: 1, rim: [-1], newest: true },
@@ -144,8 +144,14 @@ export const PICKS = Object.freeze({
   stoker: { from: 'stoker', set: 'pyrefolk', cls: 'brute_wide', lift: 2, newest: true, shrink: 7 / 8 },
   lurcher: { from: 'lurcher', set: 'pyrefolk', cls: 'beast_wide', rim: [-1], newest: true, shrink: 7 / 8 },
   pyre_wraith: { from: 'pyre_wraith', set: 'pyrefolk', cls: 'brute_wide', rim: [-2], newest: true, shrink: 7 / 8 },
-  /* KRELL'S HOLD. Lord Krell himself keeps the drawing he has. */
+  /* KRELL'S HOLD. */
   gatekeeper: { from: 'gatekeeper', set: 'holdkeep', cls: 'boss', lift: 1, rim: [2, 5], newest: true },
+  /* Lord Krell, the Burning Book (Tyler's pick, 2026-12-27); stray fire taken off by krell-clean-2026-12-27.mjs. Up and to the left he fell in a heap, so he falls as he does facing up */
+  lord_krell: { from: 'krell_crowned', set: 'holdkeep', cls: 'boss', lift: 1, rim: [2, 6], newest: true, crumb: 0.06, turn: { death: { nw: 'n' } },
+    clips: { attack: { by: { s: [1, 2, 3, 5, 6, 1], se: [1, 3, 4, 7, 8, 0], e: [3, 4, 5, 8, 2, 1], ne: [2, 3, 4, 7, 8, 1], n: [2, 4, 5, 7, 1, 8], nw: [2, 4, 5, 2, 1, 8], w: [3, 4, 6, 7, 1, 8], sw: [2, 3, 4, 7, 8, 1] } },
+      idle: { by: { w: [0, 1, 4] } },
+      /* a ring of fire left his book as he flinched */
+      hit: { by: { se: [1, 2, 2, 1, 0], e: [1, 2, 2, 1, 0], ne: [1, 6, 6, 6, 0], n: [1, 2, 3, 2, 1], sw: [1, 2, 2, 1, 0] } } } },
   pyre_priest: { from: 'pyre_priest', set: 'holdkeep', cls: 'brute_wide', lift: 2, rim: [3, 7], newest: true, shrink: 5 / 6 },
   farmhand: { from: 'farmhand', set: 'holdguard', cls: 'brute_wide', lift: 2, rim: [3, 4], newest: true, shrink: 5 / 6 },
   grave_guard: { from: 'grave_guard', set: 'holdguard', cls: 'brute_wide', lift: 2, rim: [3, 4], newest: true, shrink: 7 / 8 },
@@ -173,4 +179,13 @@ export const PICKS = Object.freeze({
   /* rearing up away from the camera his head turned round and grew antlers */
   yard_bull: { from: 'yard_bull', set: 'tanfolk', cls: 'beast_wide', lift: 1, rim: [3, 1], newest: true, shrink: 7 / 8, turn: { attack: SIDE_ON } },
   mother_brannock: { from: 'mother_brannock', set: 'tanfolk', cls: 'boss', lift: 1, rim: [2, 1], newest: true, turn: { death: { n: 'e', ne: 'e', nw: 'w' } } },
+  /* THE LIME KILNS. A snail of molten slag, a dead man still bricked into his wall, a shroud set hard with nobody in it, an oven that walks, and the master his kiln grew into. */
+  /* from the front the slag held him off the floor, and from the back it grew wings; the shell lies flattest from the side behind */
+  kiln_mote: { from: 'kiln_mote', set: 'kilnfolk', cls: 'hound', rim: [4, 8], newest: true, shrink: 2 / 3, turn: { attack: { s: 'se', n: 'ne' }, death: { s: 'ne', e: 'ne', n: 'ne', se: 'ne', w: 'nw', sw: 'nw' } } },
+  /* seen from the front his wall let go of him and hung in the air: every fall is the one where it comes down on his back */
+  lime_burner: { from: 'lime_burner', set: 'kilnfolk', cls: 'brute_wide', rim: [3, 8], newest: true, shrink: 7 / 8, turn: { death: { s: 'ne', e: 'ne', n: 'ne', se: 'ne', w: 'nw', sw: 'nw' } } },
+  /* nobody is in it: side-on it walked on two feet, and from the front its hood floated off as it fell */
+  quicklime_wight: { from: 'quicklime_wight', set: 'kilnfolk', cls: 'brute_wide', rim: [2, 8], newest: true, shrink: 5 / 6, turn: { walk: { e: 'se', w: 'sw' }, death: { s: 'se' } } },
+  chalk_golem: { from: 'chalk_golem', set: 'kilnfolk', cls: 'brute_wide', rim: [2, 8], newest: true, shrink: 7 / 8 },
+  the_burnmaster: { from: 'the_burnmaster', set: 'kilnfolk', cls: 'boss', rim: [3, 8], newest: true },
 });

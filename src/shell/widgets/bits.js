@@ -110,7 +110,9 @@ export function itemIconHtml(glyphs, item, fallback) {
   const glyph = () => glyphSvg(glyphs, fallback || (DRINK_ITEMS[id] ? 'uiPotion' : 'uiChest'));
   if (std) return '<span class="hh-icon hh-std is-' + std + (src ? '' : ' is-glyph') + '" data-std="' + std + '">'
     + (src ? '<img class="hh-std-art" src="' + esc(src) + '" alt="" width="32" height="32" decoding="async">' : glyph()) + '</span>';
-  if (src) return '<img class="hh-icon" src="' + esc(src) + '" alt="" width="32" height="32" decoding="async">';
+  /* a training item stands in its own green light, wherever it is drawn (hunt.css .is-train, Tyler 2026-12-30) */
+  const lit = ITEMS[id] && ITEMS[id].type === 'training' ? ' is-train is-' + ITEMS[id].training.skill : '';
+  if (src) return '<img class="hh-icon' + lit + '" src="' + esc(src) + '" alt="" width="32" height="32" decoding="async">';
   return '<span class="hh-icon is-glyph">' + glyph() + '</span>';
 }
 
@@ -150,4 +152,4 @@ export function patchRoleGlyph(el, role, glyphs) {
 }
 
 /* Bring an element into view inside its window: press-ack.js, where a confirm a press opened is brought into view too. */
-export { revealInWindow } from '../press-ack.js';
+export { revealInWindow, underFloor } from '../press-ack.js';

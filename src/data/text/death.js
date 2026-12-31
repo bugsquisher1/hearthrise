@@ -45,6 +45,7 @@ export const DEATH_TEXT = Object.freeze({
   died_now: '{died}. {now}.',
   died_by: 'Killed by {monster}',
   now_town: 'Back in town',
+  now_back: 'Returns to the hunt {minutes} minutes after the death',
   now_alone: 'Hunting Alone in {ground}',
   now_training: 'Training in Town',
   now_work: 'Working in Town',
@@ -53,7 +54,7 @@ export const DEATH_TEXT = Object.freeze({
   back_seated: '{name} is back in the party.',
   /* WHAT WOULD HAVE HELPED, at the Level died at (death-popup.js whyWords): advice, kept as short sentences. A boss room (a call
      or a hall) is one pull, so it never says to pull less. */
-  why_in_range: 'Wear better armor, eat sooner, or set Risk to Steady in Hunts.',
+  why_in_range: 'Wear better armor, eat sooner, or lower the Depth Limit in Hunts.',
   why_in_room: 'Wear better armor, eat sooner, or bring a healer.',
   /* ...for a party that had a Healer (death-popup.js hasHealer): never suggest what it already has */
   why_in_room_healed: 'Wear better armor, bring better food, or heal sooner.',

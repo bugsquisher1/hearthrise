@@ -6,11 +6,11 @@
 //   node tests/ui-skin.mjs             the guard
 //   node tests/ui-skin.mjs --selftest  each check goes red on a planted defect
 //
-//   US-1  the switch: off unless asked (?ui=iron), kept on this device or turned on by the team; ?ui=off keeps today's, ?ui=auto forgets; a
+//   US-1  the switch: off unless asked (?ui=iron), kept on this device or turned on by the team; ?ui=off keeps today's on a touch screen and is no pick on a computer (owner 2026-12-29), ?ui=auto forgets; a
 //         strange value is no pick. The whole table of pick, team's word and screen (skinFor), and who is asked for the team's word before it draws
 //   US-10 the team's word heard on an open page (status.json `ui`): "off" takes the new interface down at once and tells the page once, whatever
 //         the device picked; "iron" waits for the next page; a file that could not be read changes nothing; Interface Style is offered only where
-//         there is a choice, and a pick outlives the address's own ?ui=
+//         there is a choice, never on a computer, and a pick outlives the address's own ?ui=
 //   US-2  every CSS rule a sheet adds after its first "IRON ·" mark is scoped :root[data-ui="iron"] (or body[data-ui="iron"], which
 //         mountUiSkin marks with it), so the switch off is today's game
 //   US-3  the sizes: S and M at 1920 and 1366, L the World less its edges, capped; under the switch an L row lies over the dock
@@ -143,7 +143,7 @@ const BOTH_WAYS = ['summary.ir_title', 'hunts.ir_plan_tip', 'coach.iron_talents'
 const help = HELP_NOTES.find((n) => n.id === 'loot');
 const NAMES = [
   ['away.card_summary', [SHELL_WINDOWS.find((w) => w.id === 'hunt-summary').label]],
-  ['hunts.plan_saved', ['away.carry_press']], ['hunts.plan_tip', ['away.carry_press']],
+  ['hunts.plan_saved', ['away.carry_press']], ['hunts.plan_tip', ['away.carry_press']], ['hunts.ir_plan_saved', ['summary.rp_start_next']], ['hunts.ir_plan_tip', ['summary.rp_start_next']],
   ['shop.market_closed_body', ['market.my_listings']], ['widgets.more_fight_settings', ['bar.tip_more']],
   [card('loot_rules').text, ['satchel.this_hunt']], [card('loot_rules').inWindow, ['satchel.this_hunt']],
   [help.text, ['shop.sell_junk', 'stall.sell_spare_none', 'controls.dispatch_loot']],
@@ -191,7 +191,13 @@ function checks(o = {}) {
   for (const [pk, team, pc, want] of TABLE) if (stands(pk, team, pc) !== want) fail('US-1', 'picked ' + JSON.stringify(pk) + ', the team says ' + JSON.stringify(team) + ', ' + (pc ? 'a computer' : 'a touch screen') + ': must be ' + JSON.stringify(want));
   const waits = (x) => (o.waits || waitsForTeam)(fakePage(x).win);
   if (!waits({ stored: null }) || !waits({ stored: null, team: 'iron' })) fail('US-1', 'a computer that never picked must hear the team before it draws');
-  for (const x of [{ stored: 'iron' }, { stored: 'off' }, { stored: null, search: '?ui=iron' }, { stored: null, phone: true }, { stored: null, computer: false }]) if (waits(x)) fail('US-1', 'a page whose interface the team\'s word cannot turn on waits for it: ' + JSON.stringify(x));
+  for (const x of [{ stored: 'iron' }, { stored: 'off', computer: false }, { stored: null, search: '?ui=iron' }, { stored: null, phone: true }, { stored: null, computer: false }]) if (waits(x)) fail('US-1', 'a page whose interface the team\'s word cannot turn on waits for it: ' + JSON.stringify(x));
+  for (const x of [{ stored: 'off' }, { stored: null, search: '?ui=off' }]) {
+    const g = fakePage({ ...x, team: 'iron' }), t = fakePage({ ...x, team: 'iron', computer: false });
+    (o.mount || mountUiSkin)(g.win); (o.mount || mountUiSkin)(t.win);
+    if (!drawsIron(g.state()) || !waits({ ...x, team: 'iron' })) fail('US-1', 'a computer that went back to the old interface must open the new one: ' + JSON.stringify([x, g.state()]));
+    if (!drawsNothing(t.state())) fail('US-1', 'a tablet that picked today\'s must keep it: ' + JSON.stringify([x, t.state()]));
+  }
   /* US-10 */
   const hear = o.heard || heardTeam, drawn = (x) => { const g = fakePage(x); (o.mount || mountUiSkin)(g.win); return g; };
   for (const x of [{ stored: null, team: 'iron' }, { stored: 'iron' }]) {
@@ -208,8 +214,8 @@ function checks(o = {}) {
   hear(later.win, 'iron');
   if (!drawsNothing(later.state()) || later.told.length || later.kept[UI_TEAM_KEY] !== 'iron') fail('US-10', 'turned on, an open page must keep today\'s until it loads again: ' + JSON.stringify([later.state(), later.told, later.kept]));
   const offers = (x) => (o.offered || styleOffered)(fakePage(x).win);
-  if (offers({ stored: null }) || offers({ stored: 'iron', team: 'off' }) || offers({ stored: 'iron', phone: true })) fail('US-10', 'Interface Style is offered where there is nothing to pick');
-  if (!offers({ stored: null, team: 'iron' }) || !offers({ stored: 'off', team: 'iron' }) || !offers({ stored: 'iron' }) || !offers({ stored: null, team: 'iron', computer: false })) fail('US-10', 'Interface Style is missing where the player can pick');
+  if (offers({ stored: null }) || offers({ stored: 'iron', team: 'off' }) || offers({ stored: 'iron', phone: true, computer: false }) || ['iron', 'off', null].some((stored) => offers({ stored, team: 'iron' }))) fail('US-10', 'Interface Style is offered where there is nothing to pick');
+  if (['iron', 'off', null].some((stored) => !offers({ stored, team: 'iron', computer: false })) || !offers({ stored: 'iron', computer: false })) fail('US-10', 'Interface Style is missing where the player can pick');
   const swap = fakePage({ stored: null, team: 'iron', search: '?ui=iron&friend=abcdefghij' });
   (o.setStyle || setStyle)(swap.win, 'off');
   if (swap.kept[UI_SKIN_KEY] !== 'off' || swap.went.join() !== 'https://h.test/play.html?friend=abcdefghij') fail('US-10', 'a pick must be kept and the page loaded again without the address\'s own ?ui=: ' + JSON.stringify([swap.kept, swap.went]));
@@ -311,6 +317,7 @@ function selftest() {
   say(has(checks({ pick: (s) => (/ui=off/.test(s) ? { pick: 'iron', store: 'iron' } : pickUiSkin(s, null)) }), 'US-1'), 'US-1: ?ui=off that leaves it on is red');
   say(has(checks({ skinFor: (a, b, c) => skinFor(a, b === 'off' ? '' : b, c) }), 'US-1'), 'US-1: a pick that beats the team\'s "off" is red');
   say(has(checks({ skinFor: (a, b) => skinFor(a, b, true) }), 'US-1'), 'US-1: the new interface turned on for a tablet is red');
+  say(has(checks({ mount: (w) => { const m = w.matchMedia; w.matchMedia = (q) => (q === COMPUTER_QUERY && w.HearthriseStorage.get(UI_SKIN_KEY) === 'off' ? { matches: false, addEventListener() {} } : m(q)); return mountUiSkin(w); } }), 'US-1'), 'US-1: a computer left on the old interface is red');
   say(has(checks({ waits: () => false }), 'US-1'), 'US-1: a first visit drawn before the team is heard is red');
   say(has(checks({ waits: () => true }), 'US-1'), 'US-1: a phone that waits for the team is red');
   say(has(checks({ heard: (w, said) => { if (said !== 'off') heardTeam(w, said); else w.HearthriseStorage.set(UI_TEAM_KEY, said); } }), 'US-10'), 'US-10: an "off" that waits for the next page is red');

@@ -145,4 +145,16 @@ export const CHRONICLE_TEXT = Object.freeze({
     + 'he can\'t ever let it go out. The second it does, every soldier he killed is loose, and they all know where he lives.\n\n'
     + 'His Gatekeeper carries the key to the hall. If the stories are right, those soldiers only get to rest once somebody kills Krell '
     + 'and burns that roster in the Great Hearth.',
+
+  /* @sentence: the story, told out loud (lore). Lord Krell's end (2026-12-29); the roster isn't burned yet. */
+  title_roster: 'The Roster',
+  teaser_roster: 'Krell keeps a list on his table.',
+  opens_roster: 'Opens after Lord Krell is defeated',
+  page_roster: 'Krell died in front of his fire, and the fire didn\'t go out. His priests lit it before most of them were '
+    + 'gray, and it never needed him.\n\n'
+    + 'The roster was still on the table, next to his supper. It isn\'t a big book. Every name in it is in Captain Hask\'s handwriting, '
+    + 'because Krell made him write down everybody he was selling, and Krell drew a line through each one once it was done. Hask is the last '
+    + 'name in the book. He wrote that one himself too.\n\n'
+    + 'So the soldiers are still out there, at the ford and in the barrows and on the Pyre Field, and they\'ll keep getting up until that '
+    + 'book burns in the Great Hearth. It\'s never been out of Krell\'s hall before. It is now.',
 });

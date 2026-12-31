@@ -110,11 +110,11 @@ const LOOK_ROWS = [row({
   options: LANGUAGES,
   bind: Object.freeze({ store: 'switch', field: LANGUAGE_PICK.field, sw: LANGUAGE_PICK }),
 }), row({
-  /* THE NEW INTERFACE OR TODAY'S (src/render/ui-skin.js): this device's pick; the page loads again in it */
+  /* THE NEW INTERFACE OR TODAY'S (src/render/ui-skin.js), on a touch screen alone, a computer has the new one: this device's pick; the page loads again in it */
   id: 'ui.style',
   category: 'interface',
   label: 'Interface Style',
-  help: 'Applies to this computer only. The game reloads when you change it.',
+  help: 'Applies to this device only. The game reloads when you change it.',
   type: 'choice',
   scope: 'device',
   default: 'off',

@@ -8,6 +8,7 @@
 //   giveOf  how far the struck body gives way, whole art px: at once, then back in steps
 // The tank's are the largest: it stands in the thick of the pack. A third of a second and gone, no glow, nothing lit (docs/ART_DIRECTION.md §11).
 // A pixel is { x, y, tone, n }: art px, a --world-chip-* tone (tokens.css), n of 16 of the 4 x 4 order set (the Effects slider and the fade).
+import { clamp, spot } from './big-move-marks.js';
 
 export const MELEE_LOOK = Object.freeze({
   lifeMs: 340,                   // every mark is gone by then
@@ -18,10 +19,6 @@ export const MELEE_LOOK = Object.freeze({
   cone: 0.95,                    // half the sparks' spread in radians
   giveMs: 170, critMore: 1,      // how long a struck body is out of its place; what a critical hit adds to it, art px
 });
-
-/* the i-th of a fixed scatter, 0 to 1 */
-const spot = (i) => { const v = Math.sin(i * 127.1) * 43758.5453; return v - Math.floor(v); };
-const clamp = (v) => Math.max(0, Math.min(1, v));
 
 /** How far the struck body stands out of its place `age` ms after a blow of `far` art px, along (dx, dy) (unit length), or null when it is back. */
 export function giveOf(age, far, dx, dy) {

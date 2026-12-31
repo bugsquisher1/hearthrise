@@ -256,12 +256,15 @@ export function playCapOf(r) {
   return seat ? seat.error : null;
 }
 
+/** A press's own words, and what a full bag sent to Storage on the way (wear-room.js) after them. */
+export const withStored = (said, r) => (r && r.storedLine ? (said ? said.replace(/\.?$/, '. ') : '') + r.storedLine : said);
+
 /**
  * Run one intent for a window: its controls go off at once (`sc.pending`),
  * `busy` shows while the server works, and the answer's words replace it
  * (the play cap's answer is the popup's, so nothing here).
  * The window's numbers change only from the re-read envelope.
- * @param {{pending:boolean, msg:string}} sc   the window's scratch
+ * @param {{pending:boolean, msg:string, refused?:object}} sc   the window's scratch
  * @param {() => void} repaint
  * @param {() => Promise<{ok:boolean, error?:string}>} send
  * @param {string} busy                        e.g. 'Selling…'
@@ -276,7 +279,8 @@ export async function runIntent(sc, repaint, send, busy, done, cs) {
   let r;
   try { r = await send(); } catch (e) { r = { ok: false, error: 'network' }; }
   sc.pending = false;
-  sc.msg = r.ok ? (done ? done(r) : '') : playCapOf(r) ? '' : refusalText(r, cs);
+  sc.msg = r.ok ? withStored(done ? done(r) : '', r) : playCapOf(r) ? '' : refusalText(r, cs);
+  sc.refused = r.ok ? null : { said: sc.msg, r };   // what the line's words are about (make-room.js)
   repaint();
   answerAges(sc, repaint);
   return r;

@@ -101,6 +101,7 @@ import { DRAW as BANDED_ICONS } from '../tools/world-art/banded-weapon-icons.mjs
 import { DRAW as CACHE_ICONS } from '../tools/world-art/cache-icons.mjs';
 import { DRAW as BANDED_ARMOR_ICONS } from '../tools/world-art/banded-armor-icons.mjs';
 import { DRAW as JOURNEYMAN_ICONS } from '../tools/world-art/journeyman-icons.mjs';
+import { DRAW as MASTER_ICONS } from '../tools/world-art/master-icons.mjs';
 import { DRAW as ARROWHEAD_ICONS, toImage as arrowheadImage } from '../tools/world-art/arrowhead-icons.mjs';
 /* a bolt for every arrow rung (lane/crossbow-bolts), the Iron Bolts' icon in each metal */
 import { DRAW_IMG as BOLT_ICONS, DRAW_PLAIN as PLAIN_BOLT_ICONS } from '../tools/world-art/bolt-icons.mjs';
@@ -250,7 +251,7 @@ export function weaponKinds(items, cutOf, signatures, drops = {}) {
   for (const [id, it] of Object.entries(items)) { const k = Object.hasOwn(cutOf, id) ? null : weaponKind(it); if (k) out[id] = k; }
   /* a Signature row says 'ranged' or 'magic'; its name says which */
   for (const [id, s] of Object.entries(signatures)) if (s.slot === 'cape' || s.slot === 'pants') out[id] = weaponKind(s);
-  else if (s.slot === 'weapon' && drops[id] && ['scythe', 'javelin', 'grimoire'].includes(weaponKind(items[drops[id].base]))) out[id] = weaponKind(items[drops[id].base]);   // (the kind its name never says)
+  else if (s.slot === 'weapon' && drops[id] && ['scythe', 'javelin', 'grimoire', 'spirit_blades'].includes(weaponKind(items[drops[id].base]))) out[id] = weaponKind(items[drops[id].base]);   // (the kind its name never says)
   else if (s.slot === 'weapon') {
     out[id] = s.weapon === 'ranged' ? (/crossbow/i.test(s.name) ? 'crossbow' : 'bow') : s.weapon === 'magic' ? (/wand/i.test(id + s.name) ? 'wand' : 'staff') : s.weapon;
   }
@@ -571,7 +572,7 @@ const findings = [...checkIcons(join(ROOT, HEADS), headIds), ...checkDuplicates(
   ...checkDrawn(join(ROOT, DIR), TWIN_ICONS, twinImage), ...checkDrawn(join(ROOT, DIR), MARCH_SHIELD_ICONS, twinImage), 
   ...checkDrawn(join(ROOT, ABILITY), ABILITY_TILES, tileImage), ...checkDrawn(join(ROOT, DIR), LADDER_ICONS, (img) => img),
   ...checkDrawn(join(ROOT, DIR), MOLD_ICON, moldImage), ...checkDrawn(join(ROOT, DIR), KRELL_ICONS, krellImage), ...checkDrawn(join(ROOT, DIR), STEP_TIER_ICONS, (img) => img),
-  ...checkDrawn(join(ROOT, DIR), JOB_FACE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), IMBUE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), NAMED_PIECE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), LAST_POOL_PART_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), WORLD_BOSS_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), KLUB_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BELLOWSMOUTH_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ARMOR_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), JOURNEYMAN_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), CACHE_ICONS, (img) => img),
+  ...checkDrawn(join(ROOT, DIR), JOB_FACE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), IMBUE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), NAMED_PIECE_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), LAST_POOL_PART_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), WORLD_BOSS_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), KLUB_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BELLOWSMOUTH_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), BANDED_ARMOR_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), JOURNEYMAN_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), MASTER_ICONS, (img) => img), ...checkDrawn(join(ROOT, DIR), CACHE_ICONS, (img) => img),
   ...checkDrawn(join(ROOT, DIR), ARROWHEAD_ICONS, arrowheadImage), ...checkDrawn(join(ROOT, DIR), BOLT_ICONS, (img) => img), ...checkDrawn(join(ROOT, SUPPLY), PLAIN_BOLT_ICONS, (img) => img), ...checkDrawn(join(ROOT, SUPPLY), SUPPLY_PICK_ICONS, supplyPick), ...checkDrawn(join(ROOT, DIR), TOOL_ICONS, arrowheadImage), ...checkDrawn(join(ROOT, DIR), SIGNATURE_ICONS, signatureImage),
   ...checkFactionList(FACTION_ART), ...checkIcons(join(ROOT, FACTION), FACTION_ART), ...checkDuplicates(join(ROOT, FACTION), FACTION_ART, []),
   ...checkDrawn(join(ROOT, FACTION), FACTION_DRAW, factionIcon),

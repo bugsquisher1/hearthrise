@@ -60,6 +60,9 @@ language. The game has two writing styles (HEARTHRISE-LANGUAGE-GUIDE.md):
   WORLD (names of places, creatures, items, factions, a character's spoken line, lore, item and creature descriptions): concrete, plain English,
   written with care, sometimes funny ("Webs the top of the cistern and waits underneath. Everyone looks up."); personality belongs here, and a
   character may say "I". No filler names (Shadow, Void, Ancient, Eternal, Dark, Forgotten), no trailer voice.
+  GUIDE (quest cards and tutorial cards: keys quests.one_*, quests.home*, coach.*, early.gs_*, early.rc_*, early.fs_*): speaks to the player as "you" and
+  "your", in natural spoken English with a light medieval flavor, mostly under 25 words, why before how, with the exact button name between ** and what was
+  gained between __ (the game draws both in color; the marks are never seen). Never "I" or "we" (Tyler, 2026-12-30).
 PASS a line only when all of this is true:
   it is in the right voice for where it sits, and reads as if a professional MMORPG studio wrote it;
   you understand it the first time, without knowing how the game works inside;

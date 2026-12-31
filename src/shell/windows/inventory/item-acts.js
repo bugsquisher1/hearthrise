@@ -7,14 +7,17 @@
 // the window first (`sc.ask`); a plain stack under ASK_FROM gp sells at once (owner: "rapid, repeated inventory management"). After an act that takes
 // the item out of the bag, the next one is picked (item-facts.js afterIt).
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/salvage.js';
 import '../../../data/text/late/details.js';
 import { ITEMS } from '../../../data/items.js';
 import { gold } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { nameOf } from '../../../session/item-sections.js';
-import { sellPiece, breakPiece, givePiece, lockPieces } from '../../../session/piece-intents.js';
+import { sellPiece, givePiece, lockPieces } from '../../../session/piece-intents.js';
+import { raisePiece, salvageRares, yieldOf } from '../../../session/salvage.js';
+import { busyWords, gotWords, isSalvage } from '../../salvage-words.js';
+import { pickForged } from '../../../session/hearth-forge.js';
 import { lateImport } from '../../../utils/late-import.js';
-import { breakParts } from '../../../core/break-down.js';
 import { runIntent, refusalText } from '../../intent-words.js';
 import { itemName } from '../../widgets/bits.js';
 import { isRareOnly } from '../../hunt-ground-facts.js';
@@ -22,10 +25,10 @@ import { isSuperRare, handsDropped, equipOps } from '../../bag-model.js';
 import { huntGear } from '../../gear-gate.js';
 import { isWorn } from './item-facts.js';
 import { actPair } from '../../pair-view.js';
-import { itemOf, heroFacts, slotFor, verdictFor } from '../../item-verdicts.js';
+import { itemOf, heroFacts, roleMove, slotFor, verdictFor } from '../../item-verdicts.js';
 import { depositChest } from '../../open-chest.js';
 import { clearSelection, pressSelect } from './selection.js';
-import { orderOf, rareKey, sellPicked, breakAll, putAway } from './rare-picks.js';
+import { orderOf, rareKey, sellPicked, putAway } from './rare-picks.js';
 import { stateOf, confirmFor, primaryOf } from './state.js';
 import { itemDoors } from './actions.js';
 import { putOn } from './piece-acts.js';
@@ -98,7 +101,10 @@ export function actItem(ctx, action, ev, el, repaint) {
   switch (action) {
     case 'primary': return primary(st, sub, repaint);
     case 'it-wide': sc.wide = !sc.wide; repaint(); return true;
-    case 'it-rest': sc.itMore = sc.itMore === sub.key ? null : sub.key; repaint(); return true;
+    case 'it-rest': case 'it-rework': {
+      const key = sub.key + (sub.piece && !sub.slot ? (action === 'it-rework' ? ':rework' : ':more') : '');   // a Rare has two groups (item-presses.js foldOf)
+      sc.itMore = sc.itMore === key ? null : key; repaint(); return true;
+    }
     case 'it-below': toFoot(el); return true;
     case 'it-equip': putOnHero(st, sub, heroAt(st, el.getAttribute('data-hero')), repaint, false, el.getAttribute('data-slot')); return true;
     case 'it-unequip': D.wear(st, repaint, sub.slot, null, 'item'); return true;
@@ -115,6 +121,7 @@ export function actItem(ctx, action, ev, el, repaint) {
     case 'it-ask': ask(st, sub, el); repaint(); return true;
     case 'it-no': sc.ask = null; repaint(); return true;
     case 'it-yes': sayYes(st, sub, repaint, send, Number(el.getAttribute('data-all')) || 0); return true;
+    case 'it-take': if (sub.piece && sub.piece.forge) send(() => pickForged(st.account, st.cs, sub.piece, el.getAttribute('data-trait')), t('salvage.taking'), () => '', 'item'); return true;
     case 'it-rule': sc.ask = null; D.doRule(st, sub.id, el.getAttribute('data-rule'), repaint); return true;
     default: return false;
   }
@@ -153,7 +160,7 @@ function keyItem(ctx, st, ev, el, repaint) {
   /* a slot's list shuts before the window, with an item open or none (H13) */
   if (ev.key === 'Escape' && sc.slot && !(sc.menu || sc.confirm || sc.cache || sc.carry || (typing && sc.query))) { Object.assign(sc, { slot: null, reroll: null }); repaint(); return true; }
   if (typing || !sub || sc.menu || sc.confirm) return false;
-  if (ev.key === 'Escape') { if (sc.cache) sc.cache = null; else if (sc.slot) return false; else if (sc.ask) sc.ask = null; else if (sc.itMore === sub.key) sc.itMore = null; else open(sc, {}); repaint(); return true; }
+  if (ev.key === 'Escape') { if (sc.cache) sc.cache = null; else if (sc.slot) return false; else if (sc.ask) sc.ask = null; else if (sc.itMore && sc.itMore.startsWith(sub.key)) sc.itMore = null; else open(sc, {}); repaint(); return true; }
   if (/^Arrow/.test(ev.key)) { if (sc.piece || sc.worn) shut(sc); return false; }
   const cell = el && el.classList && (el.classList.contains('hw-pocket') || el.classList.contains('hw-inv'));
   return ev.key === 'Enter' && cell && !sub.slot && !sub.piece && !sc.pending ? primary(st, sub, repaint) : false;
@@ -171,7 +178,7 @@ function primary(st, sub, repaint) {
   return false;
 }
 
-/* the menu's Equip of a weapon that takes the other hand's piece off asks in the window at once, as the window's own Equip does (town review T105) */
+/* the menu's Equip of a weapon that takes the other hand's piece off, or changes the hero's role, asks in the window at once, as the window's own Equip does (town review T105) */
 MENU.act = (ctx, action, repaint, el) => {
   const st = stateOf(ctx), { sc } = st, id = sc.menu && sc.menu.id;
   if (action !== 'm-equip' || !id || sc.pending) return false;
@@ -184,18 +191,20 @@ MENU.act = (ctx, action, repaint, el) => {
   return true;
 };
 
-/* does wearing the stack `id` on the viewed hero take the other hand's piece off? */
+/* does wearing the stack `id` on the viewed hero take the other hand's piece off, or change its role? */
 function emptiesHand(st, id) {
   const slot = isWorn(id) && !huntGear(st.cs) ? slotFor(itemOf(id), heroFacts(st.cs)) : null;
-  return !!slot && !!handsDropped(slot, equipOps(slot, id, st.eq), st.eq);
+  return !!slot && (!!handsDropped(slot, equipOps(slot, id, st.eq), st.eq) || !!roleMove(verdictFor(itemOf(id), heroFacts(st.cs), slot)));
 }
 
-/** Put it on hero `cs`: ONE intent, into slot `at`, else the one the comparison read (item-verdicts.js slotFor), after a yes when the other hand empties. */
+/** Put it on hero `cs`: ONE intent, into slot `at`, else the one the comparison read (item-verdicts.js slotFor), after a yes when the other hand empties or the hero's role changes. */
 function putOnHero(st, sub, cs, repaint, sure = false, at = null) {
   const { sc } = st, me = heroFacts(cs), row = me && verdictFor(itemOf(sub.piece || sub.id), me, at);
   if (!row || !row.slot || row.need || huntHold(row, sub.id, sub.piece)) return;
   const mine = cs === st.cs, off = handsDropped(row.slot, equipOps(row.slot, sub.id, me.eq), me.eq), hero = nameOf(cs) || '';
-  if (off && !sure && !huntGear(cs)) { sc.ask = { kind: 'hands', key: sub.key, to: cs.slot, hero, off: itemName(off) }; repaint(); return; }
+  /* ...and when it changes what the hero does (a player's report, 2026-12-28: a tank stood 14 hours with a wand) */
+  const move = roleMove(row);
+  if ((off || move) && !sure && !huntGear(cs)) { sc.ask = { kind: 'hands', key: sub.key, to: cs.slot, hero, off: off ? itemName(off) : '', move }; repaint(); return; }
   sc.ask = null;
   afterIt(st, sub, { slot: mine ? row.slot : null });
   if (!sub.piece) {
@@ -252,15 +261,15 @@ function sayYes(st, sub, repaint, send, all = 0) {
   if (a.kind === 'sell' && p.sell !== a.total) { sell(st, sub, repaint); return; }
   /* one of several: a copy goes, so the window stays on the cell. `all`: as many as the press said, the cell's own Rare last. What a refusal cut short is said after what was done */
   const many = sub.same.length > 1, one = sub.same[0], cut = (r, words) => words + (r && r.stopped ? ' ' + refusalText(r.stopped, st.cs) : '');
-  if ((all || !many) && a.kind !== 'friend') afterIt(st, sub);
+  if ((all || !many) && (a.kind === 'sell' || a.kind === 'salvage')) afterIt(st, sub);
   if (a.kind === 'sell' && all) { send(() => sellPicked(st, [], sub.same.slice(0, all)), t('bag.selling'), (r) => cut(r, t('bag.piece_sold', { gold: gold(r.paid) })), null); return; }
   if (a.kind === 'sell') { send(() => sellPiece(st.account, st.cs, one), t('bag.selling'), () => t('bag.piece_sold', { gold: gold(one.sell) }), null); return; }
-  if (a.kind === 'break') {
-    const parts = breakParts(p) || [], got = (n) => t('bag.broke', { parts: parts.map((x) => t('bag.break_part', { count: x.qty * n, name: itemName(x.id) })).join(', ') });
-    if (all) send(() => breakAll(st, sub.same.slice(0, all)), t('bag.breaking'), (r) => cut(r, got(r.n)), null);
-    else send(() => breakPiece(st.account, st.cs, one), t('bag.breaking'), () => got(1), null);
+  if (a.kind === 'salvage') {
+    const go = all ? sub.same.slice(-all) : [one], got = isSalvage(st.cs, go) ? yieldOf(st.cs, go) : null;
+    if (got) send(() => salvageRares(st.account, st.cs, go), busyWords(), () => gotWords(got, st.cs), null);
     return;
   }
+  if (a.kind === 'raise') { send(() => raisePiece(st.account, st.cs, p), t('salvage.adding'), () => '', 'item'); return; }
   const seat = a.kind === 'friend' ? friendSeats(st, p).find((x) => x.user + ':' + x.slot === a.to) : null;
   if (!seat) { repaint(); return; }
   afterIt(st, sub, HANDED);

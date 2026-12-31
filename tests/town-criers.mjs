@@ -28,6 +28,7 @@
 //   TC-10 THE POINTERS (Tyler 2026-12-23: "Town crier needs to say different shit than just talking about blessings ... a bunch of them"):
 //         a Level 12 hero with nothing left undone hears many tips, none twice, no faster than pointerMs, each inside its Levels and with no
 //         {placeholder} left in its words; a reload carries on with the tips this device has not heard; the Blessing is one tip among them
+//   TC-12 no crier's tip reaches the Game Master's account (Tyler 2026-12-27)
 //   TC-11 MUTED (Tyler 2026-12-25: "Add an option to mute the town crier stuff"): the Town Crier off in Settings > Chat hides the townsfolk's tips
 //         and the lines other players paid for, and counts none as unread; every other line stays, and so does a line this account paid for;
 //         the setting reaches every open hero, holds after a reload, and on again the held lines are back
@@ -74,7 +75,7 @@ function sections(M, o = {}) {
   const weapon = Object.keys(M.items.ITEMS).find((id) => M.items.ITEMS[id].slot === 'weapon' && M.items.ITEMS[id].tier === 2);
   const done = o.done === true;
   return {
-    name: 'Odalys',
+    gm: o.gm === true, name: 'Odalys',
     level: { xp: o.xp || (done ? 500 : 0), level: o.lv || 1, into: 0, need: 100 },
     state: { level_xp: o.xp || (done ? 500 : 0) },
     hunt: o.hunt === undefined ? null : o.hunt,
@@ -357,6 +358,15 @@ async function pureRules(M) {
     if (m.at(20 * MIN + SEC + CRIER_CLOCK.firstMs).length !== 1) fail('TC-5 Show tips on again, and no crier line came back');
   }
 
+  // TC-12
+  {
+    const { acct } = account(M, [hero(M, { gm: true })]);
+    acct.social.chat.start();
+    await tick();
+    const m = mounted(M, acct);
+    m.at(0);
+    if (m.at(CRIER_CLOCK.firstMs).length || m.at(20 * MIN).length) fail('TC-12 a crier spoke to the Game Master');
+  }
   // TC-11
   {
     const row = (n, more) => Object.assign({ id: UID.slice(0, -1) + n, channel: 'global', from_id: UID.replace(/^1/, '2'), from_name: 'Maela', from_slot: 0, from_level: 12, body: 'line ' + n, created_at: '2027-01-15T08:00:0' + n + 'Z' }, more);
@@ -404,9 +414,9 @@ async function pureRules(M) {
   // TC-7
   {
     const L = M.launcher;
-    /* the two cards read are the ACCOUNT's (src/session/account-coach.js, 1039): every hero of it, and every reload, holds the same coach */
+    /* the cards read are the ACCOUNT's (src/session/account-coach.js, 1039): every hero of it, and every reload, holds the same coach */
     const coach = {};
-    const taught = new M.accountCoach.AccountCoach(null, { read: ['styles', 'tamsins_rats'] });
+    const taught = new M.accountCoach.AccountCoach(null, { read: ['styles', 'tamsins_task'] });
     const ctxOf = (cs, peers) => { if (!cs.accountCoach) cs.accountCoach = taught; for (const x of peers || []) if (!x.accountCoach) x.accountCoach = taught;
       return { character: cs, account: { characters: () => peers || [cs] }, wm: { openIds: () => [], rows: () => [], isOpen: () => false }, now: () => 1000 }; };
     /* past the first three days (src/shell/coach-rest.js firstTownOf: under Level 25 a Got it in town quiets nothing, 2026-12-25): the quiet
@@ -492,6 +502,7 @@ async function pureRules(M) {
 
 /* ── THE MUTANTS: each must turn a rule red. ── */
 const MUTANTS = [
+  ['TC-12 the criers call the Game Master', 'src/shell/town-criers.js', ' || gmOf(cs) || hidden()', ' || hidden()'],
   ['the smith calls a hero with no salts (new-player test 2026-12-22)', 'src/session/crier-facts.js', "\n      && heldOf(bag, r.quote.kit) + heldOf(bank, r.quote.kit) >= r.quote.kits)", ')'],
   ['the smith never sees salts in Storage', 'src/session/crier-facts.js', ' + heldOf(bank, r.quote.kit)', ''],
   ['a line stands after its task is paid', 'src/shell/town-criers.js', '    takeBack(cs);\n', ''],

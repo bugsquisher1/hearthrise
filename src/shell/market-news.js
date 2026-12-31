@@ -10,7 +10,7 @@
 import { whole } from '../render/format.js';
 import { itemNameFor } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
-import { pieceName, standingWord } from './piece-words.js';
+import { pieceName, titleOf } from './piece-words.js';
 import { PIECE_RARITIES } from '../session/edge-intents.js';
 import { moldFactsOf } from '../session/piece-sections.js';
 
@@ -37,7 +37,7 @@ export function pieceFactsOf(r) {
 }
 
 /** "Rare Iron Helm", "Signature Ashen Crown": a piece's name with its rarity. */
-export const pieceTitle = (p) => (p.rarity === 'mold' ? pieceName(p) : (standingWord(p) + ' ' + pieceName(p)).trim());
+export const pieceTitle = (p) => (p.rarity === 'mold' ? pieceName(p) : titleOf(p));
 
 /** One row of the account's 30-day market history (hr_market_mine); `piece` the single piece it moved, else null. `item` is null only on a
     Wanted for any Rare of a kind; `via` says how a purchase came about (1804-market-word-push.sql). */

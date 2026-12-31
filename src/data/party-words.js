@@ -7,8 +7,7 @@
 // PURE ESM.
 // ════════════════════════════════════════════════════════════════════════
 import { END_REASON_COPY, NO_KILL_END_MIN } from './hunt-sessions.js';
-import { RISKS } from './danger.js';
-import { t } from './player-text.js';
+import { RISKS, SAFE_DEPTH } from './danger.js';
 import { say, loc, joinWords } from './lang.js';
 
 /* A notice's line: {who} the other player's hero, {name} this hero, {ground} the ground a warning names ("Mosslight Glade"). */
@@ -25,17 +24,14 @@ export const PARTY_NOTICE_WORDS = Object.freeze({
   /* the leader was away and a friend of theirs leads now (1587-friends-stay-grouped.sql); a friend's Carry on took this hero hunting (1588) */
   led: '{who} now leads the party',
   brought: '{who} started a hunt at {ground} with {name}',
-  /* with no Risk on it (a ground off the Danger scale) its words hold on every one: on Careful and Steady nobody dies (QA pass 9 F6) */
+  /* with no Risk on it (a ground off the Danger scale) its words hold everywhere (QA pass 9 F6) */
   ground_warn: '{who} picked {ground}, above {name}’s Level',
 });
 
-/* ...and on the Danger scale, the Risk the leader picked ({risk}: the Hunts page's own word for it, hunts.stance_*; 12-targets 12, 1112-party-notice-risk.sql).
-   A death is said on the one Risk that can kill, the one that never breaks a pull off (danger.js RISKS breakOff; RD-Q3 a). That Risk is told of on any
-   ground, before the leader's hunt starts (1912-party-told-before-bold.sql), so the Level is said only of heroes under it (ctx.under). */
-const GROUND_WARN = loc(Object.freeze({ risk: '{who} picked {ground} on {risk}', under: '{who} picked {ground} on {risk}, above {name}’s Level' }));
-/* A BOSS ROOM the leader is about to open on a Risk that can kill (BR-1, 12-targets 15.2 part 6; 1117-boss-room-risk.sql): {boss} as a sentence
-   names him; a keyed hall is opened, a boss is called out. The other Risks fall back, so the server writes none. */
-const ROOM_WARN = loc(Object.freeze({ call: '{who} calls out {boss} on {risk}', hall: '{who} opens {boss}’s hall on {risk}' }));
+/* ...and on the Danger scale, a hunt the leader takes past SAFE_DEPTH, where heroes can die (the server tells it by the stance: hero_plans.risk follows the
+   Depth Limit, 3600-one-depth-rule.sql). It is told of on any ground, before the leader's hunt starts (1912-party-told-before-bold.sql), so the Level is said
+   only of heroes under it (ctx.under). */
+const GROUND_WARN = loc(Object.freeze({ risk: '{who} picked {ground}, past Depth {n}', under: '{who} picked {ground}, above {name}’s Level', both: '{who} picked {ground}, past Depth {n} and above {name}’s Level' }));
 
 /* Why a friend's own end sent this hero home (`end_by_why`, an END_ORDER name; never a Leave or a change of ground, hunt-sessions.js
    LEAVES_ALONE). An unknown name keeps the plain line. Every one is
@@ -66,15 +62,14 @@ export function cameHomeWords(reason, by, why, hero) {
   return line.replace('{member}', (by && String(by)) || say('A party member')).replace('{name}', (typeof hero === 'string' && hero) || say('the hero'));
 }
 
-/** One notice as a line, or '' for a kind this client does not know. `ctx`: { name, ground, room: the boss room `n.hunt` is (boss-halls.js roomOfHunt) or null }. Pure.
+/** One notice as a line, or '' for a kind this client does not know. `ctx`: { name, ground }. Pure.
     @param {any} n
-    @param {{ name?: string, ground?: string|null, room?: { kind: string, boss: string }|null, under?: boolean }} [ctx] */
+    @param {{ name?: string, ground?: string|null, under?: boolean, many?: boolean }} [ctx] */
 export function noticeWords(n, ctx = {}) {
   const risk = n && n.kind === 'ground_warn' && typeof n.risk === 'string' && Object.prototype.hasOwnProperty.call(RISKS, n.risk) ? n.risk : null;
-  const room = risk && ctx.room && Object.prototype.hasOwnProperty.call(ROOM_WARN, ctx.room.kind) ? ctx.room : null;
-  const line = risk ? (room ? ROOM_WARN[room.kind].replace('{boss}', room.boss) : GROUND_WARN[ctx.under === false ? 'risk' : 'under']).replace('{risk}', t('hunts.stance_' + risk)) + (RISKS[risk].breakOff === false ? '. ' + say('{name} can die there.') : '')
+  const line = risk ? GROUND_WARN[RISKS[risk].breakOff !== false ? 'under' : ctx.under === false ? 'risk' : 'both'].replace('{n}', String(SAFE_DEPTH)) + (RISKS[risk].breakOff === false ? '. ' + say(ctx.many ? '{names} can die there.' : '{name} can die there.') : '')
     : n && Object.prototype.hasOwnProperty.call(PARTY_NOTICE_WORDS, n.kind) ? PARTY_NOTICE_WORDS[n.kind] : '';
-  return line.replaceAll('{who}', n ? n.who : '').replaceAll('{name}', ctx.name || say('the hero')).replaceAll('{ground}', ctx.ground || say('a hunt'));
+  return line.replaceAll('{who}', n ? n.who : '').replaceAll(/\{names?\}/g, () => ctx.name || say('the hero')).replaceAll('{ground}', ctx.ground || say('a hunt'));
 }
 
 /** "Oren", "Oren and Tibb", "Oren, Tibb and Mira". Pure. */

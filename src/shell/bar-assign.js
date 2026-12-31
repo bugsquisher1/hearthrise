@@ -17,8 +17,9 @@
 import { BAR_SLOTS } from '../data/hunt-hud.js';
 import { CONSUMABLES } from '../data/consumables.js';
 import { attackItem } from '../core/hunt/conditions.js';
-import { pairedWith } from '../data/abilities.js';
-import { settingsOf, wireSlot } from '../session/hunt-sections.js';
+import { rivalsOf } from '../data/abilities.js';
+import { settingsOf, settingsView, wireSlot } from '../session/hunt-sections.js';
+import { treesOf } from '../session/played-slot.js';
 import { kindOf } from './bag-model.js';
 import { startConditions, moveOffWeapon } from './bar-draft.js';
 import { roomAtEnd } from './bar-groups.js';
@@ -65,6 +66,24 @@ export async function assignToBar(cs, id, at) {
   const wire = putOnBar(Array.from({ length: SLOTS }, (_, i) => wireSlot(s.slots[i])), id, at);
   if (!wire) return { ok: false, error: 'bar_full' };
   return cs.setHuntOptions(s.preset, { slots: wire });
+}
+
+/** A TALENT TREE'S BIG MOVE ON THE BAR (abilities.js `tree`; the Talents window's press), as it starts: in the place of the first of the two abilities it
+    stands instead of, any other of them off the bar, else under every ability already there. Null with no room. Pure. */
+export function withTreeSkill(bar, id, discipline) {
+  const mine = (w) => !!w && w.action.type === 'ability' && rivalsOf(id).includes(w.action.id), at = bar.findIndex(mine), slot = moveSlot(id, discipline);
+  if (at >= 0) return bar.map((w, i) => (i === at ? slot : mine(w) ? null : w));
+  const room = roomAtEnd(bar);
+  return room && room.bar.map((w, i) => (i === room.slot ? slot : w));
+}
+/** Send it: one intent, the whole bar restated. */
+export async function putTreeSkill(cs, id) {
+  const s = settingsOf(cs);
+  if (!s || !s.discipline) return { ok: false, error: 'no_bar' };
+  if (!moveReady(id, s.discipline, skillsOf(cs), treesOf(cs))) return { ok: false, error: 'not_for_bar' };
+  const bar = withTreeSkill(Array.from({ length: SLOTS }, (_, i) => wireSlot(s.slots[i])), id, s.discipline);
+  if (!bar) return { ok: false, error: 'bar_full' };
+  return cs.setHuntOptions(s.preset, { slots: bar });
 }
 
 /** `bar` (the wire shape) with `id` on it: at slot `at`, else before the store's supply of its kind, else in the first empty slot. Null when it is full. Pure. */
@@ -120,7 +139,7 @@ async function assignMoves(cs, ids) {
   const todo = (Array.isArray(ids) ? ids : []).filter((id, i, all) => all.indexOf(id) === i && !held.has(id) && moveReady(id, s.discipline, skills));
   if (!todo.length) return { ok: true };
   /* one of a pair the bar already plays the other of is the player's choice (Hunt prep), never added beside it (abilities.js `pair`) */
-  const add = todo.filter((id, i) => !held.has(pairedWith(id)) && !todo.slice(0, i).includes(pairedWith(id)));
+  const add = todo.filter((id, i) => !rivalsOf(id).some((o) => held.has(o) || todo.slice(0, i).includes(o)));
   if (!add.length) return { ok: false, error: 'bar_full' };
   const free = wire.map((w, i) => (w ? -1 : i)).filter((i) => i >= 0);
   if (free.length < add.length) return { ok: false, error: 'bar_full' };
@@ -170,9 +189,22 @@ export function barAfterSwap(set) {
  */
 export function tidyBarAfterSwap(cs, ops) {
   const s = settingsOf(cs);
-  const next = ops.weapon || ops.shield ? barAfterSwap(s) : null;
+  const next = s && (ops.weapon || ops.shield) ? barFromOwn(cs, s) : null;
   if (!next) return null;
   return cs.setHuntOptions(s.preset, { slots: next });
+}
+
+/* THE PLAYER'S OWN ORDER COMES BACK WITH THE WEAPON (the third party audit, 134: a weapon tried and put back left the abilities every weapon can use in front
+   of its own): what a swap reordered is worked out from the order before the first swap for as long as the bar is as the swaps left it. An edit makes that the
+   order. Each weapon reads the bar as its own abilities (hunt-sections.js playedSlot), so both are read as the worn one's. By character and preset, this session only. */
+const OWN = new WeakMap();
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+export function barFromOwn(cs, s) {
+  const read = (slots) => { const v = settingsView({ preset: s.preset, discipline: s.discipline, slots }, treesOf(cs)); return Array.from({ length: SLOTS }, (_, i) => wireSlot(v.slots[i])); };
+  const now = Array.from({ length: SLOTS }, (_, i) => wireSlot(s.slots[i])), kept = OWN.get(cs) || OWN.set(cs, new Map()).get(cs), k = kept.get(s.preset);
+  const own = k && same(read(k.left), now) ? read(k.own) : now, left = barAfterSwap({ discipline: s.discipline, slots: own }) || own;   // `own` is kept as the player had it, never as another weapon reads it
+  kept.set(s.preset, { own: own === now ? now : k.own, left });
+  return same(left, now) ? null : left;
 }
 
 /* The first working store slot of the kind this own stack is, whose place it takes; -1 with none on the bar. (A store row is no bag item: barKind holds it off this path.) */

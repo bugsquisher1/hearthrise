@@ -52,7 +52,7 @@ the post-signup welcome, clickable activity bar, and market form fix were
 - **P2 — Character portrait area is empty.** Just a tiny hex-shape glyph in the parchment box. Already noted in original list.
 - **P2 — Activity sidebar tile icons faint.** The icon-fallback color/size CSS fix is queued in v=100/101 but not yet on live; will land with the next push.
 - **P2 — Tree option icons (Oak/Willow/Maple/Yew) very faint** in Activities → Woodcutting. Same icon-fallback styling issue.
-- **P2 — Topbar / Profile state mismatch.** Topbar shows email `themphill22+1@gmail.com` while Profile says "Offline play · sign in to sync." Likely cached topbar state from a previous signed-in session — auth state didn't flush down to Profile render. Worth investigating; possibly fixed by the auth re-render hook from v=94.
+- **P2 — Topbar / Profile state mismatch.** Topbar shows the account's email while Profile says "Offline play · sign in to sync." Likely cached topbar state from a previous signed-in session — auth state didn't flush down to Profile render. Worth investigating; possibly fixed by the auth re-render hook from v=94.
 - **P3 — Activity bar click-to-jump:** doesn't work yet because `activity-bar-clickable.js` is in v=101, not yet deployed.
 
 ### Items still owed (uncommitted local changes, need push)

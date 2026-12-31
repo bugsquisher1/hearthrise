@@ -38,14 +38,21 @@ export const TALLY_TEXT = Object.freeze({
   head_board: 'Task Board',
 
   /* A held task's entry: what she pays for it (her board's own line), and a done one's next step. */
-  get: 'Reward: {gold} and {pick}',
+  /* her pick follows what the hero wears when she pays (2027-04-08-tally-worn.sql) */
+  get_swap: 'If a hero already wears equal or better gear in that slot, another item is given instead.',
+  get: 'Reward per Hero: {gold} and {pick}',
+  /* ...and what the player's heroes that hold it get together: {n} items, each hero its own */
+  get_party: { one: 'Party Total: {gold} and {n} item', other: 'Party Total: {gold} and {n} items' },
+  pay_each: '{gold} per\u00a0Hero',
+  pay_party: 'Party Total: {gold}',
   /* THE DAILY CACHE (1555-tally-daily-board.sql): a task whose ground pays its sealed cache today; one a hero a day */
-  get_cache: 'Reward: {gold} and {pick}. Daily Cache: {cache}',
+  get_cache: 'Reward per Hero: {gold} and {pick}. Daily Cache: {cache}',
   cache_open: 'Daily Cache: Available',
   cache_claimed: 'Daily Cache: Claimed',
   cache_why: 'You can earn one cache a day, from the first cache task you finish. Opening it costs gold, and you choose one of the three items inside.',
   /* {items} the pieces two of her tasks pay (tally.js onceWords) */
-  once: 'First Task Bonus: {items}',
+  once: 'First Completed Task Only: {items}',
+  pick_once: '{pick} (first completed task only)',
   done_hunting: 'Complete. Collect in town.',
   done_town: 'Complete. Paying out…',
   /* her day's pay is used up: paid after the reset her header counts down to (critic 1 F8, 2026-12-13: "tomorrow" beside "resets in 2 h") */

@@ -67,6 +67,8 @@ const NAME_REASON = Object.freeze({
 /** The words a refusal shows, from the one refusal table (src/data/refusal-words.js). Pure. */
 /** The step's line after a weapon is picked: "Pick how this hero fights first" is answered, so it goes; any other line stays. Pure. */
 export const lineAfterPick = (line) => (line === t('heroes.pick_needed') ? '' : line);
+/** Play stands back until there is a name and a weapon (round 10: a phone player pressed it twice and was refused twice). A press still says what is missing. Pure. */
+export const playWaits = (set, name) => !set || name.trim().length < 3;
 /** ...and after a name edit: only the pick-first line stays ("Name taken" stood under a new name). Pure. */
 export const lineAfterName = (line) => (line === t('heroes.pick_needed') ? line : '');
 
@@ -289,6 +291,9 @@ export function renderHeroCreate(card, o) {
     repaint();
   };
 
+  const ready = () => confirm.toggleAttribute('data-wait', playWaits(picked, input.value));
+  ready();
+
   async function submit() {
     if (busy || gone) return;
     msg.textContent = '';
@@ -296,7 +301,7 @@ export function renderHeroCreate(card, o) {
     const name = input.value.trim().replace(/\s+/g, ' ');
     if (name.length < 3) { msg.textContent = t(NAME_REASON.short); input.focus(); return; }
     /* the first choice a player makes is theirs: nothing is picked for them, and Enter town says so */
-    if (!picked) { msg.textContent = t('heroes.pick_needed'); const w = card.querySelector('.hero-way'); if (w) w.focus(); return; }
+    if (!picked) { msg.textContent = t('heroes.pick_needed'); /* on a touch screen the focus ring alone looked like a weapon chosen */ const w = card.querySelector('.hero-way'); if (w) focusOffTouch(w); return; }
     hold(t('heroes.creating'));   // stays off until the server answers
     if (!tried || tried.name !== name || tried.set !== picked) tried = { name, set: picked, key: globalThis.crypto.randomUUID() };
     const r = await o.create(name, colorsNow(), tried.key, picked);
@@ -322,7 +327,7 @@ export function renderHeroCreate(card, o) {
     if (way) {
       const set = way.getAttribute('data-hero-set');
       if (!STARTER_SETS[set] || made) return;
-      picked = set;
+      picked = set; ready();
       msg.textContent = lineAfterPick(msg.textContent);
       for (const b of card.querySelectorAll('[data-hero-set]')) b.setAttribute('aria-pressed', String(b === way));
       const note = card.querySelector('.hero-note dd');
@@ -362,7 +367,7 @@ export function renderHeroCreate(card, o) {
   };
   card.addEventListener('click', onClick);
   card.addEventListener('keydown', onKey);
-  const onName = () => { msg.textContent = lineAfterName(msg.textContent); repaint(); };
+  const onName = () => { msg.textContent = lineAfterName(msg.textContent); ready(); repaint(); };
   input.addEventListener('input', onName);
   focusOffTouch(input);
   const unwatchHow = watchHowMore(card);

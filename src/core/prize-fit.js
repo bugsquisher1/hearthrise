@@ -44,7 +44,7 @@ import { isShield } from '../data/shields.js';
 import { CUT_IDS, baseOfCut } from '../data/gear-cuts.js';
 import { OFF_WEAPON_PM, OFF_WEIGHT_PM } from '../data/loot-bands.js';
 import { PLAIN_PIECES } from '../data/base-drops.js';
-import { roleKeyOf, disciplineOf, ROLE_KEYS, WEIGHT_FOR_ROLE } from '../data/hunt-roles.js';
+import { roleKeyOf, disciplineOf, ROLE_KEYS, suitedWeight } from '../data/hunt-roles.js';
 
 const own = (o, k) => !!o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k);
 /* the weight-bearing slots a hero's worn weight is read from (src/core/upgrade-pick.js wornWeightOf reads the same four) */
@@ -74,7 +74,7 @@ export function wayOf(equipment, items = ITEMS) {
   const most = WEIGHTS.reduce((a, w) => (n[w] > n[a] ? w : a), 'heavy');
   const key = roleKeyOf(weapon, null), role = ROLE_KEYS[key] ? ROLE_KEYS[key].roles[0] : null;
   const shield = own(eq, 'shield') && own(items, eq.shield) && isShield(items[eq.shield]);
-  return { discipline, shield, weight: n[most] ? most : (WEIGHT_FOR_ROLE[role] || null) };
+  return { discipline, shield, weight: n[most] ? most : suitedWeight(role, weapon) };
 }
 
 /** Does item `it` fit way `way` (wayOf)? A row the catalogue does not hold fits nobody. Pure. */

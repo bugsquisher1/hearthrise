@@ -50,6 +50,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { BOSS, NAMED, ADD, ROOM, FROM, KEY, PRIZE, ROWS, hallGround, hallSource } from './boss-hall-fixture.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { pressTold } from './_told-party.mjs';
+import { playOn } from './_old-room-stance.mjs';
 import { BOSS_CALLS } from '../src/data/boss-calls.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -92,11 +93,8 @@ async function as(db, uid, sql, params) {
   await db.query('delete from public.hr_rate_counters where user_id = $1', [uid]);
   try { const v = await one(db, sql, params); await db.query('commit'); return v; } catch (e) { await db.query('rollback'); throw e; }
 }
-/* THE ROOM'S RISK (1117-boss-room-risk.sql): a job is Bold's unless it names another (a fight played to its end, as every hall was). */
-async function pickRisk(db, uid, risk) {
-  const r = await as(db, uid, 'select public.hr_hunt_room_risk_set(0, $1, $2, $3::uuid)', [ROOM, risk || 'bold', idem()]);
-  if (!r || r.ok !== true) throw new Error('harness: the Risk answered ' + JSON.stringify(r));
-}
+/* THE ROOM'S STANCE: a job plays its fight to its end, as a hall opened before 3691-boss-no-risk.sql on Bold does, unless it names another; '' is the shipped rule (_old-room-stance.mjs). */
+const pickRisk = (db, uid, risk) => playOn(db, uid, ROOM, risk === undefined ? 'bold' : risk);
 const enter = (db, uid, key, hall = FROM) => as(db, uid, 'select public.hr_boss_hall_enter(0, $1, $2::uuid)', [hall, key || idem()]);
 
 /* The fixture rows in every MONSTERS the edge reads, and out again. */
@@ -341,8 +339,8 @@ const JOBS = [
   { name: 'the kill', want: ['boss_felled'], level: 60, uids: [0, 1], paid: true },
   /* a room reads its monsters' own numbers (amount.js atOwnLevel), so the doomed pairs meet a boss who hits for more than bare heroes mend */
   { name: 'a death', want: ['died', 'party_member_died'], or: ['died'], level: 1, uids: [2, 3], gear: [{}, {}], rows: { [BOSS]: { hp: 100000, atk: 200 } } },
-  /* BR-1: the same doomed pair on Steady: turned back, the key spent, no death, no prize */
-  { name: 'a fall back', want: ['fell_back'], level: 1, uids: [7, 8], gear: [{}, {}], rows: { [BOSS]: { hp: 100000, atk: 200 } }, risk: 'steady' },
+  /* 3691-boss-no-risk.sql: the same doomed pair on the shipped rule, over an old Bold pick: turned back, the key spent, no death, no prize */
+  { name: 'a fall back', want: ['fell_back'], level: 1, uids: [7, 8], gear: [{}, {}], rows: { [BOSS]: { hp: 100000, atk: 200 } }, risk: '' },
   { name: 'the limit', want: ['boss_time'], level: 60, uids: [4, 5], rows: { [BOSS]: { hp: 100000000, atk: 1, aim: 1 }, [NAMED]: { hp: 10000000, atk: 1, aim: 1 }, [ADD]: { hp: 10000000, atk: 1, aim: 1 } } },
   { name: 'a lone kill', want: ['boss_felled'], level: 60, uids: [6], lone: true, paid: true },
 ];
@@ -360,7 +358,7 @@ async function bothDoors(door, boot, restore) {
     const lx0 = await q(db, 'select user_id, level_xp from public.player_state where user_id = any($1::uuid[]) and slot = 0 order by user_id', [uids]);
     await pickRisk(db, uids[0], job.risk);
     /* TOLD FIRST (1912): the other player's hero is told of a hall on a Risk that can kill; that press opens nothing and spends no key */
-    const told = lone || (job.risk || 'bold') !== 'bold' ? null : await pressTold(db, () => enter(db, uids[0]), async () => [await keysOf(db, uids[0]), await openIn(db, pid)]);
+    const told = lone || (job.risk ?? 'bold') !== 'bold' ? null : await pressTold(db, () => enter(db, uids[0]), async () => [await keysOf(db, uids[0]), await openIn(db, pid)]);
     if (told && told.wrong) bad.push(`HD-BOTH ${door} ${job.name}: TOLD ${told.wrong}`);
     const made = told ? told.made : await enter(db, uids[0]);
     if (made.ok !== true) { bad.push(`HD-BOTH ${door} ${job.name}: the press answered ${JSON.stringify(made)}`); continue; }
@@ -455,22 +453,22 @@ async function bothDoors(door, boot, restore) {
   return { bad, ends };
 }
 
-/* HD-REUSE: one party through every hunt it starts, on one instance. Each row opens on what the row before left there. `plan` the leader's ground
-   Risk, `pick` its Risk for the room (null: none), `risk` / `room` what must stand; a `want` is the real engine's end of a hall whose boss this pair
+/* HD-REUSE: one party through every hunt it starts, on one instance. Each row opens on what the row before left there. `limit` the leader's Depth Limit on a ground (its Risk
+   follows: 3600-one-depth-rule.sql), `pick` its Risk for the room (null: none), `risk` / `room` what must stand; a `want` is the real engine's end of a hall whose boss this pair
    can't fell, no `want` a leave. 'call' is the Rat King's called room, on the same instance. */
 const DOOMED = { [BOSS]: { hp: 100000000, atk: 60000, aim: 100000, spells: [] } };
 const WALK = [
-  { on: 'ground', plan: 'bold', risk: 'bold', room: null },
+  { on: 'ground', limit: 35, risk: 'bold', room: null },
   { on: 'hall', pick: 'steady', risk: null, room: 'steady', want: 'fell_back' },
-  { on: 'ground', plan: 'careful', risk: 'careful', room: null },
+  { on: 'ground', limit: 25, risk: 'steady', room: null },
   { on: 'hall', pick: 'bold', risk: null, room: 'bold', want: 'died' },
   { on: 'hall', pick: 'careful', risk: null, room: 'careful' },
   { on: 'call', pick: 'bold', risk: null, room: 'bold' },
   { on: 'hall', pick: 'steady', risk: null, room: 'steady' },
-  { on: 'ground', plan: 'steady', risk: 'steady', room: null },
+  { on: 'ground', limit: 25, risk: 'steady', room: null },
   /* THE LEAD MOVES: the new leader's own plan and pick, never the old one's (the key is the old leader's: any seat's opens it) */
   { on: 'hall', lead: 1, pick: 'careful', risk: null, room: 'careful', want: 'fell_back' },
-  { on: 'ground', lead: 1, plan: null, risk: 'steady', room: null },
+  { on: 'ground', lead: 1, limit: null, risk: 'steady', room: null },
   { on: 'hall', lead: 1, pick: 'bold', risk: null, room: 'bold' },
 ];
 async function reuseDoors(door, boot, restore) {
@@ -485,15 +483,12 @@ async function reuseDoors(door, boot, restore) {
     const tag = `HD-REUSE ${door} ${n + 1} (${w.on} after ${n ? WALK[n - 1].on + (WALK[n - 1].want ? ' ' + WALK[n - 1].want : ' left') : 'nothing'})`;
     const uid = uids[w.lead || 0];
     await db.query('update public.hunt_parties set leader_user = $2, leader_slot = 0 where id = $1', [pid, uid]);
-    if (w.plan) {
-      const set = await as(db, uid, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', [w.plan, idem()]);
-      if (!set || set.ok !== true) throw new Error('harness: the plan answered ' + JSON.stringify(set));
+    if (w.limit) {
+      const set = await as(db, uid, 'select public.hr_hunt_depth_limit_set(0, $1, $2::uuid)', [w.limit, idem()]);
+      if (!set || set.ok !== true) throw new Error('harness: the Depth Limit answered ' + JSON.stringify(set));
     }
     const hunt = w.on === 'ground' ? FROM : w.on === 'call' ? CALL.hunt : ROOM;
-    if (w.pick) {
-      const set = await as(db, uid, 'select public.hr_hunt_room_risk_set(0, $1, $2, $3::uuid)', [hunt, w.pick, idem()]);
-      if (!set || set.ok !== true) throw new Error('harness: the pick answered ' + JSON.stringify(set));
-    }
+    if (w.pick) await playOn(db, uid, hunt, w.pick);
     for (const u of uids) await db.query("update public.player_state set hp = 1000000, stamina_ms = 36000000, stamina_at = now() where user_id = $1 and slot = 0", [u]);
     let made;
     try { made = await pressTold(db, () => (w.on === 'ground' ? start(db, uid, FROM) : w.on === 'call' ? as(db, uid, 'select public.hr_boss_call(0, $1, 1, 0, $2::uuid)', [CALL.id, idem()]) : enter(db, uid))); } catch (e) { made = { ok: false, threw: String(e.message).split('\n')[0] }; }

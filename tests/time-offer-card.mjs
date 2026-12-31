@@ -50,8 +50,9 @@ async function as(db, uid, sql, params) {
 }
 const setPurse = (db, uid, g) => db.query(`insert into public.account_wallet as w (user_id, gold) values ($1, $2)
   on conflict (user_id) do update set gold = excluded.gold, version = w.version + 1, updated_at = now()`, [uid, g]);
-/* a hero has used its Stamina: the card sells hours to one with less than its block left (OC-FULL) */
-const spend = (db, uid, ms = 0) => db.query('update public.player_state set stamina_ms = $2, stamina_at = now() where user_id = $1', [uid, ms]);
+/* a hero has used its Stamina: the card sells hours to one with less than its block left (OC-FULL),
+   and its Work Time: a hero with some left is sent to Work first (shop-window-pure.mjs SH-15) */
+const spend = (db, uid, ms = 0) => db.query(`update public.player_state set stamina_ms = $2, stamina_at = now(), work_ms = 36000000, work_day = (now() at time zone 'utc')::date where user_id = $1`, [uid, ms]);
 const rulesOf = async (db, uid) => (await db.query("select slot, up_to from public.hero_time_rules where user_id = $1 and kind = 'hunt' order by slot", [uid])).rows;
 
 async function makeHero(db, uid, n) {
@@ -82,7 +83,7 @@ async function client(base, db, uid) {
   const account = { server, characters: () => [cs] };
   const went = [];
   const wm = { openIds: () => [], rows: () => [], isOpen: () => false, goTo: (id, o) => { went.push(id + '/' + (o && o.tab)); return true; } };
-  return { cs, calls, went, ctx: { character: cs, account, wm, now: null, doc: null } };
+  return { cs, calls, went, ctx: { character: cs, account, wm, now: null, doc: null, peers: () => [cs] } };
 }
 /* A shell box whose every control is on screen (ringCoach's roots): the ring lands on the first selector of the card's way. */
 const ringRoot = () => {
@@ -270,7 +271,7 @@ const MUTANTS = [
   { arm: 'OC-PLAY', why: 'one press sets the daily buy for every hero', over: () => swap(CARD, 'answerTimeOffer(ctx.account, cs, 0, o.kind)', 'answerTimeOffer(ctx.account, cs, go ? 1 : 0, o.kind)') },
   { arm: 'OC-PLAY', why: 'the press opens nothing', over: () => swap(CARD, "  if (go) {\n", "  if (false) {\n") },
   { arm: 'OC-PLAY', why: 'a tip takes the offer\'s place', over: () => swap(COACH, '  if (offer) return offer;\n', '') },
-  { arm: 'OC-PLAY', why: 'the coach does not route the card\'s press', over: () => swap(COACH, '  if (actTimeOffer(ctx, el, action, ev)) return true;\n', '') },
+  { arm: 'OC-PLAY', why: 'the coach does not route the card\'s press', over: () => swap(COACH, '  if (actTimeOffer(ctx, el, action, ev, (id) => markCoachRead(ctx.character, { id }))) return true;\n', '') },
   { arm: 'OC-PLAY', why: 'the tip\'s ring stays on its control while the offer is up', over: () => swap(COACH, '  const all = offerOwnsCoach(ctx) ? [] : ringPlan(', '  const all = false ? [] : ringPlan(') },
   { arm: 'OC-PLAY', why: 'the ring never comes back after the answer', over: () => swap(COACH, '  return !!cs && !!offerShown(cs) && !coachCovered(wm);', '  return !!cs;') },
   { arm: 'OC-PLAY', why: 'the card pushes the block over a covered House (C1-F26)', over: () => swap(CARD, "goldFirstWords(cs) || t('coach.offer')", "t('coach.offer')") },

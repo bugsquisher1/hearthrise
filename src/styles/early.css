@@ -14,9 +14,10 @@
 :root[data-ui="iron"] .rc-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 :root[data-ui="iron"] .rc-hero { min-width: 0; padding: 0 calc(7 * var(--m-ap)); text-align: center; }
 :root[data-ui="iron"] .rc-hero + .rc-hero { border-left: 1px solid var(--k-groove); box-shadow: -1px 0 0 var(--k-void); }
-:root[data-ui="iron"] .rc-stand { position: relative; display: block; height: calc(62 * var(--m-ap)); overflow: hidden;
+:root[data-ui="iron"] .rc-stand { position: relative; display: block; height: clamp(calc(47 * var(--m-ap)), calc(100vh - 547px), calc(62 * var(--m-ap)));
   background: radial-gradient(ellipse 45% 60% at 50% 78%, color-mix(in srgb, var(--k-fire-glow) 26%, transparent), transparent 100%); }
-:root[data-ui="iron"] .rc-stand > canvas { position: absolute; z-index: 1; left: 50%; bottom: calc(10 * var(--m-ap)); width: calc(42 * var(--m-ap)); height: calc(45 * var(--m-ap)); margin-left: calc(-21 * var(--m-ap)); image-rendering: pixelated; }
+:root[data-ui="iron"] .rc-stand:has([data-wide]) { height: calc(64 * var(--m-ap)); }   /* the scythe's blade stands whole under the heading */
+:root[data-ui="iron"] .rc-stand > canvas { position: absolute; z-index: 1; left: 50%; bottom: calc(10 * var(--m-ap)); width: calc(64 * var(--m-ap)); height: calc(60 * var(--m-ap)); margin-left: calc(-34 * var(--m-ap)); image-rendering: pixelated; }
 :root[data-ui="iron"] .rc-stand > .ik-pedestal { position: absolute; left: 50%; bottom: 0; margin-left: calc(-44 * var(--m-ap)); }
 :root[data-ui="iron"] .rc-role { display: block; font: 700 var(--t-h2)/1.2 var(--f-display); color: var(--k-btn-sel); }
 :root[data-ui="iron"] .rc-does { min-height: 2.5em; margin: 0 0 calc(3 * var(--m-ap)); }
@@ -42,6 +43,26 @@
 :root[data-ui="iron"] .rc-tally dd { margin: 0; font-weight: 700; color: var(--k-gain); }
 :root[data-ui="iron"] .rc-tally .is-none dd { color: var(--k-warn); }
 :root[data-ui="iron"] .rc-msg { flex: 1; min-width: 0; margin: 0; font: 600 var(--t-small)/1.25 var(--f-ui); text-align: right; color: var(--k-warn); }
+/* a small laptop (1366x641, 1280x593): the figures stand shorter, so Start Hunt is in view; lower still the page scrolls under it (the third party audit, 2026-12-27) */
+:root[data-ui="iron"] .rc > .rc-foot { position: sticky; z-index: 2; bottom: calc(-4 * var(--m-ap)); background: var(--k-body); box-shadow: 0 calc(2 * var(--m-ap)) 0 var(--k-body); }
+/* a scythe on a laptop: no pedestal, so Name stays whole over the buttons */
+@media (min-width: 1280px) and (max-height: 800px) {
+  :root[data-ui="iron"] .rc-stand:has([data-wide]) { height: calc(56 * var(--m-ap)); }
+  :root[data-ui="iron"] .rc-stand > canvas[data-wide] { bottom: 0; }
+  :root[data-ui="iron"] .rc-stand:has([data-wide]) > .ik-pedestal { display: none; }
+}
+@media (max-height: 620px) {
+  :root[data-ui="iron"] .rc-head { padding-bottom: calc(2 * var(--m-ap)); margin-bottom: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .rc-stand { height: calc(38 * var(--m-ap)); }
+  :root[data-ui="iron"] .rc-stand > canvas { bottom: 0; }
+  :root[data-ui="iron"] .rc-stand > .ik-pedestal { display: none; }
+  :root[data-ui="iron"] .rc-does { margin-bottom: calc(1 * var(--m-ap)); }
+  /* a scythe or wings here: the second heading under the window's own name gives its line, so Name is in view without a scroll (2026-12-27) */
+  :root[data-ui="iron"] .rc:has([data-wide]) .rc-title { display: none; }
+  :root[data-ui="iron"] .rc-stand:has([data-wide]) { height: calc(53 * var(--m-ap)); }
+  :root[data-ui="iron"] .rc-stand > canvas[data-wide] { bottom: calc(-2 * var(--m-ap)); }
+  :root[data-ui="iron"] .rc:has([data-wide]) .rc-ways { margin-bottom: calc(2 * var(--m-ap)); }
+}
 
 /* ── THE CACHE: every own hero's caches in a strip, then the sealed box on its stone, or three rewards a third of it each ── */
 :root[data-ui="iron"] .cb { display: flex; flex-direction: column; margin: calc(-6 * var(--m-ap)) 0 calc(-6 * var(--m-ap)); font: 500 var(--t-small)/1.25 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-ink); }
@@ -112,6 +133,7 @@
 :root[data-ui="iron"] .cb-foot { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: calc(4 * var(--m-ap)); min-height: calc(18 * var(--m-ap)); margin-top: auto; padding-top: calc(5 * var(--m-ap)); }
 :root[data-ui="iron"] .cb-foot > button { flex: none; height: calc(18 * var(--m-ap)); }
 :root[data-ui="iron"] .cb-foot > .cb-msg { flex: 1; min-width: 0; color: var(--k-label); }
+:root[data-ui="iron"] .cb-foot.is-ask > .cb-msg { flex: 1 0 100%; text-align: right; text-wrap: balance; color: var(--k-value); }
 :root[data-ui="iron"] .cb-foot > .cb-msg.is-short { font-weight: 700; color: var(--k-loss); }
 
 /* ── THE DEATH CARD: a light card beside the party panel, never a framed window over the fight ── */
@@ -131,8 +153,8 @@
 :root[data-ui="iron"] .dc-bar { margin: 3px 0 4px; }
 :root[data-ui="iron"] .dc-bar u { position: absolute; top: 0; bottom: 0; background: var(--k-hp-1); }
 :root[data-ui="iron"] .dc-party { padding-top: 5px; }
-:root[data-ui="iron"] .dc :is(.dc-note, .dc-what, .dc-why, .dc-say):empty { display: none; }
-:root[data-ui="iron"] .dc-note, :root[data-ui="iron"] .dc :is(.dc-what, .dc-why) { font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-label); text-wrap: pretty; }
+:root[data-ui="iron"] .dc :is(.dc-what, .dc-why, .dc-say):empty { display: none; }
+:root[data-ui="iron"] .dc :is(.dc-what, .dc-why) { font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-label); text-wrap: pretty; }
 :root[data-ui="iron"] .dc-say { margin-top: 5px; font: 700 var(--t-micro)/1.3 var(--f-ui); color: var(--k-warn); }
 :root[data-ui="iron"] .dc-foot { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
 :root[data-ui="iron"] .dc-foot > button { width: 100%; height: auto; min-height: calc(16 * var(--m-ap)); white-space: normal; text-wrap: balance; }   /* a long name or a long language takes a second line */
@@ -141,7 +163,6 @@
 :root[data-ui="iron"] .dc-swap > * { grid-area: 1 / 1; min-width: 0; }
 :root[data-ui="iron"] .dc-swap > .is-off { visibility: hidden; }
 /* what a press asks stands where the Risk's line stood: the presses under it stay where they are */
-:root[data-ui="iron"] .dc-in:has(> .dc-say:not(:empty)) .dc-note { display: none; }
 :root[data-ui="iron"] .dc-details > * + * { margin-top: 4px; }
 @media (max-height: 899px) {
   :root[data-ui="iron"] .dc .ik-row { line-height: 1.25; }
@@ -151,5 +172,46 @@
   :root[data-ui="iron"] .cb-party > li > div { grid-column: 2; }
   :root[data-ui="iron"] .cb:is([data-step="sealed"], [data-step="open"]) { min-height: calc(294 * var(--m-ap)); }
 }
+/* a short laptop: every reward's Item Level, comparison and Net Gold stand in view (the third party audit, 127): the art draws at x2, and
+   the row of caches is one line, away while a reward is chosen */
+@media (min-width: 1280px) and (max-height: 800px) {
+  :root[data-ui="iron"] .cb[data-step="open"] > .cb-party:not([hidden]) { display: none; }
+  :root[data-ui="iron"] .cb[data-step="open"], :root[data-ui="iron"] .cb[data-step="open"]:has(> .cb-party[hidden]) { min-height: 0; }
+  :root[data-ui="iron"] .cb[data-step="open"] .cb-offers { min-height: 0; }
+  :root[data-ui="iron"] .cb[data-step="open"] .cb-pic { height: calc(36 * var(--m-ap)); }
+  :root[data-ui="iron"] .cb[data-step="open"] .cb-pic > .hh-icon { width: calc(32 * var(--m-ap)); height: calc(32 * var(--m-ap)); }
+  :root[data-ui="iron"] .cb[data-step="open"] .cb-pic > canvas { width: calc(39 * var(--m-ap)); height: calc(27 * var(--m-ap)); }
+  :root[data-ui="iron"] .cb[data-step="open"] .cb-stone { top: calc(34 * var(--m-ap)); }
+  :root[data-ui="iron"] .cb[data-step="open"] .cb-line { min-height: 0; }
+  :root[data-ui="iron"] .cb[data-step="open"] > .cb-foot:has(> .cb-msg:empty):not(:has(> button:not([hidden]))) { min-height: 0; padding: 0; }
+  :root[data-ui="iron"] .cb[data-step="open"] .cb-offers > li + li { background-size: 1px calc(100% - 51 * var(--m-ap)); }
+}
+/* the lowest (1280x555): the ground's name gives its line to the press or the answer under the rewards */
+@media (min-width: 1280px) and (max-height: 600px) {
+  :root[data-ui="iron"] .cb[data-step="open"]:has(> .cb-foot > :is(.cb-msg:not(:empty), button:not([hidden]))) .cb-kick { display: none; }
+  :root[data-ui="iron"] .cb[data-step="open"] > .cb-foot { padding-top: 0; }
+}
+/* BETWEEN TWO CACHES OF AN OPEN ALL (2026-12-28): the reward chosen lifts off the stone, the others go, the next cache stands there and shakes until its own
+   rewards land on it. The page keeps its shape, so nothing jumps under the pointer */
+:root[data-ui="iron"] .cb-offers > li .cb-pic > :is(.hh-icon, canvas) { animation: cb-land .2s steps(5) backwards; }
+:root[data-ui="iron"] .cb-offers > li:nth-child(2) .cb-pic > :is(.hh-icon, canvas) { animation-delay: .05s; }
+:root[data-ui="iron"] .cb-offers > li:nth-child(3) .cb-pic > :is(.hh-icon, canvas) { animation-delay: .1s; }
+:root[data-ui="iron"] .cb-offers > li.is-rare .cb-pic > .hh-icon { animation: cb-rare .42s steps(10) .1s backwards; }
+:root[data-ui="iron"] .cb[data-turn] .cb-box { position: absolute; left: calc(50% - 32 * var(--m-ap)); top: calc(4 * var(--m-ap)); margin: 0; z-index: 1; animation: cb-next .12s steps(4) .1s backwards, cb-shake .3s steps(1) .24s infinite; }
+:root[data-ui="iron"] .cb[data-turn] .cb-offers > li.is-kept .cb-pic > :is(.hh-icon, canvas) { animation: cb-took .16s steps(4) forwards; }
+:root[data-ui="iron"] .cb[data-turn] .cb-offer { outline: none; }
+:root[data-ui="iron"] .cb[data-turn] .cb-offers > li:not(.is-kept) > *, :root[data-ui="iron"] .cb[data-turn] .cb-ups { visibility: hidden; }
+@keyframes cb-land { from { transform: translateY(calc(-12 * var(--m-ap))); opacity: 0; } }
+@keyframes cb-rare { from { transform: scale(2); opacity: 0; filter: brightness(3); } 50% { transform: none; opacity: 1; filter: brightness(2.2); } }
+@keyframes cb-took { to { transform: translateY(calc(-16 * var(--m-ap))); opacity: 0; } }
+@keyframes cb-next { from { transform: translateY(calc(-10 * var(--m-ap))); opacity: 0; } }
+@keyframes cb-shake { 0%, 100% { transform: none; } 25% { transform: translateX(calc(-1 * var(--m-ap))); } 75% { transform: translateX(var(--m-ap)); } }
+@media (min-width: 1280px) and (max-height: 800px) {
+  :root[data-ui="iron"] .cb[data-turn] .cb-box { left: calc(50% - 16 * var(--m-ap)); width: calc(32 * var(--m-ap)); height: calc(32 * var(--m-ap)); }
+  :root[data-ui="iron"] .cb[data-turn] .cb-box > .hh-icon { width: calc(32 * var(--m-ap)); height: calc(32 * var(--m-ap)); }
+}
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .cb[data-step] :is(.cb-box, .cb-pic > *) { animation: none; } }
+/* lower still (1366x641): the page scrolls under its presses, which stay in view (the second party audit, 2026-12-27) */
+:root[data-ui="iron"] .cb-foot { position: sticky; z-index: 1; bottom: calc(-6 * var(--m-ap)); background: var(--k-body); }
 /* the card tells the death and carries the way back: its alert line and the slain hero's own Rejoin Party wait until it is closed */
 :root[data-ui="iron"]:has(.hs-win[data-hs-win="death"]:not(.is-leaving)) :is(.hw-alert[data-kind="death"], .hp-fell > .hp-main > :is(.hh-tool, .hp-fell-msg)) { display: none; }

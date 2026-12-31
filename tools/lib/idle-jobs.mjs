@@ -30,7 +30,9 @@ const USES = new Set(['actions/checkout@v4', 'actions/setup-node@v4', './.github
 const SETUP = new Set(['npm install --no-audit --no-fund']);
 const JOB_KEYS = { 'runs-on': /^ubuntu-latest$/, needs: /^(release-proven|\[release-proven(, [\w-]+)+\])$/, if: /./, 'timeout-minutes': /^\d+$/, steps: /^$/ };
 /* The one variable a job may set: release-proven's answer, handed to every job (mutant-gate.mjs handed). */
-const OWN_ENV = ['    env:', '      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}'];
+const OWN_ENV = ['    env:', '      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}',
+  /* the checkout's own: a stalled download is retried (2026-12-25; until 12-28 no line here knew it, so not one job was ever skipped) */
+  '        env:', "          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'", "          GIT_HTTP_LOW_SPEED_TIME: '60'"];
 const STEP_KEYS = { name: /./, uses: /./, if: /./, run: /./, with: /^$/ };
 
 /** The gated commands of a job whose every line this reader knows: { cmds }, or { why } it must run. Pure. */

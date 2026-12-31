@@ -16,7 +16,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { tradeJobsOf, placesOf, tradeLevelOf } from '../../session/trade-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
-import { partListOf as jobListOf, askJobQuotes, askAgain, pickCount, rowQuoteOf, startGold } from '../../session/job-quotes.js';
+import { firstBatch, firstPick } from './first-batch.js'; import { followedQuest } from '../quest-door.js'; import { partListOf as jobListOf, askJobQuotes, askAgain, pickCount, rowQuoteOf, startGold } from '../../session/job-quotes.js';
 import { goldOf, heldOf } from '../../session/item-sections.js';
 import { startTradeJob, startTradeOrder, endTradeJob } from '../../session/trade-intents.js';
 import { moveStorageMany } from '../../session/storage-intents.js';
@@ -28,7 +28,7 @@ import { jobRecipes } from '../../core/trades.js';
 import { text, cls, prop, attr, style, rows, element } from '../../render/paint.js';
 import { patchParts, placesParts } from '../goto.js';
 import { fitWords } from '../hunt-list.js';
-import { withNeed } from '../gear-gate.js';
+import { withNeed } from '../gear-gate.js'; import { isMade, madeWords } from '../made-better.js';
 import { spansHtml, patchSpans, spanCount } from './work-spans.js';
 import { catsCue } from './work-cats-cue.js';
 import { benchHtml, fitHtml, patchBench } from './work-bench.js';
@@ -206,7 +206,8 @@ function patchPick(cs, li, r, sc, v) {
   const short = !!r.quote && r.quote.error === 'rung_locked';
   /* an open job says its time and fee alone: its trade Level is met, and the card names it (plain-words: "Cooking 1 · 8 m · 226 gp") */
   text(li.querySelector('.hw-jpick-lv'), short ? t('work.row_level', { skill: tradeName(r.trade), level: r.rLevel }) : '');
-  text(li.querySelector('.hw-jpick-why'), short && !v.job ? '' : pickWords(cs, r, v));
+  const s = startRowOf(cs, r);   // an amount picked says its own time here too (review 2026-12-29: "8m, free" on the row, "Takes 4m" on its card)
+  text(li.querySelector('.hw-jpick-why'), short && !v.job ? '' : pickWords(cs, s.quote ? s : r, v));
   const open = !!(r.quote && r.quote.ok) && !poorOf(r.quote, v.purse);
   cls(li, 'is-locked', !open);
   cls(li, 'is-on', !!v.job && v.job.recipe === r.id);
@@ -360,8 +361,8 @@ const saidOf = (cs, s, v) => (s.picked && !s.picked.asking && !s.quote ? offWord
 const offWhyOf = (v, said) => v.why || (v.job ? t('work.jobs_one') : v.offWhy) || said || null;
 
 function patchRow(cs, li, r, sc, v) {
-  text(li.querySelector('.hw-job-name'), r.name);
-  text(li.querySelector('.hw-job-inputs'), withNeed(cs, r.face, [imbueJobLine(r.face, (levelOf(cs) || {}).level), inputWords(r)].filter(Boolean).join('. ')));
+  text(li.querySelector('.hw-job-name'), r.name); cls(li, 'takes-gear', (KINDS[r.kind] || {}).budget === 'finish');   // a Masterwork takes a worn piece: a phone says so too (work.css)
+  text(li.querySelector('.hw-job-inputs'), withNeed(cs, r.face, [imbueJobLine(r.face, (levelOf(cs) || {}).level), inputWords(r), isMade(r.face) ? madeWords([cs, ...v.peers], r.face) : ''].filter(Boolean).join('. ')));
   const q = r.quote;
   /* a purse under the fee on screen: no press, until the quotes are read again at the purse it has now (job-quotes.js) */
   const poor = poorOf(q, v.purse);
@@ -424,7 +425,7 @@ export function patchJobsPane(root, ctx, sc) {
   attr(pane, 'hidden', s ? null : '');
   if (!s) return;
   askJobQuotes(ctx.account, cs, !OPENED.has(pane), () => { if (typeof ctx.refresh === 'function') ctx.refresh('skills-trade'); });
-  OPENED.add(pane);
+  OPENED.add(pane); firstBatch(ctx.account, cs, list0.rows, perTryOf, () => { if (typeof ctx.refresh === 'function') ctx.refresh('skills-trade'); }, followedQuest());
   /* the countdown runs on the server's clock (the session's offset), never this machine's: display only */
   const srv = serverNowOf(cs);
   const now = Number.isFinite(srv) ? srv : Date.now();
@@ -495,7 +496,7 @@ export function patchJobsPane(root, ctx, sc) {
   text(pane.querySelector('.hw-jobs-more'), folded > 0 ? t('work.jobs_more', { n: whole(folded) }) : '');
   /* THE PICKED JOB: kept while its category shows it (or a link asked for it), else the category's first */
   const picked = list.rows.find((r) => r.id === sc.pick && catOf(r) === cat);
-  if (!picked) sc.pick = shown.length ? shown[0].id : null;
+  if (!picked) { const at = firstPick(cs, shown); sc.pick = at ? at.id : null; }
   const listEl = pane.querySelector('.hw-jobs-rows');
   if (sc.listCat !== cat) { sc.listCat = cat; listEl.scrollTop = 0; }
   rows(listEl, shown, {

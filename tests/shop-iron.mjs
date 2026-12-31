@@ -14,6 +14,7 @@
 //   SI-6  the town's mounts: no shelf, tab or press without the server's `mounts` section; with it each is drawn at its price, an owned one is Owned and never sold
 //         again, Buy asks first, Cancel sends nothing, the yes sends ONE hr_mount_buy of that mount at the shown price, and the bought one reads Equipped
 //   SI-5  the switch off: the live window as it was, and the new sheet and drawings never asked for
+//   SI-17 a hero whose bag is full is named over the Party Upgrades and left out of Buy and Equip All, which the others keep (the 50-party audit, 2026-12-26)
 //   SI-7  Party Upgrades (play-through fin2 5): a hero with more upgrades than the row holds draws five or fewer, apart and clear of the price,
 //         and counts the rest, at both sizes
 //   SI-8  the shelves fill the window: the list gives up less than one row of wares and a shelf's name to end on a whole row
@@ -23,19 +24,27 @@
 //   SI-10 Sell with nothing picked: today's limits stand in view under the spare gear at both sizes
 //   SI-12 the Services key (R) leaves no mark on the Shop's own: V after it opens the shelves
 //   SI-11 a food picked to sell says what it restores
+//   SI-16 over a hunt at 1920x911 and 2560x911, in three languages: 16 wares or more stand in view whole, no name is cut, the categories stand clear of the signs
+//         (mounts too), the party's gold is in view, all four heroes' comparisons are, and no room of Services stands wider than its drawing
 //   SI-13 a party of four at 1920×1080 and 1911×936: every hero's comparison with a piece that moves four numbers stands in view, none under the scroll
 //   SI-15 at 1366x641 in a hunt, in three languages: the four services are one row of tabs with their words whole, and all four heroes under Blessings and the press
 //         for the rest stand in view; at 1366x768 with both rows of the action bar open the rooms keep their pictures
+//   SI-19 a Temper rank short of salts another hero in town has enough of: Held by that hero, and Move to Storage is that hero's one deposit, after which Temper opens
+//   SI-18 many Rares at once (a player's ask, 2026-12-27): identical ones share a square at what they all come to; Select Spare Rares picks only what no hero can
+//         use and sells nothing; a plain press then adds or takes out a square, Shift a range; a locked one is never picked; more than the day has left sells the
+//         dearest; the question names a Signature apart, Cancel sends nothing, the yes sends ONE hr_piece_sell_many with each Rare's own price; two of three
+//         alike sell from their own square; in three languages every word and press of the counter stands whole and in view
 //   What a piece is to a hero, and which shelf it stands on, are pure: tests/shop-window-pure.mjs SH-9 and SH-10
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-22 | Shop under the new interface - pieces in view, one purchase a press, sales and services ask first
 // ci-run: node tests/shop-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/shop-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/shop-iron.js src/shell/windows/shop-iron/mounts.js src/shell/windows/shop-iron/sell.js src/shell/windows/shop-iron/services.js src/shell/windows/shop-iron/shelves.js src/shell/windows/shop-iron/compare.js src/shell/windows/shop.js src/styles/iron-shop.css src/shell/window-fit.js
+// mutant-anchors: src/shell/held-by.js src/shell/windows/shop-iron/services.js src/data/shell-windows.js src/shell/windows/shop-iron.js src/shell/windows/shop-iron/mounts.js src/shell/windows/shop-iron/sell.js src/shell/windows/shop-iron/sell-rares.js src/shell/windows/shop-iron/spare-rares.js src/shell/windows/shop-iron/shelves.js src/shell/windows/shop-iron/compare.js src/shell/windows/shop.js src/styles/iron-shop.css src/shell/window-fit.js src/shell/buyback-note.js
 // ════════════════════════════════════════════════════════════════════════
+import { UID } from './_client-harness.mjs';
 import { inHunt } from './_social-scenes.mjs';
-import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { wait, openWin, sent, pageRun, plain, mutate, reloadAndPlay } from './_alpha-windows.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
 import { blockPrice } from '../src/core/wage.js';
 import { ITEMS } from '../src/data/items.js';
@@ -75,11 +84,22 @@ const KIT = ['copper_ring', 'banded_signet', 'leather_gloves', 'leather_boots', 
 /* as long as a name goes, on the row that also holds the most upgrades */
 const LONG = 'Bartholomew Ironwood';
 const kitted = (e) => { account(e); e.state.level_xp = charXpForLevel(10); e.state.gold = e.gold = 900000; e.equipment = {}; e.hero_slots = [0, 1]; e.name = LONG; e.shop = { offers: [...KIT, 'banded_platebody'].map((item, i) => gear(item, 100 + i * 10)), bids: {} }; };
-/* a first shelf of two rows and a second as tall, which the window's foot crosses */
-const SHELVES = ['copper_ring', 'leather_gloves', 'copper_studs', 'bronze_belt', 'traveler_cape', 'hunter_necklace', 'bronze_rimmed_shield', 'banded_helm', 'banded_platebody', 'banded_platelegs', 'banded_boots', 'banded_gauntlets', 'banded_belt'];
+/* a first shelf of one row or two and a second of three or more, which the window's foot crosses past its first row at every width */
+const SHELVES = ['copper_ring', 'leather_gloves', 'copper_studs', 'bronze_belt', 'traveler_cape', 'hunter_necklace', 'bronze_rimmed_shield'];
 /* four healers in robes and a plate body on the shelf: a Trade-off with numbers on two lines for each */
 const robed = (e) => { account(e); e.equipment = { weapon: 'oak_staff', body: 'banded_robe_body' }; e.gold = e.state.gold = 90000; e.shop = { offers: [gear('banded_platebody', 22000), gear('copper_ring', 180)], bids: {} }; };
-const shelved = (e) => { account(e); e.shop = { offers: SHELVES.map((item, i) => gear(item, 100 + i * 10)), bids: {} }; };
+const shelved = (e) => { account(e); e.shop = { offers: [...SHELVES.map((item, i) => gear(item, 100 + i * 10)), ...KIT.map((item) => ({ offer: 'seed.' + item, item, kind: 'seed', price: 90 }))], bids: {} }; };
+/* the Shop's own first shelves as live sells them, with a name of two boards in Portuguese (Grimório de Capa de Carvalho), and the mounts' category */
+const STALL = ['copper_studs', 'bronze_rimmed_shield', 'leather_gloves', 'bronze_belt', 'copper_ring', 'traveler_cape', 'hunter_necklace', 'fang_studs', 'banded_signet', 'wolfbone_necklace', 'iron_sword', 'iron_warhammer', 'iron_hatchets', 'iron_javelin', 'iron_scythe', 'oak_staff', 'oak_crossbow', 'oakboard_spellbook',
+  ...Object.keys(ITEMS).filter((id) => /^banded_/.test(id) && id !== 'banded_signet')].filter((id) => ITEMS[id]);
+const stalled = (e) => { mounted(e); e.gold = e.state.gold = 90000; e.shop = { offers: STALL.map((item, i) => gear(item, 100 + i * 10)), bids: {} }; };
+/* In the page: the wares whole in view, the boards that cut a name, the px between the last sign and the first category */
+const WIDE = (w) => {
+  const box = document.querySelector(w + '.sp-case').getBoundingClientRect(), all = (q) => [...document.querySelectorAll(w + q)], at = (e) => e.getBoundingClientRect();
+  const legend = document.querySelector(w + '.sp-legend'), pan = document.querySelector(w + '.sp-pan');
+  return { seen: all('.sp-ware:not(.is-blank)').filter((e) => at(e).top >= box.top - 1 && at(e).bottom <= box.bottom + 1).length, cut: all('.sp-bd').filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent),
+    wide: all('.sp-ware.is-wide').length, gap: Math.round(at(all('.sp-cats > *')[0]).left - at(all('.sp-sign').pop()).right), oneLine: Math.abs(at(all('.sp-cats > *')[0]).top - at(all('.sp-sign')[0]).top) < 24, gold: !!legend && at(legend).bottom <= at(pan).bottom + 1 };
+};
 /* In the page: each upgrade row's icons as drawn against each other and the price beside them, and how many upgrades the row holds (its sockets and its
    "+N" count) */
 const CLEAR = (w) => {
@@ -186,6 +206,34 @@ const PANEL = (w) => {
     cut: Array.from(pan.querySelectorAll('.ik-row > *, .sp-covers b')).filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.textContent) };
 };
 const gp = (n) => n.toLocaleString('en-US') + ' gp';
+async function mateSaltsRule(open, shot, fails) {
+  let moved = false;
+  const { ctx, page, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { account(e); e.account = Object.assign({}, e.account, { max_concurrent: 4 }); }, names: { 0: 'Corin', 1: 'Tansy' }, each: (e, slot) => {
+    e.gold = 90000; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, gold: 90000, gold_v: 9 });
+    for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
+    e.equipment = Object.assign({}, e.equipment, { weapon: 'steel_sword' });
+    e.temper_steps = { weapon: { rank: 0, cap: 2, seated: false, item_level: 41, next_at: null, quote: { rank: 1, fee: 900, kits: 6, kit: 'temper_salts', kits_owed: false } } };
+    e.inventory = slot === 1 && !moved ? { temper_salts: 9 } : {};
+    e.bank = moved ? { temper_salts: 9 } : {};
+  } });
+  if (!up || !(await openShop(page))) fails.push('SI-19 the Shop did not open');
+  else {
+    s.answer = { hr_bank_move_many: () => { moved = true; return { ok: true, count: 1 }; } };
+    await tab(page, 'services');
+    await page.click(W + '[data-hs-act="svc"][data-svc="temper"]');
+    await page.waitForTimeout(250);
+    const foot = () => page.$eval(W + '.sp-foot', (e) => e.innerText.replace(/\s+/g, ' ')), was = await foot();
+    await shot(page, 'si19-temper-held');
+    if (!/Held by Tansy Tempering Salts ×9 Move to Storage/i.test(was) || !(await page.$(W + '.sp-foot [data-hs-act="temper"]:disabled'))) fails.push('SI-19 with the salts in Tansy\'s bag the foot reads ' + JSON.stringify(was));
+    else {
+      await page.click(W + '[data-hs-act="held-fetch"]');
+      const ok = await wait(page, (q) => { const b = document.querySelector(q); return !!b && !b.disabled; }, W + '.sp-foot [data-hs-act="temper"]', 6000), sent = s.calls.filter((c) => c.name === 'hr_bank_move_many').map((c) => c.body), now = await foot();
+      if (sent.length !== 1 || sent[0].p_slot !== 1 || JSON.stringify(sent[0].p_items) !== '[{"item":"temper_salts","dir":"deposit"}]') fails.push('SI-19 the press sent ' + JSON.stringify(sent) + ', want Tansy\'s salts to Storage, once');
+      if (!ok || /Tansy/.test(now)) fails.push('SI-19 with the salts in Storage the foot reads ' + JSON.stringify(now));
+    }
+  }
+  await ctx.close();
+}
 async function serviceRules(open, shot, fails, runs) {
   for (const viewport of [{ width: 1366, height: 768 }, { width: 1911, height: 936 }]) {
     const at = ' at ' + viewport.width, { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: served });
@@ -219,6 +267,97 @@ async function serviceRules(open, shot, fails, runs) {
   }
 }
 
+/* SI-18: a sword and shield hero in mithril at Level 31, its helmet slot bare. Three Rares are worth a try, the rest are for nobody or spoken for */
+const PID = (n) => '66666666-6666-4666-8666-' + String(n).padStart(12, '0');
+const rareRow = (n, base, sell, o = {}) => ({ id: PID(n), base, slot: ITEMS[base].slot, rarity: 'rare', traits: [{ id: 'banked_coals', rank: 1 }], il: 13, worn: null, escrow: null, sell, ...o });
+const RARES = [rareRow(1, 'iron_helm', 700), rareRow(2, 'iron_helm', 700), rareRow(3, 'iron_helm', 700), rareRow(4, 'bronze_platelegs', 300), rareRow(5, 'bronze_platelegs', 300), rareRow(6, 'bronze_boots', 250),
+  rareRow(7, 'bronze_boots', 260, { locked: true }), rareRow(8, 'bronze_platelegs', 9000, { rarity: 'signature', signature: 'cairn_belt', traits: [] }), rareRow(9, 'bronze_boots', 2000, { rarity: 'very_rare' }), rareRow(10, 'bronze_boots', 240), rareRow(11, 'rune_platebody', 8000)];
+const collector = (left, wide) => (e) => {
+  account(e); e.hero_slots = [0];
+  e.equipment = { weapon: 'steel_sword', shield: 'steel_shield', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots' };
+  e.inventory = {}; e.hunt_presets = [{ preset: 0, name: 'Mill', gear: {}, pieces: { boots: PID(10) } }];
+  e.pieces = { pieces: RARES.concat(wide ? Array.from({ length: 30 }, (_, i) => rareRow(20 + i, 'bronze_platelegs', 310 + i)) : []), sell_left: left, give_left: 3 };
+};
+async function manyRares(open, shot, fails) {
+  const sq = (n) => W + '[data-good="piece:' + PID(n) + '"]', act = (a) => W + '[data-hs-act="' + a + '"]';
+  const look = (page) => page.evaluate((w) => { const q = (x) => document.querySelector(w + x), say = (e) => (e ? e.innerText.replace(/\s+/g, ' ').trim() : '');
+    return { on: [...document.querySelectorAll(w + '.sp-lot > [aria-pressed="true"]')].map((e) => Number(e.getAttribute('data-good').slice(-12))).join(), tags: [...document.querySelectorAll(w + '.sp-lot')].map(say).join(' | '), pan: say(q('.sp-pan')), foot: say(q('.sp-foot')) }; }, W);
+  {
+    const { ctx, page, errors, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: collector(40) });
+    const go = async (q, o) => { await page.click(q, o); await page.waitForTimeout(150); };
+    if (!up || !(await openShop(page))) fails.push('SI-18 the Shop did not open');
+    else {
+      await tab(page, 'sell');
+      s.answer = { hr_piece_sell_many: (b) => { s.env.pieces = Object.assign({}, s.env.pieces, { pieces: s.env.pieces.pieces.filter((p) => !b.p_pieces.includes(p.id)), sell_left: s.env.pieces.sell_left - b.p_pieces.length }); return Object.assign({ ok: true }, s.next()); } };
+      const asks = () => sent(s, 'hr_piece_sell_many').map((c) => c.body.p_pieces.map((id, i) => Number(id.slice(-12)) + ':' + c.body.p_gold[i]).join()).join(' | ');
+      const r0 = await look(page);
+      if (!/×3 2,100 gp/.test(r0.tags) || !/×2 600 gp/.test(r0.tags)) fails.push('SI-18 the squares read ' + r0.tags);
+      await shot(page, 'si18-start');
+      await go(act('pick-rares'));
+      const r1 = await look(page);
+      if (r1.on !== '1,4,6' || !/Quantity 5 Shop Pays 2,250 gp Rare Sales Left Today 40/i.test(r1.foot) || !/2\/3/.test(r1.tags) || asks()) fails.push('SI-18 Select Spare Rares picked ' + JSON.stringify([r1.on, r1.foot, r1.tags, asks()]));
+      await shot(page, 'si18-spare');
+      await go(sq(4)); await go(sq(7)); await go(sq(8));
+      const r2 = await look(page);
+      if (r2.on !== '1,6,8') fails.push('SI-18 a square taken out, a locked one and a Signature pressed: picked ' + r2.on);
+      await go(act('sell-rares'));
+      const q = await look(page);
+      if (!/^Sell 1 Signature, 3 Rares for 10,650 gp\?/.test(q.foot) || /Buy Back/.test(q.foot)) fails.push('SI-18 the question reads ' + JSON.stringify(q.foot));
+      await shot(page, 'si18-ask');
+      await go(act('confirm-no'));
+      if (asks()) fails.push('SI-18 Cancel sold ' + asks());
+      await go(sq(8)); await go(act('sell-rares')); await go(act('confirm-yes')); await page.waitForTimeout(500);
+      const r3 = await look(page);
+      if (!/^(\d+:700,){2}6:250$/.test(asks()) || r3.on || !/Sold for 1,650 gp/.test(r3.foot)) fails.push('SI-18 the yes sent ' + asks() + ' and left ' + JSON.stringify([r3.on, r3.foot]));
+      /* two alike left in one square: opened as one thing, sold by the amount */
+      await go(sq(4)); await go(act('amt') + '[data-n="2"]'); await go(act('sell-piece'));
+      const r4 = await look(page);
+      if (!/^Sell 2 Rares for 600 gp\?/.test(r4.foot)) fails.push('SI-18 two of one square ask ' + JSON.stringify(r4.foot));
+      await go(act('confirm-no'));
+      /* Ctrl starts it, Shift takes the range and never the locked one */
+      await go(act('back')); await go(sq(4), { modifiers: ['Control'] }); await go(sq(10), { modifiers: ['Shift'] });
+      const r5 = await look(page);
+      if (r5.on !== '4,8,9,10') fails.push('SI-18 Ctrl then Shift picked ' + r5.on);
+      if (errors.length) fails.push('SI-18 console errors: ' + errors.slice(0, 2).join(' | '));
+    }
+    await ctx.close();
+  }
+  {
+    /* a new tab opens one hero: the Shop opens the rest, for nothing is spare until each one's gear is known (played 2026-12-27: Select Rares stood for good) */
+    const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: (e) => { collector(40)(e); e.hero_slots = [0, 1]; } });
+    /* as a tab that had only the first hero open comes back */
+    if (up) await page.evaluate((uid) => window.HearthriseStorage.session.set('hr-open', JSON.stringify({ uid, slots: [0], viewed: 0 })), UID);
+    if (!up || !(await reloadAndPlay(page)) || !(await openShop(page))) fails.push('SI-18 the Shop did not open for two heroes');
+    else {
+      const opened = () => page.evaluate(() => { const k = Object.keys(sessionStorage).find((x) => x.endsWith('hr-open')); return k ? JSON.parse(sessionStorage.getItem(k)).slots.length : 0; }), before = await opened();
+      await tab(page, 'sell');
+      if (!(await wait(page, (q) => { const b = document.querySelector(q); return !!b && /^Select Spare Rares \(\d+\)$/.test(b.textContent); }, act('pick-rares'), 5000))) fails.push('SI-18 with a hero not opened yet the press reads ' + JSON.stringify((await look(page)).foot));
+      const after = await opened();
+      if (before !== 1 || after !== 2) fails.push('SI-18 CONTROL: ' + before + ' heroes were open before the Sell page asked, and ' + after + ' after');
+    }
+    await ctx.close();
+  }
+  for (const lang of ['en', 'pt-BR', 'pl-PL']) {
+    const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: async (p) => { await iron(p); if (lang !== 'en') await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, shippedFonts: true, mutateEnv: collector(20, true) });
+    if (!up || !(await openShop(page))) fails.push('SI-18 the Shop did not open ' + lang);
+    else {
+      const cut = () => page.evaluate((w) => { const win = document.querySelector(w.trim()).getBoundingClientRect(), out = [];
+        for (const e of document.querySelectorAll(w + '.sp-foot button, ' + w + '.sp-foot .ik-row')) { const b = e.getBoundingClientRect(); if (b.bottom > win.bottom + 1 || b.right > win.right + 1 || e.scrollWidth > e.clientWidth + 1) out.push(e.textContent); }
+        const l = document.querySelector(w + '.sp-pan'); return out.concat(l.clientHeight < 40 ? ['list ' + l.clientHeight] : []); }, W);
+      await tab(page, 'sell');
+      const a = await cut(); await shot(page, 'si18-low-start-' + lang);
+      await page.click(act('pick-rares')); await page.waitForTimeout(200);
+      const b = await cut(), r = await look(page); await shot(page, 'si18-low-' + lang);
+      if (a.length || b.length) fails.push('SI-18 cut at 1366x641 ' + lang + ': ' + JSON.stringify([a, b]));
+      if (lang === 'en' && !/Quantity 20 of 35 .*Over the Daily Limit 15 .*Sell 20 for/i.test(r.foot)) fails.push('SI-18 more than the day has left reads ' + JSON.stringify(r.foot));
+      await page.click(act('sell-rares')); await page.waitForTimeout(200);
+      const c = await cut(), ask = (await look(page)).foot; await shot(page, 'si18-low-ask-' + lang);
+      if (c.length || !new RegExp({ en: 'keeps only the last 10 items sold, for 1 hour', 'pt-BR': 'apenas os últimos 10 itens vendidos', 'pl-PL': 'tylko 10 ostatnio sprzedanych przedmiotów' }[lang]).test(ask)) fails.push('SI-18 twenty at once ask, ' + lang + ': ' + JSON.stringify([c, ask]));
+    }
+    await ctx.close();
+  }
+}
+
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     if (runs('SI-1')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
@@ -237,7 +376,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('SI-14')) {
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: iron, shippedFonts: true, mutateEnv: inHunt(kitted) });
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: iron, shippedFonts: true, mutateEnv: inHunt((e) => { kitted(e); e.hero_slots = [0, 1, 2, 3]; }) });
       if (!up || !(await openShop(page))) fails.push('SI-14 the Shop did not open');
       else {
         /* the counter in a small laptop's hunt: every hero's upgrades, and on Sell the press that sells */
@@ -247,7 +386,7 @@ async function checks(overrides, shots, opts) {
         await tab(page, 'sell');
         const sell = await seen('[data-hs-act="sell-spare"]');
         await shot(page, 'shop-iron-laptop-sell');
-        if (rows.length !== 2 || rows.includes(false) || !sell.length || sell.includes(false)) fails.push('SI-14 the counter at 1366x641 in a hunt reads ' + JSON.stringify([rows, sell]));
+        if (rows.length !== 4 || rows.includes(false) || !sell.length || sell.includes(false)) fails.push('SI-14 the counter at 1366x641 in a hunt reads ' + JSON.stringify([rows, sell]));
       }
       await ctx.close();
     }
@@ -292,6 +431,31 @@ async function checks(overrides, shots, opts) {
         if (pair.heads.length !== 2 || pair.heads[1] !== 'Banded Platebody' || pair.lit !== 0 || /Trade-off/i.test(pair.words)) fails.push('SI-13 Compare at the counter' + at + ' reads ' + JSON.stringify(pair));
         await page.keyboard.press('Escape');
         if (!four || !r || r.fits.length !== 4 || r.fits.some((f) => !f.said || !f.seen) || !r.buy) fails.push('SI-13 the four comparisons' + at + ' read ' + JSON.stringify(r));
+      }
+      await ctx.close();
+    }
+    /* `late`: the game's own faces come after the Shop is open, as on a first visit over a slow line; the shelves were measured in the stand-in face until then */
+    if (runs('SI-16')) for (const [lang, width, late] of [['en', 1920], ['en', 2560], ['pt-BR', 1920], ['pl-PL', 1920], ['pt-BR', 1920, true]]) {
+      const at = ' at ' + width + 'x911 in a hunt ' + lang + (late ? ' with its faces late' : '');
+      let go; const facesGo = new Promise((r) => { go = r; });
+      const { ctx, page, up } = await open({ viewport: { width, height: 911 }, residue: { hudFolds: { 'hb.second': true } }, mutateEnv: inHunt(stalled), shippedFonts: true,
+        before: async (pg) => { await iron(pg); if (lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang);
+          if (late) await pg.route('**/*.woff2', async (r) => { await facesGo; await r.continue(); }); } });
+      if (!up || !(await openShop(page))) fails.push('SI-16 the Shop did not open' + at);
+      else {
+        await page.waitForTimeout(700);
+        go();
+        let r = await page.evaluate(WIDE, W);
+        for (let i = 0; i < 12 && r.seen < 16; i++) { await page.waitForTimeout(500); r = await page.evaluate(WIDE, W); }   // a busy runner lays the long names out later than 0.7 s (run 52004852527); a shelf that stays short is still red
+        await shot(page, 'si16-' + width + '-' + lang);
+        if (r.seen < 16 || r.cut.length || r.gap < 16 || !r.oneLine || !r.gold) fails.push('SI-16 the shelves' + at + ' read ' + JSON.stringify(r));
+        if (lang === 'pt-BR' && !r.wide) fails.push('SI-16 CONTROL: no name takes two boards' + at);
+        await page.click(W + ROW); await page.waitForTimeout(400);
+        const p = await page.evaluate(LOOK, W);
+        if (!p || p.fits.length !== 4 || p.fits.some((f) => !f.seen) || !p.buy) fails.push('SI-16 the picked piece' + at + ' reads ' + JSON.stringify(p));
+        await tab(page, 'services');
+        const rooms = await page.evaluate((w) => [...document.querySelectorAll(w + '.sp-niche')].map((e) => Math.round(e.getBoundingClientRect().width)), W);
+        if (rooms.length !== 4 || rooms.some((n) => n > 408)) fails.push('SI-16 a room stands wider than its drawing' + at + ': ' + rooms.join());
       }
       await ctx.close();
     }
@@ -400,6 +564,18 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('SI-17')) for (const viewport of [{ width: 955, height: 936 }, { width: 1366, height: 768 }]) {
+      const at = ' at ' + viewport.width, bag = { oak_log: 1, raw_shrimp: 1 };
+      const { ctx, page, up } = await open({ viewport, before: iron, shippedFonts: true, mutateEnv: kitted, names: { 0: 'Corin', 1: 'Tansy' },
+        each: (e, slot) => { e.inventory = slot === 1 ? { ...bag } : {}; e.state = Object.assign({}, e.state, { bank_cap: slot === 1 ? 2 : 100 }); } });
+      if (!up || !(await openShop(page)) || !(await wait(page, (w) => !!document.querySelector(w + '.sp-pu .sp-its'), W, 6000))) fails.push('SI-17 the Party Upgrades did not draw' + at);
+      else {
+        const r = await page.evaluate((w) => { const e = document.querySelector(w + '.sp-full'); return { rows: [...document.querySelectorAll(w + '.sp-pu > b:nth-child(2)')].map((b) => b.textContent), says: e && e.textContent, whole: !!e && e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().height > 8, press: !!document.querySelector(w + '[data-hs-act="outfit"]') }; }, W);
+        if (r.rows.join() !== 'Corin' || r.says !== 'Tansy: Bag full' || !r.whole || !r.press) fails.push('SI-17 beside a full bag the Party Upgrades read ' + JSON.stringify(r) + at);
+        await shot(page, 'si17-' + viewport.width);
+      }
+      await ctx.close();
+    }
     if (runs('SI-8')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1600, height: 800 }]) {
       const at = ' at ' + viewport.width, { ctx, page, up } = await open({ viewport, before: iron, mutateEnv: shelved });
       if (!up || !(await openShop(page))) fails.push('SI-8 the Shop did not open' + at);
@@ -412,6 +588,8 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('SI-19')) await mateSaltsRule(open, shot, fails);
+    if (runs('SI-18')) await manyRares(open, shot, fails);
     if (runs('SI-9', 'SI-10')) await serviceRules(open, shot, fails, runs);
     if (runs('SI-5')) {
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account });
@@ -424,8 +602,24 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['SI-19 a mate\'s salts are not offered', 'src/shell/windows/shop-iron/services.js', "heldByHtml(holderAmong(ctx, h, [{ item: r.kit, lack: r.kits - r.held }], 'shop'), sc.pending, 'sp-acts') || ", ''],
+  ['SI-19 the press does nothing', 'src/shell/windows/shop-iron/services.js', "if (action === 'held-fetch') {", "if (action === 'held-nothing') {"],
+  ['SI-18 a Very Rare is called spare', 'src/shell/windows/shop-iron/spare-rares.js', "p.rarity !== 'rare' || p.signature", 'false'],
+  ['SI-18 a saved loadout loses its Rare', 'src/shell/windows/shop-iron/spare-rares.js', 'saved.has(p.id) || read', 'read'],
+  ['SI-18 no copy is kept for the hero who could wear it', 'src/shell/windows/shop-iron/spare-rares.js', '.length * places', '.length * 0'],
+  ['SI-18 the other heroes are never opened', 'src/shell/windows/shop-iron/sell.js', "if (sales.pieces.length) openRest(ctx, 'shop');", ''],
+  ['SI-18 a sale of many never says ten can be bought back', 'src/shell/buyback-note.js', 'n > BUYBACK_LINES', 'false'],
+  ['SI-18 a locked Rare is picked', 'src/shell/windows/shop-iron/sell-rares.js', 'const open = (stack) => !stack.locked && stack.price !== null;', 'const open = () => true;'],
+  ['SI-18 more is sent than the day has left', 'src/shell/windows/shop-iron/sell-rares.js', 'all.slice(0, sales.left)', 'all.slice()'],
+  ['SI-18 a plain press opens the square while picking', 'src/shell/windows/shop-iron/sell-rares.js', 'view.rares || ctrl || shift', 'ctrl || shift'],
+  ['SI-17 a full bag\'s pieces are offered', 'src/shell/party-outfit.js', 'picks = all.filter((p) => bagTakes(h, p.id));', 'picks = all;'],
   ['SI-13 Compare at the counter opens nothing', 'src/shell/windows/shop-iron.js', 'if (actPair(ctx, action, ev, el)) return false;', ''],
   ['SI-13 the counter says Trade-off', 'src/shell/windows/shop-iron/compare.js', "f.verdict === 'side' ? '' : t(", "false ? '' : t("],
+  ['SI-16 the Shop is as narrow as it was', 'src/data/shell-windows.js', "width: 480, object: 'ledger', help: 'windows.help_shop'", "width: 480, ironWidth: 1240, object: 'ledger', help: 'windows.help_shop'"],
+  ['SI-16 one long name costs every shelf its wares', 'src/shell/windows/shop-iron/shelves.js', 'const FEW = 8;', 'const FEW = 999;'],
+  ['SI-16 what the stand-in face measured is kept', 'src/shell/windows/shop-iron/shelves.js', 'box.spCols = null; if (box.isConnected) again();', ''],
+  ['SI-16 a wide Shop leaves black beside the rooms', 'src/styles/iron-shop.css', 'grid-template-columns: 836px minmax(0, 1fr);', 'grid-template-columns: minmax(0, 1fr) 372px;'],
+  ['SI-16 the categories keep a line of their own', 'src/styles/iron-shop.css', 'height: 34px; margin: -36px 0 2px;', 'height: 34px; margin: 0 0 2px;'],
   ['SI-15 the rooms take a small laptop\'s Services', 'src/styles/iron-shop.css', '@container sp-services (max-height: 370px)', '@container sp-services (max-height: 1px)'],
   ['SI-15 every laptop loses the rooms\' pictures', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 800;'],
   ['SI-15 a hero a line', 'src/styles/iron-shop.css', '.sp-pan:has(> .sp-hero) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));', '.sp-pan:has(> .sp-hero) { display: grid; grid-template-columns: minmax(0, 1fr);'],

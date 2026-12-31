@@ -99,6 +99,7 @@ try {
   if (shots) await a.shot('create-picked');
 
   /* ── CW-3 ── */
+  await a.endQuests();
   /* The task a new hero's first entry takes (src/app/first-entry.js) is refused here, exactly as local-world's createHero does by default. */
   const FIRST = /\/rest\/v1\/rpc\/hr_tally_accept(\?|$)/;
   const refuseFirst = (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'harness_town' }) });
@@ -263,7 +264,7 @@ try {
   await page.click('[data-hs-act="of-colors"]');
   await page.waitForFunction(() => /Saved/.test(document.querySelector('.hw-cs-outfit .hh-intent-msg').textContent), null, { timeout: 15000 }).catch(() => null);
   step('CW-10 a hunting hero saves, once', (await purse()) < was10, JSON.stringify([was10, await purse(), await page.evaluate(() => document.querySelector('.hw-cs-outfit .hh-intent-msg').textContent)]));
-  const open = (await sql('select count(*)::int n from public.hunt_sessions where user_id = $1 and ended_at is null', [uid]))[0].n;
+  const open = (await sql('select count(*)::int n from public.hunt_sessions where user_id = $1 and slot = 0 and ended_at is null', [uid]))[0].n;   // the four hunt together, a session each
   step('CW-10 the hunt runs on', open === 1, open);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(1500);

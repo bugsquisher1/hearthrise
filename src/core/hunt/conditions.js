@@ -55,12 +55,14 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random. Draws nothing.
 // ============================================================
 
+import { cursedBy, strongFell } from './pack-state.js';
 import { METRICS, OPERATORS, MAX_CONDITIONS, MAX_STOP_RULES, MAX_IGNORED, STOP_HOLD_MS, ACTION_TYPES, ATTACK_KINDS, VALUE_IDS } from '../../data/condition-metrics.js';
-import { ABILITIES, ABILITY_RULES, suggestedTrigger, areaSpec, isMove, pairOf, pairedWith, actionAs } from '../../data/abilities.js';
+import { ABILITIES, ABILITY_RULES, suggestedTrigger, areaSpec, isMove, pairOf, pairedWith, actionAs, isUltimate, rivalsOf, withUltimates } from '../../data/abilities.js';
 import { CONSUMABLES, CONSUMABLE_RULES, ownVersionOf } from '../../data/consumables.js';
 import { SUPPLIES } from '../../data/supplies.js';
 import { ITEMS } from '../../data/items.js';
 import { MONSTERS } from '../../data/monsters.js';
+import { isBossRow } from '../../data/bosses.js';
 import { ROLE_RULES } from '../../data/rule-subjects.js';
 import { cheb, dist2, los } from './grid.js';
 import { makeEvent } from './events.js';
@@ -73,10 +75,15 @@ import { elementPermille } from '../elements.js';
 import { typePmOf } from '../combat.js';
 import { bared, heldThere } from './targeting.js';
 import { STATUSES } from '../../data/statuses.js';
+import { isBare } from './status-effects.js';
+import { SPIRIT_BLADES } from '../../data/spirit-blades.js';
+import { bladesHome, bladesAway } from './spirit-blades.js';
 import { FOE_ATTACK_SPELLS } from '../../data/foe-attacks.js';
 import { RUNE_ON_EMPTY, isRune, runeTierOf } from '../../data/runes.js';
 import { engagedFoesOf, alliesByIdOf, livingHeroesOf } from './unit-index.js';
 import { sideOf, isHero, isMonster } from './sides.js';
+import { roleIdOf } from './monster-roles.js';
+import { rangeOf } from './shooters.js';
 import { rowFor, shapeNow } from './talent-rows.js';
 
 /* ruleHold: ms each stop rule has held, by its stable rule id (null = none held).
@@ -393,8 +400,19 @@ export function slotAs(s, to) {
   return out;
 }
 
+/* The role's rows with the Ultimate Abilities the hero has learned (`big`: its { d, steps }; abilities.js withUltimates) on them: one in another's place keeps
+   that place's id, so a report still names the slot. hr_hunt_place_bar does the same. */
+function bigDefaults(rows, big) {
+  if (!big) return rows;
+  const ids = rows.map((s) => s.action.id);
+  return withUltimates(ids, big.d, big.steps).map((id) => {
+    const same = rows[ids.indexOf(id)], was = same || rows.find((s) => rivalsOf(id).includes(s.action.id)), action = { type: 'ability', id };
+    return same || normalizeSlot({ id: was ? was.id : 'd_' + id, action, conditions: suggestedConditions(action), join: 'and' });
+  });
+}
+
 /** heroSlots' rows and `fresh`: it placed the start bar, whose store food its Level decides (hunt-spawn.js heroAtLevel). */
-export function placeBar(stored, role, allowed, level = 1) {
+export function placeBar(stored, role, allowed, level = 1, learned = null) {
   /* A SAVED BAR IS READ, NEVER REWRITTEN: a slot naming a move this weapon no longer holds plays the move that took over from it (abilities.js moveOf, slotAs) */
   const named = (s) => {
     const to = s && s.action.type === 'ability' && allowed ? allowed(s.action.id) : null;
@@ -403,10 +421,10 @@ export function placeBar(stored, role, allowed, level = 1) {
   const keep = (s) => !!s && !slotProblem(s) && (s.action.type !== 'ability' || !allowed || !!allowed(s.action.id));
   let list = uniqueIds((Array.isArray(stored) ? stored : []).map((raw) => normalizeSlot(raw)), 'e').map(named);
   const has = (lane) => list.some((s) => s && !slotProblem(s) && LANE_OF[s.action.type] === lane);
-  const fresh = !list.some(keep);
+  const fresh = !list.some((s) => s && !slotProblem(s));   // (a saved slot of another weapon keeps the start food off, as hr_hunt_place_bar shows the bar: it was bought unseen)
   /* ...a default keeps its own move only: the job's list holds every weapon type's rows, and one another weapon plays is no slot here */
   const own = (s) => keep(s) && (!allowed || s.action.type !== 'ability' || [true, s.action.id].includes(allowed(s.action.id)));
-  if (!has('ability')) list = placeDefaults(list, (ROLE_RULES[role] || []).map(normalizeSlot).filter(own));
+  if (!has('ability')) list = placeDefaults(list, bigDefaults((ROLE_RULES[role] || []).map(normalizeSlot).filter(own), learned));
   if (fresh) list = placeDefaults(list, startBarAt(level).map(normalizeSlot));
   const out = [];
   /* `at`: the slot's place on the bar (0-based), so an event can name "slot 2". A slot switched OFF still holds its lane (no
@@ -415,11 +433,16 @@ export function placeBar(stored, role, allowed, level = 1) {
   /* ONE OF A PAIR (abilities.js `pair`, owner 2026-12-23: "so they can only choose one at a time"): the first of the two on the bar plays and a slot
      naming the other holds its place and never fires. Read here, so a bar no screen would write plays one of them as well */
   const paired = Object.create(null);
+  const taken = (key, id) => (paired[key] || (paired[key] = id)) !== id;
+  /* (ONE ULTIMATE A HERO: the first of them on the bar, and what it blocks holds its place and never fires) */
+  const big = list.find((s) => keep(s) && s.enabled !== false && s.action.type === 'ability' && isUltimate(s.action.id));
   const second = (s) => {
     const p = s.action.type === 'ability' ? pairOf(s.action.id) : null;
-    return p !== null && (paired[p] || (paired[p] = s.action.id)) !== s.action.id;
+    return p !== null && ((!!big && s !== big && (s.action.id === big.action.id || rivalsOf(big.action.id).includes(s.action.id))) || taken(p, s.action.id));
   };
   list.forEach((s, at) => { if (keep(s) && s.enabled !== false && !second(s)) out.push({ rule: s.id, slot: buys(s) ? { ...s, buys: true } : s, at }); });
+  /* (THE ULTIMATE GOES FIRST, wherever its slot stands: the gold button is the first on the bar) */
+  if (big) out.sort((a, b) => Number(b.slot.action === big.action) - Number(a.slot.action === big.action));
   out.push(DEFAULT_ATTACK_ROW);
   return { rows: out, fresh };
 }
@@ -546,7 +569,7 @@ export function spreadAim(inst, hero, range, row, slot) {
   const mons = engagedFoes(inst, hero);
   let best = null, bc = 0;
   for (const c of mons) {
-    if (!(c.statuses || []).some((s) => s.left > 0 && s.src === hero.id && STATUSES[s.s] && STATUSES[s.s].affliction === true) || !reaches(inst, hero, range, c) || ignores(slot, c)) continue;
+    if (!(row.copies ? cursedBy(c, alliesByIdOf(inst, sideOf(hero))) : (c.statuses || []).some((s) => s.left > 0 && s.src === hero.id && STATUSES[s.s] && STATUSES[s.s].affliction === true)) || !reaches(inst, hero, range, c) || ignores(slot, c)) continue;
     const count = mons.filter((m) => cheb(m, c) <= row.spreads).length;
     if (count > bc || (count === bc && aimsFirst(hero, c, best))) { bc = count; best = c; }
   }
@@ -619,13 +642,33 @@ export function strikes(a) {
   return !!a && (a.type === 'attack_with_item' || !!row && (Number.isInteger(row.hitPm) || !!row.element));
 }
 
-/* Does the hero's target resist what any living hero of the party strikes with: its basic attack, or an ability on its bar? */
+/* The elements the attacks among one bar's ability rows strike with, each once, kept by the rows themselves (slotsFor: a bar is replaced, never changed). */
+const STRUCK = new WeakMap();
+function struckWith(rows) {
+  let els = STRUCK.get(rows);
+  if (!els) STRUCK.set(rows, (els = [...new Set(rows.filter((r) => strikes(r.slot.action)).map((r) => ABILITIES[r.slot.action.id].element))]));
+  return els;
+}
+/* Does a monster of row `m` take less from a blow of `element` from a weapon of `type` (answerPm on one that is not bare)? Both answers are the
+   row's own, so each pair is worked out once and kept by the row. */
+const LESS = new WeakMap();
+function takesLess(m, element, type) {
+  let by = LESS.get(m);
+  if (!by) LESS.set(m, (by = new Map()));
+  let of = by.get(type);
+  if (!of) by.set(type, (of = new Map()));
+  let v = of.get(element);
+  if (v === undefined) of.set(element, (v = (element ? elementPermille(m, element) : 1000) * (type ? typePmOf(m, type) : 1000) < 1000000));
+  return v;
+}
+
+/* Does the hero's target resist what any living hero of the party strikes with: its basic attack, or an ability on its bar? A bare one resists nothing. */
 function resistsParty(cx) {
   const t = foeTarget(cx);
-  if (!isMonster(t) || !MONSTERS[t.kind]) return false;
+  if (!isMonster(t) || !MONSTERS[t.kind] || isBare(t)) return false;
   return alliesOf(cx.inst, cx.u).some((a) => {
-    const h = (cx.inst.heroes && cx.inst.heroes[a.id]) || (a === cx.u ? cx.h : null), under = (el) => answerPm(t, el, a.weaponType) < 1000;
-    return under(a.element) || slotsFor(h, 'ability').some((r) => strikes(r.slot.action) && under(ABILITIES[r.slot.action.id].element));
+    const h = (cx.inst.heroes && cx.inst.heroes[a.id]) || (a === cx.u ? cx.h : null), under = (el) => takesLess(MONSTERS[t.kind], el, a.weaponType);
+    return under(a.element) || struckWith(slotsFor(h, 'ability')).some(under);
   });
 }
 
@@ -659,6 +702,10 @@ const holdsRow = (u, is) => Array.isArray(u.statuses) && u.statuses.some((st) =>
 
 /* Is a unit winding up an attack with a Counter whose row `is` (src/data/foe-attacks.js)? */
 const winds = (is) => (m) => isObj(m.cast) && !!m.cast.counter && !!FOE_ATTACK_SPELLS[m.cast.s] && is(FOE_ATTACK_SPELLS[m.cast.s]);
+
+/* who is worth an Ultimate Ability that takes one enemy, and who is worth calling back from the page */
+const HEAVY = Object.freeze(['brute', 'warder']);
+const isBossOf = (inst, m) => isBossRow((inst.monsters || MONSTERS)[m.kind]);
 
 const EVAL = Object.freeze({
   self_hp_pct: (cx) => share(cx.u.hp, cx.u.maxHp),
@@ -698,6 +745,8 @@ const EVAL = Object.freeze({
     const after = (m) => { const t = allies.find((a) => a.id === m.target); return !!t && named(t) && !heldThere(m, t); };
     return strikes(cx.slot && cx.slot.action) ? !!foeWhere(cx, after) : engagedFoes(cx.inst, cx.u).some(after);
   },
+  /* THE ULTIMATE ABILITIES' MOMENTS (condition-metrics.js) */
+  enemy_strong: (cx) => !!foeWhere(cx, (m) => isBossOf(cx.inst, m) || HEAVY.includes(roleIdOf(cx.inst, m))),
   /* The fight is on: the hunt is in its fight phase and a monster holds one of the party. */
   in_fight: (cx) => cx.inst.world.phase === 'fight' && engagedFoes(cx.inst, cx.u).length > 0,
   /* What the slot's own attack does to its aim (an earlier condition's, else the hero's target): weak = it takes more
@@ -720,6 +769,9 @@ const EVAL = Object.freeze({
      (hp, markPm / markUntil, statuses, lastMove) at the sub-step's instant, so a viewed hunt and a closed one test the same thing. */
   target_hp_pct: (cx) => { const t = foeTarget(cx); return t ? share(t.hp, t.maxHp) : null; },
   /* a Mark still running at this instant (damage.js landHit reads the same: markUntil after now); no instant known, no Mark */
+  target_cursed: (cx) => { const t = foeTarget(cx); return !!t && cursedBy(t, alliesOf(cx.inst, cx.u)); },
+  strong_fallen: (cx) => strongFell(cx.u),
+  enemies_shooting: (cx) => { const on = alliesOf(cx.inst, cx.u); return engagedFoes(cx.inst, cx.u).filter((m) => { const t = on.find((a) => a.id === m.target); return !!t && cheb(m, t) > 1 && rangeOf(cx.inst, m) > 0; }).length; },
   target_marked: (cx) => { const t = foeTarget(cx); return !!t && Number.isInteger(cx.atMs) && int(t.markPm) > 0 && int(t.markUntil) > cx.atMs; },
   /* a wind-up still to land (monster-spells.js `cast`: its time left), a spell or a heavy blow, the moment Stagger and Parry answer */
   target_winding_up: (cx) => { const t = foeTarget(cx); return !!t && isObj(t.cast) && int(t.cast.left) > 0; },
@@ -734,6 +786,11 @@ const EVAL = Object.freeze({
   enemy_raised: (cx) => !!foeWhere(cx, (m) => holdsRow(m, (r) => r.dealtPm > 0)),
   party_cursed: (cx) => alliesOf(cx.inst, cx.u).some((a) => holdsRow(a, (r) => !!r.counter && !!r.healCutPm)),
   party_poisoned: (cx) => alliesOf(cx.inst, cx.u).some((a) => holdsRow(a, (r) => r.damageType === 'poison')),
+  /* SPIRIT BLADES, home and away (spirit-blades.js); null, no answer, for a hero that holds none */
+  ...(SPIRIT_BLADES.live ? {
+    blades_home: (cx) => (cx.u.blades > 0 && Number.isInteger(cx.atMs) ? bladesHome(cx.u, cx.atMs) : null),
+    blades_away: (cx) => (cx.u.blades > 0 && Number.isInteger(cx.atMs) ? bladesAway(cx.u, cx.atMs) : null),
+  } : {}),
   target_stacks: (cx, c) => {
     const t = foeTarget(cx);
     const id = c.subject || Object.keys(METRIC.get('target_stacks').subject)[0];

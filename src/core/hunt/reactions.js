@@ -58,7 +58,7 @@ import { retarget } from './targeting.js';
 import { unitById } from './movement.js';
 import { HUNT_TUNING } from '../../data/hunt-tuning.js';
 import { cheb, los } from './grid.js';
-import { isAlly, isHero, isMonster } from './sides.js';
+import { isAlly, isHero, isFoe, isFoeOf, inFight } from './sides.js';
 
 const int = (v) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? n : 0; };
 const readyAt = (o, k) => (o && typeof o === 'object' && Number.isInteger(o[k]) ? o[k] : 0);
@@ -137,7 +137,7 @@ function foesFor(inst, u, row, ctx) {
   /* (lane/signatures-batch-4) `at: 'lowest'`: the monster attacking the living hero of the wearer's side with the lowest share of its
      health (ties by id), the nearest to that hero of those on it (ties by id); none on it, none (Vault Leech Ring) */
   if (row.at === 'lowest') { const m = onLowest(inst, u); return m ? [m] : []; }
-  const list = Number.isInteger(row.r) ? inst.world.units.filter((o) => isMonster(o) && Number.isInteger(o.target) && cheb(o, u) <= row.r)
+  const list = Number.isInteger(row.r) ? inst.world.units.filter((o) => isFoeOf(u, o) && inFight(o) && cheb(o, u) <= row.r)
     /* (lane/signatures-batch-3) a moment that names its monsters (a pull's pack, a Challenge's taunted: `list`) lands on each of them */
     : Array.isArray(ctx.list) ? ctx.list : [ctx.src || ctx.t];
   return list.filter((m) => !!m && m.alive === true && !isAlly(u, m));
@@ -157,7 +157,7 @@ function statusOn(inst, sc, u, row, ctx, st, m) {
 }
 
 /* the moment's monster: its striker when it names one that is a monster, else the monster it names (the `role` filter) */
-const monsterOf = (ctx) => (ctx.src && isMonster(ctx.src) ? ctx.src : ctx.t && isMonster(ctx.t) ? ctx.t : null);
+const monsterOf = (ctx) => (ctx.src && isFoe(ctx.src) ? ctx.src : ctx.t && isFoe(ctx.t) ? ctx.t : null);
 
 /* the monster on the lowest living hero of u's side (foesFor's `at: 'lowest'`), or null */
 function onLowest(inst, u) {
@@ -166,7 +166,7 @@ function onLowest(inst, u) {
   if (!low) return null;
   let m = null;
   for (const o of inst.world.units) {
-    if (o.alive !== true || !isMonster(o) || o.target !== low.id) continue;
+    if (o.alive !== true || !isFoeOf(u, o) || o.target !== low.id) continue;
     if (!m || cheb(o, low) < cheb(m, low) || (cheb(o, low) === cheb(m, low) && o.id < m.id)) m = o;
   }
   return m;
@@ -240,20 +240,25 @@ const DO = Object.freeze({
     const dead = ctx.t, n = Math.floor((int(dead && dead.maxHp) * row.pm) / 1000);
     if (!dead || !(n > 0)) return false;
     let did = false;
-    for (const m of inst.world.units.filter((o) => o !== dead && o.alive === true && isMonster(o) && Number.isInteger(o.target) && cheb(o, dead) <= row.r).sort((a, b) => a.id - b.id)) {
+    for (const m of inst.world.units.filter((o) => o !== dead && o.alive === true && isFoeOf(u, o) && inFight(o) && cheb(o, dead) <= row.r).sort((a, b) => a.id - b.id)) {
       if (m.alive === true && landHit(inst, sc, u, m, n, null, { id: 'burst', dot: true, exact: true }).dmg > 0) did = true;
     }
     return did;
   },
   reflect: (inst, sc, u, row, ctx) => {
     const m = ctx.src, n = Math.floor((int(ctx.dmg) * row.pm) / 1000);
-    return !!m && m.alive === true && isMonster(m) && n > 0 && landHit(inst, sc, u, m, n, null, { id: 'reflect', dot: true, exact: true }).dmg > 0;
+    return !!m && m.alive === true && isFoeOf(u, m) && n > 0 && landHit(inst, sc, u, m, n, null, { id: 'reflect', dot: true, exact: true }).dmg > 0;
   },
   /* (2026-12-25) a free throw at whoever struck the wearer, in its sight at any distance: `pm` of a plain attack (The Gatekeeper's Answer) */
   answer: (inst, sc, u, row, ctx) => {
     const m = ctx.src;
-    if (!m || m.alive !== true || !isMonster(m) || !los(inst.grid, u, m)) return false;
+    if (!m || m.alive !== true || !isFoeOf(u, m) || !los(inst.grid, u, m)) return false;
     return landHit(inst, sc, u, m, blowOf(inst, u) / 2, null, { id: row.id, mult: row.pm }).dmg > 0;
+  },
+  /* (2026-12-27) a blade flies on from the fallen monster to the nearest in the fight within `r` tiles: `pm` of a basic attack (Lantern Moths) */
+  fly: (inst, sc, u, row, ctx) => {
+    const m = ctx.t && nearestEngaged(inst, ctx.t, row.r, () => true);
+    return !!m && landHit(inst, sc, u, m, blowOf(inst, u) / 2, null, { mult: row.pm, id: row.id }).dmg > 0;
   },
   ready: (inst, sc, u, row) => onMove(row.move, (m) => readyNow(u, m, sc.atMs)),
   /* (lane/signatures-batch-4) the moment's monster, on another hero of the wearer's side, turns on the wearer, held `ms` (tauntOne) */
@@ -296,7 +301,7 @@ function boonOn(inst, sc, u, row, t) {
 function nearestEngaged(inst, from, r, ok) {
   let m = null;
   for (const o of inst.world.units) {
-    if (o === from || o.alive !== true || !isMonster(o) || !Number.isInteger(o.target) || cheb(o, from) > r || !ok(o)) continue;
+    if (o === from || o.alive !== true || !isFoe(o) || !isAlly(o, from) || !inFight(o) || cheb(o, from) > r || !ok(o)) continue;
     if (!m || cheb(o, from) < cheb(m, from) || (cheb(o, from) === cheb(m, from) && o.id < m.id)) m = o;
   }
   return m;
@@ -309,7 +314,7 @@ const STEP = HUNT_TUNING.stepMs;
  * targeting.js challengeable takes none that is held), turns on `u`, leaves its queue and is held `ms`, on the step grid. Answers whether it turned. Here, not in targeting.js, so it loads on need (the town reads that).
  */
 export function tauntOne(inst, sc, u, m, ms) {
-  if (!m || m.alive !== true || !isMonster(m) || !u || u.alive !== true || !isHero(u) || m.holdMs > 0) return false;
+  if (!m || m.alive !== true || !isFoe(m) || !u || u.alive !== true || !isHero(u) || m.holdMs > 0) return false;
   const on = Number.isInteger(m.target) && m.target !== u.id ? unitById(inst, m.target) : null;
   if (!on || on.alive !== true || !isHero(on) || !isAlly(u, on)) return false;
   retarget(inst, m, u.id, sc);

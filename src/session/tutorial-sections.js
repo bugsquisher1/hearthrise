@@ -17,7 +17,7 @@
 //                                passed by, so the next card shows (hunt-tutorial.js currentCard)
 //   taught      string[] | Set   the cards another hero of the account moved past (account-coach.js taughtElsewhere): passed by
 //                                the same way, so an account lesson is taught once (chapter 08 section 2.6)
-//   roster      [{ slot, level, name, open, hunting }]  the account's heroes (AccountSession.roster rows, `open`: a
+//   roster      [{ slot, level, name, open, hunting, huntId }]  the account's heroes (AccountSession.roster rows, `open`: a
 //                                CharacterSession is playing it, `hunting`: its own huntOf is open)
 //   slotsOwned  number           the hero slots the account owns (the roster's length)
 //   playLimit   number           how many heroes may play at once (AccountSession.limit(), the server's)
@@ -27,7 +27,7 @@
 //   back        string           the hunt the player came back to after an absence (residue `coach.back`, away-recap.js)
 // ════════════════════════════════════════════════════════════════════════
 import { currentCard, cardFor, nextGoal } from '../data/hunt-tutorial.js';
-import { levelOf, heroVitalsOf, deathLogOf } from './character-sections.js';
+import { gmOf, levelOf, heroVitalsOf, deathLogOf } from './character-sections.js';
 import { huntOf, serverNowOf, settingsOf, huntBestsOf, analyzerOf, staminaOf, groundsSeenOf, sessionModeOfHunt } from './hunt-sections.js';
 import { skillsOf, carriedOf, bagOf, bagCapOf, bankOf, rulesOf, equipmentOf, blessingsOf, presetsOf, nameOf, goldOf, huntBlockOf } from './item-sections.js';
 import { farmFieldOf } from './farm-sections.js';
@@ -38,9 +38,9 @@ import { trainingOf } from './training-sections.js';
 import { hallWorksOf } from './hall-works-sections.js';
 import { wearsArmour } from '../core/vitals.js';
 import { HUNT_INDEX } from '../data/hunts.js';
-import { DEPTHS } from '../data/danger.js';
+import { SAFE_DEPTH } from '../data/danger.js';
 import { ITEMS } from '../data/items.js';
-import { shotArmOf } from '../data/hunt-roles.js';
+import { heldDistance, shotArmOf } from '../data/hunt-roles.js';
 import { ARMOUR_WEIGHT, ARMOUR_SLOTS } from '../data/core-model.js';
 import { towerOf } from './tower-sections.js';
 import { flameOf } from './flame-sections.js';
@@ -84,7 +84,7 @@ function shellFacts(sh) {
   const hid = hid0 || taught ? new Set([...(hid0 || []), ...(taught || [])]) : null;
   const roster = Array.isArray(o.roster) ? o.roster.slice(0, 8).filter((h) => isObj(h) && Number.isInteger(h.slot))
     .map((h) => ({ slot: h.slot, level: Number.isInteger(h.level) ? h.level : null, name: typeof h.name === 'string' ? h.name.slice(0, 40) : null,
-      open: h.open === true, hunting: typeof h.hunting === 'boolean' ? h.hunting : null, joins: Number.isInteger(h.joins) ? h.joins : null, withFriend: h.withFriend === true })) : null;
+      open: h.open === true, hunting: typeof h.hunting === 'boolean' ? h.hunting : null, huntId: typeof h.huntId === 'string' && ID.test(h.huntId) ? h.huntId : null, joins: Number.isInteger(h.joins) ? h.joins : null, withFriend: h.withFriend === true })) : null;
   return {
     read: read ? new Set(Array.from(read).filter((id) => typeof id === 'string' && ID.test(id))) : null,
     hid: hid ? new Set(Array.from(hid).filter((id) => typeof id === 'string' && ID.test(id))) : null,
@@ -93,7 +93,8 @@ function shellFacts(sh) {
     upgrades: Array.isArray(o.upgrades) ? o.upgrades.filter((id) => typeof id === 'string' && ID.test(id)).slice(0, 14) : null,
     outfit: isObj(o.outfit) && Number.isInteger(o.outfit.pieces) && Number.isSafeInteger(o.outfit.total) ? { pieces: o.outfit.pieces, total: o.outfit.total } : null,
     back: typeof o.back === 'string' ? o.back : null,
-    /* the lesson the player stepped Back to (launcher-coach.js PIN, display scratch), or null */
+    /* the lesson this trip to town already had up (src/shell/coach-trips.js), or null */
+    lesson: typeof o.lesson === 'string' && ID.test(o.lesson) ? o.lesson : null,
     /* the ground the Hunts window recommends this hero or its party (src/shell/hunt-list.js advisedHunt), or null */
     roomWaits: o.roomWaits === true,
     advised: typeof o.advised === 'string' && ID.test(o.advised) ? o.advised : null,
@@ -151,12 +152,12 @@ function depthFact(cs, open) {
   return p && open && p.hunt === open.huntId ? depthNow(p) : null;
 }
 
-/* WHAT DAYS TWO AND THREE BRING: `kingCall` whether the Rat King may be called out (the server's gate, by the wins on the ground), `floored` the highest ground
-   this hero has held at Depth 20, the most Steady allows. Each null until the server says. */
+/* WHAT DAYS TWO AND THREE BRING: `kingCall` whether the Rat King may be called out (the server's gate, by the wins on the ground: `won`), `floored` the highest ground
+   this hero has held at SAFE_DEPTH, the most a hunt with no deaths allows. Each null until the server says. */
 function ahead(cs) {
   const gate = callGateOf(cs, 'rat_king'), d = dangerOf(cs);
-  const full = d ? Object.keys(d.deepest).filter((h) => HUNT_INDEX[h] && (depthOf(h, d.deepest[h]) || { depth: 0 }).depth >= DEPTHS).sort((a, b) => HUNT_INDEX[b].band[0] - HUNT_INDEX[a].band[0]) : null;
-  return { kingCall: gate ? { ok: gate.ok, need: gate.need } : null, floored: full ? full[0] || '' : null };
+  const full = d ? Object.keys(d.deepest).filter((h) => HUNT_INDEX[h] && (depthOf(h, d.deepest[h]) || { depth: 0 }).depth >= SAFE_DEPTH).sort((a, b) => HUNT_INDEX[b].band[0] - HUNT_INDEX[a].band[0]) : null;
+  return { kingCall: gate ? { ok: gate.ok, need: gate.need, won: gate.have } : null, floored: full ? full[0] || '' : null };
 }
 
 /* The newest hunt's fall backs, 0 once anybody died in it (a death is the Blessing card's lesson: QA pass 11 A12, "Backed off a depth to stay alive"
@@ -235,12 +236,10 @@ export function tutorialFactsOf(cs, sh) {
     /* THE BAR: what the server SHOWS (the start kit's until one is stored; v0.2.42 put the role's spells first) and
        what the player STORED. Any Save restates the whole bar, so a stored fact is about what a slot now says. */
     slots: st ? st.slots.map(shownSlot) : null,
-    /* the lesson the heroes stand at a Mill Cellar door for, in the live view's own world, or null */
-    door: open && cs.live && typeof cs.live.lessonDoor === 'function' ? cs.live.lessonDoor() : null,
     stored: st ? st.storedBar.map(storedSlot) : null,
     discipline: st ? st.discipline : null, role: st ? st.role : null, stance: st ? st.stance : null,
     /* the Target and Distance the server holds (the first Sewer hunt's lessons name them, lane/teach-first-hunt) */
-    targetMode: st ? st.targetMode : null, distance: st ? st.distance : null,
+    targetMode: st ? st.targetMode : null, distance: st ? heldDistance(st.role, st.distance) : null,
     store: st ? st.store : null,
     carried: qtyMap(carriedOf(cs)), bag: qtyMap(bag), stacks: bag ? bag.length : null, bagCap: bagCapOf(cs),
     bankStacks: bank ? bank.length : null, bank: qtyMap(bank),
@@ -296,6 +295,7 @@ export function tutorialFactsOf(cs, sh) {
  *  press the player can make now), or null until the server has said. `sh`: the shell's
  *  facts (header); without them every card that needs one is passed by. */
 export function pointerCardOf(cs, sh) {
+  if (gmOf(cs)) return null;   // the Game Master is never taught (Tyler 2026-12-27)
   const f = tutorialFactsOf(cs, sh);
   if (!f) return null;
   const card = currentCard(f);

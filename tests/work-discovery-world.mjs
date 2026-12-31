@@ -8,9 +8,9 @@
 // tools/qa/local-world.mjs: the real play.html and engine on the replayed chain. Only this process's in-memory database moves.
 // A manual walk (tests/guards-unregistered.json); the card order is pinned in CI by tests/hunt-core/sewer.mjs.
 //
-//   WD-1  the row's Work button reads "Work", and the Town menu lists Work
+//   WD-1  the row's Work button reads "Work", and the Places menu lists Work
 //   WD-2  the Cellar, the recruits, the Sewer: four heroes hunt it (tests/next-step-world.mjs walks this part in detail)
-//   WD-3  twenty minutes into the Sewer the card is Town Work, on the Town menu
+//   WD-3  twenty minutes into the Sewer the card is Town Work, on the Places menu
 //   WD-4  Leave hunt: this hero is in town and the other three hunt on
 //   WD-5  the card is Cook food; Work's Cook Shrimp Start runs a job on the server
 //   WD-6  the job ends inside 20 minutes (Job done and Collect if the player is there first, else the server collects it)
@@ -68,15 +68,10 @@ try {
   await page.waitForSelector('.hsum-card', { timeout: 60000 });
   at('the Cellar ended');
   await settle();
-  await page.click('[data-hs-win="hunt-summary"] button.is-primary');
-  await settle();
-  await page.click('[data-hs-act="recruit-go"]');
-  await settle(5000);
   for (const b of await page.$$('.hs-win-close, [data-hs-close]')) await b.click().catch(() => {});
   await settle();
-  await page.click('[data-hs-open="hunts"]');
-  await settle();
-  for (let i = 0; i < 2; i++) { const e = await page.$('[data-hs-win="hunts"] [data-hs-act="enter"]:not([disabled])'); if (!e) break; await e.click(); await settle(4000); }
+  await p.enterHunt('millrace_sewer');
+  await settle(4000);
   const four = await sql(`select count(*)::int as n from public.hunt_sessions where ended_at is null and hunt_id = 'millrace_sewer'`);
   step('WD-2 four heroes hunt the Sewer', four[0].n === 4, JSON.stringify(four));
   at('the party entered the Sewer');
@@ -88,7 +83,7 @@ try {
   const c3 = await waitCard(/^sewer_work/, 20);
   const ringed = await page.evaluate(() => document.querySelector('[data-coach-ring]')?.getAttribute('data-hs-group') || null);
   await p.shot('send-one-to-cook');
-  step('WD-3 twenty minutes in the card is Town Work, ringing the Town menu', /^sewer_work/.test(c3) && ringed === 'town', JSON.stringify({ c3, ringed }));
+  step('WD-3 twenty minutes in the card is Town Work, ringing the Places menu', /^sewer_work/.test(c3) && ringed === 'town', JSON.stringify({ c3, ringed }));
   at('Send one to cook');
 
   /* WD-1 here: the Path shows Work from Level 6 (src/data/the-path.js rest_plan), which the party reaches in the Sewer */
@@ -103,7 +98,7 @@ try {
   const opened = await page.evaluate(() => !!document.querySelector('[data-hs-win="skills-trade"]')?.getClientRects().length);
   for (const b of await page.$$('[data-hs-win="skills-trade"] .hs-win-close, [data-hs-win="skills-trade"] [data-hs-close]')) await b.click().catch(() => {});
   await settle(800);
-  step('WD-1 the Work button reads Work, and the Town menu lists Work and opens it', named === 'Work' && inTown.some((x) => /^Work/.test(x)) && opened, JSON.stringify({ named, inTown, opened }));
+  step('WD-1 the Work button reads Work, and the Places menu lists Work and opens it', named === 'Work' && inTown.some((x) => /^Work/.test(x)) && opened, JSON.stringify({ named, inTown, opened }));
 
   await page.click('[data-hs-act="rule-hunt-on"]');
   await settle(3000);
@@ -121,7 +116,7 @@ try {
   await settle();
 
   /* home while the party hunts on, the first card is Cook food (nothing read to reach it) */
-  const c5 = await waitCard(/^cook_party/, 15);
+  const c5 = await waitCard(/^cook_(first|party)/, 15)   /* a teaching page (Switching Heroes) may stand before its press */;
   await p.shot('cook-food');
   await page.click('.hs-launchers > [data-hs-open="skills-trade"]');
   await settle(4000);
@@ -129,7 +124,7 @@ try {
   const go = await page.$('.hw-work-row[data-id="meal_b0"] [data-hs-act="work-go"]:not([disabled])');
   if (go) { await go.click(); await settle(4000); }
   const jobs = await sql(`select count(*)::int as n from public.trade_jobs where slot = 0`).catch(() => [{ n: -1 }]);
-  step('WD-5 the card is Cook food and Cook Shrimp runs a job', /Cook food/.test(c5) && !!go && jobs[0].n >= 1, JSON.stringify({ c5, go: !!go, jobs }));
+  step('WD-5 the card is Cook food and Cook Shrimp runs a job', /^cook_(first|party)/.test(c5) && !!go && jobs[0].n >= 1, JSON.stringify({ c5, go: !!go, jobs }));
   await p.shot('cooking');
   at('Cook Shrimp started');
 
@@ -155,7 +150,7 @@ try {
   const enter = await page.$('[data-hs-win="hunts"] [data-hs-act="enter"]:not([disabled])');
   if (enter) { await enter.click(); await settle(4000); }
   const back = await sql(`select count(*)::int as n from public.hunt_sessions where ended_at is null and hunt_id = 'millrace_sewer' and slot = 0`);
-  step('WD-7 the card is Back to your party and Enter puts the hero back in the Sewer', /Back to your party/.test(c7) && back[0].n === 1, JSON.stringify({ c7, back }));
+  step('WD-7 the card is Rejoin the Party and Enter puts the hero back in the Sewer', /^back_to_party/.test(c7) && back[0].n === 1, JSON.stringify({ c7, back }));
   await p.shot('rejoined');
   at('back in the Sewer');
   step('no console errors, nothing left the machine', !p.errors.length && !p.offsite.length, JSON.stringify([p.errors.slice(0, 3), p.offsite.slice(0, 3)]));

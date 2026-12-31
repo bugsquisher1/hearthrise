@@ -4,7 +4,7 @@
 // tests/ground-caches.mjs holds their worth. Nothing under src/core/hunt imports this file: the settle only drops the sealed cache.
 //
 //   cacheRowsOf(ground)   { hunt, item, step, fee, coin, rows: [{ kind, item, qty, keys }], traits: [{ trait, slot, base, seat }] }
-//     gear    every Fine plain piece the ground drops at its base item Level; `keys` the role keys (ROLE_KEYS) whose heroes wear
+//     gear    every plain piece the ground drops at its base item Level; `keys` the role keys (ROLE_KEYS) whose heroes wear
 //             it, what the server fits to the opener's worn set
 //     parts   CACHE.parts of each of the ground's own parts
 //     bench   benchOf: the Temper kit of the ground's tier (from Level 40, where Temper opens), the imbuements nearest its Level, the
@@ -20,7 +20,7 @@ import { GEAR_STEPS, TRAITS, tierLevel } from '../data/gear-steps.js';
 import { MONSTERS } from '../data/monsters.js';
 import { ITEMS } from '../data/items.js';
 import { CUT_IDS } from '../data/gear-cuts.js';
-import { TEMPER_KITS, TEMPER_STEPS } from '../data/temper.js';
+import { TEMPER_KITS } from '../data/temper.js';
 import { FLAME_FUEL } from '../data/inner-flame.js';
 import { IMBUE_RULES, imbueBandOf, imbueItemOf, imbueMade } from '../data/imbue-rules.js';
 import { ROLE_KEYS, WEAPON_ROLES, WEIGHT_FOR_ROLE, SHIELD_ARM, roleWeaponOf } from '../data/hunt-roles.js';
@@ -40,7 +40,7 @@ const mobsOf = (g) => [...new Set(g.route.flatMap((p) => (g.pockets[p].pack || g
 /** The bench goods a ground's cache may offer, { item: qty }. `bidOf(id)`: what the shop pays for one. */
 function benchOf(id, fee, bidOf) {
   const d = DANGER_GROUNDS[id], out = {};
-  const kit = d.entryLevel >= TEMPER_STEPS.rankEvery ? TEMPER_KITS[Math.round(d.gearLevel / tierLevel(1))] : null;
+  const kit = d.entryLevel >= CACHE.kitsFrom ? TEMPER_KITS[Math.round(d.gearLevel / tierLevel(1))] : null;
   if (kit && own(ITEMS, kit)) out[kit] = CACHE.kits;
   const near = Object.keys(IMBUE_RULES).filter(imbueMade).map((i) => ({ item: imbueItemOf(i), band: imbueBandOf(i) }))
     .filter((r) => r.band !== null && r.band <= d.refLevel + CACHE.imbueAhead && own(ITEMS, r.item)).sort((a, b) => b.band - a.band || (a.item < b.item ? -1 : 1));
@@ -75,8 +75,7 @@ export function cacheRowsOf(id, bidOf) {
   const bases = traitBasesOf(ground, GEAR_STEPS.traitSlots, d.gearLevel);
   const coin = wagePrice(CACHE.coinHoursPm, step), rows = [];
   for (const b of [...new Set(Object.values(bases).flat())].sort()) {
-    const fine = own(CUT_IDS, b) ? CUT_IDS[b].fine : null, it = fine ? ITEMS[fine] : null;
-    if (it) rows.push({ kind: 'gear', item: fine, qty: 1, keys: gearKeysOf(it) });
+    if (own(CUT_IDS, b) && ITEMS[b]) rows.push({ kind: 'gear', item: b, qty: 1, keys: gearKeysOf(ITEMS[b]) });
   }
   for (const p of carryPartsOfGround(id)) rows.push({ kind: 'parts', item: p, qty: CACHE.parts, keys: null });
   for (const [item, qty] of Object.entries(benchOf(id, wagePrice(CACHE.feeHoursPm, step), bidOf)).sort()) rows.push({ kind: 'bench', item, qty, keys: null });

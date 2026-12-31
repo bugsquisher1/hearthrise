@@ -342,11 +342,11 @@ cases['glade-harder'] = (R) => {
   }
   const viewed = play('tank', FLOOR), closed = play('tank', FLOOR, { windowMs: 600000 });
   for (const k of ['levelXpPerH', 'takenPerH', 'storePerH', 'coinPerH']) if (viewed[k] !== closed[k]) return k + ': viewed ' + viewed[k] + ', browser closed ' + closed[k];
-  /* OUTGROWN: the step each pull ended on (the cell's danger rows [seed, ms, step, to, ...]), its last and its deepest */
-  const row = DZ.DANGER_GROUNDS[GL], top = row.topStep, past = TOP + OUTGROWN_PAST;
+  /* OUTGROWN: to the Depth Limit a hunt starts with (Depth 25, the one Depth rule 2026-12-29) and no step past it. The step each pull ended on (the cell's danger rows [seed, ms, step, to, ...]), its last and its deepest */
+  const row = DZ.DANGER_GROUNDS[GL], top = row.topStep + DZ.DEEP.stepsPerDepth * (DZ.DEPTH_LIMIT.start - DZ.DEPTHS), past = TOP + OUTGROWN_PAST;
   const grown = cell('mage', past, { options: { risk: DZ.DEFAULT_RISK, danger: (Number.isInteger(row.refHeld) ? row.refHeld : row.refStep) } });
   const steps = (grown.party.danger || []).map((d) => d[3]), last = steps.length ? steps[steps.length - 1] : null, deepest = Math.max(0, ...steps);
-  if (!(last === top && deepest === top)) return 'a mage past the band (Level ' + past + ', back at step ' + (Number.isInteger(row.refHeld) ? row.refHeld : row.refStep) + ') ends on step ' + last + ' (deepest ' + deepest + ') of the ground\'s top ' + top + ': outgrowing a ground should show';
+  if (!(last === top && deepest === top)) return 'a mage past the band (Level ' + past + ', back at step ' + (Number.isInteger(row.refHeld) ? row.refHeld : row.refStep) + ') ends on step ' + last + ' (deepest ' + deepest + ') where its Depth Limit is step ' + top + ': outgrowing a ground should show';
   const out = cell('mage', TOP), careful = play('mage', TOP, undefined, 'careful');
   if (!(out.heroes[0].levelXpPerH > careful.levelXpPerH * 1.1)) return 'pressing deeper pays ' + out.heroes[0].levelXpPerH + ' Level XP/h on ' + DZ.DEFAULT_RISK + ', ' + careful.levelXpPerH + ' on careful (the bar is 1.1x)';
   return null;
@@ -419,8 +419,8 @@ const mutants = [
      the health is a Cellar a fresh hero cannot clear at pace */
   /* RE-AIMED onto the scale (one kind of hunt, 2026-12-12): the first hero plays the Steady start, where the Cellar's rows are the formula's at every
      step, so its hand rows' health moved nothing. Its own health dial is the ground row's hpPm: MEASURED at twenty times (400 -> 8000) the tank, the
-     mage and the bow earned 1,006 to 1,252 Level XP an hour against the pace's 21,180 */
-  { name: 'the Cellar\'s rats, slimes and wasps with twenty times their health (hpPm 400 -> 8000): a fresh hero cannot clear it', case: 'first-hero-mill_cellar',
+     mage and the bow earned 1,006 to 1,252 Level XP an hour against the pace's 21,180. RE-AIMED 2026-12-27: the four start together (Tyler 2026-12-26), so the Cellar is theirs to clear */
+  { name: 'the Cellar\'s rats, slimes and wasps with twenty times their health (hpPm 400 -> 8000): a fresh four cannot clear it', case: 'four-mill_cellar',
     edits: [['src/data/danger.js', 'hpPm: 380, openStep: 0,', 'hpPm: 8000, openStep: 0,']] },
   /* RE-AIMED (lane/nk1-fallback-wounds): the fresh hero wears its set's body piece since NK-1, and at atk 14 every way held its bars here */
   /* RE-AIMED (one kind of hunt, Tyler 2026-12-12): Wickstead is played by fours, whose healer held atk 20 */
@@ -433,8 +433,8 @@ const mutants = [
   /* THE BARS A FOUR ON STEADY FEELS (FIRST_BAR, 2026-12-23): its dips are not judged, so a death and a slow hour are what catch it. The first plants
      the stance that promises no death fighting on past its line like Bold (no fall back, no save; at the floor that alone killed nobody in the
      hour, so its monsters hit harder too), the second a ground a fresh four cannot keep up on. The save itself is hunt-core/danger.mjs nodeath's */
-  { name: 'Steady fights on past its line like Bold, against monsters that hit three times as hard: a fresh four dies on the stance that promises it never will', case: 'four-wickstead',
-    edits: [['src/data/danger.js', "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),", "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful', breakOff: false, lastPm: 1 }),"], ['src/data/amount.js', "  pressurePm: 450,", "  pressurePm: 1350,"]] },
+  { name: 'Steady fights on past its line like Bold, against monsters that hit four times as hard: a fresh four dies on the stance that promises it never will', case: 'four-wickstead',
+    edits: [['src/data/danger.js', "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),", "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful', breakOff: false, lastPm: 1 }),"], ['src/data/amount.js', "  pressurePm: 450,", "  pressurePm: 1800,"]] },
   { name: 'Wickstead\'s monsters carry four times their Health (hpPm 4000): a fresh four earns under half the pace of record', case: 'four-wickstead',
     edits: [['src/data/danger.js', "wickstead: ground({ refStep: 72,", "wickstead: ground({ hpPm: 4000, refStep: 72,"]] },
   /* THE UNIQUE CATCH (proved when written): at atk 12 drop-tables (floor-hour, caster-floor, ranger-floor), sewer,

@@ -37,6 +37,8 @@ export function createMeleeHits() {
       return { start: at, life: MELEE_LOOK.lifeMs, lift: by.lift, follow: ev.t, by: ev.u, tier: by.tier, plain: by.plain, melee: true,
         paint: (mid, age, alpha) => meleePixels(mid[0], mid[1], 20 * by.lift, hit, age, alpha) };
     },
+    /** Monster `u` is struck at `at` by something else that moves it: a strong ability (strong-hit.js). A harder blow of the same moment stays. */
+    give(u, at, p) { const g = given.get(u); if (!g || at - g.at > 60 || p.far > g.far) given.set(u, { at, ...p }); },
     /** How far monster `u` stands out of its place at `now`, whole art px, or null. */
     giveAt(u, now) { const g = given.get(u); return g ? giveOf(now - g.at, g.far, g.dx, g.dy) : null; },
     kept: [given, swings],   // the scene forgets a gone unit's

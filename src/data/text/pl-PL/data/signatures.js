@@ -127,6 +127,9 @@ export const SIGNATURES = {
   'When you use {by}, the next attack from each adjacent enemy deals half damage': 'Gdy używasz zdolności {by}, następny atak każdego sąsiedniego wroga zadaje połowę obrażeń',
   'When {by} hits, the cooldown of Battering Ram drops by #s': 'Gdy trafia zdolność {by}, czas odnowienia zdolności Taran skraca się o # s',
   'When you cast an Ice rune spell, your next Give It Back deals #% more damage': 'Gdy rzucasz zaklęcie z runą Lodu, następne użycie zdolności Z Nawiązką zadaje o #% więcej obrażeń',
-  'When you use {by}, your next {move} deals double damage': 'Gdy używasz zdolności {by}, następne użycie zdolności {move} zadaje podwójne obrażenia',
+  'When you use {by}, your next # uses of {move} heal #% more': 'Gdy używasz zdolności {by}, następne # użycia zdolności {move} leczą o #% więcej',
+  'When you use {by}, your next # uses of {move} deal double damage': 'Gdy używasz zdolności {by}, następne # użycia zdolności {move} zadają podwójne obrażenia',
+  'When {by} hits # or more enemies, your next # uses of {move} deal double damage': 'Gdy zdolność {by} trafia co najmniej # wrogów, następne # użycia zdolności {move} zadają podwójne obrażenia',
+  'When you use {by} below #% health, the next # attacks from each adjacent enemy deal half damage': 'Gdy używasz zdolności {by}, mając mniej niż #% zdrowia, następne # ataki każdego sąsiedniego wroga zadają połowę obrażeń',
   'When you use {by}, enemies within # tiles are Silenced for #s': 'Gdy używasz zdolności {by}, wrogowie w promieniu # pól są Uciszeni na # s',
 };

@@ -156,6 +156,7 @@ function statusOn(inst, sc, u, row, ctx, st, m) {
     return amt > 0 && layStack(inst, sc, m, st, u, amt, ms, false) !== null;
   }
   if (applyStatus(inst, m, st, { u: u.id, maxHit: blowOf(inst, u), runeTier: 1 }, sc) === null) return false;
+  for (let i = 1; i < (row.times || 1); i++) applyStatus(inst, m, st, { u: u.id, maxHit: blowOf(inst, u), runeTier: 1 }, sc);
   if (row.ms) for (const s of m.statuses) if (s.s === st.id && s.src === u.id && s.left === st.durationMs) s.left = row.ms;
   return true;
 }
@@ -306,6 +307,7 @@ function boonOn(inst, sc, u, row, t) {
   if (!t || t.alive !== true || (t !== u && !isAlly(u, t))) return false;
   const st = statusRow(row.status);
   if (applyStatus(inst, t, st, { u: u.id, maxHit: 1, runeTier: 1 }, sc) === null) return false;
+  for (let i = 1; i < (row.times || 1); i++) applyStatus(inst, t, st, { u: u.id, maxHit: 1, runeTier: 1 }, sc);
   /* (its strength, a branch's share of what the row does: status-effects.js reads `pw`; Bargeman's Pole's Guarded at twice its row) */
   if (row.pw) for (const s of t.statuses) if (s.s === st.id && s.src === u.id && s.left === st.durationMs) s.pw = row.pw;
   if (row.ms) for (const s of t.statuses) if (s.s === st.id && s.src === u.id && s.left === st.durationMs) s.left = row.ms;

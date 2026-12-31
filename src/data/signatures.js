@@ -159,7 +159,8 @@
 // signatureRuleOf; tests/signature-words.mjs holds every one to its rule.
 //
 // AN ULTIMATE STARTS THE RULE OF THE MOVE IT BLOCKS (Tyler, 2026-12-30: 13 Signatures went quiet beside one). With no word here it starts it as that move would
-// (abilities.js standsFor: its hits, its cast), and the sentence names it. `ultimates` is for one that can't: { its id: { tip, reacts } }, a rule of its own in the
+// (abilities.js standsFor: its hits, its cast), and the sentence names it. An Ultimate comes every 40 s, a fourth or a fifth as often as the abilities it
+// blocks, so one whose rule works once a cast lasts longer, or does more, when an Ultimate starts it (2026-12-30). `ultimates` is for one that can't: { its id: { tip, reacts } }, a rule of its own in the
 // place of the plain one. A row there with an `of` is started by that move and pays the Ultimate (Pikeman's Gauntlets). A whole reset never reaches an Ultimate.
 //
 // PURE ESM. Data only.
@@ -184,6 +185,7 @@ export const SIGNATURES = Object.freeze({
     /* RE-HOMED (lane/cloud-signatures-drop, 20 1.3 "Muster: 5, 6, 36"): Muster's own Barrow Knight, muster_knight; barrow_knight spawns nowhere */
     home: { kind: 'monster', id: 'muster_knight' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
     tip: 'When {by} hits, gain a shield equal to 6% of your max health',
+    ultimates: { battering_ram: { tip: 'When {by} hits, gain a shield equal to 18% of your max health', reacts: [{ on: 'hit', do: 'shield', pm: 180 }] } },
     /* (a sword and shield casts no area strike of its own since 2026-12-23: its Power Strike counts there, or the Shield Bash in its place, never Lunge) */
     reacts: [{ on: 'hit', of: 'turning_cut', do: 'shield', pm: 60 }, { on: 'hit', of: 'power_strike', itself: true, do: 'shield', pm: 60 }, { on: 'hit', of: 'shield_bash', do: 'shield', pm: 60 }] }),
   lurchers_collar: sig({ id: 'lurchers_collar', n: 9, name: 'Ash Wolf\'s Fang', slot: 'necklace', move: 'hunters_mark',
@@ -209,8 +211,8 @@ export const SIGNATURES = Object.freeze({
     home: { kind: 'monster', id: 'grave_guard' }, best: { seat: 'tank', ground: 'muster_barrows' },
     tip: 'When a shield you cast breaks, that hero takes 30% less damage for 8s',
     /* (no Ultimate casts a shield, and each of these blocks the ones its weapon has) */
-    ultimates: Object.fromEntries(['get_behind_me', 'breaking_wave', 'turned_to_a_toad'].map((id) => [id, { tip: 'When you use {by}, the party member with the lowest health takes 30% less damage for 8s',
-      reacts: [{ on: 'cast', do: 'boon', to: 'lowest', status: 'guarded', pw: 3000, ms: 8000 }] }])),
+    ultimates: Object.fromEntries(['get_behind_me', 'breaking_wave', 'turned_to_a_toad'].map((id) => [id, { tip: 'When you use {by}, the party member with the lowest health takes 30% less damage for 16s',
+      reacts: [{ on: 'cast', do: 'boon', to: 'lowest', status: 'guarded', pw: 3000, ms: 16000 }] }])),
     reacts: [{ on: 'shield_break', do: 'boon', status: 'guarded', pw: 3000, ms: 8000 }] }),
   charred_sabre: sig({ id: 'charred_sabre', n: 4, name: 'Charred Saber', slot: 'weapon', weapon: 'sword', move: 'flame_strike',
     home: { kind: 'monster', id: 'charred_pikeman' }, best: { seat: 'melee_dps', ground: 'pyre_field' },
@@ -266,6 +268,7 @@ export const SIGNATURES = Object.freeze({
   ferry_pennies: sig({ id: 'ferry_pennies', n: 23, name: 'Ferry Pennies', slot: 'earrings', move: 'mend',
     home: { kind: 'monster', id: 'fordsunk' }, best: { seat: 'tank', ground: 'muster_barrows' },
     tip: 'When you use a recovery ability below 60% health, the next attack from each adjacent enemy deals half damage',
+    ultimates: Object.fromEntries(['not_yet', 'harvest_supper'].map((id) => [id, { tip: 'When you use {by} below 60% health, the next 3 attacks from each adjacent enemy deal half damage', reacts: [{ on: 'cast', belowPm: 600, do: 'status', status: 'blunted_three', times: 3, r: 1 }] }])),
     /* (on the cast, not the heal: a sword's and the axes' recovery heal by the damage they do, so no heal of theirs starts under the line) */
     reacts: [{ on: 'cast', of: 'mend', belowPm: 600, do: 'status', status: 'blunted', r: 1 }] }),
 
@@ -283,6 +286,7 @@ export const SIGNATURES = Object.freeze({
   greened_bracers: sig({ id: 'greened_bracers', n: 20, name: 'Greened Bracers', slot: 'gloves', move: 'green_sickness',
     home: { kind: 'monster', id: 'greened_pikeman' }, best: { seat: 'healer', ground: 'muster_barrows' },
     tip: 'When you use {by}, your next {move} heals 30% more',
+    ultimates: { nothing_wasted: { tip: 'When you use {by}, your next 4 uses of {move} heal 30% more', reacts: [{ on: 'cast', do: 'boon', to: 'self', status: 'steeped_four', times: 4 }] } },
     reacts: [{ on: 'cast', of: 'green_sickness', do: 'boon', to: 'self', status: 'steeped' }] }),
   slake_waders: sig({ id: 'slake_waders', n: 22, name: 'Slake Waders', slot: 'boots',
     home: { kind: 'monster', id: 'mudlark' }, best: { seat: 'melee_dps', ground: 'the_slake' },
@@ -415,12 +419,14 @@ export const SIGNATURES = Object.freeze({
   sallows_wreath: sig({ id: 'sallows_wreath', n: 51, name: 'Sallow\'s Wreath', slot: 'helmet', move: 'green_sickness',
     home: { kind: 'monster', id: 'old_sallow' }, best: { seat: 'healer', ground: 'sallow_moss' },
     tip: 'When you use {by}, each party member heals for 3.5% of max health',
+    ultimates: Object.fromEntries(['nothing_wasted', 'loose_binding', 'back_from_the_page'].map((id) => [id, { tip: 'When you use {by}, each party member heals for 14% of max health', reacts: [{ on: 'cast', do: 'heal', to: 'party', pm: 140 }] }])),
     reacts: [{ on: 'cast', of: 'green_sickness', do: 'heal', to: 'party', pm: 35 }, { on: 'cast', of: 'turn_the_page', do: 'heal', to: 'party', pm: 35 }] }),
   /* the Cobalt Delvings: Gaffer Nibb's idol, the one the kobolds dig for (base cobalt_necklace) */
   kobold_idol: sig({ id: 'kobold_idol', n: 52, name: 'Kobold Idol', slot: 'necklace', move: 'flame_strike',
     home: { kind: 'monster', id: 'gaffer_nibb' }, best: { seat: 'melee_dps', ground: 'cobalt_delvings' },
     /* (the tip says 7%, not Emboldened's 10%: a hunt holds ONE bonus like it to 20 power steps, amount.js heldMorePct, and adds several up) */
     tip: 'When you use {by}, your party deals 7% more damage for 4s',
+    ultimates: Object.fromEntries(['give_it_back', 'one_for_each'].map((id) => [id, { tip: 'When you use {by}, your party deals 7% more damage for 16s', reacts: [{ on: 'cast', do: 'boon', to: 'party', status: 'emboldened', ms: 16000 }] }])),
     reacts: [{ on: 'cast', of: 'flame_strike', do: 'boon', to: 'party', status: 'emboldened', ms: 4000 }, { on: 'cast', of: 'slow_rot', do: 'boon', to: 'party', status: 'emboldened', ms: 4000 },
       { on: 'cast', of: 'shackle', do: 'boon', to: 'party', status: 'emboldened', ms: 4000 }] }),
   /* Gallowgate: Hangman Crale's lantern, the light the body takers fear (base wolfram_shield) */
@@ -441,7 +447,8 @@ export const SIGNATURES = Object.freeze({
     home: { kind: 'monster', id: 'gray_whelp' }, best: { seat: 'melee_dps', ground: 'meadowbrook_thicket' },
     tip: 'When {by} hits 3 or more enemies, your next {move} deals double damage',
     /* (one makes the hammer's next swings wide and hits nothing itself, the other is aimed at one big enemy) */
-    ultimates: Object.fromEntries(['twice_the_size', 'topple'].map((id) => [id, { tip: 'When you use {by}, your next {move} deals double damage', reacts: [{ on: 'cast', do: 'boon', to: 'self', status: 'grand_slam' }] }])),
+    ultimates: { ...Object.fromEntries(['twice_the_size', 'topple'].map((id) => [id, { tip: 'When you use {by}, your next 4 uses of {move} deal double damage', reacts: [{ on: 'cast', do: 'boon', to: 'self', status: 'grand_slam_four', times: 4 }] }])),
+      hammerfall: { tip: 'When {by} hits 3 or more enemies, your next 4 uses of {move} deal double damage', reacts: [{ on: 'cast', min: 3, do: 'boon', to: 'self', status: 'grand_slam_four', times: 4 }] } },
     reacts: [{ on: 'cast', of: 'turning_cut', itself: true, min: 3, do: 'boon', to: 'self', status: 'grand_slam' }] }),
   /* THE CHAIN SCYTHE'S, THE JAVELIN'S AND THE GRIMOIRE'S, two each (Tyler, 2026-12-25: "i kind of like all 6"). A rule that is no reaction is
      src/core/hunt/signature-moves.js. Two were redrawn that day: Tear Loose and Loose Binding had taken their first ideas.

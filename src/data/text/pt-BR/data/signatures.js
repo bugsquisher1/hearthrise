@@ -127,6 +127,9 @@ export const SIGNATURES = {
   'When you use {by}, the next attack from each adjacent enemy deals half damage': 'Ao usar {by}, o próximo ataque de cada inimigo adjacente causa metade do dano',
   'When {by} hits, the cooldown of Battering Ram drops by #s': 'Ao acertar {by}, a recarga de Aríete diminui em # s',
   'When you cast an Ice rune spell, your next Give It Back deals #% more damage': 'Ao lançar um feitiço com runa de Gelo, seu próximo uso de Dar o Troco causa #% mais dano',
-  'When you use {by}, your next {move} deals double damage': 'Ao usar {by}, seu próximo uso de {move} causa o dobro do dano',
+  'When you use {by}, your next # uses of {move} heal #% more': 'Ao usar {by}, seus próximos # usos de {move} curam #% a mais',
+  'When you use {by}, your next # uses of {move} deal double damage': 'Ao usar {by}, seus próximos # usos de {move} causam o dobro do dano',
+  'When {by} hits # or more enemies, your next # uses of {move} deal double damage': 'Quando {by} acerta # ou mais inimigos, seus próximos # usos de {move} causam o dobro do dano',
+  'When you use {by} below #% health, the next # attacks from each adjacent enemy deal half damage': 'Ao usar {by} com menos de #% de vida, os próximos # ataques de cada inimigo adjacente causam metade do dano',
   'When you use {by}, enemies within # tiles are Silenced for #s': 'Ao usar {by}, inimigos a até # casas ficam Silenciados por # s',
 };

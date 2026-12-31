@@ -28,7 +28,7 @@ export const REACT_ON = Object.freeze(['hit', 'crit', 'kill', 'hit_taken', 'ally
    the lowest hero of the side) */
 export const REACT_DO = Object.freeze(['cast', 'reset', 'mana', 'heal', 'shield', 'status', 'echo', 'carry', 'ready', 'pass', 'boon', 'burst', 'reflect', 'taunt', 'answer', 'fly']);
 const REACT_FIELDS = new Set(['kind', 'id', 'on', 'do', 'move', 'of', 'pm', 'ms', 'capMs', 'clockMs', 'per', 'row', 'melee', 'free', 'to', 'status', 'r', 'capPm', 'has', 'belowPm', 'what',
-  'pw', 'marked', 'itself', 'family', 'single', 'boss', 'alone', 'every', 'role', 'at', 'min', 'within', 'mine', 'while', 'not']);
+  'pw', 'marked', 'itself', 'family', 'single', 'boss', 'alone', 'every', 'role', 'at', 'min', 'within', 'mine', 'while', 'not', 'times']);
 /* WHERE A DOER LANDS (`to`), by doer (lane/signatures-batch-3): a heal to 'self' (pm of its max health), the 'lowest' ally (pm of the moment's
    amount), the moment's hero ('target': pm of its max health) or each living hero of the party ('party': pm of each one's max health); mana
    to the moment's hero ('target': pm of the moment's amount); a boon to the wearer ('self'), each living hero of the party ('party') or the one with the lowest share of its health ('lowest') */

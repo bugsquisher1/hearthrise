@@ -74,6 +74,7 @@ import { itemRowsOf } from './account-items.js';
 import { startRead, dropPre, adopt, seed } from './join-read.js';
 import { lastClimbOf } from './tower-sections.js';
 import { AccountCoach } from './account-coach.js';
+import { behindWall } from './gm-wall.js';
 import { heardNews } from './tab-bus.js';
 
 /* What the account's characters share: the depot (2026-11-27-account-depot.sql) and the
@@ -128,7 +129,7 @@ export class AccountSession {
        tab's sign-in: src/net/auth.js 'switched'); this account's purse, Storage, roster and heroes stay its own, and its
        server link sends nothing as that one (auth.tokensFor). */
     this.uid = o.auth.userId();
-    this.server = o.server;
+    this.server = behindWall(o.server);   // a Game Master's page asks nothing the server refuses it (gm-wall.js)
     /** The asks in flight (intent-ledger.js): the server link's, shared with every CharacterSession. */
     this.intents = (o.server && o.server.intents) || createIntentLedger();
     this.config = o.config || SESSION_CONFIG;
@@ -148,7 +149,7 @@ export class AccountSession {
     this._pre = new Map();           // slot -> its push topic joined before the start read, until that hero opens on it (join-read.js)
     this._bootSocial = null;         // the start read's social snapshot, until the social side starts on it (takeBootSocial)
     /* WHAT THE COACH HAS TAUGHT is the account's (1039-account-coach.sql): one store, every open hero reads it and repaints on it. */
-    this.coach = new AccountCoach(o.server || null);
+    this.coach = new AccountCoach(this.server || null);
     this.coach.subscribe(() => this.redraw('coach'));
     /* THIS LOGIN'S OTHER TABS (tab-bus.js, audit 2026-11-29 R-22): versions told and heard, a newer one re-read from the server, never applied */
     this._bus = o.tabBus || null;

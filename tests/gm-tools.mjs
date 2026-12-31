@@ -68,6 +68,7 @@ import { pathToFileURL } from 'node:url';
 import { bootReplay, manifest, ROOT } from './schema-replay.mjs';
 import { pressMade } from './_slots.mjs';
 import { gmPass } from './_gm-lock.mjs';
+import { UNASKED } from '../src/session/gm-wall.js';
 
 const MUTATE = process.argv.includes('--mutate') || process.argv.includes('--selftest');
 const CONTROL = Boolean(process.env.HR_MUTANT_CONTROL);
@@ -245,7 +246,8 @@ const ARMS = {
     const { k } = W;
     const deny = ['hr_chat_send', 'hr_whisper_send', 'hr_friend_request', 'hr_friend_answer', 'hr_friend_remove', 'hr_block_set', 'hr_hunt_party_invite', 'hr_hunt_party_invite_player',
       'hr_hearth_burn', 'hr_claim_discord_gift', 'hr_companion_grant', 'hr_buy_gem_unlock',
-      'hr_town_works_give', 'hr_town_show', 'hr_crier_send', 'hr_boss_call', 'hr_nothing_decided_yet'];
+      'hr_town_works_give', 'hr_town_show', 'hr_crier_send', 'hr_boss_call', 'hr_nothing_decided_yet',
+      ...UNASKED];   // what a Game Master's page no longer asks: one the wall lets in must be asked again
     for (const n of deny) {
       const r = await k.call(GM, 'select public.hr_server_now()', [], { path: '/rpc/' + n, door: true });
       if (!r || r.raised !== 'hr_gm_walled') say(`the door let the walled account reach ${n}: ${js(r)}`);

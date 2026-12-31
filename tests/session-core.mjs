@@ -189,7 +189,7 @@ async function load(base) {
     R: await import(u('src/session/residue.js')), RP: await import(u('src/session/residue-put.js')),
     C: await import(u('src/session/character-session.js')),
     A: await import(u('src/session/account-session.js')), RO: await import(u('src/session/roster-read.js')),
-    AC: await import(u('src/session/account-coach.js')),
+    AC: await import(u('src/session/account-coach.js')), GW: await import(u('src/session/gm-wall.js')),
     S: await import(u('src/session/server.js')),
     AU: await import(u('src/net/auth.js')),
     NB: await import(u('src/net/supabase-bootstrap.js')),
@@ -523,7 +523,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
 async function rules(M) {
   const fails = [];
   const t = async (id, fn) => { try { const r = await fn(); if (r !== true) fails.push(id + ': ' + r); } catch (e) { fails.push(harnessFail(id, e)); } };
-  const { E, R, RP, C, A, RO, AC, S, AU, NB, AR, SI, CFG, TP, PS, PI, PH, OV, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI, GL, CM, INV, MKT } = M;
+  const { E, R, RP, C, A, RO, AC, GW, S, AU, NB, AR, SI, CFG, TP, PS, PI, PH, OV, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI, GL, CM, INV, MKT } = M;
 
   await t('ENV-1', () => {
     const a = E.applyEnvelope(null, env(3, { skills: { mining: 5 }, buffs: [1] })).record;
@@ -827,6 +827,25 @@ async function rules(M) {
     const link = S.createServerLink({ url: 'https://p', publishableKey: 'sb_publishable_test', token: () => 'jwt', watch, fetch: async () => new Response(next[1], { status: next[0] }) });
     for (next of [[503, '{"code":"PGRST002","message":"x"}'], [502, '<html>'], [500, '{"code":"P0001","message":"x"}'], [400, '{"code":"P0001","message":"x"}'], [200, '{"ok":true}']]) await link.rpc('hr_load', {});
     return seen.join() === 'failed,failed,answered,answered,answered' || 'the connection\'s line is told ' + seen.join();
+  });
+  /* GM-SKIP (2026-12-31): a Game Master's page load asked the server five things its wall refuses. The start read says whose account it is; from then on
+     those five are answered on the page, and any other account's page, or any other ask of this one, still goes out. */
+  await t('GM-SKIP', async () => {
+    const load = async (gm) => {
+      const sent = [], refused = [];
+      const server = Object.freeze({ intents: { mine: true }, rpc: async (name) => { sent.push(name);
+        return name === 'hr_boot' ? { ok: true, status: 200, closed: false, body: { ok: true, hero_slots: 1, account: {}, heroes: { 0: { ok: true, slot: 0, version: 1, ...(gm ? { gm: true } : {}) } } } }
+          : { ok: true, status: 200, closed: false, body: { ok: true, v: 1, read: [], taught: [] } }; } });
+      const acc = new A.AccountSession({ auth: { userId: () => UID, token: () => 'jwt', signOut: async () => {} }, server, tab: memStore(), channel: fakeHub().channel, timers: { setTimer: () => 1, clearTimer() {} } });
+      if (acc.server.intents !== server.intents) return 'the link lost a part of itself';
+      await acc.roster();
+      for (const name of GW.UNASKED) { const r = await acc.server.rpc(name, {}); if (!r.ok) refused.push(r.error); }
+      await acc.server.rpc('hr_town_view', {});
+      return { sent: sent.join(), refused: refused.join() };
+    };
+    const gm = await load(true), other = await load(false), all = ['hr_account_coach', 'hr_offer_view', 'hr_clan_roster', 'hr_hunt_log', 'hr_piece_auto_open'];
+    if (gm.sent !== 'hr_boot,hr_town_view' || gm.refused !== all.map(() => 'gm_walled').join()) return 'a Game Master\'s page: ' + JSON.stringify(gm);
+    return other.sent === ['hr_boot', 'hr_account_coach', ...all, 'hr_town_view'].join() || 'another account\'s page: ' + JSON.stringify(other);
   });
   /* NET-DOORS (hr-accrue cors.js, THE PAGE DOORS): the engine's answer names the copies pages may ask, and the page keeps to one of them; a copy
      that is not there or loses an answer is left alone and the engine's own name asked; nothing named, every ask goes to hr-accrue. */
@@ -4014,6 +4033,9 @@ const MUTANTS = [
   ['[NET-LOGIN] the connection is not told of an ask with no token', 'src/session/server.js', "if (o.watch) o.watch[kept ? 'failed' : 'answered'](ask);", ''],
   ['[NET-LOGIN] a login the server cannot renew reads as signed out', 'src/session/server.js', "!kept ? 'no_token' : offline() ? 'offline' : 'auth_unavailable'", "'no_token'"],
   ['[NET-LOGIN] a login whose token ran out is not held', 'src/net/auth.js', 'const kept = () => !!uid && userOf(session) === uid;', 'const kept = () => !!held();'],
+  ['[GM-SKIP] a Game Master\'s page asks what it is refused', 'src/session/gm-wall.js', 'if (walled && UNASKED', 'if (false && UNASKED'],
+  ['[GM-SKIP] every account\'s page stops asking', 'src/session/gm-wall.js', 'let walled = false;', 'let walled = true;'],
+  ['[GM-SKIP] the coach goes around the wall', 'src/session/account-session.js', 'new AccountCoach(this.server || null)', 'new AccountCoach(o.server || null)'],
   ['[NET-DOORS] a page never leaves the engine\'s own name', 'src/session/server.js', 'door = open.length ? open[Math.floor(pick * open.length)] : 0;', 'door = 0;'],
   ['[NET-DOORS] a page draws another copy every answer', 'src/session/server.js', 'open[Math.floor(pick * open.length)]', 'open[Math.floor(Math.random() * open.length)]'],
   ['[NET-DOORS] a copy that is not there is a refusal', 'src/session/server.js', 'return ans.status === 404 ? askAt(0, body) : ans;', 'return ans;'],

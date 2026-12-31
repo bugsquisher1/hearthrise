@@ -67,7 +67,7 @@
 /* ── the gear: fourteen sockets, a gold corner on what Equip Loadout would change ── */
 :root[data-ui="iron"] .ld-gear { display: flex; justify-content: space-between; margin-top: calc(var(--ld-gap) - 3px); }
 :root[data-ui="iron"] .ld-gear > .ik-sock { width: var(--ld-cell); height: var(--ld-cell); }
-:root[data-ui="iron"] .ld-gear > .ik-sock > .hh-icon { position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; }
+:root[data-ui="iron"] .ld-gear > .ik-sock > .hh-icon { position: absolute; left: 50%; top: 50%; width: var(--icon-1); height: var(--icon-1); margin: calc(var(--icon-1) / -2) 0 0 calc(var(--icon-1) / -2); }
 :root[data-ui="iron"] .ld-gear > .is-new::after { content: ''; position: absolute; right: 4px; top: 4px; border: 5px solid transparent; border-top-color: var(--k-gold); border-right-color: var(--k-gold); }
 :root[data-ui="iron"] .ld-gear > .is-gone > .hh-icon { filter: grayscale(1) brightness(.6); }
 :root[data-ui="iron"] .ld-gear > .is-gone { box-shadow: inset 0 0 0 2px var(--k-loss); }
@@ -88,8 +88,8 @@
 :root[data-ui="iron"] .ld-cell[data-slot]:hover { filter: brightness(1.18); }
 :root[data-ui="iron"] .ld-cell:focus-visible { outline: 2px solid var(--k-btn-sel); outline-offset: 0; }
 :root[data-ui="iron"] .ld-ico { position: absolute; inset: 2px; display: block; overflow: hidden; pointer-events: none; }
-:root[data-ui="iron"] .ld-ico > .hh-icon { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; }
-:root[data-ui="iron"] .ld-grp[data-cols="3"] .ld-ico > .hh-icon { width: 32px; height: 32px; margin: -16px 0 0 -16px; }
+:root[data-ui="iron"] .ld-ico > .hh-icon { position: absolute; left: 50%; top: 50%; width: var(--icon-64); height: var(--icon-64); margin: calc(var(--icon-64) / -2) 0 0 calc(var(--icon-64) / -2); }
+:root[data-ui="iron"] .ld-grp[data-cols="3"] .ld-ico > .hh-icon { width: var(--icon-1); height: var(--icon-1); margin: calc(var(--icon-1) / -2) 0 0 calc(var(--icon-1) / -2); }
 :root[data-ui="iron"] .ld-cell.is-ult::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: url('../../assets/ui/iron/hud/act-gold.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .ld-cell.is-off > .ld-ico { filter: grayscale(1) brightness(.62) contrast(.9); }
 :root[data-ui="iron"] .ld-cell.is-lifted { opacity: .4; }
@@ -101,7 +101,7 @@
 /* bought at each use: the Action Bar's own word (iron-hud.css .hi-shop) */
 :root[data-ui="iron"] .ld-shop { position: absolute; left: 2px; right: 2px; bottom: 2px; z-index: 1; pointer-events: none; text-align: center; font: 800 var(--t-micro)/1.1 var(--f-ui); color: var(--k-btn-hover); background: color-mix(in srgb, var(--k-bronze-dd) 88%, var(--k-void)); box-shadow: 0 -1px 0 var(--k-void); }
 :root[data-ui="iron"] .ld-barwrap > .hpb-ghost { position: absolute; left: 0; top: 0; z-index: 5; width: var(--ld-cell); height: var(--ld-cell); overflow: hidden; background: url('../../assets/ui/iron/hud/act.png') center / 100% 100% no-repeat; box-shadow: 0 6px 12px var(--k-void); pointer-events: none; }
-:root[data-ui="iron"] .ld-barwrap > .hpb-ghost > .hh-icon { position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; }
+:root[data-ui="iron"] .ld-barwrap > .hpb-ghost > .hh-icon { position: absolute; left: 50%; top: 50%; width: var(--icon-1); height: var(--icon-1); margin: calc(var(--icon-1) / -2) 0 0 calc(var(--icon-1) / -2); }
 :root[data-ui="iron"] .ld-edits { position: absolute; right: 0; top: calc(var(--ld-gap) - 2px); display: flex; gap: 12px; }
 :root[data-ui="iron"]:lang(pt) .ld-edits { gap: 8px; }
 /* a healer's last group is named for two things (Support and Offense): there the edits stand over the group before it */
@@ -145,5 +145,5 @@
 :root[data-ui="iron"] .ld-sup .ld-sup-row { padding: 4px 0; border-bottom: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .ld-sup-row b { display: block; color: var(--k-value); }
 :root[data-ui="iron"] .ld-sup-row small { font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-loss); }
-:root[data-ui="iron"] .ld-sup-row > .ik-sock > .hh-icon { position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; }
+:root[data-ui="iron"] .ld-sup-row > .ik-sock > .hh-icon { position: absolute; left: 50%; top: 50%; width: var(--icon-1); height: var(--icon-1); margin: calc(var(--icon-1) / -2) 0 0 calc(var(--icon-1) / -2); }
 :root[data-ui="iron"] .ld-sup-do { display: flex; justify-content: flex-end; gap: 6px; }

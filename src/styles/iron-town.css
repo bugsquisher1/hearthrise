@@ -299,8 +299,8 @@
 :root[data-ui="iron"] .ti-gauge { position: absolute; width: 64px; pointer-events: auto; cursor: help; }
 :root[data-ui="iron"] .ti-rems { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; }
 :root[data-ui="iron"] .ti .ti-rem { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 86px; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; pointer-events: auto; cursor: pointer; }
-:root[data-ui="iron"] .ti-rem > .ik-sock { width: 60px; height: 60px; }
-:root[data-ui="iron"] .ti-rem > .ik-sock > :is(img, svg) { width: 48px; height: 48px; }
+:root[data-ui="iron"] .ti-rem > .ik-sock { width: 68px; height: 68px; }
+:root[data-ui="iron"] .ti-rem > .ik-sock > :is(img, svg) { left: 2px; top: 2px; width: var(--icon-64); height: var(--icon-64); margin: calc((64px - var(--icon-64)) / 2); }
 :root[data-ui="iron"] .ti-rem > b { text-align: center; font: 700 var(--t-small)/1.15 var(--f-ui); color: var(--k-map-bone); text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 0 0 5px var(--k-void); }
 :root[data-ui="iron"] .ti-rem:is(:hover, [aria-pressed="true"]) > b { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .ti-rem[aria-pressed="true"] > .ik-sock { box-shadow: 0 0 0 2px var(--k-mk-brass), 0 0 12px 2px color-mix(in srgb, var(--k-ember-2) 55%, transparent); }

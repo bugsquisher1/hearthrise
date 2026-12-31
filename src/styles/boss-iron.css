@@ -68,7 +68,7 @@
 :root[data-ui="iron"] .is-iron .bf-prizes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(3 * var(--m-ap)) 0; margin: 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .is-iron .bf-prize { display: grid; justify-items: center; }
 :root[data-ui="iron"] .is-iron .bf-prize .ik-sock { background-image: url('../../assets/ui/iron/kit/sock-0.png'); }
-:root[data-ui="iron"] .is-iron .bf-prize .hh-icon { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .bf-prize .hh-icon { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); width: var(--icon-1); height: var(--icon-1); margin: calc((16 * var(--m-ap) - var(--icon-1)) / 2); }
 :root[data-ui="iron"] .is-iron .bf-prize > small { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); text-align: center; }
 :root[data-ui="iron"] .is-iron :is(.bf-mark, .bf-fig, .bf-prize):focus-visible { outline: 1px solid var(--k-btn-sel); outline-offset: 1px; }
 

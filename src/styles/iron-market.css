@@ -69,7 +69,7 @@
 :root[data-ui="iron"] .mk-lr.is-plain { cursor: default; }
 :root[data-ui="iron"] .mk-lr > :not(.mk-ic) { overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .mk-ic { padding: 0 0 0 calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] .mk-ic .hh-icon { display: block; width: 32px; height: 32px; image-rendering: pixelated; }
+:root[data-ui="iron"] .mk-ic .hh-icon { display: block; width: var(--icon-1); height: var(--icon-1); margin: calc((32px - var(--icon-1)) / 2); image-rendering: pixelated; }
 :root[data-ui="iron"] .mk-ic > svg { display: block; width: 32px; height: 32px; }   /* a Rare Wanted's slot */
 :root[data-ui="iron"] .mk-ic .hh-std::before { display: none; }
 :root[data-ui="iron"] .mk-nm > b { display: block; overflow: hidden; text-overflow: ellipsis; font: 700 var(--t-body)/1.15 var(--f-ui); }

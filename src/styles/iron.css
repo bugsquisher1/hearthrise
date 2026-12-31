@@ -514,7 +514,7 @@
 :root[data-ui="iron"] .ik-sock.is-empty:is(:hover, :focus-visible):not(.is-off) { background-image: url('../../assets/ui/iron/kit/sock-empty-hover.png'); }
 :root[data-ui="iron"] .ik-sock:focus-visible { outline: none; }
 :root[data-ui="iron"] .ik-sock.is-off { cursor: default; }
-:root[data-ui="iron"] .ik-sock > img { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap));
+:root[data-ui="iron"] .ik-sock > img { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); width: var(--icon-1); height: var(--icon-1); margin: calc((16 * var(--m-ap) - var(--icon-1)) / 2);
   object-fit: contain; pointer-events: none; }
 :root[data-ui="iron"] .ik-sock > .ik-q { position: absolute; right: calc(2 * var(--m-ap)); bottom: var(--m-ap); pointer-events: none;
   font: 700 var(--t-micro)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value);
@@ -846,7 +846,7 @@
 :root[data-ui="iron"]:not(:lang(en)) .mf-ix-row b { white-space: normal; line-height: 1.05; }
 :root[data-ui="iron"] .mf-ix-row.is-on { background: color-mix(in srgb, var(--m-earth-5) 32%, transparent); box-shadow: inset calc(2 * var(--m-ap)) 0 0 var(--m-ink); }
 :root[data-ui="iron"] .mf-ix-row:focus-visible { outline: var(--m-ap) solid var(--m-ink); outline-offset: calc(-1 * var(--m-ap)); }
-:root[data-ui="iron"] .mf-ix-head { width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); image-rendering: pixelated; }
+:root[data-ui="iron"] .mf-ix-head { width: var(--icon-1); height: var(--icon-1); margin: calc((16 * var(--m-ap) - var(--icon-1)) / 2); image-rendering: pixelated; }
 :root[data-ui="iron"] .mf-ix-row b { font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--m-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root[data-ui="iron"] .mf-ix-row small { font: 500 var(--t-small)/1 var(--f-ui); color: var(--m-ink-2); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 /* the entry: ink on the right page */
@@ -868,7 +868,7 @@
 :root[data-ui="iron"] .mf-book .mf-drop { grid-template-columns: calc(20 * var(--m-ap)) minmax(0, 1fr) auto; margin-bottom: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .mf-book .mf-drop .hw-ico { width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); background: none; box-shadow: none;
   border: calc(2 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/socket.png') 4 fill / calc(2 * var(--m-ap)) stretch; }
-:root[data-ui="iron"] .mf-book .mf-drop .hw-ico .hh-icon { width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
+:root[data-ui="iron"] .mf-book .mf-drop .hw-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); margin: calc((16 * var(--m-ap) - var(--icon-1)) / 2); }
 :root[data-ui="iron"] .mf-book .mf-drop-name { font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--m-ink); }
 :root[data-ui="iron"] .mf-book .mf-drop-band { font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--m-ink-2); }
 :root[data-ui="iron"] .mf-book .mf-drop[data-band="uncommon"] .mf-drop-name { color: var(--m-leaf-3); }

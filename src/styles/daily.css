@@ -4,7 +4,7 @@
 /* `--dr-fire`: the fire's height, so the press always stands over the Hunting HUD without a scroll (a 768 px laptop has 388 px for all of it) */
 .dr { --dr-fire: clamp(240px, calc(100vh - 528px), 300px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .dr [hidden] { display: none; }
-.dr .hh-icon { width: 64px; height: 64px; image-rendering: pixelated; }
+.dr .hh-icon { width: var(--icon-64); height: var(--icon-64); margin: calc((64px - var(--icon-64)) / 2); image-rendering: pixelated; }
 .dr-scene { position: relative; height: var(--dr-fire); overflow: hidden; background: var(--k-void); box-shadow: 0 0 0 1px var(--k-bronze-dd); }
 /* the choices' room goes to the fire, so the window keeps its size */
 .is-claimed > .dr-scene { height: calc(var(--dr-fire) + 92px); }
@@ -45,7 +45,7 @@
 .dr-day { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 40px; height: 44px; background: var(--k-void); box-shadow: inset 0 0 0 1px var(--k-rule-dark); font: 600 var(--t-small)/1 var(--f-ui); color: var(--k-count); }
 .dr-day > i { font-style: normal; white-space: nowrap; }
 .dr-day.is-last { padding: 0 10px 0 6px; }
-.dr-day .hh-icon { width: 32px; height: 32px; }
+.dr-day .hh-icon { width: var(--icon-1); height: var(--icon-1); margin: calc((32px - var(--icon-1)) / 2); }
 .dr-day.is-taken { background: color-mix(in srgb, var(--k-ember-2) 45%, var(--k-void)); box-shadow: inset 0 0 0 1px var(--k-bronze-dd); color: var(--k-title); }
 .dr-day.is-now { box-shadow: inset 0 0 0 2px var(--k-title); color: var(--k-title); }
 .dr-day > :is(b, .dr-all) { display: none; }
@@ -65,8 +65,8 @@
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .dr { --dr-fire: 200px; gap: 8px; }
   .dr-scene:has(+ .dr-picks[data-n]), .is-claimed > .dr-scene { height: 200px; }
-  .dr .hh-icon { width: 32px; height: 32px; }
-  .dr-won > .hh-icon { width: 64px; height: 64px; }
+  .dr .hh-icon { width: var(--icon-1); height: var(--icon-1); margin: calc((32px - var(--icon-1)) / 2); }
+  .dr-won > .hh-icon { width: var(--icon-64); height: var(--icon-64); margin: calc((64px - var(--icon-64)) / 2); }
   .dr-picks, .dr-picks[data-n="4"] { gap: 6px; }
   .dr-foot > .hw-primary { min-width: 0; }
 }

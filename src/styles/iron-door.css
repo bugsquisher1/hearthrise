@@ -168,7 +168,7 @@
 :root[data-ui="iron"] .id-weapon > span { display: block; margin-inline: -6px; }
 :root[data-ui="iron"] .id-weapon:lang(en) > span { white-space: nowrap; }
 :root[data-ui="iron"] .id-weapons i { display: flex; align-items: center; justify-content: center; height: calc(21 * var(--m-ap)); margin: 0 0 1px; box-sizing: border-box; border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/well.png') 3 fill / calc(3 * var(--m-ap)) stretch; image-rendering: pixelated; }
-:root[data-ui="iron"] .id-weapons img { width: 32px; height: 32px; flex: none; image-rendering: pixelated; }
+:root[data-ui="iron"] .id-weapons img { width: var(--icon-1); height: var(--icon-1); margin: calc((32px - var(--icon-1)) / 2); flex: none; image-rendering: pixelated; }
 :root[data-ui="iron"] .id-weapon:is(:hover, :focus-visible) { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .id-weapon:is(:hover, :focus-visible) i { filter: brightness(1.5); }
 :root[data-ui="iron"] .id-weapon[aria-checked="true"] { color: var(--k-btn-sel); font-weight: 700; }

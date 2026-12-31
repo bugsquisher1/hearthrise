@@ -41,7 +41,7 @@
   :root[data-ui="iron"] .yr-pan { padding: 46px 16px 8px; }
   :root[data-ui="iron"] .yr-top { grid-template-columns: 76px minmax(0, 1fr); }
   :root[data-ui="iron"] .yr-art { width: 76px; height: 76px; }
-  :root[data-ui="iron"] .yr-art > * { width: 64px; height: 64px; }
+  :root[data-ui="iron"] .yr-art > * { width: var(--icon-64); height: var(--icon-64); margin: calc((64px - var(--icon-64)) / 2); }
   :root[data-ui="iron"] .yr-trait { margin: 6px 0; padding: 4px 10px; }
   :root[data-ui="iron"] .yr-to { padding: 4px 8px; }
   :root[data-ui="iron"] .yr-pan > footer { margin-top: 6px; }

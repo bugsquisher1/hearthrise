@@ -25,7 +25,7 @@
 :root[data-ui="iron"] .rc-weapon b { color: var(--k-value); }
 :root[data-ui="iron"] .rc-ways { display: grid; grid-template-columns: repeat(5, max-content); justify-content: space-between; gap: 4px 2px; margin-bottom: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .rc-ways > .ik-sock { flex: none; padding: 0; cursor: pointer; }
-:root[data-ui="iron"] .rc-ways > .ik-sock > .hh-icon { position: absolute; inset: calc(3 * var(--m-ap)); width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
+:root[data-ui="iron"] .rc-ways > .ik-sock > .hh-icon { position: absolute; inset: calc(3 * var(--m-ap)); width: var(--icon-1); height: var(--icon-1); margin: calc((16 * var(--m-ap) - var(--icon-1)) / 2); }
 :root[data-ui="iron"] .rc-ways > .ik-sock:not(.is-sel, :hover, :focus-visible) > .hh-icon { filter: brightness(.78); }
 :root[data-ui="iron"] .rc-ways > .ik-sock.is-sel { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: 0; }
 :root[data-ui="iron"] .rc-name { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(5 * var(--m-ap)); align-items: center; color: var(--k-label); }
@@ -98,12 +98,12 @@
 :root[data-ui="iron"] .cb-party > .is-out > :is(img, b), :root[data-ui="iron"] .cb-party > .is-out .hh-icon { opacity: .45; }
 :root[data-ui="iron"] .cb .ik-sock { flex: none; padding: 0; }
 :root[data-ui="iron"] .cb-party .ik-sock:not(:disabled) { cursor: pointer; }
-:root[data-ui="iron"] .cb .ik-sock > .hh-icon { position: absolute; inset: calc(3 * var(--m-ap)); width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); image-rendering: pixelated; }
+:root[data-ui="iron"] .cb .ik-sock > .hh-icon { position: absolute; inset: calc(3 * var(--m-ap)); width: var(--icon-1); height: var(--icon-1); margin: calc((16 * var(--m-ap) - var(--icon-1)) / 2); image-rendering: pixelated; }
 :root[data-ui="iron"] .cb-party .ik-sock.is-sel { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: -2px; }
 :root[data-ui="iron"] .cb-kept > ul { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
 :root[data-ui="iron"] .cb-coin { margin-left: calc(4 * var(--m-ap)); font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-gold); }
 :root[data-ui="iron"] .cb-ups { position: absolute; right: calc(8 * var(--m-ap)); top: calc(4 * var(--m-ap)); display: grid; gap: 4px; }
-:root[data-ui="iron"] .cb-ups > img { width: 32px; height: 32px; image-rendering: pixelated; background: var(--k-void); box-shadow: 0 0 0 1px var(--k-gain); }
+:root[data-ui="iron"] .cb-ups > img { width: var(--icon-1); height: var(--icon-1); margin: calc((32px - var(--icon-1)) / 2); image-rendering: pixelated; background: var(--k-void); box-shadow: 0 0 0 1px var(--k-gain); }
 :root[data-ui="iron"] .cb-offers > li.is-up .cb-use { color: var(--k-gain); }
 :root[data-ui="iron"] .cb-pic > canvas { width: calc(78 * var(--m-ap)); height: calc(54 * var(--m-ap)); image-rendering: pixelated; }
 :root[data-ui="iron"] .cb-offers > li:not(:hover, :focus-within) .cb-pic > .hh-icon { filter: brightness(.82); }

@@ -11,7 +11,7 @@
 .pv-heads { margin-top: calc(2 * var(--m-ap)); }
 .pv-head > h4, .pv-sec, .pv-table .pv-sec > * { font: 700 var(--t-micro)/1.3 var(--f-label); letter-spacing: .07em; color: var(--k-head); }
 .pv-item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(4 * var(--m-ap)); align-items: center; margin-top: calc(2 * var(--m-ap)); }
-.pv .ik-sock > .hh-icon { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); image-rendering: pixelated; }
+.pv .ik-sock > .hh-icon { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); width: var(--icon-1); height: var(--icon-1); margin: calc((16 * var(--m-ap) - var(--icon-1)) / 2); image-rendering: pixelated; }
 .pv .ik-sock > .hh-std::before { display: none; }   /* the socket wears the rarity's frame */
 .pv-item b { display: block; font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-ink); }
 .pv :is(b, .pv-item b).r-rare { color: var(--rar-rare); }

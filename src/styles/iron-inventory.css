@@ -69,7 +69,7 @@
 /* ── THE SOCKETS: the kit's (.ik-sock); an item's own marks inside it ── */
 :root[data-ui="iron"] .iv :is(.hw-slot, .hw-pocket).ik-sock { min-width: 0; min-height: 0; padding: 0; margin: 0; border: 0; box-shadow: none; outline: none; }
 :root[data-ui="iron"] .iv .ik-sock > .hw-ico { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); display: block; width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); background: none; box-shadow: none; }
-:root[data-ui="iron"] .iv .ik-sock > .hw-ico .hh-icon { display: block; width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); image-rendering: pixelated; }
+:root[data-ui="iron"] .iv .ik-sock > .hw-ico .hh-icon { display: block; width: var(--icon-1); height: var(--icon-1); margin: calc((16 * var(--m-ap) - var(--icon-1)) / 2); image-rendering: pixelated; }
 :root[data-ui="iron"] .iv .ik-sock .hh-std::before { display: none; }
 :root[data-ui="iron"] .iv .hw-slot:not(.is-empty) > .ik-sil { display: none; }
 :root[data-ui="iron"] .iv .hw-slot.ik-sock.is-open, :root[data-ui="iron"] .iv .hw-pocket.ik-sock:is(.is-cur, [aria-selected="true"]) { background-image: url('../../assets/ui/iron/kit/sock-eq-0.png'); }
@@ -117,7 +117,7 @@
 :root[data-ui="iron"] .it-head { position: relative; display: flex; align-items: flex-start; gap: calc(6 * var(--m-ap)); }
 :root[data-ui="iron"] .it-pic { flex: none; display: grid; place-items: center; width: 80px; height: 80px; background: var(--k-void); box-shadow: inset 0 0 0 var(--m-ap) var(--it-rar, var(--k-rule-dark)); }
 :root[data-ui="iron"] .it-pic > * { display: block; width: 64px; height: 64px; }
-:root[data-ui="iron"] .it-pic .hh-icon { width: 64px; height: 64px; image-rendering: pixelated; }
+:root[data-ui="iron"] .it-pic .hh-icon { width: var(--icon-64); height: var(--icon-64); margin: calc((64px - var(--icon-64)) / 2); image-rendering: pixelated; }
 :root[data-ui="iron"] .it-body :is(.r-rare, .r-epic, .r-legendary, .r-unique) { --it-rar: var(--rar-rare); }
 :root[data-ui="iron"] .it-body .r-epic { --it-rar: var(--rar-epic); }
 :root[data-ui="iron"] .it-body .r-legendary { --it-rar: var(--rar-legendary); }
@@ -231,7 +231,7 @@
 /* a 768 px screen: the same window with less air, so ordinary gear needs no scrolling */
 :root[data-ui="iron"] .iv-item.is-short { padding-block: calc(9 * var(--m-ap)) calc(9 * var(--m-ap)); }
 :root[data-ui="iron"] .is-short .it-body .ik-row { line-height: 1.28; }
-:root[data-ui="iron"] .is-short :is(.it-pic, .it-pic > *, .it-pic .hh-icon) { width: 64px; height: 64px; }
+:root[data-ui="iron"] .is-short :is(.it-pic, .it-pic > :not(.hh-icon)) { width: 64px; height: 64px; }
 :root[data-ui="iron"] .is-short .it-mates { display: none; }   /* no room under a 768-high screen: the Trait's hover card names them there */
 :root[data-ui="iron"] .is-short .it-sec { margin: calc(2 * var(--m-ap)) 0 0; }
 :root[data-ui="iron"] .is-short .it-trait { line-height: 1.25; margin: 0; }
@@ -374,7 +374,7 @@
 /* a Hearth Mold's (../shell/windows/inventory/mold-door.js): each a cell of the grid, how full it is along its foot */
 :root[data-ui="iron"] .iv .hm-squares:not([hidden]) { display: contents; }
 :root[data-ui="iron"] .iv .hm-square { min-width: 0; min-height: 0; margin: 0; }
-:root[data-ui="iron"] .iv .hm-square > img { inset: calc(3 * var(--m-ap)); width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
+:root[data-ui="iron"] .iv .hm-square > img { inset: calc(3 * var(--m-ap)); width: var(--icon-1); height: var(--icon-1); margin: calc((16 * var(--m-ap) - var(--icon-1)) / 2); }
 :root[data-ui="iron"] .iv .hm-square.is-sel { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: calc(-1 * var(--m-ap)); }
 
 /* ── BESIDE STORAGE (store-row.js), and FOLDED TO THE BAG there on a small World: the Equipment waits until Storage closes,

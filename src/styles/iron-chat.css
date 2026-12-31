@@ -156,7 +156,7 @@
 :root[data-ui="iron"] .hk-task { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; column-gap: 8px; align-items: center; min-height: 40px; padding: 4px 8px; }
 :root[data-ui="iron"] .hk-task + .hk-task { border-top: 1px solid color-mix(in srgb, var(--k-hair) 30%, transparent); }
 :root[data-ui="iron"] .hk-ico { display: grid; place-items: center; width: 32px; height: 32px; }
-:root[data-ui="iron"] .hk-ico > * { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
+:root[data-ui="iron"] .hk-ico > * { width: var(--icon-1); height: var(--icon-1); margin: calc((32px - var(--icon-1)) / 2); object-fit: contain; image-rendering: pixelated; }
 :root[data-ui="iron"] .hk-what { display: grid; gap: 1px; min-width: 0; }
 :root[data-ui="iron"] .hk-what > b { font: 700 var(--t-micro)/1.15 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .hk-what > small { font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-label); overflow-wrap: anywhere; }

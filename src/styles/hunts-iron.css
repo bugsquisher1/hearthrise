@@ -379,7 +379,7 @@
 :root[data-ui="iron"] .is-iron .hl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(2 * var(--m-ap)) calc(5 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron .hl-item { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(4 * var(--m-ap)); align-items: center; }
 :root[data-ui="iron"] .is-iron :is(.hl-item, .hl-signs) .ik-sock { background-image: url('../../assets/ui/iron/kit/sock-0.png'); }
-:root[data-ui="iron"] .is-iron :is(.hl-item, .hl-signs) .hh-icon { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron :is(.hl-item, .hl-signs) .hh-icon { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); width: var(--icon-1); height: var(--icon-1); margin: calc((16 * var(--m-ap) - var(--icon-1)) / 2); }
 :root[data-ui="iron"] .is-iron :is(.hl-item, .hl-signs) b { display: block; font: 600 var(--t-small)/1.2 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .is-iron .hl-item small { font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-gold); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .is-iron .hl-item.is-rare b { color: var(--k-xp-0); }
@@ -426,7 +426,7 @@
 :root[data-ui="iron"] .is-iron .hp-cell > small[data-tone="loss"] { color: var(--k-loss); }
 :root[data-ui="iron"] .is-iron .hp-cell > small[data-tone="ok"] { color: var(--k-gain); }
 :root[data-ui="iron"] .is-iron .hp-cell .ik-sock { background-image: url('../../assets/ui/iron/kit/sock-0.png'); }
-:root[data-ui="iron"] .is-iron .hp-cell .hh-icon { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .hp-cell .hh-icon { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); width: var(--icon-1); height: var(--icon-1); margin: calc((16 * var(--m-ap) - var(--icon-1)) / 2); }
 :root[data-ui="iron"] .is-iron .hp-bless { position: absolute; inset: calc(2 * var(--m-ap)); background: url('../../assets/ui/iron/shop/svc-bless.png') -178px -20px / 392px 208px no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .is-iron .hp-cell:focus-visible { outline: 1px solid var(--k-btn-sel); outline-offset: 1px; }
 

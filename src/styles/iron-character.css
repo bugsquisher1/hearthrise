@@ -22,7 +22,7 @@
 :root[data-ui="iron"] .ic-wait { margin: 0 0 var(--m-ap); color: var(--k-count); }
 :root[data-ui="iron"] .ic canvas { image-rendering: pixelated; }
 :root[data-ui="iron"] .ic .hw-ico { display: block; width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); background: none; box-shadow: none; }
-:root[data-ui="iron"] .ic .hw-ico .hh-icon { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+:root[data-ui="iron"] .ic .hw-ico .hh-icon { display: block; width: var(--icon-1); height: var(--icon-1); margin: calc((16 * var(--m-ap) - var(--icon-1)) / 2); image-rendering: pixelated; }
 :root[data-ui="iron"] .ic .ik-sock { padding: 0; margin: 0; border: 0; }
 :root[data-ui="iron"] .ic .ik-sock > .hw-ico { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .ic .ik-sock .hh-std::before { display: none; }

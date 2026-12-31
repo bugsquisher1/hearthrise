@@ -6,7 +6,7 @@
 :root[data-ui="iron"]:has(.bc.is-out:not([hidden])) .hs-boss { visibility: hidden; }   /* the card says it */
 :root[data-ui="iron"] .bc > header { position: relative; z-index: 1; display: grid; justify-items: center; width: 576px; }
 :root[data-ui="iron"] .bc-face { position: relative; z-index: 1; display: grid; place-items: center; width: 88px; height: 88px; margin-bottom: -14px; background: url('../../assets/ui/iron/kit/sock-eq-1.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
-:root[data-ui="iron"] .bc-face > img { width: 64px; height: 64px; object-fit: contain; image-rendering: pixelated; }
+:root[data-ui="iron"] .bc-face > img { width: var(--icon-64); height: var(--icon-64); margin: calc((64px - var(--icon-64)) / 2); object-fit: contain; image-rendering: pixelated; }
 :root[data-ui="iron"] .bc h3 { box-sizing: border-box; width: 576px; height: 75px; margin: 0; padding-top: 17px; background: url('../../assets/ui/iron/social/banners.png') 0 -75px / 1176px 1200px no-repeat; image-rendering: pixelated;
   text-align: center; font: 700 var(--t-num)/1.1 var(--f-label); letter-spacing: .06em; color: var(--k-title); text-shadow: 0 2px 0 var(--k-void); }
 :root[data-ui="iron"] .bc-body { position: relative; display: grid; gap: 10px; box-sizing: border-box; width: 384px; margin-top: -10px; padding: 20px 12px 12px; pointer-events: auto; }
@@ -22,7 +22,7 @@
 :root[data-ui="iron"] .bc .bc-gear > li > i { display: grid; place-items: center; width: 66px; height: 66px; background: url('../../assets/ui/iron/kit/sock-0.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .bc .bc-gear > li > i > * { width: 48px; height: 48px; }
 :root[data-ui="iron"] .bc .bc-title { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
-:root[data-ui="iron"] .bc-title > i > * { display: block; width: 32px; height: 32px; image-rendering: pixelated; }
+:root[data-ui="iron"] .bc-title > i > * { display: block; width: var(--icon-1); height: var(--icon-1); margin: calc((32px - var(--icon-1)) / 2); image-rendering: pixelated; }
 :root[data-ui="iron"] .bc-title > b { font: 700 var(--t-body)/1.2 var(--f-label); color: var(--k-title); }
 :root[data-ui="iron"] .bc-title > em { font-style: normal; color: var(--k-count); }
 :root[data-ui="iron"] .bc dl { display: grid; gap: 3px; margin: 0; }

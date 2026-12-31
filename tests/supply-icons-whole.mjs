@@ -8,6 +8,7 @@
 //   SI-1  every drawn pixel of a supply lies inside its square, for each food and drink of the game: carried, bought in the Shop with its tag over it, and
 //         bought by a player whose screen has not reached that tag yet (First Steps' `tools`)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
+// Both at Windows' 100 % and 150 %.
 // ci-step: in-page-45 | A supply's icon is whole in its square on the Action Bar
 // ci-run: node tests/supply-icons-whole.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/supply-icons-whole.mjs --mutate
@@ -44,17 +45,19 @@ const LOST = async (list) => {
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, async () => (ART.length < 8 ? ['SI-1 CONTROL: only ' + ART.length + ' drawings'] : []), async ({ fails, open, shot }) => {
-    const at = await open({ viewport: { width: 1911, height: 936 }, before: IRON });
-    if (!(await wait(at.page, () => !!document.querySelector('.hi-sup:not(.is-empty) .hi-sup-ico > img')))) { fails.push('SI-1 no supply on the Action Bar'); await at.ctx.close(); return; }
-    await shot(at.page, 'supplies');
-    const lost = await at.page.evaluate(LOST, ART);
-    if (lost.length) fails.push('SI-1 ' + lost.length + ' cut by their square: ' + lost.slice(0, 6).join(' | '));
-    await at.ctx.close();
+    for (const scale of [1, 1.5]) {   // Windows' 100 and 150 %: the square and the drawing are other sizes there
+      const at = await open({ viewport: { width: Math.round(1911 / scale), height: Math.round(936 / scale) }, scale, before: IRON });
+      if (!(await wait(at.page, () => !!document.querySelector('.hi-sup:not(.is-empty) .hi-sup-ico > img')))) { fails.push('SI-1 no supply on the Action Bar'); await at.ctx.close(); continue; }
+      await shot(at.page, 'supplies-' + scale);
+      const lost = await at.page.evaluate(LOST, ART);
+      if (lost.length) fails.push('SI-1 ' + lost.length + ' cut by their square at ' + scale * 100 + '%: ' + lost.slice(0, 6).join(' | '));
+      await at.ctx.close();
+    }
   });
 }
 
 const MUTANTS = [
-  ['SI-1 the drawing at two to one', CSS, 'top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px;', 'top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px;'],
+  ['SI-1 the drawing at two to one', CSS, '--hi-ico: round(down, calc(var(--hi-sup) - 3.5px), var(--icon-step));', '--hi-ico: 64px;'],
   ['SI-1 pushed down for a tag that is not there', CSS, ':root[data-ui="iron"]:not([data-later~="tools"]) .hi-sup.is-shop > .hi-sup-ico { top: 14px; }', ':root[data-ui="iron"] .hi-sup.is-shop > .hi-sup-ico { top: 14px; }'],
 ];
 

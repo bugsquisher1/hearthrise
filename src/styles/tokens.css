@@ -720,6 +720,9 @@ body[data-theme-palette="iron"] {
   --icon-step: calc(32px / var(--dpr));
   --icon-1: round(up, 24px, var(--icon-step));
   --icon-2: round(up, 48px, var(--icon-step));
+  /* the new interface's: a picture in a box of 64 CSS px: the most whole scales that fit. In a socket or a 32 px box
+     it is --icon-1, set by a margin of half the difference, so the box keeps its size (tests/iron-icon-scale.mjs) */
+  --icon-64: round(down, 64.5px, var(--icon-step));
 }
 :root,
 body[data-theme="hearthlight"] {

@@ -91,7 +91,7 @@
 :root[data-ui="iron"] .is-narrow .bk-two { column-gap: calc(9 * var(--m-ap)); }
 :root[data-ui="iron"] .is-narrow .bk-three { column-gap: calc(5 * var(--m-ap)); }
 :root[data-ui="iron"] .bk .bk-pages .bk-plate { position: relative; flex: none; box-sizing: border-box; width: calc(22 * var(--m-ap)); height: calc(22 * var(--m-ap)); display: flex; align-items: center; justify-content: center; border: calc(1 * var(--m-ap)) solid var(--k-map-ink); background: var(--m-paper-0); box-shadow: inset 0 0 0 calc(1 * var(--m-ap)) var(--k-paper), inset 0 0 0 calc(1 * var(--m-ap) + 1px) var(--k-paper-e1); }
-:root[data-ui="iron"] .bk-plate > img { width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); image-rendering: pixelated; }
+:root[data-ui="iron"] .bk-plate > img { width: var(--icon-1); height: var(--icon-1); margin: calc((16 * var(--m-ap) - var(--icon-1)) / 2); image-rendering: pixelated; }
 :root[data-ui="iron"] .bk .bk-pages .bk-plate.bk-press:hover { background: var(--k-mk-row); border-color: var(--k-map-wax); }
 :root[data-ui="iron"] .bk-plate.is-gem::before, :root[data-ui="iron"] .bk-plate.is-gem::after { content: ''; position: absolute; clip-path: polygon(40% 0, 60% 0, 60% 20%, 80% 20%, 80% 40%, 100% 40%, 100% 60%, 80% 60%, 80% 80%, 60% 80%, 60% 100%, 40% 100%, 40% 80%, 20% 80%, 20% 60%, 0 60%, 0 40%, 20% 40%, 20% 20%, 40% 20%); }
 :root[data-ui="iron"] .bk-plate.is-gem::before { left: calc(-1 * var(--m-ap)); top: calc(-1 * var(--m-ap)); width: calc(7 * var(--m-ap)); height: calc(7 * var(--m-ap)); background: var(--k-map-ink); }

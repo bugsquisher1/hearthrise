@@ -10,12 +10,13 @@
 //   WF-2  on a stack of gear the Item Level and the count share no row of the square ("20×4" read as one number), alone the Item Level keeps the bottom left
 //   WF-3  All Heroes: the worn sets stand level when one hero has upgrades and the others none, and 14 slots are two full rows at 1920
 //   WF-4  Party Settings with no guides beside them: a label and its presses on one line, the presses at the window's right edge
+//   WF-6  a page with nothing on it says so in the middle, under the ring: Deaths, Invitations, Recent Fights
 //   WF-5  Patch Notes: a change's bold line is a heading, its details a list, and no bullet is typed
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The windows' finish - quest log, stacked gear, level columns, party settings, patch notes
 // ci-run: node tests/window-finish.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/window-finish.mjs --mutate
-// mutant-anchors: src/shell/windows/quests-iron.js src/shell/windows/quests.js src/shell/release-notes.js src/styles/iron.css src/styles/all-heroes.css src/styles/iron-social.css
+// mutant-anchors: src/shell/windows/quests-iron.js src/shell/windows/quests.js src/shell/release-notes.js src/styles/iron.css src/styles/all-heroes.css src/styles/iron-social.css src/styles/iron-character.css
 // ════════════════════════════════════════════════════════════════════════
 import { waitWin } from './_client-harness.mjs';
 import { party } from './_social-scenes.mjs';
@@ -26,7 +27,7 @@ const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', '
 const QUESTS = { claimed: ['cellar'], led: false, open: [
   { id: 'loadout', done: false, gives: [{ slot: 0, item: 'bronze_belt', qty: 1 }] },
   { id: 'sewer', done: true, gives: [{ slot: 0, item: 'cooked_shrimp', qty: 20 }, { slot: 0, item: 'bronze_gauntlets', qty: 1 }] }] };
-const env = (e) => { party()(e); e.quests = QUESTS; e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 }); e.inventory = { ...e.inventory, iron_helm: 4, steel_sword: 1 }; };
+const env = (e) => { party()(e); e.quests = QUESTS; e.death_log = []; e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 }); e.inventory = { ...e.inventory, iron_helm: 4, steel_sword: 1 }; };
 const openId = async (page, id) => {
   await page.evaluate((i) => { document.activeElement && document.activeElement.blur(); const b = document.createElement('button'); b.setAttribute('data-hs-open', i); document.querySelector('.hs-shell').append(b); b.click(); b.remove(); }, id);
   return waitWin(page, id, 25000);
@@ -85,6 +86,13 @@ async function checks(overrides, shots, opts) {
         if (r.rows.some((n) => n > 2)) fails.push('WF-3 14 slots take more than two rows at 1920: ' + JSON.stringify(r));
       }
     }
+    if (runs('WF-6')) for (const [id, tab, line] of [['character', 'Deaths', '.ic-deaths > .ic-mut'], ['hunt-party', 'Invitations', '.so-letters > .so-none'], ['clan', 'Invitations', '.so-cl-list > .so-none']]) {
+      if (!(await openId(page, id))) { fails.push('WF-6 CONTROL: ' + id + ' did not open'); continue; }
+      await page.locator('[data-hs-win="' + id + '"] [role="tab"]', { hasText: tab }).first().click();
+      if (!(await wait(page, (q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, line, 5000))) { fails.push('WF-6 CONTROL: no empty page of ' + id); continue; }
+      const r = await page.evaluate((q) => { const e = document.querySelector(q), box = e.parentElement.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(e); const w = g.getBoundingClientRect(); return { off: Math.abs((w.left + w.right - box.left - box.right) / 2), down: w.top - box.top, ring: getComputedStyle(e, '::before').backgroundImage.includes('medallion') }; }, line);
+      if (r.off > 6 || r.down < 80 || !r.ring) fails.push('WF-6 an empty page is a line in its corner: ' + id + ' ' + JSON.stringify(r));
+    }
     if (errors.length) fails.push('WF-1 console errors: ' + errors.slice(0, 2).join(' | '));
     await ctx.close();
     if (runs('WF-1')) {
@@ -104,6 +112,7 @@ const MUTANTS = [
   ['WF-3 a hero with no upgrades keeps no room', 'src/styles/all-heroes.css', '.ah-upw[hidden] { display: block; }', '.ah-upw[hidden] { }'],
   ['WF-3 the squares stand 4 px apart again', 'src/styles/all-heroes.css', 'justify-content: center; column-gap: var(--m-ap); }', 'justify-content: center; }'],
   ['WF-4 the settings keep half the window', 'src/styles/iron-social.css', '.so-low:has(> .so-guides:empty) { grid-template-columns: minmax(0, 1fr); }', '.so-low:has(> .so-guides:empty) { }'],
+  ['WF-6 Deaths is a line in its corner', 'src/styles/iron-character.css', '.ic-deaths > .ic-mut:only-child { display: grid;', '.ic-deaths > .ic-mut:only-child { display: block;'],
   ['WF-5 the bullets are typed', 'src/shell/release-notes.js', "!b && r.startsWith('• ')", 'false'],
 ];
 

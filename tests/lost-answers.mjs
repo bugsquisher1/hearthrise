@@ -49,6 +49,11 @@ const READ = 'a read';
 const KEYLESS = Object.freeze({
   hr_job_queue_drop: 'takes one queued job off by its row id (3621-work-queue.sql): the same press again finds it gone and moves nothing, for no value waits in the queue',
   hr_quest_claim: 'a quest pays an account once (primary key account and quest, 3592-account-quests.sql): the same press again answers replayed and pays nothing',
+  hr_clan_map_share: 'shows the clan the caller\'s own scraps, each once (3902-clan-map.sql, shared_at): the same press again finds none left, says nothing in Chat and answers the map',
+  hr_clan_map_dig: 'one unfinished dig an account (3902-clan-map.sql): the same creature again leaves its count as it stands, and no value moves',
+  hr_clan_goods: 'the list of goods a request can name: no write but its rate counter (3903-clan-requests.sql)',
+  hr_clan_ask: 'one open request an account (3903-clan-requests.sql): the same press again is refused clan_request_open and takes none of the day\'s four; nothing is paid to ask',
+  hr_clan_ask_cancel: 'closes the caller\'s own open request (3903-clan-requests.sql): the same again finds none, and what was sent stays sent',
   hr_load: READ, hr_gm_online: READ, hr_gm_hero: READ, hr_gm_record: READ, hr_gm_account: READ, hr_gm_items: READ, hr_gm_switches: READ, hr_gm_find_state: READ, hr_hunt_analyzer: READ, hr_offer_view: READ, hr_carry_on_plan: READ, hr_hunt_preset_read: READ,
   hr_hunt_records: READ, hr_account_items: READ, hr_leaderboard: READ, hr_boss_call_view: READ, hr_trade_job_quotes: READ, hr_hero_colors_view: READ, hr_town_sinks_view: READ,
   hr_friend_heroes: READ, hr_talent_builds: READ,

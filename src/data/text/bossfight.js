@@ -54,7 +54,7 @@ export const BOSSFIGHT_TEXT = Object.freeze({
   under_say: 'Lowest hero: Level {level}.',
   /* played fights: src/data/boss-odds.js */
   low_chance: 'May Be Too Hard',
-  low_chance_say: 'Level {level} or better gear and Talents.',
+  low_chance_say: 'Reach Level {level}, or bring better gear and Talents.',
   low_chance_alone: 'Rarely beaten by a single hero.',
   no_tank: 'No Tank',
   no_tank_say: 'A tank is a hero with a sword and a shield.',

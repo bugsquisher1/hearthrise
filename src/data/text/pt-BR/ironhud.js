@@ -20,7 +20,7 @@ export const IRONHUD = {
   share_done: { one: 'Suprimentos definidos para mais {count} herói.', other: 'Suprimentos definidos para mais {count} heróis.' },
   share_next: 'Usado a partir da próxima Caçada.',
   share_full: 'Barra de Ações Cheia: {names}.',
-  share_same: 'Todos os heróis já usam estes.',
+  share_same: 'Todos os heróis já usam estes Suprimentos.',
   configure: 'Configurar Ação',
   change_ability: 'Editar Espaço',
   enable: 'Ligar Automação',

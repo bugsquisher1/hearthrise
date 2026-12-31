@@ -20,7 +20,7 @@ export const IRONHUD = {
   share_done: 'Zapasy ustawiono dla {count} [innego bohatera|innych bohaterów|innych bohaterów].',
   share_next: 'Używane od następnego polowania.',
   share_full: 'Pełny pasek akcji: {names}.',
-  share_same: 'Wszyscy bohaterowie już ich używają.',
+  share_same: 'Wszyscy bohaterowie używają już tych zapasów.',
   configure: 'Ustaw akcję',
   change_ability: 'Edytuj pole',
   enable: 'Włącz automatyzację',

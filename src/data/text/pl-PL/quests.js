@@ -32,7 +32,7 @@ export const QUESTS = {
   one_again_t: 'Długie polowanie',
   one_again_g: 'Rozpocznij kolejne polowanie',
   one_again: 'Twoja drużyna może polować godzinami pod twoją nieobecność. Otwórz **Polowania** i rozpocznij kolejne polowanie.',
-  one_again_in: 'Twoja drużyna schodzi tak głęboko, jak zdoła wygrywać, aż do twojego Limitu Głębi. Do Głębi 25 nikt nie ginie. Głębiej rosną i zagrożenie, i nagrody. Kliknij **Rozpocznij polowanie**.',
+  one_again_in: 'Twoja drużyna schodzi coraz głębiej, dopóki wygrywa, aż do twojego Limitu Głębi. Do Głębi 25 nikt nie ginie. Głębiej rosną i zagrożenie, i nagrody. Kliknij **Rozpocznij polowanie**.',
   one_again_done: 'Twoja drużyna poluje dalej, gdy cię nie ma, aż skończy się wigor. Więcej misji czeka w oknie **Misje**.',
   one_again_work: 'Jeden z twoich bohaterów pracuje i nie może jeszcze polować. Kliknij **{stop}**. Wszystko, co już gotowe, zostaje.',
 

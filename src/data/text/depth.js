@@ -29,7 +29,7 @@ export const DEPTH_TEXT = Object.freeze({
   times: '{n}×',
   enemy_health: 'Enemy Health',
   enemy_damage: 'Enemy Damage',
-  per_hour: 'Deeper monsters take longer to kill, so XP and gold per hour rise by less than these, and can fall.',
+  per_hour: 'Deeper monsters take longer to kill, so XP and gold per hour rise by less than these multipliers, and can fall.',
   rare: 'Rare Loot Chance',
   xp_kill: 'XP per Kill',
   gold_kill: 'Gold per Kill',

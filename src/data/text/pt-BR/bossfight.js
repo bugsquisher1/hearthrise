@@ -42,7 +42,7 @@ export const BOSSFIGHT = Object.freeze({
   under_who: 'Menor Nível do grupo: {level} ({name}).',
   under_say: 'Menor Nível do grupo: {level}.',
   low_chance: 'Pode Ser Difícil Demais',
-  low_chance_say: 'Nível {level}, ou equipamento e Talentos melhores.',
+  low_chance_say: 'Chegue ao Nível {level} ou traga equipamento e Talentos melhores.',
   low_chance_alone: 'Raramente derrotado por um só herói.',
   no_tank: 'Sem Tanque',
   no_tank_say: 'Um tanque é um herói com espada e escudo.',

@@ -26,7 +26,7 @@ export const DEPTH = Object.freeze({
   times: '{n}×',
   enemy_health: 'Zdrowie wrogów',
   enemy_damage: 'Obrażenia wrogów',
-  per_hour: 'Głębsze potwory giną wolniej, więc XP i złoto na godzinę rosną mniej niż te wartości, a mogą nawet spaść.',
+  per_hour: 'Na większych Głębiach potwory giną wolniej, więc XP i złoto na godzinę rosną mniej, niż wskazują te mnożniki, a mogą nawet spaść.',
   rare: 'Szansa na rzadkie łupy',
   xp_kill: 'XP za zabójstwo',
   gold_kill: 'Złoto za zabójstwo',

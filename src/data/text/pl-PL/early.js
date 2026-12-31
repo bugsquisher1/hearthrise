@@ -250,7 +250,7 @@ export const EARLY = {
   why_low_gear_do: 'ulepsz wyposażenie bohatera {name} przed powrotem',
   why_deep: 'Przygotowanie było dobre, ale Głębia {depth} okazała się za duża.',
   why_deep_plain: 'Przygotowanie było dobre, ale polowanie zeszło za głęboko.',
-  why_danger: 'Zagrożenie tego terenu, {danger}, rośnie z każdą Głębią głębszą niż {n}.',
+  why_danger: 'Zagrożenie tego terenu, {danger}, rośnie z każdą kolejną Głębią po {n}.',
   why_deep_do: 'zmniejsz Limit Głębi albo wróć na wyższym Poziomie',
   watch: 'Obejrzyj powtórkę',
   watch_title: 'Powtórka śmierci',

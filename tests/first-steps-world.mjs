@@ -148,7 +148,7 @@ const PLANTS = [
     /* with that day's words, and the next card up while the window shuts: either change moves the button off the spot */
     await planted(['the words', 'src/data/text/quests.js', (text) => text.replace(/(\n {2}one_sewer_done: )'(?:[^'\\]|\\.)*'/, "$1'Your party held its own. Deeper in The Sewer, something wears a crown.'")])(page); } }, 'FS-3', 4],
   ['View Upgrades slides under Equip All', 'src/shell/windows/report-side.js', (text) => text.replace("prop(all, 'hidden', !worn && ", "prop(all, 'hidden', ").replace("'disabled', st.pending || sc.pending || Date.now() - (st.wornAt || 0) < STEADY_MS", "'disabled', false"), 'FS-3', 1],
-  ['the gold floats beside no Analyzer', 'src/styles/iron-top.css', (text) => text.replaceAll(', [data-first-fight]', ''), 'FS-8', 1],
+  ['the gold floats beside no Analyzer', 'src/styles/iron-top.css', (text) => text.replace(/, \[data-first-fight\]/g, ''), 'FS-8', 1],
   ['a Claim that never pays', null, { page: refuse('**/rest/v1/rpc/hr_quest_claim*', /./, 200, 1e9) }, 'FS-', 1],
   /* an outside checker's faults that played green (2026-12-31) */
   ['the first press on Claim is refused', null, { page: refuse('**/rest/v1/rpc/hr_quest_claim*', /./, 200, 1) }, 'FS-', 1],

@@ -401,23 +401,24 @@ export const paidHtml = (q, heroes) => paysHtml(paysOf(q)) + (heroes.some((h) =>
 /** Where it rises from: the Claim, but under the card while that lies along the top of a window, for the next card's words and its Skip Tutorial stand there at once (played 2026-12-31).
     PAID_RISE is how far it has risen before it fades (shell.css hs-quest-paid). */
 const PAID_RISE = 44;
-export const paidTop = (from, strip) => Math.round(Math.max(48, strip ? strip.bottom + PAID_RISE : from.top));
-function showPaid(doc, from, q, heroes, strip) {
+/** A phone's card sits low in town, with the next one's words where Claim was: there it starts above the card (`low`, the card's box). */
+export const paidTop = (from, strip, low = null) => Math.round(Math.max(48, strip ? strip.bottom + PAID_RISE : low ? low.top - PAID_RISE : from.top));
+function showPaid(doc, from, q, heroes, strip, low) {
   const el = doc.createElement('div');
   el.className = 'hs-quest-paid'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = paidHtml(q, heroes);
   doc.body.appendChild(el);
   const wide = doc.documentElement.clientWidth, x = Math.max(8, Math.min(wide - el.offsetWidth - 8, from.left + from.width / 2 - el.offsetWidth / 2));
-  el.style.setProperty('left', Math.round(x) + 'px'); el.style.setProperty('top', paidTop(from, strip) + 'px');
+  el.style.setProperty('left', Math.round(x) + 'px'); el.style.setProperty('top', paidTop(from, strip, low) + 'px');
   setTimeout(() => el.remove(), PAID_MS);
 }
 
 /* the claim, then what it paid goes on where it is better than what is worn (reviewed 2026-12-28: four heroes dressed by hand after each reward) */
 export async function sendClaim(ctx, sc, repaint, id, btn = null, slot = ctx.character.slot) {
-  const from = btn ? btn.getBoundingClientRect() : null, inWindow = btn && btn.closest('.hs-win .hs-pointer'), strip = inWindow ? inWindow.getBoundingClientRect() : null;
+  const from = btn ? btn.getBoundingClientRect() : null, inWindow = btn && btn.closest('.hs-win .hs-pointer'), strip = inWindow ? inWindow.getBoundingClientRect() : null, card = btn && !strip && phoneLook(ctx.doc) ? btn.closest('.hs-pointer') : null, low = card ? card.getBoundingClientRect() : null;
   sc.id = id;
   const quests = questsOf(ctx.character, ctx.peers()), found = quests && quests.open.find((x) => x.id === id), q = found && takenAs(found, slot), gives = q ? q.gives : [];
   const r = await runIntent(sc, repaint, () => claimQuest(ctx.account, ctx.peers().find((p) => p.slot === slot) || ctx.character, id), t('quests.claiming'), () => '', ctx.character);
-  if (r.ok && q && from) showPaid(ctx.doc, from, q, ctx.peers(), strip);
+  if (r.ok && q && from) showPaid(ctx.doc, from, q, ctx.peers(), strip, low);
   if (r.ok) for (const cs of ctx.peers()) {
     const h = huntOf(cs), mine = new Set(gives.filter((g) => g.slot === cs.slot).map((g) => g.item));
     if (!mine.size || (h && !h.ended)) continue;

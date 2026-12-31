@@ -589,7 +589,7 @@ const bad = run(real);
   const said = (hunt) => paidHtml(q, [{ ...hero({ level: 6, hunt }), slot: 0 }]).includes('<small>In Storage</small>');
   if (!said({ session_id: 'a', hunt_id: 'millrace_sewer', ended: false }) || said({ session_id: 'a', hunt_id: 'millrace_sewer', ended: true })) bad.push('Q-51 food paid during a hunt does not say it is in Storage, or food paid in town does');
   /* ...and it rises clear of the card along a window's top, where the next card's words stand at once */
-  if (paidTop({ top: 100 }, { top: 80, bottom: 140 }) - 37 < 140 || paidTop({ top: 600 }, null) !== 600) bad.push('Q-51 the reward rises over the next card');
+  if (paidTop({ top: 100 }, { top: 80, bottom: 140 }) - 37 < 140 || paidTop({ top: 600 }, null) !== 600 || paidTop({ top: 600 }, null, { top: 520 }) + 40 > 520) bad.push('Q-51 the reward rises over the next card');
 }
 for (const lang of ['', 'pt-BR/', 'pl-PL/']) { /* Q-52: the two clocks a new player spends, each said on the card where it is first spent */
   const [words, hud] = await Promise.all(['quests', 'ironhud'].map(async (f) => Object.values(await import(`../src/data/text/${lang}${f}.js`)).find((m) => m && (m.one_again || m.work_time))));

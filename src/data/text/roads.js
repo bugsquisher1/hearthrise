@@ -318,7 +318,6 @@ export const ROADS_TEXT = Object.freeze({
   auto_tip: 'Spends current and future points, even while offline, on the chosen Talent Tree, its Vow and matching attributes first, then on the other Trees. A new Ultimate Ability takes the Action Bar slot of the ability it replaces, and Fire Focus, the Vow of Wildfire, must be chosen manually.',
   follow_road: 'Follow Talent Tree',
   requires_reset: 'Requires a Reset',
-  turn_off: 'Turn Off',
   by_hand: 'Allocate Manually',
   choose_tree: 'Choose a Talent Tree',
   when_complete: 'Bonuses of a Completed Tree',

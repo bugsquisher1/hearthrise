@@ -304,7 +304,6 @@ export const ROADS = {
   auto_tip: 'Gasta os pontos atuais e futuros, mesmo com o jogo fechado, primeiro na Árvore de Talentos escolhida, no Juramento dela e nos atributos correspondentes, depois nas outras Árvores. Uma nova Habilidade Suprema ocupa na Barra de Ação o espaço da habilidade que substitui, e Foco no Fogo, o Juramento de Fogo Selvagem, precisa ser escolhido manualmente.',
   follow_road: 'Seguir Árvore de Talentos',
   requires_reset: 'Requer Redefinição',
-  turn_off: 'Desligar',
   by_hand: 'Distribuir Manualmente',
   choose_tree: 'Escolher Árvore de Talentos',
   when_complete: 'Bônus da Árvore Completa',

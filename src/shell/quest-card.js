@@ -311,8 +311,8 @@ function cardNow(ctx, quests, o, usual) {
     if (!over && !q.done && q.id === 'bar') return openCard(ctx, q, top, o.stand);
     return over ? { ...base(q), id: 'quest_home', title: t('quests.home_t'), text: t(boss ? 'quests.home_boss' : friend ? 'quests.home_friend' : phoneLook(ctx.doc) ? 'quests.home_phone' : 'quests.home'), rings: friend || boss ? [] : LEAVE } : { ...base(q), id: 'quest_out', title: q.done ? t('quests.complete') : say(q, '_t'), text: t('quests.out'), rings: [] };
   }
-  /* a step done on the hunt just told: its reward is in town, so the report says so and rings the way there (played 2026-12-30: back from The Sewer the gold press was Hunt Again). Opened again from town it has no Return to Town, and the card doesn't name one */
-  if (top === REPORT && uiIron(ctx.doc) && questWaits(ctx, quests, o.tips)) return { ...shutFirst(ctx, q, top, ctx.doc.querySelector(inWin(REPORT, '.rp-home:not([hidden])')) ? 'quests.report_claim' : 'quests.shut', [inWin(REPORT, '.rp-home'), inWin(REPORT, '.rp-close')]), whole: false };
+  /* a step done on the hunt just told: its reward waits behind the report, so the card says so and rings Close (played 2026-12-30: back from The Sewer the gold press was Hunt Again) */
+  if (top === REPORT && uiIron(ctx.doc) && questWaits(ctx, quests, o.tips)) return { ...shutFirst(ctx, q, top, 'quests.report_claim', [inWin(REPORT, '.rp-close')]), whole: false };
   /* the first report: put the helmets on, then home; the quests start there */
   if (top === REPORT && !uiIron(ctx.doc) && (quests.step === 1 || (def && def.first && q.done && o.tips))) return shutFirst(ctx, q, top, 'quests.shut', [inWin(REPORT, '[data-hs-close]')]);   // a phone's report covers the Claim
   /* a phone's report keeps its Equip row under the fold: the card stands beside the report and rings it (played 2026-12-29) */

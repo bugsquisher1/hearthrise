@@ -15,6 +15,7 @@
 //
 //   dressFoot(root, make) · patchFoot(root, ctx, v)
 // ════════════════════════════════════════════════════════════════════════
+import { questsOf } from '../../session/quest-sections.js';
 import '../../data/text/late/character.js';
 import '../../data/text/late/depth.js';
 import '../../data/text/late/early.js';
@@ -51,6 +52,9 @@ export function dressFoot(root, make) {
   for (const act of ['tower-climb', 'tower']) { const b = actions.querySelector('[data-hs-act="' + act + '"]'); b.classList.remove('is-link'); actions.append(b); }
   actions.append(make('<button type="button" class="hh-tool rp-close" data-hs-close="hunt-summary">' + t('controls.close') + '</button>'));
 }
+
+/* the step of First Steps now on, 0 with none */
+const stepOf = (cs) => (questsOf(cs) || { step: 0 }).step;
 
 /**
  * Paint it. `cur` the card told, `newest` the last hunt's, `first` the only one, `way` whether the way on stands on the stage, `ret` the return it tells (../return-report.js),
@@ -96,7 +100,7 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   const leave = q('.rp-leave');
   prop(leave, 'hidden', !ret || !live || run); prop(leave, 'disabled', sc.pending); text(leave, t(askStands(sc, 'leave') ? 'controls.sure' : 'early.wb_leave'));
   /* a session at the yard ends in town, so its report closes; a climb's main press is its own */
-  const goes = now && !live && !first && !full && !(end && end.kind === 'train'), seen = goes && (!!ret || summaryDone(ctx.character, cur.id));   // opened again from town: there is nowhere to return to
-  prop(home, 'hidden', !goes || seen); if (!sc.pending) cls(home, 'is-primary', !!lead || (again.disabled && !way && !end));   // a press in flight turns nothing gold
+  const goes = now && !live && !first && !full && !(end && end.kind === 'train'), seen = goes && (!!ret || summaryDone(ctx.character, cur.id) || stepOf(ctx.character) > 0);   // opened again from town: there is nowhere to return to, and First Steps' own report is read there (reviewed 2026-12-31: "Return to Town", with Havora on the screen)
+  prop(home, 'hidden', !goes || seen); if (!sc.pending) cls(home, 'is-primary', !!lead || ((again.disabled || again.hidden) && !way && !end));   // a press in flight turns nothing gold
   prop(q('.rp-close'), 'hidden', !home.hidden || (live && !run)); cls(q('.rp-close'), 'is-primary', (!!lead && !lead.wait && !full) || (seen && home.classList.contains('is-primary')));   // Return to Town closes the report, and so does Continue Hunting
 }

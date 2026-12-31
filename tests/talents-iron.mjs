@@ -214,6 +214,17 @@ async function checks(overrides, shots, opts) {
     }));
     /* two pages at a time: four starve a four-core runner */
     const looks = SCREENS.map((x) => [...x, 'en']).concat(LANGS.slice(1).map((lang) => ['1366-town', 1366, 768, true, lang]));
+    /* a new hero's map opens on its foot, the Trees' names whole (reviewed 2026-12-31, 1366x768 with a step's card in the window: cut at both ends) */
+    if (runs('TI-18')) {
+      const { ctx, page, up } = await start({ viewport: { width: 1366, height: 700 }, mutateEnv: hero(6, talentsAt(6, 'sword', [autoBuild('sword', 6)])), shippedFonts: true });
+      if (!up || !(await opened(page))) fails.push('TI-18 CONTROL: Talents did not open at Level 6');
+      else {
+        const r = await page.evaluate((w) => { const v = document.querySelector(w + '.itl-view'); return { rolls: v.scrollHeight - v.clientHeight, left: v.scrollHeight - v.clientHeight - v.scrollTop, tall: v.clientHeight }; }, W);
+        if (r.rolls < 5) fails.push('TI-18 CONTROL: the map does not roll at Level 6: ' + JSON.stringify(r));
+        if (r.left > 2) fails.push('TI-18 a new hero\'s map opens with its Trees\' names cut: ' + JSON.stringify(r));
+      }
+      await ctx.close();
+    }
     if (runs('TI-18')) await Promise.all(LANGS.map(async (lang) => {
       const { ctx, page, up } = await start({ lang, viewport: { width: 1366, height: 641 }, mutateEnv: hero(14, talentsAt(14, 'sword', [autoBuild('sword', 14)])), shippedFonts: true });
       if (!up || !(await opened(page))) fails.push('TI-18 CONTROL: Talents did not open in ' + lang);
@@ -421,6 +432,12 @@ async function checks(overrides, shots, opts) {
         if (auto() !== '[]' || !(await page.$(W + '.itl-pop'))) fails.push('TI-4 Auto-Allocate places the points before it asks: ' + auto());
         await press(page, act('tl-auto-on'), 900);
         if (auto() !== JSON.stringify([[0, 'spirit_blades', FIRST]])) fails.push('TI-4 Follow sent ' + auto());
+        /* the choice is titled as one, with a Tree followed already too (reviewed 2026-12-31: "Auto-Allocate Points", with Turn Off) */
+        await press(page, pop('auto'));
+        const title = await said(page, '.itl-pop');
+        if (!/^Choose a Talent Tree/i.test(title.trim()) || !/Allocate Manually/i.test(title)) fails.push('TI-4 the choice of a Talent Tree is not titled as one: ' + title);
+        await page.$eval(W + pop('auto'), (b) => b.click());
+        await page.waitForTimeout(300);
         await press(page, pop('reset'));
         const box = await said(page, '.itl-pop'), n = spentRoad(FULL) + spentHearth(FULL);
         if (sent(s, 'hr_talent_reset').length || !box.includes('Reset Cost ' + gold(PRICE)) || !box.includes(gold(GOLD - PRICE)) || !new RegExp('\\b' + n + '\\b').test(box)) fails.push('TI-4 the reset does not ask first, at the server\'s price: ' + box);
@@ -921,6 +938,8 @@ const MUTANTS = [
   ['TI-15 the map moves the bonus before the answer', DIR + 'presses.js', "run(() => setExpertise(who, cs, id), () => '');", "v.tl.expertise = 'crit'; v.tl.on.clear();"],
   ['TI-4 Auto-Allocate places the points before it asks', DIR + 'presses.js', "sc.pop = id && id !== was ? id : null;", "sc.pop = id && id !== was ? id : null; if (id === 'auto') setTalentAuto(who, cs, v.tl.hand, followed(v, sc));"],
   ['TI-4 the reset sends a price of its own', DIR + 'presses.js', 'resetTalents(who, cs, q.price)', 'resetTalents(who, cs, 0)'],
+  ['TI-4 the choice is titled Auto-Allocate Points', DIR + 'pops.js', "t(back ? 'roads.refunded' : 'roads.choose_tree')", "t(back ? 'roads.refunded' : 'roads.auto')"],
+  ['TI-18 a new hero\'s map opens on its picked Talent', DIR + 'iron.js', 'mid - 40 > PLACE.h - tall ? PLACE.h : ', ''],
   ['TI-4 a reset turned Auto-Allocate off', DIR + 'presses.js', "if (was) Object.assign(sc, { pop: 'auto', follow: null });", ''],
   ['TI-4 a reset can be pressed in a hunt', DIR + 'pops.js', "off: short || v.hunting || v.busy })], parts: [", "off: short || v.busy })], parts: ["],
   ['TI-5 the planner learns as it plans', DIR + 'presses.js', 'onward(sc, p); repaint(); return; }', 'onward(sc, p); repaint(); }'],

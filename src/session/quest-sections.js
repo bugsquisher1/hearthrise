@@ -45,6 +45,13 @@ export function questsOf(cs, heroes = null) {
   return { claimed, led, step: at + 1, open };
 }
 
+/** First Steps' own Talent Tree choice still to make: back from The Sewer, or on that step. A second hunt now has the server follow a Tree for the hero
+    (3603-first-return.sql), so the report offers none (played 2026-12-31: Hunt Again, and the step was complete with Wildfire picked). */
+export function treesWait(cs) {
+  const quests = questsOf(cs), q = quests && quests.step ? quests.open[0] : null;
+  return !!q && (q.id === 'sewer' ? q.done : q.id === 'talents' && !q.done);
+}
+
 export const ledBy = (quests) => !!quests && quests.led;
 
 /* the Action Bar's and the dock's steps are still ahead and a hero has hunted past it: Level Ups and their cards come anyway, so what they name is on the screen (reviewed 2026-12-29:

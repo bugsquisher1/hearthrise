@@ -2,8 +2,8 @@
 -- supabase/migrations/3692-quests-for-all.sql — THE OPTIONAL QUESTS FOR EVERY ACCOUNT, FIRST STEPS FOR NEW ONES ONLY
 --
 -- STATUS: supabase/migration-notes/3692-quests-for-all.sql.json (STAGED until the Coordinator applies it).
--- ORDER: after 3592-account-quests.sql, 3642-work-quests.sql and 3691-seeds-to-storage.sql (its name). It writes 3592's hr_quests_view again whole and edits hr_quest_claim
---   in place, as 3691 left it: seeds a quest pays still go to Storage.
+-- ORDER: after 3592-account-quests.sql, 3642-work-quests.sql and 3691-seeds-to-storage.sql (its name). It writes 3592's hr_quests_view and hr_quest_claim again whole,
+--   the claim as 3691 left it: seeds a quest pays still go to Storage.
 --   EDGE: none. CLIENT: before the page that shows them.
 -- MONEY SURFACE: starter goods into the account that earned them, through 3592's own claim. No gold moves. Needs the Security read before it is applied.
 --
@@ -46,7 +46,7 @@ begin
   end if;
 end $mig$;
 
--- ── §2 THE SECTION AND THE CLAIM (the view whole, the claim edited in place) ──
+-- ── §2 THE SECTION AND THE CLAIM (both whole) ──
 create or replace function public.hr_quests_view(p_user uuid, p_slot int)
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v_claimed text[]; v_lv int; v_open jsonb; v_first text; v_from int;
@@ -65,31 +65,88 @@ begin
   return jsonb_build_object('claimed', to_jsonb(v_claimed), 'open', v_open, 'led', v_from = 1);
 end $fn$;
 
--- splices: public.hr_quest_claim(integer,text)
--- the claim as 3691-seeds-to-storage.sql left it (its SEED-HOME lines stay), pinned before and after, so another file's change is never overwritten blind
+-- the claim whole, as 3691-seeds-to-storage.sql left it (its SEED-HOME lines stay) with whose quests they are; pinned before and after, so another file's change is
+-- never overwritten blind
 do $mig$
-declare v_def text; v_md5 text; e record; c_sig constant regprocedure := 'public.hr_quest_claim(integer,text)'::regprocedure;
-  c_was constant text := 'ec54db290854470b66479aa08da366ac'; c_want constant text := '5e165464e0a7cc038bdf00709b67ce88';
+declare v_md5 text := (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_quest_claim(integer,text)'::regprocedure);
 begin
-  v_md5 := (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = c_sig);
-  if v_md5 = c_want then return; end if;   -- a second apply changes nothing
-  if v_md5 is distinct from c_was then raise exception '3692: hr_quest_claim is not the body this file edits (md5 %); re-derive', v_md5; end if;
-  v_def := replace(pg_get_functiondef(c_sig), chr(13), '');
-  for e in select * from (values
-    (1, $was$v_rows jsonb;
-begin$was$, $now$v_rows jsonb; v_from int;
-begin$now$),
-    (2, $was$-- QUEST-CLAIM (3592-account-quests.sql):$was$, $now$-- QUEST-CLAIM (3592-account-quests.sql; whose: 3692-quests-for-all.sql):$now$),
-    (3, $was$public.hr_rpc_gate('hr_claim_quest')$was$, $now$public.hr_rpc_gate('quest')$now$),
-    (4, $was$  if v_q.quest_id is null or not public.hr_quests_for(v_uid) then$was$, $now$  v_from := public.hr_quests_start(v_uid);
-  if v_q.quest_id is null or v_q.ord < v_from then$now$),
-    (5, $was$q where q.ord < v_q.ord and$was$, $now$q where q.ord >= v_from and q.ord < v_q.ord and$now$)) y(n, was, now) order by y.n loop
-    if length(v_def) - length(replace(v_def, e.was, '')) <> length(e.was) then raise exception '3692: hr_quest_claim does not hold edit % exactly once', e.n; end if;
-    v_def := replace(v_def, e.was, e.now);
-  end loop;
-  execute v_def;
-  v_md5 := (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = c_sig);
-  if v_md5 is distinct from c_want then raise exception '3692: hr_quest_claim came out as %, not the body reviewed', v_md5; end if;
+  if v_md5 is null or v_md5 not in ('ec54db290854470b66479aa08da366ac', '5e165464e0a7cc038bdf00709b67ce88') then
+    raise exception '3692: hr_quest_claim is not the body this file writes again (md5 %); re-derive', v_md5; end if;
+end $mig$;
+
+create or replace function public.hr_quest_claim(p_slot int, p_quest text)
+returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
+declare
+  c_verb constant text := 'quest_claim';
+  v_uid uuid := auth.uid(); v_q public.hr_quests%rowtype; v_lv int; v_g record; v_s public.hunt_sessions%rowtype;
+  v_away int[] := '{}'; v_bag boolean; v_owed boolean; v_rows jsonb; v_from int;
+begin
+  -- QUEST-CLAIM (3592-account-quests.sql; whose: 3692-quests-for-all.sql): one press, one quest, paid once. Contract: the header.
+  if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
+  if p_slot is null or p_slot < 0 or p_slot > 5 then
+    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
+  if p_quest is null or p_quest !~ '^[a-z0-9_]{1,32}$' then
+    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'unknown_quest')); end if;
+  if not public.hr_rpc_gate('quest') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
+  if not exists (select 1 from public.player_state where user_id = v_uid and slot = p_slot) then
+    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'no_character')); end if;
+  select * into v_q from public.hr_quests q where q.quest_id = p_quest;
+  v_from := public.hr_quests_start(v_uid);
+  if v_q.quest_id is null or v_q.ord < v_from then
+    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'unknown_quest')); end if;
+  if exists (select 1 from public.account_quests a where a.user_id = v_uid and a.quest_id = p_quest) then
+    return public.hr_state_of(v_uid, p_slot) || jsonb_build_object('replayed', true); end if;
+  v_lv := public.hr_quest_level(v_uid);
+  if v_lv < v_q.level then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'quest_level', 'level', v_q.level)); end if;
+  if not public.hr_quest_fact(v_uid, v_q.fact, v_q.arg, v_q.n, v_lv) then
+    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'quest_unfinished')); end if;
+  -- read once, so what is locked, paid and written down as paid are the same rows; the first quest on offer also carries what a later recruit is owed
+  v_owed := not exists (select 1 from public.hr_quests q where q.ord >= v_from and q.ord < v_q.ord and q.level <= v_lv
+                          and not exists (select 1 from public.account_quests a where a.user_id = v_uid and a.quest_id = q.quest_id));
+  select coalesce(jsonb_agg(to_jsonb(g)), '[]'::jsonb) into v_rows from public.hr_quest_gives(v_uid, p_slot, p_quest, v_owed) g;
+  begin
+    -- the heroes paid, by slot, then Storage's key (hr_bank_move's order)
+    for v_g in select distinct g.slot from jsonb_to_recordset(v_rows) g(slot int) order by g.slot loop
+      v_s := public.hr_hunt_lock(v_uid, v_g.slot);
+      if v_s.id is not null then v_away := v_away || v_g.slot; end if;
+    end loop;
+    perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || v_uid::text, 0));
+    insert into public.account_quests (user_id, quest_id, slot, paid)
+      values (v_uid, p_quest, p_slot, array(select distinct g.slot::smallint from jsonb_to_recordset(v_rows) g(slot int, quest_id text) where g.quest_id = p_quest order by 1)) on conflict (user_id, quest_id) do nothing;
+    if not found then return public.hr_state_of(v_uid, p_slot) || jsonb_build_object('replayed', true); end if;
+    update public.account_quests a set paid = a.paid || x.slots
+      from (select g.quest_id, array_agg(distinct g.slot::smallint) as slots from jsonb_to_recordset(v_rows) g(slot int, quest_id text) where g.quest_id <> p_quest group by g.quest_id) x
+     where a.user_id = v_uid and a.quest_id = x.quest_id;
+    for v_g in select g.slot, g.item_id, g.qty, g.quest_id from jsonb_to_recordset(v_rows) g(slot int, item_id text, qty int, quest_id text) loop
+      -- a hero out hunting carries the hunt's own bag: its pay waits in Storage
+      -- SEED-HOME (3691-seeds-to-storage.sql): so do seeds, which every hero plants from there, while Storage has a place for them
+      v_bag := not v_g.slot = any (v_away)
+        and not (public.hr_is_seed(v_g.item_id) and public.hr_storage_room_fits(v_uid, v_g.item_id))
+        and (exists (select 1 from public.player_inventory i where i.user_id = v_uid and i.slot = v_g.slot and i.item_id = v_g.item_id)
+             or (select count(*) from public.player_inventory i where i.user_id = v_uid and i.slot = v_g.slot)
+                < (select ps.bank_cap from public.player_state ps where ps.user_id = v_uid and ps.slot = v_g.slot));
+      if v_bag then
+        insert into public.player_inventory as pi (user_id, slot, item_id, qty) values (v_uid, v_g.slot, v_g.item_id, v_g.qty)
+          on conflict (user_id, slot, item_id) do update set qty = pi.qty + excluded.qty;
+      elsif public.hr_storage_room_fits(v_uid, v_g.item_id) then
+        insert into public.account_bank as b (user_id, item_id, qty, updated_at) values (v_uid, v_g.item_id, v_g.qty, now())
+          on conflict (user_id, item_id) do update set qty = b.qty + excluded.qty, updated_at = now();
+      else raise exception using errcode = 'HRQ05', message = 'quest_claim: no room'; end if;
+      insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, gold, qty_in, meta)
+        values (v_uid, v_g.slot, 'quest', 'quest_pay:' || v_g.quest_id, v_g.item_id, v_g.qty, 0, v_g.qty,
+                jsonb_build_object('reason', 'quest', 'quest', v_g.quest_id, 'by', p_slot) || case when v_bag then '{}'::jsonb else jsonb_build_object('to', 'storage') end);
+      update public.player_state set version = version + 1, updated_at = now() where user_id = v_uid and slot = v_g.slot;
+    end loop;
+  exception when sqlstate 'HRQ05' then
+    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bag_full'));
+  end;
+  return public.hr_state_of(v_uid, p_slot);
+end $fn$;
+
+do $mig$
+declare v_md5 text := (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_quest_claim(integer,text)'::regprocedure);
+begin
+  if v_md5 is distinct from '5e165464e0a7cc038bdf00709b67ce88' then raise exception '3692: hr_quest_claim came out as %, not the body reviewed', v_md5; end if;
 end $mig$;
 
 update public.hr_state_sections set note = '3592-account-quests.sql, 3692-quests-for-all.sql: an account''s quests: { claimed, open: [{ id, done, gives: [{ slot, item, qty, pick? }] }], led }; led false: an account older than the quests, without First Steps; null once every one is paid'

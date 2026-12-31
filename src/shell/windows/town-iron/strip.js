@@ -17,13 +17,16 @@ import { BREATH } from '../../../data/world/motion.js';
 /** Whether the player asked for less motion. */
 export const still = (doc) => { const w = doc.defaultView; return !w || !w.matchMedia || motionReduced(w); };
 
+/* a picture that lands after its scene was drawn again belongs to a node nobody shows: its beat ends after this long */
+const UNSEEN_MS = 30000;
 /** Call `step` every `ms` until `node` leaves the page; never under reduced motion. */
 export function beat(node, ms, step) {
   const doc = node.ownerDocument, win = doc.defaultView;
   if (still(doc)) return;
-  let seen = false;
+  let seen = false, waited = 0;
   const timer = win.setInterval(() => {
-    if (node.isConnected) seen = true; else if (seen) { win.clearInterval(timer); return; } else return;
+    if (node.isConnected) seen = true;
+    else { waited += ms; if (seen || waited > UNSEEN_MS) win.clearInterval(timer); return; }
     if (step() === false) win.clearInterval(timer);
   }, ms);
 }

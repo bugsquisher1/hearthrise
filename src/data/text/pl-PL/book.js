@@ -345,7 +345,7 @@ export const BOOK = Object.freeze({
   party_bonus: 'Premia drużyny',
   party_players: 'Premia drużyny, dwóch lub więcej graczy',
   heroes_alive: 'Żywi bohaterowie',
-  each_depth: 'Każda Głębia poniżej {n}',
+  each_depth: 'Każda Głębia głębsza niż {n}',
   hours_level: 'Godziny na Poziom',
   hours_mins: '{h} h {m} min',
   hunt_hours: '{h} h polowania',

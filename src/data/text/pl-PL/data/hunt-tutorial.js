@@ -204,7 +204,7 @@ export const HUNT_TUTORIAL = {
   'Sealed Loot Found': 'Zapieczętowany łup',
   'Open the Sealed Loot': 'Otwórz zapieczętowany łup',
   'Call Out the Rat King': 'Wyzwij Króla Szczurów',
-  'Past Depth #': 'Poniżej Głębi #',
+  'Past Depth #': 'Głębiej niż Głębia #',
   'Go Past Depth #': 'Zejdź głębiej niż na Głębię #',
   'Raw Shrimp from hunts is food once it is cooked. Open Work and cook #.': 'Surowe krewetki z polowań stają się jedzeniem po ugotowaniu. Otwórz Pracę i ugotuj #.',
   'Press #, then Start Cooking.': 'Kliknij #, potem zacznij gotować.',

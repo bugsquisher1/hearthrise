@@ -53,8 +53,8 @@ export const BOSSFIGHT_TEXT = Object.freeze({
   under_who: 'Lowest hero: {name}, Level {level}.',
   under_say: 'Lowest hero: Level {level}.',
   /* played fights: src/data/boss-odds.js */
-  low_chance: 'Low Chance to Win',
-  low_chance_say: 'Recommended for this party: Level {level}.',
+  low_chance: 'May Be Too Hard',
+  low_chance_say: 'Level {level} or better gear and Talents.',
   low_chance_alone: 'Rarely beaten by a single hero.',
   no_tank: 'No Tank',
   no_tank_say: 'A tank is a hero with a sword and a shield.',
@@ -147,7 +147,7 @@ export const BOSSFIGHT_TEXT = Object.freeze({
   party_out: 'Party on a Hunt',
   not_now: 'Not Available Now',
   /* the question before a fight that is likely lost, or that uses the key */
-  ask_lost: 'Call out {boss}? Defeat is likely.',
+  ask_lost: 'Call out {boss}? The fight may be too hard.',
   ask_hall: 'Open {hall}? This uses 1 {item}, win or lose.',
   ask_no_loot: 'No loot remains today.',
 

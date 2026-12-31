@@ -17,7 +17,7 @@ export const SETGUIDE = {
   top_depth_2: 'Głębiej potwory są silniejsze i dają więcej XP, złota i łupów.',
   top_depth_r1: 'Do Głębi 25',
   top_depth_v1: 'Bez śmierci',
-  top_depth_r2: 'Poniżej Głębi 25',
+  top_depth_r2: 'Głębiej niż Głębia 25',
   top_depth_v2: 'Bohaterowie mogą zginąć. Z każdą Głębią jest groźniej.',
   top_depth_r3: 'Domyślny Limit Głębi',
   top_depth_v3: '25',

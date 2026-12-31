@@ -107,7 +107,7 @@ export const HUNTS = {
   off_party_out: 'Drużyna wciąż poluje {ground:w}.',
   move_here: 'Przenieś tu drużynę',
   move_limit: 'Zacznij od nowa, Limit Głębi {n}',
-  past_depth: 'Poniżej Głębi {n}',
+  past_depth: 'Głębiej niż Głębia {n}',
   limit_over: 'Ponad {n}',
   limit_upto: 'Do {n}',
   limit_leader: 'Limit Głębi ustawiony przez przywódcę drużyny: {limit}',

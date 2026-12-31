@@ -192,7 +192,7 @@
 :root[data-ui="iron"] .hs-win .rr-presses > .rr-two:not([hidden]) { display: inline-flex; height: auto; min-height: calc(19 * var(--m-ap)); flex: none; min-width: calc(27 * var(--m-ap)); flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 0 calc(4 * var(--m-ap)); line-height: 1; white-space: nowrap; }
 :root[data-ui="iron"] .rr-two > b:not(:has(+ [hidden])) { margin-top: calc(-2.5 * var(--m-ap)); }   /* the two lines stand into the frame's own edge */
 :root[data-ui="iron"] .rr-two > small { margin-bottom: calc(-1.5 * var(--m-ap)); font: 600 var(--t-small)/1 var(--f-ui); letter-spacing: 0; text-transform: none; font-variant-caps: normal; color: var(--k-value); }
-:root[data-ui="iron"] .is-inked > .rr-presses { top: calc(76.5 * var(--m-ap)); align-items: stretch; }
+:root[data-ui="iron"] .is-inked > .rr-presses { top: calc(73 * var(--m-ap)); align-items: stretch; }
 :root[data-ui="iron"] .rr > .rr-sheet.is-inked { margin-bottom: calc(1 * var(--m-ap)); }   /* the two lines of a press end above the tabs; the row below gives the room (--rr-floor) */
 :root[data-ui="iron"] .is-inked > .rr-presses { left: auto; right: calc(17 * var(--m-ap)); }
 :root[data-ui="iron"] .is-inked > .rr-presses.is-next { left: calc(17 * var(--m-ap)); right: auto; }

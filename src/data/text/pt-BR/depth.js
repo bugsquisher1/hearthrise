@@ -171,7 +171,7 @@ export const DEPTH = Object.freeze({
   scroll_down: 'Rolar para Baixo',
   no_deaths: 'Sem Mortes',
   about_safe: 'O grupo recua antes que um herói morra.',
-  about_past: 'Além da Profundidade {n}, um golpe forte pode matar um herói antes que o grupo recue. Os monstros ficam mais perigosos a cada Profundidade.',
+  about_past: 'Além da Profundidade {n}, um golpe forte pode matar um herói antes que o grupo recue. As lutas também demoram mais, então ir mais fundo pode render menos XP por hora.',
   to_safe: 'Até a Profundidade {n}',
   past_safe: 'Além da Profundidade {n}',
   rare_past: 'Chance de Itens Raros Além da Profundidade {n}',

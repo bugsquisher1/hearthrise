@@ -242,8 +242,8 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   const whose = cur && heroes.length > 1 && list.length === 1 ? nameOf(cs) : '';
   text(q('.rp-depth-words'), [ret && cur.live && !(deep && whose) ? t(ON[kindOf(cur)] || 'early.wb_still') : '', deep ? t('summary.rp_depth', { depth: deep }) : '', whose].filter(Boolean).join('  ·  '));
   /* why it fell back, in the header: the row in Hunt Highlights lay under the fold at 1440x900 (reviewed 2026-12-30) */
-  const fell = q('.rp-fell-back'), d = cur ? depthOf(cur, cards) : null, why = d && d.n > 0 ? causeParts(d, cards.size > 1).slice(-1).join('') : '';
-  text(fell, why); prop(fell, 'hidden', !why);
+  const fellBack = q('.rp-fell-back'), dep = cur ? depthOf(cur, cards) : null, cause = dep && dep.n > 0 ? causeParts(dep, cards.size > 1).slice(-1).join('') : '';
+  text(fellBack, cause); prop(fellBack, 'hidden', !cause);
   const early = leftEarly(cur, list);
   text(q('.rp-early'), early); prop(q('.rp-early'), 'hidden', !early);
   rows(q('.rp-figs'), end && end.kind === 'train' ? trainFigures(cur) : sums ? sums.figs : [], { key: (f) => f[0], build: () => element(doc, '<div><dt></dt><dd></dd><dd class="rp-sub"></dd></div>'),

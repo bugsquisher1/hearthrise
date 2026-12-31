@@ -176,7 +176,7 @@ export const DEPTH_TEXT = Object.freeze({
   /* THE FIXED HUNTING RISK */
   scroll_down: 'Scroll Down',
   about_safe: 'The party retreats before a hero dies.',
-  about_past: 'Past Depth {n}, a strong hit can kill a hero before the party retreats. Monsters grow more dangerous with every Depth.',
+  about_past: 'Past Depth {n}, a strong hit can kill a hero before the party retreats. Kills also take longer, so going deeper can earn less XP per hour.',
   to_safe: 'To Depth {n}',
   past_safe: 'Past Depth {n}',
   rare_past: 'Rare Loot Chance Past Depth {n}',

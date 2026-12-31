@@ -108,6 +108,7 @@ export const QUESTS = {
   one_craft_next: 'Selecione **Runas de Fogo a Giz** e pressione **Adicionar à Fila**. O serviço começa quando suas Runas em Branco ficarem prontas.',
   one_craft_make: 'Suas Runas em Branco estão prontas. Selecione **Runas de Fogo a Giz** e comece o serviço.',
   one_work_on: 'Seu herói está trabalhando e continua mesmo com o jogo fechado.',
+  one_work_held: 'Outro herói está carregando os materiais. Pressione **Mover para o Depósito**, onde todos os seus heróis podem usá-los.',
   one_skill_t: 'Mão Firme',
   one_skill_g: 'Chegue ao Nível 11 em um ofício',
   one_skill: 'Cada serviço treina o seu ofício, e todos os seus heróis dividem o Nível dele. Chegue ao Nível 11 em qualquer ofício para liberar novos serviços.',

@@ -108,6 +108,7 @@ export const QUESTS = {
   one_craft_next: 'Wybierz **Kredowe Runy Ognia** i kliknij **Dodaj do kolejki**. Praca zacznie się, gdy twoje Czyste Runy będą gotowe.',
   one_craft_make: 'Twoje Czyste Runy są gotowe. Wybierz **Kredowe Runy Ognia** i zacznij pracę.',
   one_work_on: 'Twój bohater pracuje i nie przerwie pracy po zamknięciu gry.',
+  one_work_held: 'Materiały ma przy sobie inny bohater. Kliknij **Przenieś do Magazynu**, skąd mogą z nich korzystać wszyscy twoi bohaterowie.',
   one_skill_t: 'Pewna ręka',
   one_skill_g: 'Osiągnij Poziom 11 w jednej profesji',
   one_skill: 'Każda praca rozwija swoją profesję, a jej Poziom jest wspólny dla wszystkich twoich bohaterów. Osiągnij Poziom 11 w dowolnej profesji, aby odblokować nowe prace.',

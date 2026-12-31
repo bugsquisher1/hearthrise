@@ -34,6 +34,7 @@
 //   Q-39 A Hot Meal shows the food made beside the Shop's, on its own step and job alone; Something Better shows what a kill pays at Depth 10 and 25, more XP and gold for stronger enemies
 //   Q-41 inside a window on an older phone the card names that phone's own press: Start Hunt, Start, Buy
 //   Q-42 beside a panel as wide as its window the card has no room: it keeps its band under the title, never half off the screen
+//   Q-46 a job whose materials another hero carries asks for Move to Storage by name
 //   Q-45 the First Talents are paid only once Talents was opened, however the points were spent
 //   Q-43 Skip Tutorial never stands where a Claim just stood: a second click ended the tutorial (played 2026-12-31)
 //   Q-16 the first ground can be started until its quest is done; the tutorial's meal is one small batch; the Hearth's View leads during a hunt too
@@ -239,8 +240,8 @@ function run(x) {
   for (const w of ['hunts', 'talents', 'tally', 'skills-trade', 'farm', 'tower', 'hearth', 'havora', 'training', 'house', 'storage', 'wiki', 'hunt-prep', 'shop', 'market', 'friends', 'clan', 'hunt-party', 'characters'])
     ok('Q-10', about.has(w), 'no quest is about ' + w);
 
-  const at = (quests, { hunt = null, party = null, top = [], tips = true, followed = null, seen: sees, many = false, gear = null, been = null, seal = false, work = null, queue = null, gates = null, usual = { u: true } } = {}) => {
-    const cs = hero({ level: 6, quests, hunt, party, gear, been, seal, work, queue, gates }), ctx = { character: cs, peers: () => (many ? [cs, cs] : [cs]), doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: (s) => (s.includes('[data-tab="bestiary"][aria-selected="true"]') ? {} : null) }, wm: { rows: () => SHELL_WINDOWS, openIds: () => top, isOpen: (w) => top.includes(w) } };
+  const at = (quests, { hunt = null, party = null, top = [], tips = true, followed = null, seen: sees, many = false, gear = null, been = null, seal = false, drawn = null, work = null, queue = null, gates = null, usual = { u: true } } = {}) => {
+    const cs = hero({ level: 6, quests, hunt, party, gear, been, seal, work, queue, gates }), ctx = { character: cs, peers: () => (many ? [cs, cs] : [cs]), doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: (s) => (s.includes('[data-tab="bestiary"][aria-selected="true"]') ? {} : null), querySelectorAll: (s) => ((drawn || []).some((d) => s.includes(d)) ? [{ getClientRects: () => [1] }] : []) }, wm: { rows: () => SHELL_WINDOWS, openIds: () => top, isOpen: (w) => top.includes(w) } };
     return x.card(ctx, questsOf(cs), { tips, followed, seen: sees, stand: (_, c) => c }, () => usual);
   };
   ok('Q-7', at(Q([], open('mill_cellar'))).u === true && !!at(Q([], open('mill_cellar'))).skips, 'the first hunt\'s own cards are gone');
@@ -252,6 +253,9 @@ function run(x) {
   { const T = Q(ids.slice(0, 3), open('talents', true)), saw = new Set(), way = at(T, { seen: saw }), there = at(T, { seen: saw, top: ['talents'] }), after = at(T, { seen: saw });
     ok('Q-45', !way.claim && way.text.includes(QUESTS_TEXT.one_talents_placed) && way.rings.length > 0, 'Talents is over before it was opened: ' + JSON.stringify([way.claim, way.text]));
     ok('Q-45', there.claim === true && after.claim === true, 'Talents seen, its Claim does not come'); }
+  /* Q-46: the shrimp in another hero's bag: the ring on Move to Storage first, and the card names that press (played 2026-12-31) */
+  { const M = Q(ids.slice(0, 5), open('meal')), held = at(M, { top: ['skills-trade'], drawn: ['tjob-fetch', '"wamt"'] }), free = at(M, { top: ['skills-trade'], drawn: ['wk-start'] });
+    ok('Q-46', held.text === QUESTS_TEXT.one_work_held && free.text === QUESTS_TEXT.one_meal_in, 'the materials stand in another hero\'s bag, and the card says: ' + JSON.stringify([held.text, free.text])); }
   /* Q-40: a Claim said "Quest Complete" and the quest's name, and nothing of what the step was for (Tyler 2026-12-30) */
   const paidOf = (id, o) => at(Q(ids.slice(0, ids.indexOf(id)), open(id, true)), o) || {}, kingDown = { gates: { calls: { rat_king: { boss: 'rat_king', need: 5, have: 1, ok: false, short: null } } } };
   for (const id of ['mill_cellar', 'bar', 'task', 'meal', 'gear']) ok('Q-40', paidOf(id).claim === true && paidOf(id).text === QUESTS_TEXT['one_' + id + '_done'], id + ' is claimed with no word of what it changed: ' + JSON.stringify(paidOf(id).text));
@@ -386,7 +390,7 @@ function run(x) {
     const inWork = (id, more = {}) => at(Q(upTo(id), open(id)), { top: ['skills-trade'], followed: id, ...more }) || { rings: [], text: '' }, spot = (c, w) => c.rings.findIndex((q) => q.includes(w));
     for (const [id, [trade, recipe]] of Object.entries(W)) {
       const c = inWork(id), busy = inWork(id, { work: jobOf(trade, recipe) });
-      ok('Q-33', spot(c, '.wk-job[data-id="' + recipe + '"]') === 0 && spot(c, 'data-n="100"') === 1 && spot(c, '.wk-start') === 2, id + ' starts another job, or hours of it: ' + JSON.stringify(c.rings));
+      ok('Q-33', spot(c, '.wk-job[data-id="' + recipe + '"]') === 0 && spot(c, 'tjob-fetch') === 1 && spot(c, 'data-n="100"') === 2 && spot(c, '.wk-start') === 3, id + ' starts another job, or hours of it: ' + JSON.stringify(c.rings));
       ok('Q-33', c.text === QUESTS_TEXT['one_' + id] + ' ' + QUESTS_TEXT['one_' + id + '_in'], id + ' never says what it is for: ' + c.text);
       ok('Q-33', !busy.rings.length && busy.text === QUESTS_TEXT.one_work_on, id + ' sends a second hero while its job runs: ' + JSON.stringify(busy));
       ok('Q-33', QUESTS.find((q) => q.id === id).done.fact === 'worked', id + ' is done when a job starts');
@@ -419,7 +423,7 @@ function run(x) {
     ok('Q-31', waits(Q([], open('mill_cellar'))) && !waits(Q([], open('mill_cellar', true))) && !waits(Q([], open('mill_cellar')), skip) && !waits(Q(['mill_cellar'], open('bar'))) && !waits(null), 'Hunts picks a ground for a new party, or none for anyone else');
     ok('Q-31', /\[data-later~="dock"\] :is\(\.hi-dock-s > :not\(:has\(\[data-hs-open="hunts"\]\)\)/.test(x.css[0][1]), 'the first screen hides Hunts');
     const meal = (at(Q(ids.slice(0, 5), open('meal')), { top: ['skills-trade'] }) || { rings: [] }).rings, m = (s) => meal.findIndex((q) => q.includes(s));
-    ok('Q-32', m('.wk-job[data-id="meal_b0"]') === 0 && m('data-n="20"') === 1 && m('.wk-start') === 2, 'the meal is not 20 Cooked Shrimp: ' + JSON.stringify(meal)); }
+    ok('Q-32', m('.wk-job[data-id="meal_b0"]') === 0 && m('tjob-fetch') === 1 && m('data-n="20"') === 2 && m('.wk-start') === 3, 'the meal is not 20 Cooked Shrimp: ' + JSON.stringify(meal)); }
   /* Q-28: Measured Depth rings Depth 25, which a new hero has already: its press is sent while the quest is open, and only then */
   ok('Q-28', x.keeps(hero({ level: 12, quests: Q(ids.slice(0, 8), open('risk')) })) === true && ![Q(ids.slice(0, 8), open('risk', true)), Q(ids.slice(0, 8), open('rare')), Q([...ids.slice(0, 8), 'risk'])].some((quests) => x.keeps(hero({ level: 12, quests }))), 'the ringed Depth Limit takes no press, or one is sent for nothing');
   ok('Q-28', (readFileSync(new URL('../src/shell/windows/company-pane.js', import.meta.url), 'utf8').match(/\|\| \(!sc\.saving && keepsLimit\(cs\)\)/g) || []).length === 2, 'a press on the chosen limit is dropped');

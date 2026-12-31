@@ -110,6 +110,7 @@ export const QUESTS_TEXT = Object.freeze({
   one_craft_next: 'Select **Chalked Fire Runes**, then press **Add to Queue**. The job starts when your Blank Runes are finished.',
   one_craft_make: 'Your Blank Runes are ready. Select **Chalked Fire Runes**, then start the job.',
   one_work_on: 'Your hero is at work, and keeps working while the game is closed.',
+  one_work_held: 'Another hero is carrying the materials. Press **Move to Storage**, where all your heroes can use them.',
   one_skill_t: 'A Steady Hand',
   one_skill_g: 'Reach Level 11 in one Work skill',
   one_skill: 'Every job trains its skill, and all your heroes share that skill\'s Level. Reach Level 11 in any Work skill to open new jobs.',

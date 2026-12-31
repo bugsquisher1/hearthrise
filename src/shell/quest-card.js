@@ -64,11 +64,12 @@ const ROWS = Object.freeze(Object.fromEntries(HUNT_TUTORIAL.map((r) => [r.id, r]
 /* the hero shown in Work is busy and another is free: that one (played 2026-12-30: Gone Fishing set one hero to work, and Down in the Dirt rang nothing) */
 const FREE_HERO = inWin('skills-trade', ':has(.wk-cw[aria-pressed="true"] .wk-cw-job:not(.is-free)) .wk-cw[aria-pressed="false"]:has(.wk-cw-job.is-free)');
 /* a job in Work: its trade, the job itself where only that one will do (`one`), Start; its materials in another hero's Inventory: Move to Storage; then a phone's list: its category, the job, its Start; last, the Stop of the job in its way */
+const fetchOf = (trade) => inWin('skills-trade', ':has(.wk-tool[data-trade="' + trade + '"][aria-selected="true"]) [data-hs-act="tjob-fetch"]:not([disabled])');
 const work = (trade, id, one = false) => [...(one ? [inWin('skills-trade', '.wk-job[data-id="' + id + '"][aria-selected="false"]')] : []), inWin('skills-trade', ':is(.wk, div):has(.wk-tool[data-trade="' + trade + '"][aria-selected="true"]) .wk-start:not([disabled])'),
   inWin('skills-trade', '.wk-tool[data-trade="' + trade + '"][aria-selected="false"]'), ...(id ? [inWin('skills-trade', '[data-hs-act="work-go"][data-id="' + id + '"]:not([disabled])'),
-    inWin('skills-trade', '[data-hs-act="tjob-pick"][data-id="' + id + '"][aria-pressed="false"]'), inWin('skills-trade', '.hw-jobs-cat[aria-pressed="false"][data-jobs~="' + id + '"]')] : []), inWin('skills-trade', ':has(.wk-tool[data-trade="' + trade + '"][aria-selected="true"]) [data-hs-act="tjob-fetch"]:not([disabled])'), FREE_HERO, ...(one ? [inWin('skills-trade', '[data-hs-act="tjob-stop"]:not([disabled])')] : [])];
-/* a job and how many of it: the job, its amount (Work opens on Max, hours of it), Start */
-const ordered = (trade, id, n) => { const [pick, ...rest] = work(trade, id, true); return [pick, inWin('skills-trade', ':has(.wk-job[data-id="' + id + '"][aria-selected="true"]) [data-hs-act="wamt"][data-n="' + n + '"][aria-pressed="false"]:not([disabled])'), ...rest]; };
+    inWin('skills-trade', '[data-hs-act="tjob-pick"][data-id="' + id + '"][aria-pressed="false"]'), inWin('skills-trade', '.hw-jobs-cat[aria-pressed="false"][data-jobs~="' + id + '"]')] : []), fetchOf(trade), FREE_HERO, ...(one ? [inWin('skills-trade', '[data-hs-act="tjob-stop"]:not([disabled])')] : [])];
+/* a job and how many of it: the job, what another hero holds of it, its amount (Work opens on Max, hours of it), Start */
+const ordered = (trade, id, n) => { const [pick, ...rest] = work(trade, id, true); return [pick, fetchOf(trade), inWin('skills-trade', ':has(.wk-job[data-id="' + id + '"][aria-selected="true"]) [data-hs-act="wamt"][data-n="' + n + '"][aria-pressed="false"]:not([disabled])'), ...rest]; };
 /* Made by Hand is two jobs: the Blank Runes, then the Fire Runes, lined up behind them where there is a Work Queue */
 const BLANK = 'cut_stone_b0', FIRE = 'rune_fire_b0', BLANKS = 'rune_blank';
 const LINE_UP = [inWin('skills-trade', ':has(.wk-job[data-id="' + FIRE + '"][aria-selected="true"]) [data-hs-act="wqueue"]:not([disabled])'), inWin('skills-trade', '.wk-job[data-id="' + FIRE + '"][aria-selected="false"]'), inWin('skills-trade', '.wk-tool[data-trade="runecutting"][aria-selected="false"]')];
@@ -201,6 +202,8 @@ function openCard(ctx, q, top, stand) {
   /* its View opens the window at once, so what a quest is for is said there too, before the press (played 2026-12-30: only the press was ever read) */
   if (here && !def.first && !def.visit && q.id !== 'rare') words.text = say(q, '') + (uiIron(ctx.doc) && !phoneLook(ctx.doc) ? ' ' + say(q, '_in') : '');   // an older Work opens on the amount (windows/first-batch.js)
   if (here && (q.id === 'again' || q.id === 'eat') && !onScreen(ctx.doc, INSIDE.again[1]) && onScreen(ctx.doc, STOP)) words.text = t('quests.one_again_work', { stop: (ctx.doc.querySelector(STOP) || { textContent: '' }).textContent.trim() });
+  /* the ring on Move to Storage under "Press Start Cooking", which was grey: another hero had been picked first (played 2026-12-31) */
+  if (here && def.win === 'skills-trade' && (([].concat(way || [])).find((r) => onScreen(ctx.doc, r)) || '').includes('tjob-fetch')) words.text = t('quests.one_work_held');
   if (!here && q.id === 'talents' && q.done) { PLACED.add(ctx.account || ctx.character); words.text = say(q, '_placed'); }
   const job = here ? workWay(ctx, q) : null;
   if (job) { way = job.rings; words.text = t(job.text); }

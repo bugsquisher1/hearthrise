@@ -5,6 +5,8 @@
    screen px). Two screen classes: a SHORT World (1366 x 768) packs tighter. Presses are the button system's (shell.css, IRON · foundation).
    ══════════════════════════════════════════════════════════════════════ */
 :root[data-ui="iron"] .hs-win.is-size-r .hs-win-body { margin: calc(-6 * var(--m-ap)) 0 calc(-7 * var(--m-ap)); padding: 0 calc(5 * var(--m-ap)); }   /* close under the title plate and down to the coals */
+/* the scrollbar's room is always kept: as it came and went the ground's name stepped a size down and up again, which brought it back, five times a second (Tyler's clip, 2026-12-31) */
+:root[data-ui="iron"] .hs-win[data-hs-win="hunt-summary"].is-size-r > .hs-win-body { margin-right: calc(var(--m-ap) - 10px); padding-right: calc(4 * var(--m-ap)); scrollbar-gutter: stable; }   /* it stands in the frame's own air: the columns keep their width at every screen scale (125 %) */
 :root[data-ui="iron"] .hsum.is-told { font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] :is(.rp-head, .rr, .rp-grp) [hidden], :root[data-ui="iron"] :is(.rp-head, .rp-grp)[hidden] { display: none; }
 
@@ -220,9 +222,10 @@
 :root[data-ui="iron"] .rr-name.is-wide + .rr-stats > div:not(:last-child) { display: none; }   /* who found it stays, beside the rarity */
 :root[data-ui="iron"] .rr-name.is-pair.is-wide > b { display: none; }   /* two Traits named above their own rules: with no room for both, the item's name heads the sheet and the pair isn't said twice */
 :root[data-ui="iron"] .rr-name.is-pair.is-wide > .rr-kick { max-width: calc(108 * var(--m-ap)); min-height: 2.4em; font-size: var(--t-small); }   /* clear of who found it */
-:root[data-ui="iron"] .rr-name.is-least { top: calc(6 * var(--m-ap)); }   /* the sheet at 125 %, two long rules in Portuguese or Polish: the last under the presses (2026-12-26) */
+:root[data-ui="iron"] .rr-name.is-least { top: calc(7 * var(--m-ap)); }   /* the sheet at 125 %, two long rules in Portuguese or Polish: the last under the presses (2026-12-26) */
 :root[data-ui="iron"] .rr-name.is-least > b { font-size: var(--t-lead); line-height: 1.05; }
-:root[data-ui="iron"] .rr-name.is-least > .rr-traits { margin-top: 0; padding-top: 2px; }
+:root[data-ui="iron"] .rr-name.is-least > .rr-traits { margin-top: 0; padding-top: 1px; }
+:root[data-ui="iron"] .rr-name.is-least > .rr-traits :is(li, .rr-trait-name) { line-height: 1; }   /* four lines of two Traits end over the presses at 125 and 175 % (EI-34) */
 :root[data-ui="iron"] .rr-name.is-least > .rr-traits li + li { margin-top: 1px; }
 /* a Very Rare or a Signature just opened: the item, then each Trait on its own beat (report-stage.js `is-fresh`) */
 :root[data-ui="iron"] .rr-ink.is-fresh :is(.rr-item, .rr-traits li) { animation: rr-inked .32s steps(4) both; }

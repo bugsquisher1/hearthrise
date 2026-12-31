@@ -36,6 +36,7 @@
 //                at 23%, Giant Rat)" (depths read off src/core/bands.js depthAt, never hand-computed), the same off the free analyzer (browser closed), off the
 //                stored card and on the return card, the open hunt's from the `danger` section; a death, a nameless fall, none, the
 //                cap's "or more"; nothing off the scale; depths only (a forged step-sized depth is dropped by the residue)
+//   HR-FELL      after a death the report offers the limit the hunt went on under, never below the safe Depth, only for a death of this hunt and a limit above it
 //   HR-LAST      a hunt's hourly XP and profit against the hero's hunt before it on the same ground: the one just before, alone and in a party apart, a hunt too
 //                short for a rate passed over, none on a first hunt nor a running one, asked once a report
 //   HR-LEDGER    THE LEDGER LINES (19-power-ledger L7): the server's report `heal`, `took` (with hr_hunt_view's `seats` names) and `sup`
@@ -593,6 +594,20 @@ const ARMS = {
     }
     return out;
   },
+  'HR-FELL': async ({ LAST }) => {
+    const red = [], hour = 3600000, card = { at: START + 9 * hour, ms: 9 * hour }, of = (depth, at, limit) => LAST.lowerAfter({ depth, at }, [card], limit);
+    const got = [of(41, START + hour, 50), of(28, START + hour, 50), of(41, START - hour, 50), of(41, START + hour, 36), of(41, START - 30000, 50), LAST.lowerAfter(null, [card], 50)].join('|');
+    if (got !== '36|25|||36|') red.push('the lower limit after a death reads ' + got);
+    /* the leader died and went back in: its own card starts after that death, its party's does not (party review 2026-12-30: Hunt Again went back to 120 twice) */
+    const back = { at: START + 9 * hour, ms: 2 * hour }, died = { depth: 41, at: START + 6 * hour };
+    if (LAST.lowerAfter(died, [back, card], 50) !== 36 || LAST.lowerAfter(died, [back], 50) !== null || LAST.lowerAfter(died, [], 50) !== null) red.push('a death before its hero went back in is not this hunt\'s');
+    /* the leader's limit is the party's: the press is the leader's from any of its own heroes, and nobody's under a friend */
+    const seat = (slot, me, lead, id = '3f2504e0-4f89-41d3-9a0c-0305e82c3301') => ({ slot, status: 'open', record: { residue: {} }, read: (k) => (k === 'party' ? { id, hunt: null, max: 4, open: false, leader_seat: lead, self_seat: me, members: [{ seat: 0, name: 'A' }, { seat: 1, name: 'B' }] } : null) });
+    const lead = seat(0, 0, 0), mate = seat(1, 1, 0), friends = seat(1, 1, 0), alone = { slot: 3, status: 'open', record: { residue: {} }, read: () => null }, held = (cs, all) => { const o = LAST.limitHolder({ character: cs, peers: () => all }); return o ? o.slot : null; };
+    const who = [held(lead, [lead, mate]), held(mate, [lead, mate]), held(friends, [friends]), held(mate, [mate, seat(2, 0, 0, '3f2504e0-4f89-41d3-9a0c-0305e82c3302')]), held(alone, [alone])].join();
+    if (who !== '0,0,,,3') red.push('the hero whose limit is lowered reads ' + who);
+    return red;
+  },
   'HR-LAST': async ({ LAST }) => {
     const red = [], at = (h) => new Date(START + h * 3600000).toISOString(), row = (h, xpH, profitH, mode = 'party') => ({ at: at(h), mode, risk: 'steady', ms: 1200000, deep: 12, xpH, profitH });
     const rows = [row(9, 1200, 90), row(8, 5000, 5000, 'solo'), row(7, null, null), row(6, 1000, 100), row(5, 400, 400)];
@@ -612,6 +627,11 @@ const ARMS = {
 };
 
 const MUTANTS = [
+  ['a death lowers the limit under the safe Depth', 'HR-FELL', 'src/shell/windows/report-last.js', 'Math.max(SAFE_DEPTH, fell.depth - FALLEN.limitDrop)', 'fell.depth - FALLEN.limitDrop'],
+  ['another hunt\'s death lowers this one\'s limit', 'HR-FELL', 'src/shell/windows/report-last.js', ' || fell.at < began - EARLY_MS', ''],
+  ['the leader\'s death is judged by its newest card', 'HR-FELL', 'src/shell/windows/report-last.js', 'Math.min(...parts.filter', 'Math.max(...parts.filter'],
+  ['a member lowers its own limit', 'HR-FELL', 'src/shell/windows/report-last.js', '!seat || seat.isLeader ? cs', 'true ? cs'],
+  ['a limit as low already is offered again', 'HR-FELL', 'src/shell/windows/report-last.js', 'return to < limit ? to : null;', 'return to;'],
   ['a hunt alone is the last one of a party', 'HR-LAST', 'src/shell/windows/report-last.js', 'r.mode === mine.mode && ', ''],
   ['a hunt too short for a rate hides the comparison', 'HR-LAST', 'src/shell/windows/report-last.js', ' && r.xpH).sort(', ').sort('],
   ['the server is asked at every paint', 'HR-LAST', 'src/shell/windows/report-last.js', '!had || had.id !== card.id', 'true'],

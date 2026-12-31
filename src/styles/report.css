@@ -237,7 +237,7 @@
 :root[data-ui="iron"] .rr-stats dt { flex: none; }
 :root[data-ui="iron"] .rr-stats dd { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* a label longer than its column keeps its words: the value drops under it (Polish "Otrzymane obrażenia" was cut) */
-:root[data-ui="iron"] .rr dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; white-space: nowrap; }
+:root[data-ui="iron"] .rr dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 4px; white-space: nowrap; }
 :root[data-ui="iron"] .rr dt { max-width: 100%; white-space: normal; }
 :root[data-ui="iron"] .rr dd { margin: 0 0 0 auto; font-weight: 700; text-align: right; }
 

@@ -35,7 +35,8 @@ import { bootReplay, manifest } from './schema-replay.mjs';
 import { prepare } from '../tools/settle-cost.mjs';
 import { ABILITIES, suggestedTrigger } from '../src/data/abilities.js';
 import { SHAPE } from '../src/core/hunt/world-state.js';
-import { OUT_NAME as SHAPE_FILE } from '../tools/gen-hunt-sessions.mjs';
+import { lastWriterOf } from '../tools/changed-rows.mjs';
+const SHAPE_FILE = lastWriterOf('hr_hunt_world_shape');
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -282,7 +283,7 @@ const MUTANTS = [
     return sql.split(from).join('"' + last[0] + '":' + (last[1] + 40) + '}');
   }, want: /TR-3 the server's unit fields are not the tank catalogue's/ },
   { name: 'the rune spells apply before the catalogue', reorder: (o) => { const i = o.indexOf(CAT); [o[i], o[i + 1]] = [o[i + 1], o[i]]; return o; }, want: /TR-3 HARNESS/ },
-  /* the newest file that writes the world shape (gen-hunt-sessions OUT_NAME) keeps an old one: the engine holds every window (the whole chain) */
+  /* the newest file that writes the world shape keeps an old one: the engine holds every window (the whole chain) */
   { name: 'the server keeps the old world shape', boot: { file: SHAPE_FILE, find: '(true, 1, ' + SHAPE + ', ', repl: '(true, 1, 95703826, ',
     fullChain: 'the newest hunt-sessions catalogue writes the world shape the engine reads; an old one there holds every window' }, want: /TR-1 browser closed: window 1 of/ },
   /* Shelter shells its caster alone (the engine): the party doors with the planted engine, TR-1's shells-on-both read bites */

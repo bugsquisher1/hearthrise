@@ -811,6 +811,13 @@ jobs:
           node tools/mutant-gate.mjs node tools/chain-retire.mjs --selftest
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/current-lists.mjs
+      - name: Current lists - the item and hunt lists are what the database holds, and a migration carries only what changed
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/current-lists.mjs
+          node tools/mutant-gate.mjs node tests/current-lists.mjs --selftest
       # tests/current-sql.mjs
       - name: Current SQL - the text of every edited database function is in one file, and it is what runs
         if: ${{ !cancelled() }}

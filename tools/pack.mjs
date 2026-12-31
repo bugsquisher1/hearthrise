@@ -26,7 +26,7 @@
 //                                                    Calls nothing and spends nothing
 // propose, check and art work on every ground, a pack's or one authored in the old files.
 // ════════════════════════════════════════════════════════════════════════
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, statSync, readdirSync, readFileSync, writeFileSync, renameSync, mkdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -354,6 +354,8 @@ async function ship(id, argv) {
   writeFileSync(packFile, readFileSync(packFile, 'utf8').replace(/^(\s*)sql: (null|"[^"]*"|'[^']*'),$/m, '$1sql: "' + file + '",'));
   registerNew(ROOT, file, S.packNote(id, out.added.reduce((s, t) => s + t.rows.length, 0), out.added.length));
   console.log('pack ship: wrote ' + file + ' (' + out.sql.split('\n').length + ' lines), opened ' + id + ', and its STAGED sidecar');
+  /* the whole lists hold every ground the chain opens (supabase/current/lists): this pack's rows are in them from here on, and its own file carries them */
+  for (const g of ['gen-catalogues.mjs', 'gen-hunt-sessions.mjs']) execFileSync(process.execPath, [join(ROOT, 'tools', g)], { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] });
   console.log('  then: node tests/ground-pack.mjs, node tests/schema-drift.mjs, node tests/restore-census.mjs (re-pin its counts in this lane)');
 }
 

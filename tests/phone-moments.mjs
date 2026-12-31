@@ -29,6 +29,7 @@
 //   PN-9  the Tower is one page with Enter Tower at its foot, nothing of it over another; the Hearth Chest shows its key and chances first, then what it holds, a page wide
 //   PN-24 Inventory in a hunt: a cache looked at and left opens on the bag again, and Hunt Loot shows its finds, each with its rule beside it, upright and sideways
 //   PN-25 the last First Step with a hero at a job, sideways: Stop Job stands whole under the lesson that names it
+//   PN-26 a phone 360 wide: the names under Character, Inventory, Chat and Menu stand apart, in each language
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-77 | The coming update on the new phone screens - First Rare, First Steps, boss card, Work Queue, Depth Guide, Comparison
 // ci-run: node tests/phone-moments.mjs
@@ -214,6 +215,15 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
         if (!lay.down || lay.page < viewport.height * 0.36) o.say('the Overview: ' + JSON.stringify(lay));
       }
     }
+    await o.ctx.close();
+  }
+
+  if (runs('PN-26')) for (const lang of ['', 'pt-BR', 'pl-PL']) {
+    const o = await enter('PN-26', lang, { width: 360, height: 640 }, null, quiet);
+    await wait(o.page, () => !!document.querySelector('.ph-hearth .hi-medal')); await o.page.waitForTimeout(400); await shot(o.page, 'names-360' + (lang || 'en'));
+    const n = await o.page.evaluate(() => [...document.querySelectorAll('.ph-nav > span')].map((e) => { const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(); return { name: e.textContent, left: b.left, right: b.right }; }).sort((a, b) => a.left - b.left));
+    if (n.length !== 4) o.say('CONTROL ' + n.length + ' names stand along the bottom');
+    n.forEach((x, i) => { if (x.left < 2 || x.right > 358 || (i && x.left - n[i - 1].right < 3)) o.say(x.name + ' stands ' + (i ? Math.round(10 * (x.left - n[i - 1].right)) / 10 + ' px after ' + n[i - 1].name : 'at the edge')); });
     await o.ctx.close();
   }
 
@@ -501,6 +511,7 @@ const MUTANTS = [
   ['PN-20 held sideways, a lesson stands on top of the hero card', 'src/styles/phone.css', 'right: calc(min(420px, 60vw) + 2px); bottom: calc(var(--ph-foot) + 14px);', ''],
   ['PN-3 a notice lies over the boss card', 'src/styles/phone.css', ', :has(.bc:not([hidden]))) #app .hs-widget.is-alerts', ') #app .hs-widget.is-alerts'],
   ['PN-3 View Report goes under the bottom', M, '.bc-next:not([hidden]) { position: sticky; bottom: 0;', '.bc-next:not([hidden]) { position: relative; bottom: 0;'],
+  ['PN-26 Character touches Inventory on a narrow phone', 'src/styles/phone-hud.css', ':lang(en) .ph-nav > span { letter-spacing: clamp(-.6px,', ':lang(en) .ph-nav > span { letter-spacing: clamp(0px,'],
   ['PN-25 Start Hunt, off, lies over Stop Job', L, '> .hw-hunt-enter:disabled { display: none; }', '> .hw-hunt-enter:disabled { color: inherit; }'],
   ['PN-24 held sideways, Hunt Loot keeps the bag\'s tabs over it', 'src/styles/phone-pages.css', '> .iv-view > .iv-page:not([hidden])) > .iv-tabs { display: none; }', '> .iv-view > .iv-page:not([hidden])) > .iv-tabs { color: inherit; }'],
   ['PN-24 a find\'s rule falls under it', 'src/styles/phone-pages.css', '.hw-loot-row { display: grid;', '.hw-loot-row { gap: 0;'],

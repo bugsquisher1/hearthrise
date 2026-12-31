@@ -34,6 +34,7 @@
 //   Q-39 A Hot Meal shows the food made beside the Shop's, on its own step and job alone; Something Better shows what a kill pays at Depth 10 and 25, more XP and gold for stronger enemies
 //   Q-41 inside a window on an older phone the card names that phone's own press: Start Hunt, Start, Buy
 //   Q-42 beside a panel as wide as its window the card has no room: it keeps its band under the title, never half off the screen
+//   Q-43 Skip Tutorial never stands where a Claim just stood: a second click ended the tutorial (played 2026-12-31)
 //   Q-16 the first ground can be started until its quest is done; the tutorial's meal is one small batch; the Hearth's View leads during a hunt too
 //   Q-34 AN ACCOUNT OLDER THAN THE QUESTS (Tyler 2026-12-30: "yeah they can have the optional ones if it doesn't break anything"): no First Step listed or paid, every window and part of
 //        the screen as before, no card, ring or lesson put away unless it presses View; what it did long ago is claimed at once, all together
@@ -44,6 +45,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/quests.mjs --selftest
 // mutant-anchors: none — every plant is a changed row or function in memory
 // ════════════════════════════════════════════════════════════════════════
+import { fileURLToPath } from 'node:url';
 import { START_BODY, STARTER_SETS } from '../src/data/start-kit.js';
 import { readdirSync, readFileSync } from 'node:fs';
 import { KITS, SERVER_ORDER } from './_quest-kits.mjs';
@@ -357,6 +359,9 @@ function run(x) {
   ok('Q-14', wait('iron', gone) && !wait('iron', { ...gone, ended: true }) && !wait('hearth', gone) && !(at(Q(ids.slice(0, 1), open('bar', true)), { hunt: gone }) || {}).claim, 'gear is claimed into Storage during a hunt, or food waits');
   const foot = (...items) => x.foot({ claim: true, quest: { id: 'sewer', gives: items.map((item, slot) => ({ slot, item, qty: 1 })) } });
   ok('Q-14', foot('bronze_gauntlets', 'leather_gloves', 'bronze_gauntlets', 'apprentice_gloves', 'leather_belt', 'bronze_belt').replace(/<[^>]*>/g, '|').replace(/\|+/g, '|').includes('|Gloves|×4|Belt|×2|') && foot('copper_ring', 'copper_ring').includes('Copper Rings'), 'a reward is a picture with no name');
+  /* Q-43: the next card stands where the claimed one stood: what takes the place of Claim, at the foot's right end, is the step's number and never Skip Tutorial */
+  const after = x.foot({ quest: { id: 'task', gives: [] } }), claimed = x.foot({ claim: true, quest: { id: 'talents', gives: [] } });
+  ok('Q-43', after.includes('quest-skip') && after.lastIndexOf('hs-quest-step') > after.lastIndexOf('</button>') && claimed.lastIndexOf('quest-claim') > claimed.lastIndexOf('quest-skip'), 'a second click on Claim ends the tutorial');
   /* Q-29: the hero in Work is busy with the last quest's job: a free one is rung, before a Stop is */
   const upTo = (id) => [...E8, ...['fish', 'cook', 'eat', 'mine', 'craft', 'skill'].slice(0, ['fish', 'cook', 'eat', 'mine', 'craft', 'skill'].indexOf(id))];
   for (const id of ['mine', 'craft']) {
@@ -451,7 +456,7 @@ function run(x) {
 
 const CSS = (n) => readFileSync(new URL('../src/styles/' + n + '.css', import.meta.url), 'utf8');
 /* the names a player sees on a button, a tab or a window: the short texts. A {part} of one stands for any words; Polish bends a name to its sentence, so its words are held to their first letters */
-const WORDS = await playerWords(new URL('..', import.meta.url).pathname), GOLD = /\*\*(.+?)\*\*/g;
+const WORDS = await playerWords(fileURLToPath(new URL('..', import.meta.url))), GOLD = /\*\*(.+?)\*\*/g;
 const stem = (s) => s.toLowerCase().split(/\s+/).map((w) => w.slice(0, 3)).join(' ');
 const NAMES = Object.fromEntries(['en', 'pt-BR', 'pl-PL'].map((lang) => {
   const short = WORDS.filter((r) => r.lang === lang && !r.text.includes('**') && r.text.split(/\s+/).length <= 7).map((r) => r.text.replace(/\[[^\]]*\|[^\]]*\]/g, '{form}').replace(/ — .*$/, ''));
@@ -476,6 +481,7 @@ if (process.argv.includes('--selftest')) {
   plants.push(['every window from the start of First Steps', { ...real, shows: (hs, a) => pathShows(hs.map((h) => ({ ...h, read: (k) => (k === 'quests' ? null : h.read(k)) })), a) }, 'Q-3']);
   plants.push(['every finished quest pops up', { ...real, cur: (q) => q.open.find((r) => r.done) || currentQuest(q) }, 'Q-10']);
   plants.push(['gear claimed during a hunt', { ...real, town: () => false }, 'Q-14'], ['rewards as pictures alone', { ...real, foot: (c) => questFootHtml(c).replace(/<span>[^<]*<\/span>/g, '') }, 'Q-14']);
+  plants.push(['Skip Tutorial at the right end of the card', { ...real, foot: (c) => questFootHtml(c).replace(/(<button[^>]*quest-skip[^]*?<\/button>)(<small[^]*?<\/small>)/, '$2$1') }, 'Q-43']);
   plants.push(['the lessons back in the second hunt', { ...real, put: () => null }, 'Q-11']);
   plants.push(['every window at once after the tutorial', { ...real, shows: (hs, a) => pathShows(hs.map((h) => ({ ...h, read: (k) => { const v = h.read(k); return k === 'quests' && v && v.claimed.length >= 8 ? null : v; } })), a) }, 'Q-12']);
   plants.push(['the whole screen from the first step', { ...real, parts: () => [] }, 'Q-13'], ['a stylesheet that hides nothing', { ...real, css: [['iron', ''], ['phone', ''], ['notices', '']] }, 'Q-13']);

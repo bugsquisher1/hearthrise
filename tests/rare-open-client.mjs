@@ -316,7 +316,7 @@ async function pure(base) {
   is('RC-14 opened finds too, with no card to share for several', AW.shownAlerts({ alerts: { list: () => seen14 }, peers: () => [] }).map((a) => a.text + '|' + a.share), ['Rare Drops ×2 · Ada, Bo|null', 'Bo|Share']);
   const news14 = (rarity) => W.pieceNewsOf(hero({ pieces: [shut(3, rarity)] }), () => false, 'Ada', NOW).map((a) => a.stays);
   is('RC-14 only a Signature waits for its press', [news14('rare'), news14('very_rare'), news14('signature')], [[false], [false], [true]]);
-  /* RC-9: the sheet's words against the buttons at 156 of its 196: `tall` is how high they stand at each step, the later steps smaller */
+  /* RC-9: the sheet's words against the buttons at 148 of its 196: `tall` is how high they stand at each step, the later steps smaller */
   const fitted = (tall, p, width = 660) => {
     const on = new Set(), at = {}, name = { offsetTop: 20, get offsetHeight() { return tall[on.has('is-wide') ? 3 : on.has('is-tight') ? 2 : on.has('is-long') ? 1 : 0]; },
       classList: { add: (c) => on.add(c), remove: (c) => on.delete(c), contains: (c) => on.has(c), toggle: (c, v) => (v ? on.add(c) : on.delete(c)) } };
@@ -324,12 +324,12 @@ async function pure(base) {
     G.fitWords(ink, p);
     return { on: [...on], again: (q) => { G.fitWords(ink, q); return [...on]; } };
   };
-  const one = raw(1, 'bronze_helm', 'helmet'), two = raw(2, 'bronze_helm', 'helmet'), heights = [190, 170, 150, 130];
-  is('RC-9 what fits stays as it is', fitted([136, 120, 100, 90], one).on, []);
-  is('RC-9 a tall name gets smaller, then its Traits run on, then they take the sheet', [fitted([150, 136, 100, 90], one).on, fitted([190, 160, 136, 90], one).on, fitted(heights, one).on],
+  const one = raw(1, 'bronze_helm', 'helmet'), two = raw(2, 'bronze_helm', 'helmet'), heights = [190, 170, 150, 128];
+  is('RC-9 what fits stays as it is', fitted([128, 120, 100, 90], one).on, []);
+  is('RC-9 a tall name gets smaller, then its Traits run on, then they take the sheet', [fitted([150, 128, 100, 90], one).on, fitted([190, 160, 128, 90], one).on, fitted(heights, one).on],
     [['is-long'], ['is-long', 'is-tight'], ['is-long', 'is-tight', 'is-wide']]);
   const sheet = fitted(heights, one);
-  heights[0] = 136;
+  heights[0] = 128;
   is('RC-9 a piece is measured once, and the next one afresh', [sheet.again(one).length, sheet.again(two).length], [3, 0]);
   return out;
 }

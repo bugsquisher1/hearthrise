@@ -186,7 +186,7 @@ const MUTANTS = [
   ['the Summary link lies under the press', S, ' > .haway-lead-acts { bottom: 50px;', ' > .haway-lead-acts { bottom: -10px;'],
   ['the next step goes back under the heroes', S, '  .haway > .haway-next { order: -3; margin-bottom: 6px; }\n', ''],
   ['the party\'s gold goes back under the heroes', S, '  .haway > .haway-total { order: -1; margin-bottom: 6px; }\n', ''],
-  ['a recruit takes two lines and its job a third', W, '  .hw-recruit { flex-wrap: wrap; row-gap: 0; }\n  .hw-recruit-job { display: contents; }\n', ''],
+  ['a recruit takes two lines and its job a third', W, '  .hw-recruit { flex-wrap: wrap; row-gap: 0; }\n  .hw-recruit-job { display: contents; }\n', '  .hw-recruit { flex-direction: column; }\n'],
   ['four heroes\' names are cut by PLAY', A, 'display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 0 10px;', ''],
   ['the Talents tip lies on Auto-Allocate Points', R, '> .hs-pointer:not(.is-min) { bottom: 60px; }', '> .hs-pointer:not(.is-min) { }'],
   ['the Tower\'s key is cut', T, 'grid-template-columns: minmax(0, 264px) minmax(92px, 1fr);', 'grid-template-columns: 264px minmax(0, 1fr);'],

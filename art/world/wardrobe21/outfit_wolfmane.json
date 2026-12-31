@@ -111,6 +111,8 @@
  ],
  "pixellab": {
   "tool": "create-image-pro-flash, create-object-pro-flash, animate-with-text-v3",
+  "object": "c627c167-9037-4fd2-84b0-584f9fba1776",
+  "n_directions": 8,
   "source": "art/world-src/gen-2026-12-31-women (moves/berserker/jobs.json has the jobs, moves.json the prompts)",
   "picked": {
    "idle": {

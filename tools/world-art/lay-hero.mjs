@@ -154,7 +154,7 @@ export function layHero({ id, src, who, canvas, picks, fix = {}, tint = null, sp
     const W = Math.max(...rows.map((r) => r.length)), sheet = createImage(W * F, rows.length * F);
     rows.forEach((r, j) => r.forEach((im, i) => { for (let y = 0; y < F; y++) sheet.data.set(im.data.subarray(y * F * 4, (y + 1) * F * 4), ((j * F + y) * W * F + i * F) * 4); }));
     const side = { id, class: 'character', style: 's1', material: 'native', source: id + '.png', anchor_px: [32, 58], footprint: [1, 1], anims,
-      pixellab: { tool: 'create-image-pro-flash, create-object-pro-flash, animate-with-text-v3', source: src + ' (' + moves + '/jobs.json has the jobs, moves.json the prompts)', picked }, notes: 'Laid by tools/world-art/import-heroes-2026-12-31.mjs.' };
+      pixellab: { tool: 'create-image-pro-flash, create-object-pro-flash, animate-with-text-v3', object: JSON.parse(readFileSync(join(ROOT, src, moves, 'jobs.json'), 'utf8')).rot.object, n_directions: 8, source: src + ' (' + moves + '/jobs.json has the jobs, moves.json the prompts)', picked }, notes: 'Laid by tools/world-art/import-heroes-2026-12-31.mjs.' };
     calmSheet(sheet, side);
     return { sheet, side };
   }

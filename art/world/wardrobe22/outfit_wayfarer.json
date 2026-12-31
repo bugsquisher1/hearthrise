@@ -99,6 +99,8 @@
  ],
  "pixellab": {
   "tool": "create-image-pro-flash, create-object-pro-flash, animate-with-text-v3",
+  "object": "29abd200-0456-4fb9-a92e-5c3a4cf28715",
+  "n_directions": 8,
   "source": "art/world-src/gen-2026-12-31-women (moves/ranger/jobs.json has the jobs, moves.json the prompts)",
   "picked": {
    "idle": {

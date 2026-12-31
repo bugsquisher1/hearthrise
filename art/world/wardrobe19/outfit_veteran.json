@@ -110,6 +110,8 @@
  ],
  "pixellab": {
   "tool": "create-image-pro-flash, create-object-pro-flash, animate-with-text-v3",
+  "object": "58cd70b7-de5b-4a5b-b9f2-226c380a8ccf",
+  "n_directions": 8,
   "source": "art/world-src/gen-2026-12-31-knight (moves/knight/jobs.json has the jobs, moves.json the prompts)",
   "picked": {
    "idle": {

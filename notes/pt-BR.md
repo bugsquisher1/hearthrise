@@ -1,3 +1,15 @@
+## v0.3.61 — 2026-12-31 (Carregamento Mais Leve)
+
+**O jogo baixa menos dados antes de a cidade aparecer.** A janela Caçadas e a caçada ao vivo agora carregam depois da cidade.
+
+**Os Raros têm uma aba própria no Inventário.** Tudo e Equipamento agora mostram só o que o herói carrega. Qualquer herói pode equipar os Raros da nova aba.
+
+**Correções**
+- Após a primeira caçada de uma conta nova, Caçadas volta a abrir no Esgoto.
+- A página não recarrega mais sozinha enquanto você entra na conta.
+- As atualizações ao vivo voltam sozinhas depois que a conexão cai.
+- Obras da Cidade avisa que uma doação passa do limite antes de pedir a confirmação.
+
 ## v0.3.60 — 2026-12-31 (Caçadas Mais Fundas)
 
 **As áreas de caça não têm mais Risco. O Limite de Profundidade ocupa o lugar dele.**

@@ -22,7 +22,6 @@ import { renderInspect } from './windows/inspect-door.js';
 import { renderReportPlayer } from './windows/report-player-door.js';
 import { renderSettings } from './windows/settings-door.js';
 import { renderWork } from './windows/work-door.js';
-import { renderHunts } from './windows/hunts.js';
 import { renderMarket } from './windows/market-door.js';
 import { renderAlerts } from './widgets/alerts.js';
 import { renderReport } from './windows/report-door.js';
@@ -62,6 +61,12 @@ import { factionOf } from '../session/faction-sections.js';
 import '../data/world/motion.js';
 import '../data/world/monster-names.js';
 import '../data/gold-sinks.js';
+import '../data/monster-art.js';
+import '../data/boss-look.js';
+import '../data/world/palette.js';
+import '../data/world/hearth-moods.js';
+import '../world/core/mark-shapes.js';
+import '../world/core/scene-route.js';
 import { giftDue, onHeroOpened } from './gift-due.js';
 /* the Tower's rules the World draws a climb by (src/hunt-view/tower-look.js) and Configure action's warning reads (pull-cycle.js) */
 import '../core/hunt/tower.js';
@@ -76,6 +81,7 @@ const stamp = new URL(import.meta.url).search;
 /* a window the new interface names otherwise says so while its code loads too ("Hunt summary", then "Hunt Report": the 50-party audit, 2026-12-26) */
 const ironName = (key) => (ctx) => (uiIron(ctx.doc) ? t(key) : null);
 const renderHuntSummary = windowDoor('hunt-summary', new URL('./windows/hunt-summary.js', import.meta.url).href + stamp, (m) => m.renderHuntSummary, summarySheet, ironName('summary.ir_title'));
+const renderHunts = windowDoor('hunts', new URL('./windows/hunts.js', import.meta.url).href + stamp, (m) => m.renderHunts);
 const renderTally = windowDoor('tally', new URL('./windows/tally.js', import.meta.url).href + stamp, (m) => m.renderTally);
 const renderStorage = windowDoor('storage', new URL('./windows/storage.js', import.meta.url).href + stamp, (m) => m.renderStorage);
 const renderShop = windowDoor('shop', new URL('./windows/shop.js', import.meta.url).href + stamp, (m) => m.renderShop);
@@ -164,9 +170,9 @@ export const WINDOW_RENDERERS = Object.freeze({
   wiki: renderWiki,
 });
 
-/* THE THREE A PLAYER OPENS FIRST (a creature's page among them) come quietly once the town stands, so their first open waits for nothing: after the town's own files, never
-   beside them. The rest wait for their press. */
-const WARM = Object.freeze([renderInventory, renderCharacter, renderMonster]), WARM_MS = 3000;
+/* THE FOUR A PLAYER OPENS FIRST (a creature's page among them) come quietly once the town stands, so their first open waits for nothing: after the town's own files, never
+   beside them, and one at a time, Hunts before all. The rest wait for their press. */
+const WARM = Object.freeze([renderHunts, renderInventory, renderCharacter, renderMonster]), WARM_MS = 3000;
 /* UNDER THE NEW INTERFACE THE REST FOLLOW, one at a time in the order a new player meets them, the next only once the last has come, so a
    press never waits behind a queue (town review 2026-12-23: every window's first open showed "Loading…" for up to 2 s). A lost one is its press's to ask for. */
 const WARM_NEXT = Object.freeze([renderHuntSummary, renderWork, renderShop, renderTalents, renderParty, renderStorage, renderCharacters, renderRecruit, renderDeath, renderCache,
@@ -174,12 +180,12 @@ const WARM_NEXT = Object.freeze([renderHuntSummary, renderWork, renderShop, rend
 /** Called with the game's mount (src/app/world-pane.js); returns the cancel. `refresh`: the shell's. */
 export function warmWindows(host, refresh) {
   const next = () => {
-    const w = [...WARM, ...WARM_NEXT].find((d) => d.owed());
+    const w = (uiIron(host.document) ? [...WARM, ...WARM_NEXT] : WARM).find((d) => d.owed());
     if (!w) return;
     w.warm(refresh);
     timer = host.setTimeout(next, WARM_NEXT_MS);
   };
-  let timer = host.setTimeout(() => { for (const w of WARM) w.warm(refresh); if (uiIron(host.document)) next(); }, WARM_MS);
+  let timer = host.setTimeout(next, WARM_MS);
   return () => host.clearTimeout(timer);
 }
 

@@ -4,16 +4,10 @@
 // The two pages are plain files the repo already carries (legal/*.md, a plain path on the
 // built site too: tools/build-site.mjs PLAIN_DIRS), fetched from our own origin when a
 // player presses a link and drawn over the screen, so a half-typed sign-up is never lost.
-// There is no page of its own and no library: legalHtml() reads the few Markdown shapes
-// those files use (headings, paragraphs, bullets, quotes, bold, https and mailto links),
-// escapes everything first, and drops <!-- comments --> (the notes to the owner and the
-// lawyer that sit beside the claims they check).
 //
 //   openLegal(box, which, opener)   the reader over `box`; which: 'privacy' | 'terms' | 'credits'
-// CREDITS (audit 2026-12-17 launch #9) is not a Markdown file: its body is src/render/credits.js, imported by URL when it is opened, so
-// the sign-in screen does not carry it (SITE-10). It comes through src/utils/late-import.js (itself the game half's, brought by a literal
-// import()), so a file lost once is asked again the next time Credits is opened.
-//   legalHtml(md, { dropTitle })    the pure Markdown reader (tested on its own)
+// What draws a page comes when it is opened, so the sign-in screen does not carry it (SITE-10): the Markdown (src/render/legal-html.js) and
+// the Credits (src/render/credits.js, no Markdown file), through src/utils/late-import.js, so a file lost once is asked again the next time.
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
 import { AUTH_COPY } from '../net/auth.js';
@@ -27,59 +21,12 @@ export const LEGAL_DOCS = Object.freeze({
 });
 
 const FAILED_HTML = '<p>' + say('The page didn\'t load.') + '</p>';
-const CREDITS_URL = new URL('../render/credits.js', import.meta.url).href + new URL(import.meta.url).search;
-/** The Credits body: HTML, or null when its module did not come. */
-function readCredits() {
-  return import('../utils/late-import.js').then((l) => l.lateImport(CREDITS_URL)).then((m) => m.creditsHtml(), () => null);
-}
-
-/* Inline marks on text that is already escaped: **bold** and [words](https://… or mailto:…); no other link ever becomes one. */
-function inline(text) {
-  return esc(text)
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+|mailto:[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-}
-
-/**
- * Markdown (the shapes legal/*.md use) as HTML. Every character is escaped before a mark is read, so a page can say
- * only what these rules draw. `dropTitle`: leave out a first "# Title" line (the reader's own title band says it).
- */
-export function legalHtml(md, { dropTitle = false } = {}) {
-  const lines = String(md == null ? '' : md).replace(/\r/g, '').replace(/<!--[\s\S]*?-->/g, '').split('\n');
-  const out = [];
-  let para = [];
-  let quote = [];
-  let list = null;
-  let titled = !dropTitle;
-  const flush = () => {
-    if (para.length) out.push('<p>' + inline(para.join(' ')) + '</p>');
-    if (quote.length) out.push('<blockquote><p>' + inline(quote.join(' ')) + '</p></blockquote>');
-    if (list) out.push('<ul>' + list.map((t) => '<li>' + inline(t) + '</li>').join('') + '</ul>');
-    para = []; quote = []; list = null;
-  };
-  for (const raw of lines) {
-    const line = raw.trim();
-    let m;
-    if (!line) { flush(); continue; }
-    if ((m = /^(#{1,3})\s+(.+)$/.exec(line))) {
-      flush();
-      if (!titled && m[1].length === 1) { titled = true; continue; }
-      out.push('<h' + (m[1].length + 1) + '>' + inline(m[2]) + '</h' + (m[1].length + 1) + '>');
-    } else if (/^[-*]\s+/.test(line)) {
-      if (!list) { flush(); list = []; }
-      list.push(line.replace(/^[-*]\s+/, ''));
-    } else if (line.startsWith('>')) {
-      if (para.length || list) flush();
-      quote.push(line.replace(/^>\s?/, ''));
-    } else if (/^-{3,}$/.test(line)) {
-      flush(); out.push('<hr>');
-    } else {
-      if (list || quote.length) flush();
-      para.push(line);
-    }
-  }
-  flush();
-  return out.join('');
+const late = (url) => import('../utils/late-import.js').then((l) => l.lateImport(url + new URL(import.meta.url).search));
+/** The page's body: HTML, or null when it or the module that draws it did not come. */
+function readBody(file, at) {
+  if (!file) return late(new URL('../render/credits.js', import.meta.url).href).then((m) => m.creditsHtml(), () => null);
+  return Promise.all([readLegal(file, at), late(new URL('../render/legal-html.js', import.meta.url).href)])
+    .then(([text, m]) => (text === null ? null : m.legalHtml(text, { dropTitle: true })), () => null);
 }
 
 /**
@@ -113,14 +60,6 @@ export function openLegal(box, which, opener) {
     if (e.key === 'Tab') { e.preventDefault(); (doc.activeElement === close ? body : close).focus(); }   // the reader holds the focus: two stops
   });
   close.focus();
-  const win = doc.defaultView;
-  if (!d.file) {
-    readCredits().then((html) => { if (host.isConnected) body.innerHTML = html === null ? FAILED_HTML : html; });
-    return host;
-  }
-  readLegal(d.file, win.location.href).then((text) => {
-    if (!host.isConnected) return;
-    body.innerHTML = text === null ? FAILED_HTML : legalHtml(text, { dropTitle: true });
-  });
+  readBody(d.file, doc.defaultView.location.href).then((html) => { if (host.isConnected) body.innerHTML = html === null ? FAILED_HTML : html; });
   return host;
 }

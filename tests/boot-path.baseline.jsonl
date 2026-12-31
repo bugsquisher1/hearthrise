@@ -641,3 +641,6 @@
 {"id":"67ee3925","on":"2026-12-30","move":{"town":{"gzipBytes":91}},"why":"the optional quests for older accounts: whose First Steps lead, and what Claim All takes"}
 {"id":"1ac8387f","on":"2026-12-26","move":{"town":{"gzipBytes":154}},"why":"the hunt's edge past the map mirrored, black rock past a cave, and the camera keeping an ultrawide's whole view on the art (2026-12-26)"}
 {"id":"472d8717","on":"2026-12-31","move":{"town":{"gzipBytes":848}},"why":"First Steps, 34 faults players met: a place seen is kept for its Claim after a reload, the Shop never sells what the next step gives, a find's Traits are said once in Chat (Tyler, 2026-12-31: every tutorial note)"}
+{"id":"e41ca057","on":"2026-12-31","move":{"sign-in":{"gzipBytes":-46},"town":{"modules":-1,"gzipBytes":-46810,"files":-1}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -46; town modules -1, gzipBytes -46810, files -1"}
+{"id":"817c69bc","on":"2026-12-31","move":{"sign-in":{"gzipBytes":-172},"town":{"modules":-5,"gzipBytes":-18802,"files":-5}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -172; town modules -5, gzipBytes -18802, files -5"}
+{"id":"4b045168","on":"2026-12-31","move":{"sign-in":{"gzipBytes":-1},"town":{"gzipBytes":-27231}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -1; town gzipBytes -27231"}

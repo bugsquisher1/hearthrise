@@ -16,7 +16,7 @@ import { SAFE_DEPTH } from '../data/danger.js';
 import { groundDangerOf } from '../data/ground-danger.js';
 import { LANG } from '../data/lang.js';
 import { depthOf, onScale } from '../session/danger-sections.js';
-import { cls, prop, text } from '../render/paint.js';
+import { attr, cls, prop, text } from '../render/paint.js';
 import { t } from '../render/player-text.js';
 import { abilityName } from './widgets/bits.js';
 
@@ -59,12 +59,13 @@ export function deathIn(cur, cards) {
 }
 
 /** Show the block on a report with a death to explain, else hide it. `cards`: the hunt's cards of this account's heroes, the one on show first. */
-export function patchWhy(root, cur, cards) {
+/** `kept`: the block stands for its replay press alone (./death-replay.js), on a ground this does not read. */
+export function patchWhy(root, cur, cards, kept = false) {
   const el = root.querySelector('.hsum-why');
   if (!el) return;
   const session = cur && onScale(cur.hunt) && !absent ? deathIn(cur, cards) : null, st = session ? ASKED.get(keyOf(session)) : null, button = el.firstElementChild, said = el.lastElementChild;
-  prop(el, 'hidden', !session);
-  el.dataset.session = session || '';
+  prop(el, 'hidden', !session && !kept);
+  attr(el, 'data-session', session || '');
   prop(button, 'hidden', !session || (!!st && st.state === 'done'));
   prop(button, 'disabled', !!st && st.state === 'busy');
   prop(said, 'hidden', !st);

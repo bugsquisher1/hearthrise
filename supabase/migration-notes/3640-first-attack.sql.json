@@ -1,3 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (first attack, claude/project-thread-pakc11, 2026-12-30): a first hero with a wand or a bow who skips the tutorial gets its weapon's own Action Bar with its first hunt past the Mill Cellar, in place of Arcane Barrier or Hunter's Mark alone. One switch in hr_flags, first_attack. Moves no gold, item or XP. After 3603; can be left out. Waits for the Security read. EDGE-ORDER: either"
+  "note": "APPLIED 2026-12-31 by the Coordinator (v0.3.60's apply; self-checks passed). Was: STAGED, NOT APPLIED (first attack, claude/project-thread-pakc11, 2026-12-30): a first hero with a wand or a bow who skips the tutorial gets its weapon's own Action Bar with its first hunt past the Mill Cellar, in place of Arcane Barrier or Hunter's Mark alone. One switch in hr_flags, first_attack. Moves no gold, item or XP. After 3603; can be left out. Waits for the Security read. EDGE-ORDER: either"
 }

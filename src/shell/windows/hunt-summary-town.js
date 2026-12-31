@@ -7,7 +7,8 @@ import '../../data/text/late/quests.js';
 import { t } from '../../render/player-text.js';
 import { gearRead } from '../gear-use.js';
 import { townStepsOf } from '../back-in-town.js';
-import { crewOf, companyRows } from '../company-chores.js';
+import { companyRows } from '../company-chores.js';
+import { crewOf } from '../crew.js';
 import { ironOn } from './hunt-summary-iron.js';
 
 /* The Back in town steps pressed on this card (by its session id), each with its title as pressed, so a step with nothing left reads

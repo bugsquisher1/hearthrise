@@ -3,8 +3,9 @@
 // Heroes prototype, 2026-12-22: art/ui-concepts/2026-12-21/heroes on claude/project-thread-f5rq57).
 //
 // One row a hero: its face in its own colors with its Level, its role, what it is doing, its readiness, its party and three
-// bars, with View Hero, its unspent Talent Points and its four windows (a press shows the hero with that window open). Beside the list, the picked hero's page: Hero (its numbers, Invite, View Character), Rename (the server's
-// quote, ./characters.js's one rename panel) and Alerts (its waiting lines, Mark All Read, which kinds it sends). Heroes this tab has not
+// bars, with View Hero, its unspent Talent Points and its four windows (a press shows the hero with that window open). Beside the list, the picked hero's page: what its row does not say
+// (Item Level, Depth, whose party, loot on it, combat skills), Invite; Alerts while a line waits (Mark All Read); Rename only for a name a Game Master took back (./characters.js's
+// one rename panel; every other rename is the quill in Character). Which kinds of alert show is one setting for the account, in Settings. Heroes this tab has not
 // open stand in the list with Play, as the strip lists them. The recruit press (./recruits-pane.js) stands under the rows.
 // ./characters.js owns every press and intent; this file draws and says which hero and tab are picked. Every number is the server's
 // (../command-model.js summaryOf, the hero's own record); one the server did not send is left out, never worked out here.
@@ -15,8 +16,6 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { ALERT_INDEX } from '../../data/alerts.js';
-import { HERO_SLOTS } from '../../data/shops.js';
-import { PARTY } from '../../data/party.js';
 import { levelOf } from '../../session/character-sections.js';
 import { renameOf, skillLevelsOf, equipmentOf, temperStepsOf } from '../../session/item-sections.js';
 import { huntOf, analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
@@ -44,7 +43,6 @@ const FACE_ROW = 20, FACE_PAGE = 28, LONG_NAME = 12;   // LONG_NAME: letters bef
 const SKILLS = ['melee', 'ranged', 'magic', 'defense'];
 const row = (k, label, o) => IK.row(label, '', Object.assign({ attrs: { 'data-row': k } }, o));
 const face = (px) => '<span class="hz-face' + (px === FACE_PAGE ? ' is-page' : '') + '"><canvas width="' + px * 2 + '" height="' + px * 2 + '" aria-hidden="true"></canvas></span>';
-const fact = (k, label) => '<div data-foot="' + k + '"><dt>' + esc(label) + '</dt><dd></dd></div>';
 
 /* ITS STYLESHEET, asked for on the first opening under the new interface only (never by the window's door, which is on the town's load): the
    window stays unseen until the sheet has applied, then is drawn again and fitted. A sheet that was lost is asked for at the next opening. */
@@ -58,24 +56,23 @@ function dress(root, ctx) {
   sheet().catch(() => {}).then(() => { style(root, 'visibility', ''); if (ctx.refresh) ctx.refresh('characters'); });
 }
 
-/** The skeleton, built once an opening. `parts`: ./characters.js's own pieces, { recruits, alertKinds }. */
+/** The skeleton, built once an opening. `parts`: ./characters.js's own pieces, { recruits }. */
 export function heroesIronHtml(parts) {
   const tab = (id) => IK.tab(t('roster.tab_' + id), { act: 'hero-tab', n: id === 'alerts' ? '' : null, attrs: { 'data-tab': id } });
   return '<div class="hw-command hz">'
     + '<div class="hz-main"><div class="hz-scroll"><ul class="hz-list"></ul><ul class="hz-shut"></ul>' + parts.recruits + '</div>'
-    + '<dl class="hz-foot">' + ['heroes', 'party', 'hunting', 'training', 'working'].map((k) => fact(k, t('roster.foot_' + k))).join(IK.vdiv()) + '</dl></div>'
-    + '<section class="hz-side"><header class="hz-head">' + face(FACE_PAGE) + '<div><h3 class="hz-head-name"></h3><p class="hz-head-sub"></p><p class="hz-head-sub is-gear"></p></div></header>'
+    + '</div>'
+    + '<section class="hz-side"><header class="hz-head">' + face(FACE_PAGE) + '<div><h3 class="hz-head-name"></h3><p class="hz-head-sub is-gear"></p></div></header>'
     + IK.tabs(HERO_TABS.map(tab).join(''))
     + '<div class="hz-pane" data-pane="hero">'
-    + IK.sec(t('roster.sec_status')) + row('doing', t('roster.row_activity')) + row('depth', t('hud.depth')) + row('hunted', t('roster.row_hunted')) + row('left', t('roster.row_left'))
-    + row('ready', t('roster.row_ready')) + row('party', t('roster.row_party')) + row('size', t('roster.row_party_size')) + row('bag', t('roster.row_stash'), { tone: 'gold' })
-    /* what the hero's own row does not say: its three bars stand beside this page */
+    /* only what the hero's own row does not say (Tyler, 2026-12-31): the row stands beside this page */
+    + row('depth', t('hud.depth')) + row('party', t('roster.row_party')) + row('bag', t('roster.row_stash'), { tone: 'gold' })
     + '<div class="hz-build">' + IK.sec(t('character.sec_skills')) + SKILLS.map((k) => row(k, SKILLS_DEF[k].name)).join('') + '</div>'
     + '<div class="hz-do">' + IK.btn('', { act: 'invite', cls: 'hz-invite' }) + IK.btn(t('roster.view_sheet'), { act: 'hero-sheet' }) + '</div>'
     + '<p class="hh-intent-msg hz-invite-msg" role="status" aria-live="polite"></p></div>'
     /* the one rename panel's hooks (characters.js patchRename and its presses), its facts as rows */
     + '<div class="hw-rename hz-pane" data-pane="rename"><h3 class="ik-sec hw-rename-head"></h3>'
-    + row('available', t('roster.row_available')) + row('price', t('roster.row_price'), { tone: 'gold' }) + row('next', t('roster.row_next'), { tone: 'gold' }) + row('limit', t('roster.row_limit')) + row('length', t('roster.row_length'), { sub: true })
+    + row('price', t('roster.row_price'), { tone: 'gold' }) + row('length', t('roster.row_length'), { sub: true })
     + '<label class="hz-well"><input type="text" class="hw-rename-in" maxlength="20" autocomplete="off" spellcheck="false" placeholder="' + esc(t('roster.new_name')) + '" aria-label="' + esc(t('roster.new_name')) + '"></label>'
     + '<p class="hw-rename-quote ik-warn"></p>'
     + '<div class="hz-do">' + IK.btn('', { act: 'rename-ask' }) + '</div>'
@@ -85,7 +82,7 @@ export function heroesIronHtml(parts) {
     + '<button type="button" class="hw-primary" data-hs-act="rename-yes"></button></div></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>'
     + '<div class="hz-pane" data-pane="alerts"><ol class="hz-alerts"></ol><p class="hz-none ik-meta">' + esc(t('roster.alerts_none')) + '</p>'
-    + '<div class="hz-do">' + IK.btn(t('roster.alerts_read'), { act: 'alerts-read' }) + '</div>' + parts.alertKinds + '</div>'
+    + '<div class="hz-do">' + IK.btn(t('roster.alerts_read'), { act: 'alerts-read' }) + '</div></div>'
     + '</section></div>';
 }
 
@@ -248,6 +245,12 @@ export function settlePick(ctx, sc, peers) {
   if (!HERO_TABS.includes(sc.tab)) sc.tab = 'hero';
 }
 
+/** The picked hero's tabs: Rename only while its name was taken back, Alerts only while a line waits. Pure over the sections. */
+export function tabsFor(cs, alerts) {
+  const q = renameOf(cs);
+  return HERO_TABS.filter((k) => k === 'hero' || (k === 'rename' ? !!q && !!q.moderated : alerts > 0));
+}
+
 /**
  * The window as every hero's record reads now. `sc`: characters.js's scratch ({ pick, tab, pending, confirm, typed, partyMsg, inviting });
  * `inviteOf(sum)` the menu's own Invite entry for a hero, or null.
@@ -259,37 +262,28 @@ export function patchHeroesIron(root, ctx, sc, sums, inviteOf) {
   rows(root.querySelector('.hz-list'), sums, { key: (x) => String(x.sum.slot), build: () => heroRow(ctx.doc, ctx.glyphs), patch: (li, x) => patchHero(li, x, ctx, sc) });
   const shut = ctx.account && typeof ctx.account.notOpen === 'function' ? ctx.account.notOpen() : [];
   rows(root.querySelector('.hz-shut'), shut, { key: (h) => String(h.slot), build: () => shutRow(ctx.doc), patch: patchShut });
-  const foot = (k, v) => text(root.querySelector('[data-foot="' + k + '"] dd'), v);
-  const n = sums.length, of = (f) => sums.filter((x) => f(x.sum)).length;
-  foot('heroes', (n + shut.length) + '/' + HERO_SLOTS.count);
-  foot('party', of((s) => s.party) + '/' + n);
-  foot('hunting', whole(of((s) => s.doing.kind === 'hunting')));
-  foot('training', whole(of((s) => s.doing.kind === 'training')));
-  foot('working', whole(of((s) => s.doing.kind === 'busy')));
 
   const x = sums.find((o) => o.sum.slot === sc.pick);
   if (!x) return;
-  const { sum, cs } = x, lv = levelOf(cs);
+  const { sum, cs } = x;
   paintHead(ctx.doc, root.querySelector('.hz-head canvas'), cs, FACE_PAGE);
   text(root.querySelector('.hz-head-name'), sum.name);
   cls(root.querySelector('.hz-head-name'), 'is-long', sum.name.split(' ').some((w) => w.length > LONG_NAME));
-  text(root.querySelector('.hz-head-sub'), [lv ? t('heroes.strip_level', { level: lv.level }) : '', roleName(sum.role)].filter(Boolean).join(' '));
+  const named = new Set(tabsFor(cs, sum.alerts)), at0 = named.has(sc.tab) ? sc.tab : 'hero';
+  prop(root.querySelector('.hz-side > .ik-tabs'), 'hidden', named.size < 2);
   for (const b of root.querySelectorAll('[data-hs-act="hero-tab"]')) {
-    const on = b.getAttribute('data-tab') === sc.tab;
+    const on = b.getAttribute('data-tab') === at0;
+    prop(b, 'hidden', !named.has(b.getAttribute('data-tab')));
     cls(b, 'is-on', on);
     attr(b, 'aria-selected', on ? 'true' : 'false');
   }
   text(root.querySelector('[data-tab="alerts"] .ik-n'), sum.alerts ? whole(sum.alerts) : '');
-  for (const p of root.querySelectorAll('.hz-pane')) prop(p, 'hidden', p.getAttribute('data-pane') !== sc.tab);
+  for (const p of root.querySelectorAll('.hz-pane')) prop(p, 'hidden', p.getAttribute('data-pane') !== at0);
 
   const at = activityFacts(cs, sum.doing, clockOf(ctx, cs));
-  setRow(root, 'doing', doingWords(sum));
   setRow(root, 'depth', at.depth);
-  setRow(root, 'hunted', at.hunted);
-  setRow(root, 'left', at.left);
-  setRow(root, 'ready', readyWords(sum), sum.ready ? 'gain' : sum.loaded ? 'loss' : '');
-  setRow(root, 'party', partyWords(sum.party));
-  setRow(root, 'size', sum.party ? sum.party.seats.length + '/' + PARTY.maxSize : '');
+  const lead = sum.party && !sum.party.isLeader ? sum.party.leaderName : null;
+  setRow(root, 'party', lead && !sums.some((o) => o.sum.name === lead) ? partyWords(sum.party) : '');   // another player's party: the row has no room for whose
   const skills = skillLevelsOf(cs), il = wornItemLevel(equipmentOf(cs) || {}, wornPiecesOf(cs), temperStepsOf(cs) || {});
   prop(root.querySelector('.hz-build'), 'hidden', !skills);
   for (const k of SKILLS) setRow(root, k, skills && skills[k] ? whole(skills[k].level) : '');
@@ -302,15 +296,9 @@ export function patchHeroesIron(root, ctx, sc, sums, inviteOf) {
   prop(inv, 'disabled', sc.inviting || (!!can && !!can.entry.off));
   text(root.querySelector('.hz-invite-msg'), sc.partyMsg);
 
-  const q = renameOf(cs), price = !q ? '' : q.moderated || q.free ? t('roster.price_free') : gold(q.price);
-  /* in a hunt the tab says when a rename opens, and has no field to fill */
-  const later = !!q && !q.moderated && !q.available && q.why === 'hunt_open', pane = root.querySelector('[data-pane="rename"]');
-  setRow(root, 'available', later ? t('roster.after_hunt') : '');
+  const q = renameOf(cs), price = q && q.moderated ? t('roster.price_free') : '';
   setRow(root, 'price', price);
-  setRow(root, 'next', q && q.free ? gold(q.fullPrice) : '');
-  setRow(root, 'limit', q && q.moderated ? '' : t('roster.row_limit_v'));
-  setRow(root, 'length', later ? '' : t('heroes.create_name_hint'));
-  for (const el of [pane.querySelector('.hz-well'), pane.querySelector('.hw-rename-quote'), pane.querySelector('[data-hs-act="rename-ask"]').parentElement]) prop(el, 'hidden', later);
+  setRow(root, 'length', t('heroes.create_name_hint'));
   setRow(root, 'pay', price);
   patchAlertLines(root.querySelector('[data-pane="alerts"]'), ctx, sum.slot);
 }

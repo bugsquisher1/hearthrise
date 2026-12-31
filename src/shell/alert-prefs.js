@@ -2,7 +2,7 @@
 // src/shell/alert-prefs.js — WHICH ALERT KINDS A CHARACTER SHOWS.
 //
 // A character's `alerts` residue (src/session/residue.js, display state, never the server's): `off`, the kinds its player switched
-// off in All characters (windows/characters.js), and `seen`, the ids its lines were told under (the alert centre's, alerts.js).
+// off in the old interface's All characters (windows/characters.js), and `seen`, the ids its lines were told under (the alert centre's, alerts.js).
 // Split out of alerts.js to keep it one job (tests/client-module-size.mjs MS-1).
 // ════════════════════════════════════════════════════════════════════════
 import { ALERT_INDEX } from '../data/alerts.js';
@@ -21,7 +21,8 @@ export const alertPicked = (heroes, kind) => { const p = ALERT_PICKS.find((x) =>
 
 /** Which kinds this character shows (every kind unless its residue switched it off, or the player did for every hero: `heroes`). */
 export function alertShown(cs, kind, heroes = [cs]) {
-  const off = alertsResidueOf(cs).off;
+  /* the new interface has one set of alerts for the account (Settings, Alerts; Tyler, 2026-12-31): what one hero's own list once switched off no longer holds there */
+  const off = uiIron(globalThis.document) ? null : alertsResidueOf(cs).off;
   return !(Array.isArray(off) && off.includes(kind)) && alertPicked(heroes, kind);
 }
 

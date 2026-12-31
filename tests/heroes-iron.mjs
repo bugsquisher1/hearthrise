@@ -11,17 +11,18 @@
 //         hunt, with nothing to scroll; in a hunt the action bar stays uncovered
 //   HI-2  a press on a row opens that hero's page and changes nothing else: no ask is sent and the game keeps the hero on screen; View Hero shows it
 //         and keeps its words on every row, lit for the hero on screen
-//   HI-3  Rename: the tab is the picked hero's; the price is the server's; one ask, for that hero, at that price, after Yes
-//   HI-4  Alerts: the settings are the picked hero's own
+//   HI-3  Rename is the quill in Character: there is no tab for it here, but for a name a Game Master took back, whose tab opens on that hero and asks once
+//   HI-4  nothing is said twice (Tyler, 2026-12-31: "remove redundancy"): the page says no fact its row says, no counts stand under the rows, and which alerts
+//         show is one setting for the account, in Settings, never a list a hero
 //   HI-5  the switch off: the live window as it was, and the new stylesheet never asked for
 //   HI-6  a row's bars are as tall as the numbers on them, so no bar strikes through its figures (walkthrough 2026-12-22, 14-heroes-bars)
 //   HI-8  a hero with Talent Points to spend says so on its row, no other does, and a press opens that hero's Talents; its four icons open that hero's windows
 //   HI-7  on a short screen in a hunt no row is cut short: a hero who is not playing keeps its whole name and Level ("Tyl…", 2026-12-23), and a
 //         hunting hero's time is said whole or not at all ("Session 2h …")
-//   HI-9  a hero at the Training Yard is counted under Training, never under Hunting or Working, and the foot stays under the list
+//   HI-9  a hero at the Training Yard says Training, never Hunting
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
-// ci-step: in-page-22 | Heroes under the new interface - rows whole in view, one page a hero, rename asks once
+// ci-step: in-page-22 | Heroes under the new interface - rows whole in view, one page a hero, nothing said twice
 // ci-run: node tests/heroes-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/heroes-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/characters-iron.js src/shell/windows/characters.js src/styles/heroes.css
@@ -87,12 +88,8 @@ async function checks(overrides, shots, opts) {
             if (r.rows.some((x) => !x.name || !/^\d+$/.test(x.level) || !x.doing)) fails.push('HI-1 a row does not say its name, Level and activity' + at + ' ' + JSON.stringify(r.rows));
             if (r.whole !== 4 || r.scrolls) fails.push('HI-1 only ' + r.whole + ' of 4 heroes stand whole in view' + at);
             if (r.overBar && !town) fails.push('HI-1 the window lies over the action bar' + at);
-            if (!town) {   // a rename waits for the hunt's end: the tab says so, whole, with nothing to press
-              await page.click(W + '[data-hs-act="hero-tab"][data-tab="rename"]');
-              await page.waitForTimeout(250);
-              const p = await page.$eval(W + '[data-pane="rename"]', (e) => ({ says: e.innerText, field: !!e.querySelector('input').getClientRects().length, press: !!e.querySelector('[data-hs-act="rename-ask"]').getClientRects().length, cut: e.scrollHeight > e.clientHeight + 1 }));
-              if (!/After the Hunt/.test(p.says) || p.field || p.press || p.cut) fails.push('HI-1 the Rename tab in a hunt' + at + ' ' + JSON.stringify(p));
-            }
+            const said = await page.evaluate((w) => ({ tabs: [...document.querySelectorAll(w + '[data-hs-act="hero-tab"]')].filter((b) => b.getClientRects().length).map((b) => b.dataset.tab).join(), sheets: [...document.querySelectorAll(w + '[data-hs-act="hero-sheet"], ' + w + '.hz-row:first-child .hz-doors > [data-win="character"]')].filter((b) => b.getClientRects().length).length }), W);
+            if (/rename/.test(said.tabs) || said.sheets !== 1) fails.push('HI-4 the page has a Rename tab or two presses for the Character' + at + ' ' + JSON.stringify(said));
           }
         }
         if (errors.length) fails.push('HI-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
@@ -114,7 +111,28 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
-    if (runs('HI-2', 'HI-3', 'HI-4')) {
+    if (runs('HI-3')) {
+      /* the second hero's name was taken back: its tab is there and open, the others have none */
+      const { ctx, page, errors, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: account(true), each: (e, slot) => { if (slot === 1) e.rename = { moderated: true, price: 0, level: 12, per_day: 1, today: 0, available: true, why: null }; } });
+      if (!up || !(await openFour(page))) fails.push('HI-3 CONTROL: four heroes did not open');
+      else {
+        await page.waitForTimeout(400);
+        const r = await page.evaluate(LOOK, W);
+        if (r.tab !== 'rename' || r.panes !== 'rename' || !r.rows[1].on || r.price !== 'Free') fails.push('HI-3 a name taken back opened ' + JSON.stringify([r.tab, r.panes, r.price, r.rows.map((x) => x.on)]));
+        await page.fill(W + '.hw-rename-in', 'Wrenna').catch(() => {});
+        await page.click(W + '[data-hs-act="rename-ask"]', { timeout: 3000 }).catch(() => {});
+        await page.waitForTimeout(400);
+        const b = s.calls.filter((c) => /name/.test(c.name) && c.body && c.body.p_name === 'Wrenna');
+        if (b.length !== 1 || b[0].body.p_slot !== 1) fails.push('HI-3 the new name asked ' + JSON.stringify(b.map((c) => [c.name, c.body])));
+        await page.locator(W + '.hz-list > .hz-row').nth(2).click({ position: { x: 160, y: 20 } });
+        await page.waitForTimeout(250);
+        const o = await page.evaluate(LOOK, W);
+        if (o.panes !== 'hero') fails.push('HI-3 a hero with its own name opened ' + JSON.stringify([o.tab, o.panes]));
+      }
+      if (errors.length) fails.push('HI-3 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+    if (runs('HI-2', 'HI-4')) {
       const { ctx, page, errors, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: account(true) });
       if (!up || !(await openFour(page))) fails.push('HI-2 CONTROL: four heroes did not open');
       else {
@@ -133,36 +151,19 @@ async function checks(overrides, shots, opts) {
           await wait(page, () => !!document.querySelector('#panel-world[data-slot="2"] .hs-launchers'), null, 4000);   // the view changed hands: its windows start shut
           await page.waitForTimeout(500);
         }
-        if (runs('HI-3')) {
-          await openFour(page);
-          await row(1).click({ position: { x: 160, y: 20 } });
-          await page.click(W + '[data-hs-act="hero-tab"][data-tab="rename"]');
-          await page.waitForTimeout(250);
-          const r = await page.evaluate(LOOK, W);
-          if (r.tab !== 'rename' || r.panes !== 'rename' || !r.rows[1].on) fails.push('HI-3 the Rename tab opened ' + JSON.stringify([r.tab, r.panes, r.rows.map((x) => x.on)]));
-          if (!new RegExp('^' + PRICE + '\\b').test(r.price || '')) fails.push('HI-3 the price reads ' + r.price + ', the server says ' + PRICE);
-          await page.fill(W + '.hw-rename-in', 'Wrenna');
-          await page.click(W + '[data-hs-act="rename-ask"]');
-          if (sent(s, 'hr_hero_rename').length) fails.push('HI-3 the first press spends the gold');
-          const ask = await page.$eval(W + '.hw-confirm', (e) => e.textContent);
-          if (!ask.includes(r.rows[1].name + ' to Wrenna?') || !new RegExp('\\b' + PRICE + ' gp').test(ask)) fails.push('HI-3 the confirmation does not say the whole act: ' + ask);
-          await page.click(W + '[data-hs-act="rename-yes"]');
-          await page.waitForTimeout(400);
-          const b = sent(s, 'hr_hero_rename').map((c) => c.body);
-          if (b.length !== 1 || b[0].p_slot !== 1 || b[0].p_name !== 'Wrenna' || b[0].p_price !== PRICE) fails.push('HI-3 the rename asked ' + JSON.stringify(b));
-        }
         if (runs('HI-4')) {
           await openFour(page);
-          await row(3).click({ position: { x: 160, y: 20 } });
-          await page.click(W + '[data-hs-act="hero-tab"][data-tab="alerts"]');
-          await page.click(W + '.hw-alertset summary');
-          await page.click(W + '.hw-alert-kinds input >> nth=0');
-          await page.waitForTimeout(250);
-          const mine = await page.$eval(W + '.hw-alert-kinds input', (e) => e.checked);
-          await row(0).click({ position: { x: 160, y: 20 } });
-          await page.waitForTimeout(250);
-          const other = await page.$eval(W + '.hw-alert-kinds input', (e) => e.checked);
-          if (mine !== false || other !== true) fails.push('HI-4 one hero\'s alert switched off reads ' + JSON.stringify({ mine, other }));
+          for (const n of [0, 3]) {
+            await row(n).click({ position: { x: 160, y: 20 } });
+            await page.waitForTimeout(250);
+            const r = await page.evaluate(([w, i]) => {
+              const seen = (e) => !!e && e.getClientRects().length > 0, li = document.querySelectorAll(w + '.hz-list > .hz-row')[i], side = document.querySelector(w + '.hz-side');
+              const row = [...li.querySelectorAll('.hz-role, .hz-doing, .hz-facts > *, .hz-bars span')].filter(seen).map((e) => e.textContent.trim()).filter(Boolean);
+              const page = [...side.querySelectorAll('.ik-row > :last-child, .hz-head-sub')].filter(seen).map((e) => e.textContent.trim());
+              return { again: page.filter((x) => row.includes(x)), counts: !!document.querySelector(w + '.hz-foot'), kinds: document.querySelectorAll(w + '[data-hs-act="alert-kind"]').length, rows: page.length };
+            }, [W, n]);
+            if (r.again.length || r.counts || r.kinds || !r.rows) fails.push('HI-4 the window says a thing twice: ' + JSON.stringify(r));
+          }
         }
       }
       if (errors.length) fails.push('HI-2 console errors: ' + errors.slice(0, 2).join(' | '));
@@ -197,7 +198,7 @@ async function checks(overrides, shots, opts) {
       await h.ctx.close();
     }
     if (runs('HI-9')) {
-      /* a hunt, a training session and two heroes at rest: each counted once, by its own word, in the foot (Tyler 2026-12-24) */
+      /* a hunt, a training session and two heroes at rest: each by its own word (Tyler 2026-12-24) */
       const { ctx, page, errors, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: account(false), each: (e, slot) => {
         if (slot > 1) { inTown(e); return; }
         if (slot === 1) e.hunt = Object.assign({}, e.hunt, { hunt_id: 'training_yard_melee' });
@@ -205,19 +206,9 @@ async function checks(overrides, shots, opts) {
       if (!up || !(await openFour(page))) fails.push('HI-9 CONTROL: four heroes did not open');
       else {
         await page.waitForTimeout(400);
-        const r = await page.evaluate((w) => { const f = document.querySelector(w + '.hz-foot'), of = (k) => f.querySelector('[data-foot="' + k + '"]').textContent.trim();
-          return { says: ['hunting', 'training', 'working'].map(of).join(), row: document.querySelectorAll(w + '.hz-list .hz-doing')[1].textContent, over: f.scrollWidth - f.clientWidth }; }, W);
+        const r = await page.$$eval(W + '.hz-list .hz-doing', (l) => l.map((e) => e.textContent));
         await shot(page, 'heroes-iron-training');
-        const FOOT = ['heroes', 'party', 'hunting', 'training', 'working'], lines = {};
-        for (const lang of ['en', 'pt-BR', 'pl-PL']) {
-          const mod = (await import('../src/data/text/' + (lang === 'en' ? '' : lang + '/') + 'roster.js')); const words = Object.values(mod)[0];
-          lines[lang] = await page.evaluate(({ w, FOOT, words }) => { const f = document.querySelector(w + '.hz-foot'), dt = (k) => f.querySelector('[data-foot="' + k + '"] dt');
-            for (const k of FOOT) dt(k).textContent = words[k];
-            return new Set(FOOT.map((k) => Math.round(dt(k).getBoundingClientRect().top))).size + (f.scrollWidth > f.clientWidth + 1 ? 9 : 0); }, { w: W, FOOT, words: Object.fromEntries(FOOT.map((k) => [k, words['foot_' + k]])) });
-        }
-        if (Object.values(lines).some((n) => n !== 1)) fails.push('HI-9 in a hunt the counts do not stand on one line: ' + JSON.stringify(lines));
-        if (r.says !== 'Hunting1,Training1,Working0' || !/^Training Melee/.test(r.row)) fails.push('HI-9 the foot counts ' + JSON.stringify(r));
-        if (r.over > 1) fails.push('HI-9 the foot runs out from under the list: ' + JSON.stringify(r));
+        if (!/^Hunting /.test(r[0]) || !/^Training Melee/.test(r[1]) || r.slice(2).some((x) => /Hunting|Training/.test(x))) fails.push('HI-9 the rows say ' + JSON.stringify(r));
       }
       if (errors.length) fails.push('HI-9 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
@@ -236,8 +227,8 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
-  ['HI-1 the foot takes a second line in a hunt', 'src/styles/heroes.css', '.hz.is-hunting .hz-foot { column-gap: calc(2 * var(--m-ap)); }', '.hz.is-hunting .hz-foot { flex-direction: column; }'],
-  ['HI-9 a hero that trains is counted at work', 'src/shell/windows/characters-iron.js', "foot('training', whole(of((s) => s.doing.kind === 'training')));", "foot('training', whole(0));"],
+  ['HI-3 every hero has a Rename tab again', 'src/shell/windows/characters-iron.js', "(k === 'rename' ? !!q && !!q.moderated : alerts > 0)", "(k === 'rename' ? !!q : alerts > 0)"],
+  ['HI-4 the page says the activity again', 'src/shell/windows/characters-iron.js', "  setRow(root, 'depth', at.depth);", "  setRow(root, 'depth', doingWords(sum));"],
   ['HI-8 every hero\'s press opens the hero on screen', 'src/shell/windows/characters.js', "const slot = action === 'hero-open' ? Number(el.getAttribute('data-slot')) : sc.pick,", "const slot = action === 'hero-open' ? ctx.character.slot : sc.pick,"],
   ['HI-8 a hunt on a short screen folds the points away', 'src/styles/heroes.css', '{ position: absolute; right: 0; top: calc(2 * var(--m-ap)); }', '{ flex: none; }'],
   ['HI-8 no row says its Talent Points', 'src/shell/windows/characters-iron.js', "  prop(spend, 'hidden', !points);", "  prop(spend, 'hidden', true);"],
@@ -249,15 +240,13 @@ const MUTANTS = [
   ['HI-1 a short screen keeps the tall rows', 'src/styles/heroes.css', 'gap: 0 calc(6 * var(--m-ap)); height: 44px; overflow: hidden; }', 'gap: 0 calc(6 * var(--m-ap)); height: 120px; overflow: hidden; }'],
   ['HI-2 a press on a row shows the hero in the game', 'src/shell/windows/characters.js', "if (action === 'hero-pick') sc.pick = Number(el.getAttribute('data-slot'));", "if (action === 'hero-pick') { sc.pick = Number(el.getAttribute('data-slot')); ctx.goTo(sc.pick, null); }"],
   ['HI-2 the hero on screen is not marked', 'src/shell/windows/characters-iron.js', "attr(show, 'aria-pressed', viewed ? 'true' : 'false');", "attr(show, 'aria-pressed', 'false');"],
-  ['HI-3 the Rename tab stays on the hero in view', 'src/shell/windows/characters.js', "sc.slot = sc.tab === 'rename' ? sc.pick : null;", "sc.slot = sc.tab === 'rename' ? ctx.character.slot : null;"],
-  ['HI-4 the alert settings write to the hero on screen', 'src/shell/windows/characters.js', '(iron && ctx.peers().find((cs) => cs.slot === scratchOf(ctx.character).pick)) || ctx.character', 'ctx.character'],
   ['HI-5 the new window is drawn for everyone', 'src/shell/windows/characters.js', 'if (uiIron(ctx.doc)) return heroesIronHtml(', 'if (true) return heroesIronHtml('],
   ['HI-6 the row draws the mid bars again', 'src/shell/windows/characters-iron.js', "IK.bar('hp', 0, '-') + IK.bar('mp', 0, '-') + IK.bar('xp', 0, '-')", "IK.bar('hp', 0, '-', 'mid') + IK.bar('mp', 0, '-', 'mid') + IK.bar('xp', 0, '-', 'mid')"],
   ['HI-1 the window never asks for its stylesheet', 'src/shell/windows/characters-iron.js', '  dress(root, ctx);\n', ''],
 ];
 
 async function main() {
-  const g = { guard: 'tests/heroes-iron.mjs', green: 'one row a hero whole in view at both sizes, in town and in a hunt; a row opens its page and moves nothing; rename asks once at the server\'s price; alerts are each hero\'s own; the switch off is the live window',
+  const g = { guard: 'tests/heroes-iron.mjs', green: 'one row a hero whole in view at both sizes, in town and in a hunt; a row opens its page and moves nothing; nothing is said twice; a name taken back is asked for once; the switch off is the live window',
     pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
   if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);

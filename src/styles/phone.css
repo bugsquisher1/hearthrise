@@ -744,7 +744,7 @@
   :root[data-phone] .hz .hz-row:not(.is-shut) > .hz-acts { grid-area: 3 / 1 / 4 / 3; width: auto; }
   :root[data-phone] .hz-acts > .hh-tool { min-height: 44px; }
   :root[data-phone] .hz .hz-doors { display: none; }   /* each has its own line in the menu */
+  :root[data-phone] .hz .hz-do > [data-hs-act="hero-sheet"] { display: inline-block; }
   :root[data-phone] .hz-side > .ik-tabs { flex-wrap: wrap; }
-  :root[data-phone] .hz .hz-foot { gap: 2px 16px; }
   :root[data-phone] .hz > .hz-side { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--k-groove); }
 }

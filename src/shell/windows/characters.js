@@ -105,7 +105,7 @@ const alertSetHtml = (ctx) => '<details class="hs-more hw-alertset"><summary cla
     + '<input type="checkbox" data-hs-act="alert-kind" data-kind="' + esc(k.id) + '"> ' + glyphSvg(ctx.glyphs, k.glyph) + ' ' + esc(k.label) + '</label></li>').join('') + '</ul></div></details>';
 
 export function renderCharacters(ctx) {
-  if (uiIron(ctx.doc)) return heroesIronHtml({ recruits: recruitsHtml(), alertKinds: alertSetHtml(ctx) });
+  if (uiIron(ctx.doc)) return heroesIronHtml({ recruits: recruitsHtml() });
   return '<div class="hw-command">'
     /* the recruit press (Tyler RD-Q6 a): one hero first, the rest of the company in one press at Level 5 (./recruits-pane.js) */
     + recruitsHtml()
@@ -234,10 +234,10 @@ function patchFreeName(panel, sc, name, iron) {
   cls(panel, 'is-pending', sc.pending);
 }
 
-/** The alert settings fold: hero `cs`'s own switches (display-only residue). */
+/** The old window's alert settings fold: hero `cs`'s own switches (display-only residue). The new interface has one set for the account, in Settings. */
 function patchAlertSet(root, cs) {
   const hero = summaryOf(cs).name;
-  text(root.querySelector('.hw-alerts-head'), uiIron(root.ownerDocument) ? t('heroes.alerts_from') : t('heroes.alerts_from_hero', { name: hero }));
+  text(root.querySelector('.hw-alerts-head'), t('heroes.alerts_from_hero', { name: hero }));
   for (const box of root.querySelectorAll('[data-hs-act="alert-kind"]')) {
     prop(box, 'checked', alertShown(cs, box.getAttribute('data-kind')));
     attr(box, 'aria-label', alertBoxName(box.getAttribute('data-kind'), hero));
@@ -253,7 +253,6 @@ function patchIron(root, ctx, peers) {
   patchRename(root, ctx, peers);
   if (sc.slot !== null && sc.tab !== 'rename') { sc.pick = sc.slot; sc.tab = 'rename'; }
   patchHeroesIron(root, ctx, sc, peers.map((cs) => ({ cs, sum: summaryOf(cs, ctx.alerts) })), (x) => inviteEntry(ctx, x));
-  patchAlertSet(root, peers.find((cs) => cs.slot === sc.pick) || ctx.character);
   patchRecruits(root, ctx);
 }
 
@@ -298,7 +297,7 @@ renderCharacters.patch = function patchCharacters(body, ctx) {
 
 renderCharacters.act = function actCharacters(ctx, body, action, ev, el) {
   const iron = !!body.querySelector('.hw-command.hz');
-  if (action === 'alert-kind' && ev.type === 'change') { setAlertShown((iron && ctx.peers().find((cs) => cs.slot === scratchOf(ctx.character).pick)) || ctx.character, el.getAttribute('data-kind'), el.checked); return true; }
+  if (action === 'alert-kind' && ev.type === 'change') { setAlertShown(ctx.character, el.getAttribute('data-kind'), el.checked); return true; }
   if (ev.type !== 'click') return false;
   if (action === 'show') { if (ctx.goTo) ctx.goTo(Number(el.getAttribute('data-slot'))); return true; }
   const sc = scratchOf(ctx.character);

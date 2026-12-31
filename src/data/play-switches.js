@@ -51,4 +51,5 @@ export const CONFIRM_OVER = word('buyAsk', ['never', '10k', '100k', '1m'], '100k
     are this file's own (src/shell/desk-news.js). */
 const told = (id, field, defaultOn, ...kinds) => Object.freeze({ id, field, defaultOn, kinds: Object.freeze(kinds) });
 export const ALERT_PICKS = Object.freeze([told('end', 'alEnd', true, 'ended'), told('die', 'alDie', true, 'death'), told('rare', 'alRare', true, 'rare'), told('done', 'alDone', true, 'work', 'trained'),
-  told('stam', 'alStam', false), told('whis', 'alWhis', true, 'whisper'), told('friend', 'alFriend', false)]);
+  told('stam', 'alStam', false), told('whis', 'alWhis', true, 'whisper'), told('friend', 'alFriend', false),
+  told('party', 'alParty', true, 'party', 'partywarn', 'split', 'backrow'), told('news', 'alNews', true, 'market', 'tally', 'clan')]);

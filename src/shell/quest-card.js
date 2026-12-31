@@ -110,7 +110,7 @@ const onScreen = (doc, sel) => [...(doc.querySelectorAll ? doc.querySelectorAll(
 /* the way to a closed window: its icon, or the group or the phone page that holds it */
 function wayTo(ctx, win, id) {
   if (win === CFG) return ['.hb-slot.is-empty.is-plus', '.hb-slot.is-empty'];   // it opens on a slot of the Action Bar
-  if (phoneLook(ctx.doc)) return ['.ph-menu [data-hs-open="' + win + '"]', '.ph-base [data-win="' + win + '"]', '.ph-base [data-win="menu"]'];
+  if (phoneLook(ctx.doc)) return ['.ph-menu [data-hs-open="' + win + '"]', '.ph-strip [data-win="' + win + '"]:not([hidden])', '.ph-base [data-win="' + win + '"]', '.ph-base [data-win="menu"]'];   // the box's own Hunt and Work, lit in town, before the Menu's
   const row = SHELL_WINDOWS.find((w) => w.id === win), group = row && 'group' in row ? row.group : null;
   if (row && 'launcher' in row && row.launcher === false) return ['.hi-dock [data-hs-open="' + win + '"]', '.hk-tasks [data-step="quest-' + id + '"]', '.hk-tasks-go[aria-expanded="false"]', '[data-hs-act="setups"]'];   // no icon of its own: its View in the Tasks list, once that is open (played 2026-12-30: the ring stayed on the list's icon and its card over the list), or an older look's corner of the Action Bar
   return ['.hs-launchers [data-hs-open="' + win + '"]', '.hi-dock [data-hs-open="' + win + '"]'].concat(group ? ['.hs-launchers [data-hs-group="' + group + '"]'] : []);
@@ -120,7 +120,7 @@ function wayTo(ctx, win, id) {
 function viaOf(ctx, win) {
   const row = SHELL_WINDOWS.find((w) => w.id === win), has = (sel) => !!ctx.doc.querySelector(sel);
   if (!row || !('group' in row) || !(uiIron(ctx.doc) || phoneLook(ctx.doc))) return '';   // an older phone's row is icons without a name: the frame shows the press
-  const group = phoneLook(ctx.doc) ? (has('.ph-base [data-win="' + win + '"]') ? null : 'menu') : row.group, menu = LAUNCHER_GROUPS.find((g) => g.id === group);
+  const group = phoneLook(ctx.doc) ? (has(':is(.ph-base [data-win="' + win + '"], .ph-strip [data-win="' + win + '"]:not([hidden]))') ? null : 'menu') : row.group, menu = LAUNCHER_GROUPS.find((g) => g.id === group);
   return menu ? ' ' + t('quests.via', { menu: menu.label, window: row.label }) : '';
 }
 
@@ -196,7 +196,7 @@ function openCard(ctx, q, top, stand) {
   if (here && q.id === 'talents') words.text = say(q, ctx.doc.querySelector(TREES.at(-1)) ? '_in' : '_follow', { name: nameOf(ctx.character) || '' });
   if (here && q.id === 'meal' && ctx.peers().map(openJobOf).some((j) => !!j && j.trade === 'cooking')) return { ...words, id: row.id, part: 'in', text: t('quests.one_meal_on'), win: def.win, near: true, rings: [] };
   if (here && q.id === 'imbue' && ctx.peers().map(openJobOf).some((j) => !!j && j.recipe === LEECH)) way = [];   // it is being made: no second hero is sent for one
-  if (!here && (def.first || def.visit) && way && (!def.card || q.id === 'task')) words.text += viaOf(ctx, def.win);
+  if (!here && (def.first || def.visit || phoneLook(ctx.doc)) && way && (!def.card || q.id === 'task')) words.text += viaOf(ctx, def.win);
   return { ...(led || {}), ...words, id: row ? row.id : 'quest_' + q.id, part: here ? 'in' : undefined, win: def.win, near: here && !!row, rings: way };
 }
 

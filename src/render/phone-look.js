@@ -13,3 +13,8 @@
 
 /** Is the new phone look DRAWN in `doc`? The attribute the stylesheet reads. */
 export const phoneLook = (doc) => !!(doc && doc.documentElement && doc.documentElement.hasAttribute && doc.documentElement.hasAttribute('data-phone'));
+
+/* the windows a computer draws over a dimmed World that a phone draws as a page: each fills the page, and the Hearth is its way out */
+const PAGES = new Set(['configure-action', 'recruit', 'cache']);
+/** Is the window `id` one of them in `doc`? The shell then leaves it out of its modal frames (src/shell/shell.js is-modal), as every window that is a page. */
+export const phonePage = (doc, id) => PAGES.has(id) && phoneLook(doc);

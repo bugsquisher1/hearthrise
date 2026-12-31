@@ -26,8 +26,8 @@ import { underTarget } from './iron-place.js';
 import { topEdge } from './iron-sizes.js';
 import { phoneLook } from '../render/phone-look.js';
 
-/** A phone draws every window but a question as a whole page (src/shell/widgets/phone-hud.js isPage, src/styles/phone-pages.css): its sheet places it, so no pass here does. */
-const isPage = (w) => phoneLook(w.ownerDocument) && (!w.classList.contains('is-modal') || w.dataset.hsWin === 'configure-action');
+/** A phone draws every window but a question as a whole page (src/render/phone-look.js phonePage says which it asks over the World, src/styles/phone-pages.css): its sheet places it, so no pass here does. */
+const isPage = (w) => phoneLook(w.ownerDocument) && !w.classList.contains('is-modal');
 
 const TRIM = 'data-hs-trim';
 /* The px each whole row of a list that rests on its rows (scroll-snap on y) takes of what it gave up (QA pass 11: four hunts over 51 px of nothing). */

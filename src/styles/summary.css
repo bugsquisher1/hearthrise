@@ -264,7 +264,7 @@
      leads the steps and sticks to the sheet's foot, as the away card's does */
   .hsum-card.is-onward > .hsum-foot { order: 0; position: sticky; z-index: 2; bottom: -10px; margin: 0 -10px 8px; padding: 6px 10px 8px; background: var(--bg-1); }
   /* ...that one press alone (750x342: a 166 px stack over the result) */
-  .hsum-card.is-onward > .hsum-foot .hsum-actions > .hh-tool:not(.is-primary) { display: none; }
+  :root:not([data-ui="iron"]) .hsum-card.is-onward > .hsum-foot .hsum-actions > .hh-tool:not(.is-primary) { display: none; }   /* the new report's foot says its own way out (report-foot.js) */
   .hsum-card > .hsum-h-loot, .hsum-card > .hsum-loot { order: 2; }
   .hsum-actions { margin-top: 0; }
   .hsum-actions .hh-tool, .hsum-actions .hh-tool.is-primary { min-height: 44px; flex: 1 1 30%; }

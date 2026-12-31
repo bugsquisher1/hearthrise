@@ -34,7 +34,7 @@ import { openFloatMenu, closeFloatMenu } from './float-menu.js';
 import { patchCount, patchNeed, pocketHtml } from './inventory/pockets.js';
 import { markSquare, useWords } from '../widgets/gear-marks.js';
 import { gemOf } from './inventory/iron-item.js';
-import { askAmount, press, residueOf } from './storage.js';
+import { LONG_PRESS_MS, askAmount, press, residueOf } from './storage.js';
 import { rareHtml } from './storage-rares.js';
 import { KINDS, SORTS, fillOf, fullName, nameWhy, prefsOf, shortName, shownIn, spacesIn, standsOn, tidyName } from './storage-iron/model.js';
 import { askHtml, equipHtml, growLabel, nextHtml, nextNeeds, renameHtml } from './storage-iron/over.js';
@@ -286,7 +286,15 @@ function actThing(ctx, body, root, sc, ev, el, repaint) {
   const cs = ctx.character, piece = el.getAttribute('data-piece'), thing = piece ? { piece } : { item: el.getAttribute('data-item') }, type = ev.type;
   if (type === 'mouseover') { tipAt(ctx, sc, root, el, thing); return false; }
   if (type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
-  if (type === 'contextmenu') { ev.preventDefault(); if (piece || !outHunting(cs)) optionsMenu(ctx, body, sc, { x: ev.clientX, y: ev.clientY }, thing, repaint); else sayHeld(cs, sc, repaint); return true; }
+  /* a held finger is the right-click: an iPhone never sends one of its own (2026-12-31, Use for All Heroes had no way in) */
+  if (type === 'pointerup' || type === 'pointercancel') { clearTimeout(sc.press); return false; }
+  if (type === 'pointerdown') {
+    sc.pressed = false; clearTimeout(sc.press);
+    if (!ev.pointerType || ev.pointerType === 'mouse') return false;
+    sc.press = setTimeout(() => { sc.pressed = true; const r = el.getBoundingClientRect(); if (piece || !outHunting(cs)) optionsMenu(ctx, body, sc, { x: r.left, y: r.bottom }, thing, repaint); else sayHeld(cs, sc, repaint); }, LONG_PRESS_MS);
+    return false;
+  }
+  if (type === 'contextmenu') { ev.preventDefault(); clearTimeout(sc.press); if (sc.pressed) return true; if (piece || !outHunting(cs)) optionsMenu(ctx, body, sc, { x: ev.clientX, y: ev.clientY }, thing, repaint); else sayHeld(cs, sc, repaint); return true; }
   if (type === 'dragstart') { hideTip(ctx.doc); startDrag(ctx, sc, ev, thing, repaint); return false; }
   if (type === 'keydown') {
     if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); el.click(); return true; }
@@ -294,6 +302,7 @@ function actThing(ctx, body, root, sc, ev, el, repaint) {
     return false;
   }
   if (type !== 'click') return false;
+  if (sc.pressed) { sc.pressed = false; return true; }
   hideTip(ctx.doc);
   if (outHunting(cs)) { sayHeld(cs, sc, repaint); return true; }
   if (piece) { const p = storedPiecesOf(cs).find((x) => x.id === piece); if (p) moveRareOut(ctx, sc, repaint, p); return true; }

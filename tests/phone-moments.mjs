@@ -1,0 +1,194 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/phone-moments.mjs — THE COMING UPDATE ON THE NEW PHONE SCREENS (played upright on v0.3.60, 2026-12-31): what it brought to a computer, whole and pressed by a thumb.
+//
+//   node tests/phone-moments.mjs [--only PN-1,PN-2] [--mutate] [--shots DIR]
+//
+//   PN-1  Your First Rare is the whole page: its words inside it, its press at the foot under the thumb
+//   PN-2  First Steps Complete is too, with all a last step ever paid, and its ground's picture stays inside the page
+//   PN-3  a boss's card stands over the box, clear of the bottom, its press under the thumb (it lay under the box, and the next lesson waited behind it)
+//   PN-4  a food or drink no hero uses is named whole in Storage over a press as wide as the page; a held finger opens a stack's options and moves nothing
+//   PN-5  Add to Queue works on Work's board and the jobs lined up stand in it, each with a press a thumb can hit
+//   PN-6  the Depth Guide opens as a page: three leaves, each read to its end, and Close
+//   PN-7  Equipment Comparison is a sheet from the foot, its four columns inside it, and a press above puts it away
+//   PN-8  Recruit Heroes, a cache and Configure Action are pages, not framed windows; the first Talent Tree is chosen from three side by side, nothing cut
+// Exit: 0 green · 1 a rule failed · 2 harness error.
+// ci-step: in-page-77 | The coming update on the new phone screens - First Rare, First Steps, boss card, Work Queue, Depth Guide, Comparison
+// ci-run: node tests/phone-moments.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/phone-moments.mjs --mutate
+// mutant-anchors: src/styles/phone-moments.css src/styles/phone-lists.css src/shell/windows/storage-iron.js src/shell/windows/depth-guide.js src/render/phone-look.js
+// ════════════════════════════════════════════════════════════════════════
+import { wait, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { tradeJobsFixture } from './_client-harness.mjs';
+import { FIRST_STEPS } from '../src/data/quests.js';
+import { charXpForLevel } from '../src/core/xp.js';
+
+const UPRIGHT = { width: 393, height: 659 }, SMALL = { width: 375, height: 553 };
+const NEW = (lang) => (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-phone-look', 'new'); if (l) localStorage.setItem('hr.lang', l + '@1'); }, lang);
+const RARE = { id: 'aaaaaaaa-0000-4000-8000-000000000001', base: 'bronze_platelegs', slot: 'pants', rarity: 'rare', traits: [{ id: 'sluice_rush', rank: 1 }], signature: null, il: 1, ground: 'millrace_sewer', depth: 1, found_by: 'Aldric', locked: false, sell: 90, at_ms: 1760702390000, worn: null, escrow: null };
+const fell = (kills) => (e) => {
+  e.hunt = Object.assign({}, e.hunt, { hunt_id: 'millrace_sewer', ended: false, session: Object.assign({}, e.hunt.session, { hunt: 'millrace_sewer', tally: { kills: 9, gold: 20, xp: 200, loot: { bones: 9 }, first_kills: kills } }) });
+  e.pieces = { pieces: [Object.assign({}, RARE, { session: e.hunt.session_id })], sell_left: 0 };
+};
+const STEPS = FIRST_STEPS.map((q) => q.id), LAST = STEPS[STEPS.length - 1];
+const PAYS = [['cooked_shrimp', 100], ['hunter_necklace', 4], ['traveler_cape', 4], ['copper_ring', 4], ['bronze_platebody_fine', 2], ['apprentice_body_fine', 2], ['leather_body_fine', 2]].map(([item, qty]) => ({ slot: 0, item, qty }));
+const rest = (e) => { for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, level_xp: charXpForLevel(31) }); e.gold = 5200; };
+const DRINK = (id, value, count) => ({ action: { type: 'consume', id }, conditions: [{ metric: 'self_mana_pct', op: 'lt', value }], join: 'and', enabled: true, usable: true, count });
+
+/* every word and press drawn in `q` that stands past the sides of the page, or is cut in its own box */
+const WIDE = (q) => { const el = document.querySelector(q); if (!el || !el.getClientRects().length) return ['no ' + q];
+  return [...el.querySelectorAll('h2, h3, h4, p, b, small, span, em, td, th, button, canvas')].filter((e) => e.getClientRects().length && !e.closest('h2')).filter((e) => { const r = e.getBoundingClientRect(), clip = e.closest('.fsd-stage');
+    return (!(clip && clip !== e) && (r.left < -1 || r.right > innerWidth + 1)) || (e.textContent && e.scrollWidth > e.clientWidth + 1 && !/inline|contents/.test(getComputedStyle(e).display) && getComputedStyle(e).overflowX !== 'visible'); }).map((e) => (e.textContent || e.className).trim().slice(0, 40)); };
+/* what is wrong with a press: off the page, small, or under something */
+const PRESS = ([q, tall]) => { const e = [...document.querySelectorAll(q)].find((x) => x.getClientRects().length); if (!e) return q + ' is not drawn';
+  const r = e.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight ? q + ' leaves the page' : r.height < tall ? q + ' is ' + Math.round(r.height) + ' px tall' : at && (e.contains(at) || at.contains(e)) ? '' : q + ' lies under ' + (at && at.className); };
+
+const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
+  const enter = async (id, lang, viewport, mutateEnv, more) => { const o = await open(Object.assign({ viewport, touch: true, shippedFonts: true, before: NEW(lang), mutateEnv }, more)); o.at = id + ' ' + viewport.width + ' ' + (lang || 'en') + ': ';
+    o.say = (l) => { for (const x of [].concat(l)) if (x) fails.push(o.at + x); }; o.wide = async (q) => o.say(await o.page.evaluate(WIDE, q)); o.press = async (q, tall = 40) => o.say(await o.page.evaluate(PRESS, [q, tall])); return o; };
+  const quiet = { residue: { coach: { hidden: true } } };
+  const menu = async (o, id) => { await wait(o.page, () => !!document.querySelector('.ph-hearth .hi-medal')); await o.page.locator('.ph-base [data-win="menu"]').tap(); await o.page.waitForTimeout(300);
+    const cell = o.page.locator('.ph-menu [data-hs-open="' + id + '"]').first(); if (await cell.count() && await cell.isVisible()) await cell.tap(); else { await o.page.locator('.ph-hearth').tap(); await o.page.waitForTimeout(300); await o.page.locator('.ph-strip [data-win="' + id + '"]').first().tap(); }
+    const up = await wait(o.page, (i) => { const e = document.querySelector('[data-hs-win="' + i + '"]'); return !!e && e.innerText.length > 20; }, id, 12000); if (!up) o.say('CONTROL ' + id + ' did not open'); await o.page.waitForTimeout(700); return up; };
+
+  for (const [id, q, press, claimed, quest] of [['PN-1', '.yr', '[data-yr="on"]', [], { id: STEPS[0], done: false, gives: [] }], ['PN-2', '.fsd', '[data-fsd="claim"]', STEPS.slice(0, -1), { id: LAST, done: true, gives: PAYS }]])
+    if (runs(id)) for (const [viewport, lang] of [[UPRIGHT, ''], [SMALL, 'pl-PL'], [SMALL, 'pt-BR']]) {
+      const o = await enter(id, lang, viewport, (e) => { fell([])(e); e.quests = { claimed, open: [quest], led: true }; if (id === 'PN-2') e.pieces.pieces[0].worn = { slot: 0, equip_slot: 'pants' }; });
+      if (!await wait(o.page, (k) => { const e = document.querySelector(k); return !!e && e.getClientRects().length > 0; }, q, 15000)) o.say('CONTROL it never opened');
+      else {
+        await o.page.waitForTimeout(1200); await shot(o.page, id + '-' + viewport.width + (lang || 'en'));
+        await o.wide(q); await o.press(press);
+        const box = await o.page.evaluate((k) => { const r = document.querySelector(k + '-pan').getBoundingClientRect(), s = document.querySelector(k + '-stage'); return { page: Math.round(r.width) === innerWidth && Math.round(r.height) === innerHeight, out: s && s.getClientRects().length ? Math.round(s.getBoundingClientRect().right - innerWidth) : -1 }; }, q);
+        if (!box.page || box.out > 0) o.say('it is not the whole page: ' + JSON.stringify(box));
+      }
+      await o.ctx.close();
+    }
+
+  if (runs('PN-3')) for (const [viewport, lang] of [[UPRIGHT, ''], [SMALL, 'pl-PL']]) {
+    const o = await enter('PN-3', lang, viewport, (e) => { fell(['rat_king'])(e); e.pieces.pieces[0].worn = { slot: 0, equip_slot: 'pants' }; });
+    if (!await wait(o.page, () => { const c = document.querySelector('.bc'); return !!c && !c.hidden; }, null, 15000)) o.say('CONTROL no card stands');
+    else {
+      await o.page.waitForTimeout(1500); await shot(o.page, 'boss-' + viewport.width); await o.wide('.bc-body');
+      const lay = await o.page.evaluate(() => { const c = document.querySelector('.bc').getBoundingClientRect(), foot = document.querySelector('.ph-base').getBoundingClientRect(), box = document.querySelector('.ph-strip'); return { over: Math.round(c.bottom - foot.top), top: Math.round(c.top), box: !!box && getComputedStyle(box).visibility !== 'hidden' && box.getClientRects().length > 0 }; });
+      if (lay.over > 0 || lay.top < 0 || lay.box) o.say('the card ' + JSON.stringify(lay));
+      if (await o.page.evaluate(() => [...document.querySelectorAll('.bc button')].some((e) => e.getClientRects().length))) await o.press('.bc button', 24);
+    }
+    await o.ctx.close();
+  }
+
+  if (runs('PN-4')) for (const [viewport, lang] of [[UPRIGHT, ''], [SMALL, 'pl-PL'], [UPRIGHT, 'pt-BR']]) {
+    const o = await enter('PN-4', lang, viewport, (e) => { rest(e); e.bank = { turnip_juice: 894, tomato_juice: 788, bones: 510 }; e.depot = { used: 3, cap: 100, reserved: 0, chests: [], next: null, in: {}, names: {} }; e.hunt_settings = Object.assign({}, e.hunt_settings, { slots: [DRINK('turnip_juice', 45, 894)] }); }, quiet);
+    if (await menu(o, 'storage')) {
+      const W = '[data-hs-win="storage"] ', moved = () => sent(o.s, 'hr_bank_move').length;
+      await wait(o.page, (w) => !!document.querySelector(w + '.stg [data-item="tomato_juice"]'), W); await shot(o.page, 'store-' + viewport.width + (lang || 'en'));
+      if (viewport.height > 600) {
+        const cut = await o.page.evaluate((w) => { const n = document.querySelector(w + '.stg-u-name > b'), b = document.querySelector(w + '.stg-unused > [data-hs-act="use-all"]'); return n && b && n.getClientRects().length ? { cut: n.scrollWidth - n.clientWidth, wide: b.getBoundingClientRect().width } : null; }, W);
+        if (!cut || cut.cut > 1 || cut.wide < 300) o.say('the drink no hero uses reads ' + JSON.stringify(cut)); else await o.press(W + '.stg-unused > [data-hs-act="use-all"]');
+      }
+      const spot = await o.page.evaluate((w) => { const r = document.querySelector(w + '.stg [data-item="tomato_juice"]:not(.stg-unused *)').getBoundingClientRect(); return [r.left + 12, r.top + 12]; }, W), touch = await o.ctx.newCDPSession(o.page);
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: spot[0], y: spot[1] }] }); await o.page.waitForTimeout(800); await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await o.page.waitForTimeout(500);
+      const list = await o.page.evaluate(() => [...document.querySelectorAll('.hw-menu [data-menu], .hw-menu button')].length);
+      if (!list) o.say('a held finger opens no options'); if (moved()) o.say('a held finger moved the stack');
+    }
+    await o.ctx.close();
+  }
+
+  if (runs('PN-5')) for (const [viewport, lang] of [[UPRIGHT, ''], [SMALL, 'pt-BR']]) {
+    const o = await enter('PN-5', lang, viewport, (e) => { rest(e); e.trade_jobs = tradeJobsFixture(e.now, { cooking: 12 }); e.job_then = { train: null, last: null }; e.job_queue = { max: 3, jobs: [], last: null };
+      e.trade_jobs.job = { id: 'j1', recipe: 'ore_b0', name: 'Mine Copper Ore', face: 'copper_ore', trade: 'mining', count: 200, amount: 200, fee: 0, started_at: e.now, ends_at: new Date(Date.parse(e.now) + 69 * 60000).toISOString(), due: false, landed: { tries: 0, made: 0 } }; }, quiet);
+    let n = 0; o.s.answer = { hr_job_queue_add: (b) => { o.s.env.job_queue.jobs.push({ id: 'q' + (++n), recipe: b.p_recipe, amount: b.p_amount }); return Object.assign({ ok: true }, o.s.next()); } };
+    if (await menu(o, 'skills-trade')) {
+      const W = '[data-hs-win="skills-trade"] ';
+      await o.page.locator(W + '[data-hs-act="wtrade"][data-trade="cooking"]').tap(); await o.page.waitForTimeout(600); await o.page.locator(W + '.wk-job').first().tap(); await o.page.waitForTimeout(800);
+      const add = W + '.wk-q-add';
+      if (!await wait(o.page, (q) => { const e = document.querySelector(q); return !!e && !e.hidden && !e.disabled; }, add)) o.say('no Add to Queue on the board');
+      else {
+        for (let i = 0; i < 3; i++) { await o.page.locator(add).tap().catch(() => null); await o.page.waitForTimeout(700); }
+        await shot(o.page, 'queue-' + viewport.width);
+        const q = await o.page.evaluate((w) => { const all = [...document.querySelectorAll(w + '.wk-q-jobs > li')].map((e) => e.getBoundingClientRect()), x = [...document.querySelectorAll(w + '.wk-q-x')].map((e) => e.getBoundingClientRect()); return { jobs: all.length, row: new Set(all.map((r) => Math.round(r.top))).size, tall: Math.round(Math.min(...x.map((r) => r.height))), right: Math.round(Math.max(...all.map((r) => r.right)) - innerWidth) }; }, W);
+        if (q.jobs !== 3 || q.row !== 1 || q.tall < 40 || q.right > 0) o.say('the jobs lined up: ' + JSON.stringify(q)); else await o.press(W + '.wk-q-x');
+      }
+    }
+    await o.ctx.close();
+  }
+
+  if (runs('PN-6')) for (const [viewport, lang] of [[UPRIGHT, ''], [SMALL, 'pl-PL'], [SMALL, 'pt-BR']]) {
+    const o = await enter('PN-6', lang, viewport, rest, quiet), W = '[data-hs-win="hunts"] ';
+    if (await menu(o, 'hunts')) {
+      if (!await wait(o.page, (w) => { const e = document.querySelector(w + '.hd-guide'); return !!e && e.getClientRects().length > 0; }, W, 3000)) { await o.page.locator(W + '.hw-hunt').first().tap(); await o.page.waitForTimeout(700); }
+      await o.page.locator(W + '.hd-guide').tap();
+      if (!await wait(o.page, (w) => document.querySelectorAll(w + '.dg-leaf h4').length > 2, W)) o.say('the Depth Guide never opened');
+      else for (const tab of ['rewards', 'moves', 'records']) {
+        await o.page.locator(W + '.dg-tab[data-tab="' + tab + '"]').tap(); await o.page.waitForTimeout(500); await shot(o.page, 'guide-' + tab + '-' + viewport.width + (lang || 'en'));
+        await o.wide(W + '.dg'); await o.press(W + '.dg-tab[data-tab="' + tab + '"]'); await o.press(W + '.dg-back');
+        const end = await o.page.evaluate((w) => { const b = document.querySelector(w + '.dg-book'), l = [...b.querySelectorAll('.dg-leaf')]; b.scrollTop = 1e5; const r = b.getBoundingClientRect(); return { leaves: l.filter((x) => x.offsetHeight > 60).length, under: Math.round(l.at(-1).lastElementChild.getBoundingClientRect().bottom - r.bottom), one: Math.round(l[0].getBoundingClientRect().left) === Math.round(l[1].getBoundingClientRect().left) }; }, W);
+        if (end.leaves !== 2 || end.under > 1 || !end.one) o.say(tab + ' is not read to its end: ' + JSON.stringify(end));
+      }
+      await o.page.locator(W + '.dg-back').tap().catch(() => null); await o.page.waitForTimeout(400);
+      if (await o.page.locator(W + '.dg').count()) o.say('Close leaves the guide up');
+    }
+    await o.ctx.close();
+  }
+
+  if (runs('PN-7')) for (const [viewport, lang] of [[UPRIGHT, ''], [SMALL, 'pl-PL'], [SMALL, 'pt-BR']]) {
+    const o = await enter('PN-7', lang, viewport, (e) => { rest(e); e.equipment = { weapon: 'bronze_sword' }; e.inventory = { iron_sword: 1, bones: 3 }; }, quiet), W = '[data-hs-win="inventory"] ';
+    await wait(o.page, () => !!document.querySelector('.ph-hearth .hi-medal')); await o.page.locator('.ph-base [data-win="inventory"]').tap();
+    if (!await wait(o.page, (w) => !!document.querySelector(w + '.hw-pocket[data-item="iron_sword"]'), W)) o.say('CONTROL no sword in the bag');
+    else {
+      await o.page.waitForTimeout(500); await o.page.locator(W + '.hw-pocket[data-item="iron_sword"]').tap(); await o.page.waitForTimeout(600);
+      const say = await o.page.evaluate(() => { const b = [...document.querySelectorAll('[data-hs-act="pair"]')].find((e) => e.getClientRects().length); if (b) b.click(); return !!b; });
+      if (!say || !await wait(o.page, () => !!document.querySelector('.pv-table'))) o.say('CONTROL no comparison opened');
+      else {
+        await o.page.waitForTimeout(500); await shot(o.page, 'pair-' + viewport.width + (lang || 'en'));
+        await o.wide('.pv-scroll');
+        const lay = await o.page.evaluate(() => { const r = document.querySelector('.pv-win').getBoundingClientRect(), s = document.querySelector('.pv-scroll'); return { sheet: Math.round(r.left) === 0 && Math.round(r.right) === innerWidth && Math.round(r.bottom) === innerHeight && r.top > 30, over: s.scrollWidth - s.clientWidth }; });
+        if (!lay.sheet || lay.over > 1) o.say('the comparison ' + JSON.stringify(lay));
+        await o.page.touchscreen.tap(viewport.width / 2, 12); await o.page.waitForTimeout(400);
+        if (await o.page.locator('.pv-over').count()) o.say('a press above leaves the comparison up');
+      }
+    }
+    await o.ctx.close();
+  }
+
+  if (runs('PN-8')) for (const [viewport, lang] of [[UPRIGHT, ''], [SMALL, 'pt-BR']]) {
+    const o = await enter('PN-8', lang, viewport, rest, quiet);
+    /* the choice's own markup (talents/iron-side.js choice) in a page of Talents: this stub hero has no first Level up to come to it by */
+    await wait(o.page, () => !!document.querySelector('.ph-hearth .hi-medal'));
+    const lay = await o.page.evaluate(async () => {
+      const root = document.documentElement, seen = async (href) => new Promise((ok) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = ok; document.head.append(l); });
+      for (const f of ['iron-talents', 'phone-lists', 'phone-pages']) await seen('/src/styles/' + f + '.css');
+      root.setAttribute('data-ph-page', 'talents');
+      const one = (name, kind, rows) => '<button type="button" class="ik-panel itl-choice has-nums"><img src="data:," alt="" width="32" height="32"><span><b>' + name + '</b><small>' + kind + '</small></span><span class="itl-nums">' + rows.map(([l, v]) => '<span><small>' + l + '</small><em>' + v + '</em></span>').join('') + '</span><span class="itl-ult"><img src="data:," alt="" width="40" height="40"><b>Desmoronamento</b><small>Derruba os inimigos ao redor</small></span></button>';
+      const host = document.createElement('div'); host.className = 'itl'; host.style.cssText = 'position:absolute;left:14px;right:14px;top:60px';
+      host.innerHTML = '<div class="itl-three">' + one('Deslizamento', 'Dano em Área', [['Dano em Área', '+32%'], ['Recarga de Contra-ataque', '−20%']]) + one('Cerco', 'Alvo Único', [['Dano Primário', '+20%'], ['Dano Recebido', '+20%']]) + one('Bigorna', 'Resistência', [['Dano Recebido', '−19%'], ['Vida Máxima', '+10%']]) + '</div>';
+      document.querySelector('#panel-world').append(host); await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))); root.setAttribute('data-ph-page', 'talents');   // (the HUD writes its own page there on a paint)
+      const c = [...host.querySelectorAll('.itl-choice')].map((e) => e.getBoundingClientRect());
+      return { row: new Set(c.map((r) => Math.round(r.top))).size, right: Math.round(c[2].right - innerWidth), cut: [...host.querySelectorAll('b, small, em')].filter((e) => { const r = e.getBoundingClientRect(), p = e.closest('.itl-choice').getBoundingClientRect(); return r.left < p.left - 1 || r.right > p.right + 1; }).map((e) => e.textContent), over: [...host.querySelectorAll('.itl-choice')].some((e) => e.children[0].getBoundingClientRect().bottom > e.children[1].firstElementChild.getBoundingClientRect().top + 1) };
+    });
+    const framed = await o.page.evaluate(async () => { const { phonePage } = await import('/src/render/phone-look.js'); return ['recruit', 'cache', 'configure-action'].filter((id) => !phonePage(document, id) || phonePage(document.implementation.createHTMLDocument(''), id)); });
+    if (framed.length) o.say('no page on a phone, or one on a computer: ' + framed.join(', '));
+    await shot(o.page, 'trees-' + viewport.width);
+    if (lay.row !== 1 || lay.right > 0 || lay.cut.length || lay.over) o.say('the three trees: ' + JSON.stringify(lay));
+    await o.ctx.close();
+  }
+});
+
+const M = 'src/styles/phone-moments.css', L = 'src/styles/phone-lists.css';
+const MUTANTS = [
+  ['PN-8 Recruit Heroes keeps its frame on a phone', 'src/render/phone-look.js', "'recruit', ", ''],
+  ['PN-1 the pages keep their frame over the World', M, '{ width: 100%; height: 100%; max-height: none;', '{ width: 340px; height: 100%; max-height: none;'],
+  ['PN-2 the ground\'s picture runs off the page', M, '.fsd-pan > .fsd-stage:not([hidden]) { max-width: 100%;', '.fsd-pan > .fsd-stage:not([hidden]) { max-width: none;'],
+  ['PN-3 the box stays over the boss\'s card', M, '.ph-strip { visibility: hidden; }', '.ph-strip { }'],
+  ['PN-4 the drink\'s name is squeezed out', L, '.stg-unused > [data-hs-act="use-all"] { order: 2; flex: 1 1 100%;', '.stg-unused > [data-hs-act="use-all"] { order: 2; flex: none;'],
+  ['PN-4 a held finger does nothing', 'src/shell/windows/storage-iron.js', "if (!ev.pointerType || ev.pointerType === 'mouse') return false;\n    sc.press", "return false;\n    sc.press"],
+  ['PN-5 a job\'s press is a sliver', L, '.wk .wk-q-x { min-height: 40px; }', '.wk .wk-q-x { }'],
+  ['PN-6 a phone waits for the book\'s two leaves', 'src/shell/windows/depth-guide.js', 'h = page ? PAGE : book.clientHeight & ~1;', 'h = page ? 0 : book.clientHeight & ~1;'],
+  ['PN-6 the guide\'s Close scrolls away', L, '.dg.is-page { position: absolute; inset: 0;', '.dg.is-page { position: absolute; inset: 0 0 -80px;'],
+  ['PN-7 the comparison keeps its frame', M, '.pv-win { width: 100%;', '.pv-win { width: 300px;'],
+  ['PN-8 the three trees stand under each other', L, '1fr / repeat(3, minmax(0, 1fr)); gap: 0 5px;', '1fr / minmax(0, 1fr); gap: 0 5px;'],
+];
+const G = { guard: 'tests/phone-moments.mjs', green: 'the coming update\'s moments, its Work Queue, Depth Guide and Comparison stand whole on a phone held upright', pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;   // while a rule is written
+if (ONLY) G.checks = (o, s, opts) => checks(o, s, Object.assign({}, opts, { rules: ONLY }));
+process.exit(process.argv.includes('--mutate') ? await mutate(G) : await plain(G));

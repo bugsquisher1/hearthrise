@@ -83,7 +83,7 @@ const SCRATCH = new WeakMap();
 const IRON = bodyLoader(new URL('./storage-iron.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading',
   lazySheet(new URL('../../styles/iron-storage.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-storage'));
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('storage', { query: '', pending: false, msg: '', press: null, pressed: false, queue: [], iron: false, ask: null, form: null, next: false }, { ask: null }); SCRATCH.set(cs, s); } return s; };
-const LONG_PRESS_MS = 500;
+export const LONG_PRESS_MS = 500;
 
 /* ...its view the newest pick of any hero (shared-view.js), the rest this hero's own */
 export const residueOf = (cs) => Object.assign({}, cs && cs.record && cs.record.residue, { storeView: sharedView(cs, 'storeView') });

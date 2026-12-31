@@ -123,7 +123,9 @@ export function mountStrip(ctx) {
     if (!going) st.since = null; else if (st.since === null || (cd && cd.phase === 'counting')) st.since = ctx.now();
     prop(press('leave'), 'disabled', going);
     const a = hunt ? analyzerOf(cs) : null, rated = a && a.hero && a.hero.rated, ms = hunt && !rated ? sessionClockMs(a, now) : null;
-    text(q('.ph-said'), going ? leavingLine(cd, ctx.now() - st.since, connection.state()) : st.said || (ms !== null && ms < ANALYZER_RATE_AFTER_MS ? laterWords(ms) : ''));
+    const early = !going && !st.said && ms !== null && ms < ANALYZER_RATE_AFTER_MS;
+    text(q('.ph-said'), going ? leavingLine(cd, ctx.now() - st.since, connection.state()) : early ? laterWords(ms) : st.said);
+    cls(q('.ph-box'), 'is-early', early);   // no rate to read yet: a lesson takes these rows (phone-hud.css)
     cls(box, 'is-asking', asks);
   }
 

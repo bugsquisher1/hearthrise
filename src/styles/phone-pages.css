@@ -3,7 +3,7 @@
    A page fills the screen down to the bottom, which stays: its name at the left of its head, the hero's at the right, no frame, no close
    press (the Hearth goes home). What a press opens rises from the foot as a sheet over the bottom.
    ══════════════════════════════════════════════════════════════════════════ */
-:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] { inset: 0 0 var(--ph-foot); max-height: none; padding: 0; border: 0; box-shadow: none; display: flex; flex-direction: column; animation: ph-up 180ms ease-out; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] { inset: 0 0 var(--ph-foot); max-width: 100%; max-height: none; padding: 0; border: 0; box-shadow: none; display: flex; flex-direction: column; animation: ph-up 180ms ease-out; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win]::after, :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .ik-fire { display: none; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win]::before { inset: 0; opacity: 1; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head { position: relative; inset: auto; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: auto; height: calc(52px + env(safe-area-inset-top, 0px)); box-sizing: border-box; margin: 0; padding: env(safe-area-inset-top, 0px) 14px 0; border-bottom: 2px solid var(--k-bronze-dd); background: var(--k-void); }

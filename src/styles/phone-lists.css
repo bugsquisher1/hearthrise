@@ -22,6 +22,41 @@
 :root[data-ph-page="talents"] #app #panel-world .itl-over-foot > .itl-pop { min-height: 100%; padding: 10px 14px 0; border: 0; box-shadow: none; background: none; display: flex; flex-direction: column; }
 :root[data-ph-page="talents"] #app #panel-world .itl-over-foot .itl-act { margin-top: auto; padding: 8px 0 10px; }
 :root[data-ph-page="talents"] #app #panel-world .itl-over-foot .itl-act > button { min-height: 46px; }
+:root[data-phone][data-ui] .wk .wk-run-do > .wk-end { flex: none; }
+/* THE DEPTH GUIDE on a phone: the whole page, its two leaves one under the other on the same paper */
+:root[data-phone][data-ui] #panel-world .hw-hunts-cols > .dg.is-page { position: absolute; inset: 0; z-index: 6; margin: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); background: var(--k-paper); }
+:root[data-phone][data-ui] .dg.is-page > .dg-tabs { position: static; height: auto; padding-top: env(safe-area-inset-top, 0px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; align-items: stretch; background: var(--k-void); }
+:root[data-phone][data-ui] .dg.is-page .dg-tab { min-height: 46px; margin: 0; padding: 5px 4px; white-space: normal; line-height: 1.2; letter-spacing: 0; }
+:root[data-phone][data-ui] .dg.is-page > .dg-book { position: relative; inset: auto; overflow: hidden auto; margin: 12px 14px 0; scrollbar-width: none; }
+:root[data-phone][data-ui] .dg.is-page > .dg-back { position: static; grid-row: 3; min-height: 44px; margin: 8px 14px; }
+:root[data-phone][data-ui] .dg.is-page .dg-leaf { position: static; overflow: visible; margin-bottom: 14px; }
+:root[data-phone][data-ui] .dg.is-page :is(.dg-book > canvas, .dg-more) { display: none; }
+/* the Work Queue: its jobs in three equal places, each press as large as a thumb */
+@media (orientation: portrait) {
+  :root[data-phone][data-ui] .wk .wk-q:not([hidden]) { display: grid; gap: 4px; }
+  :root[data-phone][data-ui] .wk .wk-q-jobs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  :root[data-phone][data-ui] .wk .wk-q-jobs > li { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
+  :root[data-phone][data-ui] .wk .wk-q-x { min-height: 40px; }
+}
+/* the food no hero uses: its name whole, and Use for All Heroes under it, as wide as the page */
+@media (orientation: portrait) {
+  :root[data-phone][data-ui] .stg-unused { flex-wrap: wrap; gap: 6px 10px; }
+  :root[data-phone][data-ui] .stg-unused > [data-hs-act="use-all"] { order: 2; flex: 1 1 100%; min-height: 42px; }
+  :root[data-phone][data-ui] .stg-u-x { width: 40px; height: 40px; margin: -4px -8px -4px -4px; }
+}
+/* the first Talent Tree is chosen by comparing three: they stand side by side on a phone too, each number under its name */
+@media (orientation: portrait) {
+  :root[data-ph-page="talents"] #app #panel-world .itl .itl-three:has(.has-nums) { grid-template: auto auto 1fr / repeat(3, minmax(0, 1fr)); gap: 0 5px; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-three:has(.has-nums) > .itl-choice { grid-row: 1 / 4; display: grid; grid-template: subgrid / minmax(0, 1fr); gap: 8px; justify-items: center; align-items: start; padding: 8px 4px; text-align: center; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-three > .itl-choice.has-nums > :is(img, span) { grid-column: 1; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-three > .itl-choice.has-nums > img { grid-row: 1; align-self: start; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-three > .itl-choice.has-nums > span:not([class]) { grid-row: 1; padding-top: 38px; align-self: start; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-three .itl-nums { display: grid; align-self: start; align-content: start; gap: 4px; width: 100%; margin: 0; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-three .itl-nums > span { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; justify-items: center; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-three .itl-ult { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-self: start; gap: 2px; width: 100%; margin: 0; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-three :is(.itl-nums, .itl-ult) small { font-size: var(--t-micro); line-height: 1.2; }
+  :root[data-ph-page="talents"] #app #panel-world .itl-three .itl-choice b { font-size: var(--t-small); line-height: 1.2; overflow-wrap: anywhere; }
+}
 :root[data-ph-page="talents"] #app #panel-world .itl { gap: 6px; padding-bottom: 8px; }
 :root[data-ph-page="talents"] #app #panel-world :is(.itl-party, .itl-back) { display: none; }
 :root[data-ph-page="talents"] #app #panel-world .itl-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0 -14px; padding: 0; }
@@ -153,9 +188,9 @@
 :root[data-ph-page]:where(:not([data-ph-page="other"], [data-ph-page="character"], [data-ph-page="inventory"], [data-ph-page="chat"], [data-ph-page="hunts"], [data-ph-page="training"])) #app #panel-world .bk-index { width: 256px; }
 :root[data-ph-page]:where(:not([data-ph-page="other"], [data-ph-page="character"], [data-ph-page="inventory"], [data-ph-page="chat"], [data-ph-page="hunts"], [data-ph-page="training"])) #app #panel-world .bk-tabs { margin-left: 12px; }
 
-/* ── the smallest phone: a lesson needs the tabs' room, or its ability is out of sight ── */
-@media (orientation: portrait) and (max-height: 600px) {
-  :root[data-ph-page="configure-action"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .cfa-tabs { display: none; }
+/* ── upright, a lesson needs the tabs' room, or its ability is out of sight; not one about the tabs ── */
+@media (orientation: portrait) {
+  :root[data-ph-page="configure-action"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)):not(:has(.cfa-tabs [data-coach-ring])) .cfa-tabs { display: none; }
 }
 
 /* ── held sideways ── */

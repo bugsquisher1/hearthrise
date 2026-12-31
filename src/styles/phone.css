@@ -137,7 +137,7 @@
 @keyframes ph-tip { from { opacity: 0; } }
 
 /* ── a window: the whole page, over the place line and the row ── */
-:root[data-phone] #panel-world .hs-win:not(.is-modal) { container: phone-win / inline-size; inset: calc(12px + env(safe-area-inset-top)) 0 0; width: 100%; height: auto; max-width: none; max-height: none; }
+:root[data-phone] #panel-world .hs-win:not(.is-modal) { container: phone-win / inline-size; inset: calc(12px + env(safe-area-inset-top)) 0 0; width: 100%; height: auto; max-width: 100%; max-height: none; }
 
 /* ── Hunts: the regions, the grounds and the party on one page; a pick opens the ground's own page in their place (windows/hunts.js `paged`) ── */
 :root[data-phone] #panel-world .is-iron > .hw-hunts-cols { display: flex; flex-direction: column; min-height: 0; }
@@ -645,16 +645,19 @@
   :root[data-phone] #panel-world .rp-place .hsum-title { white-space: normal; }
 
   /* Recruit Heroes: one under the other, the hero at the left */
+  :root[data-phone] .rc.rc { margin-block: 12px 0; }
   :root[data-phone] .rc > .rc-list { grid-auto-flow: row; grid-auto-columns: auto; }
-  :root[data-phone] .rc .rc-hero { display: grid; grid-template-columns: 88px minmax(0, 1fr); column-gap: 10px; padding: 8px 0; text-align: left; }
+  :root[data-phone] .rc .rc-hero { display: grid; grid-template: auto 1fr / calc(88 * var(--m-ap)) minmax(0, 1fr); column-gap: 8px; padding: 10px 0; text-align: left; }   /* the stone's whole width: it lay over the words beside it */
   :root[data-phone] .rc .rc-hero + .rc-hero { border-left: 0; border-top: 1px solid var(--k-groove); box-shadow: none; }
-  :root[data-phone] .rc-hero > .rc-stand { grid-area: 1 / 1 / 4 / 2; }
-  :root[data-phone] .rc-hero > :is(.rc-role, .rc-does, .rc-weapon) { grid-column: 2; }
+  :root[data-phone] .rc-hero > .rc-stand { grid-area: 1 / 1 / 3 / 2; align-self: end; }
+  :root[data-phone] .rc-hero > :is(.rc-role, .rc-does) { grid-column: 2; }
   :root[data-phone] .rc-hero > .rc-does { min-height: 0; }
-  :root[data-phone] .rc-hero > :is(.rc-ways, .rc-name, .rc-fault) { grid-column: 1 / 3; }
+  :root[data-phone] .rc-hero > .rc-fault:empty { display: none; }
+  :root[data-phone] .rc-hero > :is(.rc-weapon, .rc-ways, .rc-name, .rc-fault) { grid-column: 1 / 3; }
+  :root[data-phone] .rc-hero > .rc-weapon { margin-top: 8px; }
   :root[data-phone] .rc-hero > .rc-ways { grid-template-columns: repeat(5, 44px); }
-  :root[data-phone] .rc > .rc-foot { position: sticky; bottom: calc(-6 * var(--m-ap)); z-index: 2; flex-wrap: wrap; padding: 6px 0; background: var(--k-body); }
-  :root[data-phone] .rc > .rc-foot > button { flex: 1 1 auto; }
+  :root[data-phone] .rc.rc > .rc-foot { position: sticky; bottom: 0; z-index: 2; flex-wrap: wrap; margin: 0 -14px; padding: 8px 14px; box-shadow: none; border-top: 1px solid var(--k-groove); background: var(--k-body); }
+  :root[data-phone] .rc.rc > .rc-foot > button { flex: 1 1 auto; }
 }
 
 /* ── Caches: whose cache, what it is, then the three rewards under one another, the picture at the left ── */

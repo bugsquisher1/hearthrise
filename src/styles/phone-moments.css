@@ -1,0 +1,41 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   phone-moments.css — THE CARDS THAT STOP THE GAME FOR A MOMENT, on the new phone look (src/shell/widgets/phone-hud.js loads this): a boss's fall
+   (boss-card.css), First Steps Complete (first-steps-done.css) and Your First Rare (your-first-rare.css). Each keeps its banner; under it one column
+   the page's width, what is long scrolls, and its presses stand at the foot under the thumb.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── A BOSS'S FALL: over the box, above the bottom that stays ── */
+:root[data-phone][data-ui] .bc.bc:not([hidden]) { position: absolute; z-index: 5; inset: auto 0 var(--ph-foot); transform: none; width: 100%; overflow: hidden; }
+:root[data-phone][data-ui] .bc.bc > header { width: 576px; margin-inline: -100px; }
+:root[data-phone][data-ui] .bc.bc > .bc-body { width: 100%; margin-top: -16px; max-height: calc(100dvh - var(--ph-foot) - 152px); padding: 20px 14px 10px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
+:root[data-phone][data-ui] .bc-body.bc-body > .hs-close { top: 10px; right: 6px; width: 44px; height: 44px; background-size: 33px 33px; background-position: center; }
+:root[data-phone][data-ui]:has(.bc:not([hidden])) .ph-strip { visibility: hidden; }   /* the card says it, with its own View Report */
+:root[data-phone][data-ui] .bc.bc .bc-next:not([hidden]) { width: 100%; min-height: 46px; }
+:root[data-phone][data-ui] .bc.bc .bc-off { min-height: 36px; }
+
+/* ── FIRST STEPS COMPLETE and YOUR FIRST RARE: the whole page ── */
+:root[data-phone][data-ui] :is(.fsd, .yr) { padding: 0; place-items: stretch; background: var(--k-body); }
+:root[data-phone][data-ui] :is(.fsd-pan, .yr-pan) { width: 100%; height: 100%; max-height: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 0; padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 0; border: 0; box-shadow: none; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
+:root[data-phone][data-ui] :is(.fsd-pan, .yr-pan) > * { flex: none; }
+:root[data-phone][data-ui] :is(.fsd-pan, .yr-pan) > .m-cap { display: none; }
+:root[data-phone][data-ui] :is(.fsd, .yr) h2 { position: relative; top: auto; left: 50%; flex: none; margin: 0 0 4px; }
+:root[data-phone][data-ui] .fsd-pan > .fsd-lead { margin: 0 0 8px; }
+:root[data-phone][data-ui] .fsd-pan > .fsd-stage:not([hidden]) { max-width: 100%; justify-content: flex-start; }   /* the heroes and the start of the ground, inside the page */
+:root[data-phone][data-ui] .fsd-cols { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+:root[data-phone][data-ui] :is(.fsd-pan, .yr-pan) > footer { position: sticky; bottom: 0; z-index: 2; margin: auto -14px 0; padding: 8px 14px calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--k-void); border-top: 1px solid var(--k-groove); box-shadow: none; }
+:root[data-phone][data-ui] :is(.fsd, .yr) footer > button { min-height: 46px; }
+:root[data-phone][data-ui] :is(.fsd, .yr) footer > :is(.is-primary, .hw-primary) { flex: 1 1 auto; min-width: 0; }
+:root[data-phone][data-ui] .yr-who { grid-auto-flow: row; gap: 6px; }
+
+/* EQUIPMENT COMPARISON: a sheet from the foot of the page, as an item's own page is. The bar at its top puts it away, and so does a press above it */
+:root[data-phone][data-ui] .pv-over { place-items: end stretch; }
+:root[data-phone][data-ui] .pv-win { width: 100%; max-height: calc(100dvh - 40px); padding: 34px 14px calc(12px + env(safe-area-inset-bottom, 0px)); border: 0; border-top: 2px solid var(--k-bronze); }
+:root[data-phone][data-ui] .pv-win::before { inset: 0; }
+:root[data-phone][data-ui] .pv-win::after, :root[data-phone][data-ui] .pv-win > .ik-plate, :root[data-phone][data-ui] .pv-win > .m-cap { display: none; }
+:root[data-phone][data-ui] .pv-win > .ik-cells { position: absolute; inset: 0 0 auto; height: 34px; }
+:root[data-phone][data-ui] .pv-win > .ik-cells > .is-close { width: 100%; height: 34px; background: linear-gradient(var(--k-bronze), var(--k-bronze-dd)) center / 56px 6px no-repeat; }
+:root[data-phone][data-ui] .pv-win > .pv-scroll { max-height: calc(100dvh - 100px); overscroll-behavior: contain; scrollbar-width: none; }
+:root[data-phone][data-ui] .pv-win .pv-table .pv-sec > * { letter-spacing: 0; }
+/* its press is a line of small capitals: the finger gets the room around it too */
+:root[data-phone][data-ui] :is([data-hs-act="pair"], .pv-btn) { position: relative; }
+:root[data-phone][data-ui] :is([data-hs-act="pair"], .pv-btn)::before { content: ''; position: absolute; inset: -11px -8px; }

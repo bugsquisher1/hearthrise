@@ -90,6 +90,8 @@
 
 /* ── the box over it ── */
 :root[data-phone] .ph-strip { position: absolute; inset: auto 0 var(--ph-foot); padding: 0 8px 14px; }
+/* a lesson read beside a hunt with no rates yet: the fight keeps the rows that say nothing */
+:root[data-phone]:has(.is-hunt-topbar > .hs-pointer:not(.is-min)) .ph-box.is-early > :is(.ph-figs, .ph-said) { display: none; }
 :root[data-phone] .ph :is(.ph-box, .ph-ready) { box-sizing: border-box; border: 8px solid; border-image: url('../../assets/ui/iron/kit/panel.png') 4 fill / 8px repeat; image-rendering: pixelated; padding: 4px 6px; }
 :root[data-phone] .ph-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; color: var(--k-label); }
 :root[data-phone] .ph-line > * { white-space: nowrap; }

@@ -49,10 +49,10 @@ import { moreStand, mountMore } from './phone-more.js';
 import { hudSheet } from './iron-hud-sheet.js';
 
 const STAMP = new URL(import.meta.url).search;
-const SHEET_FILES = Object.freeze([['phone', new URL('../../styles/phone.css', import.meta.url).href + STAMP], ['phone-hud', new URL('../../styles/phone-hud.css', import.meta.url).href + STAMP], ['phone-pages', new URL('../../styles/phone-pages.css', import.meta.url).href + STAMP], ['phone-lists', new URL('../../styles/phone-lists.css', import.meta.url).href + STAMP]]);
+const SHEET_FILES = Object.freeze([['phone', new URL('../../styles/phone.css', import.meta.url).href + STAMP], ['phone-hud', new URL('../../styles/phone-hud.css', import.meta.url).href + STAMP], ['phone-pages', new URL('../../styles/phone-pages.css', import.meta.url).href + STAMP], ['phone-moments', new URL('../../styles/phone-moments.css', import.meta.url).href + STAMP], ['phone-lists', new URL('../../styles/phone-lists.css', import.meta.url).href + STAMP]]);
 const SHEETS = Object.freeze(['hero', 'hunt', 'menu']);
 /* a window is a page that ends above the bottom, which stays; not a question that waits for its answer, nor the report, which has its own way on (../window-fit.js isPage) */
-const ACTION = 'configure-action', isPage = (w) => (w.dataset.hsWin === ACTION || !w.classList.contains('is-modal')) && w.dataset.hsWin !== 'hunt-summary';
+const ACTION = 'configure-action', isPage = (w) => !w.classList.contains('is-modal') && w.dataset.hsWin !== 'hunt-summary';
 /* the presses beside the Hearth: the window, its place and its picture (phone-hud.css) */
 const NAV = Object.freeze([['character', 'l'], ['inventory', 'l'], ['chat', 'r'], ['menu', 'r']]);
 const GRIP = 30, DRAG = 50;   // px of a sheet's head that hold its handle, and how far down a drag puts it away

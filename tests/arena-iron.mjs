@@ -42,9 +42,9 @@ async function pure(root = ROOT) {
   }
   /* heroes in a knot get a closer picture with all of them in it, and the whole pit again once they part */
   const cam = arenaCamera('duel'), stage = { clientWidth: 1300, clientHeight: 730 }, cast = (...spots) => ({ units: spots.map(([x, y]) => ({ plate: {}, x, y })) }), knot = [[17, 12], [22, 14], [20, 17]];
-  const run = (c, n) => { let at; for (let i = 0; i < n; i++) at = cam(stage, c); return at; }, wide = run(cast([12, 9], [28, 17]), 90), close = run(cast(...knot), 200), hw = 1300 / 32 / close.zoom / 2, hh = 730 / 32 / close.zoom / 2;
+  const run = (c, n) => { let at; for (let i = 0; i < n; i++) at = cam(stage, c); return at; }, wide = run(cast([11, 8], [29, 18]), 90), close = run(cast(...knot), 200), hw = 1300 / 32 / close.zoom / 2, hh = 730 / 32 / close.zoom / 2;
   if (!(close.zoom > wide.zoom) || !Number.isInteger(close.zoom) || knot.some(([x, y]) => Math.abs(x - close.x) > hw - 1 || Math.abs(y - close.y) > hh - 1)) fails.push('AI-CLOSE a knot of heroes is drawn at ' + JSON.stringify(close) + ', the whole pit at ' + wide.zoom);
-  if (run(cast([12, 9], [28, 17]), 90).zoom !== wide.zoom) fails.push('AI-CLOSE heroes that part are drawn at ' + run(cast([12, 9], [28, 17]), 1).zoom);
+  if (run(cast([11, 8], [29, 18]), 90).zoom !== wide.zoom) fails.push('AI-CLOSE heroes that part are drawn at ' + run(cast([11, 8], [29, 18]), 1).zoom);
   return fails;
 }
 

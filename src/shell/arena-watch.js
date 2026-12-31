@@ -29,8 +29,8 @@ const SIDE = 1.9, OVER = 4, UNDER = 0.75, SLACK = 0.6;
 const TILE = 32, STEP = 0.5;
 /* on a phone: the tiles kept over the sand for a hero's head and numbers, and the share of the way the picture slides a frame */
 const HEAD = 1.5, EASE = 0.06;
-/* the closer picture: the tiles kept round the heroes, and the frames they must fit it (or not) before it is cut to */
-const ROOM = 1.6, HOLD = 40;
+/* the closer picture: the tiles kept round the heroes to cut to it and to stay in it, and the frames they must fit it (or not) before it is cut to */
+const ROOM = 1.6, STAY = 0.8, HOLD = 40;
 
 /** "1:12" of a fight's length */
 export const lengthWords = (ms) => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -53,7 +53,7 @@ export function arenaCamera(mode) {
      zoom between steps, and only after they have stood so for HOLD frames. */
   const closer = (up, wide, tw, th) => {
     const zoom = Math.floor(wide.zoom) + 1, hw = tw / zoom / 2, hh = th / zoom / 2, xs = up.map((u) => u.x), ys = up.map((u) => u.y), mid = (l) => (Math.min(...l) + Math.max(...l)) / 2, far = (l) => (Math.max(...l) - Math.min(...l)) / 2;
-    const fits = up.length > 1 ? far(xs) + ROOM <= hw && far(ys) + ROOM <= hh : near !== null;
+    const room = near ? STAY : ROOM, fits = up.length > 1 ? far(xs) + room <= hw && far(ys) + room <= hh : near !== null;
     held = fits === (near !== null) ? 0 : held + 1;
     const inside = (v, low, high) => (low > high ? (low + high) / 2 : Math.min(high, Math.max(low, v)));   // no more of the dark round the pit than there must be
     const go = up.length ? { x: inside(mid(xs), x0 - 0.8 + hw, x1 + 1.8 - hw), y: inside(mid(ys) - HEAD / 2, y0 - OVER + hh, y1 + 1.2 - hh) } : near;

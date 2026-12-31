@@ -71,14 +71,15 @@ async function pure(base) {
     const st = { skills: { melee: 5e4, defense: 5e4 }, levelXp: 2e5 }, ctx = (equipment, temperSteps, wornRarity) => ({ ...member.loadoutOf(equipment, ITEMS), equipment, items: ITEMS, bonus: () => 0, temperSteps, wornRarity });
     const held = ctx(KIT, null, null), rare = { weapon: 'rare' };
     const steps = [['the first set', KIT, null, null], ['a shield put on', { ...KIT, shield: 'apprentice_primer' }, null, null], ['the helmet taken off', { weapon: 'iron_sword', body: 'iron_platebody' }, null, null],
-      ['ranks seated', KIT, { weapon: 2, body: 1 }, null], ['ranks gone', KIT, null, null], ['Rares worn', KIT, null, rare]];
+      ['ranks seated', KIT, { weapon: 2, body: 1 }, null], ['ranks gone', KIT, null, null], ['Rares worn', KIT, null, rare],
+      ['a whetstone put on', { ...KIT, ammo: 'iron_whetstone' }, null, null], ['the last whetstone used', { ...KIT }, null, null]];
     const seen = new Set();
     for (const [name, eqp, ranks, rarity] of steps) {
       const fresh = JSON.stringify(member.heroSnapshot(st, ctx(eqp, ranks, rarity))), kept = JSON.stringify(member.heroSnapshot(st, Object.assign(held, eqp === held.equipment ? { temperSteps: ranks, wornRarity: rarity } : ctx(eqp, ranks, rarity))));
       seen.add(fresh);
       if (kept !== fresh) out.push('TS-4 ' + name + ': the snapshot kept the last set\'s parts, ' + kept + ', want ' + fresh);
     }
-    if (seen.size !== steps.length - 1) out.push('TS-4 the kept-parts steps answer ' + seen.size + ' different snapshots, want ' + (steps.length - 1) + ': a step changes nothing');
+    if (seen.size !== steps.length - 2) out.push('TS-4 the kept-parts steps answer ' + seen.size + ' different snapshots, want ' + (steps.length - 2) + ': a step changes nothing');
   }
   const kit = Object.fromEntries(Object.keys(W).map((s) => [s, 'iron_helm']));
   const all5 = Object.fromEntries(Object.keys(W).map((s) => [s, 5]));

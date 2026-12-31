@@ -19,5 +19,61 @@
   "words": "A seasoned ranger woman, a grown woman with a sharp weathered face, golden blonde hair in one long braid hanging down over the front of her shoulder, a deep blue hood pushed back around the neck, a worn brown leather jerkin over a pale cream linen shirt, brown leather bracers, a deep blue cloth panel hanging from the belt over brown leather leggings, tall brown boots, a brown leather quiver of white feathered arrows on her back. In one hand a tall curved wooden longbow held upright at her side.",
   "seed": 5110,
   "usage": 1
+ },
+ "walk south-east": {
+  "job": "d959c3bf-afde-489d-8812-edf7216cf448",
+  "usage": 2
+ },
+ "walk south": {
+  "job": "8487f6f8-2662-40de-8180-9bdcc716a860",
+  "usage": 2
+ },
+ "walk north-west": {
+  "job": "0555ceb1-ed9f-46a9-8a4f-ff0d679e4437",
+  "usage": 2
+ },
+ "walk east": {
+  "job": "6e525f3e-f57a-4285-ba04-e31946a5335b",
+  "usage": 2
+ },
+ "walk north": {
+  "job": "390246d4-68ff-4861-ae9f-7c2db63d180d",
+  "usage": 2
+ },
+ "walk north-east": {
+  "job": "0c07e6d5-2c4f-45f1-aca1-a682c4c2d411",
+  "usage": 2
+ },
+ "walk west": {
+  "job": "efa68aac-a191-47ba-a7d7-e5b8d5cb2d0b",
+  "usage": 2
+ },
+ "walk south-west": {
+  "job": "07f6fdfe-3e3c-43d3-ab06-32515819556c",
+  "usage": 2
+ },
+ "attack west": {
+  "job": "944cd9be-90a6-456a-9e80-010adfd241bf",
+  "usage": 2
+ },
+ "attack east": {
+  "job": "2431400d-d1a7-44ed-b197-d45dc7a598b6",
+  "usage": 2
+ },
+ "death west": {
+  "job": "b00cf642-b883-49bc-b789-e16ceab0968e",
+  "usage": 2
+ },
+ "death north": {
+  "job": "cbcdd5b2-ecd4-4656-b271-0092fc4fb0fb",
+  "usage": 2
+ },
+ "death south": {
+  "job": "8881d5e6-8f0b-4a7f-946a-398f18f77642",
+  "usage": 2
+ },
+ "death east": {
+  "job": "fa387926-46fa-4536-8627-8cd7bab907a5",
+  "usage": 2
  }
 }

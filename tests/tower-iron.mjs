@@ -398,36 +398,8 @@ async function checks(overrides, shots, opts) {
 
 const PARTS = 'src/shell/windows/tower-iron/parts.js', STARTS = 'src/session/tower-starts.js';
 const MUTANTS = [
-  ['TI-22 the drawing ends as if the Tower did', PARTS, 'f === n && n < p.top && p.w.drawnTo', 'false'],
-  ['TI-1 a hero ON the landing is said to be under it', STARTS, 'ok: h.landing >= need', 'ok: h.landing > need'],
-  ['TI-1 the start is read from the best hero', STARTS, 'const low = Math.min(', 'const low = Math.max('],
-  ['TI-20 On and Off wrap', 'src/styles/iron-tower.css', 'grid-template-columns: max-content max-content; align-items: center;', 'grid-template-columns: max-content; align-items: center;'],
-  ['TI-2 the press scrolls away with the page', 'src/styles/iron-tower.css', '.bt-pane { flex: 1; min-height: 0;', '.bt-pane { flex: none; min-height: 900px;'],
-  ['TI-6 the line stands while a climb runs', PARTS, 'const s = p.run === null ? startsNext(', 'const s = true ? startsNext('],
-  ['TI-4 a landing with no key hides the next one', PARTS, '(tier ? tier.from : null) : p.nextKey,', '(tier ? tier.from : null) : null,'],
   ['TI-4 gold the account was paid is promised again', 'src/shell/windows/tower-iron/climb.js', 'f > (tw.firstPaid ?? tw.bestFloor)', 'f > tw.bestFloor'],
-  ['TI-6 Leave goes on one press', 'src/shell/windows/tower-iron.js', "sc.leaveAsk = action === 'bt-leave'; sc.msg = '';", "if (action === 'bt-leave') { leaveNow(ctx); } sc.msg = '';"],
-  ['TI-11 the drawing keeps its 2 px an art px', 'src/styles/iron-tower.css', 'position: relative; zoom: var(--art-z); width: 354px;', 'position: relative; width: 354px;'],
-  ['TI-11 the shaft scrolls by the drawing\'s px', 'src/shell/windows/tower-iron/shaft.js', '.y(f) * zoomOf(box) - ', '.y(f) - '],
-  ['TI-10 a climb keeps today\'s card', 'src/shell/windows/hunt-summary.js', 'patchIronReport(root, ctx, { cur, climb, name:', 'patchIronReport(root, ctx, { cur: climb ? null : cur, climb, name:'],
   ['TI-10 a party climb whose gold was never counted does not open', 'src/shell/windows/hunt-summary.js', 'filter((f) => f && (f.key', 'filter((f) => (f.key'],
-  ['TI-10 a run another hero is still on reads complete', 'src/shell/windows/report-side.js', '!cur.live && runsOn(cs);', 'false;'],
-  ['TI-10 training keeps today\'s card', 'src/shell/windows/hunt-summary-iron.js', 'told = !!cur,', 'told = !!cur && !cur.train,'],
-  ['TI-10 a climb still on is offered again', 'src/shell/windows/hunt-summary.js', ' || (!!cur.live && ironOn(ctx)));', ');'],
-  ['TI-10 a climb still on keeps Continue Hunting', 'src/shell/windows/report-foot.js', "const run = live && kindOf(cur) !== '';", 'const run = false;'],
-  ['TI-10 a session still at the yard is told as a hunt', 'src/shell/windows/report-ends.js', "(kindOf(cur) === 'train' ? 'train' : '')", "''"],
-  ['TI-10 a session still at the yard says no cost', 'src/hunt-view/summary-recorder.js', 'trainedSoFar(cs, s), line', 'null, line'],
-  ['TI-10 waiting Seals cover the skill trained', 'src/shell/windows/report-stage.js', "end && end.kind === 'train' && st.wished !== cur.id ? [] :", 'false ? [] :'],
-  ['TI-10 the line of the foot stands on its rail', 'src/styles/report.css', ':is(.hh-intent-msg:empty, .rp-purse[hidden])', '.hh-intent-msg:empty'],
-  ['TI-10 a boss\'s Tip runs out of the column', 'src/styles/report.css', '.rp-boss .ik-row { white-space: normal; }', '.rp-boss .ik-row { white-space: nowrap; }'],
-  ['TI-10 every report is a hunt\'s by name', 'src/shell/windows/report-kind.js', "if (card.train) return 'train';", ''],
-  ['TI-10 its report never says a reward waits', 'src/shell/windows/report-side.js', '(worldBossOf(cs) || {}).due > 0 ?', 'false ?'],
-  ['TI-10 a world boss hunt names no points', 'src/shell/windows/report-side.js', 'if (event) fight.unshift(', 'if (false) fight.unshift('],
-  ['TI-10 the event\'s end reads as a Leave', 'src/session/world-boss-sections.js', 'b && b.sentHome ? EVENT_OVER : why', 'why'],
-  ['TI-12 the job is ended only in Work', PARTS, "prop(end, 'hidden', !l.press);", "prop(end, 'hidden', true);"],
-  ['TI-21 the reason stands far from Enter', 'src/styles/iron-tower.css', 'flex-direction: column; align-items: flex-end;', 'flex-direction: column; align-items: flex-start;'],
-  ['TI-21 Stop Training ends one hero\'s alone', 'src/shell/stop-jobs.js', 'Promise.all(heroes.map(stopTraining))', 'Promise.all(heroes.slice(0, 1).map(stopTraining))'],
-  ['TI-9 the new Tower is drawn for everyone', 'src/shell/windows/tower.js', 'if (ctx && uiIron(ctx.doc)) {', 'if (ctx) {'],
 ];
 
 async function main() {

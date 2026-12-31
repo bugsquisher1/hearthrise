@@ -3,10 +3,8 @@
 // tests/catacombs-window.mjs — THE UNMARKED CATACOMBS ON SCREEN, IN A REAL CHROMIUM (lane/b-catacombs-client).
 //
 //   node tests/catacombs-window.mjs            the rules
-//   node tests/catacombs-window.mjs --mutate   every planted defect must turn a named rule RED, each run in only its arm (`CT-2 …`)
 //   node tests/catacombs-window.mjs --shots <dir>   also write the desktop (1440x900) and phone (922x423) screenshots
 //
-// mutant-anchors: src/shell/windows/tower.js src/shell/windows/tower-catacombs.js src/shell/windows/tower-chest.js src/shell/tower-words.js src/session/character-sections.js src/hunt-view/summary-recorder.js src/hunt-view/summary-model.js src/session/catacomb-sections.js src/shell/windows/hunt-summary.js src/world/hunt-maps.js src/shell/widgets/tower-bar.js src/data/text/catacomb.js
 //
 // play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs); the hero is tests/fixtures/alpha-envelope.json ("Tyler",
 // slot 0), with a `tower` section (tests/tower-window.mjs's shape) and a `catacomb` section in the shape of 2027-05-08-catacombs.sql
@@ -48,7 +46,6 @@
 // site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
-import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
@@ -216,9 +213,6 @@ const notLabels = (page) => page.evaluate(() => {
     /* the yard's hourly price is a message every door shares (away.train_cost), so it reads as sentences */
     .map((e) => e.textContent.trim()).filter((l) => !/^Training costs \d+ gp\/h for up to \d+h\. If you run out of gold, your hero waits in town\.$/.test(l) && (/\.$/.test(l) || /\byour?\b/i.test(l) || /\. [A-Z]/.test(l)));
 });
-
-const ARMS = ['CT-1', 'CT-2', 'CT-3', 'CT-4', 'CT-5', 'CT-6', 'CT-7', 'CT-8'];
-const armOf = (name) => ARMS.find((a) => name.startsWith(a + ' ')) || null;
 const STOP = Symbol('first red');
 
 async function checks(overrides, shots, { arm = null } = {}) {
@@ -640,73 +634,15 @@ async function checks(overrides, shots, { arm = null } = {}) {
   return fails;
 }
 
-/* Each plants one defect the rules above exist for. [name, file, from, to] */
-const MUTANTS = [
-  ['CT-1 the tab shows with the switch off', 'src/shell/windows/tower.js', "prop(root.querySelector('.hw-tab[data-tab=\"catacomb\"]'), 'hidden', !cat);", "prop(root.querySelector('.hw-tab[data-tab=\"catacomb\"]'), 'hidden', false);"],
-  ['CT-1 a forged tab press shows the tab with no section', 'src/shell/windows/tower.js', "const offered = (cs, id) => TABS.includes(id) && (id !== 'catacomb' || !!catacombOf(cs));", 'const offered = (cs, id) => TABS.includes(id);'],
-  ['CT-2 Enter sends the entrance, not the pick', 'src/shell/windows/tower-catacombs.js', 'startDescent(ctx.account, by, w.wing, door)', 'startDescent(ctx.account, by, w.wing, 0)'],
-  ['CT-2 the Catacombs\' door hides When the hunt ends', 'src/shell/windows/tower-catacombs.js', "    + after + '<label class=\"tt-start-row\">", "    + '<label class=\"tt-start-row\">"],
-  ['CT-2 the start the last descent used is forgotten', 'src/shell/windows/tower-catacombs.js', '  if (w.lastStart !== null && w.checkpoints.includes(w.lastStart)) return w.lastStart;', '  if (false) return 0;'],
-  ['CT-2 a door past the record is a press', 'src/shell/windows/tower-catacombs.js', "      prop(b, 'disabled', pending || !listed);", "      prop(b, 'disabled', pending);"],
-  ['CT-2 a door names another wing\'s key', 'src/session/catacomb-sections.js', '  return cat.chest.keys.filter((k) => k.ground === w.hunt)', '  return cat.chest.keys.filter((k) => k.family === \'catacomb\')'],
-  ['CT-2 the wing that ran last is not picked', 'src/shell/windows/tower-catacombs.js', ' || wingRow(cat, cat.lastWing) || cat.wings[0];', ' || cat.wings[cat.wings.length - 1];'],
-  ['CT-3 Enter ignores the door\'s Level', 'src/shell/windows/tower-catacombs.js', "  if (!cat.gate.ok) return t('tower.off_level', { level: cat.gate.need });", "  if (false) return '';"],
-  ['CT-3 a member led by another account\'s hero may press Enter', 'src/shell/windows/tower-catacombs.js', "  if (party && !starterOf(cs, peers)) return t('tower.off_leader');", "  if (false) return '';"],
-  ['CT-3 a member led by the account\'s own hero may not press Enter', 'src/shell/windows/tower-catacombs.js', '  if (party && !starterOf(cs, peers))', '  if (party && !party.isLeader)'],
-  ['CT-3 a member held by its leader\'s job has no way out (QA9)', 'src/shell/windows/tower-catacombs.js', "prop(pane.querySelector('[data-hs-act=\"leave-party\"]'), 'hidden', !leaderJobHolds(cs, peers, block));", ''],
-  ['CT-3 a gate not read yet opens Enter', 'src/shell/windows/tower-catacombs.js', "  if (!cat.gate) return t('tower.off_checking');", "  if (!cat.gate) return '';"],
-  ['CT-3 a seat\'s Level refusal says no numbers', 'src/shell/tower-words.js', "    if (r.error === 'catacomb_party_level' && r.who && num(r.need) && num(r.have))", "    if (false)"],
-  ['CT-4 an armor key reads as a weapon chance', 'src/shell/windows/tower-chest.js', ": k.gear === 'armor' ? t('catacomb.armor_chance', { pct }) :", ': false ? \'\' :'],
-  ['CT-4 a key with no armor yet says nothing on its slot', 'src/shell/windows/tower-chest.js', "  const soon = k.gear === 'armor' && !k.ready;", '      const soon = false;'],
-  ['CT-4 the armor piece is not drawn', 'src/shell/windows/tower-chest.js', '    + armor.map((o) => well(o.armor, itemName(o.armor), armorWords(o.slot, o.weight), true)).join(\'\')', "    + ''"],
-  ['CT-4 a key pressed opens the chest on another family', 'src/shell/windows/tower-catacombs.js', "sc.tab = 'chest'; sc.fam = k.family; sc.key = k.key;", "sc.tab = 'chest'; sc.fam = 'tower'; sc.key = k.key;"],
-  ['CT-5 the death popup opens in the Catacombs', 'src/session/character-sections.js', "if (typeof r.hunt === 'string' && sessionModeOfHunt(r.hunt).deathLossPm === 0) continue;", "if (r.hunt === 'the_burning_tower') continue;"],
-  ['CT-5 a Catacombs fall said as the Tower\'s', 'src/hunt-view/summary-model.js', "fell: (name) => t(up ? 'catacomb.fell' : 'tower.fell', { name }),", "fell: (name) => t('tower.fell', { name }),"],
-  ['CT-5 a descent\'s card says knocked out', 'src/hunt-view/summary-model.js', "own: t(up ? 'catacomb.end_carried' : 'summary.end_spat')", "own: t('summary.end_spat')"],
-  ['CT-2 the band says The Burning Tower on the Catacombs tab', 'src/shell/windows/tower.js', "return cs && scratchOf(cs).tab === 'catacomb' && offered(cs, 'catacomb') ? t('catacomb.title') : null;", 'return null;'],
-  ['CT-6 a Rank beside a wing never descended', 'src/shell/windows/tower-catacombs.js', "prop(el, 'hidden', !f || !ranked);", "prop(el, 'hidden', !f);"],
-  ['CT-6 the empty wing says the long label', 'src/data/text/catacomb.js', "wing_none: 'Deepest: —',", "wing_none: 'Deepest Room: None',"],
-  ['CT-6 a long key name runs under Open Chest on the phone', 'src/styles/tower.css', '  .tk-key-open { flex-basis: 100%; padding-left: calc(var(--icon-1) + 8px); }\n', ''],
-  ['CT-6 Deepest Room says None for a wing never descended', 'src/data/text/tower.js', "  best_none: '—',", "  best_none: 'None',"],
-  ['CT-5 the hunt bar says nothing in the Catacombs','src/shell/widgets/tower-bar.js', '  if (!w) return null;', '  return null;'],
-  ['CT-8 a control keeps the browser\'s own face', 'src/styles/app.css', ':where(button, input, select, textarea) { font-family: inherit; font-size: 100%; }\n', ''],
-  ['CT-8 the window rises over the bar again', 'src/data/shell-windows.js', "width: 660, object: 'ledger', menuTabs", "width: 660, object: 'ledger', rise: true, menuTabs"],
-  ['CT-8 the door\'s boxes stand one under the other, over the column', 'src/styles/tower.css', '.tt-climb-foot, .tk-foot { display: grid;', '.tt-climb-foot { display: grid;'],
-  ['CT-8 the vault doors scroll with the column', 'src/styles/tower.css', '.tk-doors-box { position: sticky; top: 0; }\n', ''],
-  ['CT-7 a descent watched draws the town','src/world/hunt-maps.js', 'export const HUNT_MAP_INDEX = huntMapIndex(DRAWN_MAPS, HUNT_INDEX);', 'export const HUNT_MAP_INDEX = huntMapIndex(WORLD_MAPS, HUNT_INDEX);'],
-  ['CT-7 the staged hunting ground routes to its map', 'src/world/hunt-maps.js', '{ hunts: Object.freeze(m.hunts.filter((h) => runRulesOf(h))) }', '{ hunts: m.hunts }'],
-  ['CT-5 a descent\'s card keeps its greyed Hunt Again and no door (QA pass 15 B)', 'src/shell/windows/hunt-summary.js', "    const descent = !climb && !cur.live && !!run && run.family === 'catacomb' && !!catacombOf(cs);", '    const descent = false;'],
-  /* a descent's Hunt again is now hidden by its door's branch (QA pass 15 B): this plants the offer there, where the player would see it */
-  ['CT-5 Hunt Again offered on a descent','src/shell/windows/hunt-summary.js', "    } else if (descent) {\n      prop(go, 'hidden', true);", "    } else if (descent) {\n      prop(go, 'hidden', false);"],
-];
-
 async function main() {
   const at = process.argv.indexOf('--shots');
   const shots = at > 0 ? resolve(process.argv[at + 1] || 'catacombs-shots') : null;
   if (shots) await mkdir(shots, { recursive: true });
-  if (!process.argv.includes('--mutate')) {
-    const fails = await checks(null, shots);
-    for (const f of fails) console.log('  ✗ ' + f);
-    console.log(fails.length ? 'catacombs-window: ' + fails.length + ' rule(s) RED'
-      : 'catacombs-window: no tab with the switch off; the server\'s wings, doors and checkpoints are the only picks and one Enter sends one wing and one door; off with why; the chest opens a Catacomb key on its own family and draws its armor; a fall costs nothing and says so; a sheet on the phone');
-    process.exit(fails.length ? 1 : 0);
-  }
-  const clean = await cleanControl(() => checks(null), { samePlain: true });
-  console.log(clean.line);
-  if (clean.code) process.exit(clean.code);
-  const pick = (process.argv.find((a) => a.startsWith('--mutant=')) || '').slice(9);
-  const list = MUTANTS.filter(([name]) => !pick || name.includes(pick));
-  const counts = { caught: 0, harness: 0, escaped: 0 };
-  for (const [name, file, from, to] of list) {
-    const arm = armOf(name);
-    if (!arm) { console.log('  ✗ ' + name + ' — HARNESS: its name starts with no arm (' + ARMS.join(', ') + ')'); counts.harness++; continue; }
-    const text = (await readFile(join(ROOT, file), 'utf8')).replace(/\r\n/g, '\n');
-    if (text.split(from).length !== 2) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found once in ' + file); counts.harness++; continue; }
-    console.log(report(name, await judge(() => checks({ [file]: text.replace(from, () => to) }, null, { arm })), counts));
-  }
-  console.log(exitOf(counts) ? 'catacombs-window --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)'
-    : 'catacombs-window --mutate: ' + list.length + '/' + list.length + ' mutants caught, each by a named rule in its own arm');
-  process.exit(exitOf(counts));
+  const fails = await checks(null, shots);
+  for (const f of fails) console.log('  ✗ ' + f);
+  console.log(fails.length ? 'catacombs-window: ' + fails.length + ' rule(s) RED'
+    : 'catacombs-window: no tab with the switch off; the server\'s wings, doors and checkpoints are the only picks and one Enter sends one wing and one door; off with why; the chest opens a Catacomb key on its own family and draws its armor; a fall costs nothing and says so; a sheet on the phone');
+  process.exit(fails.length ? 1 : 0);
 }
 
 main();

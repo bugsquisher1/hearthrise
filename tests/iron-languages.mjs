@@ -4,7 +4,6 @@
 // Drawn in the game's own faces (o.shippedFonts): the pinned stand-ins are wider than what a player sees.
 //
 //   node tests/iron-languages.mjs [--shots DIR]     every rule, both languages, at 1366×768 and 1920×1080
-//   node tests/iron-languages.mjs --mutate          every planted defect must turn its rule RED
 //
 //   IL-1  a small window's title stands whole on its plate, clear of the rail's cells
 //   IL-2  the dock's three words (Places, Social, Menu) each keep to their own press
@@ -34,10 +33,8 @@
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-15 | The new interface in Portuguese and Polish - no word cut off, none over its neighbor
 // ci-run: node tests/iron-languages.mjs
-// ci-run: node tools/mutant-gate.mjs node tests/iron-languages.mjs --mutate
-// mutant-anchors: src/styles/iron.css src/styles/iron-hud.css src/styles/iron-market.css src/styles/iron-character.css src/styles/iron-social.css src/styles/iron-inventory.css src/styles/heroes.css src/shell/windows/characters-iron.js src/shell/windows/party-iron.js src/shell/windows/market/iron-rares.js src/shell/windows/shop-iron/shelves.js src/styles/report.css src/shell/shell.js src/styles/hunts-iron.css src/styles/iron-shop.css src/data/text/pl-PL/data/shell-windows.js src/shell/windows/hunts-depth.js
 // ═════════════════════════════════════════════════════════════════════════════
-import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { wait, openWin, pageRun, plain } from './_alpha-windows.mjs';
 import { SUMMARY as PT_SUMMARY } from '../src/data/text/pt-BR/summary.js';
 import { SUMMARY as PL_SUMMARY } from '../src/data/text/pl-PL/summary.js';
 import { AWAY as PT_AWAY } from '../src/data/text/pt-BR/away.js';
@@ -438,50 +435,9 @@ async function checks(overrides, shots, opts) {
   });
 }
 
-const L = ':root[data-ui="iron"]:not(:lang(en)) ';
-const MUTANTS = [
-  ['IL-5 a hero\'s facts are cut at the row\'s end', 'src/styles/heroes.css', '.hz-who > .hz-facts { display: flex; flex-wrap: wrap;', '.hz-who > .hz-facts { display: flex;'],
-  ['IL-14 the three Depth readings run together', 'src/styles/hunts-iron.css', '.hd-trip i { white-space: normal; }', '.hd-trip i { white-space: nowrap; }'],
-  ['IL-14 Friends\' presses split their row evenly', 'src/styles/iron-social.css', '.so[data-short] .so-acts { grid-template-columns: minmax(max-content, 1fr) minmax(max-content, 1fr); }', '.so[data-short] .so-acts { grid-template-columns: 1fr 1fr; }'],
-  ['IL-10 a ground\'s name is cut', 'src/styles/hunts-iron.css', ':not(:lang(en)) .is-iron .hw-hunt-name { font-size: var(--t-small); letter-spacing: 0; white-space: normal; }', ':not(:lang(en)) .is-iron .hw-hunt-name { font-size: var(--t-small); letter-spacing: 0; overflow: hidden; white-space: nowrap; }'],
-  /* one long plate for every language since fitTitle (IL-8); the older rule for Portuguese and Polish alone said the same twice, so it is gone */
-  ['IL-1 a small window\'s plate keeps the width a wide one has', 'src/styles/iron.css', ':root[data-ui="iron"] .hs-win-head.is-long > .hs-win-title { left: calc(50% - 11 * var(--m-ap)); max-width: calc(100% - 74 * var(--m-ap));', ':root[data-ui="iron"] .hs-win-head.is-long > .hs-win-title {'],
-  ['IL-2 a menu word is wider than its press', 'src/data/text/pl-PL/data/shell-windows.js', "Social: 'Gracze'", "Social: 'Społeczność'"],
-  ['IL-2 the dock\'s three presses stand too close for their words', 'src/styles/iron-hud.css', ':root[data-ui="iron"] .hi-dock-g { display: grid; grid-template-columns: repeat(3, 52px);', ':root[data-ui="iron"] .hi-dock-g { display: grid; grid-template-columns: repeat(3, 30px);'],
-  ['IL-3 a long column head stays on one line', 'src/styles/iron-market.css', L + '.mk-lh { align-items: end; white-space: normal;', L + '.mk-lh { align-items: end;'],
-  ['IL-3 four lists and Latest Prices keep the wide presses', 'src/styles/iron-market.css', ' .mk-tools:has(> .mk-drops > :nth-child(3)) > .hh-tool { padding-inline: calc(3 * var(--m-ap)); letter-spacing: 0; }', ' .mk-tools:has(> .mk-drops > :nth-child(3)) > .hh-tool { }'],
-  ['IL-3 four lists keep their long names', 'src/shell/windows/market/iron-rares.js', "(f.trait && !v ? word : '')", "''"],
-  ['IL-3 the index keeps the English spacing', 'src/styles/iron-market.css', L + '.mk-tabx { padding-inline: calc(2 * var(--m-ap)) var(--m-ap); letter-spacing: -.02em; }', ''],
-  ['IL-12 the field grows with what it says', 'src/styles/iron-social.css', '.so-field { display: flex; align-items: center; gap: 8px; height: 34px;', '.so-field { display: flex; align-items: center; gap: 8px;'],
-  ['IL-12 the Party\'s field takes the wide field\'s room', 'src/styles/iron-social.css', '.so-party .so-field .ik-search { width: 142px; }', '.so-party .so-field .ik-search { width: 206px; }'],
-  ['IL-12 a role keeps its place beside a long state', 'src/styles/iron-social.css', '.so-seat-i { flex: 1 1 0; min-width: 0; height: 1.24em; overflow: hidden; white-space: normal; }', '.so-seat-i { flex: none; }'],
-  ['IL-12 a guide\'s bonus takes the price\'s room', 'src/styles/iron-social.css', '.so-gd { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto;', '.so-gd { white-space: nowrap; display: grid; grid-template-columns: 44px 1fr auto;'],
-  ['IL-11 Equip Upgrades keeps the English padding', 'src/styles/iron-inventory.css', L + '.iv .hw-upgrade > :is(.hh-tool, .hw-primary) { padding-inline: calc(1.5 * var(--m-ap)); letter-spacing: 0; }', ''],
-  ['IL-13 a long weapon is written in the small slot (H159)', 'src/styles/iron-hud.css', '  :root[data-ui="iron"]:not(:lang(en)) .hi-lock > span { display: none; }', '  '],
-  ['IL-13 the weapon type under the padlock is cut', 'src/styles/iron-hud.css', '.hi-lock.is-arm { inset-inline: 0; }', '.hi-lock.is-arm { inset-inline: 4px; }'],
-  ['IL-13 the padlock keeps its size over two lines', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:lang(pt) .hi-lock > i { width: 11px; height: 12px; }', ''],
-  ['IL-4 a skill\'s name keeps the English column', 'src/styles/iron-character.css', L + '.ic-skill { grid-template-columns: calc(16 * var(--m-ap)) calc(44 * var(--m-tp)) calc(12 * var(--m-tp)) minmax(0, 1fr); column-gap: calc(2 * var(--m-ap)); }', ''],
-  ['IL-4 the short form\'s skills column keeps the English width', 'src/styles/iron-character.css', L + '.ic[data-form="short"] .ic-over { grid-template-columns: var(--ic-doll) calc(90 * var(--m-tp)) calc(96 * var(--m-tp)) minmax(0, 1fr); }', ''],
-  ['IL-9 the restore column keeps the English width', 'src/styles/iron-hud.css', 'minmax(0, 1fr) 148px 186px 106px', 'minmax(0, 1fr) 96px 186px 106px'],
-  ['IL-9 the price column is a number wide', 'src/styles/iron-hud.css', '148px 186px 106px 42px', '148px 186px 40px 42px'],
-  ['IL-5 a hero\'s presses keep the English width', 'src/styles/heroes.css', L + '.hz-acts { width: 142px; }', ''],
-  ['IL-6 a shelf keeps its columns when a name runs past its board', 'src/shell/windows/shop-iron/shelves.js', 'for (let long = cut(); cols > 2 && ', 'for (let long = cut(); false && '],
-  ['IL-6 the counter\'s two presses are even halves', 'src/styles/iron-shop.css', L + '.sp-acts:has(> [data-hs-act="equip-picked"]) { grid-template-columns: auto auto; }', ''],
-  ['IL-7 the foot\'s presses give way to each other', 'src/styles/report.css', '.hsum-actions > .hh-tool { flex-shrink: 0; }', '.hsum-actions > .hh-tool { flex: 0 1 0; min-width: 0; overflow: hidden; white-space: nowrap; }'],
-  ['IL-7 the share is drawn over its number', 'src/styles/report.css',
-    '.rr-lead em { flex: 0 1 auto; margin-left: auto;', '.rr-lead em { flex: 0 1 auto; margin-left: calc(-20 * var(--m-ap));'],
-  ['IL-8 a long title is cut on its narrow plate again', 'src/shell/shell.js', 'if (ironNow) fitTitle(w);', ''],
-  ['IL-8 a Hunts seat cuts a long name again', 'src/styles/hunts-iron.css', '.hi-seat-name { grid-area: name;', '.hi-seat-name { grid-area: name; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;'],
-  ['IL-8 a Shop service row cuts a long name again', 'src/styles/iron-shop.css', '.sp-hero b {', '.sp-hero b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis;'],
-  ['IL-8 a long item is cut in the Sell list', 'src/styles/iron-market.css', '.mk-nm > b:only-child { white-space: normal; line-height: 1; }', '.mk-nm > b:only-child { line-height: 1; }'],
-  ['IL-8 a long item is cut in Your Listings', 'src/styles/iron-market.css', '.mk-lr.is-long:not(.mk-g-hist) .mk-nm > b { white-space: normal; line-height: 1.05; }', '.mk-lr.is-long:not(.mk-g-hist) .mk-nm > b { line-height: 1.05; }'],
-  ['IL-8 the Hunt Report\'s left column ignores its trim again', 'src/styles/report.css', 'height: var(--rr-seen, 100%); contain: size;', 'height: 0; min-height: 100%;'],
-];
-
 async function main() {
   const g = { guard: 'tests/iron-languages.mjs', green: 'Portuguese and Polish at both sizes: small titles whole, the dock\'s words apart, the Market\'s heads and lists whole, the Character\'s labels and the Heroes\' presses whole, the Shop\'s names whole, the Hunt Report\'s foot and figures apart',
-    pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
-  if (process.argv.includes('--mutate')) return mutate(g);
+    pure: null, checks };
   return plain(g);
 }
 

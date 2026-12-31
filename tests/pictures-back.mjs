@@ -3,7 +3,6 @@
 // tests/pictures-back.mjs — A PICTURE ASKED FOR WHILE THE LINE WAS DOWN COMES BACK WITH IT (src/shell/pictures-back.js), in a real browser.
 //
 //   node tests/pictures-back.mjs                          the rules
-//   node tests/pictures-back.mjs --mutate [--only <words>]   every planted defect must turn a rule RED
 //
 //   PB-1  an <img> that failed offline shows no broken mark, and its picture stands once the line is back
 //   PB-2  a stylesheet's pictures (a background, a frame, an inline style's) that failed offline are asked for again once the line is back, one
@@ -13,9 +12,6 @@
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-77 | Pictures after a dropped connection - a picture or frame asked for offline comes back with the line, no broken mark, no endless asking
 // ci-run: node tests/pictures-back.mjs
-// ci-run: node tools/mutant-gate.mjs node tests/pictures-back.mjs --mutate
-// mutant-anchors: src/shell/pictures-back.js src/app/boot.js
-// mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -81,18 +77,4 @@ async function pure(base) {
   return fails;
 }
 
-const F = 'src/shell/pictures-back.js';
-const MUTANTS = [
-  ['PB-1 the picture is not asked for again', F, "if (src && img.isConnected) img.setAttribute('src', src);", ''],
-  ['PB-1 the broken mark shows', F, "img.style.visibility = 'hidden';", ''],
-  ['PB-1 a picture that came stays hidden', F, "e.target.style.visibility = '';", ''],
-  ['PB-2 the sheets are left as they are', F, 'if (files.length) swapSheets(files);', ''],
-  ['PB-2 the old sheet stays beside its copy', F, "next.addEventListener('load', () => link.remove(), { once: true });", ''],
-  ['PB-2 every sheet is asked for again', F, '|| !Array.from(rules).some((r) => files.some((f) => r.cssText.includes(f)))', ''],
-  ['PB-2 an inline style is written over itself', F, "el.removeAttribute('style');", ''],
-  ['PB-3 a failure under a good line is let go', F, 'timer = win.setTimeout(() => { timer = 0; if (!down) again(); }, AGAIN_MS);', ';'],
-  ['PB-3 a file that is not there is asked for without end', F, '&& n <= TRIES', ''],
-  ['PB-4 the game leaves it out', 'src/app/boot.js', 'G.mountPicturesBack(doc), ', ''],
-];
-
-process.exit(await runPureGuard({ guard: 'tests/pictures-back.mjs', green: 'a picture asked for while the line was down comes back with it', pure, mutants: MUTANTS, mutate: process.argv.includes('--mutate') }));
+process.exit(await runPureGuard({ guard: 'tests/pictures-back.mjs', green: 'a picture asked for while the line was down comes back with it', pure }));

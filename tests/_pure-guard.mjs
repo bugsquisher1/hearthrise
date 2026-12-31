@@ -42,10 +42,10 @@ export async function planted(over, run, copy = []) {
 /**
  * The guard's command line. Exit code (plain: 0 green, 1 red; --mutate: tests/_mutant-verdict.mjs exitOf).
  * The guard branches on its own --mutate and hands the answer over as `mutate` (tests/guard-hygiene.mjs reads the branch in the guard).
- * @param {{ guard: string, green: string, pure: (base: string) => Promise<string[]>, mutants: any[], mutate: boolean, argv?: string[], copy?: string[] }} g
+ * @param {{ guard: string, green: string, pure: (base: string) => Promise<string[]>, mutants?: any[], mutate?: boolean, argv?: string[], copy?: string[] }} g
  *        `copy`: directories besides src each temp copy holds (planted)
  */
-export async function runPureGuard({ guard, green, pure, mutants, mutate, argv = process.argv, copy = [] }) {
+export async function runPureGuard({ guard, green, pure, mutants = [], mutate = false, argv = process.argv, copy = [] }) {
   const name = guard.replace(/^tests\//, '').replace(/\.mjs$/, '');
   if (!mutate) {
     const fails = await pure(ROOT);

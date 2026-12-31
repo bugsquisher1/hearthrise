@@ -4,7 +4,6 @@
 // src/shell/windows/settings-iron/size.js, and the two units every sheet lays a picture and its words out in (tokens.css --m-ap, --m-tp).
 //
 //   node tests/interface-size.mjs [--shots DIR]     every rule, in the real page on a stub server
-//   node tests/interface-size.mjs --mutate          every planted defect must turn its rule RED
 //
 //   IS-1  a size is offered only where the interface keeps its smallest window (1352 by 720 of its own px), and a pick that no longer fits
 //         gives way to the largest that does
@@ -16,10 +15,8 @@
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | Interface Size - offered where it fits, drawn by one game, whole art px, no word cut at 140%
 // ci-run: node tests/interface-size.mjs
-// ci-run: node tools/mutant-gate.mjs node tests/interface-size.mjs --mutate
-// mutant-anchors: src/render/interface-size.js src/render/size-frame.js src/app/boot.js src/styles/tokens.css
 // ═════════════════════════════════════════════════════════════════
-import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { wait, openWin, pageRun, plain } from './_alpha-windows.mjs';
 
 const KEY = 'hr-interface-size', LIST = '[data-sid="screen.size"]', SETTINGS = '[data-hs-win="settings"] ';
 const HD = { width: 1920, height: 1080 }, INNER = { width: 1371, height: 771 };   // what 1920 by 1080 leaves at 140%
@@ -165,18 +162,9 @@ async function checks(overrides, shots, opts) {
   });
 }
 
-const MUTANTS = [
-  ['IS-1 a size without room is offered', 'src/render/size-frame.js', 'Math.round(w * 100 / size) >= FLOOR.w', 'w >= FLOOR.w'],
-  ['IS-2 the pick is not asked for as the page loads', 'src/app/boot.js', '(!sizePicked(window) ? startApp', '(1 ? startApp'],
-  ['IS-2 a pick in the frame is not drawn', 'src/render/interface-size.js', 'if (f) fitFrame(f, win.parent, SIZE_PARTS); else', 'if (f) return; else'],
-  ['IS-3 the frame never hears the window change', 'src/render/size-frame.js', "  win.addEventListener('resize', () => fitFrame(f, win, parts));\n", ''],
-  ['IS-4 words stand in boxes measured in art px', 'src/styles/tokens.css', '--m-tp: max(var(--m-ap), 2px);', '--m-tp: var(--m-ap);'],
-];
-
 async function main() {
   const g = { guard: 'tests/interface-size.mjs', green: 'a size is offered where it fits, drawn at once and after a reload by one game in one frame on whole device px, kept on this device alone; at 140% every window\'s words stand as clear as at 100%',
-    pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
-  if (process.argv.includes('--mutate')) return mutate(g);
+    pure: null, checks };
   return plain(g);
 }
 

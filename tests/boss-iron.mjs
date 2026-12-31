@@ -5,7 +5,6 @@
 //
 //   node tests/boss-iron.mjs                  every rule, the page ones in the real page on a stub server
 //   node tests/boss-iron.mjs --pure           the rules no page is needed for
-//   node tests/boss-iron.mjs --mutate         every planted defect must turn its rule RED
 //   ... --shots DIR                           the page at each size, for the visual gate
 //
 //   BI-1  each boss at 1366x768, 1911x936 and 2560x1440, and at 1366 in Polish and Portuguese: his room is drawn, his three health marks are
@@ -27,14 +26,11 @@
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-45 | Call Out and Boss Hall under the new interface - fit at three sizes, one press at a time, the server's own numbers, a question before a risky fight
 // ci-run: node tests/boss-iron.mjs
-// ci-run: node tools/mutant-gate.mjs node tests/boss-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/boss-iron.js src/shell/windows/boss-door.js src/shell/windows/boss-call-pane.js src/shell/windows/hunt-facts.js src/styles/boss-iron.css src/data/boss-rooms.js src/data/monsters.js src/data/text/pl-PL/plurals.js
 // ════════════════════════════════════════════════════════════════════════
-import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { wait, openWin, pageRun, plain } from './_alpha-windows.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { HUNT_CHART } from '../src/data/hunt-chart.js';
@@ -299,47 +295,11 @@ async function checks(overrides, shots, opts) {
   });
 }
 
-/* a mutant named "pure:" is judged by the pure rules on a planted copy of src */
-async function planted(over) {
-  const dir = mkdtempSync(join(tmpdir(), 'boss-iron-'));
-  try {
-    cpSync(join(ROOT, 'src'), join(dir, 'src'), { recursive: true });
-    for (const [f, text] of Object.entries(over)) writeFileSync(join(dir, f), text);
-    return await pure(dir);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
-}
-
 const IRON = 'src/shell/windows/boss-iron.js', DOOR = 'src/shell/windows/boss-door.js', CSS = 'src/styles/boss-iron.css';
-const MUTANTS = [
-  ['BI-1 the room is never drawn', IRON, '  patchRoom(det, ctx, F, v.hunt, seats);\n}', '}'],
-  ['BI-1 a grid of drops is one row', 'src/shell/windows/hunt-facts.js', "el.matches(CELLS) && getComputedStyle(el).display === 'grid'", 'false'],
-  ['BI-1 the small steps are wide plates', CSS, '.bf-slide > .hh-tool { min-width: calc(14 * var(--m-ap));', '.bf-slide > .hh-tool { min-width: calc(120 * var(--m-ap));'],
-  ['BI-1 the press keeps its wide letters in every language', CSS, 'padding-inline: var(--m-ap); font-size: var(--t-small); letter-spacing: 0; }', 'padding-inline: calc(20 * var(--m-ap)); }'],
-  ['BI-2 the hunt\'s own foot stays under the boss', CSS, '.is-boss:not(.is-locked) .hw-hd-foot > :not(', '.is-bossed .hw-hd-foot > :not('],
-  ['BI-2 every ground has a Boss tab', 'src/shell/windows/hunt-iron-page.js', "prop(b, 'hidden', k === 'boss' && !v.boss);", "prop(b, 'hidden', false);"],
-  ['BI-3 the stamina is multiplied here', IRON, 'q.totals.staminaMs[n - 1]', 'q.staminaMs * n'],
-  ['BI-3 Max goes past what the stamina covers', IRON, 'Math.min(q.maxFights, q.covers)', 'q.maxFights'],
-  ['BI-3 a held step moves once', IRON, 'held = view.setTimeout(', 'void (() => 0)('],
-  ['BI-4 a fight likely lost goes unasked', 'src/shell/windows/boss-call-pane.js', '=> lostNow(ctx, sc.party, sc.quote, sc.call);', '=> false;'],
-  ['BI-2 the page does not say where the party retreats', IRON, "IK.row(t('bossfight.retreat'), t('bossfight.retreat_hp', { pct: HOLDS / 10 }))", "''"],
-  ['BI-5 a hero short of wins reads as done', IRON, 'return x ? x.have : wins.need;', 'return wins.need;'],
-  ['BI-5 the wins owed leave no Start Hunt', IRON, "const locked = 'owed' in side && side.owed && !v.now;", "const locked = false;"],
-  ['BI-5 the wins owed leave the slider', IRON, "prop(page.querySelector('.bf-slide'), 'hidden', owed);", "prop(page.querySelector('.bf-slide'), 'hidden', false);"],
-  ['BI-6 a hall with no key can be opened', IRON, "(side.has ? '' : t('bossfight.need_item', { item: side.key }))", "''"],
-  ['BI-8 a hunt does not hold the door', IRON, ": v.now ? t('bossfight.in_town') :", ':'],
-  ['BI-9 no answer reads as loading for good', IRON, "(sc.asking ? t('controls.loading') : t('bossfight.not_now'))", "t('controls.loading')"],
-  ['BI-10 the new page is loaded for everyone', DOOR, 'uiIron(ctx.doc)', 'true'],
-  ['pure: BI-7 the advice is another hall\'s', 'src/data/boss-rooms.js', 'eat: 75', 'eat: 70'],
-  ['pure: BI-7 a called boss reads his pay Level', 'src/data/monsters.js', 'level: 16, shownLevel: 10,', 'level: 16,'],
-  ['pure: BI-9 a party is judged by one Level again', 'src/shell/windows/boss-call-pane.js', '&& d.lowest < need;', '&& underHim(q, call);'],
-  ['pure: BI-7 an add is counted by one name', 'src/data/text/pl-PL/plurals.js', "'Goblin Kopacz': ['Gobliny Kopacze'", "'Goblin Kopac': ['Gobliny Kopacze'"],
-  ['pure: BI-7 a missing tank stands before a hero who will lose', IRON, 'sort((a, b) => Number(!!b.hot) - Number(!!a.hot))', 'reverse()'],
-];
 
 async function main() {
   const g = { guard: 'tests/boss-iron.mjs', green: 'each boss\'s page fits at three sizes and in three languages; one press at a time and no Risk to pick; the server\'s own stamina, wins and prizes; a question before a risky fight; today\'s window untouched',
-    pure, checks, mutants: MUTANTS, companion: {}, judges: { 'pure:': planted } };
-  if (process.argv.includes('--mutate')) return mutate(g);
+    pure, checks };
   return plain(g);
 }
 

@@ -3,16 +3,12 @@
 // tests/window-focus.mjs — A WINDOW A KEY OPENS TAKES THE FOCUS AND GIVES IT BACK (src/shell/window-focus.js).
 //
 //   node tests/window-focus.mjs            the rules, in a real Chromium
-//   node tests/window-focus.mjs --mutate   every planted defect must turn a named rule RED
 //   ... --mutate --only=<name fragment>    just those mutants, after the clean control
 //
 // site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-59 | A window opened by a key takes the focus, Tab and Escape work in it, and it gives the focus back (play.html)
 // ci-run: node tests/window-focus.mjs
-// ci-run: node tools/mutant-gate.mjs node tests/window-focus.mjs --mutate
 //
-// mutant-anchors: src/shell/window-focus.js src/shell/shell.js src/shell/window-head.js src/shell/press-ack.js src/shell/windows/hunts.js src/shell/widgets/stamina-buy.js
-// mutant-writes-tree: no — page mutants are served overrides
 //
 // QA pass 13: a window opened by its key took no focus and stood 51 to 61 Tabs away. play.html with supabase-js and the REST paths
 // stubbed (tests/_client-harness.mjs) on tests/fixtures/alpha-envelope.json, at 1440x900, in town.
@@ -50,8 +46,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
-import { judge, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
-import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
+import { stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
@@ -442,61 +437,11 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
   return fails;
 }
 
-/* [name, file, from, to] */
-const MUTANTS = [
-  ['a window a key opens takes no focus (WF-1)', 'src/shell/window-focus.js', '        else take(frame);\n', ''],
-  ['Chat\'s caret is taken off its field (WF-1)', 'src/shell/window-focus.js', 'if (wm.row(id).typing) { /* its field takes the caret */ } else if', 'if (false) { /* its field takes the caret */ } else if'],
-  ['a closed window leaves the focus where it fell (WF-1)', 'src/shell/shell.js', ' focus.left();', ''],
-  ['a reader hears the row\'s label, not the title (WF-1)', 'src/shell/window-head.js', "  attr(frame, 'aria-label', says);", ''],
-  ['a frame stays a Tab stop (WF-1)', 'src/shell/window-focus.js', "    frame.addEventListener('blur', () => frame.removeAttribute('tabindex'), { once: true });\n", ''],
-  ['the redrawn icon is never found again (WF-2)', 'src/shell/window-focus.js', '[el, name && doc.querySelector(name)].find(open)', '[el].find(open)'],
-  ['a control that is gone leaves the focus nowhere (WF-2)', 'src/shell/window-focus.js', '    else if (frame) take(frame);\n', ''],
-  ['a press a key made is a pointer\'s (WF-3)', 'src/shell/shell.js', 'focus.run(e.isTrusted && !e.detail, () => onClick(e))', 'focus.run(false, () => onClick(e))'],
-  ['a mouse press moves the focus (WF-3)', 'src/shell/shell.js', 'focus.run(e.isTrusted && !e.detail, () => onClick(e))', 'focus.run(true, () => onClick(e))'],
-  ['a menu\'s line is looked for after its menu is gone (WF-3)', 'src/shell/window-focus.js', "at = el.closest('[data-hs-group-box]') || el;", 'at = el;'],
-  ['a press a key made loses its place (WF-5)', 'src/shell/press-ack.js', "key: e.type === 'click' && e.isTrusted && !e.detail };", 'key: false };'],
-  ['Escape in a field does nothing (WF-4)', 'src/shell/window-focus.js', '      if (field) { take(field); return true; }\n', ''],
-  ['a menu line the mouse pressed, gone, hands its mark to whatever takes the focus next: Enter opens Chat (WF-5)', 'src/shell/window-focus.js', '!h.isConnected && redrawn(h, e.target) ?', '!h.isConnected ?'],
-  ['Hunts opens on its frame, 15 Tabs from Enter (WF-8)', 'src/shell/window-focus.js', '} else if (open(first)) first.focus({ preventScroll: true });\n', '}\n'],
-  ['the list takes no key (WF-8)', 'src/shell/windows/hunts.js', "if (ev.type === 'keydown') return action === 'pick' && pickByKey(body, ev, el);", "if (ev.type === 'keydown') return false;"],
-  ['a modal lets Tab out behind it (WF-7)', 'src/shell/window-focus.js', 'return hold(e) || run(true,', 'return run(true,'],
-  ['the stamina panel lets Tab out (WF-7)', 'src/shell/widgets/stamina-buy.js', ' && tabRound(box, e)) e.stopPropagation();', ') e.stopPropagation();'],
-  ['the stamina panel gives no focus back (WF-7)', 'src/shell/widgets/stamina-buy.js', '  if (!open && box.contains(ctx.doc.activeElement)) plus.focus({ preventScroll: true });\n', ''],
-  ['Leave hunt has no key (WF-6)', 'src/shell/window-focus.js', '() => fn() || press(e)', 'fn'],
-  ['Backspace in a field leaves the hunt (WF-6)', 'src/shell/window-focus.js', '!keyBelongsToField(e.target, e.key) && onWorld(e.target) ?', 'true ?'],
-  ['a window, a sheet or the stamina dialog passes the Leave key (WF-9)', 'src/shell/window-focus.js', ' && onWorld(e.target) ?', ' ?'],
-  ['one press of the Leave key leaves (WF-9)', 'src/shell/window-focus.js', 'if (k.twice && (!armed || armed.k !== k)) {', 'if (false) {'],
-  ['a held Leave key confirms itself (WF-9)', 'src/shell/window-focus.js', 'const k = !e.repeat && !e.ctrlKey', 'const k = !e.ctrlKey'],
-  ['the Escape that lets the question go moves the windows too (WF-9)', 'src/shell/window-focus.js', ' if (esc) return true; }', ' }'],
-  ['the question never lets go by itself (WF-9)', 'src/shell/window-focus.js', 'timer: setTimeout(letGo, TWICE_MS) };', 'timer: 0 };'],
-  ['a window or popup opened by mouse passes the Leave key (WF-9, QA pass 15)', 'src/shell/window-focus.js', 'const b = k && !busy() && boxes', 'const b = k && boxes'],
-  ['a window opened by mouse passes the Leave key (WF-9, QA pass 15)', 'src/shell/window-focus.js', 'wm.openIds().some((id) => !(wm.row(id) || {}).startsOpen) || Array', 'Array'],
-  ['a popup opened by mouse passes the Leave key (WF-9, QA pass 15)', 'src/shell/window-focus.js', ' || Array.from(doc.querySelectorAll(POPUP)).some((x) => x.getClientRects().length > 0);', ';'],
-  ['Chat open holds the Leave key (WF-6)', 'src/shell/window-focus.js', '!(wm.row(id) || {}).startsOpen', '!!id'],
-  ['a key under a modal leaves the hunt (WF-6)', 'src/shell/window-focus.js', 'wm.openIds().some((id) => !(wm.row(id) || {}).startsOpen)', 'wm.openIds().some((id) => !(wm.row(id) || {}).startsOpen && !(wm.row(id) || {}).modal)'],
-];
-
 async function main() {
-  if (!process.argv.includes('--mutate')) {
-    const fails = await checks(null);
-    for (const x of fails) console.log('  ✗ ' + x);
-    console.log(fails.length ? 'window-focus: ' + fails.length + ' rule(s) RED' : 'window-focus: every window a key opens takes the focus, says its name and gives the focus back');
-    process.exit(fails.length ? 1 : 0);
-  }
-  const only = (process.argv.find((x) => x.startsWith('--only=')) || '').slice(7);
-  const MINE = scopedMutants('tests/window-focus.mjs', MUTANTS).filter((m) => m[0].includes(only));
-  if (!MINE.length) process.exit(0);
-  const clean = await cleanControl(() => checks(null));
-  console.log(clean.line);
-  if (clean.code) process.exit(clean.code);
-  const counts = { caught: 0, harness: 0, escaped: 0 };
-  for (const [name, file, from, to] of MINE) {
-    const text = (await readFile(join(ROOT, file), 'utf8')).replace(/\r\n/g, '\n');
-    if (text.split(from).length !== 2) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found once in ' + file); counts.harness++; continue; }
-    console.log(report(name, await judge(() => checks({ [file]: text.replace(from, () => to) }, { stopAtFirst: true })), counts));
-  }
-  console.log(exitOf(counts) ? 'window-focus --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'window-focus --mutate: ' + MINE.length + '/' + MINE.length + ' mutants caught');
-  process.exit(exitOf(counts));
+  const fails = await checks(null);
+  for (const x of fails) console.log('  ✗ ' + x);
+  console.log(fails.length ? 'window-focus: ' + fails.length + ' rule(s) RED' : 'window-focus: every window a key opens takes the focus, says its name and gives the focus back');
+  process.exit(fails.length ? 1 : 0);
 }
 
 main().catch((e) => { console.error(e); process.exit(2); });

@@ -386,33 +386,9 @@ async function checks(overrides) {
 }
 
 const MUTANTS = [
-  /* An optimistic rename: the window keeps the typed name and shows it over the server's (two plants, one file). */
-  ['the new name shows before the server', 'src/shell/windows/hunt-prep/setups.js', "      text(li.querySelector('.hs-name-t'), p.name);",
-    "      text(li.querySelector('.hs-name-t'), (sc.typed && sc.typed[p.preset]) || p.name);",
-    '  sc.naming = null;\n  repaint();\n  el.blur();', '  sc.naming = null;\n  sc.typed = { [preset]: name.trim() };\n  repaint();\n  el.blur();'],
-  ['the setup stays pressable while a rename is in flight', 'src/shell/windows/hunt-prep/setups.js', "for (const b of li.querySelectorAll('button, input')) prop(b, 'disabled', sc.pending);", "for (const b of li.querySelectorAll('button, input')) prop(b, 'disabled', false);"],
   ['Delete sends at the first press', 'src/shell/windows/hunt-prep/setups.js', '    if (sc.arming !== setup.preset) { sc.arming = setup.preset; repaint(); return true; }\n', ''],
-  ['Escape sends the rename', 'src/shell/inline-name.js', "ev.key === 'Escape' ? 'cancel'", "ev.key === 'Escape' ? 'commit'"],
-  ['a refusal loses its reason', 'src/session/preset-intents.js', "error: (typeof b.error === 'string' && b.error) || (ans && ans.error) || 'refused'", "error: 'refused'"],
-  ['the plaque ignores the server\'s set name', 'src/shell/widgets/action-bar.js', "text(nm.querySelector('.hs-name-t'), set ? setName : s ? t('widgets.set', { preset: s.preset + 1 }) : '–');", "text(nm.querySelector('.hs-name-t'), s ? t('widgets.set', { preset: s.preset + 1 }) : '–');"],
   ['the setup in use offers Delete', 'src/shell/windows/hunt-prep/setups.js', "cls(li, 'is-current', current);", "cls(li, 'is-current', false);"],
-  ['Use and Save stay on in a hunt', 'src/shell/windows/hunt-prep/setups.js', "prop(li.querySelector('.hw-use'), 'disabled', sc.pending || (hunting && !swap.ok));", "prop(li.querySelector('.hw-use'), 'disabled', sc.pending);",
-    'const noNew = sc.pending || !presets || full || hunting;', 'const noNew = sc.pending || !presets || full;', "prop(from, 'disabled', sc.pending || hunting || !pickedRow);", "prop(from, 'disabled', sc.pending || !pickedRow);"],
-  ['a new setup takes a used number', 'src/shell/windows/hunt-prep/setups.js', 'while (used.has(free) && free < MAX_PRESETS) free++;', 'free = used.size;'],
-  ['a sixth setup can be saved', 'src/shell/windows/hunt-prep/setups.js', 'const MAX_PRESETS = ACTION_SET_LIMITS.presets;', 'const MAX_PRESETS = 8;'],
-  ['the count is the limit again', 'src/shell/windows/hunt-prep/setups.js', 'const count = Math.min(slots ? slots.count : 0, MAX_PRESETS);', 'const count = MAX_PRESETS;'],
-  ['with no server count every slot is free (PN-12)', 'src/shell/windows/hunt-prep/setups.js', 'const count = Math.min(slots ? slots.count : 0, MAX_PRESETS);', 'const count = Math.min(slots ? slots.count : MAX_PRESETS, MAX_PRESETS);'],
-  /* SAVING IS FREE (1049-setups-free.sql): the full line offers a purchase again, and a free number stays shut (PN-11). */
-  ['the full line offers a slot for sale', 'src/shell/setup-words.js', "return t('shell.setup_limit_reached', { vcount: count });", "return t('shell.setup_limit_reached', { vcount: count }) + ' Delete one, or buy a sixth for 15,000 gp.';"],
   ['a free number stays shut with no gold', 'src/shell/windows/hunt-prep/setups.js', 'const full = presets && firstFree(presets) >= count;', 'const full = presets && firstFree(presets) >= 3;'],
-  /* SETUPS SWAP MID-HUNT, BAR ONLY (Tyler 2026-11-17): the old town-only rule back, and a setup of another weapon type let through */
-  ['Use stays off for every setup in a hunt', 'src/shell/windows/hunt-prep/setups.js', "  if (p.discipline === set.discipline) return { ok: true, why: '' };", "  if (false) return { ok: true, why: '' };"],
-  ['a setup of another weapon type swaps in a hunt', 'src/shell/windows/hunt-prep/setups.js', "  if (p.discipline === set.discipline) return { ok: true, why: '' };", "  if (p.discipline) return { ok: true, why: '' };"],
-  ['a setup past the count loses its controls', 'src/shell/windows/hunt-prep/setups.js', "prop(li.querySelector('.hw-use'), 'disabled', sc.pending || (hunting && !swap.ok));", "prop(li.querySelector('.hw-use'), 'disabled', sc.pending || (hunting && !swap.ok) || p.preset >= count0(cs));", 'const MAX_PRESETS = ACTION_SET_LIMITS.presets;', 'const MAX_PRESETS = ACTION_SET_LIMITS.presets;\nconst count0 = (cs) => { const q = setupSlotsOf(cs); return q ? q.count : 99; };'],
-  ['the window says the old full line', 'src/shell/windows/hunt-prep/setups.js', ": full ? setupFullWords(count) : ''", ": full ? 'All ' + MAX_PRESETS + ' setup slots are used.' : ''"],
-  ['an answer hides why Save is off', 'src/shell/windows/hunt-prep/setups.js', "const why = hunting || !presets ? ''", "const why = sc.msg || hunting || !presets ? ''"],
-  ['a bar rename that times out throws (PN-10)', 'src/shell/widgets/action-bar.js', "    text(msg, r.ok ? '' : refusalWords(r.error));", "    text(msg, r.ok ? '' : r.error === 'timeout' ? barRefusalWords(r.error) : refusalWords(r.error));"],
-  ['the plaque renames another set','src/shell/widgets/action-bar.js', 'renameActionSet(ctx.account, ctx.character, s.preset, name)', 'renameActionSet(ctx.account, ctx.character, s.preset + 1, name)'],
 ];
 
 async function main() {

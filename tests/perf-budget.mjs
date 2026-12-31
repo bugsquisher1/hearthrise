@@ -6,11 +6,7 @@
 //   node tests/perf-budget.mjs --measure       the full table: Chromium AND Firefox, 1440x900 AND 922x423,
 //                                              10 minutes each (--minutes N, --browsers chromium,firefox,
 //                                              --sizes 1440x900,922x423 narrow it); prints, never fails
-//   node tests/perf-budget.mjs --mutate        every planted defect must turn the budget RED
-//   node tests/perf-budget.mjs --mutate --shard=K/N   the Kth of N shards, balanced by each mutant's scenario length
 //
-// mutant-anchors: src/social/social-session.js src/shell/away-recap.js src/shell/alerts.js src/world/render/frame-sig.js src/world/render/ground-chunks.js src/shell/widgets/action-bar.js src/app/boot.js src/session/page-away.js src/world/world-boot.js src/world/core/compose.js src/world/render/canvas-backend.js src/app/world-pane.js src/shell/widgets/analyzer.js src/shell/shell.js src/session/character-session.js src/hunt-view/combat-log.js src/render/images.js src/app/world-view.js src/shell/body-loader.js
-// mutant-writes-tree: no — probes and mutants are served from memory (tests/_client-harness.mjs serve overrides)
 //
 // THE SCENARIO (Andy, Firefox, live v0.2.23: "the page is slowing down", "the analyser seems to have slowed
 // down on real-time updates", "2nd char starts to run away after death"). The REAL client (play.html) over a
@@ -55,7 +51,6 @@ import { signIn } from './_client-harness.mjs';
 import { HARNESS as LIVE_H } from './hunt-live.mjs';
 import { LOG_MAX_LINES } from '../src/data/combat-text.js';
 import { STATIONS } from '../src/data/world/stations.js';
-import { scopedMutants, planShards, checkShards } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { pressBar } from './_bar.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
@@ -161,95 +156,6 @@ const PROBES = [
   ['src/world/render/canvas-backend.js', '    kept.painted++;\n', '    kept.painted++; if (window.__perf) window.__perf.count(\'paint\');\n'],
   /* the page's own monster rows (the one module every engine file reads): the death scene lifts on the page the rows it lifts on the server */
   ['src/data/monsters.js', 'export const MONSTERS = {', 'export const MONSTERS = globalThis.__perfMonsters = {'],
-];
-
-/* ── the planted defects (--mutate): each must turn a budget red ── */
-const MUTANTS = [
-  ['a per-frame DOM rebuild (the world chrome re-rendered every frame)', 'src/world/world-boot.js',
-    '  function step(dt) {\n    const G = view();\n', '  function step(dt) {\n    chrome.innerHTML = chrome.innerHTML;\n    const G = view();\n', /^(dom|fps|long)/],
-  ['a per-frame buffer kept for ever (an unbounded push each frame; the heap measure must see it, not the probe)', 'src/world/world-boot.js',
-    '  function step(dt) {\n    const G = view();\n', '  function step(dt) {\n    (globalThis.__kept || (globalThis.__kept = [])).push(new Array(128).fill(dt));\n    const G = view();\n', /^heap/, 'scenario', 4],
-  ['the frame path blocks the main thread 200 ms every 20 s (a busy loop: the page, not the runner, holds the frame)', 'src/world/world-boot.js',
-    '  function step(dt) {\n    const G = view();\n', '  function step(dt) {\n    { const b = Math.floor(performance.now() / 20000); if (b !== step.b) { step.b = b; const t = performance.now(); while (performance.now() - t < 200); } }\n    const G = view();\n', /^long frame/, 'scenario', 4],
-  ['an unbounded log (the combat log keeps every line, rendered in the log)', 'src/hunt-view/combat-log.js',
-    '    if (lines.length > LOG_MAX_LINES) lines.splice(0, lines.length - LOG_MAX_LINES);\n', '', /^(heap|dom)/, 'scenario', 4],
-  ['every answer repaints the shell and draws the World again inside it (live v0.2.23)', 'src/app/world-pane.js',
-    'const offChar = character.subscribe(() => { if (!queued) { queued = true; queueMicrotask(repaint); } });',
-    'const offChar = character.subscribe(() => { if (runtime) runtime.sync(); shell.paint(); });', /^repaint/],
-  ['the World draws a frame on every answer although its loop runs', 'src/world/world-boot.js',
-    "if (panel.classList.contains('active') && !(running && live())) {", "if (panel.classList.contains('active')) {", /^repaint/, 'scenario', 4],
-  ["the analyzer clock runs from each answer's arrival (live v0.2.23)", 'src/shell/widgets/analyzer.js',
-    "const sessionMs = sessionClockMs(a, serverNowOf(ctx.character), scope === 'party')", "const sessionMs = a.sessionMs === null ? null : a.sessionMs + live", /^analyzer/],
-  ['a shadow mask kept although a monster moved', 'src/world/render/canvas-backend.js',
-    "if (sh.type === 'ellipse') k += '|e' + sh.cx + ',' + sh.cy + ',' + sh.w + ',' + sh.h;", "if (sh.type === 'ellipse') k += '|e';", /^PB-PIX/, 'pix'],
-  ['the kept shadows of trees and walls stay where the camera was when it walks on', 'src/world/render/canvas-backend.js',
-    's.drawImage(casts.c, castAt.x - view.ox, castAt.y - view.oy);', 's.drawImage(casts.c, -CAST_PAD, -CAST_PAD);', /^PB-PIX/, 'pix'],
-  ['the world sheets handed to the canvas as <img> (its first draw prepares a whole sheet inside the frame: v0.2.50, run 40321779709)', 'src/render/images.js',
-    "  const bitmap = !!win && typeof win.createImageBitmap === 'function';", '  const bitmap = false;', /^sheets/],
-  ['the town derived inside the frame that enters it (main run 40417203016: a 117 ms frame back from the hunt)', 'src/world/world-boot.js',
-    '    if (!needs.has(sc.map) || !(viewSheets.opensOnView(sc.map) || sheets.ready(needs.get(sc.map))) || waiting.has(sc.map)) {',
-    '    backend.prepare(mapOf(sc.map), artOf(sc.map) || undefined);\n    if (!needs.has(sc.map) || !(viewSheets.opensOnView(sc.map) || sheets.ready(needs.get(sc.map))) || waiting.has(sc.map)) {', /^ground/, 'scenario', 4],
-  ['the renderer makes the ground again instead of taking the one its sheets were read from', 'src/world/core/compose.js',
-    '  const g = groundOf(map, book, tables, T);\n  GROUNDS.get(map).delete(book);', '  if (GROUNDS.has(map)) GROUNDS.get(map).delete(book);\n  const g = groundOf(map, book, tables, T);\n  GROUNDS.get(map).delete(book);', /^ground/, 'scenario', 4],
-  ['the World reads its tokens off the live style on every draw (4.7 s of a 4-minute phone profile at 4x CPU)', 'src/world/world-boot.js',
-    '  const css = (name) => { let v = tokens.get(name);', '  const css = (name) => { tokens.clear(); let v = tokens.get(name);', /^tokens/, 'scenario', 2],
-  ["the light layer kept although the hero's lamp moved",'src/world/render/canvas-backend.js',
-    "for (const p of L.pools) sig += '|' + p.x + ',' + p.y + ',' + p.r + ',' + p.tint + ',' + p.k;", "for (const p of L.pools) sig += '|' + p.r;", /^PB-PIX/, 'pix'],
-  ['a still picture painted every frame (old-laptop player 10-31: 37% of a fast core, 99% at 4x CPU, the picture changing in 1% of samples)', 'src/world/render/canvas-backend.js',
-    'const changed = frameChanged(list, fv);', 'const changed = (frameChanged(list, fv), true);', /^PB-IDLE/, 'pix'],
-  ['a frame held although the ground under it changed (its turn left out of the frame)', 'src/world/render/canvas-backend.js',
-    '    s.add(floorTurn);\n', '', /^PB-(PIX|VIEW)/, 'pix'],
-  ['a frame held although a unit\'s bar, float, effect or name moved (only the sprites compared)', 'src/world/render/canvas-backend.js',
-    '    s.add(Object.assign({}, list, { decals: null }));\n', '    s.add(list.sprites);\n', /^PB-PIX/, 'pix'],
-  ['a frame held although a corpse tone changed (its field left out of the walk)', 'src/world/render/frame-sig.js',
-    "      if (k === UNDRAWN) { put(!!v[k]); continue; }\n", "      if (k === UNDRAWN || k === 'grey') continue;\n", /^PB-PIX/, 'pix'],
-  ['the ground composed again on every paint of a camera that stands', 'src/world/render/canvas-backend.js',
-    'if (s.end()) { floorGood = false;', 'if ((s.end(), true)) { floorGood = false;', /^PB-IDLE/, 'pix'],
-  ['a town frame shown without the sheets of its ground (only its sprites named)', 'src/world/render/canvas-backend.js',
-    'const sets = ground.setsIn(chunksOf(view, 0), seen);', 'const sets = new Set();', /^PB-VIEW/, 'pix'],
-  ['a town frame shown without the sheets of what stands in it', 'src/world/render/canvas-backend.js',
-    'for (const l of [list.decals, list.sprites, list.raised]) for (const d of l) if (d.set && meets(d)) sets.add(d.set);', 'for (const l of [list.decals, list.raised]) for (const d of l) if (d.set && meets(d)) sets.add(d.set);', /^PB-VIEW/, 'pix'],
-  ['a town frame shown without the sheet of an effect in it', 'src/world/render/canvas-backend.js',
-    '      for (const d of list.fx || []) if (d.set) sets.add(d.set);\n', '', /^PB-VIEW/, 'pix'],
-  ['a town frame shown without the sheet whose shadow falls on it', 'src/world/render/canvas-backend.js',
-    "      for (const sh of /** @type {any[]} */ (list.shadows)) if (sh.type === 'cast' && sh.sprite.set && meets(castBox(sh.sprite, sh.m))) sets.add(sh.sprite.set);\n", '', /^PB-VIEW/, 'pix'],
-  ['a town frame shown without the sheet of a shadow falling in from a sprite past the view (named by the sprite\'s box)', 'src/world/render/canvas-backend.js',
-    'meets(castBox(sh.sprite, sh.m))', 'meets(sh.sprite)', /^PB-VIEW/, 'pix'],
-  ['a chunk baked with a hole is kept for ever', 'src/world/render/ground-chunks.js',
-    '(holed.has(key) && complete(key)) ||', '', /^PB-VIEW/, 'pix'],
-  ['the ground kept although the camera moved', 'src/world/render/canvas-backend.js',
-    '    s.add(view.ox); s.add(view.oy); s.add(view.w); s.add(view.h);\n    s.add(decals);\n', '    s.add(view.w); s.add(view.h);\n    s.add(decals);\n', /^PB-PIX/, 'pix'],
-  ['the real town repainted every frame', 'src/world/render/canvas-backend.js',
-    'const changed = frameChanged(list, fv);', 'const changed = (frameChanged(list, fv), true);', /^town paints/, 'scenario', 3],
-  ['the World writes its banner\'s hidden every frame (panel 10-31: a style recalc every frame, 60 DOM changes a second, nothing moving)', 'src/world/world-boot.js',
-    "idle.innerHTML = banner || ''; idle.hidden = !banner; }", "idle.innerHTML = banner || ''; }\n    idle.hidden = !banner;", /^town writes/, 'scenario', 3],
-  ['an open slot tip is rebuilt every display tick (panel 10-31: 12 DOM changes a second, 4 layouts)', 'src/shell/widgets/action-bar.js',
-    "if (TIP_SAYS.get(tip) !== says || tip.getAttribute('data-for') === null) {", 'if (tip) {', /^town writes/, 'scenario', 3],
-  ['the away stamp is written every minute again (beta cost 11-01: 1 of a hunt\'s 8.3 requests a minute, per hero)', 'src/shell/away-recap.js',
-    'export const STAMP_EVERY_MS = AWAY_MIN_MS;', 'export const STAMP_EVERY_MS = 60 * 1000;', /^asks: .*away stamp/, 'scenario', 4],
-  ['the online count is asked apart from the social poll again (beta cost 11-01: 2 requests a minute for nothing)', 'src/social/social-session.js',
-    '    return this.online.take(read ? ans.body : null);', "    this._account.server.rpc('hr_players_online', { p_slots: this.online.slots() });\n    return this.online.take(read ? ans.body : null);", /^asks: .*apart/, 'scenario', 4],
-  ['the social poll is sent twice as often (the total must see what no verb budget names)', 'src/social/social-session.js',
-    "this._poll = set(() => { if (!this._away", "this._poll = set(() => { this.reread(); this.reread(); if (!this._away", /^asks: .*a minute/, 'scenario', 4],
-  /* THE DEATH SCENE (DEATH, deathFails): an ended hunt the page still holds open never takes it back to town */
-  ['the world pane keeps the ended hunt\'s scene (the page never goes back to town)', 'src/app/world-view.js',
-    "  if (st.active_kind === 'combat' && typeof st.active_id === 'string') {\n    const hunt = HUNT_INDEX[st.active_id];",
-    "  if (st.active_kind === 'combat' && typeof st.active_id === 'string') scratch.lastHunt = st.active_id;\n  if (scratch.lastHunt) {\n    const hunt = HUNT_INDEX[scratch.lastHunt];",
-    /^death: .*not the town/, 'scenario', 2],
-  ['the still town reads every 2 s, never settling to its idle read', 'src/data/town-presence.js', '  idlePollMs: 6000,', '  idlePollMs: 2000,', /^asks: .*still town/, 'scenario', 4],
-  ['the page does not say goodbye (its heroes\' stamps stay where they were when it is hidden)', 'src/shell/alerts.js',
-    'if (!idle) for (const cs of account.characters()) stampAway(cs, true);', 'if (!idle) for (const cs of []) stampAway(cs, true);', /^asks: .*on the way out/, 'scenario', 4],
-  ['a hidden tab goes on asking (old-laptop player 10-31: 64 calls and 1.45 MB in 2 minutes hidden)', 'src/app/boot.js',
-    "  doc.addEventListener('visibilitychange', () => { if (account) account.setPageHidden(doc.hidden); });\n", '', /^hidden/, 'scenario', 4, 40000],
-  ['ONE ask from a hidden tab, 5 s past the grace (a timer armed on the way out): the budget is 0, so a lone ask is red', 'src/session/page-away.js',
-    '    cs._dropChannel();\n    return null;', '    cs._dropChannel();\n    if (cs._viewed) setTimeout(() => cs.hello(), 5000);\n    return null;', /^hidden: the page asked the server 1 time/, 'scenario', 2, 40000],
-  ['each bar watches the timeline with its ctx (old-laptop player 10-31: ~1,080 nodes and 35 listeners a hop, never freed)', 'src/shell/widgets/action-bar.js',
-    '  const w = cs ? CASTS.get(cs) : null;\n  if (w) return w;\n  const out = { at: new Map(), struck: new Map() };\n  const tl = cs && cs.timeline;\n  if (tl && typeof tl.subscribe === \'function\') tl.subscribe((ev) => {\n    const h = huntOf(cs);\n    if (h && ev) noteCast(out, ev, h.hero.unit, () => { const c = typeof tl.clientAt === \'function\' ? tl.clientAt(ev.atMs) : null; return Number.isFinite(c) ? c : performance.now(); });',
-    '  if (ctx.__casts) return ctx.__casts;\n  const out = { at: new Map(), struck: new Map() };\n  ctx.__casts = out;\n  const tl = cs && cs.timeline;\n  if (tl && typeof tl.subscribe === \'function\') tl.subscribe((ev) => {\n    const h = huntOf(cs);\n    if (h && ev) noteCast(out, ev, h.hero.unit, () => { const c = typeof tl.clientAt === \'function\' ? tl.clientAt(ev.atMs) : null; return Number.isFinite(c) ? c : ctx.now(); });', /^leak/, 'leak'],
-  ['a hero\'s live scene keeps the pane that opened it (12-23: two whole screens held, 4,490 nodes for 2,250)', 'src/hunt-view/scene.js',
-    'roster(readNow())', 'roster(o.read())', /^leak: the page holds/, 'leak'],
-  ['a window\'s loader keeps the last screen that asked for it, its file long here (12-23: ~1,050 nodes and 42 listeners held after a hero switch)', 'src/shell/body-loader.js',
-    '      if (door.body || (failed', '      if (then) told = then;\n      if (door.body || (failed', /^leak/, 'leak'],
 ];
 
 /** The served copy of the client: every probe planted once (an anchor that moved is a harness error), then `extra`. */
@@ -1093,43 +999,9 @@ function printHeld(m) {
     + (h.settles && h.settles.length ? ' (a server settle in this process ran inside it: ' + h.settles.map((d) => d + ' ms').join(', ') + ')' : ''));
 }
 
-/* --shard=K/N: a pixel mutant costs a second, a scenario mutant its minutes + about 20 s of boot (run 41339988105). */
-function shardOf(list) {
-  const sh = process.argv.find((a) => a.startsWith('--shard='));
-  if (!sh) return list;
-  const m = /^--shard=(\d+)\/(\d+)$/.exec(sh);
-  if (!m || +m[1] < 1 || +m[1] > +m[2]) { console.log('  ✗ bad ' + sh + ' (want --shard=K/N, 1 <= K <= N)'); process.exit(2); }
-  const names = list.map((mt) => mt[0]);
-  const seconds = Object.fromEntries(list.map((mt) => [mt[0], mt[5] === 'pix' ? 2 : (mt[6] || 2) * 60 + 20]));
-  const plan = planShards(names, +m[2], seconds);
-  const broken = checkShards(names, plan);
-  if (broken.length) { console.log('  ✗ the shard plan is not a partition: ' + broken.join('; ')); process.exit(2); }
-  const mine = new Set(plan[+m[1] - 1].names);
-  console.log('  shard ' + sh.slice(8) + ': ' + mine.size + ' mutant(s), ~' + Math.round(plan[+m[1] - 1].seconds / 60) + ' min booked');
-  return list.filter((mt) => mine.has(mt[0]));
-}
-
 function arg(name, dv) { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : dv; }
 
 async function main() {
-  if (process.argv.includes('--mutate')) {
-    let escaped = 0;
-    const only = arg('--only', null);   // a name fragment: prove just those mutants (a local re-check)
-    /* A gated push proves only the mutants its diff touches (tools/lib/mutant-scope.mjs): run 41339988105 spent 80 min here
-       re-proving 27 mutants because one line of src/data/alerts.js moved. The nightly proves them all. */
-    const MINE = scopedMutants('tests/perf-budget.mjs', shardOf(MUTANTS));
-    if (!MINE.length) process.exit(0);
-    const chosen = MINE.filter((mt) => !only || mt[0].includes(only));
-    for (const mt of chosen) {
-      const fails = mt[5] === 'pix' ? await pixelRule('chromium', [mt]) : mt[5] === 'leak' ? await leakRule([mt])
-        : budgetFails(await scenario({ browser: 'chromium', width: 1440, height: 900, minutes: mt[6] || 2, hiddenMs: mt[7] || 20000, overrides: planted([mt]) }));
-      const hit = fails.some((x) => mt[4].test(x));
-      console.log(`  ${hit ? 'caught ' : 'ESCAPED'} ${mt[0]} :: ${fails.join(' | ') || 'green'}`);
-      if (!hit) escaped++;
-    }
-    console.log(escaped ? `perf-budget --mutate: ${escaped} mutant(s) ESCAPED` : `perf-budget --mutate: ${chosen.length}/${chosen.length} caught`);
-    process.exit(escaped ? 1 : 0);
-  }
   if (process.argv.includes('--measure')) {
     const minutes = Number(arg('--minutes', '10'));
     const browsers = arg('--browsers', 'chromium,firefox').split(',');

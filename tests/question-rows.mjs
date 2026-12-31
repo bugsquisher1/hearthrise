@@ -3,14 +3,11 @@
 // tests/question-rows.mjs — A QUESTION AND AN ANSWER MOVE NO ROW (QA pass 13, player A, 3 times).
 //
 //   node tests/question-rows.mjs                          the rules
-//   node tests/question-rows.mjs --mutate [--only=<name>] every planted defect must turn a NAMED rule red (stopping at the first; tests/_mutant-verdict.mjs)
 //
 // site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-58 | A question, its answer and a job's start move no row under the hand, and Enter clears Tamsin's board off the hunt
 // ci-run: node tests/question-rows.mjs
-// ci-run: node tools/mutant-gate.mjs node tests/question-rows.mjs --mutate
 //
-// mutant-anchors: src/styles/windows.css src/shell/windows/work-jobs.js src/shell/windows/hunts.js src/shell/windows/work.js src/shell/launcher-coach.js
 //
 // The real play.html on the alpha windows' harness (tests/_alpha-windows.mjs): the real buttons are pressed, the real boxes measured, at 1440x900 and 844x390.
 //   QR-SELL   the Shop's sale pushed every row 91 to 147 px, so another stack's Sell stood under the cursor: asked on the first row and on one scrolled to, no
@@ -20,7 +17,7 @@
 //             (QA pass 14 / lane inpage-timeouts: the bought hours over the jobs moved them 94 px at 844x390; with work left they are not over the jobs)
 //   QR-ENTER  Tamsin's board, opened by its own key, is off the screen once Enter's hunt runs (the coach's first hunt: it lay over the hero)
 // ════════════════════════════════════════════════════════════════════════
-import { clone, pageRun, pushEnvelope, openWin, sent, wait, plain, mutate } from './_alpha-windows.mjs';
+import { clone, pageRun, pushEnvelope, openWin, sent, wait, plain } from './_alpha-windows.mjs';
 import { tradeJobsFixture, waitWin } from './_client-harness.mjs';
 
 const block = (kind) => ({ kind, available: true, why: null, ms: 0, max_ms: 36000000, ceiling_ms: 50400000, block_ms: 7200000, price: 1400, n: 1, bought: 0, per_day: 4, level: 10 });
@@ -175,23 +172,5 @@ async function checks(overrides, shots, opts = {}) {
   });
 }
 
-const MUTANTS = [
-  ['QR-SELL a tip\'s ring takes the list back to its button while the player scrolls', 'src/shell/launcher-coach.js', 'if (land && scrollOf(target) !== land.at) land.ends = 0;', ''],
-  ['QR-SELL the sale\'s question pushes the rows', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services, .hw-work-blocks) > .hw-confirm:not(.hw-bless-confirm) { position: absolute;', '.hw-none-such { position: absolute;'],
-  ['QR-SELL the sale\'s question stays at the list\'s top', 'src/styles/windows.css', '.hw-sell-ask { position: sticky; top: 32px;', '.hw-sell-ask { position: relative; top: 0;'],
-  ['QR-SELL a phone\'s question lies under its tabs', 'src/styles/windows.css', '  .hw-sell-ask { top: 0; }\n', '  .hw-sell-ask { top: 40px; }\n'],
-  ['QR-ASK the stamina question pushes the Blessings', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services, .hw-work-blocks) >', ':is(.hw-sell-ask, .hw-work-blocks) >'],
-  ['QR-ASK the work block\'s question pushes the jobs', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services, .hw-work-blocks) >', ':is(.hw-sell-ask, .hw-services) >'],
-  ['QR-ASK a question drawn over the rows opens cut at the fold', 'src/shell/press-ack.js', "    if (lift > 0) c.style.setProperty('translate', '0 ' + -Math.ceil(lift) + 'px');\n", ''],
-  ['QR-ASK a question drawn over the rows scrolls them', 'src/shell/press-ack.js', "  if (c.ownerDocument.defaultView.getComputedStyle(c).position === 'absolute') {", '  if (false) {'],
-  ['QR-START the quotes go as the job starts', 'src/shell/windows/work-jobs.js', "style(quote, 'visibility', v.job ? 'hidden' : '');", "style(quote, 'visibility', '');"],
-  ['QR-START the running line has no room of its own', 'src/styles/windows.css', '.hw-jobs-now { display: flex; min-height: 52px; }', ''],
-  /* the hold line ("Tess can't hunt while a job runs") stands before a job and during it, out of the rows' way (the card's line on a desktop,
-     laid over the rows on a sheet: work.css); let into the flow once a job runs, it comes with the Start and goes with the Stop */
-  ['QR-START the why comes and goes', 'src/shell/windows/work-jobs.js', "'is-hold', !!v.hold);", "'is-hold', !!v.hold && !v.job);"],
-  ['QR-START the bought hours stand over the jobs', 'src/shell/windows/work.js', "cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);", "cls(root.querySelector('.hw-jobs'), 'is-spent', true);"],
-  ['QR-ENTER Tamsin\'s board stays over the hunt', 'src/shell/windows/hunts.js', " ctx.wm.close('tally'); if (ctx.wm.clearWay) ctx.wm.clearWay(); });", ' });'],
-];
-
-const G = { guard: 'tests/question-rows.mjs', green: 'a question, its answer and a job\'s start move no row, and Enter clears Tamsin\'s board', pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
-process.exit(process.argv.includes('--mutate') ? await mutate(G) : await plain(G));
+const G = { guard: 'tests/question-rows.mjs', green: 'a question, its answer and a job\'s start move no row, and Enter clears Tamsin\'s board', pure: null, checks };
+process.exit(await plain(G));

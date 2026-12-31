@@ -1,0 +1,19 @@
+# The outside watch on Cloudflare's free plan (worker.js says what it uses of it). tools/outside-watch.local.mjs deploys it.
+name = "outside-watch"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+# No address of any kind: nobody can ask it anything or use up its free day.
+workers_dev = false
+preview_urls = false
+
+[triggers]
+crons = ["* * * * *"]
+
+[[durable_objects.bindings]]
+name = "WATCH"
+class_name = "OutsideWatch"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["OutsideWatch"]
+# Secrets, set by the tool and never written here: SETTINGS, DISCORD_WEBHOOK, SUPABASE_READ_TOKEN, WATCH_KEY.

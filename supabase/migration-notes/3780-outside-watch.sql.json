@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-sim7p5, 2026-12-31): one read a minute for the outside watch (services/outside-watch), refused without its key, and an alert when that watch goes quiet. Database numbers only, no player data, no player row written. EDGE-ORDER: either. Until a key is set it refuses everybody. NEEDS: Security reads it (a new function anon may call)."
+}

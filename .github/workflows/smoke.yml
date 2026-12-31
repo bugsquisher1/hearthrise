@@ -5010,6 +5010,13 @@ jobs:
         run: |
           node tests/outage-watch.mjs
           node tools/mutant-gate.mjs node tests/outage-watch.mjs --mutate
+      # tests/outside-watch.mjs
+      - name: The outside watch tells of a stopped database while it is stopped
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/outside-watch.mjs
+          node tools/mutant-gate.mjs node tests/outside-watch.mjs --mutate
       # tests/own-party-split.mjs
       - name: Own heroes hunting one ground apart - said once, one press makes them a party, a close is kept
         if: ${{ !cancelled() }}

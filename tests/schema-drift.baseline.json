@@ -1546,6 +1546,7 @@
    "hr_outfit_owned(p_user uuid, p_slot integer)",
    "hr_outfit_set(p_slot integer, p_outfit text, p_colors jsonb, p_idem uuid)",
    "hr_outfit_view(p_user uuid, p_slot integer)",
+   "hr_outside_watch(p_key text, p_detail boolean, p_since timestamp with time zone, p_evidence jsonb)",
    "hr_own_press_due(p_user uuid, p_slot integer, p_seated timestamp with time zone)",
    "hr_partied(p_user uuid, p_slot integer)",
    "hr_party_alone(p_party uuid, p_less_user uuid, p_less_slot integer)",

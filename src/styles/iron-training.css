@@ -17,7 +17,7 @@
 :root[data-ui="iron"] .tr-side { min-width: 0; min-height: 562px; }
 :root[data-ui="iron"] .tr-wings { display: none; }
 :root[data-ui="iron"] .tr .ik-sec { margin: calc(4 * var(--m-ap)) 0 calc(2 * var(--m-ap)); }
-@media (min-height: 1000px) { :root[data-ui="iron"] .tr:not(.is-running) :is(.tr-a, .tr-c, .tr-wing) .ik-sec { margin-top: calc(8 * var(--m-ap)); } }   /* a tall screen has the room: each part stands apart */
+@media (min-width: 1600px) and (min-height: 960px) { :root[data-ui="iron"] .tr:not(.is-running) :is(.tr-a, .tr-c, .tr-wing) .ik-sec { margin-top: calc(8 * var(--m-ap)); } :root[data-ui="iron"] .tr:not(.is-running) .tr-wing > .tr-opt-head { margin-top: calc(14 * var(--m-ap)); } }   /* a tall screen has the room: each part stands apart */
 :root[data-ui="iron"] :is(.tr-a, .tr-c) > :first-child > .ik-sec:first-child, :root[data-ui="iron"] .tr-c > :first-child:empty + div > .ik-sec:first-child { margin-top: 0; }
 :root[data-ui="iron"] .tr-note { font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .tr-note.is-dim { color: var(--k-count); }

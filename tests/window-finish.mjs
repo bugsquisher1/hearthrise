@@ -133,7 +133,7 @@ const MUTANTS = [
   ['WF-4 the settings keep half the window', 'src/styles/iron-social.css', '.so-low:has(> .so-guides:empty) { grid-template-columns: minmax(0, 1fr); }', '.so-low:has(> .so-guides:empty) { }'],
   ['WF-6 Deaths is a line in its corner', 'src/styles/iron-character.css', '.ic-deaths > .ic-mut:only-child { display: grid;', '.ic-deaths > .ic-mut:only-child { display: block;'],
   ['WF-7 a centered window pops in', 'src/styles/shell.css', '.hs-win.is-entering { animation: ik-in', '.hs-win:not(.is-modal).is-entering { animation: ik-in'],
-  ['WF-8 the picture takes a laptop\'s height', 'src/styles/iron.css', '@media (min-height: 900px) {\n  @container tally', '@media (min-height: 90px) {\n  @container tally'],
+  ['WF-8 the picture takes a laptop\'s height', 'src/styles/iron.css', '@media (min-width: 1600px) and (min-height: 960px) {\n  @container tally', '@media all {\n  @container tally'],
   ['WF-5 the bullets are typed', 'src/shell/release-notes.js', "!b && r.startsWith('• ')", 'false'],
 ];
 

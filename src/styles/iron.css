@@ -91,7 +91,7 @@
   :root[data-ui="iron"] .hw-tally .ht-row.has-face > .ht-face { width: 36px; height: 36px; }
 }
 /* Tamsin at her table, her name, the day's count and her words beside her; a laptop's height is the tasks' own (all nine stand whole at 1366x768) */
-@media (min-height: 900px) {
+@media (min-width: 1600px) and (min-height: 960px) {
   @container tally (min-width: 760px) {
     :root[data-ui="iron"] .hw-tally .ht-say { grid-template: auto auto 1fr / calc(186 * var(--m-ap)) minmax(0, 1fr) auto; column-gap: 20px; align-items: start; margin-bottom: 14px; }
     :root[data-ui="iron"] .hw-tally .ht-say::before { content: ''; grid-area: 1 / 1 / 4 / 2; height: calc(80 * var(--m-ap)); background: url('../../assets/ui/iron/shop/tally-table.png') 0 0 / 100% 100%; image-rendering: pixelated; box-shadow: 0 0 0 var(--m-ap) var(--k-void), 0 0 0 calc(1.5 * var(--m-ap)) var(--k-bronze-dd); }

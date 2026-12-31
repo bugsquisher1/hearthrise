@@ -17,7 +17,7 @@ export const QUESTS = {
   level: 'Nível {level}',
   later: 'Mais Tarde',
   finished: 'Concluídas',
-  ready_head: 'Prontas para Receber',
+  ready_head: 'Recompensas a Receber',
   now_head: 'Em Andamento',
   goal_head: 'Objetivo',
   watch: 'Seus heróis lutam sozinhos. A vitória depende das escolhas que você faz antes da partida.',

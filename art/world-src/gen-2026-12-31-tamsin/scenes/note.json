@@ -1,0 +1,38 @@
+{
+ "scene_a": {
+  "job": "3a21f72d-4ec7-41e3-9cad-eeaf11bd857e",
+  "seed": 3101,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A wide low interior scene. At the right, from the chest up, stands Tamsin Reeve, a sturdy weathered country woman of about fifty-five who ran a grain mill for thirty years: a square sun-browned face with a dry half smile and one raised eyebrow, a thick grey-streaked brown braid over one shoulder, a wide flat-brimmed straw hat pushed back so her whole face shows, an old brown wool coat with a patched collar over a cream shirt. She leans on the table with both forearms, facing the viewer. Behind her a dark plank wall. On the wall at the left and in the middle hangs one wide wooden notice board with eight small cream paper slips pinned to it, each slip blank with two or three plain dark lines for writing, one slip with a tiny drawing of a rat, and beside the board two bundles of notched wooden tally sticks hang from nails. A small amber lantern hangs from the ceiling. Along the bottom a rough wooden table with an open ledger, an inkwell and quill, and a small stack of gold coins. Dark fantasy medieval pixel art, hand placed pixels, hard edged flat shades, warm lamp light from above, dark corners, no text, no letters, no frame, no border, no other people.",
+  "status": "completed",
+  "usage": 6
+ },
+ "scene_b": {
+  "job": "ae20be57-b4cc-4fc3-b947-a74b3b83bcb9",
+  "seed": 3102,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A wide low interior scene. At the right, from the chest up, stands Tamsin Reeve, a sturdy weathered country woman of about fifty-five who ran a grain mill for thirty years: a square sun-browned face with a dry half smile and one raised eyebrow, a thick grey-streaked brown braid over one shoulder, a wide flat-brimmed straw hat pushed back so her whole face shows, an old brown wool coat with a patched collar over a cream shirt. She holds up one short notched wooden tally stick in her right hand, facing the viewer. Behind her a dark plank wall. On the wall at the left and in the middle hangs one wide wooden notice board with eight small cream paper slips pinned to it, each slip blank with two or three plain dark lines for writing, one slip with a tiny drawing of a rat, and beside the board two bundles of notched wooden tally sticks hang from nails. A small amber lantern hangs from the ceiling. Along the bottom a rough wooden table with an open ledger, an inkwell and quill, and a small stack of gold coins. Dark fantasy medieval pixel art, hand placed pixels, hard edged flat shades, warm lamp light from above, dark corners, no text, no letters, no frame, no border, no other people.",
+  "status": "completed",
+  "usage": 6
+ },
+ "scene_c": {
+  "job": "4c66ea76-b762-4949-992d-2c98e6e0d8dc",
+  "seed": 3103,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A wide low interior scene. At the right, from the chest up, stands Tamsin Reeve, a sturdy weathered country woman of about fifty-five who ran a grain mill for thirty years: a square sun-browned face with a dry half smile and one raised eyebrow, a thick grey-streaked brown braid over one shoulder, a wide flat-brimmed straw hat pushed back so her whole face shows, an old brown wool coat with a patched collar over a cream shirt. One hand rests on the open ledger, a quill in it, her eyes on the viewer. Behind her a dark plank wall. On the wall at the left and in the middle hangs one wide wooden notice board with eight small cream paper slips pinned to it, each slip blank with two or three plain dark lines for writing, one slip with a tiny drawing of a rat, and beside the board two bundles of notched wooden tally sticks hang from nails. A small amber lantern hangs from the ceiling. Along the bottom a rough wooden table with an open ledger, an inkwell and quill, and a small stack of gold coins. Dark fantasy medieval pixel art, hand placed pixels, hard edged flat shades, warm lamp light from above, dark corners, no text, no letters, no frame, no border, no other people.",
+  "status": "completed",
+  "usage": 6
+ },
+ "scene_d": {
+  "job": "4ce1c4ea-35f0-4db1-bd0b-e3d022457373",
+  "seed": 3104,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A wide low interior scene. At the right, from the chest up, stands Tamsin Reeve, a sturdy weathered country woman of about fifty-five who ran a grain mill for thirty years: a square sun-browned face with a dry half smile and one raised eyebrow, a thick grey-streaked brown braid over one shoulder, a wide flat-brimmed straw hat pushed back so her whole face shows, an old brown wool coat with a patched collar over a cream shirt. She leans on the table with both forearms, facing the viewer, the lantern close beside her lighting her face. Behind her a dark plank wall. On the wall at the left and in the middle hangs one wide wooden notice board with eight small cream paper slips pinned to it, each slip blank with two or three plain dark lines for writing, one slip with a tiny drawing of a rat, and beside the board two bundles of notched wooden tally sticks hang from nails. A small amber lantern hangs from the ceiling. Along the bottom a rough wooden table with an open ledger, an inkwell and quill, and a small stack of gold coins. Dark fantasy medieval pixel art, hand placed pixels, hard edged flat shades, warm lamp light from above, dark corners, no text, no letters, no frame, no border, no other people.",
+  "status": "completed",
+  "usage": 6
+ }
+}

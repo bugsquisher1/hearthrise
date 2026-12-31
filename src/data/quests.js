@@ -69,6 +69,21 @@ export const QUESTS = Object.freeze([
   row('mosslight', 16, [], { fact: 'hunted', arg: 'mosslight_glade', n: 1 }, { card: 'into_the_thicket', win: 'hunts' }, [['each', 'flint_ring', 1]]),
   row('imbue', 16, [], { fact: 'imbue', n: 1 }, { win: 'skills-trade', after: 'mosslight' }, [['lead', 'magic_essence', 10]]),
   row('maze', 18, [], { fact: 'hunted', arg: 'quickthorn_maze', n: 1 }, { card: 'into_the_thicket', win: 'hunts' }, [['each', 'flint_ring', 1]]),
+  /* PAST THE FIRST DAYS (2026-12-30: the quests ended at Level 18, and six of the twelve accounts that had stopped stood at Level 16 to 19): a boss on each ground that opens up to
+     Level 85, and the Tower's first ten floors. Every account that hunted one of these grounds had beaten its boss. Gear of the Level, keys and salts, never gold or XP: measured on three
+     real parties at Levels 40 to 45, the Level 30 gear moved neither their Level XP nor their gold (tools/real-parties/run.mjs) */
+  row('floors', 20, [], { fact: 'tower', n: 10 }, { win: 'tower' }, [['lead', 'tower_key_silver', 1]]),
+  row('yew', 22, [], { fact: 'felled', arg: 'sir_yew', n: 1 }, { win: 'hunts' }, [['each', 'houndskin_cloak', 1]]),
+  row('brill', 24, [], { fact: 'felled', arg: 'sergeant_brill', n: 1 }, { win: 'hunts' }, [['lead', 'temper_salts', 20]]),
+  row('coppercap', 32, [], { fact: 'felled', arg: 'chief_coppercap', n: 1 }, { win: 'hunts' }, [['pick', 'steel_weapon', 1]]),
+  row('furnace', 36, [], { fact: 'felled', arg: 'the_old_furnace', n: 1 }, { win: 'hunts' }, [['each', 'steel_gloves', 1]]),
+  row('ford', 40, [], { fact: 'felled', arg: 'bannerman', n: 1 }, { win: 'hunts' }, [['lead', 'tower_key_silver', 2]]),
+  row('coldwell', 45, [], { fact: 'felled', arg: 'coldwell', n: 1 }, { win: 'hunts' }, [['lead', 'fine_temper_salts', 20]]),
+  row('slake', 50, [], { fact: 'felled', arg: 'color_sergeant', n: 1 }, { win: 'hunts' }, [['pick', 'mithril_weapon', 1]]),
+  row('hask', 55, [], { fact: 'felled', arg: 'captain_hask', n: 1 }, { win: 'hunts' }, [['each', 'mithril_belt', 1]]),
+  row('hobb', 62, [], { fact: 'felled', arg: 'foreman_hobb', n: 1 }, { win: 'hunts' }, [['lead', 'tower_key_gold', 1]]),
+  row('provost', 70, [], { fact: 'felled', arg: 'provost', n: 1 }, { win: 'hunts' }, [['pick', 'rune_weapon', 1]]),
+  row('gatekeeper', 85, [], { fact: 'felled', arg: 'gatekeeper', n: 1 }, { win: 'hunts' }, [['lead', 'tower_key_gold', 2]]),
   /* the two that need another player stand last, so nothing waits behind them */
   row('friend', 6, [], { fact: 'friend', n: 1 }, { win: 'friends' }, [['lead', 'temper_salts', 10]]),
   row('clan', 15, ['clan'], { fact: 'clan', n: 1 }, { win: 'clan' }, [['lead', 'tower_key_bronze', 1]]),

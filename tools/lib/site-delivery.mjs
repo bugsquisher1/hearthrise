@@ -95,6 +95,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/report-stage.js': 'src/shell/windows/hunt-summary-iron.js imports the Hunt Report\'s stage by URL with the first report under the new interface',
   'src/shell/windows/gift.js': 'src/shell/renderers.js imports the Christmas popup by URL the first time an account that may still pick stands in town, or on Choose under Outfit',
   'src/shell/windows/arena.js': 'src/shell/renderers.js imports the Arena by URL on the window\'s first open, and the fight\'s film with it (src/shell/arena-watch.js)',
+  'src/shell/windows/book-iron/collection.js': 'src/shell/windows/quests.js imports the Book\'s Collection by URL for the Goals\' count, once the Quests window is open',
   'src/shell/windows/trials.js': 'src/shell/windows/trials-door.js imports Boss Trials by URL on the window\'s first open',
   'src/shell/windows/trials-film.js': 'src/shell/windows/trials.js imports the film of a try by URL when Watch Fight is first pressed',
   'src/shell/windows/recruit.js': 'src/shell/renderers.js imports Recruit Heroes by URL on the window\'s first open (?ui=iron)',

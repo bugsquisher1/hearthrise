@@ -36,6 +36,7 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 /* The files that draw an item's icon and need no line of their own: the word by word reason. */
 const NO_ROW = Object.freeze({
   'src/shell/widgets/bits.js': 'the icon itself',
+  'src/shell/long-goals.js': 'the picture of the next equipment tier: the goal is the Level it asks, and nothing is bought or worn there',
   'src/shell/arena-watch.js': 'the weapon type an arena fighter picked: its kit is on loan at one Level for everybody, and asks nothing of the hero',
   'src/shell/widgets/vitals-hub.js': 'the food in the bar',
   'src/shell/windows/game-master-items.js': 'what a player sold or broke down, as the Game Master reads it: no hero of the viewer\'s',

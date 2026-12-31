@@ -1911,9 +1911,9 @@
 .hq-pick > small { font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-count, var(--ink-2)); }
 .hq-pick[aria-pressed="true"] { border-color: var(--k-title, var(--gold)); background: color-mix(in srgb, var(--k-title, var(--gold)) 18%, transparent); }
 /* a longer goal: how far it is, over its bar */
-.hq-row > img { flex: none; width: 32px; height: 32px; image-rendering: pixelated; }
-.hq-far { flex: none; width: 132px; display: grid; gap: 5px; font: 600 var(--t-micro)/1.2 var(--f-ui); font-variant-numeric: tabular-nums; text-align: right; color: var(--k-value); }
+.hq-row > img { flex: none; image-rendering: pixelated; }
+.hq-far { flex: none; width: 132px; display: grid; gap: 6px; font-size: var(--t-micro); text-align: right; color: var(--k-value); }
 .hq-far > i { display: block; height: 6px; background: var(--k-void, var(--bg-0)); box-shadow: 0 0 0 1px var(--k-groove, var(--line)); }
-.hq-far > i > i { display: block; height: 100%; background: linear-gradient(var(--k-xp-0, var(--gold)) 34%, var(--k-bronze, var(--gold)) 34%); }
+.hq-far > i > i { display: block; height: 100%; background: var(--k-bronze, var(--gold)); }
 .hq-row.is-name { justify-content: space-between; padding: 3px 0; border: 0; }
 .hq-row.is-name :is(b, span) { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-count); }

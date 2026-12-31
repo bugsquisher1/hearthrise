@@ -59,7 +59,7 @@ function shelfOf(ctx, log, again) {
 }
 function goalRow(ctx, g) {
   const go = gotoAttr(g.to);
-  return '<li class="hq-row hq-goal">' + goalIconHtml(ctx.glyphs, g.icon) + '<span class="hq-what"><b>' + esc(g.name) + '</b><span>' + esc(g.what) + '</span>' + (g.more ? '<small>' + esc(g.more).replace(/\n/g, '<br>') + '</small>' : '')
+  return '<li class="hq-row hq-goal">' + goalIconHtml(ctx.glyphs, g.icon) + '<span class="hq-what"><b>' + esc(g.name) + '</b>' + (g.what ? '<span>' + esc(g.what) + '</span>' : '') + (g.more ? '<small>' + esc(g.more).replace(/\n/g, '<br>') + '</small>' : '')
     + '</span><span class="hq-far">' + esc(goalCount(g)) + '<i aria-hidden="true"><i style="width:' + Math.floor(100 * Math.min(1, g.have / g.need)) + '%"></i></i></span>'
     + (go ? '<button type="button" class="hh-tool"' + go + ' aria-label="' + esc(t('tasks.view') + ': ' + g.name) + '">' + esc(t('tasks.view')) + '</button>' : '') + '</li>';
 }

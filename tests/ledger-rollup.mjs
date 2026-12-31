@@ -348,7 +348,7 @@ const LIFETIME_READERS_PINNED = {
     + 'player\'s id on the old ones. Owner: Backend Architect; it stays as long as the deletion does.'],
   hr_market_sale_tell: [1, 'A SALE\'S MESSAGE (1803-market-sale-push.sql). It reads no lifetime fact: a trigger on the sale reads the one ledger row the same '
     + 'transaction wrote (at = new.at), so the prune cannot have reached it. Owner: Backend Architect; it stays as long as the message does.'],
-  hr_quest_fact: [2, 'FIRST STEPS QUESTS (3592-account-quests.sql, again whole in 3642-work-quests.sql): "bought equipment" and "burned by hand" of an account, asked only while the quest is unpaid; '
+  hr_quest_fact: [2, 'FIRST STEPS QUESTS (3592-account-quests.sql, again whole in 3642-work-quests.sql and 3693-later-quests.sql): "bought equipment" and "burned by hand" of an account, asked only while the quest is unpaid; '
     + 'the payment is a row of its own and no prune touches it. The worst a prune does is ask again for a purchase or a burn made 90 days ago and never claimed. '
     + 'Owner: Backend Architect; to be kept as facts of their own by 2027-03-31, 90 days after the quests go live.'],
 };

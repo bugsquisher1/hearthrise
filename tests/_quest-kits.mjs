@@ -26,6 +26,9 @@ const TEN = Object.freeze({
 });
 const bySet = (f) => Object.freeze(Object.fromEntries(Object.keys(START_BODY).map((s) => [s, f(s)])));
 
+const trueOf = (metal, wood, bow) => Object.freeze({ tank: metal + '_sword_true', dual_axes: metal + '_hatchets_true', club: metal + '_warhammer_true', mage: wood + '_wand_true', ranger: bow + '_true',
+  healer: wood + '_staff_true', javelin: metal + '_javelin_true', scythe: metal + '_scythe_true', grimoire: wood + '_grimoire_true', spirit_blades: metal + '_spirit_blades_true' });
+
 export const KITS = Object.freeze({
   gloves: bySet((s) => TRIM[START_BODY[s]][0]),
   belt: bySet((s) => TRIM[START_BODY[s]][1]),
@@ -39,6 +42,12 @@ export const KITS = Object.freeze({
   iron_belt: bySet((s) => TEN[START_BODY[s]].belt),
   helm: bySet((s) => TEN[START_BODY[s]].helm),
   pants: bySet((s) => TEN[START_BODY[s]].pants),
+  /* past the first days: the True weapon of a Level (a step over the plain one), and Fine gloves and belts in the set's weight */
+  steel_weapon: trueOf('steel', 'willow', 'willow_longbow'),
+  mithril_weapon: trueOf('mithril', 'maple', 'maple_bow'),
+  rune_weapon: trueOf('rune', 'yew', 'yew_bow'),
+  steel_gloves: bySet((s) => ({ bronze_platebody: 'steel_gauntlets_fine', leather_body: 'boarhide_gloves_fine', apprentice_body: 'scholar_gloves_fine' })[START_BODY[s]]),
+  mithril_belt: bySet((s) => ({ bronze_platebody: 'mithril_belt_fine', leather_body: 'snakeskin_belt_fine', apprentice_body: 'warlock_belt_fine' })[START_BODY[s]]),
   dummy: Object.freeze({ tank: 'training_sword_12h_bound', dual_axes: 'training_sword_12h_bound', club: 'training_sword_12h_bound', scythe: 'training_sword_12h_bound',
     ranger: 'training_bow_12h_bound', javelin: 'training_bow_12h_bound', mage: 'training_wand_12h_bound', healer: 'training_wand_12h_bound', grimoire: 'training_wand_12h_bound', spirit_blades: 'training_wand_12h_bound' }),
 });

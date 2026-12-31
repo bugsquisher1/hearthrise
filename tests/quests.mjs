@@ -5,7 +5,7 @@
 //   node tests/quests.mjs             the guard
 //   node tests/quests.mjs --selftest  each planted fault must go red
 //
-//   Q-1  the server's two tables hold src/data/quests.js row for row (3642-work-quests.sql)
+//   Q-1  the server's two tables hold src/data/quests.js row for row (3693-later-quests.sql)
 //   Q-2  every reward is an item of the game, every window a window, every card a tutorial row, every line in the text table
 //   Q-3  FIRST STEPS IS ONE SITTING: eight steps, all of them on offer from Level 5; a window it holds opens with its own step and never shuts again, and
 //        Skip Tutorial leaves exactly the windows an older account of that Level has
@@ -37,6 +37,8 @@
 //   Q-16 the first ground can be started until its quest is done; the tutorial's meal is one small batch; the Hearth's View leads during a hunt too
 //   Q-34 AN ACCOUNT OLDER THAN THE QUESTS (Tyler 2026-12-30: "yeah they can have the optional ones if it doesn't break anything"): no First Step listed or paid, every window and part of
 //        the screen as before, no card, ring or lesson put away unless it presses View; what it did long ago is claimed at once, all together
+//   Q-43 PAST LEVEL 18 (2026-12-30): each later quest names a creature of an open hunting ground whose Levels have begun, its words name both and a way there, and View opens Hunts;
+//        from Level 20 to 85 no gap is over 15 Levels; and what the twelve pay an account, sold for its full item value, is under 20 minutes of a real party's gold at that Level
 //   Q-11 no card over a window it is not about; a followed quest shows with tips off; after the first reward a hunt has its warnings and no lessons
 // ci-step: client-guards | Quests - a new account is led by a short tutorial that pays, then by goals it picks, an older account loses nothing
 // ci-run: node tests/quests.mjs
@@ -53,6 +55,9 @@ import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
 import { RESIDUE_FIELDS } from '../src/session/residue.js';
 import { SHOW_EVERY_WINDOW } from '../src/data/the-path.js';
 import { QUESTS_TEXT } from '../src/data/text/quests.js';
+import { MONSTERS } from '../src/data/monsters.js';
+import { HUNT_INDEX } from '../src/data/hunts.js';
+import { HUNT_GROUNDS, OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 import { firstPickWaits, owedOf, questsOf, currentQuest, listedQuests, paysOf, choicesOf, takenAs, stepShuts, laterParts, rewardsReady, keepsLimit } from '../src/session/quest-sections.js';
 import { noteBossCard } from '../src/session/boss-hold.js';
 import { pathShows } from '../src/session/path-sections.js';
@@ -82,10 +87,10 @@ const questRows = () => SERVER_ORDER.map((id) => QUESTS.find((q) => q.id === id)
 const payRows = () => QUESTS.flatMap((q) => q.pays.flatMap(([who, what, qty]) => (Object.hasOwn(KITS, what)
   ? Object.keys(KITS[what]).sort().map((set) => [q.id, who, set, KITS[what][set], qty]) : [[q.id, who, '', what, qty]])));
 
-/* what stands on the server: 3642 wrote the catalogue and hr_quest_fact again whole, 3692 the view again, and it edits the claim; the rest is 3592's */
+/* what stands on the server: 3693 wrote the catalogue and hr_quest_fact again whole, 3692 the view again, and it edits the claim; the rest is 3592's */
 const file = (n) => readFileSync(new URL('../supabase/migrations/' + n, import.meta.url), 'utf8');
 const without = (sql, fn) => { const at = sql.indexOf('create or replace function public.' + fn + '('); return sql.slice(0, at) + sql.slice(sql.indexOf('end $fn$;', at)); };
-const SQL = file('3642-work-quests.sql') + file('3692-quests-for-all.sql') + ['hr_quest_fact', 'hr_quests_view'].reduce(without, file('3592-account-quests.sql'));
+const SQL = file('3693-later-quests.sql') + file('3692-quests-for-all.sql') + ['hr_quest_fact', 'hr_quests_view'].reduce(without, file('3592-account-quests.sql'));
 
 /* the rows an `insert into public.<table>` holds, each as its values */
 function sqlRows(sql, table) {
@@ -93,6 +98,7 @@ function sqlRows(sql, table) {
   return at < 0 ? [] : [...sql.slice(from, end).matchAll(/\(([^()]*)\)/g)].map((m) => m[1].split(',').map((v) => { const s = v.trim(); return s === 'null' ? null : s.startsWith("'") ? s.slice(1, -1) : Number(s); }));
 }
 
+const OPEN_LIST = Array.isArray(OPEN_GROUNDS) ? OPEN_GROUNDS : Object.keys(OPEN_GROUNDS);
 const DOC = { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: () => null };
 const hero = ({ level, quests, hunt = null, party = null, residue = {}, invite = false, gear = null, been = null, seal = false, work = null, queue = null, gates = null }) => {
   const sec = { quests: quests === undefined ? null : quests, hunt, party, party_people: party && party.members.map((m) => ({ seat: m.seat, user: m.user, name: m.name })), level: { xp: level * 100, level, into: 0, need: 100 } };
@@ -160,6 +166,18 @@ function run(x) {
   const same = (a, b) => JSON.stringify([...a].map((r) => JSON.stringify(r)).sort()) === JSON.stringify([...b].map((r) => JSON.stringify(r)).sort());
   ok('Q-1', same(sqlRows(x.sql, 'hr_quests'), questRows()), 'hr_quests is not src/data/quests.js');
   ok('Q-1', same(sqlRows(x.sql, 'hr_quest_pays'), payRows()), 'hr_quest_pays is not src/data/quests.js');
+
+  { const later = x.quests.filter((q) => q.level >= 20), lives = (g) => g.pockets.flatMap((p) => [...p.spawns, ...(p.pack || [])].map((s) => s.monster)), open_ = OPEN_LIST.map((h) => HUNT_GROUNDS[h] || h);
+    for (const q of later.filter((r) => r.done.fact === 'felled')) {
+      const homes = open_.filter((g) => lives(g).includes(q.done.arg)).map((g) => HUNT_INDEX[g.hunt]), at_ = homes.find((h) => h.band[0] <= q.level && h.band[1] >= q.level), says = QUESTS_TEXT['one_' + q.id] || '';
+      ok('Q-43', !!at_ && says.includes(at_.name) && (QUESTS_TEXT['one_' + q.id + '_in'] || '').includes('**' + at_.name + '**') && says.includes('Levels ' + at_.band[0] + ' to ' + at_.band[1]), q.id + ' sends a Level ' + q.level + ' party to ' + (homes.map((h) => h.name + ' ' + h.band) || 'no open ground'));
+      ok('Q-43', (QUESTS_TEXT['one_' + q.id + '_g'] || '').toLowerCase().includes(MONSTERS[q.done.arg].name.toLowerCase()) && q.win === 'hunts', q.id + ' never names who to beat');
+    }
+    const lv = later.map((q) => q.level);
+    ok('Q-43', later.length === 12 && lv.every((l, i) => l - (i ? lv[i - 1] : 18) <= 15), 'the later quests stand at Levels ' + lv);
+    /* tools/real-parties/run.mjs, Bold, Depth 25, 2026-12-30: P2 (Level 18) 89,000 gp an hour, P7 (Level 44) 141,000; twenty minutes of the lower one */
+    const worth = (id) => Object.values(x.pays().filter((r) => r[0] === id).reduce((m, [, who, set, item, qty]) => { (m[set] = m[set] || []).push((ITEMS[item].v || 0) * qty * (who === 'each' ? 4 : 1)); return m; }, {})).reduce((a, l) => Math.max(a, l.reduce((n, v) => n + v, 0)), 0);
+    for (const q of later) ok('Q-43', worth(q.id) <= 89000 / 3, q.id + ' pays goods worth ' + worth(q.id) + ' gp'); }
 
   const windows = new Set(LAUNCH), cards = new Set(HUNT_TUTORIAL.map((r) => r.id));
   for (const [q, , , item] of payRows()) ok('Q-2', Object.hasOwn(ITEMS, item), q + ' pays ' + item + ', no item of the game');
@@ -451,7 +469,7 @@ const NAMES = Object.fromEntries(['en', 'pt-BR', 'pl-PL'].map((lang) => {
 const isName = (lang, name) => { const n = NAMES[lang], s = name.toLowerCase(); return /^(?:\d+|\{\w+\})$/.test(name) || n.said.has(s) || n.like.some((re) => re.test(name)) || n.ends.some((e) => e.endsWith(' ' + s)) || (lang === 'pl-PL' && n.stems.has(stem(name))); };
 const strangers = (rows) => rows.flatMap((r) => [...r.text.matchAll(GOLD)].filter((m) => !isName(r.lang, m[1])).map((m) => r.lang + ' ' + r.id + ' "' + m[1] + '"'));
 const say_ = (id) => t('quests.one_' + id + '_in');
-const real = { coach: questCoach, once: atOnce, words: WORDS, marked, moment: momentOf, finale: finaleOf, find: firstFind, wearers: wearersOf, food: mealFacts, beside: besideSpot, fits: fitsAcross, older: olderText, deep: depthFactsOf, sql: SQL, first: firstPickWaits, keeps: keepsLimit, shuts: shutsAfter, choices: choicesOf, shows: pathShows, card: questCard, pays: payRows, ringed: ringedOnHud, cur: currentQuest, put: lessonsPut, parts: laterParts, town: inTownOnly, foot: questFootHtml, free: freeInSteps, invite: patchInvite, recruit: () => renderRecruit(), replay: canReplay, meal: mealNow, of: questsOf, css: [['iron', CSS('iron-hud')], ['phone', CSS('shell')], ['notices', CSS('windows')]] };
+const real = { quests: QUESTS, coach: questCoach, once: atOnce, words: WORDS, marked, moment: momentOf, finale: finaleOf, find: firstFind, wearers: wearersOf, food: mealFacts, beside: besideSpot, fits: fitsAcross, older: olderText, deep: depthFactsOf, sql: SQL, first: firstPickWaits, keeps: keepsLimit, shuts: shutsAfter, choices: choicesOf, shows: pathShows, card: questCard, pays: payRows, ringed: ringedOnHud, cur: currentQuest, put: lessonsPut, parts: laterParts, town: inTownOnly, foot: questFootHtml, free: freeInSteps, invite: patchInvite, recruit: () => renderRecruit(), replay: canReplay, meal: mealNow, of: questsOf, css: [['iron', CSS('iron-hud')], ['phone', CSS('shell')], ['notices', CSS('windows')]] };
 if (process.argv.includes('--selftest')) {
   const plants = [
     ['a reward raised on the server alone', { ...real, sql: SQL.replace("'turnip_juice', 40)", "'turnip_juice', 400)") }, 'Q-1'],
@@ -492,6 +510,9 @@ if (process.argv.includes('--selftest')) {
   plants.push(['an older account led by First Steps', { ...real, parts: (hs) => laterParts(hs.map((h) => ({ ...h, read: (k) => { const v = h.read(k); return k === 'quests' && v ? { ...v, led: true } : v; } }))) }, 'Q-34'],
     ['a quest speaks to an older account unasked', { ...real, coach: (ctx) => questCard(ctx, questsOf(ctx.character), { tips: true, followed: 'rare', stand: (_, c) => c }, () => ({ own: true })) }, 'Q-34'],
     ['First Steps paid to an older account', { ...real, sql: SQL.replace('v_q.ord < v_from', 'false') }, 'Q-34'], ['Claim All picks the weapon where one hero is open', { ...real, once: () => true }, 'Q-24'], ['a place seen long ago is walked to again', { ...real, once: (q, hs) => atOnce({ ...q, past: false }, hs) }, 'Q-34']);
+  const later1 = (id, f) => ({ ...real, quests: QUESTS.map((q) => (q.id === id ? f(q) : q)) });
+  plants.push(['a boss that lives nowhere open', later1('brill', (q) => ({ ...q, done: { ...q.done, arg: 'gnawler' } })), 'Q-43'], ['a boss 40 Levels over the party', later1('gatekeeper', (q) => ({ ...q, level: 45 })), 'Q-43'],
+    ['Levels 20 to 55 with no quest', { ...real, quests: QUESTS.filter((q) => q.level < 24 || q.level > 50) }, 'Q-43'], ['a quest pays a hundred weapons', { ...real, pays: () => payRows().map((r) => (r[0] === 'provost' ? [...r.slice(0, 4), 100] : r)) }, 'Q-43']);
   plants.push(['a finished step says its own name', { ...real, card: (...a) => { const c = questCard(...a); return c && c.claim ? { ...c, text: c.quest && QUESTS_TEXT['one_' + c.quest.id + '_t'] } : c; } }, 'Q-40'],
     ['a button renamed under its gold name', { ...real, words: WORDS.concat({ lang: 'en', id: 'x', text: 'Press **Begin Hunt**.' }) }, 'Q-35'], ['the marks drawn as they are written', { ...real, marked: (s) => s }, 'Q-35'],
     ['the choice of two stays over the player\'s own rules', { ...real, moment: (a) => momentOf(a, []) }, 'Q-36'], ['no better moment is offered', { ...real, moment: () => null }, 'Q-36'],

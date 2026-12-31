@@ -15,7 +15,6 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/quests.js';
 import { ABILITIES, TREE_SKILL_STEP } from '../data/abilities.js';
-import { roadOf } from '../data/roads.js';
 import { MATERIAL_TIERS } from '../data/gear-tiers.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { groundOfHunt } from '../data/hunt-grounds.js';
@@ -51,7 +50,7 @@ const ULTIMATE_OF = new Map(Object.values(ABILITIES).filter((a) => a.tree).map((
 function ultimate(cs) {
   const tl = talentsOf(cs), on = tl && roadNow(tl), a = on && ULTIMATE_OF.get(on.id);
   if (!a || on.at >= TREE_SKILL_STEP) return null;
-  return { name: a.n, what: t('quests.goal_ultimate'), have: on.at, need: TREE_SKILL_STEP, more: t('quests.goal_points', { tree: roadOf(on.id).n }), icon: { ability: a.id }, to: { win: 'talents', tab: null, find: null } };
+  return { name: a.n, what: t('quests.goal_ultimate'), have: on.at, need: TREE_SKILL_STEP, by: 'points', icon: { ability: a.id }, to: { win: 'talents', tab: null, find: null } };
 }
 
 function rank(cs, { log }) {
@@ -98,14 +97,14 @@ function ground(cs) {
 
 function gear(cs) {
   const { level } = levelOf(cs), m = MATERIAL_TIERS.find((x) => x.level > level);
-  return m ? { name: t('quests.goal_gear', { level: m.level }), what: t('quests.goal_tier'), have: level, need: m.level, by: 'level', icon: { item: m.id + '_helm' }, to: { win: 'shop', tab: 'buy', find: null } } : null;
+  return m ? { name: t('quests.goal_gear', { level: m.level }), what: '', have: level, need: m.level, by: 'level', icon: { item: m.id + '_helm' }, to: { win: 'shop', tab: 'buy', find: null } } : null;
 }
 
 /** A goal's picture, 32 px. */
 export const goalIconHtml = (glyphs, i) => (i.item ? itemIconHtml(glyphs, i.item) : i.ability ? actionIconHtml(glyphs, { type: 'ability', id: i.ability }) : i.sign ? signHtml(glyphs, i.sign)
   : i.src ? '<img src="' + esc(i.src) + '" alt="" width="32" height="32" decoding="async">' : '');
-/** How far it is: "7,464 / 10,000", or by Level "Level 17 / 18". */
-export const goalCount = (g) => (g.by === 'level' ? t('quests.goal_level', { have: g.have, need: g.need }) : whole(g.have) + ' / ' + whole(g.need));
+/** How far it is: "7,464 / 10,000", or by Level "Level 17 / 18", by Talent Points "3 / 8 Talent Points". */
+export const goalCount = (g) => (g.by ? t('quests.goal_' + g.by, { have: g.have, need: g.need }) : whole(g.have) + ' / ' + whole(g.need));
 
 const OF = Object.freeze({ ultimate, rank, title, tower, found, ground, gear });
 export function goalsOf(cs, { log = null, shelf = null, shown = () => true } = {}) {

@@ -43,6 +43,11 @@
     } catch (e) { return null; }
   }
 
+  function giveBack() {
+    var tab = win.HearthriseStorage.session, spent = Number(String(tab.get(RETRY_KEY) || '').split(':')[1]) || 1;
+    tab.set(RETRY_KEY, release + ':' + (spent - 1), { durable: true });
+  }
+
   /* this file's own words, in the page's language (language.js) */
   function words(english, portuguese, polish) { return win.HearthriseLanguage ? win.HearthriseLanguage.say(english, portuguese, polish) : english; }
 
@@ -76,7 +81,10 @@
   /* With the first screen up nothing is reloaded under the player: the file's own failure (an import) answers for it later. */
   function failedNow() {
     if (!shell.parentNode) return;
-    if (!win.HearthriseRetryLoad()) sayFailed();
+    var pause = spendRetry();
+    if (pause === null) { sayFailed(); return; }
+    /* The file may not be one this screen waits for, or the browser asked again and got it: with the screen up by now, no reload, and the go is given back. */
+    win.setTimeout(function () { if (shell.parentNode) win.location.reload(); else giveBack(); }, pause);
   }
 
   /* THE BAR TELLS THE TRUTH (QA 2026-12-04: it read full while nothing could be used). It counts only the

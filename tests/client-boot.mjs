@@ -465,6 +465,33 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         else if (docs.n !== 2) fails.push('B-19 [a preload] the page took ' + docs.n + ' document load(s), want 2');
         await s.ctx.close();
       }
+      /* A file this screen does not wait for, lost while the shell is up, and the form there before the reload's pause ends: nothing reloads under the
+         player, and the go is not spent (v0.3.60's full run, 2026-12-31: a busy machine cancelled such a file, and the form came and then the page reloaded).
+         The pause is drawn out, so a slow machine's form is still in time. */
+      {
+        const s = await fresh();
+        const docs = docsOf(s.page);
+        let lost = null;
+        const gone = new Promise((k) => { lost = k; });
+        await s.page.addInitScript(() => {
+          const later = window.setTimeout;
+          window.setTimeout = (f, ms, ...a) => later(f, ms === 800 ? 6000 : ms, ...a);
+          document.addEventListener('readystatechange', () => { if (document.readyState !== 'interactive') return; const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = '/src/lost-on-the-way.js'; l.addEventListener('error', () => { later(() => { document.title = 'lost'; }, 50); }); document.head.appendChild(l); });
+        });
+        await s.page.route(FAILS('src/lost-on-the-way.js'), answer503);
+        await s.page.route(FAILS('src/app/boot.js'), async (r) => { await gone; return r.fallback(); });
+        await s.page.goto(base + '/play.html', { waitUntil: 'commit', timeout: 60000 });
+        if (!(await until(s.page, () => document.title === 'lost' && !!document.querySelector('.boot-shell')))) fails.push('B-19 [a file nobody waits for] CONTROL: it was never lost with the shell up');
+        const spent = () => s.page.evaluate(() => Object.keys(sessionStorage).filter((k) => /loadRetry/.test(k)).map((k) => sessionStorage.getItem(k)).join());
+        const during = await spent();
+        lost();
+        if (!(await atSignIn(s.page))) fails.push('B-19 [a file nobody waits for] the form never came');
+        await s.page.waitForTimeout(6500);
+        if (!/:1\b/.test(during)) fails.push('B-19 [a file nobody waits for] CONTROL: no reload was on its way (' + during + ')');
+        if (docs.n !== 1) fails.push('B-19 [a file nobody waits for] the page reloaded under the player (' + docs.n + ' document loads)');
+        else if (!/:0\b/.test(await spent())) fails.push('B-19 [a file nobody waits for] the reload that never ran still counts: ' + await spent());
+        await s.ctx.close();
+      }
       /* Always down: exactly two reloads, then the words and the press, and it stays there. */
       const down = await fresh();
       const docs = docsOf(down.page);
@@ -1887,14 +1914,15 @@ const MUTANTS = [
   ['the loading bar never moves', 'src/platform/load-shell.js', '      paint();\n', ''],
   ['the loading bar reads full on the page\'s own files (QA pass 14, B-16)', 'src/platform/load-shell.js', 'var SIGN_IN_SHARE = 30;', 'var SIGN_IN_SHARE = 100;'],
   ['a module that cannot load is not said', 'src/platform/load-shell.js', "    failed = true;\n", "    return;\n"],
-  ['one 503 stops the page again (B-19)', 'src/platform/load-shell.js', 'if (!win.HearthriseRetryLoad()) sayFailed();', 'sayFailed();'],
+  ['one 503 stops the page again (B-19)', 'src/platform/load-shell.js', 'var pause = spendRetry();\n    if (pause === null) { sayFailed(); return; }', 'sayFailed(); return;\n    var pause = 0;'],
   ['the page reloads for ever (B-19)', 'src/platform/load-shell.js', 'if (spent >= RETRY_PAUSES.length) return null;', 'if (spent >= 99) return null;\n      spent = 0;'],
   ['the reloads are spent and nothing is said (B-19)', 'src/platform/load-shell.js', '  function sayFailed() {\n', '  function sayFailed() {\n    return;\n'],
   ['the words stand with no press (B-19)', 'src/platform/load-shell.js', '    shell.appendChild(again);\n', ''],
   ['the press is painted but takes no click (B-19)', 'src/styles/app.css', '.boot-shell-again { pointer-events: auto; ', '.boot-shell-again { '],
   ['the press cannot be seen with no image (B-19)', 'src/styles/app.css', 'border: 0; background: var(--gold); color: var(--bg-0); font-family: var(--f-ui); font-size: var(--t-body); font-weight: 700; cursor: pointer; }', 'border: 0; background: none; color: var(--bg-0); cursor: pointer; }'],
   ['a third party\'s failure reloads the page (B-19)', 'src/platform/load-shell.js', "if (url.indexOf(win.location.origin) !== 0 || !/\\.js(\\?|$)/.test(url)) return;", 'if (!/\\.js(\\?|$)/.test(url)) return;'],
-  ['a failure behind the first screen reloads under the player (B-19)', 'src/platform/load-shell.js', [['    if (!shell.parentNode) return;\n    if (!win.HearthriseRetryLoad', '    if (!win.HearthriseRetryLoad'], ['if (failed || !t || !shell.parentNode || (t.tagName', 'if (failed || !t || (t.tagName']]],
+  ['a failure behind the first screen reloads under the player (B-19)', 'src/platform/load-shell.js', [['    if (!shell.parentNode) return;\n    var pause', '    var pause'], ['if (shell.parentNode) win.location.reload(); else giveBack();', 'win.location.reload();'], ['if (failed || !t || !shell.parentNode || (t.tagName', 'if (failed || !t || (t.tagName']]],
+  ['the reload comes though the screen is up by now (B-19)', 'src/platform/load-shell.js', 'if (shell.parentNode) win.location.reload(); else giveBack();', 'win.location.reload();'],
   ['a game file that failed gets no second go (B-19)', 'src/app/boot.js', "    if (typeof win.HearthriseRetryLoad === 'function' && win.HearthriseRetryLoad()) return;\n", ''],
   /* this anchor and the prewarm one stop before the specifier's query, so they read the source stamped or bare (the page is served stamped) */
   ['the sign-in screen waits for the game again (B-19)', 'src/app/boot.js', "import { GAME_MODULES } from './game-modules.js",

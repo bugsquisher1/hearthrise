@@ -225,7 +225,7 @@ function handCard(ctx, q, top, p) {
   const here = top === 'inventory', it = '[data-hs-act="piece-open"][data-piece="' + p.id + '"]';
   if (top && !here) return null;
   return { ...base(q), id: 'quest_in_hand', text: t(here ? 'quests.rare_hand_in' : 'quests.rare_hand'), part: here ? 'in' : undefined, win: here ? top : undefined, near: here, rings: here
-    ? [inWin(top, ':has(' + it + '.is-cur) .iv-item :is([data-hs-act="it-equip"], [data-hs-act="primary"]).hw-primary:not([disabled])'), inWin(top, it)] : wayTo(ctx, 'inventory', q.id) };
+    ? [inWin(top, ':has(' + it + '.is-cur) .iv-item :is([data-hs-act="it-equip"], [data-hs-act="primary"]).hw-primary:not([disabled])'), inWin(top, it), inWin(top, '[data-cat="rares"][aria-selected="false"]')] : wayTo(ctx, 'inventory', q.id) };
 }
 /* ...or armor for a slot a hero has empty: a hunt puts nothing on by itself, and heroes came back from 9 hours with bare heads and legs and 20 helmets in the bag
    (reviewed 2026-12-29, rounds 10 to 12). The same way home and the same row; it pays nothing of its own, so it shows no reward */

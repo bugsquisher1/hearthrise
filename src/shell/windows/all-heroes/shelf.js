@@ -22,7 +22,7 @@ import '../../../data/text/late/stall.js';
 export function shelfHtml() {
   return '<div class="ah-shelf"><section class="ah-store ik-panel" data-drop="store"><p class="ah-bh"><b>' + esc(t('allheroes.storage')) + '</b><i class="ah-sell-at"></i><span class="ah-used"></span></p><div class="ah-chests"></div>'
     + '<div class="ah-well"><div class="ik-grid"></div><p class="ah-none"></p></div><p class="ah-say" aria-hidden="true"></p></section>'
-    + '<section class="ah-rares ik-panel" data-drop="rares"><p class="ah-bh"><b>' + esc(t('allheroes.rares')) + '</b><span>' + esc(t('allheroes.rares_note')) + '</span></p>'
+    + '<section class="ah-rares ik-panel" data-drop="rares"><p class="ah-bh"><b>' + esc(t('allheroes.rares')) + '</b><span>' + esc(t('bag.rares_note')) + '</span></p>'
     + '<div class="ah-well">' + IK.btn('', { act: 'ah-seals', cls: 'ah-seals' }) + '<div class="ik-grid"></div><p class="ah-none"></p></div><p class="ah-say" aria-hidden="true"></p></section></div>';
 }
 

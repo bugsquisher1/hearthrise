@@ -1,0 +1,62 @@
+# THE ONE OPEN DOOR. It takes Supabase's addresses and key exactly as the page sends them, turns the page's short
+# key into the visitor's pass the parts behind it read, and refuses big bodies and floods before any of them sees one.
+map_hash_bucket_size 256;
+map $http_apikey $key_ok   { default 0; "${PUBLISHABLE_KEY}" 1; }
+map $arg_apikey  $arg_ok   { default 0; "${PUBLISHABLE_KEY}" 1; }
+map $http_authorization $pass {
+  default $http_authorization;
+  "" "Bearer ${ANON_JWT}";
+  "Bearer ${PUBLISHABLE_KEY}" "Bearer ${ANON_JWT}";
+}
+map $http_upgrade $conn { default upgrade; "" close; }
+limit_req_zone $binary_remote_addr zone=page:10m rate=30r/s;
+limit_req_zone $binary_remote_addr zone=signin:10m rate=2r/s;
+limit_conn_zone $binary_remote_addr zone=open:10m;
+limit_req_status 429;
+limit_conn_status 429;
+server_tokens off;
+
+server {
+  listen 8080;
+  resolver 127.0.0.11 valid=10s;
+  client_max_body_size 300k;
+  client_body_timeout 10s;
+  client_header_timeout 10s;
+  limit_conn open 60;
+  proxy_http_version 1.1;
+  proxy_set_header Host $host;
+  proxy_set_header X-Forwarded-For $remote_addr;   # the caller's own claim is dropped
+  proxy_set_header X-Forwarded-Proto $scheme;
+  proxy_set_header Authorization $pass;
+  proxy_set_header Connection "";
+
+  # links in emails and the public signing keys carry no key
+  location = /auth/v1/verify { limit_req zone=signin burst=10 nodelay; set $to auth:9999; rewrite ^/auth/v1(/.*)$ $1 break; proxy_pass http://$to; }
+  location = /auth/v1/.well-known/jwks.json { set $to auth:9999; rewrite ^/auth/v1(/.*)$ $1 break; proxy_pass http://$to; }
+  location /auth/v1/admin { return 404; }
+  location /auth/v1/ {
+    if ($request_method = OPTIONS) { set $skip 1; }
+    client_max_body_size 8k;
+    limit_req zone=signin burst=20 nodelay;
+    set $may "$key_ok$arg_ok$skip"; if ($may = 00) { return 401; }
+    set $to auth:9999; rewrite ^/auth/v1(/.*)$ $1 break; proxy_pass http://$to;
+  }
+  location /rest/v1/ {
+    if ($request_method = OPTIONS) { set $skip 1; }
+    limit_req zone=page burst=120 nodelay;
+    set $may "$key_ok$skip"; if ($may = 0) { return 401; }
+    set $to rest:3000; rewrite ^/rest/v1(/.*)$ $1 break; proxy_pass http://$to;
+  }
+  location = /realtime/v1/websocket {
+    if ($arg_ok = 0) { return 401; }
+    if ($args ~ ^(.*)apikey=[^&]*(.*)$) { set $args "$1apikey=${ANON_JWT}$2"; }
+    proxy_set_header Host realtime-dev.supabase-realtime;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $conn;
+    proxy_read_timeout 120s;
+    set $to realtime:4000; rewrite ^ /socket/websocket break; proxy_pass http://$to;
+  }
+  # the hunt program checks each player's pass itself
+  location = /functions/v1/hr-accrue { limit_req zone=page burst=60 nodelay; proxy_set_header Authorization $http_authorization; set $to hunts:8787; proxy_pass http://$to; }
+  location / { return 404; }
+}

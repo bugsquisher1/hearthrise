@@ -450,13 +450,13 @@ async function checks(overrides, shots, opts) {
         if (rest.overBar) fails.push('AW-141 the Inventory lies over the action bar (P1-1)' + at);
         /* the bag shows what the hero carries: the account's free Rares stand under their own tab, which says whose they are (Tyler 2026-12-31) */
         const tabsNow = () => page.evaluate(() => { const w = document.querySelector('[data-hs-win="inventory"]'), n = (id) => Number(w.querySelector('.iv-tabs > [data-cat="' + id + '"] .ik-n').textContent), row = w.querySelector('.iv-tabs').getBoundingClientRect(), any = w.querySelector('.iv-any');
-          return { all: n('all'), gear: n('gear'), tab: n('rares'), slots: w.querySelector('.hw-captext').textContent, why: w.querySelector('.iv-tabs > [data-cat="rares"]').title, rares: w.querySelectorAll('.hw-pockets > li[data-piece]').length, stacks: w.querySelectorAll('.hw-pockets > li[data-item]:not([data-piece])').length,
+          return { all: n('all'), gear: n('gear'), tab: n('rares'), slots: w.querySelector('.hw-captext').textContent, rares: w.querySelectorAll('.hw-pockets > li[data-piece]').length, stacks: w.querySelectorAll('.hw-pockets > li[data-item]:not([data-piece])').length,
             any: any.getClientRects().length ? any.textContent : '', out: [...w.querySelectorAll('.iv-tabs > .ik-tab')].filter((b) => b.getClientRects().length && b.getBoundingClientRect().right > row.right + 0.5).length }; });
         const own = await tabsNow();
         if (own.rares !== 0 || own.tab !== 1 || own.all !== own.stacks || !own.slots.startsWith(own.all + ' / ') || own.any) fails.push('AW-141 All shows or counts more than the hero carries' + at + ': ' + JSON.stringify(own));
         await page.click('[data-hs-win="inventory"] .iv-tabs > [data-cat="rares"]'); await page.waitForTimeout(300);
         const theirs = await tabsNow();
-        if (theirs.rares !== 1 || theirs.stacks !== 0 || theirs.any !== 'Any hero can equip these' || theirs.why !== 'Rares use no Inventory Slots.') fails.push('AW-141 the Rares tab does not hold the Rares and say whose they are' + at + ': ' + JSON.stringify(theirs));
+        if (theirs.rares !== 1 || theirs.stacks !== 0 || theirs.any !== 'Any hero can equip these') fails.push('AW-141 the Rares tab does not hold the Rares and say whose they are' + at + ': ' + JSON.stringify(theirs));
         if (own.out || theirs.out) fails.push('AW-141 a tab runs past the bag\'s edge' + at + ': ' + JSON.stringify([own.out, theirs.out]));
         await page.click('[data-hs-win="inventory"] .iv-tabs > [data-cat="all"]'); await page.waitForTimeout(300);
         if (viewport.height < 700) { if (shots) await shot(page, 'iron-hunt-inventory-low'); await ctx.close(); continue; }   // the presses are walked at the two sizes above

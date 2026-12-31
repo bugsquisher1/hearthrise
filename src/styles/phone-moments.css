@@ -19,6 +19,7 @@
 :root[data-phone][data-ui] :is(.fsd-pan, .yr-pan) > * { flex: none; }
 :root[data-phone][data-ui] :is(.fsd-pan, .yr-pan) > .m-cap { display: none; }
 :root[data-phone][data-ui] :is(.fsd, .yr) h2 { position: relative; top: auto; left: 50%; flex: none; margin: 0 0 4px; }
+:root[data-phone][data-ui]:lang(pl) .yr h2 { font-size: var(--t-h2); letter-spacing: 0; padding-top: 20px; }   /* a longer title: its ends ran off both sides */
 :root[data-phone][data-ui] .fsd-pan > .fsd-lead { margin: 0 0 8px; }
 :root[data-phone][data-ui] .fsd-pan > .fsd-stage:not([hidden]) { max-width: 100%; justify-content: flex-start; }   /* the heroes and the start of the ground, inside the page */
 :root[data-phone][data-ui] .fsd-cols { grid-template-columns: minmax(0, 1fr); gap: 4px; }

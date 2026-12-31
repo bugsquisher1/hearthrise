@@ -12,12 +12,13 @@
 //   PN-6  the Depth Guide opens as a page: three leaves, each read to its end, and Close
 //   PN-7  Equipment Comparison is a sheet from the foot, its four columns inside it, and a press above puts it away
 //   PN-8  Recruit Heroes, a cache and Configure Action are pages, not framed windows; the first Talent Tree is chosen from three side by side, nothing cut
+//   PN-10 the Depth Limit leads a ground's Overview: its three plates, a row whose presses a thumb can hit, then what a death takes; nothing lies over the numbers under it
 //   PN-9  the Tower is one page with Enter Tower at its foot, nothing of it over another; the Hearth Chest shows its key and chances first, then what it holds, a page wide
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-77 | The coming update on the new phone screens - First Rare, First Steps, boss card, Work Queue, Depth Guide, Comparison
 // ci-run: node tests/phone-moments.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/phone-moments.mjs --mutate
-// mutant-anchors: src/styles/phone-moments.css src/styles/phone-lists.css src/shell/windows/storage-iron.js src/shell/windows/depth-guide.js src/render/phone-look.js
+// mutant-anchors: src/styles/phone-moments.css src/styles/phone-lists.css src/shell/windows/storage-iron.js src/shell/windows/depth-guide.js src/render/phone-look.js src/shell/windows/hunts-depth.js src/styles/phone.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { tradeJobsFixture } from './_client-harness.mjs';
@@ -62,6 +63,8 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       else {
         await o.page.waitForTimeout(1200); await shot(o.page, id + '-' + viewport.width + (lang || 'en'));
         await o.wide(q); await o.press(press);
+        const title = await o.page.evaluate((k) => { const g = document.createRange(); g.selectNodeContents(document.querySelector(k + ' h2')); const r = g.getBoundingClientRect(); return r.left < 4 || r.right > innerWidth - 4 ? Math.round(r.width) : 0; }, q);
+        if (title) o.say('its title is ' + title + ' px, wider than the page');
         const box = await o.page.evaluate((k) => { const r = document.querySelector(k + '-pan').getBoundingClientRect(), s = document.querySelector(k + '-stage'); return { page: Math.round(r.width) === innerWidth && Math.round(r.height) === innerHeight, out: s && s.getClientRects().length ? Math.round(s.getBoundingClientRect().right - innerWidth) : -1 }; }, q);
         if (!box.page || box.out > 0) o.say('it is not the whole page: ' + JSON.stringify(box));
       }
@@ -176,6 +179,20 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     await o.ctx.close();
   }
 
+  if (runs('PN-10')) for (const [viewport, lang] of [[UPRIGHT, ''], [SMALL, 'pl-PL'], [SMALL, 'pt-BR']]) {
+    const o = await enter('PN-10', lang, viewport, (e) => { rest(e); e.danger = { risk: 'bold', limit: 50, held: {}, deepest: {}, deaths: {} }; }, quiet), W = '[data-hs-win="hunts"] ';
+    if (await menu(o, 'hunts')) {
+      if (!await wait(o.page, (w) => { const e = document.querySelector(w + '.hf-risk-go'); return !!e && e.getClientRects().length > 0; }, W, 3000)) { await o.page.locator(W + '.hw-hunt').first().tap(); await o.page.waitForTimeout(700); }
+      if (!await wait(o.page, (w) => { const e = document.querySelector(w + '.hf-pen'); return !!e && e.getClientRects().length > 0; }, W, 6000)) o.say('CONTROL what a death takes is not up at Depth 50');
+      else {
+        await shot(o.page, 'limit-' + viewport.width + (lang || 'en')); await o.wide(W + '.hf-risk'); for (const q of ['.hf-risk-go', '.hw-limit .hh-seg', '.hw-limit input']) await o.press(W + q, 38); await o.press(W + '.hw-hunt-enter');
+        const lay = await o.page.evaluate((w) => { const box = (q) => document.querySelector(w + q).getBoundingClientRect(), order = ['.hf-risks', '.hw-limit', '.hf-pen', '.hd-depth'].map(box); return { down: order.every((r, i) => !i || r.top >= order[i - 1].bottom - 1), page: Math.round(box('.hw-hd-foot').top - box('.hw-hd-page').top) }; }, W);
+        if (!lay.down || lay.page < viewport.height * 0.36) o.say('the Overview: ' + JSON.stringify(lay));
+      }
+    }
+    await o.ctx.close();
+  }
+
   if (runs('PN-9')) for (const [viewport, lang] of [[UPRIGHT, ''], [SMALL, 'pl-PL'], [SMALL, 'pt-BR']]) {
     const o = await enter('PN-9', lang, viewport, (e) => { rest(e); e.tower = chestSection({ now: e.now, held: { bronze: 3, silver: 1 }, dry: { tower: 1 }, opened: { tower: 2 }, stokes: { bronze: 1 }, cinders: { bag: 900, storage: 340 } }); }, quiet), W = '[data-hs-win="tower"] ';
     if (await menu(o, 'tower')) {
@@ -209,6 +226,9 @@ const MUTANTS = [
   ['PN-6 the guide\'s Close scrolls away', L, '.dg.is-page { position: absolute; inset: 0;', '.dg.is-page { position: absolute; inset: 0 0 -80px;'],
   ['PN-7 the comparison keeps its frame', M, '.pv-win { width: 100%;', '.pv-win { width: 300px;'],
   ['PN-8 the three trees stand under each other', L, '1fr / repeat(3, minmax(0, 1fr)); gap: 0 5px;', '1fr / minmax(0, 1fr); gap: 0 5px;'],
+  ['PN-1 the Polish title runs off both sides', M, '[data-ui]:lang(pl) .yr h2 { font-size: var(--t-h2);', '[data-ui]:lang(pl) .yr h2 { font-size: var(--t-num);'],
+  ['PN-10 the Depth Limit stays in the foot, over the numbers', 'src/shell/windows/hunts-depth.js', 'wirePlates(det); limitPlace(det);', 'wirePlates(det);'],
+  ['PN-10 the Depth Limit\'s presses are slivers', 'src/styles/phone.css', '.hw-limit .hh-seg { width: 48px; height: 38px;', '.hw-limit .hh-seg { width: 18px; height: 18px;'],
   ['PN-9 the Tower\'s foot lies over its records', L, 'display: grid; grid-auto-rows: max-content;', 'display: grid;'],
   ['PN-9 the Hearth Chest keeps its two columns', L, '.ic-cols { display: flex; flex-direction: column;', '.ic-cols { display: grid;'],
 ];

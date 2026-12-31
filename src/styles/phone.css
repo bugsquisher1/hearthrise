@@ -175,6 +175,20 @@
 :root[data-phone] #panel-world .is-iron .hd-read { grid-template-columns: minmax(max-content, 1fr) repeat(2, minmax(0, 1fr)); gap: 6px; }   /* Polish and Portuguese ran out at the right, six on a line */
 :root[data-phone] #panel-world .is-iron .hf-risk:has(.hw-limit:not([hidden]) > .hw-limit-set:not([hidden])) > .hf-risk-head { visibility: hidden; }   /* the Depth Limit's own row takes the line of the heading, and says its name there */
 :root[data-phone] #panel-world .is-iron .hw-limit-name { display: inline; }
+:root[data-phone] #app #panel-world .is-iron .hw-limit > .hw-limit-set { position: static; flex: 1; justify-content: space-between; padding: 0; background: none; font-size: var(--t-small); }   /* a row of its own, its presses as big as a thumb (they were 18 px) */
+:root[data-phone] #app #panel-world .is-iron .hw-limit .hh-seg { width: 48px; height: 38px; font-size: var(--t-body); }
+:root[data-phone] #app #panel-world .is-iron .hw-limit .hh-step-val { width: 60px; height: 38px; margin: 0 4px; font-size: var(--t-body); }
+:root[data-phone] #app #panel-world .is-iron .hf-risk:has(.hw-limit:not([hidden]) > .hw-limit-set:not([hidden])) > .hf-risk-head { display: none; }
+:root[data-phone] #panel-world .is-iron .hf-risk-go > span { font-size: var(--t-micro); }
+:root[data-phone] #app #panel-world .is-iron .hw-hd-page { padding-inline: 2px; scrollbar-gutter: auto; }
+/* upright the limit leads the Overview (windows/hunts-depth.js limitPlace): its plates, its row, then what a death takes */
+:root[data-phone] #app #panel-world .is-iron .hw-hd-pane > .hf-risk:not([hidden]) { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; padding: 0; border: 0; background: none; box-shadow: none; }
+:root[data-phone] #panel-world .hw-hd-pane > .hf-risk > .hf-risks { order: -2; }
+:root[data-phone] #panel-world .hw-hd-pane > .hf-risk > .hw-limit { order: -1; }
+:root[data-phone] #panel-world .hw-hd-pane > .hf-risk > .hw-stance-note:empty { display: none; }
+@media (orientation: portrait) {
+  :root[data-phone] #app #panel-world .is-iron .hw-hd-foot > .hh-intent-msg[data-of="risk"] { position: static; padding: 0; }
+}
 :root[data-phone] #panel-world .is-iron .hd-perf-best { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 :root[data-phone] #panel-world .is-iron .hd-perf-best > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; padding: 0; }
 :root[data-phone] #panel-world .is-iron .hd-perf-best > div > b { margin-left: auto; }

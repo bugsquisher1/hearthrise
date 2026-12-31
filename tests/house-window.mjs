@@ -48,7 +48,7 @@
 //  room rung through the engine's unlock_buy, refusals in words, fails safe.
 //  --mutate plants six defects.
 // ════════════════════════════════════════════════════════════════════════
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old House window; a computer's is read by town-iron)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile } from 'node:fs/promises';

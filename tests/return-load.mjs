@@ -6,7 +6,6 @@
 //   node tests/return-load.mjs --mutate  every planted defect must turn a rule RED
 //   --only RL-3[,RL-5] | --only <a mutant's name fragment>   a local re-check
 //
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page | Return load - the worker keeps the versioned files (sw.js, play.html)
 // ci-run: node tests/return-load.mjs
 // ci-step: in-page-60 | Return load mutants (sw.js, play.html)
@@ -61,7 +60,7 @@ const BRAKE = '/src/platform/sw-killswitch.js';
 const KILL_FILE = 'src/platform/sw-killswitch.js';
 const WORKER_FILE = 'sw.js';
 const GAME_LIST = 'src/app/game-modules.js';
-const BACKDROP = 'assets/brand/hearth-square.png';
+const BACKDROP = 'assets/ui/iron/door/square.png';   // what a computer's sign-in screen draws first (src/app/iron/scene.js)
 const MAX_AGE = 1;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
@@ -583,6 +582,9 @@ async function checks(overrides, only) {
       other.base = 'http://127.0.0.1:' + os.address().port;
       other.close = () => new Promise((k) => { os.close(k); os.closeAllConnections(); });
       const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+      /* the sign-in screen asks whether the servers are up (src/app/iron/servers.js). Answered in the page: a routed request turns the browser's store off,
+         and the store is what this test reads. Every other call to them is still refused */
+      await ctx.addInitScript(() => { const ask = window.fetch; window.fetch = (u, ...o) => (/\.supabase\.co\/auth\/v1\/health/.test(String((u && u.url) || u)) ? Promise.resolve(new Response('{}')) : ask.call(window, u, ...o)); });
       const page = await ctx.newPage();
       const errors = [];
       /* Supabase's, Sentry's and PostHog's hosts do not resolve here: that is the setup, not a page fault */

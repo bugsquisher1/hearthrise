@@ -22,6 +22,7 @@ import { PROOF_FLAG, guardFileOf, isGated, touchedBy, unwrapGate } from './guard
 import { runKey } from './workflow-delta.mjs';
 
 /** The plain runs that wait for the night: the command, as smoke.yml has it behind the gate -> why, and what still runs by day. */
+const WALK = 'a walk of the whole game in a browser, minutes each; by day the rules it walks are proven in their own tests';
 export const NIGHT_RUNS = Object.freeze({
   'node tests/lineup-v4.mjs --measure --shard=1/3': 'whole hunts by every mix of four, an hour of them: party balance, which no release waits for',
   'node tests/lineup-v4.mjs --measure --shard=2/3': 'whole hunts by every mix of four, an hour of them: party balance, which no release waits for',
@@ -38,6 +39,31 @@ export const NIGHT_RUNS = Object.freeze({
   'node tests/utc-midnight-replay.mjs --night --shard=2/4': 'ten more seconds around midnight; three clock times run by day',
   'node tests/utc-midnight-replay.mjs --night --shard=3/4': 'ten more seconds around midnight; three clock times run by day',
   'node tests/utc-midnight-replay.mjs --night --shard=4/4': 'ten more seconds around midnight; three clock times run by day',
+  'node tests/all-heroes-world.mjs': WALK,
+  'node tests/away-recap-world.mjs': WALK,
+  'node tests/bag-expand-world.mjs': WALK,
+  'node tests/bug-digest-world.mjs': WALK,
+  'node tests/char-wipe-world.mjs': WALK,
+  'node tests/day-skip-world.mjs': WALK,
+  'node tests/end-card-world.mjs': WALK,
+  'node tests/gm-events-world.mjs': WALK,
+  'node tests/gm-notices-world.mjs': WALK,
+  'node tests/gm-scrolls-world.mjs': WALK,
+  'node tests/gm-tools-world.mjs': WALK,
+  'node tests/hearth-forge-world.mjs': WALK,
+  'node tests/honor-roll-world.mjs': WALK,
+  'node tests/lang-world.mjs': WALK,
+  'node tests/next-step-world.mjs': WALK,
+  'node tests/rare-open-world.mjs': WALK,
+  'node tests/recruits-world.mjs': WALK,
+  'node tests/signature-upgrade-world.mjs': WALK,
+  'node tests/slot-doors-world.mjs': WALK,
+  'node tests/temper-pane-world.mjs': WALK,
+  'node tests/tower-world.mjs': WALK,
+  'node tests/town-shows-world.mjs': WALK,
+  'node tests/town-works-world.mjs': WALK,
+  'node tests/work-board-world.mjs': WALK,
+  'node tests/work-discovery-world.mjs': WALK,
 });
 
 const SCREEN = 'how a screen looks and answers';
@@ -124,7 +150,7 @@ export const OLD_LOOK = Object.freeze([
   'alpha-windows-frame', 'alpha-windows-hunts', 'alpha-windows-return', 'alpha-windows-storage', 'boss-call-window', 'catacombs-window',
   'character-window', 'death-popup', 'device-px', 'faction-window', 'field-contrast', 'hud-reachable', 'hunt-screen', 'live-events-window',
   'party-ui', 'preset-names', 'question-rows', 'say-why', 'tally-window', 'top-bar', 'tower-window', 'town-walk', 'wiki-window', 'window-camera',
-  'window-doors', 'window-focus'
+  'window-doors'
 ].map((n) => `tests/${n}.mjs`));
 /** Is this a proof the nightly leaves to the look before a release? Pure. */
 export const restsAtNight = (cmd, guard = guardFileOf(cmd), old = OLD_LOOK) => !!guard && old.includes(norm(guard)) && PROOF_FLAG.test(unwrapGate(cmd));

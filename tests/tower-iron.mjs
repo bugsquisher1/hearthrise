@@ -31,7 +31,6 @@
 //   TI-10 WHAT ENDS IS TOLD ON THE APPROVED REPORT (town review 2026-12-23 T92, T93: both ended in today's card, and a climb's filled the screen): a climb's and a
 //         training session's, each under its own name (a world boss's hunt with its Event Points, and the event named where it ended the hunt), with its figures, rows, keys and presses, none of today's boxes, and the whole window in a 1366x768 screen
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-77 | Burning Tower under the new interface - who holds the start back, the press in view, one start a press, Leave asks first
 // ci-run: node tests/tower-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/tower-iron.mjs --mutate
@@ -386,7 +385,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('TI-9')) {
-      const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: world() });
+      const { ctx, page, up } = await open({ tablet: true, viewport: SIZES[0], mutateEnv: world() });
       if (up) await pressBar(page, 'tower');
       if (!up || !(await wait(page, (w) => !!document.querySelector(w + '.tt-pane.is-on .tt-go'), W, 6000))) fails.push('TI-9 the live window did not open');
       const r = await page.evaluate((w) => ({ bt: document.querySelectorAll('.bt, .bt-shaft').length, tabs: document.querySelectorAll(w + '.hw-tab').length, asked: performance.getEntriesByType('resource').map((e) => e.name).filter((u) => /tower-iron|iron-tower|iron\/tower/.test(u)) }), W);

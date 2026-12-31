@@ -20,7 +20,6 @@
 //   HC-9  a key's card shows under the mouse, and a press puts it away with the page drawn anew, until the mouse comes back
 //   The chances and Cinder sums themselves: tests/chest-odds.mjs, against the server's SQL.
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-22 | Hearth Chest under the new interface - Open in view, one press one open, no boost the Cinders do not cover
 // ci-run: node tests/chest-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/chest-iron.mjs --mutate
@@ -249,7 +248,7 @@ async function checks(overrides, shots, opts) {
     if (h.runs('HC-1')) await inView(h);
     if (h.runs('HC-2', 'HC-3', 'HC-4', 'HC-5', 'HC-6', 'HC-7', 'HC-9')) await presses(h);
     if (h.runs('HC-8')) {
-      const { ctx, page, s, up } = await h.open({ viewport: SIZES[0], mutateEnv: town({}) });
+      const { ctx, page, s, up } = await h.open({ tablet: true, viewport: SIZES[0], mutateEnv: town({}) });
       if (!up || !(await openChest(page, W + '.tc-use'))) h.fails.push('HC-8 the live tab did not open');
       else {
         await page.click(W + '.tc-use');

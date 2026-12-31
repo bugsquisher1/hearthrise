@@ -39,7 +39,6 @@
 //   LD-10 a tile opens Configure Action on the whole window, never beside the loadout, and Back returns to it; the bar's copy keeps what was changed before;
 //         an empty tile opens it on what its group holds, whatever was used last; and the window keeps Loadouts' size, empty, picked or full of tests
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-76 | Loadouts, the new interface's Hunt Preparation - whole at every size, one intent a press, nothing lost unasked
 // ci-run: node tests/loadouts-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/loadouts-iron.mjs --mutate
@@ -82,7 +81,7 @@ const LOOK = (sel) => {
 const DRAWN = (w) => [...document.querySelectorAll(w + 'canvas.ld-hero')].map((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n++; return n > 200; });
 
 async function window1(open, env, size = SIZES[0], o = {}) {
-  const lang = o.lang, r = await open({ viewport: { width: size[0], height: size[1] }, shippedFonts: true, mutateEnv: env, names: o.names, before: async (page) => {
+  const lang = o.lang, r = await open({ tablet: o.iron === false, viewport: { width: size[0], height: size[1] }, shippedFonts: true, mutateEnv: env, names: o.names, before: async (page) => {
     if (o.iron !== false) await page.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
     if (lang) await page.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang);
   } });

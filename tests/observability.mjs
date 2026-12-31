@@ -78,7 +78,6 @@
 //  the named events sent; nothing loads on localhost or with ?noanalytics=1.
 //  --mutate plants eleven defects (masking off, kill switch ignored, ...).
 // ════════════════════════════════════════════════════════════════════════
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { launchOptions } from './_chrome.mjs';
 import { readFile, mkdtemp, cp, writeFile, rm } from 'node:fs/promises';
@@ -87,7 +86,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { pathToFileURL } from 'node:url';
-import { ROOT, UID, serve, SDK_STUB, signIn as fillSignIn } from './_client-harness.mjs';
+import { ROOT, UID, serve, SDK_STUB, SIGN_IN_FORM, signIn as fillSignIn } from './_client-harness.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts, pinTreeTokens } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
@@ -388,7 +387,7 @@ async function browserChecks(overrides) {
       else {
         const first = await live();
         await pg.click('[data-app="sign-out"]');
-        if (!(await wait(pg, () => document.querySelector('form[data-auth="sign-in"]')))) fails.push('OB-11 sign-out did not reach the sign-in screen');
+        if (!(await wait(pg, (f) => document.querySelector(f), SIGN_IN_FORM))) fails.push('OB-11 sign-out did not reach the sign-in screen');
         else if (!(await signIn(pg))) fails.push('OB-11 the second sign-in did not reach the characters screen');
         else {
           const again = await live();
@@ -493,15 +492,15 @@ async function browserChecks(overrides) {
       if (idle.rec !== true || idle.started) fails.push('OB-16 the choice is OFF and the game screen is showing, yet the recorder is on: ' + JSON.stringify(idle));
       if (seen.events.some((e) => e && e.event === '$snapshot') || seen.posthog.some((p) => /^\/s\//.test(p))) fails.push('OB-16 the choice is OFF and a recording was sent');
       await pg.keyboard.press('Escape');
-      const box = '[data-hs-win="settings"] input[data-sid="help.replay"]';
-      await wait(pg, () => document.querySelector('[data-hs-win="settings"] .st'));
-      await pg.click('[data-hs-win="settings"] .st-tab[data-cat="help"]');
-      if (!(await wait(pg, (s) => document.querySelector(s) && document.querySelector(s).checked === false, box))) fails.push('OB-16 Settings does not show the switch as off for a hero whose choice is off');
+      const box = '[data-hs-win="settings"] .si-tog[data-sid="help.replay"]', is = (on) => wait(pg, ([q, w]) => { const e = document.querySelector(q); return !!e && e.getAttribute('aria-checked') === w; }, [box, String(on)]);
+      await wait(pg, () => document.querySelector('[data-hs-win="settings"] .si-cats'));
+      await pg.click('[data-hs-win="settings"] .si-cats [data-cat="account"]');
+      if (!(await is(false))) fails.push('OB-16 Settings does not show the switch as off for a hero whose choice is off');
       else {
-        await pg.check(box);
-        if (!(await wait(pg, () => window.posthog.config.disable_session_recording === false))) fails.push('OB-16 turning the switch on in Settings did not start the recording');
-        await pg.uncheck(box);
-        if (!(await wait(pg, () => window.posthog.config.disable_session_recording === true))) fails.push('OB-16 turning the switch off in Settings did not stop the recording at once');
+        await pg.click(box);
+        if (!(await is(true)) || !(await wait(pg, () => window.posthog.config.disable_session_recording === false))) fails.push('OB-16 turning the switch on in Settings did not start the recording');
+        await pg.click(box);
+        if (!(await is(false)) || !(await wait(pg, () => window.posthog.config.disable_session_recording === true))) fails.push('OB-16 turning the switch off in Settings did not stop the recording at once');
       }
       await close();
     }

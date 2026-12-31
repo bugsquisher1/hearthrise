@@ -102,7 +102,7 @@ function arms({ N, M, HI }) {
     const night = M.decideMode({ ...GH, GITHUB_EVENT_NAME: 'schedule', GITHUB_REF_NAME: 'main' }), hand = M.decideMode({ ...GH, GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF_NAME: 'main' });
     const rest = M.registeredGated(YML).filter((c) => !runs(c, night)); const files = new Set(rest.map(guardFileOf));
     return rest.length > 20 && rest.every((c) => isProofCommand(unwrapGate(c)) && runs(c, hand)) && N.OLD_LOOK.every((g) => runs(`node ${g}`, night) && Object.hasOwn(N.OPEN, g) && !N.BUYS.includes(g)
-      && /^\/\/ site-ui: today\b/m.test(readFileSync(join(ROOT, g), 'utf8'))) && [...files].every((g) => N.OLD_LOOK.includes(g));
+      && /^\/\/ screen: tablet\b/m.test(readFileSync(join(ROOT, g), 'utf8'))) && [...files].every((g) => N.OLD_LOOK.includes(g));
   });
   arm('NP-NIGHT', 'a listed plain run waits by day, and runs when its own test was edited, but for the balance test', () => nights.every((c) => !runs(`${G}${c}`, files('src/a.js', GOLD)))
     && runs(utc, files('tests/utc-midnight-replay.mjs')) && !runs(`${G}${nights[0]}`, files('tests/lineup-v4.mjs')));

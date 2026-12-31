@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old Inventory's bag, doll and wells; a computer's is read by iron-inventory and iron-item-look)
 // mutant-rule-functions: checks pure selectRules armourWordRules
 // mutant-runner-functions: main
 // ════════════════════════════════════════════════════════════════════════
@@ -327,7 +327,7 @@ async function checks(overrides, shots, opts) {
     if (runs('AW-142')) { // AW-142 the Key Ring gives a key back: the one pressed goes to Storage whole, in both looks; nothing is sent from a hunt
       for (const iron of [false, true]) {
         const at = iron ? ' (computer)' : ' (phone)', W = '[data-hs-win="inventory"] ', PUT = W + '[data-hs-act="ring-store"]';
-        const { ctx, page, errors, up, s } = await open({ before: iron ? (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')) : undefined,
+        const { ctx, page, errors, up, s } = await open({ computer: iron, before: iron ? (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')) : undefined,
           mutateEnv: (e) => { e.hunt = null; e.key_ring = { unlocked: true, offer: null, keys: [{ item: 'tower_key_bronze', qty: 2 }, { item: 'tower_key_silver', qty: 3 }] }; } });
         s.onCall = (name, b) => { if (name === 'hr_key_ring_store') s.env.key_ring.keys = s.env.key_ring.keys.filter((k) => k.item !== b.p_item); };
         if (!up || !(await openWin(page, 'b', 'inventory'))) { fails.push('AW-142 the Inventory did not open' + at); await ctx.close(); continue; }
@@ -344,7 +344,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('AW-143')) for (const [lang, beside, tip] of [['en', false, false], ['en', false, 'own'], ['en', true, true], ['pt-BR', false, true], ['pl-PL', false, true], ['pl-PL', true, true], ['pt-BR', true, false]]) {
       const at = ' at 1366x641 in ' + lang + (beside ? ' beside Storage' : '') + (tip ? ' with a tip' : ''), I = '[data-hs-win="inventory"] ';
-      const { ctx, page, errors, up } = await open({ viewport: { width: 1366, height: 641 }, shippedFonts: true, before: (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang),
+      const { ctx, page, errors, up } = await open({ computer: true, viewport: { width: 1366, height: 641 }, shippedFonts: true, before: (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang),
         mutateEnv: (e) => { e.state = Object.assign({}, e.state, { bank_cap: 100, gold: 2544708 }); e.gold = 2544708; e.bag_expand = { cap: 100, rung: 0, max: 30, next: { offer: 'bank.0', gold: 3000, adds: 20 } }; } });
       if (!up || !(await openWin(page, 'b', 'inventory')) || (beside && !(await openWin(page, 't', 'storage')))) { fails.push('AW-143 CONTROL: the windows did not open' + at); await ctx.close(); continue; }
       await wait(page, (w) => { const v = document.querySelector(w + '.iv-well'); return !!v && v.getBoundingClientRect().height > 0; }, I);
@@ -408,7 +408,7 @@ async function checks(overrides, shots, opts) {
       const RARE = '44444444-4444-4444-8444-444444444444';
       for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }, { width: 1366, height: 641 }]) {   // 641: the page of a small laptop, where six rows no longer fit
         const at = ' at ' + viewport.width + 'x' + viewport.height;
-        const { ctx, page, errors, up } = await open({ viewport, before: (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')),
+        const { ctx, page, errors, up } = await open({ computer: true, viewport, before: (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')),
           mutateEnv: (e) => { e.state = Object.assign({}, e.state, { bank_cap: 100 }); e.pieces = { pieces: [{ id: RARE, base: 'steel_helm', slot: 'helmet', rarity: 'rare', traits: [{ id: 'last_file', rank: 2 }], il: 40, worn: null, escrow: null, sell: 18886 }], sell_left: 20, give_left: 3 }; } });
         if (!up || !(await openWin(page, 'b', 'inventory'))) { fails.push('AW-141 the hunt\'s Inventory did not open' + at); await ctx.close(); continue; }
         await wait(page, () => { const w = document.querySelector('[data-hs-win="inventory"] .iv-well'); return !!w && w.getBoundingClientRect().height > 0; });   // its new face loads with its first opening

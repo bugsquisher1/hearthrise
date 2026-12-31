@@ -26,7 +26,6 @@
 //   TI-6  the switch off: the live windows as they were, and the new sheet, code and drawings never asked for
 //   TI-8  the switch off, the shared wording: each fact is said once, a label and its value stand apart, and two facts never run together on one line
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-70 | Farm, House and Havora under the new interface - drawn and in view, gold asks first, one purchase a press
 // ci-run: node tests/town-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/town-iron.mjs --mutate
@@ -383,7 +382,7 @@ async function ownerRule(open, fails) {
 }
 
 async function switchOff(open, fails) {
-  const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: account });
+  const { ctx, page, up } = await open({ tablet: true, viewport: SIZES[0], mutateEnv: account });
   await town(page, true);
   for (const [id, live] of [['farm', '.hw-farm'], ['house', '.hw-house'], ['havora', '.hw-havora']]) {
     if (!up || !(await openWin(page, KEY[id], id)) || !(await wait(page, (q) => { const e = document.querySelector(q); return !!e && e.innerText.length > 40; }, w(id) + live, 8000))) fails.push('TI-6 the live ' + id + ' did not open');
@@ -407,7 +406,7 @@ const FACTS = (q) => {
   return { out, rows: rows.length };
 };
 async function liveFacts(open, fails) {
-  const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: account });
+  const { ctx, page, up } = await open({ tablet: true, viewport: SIZES[0], mutateEnv: account });
   await town(page, true);
   for (const [id, tab] of [['farm', null], ['house', null], ['havora', 'hearth'], ['havora', 'round']]) {
     const there = up && (tab === 'round' || await openWin(page, KEY[id], id)) && await wait(page, (q) => { const e = document.querySelector(q); return !!e && e.innerText.length > 40; }, w(id) + '.hw-' + id, 8000);

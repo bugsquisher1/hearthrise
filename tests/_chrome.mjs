@@ -102,6 +102,14 @@ export function launchOptions(extra = {}, env = process.env, exists = existsSync
    A browser that died is relaunched. It goes down with the process: Playwright kills
    the browsers it launched on exit, and every runner ends in process.exit. */
 let shared = null;
+/* THE SCREEN A TEST READS (2026-12-31). A computer draws the new interface and nothing else, so a page opens as one unless the test says otherwise. A phone
+   and a tablet still draw the old windows: a phone by its size, a tablet because it is touched and has no mouse (src/render/ui-skin.js
+   COMPUTER_QUERY). A test of those windows says `// screen: tablet` in its header, and every page it opens is a touch screen's; a page of
+   another test takes { hasTouch: true } itself. */
+export const TABLET = Object.freeze({ hasTouch: true });
+export const ofTablet = (test = process.argv[1]) => !!test && existsSync(test) && /^\/\/ screen: tablet\b/m.test(readFileSync(test, 'utf8'));
+let tablet = null;
+
 export async function leaseBrowser(chromium, extra = { headless: true }) {
   let browser = shared && await shared.catch(() => null);
   if (!browser || !browser.isConnected()) {
@@ -110,7 +118,7 @@ export async function leaseBrowser(chromium, extra = { headless: true }) {
   }
   const mine = new Set();
   return {
-    newContext: async (o) => { const c = await browser.newContext(o); mine.add(c); return c; },
+    newContext: async (o) => { const c = await browser.newContext((tablet ??= ofTablet()) ? { ...TABLET, ...o } : o); mine.add(c); return c; },
     close: async () => { for (const c of mine) await c.close().catch(() => {}); mine.clear(); },
   };
 }

@@ -305,7 +305,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('IY-5')) for (const ui of ['iron', 'off']) {
-      const { ctx, page, errors, s, up } = await open({ viewport: VIEW, before: skin(ui) }), W = '[data-hs-win="configure-action"]', X = W + ' [data-x=', bars = () => sent(s, 'hr_action_set_options').length;
+      const { ctx, page, errors, s, up } = await open({ viewport: VIEW, before: skin(ui), tablet: ui === 'off' }), W = '[data-hs-win="configure-action"]', X = W + ' [data-x=', bars = () => sent(s, 'hr_action_set_options').length;
       const stands = async () => { await page.waitForTimeout(350); return page.evaluate((w) => { const e = document.querySelector(w + ':not(.is-leaving)'); return e ? { msg: e.querySelector('.ca-msg, .cfa-say').textContent, no: e.querySelector(':is(.ca-foot, .cfa-foot) [data-x="cancel"]:not([hidden])')?.textContent, lit: document.activeElement.getAttribute('data-x') } : null; }, W); };
       const pick = async () => { await go(page, X + '"tab"] >> nth=1'); await go(page, X + '"pick"]:not([aria-selected="true"])'); };
       if (!up || !(await openWin(page, 'k', 'configure-action'))) fails.push('IY-5 CONTROL: Configure Action did not open (' + ui + ')');
@@ -338,7 +338,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('IY-6')) for (const ui of ['iron', 'off']) {
-      const { ctx, page, errors, up, s } = await open({ viewport: VIEW, before: skin(ui), shippedFonts: true, mutateEnv: pair });
+      const { ctx, page, errors, up, s } = await open({ viewport: VIEW, before: skin(ui), shippedFonts: true, mutateEnv: pair, tablet: ui === 'off' });
       s.answer = { 'hr-accrue': (b) => ({ accrued: true, ...s.next(), ...(b.verb === 'vendor_sell_many' ? { ok: true, receipt: { gold: 246 } } : {}) }) };
       const menu = () => page.evaluate(MENU);
       if (!up || !(ui === 'iron' ? await openBag(page) : await openWin(page, 'b', 'inventory'))) fails.push('IY-6 CONTROL: the Inventory did not open (' + ui + ')');

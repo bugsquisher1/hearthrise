@@ -2542,7 +2542,7 @@ async function pageRules() {
     await page.waitForSelector('.hs-launchers');
     await page.waitForTimeout(3000);
     const game = await measureFrames(page);
-    const text = await page.evaluate(() => (document.querySelector('.hb-hub [data-r="hp"]') || {}).textContent || '');
+    const text = await page.evaluate(() => (document.querySelector('.hi-vital.is-hp') || { title: '' }).title);   // a computer's action bar says it on the bar's tooltip
     if (process.env.HR_SHOTS) await page.screenshot({ path: join(process.env.HR_SHOTS, 'hunt-live.png') });
     const simPage = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
     await simPage.route('**/*', (r) => (r.request().url().startsWith('http://127.0.0.1:') ? r.continue() : r.fulfill({ status: 204, body: '' })));
@@ -2551,7 +2551,7 @@ async function pageRules() {
     const sim = await measureFrames(simPage);
     if (process.env.HR_SHOTS) await simPage.screenshot({ path: join(process.env.HR_SHOTS, 'hunt-sim.png') });
     console.log(`  LV-4 page: game ${game.frames} frames/5 s, gap median ${game.gapMed.toFixed(1)} ms, busy ${game.busy.toFixed(1)} ms/frame; sim ${sim.frames} frames, gap ${sim.gapMed.toFixed(1)} ms, busy ${sim.busy.toFixed(1)} ms/frame; ${errors.length} error(s)`);
-    if (!/^\+\d+(\.\d)?\/s regen$/.test(text)) fails.push(`LV-3 the page's HP regen reads "${text}", want +N/s regen`);
+    if (!/ · \+\d+(\.\d)?\/s$/.test(text)) fails.push(`LV-3 the page's HP regen reads "${text}", want +N/s`);
     if (errors.length) fails.push('LV-4 page errors: ' + errors.slice(0, 3).join(' | '));
     if (!(game.gapMed <= BUDGET.gapMedianMs)) fails.push(`LV-4 the frame loop's median gap is ${game.gapMed.toFixed(1)} ms (budget ${BUDGET.gapMedianMs})`);
     const cap = sim.busy * BUDGET.simBusyFactor + BUDGET.simBusySlackMs;

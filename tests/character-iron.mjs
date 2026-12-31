@@ -32,7 +32,6 @@
 //   CI-10 THE DAMAGE TAB (owner 2026-12-25: "min/max hits", and "these %'s should add up": every source's row multiplies to the total): the basic attack reads the server's Damage at Balanced and 10% more, with its row, on
 //         Offensive; every line is least to most; more of the skill never hits for less; the bar's ability cards name health in town too
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-72 | Character under the new interface - every tab fits, the server's numbers, one ask a press
 // ci-run: node tests/character-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/character-iron.mjs --mutate
@@ -408,7 +407,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('CI-5')) {
       const asked = [];
-      const { ctx, page, up } = await start({ before: (pg) => { pg.on('request', (r) => { if (/character\/iron|iron-character/.test(r.url())) asked.push(r.url().split('/').pop()); }); }, mutateEnv: hero(true) });
+      const { ctx, page, up } = await start({ tablet: true, before: (pg) => { pg.on('request', (r) => { if (/character\/iron|iron-character/.test(r.url())) asked.push(r.url().split('/').pop()); }); }, mutateEnv: hero(true) });
       if (!up || !(await openWin(page, 'c', 'character'))) fails.push('CI-5 today\'s window did not open');
       else {
         await page.waitForTimeout(600);

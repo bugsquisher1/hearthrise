@@ -33,7 +33,6 @@
 //   BK-14 a creature's role opens the page on whom creatures attack; its numbers are the engine's, and the search finds it by what it explains
 //   BK-12 in a hunt on a laptop's page (1366x641) the open book ends inside its window, clear of the action bar (hunting review 2026-12-23 H170)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-72 | The Book under the new interface - every page draws, real kills only, drops by item, bookmarks, View in Hunts
 // ci-run: node tests/book-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/book-iron.mjs --mutate
@@ -492,7 +491,7 @@ async function checks(overrides, shots, opts) {
       await done('BK-10', it);
     }));
     if (runs('BK-7')) {
-      const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: account });
+      const { ctx, page, up } = await open({ tablet: true, viewport: SIZES[0], mutateEnv: account });
       if (!up || !(await openWin(page, '/', 'wiki'))) fails.push('BK-7 the live Book did not open');
       else {
         await page.waitForTimeout(600);

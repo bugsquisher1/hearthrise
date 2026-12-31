@@ -42,7 +42,6 @@
 //   AC-16 a list scrolled to the pick stays there while the shell measures the window again
 //   AC-22 a + on the Action Bar opens the slot on its own side
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-75 | Configure Action in the new interface - whole at every size, one intent a press, nothing lost unasked
 // ci-run: node tests/action-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/action-iron.mjs --mutate
@@ -108,7 +107,7 @@ const LOOK = () => {
 
 /** `key` 'k': the window on the first free slot; 'p': Loadouts, and the tile `cell` of it. */
 async function window1(open, env, size = SIZES[0], o = {}) {
-  const r = await open({ viewport: { width: size[0], height: size[1] }, shippedFonts: true, mutateEnv: env, before: async (page) => {
+  const r = await open({ tablet: o.iron === false, viewport: { width: size[0], height: size[1] }, shippedFonts: true, mutateEnv: env, before: async (page) => {
     if (o.iron !== false) await page.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
     if (o.lang) await page.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang);
   } });

@@ -114,7 +114,7 @@
 //  every party control one intent naming slot, ids or a seat, off until
 //  the server answered; roles from the weapon. --mutate plants eleven.
 // ════════════════════════════════════════════════════════════════════════
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old party panel, hero strip and alerts; a computer's are read by iron-hud, heroes-iron and social-iron)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';

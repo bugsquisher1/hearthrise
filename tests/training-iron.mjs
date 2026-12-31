@@ -29,7 +29,6 @@
 //   TI-10 at 1366×641, a laptop's page under its browser's bars, the window takes the room down to the World's foot before a result scrolls away
 //   The figures themselves are tests/training-forecast.mjs (against the engine).
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-70 | Training under the new interface - the press in view, the limits sent as shown, items ask first
 // ci-run: node tests/training-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/training-iron.mjs --mutate
@@ -382,7 +381,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('TI-7')) {
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account({ ...ITEMS, limits: true }) });
+      const { ctx, page, up } = await open({ tablet: true, viewport: { width: 1366, height: 768 }, mutateEnv: account({ ...ITEMS, limits: true }) });
       let there = false;
       if (up) { try { await pressBar(page, 'training'); there = await wait(page, (w) => !!document.querySelector(w + '.tw-go'), W, 5000); } catch { /* said below */ } }
       const r = await page.evaluate((w) => ({ iron: document.querySelectorAll('.tr').length, lead: (document.querySelector(w + '.tw-lead') || {}).textContent, wide: Math.round((document.querySelector('[data-hs-win="training"]') || document.body).getBoundingClientRect().width),

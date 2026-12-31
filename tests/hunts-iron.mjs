@@ -57,7 +57,7 @@
 //   HU-49 a start refused for a full bag carries Sell Spare Gear, which opens All Heroes on its Gear tab; any other refusal has no press (both the 50-party audit, 2026-12-26)
 //   HU-47 at 1366x641 in a hunt, where the map is hidden: each ground pressed after a region's tab turns the page to it, and the map is right once
 //         there is room again (the 50-party audit, 2026-12-26: the page stayed on the first ground)
-//   HU-55 the Burning Tower stands over the grounds with this hero's best floor and how many it has, or the Level its door asks, in three languages, and its press opens it; none
+//   HU-55 the Burning Tower stands over the grounds, under them below its Level, with this hero's best floor and how many it has, or the Level its door asks, in three languages, and its press opens it; none
 //         while the server sends no Tower; each ground says the deepest Depth reached there, alone or in a party, and one never hunted says none
 //   HU-54 in town, a party with the bag and Storage nearly full: the line over Start Hunt names who, before any press and in Hunt Preparation too, whole and in view on small
 //         screens in three languages, with Sell Spare Gear; a full hero reads full; with room in Storage, or in a hunt, no such line (the second party audit, 2026-12-27)
@@ -297,10 +297,17 @@ async function checks(overrides, shots, opts) {
       const r = await page.evaluate((w) => { const e = document.querySelector(w + '.hi-tower'), b = e.getBoundingClientRect(), list = document.querySelector(w + '.hw-hunt-list').getBoundingClientRect(), cut = [e, ...e.children].some((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline');
         const deep = (h) => { const d = document.querySelector(w + '.hw-hunt[data-hunt="' + h + '"] .hw-hunt-deep'); return d.getClientRects().length ? d.textContent : ''; };
         return { up: e.getClientRects().length > 0, said: Array.from(e.children).map((x) => x.textContent), cut, over: b.bottom <= list.top + 1, deep: deep('mosslight_glade'), bare: deep('bellstone_cut') }; }, W);
-      if (o.tower === undefined ? r.up : !r.up || r.cut || !r.over) fails.push('HU-55 the Tower\'s place' + size + ' ' + JSON.stringify(r));
+      if (o.tower === undefined ? r.up : !r.up || r.cut || r.over === !!o.level) fails.push('HU-55 the Tower\'s place' + size + ' ' + JSON.stringify(r));
       if (!o.lang && o.tower && r.said.join('|') !== 'The Burning Tower|Personal Best: Floor 41|1,730 Floors') fails.push('HU-55 the Tower says ' + r.said + size);
       if (o.level && r.said.join('|') !== 'The Burning Tower|Required Level|10') fails.push('HU-55 a hero under its door reads ' + r.said);
       if (!/18$/.test(r.deep) || (!o.lang && r.deep !== 'Deepest Depth 18') || r.bare) fails.push('HU-55 the deepest Depth reads "' + r.deep + '", and on a ground never hunted "' + r.bare + '"' + size);
+      /* the tutorial's own ground: nothing to choose or prepare on its page, and no pay in its tooltip (played 2026-12-31) */
+      if (o.level) {
+        await pick(page, 'mill_cellar'); await page.waitForTimeout(400);
+        await page.hover(W + '.hw-hunt[data-hunt="mill_cellar"]'); await page.waitForTimeout(700);
+        const c = await page.evaluate((w) => ({ page: !!document.querySelector(w + '.hw-hunt-detail[data-tutorial]'), left: [...document.querySelectorAll(w + '.hw-hunt-detail :is(.hd-depth, .hd-perf, .hw-stance, .hw-plan-here, [data-tab="prep"])')].filter((x) => x.getClientRects().length).map((x) => x.className), tip: [...document.querySelectorAll('[role="tooltip"], .hs-tip, .ik-tip')].filter((x) => x.getClientRects().length).map((x) => x.textContent).join('|') }), W);
+        if (!c.page || c.left.length || !/Tutorial/.test(c.tip) || /XP|gold|Depth/i.test(c.tip)) fails.push('HU-55 the Mill Cellar is offered like a hunt: ' + JSON.stringify(c));
+      }
       if (o.both) { await page.click(W + '.hi-tower'); if (!(await wait(page, () => !!document.querySelector('[data-hs-win="tower"]') && document.querySelector('[data-hs-win="tower"]').getClientRects().length > 0, null, 6000))) fails.push('HU-55 its press opens no Tower'); }
       await done('HU-55', it);
     }));
@@ -808,7 +815,7 @@ async function checks(overrides, shots, opts) {
         const leans = await page.evaluate((w) => [...document.querySelectorAll(w + '.hw-hunt-list .hw-hunt[data-hunt]')].map((li) => { const e = li.querySelector('.hw-hunt-pays'), rects = ['.hw-hunt-name', '.hw-hunt-pay'].flatMap((q) => { const n = document.createRange(); n.selectNodeContents(li.querySelector(q)); return [...n.getClientRects()]; });
           const a = e && e.getBoundingClientRect(), b = li.getBoundingClientRect(); return [li.dataset.hunt, e ? e.dataset.pays : '', e ? e.getAttribute('aria-label') : '', !!e && (a.width !== 24 || a.right > b.right || a.top < b.top || rects.some((r) => r.right > a.left && r.bottom > a.top && r.top + 4 < a.bottom))]; }), W);
         const SAYS = { xp: 'This ground is great for XP. Expect less profit.', gold: 'This ground is great for gold. Expect less XP.', '': '' };
-        const badLean = leans.filter(([hunt, pays, says, over]) => { const pm = (DANGER_GROUNDS[hunt] || {}).xpPm ?? 1000; return over || pays !== (pm > 1000 ? 'xp' : pm < 1000 ? 'gold' : '') || says !== SAYS[pays]; });
+        const badLean = leans.filter(([hunt, pays, says, over]) => { const pm = hunt === 'mill_cellar' ? 1000 : (DANGER_GROUNDS[hunt] || {}).xpPm ?? 1000; /* the Mill Cellar is the tutorial's: one hunt, never picked for what it pays, so it wears no icon (Tyler, 2026-12-25) */ return over || pays !== (pm > 1000 ? 'xp' : pm < 1000 ? 'gold' : '') || says !== SAYS[pays]; });
         if (badLean.length || !['xp', 'gold', ''].every((k) => leans.some((x) => x[1] === k))) fails.push('HU-45 a ground\'s icon' + size + ' ' + JSON.stringify(badLean.length ? badLean : leans));
         const line = page.locator(W + '.hw-hunt[data-hunt="greenfire_smelter"]');
         await page.waitForTimeout(900);   // the tab brought another region's ground into view, and holds it there for a second (hunt-fold.js SETTLES)
@@ -1365,6 +1372,9 @@ async function planted(over) {
 }
 
 const MUTANTS = [
+  ['HU-55 a shut Tower stands first', 'src/styles/hunts-iron.css', '.hi-tower.is-shut { order: 1;', '.hi-tower.is-shut { order: 0;'],
+  ['HU-55 the tutorial\'s ground takes a Depth Limit', 'src/styles/hunts-iron.css', '.hw-hunt-detail[data-tutorial] :is(', '.hw-hunt-detail[data-none] :is('],
+  ['HU-55 the tutorial\'s ground sells its pay', 'src/shell/windows/hunts-iron.js', 'if (r.tutorial) return tipCard(', 'if (false) return tipCard('],
   ['HU-55 the Tower\'s floors go unsaid', 'src/shell/windows/hunts-iron.js', "t('ascent.tower_floors', { top: whole(tw.rules.floorTop) })", "''"],
   ['HU-55 the Tower is offered before its Level', 'src/shell/windows/hunts-iron.js', 'gate.level < gate.need;', 'false;'],
   ['HU-55 the deepest Depth is the last mode\'s', 'src/shell/windows/hunt-chart.js', 'Math.max(...all)', 'all[0]'],
@@ -1421,7 +1431,7 @@ const MUTANTS = [
   ['HU-14 the guide\'s picture is wider than its page', 'src/shell/windows/depth-guide.js', "if (cut) cv.style.width = o.w + 'px';", ''],
   ['HU-14 the chart keeps its height over a fight', 'src/shell/windows/depth-guide.js', 'Math.min(40, low)', '240'],
   ['HU-14 a long page of the guide is cut wherever it ends', 'src/shell/windows/depth-guide.js', "if (end) leaf.style.maxHeight = Math.ceil(end) + 'px';", ''],
-  ['HU-12 the ask says no reason', 'src/shell/go-ask.js', "words: o.gap(r, lead, level) + (told", "words: '' + (told"],
+  ['HU-12 the ask says no reason', 'src/shell/go-ask.js', "words: [gap, told", "words: ['', told"],
   ['HU-12 the ask says the warning again', 'src/shell/windows/hunts.js', 'own: IRON.body && uiIron(ctx.doc) ? sends.length : 0', 'own: 0'],
   ['HU-13 what Bold costs moves the plates', 'src/styles/hunts-iron.css', '.is-iron .hf-risks { display: grid;', '.is-iron .hf-pen:not([hidden]) ~ .hf-risks { margin-bottom: calc(20 * var(--m-ap)); } :root[data-ui="iron"] .is-iron .hf-risks { display: grid;'],
   ['HU-13 the page is cut wherever it ends', 'src/shell/windows/hunt-facts.js', 'if (end > lim * FULL) page.style.maxHeight', 'if (false) page.style.maxHeight'],
@@ -1450,7 +1460,7 @@ const MUTANTS = [
   ['HU-3 every Risk shows what a death takes', 'src/shell/windows/hunt-facts.js', "patchPenalty(det, pen, all.risk === 'bold');", 'patchPenalty(det, pen, true);'],
   ['HU-4 a ground with no record shows the record\'s place', 'src/shell/windows/hunts-depth.js', "prop(box.querySelector('.hd-perf-none'), 'hidden', any);", "prop(box.querySelector('.hd-perf-none'), 'hidden', true);"],
   ['HU-19 the Risk\'s answer runs down over the plates and the press', 'src/styles/hunts-iron.css', 'bottom: auto; border: 0; box-shadow: none; ', ''],
-  ['HU-18 the comparison\'s press is asked about the Levels again', 'src/shell/go-ask.js', '  return !o.compared && rangeWords(r, level)', '  return rangeWords(r, level)'],
+  ['HU-18 the comparison\'s press is asked about the Levels again', 'src/shell/go-ask.js', '  if (o.compared || !rangeWords(r, level)) return null;', '  if (!rangeWords(r, level)) return null;'],
   ['HU-18 a party moving to another ground reads as coming home', 'src/shell/windows/hunts.js', "moving ? t('hunts.on_way', { ground: huntName(hunt) })", "moving ? t('hunts.moving')"],
   ['HU-18 the rest of a double-click moves the party', 'src/shell/windows/hunt-compare.js', '!(ev && ev.detail === 1)', 'false'],
   ['HU-18 a friend under the ground is asked about on the foot alone', 'src/shell/windows/hunt-compare.js', "  return !el.closest('.hc') &&", "  if (el.closest('.hc')) sc.versus = null;\n  return !el.closest('.hc') &&"],

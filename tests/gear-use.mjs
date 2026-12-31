@@ -25,6 +25,8 @@
 import * as Use from '../src/shell/gear-use.js';
 import { spareSaleOf } from '../src/shell/windows/all-heroes/sell.js';
 import { spareOf } from '../src/shell/loot-for.js';
+import { plusOf } from '../src/shell/iron-stats.js';
+import { bestHero } from '../src/shell/item-verdicts.js';
 import { equipUpgrades, withBagRoom } from '../src/shell/widgets/upgrade-line.js';
 import { withStored } from '../src/shell/intent-words.js';
 import { stepsOf } from '../src/shell/wear-room.js';
@@ -145,6 +147,19 @@ async function check(o) {
   const lone = party(), n1 = await o.across(lone.c);
   ok(n1.on === 2 && /steel_helm/.test(lone.heads().slice(10)) && /iron_helm/.test(lone.heads()) && !lone.heads().includes('-'), 'GU-ACROSS one Steel and one Iron Helm: heads ' + lone.heads());
   await tick();
+  /* the square and its Item Details say one Item Level: a tier of 0 reads 1 before what the piece adds, a Tower piece's own Levels are on its square */
+  ok(Use.saidLevel('bronze_platelegs') === 1 && Use.saidLevel('bronze_platelegs', { id: 'x', base: 'bronze_platelegs', rarity: 'rare', il: 0, traits: [], signature: null }) === 1 + plusOf('bronze_platelegs', { rarity: 'rare' })
+    && Use.saidLevel('thatchers_scythe') === 43, 'GU-ACROSS the squares say Item Level ' + J([Use.saidLevel('bronze_platelegs'), Use.saidLevel('thatchers_scythe')]) + ', want 1 and 43');
+  /* a hood in the bare tank's own bag, Recommended for the bare ranger: Equip All gives it to the ranger (a fresh player, 2026-12-31: the tank kept it on) */
+  {
+    const day = party(), [front, bow, far] = day.l, at5 = Object.fromEntries(Object.keys(SKILLS).map((k) => [k, { level: 3, xp: 0 }]));
+    const starts = [[front, 'tank', { weapon: 'bronze_sword', shield: 'practice_shield', body: 'bronze_platebody' }], [bow, 'ranged_dps', { weapon: 'shortbow', body: 'leather_body' }], [far, 'healer', { weapon: 'apprentice_staff', body: 'apprentice_body' }]];
+    for (const [h, id, kit] of starts) Object.assign(h.s, { equipment: { ...kit }, inventory: {}, skills: at5, level: { xp: 1, level: 5, into: 0, need: 100 }, role: { id, weapon: 'x' } });
+    front.s.inventory.leather_helmet = 1;
+    const best = o.best('leather_helmet', day.l, front), r = await o.across(day.c);
+    ok(best && best.cs === bow && r.on === 1 && day.heads() === '-,leather_helmet,-', 'GU-ACROSS the hood Recommended for ' + (best && best.name) + ' went on: heads ' + day.heads());
+    await tick();
+  }
   const vault = party({ qty: 1, locked: ['steel_helm', 'iron_helm'], bank: { steel_helm: 1 } }), n2 = await o.across(vault.c);
   ok(n2.on === 1 && !vault.bank.steel_helm && vault.l[0].s.inventory.steel_helm === 1, 'GU-ACROSS a locked helm moved, or the one in Storage stayed: ' + J([n2, vault.bank, vault.heads()]));
   await tick();
@@ -174,7 +189,7 @@ async function check(o) {
 
 /* a file the page brings late, off the disk (late-import.js reads it first) */
 globalThis.fetch = /** @type {any} */ (async (u) => ({ ok: true, status: 200, text: async () => readFileSync(fileURLToPath(String(u).split('?')[0]), 'utf8') }));
-const live = () => ({ company: companyPress, across: equipAcross, list: acrossOf, all: wearAll, read: Use.gearRead, use: Use.useOfSquare, groups: Use.gearGroups, equip: equipUpgrades, room: withBagRoom });
+const live = () => ({ company: companyPress, across: equipAcross, list: acrossOf, best: bestHero, all: wearAll, read: Use.gearRead, use: Use.useOfSquare, groups: Use.gearGroups, equip: equipUpgrades, room: withBagRoom });
 const MUTANTS = [
   ['GU-SHARE', 'every hero counts the same Rare', (o) => { o.read = (ctx) => { const r = Use.gearRead(ctx); return { ...r, picks: new Map(r.heroes.map((h) => [h, new Set((Use.upgradesFor(h) || { picks: [] }).picks.map((p) => p.piece || p.id))])) }; }; }],
   ['GU-ONE', 'a full bag refuses one piece', (o) => { o.room = (account, cs, send) => send(); }],

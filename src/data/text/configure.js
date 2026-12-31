@@ -122,6 +122,7 @@ export const CONFIGURE_TEXT = Object.freeze({
   targets: 'Targets',
   to_near: 'Nearby Enemies',
   to_one: '1',
+  to_up_to: 'Up to {n}',
   to_area: '{n}×{n} Area',
   to_line: '{n}-Tile Line',
   to_adjacent: 'Adjacent Enemies',

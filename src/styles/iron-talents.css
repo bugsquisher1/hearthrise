@@ -221,7 +221,7 @@
 :root[data-ui="iron"] .itl-foot { flex: none; display: flex; align-items: center; gap: 9px; min-height: 36px; white-space: nowrap; }
 :root[data-ui="iron"] .itl.is-slim .itl-foot { flex-wrap: wrap; row-gap: 4px; }
 :root[data-ui="iron"] .itl.is-slim .itl-side .ik-tab { padding-inline: 3px; letter-spacing: 0; font-size: var(--t-micro); }
-:root[data-ui="iron"] .itl-auto { flex: none; display: flex; align-items: center; gap: 7px; padding: 0; border: 0; background: none; cursor: pointer; font: 500 var(--t-small)/1.6 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .itl-auto { flex: none; display: flex; align-items: center; gap: 7px; margin-left: -7px; padding: 5px 7px; border: 0; background: none; cursor: pointer; font: 500 var(--t-small)/1.6 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .itl-auto:is(:hover, :focus-visible) { color: var(--k-btn-hover); }
 :root[data-ui="iron"] .itl-auto > i { box-sizing: border-box; width: 16px; height: 16px; border: 2px solid var(--k-void); outline: 1px solid var(--k-bronze-d); background: var(--k-tip-head); }
 :root[data-ui="iron"] .itl-auto[data-on="true"] > i { background: linear-gradient(var(--k-tl-flare), var(--k-tl-lit)); }
@@ -240,8 +240,8 @@
 :root[data-ui="iron"] .itl-act.is-two { flex-wrap: wrap; }   /* two presses whose words are long in Polish and Portuguese stand one under the other, never cut */
 :root[data-ui="iron"] .itl-act.is-two > .itl-why:empty { display: none; }
 :root[data-ui="iron"] .itl-over-foot .itl-act { position: sticky; bottom: 0; margin-bottom: 0; background: var(--k-body); }
-/* choosing the first Talent Tree is one choice: the talent beside it, with a Learn Rank of its own, steps back until it is made (played 2026-12-30) */
-:root[data-ui="iron"] .itl:has(.itl-over-foot[data-pop="auto"] .itl-three) .itl-side { opacity: .3; }
+/* choosing the first Talent Tree is one choice: the talent beside it, with a Learn Rank of its own, steps back until it is made (played 2026-12-30), and so does the board, whose art and side panel were cut in two under it (played 2026-12-31) */
+:root[data-ui="iron"] .itl:has(.itl-over-foot[data-pop="auto"] .itl-three) :is(.itl-side, .itl-map) { visibility: hidden; }
 :root[data-ui="iron"] .itl-pop { padding: 6px 12px 4px; box-shadow: 0 8px 24px var(--k-void); }
 :root[data-ui="iron"] .itl-pop > h3 { margin-bottom: 4px; }
 :root[data-ui="iron"] .itl-pop > h3 > .is-big { float: right; font: 500 var(--t-small)/1.4 var(--f-ui); letter-spacing: 0; color: var(--k-gold); }
@@ -250,6 +250,14 @@
 :root[data-ui="iron"] .itl-over-foot:has(> .is-top) { bottom: auto; top: 98px; }
 :root[data-ui="iron"] .itl-over-foot:has(> .is-wide) { right: auto; left: 0; top: 44px; bottom: auto; width: 640px; max-width: none; }
 :root[data-ui="iron"] .itl-over-foot[data-pop="auto"]:has(.itl-nums) { width: 100%; }   /* the first question compares three trees: it takes the dimmed panel's room too, so each line stands on one row on a small laptop */
+/* on a screen with the room for it, the first choice takes it: the board behind stands aside, and each tree shows its art at twice the size (played 2026-12-31) */
+:root[data-ui="iron"] .itl-over-foot[data-pop="auto"] { --itl-art: 64px; --itl-air: 12px; --itl-row: 6px; }
+@media (max-height: 899px) { :root[data-ui="iron"] .itl-over-foot[data-pop="auto"] { --itl-art: 32px; --itl-air: 6px; --itl-row: 3px; } }
+@media (max-width: 1180px) { :root[data-ui="iron"] .itl-over-foot[data-pop="auto"] { --itl-art: 32px; --itl-air: 6px; --itl-row: 3px; } }
+:root[data-ui="iron"] .itl [data-pop="auto"] .itl-choice:has(> .itl-nums) { grid-template-columns: var(--itl-art) minmax(0, 1fr); padding: var(--itl-air); }
+:root[data-ui="iron"] .itl [data-pop="auto"] .itl-choice:has(> .itl-nums) > img { width: var(--itl-art); height: var(--itl-art); }
+:root[data-ui="iron"] .itl [data-pop="auto"] .itl-choice > .itl-nums { gap: var(--itl-row); margin-top: var(--itl-air); }
+:root[data-ui="iron"] .itl [data-pop="auto"] .itl-choice > .itl-ult { margin-top: var(--itl-air); padding-top: var(--itl-air); }
 :root[data-ui="iron"] .itl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 :root[data-ui="iron"] .itl-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 :root[data-ui="iron"] .itl :is(.itl-grid, .itl-three) > .itl-choice { margin: 0; align-content: start; }

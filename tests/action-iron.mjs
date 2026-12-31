@@ -280,6 +280,17 @@ const pointed = scene('AC-4', () => L.kits(), async (page, s, must) => {
   must(own.rows.Healing === '40% of Damage Dealt', 'an ability that heals by the damage it deals does not say so', own.rows);
   await off();
   must((await facts(page)).name === 'Empty Slot', 'the pointer off the list, the facts stay', await facts(page));
+  /* another row slides under a pointer that rests where it pressed: the facts stay the pick's, and follow the pointer once it moves */
+  await page.click(pick('red_harvest')); await settle(page);
+  const at = await page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, pick('red_harvest'));
+  const slide = (px) => page.evaluate(([sel, X, Y]) => { document.querySelector(sel).dispatchEvent(new MouseEvent('mouseover', { bubbles: true, clientX: X, clientY: Y })); }, [pick('gash'), at[0] + px, at[1]]);
+  await page.evaluate(() => { window.__last = null; document.addEventListener('click', (e) => { window.__last = [e.clientX, e.clientY]; }, true); });
+  await page.click(pick('red_harvest')); [at[0], at[1]] = await page.evaluate(() => window.__last);
+  await slide(0); await settle(page);
+  must((await facts(page)).name === 'Red Harvest', 'a row that slid under a resting pointer took the pick\'s facts', await facts(page));
+  await slide(3); await settle(page);
+  must((await facts(page)).name === 'Gash', 'the facts no longer follow a pointer that moves', await facts(page));
+  await off();
   await supply(page, 2);
   must((await facts(page)).name === 'Cooked Trout', 'the pick\'s own facts', await facts(page));
   await page.hover(pick('salted_trout')); await settle(page);
@@ -669,7 +680,7 @@ const MUTANTS = [
   ['AC-3 the open slot ticks its own action', DIR + 'page.js', 'q.wires.filter((w, i) => w && i !== s.open)', 'q.wires.filter((w) => w)'],
   ['AC-3 food in Storage is hidden', DIR + 'page.js', 'bag: usableOf(cs),', "bag: usableOf(cs).filter((r) => r.id !== 'cooked_lobster'),"],
   ['AC-3 a hunt counts Storage', DIR + 'page.js', 'bag: usableOf(cs),', "bag: usableOf(cs).concat({ id: 'cooked_lobster', qty: 200 }),"],
-  ['AC-4 the pointer changes nothing', DIR + 'page.js', "if (k && keyOf(v.hover) !== keyOf(k)) { v.hover = k; repaint(); }", ''],
+  ['AC-4 the pointer changes nothing', DIR + 'page.js', "if (k && !rests && keyOf(v.hover) !== keyOf(k)) { v.hover = k; repaint(); }", ''],
   ['AC-4 the facts stay on the last row', DIR + 'page.js', 'if (v.hover && list.contains(ev.target) && !list.contains(to)) { v.hover = null; repaint(); }', ''],
   ['AC-4 under another tab the slot reads empty', DIR + 'page.js', 'const picked = listed || !d.action.id ? listed :', 'const picked = listed || true ? listed :'],
   ['AC-5 a typed number leaves its range', DIR + 'page.js', "if (c && metricOf(c).range) hit.value =", 'if (false) hit.value ='],

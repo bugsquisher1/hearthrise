@@ -1563,10 +1563,15 @@ async function stillRule({ fails, open, shot }) {
         /* the heights it takes, and every move once it had 700 ms to settle (a grown window finds its place above the bar a frame later) */
         const tall = [], late = [], begun = performance.now(), put = (l, k) => { if (l[l.length - 1] !== k) l.push(k); };
         while (performance.now() < begun + 1900) { await new Promise((k) => requestAnimationFrame(k)); const r = box.getBoundingClientRect(); put(tall, Math.round(r.height)); if (performance.now() > begun + 700) put(late, Math.round(r.top) + '/' + Math.round(r.height)); }
-        out.push({ more, tall, late, over: left.scrollHeight - left.clientHeight, trim: left.style.maxHeight, lost: wide - left.clientWidth });
+        out.push({ more, tall, late, over: left.scrollHeight - left.clientHeight, trim: left.style.maxHeight, lost: wide - left.clientWidth, cue: left.classList.contains('is-more') && getComputedStyle(left, '::after').position === 'sticky' });
       }
+      /* scrolled to its end, nothing is left to point at (played 2026-12-31: half a row under the last one, and nothing said that more stood below) */
+      row.style.height = left.clientHeight + 'px'; await new Promise((k) => setTimeout(k, 700));
+      const more = left.classList.contains('is-more'); left.scrollTop = left.scrollHeight; await new Promise((k) => setTimeout(k, 300));
+      out[0].arrow = [more, left.classList.contains('is-more')];
       return out;
     }, HS);
+    if (String(seen[0].arrow) !== 'true,false' || seen.some((s) => s.cue !== s.over > 4)) fails.push('EI-13' + at + ' the arrow for more rows below: ' + seen[0].arrow + ' at the column\'s start and its end, ' + seen.map((s) => s.over + ' px over ' + s.cue).join(', '));
     for (const s of seen) if (s.tall.length > 2 || s.late.length > 1 || s.lost || (s.over > 1 && !s.trim)) fails.push('EI-13 ' + s.more + ' px more in the column' + at + ' and the window is ' + s.tall.slice(0, 6).join(', ') + ' px tall, then ' + s.late.slice(0, 6).join(', ') + (s.lost ? '; its scrollbar takes ' + s.lost + ' px from the lines' : '') + (s.over > 1 ? '; the column scrolls ' + s.over + ' px' : ''));
     if (width === 1920) {
       o.s.answer = { hr_piece_open: () => { o.s.env.pieces = Object.assign({}, o.s.env.pieces, { pieces: o.s.env.pieces.pieces.map((p, i) => ({ id: p.id, base: 'apprentice_helmet', slot: 'helmet', rarity: p.rarity, traits: [{ id: 'down_the_drain', rank: 1 }], signature: null, il: 3 + i, ground: 'mill_cellar', depth: 1, found_by: 0, session: p.session, at_ms: p.at_ms, worn: null, escrow: null, sell: 10, give: null, given: null })) }); return Object.assign({ ok: true }, o.s.next()); } };

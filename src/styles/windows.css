@@ -1129,7 +1129,7 @@
   .hw-hd-foot .hw-plan-here { order: 0; flex: 1 1 40px; max-width: max-content; padding: 0 6px; white-space: normal; line-height: 1.1; margin-left: 0; }
   .hw-hd-foot :is(.hw-plan-here, .hw-tiers .hh-seg) { font-size-adjust: var(--f-ui-aspect); }
   /* THE DEPTH LIMIT FOLDS UP: its press says the number, and opens the row, the next hunt's press with it. Open, the foot scrolls and leaves the page a third */
-  .hw-limit-fold:not([hidden]) { display: flex; order: 1; }
+  .hw-limit-fold:not([hidden]) { display: block; order: 1; }
   .is-limit-shut > .hw-stance, .is-limit-shut > .hw-plan-here, .hw-hd-foot .hw-plan-here small, .hw-recruits > .hw-ledger-head { display: none; }
   /* ...and on Bold what a death takes stands for its line ("Can die"), one line, so a keyed hall's press stays in view (PH-32) */
   .hw-stance:has(.hw-stance-die:not([hidden])) .hw-stance-note { display: none; }
@@ -1336,7 +1336,6 @@
   /* the press under its own words, never over the recruits (new player review 2026-12-30, 734x343: pinned to the foot it covered the second and the third) */
   .hw-recruits { display: grid; }
   .hw-recruits-do ~ *, .hw-recruits-list { order: 1; }
-  .hw-recruits-list { gap: 2px; }
   /* ...what a weapon does under its row, the sheet's width: one line, not two (750x342: the second recruit lay under the press) */
   .hw-recruit { flex-wrap: wrap; row-gap: 0; }
   .hw-recruit-job { display: contents; }

@@ -18,13 +18,16 @@
 //   WF-11 where the server gives no Arena, Fight is not a live press beside its reason
 //   WF-12 a Rare being raised shows its two Traits as two plates side by side, each with its own press, inside the window
 //   WF-13 with few Traits worn, Character's last column says what the Talents add up to; with many it is theirs alone
+//   WF-14 a window's own stylesheet never styles a state class (.is-sub) by itself: the sheet stays once opened, and the Market's red rule stood beside rows of every window after it
 //   WF-5  Patch Notes: a change's bold line is a heading, its details a list, and no bullet is typed
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The windows' finish - quest log, stacked gear, level columns, party settings, patch notes
 // ci-run: node tests/window-finish.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/window-finish.mjs --mutate
-// mutant-anchors: src/shell/windows/quests-iron.js src/shell/windows/quests.js src/shell/release-notes.js src/styles/iron.css src/styles/all-heroes.css src/styles/iron-social.css src/styles/iron-character.css  src/styles/iron-inventory.css src/shell/windows/characters-iron.js src/shell/windows/arena.js src/shell/windows/character/iron-overview.js
+// mutant-anchors: src/shell/windows/quests-iron.js src/shell/windows/quests.js src/shell/release-notes.js src/styles/iron.css src/styles/all-heroes.css src/styles/iron-social.css src/styles/iron-character.css  src/styles/iron-inventory.css src/shell/windows/characters-iron.js src/shell/windows/arena.js src/styles/iron-market.css src/shell/windows/character/iron-overview.js
 // ════════════════════════════════════════════════════════════════════════
+import { readFile, readdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { waitWin } from './_client-harness.mjs';
 import { party } from './_social-scenes.mjs';
 import { autoBuild, talentsAt } from './_talents.mjs';
@@ -41,8 +44,20 @@ const openId = async (page, id) => {
   return waitWin(page, id, 25000);
 };
 
+/* the two sheets of the page's own parts may; every other is one window's, and the page keeps it once that window has opened */
+const ROOT = join(import.meta.dirname, '..');
+const SHARED = ['shell.css', 'windows.css'];
+async function pure(over = {}) {
+  const dir = join(ROOT, 'src/styles'), out = [];
+  for (const f of (await readdir(dir)).filter((x) => x.endsWith('.css') && !SHARED.includes(x))) {
+    const css = (over['src/styles/' + f] ?? await readFile(join(dir, f), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const m of css.matchAll(/(?:^|[{};])\s*([^{};@]+)\{/g)) if (/^(:root\S* )?\.is-[\w-]+(:[\w-]+)*$/.test(m[1].trim())) out.push('WF-14 ' + f + ' styles ' + m[1].trim() + ' in every window');
+  }
+  return out;
+}
+
 async function checks(overrides, shots, opts) {
-  return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
+  return pageRun(overrides, shots, opts, pure, async ({ fails, open, shot, runs }) => {
     const { ctx, page, errors, up } = await open({ viewport: VIEW, before: iron, mutateEnv: env });
     if (!up) { fails.push('WF-1 CONTROL: the game did not start'); return; }
     if (runs('WF-1')) {
@@ -173,6 +188,7 @@ const MUTANTS = [
   ['WF-4 the settings keep half the window', 'src/styles/iron-social.css', '.so-low.is-alone { grid-template-columns: minmax(0, 1fr); }', '.so-low.is-alone { }'],
   ['WF-6 Deaths is a line in its corner', 'src/styles/iron-character.css', '.ic-deaths > .ic-mut:only-child { display: grid;', '.ic-deaths > .ic-was-here { display: grid;'],
   ['WF-7 a centered window pops in', 'src/styles/iron.css', '.hs-win.is-entering { animation: ik-in', '.hs-win:not(.is-modal).is-entering { animation: ik-in'],
+  ['WF-14 the Market rules a line beside every sub row', 'src/styles/iron-market.css', ':is(.mk-lr, .mk-lh) > .is-sub { border-left', '.is-sub { border-left'],
   ['WF-13 the column has the Traits alone', 'src/shell/windows/character/iron-overview.js', "talents = room ? talentsHtml(cs, book) : ''", "talents = ''"],
   ['WF-12 the two Traits are two rows of text', 'src/styles/iron-inventory.css', '.it-choices { display: grid;', '.it-choices { display: block;'],
   ['WF-11 Fight is live in a shut Arena', 'src/shell/windows/arena.js', "p.pending || p.shut === true ||", "p.pending ||"],
@@ -182,5 +198,5 @@ const MUTANTS = [
   ['WF-5 the bullets are typed', 'src/shell/release-notes.js', "!b && r.startsWith('• ')", 'false'],
 ];
 
-const g = { guard: 'tests/window-finish.mjs', green: 'the Quest Log opens on what is finished; a stack\'s Item Level and count stand apart; the party\'s worn sets are level; a party setting is one line; Patch Notes are headings and lists', pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+const g = { guard: 'tests/window-finish.mjs', green: 'the Quest Log opens on what is finished; a stack\'s Item Level and count stand apart; the party\'s worn sets are level; a party setting is one line; Patch Notes are headings and lists', pure, checks, mutants: MUTANTS, companion: {}, judges: { 'WF-14': (over) => pure(over) } };
 (process.argv.includes('--mutate') ? mutate(g) : plain(g)).then((code) => process.exit(code));

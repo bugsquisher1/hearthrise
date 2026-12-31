@@ -11,11 +11,12 @@
 //         heroes, and the bag has as many pockets to a row as fit
 //   TB-4  turned in the hand, the hunt goes on in the other screens, whole: never one's bottom with the other's bars
 //   TB-5  a narrow tablet held sideways is a phone held sideways: the heroes in one row, the hunt's numbers a column at the edge
+//   TB-6  sign in and the Heroes window, upright: the picture reaches the page's foot, the window stands in the middle of it, and the game's name whole over the window
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-77 | A tablet draws the phone's screens upright and the computer's sideways, off until asked for
 // ci-run: node tests/tablet.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/tablet.mjs --mutate
-// mutant-anchors: src/render/ui-skin.js src/styles/iron.css src/styles/phone.css src/styles/phone-hud.css src/styles/phone-pages.css
+// mutant-anchors: src/app/iron/stage.js src/render/ui-skin.js src/styles/iron.css src/styles/phone.css src/styles/phone-hud.css src/styles/phone-pages.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, pageRun, plain, mutate } from './_alpha-windows.mjs';
 
@@ -94,6 +95,27 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     }
     await o.ctx.close();
   }
+
+  if (runs('TB-6')) {
+    const o = await enter('TB-6', UP); await phone(o);
+    const FIRST = () => { const box = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }; return { page: [innerWidth, innerHeight], art: box('.id-world'), win: box('.id-win'), plate: box('.id-win .ik-plate')[1], name: box('.id-name') }; };
+    const whole = (what, a) => { if (a.art[2] < a.page[0] || a.art[3] < a.page[1] || Math.abs(a.win[0] + a.win[2] - a.page[0]) > 4) o.say(what + ': the picture ends early or the window stands aside: ' + JSON.stringify(a)); };
+    const door = await o.ctx.browser().newContext({ viewport: UP, hasTouch: true, isMobile: true }), front = await door.newPage();
+    await NEW(front); await front.route(/supabase\.co/, (r) => r.abort());
+    await front.goto(new URL(o.page.url()).origin + '/play.html', { waitUntil: 'domcontentloaded' });
+    if (!await wait(front, () => !!document.querySelector('.idoor.is-lit .id-win'), null, 15000)) o.say('CONTROL the sign-in page never came');
+    else {
+      await front.waitForTimeout(900); await shot(front, 'door'); const a = await front.evaluate(FIRST);
+      whole('sign in', a); if (a.name[1] < 0 || a.name[0] < 0 || a.name[2] > a.page[0] || a.name[3] > a.plate) o.say('sign in: the name is not whole over the window: ' + JSON.stringify(a));
+    }
+    await door.close();
+    /* the page forgets the hero it had open, as after a sign-in, so it stops at the Heroes window */
+    await o.page.addInitScript(() => { for (const st of [sessionStorage, localStorage]) for (const k of Object.keys(st)) if (k.includes('hr-open')) st.removeItem(k); });
+    await o.page.reload({ waitUntil: 'domcontentloaded' });
+    if (!await wait(o.page, () => !!document.querySelector('.id-heroes [data-app="play"]'))) o.say('CONTROL a reload never came to the Heroes window');
+    else { await o.page.waitForTimeout(1200); await shot(o.page, 'heroes'); whole('Heroes', await o.page.evaluate(FIRST)); }
+    await o.ctx.close();
+  }
 });
 
 const MUTANTS = [
@@ -104,6 +126,8 @@ const MUTANTS = [
   ['TB-3 the bag keeps five to a row', 'src/styles/phone-pages.css', 'repeat(auto-fill, 66px)', 'repeat(5, 66px)'],
   ['TB-4 turning it changes only the styles', 'src/render/ui-skin.js', '(drawn !== was || (look && drawn))', '(drawn !== was)'],
   ['TB-5 a low tablet stacks the bottom', 'src/styles/phone-hud.css', '@media (orientation: landscape) {', '@media (max-height: 420px) {'],
+  ['TB-6 the picture stops short of the foot', 'src/app/iron/stage.js', ', Math.floor(W / 360), Math.ceil(H / SQUARE.h))', ')'],
+  ['TB-6 the window stands aside', 'src/app/iron/stage.js', ' || H > W, tall', ', tall'],
 ];
 const G = { guard: 'tests/tablet.mjs', green: 'off until asked for; a tablet draws the phone\'s screens upright and the computer\'s sideways, whole, and changes as it is turned', pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;   // while a rule is written

@@ -12,6 +12,7 @@
 import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';
 import { createScene, NAME_Y } from './scene.js';
+import { SQUARE } from './scene-light.js';
 import { standAt } from './parts.js';
 import '../../data/text/late/entry.js';
 
@@ -31,7 +32,7 @@ export function createStage(win, version) {
   const scene = createScene(win, version);
   el.insertBefore(scene.canvas, mark);
   scene.ready.then(() => el.classList.add('is-lit'), () => { /* the windows stand on the dark */ });
-  let now = null, frame = null, shut = null, z = 1, winL = 0, free = 0, seatY = 0, gap = 0, laid = 0;
+  let now = null, frame = null, shut = null, z = 1, winL = 0, free = 0, seatY = 0, gap = 0, laid = 0, plate = 0;
   /** @type {Record<string, any>} */
   const self = { el, scene, hits, hud, zoom: () => z, winLeft: () => free, frame: () => frame };
 
@@ -51,11 +52,12 @@ export function createStage(win, version) {
   /* UPRIGHT, THE NAME STANDS OVER THE WINDOW, never behind it (the second party audit, 2026-12-27): above the tagline, or in its place where the page has
      no room for both */
   const crest = (top, over) => {
-    const both = top - over - NAME.h - 6 >= 4, alone = top - PLATE_H - NAME.h >= 4;
+    if (z > 1 && plate >= 4 && plate + NAME.h * z <= top - over) return;   // it hangs on the banner's pole, as beside a window
+    const high = NAME.h * z, both = top - over - high - 6 >= 4, alone = top - PLATE_H - high >= 4;
     if (!both && alone) tag.style.visibility = 'hidden';
     mark.style.visibility = both || alone ? '' : 'hidden';
-    mark.style.left = Math.round((self.size().w - NAME.w) / 2) + 'px';
-    mark.style.top = Math.round(both ? top - over - NAME.h - 6 : top - PLATE_H - NAME.h) + 'px';
+    mark.style.left = Math.round((self.size().w - NAME.w * z) / 2) + 'px';
+    mark.style.top = Math.round(both ? top - over - high - 6 : top - PLATE_H - high) + 'px';
   };
   /* a form that grew after it was laid out (the servers' line, a refusal) and pushed the tagline out is laid out again, once at that height */
   const grows = win.ResizeObserver ? new win.ResizeObserver(() => { seat(); if (now.door && tag.style.visibility && frame.offsetHeight !== laid) self.layout(); }) : null;
@@ -63,8 +65,9 @@ export function createStage(win, version) {
   self.layout = () => {
     if (!now || !el.isConnected) return;
     const { w: W, h: H } = self.size(), tight = W <= TIGHT_W, wide = Math.min(now.width, W - 16);
-    /* a phone held upright has no room beside the window: it stands across the page, and the square shows over it */
-    const up = W < now.width + 214;
+    /* a page held upright (a phone, a tablet, a tall screen) has no room beside the window: it stands across the page, and the square shows over it,
+       large enough to reach the page's foot */
+    const up = W < now.width + 214 || H > W, tall = Math.max(1, Math.floor(W / 360), Math.ceil(H / SQUARE.h));
     el.classList.toggle('is-up', up);
     frame.style.width = wide + 'px';
     frame.style.height = now.height ? Math.min(now.height(H), H - 32) + 'px' : '';
@@ -73,12 +76,12 @@ export function createStage(win, version) {
     free = up ? W : winL;
     el.classList.remove('is-low');
     if (now.door) {
-      z = Math.max(1, Math.floor(Math.min(W / 640, H / 360)));
-      scene.look({ W, H, z, fx: 800, fy: 590, px: free / 2, py: up ? Math.max(H - frame.offsetHeight - 90, 239) : Math.max(H * 0.645, 239 * z) });
+      z = up ? tall : Math.max(1, Math.floor(Math.min(W / 640, H / 360)));
+      scene.look({ W, H, z, fx: 800, fy: 590, px: free / 2, py: up ? Math.max(H - frame.offsetHeight - 90 * z, z > 1 ? (590 - NAME_Y) * z + 8 : 239) : Math.max(H * 0.645, 239 * z) });
       const [hx, ty] = scene.at(800, NAME_Y);
       mark.style.visibility = '';
       mark.style.left = Math.round(hx - NAME.mid * z) + 'px';
-      mark.style.top = Math.round(ty) + 'px';
+      mark.style.top = (plate = Math.round(ty)) + 'px';
       mark.style.setProperty('--z', String(z));
       /* the tagline is whole over the window, never either side of the banner (owner, 2026-12-22) */
       const mid = winL + wide / 2, full = tight ? 22 : Math.round(z * 9.4), room = up ? wide : 2 * Math.min(mid - hx - NAME.w * z * 0.4, W - mid) - 24;
@@ -91,8 +94,7 @@ export function createStage(win, version) {
       const short = (more) => frame.offsetHeight + tag.offsetHeight + gap + 2 * EDGE + more > H;
       if (short(SAID)) { el.classList.add('is-low'); gap = 22; if (short(0)) fit(LOW_TAG); }
     } else {
-      z = Math.max(1, Math.floor(Math.min(free / 214, H / 190)));
-      if (up) z = 1;
+      z = up ? tall : Math.max(1, Math.floor(Math.min(free / 214, H / 190)));
       el.classList.toggle('is-near', z < 4); hits.style.setProperty('--z', String(z));   // the five stand 60 px a zoom step apart: under four a long name takes two lines
       scene.look({ W, H, z, fx: 800, fy: z < 3 && !up ? 762 : H < LOW_H ? 741 : 750, px: free / 2, py: up ? H - frame.offsetHeight - EDGE : H });
     }

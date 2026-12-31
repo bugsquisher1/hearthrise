@@ -409,7 +409,7 @@ const MUTANTS = [
   ['the bar is never read', 'src/shell/item-lore.js', "|| !Array.isArray(hero.bar) ||", "|| true ||"],
   ['the weapon is never read', 'src/shell/item-lore.js', "return { text: said(seats), short: true };", "return { text: said(seats), short: false };"],
   ['Grave Guard\'s Mail asks for Shelter alone', 'src/data/signatures.js', "move: 'shelter', needs: 'any_shield',", "move: 'shelter',"],
-  ['only the move\'s own name counts', 'src/shell/item-lore.js', "!own.includes(of) && isMove(a.id, of)", "!own.includes(of) && a.id === of"],
+  ['only the move\'s own name counts', 'src/shell/item-lore.js', "!own.includes(of) && standsFor(a.id, of)", "!own.includes(of) && a.id === of"],
   ['Lunge passes for a blade that names Power Strike alone', 'src/shell/item-lore.js', "s.reacts.filter((r) => r.itself === true)", "s.reacts.filter(() => false)"],
   ['the second ability a rule names is left out', 'src/shell/item-lore.js', "[s.move, ...s.reacts.map((r) => r.of)]", "[s.move]"],
   ['a saved bar is read by its old names', 'src/shell/item-lore.js', "ABILITIES[moveOf(now, x)]", "ABILITIES[x]"],

@@ -170,5 +170,15 @@
   :root[data-phone] .ph .ph-hearth { top: -28px; height: 100px; }
   :root[data-phone] .ph-hearth > b { top: 86px; }
   :root[data-phone] .ph-strip { left: auto; right: 0; width: min(420px, 60%); padding-bottom: 32px; }
+  /* a hunt held sideways: a narrow column at the edge, so the party fights in the open */
+  :root[data-phone] .ph-strip:has(.ph-figs:not([hidden])) { width: 200px; padding: 0 6px 4px; }
+  :root[data-phone]:has(.ph-figs:not([hidden])) #app .hs-widget.is-alerts { right: 200px; }
+  :root[data-phone] .ph-figs:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  :root[data-phone] .ph-figs > div { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+  :root[data-phone] .ph-figs dd { font-size: var(--t-body); }
+  :root[data-phone] .ph-figs > div:nth-child(3) { display: none; }   /* Kills: in Analyzer; the Gold over the column stays whole */
+  :root[data-phone] .ph-figs:not([hidden]) ~ .ph-said { display: none; }   /* Analyzer says it */
+  :root[data-phone] .ph-figs:not([hidden]) ~ .ph-acts { flex-direction: column; gap: 3px; margin-top: 3px; }
+  :root[data-phone] .ph .ph-figs:not([hidden]) ~ .ph-acts > .hh-tool { flex: none; min-height: 44px; }
   :root[data-phone] .ph-cells { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 }

@@ -506,6 +506,10 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     };
     await tight('the box', '.ph-acts > button', 3);
     for (const l of await page.evaluate(() => [...document.querySelectorAll('.ph-acts > button')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))) fails.push(at + ' the box: over its frame: ' + l);
+    await page.setViewportSize(SIZES.sideways); await page.waitForTimeout(900); await shot(page, 'tongue-hunt-side-' + lang); await tight('the box on its side', '.ph-acts > button', 3);
+    for (const l of await page.evaluate(() => { const d = document.querySelector('.ph-figs dd'); d.textContent = '1.234.567'; return [...document.querySelectorAll('.ph-acts > button, .ph-figs > div')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent); })) fails.push(at + ' the box on its side: over its frame: ' + l);
+    if (await page.evaluate(() => { const n = document.querySelector('.hw-alert'), b = document.querySelector('.ph-box').getBoundingClientRect(); return !!n && n.getBoundingClientRect().right > b.left; })) fails.push(at + ' the box on its side: a notice lies over it');
+    await page.setViewportSize({ width: 375, height: 553 }); await page.waitForTimeout(600);
     for (const l of await page.evaluate(() => {
       const r = [...document.querySelectorAll('.ph-nav > span')].map((e) => e.getBoundingClientRect()).sort((a, b) => a.left - b.left), b = document.querySelector('.ph-place > b');
       return [...r.slice(1).flatMap((x, i) => x.left - r[i].right < 2 ? ['two words of the bottom touch'] : []), ...(b.scrollWidth > b.clientWidth + 1 ? ['the ground\'s name is cut: ' + b.textContent] : [])];
@@ -652,6 +656,9 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     const row = await page.evaluate(() => ({ small: [...document.querySelectorAll('.ph-face, .ph-hearth, .ph-nav, .ph-acts > button')].filter((e) => e.getClientRects().length).filter((e) => e.getBoundingClientRect().height < 44).length,
       over: ['.char-strip', '.turn-phone'].filter((q) => [...document.querySelectorAll(q)].some((e) => e.getClientRects().length)), top: Math.round(document.querySelector('.hs-shell').getBoundingClientRect().top) }));
     if (row.small || row.over.length || row.top) fails.push('PF-2 ' + side + ': ' + JSON.stringify(row));
+    /* on its side the box is a column at the edge: the middle of the page is the fight's, and the Gold over it stays whole */
+    const box = side === 'sideways' ? await page.evaluate(() => { const b = document.querySelector('.ph-strip').getBoundingClientRect(), g = document.querySelector('.ph-gold').getBoundingClientRect(); return { left: b.left / innerWidth, gold: Math.round(g.bottom - document.querySelector('.ph-box').getBoundingClientRect().top) }; }) : null;
+    if (box && (box.left < .72 || box.gold > 0)) fails.push('PF-2 ' + side + ': the box lies over the fight or the Gold ' + JSON.stringify(box));
 
     if (runs('PF-3')) await tap('.ph-face');
     await shot(page, side + '-2-hero');
@@ -761,6 +768,7 @@ const MUTANTS = [
   ['PF-6 the first windows at their full width on a narrow page', 'src/app/iron/stage.js', 'wide = Math.min(now.width, W - 16)', 'wide = now.width'],
   ['PF-5 the longest press is cut on the smallest phone', CSS, 'letter-spacing: 0; white-space: normal; line-height: 1.1; }\n  :root[data-phone] #panel-world .hsum-actions > .rp-spare', 'letter-spacing: .14em; white-space: nowrap; line-height: 1.1; }\n  :root[data-phone] #panel-world .hsum-actions > .rp-spare'],
   ['PF-9 Start Hunt is pushed under the heroes', LISTS, '.rdy :is(.rdy-foot, .hw-hd-foot) { display: contents; }', '.rdy :is(.rdy-foot, .hw-hd-foot) { }'],
+  ['PF-2 sideways the box lies over half the fight', 'src/styles/phone-hud.css', '{ width: 200px; padding: 0 6px 4px; }', '{ }'],
   ['PF-4 sideways Start Hunt is pushed under the heroes', CSS, 'margin: 0; max-height: 100%; overflow: hidden auto;', 'margin: 0;'],
   ['PF-9 Hunt Preparation has no margins', LISTS, '.rdy.is-iron { box-sizing: border-box; padding: 8px 14px; }', '.rdy.is-iron { }'],
   ['PF-9 Hunt Preparation puts four heroes on a line', CSS, '.rdy-four { grid-template-columns: repeat(2, minmax(0, 1fr));', '.rdy-four { grid-template-columns: repeat(4, minmax(0, 1fr));'],

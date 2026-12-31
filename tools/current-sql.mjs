@@ -49,8 +49,45 @@ export function fileText(name, overloads) {
 /** The statements of such a file, its header line gone. */
 export const statementsOf = (text) => lf(text).replace(/^--[^\n]*\n/, '');
 
-/** The functions whose installed text no migration spells whole (`migrations`: every migration's text, joined). */
-export const unreadable = (fns, migrations) => Object.keys(fns).filter((n) => fns[n].some((o) => !migrations.includes(o.src)));
+/** Every `create function` in the migrations' text, by the name it states: { name: [offset] }. */
+function statements(migrations) {
+  const out = Object.create(null);
+  for (const m of migrations.matchAll(/\bcreate\s+(?:or\s+replace\s+)?(?:function|procedure)\s+(?:public\.)?"?([a-z0-9_]+)"?\s*\(/gi)) (out[m[1].toLowerCase()] = out[m[1].toLowerCase()] || []).push(m.index);
+  return out;
+}
+/** The statement at `at`, whole, when its body is `src`; else ''. */
+function statementAt(migrations, at, src) {
+  const tail = migrations.slice(at, at + 4e5), q = /\bas\s+(\$\w*\$|')/i.exec(tail);
+  if (!q) return '';
+  const from = q.index + q[0].length;
+  const body = q[1] === "'" ? src.replace(/'/g, "''") : src;
+  if (!tail.startsWith(body + q[1], from)) return '';
+  return tail.slice(0, tail.indexOf(';', from + body.length + q[1].length)).replace(/^create\s+(?:or\s+replace\s+)?/i, 'create or replace ');
+}
+/**
+ * The functions nobody can read in the migrations (`migrations`: every migration's text, joined). One counts as readable only when a
+ * statement under ITS OWN NAME, run on `db`, leaves it exactly as it is installed: a body that stands under the name it had before a
+ * rename, or whose volatility or settings a later ALTER changed, is not readable there. Everything it runs is rolled back.
+ */
+export async function unreadable(db, fns, migrations) {
+  const at = statements(migrations), out = [];
+  await db.exec('begin; set local check_function_bodies = off; set local search_path = public');
+  try {
+    for (const [name, overloads] of Object.entries(fns)) for (const o of overloads) {
+      let same = false;
+      for (const i of (at[name] || []).slice().reverse()) {
+        const sql = statementAt(migrations, i, o.src);
+        if (!sql) continue;
+        await db.exec('savepoint one');
+        try { await db.exec(sql); same = lf((await db.query('select pg_get_functiondef($1::regprocedure) as d', [o.sig])).rows[0].d) === o.def; } catch { /* it no longer runs: not readable there */ }
+        await db.exec('rollback to savepoint one');
+        if (same) break;
+      }
+      if (!same) { out.push(name); break; }
+    }
+  } finally { await db.exec('rollback'); }
+  return out;
+}
 
 export function migrationsText() {
   const d = join(ROOT, 'supabase', 'migrations');
@@ -66,9 +103,9 @@ async function write(names, dir, after) {
   const { db } = await bootReplay({ raw: true });
   for (const f of after) await db.exec(readFileSync(f, 'utf8'));
   const fns = await installed(db);
-  await closeReplays();
   const all = migrationsText() + after.map((f) => '\n' + lf(readFileSync(f, 'utf8'))).join('');
-  const want = names.length ? names : [...new Set([...ALWAYS, ...unreadable(fns, all), ...Object.keys(currentFiles(dir))])].sort();
+  const want = names.length ? names : [...new Set([...ALWAYS, ...await unreadable(db, fns, all), ...Object.keys(currentFiles(dir))])].sort();
+  await closeReplays();
   mkdirSync(dir, { recursive: true });
   let n = 0;
   for (const name of want) {

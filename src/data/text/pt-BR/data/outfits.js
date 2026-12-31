@@ -68,7 +68,6 @@ export const OUTFITS = {
   'Wayfarer’s Leathers': 'Couros da Andarilha',
   'Stargazer’s Robe': 'Manto da Astróloga',
   'Wildwood Robe': 'Manto da Mata Brava',
-  'Ridgerunner’s Furs': 'Peles da Serrana',
   'Veteran’s Plate': 'Armadura do Veterano',
   'Wolf Pelt': 'Pele de Lobo',
   'Skirt': 'Saia',

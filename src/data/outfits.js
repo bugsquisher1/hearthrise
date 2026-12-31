@@ -66,13 +66,12 @@ const ROWS = Object.freeze({
   ranger: drawn(row('Hooded Leathers', false, { head: 'Hair', legs: 'Skirt Panel', feet: 'Boots' }), { feet: 4 }),
   sorcerer: row('Scholar’s Robe', false, { head: 'Hat', body: 'Robe', feet: 'Boots' }),
   druid: drawn(row('Grove Robe', false, { head: 'Hood', body: 'Robe', feet: 'Boots' }), { head: 9, body: 11, feet: 4 }),
-  /* the six women beside them (owner 2026-12-30: "we need female versions"): the knight, the berserker, the ranger, the sorcerer, the druid, the javelin */
+  /* the five women beside them (owner 2026-12-30: "we need female versions"): the knight, the berserker, the ranger, the sorcerer, the druid */
   shieldmaiden: drawn(row('Shieldmaiden’s Plate', false, { head: 'Hair', body: 'Waist Cloth' }), { head: 6, body: 13 }),
   wolfmane: drawn(row('Wolfmane Furs', false, { head: 'Hair', body: 'Tunic' }), { head: 8, body: 5 }),
   wayfarer: drawn(row('Wayfarer’s Leathers', false, { head: 'Hair', body: 'Cloth' }), { head: 8, body: 13 }),
   stargazer: drawn(row('Stargazer’s Robe', false, { head: 'Hat', body: 'Robe', feet: 'Trim' }), { head: 13, body: 13, feet: 2 }),
   wildwood: drawn(row('Wildwood Robe', false, { head: 'Hair', body: 'Robe' }), { head: 3, body: 10 }),
-  ridgerunner: drawn(row('Ridgerunner’s Furs', false, { body: 'Fur', legs: 'Skirt' }), { body: 0, legs: 12 }),
   /* a second plate look, every hero's, beside the Plate Harness (owner 2026-12-30: "don’t remove the original") */
   veteran: drawn(row('Veteran’s Plate', false, { head: 'Plume', body: 'Waist Cloth' }), { head: 6, body: 13 }),
   brute: row('Quarry Brute', true, { head: 'Cap', body: 'Shirt' }),

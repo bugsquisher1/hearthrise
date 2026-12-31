@@ -63,8 +63,6 @@ export const OUTFITS = Object.freeze({
   wayfarer: 'outfit_wayfarer',
   stargazer: 'outfit_stargazer',
   wildwood: 'outfit_wildwood',
-  /* and the javelin's woman, beside the Wolf Pelt; hero set `wardrobe25` */
-  ridgerunner: 'outfit_ridgerunner',
   /* the Christmas gift (owner 2026-12-25): the sword-and-shield version; the other six are OUTFIT_VERSIONS'; hero sets `wardrobe12`..`wardrobe17` */
   santa: 'outfit_santa',
   krampus: 'outfit_krampus',
@@ -90,7 +88,6 @@ export const STARTER_LOOKS = Object.freeze({
   ranger: Object.freeze(['ranger', 'wayfarer']),
   sorcerer: Object.freeze(['sorcerer', 'stargazer']),
   druid: Object.freeze(['druid', 'wildwood']),
-  javelin: Object.freeze(['javelin', 'ridgerunner']),
 });
 /** The looks a new hero may start in where its weapon wears `outfit`. Pure. */
 export const starterLooks = (outfit) => (Object.hasOwn(STARTER_LOOKS, outfit) ? STARTER_LOOKS[outfit] : [outfit]);

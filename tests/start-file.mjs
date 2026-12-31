@@ -125,6 +125,7 @@ export function builds(text) {
   const out = [];
   for (const m of text.matchAll(/'\\x[0-9a-f]{40,}'/g)) out.push(`START-5 the file carries the bytes ${m[0].slice(0, 12)}...: a secret is made on each database, never copied`);
   for (const m of text.matchAll(/^\t\(.*?(20\d\d-\d\d-\d\d[ T]\d\d:\d\d:\d\d\.\d+)/gm)) out.push(`START-5 the file carries the clock of its build, ${m[1]}: a stamp is written as now() (tools/start-file.mjs rowsMadeNew)`);
+  for (const m of text.matchAll(/^-- Dumped (?:from|by) .*$/gm)) out.push(`START-5 the file names the tools of its build, "${m[0]}": another version would write another file`);
   for (const t of LOGS) if (new RegExp(`^INSERT INTO ${t.replace('.', '\\.')} `, 'm').test(text)) out.push(`START-5 the file carries rows of ${t}: a new database's log starts empty`);
   return out;
 }
@@ -184,9 +185,9 @@ async function main() {
     const off = differ(got, await everything(db));
     const other = await platform(false); await apply(other, text);
     const paused = (await other.query('select count(*)::int as n, count(*) filter (where active)::int as on from cron.job')).rows[0], fresh = (await secretOf(other)) !== (await secretOf(db));
-    for (const [what, ok, why] of [['START-5 the clock of the build kept in a setting', /the clock of its build/.test(clock[0]), 'not named'], ['START-5 a row of a log', /rows of public\.maintenance_log/.test(log[0]), 'not named'],
+    for (const [what, ok, why] of [['START-5 the clock of the build kept in a setting', /the clock of its build/.test(clock[0]), 'not named'], ['START-5 the version of the tool that wrote it', /names the tools of its build/.test(builds(text + '\n-- Dumped by pg_dump version 17.6\n')[0]), 'not named'], ['START-5 a row of a log', /rows of public\.maintenance_log/.test(log[0]), 'not named'],
       ['START-4 the file without its own transaction switches off a game\'s jobs', off.some((x) => x.startsWith('job ')), 'nothing changed'], ['the jobs are made paused unless asked for', paused.n > 40 && paused.on === 0, JSON.stringify(paused)], ['START-5 two databases make different secrets', fresh, 'the same bytes twice']]) { if (!ok) missed++; console.log(`  ${ok ? '✓' : '✗'} ${what}${ok ? '' : ': ' + why}`); }
-    console.log(`start-file --selftest: ${10 - missed}/10 hold`);
+    console.log(`start-file --selftest: ${11 - missed}/11 hold`);
     return missed ? 1 : 0;
   }
   for (const r of reds.slice(0, 60)) console.error('  ✗ ' + r);

@@ -60,7 +60,8 @@ export function rowsMadeNew(dump, [from, to]) {
   let table = '', gone = false;
   const out = [];
   for (const line of lf(dump).split('\n')) {
-    if (/^\\(un)?restrict /.test(line)) continue;
+    /* the versions of the server and of pg_dump are the builder's, not the game's */
+    if (/^\\(un)?restrict |^-- Dumped (?:from|by) /.test(line)) continue;
     /* a log starts empty, so its counter starts at one */
     if (LOGS.some((t) => line.startsWith(`SELECT pg_catalog.setval('${t}_`))) { out.push(line.replace(/', \d+, (true|false)\);$/, "', 1, false);")); continue; }
     /* a setting is this file's alone: the session that ran it is left as it was */

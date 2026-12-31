@@ -156,6 +156,7 @@ export const IRONHUD = {
   save: 'Salvar',
   discard: 'Descartar',
   unsaved: 'Alterações Não Salvas',
+  save_ask: 'Salvar as alterações antes de fechar?',
   shop: 'Loja',
   gives: '+{n} {what}',
   split: '{now} agora, {rest} durante {secs} s',

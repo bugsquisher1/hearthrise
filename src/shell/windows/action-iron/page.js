@@ -138,7 +138,11 @@ export function patchAction(host, ctx, v, lastTab) {
   if (v.seen !== now) { seePick(list, !v.seen || !v.seen.startsWith(at + '|')); v.seen = now; }
   patchSide(host, ctx, q, s);
   const say = host.querySelector('.cfa-say'), foot = (x) => host.querySelector('.cfa-foot [data-x="' + x + '"]');
-  text(say, s.msg || (changed ? t('ironhud.unsaved') : ''));
+  /* the X with changes asks, large, until the player answers or goes on (review 2026-12-31: a small gray "Unsaved Changes" blinked, and the X seemed dead) */
+  if (s.ask) v.asked = s.open; else if (!changed || v.asked !== s.open) v.asked = null;
+  const asks = changed && !s.msg && v.asked !== null && v.asked !== undefined;
+  text(say, s.msg || (changed ? t(asks ? 'ironhud.save_ask' : 'ironhud.unsaved') : ''));
+  cls(say, 'is-asked', asks);
   cls(say, 'is-bad', !!s.error);
   cls(say, 'is-ask', !s.msg && changed);
   for (const b of host.querySelectorAll('button, select, input')) prop(b, 'disabled', off || b.hasAttribute('data-off'));

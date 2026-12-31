@@ -570,7 +570,7 @@ const settles = scene('AC-14', () => L.kits(), async (page, s, must) => {
     await page.focus(slot(1));
     if (way === 'Escape') await page.keyboard.press('Escape'); else await page.click('[data-hs-close="configure-action"]');
     await settle(page);
-    must(await stands() === 1 && await say() === 'Unsaved Changes' && await page.evaluate(() => document.activeElement.getAttribute('data-x')) === 'save', way + ' drops a change, or is not answered', [await stands(), await say()]);
+    must(await stands() === 1 && await say() === 'Save changes before closing?' && await page.evaluate(() => document.activeElement.getAttribute('data-x')) === 'save', way + ' drops a change, or is not answered', [await stands(), await say()]);
   }
   /* a free slot of the Action Bar itself, pressed with the change unsaved */
   await page.evaluate(() => document.querySelector('.hi-rows .hb-slot.is-empty[data-slot]').click()); await settle(page);
@@ -705,6 +705,7 @@ const MUTANTS = [
   ['AC-14 Save with nothing changed sends the bar', DIR + 'copy.js', 'if (!host.changed()) { done(); return; }', ''],
   ['AC-14 the X drops a change', 'src/shell/bar-draft.js', '  return !s.ask;\n', '  return true;\n'],
   ['AC-14 the X is not answered', DIR + 'page.js', "answerShut(say, foot('save')); }", '}'],
+  ['AC-14 the X with a change only blinks', DIR + 'page.js', "t(asks ? 'ironhud.save_ask'", "t(false ? 'ironhud.save_ask'"],
   ['AC-14 a look at Loadouts drops a change', DIR + 'copy.js', 'if (h === was) return h; } else was = copyOf(cs);', 'if (h === was) return h; } was = copyOf(cs);'],
   ['AC-14 the window by itself edits the loadout looked at last', DIR + 'copy.js', 'if (paged && h && h !== was) return null;', 'if (h && h !== was) return null;'],
   ['AC-14 a discarded change comes back', DIR + 'page.js', "if (x === 'cancel' && bar && bar.drop) bar.drop();", ''],

@@ -12,6 +12,7 @@
 //   dressReport(root, ctx) · patchSide(root, ctx, v) · lootKept(cards, order) · lootPick(st, kept, held)   (whose cards: ./report-cards.js)
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ironhud.js';
+import { ITEMS } from '../../data/items.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { rows, text, prop, cls, attr, element } from '../../render/paint.js';
 import { whole, gold, lengthWords } from '../../render/format.js';
@@ -112,7 +113,8 @@ export function highlightsOf(cur, cards, heroes) {
   /* a hunting ground is open before its Levels, so it is new to try, never "Unlocked" nor the "Next" one, which is the advice's (back-in-town.js), and one these heroes hunted is no news (review 2026-12-28) */
   const seen = new Set(heroes.flatMap((o) => [...groundsSeenOf(o)]));
   const opened = placesOpened(cur.lvFrom, cur.lvTo).filter((p) => !p.hunt || !seen.has(p.hunt)).slice(0, 2).map((p) => [p.hunt ? t('early.nu_reached') : t('early.nu_opened'), p.name, 'gold']);
-  return [...opened, ...bests, ...firsts, ...retreatsOf(depthOf(cur, cards), cards.size > 1), ...ranDry(cards, heroes), ...(cur.standing || []).map(([side, ms]) => [t('summary.rp_standing', { side: sideName(side) }), '+' + standingWords(ms), 'gold'])];
+  const won = [...new Set([...cards.values()].flatMap((c) => c.loot || []).map(([it]) => it))].filter(isTrophy).map((it) => [t('item.type_trophy'), itemName(it), 'gold']);
+  return [...won, ...opened, ...bests, ...firsts, ...retreatsOf(depthOf(cur, cards), cards.size > 1), ...ranDry(cards, heroes), ...(cur.standing || []).map(([side, ms]) => [t('summary.rp_standing', { side: sideName(side) }), '+' + standingWords(ms), 'gold'])];
 }
 
 /* THE BOSS'S FIGHT, ROW BY ROW: his attacks an interrupt stopped, of all he began (the engine's count, ../../core/hunt/report.js `countered`; no row where it kept none), the heroes
@@ -135,7 +137,8 @@ const FIRSTS = 4;
 /* a sum only when every card says its part */
 const sumOf = (list, read) => { const v = list.map(read); return v.length && v.every(fin) ? v.reduce((a, b) => a + b, 0) : null; };
 
-/** The hunt's loot over its cards, one row an item: `order` the card's own (best first), then what only a mate's card has.
+/** The hunt's loot over its cards, one row an item: a trophy first (review 2026-12-31: the Rat King's Crown, 1 in 676, was the 25th tile of 26 and named nowhere), then
+    `order` the card's own (best first), then what only a mate's card has.
     `sent`: how many of it a full bag sent to Storage (the server's tally `stored`).
     `told`: a running hunt's own counts (./report-live.js), which replace the cards'. */
 export function lootKept(cards, order = [], told = null) {
@@ -148,8 +151,9 @@ export function lootKept(cards, order = [], told = null) {
   for (const card of cards.values()) for (const [it, n] of card.stored || []) { const row = byItem.get(it); if (row) row.sent = (row.sent || 0) + n; }
   for (const l of told || []) { const row = byItem.get(l.item) || { it: l.item, n: 0, use: [], slots: [] }; row.n = l.count; byItem.set(l.item, row); }
   for (const l of order) { const row = byItem.get(l.it), w = l.what || (l.by ? '' : l.use); if (w && !row.use.includes(w)) row.use.push(w); if (row && l.to) row.to = l.to; }
-  return [...byItem.values()].filter((r) => r.n > 0);
+  return [...byItem.values()].filter((r) => r.n > 0).sort((a, b) => Number(isTrophy(b.it)) - Number(isTrophy(a.it)));
 }
+export const isTrophy = (id) => (ITEMS[id] || {}).type === 'trophy';
 
 /* the mark on the square of an item no hero carries any more */
 const FATE = Object.freeze({ worn: 'uiCheck', sold: 'uiCoinStack', stored: 'uiChest', given: 'uiGift', listed: 'uiClock' });

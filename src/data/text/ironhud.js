@@ -163,6 +163,7 @@ export const IRONHUD_TEXT = Object.freeze({
   save: 'Save',
   discard: 'Discard',
   unsaved: 'Unsaved Changes',
+  save_ask: 'Save changes before closing?',
   shop: 'Shop',
   gives: '+{n} {what}',
   split: '{now} now, {rest} over {secs}s',

@@ -50,6 +50,9 @@
 :root[data-ui="iron"] .rp-figs { display: flex; margin: 0; }
 :root[data-ui="iron"] .rp-figs > div { min-width: calc(50 * var(--m-ap)); padding-left: calc(10 * var(--m-ap)); }
 :root[data-ui="iron"] .rp-figs > div + div { margin-left: calc(10 * var(--m-ap)); box-shadow: calc(-1 * var(--m-ap)) 0 0 var(--k-void), calc(-1 * var(--m-ap) - 1px) 0 0 var(--k-groove); }
+/* five of them (Levels Gained leads) stand closer, so the ground and how it ended keep their line */
+:root[data-ui="iron"] .rp-figs:has(> :nth-child(5)) > div { min-width: calc(30 * var(--m-ap)); padding-left: calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .rp-figs:has(> :nth-child(5)) > div + div { margin-left: calc(6 * var(--m-ap)); }
 :root[data-ui="iron"] .rp-figs dt { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-head); }
 :root[data-ui="iron"] .rp-figs dd { margin: 0; font: 700 var(--t-num)/1.15 var(--f-ui); color: var(--k-title); white-space: nowrap; }
 :root[data-ui="iron"] .rp-figs > [data-k="levels"] dd { color: var(--k-btn-sel); }

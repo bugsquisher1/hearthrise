@@ -141,6 +141,8 @@ async function pure(base) {
   /* RC-6: the bones are both cards', so one row and both heroes; a hero whose card is not here is no zero */
   const D = await load('src/shell/windows/report-side.js'), C = await load('src/shell/windows/report-cards.js'), bone = { it: 'bones', n: 3, use: '' };
   is('RC-6 Loot Kept is the party\'s', D.lootKept(new Map([[0, { loot: [['bones', 3]] }], [1, { loot: [['bones', 2], ['tooth', 1]] }]]), [bone]).map((r) => [r.it, r.n, r.slots]), [['bones', 5, [0, 1]], ['tooth', 1, [1]]]);
+  const crowned = new Map([[0, { loot: [['bones', 3], ['rat_kings_crown', 1]] }]]);
+  is('RC-6 a trophy leads Loot Kept and stands in Hunt Highlights', [D.lootKept(crowned, [bone]).map((r) => r.it), D.highlightsOf({ standing: [] }, crowned, []).map((r) => r.slice(0, 2))], [['rat_kings_crown', 'bones'], [['Trophy', 'Rat King\'s Crown']]]);
   is('RC-6 a mate\'s card joins', [...C.cardsOf({ character: cs, peers: () => [cs] }, { hunt: 'x', since: 1 }, [{ hero: { slot: 2 }, card: { id: 'm' } }, { hero: { slot: 3 }, card: null }]).keys()], [0, 2]);
   /* the header tells the whole hunt, whoever is on screen and whoever fell and came back late (review 2026-12-23 H16) */
   const three = { ms: 5880000, xp: 37248, kills: 222, lvFrom: 5, lvTo: 7, balance: 1002 }, back = { ms: 5400000, xp: 30000, kills: 200, lvFrom: 5, lvTo: 7, balance: 900 }, heads = (l) => D.figures(l, 0).figs.map((f) => [f[0], f[2]]);
@@ -405,6 +407,8 @@ const MUTANTS = [
   ['RC-6 the figures shown turn to dashes as the hunt is left', RD, 'if (cur && cur.live) HELD.set(', 'if (false) HELD.set('],
   ['RC-6 another hunt keeps the last one\'s figures', RD, ' && had.id === cur.id ? had.sums', ' ? had.sums'],
   ['RC-6 one short part takes the rates away (H176)', 'src/shell/windows/report-side.js', 'rated = list.some(has);', 'rated = list.every(has);'],
+  ['RC-6 a trophy is the last tile', RD, 'Number(isTrophy(b.it)) - Number(isTrophy(a.it))', '0'],
+  ['RC-6 a trophy is named nowhere', RD, '[...won, ...opened,', '[...opened,'],
   ['RC-6 a mate\'s loot is lost', RD, 'row.n += n;', 'row.n = n;'],
   ['RC-4 different bonuses fold', RS, 'x && x.text === same[0].text', 'x'],
   ['RC-7 the card drops the damage', 'src/session/hunt-summaries.js', "['dealt', 'healed', 'taken'].filter((k) => nat(v[k]) !== null)", '[]'],

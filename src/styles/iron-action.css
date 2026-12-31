@@ -200,6 +200,7 @@
 :root[data-ui="iron"] .cfa-foot { flex: none; display: flex; align-items: center; gap: 6px; height: 38px; }
 :root[data-ui="iron"] .cfa-say { flex: 1; min-width: 0; line-height: 1.1; text-wrap: balance; }
 :root[data-ui="iron"] .cfa-say.is-ask { font-weight: 700; color: var(--k-warn); }
+:root[data-ui="iron"] .cfa-say.is-asked { font: 700 var(--t-lead)/1.1 var(--f-label); color: var(--k-btn-sel); }
 :root[data-ui="iron"] .cfa-say.is-bad { color: var(--k-loss); }
 :root[data-ui="iron"] .cfa-foot > button { flex: none; }
 

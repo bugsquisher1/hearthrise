@@ -14,6 +14,7 @@
 //   RM-8  a party hero's icon (src/shell/hero-todo.js) stands for a new ability, with the bar's own gold plus, or for points placed by hand; it goes with its press or once done, one a hero,
 //         none with Auto-Allocate placing the points or for an ability the bar offers no plus for, and its press opens that window on that hero (Tyler, 2026-12-30)
 //   RM-9  those points, on the hero on screen, mark Talents and stand in the Tasks list until they are placed (new player review, 2026-12-30: seven waited unsaid)
+//   RM-10  the Hunt Report says it in words, for the first hero that has one, with a press that opens that hero's window: never Talent Points, never while First Steps lead (reviewed 2026-12-31)
 //   RM-6  the farm's crate carries the ! on the map, on a thing that stands there, whose tap opens the Farm
 // ci-step: client-guards | Ready marks - a crop, a key or a reward that waits carries a mark until it is taken
 // ci-run: node tests/ready-marks.mjs
@@ -29,7 +30,7 @@ import { readAnswered, readSent } from '../src/session/offer-view.js';
 import { SITE_OPENS } from '../src/data/world/stations.js';
 import { FARM_MARK, farmRipe } from '../src/world/town-farm.js';
 import { waitingUltimate } from '../src/shell/ultimate-waiting.js';
-import { TODO_HTML, freshen, patchTodo, pressTodo, todoOf, todoWords } from '../src/shell/hero-todo.js';
+import { LINE_HTML, TODO_HTML, freshen, patchTodo, patchTodoLine, pressTodo, todoOf, todoWords } from '../src/shell/hero-todo.js';
 import { draftOf } from '../src/shell/bar-draft.js';
 import { barGroups, groupOffers } from '../src/shell/bar-groups.js';
 import { settingsOf } from '../src/session/hunt-sections.js';
@@ -156,6 +157,17 @@ ok('RM-8', todoOf(party(Array(20).fill('power_strike'), 6, byItself)) === null, 
   ok('RM-8', b.hidden === true, 'another player\'s hero carries it');
   paint(one); const before = b.hidden; lit.on = true; paint(one);
   ok('RM-8', before === false && b.hidden === true, 'it stands beside a control First Steps lights'); }
+/* RM-10 */
+{ const node = () => { const at = {}; return { at, hidden: false, textContent: '', disabled: false, setAttribute: (k, v) => { at[k] = String(v); }, getAttribute: (k) => at[k] ?? null, removeAttribute: (k) => { delete at[k]; } }; };
+  const span = node(), b = node(), el = Object.assign(node(), { querySelector: (q) => (q === 'span' ? span : b) }), root = { querySelector: () => el };
+  const first = party(waits, 6, byItself), other = party([], 6, byItself), points = party(waits, 6), doc = { documentElement: { getAttribute: () => 'iron', dataset: { ui: 'iron' } } };
+  const paint = (cs, all) => { patchTodoLine(root, { character: cs, peers: () => all, account: null, doc }); return el.hidden; };
+  ok('RM-10', /data-app="open-hero"/.test(LINE_HTML) && paint(first, [first, other]) === false && new RegExp(waits.length + ' Abilities to Add').test(span.textContent) && b.textContent === 'Open Abilities' && b.at['data-win'] === 'configure-action', 'the report reads ' + JSON.stringify([el.hidden, span.textContent, b.textContent, b.at]));
+  ok('RM-10', paint(first, [first]) === true && paint(points, [points]) === true, 'it stands with nothing to add, or for Talent Points');
+  const taught = party([], 6, byItself), was = taught.read; taught.read = (k) => (k === 'quests' ? { live: true, step: 'gear', open: [], done: [] } : was(k));
+  ok('RM-10', paint(taught, [taught]) === true, 'it stands while First Steps lead');
+  pressTodo((paint(first, [first, other]), b)); await new Promise((r) => setTimeout(r, 5));
+  ok('RM-10', paint(first, [first, other]) === true, 'its press left it standing'); }
 { let reads = 0; const at = (n) => ({ level: { xp: 0, level: n, into: 0, need: 9 } }), off = hero(2, at(6)); off.load = () => { reads += 1; };
   freshen(off); off.glance = { env: at(7) }; freshen(off); freshen(off);
   ok('RM-8', reads === 1, 'a hero off screen that gained a Level is read ' + reads + ' times'); }

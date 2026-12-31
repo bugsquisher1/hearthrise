@@ -189,7 +189,7 @@ const MUTANTS = [
   ['DR-6 the square is missing under the fire', 'src/shell/windows/town-iron/brush.js', "['common', 'hearth', 'pup', 'props']", "['hearth', 'pup']"],
   ['DR-6 a long language runs out of the window', 'src/styles/daily.css', '.dr-pick { --fl: var(--k-title); display: grid;', '.dr-pick { --fl: var(--k-title); display: grid; white-space: nowrap; width: 330px;'],
   ['DR-6 the numbers shrink', 'src/styles/daily.css', 'font: 600 var(--t-small)/1 var(--f-ui); color: var(--k-count); }', 'font: 600 10px/1 var(--f-ui); color: var(--k-count); }'],
-  ['DR-8 four names side by side on a low phone', 'src/styles/daily.css', 'grid-template-columns: repeat(2, minmax(0, 1fr)); }', '}'],
+  ['DR-8 four names side by side on a low phone', 'src/styles/daily.css', '.dr.is-short.is-tight:not(.is-claimed) { grid-template-columns: minmax(0, 1fr); }', ''],
   ['DR-8 no word that a reward is chosen first', PAGE, "!SC.pick ? t('daily.choose') : ", ''],
 ];
 const g = { guard: 'tests/daily-reward.mjs', green: 'seven days of choices, the server\'s rows, one claim a press, drawn whole in three languages', pure: () => pure(), checks, mutants: MUTANTS, companion: {},

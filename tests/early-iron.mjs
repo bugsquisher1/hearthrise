@@ -1917,7 +1917,7 @@ async function dryRule({ fails, open, shot }) {
     /* the dot divides the end from the Depth on one line, and is cut off past the edge once the Depth takes the next one (played 2026-12-25: "· Depth 25") */
     const dot = await o.page.evaluate((q) => {
       const p = document.querySelector(q + '.rp-place'), at = (s) => p.querySelector(s).getBoundingClientRect(), words = p.querySelector('.rp-depth-words'), was = words.textContent;
-      if (!was) words.textContent = 'Depth 25';
+      words.textContent = 'Depth 25';   // "Deepest Depth 25" takes the next line itself (2026-12-31)
       const read = () => { const d = at('.rp-dot'), r = at('.hsum-reason'), w = at('.rp-depth-words'), e = p.getBoundingClientRect(); return { below: w.top >= r.bottom - 2, between: d.width > 0 && d.left >= r.right && d.right <= w.left, cut: d.width === 0 || (d.right <= e.left + 1 && getComputedStyle(p).clipPath !== 'none') }; };
       const one = read(); p.style.width = at('.hsum-reason').width + 20 + 'px'; const two = read(); p.style.width = ''; words.textContent = was;
       return { one, two };

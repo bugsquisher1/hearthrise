@@ -1170,12 +1170,6 @@
   .hw-hd-foot .hw-limit .hh-seg { position: relative; min-width: 40px; }
   .hw-hd-foot .hw-limit .hh-seg::before { content: ''; position: absolute; inset: -3px 0 -13px; }
   .hw-hd-foot .hw-limit input { position: relative; height: 42px; margin: -3px 0 -13px; padding: 0 0 10px; font-size: var(--t-small); }   /* 16 px: an iPhone zooms the page in on a smaller field */
-  /* THE STEPPER SHARES ENTER'S ROW (reviews 2026-12-31: past Depth 25 the foot took half the sheet and left two lines of the ground): the Depths under it say what it is */
-  .hw-hd-foot .hw-limit:not([hidden]) { order: -1; flex: 0 0 auto; gap: 0; }
-  .hw-hd-foot .hw-limit .hw-limit-name { display: none; }
-  .hw-hd-foot .hw-limit .hh-seg { min-height: 44px; }
-  .hw-hd-foot .hw-limit input { height: 44px; margin: 0; padding: 0; text-align: center; }
-  .hw-hd-foot .hw-limit .hh-seg::before { content: none; }
   .hs-win .hw-tab { min-height: 40px; }
   /* a job's Amount stays narrow, so its row's words keep their lines and the first Start stays in the sheet (phone-touch PH-42) */
   .hs-win .hw-work-row > .hw-job-amt { margin-right: 4px; }

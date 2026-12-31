@@ -7,9 +7,9 @@
 //   followFates(session)      hear one hero (src/app/game-half.js hands every new session here)
 //   fateOf(sessions, item)    { how: 'sold' | 'stored' | 'given' | 'listed', to: the slot it was given to or null }, the latest among them, or null
 // ════════════════════════════════════════════════════════════════════════
-import { bagOf } from './item-sections.js';
+import { bagOf, equipmentOf } from './item-sections.js';
 
-const HOW = Object.freeze({ vendor_sell_many: 'sold', bank_move: 'stored', bank_move_many: 'stored', item_give: 'given', item_give_many: 'given', market_list: 'listed', loot_dispatch: 'stored' });
+const HOW = Object.freeze({ vendor_sell_many: 'sold', bank_move: 'stored', bank_move_many: 'stored', item_give: 'given', item_give_many: 'given', item_wear: 'given', market_list: 'listed', loot_dispatch: 'stored' });
 const heard = new WeakMap(), fates = new WeakMap();
 let seq = 0;
 
@@ -17,11 +17,13 @@ const countsOf = (cs) => new Map((bagOf(cs) || []).map((r) => [r.id, r.qty]));
 /* Use Loot Plan sells some stacks and stores the rest: its answer names what it sold */
 const soldBy = (r) => (r.dispatch && r.dispatch.sold && r.dispatch.sold.items) || {};
 
-function settle(crew, how, before, r) {
+function settle(crew, verb, before, r) {
+  const how = HOW[verb];
   const after = new Map(crew.map((cs) => [cs, countsOf(cs)]));
   for (const cs of crew) for (const item of (before.get(cs) || new Map()).keys()) {
     if (after.get(cs).has(item)) continue;
-    const to = how === 'given' ? crew.find((o) => o !== cs && (after.get(o).get(item) || 0) > ((before.get(o) || new Map()).get(item) || 0)) : null;
+    const to = how === 'given' ? crew.find((o) => o !== cs && ((after.get(o).get(item) || 0) > ((before.get(o) || new Map()).get(item) || 0)
+      || (verb === 'item_wear' && Object.values(equipmentOf(o) || {}).includes(item)))) : null;
     fates.get(cs).set(item, { how: item in soldBy(r) ? 'sold' : how, to: to ? to.slot : null, at: ++seq });
   }
 }
@@ -40,7 +42,7 @@ export function followFates(cs) {
     if (kind === 'begin') { open.set(e.id, new Map([...all].map((o) => [o, countsOf(o)]))); return; }
     const before = open.get(e.id);
     open.delete(e.id);
-    if (before && e.result && e.result.ok) settle([...all], HOW[e.verb], before, e.result);
+    if (before && e.result && e.result.ok) settle([...all], e.verb, before, e.result);
   });
 }
 

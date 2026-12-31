@@ -168,7 +168,7 @@ const RULES = Object.freeze(['keep', 'deposit', 'sell', 'ignore', 'open_gear', '
 
 /** `bag_rules`: locks and the loot filter. Null = the server has none of it yet (controls stay off). */
 export function rulesOf(cs) {
-  const r = read(cs, 'bag_rules');
+  const r = accountSection(cs, 'bag_rules');
   if (!isObj(r)) return null;
   const locked = new Set(Array.isArray(r.locked) ? r.locked.filter((id) => typeof id === 'string' && ID.test(id)).slice(0, 512) : []);
   const loot = {};
@@ -279,11 +279,12 @@ const serverMs = (v) => (typeof v === 'string' ? Date.parse(v) : NaN);
 
 /** This envelope's OWN account storage, { at, bank, depot, pieces, store } (at: the server's ms), or null without a `bank` or a clock.
     `pieces` (the account's Trait pieces, 1072-piece-verbs.sql) rides along: one hero's wear or sale moves the list every open hero shows
-    (lane/piece-gear-fixes: another hero's list stayed stale until its own next envelope). So does `store`, the store's day (storeOf). */
+    (lane/piece-gear-fixes: another hero's list stayed stale until its own next envelope). So does `store`, the store's day (storeOf), and
+    `bag_rules`, the account's one set of locks and loot rules (3761-account-item-rules.sql): set on one hero, every hero shows it. */
 export function storageOf(cs) {
   const at = serverMs(read(cs, 'now')), bank = read(cs, 'bank');
   return Number.isFinite(at) && isObj(bank) ? { at, bank, depot: isObj(read(cs, 'depot')) ? read(cs, 'depot') : null,
-    pieces: isObj(read(cs, 'pieces')) ? read(cs, 'pieces') : null, store: storeDayOf(cs) } : null;
+    pieces: isObj(read(cs, 'pieces')) ? read(cs, 'pieces') : null, store: storeDayOf(cs), bag_rules: read(cs, 'bag_rules') } : null;
 }
 
 /** The account's copy of an account-wide section (AccountSession keeps the newest of every open hero's reads, this one's included), else

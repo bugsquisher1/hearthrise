@@ -12,7 +12,7 @@ import '../../../data/text/late/details.js';
 import { ITEMS } from '../../../data/items.js';
 import { gold } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
-import { nameOf } from '../../../session/item-sections.js';
+import { nameOf, bagOf, skillsOf } from '../../../session/item-sections.js';
 import { sellPiece, givePiece, lockPieces } from '../../../session/piece-intents.js';
 import { raisePiece, salvageRares, yieldOf } from '../../../session/salvage.js';
 import { busyWords, gotWords, isSalvage } from '../../salvage-words.js';
@@ -27,6 +27,7 @@ import { isWorn } from './item-facts.js';
 import { actPair } from '../../pair-view.js';
 import { itemOf, heroFacts, roleMove, slotFor, verdictFor } from '../../item-verdicts.js';
 import { depositChest } from '../../open-chest.js';
+import { wearAcross, storedWords } from '../../wear-across.js';
 import { clearSelection, pressSelect } from './selection.js';
 import { orderOf, rareKey, sellPicked, putAway } from './rare-picks.js';
 import { stateOf, confirmFor, primaryOf } from './state.js';
@@ -206,9 +207,15 @@ function putOnHero(st, sub, cs, repaint, sure = false, at = null) {
   const move = roleMove(row);
   if ((off || move) && !sure && !huntGear(cs)) { sc.ask = { kind: 'hands', key: sub.key, to: cs.slot, hero, off: off ? itemName(off) : '', move }; repaint(); return; }
   sc.ask = null;
-  afterIt(st, sub, { slot: mine ? row.slot : null });
+  afterIt(st, sub, mine ? { slot: row.slot } : HANDED);
   if (!sub.piece) {
-    if (!mine) return;
+    if (!mine) {
+      if (outHunting(st.cs) || outHunting(cs)) return;
+      const ops = equipOps(row.slot, sub.id, me.eq, { bag: bagOf(cs), skills: skillsOf(cs) });
+      speak(st, repaint, () => wearAcross(st.account, st.cs, sub.id, ops, cs), t('bag.equipping'),
+        (r) => [t('details.said_equipped', { item: itemName(sub.id), hero }), storedWords(r)].filter(Boolean).join(' '), 'item');
+      return;
+    }
     /* the bag's own door asks the same of the other hand: this is its yes */
     itemDoors.wear(st, repaint, row.slot, sub.id, 'item').then((r) => { if (r && r.error === 'armed') itemDoors.wear(st, repaint, row.slot, sub.id, 'item'); });
     return;

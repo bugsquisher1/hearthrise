@@ -899,8 +899,9 @@ const NEEDS_FIRST = Object.freeze({ '2341-carry-on-tally-room.sql': '2340-tally-
    file writes after 1203's goes back for 1127. */
 const SPLICED = '2730-training-in-town.sql';
 /* The bodies 2730 leaves that a later file writes again, 2730's lines still in them: 2755-imbue-nine.sql the first two, whole; 3186-hearth-spare-bones.sql
-   the third, by a splice. None is watched here. */
-const WRITTEN_AGAIN = Object.freeze(['public.hr_imbue_apply(integer,text,text,bigint,uuid)', 'public.hr_flame_temper_settle()', 'public.hr_flame_stoke_set(jsonb,integer,uuid)']);
+   the third, by a splice; 3761-account-item-rules.sql the last, whole, its restock lines alone new. None is watched here. */
+const WRITTEN_AGAIN = Object.freeze(['public.hr_imbue_apply(integer,text,text,bigint,uuid)', 'public.hr_flame_temper_settle()', 'public.hr_flame_stoke_set(jsonb,integer,uuid)',
+  'public.hr_hunt_preset_apply(integer,integer,uuid)']);
 async function unsplice(db, f) {
   const rows = Array.from(readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').matchAll(/\('(public\.[^']+)',\s+\$o\$([\s\S]*?)\$o\$,\s+\$n\$([\s\S]*?)\$n\$\)/g));
   if (!rows.length) throw new Error('CO-APPLY HARNESS: ' + f + ' holds no spliced lines');

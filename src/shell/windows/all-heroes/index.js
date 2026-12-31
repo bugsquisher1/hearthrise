@@ -15,7 +15,7 @@ import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { gold, listWords, whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
-import { goldOf } from '../../../session/item-sections.js';
+import { goldOf, rulesOf } from '../../../session/item-sections.js';
 import { huntGear } from '../../gear-gate.js';
 import { givePiece, lockPieces } from '../../../session/piece-intents.js';
 import { lockItems } from '../../../session/storage-intents.js';
@@ -26,6 +26,7 @@ import { nameWithTraits } from '../../piece-words.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { madeRows } from '../../made-better.js';
 import { pressRareSquare } from '../../rare-square.js';
+import { lockSaid, ruleSaid } from '../../rule-words.js';
 import { IRON_CATS } from '../inventory/iron-kinds.js';
 import { storeView, SORTS, bagView, heroAt, heroesOf, heroName, pickedOf, resolve, scratchOf } from './state.js';
 import { heroHtml, patchHero, rollToUpgrades, upgradesFor } from './heroes.js';
@@ -170,7 +171,12 @@ function lockPress(ctx, sc, xs, repaint) {
   const list = xs.filter((x) => x.piece || x.kind !== 'w'), on = !list.every((x) => x.locked), by = new Map(), todo = list.filter((y) => y.locked !== on), rares = todo.filter((x) => x.piece).map((x) => x.piece);
   for (const x of todo.filter((y) => !y.piece)) { const cs = x.cs || ctx.character; by.set(cs, (by.get(cs) || []).concat(x.id)); }
   if (!todo.length) return;
-  runIntent(sc, repaint, async () => { let r = /** @type {any} */ ({ ok: false, error: 'bad_intent' }); for (const [cs, ids] of by) { r = await lockItems(ctx.account, cs, ids, on); if (!r.ok) return r; } return rares.length ? lockPieces(ctx.account, ctx.character, rares, on) : r; }, t('allheroes.moving'), () => t(on ? 'allheroes.locked' : 'allheroes.unlocked'), ctx.character);
+  runIntent(sc, repaint, async () => { let r = /** @type {any} */ ({ ok: false, error: 'bad_intent' }); for (const [cs, ids] of by) { r = await lockItems(ctx.account, cs, ids, on); if (!r.ok) return r; } return rares.length ? lockPieces(ctx.account, ctx.character, rares, on) : r; }, t('allheroes.moving'), () => (by.size ? lockSaid(ctx.account, t(on ? 'allheroes.locked' : 'allheroes.unlocked')) : t(on ? 'allheroes.locked' : 'allheroes.unlocked')), ctx.character);
+}
+
+function ruleTo(ctx, sc, cs, id, now, repaint) {
+  const rules = rulesOf(cs), was = (rules && rules.loot[id]) || 'keep';
+  runIntent(sc, repaint, () => cs.setLootRule(id, now), t('allheroes.moving'), () => ruleSaid(ctx.account, t('bag.rule_saved'), was, now), cs);
 }
 
 function placeFrom(ctx, to) {
@@ -196,7 +202,7 @@ function pressAside(ctx, sc, action, el, repaint) {
     case 'ah-equip': return cs && move(ctx, sc, [x], { cs, wear: el.getAttribute('data-eq') || null }, repaint);
     case 'ah-unequip': return move(ctx, sc, [x], x.piece ? { rares: true } : { cs: x.cs }, repaint);
     case 'ah-lock': return lockPress(ctx, sc, xs, repaint);
-    case 'ah-rule': return cs && runIntent(sc, repaint, () => cs.setLootRule(x.id, el.getAttribute('data-rule')), t('allheroes.moving'), () => t('allheroes.rule_saved'), cs);
+    case 'ah-rule': return cs && ruleTo(ctx, sc, cs, x.id, el.getAttribute('data-rule'), repaint);
     case 'ah-sell': return several ? sellAll(ctx, sc, xs, repaint) : sellOne(ctx, sc, x, n, repaint);
     case 'ah-market': return listIt(ctx, x);
     case 'ah-carry-pick': sc.carryTo = el.getAttribute('data-key'); sc.ask = null; return repaint();

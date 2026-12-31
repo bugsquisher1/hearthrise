@@ -184,4 +184,5 @@ export const DETAILS_TEXT = Object.freeze({
   used_one: 'Items Used',
   /* what a press did */
   said_equipped: '{item} equipped on {hero}.',
+  said_stored: '{item} went to Storage.',
 });

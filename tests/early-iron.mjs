@@ -1398,6 +1398,16 @@ async function pileRule({ fails, open, shot }) {
           await o.page.waitForTimeout(LOOK);
           await o.page.click(W + '.cb-offer >> nth=1');
           if (!(await wait(o.page, (q) => /Opened 10 caches for 20,600 gp/.test((document.querySelector(q + '.cb-msg') || {}).textContent || ''), W, 8000)) || w.bag.join() !== '0,0,5,30') fails.push('EI-29 ten were confirmed and it left ' + w.bag + ', saying ' + (await msg()));
+          /* what a press did stands whole over the presses: "Equipped on Tobin" was squeezed to a word a row beside four of them (2026-12-28) */
+          const tall = await o.page.evaluate((q) => {
+            const e = document.querySelector(q + '.cb-msg'), on = ['cb-sell', 'cb-open', 'cb-quick', 'cb-all'].map((a) => document.querySelector(q + '[data-hs-act="' + a + '"]')), was = [e, ...on].map((x) => [x, x.hidden, x.textContent]);
+            e.textContent = 'Equipped on Brannoc';
+            ['Sell for 590 gp', 'Open for 1,464 gp', 'Quick Open (10)', 'Open All for 990 gp'].forEach((w, n) => { on[n].hidden = false; on[n].textContent = w; });
+            const rows = Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight));
+            for (const [x, h, w] of was) { x.hidden = h; x.textContent = w; }
+            return { rows };
+          }, W);
+          if (tall.rows !== 1) fails.push('EI-29 the line beside the presses reads ' + JSON.stringify(tall));
         }
       }
     }
@@ -2028,6 +2038,7 @@ const MUTANTS = [
   ['EI-36 a wait ends Open All', 'src/shell/windows/cache.js', "if (r.ok || r.error !== 'rate_limited' || n >= AGAIN_MOST) return r;", 'return r;'],
   ['EI-36 a refused choice ends Open All', 'src/shell/windows/cache.js', '/* refused, the rewards are still up: the next choice carries the run on */', 'if (!a.ok) sc.run = false;'],
   ['EI-10 Open All stops after one', 'src/shell/windows/cache.js', "sc.run = action === 'cb-all' ? 'each' : false;", 'sc.run = false;'],
+  ['EI-29 what a press did is squeezed beside the presses', 'src/styles/early.css', '.cb-msg { flex: 1 0 auto; max-width: 100%;', '.cb-msg { flex: 1; min-width: 0;'],
   ['EI-29 the presses scroll out of a low window', 'src/styles/early.css', '.cb-foot { position: sticky;', '.cb-foot { position: static;'],
   ['EI-24 four long presses run out of the report', 'src/styles/report.css', '{ grid-area: 3 / 1 / auto / -1; gap: 6px;', '{ grid-area: 3 / 1 / auto / -1; flex-wrap: nowrap; gap: 160px;'],
   ['EI-24 two long presses under Loot Kept run out of their frames', 'src/styles/report.css', '.rp-more > button { flex: 1 0 auto;', '.rp-more > button { flex: 1 1 0; overflow: hidden;'],

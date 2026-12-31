@@ -288,7 +288,7 @@ const ASKVIA_SITES = Object.freeze({
   /* lane/cloud-company-flame (1063-flame-temper.sql's verbs, lit by 1160): the Hearth panel's Burn and its stoke rule, each on the one rule */
   'src/session/flame-intents.js': { rule: 2 },
   'src/session/hunt-after-intents.js': { rule: 1 },
-  'src/session/loot-intents.js': { rule: 2 },
+  'src/session/loot-intents.js': { rule: 1 },
   'src/session/tally-intents.js': { rule: 4, read: 1 },
   /* lane/tally-party (1177-tally-party.sql): a party tally card's Take or No thanks and the follow setting, one askVia each on the one rule */
   'src/session/tally-party.js': { rule: 2 },
@@ -430,7 +430,6 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/hearth-intents.js', 'burnNamedFuel', 'hr_hearth_burn', ['queens_comb']],
   ['src/session/hunt-after-intents.js', 'setHuntAfter', 'hr_hunt_after_set', ['wait', null]],
   ['src/session/loot-intents.js', 'dispatchLoot', 'hr_loot_dispatch', []],
-  ['src/session/loot-intents.js', 'copyLootPlan', 'hr_loot_plan_copy', [1]],
   ['src/session/tally-intents.js', 'takeTask', 'hr_tally_accept', ['rat_task']],
   ['src/session/tally-intents.js', 'dropTask', 'hr_tally_drop', ['rat_task']],
   ['src/session/tally-intents.js', 'setTally', 'hr_tally_set', [{ task: 'rat_task', keep: true }]],

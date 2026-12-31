@@ -18,6 +18,7 @@ import { wornPiecesOf, pieceById } from '../../../session/piece-sections.js';
 import { storePieces, wearPiece } from '../../../session/piece-intents.js';
 import { giveItem, moveStorageMany, wearStored } from '../../../session/storage-intents.js';
 import { giveMany } from '../../../session/give-many.js';
+import { wearFrom } from '../../../session/wear-from.js';
 import { putInChest, chestStoreOf } from '../../../session/storage-chests.js';
 import { huntEquip } from '../../../session/hunt-equip-intents.js';
 import { equipOps } from '../../bag-model.js';
@@ -106,6 +107,16 @@ function wearStep(ctx, cs, x, slot) {
   const ops = equipOps(slot, x.id, equipmentOf(cs)), { eq, rares } = wornNow(cs, Object.keys(ops));
   return send(() => cs.edgeIntent('equip', { equip: ops }), () => wearBack(ctx, cs, Object.keys(ops), eq, rares));
 }
+/* a piece of hero `from`'s bag onto hero `to` in one ask; what came off to Storage is told by no step, so that move has no way back */
+async function wearFromStep(ctx, from, to, id, slot) {
+  const ops = equipOps(slot, id, equipmentOf(to)), { eq, rares } = wornNow(to, Object.keys(ops)), r = await wearFrom(ctx.account, from, id, ops, to);
+  const back = async () => {
+    const b = await wearBack(ctx, to, Object.keys(ops), eq, rares);
+    if (!b || !b.ok) return b;
+    return giveItem(ctx.account, to, id, 1, from);
+  };
+  return { r, back: r && r.ok && !(r.stored && r.stored.length) ? back : null };
+}
 const storeStep = (ctx, p, on) => send(() => storePieces(ctx.account, ctx.character, [p], on), () => storePieces(ctx.account, ctx.character, [p], !on));
 
 /* The steps one thing takes to its place, each a function so the next reads what the last one left */
@@ -113,11 +124,11 @@ function moveSteps(ctx, x, place, qty) {
   const to = place.cs, chest = place.store || null, freed = () => pieceById(ctx.character, x.piece.id) || x.piece;
   if (place.wear !== undefined || (to && x.piece && !(x.kind === 'w' && x.cs === to))) {
     const slot = place.wear || slotOn(to, x), on = () => wearStep(ctx, to, x.piece ? Object.assign({}, x, { piece: freed() }) : x, slot);
-    if (x.kind === 'w') return x.piece ? [() => offStep(ctx, x.cs, x.slot), on] : [() => offStep(ctx, x.cs, x.slot), () => giveStep(ctx, x.cs, to, x.id, 1), on];
+    if (x.kind === 'w') return x.piece ? [() => offStep(ctx, x.cs, x.slot), on] : [() => offStep(ctx, x.cs, x.slot), () => wearFromStep(ctx, x.cs, to, x.id, slot)];
     if (x.piece || x.cs === to) return [on];
     /* no space for it to pass through: the server swaps the two in one ask, one piece for one */
     if (x.kind === 's' && !hasRoom(to, x.id) && Object.keys(equipOps(slot, x.id, equipmentOf(to))).length === 1) return [() => send(() => wearStored(ctx.account, to, x.id, slot), null)];
-    return [x.kind === 's' ? () => bankStep(ctx, to, x.id, 1, 'withdraw') : () => giveStep(ctx, x.cs, to, x.id, 1), on];
+    return x.kind === 's' ? [() => bankStep(ctx, to, x.id, 1, 'withdraw'), on] : [() => wearFromStep(ctx, x.cs, to, x.id, slot)];
   }
   if (x.kind === 'w') {
     const off = () => offStep(ctx, x.cs, x.slot);

@@ -5788,6 +5788,13 @@ jobs:
         run: node tools/mutant-gate.mjs node tools/economy-watch.local.mjs --selftest
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/account-item-rules.mjs
+      - name: Account item rules — a lock or loot rule set on one hero holds on every hero of the account
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/account-item-rules.mjs
+          node tools/mutant-gate.mjs node tests/account-item-rules.mjs --mutate
       # tests/all-heroes-db.mjs
       - name: All Heroes — stacks given together, and a sale bought back once at its own price
         if: ${{ !cancelled() }}
@@ -5816,6 +5823,13 @@ jobs:
         run: |
           node tests/item-give.mjs
           node tools/mutant-gate.mjs node tests/item-give.mjs --selftest
+      # tests/item-wear.mjs
+      - name: Equip on another hero — one call gives the piece and puts it on, all of it or none
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/item-wear.mjs
+          node tools/mutant-gate.mjs node tests/item-wear.mjs --mutate
       # tests/level-curve.mjs
       - name: Level hours, shard 1 of 3 - the Level curve, and a Steady four at its held depth earns the hours table (T-02 re-aimed)
         if: ${{ !cancelled() }}

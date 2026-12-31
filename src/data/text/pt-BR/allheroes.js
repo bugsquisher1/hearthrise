@@ -113,7 +113,6 @@ export const ALLHEROES = {
   bought_stored: '{item}: recomprado por {gold}. Enviado para o Depósito.',
   locked: 'Bloqueio salvo.',
   unlocked: 'Bloqueio removido.',
-  rule_saved: 'Regra de Saque salva.',
   upgraded: 'Melhorias equipadas em {hero}.',
   imbued: '{name}: aplicada em {hero}.',
   carry_none: 'Nenhum item compatível nos heróis ou no Depósito.',

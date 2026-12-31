@@ -3343,6 +3343,11 @@
    "wiped_at_cutover": false,
    "note": "PLAYER STATE — one row per character in a party (its seat; its role is read from what it wears, 2027-02-18-party-truth.sql). Written only by the hr_hunt_party_* verbs; RLS own-read, no client write. Losing it leaves each member hunting its own shared instance until it re-forms; no value moves."
   },
+  "hunt_rule_holds": {
+   "class": "operational",
+   "wiped_at_cutover": false,
+   "note": "THE LOCK AND LOOT RULE AN OPEN HUNT PLAYS UNTIL ITS SEED HORIZON — created 3761-account-item-rules.sql, ships EMPTY. One row a hunting hero and item whose lock or rule was changed mid-hunt, written only by hr_item_rule_put, read by hr_item_rule_hunt, pruned at the next change. No player value: the rule itself is player_item_rules. Coming back EMPTY costs that: a change made in the last half minute before the backup lands at the next window. RLS enabled, zero policies, zero grants."
+  },
   "hunt_session_events": {
    "class": "restore_only",
    "wiped_at_cutover": false,

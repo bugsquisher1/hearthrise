@@ -24,6 +24,8 @@
 //                  holds), the ignored one is gone, the locked one is kept; the
 //                  pickups (tally loot) equal an identical window with no rules;
 //                  and every coin is journalled (Σ ledger gold = the purse's move).
+//   H-RULE-MID     Don't Pick Up set in a hunt (3761-account-item-rules.sql): the window already shown keeps its pickups, the next leaves
+//                  them; H-RULE-MID-OPEN is the same with the page open, through the player's door.
 //   H-COVER        sell-to-cover with the purse short: unlocked, the cover item
 //                  IS sold to pay the store (the control); locked, it is never
 //                  offered, never sold, and the settle still lands.
@@ -143,9 +145,58 @@ const ARMS = {
     return [...new Set(p)];
   },
 
+  'H-RULE-MID': async (db, ctx) => ruleMidArm(db, ctx, false),
+  'H-RULE-MID-OPEN': async (db, ctx) => ruleMidArm(db, ctx, true),
   'H-COVER': async (db, ctx) => coverArm(db, ctx, false),
   'H-COVER-FORGED': async (db, ctx) => coverArm(db, ctx, true),
 };
+
+/* THE PICKUP FILTER CHANGED UNDER A HUNT (3761-account-item-rules.sql), the page closed (the tick) or open
+   (the player's door): the window that starts inside the press's seed horizon keeps what it picks up, the next one leaves it behind. The same hunt twice, the uuid sequence wound back, so the dice are the same. */
+async function ruleMidArm(db, { H, M }, open) {
+  const uid = H.UIDS[0], p = [];
+  const seq = (await db.query('select last_value::text as v, is_called as c from public.hr_test_uuid_seq')).rows[0];
+  await db.query('savepoint s2_rule_mid');
+  const hunt = async (rule) => {
+    const h = await H.hunter(db, M, { minutesAgo: 25, inv: {}, bag: [], gold: 0, level: 40, options: { on_empty: 'end' }, row: H.mixedRow });
+    if (rule) for (const item of rule) {
+      await db.query('delete from public.hr_rate_counters');
+      const r = await asAuth(db, uid, "select public.hr_loot_rule_set(0, $1, 'ignore', $2::uuid)", [item, idem()]);
+      if (!r || r.ok !== true) throw new Error('a loot rule set in a hunt answered ' + JSON.stringify(r).slice(0, 200));
+    }
+    /* the harness enters a hunt in the past: the press's horizon as it stood then, 34 s after Enter */
+    if (rule) await db.query("update public.hunt_rule_holds set until = to_timestamp($1::numeric / 1000)", [h.from + 34000]);
+    const at = [];
+    for (const min of open ? [2, 4, 6, 8, 10, 12] : [2, 12]) {
+      const atMs = h.from + min * 60000;
+      if (open) {
+        const v = await M.HS.settleHunt({ exec: H.makeExec(db), user: uid, slot: 0, mode: 'settle', bucket: null, project: true, grounds: H.groundsOf(M), atMs, minWindowMs: 0 });
+        if (!v || v.status !== 200 || !v.body || v.body.ok !== true) throw new Error('the player-door settle answered ' + JSON.stringify(v && v.body).slice(0, 300));
+        if (min > 2 && min < 12) continue;
+      } else {
+        const r = await H.settleTo(db, M, atMs);
+        if (r.skipped || !r.res || r.res.ok !== true) throw new Error('the window was not settled: ' + JSON.stringify(r.skipped || r.res).slice(0, 300));
+      }
+      at.push(await snap(H, db, uid, h.sid));
+    }
+    return { sid: h.sid, at };
+  };
+  const A = await hunt(null);
+  const items = Object.keys(A.at[1].loot).filter((k) => Number(A.at[0].loot[k]) >= 1 && Number(A.at[1].loot[k]) > Number(A.at[0].loot[k]));
+  if (!items.length) return ['CONTROL: no item was picked up in both windows: ' + JSON.stringify(A.at.map((x) => x.loot)).slice(0, 300)];
+  await db.query('rollback to savepoint s2_rule_mid');
+  await db.query('select setval($1::regclass, $2::bigint, $3::boolean)', ['public.hr_test_uuid_seq', seq.v, seq.c]);
+  const B = await hunt(items);
+  if (B.sid !== A.sid) return ['CONTROL: the second Enter is another hunt: the dice are not the same'];
+  if (JSON.stringify(B.at.map((x) => x.loot)) !== JSON.stringify(A.at.map((x) => x.loot))) p.push('the rule moved the fight');
+  for (const k of items) {
+    const n = (x) => Number(x.inv[k] || 0);
+    if (n(B.at[0]) !== n(A.at[0])) p.push(`${k}: the window already shown left ${n(A.at[0]) - n(B.at[0])} behind`);
+    if (n(B.at[1]) !== n(B.at[0])) p.push(`${k}: Ignore pressed in the hunt, and the next window still put ${n(B.at[1]) - n(B.at[0])} in the bag`);
+  }
+  return p;
+}
+
 
 /* SELL-TO-COVER with the purse short, on a drop the test flags as cover-sellable. */
 async function coverArm(db, { H, M }, forged) {
@@ -208,12 +259,10 @@ async function coverArm(db, { H, M }, forged) {
 
 /* Each mutant: file, [find, replace], the arm that must go red (the file's self-check is turned off).
    Each hook is planted in the body that RUNS, the chain's last author of its function (staleAnchors refuses any
-   other): hr_hunt_loot_rules is restated last by 2027-01-23-loot-dispatch.sql (the pickup filter only, md5-pinned to
-   its pre-image, so a plant in an earlier file trips that pin); hr_hunt_apply_member's mutants are planted in its LIVE body
+   other): hr_hunt_loot_rules is spliced last by 3761-account-item-rules.sql, so its mutants are planted in the live body; hr_hunt_apply_member's mutants are planted in its LIVE body
    (memberPlant + plantLive, tests/alpha-server.mjs: the body MEMBER_LAST holds whole, whichever file that is); hr_hunt_member_read's
    too: 2027-04-23-training-gear.sql restates it whole and 2027-04-24-boss-call-series.sql splices it after (its CALL-SERIES line), so
    its last author is a patch and no file holds the body that runs (staleAnchors names the splice). */
-const LOOT = '2027-01-23-loot-dispatch.sql';
 const MUTANTS = [
   { arm: 'H-ALL', why: 'the settle skips the loot filter',
     ...memberPlant("  v_loot := public.hr_hunt_loot_rules(p_user, p_slot, p_session, p_intent, p_delta->'items', v_to);", '  v_loot := null;') },
@@ -221,14 +270,16 @@ const MUTANTS = [
     ...memberPlant('    v_bless := public.hr_blessing_take(p_user, p_slot, p_session, v_dx, v_s.settled_to);', '    v_bless := null;') },
   /* ('a tier bought during the window covers it' MOVED, lane/level-costs: with ONE Blessing this arm holds it before the window, so the
      time filter is proven where a Blessing is bought inside the window: tests/hunt-sessions-settle.mjs NO-DODGE-LEVERS, its DB mutant.) */
-  { arm: 'H-ALL', file: LOOT, why: 'the pickup filter takes a locked item',
+  { arm: 'H-RULE-MID', fn: 'hr_item_rule_hunt', why: 'a rule reaches the window already shown', find: ' and h.until >= s.settled_to', repl: ' and false' },
+  { arm: 'H-RULE-MID', fn: 'hr_item_rule_hunt', why: 'a rule set in a hunt never reaches it', find: ' and h.until >= s.settled_to', repl: '' },
+  { arm: 'H-ALL', fn: 'hr_hunt_loot_rules', why: 'the pickup filter takes a locked item',
     find: "       and r.loot_rule = 'ignore' and not r.locked", repl: "       and r.loot_rule = 'ignore'" },
-  { arm: 'H-ALL', file: LOOT, why: 'a sell plan acts at pickup again',
+  { arm: 'H-ALL', fn: 'hr_hunt_loot_rules', why: 'a sell plan acts at pickup again',
     find: "       and r.loot_rule = 'ignore' and not r.locked", repl: "       and r.loot_rule in ('ignore', 'sell') and not r.locked" },
   { arm: 'H-COVER', fn: 'hr_hunt_member_read', why: 'the read offers a locked item to sell-to-cover',
-    find: '                where not public.hr_item_locked(p_s.user_id, p_s.slot, c.item_id)), \'{}\'::jsonb))', repl: "                where true), '{}'::jsonb))" },
+    find: '                where not public.hr_item_locked_hunt(p_s.user_id, p_s.slot, c.item_id)), \'{}\'::jsonb))', repl: "                where true), '{}'::jsonb))" },
   { arm: 'H-COVER-FORGED', why: 'the member settle takes a cover line naming a locked item',
-    ...memberPlant("      if public.hr_item_locked(p_user, p_slot, v_k) then perform public.hr_reject('item_locked', jsonb_build_object('item', v_k)); end if;", '') },
+    ...memberPlant("      if public.hr_item_locked_hunt(p_user, p_slot, v_k) then perform public.hr_reject('item_locked', jsonb_build_object('item', v_k)); end if;", '') },
 ];
 
 function selfCheckOff(file) {

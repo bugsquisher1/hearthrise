@@ -305,19 +305,9 @@ async function armourWordRules(base) {
   return fails;
 }
 
-/* PURE: "Copy loot plan from" (plan-copy.js) offers a hero that holds a plan, or whose plan is not read yet, never one with none (first session
-   2026-12-17: three dead presses in a new party's bag). */
-async function planCopyRules(base) {
-  const { sourcesOf } = await import(pathToFileURL(join(base, 'src/shell/windows/inventory/plan-copy.js')).href);
-  const hero = (slot, rules) => ({ slot, read: (k) => (k === 'bag_rules' ? rules : null) });
-  const all = [hero(0, { loot: {} }), hero(1, { loot: {} }), hero(2, { loot: { rat_tail: 'sell' } }), hero(3, undefined)];
-  const got = sourcesOf({ characters: () => all }, all[0]).map((s) => s.slot + ':' + s.plans).join();
-  return got === '2:1,3:null' ? [] : ['AW-21 the loot plans offered to copy read ' + got + ', want 2:1,3:null'];
-}
-
 /* This family's pure rules: the plain run and a clean control of its pure mutants run them (a page mutant never does). */
 async function pure() {
-  return [await selectRules(ROOT), await armourWordRules(ROOT), await planCopyRules(ROOT)].flat();
+  return [await selectRules(ROOT), await armourWordRules(ROOT)].flat();
 }
 
 /* The page rules, in the monolith's order (a mutant is caught by the first rule that goes red: tests/_alpha-windows.mjs pageRun). */
@@ -1352,7 +1342,6 @@ const MUTANTS = [
   ['AW-21 the tip\'s "vs" line and its list are two blocks again (a short screen\'s columns split them)', 'src/shell/windows/item-tip.js', "h += '<div class=\"hw-tip-vs\"><p class=\"hw-tip-cmp\">'", "h += '<p class=\"hw-tip-cmp\">'"],
   ['AW-34 an item tooltip outlives its window', 'src/shell/shell.js', '    hideTipIfGone(doc);\n', ''],
   ['AW-21 a doll slot draws its pieces into the first list of its line', 'src/shell/windows/inventory/doll.js', "line.querySelector('.hw-bag-fits')", "line.querySelector('.hw-fits')"],
-  ['plan copy: a hero with no loot plan is offered', 'src/shell/windows/inventory/plan-copy.js', '\n    .filter((s) => s.plans !== 0)', ''],
   ['Equip upgrades marks nothing in flight', 'src/shell/widgets/upgrade-line.js', '  sc.wearing = { slots: slots.concat(wear.map((w) => w.slot)), items: slots.map((s) => plan.ops[s]).filter((v) => typeof v === \'string\') };\n', ''],
   /* AW-21 MID-HUNT (Tyler 2026-12-06, 1175-hunt-equip.sql): a hunt locks every piece again; the bag offers a weapon of another type */
   ['AW-21 a hunt turns every piece off again', 'src/shell/gear-gate.js', "  return outHunting(cs) && !!st && st.active_kind === 'combat';", '  return false;'],
@@ -1377,7 +1366,6 @@ const GUARD = 'tests/alpha-windows-inventory.mjs';
 /* A mutant whose name starts so is judged by that pure rule function on a planted copy of src (tickerMutant), never the page. */
 const JUDGES = {
   'select:': (over) => tickerMutant(over, selectRules),
-  'plan copy:': (over) => tickerMutant(over, planCopyRules),
   'armor words:': (over) => tickerMutant(over, armourWordRules),
 };
 

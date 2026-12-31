@@ -348,7 +348,7 @@ export const STATUSES = Object.freeze({
   /* THE LAST TREES' ULTIMATE ABILITIES (src/core/hunt/last-ultimates.js): an enemy that is a toad, a hero twice its size, a mage whose spells come twice, a crossbow
      that shoots by itself, a hero that will not fall */
   toad: Object.freeze({ id: 'toad', name: 'Toad', key: 'toad', hidden: true, durationMs: 14000, maxStacks: 1, stuns: true, takenPm: 250 }),
-  giant: Object.freeze({ id: 'giant', name: 'Twice the Size', key: 'giant', hidden: true, durationMs: 12000, maxStacks: 1, takenPm: -200, sweeps: 2 }),
+  giant: Object.freeze({ id: 'giant', name: 'Twice the Size', key: 'giant', hidden: true, durationMs: 10000, maxStacks: 1, takenPm: -200, sweeps: 2 }),
   reflected: Object.freeze({ id: 'reflected', name: 'Reflection', key: 'reflected', hidden: true, durationMs: 16000, maxStacks: 1, echoes: 1000 }),
   sentry_turret: Object.freeze({ id: 'sentry_turret', name: 'Sentry Turret', key: 'sentry_turret', hidden: true, durationMs: 16000, maxStacks: 1, shotMs: 1200, shotPm: 1300, shoves: 2 }),
   not_yet: Object.freeze({ id: 'not_yet', name: 'Not Yet', key: 'not_yet', hidden: true, durationMs: 8000, maxStacks: 1, quickPm: 1000, undying: true, bitesPm: 80 }),

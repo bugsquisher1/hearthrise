@@ -41,6 +41,7 @@ const cases = {
     for (let i = 0; i < 40 && x.mons[0].hp === was[0]; i++) { x.sc.atMs += 100; M.damage.resolveAttacks(x.inst, x.sc); }
     const took = x.mons.map((m, i) => was[i] - m.hp);
     if (!(took[0] > 0) || took[1] <= 0 || took[2] <= 0 || took[3]) return 'one swing landed ' + took.join();
+    const left = x.h.statuses.find((s) => s.s === 'giant'); if (!left || left.left > 10000) return 'it lasts past 10 s';
     if (x.counts('twice_the_size') !== took[1] + took[2]) return 'the report counts ' + x.counts('twice_the_size') + ' of ' + (took[1] + took[2]);
     x.step(await lasts(M, 'giant')); return swept() === 'none' ? null : 'it stays that size';
   },

@@ -116,6 +116,8 @@ export function standFor(doc, el) {
   return name ? faces.find((f) => f.getAttribute('aria-label') === name.getAttribute('title')) || null : null;
 }
 
+/* no hero's name in the title of the account's and the party's pages, nor of Character, whose figure carries it (Tyler 2026-12-31: nothing twice; the lit face says who is shown) */
+const OURS = new Set(['character', 'quests', 'hunt-party', 'friends', 'clan', 'honor', 'settings', 'report', 'patch-notes', 'credits', 'account', 'plan-share']);
 const DOING = Object.freeze({ train: 'away.ir_st_train', work: 'away.ir_st_work', town: 'away.ir_st_town' });
 const faceHtml = '<button type="button" class="ph-face"><canvas width="' + FACE + '" height="' + FACE + '" aria-hidden="true"></canvas><i class="ph-gauge is-hp" aria-hidden="true"><u></u></i><i class="ph-gauge is-mana" aria-hidden="true"><u></u></i><b></b></button>';
 const navHtml = (side) => NAV.filter((n) => n[1] === side).map(([id]) => '<button type="button" class="ph-nav" data-ph="nav" data-win="' + id + '"><i aria-hidden="true"></i><em hidden></em><span></span></button>').join('');
@@ -235,7 +237,7 @@ export function mountPhoneHud(ctx, worldHud) {
     /* the page says whose it is, unless its own head does */
     if (top) {
       const mine = top.querySelector(':scope > .ph-hero') || top.appendChild(Object.assign(ctx.doc.createElement('span'), { className: 'ph-hero' })), name = nameOf(cs) || '';
-      text(mine, [...top.childNodes].some((n) => n !== mine && n.textContent.includes(name)) ? '' : name);
+      text(mine, OURS.has(open) || [...top.childNodes].some((n) => n !== mine && n.textContent.includes(name)) ? '' : name);
     }
     /* in town the line is the World's own Town and Home presses (src/app/world-pane.js), which stand in the strip this look hides; with only Town to see, a name */
     let views = 0;

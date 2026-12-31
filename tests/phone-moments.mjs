@@ -19,6 +19,11 @@
 //   PN-14 a death's replay fills the page: the fight, its line, and two presses a thumb can hit; its close goes back
 //   PN-15 a cache is a page: Open with its price under the thumb, then its three rewards whole, each with its press
 //   PN-16 the Catacombs are one scrolling page: both wings whole, a wing press moves the pick, the vault doors, the keys, and Enter at the foot over nothing
+//   PN-17 a page in a hunt: no gold ring stands on a face or a press while the card that would explain it is not on the screen
+//   PN-18 nothing twice on the Party page: no second set of Health and Mana bars, no second Leave Hunt in a hunt, and no one hero's name over it
+//   PN-19 with no connection its one line stands whole just over the faces, in a hunt and on a page, upright and sideways
+//   PN-20 Replay Tutorial from Hunts: every page stands whole over the faces, its Next in reach, and the last one ends it
+//   PN-21 the Arena and Boss Trials: every tab, contest and weapon stands on the page and clear of Fight, whose press is always in reach
 //   PN-9  the Tower is one page with Enter Tower at its foot, nothing of it over another; the Hearth Chest shows its key and chances first, then what it holds, a page wide
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-77 | The coming update on the new phone screens - First Rare, First Steps, boss card, Work Queue, Depth Guide, Comparison
@@ -204,6 +209,83 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     await o.ctx.close();
   }
 
+  if (runs('PN-21')) for (const [viewport, lang] of [[UPRIGHT, ''], [SMALL, 'pl-PL'], [{ width: 734, height: 343 }, 'pt-BR']]) {
+    const four = (e) => { rest(e); e.arena = { open: true }; e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 }); }, mine = (best) => ({ left: 3, best, slot: 0, place: 4, grp: 'low' }), soon = new Date(Date.now() + 3e8).toISOString();
+    const o = await enter('PN-21', lang, viewport, four, { ...quiet, names: ['Bram', 'Mira', 'Wren', 'Cass'], each: four, answer: { hr_arena: () => ({ ok: true, party: null, opponents: [], fights: [], met: [] }), hr_arena_ranked: () => ({ ok: true, me: null, top: [], ends: Date.now() + 8.64e7 }),
+      hr_boss_trials: (b) => ({ ok: true, board: (b && b.p_board) || 'damage', group: 'low', my_group: 'low', boss: 'chief_coppercap', next: 'rat_king', ends_at: soon, day_ends_at: soon, total: 12, mine: { damage: mine(78000), absorbed: mine(null), healing: mine(null) }, top: Array.from({ length: 12 }, (_, i) => ({ place: i + 1, score: 90000 - i * 4000, name: 'Brannoch', mine: i === 3, look: null })) }) } });
+    await wait(o.page, () => !!document.querySelector('.ph-hearth .hi-medal'));
+    /* its door is the town's (the Arena) or the Tower's (the Trials): asked for by its id here */
+    for (const [id, full, press, parts] of [['arena', '.ar-hero', '.ar-foot > button', '.ar-top .ik-tab, .ar-opts > button'], ['trials', '.trl-rk', '.trl-do > button', '.trl-room, .trl-job, .trl-right .ik-tab, .trl-pay .ik-row']]) {
+      await o.page.evaluate((i) => { const b = document.querySelector('[data-hs-open="inventory"]'), c = b.cloneNode(true); c.setAttribute('data-hs-open', i); b.after(c); c.click(); c.remove(); }, id);
+      const W = '[data-hs-win="' + id + '"] ';
+      if (!await wait(o.page, (q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, W + full, 20000)) { o.say('CONTROL ' + id + ' did not open'); continue; }
+      await o.page.waitForTimeout(500); await shot(o.page, id + '-' + viewport.width);
+      await o.press(W + press); await o.wide(W + (id === 'arena' ? '.ar' : '.trl-in'));
+      /* each part, brought to the middle of the page: whole on it, and nothing over it */
+      const bad = await o.page.evaluate(([q, w]) => [...document.querySelectorAll(q.split(', ').map((x) => w + x).join(','))].filter((e) => { if (e.closest('[hidden]')) return false; if (!e.getClientRects().length) return e.matches('.trl-room'); e.scrollIntoView({ block: 'center' });
+        const r = e.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.left < 0 || r.right > innerWidth || !at || !(e.contains(at) || at.contains(e)); }).map((e) => (e.textContent || e.title || e.className).slice(0, 30)), [parts, W]);
+      if (bad.length) o.say(id + ' hides ' + bad.join(' | '));
+    }
+    await o.ctx.close();
+  }
+
+  if (runs('PN-20')) for (const [viewport, lang] of [[UPRIGHT, ''], [SMALL, 'pt-BR'], [{ width: 734, height: 343 }, 'pl-PL']]) {
+    const o = await enter('PN-20', lang, viewport, (e) => { rest(e); e.hunts_seen = { millrace_sewer: 1 }; }, quiet), at = viewport.width + (lang || 'en');
+    if (await menu(o, 'hunts')) {
+      if (!await wait(o.page, () => { const c = document.querySelector('.hw-hunt[data-hunt="mill_cellar"]'); if (c && c.getAttribute('aria-selected') !== 'true') c.click(); const b = document.querySelector('[data-hs-win="hunts"] [data-replay]'); return !!b && !b.disabled && b.getClientRects().length > 0; })) { await shot(o.page, 'again-none-' + at); o.say('CONTROL Hunts offers no Replay Tutorial'); }
+      else {
+        await o.press('[data-hs-win="hunts"] [data-replay]'); await o.page.locator('[data-hs-win="hunts"] [data-replay]').tap(); let n = 0;
+        for (; n < 20 && await wait(o.page, () => !!document.querySelector('.hs-pointer[data-tutorial^="again_"] [data-hs-act="coach-got"]'), null, 2500); n++) {
+          await o.page.waitForTimeout(250); if (n === 0 || n === 3 || n === 8) await shot(o.page, 'again-' + n + '-' + at);
+          const r = await o.page.evaluate(() => { const c = document.querySelector('.hs-pointer'), b = c.getBoundingClientRect(), f = document.querySelector('.ph-base').getBoundingClientRect(), t = c.querySelector('.hs-coach-text'); return { top: Math.round(b.top), left: Math.round(b.left), right: Math.round(innerWidth - b.right), over: Math.round(b.bottom - f.top), cut: t ? t.scrollHeight - t.clientHeight : 0 }; });
+          if (r.top < 0 || r.left < 0 || r.right < 0 || r.over > 0 || r.cut > 1) o.say('page ' + (n + 1) + ' stands ' + JSON.stringify(r));
+          await o.press('.hs-pointer [data-hs-act="coach-got"]', 34); await o.page.evaluate(() => document.querySelector('.hs-pointer [data-hs-act="coach-got"]').click()); await o.page.waitForTimeout(250);
+        }
+        if (n !== 16) o.say('the tutorial played again has ' + n + ' pages');
+      }
+    }
+    await o.ctx.close();
+  }
+
+  if (runs('PN-19')) for (const [viewport, lang] of [[UPRIGHT, 'pl-PL'], [{ width: 734, height: 343 }, '']]) {
+    const o = await enter('PN-19', lang, viewport, null, quiet), base = () => wait(o.page, () => !!document.querySelector('.ph-hearth .hi-medal'));
+    await base();
+    for (const page of ['', 'shop']) {
+      if (page) { await o.ctx.setOffline(false); await o.page.waitForTimeout(400); if (!await menu(o, page)) break; }
+      await o.ctx.setOffline(true);
+      if (!await wait(o.page, () => { const e = document.querySelector('.conn-line'); return !!e && !e.hidden && e.getClientRects().length > 0; })) { o.say('CONTROL nothing says the connection is gone'); break; }
+      await o.page.waitForTimeout(400); await shot(o.page, 'offline-' + viewport.width + page);
+      const r = await o.page.evaluate(() => { const l = document.querySelector('.conn-line').getBoundingClientRect(), b = document.querySelector('.ph-base').getBoundingClientRect(); return { gap: Math.round(b.top - l.bottom), left: Math.round(l.left), right: Math.round(innerWidth - l.right) }; });
+      if (r.gap < 0 || r.gap > 24 || r.left < 0 || r.right < 0) o.say('the line that says it stands ' + JSON.stringify(r) + (page ? ' on ' + page : ' in the hunt'));
+    }
+    await o.ctx.close();
+  }
+
+  if (runs('PN-18')) for (const [viewport, lang] of [[UPRIGHT, ''], [SMALL, 'pl-PL']]) {
+    const o = await enter('PN-18', lang, viewport, null, quiet);
+    if (await menu(o, 'hunt-party')) {
+      await wait(o.page, () => document.querySelectorAll('[data-hs-win="hunt-party"] .so-seat .ik-bar').length > 0, null, 15000); await o.page.waitForTimeout(400); await shot(o.page, 'party-' + viewport.width + (lang || 'en'));
+      const r = await o.page.evaluate(() => { const w = '[data-hs-win="hunt-party"] ', n = (q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).length, h = document.querySelector(w + '.ph-hero');
+        return { seats: n(w + '.so-seat'), bars: n(w + '.so-seat .ik-bar'), leave: n(w + '[data-hs-act="so-home"]'), drawn: document.querySelectorAll(w + '.so-seat .ik-bar').length, faces: n('.ph-face .ph-gauge'), name: h ? h.textContent : '' }; });
+      if (!r.seats || !r.drawn || !r.faces) o.say('CONTROL the party reads ' + JSON.stringify(r)); else if (r.bars || r.leave || r.name) o.say('said twice: ' + JSON.stringify(r));
+      await o.wide('[data-hs-win="hunt-party"] .so');
+    }
+    await o.ctx.close();
+  }
+
+  if (runs('PN-17')) {
+    const o = await enter('PN-17', '', UPRIGHT, null);
+    if (await menu(o, 'shop')) {
+      const r = await o.page.evaluate(async () => {
+        const { ringCoach } = await import(performance.getEntriesByType('resource').find((e) => /launcher-coach\.js/.test(e.name)).name), root = document.documentElement, cs = { read: () => null, slot: 0 };
+        const at = () => { const e = ringCoach({ doc: document, character: cs, wm: { isOpen: () => false } }, { id: 'planted', rings: ['[data-hs-widget="party"] .hp-m'] }, [document.body]); if (e) e.removeAttribute('data-coach-ring'); return e ? e.className : ''; };
+        const page = root.getAttribute('data-ph-page'), up = at(); root.removeAttribute('data-ph-page'); const down = at(); if (page) root.setAttribute('data-ph-page', page); return { page, up, down };
+      });
+      if (r.page !== 'shop' || r.up || !/ph-face/.test(r.down)) o.say('the ring with its card out of sight: ' + JSON.stringify(r));
+    }
+    await o.ctx.close();
+  }
+
   if (runs('PN-16')) for (const [viewport, lang] of [[UPRIGHT, ''], [SMALL, 'pl-PL'], [SMALL, 'pt-BR']]) {
     const o = await enter('PN-16', lang, viewport, (e) => { rest(e); towerWorld()(e); }, quiet), W = '[data-hs-win="tower"] ', P = W + '.bt-pane:not([hidden]) ';
     if (await menu(o, 'tower')) {
@@ -354,6 +436,14 @@ const MUTANTS = [
   ['PN-9 the Hearth Chest keeps its two columns', L, '.ic-chest[data-view="keys"] > .ic-cols { display: flex; flex-direction: column;', '.ic-chest[data-view="keys"] > .ic-cols { display: grid;'],
   ['PN-16 a wing\'s best room is cut', L, '.bt-wing > span { display: block; white-space: normal; }', '.bt-wing > span { display: flex; white-space: nowrap; }'],
   ['PN-16 the Story leaves the page', L, '.bt > .bt-top > .ik-tabs { flex: 1 1 0; min-width: 0; }', '.bt > .bt-top > .ik-tabs { flex: none; }'],
+  ['PN-20 held sideways, a lesson stands on top of the hero card', 'src/styles/phone.css', 'right: calc(min(420px, 60vw) + 2px); bottom: calc(var(--ph-foot) + 14px);', ''],
+  ['PN-21 the Arena keeps its tabs in one line', 'src/styles/phone-lists.css', '.ar-top > .ik-tabs { flex: 1 0 calc(100% + 28px); flex-wrap: wrap;', '.ar-top > .ik-tabs { flex: 1 0 calc(100% + 28px); flex-wrap: nowrap;'],
+  ['PN-21 Boss Trials keeps the computer columns', 'src/styles/phone-lists.css', '.trl-in { display: flex; flex-direction: column; gap: 6px; }', '.trl-in { gap: 6px; }'],
+  ['PN-20 the tutorial played again stops after its first page', 'src/shell/coach-replay.js', 'AT.set(ctx.character, at + 1);', 'AT.delete(ctx.character);'],
+  ['PN-19 the line lies across the fight', 'src/styles/phone-hud.css', '> .conn-line { top: auto; bottom: calc(var(--ph-foot) + 12px); }', '> .conn-line { bottom: auto; }'],
+  ['PN-18 the party has its bars twice', L, '.so-seat :is(.ik-bar, .so-nobar) { display: none; }', '.so-seat .so-nobar { display: none; }'],
+  ['PN-18 a hero\'s name stands over the party', 'src/shell/widgets/phone-hud.js', 'OURS.has(open) || ', ''],
+  ['PN-17 a ring stands with no words', 'src/shell/launcher-coach.js', "(phoneLook(ctx.doc) && !ctx.doc.documentElement.hasAttribute('data-ph-page'))", 'phoneLook(ctx.doc)'],
   ['PN-9 the keys stay over the chest that opens', L, '.ic-chest[data-view="keys"] > .ic-cols { display: flex;', '.ic-cols { display: flex;'],
   ['PN-9 the chest\'s presses are short', L, '.ic-sill > button { flex: 1 1 0; min-width: 0; min-height: 44px;', '.ic-sill > button { flex: none; min-width: 0; min-height: 0;'],
 ];

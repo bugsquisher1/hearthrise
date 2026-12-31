@@ -632,6 +632,10 @@
 :root[data-phone] #panel-world .stg-body > .stg-well { position: static; flex: 1 1 0; width: auto; height: auto; margin: 0; padding: 0; }
 :root[data-phone] #panel-world .stg-well > .hw-pockets { grid-template-columns: repeat(auto-fill, 44px); justify-content: center; }
 :root[data-phone] #panel-world .stg > .stg-foot { flex-wrap: wrap; }
+/* held sideways, a lesson stands beside the hero's own card, not on top of it: over it, its first line left the page (Replay Tutorial, 2026-12-31) */
+@media (max-height: 420px) {
+  :root[data-phone]:not([data-sheet="hero"]) .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(.is-min, #hs-none) { right: calc(min(420px, 60vw) + 2px); bottom: calc(var(--ph-foot) + 14px); margin: 0; max-height: calc(100dvh - var(--ph-foot) - 60px); }
+}
 @media (max-height: 420px) { :root[data-phone] #panel-world .stg > .stg-chests { display: none; } }   /* held sideways: the goods and the foot before the row of chests */
 
 :root[data-phone] #panel-world .so-seat .hh-tool { padding-inline: 4px; font-size: var(--t-micro); letter-spacing: 0; }

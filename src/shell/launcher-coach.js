@@ -576,7 +576,7 @@ export function ringCoach(ctx, card, roots) {
      first night's hunt at 30 minutes on a ring that said nothing): only a card on screen, open or folded to its tab, rings its control. Off
      screen, only a control inside an OPEN window still rings: the return's own step rows on the hunt summary, which say the step themselves */
   const all = offerOwnsCoach(ctx) ? [] : ringPlan(card, { open: (id) => ctx.wm.isOpen(id), configuring: bar.configuring, edited: bar.edited, cond0: bar.cond0, tests: bar.tests, weight: tl ? !!tl.weight : null });
-  const plan = !all.length || (card && (card.door || card.quest)) || coachOnScreen(roots, card) || phoneLook(ctx.doc) ? all : all.filter((q) => { const m = /^\[data-hs-win="([a-z0-9-]+)"\]/.exec(q); return !!m && ctx.wm.isOpen(m[1]); });
+  const plan = !all.length || (card && (card.door || card.quest)) || coachOnScreen(roots, card) || (phoneLook(ctx.doc) && !ctx.doc.documentElement.hasAttribute('data-ph-page')) ? all : all.filter((q) => { const m = /^\[data-hs-win="([a-z0-9-]+)"\]/.exec(q); return !!m && ctx.wm.isOpen(m[1]); });
   let target = null;
   for (const q of plan) {
     for (const r of roots) { const el = r.querySelector(q), at = el && (shown(el) ? el : phoneStand(ctx.doc, el)); if (at) { target = at; break; } }

@@ -135,6 +135,8 @@
 :root[data-phone] .hi-supwin > .ik-cells > .is-close { width: 100%; height: 30px; background: linear-gradient(var(--k-bronze), var(--k-bronze-dd)) center / 56px 6px no-repeat; }
 
 /* ── Menu ── */
+/* no connection: its line lies just over the faces, on presses that can't answer until it is back, never across the fight or a page's first lines */
+:root[data-phone][data-ui="iron"] body:has(.ph .ph-base) > .conn-line { top: auto; bottom: calc(var(--ph-foot) + 12px); }
 :root[data-phone] .ph-menu { display: none; position: absolute; inset: 0 0 var(--ph-foot); background: var(--k-body); }
 :root[data-phone][data-sheet="menu"] .ph-menu { display: flex; flex-direction: column; animation: ph-up 180ms ease-out; }
 :root[data-phone] .ph-title { flex: none; display: flex; align-items: center; justify-content: space-between; height: calc(52px + env(safe-area-inset-top, 0px)); box-sizing: border-box; padding: env(safe-area-inset-top, 0px) 14px 0; border-bottom: 2px solid var(--k-bronze-dd); background: var(--k-void); }

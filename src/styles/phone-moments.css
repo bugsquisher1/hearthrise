@@ -38,6 +38,16 @@
   :root[data-phone][data-ui] .dr-bar > .dr-left { order: -1; }
   :root[data-phone][data-ui] .dr-bar > .hh-tool { flex: 1 1 0; }
 }
+/* an Arena fight's film: its name whole beside the X, three presses in the bar, one party's results under the other's */
+:root[data-phone][data-ui] .dr-win.is-wide > .ik-plate { white-space: normal; line-height: 1.1; letter-spacing: 0; }
+:root[data-phone][data-ui] .dr-win.is-wide .dr-bar > .hh-tool { flex: 1 1 auto; padding-inline: 6px; }
+@media (orientation: portrait) {
+  :root[data-phone][data-ui] .ar-tables { grid-template-columns: minmax(0, 1fr); }
+  :root[data-phone][data-ui] .ar-res { table-layout: auto; }
+  :root[data-phone][data-ui] .ar-res :is(th, td) { padding-left: 4px; }
+  :root[data-phone][data-ui] .dr-end { place-items: start center; }
+  :root[data-phone][data-ui] .dr-win.is-wide .dr-bar > .dr-left { flex: 1 0 100%; }
+}
 
 /* ── FIRST STEPS COMPLETE and YOUR FIRST RARE: the whole page ── */
 :root[data-phone][data-ui] :is(.fsd, .yr) { padding: 0; place-items: stretch; background: var(--k-body); }

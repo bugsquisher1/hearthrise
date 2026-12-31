@@ -1,0 +1,29 @@
+{
+ "javelin_a": {
+  "job": "7d4ad74d-a1a6-4060-adc5-9dc4ae7bac08",
+  "seed": 4840,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A seasoned spear hunter woman, a grown woman with a proud weathered dark brown face, black hair in many tight thin braids pulled straight back from the forehead and tied high behind the head, falling behind the shoulders, no helmet, a gray wolf pelt worn over both shoulders with its fur collar, a coat of dark steel scale armor over the chest with chain mail sleeves, a broad brown leather belt with a bronze buckle, a heavy pleated teal wool war skirt down to the knees over leather greaves, brown leather boots, two spare javelins showing over one shoulder. In one hand one long wooden javelin with a steel head held upright beside her with its foot on the ground, the whole javelin in view. On the other arm one round wooden shield with a teal painted rim and an iron boss in the middle, facing the viewer. Full body game hero sprite standing still, facing straight toward the viewer, feet at the bottom of the picture. Fully dressed for war in thick practical clothes, nothing bare but the face and hands. Grim and grounded for a dark fantasy medieval game, serious, weathered, never cute, never pretty and never a toy. High three quarter view from above, light from the upper left, crisp hard pixels, one dark outline, clear flat shades with hard edges, high contrast, a strong clear shape at tiny size. Plain empty background, no glow, no sparks, no ground, no ground shadow, no text.",
+  "status": "completed",
+  "usage": 5
+ },
+ "javelin_b": {
+  "job": "2b1b2e8c-6a5b-48e2-b8a9-d9618cd6d1aa",
+  "seed": 4841,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A seasoned spear hunter woman, a grown woman with a proud weathered dark brown face, black hair cropped short at the sides with one thick braid along the top falling behind the shoulders, no helmet, a gray wolf pelt worn over both shoulders with its fur collar, a coat of dark steel scale armor over the chest with chain mail sleeves, a broad brown leather belt with a bronze buckle, a heavy pleated teal wool war skirt down to the knees over leather greaves, brown leather boots, two spare javelins showing over one shoulder. In one hand one long wooden javelin with a steel head held upright beside her with its foot on the ground, the whole javelin in view. On the other arm one round wooden shield with a teal painted rim and an iron boss in the middle, facing the viewer. Full body game hero sprite standing still, facing straight toward the viewer, feet at the bottom of the picture. Fully dressed for war in thick practical clothes, nothing bare but the face and hands. Grim and grounded for a dark fantasy medieval game, serious, weathered, never cute, never pretty and never a toy. High three quarter view from above, light from the upper left, crisp hard pixels, one dark outline, clear flat shades with hard edges, high contrast, a strong clear shape at tiny size. Plain empty background, no glow, no sparks, no ground, no ground shadow, no text.",
+  "status": "completed",
+  "usage": 5
+ },
+ "javelin_c": {
+  "job": "959650c9-b8cf-43ed-8607-ec6750242a23",
+  "seed": 4842,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A seasoned spear hunter woman, a grown woman with a proud weathered dark brown face, black hair in many tight thin braids pulled straight back from the forehead and tied high behind the head, falling behind the shoulders, no helmet, a gray wolf pelt worn over both shoulders with its fur collar, a coat of dark steel scale armor over the chest with chain mail sleeves, a broad brown leather belt with a bronze buckle, a heavy pleated teal wool war skirt down to the knees over leather greaves, brown leather boots, two spare javelins showing over one shoulder. In one hand one long wooden javelin with a steel head held upright beside her with its foot on the ground, the whole javelin in view. On the other arm one round wooden shield with a teal painted rim and an iron boss in the middle, facing the viewer. Full body game hero sprite standing still, facing straight toward the viewer, feet at the bottom of the picture. Fully dressed for war in thick practical clothes, nothing bare but the face and hands. Grim and grounded for a dark fantasy medieval game, serious, weathered, never cute, never pretty and never a toy. High three quarter view from above, light from the upper left, crisp hard pixels, one dark outline, clear flat shades with hard edges, high contrast, a strong clear shape at tiny size. Plain empty background, no glow, no sparks, no ground, no ground shadow, no text.",
+  "status": "completed",
+  "usage": 5
+ }
+}

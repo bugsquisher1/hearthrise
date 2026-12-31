@@ -208,7 +208,7 @@ export const EARLY = {
   gs_bars: 'Pressione {name} na lista do Grupo para ajustar a Barra de Ação e as Regras de Combate.',
   gs_rules: 'Pressione Regras de Combate para mudar: {setting}.',
   re_done_train: 'Treino Concluído',
-  re_done_climb: 'Subida Concluída',
+  re_done_climb: 'Fim da Subida',
   re_done_descent: 'Descida Concluída',
   re_keys: 'Chaves Obtidas',
   re_cleared: 'Andares Vencidos',

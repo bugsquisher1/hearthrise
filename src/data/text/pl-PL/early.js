@@ -207,7 +207,7 @@ export const EARLY = {
   gs_bars: 'Kliknij bohatera {name} na liście drużyny, aby ustawić jego pasek akcji i Zasady walki.',
   gs_rules: 'Kliknij Zasady walki, aby zmienić: {setting}.',
   re_done_train: 'Trening zakończony',
-  re_done_climb: 'Wspinaczka zakończona',
+  re_done_climb: 'Koniec wspinaczki',
   re_done_descent: 'Zejście zakończone',
   re_keys: 'Zdobyte klucze',
   re_cleared: 'Ukończone piętra',

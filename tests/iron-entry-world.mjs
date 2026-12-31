@@ -30,6 +30,7 @@ import { join, resolve as resolvePath } from 'node:path';
 import { openWorld } from '../tools/qa/local-world.mjs';
 import { launchOptions } from './_chrome.mjs';
 import { ENTRY_TEXT as W } from '../src/data/text/entry.js';
+import { OUTFITS, WEAPON_OUTFIT } from '../src/data/hunt-outfits.js';
 import { ENTRY as PT } from '../src/data/text/pt-BR/entry.js';
 import { ENTRY as PL } from '../src/data/text/pl-PL/entry.js';
 
@@ -149,6 +150,11 @@ try {
     }), [W.rule_1, W.rule_2, W.rule_3]);
     if (lost.length) hidden.push(set + ': ' + lost.join(' '));
   }
+  /* the one at the fire wears what that weapon's hero wears in the game (a fresh player, 2026-12-31: a hooded brawler stood for the Scythe, a reaper stood in town) */
+  const looks = {};
+  for (const set of ['club', 'scythe', 'spirit_blades', 'mage', 'grimoire', 'tank']) { await page.click('[data-id-set="' + set + '"]'); looks[set] = await page.evaluate(() => { const b = document.querySelector('.id-spot [aria-pressed="true"]'); return b && b.parentElement.dataset.look; }); }
+  const own = ['scythe', 'spirit_blades', 'grimoire'].filter((s) => looks[s] !== OUTFITS[WEAPON_OUTFIT[s]]);
+  step('EW-3 the hero at the fire wears the picked weapon\'s own look', !own.length && new Set(Object.values(looks)).size === 6, JSON.stringify([own, looks]));
   step('EW-3 the three lines on weapons stay in sight', !hidden.length, hidden.join(' | '));
   /* a square drawn under a pointer that rests opens nothing (Fable review 2026-12-23 B7: Mend's card stood over the colors as the screen opened) */
   const tip = () => page.evaluate(() => { const e = document.querySelector('.id-tip'); return !!e && !e.hidden; });

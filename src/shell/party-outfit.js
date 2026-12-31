@@ -136,7 +136,7 @@ async function putOn(account, h, bought) {
 
 /** THE RECEIPT (playtest loop 14: a 45,900 gp press never said what it got): the count and total, then each hero's pieces;
     `short` (a phone, where 24 pieces filled the Shop: the 50-party audit, 2026-12-26) stops at the count and total. Pure. */
-export const doneWords = (plan, short = false) => [t('shop.outfit_done', { count: plan.buys.length, total: gold(plan.total) }), ...(short ? [] : plan.title.split('\n'))].join('. ') + '.';
+export const doneWords = (plan, short = false) => [t('shop.outfit_done', { count: plan.buys.length, total: gold(plan.total) }), ...(short ? [] : plan.title.split('\n'))].join('\n');
 
 /** THE PRESS: what the account already owns goes on first (equip-across.js), then `plan` bought as shown, a hero at a time, each putting on what it got, what was bought before a refusal too. */
 export function outfitPress(ctx, cs, sc, repaint, plan) {
@@ -145,7 +145,7 @@ export function outfitPress(ctx, cs, sc, repaint, plan) {
   let out = 0, on = 0;
   const tick = () => { out += 1; sc.msg = t('shop.outfit_busy', { n: out, count }); repaint(); }, stuck = [];
   /* no gold is spent on a press whose own pieces failed to go on */
-  return runIntent(sc, repaint, () => equipAcross(ctx).then((free) => { on = free.on; return free.stop || buyAll(ctx.account, plan, heroAt, tick, stuck); }), t('town.buying'), () => [doneWords(plan, !!(ctx.isPhone && ctx.isPhone())), on ? t(on === 1 ? 'widgets.equipped_1_piece' : 'widgets.put_on_pieces', { n: on }) : ''].filter(Boolean).join(' '), cs).then((r) => {
+  return runIntent(sc, repaint, () => equipAcross(ctx).then((free) => { on = free.on; return free.stop || buyAll(ctx.account, plan, heroAt, tick, stuck); }), t('town.buying'), () => [doneWords(plan, !!(ctx.isPhone && ctx.isPhone())), on ? t('shop.outfit_owned', { count: on }) : ''].filter(Boolean).join('\n'), cs).then((r) => {
     /* A BATCH THAT STOPS SAYS HOW FAR IT GOT (final walkthrough 2026-12-22 #11): the refusal, and how many of the pieces were bought before it */
     const part = /** @type {{ ok: boolean, bought?: number }} */ (r);
     if (part && !part.ok && Number.isInteger(part.bought)) { sc.msg = [(r.error === 'bag_full' && fullWords(stuck.filter(Boolean))) || sc.msg, t('shop.outfit_part', { n: part.bought, count })].filter(Boolean).join(' · '); repaint(); }

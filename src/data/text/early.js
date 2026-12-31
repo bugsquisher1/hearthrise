@@ -225,7 +225,7 @@ export const EARLY_TEXT = Object.freeze({
   gs_bars: 'Press {name} in the Party list to set that hero\'s Action Bar and Combat Rules.',
   gs_rules: 'Press Combat Rules to change {setting}.',
   re_done_train: 'Training Complete',
-  re_done_climb: 'Climb Complete',
+  re_done_climb: 'Climb Ended',
   re_done_descent: 'Descent Complete',
   re_keys: 'Keys Earned',
   re_cleared: 'Floors Cleared',

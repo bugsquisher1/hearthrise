@@ -123,6 +123,7 @@ export const SHOP = {
   shelf_jewelry: 'Joias',
   outfit_busy: 'Comprando {n} de {count}',
   outfit_done: 'Peças compradas e já equipadas: {count}, por {total}',
+  outfit_owned: 'Equipamento que já era seu, equipado: {count}',
   outfit_part: 'Compradas {n} de {count}',
   temper_note: Object.freeze({ one: 'Cada grau soma 1 Nível de Item a um espaço de equipamento. Ao equipar um item de categoria superior nesse espaço, os graus ficam inativos até serem restaurados por uma taxa.', other: 'Cada grau soma {count} Níveis de Item a um espaço de equipamento. Ao equipar um item de categoria superior nesse espaço, os graus ficam inativos até serem restaurados por uma taxa.' }),
   temper_none: 'Nada equipado',

@@ -66,6 +66,8 @@ function abilityTip(a) {
 export function createScreen(win, stage, o) {
   const doc = win.document, scene = stage.scene, picks = {};   // picks: the colors pressed, a region each
   let set = BEST, name = '', busy = false, made = false, gone = false, tried = null, figs = [];
+  /* the set each one at the fire is drawn as: its own weapon's look once that is picked (a fresh player, 2026-12-31: a hooded brawler stood for the Scythe, and a reaper stood in town) */
+  const worn = FIGHTERS.map((f) => (f.sets.includes(set) ? set : f.sets[0]));
   const body = node(doc, '<div class="id-body id-create"><div class="id-fill">'
     + '<label class="id-field is-line"><span>' + esc(t('entry.name')) + '</span><span class="id-well"><input name="hero" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="' + esc(t('entry.name_hint')) + '"></span></label>'
     + messageHtml()
@@ -116,20 +118,20 @@ export function createScreen(win, stage, o) {
     }).join('');
   }
 
-  const dyesFor = (f) => { const id = outfitFor(f.sets[0]), c = lookColors(id, startColors(id, picks)); return c ? BASE_REGIONS.map((g) => colorOf(doc, c[g])) : null; };
-  const spriteOf = (f) => OUTFITS[outfitFor(f.sets[0])];
+  const dyesFor = (i) => { const id = outfitFor(worn[i]), c = lookColors(id, startColors(id, picks)); return c ? BASE_REGIONS.map((g) => colorOf(doc, c[g])) : null; };
+  const spriteOf = (i) => OUTFITS[outfitFor(worn[i])];
   function pose(snap) {
     const on = fighterOf(set);
     FIGHTERS.forEach((f, i) => {
       const p = figs[i], here = i === on, spot = /** @type {HTMLElement} */ (stage.hits.children[i]);
       p.x = f.at[0]; p.y = f.at[1] + (here ? 6 : 0);
       if (snap) { p.cx = p.x; p.cy = p.y; }
-      p.on = here; p.dim = !here; p.bright = here ? 0.92 : 0; p.dyes = dyesFor(f);
+      p.on = here; p.dim = !here; p.bright = here ? 0.92 : 0; p.dyes = dyesFor(i);
       if (here) p.hov = false;
       if (!spot) return;
       const z = stage.zoom(), [x, y] = scene.at(f.at[0] - REACH.w / 2, f.at[1] - 54), [px, py] = scene.at(p.x, p.y + 9);
       standAt(spot, { left: x, top: y, width: REACH.w * z, height: REACH.h * z, px: px - x, py: py - y });
-      spot.firstElementChild.setAttribute('aria-pressed', String(here));
+      spot.firstElementChild.setAttribute('aria-pressed', String(here)); spot.setAttribute('data-look', p.id);
     });
     const tag = /** @type {HTMLElement} */ (stage.hits.querySelector('.id-nametag'));
     if (!tag) return;
@@ -142,8 +144,11 @@ export function createScreen(win, stage, o) {
   }
   function choose(next) {
     if (busy || made || !STARTER_SETS[next]) return;
-    if (next !== set) scene.strike(figs[fighterOf(next)]);
-    set = next;
+    const at = fighterOf(next), p = figs[at];
+    if (next !== set) scene.strike(p);
+    set = worn[at] = next;
+    scene.cast([spriteOf(at)]);
+    if (p && p.id !== spriteOf(at)) Object.assign(p, { was: p.id, id: spriteOf(at) });
     stage.untip();
     paintWay();
     paintColors();
@@ -196,8 +201,8 @@ export function createScreen(win, stage, o) {
     if (b.hasAttribute('data-id-set')) choose(b.getAttribute('data-id-set'));
     else if (b.hasAttribute('data-id-dye')) {
       picks[b.getAttribute('data-id-region')] = Number(b.getAttribute('data-id-dye'));
-      const id = outfitFor(set), worn = swatchColors(id, startColors(id, picks));
-      for (const s of /** @type {NodeListOf<HTMLElement>} */ (body.querySelectorAll('[data-id-dye]'))) { const at = worn[s.getAttribute('data-id-region')] === Number(s.getAttribute('data-id-dye')); s.setAttribute('aria-checked', String(at)); s.tabIndex = at ? 0 : -1; }
+      const id = outfitFor(set), now = swatchColors(id, startColors(id, picks));
+      for (const s of /** @type {NodeListOf<HTMLElement>} */ (body.querySelectorAll('[data-id-dye]'))) { const at = now[s.getAttribute('data-id-region')] === Number(s.getAttribute('data-id-dye')); s.setAttribute('aria-checked', String(at)); s.tabIndex = at ? 0 : -1; }
       pose();
     } else if (b.hasAttribute('data-id-kit')) supplies();
     else if (b.hasAttribute('data-id-back')) { if (!busy) o.back(); }
@@ -223,7 +228,7 @@ export function createScreen(win, stage, o) {
   ready();
 
   return { key: 'create', lit: true, title: t('entry.create_hero'), width: 460, height: (H) => (H > 900 ? 804 : 736), cls: 'id-tall', body,
-    figures: () => { figs = scene.stand(FIGHTERS.map((f) => ({ id: spriteOf(f), x: f.at[0], y: f.at[1] }))); return figs; },
+    figures: () => { figs = scene.stand(FIGHTERS.map((f, i) => ({ id: spriteOf(i), x: f.at[0], y: f.at[1] }))); return figs; },
     place() {
       const first = !stage.hits.firstChild;   // a redraw of the same screen lets them walk to their mark
       if (first) {
@@ -232,7 +237,7 @@ export function createScreen(win, stage, o) {
         for (const b of stage.hits.querySelectorAll('button')) {
           const i = Number(b.getAttribute('data-i')), over = (v) => () => { figs[i].hov = v && fighterOf(set) !== i; };
           b.addEventListener('mouseenter', over(true)); b.addEventListener('focus', over(true)); b.addEventListener('mouseleave', over(false)); b.addEventListener('blur', over(false));
-          b.addEventListener('click', () => { if (fighterOf(set) !== i) choose(FIGHTERS[i].sets[0]); });
+          b.addEventListener('click', () => { if (fighterOf(set) !== i) choose(worn[i]); });
         }
       }
       pose(first);

@@ -124,7 +124,7 @@ const pond = (e, home) => { e.world_boss = { hunt: 'mill_pond', min_level: 13, l
 const bossOver = (e) => { world({ others: [] })(e); ended(e, 'mill_pond', 'left', 1500000); pond(e, new Date(Date.now() - 60000).toISOString()); };
 const bossOn = (e) => { const was = e.hunt_analyzer; world({ others: [] })(e); e.hunt = { session_id: SID, hunt_id: 'mill_pond', ended: false, session: { id: SID, hunt: 'mill_pond', phase: 'hunting', preset: 0, entered_at: new Date(Date.now() - 1500000).toISOString(), tally: {} } }; e.hunt_analyzer = was; pond(e, null); };
 const ENDS = [
-  ['climb', climbed, { title: 'Climb Report', kick: 'Climb Complete', head: 'New Best / Floor 32', rows: ['Floors Cleared: 21 to 32', 'Knocked Out: Floor 33', 'Monster Level: 33', 'XP Lost: None', 'First-Clear Reward: 5,000 gp'], keys: ['Bronze Key, Floor 30'],
+  ['climb', climbed, { title: 'Climb Report', kick: 'Climb Ended', head: 'New Best / Floor 32', rows: ['Floors Cleared: 21 to 32', 'Knocked Out: Floor 33', 'Monster Level: 33', 'XP Lost: None', 'First-Clear Reward: 5,000 gp'], keys: ['Bronze Key, Floor 30'],
     presses: ['Return to Town', 'Climb Again', 'View Hearth Chest*'] }],
   ['climb another hero is still on', outFirst, { title: 'Climb Report', kick: 'Knocked Out', head: 'New Best / Floor 32', presses: ['Return to Town', 'View Hearth Chest*'] }],
   ['training', trained, { title: 'Training Report', kick: 'Training Complete', head: 'Melee / Level 13 → 14', rows: ['Skill: Melee', 'Levels Gained: 1', 'Location: Training Yard'], keys: [], figs: ['Duration 45m', 'XP Gained 27,240', 'Total Cost 1,700 gp'],

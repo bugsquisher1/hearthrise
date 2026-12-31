@@ -239,7 +239,7 @@ async function pure(base) {
     }
     const plan = O.outfitPlan(O.outfitHeroes(list[0], list).map((h) => Object.assign(h, { picks: h.picks.filter((p) => p.id !== 'iron_sword') })), 90000);
     await O.outfitPress({ account: null, character: list[0], peers: () => list }, list[0], said, () => {}, plan);
-    if (acts.slice(0, 2).join('|') !== 'withdraw iron_sword|equip iron_sword' || acts.some((x) => x === 'shop_buy equip.iron_sword') || !/ Equipped 1 piece\.?$/.test(said.msg)) fails.push('SH-8 the press leaves the owned sword in Storage: ' + JSON.stringify([acts, said.msg]));
+    if (acts.slice(0, 2).join('|') !== 'withdraw iron_sword|equip iron_sword' || acts.some((x) => x === 'shop_buy equip.iron_sword') || !/\nOwned gear equipped: 1$/.test(said.msg)) fails.push('SH-8 the press leaves the owned sword in Storage: ' + JSON.stringify([acts, said.msg]));
   }
   /* ...both hands' rings in one press (playtest loop 17: a second "Buy 4" followed every party buy) */
   const rings = NB.gearPicks({ purse: 5000, level: 12, skills: {}, equipment: {}, prefer: 'medium', chosen: null, pieces: null, bag: [], shop: { offers: [{ offer: 'equip.banded_signet', item: 'banded_signet', kind: 'gear', price: 390 }] } });
@@ -250,10 +250,10 @@ async function pure(base) {
   const good = await press(null), cut = await press('gear.iron_sword');
   if (good.sent.join('|') !== all.buys.map((b) => b.slot + ' shop_buy ' + b.offer + ' 1 ' + b.gold).join('|') || !good.r.ok || !/Gear bought and equipped: 5, for 42,375 gp/.test(good.msg)) fails.push('SH-8 the press sent ' + JSON.stringify(good));
   /* the receipt names each hero's pieces (playtest loop 14: a 45,900 gp buy never said what it got) */
-  if (!/42,375 gp\. Wrenna: [^.]+\. Piet: [^.]+\.$/.test(good.msg || '')) fails.push('SH-8 the receipt reads ' + JSON.stringify(good.msg));
+  if (!/42,375 gp\nWrenna: [^\n]+\nPiet: [^\n]+$/.test(good.msg || '')) fails.push('SH-8 the receipt reads ' + JSON.stringify(good.msg));
   /* ...and on a phone only the count and total: 24 pieces covered the whole Shop (the 50-party audit, 2026-12-26) */
   const small = (await press(null, true)).msg;
-  if (small !== 'Gear bought and equipped: 5, for 42,375 gp.') fails.push('SH-8 a phone\'s receipt reads ' + JSON.stringify(small));
+  if (small !== 'Gear bought and equipped: 5, for 42,375 gp') fails.push('SH-8 a phone\'s receipt reads ' + JSON.stringify(small));
   if (cut.r.ok || cut.sent.length !== 3 || !cut.msg || /bought/.test(cut.msg)) fails.push('SH-8 a refused piece: ' + JSON.stringify(cut));
   /* ...a hero whose bag fills up buys no more: a piece bought to be worn never goes to Storage (2346-shop-to-storage.sql); one the bag holds still sells */
   {

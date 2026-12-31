@@ -121,6 +121,7 @@ export const SHOP = {
   shelf_jewelry: 'Biżuteria',
   outfit_busy: 'Kupowanie {n} z {count}',
   outfit_done: 'Kupiono i założono {count} szt. za {total}',
+  outfit_owned: 'Założono z posiadanych: {count} szt.',
   outfit_part: 'Kupiono {n} z {count}',
   temper_note: 'Każda ranga dodaje {count} [Poziom przedmiotu|Poziomy przedmiotu|Poziomów przedmiotu] do miejsca na sprzęt. Po założeniu tam przedmiotu wyższego stopnia rangi nie działają, dopóki nie przywrócisz ich za opłatą.',
   temper_none: 'Brak założonego sprzętu',

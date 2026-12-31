@@ -482,3 +482,4 @@
 {"id":"fe77ef9f","on":"2026-12-31","fn":"hr-accrue","bytes":5242,"why":"the Arena: each Talent Tree's own damage in three modes, what an Ultimate Ability waits for against heroes, three more house parties and the tree of every hero (S-480)"}
 {"id":"7518d30b","on":"2026-12-25","fn":"hr-accrue","bytes":244,"why":"the Tower's split by four heroes at least (TOWER_RULES.pay.splitMin) and the Clan Boss's partyWeight row"}
 {"id":"3fa599cf","on":"2026-12-31","fn":"hr-accrue","bytes":5,"why":"two boss warnings in plain words (a boss that may be too hard, and how to live through one whose adds shield him): 6 more letters"}
+{"id":"f814c8d0","on":"2026-12-31","fn":"hr-accrue","bytes":6,"why":"a slowed hero's own swing in the Arena reads the room it is in (6 bytes)"}

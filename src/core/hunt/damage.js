@@ -624,7 +624,7 @@ export function resolveAttacks(inst, sc) {
       sc.emit(makeEvent('shot', sc.atMs, { u: u.id, t: aim.id, item: shot.pick.ammo || '', rule: shot.rule, rule_label: shot.label, pass: shot.mask, hits: hits.length,
         ...(shot.pick.mana > 0 ? { mana: shot.pick.mana, magicXpMult: shot.pick.magicXpMult, ...(shot.pick.xpMana !== undefined ? { xpMana: shot.pick.xpMana } : {}) } : {}) }));
     }
-    restart(u);
+    restart(u, inst);
     let landed = false;
     /* (a crafted arrow, bolt or whetstone leaves its metal's own effect on each it lands on: supply-perks.js) */
     const line = row.melee ? honeLine(h) : paid === true ? null : paid;

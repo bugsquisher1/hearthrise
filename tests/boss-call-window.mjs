@@ -591,6 +591,7 @@ const MUTANTS = [
   { name: 'the press is on with no quote', file: 'src/shell/windows/boss-call-pane.js', from: 'open: !!q && q.available && !v.now && !v.pending && !(gate && !gate.ok) };', to: 'open: !v.now && !v.pending && !(gate && !gate.ok) };', want: /BW-1|BW-4/ },
   { name: 'a moved price is not read back', file: 'src/shell/windows/boss-call-pane.js', from: '.then((r) => { if (r && r.quote) sc.quote = r.quote; else sc.at = 0; repaint(); });', to: '.then(() => { repaint(); });', want: /BW-3/ },
   { name: 'wins: the quote drops its wins', file: 'src/session/boss-quote.js', from: 'danger: dangerOf(q.danger), wins: winsOf(q.wins),', to: 'danger: dangerOf(q.danger), wins: null,', want: /BW-11/ },
+  { name: 'wins: a seat short of wins is read with the caller\x27s count', file: 'src/shell/windows/boss-call-pane.js', from: 'return { need: q.wins.need, ...(who ? (seat ? { have: seat.have } : {}) : { have: q.wins.have }) };', to: 'return { need: q.wins.need, have: q.wins.have };', want: /BW-11/ },
 ];
 
 async function main() {

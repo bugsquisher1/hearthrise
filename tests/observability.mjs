@@ -337,6 +337,10 @@ async function browserChecks(overrides) {
         const lf = (hang[0].extra && hang[0].extra.long_frames) || [];
         if (!(lf.length > 0 && lf[0].ms >= 4000 && /setTimeout/.test(lf[0].scripts) && !/sentry/i.test(lf[0].scripts)))
           fails.push('OB-10 the hang message does not name the frame that held the page and its own script: ' + JSON.stringify(lf).slice(0, 300));
+        /* ...how much of it was layout, whether the machine had slept, and the windows that stood open (2026-12-31: a freeze could not be told from a sleeping laptop) */
+        const x = hang[0].extra || {}, stood = await pg.evaluate(() => [...document.querySelectorAll('.hs-win[data-hs-win]')].filter((e) => e.getClientRects().length > 0).map((e) => e.getAttribute('data-hs-win')));
+        if (!/^\d+ ms \(\d+ layout\) /.test((lf[0] || {}).scripts || '') || !Number.isFinite(x.slept_ms) || Math.abs(x.slept_ms) > 300 || JSON.stringify(x.windows) !== JSON.stringify(stood))
+          fails.push('OB-10 the hang message says of layout, sleep and windows ' + JSON.stringify([(lf[0] || {}).scripts, x.slept_ms, x.windows, stood]).slice(0, 300));
       }
       if (!(await wait(pg, () => document.querySelector('[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]:not([hidden])')))) fails.push('OB-4 the hunt never showed its Leave button');
       else for (let ask = 0; ask < 2; ask++) await pg.click('[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]');
@@ -877,6 +881,7 @@ const MUTANTS = [
   ['every stall sends a hang', 'src/net/observability.js', 'if (st.hung) return;', ''],
   /* Sentry JAVASCRIPT-4B: the hang report names the frame that held the page, by the page's own script (OB-10). */
   ['the hang report names no frame', 'src/net/diagnostics.js', '      return loaf.filter((f) => f.at + f.ms >= from)', '      return [].filter((f) => f.at + f.ms >= from)'],
+  ['a sleeping laptop reads as a freeze', 'src/net/observability.js', 'slept_ms: slept, ', ''],
   ['the hang report reads its frames at once', 'src/net/observability.js', 'win.setTimeout(report, HANG_READ_MS);', 'report();'],
   ['Sentry wraps every callback again', 'src/net/observability.js', ".filter((i) => i && i.name !== 'BrowserApiErrors')", ''],
   ['a vendored SDK is swapped', 'src/net/observability-config.js', "integrity: 'sha384-yR8W", "integrity: 'sha384-xR8W"],

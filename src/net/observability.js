@@ -440,10 +440,10 @@ export function startObservability(win, cfg = OBSERVABILITY_CONFIG) {
   /* THE HANG: the first main-thread stall over 3 s with the tab visible, ONCE per load. A stall
      throws nothing, so without this a frozen tab never reached Sentry at all. */
   const diag = startDiagnostics(win);
-  diag.onHang(({ ms, from }) => safe(() => {
+  diag.onHang(({ ms, from, slept }) => safe(() => {
     if (st.hung) return;
     st.hung = true;
-    const hunts = openHunts(watched);
+    const hunts = openHunts(watched), windows = Array.from(doc.querySelectorAll ? doc.querySelectorAll('.hs-win[data-hs-win]') : []).filter((e) => e.getClientRects().length > 0).map((e) => e.getAttribute('data-hs-win'));
     send('page_hang', { ms, hunts: hunts.length });
     /* WHAT HELD IT (Sentry JAVASCRIPT-4B: 18 stalls with nothing to name them): the stall's frames and their scripts,
        read a moment after (Chromium reports a Long Animation Frame some time after it renders, after the heartbeat
@@ -452,12 +452,12 @@ export function startObservability(win, cfg = OBSERVABILITY_CONFIG) {
     const report = () => safe(() => {
       /* each frame's scripts as one line: Sentry keeps three levels of `extra` and would send them as "[Array]" */
       const frames = diag.longFrames(Number.isFinite(from) ? from : 0).map((f) => ({ at: f.at, ms: f.ms, blocking: f.blocking,
-        scripts: f.scripts.map((x) => x.ms + ' ms ' + x.invoker + ' ' + x.source).join(' | ') }));
+        scripts: f.scripts.map((x) => x.ms + ' ms (' + x.layout + ' layout) ' + x.invoker + ' ' + x.source).join(' | ') }));
       const held = { long_frames: frames, perf: diag.perf(),
         recent: diag.recent().slice(-5).map((r) => ({ level: r.level, msg: r.msg.slice(0, 160) })) };
       st.hang = (S) => S.captureMessage('The page stalled for ' + (ms / 1000).toFixed(1) + ' s', {
         level: 'warning', fingerprint: [HANG_PRINT], tags: { hang: 'main-thread' },
-        extra: Object.assign({ stall_ms: ms, version: BUILD.version, hunts }, held) });
+        extra: Object.assign({ stall_ms: ms, version: BUILD.version, slept_ms: slept, windows, hunts }, held) });
       if (sentry) { const h = st.hang; st.hang = null; h(sentry); }
     });
     if (typeof win.requestAnimationFrame === 'function' && doc.visibilityState !== 'hidden') win.setTimeout(report, HANG_READ_MS);

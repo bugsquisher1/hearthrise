@@ -12,7 +12,7 @@
 //              unhandled rejections: [{ level, msg, at }] (msg cut to MSG_MAX)
 //   perf()     { stalls, longestStallMs, longTasks, longestTaskMs } this load
 //   fps(ms)    frames drawn over the next `ms` (a Promise; null when hidden)
-//   onHang(fn) fn({ ms, from }) for each main-thread stall over HANG_MS (`from`: when it began, page clock)
+//   onHang(fn) fn({ ms, from, slept }) for each main-thread stall over HANG_MS (`from`: when it began, page clock; `slept`: ms the wall clock ran further)
 //   longFrames(from)  the longest Long Animation Frames since `from` (Chromium), each with its longest
 //              scripts: what ran, from which file and function (Sentry JAVASCRIPT-4B: 18 stalls of
 //              3-18 s reported with no word of what held the page)
@@ -77,16 +77,16 @@ export function startDiagnostics(win) {
 
   /* The heartbeat: how late did this tick run? Visible the whole gap, or it does not count. */
   const visible = () => !doc || doc.visibilityState !== 'hidden';
-  let last = perfNow();
-  if (doc && doc.addEventListener) doc.addEventListener('visibilitychange', () => { last = perfNow(); });
+  let last = perfNow(), wall = Date.now();
+  if (doc && doc.addEventListener) doc.addEventListener('visibilitychange', () => { last = perfNow(); wall = Date.now(); });
   const beat = () => {
-    const t = perfNow();
-    const late = t - last - DIAG.HEARTBEAT_MS;
-    last = t;
+    const t = perfNow(), w = Date.now();
+    const late = t - last - DIAG.HEARTBEAT_MS, slept = Math.round(w - wall - (t - last));   // the wall clock ran on while the page's own stood: a machine that slept
+    last = t; wall = w;
     if (!visible() || late < DIAG.JANK_MS || late > DIAG.SUSPEND_MS) return;
     stat.stalls++;
     if (late > stat.longestStallMs) stat.longestStallMs = Math.round(late);
-    if (late > DIAG.HANG_MS) for (const fn of Array.from(hangFns)) { try { fn({ ms: Math.round(late), from: Math.round(t - late - DIAG.HEARTBEAT_MS) }); } catch (e) { /* a reader's bug */ } }
+    if (late > DIAG.HANG_MS) for (const fn of Array.from(hangFns)) { try { fn({ ms: Math.round(late), slept, from: Math.round(t - late - DIAG.HEARTBEAT_MS) }); } catch (e) { /* a reader's bug */ } }
   };
   win.setInterval(beat, DIAG.HEARTBEAT_MS);   // for the page's life, like the page itself
 
@@ -107,7 +107,7 @@ export function startDiagnostics(win) {
     for (const e of entries) {
       const scripts = Array.from(e.scripts || []).sort((a, b) => b.duration - a.duration).slice(0, DIAG.LOAF_TOP)
         .map((x) => ({ ms: Math.round(x.duration), invoker: String(x.invoker || '').slice(0, 80),
-          source: String(x.sourceURL || '').split(/[?#]/)[0].split('/').pop() + ':' + (x.sourceFunctionName || '?') + '@' + x.sourceCharPosition }));
+          source: String(x.sourceURL || '').split(/[?#]/)[0].split('/').pop() + ':' + (x.sourceFunctionName || '?') + '@' + x.sourceCharPosition, layout: Math.round(x.forcedStyleAndLayoutDuration || 0) }));
       loaf.push({ at: Math.round(e.startTime), ms: Math.round(e.duration), blocking: Math.round(e.blockingDuration || 0), scripts });
       if (loaf.length > DIAG.LOAF_MAX) loaf.shift();
     }

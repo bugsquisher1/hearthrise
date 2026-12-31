@@ -36,7 +36,7 @@ export const BOSSFIGHT = Object.freeze({
   more: 'Mais Lutas',
   max: 'Máx.',
   wins: 'Vitórias: {boss}',
-  wins_from: 'Chamar é liberado após {n} vitórias em caçadas aqui',
+  wins_from: '“Chamar” é liberado após {n} vitórias aqui',
   of: '{n}/{of}',
   under: 'Abaixo do Nível do Chefe',
   under_who: 'Menor Nível do grupo: {level} ({name}).',

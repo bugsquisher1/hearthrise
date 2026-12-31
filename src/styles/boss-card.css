@@ -8,7 +8,7 @@
 :root[data-ui="iron"] .bc-face > img { width: 64px; height: 64px; object-fit: contain; image-rendering: pixelated; }
 :root[data-ui="iron"] .bc h3 { box-sizing: border-box; width: 576px; height: 75px; margin: 0; padding-top: 17px; background: url('../../assets/ui/iron/social/banners.png') 0 -75px / 1176px 1200px no-repeat; image-rendering: pixelated;
   text-align: center; font: 700 var(--t-num)/1.1 var(--f-label); letter-spacing: .06em; color: var(--k-title); text-shadow: 0 2px 0 var(--k-void); }
-:root[data-ui="iron"] .bc-body { position: relative; display: grid; gap: 10px; box-sizing: border-box; width: 384px; margin-top: -10px; padding: 20px 12px 12px; pointer-events: auto; }
+:root[data-ui="iron"] .bc-body { position: relative; display: grid; gap: 8px; box-sizing: border-box; width: 384px; margin-top: -10px; padding: 18px 12px 10px; pointer-events: auto; }
 :root[data-ui="iron"] .bc-body > .hs-close { position: absolute; top: 12px; right: 8px; }
 :root[data-ui="iron"] .bc-fell { margin: 0; text-align: center; font: 700 var(--t-h2)/1.2 var(--f-label); letter-spacing: .08em; color: var(--k-value); }
 :root[data-ui="iron"] .bc ul:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; margin: 8px 0 0; padding: 0; list-style: none; }

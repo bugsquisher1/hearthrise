@@ -119,6 +119,9 @@
   .rw-build input { min-height: 40px; }
   .rw.is-trees > :is(.rw-top, .rw-foot) { display: none; }
   .rw.is-trees .rw-side { position: relative; }
+  /* tight enough that no tree scrolls at 390 high, and where one still does its name stays: the ring brought the last line up and cut all three names in half (reviewed 2026-12-31) */
+  .rw.is-trees .rw-option { padding: 2px 8px 4px; gap: 0; line-height: 1.15; }
+  .rw.is-trees .rw-option > b:first-child { position: sticky; top: 0; background: inherit; }
   .rw.is-trees .rw-body > .hs-sub { position: absolute; top: 2px; right: 0; }
   .rw.is-trees .rw-acts > .hh-tool, .rw.is-trees .rw-acts > .hw-primary { flex: 0 1 240px; }
 }

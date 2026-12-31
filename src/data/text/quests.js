@@ -37,6 +37,7 @@ export const QUESTS_TEXT = Object.freeze({
   one_again_done: 'Your party hunts on while you\'re away, until stamina runs out. More quests wait in **Quests**.',
 
   one_again_work: 'One of your heroes is at work and can\'t hunt yet. Press **{stop}**. Anything already finished is kept.',
+  one_again_meal: 'Your meal is still cooking. Wait until it\'s done, or press **{stop}** to hunt now. Food already cooked is kept.',
 
   one_mill_cellar_t: 'The First Hunt',
   one_mill_cellar_g: 'Clear the Mill Cellar',

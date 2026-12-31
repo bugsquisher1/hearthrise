@@ -5,6 +5,7 @@
 //   node tests/job-whys.mjs              the guard
 //   node tests/job-whys.mjs --selftest   the proof: each planted fault must turn its arm red
 //
+//   JW-MEAL   the tutorial's meal is 20 on a phone too, not the whole batch of 146 (job-quotes.js partListOf, first-batch.js)
 //   JW-PART   goods for less than one batch still make what they can on a phone (job-quotes.js partListOf)
 //   JW-ROWS   every job the server can run (src/core/trades.js jobRecipes, the catalogue hr_trade_recipes is generated from) has a row in
 //             src/data/job-whys.js, and no row names a kind no job has
@@ -26,6 +27,8 @@ import { WORK_CATEGORIES } from '../src/data/work-categories.js';
 import { TRADES } from '../src/data/trades.js';
 import { TRADE_ABOUT } from '../src/data/skill-guide.js';
 import { openJobs } from '../src/session/open-jobs.js';
+import { FIRST_STEPS } from '../src/data/quests.js';
+import { firstBatch } from '../src/shell/windows/first-batch.js';
 import { askJobQuotes, jobListOf, partListOf } from '../src/session/job-quotes.js';
 import { aboutHtml } from '../src/shell/windows/work-jobs.js';
 
@@ -78,6 +81,21 @@ async function partFaults(list = partListOf) {
   return out;
 }
 
+/** JW-MEAL: on a phone the tutorial's meal started a batch of 146, four minutes, and the last step asked to stop it (reviewed 2026-12-31); a computer cooked 20. */
+async function mealFaults(led = firstBatch, step = 'meal') {
+  const quests = { claimed: FIRST_STEPS.slice(0, FIRST_STEPS.findIndex((q) => q.id === step)).map((q) => q.id), open: [{ id: step, done: false, gives: [] }] }, out = [], sent = [];
+  const cs = { status: 'open', slot: 0, record: { version: 1 }, now: () => 1, read: (k) => (k === 'trade_jobs' ? { job: null } : k === 'quests' ? quests : null) };
+  const order = (n) => ({ ok: true, lot: 1, max: 1460, amount: n, count: n, made: n, needs: { shrimp: n }, spent_ms: n * 1600 });
+  const body = { ok: true, version: 1, at: null, recipes: [{ id: 'meal_b0', name: 'Cook Shrimp', face: 'cooked_shrimp', trade: 'cooking', band: 0, inputs: { shrimp: 146 }, quote: { ok: true, count: 10, fee: 0, made: 1460, spent_ms: 2.3e6 }, order: order(1460) }] };
+  const account = { server: { rpc: async (fn, a) => { if (fn === 'hr_trade_order_quote') sent.push(a.p_amount); return { ok: true, body: fn === 'hr_trade_order_quote' ? { ok: true, at: null, order: order(a.p_amount) } : body }; } } };
+  await new Promise((done) => { if (!askJobQuotes(account, cs, true, done)) done(); });
+  const ask = async () => { led(account, cs, partListOf(cs).rows, () => 146, () => {}); const now = partListOf(cs).rows[0].quote; if (step === 'meal' && now && !now.part) out.push('JW-MEAL a press before the amount is quoted starts ' + now.count + ' batches'); await new Promise((r) => setTimeout(r, 5)); return partListOf(cs).rows[0].quote.part; };
+  const got = [await ask(), await ask()];
+  cs.record.version = 2; got.push(await ask());
+  if (step === 'meal' ? got.some((n) => n !== 20) || sent.length !== 2 : got.some((n) => n !== undefined)) out.push('JW-MEAL at ' + step + ' the phone starts ' + JSON.stringify(got) + ', asked ' + JSON.stringify(sent));
+  return out;
+}
+
 function check(whys = JOB_WHYS, recipes = jobRecipes(), facts = whyFacts, cats = WORK_CATEGORIES) {
   const fails = [];
   const keys = new Set(recipes.map((r) => jobWhyKey(r)));
@@ -124,13 +142,14 @@ if (process.argv.includes('--selftest')) {
     ['a trade that hides a job that raises it', () => aboutFaults({ ...TRADE_ABOUT, woodcrafting: 'Woodcrafting turns logs into planks. Train it with Saw jobs' })],
     ['a card without the sentence', () => aboutFaults(TRADE_ABOUT, openJobs(), () => '')],
     ['less than a batch in hand makes nothing', () => partFaults(jobListOf)],
+    ['the phone\'s first meal is a whole batch', () => mealFaults(() => {})],
     ['a cost from the wrong number', () => check(JOB_WHYS, jobRecipes(), (cs, r, a, p) => whyFacts(cs, Object.assign({}, r, { quote: r.quote && Object.assign({}, r.quote, { made: r.quote.made * 2 }) }), a, p))],
   ];
   let bad = 0;
   for (const [name, run] of plants) { const red = (await run()).length > 0; console.log((red ? '  caught  ' : '  MISSED  ') + name); if (!red) bad++; }
   process.exit(bad ? 1 : 0);
 }
-const fails = check().concat(await partFaults());
+const fails = check().concat(await partFaults(), await mealFaults(), await mealFaults(firstBatch, 'gear'));
 for (const f of fails) console.log('  ✗ ' + f);
 console.log(fails.length ? 'job-whys: ' + fails.length + ' RED' : 'job-whys: green');
 process.exit(fails.length ? 1 : 0);

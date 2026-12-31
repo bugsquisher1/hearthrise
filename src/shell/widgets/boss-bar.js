@@ -26,6 +26,7 @@ import { hastenOf } from '../../data/foe-attacks.js';
 import { huntOf, analyzerOf } from '../../session/hunt-sections.js';
 import { itemNameFor } from './bits.js';
 import { callGateOf } from '../../session/gate-sections.js';
+import { piecesOf } from '../../session/piece-sections.js';
 import { text, cls, style, prop } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { ironHud } from './iron-door.js';
@@ -114,20 +115,25 @@ function ownLoot(cs, monster) {
   const only = ((MONSTERS[monster] || {}).drops || []).map((d) => d.id).filter((id) => !Object.values(/** @type {Record<string, any>} */ (MONSTERS)).some((m) => !m.boss && (m.drops || []).some((d) => d.id === id)));
   return only.length ? Object.fromEntries(only.map((id) => [id, (view.loot.find((l) => l.item === id) || { count: 0 }).count])) : null;
 }
-/* "Dropped: Grate-Iron Sliver", or that he dropped nothing of his own; '' where the server can't say. */
-function dropWords(was, now) {
+/* The Rares the party's heroes hold, by id. */
+const raresOf = (ctx) => new Set([ctx.character, ...(ctx.peers ? ctx.peers() : [])].flatMap((cs) => { const h = piecesOf(cs); return h ? [...h.pieces, ...h.sealed].map((p) => p.id) : []; }));
+
+/* "Dropped: Grate-Iron Sliver", or that he dropped nothing of his own; '' where the server can't say, and where the fight brought a Rare: "No Rare Drop"
+   stood beside "Rare for Omar" (reviewed 2026-12-31). */
+function dropWords(was, now, rare) {
   if (!was || !now) return '';
   const got = Object.keys(now).filter((id) => now[id] > (was[id] || 0));
-  return got.length ? t('widgets.boss_dropped', { items: got.map((id) => itemNameFor(id, now[id] - (was[id] || 0))).join(', ') }) : t('widgets.boss_no_rare');
+  return got.length ? t('widgets.boss_dropped', { items: got.map((id) => itemNameFor(id, now[id] - (was[id] || 0))).join(', ') }) : rare ? '' : t('widgets.boss_no_rare');
 }
 
 /* THE GROUND'S BOSS THE PARTY JUST KILLED, { monster, name, wins (the new count, or null until the server has it), drop (dropWords, with the count) }, or null. `boss`: the one being fought
    now. Dead is read from the instant shown: he lies at 0 HP. A boss who walked off or healed up is not. */
-function fellOf(cs, h, boss) {
+function fellOf(ctx, h, boss) {
+  const cs = ctx.character;
   if (!h || h.ended || roomOfHunt(h.huntId)) { FOUGHT.delete(cs); return null; }
   const now = cs.now();
   let f = FOUGHT.get(cs);
-  if (boss) { if (!f || f.at !== null || f.monster !== boss.monster || f.session !== h.sessionId) FOUGHT.set(cs, { monster: boss.monster, name: boss.name, session: h.sessionId, wins: winsOver(cs, boss.monster), loot: ownLoot(cs, boss.monster), at: null, won: null }); return null; }
+  if (boss) { if (!f || f.at !== null || f.monster !== boss.monster || f.session !== h.sessionId) FOUGHT.set(cs, { monster: boss.monster, name: boss.name, session: h.sessionId, wins: winsOver(cs, boss.monster), loot: ownLoot(cs, boss.monster), rares: raresOf(ctx), at: null, won: null }); return null; }
   if (!f || f.session !== h.sessionId) return null;
   const wins = winsOver(cs, f.monster), rose = wins !== null && f.wins !== null && wins > f.wins;
   if (f.at === null) {
@@ -139,7 +145,7 @@ function fellOf(cs, h, boss) {
   if (rose && f.won === null) f.won = now;
   const until = f.won !== null ? Math.max(f.at + FELL_MS, f.won + FELL_WIN_MS) : f.at + (f.wins === null ? FELL_MS : FELL_MAX_MS);
   if (now >= until) { FOUGHT.delete(cs); return null; }
-  return { monster: f.monster, name: f.name, wins: rose ? wins : null, drop: rose ? dropWords(f.loot, ownLoot(cs, f.monster)) : '' };
+  return { monster: f.monster, name: f.name, wins: rose ? wins : null, drop: rose ? dropWords(f.loot, ownLoot(cs, f.monster), [...raresOf(ctx)].some((id) => !f.rares.has(id))) : '' };
 }
 
 /* A NAMED ADD standing at the instant shown (the timeline's units: one the live view placed may not be in the pose yet): { name, pm, row }. */
@@ -179,7 +185,7 @@ renderBossBar.patch = function patchBossBar(el, ctx) {
   const h = huntOf(cs);
   const boss = bossOf(cs, h);
   const ph = boss ? (MONSTERS[boss.monster] || {}).phases || null : null;
-  const fell = fellOf(cs, h, boss);
+  const fell = fellOf(ctx, h, boss);
   cls(el, 'is-quiet', !boss && !fell);
   cls(el.querySelector('.hs-boss'), 'is-fell', !!fell);
   const iron = ironHud(ctx.doc);

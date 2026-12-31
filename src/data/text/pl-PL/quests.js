@@ -35,6 +35,7 @@ export const QUESTS = {
   one_again_in: 'Twoja drużyna schodzi coraz głębiej, dopóki wygrywa, aż do twojego Limitu Głębi. Do Głębi 25 nikt nie ginie. Głębiej rosną i zagrożenie, i nagrody. Kliknij **Rozpocznij polowanie**.',
   one_again_done: 'Twoja drużyna poluje dalej, gdy cię nie ma, aż skończy się wigor. Więcej misji czeka w oknie **Misje**.',
   one_again_work: 'Jeden z twoich bohaterów pracuje i nie może jeszcze polować. Kliknij **{stop}**. Wszystko, co już gotowe, zostaje.',
+  one_again_meal: 'Twój posiłek jeszcze się gotuje. Zaczekaj, aż będzie gotowy, albo kliknij **{stop}**, aby polować od razu. Gotowe jedzenie nie przepadnie.',
 
   one_mill_cellar_t: 'Pierwsze polowanie',
   one_mill_cellar_g: 'Oczyść Piwnicę Młyna',

@@ -19,6 +19,7 @@ import { huntEquip } from '../session/hunt-equip-intents.js';
 import { gearPicksOf } from './next-buy.js';
 import { acrossOf, equipAcross, lessOwned } from './equip-across.js';
 import { huntGear, huntPlan } from './gear-gate.js';
+import { gearSteps } from './gear-use.js';
 import { runIntent } from './intent-words.js';
 import { itemName } from './widgets/bits.js';
 import { upgradeOf, wearInput, wearPlan } from './widgets/upgrade-line.js';
@@ -53,8 +54,11 @@ export function outfitPlan(heroes, purse) {
 
 /** The account's heroes as outfitPlan reads them, the viewed one first. A hero whose sections are not read yet is left out, never guessed.
     `full`: the bag has no space for a piece the hero would wear, so those are not offered: they would go to Storage (2346-shop-to-storage.sql). */
+const partyOf = (cs, peers) => { const heroes = [cs].concat((peers || []).filter((o) => o && o !== cs)).filter(Boolean); return { character: cs, peers: () => heroes }; };
+/** What outfitHeroes reads first, in parts a caller can wait between (gear-use.js gearSteps). */
+export const outfitSteps = (cs, peers) => gearSteps(partyOf(cs, peers));
 export const outfitHeroes = (cs, peers) => {
-  const heroes = [cs].concat((peers || []).filter((o) => o && o !== cs)).filter(Boolean), free = acrossOf({ character: cs, peers: () => heroes });
+  const ctx = partyOf(cs, peers), heroes = ctx.peers(), free = acrossOf(ctx);
   return heroes.map((h) => { const all = lessOwned(free, h, gearPicksOf(h, upgradeOf(h))), picks = all.filter((p) => bagTakes(h, p.id)); return { slot: h.slot, name: nameOf(h) || '', picks, full: picks.length < all.length }; });
 };
 

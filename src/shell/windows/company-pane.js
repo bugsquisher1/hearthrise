@@ -39,8 +39,8 @@ import { trainsNow } from '../training-words.js';
 
 /** The Depth Limit (built once, beside the tier row; hidden off the scale). */
 export function stanceHtml() {
-  return '<button type="button" class="hh-tool hw-limit-fold" data-hs-act="limit-fold" aria-expanded="false" hidden></button><div class="hw-stance" hidden><h4 class="hw-hd-h">' + t('depth.limit') + '</h4><span class="hw-tiers is-on" role="group" aria-label="' + t('depth.limit') + '">'
-    + '<span class="hh-segs">' + platesHtml('<button type="button" class="hh-seg"', 'small') + '</span></span>' + limitHtml() + '<p class="hw-stance-note"></p><p class="hw-before-line is-short hw-stance-die"></p><p class="hw-stance-depth"></p></div>';
+  return '<div class="hw-stance" hidden><h4 class="hw-hd-h">' + t('depth.limit') + '</h4><span class="hw-tiers is-on" role="group" aria-label="' + t('depth.limit') + '">'
+    + '<span class="hh-segs">' + platesHtml('<button type="button" class="hh-seg"', 'small') + '</span></span>' + limitHtml() + '<p class="hw-stance-note"></p><p class="hw-before-line is-short hw-stance-die"></p><p class="hw-stance-depth"></p></div><button type="button" class="hh-tool hw-limit-fold" data-hs-act="limit-fold" aria-expanded="false" hidden></button>';
 }
 
 /** The pick on a scale ground: the server's Depth Limit pressed, and the depth this hero last held here. A member reads its leader's (the server refuses
@@ -49,7 +49,7 @@ export function patchStance(det, ctx, o) {
   const box = det.querySelector('.hw-stance');
   if (!box) return;
   const on = onScale(o.hunt), fold = det.querySelector('.hw-limit-fold');
-  prop(box, 'hidden', !on); prop(fold, 'hidden', !on);
+  prop(box, 'hidden', !on); if (fold) prop(fold, 'hidden', !on);
   if (!on) return;
   const d = dangerOf(ctx.character);
   /* the plan's limit is what a press moves; what the hunt under way plays (a death lowers it) is said on the note. A leader home while its own heroes hunt on
@@ -67,7 +67,7 @@ export function patchStance(det, ctx, o) {
   text(box.querySelector('.hw-stance-die'), o.die || '');
   prop(box.querySelector('.hw-stance-die'), 'hidden', !o.die);
   /* a phone folds the row away (windows.css): the page under it had 26 px left (reviewed 2026-12-30) */
-  text(fold, t('depth.limit') + ' ' + (limit === null ? '' : limit)); attr(fold, 'aria-expanded', String(fold.parentElement.classList.contains('is-limit-open')));
+  if (fold) { text(fold, t('depth.limit') + ' ' + (limit === null ? '' : limit)); attr(fold, 'aria-expanded', String(fold.parentElement.classList.contains('is-limit-open'))); }
   patchLimit(det, ctx, { hunt: o.hunt, limit, follower: o.follower, pending: o.pending });
   const now = !!live && Number.isInteger(live.step), held = d ? now ? depthNow(live) : depthOf(o.hunt, d.held[o.hunt]) : null;
   text(box.querySelector('.hw-stance-depth'), !d ? '' : held ? t(now ? 'hunts.depth_now' : 'hunts.depth_held', held) : t('hunts.depth_new'));

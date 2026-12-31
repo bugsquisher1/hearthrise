@@ -645,7 +645,8 @@
    the tier's note. Its parts are the foot's own items (contents), and the hour's estimate stays off the foot (the window's head says the advised
    ground's), so the page keeps its room (AW-93 at 1024x768; a phone keeps the pick, its line and Bold's: the phone query) */
 .hw-stance { display: contents; }
-.hw-stance[hidden], .hw-limit-fold { display: none; }
+.hw-stance[hidden] { display: none; }
+.hw-limit-fold { display: none; }   /* a phone's (below) */
 .hw-stance > * { flex: 1 0 100%; order: 2; margin: 0; }
 .hw-hd-foot .hw-stance > :is(h4, .hw-tiers) { flex: none; order: 0; margin: 0; }
 .hw-stance-note, .hw-stance-depth { font-size: var(--t-micro); color: var(--ink-2); }

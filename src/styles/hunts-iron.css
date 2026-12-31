@@ -269,7 +269,7 @@
 :root[data-ui="iron"] .dp-bar:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: 1px; }
 :root[data-ui="iron"] .dp-ends { position: relative; height: 15px; font: 500 var(--t-micro)/1 var(--f-ui); color: var(--k-meta); font-variant-numeric: lining-nums; }
 :root[data-ui="iron"] .dp-ends > span { position: absolute; transform: translateX(-50%); }
-:root[data-ui="iron"] .hd-read { display: grid; grid-template-columns: max-content repeat(5, 1fr); column-gap: calc(3 * var(--m-ap)); margin: var(--m-ap) 0 0; text-align: center; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .hd-read { display: grid; grid-template-columns: max-content repeat(4, 1fr) 1.2fr 1.4fr; column-gap: calc(1 * var(--m-ap)); margin: var(--m-ap) 0 0; text-align: center; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .hd-read > span:first-child { text-align: left; padding-left: var(--m-ap); }
 :root[data-ui="iron"] .hd-read { align-items: end; }
 :root[data-ui="iron"] .hd-read i { display: block; }

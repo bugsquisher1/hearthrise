@@ -29,7 +29,7 @@ export const DEPTH_TEXT = Object.freeze({
   times: '{n}×',
   enemy_health: 'Enemy Health',
   enemy_damage: 'Enemy Damage',
-  per_hour: 'Deeper monsters take longer to kill, so XP and gold per hour rise by less than these.',
+  per_hour: 'Deeper monsters take longer to kill, so XP and gold per hour rise by less than these, and can fall.',
   rare: 'Rare Loot Chance',
   xp_kill: 'XP per Kill',
   gold_kill: 'Gold per Kill',
@@ -176,7 +176,7 @@ export const DEPTH_TEXT = Object.freeze({
   /* THE FIXED HUNTING RISK */
   scroll_down: 'Scroll Down',
   about_safe: 'The party retreats before a hero dies.',
-  about_past: 'Past Depth {n}, a strong hit can kill a hero before the party retreats. Kills also take longer, so going deeper can earn less XP per hour.',
+  about_past: 'Past Depth {n}, a strong hit can kill a hero before the party retreats.',
   to_safe: 'To Depth {n}',
   past_safe: 'Past Depth {n}',
   rare_past: 'Rare Loot Chance Past Depth {n}',

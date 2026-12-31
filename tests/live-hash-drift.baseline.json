@@ -17,7 +17,7 @@
     "the change was intended. Never edit a hash by hand to make a build green —",
     "a red hash is the check working."
   ],
-  "generated": "2026-12-29",
+  "generated": "2026-12-31",
   "project": "nezapsylztqbbwuwembx",
   "postgres": {
     "production": "17.x",
@@ -1396,7 +1396,8 @@
       ],
       "touched_by": [
         "1322-account-privacy.sql",
-        "1457-market-wanted.sql"
+        "1457-market-wanted.sql",
+        "3602-hero-back.sql"
       ],
       "live": {
         "md5": "3503e7d259e4782a34a34c95a7691433",
@@ -1405,11 +1406,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "3503e7d259e4782a34a34c95a7691433",
-        "norm_len": 5795,
+        "md5": "dfa71cd75c3527642028a30fd16bbaa5",
+        "norm_len": 5840,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3602-hero-back.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_account_signin_fresh()",
@@ -7910,7 +7912,8 @@
         "1097-start-body.sql",
         "1360-talents-one-route.sql",
         "1946-talent-roads.sql",
-        "2627-javelin-start-shield.sql"
+        "2627-javelin-start-shield.sql",
+        "3691-seeds-to-storage.sql"
       ],
       "live": {
         "md5": "e409b6c1a8dd1fcd8e9e49f6e0d1ff1c",
@@ -7919,11 +7922,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "e409b6c1a8dd1fcd8e9e49f6e0d1ff1c",
-        "norm_len": 9657,
+        "md5": "acda6f44d3ea150d0c97ffac0a07dc3b",
+        "norm_len": 10103,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3691-seeds-to-storage.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_create_hero(p_slot integer, p_name text, p_colors jsonb, p_idem uuid, p_set text)",
@@ -8254,6 +8258,42 @@
       "agree": true
     },
     {
+      "sig": "hr_daily_claim(p_slot integer, p_n integer, p_pick text)",
+      "name": "hr_daily_claim",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3593-daily-rewards.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "0ec475dca58545ca07b8e105eb964c91",
+        "norm_len": 4841,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3593-daily-rewards.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_daily_view(p_user uuid, p_slot integer)",
+      "name": "hr_daily_view",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3593-daily-rewards.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "0c9bbaaaeed5447e7564a28f424b5323",
+        "norm_len": 1138,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3593-daily-rewards.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
       "sig": "hr_danger_bound(p_instance uuid, p_user uuid, p_slot integer, p_window_ms bigint)",
       "name": "hr_danger_bound",
       "tracked_by": [
@@ -8263,7 +8303,8 @@
       "touched_by": [
         "1056-danger-scale.sql",
         "1562-world-boss.sql",
-        "1612-boss-xp-bound.sql"
+        "1612-boss-xp-bound.sql",
+        "3602-hero-back.sql"
       ],
       "live": {
         "md5": "08879b01a36ecdacdf23091206079826",
@@ -8272,11 +8313,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "08879b01a36ecdacdf23091206079826",
-        "norm_len": 1929,
+        "md5": "378e95a0239e4cf894928790ebb7d633",
+        "norm_len": 2472,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3602-hero-back.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_danger_deepest(p_hunt text, p_risk text, p_limit integer)",
@@ -8286,7 +8328,8 @@
         "restate"
       ],
       "touched_by": [
-        "1929-depth-limit.sql"
+        "1929-depth-limit.sql",
+        "3600-one-depth-rule.sql"
       ],
       "live": {
         "md5": "0b0aaef07add4be83bc23e3b1bc8823f",
@@ -8295,11 +8338,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "0b0aaef07add4be83bc23e3b1bc8823f",
-        "norm_len": 577,
+        "md5": "c5e94050ec97daa97d74af1c8fa504a6",
+        "norm_len": 721,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3600-one-depth-rule.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_danger_end_stamp()",
@@ -8417,7 +8461,8 @@
         "2804-open-hobbs-fell-danger-catalogue.generated.sql",
         "2865-deeper-bold-danger-catalogue.generated.sql",
         "3123-first-adventure-danger-catalogue.generated.sql",
-        "3232-party-start-danger-catalogue.generated.sql"
+        "3232-party-start-danger-catalogue.generated.sql",
+        "3601-one-depth-danger-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c59878a251de97fac3f61f018c903c65",
@@ -8426,11 +8471,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c59878a251de97fac3f61f018c903c65",
-        "norm_len": 1051,
+        "md5": "6457e6127ea8e58e8c546bef1ee5ab39",
+        "norm_len": 1049,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3601-one-depth-danger-catalogue.generated.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_danger_level_xp_max(p_level integer)",
@@ -8467,7 +8513,8 @@
         "2804-open-hobbs-fell-danger-catalogue.generated.sql",
         "2865-deeper-bold-danger-catalogue.generated.sql",
         "3123-first-adventure-danger-catalogue.generated.sql",
-        "3232-party-start-danger-catalogue.generated.sql"
+        "3232-party-start-danger-catalogue.generated.sql",
+        "3601-one-depth-danger-catalogue.generated.sql"
       ],
       "live": {
         "md5": "1137737027a3ab717ae8fae420567c6c",
@@ -8476,11 +8523,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "1137737027a3ab717ae8fae420567c6c",
-        "norm_len": 885,
+        "md5": "ed8cc086c4270064202cb93d760efcc2",
+        "norm_len": 913,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3601-one-depth-danger-catalogue.generated.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_danger_of(p_instance uuid)",
@@ -8918,6 +8966,24 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_deep_date()",
+      "name": "hr_deep_date",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3610-first-dates.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "6e8a2ba07f9f75ca30a06ec3721e70ec",
+        "norm_len": 355,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3610-first-dates.sql: not applied. New in it, so production has no such function yet."
     },
     {
       "sig": "hr_depot_cap(p_user uuid)",
@@ -10092,13 +10158,51 @@
       "agree": true
     },
     {
-      "sig": "hr_first_hero_bar()",
-      "name": "hr_first_hero_bar",
+      "sig": "hr_find_noted()",
+      "name": "hr_find_noted",
       "tracked_by": [
         "restate"
       ],
       "touched_by": [
-        "3020-first-hero-bar.sql"
+        "3620-collection.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "463f2801b556f040c13d41f242bfe6ad",
+        "norm_len": 1132,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3620-collection.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_first_attack()",
+      "name": "hr_first_attack",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3640-first-attack.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "63b503f304b0dd78cad8d744e7f75cd7",
+        "norm_len": 2230,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3640-first-attack.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_first_hero_bar()",
+      "name": "hr_first_hero_bar",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "3020-first-hero-bar.sql",
+        "3592-account-quests.sql"
       ],
       "live": {
         "md5": "29011558c9a6d84196ee31ad3e41aa64",
@@ -10107,11 +10211,49 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "29011558c9a6d84196ee31ad3e41aa64",
-        "norm_len": 2256,
+        "md5": "5a94f58d4eafaf314a1eb541e1d3e5d6",
+        "norm_len": 2429,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3592-account-quests.sql: not applied. Production carries the body measured 2026-12-29, from before it."
+    },
+    {
+      "sig": "hr_first_hero_make_ready(p_user uuid, p_preset integer)",
+      "name": "hr_first_hero_make_ready",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "3603-first-return.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "579f11b4632c3412b4cde18bc42b902f",
+        "norm_len": 7379,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3603-first-return.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_first_hero_ready()",
+      "name": "hr_first_hero_ready",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3603-first-return.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "7b9af30aa3968cf3bc14f86d0dc7c497",
+        "norm_len": 821,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3603-first-return.sql: not applied. New in it, so production has no such function yet."
     },
     {
       "sig": "hr_first_hero_supplies()",
@@ -10134,6 +10276,24 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_first_kill_date()",
+      "name": "hr_first_kill_date",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3610-first-dates.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "e364dae731a3739efdfa2778e83dc856",
+        "norm_len": 457,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3610-first-dates.sql: not applied. New in it, so production has no such function yet."
     },
     {
       "sig": "hr_first_kill_note()",
@@ -10183,6 +10343,42 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_first_rat_king_rare()",
+      "name": "hr_first_rat_king_rare",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3641-first-rat-king-rare.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "6cafcd64f2f97c01152794e1e71e6bb8",
+        "norm_len": 4675,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3641-first-rat-king-rare.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_first_return_stamina()",
+      "name": "hr_first_return_stamina",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3603-first-return.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "f109afb261ff715cf36e85a2ed1bdd79",
+        "norm_len": 1805,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3603-first-return.sql: not applied. New in it, so production has no such function yet."
     },
     {
       "sig": "hr_flag_on(p_key text)",
@@ -13830,7 +14026,8 @@
         "1996-full-party-start-gold-estimate.generated.sql",
         "2812-open-hobbs-fell-gold-estimate.generated.sql",
         "3011-past-last-level-gold-estimate.generated.sql",
-        "3240-late-health-gold-estimate.generated.sql"
+        "3240-late-health-gold-estimate.generated.sql",
+        "3604-first-hour-gold-estimate.generated.sql"
       ],
       "live": {
         "md5": "7dac76eb3b168b26a4d0b6518d6bca68",
@@ -13839,11 +14036,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "7dac76eb3b168b26a4d0b6518d6bca68",
-        "norm_len": 3063,
+        "md5": "9d94069df3adf5c32fdd8e453cb82940",
+        "norm_len": 3062,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3604-first-hour-gold-estimate.generated.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_gold_given_add(p_user uuid, p_slot integer, p_gold bigint)",
@@ -13948,7 +14146,8 @@
         "1996-full-party-start-gold-estimate.generated.sql",
         "2812-open-hobbs-fell-gold-estimate.generated.sql",
         "3011-past-last-level-gold-estimate.generated.sql",
-        "3240-late-health-gold-estimate.generated.sql"
+        "3240-late-health-gold-estimate.generated.sql",
+        "3604-first-hour-gold-estimate.generated.sql"
       ],
       "live": {
         "md5": "11d4dbf27011b0239964438b2da728e3",
@@ -13957,11 +14156,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "11d4dbf27011b0239964438b2da728e3",
-        "norm_len": 3216,
+        "md5": "6db52739964daeed318b557109153f04",
+        "norm_len": 3215,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3604-first-hour-gold-estimate.generated.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_ground_pay_rows(p_hunt text, p_shape text)",
@@ -13993,7 +14193,8 @@
         "1996-full-party-start-gold-estimate.generated.sql",
         "2812-open-hobbs-fell-gold-estimate.generated.sql",
         "3011-past-last-level-gold-estimate.generated.sql",
-        "3240-late-health-gold-estimate.generated.sql"
+        "3240-late-health-gold-estimate.generated.sql",
+        "3604-first-hour-gold-estimate.generated.sql"
       ],
       "live": {
         "md5": "2650eebec8175e500005b5018af7d1ee",
@@ -14002,11 +14203,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "2650eebec8175e500005b5018af7d1ee",
-        "norm_len": 94375,
+        "md5": "1423b71a24cb10d746bfd4f0eadc085b",
+        "norm_len": 95324,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3604-first-hour-gold-estimate.generated.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_ground_presence(p_slot integer, p_hunt text)",
@@ -15528,7 +15730,8 @@
       ],
       "touched_by": [
         "1186-keep-going.sql",
-        "2027-04-25-hunt-itinerary.sql"
+        "2027-04-25-hunt-itinerary.sql",
+        "3602-hero-back.sql"
       ],
       "live": {
         "md5": "2342d7e0564f69f5526e7c24ca443059",
@@ -15537,11 +15740,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "2342d7e0564f69f5526e7c24ca443059",
-        "norm_len": 1461,
+        "md5": "5549e345b9a62be7cb78ab6e62578d88",
+        "norm_len": 2172,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3602-hero-back.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_hunt_after_trade(p_user uuid, p_slot integer)",
@@ -15864,6 +16068,101 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_hunt_back_cancel(p_slot integer, p_idem uuid)",
+      "name": "hr_hunt_back_cancel",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "3602-hero-back.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "1c3ff35de0f85e35d0dc4540daf41b13",
+        "norm_len": 2060,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3602-hero-back.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_hunt_back_done(p_uid uuid, p_slot integer, p_session uuid, p_done jsonb)",
+      "name": "hr_hunt_back_done",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "3602-hero-back.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "78eadf03b12132b900b8710605dba1be",
+        "norm_len": 520,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3602-hero-back.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_hunt_back_fall(p_uid uuid, p_slot integer, p_session uuid, p_why text)",
+      "name": "hr_hunt_back_fall",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "3602-hero-back.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "5748755a4d7d5802f6ea46ffdf3cd1aa",
+        "norm_len": 757,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3602-hero-back.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_hunt_back_of(p_user uuid, p_slot integer, p_session uuid)",
+      "name": "hr_hunt_back_of",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "3602-hero-back.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "45d2936d26130f9c70d7073bb4ef4c3e",
+        "norm_len": 2574,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3602-hero-back.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_hunt_back_press(p_instance uuid)",
+      "name": "hr_hunt_back_press",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "3602-hero-back.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "75f9fb5da74c84c9bef1e2fddd14558d",
+        "norm_len": 5804,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3602-hero-back.sql: not applied. New in it, so production has no such function yet."
     },
     {
       "sig": "hr_hunt_bag_fuse()",
@@ -16729,6 +17028,24 @@
       "agree": true
     },
     {
+      "sig": "hr_hunt_fell_leaving()",
+      "name": "hr_hunt_fell_leaving",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3602-hero-back.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "df29e7ccc37cdb02843a820593e1727b",
+        "norm_len": 238,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3602-hero-back.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
       "sig": "hr_hunt_figures(p_session uuid)",
       "name": "hr_hunt_figures",
       "tracked_by": [
@@ -17240,7 +17557,8 @@
         "restate"
       ],
       "touched_by": [
-        "1647-hunt-log.sql"
+        "1647-hunt-log.sql",
+        "3620-collection.sql"
       ],
       "live": {
         "md5": "c087eeca7689a84569201fc7147dfe66",
@@ -17249,11 +17567,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c087eeca7689a84569201fc7147dfe66",
-        "norm_len": 1365,
+        "md5": "cb1c7a5e790d2152b9c17a4664990872",
+        "norm_len": 1743,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3620-collection.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_hunt_look(p_user uuid, p_slot integer, p_bucket text, p_at_ms bigint)",
@@ -18020,7 +18339,8 @@
         "1587-friends-stay-grouped.sql",
         "2026-10-28-party-flow.sql",
         "2027-02-18-party-truth.sql",
-        "2027-05-11-party-alone.sql"
+        "2027-05-11-party-alone.sql",
+        "3602-hero-back.sql"
       ],
       "live": {
         "md5": "50a4411a716595a2c3dd0a423f3d7e43",
@@ -18029,11 +18349,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "50a4411a716595a2c3dd0a423f3d7e43",
-        "norm_len": 4456,
+        "md5": "571b593a43139658a1d5b83ba2917843",
+        "norm_len": 4608,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3602-hero-back.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_hunt_party_view(p_user uuid, p_slot integer)",
@@ -18401,7 +18722,8 @@
         "1057-danger-falls.sql",
         "1929-depth-limit.sql",
         "2755-imbue-nine.sql",
-        "2772-attack-report.sql"
+        "2772-attack-report.sql",
+        "3591-trait-report.sql"
       ],
       "live": {
         "md5": "589a7bab5e6a91480b98c28e1dea8017",
@@ -18410,11 +18732,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "589a7bab5e6a91480b98c28e1dea8017",
-        "norm_len": 7519,
+        "md5": "5f8ec991d713c7c2ad60579886a9ba60",
+        "norm_len": 7629,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3591-trait-report.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_hunt_report_ok(p jsonb)",
@@ -18429,7 +18752,8 @@
         "1057-danger-falls.sql",
         "1929-depth-limit.sql",
         "2755-imbue-nine.sql",
-        "2772-attack-report.sql"
+        "2772-attack-report.sql",
+        "3591-trait-report.sql"
       ],
       "live": {
         "md5": "f91495c301a79f6ce3b6173c917c52cd",
@@ -18438,11 +18762,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "f91495c301a79f6ce3b6173c917c52cd",
-        "norm_len": 8262,
+        "md5": "2b67955d4f68369c4dc5532f9f30263e",
+        "norm_len": 8398,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3591-trait-report.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_hunt_restart(p_slot integer, p_session uuid, p_idem uuid, p_risk text)",
@@ -18560,7 +18885,8 @@
         "1795-party-stamina-to-work.sql",
         "1801-world-boss-after.sql",
         "2027-04-24-bench-resume.sql",
-        "2027-04-25-hunt-itinerary.sql"
+        "2027-04-25-hunt-itinerary.sql",
+        "3602-hero-back.sql"
       ],
       "live": {
         "md5": "b60cad0cca0b20b410b30c27dfc5b0ee",
@@ -18569,11 +18895,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "b60cad0cca0b20b410b30c27dfc5b0ee",
-        "norm_len": 9051,
+        "md5": "af9c8c023d8a1c4183fe0556611be1d4",
+        "norm_len": 9728,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3602-hero-back.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_hunt_risk_set(p_slot integer, p_risk text, p_idem uuid)",
@@ -18583,7 +18910,8 @@
         "restate"
       ],
       "touched_by": [
-        "1056-danger-scale.sql"
+        "1056-danger-scale.sql",
+        "3600-one-depth-rule.sql"
       ],
       "live": {
         "md5": "a4d9110d6a90066d88d005b0f57d2abb",
@@ -18592,11 +18920,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "a4d9110d6a90066d88d005b0f57d2abb",
-        "norm_len": 2851,
+        "md5": "a383e27a77b2473eb198f8787909924a",
+        "norm_len": 2985,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3600-one-depth-rule.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_hunt_role_default(p_role text, p_party text[])",
@@ -18691,29 +19020,6 @@
       "replay": {
         "md5": "9e82ab9dca3405e6973c927de82fb0b1",
         "norm_len": 2282,
-        "source": "computed-from-replay"
-      },
-      "agree": true
-    },
-    {
-      "sig": "hr_hunt_room_risk_set(p_slot integer, p_hunt text, p_risk text, p_idem uuid)",
-      "name": "hr_hunt_room_risk_set",
-      "tracked_by": [
-        "pin",
-        "restate"
-      ],
-      "touched_by": [
-        "1117-boss-room-risk.sql"
-      ],
-      "live": {
-        "md5": "db07ba6dee298bff490d04542c750c5e",
-        "norm_len": 3224,
-        "measured": "2026-12-29",
-        "source": "measured-live"
-      },
-      "replay": {
-        "md5": "db07ba6dee298bff490d04542c750c5e",
-        "norm_len": 3224,
         "source": "computed-from-replay"
       },
       "agree": true
@@ -19633,11 +19939,13 @@
       "sig": "hr_hunt_ultimates()",
       "name": "hr_hunt_ultimates",
       "tracked_by": [
+        "chain",
         "restate"
       ],
       "touched_by": [
         "3504-free-ultimates-bar.sql",
-        "3575-spirit-blades-bar.sql"
+        "3575-spirit-blades-bar.sql",
+        "3631-five-ultimates-bar.sql"
       ],
       "live": {
         "md5": "f6960319e717b66727c42f0be92ef7bf",
@@ -19646,11 +19954,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "f6960319e717b66727c42f0be92ef7bf",
-        "norm_len": 9795,
+        "md5": "35890c4d7e01786cbfb3d6fe99018e70",
+        "norm_len": 9786,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3631-five-ultimates-bar.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_hunt_view(p_session uuid)",
@@ -20198,6 +20507,25 @@
       "agree": true
     },
     {
+      "sig": "hr_is_seed(p_item text)",
+      "name": "hr_is_seed",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "3691-seeds-to-storage.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "ce89ffc11652091a3a6edad062c13542",
+        "norm_len": 309,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3691-seeds-to-storage.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
       "sig": "hr_item_give(p_slot integer, p_to_slot integer, p_item text, p_qty bigint, p_idem uuid)",
       "name": "hr_item_give",
       "tracked_by": [
@@ -20385,13 +20713,158 @@
       "agree": true
     },
     {
+      "sig": "hr_job_queue_add(p_slot integer, p_recipe text, p_amount bigint, p_idem uuid)",
+      "name": "hr_job_queue_add",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3621-work-queue.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "62d29eb12452f53b3c6e3b848c5da153",
+        "norm_len": 3561,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3621-work-queue.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_job_queue_drop(p_slot integer, p_id uuid)",
+      "name": "hr_job_queue_drop",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3621-work-queue.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "fb33ddc973242ad0181c94b05a208402",
+        "norm_len": 1375,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3621-work-queue.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_job_queue_max()",
+      "name": "hr_job_queue_max",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3621-work-queue.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "58d96fd244179561beb86b5f219ede3a",
+        "norm_len": 168,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3621-work-queue.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_job_queue_note()",
+      "name": "hr_job_queue_note",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3621-work-queue.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "056d55a53db4a7203eec1eb9a3559278",
+        "norm_len": 710,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3621-work-queue.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_job_queue_prune()",
+      "name": "hr_job_queue_prune",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3621-work-queue.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "a70c824fbede3d218156b72bb0815321",
+        "norm_len": 340,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3621-work-queue.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_job_queue_section(p_user uuid, p_slot integer)",
+      "name": "hr_job_queue_section",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3621-work-queue.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "984677b0d81319669863d6855bd45d56",
+        "norm_len": 713,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3621-work-queue.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_job_queue_start(p_job uuid)",
+      "name": "hr_job_queue_start",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3621-work-queue.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "d6092ae995f7fc1a6067ad8610d463a0",
+        "norm_len": 4816,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3621-work-queue.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_job_queue_sweep(p_limit integer, p_user uuid)",
+      "name": "hr_job_queue_sweep",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3621-work-queue.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "971ca216d84a6312816fdb11d150d8bf",
+        "norm_len": 1170,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3621-work-queue.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
       "sig": "hr_job_then_note()",
       "name": "hr_job_then_note",
       "tracked_by": [
         "restate"
       ],
       "touched_by": [
-        "1687-job-then-train.sql"
+        "1687-job-then-train.sql",
+        "3621-work-queue.sql"
       ],
       "live": {
         "md5": "3f941dc8f1a16a22397f7f250a3082ef",
@@ -20400,11 +20873,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "3f941dc8f1a16a22397f7f250a3082ef",
-        "norm_len": 782,
+        "md5": "cc4abbfb8323fc7f1ef6ec0f3eaeb0a4",
+        "norm_len": 1040,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3621-work-queue.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_job_then_prune()",
@@ -21616,7 +22090,8 @@
         "1996-full-party-start-gold-estimate.generated.sql",
         "2812-open-hobbs-fell-gold-estimate.generated.sql",
         "3011-past-last-level-gold-estimate.generated.sql",
-        "3240-late-health-gold-estimate.generated.sql"
+        "3240-late-health-gold-estimate.generated.sql",
+        "3604-first-hour-gold-estimate.generated.sql"
       ],
       "live": {
         "md5": "6c9daf38331132506aee3aefb539dbbc",
@@ -23402,10 +23877,12 @@
       "sig": "hr_mold_facts(p_piece trait_pieces)",
       "name": "hr_mold_facts",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "2672-hearth-molds.sql"
+        "2672-hearth-molds.sql",
+        "3690-salvage.sql"
       ],
       "live": {
         "md5": "ac926116ecf0c895476a78529d058ea6",
@@ -23414,11 +23891,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "ac926116ecf0c895476a78529d058ea6",
-        "norm_len": 1614,
+        "md5": "ccb2feb0f5f7e6e69dc804120767fc68",
+        "norm_len": 1837,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3690-salvage.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_mold_fill(p_slot integer, p_mold uuid, p_items jsonb, p_idem uuid)",
@@ -24272,7 +24750,8 @@
       ],
       "touched_by": [
         "1059-no-party-finder.sql",
-        "2027-05-11-party-alone.sql"
+        "2027-05-11-party-alone.sql",
+        "3602-hero-back.sql"
       ],
       "live": {
         "md5": "6f3200ff77a2945710859b8414e285b4",
@@ -24281,11 +24760,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "6f3200ff77a2945710859b8414e285b4",
-        "norm_len": 1089,
+        "md5": "871ad63871c7bb33d7688f5df196b977",
+        "norm_len": 1165,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3602-hero-back.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_party_away(p_user uuid, p_slot integer, p_joined timestamp with time zone)",
@@ -24686,7 +25166,8 @@
         "restate"
       ],
       "touched_by": [
-        "1911-party-hunt-risk.sql"
+        "1911-party-hunt-risk.sql",
+        "3600-one-depth-rule.sql"
       ],
       "live": {
         "md5": "c26ff900f4ba3641ca14f7f73aa9d698",
@@ -24695,11 +25176,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c26ff900f4ba3641ca14f7f73aa9d698",
-        "norm_len": 786,
+        "md5": "4a0b1cdd42ad684df72bfe6506306346",
+        "norm_len": 952,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3600-one-depth-rule.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_party_hunt_tally_on_ledger()",
@@ -25014,10 +25496,12 @@
       "sig": "hr_party_lead_pass(p_party uuid, p_after interval, p_user uuid, p_slot integer)",
       "name": "hr_party_lead_pass",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "1587-friends-stay-grouped.sql"
+        "1587-friends-stay-grouped.sql",
+        "3600-one-depth-rule.sql"
       ],
       "live": {
         "md5": "f3e4984848e857bce017fd69a56f820f",
@@ -25026,11 +25510,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "f3e4984848e857bce017fd69a56f820f",
-        "norm_len": 3414,
+        "md5": "16d213b4df84d5f0ab337af80d71a958",
+        "norm_len": 4093,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3600-one-depth-rule.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_party_lead_set(p_slot integer, p_lead integer, p_idem uuid)",
@@ -26130,6 +26615,24 @@
       "agree": true
     },
     {
+      "sig": "hr_piece_salvage(p_slot integer, p_pieces uuid[], p_idem uuid)",
+      "name": "hr_piece_salvage",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3690-salvage.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "a9a4b46ecb81a8f79caa0f1079d25924",
+        "norm_len": 5777,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3690-salvage.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
       "sig": "hr_piece_seats_drop()",
       "name": "hr_piece_seats_drop",
       "tracked_by": [
@@ -26537,6 +27040,24 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_plan_risk_follows()",
+      "name": "hr_plan_risk_follows",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3600-one-depth-rule.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "411fe6ba360dec8ea9e81b03988b8f73",
+        "norm_len": 1049,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3600-one-depth-rule.sql: not applied. New in it, so production has no such function yet."
     },
     {
       "sig": "hr_play_cap_guard()",
@@ -27109,6 +27630,60 @@
       "agree": true
     },
     {
+      "sig": "hr_pup_moved()",
+      "name": "hr_pup_moved",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3595-wolf-pup.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "4e022e0cdeddb0b3e961520985b853d1",
+        "norm_len": 636,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3595-wolf-pup.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_pup_of(p_user uuid)",
+      "name": "hr_pup_of",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3595-wolf-pup.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "61826086a6d520ee0a0532c1ddde8da0",
+        "norm_len": 638,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3595-wolf-pup.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_pup_view(p_user uuid, p_slot integer)",
+      "name": "hr_pup_view",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3595-wolf-pup.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "f880b9b9252a3e83b14498ac29b284c4",
+        "norm_len": 223,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3595-wolf-pup.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
       "sig": "hr_purse_lock(p_user uuid)",
       "name": "hr_purse_lock",
       "tracked_by": [
@@ -27223,6 +27798,137 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_quest_claim(p_slot integer, p_quest text)",
+      "name": "hr_quest_claim",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "3592-account-quests.sql",
+        "3691-seeds-to-storage.sql",
+        "3692-quests-for-all.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "8a9a89475f2395f40c86046d9b394b84",
+        "norm_len": 5780,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3592-account-quests.sql, 3691-seeds-to-storage.sql, 3692-quests-for-all.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_quest_fact(p_user uuid, p_fact text, p_arg text, p_n integer, p_level integer)",
+      "name": "hr_quest_fact",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3592-account-quests.sql",
+        "3642-work-quests.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "570d1fda43ce85c296b0ba06bc4aa505",
+        "norm_len": 5973,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3592-account-quests.sql, 3642-work-quests.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_quest_gives(p_user uuid, p_slot integer, p_quest text, p_owed boolean)",
+      "name": "hr_quest_gives",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3592-account-quests.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "51adea22ed80127cb34ae49a60d15732",
+        "norm_len": 1196,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3592-account-quests.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_quest_level(p_user uuid)",
+      "name": "hr_quest_level",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3592-account-quests.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "9da3399d6b673bfb793ba8a9484b1648",
+        "norm_len": 313,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3592-account-quests.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_quests_for(p_user uuid)",
+      "name": "hr_quests_for",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3592-account-quests.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "5277f407505623324f7ea850195b7fa8",
+        "norm_len": 567,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3592-account-quests.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_quests_start(p_user uuid)",
+      "name": "hr_quests_start",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3692-quests-for-all.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "49e24f0a5ebd50c9fc703cf29ddef3d6",
+        "norm_len": 373,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3692-quests-for-all.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
+      "sig": "hr_quests_view(p_user uuid, p_slot integer)",
+      "name": "hr_quests_view",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3592-account-quests.sql",
+        "3692-quests-for-all.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "4ff42511e6900697d07e4a879c0f6180",
+        "norm_len": 1686,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3592-account-quests.sql, 3692-quests-for-all.sql: not applied. New in it, so production has no such function yet."
     },
     {
       "sig": "hr_rare_round_note()",
@@ -28164,11 +28870,14 @@
       "sig": "hr_room_risk_of(p_user uuid, p_slot integer, p_hunt text)",
       "name": "hr_room_risk_of",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
-        "1117-boss-room-risk.sql"
+        "1117-boss-room-risk.sql",
+        "3600-one-depth-rule.sql",
+        "3691-boss-no-risk.sql"
       ],
       "live": {
         "md5": "3b23df367256a00051e78887a07468e1",
@@ -28177,20 +28886,23 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "3b23df367256a00051e78887a07468e1",
-        "norm_len": 936,
+        "md5": "70e688d1c2239ceafc2cd949067e4c09",
+        "norm_len": 456,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3600-one-depth-rule.sql, 3691-boss-no-risk.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_room_split(p_user uuid, p_slot integer, p_items jsonb, p_freed integer)",
       "name": "hr_room_split",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "2342-farm-to-storage.sql"
+        "2342-farm-to-storage.sql",
+        "3691-seeds-to-storage.sql"
       ],
       "live": {
         "md5": "b465dcc27d395d0d24ed6fb8becafffd",
@@ -28199,11 +28911,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "b465dcc27d395d0d24ed6fb8becafffd",
-        "norm_len": 2927,
+        "md5": "4a6d03d06f8bc29866bdfad6d8128683",
+        "norm_len": 4190,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3691-seeds-to-storage.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_round_about(p_n bigint)",
@@ -28235,7 +28948,8 @@
         "1996-full-party-start-gold-estimate.generated.sql",
         "2812-open-hobbs-fell-gold-estimate.generated.sql",
         "3011-past-last-level-gold-estimate.generated.sql",
-        "3240-late-health-gold-estimate.generated.sql"
+        "3240-late-health-gold-estimate.generated.sql",
+        "3604-first-hour-gold-estimate.generated.sql"
       ],
       "live": {
         "md5": "37902f06d5ffeead6ce6840258d69eec",
@@ -28313,7 +29027,8 @@
         "2026-10-18-discord-gift.sql",
         "2026-10-21-closed-mode.sql",
         "2026-10-21-hunt-sessions.sql",
-        "2026-10-25-character-sheet.sql"
+        "2026-10-25-character-sheet.sql",
+        "3692-quests-for-all.sql"
       ],
       "live": {
         "md5": "31cd06d2c20809faf8e503e402db8ea1",
@@ -28322,11 +29037,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "31cd06d2c20809faf8e503e402db8ea1",
-        "norm_len": 3730,
+        "md5": "c54edeb2987b083bd9153716891ce90c",
+        "norm_len": 3828,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3692-quests-for-all.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_run_board_of(p_hunt text, p_party integer)",
@@ -28396,6 +29112,24 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_salvage_raise(p_slot integer, p_piece uuid, p_fee bigint, p_idem uuid)",
+      "name": "hr_salvage_raise",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3690-salvage.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "07e1be20d3204e3392dfec8f3d35fcf0",
+        "norm_len": 5199,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3690-salvage.sql: not applied. New in it, so production has no such function yet."
     },
     {
       "sig": "hr_scroll_seen(p_slot integer)",
@@ -30189,28 +30923,6 @@
       "replay": {
         "md5": "70a945321037d5889c2f16facde91df9",
         "norm_len": 1266,
-        "source": "computed-from-replay"
-      },
-      "agree": true
-    },
-    {
-      "sig": "hr_steady_after_wipe()",
-      "name": "hr_steady_after_wipe",
-      "tracked_by": [
-        "restate"
-      ],
-      "touched_by": [
-        "2581-steady-after-a-wipe.sql"
-      ],
-      "live": {
-        "md5": "6de7b4a49723b8b41ae2c2549646f856",
-        "norm_len": 1655,
-        "measured": "2026-12-29",
-        "source": "measured-live"
-      },
-      "replay": {
-        "md5": "6de7b4a49723b8b41ae2c2549646f856",
-        "norm_len": 1655,
         "source": "computed-from-replay"
       },
       "agree": true
@@ -33582,6 +34294,24 @@
       "agree": true
     },
     {
+      "sig": "hr_tower_best_level()",
+      "name": "hr_tower_best_level",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "3610-first-dates.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "209ea502c30c8cb368800e5f00fa9278",
+        "norm_len": 473,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3610-first-dates.sql: not applied. New in it, so production has no such function yet."
+    },
+    {
       "sig": "hr_tower_board_mode()",
       "name": "hr_tower_board_mode",
       "tracked_by": [
@@ -34230,7 +34960,8 @@
         "1570-mounts-seen.sql",
         "2027-01-28-town-stands.sql",
         "2027-02-27-gold-sinks-seams.sql",
-        "2633-weapon-looks.sql"
+        "2633-weapon-looks.sql",
+        "3595-wolf-pup.sql"
       ],
       "live": {
         "md5": "81ff32a714c0234118a6d03dc32fb4e0",
@@ -34239,11 +34970,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "81ff32a714c0234118a6d03dc32fb4e0",
-        "norm_len": 1822,
+        "md5": "dcf328bbecd97c1f91db9be4d8d481c4",
+        "norm_len": 2049,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3595-wolf-pup.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_town_look_touch(p_user uuid, p_slot integer)",
@@ -37283,7 +38015,9 @@
         "1540-storage-chests-apart.sql",
         "2672-hearth-molds.sql",
         "2836-signature-own-price.sql",
-        "2950-rare-lock.sql"
+        "2950-rare-lock.sql",
+        "3632-signature-active.sql",
+        "3690-salvage.sql"
       ],
       "live": {
         "md5": "0b3255b9adfdd3f1307b0b894fd69d09",
@@ -37292,11 +38026,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "0b3255b9adfdd3f1307b0b894fd69d09",
-        "norm_len": 6074,
+        "md5": "5d5bebc274f7961d1df0ecec10bb2c6f",
+        "norm_len": 7185,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.60 release by 3632-signature-active.sql, 3690-salvage.sql: not applied. Production carries the body measured 2026-12-29, from before it."
     },
     {
       "sig": "hr_trait_reroll(p_slot integer, p_piece uuid, p_fee bigint, p_idem uuid, p_trait text, p_times integer)",

@@ -531,7 +531,7 @@ async function checks(overrides) {
       want('BW-6', 'chiefEnrage', /^Lost with the boss enraged at 23% HP\nFood eaten: 2\nTip: Eat earlier, heal sooner and wear better armor$/);
       want('BW-6', 'chiefEnrageCh', /^Lost with the boss enraged at 23% HP\nChallenge casts: 3\n/);
       want('BW-6', 'krellEnrage', /^Lost with the boss enraged at 23% HP\nChallenge casts: 4\nTip: Eat earlier, heal sooner and wear better armor$/);
-      want('BW-6', 'krellEnrageHealer', /^Lost with the boss enraged at 23% HP\nHeals cast: 5\nTip: .*faster heals$/);
+      want('BW-6', 'krellEnrageHealer', /^Lost with the boss enraged at 23% HP\nHeals cast: 5\nTip: Eat earlier, heal sooner and wear better armor$/);
       want('BW-6', 'krellAdds', /^Lost with adds alive, boss at 41% HP\nChallenge casts: 2\nTip: Kill the adds first/);
       /* NO LINE TELLS A PLAYER TO TURN CHALLENGE ON OR OFF (Tyler 2026-11-14: "the player should decide whether or not challenge should be on") */
       for (const [k, x] of Object.entries(l)) if (/Challenge (off|on)|off your tank|Keep Challenge|Take Challenge/.test(x || '')) fails.push('BW-6 ' + k + ' tells the player what to do with Challenge: ' + JSON.stringify(x));

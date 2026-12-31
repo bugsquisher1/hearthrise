@@ -145,7 +145,7 @@ const el = (a = {}) => ({ a: Object.assign({}, a), textContent: '', hidden: fals
 const pickOf = (danger, extra = {}) => {
   const btns = LIMIT_PLATES.map((n) => el({ 'data-to': String(n) })), note = el(), depth = el();
   const box = Object.assign(el(), { querySelectorAll: () => btns, querySelector: (q) => (q === '.hw-stance-note' ? note : q === '.hw-stance-depth' ? depth : null) });
-  pane.patchStance({ querySelector: (q) => (q === '.hw-limit' ? null : box) }, { character: csOf(danger) }, { hunt: M, pending: false, follower: false, ...extra });
+  pane.patchStance({ querySelector: (q) => (q === '.hw-limit' || q === '.hw-limit-fold' ? null : box) }, { character: csOf(danger) }, { hunt: M, pending: false, follower: false, ...extra });
   return { pressed: btns.filter((b) => b.a['aria-pressed'] === 'true').map((b) => b.a['data-to']), off: btns.every((b) => b.disabled), note: note.textContent, depth: depth.textContent };
 };
 const planned = (limit) => pickOf({ risk: limit > SAFE_DEPTH ? 'bold' : 'steady', limit, held: { [M]: 590 }, playing: null });

@@ -2726,9 +2726,9 @@ const MUTANTS = [
   ['a commit naming a moved peer key asks for nothing (LV-37)', 'src/session/live-link.js',
     '      else if (this.engine.peersStale(body.hunt_check)) { this.stats.refreshes++; this.want = true; }', '      else if (false) { this.stats.refreshes++; this.want = true; }', /^LV-37: a commit naming/],
   ["the browser never judges a commit's peer keys (LV-37)", 'src/hunt-view/live-engine.js',
-    'if (Object.hasOwn(st.peers, k) && st.peers[k] !== v) return true;', 'if (false) return true;', /^LV-37: a commit naming/],
+    'Object.hasOwn(st.peers, k) && st.peers[k] !== v);', 'false);', /^LV-37: a commit naming/],
   ['a start point keys a peer by its setup alone (LV-37)', 'src/hunt-view/live-engine.js',
-    '(m.frozen ? frozenKey(m.frozen) : m.hero) ?? null', '(m.frozen ? m.frozen.hero : m.hero) ?? null', /^LV-37: the start point carrying/],
+    '[String(m.key), frozenKey(m.frozen)]', '[String(m.key), JSON.stringify(m.frozen.hero)]', /^LV-37: the start point carrying/],
 ];
 
 async function mutate() {

@@ -19,5 +19,101 @@
   "words": "A wary druid woman, a grown woman with a calm weathered face, long wild brown hair loose over both shoulders, a heavy moss green robe down to the brown boots with lighter green trim down the front, a green shoulder cape, brown leather straps crossed over the chest, a brown belt with small pouches. In one hand a tall brown gnarled wooden staff standing upright on the ground with a wooden ring and small bright green leaves at its top.",
   "seed": 5130,
   "usage": 1
+ },
+ "walk north-west": {
+  "job": "653fab75-0680-4627-876e-f3030478571c",
+  "usage": 2
+ },
+ "walk south-east": {
+  "job": "f38eebf9-8fb3-4ec3-a9f3-8a28e8bea776",
+  "usage": 2
+ },
+ "walk south": {
+  "job": "1b0e77a7-9381-4ad9-b57b-1d3916023d9d",
+  "usage": 2
+ },
+ "walk north": {
+  "job": "cf7129e6-41e6-415f-a5b1-6345eaab0377",
+  "usage": 2
+ },
+ "walk north-east": {
+  "job": "6741cbe6-93ac-4035-91c8-ce57fbbf63b9",
+  "usage": 2
+ },
+ "walk east": {
+  "job": "dcb5a9a8-50b1-497e-93eb-5c5b3cb7ff30",
+  "usage": 2
+ },
+ "walk west": {
+  "job": "efed8d7f-ac06-4eb5-92b7-81ddb8ebbe72",
+  "usage": 2
+ },
+ "walk south-west": {
+  "job": "db8dead6-4852-4654-b664-8771055fd344",
+  "usage": 2
+ },
+ "attack south": {
+  "job": "c34b5406-e1c6-4203-9eaa-f0f17996ebd5",
+  "usage": 2
+ },
+ "attack south-east": {
+  "job": "244cc192-dc5e-4d7e-9f8e-8b35c3fb51eb",
+  "usage": 2
+ },
+ "attack east": {
+  "job": "62c74eaf-234f-41c9-9aae-aa28f55a9f6c",
+  "usage": 2
+ },
+ "attack north-east": {
+  "job": "bc4b6bd5-7b63-4e23-8c2f-7ae94eac7049",
+  "usage": 2
+ },
+ "attack north": {
+  "job": "07af915b-dc51-4292-bae2-cce2e3fc9488",
+  "usage": 2
+ },
+ "attack north-west": {
+  "job": "881dd7f9-3402-41c6-ad26-7097ce6532ad",
+  "usage": 2
+ },
+ "attack south-west": {
+  "job": "e2ddbe41-c57a-4796-a8d3-47a8a3248071",
+  "usage": 2
+ },
+ "attack west": {
+  "job": "84ab6eb0-22ae-4d93-9067-fc0423a4da24",
+  "usage": 2
+ },
+ "death north": {
+  "job": "2f8f2291-12e4-4eb6-b5c8-2e9d02520354",
+  "usage": 2
+ },
+ "death east": {
+  "job": "f9a0df2a-346b-4da1-b89d-176f198b103b",
+  "usage": 2
+ },
+ "skill south": {
+  "job": "ae4380d7-21da-4af0-a7b1-6ea07b989c39",
+  "usage": 2
+ },
+ "skill east": {
+  "job": "7cf2f659-1c7b-4ec5-8718-dc7532b94494",
+  "usage": 2
+ },
+ "death west": {
+  "job": "aff5b607-3062-4560-8265-2fee9b784218",
+  "usage": 2
+ },
+ "death south": {
+  "job": "baa3ad79-d818-47ee-8c24-17554ee167d9",
+  "usage": 2
+ },
+ "skill north": {
+  "job": "311eee30-4b60-4235-90da-b78c49f5c98c",
+  "usage": 2
+ },
+ "skill west": {
+  "job": "d90ba871-553f-461f-8187-ef54db67b830",
+  "usage": 2
  }
 }

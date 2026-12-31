@@ -11,7 +11,7 @@ export const TASKS = {
   ready_held: { one: '1 Chave', other: '{count} Chaves' },
   ready_boss: 'Receber Recompensas do Chefe Mundial',
   ready_clan: 'Receber Recompensa do Chefe do Clã',
-  ready_spoils: 'Reivindicar Espólios do Rei dos Ratos',
+  ready_spoils: 'Reivindicar Espólios do Chefe do Clã',
   ready_pieces: 'Receber Peça de Traje',
   ready_titles: 'Receber Título',
   ready_ultimate: 'Pôr Habilidade Suprema na Barra',

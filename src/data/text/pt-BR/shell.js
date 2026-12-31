@@ -5,7 +5,7 @@ export const SHELL = {
   ready_quests: { one: '{count} Recompensa de Missão a Receber', other: '{count} Recompensas de Missão a Receber' },
   ready_boss: 'Recompensas do Chefe Mundial a Receber',
   ready_clan: 'Recompensa do Chefe do Clã a Receber',
-  ready_spoils: 'Espólios do Rei dos Ratos Disponíveis',
+  ready_spoils: 'Espólios do Chefe do Clã Disponíveis',
   clan_boss_called: 'O Rei dos Ratos está no Grande Bueiro. Os membros do clã já podem enfrentá-lo.',
   clan_boss_broken: '{attack}: ataque Quebrado. O Rei dos Ratos não pode mais usá-lo contra o clã.',
   clan_boss_fell: 'O clã derrotou o Rei dos Ratos.',

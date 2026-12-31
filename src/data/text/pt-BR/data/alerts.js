@@ -37,7 +37,7 @@ export const ALERTS = {
   'Clan News': 'Novidades do Clã',
   'Open Clan': 'Abrir Clã',
   'Clan Boss': 'Chefe do Clã',
-  'Open Clan Boss': 'Ver o Rei dos Ratos',
+  'Open Clan Boss': 'Ver Chefe do Clã',
   'Trade Offers': 'Ofertas de Troca',
   'Game Updates': 'Atualizações do Jogo',
   'View Patch Notes': 'Ver Notas de Atualização',

@@ -642,3 +642,4 @@
 {"id":"1c464b8f","on":"2026-12-31","move":{"town":{"gzipBytes":458}},"why":"The Arena's Talent Tree pick, titles and closer picture: its words in the word tables and rows in the shared data, 0.4 KB"}
 {"id":"1ac8387f","on":"2026-12-26","move":{"town":{"gzipBytes":154}},"why":"the hunt's edge past the map mirrored, black rock past a cave, and the camera keeping an ultrawide's whole view on the art (2026-12-26)"}
 {"id":"4b454768","on":"2026-12-31","move":{"town":{"gzipBytes":463}},"why":"The last v0.3.60 fixes joined with the Arena: the live setup's own module and the Talent Points reminder, 0.4 KB"}
+{"id":"eb6f5414","on":"2026-12-31","move":{"town":{"gzipBytes":2540}},"why":"The Clan Boss behind its switch: his shared Health on the hunt bar, the clan's alerts and marks and their words in three languages, 2.5 KB (his victory card loads when he falls)"}

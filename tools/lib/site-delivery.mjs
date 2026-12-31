@@ -71,6 +71,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/account.js': 'src/shell/windows/account-door.js imports Your account (data copy, Delete account) by URL on its first open (lane/privacy-deletion)',
   'src/shell/windows/talents/iron.js': 'src/shell/windows/talents.js imports the new interface\'s Talents window by URL on its first open while the switch is on',
   'src/shell/windows/talents/index.js': 'src/shell/windows/talents.js imports the Talents window of a phone by URL on its first open',
+  'src/shell/windows/clan-win.js': 'src/shell/boss-moment.js imports the Clan Boss\'s victory card by URL when his fall is first said',
   'src/shell/windows/your-first-rare.js': 'src/shell/first-rare-door.js imports Your First Rare by URL when a new account has one',
   'src/shell/windows/first-steps-done.js': 'src/shell/quest-card.js imports First Steps Complete by URL on the tutorial\'s last step, once an account',
   'src/shell/windows/daily.js': 'the Daily Reward window is imported by URL on its first open',

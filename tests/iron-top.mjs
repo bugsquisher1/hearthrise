@@ -1654,7 +1654,7 @@ const MUTANTS = [
   ['IT-3 the loot list cuts a long name beside open ground', 'src/styles/iron-hud.css', 'width: min(356px, var(--feed-w, 290px))', 'width: min(290px, var(--feed-w, 290px))'],
   ['IT-13 the boss keeps the bare bar', 'src/shell/widgets/boss-bar.js', 'if (hud) { hudSheet(ctx.doc); return hud.bossHtml(UNDER); }', ''],
   ['IT-13 a boss reads like any rat', 'src/shell/widgets/iron-boss.js', "row.boss ? t('widgets.boss_level', { n }) : ", ''],
-  ['IT-13 the empty bar stays over the win', 'src/shell/widgets/iron-boss.js', "prop(bar, 'hidden', v.fell && v.wins !== null);", "prop(bar, 'hidden', false);"],
+  ['IT-13 the empty bar stays over the win', 'src/shell/widgets/iron-boss.js', "prop(bar, 'hidden', !!v.fell);", "prop(bar, 'hidden', false);"],
   ['IT-13 the frame drops as he is struck', 'src/styles/iron-hud.css', '.hs-boss.hi-target { margin-top: -4px;', '.hs-boss.hi-target {'],
   ['IT-13 a long name is cut', 'src/styles/iron-hud.css', '.hi-target.is-boss:not([hidden]) { width: 320px; }', ''],
   ['IT-12 the plate says Last Hunt while the party hunts', 'src/shell/widgets/hunt-topbar.js', 'iron.patchWayBack(el, ctx); ', ''],

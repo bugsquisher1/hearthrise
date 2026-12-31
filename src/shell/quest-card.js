@@ -62,6 +62,8 @@ const ordered = (trade, id, n) => { const [pick, ...rest] = work(trade, id, true
 /* Made by Hand is two jobs: the Blank Runes, then the Fire Runes, lined up behind them where there is a Work Queue */
 const BLANK = 'cut_stone_b0', FIRE = 'rune_fire_b0', BLANKS = 'rune_blank';
 const LINE_UP = [inWin('skills-trade', ':has(.wk-job[data-id="' + FIRE + '"][aria-selected="true"]) [data-hs-act="wqueue"]:not([disabled])'), inWin('skills-trade', '.wk-job[data-id="' + FIRE + '"][aria-selected="false"]'), inWin('skills-trade', '.wk-tool[data-trade="runecutting"][aria-selected="false"]')];
+/* the job in the way is the meal the tutorial itself asked for: it may finish, or be left (reviewed 2026-12-31: "cook", then "Press Stop Job" on the same meal) */
+const cooking = (ctx) => [ctx.character, ...ctx.peers()].some((p) => { const j = openJobOf(p); return !!j && j.recipe === FIRST_MEAL && !j.due && j.endsAt > (serverNowOf(p) ?? Date.now()); });
 /* where a Work quest stands in the Work window: { text?, rings } or null for its own first way. A job under way is waited for, so no second hero is sent to it */
 function workWay(ctx, q) {
   const { fact, arg } = QUEST_BY_ID[q.id].done;
@@ -189,7 +191,7 @@ function openCard(ctx, q, top, stand) {
   if (here && q.id === 'task' && ctx.peers().some((p) => (levelOf(p) || { level: 0 }).level > SEWER_TOP)) way = [inWin('tally', '[data-hs-act="take"]:not([disabled])')].concat(way || []);
   /* its View opens the window at once, so what a quest is for is said there too, before the press (played 2026-12-30: only the press was ever read) */
   if (here && !def.first && !def.visit && q.id !== 'rare') words.text = say(q, '') + (uiIron(ctx.doc) && !phoneLook(ctx.doc) ? ' ' + say(q, '_in') : '');   // an older Work opens on the amount (windows/first-batch.js)
-  if (here && (q.id === 'again' || q.id === 'eat') && !onScreen(ctx.doc, INSIDE.again[1]) && onScreen(ctx.doc, STOP)) words.text = t('quests.one_again_work', { stop: (ctx.doc.querySelector(STOP) || { textContent: '' }).textContent.trim() });
+  if (here && (q.id === 'again' || q.id === 'eat') && !onScreen(ctx.doc, INSIDE.again[1]) && onScreen(ctx.doc, STOP)) words.text = t(cooking(ctx) ? 'quests.one_again_meal' : 'quests.one_again_work', { stop: (ctx.doc.querySelector(STOP) || { textContent: '' }).textContent.trim() });
   const job = here ? workWay(ctx, q) : null;
   if (job) { way = job.rings; words.text = t(job.text); }
   /* the panel that holds the button is open already: the press that opened it would shut it (reviewed 2026-12-29) */
@@ -309,8 +311,8 @@ function cardNow(ctx, quests, o, usual) {
     if (!over && !q.done && q.id === 'bar') return openCard(ctx, q, top, o.stand);
     return over ? { ...base(q), id: 'quest_home', title: t('quests.home_t'), text: t(boss ? 'quests.home_boss' : friend ? 'quests.home_friend' : phoneLook(ctx.doc) ? 'quests.home_phone' : 'quests.home'), rings: friend || boss ? [] : LEAVE } : { ...base(q), id: 'quest_out', title: q.done ? t('quests.complete') : say(q, '_t'), text: t('quests.out'), rings: [] };
   }
-  /* a step done on the hunt just told: its reward is in town, so the report says so and rings the way there (played 2026-12-30: back from The Sewer the gold press was Hunt Again) */
-  if (top === REPORT && uiIron(ctx.doc) && questWaits(ctx, quests, o.tips)) return { ...shutFirst(ctx, q, top, 'quests.report_claim', [inWin(REPORT, '.rp-home'), inWin(REPORT, '.rp-close')]), whole: false };
+  /* a step done on the hunt just told: its reward is in town, so the report says so and rings the way there (played 2026-12-30: back from The Sewer the gold press was Hunt Again). Opened again from town it has no Return to Town, and the card doesn't name one */
+  if (top === REPORT && uiIron(ctx.doc) && questWaits(ctx, quests, o.tips)) return { ...shutFirst(ctx, q, top, ctx.doc.querySelector(inWin(REPORT, '.rp-home:not([hidden])')) ? 'quests.report_claim' : 'quests.shut', [inWin(REPORT, '.rp-home'), inWin(REPORT, '.rp-close')]), whole: false };
   /* the first report: put the helmets on, then home; the quests start there */
   if (top === REPORT && !uiIron(ctx.doc) && (quests.step === 1 || (def && def.first && q.done && o.tips))) return shutFirst(ctx, q, top, 'quests.shut', [inWin(REPORT, '[data-hs-close]')]);   // a phone's report covers the Claim
   /* a phone's report keeps its Equip row under the fold: the card stands beside the report and rings it (played 2026-12-29) */

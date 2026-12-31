@@ -50,7 +50,7 @@ export function patchBoss(el, v, cs) {
   text(el.querySelector('.hi-target-lv'), v.fell ? t('widgets.boss_fell') : levelWords(MONSTERS[v.monster], cs));
   patchBleed(el.querySelector('.hi-bleed'), el.ownerDocument, v.fell ? 0 : bleedOn(cs, null, v.monster));
   const bar = el.querySelector('.hs-boss-track'), known = !v.fell && Number.isFinite(v.hp) && v.max > 0;
-  prop(bar, 'hidden', v.fell && v.wins !== null);
+  prop(bar, 'hidden', !!v.fell);   // Defeated says it: an empty bar beside it read as a second one (reviewed 2026-12-31)
   text(bar.lastElementChild, known ? whole(v.hp) + ' / ' + whole(v.max) : '');
   attr(bar, 'aria-valuenow', known ? Math.round(v.hp) : v.fell ? 0 : null);
   attr(bar, 'aria-valuemax', known ? Math.round(v.max) : null);

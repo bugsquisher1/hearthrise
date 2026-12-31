@@ -35,6 +35,7 @@ export const QUESTS = {
   one_again_in: 'Seu grupo vai até onde consegue vencer, sem passar do seu Limite de Profundidade. Até a Profundidade 25, ninguém morre. Além dela, o perigo e as recompensas aumentam. Pressione **Iniciar Caçada**.',
   one_again_done: 'Seu grupo continua caçando enquanto você está fora, até o vigor acabar. Há mais missões em **Missões**.',
   one_again_work: 'Um dos seus heróis está trabalhando e ainda não pode caçar. Pressione **{stop}**. O que já ficou pronto é mantido.',
+  one_again_meal: 'Sua refeição ainda está no fogo. Espere ficar pronta ou pressione **{stop}** para caçar agora. Você não perde a comida que já ficou pronta.',
 
   one_mill_cellar_t: 'A Primeira Caçada',
   one_mill_cellar_g: 'Limpe o Porão do Moinho',

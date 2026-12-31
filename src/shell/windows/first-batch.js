@@ -10,7 +10,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { bagOf, bankOf } from '../../session/item-sections.js';
 import { questsOf } from '../../session/quest-sections.js';
-import { pickCount, rowQuoteOf } from '../../session/job-quotes.js';
+import { pickAmount, pickCount, rowOrderOf, rowQuoteOf } from '../../session/job-quotes.js';
 
 export const FIRST_BATCH = 20;
 /** The tutorial's meal: Cooked Shrimp, which a new hero's Action Bar holds. The Roast Rat it made before is on nobody's bar, so nobody ate it (played 2026-12-30). */
@@ -28,7 +28,7 @@ const RAW = 'shrimp', holds = (cs) => (bagOf(cs) || []).concat(bankOf(cs) || [])
 export const cookOf = (cs, all) => (mealNow(cs) && !holds(cs) ? all.find((p) => p !== cs && holds(p)) || null : null);
 
 /** The job Work's Cooking opens on: the tutorial's meal while that is the step, on a phone too (its Roast Rat was on nobody's Action Bar), else the list's first. */
-export const firstPick = (cs, rows) => (mealNow(cs) && rows.find((r) => r.id === FIRST_MEAL && r.quote && r.quote.ok)) || rows[0] || null;
+export const firstPick = (cs, rows) => (mealNow(cs) && rows.find((r) => r.id === FIRST_MEAL && (!r.quote || r.quote.ok))) || rows[0] || null;
 
 /* what a Work quest followed from the Tasks list asks for: its job and how many of it */
 const LED = Object.freeze({ fish: ['fish_b0', 100], cook: ['meal_b0', 100], mine: ['rune_stone_b0', 100], craft: ['cut_stone_b0', 100] });
@@ -39,6 +39,13 @@ export function firstBatch(account, cs, rows, per, done, led = null) {
   const asked = ASKED.get(cs) || new Set();
   ASKED.set(cs, asked);
   for (const r of rows) {
+    /* the meal is less than one batch, so it is asked for by amount; asked again once the hero's record moves on, which drops the pick */
+    const o = meal && r.id === FIRST_MEAL ? rowOrderOf(cs, r) : null;
+    if (o && o.whole && o.whole.ok && o.whole.max > FIRST_BATCH) {
+      const at = 'meal ' + (cs.record && cs.record.version);
+      if (!o.picked && !asked.has(at)) { asked.add(at); pickAmount(account, cs, r.id, FIRST_BATCH, done); }
+      continue;
+    }
     const n = Math.ceil((want ? want[1] : FIRST_BATCH) / per(r.id)), key = (want ? led : 'meal') + ' ' + r.id;
     if ((want ? r.id !== want[0] : r.trade !== 'cooking') || asked.has(key) || !(rowQuoteOf(cs, r).whole > n)) continue;
     asked.add(key);

@@ -151,6 +151,13 @@ function measure({ kind, picks, tips }) {
     side.innerHTML = '<div class="rw-head"><h3>Choose a Talent Tree</h3></div><div class="rw-body"><h4 class="hs-sub">Bonuses of a Completed Tree</h4>' + ['Gatehouse', 'Vanguard', 'Shieldwall'].map((x) => '<button type="button" class="rw-option"><b>' + x + '</b>' + ['Staying Power', 'Damage Taken', 'Maximum Health'].map((s) => '<span class="rw-two">' + s + '<em>+10%</em></span>').join('') + '</button>').join('') + '</div><div class="rw-acts"><button type="button" class="hh-tool">Allocate Manually</button><button type="button" class="hw-primary">Follow Talent Tree</button></div>';
     const trees = $$('.rw-option').map(box), acts = box($('.rw-acts')), last = $$('.rw-option span:nth-of-type(3)').map(box);
     if (Math.max(...trees.map((r) => r.t)) - Math.min(...trees.map((r) => r.t)) > 1 || trees.some((r) => r.r > innerWidth || r.w < 150)) bad.push('PD-5 the three trees are not side by side: ' + JSON.stringify(trees));
+    const list = $('.rw-body'), opts = $$('.rw-option');   // the longest words, then scrolled to its end as the ring does: Siege, Landslide and Anvil were cut in half (reviewed 2026-12-31)
+    opts.forEach((e) => { const x = document.createElement('span'); x.textContent = 'Leaps into a group and breaks the ground under it, then again. '.repeat(14); e.append(x); });
+    list.scrollTop = 40;
+    const top = list.getBoundingClientRect().top, names = opts.map((e) => box(e.querySelector('b')));
+    if (list.scrollTop < 10) bad.push('PD-5 CONTROL: the list does not scroll');
+    if (names.some((r) => r.h < 10 || r.t < top - 1)) bad.push('PD-5 a tree\'s name is cut by the row above: ' + JSON.stringify([top, names]));
+    list.scrollTop = 0;
     if (last.length !== 3 || last.some((r) => r.b > acts.t + 1) || acts.b > innerHeight + 1) bad.push('PD-5 a tree\'s first lines lie under the presses: ' + JSON.stringify([last, acts]));
   } else if (kind === 'fell') {
     const card = box($('.is-hunt-topbar > .hs-pointer')), bar = box($('.is-boss-bar'));
@@ -210,6 +217,7 @@ const MUTANTS = [
   ['a recruit takes two lines and its job a third', W, '  .hw-recruit { flex-wrap: wrap; row-gap: 0; }\n  .hw-recruit-job { display: contents; }\n', '  .hw-recruit { flex-direction: column; }\n'],
   ['four heroes\' names are cut by PLAY', A, 'display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 0 10px;', ''],
   ['the Talents tip lies on the trees', R, '> .hs-pointer:not(.is-min) { position: relative; top: auto;', '> .hs-pointer:not(.is-min) { position: absolute; top: auto;'],
+  ['a tree\'s name scrolls off', R, '> b:first-child { position: sticky; top: 0;', '> b:first-child { position: static;'],
   ['the three trees stand one under the other', R, '.rw.is-trees .rw-body { grid-template-columns: repeat(3, minmax(0, 1fr)); }', ''],
   ['the boss\'s bar lies under the folded step card', 'src/styles/shell.css', '{ left: auto !important; right: max(190px, calc(50% - 160px)); }', '{ }'],
   ['the boss\'s result lies under the step card', 'src/styles/shell.css', '{ left: 8px !important; right: 336px;', '{'],

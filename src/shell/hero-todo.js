@@ -26,7 +26,7 @@ import { pathShows } from '../session/path-sections.js';
 import { questsOf } from '../session/quest-sections.js';
 import { settingsOf } from '../session/hunt-sections.js';
 import { nameOf, skillsOf } from '../session/item-sections.js';
-import { buildOf, leftOf, talentsOf } from '../session/talent-sections.js';
+import { toPlace } from '../session/talent-sections.js';
 import { actionName } from './action-facts.js';
 import { openSlot } from './bar-draft.js';
 import { barGroups, groupOffers } from './bar-groups.js';
@@ -44,19 +44,13 @@ function plusOf(cs) {
   return at < 0 ? null : { slot: plan.next, grp: plan.groups[at].id, all: offers.flatMap((o) => o.add), ids: offers.flatMap((o) => o.add).filter((id) => !seen.includes(id)) };
 }
 
-/* the points the player has to place: none while Auto-Allocate follows a tree of the weapon in hand */
-function pointsOf(cs) {
-  const tl = talentsOf(cs);
-  return !tl || !tl.hand || (tl.auto && buildOf(tl, tl.hand).follow) ? 0 : leftOf(tl);
-}
-
 /** @param {any} cs  @param {(win: string) => boolean} [shows] */
 export function todoOf(cs, shows = () => true) {
   if (!cs || !cs.record) return null;
   if (shows(TALENTS) && waitingUltimate(cs)) return { id: 'ultimate', win: TALENTS, n: 1, ids: [] };
   const plus = plusOf(cs);
   if (plus) return { id: 'ability', win: CFG, n: plus.ids.length, ids: plus.ids };
-  const n = shows(TALENTS) ? pointsOf(cs) : 0;
+  const n = shows(TALENTS) ? toPlace(cs) : 0;
   return n ? { id: 'talents', win: TALENTS, n, ids: [] } : null;
 }
 

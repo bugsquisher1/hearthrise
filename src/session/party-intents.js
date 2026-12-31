@@ -52,6 +52,7 @@ import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
 import { openSeats, takeWhole } from './join-read.js';
 import { t } from '../data/player-text.js';
+import { limitFirst } from './danger-intents.js';
 import { seatDone, forgetSeats } from './recruit-seats.js';
 
 const HUNT_ID = /^[a-z0-9_]{1,64}$/;
@@ -175,6 +176,8 @@ export async function startPartyHunt(account, cs, hunt, onWait, pause) {
   if (!usable(account, cs) || !HUNT_ID.test(String(hunt))) return { ok: false, error: 'bad_intent', seats: [] };
   const peers = partyPeersOf(account, cs);
   const planned = plannedBeside(account, peers);
+  const kept = await limitFirst(account, cs, hunt);
+  if (kept && !kept.ok) return { ok: false, error: kept.error, seats: [] };
   return askVia(cs, 'hunt_party_start', async () => {
     /* A SEAT TRAINING AFTER ITS JOB (job-then-train, town review T66): training is what a hero does while nothing else is asked of it,
        so the party's Start ends it first. Each own training hero leaves the yard (a leave lands at the server's settle), and the Start

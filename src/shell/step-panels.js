@@ -41,12 +41,15 @@ export function mealHtml(glyphs, cs, r) {
     + f.rows.map(([k, a, b]) => '<tr><th scope="row">' + esc(k) + '</th><td>' + esc(a) + '</td><td>' + esc(b) + '</td></tr>').join('') + '</tbody></table>';
 }
 
-/** [{ depth, pack, xp, gold }], a kill there over a kill at Depth 1, or null before a Level is known. */
+/** [{ depth, health, damage, xp, gold }], a kill there over a kill at Depth 1, or null before a Level is known. */
 export function depthFactsOf(heroes) {
   const f = factorsOf(SEWER, heroes.map((cs) => (levelOf(cs) || { level: 0 }).level));
-  return f && DEPTHS_SHOWN.map((d) => ({ depth: d, pack: f.pack[d - 1], xp: f.xp[d - 1], gold: f.gold[d - 1] }));
+  return f && DEPTHS_SHOWN.map((d) => ({ depth: d, health: f.health[d - 1], damage: f.damage[d - 1], xp: f.xp[d - 1], gold: f.gold[d - 1] }));
 }
 export function depthsHtml(heroes, quests) {
-  const q = quests && quests.step ? quests.open[0] : null, rows = q && q.id === 'gear' ? depthFactsOf(heroes) : null, line = (k, x, tone) => '<span>' + esc(t(k)) + '<b class="' + (x > 1.001 ? tone : '') + '">' + esc(t('depth.times', { n: dec(Number(x.toFixed(1))) })) + '</b></span>';
-  return !rows ? '' : '<div class="st-deep">' + IK.sec(t('early.sp_deep', { ground: HUNT_INDEX[SEWER].name })) + '<div>' + rows.map((r) => '<section><h4>' + esc(t('early.sp_depth', { n: r.depth })) + '</h4>' + line('early.sp_foes', r.pack, 'is-loss') + line('early.sp_xp', r.xp, 'is-gain') + line('early.sp_gold', r.gold, 'is-gain') + '</section>').join('') + '</div></div>';
+  const q = quests && quests.step ? quests.open[0] : null, cols = q && q.id === 'gear' ? depthFactsOf(heroes) : null;
+  if (!cols) return '';
+  const line = (k, of, tone) => '<tr><th scope="row">' + esc(t(k)) + '</th>' + cols.map((c) => '<td class="' + (c[of] > 1.001 ? tone : '') + '">' + esc(t('depth.times', { n: dec(Number(c[of].toFixed(1))) })) + '</td>').join('') + '</tr>';
+  return '<div class="st-deep">' + IK.sec(t('early.sp_deep', { ground: HUNT_INDEX[SEWER].name })) + '<table><thead><tr><th scope="row">' + esc(t('hud.depth')) + '</th>' + cols.map((c) => '<th scope="col">' + c.depth + '</th>').join('') + '</tr></thead><tbody>'
+    + line('depth.enemy_health', 'health', 'is-loss') + line('depth.enemy_damage', 'damage', 'is-loss') + line('early.sp_xp', 'xp', 'is-gain') + line('early.sp_gold', 'gold', 'is-gain') + '</tbody></table></div>';
 }

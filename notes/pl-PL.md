@@ -1,12 +1,12 @@
 ## v0.3.60 — 2026-12-31 (Głębsze polowania)
 
 **Łowiska nie mają już Ryzyka. Zastępuje je Limit Głębi.**
-- Do Głębi 25 drużyna wycofuje się, zanim bohater zginie. Poniżej Głębi 25 bohaterowie mogą zginąć, a zagrożenie rośnie z każdą Głębią.
-- Limit Głębi wynosi od 20 do 500, na początku 25. Drużyna, która polowała przy Ostrożnym lub Zwykłym Ryzyku, schodzi teraz do Głębi 25. Drużyna przy Śmiałym Ryzyku zachowuje swój Limit Głębi.
-- Poniżej Głębi 20 Rzadkie przedmioty trafiają się o 25% częściej u wszystkich.
+- Do Głębi 25 drużyna wycofuje się, zanim bohater zginie. Głębiej niż na Głębi 25 bohaterowie mogą zginąć, a zagrożenie rośnie z każdą Głębią.
+- Limit Głębi wynosi od 20 do 500. Na każdym łowisku, na którym twoja drużyna jeszcze nie polowała, zaczyna się od 25. Drużyna, która polowała przy Ostrożnym lub Zwykłym Ryzyku, schodzi teraz do Głębi 25. Drużyna przy Śmiałym Ryzyku zachowuje swój Limit Głębi.
+- Głębiej niż na Głębi 20 Rzadkie przedmioty trafiają się o 25% częściej u wszystkich.
 - Walki z bossami też nie mają już Ryzyka. Drużyna wycofuje się, zanim bohater zginie, a walka jest wtedy przegrana.
 
-**Osiem łowisk ma własne zagrożenie poniżej Głębi 25.** Rośnie z każdą Głębią.
+**Osiem łowisk ma własne zagrożenie głębiej niż na Głębi 25.** Rośnie z każdą Głębią.
 - Wspólny cel na łowiskach Polana Mchoświatła, Lodownia i Garbarnie: strzelcy i czarownicy atakują tego samego bohatera i uderzają mocniej. Bohatera oznacza czerwona strzałka.
 - Obrońca na łowiskach Nory Miedzianego Łba i Twierdza Krella: wszystkie potwory uderzają mocniej, a jeden w każdej grupie zmniejsza obrażenia zadawane pozostałym. Oznacza go niebieska tarcza.
 - Posiłki na łowiskach Grzęzawisko i Pole Stosów: wszystkie potwory uderzają mocniej, a do długiej walki dołączają kolejne z następnej grupy.
@@ -14,7 +14,7 @@
 
 **Zabity bohater wraca na polowanie.** Bohater wraca po 15 minutach. Do końca polowania Limit Głębi jest o 5 mniejszy niż Głębia, na której zginął, ale nie mniejszy niż 25. Wybierz Zostań w mieście, aby bohater nie wracał.
 
-**Złoto za zabicie rośnie wolniej poniżej Głębi 22.** XP rośnie wolniej poniżej Głębi 35. Łupy się nie zmieniają.
+**Złoto za zabicie rośnie wolniej, gdy schodzisz głębiej niż na Głębię 22.** XP rośnie wolniej, gdy schodzisz głębiej niż na Głębię 35. Łupy się nie zmieniają.
 
 **Zbędne Rzadkie przedmioty można przetworzyć zamiast sprzedawać.** Sprzedaż daje złoto. Przetworzenie daje części broni lub części pancerza. Przetworzonego przedmiotu nie można odkupić.
 - Za 10 części i opłatę w złocie dodasz drugą Cechę do Rzadkiego przedmiotu. Pojawią się dwie Cechy, wybierasz jedną. Przedmiot staje się Bardzo Rzadki, a jego poziom rośnie o 10.
@@ -32,7 +32,7 @@ Dom, warsztaty w Pracy i Hartowanie pokazują teraz, który bohater ma brakując
 **Nowe konta mają lepszy pierwszy dzień.** Pierwsze kroki uczą podstaw za jednym razem, a każdy krok daje nagrodę. Kolejne misje czekają w oknie Misje, sześć z nich dotyczy Pracy.
 - Pierwsze kroki wyjaśniają teraz, dlaczego każdy wybór ma znaczenie: których zdolności używać i kiedy, którym drzewkiem talentów iść, jakie jedzenie zabrać i jak głęboko polować.
 - Gdy wybierasz pierwsze drzewko talentów, trzy drzewka stoją obok siebie. Przy każdym widać, co daje po ukończeniu, a co odbiera.
-- Ostatni krok kończy się oknem „Pierwsze kroki ukończone”. Pokazuje ono, co drużyna już osiągnęła, jak długo może jeszcze polować i co ją czeka.
+- Ostatni krok kończy się oknem „Pierwsze kroki ukończone”. Pokazuje ono, co drużyna już osiągnęła, jak długo może jeszcze polować i co ją czeka. Na razie tylko na komputerze.
 - Pierwszy Rzadki przedmiot otwarty na nowym koncie ma własne okno. Pokazuje, co robi jego Cecha i który bohater powinien go założyć. Na razie tylko na komputerze.
 - Pierwszy Król Szczurów pokonany w Kanałach na nowym koncie zawsze zostawia Rzadki przedmiot.
 - Pierwszy bohater sam wydaje punkty talentów i zapełnia pasek akcji po pierwszej wyprawie do Kanałów, tak jak rekruci od początku. To, co ustawisz samodzielnie, zostaje.

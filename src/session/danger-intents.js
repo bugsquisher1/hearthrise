@@ -5,6 +5,8 @@
 //                                bounds (DEPTH_LIMIT): past SAFE_DEPTH a hero can die. The server freezes it with the hunt at the hunt's first
 //                                session, and a hunt already open keeps what it froze. The server refuses a party member that does not lead
 //                                (not_leader) and a burst (rate_limited).
+//   limitFirst(account, cs, hunt)   before a start or a plan on `hunt`: the limit its page shows is the one the server keeps (limitOn), sent when they differ. null when
+//                                nothing had to be sent, else setDepthLimit's answer
 //   stayInTown(account, cs)      hr_hunt_back_cancel (hero-back.sql): a slain hero waiting to go back stays home
 //
 // Names only the slot and a Depth; the answer carries the hero's envelope, which the hero takes as a load (rule 11), and the
@@ -15,6 +17,8 @@ import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
 import { partyPeersOf } from './party-intents.js';
 import { depthLimitOk } from '../data/danger.js';
+import { dangerOf, limitOn } from './danger-sections.js';
+import { partyMembershipOf } from './party-sections.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const newIdem = () => globalThis.crypto.randomUUID();
@@ -24,6 +28,11 @@ const usable = (account, cs) => !!account && !!account.server && typeof account.
 /** This hero's Depth Limit. @returns {Promise<{ok: boolean, error?: string, verb: string}>} */
 export const setDepthLimit = (account, cs, limit) => planAsk(account, cs, 'hunt_depth_limit_set', depthLimitOk(limit),
   () => account.server.rpc('hr_hunt_depth_limit_set', { p_slot: cs.slot, p_limit: limit, p_idem: newIdem() }));
+
+export async function limitFirst(account, cs, hunt) {
+  const d = dangerOf(cs), to = limitOn(cs, hunt), party = partyMembershipOf(cs);
+  return !d || to === null || to === d.limit || (party && !party.isLeader) ? null : setDepthLimit(account, cs, to);
+}
 
 /** STAY IN TOWN (hero-back.sql hr_hunt_back_cancel): this slain hero no longer goes back by itself. @returns {Promise<{ok: boolean, error?: string, verb: string}>} */
 export const stayInTown = (account, cs) => planAsk(account, cs, 'hunt_back_cancel', true,

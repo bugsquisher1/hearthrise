@@ -11,6 +11,7 @@
 //   FR-C4  while it waits to be put on the card stands past its 15 seconds; once it is on its way the card closes by itself
 //   FR-C5  a Rat King who dropped none has the card as before
 //   FR-C6  a new account's first Rare from anywhere has its window (src/shell/windows/your-first-rare.js): whole at 1280x593 in English and Polish, its press sends one hunt equip
+//   FR-C8  ...and none where every hero wears better in that slot: no window, and the coach goes on
 //   FR-C7  the last step's Claim is First Steps Complete (src/shell/windows/first-steps-done.js): whole at 1280x593 in English and Polish, and on an older phone (844x390, 667x375) with its one press in sight, which sends one claim
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-45 | The first Rare - on the Rat King's card, its Trait explained, put on in the fight, and the card waits for it
@@ -134,6 +135,14 @@ async function checks(overrides, shots, opts) {
       await at.page.click('.fsd [data-fsd="claim"]').catch(() => null);
       ok(await wait(at.page, () => !document.querySelector('.fsd')) && asked.length === 1, say + 'the press sent ' + JSON.stringify(asked).slice(0, 300));
       ok(!at.errors.some((e) => /pageerror/.test(e)), say + 'the page threw: ' + at.errors.join(' | ').slice(0, 300));
+        await at.ctx.close();
+      }
+    if (runs('FR-C8')) {
+      const at = await open({ viewport: { width: 1280, height: 593 }, shippedFonts: true, before: IRON(''), mutateEnv: (e) => { led([], [{ id: STEPS[0], done: false, gives: [] }])(e); e.equipment = Object.assign({}, e.equipment, { pants: 'mithril_platelegs' }); } });
+      await at.page.waitForTimeout(6000);
+      await shot(at.page, 'FR-C8');
+      ok(!(await at.page.evaluate(() => !!document.querySelector('.yr'))), 'FR-C8 a hero in Mithril is told to put the first Rare on');
+      ok(!at.errors.some((e) => /pageerror/.test(e)), 'FR-C8 the page threw: ' + at.errors.join(' | ').slice(0, 300));
       await at.ctx.close();
     }
     if (runs('FR-C5')) {
@@ -158,6 +167,7 @@ const MUTANTS = [
   ['FR-C4 the card closes over it', RARE, "host.toggleAttribute('data-open', step.state === 'free' && !step.why)", "host.toggleAttribute('data-open', false)"],
   ['FR-C6 its press does nothing', 'src/shell/windows/your-first-rare.js', 'if (up.busy) return;', 'return;'],
   ['FR-C7 an older phone keeps the small Claim', 'src/shell/quest-card.js', 'const last = !later &&', 'const last = uiIron(ctx.doc) && !later &&'],
+  ['FR-C8 it is offered over better gear', 'src/shell/windows/your-first-rare.js', ' && betterOn(cs, p)', ''],
   ['FR-C7 its press does nothing', 'src/shell/windows/first-steps-done.js', 'if (claim.disabled) return;', 'return;'],
   ['FR-C4 the card never closes again', RARE, "host.toggleAttribute('data-open', step.state === 'free' && !step.why)", "host.toggleAttribute('data-open', true)"],
 ];

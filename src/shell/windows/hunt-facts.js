@@ -64,7 +64,7 @@ export function groundFacts(v) {
   }
   const blessed = (cut > 0 ? 1 : 0) + others.filter((o) => o.cut > 0).length, all = others.length + 1;
   if (others.length) {
-    death.push(['hunts.f_blessings', (!can ? '' : blessed === all ? '✓ ' : '! ') + t('hunts.f_of', { n: blessed, of: all }), !can ? 'sub' : blessed === all ? 'ok' : 'warn']);
+    death.push(['hunts.f_blessings', (can && blessed === all ? '✓ ' : '') + t('hunts.f_of', { n: blessed, of: all }), !can ? 'sub' : blessed === all ? 'ok' : 'warn']);
   } else death.push(['hunts.f_blessing', cut > 0 ? '✓ ' + t('hunts.f_blessing_on') : t('hunts.f_none'), cut > 0 ? 'ok' : can ? 'warn' : 'sub']);
   /* THE NEXT BLESSING'S PRICE, beside the row it raises: the server's Blessings section, and only while it costs gold */
   if (can && v.nextBlessing > 0) death.push(['hunts.f_next_blessing', gold(v.nextBlessing), 'gold']);
@@ -92,7 +92,7 @@ export const penaltyHtml = () => '<div class="hf-pen" tabindex="0" hidden>' + PE
   + ' data-k="' + k + '"><b></b><span>' + esc(t(words)) + '</span></' + (k === 'blessed' ? 'button>' : 'div>')).join('') + '</div>';
 
 /** THE DEPTH LIMIT, in the page's fixed foot on every tab: three plates, each with what a kill at that Depth pays and whether a hero can die, and the row for
-    every limit between them (company-pane.js patchStance: which is on, off or why). What a death takes is in the tooltip (limitTip). */
+    every limit between them (company-pane.js patchStance: which is on, off or why). What a death takes is in the strip's tooltip (penaltyTip). */
 export const limitFootHtml = () => '<section class="hw-stance hf-risk" hidden><div class="hf-risk-head">' + IK.sec(t('depth.limit'), { attrs: { role: 'heading', 'aria-level': 4 } }) + '</div>'
   /* what a death costs and the note stand over the plates: they come and go, and the plates stay where the pointer is (review 2026-12-23 H35) */
   + penaltyHtml()
@@ -156,14 +156,14 @@ const dangerRow = (det) => { const v = FACTS.get(det), says = v ? dangerSays(v.r
 const levelsOf = (v) => (v.party ? v.party.seats.map((s) => (s.seat === v.party.me ? v.level : s.level)) : [v.level]).filter(Number.isInteger);
 const payAt = (v, depth) => { const f = v && factorsOf(v.r.hunt, levelsOf(v)); return f && { xp: times(f.xp[depth - 1]), gold: times(f.gold[depth - 1]) }; };
 
-/** A plate's tooltip: what the limit allows, what the Depth pays, the lines the party retreats and advances at, and past the last safe Depth what a death takes. */
+/** A plate's tooltip: what the limit allows, what the Depth pays, and the lines the party retreats and advances at. What a death takes is the strip's (penaltyTip). */
 export function limitTip(n, det) {
   const at = (pct) => t('depth.health', { pct: dec(pct) }), pay = payAt(FACTS.get(det), n), can = deadly(n), l = linesOf('steady'), low = linesOf('bold');
   const rare = tipRow(t('depth.rare_past', { n: DEPTHS }), t('depth.plus', { pct: dec((DEEP.findPm - 1000) / 10) }));
   const lines = (x) => tipRow(t('depth.retreats_below'), at(x.retreat)) + tipRow(t('depth.tank_retreats'), at(x.tankRetreat)) + tipRow(t('depth.advances_above'), at(x.advance)) + tipRow(t('depth.tank_advances'), at(x.tankAdvance));
   return tipCard(t('depth.at', { n }), t('depth.limit'), tipLine(t(can ? 'depth.about_past' : 'depth.about_safe', { n: SAFE_DEPTH })) + (can ? dangerRow(det) : '')
-    + (pay ? tipRow(t('depth.xp_kill'), pay.xp) + tipRow(t('depth.gold_kill'), pay.gold) : '') + rare
-    + (can ? lines(low) + lossRows(det) : lines(l)) + tipRow(t('depth.death_risk'), limitSays(n)));
+    + (pay ? tipRow(t('depth.xp_kill'), pay.xp) + tipRow(t('depth.gold_kill'), pay.gold) + (n > SAFE_DEPTH ? tipLine(t('depth.per_hour')) : '') : '') + rare
+    + (can ? lines(low) : lines(l)) + tipRow(t('depth.death_risk'), limitSays(n)));
 }
 
 /** What a death takes with the Blessings held, a tooltip row each, for the page `det`. */

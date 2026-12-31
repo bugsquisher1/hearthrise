@@ -2,8 +2,8 @@
 // src/shell/depth-math.js — WHAT EACH OF A GROUND'S DEPTHS PAYS THIS PARTY, FROM THE ENGINE'S OWN RULES (?ui=iron: the Hunts window's
 // Hunting Depth section and the Depth Guide).
 //
-//   factorsOf(hunt, levels)  { pack, xp, gold, loot, rare }: a number a Depth each, 1 to the deepest Depth Limit, a kill at that Depth over a kill at Depth 1. pack is a whole
-//                            pack's Health and its blows (one ratio for both); xp and gold are summed over the heroes, each at its own Level
+//   factorsOf(hunt, levels)  { health, damage, xp, gold, loot, rare }: a number a Depth each, 1 to the deepest Depth Limit, a kill at that Depth over a kill at Depth 1. health and
+//                            damage are a whole pack's (the first grounds' blows grow faster than its Health, EARLY_BLOWS; past 25 a ground's own danger, hardOf); xp and gold are summed over the heroes, each at its own Level
 //   stepAt(hunt, depth)      the engine's step a Depth is read at
 //   packsOf(hunt, heroes)    { min, max, respawnS }: the creatures in a pack for that many heroes, Depth 1 to 20, and a pack's respawn
 //   startOf(hunt, step)      the Depth the next hunt opens at once one ended on `step` (DANGER.startMargin)
@@ -20,12 +20,14 @@
 // Reading only: the server pays and moves a party by the same functions (src/core/hunt/danger.js, src/core/bands.js, src/core/drop-rate.js).
 // Depth 1 is where a new party opens, Depth 20 the ground's top and each past it its own last step (Bold's), the rest the middle of the Depth. Pure, and kept per ground and party.
 // ════════════════════════════════════════════════════════════════════════
-import { DANGER, DANGER_GROUNDS, DEPTHS, CLIMB, HOLDER, POWER, RISKS, DEEP, DEPTH_LIMIT, openStepOf, payRefOf } from '../data/danger.js';
+import { DANGER, DANGER_GROUNDS, DEPTHS, CLIMB, HOLDER, POWER, RISKS, DEEP, DEPTH_LIMIT, SAFE_DEPTH, openStepOf, payRefOf } from '../data/danger.js';
 import { HUNT_GROUNDS } from '../data/hunt-grounds.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { depthAt } from '../core/bands.js';
 import * as BANDS from '../core/bands.js';   // read by name below: an older engine has no entryReadyPm
 import { depthOf } from '../session/danger-sections.js';
+import { DANGER_CURVE, groundDangerOf } from '../data/ground-danger.js';
+import { MONSTERS } from '../data/monsters.js';
 import { depthRarePm } from '../core/drop-rate.js';
 import { dangerDial, wholePullPay, levelShareXp, levelShareAt, coinLevelRatio, refKillsOf, xpLeanOf } from '../core/hunt/danger.js';
 
@@ -48,15 +50,25 @@ function stepsOf(hunt) {
 /** The engine's step a Depth is read at. */
 export const stepAt = (hunt, depth) => stepsOf(hunt).at[depth - 1];
 
+/* how much harder a pack hits at each Depth for the ground's own danger (src/core/hunt/ground-danger.js harderBy), the mean over the monsters it is built of */
+function hardOf(hunt, g) {
+  const row = groundDangerOf(hunt), { from, at } = DANGER_CURVE;
+  if (!row) return () => 1;
+  const pack = g.pockets.flatMap((p) => p.pack || p.spawns), hit = (m) => row.hits[(MONSTERS[m.monster] || {}).role] || row.hits.all || 0;
+  const mean = pack.reduce((a, m) => a + hit(m), 0) / pack.length / 1000;
+  return (depth) => 1 + mean * Math.max(0, (depth - from) / (at - from));
+}
+
 export function factorsOf(hunt, levels) {
   const party = levels.filter((l) => Number.isInteger(l) && l >= 1).slice(0, 4).sort((a, b) => a - b), key = hunt + ':' + party.join();
   if (!party.length || !DANGER_GROUNDS[hunt]) return null;
   if (!FACTORS.has(key)) {
     const { at } = stepsOf(hunt), g = HUNT_GROUNDS[hunt], n = party.length;
-    const dial = at.map((s) => dangerDial(g, s, n)), whole = at.map((s) => wholePullPay(g, s, n)), over = (v) => v.map((x) => x / v[0]);
+    const dial = at.map((s) => dangerDial(g, s, n)), whole = at.map((s) => wholePullPay(g, s, n)), over = (v) => v.map((x) => x / v[0]), hard = hardOf(hunt, g);
     const sum = (f) => party.reduce((a, L) => a + f(L), 0);
     FACTORS.set(key, Object.freeze({
-      pack: over(dial.map((x) => x.hpPm * x.pull[0])),
+      health: over(dial.map((x) => x.hpPm * x.pull[0])),
+      damage: over(dial.map((x, i) => x.dmgPm * x.pull[0] * hard(i + 1))),
       xp: over(at.map((s, i) => sum((L) => levelShareXp(L, s, g)) * whole[i])),
       gold: over(at.map((s, i) => sum((L) => coinLevelRatio(g, s, L)) * dial[i].coinPm)),
       loot: over(dial.map((x) => x.dropPm)),
@@ -83,8 +95,8 @@ export function landing(hunt, depth) {
   return { back: span(CLIMB.fallSteps), dead: span(CLIMB.deathSteps), next: startOf(hunt, stepsOf(hunt).at[depth - 1]) };
 }
 
-/** The most Depths a death on Bold takes on this ground, from any Depth. */
-export const deathLoss = (hunt) => Math.max(...stepsOf(hunt).by.map((_, i) => i + 1 - landing(hunt, i + 1).dead[0]));
+/** The most Depths a death takes on this ground, from any Depth a hero can die at (review 2026-12-30: it counted falls from Depths nobody dies at). */
+export const deathLoss = (hunt) => Math.max(...stepsOf(hunt).by.slice(SAFE_DEPTH).map((_, i) => SAFE_DEPTH + i + 1 - landing(hunt, SAFE_DEPTH + i + 1).dead[0]));
 
 /** The Depth the bar stands at and the one it reads: the party's own (Depth 1 on a first visit) until another is selected (owner 2026-12-22). */
 export const readingAt = (f, sel) => { const own = f.live && f.last !== null ? f.last : f.start; return { own, read: sel || own }; };

@@ -2,7 +2,7 @@
 
 **As áreas de caça não têm mais Risco. O Limite de Profundidade ocupa o lugar dele.**
 - Até a Profundidade 25, o grupo recua antes que um herói morra. Além da Profundidade 25, heróis podem morrer, e o perigo aumenta a cada Profundidade.
-- O Limite de Profundidade vai de 20 a 500 e começa em 25. Um grupo que caçava no Cauteloso ou no Firme agora vai até a 25. Um grupo no Ousado mantém seu Limite de Profundidade.
+- O Limite de Profundidade vai de 20 a 500. Ele começa em 25 em cada área de caça onde seu grupo ainda não caçou. Um grupo que caçava no Cauteloso ou no Firme agora vai até a 25. Um grupo no Ousado mantém seu Limite de Profundidade.
 - Além da Profundidade 20, itens raros aparecem com 25% mais frequência para todos.
 - As lutas contra chefes também não têm mais Risco. O grupo recua antes que um herói morra, e a luta conta como derrota.
 
@@ -32,7 +32,7 @@ A Casa, as bancadas do Trabalho e a Têmpera agora mostram qual herói está com
 **Contas novas têm um primeiro dia melhor.** Primeiros Passos ensina o básico de uma só vez, e cada passo dá uma recompensa. Outras missões vêm depois na janela Missões, seis delas sobre Trabalho.
 - Primeiros Passos agora explica por que cada escolha importa: quais habilidades usar e quando, qual Árvore de Talentos seguir, que comida levar e até que Profundidade caçar.
 - Na hora de escolher a primeira Árvore de Talentos, as três aparecem lado a lado, com o que cada uma dá quando completa e o que ela tira de você.
-- A última etapa termina com Primeiros Passos Concluídos, que mostra o que o grupo já fez, por quanto tempo ele pode continuar caçando e o que vem depois.
+- A última etapa termina com Primeiros Passos Concluídos, que mostra o que o grupo já fez, por quanto tempo ele pode continuar caçando e o que vem depois. Por enquanto, só no computador.
 - O primeiro item Raro que uma conta nova abre tem uma janela própria, com o que o Traço dele faz e qual herói deve usá-lo. Por enquanto, só no computador.
 - O primeiro Rei dos Ratos que uma conta nova derrota no Esgoto sempre deixa cair um Raro.
 - O primeiro herói gasta os Pontos de Talento e preenche a Barra de Ação sozinho depois da primeira ida ao Esgoto, como os recrutas fazem desde o início. O que você definiu continua igual.

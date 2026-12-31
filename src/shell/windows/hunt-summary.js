@@ -31,6 +31,7 @@ import { worldBossOf } from '../../session/world-boss.js';
 import { BOSS_HALL_WORDS, roomOfHunt } from '../../data/boss-halls.js';
 import { packFor } from '../hunt-list.js';
 import { partyMembershipOf, huntName } from '../../session/party-sections.js';
+import { setDepthLimit } from '../../session/danger-intents.js';
 import { startPartyHunt, warnPartyGround, dropPartyPick } from '../../session/party-intents.js';
 import { ownPartyOf, againAllWords, againAll, againPlaysOf, againRiskOf } from '../carry-on.js';
 import { pressJobBlock } from '../job-words.js';
@@ -78,6 +79,7 @@ import { withMates } from '../fallen.js';
 import { goAskOf, boldJoin, friendRisk, toldWait, askedPressWords, partyWentWords, goingOwn, dryWords, yardWords } from '../go-ask.js';
 import { locale } from '../../data/lang.js';
 import { sinceOf } from './report-live.js';
+import { limitHolder } from './report-last.js';
 import { kindOf, ironOn, againOf, againName, againWait, ironTown, ironResultOf, pastOf, patchIronReport, actIronReport, hoverIronReport, ironReportTitle, openedAfresh } from './hunt-summary-iron.js';
 /* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */ export { sellOut };
 /* A TOWN TASK THAT ASKS FIRST (../back-in-town.js townAsk): its question's key, '' for none */
@@ -532,6 +534,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
   if (action === 'expand') { ctx.show('storage'); return true; }
   /* Wait: the leader keeps the party in town for the seat that is away; nothing is sent, the ask goes */
   if (action === 'ask-wait') { dropAsk(sc); repaint(); return true; }
+  if (action === 'limit-lower') { runIntent(sc, repaint, () => setDepthLimit(ctx.account, limitHolder(ctx) || cs, Number(el.getAttribute('data-to'))), t('heroes.sending'), () => '', cs); return true; }
   if (action === 'again-alone') { goAlone(cs, sc, repaint); return true; }
   if (action === 'again') {
     const list = summariesOf(cs);

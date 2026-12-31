@@ -11,7 +11,8 @@
 //   nextOpen(d, hunt)     { open, held } of the next hunt there with every seat, the server's; null outside a party
 //   riskOn(cs, hunt)      whether a hero can die there, by the stance the server keeps for it: 'bold' once the plan's Depth Limit is past SAFE_DEPTH, else 'steady'
 //                         (3600-one-depth-rule.sql); null off the scale or with no section
-//   limitOn(cs, hunt)     the plan's Depth Limit on a scale ground, null as riskOn
+//   limitOn(cs, hunt)     the Depth Limit the next hunt there starts under, null as riskOn: the plan's, but SAFE_DEPTH on a ground this hero never hunted until
+//                         the player sets one on its page (choseLimit; reviewed 2026-12-30: 50, set for one ground, went along to the next without a word)
 //   onScale(hunt)         the ground plays the scale (src/data/danger.js DANGER_GROUNDS); everywhere else the tier path is unchanged
 //   depthOf(hunt, step)   { depth, of }: the step as "Depth N of 20" on the ground's band (src/core/bands.js depthAt: cut evenly in absolute steps, 12-targets.md 3.1), never the raw step (Tyler 2026-11-22: "is it going
 //                         to be easy for players to understand?"); null off the scale or for a step that is not a number
@@ -109,13 +110,20 @@ export function dangerOf(cs) {
 /** The stance this hero plays on a scale ground, the server's (none = the default), or null off the scale or before the section comes. */
 export function riskOn(cs, hunt) {
   const d = onScale(hunt) ? dangerOf(cs) : null;
-  return d ? d.risk || DEFAULT_RISK : null;
+  return d ? (heldSafe(cs, d, hunt) ? DEFAULT_RISK : d.risk || DEFAULT_RISK) : null;
 }
 
-/** The Depth Limit this hero plays on a scale ground, the server's, or null off the scale or before the section comes. */
+/* a deep limit is a choice made for one ground: a ground with no record of this hero starts at SAFE_DEPTH */
+const CHOSEN = new WeakMap();
+const heldSafe = (cs, d, hunt) => d.limit > SAFE_DEPTH && CHOSEN.get(cs) !== hunt && !(d.playing && d.playing.hunt === hunt)
+  && ![d.held, d.deepest, d.deaths].some((o) => Object.hasOwn(o, hunt));
+/** The player set the Depth Limit on `hunt`'s own page: it stands there as set. */
+export const choseLimit = (cs, hunt) => { if (cs && hunt) CHOSEN.set(cs, hunt); };
+
+/** The Depth Limit this hero's next hunt on a scale ground starts under, or null off the scale or before the section comes. */
 export function limitOn(cs, hunt) {
   const d = onScale(hunt) ? dangerOf(cs) : null;
-  return d ? d.limit : null;
+  return d ? (heldSafe(cs, d, hunt) ? SAFE_DEPTH : d.limit) : null;
 }
 
 /** Where the whole party opens on `hunt` the next time: { open, held }, or null outside a party, on a ground the hero never held a step on and while every

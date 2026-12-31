@@ -719,6 +719,8 @@ async function checks(overrides, shots, opts) {
           await page.evaluate((w) => { document.querySelector(w + '[data-hs-body]').scrollTop = 0; }, W66);
           await page.setViewportSize({ width: 844, height: 390 });
           await page.waitForTimeout(400);
+          /* a busy machine is still laying the turned sheet out after 400 ms: what counts is where the presses come to rest */
+          await wait(page, (w) => { const b = document.querySelector(w + '[data-hs-body]').getBoundingClientRect(); return Array.from(document.querySelectorAll(w + '.hsum-actions button')).filter((x) => !x.hidden && x.getClientRects().length).every((x) => x.getBoundingClientRect().bottom <= b.bottom + 1); }, W66, 5000);
           const sheet = await page.evaluate((w) => {
             const body = document.querySelector(w + '[data-hs-body]'), stats = document.querySelector(w + '.hsum-stats').getBoundingClientRect();
             body.scrollTop = 0;

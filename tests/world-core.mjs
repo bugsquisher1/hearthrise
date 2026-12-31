@@ -370,6 +370,24 @@ async function check(M) {
       }
       ok('C9', !bad && n > 1000, stage + ': ' + JSON.stringify(bad));
     }
+    /* C9 on an ultrawide (owner's v0.3.53, 2026-12-26: Mosslight Glade ended in a dark strip beside the Party panel): the panels are shorter than the
+       strips they cover, so the World shows there too. At every monster's stand, the whole view stays on the art as far as the viewed hero keeps
+       ART_KEEP_TILES of open World beside it. The World's box and inset are the ones measured there, CSS px at x3. */
+    {
+      const z = 3, vw = 3440 / z, vh = 1440 / z, a = 330 / z, b = 386 / z, ins = { left: a, right: b, top: 88 / z, bottom: 155 / z }, KEPT = M.camera.ART_KEEP_TILES * T;
+      let bad = null, n = 0;
+      for (const id of Object.keys(rows).filter((k) => rows[k].kind === 'hunt')) {
+        const m = compiled(id), art = m.w * T;
+        if (art < vw) continue;
+        for (const [x, y] of m.spawns) {
+          const c = M.camera.frameView({ x, y }, vw, vh, m, z, T, { inset: ins, keep: { x, y } }).cam.x, hero = (x + 0.5) * T, left = hero - c - a, right = c + vw - b - hero;
+          n++;
+          if (!bad && ((c < -0.5 && left > KEPT + 0.5) || (c + vw > art + 0.5 && right > KEPT + 0.5))) bad = [id, x, y, 'World past the map with room to spare', Math.round(c), Math.round(c + vw - art)];
+          if (!bad && Math.min(left, right) < Math.min(KEPT, hero, art - hero) - 0.5) bad = [id, x, y, 'the hero pressed to a panel', Math.round(left), Math.round(right)];
+        }
+      }
+      ok('C9', !bad && n > 100, 'ultrawide: ' + JSON.stringify(bad) + ' of ' + n);
+    }
 
     /* C11 DYNAMIC FRAMING (Tyler's #1 visual priority 2026-12-06). The hunt camera looks from the hero toward its fight's
        middle, FIGHT_LEAN of the way and never more than FIGHT_LEAN_MAX_TILES an axis (the dead zone); alone, at the hero.
@@ -465,8 +483,8 @@ async function check(M) {
       ok('C15', Math.abs(a.x - b.x) < 0.01, 'a hero walking to the next fight is followed ' + (b.x - a.x).toFixed(1) + ' art px late');
       const fresh = at(tank, pack, null), gap = C.steadyLead({ x: 0, y: 0, vx: 0, vy: 0 }, { x: 64, y: 0 }, 1200, T);
       ok('C15', fresh.cam.x === own.x && fresh.cam.y === own.y && gap.x === 64, 'a fresh view, or one back from a gap, glides in from the hero');
-      /* the lean held from a fight to the west, the hero now by the west edge: past the art no further than its own frame */
-      const edge = at({ x: 10, y: 40 }, [], { x: -2 * T, y: 0, vx: 0, vy: 0 });
+      /* the lean held from a fight to the west, the hero now by the west edge, nearer than ART_KEEP_TILES, where the glide alone keeps it: past the art no further than its own frame */
+      const edge = at({ x: 5, y: 40 }, [], { x: -2 * T, y: 0, vx: 0, vy: 0 });
       ok('C15', edge.cam.x + ins.left >= -0.01, 'a glide shows ' + (-(edge.cam.x + ins.left)).toFixed(1) + ' art px past the map');
     }
 
@@ -1679,7 +1697,8 @@ const MUTANTS = [
   ['C7', 'the camera ignores the docked window', 'src/world/core/camera.js', [['const inset = cleanInset(o.inset);', 'const inset = cleanInset(null);']]],
   ['C7', 'the leaning camera lets the hero walk under the window', 'src/world/core/camera.js', [['inset, mid(o.keep), margin, rule);', 'inset, null, margin, rule);']]],
   /* (C9's "a hunt hero held one tile in" left 2026-12-06: the hunt hero is the middle of the uncovered World, so the margin binds only to a keep-only cover) */
-  ['C9', 'the hunt camera unbounded again: the hero at the middle, half the screen past the map', 'src/world/core/camera.js', [['    return Math.min(art[1] - u, Math.max(al, hold(t - u / 2))) - a;', '    return hold(t - u / 2) - a;']]],
+  ['C9', 'the hunt camera unbounded again: the hero at the middle, half the screen past the map', 'src/world/core/camera.js', [['    const s = Math.min(art[1] - u, Math.max(al, hold(t - u / 2))) - a;', '    return hold(t - u / 2) - a; const s = 0;']]],
+  ['C9', 'an ultrawide shows a dark strip past the map beside the Party panel again', 'src/world/core/camera.js', [['    return s + onArt(s, k, v, a, b, art);', '    return s;']]],
   ['C7', 'a hunt map smaller than the World no longer centred', 'src/world/core/camera.js', [['    if (as <= u) return al + (as - u) / 2 - a;', '    if (as <= u) return hold(t - u / 2) - a;']]],
   ['C10', 'the town frames no showpiece: a new hero never sees the Hearth\'s top', 'src/world/core/camera.js', [['show = a && a.w > 0 ? showAt(map, a, vh - inset.top - inset.bottom) : null;', 'show = null;']]],
   ['C12', 'the camera keeps no fight in view: a healer at Distance 5 watches an empty corridor', 'src/world/core/camera.js', [['  const hold = fit ? (c) => fitted(held(c), u, k, fit, ea, eb) : held;', '  const hold = held;']]],

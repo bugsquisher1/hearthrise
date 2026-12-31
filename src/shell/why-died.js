@@ -11,7 +11,9 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/early.js';
 import { whyDied } from '../core/hunt/why-died.js';
+import '../data/text/late/depth.js';
 import { SAFE_DEPTH } from '../data/danger.js';
+import { groundDangerOf } from '../data/ground-danger.js';
 import { LANG } from '../data/lang.js';
 import { depthOf, onScale } from '../session/danger-sections.js';
 import { cls, prop, text } from '../render/paint.js';
@@ -43,8 +45,11 @@ export function whyLines(facts, name) {
   const vars = (c) => ({ name: name(c.seat), level: c.level, need: c.need, depth: at ? at.depth : '', spell: abilityName('challenge') });
   const [a, b] = found.causes, dead = facts.seats.find((s) => s.died).seat;
   const wrong = t('early.why_' + keysOf(a) + (a.id === 'deep' && !at ? '_plain' : ''), Object.assign(vars(a), a.id === 'no_healing' ? { name: name(dead) } : null));
+  /* a whole party gone too deep is told what grows down there (party review 2026-12-30: "your setup was fine" named nothing to look at) */
+  const danger = a.id === 'deep' && at && at.depth > SAFE_DEPTH ? groundDangerOf(facts.hunt) : null;
+  const also = danger ? ' ' + t('early.why_danger', { danger: t('depth.danger_' + danger.kind), n: SAFE_DEPTH }) : '';
   const change = (c) => t('early.why_' + keysOf(c) + '_do', vars(c));
-  return [wrong, cap(b ? t('early.why_then', { first: change(a), second: change(b) }) : change(a) + '.')];
+  return [wrong + also, cap(b ? t('early.why_then', { first: change(a), second: change(b) }) : change(a) + '.')];
 }
 
 /* the session the report's death is read by: the card's own death, else (a mate's) any part of it */

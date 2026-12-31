@@ -32,9 +32,10 @@
 //   Q-37 First Steps Complete says only what the server's sections hold: a hunt it can't read has no line, a boss is beaten only once it is, no Rare is promised to a party that has one
 //   Q-38 Your First Rare opens for a new account's first open Rare that nobody wears, never for an older account, one worn or on its way, or once the quest is done; it recommends the hero whose role the Trait helps
 //   Q-39 A Hot Meal shows the food made beside the Shop's, on its own step and job alone; Something Better shows what a kill pays at Depth 10 and 25, more XP and gold for stronger enemies
-//   Q-41 inside a window on an older phone the card names that phone's own press: Enter with Party, Start, Buy
+//   Q-41 inside a window on an older phone the card names that phone's own press: Start Hunt, Start, Buy
 //   Q-42 beside a panel as wide as its window the card has no room: it keeps its band under the title, never half off the screen
-//   Q-43 A Hot Meal is cooked by the hero who holds the shrimp: Work opens on them, and with another shown the step names them first
+//   Q-43 Skip Tutorial never stands where a Claim just stood: a second click ended the tutorial (played 2026-12-31)
+//   Q-44 A Hot Meal is cooked by the hero who holds the shrimp: Work opens on them, and with another shown the step names them first
 //   Q-16 the first ground can be started until its quest is done; the tutorial's meal is one small batch; the Hearth's View leads during a hunt too
 //   Q-34 AN ACCOUNT OLDER THAN THE QUESTS (Tyler 2026-12-30: "yeah they can have the optional ones if it doesn't break anything"): no First Step listed or paid, every window and part of
 //        the screen as before, no card, ring or lesson put away unless it presses View; what it did long ago is claimed at once, all together
@@ -44,6 +45,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/quests.mjs --selftest
 // mutant-anchors: none — every plant is a changed row or function in memory
 // ════════════════════════════════════════════════════════════════════════
+import { fileURLToPath } from 'node:url';
 import { START_BODY, STARTER_SETS } from '../src/data/start-kit.js';
 import { readFileSync } from 'node:fs';
 import { KITS, SERVER_ORDER } from './_quest-kits.mjs';
@@ -152,12 +154,15 @@ function run(x) {
     ok('Q-39', !!f && f.rows[0][1] === '72' && f.rows[0][2] === '96' && f.rows.some(([, a, b]) => a === '–' && b === '+15%') && /3/.test(f.rows.at(-1)[1]) && f.rows.at(-1)[2] === '1 Raw Shrimp', 'the meal beside the Shop\'s reads ' + JSON.stringify(f && f.rows));
     ok('Q-39', !x.food(at(ids6.indexOf('gear')), R) && !x.food(at(ids6.indexOf('meal')), { face: 'roast_rat', inputs: {} }), 'the comparison stands on another step or another job');
     const d = x.deep([at(6)]), on = (n) => { const cs = at(n); return depthsHtml([cs], questsOf(cs)); };
-    ok('Q-39', d.length === 3 && d[0].xp === 1 && d[1].xp > 1 && d[2].xp > d[1].xp && d[2].gold > d[1].gold && d[2].pack > d[1].pack, 'deeper does not pay more: ' + JSON.stringify(d));
-    ok('Q-39', !!on(ids6.indexOf('gear')) && !on(ids6.indexOf('meal')), 'what a kill pays stands on another step'); }
+    ok('Q-39', d.length === 3 && d[0].xp === 1 && d[1].xp > 1 && d[2].xp > d[1].xp && d[2].gold > d[1].gold && d[2].health > d[1].health && d[2].damage > d[1].damage, 'deeper does not pay more: ' + JSON.stringify(d));
+    ok('Q-39', !!on(ids6.indexOf('gear')) && !on(ids6.indexOf('meal')), 'what a kill pays stands on another step');
+    /* three cards wrapped every number under its name and lost the Gold row (new player review 2026-12-30): one row a fact, a column a Depth, and no cell breaks */
+    const rows6 = (on(ids6.indexOf('gear')).match(/<tr>.*?<\/tr>/g) || []).map((r) => (r.match(/<t[dh]/g) || []).length), css6 = readFileSync(new URL('../src/styles/iron-shop.css', import.meta.url), 'utf8');
+    ok('Q-39', rows6.join() === '4,4,4,4,4' && /\.st-deep :is\(th, td\) \{[^}]*white-space: nowrap/.test(css6), 'what a kill pays is no table of 4 facts by 3 Depths: ' + rows6.join()); }
   /* Q-42: Choose a Talent Tree fills Talents at 1366x768, and the card stood half off the screen (played in Polish, 2026-12-30); a narrow panel keeps it at its side */
   { const at = (panel) => x.beside({ left: 60, top: 120, width: 980, height: 200 }, panel, 240, 1084, 640, 8); ok('Q-42', !x.fits(at({ left: 30, top: 80, width: 1020, height: 320 }).x, 250, 1084, 8) && x.fits(at({ left: 30, top: 80, width: 640, height: 320 }).x, 250, 1084, 8), 'a card beside a full panel counts as whole'); }
   /* Q-41: played on a phone 2026-12-30: the cards named Start Hunt, Start Cooking and Buy and Equip All, and none of the three is on its screen */
-  for (const id of ['sewer', 'again', 'meal', 'gear']) { const s = x.older({ id }, say_(id)); ok('Q-41', !/Start Hunt|Start Cooking|Buy and Equip All/.test(s) && /\*\*(Enter with Party|Start|Buy)\*\*/.test(s), 'an older phone reads: ' + s); }
+  for (const id of ['sewer', 'again', 'meal', 'gear']) { const s = x.older({ id }, say_(id)); ok('Q-41', !/Start Cooking|Buy and Equip All/.test(s) && /\*\*(Start Hunt|Start|Buy)\*\*/.test(s), 'an older phone reads: ' + s); }
   const same = (a, b) => JSON.stringify([...a].map((r) => JSON.stringify(r)).sort()) === JSON.stringify([...b].map((r) => JSON.stringify(r)).sort());
   ok('Q-1', same(sqlRows(x.sql, 'hr_quests'), questRows()), 'hr_quests is not src/data/quests.js');
   ok('Q-1', same(sqlRows(x.sql, 'hr_quest_pays'), payRows()), 'hr_quest_pays is not src/data/quests.js');
@@ -350,6 +355,9 @@ function run(x) {
   ok('Q-14', wait('iron', gone) && !wait('iron', { ...gone, ended: true }) && !wait('hearth', gone) && !(at(Q(ids.slice(0, 1), open('bar', true)), { hunt: gone }) || {}).claim, 'gear is claimed into Storage during a hunt, or food waits');
   const foot = (...items) => x.foot({ claim: true, quest: { id: 'sewer', gives: items.map((item, slot) => ({ slot, item, qty: 1 })) } });
   ok('Q-14', foot('bronze_gauntlets', 'leather_gloves', 'bronze_gauntlets', 'apprentice_gloves', 'leather_belt', 'bronze_belt').replace(/<[^>]*>/g, '|').replace(/\|+/g, '|').includes('|Gloves|×4|Belt|×2|') && foot('copper_ring', 'copper_ring').includes('Copper Rings'), 'a reward is a picture with no name');
+  /* Q-43: the next card stands where the claimed one stood: what takes the place of Claim, at the foot's right end, is the step's number and never Skip Tutorial */
+  const after = x.foot({ quest: { id: 'task', gives: [] } }), claimed = x.foot({ claim: true, quest: { id: 'talents', gives: [] } });
+  ok('Q-43', after.includes('quest-skip') && after.lastIndexOf('hs-quest-step') > after.lastIndexOf('</button>') && claimed.lastIndexOf('quest-claim') > claimed.lastIndexOf('quest-skip'), 'a second click on Claim ends the tutorial');
   /* Q-29: the hero in Work is busy with the last quest's job: a free one is rung, before a Stop is */
   const upTo = (id) => [...E8, ...['fish', 'cook', 'eat', 'mine', 'craft', 'skill'].slice(0, ['fish', 'cook', 'eat', 'mine', 'craft', 'skill'].indexOf(id))];
   for (const id of ['mine', 'craft']) {
@@ -406,11 +414,11 @@ function run(x) {
     ok('Q-31', /\[data-later~="dock"\] :is\(\.hi-dock-s > :not\(:has\(\[data-hs-open="hunts"\]\)\)/.test(x.css[0][1]), 'the first screen hides Hunts');
     const meal = (at(Q(ids.slice(0, 5), open('meal')), { top: ['skills-trade'] }) || { rings: [] }).rings, m = (s) => meal.findIndex((q) => q.includes(s));
     ok('Q-32', m('.wk-job[data-id="meal_b0"]') === 0 && m('data-n="20"') === 1 && m('.wk-start') === 2, 'the meal is not 20 Cooked Shrimp: ' + JSON.stringify(meal)); }
-  /* Q-43: A Hot Meal with another hero on screen (reviewed 2026-12-31: Work opened on them with "Not enough Raw Shrimp to start" under a step that said Start Cooking) */
+  /* Q-44: A Hot Meal with another hero on screen (reviewed 2026-12-31: Work opened on them with "Not enough Raw Shrimp to start" under a step that said Start Cooking) */
   { const q = Q(ids.slice(0, 5), open('meal')), of = (slot, bag, quests = q) => { const h = { ...hero({ level: 6, quests, gear: { on: {}, bag } }), slot }; const read = h.read; h.read = (k) => (k === 'name' ? 'Hero ' + slot : read(k)); return h; };
     const on = of(0, {}), cook = of(2, { shrimp: 20 }), few = of(1, { shrimp: 3 }), c = at(q, { crew: [on, few, cook], top: ['skills-trade'] });
-    ok('Q-43', x.cook(on, [on, few, cook]) === cook && x.cook(cook, [on, cook]) === null && x.cook(on, [on, few]) === null && x.cook(of(0, {}, Q(ids.slice(0, 6), open('gear'))), [cook]) === null, 'Work opens on a hero with no shrimp');
-    ok('Q-43', !!c && c.part === 'hero' && (c.rings || [])[0].includes('.wk-cw[data-slot="2"]') && /Raw Shrimp/.test(c.text) && (c.rings || []).some((r) => r.includes('.char-tab[data-slot="2"]')), 'the step says Start Cooking on a hero with none: ' + JSON.stringify(c)); }
+    ok('Q-44', x.cook(on, [on, few, cook]) === cook && x.cook(cook, [on, cook]) === null && x.cook(on, [on, few]) === null && x.cook(of(0, {}, Q(ids.slice(0, 6), open('gear'))), [cook]) === null, 'Work opens on a hero with no shrimp');
+    ok('Q-44', !!c && c.part === 'hero' && (c.rings || [])[0].includes('.wk-cw[data-slot="2"]') && /Raw Shrimp/.test(c.text) && (c.rings || []).some((r) => r.includes('.char-tab[data-slot="2"]')), 'the step says Start Cooking on a hero with none: ' + JSON.stringify(c)); }
   /* Q-28: Measured Depth rings Depth 25, which a new hero has already: its press is sent while the quest is open, and only then */
   ok('Q-28', x.keeps(hero({ level: 12, quests: Q(ids.slice(0, 8), open('risk')) })) === true && ![Q(ids.slice(0, 8), open('risk', true)), Q(ids.slice(0, 8), open('rare')), Q([...ids.slice(0, 8), 'risk'])].some((quests) => x.keeps(hero({ level: 12, quests }))), 'the ringed Depth Limit takes no press, or one is sent for nothing');
   ok('Q-28', (readFileSync(new URL('../src/shell/windows/company-pane.js', import.meta.url), 'utf8').match(/\|\| \(!sc\.saving && keepsLimit\(cs\)\)/g) || []).length === 2, 'a press on the chosen limit is dropped');
@@ -448,7 +456,7 @@ function run(x) {
 
 const CSS = (n) => readFileSync(new URL('../src/styles/' + n + '.css', import.meta.url), 'utf8');
 /* the names a player sees on a button, a tab or a window: the short texts. A {part} of one stands for any words; Polish bends a name to its sentence, so its words are held to their first letters */
-const WORDS = await playerWords(new URL('..', import.meta.url).pathname), GOLD = /\*\*(.+?)\*\*/g;
+const WORDS = await playerWords(fileURLToPath(new URL('..', import.meta.url))), GOLD = /\*\*(.+?)\*\*/g;
 const stem = (s) => s.toLowerCase().split(/\s+/).map((w) => w.slice(0, 3)).join(' ');
 const NAMES = Object.fromEntries(['en', 'pt-BR', 'pl-PL'].map((lang) => {
   const short = WORDS.filter((r) => r.lang === lang && !r.text.includes('**') && r.text.split(/\s+/).length <= 7).map((r) => r.text.replace(/\[[^\]]*\|[^\]]*\]/g, '{form}').replace(/ — .*$/, ''));
@@ -473,6 +481,7 @@ if (process.argv.includes('--selftest')) {
   plants.push(['every window from the start of First Steps', { ...real, shows: (hs, a) => pathShows(hs.map((h) => ({ ...h, read: (k) => (k === 'quests' ? null : h.read(k)) })), a) }, 'Q-3']);
   plants.push(['every finished quest pops up', { ...real, cur: (q) => q.open.find((r) => r.done) || currentQuest(q) }, 'Q-10']);
   plants.push(['gear claimed during a hunt', { ...real, town: () => false }, 'Q-14'], ['rewards as pictures alone', { ...real, foot: (c) => questFootHtml(c).replace(/<span>[^<]*<\/span>/g, '') }, 'Q-14']);
+  plants.push(['Skip Tutorial at the right end of the card', { ...real, foot: (c) => questFootHtml(c).replace(/(<button[^>]*quest-skip[^]*?<\/button>)(<small[^]*?<\/small>)/, '$2$1') }, 'Q-43']);
   plants.push(['the lessons back in the second hunt', { ...real, put: () => null }, 'Q-11']);
   plants.push(['every window at once after the tutorial', { ...real, shows: (hs, a) => pathShows(hs.map((h) => ({ ...h, read: (k) => { const v = h.read(k); return k === 'quests' && v && v.claimed.length >= 8 ? null : v; } })), a) }, 'Q-12']);
   plants.push(['the whole screen from the first step', { ...real, parts: () => [] }, 'Q-13'], ['a stylesheet that hides nothing', { ...real, css: [['iron', ''], ['phone', ''], ['notices', '']] }, 'Q-13']);
@@ -502,7 +511,7 @@ if (process.argv.includes('--selftest')) {
     ['a button renamed under its gold name', { ...real, words: WORDS.concat({ lang: 'en', id: 'x', text: 'Press **Begin Hunt**.' }) }, 'Q-35'], ['the marks drawn as they are written', { ...real, marked: (s) => s }, 'Q-35'],
     ['the choice of two stays over the player\'s own rules', { ...real, moment: (a) => momentOf(a, []) }, 'Q-36'], ['no better moment is offered', { ...real, moment: () => null }, 'Q-36'],
     ['a Rare promised to a party that has one', { ...real, finale: (c) => { const f = finaleOf(c); return { ...f, ahead: [{ id: 'rare' }, ...f.ahead] }; } }, 'Q-37'], ['Your First Rare opens for every account', { ...real, find: (c) => ({ id: c.character.read('pieces').pieces[0].id }) }, 'Q-38'], ['the Shop\'s food reads as the hero\'s own', { ...real, food: (...a) => { const f = mealFacts(...a); return f && { ...f, rows: f.rows.map(([k, , b]) => [k, b, b]) }; } }, 'Q-39'], ['a deeper kill pays the same', { ...real, deep: (h) => depthFactsOf(h).map((r) => ({ ...r, xp: 1 })) }, 'Q-39'],
-    ['Work opens on whoever is on screen, shrimp or none', { ...real, cook: () => null }, 'Q-43'],
+    ['Work opens on whoever is on screen, shrimp or none', { ...real, cook: () => null }, 'Q-44'],
     ['a card off the screen counts as whole', { ...real, fits: () => true }, 'Q-42'],
     ['an older phone reads the computer\'s words', { ...real, older: (q, text) => text }, 'Q-41'],
     ['it recommends whoever leads', { ...real, wearers: (...a) => wearersOf(...a).reverse() }, 'Q-38'],

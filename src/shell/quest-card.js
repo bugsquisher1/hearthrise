@@ -150,8 +150,8 @@ const ledCard = (q, leader) => ({ ...base(q), part: 'led', text: t('hunts.off_fo
 
 const tabOfHero = (cs) => ['.char-tab[data-slot="' + cs.slot + '"] .char-tab-main', '.char-tab[data-slot="' + cs.slot + '"]'];
 
-/* an older phone's press on a hunting ground reads Enter with Party (played on one, 2026-12-30: the card named a Start Hunt that wasn't there) */
-export const olderText = (q, text) => (['meal', 'gear'].includes(q.id) ? say(q, '_list') : text.replace('**' + t('hunts.enter_party') + '**', '**' + t('controls.enter_with_party') + '**'));
+/* an older phone cooks and shops from lists of its own: those two cards name its presses (played on one, 2026-12-30) */
+export const olderText = (q, text) => (['meal', 'gear'].includes(q.id) ? say(q, '_list') : text);
 
 function openCard(ctx, q, top, stand) {
   const def = QUEST_BY_ID[q.id], row = def.card && ROWS[def.card], here = top === def.win;
@@ -346,8 +346,10 @@ export function questFootHtml(card) {
   const first = card.step !== false && QUEST_BY_ID[q.id].first, last = card.claim && q.id === FIRST_STEPS[FIRST_STEPS.length - 1].id;
   /* inside its window the quest is the next press, not its reward again */
   return (card.part === 'in' || ['quest_home', 'quest_out', 'quest_watch'].includes(card.id) ? '' : '<span class="hs-quest-pays"><i>' + esc(t('quests.reward')) + '</i>' + paysHtml(paysOf(q)) + '</span>')
-    + '<span class="hs-coach-foot">' + (first ? '<small class="hs-quest-step">' + esc(t('quests.step_of', { n: FIRST_STEPS.findIndex((r) => r.id === q.id) + 1, of: FIRST_STEPS.length })) + '</small>' : '')
-    + (first && !last ? '<button type="button" class="hs-coach-off" data-hs-act="quest-skip" title="' + esc(t('quests.skip_tip')) + '">' + esc(t('quests.skip')) + '</button>' : '')
+    /* Skip Tutorial comes before the step's number: the next card stands where this one stood, and after three Claims its Skip lay on the very spot of Claim, so a second
+       click ended the whole tutorial (played with a Bow, 2026-12-31). The number is what takes that spot */
+    + '<span class="hs-coach-foot">' + (first && !last ? '<button type="button" class="hs-coach-off" data-hs-act="quest-skip" title="' + esc(t('quests.skip_tip')) + '">' + esc(t('quests.skip')) + '</button>' : '')
+    + (first ? '<small class="hs-quest-step">' + esc(t('quests.step_of', { n: FIRST_STEPS.findIndex((r) => r.id === q.id) + 1, of: FIRST_STEPS.length })) + '</small>' : '')
     + (card.claim ? '<button type="button" class="hs-coach-got hs-coach-claim" data-hs-act="quest-claim" data-quest="' + esc(q.id) + '">' + esc(t('quests.claim')) + '</button>' : '') + '</span>';
 }
 

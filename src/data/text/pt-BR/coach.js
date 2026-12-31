@@ -315,7 +315,7 @@ export const COACH = {
   recruit_town_in: 'Funções do grupo: um Tanque, um Curandeiro, o resto DPS.',
   next_recruit_town: 'Recrutar Heróis',
   go_below: 'As próximas caçadas começam na janela Caçadas.',
-  go_below_in: 'Pressione Entrar com o grupo.',
+  go_below_in: 'Pressione Iniciar Caçada.',
   loot_rules_iv: 'No Inventário, pressione Mais, depois Regras de Espólios, e marque um item como Vender.',
   iron_start: 'Abra Caçadas, escolha {ground} e pressione Iniciar Caçada.',
   iron_start_in: 'Selecione {ground}, depois Iniciar Caçada.',

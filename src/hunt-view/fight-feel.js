@@ -12,9 +12,10 @@
 //        exactly that long (session/fall-hold.js). A party member falls at the art's own speed.
 //   FF-8 HIS PACK RUNS: in a room his death ends (a called boss, a hall), the monsters left standing run from the body and are gone. They stood round the party like
 //        statues until the town came. Only drawn: the hunt is over, and they paid and struck nothing more.
+//   FF-9 A LEADER FALLS HEAVIER than its pack: the blow that kills it holds, and dust and a small jolt as it lands. No words: those are a boss's.
 //   FF-5 A SHOT KILLS AS IT ARRIVES: the kill comes with the blow, the arrow 220 ms behind it (hunt-vfx.js PROJECTILE.flightMs), and the body fell before it.
 // ════════════════════════════════════════════════════════════════════════
-import { BOSS_DOWN, BOSS_MEET, HERO_DOWN, HIT_STOP, SCATTER, THROWN } from '../data/fight-feel.js';
+import { BOSS_DOWN, BOSS_MEET, HERO_DOWN, HIT_STOP, LEADER_DOWN, SCATTER, THROWN } from '../data/fight-feel.js';
 import { STRONG_FROM } from '../data/fx-tier.js';
 import { PROJECTILE } from '../data/hunt-vfx.js';
 import { lastBlowPixels, motePixels, roarPixels } from '../render/boss-fall-marks.js';
@@ -52,7 +53,7 @@ export function createFightFeel() {
     fell(u, by, at, a, b, { viewed, big, boss, on }) {
       const last = blows.get(u);
       if (!on || !last || last.dot || last.u !== by || !a || !b) return;
-      if (boss || by === viewed || u === viewed) stop(by, at, boss ? BOSS_DOWN.stopMs : u === viewed ? HERO_DOWN.stopMs : HIT_STOP.kill);
+      if (boss || big || by === viewed || u === viewed) stop(by, at, boss ? BOSS_DOWN.stopMs : u === viewed ? HERO_DOWN.stopMs : big ? LEADER_DOWN.stopMs : HIT_STOP.kill);
       const d = Math.hypot(b.x - a.x, b.y - a.y);
       if (d > 0 && !boss) thrown.set(u, { at, far: big ? THROWN.big : last.hard ? THROWN.hard : THROWN.plain, dx: (b.x - a.x) / d, dy: (b.y - a.y) / d });
     },
@@ -92,6 +93,9 @@ export const bossFallFx = (spot, start, landMs, tier) => [
   { start: start + landMs, life: 700, lift: 0, ...spot, tier, paint: ([x, y], age, alpha) => slamPixels(x, y, age, alpha, 1.25) },
   { start: start + landMs + 150, life: BOSS_DOWN.motesMs, lift: 0, ...spot, tier, paint: ([x, y], age, alpha) => motePixels(x, y, age, alpha) },
 ];
+
+/** A leader's fall, drawn (FF-9): the dust as it lands, `fallMs` its death clip's length. */
+export const leaderFallFx = (spot, start, fallMs, tier) => ({ start: start + Math.round(fallMs * LEADER_DOWN.landAt), life: 700, lift: 0, ...spot, tier, paint: ([x, y], age, alpha) => slamPixels(x, y, age, alpha, LEADER_DOWN.size) });
 
 /**
  * How monster `u`, standing at `p`, runs from the fallen boss `body` ({ spot, start, after, room }) at `now` (FF-8), or null while it stands: how far it has

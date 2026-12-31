@@ -15,6 +15,7 @@
 //   FT-8  the camera stays on a boss that just fell, and not on one across the map
 //   FT-10 the hero on screen falls slowly after a held blow and the fight dims round the body; a party member falls at the art's own speed
 //   FT-11 a called boss's pack runs from his body once he has landed, and is gone; on an open ground nothing runs
+//   FT-12 a ground's leader: the blow that kills it holds whoever struck it, a plain monster killed by a party member holds nothing; its dust comes as it lands
 //   FT-9  every mark is whole art px in the palette's own tones, and is gone by its end
 //   node tests/fight-feel.mjs [--mutate]
 // mutant-anchors: src/hunt-view/fight-feel.js src/data/fight-feel.js src/render/boss-fall-marks.js src/hunt-view/combat-juice.js src/world/core/plates.js src/hunt-view/scene-pose.js
@@ -81,6 +82,11 @@ async function rules(base) {
     ok('FT-11', run(900) === null && run(late + 500)?.dx > 0.5 && run(late + 500).dy === 0 && run(late + 500).anim === 'walk' && run(late + 500).fade > 0 && run(late + D.SCATTER.runMs).fade === 0, 'the pack stands round its dead boss, runs at him, or never goes');
     ok('FT-11', run(late + 500, { ...body, room: false }) === null && run(late + 500, null) === null, 'a pack runs on a ground the hunt goes on in');
   }
+  { // FT-12
+    const fell = (big) => { const f = blow({ u: mate }, { own: false }); f.fell(rat, mate, at, { x: 5, y: 5 }, { x: 6, y: 5 }, { viewed: me, big, boss: false, on }); return f; }, fx = F.leaderFallFx({ x: 6, y: 5 }, at, 700, 3);
+    ok('FT-12', fell(true).clock(mate, at + 100) === at && fell(false).clock(mate, at + 100) === at + 100, 'a leader drops like its pack, or every kill of the party holds the fight');
+    ok('FT-12', fx.start > at + 300 && fx.start < at + 700 && fx.paint([100, 100], 200, 1).length > 20, 'no dust as a leader lands, or it comes before it falls');
+  }
   ok('FT-10', P.staysLit({ unit: me, kind: 'hurt' }, [me]) && !P.staysLit({ unit: me, kind: 'ability' }, [me]) && !P.staysLit({ unit: mate, kind: 'hurt' }, [me]) && P.staysLit({ big: true, kind: 'xp' }, []), 'the blow that felled him goes dim with the rest, or the rest stays bright');
 
   const css = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8');
@@ -93,6 +99,8 @@ async function rules(base) {
 }
 
 const FF = 'src/hunt-view/fight-feel.js', MUTANTS = [
+  ['a leader drops like its pack (FT-12)', FF, 'if (boss || big || by', 'if (boss || by'],
+  ['a leader\'s dust comes before it lands (FT-12)', 'src/data/fight-feel.js', 'stopMs: 180, landAt: 0.7', 'stopMs: 180, landAt: 0'],
   ['a plain blow bites (FT-1)', FF, 'if (on && own && hard && !ev.burst)', 'if (on && own && !ev.burst)'],
   ['a party member\'s blow bites (FT-1)', FF, 'if (on && own && hard', 'if (on && hard'],
   ['the pose never catches up (FT-1)', FF, 's.at + ((age - s.ms) * (s.ms + HIT_STOP.backMs)) / HIT_STOP.backMs', 's.at'],

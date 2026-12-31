@@ -75,7 +75,7 @@ import { shellSeen, shellsAt, shieldsOn } from './shells.js'; import { bigFx, bi
 import { liveScenes } from './live-scene.js'; import { t } from '../render/player-text.js';
 import { packLife } from './pack-door.js'; import { groundMarks, seeFight } from './ground-marks.js';
 import { BODY_WIDE, createStandAside } from './stand-aside.js'; import { createMeleeHits } from './melee-hit.js'; import { createStrongHits } from './strong-hit.js'; import { createLevelMoment, levelLight } from './level-moment.js'; import { armedWith, bladesOf, createBladeDance } from './blade-dance.js';
-import { SCENE_TIMING } from './scene-timing.js'; import { veilAt } from '../data/boss-look.js'; import { createBossMoments, fallRow, fallPose, bossCues } from './boss-moments.js'; import { bossFallAge, bossFallFx, bossLandMs, createFightFeel, heroFallAge, heroFallMs, heroLandMs, heroVeil, roarFx, scatterOf } from './fight-feel.js'; import { BOSS_DOWN, BOSS_MEET, HERO_DOWN } from '../data/fight-feel.js'; import { roomOfHunt } from '../data/boss-halls.js';
+import { SCENE_TIMING } from './scene-timing.js'; import { veilAt } from '../data/boss-look.js'; import { createBossMoments, fallRow, fallPose, bossCues } from './boss-moments.js'; import { bossFallAge, bossFallFx, bossLandMs, createFightFeel, heroFallAge, heroFallMs, heroLandMs, heroVeil, leaderFallFx, roarFx, scatterOf } from './fight-feel.js'; import { BOSS_DOWN, BOSS_MEET, HERO_DOWN, LEADER_DOWN } from '../data/fight-feel.js'; import { roomOfHunt } from '../data/boss-halls.js';
 export { readHunt, SCENE_TIMING };   // the scene's reader and clocks, on its public surface (tests drive scenes with them)
 const LINGERS_MS = 1200, MAX_FLOATS = 64, MAX_KEYS = 4096, PRUNE_AT = 512;
 /* FX-01: every number starts over the middle of its body; a burst is spread where it is drawn, once its words are measured (world/core/plates.js
@@ -264,8 +264,7 @@ export function createHuntScene(o) {
         break;
       }
       case 'kill': { land = feel.landed(ev.t, ev.u, start);   // killed by a shot, it falls as the shot arrives (FF-5)
-        /* S6: a unit dies once. A restart re-runs a death the screen already played under another id. A hero falls only
-           in a fall its art has (clip-hook.js H2); with none it stands as it always has. */
+        /* S6: a unit dies once, though a restart re-runs its death under another id. A hero falls only in a fall its art has (clip-hook.js H2). */
         const falls = !isHero(ev.t) || !!hook.fallAt(spriteOf(ev.t), 0, { dir: 's', diag: null });
         if (falls && dead.has(ev.t)) return true;
         if (falls) { dead.set(ev.t, land); queue.fell(ev.t, land); if (Number.isInteger(ev.u) && ev.u !== ev.t) feel.fell(ev.t, ev.u, land, fixed(ev.u, start), fixed(ev.t, start), { viewed: read.viewed, big: !!BIG_BODIES[(book.sprite(spriteOf(ev.t)) || {}).class], boss: isBoss(ev.t), on: feels() }); if (ev.t === read.viewed && feels()) kicks.push({ at: land + heroLandMs(fallMsOf(spriteOf(ev.t))), amp: HERO_DOWN.kick }); }
@@ -277,8 +276,9 @@ export function createHuntScene(o) {
             addFx(LOOT_FX.fx, land, fixed(ev.t, land, true) || at(ev.t), LOOT_FX.lift, undefined, ev.t);
             addFloat(ev.t, 'loot', loot.map(([id, q]) => itemName(id) + (q > 1 ? ' ×' + q : '')).join(', '), 'loot', land, false, false, read.viewed);
           }
-          /* A BOSS FALLS: said big where he stood, as a Level is (playtest loop 2026-12-19: his death looked like any rat's) */
+          /* A BOSS FALLS: said big where he stood, as a Level is (playtest loop 2026-12-19); a leader lands with dust and a jolt (FF-9) */
           if (isBoss(ev.t)) { const p = fixed(ev.t, land, true); if (p && !own && feels()) { for (const e of bossFallFx(p, land, after, FX_TIER.boss)) push(e); for (const ms of [0, after]) kicks.push({ at: land + ms, amp: BOSS_DOWN.kick }); huntCue({ type: 'boss_fall', sound: 'slam', t: ev.t }, { start: land + after, now: start, drawnAt, read, isHero, isBoss, kindOf }); } if (p) bossBody = { kind: kindOf(ev.t), spot: p, start: land, after, owed: iron, hunt: read.huntFromMs, room: !!roomOfHunt(read.huntId) }; if (p) floats.push({ text: t('battle.boss_falls', { name: monsterName(kindOf(ev.t)) }), kind: 'xp', x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start: land + after, life: SCENE_TIMING.levelMs, big: true }); }
+          else if (!own && falls && feels() && BIG_BODIES[(book.sprite(spriteOf(ev.t)) || {}).class]) { const p = fixed(ev.t, land, true); if (p) { const e = leaderFallFx(p, land, fallMsOf(spriteOf(ev.t)), FX_TIER.long); push(e); kicks.push({ at: e.start, amp: LEADER_DOWN.kick }); } }
         }
         break;
       }

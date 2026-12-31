@@ -220,9 +220,10 @@
 :root[data-ui="iron"] .rr-name.is-wide + .rr-stats > div:not(:last-child) { display: none; }   /* who found it stays, beside the rarity */
 :root[data-ui="iron"] .rr-name.is-pair.is-wide > b { display: none; }   /* two Traits named above their own rules: with no room for both, the item's name heads the sheet and the pair isn't said twice */
 :root[data-ui="iron"] .rr-name.is-pair.is-wide > .rr-kick { max-width: calc(108 * var(--m-ap)); min-height: 2.4em; font-size: var(--t-small); }   /* clear of who found it */
-:root[data-ui="iron"] .rr-name.is-least { top: calc(6 * var(--m-ap)); }   /* the sheet at 125 %, two long rules in Portuguese or Polish: the last under the presses (2026-12-26) */
+:root[data-ui="iron"] .rr-name.is-least { top: calc(7 * var(--m-ap)); }   /* the sheet at 125 %, two long rules in Portuguese or Polish: the last under the presses (2026-12-26) */
 :root[data-ui="iron"] .rr-name.is-least > b { font-size: var(--t-lead); line-height: 1.05; }
-:root[data-ui="iron"] .rr-name.is-least > .rr-traits { margin-top: 0; padding-top: 2px; }
+:root[data-ui="iron"] .rr-name.is-least > .rr-traits { margin-top: 0; padding-top: 1px; }
+:root[data-ui="iron"] .rr-name.is-least > .rr-traits :is(li, .rr-trait-name) { line-height: 1; }   /* four lines of two Traits end over the presses at 125 and 175 % (EI-34) */
 :root[data-ui="iron"] .rr-name.is-least > .rr-traits li + li { margin-top: 1px; }
 /* a Very Rare or a Signature just opened: the item, then each Trait on its own beat (report-stage.js `is-fresh`) */
 :root[data-ui="iron"] .rr-ink.is-fresh :is(.rr-item, .rr-traits li) { animation: rr-inked .32s steps(4) both; }

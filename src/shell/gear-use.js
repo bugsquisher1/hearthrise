@@ -27,6 +27,7 @@ import { huntOf, settingsOf } from '../session/hunt-sections.js';
 import { huntGear } from './gear-gate.js';
 import { upgradeOf } from './widgets/upgrade-line.js';
 import { bestHero, itemOf, rowsFor } from './item-verdicts.js';
+import { plusOf, shownLevel } from './iron-stats.js';
 import { judgeFor, spareOf } from './loot-for.js';
 import { isRareOnly } from './bag-model.js';
 import { loadoutNeeds } from '../core/upgrade-pick.js';
@@ -39,7 +40,10 @@ export const isGear = (id) => { const it = ITEMS[id]; return !!it && !!it.slot &
 /** The Item Level a square says: a Rare's with its bonus. */
 /** A count's words on an iron square: beside an Item Level it says it is a count (×3). In the text, not the stylesheet, so a copy or a screen reader has it too. */
 export const countWords = (gear, words) => (gear && words ? '×' + words : words);
-export const gearLevel = (id, piece = null) => (piece ? itemOf(piece).il : isGear(id) ? itemLevelOf(ITEMS[id]) || 0 : 0);
+export const gearLevel = (id, piece = null) => (piece ? itemOf(piece).il : isGear(id) ? (itemLevelOf(ITEMS[id]) || 0) + plusOf(id) : 0);
+/** ...and as a square says it, the number its Item Details open with: a tier of 0 reads 1, and what the piece adds stands on that (a fresh player, 2026-12-31: legs 13 on the
+    square and 14 in the details, a Tower scythe 20 and 43). */
+export const saidLevel = (id, piece = null) => { const plus = plusOf(piece ? piece.base : id, piece); return shownLevel(gearLevel(id, piece) - plus) + plus; };
 const slotRank = (id) => { const all = expandItemSlot(ITEMS[id].slot), i = SLOTS.findIndex((k) => all.includes(k)); return i < 0 ? SLOTS.length : i; };
 /** Gear slot by slot, the highest Item Level first and the plain piece before its cuts; what is no gear keeps its order, last. */
 export function bySlot(list) {

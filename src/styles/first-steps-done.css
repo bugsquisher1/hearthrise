@@ -7,6 +7,8 @@
   background: url('../../assets/ui/iron/social/banners.png') 0 -75px / 1176px 1200px no-repeat; text-align: center; font: 700 var(--t-num)/1.1 var(--f-label); letter-spacing: .06em; color: var(--k-title); text-shadow: 0 2px 0 var(--k-void); white-space: nowrap; }
 :root[data-ui="iron"] .fsd-lead { margin: 0 0 12px; text-align: center; font-size: var(--t-body); }
 :root[data-ui="iron"] .fsd-stage:not([hidden]) { display: flex; justify-content: center; gap: 0; height: 224px; overflow: hidden; background: var(--k-void); box-shadow: 0 0 0 2px var(--k-void), 0 0 0 4px var(--k-rule-dark); }
+:root[data-ui="iron"] .fsd-stage:has(> .fsd-room[hidden]) { width: fit-content; margin-inline: auto; }   /* a ground with no boss ahead: its picture alone, framed, not small between two black bars */
+@media (min-height: 1040px) { :root[data-ui="iron"] .fsd-stage:has(> .fsd-room[hidden]) { height: 336px; } :root[data-ui="iron"] .fsd-stage:has(> .fsd-room[hidden]) > canvas { zoom: 1.5; } }
 :root[data-ui="iron"] .fsd-stage > canvas { flex: none; align-self: flex-end; image-rendering: pixelated; }
 :root[data-ui="iron"] .fsd-line { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0 0 6px; padding: 12px 0 0; list-style: none; }
 :root[data-ui="iron"] .fsd-line > li { position: relative; padding: 24px 6px 0; text-align: center; }

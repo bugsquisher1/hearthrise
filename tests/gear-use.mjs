@@ -25,6 +25,7 @@
 import * as Use from '../src/shell/gear-use.js';
 import { spareSaleOf } from '../src/shell/windows/all-heroes/sell.js';
 import { spareOf } from '../src/shell/loot-for.js';
+import { plusOf } from '../src/shell/iron-stats.js';
 import { bestHero } from '../src/shell/item-verdicts.js';
 import { equipUpgrades, withBagRoom } from '../src/shell/widgets/upgrade-line.js';
 import { withStored } from '../src/shell/intent-words.js';
@@ -146,6 +147,9 @@ async function check(o) {
   const lone = party(), n1 = await o.across(lone.c);
   ok(n1.on === 2 && /steel_helm/.test(lone.heads().slice(10)) && /iron_helm/.test(lone.heads()) && !lone.heads().includes('-'), 'GU-ACROSS one Steel and one Iron Helm: heads ' + lone.heads());
   await tick();
+  /* the square and its Item Details say one Item Level: a tier of 0 reads 1 before what the piece adds, a Tower piece's own Levels are on its square */
+  ok(Use.saidLevel('bronze_platelegs') === 1 && Use.saidLevel('bronze_platelegs', { id: 'x', base: 'bronze_platelegs', rarity: 'rare', il: 0, traits: [], signature: null }) === 1 + plusOf('bronze_platelegs', { rarity: 'rare' })
+    && Use.saidLevel('thatchers_scythe') === 43, 'GU-ACROSS the squares say Item Level ' + J([Use.saidLevel('bronze_platelegs'), Use.saidLevel('thatchers_scythe')]) + ', want 1 and 43');
   /* a hood in the bare tank's own bag, Recommended for the bare ranger: Equip All gives it to the ranger (a fresh player, 2026-12-31: the tank kept it on) */
   {
     const day = party(), [front, bow, far] = day.l, at5 = Object.fromEntries(Object.keys(SKILLS).map((k) => [k, { level: 3, xp: 0 }]));

@@ -39,6 +39,7 @@ import { placeLink, patchParts } from '../../goto.js';
 import { pairAttrs, pairBtn } from '../../pair-view.js';
 import { traitAttr, traitAttrs } from '../../trait-tip.js';
 import { itemOf, ammoDamage } from '../../item-verdicts.js';
+import { saidLevel } from '../../gear-use.js';
 import { worksOn } from './works-on.js';
 import { stackHit, hitWords as clashWords, stackBrief, stackNames } from '../../trait-stack.js';
 import { hitsAfter, groundHit, changePct } from '../../hit-swap.js';
@@ -306,7 +307,7 @@ export function patchItem(root, st, ctx) {
   tellHud(pane, ctx);
 }
 
-const itemLevel = (sub, st) => { const tp = sub.slot ? (temperStepsOf(st.cs) || {})[sub.slot] : null; return tp && Number.isInteger(tp.itemLevel) ? shownLevel(tp.itemLevel) + plusOf(sub.id, sub.piece) : shownLevel(itemOf(sub.piece || sub.id).il); };
+const itemLevel = (sub, st) => { const tp = sub.slot ? (temperStepsOf(st.cs) || {})[sub.slot] : null; return tp && Number.isInteger(tp.itemLevel) ? shownLevel(tp.itemLevel) + plusOf(sub.id, sub.piece) : saidLevel(sub.id, sub.piece || null); };
 /* the worn piece it is read against, marked on the doll: the pointer over it shows the two side by side (../../pair-view.js) */
 function versus(root, st, pair) {
   for (const s of root.querySelectorAll('.hw-doll > .hw-slot')) { const on = !!pair && s.getAttribute('data-slot') === pair.eq; cls(s, 'is-versus', on); for (const [k, v] of Object.entries(pairAttrs(pair || { slot: st.cs.slot, x: '' }))) attr(s, k, on ? v : null); }

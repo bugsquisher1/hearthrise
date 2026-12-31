@@ -15,7 +15,7 @@ import { dec } from '../../data/lang.js';
 import { itemLevelOf } from '../../core/hunt/danger.js';
 import { TEMPER_STEPS } from '../../data/temper.js';
 import { itemName } from '../widgets/bits.js';
-import { kindWords, sourcesOf, usesOf, usePlaces, flavourOf, needOf, imbueNeed, saleWords, groundEdgeWords, possiblePerksOf, signatureRuleOf, signatureNeedOf, signatureSourceOf } from '../item-lore.js';
+import { kindWords, sourcesOf, usesOf, usePlaces, flavourOf, needOf, imbueNeed, saleWords, groundEdgeWords, possiblePerksOf, signatureRuleOf, signatureNeedOf, signatureLimit, signatureIdOf, signatureSourceOf } from '../item-lore.js';
 import { t } from '../../render/player-text.js';
 import { statLines, compare } from '../bag-model.js';
 import { shownLevel, plusOf } from '../iron-stats.js';
@@ -74,8 +74,8 @@ export function tipHtml(id, o) {
   /* the ability its rule starts from, red when this hero can't play it (`equipment`, `bar`: the hero's, both the server's) */
   const starts = rule ? signatureNeedOf(id, opt.piece, hero) : null;
   if (starts) h += '<p class="hw-tip-line hw-tip-needs' + (starts.short ? ' is-short' : '') + '"><small>' + esc(t('item.sig_needs')) + '</small>' + esc(starts.text) + '</p>';
-  /* (lane/cloud-signatures-drop) one Signature plays a hero, the first put on (SIGNATURE_RULES.perHero, hr_worn_signature_of) */
-  if (rule) h += '<p class="hw-tip-line"><small>' + esc(t('item.sig_limit')) + '</small>' + esc(t('item.sig_one')) + '</p>'
+  /* (lane/cloud-signatures-drop) one Signature a group of slots works (SIGNATURE_RULES.groups) */
+  if (rule) h += '<p class="hw-tip-line"><small>' + esc(t('item.sig_limit')) + '</small>' + esc(signatureLimit(signatureIdOf(id, opt.piece))) + '</p>'
     + (opt.piece && opt.piece.worn && opt.piece.worn.active === false ? '<p class="hw-tip-line hw-tip-needs is-short"><small>' + esc(t('details.signature')) + '</small>' + esc(t('details.signature_off')) + '</p>' : '');
   /* a Rare's Traits, each at its rank with what it does there (visual read 2026-12-05, lane/traits-live: the card said "Rare" and never
      which Trait, so a player could not tell what the piece was for); a plain item that always carries one (a Tower weapon) the same */

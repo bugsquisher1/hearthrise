@@ -32,7 +32,7 @@ function figuresOf(b, d) {
    { need, have }); null when the answer sent none. The words are src/shell/intent-words.js offerNeedWords'. */
 const needsOf = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
 
-/** { ok:false, error, verb, slot, condition, field, item, piece, wornBy (the hero slot that wears it), counts, reason, figures, needs } from a refused answer { ok, body, error };
+/** { ok:false, error, verb, slot, condition, field, item, piece, wornBy (the hero slot that wears it), counts, reason, figures, needs, signature } from a refused answer { ok, body, error };
  *  `verb` is the engine's echo of the intent refused (its words may differ by verb: refusal-words.js REFUSAL_VERB_WORDS). */
 export function refusalOf(ans) {
   const b = ans.body && typeof ans.body === 'object' ? ans.body : {};
@@ -48,6 +48,8 @@ export function refusalOf(ans) {
     counts: countsOf(named),
     figures: figuresOf(b, d),
     needs: needsOf(b.needs),
+    /* a second Signature of a group (3633-signature-groups.sql `signature_group`): the worn one that fills it, by its name */
+    signature: b.error === 'signature_group' && b.by && typeof b.by.signature === 'string' && ITEM.test(b.by.signature) ? b.by.signature : null,
     reason: typeof b.reason === 'string' && /^[a-z_]{1,24}$/.test(b.reason) ? b.reason : null };
 }
 

@@ -34,7 +34,8 @@ import { levelOf } from '../../../session/character-sections.js';
 import { barAbilities } from '../../../session/hunt-sections.js';
 import { itemIconHtml, itemName, glyphSvg } from '../../widgets/bits.js';
 import { pieceName, pieceLevel, rareTitle, titleOf, traitRules, standingWord } from '../../piece-words.js';
-import { signatureRuleOf, signatureNeedOf, flavourOf, usePlaces, wherePlaces } from '../../item-lore.js';
+import { signatureGroup } from '../../../data/signatures.js';
+import { signatureRuleOf, signatureNeedOf, signatureIdOf, flavourOf, usePlaces, wherePlaces } from '../../item-lore.js';
 import { placeLink, patchParts } from '../../goto.js';
 import { pairAttrs, pairBtn } from '../../pair-view.js';
 import { traitAttr, traitAttrs } from '../../trait-tip.js';
@@ -125,8 +126,8 @@ export function traitsHtml(st, id, piece, mine, rows, lean = false) {
   const line = (head, words, c = 'is-named' + (piece ? ' ' + pieceGem(piece) : '')) => '<p class="it-trait ' + c + '">' + (head ? '<b>' + esc(head) + '</b> ' : '') + esc(words) + '</p>';
   /* the ability a Signature's rule starts from, red when the viewed hero can't play it: the hover card's own reading, so the two never differ */
   const need = sig ? signatureNeedOf(id, piece, hero) : null;
-  /* a worn one says whether it works: one a hero, the first put on (3632-signature-active.sql) */
-  const html = (sig ? sec(t('details.signature'), esc(t(!piece || !piece.worn || typeof piece.worn.active !== 'boolean' ? 'details.signature_one' : piece.worn.active ? 'details.signature_on' : 'details.signature_off'))) + line('', sig) : '')
+  /* a worn one says whether it works: one a group of slots (3633-signature-groups.sql) */
+  const html = (sig ? sec(t('details.signature'), esc(t(!piece || !piece.worn || typeof piece.worn.active !== 'boolean' ? 'details.signature_' + signatureGroup(signatureIdOf(id, piece)) : piece.worn.active ? 'details.signature_on' : 'details.signature_off'))) + line('', sig) : '')
     + (need ? IK.row(t('item.sig_needs'), need.text, { tone: need.short ? 'loss' : '', cls: 'it-needs' }) : '')
     + (lean ? list.map((x, i) => sec(t('details.trait'), '<b class="it-by ' + pieceGem(piece) + '"' + (stackNames(item.traits[i].id) ? ' title="' + esc(t('details.no_stack') + ': ' + stackNames(item.traits[i].id)) + '"' : '') + '>' + esc(x.head) + '</b>') + line('', x.text, 'is-effect') + worksHtml(cs, item.traits[i].id) + stackHtml(item.traits[i], item, mine, rows, true)).join('')
       : list.length ? sec(t(list.length > 1 ? 'details.traits' : 'details.trait')) + list.map((x, i) => line(x.head, x.text) + worksHtml(cs, item.traits[i].id) + stackHtml(item.traits[i], item, mine, rows)).join('') : '')

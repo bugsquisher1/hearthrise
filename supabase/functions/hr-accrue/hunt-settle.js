@@ -1178,10 +1178,11 @@ export function memberInput(m, inst, perks) {
     /* ...and whether that roll is this hero's first on the boss, ever (hr_boss_prize_first, `prize_first`): the engine makes it a sure one */
     prizeFirst: m.prize_first === true,
     /* THE PIECES IT WEARS (1071-trait-pieces.sql, hr_hunt_instance_read `worn_traits` / `worn_signature`): the Traits of the server's own
-       trait_pieces rows the hero wears, [{ id, rank }], and the Signature of the first one it put on; null while each switch is off. heroSetup
+       trait_pieces rows the hero wears, [{ id, rank }], and its Signatures in the order it put them on, the first of each group of slots
+       (3633: an id, or a list of them); null while each switch is off. heroSetup
        drops an unknown id or rank (trait-rules.js wornTraitsOf, signature-rules.js wornSignatureOf); a read without them wears nothing */
     _wornTraits: Array.isArray(m.worn_traits) && m.worn_traits.length ? m.worn_traits : null,
-    _wornSignature: typeof m.worn_signature === 'string' && m.worn_signature ? m.worn_signature : null,
+    _wornSignature: (typeof m.worn_signature === 'string' || Array.isArray(m.worn_signature)) && m.worn_signature.length ? m.worn_signature : null,
     /* THE IMBUEMENTS IT WEARS (1077-worn-imbues.sql, hr_hunt_instance_read `worn_imbues`): the server's own hero_worn_imbue rows on a worn
        piece, [{ id, band, msLeft }], null while dark. msLeft counts from this session's settled_to (`_readAtMs`): heroSetup makes it the
        instant it runs out (src/core/imbue.js wornImbuesOf), the same on both doors */

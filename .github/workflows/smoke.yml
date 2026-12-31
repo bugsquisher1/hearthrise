@@ -9600,7 +9600,7 @@ jobs:
           node tests/salvage-db.mjs
           node tools/mutant-gate.mjs node tests/salvage-db.mjs --mutate
       # tests/signature-active-db.mjs
-      - name: Signature that works - the pieces section marks the one worn Signature the fight plays (3632)
+      - name: Signature groups - one works a group of slots, the section marks it and no second one goes on (3633)
         if: ${{ !cancelled() }}
         background: true
         run: |

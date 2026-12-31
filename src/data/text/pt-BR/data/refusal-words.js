@@ -400,6 +400,7 @@ export const REFUSAL_WORDS = {
   'Wrong slot': 'Espaço errado',
   'Can\'t be worn': 'Não pode ser equipado',
   'Not made yet': 'Ainda não foi feito',
+  'These slots share one Signature. Unequip the other one first.': 'Esses espaços aceitam só um item Exclusivo no total. Desequipe o outro primeiro.',
   'This weapon needs both hands. Unequip the off-hand item first.': 'Esta arma ocupa as duas mãos. Tire primeiro o item da mão secundária.',
   'This hero is busy. Stop the current activity first.': 'Este herói está ocupado. Pare a atividade atual primeiro.',
   'Stamina full': 'Vigor cheio',

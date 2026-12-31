@@ -480,3 +480,4 @@
 {"id":"dc735860","on":"2026-12-30","fn":"hr-accrue","bytes":6,"why":"The Depth Limit goes to 500 (Tyler 2026-12-30): the hunt's own last step (DANGER.deepMax) beside the wage's, and depthStep held to it as the server's hr_store_step is"}
 {"id":"092142a6","on":"2026-12-28","fn":"hr-accrue","bytes":941,"why":"Equip Upgrades takes a free Rare of more steps though one plain number falls, and counts one Trait of a key once (upgrade-pick.js keepsRest, counted): the server's Start shares that file"}
 {"id":"2681e4e9","on":"2026-12-31","fn":"hr-accrue","bytes":2941,"why":"Signatures keep working beside the Ultimate that blocks their ability: six Signatures' own rules beside an Ultimate and the reacts that read them"}
+{"id":"9dfc48a1","on":"2026-12-30","fn":"hr-accrue","bytes":1393,"why":"signature-groups: a hero plays up to three Signatures (one a group of slots, Tyler 2026-12-30), so the readers go over a list and the data names the groups"}

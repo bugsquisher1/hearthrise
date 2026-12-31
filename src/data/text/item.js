@@ -37,9 +37,13 @@ export const ITEM_TEXT = Object.freeze({
   piece_given_by: '{standing} from {by} for {hero}: {name}',
   /* the tooltip's head over a Signature's one fixed rule (src/data/signatures.js tip) */
   sig_rule: 'Effect',
-  /* ...and the line under it: one Signature plays a hero, the first equipped (SIGNATURE_RULES.perHero, hr_worn_signature_of) */
+  /* ...and the line under it: one Signature a group of slots (SIGNATURE_RULES.groups, 3633-signature-groups.sql); `sig_full`: a second one of a group
+     refused, {item} the one in the way */
   sig_limit: 'Limit',
-  sig_one: 'One active per hero (first equipped)',
+  sig_one_weapons: '1 across weapon and off-hand',
+  sig_one_accessories: '1 across cape, belt, rings, necklace and earrings',
+  sig_one_armor: '1 across helmet, body armor, gloves, leg armor and boots',
+  sig_full: 'Unequip {item} first. These slots share one Signature.',
   /* the ability a Signature's rule starts from and the weapon that plays it (item-lore.js signatureNeedOf): red when this hero can't play it */
   sig_needs: 'Requires',
   sig_needs_on: '{ability} ({weapon})',

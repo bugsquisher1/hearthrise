@@ -20,6 +20,7 @@ import { needOf, needWords } from './item-lore.js';
 import { skillName } from './widgets/bits.js';
 import { listWords, whole, gold, dayLeft } from '../render/format.js';
 import { trainingOf as trainedBy } from '../data/training.js';
+import { SIGNATURES } from '../data/signatures.js';
 import { SKILLS_DEF } from '../data/skills.js';
 import { marketRefusal } from './market-words.js';
 import { setupFullWords, setupGearWords } from './setup-words.js';
@@ -237,6 +238,8 @@ export function refusalText(r, cs) {
   }
   /* "That many" of WHAT (blind playtest 2026-10-31): the item the server's refusal named. */
   if (r && (r.error === 'insufficient_item' || r.error === 'bag_short') && r.item && own(ITEMS, r.item)) return t('shell.not_enough_left', { n: manyName(ITEMS[r.item].n) });
+  /* A second Signature of a group (3633-signature-groups.sql): the one in the way, by name. */
+  if (r && r.error === 'signature_group' && r.signature && own(SIGNATURES, r.signature)) return t('item.sig_full', { item: SIGNATURES[r.signature].name });
   /* The locked stack that stopped a bulk deposit (hr_bank_move_many names it): "Wolf Pelt is locked. Unlock it first." */
   if (r && r.error === 'item_locked' && r.item && own(ITEMS, r.item)) return t('item.locked_unlock_first', { item: ITEMS[r.item].n });
   return refusalWords(r && r.error, r && r.verb, serverNowOf(cs));

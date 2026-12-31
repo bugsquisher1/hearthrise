@@ -24,7 +24,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random. Draws nothing.
 // ============================================================
 
-import { SIGNATURES } from '../../data/signatures.js';
+import { signaturesOf, signatureWith } from '../../data/signatures.js';
 import { movesNamed } from '../../data/abilities.js';
 import { cheb } from './grid.js';
 import { isHero, isAlly } from './sides.js';
@@ -39,13 +39,14 @@ const KEY = Object.freeze({ takenPm: 'hero_takes_less' });
 /* the heroes of the instance wearing a Signature with an aura, read once an instance (a boundary writes `signature`; a swing never) */
 function wearersOf(inst) {
   if (inst.sigAuraWearers) return inst.sigAuraWearers;
-  const out = inst.world.units.filter((u) => isHero(u) && own(SIGNATURES, u.signature) && !!SIGNATURES[u.signature].aura);
+  const out = inst.world.units.filter((u) => isHero(u) && !!signatureWith(u, 'aura'));
   inst.sigAuraWearers = out.length ? out : NONE;
   return inst.sigAuraWearers;
 }
 
+const wears = (u, id) => signaturesOf(u).some((s) => s.id === id);
 /* does a living hero of `w`'s side other than `w` wear Signature `id` */
-const partnerIn = (inst, w, id) => inst.world.units.some((o) => o !== w && o.alive === true && isHero(o) && isAlly(w, o) && o.signature === id);
+const partnerIn = (inst, w, id) => inst.world.units.some((o) => o !== w && o.alive === true && isHero(o) && isAlly(w, o) && wears(o, id));
 
 /* is ability `id`, or the one its weapon holds in its place (abilities.js movesNamed: Held Breath for Spring Tide), on hero `w`'s bar and on
    its cooldown now (inst.atMs, the sub-step's clock: talent-rows.js) */
@@ -67,15 +68,17 @@ export function auraEffects(inst, unit, field, from) {
   let out = null;
   for (const w of ws) {
     if (w.alive !== true || (w !== unit && !isAlly(w, unit)) || (from && w !== from)) continue;
-    const s = SIGNATURES[w.signature], a = s.aura;
-    if (!Number.isInteger(a[field])) continue;
-    if (a.with !== undefined && !partnerIn(inst, w, a.with)) continue;
-    if (a.after !== undefined && !recharging(inst, w, a.after)) continue;
-    const covers = a.to === 'with' ? unit !== w && unit.signature === a.with : a.to === 'party' || w === unit || (Number.isInteger(a.r) && cheb(w, unit) <= a.r);
-    if (!covers) continue;
-    if (a.belowPm !== undefined && !(int(unit.hp) * 1000 < a.belowPm * int(unit.maxHp))) continue;
-    if (out && out.some((e) => e.id === s.id)) continue;
-    (out || (out = [])).push({ key: KEY[field] || null, id: s.id, v: a[field] });
+    for (const s of signaturesOf(w)) {
+      const a = s.aura;
+      if (!a || !Number.isInteger(a[field])) continue;
+      if (a.with !== undefined && !partnerIn(inst, w, a.with)) continue;
+      if (a.after !== undefined && !recharging(inst, w, a.after)) continue;
+      const covers = a.to === 'with' ? unit !== w && wears(unit, a.with) : a.to === 'party' || w === unit || (Number.isInteger(a.r) && cheb(w, unit) <= a.r);
+      if (!covers) continue;
+      if (a.belowPm !== undefined && !(int(unit.hp) * 1000 < a.belowPm * int(unit.maxHp))) continue;
+      if (out && out.some((e) => e.id === s.id)) continue;
+      (out || (out = [])).push({ key: KEY[field] || null, id: s.id, v: a[field] });
+    }
   }
   return out || NONE;
 }

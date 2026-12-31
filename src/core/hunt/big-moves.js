@@ -20,7 +20,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { isMove } from '../../data/abilities.js';
 import { ALWAYS_ON } from '../../data/roads.js';
-import { SIGNATURES } from '../../data/signatures.js';
+import { signatureWith } from '../../data/signatures.js';
 import { trackStep } from './events.js';
 import { cheb, dist2, los, tileKey } from './grid.js';
 import { movable } from './drag.js';
@@ -102,8 +102,8 @@ const clock = (u, k, to) => { u.cds = Object.assign({}, u.cds || {}, { [k]: to }
 
 /** What hero `u`'s worn Signature gathers on its cast of `row` at `atMs`: { of, r, holdMs, clockMs }, or null (its clock still running, too). */
 export function gatherOf(u, row, atMs) {
-  const s = typeof u.signature === 'string' && Object.prototype.hasOwnProperty.call(SIGNATURES, u.signature) ? SIGNATURES[u.signature].gathers : null;
-  return s && isMove(row.id, s.of) && !(readyAt(u, '~r:' + u.signature) > atMs) ? s : null;
+  const w = signatureWith(u, 'gathers'), s = w && w.gathers;
+  return s && isMove(row.id, s.of) && !(readyAt(u, '~r:' + w.id) > atMs) ? s : null;
 }
 
 /** How long a big move keeps a party mate's waiting: its flight or its lift, and a breath. */
@@ -137,5 +137,5 @@ export function gather(inst, u, s, { r, holdMs, clockMs }, sc) {
     sc.track(trackStep(m.id, m.x, m.y, sc.atMs));
   }
   for (const m of engaged(inst, u)) if (covers(s, m.x, m.y) && movable(inst, m) && stunFrom(inst, sc, u, m, holdMs)) took = true;
-  if (took) { clock(u, '~r:' + u.signature, sc.atMs + clockMs); tookTurn(u, sc.atMs); }
+  if (took) { clock(u, '~r:' + signatureWith(u, 'gathers').id, sc.atMs + clockMs); tookTurn(u, sc.atMs); }
 }

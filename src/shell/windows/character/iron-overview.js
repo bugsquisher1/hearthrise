@@ -22,6 +22,7 @@ import { wornItemLevel } from '../inventory/iron-sums.js';
 import { lightWords, litNumbers, statusCard } from '../../status-words.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { bestiaryOf } from '../hunt-log.js';
+import { signatureLimit } from '../../item-lore.js';
 import { signedShare } from '../../skill-worth.js';
 import { basicHit, hitHeroOf } from '../../hit-numbers.js';
 import { added, bonus, draw, fact, gem, nicheHtml, percent, span } from './iron-parts.js';
@@ -150,7 +151,7 @@ function traitsHtml(cs, book, glyphs) {
   const list = wornTraitLines(cs);
   if (!list.length) return IK.sec(t('character.sec_traits')) + '<p class="ic-mut">' + esc(t('character.no_traits')) + '</p>';
   return IK.sec(t('character.sec_traits')) + list.map((x, i) => {
-    const tip = book.add('trait:' + i, { name: x.name || x.from, sub: x.name ? x.from : '', tone: x.tone, lines: [x.text], rows: x.off ? [[t('details.signature'), t('details.signature_off')], [t('item.sig_limit'), t('item.sig_one')]] : [] })['data-ic-tip'];
+    const tip = book.add('trait:' + i, { name: x.name || x.from, sub: x.name ? x.from : '', tone: x.tone, lines: [x.text], rows: x.off ? [[t('details.signature'), t('details.signature_off')], [t('item.sig_limit'), signatureLimit(x.piece.signature)]] : [] })['data-ic-tip'];
     /* a Signature that does not work: its name and that it is off, its rule under the pointer; it read as one more effect (a player, 2026-12-29) */
     if (x.off) return '<div class="ic-trait is-off" data-ic-tip="' + tip + '"><span class="ik-sock v' + (i % 3) + gem(x.piece, x.item) + '"><span class="hw-ico">' + itemIconHtml(glyphs, x.piece || x.item) + '</span></span>'
       + '<span><b>' + esc(x.from) + '</b><span class="ic-trait-does">' + esc(t('character.signature_off')) + '</span></span></div>';

@@ -12,26 +12,25 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random. Draws nothing.
 // ════════════════════════════════════════════════════════════════════════
 import { isMove } from '../../data/abilities.js';
-import { SIGNATURES } from '../../data/signatures.js';
+import { signatureWith } from '../../data/signatures.js';
 import { STATUSES } from '../../data/statuses.js';
 import { cheb, dist2 } from './grid.js';
 
-const sigOf = (u) => (u && typeof u.signature === 'string' && Object.prototype.hasOwnProperty.call(SIGNATURES, u.signature) ? SIGNATURES[u.signature] : null);
-const clockKey = (u) => '~f:' + u.signature;
+const clockKey = (s) => '~f:' + s.id;
 const holds = (m, ok) => Array.isArray(m.statuses) && m.statuses.some((s) => s.left > 0 && ok(s));
 
 /** Hero `u`'s cast of `row` has landed at `atMs`: the move its Signature sends after it is on its way. */
 export function sendAfter(u, row, atMs) {
-  const f = (sigOf(u) || {}).follows;
-  if (f && isMove(row.id, f.of)) u.cds = Object.assign({}, u.cds || {}, { [clockKey(u)]: atMs + f.ms });
+  const s = signatureWith(u, 'follows', (x) => isMove(row.id, x.follows.of));
+  if (s) u.cds = Object.assign({}, u.cds || {}, { [clockKey(s)]: atMs + s.follows.ms });
 }
 /** What follows on hero `u` at `atMs` ({ move, pm: its share of the move's own strength }), taken off its clock, or null. */
 export function followDue(u, atMs) {
-  const f = (sigOf(u) || {}).follows, at = f && u.cds ? u.cds[clockKey(u)] : undefined;
+  const s = signatureWith(u, 'follows'), at = s && u.cds ? u.cds[clockKey(s)] : undefined;
   if (!Number.isInteger(at) || at > atMs) return null;
   u.cds = Object.assign({}, u.cds);
-  delete u.cds[clockKey(u)];
-  return f;
+  delete u.cds[clockKey(s)];
+  return s.follows;
 }
 
 const PLAIN = new WeakMap();
@@ -42,14 +41,14 @@ export function plainOf(row) {
 }
 /** How long status `id` laid by hero `u` runs, `ms` by itself: a pull's mark as long as the Signature keeps it. */
 export function keptFor(u, id, ms) {
-  const k = (sigOf(u) || {}).keeps;
+  const k = (signatureWith(u, 'keeps') || {}).keeps;
   return k && k.status === id ? Math.max(k.ms, ms) : ms;
 }
 
 const LONG = new WeakMap();
 /** Ability row `row` as hero `u`'s Signature makes it fly: a line through all it passes, or the row itself. `skewers` on it names the ms its flight takes on screen. */
 export function skewered(u, row) {
-  const s = (sigOf(u) || {}).skewers;
+  const s = (signatureWith(u, 'skewers') || {}).skewers;
   if (!s || !row || !s.of.includes(row.id)) return row;
   let long = LONG.get(row);
   if (!long) LONG.set(row, (long = Object.freeze({ ...row, target: 'line', len: s.len, maxHits: s.len, skewers: s.ms })));
@@ -58,7 +57,7 @@ export function skewered(u, row) {
 
 /** Who else hero `u`'s cast of `row` on `t` lands on, of the enemies in the fight (`foes`), in the order it reaches them. */
 export function alsoOn(u, row, t, foes) {
-  const a = (sigOf(u) || {}).also;
+  const a = (signatureWith(u, 'also') || {}).also;
   if (!a || !a.of.includes(row.id)) return [];
   const others = foes.filter((m) => m !== t && m.alive === true).sort((x, y) => (dist2(x, t) - dist2(y, t)) || (x.id - y.id));
   if (a.to === 'cursed') return others.filter((m) => holds(m, (s) => s.src === u.id && STATUSES[s.s] && STATUSES[s.s].affliction === true));

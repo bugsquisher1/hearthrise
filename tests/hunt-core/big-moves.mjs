@@ -430,7 +430,7 @@ const mutants = [
   { name: 'the wand lifts a boss or a Brute', case: 'gather-pulls', edits: [[BM, 'covers(s, m.x, m.y) && movable(inst, m)', 'covers(s, m.x, m.y)']] },
   { name: 'four heroes hold a monster forever', case: 'no-endless-stun', edits: [[BM, "(st.s === 'steady' || st.s === 'stunned')", 'false']] },
   { name: 'the fire lifts nobody', case: 'gather-pulls', edits: [[BM, '  for (const m of engaged(inst, u)) if (covers(s, m.x, m.y) && movable(inst, m) && stunFrom(inst, sc, u, m, holdMs)) took = true;\n', '']] },
-  { name: 'the wand lifts on every Fireball', case: 'lift-clock', edits: [[BM, "clock(u, '~r:' + u.signature, sc.atMs + clockMs); ", '']] },
+  { name: 'the wand lifts on every Fireball', case: 'lift-clock', edits: [[BM, "clock(u, '~r:' + signatureWith(u, 'gathers').id, sc.atMs + clockMs); ", '']] },
   { name: 'a boss alone starts the clock', case: 'lift-clock', edits: [[BM, '  if (took) { clock', '  { clock']] },
   { name: 'the run takes over Cross Cut\'s cooldown', case: 'dash', edits: [['src/data/roads.js', 'r: 3, clockMs: 16000', 'r: 3, cdMs: 16000']] },
   { name: 'a save forgets the big moves\' clocks', case: 'saved-halfway', also: ['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures'],

@@ -81,7 +81,7 @@ function world(rows, o = {}) {
   return { all, account: acct, calls, planned, tell: () => all.forEach((c) => c.tell('loaded')) };
 }
 const FOUR = () => [['Pat', 20, GLADE], ['Kutz', 22, GLADE], ['Jones', 22, GLADE], ['Wren', 18, GLADE]];
-const danger = (limit) => ({ danger: { risk: limit > 25 ? 'bold' : 'steady', limit, held: {}, playing: null } });
+const danger = (limit) => ({ danger: { risk: limit > 25 ? 'bold' : 'steady', limit, held: { [GLADE]: 30 }, playing: null } });   // it hunts there: a ground it never hunted would start at the safe Depth
 const FAST = { pause: async () => {}, tries: 3 };
 const splitLines = (c) => c.list().filter((a) => a.kind === 'split');
 

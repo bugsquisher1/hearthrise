@@ -482,3 +482,4 @@
 {"id":"35cbac16","on":"2026-12-31","fn":"hr-accrue","bytes":3349,"why":"The fight keeps one shape per unit and remembers what its bar asked (about 20% less processor time a save); a Talent test counts on the worker's meter."}
 {"id":"bbd46510","on":"2026-12-31","fn":"hr-accrue","bytes":225,"why":"A scheduler call whose reads are slow still saves its first hunt."}
 {"id":"fb35ebb3","on":"2026-12-31","fn":"hr-accrue","bytes":460,"why":"a hero's worn gear sums are kept per worn set (member.js wornPartsOf), not worked out again every swing"}
+{"id":"3fa599cf","on":"2026-12-31","fn":"hr-accrue","bytes":5,"why":"two boss warnings in plain words (a boss that may be too hard, and how to live through one whose adds shield him): 6 more letters"}

@@ -2,7 +2,7 @@
 
 **As áreas de caça não têm mais Risco. O Limite de Profundidade ocupa o lugar dele.**
 - Até a Profundidade 25, o grupo recua antes que um herói morra. Além da Profundidade 25, heróis podem morrer, e o perigo aumenta a cada Profundidade.
-- O Limite de Profundidade vai de 20 a 500 e começa em 25. Um grupo que caçava no Cauteloso ou no Firme agora vai até a 25. Um grupo no Ousado mantém seu Limite de Profundidade.
+- O Limite de Profundidade vai de 20 a 500. Ele começa em 25 em cada área de caça onde seu grupo ainda não caçou. Um grupo que caçava no Cauteloso ou no Firme agora vai até a 25. Um grupo no Ousado mantém seu Limite de Profundidade.
 - Além da Profundidade 20, itens raros aparecem com 25% mais frequência para todos.
 - As lutas contra chefes também não têm mais Risco. O grupo recua antes que um herói morra, e a luta conta como derrota.
 

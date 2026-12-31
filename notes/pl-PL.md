@@ -2,7 +2,7 @@
 
 **Łowiska nie mają już Ryzyka. Zastępuje je Limit Głębi.**
 - Do Głębi 25 drużyna wycofuje się, zanim bohater zginie. Głębiej niż na Głębi 25 bohaterowie mogą zginąć, a zagrożenie rośnie z każdą Głębią.
-- Limit Głębi wynosi od 20 do 500, na początku 25. Drużyna, która polowała przy Ostrożnym lub Zwykłym Ryzyku, schodzi teraz do Głębi 25. Drużyna przy Śmiałym Ryzyku zachowuje swój Limit Głębi.
+- Limit Głębi wynosi od 20 do 500. Na każdym łowisku, na którym twoja drużyna jeszcze nie polowała, zaczyna się od 25. Drużyna, która polowała przy Ostrożnym lub Zwykłym Ryzyku, schodzi teraz do Głębi 25. Drużyna przy Śmiałym Ryzyku zachowuje swój Limit Głębi.
 - Głębiej niż na Głębi 20 Rzadkie przedmioty trafiają się o 25% częściej u wszystkich.
 - Walki z bossami też nie mają już Ryzyka. Drużyna wycofuje się, zanim bohater zginie, a walka jest wtedy przegrana.
 

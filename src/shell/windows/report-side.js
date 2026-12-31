@@ -393,7 +393,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   const facts = left.querySelector('.rp-facts'), two = recruiting && cur ? [['ironhud.dealt', cur.dealt], ['ironhud.healed', cur.healed || null], ['ironhud.taken', cur.taken]].filter(([, n]) => Number.isInteger(n)) : [];
   prop(facts, 'hidden', !two.length);
   factRow(facts.querySelector('.rp-rows'), doc, two.map(([k, n]) => [t(k), whole(n)]));
-  patchFoot(root, ctx, { cur, newest, first, end, way, lead: step, ret, town, sc, risk, heroes });
+  patchFoot(root, ctx, { cur, newest, first, end, way, lead: step, ret, town, sc, risk, heroes, cards });
 }
 
 /* THE HEROES THE HUNT DOES NOT NAME, from their own away lines (Welcome Back): [{ slot, name, said }] */

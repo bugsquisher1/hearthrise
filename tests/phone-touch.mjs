@@ -3532,7 +3532,7 @@ const MUTANTS = [
   ['PH-36 a tab never says where its hero is', 'src/app/character-strip.js', "  patchWhere(li.querySelector('.char-where'), x.doing.kind, glyphs);\n", '', ['four']],
   ['PH-36 a phone draws no place mark', 'src/styles/app.css', '  .char-where:not([hidden]) { display: grid; }\n', '', ['four']],
   ['PH-36 a hunting hero is marked in town', 'src/app/character-strip.js', "{ hunting: 'attack', training", "{ hunting: 'uiCastle', training", ['four']],
-  ['PH-32 the Depth Limit\'s row cuts the page over it', 'src/styles/windows.css', '{ row-gap: 2px; padding-block: 4px 6px; }', '{ }'],
+  ['PH-32 the Depth Limit\'s row cuts the page over it', 'src/styles/windows.css', '{ row-gap: 2px; padding-block: 4px 6px; }', '{ row-gap: 2px; padding-block: 28px 30px; }'],
   ['PH-32 the Depth Limit\'s number is a thin line to a thumb', 'src/styles/windows.css', '.hw-limit input { position: relative; height: 42px;', '.hw-limit input { position: relative; height: 16px;'],
   ['PH-32 the Depth Limit\'s press goes under the screen once open', 'src/styles/windows.css', '.hw-limit-fold:not([hidden]) { display: block; }', '.hw-limit-fold:not([hidden]) { display: block; order: 1; }'],
   ['PH-32 the Depth Limit\'s presses are 26 px on a phone', 'src/styles/windows.css', "  .hw-hd-foot .hw-limit .hh-seg::before { content: ''; position: absolute; inset: -3px 0 -13px; }\n", ''],

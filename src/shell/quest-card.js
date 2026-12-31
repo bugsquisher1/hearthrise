@@ -341,8 +341,10 @@ export function questFootHtml(card) {
   const first = card.step !== false && QUEST_BY_ID[q.id].first, last = card.claim && q.id === FIRST_STEPS[FIRST_STEPS.length - 1].id;
   /* inside its window the quest is the next press, not its reward again */
   return (card.part === 'in' || ['quest_home', 'quest_out', 'quest_watch'].includes(card.id) ? '' : '<span class="hs-quest-pays"><i>' + esc(t('quests.reward')) + '</i>' + paysHtml(paysOf(q)) + '</span>')
-    + '<span class="hs-coach-foot">' + (first ? '<small class="hs-quest-step">' + esc(t('quests.step_of', { n: FIRST_STEPS.findIndex((r) => r.id === q.id) + 1, of: FIRST_STEPS.length })) + '</small>' : '')
-    + (first && !last ? '<button type="button" class="hs-coach-off" data-hs-act="quest-skip" title="' + esc(t('quests.skip_tip')) + '">' + esc(t('quests.skip')) + '</button>' : '')
+    /* Skip Tutorial comes before the step's number: the next card stands where this one stood, and after three Claims its Skip lay on the very spot of Claim, so a second
+       click ended the whole tutorial (played with a Bow, 2026-12-31). The number is what takes that spot */
+    + '<span class="hs-coach-foot">' + (first && !last ? '<button type="button" class="hs-coach-off" data-hs-act="quest-skip" title="' + esc(t('quests.skip_tip')) + '">' + esc(t('quests.skip')) + '</button>' : '')
+    + (first ? '<small class="hs-quest-step">' + esc(t('quests.step_of', { n: FIRST_STEPS.findIndex((r) => r.id === q.id) + 1, of: FIRST_STEPS.length })) + '</small>' : '')
     + (card.claim ? '<button type="button" class="hs-coach-got hs-coach-claim" data-hs-act="quest-claim" data-quest="' + esc(q.id) + '">' + esc(t('quests.claim')) + '</button>' : '') + '</span>';
 }
 

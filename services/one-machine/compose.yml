@@ -8,13 +8,14 @@ x-every: &every
 services:
   db:
     <<: *every
-    image: supabase/postgres:17.6.1.136
+    image: supabase/postgres:17.12.0.013
     shm_size: 256m
     stop_grace_period: 60s
     volumes:
       - data:/var/lib/postgresql/data
       - custom:/etc/postgresql-custom
-      - backup:/backup:ro   # read only by a restore (restore.sh)
+      - restore:/restore   # used by a restore alone (restore.sh)
+      - ./restore-get.sh:/restore-get.sh:ro
       - ./db/first-start.sql:/docker-entrypoint-initdb.d/migrations/99-hearthrise.sql:ro
       - ./db/pg_hba.conf:/etc/postgresql/hearthrise_hba.conf:ro
       - ./db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
@@ -29,12 +30,12 @@ services:
       JWT_EXP: 3600
     command: [postgres, -c, config_file=/etc/postgresql/postgresql.conf, -c, "shared_buffers=${PG_SHARED:-1GB}",
       -c, "effective_cache_size=${PG_CACHE:-3GB}", -c, hba_file=/etc/postgresql/hearthrise_hba.conf, -c, port=6543, -c, max_connections=100, -c, max_wal_size=2GB,
-      -c, archive_timeout=60, -c, max_slot_wal_keep_size=4GB]   # a change leaves for the backup within a minute, a stopped backup never fills the disk
+      -c, archive_timeout=60, -c, "max_slot_wal_keep_size=${BACKUP_PLACE:-4GB}"]   # a change leaves for the backup within a minute; a stopped backup holds at most 4 GB here (its own side: backup-take.sh)
     healthcheck: { test: [CMD, pg_isready, -U, postgres, -h, 127.0.0.1], interval: 5s, timeout: 5s, retries: 40 }
 
   auth:
     <<: *every
-    image: supabase/gotrue:v2.200.0
+    image: supabase/gotrue:v2.201.0   # one past live's; its sign-in tables are the same, which move.mjs asks before it moves anything
     depends_on: { db: { condition: service_healthy } }
     environment:
       GOTRUE_API_HOST: 0.0.0.0
@@ -130,25 +131,33 @@ services:
 
   backup-take:
     <<: *every
-    image: supabase/postgres:17.6.1.136
+    image: supabase/postgres:17.12.0.013
     depends_on: { db: { condition: service_healthy } }
     volumes: [ "backup:/backup", "custom:/custom:ro", "./backup-take.sh:/backup-take.sh:ro" ]
-    environment: { PGPASSWORD: "${POSTGRES_PASSWORD}", BACKUP_HOUR: "${BACKUP_HOUR:-9}" }
+    environment: { PGPASSWORD: "${POSTGRES_PASSWORD}", BACKUP_HOUR: "${BACKUP_HOUR:-9}", BACKUP_DISK_MB: "${BACKUP_DISK_MB:-10000}", BACKUP_DISK_FULL: "${BACKUP_DISK_FULL:-85}", BACKUP_REST: "${BACKUP_REST:-5}" }
     user: "0"
     entrypoint: [/bin/sh, /backup-take.sh]
     profiles: [backup]
 
   backup-send:
     <<: *every
-    image: node:24-bookworm-slim
-    volumes: [ "backup:/backup", "./backup.mjs:/backup.mjs:ro" ]
-    environment: { BACKUP_ENDPOINT: "${BACKUP_ENDPOINT:-}", BACKUP_BUCKET: "${BACKUP_BUCKET:-}", BACKUP_REGION: "${BACKUP_REGION:-auto}", BACKUP_KEY: "${BACKUP_KEY:-}", BACKUP_SECRET: "${BACKUP_SECRET:-}", BACKUP_PASSPHRASE: "${BACKUP_PASSPHRASE:-}", BACKUP_DAYS: "${BACKUP_DAYS:-14}" }
+    image: &node node:24-bookworm-slim
+    volumes: [ "backup:/backup", "restore:/restore", "./backup.mjs:/backup.mjs:ro", "./${ENV_FILE:-.env}:/machine.env:ro" ]
+    environment: &store { BACKUP_ENDPOINT: "${BACKUP_ENDPOINT:-}", BACKUP_BUCKET: "${BACKUP_BUCKET:-}", BACKUP_REGION: "${BACKUP_REGION:-auto}", BACKUP_KEY: "${BACKUP_KEY:-}", BACKUP_SECRET: "${BACKUP_SECRET:-}", BACKUP_PASSPHRASE: "${BACKUP_PASSPHRASE:-}", MACHINE_ENV: /machine.env }
     command: [node, /backup.mjs, send]
+    profiles: [backup]
+
+  backup-watch:   # apart from the two it watches; it reads the bucket, never their word for it
+    <<: *every
+    image: *node
+    volumes: [ "backup:/backup:ro", "./backup.mjs:/backup.mjs:ro" ]
+    environment: { <<: *store, ALARM_URL: "${ALARM_URL:-}", HEARTBEAT_URL: "${HEARTBEAT_URL:-}" }
+    command: [node, /backup.mjs, watch]
     profiles: [backup]
 
   mail:   # catches every email of the private copy; none leaves this machine
     <<: *every
-    image: axllent/mailpit:latest
+    image: axllent/mailpit:v1.35.1
 
   gate:
     <<: *every
@@ -162,4 +171,4 @@ services:
       SITE_URL: ${SITE_URL}
       NGINX_ENVSUBST_FILTER: "PUBLISHABLE_KEY|ANON_JWT|SITE_URL"
 
-volumes: { data: {}, custom: {}, backup: {} }
+volumes: { data: {}, custom: {}, backup: {}, restore: {} }

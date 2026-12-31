@@ -3,23 +3,31 @@
 // services/one-machine/backup.mjs — THE BACKUP LEAVES THE MACHINE, LOCKED, AND COMES BACK.
 //
 //   backup.mjs send                      runs always: locks what backup-take.sh leaves in /backup and sends it to a bucket of another company
+//   backup.mjs watch                     runs always, apart from it: reads the bucket itself and tells ALARM_URL when a backup is late, holed, unlocked or out of room
 //   backup.mjs list                      what the bucket holds
-//   backup.mjs fetch <dir> [copy]        a full copy (the newest) and every change after it, unlocked, ready for restore.sh
+//   backup.mjs base <dir> ["time"]       the full copy to start from: the newest, or the newest that had ended by that time
+//   backup.mjs feed <dir>                runs during a restore: hands the database each change file as it asks (restore-get.sh), a few at a time
 //
-// Settings: BACKUP_ENDPOINT, BACKUP_BUCKET, BACKUP_REGION, BACKUP_KEY, BACKUP_SECRET (any S3-style store: Cloudflare R2, Backblaze B2),
-// BACKUP_PASSPHRASE (AES-256-GCM: a file changed by one bit, or opened with another passphrase, refuses to open). Lose the passphrase and
-// the backups are gone, so it is kept off the machine too.
-// Kept: every full copy of the last BACKUP_DAYS days (14) and every change since the oldest of them: any second of that time can be restored.
+// Settings: BACKUP_ENDPOINT, BACKUP_BUCKET, BACKUP_REGION, BACKUP_KEY, BACKUP_SECRET (an S3-style store: Cloudflare R2),
+// BACKUP_PASSPHRASE (AES-256-GCM: a file changed by one bit, or opened with another passphrase, refuses to open),
+// ALARM_URL (a Discord webhook), HEARTBEAT_URL (called each minute while all is well: the company behind it tells when the calls stop, so a dead machine is told too).
+//
+// THIS MACHINE NEVER DELETES A BACKUP. The bucket carries two rules, set by hand once, that its key ("Object Read & Write") can't change:
+//   a LOCK of 14 days on everything (nothing can be deleted or written over), and an expiry after 21 days. Once a day `send` tries to delete a small
+//   file it just sent; if the store lets it, the watch says so.
+// Every full copy carries the machine's own .env, locked like the rest: with the recovery file (machine.mjs recovery) alone, an empty machine becomes this one.
 // ═══════════════════════════════════════════════════════════════════════════
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, scryptSync } from 'node:crypto';
-import { createReadStream, createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync, openSync, readSync, closeSync } from 'node:fs';
+import { chmodSync, createReadStream, createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statfsSync, statSync, writeFileSync, openSync, readSync, closeSync } from 'node:fs';
 import { pipeline } from 'node:stream/promises';
 import { Readable } from 'node:stream';
 import { createGzip, createGunzip } from 'node:zlib';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const E = process.env, WAL = /^[0-9A-F]{24}$|^[0-9A-F]{8}\.history$/, HEAD = 33, TAG = 16;
+const E = process.env, B = E.BACKUP_AT || '/backup', WAL = /^([0-9A-F]{24}|[0-9A-F]{8}\.history)(\.gz)?$/, COPY = /^\d{8}-\d{6}$/, HEAD = 33, TAG = 16, MIN = 60000;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms)), stamp = (t = Date.now()) => new Date(t).toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+const timeOf = (c) => Date.parse(c.replace(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)$/, '$1-$2-$3T$4:$5:$6Z')), read = (f) => { try { return readFileSync(f, 'utf8').trim(); } catch { return ''; } };
 const say = (event, more = {}) => console.log(JSON.stringify({ at: new Date().toISOString(), event, ...more }));
 const sha = (x) => createHash('sha256').update(x).digest('hex'), mac = (k, x) => createHmac('sha256', k).update(x).digest();
 const enc = (s) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
@@ -31,17 +39,17 @@ export async function store(method, key, { query = {}, body = null, size = 0 } =
   const q = Object.keys(query).sort().map((k) => `${enc(k)}=${enc(query[k])}`).join('&'), signed = 'host;x-amz-content-sha256;x-amz-date';
   const text = `AWS4-HMAC-SHA256\n${now}\n${day}/${region}/s3/aws4_request\n${sha(`${method}\n${path}\n${q}\nhost:${base.host}\nx-amz-content-sha256:${hash}\nx-amz-date:${now}\n\n${signed}\n${hash}`)}`;
   const sig = createHmac('sha256', mac(mac(mac(mac('AWS4' + E.BACKUP_SECRET, day), region), 's3'), 'aws4_request')).update(text).digest('hex');
-  const r = await fetch(`${base.origin}${path}${q ? '?' + q : ''}`, { method, body, ...(body ? { duplex: 'half' } : {}), signal: AbortSignal.timeout(15 * 60000),
+  const r = await fetch(`${base.origin}${path}${q ? '?' + q : ''}`, { method, body, ...(body ? { duplex: 'half' } : {}), signal: AbortSignal.timeout(30000 + Math.ceil(size / 500) + (method === 'GET' && key ? 15 * MIN : 0)),
     headers: { 'x-amz-date': now, 'x-amz-content-sha256': hash, ...(body ? { 'content-length': String(size) } : {}),
       Authorization: `AWS4-HMAC-SHA256 Credential=${E.BACKUP_KEY}/${day}/${region}/s3/aws4_request, SignedHeaders=${signed}, Signature=${sig}` } });
-  if (!r.ok) throw new Error(`${method} ${key || 'list'}: ${r.status} ${(await r.text()).slice(0, 200)}`);
+  if (!r.ok) throw Object.assign(new Error(`${method} ${key || 'list'}: ${r.status} ${(await r.text()).slice(0, 200)}`), { status: r.status });
   return r;
 }
-export async function list(prefix) {
+export async function list(prefix, after = '') {
   const out = []; let more = null;
   do {
-    const x = await (await store('GET', '', { query: { 'list-type': '2', prefix, ...(more ? { 'continuation-token': more } : {}) } })).text();
-    for (const m of x.matchAll(/<Contents>[\s\S]*?<Key>([^<]+)<\/Key>[\s\S]*?<Size>(\d+)<\/Size>[\s\S]*?<\/Contents>/g)) out.push({ key: m[1], size: Number(m[2]) });
+    const x = await (await store('GET', '', { query: { 'list-type': '2', prefix, ...(after ? { 'start-after': after } : {}), ...(more ? { 'continuation-token': more } : {}) } })).text();
+    for (const [, one] of x.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) { const tag = (n) => new RegExp(`<${n}>([^<]+)</${n}>`).exec(one)?.[1]; out.push({ key: tag('Key'), size: Number(tag('Size')), at: Date.parse(tag('LastModified')) }); }
     more = /<IsTruncated>true/.test(x) ? /<NextContinuationToken>([^<]+)</.exec(x)[1] : null;
   } while (more);
   return out;
@@ -52,7 +60,9 @@ let master = null; const keyFor = (salt) => createHmac('sha256', master ||= scry
 export async function lock(from, to, name) {
   const salt = randomBytes(16), nonce = randomBytes(12), c = createCipheriv('aes-256-gcm', keyFor(salt), nonce); c.setAAD(Buffer.from(name));
   writeFileSync(to, Buffer.concat([Buffer.from('HRB1\n'), salt, nonce]));
-  await pipeline(createReadStream(from), createGzip({ level: /\.gz$/.test(from) ? 0 : 6 }), c, createWriteStream(to, { flags: 'a' }));
+  /* a change file arrives packed (pg_receivewal) and leaves as it is; its name in the bucket is the plain one, and it opens to the plain file */
+  const packed = /\.gz$/.test(from) && !/\.gz$/.test(name);
+  await pipeline(createReadStream(from), ...(packed ? [] : [createGzip({ level: /\.gz$/.test(from) ? 0 : 6 })]), c, createWriteStream(to, { flags: 'a' }));
   writeFileSync(to, c.getAuthTag(), { flag: 'a' });
 }
 export async function unlock(from, to, name) {
@@ -64,65 +74,140 @@ export async function unlock(from, to, name) {
   catch (e) { rmSync(to + '.part', { force: true }); throw new Error(`${name} does not open: ${e.message}`); }
   renameSync(to + '.part', to);
 }
-async function put(file, key) {
-  const tmp = join('/backup', 'sending'); await lock(file, tmp, key);
-  const size = statSync(tmp).size; await store('PUT', key, { body: Readable.toWeb(createReadStream(tmp)), size }); rmSync(tmp); return size;
+async function put(file, key, sent = null) {
+  const tmp = join(B, 'sending'); await lock(file, tmp, key); const size = statSync(tmp).size;
+  try { await store('PUT', key, { body: Readable.toWeb(createReadStream(tmp)), size }); }
+  catch (e) { if (e.status !== 409 || !(await list(key)).some((o) => o.key === key)) throw e; }   // there already, and locked: a stop between sending and noting it
+  rmSync(tmp, { force: true }); sent?.add(key); return size;
 }
 
-async function send() {
-  const days = Number(E.BACKUP_DAYS || 14), sent = new Set(); let known = false, bad = 0, count = 0, bytes = 0, lastSaid = 0;
+/** What is not sent yet, in order: what a lost place left behind first. */
+export const waiting = (dir = B) => ['left', 'wal'].flatMap((d) => (existsSync(join(dir, d)) ? readdirSync(join(dir, d)).filter((n) => WAL.test(n)).sort().map((n) => ({ file: join(dir, d, n), key: `wal/${n.replace(/\.gz$/, '')}` })) : []));
+
+export async function send({ rounds = Infinity, rest = 5000 } = {}) {
+  const state = join(B, 'state'), sent = new Set(); for (const d of ['state', 'ask', 'base']) mkdirSync(join(B, d), { recursive: true });
+  let known = false, bad = 0, count = 0, bytes = 0, lastSaid = 0;
+  const envHash = () => (E.MACHINE_ENV && existsSync(E.MACHINE_ENV) ? createHmac('sha256', E.BACKUP_PASSPHRASE).update(readFileSync(E.MACHINE_ENV)).digest('hex') : '');
   const pass = async () => {
     if (!known) { for (const o of await list('wal/')) sent.add(o.key); known = true; }
-    for (const f of readdirSync('/backup/wal').filter((n) => WAL.test(n)).sort()) {
-      const key = `wal/${f}`;
-      if (!sent.has(key)) { bytes += await put(join('/backup/wal', f), key); sent.add(key); count += 1; }
-      if (Date.now() - statSync(join('/backup/wal', f)).mtimeMs > 6 * 3600000) rmSync(join('/backup/wal', f));   // sent, and six hours are kept at hand
+    for (const { file, key } of waiting()) { if (!sent.has(key)) { bytes += await put(file, key, sent); count += 1; } rmSync(file, { force: true }); }
+    for (const b of readdirSync(join(B, 'base')).filter((n) => COPY.test(n)).sort()) {
+      const dir = join(B, 'base', b), hash = envHash(); let size = 0;
+      if (hash) writeFileSync(join(dir, 'machine.env'), readFileSync(E.MACHINE_ENV), { mode: 0o600 });
+      const files = readdirSync(dir).filter((f) => f !== 'whole').sort(); for (const f of files) size += await put(join(dir, f), `base/${b}/${f}`);
+      writeFileSync(join(dir, 'whole'), JSON.stringify({ files, ended: read(join(dir, 'ended')) })); size += await put(join(dir, 'whole'), `base/${b}/whole`);   // written last: a copy without it is not finished
+      rmSync(dir, { recursive: true }); writeFileSync(join(state, 'env'), hash); say('full_copy_sent', { copy: b, mb: +(size / 1e6).toFixed(1) });
     }
-    for (const b of readdirSync('/backup/base').filter((n) => /^\d{8}-\d{6}$/.test(n)).sort()) {
-      const dir = join('/backup/base', b), files = readdirSync(dir); let size = 0;
-      for (const f of files) size += await put(join(dir, f), `base/${b}/${f}`);
-      writeFileSync('/backup/whole', JSON.stringify({ files })); size += await put('/backup/whole', `base/${b}/whole`);   // written last: a copy without it is not finished
-      rmSync(dir, { recursive: true }); say('full_copy_sent', { copy: b, mb: +(size / 1e6).toFixed(1) });
-      await prune(days, sent);
+    const was = read(join(state, 'env')); if (was && was !== envHash()) { writeFileSync(join(B, 'ask', 'now'), ''); writeFileSync(join(state, 'env'), envHash()); say('keys_changed'); }
+    if (Date.now() - Number(read(join(state, 'lock')).split(' ')[1] || 0) > 24 * 60 * MIN) {   // can this machine delete a backup? it must not
+      const key = `probe/${stamp()}`, tmp = join(B, 'probe'); writeFileSync(tmp, 'may this be deleted?'); await put(tmp, key); rmSync(tmp);
+      const on = await store('DELETE', key).then(() => false, (e) => { if (e.status === 409 || e.status === 403) return true; throw e; });
+      writeFileSync(join(state, 'lock'), `${on ? 'on' : 'off'} ${Date.now()}`); say(on ? 'backups_are_locked' : 'BACKUPS_CAN_BE_DELETED');
     }
-    writeFileSync('/backup/last', new Date().toISOString());
   };
-  for (;;) {
-    try { await pass(); bad = 0; } catch (e) { bad += 1; say('send_failed', { times: bad, why: String(e.message).slice(0, 200) }); }
-    if (Date.now() - lastSaid > 600000) { lastSaid = Date.now(); say('sent', { changes: count, mb: +(bytes / 1e6).toFixed(2) }); count = 0; bytes = 0; }
-    await new Promise((r) => setTimeout(r, bad ? Math.min(60000, 5000 * bad) : 5000));
+  for (let n = 0; n < rounds; n += 1) {
+    try { await pass(); bad = 0; } catch (e) { bad += 1; say('send_failed', { times: bad, why: String(e.cause?.code || e.message).slice(0, 200) }); }
+    if (Date.now() - lastSaid > 10 * MIN) { lastSaid = Date.now(); say('sent', { changes: count, mb: +(bytes / 1e6).toFixed(2) }); count = 0; bytes = 0; }
+    if (n + 1 < rounds) await wait(bad ? Math.min(15000, rest * bad) : rest);
   }
 }
-const wholeCopies = async () => (await list('base/')).filter((o) => o.key.endsWith('/whole')).map((o) => o.key.split('/')[1]).sort();
-async function prune(days, sent) {
-  const copies = await wholeCopies(), from = new Date(Date.now() - days * 86400000).toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
-  const old = copies.filter((c) => c < from).slice(0, Math.max(0, copies.length - 2));   // never the last two, whatever the clock says
-  if (!old.length) return;
-  for (const o of await list('base/')) if (old.includes(o.key.split('/')[1])) await store('DELETE', o.key);
-  const first = await startOf(copies.find((c) => !old.includes(c)));
-  for (const o of await list('wal/')) if (WAL.test(o.key.slice(4)) && o.key.slice(12) < first.slice(8)) { await store('DELETE', o.key); sent.delete(o.key); }
+
+/** What is wrong, from what the bucket holds and what the machine knows. Times in ms; a thing never seen counts from when the watch began. */
+export function judge({ now, began, store: answered, change, copy, gap = '', lock: locked = '', full = false, disk = 0 }) {
+  const out = [], mins = (t) => Math.floor((now - t) / MIN), age = (t) => (mins(t) < 120 ? `${mins(t)} minutes` : `${Math.floor(mins(t) / 60)} hours`);
+  if (now - (answered || began) > 10 * MIN) out.push(['store', `The backup store has not answered for ${age(answered || began)}.`]);
+  else {
+    if (now - (change || began) > 10 * MIN) out.push(['change', `No change has reached the backup store for ${age(change || began)}. Play since then would be lost with the machine.`]);
+    if (now - (copy || began) > (copy ? 26 * 60 : 60) * MIN) out.push(['copy', copy ? `The last full backup is ${age(copy)} old.` : 'No full backup has reached the store yet.']);
+  }
+  if (gap && !(copy >= timeOf(gap))) out.push(['gap', 'The backup missed some changes. Until the next full backup arrives, only the time before that can be restored.']);
+  const [on, at] = locked.split(' '); if (on === 'off') out.push(['lock', 'The backups can be deleted from the server. The lock on the bucket is off.']);
+  else if (now - Number(at || began) > 26 * 60 * MIN) out.push(['lock', 'Nothing has checked the lock on the backups for a day.']);
+  if (full) out.push(['room', 'The server has no room for more backup files and stopped collecting them.']);
+  if (disk >= 70) out.push(['disk', `The server's disk is ${Math.round(disk)}% full.`]);
+  return out;
 }
-async function get(key, to) { const r = await store('GET', key); await pipeline(Readable.fromWeb(r.body), createWriteStream(to + '.locked')); await unlock(to + '.locked', to, key); rmSync(to + '.locked'); }
-/* the first change file a copy needs, from its own manifest */
-async function startOf(copy, dir = '/tmp') {
-  const f = join(dir, 'manifest-' + copy); if (!existsSync(f)) await get(`base/${copy}/backup_manifest`, f);
-  const w = JSON.parse(readFileSync(f, 'utf8'))['WAL-Ranges'][0], [hi, lo] = w['Start-LSN'].split('/').map((x) => parseInt(x, 16)), h = (n) => n.toString(16).toUpperCase().padStart(8, '0');
-  return h(w.Timeline) + h(hi) + h(lo >>> 24);
+export async function watch({ rounds = Infinity, rest = MIN, clock = Date.now } = {}) {
+  if (!E.ALARM_URL) throw new Error('ALARM_URL is not set: a watch that can tell nobody does not run');
+  const began = clock(), told = new Map(), seen = { store: 0, change: 0, copy: 0 }; let newest = '', holeTold = '';
+  const tell = async (text) => {
+    const r = await fetch(E.ALARM_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ content: text }), signal: AbortSignal.timeout(15000) });
+    if (!r.ok) throw new Error(`alarm ${r.status}`);
+  };
+  for (let n = 0; n < rounds; n += 1) {
+    try {
+      for (const o of await list('wal/', newest)) { seen.change = Math.max(seen.change, o.at); newest = o.key; }
+      const last = (await copies()).at(-1); if (last) seen.copy = timeOf(last); seen.store = clock();
+    } catch (e) { say('watch_no_store', { why: String(e.cause?.code || e.message).slice(0, 120) }); }
+    const d = statfsSync(B), state = (f) => read(join(B, 'state', f));
+    const bad = judge({ now: clock(), began, ...seen, gap: state('gap'), lock: state('lock'), full: existsSync(join(B, 'state', 'full')), disk: 100 * (d.blocks - d.bfree) / (d.blocks - d.bfree + d.bavail || 1) });
+    try {
+      for (const [id, text] of bad) if (clock() - (told.get(id) ?? -Infinity) >= 60 * MIN) { await tell(`Backup problem: ${text}`); told.set(id, clock()); }
+      const hole = state('gap'); if (hole && hole !== holeTold && seen.copy >= timeOf(hole)) { if (clock() - timeOf(hole) < 24 * 60 * MIN) await tell(`The backup missed some changes just before ${new Date(timeOf(hole)).toISOString().slice(0, 16).replace('T', ' ')} UTC. A new full backup has arrived since, so everything after it is safe; that stretch itself can't be restored to.`); holeTold = hole; }
+      for (const id of [...told.keys()]) if (!bad.some(([b]) => b === id)) { await tell(`Fixed: the backup problem "${id}" is over.`); told.delete(id); }
+    } catch (e) { say('ALARM_NOT_SENT', { why: e.message, problems: bad.map(([id]) => id) }); }
+    if (!bad.length && E.HEARTBEAT_URL) await fetch(E.HEARTBEAT_URL, { signal: AbortSignal.timeout(15000) }).catch((e) => say('heartbeat_failed', { why: e.message }));
+    if (n + 1 < rounds) await wait(rest);
+  }
 }
-async function fetchCopy(dir, copy) {
-  mkdirSync(join(dir, 'wal'), { recursive: true }); const copies = await wholeCopies(); copy ||= copies.at(-1);
-  if (!copies.includes(copy)) throw new Error(`no finished copy ${copy || ''}; the bucket has ${copies.join(', ') || 'none'}`);
-  for (const o of await list(`base/${copy}/`)) await get(o.key, join(dir, o.key.split('/')[2]));
-  const first = await startOf(copy, dir), wal = (await list('wal/')).filter((o) => o.key.endsWith('.history') || o.key.slice(4) >= first);
-  for (let i = 0; i < wal.length; i += 8) await Promise.all(wal.slice(i, i + 8).map((o) => get(o.key, join(dir, o.key))));
-  say('fetched', { copy, changes: wal.length });
+
+const copies = async () => (await list('base/')).filter((o) => o.key.endsWith('/whole')).map((o) => o.key.split('/')[1]).sort();
+async function get(key, to) { const tmp = `${to}.locked`, r = await store('GET', key); await pipeline(Readable.fromWeb(r.body), createWriteStream(tmp)); await unlock(tmp, to, key); rmSync(tmp); }
+/** The full copy to start from: it must have ENDED by the asked time, or the database can't stop there. */
+export async function pick(time, dir) {
+  const at = time ? Date.parse(time.trim().replace(/([+-]\d\d)$/, '$1:00')) : Infinity;
+  if (Number.isNaN(at) || (time && !/(Z|[+-]\d\d(:?\d\d)?)$/.test(time.trim()))) throw new Error(`"${time}" is not a time with its zone; write it like 2026-12-31 07:00:00+00`);
+  if (time && at > Date.now()) throw new Error(`${time} has not happened yet`);
+  const all = await copies();
+  for (const c of [...all].reverse()) {
+    if (timeOf(c) > at) continue;
+    const f = join(dir, `whole-${c}`); await get(`base/${c}/whole`, f); const { ended } = JSON.parse(readFileSync(f, 'utf8'));
+    if (!time || (ended && timeOf(ended) <= at)) return c;
+  }
+  throw new Error(`no full copy had ended by ${time || 'now'}; the bucket has ${all.join(', ') || 'none'}`);
+}
+async function base(dir, time) {
+  mkdirSync(join(dir, 'wal'), { recursive: true }); mkdirSync(join(dir, 'ask'), { recursive: true }); chmodSync(join(dir, 'ask'), 0o777);
+  const copy = await pick(time, dir), { files } = JSON.parse(readFileSync(join(dir, `whole-${copy}`), 'utf8'));
+  for (const f of files) await get(`base/${copy}/${f}`, join(dir, f));
+  say('full_copy_here', { copy });
+}
+/** Answers the database being restored, file by file, and keeps only a few on the disk: a day of changes never has to fit there. */
+export async function feed(dir, { ahead = 8, keep = 16, until = () => false } = {}) {
+  const wal = join(dir, 'wal'), ask = join(dir, 'ask'), here = (n) => existsSync(join(wal, n)), coming = new Map(), SEG = /^[0-9A-F]{24}$/; let have = null, bad = 0;
+  const look = async () => { have = (await list('wal/')).map((o) => o.key.slice(4)).sort(); };
+  const bring = (n) => coming.get(n) || coming.set(n, get(`wal/${n}`, join(wal, n)).finally(() => coming.delete(n))).get(n);
+  while (!until()) {
+    try {
+      for (const n of readdirSync(ask).filter((x) => /^([0-9A-F]{24}|[0-9A-F]{8}\.history)$/.test(x))) {
+        rmSync(join(ask, `${n}.none`), { force: true });
+        if (!here(n)) {
+          if (!have?.includes(n)) await look();
+          if (!have.includes(n)) {   // the store itself says so
+            if (SEG.test(n) && have.some((x) => SEG.test(x) && x.slice(0, 8) === n.slice(0, 8) && x > n)) writeFileSync(join(dir, 'hole'), n);
+            rmSync(join(ask, n)); writeFileSync(join(ask, `${n}.none`), ''); continue;
+          }
+          await bring(n);
+        }
+        rmSync(join(ask, n), { force: true });
+        if (SEG.test(n)) {
+          const i = have ? have.indexOf(n) : -1; if (i >= 0) for (const x of have.slice(i + 1, i + 1 + ahead)) if (SEG.test(x) && !here(x)) bring(x).catch(() => {});
+          for (const x of readdirSync(wal).filter((f) => SEG.test(f) && f < n).sort().slice(0, -keep)) rmSync(join(wal, x), { force: true });
+        }
+      }
+      bad = 0;
+    } catch (e) { bad += 1; have = null; say('feed_waits', { why: String(e.cause?.code || e.message).slice(0, 200) }); await wait(Math.min(5000, 500 * bad)); }
+    await wait(20);
+  }
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [what, a, b] = process.argv.slice(2);
   try {
     if (what === 'send') await send();
-    else if (what === 'list') { const w = await list('wal/'), all = await list(''); console.log(JSON.stringify({ copies: await wholeCopies(), changes: w.length, newest: w.at(-1)?.key, mb: +(all.reduce((n, o) => n + o.size, 0) / 1e6).toFixed(1) })); }
-    else if (what === 'fetch' && a) await fetchCopy(a, b);
-    else { console.error('backup.mjs send | list | fetch <dir> [copy]'); process.exit(2); }
+    else if (what === 'watch') await watch();
+    else if (what === 'list') { const w = await list('wal/'), all = await list(''); console.log(JSON.stringify({ copies: await copies(), changes: w.length, newest: w.at(-1)?.key, mb: +(all.reduce((n, o) => n + o.size, 0) / 1e6).toFixed(1) })); }
+    else if (what === 'base' && a) await base(a, b);
+    else if (what === 'feed' && a) await feed(a);
+    else { console.error('backup.mjs send | watch | list | base <dir> ["time"] | feed <dir>'); process.exit(2); }
   } catch (e) { say('stopped', { why: e.message }); process.exit(1); }
 }

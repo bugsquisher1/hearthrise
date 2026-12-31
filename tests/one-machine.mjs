@@ -5,15 +5,21 @@
 //   AWAY     the move tool refuses a database that is not on this machine, whichever side names it, before it connects to anything
 //   KEYS     the visitor's pass opens with the public keys alone, the private key is in no public setting, and two machines share no secret
 //   SIGNUP   the game's own check on a new account is switched on, and it is told the caller's true address, never one the caller wrote
-// The move, the restore and the page itself are played on the private copy (services/one-machine/*.sh, move.mjs check).
+//   SEND     nothing is deleted from the store; a file already there and locked counts as sent; the .env goes with each full copy; a store that lets a delete through is noted
+//   PICK     a restore starts from a full copy that had ENDED by the asked second, never simply the newest; a second before them all, in the future or without a zone is refused
+//   FEED     a restore hears "there is none" only from the store itself: while the store is away it waits, and a hole with newer changes after it is noted
+//   WATCH    each way a backup can stop is told: store away, no change, no full copy, a hole, no lock, no room, a full disk; never without somebody to tell
+//   RECOVERY the recovery file holds the reading key, never the writing one
+// The move, the restore and the page itself are played on the private copy (tests/one-machine-play.mjs).
 // ============================================================================
 import { spawnSync } from 'node:child_process';
 import { createPublicKey, verify } from 'node:crypto';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { makeKeys } from '../services/one-machine/machine.mjs';
+import { lockedStore } from '../tools/lib/locked-store.mjs';
+import { makeKeys, recovery } from '../services/one-machine/machine.mjs';
 
 process.env.BACKUP_PASSPHRASE = 'made up for this test';
 const here = (p) => fileURLToPath(new URL(p, import.meta.url)), backup = '../services/one-machine/backup.mjs';
@@ -48,5 +54,45 @@ try {
   ok('SIGNUP the game checks every new account', /^ +GOTRUE_HOOK_BEFORE_USER_CREATED_ENABLED: "true"$/m.test(compose) && /^ +GOTRUE_HOOK_BEFORE_USER_CREATED_URI: pg-functions:\/\/postgres\/public\/hr_signup_gate$/m.test(compose));
   const told = [...gate.matchAll(/X-Forwarded-For ([^;]+);/g)].map((m) => m[1]);
   ok('SIGNUP the address is the true one', told.length > 0 && told.every((v) => v === '$remote_addr'), told.join());
+
+  const S = await lockedStore(), B = at('machine'); Object.assign(process.env, { BACKUP_AT: B, BACKUP_ENDPOINT: S.url, BACKUP_BUCKET: 'game', BACKUP_KEY: 'writer', BACKUP_SECRET: 'w', ALARM_URL: `${S.url}/alarm`, HEARTBEAT_URL: `${S.url}/beat`, MACHINE_ENV: at('env') });
+  const m = await import(backup + '?here'), print = console.log, hush = async (f) => { console.log = () => {}; try { return await f(); } finally { console.log = print; } }, soon = (ms) => new Promise((r) => setTimeout(r, ms));
+  try {
+    writeFileSync(at('env'), "JWT_SECRET='x'\n"); for (const d of ['wal', 'left', 'base/20261230-090000', 'base/20261231-090000', 'state']) mkdirSync(join(B, d), { recursive: true });
+    for (const [c, ended] of [['20261230-090000', '20261230-090500'], ['20261231-090000', '20261231-090500']]) { writeFileSync(join(B, 'base', c, 'base.tar.gz'), 'game'); writeFileSync(join(B, 'base', c, 'ended'), ended); }
+    const seg = (n) => `0000000100000000000000${n}`, file = (n) => writeFileSync(join(B, 'wal', seg(n)), `changes ${n}`), key = (n) => `wal/${seg(n)}`; file('01'); file('02'); file('04');
+    await hush(() => m.send({ rounds: 1 }));
+    ok('SEND changes and full copies leave, and nothing stays behind', ['01', '02', '04'].every((n) => S.files.has(key(n))) && S.files.has('base/20261231-090000/whole') && m.waiting(B).length === 0);
+    ok('SEND the .env goes with each full copy, locked', S.files.has('base/20261231-090000/machine.env') && !S.files.get('base/20261231-090000/machine.env').body.includes('JWT_SECRET'));
+    ok('SEND a locked store is noted', /^on /.test(readFileSync(join(B, 'state', 'lock'), 'utf8')));
+    const was = S.files.get(key('02')).body; file('02'); await hush(() => m.send({ rounds: 1 })); ok('SEND a file already there counts as sent', m.waiting(B).length === 0 && S.files.get(key('02')).body === was);
+    const held = [...S.files.keys()]; writeFileSync(join(B, 'state', 'lock'), 'on 0'); S.locked = false; await hush(() => m.send({ rounds: 1 })); S.locked = true;
+    ok('SEND a store that lets a delete through is noted, and no backup is ever deleted', /^off /.test(readFileSync(join(B, 'state', 'lock'), 'utf8')) && held.filter((k) => !/^probe/.test(k)).every((k) => S.files.has(k)));
+
+    const pick = async (t) => m.pick(t, dir).catch((e) => e.message);
+    ok('PICK the newest without a time', await pick() === '20261231-090000'); ok('PICK an earlier second takes the earlier copy', await pick('2026-12-31 08:00:00+00') === '20261230-090000');
+    /* the clock of these copies is fixed in the past of any run after Dec 31, 2026, 09:06 UTC */
+    ok('PICK a second while the newer copy was being taken too', await pick('2026-12-31 09:03:00+00') === '20261230-090000'); ok('PICK the asked zone counts', await pick('2026-12-31 03:06:00-06') === '20261231-090000');
+    for (const [t, why] of [['2026-12-01 00:00:00+00', /no full copy had ended/], ['2099-01-01 00:00:00+00', /not happened/], ['2026-12-31 08:00:00', /zone/], ['yesterday', /not a time/]]) ok(`PICK refuses ${t}`, why.test(await pick(t)), await pick(t));
+
+    const R = at('restore'); mkdirSync(join(R, 'ask'), { recursive: true }); mkdirSync(join(R, 'wal')); let stop = false;
+    const ask = (x) => writeFileSync(join(R, 'ask', x), ''), none = (x) => existsSync(join(R, 'ask', `${x}.none`)), here = (x) => existsSync(join(R, 'wal', x)), when = async (f) => { for (let i = 0; i < 100 && !f(); i += 1) await soon(100); return f(); };
+    S.down = true; const feeding = hush(() => m.feed(R, { until: () => stop })); ask(seg('01')); await soon(1500); const early = none(seg('01')) || here(seg('01')); S.down = false;
+    const came = await when(() => here(seg('01'))) && readFileSync(join(R, 'wal', seg('01')), 'utf8') === 'changes 01'; ask(seg('03')); const holed = await when(() => none(seg('03'))) && existsSync(join(R, 'hole')) && readFileSync(join(R, 'hole'), 'utf8') === seg('03'); stop = true; await feeding;
+    ok('FEED waits while the store is away, then brings the file', !early && came); ok('FEED "there is none" with newer ones after it is a hole', holed);
+
+    const H = 3600000, now = Date.parse('2026-12-31T12:00:00Z'), fine = { now, began: now - 48 * H, store: now, change: now - 60000, copy: now - 3 * H, lock: `on ${now - H}`, disk: 40 }, ids = (x) => m.judge({ ...fine, ...x }).map(([id]) => id).join();
+    ok('WATCH all well says nothing', ids({}) === '');
+    for (const [name, x, want] of [['the store away', { store: now - 11 * 60000 }, 'store'], ['no change for 11 minutes', { change: now - 11 * 60000 }, 'change'], ['never a change', { change: 0 }, 'change'], ['no full copy for 27 hours', { copy: now - 27 * H }, 'copy'], ['a hole', { gap: '20261231-110000' }, 'gap'],
+      ['no lock', { lock: `off ${now}` }, 'lock'], ['a lock nobody asked about', { lock: '' }, 'lock'], ['no room', { full: true }, 'room'], ['a full disk', { disk: 71 }, 'disk']]) ok(`WATCH ${name}`, ids(x) === want, ids(x));
+    ok('WATCH a hole is over once a full copy began after it', ids({ gap: '20261231-080000' }) === '');
+    let t = Date.now(); S.down = true; S.alarms.length = 0; S.beats = 0; await hush(() => m.watch({ rounds: 80, rest: 0, clock: () => (t += 20000) })); S.down = false;
+    const away = S.alarms.filter((a) => /not answered/.test(a)).length; ok('WATCH the store away is told, and again once an hour', away >= 1 && away <= 3, `${away} times`); ok('WATCH no heartbeat while something is wrong', S.beats === 0, `${S.beats}`);
+    delete process.env.ALARM_URL; ok('WATCH does not run with nobody to tell', await refuses(() => m.watch({ rounds: 1 })));
+  } finally { S.close(); }
+
+  const text = "BACKUP_ENDPOINT='e'\nBACKUP_BUCKET='b'\nBACKUP_KEY='writes'\nBACKUP_SECRET='s1'\nBACKUP_PASSPHRASE='p'\nPOSTGRES_PASSWORD='pw'\n", made = recovery(`${text}RESTORE_KEY='reads'\nRESTORE_SECRET='s2'\n`);
+  ok('RECOVERY holds the key that reads, and no other secret', made.includes("BACKUP_KEY='reads'") && !/writes|s1|pw/.test(made));
+  ok('RECOVERY refuses the key that writes, or none', await refuses(async () => recovery(text)) && await refuses(async () => recovery(`${text}RESTORE_KEY='writes'\nRESTORE_SECRET='s1'\n`)));
 } finally { rmSync(dir, { recursive: true, force: true }); }
 process.exit(bad ? 1 : 0);

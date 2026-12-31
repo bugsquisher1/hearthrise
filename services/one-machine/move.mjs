@@ -2,13 +2,15 @@
 // ═══════════════════════════════════════════════════════════════════════════
 // services/one-machine/move.mjs — THE GAME'S DATABASE FROM ONE SUPABASE DATABASE TO ANOTHER, AND THE PROOF IT ALL CAME.
 //
-//   MOVE_FROM=<url> MOVE_TO=<url> node services/one-machine/move.mjs copy    the target must hold no game yet,
-//                                                                             unless MOVE_REPLACE=yes: everything is read first, then the older game there makes way
+//   MOVE_FROM=<url> node services/one-machine/move.mjs close                  the game stops: jobs paused, nothing can be saved any more, everyone's connection dropped. `open` undoes it
+//   MOVE_FROM=<url> MOVE_TO=<url> node services/one-machine/move.mjs copy    from a closed source (MOVE_REHEARSE=yes: from one still played). The target must hold no game yet,
+//                                                                             unless MOVE_REPLACE=yes: then the older game there makes way
 //   MOVE_TO=<url> ENGINE_PASSWORD=.. TICK_SECRET=.. HUNTS_AT=<address> .. move.mjs arrive    points the copy at its own machine and starts its jobs
 //   MOVE_FROM=<url> MOVE_TO=<url> node services/one-machine/move.mjs check   every row of every table, both sides
 //
 // Both ways: Supabase to the machine, and the machine back to Supabase. The source is only ever read, in one snapshot.
-// Both sides need only Supabase's ordinary `postgres` login: a hosted project has no other.
+// ALL OR NOTHING: every condition is checked on both sides before anything is read, and the target changes in ONE transaction: whatever stops it, the older game
+// there is still there, whole. Both sides take Supabase's ordinary `postgres` login and no other: a hosted project has no other, and what another login makes can't be changed later.
 // While this is not cleared for live, it takes databases on this machine only (HERE below).
 //
 // A dump of the game's schemas is not the whole game. These live outside them, and each is carried and checked by name:
@@ -17,12 +19,12 @@
 // Scheduled jobs arrive PAUSED: `arrive` starts them once this side is the game, so no two databases run one.
 // ═══════════════════════════════════════════════════════════════════════════
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import postgres from 'postgres';
 
-const IMAGE = 'supabase/postgres:17.6.1.136';
+const IMAGE = /image: (supabase\/postgres:\S+)/.exec(readFileSync(new URL('./compose.yml', import.meta.url), 'utf8'))[1];
 const HERE = /^(127\.0\.0\.1|localhost|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/;
 const FROM = process.env.MOVE_FROM || '', TO = process.env.MOVE_TO || '';
 const say = (t0, text) => console.log(`${((Date.now() - t0) / 1000).toFixed(1).padStart(6)} s  ${text}`);
@@ -36,7 +38,8 @@ const PLATFORM = ['auth', 'storage', 'realtime', '_realtime', 'vault', 'cron', '
 const AUTH_SKIP = ['schema_migrations', 'instances'];
 
 const open = (url) => postgres(url, { max: 1, prepare: false, onnotice: () => {}, connection: { application_name: 'hr-move' } });
-const schemasOf = async (sql) => (await sql`select nspname::text as n from pg_namespace where nspname !~ '^pg_' and not nspname = any(${PLATFORM}) order by 1`).map((r) => r.n);
+const ASIDE = 'hraside_';
+const schemasOf = async (sql) => (await sql`select nspname::text as n from pg_namespace where nspname !~ '^(pg_|hraside_)' and not nspname = any(${PLATFORM}) order by 1`).map((r) => r.n);
 const authTables = async (sql) => (await sql`select tablename::text as t from pg_tables where schemaname = 'auth' order by 1`).map((r) => r.t).filter((t) => !AUTH_SKIP.includes(t));
 const isSupabase = async (sql) => (await sql`select to_regclass('auth.schema_migrations') is not null as ok`)[0].ok;
 
@@ -82,75 +85,126 @@ const tool = (url, dir, args, { alone = false } = {}) => {
   try {
     return execFileSync('docker', ['run', '--rm', '--network', 'host', '--user', '0', '-v', `${dir}:/move`, '-e', 'PGPASSWORD', '--entrypoint', args[0], IMAGE, ...at, ...args.slice(1)],
       { env: { ...process.env, PGPASSWORD: decodeURIComponent(u.password) }, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 }).toString();
-  } catch (e) { throw new Error(`${args[0]}: ${String(e.stderr || e.message).slice(0, 1500)}`); }
+  } catch (e) { const all = String(e.stderr || e.message), at = all.search(/ERROR|FATAL|error:/); throw new Error(`${args[0]}: ${all.slice(Math.max(0, at - 60)).slice(0, 1500)}`); }
 };
+
+/* the sign-in tables' columns: two versions of the service with the same tables understand each other's accounts */
+const authShape = async (sql) => new Map((await sql`select c.relname::text as t, string_agg(a.attname || ' ' || y.typnamespace::regnamespace || '.' || y.typname || ' ' || a.atttypmod, ', ' order by a.attname) as cols from pg_class c join pg_attribute a on a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped join pg_type y on y.oid = a.atttypid
+    where c.relkind = 'r' and c.relnamespace = 'auth'::regnamespace and not c.relname = any(${AUTH_SKIP}) group by 1`).map((r) => [r.t, r.cols]));
+const closed = async (sql) => (await sql`select exists (select 1 from pg_db_role_setting s, unnest(s.setconfig) c where s.setdatabase = (select oid from pg_database where datname = current_database()) and s.setrole = 0 and c = 'default_transaction_read_only=on') as ok`)[0].ok;
+
+/** Everything that could stop the move halfway, asked before anything is read or touched. */
+export async function ready(src, dst) {
+  const no = [], me = async (s) => (await s`select current_user::text as u`)[0].u;
+  for (const [side, s] of [['source', src], ['target', dst]]) { const u = await me(s); if (u !== 'postgres') no.push(`the ${side} is signed in as ${u}: use the postgres login`); }
+  const full = await isSupabase(src), [held] = await dst`select count(*)::int as n from pg_tables where not schemaname = any(${PLATFORM}) and schemaname !~ '^(pg_|hraside_)'`;
+  if (full) {
+    const a = await authShape(src), b = await authShape(dst);
+    for (const [t, cols] of a) if (b.get(t) !== cols) no.push(`the sign-in table auth.${t} is not the same on both sides: bring the sign-in service to the same version first`);
+  }
+  if (held.n && process.env.MOVE_REPLACE !== 'yes') no.push(`the target already holds ${held.n} game tables; copy only fills an empty one (MOVE_REPLACE=yes puts this game in their place)`);
+  if ((await dst`select count(*)::int as n from cron.job where active`)[0].n) no.push('the target still runs its scheduled jobs: close it first');
+  if (full && process.env.MOVE_REHEARSE !== 'yes' && !(await closed(src))) no.push('the source is still open, and what is played after the copy would be lost: move.mjs close it first (MOVE_REHEARSE=yes for a rehearsal)');
+  return { no, held: held.n, full };
+}
 
 export async function copy(from = FROM, to = TO) {
   const t0 = Date.now(), dir = mkdtempSync(join(tmpdir(), 'hr-move-'));
   const src = open(from), dst = open(to);
   try {
-    const [held] = await dst`select count(*)::int as n from pg_tables where not schemaname = any(${PLATFORM}) and schemaname !~ '^pg_'`;
-    const replace = held.n > 0;
-    if (replace && process.env.MOVE_REPLACE !== 'yes') throw new Error(`the target already holds ${held.n} game tables; copy only fills an empty one (MOVE_REPLACE=yes puts this game in their place)`);
-    if (replace && (await dst`select count(*)::int as n from cron.job where active`)[0].n) throw new Error('the target still runs its scheduled jobs: close it first');
-    const full = await isSupabase(src);
-    if (full) for (const t of ['auth', 'realtime']) {
-      const v = async (s) => (await s.unsafe(`select max(version)::text as v from ${t}.schema_migrations`))[0].v;
-      const [a, b] = [await v(src), await v(dst)];
-      if (a !== b) throw new Error(`${t} is at ${a} on one side and ${b} on the other: match the versions first`);
-    }
+    const { no, held, full } = await ready(src, dst); if (!no.length) await tidy(to);
+    if (no.length) throw new Error(`nothing was touched.\n  ${no.join('\n  ')}`);
     /* ONE SNAPSHOT for everything read: the dumps, the accounts and the jobs are the same instant */
     await src.unsafe('begin isolation level repeatable read read only');
     const [{ snap }] = await src`select pg_export_snapshot() as snap`;
-    const schemas = await schemasOf(src), out = await outside(src);
-    const accounts = full ? await authTables(src) : [];
+    const schemas = await schemasOf(src), out = await outside(src), accounts = full ? await authTables(src) : [];
     tool(from, dir, ['pg_dump', '-Fd', '-j', '2', `--snapshot=${snap}`, '-f', '/move/game', ...schemas.flatMap((s) => ['-n', s])]);
     if (full) tool(from, dir, ['pg_dump', '-Fc', '--data-only', `--snapshot=${snap}`, '-f', '/move/auth', ...accounts.flatMap((t) => ['-t', `auth.${t}`])]);
     await src.unsafe('commit');
     say(t0, `read: ${schemas.length} schemas, ${accounts.length} sign-in tables, ${out.jobs.length} jobs, ${out.secrets.length} secrets`);
 
-    if (replace) {   // everything is on this disk by now; the source is untouched whatever happens from here
-      const theirs = await schemasOf(dst), users = (await authTables(dst)).map((t) => `auth.${id(t)}`).join(', ');
-      await dst.begin(async (t) => {
-        await t.unsafe(theirs.map((n) => `drop schema ${id(n)} cascade;`).join('\n') + `
-          create schema public; grant usage on schema public to anon, authenticated, service_role; grant create on schema public to postgres;
-          create extension if not exists pg_net; select cron.unschedule(jobid) from cron.job;`);
-        if (full) await t.unsafe(`truncate ${users}`);
-      });
-      say(t0, `the older game on the target made way (${held.n} tables)`);
-    }
-    const right = new Set((await outside(dst)).roles);   // a role that is right already is left alone
-    await dst.unsafe(out.roles.filter((x) => !right.has(x)).join('\n') || 'select 1');
-    /* accounts first (the game's rows point at them), with no trigger awake: the sign-up triggers are not there yet */
-    if (full) {
-      tool(to, dir, ['pg_restore', '--data-only', '-f', '/move/auth.sql', '/move/auth'], { alone: true });
-      /* Supabase lets its `postgres` login set this as a statement and never at connect */
-      tool(to, dir, ['psql', '-q', '-X', '-1', '-v', 'ON_ERROR_STOP=1', '-c', 'set session_replication_role = replica', '-f', '/move/auth.sql']);
-    }
-    say(t0, 'accounts in');
+    /* one script, one transaction */
+    const step = (name, text) => { writeFileSync(join(dir, name), text + '\n', { mode: 0o600 }); return ['-f', `/move/${name}`]; }, theirs = await schemasOf(dst), old = await outside(dst);
+    /* The older game steps ASIDE under another name, inside the same transaction, and is cleared away after it: dropping it in there as well would need more locks
+       than a hosted database has (max_locks_per_transaction 64), and the move would stop on them. */
+    const wakes = await dst`select 'drop trigger ' || quote_ident(t.tgname) || ' on ' || t.tgrelid::regclass || ';' as q from pg_trigger t join pg_class c on c.oid = t.tgrelid join pg_proc p on p.oid = t.tgfoid
+        where not t.tgisinternal and c.relnamespace::regnamespace::text in ('auth','storage','realtime') and p.pronamespace::regnamespace::text = any(${theirs})
+      union all select 'alter table ' || k.conrelid::regclass || ' drop constraint ' || quote_ident(k.conname) || ';' from pg_constraint k join pg_class c on c.oid = k.confrelid join pg_class o on o.oid = k.conrelid
+        where k.contype = 'f' and k.conparentid = 0 and c.relnamespace = 'auth'::regnamespace and o.relnamespace::regnamespace::text = any(${theirs})
+      union all select 'drop event trigger ' || quote_ident(e.evtname) || ';' from pg_event_trigger e join pg_proc p on p.oid = e.evtfoid where p.pronamespace::regnamespace::text = any(${theirs})`;
+    const clear = held ? `${wakes.map((w) => w.q).join('\n')}
+      ${theirs.map((n) => `alter schema ${id(n)} rename to ${id(ASIDE + n)};`).join('\n')}
+      create schema public; grant usage on schema public to anon, authenticated, service_role; grant create on schema public to postgres;
+      select cron.unschedule(jobid) from cron.job;
+      ${full ? `truncate ${(await authTables(dst)).map((t) => `auth.${id(t)}`).join(', ')};` : ''}` : '';
     /* A FRESH SUPABASE DATABASE GIVES EVERY NEW FUNCTION AND TABLE TO VISITORS BY DEFAULT, and a dump only writes what differs from plain
-       Postgres: restored on top, every server function would be open to anyone. The defaults go first; the dump brings the source's own. */
-    for (const d of await dst`select pg_get_userbyid(d.defaclrole)::text as r, d.defaclobjtype::text as o, x.grantee::regrole::text as g from pg_default_acl d, aclexplode(d.defaclacl) x
-        where d.defaclnamespace = 'public'::regnamespace and x.grantee <> 0 group by 1, 2, 3`)
-      await dst.unsafe(`alter default privileges for role ${id(d.r)} in schema public revoke all on ${{ r: 'tables', S: 'sequences', f: 'functions', T: 'types' }[d.o]} from ${d.g}`);
-    const list = tool(to, dir, ['pg_restore', '-l', '/move/game'], { alone: true }).split('\n').filter((l) => !/ SCHEMA - public | COMMENT - SCHEMA public /.test(l)).join('\n');
-    writeFileSync(join(dir, 'list'), list);
-    tool(to, dir, ['pg_restore', '-j', '4', '--exit-on-error', '-L', '/move/list', '/move/game']);
-    say(t0, 'game in');
-    const have = new Set((await outside(dst)).after);
-    await dst.unsafe(out.after.filter((x) => !have.has(x)).join('\n') || 'select 1');
-    for (const j of out.jobs) {
-      await dst`select cron.schedule(${j.name}, ${j.schedule}, ${j.command})`;
-      await dst`update cron.job set active = false, username = 'postgres' where jobname = ${j.name}`;
-    }
-    for (const s of out.secrets) {
-      const [had] = await dst`select id from vault.secrets where name = ${s.name}`;
-      if (had) await dst`select vault.update_secret(${had.id}, ${s.secret}, ${s.name}, ${s.description})`; else await dst`select vault.create_secret(${s.secret}, ${s.name}, ${s.description})`;
-    }
-    await dst.unsafe('analyze');
-    say(t0, 'jobs (paused), secrets and rules in');
+       Postgres: restored on top, every server function would be open to anyone. The defaults go first; the dump brings the source's own.
+       Only postgres's own: everything the move makes is made by it, and Supabase lets it change no other login's. */
+    const defaults = (await dst`select d.defaclobjtype::text as o, x.grantee::regrole::text as g from pg_default_acl d, aclexplode(d.defaclacl) x
+        where d.defaclnamespace = 'public'::regnamespace and d.defaclrole = 'postgres'::regrole and x.grantee <> 0 group by 1, 2`).map((d) => `alter default privileges for role postgres in schema public revoke all on ${{ r: 'tables', S: 'sequences', f: 'functions', T: 'types' }[d.o]} from ${d.g};`);
+    if (full) tool(to, dir, ['pg_restore', '--data-only', '-f', '/move/auth.sql', '/move/auth'], { alone: true });
+    const kept = tool(to, dir, ['pg_restore', '-l', '/move/game'], { alone: true }).split('\n').filter((l) => !/ SCHEMA - public | COMMENT - SCHEMA public | DEFAULT ACL .* supabase_admin$/.test(l)).join('\n');
+    writeFileSync(join(dir, 'list'), kept); tool(to, dir, ['pg_restore', '-L', '/move/list', '-f', '/move/game.sql', '/move/game'], { alone: true });
+    const has = new Set(old.roles.concat(old.after).filter((x) => /^(alter role|grant|do \$r\$)/.test(x)));   // a role that is right already is left alone
+    const secret = (s) => `do $s$ declare had uuid := (select id from vault.secrets where name = ${lit(s.name)}); begin
+      if had is null then perform vault.create_secret(${lit(s.secret)}, ${lit(s.name)}, ${lit(s.description)}); else perform vault.update_secret(had, ${lit(s.secret)}, ${lit(s.name)}, ${lit(s.description)}); end if; end $s$;`;
+    tool(to, dir, ['psql', '-q', '-X', '-o', '/dev/null', '-1', '-v', 'ON_ERROR_STOP=1',
+      ...step('1', `set transaction read write; set local client_min_messages = error;\n${clear}\n${out.roles.filter((x) => !has.has(x)).join('\n')}`),
+      /* accounts first (the game's rows point at them), with no trigger awake: the sign-up triggers are not there yet. Supabase lets `postgres` set this as a statement and never at connect */
+      ...(full ? [...step('2', 'set local session_replication_role = replica;'), '-f', '/move/auth.sql', ...step('3', 'set local session_replication_role = origin;')] : []),
+      ...step('4', `reset search_path;\n${defaults.join('\n')}`), '-f', '/move/game.sql',
+      ...step('5', `reset all; set local search_path = public, extensions;\n${out.after.filter((x) => !has.has(x)).join('\n')}
+        ${out.jobs.map((j) => `select cron.schedule(${lit(j.name)}, ${lit(j.schedule)}, ${lit(j.command)}); update cron.job set active = false, username = 'postgres' where jobname = ${lit(j.name)};`).join('\n')}
+        ${out.secrets.map(secret).join('\n')}`)]);
+    say(t0, `in, in one step${held ? `; the older game there stepped aside (${held} tables)` : ''}. Its jobs are paused`);
+    if (held) say(t0, `the older game is cleared away (${await tidy(to)} steps)`);
+    await dst.unsafe('begin; set transaction read write; analyze; commit').catch(() => {});
     return { seconds: (Date.now() - t0) / 1000 };
   } finally { await src.end(); await dst.end(); rmSync(dir, { recursive: true, force: true }); }
+}
+
+/** What stepped aside goes, a little at a time. The new game is in by now: if this stops, the next copy takes it up again. */
+async function tidy(url) {
+  const s = open(url); let n = 0;
+  try {
+    const rest = async (q) => (await s.unsafe(q)).map((r) => r.q), mine = `like 'hraside\\_%'`;
+    for (const q of [`select 'drop table if exists ' || c.oid::regclass || ' cascade' as q from pg_class c where c.relkind in ('r','p') and c.relnamespace::regnamespace::text ${mine}`,
+      `select 'drop ' || case p.prokind when 'p' then 'procedure' when 'a' then 'aggregate' else 'function' end || ' if exists ' || p.oid::regprocedure || ' cascade' as q from pg_proc p where p.pronamespace::regnamespace::text ${mine} and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')`,
+      `select 'drop schema ' || quote_ident(nspname) || ' cascade' as q from pg_namespace where nspname ${mine}`, `select 'create extension if not exists pg_net' as q`]) {
+      const all = await rest(q); for (let i = 0; i < all.length; i += 100) { await s.unsafe(`begin; set transaction read write; ${all.slice(i, i + 100).join('; ')}; commit`); n += 1; }
+    }
+  } finally { await s.end(); } return n;
+}
+
+/** THE GAME STOPS, or goes on: what was saved before the last line of `close` is all there is to copy. */
+export async function shut(url = FROM, on = true) {
+  const s = open(url);
+  try {
+    const [{ db, u }] = await s`select current_database()::text as db, current_user::text as u`; if (u !== 'postgres') throw new Error('use the postgres login');
+    if (on) {
+      if (await closed(s)) { console.log('it is closed already'); return; }
+      await s.begin(async (t) => {
+        const jobs = (await t`select jobid from cron.job where active order by 1`).map((r) => r.jobid).join(',');
+        await t`update cron.job set active = false where active`;
+        await t.unsafe(`comment on database ${id(db)} is ${lit(`closed by move.mjs, jobs ${jobs}`)}; alter database ${id(db)} set default_transaction_read_only = on`);   // Supabase lets no setting of our own stand here; a note may
+      });
+      const others = `usename in ('authenticator', 'hr_engine_login', 'supabase_auth_admin', 'postgres') and datname = current_database() and pid <> pg_backend_pid() and backend_type = 'client backend'`;
+      for (let i = 0; i < 5; i += 1) await s.unsafe(`select pg_terminate_backend(pid, 2000) from pg_stat_activity where ${others} and backend_start < now() - interval '0 s'${i ? ' and xact_start is not null' : ''}`);
+      for (let i = 0; ; i += 1) {   // a job that had begun ends first
+        const [{ n }] = await s`select count(*)::int as n from pg_stat_activity where datname = current_database() and pid <> pg_backend_pid() and backend_xid is not null`;
+        if (!n) break; if (i > 60) throw new Error(`${n} saves are still running after a minute: it is closed to new ones, wait before you copy`); await new Promise((r) => setTimeout(r, 1000));
+      }
+      console.log('closed: nothing can be saved in it');
+    } else {
+      await s.begin(async (t) => {
+        await t.unsafe('set transaction read write');
+        const [{ note }] = await t`select shobj_description(oid, 'pg_database') as note from pg_database where datname = current_database()`, jobs = /^closed by move\.mjs, jobs ([\d,]+)$/.exec(note || '')?.[1];
+        if (jobs) await t.unsafe(`update cron.job set active = true where jobid in (${jobs.split(',').map(Number).join(',')})`);
+        await t.unsafe(`alter database ${id(db)} reset default_transaction_read_only; comment on database ${id(db)} is null`);
+      });
+      console.log('open again');
+    }
+  } finally { await s.end(); }
 }
 
 /** Every table's rows and a fingerprint of all of them, every function, and what lives outside. */
@@ -171,7 +225,7 @@ export async function reading(url) {
     for (const r of await sql`select c.oid::regclass::text as t, c.relrowsecurity::text || c.relforcerowsecurity::text || pg_get_userbyid(c.relowner) || coalesce(array_to_string(array(select a::text from unnest(coalesce(c.relacl, acldefault('r', c.relowner))) a order by 1), ','), '')
         || coalesce((select string_agg(pg_get_constraintdef(k.oid), ';' order by conname) from pg_constraint k where k.conrelid = c.oid), '') || coalesce((select string_agg(pg_get_indexdef(i.indexrelid), ';' order by i.indexrelid::regclass::text) from pg_index i where i.indrelid = c.oid), '') as d
         from pg_class c where c.relkind in ('r','v','m') and c.relnamespace::regnamespace::text = any(${game})`) out[`table ${r.t}`] = r.d;
-    for (const r of await sql`select pg_get_userbyid(d.defaclrole)::text || ' ' || d.defaclobjtype::text as k, array_to_string(array(select a::text from unnest(d.defaclacl) a order by 1), ',') as v from pg_default_acl d where d.defaclnamespace::regnamespace::text = any(${game})`) out[`default ${r.k}`] = r.v;
+    for (const r of await sql`select pg_get_userbyid(d.defaclrole)::text || ' ' || d.defaclobjtype::text as k, array_to_string(array(select a::text from unnest(d.defaclacl) a order by 1), ',') as v from pg_default_acl d where d.defaclnamespace::regnamespace::text = any(${game}) and d.defaclrole <> 'supabase_admin'::regrole`) out[`default ${r.k}`] = r.v;
     const o = await outside(sql);
     for (const x of o.roles.concat(o.after)) out[`rule ${x}`] = 'there';
     for (const j of o.jobs) out[`job ${j.name}`] = `${j.schedule} ${j.command}`;
@@ -194,20 +248,22 @@ export async function arrive(env = process.env) {
   if (!/^https?:\/\/[a-z0-9.:-]+\/functions\/v1\/hr-accrue$/.test(at || '') || !pw || !secret) throw new Error('HUNTS_AT, ENGINE_PASSWORD and TICK_SECRET are needed');
   try {
     await s.begin(async (t) => {
-      await t.unsafe(`do $r$ begin if not exists (select 1 from pg_roles where rolname = 'hr_engine_login') then create role hr_engine_login noinherit;
+      await t.unsafe('set transaction read write');
+      await t.unsafe(`alter database ${id(new URL(TO).pathname.slice(1))} reset default_transaction_read_only; comment on database ${id(new URL(TO).pathname.slice(1))} is null;
+        do $r$ begin if not exists (select 1 from pg_roles where rolname = 'hr_engine_login') then create role hr_engine_login noinherit;
           alter role hr_engine_login set statement_timeout = '15s'; alter role hr_engine_login set lock_timeout = '5s'; alter role hr_engine_login set idle_in_transaction_session_timeout = '15s';
           grant hr_engine to hr_engine_login with inherit false, set true; end if; end $r$;
         alter role hr_engine_login login password ${lit(pw)} connection limit 40;
         alter role authenticator set pgrst.db_pre_request = 'public.hr_access_check';
         /* the database takes one address for its scheduler and refuses every other: here it is this machine's */
         alter table public.hr_tick_config drop constraint if exists hr_tick_config_edge_url_ck;
-        update public.hr_tick_config set edge_url = ${lit(at)}, save_pools = 0 where id;
+        update public.hr_tick_config set edge_url = ${lit(at)}, save_pools = ${Number(env.SAVE_POOLS || 0)} where id;
         alter table public.hr_tick_config add constraint hr_tick_config_edge_url_ck check (edge_url is null or edge_url = ${lit(at)});`);
       for (const [name, v] of [['hr_tick_shared_secret', secret], ['hr_tick_gateway_apikey', env.PUBLISHABLE_KEY || '']]) if (v) {
         const [had] = await t`select id from vault.secrets where name = ${name}`;
         if (had) await t`select vault.update_secret(${had.id}, ${v})`; else await t`select vault.create_secret(${v}, ${name})`;
       }
-      await t`select public.hr_hunt_host_set(true)`;
+      if ((await t`select to_regproc('public.hr_hunt_host_set') is not null as ok`)[0].ok) await t`select public.hr_hunt_host_set(${env.HUNT_PROGRAM !== 'no'})`;   // on Supabase its own scheduler keeps the hunts
       const on = await t`update cron.job set active = true returning 1`;
       await t`select pg_notify('pgrst', 'reload config')`;
       console.log(`${on.length} jobs on`);
@@ -216,8 +272,9 @@ export async function arrive(env = process.env) {
 }
 
 const what = process.argv[2];
-process.on('unhandledRejection', (e) => { console.error(`STOPPED: ${e.message}`); process.exit(1); });
-if (what === 'copy') { const r = await copy(); console.log(`copied in ${r.seconds.toFixed(1)} s`); }
+try {
+if (what === 'close' || what === 'open') await shut(FROM, what === 'close');
+else if (what === 'copy') { const r = await copy(); console.log(`copied in ${r.seconds.toFixed(1)} s`); }
 else if (what === 'check') {
   const r = await check();
   for (const [k, [n, d]] of Object.entries(r.kinds)) console.log(`${k.padEnd(9)} ${String(n).padStart(5)} compared, ${d} different`);
@@ -225,3 +282,4 @@ else if (what === 'check') {
   for (const k of r.differ.slice(0, 30)) console.log(`DIFFERENT ${k.replace(/\s+/g, ' ').slice(0, 200)}`);
   process.exit(r.differ.length ? 1 : 0);
 } else if (what === 'arrive') { await arrive(); }
+} catch (e) { console.error(`STOPPED: ${e.message}`); process.exit(1); }

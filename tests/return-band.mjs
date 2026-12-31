@@ -9,6 +9,7 @@
 //   RB-5  the next ground's label holds its Level, once
 //   RB-6  a Rare open during a hunt: under 930 px the heroes stand small, so its last Trait is over the foot
 //   RB-10 the ground to move on to is said once, in the foot, and opens Hunts there
+//   RB-11 what the Shop sells the party now stands among the goals, at the sum its own button takes, and opens the Shop
 //   RB-4  drawn on a return to a running hunt, in English, Portuguese and Polish, on a computer, a small laptop and a phone: every word whole, inside the
 //         window, 12 px or more; its links open their windows; a report opened with no absence has none of it
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -27,7 +28,7 @@ const HOUR = 3600000, SID = '5d1c0f2e-0000-4000-8000-000000000001', NOW = 176070
 const line = (slot, facts = {}, over = {}) => ({ slot, kind: 'away', session: SID, at: NOW - HOUR, ...over, facts: { gone: HOUR, xp: 1000, lvFrom: 17, lvTo: 18, looted: 500, paid: 120, kills: 40, ...facts } });
 
 async function pure(base = ROOT) {
-  const fails = [], { sinceOf, levelGoal, placeLine, rewardGoal, abilityGoal } = await import(pathToFileURL(join(base, 'src/shell/windows/report-back.js')).href);
+  const fails = [], { sinceOf, levelGoal, placeLine, rewardGoal, abilityGoal, shopGoal } = await import(pathToFileURL(join(base, 'src/shell/windows/report-back.js')).href);
   const is = (id, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) fails.push(id + ' reads ' + JSON.stringify(got) + ', not ' + JSON.stringify(want)); };
   const two = [line(0), line(1, { xp: 1200, kills: 43, lvFrom: 18 })], of = (lines, ms = 11 * HOUR) => sinceOf({ lines, ms });
   is('RB-1 two heroes', of(two), { xp: 2200, levels: 1, coins: 1000, paid: 240, kills: 43 });
@@ -53,12 +54,25 @@ async function pure(base = ROOT) {
   is('RB-7 two rewards', (rewardGoal(withQuests(['iron', true], ['fish', true])) || [])[2], '2 Rewards Ready');
   is('RB-7 none', rewardGoal(withQuests(['fish', false])), null);
   const back = readFileSync(join(base, 'src/shell/windows/report-back.js'), 'utf8'), foot = readFileSync(join(base, 'src/shell/windows/report-foot.js'), 'utf8');
-  is('RB-7 on the report', /next = \[goal [^\n]*\n\s*rewardGoal\(cs\), bar, /.test(back), true);
+  is('RB-7 on the report', /next = \[goal [^\n]*\n\s*rewardGoal\(cs\), shop, bar, /.test(back), true);
   /* RB-9: abilities the hero has and uses in no slot stand among the goals, and an empty board gives them its place */
   const slots = (held) => held.map((id) => ({ action: { type: 'ability', id }, enabled: true, conditions: [] })), BARS = (held) => ({ preset: 0, role: 'mage', discipline: 'destruction', slots: slots(held) });
   const caster = (...held) => ({ slot: 0, status: 'open', record: { residue: {} }, read: (k) => (k === 'hunt_settings' ? BARS(held) : k === 'skills' ? { magic: { xp: 1, level: 16 } } : null) });
   is('RB-9 two waiting', (abilityGoal(caster('arcane_barrier', 'fireball')) || []).slice(0, 3), ['bar', 'Available Abilities', '2']);
   is('RB-9 none waiting', abilityGoal(caster('arcane_barrier', 'fireball', 'frost_lance', 'living_flame')), null);
+  /* RB-11: what the Shop sells the party now stands among the goals at the sum its one button takes, and nothing it can't pay for (played 2026-12-31: a party back
+     at Level 17 in Bronze, with the gold for every Iron weapon, was told of none) */
+  const offers = ['iron_sword', 'copper_ring', 'leather_gloves'].map((item, i) => ({ offer: 'equip.' + item, item, kind: 'gear', price: [21000, 180, 120][i] }));
+  const rich = (slot, purse) => ({ slot, status: 'open', record: { residue: {} }, read: (k) => ({ name: 'Edda' + slot, inventory: {}, equipment: { weapon: 'bronze_sword' }, skills: Object.fromEntries(['defense', 'melee', 'ranged', 'magic'].map((x) => [x, { level: 17, xp: 0 }])), level: { xp: 1, level: 17, into: 0, need: 100 },
+    shop: { offers, bids: {} }, bag_rules: { locked: [], loot: {} }, wallet: { gold: purse }, gold: purse, state: { bank_cap: 40, gold: purse, name: 'Edda' + slot } })[k] });
+  const party = (purse) => [rich(0, purse), rich(1, purse)], { outfitPlan, outfitHeroes } = await import(pathToFileURL(join(base, 'src/shell/party-outfit.js')).href), { gold } = await import(pathToFileURL(join(base, 'src/render/format.js')).href);
+  const lot = party(90000), sum = outfitPlan(outfitHeroes(lot[0], lot), 90000), said = shopGoal ? shopGoal(lot[0], lot) : null;
+  is('RB-11 the Shop holds upgrades (CONTROL)', !!sum && sum.total > 42000, true);
+  is('RB-11 the Shop\'s own sum', said && said.slice(0, 3), ['shop', 'Shop Upgrades', gold(sum ? sum.total : 0)]);
+  is('RB-11 it opens the Shop', said && said[4], { win: 'shop', tab: null, find: null });
+  is('RB-11 nothing the purse can\'t pay for', shopGoal ? shopGoal(party(510)[0], party(510)) : 'none', null);
+  is('RB-11 on the report', /rewardGoal\(cs\), shop, bar, /.test(back), true);
+  is('RB-10 nor beside the foot\'s own button to it', /way \|\| foot \|\| \(cur\.live/.test(back) && /foot: !!town && town\.primary === 'ground'/.test(readFileSync(join(base, 'src/shell/windows/report-side.js'), 'utf8')), true);
   /* RB-10: a hunt still on names the ground to move on to once, in the foot, where it opens Hunts (played in Portuguese and Polish 2026-12-30: said twice, it took the
      goals a second line and an open Rare's comparison ran under the buttons at 1366x768) */
   is('RB-10 the goals leave the next ground to the foot', /\(cur\.live && outgrownNow\(cs\)\) \? null : placeGoal/.test(back) && /attr\(door, 'data-hs-goto', next \? gotoKey/.test(foot), true);
@@ -129,16 +143,19 @@ const MUTANTS = [
   ['RB-3 a hero with no rate counts as due now', BACK, 'list.every((x) => x.ms !== null)', 'true'],
   ['RB-5 the label waits for a Level nobody gives it', BACK, "t('early.nu_ground', { level: n.level })", "t('early.nu_ground')"],
   ['RB-7 the rewards are said with none to claim', BACK, "return count ? ['quests'", "return true ? ['quests'"],
-  ['RB-7 the goals leave the rewards out', BACK, '        rewardGoal(cs), bar, way', '        bar, way'],
+  ['RB-7 the goals leave the rewards out', BACK, '        rewardGoal(cs), shop, bar, way', '        shop, bar, way'],
+  ['RB-11 the report names another sum than the Shop', BACK, 'gold(plan.total)', 'gold(plan.left)'],
+  ['RB-11 the Shop\'s upgrades go unsaid', BACK, 'rewardGoal(cs), shop, bar, way', 'rewardGoal(cs), bar, way'],
+  ['RB-10 the next ground is said beside the foot\'s button', BACK, 'way || foot || (cur.live', 'way || (cur.live'],
   ['RB-9 abilities in use count as waiting', BACK, 'set.slots, set.discipline', '[], set.discipline'],
-  ['RB-10 the next ground is said twice', BACK, 'way || (cur.live && outgrownNow(cs)) ?', 'way ?'],
+  ['RB-10 the next ground is said twice', BACK, 'way || foot || (cur.live && outgrownNow(cs)) ?', 'way ?'],
   ['RB-8 the way on pushes Return to Town along', 'src/shell/windows/report-foot.js', 'again.before(goOn)', 'again.after(goOn)'],
   ['RB-6 a hunt has the room of the town', 'src/shell/windows/report-stage.js', 'OPEN_SHORT_PX[under] || SHORT_PX', 'SHORT_PX'],
   ['RB-6 under the next ground the heroes stand tall', 'src/shell/windows/report-stage.js', 'wait.length > 0 || on2.next ||', 'wait.length > 0 ||'],
   ['RB-6 a climb\'s heroes stand tall on a small laptop', 'src/shell/windows/report-stage.js', ', .re-top:not([hidden], [data-kind="train"])', ''],
   ['RB-4 every Rare of the hunt is counted', BACK, 'p.foundBy === a.slot && p.atMs > a.at', 'p.foundBy === a.slot'],
   ['RB-4 every report has the band', BACK, 'const on = !!ret && !!cur', 'const on = !!cur'],
-  ['RB-4 the band is never painted', 'src/shell/windows/report-side.js', "patchBack(q('.rp-back'), ctx, { ret, cur, cards, heroes, first, way });", ''],
+  ['RB-4 the band is never painted', 'src/shell/windows/report-side.js', "patchBack(q('.rp-back'), ctx, { ret, cur, cards, heroes, first, way, foot: !!town && town.primary === 'ground' });", ''],
   ['RB-4 a long language runs out of the window', 'src/styles/report.css', '.rp-back dl { display: flex; flex-wrap: wrap;', '.rp-back dl { display: flex; width: max-content;'],
 ];
 const g = { guard: 'tests/return-band.mjs', green: 'a return says what came in since the last visit and what is next, in three languages and on every size', pure: () => pure(), checks, mutants: MUTANTS, companion: {}, judges: { 'RB-1': (over) => planted(over, pure), 'RB-2': (over) => planted(over, pure), 'RB-3': (over) => planted(over, pure), 'RB-5': (over) => planted(over, pure), 'RB-6': (over) => planted(over, pure), 'RB-7': (over) => planted(over, pure), 'RB-8': (over) => planted(over, pure), 'RB-10': (over) => planted(over, pure), 'RB-9': (over) => planted(over, pure) } };

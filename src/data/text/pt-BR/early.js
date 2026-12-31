@@ -137,6 +137,7 @@ export const EARLY = {
   rb_since: 'Desde a Última Visita',
   rb_next: 'Próximas Metas',
   rb_abilities: 'Habilidades Disponíveis',
+  rb_shop: 'Melhorias na Loja',
   rb_rares: 'Raros Encontrados',
   rb_cost: 'Custo dos Suprimentos {gold}',
   rb_level: 'Nível {level}',

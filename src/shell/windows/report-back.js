@@ -4,7 +4,7 @@
 //
 //   SINCE LAST VISIT   XP Gained, Gold Collected, Kills and Rares Found between the last visit and this one, the party's sums. Left out where
 //                      the header already says it (the whole hunt ran while the player was away) and where a hero's part is not known.
-//   NEXT GOALS         the nearest Level, the quest rewards to claim, the hunt or hunting ground to go to, and the hunting task held.
+//   NEXT GOALS         the nearest Level, the quest rewards to claim, what the Shop sells the party now, the hunt or hunting ground to go to, and the hunting task held.
 // Only on a return (../return-report.js returnOf). Display and links only: every number is the difference of two server answers
 // (../away-recap.js `facts`), a section's, or the ground's own data.
 //
@@ -18,13 +18,14 @@ import { rows, text, prop, cls, attr, element } from '../../render/paint.js';
 import { whole, gold, shortTime, MINUS } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { levelOf } from '../../session/character-sections.js';
-import { nameOf, skillsOf } from '../../session/item-sections.js';
+import { goldOf, nameOf, skillsOf } from '../../session/item-sections.js';
 import { analyzerOf, settingsOf } from '../../session/hunt-sections.js';
 import { piecesOf, piecesFoundIn } from '../../session/piece-sections.js';
 import { pathShows } from '../../session/path-sections.js';
 import { rewardsReady } from '../../session/quest-sections.js';
 import { tallyOf, heldOn, tallyLine } from '../../session/tally-sections.js';
 import { AWAY_MIN_MS, ONE_SPAN_MS } from '../away-recap.js';
+import { outfitHeroes, outfitPlan } from '../party-outfit.js';
 import { goneOf } from '../return-report.js';
 import { barGroups, groupOffers } from '../bar-groups.js';
 import { adviceOf, nextGroundFrom } from '../hunt-list.js';
@@ -99,6 +100,13 @@ export function abilityGoal(cs) {
   return n ? ['bar', t('early.rb_abilities'), whole(n), '', { win: 'configure-action', tab: null, find: null }] : null;
 }
 
+/** What the Shop has on sale for the party now, at the sum its one button takes, or null: a night's gold was never said to buy anything (played 2026-12-31: a party
+    came back at Level 17 in Bronze with every Iron piece in its purse, and the report, Hunts and the Tasks list named none). It opens the Shop. Fewer than two pieces: none. */
+export function shopGoal(cs, heroes) {
+  const plan = outfitPlan(outfitHeroes(cs, heroes), goldOf(cs));
+  return plan ? ['shop', t('early.rb_shop'), gold(plan.total), '', { win: 'shop', tab: null, find: null }] : null;
+}
+
 /* where to hunt next: the one recommendation when it is another ground than this, else the next ground (or the Tower) by Level */
 function placeGoal(cs, hunt) {
   const best = nextGroundFrom(hunt, adviceOf(cs)), next = best ? null : nextPlace((levelOf(cs) || {}).level, hunt);
@@ -115,8 +123,8 @@ function taskGoal(ctx, cs, hunt, full) {
 }
 
 /** Paint the band. `ret` returnOf's answer (null: no return), `cur` the card told, `cards` the hunt's by hero slot, `heroes` the account's, `first` the
-    first hunt of all (its recruits lead), `way` whether the stage already draws where to go next. */
-export function patchBack(el, ctx, { ret, cur, cards, heroes, first, way }) {
+    first hunt of all (its recruits lead), `way` whether the stage already draws where to go next, `foot` whether the foot's own button goes there. */
+export function patchBack(el, ctx, { ret, cur, cards, heroes, first, way, foot = false }) {
   const on = !!ret && !!cur && kindOf(cur) !== 'train', cs = ctx.character;
   let since = [], next = [];
   if (on) {
@@ -129,9 +137,9 @@ export function patchBack(el, ctx, { ret, cur, cards, heroes, first, way }) {
         rares > 0 ? ['rares', t('early.rb_rares'), whole(rares), ''] : null];
     }
     if (!first) {
-      const bar = abilityGoal(cs), goal = levelGoal(own.map((o) => levelLeft(ctx, o, !!cur.live)).filter(Boolean));
+      const bar = abilityGoal(cs), shop = shopGoal(cs, heroes), goal = levelGoal(own.map((o) => levelLeft(ctx, o, !!cur.live)).filter(Boolean));
       next = [goal ? ['level', t('ironhud.next_level'), goal.ms !== null ? shortTime(goal.ms) : whole(goal.xp) + ' XP', [goal.alike ? '' : goal.name, t('early.rb_level', { level: goal.level + 1 })].filter(Boolean).join(', ')] : null,
-        rewardGoal(cs), bar, way || (cur.live && outgrownNow(cs)) ? null : placeGoal(cs, cur.hunt), taskGoal(ctx, cs, cur.hunt, !!bar)];   // an empty board gives its place to new abilities; the ground to move on to is in the foot already, and twice took the goals a second line
+        rewardGoal(cs), shop, bar, way || foot || (cur.live && outgrownNow(cs)) ? null : placeGoal(cs, cur.hunt), taskGoal(ctx, cs, cur.hunt, !!(bar || shop))];   // an empty board gives its place to new abilities and gear; the ground to move on to is in the foot already, and twice took the goals a second line
     }
   }
   since = since.filter(Boolean); next = next.filter(Boolean);

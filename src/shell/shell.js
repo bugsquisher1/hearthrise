@@ -39,7 +39,7 @@
 //
 // Mounted by src/app/world-pane.js over one character's World.
 // ════════════════════════════════════════════════════════════════════════
-import { phoneQuery } from '../render/mobile-query.js'; import { uiIron, ironSeen } from '../render/ui-skin.js'; import { phoneLook, phonePage } from '../render/phone-look.js'; import { mountPhone, NO_PHONE } from './widgets/iron-door.js'; import { styleOffered } from '../render/ui-style.js';
+import { phoneList } from '../render/mobile-query.js'; import { uiIron, ironSeen } from '../render/ui-skin.js'; import { phoneLook, phonePage } from '../render/phone-look.js'; import { mountPhone, NO_PHONE } from './widgets/iron-door.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js'; import { markup } from '../render/paint.js'; import { calmLoops } from './calm-loops.js';
 import { createWindowManager, DOCK_EDGE, DOCK_GAP } from './window-manager.js';
 import { mountClickShield } from './click-shield.js';
@@ -107,7 +107,7 @@ const EXTRA_EVENTS = Object.freeze(['input', 'keydown', 'contextmenu', 'pointerd
 export function mountShell(root, o) {
   const opts = o || {};
   const host = opts.host || window;
-  const doc = host.document, phoneMq = host.matchMedia(phoneQuery(host));
+  const doc = host.document, phoneMq = phoneList(host), isPhone = () => phoneMq.matches;
   const reducedMotion = () => motionReduced(host);   // the device's, or the player's own (Settings, Reduced Motion)
 
   const shell = doc.createElement('div');
@@ -129,7 +129,7 @@ export function mountShell(root, o) {
   const wm = createWindowManager({
     windows: SHELL_WINDOWS,
     sizeOf: (id) => sizes.read(id), placeOf: (id) => places.read(id),
-    isPhone: () => phoneMq.matches, whole: () => phoneLook(doc), iron: () => uiIron(doc),   // ?ui=iron (src/render/ui-skin.js): rows take their size class
+    isPhone, whole: () => phoneLook(doc), iron: () => uiIron(doc),   // ?ui=iron (src/render/ui-skin.js): rows take their size class
     leftDock: () => leftDockOf(shell, worldHud, DOCK_EDGE, DOCK_GAP),
     world: () => ({ width: shell.clientWidth, height: shell.clientHeight }),
     reducedMotion, byHand: handHeld, pressIn: menuWindow, keep: aside.keep,   // the player's close of Chat keeps it shut (./start-open.js)
@@ -147,7 +147,7 @@ export function mountShell(root, o) {
     account: opts.account || null,
     alerts: opts.alerts || null,
     goTo: opts.goTo || null,
-    isPhone: () => phoneMq.matches, iron: () => uiIron(doc), styleOffered: () => styleOffered(doc.defaultView), reducedMotion, place: () => placeWidgets(),   // place: a widget that grew without a resize (the fight panel's fold, hud-room.js BAR_FOLD) asks for a pass
+    isPhone, iron: () => uiIron(doc), reducedMotion, place: () => placeWidgets(),   // place: a widget that grew without a resize (the fight panel's fold, hud-room.js BAR_FOLD) asks for a pass
     now: () => host.performance.now(), passNow() { const at = host.performance.now(); if (passAt === null || !(at - passAt <= PASS_STALE_MS)) passAt = at; return passAt; }, // TR-9 (DISPLAY_TICK_MS)
     show(id) { if (hud.row(id)) hud.setVisible(id, true); else wm.open(id); },
   };
@@ -335,7 +335,7 @@ export function mountShell(root, o) {
   /* Every panel ends above the floor and the screen's plates clear what they would cover (./hud-room.js). */
   /* Where the camera frames the hero in a hunt: the middle of the World the docked widgets leave (insetNow), in page px. */
   const heroAt = () => { if (!fightOn(opts)) return null; const b = shell.getBoundingClientRect(), i = insetNow(false); return { x: b.left + (i.left + b.width - i.right) / 2, y: b.top + (i.top + b.height - i.bottom) / 2 }; };
-  const { roomForStack, liftMoved, clearPlates, dockCoach, heroUnder, onSpot } = createHudRoom({ hud, worldHud, screenHud, layer, isPhone: () => phoneMq.matches, gap: DOCK_EDGE, heroAt, heroDrawn: o && o.heroAt });
+  const { roomForStack, liftMoved, clearPlates, dockCoach, heroUnder, onSpot } = createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap: DOCK_EDGE, heroAt, heroDrawn: o && o.heroAt });
   /* A widget that stacks sits under the widgets it names (./widget-stack.js). */
   const stackWidgets = createWidgetStack({ hud, worldHud, screenHud });
 
@@ -565,7 +565,7 @@ export function mountShell(root, o) {
   host.addEventListener('resize', onResize);
   followSummary();
   /* A widget's title drags it (desktop) and its dash folds it (src/shell/widget-move.js). */
-  const offMoves = mountWidgetMoves({ boxes: [worldHud, screenHud], hud, host, isPhone: () => phoneMq.matches, place: placeWidgets, refresh });
+  const offMoves = mountWidgetMoves({ boxes: [worldHud, screenHud], hud, host, isPhone, place: placeWidgets, refresh });
   paintWidgets(); phoneHud = mountPhone(ctx, worldHud); if (phoneLook(doc)) placeWidgets();
   coach();
   /* A death opens its popup (death-popup.js), on mount too: a death while away shows on return. The play cap's refusal opens its own,

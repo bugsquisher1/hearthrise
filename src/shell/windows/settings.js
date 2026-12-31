@@ -11,8 +11,8 @@
 // patched in place through paint.js, so a search or a toggle never rebuilds it.
 // ════════════════════════════════════════════════════════════════════════
 import { SETTINGS, SETTING_CATEGORIES } from '../../data/settings.js';
-import { read, write, search } from '../settings-model.js';
-import { visible, categoriesFor } from '../settings-shown.js';
+import { read, search } from '../settings-model.js';
+import { choose, visible, categoriesFor } from '../settings-shown.js';
 import { keyLabel } from '../launcher.js';
 import { attr, cls, prop, text } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -150,7 +150,7 @@ renderSettings.act = function actSettings(ctx, body, action, ev, el) {
     const r = SETTINGS.find((x) => x.id === el.getAttribute('data-sid'));
     if (!r) return;
     if (actDiscord(ctx, keptOf(root), r, el.checked, () => renderSettings.patch(body, ctx))) return renderSettings.patch(body, ctx);
-    write(ctx, r, r.type === 'toggle' ? el.checked : r.type === 'slider' ? Number(el.value) : el.value);
+    choose(ctx, r, r.type === 'toggle' ? el.checked : r.type === 'slider' ? Number(el.value) : el.value);
   } else if (action === 'discord' && ev.type === 'click') {
     pressDiscord(ctx, keptOf(root), () => renderSettings.patch(body, ctx));
   } else if (action === 'run' && ev.type === 'click') {

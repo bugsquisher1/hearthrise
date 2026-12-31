@@ -564,7 +564,7 @@ const MUTANTS = [
   ['ST-14 the page in play never hears the team', 'src/app/site-notice.js', '{ heard: (text) => { heard = true; heardTeam(win, uiOf(text)); } }', '{ heard: (text) => { heard = true; if (!win.document.querySelector("main.game")) heardTeam(win, uiOf(text)); } }'],
   ['ST-14 a computer that went back to the old interface stays on it', 'src/render/ui-skin.js', "return pick === 'off' && asks(win, COMPUTER_QUERY) ? '' : pick;", 'return pick;'],
   ['ST-14 a computer is offered the old interface', 'src/render/ui-style.js', '!asks(win, COMPUTER_QUERY) && ', ''],
-  ['ST-14 a pick is read and never kept', 'src/shell/settings-model.js', "  if (b.store === 'style') return setStyle(ctx.doc.defaultView, value);\n", ''],
+  ['ST-14 a pick is read and never kept', 'src/shell/settings-shown.js', "? setStyle(ctx.doc.defaultView, value)", '? true'],
   ['ST-7 the new Settings is drawn for everyone', 'src/shell/windows/settings.js', 'if (ctx && uiIron(ctx.doc)) return', 'if (ctx) return'],
 ];
 

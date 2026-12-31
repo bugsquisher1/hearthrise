@@ -14,7 +14,7 @@ import '../../data/text/late/setwin.js';
 import { PAGES, PAGE_INDEX, PAGE_OF, ROWS } from '../../data/settings-iron.js';
 import { nameOf } from '../../session/item-sections.js';
 import { read, write } from '../settings-model.js';
-import { pageShown, visible } from '../settings-shown.js';
+import { choose, pageShown, visible } from '../settings-shown.js';
 import { IK } from '../../render/iron-kit.js';
 import { attr, markup, prop, text } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -128,7 +128,7 @@ export function actIron(ctx, root, action, ev, el, repaint) {
     const r = ROWS[el.getAttribute('data-sid')];
     if (!r) return false;
     v.undo = null; v.copied = '';
-    if (!actPrivacy(ctx, v, r, el.value, repaint)) write(ctx, r, r.type === 'slider' ? Number(el.value) : el.value);
+    if (!actPrivacy(ctx, v, r, el.value, repaint)) choose(ctx, r, r.type === 'slider' ? Number(el.value) : el.value);
     return true;
   }
   if (action.startsWith('acc-')) return actAccount(ctx, root, v, action, ev, repaint);

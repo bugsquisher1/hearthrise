@@ -33,7 +33,7 @@ import { primaryOf, confirmWords, sellCatIds, huntLoot, eatBlock, sameAsWorn } f
 import { lootChoices, choicesFor, planBlock, dispatchBlock } from '../../loot-dispatch.js';
 import { pocketHtml, patchCount, patchNeed } from './pockets.js';
 import { nameWithTraits, traitWords } from '../../piece-words.js';
-import { phoneQuery } from '../../../render/mobile-query.js';
+import { onPhone } from '../../../render/phone-look.js';
 import { elsewhereHtml, patchElsewhere } from './elsewhere.js';
 import { kindPickHtml, kindRowHtml, patchKinds, kindsHeld } from '../kind-row.js';
 import { ringTabHtml, ringPaneHtml, patchRing } from './key-ring.js';
@@ -202,7 +202,7 @@ function patchBagPane(root, st, ctx) {
   const { sc } = st;
   const pane = root.querySelector('[data-pane="bag"]');
   const view = ctx.doc.defaultView;
-  const spaces = freeSpaces(st, !!view && view.matchMedia(phoneQuery(view)).matches);
+  const spaces = freeSpaces(st, onPhone(view));
   rows(pane.querySelector('.hw-pockets'), st.shown.concat(Array.from({ length: spaces }, (_, i) => ({ space: i }))), {
     key: (r) => (r.space === undefined ? r.id : ' space:' + r.space),
     build: (r) => element(ctx.doc, r.space === undefined ? pocketHtml(r.id, ctx.glyphs) : '<li class="hw-pocket is-space" aria-hidden="true"></li>'),

@@ -42,7 +42,7 @@ import { stripUnits } from './party-unit.js';
 import { markPlayer, playerTargetOf } from '../shell/context-menu.js';
 import { t } from '../render/player-text.js';
 import { lowerFirst } from '../render/format.js';
-import { phoneQuery } from '../render/mobile-query.js';
+import { phoneList } from '../render/mobile-query.js';
 import { uiIron } from '../render/ui-skin.js';
 import { recruitsOf } from '../session/recruit-sections.js';
 import { companyOf, inviteAll, inviting, inviteAsk, groupedLine } from '../shell/own-party.js';
@@ -306,7 +306,7 @@ export function mountCharacterStrip(host, o) {
      (.is-names): each stands over two lines in the line's room, the viewed hero's whole before any other's. Judged again only when what decides it moves (the lines and names, and the room), so a still strip writes nothing. The room moves after a patch
      too (a hunt takes the place away, the launchers come), hence the observer. */
   const beside = Array.from(host.querySelectorAll('.char-place, .char-strip-tools'));
-  const phone = win.matchMedia ? win.matchMedia(phoneQuery(win)) : null;
+  const phone = phoneList(win);
   let fitKey = '';
   /* A TAB NEVER NARROWS (three blind players, 2026-12-20: "Working: Smelt Bronze Bars" became "In town", every tab beside it moved and the press
      landed on the wrong hero): each keeps the widest it has stood, slot -> px, up to its equal share of the row's room. */
@@ -331,7 +331,7 @@ export function mountCharacterStrip(host, o) {
     const cut = () => read.some((e) => e.scrollWidth > e.clientWidth);   // no slack: half a pixel over is an ellipsis ("Working: Cook Shri...")
     cls(host, 'is-names', false);
     for (const step of PHONE_STEPS) cls(host, step, false);
-    const rows = tabs.map((b) => b.parentElement), small = !!phone && phone.matches;
+    const rows = tabs.map((b) => b.parentElement), small = !!phone?.matches;
     const loose = () => { for (const r of rows) style(r, 'min-width', ''); };
     loose();
     for (const tight of [false, true]) {

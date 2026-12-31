@@ -18,7 +18,7 @@ import { motionReduced } from '../../render/motion.js';
 import { bytesOf, readsTrue } from '../../render/true-pixels.js';
 import { zoomFor, isUltrawide, phoneZoom, frameView, viewAt, INSET_PARTS, cleanInset, sameInset, fightLook, autoHuntZoom, followCam } from '../core/camera.js';
 import { GRIDS } from '../../data/world/art-budget.js';
-import { phoneQuery } from '../../render/mobile-query.js';
+import { phoneList } from '../../render/mobile-query.js';
 import { phoneLook } from '../../render/phone-look.js';
 import { sizeNow } from '../../render/device-px.js';
 import { composeFrame, hitsUnder } from '../core/compose.js';
@@ -129,7 +129,7 @@ export function createCanvasBackend(o) {
   let zoomPick = null;
   /* the hunt's auto zoom (autoZoom): the step taken, the step wanted and since when, a fade under way; the eased follow's last frame */
   let autoPick = null, zoomWant = null, zoomWantAt = 0, zoomCut = false, followAt = 0, zoomSettled = true;
-  const phoneList = win.matchMedia ? win.matchMedia(phoneQuery(win)) : null, phoneMq = () => !!(phoneList && phoneList.matches);   // one list, asked every frame
+  const phones = phoneList(win), phoneMq = () => !!phones?.matches;   // one list, asked every frame
   let zoomOwn = false, rise = 0;   // the viewer picked a step itself (setZoom `own`); the medallion's rise over the World's foot in a hunt, kept while a window hides it (setInset)
   const classStep = () => zoomFor(win.innerWidth * size, 1, GRIDS.base, null, win.innerHeight * size);   // the screen class's CSS px per art px
   const wideStep = () => (autoPick !== null && autoPick < classStep() ? autoPick : null);

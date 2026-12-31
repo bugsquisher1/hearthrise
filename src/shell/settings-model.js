@@ -19,7 +19,6 @@ import { floatShown, withFloat } from '../hunt-view/float-prefs.js';
 import { switchOn, setSwitch, switchValue, setSwitchValue, switchWord, setSwitchWord } from '../session/player-switch.js';
 import { devicePref, setDevicePref } from '../render/device-prefs.js';
 import { uiIron } from '../render/ui-skin.js';
-import { setStyle } from '../render/ui-style.js';
 import { serverNowOf } from '../session/hunt-sections.js';
 import { pageLang, fold } from '../data/lang.js';
 
@@ -76,7 +75,6 @@ export function write(ctx, row, value) {
   if (b.store === 'hud') return ctx.hud.setVisible(b.id, value);
   if (b.store === 'device') { setDevicePref(ctx.doc.defaultView, b.id, row.type === 'toggle' ? (value ? 'on' : 'off') : value); return true; }
   if (b.store === 'screen') return fullScreen(ctx.doc, value);
-  if (b.store === 'style') return setStyle(ctx.doc.defaultView, value);
   if (b.store === 'set') {
     const to = b.sets.find((s) => s.id === value);
     return !!to && to.picks.map(([sw, v]) => setSwitchTo(peersOf(ctx), sw, v, serverNowOf(ctx.character))).some(Boolean);

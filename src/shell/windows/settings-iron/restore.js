@@ -6,8 +6,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/setwin.js';
 import { restorable } from '../../../data/settings-iron.js';
-import { read, write } from '../../settings-model.js';
-import { visible } from '../../settings-shown.js';
+import { read } from '../../settings-model.js';
+import { choose, visible } from '../../settings-shown.js';
 import { IK } from '../../../render/iron-kit.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
@@ -40,12 +40,12 @@ export function actRestore(ctx, v, action) {
   if (action === 'restore') { v.ask = true; return true; }
   if (action === 'restore-no') { v.ask = false; return true; }
   if (action === 'restore-yes') {
-    const done = v.cat === 'controls' ? setKeys(ctx, keyDefaults()) : changedOn(ctx, v.cat).map((c) => { write(ctx, c.row, c.back); return c; });
+    const done = v.cat === 'controls' ? setKeys(ctx, keyDefaults()) : changedOn(ctx, v.cat).map((c) => { choose(ctx, c.row, c.back); return c; });
     Object.assign(v, { ask: false, undo: done, copied: '', note: '' });
     return true;
   }
   if (action === 'undo' && v.undo) {
-    if (v.cat === 'controls') setKeys(ctx, v.undo); else for (const c of v.undo) write(ctx, c.row, c.was);
+    if (v.cat === 'controls') setKeys(ctx, v.undo); else for (const c of v.undo) choose(ctx, c.row, c.was);
     v.undo = null;
     return true;
   }

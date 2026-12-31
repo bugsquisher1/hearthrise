@@ -24,7 +24,7 @@
 //         a tablet turned) redraws it and tells the page (UI_SKIN_EVENT), which mounts the game again in that skin (src/app/boot.js).
 // A display preference of this device: nothing gates or spends on it.
 // ════════════════════════════════════════════════════════════════════════
-import { MOBILE_QUERY, phoneQuery } from './mobile-query.js';
+import { MOBILE_QUERY, phoneList, upright } from './mobile-query.js';
 
 export const UI_SKIN_KEY = 'hr-ui-skin';
 /** What the team's file last said on this device. */
@@ -49,11 +49,11 @@ export const skinFor = (pick, team, computer) => (team !== 'off' && (pick ? pick
 /** The skin drawn: the one that stands, except on a phone, which keeps today's game unless the device picked the new phone look (`look`). Pure. */
 export const skinDrawn = (picked, phone, look = false) => (phone ? (look ? 'iron' : '') : picked || '');
 
-export const asks = (win, q) => typeof win.matchMedia === 'function' && win.matchMedia(q).matches;
-export const kept = (win, k) => (win.HearthriseStorage ? win.HearthriseStorage.get(k) || '' : '');
+export const asks = (win, q) => !!win.matchMedia?.(q).matches;
+export const kept = (win, k) => win.HearthriseStorage?.get(k) || '';
 /** The pick that counts here: an "off" kept from before is none on a computer. */
 export const pickOf = (win) => {
-  const { pick } = pickUiSkin(win.location && win.location.search, kept(win, UI_SKIN_KEY));
+  const { pick } = pickUiSkin(win.location?.search, kept(win, UI_SKIN_KEY));
   return pick === 'off' && asks(win, COMPUTER_QUERY) ? '' : pick;
 };
 /** The skin that stands for `win` on any screen but a phone's. */
@@ -81,31 +81,30 @@ export const UI_SKIN_EVENT = 'hr-ui-skin';
 /** Read the switch and write data-ui on `win`'s <html> as the skin drawn (skinDrawn), and keep it so as the phone query changes.
     The skin drawn now ('' when off or on a phone). */
 export function mountUiSkin(win) {
-  const store = win.HearthriseStorage || null;
-  const { store: keep } = pickUiSkin(win.location && win.location.search, null), look = !!win.document.documentElement.getAttribute('data-upright'), skin = skinPicked(win) || (look && !asks(win, COMPUTER_QUERY) ? 'iron' : '');   // its tablet held sideways
-  if (store && keep === '') store.remove(UI_SKIN_KEY);
-  else if (store && keep) store.set(UI_SKIN_KEY, keep);
-  const phone = typeof win.matchMedia === 'function' ? win.matchMedia(phoneQuery(win)) : null;
+  const store = win.HearthriseStorage, root = win.document.documentElement;
+  const { store: keep } = pickUiSkin(win.location?.search, null), look = upright(win), skin = skinPicked(win) || (look && !asks(win, COMPUTER_QUERY) ? 'iron' : '');   // its tablet held sideways
+  if (keep === '') store?.remove(UI_SKIN_KEY);
+  else if (keep) store?.set(UI_SKIN_KEY, keep);
+  const phone = phoneList(win);
   const draw = () => {
-    const off = kept(win, UI_TEAM_KEY) === 'off', small = !!(phone && phone.matches);
-    const on = skinDrawn(skin && !off ? skin : '', small, look && !off);
-    win.document.documentElement[small && on ? 'setAttribute' : 'removeAttribute']('data-phone', 'fight');
+    const off = kept(win, UI_TEAM_KEY) === 'off', small = !!phone?.matches;
+    const on = off ? '' : skinDrawn(skin, small, look);
+    root[small && on ? 'setAttribute' : 'removeAttribute']('data-phone', 'fight');
     ironSheet(win.document, on === 'iron');
     if (on === 'iron') SEEN.add(win.document);
-    for (const el of [win.document.documentElement, win.document.body]) {   // body too: tokens.css's iron block must beat body[data-theme]
-      if (el) { if (on) el.setAttribute('data-ui', on); else el.removeAttribute('data-ui'); }
+    for (const el of [root, win.document.body]) {   // body too: tokens.css's iron block must beat body[data-theme]
+      el?.[on ? 'setAttribute' : 'removeAttribute']('data-ui', on);
     }
     return on;
   };
-  const form = () => (win.document.documentElement.getAttribute('data-phone') ? 'phone' : '');   // a turned tablet keeps the skin, not the screens
-  let drawn = draw(), shape = form();
+  let drawn = draw();
   const again = () => {
-    const was = drawn + shape;
-    drawn = draw(); shape = form();
-    if (drawn + shape !== was && typeof win.dispatchEvent === 'function') win.dispatchEvent(new win.CustomEvent(UI_SKIN_EVENT, { detail: drawn }));
+    const was = drawn;
+    drawn = draw();
+    if ((drawn !== was || (look && drawn))) win.dispatchEvent(new win.CustomEvent(UI_SKIN_EVENT, { detail: drawn }));   // a turned tablet keeps the skin, not the screens
   };
   DRAWS.set(win, again);
-  if ((skin || look) && phone && typeof phone.addEventListener === 'function') phone.addEventListener('change', again);
+  phone?.addEventListener?.('change', again);
   return drawn;
 }
 
@@ -138,4 +137,4 @@ const SEEN = new WeakSet();
 export const ironSeen = (doc) => SEEN.has(doc);
 
 /** Is the new interface DRAWN in `doc` (picked, and not on a phone)? Every JS check of the skin reads this, the same attribute the CSS reads. */
-export const uiIron = (doc) => !!(doc && doc.documentElement && doc.documentElement.getAttribute('data-ui') === 'iron');
+export const uiIron = (doc) => doc?.documentElement?.getAttribute('data-ui') === 'iron';

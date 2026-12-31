@@ -759,7 +759,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
 const CSS = 'src/styles/phone.css', PAGE = 'src/styles/phone-pages.css', HUD = 'src/shell/widgets/phone-hud.js', LISTS = 'src/styles/phone-lists.css', MORE = 'src/shell/widgets/phone-more.js';
 const MUTANTS = [
   ['PF-14 Sell asks over the find\'s own facts', 'src/styles/phone-pages.css', '.rr-msg:not(:empty) { order: 4; position: sticky; top: auto;', '.rr-msg:not(:empty) { order: 4;'],
-  ['PF-1 the new screens on for every phone', 'src/render/ui-skin.js', "look = !!win.document.documentElement.getAttribute('data-upright')", 'look = true'],
+  ['PF-1 the new screens on for every phone', 'src/render/ui-skin.js', "look = upright(win)", 'look = true'],
   ['PF-1 the switch is not kept', 'src/platform/load-shell.js', "if (asked && store) store.set('hr-phone-look', asked[1]);", ''],
   ['PF-2 the World starts under a hero strip that is not there', CSS, '.hs-shell { inset: 0; }', '.hs-shell { }'],
   ['PF-3 Combat Rules squeezed into the old plaque\'s five columns', CSS, 'grid-template: none / repeat(2, minmax(0, 1fr));', 'grid-template-columns: repeat(2, minmax(0, 1fr));'],

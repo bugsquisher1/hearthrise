@@ -8,12 +8,17 @@
 // src/platform/load-shell.js reads the switch before the first paint (the card that asks to turn the phone goes by it) and writes data-upright on
 // <html>. While it stands, and only under the phone query (./mobile-query.js), ./ui-skin.js writes data-phone="fight" beside data-ui="iron":
 // src/styles/phone.css lays the screen out by it and src/shell/widgets/phone-hud.js draws the heroes along the bottom.
-// A TABLET with the switch on has no screens of its own: upright, or under 1024 px wide, it draws these; sideways the computer's (./mobile-query.js phoneQuery).
+// A TABLET with the switch on has no screens of its own: upright, or under 1024 px wide, it draws these; sideways the computer's (./mobile-query.js phoneList).
 // A display preference of this device: nothing gates or spends on it.
 // ════════════════════════════════════════════════════════════════════════
 
+import { phoneList } from './mobile-query.js';
+
+/** Is `win` a phone, or a tablet that draws the phone's screens, now? */
+export const onPhone = (win) => !!phoneList(win)?.matches;
+
 /** Is the new phone look DRAWN in `doc`? The attribute the stylesheet reads. */
-export const phoneLook = (doc) => !!(doc && doc.documentElement && doc.documentElement.hasAttribute && doc.documentElement.hasAttribute('data-phone'));
+export const phoneLook = (doc) => !!doc?.documentElement?.hasAttribute?.('data-phone');
 
 /* the windows a computer draws over a dimmed World that a phone draws as a page: each fills the page, and the Hearth is its way out */
 const PAGES = new Set(['configure-action', 'recruit', 'cache', 'away']);

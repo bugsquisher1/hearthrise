@@ -6,11 +6,9 @@
 
 export const MOBILE_QUERY = '(max-width: 540px), (max-height: 540px) and (max-width: 1024px)';
 
-/** A tablet that draws the phone's screens under the new look (./phone-look.js): upright, or too narrow for the computer's. No stylesheet writes it: they go by data-phone. */
-export const TABLET_QUERY = '(hover: none) and (pointer: coarse) and (orientation: portrait), (hover: none) and (pointer: coarse) and (max-width: 1023px)';
+/** Did the device ask for the new phone look (./phone-look.js)? */
+export const upright = (win) => !!win.document?.documentElement?.getAttribute?.('data-upright');
 
-/** The query `win` is a phone by: those tablets too once the device asked for the new look (data-upright). */
-export function phoneQuery(win) {
-  const root = win && win.document && win.document.documentElement;
-  return root && root.getAttribute && root.getAttribute('data-upright') ? MOBILE_QUERY + ', ' + TABLET_QUERY : MOBILE_QUERY;
-}
+/** The live list `win` is a phone by (none without matchMedia). Once `upright`, a tablet held
+    upright, or too narrow for the computer's screens, is one too. No stylesheet writes that half: they go by data-phone. */
+export const phoneList = (win) => win?.matchMedia?.(MOBILE_QUERY + (upright(win) ? ', (hover: none) and (orientation: portrait), (hover: none) and (max-width: 1023px)' : ''));

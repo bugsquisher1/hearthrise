@@ -46,7 +46,6 @@
 // RARES (storage-rares.js) stand after the stacks of the side they are on, each moved whole by one press.
 // ════════════════════════════════════════════════════════════════════════
 import { uiIron } from '../../render/ui-skin.js';
-import { phoneLook } from '../../render/phone-look.js';
 import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
 import { bagOf, bankOf, depotOf, shopOf, bagExpandOf, goldOf, rulesOf } from '../../session/item-sections.js';
@@ -73,7 +72,7 @@ import { amountHtml, amountOf, stepAmount } from '../widgets/amount.js';
 import { dispatchBlock, runDispatch } from '../loot-dispatch.js';
 import { t } from '../../render/player-text.js';
 import { heroGroundOf } from '../widgets/first-target.js';
-import { phoneQuery } from '../../render/mobile-query.js';
+import { onPhone, phoneLook } from '../../render/phone-look.js';
 import { countedChest, depositChest } from '../open-chest.js';
 import { keylessOn } from '../key-words.js';
 import { moreHtml } from '../more.js';
@@ -212,7 +211,7 @@ const WATCHED = new WeakSet();
 function fitWells(root) {
   const view = root.ownerDocument.defaultView;
   if (!view) return;
-  const fit = () => snapWells(root, view.matchMedia(phoneQuery(view)).matches);
+  const fit = () => snapWells(root, onPhone(view));
   fit();
   const frame = root.closest('.hs-win');
   if (WATCHED.has(root) || !frame || !view.ResizeObserver) return;

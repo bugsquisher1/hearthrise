@@ -102,7 +102,7 @@ const MUTANTS = [
   ['TB-2 Close is only its picture', 'src/styles/iron.css', '.hs-win-head > .hs-close::before { content: \'\'; position: absolute; inset: -10px -14px -8px 0; }', '.hs-win-head > .hs-close::before { }'],
   ['TB-3 a wide page is laid out sideways', 'src/styles/phone.css', '@media (orientation: landscape) {\n  :root[data-phone] #panel-world .is-iron:not(.is-paged)', '@container phone-win (min-width: 560px) {\n  :root[data-phone] #panel-world .is-iron:not(.is-paged)'],
   ['TB-3 the bag keeps five to a row', 'src/styles/phone-pages.css', 'repeat(auto-fill, 66px)', 'repeat(5, 66px)'],
-  ['TB-4 turning it changes only the styles', 'src/render/ui-skin.js', "=> (win.document.documentElement.getAttribute('data-phone') ? 'phone' : '')", "=> ''"],
+  ['TB-4 turning it changes only the styles', 'src/render/ui-skin.js', '(drawn !== was || (look && drawn))', '(drawn !== was)'],
   ['TB-5 a low tablet stacks the bottom', 'src/styles/phone-hud.css', '@media (orientation: landscape) {', '@media (max-height: 420px) {'],
 ];
 const G = { guard: 'tests/tablet.mjs', green: 'off until asked for; a tablet draws the phone\'s screens upright and the computer\'s sideways, whole, and changes as it is turned', pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };

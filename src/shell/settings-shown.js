@@ -4,7 +4,9 @@
 //   visible(ctx, row)     is the row offered?      pageShown(ctx, id)   is the page?      categoriesFor(ctx, rows, cats)   the categories that have a visible row
 // ════════════════════════════════════════════════════════════════════════
 import { phoneLook } from '../render/phone-look.js';
+import { setStyle, styleOffered } from '../render/ui-style.js';
 import { gmOf } from '../session/character-sections.js';
+import { write } from './settings-model.js';
 import { keylessOn } from './key-words.js';
 
 /* What only a computer's screen draws: its movable panels, its several windows, its look. The new phone screens draw none of it, so none is offered there. */
@@ -16,9 +18,13 @@ export const pageShown = (ctx, id) => !(id === 'hud' && phoneLook(ctx.doc)) && !
 export function visible(ctx, row) {
   if (phoneLook(ctx.doc) && (DESK.has(row.id) || (row.bind && row.bind.store === 'hud'))) return false;
   if (row.type === 'hotkey' && keylessOn(ctx)) return false;
+  if (row.id === 'ui.style') return !!ctx.doc && styleOffered(ctx.doc.defaultView);
   if (row.id === 'ui.tips' && gmOf(ctx.character)) return false;   // the Game Master has none (launcher-coach.js tipsOn)
   return typeof row.visibleWhen !== 'function' || row.visibleWhen(ctx) !== false;
 }
+
+/** A choice is made: the Interface Style is kept here (./settings-model.js does without it, for the first screen), every other row there. */
+export const choose = (ctx, row, value) => (row.bind?.store === 'style' ? setStyle(ctx.doc.defaultView, value) : write(ctx, row, value));
 
 export function categoriesFor(ctx, rows, cats) {
   const have = new Set(rows.filter((r) => visible(ctx, r)).map((r) => r.category));

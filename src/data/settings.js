@@ -120,7 +120,6 @@ const LOOK_ROWS = [row({
   default: 'off',
   options: Object.freeze([Object.freeze({ value: 'iron', label: 'New' }), Object.freeze({ value: 'off', label: 'Classic' })]),
   bind: Object.freeze({ store: 'style' }),
-  visibleWhen: (ctx) => !!ctx?.styleOffered && ctx.styleOffered(),
 }), row({
   /* HOW OFTEN THE WORLD IS DRAWN (src/render/device-prefs.js): this device's own. Half the frames is about half the work of a hunt left open for hours */
   id: 'screen.fps',

@@ -700,7 +700,7 @@ function rules(M) {
        from its blow to its end, laid by the item, with the item's own wait beside it; a start point in the middle keeps what stood; asking moves nothing */
     const mi = memberOf(M, 'a', 0, 'tank', 12), seen = [];
     mi.hero = Object.assign({}, mi.hero, { wornSignature: 'quarry_chain' });
-    const r = run(M, [mi], 96000, { onTick: ({ t, E }) => { const x = E.effects(E.selfUnit(), t); if (x) seen.push({ t, sig: x.signature, on: x.list.filter((e) => e.id === 'guarded'), wait: x.list.filter((e) => e.kind === 'clock') }); } });
+    const r = run(M, [mi], 96000, { onTick: ({ t, E }) => { const x = E.effects(E.selfUnit(), t); if (x) seen.push({ t, sig: x.signatures.join(), on: x.list.filter((e) => e.id === 'guarded'), wait: x.list.filter((e) => e.kind === 'clock') }); } });
     const ons = r.fed.events.filter((e) => e.type === 'status_on' && e.status === 'guarded').map((e) => e.atMs), offs = r.fed.events.filter((e) => e.type === 'status_off' && e.status === 'guarded').map((e) => e.atMs);
     const stood = (t) => ons.some((a, i) => a <= t && t < (offs[i] ?? Infinity)), wrong = seen.filter((x) => (x.on.length > 0) !== stood(x.t));
     ok('LV-FX', ons.length > 1 && seen.every((x) => x.sig === 'quarry_chain'), 'CONTROL: Quarry Chain set off ' + ons.length + ' times');

@@ -14,14 +14,13 @@
 // PURE (no DOM, no clock, no dice). It reads the prediction's world and writes nothing to it (tests/hunt-live.mjs LV-FX).
 // ════════════════════════════════════════════════════════════════════════
 import { STATUSES } from '../data/statuses.js';
-import { SIGNATURES } from '../data/signatures.js';
+import { signaturesOf } from '../data/signatures.js';
 import { ABILITIES, heals, shells } from '../data/abilities.js';
 
 /* how long a finished span is kept: past the look-ahead and the playback's delay */
 const KEEP_MS = 20000;
 const own = (o, k) => !!o && typeof k === 'string' && Object.hasOwn(o, k);
 const isHero = (u) => !!u && u.side === 'hero';
-const sigOf = (u) => (u && own(SIGNATURES, u.signature) ? SIGNATURES[u.signature] : null);
 const readyAt = (u, k) => (u && u.cds && Number.isInteger(u.cds[k]) ? u.cds[k] : 0);
 
 /** The wait of Signature `s` that belongs to its wearer whole (not one a target), in ms; null for one with none. */
@@ -79,14 +78,12 @@ function readStacks(book, units, by, at) {
   }
 }
 
-/* A WORN SIGNATURE'S TWO CLOCKS: its wait ('~r:<id>') and its free casts ('~w:<id>'), each the instant it ends on the hero's cooldowns */
+/* EACH WORKING SIGNATURE'S TWO CLOCKS: its wait ('~r:<id>') and its free casts ('~w:<id>'), each the instant it ends on the hero's cooldowns */
 function readClocks(book, units, at) {
   for (const u of units) {
-    const s = sigOf(u);
-    if (!s) continue;
-    for (const [kind, key, ms] of [['clock', '~r:', clockOf(s)], ['free', '~w:', s.costs && s.costs.ms]]) {
+    for (const s of signaturesOf(u)) for (const [kind, key, ms] of [['clock', '~r:', clockOf(s)], ['free', '~w:', s.costs && s.costs.ms]]) {
       const to = ms ? readyAt(u, key + s.id) : 0;
-      if (!(to > at - KEEP_MS) || book.some((x) => x.u === u.id && x.kind === kind && x.to === to)) continue;
+      if (!(to > at - KEEP_MS) || book.some((x) => x.u === u.id && x.kind === kind && x.id === s.id && x.to === to)) continue;
       book.push({ u: u.id, kind, id: s.id, from: to - ms, to, ms, by: u.id, src: { k: 'signature', id: s.id }, amt: null, pw: null, n: 1 });
     }
   }

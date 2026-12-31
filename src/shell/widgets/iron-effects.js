@@ -71,24 +71,26 @@ function iconOf(x) {
 /** The cells of hero `unit`. `fx`: live-engine.js effects(unit, at); `at` the server instant shown; `shield` the points it has left now, or null. */
 export function effectCells(fx, { unit, at, shield = null }) {
   const good = [], bad = [];
-  const list = fx ? fx.list : [], worn = fx && SIGNATURES[fx.signature] ? fx.signature : null;
-  const mine = (x) => worn !== null && x.by === unit && !!x.src && x.src.k === 'signature' && x.src.id === worn;
+  const list = fx ? fx.list : [], worn = fx ? fx.signatures.filter((id) => SIGNATURES[id]) : [];
+  /* a working Signature's cell: 'worn' for the first, 'worn:<id>' for one beside it */
+  const keyOf = (id) => (id === worn[0] ? 'worn' : 'worn:' + id);
+  const mine = (x) => x.by === unit && !!x.src && x.src.k === 'signature' && worn.includes(x.src.id);
   /* one cell an effect: the newest of its spans */
   const at1 = new Map();
   for (const x of list) if (x.kind !== 'clock') at1.set(x.kind + ':' + x.id, x);
   for (const x of at1.values()) {
     const left = x.to === Infinity ? null : x.to - at;
     const n = x.kind === 'shield' ? (shield > 0 ? Math.min(shield, x.amt || shield) : x.amt) : left;
-    (isBad(x) ? bad : good).push({ key: mine(x) ? 'worn' : x.kind + ':' + x.id, id: x.id, kind: x.kind, state: 'on', icon: iconOf(x), left, share: left === null || !(x.ms > 0) ? null : Math.max(0, Math.min(1, left / x.ms)),
+    (isBad(x) ? bad : good).push({ key: mine(x) ? keyOf(x.src.id) : x.kind + ':' + x.id, id: x.id, kind: x.kind, state: 'on', icon: iconOf(x), left, share: left === null || !(x.ms > 0) ? null : Math.max(0, Math.min(1, left / x.ms)),
       n, x, fresh: !x.again && at - x.from < FLARE_MS });
   }
-  const clock = worn ? clockOf(SIGNATURES[worn]) : null;
-  if (clock && !good.concat(bad).some((c) => c.key === 'worn')) {
-    const w = list.findLast((x) => x.kind === 'clock');
-    const x = { kind: 'clock', id: worn, src: { k: 'signature', id: worn }, by: unit };
-    good.push({ key: 'worn', id: worn, kind: 'clock', state: w ? 'wait' : 'ready', icon: iconOf(x), left: w ? w.to - at : null, share: null, n: w ? w.to - at : null, x, fresh: false });
+  for (const id of worn) {
+    if (!clockOf(SIGNATURES[id]) || good.concat(bad).some((c) => c.key === keyOf(id))) continue;
+    const w = list.findLast((x) => x.kind === 'clock' && x.id === id);
+    const x = { kind: 'clock', id, src: { k: 'signature', id }, by: unit };
+    good.push({ key: keyOf(id), id, kind: 'clock', state: w ? 'wait' : 'ready', icon: iconOf(x), left: w ? w.to - at : null, share: null, n: w ? w.to - at : null, x, fresh: false });
   }
-  const rank = (c) => (c.key === 'worn' ? -2 : c.kind === 'shield' ? -1 : ORDER.indexOf(c.id));
+  const rank = (c) => (c.key === 'worn' ? -3 : c.key.startsWith('worn:') ? -2 : c.kind === 'shield' ? -1 : ORDER.indexOf(c.id));
   const sorted = (l) => l.sort((a, b) => rank(a) - rank(b));
   return { good: sorted(good), bad: sorted(bad) };
 }

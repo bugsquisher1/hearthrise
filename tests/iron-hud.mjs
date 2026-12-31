@@ -490,17 +490,22 @@ export function check(M) {
   const after33 = [{ ...me33, cds: { '~r:quarry_chain': 16500 }, shield: 80, shieldBy: 2, statuses: [{ s: 'guarded', src: 1, left: 2500 }, { s: 'poison', src: 9, left: 5000 }] }, pal33, foe33];
   M.noteEffects(book33, { units: after33 }, before33, [{ type: 'status_on', t: 1, status: 'guarded', stacks: 1, atMs: 10500 }, { type: 'cast', u: 2, ability: 'protective_ward', atMs: 10600 },
     { type: 'shield', u: 2, t: 1, amount: 120, atMs: 10600 }, { type: 'status_on', t: 1, status: 'poison', stacks: 1, atMs: 11000 }], 12000);
-  const at33 = (t, shield = 80) => M.effectCells({ list: effectsAt(book33, 1, t), signature: 'quarry_chain' }, { unit: 1, at: t, shield });
+  const at33 = (t, shield = 80) => M.effectCells({ list: effectsAt(book33, 1, t), signatures: ['quarry_chain'] }, { unit: 1, at: t, shield });
   const line33 = (c) => [c.good, c.bad].map((l) => l.map((x) => [x.key, x.state, x.n].join(':')).join(' ')).join(' | ');
   ok('IH-33', line33(at33(10400)) === 'worn:ready: | ', 'before the blow the row reads ' + line33(at33(10400)));
   ok('IH-33', line33(at33(12500)) === 'worn:on:2000 shield:shield:on:80 | status:poison:on:4500', 'at work it reads ' + line33(at33(12500)));
   ok('IH-33', line33(at33(15000)).startsWith('worn:wait:1500 '), 'waiting it reads ' + line33(at33(15000)));
+  /* two at work, one a slot group: a cell and a wait each */
+  const two33 = { signature: 'quarry_chain', signatures: ['quarry_chain', 'lychgate_leggings'] }, was33 = [hero33(1, two33)], bk33 = openEffects({ units: was33 }, 10000);
+  M.noteEffects(bk33, { units: [hero33(1, { ...two33, cds: { '~r:quarry_chain': 16500, '~r:lychgate_leggings': 19000 } })] }, was33, [], 12000);
+  const pair33 = line33(M.effectCells({ list: effectsAt(bk33, 1, 15000), signatures: two33.signatures }, { unit: 1, at: 15000 }));
+  ok('IH-33', pair33 === 'worn:wait:1500 worn:lychgate_leggings:wait:4000 | ', 'two Signatures at work read ' + pair33);
   const names33 = new Map([[1, 'Marlow'], [2, 'Wren']]), tip33 = (c) => !c ? '' : M.effectTipHtml(c, names33, 1).replace(/<[^>]*>/g, '|').replace(/\|+/g, '|'), [worn33, ward33] = at33(12500).good, bad33 = at33(12500).bad[0];
   ok('IH-33', ['Guarded', 'Takes 10% less damage.', 'Source|Quarry Chain'].every((w) => tip33(worn33).includes(w)) && !tip33(worn33).includes('Cast By'), 'Quarry Chain\'s effect says ' + tip33(worn33));
   ok('IH-33', ['Absorbs 80 damage.', 'Source|Protective Ward', 'Cast By|Wren'].every((w) => tip33(ward33).includes(w)), 'a friend\'s shield says ' + tip33(ward33));
   ok('IH-33', ['Negative Effect', 'Source|' + MONSTERS.rat_king.name].every((w) => tip33(bad33).includes(w)), 'a creature\'s poison says ' + tip33(bad33));
   /* a creature's attack one Counter takes off (Sewer Fever) is as bad for its hero as a poison a cleanse does, and each effect of a creature's has a picture */
-  const laid33 = (id) => M.effectCells({ list: [{ u: 1, kind: 'status', id, from: 0, to: 9000, ms: 9000, by: 9, src: { k: 'monster', id: 'rat_king' }, pw: null }], signature: null }, { unit: 1, at: 100 });
+  const laid33 = (id) => M.effectCells({ list: [{ u: 1, kind: 'status', id, from: 0, to: 9000, ms: 9000, by: 9, src: { k: 'monster', id: 'rat_king' }, pw: null }], signatures: [] }, { unit: 1, at: 100 });
   const kind33 = Object.values(FOE_ATTACK_SPELLS).filter((a) => a.shape !== 'self' && a.lays).map((a) => a.lays).filter((id) => laid33(id).bad.length !== 1);
   ok('IH-33', !kind33.length, 'a creature\'s attack stands with the good effects: ' + kind33.join());
   const bare33 = Object.keys(STATUSES).filter((id) => !existsSync(new URL('../' + laid33(id).good.concat(laid33(id).bad)[0].icon, import.meta.url)));
@@ -517,7 +522,7 @@ export function check(M) {
   ok('IH-33', told33('stepped_up') === 'Basic attacks are 100% faster. Takes 7% less damage.', 'Stepped Up says ' + told33('stepped_up'));
   ok('IH-33', told33('hasks_price', { pw: 700 }) === 'Takes 7% more damage. Receives 25% less healing.', "Hask's Price says " + told33('hasks_price', { pw: 700 }));
   ok('IH-33', told33('grudge', { n: 3 }).includes('90%'), 'three of Grudge say ' + told33('grudge', { n: 3 }));
-  const lone33 = (id) => M.effectCells({ list: [{ u: 1, kind: 'status', id, from: 0, to: 9000, ms: 9000, by: 1, src: null, pw: null, n: 1 }], signature: null }, { unit: 1, at: 100 }).good[0];
+  const lone33 = (id) => M.effectCells({ list: [{ u: 1, kind: 'status', id, from: 0, to: 9000, ms: 9000, by: 1, src: null, pw: null, n: 1 }], signatures: [] }, { unit: 1, at: 100 }).good[0];
   ok('IH-33', lone33('stepped_up').icon.endsWith('/fx_stepped_up.png'), 'Stepped Up is drawn as ' + lone33('stepped_up').icon);
   ok('IH-33', lone33('dug_in').icon.endsWith('/dug_in.png') && tip33(lone33('dug_in')).includes('Source|Dug In'), 'Dug In met mid-hunt is drawn as ' + lone33('dug_in').icon + ' and says ' + tip33(lone33('dug_in')));
   const res33 = {}, cs33 = { record: { residue: res33 }, setResidue: (k, v) => { res33[k] = v; } }, flips33 = [0, 1].map(() => { M.flipEffects(cs33); return res33[SETTING33.bind.field]; });
@@ -655,6 +660,7 @@ const MUTANTS = [
   ['IH-33', 'an effect names no source', { effectTipHtml: (c, n, u) => effectTipHtml({ ...c, x: { ...c.x, src: null } }, n, u) }],
   ['IH-33', 'an effect of two parts tells the last alone', { tellEffect: (...a) => tellEffect(...a).split('. ').pop() }],
   ['IH-33', 'Stepped Up wears the shared shield', { effectCells: (f, o) => { const c = effectCells(f, o); for (const x of c.good) x.icon = x.icon.replace('fx_stepped_up', 'fx_shield'); return c; } }],
+  ['IH-33', 'only the first Signature shows', { effectCells: (f, o) => effectCells({ ...f, signatures: f.signatures.slice(0, 1) }, o) }],
   ['IH-33', 'an effect says nothing of what it does', { tellEffect: () => '' }],
   ['IH-33', 'the switch stands on the bar again', { effectsHtml: () => effectsHtml() + '<button type="button" role="switch"></button>' }],
   ['IH-33', 'the switch is lost from Combat Rules', { barHtml: () => REAL.barHtml().replace('hi-fx-switch', '') }],

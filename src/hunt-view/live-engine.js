@@ -44,6 +44,7 @@ import { markPulls } from './pulls.js';
 import { encodeText as encodeWorld, decodeStored as decodeWorldRow } from '../core/hunt/world-state.js';
 import { COMBAT_BALANCE } from '../core/combat.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
+import { signaturesOf } from '../data/signatures.js';
 import { stepCost } from '../core/hunt/grid.js';
 import { SERVER_ONLY_EVENTS } from '../core/hunt/events.js';
 import { engaged } from '../core/hunt/targeting.js';
@@ -424,10 +425,10 @@ export function createLiveEngine(o) {
       if (!w || !Number.isSafeInteger(w.towerFloor)) return { floor: st.towerFloor, endsAtMs: null, atMs: st.next };
       return { floor: w.towerFloor, endsAtMs: towerEndsAt(w, towerOf(st.where.ground)), atMs: st.next };
     },
-    /** What stands on hero `unit` at server instant `t` (./effect-ledger.js effectsAt), and the Signature it wears: { list, signature }. Null when none runs. */
+    /** What stands on hero `unit` at server instant `t` (./effect-ledger.js effectsAt), and the Signatures at work on it: { list, signatures }. Null when none runs. */
     effects(unit, t) {
       const u = st && st.world && !st.ended ? st.world.units.find((x) => x.id === unit) : null;
-      return u ? { list: effectsAt(st.effects, unit, t), signature: u.signature || null } : null;
+      return u ? { list: effectsAt(st.effects, unit, t), signatures: signaturesOf(u).map((s) => s.id) } : null;
     },
     /** The server instant of the next swing boundary (null when not running). */
     nextAt: () => (st ? st.next : null),

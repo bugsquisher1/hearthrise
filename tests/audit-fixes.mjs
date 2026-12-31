@@ -179,11 +179,18 @@ async function pure(base) {
   float.menuLine(low.doc, 'Block Mira?'); float.menuLine(mid.doc, 'Block Mira?');
   ok('AF-11', !low.say.hidden && low.el.getBoundingClientRect().bottom <= 600 && low.press.getBoundingClientRect().top === 520 && mid.press.getBoundingClientRect().top === 220,
     'the question is on the screen and the press stays under the pointer', [low.el.style.top, low.el.getBoundingClientRect().bottom, low.press.getBoundingClientRect().top]);
-  const heads = [[1, 0], [10, 300], [30, 900], [40, 1300]].map(([l, y]) => ({ getAttribute: () => String(l), offsetTop: y + 20 })), box = (h = 400) => ({ clientHeight: h, scrollHeight: 2000, scrollTop: 0, querySelectorAll: () => heads });
+  const heads = [[1, 0], [10, 300], [30, 900], [40, 1300]].map(([l, y]) => ({ getAttribute: () => String(l), offsetTop: y + 20 })), box = (h = 400, tall = 2000) => {
+    const kept = {}, rest = () => parseFloat(kept['--sp-rest']) || 0, b = { clientHeight: h, scrollTop: 0, querySelectorAll: () => heads, style: { getPropertyValue: (n) => kept[n] || '', setProperty: (n, v) => { kept[n] = v; }, removeProperty: (n) => { delete kept[n]; } } };
+    return Object.defineProperty(b, 'scrollHeight', { get: () => tall + rest() });
+  };
   const shelf = box(), view = { home: {} };
   shelves.openAt(shelf, view, 34);
   const first = shelf.scrollTop; shelf.scrollTop = 120; shelves.openAt(shelf, view, 34);
   ok('AF-11', first === 900 && shelf.scrollTop === 120 && view.home === null, 'the Shop opens at Level 30 for a Level 34 party, and a scrolled shelf stays', [first, shelf.scrollTop]);
+  /* the last gear of a short case: the scroll could not bring its heading up (opened under half a row of Level 20 gear, 2026-12-31) */
+  const end = box(400, 1100), home = { home: {} };
+  shelves.openAt(end, home, 34); shelves.openAt(end, home, 34);
+  ok('AF-11', end.scrollTop === 900 && end.scrollHeight - end.clientHeight === 900, 'gear near the end of the case opens under its own heading', [end.scrollTop, end.scrollHeight]);
   const bag = css('iron-inventory.css');
   ok('AF-11', /\.hs-pointer:has\(> \.hs-coach-more\[aria-expanded="true"\]\) \{ position: absolute;/.test(bag), 'an opened tip lies over the Inventory');
   ok('AF-11', /bar = frame\.hasAttribute\('data-hs-over'\) \? null :/.test(src('shell/windows/inventory/item-place.js')), 'Item Details may use the room the bar left');

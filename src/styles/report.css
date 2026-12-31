@@ -203,7 +203,7 @@
 :root[data-ui="iron"] .rr-item .hh-std::after, :root[data-ui="iron"] .rr-item .hh-std::before { display: none; }   /* on the sheet the item lies bare */
 :root[data-ui="iron"] .rr-name { position: absolute; left: calc(95 * var(--m-ap)); top: calc(10 * var(--m-ap)); width: calc(112 * var(--m-ap)); }
 :root[data-ui="iron"] .rr-ink:not([data-r]) .rr-kick { color: var(--m-ink-2); }   /* an ordinary find has no rarity to color it */
-:root[data-ui="iron"] .rr-kick { display: block; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .05em; color: var(--m-ink-red); }
+:root[data-ui="iron"] .rr-kick { display: block; text-wrap: balance; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .05em; color: var(--m-ink-red); }
 :root[data-ui="iron"] .rr-name > b { display: block; font: 700 var(--t-h2)/1.15 var(--f-display); color: var(--k-map-ink); }
 :root[data-ui="iron"] .rr-name.is-long > b { font-size: var(--t-lead); }
 :root[data-ui="iron"] .rr-traits { list-style: none; margin: 2px 0 0; padding: 4px 0 0; border-top: var(--m-ap) solid var(--m-paper-3); }
@@ -377,9 +377,10 @@
 :root[data-ui="iron"] .rr-worn > .ik-sock.is-coming > * { opacity: .6; }   /* on its way: put on in a hunt, on the hero at the next save */
 :root[data-ui="iron"] .rr-verdict b { font: 700 var(--t-micro)/1.15 var(--f-label); letter-spacing: .03em; color: var(--k-label); }
 :root[data-ui="iron"] .rr-verdict.is-long b { letter-spacing: -.03em; }
+:root[data-ui="iron"] .rr-verdict.is-long { justify-content: space-between; }   /* Compare on a line of its own starts it, as the words around it do */
 :root[data-ui="iron"] .rr-verdict.is-bare > :is(i, b), :root[data-ui="iron"] .rr-verdict.is-long > i { display: none; }   /* a Trade-off is the press alone (owner 2026-12-25) */
 :root[data-ui="iron"] .rr-verdict > button { flex: none; margin-left: auto; padding: 0; min-height: 0; font-size: var(--t-micro); line-height: 1.15; }
-:root[data-ui="iron"] .rr-verdict.is-bare > button { margin-left: 0; }
+:root[data-ui="iron"] .rr-verdict:is(.is-bare, .is-long) > button { margin-left: 0; }
 :root[data-ui="iron"] .rr-facts .is-gain, :root[data-ui="iron"] .rr-facts .is-gain > b { color: var(--k-gain); }
 :root[data-ui="iron"] .rr-facts .is-loss, :root[data-ui="iron"] .rr-facts .is-loss > b { color: var(--k-loss); }
 :root[data-ui="iron"] .rr-facts [data-traits] { cursor: help; }   /* its card says what the Trait does (../shell/trait-tip.js) */

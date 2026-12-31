@@ -16,15 +16,18 @@
 //   WF-9  the Heroes page says what the row beside it does not: Item Level and the four combat skills, never the three bars again
 //   WF-10 Expand Bag alone in a hunt stands on the line of the slots it adds to, never on a row of its own
 //   WF-11 where the server gives no Arena, Fight is not a live press beside its reason
+//   WF-12 a Rare being raised shows its two Traits as two plates side by side, each with its own press, inside the window
+//   WF-13 with few Traits worn, Character's last column says what the Talents add up to; with many it is theirs alone
 //   WF-5  Patch Notes: a change's bold line is a heading, its details a list, and no bullet is typed
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The windows' finish - quest log, stacked gear, level columns, party settings, patch notes
 // ci-run: node tests/window-finish.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/window-finish.mjs --mutate
-// mutant-anchors: src/shell/windows/quests-iron.js src/shell/windows/quests.js src/shell/release-notes.js src/styles/iron.css src/styles/all-heroes.css src/styles/iron-social.css src/styles/iron-character.css  src/styles/iron-inventory.css src/shell/windows/characters-iron.js src/shell/windows/arena.js
+// mutant-anchors: src/shell/windows/quests-iron.js src/shell/windows/quests.js src/shell/release-notes.js src/styles/iron.css src/styles/all-heroes.css src/styles/iron-social.css src/styles/iron-character.css  src/styles/iron-inventory.css src/shell/windows/characters-iron.js src/shell/windows/arena.js src/shell/windows/character/iron-overview.js
 // ════════════════════════════════════════════════════════════════════════
 import { waitWin } from './_client-harness.mjs';
 import { party } from './_social-scenes.mjs';
+import { autoBuild, talentsAt } from './_talents.mjs';
 import { wait, pageRun, plain, mutate } from './_alpha-windows.mjs';
 
 const VIEW = { width: 1920, height: 1080 };
@@ -32,7 +35,7 @@ const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', '
 const QUESTS = { claimed: ['cellar'], led: false, open: [
   { id: 'loadout', done: false, gives: [{ slot: 0, item: 'bronze_belt', qty: 1 }] },
   { id: 'sewer', done: true, gives: [{ slot: 0, item: 'cooked_shrimp', qty: 20 }, { slot: 0, item: 'bronze_gauntlets', qty: 1 }] }] };
-const env = (e) => { party()(e); e.quests = QUESTS; e.death_log = []; e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 }); e.inventory = { ...e.inventory, iron_helm: 4, steel_sword: 1 }; };
+const env = (e) => { party()(e); e.quests = QUESTS; e.death_log = []; e.talents = talentsAt(34, 'shield', [autoBuild('shield', 33)]); e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 }); e.inventory = { ...e.inventory, iron_helm: 4, steel_sword: 1 }; };
 const openId = async (page, id) => {
   await page.evaluate((i) => { document.activeElement && document.activeElement.blur(); const b = document.createElement('button'); b.setAttribute('data-hs-open', i); document.querySelector('.hs-shell').append(b); b.click(); b.remove(); }, id);
   return waitWin(page, id, 25000);
@@ -120,6 +123,14 @@ async function checks(overrides, shots, opts) {
       const r = await page.evaluate(() => { const p = document.querySelector('.hz-side'), shown = (e) => !!e && e.getClientRects().length > 0; return { skills: [...p.querySelectorAll('.hz-build .ik-row')].filter(shown).length, gear: /\d/.test(p.querySelector('.is-gear').textContent), again: ['hp', 'mana', 'stamina'].some((k) => shown(p.querySelector('[data-row="' + k + '"]'))) }; });
       if (r.skills !== 4 || !r.gear || r.again) fails.push('WF-9 the Heroes page repeats the row: ' + JSON.stringify(r));
     }
+    if (runs('WF-13')) {
+      await openId(page, 'character');
+      await page.evaluate(() => [...document.querySelectorAll('[data-hs-win="character"] [role="tab"]')].find((e) => /Overview/.test(e.textContent)).click());
+      await wait(page, () => !!document.querySelector('.ic-over .ic-roomy .ik-row'), null, 5000);
+      const r = await page.evaluate(() => { const c = document.querySelector('.ic-over > .ic-c'), b = c.closest('.hs-win-body') || c.parentElement; return { traits: c.querySelectorAll('.ic-trait').length, talents: [...c.querySelectorAll('.ic-roomy .ik-row')].filter((e) => /%/.test(e.textContent) && e.getClientRects().length).length, inside: c.getBoundingClientRect().bottom <= b.getBoundingClientRect().bottom + 1 }; });
+      await shot(page, 'window-finish-character');
+      if (r.traits > 3 || r.talents < 3 || !r.inside) fails.push('WF-13 the last column stands empty: ' + JSON.stringify(r));
+    }
     if (errors.length) fails.push('WF-1 console errors: ' + errors.slice(0, 2).join(' | '));
     await ctx.close();
     if (runs('WF-11')) {
@@ -133,6 +144,15 @@ async function checks(overrides, shots, opts) {
       const r = hunt.up && (await openId(hunt.page, 'inventory')) ? await hunt.page.evaluate(() => { const s = document.querySelector('.iv > .iv-store'), c = document.querySelector('.iv-foot > .hw-captext'), b = s.querySelector('button'); if (!b || s.classList.contains('is-town')) return s.outerHTML.slice(0, 300); const m = (e) => { const q = e.getBoundingClientRect(); return (q.top + q.bottom) / 2; }; return Math.abs(m(b) - m(c)); }) : 'not open';
       await hunt.ctx.close();
       if (typeof r === 'string') fails.push('WF-10 CONTROL: no lone Expand Bag: ' + r); else if (r > 4) fails.push('WF-10 Expand Bag stands ' + Math.round(r) + ' px off the slots it adds to');
+    }
+    if (runs('WF-12')) {
+      const s = await open({ viewport: VIEW, before: iron, mutateEnv: (e) => { env(e); e.hunt = null; e.pieces = { sell_left: 9, give_left: 1, pieces: [{ id: '11111111-1111-4111-8111-111111111111', base: 'steel_helm', slot: 'helmet', rarity: 'rare', il: 45, sell: 900, traits: [{ id: 'goaded', rank: 1 }], signature: null, worn: null, escrow: 'forge', forge: { offer: ['first_rank', 'file_breaker'], rank: 1 } }] }; } });
+      const at = '.it-choices > .it-choice', up = s.up && (await openId(s.page, 'inventory')) && (await wait(s.page, () => !!document.querySelector('.iv [data-piece], .iv [data-x="11111111-1111-4111-8111-111111111111"]')));
+      if (up) { await s.page.evaluate(() => document.querySelector('.iv [data-piece], .iv [data-x="11111111-1111-4111-8111-111111111111"]').click()); await wait(s.page, (q) => document.querySelectorAll(q).length === 2, at); }
+      const r = await s.page.evaluate((q) => { const w = document.querySelector('.it-body'), c = [...document.querySelectorAll(q)].map((e) => e.getBoundingClientRect()), o = w && w.getBoundingClientRect(); return { n: c.length, level: c.length > 1 && Math.abs(c[0].top - c[1].top) < 2 && c[1].left >= c[0].right, inside: c.every((x) => x.left >= o.left - 1 && x.right <= o.right + 1), presses: document.querySelectorAll(q + ' [data-hs-act="it-take"]').length }; }, at);
+      await shot(s.page, 'window-finish-second-trait');
+      if (r.n !== 2 || !r.level || !r.inside || r.presses !== 2) fails.push('WF-12 the two Traits do not stand side by side: ' + JSON.stringify(r));
+      await s.ctx.close();
     }
     if (runs('WF-1')) {
       const small = await open({ viewport: { width: 844, height: 390 }, touch: true, before: iron, mutateEnv: env });
@@ -153,6 +173,8 @@ const MUTANTS = [
   ['WF-4 the settings keep half the window', 'src/styles/iron-social.css', '.so-low.is-alone { grid-template-columns: minmax(0, 1fr); }', '.so-low.is-alone { }'],
   ['WF-6 Deaths is a line in its corner', 'src/styles/iron-character.css', '.ic-deaths > .ic-mut:only-child { display: grid;', '.ic-deaths > .ic-was-here { display: grid;'],
   ['WF-7 a centered window pops in', 'src/styles/iron.css', '.hs-win.is-entering { animation: ik-in', '.hs-win:not(.is-modal).is-entering { animation: ik-in'],
+  ['WF-13 the column has the Traits alone', 'src/shell/windows/character/iron-overview.js', "talents = room ? talentsHtml(cs, book) : ''", "talents = ''"],
+  ['WF-12 the two Traits are two rows of text', 'src/styles/iron-inventory.css', '.it-choices { display: grid;', '.it-choices { display: block;'],
   ['WF-11 Fight is live in a shut Arena', 'src/shell/windows/arena.js', "p.pending || p.shut === true ||", "p.pending ||"],
   ['WF-9 the page goes without the skills', 'src/shell/windows/characters-iron.js', "prop(root.querySelector('.hz-build'), 'hidden', !skills);", "prop(root.querySelector('.hz-build'), 'hidden', true);"],
   ['WF-10 Expand Bag drops to its own row', 'src/styles/iron-inventory.css', 'position: absolute; right: 0; bottom: calc(25 * var(--m-ap));', 'right: 0;'],

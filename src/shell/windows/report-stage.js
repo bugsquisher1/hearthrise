@@ -284,7 +284,7 @@ function patchInk(ink, ctx, p, fresh, cs) {
   /* a Rare is named by its Trait, the item under its rarity: one Trait's rule stands with no second heading of the same words */
   const named = find ? '' : rareTitle(p), rules = find ? find.rules : rulesOfPiece(p, cs);
   const kind = find ? find.kind : named ? titleOf(p) : standingWord(p), first = find ? '' : firstFound(logHeld(ctx.account), p);
-  text(ink.querySelector('.rr-kick'), first === 'signature' ? t('summary.rr_new_signature') : first ? kind + ' · ' + t('summary.rr_new_trait') : kind);
+  text(ink.querySelector('.rr-kick'), first === 'signature' ? t('summary.rr_new_signature') : first ? kind + '\u00a0· ' + t('summary.rr_new_trait') : kind);
   text(ink.querySelector('.rr-name b'), named || pieceName(p));
   rows(ink.querySelector('.rr-traits'), named && rules.length === 1 ? [{ head: '', text: rules[0].text }] : rules, { key: (r) => r.head || 'rule', build: () => element(ctx.doc, '<li><b class="rr-trait-name"></b><span></span></li>'),
     patch: (li, r) => { text(li.querySelector('b'), r.head); text(li.querySelector('span'), r.text); } });

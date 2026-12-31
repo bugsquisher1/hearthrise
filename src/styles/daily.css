@@ -48,6 +48,19 @@
 .dr-day .hh-icon { width: 32px; height: 32px; }
 .dr-day.is-taken { background: color-mix(in srgb, var(--k-ember-2) 45%, var(--k-void)); box-shadow: inset 0 0 0 1px var(--k-bronze-dd); color: var(--k-title); }
 .dr-day.is-now { box-shadow: inset 0 0 0 2px var(--k-title); color: var(--k-title); }
+.dr-day > :is(b, .dr-all) { display: none; }
+/* with the height for it (daily.js `is-tall`), the week is a row of its own and each day pictures what it lets you choose from (review 2026-12-30:
+   "days 2 to 6 are blank numbers") */
+.is-tall .dr-week { flex: 1 1 100%; }
+.is-tall .dr-day { flex: 1 1 0; display: grid; justify-items: center; align-content: center; gap: 5px; min-width: 0; height: 66px; padding: 0; }
+.is-tall .dr-day > :is(.dr-no, .dr-one) { display: none; }
+.is-tall .dr-day > b { display: block; font: inherit; }
+.is-tall .dr-day > .dr-all { display: flex; justify-content: center; }
+.dr-all > .hh-icon { flex: none; }
+.dr-all > .hh-icon + .hh-icon { margin-left: -4px; }
+.dr-all[data-n="4"] > .hh-icon + .hh-icon { margin-left: -13px; }
+.is-tall .dr-day.is-taken > .dr-all { opacity: .45; }
+.is-tall .dr-when { text-align: left; }
 :root[data-ui="iron"] .dr > .hh-intent-msg:empty { display: none; }
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .dr { --dr-fire: 200px; gap: 8px; }

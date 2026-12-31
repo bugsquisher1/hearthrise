@@ -157,6 +157,7 @@
 :root[data-ui="iron"] .ic[data-form="short"] [data-slot="ring1"] { --ic-c: 4; --ic-r: 3; }
 :root[data-ui="iron"] .ic-over .ik-row { column-gap: calc(2 * var(--m-ap)); }   /* "Elemental Protection" whole beside a hero's 28.3% */
 :root[data-ui="iron"] .ic[data-form="short"] .ic-skills { margin-top: 0; }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-roomy { display: none; }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-skill { height: calc(14 * var(--m-ap)); }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-under { margin-top: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .ic[data-form="short"] { gap: calc(3 * var(--m-ap)); }

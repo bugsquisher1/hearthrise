@@ -33,7 +33,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { waitWin } from './_client-harness.mjs';
-import { inHunt, party } from './_social-scenes.mjs';
+import { party } from './_social-scenes.mjs';
 import { autoBuild, talentsAt } from './_talents.mjs';
 import { wait, pageRun, plain, mutate } from './_alpha-windows.mjs';
 
@@ -193,28 +193,31 @@ async function checks(overrides, shots, opts) {
       await s.ctx.close();
     }
     if (runs('WF-17')) {
-      for (const id of ['inventory', 'all-heroes', 'jobs', 'farm', 'house', 'havora']) {
+      const { ctx: town, page } = await open({ viewport: VIEW, before: iron, mutateEnv: (e) => { env(e); e.hunt = null; } });
+      for (const id of ['inventory', 'all-heroes', 'skills-trade', 'farm', 'house', 'havora']) {
         if (!(await openId(page, id))) { fails.push('WF-17 CONTROL: ' + id + ' did not open'); continue; }
         await page.waitForTimeout(600);
         const r = await page.evaluate((i) => ({ bar: /90,000/.test((document.querySelector('.hs-launchers') || {}).textContent || ''), here: (document.querySelector('[data-hs-win="' + i + '"]').innerText.match(/\b90,000\b/g) || []).length }), id);
         if (!r.bar || r.here) fails.push('WF-17 ' + id + ' says the gold of the top bar again: ' + JSON.stringify(r));
       }
-      const h = await open({ viewport: VIEW, before: iron, mutateEnv: (e) => { env(e); inHunt(party({ hunting: true }))(e); }, each: (e, slot) => { e.name = ['Maela', 'Bram', 'Rook', 'Tamsyn'][slot]; } });
+      await town.close();
+      const h = await open({ viewport: VIEW, before: iron, mutateEnv: (e) => { e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 }); } });
       if (!h.up || !(await openId(h.page, 'all-heroes'))) fails.push('WF-17 CONTROL: no hunt');
       else {
         const said = await h.page.evaluate(() => (document.querySelector('.ah').innerText.match(/Items can't move until the hunt ends/g) || []).length);
-        if (said !== 1) fails.push('WF-17 heroes all out hunting are told ' + said + ' times that their items stay');
+        if (said !== 1) fails.push('WF-17 heroes all out hunting are told ' + said + ' times that their items stay: ' + await h.page.evaluate(() => document.querySelector('.ah').innerText.slice(0, 500)));
         const hour = await h.page.evaluate(() => [...document.querySelectorAll('.hi-analyzer [data-stat]')].filter((e) => ['levelXp', 'balance', 'goldAndLoot', 'waste'].some((k) => e.dataset.stat === 'perHour.' + k) && getComputedStyle(e).display !== 'none').map((e) => e.dataset.stat));
         if (hour.length) fails.push('WF-17 the Analyzer says its headline again: ' + hour.join());
         const rep = await openId(h.page, 'hunt-summary') ? await h.page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunt-summary"]'), up = (e) => !!e && e.getClientRects().length > 0; return { figs: /Net Profit/.test(w.innerText), heads: [...w.querySelectorAll('.rp-loot > h4 b, .rp-net > h4 b')].length, since: up(w.querySelector('.hsum-when')) && !!w.querySelector('.hsum-when').textContent, stam: up(w.querySelector('.rp-stam')) }; }) : null;
-        if (!rep || !rep.figs) fails.push('WF-17 CONTROL: no Hunt Report ' + JSON.stringify(rep)); else if (rep.heads || rep.since || rep.stam) fails.push('WF-17 the Hunt Report says a number twice: ' + JSON.stringify(rep));
+        if (!rep || !rep.figs) fails.push('WF-17 CONTROL: no Hunt Report ' + JSON.stringify(rep) + await h.page.evaluate(() => [...document.querySelectorAll('.hs-win')].map((e) => e.dataset.hsWin + e.innerText.slice(0, 300)).join('|'))); else if (rep.heads || rep.since || rep.stam) fails.push('WF-17 the Hunt Report says a number twice: ' + JSON.stringify(rep));
       }
       await h.ctx.close();
     }
-    if (runs('WF-1')) {
+    if (runs('WF-1', 'WF-17')) {
       const small = await open({ viewport: { width: 844, height: 390 }, touch: true, before: iron, mutateEnv: env });
       if (!small.up || !(await openId(small.page, 'quests'))) fails.push('WF-1 CONTROL: Quests did not open on a phone');
       else if (await small.page.evaluate(() => !!document.querySelector('.ql') || !document.querySelector('.hq-row'))) fails.push('WF-1 a phone lost its list of quests');
+      else if (await small.page.evaluate(() => [...document.querySelectorAll('.hq-list h3')].some((e) => e.textContent.trim() === 'Quests'))) fails.push('WF-17 the Quests page is headed Quests again under its own title');
       await small.ctx.close();
     }
   });
@@ -242,6 +245,7 @@ const MUTANTS = [
   ['WF-9 the page goes without the skills', 'src/shell/windows/characters-iron.js', "prop(root.querySelector('.hz-build'), 'hidden', !skills);", "prop(root.querySelector('.hz-build'), 'hidden', true);"],
   ['WF-10 Expand Bag drops to its own row', 'src/styles/iron-inventory.css', 'position: absolute; right: 0; bottom: calc(25 * var(--m-ap));', 'right: 0;'],
   ['WF-8 the picture takes a laptop\'s height', 'src/styles/iron.css', '@media (min-width: 1600px) and (min-height: 960px) {\n  @container tally', '@media all {\n  @container tally'],
+  ['WF-17 a phone\'s Quests is headed twice', 'src/shell/windows/quests.js', "of: FIRST_STEPS.length }) : '', o.now", "of: FIRST_STEPS.length }) : 'Quests', o.now"],
   ['WF-17 every bag says the items stay', 'src/shell/windows/all-heroes/heroes.js', 'out && !said ?', 'out ?'],
   ['WF-17 the Analyzer has the hour in rows too', 'src/styles/iron-hud.css', '[data-stat="perHour.goldAndLoot"], [data-stat="perHour.waste"]) { display: none; }', '[data-stat="perHour.none"]) { display: none; }'],
   ['WF-17 a running hunt\'s report repeats the party\'s Stamina', 'src/shell/windows/report-foot.js', "'hidden', !says || live);", "'hidden', !says);"],

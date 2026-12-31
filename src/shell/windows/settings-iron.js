@@ -51,11 +51,9 @@ const scopeWords = (id, name) => (id === 'hero' ? [t('setwin.hero_only', { name 
 const scopeHtml = (id, name) => { const [said, tip] = scopeWords(id, name); return '<span class="si-scope is-' + id + '" title="' + esc(tip) + '"><i></i>' + esc(said) + '</span>'; };
 const headHtml = (s, name) => '<div class="ik-sec si-sec"><span>' + esc(t('setwin.sec_' + s.id)) + '</span>' + (s.scope ? scopeHtml(s.scope, name) : '') + '</div>';
 
-function build(root, name) {
+function build(root) {
   root.innerHTML = '<div class="si-side">' + IK.search({ placeholder: t('setwin.search'), label: t('setwin.search_label'), attrs: { 'data-hs-act': 'search' } })
-    + '<nav class="si-cats" aria-label="' + esc(t('panes.setting_categories')) + '">' + PAGES.map((p) => '<button type="button" class="si-cat" data-hs-act="cat" data-cat="' + p.id + '">' + esc(t('setwin.cat_' + p.id)) + '</button>').join('') + '</nav>'
-    + '<div class="si-legend">' + IK.sec(t('setwin.legend')) + [['hero', 'every_device'], ['all', 'every_device'], ['account', 'sign_in_privacy'], ['device', 'this_computer']]
-      .map(([id, k]) => '<div>' + scopeHtml(id, name) + '<small>' + esc(t('setwin.row_' + k)) + '</small></div>').join('') + '</div></div>'
+    + '<nav class="si-cats" aria-label="' + esc(t('panes.setting_categories')) + '">' + PAGES.map((p) => '<button type="button" class="si-cat" data-hs-act="cat" data-cat="' + p.id + '">' + esc(t('setwin.cat_' + p.id)) + '</button>').join('') + '</nav>' + '</div>'
     + '<div class="si-page" tabindex="-1"></div><div class="si-foot"></div>';
 }
 
@@ -85,12 +83,12 @@ function pageHtml(ctx, v, name) {
 export function patchIron(root, ctx, want) {
   const v = viewOf(root), name = nameOf(ctx.character) || '';
   if (!root.firstElementChild) {
-    build(root, name);
+    build(root);
     /* full screen can end without this window (Esc, F11): its switch follows */
     whileOpen(root, ctx.doc, 'fullscreenchange', () => ctx.refresh('settings'));
   }
   if (want) go(v, PAGE_OF[want] || want);
-  if (v.hero !== ctx.character) { settle(v); v.hero = ctx.character; for (const e of root.querySelectorAll('.si-legend .is-hero')) markup(e, '<i></i>' + esc(scopeWords('hero', name)[0])); }
+  if (v.hero !== ctx.character) { settle(v); v.hero = ctx.character; }
   const page = root.querySelector('.si-page'), find = root.querySelector('[data-hs-act="search"]');
   attr(root, 'data-cat', v.q ? 'find' : v.cat);
   if (root.ownerDocument.activeElement !== find) prop(find, 'value', v.q);

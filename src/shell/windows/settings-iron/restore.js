@@ -31,7 +31,7 @@ export function footHtml(ctx, v, name) {
   const page = t('setwin.cat_' + v.cat), n = countOf(ctx, v.cat);
   if (v.ask && n) return '<span>' + esc(t('setwin.restore_ask', { page, n })) + '</span>' + IK.btn(t('setwin.restore'), { act: 'restore-yes', primary: true }) + IK.btn(t('setwin.cancel'), { act: 'restore-no' });
   return (v.undo ? '<span class="si-gold" role="status">' + esc(t('setwin.restored', { page })) + '</span>' + IK.btn(t('setwin.undo'), { act: 'undo' })
-    : '<span class="si-dim">' + esc(n ? t('setwin.changed', { n }) : t('setwin.at_defaults')) + '</span>')
+    : (n ? '<span class="si-dim">' + esc(t('setwin.changed', { n })) + '</span>' : ''))
     + IK.btn(t('setwin.restore_all'), { act: 'restore', off: !n, attrs: { title: tipOf(v.cat, name) } });
 }
 

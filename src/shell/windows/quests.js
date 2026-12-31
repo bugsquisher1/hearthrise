@@ -42,7 +42,8 @@ function openRow(ctx, q) {
       + '<b>' + esc(itemNameFor(p.item, 1)) + '</b><small>' + esc(nameOf(p.cs) || '') + '</small></button>').join('') + '</span>' : '') + '</li>';
 }
 const nameRow = (q, end) => '<li class="hq-row is-name"><b>' + esc(t('quests.one_' + q.id + '_t')) + '</b><span>' + esc(end) + '</span></li>';
-const part = (word, body, more = '') => (body ? '<section><h3>' + esc(word) + more + '</h3><ul>' + body + '</ul></section>' : '');
+/* no word: the window's own title already says it, and the heading stays only to hold a button */
+const part = (word, body, more = '') => (body ? '<section>' + (word || more ? '<h3>' + (word ? esc(word) : '<span></span>') + more + '</h3>' : '') + '<ul>' + body + '</ul></section>' : '');
 
 /** What stands in each group: { now, later, past, step, all (how many Claim All takes), waits(q) }, or null. */
 function groupsOf(ctx) {
@@ -58,7 +59,7 @@ function groupsOf(ctx) {
 function bodyHtml(ctx) {
   const o = groupsOf(ctx);
   if (!o) return '';
-  return part(o.step ? t('quests.step_of', { n: o.step, of: FIRST_STEPS.length }) : t('quests.quests'), o.now.map((q) => openRow(ctx, q)).join(''),
+  return part(o.step ? t('quests.step_of', { n: o.step, of: FIRST_STEPS.length }) : '', o.now.map((q) => openRow(ctx, q)).join(''),
     o.all > 1 ? '<button type="button" class="hh-tool" data-hs-act="claim-all"' + (sc.pending ? ' disabled' : '') + '>' + esc(t('quests.claim_all')) + '</button>' : '')
     + part(t('quests.later'), o.later.map((q) => nameRow(q, o.waits(q))).join(''))
     + part(t('quests.finished'), o.past.map((q) => nameRow(q, '✓')).join(''));

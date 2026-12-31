@@ -14,6 +14,8 @@
 //         the window is over no action bar
 //   ST-4  a preset writes its whole set, a switch thrown by hand makes it Custom, Apply to All Heroes says what it did
 //   ST-5  Restore Defaults asks first, puts back that page alone, and Undo puts back what was there; a search finds a setting and works it
+//   ST-17 one set of alerts for the account: party and town news each have a switch, and an old list of one hero's holds nothing back;
+//         whose a setting is stands on its section alone, and an untouched page says nothing beside Restore Defaults
 //   ST-6  text size, danger mark color and flashing effects are on the page at once, and gone with their default
 //   ST-8  the page obeys: Reduced Motion answers the stylesheets and the code, whatever the device says; a kind of sound at 0 is silent and sound
 //         behind another window stops; Chat's times, size and hidden words; a purchase over the line asks first and one under it does not
@@ -32,7 +34,7 @@
 // ci-step: in-page-77 | Settings under the new interface - every setting has a home and does what it says, presets, restore and undo
 // ci-run: node tests/settings-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/settings-iron.mjs --mutate
-// mutant-anchors: src/app/site-notice.js src/data/settings-iron.js src/hunt-view/scene-read.js src/shell/play-prefs.js src/shell/settings-model.js src/shell/windows/settings-iron.js src/shell/windows/settings-iron/account.js src/shell/windows/settings-iron/combat.js src/shell/windows/settings-iron/control.js src/shell/windows/settings-iron/desk.js src/shell/windows/settings-iron/find.js src/shell/windows/settings-iron/guide.js src/shell/windows/settings-iron/keys.js src/shell/windows/settings-iron/plan.js src/shell/windows/settings-iron/preview.js src/shell/windows/settings-iron/privacy.js src/shell/windows/settings-iron/restore.js src/shell/windows/settings.js src/styles/iron-settings.css
+// mutant-anchors: src/shell/alert-prefs.js src/app/site-notice.js src/data/settings-iron.js src/hunt-view/scene-read.js src/shell/play-prefs.js src/shell/settings-model.js src/shell/windows/settings-iron.js src/shell/windows/settings-iron/account.js src/shell/windows/settings-iron/combat.js src/shell/windows/settings-iron/control.js src/shell/windows/settings-iron/desk.js src/shell/windows/settings-iron/find.js src/shell/windows/settings-iron/guide.js src/shell/windows/settings-iron/keys.js src/shell/windows/settings-iron/plan.js src/shell/windows/settings-iron/preview.js src/shell/windows/settings-iron/privacy.js src/shell/windows/settings-iron/restore.js src/shell/windows/settings.js src/styles/iron-settings.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { SETTINGS } from '../src/data/settings.js';
@@ -142,12 +144,21 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
-    if (runs('ST-4', 'ST-5', 'ST-6')) {
+    if (runs('ST-4', 'ST-5', 'ST-6', 'ST-17')) {
       const { ctx, page, errors, s, up } = await open({ viewport: SIZES[0], shippedFonts: true, before: iron, mutateEnv: town });
       if (!up || !(await openSettings(page))) fails.push('ST-4 Settings did not open');
       else {
         const lit = () => page.evaluate((w) => Array.from(document.querySelectorAll(w + '[data-hs-act="preset"][aria-pressed="true"]')).map((b) => b.getAttribute('data-id')).join(), W);
         const press = async (sel) => { await page.click(W + sel); await page.waitForTimeout(150); };
+        /* ST-17: the switches in Alerts are the account's; a kind one hero's old list had off is heard again, and each switch holds its own kinds for every hero */
+        const heard = await page.evaluate(async () => { const m = await import('/src/shell/alert-prefs.js' + new URL(document.querySelector('link[rel="modulepreload"]').href).search);
+          const held = (o) => ({ record: { residue: Object.assign({ alerts: { off: ['party', 'market'], seen: [] } }, o) } }), says = (o) => ['party', 'market', 'clan', 'death'].map((k) => Number(m.alertShown(held({}), k, [held({}), held(o)]))).join('');
+          return [says({}), says({ alParty: { on: false, at: 5 } }), says({ alNews: { on: false, at: 5 } })].join(' '); });
+        if (heard !== '1111 0111 1001') fails.push('ST-17 party and town news are told as ' + heard + ', want 1111 0111 1001');
+        await cat(page, 'alerts');
+        for (const id of ['alert.party', 'alert.news']) { if (!(await page.$(W + '[data-sid="' + id + '"]'))) fails.push('ST-17 Alerts has no ' + id); }
+        const side = await page.evaluate((w) => [...document.querySelector(w + '.si-side').children].map((e) => e.localName + '.' + e.className.split(' ')[0]).join(), W), under = await page.evaluate((w) => document.querySelector(w + '.si-foot').innerText.trim().split('\n').length, W);
+        if (side.split(',').length !== 2 || under !== 1) fails.push('ST-17 the page says again whose each setting is, or that nothing changed: ' + side + ' / ' + under);
         await cat(page, 'combat');
         if (await lit() !== 'std') fails.push('ST-4 a hero who never touched Combat Text reads ' + await lit() + ', want Default');
         for (const p of PRESETS) {
@@ -542,6 +553,8 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['ST-17 one hero\'s old list still hides an alert', 'src/shell/alert-prefs.js', 'uiIron(globalThis.document) ? null : ', ''],
+  ['ST-17 an untouched page says so', 'src/shell/windows/settings-iron/restore.js', "esc(t('setwin.changed', { n })) + '</span>' : '')", "esc(t('setwin.changed', { n })) + '</span>' : '<span>0</span>')"],
   ['ST-16 the classic window has no Discord switch', 'src/shell/windows/settings.js', 'if (actDiscord(ctx, keptOf(root), r, el.checked, () => renderSettings.patch(body, ctx))) return renderSettings.patch(body, ctx);', ''],
   ['ST-16 the classic window keeps the code once linked', 'src/shell/windows/settings-discord.js', 'code = !linked(ctx) && v.code', 'code = v.code'],
   ['ST-15 the code stays once the account is linked', 'src/shell/windows/settings-iron/discord.js', 'v.code && !linked(ctx)', 'v.code'],

@@ -13,7 +13,6 @@ export const SETWIN_TEXT = Object.freeze({
   view: 'View',
   on: 'On',
   off: 'Off',
-  legend: 'Applies To',
   hero_only: '{name} Only',
   hero_tip: 'This hero, on every device. Other heroes keep their own.',
   all_heroes: 'All Heroes',
@@ -22,13 +21,9 @@ export const SETWIN_TEXT = Object.freeze({
   account_tip: 'The account itself, not a hero.',
   device: 'This Device',
   device_tip: 'This device only. Other devices keep their own.',
-  row_every_device: 'On Every Device',
-  row_sign_in_privacy: 'Sign-In and Privacy',
-  row_this_computer: 'This Device Only',
 
   /* Restore Defaults */
   changed: '{n} changed',
-  at_defaults: 'This page is at its defaults.',
   restore_all: 'Restore Defaults',
   restore: 'Restore',
   restore_ask: 'Restore the defaults in {page}? Settings to change: {n}.',

@@ -548,7 +548,6 @@
   :root[data-phone] #panel-world .so :is(.so-top3, .so-roll, .so-mine) { width: auto; }
 
   :root[data-phone] #panel-world .si > .si-side { flex: none; }
-  :root[data-phone] #panel-world .si-side > .si-legend { display: none; }
   :root[data-phone] #panel-world .si .si-cats { flex-direction: row; overflow: auto hidden; scrollbar-width: none; }
   :root[data-phone] #panel-world .si .si-cats > .si-cat { padding-block: 11px; white-space: nowrap; }
   :root[data-phone] #panel-world .si > .si-page { flex: 1 1 0; padding: 0 2px; }

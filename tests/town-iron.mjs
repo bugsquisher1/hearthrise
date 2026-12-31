@@ -95,10 +95,11 @@ const LOOK = (q) => {
   const signs = Array.from(scene.querySelectorAll('.ti-board, .ti-sign, .ti-firesign, .ti-roundsign')).filter((e) => e.getClientRects().length).map((e) => ({ is: e.innerText.replace(/\s+/g, ' ').slice(0, 24), b: e.getBoundingClientRect() }));
   const out = signs.filter(({ b }) => b.left < s.left - 1 || b.right > s.right + 1 || b.top < s.top - 1 || b.bottom > s.bottom + 1).map((x) => x.is);
   const over = signs.flatMap((x, i) => signs.slice(i + 1).filter((y) => Math.min(x.b.right, y.b.right) - Math.max(x.b.left, y.b.left) > 3 && Math.min(x.b.bottom, y.b.bottom) - Math.max(x.b.top, y.b.top) > 3).map((y) => x.is + ' / ' + y.is));
+  /* a page with nothing to press has an empty foot (the gold it held is the top bar's, 2026-12-31) */
   const f = root.querySelector('.ti-foot').getBoundingClientRect(), counter = root.querySelector('.ti-counter').getBoundingClientRect(), pan = root.querySelector('.ti-pan').getBoundingClientRect();
   /* a sign's words are never cut to its box (copy-tonight QA #8: "Cottage" and "Storage" on the House's boards) */
   const cut = Array.from(scene.querySelectorAll('.ti-board > b')).filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
-  return { colors: seen.size, signs: signs.length, out, over, cut, foot: f.height > 20 && f.bottom <= win.bottom + 1, wide: root.querySelector('.ti-pan').scrollWidth <= root.querySelector('.ti-pan').clientWidth + 1 && counter.right <= win.right + 1, pan: Math.round(pan.height), tall: Math.round(win.height) };
+  return { colors: seen.size, signs: signs.length, out, over, cut, foot: (f.height > 20 || !root.querySelector('.ti-foot').textContent.trim()) && f.bottom <= win.bottom + 1, wide: root.querySelector('.ti-pan').scrollWidth <= root.querySelector('.ti-pan').clientWidth + 1 && counter.right <= win.right + 1, pan: Math.round(pan.height), tall: Math.round(win.height) };
 };
 
 async function looks(open, shot, fails) {

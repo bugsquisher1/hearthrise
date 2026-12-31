@@ -102,18 +102,16 @@ const headHtml = (words, o = /** @type {{tip?: string, why?: string, said?: stri
   + (o.said ? saidHtml(o.said) : '') + '</div>';
 const hint = (label, value, tip) => IK.row(label, value, { cls: 'is-hint', attrs: { 'data-hs-act': 'flame-tip', 'data-tip': tip } });
 const two = (html) => '<div class="ti-two">' + html + '</div>';
-const whereWords = (holds) => {
-  const storage = holds.filter((h) => h.stored).reduce((n, h) => n + h.qty, 0), bags = holds.filter((h) => !h.stored).reduce((n, h) => n + h.qty, 0);
-  return storage && bags ? t('annex.in_both', { bags: whole(bags), storage: whole(storage) }) : t(storage ? 'annex.in_storage' : 'annex.in_bags', { n: whole(storage || bags) });
-};
-function pickHtml(ctx, s) {
-  const { pick, plan, flame, holds } = s;
+function pickHtml(s) {
+  const { pick, plan, flame } = s;
   if (!pick) return '<div class="ti-bare"><b>' + esc(t('annex.no_remains')) + '</b><p class="ti-note">' + esc(t('annex.no_remains_note')) + '</p></div>';
-  const adds = plan ? plan.height - flame.height : 0;
-  return '<div class="ti-line">' + iconHtml(ctx.glyphs, pick.id) + '<span><b>' + esc(itemName(pick.id)) + '</b><small>' + esc(whereWords(holds)) + '</small></span></div>'
-    + (s.full || !plan ? '' : two(IK.row(t('annex.adds'), adds < 100 ? under() : '+' + tenth(adds), { tone: 'gain' })
-      + IK.row(t('annex.luck_after'), plus(luckPm(plan.height)), { tone: 'gain' })) + (plan.units < pick.qty ? IK.row(t('annex.kept'), whole(pick.qty - plan.units)) : ''));
+  /* what is picked, and how many, stand marked on the hearthstone and on the button: only what burning it does is said here */
+  if (s.full || !plan) return '';
+  const adds = plan.height - flame.height;
+  return two(IK.row(t('annex.adds'), adds < 100 ? under() : '+' + tenth(adds), { tone: 'gain' }) + IK.row(t('annex.luck_after'), plus(luckPm(plan.height)), { tone: 'gain' }))
+    + (plan.units < pick.qty ? IK.row(t('annex.kept'), whole(pick.qty - plan.units)) : '');
 }
+const remainsHtml = (s) => { const rows = pickHtml(s); return rows || s.said.burn ? headHtml(t('annex.remains'), { said: s.said.burn }) + rows : ''; };
 const keepWords = (k) => t(k === 'full' ? 'annex.keep_full' : 'hearth.keep_' + k);
 const namesOf = (ids) => ids.map((id) => itemName(id)).join(', ');
 /* what Auto-Burn takes and what it never does (the panel leaves what burns at a hunt's start to its own switch below): a hunt that drops only the second kind lets the fire burn down on any setting */
@@ -148,7 +146,7 @@ function panHtml(ctx, s) {
   return '<div class="ti-luck" data-hs-act="flame-tip" data-tip="luck"><b>' + esc(plus(flame.luckPm)) + '</b><span><i>' + esc(t('annex.luck')) + '</i> ' + esc(t('annex.rare_chance')) + '</span></div>'
     + (flame.room === null ? '' : IK.bar('job', s.full ? 1 : m.fill, s.full ? t('annex.fire_full', { room: tenth(flame.room) }) : t('annex.fire_of', { now: tenth(flame.height), room: tenth(flame.room) })))
     + two((rate === null ? '' : hint(t('annex.burn_rate'), t('annex.burn_rate_v', { n: rate > 0 && rate < 100 ? under() : tenth(rate) }), 'rate')) + hint(t('annex.hearth_level'), whole(flame.level), 'level'))
-    + headHtml(t('annex.remains'), { said: s.said.burn }) + pickHtml(ctx, s) + autoHtml(s) + hearthriseHtml(s);
+    + remainsHtml(s) + autoHtml(s) + hearthriseHtml(s);
 }
 function pressHtml(s) {
   const { pick, plan, full } = s, n = plan ? plan.units : pick ? pick.qty : 0;

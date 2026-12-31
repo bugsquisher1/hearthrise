@@ -42,6 +42,7 @@ import * as danger from './danger.js';
 import * as tookPart from './took-part.js';
 import * as imbueLeech from './imbue-leech.js';
 import { isHero, isMonster } from './sides.js';
+import { CARRIED_FIELDS } from '../worn-effects.js';
 
 export const WORLD_VERSION = 1;
 
@@ -100,22 +101,19 @@ export function reconcileText(text) {
 }
 
 const copy = (v) => (v === null || typeof v !== 'object' ? v : JSON.parse(JSON.stringify(v)));
+/* a unit is born with what its items do as well (worn-effects.js CARRIED_FIELDS), undefined until its first boundary: see oneShape */
+const withCarried = (part, entries) => { if (part === 'unit') for (const name of CARRIED_FIELDS) entries.push([name, undefined]); return entries; };
 /* built whole, never field by field under a computed name, which makes a V8 dictionary of a unit (tests/hunt-core/fast-units.mjs) */
 function blank(part, o) {
-  return Object.fromEntries(FIELDS[part].map(([name, kind]) => [name, o && o[name] !== undefined ? copy(o[name]) : KINDS[kind].blank()]));
+  return Object.fromEntries(withCarried(part, FIELDS[part].map(([name, kind]) => [name, o && o[name] !== undefined ? copy(o[name]) : KINDS[kind].blank()])));
 }
 /* ONE SHAPE FOR EVERY UNIT. The fields a boundary writes on a hero (combat-sim.js syncUnit, trait-rules.js, signature-rules.js,
    road-rows.js: never persisted) stand on every unit from its birth, undefined until written and undefined again when taken off, never
    deleted. A hero that wears a cape and one that wears none, and a monster, are then one object shape to V8, so the readers of a unit
    stay on their fast path: 8% less processor time for a fresh worker's first save, 19% for a warm one. A new boundary field joins this
-   list (tests/hunt-core/fast-units.mjs one-shape). */
+   list, an item's effect worn-effects.js's (tests/hunt-core/fast-units.mjs one-shape). */
 function oneShape(u) {
-  u.nearTank = undefined; u.heroLv = undefined; u.armour = undefined; u.gearPm = undefined; u.skillGapPm = undefined;
-  u.skillOffPm = undefined; u.skillDefPm = undefined; u.armorGearPm = undefined; u.wardPm = undefined; u.blowBp = undefined;
-  u.weaponType = undefined; u.critPm = undefined; u.buffDmgPm = undefined; u.ammoSt = undefined; u.temperPm = undefined;
-  u.roundPm = undefined; u.armorPm = undefined; u.wornCutPm = undefined; u.followPm = undefined; u.surgePm = undefined;
-  u.bane = undefined; u.focusPm = undefined; u.resistPm = undefined; u.selfHealPm = undefined; u.blades = undefined;
-  u.mightPm = undefined; u.emptyBp = undefined; u.realArm = undefined; u.traitRules = undefined; u.imbues = undefined;
+  u.nearTank = undefined; u.heroLv = undefined; u.roundPm = undefined; u.traitRules = undefined; u.imbues = undefined;
   u.signature = undefined; u.reacts = undefined; u.shieldWorn = undefined; u.tkind = undefined; u.row = undefined;
   u.seat = undefined; u.roads = undefined; u.moveMods = undefined;
   return u;
@@ -131,7 +129,7 @@ export function makeWorld(o) {
 }
 
 const row = (part, obj) => FIELDS[part].map(([name]) => copy(obj[name]));
-const unrow = (part, arr) => Object.fromEntries(FIELDS[part].map(([name], i) => [name, copy(arr[i])]));
+const unrow = (part, arr) => Object.fromEntries(withCarried(part, FIELDS[part].map(([name], i) => [name, copy(arr[i])])));
 
 /** The persisted form of a world (what hunt_instances.world stores). */
 export function encode(world) {

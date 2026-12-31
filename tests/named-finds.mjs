@@ -144,8 +144,8 @@ const MUTANTS = [
   ['the Crook is a mage\'s staff', 'src/data/items.js', "farmhouse_crook:{n:'Farmhouse Crook',icon:'🔮',v:80,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'restoration'", "farmhouse_crook:{n:'Farmhouse Crook',icon:'🔮',v:80,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'destruction'"],
   ['the Chain drops on another ground', 'src/data/signatures.js', "quarry_chain: drop('bellstone_cut', 'iron_belt'),", "quarry_chain: drop('hasks_ford', 'iron_belt'),"],
   ['a move never reads the bane', 'src/core/hunt/damage.js', '(ability && ability.banePm) || moveBanePm(inst, source, target)', 'ability && ability.banePm'],
-  ['the snapshot drops the bane', 'src/core/member.js', '...(c.eq && c.eq.bane ? { bane: { ...c.eq.bane } } : {}),', ''],
-  ['the unit never carries the bane', 'src/core/combat-sim.js', 'if (snap.bane) u.bane = snap.bane;', 'if (snap.bane) u.noBane = 1;'],
+  ['the snapshot drops the bane', 'src/core/worn-effects.js', 'g.eq && g.eq.bane ? Object.freeze', 'false ? Object.freeze'],
+  ['the unit never carries the bane', 'src/core/worn-effects.js', 'for (const r of ON_UNIT) u[r.name]', "for (const r of ON_UNIT) if (r.name !== 'bane') u[r.name]"],
   ['the Crook never surges', 'src/data/items.js', 'jewelPerks:{surge:200}},', 'jewelPerks:{surge:1}},'],
   ['a hit taken carries no count', 'src/core/hunt/damage.js', ', n: attackersOf(inst, target) });', ' });'],
 ];

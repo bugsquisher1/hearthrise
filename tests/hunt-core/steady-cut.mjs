@@ -136,7 +136,7 @@ const mutants = [
   { name: 'the cut after the cap', case: 'a-cut-never-passes-the-cap',
     edits: [[MI, '  if (armorPm) x = cutAmount(x, armorPm, rng);\n', ''], [MI, '  return Math.max(1, floor, x);\n', '  return Math.max(1, armorPm ? cutAmount(Math.max(floor, x), armorPm, rng) : Math.max(floor, x));\n']] },
   { name: 'a cut alone has no cap', case: 'a-cut-never-passes-the-cap', edits: [[MI, 'const keep = m.keepPm || (armorPm ? 1000 - ARMOUR_MITIGATION.capPm : 0);', 'const keep = m.keepPm;']] },
-  { name: 'a cape reads nothing on the hook', case: 'the-cape-cuts-and-never-guards', edits: [[MB, '  const armorPm = steadyPmOf(c.eq, c.bonus);', '  const armorPm = 0;']] },
+  { name: 'a cape reads nothing on the hook', case: 'the-cape-cuts-and-never-guards', edits: [['src/core/worn-effects.js', 'of: (g) => steadyPmOf(g.eq, g.bonus) }', 'of: () => 0 }']] },
   { name: 'a food pays the to-hit roll again', case: 'a-food-cuts-and-never-guards', edits: [[MB, " + (Number(c.eq.guardB) || 0));", " + (Number(c.eq.guardB) || 0) + (Number(c.bonus('steady')) || 0) * 80);"]] },
   { name: 'a food reads nothing on the hook', case: 'a-food-cuts-and-never-guards', edits: [[MI, " + Math.round((Number(bonus && bonus('steady')) || 0) * 1000);", ";"]] },
   { name: 'the buff back on its old flat key', case: 'a-food-cuts-and-never-guards', edits: [['src/core/buffs.js', "defense: { label: 'Damage cut', bonusKey: 'steady', isPercent: true, glyph: 'uiShield' },", "defense: { label: 'Defense', bonusKey: 'defense', isPercent: false, isFlat: true, glyph: 'uiShield' },"]] },

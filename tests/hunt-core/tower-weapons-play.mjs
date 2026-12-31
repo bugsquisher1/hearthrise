@@ -254,7 +254,7 @@ const mutants = [
   /* THE SPELL RULE (lane/c-spell-rule): a spell is a share of its caster's blow, so the +skill reaches it through the blow alone */
   { name: 'a spell reads the base level only (the +skill never reaches the blow)', case: 'spells-grow', edits: [['src/core/combat.js',
     '  const dmgLvl = levelOf(skills, profile.damageSkill) + skillPlusOf(eq, profile.damageSkill);', '  const dmgLvl = levelOf(skills, profile.damageSkill);']] },
-  { name: 'a peer\'s frozen row drops the +skill', case: 'peers', edits: [['src/core/member.js', ', ...(snap.skillPlus ? { skillPlus: snap.skillPlus } : {}) });', ' });']] },
+  { name: 'a peer\'s frozen row drops the +skill', case: 'peers', edits: [['src/core/worn-effects.js', 'WORN_EFFECTS.map((r) => [r.name, snap', "WORN_EFFECTS.filter((r) => r.name !== 'skillPlus').map((r) => [r.name, snap"]] },
   { name: 'the frozen level reads the +skill', case: 'peers', edits: [['src/core/member.js',
     'for (const k of engineSkillsOf(m.hero.slots)) lv[k] = levelOf(m.state.skills, k);', 'for (const k of engineSkillsOf(m.hero.slots)) lv[k] = levelOf(m.state.skills, k) + ((m.skillPlus || {})[k] || 0);']] },
   { name: 'a +Defense piece never reaches the to-hit roll', case: 'defense', edits: [['src/core/member.js',

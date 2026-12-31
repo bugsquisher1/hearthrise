@@ -88,18 +88,16 @@ const WS = 'src/core/hunt/world-state.js';
 const mutants = [
   { name: 'a unit is born without its Talent fields', case: 'one-shape', edits: [[WS, ' u.roads = undefined; u.moveMods = undefined;', '']] },
   { name: 'the boundary deletes a field again', case: 'one-shape',
-    edits: [['src/core/combat-sim.js', 'if (snap.focusPm) u.focusPm = snap.focusPm; else if (u.focusPm) u.focusPm = undefined;', 'if (snap.focusPm) u.focusPm = snap.focusPm; else delete u.focusPm;']] },
+    edits: [['src/core/worn-effects.js', '  for (const r of ON_UNIT) u[r.name] = snap[r.name] || r.none;', '  for (const r of ON_UNIT) if (snap[r.name] || r.none !== undefined) u[r.name] = snap[r.name] || r.none; else delete u[r.name];']] },
   { name: 'decode builds a unit field by field', case: 'decoded',
-    edits: [[WS, 'const unrow = (part, arr) => Object.fromEntries(FIELDS[part].map(([name], i) => [name, copy(arr[i])]));',
+    edits: [[WS, 'const unrow = (part, arr) => Object.fromEntries(withCarried(part, FIELDS[part].map(([name], i) => [name, copy(arr[i])])));',
       'const unrow = (part, arr) => { const out = {}; FIELDS[part].forEach(([name], i) => { out[name] = copy(arr[i]); }); return out; };']] },
   { name: 'makeUnit builds a unit field by field', case: 'made',
-    edits: [[WS, '  return Object.fromEntries(FIELDS[part].map(([name, kind]) => [name, o && o[name] !== undefined ? copy(o[name]) : KINDS[kind].blank()]));',
+    edits: [[WS, '  return Object.fromEntries(withCarried(part, FIELDS[part].map(([name, kind]) => [name, o && o[name] !== undefined ? copy(o[name]) : KINDS[kind].blank()])));',
       '  const out = {};\n  for (const [name, kind] of FIELDS[part]) out[name] = o && o[name] !== undefined ? copy(o[name]) : KINDS[kind].blank();\n  return out;']] },
   /* (on units born without the boundary's fields: a field that stands from birth takes a computed write without a dictionary) */
-  { name: 'the boundary writes the pipeline fields by computed name', case: 'span-stays-fast',
-    edits: [[WS, "=> oneShape(unrow('unit', r)));", "=> unrow('unit', r));"], [WS, "=> oneShape(blank('unit', o));", "=> blank('unit', o);"],
-      ['src/core/combat-sim.js', "  u.armorGearPm = pipeOf(snap, 'armorGearPm'); u.wardPm = pipeOf(snap, 'wardPm'); u.blowBp = pipeOf(snap, 'blowBp'); u.weaponType = typeof snap.weaponType === 'string' ? snap.weaponType : 'neutral'; u.critPm = pipeOf(snap, 'critPm'); u.buffDmgPm = pipeOf(snap, 'buffDmgPm');",
-      "  for (const k of ['armorGearPm', 'wardPm', 'blowBp', 'critPm', 'buffDmgPm']) u[k] = pipeOf(snap, k); u.weaponType = typeof snap.weaponType === 'string' ? snap.weaponType : 'neutral';"]] },
+  { name: 'a unit is born without what its items do, and the boundary adds it by computed name', case: 'span-stays-fast',
+    edits: [[WS, "if (part === 'unit') for (const name of CARRIED_FIELDS) entries.push([name, undefined]);", '']] },
 ];
 
 const R = makeReport('hunt-core/fast-units');

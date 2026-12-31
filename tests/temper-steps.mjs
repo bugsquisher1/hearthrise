@@ -65,8 +65,8 @@ async function pure(base) {
   if (snap({ weapon: 2, body: 1 }).gearPm !== bare + D.ilPerRank * (2 * W.weapon + W.body)) out.push('TS-4 seated ranks add ' + (snap({ weapon: 2, body: 1 }).gearPm - bare) + ', want ' + D.ilPerRank * (2 * W.weapon + W.body));
   if (snap({ boots: 5 }).gearPm !== bare) out.push('TS-4 a rank on an empty slot added to the gear part');
   if (snap({ weapon: 9 }).gearPm !== bare + 5 * D.ilPerRank * W.weapon) out.push('TS-4 a rank past 5 counted');
-  /* TS-4 KEPT PARTS: a member's context keeps what the worn set alone decides (member.js wornPartsOf). Every change of the set, its ranks or
-     its rarities must be read at once: one context changed step by step answers what a new one answers each time. */
+  /* TS-4 KEPT PARTS: a member's context keeps what the worn set alone decides (worn-effects.js wornPartsOf). Every change of the set, its ranks or
+     its rarities must be read at once: one context changed step by step, its loadout kept while the set is, answers what a new one answers each time. */
   {
     const st = { skills: { melee: 5e4, defense: 5e4 }, levelXp: 2e5 }, ctx = (equipment, temperSteps, wornRarity) => ({ ...member.loadoutOf(equipment, ITEMS), equipment, items: ITEMS, bonus: () => 0, temperSteps, wornRarity });
     const held = ctx(KIT, null, null), rare = { weapon: 'rare' };
@@ -74,7 +74,7 @@ async function pure(base) {
       ['ranks seated', KIT, { weapon: 2, body: 1 }, null], ['ranks gone', KIT, null, null], ['Rares worn', KIT, null, rare]];
     const seen = new Set();
     for (const [name, eqp, ranks, rarity] of steps) {
-      const fresh = JSON.stringify(member.heroSnapshot(st, ctx(eqp, ranks, rarity))), kept = JSON.stringify(member.heroSnapshot(st, Object.assign(held, ctx(eqp, ranks, rarity))));
+      const fresh = JSON.stringify(member.heroSnapshot(st, ctx(eqp, ranks, rarity))), kept = JSON.stringify(member.heroSnapshot(st, Object.assign(held, eqp === held.equipment ? { temperSteps: ranks, wornRarity: rarity } : ctx(eqp, ranks, rarity))));
       seen.add(fresh);
       if (kept !== fresh) out.push('TS-4 ' + name + ': the snapshot kept the last set\'s parts, ' + kept + ', want ' + fresh);
     }
@@ -149,10 +149,10 @@ const MUTANTS = [
   ['the re-seat costs the whole ranks', 'src/core/temper-steps.js', 'Math.ceil((mh * T.carryPm * wage(whole(itemLevel) || 1)) / 1000000)', 'Math.ceil((mh * 1000 * wage(whole(itemLevel) || 1)) / 1000000)'],
   ['the gear part reads no Temper', 'src/core/hunt/danger.js', 'il + plus(slot) + temperLevelsOn(temperSteps, slot) : 0; };', 'il + plus(slot) : 0; };'],
   ['an empty slot takes its rank', 'src/core/hunt/danger.js', 'il + plus(slot) + temperLevelsOn(temperSteps, slot) : 0; };', 'il + plus(slot) + temperLevelsOn(temperSteps, slot) : temperLevelsOn(temperSteps, slot); };'],
-  ['the snapshot drops the ranks', 'src/core/member.js', 'const itemsPm = gearPartPm(c.equipment, c.items, c.temperSteps, c.wornRarity),', 'const itemsPm = gearPartPm(c.equipment, c.items, null, c.wornRarity),'],
-  ['the snapshot keeps the last set', 'src/core/member.js', 'kept && kept.equipment === c.equipment && ', 'kept && '],
-  ['the snapshot keeps the last ranks', 'src/core/member.js', ' && kept.temperSteps === c.temperSteps', ''],
-  ['the snapshot keeps the last rarities', 'src/core/member.js', ' && kept.wornRarity === c.wornRarity', ''],
+  ['the snapshot drops the ranks', 'src/core/worn-effects.js', 'itemsPm: gearPartPm(equipment, items, c.temperSteps, c.wornRarity)', 'itemsPm: gearPartPm(equipment, items, null, c.wornRarity)'],
+  ['the snapshot keeps the last set', 'src/core/worn-effects.js', 'kept && kept.equipment === c.equipment && kept.eq === c.eq && kept.profile === c.profile && ', 'kept && '],
+  ['the snapshot keeps the last ranks', 'src/core/worn-effects.js', ' && kept.temperSteps === c.temperSteps', ''],
+  ['the snapshot keeps the last rarities', 'src/core/worn-effects.js', ' && kept.wornRarity === c.wornRarity', ''],
   ['a rank past 5 counts', 'src/core/temper-steps.js', 'return temperSteps && own(temperSteps, slot) ? Math.min(T.ranks, whole(temperSteps[slot])) * T.ilPerRank : 0;', 'return temperSteps && own(temperSteps, slot) ? whole(temperSteps[slot]) * T.ilPerRank : 0;'],
   ['carry onto a lower tier', 'src/core/carry-over.js', "t.tier - f.tier < GEAR_STEPS.carryOver.tierMin) return { ok: false, why: 'lower_tier' };", "t.tier - f.tier < -9) return { ok: false, why: 'lower_tier' };"],
   ['carry onto a piece with a Trait', 'src/core/carry-over.js', "if (Array.isArray(t.traits) && t.traits.length > 0) return { ok: false, why: 'not_plain' };", ''],

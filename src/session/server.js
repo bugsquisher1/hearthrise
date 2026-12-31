@@ -155,7 +155,7 @@ export function createServerLink(o) {
     door = 0;
     return ans.status === 404 ? askAt(0, body) : ans;   // no such copy: nothing ran
   };
-  let banned = false;
+  let banned = false, busy = null;   // busy: later asks wait behind it
   let leavingAt = null;
   const held = () => { try { return o.held() || null; } catch (e) { return null; } };
   const send = (path, payload, jwt, keep, signal) => {
@@ -169,13 +169,12 @@ export function createServerLink(o) {
       ...(keep && body.length < KEEPALIVE_MAX_BYTES ? { keepalive: true } : {}),
     });
   };
-  async function post(path, payload, keep, onAnswer) {
-    /* A GOODBYE LEAVES IN THE CALLER'S OWN TURN (AR-6): a closing page can be torn down as soon as its pagehide work returns. Behind `await
-       o.token()` the last-seen stamp never left, and the away card counted a hunt the player had watched. A keepalive call sends with the
-       token in hand (o.held) and waits only with none. */
+  async function post(path, payload, keep, onAnswer, once) {
+    /* A GOODBYE LEAVES IN THE CALLER'S OWN TURN (AR-6): a closing page can be torn down as soon as its pagehide work returns, so a
+       keepalive call sends with the token in hand (o.held) and waits only with none. */
     let jwt = keep && o.held ? held() : null;
-    /* The wait for a token is part of the ask: with the login server down nothing left the page, and a hunt stood still with no word on screen.
-       No token for a login still held is a failed ask, never signed out; for one that is over it is the sign-in screen's. */
+    /* The wait for a token is part of the ask. No token for a login still held is a failed ask, never signed out; for one that is over it is
+       the sign-in screen's. */
     const ask = o.watch ? o.watch.asked() : 0;
     if (!jwt) { try { jwt = await o.token(); } catch (e) { jwt = null; } }
     if (!jwt) {
@@ -190,6 +189,7 @@ export function createServerLink(o) {
     if (timer.unref) timer.unref();   // node must not wait on it
     try {
       for (let n = 0; ; n++) {
+        if (busy && !keep) await busy;
         res = await send(path, payload, jwt, keep, ender.signal);
         if (res.status === 401 && o.renew) {
           let next = null;
@@ -199,9 +199,9 @@ export function createServerLink(o) {
         if (onAnswer) onAnswer(res);
         body = null;
         try { body = await res.json(); } catch (e) { cut = res.ok && res.status !== 204; }   // a yes cut off is no answer
-        const ms = body && body.code === 'hr_too_fast' && BUSY_MS[n];
+        const ms = body && body.code === 'hr_too_fast' && !once && BUSY_MS[n];
         if (!ms) break;
-        await pause(ms * (0.75 + Math.random() / 2));
+        await (busy = busy || pause(ms * (0.75 + Math.random() / 2)).then(() => { busy = null; }));
       }
     } catch (e) { cut = true; }
     clearTimeout(timer);
@@ -223,7 +223,7 @@ export function createServerLink(o) {
       const path = '/rest/v1/rpc/' + name;
       /* `opt.again`: a press the player waits on that repeats safely, so it carries no key. A lost answer of it is asked for again the same way. */
       if (args && (typeof args.p_idem === 'string' || (opt && opt.again)) && !BACKGROUND.has(name)) return keys.press(path, args, 'p_idem', (a) => post(path, a));
-      return post(path, args, !!(opt && opt.keepalive));
+      return post(path, args, !!(opt && opt.keepalive), null, BACKGROUND.has(name));
     },
     accrue: (asked) => {
       const ask = (body) => askAt(door, body);

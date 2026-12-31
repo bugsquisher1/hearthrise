@@ -585,7 +585,7 @@ async function checks(overrides, shots, opts) {
     if (runs('TI-7')) for (const [what, o, before] of [['the switch off', {}, null], ['a phone', { viewport: { width: 922, height: 423 } }, iron()]]) {
       const asked = [];
       const { ctx, page, s, errors, up } = await start(Object.assign({ mutateEnv: hero(22, { ...AT22, asks: true }) }, o, { before: async (pg) => { if (before) await before(pg); pg.on('request', (r) => { if (/talents\/iron|iron-talents/.test(r.url())) asked.push(r.url().split('/').pop()); }); } }));
-      s.answer = { hr_talent_learn: says(s, (tl, b) => ({ weapons: { ...tl.weapons, [b.p_weapon]: b.p_build }, hearth: b.p_hearth })) };
+      s.answer = { hr_talent_learn: says(s, (tl, b) => ({ weapons: { ...tl.weapons, [b.p_weapon]: b.p_build }, hearth: b.p_hearth })), hr_talent_auto_set: says(s, () => ({ asks: false, auto: false })) };
       if (!up) fails.push('TI-7 CONTROL: the page did not open with ' + what);
       else {
         /* the way in: Character, its Talents tab */
@@ -596,13 +596,18 @@ async function checks(overrides, shots, opts) {
         const map = await wait(page, (w) => document.querySelectorAll(w + '.rw-road').length === 3, W, 6000);
         await page.waitForTimeout(400);
         await shot(page, 'talents-' + what.replace(/ /g, '-'));
+        if (!(await page.$(W + act('tl-follow')))) fails.push('TI-7 with ' + what + ' a hero never asked is not asked in the window: ' + (await said(page, '.rw-side')).slice(0, 200));
+        if (o.viewport) {   // the question takes a phone's whole sheet: its three trees whole, side by side, and Allocate Manually leads to the map (reviewed 2026-12-31)
+          const three = await page.evaluate((w) => { const f = document.querySelector(w + '.rw').closest('.hs-win').getBoundingClientRect(); return [...document.querySelectorAll(w + '.rw-option')].map((e) => { const b = e.getBoundingClientRect(); return b.width > 150 && b.top >= f.top && b.right <= f.right + 1 && Math.abs(b.top - e.parentElement.querySelector('.rw-option').getBoundingClientRect().top) < 2; }); }, W);
+          if (three.length !== 3 || three.includes(false)) fails.push('TI-7 with ' + what + ' the three trees do not stand side by side: ' + JSON.stringify(three));
+          await press(page, act('tl-auto-off'), 900).catch(() => fails.push('TI-7 with ' + what + ' no press leads from the three trees to the map'));
+        }
         const r = await page.evaluate((w) => { const root = document.querySelector(w + '.rw'), f = root && root.closest('.hs-win').getBoundingClientRect(); return { itl: document.querySelectorAll('.itl').length, skin: document.documentElement.getAttribute('data-ui'),
           wide: root ? root.scrollWidth - root.clientWidth : -1, out: root ? [...root.querySelectorAll('.rw-foot button')].filter((e) => { const b = e.getBoundingClientRect(); return b.bottom > f.bottom + 1 || b.right > f.right + 1 || b.height < 8; }).map((e) => e.textContent) : ['no window'] }; }, W);
         if (!map || r.itl || r.skin || asked.length) fails.push('TI-7 with ' + what + ' the window is not today\'s style: ' + JSON.stringify([map, r, asked]));
         if (r.wide > 1 || r.out.length) fails.push('TI-7 with ' + what + ' the window is cut: ' + JSON.stringify(r));
         const notice = await page.$eval('.hs-widget.is-alerts', (e) => getComputedStyle(e).visibility);
         if (notice !== (o.viewport ? 'hidden' : 'visible')) fails.push('TI-7 with ' + what + ' a notice over Talents is ' + notice);   // on a phone it lay on the Roads (the third party audit, 129)
-        if (!(await page.$(W + act('tl-follow')))) fails.push('TI-7 with ' + what + ' a hero never asked is not asked in the window: ' + (await said(page, '.rw-side')).slice(0, 200));
         if (await said(page, '.rw-left') !== 'Talent Trees ' + LEFT.road + ' The Hearth ' + LEFT.hearth) fails.push('TI-7 with ' + what + ' the points left read ' + await said(page, '.rw-left'));
         await page.evaluate((q) => document.querySelector(q).click(), W + at('s|' + FIRST + '|' + STEP));
         await page.waitForTimeout(400);

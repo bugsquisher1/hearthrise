@@ -88,6 +88,7 @@
 /* the header, the stage and Loot Kept say these; the card's own nodes stay for a climb's and a training card */
 :root[data-ui="iron"] .is-told .rr-left > :is(.hres, .ir-res-head, .hsum-party, .hsum-h-loot, .hsum-finds, .hsum-rares, .hsum-loot, .hsum-series, .hsum-loss) { display: none; }
 :root[data-ui="iron"] .rr-left > :is(.rp-boss, .rp-seals) { order: 0; }
+:root[data-ui="iron"] .rr-left > .hsum-todo { order: -1; margin: 0 0 8px; background: none; font-size: var(--t-micro); }   /* first, so it is read before the night's figures */
 :root[data-ui="iron"] .rr-left > .rp-deaths { order: 1; }
 :root[data-ui="iron"] .rr-left > .rp-loot { order: 2; }
 :root[data-ui="iron"] .rr-left > .rp-net { order: 3; }

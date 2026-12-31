@@ -155,6 +155,9 @@ export async function rules(base) {
     const at = (hunt, ended, seen = ended) => { const c = cs(hunt); H.noteBossFell(c, 's1', T0); H.noteBossFell(c, 's1', T0 + seen); return H.bossHoldLeft(c, T0 + ended); };
     is('FD-BOSS', 'his end a second after his fall, and long after', [at(over, 1000), at(over, 20000)], [SHOW_MS - 1000, END_MS]);
     is('FD-BOSS', 'a hunt still on, one that ended in a death, one last drawn long before', [at({ ...over, ended: false }, 1000), at({ ...over, session: { end_reason: 'died' } }, 1000), at(over, 20000, 1000)], [0, 0, 0]);
+    /* reviewed 2026-12-31: Report pressed over his loot put the card of his first fall behind the report */
+    const waits = (hunt, ms) => { const c = cs(hunt); H.noteBossFell(c, 's1', T0); if (hunt.ended) H.bossHoldLeft(c, T0); return H.reportWaits(c, T0 + ms); }, on = { ...over, ended: false };
+    is('FD-BOSS', 'Report put away from his fall to the end of the hold, then back; and never on a ground that goes on after its boss, nor in another hunt', [waits(on, 100), waits(over, SHOW_MS - 1), waits(over, SHOW_MS), waits(on, SHOW_MS), waits({ ...on, hunt_id: 'millrace_sewer' }, 100), waits({ ...on, session_id: 's2' }, 100), SHOW_MS >= 3600 && SHOW_MS <= 5000], [true, true, false, false, false, false, true]);
     const c = cs(over); H.noteBossFell(c, 's1', T0); H.bossHoldLeft(c, T0);
     is('FD-BOSS', 'the next step while his loot falls, as the report opens, and after', [SHOW_MS - 1, SHOW_MS + OPENS_MS - 1, SHOW_MS + OPENS_MS].map((ms) => H.bossEnding(c, T0 + ms)), [true, true, false]);
     const now = Date.now(), d = cs(over); H.noteBossFell(d, 's1', now); H.bossHoldLeft(d, now);
@@ -333,6 +336,7 @@ const MUTANTS = [
   ['every hero teaches its own lesson', 'src/shell/coach-trips.js', 'for (const c of [cs, ...open]) {', 'for (const c of [cs]) {', 'FD-TRIPS'],
   ['a tip stands over the boss\'s loot', 'src/shell/coach-pages.js', 'bossEnding(ctx.character, Date.now())', 'false', 'FD-BOSS'],
   ['the hero stands at the entrance again while the loot falls', 'src/hunt-view/hero-roster.js', 'else read.viewed = mine;', '', 'FD-BOSS'],
+  ['Report is there over his loot', 'src/session/boss-hold.js', 'return h.ended ? bossHoldLeft(cs, at) > 0 :', 'return h.ended ? false :', 'FD-BOSS'],
   ['the report covers the boss\'s loot', 'src/session/boss-hold.js', 'Math.max(s.first + BOSS_HOLD.SHOW_MS, at + BOSS_HOLD.END_MS)', 'at', 'FD-BOSS'],
   ['the end his death brings waits for the next poll', 'src/session/live-link.js', 'this.engine.endsOnBoss()) {', 'false) {', 'FD-BOSS'],
   ['the end waits for the poll when a rat outlives him', 'src/session/live-link.js', 'this._noteBossEnd(now);\n', '\n', 'FD-BOSS'],

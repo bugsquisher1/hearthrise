@@ -32,7 +32,7 @@ Dom, warsztaty w Pracy i Hartowanie pokazują teraz, który bohater ma brakując
 **Nowe konta mają lepszy pierwszy dzień.** Pierwsze kroki uczą podstaw za jednym razem, a każdy krok daje nagrodę. Kolejne misje czekają w oknie Misje, sześć z nich dotyczy Pracy.
 - Pierwsze kroki wyjaśniają teraz, dlaczego każdy wybór ma znaczenie: których zdolności używać i kiedy, którym drzewkiem talentów iść, jakie jedzenie zabrać i jak głęboko polować.
 - Gdy wybierasz pierwsze drzewko talentów, trzy drzewka stoją obok siebie. Przy każdym widać, co daje po ukończeniu, a co odbiera.
-- Ostatni krok kończy się oknem „Pierwsze kroki ukończone”. Pokazuje ono, co drużyna już osiągnęła, jak długo może jeszcze polować i co ją czeka. Na razie tylko na komputerze.
+- Ostatni krok kończy się oknem „Pierwsze kroki ukończone”. Pokazuje ono, co drużyna już osiągnęła, jak długo może jeszcze polować i co ją czeka.
 - Pierwszy Rzadki przedmiot otwarty na nowym koncie ma własne okno. Pokazuje, co robi jego Cecha i który bohater powinien go założyć. Na razie tylko na komputerze.
 - Pierwszy Król Szczurów pokonany w Kanałach na nowym koncie zawsze zostawia Rzadki przedmiot.
 - Pierwszy bohater sam wydaje punkty talentów i zapełnia pasek akcji po pierwszej wyprawie do Kanałów, tak jak rekruci od początku. To, co ustawisz samodzielnie, zostaje.

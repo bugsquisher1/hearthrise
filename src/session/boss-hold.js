@@ -8,14 +8,17 @@
 //   bossHoldLeft(cs, at)             how many ms more the hunt stays on screen, its report shut: SHOW_MS from his fall and END_MS from the end's first look, whichever
 //                                    is later, once a session, and only for an end the World was drawing within WATCH_MS. A hunt the player left waits for nothing, a death has its own
 //                                    hold (fall-hold.js)
+//   reportWaits(cs, at)              is the Hunt Report's own press put away: from his fall, on a ground that ends with it, until the hold is over (reviewed 2026-12-31:
+//                                    Report pressed over his loot put the card of his first fall behind the report)
 //   noteBossCard(cs, up)             the card of his first fall stands over the World, or is closed (src/shell/boss-reports.js)
 //   bossEnding(cs, at)               is it held, his card up, or its report about to open: the first steps say nothing then (coach-pages.js)
 // ════════════════════════════════════════════════════════════════════════
 import { LEAVES_ALONE } from '../data/hunt-sessions.js';
+import { groundOfHunt } from '../data/hunt-grounds.js';
 import { huntOf } from './hunt-sections.js';
 
 /* SHOW_MS holds his fall, the answer that names the loot, and the pieces popping out, lying and lifting away (hunt-vfx.js LOOT_FALL) */
-export const BOSS_HOLD = Object.freeze({ WATCH_MS: 1500, SHOW_MS: 6000, END_MS: 1500, OPENS_MS: 1500 });
+export const BOSS_HOLD = Object.freeze({ WATCH_MS: 1500, SHOW_MS: 4500, END_MS: 1500, OPENS_MS: 1500 });
 
 const STATE = new WeakMap();   // cs -> { session, seen, until }
 
@@ -30,6 +33,12 @@ export function bossHoldLeft(cs, at) {
   if (!s || !h || !h.ended || h.sessionId !== s.session || h.endReason === 'died' || LEAVES_ALONE.includes(h.endReason)) return 0;
   if (s.until === null) s.until = at - s.seen <= BOSS_HOLD.WATCH_MS ? Math.max(s.first + BOSS_HOLD.SHOW_MS, at + BOSS_HOLD.END_MS) : at;
   return Math.max(0, s.until - at);
+}
+
+export function reportWaits(cs, at) {
+  const s = cs ? STATE.get(cs) : null, h = s ? huntOf(cs) : null;
+  if (!h || h.sessionId !== s.session) return false;
+  return h.ended ? bossHoldLeft(cs, at) > 0 : (groundOfHunt(h.huntId) || {}).rooms === true && at - s.first < BOSS_HOLD.SHOW_MS;
 }
 
 const CARDS = new WeakSet();   // the heroes whose screen a first fall's card stands on

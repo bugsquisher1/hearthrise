@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/first-steps-done.js — FIRST STEPS COMPLETE (?ui=iron; the design Tyler approved for building, 2026-12-30: "design the tutorial completion moment as a
+// src/shell/windows/first-steps-done.js — FIRST STEPS COMPLETE (a window under ?ui=iron, a sheet with one press on an older phone: its styles draw the two; the design Tyler approved for building, 2026-12-30: "design the tutorial completion moment as a
 // major onboarding milestone. Show what the player has accomplished, what their party is currently doing, how long they can hunt offline, and what exciting
 // reward they are working toward"). It stands over the World while the hunt runs on behind it, in place of the last step's Claim card.
 //
@@ -26,6 +26,7 @@ import { gold, localWhen, shortTime } from '../../render/format.js';
 import { IK } from '../../render/iron-kit.js';
 import { markup } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
+import { uiIron } from '../../render/ui-skin.js';
 import { callGateOf } from '../../session/gate-sections.js';
 import { dangerOf, depthNow } from '../../session/danger-sections.js';
 import { levelOf } from '../../session/character-sections.js';
@@ -124,7 +125,7 @@ function patch(ctx) {
   markup($('[data-k="ahead"]'), IK.sec(t('early.fs_ahead')) + f.ahead.map((x) => aheadHtml(ctx.glyphs, x)).join(''));
   const stage = $('.fsd-stage'), room = $('.fsd-room');
   stage.hidden = !f.hunt || !HUNT_INDEX[f.hunt]; room.hidden = !f.boss;
-  if (stage.hidden) return;
+  if (stage.hidden || !uiIron(ctx.doc)) return;   // an older phone has no room for the picture, so it is never fetched there
   drawGround($('.fsd-ground'), f.hunt, heroes);
   if (f.boss) mountRoom(room, { ground: f.hunt, size: VIEW.room, boss: f.boss, adds: [], heroes: [], still: false });
 }

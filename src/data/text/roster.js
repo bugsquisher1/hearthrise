@@ -28,6 +28,9 @@ export const ROSTER_TEXT = Object.freeze({
   /* {left} what is left of the job or {time} what the hunt has run, beside the hero's row */
   job_left: '{left} Remaining',
   talent_points: { one: '{n} Talent Point', other: '{n} Talent Points' },
+  abilities_n: { one: '{name}: 1 Ability to Add', other: '{name}: {n} Abilities to Add' },
+  open_abilities: 'Open Abilities',
+  open_talents: 'Open Talents',
   time_hunted: 'Session {time}',
   stamina_bar: 'Stamina {time}',
   confirm_q: 'Rename {name} to {typed}?',

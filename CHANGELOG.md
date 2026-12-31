@@ -39,7 +39,7 @@ The House, Work benches and Tempering now show which hero holds a material you n
 **New accounts have a better first day.** First Steps teaches the basics in one short sitting, and every step pays a reward. More quests follow in the Quests window, six of them about Work.
 - First Steps now says why each choice matters: which abilities to use and when, which Talent Tree to follow, which food to bring and how deep to hunt.
 - When you choose your first Talent Tree, the three stand side by side with what each one gives once complete, and what it takes away.
-- The last step ends with First Steps Complete, which shows what the party has done, how long it can keep hunting and what comes next. It's on computers only for now.
+- The last step ends with First Steps Complete, which shows what the party has done, how long it can keep hunting and what comes next.
 - The first Rare a new account opens has its own window, with what its Trait does and which hero should wear it. It's on computers only for now.
 - The first Rat King a new account defeats in The Sewer always drops a Rare.
 - The first hero spends its Talent Points and fills its Action Bar by itself after its first trip to The Sewer, as recruits do from the start. Anything you set yourself stays.

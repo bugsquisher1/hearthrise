@@ -26,6 +26,10 @@
 .hsum-title { margin: 0; font-family: var(--f-display); font-weight: 700; font-size: var(--t-h2); line-height: 1.15; letter-spacing: .05em; color: var(--gold-2); }
 .hsum-when { margin: 2px 0 0; font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 .hsum-when:empty { display: none; }
+/* a hero of the party has an ability and no slot for it yet (../shell/hero-todo.js): its name, and the press that opens the slot */
+.hsum-todo { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 0 2px 10px; padding: 4px 4px 4px 10px; background: var(--bg-2); box-shadow: inset 3px 0 0 var(--gold); font-size: var(--t-small); color: var(--ink); }
+.hsum-todo[hidden] { display: none; }
+.hsum-todo > .hh-tool { flex: none; margin: 0; }
 .hsum-reason { margin: 0 2px 10px; font-size: var(--t-small); color: var(--ink); line-height: 1.4; }
 .hsum-reason:empty { display: none; }
 .hsum-loss { margin: 4px 0 8px; color: var(--gold-2); font-size: var(--t-micro); white-space: pre-line; }
@@ -255,7 +259,7 @@
   .hsum { display: block; }
   .hsum-card.is-on { display: flex; flex-direction: column; }
   .hsum-card > * { order: 3; }
-  .hsum-card > .hsum-head, .hsum-card > .hres, .hsum-card > .hsum-reason, .hsum-card > .hsum-why { order: 0; }
+  .hsum-card > .hsum-head, .hsum-card > .hsum-todo, .hsum-card > .hres, .hsum-card > .hsum-reason, .hsum-card > .hsum-why { order: 0; }
   .hsum-why > .hh-tool { min-height: 44px; }
   /* the steps come before the foot (the same list, stacked), so the first open step's gold press is the first thing under the reason */
   .hsum-card > .hsum-town { order: 1; }

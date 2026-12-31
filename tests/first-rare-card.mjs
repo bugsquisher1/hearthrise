@@ -11,7 +11,7 @@
 //   FR-C4  while it waits to be put on the card stands past its 15 seconds; once it is on its way the card closes by itself
 //   FR-C5  a Rat King who dropped none has the card as before
 //   FR-C6  a new account's first Rare from anywhere has its window (src/shell/windows/your-first-rare.js): whole at 1280x593 in English and Polish, its press sends one hunt equip
-//   FR-C7  the last step's Claim is First Steps Complete (src/shell/windows/first-steps-done.js): whole at 1280x593 in English and Polish, its press sends one claim
+//   FR-C7  the last step's Claim is First Steps Complete (src/shell/windows/first-steps-done.js): whole at 1280x593 in English and Polish, and on an older phone (844x390, 667x375) with its one press in sight, which sends one claim
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-45 | The first Rare - on the Rat King's card, its Trait explained, put on in the fight, and the card waits for it
 // ci-run: node tests/first-rare-card.mjs
@@ -116,6 +116,26 @@ async function checks(overrides, shots, opts) {
       ok(!at.errors.some((e) => /pageerror/.test(e)), id + ' the page threw: ' + at.errors.join(' | ').slice(0, 300));
       await at.ctx.close();
     }
+    /* an older phone: its tutorial ended in a small "100 Cooked Shrimp" (reviewed 2026-12-31). What does not fit scrolls under the foot, whose press is always whole */
+    if (runs('FR-C7')) for (const [w, h, lang] of [[844, 390, ''], [667, 375, 'pl-PL']]) {
+      const say = 'FR-C7 phone ' + w + ' ', at = await open({ viewport: { width: w, height: h }, touch: true, shippedFonts: true, before: async (p) => { await p.addInitScript((l) => { if (l) localStorage.setItem('hr.lang', l + '@1'); }, lang); }, mutateEnv: (e) => { led(STEPS.slice(0, -1), [{ id: LAST, done: true, gives: PAYS }])(e); e.pieces.pieces[0].worn = { slot: 0, equip_slot: 'pants' }; } }), asked = [];
+      at.s.answer = Object.assign({}, at.s.answer, { hr_quest_claim: (b) => { asked.push(b); return Object.assign({ ok: true }, at.s.env); } });
+      ok(await wait(at.page, () => !!document.querySelector('.fsd')), say + 'no sheet stands');
+      await at.page.waitForTimeout(800); await shot(at.page, 'FR-C7-phone-' + w);
+      const bad = await at.page.evaluate(() => { const pan = document.querySelector('.fsd-pan'), out = []; if (!pan) return ['no sheet'];
+        const b = pan.querySelector('[data-fsd="claim"]').getBoundingClientRect(), p = pan.getBoundingClientRect();
+        if (document.documentElement.dataset.ui === 'iron') out.push('CONTROL: not an older phone');
+        if (p.left < 0 || p.right > innerWidth || p.top < 0 || p.bottom > innerHeight || pan.scrollWidth > pan.clientWidth + 1) out.push('the sheet is off the screen: ' + [p.left, p.top, p.right, p.bottom, innerWidth, innerHeight, pan.scrollWidth, pan.clientWidth].map(Math.round));
+        if (b.height < 40 || b.bottom > innerHeight || b.top < 0 || b.right > innerWidth) out.push('its press is not whole');
+        if ([...pan.querySelectorAll('button')].filter((x) => x.getClientRects().length).length !== 1) out.push('more than one press');
+        if (pan.scrollHeight - pan.clientHeight > 60) out.push('it scrolls ' + (pan.scrollHeight - pan.clientHeight) + ' px');
+        return out; });
+      ok(!bad.length, say + bad.join(', '));
+      await at.page.click('.fsd [data-fsd="claim"]').catch(() => null);
+      ok(await wait(at.page, () => !document.querySelector('.fsd')) && asked.length === 1, say + 'the press sent ' + JSON.stringify(asked).slice(0, 300));
+      ok(!at.errors.some((e) => /pageerror/.test(e)), say + 'the page threw: ' + at.errors.join(' | ').slice(0, 300));
+      await at.ctx.close();
+    }
     if (runs('FR-C5')) {
       const at = await open({ before: IRON(''), mutateEnv: fell([]) });
       ok(await wait(at.page, UP), 'FR-C5 no card stands');
@@ -137,6 +157,7 @@ const MUTANTS = [
   ['FR-C3 worn, it can be put on again', RARE, "state: p.worn ? 'worn'", "state: p.worn ? 'free'"],
   ['FR-C4 the card closes over it', RARE, "host.toggleAttribute('data-open', step.state === 'free' && !step.why)", "host.toggleAttribute('data-open', false)"],
   ['FR-C6 its press does nothing', 'src/shell/windows/your-first-rare.js', 'if (up.busy) return;', 'return;'],
+  ['FR-C7 an older phone keeps the small Claim', 'src/shell/quest-card.js', 'const last = !later &&', 'const last = uiIron(ctx.doc) && !later &&'],
   ['FR-C7 its press does nothing', 'src/shell/windows/first-steps-done.js', 'if (claim.disabled) return;', 'return;'],
   ['FR-C4 the card never closes again', RARE, "host.toggleAttribute('data-open', step.state === 'free' && !step.why)", "host.toggleAttribute('data-open', true)"],
 ];

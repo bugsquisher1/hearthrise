@@ -55,6 +55,7 @@ import { equipUpgrades } from '../widgets/upgrade-line.js';
 import { blessAll } from '../bless-all.js';
 import { t } from '../../render/player-text.js';
 import { moreHtml } from '../more.js';
+import { LINE_HTML, patchTodoLine, pressTodo } from '../hero-todo.js';
 import '../../data/text/late/boss.js';
 import '../../data/text/late/tower.js';
 import '../../data/text/late/catacomb.js';
@@ -164,7 +165,7 @@ export function renderHuntSummary() {
     + '<p class="hs-note hsum-none">' + t('hunting.no_finished_hunts_yet') + '</p>'
     + '<section class="hsum-live"><h3 class="hw-ledger-head is-on">' + t('hunting.just_now') + '</h3><ul class="hsum-falls hsum-live-falls"></ul></section>'
     + '<section class="hsum-card">'
-    + '<header class="hsum-head"><h3 class="hsum-title"></h3><p class="hsum-when"></p></header>'
+    + '<header class="hsum-head"><h3 class="hsum-title"></h3><p class="hsum-when"></p></header>' + LINE_HTML
     /* A BIG FIND LEADS THE CARD (played 2026-12-23: a Very Rare sat below the fold at 1440x900): a Very Rare or a Signature, over the result */
     + '<ul class="hsum-finds hsum-list"></ul>'
     /* THE RESULT, FIRST (UI audit 2026-11-18 #1): the Level line, the three figures, then why it ended (../result-block.js, the away card's block too) */
@@ -236,6 +237,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
   const card = root.querySelector('.hsum-card');
   cls(card, 'is-on', !!cur || bare);
   cls(root, 'is-empty', !cur && !bare);
+  patchTodoLine(root, ctx);
   if (cur) {
     const title = root.querySelector('.hsum-title'), won = ironOn(ctx) ? wonOver(cur) : '', ground = won ? t('boss.won', { boss: won }) : groundTitle(cur); text(title, ground); cls(title, 'is-won', !!won);
     text(root.querySelector('.hsum-when'), cur.live ? (cur.since ? (ironOn(ctx) && kindOf(cur) ? dayTime(cur.since) : t('summary.live_when', { time: dayTime(sinceOf(ctx, cur)) })) : ironOn(ctx) ? '' : t('summary.live_row')) : cur.at ? dayTime(cur.at) : '');
@@ -496,6 +498,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
   const sc = scratchOf(cs);
   const repaint = () => renderHuntSummary.patch(body, ctx);
   if (actIronReport(ctx, body, action, el, repaint, ev, sc)) return true;
+  if (action === 'hero-todo') { pressTodo(el); return true; }   // boot.js opens the hero's window
   if (action === 'why') { askWhy(ctx, body, () => ctx.refresh('hunt-summary')); return true; }
   if (action === 'watch') { openWatch(ctx, el); return true; }
   if (action === 'pick') { sc.pick = el.getAttribute('data-id'); sc.msg = ''; repaint(); return true; }

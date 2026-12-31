@@ -55,7 +55,7 @@ if (step === 'rot' && W.dir && (W.dir !== 'south' || process.env.TURN === 'v3'))
     try {
       if (!note[key]) {
         const turn = /north/.test(f) ? ' Seen from behind the whole time, its face never shows.' : f === 'east' || f === 'west' ? ' Side-on in profile the whole time.' : '';
-        const r = await call('/animate-with-text-v3', { first_frame: start(c, f), action: (W.turned?.[clip]?.[f] || W.act?.[clip] || c.action) + turn + ' ' + M.keep, frame_count: c.n, no_background: true, seed: W.seed + 100 * (Number(take) || 0) }, 12);
+        const r = await call('/animate-with-text-v3', { first_frame: start(c, f), action: (W.turned?.[clip]?.[f] || W.act?.[clip] || c.action) + turn + ' ' + (W.keep || M.keep), frame_count: c.n, no_background: true, seed: W.seed + 100 * (Number(take) || 0) }, 12);
         if (!r.ok) throw new Error(r.status + ' ' + r.error);
         note[key] = { job: r.res.background_job_id }; keep();
       }

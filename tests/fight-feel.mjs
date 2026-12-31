@@ -41,7 +41,7 @@ async function rules(base) {
   ok('FT-1', held(blow({ crit: true })) && held(blow({ crit: true }), rat) && held(blow({}, { tier: FX_TIER.strong })), 'a critical hit or a strong ability holds nobody');
   ok('FT-1', !held(blow({})) && !held(blow({ crit: true, dot: true })) && !held(blow({ crit: true }, { own: false })) && !held(blow({ crit: true, amount: 0 })), 'a plain blow, a tick, a party member or a blow for nothing holds a pose');
   { const f = blow({ crit: true }), end = D.HIT_STOP.crit + D.HIT_STOP.backMs; let was = -1, back = false; for (let a = 0; a <= end + 50; a += 10) { const c = f.clock(me, at + a); if (c < was || c > at + a) back = true; was = c; }
-    ok('FT-1', !back && f.clock(me, at + end) === at + end && f.clock(me, at - 5) === at - 5, 'the pose runs backward, ahead, or is never on time again'); }
+    ok('FT-1', !back && f.clock(me, at + D.HIT_STOP.crit + 80) > at + 80 && f.clock(me, at + end) === at + end && f.clock(me, at - 5) === at - 5, 'the pose runs backward, ahead, or is never on time again'); }
 
   const a = { x: 5, y: 5 }, b = { x: 6, y: 5 }, fell = (f, more = {}) => { f.fell(rat, me, at, a, b, { viewed: me, big: false, boss: false, on, ...more }); return f; }, far = (f, ms = 900) => (f.thrownAt(rat, at + ms) || [0, 0])[0];
   ok('FT-2', far(fell(blow({ crit: true }))) > far(fell(blow({}))) && far(fell(blow({}))) >= 4 && far(fell(blow({})), 900) === far(fell(blow({})), 2900), 'a body is thrown ' + [far(fell(blow({ crit: true }))), far(fell(blow({})))]);
@@ -78,7 +78,7 @@ async function rules(base) {
 
   { // FT-11
     const body = { spot: { x: 5, y: 5 }, start: at, after: 1000, room: true }, walk = { fps: 8 }, p = { x: 7, y: 5 }, run = (t, b = body) => F.scatterOf(rat, p, b, at + t, walk, S.facingOf), late = 1000 + D.SCATTER.waitMs + D.SCATTER.apartMs;
-    ok('FT-11', run(900) === null && run(late + 500).dx > 0.5 && run(late + 500).dy === 0 && run(late + 500).anim === 'walk' && run(late + 500).fade > 0 && run(late + D.SCATTER.runMs).fade === 0, 'the pack stands round its dead boss, runs at him, or never goes');
+    ok('FT-11', run(900) === null && run(late + 500)?.dx > 0.5 && run(late + 500).dy === 0 && run(late + 500).anim === 'walk' && run(late + 500).fade > 0 && run(late + D.SCATTER.runMs).fade === 0, 'the pack stands round its dead boss, runs at him, or never goes');
     ok('FT-11', run(late + 500, { ...body, room: false }) === null && run(late + 500, null) === null, 'a pack runs on a ground the hunt goes on in');
   }
   ok('FT-10', P.staysLit({ unit: me, kind: 'hurt' }, [me]) && !P.staysLit({ unit: me, kind: 'ability' }, [me]) && !P.staysLit({ unit: mate, kind: 'hurt' }, [me]) && P.staysLit({ big: true, kind: 'xp' }, []), 'the blow that felled him goes dim with the rest, or the rest stays bright');
@@ -111,7 +111,7 @@ const FF = 'src/hunt-view/fight-feel.js', MUTANTS = [
   ['a tiny number is as loud as any (FT-7)', 'src/hunt-view/combat-juice.js', 'amount < HIT_WEIGHT.faintShare * hpMax', 'amount < 0'],
   ['tiny numbers push out real ones (FT-7)', 'src/world/core/plates.js', '(f.big ? 2 : f.heavy ? 1 : f.faint ? -1 : 0)', '(f.big ? 2 : f.heavy ? 1 : 0)'],
   ['the camera leaves a fallen boss (FT-8)', 'src/hunt-view/scene-pose.js', 'if (fallen && hero &&', 'if (false && hero &&'],
-  ['a mark never goes (FT-9)', 'src/render/boss-fall-marks.js', 'if (k < 0 || k >= 1) return;', ''],
+  ['a mark never goes (FT-9)', 'src/render/boss-fall-marks.js', 'if (q < 0 || q >= 1) continue;', ''],
 ];
 
 async function main() {

@@ -814,7 +814,7 @@ async function reportRule({ fails, open, shot }) {
     if (/First Hunt/.test(await text(o.page, HS))) fails.push('EI-6 a hunt begun at Level 4 is called the first');
   }
   await o.ctx.close();
-  o = await open({ ...VIEW, oneHero: true, ...firstHunt() });
+  o = await open({ tablet: true, ...VIEW, oneHero: true, ...firstHunt() });   // the old report, which a touch screen still draws
   if (!o.up || !(await openReport(o)) || !(await wait(o.page, (w) => { const b = document.querySelector(w + '.hsum-step'); return !!b && b.getClientRects().length > 0; }, HS, 6000))) fails.push('EI-6 with the switch off the live report lost its Town Tasks');
   await o.ctx.close();
 }

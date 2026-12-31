@@ -85,7 +85,7 @@ async function rules(base) {
   { // FT-12
     const fell = (big) => { const f = blow({ u: mate }, { own: false }); f.fell(rat, mate, at, { x: 5, y: 5 }, { x: 6, y: 5 }, { viewed: me, big, boss: false, on }); return f; }, fx = F.leaderFallFx({ x: 6, y: 5 }, at, 700, 3);
     ok('FT-12', fell(true).clock(mate, at + 100) === at && fell(false).clock(mate, at + 100) === at + 100, 'a leader drops like its pack, or every kill of the party holds the fight');
-    ok('FT-12', fx.start > at + 300 && fx.start < at + 700 && fx.paint([100, 100], 200, 1).length > 20, 'no dust as a leader lands, or it comes before it falls');
+    ok('FT-12', fx.start > at + 300 && fx.start < at + 700 && fx.low === true && fx.paint([100, 100], 200, 1).length > 20, 'no dust as a leader lands, or it comes before it falls, or lies over the fighters');
   }
   ok('FT-10', P.staysLit({ unit: me, kind: 'hurt' }, [me]) && !P.staysLit({ unit: me, kind: 'ability' }, [me]) && !P.staysLit({ unit: mate, kind: 'hurt' }, [me]) && P.staysLit({ big: true, kind: 'xp' }, []), 'the blow that felled him goes dim with the rest, or the rest stays bright');
 

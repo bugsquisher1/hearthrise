@@ -94,8 +94,8 @@ export const bossFallFx = (spot, start, landMs, tier) => [
   { start: start + landMs + 150, life: BOSS_DOWN.motesMs, lift: 0, ...spot, tier, paint: ([x, y], age, alpha) => motePixels(x, y, age, alpha) },
 ];
 
-/** A leader's fall, drawn (FF-9): the dust as it lands, `fallMs` its death clip's length. */
-export const leaderFallFx = (spot, start, fallMs, tier) => ({ start: start + Math.round(fallMs * LEADER_DOWN.landAt), life: 700, lift: 0, ...spot, tier, paint: ([x, y], age, alpha) => slamPixels(x, y, age, alpha, LEADER_DOWN.size) });
+/** A leader's fall, drawn (FF-9): the dust as it lands, on the ground under the fighters, round the body and not its feet, `fallMs` its death clip's length. */
+export const leaderFallFx = (spot, start, fallMs, tier) => ({ start: start + Math.round(fallMs * LEADER_DOWN.landAt), life: 700, lift: 0, low: true, ...spot, tier, paint: ([x, y], age, alpha) => slamPixels(x, y - LEADER_DOWN.up, age, alpha, LEADER_DOWN.size) });
 
 /**
  * How monster `u`, standing at `p`, runs from the fallen boss `body` ({ spot, start, after, room }) at `now` (FF-8), or null while it stands: how far it has

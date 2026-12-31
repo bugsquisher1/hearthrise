@@ -45,7 +45,7 @@ import { actionName } from '../action-facts.js';
 import { refusalWords } from '../intent-words.js';
 import { BAR_SUPPLIES, barGroups, groupCells, groupOffers, hiddenCount, mayMove, withPriority, belowOf, PER_ROW } from '../bar-groups.js';
 import { nameEditorHtml } from '../inline-name.js';
-import { targetButtonsHtml, stanceButtonsHtml, distanceHtml, goldReserveHtml, effectsDoorHtml, followOf } from './settings-intent.js';
+import { targetButtonsHtml, stanceButtonsHtml, distanceHtml, effectsDoorHtml, followOf } from './settings-intent.js';
 import { firstTargetHtml } from './first-target.js';
 import { staminaRowHtml, workRowHtml, patchWorkRow } from './iron-stamina.js';
 import { medalHtml, patchMedal } from './iron-medal.js';
@@ -92,7 +92,7 @@ export function ironBarHtml(ctx, { prepDoor }) {
   const railR = popHtml('preset', t('ironhud.loadout'), '<span class="hb-set" data-coach-hook="preset">' + nameEditorHtml('set-rename', '', t('ironhud.loadout_name')) + '</span><div class="hi-sets"></div>' + prepDoor)
     + popHtml('move', t('hud.movement'), '<button type="button" class="hh-seg hb-chase" data-opt="chase" data-hs-act="opt" data-tip-for="chase" aria-pressed="false">' + t('widgets.chase') + '</button>'
       + '<span class="hb-dist" data-hs-act="tip" data-tip-for="distance"><span class="hb-label">' + t('widgets.distance') + '</span>' + distanceHtml() + '</span>', 'distance')
-    + popHtml('more', t('ironhud.combat_more'), firstTargetHtml() + goldReserveHtml(t('ironhud.gold_reserve')) + effectsRowHtml() + effectsDoorHtml(), '', 'is-wide');
+    + popHtml('more', t('ironhud.combat_more'), firstTargetHtml() + effectsRowHtml() + effectsDoorHtml(), '', 'is-wide');
   const supplies = groupHtml('supplies', wellHtml(['food', 'drink']), 'supplies', t('ironhud.supplies'));
   const equipped = groupHtml('equipped', wellHtml(CHARMS ? ['ammo', 'charm'] : ['ammo']), 'equipped');   // its heading names the slot by the hero's weapon (patchLastSlot)
   const rows = (side) => groupHtml(side, '<div class="hi-rows"></div>', 'abilities is-' + side);

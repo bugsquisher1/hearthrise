@@ -21,7 +21,6 @@ import { huntBestsOf, serverNowOf } from '../../session/hunt-sections.js';
 import { openJobOf } from '../../session/trade-sections.js';
 import { loadoutName } from '../widgets/iron-slots.js';
 import { loadoutLines } from '../widgets/iron-loadouts.js';
-import { goldReserveHtml, patchControls } from '../widgets/settings-intent.js';
 import { setupsOf } from '../hunt-go.js';
 import { afterChoices, thenValue } from '../hunt-after.js';
 import { splitWhy } from '../own-party.js';
@@ -126,7 +125,7 @@ function patchLoad(el, ctx, v, h) {
 /* where a line with no press of its own is mended: a supply's menu, or the Inventory */
 const MENDS = Object.freeze({ 'no-food': 'food', food: 'food', food_weak: 'food', 'no-drink': 'drink', drink: 'drink', 'no-shot': 'shot', ammo: 'shot', rune: 'shot', bag: 'inventory', weapon: 'inventory' });
 
-const supHtml = cellsHtml() + '<ul class="rdy-imbs"></ul><ul class="hi-lines"></ul>' + goldReserveHtml(esc(t('hunts.f_gold_reserve'))) + '<p class="rdy-cost"><span>' + esc(t('depth.supply_cost')) + '</span><b></b></p><p class="hh-intent-msg rdy-said" role="status"></p>';
+const supHtml = cellsHtml() + '<ul class="rdy-imbs"></ul><ul class="hi-lines"></ul>' + '<p class="rdy-cost"><span>' + esc(t('depth.supply_cost')) + '</span><b></b></p><p class="hh-intent-msg rdy-said" role="status"></p>';
 
 function patchSupply(el, ctx, v, h) {
   const c = patchCells(el.querySelector('.hp-cells'), ctx, h, v.hunt), now = c.ammo && (c.ammo.own || c.ammo.store);
@@ -164,7 +163,6 @@ function patchSupply(el, ctx, v, h) {
       text(mend, to === 'inventory' ? wordOf('inventory') : t('ready.choose'));
     },
   });
-  patchControls(el, h);
   /* what its supplies cost an hour, as recorded in its best XP hunt here (hunt_bests); nothing before one */
   const b = huntBestsOf(h), best = modeBest(b && b.grounds[v.hunt], v.seats.filter((s) => s.name).length > 1).best, cost = el.querySelector('.rdy-cost');
   prop(cost, 'hidden', !best || !Number.isFinite(best.supplyH));

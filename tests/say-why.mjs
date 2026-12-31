@@ -635,7 +635,7 @@ export const REASONS = Object.freeze({
     { cond: 'off || !d || d.targetMode === null', words: "t('prep.reading_setup')", where: 'target: the same' },
     { cond: 'off || !d || d.chase === null', words: "t('prep.reading_setup')", where: 'chase: the same' },
     { cond: 'off || !d || d.distance === null', words: "t('prep.reading_setup')", where: 'distance: the same, and at the ends of HERO_DISTANCE' },
-    { cond: 'off || !d || d.goldFloor === null', words: "t('prep.reading_setup')", where: 'the gold to keep: the same' },
+    { cond: 'off || keep === null', words: "t('prep.reading_setup')", where: 'the Gold Reserve, the account\'s: off until the server has said it' },
     { cond: 'off || !sc.draft', words: "t('prep.reading_setup')", where: 'Sort and Clear: off until the copy is read' },
     { cond: 'off || bp.off', words: "t('prep.basic_none')", where: 'Basic setup: its own words say the weapon type is unknown; with no copy yet the read line says the setup is being read (and data-off-why on a press)' },
     { cond: 'off || !sc.draft || sc.stale', words: "t('prep.changed')", where: 'Save: the state line says the setup changed on the bar, load it again' },
@@ -646,7 +646,6 @@ export const REASONS = Object.freeze({
     { cond: 'off || blank(d && d.stance)', words: "s.reading ? [t('annex.ld_loading')]", where: 'stance: off until the copy of the loadout is read (the foot says Loading, or the refusal)' },
     { cond: 'off || blank(d && d.chase)', words: "s.reading ? [t('annex.ld_loading')]", where: 'chase: the same' },
     { cond: 'off || blank(d && d.distance) || to < HERO_DISTANCE.min || to > maxDistance(sc.role)', words: "s.reading ? [t('annex.ld_loading')]", where: 'distance: the same, and at the ends of HERO_DISTANCE, which the count between the two steps shows' },
-    { cond: 'off || blank(d && d.goldFloor)', words: "s.reading ? [t('annex.ld_loading')]", where: 'the gold reserve: the same' },
   ],
   'src/shell/windows/character/titles.js': [
     { cond: 'w.off', words: "t('sheet.need_more_2', { short: gold(short) })", where: 'the row\'s own line says how much more gold; a row short of its kills has no button, its line says the count' },

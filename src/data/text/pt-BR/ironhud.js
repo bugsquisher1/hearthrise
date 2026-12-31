@@ -259,7 +259,6 @@ export const IRONHUD = {
   dealt_by: 'Dano Causado por Ataque',
   dealt_type: 'Dano Causado por Tipo',
   remove_tip: 'Remover {name} do grupo',
-  gold_reserve: 'Reserva de Ouro',
   combat_settings: 'Ajustes de Combate',
   combat_more: 'Mais Ajustes de Combate',
   titles_waiting: { one: '{count} Título a Receber', other: '{count} Títulos a Receber' },

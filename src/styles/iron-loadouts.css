@@ -125,8 +125,6 @@
 :root[data-ui="iron"] .ld-target select > option { background: var(--k-tip-head); color: var(--k-ink); font: 500 var(--t-small) var(--f-ui); }
 :root[data-ui="iron"] .ld-target > .ld-line { position: relative; }
 :root[data-ui="iron"] .ld-target > .ld-line::after { content: ''; position: absolute; right: 6px; top: calc(50% - 3px); border: 5px solid transparent; border-top: 6px solid var(--k-bronze); border-bottom: 0; pointer-events: none; }
-:root[data-ui="iron"] .ld-gold .ld-well { width: 72px; }
-:root[data-ui="iron"] .ld-gold input { text-align: right; }
 
 /* ── the foot: what is so on the left, the presses on the right; the line has its room whether it speaks or not ── */
 :root[data-ui="iron"] .ld-foot { flex: none; display: flex; align-items: center; gap: 6px; height: 36px; margin-top: auto; }

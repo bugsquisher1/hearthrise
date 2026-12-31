@@ -209,7 +209,7 @@ export async function rules(base) {
     await tick();
     const sent = h.calls.filter((c) => c[0] === 'hr_action_set_options');
     if (sent.length !== 1 || JSON.stringify(sent[0][2].slots) !== JSON.stringify(want)) return 'Save sent ' + JSON.stringify(sent.map((c) => ids(c[2].slots || [])));
-    if (sent[0][2].stance !== 'offensive' || BS.basicStance('shield') !== 'defensive' || BS.basicStance('restoration') !== 'offensive' || sent[0][2].distance !== 1 || sent[0][2].chase !== true || sent[0][2].gold_floor !== 250) return 'the style is not the role\'s own, or another fight option moved: ' + JSON.stringify(sent[0][2]);
+    if (sent[0][2].stance !== 'offensive' || BS.basicStance('shield') !== 'defensive' || BS.basicStance('restoration') !== 'offensive' || sent[0][2].distance !== 1 || sent[0][2].chase !== true || 'gold_floor' in sent[0][2]) return 'the style is not the role\'s own, or another fight option moved: ' + JSON.stringify(sent[0][2]);
     if (JSON.stringify(serverBar(h)) !== JSON.stringify(want)) return 'the server\'s bar read back is ' + ids(serverBar(h));
     /* no weapon type from the server: the press changes nothing */
     const h2 = hero({ discipline: null });

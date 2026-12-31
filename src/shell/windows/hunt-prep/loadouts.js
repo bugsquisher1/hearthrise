@@ -15,7 +15,6 @@ import '../../../data/text/late/annex.js';
 import '../../../data/text/late/ironhud.js';
 import '../../../data/text/late/estate.js';
 import '../../../data/text/late/roads.js';
-import { GOLD_FLOOR } from '../../../data/hunt-sessions.js';
 import { ACTION_SET_LIMITS, HERO_DISTANCE, HUNT_STANCES } from '../../../data/rule-subjects.js';
 import { heldDistance, maxDistance } from '../../../data/hunt-roles.js';
 import { heroDye, heroSprite } from '../../../session/hero-look.js';
@@ -170,8 +169,7 @@ function rulesHtml() {
   return group('ld-target', t('prep.target'), '<select class="hh-select" data-hs-act="d-target" aria-label="' + esc(t('prep.target')) + '">' + targetOptionsHtml() + '</select>')
     + group('ld-style', t('prep.stance'), Object.entries(HUNT_STANCES).map(([id, x]) => IK.btn(x.label, { act: 'd-stance', attrs: { 'data-val': id, 'data-tip': 'style.' + id, 'aria-pressed': 'false' } })).join(''))
     + group('ld-move', t('annex.ld_movement'), IK.btn(t('prep.chase'), { act: 'd-chase', attrs: { 'data-tip': 'chase', 'aria-pressed': 'false' } }))
-    + group('ld-far', t('prep.distance'), step(-1, MINUS, 'prep.closer') + '<output class="ld-dist" data-hs-act="ld-tip" data-tip="distance"></output>' + step(1, '+', 'prep.farther'), 'distance')
-    + group('ld-gold', t('annex.ld_reserve'), '<label class="ld-well"><input type="text" inputmode="numeric" autocomplete="off" data-hs-act="d-gold" data-tip="reserve" aria-label="' + esc(t('annex.ld_reserve')) + '"><small>' + esc(t('prep.gold_word')) + '</small></label>', 'reserve');
+    + group('ld-far', t('prep.distance'), step(-1, MINUS, 'prep.closer') + '<output class="ld-dist" data-hs-act="ld-tip" data-tip="distance"></output>' + step(1, '+', 'prep.farther'), 'distance');
 }
 function patchRules(host, ctx, sc, s) {
   if (!host.firstChild) markup(host, rulesHtml());
@@ -185,9 +183,6 @@ function patchRules(host, ctx, sc, s) {
   const dist = d ? heldDistance(sc.role, d.distance) : null;
   for (const b of host.querySelectorAll('.ld-step')) { const to = d ? dist + Number(b.getAttribute('data-val')) : 0; prop(b, 'disabled', off || blank(d && d.distance) || to < HERO_DISTANCE.min || to > maxDistance(sc.role)); }
   text(host.querySelector('.ld-dist'), blank(dist) ? '' : String(dist));
-  const g = host.querySelector('.ld-gold input');
-  prop(g, 'disabled', off || blank(d && d.goldFloor));
-  if (!blank(d && d.goldFloor) && ctx.doc.activeElement !== g) prop(g, 'value', whole(d.goldFloor));
 }
 
 /* ── THE FOOT: one line of what is so, then the presses. One is lit: what the player came for ── */
@@ -309,7 +304,6 @@ function tipFor(ctx, sc, s, el, key) {
   if (kind === 'clear') return () => tip(t('controls.clear'), '', [[t('annex.ld_clears'), t('annex.ld_clears_v')]]);
   if (kind === 'chase') return () => tip(t('prep.chase'), '', [[t('roads.on'), t('prep.chase_on')]].concat(sc.draft && sc.draft.distance !== null ? [[t('roads.off'), t('prep.chase_off', { count: heldDistance(sc.role, sc.draft.distance) })]] : []));
   if (kind === 'distance') return () => tip(t('prep.distance'), '', [[t('annex.ld_tiles'), sc.draft && sc.draft.distance !== null ? whole(heldDistance(sc.role, sc.draft.distance)) : ''], [t('annex.ld_most'), whole(maxDistance(sc.role))]]);
-  if (kind === 'reserve') return () => tip(t('annex.ld_reserve'), '', [[t('annex.ld_reserve_buys'), t('annex.ld_reserve_v')], [t('annex.ld_most'), gold(GOLD_FLOOR.max)]]);
   return null;
 }
 
@@ -357,7 +351,6 @@ export function actLoadouts(host, ctx, sc, action, ev, el, repaint) {
   }
   /* with none saved the form is all there is: Escape shuts the window, as anywhere */
   if (action === 'preset-name') return nameKey(ev) === 'cancel' && !(presetsOf(cs) || []).length ? false : undefined;
-  if (action === 'd-gold' && ev.type === 'change') { el.value = el.value.replace(/[^0-9]/g, ''); return undefined; }
   if (!click) return undefined;
   hideTip(ctx.doc, true);
   const s = readOf(ctx, sc, repaint), x = s.on;

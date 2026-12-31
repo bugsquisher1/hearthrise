@@ -30,7 +30,7 @@ import { drawHearth, drawPup } from './town-iron/havora-scene.js';
 const SC = { pending: false, msg: '', pick: '', n: 0, lit: 0 };
 const named = (g) => (g.qty > 1 ? whole(g.qty) + '\u00a0' : '') + itemNameFor(g.item, g.qty);
 /* a page this low draws the fire beside the choices, one this narrow stacks them (../../styles/daily.css) */
-const SHORT_PX = 720, NARROW_PX = 540, TALL_PX = 900;   // from the last, the week pictures its days
+const SHORT_PX = 720, NARROW_PX = 540, TALL_PX = 900, WEEK_PX = 650;   // from the last two, the week pictures its days: seven across, three icons each
 /* a training weapon's card leaves its hours to the hover: four stand side by side */
 const cardName = (g) => named(g).replace(/\s*\([^)]*\)$/, '');
 /* the choice of the last day pictured on the strip: the key, the one thing no other day gives */
@@ -68,7 +68,7 @@ renderDaily.patch = function patchDaily(body, ctx) {
   const flare = !!won && SC.lit === d.n - 1, flame = won ? won.pick : SC.pick || null;
   cls(root, 'is-claimed', !d.ready);
   const view = ctx.doc.defaultView, short = view.innerHeight <= SHORT_PX && view.innerWidth > NARROW_PX;
-  cls(root, 'is-short', short); cls(root, 'is-tall', view.innerHeight >= TALL_PX && view.innerWidth > NARROW_PX); cls(root, 'is-tight', short || view.innerWidth <= NARROW_PX);
+  cls(root, 'is-short', short); cls(root, 'is-tall', view.innerHeight >= TALL_PX && root.clientWidth >= WEEK_PX); cls(root, 'is-tight', short || view.innerWidth <= NARROW_PX);
   const fire = root.querySelector('.dr-fire'), prize = root.querySelector('.dr-won');
   paintScene(ctx.doc, fire, 'hearth', [fire.clientWidth, fire.clientHeight, flame, won ? d.n : '', size].join(), (box) => {
     drawHearth(box, flame, flare, true); if (size) drawPup(box, pupAt(size).sprite, flare && pupAt(size).from === d.n - 1); SC.lit = 0;

@@ -42,7 +42,7 @@ export const BAR_TEXT = Object.freeze({
   first_target_ground: 'Ground',
   /* THE FOLD-OUT'S TOOLTIPS (fight-tips.js): what each setting does, said on a hover, never a standing paragraph (iron play-test P1-4) */
   tip_first_line: 'This creature is attacked first, ahead of the Target order. Saved for each hunting ground.',
-  tip_gold_line: 'Supply purchases stop when gold falls to this amount, and the hunt ends when supplies run out. Maximum {gold} gp.',
+  tip_gold_line: 'Applies to all heroes. Supply purchases stop when gold falls to this amount, and the hunt ends when supplies run out. Maximum {gold} gp.',
   /* the select is off until the server sends this hero's picks (say-why SW-2) */
   first_target_unknown: 'Connecting…',
 

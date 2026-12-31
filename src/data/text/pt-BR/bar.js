@@ -14,7 +14,7 @@ export const BAR = {
   first_target_on: 'Primeiro alvo em {ground}',
   first_target_ground: 'Área',
   tip_first_line: 'Esta criatura é atacada primeiro, antes da ordem de Alvo. Salvo para cada área.',
-  tip_gold_line: 'As compras de suprimentos são interrompidas quando o ouro cai até este valor, e a caçada termina quando os suprimentos acabam. Máximo: {gold} gp.',
+  tip_gold_line: 'Vale para todos os heróis. As compras de suprimentos são interrompidas quando o ouro cai até este valor, e a caçada termina quando os suprimentos acabam. Máximo: {gold} gp.',
   first_target_unknown: 'Conectando…',
   shot_waits: '{need}. Até lá, dispara a próxima munição.',
   shot_whetstone: 'Isto é uma pedra de amolar, então nunca dispara.',

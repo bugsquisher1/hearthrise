@@ -22,6 +22,7 @@ import { settingsOf, partyOf, goldFloorOf } from '../../session/hunt-sections.js
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { text, attr, prop, cls } from '../../render/paint.js';
+import { setCompanyLine } from '../../session/carry-on-intents.js';
 import { answerWithin } from '../bar-draft.js';
 import { refusalText } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
@@ -64,10 +65,10 @@ function goldFloorHtml() {
     + ' data-opt="gold_floor" data-hs-act="opt" aria-label="' + t('prep.keep_at_least') + '">';
 }
 
-/** The bar's Gold reserve row: the label, the field and its unit. What it does is the bar's tooltip (fight-tips.js 'gold'), never a standing
+/** The old look's Gold Reserve row (phones; on a computer the one box is Hunt Preparation's, windows/hunt-after-pane.js, Tyler 2026-12-31): the label, the field and its unit. What it does is the bar's tooltip (fight-tips.js 'gold'), never a standing
     paragraph under it (iron play-test P1-4, CLAUDE.md §11). */
-export function goldReserveHtml(words = null) {
-  return '<label class="hb-pl-row is-gold" data-hs-act="tip" data-tip-for="gold"><span class="hb-label">' + (words || t('prep.gold')) + '</span>' + goldFloorHtml() + '<span class="hb-label">' + t('prep.gold_word') + '</span></label>';
+export function goldReserveHtml() {
+  return '<label class="hb-pl-row is-gold" data-hs-act="tip" data-tip-for="gold"><span class="hb-label">' + t('prep.gold') + '</span>' + goldFloorHtml() + '<span class="hb-label">' + t('prep.gold_word') + '</span></label>';
 }
 
 /** Patch every [data-opt] control under `root` to the server's settings; off while pending or unknown. */
@@ -193,7 +194,8 @@ export async function sendOption(ctx, root, el, repaint) {
   text(root.querySelector('.hh-intent-msg'), t('widgets.saving'));
   repaint();
   /* Never left pending: the answer, a refusal or the timeout always turns the controls back on. */
-  const r = await answerWithin(() => cs.setHuntOptions(s.preset, opts));
+  /* the Gold Reserve is the account's (3800-account-gold-reserve.sql), every other option this hero's */
+  const r = await answerWithin(() => ('gold_floor' in opts ? setCompanyLine(ctx.account, cs, 'gold_reserve', String(opts.gold_floor)) : cs.setHuntOptions(s.preset, opts)));
   attr(root, 'data-pending', null);
   text(root.querySelector('.hh-intent-msg'), r.ok ? '' : refusalText(r, cs));
   repaint();

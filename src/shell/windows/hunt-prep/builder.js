@@ -15,7 +15,7 @@
 // A clean draft always follows the server. Nothing here spends or gates anything (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
 import { treesOf } from '../../../session/played-slot.js';
-import { settingsOf, huntBagOf } from '../../../session/hunt-sections.js';
+import { settingsOf, huntBagOf, goldFloorOf } from '../../../session/hunt-sections.js';
 import { heroVitalsOf } from '../../../session/character-sections.js';
 import { presetsOf, equipmentOf, skillsOf, carriedOf, bankOf, setupSlotsOf } from '../../../session/item-sections.js';
 import { text, cls, prop, attr } from '../../../render/paint.js';
@@ -30,6 +30,7 @@ import { itemName } from '../../widgets/bits.js';
 import { setupsOf } from '../../hunt-go.js';
 import { settleTownActivity } from '../../../session/party-intents.js';
 import { readPreset } from '../../../session/preset-read.js';
+import { setCompanyLine } from '../../../session/carry-on-intents.js';
 import { draftFrom, draftKey, isDirty, rebaseDraft, optionsOf, clearedBar, stepDistance, goldFloorFrom } from '../../prep-draft.js';
 import { sortBar } from '../../bar-sort.js';
 import { basicBar, basicSetupOf, basicStance } from '../../basic-setup.js';
@@ -196,8 +197,9 @@ function patchOptions(root, sc, off, cs) {
   text(root.querySelector('.hpb-dist'), dist !== null ? String(dist) : '–');
   text(root.querySelector('.hpb-move-line'), !d || d.chase === null || dist === null ? '' : d.chase ? t('prep.chase_on') : t('prep.chase_off', { count: dist }));
   const floor = root.querySelector('.hpb-floor');
-  prop(floor, 'disabled', off || !d || d.goldFloor === null);
-  if (d && d.goldFloor !== null && floor.ownerDocument.activeElement !== floor) prop(floor, 'value', String(d.goldFloor));
+  const keep = goldFloorOf(cs);   // the account's one reserve, sent as it is set: no part of the copy
+  prop(floor, 'disabled', off || keep === null);
+  if (keep !== null && (off || floor.ownerDocument.activeElement !== floor)) prop(floor, 'value', String(keep));
   text(root.querySelector('.hpb-gold-line'), t(sc.goldCapped ? 'prep.gold_max' : 'prep.gold_line_max', { gold: gold(GOLD_FLOOR.max) }));
 }
 
@@ -312,22 +314,22 @@ export function actBuilder(ctx, body, sc, repaint, action, ev, el) {
   if (action === 'save' && click) { saveDraft(ctx, sc, repaint, false); return true; }
   if (action === 'save-use' && click) { saveDraft(ctx, sc, repaint, true); return true; }
   if (action === 'load-again' && click) { sc.draft = null; repaint(); return true; }
+  if (action === 'd-gold' && change && !sc.pending) {
+    const now = goldFloorOf(ctx.character), typed = goldFloorFrom(el.value), n = typed === null ? now : typed;
+    /* a number past the server's range is held at its end, and the line under the field says the cap until the next change */
+    sc.goldCapped = typed !== null && typed !== Math.round(Number(el.value));
+    el.value = n === null ? '' : String(n);
+    el.blur();
+    if (n === null || n === now) repaint();
+    else runIntent(sc, repaint, () => setCompanyLine(ctx.account, ctx.character, 'gold_reserve', String(n)), t('prep.saving'), () => '', ctx.character);
+    return true;
+  }
   if (!d || sc.pending) return click || change ? true : undefined;
   const touched = () => { sc.sorted = false; sc.cleared = false; sc.basic = false; repaint(); };
   if (action === 'd-stance' && click) { if (HUNT_STANCES[el.getAttribute('data-val')]) d.stance = el.getAttribute('data-val'); touched(); return true; }
   if (action === 'd-target' && change) { if (TARGET_MODES[el.value]) d.targetMode = el.value; touched(); return true; }
   if (action === 'd-chase' && click) { if (d.chase !== null) d.chase = !d.chase; touched(); return true; }
   if (action === 'd-dist' && click) { d.distance = stepDistance(d, Number(el.getAttribute('data-val')), sc.role); touched(); return true; }
-  if (action === 'd-gold' && change) {
-    const n = goldFloorFrom(el.value);
-    if (n !== null) d.goldFloor = n;
-    /* a number past the server's range is held at its end, and the line under the field says the cap until the next change */
-    sc.goldCapped = n !== null && n !== Math.round(Number(el.value));
-    el.value = String(d.goldFloor);
-    el.blur();
-    touched();
-    return true;
-  }
   if (action === 'sort' && click) { d.slots = sortBar(d.slots); sc.sorted = true; sc.cleared = false; sc.basic = false; repaint(); return true; }
   if (action === 'clear' && click) { d.slots = clearedBar(); sc.cleared = true; sc.sorted = false; sc.basic = false; repaint(); return true; }
   if (action === 'basic' && click) { loadBasic(ctx, sc); repaint(); return true; }

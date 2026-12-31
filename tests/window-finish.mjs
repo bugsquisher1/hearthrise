@@ -19,7 +19,7 @@
 //   WF-12 a Rare being raised shows its two Traits as two plates side by side, each with its own press, inside the window
 //   WF-13 with few Traits worn, Character's last column says what the Talents add up to; with many it is theirs alone
 //   WF-14 a window's own stylesheet never styles a state class (.is-sub) by itself: the sheet stays once opened, and the Market's red rule stood beside rows of every window after it
-//   WF-15 Hunt Preparation's lists end in the game's own point, and the Gold Reserve stands by its label
+//   WF-15 Hunt Preparation's lists end in the game's own point, and the account's one Gold Reserve stands by its label, set nowhere else
 //   WF-16 in Work, a hero with no job has no empty bar
 //   WF-5  Patch Notes: a change's bold line is a heading, its details a list, and no bullet is typed
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -159,9 +159,9 @@ async function checks(overrides, shots, opts) {
     if (runs('WF-15')) {
       if (!(await openId(page, 'hunt-ready')) || !(await wait(page, () => document.querySelectorAll('.rdy-afters select').length > 0, null, 8000))) fails.push('WF-15 CONTROL: Hunt Preparation did not open');
       else {
-        const r = await page.evaluate(() => { const s = getComputedStyle(document.querySelector('.rdy-afters select')), g = document.querySelector('.rdy-sups .hb-gold');
-          return { own: s.appearance === 'none' && (s.backgroundImage.match(/linear-gradient/g) || []).length === 3, gold: g && Math.round(g.getBoundingClientRect().width) }; });
-        if (!r.own || !(r.gold > 60 && r.gold <= 110)) fails.push('WF-15 the lists or the Gold Reserve look otherwise: ' + JSON.stringify(r));
+        const r = await page.evaluate(() => { const s = getComputedStyle(document.querySelector('.rdy-afters select')), g = document.querySelector('.rdy-party .hw-after-gold > input');
+          return { own: s.appearance === 'none' && (s.backgroundImage.match(/linear-gradient/g) || []).length === 3, boxes: document.querySelectorAll('[data-opt="gold_floor"], [data-hs-act="after-gold"]').length, gold: g && Math.round(g.getBoundingClientRect().width) }; });
+        if (!r.own || r.boxes !== 1 || !(r.gold > 60 && r.gold <= 110)) fails.push('WF-15 the lists or the Gold Reserve look otherwise: ' + JSON.stringify(r));
         if (shot) await shot(page, 'hunt-preparation');
       }
       await page.keyboard.press('Escape');
@@ -209,7 +209,8 @@ const MUTANTS = [
   ['WF-6 Deaths is a line in its corner', 'src/styles/iron-character.css', '.ic-deaths > .ic-mut:only-child { display: grid;', '.ic-deaths > .ic-was-here { display: grid;'],
   ['WF-7 a centered window pops in', 'src/styles/iron.css', '.hs-win.is-entering { animation: ik-in', '.hs-win:not(.is-modal).is-entering { animation: ik-in'],
   ['WF-15 the browser draws the lists', 'src/styles/iron.css', '.hh-select { appearance: none; padding-right: 26px;', '.hh-select { padding-right: 26px;'],
-  ['WF-15 the Gold Reserve runs the column', 'src/styles/hunt-ready.css', '.hb-gold { flex: 0 0 96px; }', '.hb-gold { }'],
+  ['WF-15 Combat Rules sets the Gold Reserve too', 'src/shell/widgets/iron-bar.js', 'firstTargetHtml() + effectsRowHtml()', 'firstTargetHtml() + \'<input data-opt="gold_floor">\' + effectsRowHtml()'],
+  ['WF-15 the Gold Reserve runs the column', 'src/styles/hunt-ready.css', '.hw-after-gold > input { width: 96px;', '.hw-after-gold > input { width: 100%;'],
   ['WF-16 a hero with no job keeps the bar', 'src/shell/windows/work-iron/body.js', "prop(b.querySelector('.ik-bar'), 'hidden', !job);", ''],
   ['WF-14 the Market rules a line beside every sub row', 'src/styles/iron-market.css', ':is(.mk-lr, .mk-lh) > .is-sub { border-left', '.is-sub { border-left'],
   ['WF-13 the column has the Traits alone', 'src/shell/windows/character/iron-overview.js', "talents = room ? talentsHtml(cs, book) : ''", "talents = ''"],

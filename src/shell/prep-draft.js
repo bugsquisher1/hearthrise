@@ -2,7 +2,8 @@
 // src/shell/prep-draft.js — ONE SETUP'S DRAFT: A COPY THE BUILDER EDITS, SAVED AS ONE INTENT.
 //
 // PURE. The Hunt prep builder (windows/hunt-prep/builder.js) edits a COPY of one setup: its
-// twenty slots in the wire shape, its stance, target, distance, chase and the gold to keep.
+// twenty slots in the wire shape, its stance, target, distance and chase. The Gold Reserve is
+// the account's (3800-account-gold-reserve.sql), never a setup's.
 // The copy is built from the server's view of that setup (the envelope's `hunt_settings` for the
 // setup in use, the on-demand read for another: src/session/preset-read.js) and never from a
 // client default: an option the server did not send stays null and is not sent back. Save
@@ -41,7 +42,6 @@ export function draftFrom(set) {
     targetMode: typeof set.targetMode === 'string' && own(TARGET_MODES, set.targetMode) ? set.targetMode : null,
     distance: Number.isInteger(set.distance) ? set.distance : null,
     chase: typeof set.chase === 'boolean' ? set.chase : null,
-    goldFloor: Number.isInteger(set.goldFloor) ? set.goldFloor : null,
   };
 }
 
@@ -55,7 +55,7 @@ export function isDirty(d, baseKey) {
   return !!d && draftKey(d) !== baseKey;
 }
 
-const OPTION_KEYS = Object.freeze(['stance', 'targetMode', 'distance', 'chase', 'goldFloor']);
+const OPTION_KEYS = Object.freeze(['stance', 'targetMode', 'distance', 'chase']);
 /**
  * THE BAR CHANGED UNDER AN EDIT (the full-game audit's A26: a slot changed on the HUD bar while Hunt prep held a copy, and Hunt prep kept
  * showing the old bar). `mine` the player's draft, built from `baseKey`; `theirs` the server's newer view as a draft (draftFrom). Each slot and
@@ -85,17 +85,16 @@ export function rebaseDraft(mine, baseKey, theirs) {
 
 /**
  * THE ONE INTENT'S OPTIONS: the slots always, and each option the draft holds a value for, under the server's key
- * (hr_hunt_set_options: stance, target_mode, distance, chase, gold_floor). An option the server never sent is not sent
+ * (hr_hunt_set_options: stance, target_mode, distance, chase). An option the server never sent is not sent
  * back: a null would reset it to its default, and the builder shows no default of its own.
  */
 export function optionsOf(d) {
-  /** @type {{ slots: any[], stance?: any, target_mode?: any, distance?: any, chase?: any, gold_floor?: any }} */
+  /** @type {{ slots: any[], stance?: any, target_mode?: any, distance?: any, chase?: any }} */
   const o = { slots: d.slots.slice() };
   if (known(d.stance)) o.stance = d.stance;
   if (known(d.targetMode)) o.target_mode = d.targetMode;
   if (known(d.distance)) o.distance = d.distance;
   if (known(d.chase)) o.chase = d.chase;
-  if (known(d.goldFloor)) o.gold_floor = d.goldFloor;
   return o;
 }
 

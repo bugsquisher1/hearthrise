@@ -14,7 +14,7 @@ export const BAR = {
   first_target_on: 'Pierwszy cel {ground:w}',
   first_target_ground: 'Teren',
   tip_first_line: 'Ten potwór jest atakowany przed pozostałymi celami. Ustawienie zapisywane osobno dla każdego łowiska.',
-  tip_gold_line: 'Przy tej ilości złota sklep przestaje sprzedawać zapasy, a polowanie kończy się, gdy zapasy się skończą. Maksimum {gold} gp.',
+  tip_gold_line: 'Dotyczy wszystkich bohaterów. Gdy złoto spadnie do tej kwoty, zakupy zapasów zostają wstrzymane, a po wyczerpaniu zapasów polowanie się kończy. Maksimum: {gold} gp.',
   first_target_unknown: 'Łączenie…',
   shot_waits: '{need}. Do tego czasu strzela następna amunicja.',
   shot_whetstone: 'To osełka, więc nigdy nie strzela.',

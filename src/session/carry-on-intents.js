@@ -34,7 +34,7 @@ import { huntOf, settingsOf } from './hunt-sections.js';
 import { partyMembershipOf } from './party-sections.js';
 import { companyPlanOf, groundSetupOf } from './company-sections.js';
 import { setGroundSetup } from './company-intents.js';
-import { COMPANY_LINES } from '../data/company-lines.js';
+import { lineTakes } from '../data/company-lines.js';
 import { STANCE_IDS } from './danger-sections.js';
 
 const VERB = 'carry_on';
@@ -206,10 +206,10 @@ function press(account, cs, gold, scope, shown) {
   });
 }
 
-/** A plan line set once for every hero of the account (`line` a COMPANY_LINES key, `value` one of its values). On ok every open hero
+/** A plan line set once for every hero of the account (company-lines.js lineTakes: the line and a value it takes). On ok every open hero
     takes the envelope the answer carries for it (each one's box and section are the server's), read again only when one is missing. */
 export function setCompanyLine(account, cs, line, value) {
-  if (!usable(account, cs) || !COMPANY_LINES[line] || !COMPANY_LINES[line].includes(value)) return Promise.resolve({ ok: false, error: 'bad_intent', verb: 'company_line_set' });
+  if (!usable(account, cs) || !lineTakes(line, value)) return Promise.resolve({ ok: false, error: 'bad_intent', verb: 'company_line_set' });
   return askVia(cs, 'company_line_set', async () => {
     const ans = await account.server.rpc('hr_company_line_set', { p_line: line, p_value: value, p_idem: newIdem() });
     const b = ans && isObj(ans.body) ? ans.body : null;

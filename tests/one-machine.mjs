@@ -4,6 +4,7 @@
 //   LOCK     a backup file opens to the same bytes; one changed bit, a cut end, another passphrase or another file's name refuses it, and leaves nothing behind
 //   AWAY     the move tool refuses a database that is not on this machine, whichever side names it, before it connects to anything
 //   KEYS     the visitor's pass opens with the public keys alone, the private key is in no public setting, and two machines share no secret
+//   SIGNUP   the game's own check on a new account is switched on, and it is told the caller's true address, never one the caller wrote
 // The move, the restore and the page itself are played on the private copy (services/one-machine/*.sh, move.mjs check).
 // ============================================================================
 import { spawnSync } from 'node:child_process';
@@ -42,5 +43,10 @@ try {
   ok('KEYS the visitor\'s pass opens with the public key', verify('SHA256', Buffer.from(`${h}.${p}`), { key: createPublicKey({ key: pub, format: 'jwk' }), dsaEncoding: 'ieee-p1363' }, Buffer.from(s, 'base64url')) && JSON.parse(Buffer.from(p, 'base64url')).role === 'anon');
   ok('KEYS the private key is in one setting alone', Object.entries(k).filter(([, v]) => v.includes(priv.d)).map(([n]) => n).join() === 'JWT_KEYS');
   ok('KEYS two machines share no secret', Object.keys(k).filter((n) => k[n] === other[n]).join() === 'PUBLIC_URL,SITE_URL');
+
+  const compose = readFileSync(here('../services/one-machine/compose.yml'), 'utf8'), gate = readFileSync(here('../services/one-machine/gate.conf.template'), 'utf8');
+  ok('SIGNUP the game checks every new account', /^ +GOTRUE_HOOK_BEFORE_USER_CREATED_ENABLED: "true"$/m.test(compose) && /^ +GOTRUE_HOOK_BEFORE_USER_CREATED_URI: pg-functions:\/\/postgres\/public\/hr_signup_gate$/m.test(compose));
+  const told = [...gate.matchAll(/X-Forwarded-For ([^;]+);/g)].map((m) => m[1]);
+  ok('SIGNUP the address is the true one', told.length > 0 && told.every((v) => v === '$remote_addr'), told.join());
 } finally { rmSync(dir, { recursive: true, force: true }); }
 process.exit(bad ? 1 : 0);

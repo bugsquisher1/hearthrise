@@ -59,8 +59,10 @@ function gainsOf(cs, p) {
   const mine = wayOf(roleIn(cs)), idle = Object.keys(WAYS).filter((w) => w !== mine).flatMap((w) => WAYS[w]);
   const id = (equipmentOf(cs) || {})[p.slot] || null, on = statsOf(id, wornPiecesOf(cs)[p.slot] || null), it = statsOf(p.base, p);
   const up = (/** @type {any[]} */ [k, v]) => (k.startsWith('resistPm') ? v < 0 : v > 0);   // less of an element's damage is a gain
-  return [...new Set([...it.keys(), ...on.keys()])].map((k) => [k, (it.get(k) || 0) - (on.get(k) || 0)]).filter(([k, v]) => v !== 0 && !idle.includes(k))
+  const rows = [...new Set([...it.keys(), ...on.keys()])].map((k) => [k, (it.get(k) || 0) - (on.get(k) || 0)]).filter(([k, v]) => v !== 0 && !idle.includes(k))
     .sort((a, b) => Number(up(b)) - Number(up(a))).slice(0, STATS).map(([k, v]) => [statName(k) + '\u00a0' + statText(k, v), up([k, v]) ? 'gain' : 'loss']);
+  /* better for its Trait alone: the Trait leads, or the card recommends a hero and shows only what is lost (seen in play 2026-12-31) */
+  return rows.some(([, tone]) => tone === 'gain') ? rows : [...traitRules(p).map((r) => [r.head, 'gain']), ...rows].slice(0, STATS);
 }
 
 /* Equip Upgrades would put it on this hero (../upgrade-plan.js, the one rule for gear): a Level 170 party was told to wear a first Rare 15 points under its own (2026-12-30) */

@@ -6,7 +6,7 @@
 //   node tools/outside-watch.local.mjs --setup           say what a set-up on Cloudflare would do
 //   node tools/outside-watch.local.mjs --setup --go      deploy it, give it its secrets. First: npx wrangler login (one press in the browser)
 //   node tools/outside-watch.local.mjs --key --go        once 3780-outside-watch.sql is applied: a new key, its sha256 to the database, the key to Cloudflare
-//   node tools/outside-watch.local.mjs --off --go        take it off Cloudflare, evidence included
+//   node tools/outside-watch.local.mjs --off --go        take it off Cloudflare, evidence included, and its key out of the database
 //
 // SECRETS, in ~/.hearthrise, read as file bytes, never printed and never in argv: watch-webhook (the Discord channel's webhook) and watch-read-token (a
 // Supabase access token for this project alone with Logs: read, nothing else). ~/.supabase-token can do everything, so it never leaves this PC: --here may
@@ -70,11 +70,23 @@ async function setup() {
   console.log('on. Within a minute the channel says "The outside watch is on".');
 }
 
+const database = (query) => fetch(`${API}/database/query`, { method: 'POST', headers: { authorization: `Bearer ${secret(join(homedir(), '.supabase-token'))}`, 'content-type': 'application/json' },
+  body: JSON.stringify({ query }), signal: AbortSignal.timeout(20000) });
+
+/** Off Cloudflare first, then the database forgets the key: with one set and nobody asking, it would report the watch as gone quiet. */
+async function off() {
+  if (!GO) { console.log('would take the watch and its evidence off Cloudflare, and its key out of the database. Add --go'); return; }
+  wrangler(['delete', '--force']);
+  if (!existsSync(join(HOME, 'watch-key'))) { console.log('off'); return; }
+  const r = await database('update hr_ops.outside_watch set sha256 = null, seen_at = null where id returning id');
+  if (!r.ok || (await r.json()).length !== 1) throw new Error(`the watch is off, but the database still has its key (${r.status}) and will report it as gone quiet`);
+  rmSync(join(HOME, 'watch-key')); console.log('off, and the database has forgotten its key');
+}
+
 async function newKey() {
   if (!GO) { console.log('would make a new key, give the database its sha256 and Cloudflare the key. Add --go'); return; }
   const key = randomBytes(32).toString('base64url'), sha = createHash('sha256').update(key).digest('hex');
-  const r = await fetch(`${API}/database/query`, { method: 'POST', headers: { authorization: `Bearer ${secret(join(homedir(), '.supabase-token'))}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ query: `update hr_ops.outside_watch set sha256 = '${sha}', seen_at = now() where id returning id` }), signal: AbortSignal.timeout(20000) });
+  const r = await database(`update hr_ops.outside_watch set sha256 = '${sha}', seen_at = now() where id returning id`);
   if (!r.ok || (await r.json()).length !== 1) throw new Error(`the database did not take the key (${r.status}): is 3780-outside-watch.sql applied?`);
   writeFileSync(join(HOME, 'watch-key'), key, { mode: 0o600 });
   wrangler(['secret', 'bulk'], JSON.stringify({ WATCH_KEY: key }));
@@ -85,6 +97,6 @@ try {
   if (has('--here')) await here();
   else if (has('--setup')) await setup();
   else if (has('--key')) await newKey();
-  else if (has('--off')) { if (GO) wrangler(['delete', '--force']); else console.log('would take the watch and its evidence off Cloudflare. Add --go'); }
+  else if (has('--off')) await off();
   else console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(3, 11).join('\n'));
 } catch (e) { console.error(e.message); process.exitCode = 1; }

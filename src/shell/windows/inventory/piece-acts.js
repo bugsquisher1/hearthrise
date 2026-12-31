@@ -41,7 +41,7 @@ const heldPiece = (st, id) => freePiece(st, id) || storedPiecesOf(st.cs).find((p
 export async function putOn(account, cs, p, slot) {
   if (!huntGear(cs)) return withBagRoom(account, cs, () => wearPiece(account, cs, p, slot));
   const r = await huntEquip(account, cs, huntOps(slot, p.base, huntBase(cs), p.id));
-  if (r.error !== 'hunt_leaving') return r;
+  if (r.ok === true || r.error !== 'hunt_leaving') return r;
   return homeThenOn(account, cs, p, slot, r);
 }
 

@@ -90,6 +90,19 @@
      "action": "calls on the wild to heal: raises the staff high in one hand and opens the other hand to the sky, the face lifted, holds still, then lowers both slowly back to the stance. The whole staff stays in view."
     }
    }
+  },
+  "javelin": {
+   "still": "javelin.png",
+   "seed": 4940,
+   "canvas": 80,
+   "words": "A battle worn woman javelin thrower, a grown woman with dark brown skin, a calm hard face and no helmet, long black hair in thick braids tied with bronze falling over the front of both shoulders, a heavy pale gray and cream wolf fur mantle over the shoulders, a gray scale mail vest, a brown belt with a bronze buckle, a teal wool skirt down to the knees, brown leg wraps and brown boots. In the right hand one long straight wooden javelin with a pale steel point, held upright with its butt on the ground. On the left arm a round wooden shield with a teal rim and a gray steel boss.",
+   "keep": "It keeps facing exactly the same direction the whole time and never turns. The feet stay on the same ground line. Same size, same colors, same dark outline in every frame. No glow, no sparks, no light, no white arc, no motion lines, no trail, no blur, nothing new appears in the picture. The dark brown face, the long black braids, the pale fur mantle, the gray scale mail, the teal skirt, the brown boots and the round wooden shield with its teal rim stay the same.",
+   "act": {
+    "walk": "walks in place at a steady pace, the left and right legs stepping one after the other, each foot lifting in turn, the javelin carried upright and still in the same hand and the round shield held at its side, a seamless loop.",
+    "attack": "throws the javelin: lifts the javelin off the ground and draws it back level over the shoulder with a bent arm, the point aimed forward, then steps in and hurls it. The javelin flies out of the hand and is gone, and the throwing arm is stretched out forward with an open empty hand. The shield stays on the other arm.",
+    "guard": "blocks a blow with the round shield: brings the round shield up in front of the chest and leans in behind it with bent knees, holds it there, then lowers it back to its stance. The javelin stays upright in the other hand.",
+    "death": "is slain: drops to the knees, falls over and lies flat and low on the ground, limp, the javelin and the round shield fallen flat beside the body, and lies completely still."
+   }
   }
  }
 }

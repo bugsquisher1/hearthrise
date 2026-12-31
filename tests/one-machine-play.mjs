@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ============================================================================
 // tests/one-machine-play.mjs — THE FAULTS OF THE TWO DEC 31 REVIEWS, PLAYED ON REAL PARTS (Docker; not in CI: it takes a machine of its own, a few minutes).
-//   node tests/one-machine-play.mjs <a file that makes the game in an empty Supabase database> [RESTORE] [PLACE] [AWAY] [LOCK] [LINES] [UPDATE] [KEEP] [WORSE] [ALONE] [TABS] [BACK]
+//   node tests/one-machine-play.mjs <a file that makes the game in an empty Supabase database> [RESTORE] [PLACE] [AWAY] [LOCK] [LINES] [UPDATE] [KEEP] [WORSE] [RUSH] [ALONE] [TABS] [BACK]
 //   RESTORE  two full copies: back to a second before the newer one, and to one after it; a second with no copy is refused at once; one after the last change goes to the end; a failed one leaves nothing
 //   PLACE    the database lets go of the backup's place: it takes a new one by itself, a full copy follows, the alarm says so and then that it is over; the same when the reader hangs
 //   AWAY     the store is away: the disk stops filling at its limit, the alarm comes, nothing already read is lost, and it goes on by itself
@@ -11,6 +11,7 @@
 //   KEEP     a frozen database, and a frozen hunt program, are told within two minutes and started again; the outside stops hearing "all is well" meanwhile
 //   WORSE    a database paused, stopped, reading its changes back, falling over each time, and on a full disk (a data place of a set size): the first two are started again, the
 //            others told as what they are and never started again; with the disk full the game can still be read, and everything saved before is there after
+//   RUSH     100 pages asking at once for a minute, every page connection taken: the page's door is busy, never started again; frozen, it still is
 //   ALONE    the hunt program without its database here (hunts.yml), over a locked link to a database whose certificate it checks: gone, it is told and left alone; frozen, started again
 //   TABS     the real page, left open in town through a whole move (Chromium): it saves nothing more in the old place, and is in the new one by itself, still signed in; with a window open, after one press
 //   BACK     today's machine to an older Supabase that holds an older game: the wrong login, an open source and a break halfway each leave that game whole; then it arrives whole
@@ -27,7 +28,7 @@ import { lockedStore } from '../tools/lib/locked-store.mjs';
 import { makeKeys, recovery } from '../services/one-machine/machine.mjs';
 
 const HERE = fileURLToPath(new URL('../services/one-machine/', import.meta.url)), [game, ...only] = process.argv.slice(2);
-if (!game || !existsSync(game)) { console.error('one-machine-play.mjs <game.sql> [RESTORE PLACE AWAY LOCK LINES UPDATE KEEP WORSE ALONE TABS BACK]'); process.exit(2); }
+if (!game || !existsSync(game)) { console.error('one-machine-play.mjs <game.sql> [RESTORE PLACE AWAY LOCK LINES UPDATE KEEP WORSE RUSH ALONE TABS BACK]'); process.exit(2); }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms)), t0 = Date.now(); let bad = 0;
 const ok = (name, yes, why = '') => { console.log(`${((Date.now() - t0) / 1000).toFixed(0).padStart(4)} s ${yes ? '✓' : '✗'} ${name}${why !== '' ? `: ${why}` : ''}`); if (!yes) bad += 1; };
 const HOST = execFileSync('docker', ['network', 'inspect', 'bridge', '-f', '{{(index .IPAM.Config 0).Gateway}}']).toString().trim();
@@ -170,6 +171,19 @@ const parts = {
       rmSync(filler); await again(from); ok('WORSE with room again it saves again', await marks(n) === 60001 && await mark(n) !== '');
     } catch (e) { throw new Error(`${e.message}; the keeper said: ${told.slice(-900)}`); }
     finally { if (keeper) keeper.kill('SIGTERM'); if (!process.env.KEEP) await down('playw'); await run('umount', [small]); rmdirSync(small); rmSync(HERE + files[1], { force: true }); }
+  },
+  async RUSH() {
+    const n = '.env.playr', box = 'playr-rest-1'; const e = env(n, { ...store, GATE_PORT: '8019', KEEP_PARTS: 'db rest' }); await up(n); await make(n, e.POSTGRES_PASSWORD, 5); await arrive(n, e); await must(dc(n, ['up', '-d', 'rest', 'gate', 'hunts', 'mail']));
+    await sql(n, `create function public.play_heavy() returns int language sql volatile as 'select 1 from pg_sleep(2)'; alter function public.play_heavy() owner to postgres; grant execute on function public.play_heavy() to anon; alter role authenticator set pgrst.db_pre_request = ''; notify pgrst, 'reload config'; notify pgrst, 'reload schema'`);
+    const ip = (await must(run('docker', ['inspect', box, '-f', '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}']))).trim(), ask = () => fetch(`http://${ip}:3000/rpc/play_heavy`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(20000) }).then(async (r) => { await r.text(); return r.status; }, () => 'cut off');
+    let last; await until('the door', async () => (last = await ask()) === 200, 60).catch((x) => { throw new Error(`${x.message}, ${last}`); }); const since = async () => (await run('docker', ['inspect', box, '-f', '{{.State.StartedAt}}'])).out.trim(), start = await since(); let told = '', from = S.alarms.length;
+    const keeper = spawn('sh', ['keep.sh', n], { cwd: HERE, env: { ...clean, KEEP_REST: '3', KEEP_AGAIN: '20' } }); keeper.stdout.on('data', (d) => { told += d; }); keeper.stderr.on('data', (d) => { told += d; });
+    try {
+      const stop = Date.now() + 75000, got = {}; await Promise.all(Array.from({ length: 100 }, async () => { while (Date.now() < stop) { const k = await ask(); got[k] = (got[k] || 0) + 1; if (k !== 200) await wait(1000); } }));
+      ok('RUSH a door that is busy is never started again', got[504] > 0 && !got['cut off'] && await since() === start && S.alarms.length === from, `${JSON.stringify(got)}; ${S.alarms.slice(from).join(' | ') || 'no alarm'}`);
+      await until('the door', async () => await ask() === 200, 60); from = S.alarms.length; const t = Date.now(); await must(run('docker', ['pause', box])); const back = await until('back', () => alarm(/"rest" answers again/, from), 150).catch(() => false);
+      ok('RUSH a frozen one is', back && await since() !== start, `${((Date.now() - t) / 1000).toFixed(0)} s; ${S.alarms.slice(from).join(' | ')}`);
+    } catch (x) { throw new Error(`${x.message}; the keeper said: ${told.slice(-900)}`); } finally { keeper.kill('SIGTERM'); }
   },
   async ALONE() {
     const n = '.env.playx', h = '.env.playh', box = 'playh-hunts-1', dir = mkdtempSync(join(tmpdir(), 'hearthrise-link-')), f = (x) => join(dir, x), ssl = (...a) => execFileSync('openssl', a, { stdio: 'ignore' }); let keeper, told = '';

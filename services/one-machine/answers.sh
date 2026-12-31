@@ -16,7 +16,9 @@ answers() {
     auth)     web http://auth:9999/health;;
     realtime) web http://realtime:4000/healthcheck;;
     hunts)    if [ "$SETUP" = compose.yml ]; then web http://hunts:8787/health; else [ "$(health)" = 200 ]; fi;;
-    rest)     timeout 8 docker exec "$(box gate)" wget -S -T 5 -O /dev/null http://rest:3000/ 2>&1 | grep -qE 'HTTP/1\.[01] [1-4]';;   # the game's own check turns this away (4xx), which takes the database: a 5xx is no answer
+    # The game's own check turns this away (4xx), which takes the database: a 5xx is no answer, but for 504. That is the door saying, after 10 s, that every page connection is taken:
+    # it is busy serving, and starting it again would cut those pages off. So the question waits longer than that.
+    rest)     timeout 16 docker exec "$(box gate)" wget -S -T 13 -O /dev/null http://rest:3000/ 2>&1 | grep -qE 'HTTP/1\.[01] ([1-4]|504)';;
     gate)     [ "$(curl -s --noproxy 127.0.0.1 -m 5 -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/rest/v1/nothing_here")" = 401 ];;
     *)        [ "$(docker inspect "$(box "$1")" -f '{{.State.Status}}' 2>/dev/null)" = running ];;
   esac

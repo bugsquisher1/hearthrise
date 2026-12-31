@@ -12,5 +12,101 @@
   "words": "A battle worn knight in heavy dented steel plate armor, a closed steel great helm with a narrow dark eye slit and a short swept crest of deep red horsehair, a torn blue cloth hanging at the waist, a leather belt, armored boots, a straight steel longsword in the right hand held low, a large deep blue kite shield with a gold rim and one gold flame on the left arm.",
   "seed": 4400,
   "usage": 1
+ },
+ "walk north-west": {
+  "job": "19ce0651-9c72-499d-9185-bf9e5c3c24a1",
+  "usage": 2
+ },
+ "walk north-east": {
+  "job": "1bc7406b-0430-4757-b6cb-ec58b3d015a8",
+  "usage": 2
+ },
+ "walk north": {
+  "job": "75b682da-757f-43d3-bfc9-b72695f344c8",
+  "usage": 2
+ },
+ "walk south": {
+  "job": "a95e4c6e-6366-4232-ab2c-f7af5dfd7bc4",
+  "usage": 2
+ },
+ "walk south-east": {
+  "job": "faa81296-4485-488e-ba05-689151ae6a33",
+  "usage": 2
+ },
+ "walk east": {
+  "job": "1bc9d4ad-c688-4b5e-863f-df63e769478a",
+  "usage": 2
+ },
+ "walk west": {
+  "job": "d94f77e3-a7f9-47d3-a96f-6cb1ad097603",
+  "usage": 2
+ },
+ "attack south-east": {
+  "job": "00c7d600-0f2e-4f18-a08d-8bca9d7d06f9",
+  "usage": 2
+ },
+ "attack south": {
+  "job": "b0efb991-51b9-4e07-85dd-49c77842a893",
+  "usage": 2
+ },
+ "walk south-west": {
+  "job": "beb6385d-adee-4be8-9a35-3b8d46b1b1df",
+  "usage": 2
+ },
+ "attack east": {
+  "job": "d33fb141-b7bb-4aa5-86e6-c45eb1fb4ee8",
+  "usage": 2
+ },
+ "attack north-east": {
+  "job": "3b93c908-35ba-4861-9e18-f4b40e919383",
+  "usage": 2
+ },
+ "attack north-west": {
+  "job": "a55f7440-cdb1-4fab-a58a-dea021e6e9c5",
+  "usage": 2
+ },
+ "attack west": {
+  "job": "07502e91-8ac4-4a78-ace3-1bd321a752bd",
+  "usage": 2
+ },
+ "attack north": {
+  "job": "003813fe-24cd-4d79-8ff5-bb3f6b4f90f6",
+  "usage": 2
+ },
+ "attack south-west": {
+  "job": "b3ab315f-9ee6-48a9-ad1b-6bff8b7740a2",
+  "usage": 2
+ },
+ "guard north": {
+  "job": "12f29a58-24f7-4add-bb42-cefee70a2786",
+  "usage": 2
+ },
+ "guard south": {
+  "job": "4597c3cf-20df-4747-83f2-d024975fd5df",
+  "usage": 2
+ },
+ "death south": {
+  "job": "28083196-5cf7-408a-9143-4ca237be2cfd",
+  "usage": 2
+ },
+ "guard east": {
+  "job": "bcbbafe9-6be2-4d4e-95dd-43223f15c8d7",
+  "usage": 2
+ },
+ "death east": {
+  "job": "bcdc8167-d203-402f-91d3-d115309d5fdd",
+  "usage": 2
+ },
+ "guard west": {
+  "job": "11ef8442-e6f2-437e-96ca-ff9064b1f79a",
+  "usage": 2
+ },
+ "death north": {
+  "job": "a7c9b15a-17f4-42b8-99a8-96f00087a7bd",
+  "usage": 2
+ },
+ "death west": {
+  "job": "3869d126-8d9e-4340-88bf-5470b205e11b",
+  "usage": 2
  }
 }

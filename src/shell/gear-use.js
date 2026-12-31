@@ -129,15 +129,29 @@ function sharedPlans(heroes) {
   }
   return out;
 }
-function readAll(ctx) {
+/* what the read stands on, and the account's parts it is made of */
+function accountOf(ctx) {
   const heroes = heroesIn(ctx), bank = bankOf(ctx.character) || [], rares = freePiecesOf(ctx.character).concat(storedPiecesOf(ctx.character));
   const shop = (cs) => { const s = shopOf(cs); return s ? [...s.bids] : null; };
   /* a hero this page has not opened is not judged, so nothing in Storage is called spare or out of reach before all are */
   const all = !(ctx.account && typeof ctx.account.notOpen === 'function' && ctx.account.notOpen().length);
   const key = JSON.stringify([all, bank, rares, heroes.map((h) => { const r = rulesOf(h); return [h.slot, equipmentOf(h), bagOf(h), (levelOf(h) || {}).level, skillsOf(h), roleOf(h), presetsOf(h), !!huntGear(h), r && [[...r.locked], r.loot], shop(h)]; })]);
-  if (kept.key === key && kept.read.heroes.every((h, i) => h === heroes[i])) return kept.read;
+  return { heroes, bank, rares, all, key, stands: kept.key === key && kept.read.heroes.every((h, i) => h === heroes[i]) };
+}
+const looseOf = (heroes, bank) => [...new Set(heroes.flatMap((h) => (bagOf(h) || []).filter((r) => !lockedOn(h, r.id)).map((r) => r.id)).concat(bank.map((r) => r.id)))].filter(isGear);
+/** The read's own long parts, one hero at a time, for a caller that can wait between them (coach-outfit.js): each keeps its answer (upgradeOf, judgeFor),
+    so the read after them is short. [] while the last read stands. */
+export function gearSteps(ctx) {
+  const { heroes, bank, stands } = accountOf(ctx);
+  if (stands) return [];
+  let top = null;
+  return heroes.map((h) => () => { upgradesFor(h); }).concat(heroes.map((h) => () => { wantedBy(h, upgradesFor(h), top || (top = bestFirst(looseOf(heroes, bank)))); }), heroes.map((h) => () => { spareOf(h, bagOf(h) || [], rulesOf(h), shopOf(h), heroes); }), () => { gearRead(ctx); });
+}
+function readAll(ctx) {
+  const { heroes, bank, rares, all, key, stands } = accountOf(ctx);
+  if (stands) return kept.read;
   const plans = sharedPlans(heroes), picks = new Map(heroes.map((h) => [h, idsOf(plans.get(h))]));
-  const loose = [...new Set(heroes.flatMap((h) => (bagOf(h) || []).filter((r) => !lockedOn(h, r.id)).map((r) => r.id)).concat(bank.map((r) => r.id)))].filter(isGear);
+  const loose = looseOf(heroes, bank);
   const top = bestFirst(loose), who = new Map();
   const want = new Map();
   for (const h of heroes) for (const id of wantedBy(h, plans.get(h), top)) want.set(id, [...(want.get(id) || []), h]);

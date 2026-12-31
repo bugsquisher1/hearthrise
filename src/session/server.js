@@ -97,10 +97,11 @@ export async function readLegal(path, base, doFetch) {
 }
 
 const KEEPALIVE_MAX_BYTES = 60000;
-/* A call out this long is cut off: its answer is lost, not late (a hung call held a press, or the first load, for ever). */
+/* A call out this long is cut off: its answer is lost, not late (a hung call held a press for ever). */
 const ANSWER_MS = 20000;
 const DOOR_SHUT_MS = 5 * 60000;
-/* Keyed, but no press: each puts its own state again on its own clock and nothing on screen waits on it. */
+const BUSY_MS = [400, 900, 1800, 3500];   // hr_too_fast ran nothing: ask again
+/* Keyed, but no press: each puts its state again on its own clock; nothing on screen waits on it. */
 const BACKGROUND = new Set(['hr_put_client_states', 'hr_account_coach']);
 
 const STALE_CODES = new Set(['PGRST202', '42883', 'unknown_verb', 'version_conflict']);
@@ -127,6 +128,7 @@ export function lostAnswer(ans) {
  * @param {() => boolean} [o.kept]   is the player's login still held, its token run out or not (auth.tokensFor kept)
  * @param {(bad: string) => string|null|Promise<string|null>} [o.renew]  a new token after a 401, or null
  * @param {typeof fetch} [o.fetch]
+ * @param {(ms: number) => Promise<any>} [o.pause]
  * @param {() => void} [o.stale]  told when an answer looks like a stale client's
  * @param {object} [o.watch]      told of each ask, answer, lost answer and press being asked about (src/net/connection.js): the words only
  * @param {() => boolean} [o.offline]  does the browser say it has no network at all
@@ -138,6 +140,7 @@ export function createServerLink(o) {
   const offline = o.offline || (() => typeof navigator !== 'undefined' && navigator.onLine === false);
   const keys = o.press ? o.press({ hold: (on) => { if (o.watch) o.watch.hold(on); } }) : { wake() {}, press: (path, body, field, go) => go(body) };
   /* THE ENGINE'S COPIES (hr-accrue cors.js, THE PAGE DOORS): an answer names the copies pages may ask; this page keeps to one. */
+  const pause = o.pause || ((ms) => new Promise((r) => setTimeout(r, ms)));
   const pick = Math.random(), shut = new Map();   // shut: a copy that failed -> when it may be asked again
   let door = 0;
   const heard = (res) => {
@@ -162,17 +165,17 @@ export function createServerLink(o) {
       headers: { 'Content-Type': 'application/json', apikey: o.publishableKey, Authorization: 'Bearer ' + jwt },
       body,
       signal,
-      /* the browser refuses a keepalive body over 64 KB outright: a larger one goes as a plain fetch while the page lasts */
+      /* the browser refuses a keepalive body over 64 KB */
       ...(keep && body.length < KEEPALIVE_MAX_BYTES ? { keepalive: true } : {}),
     });
   };
   async function post(path, payload, keep, onAnswer) {
-    /* A GOODBYE LEAVES IN THE CALLER'S OWN TURN (AR-6, 2026-11-22): a closing page can be torn down as soon as its pagehide work
-       returns. Behind `await o.token()` the fetch started too late on a slow machine, so the last-seen stamp never left and the away
-       card counted the hunt the player had watched. A keepalive call sends with the token in hand (o.held); only with none does it wait. */
+    /* A GOODBYE LEAVES IN THE CALLER'S OWN TURN (AR-6): a closing page can be torn down as soon as its pagehide work returns. Behind `await
+       o.token()` the last-seen stamp never left, and the away card counted a hunt the player had watched. A keepalive call sends with the
+       token in hand (o.held) and waits only with none. */
     let jwt = keep && o.held ? held() : null;
-    /* The wait for a token is part of the ask (2026-12-23): with the login server down nothing left the page, and a hunt stood still with no word on
-       screen. No token for a login still held is a failed ask, and is never said as signed out; for one that is over it is the sign-in screen's. */
+    /* The wait for a token is part of the ask: with the login server down nothing left the page, and a hunt stood still with no word on screen.
+       No token for a login still held is a failed ask, never signed out; for one that is over it is the sign-in screen's. */
     const ask = o.watch ? o.watch.asked() : 0;
     if (!jwt) { try { jwt = await o.token(); } catch (e) { jwt = null; } }
     if (!jwt) {
@@ -184,16 +187,22 @@ export function createServerLink(o) {
     const unsent = offline();
     const ender = new AbortController();
     const timer = /** @type {any} */ (setTimeout(() => ender.abort(), ANSWER_MS));
-    if (timer.unref) timer.unref();   // under node (the tests) it must not hold the process open
+    if (timer.unref) timer.unref();   // node must not wait on it
     try {
-      res = await send(path, payload, jwt, keep, ender.signal);
-      if (res.status === 401 && o.renew) {
-        let next = null;
-        try { next = await o.renew(jwt); } catch (e) { next = null; }
-        if (next && next !== jwt) res = await send(path, payload, next, keep, ender.signal);
+      for (let n = 0; ; n++) {
+        res = await send(path, payload, jwt, keep, ender.signal);
+        if (res.status === 401 && o.renew) {
+          let next = null;
+          try { next = await o.renew(jwt); } catch (e) { /* none */ }
+          if (next && next !== jwt) res = await send(path, payload, jwt = next, keep, ender.signal);
+        }
+        if (onAnswer) onAnswer(res);
+        body = null;
+        try { body = await res.json(); } catch (e) { cut = res.ok && res.status !== 204; }   // a yes cut off is no answer
+        const ms = body && body.code === 'hr_too_fast' && BUSY_MS[n];
+        if (!ms) break;
+        await pause(ms * (0.75 + Math.random() / 2));
       }
-      if (onAnswer) onAnswer(res);
-      try { body = await res.json(); } catch (e) { cut = res.ok && res.status !== 204; }   // a yes cut off on its way is no answer
     } catch (e) { cut = true; }
     clearTimeout(timer);
     if (cut) {

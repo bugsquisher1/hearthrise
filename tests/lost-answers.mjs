@@ -34,6 +34,8 @@
 //   LA-11 WHAT IS ON SCREEN: an unanswered press re-reads its hero; a replayed gift's words hold no blanks
 //   LA-12 A RARE'S SEAL (2026-12-23): opening one repeats safely, so it has no key, and its lost answer is asked for again all the same,
 //         until it comes: the seal was open on the server and the player was told "Couldn't connect", never what it held
+//   LA-13 REFUSED AS BUSY (429 hr_too_fast, refused before its function ran): a read and a press alike are asked again quietly, the same body and
+//         key, until they are taken; nothing on screen says a thing. Still refused after the last wait, the refusal stands, and no wait is endless
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -281,6 +283,18 @@ async function rules(base) {
     if (!r2.ok || w2.gold !== 990) fails.push('LA-6 offline on a resend ended the press: ' + JSON.stringify(r2));
   }
 
+  // LA-13
+  for (const [what, verb, args] of [['a read', 'hr_load', { p_slot: 0 }], ['a press', 'hr_market_buy', { p_slot: 0, p_idem: UID }], ['a background put', 'hr_put_client_states', { p_puts: [], p_idem: UID }]]) {
+    for (const [busy, asks, ok] of [[3, 4, true], [99, 5, false]]) {
+      const sent = [], waits = [];
+      const link = M.S.createServerLink({ url: 'http://x', publishableKey: 'k', token: () => 'jwt', offline: () => false, press: M.P.createPressKeys, pause: async (ms) => { waits.push(ms); },
+        fetch: async (u, i) => { sent.push(i.body);
+          return sent.length <= busy ? { ok: false, status: 429, json: async () => ({ code: 'hr_too_fast', message: 'x' }) } : { ok: true, status: 200, json: async () => ({ ok: true }) }; } });
+      const r = await link.rpc(verb, args);
+      if (r.ok !== ok || sent.length !== asks || new Set(sent).size !== 1) fails.push(`LA-13 ${what} refused as busy ${busy} times: ok ${r.ok} after ${sent.length} asks, ${new Set(sent).size} bodies`);
+      if (waits.some((w) => !(w >= 200)) || waits.reduce((a, b) => a + b, 0) > 10000) fails.push(`LA-13 ${what} waited ${waits.map(Math.round)} ms`);
+    }
+  }
   // LA-7
   for (const [what, no, code] of [['a refusal', { body: { ok: false, error: 'insufficient_gold' } }, 'insufficient_gold'], ['a rate limit', { status: 429, body: { ok: false, error: 'rate_limited' } }, 'rate_limited'],
     ['a rolled back 500', { status: 500, body: { code: 'XX000', message: 'x' } }, 'http_500'], ['the closed door', { status: 403, body: { code: 'hr_closed' } }, 'http_403']]) {
@@ -369,6 +383,9 @@ async function rules(base) {
 
 const PK = 'src/session/press-keys.js';
 const MUTANTS = [
+  ['a request refused as busy is given up (LA-13)', 'src/session/server.js', 'if (!ms) break;', 'break;'],
+  ['a request refused as busy is asked for ever (LA-13)', 'src/session/server.js', '&& BUSY_MS[n];', '&& n < 40 && 400;'],
+  ['a request refused as busy is asked again at once (LA-13)', 'src/session/server.js', 'ms * (0.75 + Math.random() / 2)', '0'],
   ['a fresh key on the retry (LA-1)', PK, '        ans = await send(body);\n      }', "        ans = await send({ ...body, [Object.keys(body).find((k) => k === 'p_idem' || k === 'intentId')]: globalThis.crypto.randomUUID() });\n      }"],
   ['a lost answer is an answer (LA-1)', PK, '    if (!p.kept && !lostAnswer(ans)) {', '    if (!p.kept) {'],
   ['the link keys nothing (LA-1)', 'src/session/server.js', "if (args && (typeof args.p_idem === 'string' || (opt && opt.again)) && !BACKGROUND.has(name)) return keys.press(path, args, 'p_idem', (a) => post(path, a));", ''],
@@ -405,5 +422,5 @@ const MUTANTS = [
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/lost-answers.mjs', pure, mutants: MUTANTS,
-  green: 'one press is one key until its answer is known (LA-1 to LA-12)' })
+  green: 'one press is one key until its answer is known (LA-1 to LA-13)' })
   .then((code) => process.exit(code));

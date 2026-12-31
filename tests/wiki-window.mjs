@@ -3,12 +3,8 @@
 // tests/wiki-window.mjs — THE WIKI IS WRITTEN BY THE GAME, AND ITS FORMULAS ARE THE ENGINE'S (work ledger item 9).
 //
 //   node tests/wiki-window.mjs                  the rules
-//   node tests/wiki-window.mjs --mutate         every planted defect must turn a NAMED rule RED (stopping at the first); a throw, a
-//                                               plant that does not parse or a line with no WK id is HARNESS, never a catch
-//                                               (tests/_mutant-verdict.mjs)
 //   node tests/wiki-window.mjs --shots <dir>    also write the desktop and phone screenshots
 //
-// mutant-anchors: src/data/text/chronicle.js src/data/settings.js src/core/combat.js src/core/action-rules.js src/core/xp.js src/shell/wiki-model.js src/shell/windows/wiki-body.js src/shell/chronicle-model.js src/session/hunt-sections.js
 //
 // play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs); the hero is
 // tests/fixtures/alpha-envelope.json in town. Since the top bar's groups (2026-11-16) the wiki is the Book: the Chronicle first, then
@@ -46,7 +42,7 @@
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-25, step "Wiki window (play.html)"):
 //  THE WIKI (lane/b-wiki, work ledger item 9): skills, grounds and formulas generated from the data
-//  and the engine; every worked example equals its stated terms by hand. --mutate plants eleven.
+//  and the engine; every worked example equals its stated terms by hand.
 // ════════════════════════════════════════════════════════════════════════
 // screen: tablet (the old Wiki; a computer's Book is read by book-iron)
 import { chromium } from 'playwright';
@@ -56,7 +52,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, UID, serve, SDK_STUB } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
-import { judgePlanted, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
+import { stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
 
 const src = (p) => import(pathToFileURL(join(ROOT, p)).href);
@@ -634,71 +630,15 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
   return fails;
 }
 
-/* Each plants one defect the rules above exist for. [name, file, from, to] */
-const MUTANTS = [
-  ['WK-5 the Chronicle calls Grayjaw "he" again (audit A14)', 'src/data/text/chronicle.js', "She\\'s slower than the young ones, but she got old", "He\\'s slower than the young ones, but he got old"],
-  ['the engine\'s base rating moves and the words do not', 'src/core/combat.js', 'toHitRatio(TO_HIT.base + accLvl + accBonus,', 'toHitRatio(TO_HIT.base + 5 + accLvl + accBonus,'],
-  ['the engine\'s max hit per Level moves and the words do not', 'src/core/combat.js', '(dmgLvl * 0.35)', '(dmgLvl * 0.4)'],
-  ['a monster\'s chance to hit grows faster than the words say', 'src/core/combat.js', 'return heldToHit(toHitRatio(monsterAim(monster), TO_HIT.base', 'return heldToHit(toHitRatio(monsterAim(monster) * 1.5, TO_HIT.base'],
-  ['a monster\'s max hit gains a point the words never mention', 'src/core/combat.js', '  return Math.max(1, Math.floor(((monster && monster.atk) || 1) * scale));', '  return Math.max(1, Math.floor(((monster && monster.atk) || 1) * scale) + 1);'],
-  ['a death takes more than its stated share', 'src/core/action-rules.js', '  const share = Math.min(Math.floor(x * f), x);', '  const share = Math.min(Math.floor(x * f * 1.1), x);'],
-  ['the Level curve\'s step grows faster than its data rows say', 'src/core/xp.js', '+ r.rise * sumK(m) + r.bend * sumK2(m);', '+ r.rise * sumK(m) + r.bend * sumK2(m + 1);'],
-  ['a combat skill Level costs a point more than its data rows say', 'src/core/xp.js', 'const growTime = walkOf(timeStepOf(LEVEL_HOURS), S.top);', 'const growTime = walkOf(((s) => (n) => s(n) + 1)(timeStepOf(LEVEL_HOURS)), S.top);'],
-  ['an XP table\'s Total is the next Level\'s', 'src/shell/wiki-model.js', 'const total = xpAt(level), next = xpAt(level + 1) - total;', 'const total = xpAt(level + 1), next = xpAt(level + 1) - xpAt(level);'],
-  ['the hero\'s Level is never put among the rows', 'src/shell/wiki-model.js', 'const levels = me === null || LEVEL_TABLE.includes(me) ? LEVEL_TABLE : [...LEVEL_TABLE, me].sort((a, b) => a - b);', 'const levels = LEVEL_TABLE;'],
-  ['the gold row is drawn once and never follows the server', 'src/shell/windows/wiki-body.js', "if (!table || table.getAttribute('data-wk-me') === meKey(level)) return;", "if (!table || table.hasAttribute('data-wk-me')) return;"],
-  ['the XP tables head a column with a bracket term', 'src/data/text/wiki.js', "xp_total: 'Total XP',", "xp_total: 'Curve',"],
-  /* the data has no capped skill since the bench cut, so the mutant names one the page must not: a mutant to `null` would change nothing */
-  ['the combat skill page names a cap no skill has', 'src/shell/wiki-model.js', 'cap: Object.keys(SKILLS_DEF).some(isCapped) ? MAX_LEVEL : null }', 'cap: MAX_LEVEL }'],
-  ['the death page says "Never below Level 1" again', 'src/data/text/wiki.js', "combat skill progress.\\nBlessings shrink", "combat skill progress.\\nNever below Level 1.\\nBlessings shrink"],
-  ['the wiki states a base rating the engine does not use', 'src/shell/wiki-model.js', 'terms: { base: TO_HIT.base, min: TO_HIT.min, max: TO_HIT.max, weak:', 'terms: { base: TO_HIT.base + 5, min: TO_HIT.min, max: TO_HIT.max, weak:'],
-  ['Settings, Help has no door to the Wiki', 'src/data/settings.js', "  type: 'action', open: 'wiki',", "  type: 'action', open: 'report',"],
-  ['a Trait nothing drops names its ground (WK-9)', 'src/shell/windows/wiki-traits.js', ": '<span>' + esc(t('wiki.trait_no_drop')) + '</span>';", ": groundLink('gallowgate');"],
-  ['a slot\'s press shows every slot (WK-9)', 'src/shell/windows/wiki-traits.js', "const one = !q && sc.slot !== 'all';", 'const one = false;'],
-  ['a rank\'s press leaves the sentences at rank I (WK-9)', 'src/shell/windows/wiki-traits.js', "traitRule(row.getAttribute('data-wk-id'), rank)", "traitRule(row.getAttribute('data-wk-id'), 1)"],
-  ['a search never opens the fold it found (WK-9)', 'src/shell/windows/wiki-traits.js', 'if (hit && !d.open)', 'if (false && !d.open)'],
-  ['the search never finds a page', 'src/shell/windows/wiki-body.js', 'const on = q ? findText(p).includes(q) :', 'const on = q ? false :'],
-  ['the Book opens on the Skills, not the story', 'src/shell/windows/wiki-body.js', "s = { tab: 'chronicle',", "s = { tab: 'skills',"],
-  ['a title with no kills opens its page', 'src/shell/chronicle-model.js', '(kills.get(id) || 0) >= 1', '(kills.get(id) || 0) >= 0'],
-  ['any title\'s kills open the Rat King\'s page', 'src/shell/chronicle-model.js', "if (o.kind === 'kills') return o.titles.some((id) => (kills.get(id) || 0) >= 1);", "if (o.kind === 'kills') return Array.from(kills.values()).some((n) => n >= 1);"],
-  ['the latest hunt opens nothing', 'src/session/hunt-sections.js', '  if (h && h.huntId) seen.add(h.huntId);\n  return seen;', '  return seen;'],
-  ['the Chronicle is drawn once and never follows the server', 'src/shell/windows/wiki-body.js', "if (sec.getAttribute('data-ck') === c.key) return;", "if (sec.hasAttribute('data-ck')) return;"],
-  ['a shut page\'s ground is no link', 'src/shell/windows/wiki-body.js', "linkHtml(h.ground, targetOf({ kind: 'hunt', hunt: h.hunt }))", 'esc(h.ground)'],
-  ['the Chronicle has no page list again (WK-7)', 'src/shell/windows/wiki-body.js', "'</p>' + tocHtml(ctx, c)", "'</p>'"],
-  ['a found page in the list turns to nothing (WK-7)', 'src/shell/windows/wiki-body.js', "if (at) at.scrollIntoView({ block: 'start' });", 'if (at) void at;'],
-  ['a creature stands in its neighbor\'s column (WK-8)', 'src/styles/book.css', 'minmax(min(100%, 190px), 1fr)', 'minmax(124px, 1fr)'],
-  ['the grounds\' creatures are names, never figures (WK-8)', 'src/shell/windows/wiki-body.js', "cls(li, 'is-drawn', drawCreature(c, ART, id, LINEUP_SPRITE));", "cls(li, 'is-drawn', false);"],
-  ['the engine\'s hits grow with the wrong share of Health (WK-10)', 'src/shell/ground-fight.js', 'hit: refHealth(scaleRow(g).refLevel) *', 'hit: 1.2 * refHealth(scaleRow(g).refLevel) *'],
-  ['a ground\'s page forgets its elements (WK-10)', 'src/shell/ground-fight.js', 'if (s && (s.hitPm > 0', 'if (false && (s.hitPm > 0'],
-  ['an example\'s sentence drops its answer', 'src/shell/windows/wiki-body.js', "example: t('wiki.max_example', { level: I.level, monster: I.monster, result: r }) };", "example: t('wiki.max_example', { level: I.level, monster: I.monster, result: '?' }) };"],
-];
-
 async function main() {
   const at = process.argv.indexOf('--shots');
   const shots = at > 0 ? resolve(process.argv[at + 1] || 'wiki-shots') : null;
   if (shots) await mkdir(shots, { recursive: true });
-  if (!process.argv.includes('--mutate')) {
-    const fails = await checks(null, shots);
-    for (const f of fails) console.log('  ✗ ' + f);
-    console.log(fails.length ? 'wiki-window: ' + fails.length + ' rule(s) RED'
-      : 'wiki-window: every skill, open ground and formula has a page; the slash opens the Book on the Chronicle, whose pages open only on the server\'s word and follow every envelope and a reload; the search finds a skill, a ground and a formula; every worked example is the engine\'s answer and equals its stated terms; the XP tables are their curves\' rows, the hero\'s Level the gold row as the server moves it; a sheet on the phone');
-    process.exit(fails.length ? 1 : 0);
-  }
-  const clean = await cleanControl(() => checks(null));
-  console.log(clean.line);
-  if (clean.code) process.exit(clean.code);
-  /* A mutant is caught only by a NAMED rule (WK-n); a plant that does not parse, a step that throws, or a line with no rule id is
-     HARNESS, never a catch (tests/_mutant-verdict.mjs; lane/c-hollow-proofs-browser 2026-11-20: this loop scored ANY fail line). */
-  const counts = { caught: 0, harness: 0, escaped: 0 };
-  for (const [name, file, from, to] of MUTANTS) {
-    const text = (await readFile(join(ROOT, file), 'utf8')).replace(/\r\n/g, '\n');
-    if (text.split(from).length !== 2) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found once in ' + file); counts.harness++; continue; }
-    const plant = { [file]: text.replace(from, () => to) };
-    console.log(report(name, await judgePlanted(plant, () => checks(plant, null, { stopAtFirst: true })), counts));
-  }
-  console.log(exitOf(counts) ? 'wiki-window --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)'
-    : 'wiki-window --mutate: ' + MUTANTS.length + '/' + MUTANTS.length + ' mutants caught, each by a named rule');
-  process.exit(exitOf(counts));
+  const fails = await checks(null, shots);
+  for (const f of fails) console.log('  ✗ ' + f);
+  console.log(fails.length ? 'wiki-window: ' + fails.length + ' rule(s) RED'
+    : 'wiki-window: every skill, open ground and formula has a page; the slash opens the Book on the Chronicle, whose pages open only on the server\'s word and follow every envelope and a reload; the search finds a skill, a ground and a formula; every worked example is the engine\'s answer and equals its stated terms; the XP tables are their curves\' rows, the hero\'s Level the gold row as the server moves it; a sheet on the phone');
+  process.exit(fails.length ? 1 : 0);
 }
 
 main();

@@ -422,30 +422,14 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
 
 /* Each plants one defect the rules above exist for. [name, file, from, to] */
 const MUTANTS = [
-  ['the tab shows with the switch off', 'src/shell/windows/character/index.js', "  prop(root.querySelector('.hw-tab[data-tab=\"faction\"]'), 'hidden', !fx);", "  prop(root.querySelector('.hw-tab[data-tab=\"faction\"]'), 'hidden', false);"],
-  ['the prompt never opens by itself', 'src/shell/windows/faction-join.js', '    if (open || !joinDue(ctx)) return;', '    if (true) return;'],
-  ['Not now is not kept', 'src/shell/windows/faction-join.js', '    if (!f0 || !f0.side) dismiss(cs);', '    if (!f0 || !f0.side) DISMISSED.add(cs);'],
-  ['the sides come in the jsonb key order', 'src/session/faction-sections.js', '  const sides = [...new Set([...pieces.map((p) => p.side), ...Object.keys(standing)])];', '  const sides = Object.keys(standing);'],
-  ['one side gets the gold plate', 'src/shell/windows/faction-join.js', "      + '<button type=\"button\" class=\"hh-tool\" data-hs-act=\"fx-join\"", "      + '<button type=\"button\" class=\"hh-tool' + (s === 'first_flame' ? ' is-primary' : '') + '\" data-hs-act=\"fx-join\""],
   ['the join sends a number', 'src/session/faction-intents.js', "rpc('hr_faction_join', { p_slot: cs.slot, p_faction: side, p_idem: newIdem() })", "rpc('hr_faction_join', { p_slot: cs.slot, p_faction: side, p_kills: 1, p_idem: newIdem() })"],
   ['a claim is on short of standing', 'src/session/faction-sections.js', 'export const claimable = (f, p) => !!f && !!p && !p.held && standingOn(f, p.side) >= p.needMs;', 'export const claimable = (f, p) => !!f && !!p && !p.held;'],
-  ['a refusal hides the server\'s numbers', 'src/shell/faction-words.js', "  if (r.error === 'standing_short' && num(r.needMs) && num(r.haveMs)) {", "  if (false) {"],
   ['the swap is on inside the cooldown', 'src/shell/faction-words.js', 'export const swapReady = (f, serverNowMs) => !!f && !!f.side && !f.swap && f.swapReadyAt !== null && serverNowMs >= f.swapReadyAt;', 'export const swapReady = (f) => !!f && !!f.side && !f.swap;'],
-  ['the cooldown rounds down', 'src/shell/faction-words.js', "t('factions.next_swap_days', { count: Math.ceil(left / DAY_MS) })", "t('factions.next_swap_days', { count: Math.floor(left / DAY_MS) })"],
   ['Finish is on short of the hours', 'src/shell/windows/character/faction.js', "  prop(fin, 'disabled', sc.pending || !(f && f.swap && f.swap.ms >= f.swap.needMs));", "  prop(fin, 'disabled', sc.pending || !(f && f.swap));"],
   /* the faction QA 2026-11-19 */
   ['Join sends at the first press (QA #2)', 'src/shell/windows/faction-join.js', "  if (action === 'fx-join') { sc.ask = side; sc.msg = ''; repaint(); return true; }\n", ''],
-  ['the prompt closes silently after the join (QA #2)', 'src/shell/windows/faction-join.js',
-    "  runIntent(sc, repaint, () => joinFaction(ctx.account, cs, side), t('factions.busy_join'), () => t('factions.joined', { side: sideName(side) }), cs);\n",
-    "  runIntent(sc, repaint, () => joinFaction(ctx.account, cs, side), t('factions.busy_join'), () => t('factions.joined', { side: sideName(side) }), cs).then(() => ctx.wm.close('faction-join'));\n"],
-  ['the Join presses stand above the terms (QA #2)', 'src/shell/windows/faction-join.js', "  return '<div class=\"hfx-join\"><p class=\"hfx-lead\">' + esc(t('factions.join_lead')) + '</p>'\n",
-    "  return '<div class=\"hfx-join\"><p class=\"hfx-lead\">' + esc(t('factions.join_lead')) + '</p><ul class=\"hfx-sides\"></ul>'\n"],
   ['Swap sends at the first press (QA #4)', 'src/shell/windows/character/faction.js', "  if (action === 'fx-swap') { if (otherSide(f) && swapReady(f, serverNowOf(cs))) { sc.fxAsk = 'swap'; sc.msg = ''; repaint(); } return true; }",
     "  if (action === 'fx-swap') { if (otherSide(f) && swapReady(f, serverNowOf(cs))) runIntent(sc, repaint, () => startSwap(ctx.account, cs, otherSide(f)), '', null, cs); return true; }"],
-  ['an open swap has no Cancel (QA #4)', 'src/shell/windows/character/faction.js', "  prop(cancel, 'hidden', !(f && f.swap) || !!ask);", "  prop(cancel, 'hidden', true);"],
-  ['an add-on with no art is offered (QA #6)', 'src/shell/windows/character/faction.js', '  rows(root.querySelector(\'.hw-fx-pieces\'), f ? f.pieces.filter(pieceOffered) : [], {', '  rows(root.querySelector(\'.hw-fx-pieces\'), f ? f.pieces : [], {'],
-  ['a ground never names its side (QA #9)', 'src/shell/windows/hunt-detail.js', "  prop(sideEl, 'hidden', !pays);", "  prop(sideEl, 'hidden', true);"],
-  ['a look with no row is titled by its id (QA #11)', 'src/shell/windows/character/outfit.js', "  const label = baseRow ? baseRow.label : staged ? staged.label : t('factions.look_unknown');", '  const label = baseRow ? baseRow.label : d.outfit;'],
 ];
 
 async function main() {

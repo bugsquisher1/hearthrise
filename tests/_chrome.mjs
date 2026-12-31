@@ -118,7 +118,7 @@ export async function leaseBrowser(chromium, extra = { headless: true }) {
   }
   const mine = new Set();
   return {
-    newContext: async (o) => { const c = await browser.newContext((tablet ??= ofTablet()) ? { ...TABLET, ...o } : o); mine.add(c); return c; },
+    newContext: async (o) => { const c = await browser.newContext((tablet ??= ofTablet()) ? { ...o, ...TABLET } : o); mine.add(c); return c; },
     close: async () => { for (const c of mine) await c.close().catch(() => {}); mine.clear(); },
   };
 }

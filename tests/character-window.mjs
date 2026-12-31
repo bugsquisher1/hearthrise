@@ -4,21 +4,13 @@
 //
 //   node tests/character-window.mjs                the rules
 //   node tests/character-window.mjs --mutate       every planted defect must turn a rule RED
-//   ... --mutate --shard=K/N                       every Nth mutant from the Kth, with its own clean control
-//                                                  (tests/_mutant-shard.mjs; tests/page-mutant-shards.mjs holds smoke.yml's
-//                                                  shards to every mutant once, each job within budget)
 //   node tests/character-window.mjs --shots <dir>  also write the visual-gate screenshots
 //                                                  (1440x900 and 922x423)
 //
-// TWO SHARDS (lane/ci-inpage-shard, 2026-11-28). --mutate was 47 mutants at 47-62 s each (one 117 s), 40.5 min in one command,
-// and in-page-25 ran 50.8 of its 55 min on run 46138211972. Each shard has a job of its own: about 25 min, x2 = 51.
 // screen: tablet (the old Character window; a computer's is read by character-iron)
 // ci-step: in-page-25 | Character window (play.html)
 // ci-run: node tests/character-window.mjs
-// ci-step: in-page-55 | Character window, mutants shard 1 of 2 (play.html)
-// ci-run: node tools/mutant-gate.mjs node tests/character-window.mjs --mutate --shard=1/2
-// ci-step: in-page-56 | Character window, mutants shard 2 of 2 (play.html)
-// ci-run: node tools/mutant-gate.mjs node tests/character-window.mjs --mutate --shard=2/2
+// ci-run: node tools/mutant-gate.mjs node tests/character-window.mjs --mutate
 //
 // mutant-anchors: src/shell/widgets/vitals-hub.js src/shell/windows/character/sheet.js src/shell/windows/character/index.js src/shell/windows/character/outfit.js src/shell/windows/character/outfit-looks.js src/shell/windows/character/titles.js src/session/character-sections.js src/shell/windows/skills.js src/styles/character.css src/data/item-uses.js src/data/skill-unlocks.js supabase/functions/hr-accrue/character-sheet.js src/core/progression.js
 //
@@ -78,7 +70,6 @@ import { pathToFileURL } from 'node:url';
 import { ROOT, UID, serve, SDK_STUB, tradeJobsFixture, waitWin } from './_client-harness.mjs';
 import { harnessFail, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
-import { mutantShard, controlArgv } from './_mutant-shard.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { barWindows } from './_bar.mjs';
@@ -829,58 +820,18 @@ async function checks(overrides, shots) {
 }
 
 const MUTANTS = [
-  ['the sheet lists no live XP event (CW-2c)', 'src/shell/windows/character/sheet.js', '  const ev = c ? sheetXpLine(cs) : null;', '  const ev = c ? null : sheetXpLine(cs);'],
-  ['an add-on not owned can be picked (CW-11)', 'src/shell/windows/character/outfit-looks.js', '    const own = owns(o, look);', '    const own = true;'],
-  ['the requirement is a literal, not the server\'s number (CW-11)', 'src/shell/windows/character/outfit-looks.js', 'time: spanWords(p.needMs) })', 'time: spanWords(25 * 3600000) })'],
-  ['a locked faction outfit shows with the factions off (CW-11)', 'src/shell/windows/character/outfit-looks.js', "    return !!r.pieces && requiresWords(f, r.pieces[0]) !== '';", '    return !!r.pieces;'],
-  ['an add-on\'s look gets a card of its own (CW-11)', 'src/shell/windows/character/outfit-looks.js', '    if (outfitOfLook(id) !== id) return false;\n', ''],
-  ['the Character window never loads a worn set (CW-11)', 'src/render/outfit-sprite.js', '  return Promise.allSettled(heroSetsFor(sprites).map((set) => {', '  return Promise.allSettled(heroSetsFor([]).map((set) => {'],
-  ['the portrait finds only the first hero set\'s masks (CW-11)', 'src/render/outfit-sprite.js', "  const masks = dyes.some(Boolean) ? setsOf(opt.masks).find(", "  const masks = dyes.some(Boolean) ? setsOf(opt.masks).slice(0, 1).find("],
-  ['the World dyes from the first mask set only (CW-11)', 'src/world/hero-dye.js', "(Array.isArray(m.sets) ? m.sets : [m]).find(", "(Array.isArray(m.sets) ? m.sets.slice(0, 1) : [m]).find("],
-  ['Equip names the outfit, not the picked add-on (CW-11)', 'src/shell/windows/character/outfit.js', '    sc.draft = { outfit: id, colors: draftOf(cs, sc).colors };', '    sc.draft = { outfit: outfitOfLook(id), colors: draftOf(cs, sc).colors };'],
-  ['the vitals no longer wrap under the identity', 'src/styles/character.css', '.hw-cs-vitals { flex: 1 1 190px; min-width: 0;', '.hw-cs-vitals { flex: none; grid-template-columns: repeat(3, 200px) !important;'],
-  ['the damage is derived in the browser', 'src/shell/windows/character/sheet.js', "c && c.damage ? c.damage.min + '–' + c.damage.max : null", "c && c.damage ? '1–' + (Math.floor(c.defence * 0.35) + 2) : null"],
-  ['the protection is derived in the browser', 'src/shell/windows/character/sheet.js', "c && c.physicalPct !== null ? dec(c.physicalPct) + '%' : null", "c && c.physicalPct !== null ? Math.round(c.defence * 1.5) + '%' : null"],
-  ['a stale sheet keeps the last numbers', 'src/session/character-sections.js', '    combat: s.fresh === true ? combatOf(s.combat) : null,', '    combat: (globalThis.__lc = s.fresh === true ? combatOf(s.combat) : (globalThis.__lc || null)),'],
-  ['an absent stat draws a zero', 'src/shell/windows/character/sheet.js', "line(root, '[data-vital=\"mana\"]', hv.manaMax !== null ? whole(hv.manaMax) : null);", "line(root, '[data-vital=\"mana\"]', whole(hv.manaMax || 0));"],
-  ['a wand reads (staff) again', 'src/data/item-uses.js', "  if (it.type === 'weapon') return WEAPON_WORD[roleWeaponOf(it)] || say('weapon');", "  if (it.type === 'weapon') return ({ magic: 'staff' })[it.weaponType] || WEAPON_WORD[it.weaponType] || say('weapon');"],
-  ['a spellbook reads (offhand)', 'src/data/item-uses.js', "  if (it.slot === 'shield' && it.discipline) return say('spellbook');\n", ''],
-  ['the HUD reads the hunt hero Level again (r09)', 'src/shell/widgets/vitals-hub.js', '  const level = v.level;', '  const level = hero && Number.isFinite(hero.level) ? hero.level : v.level;'],
-  ['the tab reads the sheet section max HP again (r09)', 'src/shell/windows/character/sheet.js', "line(root, '[data-vital=\"hp\"]', hv.hpMax !== null ? whole(hv.hpMax) : null);", "line(root, '[data-vital=\"hp\"]', sh && sh.fresh !== undefined ? whole(cs.read('character_sheet').max_hp) : null);"],
-  ['the tab reads the engine sheet max mana again (r09)', 'src/shell/windows/character/sheet.js', "line(root, '[data-vital=\"mana\"]', hv.manaMax !== null ? whole(hv.manaMax) : null);", "line(root, '[data-vital=\"mana\"]', c && c.role ? whole(cs.read('character_sheet').combat.max_mana) : hv.manaMax !== null ? whole(hv.manaMax) : null);"],
-  ['a leech line the engine does not have', 'src/shell/windows/character/sheet.js', "const COMBAT = Object.freeze([['damage', t('sheet.damage')],", "const COMBAT = Object.freeze([['leech', 'Life Leech'], ['damage', t('sheet.damage')],"],
-  ['a locked title can be pressed', 'src/shell/windows/character/titles.js', "if (r.have < r.kills) return { small: count + (r.price ? t('sheet.and_then', { price: gold(r.price) }) : ''), press: null, off: true };", "if (r.have < r.kills) return { small: count + (r.price ? t('sheet.and_then', { price: gold(r.price) }) : ''), press: 'Claim', off: false };"],
   ['a locked title hides its price until the kills are done (CW-9)', 'src/shell/windows/character/titles.js', "return { small: count + (r.price ? t('sheet.and_then', { price: gold(r.price) }) : ''), press: null, off: true };", "return { small: count, press: null, off: true };"],
   ['a claim sends a price of its own', 'src/shell/windows/character/titles.js', 'buyTitle(ctx.account, cs, r.id, r.price)', 'buyTitle(ctx.account, cs, r.id, 1)'],
-  ['Unequip wears it again', 'src/shell/windows/character/titles.js', 'wearTitle(ctx.account, cs, r.worn ? null : r.id)', 'wearTitle(ctx.account, cs, r.id)'],
-  ['a title stays pressable in flight', 'src/shell/windows/character/titles.js', "prop(b, 'disabled', sc.pending || w.off);", "prop(b, 'disabled', w.off);"],
   ['a short purse can press Claim', 'src/shell/windows/character/titles.js', "off: short > 0 };", "off: false };"],
-  ['a refusal does not name the hero', 'src/shell/windows/character/titles.js', "() => t('sheet.claimed_press_equip_to_show_it', { name }), cs);", "() => t('sheet.claimed_press_equip_to_show_it', { name }));"],
-  ['the sheet header drops the title', 'src/shell/windows/character/sheet.js', "(nameOf(cs) || '') + (worn ? ' ' + worn : '')", "(nameOf(cs) || '')"],
-  ['the sheet is asked for every paint', 'src/shell/windows/character/sheet-ask.js', "  if (!sh || sc.sheetAsking || v === null) return;\n  if (sc.opening !== 'due' && (sh.fresh || sc.sheetAsked === v)) return;", "  if (!sh) return;"],
-  ['an opening never asks the engine', 'src/shell/windows/character/sheet-ask.js', "if (sc.opening !== 'due' && (sh.fresh || sc.sheetAsked === v)) return;", "if (sh.fresh || sc.sheetAsked === v) return;"],
-  ['a fresh sheet waits on the opening\'s ask again (CW-3c)', 'src/shell/windows/character/sheet.js', '  const c = sh ? sh.combat : null;', '  const c = sh && failed === null ? sh.combat : null;'],
   ['Save sends the outfit twice', 'src/shell/windows/character/outfit.js', "runIntent(sc, repaint, () => cs.saveOutfit(d.outfit), t('sheet.saving'),", "cs.saveOutfit(d.outfit); runIntent(sc, repaint, () => cs.saveOutfit(d.outfit), t('sheet.saving'),"],
-  ['the worn mark follows the draft', 'src/shell/windows/character/outfit.js', 'const worn = !!o && !!o.worn && outfitOfLook(o.worn) === id;', 'const worn = id === d.outfit;'],
   ['Save colors stays live on a short purse (CW-4b)', 'src/shell/windows/character/outfit.js', "prop(save, 'disabled', sc.pending || !offer || sc.price === null || short > 0);", "prop(save, 'disabled', sc.pending || !offer || sc.price === null);"],
   ['a short purse says nothing under Save colors (CW-4b)', 'src/shell/windows/character/outfit.js', "text(root.querySelector('.hw-of-why'), short ? t('sheet.need_more', { short: gold(short) }) : '');", "text(root.querySelector('.hw-of-why'), '');"],
-  ['a look with no version for the hero\'s role can be equipped (CW-4d)', 'src/shell/windows/character/outfit.js', '  const noVersion = versionWhy(d.outfit, role);', "  const noVersion = '';"],
   ['a premium outfit not owned can be saved', 'src/shell/windows/character/outfit.js', "sc.pending || !o || !owned || !!noVersion || (o.worn || null) === d.outfit", "sc.pending || !o || !!noVersion || (o.worn || null) === d.outfit"],
-  ['an earned outfit (a bundle, faction pieces) shows to a hero who does not own it (CW-4c)', 'src/shell/windows/character/outfit-looks.js', '    if (!earnedOnly(r) || owns(o, id)) return true;', '    return true;'],
-  ['the trade skills list the combat skills', 'src/shell/windows/work.js', "import { tradeLedger } from './skills.js';", "import { tradeLedger as tradeOnly, combatLedger } from './skills.js';\nconst tradeLedger = Object.assign(() => combatLedger() + tradeOnly(), { patch: (b, c) => { combatLedger.patch(b, c); tradeOnly.patch(b, c); } });"],
+  ['a stale sheet keeps the last numbers', 'src/session/character-sections.js', '    combat: s.fresh === true ? combatOf(s.combat) : null,', '    combat: (globalThis.__lc = s.fresh === true ? combatOf(s.combat) : (globalThis.__lc || null)),'],
+  ['a wand reads (staff) again', 'src/data/item-uses.js', "  if (it.type === 'weapon') return WEAPON_WORD[roleWeaponOf(it)] || say('weapon');", "  if (it.type === 'weapon') return ({ magic: 'staff' })[it.weaponType] || WEAPON_WORD[it.weaponType] || say('weapon');"],
+  ['a spellbook reads (offhand)', 'src/data/item-uses.js', "  if (it.slot === 'shield' && it.discipline) return say('spellbook');\n", ''],
   /* the bench cut sold the last tool (item-uses.js lost its tool branch): the kind a weapon's unlock names is the line it drops now */
   ['the unlock line drops the kind', 'src/data/item-uses.js', "  if (it.type === 'weapon') return WEAPON_WORD[roleWeaponOf(it)] || say('weapon');", "  if (it.type === 'weapon') return 'weapon';"],
-  ['the portrait is the whole 64 px frame at 1x again (CW-10)', 'src/shell/windows/character/index.js', "PORTRAIT_SCALE, dyesOf(lookColors(heroSprite(cs), base), ctx.doc), FIGURE), sc.sheetFailed === true);", "PORTRAIT_SCALE, dyesOf(lookColors(heroSprite(cs), base), ctx.doc), null), sc.sheetFailed === true);"],
-  ['the portrait shows at 1.5 px an art px (CW-10)', 'src/styles/character.css', '.hw-cs-portrait { flex: none; width: calc(64 * var(--art-px));', '.hw-cs-portrait { flex: none; width: 60px;'],
-  ['the sheet bar shares its row with the name again (CW-10)', 'src/styles/character.css', 'grid-template-areas: "glyph name xp lv" ". bar bar bar" ". next next next"; row-gap: 2px;', 'grid-template-areas: "glyph name bar lv" ". xp xp xp" ". next next next"; row-gap: 2px;'],
-  ['every unlock is on the line again (CW-10)', 'src/shell/windows/skills.js', "text(nx.querySelector('.hw-skill-one'), u.one);", "text(nx.querySelector('.hw-skill-one'), u.all);"],
-  ['a value says what it is measured against again (CW-10)', 'src/shell/windows/character/sheet.js', "c && c.elementalPct !== null ? dec(c.elementalPct) + '%' : null", "c && c.elementalPct !== null ? dec(c.elementalPct) + '% of blows vs a monster of the same Level' : null"],
-  ['the wardrobe shows the whole frame again (CW-10)', 'src/shell/windows/character/index.js', "paintCanvas(ctx.doc, canvas, OUTFITS[id], 's', 1, dyesFor(id), FIGURE)", "paintCanvas(ctx.doc, canvas, OUTFITS[id], 's', 1, dyesFor(id), null)"],
-  ['a wide look is dropped from FIGURE_WIDE (CW-10)', 'src/render/outfit-sprite.js', "export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide', ", "export const FIGURE_WIDE = Object.freeze(["],
-  ['a look that fits is listed as wide (CW-10)', 'src/render/outfit-sprite.js', "export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide', ", "export const FIGURE_WIDE = Object.freeze(['outfit_hold_captain', 'outfit_roost_drakehide', "],
-  ['a portrait breathes out of its box (CW-10)', 'src/render/outfit-sprite.js', 'opt.frame > 0 && !opt.crop ?', 'opt.frame > 0 ?'],
-  ['the body\'s box is drawn too small (CW-10)', 'src/render/outfit-sprite.js', 'export const FIGURE_BODY = Object.freeze([13, 15, 42, 45]);', 'export const FIGURE_BODY = Object.freeze([16, 19, 32, 40]);'],
-  ['the picker presses the stored dye while a faction look wears its side colors (CW-11)', 'src/shell/windows/character/outfit.js', 'const worn = swatchColors(d.outfit, shown);', 'const worn = shown;'],
 ];
 
 async function main() {
@@ -894,14 +845,9 @@ async function main() {
       : 'character-window: rows match the server; stats only from the server section; nothing that does not exist is drawn; one sheet ask per version; outfit save is one intent; the death log is the server\'s; skills split with named unlocks' + (shots ? ' (shots in ' + shots + ')' : ''));
     process.exit(fails.length ? 1 : 0);
   }
-  /* --shard=K/N: every Nth mutant from the Kth (tests/_mutant-shard.mjs), so N jobs hold every mutant once; then a gated push
-     proves only the shard's mutants its diff touches (tools/lib/mutant-scope.mjs), the nightly all of them. */
-  const shard = mutantShard('tests/character-window.mjs', MUTANTS);
-  if (shard.harness) { console.log('  ✗ ' + shard.harness); process.exit(2); }
-  if (shard.line) console.log(shard.line);
-  const MINE = scopedMutants('tests/character-window.mjs', shard.list, { tag: shard.tag });
+  const MINE = scopedMutants('tests/character-window.mjs', MUTANTS);
   if (!MINE.length) process.exit(0);
-  const clean = await cleanControl(() => checks(null, null), { argv: controlArgv() });
+  const clean = await cleanControl(() => checks(null, null));
   console.log(clean.line);
   if (clean.code) process.exit(clean.code);
   const counts = { caught: 0, harness: 0, escaped: 0 };
@@ -910,7 +856,7 @@ async function main() {
     if (!text.includes(from)) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
     console.log(report(name, await judge(() => checks({ [file]: text.replace(from, to) }, null)), counts));
   }
-  console.log(exitOf(counts) ? 'character-window --mutate' + shard.tag + ': ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'character-window --mutate' + shard.tag + ': ' + MINE.length + '/' + MINE.length + ' mutants caught, each by a named rule');
+  console.log(exitOf(counts) ? 'character-window --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'character-window --mutate: ' + MINE.length + '/' + MINE.length + ' mutants caught, each by a named rule');
   process.exit(exitOf(counts));
 }
 

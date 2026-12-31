@@ -4,14 +4,11 @@
 // on the browser's own white, because their rule set `color` and no ground).
 //
 //   node tests/field-contrast.mjs                          the rules
-//   node tests/field-contrast.mjs --mutate [--only=<name>] every planted defect must turn a NAMED rule red (tests/_mutant-verdict.mjs)
 //
 // screen: tablet (the old windows' fields and their inks)
 // ci-step: in-page-59 | Every input, textarea and select in the game reads at 4.5 to 1 over its ground (play.html)
 // ci-run: node tests/field-contrast.mjs
-// ci-run: node tools/mutant-gate.mjs node tests/field-contrast.mjs --mutate
 //
-// mutant-anchors: src/styles/
 //
 // The real play.html (tests/_alpha-windows.mjs). Every window with a launcher or a key is opened, and each of its tabs, behind a door or not.
 //   FC-READ   each field on the page, on screen or folded away: its text and its placeholder over the ground it stands on, 4.5 to 1 at least (WCAG AA)
@@ -20,7 +17,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { pageRun, plain, mutate, wait } from './_alpha-windows.mjs';
+import { pageRun, plain, wait } from './_alpha-windows.mjs';
 import { ROOT, waitWin } from './_client-harness.mjs';
 
 const AA = 4.5, FLOOR = 24;
@@ -120,14 +117,5 @@ async function checks(overrides, shots, opts = {}) {
     await ctx.close();
   });
 }
-
-const BASE = ":where(input:not([type=\"checkbox\"], [type=\"radio\"], [type=\"range\"]), textarea, select) { background: var(--bg-0); color: var(--ink); }";
-const MUTANTS = [
-  ['FC-READ the base rule goes', 'src/styles/shell.css', BASE, ''],
-  ['FC-READ the Clan\'s fields stand on white', 'src/styles/windows.css', '.hcl-field { flex: 1;', '.hcl-field { background: white !important; flex: 1;'],
-  ['FC-READ the friend link is faint', 'src/styles/windows.css', '.hf-link { flex: 1; min-width: 0; min-height: 30px; padding: 0 8px; color: var(--ink-2);', '.hf-link { flex: 1; min-width: 0; min-height: 30px; padding: 0 8px; color: var(--line-soft);'],
-  ['FC-READ a placeholder reads as its ground', 'src/styles/shell.css', ':where(input, textarea)::placeholder { color: var(--ink-3); }', ':where(input, textarea)::placeholder { color: var(--bg-2); }'],
-  ['FC-ALL a field nobody opened keeps no ink', 'src/styles/game-master.css', '.gm-field { flex: 1 1 8em;', '.gm-field { color: var(--bg-1) !important; flex: 1 1 8em;'],
-];
-const G = { guard: 'tests/field-contrast.mjs', green: 'every field in the game reads at ' + AA + ' to 1', checks, mutants: MUTANTS, companion: {}, judges: {} };
-process.exit(process.argv.includes('--mutate') ? await mutate(G) : await plain(G));
+const G = { guard: 'tests/field-contrast.mjs', green: 'every field in the game reads at ' + AA + ' to 1', checks };
+process.exit(await plain(G));

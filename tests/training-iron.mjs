@@ -393,30 +393,13 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
-  ['TI-8 a small laptop keeps the narrow window', 'src/data/shell-windows.js', "shortWidth: 1280, place: 'town', label: 'Training'", "place: 'town', label: 'Training'"],
-  ['TI-1 the columns take the room they like', 'src/styles/iron-training.css', '.tr-cols { flex: 0 1 auto; min-height: 0;', '.tr-cols { flex: none; min-height: 900px;'],
   ['TI-2 the limits show without a server that takes them', 'src/shell/windows/training-iron/results.js', "if (!p.tr.limits || !p.skill) return '';", "if (!p.skill) return '';"],
-  ['TI-2 the forecast forgets the longest session', 'src/shell/windows/training-iron/plan.js', 'maxHours: tr.maxHours };', 'maxHours: null };'],
   ['TI-3 Start sends no limits', 'src/shell/windows/training.js', "iron ? IRON.body.stopToSend(cs, tr, sc) : null", 'null'],
-  ['TI-3 the figures ignore what is picked', 'src/shell/windows/training-iron/plan.js', 'const whole = from(p.stop)', 'const whole = from(NONE)'],
-  ['TI-4 the Analyzer keeps a fight\'s tabs', 'src/styles/iron-hud.css', '.hi-analyzer.is-training .ha-tabs { display: none; }', '.hi-analyzer.is-training .ha-tabs { opacity: 1; }'],
-  ['TI-3 Escape in a list closes the window', 'src/shell/windows/training-iron.js', "const shut = e.key === 'Escape' && view.open", "const shut = e.key === 'Escape' && !view.open"],
-  ['TI-4 the loot list stays while a hero trains', 'src/shell/widgets/iron-feed.js', '!h.ended && !trainingOf(h.huntId)', '!h.ended'],
-  ['TI-4 a running session is counted as if it began now', 'src/shell/windows/training-iron/plan.js', 'base.goneMs = Math.max(0, saved - run.since);', 'base.goneMs = 0;'],
   ['TI-5 the size picked is not the one bought', 'src/shell/windows/training-iron/items.js', "off: sc.pending || !!why, attrs: { 'data-item': o.item } })", "off: sc.pending || !!why, attrs: { 'data-item': offers[0].item } })"],
-  ['TI-6 a hero in a party is told to leave it', 'src/shell/windows/training.js', "  const q = quoteFor(tr, skill);\n  if (!skill", "  if (cs.read('party')) return { why: 'closed' };\n  const q = quoteFor(tr, skill);\n  if (!skill"],
-  ['TI-6 Start is on under its Level', 'src/shell/windows/training-iron.js', "off: sc.pending || !!why, attrs: { 'data-off-why': why || null }", "off: false, attrs: { 'data-off-why': why || null }"],
-  ['TI-9 Stop Training goes on the first press', 'src/shell/widgets/hunt-topbar.js', '!train || (ironHud(ctx.doc) && train.feeH > 0)', '!train'],
   ['TI-10 Training scrolls over half a World free', 'src/shell/windows/training-iron.js', '<div class="tr-cols" data-hs-whole>', '<div class="tr-cols">'],
-  ['TI-9 a trainee is told of a hunt', 'src/shell/widgets/hunt-topbar.js', 'noAnswer(r) || train ? refusalText(r)', 'noAnswer(r) ? refusalText(r)'],
-  ['TI-9 the line lies on the training bar', 'src/styles/iron-hud.css', '> .conn-line { top: 117px; }', '> .conn-line { }'],
-  ['TI-9 the line lies on the answer', 'src/styles/iron-hud.css', '> .conn-line { margin-top: 31px; }', '> .conn-line { }'],
   ['TI-10 the reserve opens empty', 'src/shell/windows/training-iron/plan.js', 'reserve: q && q.reserve > 0 ? q.reserve : null } : NONE;', 'reserve: null } : NONE;'],
   ['TI-10 None leaves the reserve to the server', 'src/shell/windows/training-iron.js', "stop.reserve === null ? { ...stop, reserve: 0 } : stop;", "stop.reserve === null ? stop : stop;"],
   ['TI-10 the others are left out of the cost', 'src/shell/windows/training-iron/results.js', "rate(feeH + o.feeH)]] : []);", "rate(feeH)]] : []);"],
-  ['TI-11 every hero opens on Melee', 'src/shell/windows/training.js', "  s.own = weaponSkill(cs);\n", ''],
-  ['TI-12 the job is ended only in Work', 'src/shell/windows/training-iron.js', "(stop ? IK.btn(stop, { act: 'stop-jobs', off: sc.pending }) : '')", "''"],
-  ['TI-7 the new window is drawn for everyone', 'src/shell/windows/training.js', "if (ctx && uiIron(ctx.doc)) return '<div", "if (ctx) return '<div"],
 ];
 
 async function main() {

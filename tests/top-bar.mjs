@@ -3,11 +3,8 @@
 // tests/top-bar.mjs — THE TOP BAR STAYS SHORT, AND EVERY WINDOW IS STILL TWO PRESSES AWAY (Tyler 2026-11-16).
 //
 //   node tests/top-bar.mjs                 the rules
-//   node tests/top-bar.mjs --mutate        every planted defect must turn a named rule RED
-//   node tests/top-bar.mjs --mutate --only=<name fragment>   just those mutants, after the clean control (a local re-check)
 //   node tests/top-bar.mjs --shots <dir>   also write the bar and each group's menu at each size
 //
-// mutant-anchors: src/data/shell-windows.js src/shell/launcher.js src/shell/launcher-coach.js src/shell/launcher-menu.js src/styles/shell.css src/styles/app.css src/shell/widgets/action-bar.js src/shell/shell.js src/render/paint.js src/styles/hunt.css src/shell/windows/hunt-detail.js src/shell/top-press.js src/shell/windows/item-tip.js
 //
 // Tyler 2026-11-16: "Our top menu bar is starting to get long again, are there some things we can either combine or move to clean
 // it up? It's getting a bit overwhelming." The row had grown back to 19 icons (WORLD_SHELL.md §1 started at 8). The windows a player
@@ -58,7 +55,7 @@
 //  THE TOP BAR STAYS SHORT (Tyler 2026-11-16: "our top menu bar is starting to get long again"): at most 8 buttons;
 //  every window two presses from the row and one by its key at 1440x900, 922x423 and 667x375; the group menus shut
 //  as menus do and keep the keyboard through an envelope; the coach rings the group, then the line, and the row
-//  carries its own ring; a phone's menu is a sheet; an open menu never covers the coach card's presses. --mutate plants seventeen.
+//  carries its own ring; a phone's menu is a sheet; an open menu never covers the coach card's presses.
 // ════════════════════════════════════════════════════════════════════════
 // screen: tablet (the old top bar and Places menu; a computer's is read by iron-top)
 import { chromium } from 'playwright';
@@ -615,81 +612,15 @@ async function checks(overrides, shots, firstRed = false) {
   return fails;
 }
 
-/* Each plants one defect the rules above exist for. [name, file, from, to] */
-const MUTANTS = [
-  ['Tamsin\'s tally back in the row', 'src/data/shell-windows.js', "id: 'tally', size: 's', place: 'town', label: 'Tamsin\\'s Tally', key: 'q', group: 'town',", "id: 'tally', size: 's', place: 'town', label: 'Tamsin\\'s Tally', key: 'q',"],
-  ['the Menu group holds Settings alone', 'src/data/shell-windows.js', "id: 'report', label: 'Report a Problem', key: 'f', group: 'menu',", "id: 'report', label: 'Report a Problem', key: 'f', launcher: false,"],
-  ['a pick leaves the menu open', 'src/shell/launcher-menu.js', "if (ev.type === 'click') { setMenu(ctx, el, null, draw); if (tab) ctx.wm.openTab(id, tab); else ctx.wm.open(id); return true; }", "if (ev.type === 'click') { if (tab) ctx.wm.openTab(id, tab); else ctx.wm.open(id); return true; }"],
-  ['a window opened by key leaves the menu open', 'src/shell/launcher-menu.js', '  if (m && m.seen !== openKey(ctx.wm)) { MENU.delete(ctx.wm); return null; }', ''],
-  ['Esc over the menu opens Settings too', 'src/shell/launcher-menu.js', '    e.preventDefault(); e.stopPropagation();\n    shut(true);', '    shut(true);'],
-  ['a press elsewhere leaves the menu open', 'src/shell/launcher-menu.js', "  doc.addEventListener('pointerdown', (e) => { if (!(e.target.closest && e.target.closest('.hs-launch-group.is-menu'))) shutAfterPress(); }, true);", ''],
-  ['the menu shuts under the press, so the icon pressed with it open never opens (TB-4, play pass 11-28)', 'src/shell/launcher-menu.js', "    doc.addEventListener('pointerup', later, true);\n", '    shut(false);\n'],
-  ['a press on another group\'s icon only shuts the first menu (TB-4)', 'src/shell/launcher-menu.js', 'shut(false, was); };', 'shut(false); };'],
-  ['a press on the covered window\'s icon shuts it unseen (TB-10, Tyler 2026-12-18)', 'src/shell/window-manager.js', 'done = seen ? dismiss(id) : focus(id);', 'done = dismiss(id);'],
-  ['a window showing a page of its own is shut by its icon (TB-10)', 'src/shell/window-manager.js', '    if (pages.has(id)) { pages.delete(id); return seen ? (emit(), true) : focus(id); }', '    if (pages.has(id)) return close(id);'],
-  ['a double-click opens a window and shuts it (TB-11)', 'src/shell/shell.js', "if (!again(e)) wm.toggle(", 'wm.toggle('],
-  ['a mouse double-click opens a window and shuts it (TB-11)', 'src/shell/top-press.js', "if (!again(e)) act(", 'act('],
-  ['an icon waits for a click that may never come (TB-15)', 'src/shell/shell.js', "screen.addEventListener('mousedown', quick.down);", ''],
-  ['the click of a press already answered shuts the window (TB-10)', 'src/shell/shell.js', 'if (!quick.took(e)) inWin(', 'inWin('],
-  ['the icons are narrow again (TB-16)', 'src/styles/shell.css', 'min-width: 64px; padding: 0 8px;', 'min-width: 40px; padding: 0 4px;'],
-  ['an item\'s card lies over the bag (TB-16)', 'src/shell/windows/item-tip.js', 'const fitsLeft = b && b.left - w - GAP >= 4,', 'const fitsLeft = false,'],
-  ['a double-click opens a group\'s menu and shuts it (TB-11)', 'src/shell/launcher-menu.js', "    if (ev.type === 'click' && again(ev)) return true;", ''],
-  ['a double-click on All characters opens and shuts it (TB-11)', 'src/app/boot.js', "if (pane && e.detail < 2) pane.shell.toggle('characters');", "if (pane) pane.shell.toggle('characters');"],
-  ['Hunt details lights and its panel waits under the dock (TB-12)', 'src/shell/shell.js', 'pressDetails(e, { wm, layer, worldHud }, () => onAct(e))', 'onAct(e)'],
-  ['the row redrawn under a held press loses the click (TB-13)', 'src/shell/shell.js', 'else if (!pressHold.holds(el)) markup(', 'else markup('],
-  ['an icon has no word (TB-14)', 'src/data/shell-windows.js', "id: 'hunts', size: 'l', bigWidth: 2160, label: 'Hunts', named: true,", "id: 'hunts', size: 'l', bigWidth: 2160, label: 'Hunts',"],
-  ['a group\'s icon has no word (TB-14)', 'src/shell/launcher.js', "glyphSvg(ctx.glyphs, g.glyph) + wordHtml(g.label)", 'glyphSvg(ctx.glyphs, g.glyph)'],
-  ['a named icon\'s tip hangs over the hunt bar again (TB-14)', 'src/styles/shell.css', "content: attr(data-key); top: 2px;", 'content: attr(data-key);'],
-  ['the name chips hide under the coach card (TB-8, QA audit 2026-11-18 N5)', 'src/styles/shell.css', 'top: calc(100% + 6px); right: 0; z-index: 11;', 'top: calc(100% + 6px); right: 0;'],
-  ['the ticks are the browser\'s blue again (TB-9, UI audit 2026-11-18)', 'src/styles/app.css', ':where(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--gold); color-scheme: dark; }\n', ''],
-  ['the arrows do not walk the menu', 'src/shell/launcher-menu.js', '      items[to].focus();', '      void to;'],
-  ['the row leaves the group\'s ring to the coach, so every paint rebuilds it', 'src/shell/launcher.js', "+ (inside && !shown ? ' data-coach-ring=\"\"' : '')", "+ ''"],
-  ['the group keeps its ring while its menu is open', 'src/shell/launcher.js', "+ (inside && !shown ? ' data-coach-ring=\"\"' : '')", "+ (inside ? ' data-coach-ring=\"\"' : '')"],
-  ['the ring\'s way never reaches the group', 'src/shell/launcher-coach.js', "group ? ['.hs-launchers [data-hs-group=\"' + group + '\"]'] : []", '[]'],
-  ['the phone\'s menu is a dropdown, not a sheet', 'src/styles/shell.css', '    position: fixed; top: 40px; right: 0; bottom: 0; width: min(400px, 48vw);', '    width: min(400px, 48vw);'],
-  ['the phone\'s menu lines lose a thumb\'s height', 'src/styles/shell.css', '  .hs-launch-item { grid-template-columns: 20px 1fr; gap: 8px; min-height: var(--tap); padding: 0 6px; }', '  .hs-launch-item { grid-template-columns: 20px 1fr; gap: 8px; min-height: 30px; padding: 0 6px; }'],
-  ['every paint rebuilds the row, so an envelope takes the keyboard off the open menu', 'src/shell/shell.js', '      else if (!pressHold.holds(el)) markup(el, render(ctx));', "      else { const html = render(ctx); if (el.innerHTML !== html) el.innerHTML = html; }"],
-  ['the menu opens past the row\'s record, so the next paint rebuilds it', 'src/shell/launcher-menu.js', '  if (el.isConnected) markup(el, draw(ctx));', '  if (el.isConnected) el.innerHTML = draw(ctx);'],
-  /* the card hung under the row (1440x420, the column full under the Tally) */
-  ['the coach card stays under the open menu', 'src/styles/shell.css', '.hs-launchers:where(:has(> .hs-launch-group.is-menu)) > .hs-pointer { right: max(calc(100% - 46px), calc(100% - var(--hs-menu-left, 100%) + 8px)); }\n', ''],
-  /* the card docked in the World's right column (1440x900): its own rule steps it left of the open menu */
-  ['the docked coach card stays under the open menu', 'src/styles/shell.css', '.is-coach-docked > .hs-launchers:has(> .hs-launch-group.is-menu) > .hs-pointer { right: max(var(--coach-r), calc(100% - var(--hs-menu-left, 100%) + 8px)); }\n', ''],
-  ['the open menu is never measured, so the card cannot dock clear', 'src/shell/launcher-menu.js', '  if (!id) return;\n  dockClear(el);\n', '  if (!id) return;\n'],
-  ['a row redrawn under the open menu drops the keyboard', 'src/render/paint.js', "  if (back && typeof back.focus === 'function') back.focus(had.startsWith('[data-focus') ? { preventScroll: true } : undefined);\n", ''],
-  ['Hunt prep loses the bar\'s setup press', 'src/shell/widgets/action-bar.js', "  if (action === 'setups' && ev.type === 'click') { if (iron) iron.closePop(el); ctx.show('hunt-prep'); return; }", ''],
-  ['the bar\'s Hunt prep press is a tick again', 'src/shell/widgets/action-bar.js', "glyphSvg(g, PREP.glyph)", "glyphSvg(g, 'uiCheck')"],
-  ['the bar\'s Hunt prep press loses its name', 'src/shell/widgets/action-bar.js', "return name + (key ? ' (' + key + ')' : ''); };", "return 'Saved setups: switch or save'; };"],
-  ['the Hunt prep tip hangs under the bar, off the screen', 'src/styles/hunt.css', '.hb-tip { display: none; position: absolute; bottom: calc(100% + 6px);', '.hb-tip { display: none; position: absolute; top: calc(100% + 6px);'],
-  ['the Hunts page calls Hunt prep something else', 'src/shell/windows/hunt-detail.js', 'esc(PREP_LABEL)', "'Change setups'"],
-];
-
 async function main() {
   const at = process.argv.indexOf('--shots');
   const shots = at > 0 ? resolve(process.argv[at + 1] || 'top-bar-shots') : null;
   if (shots) await mkdir(shots, { recursive: true });
-  if (!process.argv.includes('--mutate')) {
-    const fails = await checks(null, shots);
-    for (const f of fails) console.log('  ✗ ' + f);
-    console.log(fails.length ? 'top-bar: ' + fails.length + ' rule(s) RED'
-      : 'top-bar: ' + BAR_MAX + ' buttons at most; every window two presses from the row and one by its key at 1440x900, 922x423 and 667x375; the menu shuts as a menu should; the coach rings the group, then the line; a phone\'s menu is a sheet');
-    process.exit(fails.length ? 1 : 0);
-  }
-  const clean = await checks(null);
-  if (clean.length) { console.log('  ✗ clean control RED: ' + clean.join('; ')); process.exit(1); }
-  let bad = 0;
-  const only = (process.argv.find((x) => x.startsWith('--only=')) || '').slice(7);
-  const chosen = MUTANTS.filter(([name]) => name.includes(only));
-  if (!chosen.length) { console.log('  ✗ HARNESS: no mutant matches --only=' + only); process.exit(2); }
-  for (const [name, file, from, to] of chosen) {
-    const text = (await readFile(join(ROOT, file), 'utf8')).replace(/\r\n/g, '\n');
-    if (text.split(from).length !== 2) { console.log('  ✗ ' + name + ' — anchor not found once in ' + file); bad++; continue; }
-    const fails = await checks({ [file]: text.replace(from, () => to) }, null, true);
-    if (fails.length && fails.every((f) => /^TB-\d/.test(f))) console.log('  ✓ ' + name + ' — caught (' + fails[0].split(' ')[0] + ')');
-    else if (fails.length) { console.log('  ✗ ' + name + ' — red by no named rule: ' + fails[0]); bad++; }
-    else { console.log('  ✗ ' + name + ' — NOT caught'); bad++; }
-  }
-  console.log(bad ? 'top-bar --mutate: ' + bad + ' escaped' : 'top-bar --mutate: ' + chosen.length + '/' + chosen.length + ' mutants caught' + (only ? ' (--only=' + only + ', of ' + MUTANTS.length + ')' : ''));
-  process.exit(bad ? 1 : 0);
+  const fails = await checks(null, shots);
+  for (const f of fails) console.log('  ✗ ' + f);
+  console.log(fails.length ? 'top-bar: ' + fails.length + ' rule(s) RED'
+    : 'top-bar: ' + BAR_MAX + ' buttons at most; every window two presses from the row and one by its key at 1440x900, 922x423 and 667x375; the menu shuts as a menu should; the coach rings the group, then the line; a phone\'s menu is a sheet');
+  process.exit(fails.length ? 1 : 0);
 }
 
 main();

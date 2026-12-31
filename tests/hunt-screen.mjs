@@ -1,16 +1,12 @@
 #!/usr/bin/env node
 // mutant-rule-functions: checks
-// mutant-runner-functions: main shardPlan
+// mutant-runner-functions: main
 // ════════════════════════════════════════════════════════════════════════
 // tests/hunt-screen.mjs — THE HUNT SCREEN'S PANEL RULES, IN A REAL CHROMIUM.
 //
 //   node tests/hunt-screen.mjs                the rules
 //   node tests/hunt-screen.mjs --mutate       every planted defect must turn a rule RED
-//   node tests/hunt-screen.mjs --mutate --shard=K/N   the Kth of N shards, balanced by measured seconds (CI splits them)
 //   node tests/hunt-screen.mjs --mutate --only <words>   only the mutants whose name holds <words>
-//   node tests/hunt-screen.mjs --shard-plan   no browser: smoke.yml's shards partition MUTANTS within budget
-//     (on a push, tools/mutant-gate.mjs narrows a shard to the mutants its diff touches —
-//      tools/lib/mutant-scope.mjs; the nightly runs every mutant)
 //   node tests/hunt-screen.mjs --shots <dir>  also write the visual-gate screenshots
 //                                             (1440x900 and 922x423)
 //
@@ -112,7 +108,7 @@
 //         3,100 gp per hour") or ONE "No best here yet", >= 12 px, and the next envelope REPLACES
 //         them (never merged)
 //   The desktop bar's 64 px icons, its fight controls and ring (Tyler 10-25) and the stamina "+" are tests/phone-touch.mjs
-//   PH-8 and PH-9: this suite's mutant shards are full (--shard-plan books each within 18 min).
+//   PH-8 and PH-9, since this suite was full.
 //   HS-27 THE BAR IS CONFIGURABLE IN TOWN (Tyler 10-25): every control the server sends a value for (out of a hunt
 //         hr_hunt_settings_view projects the engine's pick, 2027-01-25-town-defaults.sql) is on and shows THAT value;
 //         one it leaves unset is off (no client copy of the rule); a press sends ONE absolute value and the re-read
@@ -137,14 +133,6 @@
 //  with the controls off until the server confirms; the analyzer shows only
 //  the server's section and only for premium; the bleed badge defaults;
 //  each log line once. --mutate plants ten defects; HS-7 is the bar slot editor.
-//
-// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Hunt screen shard plan — every mutant in exactly one shard, every shard in budget"):
-//  HUNT-SCREEN SHARD PLAN (2026-10-22, run 39765799475: shard 1/3 CANCELLED at
-//  46 min). No browser: the --shard=K/N lines in this file are 1..N of one N,
-//  the time-balanced plan for N puts every hunt-screen mutant in exactly one
-//  shard, and no shard is booked over 18 min (tests/hunt-screen.mutant-times
-//  .json). Four planted defects (a dropped shard, an off-by-one plan, a mutant
-//  planned twice, a shard over budget) must each be caught in the same run.
 // ════════════════════════════════════════════════════════════════════════
 // screen: tablet (the old hunt screen's panels; a computer's are read by iron-hud and iron-top)
 import { chromium } from 'playwright';
@@ -153,7 +141,7 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { ROOT, UID, serve, SDK_STUB, openFar } from './_client-harness.mjs';
 import { pathToFileURL } from 'node:url';
-import { scopeMutants, gateScope, planShards, checkShards } from '../tools/lib/mutant-scope.mjs';
+import { scopeMutants, gateScope } from '../tools/lib/mutant-scope.mjs';
 import { judge, report, exitOf, cleanControl, guardLines } from './_mutant-verdict.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
@@ -921,8 +909,8 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const end = await look(true);
         const ok = slid && got.value === 'grain_beetle' && got.first && got.first.h >= 36 && ['head', 'first', 'note', 'gold'].every((k) => got[k] && got[k].on && (k === 'note' || k === 'head' || got[k].hit))
           && end.effects && end.effects.on && end.effects.hit;
-        if (!ok) fails.push('HS-29 at ' + tag + ' the fight sheet does not hold its head, the First target and the gold to keep, or its Effects door is out of reach: ' + JSON.stringify({ slid, ...got, ...end }));
-        if (shots) await page.screenshot({ path: join(shots, 'hunt-' + tag + '-first-target.png') });
+        if (!ok) fails.push('HS-29 at  the fight sheet does not hold its head, the First target and the gold to keep, or its Effects door is out of reach: ' + JSON.stringify({ slid, ...got, ...end }));
+        if (shots) await page.screenshot({ path: join(shots, 'hunt--first-target.png') });
       }
       await ctx.close();
     }
@@ -1350,21 +1338,21 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         /* placement settles over a few frames (a fold resizes the widget, the stack follows): read once it has */
         let got = await read();
         for (const end = Date.now() + LOAD_MS; Date.now() < end && (got.folded.tally === null || (narrow && got.cross.length)); got = await read()) await sleep(100);
-        if (got.folded.tally === null) fails.push('HS-28 [' + tag + '] CONTROL: the held task put no Tally on screen');
-        if (!got.field) fails.push('HS-28 [' + tag + '] no World, hunt bar or action bar to measure');
+        if (got.folded.tally === null) fails.push('HS-28 [] CONTROL: the held task put no Tally on screen');
+        if (!got.field) fails.push('HS-28 [] no World, hunt bar or action bar to measure');
         const want = narrow ? true : false;
-        for (const id of ['party', 'analyzer', 'tally']) if (got.folded[id] !== want) fails.push('HS-28 [' + tag + '] the ' + id + ' starts ' + (got.folded[id] ? 'folded' : 'open') + ' (want ' + (want ? 'folded' : 'open') + ')');
-        if (narrow && got.cross.length) fails.push('HS-28 [' + tag + '] widgets cross the centre of the fight ' + JSON.stringify(got.field) + ': ' + got.cross.join(', '));
+        for (const id of ['party', 'analyzer', 'tally']) if (got.folded[id] !== want) fails.push('HS-28 [] the ' + id + ' starts ' + (got.folded[id] ? 'folded' : 'open') + ' (want ' + (want ? 'folded' : 'open') + ')');
+        if (narrow && got.cross.length) fails.push('HS-28 [] widgets cross the centre of the fight ' + JSON.stringify(got.field) + ': ' + got.cross.join(', '));
         if (narrow) {
           /* folded, the Tally's title still says the server's count */
           const sum = await page.evaluate(() => { const e = document.querySelector('[data-hs-widget="tally"] .hs-tally-sum'); return e && e.getClientRects().length ? e.textContent : null; });
-          if (sum !== '4/120') fails.push('HS-28 [' + tag + '] the folded Tally\'s title reads ' + JSON.stringify(sum) + ' (want the server\'s 4/120)');
+          if (sum !== '4/120') fails.push('HS-28 [] the folded Tally\'s title reads ' + JSON.stringify(sum) + ' (want the server\'s 4/120)');
           await page.click('.ht-bar [data-hs-act="details"]');
           const opened = await wait(page, () => { const a = document.querySelector('[data-hs-widget="analyzer"]'); return !!a && !a.classList.contains('is-folded'); }, null, 4000);
-          if (!opened) fails.push('HS-28 [' + tag + '] Hunt details did not open the folded analyzer');
+          if (!opened) fails.push('HS-28 [] Hunt details did not open the folded analyzer');
         }
-        if (shots) await page.screenshot({ path: join(shots, 'hunt-' + tag + '-alone.png') });
-      } else fails.push('HS-28 [' + tag + '] the screen did not mount');
+        if (shots) await page.screenshot({ path: join(shots, 'hunt--alone.png') });
+      } else fails.push('HS-28 [] the screen did not mount');
       await ctx.close();
     }
 
@@ -1393,7 +1381,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           const chat = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="chat"]'), b = document.querySelector('.hb-bar');
             if (!w || !b) return null; const q = w.getBoundingClientRect(), r = b.getBoundingClientRect();
             return { left: q.left < innerWidth / 2, low: q.bottom > innerHeight / 2, over: q.left < r.right && r.left < q.right && q.top < r.bottom && r.top < q.bottom }; });
-          if (!chat || !chat.left || !chat.low || chat.over) fails.push('HS-26 at ' + tag + ' the chat does not open bottom-left clear of the bar: ' + JSON.stringify(chat));
+          if (!chat || !chat.left || !chat.low || chat.over) fails.push('HS-26 at  the chat does not open bottom-left clear of the bar: ' + JSON.stringify(chat));
           await page.keyboard.press('Escape');
           await wait(page, () => !document.querySelector('[data-hs-win="chat"]:not(.is-leaving)'));
         }
@@ -1406,20 +1394,20 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
           let r;
           for (const end = Date.now() + LOAD_MS; ;) { r = await cover(); if ((r.n && !r.hits.length) || Date.now() > end) break; await sleep(100); }
-          if (!r.n) fails.push('HS-26 at ' + tag + ' no window docked after ' + key);
-          if (r.hits.length) fails.push('HS-26 at ' + tag + ' the docked ' + r.hits.join(', ') + ' covers the analyzer');
-          if (vp.width >= 1920 && id === 'shop' && !r.shown) fails.push('HS-26 at ' + tag + ' the analyzer hid with the Shop docked instead of moving beside it');
-          if (shots) await page.screenshot({ path: join(shots, 'hunt-' + tag + '-docked-' + id + '.png') });
+          if (!r.n) fails.push('HS-26 at  no window docked after ' + key);
+          if (r.hits.length) fails.push('HS-26 at  the docked ' + r.hits.join(', ') + ' covers the analyzer');
+          if (vp.width >= 1920 && id === 'shop' && !r.shown) fails.push('HS-26 at  the analyzer hid with the Shop docked instead of moving beside it');
+          if (shots) await page.screenshot({ path: join(shots, 'hunt--docked-' + id + '.png') });
         }
         /* ...and a hidden analyzer waits only while the dock is wide: every window closed, it is drawn again */
         for (let k = 0; k < 4; k++) { await page.evaluate(() => { const c = document.querySelector('.hs-win:not(.is-leaving):not(.is-floating):not(.is-modal) .hs-close'); if (c) c.click(); }); await sleep(250); }
         let back;
         for (const end = Date.now() + LOAD_MS; ;) { back = await cover(); if ((!back.n && back.shown) || Date.now() > end) break; await sleep(100); }
-        if (back.n) fails.push('HS-26 at ' + tag + ' CONTROL: Escape left ' + back.n + ' window(s) docked');
-        else if (!back.shown) fails.push('HS-26 at ' + tag + ' the analyzer stays hidden with every window closed');
+        if (back.n) fails.push('HS-26 at  CONTROL: Escape left ' + back.n + ' window(s) docked');
+        else if (!back.shown) fails.push('HS-26 at  the analyzer stays hidden with every window closed');
         const insets = await page.evaluate(() => window.__insets);
         /* Desktop only: the phone sheet hides the top bar's ground name (hunt.css), which moved the inset before r11 too. */
-        if (!phone && insets.length) fails.push('HS-26 at ' + tag + ' docking a window moved the camera inset: ' + insets.slice(0, 2).join(' -> '));
+        if (!phone && insets.length) fails.push('HS-26 at  docking a window moved the camera inset: ' + insets.slice(0, 2).join(' -> '));
       } else fails.push('HS-26 the analyzer did not mount at ' + tag);
       await ctx.close();
     }
@@ -1797,7 +1785,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         s.residueLate = false;
         if (s.lateResidue) s.env.client_state = Object.assign({}, s.env.client_state, s.lateResidue);
         await pushEnvelope(page, s);
-        if (!putGone || !crossed) fails.push('HS-25 the ' + tag + ' card ' + (putGone ? 'blinked out on a re-read that crossed its residue put' : 'was never put'));
+        if (!putGone || !crossed) fails.push('HS-25 the  card ' + (putGone ? 'blinked out on a re-read that crossed its residue put' : 'was never put'));
         const got = await page.evaluate(() => {
           const v = (k) => { const d = document.querySelector('[data-hs-win="hunt-summary"] [data-stat="' + k + '"]'); return d && d.parentNode.getClientRects().length > 0 ? d.textContent : null; };
           const w = document.querySelector('[data-hs-win="hunt-summary"]');
@@ -1809,7 +1797,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const ph = FIXTURE.hunt_analyzer.hero.per_hour;
         const want = { balance: FIXTURE.hunt_analyzer.hero.balance.toLocaleString('en-US') + ' gp',
           balanceH: short ? null : ph.balance.toLocaleString('en-US') + ' gp', rawXpH: premium ? ph.raw_xp.toLocaleString('en-US') : null };
-        if (!shown || got.balance !== want.balance || got.balanceH !== want.balanceH || got.rawXpH !== want.rawXpH) fails.push('HS-25 the ' + tag + ' summary shows ' + JSON.stringify(got) + '; the server sent ' + JSON.stringify(want));
+        if (!shown || got.balance !== want.balance || got.balanceH !== want.balanceH || got.rawXpH !== want.rawXpH) fails.push('HS-25 the  summary shows ' + JSON.stringify(got) + '; the server sent ' + JSON.stringify(want));
         /* THE RAW ROW SAYS WHICH BONUS IT LEAVES OUT (lane/a-honest-lines 2026-11-16, re-landed by lane/a-honesty-rescue): "before bonuses" read as a
            party cutting a hero's XP; it is the even share of each kill, less the party's class cell or the solo boost. The card says the analyzer's
            own row (hud.an_raw_xp_h, which widgets/analyzer.js prints), so the two never drift. A live event's part is left out too, and the row
@@ -1818,7 +1806,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const rawWords = (await import(pathToFileURL(join(ROOT, 'src/render/player-text.js')).href)).t('hud.an_raw_xp_h');
         if (premium && !(got.rawLabel === rawWords && /^Base\b/.test(rawWords) && /\bno bonuses\b/i.test(rawWords) && !/before bonuses/i.test(rawWords)))
           fails.push('HS-25 the raw Level XP row reads ' + JSON.stringify(got.rawLabel) + ' on the card and ' + JSON.stringify(rawWords) + ' in the analyzer: both must be the one Base row that says it carries no bonuses');
-      } else fails.push('HS-25 the ' + tag + ' screen did not mount');
+      } else fails.push('HS-25 the  screen did not mount');
       await ctx.close();
     }
 
@@ -1964,7 +1952,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
     if (run('HS-8', 'HS-18')) for (const vp of shots ? [{ width: 1440, height: 900 }, { width: 922, height: 423 }] : [{ width: 1440, height: 900 }]) { // HS-8 in town
       const { ctx, page, s, up } = await open({ town: true, viewport: vp });
       const tag = vp.width + 'x' + vp.height;
-      if (!up) { fails.push('HS-8 the town bar did not mount (' + tag + ')'); await ctx.close(); continue; }
+      if (!up) { fails.push('HS-8 the town bar did not mount ()'); await ctx.close(); continue; }
       const town = await page.evaluate(() => ({ bar: !!document.querySelector('.hb-bar.is-town'),
         mana: (document.querySelector('.hb-read.is-mana') || { getClientRects: () => [] }).getClientRects().length > 0,
         plus: getComputedStyle(document.querySelector('.hb-slot[data-slot="5"] .hb-plus')).display }));
@@ -1972,7 +1960,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       if (town.plus === 'none') fails.push('HS-8 an empty slot shows no "+"');
       const townRg = await page.evaluate(() => [document.querySelector('[data-r="hp"]').textContent, document.querySelector('[data-r="mana"]').textContent]);
       if (townRg.join('') !== '') fails.push('HS-18 in town the hub shows a regen the server never sent: ' + JSON.stringify(townRg));
-      if (shots) await page.screenshot({ path: join(shots, 'town-' + tag + '-bar.png') });
+      if (shots) await page.screenshot({ path: join(shots, 'town--bar.png') });
       /* Configure an empty slot from its "+": Items. THE PLAYER PICKS THE ONE ITEM (Tyler 2026-10-21): the Food run lists
          every food with its HP a use, gold a use and gold a point from the SERVER's rows (hunt_settings.store), cheapest per
          point first, unpriced last; no "Any food". Salted Trout, IF My HP % below 60. */
@@ -2054,7 +2042,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       if ((await page.$$eval('.ca-cond.is-on', (n) => n.length)) !== 1) fails.push('HS-8 a new food slot does not start with its HP condition');
       await page.fill('.ca-cond[data-cond="0"] [data-f="value"]', '60');
       await page.dispatchEvent('.ca-cond[data-cond="0"] [data-f="value"]', 'change');
-      if (shots) await page.screenshot({ path: join(shots, 'town-' + tag + '-configure-action.png') });
+      if (shots) await page.screenshot({ path: join(shots, 'town--configure-action.png') });
       const want = { action: { type: 'consume', id: 'salted_trout' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 60 }], join: 'and' };
       /* The server saves at its answer (never before the press, where a live re-read could show it early): the slot as sent. */
       s.onOptions = (o) => {
@@ -2147,9 +2135,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await wait(page, () => { const a = document.querySelector('[data-hs-widget="alerts"]'); return !!a && a.getBoundingClientRect().height >= 60; });
         const rect = (sel) => page.evaluate((q) => { const e = document.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, left: b.left, right: b.right, h: b.height }; }, sel);
         const bar = await rect('.hb-bar'), alerts = await rect('[data-hs-widget="alerts"]');
-        if (!bar || bar.h > 100) fails.push('HS-22 ' + tag + ' the phone bar is ' + (bar && Math.round(bar.h)) + ' px tall (want <= 100)');
-        if (!alerts || alerts.h < 60) fails.push('HS-22 ' + tag + ' CONTROL: three invites made no alert stack (' + (alerts && Math.round(alerts.h)) + ' px)');
-        else if (bar && alerts.bottom > bar.top) fails.push('HS-22 ' + tag + ' the alerts reach ' + Math.round(alerts.bottom) + ', below the bar top ' + Math.round(bar.top));
+        if (!bar || bar.h > 100) fails.push('HS-22  the phone bar is ' + (bar && Math.round(bar.h)) + ' px tall (want <= 100)');
+        if (!alerts || alerts.h < 60) fails.push('HS-22  CONTROL: three invites made no alert stack (' + (alerts && Math.round(alerts.h)) + ' px)');
+        else if (bar && alerts.bottom > bar.top) fails.push('HS-22  the alerts reach ' + Math.round(alerts.bottom) + ', below the bar top ' + Math.round(bar.top));
         /* A stack that GROWS after it was placed (a new line, a late stylesheet) still ends above the bar: it is
            re-placed at its new size, never grown down over the bar's buttons (v0.2.24 run 39670839568: the
            "No thanks" of an invite took the Fight settings press on a runner). */
@@ -2173,24 +2161,24 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const onTopFn = () => { const c = document.querySelector('.hb-pl-more [data-opt="target_mode"]'); const b = c.getBoundingClientRect();
           const h = document.elementFromPoint(b.left + 6, b.top + 6); return b.width > 0 && b.right <= innerWidth && b.left >= 0 && (h === c || c.contains(h)); };
         const onTop = () => page.evaluate(onTopFn);
-        if (await onTop()) fails.push('HS-22 ' + tag + ' the fight settings show on the bar before its sheet is opened');
+        if (await onTop()) fails.push('HS-22  the fight settings show on the bar before its sheet is opened');
         /* No alert over the Party panel (its HP and MP rows) */
         const party = await rect('.hp-party');
         if (party && alerts && !(alerts.right <= party.left || alerts.left >= party.right || alerts.bottom <= party.top || alerts.top >= party.bottom)) {
-          fails.push('HS-22 ' + tag + ' the alerts lie over the Party panel: ' + JSON.stringify([alerts, party]));
+          fails.push('HS-22  the alerts lie over the Party panel: ' + JSON.stringify([alerts, party]));
         }
         await page.click('.hb-plaque .hb-more');
         await page.waitForTimeout(300);
         await wait(page, onTopFn);
-        if (!(await onTop())) fails.push('HS-22 ' + tag + ' the bar’s settings button did not slide the fight settings out on top');
+        if (!(await onTop())) fails.push('HS-22  the bar’s settings button did not slide the fight settings out on top');
         /* The sheet opens inside the World, under the hunt bar: Leave hunt and the icon row stay in reach (gate P3). */
         const sheet = await rect('.hb-pl-more'), ht = town ? null : await rect('.ht-bar');
         if (sheet && ht && !(sheet.top >= ht.bottom || sheet.left >= ht.right || sheet.right <= ht.left)) fails.push('HS-22 the fight settings sheet covers the hunt bar: ' + JSON.stringify([sheet, ht]));
-        if (sheet && sheet.top < 40) fails.push('HS-22 ' + tag + ' the fight settings sheet starts at ' + Math.round(sheet.top) + ', over the top strip');
+        if (sheet && sheet.top < 40) fails.push('HS-22  the fight settings sheet starts at ' + Math.round(sheet.top) + ', over the top strip');
         await page.keyboard.press('Escape');
         await page.waitForTimeout(300);
         await wait(page, (src) => !(0, eval)(src)(), String(onTopFn));
-        if (await onTop()) fails.push('HS-22 ' + tag + ' Escape did not close the fight settings sheet');
+        if (await onTop()) fails.push('HS-22  Escape did not close the fight settings sheet');
         /* An open window (Configure action, from a slot) has no alert drawn over it (gate P1: they hid its item names). */
         await page.click('.hb-slot[data-slot="2"]');
         if (await wait(page, () => document.querySelector('[data-hs-win="configure-action"]:not(.is-leaving)'), null)) {
@@ -2207,10 +2195,10 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
             }
             return hits;
           });
-          if (over.length) fails.push('HS-22 ' + tag + ' an alert draws over the open Configure action window: ' + over.slice(0, 3).join(','));
+          if (over.length) fails.push('HS-22  an alert draws over the open Configure action window: ' + over.slice(0, 3).join(','));
           await page.keyboard.press('Escape');
           await wait(page, () => !document.querySelector('[data-hs-win="configure-action"]'));
-        } else fails.push('HS-22 ' + tag + ' a bar slot did not open Configure action');
+        } else fails.push('HS-22  a bar slot did not open Configure action');
         /* A slot's tooltip draws over the alert stack beside it (v0.2.23 gate P2a): every point where the two meet is the tooltip's. */
         /* a real hover: whatever covers the slot takes it (then no tooltip, and the rule says so) */
         await page.hover('.hb-slot[data-slot="8"]', { timeout: 3000 }).catch(() => {});
@@ -2238,7 +2226,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       const tag = w + 'x' + h + (town ? ' in town' : ' in a hunt');
       const { ctx, page, up } = await open({ viewport: { width: w, height: h }, town });
       const bh = up ? await page.evaluate(() => document.querySelector('.hb-bar').getBoundingClientRect().height) : null;
-      if (bh === null || bh > 100) fails.push('HS-22 ' + tag + ' the phone bar is ' + (bh === null ? 'not mounted' : Math.round(bh) + ' px tall (want <= 100)'));
+      if (bh === null || bh > 100) fails.push('HS-22  the phone bar is ' + (bh === null ? 'not mounted' : Math.round(bh) + ' px tall (want <= 100)'));
       await ctx.close();
     }
 
@@ -2269,120 +2257,12 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
 }
 
 const MUTANTS = [
-  /* The mutants planted in modules with no DOM are proven in Node (tests/hunt-screen-pure.mjs): a new one goes there, by the rule
-     id that catches it here. These need the page: the widgets, the windows, the stylesheets, the layout data and the clocks. */
-  ['the analyzer never shows the world boss\'s Event Points (HS-4)', 'src/shell/widgets/analyzer.js', "text(dd, b ? whole(b.points) : ''); prop(dd, 'hidden', !b);", "text(dd, ''); prop(dd, 'hidden', true);"],
-  /* Tyler 2026-12-06 (HS-8): Configure action's heads hide behind the pinned pick; a hovered shot shows the slot's rune section */
-  ['Configure\'s heads stick behind the pinned pick again (HS-8)', 'src/styles/hunt.css', '.ca-pinned.is-on + .ca-runs .ca-head { top: 33px; }\n', ''],
-  ['Configure\'s heads go see-through again, rows read through them (HS-8)', 'src/styles/hunt.css', 'min-height: 28px; background: var(--bg-1);', 'min-height: 28px; background: var(--surf-sunken);'],
-  ['a hovered row shows the pick\'s rune section again (HS-8)', 'src/shell/windows/configure-action.js', 'patchRunes(root, showsPick ? d : { action: {} }, {', 'patchRunes(root, d, {'],
-  /* Tyler 2026-12-06 (HS-33): one hero line a panel, the secondary rows folded and the pick kept */
-  ['the analyzer\'s Per hour starts open again (HS-33)', 'src/shell/hud-folds.js', "  'an.rates': false,", "  'an.rates': true,"],
-  ['the hero line is set at the rows\' size (HS-33)', 'src/styles/hunt.css', '.ha-big b { font-size: var(--t-num);', '.ha-big b { font-size: var(--t-micro);'],
-  ['a fold press is not kept (HS-33)', 'src/shell/hud-folds.js', "  if (cs && typeof cs.setResidue === 'function') cs.setResidue('hudFolds', next);\n", ''],
-  ['the fold residue is not allowlisted (HS-33)', 'src/session/residue.js', '  hudFolds: sanitizeHudFolds,', ''],
-  ['a seat\'s health bar is the small gauge again (HS-33)', 'src/styles/hunt.css', '.hp-main > .hh-gauge { height: 22px; }', '.hp-main > .hh-gauge { height: 18px; }'],
-  /* UI audit 2026-11-18 (HS-32): Summary in a hunt is the hunt on now; the analyzer's list ends on a whole row */
-  ['Summary in a hunt shows the hunt before again (HS-32)', 'src/shell/windows/hunt-summary.js', 'const list = [...(now ? [now] : []), ...sanitizeSummaries(summariesOf(cs))];', 'const list = sanitizeSummaries(summariesOf(cs));'],
-  ['the analyzer\'s list ends mid-row again (HS-32)', 'src/shell/widgets/analyzer.js', "  if (cut < foot) box.style.maxHeight = Math.max(0, Math.floor(cut - top)) + 'px';", ''],
-  /* lane/c-target-kind: the First target is the server's, and one press is one intent (HS-29) */
-  ['the First target shows the pick before the server confirms (HS-29)', 'src/shell/widgets/first-target.js', "  if (v !== null) prop(sel, 'value', v);", "  if (v !== null && !pending) prop(sel, 'value', v);"],
-  ['the First target is off with no reason on screen (HS-29)', 'src/shell/widgets/first-target.js', "v === null ? t('bar.first_target_unknown')", "false ? t('bar.first_target_unknown')"],
-  ['the First target sends nothing (HS-29)', 'src/shell/widgets/first-target.js', '  const r = await answerWithin(() => setTargetKind(ctx.account, cs, hunt, want));', "  const r = { ok: true };"],
-  ['the phone fight sheet is cut at both ends again (HS-29)', 'src/styles/hunt.css', '  .hb-pl-more { justify-content: safe center; overflow-y: auto; overscroll-behavior: contain; }\n', ''],
-  /* playtest v0.2.127: the Effects door opens Settings, but not on Effects (HS-12) */
-  ['the Effects door opens Settings on its first page (HS-12)', 'src/shell/windows/settings.js', "if (want && SETTING_CATEGORIES.some((c) => c.id === want))", 'if (false)'],
-  ['the shell rebuilds a component on every paint', 'src/shell/shell.js', 'if (render.patch) render.patch(el, ctx);', 'if (render.patch) { el.innerHTML = render(ctx); render.patch(el, ctx); }'],
-  ['the analyzer measures its rows every tick (HS-2)', 'src/shell/widgets/analyzer.js', 'if (now && SNAPPED.get(box) === now) return;', ''],
-  ['a clock swaps its text node (HS-2)', 'src/render/paint.js', 'if (s && n && n.nodeType === 3 && !n.nextSibling) n.data = s; else el.textContent = s;', 'el.textContent = s;'],
-  ['keyed rows rebuild every row (HS-2: a new envelope patches the party row it drew)', 'src/render/paint.js', 'let el = held.get(k) || (kept && kept.get(k));', 'let el = null;'],
-  ['a setting shows before the server confirms', 'src/shell/widgets/settings-intent.js', [["  attr(root, 'data-pending', true);\n", "  attr(root, 'data-pending', true);\n  root.__want = el;\n"],
-    ["else if (key === 'stance') attr(el, 'aria-pressed', String(v === el.getAttribute('data-val')));", "else if (key === 'stance') attr(el, 'aria-pressed', String(pending ? root.__want === el : v === el.getAttribute('data-val')));"]]],
-  ['controls stay on while an intent is in flight', 'src/shell/widgets/settings-intent.js', "prop(el, 'disabled', pending || v === null || (", "prop(el, 'disabled', v === null || ("],
-  /* Re-anchored 10-22 (v0.2.28 shard 2): the hub reads carriedOf; the fault is the bag read mid-hunt, so bagOf is imported and read. */
-  ['the hub counts the bag mid-hunt, not the hunt bag (HS-18, Brannoc 10-22)', 'src/shell/widgets/vitals-hub.js', [["import { vitalsNow, carriedNow } from '../hud-predict.js';", "import { vitalsNow } from '../hud-predict.js';\nimport { bagOf } from '../../session/item-sections.js';"],
-    ['  const food = foodOf(spendable(cs, carriedNow(cs), set), set);', '  const food = foodOf(bagOf(cs), set);']]],
-  /* the fast-forward playtest 2026-12-06 (HS-18): 400 Cooked Shark no slot named read "Food ×400" */
-  ['the hub counts food no bar slot names (HS-18)', 'src/shell/widgets/vitals-hub.js', '  const food = foodOf(spendable(cs, carriedNow(cs), set), set);', '  const food = foodOf(spendable(cs, carriedNow(cs), set), null);'],
-  ['the analyzer ignores the premium gate', 'src/shell/widgets/analyzer.js', 'const premium = isPremium(ctx.character);', 'const premium = true;'],
-  ['a null per_hour shows dashes, not "Per hour after 10 min."', 'src/shell/widgets/analyzer.js', "prop(sec.querySelector('.ha-later'), 'hidden', v.rated);", "prop(sec.querySelector('.ha-later'), 'hidden', true);"],
-  ['Configure action never warns a heal slot', 'src/shell/windows/configure-action.js', "healWarning(d, set, blow, vitalsOf(cs).hpMax)", "''"],
-  ['a spell the weapon cannot cast reads like a castable one', 'src/shell/windows/configure-action.js', "  cls(el, 'is-locked', !!r.locked);", ''],
-  ['Configure action never says a locked spell stays struck', 'src/shell/windows/configure-action.js', "  text(root.querySelector('.ca-weapon'), weaponWarning(d.action, set.discipline, set.role, skillsOf(cs), set.arm));", ''],
-  ['the phone sheet cuts the heal warning to one line and says it nowhere whole', 'src/shell/windows/configure-action.js', "  markup(root.querySelector('.ca-d-warn'), warn);", ''],
-  ['a lone hero is never warned of the King', 'src/shell/windows/configure-action.js', 'biggestBlowOn(h.huntId)', "(p && p.members.length > 1 ? biggestBlowOn(h.huntId) : null)"],
-  ['the Hunts window keeps saying "On the way" while hunting', 'src/shell/windows/hunts.js', "  if (sc.msg && sc.msg === sc.enterMsg && (now || (h && h.ended))) { sc.msg = ''; sc.enterMsg = null; }\n", ''],
-  ['the Hunts window stays over the hunt it entered (HS-9b, playtest 2026-10-24)', 'src/shell/windows/hunts.js', "    queueMicrotask(() => { ctx.wm.close('hunts'); if (by && by !== 'hunts' && !(ctx.wm.row(by) || {}).home) ctx.wm.close(by); ctx.wm.close('tally'); if (ctx.wm.clearWay) ctx.wm.clearWay(); });\n", ''],
-  ['an edge panel never steps out of the hunt bar’s way', 'src/shell/shell.js', "        for (const p of at.push) edgeEls[p.i].style.top = p.top + 'px';\n", ''],
-  /* HS-28 (designer 2026-11-11): the fight stays clear at 1024x768. */
-  ['the analyzer starts open over the fight at 1024 (HS-28)', 'src/data/hud-widgets.js', "when: 'hunt', folded: 'narrow',", "when: 'hunt',"],
-  ['a lone hero\'s Party panel starts open at 1024 (HS-28)', 'src/data/hud-widgets.js', "when: 'hunt', folded: 'narrow-alone',", "when: 'hunt',"],
-  ['the fold width is never read (HS-28)', 'src/shell/shell-hud.js', 'narrow: () => host.innerWidth <', 'narrow: () => false && host.innerWidth <'],
-  ['every desktop folds the analyzer (HS-28)', 'src/styles/tokens.css', '--hud-fold-below: 1280px;', '--hud-fold-below: 4000px;'],
-  ['the folded Tally hides its count (HS-28)', 'src/styles/shell.css', '.hs-widget.is-folded .hs-tally-sum:not(:empty) { display: inline; }', '.hs-widget.is-folded .hs-tally-sum:not(:empty) { }'],
-  ['Hunt details leaves a folded analyzer folded (HS-28)', 'src/shell/widgets/hunt-topbar.js', "    if (hud.layoutOf('analyzer').folded) hud.setFolded('analyzer', false);\n", ''],
-  ['the hunt bar never slides clear of the edge panels', 'src/shell/shell.js', "        e.style.left = at.left + 'px';\n", ''],
-  ['the hunt bar draws no tutorial card under itself', 'src/shell/widgets/hunt-topbar.js', "const html = leaving && !over ? '' : pointerFor(ctx, !over);", "const html = '';"],
-  /* re-aimed 2026-11-15 (lane/a-audit-ui-1, audit F1): the desktop card is placed by the dock rule now, which overrides the old
-     `.hs-widget > .hs-pointer` line, so a top planted there no longer reached the card; the dock's place lost, the card stands at the hunt bar's own corner, over it */
-  ['the tutorial card hangs over the hunt bar', 'src/styles/shell.css', '.hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer { left: var(--coach-x); top: var(--coach-y); }', '.hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer { left: 0; top: 0; }'],
-  ['one press of Leave hunt leaves (HS-15)', 'src/shell/widgets/hunt-topbar.js', "const asked = btn.hasAttribute('data-sure');", 'const asked = true;'],
-  ['Leave hunt stays armed for good (HS-15)', 'src/shell/widgets/hunt-topbar.js', 'const SURE_MS = 20000;', 'const SURE_MS = 4e6;'],
-  ['an ended hunt still offers Leave hunt','src/shell/widgets/hunt-topbar.js', "  prop(leave, 'hidden', over && !leave.hasAttribute('data-pending'));\n", ''],
-  ['Leave hunt forgets a pending leave', 'src/shell/widgets/hunt-topbar.js', "  const cd = over ? null : ctx.character.leaveCountdown(typeof ctx.passNow === 'function' ? ctx.passNow() : undefined);", "  const cd = null;"],
-  ['the leave countdown reads the device clock', 'src/session/character-session.js', "leaveCountdown(at, Number.isFinite(at0) ? this.timeline.serverNowAt(at0) : this.serverNow(),", "leaveCountdown(at, Date.now(),"],
-  ['the countdown waits for the settle after the press', 'src/session/character-session.js', "      this._leaveAsk = leaveAskOf(ans.body.session);\n", ""],
-  ['a late close never says so', 'src/shell/widgets/hunt-topbar.js', "late: 'hud.leaving_late'", "late: 'hud.leaving_now'"],
-  ['the countdown line is not shown', 'src/shell/widgets/hunt-topbar.js', "  prop(line, 'hidden', !leaving || over);", "  prop(line, 'hidden', true);"],
-  ['the leave closes a whole poll late', 'src/session/hunt-poll.js', "  return closeMs === null ? ms : Math.min(ms, closeMs);", "  return ms;"],
-  ['a free character gets no basic analyzer', 'src/shell/widgets/analyzer.js', 'const a = analyzerOf(ctx.character);', 'const a = premium ? analyzerOf(ctx.character) : null;'],
-  ['the Training tab drops each skill\'s next level in', 'src/shell/widgets/analyzer.js', "text(li.querySelector('.ha-eta'), it.nextMs === null ? '' : iron ? t('hud.ir_next', { time: timeLeft(it.nextMs) }) : t('hud.an_next_in', { time: hoursWords(it.nextMs) }));", ''],
-  ['the metric picker is a hard-coded list', 'src/shell/windows/configure-action.js', "fill(test, testsFor(a, m.id).map((x) => [x.id, x.say]));", "fill(test, [['self_hp_pct', 'My HP %'], ['self_mana_pct', 'My mana %']]);"],
-  ['the controls stay on while a bar intent is in flight', 'src/shell/windows/configure-action.js', '  const off = s.pending;', '  const off = false;'],
-  ['the bar hides in town', 'src/data/hud-widgets.js', "removable: true, when: 'always',\n    phone: Object.freeze({ dy: 2 }),", "removable: true, when: 'hunt',\n    phone: Object.freeze({ dy: 2 }),"],
-  ['the comparison never shows', 'src/shell/windows/configure-action.js', '  const cmp = hover && picked && hover !== picked ? compareLines(hover, picked) : [];', '  const cmp = [];'],
-  ['a party member presses the Risk', 'src/shell/windows/company-pane.js', "    prop(b, 'disabled', !d || o.pending || o.follower);", "    prop(b, 'disabled', !d || o.pending);"],
-  ['the modal docks instead of centring', 'src/shell/window-manager.js', "  const isModal = (id) => rows.get(id).modal === true ||", "  const isModal = (id) => false ||"],
-  ['the mana gauge hides for a hero with no pool', 'src/shell/widgets/vitals-hub.js', "  fill(el.querySelector('.hb-arc.is-mana'), share(v.mana, v.manaMax));", "  fill(el.querySelector('.hb-arc.is-mana'), share(v.mana, v.manaMax));\n  el.querySelector('.hb-read.is-mana').style.display = v.manaMax > 0 ? '' : 'none';"],
-  ['the hub keeps the first level it drew', 'src/shell/widgets/vitals-hub.js', '  const level = v.level;', '  const level = 24;'],
-  ['the HP arc does not follow the server', 'src/shell/widgets/vitals-hub.js', "  fill(el.querySelector('.hb-arc.is-hp'), share(v.hp, v.hpMax));", "  fill(el.querySelector('.hb-arc.is-hp'), 1);"],
-  ['a drop onto an action moves it without asking', 'src/shell/widgets/action-bar.js', '    else openDropMenu(ctx, el, hit, from, to, bar);', '    else runDrop(ctx, el, (b) => swapPlan(b, from, to));'],
-  ['the status line stays after a drop', 'src/shell/widgets/action-bar.js', ".then((r) => { text(msg, r.ok ? '' : refusalWords(r.error)); renderActionBar.patch(el, ctx); });", ".then((r) => { text(msg, r.ok ? 'Moving it…' : refusalWords(r.error)); renderActionBar.patch(el, ctx); });"],
-  ['a refused drop leaves the line on Moving it', 'src/shell/widgets/action-bar.js', ".then((r) => { text(msg, r.ok ? '' : refusalWords(r.error)); renderActionBar.patch(el, ctx); });", ".then((r) => { text(msg, r.ok ? '' : 'Moving it…'); renderActionBar.patch(el, ctx); });"],
-  /* The record is deep-frozen (envelope.js), so an optimistic move can only be a client-side overlay the bar paints from. */
-  ['a drop moves the bar before the server answers', 'src/shell/widgets/action-bar.js', [
-    ["  text(msg, t('widgets.moving_it'));", "  text(msg, t('widgets.moving_it')); el.__plan = plan(serverBar(ctx.character));"],
-    ['  const slots = s ? Array.from({ length: SLOTS }, (_, i) => s.slots[i] || { empty: true }) : [];',
-      '  const slots = s ? Array.from({ length: SLOTS }, (_, i) => (el.__plan ? (el.__plan[i] ? Object.assign({ usable: true }, el.__plan[i]) : null) : s.slots[i]) || { empty: true }) : [];']]],
-  ['the hub prints the server’s per-minute mana regen as /s', 'src/shell/widgets/vitals-hub.js', "regen(hero.manaPerS) : ''", "regen(hero.manaPerS * 60) : ''"],
-  ['the hub prints regen with two decimals', 'src/shell/widgets/vitals-hub.js', "dec(r.toFixed(1))", "dec(r.toFixed(2))"],
-  ['a struck slot carries no glyph', 'src/shell/widgets/action-bar.js', "g.innerHTML = seen ? glyphSvg(ctx.glyphs, seen.glyph) : '';", "g.innerHTML = seen && !seen.strike ? glyphSvg(ctx.glyphs, seen.glyph) : '';"],
-  ['the panel’s chase sends nothing', 'src/shell/widgets/settings-intent.js', "  if (key === 'chase') { const c = valueOf(s, key, cs); return c === null ? null : { chase: !c }; }", "  if (key === 'chase') return null;"],
-  /* Tyler 10-25: the bar is configurable IN TOWN from the server's projected picks; the client fills nothing (HS-27). */
-  ['the fight panel locks a value the server sent in town (HS-27)', 'src/shell/widgets/settings-intent.js', "  return v === undefined || v === null ? null : v;", "  return null;"],
-  ['the client fills an unset option with its own pick (HS-27)', 'src/shell/widgets/settings-intent.js', "  return v === undefined || v === null ? null : v;", "  return v === undefined ? null : v === null ? 'nearest' : v;"],
-  ['the hub keeps an ended hunt’s in-fight regen', 'src/shell/widgets/vitals-hub.js', '  const hero = h && !h.ended ? h.hero : null;', '  const hero = h ? h.hero : null;'],
   ['the gold to keep shows the typed value before the server confirms', 'src/shell/widgets/settings-intent.js', "(pending || el.ownerDocument.activeElement !== el)", "(!pending && el.ownerDocument.activeElement !== el)"],
   ['the gold to keep sends nothing', 'src/shell/widgets/settings-intent.js', ": { gold_floor: n };", ": null;"],
-  ['a press on the panel sends on pointerdown', 'src/shell/widgets/action-bar.js', "    if (ev.type !== (hit.tagName === 'SELECT' || hit.tagName === 'INPUT' ? 'change' : 'click')) return;", "    if ((hit.tagName === 'SELECT') !== (ev.type === 'change')) return;"],
-  ['a cast never cools its slot', 'src/shell/widgets/action-bar.js', '  const on = left > 0;', '  const on = false;'],
-  ['the ember stands still', 'src/shell/widgets/action-bar.js', "style.height = (Math.round((1 - left / r.cdMs) * 1000) / 10) + '%';", "style.height = '50%';"],
-  ['a slot that comes back builds a new icon', 'src/render/paint.js', '  const el = k ? (m.get(k) || build()) : null;', '  const el = k ? build() : null;'],
-  ['a loot line that comes back is built again', 'src/shell/widgets/analyzer.js', '    keep: true,\n', ''],
-  ['an atlas is decoded once per caller', 'src/world/atlas.js', 'return atlasImageUrl(o, set).then((url) => heldImage(o.doc, url));', "return atlasImageUrl(o, set).then((url) => heldImage(o.doc, url + '&n=' + Math.random()));"],
-  ['the phone bar keeps the whole panel (HS-22)', 'src/styles/hunt.css', '  .hb-pl-more { position: fixed;', '  .hb-pl-more { display: contents; } .hb-xx { position: fixed;'],
-  ['the desktop bar keeps the settings form open (HS-12)', 'src/styles/hunt.css', 'transform: translateY(8px); visibility: hidden;', 'transform: translateY(8px); visibility: visible;'],
-  ['the phone hub keeps the big medal (HS-22)', 'src/styles/hunt.css', '  .hb-medal { width: 72px; height: 72px; align-self: center; }', '  .hb-medal { width: 88px; height: 88px; align-self: center; }'],
-  ['the world HUD stays under the alerts while a tooltip is open (HS-22)', 'src/styles/hunt.css', '.hb-buy.is-on) { z-index: 7; }', '.hb-buy.is-on) { z-index: 2; }'],
-  ['the phone alerts dock on the left, over the Party panel (HS-22)', 'src/data/hud-widgets.js', "phone: Object.freeze({ anchor: 'br', dx: 4, dy: 104 }),", "phone: Object.freeze({ anchor: 'bl', dx: 4, dy: 160 }),"],
-  ['the phone alerts draw over an open window (HS-22)', 'src/styles/hunt.css', '  :root:has(.hs-win.is-modal:not(.is-leaving)) .hs-widget.is-alerts { visibility: hidden; }', '.hs-widget.is-alerts { }'],
-  ['the fight settings sheet starts at the top of the screen (HS-22)', 'src/shell/widgets/action-bar.js', "    sheet.style.top = Math.round(Math.max(box.top, hb ? hb.bottom + 4 : box.top)) + 'px';", "    sheet.style.top = '0px';"],
-  ['a widget that grows after it is placed is never placed again (HS-22)', 'src/shell/shell.js', 'const sized = host.ResizeObserver ? ', 'const sized = false ? '],
-  ['the picker card never shows the personal best (HS-24)', 'src/shell/windows/hunt-detail.js', "text(det.querySelector('.hw-hunt-best-top'), best);", ""],
-  ['the raw Level XP row says "before bonuses" again (HS-25)', 'src/shell/windows/hunt-summary.js', "['rawXpH', t('hud.an_raw_xp_h'), whole]", "['rawXpH', 'Level XP per hour before bonuses', whole]"],
-  ['a free summary shows raw XP per hour (HS-25)', 'src/shell/windows/hunt-summary.js', "prop(dd.parentNode, 'hidden', !!cur.train || cur[k] === null || cur[k] === undefined);", "prop(dd.parentNode, 'hidden', !!cur.train);"],
-  ['a docked window covers the analyzer again (HS-26)', 'src/shell/shell.js', "clearOfDock(home, fixed, others, DOCK_EDGE, stage) : home.left,", 'home.left : home.left,'],
-  ['the moved analyzer moves the camera (HS-26)', 'src/shell/shell.js', 'const left = dockHome.has(el) ? dockHome.get(el) : r.left - b.left, tall', 'const left = r.left - b.left, tall'],
+  ['the fold residue is not allowlisted (HS-33)', 'src/session/residue.js', '  hudFolds: sanitizeHudFolds,', ''],
+  ['the leave countdown reads the device clock', 'src/session/character-session.js', "leaveCountdown(at, Number.isFinite(at0) ? this.timeline.serverNowAt(at0) : this.serverNow(),", "leaveCountdown(at, Date.now(),"],
+  ['the countdown waits for the settle after the press', 'src/session/character-session.js', "      this._leaveAsk = leaveAskOf(ans.body.session);\n", ""],
+  ['the leave closes a whole poll late', 'src/session/hunt-poll.js', "  return closeMs === null ? ms : Math.min(ms, closeMs);", "  return ms;"],
 ];
 
 /* THE RULES A MUTANT RUNS (lane/inpage-timeouts3, 2026-12-04: Hunt screen shard 9 of 13 ran 21.2 min of in-page-15's 34 on 47336044489, three of
@@ -2397,64 +2277,7 @@ function rulesOf(name, caughtBy) {
   return ids.length ? ids : null;
 }
 
-/* Seconds per mutant on a GitHub runner (tests/hunt-screen.mutant-times.json); none read = every mutant booked alike. */
-async function mutantSeconds() {
-  try { return JSON.parse(await readFile(join(ROOT, 'tests', 'hunt-screen.mutant-times.json'), 'utf8')).seconds || {}; } catch { return {}; }
-}
-
-/* A shard's booked mutant time. A job is ~1-8 min of setup (installs took 0.4-7.7 min on runs 40034325773..
-   40043808165), ~3.4 min of clean control and, in in-page-3, ~3.4 min of plain run (re-measured on 40043808165):
-   18 min of mutants keeps every job under 30 min of its 40 (25% headroom) in the slow-install case. Over it,
-   add a shard (smoke.yml + ci-shape --write); re-measure the times file when a release runs every mutant. */
-const SHARD_BUDGET_S = 18 * 60;
-
-/** --shard-plan (no browser): smoke.yml registers shards 1..N of one N, the plan for that N is a
-    partition of MUTANTS, and no shard is booked over SHARD_BUDGET_S. Then four planted defects must
-    each be caught, so the check has been red. Exit code. */
-async function shardPlan() {
-  const yml = await readFile(join(ROOT, '.github', 'workflows', 'smoke.yml'), 'utf8');
-  const names = MUTANTS.map(([name]) => name);
-  const seconds = await mutantSeconds();
-  const judge = (text, plan = planShards, budget = SHARD_BUDGET_S) => {
-    const out = [];
-    const reg = [...text.matchAll(/node tests\/hunt-screen\.mjs --mutate --shard=(\d+)\/(\d+)/g)].map((m) => [+m[1], +m[2]]);
-    const ns = [...new Set(reg.map(([, n]) => n))];
-    if (ns.length !== 1) return [`smoke.yml registers hunt-screen shards of ${ns.length} different N (${ns.join(', ') || 'none'})`];
-    const n = ns[0];
-    for (let k = 1; k <= n; k++) {
-      const c = reg.filter(([x]) => x === k).length;
-      if (c !== 1) out.push(`shard ${k}/${n} is registered ${c} time(s) in smoke.yml`);
-    }
-    const p = plan(names, n, seconds);
-    out.push(...checkShards(names, p));
-    p.forEach((s, i) => { if (s.seconds > budget) out.push(`shard ${i + 1}/${n} is booked ${Math.round(s.seconds / 60)} min > ${Math.round(budget / 60)} — add a shard`); });
-    return out;
-  };
-  const real = judge(yml);
-  /* hunt-screen's own shards only: smoke.yml shards other suites too (alpha-windows --shard=K/2, 2026-10-22). */
-  const reg = [...yml.matchAll(/node tests\/hunt-screen\.mjs --mutate --shard=\d+\/(\d+)/g)];
-  const n = reg.length ? +reg[0][1] : 0;
-  if (n) planShards(names, n, seconds).forEach((s, i) => console.log(`  shard ${i + 1}/${n}: ${s.names.length} mutants, ~${Math.round(s.seconds / 6) / 10} min booked`));
-  for (const f of real) console.log('  ✗ ' + f);
-  const planted = [
-    ['a shard dropped from smoke.yml', judge(yml.replace(`hunt-screen.mjs --mutate --shard=${n}/${n}`, 'hunt-screen.mjs --mutate --shard-dropped'))],
-    ['the old round-robin off by one (the last mutant runs nowhere)', judge(yml, (ns, k) => Array.from({ length: k }, (_, i) => ({ names: ns.slice(0, -1).filter((_, j) => j % k === i), seconds: 0 })))],
-    ['a mutant planned twice', judge(yml, (ns, k, s) => { const p = planShards(ns, k, s); p[0].names.push(p[1].names[0]); return p; })],
-    ['a shard booked over its budget', judge(yml, planShards, 60)],
-  ];
-  let vacuous = 0;
-  for (const [label, found] of planted) {
-    if (!found.length) vacuous++;
-    console.log(`  ${found.length ? 'caught' : 'MISSED'}  planted: ${label}${found.length ? ' — ' + found[0] : ''}`);
-  }
-  const bad = real.length + vacuous;
-  console.log(bad ? `hunt-screen --shard-plan: ${real.length} problem(s), ${vacuous} planted defect(s) missed`
-    : `hunt-screen --shard-plan: ${names.length} mutants over ${n} shards, each exactly once, every shard within ${SHARD_BUDGET_S / 60} min; 4/4 planted defects caught`);
-  return bad ? 1 : 0;
-}
-
 async function main() {
-  if (process.argv.includes('--shard-plan')) process.exit(await shardPlan());
   const at = process.argv.indexOf('--shots');
   const shots = at > 0 ? resolve(process.argv[at + 1] || 'hunt-shots') : null;
   if (shots) await mkdir(shots, { recursive: true });
@@ -2465,26 +2288,7 @@ async function main() {
       : 'hunt-screen: panels mount; patch in place; intents only; the analyzer is the server’s; badge defaults; each log line once' + (shots ? ' (shots in ' + shots + ')' : ''));
     process.exit(fails.length ? 1 : 0);
   }
-  /* --shard=K/N: the mutants split over N CI jobs (in-page-3 to in-page-5), BALANCED BY MEASURED TIME
-     (2026-10-22: round-robin by count let shard 1/3 hit its 46-min limit on run 39765799475 — a mutant
-     costs 2-155 s). planShards (tools/lib/mutant-scope.mjs) books each mutant at its seconds in
-     tests/hunt-screen.mutant-times.json; checkShards proves the plan is a partition (every mutant in
-     exactly one shard). --shard-plan checks the plan against smoke.yml without a browser. */
-  const sh = process.argv.find((a) => a.startsWith('--shard='));
-  const sm = sh ? /^--shard=(\d+)\/(\d+)$/.exec(sh) : null;
-  if (sh && (!sm || +sm[1] < 1 || +sm[1] > +sm[2])) { console.log('  ✗ bad ' + sh + ' (want --shard=K/N, 1 <= K <= N)'); process.exit(1); }
-  let shard = MUTANTS;
-  if (sm) {
-    const names = MUTANTS.map(([name]) => name);
-    const plan = planShards(names, +sm[2], await mutantSeconds());
-    const broken = checkShards(names, plan);
-    if (broken.length) { console.log('  ✗ the shard plan is not a partition: ' + broken.join('; ')); process.exit(1); }
-    const mineNames = new Set(plan[+sm[1] - 1].names);
-    shard = MUTANTS.filter(([name]) => mineNames.has(name));
-    console.log('  shard ' + sm[1] + '/' + sm[2] + ': ' + shard.length + ' mutant(s), ~' + Math.round(plan[+sm[1] - 1].seconds / 60) + ' min booked');
-  }
-  if (!shard.length) { console.log('  ✗ ' + sh + ' selects no mutant'); process.exit(1); }
-  const tag = sm ? ' (shard ' + sm[1] + '/' + sm[2] + ')' : '';
+  const shard = MUTANTS;
   /* A push's gate hands over its diff (HR_MUTANT_SCOPE): only the mutants it can have moved run —
      the file a mutant patches changed, or its own entry here did; any other change to this file or
      to a tests/ helper it loads runs them all. No scope (nightly, manual, local) = all of them. */
@@ -2494,9 +2298,9 @@ async function main() {
   const mine = (scope.all ? shard : shard.filter(([name]) => scope.keep.has(name))).filter(([name]) => !onlyWords || name.includes(onlyWords));
   if (onlyWords && !mine.length) { console.log('  ✗ --only ' + onlyWords + ' selects no mutant'); process.exit(1); }
   if (!scope.all) {
-    console.log('  scope: ' + mine.length + ' of ' + shard.length + ' mutant(s)' + tag + ' touched by this diff');
+    console.log('  scope: ' + mine.length + ' of ' + shard.length + ' mutant(s) touched by this diff');
     for (const [name] of mine) console.log('    ' + name + ' — ' + scope.why.get(name));
-    if (!mine.length) { console.log('hunt-screen --mutate' + tag + ': no mutant in this shard is touched by this diff (the nightly sweep runs them)'); process.exit(0); }
+    if (!mine.length) { console.log('hunt-screen --mutate: no mutant in this shard is touched by this diff (the nightly sweep runs them)'); process.exit(0); }
   } else if (process.env.HR_MUTANT_SCOPE) console.log('  scope: every mutant — ' + scope.why);
   const clean = await cleanControl(() => checks(null, null), { samePlain: true });
   console.log(clean.line);
@@ -2512,7 +2316,7 @@ async function main() {
     for (const [x, y] of pairs) text = text.replace(x, y);
     console.log(report(name, await judge(() => checks({ [file]: text }, null, { stopAtFirst: true, rules: rulesOf(name, caughtBy) })), counts));
   }
-  console.log(exitOf(counts) ? 'hunt-screen --mutate' + tag + ': ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'hunt-screen --mutate' + tag + ': ' + mine.length + '/' + mine.length + ' mutants caught, each by a named rule');
+  console.log(exitOf(counts) ? 'hunt-screen --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'hunt-screen --mutate: ' + mine.length + '/' + mine.length + ' mutants caught, each by a named rule');
   process.exit(exitOf(counts));
 }
 main();

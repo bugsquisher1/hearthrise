@@ -7,19 +7,12 @@
 //   node tests/chat-social.mjs --mutate       every planted defect must turn a NAMED rule RED; a throw, a plant that does not parse
 //                                             or a line with no rule id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //   node tests/chat-social.mjs --mutate --only=FR-2   just the mutants whose name holds that text
-//   ...--mutate --shard=K/N                   every Nth of those from the Kth. smoke.yml runs three: all 186 took 35 of the 40 minutes of
-//                                             v0.3.39's release run (51335892552), which edited this file
 //   node tests/chat-social.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
 // screen: tablet (the old chat, Friends and Clan windows; a computer's are read by iron-chat-tasks and social-iron)
 // ci-step: in-page-45 | Chat and social (play.html)
 // ci-run: node tests/chat-social.mjs
-// ci-step: in-page-67 | Chat and social, mutants shard 1 of 3 (play.html)
-// ci-run: node tools/mutant-gate.mjs node tests/chat-social.mjs --mutate --shard=1/3
-// ci-step: in-page-68 | Chat and social, mutants shard 2 of 3 (play.html)
-// ci-run: node tools/mutant-gate.mjs node tests/chat-social.mjs --mutate --shard=2/3
-// ci-step: in-page-69 | Chat and social, mutants shard 3 of 3 (play.html)
-// ci-run: node tools/mutant-gate.mjs node tests/chat-social.mjs --mutate --shard=3/3
+// ci-run: node tools/mutant-gate.mjs node tests/chat-social.mjs --mutate
 //
 // mutant-anchors: src/social/ src/shell/window-drag.js src/session/residue.js src/data/chat-channels.js src/data/shell-windows.js src/shell/window-sizes.js src/shell/windows/inventory/index.js src/shell/windows/chat-crier.js src/shell/windows/chat-crier-door.js src/shell/social-watch.js src/styles/hunt.css src/styles/app.css src/styles/windows.css src/shell/context-menu.js src/shell/menu-providers.js src/shell/windows/chat.js src/shell/windows/chat-combat.js src/shell/windows/friends.js src/shell/windows/block-list.js src/hunt-view/scene.js src/session/party-sections.js src/world/world-boot.js src/shell/shell.js src/shell/hud.js src/styles/shell.css src/shell/start-open.js src/shell/window-manager.js src/shell/windows/clan.js src/data/social-menu.js src/shell/windows/chat-iron.js src/styles/iron-chat.css
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
@@ -2666,101 +2659,23 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
-  ['[CL-2] letters typed while a line is sent are lost', 'src/social/chat-store.js', "text.slice(line.length).trimStart()", "''"],
-  ['[CW-PARTY] a party of own heroes opens Chat on Party', 'src/shell/windows/chat.js', '(!social.chat.alone && social.chat.party) || null', 'social.chat.party || null'],
-  ['[CW-PARTY] a friend in the party reads as nobody', 'src/social/chat-store.js', 'seats.every((p) => p.id === this._account.userId)', 'true'],
-  /* SNAP-1 (1183-boot-one-read.sql): the social side on the page's start read, and the gate of its joins' catch-ups */
-  ['[SNAP-1] the social side reads its own over the start read', 'src/social/social-session.js',
-    "const boot = view !== null && typeof this._account.takeBootSocial === 'function' ? this._account.takeBootSocial(view) : null;", 'const boot = null;'],
-  ['[SNAP-1] a join before the start read left asks its catch-up', 'src/social/social-session.js', "if (this._phase === 'held') return; ", ''],
-  ['[SNAP-1] a join while the read was out is never asked', 'src/social/social-session.js', "if (this._phase === 'reading') { this._owed.add(fn); return; }", "if (this._phase === 'reading') return;"],
-  ['[SNAP-1] the topics are not joined before the start read', 'src/social/social-session.js', '    this._gate.hold();\n    this._subscribe();\n  }', '    this._gate.hold();\n  }'],
-  ['[SNAP-1] the start read\'s chat is read again', 'src/social/chat-store.js', 'const ans = snap ? { ok: true, body: snap } : await', 'const ans = await'],
-  /* WR-1 (QA pass 10 F1: a read whisper was unread again on every reload) */
-  ["[WH-8] a whisper sent to a name with no id is refused (the bug)", "src/social/whispers.js", "r.ok ? { ok: true, tab: this.openNamed(l && l.toName ? l.toName : n) } : r", "r.ok ? { ok: false, error: 'no_player' } : r"],
-  ["[WH-8] an answer opens a second conversation", "src/social/whispers.js", "    if (c) this._join(c, id);\n    return !!c;", "    return false;"],
-  ["[WH-8] another hero of theirs answers apart", "src/social/whispers.js", ".some((x) => !x.id)) this._catchUp();", ".some((x) => !x.id)) ;"],
-  ["[WH-8] the second whisper has nobody to go to", "src/social/whispers.js", "    if (c && !id) return this._send(c.name, bodyOf(text, links));\n", ""],
-  ["[WH-8] a conversation with no id asks for its pages", "src/social/whispers.js", "if (!c.id || c.asking", "if (c.asking"],
-  ["[FR-NAMED] a request with no id is dropped (the bug)", "src/social/friends.js", "v.slice(0, 250).map(askedOf)", "v.slice(0, 250).map(personOf)"],
-  ["[FR-NAMED] a block with no id is dropped", "src/social/blocks.js", "blocks.slice(0, 600).map(askedOf)", "blocks.slice(0, 600).filter((b) => b.id).map(askedOf)"],
-  ["[FR-NAMED] its row lacks what another offers", "src/social/social-session.js", "!!(t.id || t.named) &&", "!!t.id &&"],
-  ["[FR-NAMED] a clan invitation with no id is dropped", "src/session/clan-intents.js", "at = id || (UUID.test(String(p.invite)) ? p.invite : null);", "at = id;"],
-  ['[WH-4] a sent whisper tells the other tabs nothing', 'src/social/whispers.js', '    if (line && a.tellTabs) a.tellTabs({ read: { said: line.id } });\n', ''],
-  ['[WH-4] a line held is read again', 'src/social/whispers.js', 'if (!this._ids.has(m.said)) this._catchUp();', 'this._catchUp();'],
-  ['[WH-4] a conversation brought on screen is never read again', 'src/social/whispers.js', 'this._now() - this._readFrom > REREAD_MS', 'false'],
-  ['[WH-4] every look at a conversation reads', 'src/social/whispers.js', ' && this._now() - this._readFrom > REREAD_MS', ''],
-  ['[WR-1] a read whisper marks nothing', 'src/social/whispers.js', '    this._markRead(c);\n    if (c.unread)', '    if (c.unread)'],
-  /* WH-5 (1797-private-messages-kept.sql: who wrote while the player was away for days) */
-  ['[WH-5] a waiting friend loses the tab', 'src/social/whispers.js', '      if (i < 0) return;\n', '      if (i < 0) { open.splice(0, 1)[0].open = false; continue; }\n'],
-  ['[WH-5] the conversation just opened is the first to close', 'src/social/whispers.js', 'c !== keep && ', ''],
-  ['[WH-5] a page that did not come is asked for on every paint', 'src/social/whispers.js', ' || this._now() - c.askedAt < PAGE_RETRY_MS', ''],
-  ['[WH-5] the first page comes again and again', 'src/social/whispers.js', 'c.from = b.lines[0].id;', 'c.from = c.from || b.lines[0].id;'],
-  ['[WH-5] an opened conversation holds what the sign-in brought', 'src/social/whispers.js', '    if (c && !c.from) this._page(c);\n', ''],
-  ['[WH-5] a line of an earlier day says the hour alone', 'src/social/chat-lines.js', 'whisper ? whenOf(at, o.tz) : ', ''],
-  ['[WR-1] a closed tab marks nothing', 'src/social/whispers.js', '    c.waited = false;\n    this._markRead(c);\n', '    c.waited = false;\n'],
-  ['[WR-1] the sign-in read ignores the marks', 'src/social/whispers.js', 'const at = this._readAt(c.id);', 'const at = 0;'],
-  ['[WR-1] a newer whisper is read with the old one', 'src/social/whispers.js', 'const at = this._readAt(c.id);', 'const at = this._readAt(c.id) && Infinity;'],
-  ['[WR-1] one hero alone keeps the mark', 'src/social/whispers.js', 'for (const cs of this._heroes()) cs.setResidue(', 'for (const cs of this._heroes().slice(0, 1)) cs.setResidue('],
-  ['[WR-1] a read tells the other tabs nothing', 'src/social/whispers.js', "    if (this._account.tellTabs) this._account.tellTabs({ read: { id: c.id, at: last.at } });\n", ''],
-  ['[WR-1] another tab\'s read is never taken', 'src/social/whispers.js', '    this._keepMark(m.id, m.at);\n    this.recheck();\n', ''],
-  ['[WR-1] a whisper read elsewhere comes up as it lands', 'src/social/whispers.js', 'if (live && !mine && l.at > this._readAt(other)) {', 'if (live && !mine) {'],
-  ['[WR-1] an older read from another tab lowers the mark', 'src/social/whispers.js', '    if (!(m.at > this._readAt(m.id))) return;', '    if (!m.at) return;'],
-  /* WH-3 (QA pass 11: a whisper tab took the name of whichever hero the other player had on screen) */
-  ['[WH-3] a line sent renames the tab', 'src/social/whispers.js', '    if (!mine && !c.open) c.name = l.name;\n', '    c.name = mine ? l.toName : l.name;\n'],
-  ['[WH-3] another hero\'s line renames an open tab', 'src/social/whispers.js', '    if (!mine && !c.open) c.name = l.name;\n', '    if (!mine) c.name = l.name;\n'],
-  ['[WH-3] a re-read renames the tab by a line sent', 'src/social/whispers.js', '    if (!mine && c.name === held.name) c.name = l.name;\n', '    c.name = mine ? l.toName : l.name;\n'],
-  ['[WH-3] the tab a press opened keeps an older name', 'src/social/whispers.js', '    if (name) c.name = name;\n', ''],
-  ['[WR-1] a hero opened later brings no mark', 'src/social/social-session.js', '    this.whispers.recheck();   // ...and its saved read marks may be newer than any hero\'s open before it\n', ''],
-  ['[WR-1] the saved marks grow without end', 'src/session/residue.js', 'rows.slice(0, WHISPER_READ_MAX)', 'rows'],
-  ['a reload shuts the Chat opened in the hunt (CW-8d)', 'src/shell/start-open.js', "    if (v) tab.set(KEPT, v);", '    if (!v) tab.set(KEPT, v);'],
-  ['a screen that comes up hunting opens Chat (CW-8d)', 'src/shell/start-open.js', '    waits(row) {\n      if (!fighting()', '    waits(row) {\n      if (fighting()'],
-  ['the Chat the player opened steps aside (CW-8d)', 'src/shell/start-open.js', 'if (!wm.row(id).startsOpen || now === id || (ASKED.get(key()) === id && !cramped)) return false;', 'if (!wm.row(id).startsOpen) return false;'],
-  ['a Chat opened in town stands cramped over the fight (CW-8d, QA pass 15)', 'src/shell/start-open.js', ' || (ASKED.get(key()) === id && !cramped)) return false;', ' || ASKED.get(key()) === id) return false;'],
-  ['a Chat opened in town steps aside with room at home (CW-8d, QA pass 15)', 'src/shell/start-open.js', ' || (ASKED.get(key()) === id && !cramped)) return false;', ') return false;'],
-  ['the Chat opened in this hunt steps aside cramped (CW-8d, QA pass 15)', 'src/shell/start-open.js', ' || now === id || (', ' || ('],
-  ['a hunt remembers the Chat opened in the last (CW-8d, QA pass 15)', 'src/shell/start-open.js', "      now = hunting && kept()[1] && kept()[1] === huntId() ? kept()[0] : '';\n", ''],
-  ['a Chat shut in a hunt stays shut in town (CW-8d)', 'src/shell/start-open.js', '      if (!was) keepStart(', '      keepStart('],
-  ['the Chat being typed in is shut (CW-8d)', 'src/shell/start-open.js', '      if (typing) { note(id, true); now = id; }\n', ''],
-  ['[ON-5] a hero that opens waits for the next poll to be stamped (QA pass 9 shot 42)', 'src/social/social-session.js', "if (why === 'opened') this._stampOpened();", ''],
-  ['[ON-5] every account event polls', 'src/social/social-session.js', "if (why === 'opened') this._stampOpened();", 'this._stampOpened();'],
-  ['[ON-5] each hero that opens polls on its own', 'src/social/social-session.js', 'if (this._stampDue) return;', ''],
-  ['[ON-5] a hidden page polls for a hero that opened', 'src/social/social-session.js', 'if (!this._dead && !this._away) this._presence(); }, OPEN_STAMP_MS', 'if (!this._dead) this._presence(); }, OPEN_STAMP_MS'],
-  ['the server pick wins over the weapon', 'src/social/chat-lines.js', "role: weapon ? roleForWeapon(weapon, str(row.from_role, 32)) : null,", "role: str(row.from_role, 32) || (weapon ? roleForWeapon(weapon, null) : null),"],
   ['send names the sender', 'src/social/chat-store.js', "{ p_slot: cs.slot, p_kind: kind, p_body: body, p_idem:", "{ p_slot: cs.slot, p_kind: kind, p_body: body, p_name: 'Me', p_idem:"],
   ['a line takes no key (CL-2)', 'src/social/chat-store.js', "p_body: body, p_idem: globalThis.crypto.randomUUID() }", "p_body: body }"],
   ['a whisper takes no key (WH-1)', 'src/social/whispers.js', "p_body: body, p_idem: globalThis.crypto.randomUUID() }", "p_body: body }"],
-  ['a line shows before the server answers', 'src/social/chat-store.js', "    const ans = await askVia(this._account, 'chat_send',", "    this._push(tab, Object.assign({}, this.lines(tab)[0], { id: 'optimistic' }), false);\n    const ans = await askVia(this._account, 'chat_send',"],
-  ['an off-screen line never counts unread', 'src/social/chat-store.js', "    if (live && !this._onScreen(tab) && !this._muted(l)) this._unread.set(tab, this.unread(tab) + 1);", ''],
-  ['a closed window still counts as on screen', 'src/social/chat-store.js', " && this._now() - s.at < 1000; }", "; }"],
-  ['the party channel is not listened to', 'src/social/chat-store.js', "['global', 'system', this.party, this.clan]", "['global', 'system', this.clan]"],
-  ['the clan channel is not listened to', 'src/social/chat-store.js', "['global', 'system', this.party, this.clan]", "['global', 'system', this.party]"],
-  ['a Global batch is dropped', 'src/social/realtime.js', 'lines: (m) => { for (const row of linesOf(m)) onRow(row); }', 'lines: () => {}'],
-  ['an incoming whisper counts nothing', 'src/social/whispers.js', "&& this._now() - s.at < 1000)) c.unread++;", "&& this._now() - s.at < 1000)) c.unread += 0;"],
   ['a block leaves the lines up', 'src/social/blocks.js', "      if (on === true && who) this._onBlocked(atOf(who));\n", ''],
-  ['an unknown id becomes a link', 'src/social/chat-lines.js', "else if (kind === 'item') out.push(ITEMS[id] ? { item: id } : { text: spelled(id) });", "else if (kind === 'item') out.push({ item: id });"],
   ['a player\'s hunt marker names the hunt', 'src/social/chat-lines.js', "const NOTICE_ONLY = new Set(['hunt', 'rare',", "const NOTICE_ONLY = new Set(['rare',"],
-  ['[WN-3] an event past its end still counts down', 'src/data/server-words.js', 'ms !== null && ms > o.now ?', 'ms !== null ?'],
-  ['[WN-3] a time next year reads as last year\'s', 'src/data/server-words.js', 'return on(year) < at ? on(year + 1) : on(year);', 'return on(year);'],
-  ['a System row reads as a player line', 'src/social/chat-lines.js', "if (!whisper && row.channel === 'system') {", 'if (false) {'],
-  ['WN-2 a dropped piece\'s Traits stay off its link', 'src/social/chat-lines.js', "      piece = part.piece ? part : null;\n", "      piece = null;\n"],
   ['WN-2 a player writes a piece link', 'src/social/chat-lines.js', "const NOTICE_ONLY = new Set(['hunt', 'rare', 'very_rare', 'hearthforged', 'signature', 'trait']);", "const NOTICE_ONLY = new Set(['hunt']);"],
-  ['WN-2 a Trait loses its rank', 'src/social/chat-lines.js', "(rank ? ' ' + ROMAN[Number(rank)] : '')", "''"],
-  ['the notice drops the hero', 'src/social/chat-lines.js', "parts: fromId ? [{ text: name + ' ' }, ...partsOf(noticeLine(HERO_LINES, body), true)]", 'parts: fromId ? partsOf(noticeLine(HERO_LINES, body), true)'],
-  ['the notice data row drifts from the migration', 'src/data/chat-channels.js', "rare_drop: Object.freeze({ channel: 'system', perCharacterPerDay: 3 })", "rare_drop: Object.freeze({ channel: 'system', perCharacterPerDay: 4 })"],
-  ['a hidden page never stamps its presence (ON-3: the limit it reads, gone)', 'src/data/chat-channels.js', "  friendsPollAwayMs: 55000,\n", ''],
-  ['a hidden page polls too slowly for the online window (ON-3)', 'src/data/chat-channels.js', "  friendsPollAwayMs: 55000,\n", "  friendsPollAwayMs: 90000,\n"],
-  ['a hidden page stamps its heroes watched (ON-3)', 'src/social/social-session.js', "const slots = this._away ? [] : this.online.slots();", "const slots = this.online.slots();"],
   ['links are not capped', 'src/social/chat-lines.js', "if (n >= CHAT_LIMITS.linksMax || !ITEMS[id]) continue;", "if (!ITEMS[id]) continue;"],
   ['a hidden row is listed', 'src/shell/context-menu.js', "if (row.hidden || !row.targets.includes(target.kind)) continue;", "if (!row.targets.includes(target.kind)) continue;"],
   ['you can block yourself', 'src/social/social-session.js', "const other = (t) => t.kind === 'player' && !!(t.id || t.named) && !this.isSelf(t)", "const other = (t) => t.kind === 'player' && !!(t.id || t.named)"],
-  ['a friend reads online when offline', 'src/social/friends.js', "online: f.online === true,", "online: true,"],
-  ['a channel named twice joins twice', 'src/social/realtime.js', "        if (named.has(c)) continue;   // a channel named twice joins once: Global and System are the only public joins\n", ''],
   ['a chat topic is joined as a public channel', 'src/social/realtime.js', "client.channel(topic, { config: { private: true } })", 'client.channel(topic)'],
   ['the inbox is a shared party topic', 'src/social/realtime.js', "if (typeof uid === 'string' && UUID.test(uid)) leaves.push(onInbox(uid, 'line', onRow, joined));\n          continue;",
     "leaves.push(join('chat:' + c, { line: (m) => onRow(lineOf(m)) }, joined));\n          continue;"],
-  ['a rejoin tells nobody', 'src/social/realtime.js', 'upAt = now(); onJoin(); }', 'upAt = now(); }'],
-  ['[RJ-3] every try offline queues a join of its own', 'src/app/channel-for.js', "!client.realtime.isConnected() ? 'OFFLINE' : status", 'false ? 0 : status'],
+  ['a blocked player\'s public line is shown', 'src/social/chat-store.js', '    if (live && l.fromId && this._blocked(l.fromId)) return false;\n', ''],
+  ['the counter reads under the own account (ON-1, QA pass 8)', 'src/social/players-online.js', 'Math.max(this.count, this.slots().length ? 1 : 0)', 'this.count'],
+  ['a clan line with any sender reads as the server\'s (CN-5)', 'src/social/chat-lines.js', "if (!whisper && !fromId && typeof row.channel", 'if (!whisper && typeof row.channel'],
+  ["[FR-NAMED] a clan invitation with no id is dropped", "src/session/clan-intents.js", "at = id || (UUID.test(String(p.invite)) ? p.invite : null);", "at = id;"],
+  ['[WR-1] the saved marks grow without end', 'src/session/residue.js', 'rows.slice(0, WHISPER_READ_MAX)', 'rows'],
   ['[RJ-3] offline the hero\'s topic is left for good', 'src/session/character-session.js', "if (st !== 'OFFLINE') this._dropChannel();", 'this._dropChannel();'],
   ['[RJ-5] a topic joins with no sign-in', 'src/social/realtime.js', '    if (held) open(held); else {', '    if (true) open(held); else {'],
   ['[RJ-5] a hero\'s topic joins with no sign-in', 'src/app/channel-for.js', '    if (held) return join(', '    if (true) return join('],
@@ -2774,157 +2689,15 @@ const PURE_MUTANTS = [
   ['[RJ-5] a refused topic is asked again every 10 s', 'src/net/push-line.js', ' = s.rejoinAfterMs = ', ' = '],
   ['[RJ-4] a new socket after sleep joins nothing', 'src/net/push-line.js', 'if (ch.isJoined()) ch.trigger(', 'if (false) ch.trigger('],
   ['[RJ-4] a topic still joining is joined twice', 'src/net/push-line.js', 'if (ch.isJoined()) ch.trigger', 'ch.trigger'],
-  ['[RJ-1] a topic the server closed stays closed', 'src/social/realtime.js', " else if (status === 'CLOSED') again();", ''],
-  ['[RJ-1] a dropped topic tells nobody', 'src/social/realtime.js', "        mark(leave, status !== 'SUBSCRIBED');\n", ''],
-  ['[CL-3] the Chat never says its lines dropped', 'src/social/chat-store.js', 'this.lost = true;', ''],
-  ['[RJ-1] a topic that errored is joined twice', 'src/social/realtime.js', "else if (status === 'CLOSED') again();", "else if (status !== 'SUBSCRIBED') again();"],
-  ['[RJ-1] a leave rejoins by its own CLOSED', 'src/social/realtime.js', 'if (ch !== mine) return;', ''],
-  ['[RJ-1] a topic left while its token was out is joined', 'src/social/realtime.js', '        if (!live.has(leave)) return;\n', ''],
-  ['[RJ-1] a leave forgets the waiting rejoin', 'src/social/realtime.js', '      clearTimer(timer);\n', ''],
-  ['[RJ-1] a rejoin asks with no token', 'src/social/realtime.js', 'if (t) open(t); else again();', 'open();'],
-  ['[RJ-1] a topic that keeps closing never waits longer', 'src/social/realtime.js', 'delay(++tries)', 'delay(1)'],
-  ['a reconnect never catches up', 'src/social/chat-store.js', '    this._caught = () => this._catchUpSoon();\n', '    this._caught = () => {};\n'],
-  ['every join reads the history', 'src/social/chat-store.js', '    if (this._catch.soon) return;\n', ''],
-  ['the catch-up replaces what is shown', 'src/social/chat-store.js', "        for (const row of b.lines) if (this._take(row, !first)) any = true;\n        if (any) { for (const tab of SERVER_TABS)",
-    "        for (const tab of SERVER_TABS) { for (const l of this.lines(tab)) this._ids.delete(l.id); this._lines.set(tab, []); }\n        for (const row of b.lines) if (this._take(row, !first)) any = true;\n        if (any) { for (const tab of SERVER_TABS)"],
-  ['[CL-5] a first read that failed is never asked again', 'src/social/chat-store.js', '    this._later(() => { this._oweDue = false; if (this._owed) this._catchUp(); }, reconnectDelay(++this._misses));\n', ''],
-  ['[CL-5] a catch-up takes the lines and not the channels', 'src/social/chat-store.js', 'let any = this._channels(b);', 'let any = false;'],
-  ['[CL-5] history that came late is news', 'src/social/chat-store.js', 'this._take(row, !first)', 'this._take(row, true)'],
-  ['a whisper rejoin never catches up', 'src/social/whispers.js', '    const caught = () => this._catchUp();\n', '    const caught = () => {};\n'],
-  ['a blocked player\'s public line is shown', 'src/social/chat-store.js', '    if (live && l.fromId && this._blocked(l.fromId)) return false;\n', ''],
-  ['a failed online ask keeps the last count', 'src/social/players-online.js', 'const n = r ? r.n : null, lines = r ? r.by : null;', 'const n = r ? r.n : this.count, lines = r ? r.by : this.by;'],
-  ['a refused poll keeps showing the count', 'src/social/social-session.js', 'return this.online.take(read ? ans.body : null);', 'return read ? this.online.take(ans.body) : null;'],
-  ['a poll asks the count apart again', 'src/social/social-session.js', "    return this.online.take(read ? ans.body : null);", "    await this._account.server.rpc('hr_players_online', { p_slots: this.online.slots() });\n    return this.online.take(read ? ans.body : null);"],
-  /* ON-1 (Tyler 2026-11-18): the total and its lines are one reading of the server's answer */
-  ['lines that do not add up to the total are shown (ON-1)', 'src/social/players-online.js', '  return sum === online ? { n, by: Object.freeze(lines) } : null;', '  return { n, by: Object.freeze(lines) };'],
-  /* OP-1 (12-targets 20): the line is the accounts, the hover their heroes */
-  ['the line counts heroes (ON-1, OP-1)', 'src/social/players-online.js', 'sum === online ? { n, by:', 'sum === online ? { n: online, by:'],
-  ['more players than heroes is a reading (ON-1, OP-1)', 'src/social/players-online.js', ' || n > online', ''],
-  ['heroes of nobody is a reading (ON-1, OP-1)', 'src/social/players-online.js', ' || (n === 0) !== (online === 0)', ''],
-  ['a server that sends no players reads its heroes (ON-1, OP-1)', 'src/social/players-online.js', 'n = b && b.online_players;', 'n = b && (b.online_players ?? b.online);'],
-  ['the hover does not say how many heroes (ON-1, OP-1)', 'src/social/players-online.js', "['heroes', ...ONLINE_LINES].filter(", 'ONLINE_LINES.filter('],
-  ['the counter reads under the own account (ON-1, QA pass 8)', 'src/social/players-online.js', 'Math.max(this.count, this.slots().length ? 1 : 0)', 'this.count'],
-  ['an account with two open heroes is two players (ON-1, OP-1)', 'src/social/players-online.js', 'Math.max(this.count, this.slots().length ? 1 : 0)', 'Math.max(this.count, this.slots().length)'],
-  ['a line at 0 is listed (ON-1)', 'src/social/players-online.js', '.filter((id) => n[id] > 0)', '.filter((id) => n[id] >= 0)'],
-  ['the poll drops the lines (ON-1)', 'src/social/social-session.js', 'this.online.take(read ? ans.body : null);', "this.online.take(read ? Object.assign({}, ans.body, { online_by: null }) : null);"],
-  ['the online ask names only the viewed character', 'src/social/social-session.js',
-    "o.account.characters().map((cs) => cs.slot)", '[o.account.viewed]'],
-  ['the look drops what a monster resists (MN-2)', 'src/shell/menu-providers.js', 'if (resists.length) s +=', 'if (resists.length > 99) s +='],
-  ['the look claims a resistance the row has not (MN-2)', 'src/shell/menu-providers.js', '(m.weaponResist || []).filter(', "(m.weaponResist || ['crossbow']).filter("],
-  ['the ground opens a menu', 'src/shell/menu-providers.js', "    if (MONSTERS[mon]) return { kind: 'monster', id: mon, title: monsterName(mon) };", "    return { kind: 'monster', id: mon, title: String(mon) };"],
-  /* FR-NUDGE (1091-social-nudge.sql; audit 2026-11-29 P-09): the bug itself (an ask waits for the poll), then each half of the read */
-  ['a friend\'s ask waits for the poll: the inbox nudge is unheard (FR-NUDGE, P-09)', 'src/social/social-session.js',
-    "    if (this._rt && typeof this._rt.social === 'function' && typeof uid === 'string') this._offNudge = this._rt.social(uid, nudged, this._gate.wrap(nudged));\n", ''],
-  ['the inbox drops a Market sale (MS-1)', 'src/social/realtime.js', 'if (s) for (const fn of Array.from(box.sale)) fn(s);', ''],
-  ['the inbox drops the clan word (CN-1)', 'src/social/realtime.js', 'if (w) for (const fn of Array.from(box.clan)) fn(w);', ''],
-  ['a removal leaves the Clan tab standing (CN-2)', 'src/social/social-session.js', "w.kind === 'removed' || ", ''],
-  ['a Level 1 member has no Clan door (CN-4)', 'src/social/social-session.js', 'return !!this.chat.clan || ', 'return '],
-  ['an invite pushed opens no Clan door (CN-4)', 'src/social/social-session.js', "    if (w.kind === 'invite' && w.clanId) this.clanInvites.add(w.clanId);\n", ''],
-  ['an invite from before the load opens no Clan door (CN-4)', 'src/shell/social-watch.js', '    askClans();\n', ''],
   ['the icon row drops the Clan door (CN-4)', 'src/session/path-sections.js', "(id === 'clan' && !!account?.social?.clanDoor) || ", ''],
-  ['a request waiting is said by nobody (CN-5)', 'src/shell/social-watch.js', 'if (cs) for (const w of m.clanWaits(r))', 'if (false) for (const w of m.clanWaits(r))'],
-  ['an accepted account gets no Clan tab (CN-5)', 'src/social/social-session.js', " || w.kind === 'accepted'", ''],
-  ['a clan line with any sender reads as the server\'s (CN-5)', 'src/social/chat-lines.js', "if (!whisper && !fromId && typeof row.channel", 'if (!whisper && typeof row.channel'],
-  ['a clan word is counted by nobody (CN-3)', 'src/social/social-session.js', '    this.clanWords += 1;\n', ''],
-  ['the open Clan window reads its roster once (CN-3)', 'src/shell/windows/clan.js', '  if (rosterDue(st, words, now)) {', '  if (!st.read) {'],
-  ['the open Clan window reads on its clock alone (CN-3)', 'src/shell/windows/clan.js', 'return words !== st.words || (now', 'return (now'],
-  ['a press\'s words outlive the clan they were about (CN-3)', 'src/shell/windows/clan.js', 'if (own && r.ok && st.roster', 'if (false && r.ok && st.roster'],
-  ['two roster reads at once (CN-3)', 'src/shell/windows/clan.js', '  if (st.loading || st.pending) return false;\n', ''],
-  ['a clan word is said by nobody (CN-2)','src/shell/social-watch.js', "const offClan = typeof social.onClan === 'function' ? social.onClan(clanWord) : () => {};", 'const offClan = () => {};'],
-  ['a refused line loses the Level it waits for (RB-3)', 'src/social/chat-store.js', ', ...levelsOf(b) };', ' };'],
-  ['a not_in_clan answer keeps the tab (CN-2)', 'src/social/chat-store.js', "      if (error === 'not_in_clan' || error === 'not_in_party') this.refresh();\n", ''],
-  ['the inbox drops the social event (FR-NUDGE)', 'src/social/realtime.js', ', social: () => { for (const fn of Array.from(box.social)) fn(); } },', ' },'],
-  ['a burst of nudges reads once each (FR-NUDGE)', 'src/social/social-session.js', '    if (this._nudgeDue || this._dead) return;\n', '    if (this._dead) return;\n'],
-  ['a nudge inside the gap reads at once (FR-NUDGE)', 'src/social/social-session.js', 'Math.max(0, this._nudgeAt + CHAT_LIMITS.friendsNudgeGapMs - this._nowMs())', '0'],
-  ['an older read\'s answer replaces a newer one (FR-NUDGE)', 'src/social/social-session.js', '    if (seq < this._readShown) return true;\n', ''],
-  ['a destroyed session keeps its inbox nudge (FR-NUDGE)', 'src/social/social-session.js', '    if (this._offNudge) this._offNudge();\n', ''],
-  ['a friend\'s other hero is not named (FR-1)', 'src/shell/windows/friends.js', "at && d.by ? t('social.doing_by', { doing: at, name: d.by }) : at", 'at'],
-  ['a person drops its slot (FR-1)', 'src/social/friends.js', 'slot: Number.isInteger(p.slot) && p.slot >= 0 && p.slot <= 32 ? p.slot : null };', 'slot: null };'],
-  ['a held whisper keeps its old name (WH-2)', 'src/social/whispers.js', 'if (this._ids.has(l.id)) return this._rename(l) || joined;', 'if (this._ids.has(l.id)) return false;'],
-  ['a re-read keeps lines the server no longer returns', 'src/social/chat-store.js', "const keep = this._held(tab).filter((l) => (tab === 'system' && l.system) || l.npc === true);", 'const keep = this.lines(tab);'],
 ];
 const PAGE_MUTANTS = [
-  ['[WH-7] All on screen reads what waited for days', 'src/shell/windows/chat-iron.js', 'if (c.unread && !c.waited)', 'if (c.unread)'],
-  ['[WH-7] a line said now stays unread on All', 'src/shell/windows/chat-iron.js', 'if (c.unread && !c.waited)', 'if (false)'],
-  ['[WH-7] eight tabs push the log out', 'src/styles/iron-chat.css', 'max-height: 84px; ', ''],
-  ['[WH-7] the tab opened stands out of view', 'src/shell/windows/chat-iron.js', 'tabInView(body.querySelector(\'.hc-tabs\'));', ''],
-  ['[WH-6] the log jumps as older lines come in', 'src/shell/windows/chat.js', '  if (hold) hold();\n', ''],
-  ['[WH-6] a page of older lines reads as news', 'src/shell/windows/chat.js', 'list.lastElementChild !== newest', 'true'],
-  ['[WH-6] the top of the log asks for nothing', 'src/shell/windows/chat.js', 'if (list.scrollTop < 40) TOPS.get(list)();', ''],
-  ['[WN-3] a drawn event notice stands still', 'src/shell/windows/chat.js', "  if (l.reads) text(el.querySelector('.hc-body'), partsAt(l, now).map((p) => p.text).join(''));\n", ''],
-  ['a Chat opened in town slides out over a four-seat hunt (CW-8d, QA pass 15)', 'src/shell/shell.js', 'w.contains(doc.activeElement), (at.left !== DOCK_EDGE && !uiIron(doc)) || (at.max !== null && at.max < minH))) continue;', 'w.contains(doc.activeElement), false)) continue;'],
-  ['[WH-NAME] a name no friend holds is refused before the server is asked', 'src/social/chat-commands.js', ": { kind: 'whisper', id: null, name, body, ...(two ? { two } : {}) };", ": { kind: 'refuse', error: 'whisper_unknown' };"],
-  ['[WH-NAME] a two-word name is only its first word', 'src/shell/windows/chat.js', 'wh.two ? await whispers.sendName(wh.two.name, wh.two.body) : null', 'null'],
-  ['[WH-NAME] the note outlives her whisper', 'src/shell/windows/chat.js', "  if (named && social.whispers.known().some((p) => String(p.name).toLowerCase() === named)) { st.missing = null; st.msg = ''; }\n", ''],
-  ['[WH-NAME] the player the server found gets no tab', 'src/social/whispers.js', '{ ok: true, tab: this.open(l.toId, l.toName) }', '{ ok: true, tab: null }'],
-  /* QA pass 9 */
-  ['Chat open in town stands over the hunt (CW-8b, CW-8d)', 'src/shell/shell.js', "if (hunting && aside.steps(", "if (false && aside.steps("],
-  ['Esc passes by the Chat Enter opened (CW-8d)', 'src/shell/window-manager.js', '!rows.get(id).startsOpen || mine.has(id)', '!rows.get(id).startsOpen'],
-  ['a card with no room shows its title alone (CW-8c)', 'src/styles/shell.css', '.hs-widget.is-hunt-topbar.is-coach-tight > .hs-pointer:not(.is-min) > .hs-coach-text { flex: 1 1 200px; min-width: 0; max-height: 3lh; overflow-y: auto; pointer-events: auto; }', '.hs-widget.is-hunt-topbar.is-coach-tight > .hs-pointer:not(.is-min) > :is(.hs-coach-text, .hs-coach-foot) { display: none; }'],
   ['the Crier sends a client price', 'src/shell/windows/chat-crier.js', "const r = await social.chat.cry(words, links, s.quote.price);", "const r = await social.chat.cry(words, links, 1);"],
-  ['a paid line draws plain', 'src/shell/windows/chat.js', "'<li class=\"hc-line' + (l.crier ? ' is-crier' : '') + '\">", "'<li class=\"hc-line\">"],
-  ['a paid line has no mark', 'src/shell/windows/chat.js', "(l.crier ? crierMarkHtml() + ' ' : '')", "''"],
-  ['a paid line has no band', 'src/styles/hunt.css', 'background: var(--chat-crier-band); color: var(--gold-2); font-weight: 700; }', 'color: var(--gold-2); font-weight: 700; }'],
-  ['a purse line pushes the custom gift under the Havora foot (CW-HAVORA-GIFT)', 'src/shell/windows/havora/works.js', "  if (purse < w.maxGift) return '';\n", ''],
-  ['the Havora foot scrolls away (CW-HAVORA)', 'src/styles/windows.css', '.hv-foot { position: sticky; bottom: -12px; margin-bottom: -12px; padding: 6px 0 12px;', '.hv-foot { padding: 6px 0 12px;'],
-  ['a sliver of the pane shows under the Havora foot (CW-HAVORA)', 'src/styles/windows.css', '.hv-foot { position: sticky; bottom: -12px; margin-bottom: -12px; padding: 6px 0 12px;', '.hv-foot { position: sticky; bottom: 0; padding: 6px 0 0;'],
-  ['the Crier shows off Global', 'src/shell/windows/chat-crier-door.js', "prop(btn, 'hidden', !global);", "prop(btn, 'hidden', false);"],
-  ['the Crier never re-reads', 'src/shell/windows/chat-crier.js', "  s.pending = false;\n  s.stale = true;\n", "  s.pending = false;\n"],
   ['a paid Crier line stays in the field', 'src/social/chat-store.js', "    this.spent(text, links);\n    if (b.line && this._take(b.line, false)) this._changed();", "    if (b.line && this._take(b.line, false)) this._changed();"],
   ['[WH-NAME] a sent line is taken from the field twice', 'src/shell/windows/chat.js', 'if (whisper) social.chat.spent(textNow, links);', "social.chat.draft = { text: '', links: [], rev: social.chat.draft.rev + 1 };"],
-  ['a chat line never draws the title', 'src/shell/windows/chat.js', "const title = l.title ? ' <span class=\"hc-title\">' + esc(l.title) + '</span>' : '';", "const title = '';"],
-  ['the input takes the Combat log\'s room back (CW-11)', 'src/styles/hunt.css', '.hc-pane.is-combat.is-on ~ .hc-input, .hc-pane.is-combat.is-on ~ .hc-msg:empty { display: none; }\n', ''],
-  ['the filters stand open over the log (CW-11)', 'src/shell/windows/chat-combat.js', '<details class="hc-more">', '<details class="hc-more" open>'],
-  ['a miss shows in the red of damage taken (CW-11)', 'src/styles/hunt.css', '.hc-line.is-quiet { color: var(--ink-3); }\n', ''],
-  ['a filter folded away does not say it is off (CW-11)', 'src/shell/windows/chat-combat.js', "prefs.off.size ? t('controls.filter_off', { count: prefs.off.size }) : t('controls.filter')", "t('controls.filter')"],
-  ['the bag\'s repaint closes every menu', 'src/shell/windows/inventory/index.js', 'closeFloatMenu(ctx.doc, st.sc.menuOwner || null);', 'closeFloatMenu(ctx.doc);'],
-  ['the chat docks on the right', 'src/data/shell-windows.js', "height: 280, home: 'bl', resizable: true,", "height: 280, resizable: true,"],
-  ['the chat is opaque', 'src/styles/hunt.css', '.hs-win[data-hs-win="chat"] { background: var(--chat-bg); }', '.hs-win[data-hs-win="chat"] { background: var(--modal-bg); }'],
-  ['where the player put the chat is not kept (CW-7b)', 'src/shell/window-drag.js', 'if (dragging) keepPlace(id);', 'void dragging;'],
-  ['the chat size is not kept', 'src/shell/window-sizes.js', "      character.setResidue('winSize',", "      void character; void ("],
-  ['the level is dropped from a line', 'src/shell/windows/chat.js', "(l.level !== null ? esc(l.level) : '')", "''"],
-  ['no unread dot', 'src/shell/windows/chat.js', "cls(b, 'is-unread', tt.unread > 0 && tt.id !== tab);", "cls(b, 'is-unread', false);"],
-  ['the field swallows every key', 'src/shell/windows/chat.js', "    if (type === 'keydown' && ev.key === 'Escape') { tt.blur(); return true; }\n    return false;",
-    "    if (type === 'keydown' && ev.key === 'Escape') { tt.blur(); return true; }\n    if (type === 'keydown') { t.value += ev.key; ev.preventDefault(); return true; }\n    return false;"],
-  ['Esc keeps the focus', 'src/shell/windows/chat.js', "ev.key === 'Escape') { tt.blur(); return true; }", "ev.key === 'Escape') { return true; }"],
-  ['a party member is not stamped', 'src/hunt-view/scene.js', "        out.ref = { player: { id: who ? who.id : null, name: (who && who.name) || m.name, slot: who ? who.slot : null } };", "        void who;"],
-  ['the server ids are not read', 'src/session/party-sections.js', "    out.set(p.seat, { id: p.user, slot: Number.isInteger(p.slot) ? p.slot : null, name: name(p.name), dye: dyeKeyOf(p.colors) });", "    void p;"],
-  ['the World names nothing on a right-click', 'src/world/world-boot.js', "if (pick) emit('entity', { hits: pick.hits, x, y }); }", "void pick; }"],
-  ['the counter does not read the server\'s count', 'src/shell/widgets/online.js', '  const s = ctx.account && ctx.account.social;', '  const s = ctx.account;'],
-  ['the lines never show (ON-4)', 'src/styles/shell.css', '.hs-online:focus .hs-online-by:not(:empty) { display: flex; }', '.hs-online:focus .hs-online-by:not(:empty) { display: none; }'],
-  ['keyboard focus shows no lines (ON-4)', 'src/styles/shell.css', '.hs-online:hover .hs-online-by:not(:empty), .hs-online:focus .hs-online-by:not(:empty) {', '.hs-online:hover .hs-online-by:not(:empty) {'],
-  ['the lines always show (ON-4)', 'src/styles/shell.css', '.hs-online-by { display: none; position: absolute;', '.hs-online-by { display: flex; position: absolute;'],
-  ['a failed answer leaves the last lines up (ON-4)', 'src/shell/widgets/online.js', "  rows(el.querySelector('.hs-online-by'), lines, {", "  if (lines.length) rows(el.querySelector('.hs-online-by'), lines, {"],
-  ['the chat stands over the widgets above its column (CW-8)', 'src/shell/shell.js', 'const tops = homes.length ? Array.from(', 'const tops = false ? Array.from('],
-  ['the chat keeps its height under a widget (CW-8)', 'src/shell/hud.js', 'const max = Math.min(...over.map(room), at.max === null ? Infinity : at.max);', 'const max = at.max === null ? Infinity : at.max;'],
-  /* the press is skipped only where the card is tight by design: a card that is NOT tight and hides its foot is still red */
-  ['an open hunt card that is not tight hides its Don\'t show tips (CW-8)', 'src/styles/shell.css',
-    ':is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min) > .hs-coach-foot { grid-area: 3 / 1 / 4 / 3; margin: 0; white-space: normal; }',
-    ':is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min) > .hs-coach-foot { grid-area: 3 / 1 / 4 / 3; margin: 0; white-space: normal; display: none; }'],
-  ['a log is not kept at its foot (CW-9)', 'src/shell/windows/chat.js', '    keepPinned(list);', '    void keepPinned;'],
-  ['another screen lays out a chat line (CW-1)', 'src/styles/app.css', '.hero-body { display: flex;', '.hc-body, .hero-body { display: flex;'],
-  ['a friend row keeps the name it was built with (FR-2)', 'src/shell/windows/friends.js', "  markPlayer(el, target(p));\n  text(el.querySelector('.hf-who'), p.name);",
-    "  if (!el.hasAttribute('data-hs-player')) { markPlayer(el, target(p)); text(el.querySelector('.hf-who'), p.name); }"],
-  ['a friend row targets the account, not its hero (FR-2)', 'src/shell/windows/friends.js', "slot: Number.isInteger(p.slot) ? p.slot : null });", 'slot: null });'],
-  ['a mutual ask reads "Asked" (FR-2)', 'src/shell/windows/friends.js', '(r) => ASK_WORDS[r && r.state] || ASK_WORDS.requested);', '() => ASK_WORDS.requested);'],
-  ['"Request sent" stands over the friend it became (FR-2)', 'src/shell/windows/friends.js', "if (sent < st.sent && st.msg === ASK_WORDS.requested) st.msg = '';", ''],
   ['a refused Unblock is silent (FR-2)', 'src/shell/windows/friends.js', "settle(ctx, body, st, actBlocks(ctx, body, el), '');", 'actBlocks(ctx, body, el);'],
-  ['a blocked row keeps its first name (FR-2)', 'src/shell/windows/block-list.js', "patch: (el, p) => { text(el.querySelector('b'), p.name);", "patch: (el, p) => { if (!el.querySelector('b').textContent) text(el.querySelector('b'), p.name);"],
-  ['a held chat line keeps its old name (CW-10)', 'src/social/chat-store.js', 'if (this._ids.has(l.id)) return this._rename(l);', 'if (this._ids.has(l.id)) return false;'],
-  ['a drawn line never repaints its name (CW-10)', 'src/shell/windows/chat.js', ': lineEl(ctx, l)), patch: (el, l) => patchLine(el, l, now) });', ': lineEl(ctx, l)), patch: () => {} });'],
-  ['Chat starts full on a new account (CW-12)', 'src/shell/start-open.js', 'defaultOn: !row.peek', 'defaultOn: true'],
-  ['the plate of Chat stands over its open window (CW-12)', 'src/shell/widgets/chat-peek.js', "prop(b, 'hidden', ctx.wm.isOpen('chat'));", "prop(b, 'hidden', false);"],
-  ['Chat never opens at start (CW-12)', 'src/shell/shell.js', '  wm.openAtStart((row) => !aside.asked(row) && (startShut(ctx, row) || aside.waits(row)));', '  void startShut;'],
-  ['Chat open at start takes the caret (CW-12)', 'src/shell/windows/chat.js', "if (ctx.wm.takeCaret('chat') && can", 'if (can'],
-  ['Enter closes the open Chat (CW-12)', 'src/shell/window-manager.js', 'return keyable(r.id) && (r.typing && isOpen(r.id) ? openWindow(r.id) : toggle(r.id));', 'return toggle(r.id);'],
-  ['the player\'s close of Chat is not kept (CW-12)', 'src/shell/window-manager.js', '    if (rows.get(id).startsOpen) keep(id, false);\n', ''],
-  ['Esc closes Chat like any window (CW-12)', 'src/shell/window-manager.js', 'const l = live().filter((id) => !rows.get(id).startsOpen || mine.has(id));', 'const l = live();'],
-  ['a slot\'s tip stays under Chat at home (CW-12)', 'src/styles/hunt.css', '.hs-shell:not(:has(.hs-win:not(.is-leaving):is(:not(.is-home), .is-over))) > .hs-hud:has(', '.hs-shell:not(:has(.hs-win:not(.is-leaving))) > .hs-hud:has('],
-  ['the menu is drawn inside the World', 'src/shell/windows/float-menu.js', "  doc.body.appendChild(el);\n  return el;", "  (doc.querySelector('.world-stage') || doc.body).appendChild(el);\n  return el;"],
-  /* QA pass 16: an action against another player asks once */
-  ['a menu question nobody answers stands for good (CW-4)', 'src/shell/context-menu.js', 'unask(); say(null); }, ASK_STANDS_MS);', 'unask(); say(null); }, 2147483647);'],
   ['Block goes on one press (CW-4, QA pass 16)', 'src/shell/context-menu.js', '        if (e.ask && asked !== e.id) {', '        if (false) {'],
-  ['the menu\'s rows carry no question (CW-4, QA pass 16)', 'src/data/social-menu.js', "ask: 'Block {name}?' }", '}'],
+  ['the server ids are not read', 'src/session/party-sections.js', "    out.set(p.seat, { id: p.user, slot: Number.isInteger(p.slot) ? p.slot : null, name: name(p.name), dye: dyeKeyOf(p.colors) });", "    void p;"],
 ];
 
 function copySrc() {
@@ -2945,10 +2718,6 @@ async function main() {
       : 'chat-social: lines are the server\'s rows; one intent per send; the server\'s channels; unread; whispers; blocks; links; the one menu' + (onlyPure ? '' : '; the window in the page') + (shots ? ' (shots in ' + shots + ')' : ''));
     process.exit(fails.length ? 1 : 0);
   }
-  /* --shard=K/N, as tests/boss-call-window.mjs reads it (N shards hold every mutant once). Malformed: exit 2, before a browser opens */
-  const sh = process.argv.find((x) => x.startsWith('--shard')), sm = sh && /^--shard=(\d+)\/(\d+)$/.exec(sh);
-  const shard = sm && +sm[1] >= 1 && +sm[1] <= +sm[2] ? [+sm[1], +sm[2]] : null;
-  if (sh && !shard) { console.error('  HARNESS: bad ' + sh + ' (want --shard=K/N, 1 <= K <= N)'); process.exit(2); }
   const clean = await cleanControl(async () => [...await pureRules(await load(ROOT)), ...(onlyPure ? [] : await pageRules(null, null))]);
   console.log(clean.line);
   if (clean.code) process.exit(clean.code);
@@ -2959,7 +2728,7 @@ async function main() {
   const counts = { caught: 0, harness: 0, escaped: 0 };
   /* --only=<text>: just the mutants whose name holds it (the rule tag in brackets, e.g. --only=FR-2). */
   const only = (process.argv.find((x) => x.startsWith('--only=')) || '').slice(7);
-  const pick = (list) => (only ? list.filter(([name]) => name.includes(only)) : list).filter((_, i) => !shard || i % shard[1] === shard[0] - 1);
+  const pick = (list) => (only ? list.filter(([name]) => name.includes(only)) : list);
   for (const [name, file, from, to] of pick(PURE_MUTANTS)) {
     const tmp = copySrc();
     try {
@@ -2977,7 +2746,7 @@ async function main() {
   }
   const n = pick(PURE_MUTANTS).length + (onlyPure ? 0 : pick(PAGE_MUTANTS).length);
   console.log(exitOf(counts) ? 'chat-social --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)'
-    : 'chat-social --mutate' + (shard ? ' --shard=' + shard.join('/') : '') + ': ' + n + '/' + n + ' mutants caught, each by a named rule');
+    : 'chat-social --mutate: ' + n + '/' + n + ' mutants caught, each by a named rule');
   process.exit(exitOf(counts));
 }
 

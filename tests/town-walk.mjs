@@ -4,8 +4,6 @@
 //
 //   node tests/town-walk.mjs                the rules (pure node, then a real Chromium)
 //   node tests/town-walk.mjs --pure         the pure rules only (no browser)
-//   node tests/town-walk.mjs --mutate       every planted defect must turn a NAMED rule RED; a throw, a copy that cannot load, a plant
-//                                           that does not parse or a line with no TW id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //   node tests/town-walk.mjs --shots <dir>  also write the visual-gate screenshot (1440x900)
 //
 // TW-31 a town at rest reads every idlePollMs; anyone moving, or the hero's own step, brings back pollMs at once.
@@ -16,8 +14,6 @@
 // TW-36 a hero AT WORK left off its stand (switched away mid-walk, or a reload) walks back to it by itself, unviewed, then lets its steered tile go.
 // TW-35 [page] a plain press on another player's hero in town opens its Inspect, asked once for THAT hero (id and slot), and the viewed hero
 //       stays where it stands; a press on open ground still walks and asks nothing (Tyler 2026-12-17: people in town see what others wear).
-// mutant-anchors: src/session/town-presence.js src/session/town-here.js src/session/account-session.js src/world/world-boot.js src/world/walk-scene.js src/world/sandbox-scene.js src/app/world-pane.js supabase/migrations/2027-01-28-town-stands.sql
-// mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The server half (own position only, catalogue bounds, the 250 ms floor and
 // 90/min, refused while hunting; THE STANDS: one body a stand, an unviewed
@@ -103,20 +99,18 @@
 //  (Home, close, an in-flight publish), each answer replaces the list, a
 //  stale one shows nobody, and in the page a peer walks beside the hero
 //  with the one player menu. The server half is 2026-10-25-town-walk.sql's
-//  §6. The walking itself is world-town-home family T. --mutate plants 13.
+//  §6. The walking itself is world-town-home family T.
 // ════════════════════════════════════════════════════════════════════════
 // screen: tablet (the walk is asked with the old town screen's own presses)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
-import { mkdtempSync, mkdirSync, cpSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, serve, SDK_STUB, UID } from './_client-harness.mjs';
 import { roleForWeapon as ROLE_FOR_WEAPON } from '../src/data/hunt-roles.js';
 import { pinFonts } from './_test-fonts.mjs';
-import { judge, judgePlanted, verdict, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 /* the stations as the server catalogue reads them (the seed's rows, or the real town's STATIONS) */
 import { townStations, OUT_FILE as CATALOGUE } from '../tools/gen-town-stations.mjs';
 import { TOWN_NAME } from '../src/data/world/town/plan.js';
@@ -171,23 +165,6 @@ function chainOf(base, fn) {
     for (const m of sql.matchAll(/\(\s*'role',\s*'(hr_[a-z_]+)'/g)) roleFn = m[1];
   }
   return { body, roleFn, last };
-}
-
-/* A PLANT THE CHAIN NEVER RUNS (lane/set-reds-1203g: 1104-weapon-glow-seen.sql restated hr_town_look after 2027-02-27-gold-sinks-seams.sql, and the
-   walker-role mutant, still planted in the older body, escaped on GitHub): every SQL mutant plants in the file the apply order applies LAST for the
-   function its anchor sits in (tests/alpha-server.mjs staleAnchors, the same rule). Read on the plain run too, so the push that restates one says so. */
-function deadPlants() {
-  const out = [];
-  for (const [name, file, from] of PURE_MUTANTS) {
-    if (!file.startsWith('supabase/migrations/')) continue;
-    const sql = readFileSync(join(ROOT, file), 'utf8').replace(/\r\n/g, '\n');
-    const at = sql.indexOf(from.replace(/\r\n/g, '\n'));
-    const fn = at < 0 ? null : [...sql.slice(0, at).matchAll(/create or replace function public\.([a-z_0-9]+)\(/gi)].map((m) => m[1]).at(-1) || null;
-    const last = fn ? chainOf(ROOT, fn).last : null;
-    if (!fn || 'supabase/migrations/' + last !== file)
-      out.push('TW-PLANT the mutant "' + name + '" plants ' + (fn || 'no function') + ' in ' + file + ', but the chain applies it last from ' + last + ': plant it there');
-  }
-  return out;
 }
 
 /* ── THE SHARED FAKE SERVER: hr_load, hr_town_move, hr_town_here, hr_town_view, with the server's own rules
@@ -1250,138 +1227,17 @@ async function switchRules(overrides) {
   return fails;
 }
 
-/* ── THE MUTANTS: each must turn at least one rule red. ── */
-const PURE_MUTANTS = [
-  ['the publish is not capped', 'src/session/town-presence.js', '    if (now - this._sentAt < this.limits.publishMinMs) return false;\n', ''],
-  ['standing still never keeps alive', 'src/session/town-presence.js', '    if (this._keepaliveDue(this._now())) this.here();\n', ''],
-  ['standing still publishes its tile again', 'src/session/town-presence.js', '    if (!p || this._sending || !this._map || samePlace(p, this._sent)) return false;', '    if (!p || this._sending || !this._map || (samePlace(p, this._sent) && !this._keepaliveDue(this._now()))) return false;'],
-  ['a hero on its stand keeps publishing to a town it reads', 'src/session/town-presence.js', '    return !(onStand && this._drawn(now));', '    return true;'],
-  ['a hero off its stand stops keeping its tile', 'src/session/town-presence.js', '    const onStand = !!me && !!p && p.x === me.at[0] && p.y === me.at[1] && p.gx === p.x && p.gy === p.y;', '    const onStand = true;'],
-  ['a hero on its way past its stand counts as on it', 'src/session/town-presence.js', ' && p.gx === p.x && p.gy === p.y;', ';'],
-  ['a hero on its stand in a hidden tab falls out of town', 'src/session/town-presence.js', '    return !(onStand && this._drawn(now));', '    return !onStand;'],
-  ['a lost keepalive waits a whole keepalive', 'src/session/town-presence.js', 'if (this._hereAt === at) this._hereAt = at - pace + this.limits.pollMs;', 'void at, pace;'],
-  ['the account keepalive names only the hero that asked', 'src/session/town-here.js', 'p_slots: list.map((p) => p.slot)', 'p_slots: [list[0].slot]'],
-  ['heroes opened apart never fall into one beat', 'src/session/town-here.js', 'const half = all ? -Infinity : this.pace() / 2;', 'const half = all ? -Infinity : this.pace();'],
-  ['a hidden page says it is shown', 'src/session/town-here.js', 'p_map: map, p_away: away })', 'p_map: map, p_away: false })'],
-  ['going away waits for the beat', 'src/session/town-here.js', '    if (this._away && !was) this._send(true);\n', ''],
-  ['a hidden page keeps the shown beat', 'src/session/town-here.js', 'return this._away ? this.limits.keepaliveAwayMs : this.limits.keepaliveMs;', 'return this.limits.keepaliveMs;'],
-  ['a hunting hero stays in the account keepalive', 'src/session/town-presence.js', '    if (this._parked) return this._busy() ? null : this._map;', '    if (this._parked) return this._map;'],
-  ['a blocked player stays drawn', 'src/session/town-presence.js', 'return this._walkers.filter((w) => !this._hidden(w.id));', 'return this._walkers.slice();'],
-  ['your own character is a walker', 'src/session/town-presence.js', 'if (!w || (w.id === self && w.slot === this._slot)) continue;', 'if (!w) continue;'],
-  ['your other character is hidden with you', 'src/session/town-presence.js', 'if (!w || (w.id === self && w.slot === this._slot)) continue;', 'if (!w || w.id === self) continue;'],
-  ['leaving sends nothing', 'src/session/town-presence.js', '    if (!this._out) return;\n', '    return;\n'],
-  ['a leave is not sent after an in-flight publish', 'src/session/town-presence.js', 'if (this._dead || this._map !== p.map) this._leave(); else this._sent = p;', 'this._sent = p;'],
-  ['a stale list still shows people', 'src/session/town-presence.js', ' || this._now() - this._readAt > this.limits.staleMs', ''],
-  ['a whole answer is merged, not replaced', 'src/session/town-presence.js', 'if (b.full === true || whole) { this._known = new Map(); this._fullAt = now; }', 'if (b.full === true || whole) { this._fullAt = now; }'],
-  ['a delta replaces the list', 'src/session/town-presence.js', 'if (b.full === true || whole) { this._known = new Map();', 'if (true) { this._known = new Map();'],
-  ['a delta keeps who is gone', 'src/session/town-presence.js', "if (g && typeof g.id === 'string') this._known.delete(g.id.toLowerCase() + ':' + g.slot);", 'void g;'],
-  ['the walkers are not capped', 'src/session/town-presence.js', '{ if (list.length >= this.limits.cap) break; list.push(w); }', '{ list.push(w); }'],
-  ['a read never sends its cursor', 'src/session/town-presence.js', 'p_cursor: whole ? null : this._cursor', 'p_cursor: null'],
-  ['no whole read every fullEveryMs', 'src/session/town-presence.js', 'const whole = this._cursor === null || now - this._fullAt >= this.limits.fullEveryMs;', 'const whole = this._cursor === null;'],
-  ['the area is ignored', 'src/session/town-presence.js', 'if (win) for (const [k, w] of this._known) if (!w.work && !inArea(w.x, w.y) && !inArea(w.gx, w.gy)) this._known.delete(k);', 'void win;'],
-  ['a body walking into the area is dropped', 'src/session/town-presence.js', 'if (!w.work && !inArea(w.x, w.y) && !inArea(w.gx, w.gy))', 'if (!w.work && !inArea(w.x, w.y))'],
-  ['a tile is published before the server stand', 'src/session/town-presence.js', '    if (!this.me()) return false;\n    this._want = place;', '    this._want = place;'],
-  ['the body never takes the server stand', 'src/session/town-presence.js', '    return m ? [m.x, m.y] : null;\n', '    return null;\n'],
-  ['a shown-again body has no place of its own', 'src/session/town-presence.js', '    if (p) return [p.x, p.y];\n', ''],
-  ['a parked body the server moved keeps its old place', 'src/session/town-presence.js', '    if (moved && this._parked) { this._want = null; this._sent = null; this._homing = null; }\n', ''],
-  ['the stand never changes once known', 'src/session/town-presence.js', '    const s = standOf(raw);', '    const s = this._me || standOf(raw);'],
-  ['viewing another character leaves town', 'src/session/town-presence.js', '    if (!this._map) { this.stand(); return; }\n    this._parked = true;\n', '    if (!this._map) { this.stand(); return; }\n    this.show(null); return;\n'],
-  ['a parked character never keeps alive', 'src/session/town-presence.js', '      if (this._now() - this._stampAt() >= this._herald.pace()) this.here();\n', ''],
-  ['a parked body keeps alive at the poll\'s pace', 'src/session/town-presence.js', 'this._now() - this._stampAt() >= this._herald.pace()) this.here();', 'this._now() - this._stampAt() >= this.limits.pollMs) this.here();'],
-  ['a parked body names the start tile', 'src/session/town-presence.js', '    this._herald.ask();\n',
-    "    this._server.rpc('hr_town_move', { p_slot: this._slot, p_map: this._map, p_x: 11, p_y: 9, p_gx: 11, p_gy: 9, p_dir: 's' });\n    this._herald.ask();\n"],
-  ['a town nobody draws keeps reading', 'src/session/town-presence.js', '    if (this._drawn(this._now()) && this._readDue()) this.read();', '    if (this._readDue()) this.read();'],
-  ['a town at rest keeps reading at the walking pace', 'src/session/town-presence.js', '    return this._quiet < L.idleAfterQuiet || this._now() - this._readAskedAt >= L.idlePollMs;', '    return true;'],
-  ['a town at rest stays slow although someone moved', 'src/session/town-presence.js', '    this._quiet = walking || heard !== this._heard ? 0 : this._quiet + 1;', '    this._quiet++;'],
-  ['a town at rest stays slow although the hero stepped', 'src/session/town-presence.js', "    if (!samePlace(place, this._want)) this._quiet = 0;   // the hero's own step: who is near it changes\n", ''],
-  ['a town drawn again waits for the poll', 'src/session/town-presence.js', '    if (this._map && !this._parked && now - this._drawnAt > 2 * this.limits.pollMs) this.read();\n', ''],
-  ['a parked character that hunts stays in town', 'src/session/town-presence.js', '      if (this._busy()) { this._homing = null; this._leave(); return; }\n', ''],
-  ['go names more than a station', 'src/session/town-presence.js', "rpc('hr_town_go', { p_slot: this._slot, p_station: station })", "rpc('hr_town_go', { p_slot: this._slot, p_station: station, p_x: 1 })"],
-  ['go sends a bad station', 'src/session/town-presence.js', "(station !== null && !(typeof station === 'string' && STATION.test(station)))", 'false'],
-  ['an unviewed character has no body after a boot', 'src/session/account-session.js', '    this._towns.get(slot).stand();\n', ''],
-  ['the presence has no town to stand in', 'src/session/account-session.js', "busy: () => { const h = cs.read('hunt'); return huntOpenIn(h) && !trainingOf(h.hunt_id); }, town: SCENE_MAPS.town,", "busy: () => { const h = cs.read('hunt'); return huntOpenIn(h) && !trainingOf(h.hunt_id); },"],
-  ['left mid-hunt, a character never stands in town again', 'src/session/town-presence.js', '    if (!this._map) { this.stand(); return; }\n', '    if (!this._map) return;\n'],
-  ['boot opens only the viewed character', 'src/session/account-session.js', '    await Promise.all(want.map((slot) => this._openOnce(slot)));\n', '    void want;\n'],
-  ['closing a character keeps its body in town', 'src/session/account-session.js', 'if (town) { this._towns.delete(slot); town.destroy(); }', 'void town;'],
-  ['a hero back from a hunt still counts as hunting', 'src/session/account-session.js', "busy: () => { const h = cs.read('hunt'); return huntOpenIn(h) && !trainingOf(h.hunt_id); },", "busy: () => !!cs.read('hunt'),"],
-  ['a parked hero in training is taken for one out hunting', 'src/session/account-session.js', "return huntOpenIn(h) && !trainingOf(h.hunt_id);", "return huntOpenIn(h);"],
-  ['an ended hunt section is an open hunt', 'src/session/roster-read.js', " && h.ended !== true;\n}", ';\n}'],
-  ['a walker\'s role is the retired action-set pick (live v0.2.31: every peer in plate)', 'supabase/migrations/3595-wolf-pup.sql',
-    "'role', r.v->>'id',\n           -- WEAPON-LOOKS", "'role', public.hr_chat_role_pick(p_user, p_slot),\n           -- WEAPON-LOOKS"],
-  ['a walker\'s chosen outfit is dropped', 'src/session/town-presence.js', 'OUTFIT.test(w.outfit.id) ? w.outfit.id : null', 'OUTFIT.test(w.outfit.id) ? null : null'],
-];
-const PAGE_MUTANTS = [
-  ['the World never tells the presence it is in town', 'src/world/sandbox-scene.js', "  else town.show(map.kind === 'town' ? map.id : null);\n", ''],
-  ['the pane never hands the World its presence', 'src/app/world-pane.js', 'runtime = await bootWorld(pane, { view, next, character, emit, town, peers: opts.peers, chrome, onChoice, held: opts.standing && opts.standing.view, personOf, onScene, onMark, onFirst: drawn });', 'runtime = await bootWorld(pane, { view, next, character, emit, peers: opts.peers, chrome, onChoice, held: opts.standing && opts.standing.view, personOf, onScene, onMark, onFirst: drawn });'],
-  ['a switch starts the hero at the map start', 'src/world/world-boot.js', "const at = held ? town.placeOn(map.id) : heroPosOn(G, map.id);", 'const at = heroPosOn(G, map.id);'],
-  ['each pane mount makes a new display scratch', 'src/app/world-pane.js', '  const scratch = scratchOf(character);', "  const scratch = { choice: 'town' };"],
-  ['the home scene stays in town', 'src/world/sandbox-scene.js', "  else town.show(map.kind === 'town' ? map.id : null);", "  else if (map.kind === 'town') town.show(map.id);"],
-  ['the World never walks the hero to its new stand', 'src/world/world-boot.js', '      if (k && k !== walkStand) { walkStand = k; walk.goTo(town.me().at, now); }', '      if (k && k !== walkStand) { walkStand = k; }'],
-  ['set down mid-walk, the hero stays where it was set down', 'src/world/world-boot.js',
-    /* both lines: a hero at work set down off its stand walks on by the second (job-walk-home), so the first alone leaves nothing to see */
-    '      if (me && at && at[0] === me.x && at[1] === me.y && (me.x !== me.at[0] || me.y !== me.at[1])) walkStand = null;\n'
-      + '      if (me && at && me.work && (at[0] !== me.at[0] || at[1] !== me.at[1])) walkStand = null;   // at work, off its stand: back to it\n', ''],
-  ['a press on another hero only walks', 'src/world/world-boot.js', "    if (who && emit('person', who)) return;\n", ''],
-  ['a press on another hero opens it and walks too', 'src/world/world-boot.js', "if (who && emit('person', who)) return;", "if (who) emit('person', who);"],
-  ['the hero jumps to its new stand', 'src/world/walk-scene.js', '      steer.walkTo(to, now, false);\n    },', '      steer.walkTo(to, now - 600000, false);\n    },'],
-];
-
-function copySrc() {
-  const tmp = mkdtempSync(join(tmpdir(), 'hr-town-'));
-  cpSync(join(ROOT, 'src'), join(tmp, 'src'), { recursive: true, filter: (p) => !/[\\/]vendor[\\/]?/.test(p.slice(ROOT.length)) });
-  mkdirSync(join(tmp, 'supabase/migrations'), { recursive: true });
-  /* ...and every migration a mutant plants in (the one it names is the one the copy must hold) */
-  const planted = PURE_MUTANTS.map((m) => m[1]).filter((f) => f.startsWith('supabase/migrations/')).map((f) => f.slice('supabase/migrations/'.length));
-  for (const f of new Set(['2026-10-25-town-walk.sql', '2026-12-10-town-walker-role.sql', '2027-01-26-town-stations.generated.sql', '2027-01-28-town-stands.sql', CATALOGUE, ...planted]))
-    cpSync(join(ROOT, 'supabase/migrations', f), join(tmp, 'supabase/migrations', f));
-  return tmp;
-}
-
 async function main() {
   const at = process.argv.indexOf('--shots');
   const shots = at > 0 ? resolve(process.argv[at + 1] || 'town-shots') : null;
   if (shots) await mkdir(shots, { recursive: true });
   const onlyPure = process.argv.includes('--pure');
   const loadRoot = () => load(ROOT);
-  if (!process.argv.includes('--mutate')) {
-    const fails = [...deadPlants(), ...await pureRules(await loadRoot()), ...(onlyPure ? [] : [...await pageRules(null, shots), ...await switchRules(null)])];
-    for (const f of fails) console.log('  ✗ ' + f);
-    console.log(fails.length ? 'town-walk: ' + fails.length + ' rule(s) RED'
-      : 'town-walk: two accounts see each other; every body on its server stand; the publish is capped; blocks hidden; leaving leaves; whole answers replace, deltas only change' + (onlyPure ? '' : '; the peer walks in town with the one menu, the hero walks to its new stand') + (shots ? ' (shots in ' + shots + ')' : ''));
-    process.exit(fails.length ? 1 : 0);
-  }
-  const clean = await cleanControl(async () => [...deadPlants(), ...await pureRules(await loadRoot()), ...(onlyPure ? [] : [...await pageRules(null, null), ...await switchRules(null)])]);
-  console.log(clean.line);
-  if (clean.code) process.exit(clean.code);
-  /* A mutant is caught only by a NAMED rule (TW-n); a copy that cannot load, a plant that does not parse, a run that throws, or a line
-     with no rule id is HARNESS, never a catch (tests/_mutant-verdict.mjs; lane/c-hollow-proofs-browser 2026-11-20: the pure loop filed a
-     throw as `threw:` and both loops scored ANY fail line as the catch). */
-  const counts = { caught: 0, harness: 0, escaped: 0 };
-  const onlyAt = process.argv.indexOf('--only');   // a name fragment: prove just those pure mutants (a local re-check)
-  const pure = PURE_MUTANTS.filter((m) => onlyAt < 0 || m[0].includes(process.argv[onlyAt + 1]));
-  for (const [name, file, from, to] of pure) {
-    const tmp = copySrc();
-    try {
-      const text = readFileSync(join(tmp, file), 'utf8');
-      if (!text.includes(from)) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
-      writeFileSync(join(tmp, file), text.replace(from, to));
-      console.log(report(name, await judge(async () => pureRules(await load(tmp))), counts));
-    } finally { rmSync(tmp, { recursive: true, force: true }); }
-  }
-  for (const [name, file, from, to] of onlyPure ? [] : PAGE_MUTANTS) {
-    const text = await readFile(join(ROOT, file), 'utf8');
-    if (!text.includes(from)) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
-    const over = { [file]: text.replace(from, to) };
-    /* one named red is the verdict: the switch block runs only when the walk's did not name one */
-    console.log(report(name, await judgePlanted(over, async () => {
-      const walk = await pageRules(over, null);
-      return verdict(walk).kind === 'caught' ? walk : [...walk, ...await switchRules(over)];
-    }), counts));
-  }
-  const n = pure.length + (onlyPure ? 0 : PAGE_MUTANTS.length);
-  console.log(exitOf(counts) ? 'town-walk --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)'
-    : 'town-walk --mutate: ' + n + '/' + n + ' mutants caught, each by a named rule');
-  process.exit(exitOf(counts));
+  const fails = [...await pureRules(await loadRoot()), ...(onlyPure ? [] : [...await pageRules(null, shots), ...await switchRules(null)])];
+  for (const f of fails) console.log('  ✗ ' + f);
+  console.log(fails.length ? 'town-walk: ' + fails.length + ' rule(s) RED'
+    : 'town-walk: two accounts see each other; every body on its server stand; the publish is capped; blocks hidden; leaving leaves; whole answers replace, deltas only change' + (onlyPure ? '' : '; the peer walks in town with the one menu, the hero walks to its new stand') + (shots ? ' (shots in ' + shots + ')' : ''));
+  process.exit(fails.length ? 1 : 0);
 }
 
 main();

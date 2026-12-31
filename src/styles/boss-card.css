@@ -21,9 +21,11 @@
 :root[data-ui="iron"] .bc .bc-gear small { font: 400 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .bc .bc-gear > li > i { display: grid; place-items: center; width: 66px; height: 66px; background: url('../../assets/ui/iron/kit/sock-0.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .bc .bc-gear > li > i > * { width: 48px; height: 48px; }
-:root[data-ui="iron"] .bc .bc-title { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
-:root[data-ui="iron"] .bc-title > i > * { display: block; width: 32px; height: 32px; image-rendering: pixelated; }
-:root[data-ui="iron"] .bc-title > b { font: 700 var(--t-body)/1.2 var(--f-label); color: var(--k-title); }
+:root[data-ui="iron"] .bc .bc-title { display: grid; justify-items: center; gap: 6px; }   /* the title is the prize of a first win: its badge at two screen px to the art px */
+:root[data-ui="iron"] .bc-title > i { display: grid; place-items: center; width: 88px; height: 88px; background: url('../../assets/ui/iron/kit/sock-eq-1.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .bc-title > i > * { display: block; width: 64px; height: 64px; image-rendering: pixelated; }
+:root[data-ui="iron"] .bc-title > b { font: 700 var(--t-num)/1.2 var(--f-label); letter-spacing: .04em; color: var(--k-title); }
+:root[data-ui="iron"] .bc .bc-title > button:not([hidden]) { width: auto; min-width: 200px; }
 :root[data-ui="iron"] .bc-title > em { font-style: normal; color: var(--k-count); }
 :root[data-ui="iron"] .bc dl { display: grid; gap: 3px; margin: 0; }
 :root[data-ui="iron"] .bc dl > div { display: flex; justify-content: space-between; gap: 10px; }
@@ -40,10 +42,11 @@
 :root[data-ui="iron"] .bc.is-new h3 { animation: bc-unroll .5s steps(10) both; }
 :root[data-ui="iron"] .bc.is-new .bc-body { animation: bc-in .2s steps(4) .35s both; }
 :root[data-ui="iron"] .bc.is-new .bc-gear > li { animation: bc-gear .4s steps(6) calc(.8s + var(--bc-n, 0) * .3s) both; }
+:root[data-ui="iron"] .bc.is-new .bc-title > i { animation: bc-gear .4s steps(6) .8s both; }
 @keyframes bc-unroll { from { clip-path: inset(0 50%); } to { clip-path: inset(0); } }
 @keyframes bc-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes bc-gear { from { opacity: 0; transform: translateY(-12px); filter: brightness(4); } 40% { opacity: 1; transform: none; filter: brightness(3); } to { opacity: 1; filter: none; } }
-@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .bc.is-new :is(h3, .bc-body, .bc-gear > li) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .bc.is-new :is(h3, .bc-body, .bc-gear > li, .bc-title > i) { animation: none; } }
 :root[data-ui="iron"] .bc :is(.bc-title, ul, .bc-drops, p, button)[hidden] { display: none; }
 
 /* THE FIRST RARE on the Rat King's card (src/shell/windows/first-rare.js): the piece, its Trait on the same row's right, what a Trait is, the press */

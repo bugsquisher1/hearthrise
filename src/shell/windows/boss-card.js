@@ -7,6 +7,7 @@
 //   shownRows(fight, names, hpMax)        [[label, who, value]] of a fight this page showed whole, else none (pure)
 //   tallyRows(cards, heroes, whole_)      the same for a hall, from the server's tally of each hero (pure)
 //   gearFirst(drops)                      the same split: what a hero can wear, each in its own frame, and the rest in one line (pure)
+//   onlySure(boss, drops)                 every one of them is what he leaves each time (pure): the title is the prize then, and they are one row of the card's facts
 //   waitsFor(el)                          a first Rare on it is still to equip: it stands until it is closed (its place is .bc-rare, filled by the Rare's own file)
 //   raiseCard(el)                         the banner opens and the gear comes up a piece at a time, from the start (../../styles/boss-card.css)
 //   buildCard(doc, glyphs) · patchCard(el, ctx, up, gone) (`gone`: the part of its time that has run, 0 to 1) · pressCard(ctx, up, event) -> true when the press closes it
@@ -52,6 +53,8 @@ export function dropsOf(up, loot) {
 }
 
 export const gearFirst = (drops) => ({ gear: drops.filter(([id]) => (ITEMS[id] || {}).slot), rest: drops.filter(([id]) => !(ITEMS[id] || {}).slot) });
+
+export const onlySure = (boss, drops) => { const table = (MONSTERS[boss] || {}).drops || []; return drops.length > 0 && drops.every(([id]) => table.some((d) => d.id === id && d.ch === 1) && !(ITEMS[id] || {}).slot); };
 
 /* a boss falls in seconds, so its time keeps them: 1m 32s */
 const fightTime = (ms) => (ms < 60000 ? '' : shortTime(Math.floor(ms / 60000) * 60000) + ' ') + secondsWords(Math.floor(ms / 1000) % 60);
@@ -117,20 +120,22 @@ export function patchCard(el, ctx, up, gone = 0) {
   /* his first Rare in its place (./first-rare.js); beside it the Bones he always leaves are not listed */
   const rare = patchRare($('.bc-rare'), ctx, firstFind(ctx) ? null : up), find = rare ? null : firstRareOf(ctx, up);   // a new account's is a drop like any other here, and has a window of its own once this card is closed (../first-rare-door.js)
   const drops = dropsOf(up, view ? view.loot : Object.entries((up.run.tally && up.run.tally.loot) || {}).map(([item, count]) => ({ item, count }))).filter((d) => !(rare || find) || d[1] !== null).concat(find ? [[find.base, 1, titleOf(find)]] : []);
-  prop($('.bc-drops'), 'hidden', !drops.length);
+  const plain = !rare && onlySure(up.boss, drops), said = (d) => (d[1] === null ? itemName(d[0]) : whole(d[1]) + ' ' + itemNameFor(d[0], d[1]));   // the first Coppercap paid "1 Big Bone" under a heading of its own (party review 2026-12-30)
+  prop($('.bc-drops'), 'hidden', !drops.length || plain);
   const { gear, rest } = gearFirst(drops), build = (d) => element(ctx.doc, '<li><i>' + itemIconHtml(ctx.glyphs, d[0]) + '</i><span></span></li>'), piece = (d) => element(ctx.doc, '<li><i>' + itemIconHtml(ctx.glyphs, d[0]) + '</i><span></span><small></small></li>');
   rows($('.bc-gear'), gear, { key: (d) => d[0], build: piece, patch: (/** @type {HTMLElement} */ li, [id, n, name]) => { cls(li, 'is-rare', !!name); li.style.setProperty('--bc-n', String(gear.findIndex((d) => d[0] === id))); text(li.querySelector('span'), name || (n > 1 ? whole(n) + ' ' + itemNameFor(id, n) : itemName(id))); text(li.lastElementChild, rowNeed(ctx.character, id)); } });
-  rows($('.bc-rest'), rest, { key: (d) => d[0], build, patch: (li, [id, n]) => { text(li.lastElementChild, n === null ? itemName(id) : whole(n) + ' ' + itemNameFor(id, n)); } });
+  rows($('.bc-rest'), rest, { key: (d) => d[0], build, patch: (li, [id, n]) => { text(li.lastElementChild, said([id, n])); } });
   prop($('.bc-gear'), 'hidden', !gear.length); prop($('.bc-rest'), 'hidden', !rest.length);
-  rows($('dl'), rowsOf(ctx, up), { key: (r) => r[0], build: () => element(ctx.doc, '<div><dt></dt><dd><span></span><b></b></dd></div>'),
+  rows($('dl'), [...(plain ? [[t('bossfight.vic_drops'), '', drops.map(said).join(', ')]] : []), ...rowsOf(ctx, up)], { key: (r) => r[0], build: () => element(ctx.doc, '<div><dt></dt><dd><span></span><b></b></dd></div>'),
     patch: (li, r) => { text(li.firstElementChild, r[0]); text(li.querySelector('span'), r[1]); text(li.querySelector('b'), r[2]); } });
   const id = call && titleOfCall(call), step = id ? titleStep(ctx, id) : null, press = $('.bc-title > button');
   prop($('.bc-title'), 'hidden', !step);
   if (step) {
     markup($('.bc-title > i'), titleBadgeHtml(ctx.glyphs, id)); text($('.bc-title > b'), step.words);
-    prop(press, 'hidden', !step.act); prop($('.bc-title > em'), 'hidden', !!step.act); prop(press, 'disabled', PRESS.pending);
+    cls(press, 'is-primary', step.act === 'claim'); prop(press, 'hidden', !step.act); prop($('.bc-title > em'), 'hidden', !!step.act); prop(press, 'disabled', PRESS.pending);
     text(press, t(step.act === 'wear' ? 'bossfight.vic_wear' : 'bossfight.vic_claim'));
   }
+  cls($('.bc-next'), 'is-primary', !(step && step.act === 'claim'));   // one lit press at a time: the title first
   prop($('.bc-on'), 'hidden', up.last || rare);
   prop($('.bc-next'), 'hidden', !up.over || summaryDone(ctx.character, up.run.id));   // the one way on: a new player's first boss left them with no lit press (Tyler 2026-12-30)
   /* what is left of its time on screen, on a hunt that goes on */

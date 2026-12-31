@@ -17,6 +17,7 @@
 //   BC-6  over a hunt that goes on it closes by itself after 15 seconds on screen, never under the pointer, and he is told no more (play reviews 2026-12-28);
 //         a bar along its foot shows the time left, and stands still under the pointer (Tyler 2026-12-30)
 //   BC-8  Lord Krell, who waits in his own hall behind a key: his win has the card, his title is claimed on it for nothing and then worn, and a hall left early has none
+//   BC-10 a first win that paid only what he always leaves: the title is the prize, its badge at two screen px to one and its press the one lit; the bone is a row of the facts
 //   BC-9  Don't Show Again closes it and turns off Settings' own switch, so no boss's card comes again (Tyler 2026-12-30). Before that, a first Rare on it
 //         that is still to equip keeps it up, with no timer
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -33,7 +34,7 @@ const CARD = 'src/shell/windows/boss-card.js', REPORTS = 'src/shell/boss-reports
 
 async function pure() {
   const fails = [], ok = (c, m) => { if (!c) fails.push(m); };
-  const { dropsOf, gearFirst, shownRows } = await import('../src/shell/windows/boss-card.js');
+  const { dropsOf, gearFirst, onlySure, shownRows } = await import('../src/shell/windows/boss-card.js');
   const loot = ['bones', 'bronze_helm', 'leather_helmet', 'apprentice_helmet', 'raw_rat_meat'].map((item) => ({ item, count: 3 }));
   const g = gearFirst(dropsOf({ boss: 'gnawler', called: false }, loot));
   ok(g.gear.map((d) => d[0]).sort().join() === 'apprentice_helmet,bronze_helm,leather_helmet', 'BC-1 the Gnawler\'s gear is ' + JSON.stringify(g.gear));
@@ -44,6 +45,7 @@ async function pure() {
   const rows = shownRows(f, names, 100);
   ok(rows.length === 3 && rows[0][2] === '26s' && rows[1][1] === 'Aldric' && rows[1][2] === '60%', 'BC-2 a whole fight reads ' + JSON.stringify(rows));
   ok(shownRows(f, names, 200).length === 0 && shownRows(f, names, 0).length === 0, 'BC-2 half a fight is told as a whole one');
+  ok(onlySure('chief_coppercap_called', [['big_bones', 1]]) && !onlySure('chief_coppercap_called', [['coppercaps_tallow', 1], ['big_bones', 1]]) && !onlySure('gnawler', [['bronze_helm', 1]]) && !onlySure('rat_king', []), 'BC-10 a find is told as a bone, or a bone as a find');
   return fails;
 }
 
@@ -129,6 +131,21 @@ async function checks(overrides, shots, opts) {
       }
       await at.ctx.close();
     }
+    if (runs('BC-10')) {
+      const at = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, before: IRON, mutateEnv: hunting('mill_rat', 'coppercap_warrens_called') });
+      at.s.env.titles = { worn: null, rows: [{ id: 'cauldron_thief', words: 'the Slagbreaker', price: 0, kills: 1, have: 1, held: false, worn: false }] };
+      at.s.env.hunt = Object.assign({}, at.s.env.hunt, { hunt_id: 'coppercap_warrens_called', ended: true, session: Object.assign({}, at.s.env.hunt.session, { hunt: 'coppercap_warrens_called', end_reason: 'boss_felled', entered_at: new Date(Date.parse(at.s.env.now) - 108000).toISOString(), ended_at: at.s.env.now, phase: 'ended', tally: { kills: 1, gold: 0, xp: 0, loot: { big_bones: 1 }, first_kills: [] } }) });
+      { const a = at.s.env.hunt_analyzer || {}, paid = (v) => Object.assign({}, v, { loot: { big_bones: 1 } }); at.s.env.hunt_analyzer = Object.assign({}, a, { party: a.party ? paid(a.party) : a.party, hero: paid(a.hero) }); }
+      at.s.env.state = Object.assign({}, at.s.env.state, { active_kind: 'idle', active_id: null });
+      await pushEnvelope(at.page, at.s);
+      ok(await wait(at.page, CARD_UP), 'BC-10 Chief Coppercap fell and no card stands');
+      await at.page.waitForTimeout(2200);
+      const l = await at.page.evaluate(LOOK); await shot(at.page, 'boss-card-coppercap');
+      const got = await at.page.evaluate(() => { const c = document.querySelector('.bc'), on = (q) => { const e = c.querySelector(q); return !!e && e.getClientRects().length > 0; };
+        return [on('.bc-drops'), c.querySelector('dl > div').textContent, Math.round(c.querySelector('.bc-title > i img').getBoundingClientRect().width), c.querySelector('.bc-title > button').matches('.is-primary'), c.querySelector('.bc-next').matches('.is-primary')]; });
+      ok(JSON.stringify(got) === '[false,"Drops1 Big Bone",64,true,false]' && !l.out.length && !l.cut.length, 'BC-10 a win that paid a bone reads ' + JSON.stringify([got, l.out, l.cut]));
+      await at.ctx.close();
+    }
     if (runs('BC-4')) for (const [why, residue] of [['he was told', { bossesTold: ['gnawler'] }], ['the switch is off', { bossReports: { on: false, at: 5 } }]]) {
       const at = await open({ before: IRON, residue, mutateEnv: hunting('mill_rat', 'mill_cellar') });
       cellarDone(at.s.env); await pushEnvelope(at.page, at.s);
@@ -187,6 +204,8 @@ async function checks(overrides, shots, opts) {
 
 const MUTANTS = [
   ['BC-9 the timer takes a Rare still to equip', REPORTS, ' && !CARD.body.waitsFor(el)', ''],
+  ['BC-10 a bone is the prize of the first win', CARD, '!drops.length || plain', '!drops.length'],
+  ['BC-10 two presses are lit', CARD, "!(step && step.act === 'claim')", 'true'],
   ['BC-9 Don\'t Show Again only closes it', CARD, 'setSwitch(heroesOf(ctx), BOSS_KILL_REPORTS, false, serverNowOf(ctx.character)); return true;', 'return true;'],
   ['BC-3 no press to the report', CARD, "prop($('.bc-next'), 'hidden', !up.over || ", "prop($('.bc-next'), 'hidden', true || "],
   ['BC-5 his head stands on the health bar', CARD, 'if (low > 0)', 'if (false)'],

@@ -43,8 +43,9 @@ import { START_INVENTORY, START_EQUIPMENT, STARTER_SETS } from '../src/data/star
 import { BASE_REGIONS, BASE_DEFAULT_COLORS } from '../src/data/outfits.js';
 import { roleForWeapon, roleKeyOf } from '../src/data/hunt-roles.js';
 import { vendorPriceOf } from '../supabase/functions/hr-accrue/catalogue.js';
-import { previewDyes, refusalText, howYouFightHtml, startWords, regionWords, swatchesHtml, regionShown, noColorsWords, colorsHtml, outfitFor, START_OUTFIT, lineAfterPick, lineAfterName, playWaits, previewLook, BLANK_OUTFIT, BLANK_CUT } from '../src/app/hero-create.js';
-import { OUTFITS } from '../src/data/hunt-outfits.js';
+import { previewDyes, refusalText, howYouFightHtml, startWords, regionWords, swatchesHtml, regionShown, noColorsWords, colorsHtml, outfitFor, START_OUTFIT, lineAfterPick, lineAfterName, playWaits, previewLook, looksHtml, BLANK_OUTFIT, BLANK_CUT } from '../src/app/hero-create.js';
+import { OUTFITS, OUTFIT_VERSIONS, STARTER_LOOKS, starterLook } from '../src/data/hunt-outfits.js';
+import { wearLook } from '../src/session/start-look.js';
 import { OUTFIT_ROWS } from '../src/data/outfits.js';
 import { roveStep } from '../src/utils/dom.js';
 import { HOW_YOU_FIGHT, validate as validateHowToPlay, STARTER_PICKS } from '../src/data/how-to-play.js';
@@ -212,6 +213,29 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
   return out;
 }
 
+// ── H-C12 A MAN OR A WOMAN (owner 2026-12-30) ────────────────────────────────
+/* Every look a new hero may pick is one hr_outfit_set gives anyone, worn with any weapon; the weapon's own comes first, so no pick changes nothing; the
+   place picked holds over a change of weapon; and the pick reaches the server once, under one key even when the first answer is lost. */
+export async function checkLooks({ looks = STARTER_LOOKS, at = starterLook, html = looksHtml, wear = wearLook } = {}) {
+  const out = [];
+  for (const [own, list] of Object.entries(looks)) {
+    if (list[0] !== own || list.length < 2 || new Set(list).size !== list.length) out.push('H-C12 ' + own + '\'s looks are ' + list.join(', ') + ', want its own first and another');
+    for (const id of list) { const r = OUTFIT_ROWS[id]; if (!r || r.premium || r.bundle || r.pieces || r.shop || OUTFIT_VERSIONS[id]) out.push('H-C12 ' + id + ' is offered to a new hero and is not free with every weapon'); }
+  }
+  for (const [set, want] of [['tank', 'shieldmaiden'], ['club', 'wolfmane'], ['dual_axes', 'wolfmane'], ['ranger', 'wayfarer'], ['mage', 'stargazer'], ['healer', 'wildwood'], ['scythe', 'reaper']]) {
+    if (at(outfitFor(set), 1) !== want || at(outfitFor(set), 0) !== outfitFor(set)) out.push('H-C12 ' + set + ' wears ' + at(outfitFor(set), 0) + ' unpicked and ' + at(outfitFor(set), 1) + ' once the woman is picked, want ' + outfitFor(set) + ' and ' + want);
+    const n = (html(set, 1).match(/role="radio"/g) || []).length, on = html(set, 1).match(/data-hero-lookpick="(\d)"[^>]*aria-checked="true"/);
+    if (n !== (set === 'scythe' ? 0 : set === 'tank' ? 3 : 2) || (n && (!on || on[1] !== '1'))) out.push('H-C12 ' + set + ' offers ' + n + ' looks, the picked one ' + (on && on[1]));
+  }
+  if (html(null, 0)) out.push('H-C12 a look is offered before a way to fight is picked');
+  const sent = [], server = { rpc: async (name, body) => { sent.push([name, body]); return sent.length === 1 ? { ok: false, error: 'network' } : { ok: true, body: { ok: true } }; } };
+  const wore = await wear(server, 2, 'wildwood'), [a, b] = sent;
+  if (!wore || sent.length !== 2 || a[0] !== 'hr_outfit_set' || a[1].p_slot !== 2 || a[1].p_outfit !== 'wildwood' || a[1].p_idem !== b[1].p_idem) out.push('H-C12 a look whose answer was lost: worn ' + wore + ', asked ' + JSON.stringify(sent));
+  sent.length = 1;
+  if (!(await wear(server, 0, 'wayfarer')) || sent.length !== 2) out.push('H-C12 an answered look was asked for ' + (sent.length - 1) + ' times');
+  return out;
+}
+
 // ── H-S ─────────────────────────────────────────────────────────────────────
 /* A mutant also trips the file's own §6; it is skipped so THIS guard is what must see the defect. */
 const SILENCE_SELF_CHECK = ["begin\n  -- The probe names are drawn until hr_create_hero would ACCEPT them",
@@ -340,6 +364,10 @@ const DATA_MUTANTS = {
   every_color_a_stop: { why: 'every color is a Tab stop again (72 Tabs to Enter town)', run: () => checkClient({ swatches: (g, at) => swatchesHtml(g, at).replace(/tabindex="-1"/g, 'tabindex="0"') }) },
   arrows_do_nothing: { why: 'the arrows move nothing in a color group', run: () => checkClient({ rove: () => -1 }) },
   up_down_by_one: { why: 'Up and Down move one color, not a row', run: () => checkClient({ rove: (k, at, n) => roveStep(k, at, n, 1) }) },
+  look_not_free: { why: 'a shop look is offered to a new hero', run: () => checkLooks({ looks: { ...STARTER_LOOKS, knight: ['knight', 'hold_captain'] } }) },
+  woman_first: { why: 'a hero with no pick starts as another look than its weapon\'s own', run: () => checkLooks({ looks: { ...STARTER_LOOKS, ranger: ['wayfarer', 'ranger'] } }) },
+  look_not_kept: { why: 'a change of weapon forgets the woman picked', run: () => checkLooks({ at: (id) => id }) },
+  look_lost: { why: 'a lost answer leaves the hero in the other look', run: () => checkLooks({ wear: async (s, slot, id) => { const r = await s.rpc('hr_outfit_set', { p_slot: slot, p_outfit: id, p_idem: 'k' }); return r.ok; } }) },
   edge_wraps_off: { why: 'an arrow off the edge leaves the group', run: () => checkClient({ rove: (k, at, n, c) => { const s = roveStep(k, at, n, c); return s === at && /^Arrow/.test(k) ? -1 : s; } }) },};
 
 if (isMain(import.meta.url)) {
@@ -347,7 +375,7 @@ if (isMain(import.meta.url)) {
   if (process.argv.includes('--mutate')) {
     let missed = 0;
     for (const [k, m] of Object.entries(DATA_MUTANTS)) {
-      const p = m.run(sql);
+      const p = await m.run(sql);
       console.log(`${p.length ? 'CAUGHT' : 'MISSED'} ${k}: ${m.why}${p.length ? ' -> ' + p[0] : ''}`);
       if (!p.length) missed++;
     }
@@ -359,7 +387,7 @@ if (isMain(import.meta.url)) {
     if (missed) { console.error(`hero-creation --mutate: ${missed} mutant(s) MISSED`); process.exit(1); }
     console.log('hero-creation --mutate: every planted defect is caught');
   } else {
-    const problems = [...checkData({ sql }), ...checkClient(), ...await checkServer(null)];
+    const problems = [...checkData({ sql }), ...checkClient(), ...await checkLooks(), ...await checkServer(null)];
     if (problems.length) { console.error('hero-creation: RED\n  ' + problems.join('\n  ')); process.exit(1); }
     console.log('hero-creation: a hero is named, coloured and given all six starter sets in one intent; no name, no world; the Shop sells no supplies and nothing refills; green');
   }

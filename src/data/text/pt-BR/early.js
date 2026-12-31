@@ -9,6 +9,7 @@ export const EARLY = {
     other: '{count} heróis podem ser recrutados quando {name} chegar ao Nível {level}.' },
   rc_weapon: 'Arma',
   rc_name: 'Nome',
+  rc_outfit: 'Traje',
   rc_random: 'Aleatório se ficar vazio',
   rc_tank: 'Tanque',
   rc_offtank: 'Segundo Tanque',

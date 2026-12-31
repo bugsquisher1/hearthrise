@@ -8,6 +8,7 @@ export const EARLY = {
     other: '{count} bohaterów można zrekrutować, gdy {name} osiągnie Poziom {level}.' },
   rc_weapon: 'Broń',
   rc_name: 'Imię',
+  rc_outfit: 'Strój',
   rc_random: 'Losowe, jeśli puste',
   rc_tank: 'Tank',
   rc_offtank: 'Drugi tank',

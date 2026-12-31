@@ -120,7 +120,7 @@ export const ENTRY = {
   why_spells: 'Feitiços gastam mana e runas. Compre runas conforme o uso.',
   equipment: 'Equipamento',
   abilities: 'Habilidades',
-  colors: 'Cores',
+  outfit: 'Traje',
   color_of: 'Cor: {part}',
   color_n: 'Cor {n}: {part}',
   supplies: 'Suprimentos Iniciais',

@@ -410,7 +410,7 @@ function startApp(win, site) {
     const step = {
       slot, unnamed: roster.some((r) => r.slot === slot && r.unnamed),
       colorOf: (t) => tokens.getPropertyValue('--' + t),
-      create: (name, colors, key, set, at = slot) => account.create(at, name, colors, key, set),
+      create: (name, colors, key, set, look) => account.create(slot, name, colors, key, set, look),
       /* the roster is read again after the step (art review 2026-11-21 #7: an end card counted the heroes still to make from a list read before
          them), and every hero it made opens beside the first, up to the server's at-once limit (#10) */
       done: async () => {

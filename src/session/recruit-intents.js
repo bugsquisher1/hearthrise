@@ -7,8 +7,9 @@
 // ./recruit-sections.js recruitsOf). The client sends a key and, for each recruit, a name the player typed or nothing (the server names it)
 // and the way it fights, a STARTER_SETS id or nothing (the offer's suggested job; 1214-recruit-way-pick.sql: a Mage may be recruited).
 //
-//   recruitCompany(account, cs, names, key, sets)  THE PRESS. `names`: one a recruit in slot order, '' or null where the server names it;
-//                                            `sets`: one a recruit in slot order, a set id or null (the offer's job); `key`:
+//   recruitCompany(account, cs, names, key, sets, looks)  THE PRESS. `names`: one a recruit in slot order, '' or null where the server names it;
+//                                            `sets`: one a recruit in slot order, a set id or null (the offer's job); `looks`: one a recruit, the outfit picked or
+//                                            null (its weapon's own), worn before it is opened (start-look.js); `key`:
 //                                            the press's idempotency key, kept by the caller until the server answers (a retry with it
 //                                            answers the first receipt and makes nothing). On ok the lead (the offer's `first`) takes the
 //                                            envelope the answer carries (rule 11: its offer is gone), every other open hero re-reads, the roster is read again and the recruits open beside it,
@@ -24,6 +25,7 @@ import { inviteOwn, readSeated } from './party-intents.js';
 import { partyMembershipOf } from './party-sections.js';
 import { seatsOwed, seatDone, forgetSeats } from './recruit-seats.js';
 import { huntOf } from './hunt-sections.js';
+import { wearLook } from './start-look.js';
 import { openJobOf } from './trade-sections.js';
 
 const VERB = 'recruit_company';
@@ -54,7 +56,7 @@ function setsOf(sets, count) {
 }
 
 /** THE PRESS. */
-export function recruitCompany(account, cs, names, key, sets) {
+export function recruitCompany(account, cs, names, key, sets, looks) {
   if (!account || !account.server || typeof account.server.rpc !== 'function' || !cs || cs.status === 'closed') {
     return Promise.resolve({ ok: false, error: 'bad_intent', verb: VERB });
   }
@@ -73,6 +75,7 @@ export function recruitCompany(account, cs, names, key, sets) {
     }
     const heroes = (Array.isArray(b.heroes) ? b.heroes.slice(0, MAX_SLOT) : []).filter((h) => isObj(h) && slotOk(h.slot))
       .map((h) => ({ slot: h.slot, name: typeof h.name === 'string' ? h.name.slice(0, 40) : '', set: typeof h.set === 'string' && SET.test(h.set) ? h.set : null }));
+    if (offer && Array.isArray(looks)) await Promise.all(heroes.map((h) => { const look = looks[offer.slots.indexOf(h.slot)]; return look ? wearLook(account.server, h.slot, look) : null; }));
     /* THE OFFER IS GONE ON EVERY HERO. The answer's envelope is the LEAD's (offer.first): only that hero takes it, never another hero's
        session (a company of two or three presses from whichever hero is on screen, 1136-recruit-any-count.sql); every other open hero
        reads itself again, so none still shows the press. A receipt replayed by its key carries none. */

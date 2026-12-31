@@ -145,7 +145,8 @@ async function recruitLowRule({ fails, open, shot }) {
 }
 
 async function recruitRule({ fails, open, shot }) {
-  const o = await open({ ...VIEW, before: iron, oneHero: true, mutateEnv: (e) => { inTown(e); e.recruits = RECRUITS; } }), R = '[data-hs-win="recruit"] ';
+  const made = { hr_recruit_company: (b) => ({ ok: true, level: 5, heroes: RECRUITS.slots.map((slot, i) => ({ slot, name: 'Recruit ' + 'ABC'[i], set: b.p_sets[i] })) }), hr_outfit_set: () => ({ ok: true }) };
+  const o = await open({ ...VIEW, before: iron, oneHero: true, answer: made, mutateEnv: (e) => { inTown(e); e.recruits = RECRUITS; } }), R = '[data-hs-win="recruit"] ';
   if (!o.up || !(await wait(o.page, () => !!document.querySelector('.char-tool.is-recruit'), null, 6000))) fails.push('EI-1 no Recruit Heroes press on the top bar');
   else {
     await o.page.keyboard.press('l');   // over the open Hunt Report it is the one name on screen: the report's title plate is not read through it (H106)
@@ -164,6 +165,18 @@ async function recruitRule({ fails, open, shot }) {
       await o.page.click(R + '.rc-hero >> nth=2 >> [data-set=mage]');
       await o.page.waitForTimeout(200);
       if ((await o.page.$$eval(R + '.rc-role', (l) => l.map((x) => x.textContent)))[2] !== 'Mage') fails.push('EI-1 a Wand does not make the third hero a Mage');
+      /* a man or a woman: the face pressed changes the hero drawn, the pick outlives a change of weapon, and a weapon drawn once offers none */
+      const drew = (n) => o.page.$eval(R + '.rc-hero >> nth=' + n + ' >> .rc-stand > canvas', (c) => c.getAttribute('data-look'));
+      await o.page.click(R + '.rc-hero >> nth=2 >> [data-look="1"]');
+      const she = await wait(o.page, (r) => document.querySelectorAll(r + '.rc-stand > canvas')[2].getAttribute('data-look') === 'stargazer', R, 8000);
+      if (!she) fails.push('EI-1 the woman\'s face pressed on a Mage draws ' + (await drew(2)));
+      await o.page.click(R + '.rc-hero >> nth=2 >> [data-set=scythe]');
+      await o.page.waitForTimeout(200);
+      if (await o.page.isVisible(R + '.rc-hero >> nth=2 >> .rc-looks')) fails.push('EI-1 a Chain Scythe, drawn once, offers a face to pick');
+      await o.page.click(R + '.rc-hero >> nth=2 >> [data-set=ranger]');
+      if (!(await wait(o.page, (r) => document.querySelectorAll(r + '.rc-stand > canvas')[2].getAttribute('data-look') === 'wayfarer', R, 8000))) fails.push('EI-1 with another weapon the woman picked is ' + (await drew(2)));
+      await o.page.waitForTimeout(300);
+      await shot(o.page, 'early-recruit-woman');
       await o.page.fill(R + '.rc-name input >> nth=0', 'Br');
       await o.page.click(R + '[data-hs-act="recruit-send"]');
       await o.page.waitForTimeout(500);
@@ -173,6 +186,8 @@ async function recruitRule({ fails, open, shot }) {
       await o.page.click(R + '[data-hs-act="recruit-send"]');
       await o.page.waitForTimeout(700);
       if (asked() !== 1) fails.push('EI-1 the press asked ' + asked() + ' times');
+      const worn = sent(o.s, 'hr_outfit_set').map((c) => c.body.p_slot + ':' + c.body.p_outfit);
+      if (worn.join() !== '3:wayfarer') fails.push('EI-1 the recruits made, the looks the server is asked for: ' + (worn.join() || 'none'));
       /* the heroes recruited elsewhere, or the window opened again on the old press: with no offer left it never stands empty (H59) */
       if (!(await o.page.$(R + '.rc'))) await o.page.click('.char-tool.is-recruit');
       delete o.s.env.recruits;

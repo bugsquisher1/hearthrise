@@ -17,8 +17,9 @@ import { t } from '../../render/player-text.js';
 import { whole } from '../../render/format.js';
 import { IK } from '../../render/iron-kit.js';
 import { nameProblem } from '../../render/hero-name.js';
-import { outfitArt, drawOutfit, FIGURE } from '../../render/outfit-sprite.js';
-import { outfitSprite } from '../../data/hunt-outfits.js';
+import { outfitArt, drawOutfit, outfitHead, FIGURE } from '../../render/outfit-sprite.js';
+import { OUTFITS, ROLE_OUTFIT, WEAPON_OUTFIT, outfitSprite, starterLooks } from '../../data/hunt-outfits.js';
+import { OUTFIT_ROWS } from '../../data/outfits.js';
 import { STARTER_SETS } from '../../data/start-kit.js';
 import { nameOf, roleOf } from '../../session/item-sections.js';
 import { refusalText } from '../intent-words.js';
@@ -40,17 +41,22 @@ const SETS = Object.freeze(Object.keys(WAYS));
 /** The role's word a starting weapon sets, and the figure it is drawn with (the Hunt Report's outlines too: report-next.js). */
 export const wayWord = (set) => t('early.rc_' + (WAYS[set] || WAYS.club).word);
 export const spriteOf = (set) => outfitSprite(null, (WAYS[set] || WAYS.club).role, set);
+/** The outfits a recruit with `set` may arrive in: its weapon's own, then its woman. Every other one is free in the Outfit tab. Pure. */
+export const looksOf = (set) => starterLooks(WEAPON_OUTFIT[set] || ROLE_OUTFIT[(WAYS[set] || WAYS.club).role]).slice(0, 2);
+const HEAD = Object.freeze({ size: 18, x: 23 });   // the art px of a face, and where a head lies in its frame
 
-/* what is picked and typed, per hero holding the offer: { key, ways, names, faults }. Display only: a reload forgets it */
+/* what is picked and typed, per hero holding the offer: { key, ways, looks (a place in looksOf), names, faults }. Display only: a reload forgets it */
 const PICKS = new WeakMap();
 function picksOf(x) {
   const key = x.o.slots.join() + ':' + x.o.sets.join();
   let p = PICKS.get(x.cs);
-  if (!p || p.key !== key) { p = { key, ways: x.o.sets.map((s) => (WAYS[s] ? s : 'club')), names: x.o.slots.map(() => ''), faults: x.o.slots.map(() => '') }; PICKS.set(x.cs, p); }
+  if (!p || p.key !== key) { p = { key, ways: x.o.sets.map((s) => (WAYS[s] ? s : 'club')), looks: x.o.slots.map(() => 0), names: x.o.slots.map(() => ''), faults: x.o.slots.map(() => '') }; PICKS.set(x.cs, p); }
   return p;
 }
 
 export { nameProblem };
+/* the outfit recruit `i` arrives in */
+const lookOf = (p, i) => looksOf(p.ways[i])[p.looks[i]] || looksOf(p.ways[i])[0];
 
 const heroesOf = (ctx) => [ctx.character, ...(ctx.peers ? ctx.peers() : [])];
 function judge(ctx, p) {
@@ -59,12 +65,15 @@ function judge(ctx, p) {
   return p.faults.findIndex(Boolean);
 }
 
-/* the hero art, asked for once: every way's sprite */
-let ART = null, asked = false;
-function wantArt(ctx) {
-  if (asked || !ctx.doc.baseURI) return;
-  asked = true;
-  outfitArt(ctx.doc, new URL(import.meta.url).searchParams.get('v') || '', [...new Set(SETS.map(spriteOf))]).then((a) => { ART = a; ctx.refresh('recruit'); }).catch(() => { asked = false; });
+/* the hero art: every way's sprite at first, then the other look of each way on show */
+let ART = null;
+const asked = new Set();
+function wantArt(ctx, p) {
+  const more = [...new Set(SETS.map(spriteOf).concat(p ? p.ways.flatMap((s) => looksOf(s).map((id) => OUTFITS[id])) : []))].filter((s) => !asked.has(s));
+  if (!more.length || !ctx.doc.baseURI) return;
+  for (const s of more) asked.add(s);
+  const n = asked.size;   // the newest ask holds every one before it
+  outfitArt(ctx.doc, new URL(import.meta.url).searchParams.get('v') || '', [...asked]).then((a) => { if (n === asked.size) { ART = a; ctx.refresh('recruit'); } }).catch(() => { for (const s of more) asked.delete(s); });
 }
 
 export function renderRecruit() {
@@ -76,7 +85,8 @@ export function renderRecruit() {
 function card(ctx, r) {
   const weapons = SETS.map((s) => '<button type="button" class="ik-sock v0" data-hs-act="recruit-way" data-set="' + s + '" data-i="' + r.i + '" title="' + esc(t('early.way_' + s)) + '" aria-label="'
     + esc(t('early.way_' + s) + ', ' + t('early.rc_' + WAYS[s].word)) + '">' + itemIconHtml(ctx.glyphs, STARTER_SETS[s][0]) + '</button>').join('');
-  return element(ctx.doc, '<li class="rc-hero"><span class="rc-stand"><canvas width="' + FIGURE[2] + '" height="' + FIGURE[3] + '" aria-hidden="true"></canvas>' + IK.pedestal() + '</span>'
+  return element(ctx.doc, '<li class="rc-hero"><span class="rc-stand"><canvas width="' + FIGURE[2] + '" height="' + FIGURE[3] + '" aria-hidden="true"></canvas>' + IK.pedestal() + '<span class="rc-looks" role="group" aria-label="' + esc(t('early.rc_outfit')) + '">'
+    + [0, 1].map((n) => '<button type="button" class="rc-look" data-hs-act="recruit-look" data-i="' + r.i + '" data-look="' + n + '"><canvas width="' + HEAD.size + '" height="' + HEAD.size + '"></canvas></button>').join('') + '</span></span>'
     + '<b class="rc-role"></b><p class="rc-does"></p><p class="rc-weapon"><span>' + esc(t('early.rc_weapon')) + '</span><b></b></p><div class="rc-ways" role="group">' + weapons + '</div>'
     + '<label class="rc-name"><span>' + esc(t('early.rc_name')) + '</span><input type="text" maxlength="20" autocomplete="off" spellcheck="false" data-hs-act="recruit-name" data-i="' + r.i + '" placeholder="' + esc(t('early.rc_random')) + '"></label>'
     + '<p class="rc-fault" role="alert"></p></li>');
@@ -93,8 +103,9 @@ function tallyOf(first, p) {
 
 renderRecruit.patch = function patchRecruit(body, ctx) {
   const root = body.querySelector('.rc'), x = offerOf(ctx), sc = scratchOf(ctx.character);
-  wantArt(ctx); patchInvite(root, ctx);
-  const o = x ? x.o : null, p = x ? picksOf(x) : null, count = o ? o.slots.length : 0;
+  const o = x ? x.o : null, p = x ? picksOf(x) : null;
+  wantArt(ctx, p); patchInvite(root, ctx);
+  const count = o ? o.slots.length : 0;
   const first = o ? heroesOf(ctx).find((cs) => cs && cs.slot === o.first) : null, name = (first && nameOf(first)) || t('away.your_hero');
   const go = root.querySelector('[data-hs-act="recruit-send"]');
   /* the heroes are made and still taking their seats: the offer is gone, and the window stands as it was until the answer closes it */
@@ -108,7 +119,15 @@ renderRecruit.patch = function patchRecruit(body, ctx) {
     build: (r) => card(ctx, r),
     patch: (li, r) => {
       const set = p.ways[r.i], canvas = /** @type {HTMLCanvasElement} */ (/** @type {unknown} */ (li.querySelector('canvas')));
-      if (ART && canvas.getAttribute('data-set') !== set && drawOutfit(canvas, ART, spriteOf(set), { dir: 's', scale: 1, crop: FIGURE })) attr(canvas, 'data-set', set);
+      const look = lookOf(p, r.i), all = looksOf(set);
+      if (ART && canvas.getAttribute('data-look') !== look && drawOutfit(canvas, ART, OUTFITS[look], { dir: 's', scale: 1, crop: FIGURE })) attr(canvas, 'data-look', look);
+      prop(li.querySelector('.rc-looks'), 'hidden', all.length < 2);
+      li.querySelectorAll('.rc-look').forEach((b, n) => {
+        const id = all[n], on = id === look, face = /** @type {HTMLCanvasElement} */ (b.firstChild), head = ART && id ? outfitHead(ART, OUTFITS[id], ctx.doc) : null;
+        if (!id) return;
+        cls(b, 'is-sel', on); attr(b, 'aria-pressed', String(on)); attr(b, 'title', OUTFIT_ROWS[id].label); attr(b, 'aria-label', OUTFIT_ROWS[id].label); prop(b, 'disabled', sc.pending || !o.ready);
+        if (head && face.getAttribute('data-look') !== id && drawOutfit(face, ART, OUTFITS[id], { dir: 's', scale: 1, crop: [HEAD.x, Math.max(0, head.top - 1), HEAD.size, HEAD.size] })) attr(face, 'data-look', id);
+      });
       text(li.querySelector('.rc-role'), t('early.rc_' + WAYS[set].word));
       text(li.querySelector('.rc-does'), t('early.does_' + set));
       text(li.querySelector('.rc-weapon b'), t('early.way_' + set));
@@ -144,6 +163,7 @@ renderRecruit.act = function actRecruit(ctx, body, action, ev, el) {
   if (!x) return false;
   const p = picksOf(x), i = Number(el.getAttribute('data-i'));
   if (action === 'recruit-way' && ev.type === 'click') { if (!sc.pending) { p.ways[i] = el.getAttribute('data-set'); repaint(); } return true; }
+  if (action === 'recruit-look' && ev.type === 'click') { if (!sc.pending) { p.looks[i] = Number(el.getAttribute('data-look')); repaint(); } return true; }
   if (action === 'recruit-name') {
     if (ev.type === 'input') { p.names[i] = el.value; if (p.faults[i]) { judge(ctx, p); repaint(); } return true; }
     if (ev.type === 'focusout') { judge(ctx, p); repaint(); return true; }
@@ -152,7 +172,7 @@ renderRecruit.act = function actRecruit(ctx, body, action, ev, el) {
   if (sc.pending || !x.o.ready) return true;
   const bad = judge(ctx, p), focus = (at) => { const f = body.querySelectorAll('.rc-name input')[at]; if (f) f.focus(); };
   if (bad >= 0 || sameTyped(p.names) >= 0) { repaint(); focus(bad); return true; }
-  sendRecruits(ctx, { x, sc, typed: p.names.slice(), ways: p.ways.slice(), repaint, refused: focus }).then((r) => {
+  sendRecruits(ctx, { x, sc, typed: p.names.slice(), ways: p.ways.slice(), looks: p.ways.map((_, n) => (p.looks[n] ? lookOf(p, n) : null)), repaint, refused: focus }).then((r) => {
     if (r && !r.ok && Number.isInteger(r.index) && p.names[r.index].trim()) p.faults[r.index] = r.error === 'name_taken' ? t('early.n_used') : refusalText(r);
     repaint();
     if (r && r.ok) ctx.wm.close('recruit');

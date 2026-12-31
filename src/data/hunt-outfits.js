@@ -79,6 +79,21 @@ export const ROLE_OUTFIT = Object.freeze({
   healer: 'druid',
 });
 
+/* THE LOOKS A NEW HERO PICKS FROM (owner 2026-12-30: "we need female versions"): the outfit its first weapon wears -> that look, its woman, then any other
+   drawn for it. The first is what a hero with no pick wears. An outfit with no entry is its weapon's only one. Each is free (outfits.js path `base`), so the
+   pick is the one free verb, hr_outfit_set, sent once the hero is made (src/session/start-look.js). */
+export const STARTER_LOOKS = Object.freeze({
+  knight: Object.freeze(['knight', 'shieldmaiden', 'veteran']),
+  berserker: Object.freeze(['berserker', 'wolfmane']),
+  ranger: Object.freeze(['ranger', 'wayfarer']),
+  sorcerer: Object.freeze(['sorcerer', 'stargazer']),
+  druid: Object.freeze(['druid', 'wildwood']),
+});
+/** The looks a new hero may start in where its weapon wears `outfit`. Pure. */
+export const starterLooks = (outfit) => (Object.hasOwn(STARTER_LOOKS, outfit) ? STARTER_LOOKS[outfit] : [outfit]);
+/** The one at place `at` (the pick is kept as a place, so the woman picked stays a woman whatever the weapon), else the weapon's own. Pure. */
+export const starterLook = (outfit, at) => starterLooks(outfit)[at] || outfit;
+
 /* THE WEAPON VERSIONS OF A LOOK (owner 2026-12-14: every shop look gets a version for each weapon type). outfit id -> { role: sprite id },
    the roles of src/data/hunt-roles.js. A look is drawn holding one weapon, so it is worn and drawn only by a hero whose role (the server's,
    from the worn weapon) has a version; with another weapon the hero draws its role's default outfit (never a wrong weapon) and the look stays

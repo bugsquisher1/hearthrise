@@ -135,7 +135,7 @@ export const ENTRY_TEXT = Object.freeze({
   why_spells: 'Spells use mana and runes. Runes are bought as needed.',
   equipment: 'Equipment',
   abilities: 'Abilities',
-  colors: 'Colors',
+  outfit: 'Outfit',
   color_of: '{part} Color',
   color_n: '{part} Color {n}',
   supplies: 'Starting Supplies',

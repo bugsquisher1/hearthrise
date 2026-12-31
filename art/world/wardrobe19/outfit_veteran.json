@@ -113,14 +113,14 @@
   "source": "art/world-src/gen-2026-12-31-knight (moves/knight/jobs.json has the jobs, moves.json the prompts)",
   "picked": {
    "idle": {
-    "s": "still breath breath still",
-    "e": "still breath breath still",
-    "n": "still breath breath still",
-    "w": "still breath breath still",
-    "se": "still breath breath still",
-    "sw": "still breath breath still",
-    "ne": "still breath breath still",
-    "nw": "still breath breath still"
+    "s": "still still still still",
+    "e": "still still still still",
+    "n": "still still still still",
+    "w": "still still still still",
+    "se": "still still still still",
+    "sw": "still still still still",
+    "ne": "still still still still",
+    "nw": "still still still still"
    },
    "walk": {
     "s": "1 2 4 5 7 8",

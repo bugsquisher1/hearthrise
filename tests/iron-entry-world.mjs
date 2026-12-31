@@ -9,7 +9,7 @@
 //   EW-1  the page opens on the new sign-in; a wrong password is refused in words and the email stays typed
 //   EW-2  two passwords that differ are caught; a new account is told to open its email, then signs in to hero creation
 //   EW-3  the owner's three lines on weapons stay in sight whatever weapon is picked; a name too short is said and sends nothing
-//   EW-4  the hero is made with the name and weapon picked, once, and enters the game in the new interface
+//   EW-4  the hero is made with the name, weapon and look picked, once, and enters the game in the new interface
 //   EW-5  a reload with no ?ui=iron keeps the new interface and the hero
 //   EW-6  signing out greets a known player; signing in lists the hero as the server holds it, and Play enters
 //   EW-7  no page error, nothing left the machine
@@ -213,10 +213,14 @@ try {
   step('EW-8 no word or press is cut in three languages', !lost8.length, lost8.join(' | '));
 
   await page.fill('[name=hero]', NAME);
+  await page.click('[data-id-look="1"]');   // the bow's woman
+  await shot('create-hero-woman');
   await page.click('[data-id-enter]');
   await inGame();
   const made = await heroes(), held = (await world.db.query("select item_id from public.player_equipment where item_id = 'practice_bow'")).rows;
   step('EW-4 one hero, by its name, with the weapon picked', made.length === 1 && made[0].name === NAME && held.length === 1, JSON.stringify([made, held]));
+  const look = (await world.db.query('select outfit_id from public.player_outfits')).rows.map((r) => r.outfit_id).join();
+  step('EW-4 the hero wears the look picked', look === 'wayfarer', look || 'none');
   step('EW-4 the game is in the new interface', await skin() === 'iron', await skin());
 
   await page.goto(world.url, { waitUntil: 'load' });

@@ -2,13 +2,13 @@
 //
 // A hero's drawing job (art/world-src/gen-*/moves.mjs) leaves its eight sides in moves/<who>/rot and each movement in moves/<who>/<clip>/<facing>/<n>.png, 0 the
 // standing picture. `picks` names a clip's frames in play order, read by eye off the contact sheets, `fix` puts right by hand what a frame got wrong. idle and hit
-// are laid from the standing picture: the breath takes one row out at the waist, the flinch leans the body back over planted feet (import-christmas-heroes.mjs).
+// are laid from the standing picture: the breath is calm-breath.mjs's, the flinch leans the body back over planted feet (import-christmas-heroes.mjs).
 // Every px is the palette's (hr-world-56-v2), nothing is scaled. PURE over the files it reads.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './build.mjs';
 import { decodePNG, createImage } from './png.mjs';
-import { holdLegs } from './idle-legs.mjs';
+import { calmSheet } from './calm-breath.mjs';
 import { FIGURE_BODY } from '../../src/render/outfit-sprite.js';
 
 const F = 64, GROUND = 57, MID = 32, HELM = 9;
@@ -81,8 +81,8 @@ function ringed(im) {
 }
 
 /** A standing picture inside the box a window's niche is measured for (outfit-sprite.js FIGURE_BODY): a sword's tip or a plume a px past it ends on its edge, in outline. */
-function boxed(im, up) {
-  const [x0, y0, w, h] = FIGURE_BODY, inside = (x, y) => x >= x0 && x < x0 + w && y >= y0 - up && y < y0 + h, o = createImage(F, F);
+function boxed(im) {
+  const [x0, y0, w, h] = FIGURE_BODY, inside = (x, y) => x >= x0 && x < x0 + w && y >= y0 && y < y0 + h, o = createImage(F, F);
   each(im, (x, y, c) => { if (inside(x, y)) put(o, x, y, [[0, 1], [1, 0], [0, -1], [-1, 0]].some(([a, b]) => on(im, x + a, y + b) && !inside(x + a, y + b)) ? '#0b0a0c' : c); });
   return o;
 }
@@ -104,11 +104,10 @@ export function layHero({ id, src, who, canvas, picks, fix = {}, tint = null, sp
   }
   /* a sword's tip under the boots is not the foot: the lowest row with five px or more in it is */
   function footRow(im) { for (let y = foot(im); y > 0; y--) { let n = 0; for (let x = 0; x < im.width; x++) n += on(im, x, y) ? 1 : 0; if (n >= 6) return y; } return foot(im); }
-  /** One laid frame: 'still' · 'breath' · 'lean2' · 3 (this clip's own) · 'death/2' another clip's · '@e/death/6' another facing's · '~e/death/6' the same, flipped. */
+  /** One laid frame: 'still' · 'lean2' · 3 (this clip's own) · 'death/2' another clip's · '@e/death/6' another facing's · '~e/death/6' the same, flipped. */
   function frame(f, clip, ref) {
     const s = still(f), r = String(ref);
     if (r === 'still') return s.im;
-    if (r === 'breath') return breath(s.im);
     if (/^lean/.test(r)) return lean(s.im, f, +r.slice(4));
     if (r[0] === '~' || r[0] === '@') { const [g, c, n] = r.slice(1).split('/'), im = frame(g, c, +n); return r[0] === '@' ? im : place(im, (x, y) => [F - 1 - x, y]); }
     const [c, n] = r.includes('/') ? r.split('/') : [clip, r];
@@ -138,7 +137,7 @@ export function layHero({ id, src, who, canvas, picks, fix = {}, tint = null, sp
 
   function laysOf() {
     const more = ['guard', 'skill'].filter((c) => picks[c]), out = { idle: {}, walk: {}, hit: {}, attack: {}, death: {}, ...Object.fromEntries(more.map((c) => [c, {}])), corpse: {} }, own = (c, f) => (picks[c] || {})[f] || LAY[c];
-    for (const f of FACINGS) Object.assign(out, { idle: { ...out.idle, [f]: ['still', 'breath', 'breath', 'still'] }, hit: { ...out.hit, [f]: ['still', 'lean2', 'lean3', 'lean2', 'lean1'] }, walk: { ...out.walk, [f]: own('walk', f) }, attack: { ...out.attack, [f]: own('attack', f) } });
+    for (const f of FACINGS) Object.assign(out, { idle: { ...out.idle, [f]: ['still', 'still', 'still', 'still'] }, hit: { ...out.hit, [f]: ['still', 'lean2', 'lean3', 'lean2', 'lean1'] }, walk: { ...out.walk, [f]: own('walk', f) }, attack: { ...out.attack, [f]: own('attack', f) } });
     for (const f of CARD) { out.death[f] = own('death', f); for (const c of more) out[c][f] = own(c, f); out.corpse[f] = [out.death[f].at(-1)]; }
     return out;
   }
@@ -149,13 +148,13 @@ export function layHero({ id, src, who, canvas, picks, fix = {}, tint = null, sp
       const fs = FACINGS.filter((f) => dirs[f]), t = TIMING[name], from = name === 'corpse' ? 'death' : name;
       anims.push({ name, fps: t[0], loop: t[1], ...(t[2] === undefined ? {} : { hit: t[2] }), dirs: Object.fromEntries(fs.map((f) => [f, dirs[f].length])) });
       picked[name] = Object.fromEntries(fs.map((f) => [f, dirs[f].join(' ')]));
-      for (const f of fs) rows.push(dirs[f].map((ref) => { cut = 0; const laid = level(ringed(shorter(frame(f, from, ref), f))), im = name === 'idle' ? boxed(laid, ref === 'breath' ? 1 : 0) : laid; if (cut > 3) console.log(`  ${name} ${f} ${ref}: ${cut} px outside the frame`); return im; }));
+      for (const f of fs) rows.push(dirs[f].map((ref) => { cut = 0; const laid = level(ringed(shorter(frame(f, from, ref), f))), im = name === 'idle' ? boxed(laid) : laid; if (cut > 3) console.log(`  ${name} ${f} ${ref}: ${cut} px outside the frame`); return im; }));
     }
     const W = Math.max(...rows.map((r) => r.length)), sheet = createImage(W * F, rows.length * F);
     rows.forEach((r, j) => r.forEach((im, i) => { for (let y = 0; y < F; y++) sheet.data.set(im.data.subarray(y * F * 4, (y + 1) * F * 4), ((j * F + y) * W * F + i * F) * 4); }));
     const side = { id, class: 'character', style: 's1', material: 'native', source: id + '.png', anchor_px: [32, 58], footprint: [1, 1], anims,
       pixellab: { tool: 'create-image-pro-flash, create-object-pro-flash, animate-with-text-v3', source: src + ' (' + moves + '/jobs.json has the jobs, moves.json the prompts)', picked }, notes: 'Laid by tools/world-art/import-heroes-2026-12-31.mjs.' };
-    holdLegs(sheet, side);
+    calmSheet(sheet, side);
     return { sheet, side };
   }
   return laySheet();

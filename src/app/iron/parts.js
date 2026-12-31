@@ -2,6 +2,9 @@
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { IK } from '../../render/iron-kit.js';
 
+/** The art px of a face well, and where a head lies in its frame. */
+export const FACE = Object.freeze({ size: 18, x: 23 });
+
 /** One element from its markup. */
 export function node(doc, html) {
   const box = doc.createElement('div');

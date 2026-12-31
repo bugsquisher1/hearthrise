@@ -63,6 +63,7 @@ import { SCENE_MAPS } from '../data/world/maps/town.js';
 import { trainingOf } from '../data/training.js';
 import { PartyPeers } from './party-peers.js';
 import { createIntentLedger } from './intent-ledger.js';
+import { wearLook } from './start-look.js';
 import { purseOf, newerPurse, storageOf } from './item-sections.js';
 import { stripView, glanceStorage } from './glance.js';
 import { backOnline, back } from './page-away.js';
@@ -391,14 +392,15 @@ export class AccountSession {
   }
 
   /** Ask the server to make the hero in an owned slot with its name, colours ({ head, body, legs, feet } dye indices) and the
-      starter set picked (a STARTER_SETS id). { ok } or { ok:false, reason, nameReason }: the server's verdict, never the client's. */
-  create(slot, name, colors, key, set) {
+      starter set picked (a STARTER_SETS id), then dress it in `look`, the outfit picked (none: its weapon's own; start-look.js). { ok } or { ok:false, reason, nameReason }: the server's verdict, never the client's. */
+  create(slot, name, colors, key, set, look) {
     return this.intents.track('create_hero', async () => {
       const ans = await this.server.rpc('hr_create_hero', { p_slot: slot, p_name: String(name || '').slice(0, 40), p_colors: colors,
         p_set: typeof set === 'string' ? set.slice(0, 32) : null, p_idem: key || newIdem() });
       this._noteClosed(ans);
       const b = ans.body;
       const ok = !!(ans.ok && b && b.ok === true);
+      if (ok && look) await wearLook(this.server, slot, look);
       return { ok, answered: !!b, error: ok ? null : (b && b.error) || ans.error || 'refused', reason: (b && b.error) || ans.error || null, nameReason: (b && b.reason) || null };
     });
   }

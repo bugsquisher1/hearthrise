@@ -120,7 +120,7 @@ export const ENTRY = {
   why_spells: 'Zaklęcia zużywają manę i runy. Runy kupuje się na bieżąco.',
   equipment: 'Wyposażenie',
   abilities: 'Zdolności',
-  colors: 'Kolory',
+  outfit: 'Strój',
   color_of: 'Kolor: {part}',
   color_n: 'Kolor {n}: {part}',
   supplies: 'Zapasy startowe',

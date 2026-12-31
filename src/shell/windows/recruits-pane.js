@@ -176,9 +176,9 @@ export function actRecruits(ctx, body, action, repaint) {
   return true;
 }
 
-/** The one press, sent once: `typed` the names and `ways` the weapon sets, in the offer's slot order; `refused(i)` when the server refuses
+/** The one press, sent once: `typed` the names, `ways` the weapon sets and `looks` the outfits picked (none: each weapon's own), in the offer's slot order; `refused(i)` when the server refuses
     name i. Resolves with the server's answer. */
-export function sendRecruits(ctx, { x, sc, typed, ways, repaint, refused }) {
+export function sendRecruits(ctx, { x, sc, typed, ways, looks, repaint, refused }) {
   if (!sc.key) sc.key = globalThis.crypto.randomUUID();
   let ans = null, seated = null;
   /* RECRUIT YOUR PARTY MEANS A PARTY (02-architecture 8b.1 finding 1: four heroes stood in town with no party and no next step): once the
@@ -189,7 +189,7 @@ export function sendRecruits(ctx, { x, sc, typed, ways, repaint, refused }) {
   const send = async () => {
     /* the seats it will owe, written down first: a reload between the calls finishes them on the next load (recruit-intents.js finishSeats) */
     if (seatsRecruits(partyMembershipOf(x.cs))) noteSeats(ctx.account.userId, x.cs.slot, x.o.slots);
-    ans = await recruitCompany(ctx.account, x.cs, typed, sc.key, ways);
+    ans = await recruitCompany(ctx.account, x.cs, typed, sc.key, ways, looks);
     if (ans && ans.ok && ans.heroes.length && seatsRecruits(partyMembershipOf(x.cs))) seated = await bringOwnHeroes(ctx.account, x.cs, ans.heroes.map((h) => h.slot));
     if (seated && !seated.ok) seated = { ok: true, joined: seated.joined.concat((await finishSeats(ctx.account)).joined) };
     else if (ans && !ans.ok && ans.answered) forgetSeats(ctx.account.userId);

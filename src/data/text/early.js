@@ -11,6 +11,7 @@ export const EARLY_TEXT = Object.freeze({
   rc_wait: { one: 'One hero can be recruited when {name} reaches Level {level}.', other: '{count} heroes can be recruited when {name} reaches Level {level}.' },
   rc_weapon: 'Weapon',
   rc_name: 'Name',
+  rc_outfit: 'Outfit',
   rc_random: 'Random if left empty',
   rc_tank: 'Tank',
   rc_offtank: 'Off-Tank',

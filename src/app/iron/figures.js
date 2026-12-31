@@ -82,7 +82,7 @@ export async function loadFigures(doc, version, sprites) {
   }
   /* the art draws first; the colors land behind it */
   outfitMasks(doc, version, sprites).then((m) => { masks = m; kept.clear(); if (heard) heard(); }, () => { /* the heroes stay as drawn */ });
-  return { frame, clip, top, onMasks(fn) { heard = fn; if (masks) fn(); } };
+  return { frame, clip, top, has: (id) => !!find(art, id), onMasks(fn) { heard = fn; if (masks) fn(); } };
 }
 
 const EDGES = new WeakMap();

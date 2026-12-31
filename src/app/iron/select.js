@@ -21,13 +21,12 @@ import { rowsShown } from '../slot-offer.js';
 import { colorOf } from './dyes.js';
 import { FRAME } from './figures.js';
 import { openNotes } from './notices.js';
-import { node, link, messageHtml, headHtml, standAt, WAIT } from './parts.js';
+import { FACE, node, link, messageHtml, headHtml, standAt, WAIT } from './parts.js';
 
 /* where they stand: one before the fire, two beside it, up to four round it (six is the most an account can hold) */
 const SPOTS = Object.freeze({ 1: [[800, 718]], 2: [[762, 718], [838, 718]], 4: [[718, 648], [768, 716], [832, 716], [884, 648]] });
 const MORE = Object.freeze([[690, 712], [912, 712]]);
 const REACH = Object.freeze({ w: 52, h: 70 });
-const FACE = Object.freeze({ size: 18, x: 23 });   // the art px of a face well, and where a head lies in its frame
 /* a hero still to be named has no look of its own yet */
 const PLAIN = 'outfit_knight';
 

@@ -19,6 +19,12 @@
 :root[data-ui="iron"] .rc-stand:has([data-wide]) { height: calc(64 * var(--m-ap)); }   /* the scythe's blade stands whole under the heading */
 :root[data-ui="iron"] .rc-stand > canvas { position: absolute; z-index: 1; left: 50%; bottom: calc(10 * var(--m-ap)); width: calc(64 * var(--m-ap)); height: calc(60 * var(--m-ap)); margin-left: calc(-34 * var(--m-ap)); image-rendering: pixelated; }
 :root[data-ui="iron"] .rc-stand > .ik-pedestal { position: absolute; left: 50%; bottom: 0; margin-left: calc(-44 * var(--m-ap)); }
+:root[data-ui="iron"] .rc-looks { position: absolute; z-index: 2; top: 0; right: calc(-2 * var(--m-ap)); display: grid; gap: 2px; }
+:root[data-ui="iron"] .rc-looks[hidden] { display: none; }
+:root[data-ui="iron"] .rc-look { width: 40px; height: 40px; box-sizing: border-box; padding: 2px; border: 0; background: url('../../assets/ui/iron/kit/sock-0.png') 0 0 / 100% 100%; image-rendering: pixelated; cursor: pointer; outline: none; }
+:root[data-ui="iron"] .rc-look > canvas { display: block; width: 36px; height: 36px; image-rendering: pixelated; }
+:root[data-ui="iron"] .rc-look:not(.is-sel, :hover, :focus-visible) { filter: brightness(.78); }
+:root[data-ui="iron"] .rc-look.is-sel { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: -1px; }
 :root[data-ui="iron"] .rc-role { display: block; font: 700 var(--t-h2)/1.2 var(--f-display); color: var(--k-btn-sel); }
 :root[data-ui="iron"] .rc-does { min-height: 2.5em; margin: 0 0 calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .rc-weapon { display: flex; justify-content: space-between; margin: 0 0 calc(1.5 * var(--m-ap)); color: var(--k-label); }
@@ -56,6 +62,8 @@
   :root[data-ui="iron"] .rc-stand { height: calc(38 * var(--m-ap)); }
   :root[data-ui="iron"] .rc-stand > canvas { bottom: 0; }
   :root[data-ui="iron"] .rc-stand > .ik-pedestal { display: none; }
+  :root[data-ui="iron"] .rc-looks { gap: 0; }
+  :root[data-ui="iron"] .rc-look { width: 38px; height: 38px; padding: 1px; }
   :root[data-ui="iron"] .rc-does { margin-bottom: calc(1 * var(--m-ap)); }
   /* a scythe or wings here: the second heading under the window's own name gives its line, so Name is in view without a scroll (2026-12-27) */
   :root[data-ui="iron"] .rc:has([data-wide]) .rc-title { display: none; }

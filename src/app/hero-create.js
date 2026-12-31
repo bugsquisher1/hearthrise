@@ -29,7 +29,7 @@ import { STARTER_SETS } from '../data/start-kit.js';
 import { escapeHtml as esc, roveStep } from '../utils/dom.js';
 import { whole } from '../render/format.js';
 import { BASE_REGIONS, DYE_COUNT, REGION_LABEL, REGION_PIECE, HERO_DYES_SHOWN, OUTFIT_ROWS, lookColors, startColors, swatchColors } from '../data/outfits.js';
-import { OUTFITS, ROLE_OUTFIT, WEAPON_OUTFIT } from '../data/hunt-outfits.js';
+import { OUTFITS, ROLE_OUTFIT, WEAPON_OUTFIT, starterLook, starterLooks } from '../data/hunt-outfits.js';
 import { refusalWords } from '../shell/intent-words.js';
 import { outfitArt, outfitMasks, drawOutfit, drawFigure, outfitHead } from '../render/outfit-sprite.js';
 import { createWorldType, typeCovers, typeWidth, typeScale } from '../render/world-type.js';
@@ -50,8 +50,10 @@ export const outfitFor = (set) => { const st = styleOf(set); return WEAPON_OUTFI
 export const BLANK_OUTFIT = 'berserker';
 export const BLANK_CUT = 'hunt-weapons';
 const BLANK_ALPHA = 0.5;
-/** What the big preview draws for `set` (the way picked, or null): { sprite, blank }. Pure. */
-export const previewLook = (set) => (set ? { sprite: OUTFITS[outfitFor(set)], blank: false } : { sprite: OUTFITS[BLANK_OUTFIT], blank: true });
+/* the head and shoulders of a hero's frame, on a look's button */
+const BUST = Object.freeze([19, 13, 26, 26]);
+/** What the big preview draws for `set` (the way picked, or null) in the look at place `at` (hunt-outfits.js starterLook): { sprite, blank }. Pure. */
+export const previewLook = (set, at = 0) => (set ? { sprite: OUTFITS[starterLook(outfitFor(set), at)], blank: false } : { sprite: OUTFITS[BLANK_OUTFIT], blank: true });
 
 /** Every sprite this step draws, named to the loader: a new weapon's hero is in a wardrobe set, which loads only for a sprite drawn from it. */
 export const CARD_SPRITES = Object.freeze([...new Set([BLANK_OUTFIT, ...STARTER_PICKS.map((r) => outfitFor(r.set))].map((id) => OUTFITS[id]))]);
@@ -90,9 +92,9 @@ export function previewDyes(colors, colorOf) {
 
 /** The outfit a new hero starts in (`set`: the way picked). Before a pick the outfit is the weapon's to set, so no outfit is named (audit
     2026-11-29 R-20: "Starting outfit: Plate Harness" stood over every weapon until one was picked). Pure. */
-export function startWords(set) {
+export function startWords(set, at = 0) {
   if (!set) return t('heroes.create_start_none');
-  return OUTFIT_ROWS[outfitFor(set)].label;
+  return OUTFIT_ROWS[starterLook(outfitFor(set), at)].label;
 }
 
 /** One label/value row. Pure. */
@@ -107,18 +109,18 @@ export function startRowsHtml(set) {
 /** A color region's legend on the outfit the big preview wears (`set`: the way picked, or none yet): the part it dyes there ("Head: Plume"),
     else the region's plain piece ("Legs: Pants"). The parts are the outfit row's (outfits.js OUTFIT_ROWS), the same the masks key
     (tests/hero-colors.mjs HC-ART). Pure. */
-export function regionWords(g, set) {
-  const row = OUTFIT_ROWS[set ? outfitFor(set) : START_OUTFIT];
+export function regionWords(g, set, at = 0) {
+  const row = OUTFIT_ROWS[set ? starterLook(outfitFor(set), at) : START_OUTFIT];
   return t('heroes.create_region_part', { region: REGION_LABEL[g], part: (row && row.parts[g]) || REGION_PIECE[g] });
 }
 
 /** ONE RULE FOR EVERY COLOR PICKER (QA pass 16 A: "Legs: Pants (hidden)" offered a color the hero did not show): the step offers a region only
     where the outfit the big preview wears dyes it, as the Outfit tab does (windows/character/outfit.js lists row.regions). A region it leaves
     as drawn keeps the color it has and comes back when a pick's outfit shows it. Pure. */
-export function regionShown(g, set) {
+export function regionShown(g, set, at = 0) {
   /* before a pick the preview is a blank figure (previewLook): nothing on it dyes, so no color is offered until a way to fight is picked */
   if (!set) return false;
-  const row = OUTFIT_ROWS[outfitFor(set)];
+  const row = OUTFIT_ROWS[starterLook(outfitFor(set), at)];
   return !!row && row.regions.includes(g);
 }
 
@@ -150,6 +152,13 @@ export function pickCardsHtml(picked) {
       + '<span class="hero-way-does">' + esc(r.does) + '</span>' + (r.uses ? '<span class="hero-way-uses">' + esc(r.uses) + '</span>' : '')
       + (r.tag ? '<span class="hero-way-tag">' + esc(r.tag) + '</span>' : '')
       + '</span></button>').join('') + '</div>';
+}
+
+/** The looks a new hero with `set` picks from, each its own small figure (none where its weapon was drawn once); `at`: the place picked. Pure. */
+export function looksHtml(set, at) {
+  const all = set ? starterLooks(outfitFor(set)) : [];
+  return all.length < 2 ? '' : all.map((id, i) => '<button type="button" class="hero-lookpick" role="radio" data-hero-lookpick="' + i + '" aria-label="' + esc(OUTFIT_ROWS[id].label) + '" title="' + esc(OUTFIT_ROWS[id].label) + '" aria-checked="' + (id === starterLook(all[0], at))
+    + '"><canvas data-hero-face="' + id + '" width="' + BUST[2] + '" height="' + BUST[3] + '"></canvas></button>').join('');
 }
 
 /** One region's colors (`g`, `at` the dye picked) as a radio group that is ONE Tab stop (QA pass 14: name to Enter town was 72 Tabs, 64 of
@@ -207,7 +216,7 @@ export function previewPlate(name, { width, scale, head, dpr = 1 }) {
 
 /* THE PREVIEW IS THE REAL HERO (newcomer panel 2026-11-01: a picked blue never showed): the outfit a new hero starts in, and each way's on its card, in the World's own
    recolour, once the art and the masks have landed, and the name typed over it (previewPlate). Returns the repaint. Nothing it draws is authority. */
-function previewer(card, picks, colorOf, pickedOf, nameOf) {
+function previewer(card, picks, colorOf, pickedOf, atOf, nameOf) {
   let art = null, masks = null;
   const doc = card.ownerDocument;
   const version = new URL(import.meta.url).searchParams.get('v') || '';
@@ -218,20 +227,29 @@ function previewer(card, picks, colorOf, pickedOf, nameOf) {
   const dyesOn = (outfit) => { const c = lookColors(outfit, startColors(outfit, picks)); return c && previewDyes(c, colorOf); };
   const repaint = () => {
     if (!art) return;
-    const look = previewLook(pickedOf());
+    const look = previewLook(pickedOf(), atOf());
     if (look.blank) drawFigure(big, art, look.sprite, { dir: 's', scale: PREVIEW_SCALE, cut, fill: String(colorOf('ink-3') || '').trim() || undefined, alpha: BLANK_ALPHA });
-    else drawOutfit(big, art, look.sprite, { dir: 's', scale: PREVIEW_SCALE, dyes: dyesOn(outfitFor(pickedOf())), masks });
+    else drawOutfit(big, art, look.sprite, { dir: 's', scale: PREVIEW_SCALE, dyes: dyesOn(starterLook(outfitFor(pickedOf()), atOf())), masks });
     const plate = previewPlate(nameOf(), { width: big.width, scale: PREVIEW_SCALE, head: outfitHead(art, look.sprite), dpr: shown() });
     const fill = String(colorOf('world-plate-self') || '').trim(), line = String(colorOf('world-plate-line') || '').trim();
     if (plate && fill && line) type.draw(big.getContext('2d'), plate.text, plate.x, plate.y, { face: 'plate', fill, line, z: plate.z });
     for (const c of card.querySelectorAll('[data-hero-outfit]')) { const id = c.getAttribute('data-hero-outfit'); drawOutfit(c, art, OUTFITS[id], { dir: 's', scale: 1, dyes: dyesOn(id), masks }); }
+    for (const c of card.querySelectorAll('[data-hero-face]')) { const id = c.getAttribute('data-hero-face'); drawOutfit(c, art, OUTFITS[id], { dir: 's', scale: 1, dyes: dyesOn(id), masks, crop: BUST }); }
+  };
+  /* the other looks of the way picked, asked for once it is picked: a hero set each */
+  let cast = CARD_SPRITES;
+  const load = () => {
+    const more = pickedOf() ? starterLooks(outfitFor(pickedOf())).map((id) => OUTFITS[id]).filter((s) => !cast.includes(s)) : [];
+    if (!more.length && art) return;
+    const mine = cast = cast.concat(more);
+    outfitArt(doc, version, mine).then((a) => { if (mine === cast) { art = a; repaint(); } }).catch(() => { /* the canvases stay blank */ });
+    outfitMasks(doc, version, mine).then((m) => { if (mine === cast) { masks = m; repaint(); } }).catch(() => { /* drawn as it is */ });
   };
   if (big) {
-    outfitArt(doc, version, CARD_SPRITES).then((a) => { art = a; repaint(); }).catch(() => { /* the canvases stay blank */ });
-    outfitMasks(doc, version, CARD_SPRITES).then((m) => { masks = m; repaint(); }).catch(() => { /* drawn as it is */ });
+    load();
     loadAtlasSet({ doc, version }, BLANK_CUT).then((k) => { cut = k; repaint(); }).catch(() => { /* the blank keeps its weapon's outline */ });
   }
-  return repaint;
+  return { repaint, load };
 }
 
 /**
@@ -244,14 +262,16 @@ function previewer(card, picks, colorOf, pickedOf, nameOf) {
 export function renderHeroCreate(card, o) {
   const picks = {};   // the colors pressed, a region each; the rest are the outfit's (data/outfits.js startColors)
   /* the first choice a player makes is theirs: no way is picked for them */
-  let picked = null;
-  const colorsNow = () => startColors(outfitFor(picked), picks);
+  let picked = null, at = 0;   // at: the place picked in a way's looks (starterLook)
+  const lookNow = () => starterLook(outfitFor(picked), at);
+  const colorsNow = () => startColors(lookNow(), picks);
   const dyes = o.dyes === undefined ? HERO_DYES_SHOWN : o.dyes === true;
   card.innerHTML = '<h1 class="auth-title">' + t('heroes.create_title') + '</h1>'
     /* a phone's step shows one thing at a time: its own layout of the same step (Tyler 2026-10-25), not a smaller desktop */
     + (dyes ? '<button type="button" class="hh-tool hero-pick" aria-pressed="false">' + t('controls.pick_colors') + '</button>' : '')
     + '<div class="hero-body">'
     + (dyes ? '<div class="hero-look"><canvas class="hero-preview" width="' + 64 * PREVIEW_SCALE + '" height="' + 64 * PREVIEW_SCALE + '" role="img" aria-label="' + t('heroes.create_preview') + '"></canvas>'
+      + '<div class="hero-looks" role="radiogroup" aria-label="' + t('heroes.create_start') + '" hidden></div>'
       + startRowsHtml(picked) + '</div>' : '')
     + '<div class="hero-form">'
     + '<label class="auth-field">' + t('heroes.create_name') + '<input type="text" class="hero-name" maxlength="20" autocomplete="off" spellcheck="false" placeholder="' + t('heroes.create_name_hint') + '"></label>'
@@ -280,15 +300,35 @@ export function renderHeroCreate(card, o) {
     release();
     msg.textContent = t('heroes.enter_failed');
   }
-  const repaint = previewer(card, picks, o.colorOf, () => picked, () => input.value);
+  const { repaint, load } = previewer(card, picks, o.colorOf, () => picked, () => at, () => input.value);
   const paintColors = () => {
-    const worn = swatchColors(outfitFor(picked), colorsNow());
+    const worn = swatchColors(lookNow(), colorsNow());
     for (const b of card.querySelectorAll('[data-hero-dye]')) {
       const on = worn[b.getAttribute('data-hero-region')] === Number(b.getAttribute('data-hero-dye'));
       b.setAttribute('aria-checked', String(on));
       b.tabIndex = on ? 0 : -1;
     }
     repaint();
+  };
+
+  /* what follows the way picked and its look: the outfit's name, the looks to pick from, and the parts that take a color */
+  const paintLook = () => {
+    const note = card.querySelector('.hero-note dd'), looks = card.querySelector('.hero-looks');
+    if (note) note.textContent = startWords(picked, at);
+    if (looks) {
+      const held = looks.contains(card.ownerDocument.activeElement);
+      looks.innerHTML = looksHtml(picked, at);
+      looks.hidden = !looks.firstChild;
+      for (const b of looks.children) /** @type {HTMLElement} */ (b).tabIndex = b.getAttribute('aria-checked') === 'true' ? 0 : -1;
+      if (held && looks.firstChild) /** @type {HTMLElement} */ (looks.querySelector('[aria-checked="true"]')).focus();
+    }
+    for (const lg of card.querySelectorAll('[data-hero-legend]')) {
+      const g = lg.getAttribute('data-hero-legend'), fs = lg.closest('.hero-region');
+      lg.textContent = regionWords(g, picked, at);
+      if (fs) fs.hidden = !regionShown(g, picked, at);
+    }
+    load();
+    paintColors();
   };
 
   const ready = () => confirm.toggleAttribute('data-wait', playWaits(picked, input.value));
@@ -304,7 +344,7 @@ export function renderHeroCreate(card, o) {
     if (!picked) { msg.textContent = t('heroes.pick_needed'); /* on a touch screen the focus ring alone looked like a weapon chosen */ const w = card.querySelector('.hero-way'); if (w) focusOffTouch(w); return; }
     hold(t('heroes.creating'));   // stays off until the server answers
     if (!tried || tried.name !== name || tried.set !== picked) tried = { name, set: picked, key: globalThis.crypto.randomUUID() };
-    const r = await o.create(name, colorsNow(), tried.key, picked);
+    const r = await o.create(name, colorsNow(), tried.key, picked, lookNow() === outfitFor(picked) ? null : lookNow());
     if (gone) return;
     if (r && (r.ok || r.reason === 'already_created')) { made = true; enter(); return; }
     /* An answered refusal is final for that key; a lost answer keeps it (`answered`: account-session.js create). */
@@ -330,16 +370,16 @@ export function renderHeroCreate(card, o) {
       picked = set; ready();
       msg.textContent = lineAfterPick(msg.textContent);
       for (const b of card.querySelectorAll('[data-hero-set]')) b.setAttribute('aria-pressed', String(b === way));
-      const note = card.querySelector('.hero-note dd');
-      if (note) note.textContent = startWords(picked);
-      for (const lg of card.querySelectorAll('[data-hero-legend]')) {
-        const g = lg.getAttribute('data-hero-legend'), fs = lg.closest('.hero-region');
-        lg.textContent = regionWords(g, picked);
-        if (fs) fs.hidden = !regionShown(g, picked);
-      }
       const none = card.querySelector('.hero-no-colors');
       if (none) { none.textContent = noColorsWords(picked); none.hidden = !none.textContent; }
-      paintColors();
+      paintLook();
+      return;
+    }
+    const face = e.target.closest('[data-hero-lookpick]');
+    if (face) {
+      if (busy || made) return;
+      at = Number(face.getAttribute('data-hero-lookpick'));
+      paintLook();
       return;
     }
     const pick = e.target.closest('.hero-pick');
@@ -354,7 +394,12 @@ export function renderHeroCreate(card, o) {
   };
   const onKey = (e) => {
     if (e.key === 'Enter' && e.target === input) submit();
-    const sw = e.altKey || e.ctrlKey || e.metaKey ? null : e.target.closest('[data-hero-dye]');
+    const mod = e.altKey || e.ctrlKey || e.metaKey, face = mod ? null : e.target.closest('[data-hero-lookpick]'), sw = mod ? null : e.target.closest('[data-hero-dye]');
+    if (face) {   // the looks are ONE Tab stop too: an arrow picks the next
+      const all = Array.from(face.parentElement.children), to = roveStep(e.key, all.indexOf(face), all.length, all.length);
+      if (to >= 0) { e.preventDefault(); /** @type {HTMLElement} */ (all[to]).click(); }
+      return;
+    }
     if (!sw) return;
     /* a region's colors are ONE Tab stop: an arrow picks the next one, Up and Down a row as they stand on screen */
     const row = Array.from(sw.parentElement.querySelectorAll('[data-hero-dye]')), top = row[0].offsetTop;

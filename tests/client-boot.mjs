@@ -1937,7 +1937,7 @@ const MUTANTS = [
     ['const recovering = /type=recovery/.test(win.location.hash);', 'const recovering = false;']]],
   ['the hunt panels never mount', 'src/data/hud-widgets.js', 'min: Object.freeze([320, 64]), opacity: 1, visible: true', 'min: Object.freeze([320, 64]), opacity: 1, visible: false'],
   ['every hero is "Character N" again', 'src/app/character-list.js', "(r.exists ? esc(r.name || t('slots.unnamed'))", "(r.exists ? 'Character ' + (r.slot + 1)"],
-  ['a new weapon\'s hero is never asked for at creation (B-9)', 'src/app/hero-create.js', 'outfitArt(doc, version, CARD_SPRITES)', 'outfitArt(doc, version)'],
+  ['a new weapon\'s hero is never asked for at creation (B-9)', 'src/app/hero-create.js', 'outfitArt(doc, version, mine)', 'outfitArt(doc, version)'],
   ['an empty owned slot offers no Create', 'src/app/character-list.js', `: 'data-app="create"') + ' data-slot="'`, `: 'data-app="nothing"') + ' data-slot="'`],
   ['Create skips the name and colours step', 'src/app/boot.js', "else if (what === 'create') showCreate(slot);",
     "else if (what === 'create') account.create(slot, 'New hero', { head: 13, body: 5, legs: 3, feet: 0 }).then(() => play(slot));"],

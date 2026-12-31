@@ -3,6 +3,7 @@
 import { BUFFS_DEF as core_buffs_BUFFS_DEF } from '../core/buffs.js';
 import { ABILITIES as data_abilities_ABILITIES, RETIRED_MOVES as data_abilities_RETIRED_MOVES } from '../data/abilities.js';
 import { ALERT_INDEX as data_alerts_ALERT_INDEX } from '../data/alerts.js';
+import { ARENA_TITLES as data_arena_ARENA_TITLES } from '../data/arena.js';
 import { AURAS as data_auras_AURAS } from '../data/auras.js';
 import { BANDED_ARMOR_DESC as data_banded_armor_BANDED_ARMOR_DESC } from '../data/banded-armor.js';
 import { BANDED_DESC as data_banded_weapons_BANDED_DESC } from '../data/banded-weapons.js';
@@ -182,6 +183,7 @@ export const WORD_TABLES = [
   core_buffs_BUFFS_DEF,
   data_abilities_ABILITIES, data_abilities_RETIRED_MOVES,
   data_alerts_ALERT_INDEX,
+  data_arena_ARENA_TITLES,
   data_auras_AURAS,
   data_banded_armor_BANDED_ARMOR_DESC,
   data_banded_weapons_BANDED_DESC,

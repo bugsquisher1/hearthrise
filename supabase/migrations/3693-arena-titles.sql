@@ -38,7 +38,7 @@ end $$;
 insert into public.hr_titles (title_id, words, price, kills, monsters, ord, slayer) values
   ('arena_sand', 'the Sand-Scarred', 0, 1, array['arena_rating']::text[], 10020, true),
   ('arena_crowd', 'the Crowd''s Choice', 0, 1, array['arena_rating']::text[], 10021, true),
-  ('arena_last', 'the Last Standing', 0, 1, array['arena_rating']::text[], 10022, true)
+  ('arena_last', 'the Unburied', 0, 1, array['arena_rating']::text[], 10022, true)
   on conflict (title_id) do update set words = excluded.words, price = excluded.price, kills = excluded.kills, monsters = excluded.monsters, ord = excluded.ord, slayer = excluded.slayer;
 create table if not exists public.hr_arena_titles (
   title_id text primary key references public.hr_titles (title_id) on delete cascade,

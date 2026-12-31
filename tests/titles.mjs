@@ -47,6 +47,7 @@ import { SLAYER_TITLES, slayerTitleId } from '../src/data/slayer-titles.js';
 import { MASTERY, masteryKills } from '../src/data/mastery.js';
 import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 import { FINDERS_TITLE } from '../src/data/titles.js';
+import { ARENA_TITLES } from '../src/data/arena.js';
 import { TRIAL_BOSSES } from '../src/data/trials.js';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 
@@ -58,10 +59,11 @@ const MIG = (f) => readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8')
 const CATALOGUE = OUT_FILE;   // the generator's current forward file: an older catalogue file is applied history and re-running it after its successor would roll the words back
 const OLD_CATALOGUE = WAS_FILE;   // the one in force where TT-AGAIN stands
 const SLAYER_FILE = '1678-slayer-titles.sql';
-/* THE TITLES NOTHING BUYS, by their order from 10000 up: the Game Master finder's (2075-gm-find.sql) and Boss Trials' (3281-boss-trials.sql). Marked with
-   the Slayer's so each is sent only to who holds it; tests/gm-find.mjs and tests/boss-trials-server.mjs are their guards */
+/* THE TITLES NOTHING BUYS, by their order from 10000 up: the Game Master finder's (2075-gm-find.sql) Boss Trials' (3281-boss-trials.sql) and the Arena's (3693-arena-titles.sql). Marked with
+   the Slayer's so each is sent only to who holds it; tests/gm-find.mjs and tests/boss-trials-server.mjs and tests/arena-db.mjs are their guards */
 const prize = (words, monster) => Object.freeze({ words, price: 0, kills: 1, monsters: [monster] });
-const WON = Object.freeze({ keen_eyed: prize(FINDERS_TITLE, 'game_master'), ...Object.fromEntries(TRIAL_BOSSES.flatMap((b) => [['trial_tried_' + b.boss, prize(b.tried, 'boss_trial')], ['trial_best_' + b.boss, prize(b.best, 'boss_trial')]])) });
+const WON = Object.freeze({ keen_eyed: prize(FINDERS_TITLE, 'game_master'), ...Object.fromEntries(TRIAL_BOSSES.flatMap((b) => [['trial_tried_' + b.boss, prize(b.tried, 'boss_trial')], ['trial_best_' + b.boss, prize(b.best, 'boss_trial')]])),
+  ...Object.fromEntries(ARENA_TITLES.map((x) => [x.id, prize(x.words, 'arena_rating')])) });
 const FILE = '2027-02-28-titles.sql';
 const COLORS = '2027-03-05-hero-colors.sql';   // restates hr_title_wear: a second apply of this file is followed by that one's, as the chain orders them
 const BUY = 'public.hr_title_buy(integer,text,bigint,uuid)';

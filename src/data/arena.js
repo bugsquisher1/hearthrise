@@ -143,6 +143,10 @@ export const ARENA_TARGETS = Object.freeze({
   healer: Object.freeze({ tmode: 'nearest', first: 'healer' }),
 });
 
+const title = (id, rating, words) => Object.freeze({ id, rating, words });
+/** THE TITLES a won ranked fight gives at a rating, for good, to the four that fought. The server's own rows give them (3693-arena-titles.sql); the page is told them. */
+export const ARENA_TITLES = Object.freeze([title('arena_sand', 1100, 'the Sand-Scarred'), title('arena_crowd', 1250, 'the Crowd\'s Choice'), title('arena_last', 1400, 'the Unburied')]);
+
 const foe = (id, rating, list, after = 'nearest') => Object.freeze({ id, rating, after, heroes: Object.freeze(list.map(([weapon, name, target = 'leader']) => Object.freeze({ weapon, name, target }))) });
 /** THE HOUSE PARTIES: opponents that are always there, whoever else has saved a party. Their names are the page's (arena.house_<id>), their heroes' are here. `rating` is what beating one
     is worth on the ladder: it never moves. */

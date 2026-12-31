@@ -38,7 +38,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
-import { ARENA_HOUSE } from '../src/data/arena.js';
+import { ARENA_HOUSE, ARENA_TITLES } from '../src/data/arena.js';
 import { bootReplay } from './schema-replay.mjs';
 
 const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
@@ -235,7 +235,7 @@ export async function arms({ db, L }) {
   await db.query('update public.arena_ranks set fights = 0, rating = 1290 where user_id = $1', [B]);
   await fresh(db);
   const shown = await L.S.readRanks({ server: { rpc: async () => { await db.query('begin'); await db.query("select set_config('request.jwt.claim.sub', $1, true)", [B]); const v = await one(db, 'select public.hr_arena_ranked()'); await db.query('commit'); return { ok: true, status: 200, body: v }; } } });
-  if (JSON.stringify(shown.titles) !== JSON.stringify([['the Sand-Scarred', 1100, true], ["the Crowd's Choice", 1250, false], ['the Last Standing', 1400, false]].map(([words, rating, held]) => ({ words, rating, held })))) bad.push('AD-TITLE the page reads ' + JSON.stringify(shown.titles));
+  if (JSON.stringify(shown.titles) !== JSON.stringify(ARENA_TITLES.map(({ words, rating }) => ({ words, rating, held: rating === 1100 })))) bad.push('AD-TITLE the page reads ' + JSON.stringify(shown.titles));
   if (L.S.matchOf({ ...got, ...second.body.fight, ranked: got.ranked }).ranked.title !== 'the Sand-Scarred') bad.push('AD-TITLE the results name no title');
   await db.query('update public.arena_ranks set rating = $2 where user_id = $1', [B, had]);
   /* AD-ONCE */

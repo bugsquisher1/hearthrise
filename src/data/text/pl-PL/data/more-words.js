@@ -750,7 +750,7 @@ export const MORE_WORDS = {
   Ratcatcher: 'Szczurołap',
   'the Sand-Scarred': 'Naznaczony Piaskiem',
   'the Crowd\'s Choice': 'Ulubieniec Tłumu',
-  'the Last Standing': 'Ostatni na Placu',
+  'the Unburied': 'Niepogrzebany',
   'the Kettle-Tested': 'Wypróbowany w Kotle',
   'the Kettlebreaker': 'Kruszyciel Kotłów',
   'the Tail-Lashed': 'Wychłostany Ogonami',

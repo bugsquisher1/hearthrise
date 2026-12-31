@@ -751,7 +751,7 @@ export const MORE_WORDS = {
   'Ratcatcher': 'Caça-ratos',
   'the Sand-Scarred': 'Marcado pela Areia',
   'the Crowd\'s Choice': 'Favorito da Plateia',
-  'the Last Standing': 'Último de Pé',
+  'the Unburied': 'Insepulto',
   'the Kettle-Tested': 'Provado no Caldeirão',
   'the Kettlebreaker': 'Quebra-caldeirão',
   'the Tail-Lashed': 'Açoitado por Caudas',

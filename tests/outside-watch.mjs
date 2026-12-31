@@ -12,6 +12,7 @@
 //   OW2-SWAP     active swapping warns after two readings; swap merely in use, one bad reading, or the same page read twice never does
 //   OW2-BLIND    a refused key is said, once
 //   OW2-VIEW     the database's own numbers refused for 5 minutes is said, once
+//   OW2-SQL      3780 takes short plain values only, sends no statement's text, and its write does not wait for the disk
 //   OW2-LINE     one line each morning at 9 Central, summer and winter
 //   OW2-DOOR     the Cloudflare home answers nobody and has no address
 // --mutate: the watch's own lines broken one at a time; each must turn a rule red.
@@ -97,7 +98,7 @@ async function play(mod, w, ms) {
 }
 
 const MIN = 60000;
-async function rules(mod, workerText, toml) {
+async function rules(mod, workerText, toml, sql) {
   const red = [], ok = (id, pass, why) => { if (!pass) red.push(`${id}: ${why}`); };
   const k = { key: true };
 
@@ -132,6 +133,9 @@ async function rules(mod, workerText, toml) {
   r = await play(mod, k, 44 * 60 * MIN);
   ok('OW2-LINE', r.posts.length === 2 && r.posts.every((p) => new Date(START + p.at).getUTCHours() === 15) && /no stops/.test(r.posts[0].text), JSON.stringify(r.posts.map((p) => [new Date(START + p.at).toISOString(), p.text])));
   ok('OW2-DOOR', /async fetch\(\) \{ return new Response\(null, \{ status: 404 \}\); \}/.test(workerText) && /^workers_dev = false$/m.test(toml) && /^preview_urls = false$/m.test(toml) && !/route/.test(toml.replace(/#.*/g, '')), 'the worker has a door');
+  const fn = sql.slice(sql.indexOf('create or replace function public.hr_outside_watch('), sql.indexOf('end $fn$;'));
+  ok('OW2-SQL', /^create or replace function public\.hr_outside_watch\(p_key text, p_detail boolean default false, p_since timestamptz default null\)/.test(fn) && !/\ba\.query\b/.test(fn)
+    && fn.indexOf("set_config('synchronous_commit', 'off', true)") > 0 && fn.indexOf("set_config('synchronous_commit'") < fn.indexOf('hr_rate_ok('), '3780 takes, sends or waits for more than it may');
   return red;
 }
 
@@ -163,16 +167,22 @@ const MUTANTS = [
   { name: 'the morning line at 9 UTC', file: 'watch.js', from: "timeZone: 'America/Chicago'", to: "timeZone: 'UTC'" },
 ];
 
-const worker = src('worker.js'), toml = src('wrangler.toml');
+const worker = src('worker.js'), toml = src('wrangler.toml'), sql = readFileSync(join(DIR, '..', '..', 'supabase', 'migrations', '3780-outside-watch.sql'), 'utf8').replace(/\r\n/g, '\n');
+const SQL_MUTANTS = [
+  ['a fourth value to take', 'p_since timestamptz default null)', 'p_since timestamptz default null, p_more jsonb default null)'],
+  ["a statement's text sent", 'a.query_id::text)', "a.query_id::text, 'query', a.query)"],
+  ['the write waits for the disk', "perform set_config('synchronous_commit', 'off', true);", ''],
+];
 if (process.argv.includes('--mutate')) {
   const left = [];
-  for (const m of MUTANTS) { let red; try { red = await rules(await load(m), worker, toml); } catch (e) { red = []; console.log(`  ${e.message}`); } console.log(red.length ? `  caught  ${m.name} (${red[0].split(':')[0]})` : `  MISSED  ${m.name}`); if (!red.length) left.push(m.name); }
-  const door = await rules(await load(), worker, toml.replace('workers_dev = false', 'workers_dev = true'));
+  for (const m of MUTANTS) { let red; try { red = await rules(await load(m), worker, toml, sql); } catch (e) { red = []; console.log(`  ${e.message}`); } console.log(red.length ? `  caught  ${m.name} (${red[0].split(':')[0]})` : `  MISSED  ${m.name}`); if (!red.length) left.push(m.name); }
+  const door = await rules(await load(), worker, toml.replace('workers_dev = false', 'workers_dev = true'), sql);
   if (!door.some((x) => x.startsWith('OW2-DOOR'))) left.push('an address on the internet');
-  console.log(left.length ? `outside-watch --mutate: ${left.length} missed` : `outside-watch --mutate: all ${MUTANTS.length + 1} caught`);
+  for (const [name, from, to] of SQL_MUTANTS) { const hit = sql.includes(from) && (await rules(await load(), worker, toml, sql.replace(from, () => to))).some((x) => x.startsWith('OW2-SQL')); console.log(`  ${hit ? 'caught' : 'MISSED'}  ${name}`); if (!hit) left.push(name); }
+  console.log(left.length ? `outside-watch --mutate: ${left.length} missed` : `outside-watch --mutate: all ${MUTANTS.length + SQL_MUTANTS.length + 1} caught`);
   process.exit(left.length ? 1 : 0);
 }
-const red = await rules(await load(), worker, toml);
+const red = await rules(await load(), worker, toml, sql);
 for (const x of red) console.log(`  ✗ ${x}`);
 console.log(red.length ? `outside-watch: ${red.length} red` : 'outside-watch: every rule holds');
 process.exit(red.length ? 1 : 0);

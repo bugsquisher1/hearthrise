@@ -10,7 +10,7 @@
 //   every minute the machine (memory, swapping, processor, disk) from Supabase's metrics page, and the database's own view (requests stuck
 //                behind others, late jobs, hunts behind, connections) from hr_outside_watch, if its file is applied.
 //   an incident  keeps by itself: the 30 minutes before, every answer during, the whole metrics page every 20 s, who was waiting on what as soon
-//                as the database speaks again, and its log. In this watch's own store, to Discord as a file, and into the database afterwards.
+//                as the database speaks again, and its log. In this watch's own store and to Discord as a file.
 //   9 AM Central one line with the day's worst numbers beside the day before. No line that morning means the watch itself is dead.
 //
 // `host` gives { fetch, now, sleep, get, put, drop, addRow, rows, dropBefore, keep, log }; nothing here knows where it runs.
@@ -240,7 +240,6 @@ export class Watch {
       this.post({ content: `🟢 **The game's database is answering again.** ${inc.stops.length === 1 ? `It stopped once, for ${long(worst)}` : `It stopped ${inc.stops.length} times between ${T(inc.from)} and ${T(inc.backAt)}: ${long(total)} in all, the longest ${long(worst)}`}. What the server looked like before, during and after is in the file.`,
         file: { name: `incident-${iso(inc.from).slice(0, 16).replace(/:/g, '')}.json`, key: `file-${inc.id}` } });
       await this.h.put(`file-${inc.id}`, text);
-      if (this.env.watchKey) await this.rpc('hr_outside_watch', { p_key: this.env.watchKey, p_evidence: JSON.parse(scrub(JSON.stringify({ ...file, metricsPages: undefined, metricsPageBefore: undefined, answers: file.answers.filter((a) => !a.ok || a.ms > 1000) }))) }, this.t.giveUp);
     }
     const c = central(now);
     if (s.day === null) { s.day = c.hour >= 9 ? c.day : ''; }

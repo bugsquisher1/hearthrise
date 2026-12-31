@@ -383,8 +383,10 @@ async function wheelTurns({ fails, page, size, still }) {
   if (!r.rested) fails.push('IC-16 a popup whose page changed is not fitted once the wheel rests' + said);
 }
 
+/* past the first fight: the Mill Cellar draws no Analyzer, so there the gold stands in the corner and the bar has nothing to slide clear of */
+const pastCellar = (e) => { e.hunt.hunt_id = e.state.active_id = 'meadowbrook_thicket'; };
 async function inHunt({ fails, open, shot, shots, runs, viewport }) {
-  const { ctx, page, errors, up } = await open({ viewport, before: iron }), size = ' at ' + viewport.width, low = viewport.height <= 800, look = (id) => page.evaluate(HUD, id);
+  const { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: pastCellar }), size = ' at ' + viewport.width, low = viewport.height <= 800, look = (id) => page.evaluate(HUD, id);
   const still = async (id) => { let a = null, was = ''; for (let i = 0; i < 20; i++) { await page.waitForTimeout(200); a = await look(id); const now = JSON.stringify(a); if (i && now === was) break; was = now; } return a; };
   for (let i = 0; up && i < 40 && !(await look('hunts')).leave; i++) await page.waitForTimeout(200);   // the hunt's bar loads after the World stands
   if (!up || !(await look('hunts')).leave) { fails.push('IC-6 CONTROL: no hunt on screen' + size); await ctx.close(); return; }

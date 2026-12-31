@@ -45,14 +45,14 @@ import { createServerLink } from '../session/server.js';
 import { renderAuthScreen, AUTH_BRAND, firstMode, rememberHere } from './sign-in.js';
 import { renderBannedNotice, renderClosedNotice } from './closed-notice.js';
 import { startObservability, track, trackOnce, useHeroReaders } from '../net/observability.js';
-import { GAME_MODULES } from './game-modules.js';
+import { GAME_MODULES, IRON_MODULES } from './game-modules.js';
 import { loadGlyphs } from './glyphs-loader.js';
 import { startDiagnostics } from '../net/diagnostics.js';
 import { mountPressAck } from '../shell/press-ack.js';
 import { connection, mountConnectionLine } from '../net/connection.js';
 import { liveOverlayWanted, mountLiveOverlay } from './live-overlay.js';
 import { mountNewVersion } from './new-version.js';
-import { frameOf, mountDevicePx, sizePicked, SIZE_PARTS } from '../render/device-px.js'; import { mountUiSkin, UI_SKIN_EVENT, uiIron } from '../render/ui-skin.js'; import { mountStreamer, shownEmail } from '../render/streamer.js';
+import { frameOf, mountDevicePx, sizePicked, SIZE_PARTS } from '../render/device-px.js'; import { asks, COMPUTER_QUERY, mountUiSkin, UI_SKIN_EVENT, uiIron } from '../render/ui-skin.js'; import { mountStreamer, shownEmail } from '../render/streamer.js';
 import { raiseBackdrop } from './auth-backdrop.js';
 import { say, pageLang } from '../data/lang.js';
 import { keepTrying } from '../net/retry.js';
@@ -84,7 +84,8 @@ function preloadGame(doc) {
   if (preloaded) return; preloaded = true;
   /* at this module's own stamp (the site build writes one on every import): a preload at any other key is a second fetch */
   const stamp = new URL(import.meta.url).search;
-  for (const path of GAME_MODULES) {
+  /* a computer's own screens beside them: asked for once the game half had run, they came one round after another (2026-12-31: 1.3 s at 80 ms) */
+  for (const path of asks(doc.defaultView, COMPUTER_QUERY) ? GAME_MODULES.concat(IRON_MODULES) : GAME_MODULES) {
     const link = doc.createElement('link');
     link.rel = 'modulepreload';
     link.href = path + stamp;

@@ -249,6 +249,8 @@ export function listFor(modules) {
     'export const GAME_MODULES = Object.freeze([',
     ...lines,
     ']);',
+    "/* The new interface's files past those, asked for beside them on a computer: named by the site build, which cuts it in some fifty chunks. */",
+    'export const IRON_MODULES = Object.freeze([]);',
     '',
   ].join('\n');
 }

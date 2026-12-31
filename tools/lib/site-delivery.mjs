@@ -50,6 +50,8 @@ export const SUPPORTED = Object.freeze({ 'import-attributes': true });
 export const VENDOR = 'src/vendor/';
 export const ENTRY = 'src/app/boot.js';
 export const GAME_LIST = 'src/app/game-modules.js';
+/** The new interface's first screens and HUD: boot.js awaits both on a computer before it mounts anything (iron/entry-door.js, iron-door.js). */
+export const IRON_ENTRIES = Object.freeze(['src/app/iron/entry.js', 'src/shell/widgets/iron-hud.js']);
 export const CHUNKS = 'src/chunks/';
 
 /* Read as text, not run as a module: minifying it would change what its reader parses. */
@@ -356,9 +358,9 @@ const toRoot = (rel) => '../'.repeat(rel.split('/').length - 1);
 /**
  * THE BUNDLE. `siteDir` holds the site as built (every module stamped at `version`); returns the files the bundle writes over
  * it, each stamped, with the lists the page needs.
- * @returns {Promise<{ files: Map<string, string>, entries: string[], signIn: string[], game: string[], inputs: Map<string, string> }>}
+ * @returns {Promise<{ files: Map<string, string>, entries: string[], signIn: string[], game: string[], iron: string[], inputs: Map<string, string> }>}
  *   files: site path -> text; signIn: the entry and every chunk its static graph reaches; game: every other chunk (the list
- *   boot.js preloads); inputs: source module -> the output that holds it.
+ *   boot.js preloads); iron: what the new interface's two entries load past those; inputs: source module -> the output that holds it.
  */
 export async function bundleGame(esbuild, siteDir, version, read = (rel) => readFileSync(join(siteDir, ...rel.split('/')), 'utf8')) {
   const abs = (rel) => join(siteDir, ...rel.split('/'));
@@ -428,13 +430,16 @@ export async function bundleGame(esbuild, siteDir, version, read = (rel) => read
   const reached = new Set([ENTRY]);
   for (const f of reached) for (const t of loads.get(f) || []) reached.add(t);
   const game = Array.from(files.keys()).filter((f) => f.startsWith(CHUNKS) && reached.has(f) && !signIn.has(f)).sort();
-  return { files, entries, signIn: Array.from(signIn), game, inputs, needs };
+  /* what a computer's first screen waits for past them (IRON_ENTRIES), so boot.js asks for it beside the game half and not one round after another */
+  const iron = new Set(IRON_ENTRIES.filter((f) => files.has(f)));
+  for (const f of iron) for (const t of graph.get(f) || []) iron.add(t);
+  return { files, entries, signIn: Array.from(signIn), game, iron: Array.from(iron).filter((f) => !signIn.has(f) && !game.includes(f)).sort(), inputs, needs };
 }
 
 /** src/app/game-modules.js as the bundled site serves it: the chunks behind the sign-in screen, preloaded by boot.js at its own stamp. The
     source's list names the modules; this one names what the bundle made of them, and says no more: every byte is loaded before the sign-in form. */
-export function gameListText(game) {
-  return 'export const GAME_MODULES = Object.freeze(' + JSON.stringify(game) + ');\n';
+export function gameListText(game, iron = []) {
+  return 'export const GAME_MODULES = ' + JSON.stringify(game) + ',\n  IRON_MODULES = ' + JSON.stringify(iron) + ';\n';
 }
 
 /** play.html with its generated preload block naming `signIn` (the entry and its chunks) instead of the source's modules. */

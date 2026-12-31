@@ -224,3 +224,5 @@ export const GAME_MODULES = Object.freeze([
   'src/world/town-snow.js', 'src/world/town-works.js', 'src/world/town-zoom.js', 'src/world/view-sheets.js',
   'src/world/walk-scene.js', 'src/world/weapon-glow-door.js', 'src/world/world-boot.js', 'src/world/worn-sets.js',
 ]);
+/* The new interface's files past those, asked for beside them on a computer: named by the site build, which cuts it in some fifty chunks. */
+export const IRON_MODULES = Object.freeze([]);

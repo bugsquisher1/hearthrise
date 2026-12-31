@@ -1942,8 +1942,8 @@ const MUTANTS = [
   ['the reload comes though the screen is up by now (B-19)', 'src/platform/load-shell.js', 'if (shell.parentNode) win.location.reload(); else giveBack();', 'win.location.reload();'],
   ['a game file that failed gets no second go (B-19)', 'src/app/boot.js', "    if (typeof win.HearthriseRetryLoad === 'function' && win.HearthriseRetryLoad()) return;\n", ''],
   /* this anchor and the prewarm one stop before the specifier's query, so they read the source stamped or bare (the page is served stamped) */
-  ['the sign-in screen waits for the game again (B-19)', 'src/app/boot.js', "import { GAME_MODULES } from './game-modules.js",
-    "import './game-half.js';\nimport { GAME_MODULES } from './game-modules.js"],
+  ['the sign-in screen waits for the game again (B-19)', 'src/app/boot.js', "import { GAME_MODULES, IRON_MODULES } from './game-modules.js",
+    "import './game-half.js';\nimport { GAME_MODULES, IRON_MODULES } from './game-modules.js"],
   ['the World\'s module gets no second go (B-19)', 'src/app/world-pane.js', "reloading = typeof win.HearthriseRetryLoad === 'function' && win.HearthriseRetryLoad();", 'void win;'],
   ['a lost stylesheet is never asked for again (B-19)', 'src/platform/load-shell.js', 'function askAgain() {', 'function askAgain() { return;'],
   ['a stylesheet lost twice stays lost (B-19)', 'src/platform/load-shell.js', '    link.onerror = askAgain;\n', ''],

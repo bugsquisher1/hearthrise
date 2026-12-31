@@ -81,7 +81,7 @@ async function pure(base = ROOT) {
   const party = (purse) => [rich(0, purse), rich(1, purse)], { outfitPlan, outfitHeroes } = await import(pathToFileURL(join(base, 'src/shell/party-outfit.js')).href), { gold } = await import(pathToFileURL(join(base, 'src/render/format.js')).href);
   const lot = party(90000), sum = outfitPlan(outfitHeroes(lot[0], lot), 90000), said = shopGoal ? shopGoal(lot[0], lot) : null;
   is('RB-14 the Shop holds upgrades (CONTROL)', !!sum && sum.total > 42000, true);
-  is('RB-14 the Shop\'s own sum', said && said.slice(0, 3), ['shop', 'Shop Upgrades', gold(sum ? sum.total : 0)]);
+  is('RB-14 the Shop\'s own sum', said && said.slice(0, 3), ['shop', 'Shop', gold(sum ? sum.total : 0)]);
   is('RB-14 it opens the Shop', said && said[4], { win: 'shop', tab: null, find: null });
   is('RB-14 nothing the purse can\'t pay for', shopGoal ? shopGoal(party(510)[0], party(510)) : 'none', null);
   is('RB-14 a tier up is said to a rich party too (the coordinator, 2026-12-31: a cheap piece can be a big gain)', (shopGoal(party(2000000)[0], party(2000000)) || [])[2], gold(outfitPlan(outfitHeroes(party(2000000)[0], party(2000000)), 2000000).total));

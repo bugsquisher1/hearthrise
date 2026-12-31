@@ -116,7 +116,7 @@ export const talentGoal = (cs, heroes = [cs]) => partyGoal('talents', 'talents',
 export function shopGoal(cs, heroes) {
   const all = outfitHeroes(cs, heroes), plan = outfitPlan(all, goldOf(cs));
   if (!plan || !plan.buys.some((b) => clearGain(all.find((h) => h.slot === b.slot).picks.find((p) => p.slot === b.at)))) return null;
-  return ['shop', t('early.rb_shop'), gold(plan.total), '', { win: 'shop', tab: null, find: null }];
+  return ['shop', t('ironhud.shop'), gold(plan.total), '', { win: 'shop', tab: null, find: null }];
 }
 
 /* where to hunt next: the one recommendation when it is another ground than this, else the next ground (or the Tower) by Level */

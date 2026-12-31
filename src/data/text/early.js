@@ -150,7 +150,6 @@ export const EARLY_TEXT = Object.freeze({
   rb_next: 'Next Goals',
   rb_up: 'Hero Upgrades',
   rb_abilities: 'Available Abilities',
-  rb_shop: 'Shop Upgrades',
   rb_rares: 'Rares Found',
   rb_cost: 'Supply Cost {gold}',
   rb_level: 'Level {level}',

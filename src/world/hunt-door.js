@@ -32,13 +32,15 @@ export function huntOfMap(map) {
   return h ? { id, name: h.name || map.name, spawns: h.spawns || [] } : null;
 }
 
-let half = null;   // { index, open } once ./hunt-maps.js has loaded
+let half = null;   // { index, open, looks, live } once ./hunt-maps.js has loaded
 /** ./hunt-maps.js: its maps, its hunt -> map index and the hunt its first map renders. */
-export function openHunts(maps, index, open, looks) {
+export function openHunts(maps, index, open, looks, live) {
   for (const m of maps) ROW_OF[m.id] = m;
   if (looks) Object.assign(ROW_OF, looks.rows);
-  half = { index, open, looks };
+  half = { index, open, looks, live };
 }
+/** The live hunt's scenes (src/hunt-view/scene.js), or null until the hunting grounds are in: no fight is drawn before. */
+export const liveScenes = () => (half && half.live) || null;
 /** The map each hunt and each hunt's monster is fought on ({} until the hunting grounds are in). */
 export const huntIndex = () => (half ? half.index : {});
 let here = null;   // the map last asked for, and the look it had then

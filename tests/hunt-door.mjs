@@ -4,7 +4,7 @@
 //
 // The town opens on its own twelve manifests; the hunting grounds' maps and the other thirty-four come behind it (lane/town-perf-1217).
 // In Node, on the shipped modules with the line faked (the page's own walk is client-boot B-25; the two set lists, world-core A4):
-//   HD-1  before they are in the World knows the town's maps alone, and the town's read asks for no hunting ground's manifest
+//   HD-1  before they are in the World knows the town's maps alone and none of a fight's picture (src/hunt-view/scene.js), and the town's read asks for no hunting ground's manifest
 //   HD-2  a manifest the line loses holds the door shut and is asked for again after RETRY_MS, alone; then every set is in the book,
 //         every drawn map has its row, a fight's ground is known, and the pane is woken once
 //   HD-3  a manifest the server answers with an error is left out, and the door still opens
@@ -56,6 +56,7 @@ async function check(base) {
     ok('HD-1', asked.length === S.TOWN_SETS.length && asked.every((s) => S.TOWN_SETS.includes(s)), 'the town asked for ' + asked.filter((s) => !S.TOWN_SETS.includes(s)).join(', ') + ' before its first frame');
     ok('HD-1', Object.keys(town).length === S.TOWN_SETS.length, 'the town read ' + Object.keys(town).length + ' of its ' + S.TOWN_SETS.length + ' manifests');
     ok('HD-1', !('mill_cellar' in D.ROW_OF) && D.openHunt() === null && ST.readScene(FIGHT).kind === 'town', 'a hunting ground is known before its maps are in: the town loads them');
+    ok('HD-1', D.liveScenes() === null && !/^import [^\n]*hunt-view\/scene\.js/m.test(readFileSync(join(base, 'src/world/world-boot.js'), 'utf8')), 'the fight\'s own picture (src/hunt-view/scene.js, every ability\'s effect) loads with the town');
 
     /* HD-5 first: the line is down for every set, the pane closes, its timer runs */
     lost = new Set(S.HUNT_SETS); asked.length = 0;
@@ -96,6 +97,7 @@ async function check(base) {
     const { DRAWN_MAPS } = await imp('src/world/hunt-maps.js');
     ok('HD-2', DRAWN_MAPS.length > 10 && DRAWN_MAPS.every((m) => D.ROW_OF[m.id] === m || m.kind !== 'hunt'), 'a drawn map has no row once the maps are in: ' + DRAWN_MAPS.filter((m) => !D.ROW_OF[m.id]).map((m) => m.id).join());
     ok('HD-2', ST.readScene(FIGHT).map === 'mill_cellar' && ST.readScene(FIGHT).kind === 'hunt' && D.openHunt() && D.openHunt().id === 'mill_cellar', 'a fight in the Mill Cellar is routed to ' + JSON.stringify(ST.readScene(FIGHT)));
+    ok('HD-2', !!D.liveScenes() && typeof D.liveScenes().liveSceneOf === 'function', 'the hunting grounds are in and a fight has nothing to draw it');
 
     asked.length = 0;
     const b = pane();
@@ -127,6 +129,8 @@ async function check(base) {
 const MUTANTS = [
   ['HD-1', 'the town reads every manifest again', 'src/world/atlas.js', 'sets = TOWN_SETS', 'sets = FIRST_OPEN_SETS'],
   ['HD-1', 'the hunt maps come with the town', 'src/world/store.js', "import { huntIndex } from './hunt-door.js';", "import { huntIndex } from './hunt-door.js';\nimport './hunt-maps.js';"],
+  ['HD-1', 'the fight\'s picture comes with the town', 'src/world/world-boot.js', "import { createHuntScene } from './hunt-scene.js';", "import { createHuntScene } from './hunt-scene.js';\nimport { liveSceneOf } from '../hunt-view/scene.js';"],
+  ['HD-2', 'the fight\'s picture never comes', 'src/world/hunt-maps.js', ', { liveSceneOf, endLiveScene });', ');'],
   ['HD-2', 'a lost manifest is given up as if the server had said no', 'src/world/hunt-door.js', 'if (!e || !e.status) return false;', ''],
   ['HD-2', 'a lost manifest stays lost for the page', 'src/render/images.js', '    asked.catch(() => JSONS.delete(url));\n', '    asked.catch(() => {});\n'],
   ['HD-2', 'the door opens on what has come', 'src/world/hunt-door.js', 'return got.every(Boolean);', 'return true;'],
@@ -143,7 +147,7 @@ MUTANTS.push(
   ['HD-7', 'one left part way is forgotten', 'src/world/next-ground.js', 'had.delete(hunt);', 'void 0;'],
   ['HD-7', 'the World never looks for it', 'src/world/world-boot.js', '      nextGround.look();\n', ''],
 );
-const COPY = ['src/world', 'src/data', 'src/core', 'src/session', 'src/utils', 'src/render', 'src/build-info.js'];
+const COPY = ['src/world', 'src/data', 'src/core', 'src/session', 'src/utils', 'src/render', 'src/hunt-view', 'src/net', 'src/platform', 'src/shell', 'src/social', 'src/build-info.js'];
 async function inCopy(edit) {
   const dir = mkdtempSync(join(tmpdir(), 'hunt-door-'));
   try {

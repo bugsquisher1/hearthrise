@@ -15,6 +15,9 @@ let body = null, asked = false;
 
 /* the last plan, and the records it was read from (an answer replaces a hero's record) */
 let kept = { of: [], plan: null }, wants = null;
+/* everyone told once it is weighed, by hero: a turn to another hero before that never leaves the first one's tip as it was */
+const waiting = new Map();
+const tell = () => { const all = [...waiting.values()]; waiting.clear(); for (const came of all) came(); };
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 const soon = (fn) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 150 }) : setTimeout(fn, 50));
 /* a hero at a time, each in its own moment; an answer that lands in between starts it over from what is new. A fault in it ends this weighing alone */
@@ -31,7 +34,7 @@ function weigh() {
       const plan = body.outfitPlan(body.outfitHeroes(cs, heroes), goldOf(cs));
       kept = { of, plan: plan ? { pieces: plan.buys.length, total: plan.total } : null };
     } finally {
-      if (done) soon(next); else { const { came } = wants; wants = null; if (kept.of === of) came(); }
+      if (done) soon(next); else { wants = null; if (kept.of === of) tell(); }
     }
   };
   next();
@@ -41,12 +44,14 @@ function weigh() {
 export function outfitFact(cs, heroes, came) {
   if (!shopOf(cs) || heroes.some((h) => { const x = huntOf(h); return !!x && !x.ended; })) return null;
   if (!body) {
-    if (!asked) { asked = true; lateImport(URL_OF).then((m) => { body = m; came(); }, () => { asked = false; }); }
+    waiting.set(cs, came);
+    if (!asked) { asked = true; lateImport(URL_OF).then((m) => { body = m; tell(); }, () => { asked = false; }); }
     return null;
   }
   const of = [cs, ...heroes].flatMap((h) => [h, h.record]);
   if (same(of, kept.of)) return kept.plan;
   if (!wants) soon(weigh);
-  wants = { cs, heroes: heroes.slice(), of, came };
+  wants = { cs, heroes: heroes.slice(), of };
+  waiting.set(cs, came);
   return kept.of[0] === cs ? kept.plan : null;   // the plan before this answer, for the moment until it is weighed again
 }

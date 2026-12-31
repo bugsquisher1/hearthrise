@@ -677,7 +677,7 @@ async function nodeChecks(root) {
   for (const [slot, seen] of [[3, 3], [4, 5]]) await more(slot, () => withServerLevel(Object.assign(huntBody(1, true), { now: '2026-10-17T00:05:00Z', state: { active_kind: 'idle', gold: 0, level_xp: XP.charXpForLevel(5) },
     client_state: { awaySeen: { s: HUNT.hunt.session_id, at: Date.parse('2026-10-17T00:01:00Z'), xp: XP.charXpForLevel(seen), lv: seen } } }))).load();
   const away = ev('level_reached').filter((p) => p.slot > 2);
-  if (JSON.stringify(away) !== JSON.stringify([{ slot: 3, level: 5, away: true }])) fails.push('OB-14 level_reached for a Level gained with the page shut: ' + JSON.stringify(away));
+  if (JSON.stringify(away) !== JSON.stringify([{ slot: 3, level: 4, away: true }, { slot: 3, level: 5, away: true }])) fails.push('OB-14 level_reached for a Level gained with the page shut: ' + JSON.stringify(away));
   /* a hero whose last hunt is over when first read: minutes since it ended, by the server's clock */
   const back = more(2, () => Object.assign(huntBody(1, true), { now: new Date(Date.parse('2026-10-17T00:05:00Z') + 90 * 60000).toISOString(), hunt_server_now_ms: Date.parse('2026-10-17T00:05:00Z') + 90 * 60000 }));
   await back.load();
@@ -750,6 +750,43 @@ async function nodeChecks(root) {
   if (ev('first_sale').length !== 2) fails.push('OB-14 a Dispatch loot that sold stacks was not a first sale: ' + JSON.stringify(ev('first_sale')));
   for (let i = 0; i < 1000; i++) obs.track('loop_probe', { i });
   if (events.length !== 400) fails.push('OB-14 EVENT_MAX is 400 named events per load, got ' + events.length);
+  return fails;
+}
+
+/* OB-14 (node): EVERY LEVEL ONCE A HERO, over reloads and tabs (the checker's four loads of one Level sent it four times, 2026-12-31: Welcome Back held its stamp). Each
+   `page` is a load of its own over one browser's storage; a page opened before stays open beside the next, as another tab does, so what all of them sent is counted. */
+async function levelChecks(root) {
+  const fails = [], u = (p) => pathToFileURL(join(root, p)).href + V, kept = new Map(), sent = [];
+  const CS = await import(u('src/session/character-session.js')), XP = await import(u('src/core/xp.js'));
+  const page = async (uid = UID) => {
+    const OBS = await import(u('src/net/observability.js') + (V ? '&' : '?') + 'run=' + (++RUNS)), idle = [];
+    OBS.useHeroReaders((await import(u('src/net/hero-readers.js'))).HERO_READERS);
+    const sdk = { init: () => sdk, capture: (n, p) => { if (n === 'level_reached') sent.push(p.level + (p.away ? 'a' : '')); }, identify() {}, reset() {}, startSessionRecording() {}, stopSessionRecording() {} };
+    const sentry = { init() {}, setUser() {}, captureException() {}, captureMessage() {}, captureConsoleIntegration: () => ({ name: 'CaptureConsole' }) };
+    const win = { location: { hostname: 'hearthrise.net', search: '', href: 'https://hearthrise.net/play.html' }, performance: { now: () => 0 }, addEventListener() {}, removeEventListener() {}, setInterval: () => 1,
+      localStorage: { getItem: (k) => (kept.has(k) ? kept.get(k) : null), setItem: (k, v) => { kept.set(k, String(v)); } }, requestIdleCallback: (fn) => { idle.push(fn); return idle.length; },
+      document: { visibilityState: 'visible', createElement: () => ({}), head: { appendChild(s) { if (/posthog/.test(s.src)) win.posthog = sdk; else win.Sentry = sentry; s.onload(); } } } };
+    OBS.startObservability(win).identify(uid);
+    for (const fn of idle.splice(0)) fn();
+  };
+  /* one read of the hero in slot 0 after another, by whatever pages are open: its Level, the Level the last page saw, its name */
+  const read = async (levels, seen, name = 'Bram') => {
+    let v = 0, at = levels[0];
+    const cs = new CS.CharacterSession({ slot: 0, uid: UID, setTimer: () => 0, clearTimer() {}, server: { rpc: async () => ({ ok: true, body: withServerLevel(Object.assign(huntBody(++v, true), { name, now: '2026-10-17T00:05:00Z', state: { active_kind: 'idle', gold: 0, level_xp: XP.charXpForLevel(at) } },
+      seen ? { client_state: { awaySeen: { s: HUNT.hunt.session_id, at: Date.parse('2026-10-17T00:01:00Z'), xp: XP.charXpForLevel(seen), lv: seen, o: 1 } } } : {})) }) } });
+    for (at of levels) await cs.load();
+    return sent.splice(0).join();
+  };
+  const is = (what, got, want) => { if (got !== want) fails.push('OB-14 ' + what + ' sent Levels ' + JSON.stringify(got) + ', want ' + JSON.stringify(want)); };
+  await page();
+  is('a hero that went from 5 to 8 with the page shut', await read([8], 5), '6a,7a,8a');
+  for (let i = 0; i < 3; i++) { await page(); is('a reload with Welcome Back still open', await read([8], 5), ''); }
+  is('a Level gained in front of two tabs, lost to a death and won back', await read([8, 9, 8, 9], 5), '9');
+  is('the next load after it', await read([9], 5), '');
+  is('a Level gained with the page shut after that, the stamp still held', await read([10], 5), '10a');
+  is('a new hero in the same slot', await read([1, 2], null, 'Wren'), '2');
+  is('a hero of the same name started over', (await read([5], 4, 'Wren')) + '|' + (await read([1, 2], null, 'Wren')), '5a|2');
+  is('a hero no page has a Level of', await read([30], null, 'Oda'), '');
   return fails;
 }
 
@@ -856,7 +893,7 @@ async function checks(overrides) {
     root = tmp;
   }
   try {
-    const early = [...await hashChecks(root), ...await nodeChecks(root), ...await replayChecks(root)];
+    const early = [...await hashChecks(root), ...await nodeChecks(root), ...await levelChecks(root), ...await replayChecks(root)];
     /* a planted defect the pinned hashes or the node arm already catch is caught: its browser run (about 100 s) would add nothing to the verdict */
     if (overrides && early.length) return early;
     return [...early, ...await browserChecks(overrides)];
@@ -922,8 +959,11 @@ const MUTANTS = [
   ['hunt_ended drops the reseed total', 'src/net/observability.js', 'send(\'hunt_ended\', Object.assign({ reseeds_total: w.total() }, ended));', 'send(\'hunt_ended\', ended);'],
   ['first_town is never sent', 'src/net/observability.js', "if (!s) once('first_town', { slot }, 'town:' + slot);", "if (false) once('first_town', { slot }, 'town:' + slot);"],
   ['first_hunt_left is never sent', 'src/net/observability.js', "if (w.never) { w.never = false; send('first_hunt_left'", "if (false) { w.never = false; send('first_hunt_left'"],
-  ['a Level gained with the page shut is not counted', 'src/net/observability.js', 'lv.level > was.lv) once(', 'false) once('],
-  ['level_reached is never sent', 'src/net/observability.js', 'if (w.level !== null && lv.level > w.level) once(', 'if (false) once('],
+  ['a Level gained with the page shut is not counted', 'src/net/observability.js', 'was && Number.isInteger(was.lv) ? was.lv : null, true);', 'null, true);'],
+  ['each reload counts the same Level again', 'src/net/hero-readers.js', 'win.localStorage.setItem(key, JSON.stringify(all));', ''],
+  ['only the last of three Levels gained away is counted', 'src/net/hero-readers.js', 'let n = Math.max(from, top) + 1;', 'let n = Math.max(from, top, level - 1) + 1;'],
+  ['a new hero is held to the last one\'s Level', 'src/net/hero-readers.js', 'was[0] === name && !(level === 1 && was[1] > 2)', 'true'],
+  ['level_reached is never sent', 'src/net/observability.js', 'if (w.level !== null && lv.level > w.level) reached(', 'if (false) reached('],
   ['session_return is never sent', 'src/net/observability.js', "else if (s.ended && s.endedMs !== null && typeof cs.serverNow === 'function') {", 'else if (false) {'],
   ['first_sale is never sent', 'src/net/observability.js', "if (e.verb === 'vendor_sell_many' || (e.verb === 'loot_dispatch'", "if (e.verb === 'nothing' || (e.verb === 'loot_dispatch'"],
   ['a dispatch that sold nothing is a sale', 'src/net/observability.js', 'r.dispatch.sold && r.dispatch.sold.stacks > 0', 'r.dispatch'],

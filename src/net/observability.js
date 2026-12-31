@@ -284,16 +284,16 @@ function watchLive(cs, w, why, now) {
 /* The funnel steps read off one hero's server projection (`once(name, props, scope)`: sent at most once per scope this
    load). The first read is the baseline: a hero in town that has never hunted is in its first town visit; a hero whose last
    hunt is over is returning, minutes by the server's clock. Later reads: a Level above the baseline's is a level reached. */
-function watchFunnel(cs, w, once) {
+function watchFunnel(cs, w, once, reached) {
   if (!cs.record) return;
   const lv = read.levelOf(cs);
   const slot = cs.slot;
   if (!w.based) {
     w.based = true;
     w.level = lv ? lv.level : null;
-    /* a Level gained with the page shut is in the first answer already: told against the Level the page last saw (away-recap.js's stamp). None was counted before 2026-12-31 */
+    /* a Level gained with the page shut is in the first answer already: told against the Level a page last saw (away-recap.js's stamp). None was counted before 2026-12-31 */
     const was = cs.record.residue && cs.record.residue.awaySeen;
-    if (lv && was && Number.isInteger(was.lv) && lv.level > was.lv) once('level_reached', { slot, level: lv.level, away: true }, 'level:' + slot + ':' + lv.level);
+    if (lv) reached(cs, lv.level, was && Number.isInteger(was.lv) ? was.lv : null, true);
     const s = read.endedSessionOf(cs);
     if (!s) once('first_town', { slot }, 'town:' + slot);
     else if (s.ended && s.endedMs !== null && typeof cs.serverNow === 'function') {
@@ -303,7 +303,7 @@ function watchFunnel(cs, w, once) {
     return;
   }
   if (!lv) return;
-  if (w.level !== null && lv.level > w.level) once('level_reached', { slot, level: lv.level }, 'level:' + slot + ':' + lv.level);
+  if (w.level !== null && lv.level > w.level) reached(cs, lv.level, w.level);
   w.level = lv.level;
 }
 
@@ -405,6 +405,7 @@ export function startObservability(win, cfg = OBSERVABILITY_CONFIG) {
     st.onceKeys.add(key);
     send(name, props);
   };
+  const reached = (cs, level, from, away) => { if (st.uid) for (const n of read.levelsToTell(win, st.uid, cs, level, from)) send('level_reached', Object.assign({ slot: cs.slot, level: n }, away ? { away } : null)); };
   const ledgers = new WeakSet();
   /* first_sale / first_gear_equipped: the account's intent ledger (src/session/intent-ledger.js) says what the server confirmed.
      The ledger is the account's, shared by its heroes, so these two are per account. */
@@ -435,7 +436,7 @@ export function startObservability(win, cfg = OBSERVABILITY_CONFIG) {
       syncRecording();
       watchHunt(cs, w, now(), send);
       watchLive(cs, w, why, now());
-      watchFunnel(cs, w, once);
+      watchFunnel(cs, w, once, reached);
     }));
   });
   win.setInterval(() => { for (const [cs, w] of watched) if (w.open) safe(() => watchLive(cs, w, null, now())); }, STALL_POLL_MS);

@@ -254,8 +254,8 @@
 :root[data-ui="iron"] .itl-over-foot[data-pop="auto"] { --itl-art: 64px; --itl-air: 12px; --itl-row: 6px; }
 @media (max-height: 899px) { :root[data-ui="iron"] .itl-over-foot[data-pop="auto"] { --itl-art: 32px; --itl-air: 6px; --itl-row: 3px; } }
 @media (max-width: 1180px) { :root[data-ui="iron"] .itl-over-foot[data-pop="auto"] { --itl-art: 32px; --itl-air: 6px; --itl-row: 3px; } }
-:root[data-ui="iron"] .itl [data-pop="auto"] .itl-choice:has(> .itl-nums) { grid-template-columns: var(--itl-art) minmax(0, 1fr); padding: var(--itl-air); }
-:root[data-ui="iron"] .itl [data-pop="auto"] .itl-choice:has(> .itl-nums) > img { width: var(--itl-art); height: var(--itl-art); }
+:root[data-ui="iron"] .itl [data-pop="auto"] .itl-choice.is-nums { grid-template-columns: var(--itl-art) minmax(0, 1fr); padding: var(--itl-air); }
+:root[data-ui="iron"] .itl [data-pop="auto"] .itl-choice.is-nums > img { width: var(--itl-art); height: var(--itl-art); }
 :root[data-ui="iron"] .itl [data-pop="auto"] .itl-choice > .itl-nums { gap: var(--itl-row); margin-top: var(--itl-air); }
 :root[data-ui="iron"] .itl [data-pop="auto"] .itl-choice > .itl-ult { margin-top: var(--itl-air); padding-top: var(--itl-air); }
 :root[data-ui="iron"] .itl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }

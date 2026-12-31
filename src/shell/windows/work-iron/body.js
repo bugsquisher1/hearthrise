@@ -171,7 +171,7 @@ export function startsFirst(list, running) {
 }
 
 /* THE JOB PICKED: the view's when it is this trade's, else the running job's, else the trade's first open job, else its lead */
-export function pickOf(st, view, shown, held = () => false) {
+export function pickOf(st, view, shown, held = (_r) => false) {
   const job = st.jobs && st.jobs.job;
   if (view.pick && shown.some((r) => r.id === view.pick)) return view.pick;
   if (job && shown.some((r) => r.id === job.recipe)) return job.recipe;

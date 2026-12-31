@@ -165,8 +165,8 @@ export function createHuntScene(o) {
     floats.push({ text, kind, unit: u, x: p.x + aside.last(u), y: p.y, dx: 0, dy: big && kind !== 'ultimate' ? BIG_DY : NAME_DY, start, life: SCENE_TIMING.floatMs * (kind === 'ultimate' ? 1.6 : 1), big: !!big, heavy: !!heavy, faint: !!faint });
     if (floats.length > MAX_FLOATS) floats.splice(0, floats.length - MAX_FLOATS);
   }
-  function meet(u, start) { const h = tl.hpAt?.(u, start); if (!feel.meets(u, start, drawnAt !== null && start - drawnAt <= SCENE_TIMING.staleMs && standing.has(u), h ? h.hp / h.maxHp : undefined)) return; push(roarFx(u, start, FX_TIER.boss)); kicks.push({ at: start, amp: BOSS_MEET.kick }); cue({ type: 'boss_fall', sound: 'enrage', t: u }, start, start); }   // fight-feel.js FF-6
-  const cue = (ev, start, now) => huntCue(ev, { start, now, drawnAt, read, isHero, isBoss, kindOf }), feels = () => !(read.show && read.show.bits === 'off'), at = (u) => ({ follow: u }), say = (u, words, kind, start, life) => { const p = fixed(u, start); if (p) floats.push({ text: words, kind, unit: u, x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start, life, big: true }); };   // what a boss does, over it
+  function meet(u, start) { const h = tl.hpAt?.(u, start); if (!feel.meets(u, start, drawnAt !== null && start - drawnAt <= SCENE_TIMING.staleMs && standing.has(u), h ? h.hp / h.maxHp : undefined)) return; push(roarFx(u, start, FX_TIER.boss)); kicks.push({ at: start, amp: BOSS_MEET.kick }); huntCue({ type: 'boss_fall', sound: 'enrage', t: u }, { start, now: start, drawnAt, read, isHero, isBoss, kindOf }); }   // fight-feel.js FF-6
+  const feels = () => !(read.show && read.show.bits === 'off'), at = (u) => ({ follow: u }), say = (u, words, kind, start, life) => { const p = fixed(u, start); if (p) floats.push({ text: words, kind, unit: u, x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start, life, big: true }); };   // what a boss does, over it
   /* where a unit is DRAWN (S12: its tile, and the shift it stands aside with), so a spark or a bolt meets the body on screen; `lands`: where a chain sets it down (T17) */
   const fixed = (u, tt, lands) => { const p = tl.positionAt(u, tt), end = lands && p && p.pull !== undefined; return p ? { x: (end ? p.tx : p.x) + aside.last(u), y: end ? p.ty : p.y } : null; };
 
@@ -242,8 +242,8 @@ export function createHuntScene(o) {
       const kick = heavy && !ev.dot && read.viewed !== null ? (u === read.viewed ? SCREEN_KICK.taken : ev.u === read.viewed ? SCREEN_KICK.dealt : 0) : 0;
       if (kick) kicks.push({ at: land, amp: kick });
     };
-    hook.played(ev, start); dance.see(ev, start); for (const e of reapFx(ev, start)) push({ ...e, tier: abilityTier(ev.ability) }); for (const e of bigFx(ev, start, fixed)) push({ ...e, tier: FX_TIER.long }); for (const e of looks.play(ev, start, fixed)) { strong.drawn(ev); push({ ...e, tier: e.follow !== undefined && e.life > 2000 ? FX_TIER.keep : FX_TIER.long }); } for (const [u, h] of hopsOf(ev, start, fixed)) { const was = hops.get(u); if (!was || !(was.at + was.ms > h.at)) hops.set(u, h); }   // ...and a Chain Scythe's chain or sweep
-    seeFight(fighting, ev, isHero); for (const u of [ev.u, ev.t]) if (feels() && Number.isInteger(u) && !isHero(u) && isBoss(u)) meet(u, start);
+    for (const u of [ev.u, ev.t]) if (feels() && Number.isInteger(u) && !isHero(u) && isBoss(u)) meet(u, start); hook.played(ev, start); dance.see(ev, start); for (const e of reapFx(ev, start)) push({ ...e, tier: abilityTier(ev.ability) }); for (const e of bigFx(ev, start, fixed)) push({ ...e, tier: FX_TIER.long }); for (const e of looks.play(ev, start, fixed)) { strong.drawn(ev); push({ ...e, tier: e.follow !== undefined && e.life > 2000 ? FX_TIER.keep : FX_TIER.long }); } for (const [u, h] of hopsOf(ev, start, fixed)) { const was = hops.get(u); if (!was || !(was.at + was.ms > h.at)) hops.set(u, h); }   // ...and a Chain Scythe's chain or sweep
+    seeFight(fighting, ev, isHero);
     let land = start;   // a blow with an arrow or a bolt sounds as it lands
     switch (ev.type) {
       /* every landed blow on a monster deals at least 1, so a 0 is a hero whose barrier took all of it: no harm, no number */
@@ -303,7 +303,7 @@ export function createHuntScene(o) {
       case 'counter': addFloat(ev.t, 'counter', t(ev.ok === true ? 'battle.countered' : 'battle.no_effect'), ev.ok === true ? 'xp' : 'ability', start, ev.ok === true); break;
       default: break;
     }
-    for (const [q, ms] of bossCues(ev, fallRow(spriteOf(ev.t)))) cue(q, land + ms, now);   // its sound as it shows, only while on screen (sound-cues.js)
+    for (const [cue, ms] of bossCues(ev, fallRow(spriteOf(ev.t)))) huntCue(cue, { start: land + ms, now, drawnAt, read, isHero, isBoss, kindOf });   // its sound as it shows, only while on screen (sound-cues.js)
     const r = EVENT_FX[ev.type];
     if (r && !(r.monsterOnly && isHero(ev.t)) && !(ev.type === 'kill' && fallRow(spriteOf(ev.t)))) {
       const who = r.at === 'viewed' ? read.viewed : ev[r.at];

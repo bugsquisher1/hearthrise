@@ -1804,7 +1804,7 @@ const MUTANTS = [
   ['N', 'a boss\'s name steps up from his own bar', 'src/world/core/plates.js', [['q.unit !== p.unit && x - half', 'x - half']]],
   ['G4', 'the bleed badge floors at 11 px again', 'src/world/render/canvas-backend.js', [['const px = Math.max(Math.round(4.5 * zs), Math.round(12 * dpr)), text = String(k.n)', 'const px = Math.max(Math.round(4.5 * zs), Math.round(11 * dpr)), text = String(k.n)']]],
   ['G3', 'sprites drawn over the roofs', 'src/world/render/canvas-backend.js', [
-    ['    for (const d of list.sprites) {\n      if (d.kind === \'unit\' && d.grey) blitUnit(g, d, view);\n      else { g.globalAlpha = d.alpha == null ? 1 : d.alpha; blit(g, d, view); }\n      paint.panes(g, d, view, L.dusk);\n    }\n', ''],
+    ['    for (const d of list.sprites) {\n      if (d.kind === \'unit\' && d.grey) blitUnit(g, d, view);\n      else { g.globalAlpha = d.alpha == null ? 1 : d.alpha; blit(g, d, view); }\n      if (d.shade) shadeOver(g, d, view);\n      paint.panes(g, d, view, L.dusk);\n    }\n', ''],
     ['    if (list.atmos) pixels(g, list.atmos.air, view);\n    light(g, list, view, fv);', '    for (const d of list.sprites) blit(g, d, view);\n    g.globalAlpha = 1;\n    if (list.atmos) pixels(g, list.atmos.air, view);\n    light(g, list, view, fv);']]],
   ['N', 'the title is dropped from the plate', 'src/world/core/plates.js', [['const lines = p.title ? [p.text, p.title] : [p.text];', 'const lines = [p.text];']]],
   ['N', 'a two-line plate is placed as one line', 'src/world/core/plates.js', [['const tall = lines.length * px + (lines.length - 1) * PLATE_GAP;', 'const tall = px;']]],

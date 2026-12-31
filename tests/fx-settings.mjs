@@ -259,7 +259,7 @@ const Q = 'src/hunt-view/fx-queue.js', MUTANTS = [
   ['Particles never reaches the sparks (FS-9)', 'src/hunt-view/melee-hit.js', 'sparks: share,', 'sparks: 1,'],
   ['Minimal still pushes the monsters (FS-9)', 'src/hunt-view/melee-hit.js', 'if (share > 0) given.set(', 'given.set('],
   ['the old spark is drawn under the arc (FS-9)', 'src/hunt-view/scene.js', 'blades || (own && plain && !ev.element && !ev.crit) ? null : id', 'id'],
-  ['the struck body never moves (FS-9)', 'src/hunt-view/scene.js', 'under || hero ? null : melee.giveAt(u, now)', 'null'],
+  ['the struck body never moves (FS-9)', 'src/hunt-view/scene.js', 'hero ? null : melee.giveAt(u, now)', 'null'],
   ['Reduced Motion pushes it as far (FS-9)', 'src/world/core/compose.js', 'state.stillIdle === true ? u.recoil.map(Math.sign) : u.recoil', 'u.recoil'],
   ['a pick reads Full for ever (FS-8)', 'src/shell/settings-model.js', 'return at ? at.id : b.other;', 'return b.sets[0].id;'],
   ['Party Effects is lost on a reload (FS-8)', 'src/session/residue.js', '  fxParty: wordPick(FX_PARTY),', '  fxPartyX: wordPick(FX_PARTY),'],

@@ -1744,7 +1744,7 @@ const MUTANTS = [
   ["a wand's basic hit shows nothing", 'src/data/hunt-vfx.js', "mage: 'fx_wand_bolt_impact'", 'mage: null'],
   ["a staff's bolt is missing", 'src/data/hunt-vfx.js', "healer: 'fx_staff_bolt' }", 'healer: null }'],
   ['the diagonal is dropped', 'src/hunt-view/scene-pose.js', 'const diag = ax && ay && ', 'const diag = false && '],
-  ['no flinch on a hit (SC-15)', 'src/hunt-view/scene.js', '    if (struckBy(ev) !== null) hook.hit(ev.t, ', '    if (false) hook.hit(ev.t, '],
+  ['no flinch on a hit (SC-15)', 'src/hunt-view/scene.js', 'if (struckBy(ev) !== null) hook.hit(ev.t, ', '    if (false) hook.hit(ev.t, '],
   ['a recoil goes toward the blow (SC-15)', 'src/hunt-view/scene.js', 'a && b ? Math.round((b.x - a.x) / d) : 0,', 'a && b ? Math.round((a.x - b.x) / d) : 0,'],
   ['a hit tints the sprite again (SC-15)', 'src/world/core/compose.js', 'if (u.recoil && !u.gone) { ', 'if (u.recoil && !u.gone) { d.grey = 0.7; '],
   ['a recoil shakes the name and the bar too (SC-15)', 'src/world/core/compose.js', '(place(u.id, u.x, u.y, { anim, dir, i,', '(place(u.id, u.x + (u.recoil ? u.recoil[0] / 32 : 0), u.y, { anim, dir, i,'],
@@ -1764,7 +1764,7 @@ const MUTANTS = [
   ['a standing hero turns back to its walk heading after a swing', 'src/hunt-view/scene.js', '(was && now - was.at >= 0 && !(', '(was && now - was.at >= 0 && now - was.at < 700 && !('],
   ['a standing hero turns back to the body it walked away from (SC-18)', 'src/hunt-view/scene.js', ' && !(tl.clientAt(p.since) > was.at) ? was : null', ' ? was : null'],
   ['a standing hero ignores the foe it is about to fight (SC-18)', 'src/hunt-view/scene.js', 'act || hook.next(u) || (was', 'act || (was'],
-  ['a corpse greys its idle instead of its death clip', 'src/hunt-view/scene.js', '          corpse = fallPose(id, age) || hook.fallAt(id, age, fell);', '          corpse = null;'],
+  ['a corpse greys its idle instead of its death clip', 'src/hunt-view/scene.js', 'corpse = fallPose(id, age) || hook.fallAt(id, t, fell);', 'corpse = null;'],
   ['a Level rise plays no moment', 'src/hunt-view/scene.js', '      if (p) floats.push({ text: t(\'battle.level_3\', { lv: level }),', '      if (false) floats.push({ text: t(\'battle.level_3\', { lv: level }),'],
   ['a Level rise rings no chime', 'src/hunt-view/scene.js', "if (own) huntCue({ type: 'level',", "if (false) huntCue({ type: 'level',"],
   ['a mount plays a level-up it never saw', 'src/hunt-view/level-moment.js', 'if (watched && was !== undefined && level > was && ', 'if (level > (was || 0) && '],   // both guards gone: a mount was not watched either

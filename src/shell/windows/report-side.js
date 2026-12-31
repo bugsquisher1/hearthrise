@@ -209,12 +209,17 @@ export const uncounted = (sums) => Object.assign(sums, { net: null, loot: null, 
  *  foot (2026-12-27, 33). It takes what is seen of the two columns, and stands while the stage beside it rolls (report.css --rr-seen). */
 export function seenColumn(root) {
   const cols = root.querySelector('.rr-cols'), box = cols && cols.closest('.hs-win-body'), view = root.ownerDocument.defaultView;
+  const left = cols && cols.querySelector('.rr-left');
+  if (left) moreBelow(left);
   if (!box || SEEN.has(cols) || !view || typeof view.ResizeObserver !== 'function') return;
   SEEN.add(cols);
   const fit = () => { const px = seenPx(cols.offsetHeight, box.scrollHeight - box.clientHeight); if (cols.style.getPropertyValue('--rr-seen') !== px) cols.style.setProperty('--rr-seen', px); };
-  const eye = new view.ResizeObserver(fit);
-  eye.observe(cols); eye.observe(box);
+  if (left) left.addEventListener('scroll', () => moreBelow(left), { passive: true });
+  const eye = new view.ResizeObserver(() => { fit(); if (left) moreBelow(left); });
+  eye.observe(cols); eye.observe(box); if (left) eye.observe(left);
 }
+/* rows left under its end fade out, so half a row reads as more to come and not as a fault (played 2026-12-31) */
+const moreBelow = (left) => cls(left, 'is-more', left.scrollHeight - left.scrollTop - left.clientHeight > 4);
 const SEEN = new WeakSet(), SEEN_LEAST_PX = 200;
 /** The column's height for columns `full` px tall in a report `over` px taller than its window. Pure. */
 export const seenPx = (full, over) => (over > 0 && full > SEEN_LEAST_PX ? Math.max(SEEN_LEAST_PX, full - over) + 'px' : '100%');

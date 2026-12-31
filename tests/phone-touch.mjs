@@ -679,13 +679,12 @@ async function bagByTouch(page, tag, fails) {
   await page.waitForTimeout(300);
   const pocket = '.hw-pocket[data-item="iron_helm"]';
   await page.evaluate((q) => document.querySelector(q).scrollIntoView({ block: 'center' }), pocket);
-  if (!(await page.click(pocket, { timeout: 2500 }).then(() => true, () => false))) { fails.push('PH-5 [' + tag + '] the iron helm cannot be pressed in the bag'); return; }
-  await page.hover(pocket, { timeout: 2500 }).catch(() => null);
+  if (!(await page.tap(pocket, { timeout: 2500 }).then(() => true, () => false))) { fails.push('PH-5 [' + tag + '] the iron helm cannot be pressed in the bag'); return; }
   await page.waitForTimeout(300);
   const tip = await page.evaluate(() => { const t = document.querySelector('.hw-tip.is-on'); if (!t) return null; const r = window.__r(t);
     return { r, on: window.__onScreen(r), cut: t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1, vh: innerHeight }; });
-  /* a finger's pick writes its facts in the bag's own pane (item-tip.js phoneLook), so a card over it is not owed; one that shows must fit */
-  if (tip && (!tip.on || tip.cut)) fails.push('PH-5 [' + tag + '] the tooltip does not fit the ' + tip.vh + ' px screen whole: ' + Math.round(tip.r.height) + ' px tall' + (tip.cut ? ', cut off' : '') + ' (' + Math.round(tip.r.top) + '..' + Math.round(tip.r.bottom) + ')');
+  if (!tip) fails.push('PH-5 [' + tag + '] the iron helm shows no tooltip');
+  else if (!tip.on || tip.cut) fails.push('PH-5 [' + tag + '] the tooltip does not fit the ' + tip.vh + ' px screen whole: ' + Math.round(tip.r.height) + ' px tall' + (tip.cut ? ', cut off' : '') + ' (' + Math.round(tip.r.top) + '..' + Math.round(tip.r.bottom) + ')');
   await page.mouse.move(2, 200);
   await page.waitForTimeout(200);
   const eq = await page.evaluate(() => { const b = document.querySelector('.hw-pick.is-on .hw-primary'); if (!b) return 'none'; return window.__onScreen(window.__r(b)) && window.__hits(b) ? 'ok' : 'off screen ' + JSON.stringify(window.__r(b)); });
@@ -3484,8 +3483,7 @@ async function moreShots(open, shot) {
         }
       }
       if (await openKey(t.page, 'b', 'inventory')) {
-        await t.page.click('.hw-pocket[data-item="iron_helm"]').catch(() => null);
-        await t.page.hover('.hw-pocket[data-item="iron_helm"]').catch(() => null);
+        await t.page.tap('.hw-pocket[data-item="iron_helm"]').catch(() => null);
         await t.page.waitForTimeout(300);
         await shot(t.page, 'inventory-tip-' + tag);
         if (phone && vp.width !== 844) {

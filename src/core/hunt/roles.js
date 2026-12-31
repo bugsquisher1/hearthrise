@@ -470,12 +470,13 @@ function rangedPos(inst, h, mons, marked) {
      walked back as the pack ran to the tank). One that tends the leader and can't reach him from there looks, once a re-aim, for a tile
      it can. */
   const far = want * 10 + SPOT.bandAboveTenths;
-  const front = fronted(inst, h);
-  const reaches = leaderInReach(inst, h);
   const shoots = !walkingToSpot(h) && inRange(inst, h, tgt) && 100 * dist2(h, tgt) <= far * far && !living.some((m) => cheb(m, h) <= 1)
     && !(marked && marked(h.x, h.y)) && !heroHolds(inst, h, h.x, h.y);
   const stand = () => { h.spot = [h.x, h.y]; clearGoal(h); };
-  if (shoots && (h.aiMs > 0 || !reaches || reaches(h.x, h.y))) { stand(); return; }
+  if (shoots && h.aiMs > 0) { stand(); return; }
+  const front = fronted(inst, h);
+  const reaches = leaderInReach(inst, h);
+  if (shoots && (!reaches || reaches(h.x, h.y))) { stand(); return; }
   const on = mons.filter((m) => cheb(m, h) <= 1);
   /* (a monster beside it: it looks at once, unless it found no way off a moment ago) */
   if (h.aiMs > 0 && (!on.length || (front && !h.spot && !h.path.length))) return;

@@ -183,6 +183,9 @@ export function spendFlag(unit, flag, sc) {
   return true;
 }
 
+/* The frozen rows applyStatus has checked: a row that cannot change is checked once. */
+const SOUND = new WeakSet();
+
 /**
  * Put `row`'s status on `unit` from `source` ({ u: unit id or null, maxHit, runeTier, at?: [x, y] a ground patch's tile }). Answers
  * the unit's stack count of that status, or null when nothing landed (a dead or absent unit).
@@ -191,8 +194,11 @@ export function applyStatus(inst, unit, row, source, sc) {
   if (!unit || unit.alive !== true) return null;
   /* (a boss is never stunned, blinded or frightened) */
   if (row && (row.stuns || row.blinds || row.flees) && isMonster(unit) && isBossRow((inst.monsters || MONSTERS)[unit.kind])) return null;
-  const bad = validateStatus(row);
-  if (bad.length) throw new Error('applyStatus: ' + bad.join('; '));
+  if (!SOUND.has(row)) {
+    const bad = validateStatus(row);
+    if (bad.length) throw new Error('applyStatus: ' + bad.join('; '));
+    if (Object.isFrozen(row)) SOUND.add(row);
+  }
   if (statusRow(row.id) !== row) throw new Error('applyStatus: ' + row.id + ' is not the statuses.js row');
   const at = row.ground ? source && source.at : null;
   if (row.ground && !(Array.isArray(at) && at.length === 2 && at.every(Number.isSafeInteger))) throw new Error('applyStatus: a ground status needs its tile (source.at)');

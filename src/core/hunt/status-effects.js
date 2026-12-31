@@ -65,6 +65,21 @@ export function effectPm(u, field, standing, only, most = Infinity) {
   const list = u && Array.isArray(u.statuses) ? u.statuses : NO_STACKS;
   const held = Array.isArray(standing) ? standing : NO_STACKS;
   if (!list.length && !held.length) return 0;
+  /* NONE OR ONE STACK COUNTS, nearly every ask: the keys' sum is that stack's value under its key's cap */
+  if (!held.length) {
+    let one = 0, key = '', many = false;
+    for (const st of list) {
+      const row = rowOfStack(st);
+      if (!row || row.ground || !(st.left > 0) || (only && row.key !== only)) continue;
+      const v = Math.min(most, stackValue(u, row, st, field));
+      if (v && one) { many = true; break; }
+      if (v) { one = v; key = row.key; }
+    }
+    if (!many) {
+      const cap = one && STATUS_KEYS[key].combine === 'add' ? STATUS_KEYS[key].capPm : null;
+      return Number.isInteger(cap) && Math.abs(one) > cap ? Math.sign(one) * cap : one;
+    }
+  }
   /* key -> { best } (a strongest key) or key -> Map(row id -> best) (an add key) */
   let keys = null;
   for (const e of held) keys = foldStanding(keys, e);

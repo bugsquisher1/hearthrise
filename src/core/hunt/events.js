@@ -116,9 +116,22 @@ export function validateEvent(ev) {
   return out;
 }
 
+/* Is `ev` a plain good event (validateEvent finds nothing), asked with nothing built? A false is not a refusal: validateEvent has the word. */
+function sound(ev) {
+  const req = EVENT_TYPES[ev.type];
+  if (!req || !Number.isInteger(ev.atMs)) return false;
+  for (const k of req) if (ev[k] === undefined) return false;
+  for (const k in ev) {
+    const v = ev[k], t = typeof v;
+    if (t !== 'number' && t !== 'string' && t !== 'boolean' && v !== null && !isFieldValue(v)) return false;
+  }
+  return true;
+}
+
 /** Build an event; refuses (throws) one the schema does not admit. */
 export function makeEvent(type, atMs, fields) {
   const ev = Object.assign({ type, atMs }, fields);
+  if (sound(ev)) return ev;
   const bad = validateEvent(ev);
   if (bad.length) throw new Error('makeEvent: ' + bad.join('; '));
   return ev;

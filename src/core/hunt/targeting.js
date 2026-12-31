@@ -246,6 +246,7 @@ export function pickInForce(inst) {
 export function turnTanks(inst, u) {
   /* (a tank is a hero: the living heroes, unit-index.js, in list order; the party's own by kind, hunt structure: sides.js) */
   const living = livingHeroesOf(inst).filter((h) => isTank(h) && (!u || !isPlaced(u) || isAlly(u, h)));
+  if (living.length < 2) return living;   // (alone it is never under its own floor)
   return living.filter((u) => !underHoldFloor(u, living)).sort((a, b) => a.id - b.id);
 }
 

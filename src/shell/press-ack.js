@@ -23,22 +23,21 @@
 //                 component's own message line (refusalText), never a guess,
 //                 and that line, refusal or result, never covers the control
 //                 (clearOfAnswer): the next press of a stack lands on the stack;
-//   A QUESTION    takes a press of its own (F15: a double-click on Enter asked
-//                 and answered it). The rest of a double-click, and a held
+//   A QUESTION    takes a press of its own (QA pass 10 F15: a double-click on
+//                 Enter asked and answered it, and a hero went in under a
+//                 warning nobody read). The rest of a double-click, and a held
 //                 Enter key, is swallowed when the control reads other words
-//                 than at the gesture's first press (a count or a price that
-//                 moved is not a question), or lands on a confirm that opened
-//                 under the pointer;
-//   ...IN VIEW    a confirm a press opened is brought into view by its
-//                 window's scroll box (askInView).
+//                 than at the gesture's first press ("Enter" to "Enter
+//                 anyway"; a count or a price that moved is not a question),
+//                 or lands on a confirm that opened under the pointer;
+//   ...IN VIEW    a confirm a press opened stands where the hand is: its
+//                 window's scroll box brings it into view (askInView, QA pass
+//                 16: the bag's "Sell for 5,258 gp" opened under the fold at
+//                 1280x720, and the press looked dead).
 //
 // Display state only: it predicts no number and gates nothing the server owns
 // (CLAUDE.md §6); the control's own disabled state stays the component's.
 // ════════════════════════════════════════════════════════════════════════
-
-/* `el` is `was` drawn again: same tag, first class and data-* words, one at least */
-const words = (el) => JSON.stringify(Object.entries(el.dataset).sort());
-export const redrawn = (was, el) => was.tagName === el.tagName && was.classList[0] === el.classList[0] && words(was) !== '[]' && words(was) === words(el);
 
 /* What counts as a control: the element a press lands on, walked up from the event target. */
 const CONTROL = 'button, select, input, textarea, [data-hs-act], [role="button"], [role="menuitem"], [role="tab"]';
@@ -51,8 +50,9 @@ const CONFIRM = '[role="alertdialog"], [class*="confirm"]';
 const wordsOf = (el) => (el.tagName === 'BUTTON' ? el.textContent.replace(/[\d.,\s]+/g, ' ').trim() : '');
 
 /* A window's answer stands at the foot of what shows (windows.css), so it may land on the control just pressed: the
-   list moves up from under it. Under a list of its own (Work's Jobs), it takes room off that list's foot, and that
-   list moves the control back up into view. */
+   list moves up from under it, and the player sees the press and its answer together. Where the answer stands under a
+   list of its own (Work's Jobs list, QA pass 10), its room comes off that list's foot, and that list moves the control
+   back up into view (QA pass 13: a refused Start at the list's foot on a phone was hidden by its answer). */
 function clearOfAnswer(el) {
   const win = el.closest('[data-hs-win]');
   const line = win ? Array.from(win.querySelectorAll('.hh-intent-msg:not(:empty)')).find((m) => m.getClientRects().length) : null;
@@ -185,7 +185,7 @@ export function mountPressAck(doc, ledger, o) {
       }
     }
     if (e.type === 'click' || e.type === 'keydown') askInView(t, setTimer);
-    const press = { el: t, open: 0, refused: false, settling: false, key: e.type === 'click' && e.isTrusted && !e.detail, box: t.closest('.hs-win, [data-hs-widget]') };
+    const press = { el: t, open: 0, refused: false, settling: false, key: e.type === 'click' && e.isTrusted && !e.detail };
     armed = press;
     /* The press binds what its own handling starts: the timer fires after this task and its microtasks. */
     setTimer(() => { if (armed === press) armed = null; }, 0);
@@ -198,16 +198,13 @@ export function mountPressAck(doc, ledger, o) {
     if (p.refused) refuse(p.el);
     clearOfAnswer(p.el);
     /* a press a key made: off while its ask was out, the control lost the focus, and the next Enter opened Chat (QA pass 13, the Shop's Buy) */
-    if (!p.key || doc.activeElement !== doc.body) return;
-    /* a window drawn afresh with its answer (the Shop) put a new control in its place */
-    const to = p.el.isConnected || !p.box ? p.el : Array.from(p.box.querySelectorAll(p.el.tagName)).find((x) => redrawn(p.el, x));
-    if (to && to.isConnected && !to.disabled && !to.closest('.is-leaving')) to.focus({ preventScroll: true });
+    if (p.key && doc.activeElement === doc.body && p.el.isConnected && !p.el.disabled && !p.el.closest('.is-leaving')) p.el.focus({ preventScroll: true });
   }
 
   const off = ledger.subscribe((kind, entry) => {
     if (kind === 'begin') {
       const p = armed || null;
-      if (!p || (!p.el.isConnected && !p.key)) return;   // a key's press still gets its focus back (finish)
+      if (!p || !p.el.isConnected) return;
       owner.set(entry.id, p);
       p.open++;
       if (p.open === 1) mark(p.el, true);

@@ -23,7 +23,6 @@
 import { keyBelongsToField } from '../utils/dom.js';
 import { HOTKEYS } from '../data/hunt-hud.js';
 import { t } from '../render/player-text.js';
-import { redrawn } from './press-ack.js';
 
 /* How long a `twice` key waits for its second press. */
 const TWICE_MS = 4000;
@@ -36,6 +35,9 @@ const POPUP = '[role="dialog"]:not(.hs-win), [role="alertdialog"], [role="menu"]
    Chat): by document, since that press builds a new shell. Focus moved by a key or by the game itself lets it go; a control redrawn under it keeps it. */
 const HAND = new WeakMap();
 const PRESSED = ['button', 'a', 'summary', 'input', '[role]'].join();
+/* `el` is `was` drawn again: the same tag, first class and data-* words, one at least (a menu's line that closed is no picked hunt, WF-8) */
+const words = (el) => JSON.stringify(Object.entries(el.dataset).sort());
+const redrawn = (was, el) => was.tagName === el.tagName && was.classList[0] === el.classList[0] && words(was) !== '[]' && words(was) === words(el);
 /* THE FOCUS THE PLAYER STEPS (Tab, an arrow, Home, End): by document, while such a key is down. The rest is put by a window that opens, a press or the page. */
 const STEP = /^(Tab|Arrow.*|Home|End)$/, STEPS = new WeakMap();
 /** Did the player's own step just move the focus? A tooltip opens on that focus alone. */

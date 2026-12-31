@@ -39,7 +39,7 @@ const NEVER_ON = Object.freeze(['planks']);
 /**
  * The dressing of `row` under `rules`: [{ id, x, y }] in (y, x) order.
  * @param {{ rows: readonly string[], legend: Object<string, string>, objects: readonly {id: string, x: number, y: number}[],
- *   spawns?: readonly (readonly number[])[], start?: readonly number[], exits?: readonly {x: number, y: number}[], path?: readonly (readonly number[])[] }} row
+ *   spawns?: readonly (readonly number[])[], start?: readonly number[], exits?: readonly {x: number, y: number}[], path?: readonly (readonly number[])[], clear?: readonly (readonly number[])[] }} row
  * @param {readonly object[]} rules
  * @returns {{ id: string, x: number, y: number }[]}
  */

@@ -37,7 +37,8 @@ export function clean(im, speck = 10, tint = null) {
   }
   return im;
 }
-/* what the drawing got wrong in a frame, put right by hand on the 84 px canvas: '<clip>/<facing>/<n>' or '<clip>/<facing>' for all of them */
+/* what the drawing got wrong in a frame, put right by hand on the moved pictures' canvas: '<clip>/<facing>/<n>' or '<clip>/<facing>' for all of them; 'still/<facing>'
+   is the standing picture, on the hero's own 64 px frame */
 export const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 export const at = (im, x, y) => '#' + [0, 1, 2].map((k) => im.data[(y * im.width + x) * 4 + k].toString(16).padStart(2, '0')).join('');
 export const put = (im, x, y, h) => im.data.set(h ? [...hex(h), 255] : [0, 0, 0, 0], (y * im.width + x) * 4);
@@ -95,7 +96,9 @@ export function layHero({ id, src, who, canvas, picks, fix = {}, tint = null, sp
   function still(f) {
     if (!memo.has(f)) {
       const im = clean(decodePNG(readFileSync(file(moves, 'rot', NAME[f] + '.png'))), 10, tint), dy = GROUND - footRow(im), dx = MID - (im.width >> 1);
-      memo.set(f, { im: place(im, (x, y) => [x + dx, y + dy]), dx: dx - ((canvas - im.width) >> 1), dy: dy - Math.round((canvas - im.height) * 0.75) });   // where moves.mjs `roomy` puts the picture on its bigger canvas
+      const laid = place(im, (x, y) => [x + dx, y + dy]);
+      if (fix['still/' + f]) fix['still/' + f](laid);
+      memo.set(f, { im: laid, dx: dx - ((canvas - im.width) >> 1), dy: dy - Math.round((canvas - im.height) * 0.75) });   // where moves.mjs `roomy` puts the picture on its bigger canvas
     }
     return memo.get(f);
   }

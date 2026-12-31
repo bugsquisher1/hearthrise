@@ -58,6 +58,11 @@ export const OUTFITS = Object.freeze({
   veteran: 'outfit_veteran',
   /* the woman knight (owner 2026-12-30: "we need female versions"): the same plate and shield, every hero's; hero set `wardrobe20` */
   shieldmaiden: 'outfit_shieldmaiden',
+  /* the other four starting heroes as women: berserker, ranger, sorcerer, druid; hero sets `wardrobe21`..`wardrobe24` */
+  wolfmane: 'outfit_wolfmane',
+  wayfarer: 'outfit_wayfarer',
+  stargazer: 'outfit_stargazer',
+  wildwood: 'outfit_wildwood',
   /* the Christmas gift (owner 2026-12-25): the sword-and-shield version; the other six are OUTFIT_VERSIONS'; hero sets `wardrobe12`..`wardrobe17` */
   santa: 'outfit_santa',
   krampus: 'outfit_krampus',

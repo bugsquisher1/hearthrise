@@ -1,3 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (claude/project-thread-cbqaz2, 2026-12-31): the outfit rows again with two free looks every hero may wear, Veteran's Plate and Shieldmaiden's Plate. Not for a release until the owner says so. Upsert only: no hero's look changes. EDGE-ORDER: any (no engine reads these rows); apply before the page that lists them, or saving one is refused as unknown."
+  "note": "STAGED, NOT APPLIED (claude/project-thread-cbqaz2, 2026-12-31): the outfit rows again with six free looks every hero may wear: five women beside the starting heroes and a second knight. Not for a release until the owner says so. Upsert only: no hero's look changes. EDGE-ORDER: either (no engine reads these rows). Apply before the page that lists them, or saving one is refused as unknown."
 }

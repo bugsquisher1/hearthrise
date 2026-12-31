@@ -67,45 +67,49 @@ insert into public.hr_outfits (outfit_id, premium, regions, sort, bundle, pieces
   ('sorcerer', false, '{head,body,feet}', 4, null, null, null, null),
   ('druid', false, '{head,body,feet}', 5, null, null, null, null),
   ('shieldmaiden', false, '{head,body}', 6, null, null, null, null),
-  ('veteran', false, '{head,body}', 7, null, null, null, null),
-  ('brute', true, '{head,body}', 8, null, null, null, null),
-  ('witch', true, '{head,body,feet}', 9, null, null, null, null),
-  ('dawnward', true, '{body}', 10, null, null, null, null),
-  ('sweeps_coat', false, '{head,body,feet}', 11, 'sweeps_coat_bundle', null, null, null),
-  ('flamebearer', false, '{body}', 12, null, '{flamebearer}', null, null),
-  ('emberkeeper', false, '{body}', 13, null, '{emberkeeper}', null, null),
-  ('grave_warden', true, '{body,legs}', 14, null, null, '{melee_dps,mage,healer}', null),
-  ('copper_delver', true, '{}', 15, null, null, '{melee_dps}', null),
-  ('harvest_reeve', true, '{}', 16, null, null, '{melee_dps}', null),
-  ('bargeman_oilskins', true, '{legs}', 17, null, null, '{melee_dps,mage,healer}', null),
-  ('pine_feller', true, '{body,legs}', 18, null, null, '{melee_dps}', null),
-  ('salt_boiler_garb', true, '{body,legs}', 19, null, null, '{melee_dps,mage,healer}', null),
-  ('bellstone_quarryman', true, '{body,legs}', 20, null, null, '{melee_dps}', null),
-  ('pyre_stoker', true, '{body,legs}', 21, null, null, '{melee_dps,mage,healer}', null),
-  ('roost_drakehide', true, '{}', 22, null, null, '{tank}', null),
-  ('bellstone_champion', true, '{}', 23, null, null, '{melee_dps}', null),
-  ('muster_warlord', true, '{body,legs}', 24, null, null, '{melee_dps}', null),
-  ('glade_staghunter', true, '{}', 25, null, null, '{ranger}', null),
-  ('hold_captain', true, '{}', 26, null, null, '{tank}', null),
-  ('barrow_graveknight', true, '{body}', 27, null, null, '{tank}', null),
-  ('slake_corsair', true, '{}', 28, null, null, '{tank}', null),
-  ('hearth_flamewarden', true, '{body,legs}', 29, null, null, '{melee_dps,mage,healer}', null),
-  ('barrow_king', true, '{head,body}', 30, null, null, '{tank,melee_dps,ranger,mage,healer}', null),
-  ('bellfounder', true, '{body,legs}', 31, null, null, '{tank,melee_dps,ranger,mage,healer}', null),
-  ('pyre_sworn', true, '{head,body,legs}', 32, null, null, '{tank,melee_dps,ranger,mage,healer}', null),
-  ('mosslight_stalker', true, '{body,legs}', 33, null, null, '{tank,melee_dps,ranger,mage,healer}', null),
-  ('frost_reaver', true, '{body,legs}', 34, null, null, '{tank,melee_dps,ranger,mage,healer}', null),
-  ('reaper', false, '{}', 35, null, null, '{melee_dps}', null),
-  ('javelin', false, '{legs}', 36, null, null, '{skirmisher}', null),
-  ('grimoire', false, '{body}', 37, null, null, '{mage}', null),
-  ('bladecaller', false, '{}', 38, null, null, '{melee_dps}', null),
-  ('santa', false, '{}', 39, null, null, '{tank,skirmisher,melee_dps,ranger,mage,healer}', '2027-01-07T06:00:00Z'),
-  ('krampus', false, '{}', 40, null, null, '{tank,skirmisher,melee_dps,ranger,mage,healer}', '2027-01-07T06:00:00Z'),
-  ('snowman', false, '{}', 41, null, null, '{tank,skirmisher,melee_dps,ranger,mage,healer}', '2027-01-07T06:00:00Z'),
-  ('flamebearer_shield', false, '{}', 42, null, '{flamebearer,flamebearer_shield}', null, null),
-  ('flamebearer_light', false, '{}', 43, null, '{flamebearer,flamebearer_light}', null, null),
-  ('emberkeeper_lantern', false, '{}', 44, null, '{emberkeeper,emberkeeper_lantern}', null, null),
-  ('emberkeeper_coal', false, '{}', 45, null, '{emberkeeper,emberkeeper_coal}', null, null)
+  ('wolfmane', false, '{head,body}', 7, null, null, null, null),
+  ('wayfarer', false, '{head,body,legs}', 8, null, null, null, null),
+  ('stargazer', false, '{head,body,feet}', 9, null, null, null, null),
+  ('wildwood', false, '{head,body}', 10, null, null, null, null),
+  ('veteran', false, '{head,body}', 11, null, null, null, null),
+  ('brute', true, '{head,body}', 12, null, null, null, null),
+  ('witch', true, '{head,body,feet}', 13, null, null, null, null),
+  ('dawnward', true, '{body}', 14, null, null, null, null),
+  ('sweeps_coat', false, '{head,body,feet}', 15, 'sweeps_coat_bundle', null, null, null),
+  ('flamebearer', false, '{body}', 16, null, '{flamebearer}', null, null),
+  ('emberkeeper', false, '{body}', 17, null, '{emberkeeper}', null, null),
+  ('grave_warden', true, '{body,legs}', 18, null, null, '{melee_dps,mage,healer}', null),
+  ('copper_delver', true, '{}', 19, null, null, '{melee_dps}', null),
+  ('harvest_reeve', true, '{}', 20, null, null, '{melee_dps}', null),
+  ('bargeman_oilskins', true, '{legs}', 21, null, null, '{melee_dps,mage,healer}', null),
+  ('pine_feller', true, '{body,legs}', 22, null, null, '{melee_dps}', null),
+  ('salt_boiler_garb', true, '{body,legs}', 23, null, null, '{melee_dps,mage,healer}', null),
+  ('bellstone_quarryman', true, '{body,legs}', 24, null, null, '{melee_dps}', null),
+  ('pyre_stoker', true, '{body,legs}', 25, null, null, '{melee_dps,mage,healer}', null),
+  ('roost_drakehide', true, '{}', 26, null, null, '{tank}', null),
+  ('bellstone_champion', true, '{}', 27, null, null, '{melee_dps}', null),
+  ('muster_warlord', true, '{body,legs}', 28, null, null, '{melee_dps}', null),
+  ('glade_staghunter', true, '{}', 29, null, null, '{ranger}', null),
+  ('hold_captain', true, '{}', 30, null, null, '{tank}', null),
+  ('barrow_graveknight', true, '{body}', 31, null, null, '{tank}', null),
+  ('slake_corsair', true, '{}', 32, null, null, '{tank}', null),
+  ('hearth_flamewarden', true, '{body,legs}', 33, null, null, '{melee_dps,mage,healer}', null),
+  ('barrow_king', true, '{head,body}', 34, null, null, '{tank,melee_dps,ranger,mage,healer}', null),
+  ('bellfounder', true, '{body,legs}', 35, null, null, '{tank,melee_dps,ranger,mage,healer}', null),
+  ('pyre_sworn', true, '{head,body,legs}', 36, null, null, '{tank,melee_dps,ranger,mage,healer}', null),
+  ('mosslight_stalker', true, '{body,legs}', 37, null, null, '{tank,melee_dps,ranger,mage,healer}', null),
+  ('frost_reaver', true, '{body,legs}', 38, null, null, '{tank,melee_dps,ranger,mage,healer}', null),
+  ('reaper', false, '{}', 39, null, null, '{melee_dps}', null),
+  ('javelin', false, '{legs}', 40, null, null, '{skirmisher}', null),
+  ('grimoire', false, '{body}', 41, null, null, '{mage}', null),
+  ('bladecaller', false, '{}', 42, null, null, '{melee_dps}', null),
+  ('santa', false, '{}', 43, null, null, '{tank,skirmisher,melee_dps,ranger,mage,healer}', '2027-01-07T06:00:00Z'),
+  ('krampus', false, '{}', 44, null, null, '{tank,skirmisher,melee_dps,ranger,mage,healer}', '2027-01-07T06:00:00Z'),
+  ('snowman', false, '{}', 45, null, null, '{tank,skirmisher,melee_dps,ranger,mage,healer}', '2027-01-07T06:00:00Z'),
+  ('flamebearer_shield', false, '{}', 46, null, '{flamebearer,flamebearer_shield}', null, null),
+  ('flamebearer_light', false, '{}', 47, null, '{flamebearer,flamebearer_light}', null, null),
+  ('emberkeeper_lantern', false, '{}', 48, null, '{emberkeeper,emberkeeper_lantern}', null, null),
+  ('emberkeeper_coal', false, '{}', 49, null, '{emberkeeper,emberkeeper_coal}', null, null)
   on conflict (outfit_id) do update set premium = excluded.premium, regions = excluded.regions, sort = excluded.sort, bundle = excluded.bundle,
     pieces = excluded.pieces, roles = excluded.roles, gift_before = excluded.gift_before;
 -- WHOLE-LIST GUARD: hr_outfits, hr_outfit_dyes
@@ -127,7 +131,7 @@ begin
   end loop;
 end $wl$;
 
-delete from public.hr_outfits where outfit_id <> all (array['knight', 'berserker', 'ranger', 'sorcerer', 'druid', 'shieldmaiden', 'veteran', 'brute', 'witch', 'dawnward', 'sweeps_coat', 'flamebearer', 'emberkeeper', 'grave_warden', 'copper_delver', 'harvest_reeve', 'bargeman_oilskins', 'pine_feller', 'salt_boiler_garb', 'bellstone_quarryman', 'pyre_stoker', 'roost_drakehide', 'bellstone_champion', 'muster_warlord', 'glade_staghunter', 'hold_captain', 'barrow_graveknight', 'slake_corsair', 'hearth_flamewarden', 'barrow_king', 'bellfounder', 'pyre_sworn', 'mosslight_stalker', 'frost_reaver', 'reaper', 'javelin', 'grimoire', 'bladecaller', 'santa', 'krampus', 'snowman', 'flamebearer_shield', 'flamebearer_light', 'emberkeeper_lantern', 'emberkeeper_coal']);
+delete from public.hr_outfits where outfit_id <> all (array['knight', 'berserker', 'ranger', 'sorcerer', 'druid', 'shieldmaiden', 'wolfmane', 'wayfarer', 'stargazer', 'wildwood', 'veteran', 'brute', 'witch', 'dawnward', 'sweeps_coat', 'flamebearer', 'emberkeeper', 'grave_warden', 'copper_delver', 'harvest_reeve', 'bargeman_oilskins', 'pine_feller', 'salt_boiler_garb', 'bellstone_quarryman', 'pyre_stoker', 'roost_drakehide', 'bellstone_champion', 'muster_warlord', 'glade_staghunter', 'hold_captain', 'barrow_graveknight', 'slake_corsair', 'hearth_flamewarden', 'barrow_king', 'bellfounder', 'pyre_sworn', 'mosslight_stalker', 'frost_reaver', 'reaper', 'javelin', 'grimoire', 'bladecaller', 'santa', 'krampus', 'snowman', 'flamebearer_shield', 'flamebearer_light', 'emberkeeper_lantern', 'emberkeeper_coal']);
 
 insert into public.hr_outfit_dyes (idx, hex) values
   (0, '#2f2723'),
@@ -155,7 +159,7 @@ delete from public.hr_outfit_dyes where idx >= 16;
 do $$
 declare v_role text;
 begin
-  if (select count(*) from public.hr_outfits) <> 45 or (select count(*) from public.hr_outfit_dyes) <> 16
+  if (select count(*) from public.hr_outfits) <> 49 or (select count(*) from public.hr_outfit_dyes) <> 16
      or (select count(*) from public.hr_outfits where premium) <> 24 then
     raise exception 'outfits-catalogue: the rows are not the generated set'; end if;
   if (select string_agg(outfit_id || ':' || bundle, '|' order by outfit_id || ':' || bundle collate "C") from public.hr_outfits where bundle is not null)
@@ -196,7 +200,7 @@ begin
        or has_table_privilege(v_role, 'public.hr_outfit_dyes', 'select,insert,update,delete') then
       raise exception 'outfits-catalogue: % reaches the catalogue', v_role; end if;
   end loop;
-  raise notice 'outfits-catalogue: 45 outfits (28 with weapon versions), 16 dyes; all green';
+  raise notice 'outfits-catalogue: 49 outfits (28 with weapon versions), 16 dyes; all green';
 end $$;
 
 -- WHOLE-LIST GUARD, the end: every key the lists held is still there, or named here as cut.

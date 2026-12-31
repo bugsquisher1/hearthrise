@@ -12,6 +12,46 @@ import { encodePNG } from './png.mjs';
 import { layHero, blade, steel, hex, on, at, put, each, RED, BLUE, WOOD } from './lay-hero.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 
+const WOMEN = 'art/world-src/gen-2026-12-31-women';
+/** Sparks and arcs drawn along a blow go, and a glint that came back mint or white is plain steel. */
+const plain = (r, g, b) => { const lo = Math.min(r, g, b); if (lo > 226) return null; return lo > 150 && g - r > 10 && b - r < 40 ? hex('#c4ccd2') : undefined; };
+/** The staff behind her, lost under its crystal in a stride: a straight pole down to the ground wherever nothing covers it. */
+const pole = (im, tip, foot = 68) => {
+  let sx = 0, n = 0, low = 0; each(im, (x, y, h) => { if (tip.includes(h) && y < 34) { sx += x; n++; low = Math.max(low, y); } });
+  if (n) for (let y = low + 1, x = Math.round(sx / n) - 1; y <= foot; y++) for (const [k, h] of [[-1, '#0b0a0c'], [0, '#553a26'], [1, '#6e4c30'], [2, '#0b0a0c']]) if (!on(im, x + k, y)) put(im, x + k, y, h);
+};
+/** Only the body and what it holds: every loose arc, ring and spark drawn round it goes. */
+const alone = (im) => {
+  const w = im.width, seen = new Set(), parts = [];
+  each(im, (x, y) => {
+    if (seen.has(y * w + x)) return;
+    const c = [y * w + x]; seen.add(c[0]);
+    for (let k = 0; k < c.length; k++) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const X = (c[k] % w) + a, Y = ((c[k] / w) | 0) + b; if (on(im, X, Y) && !seen.has(Y * w + X)) { seen.add(Y * w + X); c.push(Y * w + X); } }
+    parts.push(c);
+  });
+  for (const c of parts.sort((a, b) => b.length - a.length).slice(1)) for (const j of c) put(im, j % w, (j / w) | 0, null);
+};
+/** An arrow of wood with a steel tip, from its tip to its feathers, passing behind the bow and the hand between the columns `behind`. */
+const arrow = (im, x0, y0, x1, y1, behind) => {
+  for (let x = x0; x <= x1; x++) {
+    if (x >= behind[0] && x <= behind[1]) continue;
+    const y = Math.round(y0 + ((y1 - y0) * (x - x0)) / (x1 - x0));
+    put(im, x, y, x < x0 + 3 ? '#c4ccd2' : x > x1 - 3 ? '#e6dcbc' : '#a8743a');
+    if (x === x0 + 1) for (const b of [-1, 1]) put(im, x, y + b, '#969aa1');
+  }
+};
+/** A staff `n` px shorter on the standing picture: its head slides down its shaft, columns x0 to x1, to row y1. */
+const lower = (x0, x1, y1, n) => (im) => { for (let y = y1; y >= 0; y--) for (let x = x0; x <= x1; x++) put(im, x, y, on(im, x, y - n) ? at(im, x, y - n) : null); };
+const EIGHT = ['s', 'se', 'e', 'ne', 'n', 'nw', 'w', 'sw'], CARDINAL = ['s', 'e', 'n', 'w'];
+/** One fix for a clip's every facing. */
+const every = (clip, fn, facings = EIGHT) => Object.fromEntries(facings.map((f) => [clip + '/' + f, fn]));
+const leaves = (im, read, dx, dy) => {
+  each(im, (x, y) => { if (x >= 47 + dx && y <= 42 + dy) put(im, x, y, null); });
+  const se = read('attack', 'south-east', '4.png'); each(se, (x, y, h) => { if (x >= 47 && y <= 42) put(im, x + dx, y + dy, h); });
+};
+const FLAME = { '#ffd36a': '#7ccf4a', '#e8c547': '#7ccf4a', '#f2a03a': '#4f8a3a', '#d9661f': '#8a6440', '#c23a2a': '#6e4c30' };
+const GLINT = ['#c8e6e0', '#c4ccd2', '#f4ecd8', '#969aa1', '#6e727a'], CRYSTAL = ['#4fa8e8', '#a8e4ff'];
+
 export const HEROES = {
   /* the knight again, in the newer drawing's detail: Veteran's Plate */
   veteran: {
@@ -69,6 +109,82 @@ export const HEROES = {
       'attack/s/1': (im) => { for (let y = 0; y < 53; y++) for (let x = 0; x < 29; x++) if (y < 45 || x < 25 || y > 48) put(im, x, y, null); blade(im, 25, 48, 13, 65); for (const [x, y] of [[22, 46], [23, 47], [24, 48], [25, 49], [26, 50], [27, 51]]) put(im, x, y, '#e8c547'); },
       /* seen from behind her other shoulder, the cut lands past the shield */
       'attack/nw/7': (im) => { for (let y = 51; y < 62; y++) for (let x = 49; x < 62; x++) put(im, x, y, null); blade(im, 32, 54, 8, 56, (x, y) => x < 32 && !on(im, x, y)); },
+    },
+  },
+  /* the sorceress: black hair with one white lock under the bent hat, her staff raised for every spell: Stargazer's Robe */
+  stargazer: {
+    set: 'wardrobe23', src: WOMEN, who: 'sorcerer', canvas: 80, tint: plain,
+    picks: {
+      walk: { s: [1, 2, 6, 7, 8, 6] },   // the middle of the stride turns her half away
+      attack: { s: [1, 7, 6, 4, 6, 8], se: [1, 7, 7, 2, 6, 8], e: [1, 7, 6, 6, 7, 8], ne: [1, 2, 6, 6, 2, 7], n: [1, 2, 3, 4, 6, 7], nw: [1, 2, 3, 3, 7, 8], w: [1, 7, 2, 5, 6, 8], sw: [1, 3, 3, 4, 5, 7] },
+      death: { s: [1, 2, 3, 4, 5, 8], e: [1, 2, 3, 4, 6, 8], n: [1, 2, 3, 4, 6, 8], w: [1, 2, 3, 4, 6, 8] },
+      skill: { s: [1, 7, 6, 6, 7, 8], e: [1, 2, 6, 6, 7, 8], n: [1, 2, 2, 7, 7, 8], w: [1, 2, 3, 4, 5, 7] },
+    },
+    fix: {
+      'walk/e': (im) => pole(im, CRYSTAL), 'walk/se': (im) => pole(im, CRYSTAL),
+      'attack/sw/3': (im) => each(im, (x, y) => { if (x > 46 && y < 18) put(im, x, y, null); }),   // the outline of a spark that is gone
+    },
+  },
+  /* the woman ranger: a long gold braid over her shoulder, the old hood down, the longbow taller than her: Wayfarer's Leathers. She shoots east and west only
+     (src/data/hunt-motion.js STANCE), and the east's draw hid her face behind her hand, so both are the west's: bow up, two draws, the arrow gone */
+  wayfarer: {
+    set: 'wardrobe22', src: WOMEN, who: 'ranger', canvas: 80, tint: plain,
+    picks: {
+      attack: Object.fromEntries(EIGHT.map((f) => [f, [1, 4, 3, 2, 7, 8].map((n) => (['e', 'ne', 'se'].includes(f) ? '~' : '@') + 'w/attack/' + n)])),
+      death: Object.fromEntries(CARDINAL.map((f) => [f, [1, 2, 3, 5, 6, 8]])),
+    },
+    fix: {
+      /* the puffs under her steps go with the sparks */
+      ...every('walk', (im) => { alone(im); each(im, (x, y, h) => { if (y > 63 && GLINT.includes(h)) put(im, x, y, null); }); }), ...every('death', alone, CARDINAL),
+      /* the arrow came back as a white streak: wood and steel while she holds it, gone when it is loosed */
+      'attack/w/4': (im) => { each(im, (x, y, h) => { if (x < 43 && y > 30 && y < 42 && GLINT.includes(h)) put(im, x, y, x < 32 ? null : '#dcae86'); }); arrow(im, 20, 33, 41, 38, [25, 28]); },
+      'attack/w/3': (im) => arrow(im, 15, 35, 41, 37, [24, 28]),
+      'attack/w/2': (im) => { for (const [x, h] of [[26, '#0b0a0c'], [27, '#dcae86'], [28, '#dcae86'], [29, '#0b0a0c'], [30, '#0b0a0c'], [31, '#0b0a0c'], [32, '#0b0a0c'], [33, '#0b0a0c'], [34, '#0b0a0c']]) put(im, x, 38, h); for (const [x, y] of [[34, 37], [33, 39], [34, 39]]) put(im, x, y, '#0b0a0c'); },
+    },
+  },
+  /* the woman druid: long brown hair, a moss cape, a living staff that still has its leaves: Wildwood Robe. Only two sides thrust the staff, so every side that shows
+     her face strikes with the south-east's thrust */
+  wildwood: {
+    set: 'wardrobe24', src: WOMEN, who: 'druid', canvas: 80,
+    /* the light on her face is skin, not cream: half of it read as a mask */
+    tint: (r, g, b) => plain(r, g, b) ?? (plain(r, g, b) === null ? null : r > 215 && g > 188 && r > b + 20 ? hex('#dcae86') : undefined),
+    picks: {
+      walk: { w: [1, 2, 3, 5, 6, 7] },   // the last loses her staff
+      attack: {
+        s: [1, 2, 3, 4, 6, 8], se: [1, 2, 3, 4, 5, 8], e: [1, 2, 3, '@se/attack/4', '@se/attack/5', 8], ne: [1, 2, 7, 3, 2, 8],
+        n: [1, 2, 3, 4, 7, 8], nw: [1, 2, 3, 4, 7, 8], w: [1, 6, 2, '~se/attack/4', '~se/attack/5', 8], sw: [1, 2, 3, '~se/attack/4', '~se/attack/5', 8],
+      },
+      death: Object.fromEntries(CARDINAL.map((f) => [f, [1, 2, 3, 4, 6, 8]])), skill: Object.fromEntries(CARDINAL.map((f) => [f, [1, 2, 3, 4, 7, 8]])),
+    },
+    fix: {
+      ...every('walk', alone), ...every('attack', alone),
+      /* the leaves stand whole in a window's niche (outfit-sprite.js FIGURE_BODY) */
+      'still/s': lower(15, 24, 28, 2), 'still/sw': lower(15, 24, 28, 1), 'still/n': lower(41, 48, 28, 1), 'still/ne': lower(41, 48, 28, 2),
+      'still/se': lower(21, 27, 28, 1), 'still/e': lower(33, 41, 28, 1), 'still/w': lower(20, 27, 28, 1), 'still/nw': lower(26, 37, 18, 1),
+      /* to the south the leaves came back as white fire: the south-east's, at the same end of the staff */
+      'attack/s/4': (im, read) => leaves(im, read, 0, 0), 'attack/s/6': (im, read) => leaves(im, read, 1, -4),
+      /* seen past her hair the staff's head came back a lit torch: it is wood and leaves */
+      'attack/nw': (im) => { alone(im); each(im, (x, y, h) => { if (FLAME[h] && y < 36) put(im, x, y, FLAME[h]); }); },
+    },
+  },
+  /* the woman berserker: long fair hair, wolf fur on her shoulders, an axe in each hand: Wolfmane Furs. To the east her axes came back as one, so those blows are the
+     west's, seen from the other side */
+  wolfmane: {
+    set: 'wardrobe21', src: WOMEN, who: 'berserker', canvas: 80, tint: plain,
+    picks: {
+      attack: {
+        s: ['skill/1', 4, 4, 5, 6, 8], n: [1, 2, 4, 1, 6, 8], w: [2, 3, 4, 5, 6, 8], sw: [1, 3, 4, 5, 6, 8],
+        e: [2, 3, 4, 5, 6, 8].map((n) => '~w/attack/' + n), se: [1, 3, 4, 5, 6, 8].map((n) => '~sw/attack/' + n),
+        ne: [1, 4, 4, '~nw/attack/6', '~nw/attack/7', 8], nw: [1, '~ne/attack/4', '~ne/attack/4', 6, 7, 8],
+      },
+      /* the south holds her head up and the north stays on her knees: they end on the falls that lie down */
+      death: { s: [1, 2, 3, '@w/death/4', '@w/death/6', '@w/death/8'], e: [1, 2, 3, 4, 5, 8], n: [1, 2, 3, '@e/death/4', '@e/death/5', '@e/death/8'], w: [1, 2, 3, 4, 6, 8] },
+      skill: { s: [1, 2, 4, 5, 6, 8], e: [1, 3, 4, 6, 7, 8].map((n) => '~w/skill/' + n), n: [1, 2, 4, 6, 7, 8], w: [1, 3, 4, 6, 7, 8] },
+    },
+    fix: {
+      'attack/s/5': (im) => each(im, (x, y) => { if (y < 32 || y === 32 && x < 38) put(im, x, y, null); }),
+      'skill/s/5': (im) => each(im, (x, y) => { if (y < 35 && x < 39) put(im, x, y, null); }),
+      'skill/w/1': (im) => { alone(im); each(im, (x, y) => { if (y > 58 && x > 45) put(im, x, y, null); }); },
     },
   },
 };

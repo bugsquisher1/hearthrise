@@ -27,7 +27,6 @@
 //   SO-13 the Clan Boss's tab (src/shell/windows/clan-boss-pane.js), in both looks: no section, no tab; the Call asks first and only for who may; Send Party, a claim,
 //         a withdrawal and Collect Reward send ONE intent each, with the piece pressed; a member out of fight time reads why the press is off; an unlearned Counter reads Unknown
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-73 | Party, Friends, Clan and Leaderboards under the new interface - drawn and in view, removals and gold ask first
 // ci-run: node tests/social-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/social-iron.mjs --mutate
@@ -85,7 +84,7 @@ function server(rpc, iron, lang) {
 
 /* one window standing open with its body, its sheet and its answer in */
 async function up(open, fails, rule, id, env, o = {}) {
-  const srv = server(o.rpc || {}, o.iron !== false, o.lang), r = await open({ viewport: o.viewport || SMALL, before: srv.before, mutateEnv: env, shippedFonts: !!o.fonts, oneHero: false }), page = r.page;
+  const srv = server(o.rpc || {}, o.iron !== false, o.lang), r = await open({ tablet: o.iron === false, viewport: o.viewport || SMALL, before: srv.before, mutateEnv: env, shippedFonts: !!o.fonts, oneHero: false }), page = r.page;
   const opened = r.up && (KEY[id] ? await openWin(page, KEY[id], id) : (await pressBar(page, id), await waitWin(page, id, 9000)));
   const drawn = opened && (o.iron === false || await wait(page, (q) => { const e = document.querySelector(q + '.so'), f = e && e.querySelector('.so-foot'); return !!f && getComputedStyle(f).display === 'flex' && e.innerText.length > 60; }, w(id), 12000));
   if (!drawn) fails.push(rule + ' CONTROL: ' + id + ' did not open (' + (!r.up ? 'the game was not up' : !opened ? 'no window' : 'its foot or its sheet was missing') + ' at ' + JSON.stringify(o.viewport || SMALL) + ')');

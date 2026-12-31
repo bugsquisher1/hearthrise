@@ -48,7 +48,7 @@
 //  THE WIKI (lane/b-wiki, work ledger item 9): skills, grounds and formulas generated from the data
 //  and the engine; every worked example equals its stated terms by hand. --mutate plants eleven.
 // ════════════════════════════════════════════════════════════════════════
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old Wiki; a computer's Book is read by book-iron)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';

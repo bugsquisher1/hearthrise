@@ -11,7 +11,7 @@
 //                                             v0.3.39's release run (51335892552), which edited this file
 //   node tests/chat-social.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old chat, Friends and Clan windows; a computer's are read by iron-chat-tasks and social-iron)
 // ci-step: in-page-45 | Chat and social (play.html)
 // ci-run: node tests/chat-social.mjs
 // ci-step: in-page-67 | Chat and social, mutants shard 1 of 3 (play.html)
@@ -1621,7 +1621,7 @@ async function backAfterDays(browser, base, vp) {
 /* WH-7 ...UNDER ?ui=iron, whose Chat opens on All, every room at once: the friends who wrote days ago keep their marks while All is on screen (their
    lines stand far up its log), and lose them as each tab is opened; a line said now is on screen, so it is read. Eight tabs leave the log room. */
 async function waitingOnAll(browser, base) {
-  const fails = [], ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } }), page = await ctx.newPage();
+  const fails = [], ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, hasTouch: false }), page = await ctx.newPage();
   try {
     const uid = (n) => 'cccccccc-0000-4000-8000-00000000000' + n;
     const said = (n, from, days) => ({ id: '00000000-0000-4000-8000-00000d00' + String(n).padStart(4, '0'), from_id: uid(from), from_name: 'Friend ' + from, from_slot: 0, from_level: 9, from_weapon: 'sword', from_role: null,

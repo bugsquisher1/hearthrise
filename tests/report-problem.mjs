@@ -30,12 +30,11 @@
 //  this load's console errors and a JPEG of the World; "Sent." and the rate
 //  limit read plainly. --mutate plants eight defects (two: the phone sheet answer line).
 // ════════════════════════════════════════════════════════════════════════
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { launchOptions } from './_chrome.mjs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
+import { ROOT, serve, SDK_STUB, signIn } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { pressBar, menuLines, groupOf } from './_bar.mjs';
 import { judgePlanted, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
@@ -78,10 +77,7 @@ async function openGame(browser, port, viewport, io, fails, env = HUNT) {
     return r.fulfill({ contentType: 'application/json', body: '{"ok":true}' });
   });
   await pg.goto('http://127.0.0.1:' + port + '/play.html', { waitUntil: 'load' });
-  await wait(pg, () => document.querySelector('form[data-auth="sign-in"]'));
-  await pg.fill('input[name=email]', 'qa@example.test');
-  await pg.fill('input[name=password]', 'not-a-real-password');
-  await pg.click('.auth-submit');
+  await signIn(pg);
   if (!(await wait(pg, () => document.querySelector('[data-app="play"][data-slot="0"]')))) { fails.push('RP-1 sign-in did not reach the characters screen'); return null; }
   await pg.click('[data-app="play"][data-slot="0"]');
   /* The desktop bar's Menu group lists it (tests/_bar.mjs); a phone's way in is Settings, Help too (phoneChecks). */
@@ -177,10 +173,10 @@ async function checks(overrides) {
     await pg.click(WIN + ' [data-hs-close="report"]');
     await wait(pg, (w) => !document.querySelector(w), WIN);
     await pressBar(pg, 'settings');
-    if (!(await wait(pg, () => document.querySelector('.st-tab[data-cat="help"]:not([hidden])')))) fails.push('RP-4 Settings has no Help');
+    if (!(await wait(pg, () => document.querySelector('.si-cats [data-cat="help"]')))) fails.push('RP-4 Settings has no Help');
     else {
-      await pg.click('.st-tab[data-cat="help"]');
-      await pg.click('[data-sid="help.report"][data-hs-act="run"]');
+      await pg.click('.si-cats [data-cat="help"]');
+      await pg.click('.si [data-sid="help.report"]');
       if (!(await wait(pg, (w) => document.querySelector(w + ' .rp-text'), WIN))) fails.push('RP-4 Settings > Help > Report a problem did not open the window');
     }
 

@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// ci-step: in-page-79 | The Game Master window, played - a real player beside it
+// ci-run: node tools/mutant-gate.mjs node tests/gm-tools-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/gm-tools-world.mjs — THE GAME MASTER WINDOW, PLAYED: A REAL PAGE, THE REAL ENGINE, A REAL PLAYER BESIDE HIM (tools/qa/local-world.mjs).
 //
@@ -78,14 +80,8 @@ async function main() {
     step('GW-1 the GM has the icon and the window; a player has neither, and its page asked for none of the window', noIcon && !preloaded && !asked.player.length && asked.gm.length >= 2, JSON.stringify({ noIcon, preloaded, asked }));
 
     /* GW-2: the player on a real job. */
-    /* Work opens at Level 5 (key-locked.js) and this hero is new; the Jobs board (work-jobs.js): the category, the line, its card's Start */
-    const JOBS = '[data-hs-win="skills-trade"]', ROW = 'fish_b0';
-    await p.showEveryWindow();
-    await p.page.keyboard.press('g');
-    await p.page.click(JOBS + ' .hw-jobs-cat[data-jobs~="' + ROW + '"]');
-    await p.page.click(JOBS + ' .hw-jobs-line[data-id="' + ROW + '"] .hw-jpick');
-    await p.page.click(JOBS + ' .hw-job[data-id="' + ROW + '"] [data-hs-act="work-go"]:not([disabled])');
-    await p.page.waitForSelector(JOBS + ' .hw-jobs-now.is-on');   // the board stays open: GW-3 reads it again after the stop
+    const JOBS = '[data-hs-win="skills-trade"]', RUN = JOBS + ' .wk-run:not([hidden])';
+    await p.startJob('fish_b0');   // the bench stays open: GW-3 reads it again after the stop
     await gm.page.click(WIN + ' [data-hs-act="gm-online"]');
     await gm.page.waitForSelector(WIN + ' .gm-pick');
     const listed = await gm.page.evaluate((w) => [...document.querySelectorAll(w + ' .gm-pick')].map((b) => b.textContent), WIN);
@@ -109,17 +105,18 @@ async function main() {
     const said = await saidIs(gm.page, /job was ended/).then(() => 'stopped', () => gm.page.$eval(WIN + ' .gm-said', (e) => e.textContent));
     const bagAfter = (await sql(`select (select coalesce(sum(qty), 0) from public.player_inventory where user_id = $1 and slot = 0) + (select coalesce(sum(qty), 0) from public.account_bank where user_id = $1) as q`, [pId])).q;
     const open = (await sql(`select count(*)::int n from public.trade_jobs where user_id = $1 and settled_at is null`, [pId])).n;
-    const playerIdle = await p.page.waitForFunction((w) => document.querySelector(w) && !document.querySelector(w + ' .hw-jobs-now.is-on'), JOBS, { timeout: 30000 }).then(() => true, () => false);
+    const playerIdle = await p.page.waitForFunction(([w, run]) => document.querySelector(w) && !document.querySelector(run), [JOBS, RUN], { timeout: 30000 }).then(() => true, () => false);
     const logged = await sql(`select count(*)::int n from public.hr_gm_log where actor = $1 and verb = 'stop' and target_user = $2 and reason = 'a QA check is blocked' and outcome = 'ok'`, [gmId, pId]);
     step('GW-3 Send to Town names the hero before it runs; the job stops, what it earned is the player\'s, the player\'s page agrees, the log has it',
       asks === 'Send to Town' && /Marlow/.test(named) && said === 'stopped' && open === 0 && Number(bagAfter) > Number(bagBefore) && playerIdle && logged.n === 1, JSON.stringify({ asks, named, said, open, bagBefore, bagAfter, playerIdle, logged }));
 
     /* a job the stop left running keeps the player out of a hunt: the player ends it, so the rules below still read */
     if (!playerIdle) {
-      await p.page.click(JOBS + ' .hw-jobs-now [data-hs-act="tjob-stop"]');
-      await p.page.waitForFunction((w) => !document.querySelector(w + ' .hw-jobs-now.is-on'), JOBS, { timeout: 30000 });
+      await p.page.click(RUN + ' [data-hs-act="tjob-stop"]');
+      await p.page.waitForFunction((run) => !document.querySelector(run), RUN, { timeout: 30000 });
     }
-    await p.page.keyboard.press('g');
+    await p.page.click(JOBS + ' [data-hs-close]');   // a computer's Work covers the row of window buttons
+    await p.page.waitForSelector(JOBS + ':not(.is-leaving)', { state: 'detached' });
 
     /* GW-3b: a hunt stops by the player's own leave, with the hunt viewed and with the browser closed (CLAUDE.md §4 both paths). */
     const ended = (u) => sql(`select end_reason, ended_at is not null done from public.hunt_sessions where user_id = $1 and slot = 0 order by entered_at desc limit 1`, [u]);
@@ -204,7 +201,7 @@ async function main() {
     await saidIs(gm.page, /Level raised/);
     await shot(gm.page, 'gm-granted');
     const mine = await sql(`select public.hr_level_of($1, 0) lv, (select gold::bigint from public.account_wallet where user_id = $1) g`, [gmId]);
-    const shows = await gm.page.waitForFunction(() => /Lv\.?\s*30/.test(document.body.innerText), null, { timeout: 15000 }).then(() => true, () => false);
+    const shows = await gm.page.waitForFunction(() => (document.querySelector('.hi-medal')?.getAttribute('aria-label') || document.body.innerText).match(/(?:Lv\.?|Level)\s*30\b/), null, { timeout: 15000 }).then(() => true, () => false);
     const realGold = await sql(`select gold::bigint g from public.account_wallet where user_id = $1`, [pId]);
     step('GW-6 gold and a Level land on the GM\'s own hero and show on its page; the player\'s purse is untouched', ownOnly && mine.lv === 30 && Number(mine.g) >= 75000 && shows && Number(realGold.g) < 75000, JSON.stringify({ ownOnly, mine, shows, realGold }));
 

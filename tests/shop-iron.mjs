@@ -37,7 +37,6 @@
 //         alike sell from their own square; in three languages every word and press of the counter stands whole and in view
 //   What a piece is to a hero, and which shelf it stands on, are pure: tests/shop-window-pure.mjs SH-9 and SH-10
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-22 | Shop under the new interface - pieces in view, one purchase a press, sales and services ask first
 // ci-run: node tests/shop-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/shop-iron.mjs --mutate
@@ -606,7 +605,7 @@ async function checks(overrides, shots, opts) {
     if (runs('SI-18')) await manyRares(open, shot, fails);
     if (runs('SI-9', 'SI-10')) await serviceRules(open, shot, fails, runs);
     if (runs('SI-5')) {
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account });
+      const { ctx, page, up } = await open({ tablet: true, viewport: { width: 1366, height: 768 }, mutateEnv: account });
       if (!up || !(await openWin(page, 'v', 'shop')) || !(await wait(page, (w) => !!document.querySelector(w + '.hw-shop-list li, ' + w + '[data-hs-act="buy"]'), W, 5000))) fails.push('SI-5 the live window did not open');
       const r = await page.evaluate((w) => ({ sp: document.querySelectorAll('.sp, .sp-ware').length, tabs: document.querySelectorAll(w + '.hw-tab').length, asked: performance.getEntriesByType('resource').map((e) => e.name).filter((u) => /iron-shop|shop-iron|assets\/ui\/iron\/shop/.test(u)) }), W);
       if (r.sp || r.tabs < 4 || r.asked.length) fails.push('SI-5 with the switch off the window is not the live one: ' + JSON.stringify(r));

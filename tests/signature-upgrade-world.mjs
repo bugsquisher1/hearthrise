@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// ci-step: in-page-80 | Signature upgrades, played
+// ci-run: node tools/mutant-gate.mjs node tests/signature-upgrade-world.mjs
 // tests/signature-upgrade-world.mjs — THE SIGNATURE UPGRADE, PLAYED ON SCREEN, MONEY AND WEAPON COUNTED (core/signature-upgrade.js, 2833-signature-upgrade.sql).
 //
 // One hero with Klappa's Klub, a Steel Warhammer in the bag and a Rune Warhammer in Storage opens the Klub in the Inventory, reads the before and after,
@@ -24,6 +26,8 @@ const words = (page, q) => page.evaluate((s) => [...document.querySelectorAll(s)
 const has = (page, q, re) => page.waitForFunction(([s, src]) => [...document.querySelectorAll(s)].some((e) => e.getClientRects().length && new RegExp(src).test(e.innerText)), [q, re.source], { timeout: 15000 }).then(() => true, () => false);
 const INV = '[data-hs-win="inventory"]', ALL = '[data-hs-win="all-heroes"]', act = (w, a) => w + ' [data-hs-act="' + a + '"]';
 const STEEL = 'steel_warhammer', RUNE = 'rune_warhammer', GOLD = 900000;
+/* Upgrade stands under Rework in the item's presses (item-presses.js rarePresses) */
+const toUpgrade = async (page) => { if (!await page.locator(act(INV, 'it-carry')).count()) await page.click(act(INV, 'it-rework')); await page.click(act(INV, 'it-carry')); };
 async function open(page, id) {
   for (let i = 0; i < 20; i++) {
     if (await page.$('[data-hs-win="' + id + '"]:visible')) return;
@@ -57,7 +61,7 @@ async function main() {
         await p.reload().catch(() => {});
         await open(page, 'inventory');
         await page.click(INV + ' [data-piece="' + piece + '"]');
-        await page.click(act(INV, 'it-carry'));
+        await toUpgrade(page);
         const priced = await has(page, INV + ' .hw-co-foot', new RegExp(fee.toLocaleString(lang || 'en-US').replace(/[^0-9]/g, '.'))), said = await words(page, INV + ' .hw-co');
         const offered = await page.locator(INV + ' .hw-co-list [data-base="' + other + '"]').count();
         await shot(page, sig + '-page');
@@ -83,7 +87,7 @@ async function main() {
     await p.reload().catch(() => {});
     await open(page, 'inventory');
     await page.click(INV + ' [data-piece="' + id + '"]');
-    await page.click(act(INV, 'it-carry'));
+    await toUpgrade(page);
     await has(page, INV + ' .hw-co', /Unchanged/);
     const pick1 = await words(page, INV + ' .hw-co-list [aria-checked="true"]');
     await page.click(INV + ' .hw-co-list [data-base="' + STEEL + '"]');
@@ -96,7 +100,7 @@ async function main() {
     await open(page, 'inventory');
     await page.click(INV + ' [data-piece="' + id + '"]');
     await has(page, INV, /Grand Slam|Signature Effect/); await shot(page, 'klub-details');
-    await page.click(act(INV, 'it-carry'));
+    await toUpgrade(page);
     const at = await has(page, INV + ' .hw-co', /Unchanged/), first = await words(page, INV + ' .hw-co');
     await shot(page, 'upgrade-page');
     step('UW-1 the page says what is used up, before and after, and the price', at && /Rune Warhammer/.test(first) && /Destroyed/.test(first) && first.includes(upgradeFee('weapon', ITEMS[RUNE].iL).toLocaleString('en-US')) && /Klappa/.test(first), first);

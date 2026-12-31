@@ -128,12 +128,12 @@ export function yields(env) {
 /**
  * May this run give the machines up to a release and play only the tests its branch touches? (2026-12-24: feature runs of 70 machines
  * and releases of 110 stood in one line for the account's 40.) Only a run nothing reads as proof: one started by hand on a branch that is
- * not main, next, a release or a set, and that did not ask for the full sweep or another interface by name. Never a push. Pure.
+ * not main, next, a release or a set, and that did not ask for the full sweep. Never a push. Pure.
  */
 export function mayNarrow(env) {
   const branch = /^refs\/heads\/(.+)$/.exec(env.GITHUB_REF || '')?.[1];
   return env.GITHUB_EVENT_NAME === 'workflow_dispatch' && !!branch && !/^(main|next)$|^(release|set)\//.test(branch)
-    && (env.HR_MUTANT_GATE_RANGE || '') !== 'full' && !env.HR_SITE_UI;
+    && (env.HR_MUTANT_GATE_RANGE || '') !== 'full';
 }
 
 /* ── smoke.yml gate: ONE VERDICT ON THE WHOLE RUN ────────────────────── */

@@ -64,7 +64,6 @@
 //         wears now, what the swap changes and the verdict of every other window, with Compare; a worn Rare it beats once its Traits are carried over says so;
 //         nobody gaining, or able to wear it, is said too; the rows stand in view on a laptop and in a narrow window in Polish and Portuguese
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-75 | Work under the new interface - the rack, one order by amount a press, benches ask first
 // ci-run: node tests/work-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/work-iron.mjs --mutate
@@ -588,7 +587,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('WK-5')) {
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account });
+      const { ctx, page, up } = await open({ tablet: true, viewport: { width: 1366, height: 768 }, mutateEnv: account });
       if (!up || !(await openWin(page, 'g', 'skills-trade'))) fails.push('WK-5 the live Work window did not open');
       else {
         await page.waitForTimeout(500);

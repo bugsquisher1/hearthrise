@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old windows' header, keys and presses; a computer's windows are read by iron-centre and iron-steady)
 // mutant-rule-functions: checks
 // mutant-runner-functions: main
 // ════════════════════════════════════════════════════════════════════════

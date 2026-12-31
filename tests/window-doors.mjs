@@ -6,7 +6,7 @@
 //   node tests/window-doors.mjs --mutate   every planted defect must turn a NAMED rule red (stopping at the first; tests/_mutant-verdict.mjs),
 //                                          each over the blocks of the rule its name starts with (tests/_alpha-windows.mjs runs)
 //
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old windows' files, lost once; a computer's are read by iron-doors)
 // ci-step: in-page-59 | The Market, the Tower, a climb's end card, the Clan, the House, Settings, Friends, Inspect, Report a problem, the Outfit and Faction tabs, the Crier's bar and Configure action load on their first open, on the tab their press asked for, and a lost file is asked for again; the items' flavour lines come once the town is up
 // ci-run: node tests/window-doors.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/window-doors.mjs --mutate
@@ -721,7 +721,7 @@ export async function checks(overrides, shots, opts = {}) {
     if (runs('WD-IRON')) { // WD-IRON: the new interface's windows, one wait each and fetched behind the town
       const want = ['windows/shop-iron.js', 'windows/party-iron.js', 'windows/house-iron.js', 'windows/farm-body.js', 'windows/talents/iron.js', 'windows/tower.js', 'windows/tally.js', 'windows/report-stage.js'], came = new Set();
       let go = () => {}; const gate = new Promise((ok) => { go = ok; });
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: inTown, before: async (p) => {
+      const { ctx, page, up } = await open({ computer: true, viewport: { width: 1366, height: 768 }, mutateEnv: inTown, before: async (p) => {
         await p.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
         await p.route('**/windows/shop.js*', async (r) => { await gate; return r.continue(); });
         p.on('requestfinished', (r) => { for (const f of want) if (r.url().includes(f)) came.add(f); }); } });
@@ -747,7 +747,7 @@ export async function checks(overrides, shots, opts = {}) {
     }
     if (runs('WD-NAME')) { // WD-NAME: the Hunt Report bears its own name while its code loads ("Hunt summary", then "Hunt Report": the 50-party audit, 2026-12-26)
       let go = () => {}; const gate = new Promise((ok) => { go = ok; });
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: inTown, before: async (p) => {
+      const { ctx, page, up } = await open({ computer: true, viewport: { width: 1366, height: 768 }, mutateEnv: inTown, before: async (p) => {
         await p.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
         await p.route('**/windows/hunt-summary.js*', async (r) => { await gate; return r.continue(); }); } });
       if (!up) fails.push('HARNESS WD-NAME the screen did not mount');

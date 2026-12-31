@@ -60,7 +60,7 @@ const worldPlugin = { name: 'world', setup(b) {
   b.onResolve({ filter: /^npm:postgres/ }, () => ({ path: 'postgres', namespace: 'hr' }));
   b.onLoad({ filter: /.*/, namespace: 'hr' }, () => ({ contents: 'export default (...a) => globalThis.__hrLocalPostgres(...a);' }));
   b.onResolve({ filter: /^(buffer|@noble\/hashes\/.*)$/ }, (a) => (a.pluginData ? null : b.resolve(a.path, { resolveDir: DEPS, kind: a.kind, pluginData: 1 })));
-  b.onLoad({ filter: /(version-stamp|site-status)\.mjs$/ }, () => ({ contents: "export const readBuild = () => ({}), stampFile = (r, t) => t, stampKind = () => null, testStatus = () => '{}';" }));
+  b.onLoad({ filter: /(version-stamp|site-status)\.mjs$/ }, () => ({ contents: "export const readBuild = () => ({}), stampFile = (r, t) => t, stampKind = () => null, testStatus = () => '{\"ui\":\"iron\"}';" }));
   b.onLoad({ filter: /_pglite-clock\.mjs$|world-tick-token-shims\.mjs$/ }, (a) => ({ contents: `import { process } from ${JSON.stringify(STUBS)};\n` + read(a.path), loader: 'js', resolveDir: dirname(a.path) }));
   b.onLoad({ filter: /qa[\\/]local-world\.mjs$/ }, (a) => {
     let t = read(a.path).replace(/^#!.*/, '');

@@ -6,7 +6,7 @@
 //   node tests/fight-explains.mjs --mutate      every planted defect must turn its rule red
 //   node tests/fight-explains.mjs --shots <dir> also writes 1366x657 and 844x390 pictures
 //
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old hunt bar and its panels; a computer's is read by iron-hud)
 // ci-step: in-page-60 | The fight screen explains itself
 // ci-run: node tests/fight-explains.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/fight-explains.mjs --mutate

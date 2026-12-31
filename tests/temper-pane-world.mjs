@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// ci-step: in-page-80 | Temper, played - asked first, one rank for the fee, kept over a reload
+// ci-run: node tools/mutant-gate.mjs node tests/temper-pane-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/temper-pane-world.mjs — TEMPER UNDER THE SHOP'S SERVICES, PLAYED: A FRESH ACCOUNT, THE REAL GAME, NO PRODUCTION (lane/temper-pane).
 //
@@ -6,7 +8,7 @@
 //
 // tools/qa/local-world.mjs: the real play.html and engine on the replayed chain. Only this process's in-memory database moves: the
 // `temper_steps` switch planted off, then on (1142-temper-armed.sql lights it; the pane must hide before it is applied), and the hero brought to where the smith's crier speaks to it
-// (Level 40, Steel worn, a few Fine Tempering Salts, a purse). A manual walk (tests/guards-unregistered.json); the rules are mutation-proven
+// (Level 40, Steel worn, a few Fine Tempering Salts, a purse). A walk, played by night (in-page-80); the rules are mutation-proven
 // in CI by tests/temper-pane.mjs.
 //
 //   TW-1  dark (the switch off, as before 1142): R opens the Shop on Services, and Stamina and Blessings show with no Temper section
@@ -16,7 +18,8 @@
 //         answer; the slots now short of salts say how many more and link where they are made
 //   TW-4  a reload keeps Temper 1 (the server's hero_temper), the purse moved by exactly the fee
 //   TW-5  no console errors, nothing left the machine
-// mutant-anchors: none — a manual walk of the real game
+// screen: tablet (the old Shop's Services, which phones and tablets still draw; a computer's is read by shop-iron)
+// mutant-anchors: none — a walk of the real game
 // ════════════════════════════════════════════════════════════════════════
 import { mkdirSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
@@ -45,6 +48,7 @@ try {
   const a = await world.play({ account: 'temperer', viewport: { width: vp[0], height: vp[1] }, shots });
   const page = a.page;
   await a.createHero('Temperer');
+  await a.shutFirstScreen();   // an account of one hero is met by Recruit Heroes
   await page.waitForSelector('.hs-launchers');
   const uid = (await sql(`select user_id from public.character_names where name = 'Temperer'`))[0].user_id;
   const openServices = async () => {
@@ -65,7 +69,7 @@ try {
 
   /* ── TW-1 ── the switch off, as a database before 1142 holds it */
   await sql("update public.hr_flags set enabled = false where key = 'temper_steps'");
-  await a.reload(); await page.waitForSelector('.hs-launchers');
+  await a.reload(); await page.waitForSelector('.hs-launchers'); await a.shutFirstScreen();
   await openServices();
   let r = await read();
   step('TW-1 dark: Services shows Stamina and Blessings and no Temper', !r.shown && r.stamina && r.blessings > 0 && r.rows.length === 0, JSON.stringify(r));
@@ -73,7 +77,7 @@ try {
 
   /* ── TW-2 ── lit: a new hero under Level 15 (lane/temper-early) reads when Temper opens, no row of locks */
   await sql("update public.hr_flags set enabled = true where key = 'temper_steps'");
-  await a.reload(); await page.waitForSelector('.hs-launchers'); await openServices();
+  await a.reload(); await page.waitForSelector('.hs-launchers'); await a.shutFirstScreen(); await openServices();
   await page.waitForFunction(() => { const b = document.querySelector('.hw-services .hw-temper'); return b && !b.hidden; }, null, { timeout: 15000 }).catch(() => {});
   r = await read();
   const opens = await page.evaluate(() => { const e = document.querySelector('.hw-temper-none'); return e && e.getClientRects().length ? e.textContent : null; });
@@ -87,7 +91,7 @@ try {
   const q = (await sql("select public.hr_temper_rank_quote('weapon', 1, 40) as q"))[0].q;
   await sql('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, $3) on conflict (user_id, slot, item_id) do update set qty = excluded.qty', [uid, SALTS, q.kits]);
   await sql('update public.account_wallet set gold = $2 where user_id = $1', [uid, PURSE]);
-  await a.reload(); await page.waitForSelector('.hs-launchers'); await openServices();
+  await a.reload(); await page.waitForSelector('.hs-launchers'); await a.shutFirstScreen(); await openServices();
   await page.waitForFunction(() => document.querySelectorAll('.hw-temper-row').length > 0, null, { timeout: 15000 }).catch(() => {});
   r = await read();
   const w = r.rows.find((x) => x.slot === 'weapon');
@@ -122,7 +126,7 @@ try {
   if (shots) { await page.evaluate(() => document.querySelector('.hw-temper').scrollIntoView({ block: 'start' })); await page.waitForTimeout(300); await a.shot('temper-short'); }
 
   /* ── TW-4 ── */
-  await a.reload(); await page.waitForSelector('.hs-launchers'); await openServices();
+  await a.reload(); await page.waitForSelector('.hs-launchers'); await a.shutFirstScreen(); await openServices();
   await page.waitForFunction(() => document.querySelectorAll('.hw-temper-row').length > 0, null, { timeout: 15000 }).catch(() => {});
   r = await read();
   const kept = r.rows.find((x) => x.slot === 'weapon');

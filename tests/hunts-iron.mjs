@@ -88,7 +88,6 @@
 //   HU-36 the Depth bar says the Depth the next hunt starts at and is no press: no click or key changes it, a hover still reads a Depth (Dec 23: the server's rule)
 //   HU-8  the switch off: the live window, and the new stylesheet never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-71 | Hunts under the new interface - fits at three sizes, Bold's costs in view, records only, a comparison before a hunt ends
 // ci-run: node tests/hunts-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunts-iron.mjs --mutate
@@ -435,7 +434,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('HU-25')) await Promise.all([[null, false], ['bold', false], ['steady', false], ['bold', true]].map(async ([theirs, old]) => {
       const o = { level: theirs ? 20 : 10, home: 'mosslight_glade', theirs }, at = 'HU-25 ' + (theirs ? 'on ' + theirs : 'untold') + (old ? ' in the old interface' : '') + ': ';
-      const it = old ? await open({ viewport: SIZES[0], mutateEnv: account(o) }) : await show(SIZES[0], o), { page } = it;
+      const it = old ? await open({ tablet: true, viewport: SIZES[0], mutateEnv: account(o) }) : await show(SIZES[0], o), { page } = it;
       if (old) it.ok = it.up && await openWin(page, 'h', 'hunts');
       if (!it.ok || !(await pick(page, 'mosslight_glade'))) { fails.push(at + 'CONTROL: the window did not open'); await it.ctx.close(); return; }
       const read = () => page.evaluate((w) => { const up = (s) => [...document.querySelectorAll(w + s)].filter((e) => e.getClientRects().length); return { warned: up('.hf-threat').length, death: up('.hf-threat [data-k="death"]').map((e) => e.textContent), lit: up('[data-hs-act="limit"][aria-pressed="true"]').map((e) => e.dataset.to), told: up('.hw-stance-note').map((e) => e.textContent).join(), go: up('.hw-hunt-enter')[0]?.textContent.trim(), said: up('.hh-intent-msg').map((e) => e.textContent.trim()).filter(Boolean) }; }, W);
@@ -698,7 +697,7 @@ async function checks(overrides, shots, opts) {
     if (runs('HU-24')) await Promise.all([['ranged', null], ['shield', null], ['ranged', 'pt-BR'], ['ranged', 'pl-PL'], ['ranged', 'today']].map(async ([worn, lang]) => {
       const at = 'HU-24 ' + (lang || 'en') + ', ' + worn + ' worn: ', old = lang === 'today', row = old ? '.hw-before-line' : '.rdy .hp-need';
       const setBar = (b) => { const slots = b.p_opts.slots; it.s.env.hunt_settings.slots = Array.from({ length: 20 }, (_, i) => (slots[i] ? { usable: true, ...slots[i] } : { empty: true })); return { ok: true }; };
-      const o = { worn, lang: old ? null : lang, answer: { hr_action_set_options: setBar } }, it = old ? await open({ viewport: SIZES[0], mutateEnv: account(o) }) : await show(SIZES[0], o), { page, s } = it;
+      const o = { worn, lang: old ? null : lang, answer: { hr_action_set_options: setBar } }, it = old ? await open({ tablet: true, viewport: SIZES[0], mutateEnv: account(o) }) : await show(SIZES[0], o), { page, s } = it;
       if (old) { it.ok = it.up && await openWin(page, 'h', 'hunts'); s.answer = Object.assign({}, s.answer, o.answer); }
       const picked = it.ok && await pick(page, 'bellstone_cut');
       if (!picked) { fails.push(at + 'CONTROL: the window did not open'); await it.ctx.close(); return; }
@@ -719,7 +718,7 @@ async function checks(overrides, shots, opts) {
     }));
     if (runs('HU-28')) for (const two of [[['en', SIZES[0]], ['en', SIZES[1]]], [['pt-BR', SIZES[0]], ['pl-PL', SIZES[0]]], [['today', SIZES[0]]]]) await Promise.all(two.map(async ([lang, viewport]) => {
       const at = 'HU-28 ' + lang + ' at ' + viewport.width + ': ', old = lang === 'today', on = { train: true, job: true }, each = heldParty(on);
-      const it = old ? await open({ viewport, mutateEnv: account({}), each }) : await show(viewport, { lang: lang === 'en' ? null : lang, each }), { page, s } = it;
+      const it = old ? await open({ tablet: true, viewport, mutateEnv: account({}), each }) : await show(viewport, { lang: lang === 'en' ? null : lang, each }), { page, s } = it;
       if (old) it.ok = it.up && await openWin(page, 'h', 'hunts');
       s.onCall = (name, body) => { if (name === 'hr_hero_plan_set') on.plan = body.p_hunt; if (name === 'hr_hunt_leave') on.train = false; if (name === 'hr_trade_job_end') on.job = false; };
       if (!it.ok || !(await pick(page, 'mosslight_glade'))) { fails.push(at + 'CONTROL: the window did not open'); await it.ctx.close(); return; }
@@ -754,7 +753,7 @@ async function checks(overrides, shots, opts) {
     if (runs('HU-30')) await Promise.all(['en', 'pt-BR', 'pl-PL', 'today', 'worker'].map(async (how) => {
       const lang = how === 'worker' ? 'en' : how, at = 'HU-30 ' + how + ': ', old = lang === 'today', viewport = SIZES[0], gone = new Set();
       const each = (e, slot) => { heldParty({ job: true, all: true })(e, slot); if (gone.has(slot)) delete e.party; else e.party.members = e.party.members.filter((m) => !gone.has(m.seat)); };
-      const it = old ? await open({ viewport, mutateEnv: account({}), each }) : await show(viewport, { lang: lang === 'en' ? null : lang, each }), { page, s } = it;
+      const it = old ? await open({ tablet: true, viewport, mutateEnv: account({}), each }) : await show(viewport, { lang: lang === 'en' ? null : lang, each }), { page, s } = it;
       if (old) it.ok = it.up && await openWin(page, 'h', 'hunts');
       s.onCall = (name, body) => { if (name === 'hr_hunt_party_leave') gone.add(body.p_slot); };
       const go = W + '[data-hs-act="start-without"]', onScreen = () => page.evaluate(() => { const b = document.querySelector('.char-tab[aria-current="true"], .char-tab[aria-pressed="true"]'); return b ? b.dataset.slot : null; });
@@ -1343,7 +1342,7 @@ async function checks(overrides, shots, opts) {
       if (!up.some((x) => Math.abs(x - 1.25) < 0.05) || up.some((x) => x < 0.99 || x > 1.35)) fails.push('HU-23 the weekend\'s Rares read ' + JSON.stringify(odds));
     }
     if (runs('HU-8')) {
-      const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: account() });
+      const { ctx, page, up } = await open({ tablet: true, viewport: SIZES[0], mutateEnv: account() });
       if (!up || !(await openWin(page, 'h', 'hunts'))) fails.push('HU-8 the live window did not open');
       else {
         const r = await page.evaluate((w) => ({ rows: document.querySelectorAll(w + '.hw-hunt').length, iron: document.querySelectorAll('.hw-hunts.is-iron, .hmap, .hd-depth').length, sheet: !!document.querySelector('link[href*="hunts-iron.css"]') }), W);

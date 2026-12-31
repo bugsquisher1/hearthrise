@@ -86,7 +86,7 @@
 //  inset change; a right-click on a peer (figure or name) opens the player
 //  menu with the browser menu suppressed. --mutate plants six defects.
 // ════════════════════════════════════════════════════════════════════════
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old windows beside the world; a computer's are read by iron-steady and iron-centre)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile } from 'node:fs/promises';
@@ -411,7 +411,7 @@ async function huntCamera(browser, base) {
 /* One slot signed in and playing `env` on a `viewport` page (stubSlots; `stand`: its town stand), the World hooked. */
 async function playOne(browser, base, viewport, env, stand, iron = false, more = {}) {
   const s = Object.assign({ env: { 0: env }, version: 1, stand: stand || null }, more);
-  const ctx = await browser.newContext({ viewport });
+  const ctx = await browser.newContext({ viewport, hasTouch: !iron });
   const page = await ctx.newPage();
   if (iron) await page.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
   page.setDefaultTimeout(6000);

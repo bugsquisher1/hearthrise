@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the old Work window and its jobs list; a computer's bench is read by work-iron)
 // mutant-rule-functions: checks pure jobsRules jobWordRules
 // mutant-runner-functions: main
 // ════════════════════════════════════════════════════════════════════════
@@ -990,7 +990,7 @@ async function checks(overrides, shots, opts) {
         e.work_day = { cap_ms: 36000000, today_ms: 0, left_ms: 36000000, premium: false };
         e.trade_jobs = tradeJobsFixture(e.now, { cooking: 3, smithing: 5 });
       };
-      const { ctx, page, errors, up } = await open({ viewport: { width, height: 768 }, mutateEnv: hunting, before: (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')) });
+      const { ctx, page, errors, up } = await open({ computer: true, viewport: { width, height: 768 }, mutateEnv: hunting, before: (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')) });
       if (!up || !(await openWin(page, 'g', 'skills-trade'))) fails.push('AW-J9 the hunt\'s Work window did not open under the switch');
       else {
         await wait(page, (w) => { const b = document.querySelector(w + ' .wk-start'); return !!b && b.getClientRects().length > 0 && !!b.getAttribute('data-off-why'); }, W, 6000).catch(() => {});

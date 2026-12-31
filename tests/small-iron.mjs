@@ -22,7 +22,6 @@
 //   SM-10 Blocked players in Settings opens Friends on its block list, in both interfaces
 //   SM-11 the live event's line never moves the action bar: in a hunt and in town, both rows of abilities open, the bar stays where one row had it, and the line stands beside it, whole
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-8 | The small windows under the new interface - whole at both sizes, one intent a press, the server's own answers
 // ci-run: node tests/small-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/small-iron.mjs --mutate
@@ -104,7 +103,7 @@ async function openReport(page, word = 'Report') {
 }
 const REPORT = { 'pt-BR': 'Denunciar', 'pl-PL': 'Zgłoś' };   // the menu's own row, in the player's language
 async function up(open, fails, rule, id, o = {}) {
-  const srv = server(o.rpc, o.iron !== false, o.lang), r = await open({ viewport: o.viewport || SIZES[0], before: srv.before, mutateEnv: o.env || town, shippedFonts: !!o.fonts, oneHero: id === 'account' }), page = r.page;
+  const srv = server(o.rpc, o.iron !== false, o.lang), r = await open({ tablet: o.iron === false, viewport: o.viewport || SIZES[0], before: srv.before, mutateEnv: o.env || town, shippedFonts: !!o.fonts, oneHero: id === 'account' }), page = r.page;
   if (r.up) { if (id === 'report-player' && !o.bare) await openReport(page, REPORT[o.lang]).catch(() => {}); else if (id === 'hud') await openWin(page, 'u', 'hud'); else await openById(page, id); }
   const drawn = r.up && await wait(page, ([q, flex]) => { const e = document.querySelector(q); return !!e && (!flex || getComputedStyle(e).display !== 'block') && e.innerText.length > 30; }, o.iron === false ? [w(id) + '.hs-win-body', false] : [w(id) + '.sm', true], 12000);
   if (!drawn) fails.push(rule + ' CONTROL: ' + id + ' did not open: ' + JSON.stringify(await page.$eval(w(id), (e) => e.innerText.slice(0, 80)).catch(() => 'no window')) + ' ' + r.errors.slice(0, 2).join(' | '));
@@ -376,7 +375,7 @@ async function shareRules(open, shot, fails) {
 /* Blocked players in Settings: Friends on its block list, whether Friends was ever open or not; the live window at its list too */
 async function blockedDoor(open, shot, fails) {
   for (const iron of [true, false]) {
-    const srv = server({}, iron), r = await open({ viewport: SIZES[0], before: srv.before, mutateEnv: town }), { page } = r, F = w('friends');
+    const srv = server({}, iron), r = await open({ tablet: !iron, viewport: SIZES[0], before: srv.before, mutateEnv: town }), { page } = r, F = w('friends');
     const press = () => openRow(page, 'social.blocked', 'social');
     const there = () => wait(page, ([q, i]) => { const e = document.querySelector(q + (i ? '.so-tabs [data-tab="blocked"]' : '.hs-blocks')); if (!e) return false; const b = e.getBoundingClientRect(), v = e.closest('.hs-win-body').getBoundingClientRect(); return i ? e.matches('.is-on, [aria-selected="true"], [aria-pressed="true"], [aria-current]') : b.top >= v.top && b.top < v.bottom; }, [F, iron], 12000);
     await press();

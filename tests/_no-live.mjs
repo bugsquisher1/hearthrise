@@ -20,7 +20,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from './_is-main.mjs';
 
@@ -41,6 +41,9 @@ export const ON_PURPOSE = Object.freeze({
   'live-hash-drift.mjs': 'by hand only (--live)',
 });
 
+/** The page tests that read the browser's own store of files: any route, the alarm's too, turns that store off. They stand behind the wall alone. */
+export const READS_STORE = Object.freeze({ 'return-load.mjs': 'a return asks the server for no file the browser holds' });
+
 const stopped = [];
 const armed = new WeakSet(), RAW = new Map();   // RAW: an engine's own launch, for the proof of the wall alone
 function alarm(url, page) {
@@ -49,7 +52,7 @@ function alarm(url, page) {
   if (stopped.length <= 5) console.error('✗ NO-LIVE a test page asked the live server: ' + at + (page ? ' (page ' + page.replace(/\?.*/, '') + ')' : '') + '. Answer it in the test (page.route, routeWebSocket).');
 }
 export async function guardContext(ctx) {
-  if (armed.has(ctx)) return ctx;
+  if (armed.has(ctx) || basename(process.argv[1] || '') in READS_STORE) return ctx;
   armed.add(ctx);
   await ctx.route(LIVE, (r) => {
     const url = r.request().url();

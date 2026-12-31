@@ -13,11 +13,10 @@
 //   TO-6  the town round the Hearth is painted while the player picks a hero: Play paints none of it again (2026-12-26: 1.1 s to the first picture, 0.45 so)
 // mutant-anchors: src/world/prewarm.js src/app/boot.js src/app/opening.js src/world/render/canvas-backend.js src/world/world-boot.js
 // ════════════════════════════════════════════════════════════════════════
-// site-ui: today (each page picks its interface itself)
 import { chromium } from 'playwright';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { leaseBrowser } from './_chrome.mjs';
+import { leaseBrowser, TABLET } from './_chrome.mjs';
 import { ROOT, serve, SDK_STUB, signIn } from './_client-harness.mjs';
 import { harnessFail, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
@@ -44,7 +43,7 @@ const wait = (page, fn, arg, ms = 20000) => page.waitForFunction(fn, arg, { time
 /* TO-6's hero, where the town's own answer stands it */
 const AT_HEARTH = { map: 'town_common', x: 137, y: 50, gx: 137, gy: 50, dir: 's', at: [137, 50], station: 'hearth_square', stand: 0, work: false, since_ms: 0 };
 async function enter(browser, base, iron, early, hunt, longest = 0) {
-  const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage(), errors = [];
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, ...(iron ? {} : TABLET) })).newPage(), errors = [];
   page.setDefaultTimeout(20000);
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(() => { const w = /** @type {any} */ (window), tick = () => { w.__frame = (w.__frame || 0) + 1; requestAnimationFrame(tick); }; tick(); });

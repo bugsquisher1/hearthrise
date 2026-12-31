@@ -71,7 +71,6 @@
 //   IT-36 the Ammo window offers better ammo than the hero wears, each in one press (Tyler 2026-12-24: "i want to switch what i want to use to something better, but
 //         there is no option here"): Storage's bolts come out and go on, the Shop's go on the bar in the old pick's place, and one nobody has opens its job or the Market
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-3 | The top bar and the see-through Analyzer under the new interface
 // ci-run: node tests/iron-top.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
@@ -664,7 +663,7 @@ async function bossRule({ fails, open, shot }) {
   if (called !== lv + '560 / 1,400 | Adds incoming | 2 lines // ' + lv + '280 / 1,400 | Enraged | 2 lines') fails.push('IT-13 past his lines he reads ' + called);
   if (o.errors.length) fails.push('IT-13 console errors: ' + o.errors.slice(0, 2).join(' | '));
   await o.ctx.close();
-  const off = await open({ ...VIEW, mutateEnv: (e) => KING(e, 'millrace_sewer', 'rat_king', 1120) });
+  const off = await open({ tablet: true, ...VIEW, mutateEnv: (e) => KING(e, 'millrace_sewer', 'rat_king', 1120) });
   await wait(off.page, () => !!document.querySelector('[data-hs-widget="boss-bar"] .hs-boss')?.offsetHeight, null, 8000);
   const live = await off.page.$eval('[data-hs-widget="boss-bar"]', (e) => e.innerText.replace(/\s+/g, ' ').trim() + (e.querySelector('.hi-target, .hs-boss-hp') ? ' in the frame' : '')).catch(() => 'nothing');
   if (live !== 'Rat King 80%') fails.push('IT-13 the switch off, the bar reads ' + live);
@@ -840,7 +839,7 @@ async function phoneRule({ fails, open }) {
 }
 
 async function offRule({ fails, open }) {
-  const o = await open({ ...VIEW, oneHero: true, mutateEnv: (e) => { inTown(e); e.recruits = RECRUITS; } });
+  const o = await open({ tablet: true, ...VIEW, oneHero: true, mutateEnv: (e) => { inTown(e); e.recruits = RECRUITS; } });
   if (!o.up || !(await wait(o.page, () => !!document.querySelector('.char-tab'), null, 6000))) fails.push('IT-5 the live strip did not draw');
   else {
     const r = await o.page.evaluate(() => ({ made: document.querySelectorAll('.it-heroes, .it-face, .it-stam, .it-seat, .it-go').length, sheet: !!document.querySelector('link[href*="iron-top.css"]'),

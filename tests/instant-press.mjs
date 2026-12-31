@@ -43,7 +43,7 @@
 //  never marked; the ?debug=live corner shows only with the flag.
 //  --mutate plants five defects.
 // ════════════════════════════════════════════════════════════════════════
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
+// screen: tablet (the presses of the old Shop, Work and Hunts windows; a computer's are read with their windows)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';

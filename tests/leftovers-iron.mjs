@@ -26,7 +26,6 @@
 //   LO-11 another player's hero keeps its look in the Party list after it leaves the hunt (T128)
 //   LO-9  Tamsin's Tally: her presses are the new interface's, each task and its ground take one line, a task of five has five marks
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-73 | The last windows under the new interface - drawn and in view, one intent a press, the server's own numbers
 // ci-run: node tests/leftovers-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/leftovers-iron.mjs --mutate
@@ -412,7 +411,7 @@ async function hearthRules(open, shot, fails) {
 }
 
 async function switchOff(open, fails) {
-  const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: (e) => { hearth()(e); wardrobe()(e); e.factions = sides(e, { canJoin: true }); } });
+  const { ctx, page, up } = await open({ tablet: true, viewport: SIZES[0], mutateEnv: (e) => { hearth()(e); wardrobe()(e); e.factions = sides(e, { canJoin: true }); } });
   const live = async (q, what) => { if (!up || !(await wait(page, (s) => { const e = document.querySelector(s); return !!e && e.innerText.length > 40; }, q, 10000))) fails.push('LO-3 the live ' + what + ' did not open'); };
   await live(w('faction-join') + '.hs-win-body', 'Choose a Side');
   await page.click(w('faction-join') + '[data-hs-act="fx-not-now"]').catch(() => {});

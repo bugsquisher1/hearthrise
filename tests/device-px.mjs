@@ -30,6 +30,7 @@
 //  PIXEL ART AT A DISPLAY SCALE (Tyler 2026-11-16: blurry and grainy at Windows' 125 % and 150 %): on a real
 //  100/110/125/150/175 % Chromium every pixel frame is whole device px an art px, every item icon a whole
 //  scale inside its pocket, and a changed scale is written again. --mutate plants nine defects.
+// screen: tablet (the steel frames and pockets it measures are the old windows'; the new interface draws its own iron ones)
 // ════════════════════════════════════════════════════════════════════════
 // site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
@@ -38,7 +39,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
-import { launchOptions } from './_chrome.mjs';
+import { TABLET, launchOptions } from './_chrome.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { planted } from './_pure-guard.mjs';
 import { judgePlanted, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
@@ -126,7 +127,7 @@ async function onScale(dpr, overrides, base) {
   const fails = [], tag = (rule) => rule + ' at ' + Math.round(dpr * 100) + ' %: ';
   const browser = await chromium.launch(launchOptions({ headless: true, args: ['--force-device-scale-factor=' + dpr, '--window-size=' + Math.round(1920 / dpr) + ',' + Math.round(1080 / dpr)] }));
   try {
-    const page = await (await browser.newContext({ viewport: null })).newPage();
+    const page = await (await browser.newContext({ ...TABLET, viewport: null })).newPage();
     page.setDefaultTimeout(20000);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -217,7 +218,7 @@ async function pureChecks(overrides) {
 async function onChange(base) {
   const browser = await chromium.launch(launchOptions({ headless: true }));
   try {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+    const ctx = await browser.newContext({ ...TABLET, viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
     const page = await ctx.newPage();
     page.setDefaultTimeout(20000);
     await stub(page);

@@ -62,7 +62,6 @@
 //   EI-30 a ground's name is whole on the report at every width, in Polish too, and only one with no room is drawn smaller (the 50-party audit, 2026-12-26)
 //   EI-11 a Seal found after the report's first look (H89): opened again, the report stands on the Seal with its Break Seal
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-70 | The early game under the new interface - recruits, Caches, the death card, Welcome Back, the first Hunt Report
 // ci-run: node tests/early-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/early-iron.mjs --mutate
@@ -712,7 +711,7 @@ async function lateRule({ fails, open }) {
 }
 
 async function offRule({ fails, open }) {
-  const o = await open({ ...VIEW, mutateEnv: died });
+  const o = await open({ tablet: true, ...VIEW, mutateEnv: died });
   if (!o.up || !(await wait(o.page, () => !!document.querySelector('[data-hs-win="death"] :is(.hdeath-title, .dc)'), null, 8000))) fails.push('EI-5 the live death card did not open');
   else {
     const r = await o.page.evaluate(() => ({ card: !!document.querySelector('.dc'), sheet: !!document.querySelector('link[href*="early.css"]') }));

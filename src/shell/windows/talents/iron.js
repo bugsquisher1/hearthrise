@@ -122,7 +122,7 @@ function fit(root, sc, v) {
   const mid = box && box.height ? box.top + box.height / 2 - view.getBoundingClientRect().top + view.scrollTop : place && place[1];
   /* The Hearth opens at its top, where Armor Expertise and Favored Enemy stand: opened at its first rank they were out of sight (the 50-party audit, 98) */
   const opens = v.isHearth && !(sc.shown || '').startsWith(sc.view + '|');
-  if (sc.shown !== at && short) view.scrollTop = opens ? 0 : place ? Math.max(0, mid - tall / 2) : PLACE.h;
+  if (sc.shown !== at && short) view.scrollTop = opens ? 0 : place ? (mid - 40 > PLACE.h - tall ? PLACE.h : Math.max(0, mid - tall / 2)) : PLACE.h;
   const top = opens && phoneLook(root.ownerDocument);   // a phone's: Favored Enemy and Armor Expertise begin at 228 px
   if (sc.shown !== at && slim && (place || top)) view.scrollLeft = top ? 228 : place[0] - wide / 2;
   sc.shown = at;

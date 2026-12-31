@@ -36,6 +36,7 @@
 //   Q-42 beside a panel as wide as its window the card has no room: it keeps its band under the title, never half off the screen
 //   Q-43 Skip Tutorial never stands where a Claim just stood: a second click ended the tutorial (played 2026-12-31)
 //   Q-44 A Hot Meal is cooked by the hero who holds the shrimp: Work opens on them, and with another shown the step names them first
+//   Q-46 the report offers no second hunt until the Talent Tree is chosen
 //   Q-45 with that meal still cooking, the last step says it may finish or be stopped
 //   Q-16 the first ground can be started until its quest is done; the tutorial's meal is one small batch; the Hearth's View leads during a hunt too
 //   Q-34 AN ACCOUNT OLDER THAN THE QUESTS (Tyler 2026-12-30: "yeah they can have the optional ones if it doesn't break anything"): no First Step listed or paid, every window and part of
@@ -57,7 +58,7 @@ import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
 import { RESIDUE_FIELDS } from '../src/session/residue.js';
 import { SHOW_EVERY_WINDOW } from '../src/data/the-path.js';
 import { QUESTS_TEXT } from '../src/data/text/quests.js';
-import { firstPickWaits, owedOf, questsOf, currentQuest, listedQuests, paysOf, choicesOf, takenAs, stepShuts, laterParts, rewardsReady, keepsLimit } from '../src/session/quest-sections.js';
+import { treesWait, firstPickWaits, owedOf, questsOf, currentQuest, listedQuests, paysOf, choicesOf, takenAs, stepShuts, laterParts, rewardsReady, keepsLimit } from '../src/session/quest-sections.js';
 import { noteBossCard } from '../src/session/boss-hold.js';
 import { pathShows } from '../src/session/path-sections.js';
 import { atOnce, claimHere, inTownOnly, lessonsPut, questCoach } from '../src/shell/quest-door.js';
@@ -275,8 +276,8 @@ function run(x) {
   ok('Q-23', at(Q(E8, open('rare')), { ...lesson(600), ...worn }).u === true && at(Q(E8, open('rare')), { ...lesson(10), ...bareHead }).u === true && at(Q([...E8, 'rare']), { ...lesson(600), ...bareHead }).u === true && at(Q(E8, open('rare', true)), { ...lesson(600), ...bareHead }).text === QUESTS_TEXT.rare_back, 'a filled slot, a short hunt or a paid quest calls the party home, or armor hides the Rare');
   /* Q-25: back from The Sewer the report names the reward that waits and rings the way home, and a Claim shuts the window it was made in (played 2026-12-30: the gold press
      was Hunt Again, and four windows had to be closed by hand) */
-  const IRON = { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' } }, wentHome = at(Q(S, open('sewer', true)), { top: ['hunt-summary'], been: 'millrace_sewer' });
-  ok('Q-25', !!wentHome && !wentHome.claim && wentHome.part === 'shut' && wentHome.text === QUESTS_TEXT.shut && (at(Q(S, open('sewer', true)), { top: ['hunt-summary'], been: 'millrace_sewer', doc: { ...IRON, querySelector: (s) => (s.includes('.rp-home:not([hidden])') ? {} : null) } }) || {}).text === QUESTS_TEXT.report_claim && wentHome.rings[0].includes('.rp-home') && at(Q(S, open('sewer')), { top: ['hunt-summary'], been: 'millrace_sewer' }) === null && at(Q(S, open('sewer', true)), { top: ['hunt-summary'], been: 'millrace_sewer', tips: false }) === null, 'the report of a finished step names no reward: ' + JSON.stringify(wentHome));
+  const wentHome = at(Q(S, open('sewer', true)), { top: ['hunt-summary'], been: 'millrace_sewer' });
+  ok('Q-25', !!wentHome && !wentHome.claim && wentHome.part === 'shut' && wentHome.text === QUESTS_TEXT.report_claim && wentHome.rings[0].includes('.rp-close') && at(Q(S, open('sewer')), { top: ['hunt-summary'], been: 'millrace_sewer' }) === null && at(Q(S, open('sewer', true)), { top: ['hunt-summary'], been: 'millrace_sewer', tips: false }) === null, 'the report of a finished step names no reward: ' + JSON.stringify(wentHome));
   ok('Q-25', x.shuts('talents') === 'talents' && x.shuts('task') === 'tally' && x.shuts('meal') === 'skills-trade' && x.shuts('gear') === 'shop' && x.shuts('again') === null && x.shuts('mine') === null, 'a Claim leaves its window open: ' + ids.map(x.shuts));
   ok('Q-25', at(Q(S, open('sewer', true)), { top: ['hunt-summary'], been: 'millrace_sewer', seal: true }) === null, 'the way home is ringed past a Seal still shut');
   /* ...and beside a beaten boss's card, however long it stands, no Claim: its own View Report leads (Tyler 2026-12-30: "doesn't tell me what to do from here"). The Claim
@@ -420,6 +421,9 @@ function run(x) {
     const on = of(0, {}), cook = of(2, { shrimp: 20 }), few = of(1, { shrimp: 3 }), c = at(q, { crew: [on, few, cook], top: ['skills-trade'] });
     ok('Q-44', x.cook(on, [on, few, cook]) === cook && x.cook(cook, [on, cook]) === null && x.cook(on, [on, few]) === null && x.cook(of(0, {}, Q(ids.slice(0, 6), open('gear'))), [cook]) === null, 'Work opens on a hero with no shrimp');
     ok('Q-44', !!c && c.part === 'hero' && (c.rings || [])[0].includes('.wk-cw[data-slot="2"]') && /Raw Shrimp/.test(c.text) && (c.rings || []).some((r) => r.includes('.char-tab[data-slot="2"]')), 'the step says Start Cooking on a hero with none: ' + JSON.stringify(c)); }
+  /* Q-46: back from The Sewer and until the tree is chosen, the report has no Hunt Again: a second hunt had the server choose (played 2026-12-31) */
+  { const on = (id, done, n) => x.trees(hero({ level: 6, quests: Q(ids.slice(0, n), open(id, done)) }));
+    ok('Q-46', on('sewer', true, 2) && on('talents', false, 3) && !on('sewer', false, 2) && !on('talents', true, 3) && !on('task', false, 4) && !x.trees(hero({ level: 6 })), 'a second hunt is offered before the Talent Tree is chosen, or none after it'); }
   /* Q-45: the hunt waits on the meal the tutorial itself asked for (reviewed 2026-12-31: "cook", then "Press Stop Job. Anything already finished is kept." about the same meal) */
   { const stop = { textContent: ' Stop Job ', getClientRects: () => [1] }, doc = { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: (s) => (s.includes('stop-jobs') ? stop : null), querySelectorAll: (s) => (s.includes('stop-jobs') ? [stop] : []) };
     const says = (recipe, left = 9e5) => (at(Q(ids.slice(0, 7), open('again')), { doc, top: ['hunts'], work: { job: { id: '5d1c0f2e-0000-4000-8000-000000000004', trade: 'cooking', recipe, count: 20, started_at: new Date(Date.now() - 9e5).toISOString(), ends_at: new Date(Date.now() + left).toISOString(), attempt_ms: 3000 } } }) || {}).text || '';
@@ -470,7 +474,7 @@ const NAMES = Object.fromEntries(['en', 'pt-BR', 'pl-PL'].map((lang) => {
 const isName = (lang, name) => { const n = NAMES[lang], s = name.toLowerCase(); return /^(?:\d+|\{\w+\})$/.test(name) || n.said.has(s) || n.like.some((re) => re.test(name)) || n.ends.some((e) => e.endsWith(' ' + s)) || (lang === 'pl-PL' && n.stems.has(stem(name))); };
 const strangers = (rows) => rows.flatMap((r) => [...r.text.matchAll(GOLD)].filter((m) => !isName(r.lang, m[1])).map((m) => r.lang + ' ' + r.id + ' "' + m[1] + '"'));
 const say_ = (id) => t('quests.one_' + id + '_in');
-const real = { coach: questCoach, once: atOnce, words: WORDS, marked, moment: momentOf, finale: finaleOf, find: firstFind, wearers: wearersOf, food: mealFacts, cook: cookOf, beside: besideSpot, fits: fitsAcross, older: olderText, deep: depthFactsOf, sql: SQL, first: firstPickWaits, keeps: keepsLimit, shuts: shutsAfter, choices: choicesOf, shows: pathShows, card: questCard, pays: payRows, ringed: ringedOnHud, cur: currentQuest, put: lessonsPut, parts: laterParts, town: inTownOnly, foot: questFootHtml, free: freeInSteps, invite: patchInvite, recruit: () => renderRecruit(), replay: canReplay, meal: mealNow, of: questsOf, css: [['iron', CSS('iron-hud')], ['phone', CSS('shell')], ['notices', CSS('windows')]] };
+const real = { trees: treesWait, coach: questCoach, once: atOnce, words: WORDS, marked, moment: momentOf, finale: finaleOf, find: firstFind, wearers: wearersOf, food: mealFacts, cook: cookOf, beside: besideSpot, fits: fitsAcross, older: olderText, deep: depthFactsOf, sql: SQL, first: firstPickWaits, keeps: keepsLimit, shuts: shutsAfter, choices: choicesOf, shows: pathShows, card: questCard, pays: payRows, ringed: ringedOnHud, cur: currentQuest, put: lessonsPut, parts: laterParts, town: inTownOnly, foot: questFootHtml, free: freeInSteps, invite: patchInvite, recruit: () => renderRecruit(), replay: canReplay, meal: mealNow, of: questsOf, css: [['iron', CSS('iron-hud')], ['phone', CSS('shell')], ['notices', CSS('windows')]] };
 if (process.argv.includes('--selftest')) {
   const plants = [
     ['a reward raised on the server alone', { ...real, sql: SQL.replace("'turnip_juice', 40)", "'turnip_juice', 400)") }, 'Q-1'],
@@ -517,7 +521,7 @@ if (process.argv.includes('--selftest')) {
     ['the choice of two stays over the player\'s own rules', { ...real, moment: (a) => momentOf(a, []) }, 'Q-36'], ['no better moment is offered', { ...real, moment: () => null }, 'Q-36'],
     ['a Rare promised to a party that has one', { ...real, finale: (c) => { const f = finaleOf(c); return { ...f, ahead: [{ id: 'rare' }, ...f.ahead] }; } }, 'Q-37'], ['Your First Rare opens for every account', { ...real, find: (c) => ({ id: c.character.read('pieces').pieces[0].id }) }, 'Q-38'], ['the Shop\'s food reads as the hero\'s own', { ...real, food: (...a) => { const f = mealFacts(...a); return f && { ...f, rows: f.rows.map(([k, , b]) => [k, b, b]) }; } }, 'Q-39'], ['a deeper kill pays the same', { ...real, deep: (h) => depthFactsOf(h).map((r) => ({ ...r, xp: 1 })) }, 'Q-39'],
     ['Work opens on whoever is on screen, shrimp or none', { ...real, cook: () => null }, 'Q-44'],
-    ['Return to town, said in town', { ...real, card: (...a) => { const c = questCard(...a); return c && c.text === QUESTS_TEXT.shut ? { ...c, text: QUESTS_TEXT.report_claim } : c; } }, 'Q-25'],
+    ['a second hunt before the tree is chosen', { ...real, trees: () => false }, 'Q-46'],
     ['the last step stops the meal it asked for', { ...real, card: (...a) => { const c = questCard(...a); return c && /still cooking/.test(c.text || '') ? { ...c, text: QUESTS_TEXT.one_again_work } : c; } }, 'Q-45'],
     ['a card off the screen counts as whole', { ...real, fits: () => true }, 'Q-42'],
     ['an older phone reads the computer\'s words', { ...real, older: (q, text) => text }, 'Q-41'],

@@ -858,6 +858,12 @@ async function footRule({ fails, open, shot }) {
     o.s.env.party = homeParty(false);
     await pushEnvelope(o.page, o.s); await o.page.waitForTimeout(400);
     if (names(await presses(o.page)) !== 'Sell Spare Gear for 72 gp | Return to Town | Hunt Again') fails.push('EI-8 with the party home the presses read ' + names(await presses(o.page)));
+    /* First Steps, back from The Sewer: a second hunt now would have the server pick the Talent Tree (played 2026-12-31), and nobody is sent back to the town they stand in */
+    o.s.env.quests = { claimed: ['mill_cellar', 'bar'], open: [{ id: 'sewer', done: true, gives: [] }] };
+    await pushEnvelope(o.page, o.s); await o.page.waitForTimeout(400);
+    if (names(await presses(o.page)) !== 'Sell Spare Gear for 72 gp | Close') fails.push('EI-8 with the Talent Tree still to choose the presses read ' + names(await presses(o.page)));
+    o.s.env.quests = { claimed: ['mill_cellar', 'bar', 'sewer', 'talents', 'task', 'meal', 'gear', 'again'], open: [] };
+    await pushEnvelope(o.page, o.s); await o.page.waitForTimeout(400);
     /* its facts stand level with the presses (review 2026-12-23: with no answer to say they sat 12 px high, on the foot's rail) */
     const level = await o.page.evaluate((w) => { const mid = (e) => { const r = document.querySelector(w + e).getBoundingClientRect(); return (r.top + r.bottom) / 2; }; return Math.round(mid('.rp-purse') - mid('.hsum-actions')); }, HS);
     if (Math.abs(level) > 2) fails.push('EI-8 the foot\'s facts stand ' + level + ' px from the presses');
@@ -2094,6 +2100,7 @@ const MUTANTS = [
   ['EI-6 every lone report is the first hunt', 'src/shell/windows/hunt-summary.js', '&& !!cur && cur.lvFrom === 1', ''],
   ['EI-6 the live report loses its Town Tasks', 'src/shell/windows/hunt-summary-iron.js', 'Object.assign({ list: town.steps }, town)', 'Object.assign({ list: [] }, town)'],
   ['EI-13 an opened Very Rare is drawn twice', 'src/styles/report.css', '.hsum-h-loot, .hsum-finds, .hsum-rares,', '.hsum-h-loot, .hsum-rares,'],
+  ['EI-8 Hunt Again before the Talent Tree is chosen', 'src/shell/windows/hunt-summary.js', ' || treesWait(cs));', ');'],
   ['EI-8 a sale asks nothing', 'src/shell/windows/hunt-summary.js', 'if (ask && !askStands(sc, ask.key)) { armAsk(sc, ask.key, ask.words); repaint(); return; }', ''],
   ['EI-18 a Depth on its own line begins with the dot', 'src/styles/report.css', '{ position: absolute; right: 100%; width: 24px; text-align: center; }', '{ margin-right: 10px; }'],
   ['EI-18 the Gold Reserve is told in the old words', 'src/shell/windows/hunt-summary.js', '(ironOn(ctx) ? reserveEnd(s, floorOf(cs, s)) : s)', '(ironOn(ctx) ? s : s)'],

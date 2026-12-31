@@ -304,7 +304,6 @@ export const ROADS = {
   auto_tip: 'Wydaje obecne i przyszłe punkty, także offline, najpierw na wybrane drzewko talentów, jego przysięgę i pasujące atrybuty, a potem na pozostałe drzewka. Nowa zdolność ostateczna zajmuje na pasku akcji miejsce zdolności, którą zastępuje, a Skupienie Ognia, przysięgę drzewka Dziki Ogień, trzeba wybrać ręcznie.',
   follow_road: 'Rozwijaj to drzewko talentów',
   requires_reset: 'Wymaga resetu',
-  turn_off: 'Wyłącz',
   by_hand: 'Przydzielaj ręcznie',
   choose_tree: 'Wybierz drzewko talentów',
   when_complete: 'Premie ukończonego drzewka',

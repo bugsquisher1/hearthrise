@@ -68,8 +68,8 @@ function autoPop(v, sc) {
   const shut = (id) => shutRoad(v, id);
   const list = roadsOf(hand).map((r) => ({ p: 'choice', act: 'tl-follow', attrs: { 'data-road': r.id }, icon: ['road', r.id], name: r.n, small: r.focus, on: r.id === pick, off: shut(r.id), value: shut(r.id) ? t('roads.requires_reset') : '',
     nums: endOf(r), ult: { id: skillOf(r.id).id, name: bigIn(r), text: t('roads.ult_' + r.id) } }));
-  return { title: t(back ? 'roads.refunded' : followed(v, {}) ? 'roads.auto' : 'roads.choose_tree'), across: true,
-    acts: [btn(t(v.tl.asks ? 'roads.by_hand' : v.tl.auto ? 'roads.turn_off' : 'roads.cancel'), v.tl.asks || v.tl.auto ? 'tl-auto-off' : 'tl-pop', { attrs: v.tl.asks || v.tl.auto ? {} : { 'data-pop': '' }, off: v.busy }), btn(t('roads.follow_road'), 'tl-auto-on', { primary: !!pick, off: v.busy || !pick })],
+  return { title: t(back ? 'roads.refunded' : 'roads.choose_tree'), across: true,
+    acts: [btn(t(v.tl.asks || v.tl.auto ? 'roads.by_hand' : 'roads.cancel'), v.tl.asks || v.tl.auto ? 'tl-auto-off' : 'tl-pop', { attrs: v.tl.asks || v.tl.auto ? {} : { 'data-pop': '' }, off: v.busy }), btn(t('roads.follow_road'), 'tl-auto-on', { primary: !!pick, off: v.busy || !pick })],
     parts: /** @type {any[]} */ (back ? [row(t('roads.trees'), t('roads.points_n', { count: v.tl.points.road })), row(t('roads.hearth'), t('roads.points_n', { count: v.tl.points.hearth })), row(t('roads.reset_cost'), t('roads.free')), { p: 'gap' }] : [])
       .concat({ p: 'sec', text: t('roads.when_complete') }, { p: 'list', across: true, rows: list }) };   // side by side: one under the other, the third lay out of sight on a small laptop (the third party audit, 2026-12-27)
 }

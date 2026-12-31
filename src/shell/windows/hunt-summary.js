@@ -23,7 +23,7 @@ import { topLoot } from '../loot-for.js';
 import { itemLines, rareLines, wonOver } from './hunt-summary-lines.js';
 import { isBigFind } from '../piece-words.js';
 import { runIntent, refusalWords } from '../intent-words.js';
-import { endedSessionOf, sanitizeSummaries, againRoute, againWord, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared, reserveEnd } from '../../hunt-view/summary-model.js';
+import { treesWait } from '../../session/quest-sections.js'; import { endedSessionOf, sanitizeSummaries, againRoute, againWord, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared, reserveEnd } from '../../hunt-view/summary-model.js';
 import { callOfHunt } from '../../data/boss-calls.js';
 import { WORLD_BOSS } from '../../data/world-boss.js';
 import { CLAN_BOSS } from '../../data/clan-boss.js';
@@ -381,7 +381,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
       prop(go, 'hidden', true);
       cls(toClimb, 'is-primary', town.primary === 'again');
       againWhy = '';
-    } else prop(go, 'hidden', !!cur.live || (!!way && !town.beside) || follows || home);
+    } else prop(go, 'hidden', !!cur.live || (!!way && !town.beside) || follows || home || treesWait(cs));
     /* the hunt on now has no Hunt again: it is the hunt */
     if (cur.live) againWhy = '';
     for (const b of root.querySelectorAll('.hsum-actions button:not([data-hs-act="again"], .rp-gear)')) prop(b, 'disabled', sc.pending);

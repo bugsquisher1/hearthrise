@@ -1169,7 +1169,8 @@ async function checks(overrides, shots, opts) {
         /* the amount picked first stands through a pick: the answer moves the hero's record, which drops a pick of its own accord */
         s.answer.hr_trade_job_count_quote = (b) => { const r = s.env.trade_jobs.recipes.find((x) => x.id === b.p_recipe); return { ok: true, at: s.env.now, recipe: b.p_recipe, quote: Object.assign({}, r.quote, { count: b.p_count }) }; };
         const COUNT = W + ' .hw-jobs-detail .hw-job-count', typed = (n) => wait(page, ([q, c]) => { const e = document.querySelector(q); return e.value === c && !document.querySelector('.hw-jobs-detail [data-hs-act="work-go"]').disabled; }, [COUNT, n], 6000);
-        await page.fill(COUNT, '1'); await page.press(COUNT, 'Tab');
+        /* typed slowly: the amount is asked for as the typing rests (work.js TYPING_MS) and leaving the box asks nothing more */
+        await page.fill(COUNT, '1'); await wait(page, () => false, null, 600); await page.press(COUNT, 'Tab');
         if (!(await typed('1'))) say('the amount typed did not stand before the pick');
         for (const r of s.env.trade_jobs.recipes) if (r.id === 'meal_b0') r.r_level = 11;
         if (!(await choose('', '')) || !(await typed('1')) || sent(s, 'hr_trade_job_count_quote').length !== 2) say('the pick lost the amount: ' + (await page.inputValue(COUNT)) + ', ' + sent(s, 'hr_trade_job_count_quote').length + ' asked');
@@ -1320,6 +1321,7 @@ const MUTANTS = [
   ['AW-FIT the rate forgets the trade\'s Level', 'src/shell/windows/work-bench.js', 'yieldPm(tr.level, r.rLevel)', 'yieldPm(1, r.rLevel)'],
   ['AW-FIT the pick is not sent', 'src/shell/windows/work.js', "if (ev.type === 'change' && action === 'tjob-fit') return actFit(ctx, el, sc, repaint);", ''],
   ['AW-FIT one not owned can be picked', 'src/shell/windows/work-bench.js', "f.leftMs < 1 && f.stock < 1 ? ' disabled'", "false ? ' disabled'"],
+  ['AW-FIT leaving the box asks for the same amount again', 'src/session/job-quotes.js', '  if (!fresh && sameAgain(picks.get(recipe), c, cs, done)) return true;\n', ''],
   ['AW-FIT a pick puts the amount back to the most', 'src/shell/windows/work-bench.js', '    if (ans.ok) again(repaint);\n', ''],
   ['AW-FIT the answer is not taken', 'src/session/trade-intents.js', '    takeWork(cs, b.work);\n', ''],
   ['AW-FIT a job it does nothing for says nothing', 'src/shell/windows/work-bench.js', "if (own.idle) return t('work.fit_idle');", ''],

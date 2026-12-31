@@ -273,7 +273,7 @@ export function takeWork(cs, work) {
     it returns after it, which asks the same count again. */
 export function keepPick(account, cs, recipe) {
   const p = PICKS.has(cs) ? PICKS.get(cs).get(recipe) : null;
-  return (done) => (p ? pickCount(account, cs, recipe, p.count, done) : false);
+  return (done) => (p ? pickCount(account, cs, recipe, p.count, done, true) : false);
 }
 
 /** The result of `job` (its id) once the server has settled it, or null until it is read: asked for at most once every ASK_EVERY_MS. */
@@ -326,15 +326,25 @@ const picksOf = (cs) => {
   return p;
 };
 
-/** Pick `n` tries of `recipe` and ask the server's quote for that count; true when it asked (or dropped the pick: the whole count). */
-export function pickCount(account, cs, recipe, n, done) {
+/* THE SAME AMOUNT AGAIN IS NO NEW ASK: a number typed is asked for once the typing rests, and leaving the box says it again, so every slow typist asked twice
+   and a Start pressed from the box waited for an answer the row already had. The pick on record answers; one still out answers to the newer `done`. */
+function sameAgain(p, n, cs, done) {
+  if (!p || (p.count ?? p.amount) !== n || p.version !== versionOf(cs) || p.why) return false;
+  if (p.asking) p.done = done || p.done; else if (done) done();
+  return true;
+}
+
+/** Pick `n` tries of `recipe` and ask the server's quote for that count; true when it asked, has it already (`fresh` asks all the same) or dropped the
+    pick: the whole count. */
+export function pickCount(account, cs, recipe, n, done, fresh = false) {
   const row = jobListOf(cs).rows.find((r) => r.id === recipe);
   const whole = row && row.quote && row.quote.ok ? row.quote.count : null;
   if (!usable(account, cs) || whole === null || !Number.isFinite(n)) return false;
   const c = Math.max(1, Math.min(whole, Math.floor(n)));
   const picks = picksOf(cs);
   if (c === whole) { picks.delete(recipe); if (done) done(); return true; }
-  const p = { count: c, version: versionOf(cs), quote: null, asking: true, why: null };
+  if (!fresh && sameAgain(picks.get(recipe), c, cs, done)) return true;
+  const p = { count: c, version: versionOf(cs), quote: null, asking: true, why: null, done };
   picks.set(recipe, p);
   Promise.resolve().then(() => account.server.rpc('hr_trade_job_count_quote', { p_slot: cs.slot, p_recipe: recipe, p_count: c })).catch(() => null).then((ans) => {
     if (picks.get(recipe) !== p) return;   // a newer pick, or the pick was dropped
@@ -342,7 +352,7 @@ export function pickCount(account, cs, recipe, n, done) {
     p.asking = false;
     p.quote = b ? quoteOf(b.quote, ms(b.at)) : null;
     p.why = b ? null : whyOf(ans);
-    if (done) done();
+    if (p.done) p.done();
   });
   return true;
 }
@@ -371,7 +381,8 @@ export function pickAmount(account, cs, recipe, n, done) {
   if (!usable(account, cs) || !o || !Number.isFinite(n)) return false;
   const amount = lotAmount(o, n), picks = ordersOf(cs);
   if (!amount || amount === o.max) { picks.delete(recipe); if (done) done(); return true; }
-  const p = { amount, version: versionOf(cs), order: null, asking: true, why: null };
+  if (sameAgain(picks.get(recipe), amount, cs, done)) return true;
+  const p = { amount, version: versionOf(cs), order: null, asking: true, why: null, done };
   picks.set(recipe, p);
   Promise.resolve().then(() => account.server.rpc('hr_trade_order_quote', { p_slot: cs.slot, p_recipe: recipe, p_amount: amount })).catch(() => null).then((ans) => {
     if (picks.get(recipe) !== p) return;
@@ -379,7 +390,7 @@ export function pickAmount(account, cs, recipe, n, done) {
     p.asking = false;
     p.order = b ? orderOf(b.order, ms(b.at)) : null;
     p.why = b ? null : whyOf(ans);
-    if (done) done();
+    if (p.done) p.done();
   });
   return true;
 }

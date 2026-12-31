@@ -3958,7 +3958,7 @@ const MUTANTS = [
   ['START-YARD the Start leaves a training seat in the yard', 'src/session/party-intents.js', "const home = await leaveTraining(peers.concat(planned));", "const home = { ok: true };"],
   ['START-YARD a training seat counts as out hunting', 'src/session/party-home.js', "const own = mine.filter((o) => out(o) && !trainingOf(huntOf(o).huntId));", "const own = mine.filter(out);"],
   ['START-ENV a Start\'s envelopes are not taken (every hero read again)', 'src/session/party-intents.js',
-    'takeWhole(o, envs[o.slot]) ? true : o.load()', 'false ? true : o.load()'],
+    '&& takeWhole(o, envs[o.slot]))', '&& false)'],
   ['AWAY-TAB a page back reads each hero itself (an hr_load and a rebase each)', 'src/session/page-away.js',
     '    const p = cs.setAway(false, !viewedHunter(cs));', '    const p = cs.setAway(false, false);'],
   ['AWAY-TAB a page back reads before the heroes\' topics have joined', 'src/session/page-away.js',

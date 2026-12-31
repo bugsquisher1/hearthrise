@@ -704,13 +704,18 @@ export async function checks(overrides, shots, opts = {}) {
       await ctx.close();
     }
     if (runs('WD-WARM')) { // WD-WARM: the Inventory and Character come by themselves behind the town
-      const want = ['windows/inventory/index.js', 'windows/character/index.js', 'styles/character.css'], came = new Set();
-      const { ctx, page, up } = await open({ mutateEnv: inTown, before: (p) => { p.on('requestfinished', (r) => { for (const f of want) if (r.url().includes(f)) came.add(f); }); } });
+      const want = ['windows/inventory/index.js', 'windows/character/index.js', 'styles/character.css'], came = new Set(), out = new Set(); let quiet = Date.now();   // out: files asked for and not here yet
+      const { ctx, page, up } = await open({ mutateEnv: inTown, before: (p) => {
+        const end = (r) => { out.delete(r); quiet = Date.now(); };
+        p.on('request', (r) => { if (/\.(js|css)(\?|$)/.test(r.url())) out.add(r); }); p.on('requestfailed', end);
+        p.on('requestfinished', (r) => { end(r); for (const f of want) if (r.url().includes(f)) came.add(f); });
+      } });
       if (!up) fails.push('HARNESS WD-WARM the screen did not mount');
       else {
         for (const t0 = Date.now(); came.size < want.length && Date.now() - t0 < 9000;) await page.waitForTimeout(100);
         if (came.size < want.length) fails.push('WD-WARM behind the town came only ' + JSON.stringify([...came]));
-        await page.waitForTimeout(500);
+        /* a window stands once the files it asks for are here too: on a busy machine they follow it by more than half a second */
+        for (const t0 = Date.now(); (out.size || Date.now() - quiet < 500) && Date.now() - t0 < 15000;) await page.waitForTimeout(100);
         if (await page.evaluate(() => !!document.querySelector('[data-hs-win="inventory"], [data-hs-win="character"]'))) fails.push('WD-WARM a window opened by itself');
         const said = await page.evaluate(() => { let line = false; const o = new MutationObserver(() => { if (document.querySelector('[data-hs-win="inventory"] [data-hs-door]')) line = true; }); o.observe(document.body, { childList: true, subtree: true });
           document.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', code: 'KeyB', bubbles: true })); return new Promise((ok) => setTimeout(() => ok([line, !!document.querySelector('[data-hs-win="inventory"] .hw-pocket')]), 400)); });

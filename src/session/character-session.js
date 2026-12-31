@@ -102,7 +102,7 @@ export class CharacterSession {
     this._record = null;
     this._status = 'idle';
     this._listeners = new Set();
-    this._leave = null; this._attempt = 0; this._retry = null; this._lost = false; this.onRejoin = /** @type {any} */ (null);   // its line is back: does the account read it (together.js)
+    this._leave = null; this._attempt = 0; this._retry = null; this._lost = false; this.onRejoin = /** @type {any} */ (null); this.readAll = /** @type {any} */ (null);   // its line is back: does the account read it (together.js)
     this._leaveAsk = null; this._asking = null; this._confirming = false; this._wholeAt = -1; this._wholeMs = -Infinity; this._fed = false;   // the hello in flight (a confirm?); the version known whole and when the server gave it (display clock); re-read last armed by a frame
     this._pending = {}; this._sent = {};   // residue to put; put and not yet seen back (residue.js unconfirmedResidue)
     this._closed = false; this._viewed = o.viewed !== false; this._away = false;   // shown (AccountSession.view): only it streams live (setViewed); away: setAway

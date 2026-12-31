@@ -13,10 +13,12 @@
 //                        with no rebase of theirs; their frames wait for it. A line that keeps dropping falls back to each hero's own bounded read
 //   OL-7 NEVER STUCK     a read that hangs keeps no hero's frames past three seconds, and a change pushed meanwhile is kept, and one that answers late never puts an older copy back
 //   OL-8 TEN PRESSES      on the account's shared land are one read out and one owed, never one a press
+//   OL-9 A PRESS         that changed several heroes waits for ONE read of them all, never one after another, and for that read; on a hidden page
+//                        each still reads itself. Nothing in src/session/ asks several heroes to read by any other way
 //   OL-6 SPREAD OUT      pages dropped in one instant ask for the line back over at least three seconds, and later the longer it is gone; a tab just shown again asks at once
 //   OL-4 NO WAY AROUND    every full read in src/ is asked of an account's own link, and only the boot hands the bare link on
 //
-// mutant-anchors: src/session/one-load.js src/session/together.js src/net/supabase-bootstrap.js src/session/server.js src/session/account-session.js src/shell/desk-news.js
+// mutant-anchors: src/session/quoted-ask.js src/session/party-intents.js src/session/one-load.js src/session/together.js src/net/supabase-bootstrap.js src/session/server.js src/session/account-session.js src/shell/desk-news.js
 // ci-step: client-guards | A page asks for one full read at a time
 // ci-run: node tests/one-full-load.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/one-full-load.mjs --mutate
@@ -197,6 +199,21 @@ async function pure(base) {
       for (const l of lines()) l.onStatus('SUBSCRIBED');
       await run(1000); await tick(60);
       if ([1, 2, 3].some((x) => account.character(x).record.version !== 16)) fails.push('OL-7 the line came back late after a sleep: the heroes hold ' + [1, 2, 3].map((x) => account.character(x).record.version).join() + ', asked ' + asked.map(([n]) => n));
+      // OL-9: a press that changed the other heroes, then every hero, then on a hidden page
+      const { rereadOthers, rereadAll } = await at('session/quoted-ask.js'), asks = () => asked.filter(([n]) => /load|boot/.test(n)).map(([n, a]) => n + (a.p_slots || [a.p_slot]).join('')).sort().join();
+      const held = () => [0, 1, 2, 3].map((x) => account.character(x).record.version).join();
+      await run(1000); asked.length = 0; v = 20; clock += 1e6; due.length = 0;
+      await rereadOthers(account, account.character(0));
+      if (asks() !== 'hr_boot123' || !held().endsWith('20,20,20')) fails.push('OL-9 a press that changed the other three asked ' + asks() + ' and ended with them at ' + held());
+      asked.length = 0; v = 21;
+      await rereadAll(account.characters());
+      if (asks() !== 'hr_boot123,hr_load0' || held() !== '21,21,21,21') fails.push('OL-9 a press that changed all four asked ' + asks() + ' and ended with them at ' + held());
+      asked.length = 0; v = 22;
+      await rereadAll([account.character(0), account.character(1)]);
+      if (asks() !== 'hr_load0,hr_load1' || !held().startsWith('22,22')) fails.push('OL-9 the watched hunter and one more asked ' + asks() + ' and ended at ' + held());
+      account._setAway(true); await tick(); asked.length = 0; v = 23;
+      await rereadAll(account.characters());
+      if (held() !== '23,23,23,23') fails.push('OL-9 on a hidden page the heroes a press waits for are at ' + held());
     }
   }
   { // OL-6
@@ -217,7 +234,7 @@ async function pure(base) {
     performance.now = real;
     if (had) Object.defineProperty(globalThis, 'document', had); else delete (/** @type {any} */ (globalThis)).document;
   }
-  // OL-4
+  // OL-4, OL-9
   for (const f of jsFiles(join(base, 'src'))) {
     if (/[\\/](vendor|data)[\\/]/.test(f)) continue;
     const text = readFileSync(f, 'utf8'), rel = f.slice(base.length + 1).replace(/\\/g, '/');
@@ -225,6 +242,7 @@ async function pure(base) {
       const own = /^(this|account|ctx\.account)\.(_)?server$/.test(m[1]) || new RegExp(`\\b${m[1]} = [^;]*account\\.server\\b`).test(text);
       if (!own) fails.push(`OL-4 ${rel} asks hr_${m[2]} of ${m[1]}, which is not an account's own link`);
     }
+    if (rel.startsWith('src/session/') && rel !== 'src/session/quoted-ask.js' && /\.map\(\((\w+)\) => [^\n]*\b\1\.load\(\)/.test(text)) fails.push('OL-9 ' + rel + ' reads several heroes one by one, not through rereadAll');
     if (/createServerLink\(/.test(text) && !['src/app/boot.js', 'src/session/server.js', 'src/session/account-session.js'].includes(rel)) fails.push(`OL-4 ${rel} makes a server link of its own`);
   }
   return fails;
@@ -265,8 +283,13 @@ const MUTANTS = [
   ['a line back in time stays marked lost (OL-7)', 'src/session/join-read.js', 'cs._attempt = 0; cs._lost = false; cs._joinLanded', 'cs._attempt = 0; cs._joinLanded'],
   ['a change held during a quick read is lost (OL-7)', 'src/session/together.js', 'if (!crossed && ans', 'if (late && !crossed && ans'],
   ['back with no line each hero reads itself (OL-5)', 'src/session/page-away.js', 'backAlone(cs, (x) => alone.push(x))', 'backAlone(cs)'],
+  ['a press waits for each hero in turn (OL-9)', 'src/session/account-session.js', 'cs.readAll = (list) => this._together.ask(list);', ''],
+  ['a press does not wait for its read (OL-9)', 'src/session/together.js', 'ask: (list) => read(', 'ask: (list) => void read('],
+  ['the watched hunter is not waited for (OL-9)', 'src/session/together.js', 'if (!heroes.length) { await Promise.all(more); return; }', 'if (!heroes.length) return;'],
+  ['a hidden page reads nobody (OL-9)', 'src/session/quoted-ask.js', " && !o._away", ''],
+  ['a purchase reads them its own way (OL-9)', 'src/session/party-intents.js', 'await rereadAll(peers);', 'await Promise.all(peers.map((o) => o.load()));'],
   ['a window asks a link of its own (OL-4)', 'src/shell/desk-news.js', 'server = ctx.account && ctx.account.server', 'server = globalThis.rawLink'],
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate') || process.argv.includes('--selftest'), guard: 'tests/one-full-load.mjs', pure, mutants: MUTANTS,
-  green: 'a page has one full read out at a time (OL-1 to OL-8)' }).then((code) => process.exit(code));
+  green: 'a page has one full read out at a time (OL-1 to OL-9)' }).then((code) => process.exit(code));

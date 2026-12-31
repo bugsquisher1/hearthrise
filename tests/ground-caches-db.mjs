@@ -136,8 +136,9 @@ async function played(boot) {
     const s2 = await snapshot(db, a), r2 = await pick(db, a, id, 0, k), r3 = await pick(db, a, id, 0);
     if (!r2 || r2.replayed !== true || !r3 || r3.error !== 'no_offer' || await snapshot(db, a) !== s2) problems.push('GC-1 a closed ' + o.kind + ' offer answered ' + brief(r2) + ' / ' + brief(r3));
   }
-  /* every draw holds kinds that differ (a few more caches, each answered) */
-  for (let i = 0; i < 8; i++) {
+  /* every draw holds kinds that differ (a few more caches, each answered). Eight draws let a fault that repeats a kind through once in 60 runs, by luck */
+  const DRAWS = 20;
+  for (let i = 0; i < DRAWS; i++) {
     const r2 = await open(db, a, fee), ks = r2 && r2.cache && r2.cache.offer ? r2.cache.offer.offers.map((o) => o.kind) : [];
     if (ks.length !== CACHE.offers || new Set(ks).size !== ks.length) { problems.push('GC-1 the offer is ' + brief(ks)); break; }
     await pick(db, a, r2.cache.offer.id, ks.findIndex((k) => k !== 'trait'));
@@ -146,7 +147,7 @@ async function played(boot) {
   if (!p || p.base !== cat.traits[0].base || p.rarity !== 'rare' || brief(p.traits) !== brief([{ id: cat.traits[0].trait, rank: 1 }]) || p.hunt_id !== GROUND || p.escrow !== null)
     problems.push('GC-1 the Trait piece reads ' + brief(p));
   const led = (await db.query("select kind, gold::text as g from public.player_ledger where user_id = $1 and (intent like 'cache_%') order by id", [a])).rows;
-  if (led.length !== 1 + kindsOf.length + 1 + 16 || led[0].kind !== 'shop' || Number(led[0].g) !== -fee) problems.push('GC-1 the journal holds ' + brief(led));
+  if (led.length !== 1 + kindsOf.length + 1 + 2 * DRAWS || led[0].kind !== 'shop' || Number(led[0].g) !== -fee) problems.push('GC-1 the journal holds ' + brief(led));
   return problems;
 }
 

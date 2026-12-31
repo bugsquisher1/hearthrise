@@ -432,7 +432,7 @@ export class AccountSession {
     /* The gold is the ACCOUNT's (2026-12-15-account-gold.sql): every hero reads the newest purse any of them has seen. */
     cs.accountPurse = () => this._purse;
     /* ...so a press that spends it first saves the hunts that buy from the store (spend-save.js). */
-    cs.onRejoin = (c) => this._together.rejoined(c);
+    cs.onRejoin = (c) => this._together.rejoined(c); cs.readAll = (list) => this._together.ask(list);   // together.js
     cs.onSpend = (verb) => saveBeforeSpend(this._chars.values(), verb, this._timers);
     cs.subscribe((s) => this._notePurse(s));
     /* ...and so is the Storage: every hero reads the newest copy any of them was told (item-sections.js bankOf). */

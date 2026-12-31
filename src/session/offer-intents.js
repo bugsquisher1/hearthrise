@@ -20,7 +20,7 @@
 // resends the same key and the server replays its decision instead of listing twice.
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
-import { afterRefusal } from './quoted-ask.js';
+import { afterRefusal, rereadOthers } from './quoted-ask.js';
 import { refusalOf } from './refusal.js';
 import { marketKey } from './market-gesture.js';
 import { readSent, readAnswered } from './offer-view.js';
@@ -33,12 +33,6 @@ export const OFFER_NAME_MAX = 40;
 const usable = (account, cs) => !!account && !!account.server && typeof account.server.rpc === 'function' && !!cs && cs.status !== 'closed';
 const refuse = () => Promise.resolve({ ok: false, error: 'bad_intent' });
 const count = (v) => Number.isSafeInteger(v) && v > 0;
-
-/* The account's other open heroes re-read: Storage and the purse are theirs too. */
-function rereadOthers(account, cs) {
-  const all = account && typeof account.characters === 'function' ? account.characters() : [];
-  return Promise.all(all.filter((o) => o !== cs && o && o.status !== 'closed' && typeof o.load === 'function').map((o) => o.load()));
-}
 
 /* The server's answer: on ok its envelope is the character (taken like a load), then the account's other heroes; a refusal
    re-reads this hero once when the server answered it (the screen was behind), and names its verb. */

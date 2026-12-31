@@ -18,11 +18,13 @@ export function createTogether(account, o) {
   /* the hero on screen in a hunt reads itself: its live fight goes on from its own settle, and its frames are not held */
   const watched = (cs) => cs._viewed && cs._huntOpen();
 
+  /* resolves when every one of them has read; a hero read by itself is waited for too */
   async function read(all) {
+    const more = [];
     const heroes = all.filter(([cs]) => live(cs) && !watched(cs));
-    for (const [cs, back] of all) if (!live(cs) || watched(cs)) { releaseFrames(cs); if (live(cs)) { if (back) cs._rebase(); cs.load(); } }
-    if (heroes.length === 1 && !heroes[0][1]) { heroes[0][0].load(); return; }
-    if (!heroes.length) return;
+    for (const [cs, back] of all) if (!live(cs) || watched(cs)) { releaseFrames(cs); if (live(cs)) { if (back) cs._rebase(); more.push(cs.load()); } }
+    if (heroes.length === 1 && !heroes[0][1]) { more.push(heroes[0][0].load()); heroes.length = 0; }
+    if (!heroes.length) { await Promise.all(more); return; }
     for (const [cs] of heroes) holdFrames(cs);
     let had = heroes.map(([cs]) => cs.record);   // as this read leaves
     let boot = null, came = false;
@@ -38,11 +40,12 @@ export function createTogether(account, o) {
         /* another read landed on it meanwhile, at the version this one carries: which is newer nobody can say, so it is read again */
         const crossed = !!ans && !!cs.record && cs.record !== had[i] && ans.version === cs.record.version;
         const waits = Math.max(0, ...[...(cs._held || []), ...(cs._kept || [])].map((m) => (m && Number.isSafeInteger(m.frame) ? m.frame : 0)));
-        if (crossed) { if (seeded) seed(cs, ans); releaseFrames(cs); if (live(cs)) cs.load(); } else backRead(cs, ans, seeded);
+        if (crossed) { if (seeded) seed(cs, ans); releaseFrames(cs); if (live(cs)) more.push(cs.load()); } else backRead(cs, ans, seeded);
         if ((late || (back && !seeded)) && live(cs)) cs._rebase();   // the push goes on from a frame this page never had
-        if (!crossed && ans && live(cs) && cs.record && cs.record.version < waits) cs.load();   // a change with no copy to build on: no later frame says it again
+        if (!crossed && ans && live(cs) && cs.record && cs.record.version < waits) more.push(cs.load());   // a change with no copy to build on: no later frame says it again
       } catch (e) { /* its frames still go in, and the others' */ } finally { releaseFrames(cs); }
     });
+    await Promise.all(more);
   }
 
   function gather(cs) {
@@ -67,8 +70,8 @@ export function createTogether(account, o) {
     soon: (list) => { for (const cs of list) owed.add(cs); if (!out && owed.size) pay(); },
     /** The heroes whose join landed as the page came back (page-away.js back). @param {any[]} list */
     woken: (list) => read(list.map((cs) => [cs, true])),
-    /** These heroes were told to read themselves, now. @param {any[]} list */
-    ask: (list) => { read(list.map((cs) => [cs, false])).catch(() => {}); },
+    /** These heroes were told to read themselves, now. Resolves when they have. @param {any[]} list */
+    ask: (list) => read(list.map((cs) => [cs, false])).catch(() => {}),
     /** The server can be reached again: one read for every hero not watched, whose settle is its own. A network that flickers: each hero's own
         bounded re-read (page-away.js backOnline). @param {any[]} list */
     online: (list) => {

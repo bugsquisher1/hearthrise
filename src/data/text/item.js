@@ -37,7 +37,7 @@ export const ITEM_TEXT = Object.freeze({
   piece_given_by: '{standing} from {by} for {hero}: {name}',
   /* the tooltip's head over a Signature's one fixed rule (src/data/signatures.js tip) */
   sig_rule: 'Effect',
-  /* ...and the line under it: one Signature a group of slots (SIGNATURE_RULES.groups, 3693-signature-groups.sql); `sig_full`: a second one of a group
+  /* ...and the line under it: one Signature a group of slots (SIGNATURE_RULES.groups, 3950-signature-groups.sql); `sig_full`: a second one of a group
      refused, {item} the one in the way */
   sig_limit: 'Limit',
   sig_one_weapons: '1 across weapon and off-hand',

@@ -433,7 +433,7 @@ async function pure(base) {
     out.push('PC-10c three copies and two others stack as ' + JSON.stringify([st3.list.map((p) => p.id), [...st3.n]]));
   }
 
-  /* PC-16 A SECOND SIGNATURE OF A GROUP OF SLOTS (3693-signature-groups.sql, Tyler 2026-12-30): Equip is off and names the one in the way, in town, in a
+  /* PC-16 A SECOND SIGNATURE OF A GROUP OF SLOTS (3950-signature-groups.sql, Tyler 2026-12-30): Equip is off and names the one in the way, in town, in a
      hunt and in Item Details; one of a free group, one over its own slot and a Rare are not held; the server's refusal reads the same */
   {
     const GG = await u('src/shell/gear-gate.js'), IF = await u('src/shell/windows/inventory/item-facts.js'), IW = await u('src/shell/intent-words.js'), RF = await u('src/session/refusal.js');

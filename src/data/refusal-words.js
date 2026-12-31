@@ -800,7 +800,7 @@ export const REFUSAL_WORDS = Object.freeze({
   rank_max: 'Fully tempered',
   kits_owed: 'No Tempering Salts for this metal yet',
   nothing_to_seat: 'There are no ranks to restore.',
-  /* a second Signature of a group of slots (3693-signature-groups.sql); with the one in the way named: item.sig_full */
+  /* a second Signature of a group of slots (3950-signature-groups.sql); with the one in the way named: item.sig_full */
   signature_group: 'These slots share one Signature. Unequip the other one first.',
   two_handed: 'This weapon needs both hands. Unequip the off-hand item first.',
   would_confiscate: 'This hero is busy. Stop the current activity first.',

@@ -262,10 +262,10 @@ async function asItShips(db) {
   if (!m) throw harness('hr_shot_arm is not in 1956-crossbow-bolts-only.sql');
   await db.query(`update public.hr_items i set two_handed = false from public.hr_hunt_weapons w where w.item_id = i.item_id and w.weapon_type = 'crossbow'`);
   await db.exec(m[0]);
-  /* and hr_hunt_equip without the Signature rule 3693-signature-groups.sql put in it */
+  /* and hr_hunt_equip without the Signature rule 3950-signature-groups.sql put in it */
   const def = String(await one(db, `select pg_get_functiondef('public.hr_hunt_equip(integer,jsonb,uuid)'::regprocedure)`));
-  const before = def.replace(/  -- SIGNATURE-GROUPS \(3693[\s\S]*?(?=  -- \(4\) MAX HEALTH)/, '');
-  if (before === def) throw harness('hr_hunt_equip no longer holds 3693-signature-groups.sql\'s rule');
+  const before = def.replace(/  -- SIGNATURE-GROUPS \(3950[\s\S]*?(?=  -- \(4\) MAX HEALTH)/, '');
+  if (before === def) throw harness('hr_hunt_equip no longer holds 3950-signature-groups.sql\'s rule');
   await db.exec(before);
 }
 

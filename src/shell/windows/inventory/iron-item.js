@@ -126,7 +126,7 @@ export function traitsHtml(st, id, piece, mine, rows, lean = false) {
   const line = (head, words, c = 'is-named' + (piece ? ' ' + pieceGem(piece) : '')) => '<p class="it-trait ' + c + '">' + (head ? '<b>' + esc(head) + '</b> ' : '') + esc(words) + '</p>';
   /* the ability a Signature's rule starts from, red when the viewed hero can't play it: the hover card's own reading, so the two never differ */
   const need = sig ? signatureNeedOf(id, piece, hero) : null;
-  /* a worn one says whether it works: one a group of slots (3693-signature-groups.sql) */
+  /* a worn one says whether it works: one a group of slots (3950-signature-groups.sql) */
   const works = piece && piece.worn && typeof piece.worn.active === 'boolean' ? piece.worn.active : null;
   const says = () => (works === null ? t('details.signature_' + signatureGroup(signatureIdOf(id, piece))) : t(works ? 'details.signature_on' : 'details.signature_off'));
   const html = (sig ? sec(t('details.signature'), esc(says())) + line('', sig) : '')

@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/3693-signature-groups.sql — ONE SIGNATURE A GROUP OF SLOTS, AND NO SECOND ONE GOES ON (Tyler, 2026-12-30)
+-- supabase/migrations/3950-signature-groups.sql — ONE SIGNATURE A GROUP OF SLOTS, AND NO SECOND ONE GOES ON (Tyler, 2026-12-30)
 --
--- STATUS: supabase/migration-notes/3693-signature-groups.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/3950-signature-groups.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: AFTER the engine that reads a list (signature-rules.js wornSignatureOf) and BEFORE the page that says it. No begin/commit (CLAUDE.md §2).
 --   An older engine reads a hero with two groups filled as wearing none, so the way back is this file first, then the engine.
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-480.
@@ -53,7 +53,7 @@ create or replace function public.hr_worn_signature_of(p_user uuid, p_slot int) 
 language plpgsql stable security definer set search_path to 'public', 'pg_catalog' as $f$
 declare v jsonb;
 begin
-  -- SIGNATURE-GROUPS (3693-signature-groups.sql): the Signatures that work on hero (p_user, p_slot) in the order they went on: the id when it is one,
+  -- SIGNATURE-GROUPS (3950-signature-groups.sql): the Signatures that work on hero (p_user, p_slot) in the order they went on: the id when it is one,
   -- a list when there are more. null while dark or none.
   if not public.hr_flag_on('signatures') then return null; end if;
   select jsonb_agg(w.signature order by w.worn_at, w.id) into v from public.hr_worn_signature_pieces(p_user, p_slot) w where w.works;
@@ -87,13 +87,13 @@ do $mig$
 declare f record; v_def text; v_md5 text;
 begin
   for f in select * from (values
-    ('public.hr_apply(uuid,integer,bigint,uuid,jsonb)', '7e92f2a3537dc7f313a58182b042006d', '49ca222fbcac8d02a79f1120d39022bf',
+    ('public.hr_apply(uuid,integer,bigint,uuid,jsonb)', '7e92f2a3537dc7f313a58182b042006d', 'd488919fe510cc2927de0a24923cfd60',
 $o$        perform public.hr_reject('two_handed', jsonb_build_object('equip_slot', 'shield'));
       end if;
 $o$,
 $n$        perform public.hr_reject('two_handed', jsonb_build_object('equip_slot', 'shield'));
       end if;
-      -- SIGNATURE-GROUPS (3693-signature-groups.sql): a Signature this press put on (its worn_at is this transaction's) and another one of its
+      -- SIGNATURE-GROUPS (3950-signature-groups.sql): a Signature this press put on (its worn_at is this transaction's) and another one of its
       -- group still worn. A saved Loadout (hr_hunt_preset_apply) goes on as it was saved.
       if coalesce(p_delta->'journal'->>'intent', '') not like 'hunt_preset_apply:%' then
         declare v_on jsonb; v_put jsonb; v_clash jsonb;
@@ -105,9 +105,9 @@ $n$        perform public.hr_reject('two_handed', jsonb_build_object('equip_slot
         end;
       end if;
 $n$),
-    ('public.hr_hunt_equip(integer,jsonb,uuid)', 'a6b41e260b0053b286cc4d5e3f0f9479', '5582699f9bdae658d8912cdec46eaec0',
+    ('public.hr_hunt_equip(integer,jsonb,uuid)', 'a6b41e260b0053b286cc4d5e3f0f9479', '5db0744c2a7106da4d37599564f8ff45',
 $o$  -- (4) MAX HEALTH AND MANA NEVER FALL$o$,
-$n$  -- SIGNATURE-GROUPS (3693-signature-groups.sql): the pieces worn, those on their way, then this press's: no second Signature in a group.
+$n$  -- SIGNATURE-GROUPS (3950-signature-groups.sql): the pieces worn, those on their way, then this press's: no second Signature in a group.
   if v_pcs <> '{}'::jsonb then
     v_v := public.hr_signature_clash(
       ((select coalesce(jsonb_object_agg(w.equip_slot, w.id), '{}'::jsonb) from public.hr_worn_signature_pieces(v_uid, p_slot) w
@@ -118,14 +118,14 @@ $n$  -- SIGNATURE-GROUPS (3693-signature-groups.sql): the pieces worn, those on 
       return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'signature_group') || v_v); end if;
   end if;
   -- (4) MAX HEALTH AND MANA NEVER FALL$n$),
-    ('public.hr_trait_pieces_view(uuid,integer)', '8a868a4b9e4ab4077ae14cc273657355', '15bfb02f5b07af59f33f7f3ff25c9f51',
+    ('public.hr_trait_pieces_view(uuid,integer)', '8a868a4b9e4ab4077ae14cc273657355', 'de27941e0b553d7b744ee6ebb6047f56',
 $o$        /* SIGNATURE-ACTIVE (3632-signature-active.sql): the one of this hero's Signatures that works, hr_worn_signature_of's own pick */
         || case when p.signature is null then '{}'::jsonb else jsonb_build_object('active', public.hr_flag_on('signatures') and p.id is not distinct from (
              select q.id from public.trait_pieces q
                join public.player_equipment e on e.user_id = q.user_id and e.slot = q.worn_slot and e.equip_slot = q.worn_equip_slot and e.item_id = q.base
               where q.user_id = p.user_id and q.worn_slot = p.worn_slot and q.escrow is null and q.signature is not null
               order by q.worn_at, q.id limit 1)) end end,$o$,
-$n$        /* SIGNATURE-ACTIVE (3632-signature-active.sql), SIGNATURE-GROUPS (3693-signature-groups.sql): does this worn Signature work, the fight's own rule */
+$n$        /* SIGNATURE-ACTIVE (3632-signature-active.sql), SIGNATURE-GROUPS (3950-signature-groups.sql): does this worn Signature work, the fight's own rule */
         || case when p.signature is null then '{}'::jsonb else jsonb_build_object('active', public.hr_flag_on('signatures')
              and exists (select 1 from public.hr_worn_signature_pieces(p.user_id, p.worn_slot) w where w.id = p.id and w.works)) end end,$n$)
   ) q(sig, pre, post, was, now) loop

@@ -3,19 +3,21 @@
 // tools/start-file.mjs — ONE FILE THAT STARTS A NEW DATABASE (code verdict 2026-12-31, repair 7).
 //
 //   node tools/start-file.mjs --write [--through <migration>]   write supabase/start/start.sql from the whole history (needs PostgreSQL 17)
-//   psql -1 -v ON_ERROR_STOP=1 -f supabase/start/start.sql       start a new database, then apply every migration after `through`
+//   psql -v ON_ERROR_STOP=1 -f supabase/start/start.sql          start a new database, then apply every migration after `through`
 //
 // WHY. A new database was 1,725 files played one after another, 92 MB, and most of it wrote rows a later file wrote again. This file is where
 // they end: every table, function, permission, row and job, as PostgreSQL's own pg_dump writes them, once.
 //
 // WHERE IT MAY RUN. On a new database only: it refuses one that has the game's tables, so it can never touch a player. LIVE NEVER RUNS IT, and
 // nothing about live changes: live has applied the files this one stands for, they stay in supabase/migrations as its record, and the next
-// migration is the same file for both. supabase/start/start.json names the last file folded and the fingerprint of all of them.
+// migration is the same file for both. It opens and closes its own transaction, so a psql told to carry on after the refusal changes nothing
+// either. supabase/start/start.json names the last file folded and the fingerprint of all of them.
 //
 // WHAT IS NOT COPIED. A secret: each new database makes its own (SECRETS). The clock of the build: a stamp is written as now(). The build's own
 // measurements (LOGS). Sign-ins, passwords and vault keys are in no migration, so they are not here either.
-// WHAT A PERSON STILL ADDS on a real one: the engine's own sign-in (hr_engine_login, with its password), the vault's keys, and the sign-up hook
-// switched on in the Auth settings. Profile picture storage is left out: no player can upload one since 1344-avatars-no-upload.sql.
+// WHAT A PERSON STILL ADDS on a real one: the engine's own sign-in (hr_engine_login, with its password), the vault's keys, the sign-up hook and
+// the other Auth settings (site address, email sender, sign-up limits), the edge functions with their secrets, and the Realtime and API settings.
+// Profile picture storage is left out: no player can upload one since 1344-avatars-no-upload.sql.
 // The scheduled jobs are made paused. A replay asks for them running: select set_config('hearthrise.start_jobs', 'on', false).
 //
 // --write: a PostgreSQL 17 server (HR_PG_PORT, tools/pg-replay.mjs) and its pg_dump, HR_PG_DUMP (a command that takes pg_dump's own words; the
@@ -59,15 +61,19 @@ export function rowsMadeNew(dump, [from, to]) {
   const out = [];
   for (const line of lf(dump).split('\n')) {
     if (/^\\(un)?restrict /.test(line)) continue;
+    /* a log starts empty, so its counter starts at one */
+    if (LOGS.some((t) => line.startsWith(`SELECT pg_catalog.setval('${t}_`))) { out.push(line.replace(/', \d+, (true|false)\);$/, "', 1, false);")); continue; }
     /* a setting is this file's alone: the session that ran it is left as it was */
     if (/^SET /.test(line)) { out.push(line.replace(/^SET /, 'SET LOCAL ')); continue; }
     if (line.startsWith("SELECT pg_catalog.set_config('search_path', '', false)")) { out.push("SELECT pg_catalog.set_config('search_path', '', true);"); continue; }
-    const m = /^INSERT INTO (\S+) VALUES( |$)/.exec(line);
+    const m = /^INSERT INTO (\S+) (?:OVERRIDING \w+ VALUE )?VALUES( |$)/.exec(line);
     if (m) { table = m[1]; gone = LOGS.includes(table); }
     const row = m || /^\t\(/.test(line);
     if (row && gone) { if (/;$/.test(line)) gone = false; continue; }
     if (!row) { out.push(line); continue; }
     let l = line.replace(/'(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d(?:\.\d+)?\+00)'/g, (all, at) => (at < from || at > to ? all : /:00:00\+00$/.test(at) ? "date_trunc('hour', now())" : 'now()'));
+    /* the same clock kept as text (a setting): written as the migrations write it, to_jsonb(now()) as words */
+    l = l.replace(/'(\d{4}-\d\d-\d\d)T(\d\d:\d\d:\d\d(?:\.\d+)?\+00):00'/g, (all, d, t) => (`${d} ${t}` < from || `${d} ${t}` > to ? all : "to_jsonb(now()) #>> '{}'"));
     if (SECRETS[table] !== undefined && /'\\x[0-9a-f]{64}'/.test(l)) l = l.replace(/'\\x[0-9a-f]{64}'/, FRESH);
     out.push(l);
   }
@@ -117,7 +123,9 @@ export async function outside(query, texts) {
 
 const HEAD = (rec) => `-- supabase/start/start.sql: A NEW DATABASE, in one transaction (tools/start-file.mjs writes it, never by hand).
 -- It is where ${rec.files} files end, the last of them ${rec.through}. Apply every migration after that one next.
--- NEVER ON LIVE, and never on a database with the game in it: the first statement refuses.
+-- NEVER ON LIVE, and never on a database with the game in it: the first statement refuses, and everything after it is in the same transaction.
+
+begin;
 
 do $new$
 begin
@@ -148,7 +156,7 @@ end $defaults$;
 export function startText(rec, dump, clock, out) {
   /* public is there already; a second CREATE SCHEMA is the one line of the dump a new database refuses */
   const body = rowsMadeNew(dump, clock).replace(/^CREATE SCHEMA public;$/m, 'CREATE SCHEMA IF NOT EXISTS public;');
-  return `${HEAD(rec)}\n-- THE ROLES\n${out.before.join('\n')}\n\n${body.replace(/^--\n-- Name: SCHEMA public; Type: COMMENT.*\n--\n/m, '').trim()}\n\nSELECT pg_catalog.set_config('search_path', 'public', true);\n\n-- OUTSIDE THE GAME'S OWN SCHEMAS\n${out.after.join('\n\n')}\n`;
+  return `${HEAD(rec)}\n-- THE ROLES\n${out.before.join('\n')}\n\n${body.replace(/^--\n-- Name: SCHEMA public; Type: COMMENT.*\n--\n/m, '').trim()}\n\nSELECT pg_catalog.set_config('search_path', 'public', true);\n\n-- OUTSIDE THE GAME'S OWN SCHEMAS\n${out.after.join('\n\n')}\n\ncommit;\n`;
 }
 
 async function write(through) {
@@ -159,6 +167,15 @@ async function write(through) {
   const { name, port, query, close } = await rawChain({ through: rec.through, log: console.log });
   try {
     const [{ a, b }] = await query(`select to_char(min(at), 'YYYY-MM-DD HH24:00:00+00') as a, to_char(now(), 'YYYY-MM-DD HH24:MI:SS+00') as b from public.hr_server_secrets`);
+    /* rows in their key's order, not where the build happened to leave them: two builds write the same file */
+    for (const t of await query(`select i.indrelid::regclass::text as t, c.relname::text as i from pg_index i join pg_class c on c.oid = i.indexrelid where i.indisprimary and c.relnamespace::regnamespace::text in (${SCHEMAS.map(lit).join(', ')}) and (select relkind from pg_class where oid = i.indrelid) = 'r'`)) {
+      await query(`cluster ${t.t} using ${id(t.i)}`);
+      await query(`alter table ${t.t} set without cluster`);
+    }
+    /* a counter stands at its rows, not at what the build's rolled-back self-checks burned */
+    for (const q of await query(`select d.objid::regclass::text as s, d.refobjid::regclass::text as t, quote_ident(a.attname) as c from pg_depend d join pg_class q on q.oid = d.objid and q.relkind = 'S' join pg_attribute a on a.attrelid = d.refobjid and a.attnum = d.refobjsubid where d.classid = 'pg_class'::regclass and d.refclassid = 'pg_class'::regclass and d.deptype in ('a', 'i') and q.relnamespace::regnamespace::text in (${SCHEMAS.map(lit).join(', ')})`)) {
+      await query(`select setval(${lit(q.s)}, coalesce(max(${q.c}), 1), max(${q.c}) is not null) from ${q.t}`);
+    }
     const dump = execFileSync(dumper[0], [...dumper.slice(1), '-p', String(port), '-U', 'postgres', ...SCHEMAS.map((s) => '--schema=' + s), '--no-owner', '--inserts', '--rows-per-insert=100', name], { encoding: 'utf8', maxBuffer: 1 << 28, env: { ...process.env, PGTZ: 'UTC' } });
     const text = startText(rec, dump, [a, b], await outside(query, files.map(([, path]) => lf(readFileSync(path, 'utf8')))));
     mkdirSync(DIR, { recursive: true });

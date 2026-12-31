@@ -11,9 +11,9 @@
 //   START-2  everything the two databases hold is the same: tables, columns, keys, checks, indexes, triggers, rules, functions, permissions,
 //            comments, counters, rows, jobs, roles, and what the game keeps on auth.users
 //   START-3  the migrations after it land on it as they land on the history
-//   START-4  it refuses a database that has the game in it, and changes nothing there
+//   START-4  it refuses a database that has the game in it, and changes nothing there, also when psql carries on after the refusal
 //   START-6  every permission the files give a role of Supabase's own is in it too (the stand-in has no such role, so START-2 can't see one)
-//   START-5  no secret and no build clock is in the file; two databases started from it hold different secrets
+//   START-5  no secret, no build clock and no row of a log is in the file; two databases started from it hold different secrets
 //
 // WHAT MAY DIFFER, by name: the build's own measurements, a stamp's instant, a secret's bytes, the number a counter stands at
 // (the history's self-checks burned some and took their rows back), and one leftover test sign-in.
@@ -47,6 +47,7 @@ async function platform(jobs = true) {
     for r in select oid::regclass::text as t from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' loop execute 'drop table ' || r.t || ' cascade'; end loop;
     for r in select oid::regprocedure::text as t from pg_proc where pronamespace = 'public'::regnamespace loop execute 'drop function ' || r.t || ' cascade'; end loop;
     delete from cron.job; end $$`);
+  await db.exec("create function cron.alter_job(job_id bigint, active boolean) returns void language sql as 'update cron.job set active = $2 where jobid = $1'");
   if (jobs) await db.exec("select set_config('hearthrise.start_jobs', 'on', false)");
   return db;
 }
@@ -119,10 +120,30 @@ async function readBack(db, was, keys) {
   return out;
 }
 
+/** START-5, pure: what only the build that wrote the file would know. An instant with a fraction of a second is a clock's: nobody writes one by hand. */
+export function builds(text) {
+  const out = [];
+  for (const m of text.matchAll(/'\\x[0-9a-f]{40,}'/g)) out.push(`START-5 the file carries the bytes ${m[0].slice(0, 12)}...: a secret is made on each database, never copied`);
+  for (const m of text.matchAll(/^\t\(.*?(20\d\d-\d\d-\d\d[ T]\d\d:\d\d:\d\d\.\d+)/gm)) out.push(`START-5 the file carries the clock of its build, ${m[1]}: a stamp is written as now() (tools/start-file.mjs rowsMadeNew)`);
+  for (const t of LOGS) if (new RegExp(`^INSERT INTO ${t.replace('.', '\\.')} `, 'm').test(text)) out.push(`START-5 the file carries rows of ${t}: a new database's log starts empty`);
+  return out;
+}
+/** The file as psql runs it when it is told to carry on after an error: the refusal, then the rest. Answers what the refusal said. */
+async function carriedOn(db, text) {
+  const at = text.indexOf('end $new$;') + 'end $new$;'.length, jobs = text.indexOf('do $jobs$');
+  if (at < 20 || jobs < at) throw new Error('start.sql has no refusal or no jobs block');
+  let said = 'it ran';
+  await db.exec("select set_config('hearthrise.start_jobs', '', false)");
+  try { await db.exec(text.slice(0, at)); } catch (e) { said = String(e.message || e); }
+  await db.exec(text.slice(jobs)).catch(() => {});
+  await db.exec('rollback').catch(() => {});
+  return said;
+}
+
 async function main() {
   const rec = record(), text = lf(readFileSync(START, 'utf8')), now = await folded(rec.through), reds = [];
   if (now.sha256 !== rec.sha256) reds.push(`START-1 the ${now.files} files through ${rec.through} are not the ones supabase/start was written from: node tools/start-file.mjs --write`);
-  for (const m of text.matchAll(/'\\x[0-9a-f]{40,}'/g)) reds.push(`START-5 the file carries the bytes ${m[0].slice(0, 12)}...: a secret is made on each database, never copied`);
+  reds.push(...builds(text));
 
   const db = await platform();
   const t0 = Date.now(), said = await apply(db, text), ms = Date.now() - t0;
@@ -139,7 +160,7 @@ async function main() {
   const grants = await platformGrants(async (q) => (await db.query(q)).rows, [...chain.values()].map((p) => lf(readFileSync(p, 'utf8'))));
   if (!grants.length) { console.error('start-file HARNESS: no migration gives a role of Supabase\'s own anything'); return 2; }
   for (const g of grants) if (!text.includes(`grant execute on function ${g.fn} to ${g.role};`)) reds.push(`START-6 ${g.role} may not run ${g.fn} on a database this file starts`);
-  const again = await apply(db, text), after = again ? differ(got, await everything(db)) : ['it ran'];
+  const again = await carriedOn(db, text), after = differ(got, await everything(db));
   if (!/already has the game in it/.test(again) || after.length) reds.push('START-4 a database with the game in it was not refused untouched: ' + (again || 'it ran'));
 
   if (process.argv.includes('--selftest')) {
@@ -158,10 +179,14 @@ async function main() {
     await plant('row security left off a table', 'ALTER TABLE public.player_state ENABLE ROW LEVEL SECURITY;', '', /^table public\.player_state/m);
     await plant('a job missing', "    ('hr-tick-run', ", "    ('hr-tick-other', ", /^job hr-tick-run: the starting file does not make it/m);
     await plant('a sign-up trigger missing', 'CREATE TRIGGER hr_beta_invite_gate', 'CREATE TRIGGER hr_beta_other_gate', /^trigger auth\.users\.hr_beta_invite_gate/m);
-    const other = await platform(false); await apply(other, text.replace('perform cron.alter_job(v_id, active := false)', 'update cron.job set active = false where jobid = v_id'));
+    const clock = builds(text.replace("('quests_from', to_jsonb(now()) #>> '{}'", "('quests_from', '2026-12-31T08:08:02.010963+00:00'")), log = builds(text + '\nINSERT INTO public.maintenance_log OVERRIDING SYSTEM VALUE VALUES\n');
+    await carriedOn(db, text.replace(/^begin;$/m, '').replace(/\ncommit;\n$/, '\n'));
+    const off = differ(got, await everything(db));
+    const other = await platform(false); await apply(other, text);
     const paused = (await other.query('select count(*)::int as n, count(*) filter (where active)::int as on from cron.job')).rows[0], fresh = (await secretOf(other)) !== (await secretOf(db));
-    for (const [what, ok, why] of [['the jobs are made paused unless asked for', paused.n > 40 && paused.on === 0, JSON.stringify(paused)], ['START-5 two databases make different secrets', fresh, 'the same bytes twice']]) { if (!ok) missed++; console.log(`  ${ok ? '✓' : '✗'} ${what}${ok ? '' : ': ' + why}`); }
-    console.log(`start-file --selftest: ${7 - missed}/7 hold`);
+    for (const [what, ok, why] of [['START-5 the clock of the build kept in a setting', /the clock of its build/.test(clock[0]), 'not named'], ['START-5 a row of a log', /rows of public\.maintenance_log/.test(log[0]), 'not named'],
+      ['START-4 the file without its own transaction switches off a game\'s jobs', off.some((x) => x.startsWith('job ')), 'nothing changed'], ['the jobs are made paused unless asked for', paused.n > 40 && paused.on === 0, JSON.stringify(paused)], ['START-5 two databases make different secrets', fresh, 'the same bytes twice']]) { if (!ok) missed++; console.log(`  ${ok ? '✓' : '✗'} ${what}${ok ? '' : ': ' + why}`); }
+    console.log(`start-file --selftest: ${10 - missed}/10 hold`);
     return missed ? 1 : 0;
   }
   for (const r of reds.slice(0, 60)) console.error('  ✗ ' + r);

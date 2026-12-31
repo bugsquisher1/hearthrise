@@ -12,15 +12,7 @@
     "w": 64,
     "h": 64,
     "use": "Match only the pixel art style: the body size in pixels, the amount of detail, the clean dark single outline, hard flat shades and the camera angle. Do not copy the character, its clothes or its weapons."
-   },
-   "refs": [
-    {
-     "file": "styles/knight_now.png",
-     "w": 64,
-     "h": 64,
-     "use": "The same knight as drawn before: keep who it is, the steel plate, the red crest, the blue and gold shield and the sword. Draw it larger, heavier and in more detail."
-    }
-   ]
+   }
   },
   "knight_b": {
    "description": "A battle worn knight in heavy steel plate armor, broad shoulders with layered dented pauldrons, a closed steel great helm with a narrow dark eye slit and a tall swept crest of deep red horsehair, chain mail at the neck and hips, a short torn blue cloth over the plate at the waist, thick leather belt, armored boots. In one hand a straight steel longsword held low with the point down, on the other arm a large kite shield painted deep blue with a gold rim and one gold flame in the middle.",
@@ -33,15 +25,7 @@
     "w": 64,
     "h": 64,
     "use": "Match only the pixel art style: the body size in pixels, the amount of detail, the clean dark single outline, hard flat shades and the camera angle. Do not copy the character, its clothes or its weapons."
-   },
-   "refs": [
-    {
-     "file": "styles/knight_now.png",
-     "w": 64,
-     "h": 64,
-     "use": "The same knight as drawn before: keep who it is, the steel plate, the red crest, the blue and gold shield and the sword. Draw it larger, heavier and in more detail."
-    }
-   ]
+   }
   },
   "knight_c": {
    "description": "A battle worn knight in heavy steel plate armor, broad shoulders with layered dented pauldrons, a closed steel great helm with a narrow dark eye slit and a tall swept crest of deep red horsehair, chain mail at the neck and hips, a short torn blue cloth over the plate at the waist, thick leather belt, armored boots. In one hand a straight steel longsword held low with the point down, on the other arm a large kite shield painted deep blue with a gold rim and one gold flame in the middle.",
@@ -54,15 +38,7 @@
     "w": 64,
     "h": 64,
     "use": "Match only the pixel art style: the body size in pixels, the amount of detail, the clean dark single outline, hard flat shades and the camera angle. Do not copy the character, its clothes or its weapons."
-   },
-   "refs": [
-    {
-     "file": "styles/knight_now.png",
-     "w": 64,
-     "h": 64,
-     "use": "The same knight as drawn before: keep who it is, the steel plate, the red crest, the blue and gold shield and the sword. Draw it larger, heavier and in more detail."
-    }
-   ]
+   }
   },
   "knight_d": {
    "description": "A battle worn knight in heavy steel plate armor, broad shoulders with layered dented pauldrons, a closed steel great helm with a narrow dark eye slit and a tall swept crest of deep red horsehair, chain mail at the neck and hips, a short torn blue cloth over the plate at the waist, thick leather belt, armored boots. In one hand a straight steel longsword held low with the point down, on the other arm a large kite shield painted deep blue with a gold rim and one gold flame in the middle.",
@@ -75,15 +51,7 @@
     "w": 64,
     "h": 64,
     "use": "Match only the pixel art style: the body size in pixels, the amount of detail, the clean dark single outline, hard flat shades and the camera angle. Do not copy the character, its clothes or its weapons."
-   },
-   "refs": [
-    {
-     "file": "styles/knight_now.png",
-     "w": 64,
-     "h": 64,
-     "use": "The same knight as drawn before: keep who it is, the steel plate, the red crest, the blue and gold shield and the sword. Draw it larger, heavier and in more detail."
-    }
-   ]
+   }
   }
  }
 }

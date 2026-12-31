@@ -1,0 +1,20 @@
+{
+ "knight_a": {
+  "job": "dca3e199-8130-4ef0-9c7f-b3594739b476",
+  "seed": 4101,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A battle worn knight in heavy steel plate armor, broad shoulders with layered dented pauldrons, a closed steel great helm with a narrow dark eye slit and a tall swept crest of deep red horsehair, chain mail at the neck and hips, a short torn blue cloth over the plate at the waist, thick leather belt, armored boots. In one hand a straight steel longsword held low with the point down, on the other arm a large kite shield painted deep blue with a gold rim and one gold flame in the middle. Full body game hero sprite standing still, facing straight toward the viewer, feet at the bottom of the picture. The hero is about 46 pixels tall. A grim veteran for a dark fantasy medieval game, serious, weathered, never cute and never a toy. High three quarter view from above, light from the upper left, crisp hard pixels, one dark outline, clear flat shades with hard edges, high contrast, a strong clear shape at tiny size. Plain empty background, no glow, no ground, no ground shadow, no text.",
+  "status": "completed",
+  "usage": 5
+ },
+ "knight_c": {
+  "job": "f462fa9c-be9c-4e26-a0ae-70adbf119a3a",
+  "seed": 4103,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A battle worn knight in heavy steel plate armor, broad shoulders with layered dented pauldrons, a closed steel great helm with a narrow dark eye slit and a tall swept crest of deep red horsehair, chain mail at the neck and hips, a short torn blue cloth over the plate at the waist, thick leather belt, armored boots. In one hand a straight steel longsword held low with the point down, on the other arm a large kite shield painted deep blue with a gold rim and one gold flame in the middle. Full body game hero sprite standing still, facing straight toward the viewer, feet at the bottom of the picture. The hero is about 46 pixels tall. A grim veteran for a dark fantasy medieval game, serious, weathered, never cute and never a toy. High three quarter view from above, light from the upper left, crisp hard pixels, one dark outline, clear flat shades with hard edges, high contrast, a strong clear shape at tiny size. Plain empty background, no glow, no ground, no ground shadow, no text.",
+  "status": "completed",
+  "usage": 5
+ }
+}

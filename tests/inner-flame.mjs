@@ -42,6 +42,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
+import { dbRefused, planting } from './_mutant-verdict.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const U1 = '000000c0-0000-4000-a000-00000f1a3e11';
@@ -87,7 +88,7 @@ async function one(db, sql, params) { const r = await q(db, sql, params); return
 const asUser = (db, uid) => db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [uid || '']);
 const makeExec = (db) => async (text, params) => {
   await db.exec('set role hr_engine');
-  try { return (await db.query(text, params)).rows; } finally { await db.exec('reset role'); }
+  try { return (await db.query(text, params)).rows; } finally { await db.exec('reset role').catch(() => {}); /* the verb's own error is the one to read */ }
 };
 
 /* A probe hero, its kit kept, in an admitted account, the town presence on. */
@@ -254,9 +255,9 @@ async function runArm(db, M, X, id, mutant) {
       const [fn, find, repl] = mutant.db;
       let def = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [fn])).split(String.fromCharCode(13)).join('');
       if (def.split(find).length !== 2) throw Object.assign(new Error(`mutant anchor not found once in ${fn}: ${find.slice(0, 80)}`), { harness: true });
-      await db.exec(def.replace(find, () => repl));
+      await planting(() => db.exec(def.replace(find, () => repl)));
     }
-    if (mutant && mutant.ddl) await db.exec(mutant.ddl);
+    if (mutant && mutant.ddl) await planting(() => db.exec(mutant.ddl));
     return await ARMS[id](db, M, X);
   } finally { await db.query('rollback'); await asUser(db, ''); }
 }
@@ -301,8 +302,8 @@ async function main() {
         } finally { rmSync(dir, { recursive: true, force: true }); }
       } else p = await runArm(db, M, X, m.arm, m);
     } catch (e) {
-      if (e && e.harness) { console.error(`✗ ${id}: harness: ${e.message}`); missed++; continue; }
-      p = ['threw: ' + String(e && e.message || e).slice(0, 200)];
+      if (!dbRefused(e)) { console.error(`✗ ${id}: HARNESS, not a catch: ${e && e.harness ? '' : 'it threw '}${String(e && e.message || e).slice(0, 300)}`); missed++; continue; }
+      p = ['the database refused: ' + e.message];
     }
     if (p.length) console.log(`✓ ${m.arm} goes red on ${id}: ${m.why}`);
     else { console.error(`✗ ${m.arm} stayed GREEN on ${id}: ${m.why}`); missed++; }

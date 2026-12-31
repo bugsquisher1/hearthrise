@@ -23,6 +23,7 @@ const basic = (d, level) => CORE.heroSlots([], SEAT[d], (id) => CORE.moveOf(d, i
 export default {
   async setup({ load }) {
     XP = await load('src/core/xp.js'); ROADS = await load('src/data/roads.js');
+    if (SIG && !(await load('src/data/signatures.js')).SIGNATURES[SIG]) throw new Error('no Signature ' + SIG);
     CORE = { ...await load('src/data/abilities.js'), ...await load('src/core/hunt/conditions.js') };
   },
   member(m, { seat, party }) {

@@ -4,6 +4,7 @@
 //
 //   To claim and to do   the server's, each with its goal, its reward and its press: Claim, or View, which leads to its window (../quest-door.js followQuest)
 //                        A reward that is one of several lists them by hero, and Claim waits for the pick
+//   Goals                what the hero on screen works toward over days, with the server's count (../long-goals.js); not during First Steps
 //   Later                the next Levels', by name
 //   Claim All            over two or more that need no choice
 //   Completed            the ones paid
@@ -24,6 +25,12 @@ import { claimQuests } from '../../session/quest-intents.js';
 import { runIntent } from '../intent-words.js';
 import { nameOf } from '../../session/item-sections.js';
 import { itemIconHtml, itemNameFor } from '../widgets/bits.js';
+import { pathShows } from '../../session/path-sections.js';
+import { gotoAttr } from '../goto.js';
+import { uiIron } from '../../render/ui-skin.js';
+import { lateImport } from '../../utils/late-import.js';
+import { goalsOf, goalIconHtml, goalCount, lastGround } from '../long-goals.js';
+import { huntLog } from './hunt-log.js';
 
 const sc = { pending: false, msg: '', id: null };
 let picked = null;   // the hero whose piece is picked, where a reward is one of several
@@ -40,14 +47,36 @@ function openRow(ctx, q) {
 const nameRow = (q, end) => '<li class="hq-row is-name"><b>' + esc(t('quests.one_' + q.id + '_t')) + '</b><span>' + esc(end) + '</span></li>';
 const part = (word, body, more = '') => (body ? '<section><h3>' + esc(word) + more + '</h3><ul>' + body + '</ul></section>' : '');
 
-function bodyHtml(ctx) {
+/* the Book's own count of what a ground has to find, fetched once the window is open (the Book's catalogue is no small read) */
+const BOOK_URL = new URL('./book-iron/collection.js', import.meta.url).href + new URL(import.meta.url).search;
+let BOOK = null;
+function shelfOf(ctx, log, again) {
+  const id = log && log.finds && uiIron(ctx.doc) ? lastGround(ctx.character) : null;
+  if (!id) return null;
+  if (!BOOK) { BOOK = {}; lateImport(BOOK_URL).then((m) => { BOOK = m; again(); }, () => { BOOK = null; }); }
+  const s = BOOK && BOOK.shelves ? BOOK.shelves().get(id) : null;
+  return s ? BOOK.countOf(s, { finds: log.finds, obtained: (x) => log.items.has(x) }).all : null;
+}
+function goalRow(ctx, g) {
+  const go = gotoAttr(g.to);
+  return '<li class="hq-row hq-goal">' + goalIconHtml(ctx.glyphs, g.icon) + '<span class="hq-what"><b>' + esc(g.name) + '</b><span>' + esc(g.what) + '</span>' + (g.more ? '<small>' + esc(g.more).replace(/\n/g, '<br>') + '</small>' : '')
+    + '</span><span class="hq-far">' + esc(goalCount(g)) + '<i aria-hidden="true"><i style="width:' + Math.floor(100 * Math.min(1, g.have / g.need)) + '%"></i></i></span>'
+    + (go ? '<button type="button" class="hh-tool"' + go + ' aria-label="' + esc(t('tasks.view') + ': ' + g.name) + '">' + esc(t('tasks.view')) + '</button>' : '') + '</li>';
+}
+function goalsHtml(ctx, again) {
+  const cs = ctx.character, log = huntLog(ctx, again);
+  return part(t('quests.goals'), goalsOf(cs, { log, shelf: shelfOf(ctx, log, again), shown: pathShows(ctx.peers(), ctx.account) }).map((g) => goalRow(ctx, g)).join(''));
+}
+
+function bodyHtml(ctx, again) {
   const quests = questsOf(ctx.character, ctx.peers());
-  if (!quests) return '';
+  if (!quests) return goalsHtml(ctx, again);   // every quest paid
   const now = listedQuests(quests, followedQuest());   // the finished and the next three: a night away never leaves a wall of them (reviewed 2026-12-28)
   const all = quests.step ? FIRST_STEPS : quests.led ? QUESTS : QUESTS.filter((q) => !q.first), open = new Set(now.map((q) => q.id)), lv = topLevel(ctx);
   const later = all.filter((q) => !quests.claimed.has(q.id) && !open.has(q.id)).sort((a, b) => a.level - b.level);
   return part(quests.step ? t('quests.step_of', { n: quests.step, of: FIRST_STEPS.length }) : t('quests.quests'), now.sort((a, b) => Number(claimHere(b)) - Number(claimHere(a))).map((q) => openRow(ctx, q)).join(''),
     quests.open.filter((q) => atOnce(q, ctx.peers())).length > 1 ? '<button type="button" class="hh-tool" data-hs-act="claim-all"' + (sc.pending ? ' disabled' : '') + '>' + esc(t('quests.claim_all')) + '</button>' : '')
+    + (quests.step ? '' : goalsHtml(ctx, again))
     + part(t('quests.later'), later.map((q) => nameRow(q, quests.step || q.level <= lv ? '' : t('quests.level', { level: q.level }))).join(''))
     + part(t('quests.finished'), all.filter((q) => quests.claimed.has(q.id)).map((q) => nameRow(q, '✓')).join(''));
 }
@@ -56,7 +85,7 @@ export const renderQuests = () => '<div class="hq-list"></div><p class="hh-inten
 renderQuests.patch = function patchQuests(body, ctx) {
   const box = body.querySelector('.hq-list');
   if (!box) return;
-  markup(box, bodyHtml(ctx));
+  markup(box, bodyHtml(ctx, () => { if (body.isConnected) renderQuests.patch(body, ctx); }));
   text(body.querySelector('.hh-intent-msg'), sc.msg);
 };
 renderQuests.act = function actQuests(ctx, body, action, ev) {

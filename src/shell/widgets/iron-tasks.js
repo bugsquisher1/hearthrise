@@ -9,6 +9,7 @@
 //   Suggested Actions  in town: the Hunt Report's own Back in town steps (../back-in-town.js), and Recruit while the server offers it. A press
 //                      runs the report's own press (windows/hunt-summary.js doTown), fetched on the first one
 //   Hunting Tasks      the tasks held, the server's count, and why a finished one is not paid yet
+//   Goals              once fewer than three quests are left to do: the hero's nearest longer goals (../long-goals.js), as many as make three with the quests
 //
 // With no payment to show, the icon carries a ! while anything is Ready Now or a quest waits to be claimed. The icon's number is the payments the list has not shown yet: opening the list shows them (residue `tasksSeen`), and so does the Hunt Report
 // that brought a hero's first one. In a hunt the icon carries a strip, how far the task on this ground is.
@@ -39,7 +40,10 @@ import { lateImport } from '../../utils/late-import.js';
 import { townStepsOf, townAsk } from '../back-in-town.js';
 import { companyRows, crewOf, bagHeroOf, openChoice } from '../company-chores.js';
 import { holdAsks, dropAsk, askStands, askUp } from '../armed-ask.js';
-import { targetOf } from '../goto.js';
+import { gotoKey, targetOf } from '../goto.js';
+import { goalsOf, goalIconHtml, goalCount } from '../long-goals.js';
+import { logHeld } from '../windows/hunt-log.js';
+import { pathShows } from '../../session/path-sections.js';
 import { TAKEN, readyOf, readyWords } from '../ready-marks.js';
 import { runIntent } from '../intent-words.js';
 import { taskKills } from '../hud-predict.js';
@@ -49,6 +53,8 @@ import { itemIconHtml, itemName, itemNameFor, signHtml } from './bits.js';
 /** The suggested actions on show before Show More; and how few when the list has no room for the hunting tasks under them. */
 export const SUGGESTED = 4;
 const SUGGESTED_MIN = 2;
+/** Quests to do and longer goals listed together. */
+export const TO_WORK_ON = 3;
 const DAY_MS = 86400000;
 const HUD_ART = 'assets/ui/iron/hud/';
 const ART = Object.freeze({ recruit: SIGN_DIR + 'sign_hero.png', ground: SIGN_DIR + 'sign_map.png', work: HUD_ART + 'nav-work.png', bless: 'assets/icons-bundle/pixel/abilities/protective_ward.png' });
@@ -208,7 +214,8 @@ export function ironTasksHtml() {
     + groupHtml('quest', t('quests.quests'), '<button type="button" class="hk-do" data-hs-act="task-do" data-step="quest-all">' + t('quests.claim_all') + '</button>')
     + '<button type="button" class="hk-more" data-hs-act="quest-more"></button></section>' + groupHtml('ready', t('tasks.ready')) + '</section>' + groupHtml('paid', t('tasks.completed')) + '</section>'
     + groupHtml('do', t('tasks.suggested')) + '<button type="button" class="hk-more" data-hs-act="task-more"></button></section>'
-    + groupHtml('held', t('tasks.hunting'), '<span class="hk-paid">' + t('tasks.claimed_of') + ' <b></b></span>') + '<p class="hk-none"><span></span><small></small><button type="button" class="hk-do" data-hs-act="task-board">' + t('tasks.board') + '</button></p></section></div>'
+    + groupHtml('held', t('tasks.hunting'), '<span class="hk-paid">' + t('tasks.claimed_of') + ' <b></b></span>') + '<p class="hk-none"><span></span><small></small><button type="button" class="hk-do" data-hs-act="task-board">' + t('tasks.board') + '</button></p></section>'
+    + groupHtml('goal', t('quests.goals')) + '<button type="button" class="hk-more" data-hs-act="quest-more">' + t('quests.all_goals') + '</button></section></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p>'
     + '<footer><button type="button" class="hk-link" data-hs-act="task-board">' + t('tasks.board') + '</button><span class="hk-cache">' + t('tasks.cache_claimed') + '</span></footer></section>';
 }
@@ -317,16 +324,25 @@ export function patchIronTasks(el, ctx) {
   prop(none.querySelector('button'), 'hidden', !ask);
   prop(box.querySelector('.hk-link'), 'hidden', ask);
   prop(box.querySelector('footer'), 'hidden', ask && !cache);
+  /* what comes after the quests (live data 2026-12-31: they end at Level 18, and the list then named nothing further off than the next hunt) */
+  const goalBox = groups('goal'), goals = held && held.step ? [] : goalsOf(cs, { log: logHeld(ctx.account), shown: pathShows(ctx.peers(), ctx.account) }).slice(0, Math.max(0, TO_WORK_ON - quests.filter((q) => !q.done).length));
+  rows(goalBox.querySelector('ul'), goals, { key: (g) => g.id, build: make, patch: (li, g) => {
+    patchRow(li, { icon: goalIconHtml(ctx.glyphs, g.icon), title: g.name, words: g.what, end: goalCount(g), verb: t('tasks.view'), step: 'goal-' + g.id, tip: g.more || null, pct: Math.floor(100 * Math.min(1, g.have / g.need)) });
+    attr(li.querySelector('.hk-do'), 'data-hs-goto', gotoKey(g.to));
+  } });
+  prop(goalBox.querySelector('.hk-more'), 'hidden', !!held);   // the quests' own link leads to the same window
   /* THE HUNTING TASKS STAY IN VIEW: on a short screen fewer suggestions stand over them, measured once for each room and content */
   const most = view.all || todo.length <= SUGGESTED + 1 ? todo.length : SUGGESTED, body = box.querySelector('.hk-tasks-body');
   const key = [view.all, box.style.maxHeight, el.style.cssText, quests.length, ready.length, paid.length, tally.held.length, ...todo.map((r) => r.id + r.title + r.words)].join('|');
   if (sc.fitKey === key) suggest(sc.fit);
   else {
+    prop(goalBox, 'hidden', true);   // the goals stand under all that is measured
     let n = most;
     suggest(n);
     while (!view.all && n > SUGGESTED_MIN && body.scrollHeight > body.clientHeight + 1) suggest(--n);
     if (body.clientHeight) Object.assign(sc, { fitKey: key, fit: n });
   }
+  prop(goalBox, 'hidden', !goals.length);
   text(box.querySelector('.hh-intent-msg'), sc.msg); cls(box.querySelector('.hh-intent-msg'), 'is-asked', askUp(sc));
   prop(box.querySelector('.hk-cache'), 'hidden', !cache);
 }

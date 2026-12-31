@@ -5041,6 +5041,13 @@ jobs:
         run: |
           node tests/live-login.mjs
           node tools/mutant-gate.mjs node tests/live-login.mjs --mutate
+      # tests/long-goals.mjs
+      - name: Longer goals - past the quests a hero sees what it works toward, in the server's numbers
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/long-goals.mjs
+          node tools/mutant-gate.mjs node tests/long-goals.mjs --selftest
       # tests/lost-answers.mjs
       - name: Lost answers - one press is one key until the server says what it did, one charge, never "nothing changed" over a press that landed
         if: ${{ !cancelled() }}

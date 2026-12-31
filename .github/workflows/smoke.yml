@@ -818,6 +818,13 @@ jobs:
         run: |
           node tests/death-replay-db.mjs
           node tools/mutant-gate.mjs node tests/death-replay-db.mjs --mutate
+      # tests/ended-files.mjs
+      - name: A replaced server file is never applied again
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/ended-files.mjs
+          node tools/mutant-gate.mjs node tests/ended-files.mjs --mutate
       # tests/engine-db-bounds.mjs
       - name: Engine DB bounds - the login role's timeouts are a clean retry; an unexpected error logs one scrubbed line
         if: ${{ !cancelled() }}

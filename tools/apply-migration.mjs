@@ -10,6 +10,7 @@
 //   node tools/apply-migration.mjs --restore <snapshot.json> [--go]
 //
 // What it does:
+//   0. REFUSES a file a newer live one has ended (its note's "ends", tools/lib/ended-files.mjs).
 //   1. Reads supabase/migrations/<file> — the exact committed bytes, nothing
 //      hand-typed and nothing passing through a model's output.
 //   2. SAVES WHAT IT REPLACES (lane/release-safety, 2026-12-17, audit finding
@@ -42,6 +43,8 @@ import { homedir } from 'node:os';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { touchedFunctions, snapshotQuery, snapshotRecord, restoreSql, compareFunctions } from './lib/rollback.mjs';
+import { NOTES_DIR, readTree } from './lib/apply-order.mjs';
+import { endersOf, endedWhy, writtenBodies } from './lib/ended-files.mjs';
 
 const PROJECT = 'nezapsylztqbbwuwembx';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -83,6 +86,18 @@ const snapRows = async (sql) => { const out = JSON.parse(await q(sql, true)); co
    players; the file is then rolled back whole (lock_not_available) and re-applied a minute later. */
 const LOCK_BOUND = "set local lock_timeout = '5s';\n";
 
+/* A NEWER FILE REWROTE WHAT THIS ONE WRITES (tools/lib/ended-files.mjs): once that one is live, this one would undo it without a word. */
+async function refuseEnded() {
+  const { sidecars } = readTree(ROOT);
+  const enders = endersOf(file, sidecars).map((by) => ({ by, note: sidecars.get(by), sql: readFileSync(join(ROOT, 'supabase', 'migrations', by), 'utf8') }));
+  if (!enders.length) return;
+  const names = [...new Set(enders.flatMap((e) => [...writtenBodies(e.sql).keys()]))];
+  const rows = JSON.parse(await q(`select p.proname, p.prosrc from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.proname in (${names.map((n) => `'${n}'`).join(',')})`, true));
+  const why = endedWhy(file, enders, new Map(rows.map((r) => [r.proname, r.prosrc])));
+  if (why) throw new Error(why + `. Nothing was sent. (${NOTES_DIR}, "ends")`);
+}
+
 async function apply() {
   const sql = readFileSync(join(ROOT, 'supabase', 'migrations', file), 'utf8');
   // Which functions does this file create-or-replace? Parsed from the file's own
@@ -90,6 +105,7 @@ async function apply() {
   const uniq = [...new Set([...sql.matchAll(/create\s+or\s+replace\s+function\s+(?:public\.)?([a-z0-9_]+)/gi)].map((m) => m[1]))];
   console.log(`${file}: ${sql.length} bytes, replaces ${uniq.length} function(s): ${uniq.join(', ') || '(none)'}`);
   if (!verifyOnly) {
+    await refuseEnded();
     const fns = touchedFunctions(sql);
     const rows = await snapRows(snapshotQuery(fns));
     const at = new Date().toISOString();

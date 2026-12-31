@@ -67,13 +67,16 @@ function timedHere(fetcher) {
   };
 }
 
-/* A TAB BACK FROM SLEEP (chat stayed silent until a reload). A socket that dies while the page is frozen is replaced as the page shows
-   again, its close never told to the topics, so the library joins none of them on the new one. A topic that reads as joined while a socket
-   is only being opened is told so, as an ordinary drop tells it, and is joined again. */
+/* A TAB BACK FROM SLEEP (chat stayed silent until a reload). A socket that died while the page was frozen is replaced, its close never told
+   to the topics, so none is joined on the new one. A topic that reads as joined while a socket is only being opened is told so. */
 function rejoinOnNewSocket(client) {
   const s = client.realtime?.socketAdapter?.socket, connect = s?.connect;
   if (connect) s.connect = () => { if (!s.conn) s.channels.forEach((ch) => { if (ch.isJoined()) ch.trigger('phx_error'); }); connect.call(s); };
 }
+
+/* Pages dropped together come back spread out. One just shown again is alone in it: its dead line comes back at once. */
+let shownAt = -Infinity;
+const reconnectAfterMs = (n) => (n === 1 && performance.now() - shownAt < 5000 ? 100 : ([1, 2, 5][n - 1] || 10) * 1000 + Math.random() * 4000);
 
 /**
  * @param {object} sdk           the supabase-js namespace (window.supabase from the vendored UMD)
@@ -86,10 +89,10 @@ export function createSupabaseClient(sdk, store, storageKey, lock, cfg = SUPABAS
   if (!sdk || typeof sdk.createClient !== 'function') throw new Error('supabase-js did not load');
   const client = sdk.createClient(cfg.url, cfg.publishableKey, {
     auth: { storage: storageAdapter(store), storageKey, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, lock },
-    /* pages dropped together come back spread out */
-    realtime: { reconnectAfterMs: (n) => ([1, 2, 5][n - 1] || 10) * 1000 + Math.random() * 4000 },
+    realtime: { reconnectAfterMs },
     global: { fetch: timedHere(globalThis.fetch.bind(globalThis)) },
   });
+  globalThis.document?.addEventListener?.('visibilitychange', () => { if (!document.hidden) shownAt = performance.now(); });
   rejoinOnNewSocket(client);   // before any topic is joined
   return client;
 }

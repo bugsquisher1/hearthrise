@@ -3897,7 +3897,7 @@ const MUTANTS = [
   ['[DELTA] a delta is laid on the record an answer gave, not the push\'s own copy', 'src/session/character-session.js', 'frameOfDelta(this._chain, msg)', 'frameOfDelta(this._record && Object.assign({}, this._record.data, { version: this._record.version, ok: true }), msg)'],
   ['[DELTA] the chain never moves past its first frame', 'src/session/character-session.js', "    if (f.verdict !== 'malformed') this._chain = whole.env;", "    if (!this._chain) this._chain = whole.env;"],
   ['[DELTA] an orphan delta never asks for a whole frame', 'src/session/character-session.js', "this.lastVerdict = 'no_base'; this._rebase(); return false;", "this.lastVerdict = 'no_base'; return false;"],
-  ['[DELTA] a join never asks for a whole frame', 'src/session/character-session.js', "    if (st === 'SUBSCRIBED') this._rebase();", ''],
+  ['[DELTA] a join never asks for a whole frame', 'src/session/character-session.js', 'const lost = this._lost; this._rebase();', 'const lost = this._lost;'],
   ['[DELTA] an orphan delta asks on every frame', 'src/session/join-read.js', ' || cs._now() - cs._rebasedAt < SESSION_CONFIG.frameRebaseMs', ''],
   ['[DELTA] a delta replaces a section with the base\'s', 'src/session/envelope.js', 'Object.assign({}, held, msg.env)', 'Object.assign({}, msg.env, held)'],
   /* 1184-frame-slim.sql: a glance beside the record (GLANCE-1 .. GLANCE-4, ENV-3) */
@@ -4043,7 +4043,7 @@ const MUTANTS = [
   ['a refused gap in town is never caught up', 'src/session/character-session.js', 'if (!this._huntOpen()) this._pace.owe(() => this.hello()); }', '}'],
   /* NUDGE (2027-02-11-party-nudge.sql) */
   ['a party nudge never re-reads the hero', 'src/session/account-session.js', "(m && m.t === 'nudge' ? this._nudged(slot) : onMsg(m))", 'onMsg(m)'],
-  ['every nudge re-reads again (no coalescing)', 'src/session/account-session.js', '    if (this._nudges.has(slot)) return;\n', ''],
+  ['every nudge re-reads again (no coalescing)', 'src/session/account-session.js', '    if (this._nudges.size) { this._nudges.add(slot); return; }\n', ''],
   /* PEERS-1 (QA pass 10 F6: a second own hero's Join never reached the viewed hero's list) */
   ['PEERS-1 a party change reaches the hero that pressed alone', 'src/session/account-session.js', '    cs.subscribe((s) => this._partyPeers.note(s));\n', ''],
   ['PEERS-1 a hero that left tells nobody it sat with', 'src/session/party-peers.js', 'return left || (a.id', 'return (a.id'],
@@ -4067,7 +4067,7 @@ const MUTANTS = [
   /* AWAY-TAB (old-laptop player 10-31) */
   ['a page away goes on re-reading', 'src/session/character-session.js', '    if (this._away) { if (close !== null) this._poll.arm(close); return; }   // only a pending leave\'s close (setAway)\n', ''],
   ['a page away keeps the push channels', 'src/session/page-away.js', '    cs._dropChannel();\n', ''],
-  ['a page back asks no catch-up', 'src/session/page-away.js', "  if (cs._huntOpen()) { if (cs._viewed) backHello(cs); else cs.load(); cs._armHuntPoll(); } else if (!joined) cs.hello();\n", '  cs._armHuntPoll();\n'],
+  ['a page back asks no catch-up', 'src/session/page-away.js', "  if (cs._huntOpen()) { if (cs._viewed) backHello(cs); else read(cs); cs._armHuntPoll(); } else if (!joined) cs.hello();\n", '  cs._armHuntPoll();\n'],
   ['a page back never joins its channel', 'src/session/page-away.js', '  catchUp(cs, cs.connect());\n', '  catchUp(cs, false);\n'],
   ['a pending leave waits for the page to come back', 'src/session/character-session.js', '    if (this._away) { if (close !== null) this._poll.arm(close); return; }', '    if (this._away) return;'],
   ['a glance at another tab goes away at once', 'src/session/account-session.js', '}, this.config.awayAfterMs);', '}, 0);'],

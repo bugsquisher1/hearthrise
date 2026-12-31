@@ -8,13 +8,12 @@
 // ════════════════════════════════════════════════════════════════════════
 import { SESSION_CONFIG } from './config.js';
 import { bootOf } from './boot-read.js';
-import { holdFrames, releaseFrames } from './join-read.js';
-import { backRead } from './page-away.js';
-import { STUCK_MS } from './server.js';
+import { seed, holdFrames, releaseFrames, thawFrames } from './join-read.js';
+import { backRead, backOnline } from './page-away.js';
 
 /** @param {any} account  the AccountSession @param {{ setTimer: Function, clearTimer: Function, now: () => number }} o */
 export function createTogether(account, o) {
-  let due = null, lastBack = -Infinity;   // slot -> the hero waiting for this gathering's read
+  let due = null, lastBack = -Infinity, lastOnline = -Infinity;   // slot -> the hero waiting for this gathering's read
   const live = (cs) => cs.status !== 'closed' && !cs._away && !account._ending;
   /* the hero on screen in a hunt reads itself: its live fight goes on from its own settle, and its frames are not held */
   const watched = (cs) => cs._viewed && cs._huntOpen();
@@ -26,21 +25,22 @@ export function createTogether(account, o) {
     if (!heroes.length) return;
     for (const [cs] of heroes) holdFrames(cs);
     let had = heroes.map(([cs]) => cs.record);   // as this read leaves
-    let boot = null, came = false, late = false;
-    /* no hero stands still for a read that hangs: its frames go in, and it reads itself next: a change that had no copy to build on
-       is in no later frame */
-    const slow = o.setTimer(() => { if (came) return; late = true; for (const [cs] of heroes) if (!cs._away) { releaseFrames(cs); if (live(cs)) { cs._rebase(); cs.load(); } } }, STUCK_MS);
+    let boot = null, came = false;
+    /* no hero stands still for a slow read (join-read.js thawFrames) */
+    const slow = o.setTimer(() => { if (!came) for (const [cs] of heroes) if (!cs._away) thawFrames(cs); }, SESSION_CONFIG.heldMs);
     try { boot = bootOf(await account.server.rpc('hr_boot', { p_slots: heroes.map(([cs]) => cs.slot), p_view: null, p_roster: false },
       { leaving: () => { had = heroes.map(([cs]) => cs.record); } }), account.config); } catch (e) { /* each catches up by itself */ }
     came = true; o.clearTimer(slow);
     heroes.forEach(([cs, back], i) => {
       try {
         if (cs._away) return;   // hidden meanwhile: its return reads it (page-away.js back)
-        const ans = boot ? boot.answerOf(cs.slot).body : null, seeded = !late && !!boot && boot.seeded.has(cs.slot);
+        const ans = boot ? boot.answerOf(cs.slot).body : null, seeded = !!boot && boot.seeded.has(cs.slot), late = !!cs._kept;
         /* another read landed on it meanwhile, at the version this one carries: which is newer nobody can say, so it is read again */
         const crossed = !!ans && !!cs.record && cs.record !== had[i] && ans.version === cs.record.version;
-        if (crossed) { releaseFrames(cs); if (live(cs)) cs.load(); } else backRead(cs, ans, seeded);
-        if ((crossed || (back && !seeded)) && live(cs)) cs._rebase();   // the server pushes on from a frame this page never had: the next one comes whole
+        const waits = Math.max(0, ...[...(cs._held || []), ...(cs._kept || [])].map((m) => (m && Number.isSafeInteger(m.frame) ? m.frame : 0)));
+        if (crossed) { if (seeded) seed(cs, ans); releaseFrames(cs); if (live(cs)) cs.load(); } else backRead(cs, ans, seeded);
+        if ((late || (back && !seeded)) && live(cs)) cs._rebase();   // the push goes on from a frame this page never had
+        if (late && !crossed && ans && live(cs) && cs.record && cs.record.version < waits) cs.load();   // a change with no copy to build on: no later frame says it again
       } catch (e) { /* its frames still go in, and the others' */ } finally { releaseFrames(cs); }
     });
   }
@@ -54,9 +54,28 @@ export function createTogether(account, o) {
     due.set(cs.slot, [cs, true]);
   }
 
+  /* the first press reads at once; those that follow while that read is out are one read more */
+  const owed = new Set(); let out = false;
+  function pay() {
+    out = true;
+    const list = Array.from(owed); owed.clear();
+    read(list.map((cs) => [cs, false])).catch(() => {}).then(() => { if (owed.size) o.setTimer(pay, SESSION_CONFIG.nudgeMs); else out = false; });
+  }
+
   return Object.freeze({
+    /** Something these heroes show was changed by another's press: at most one read out and one owed. @param {any[]} list */
+    soon: (list) => { for (const cs of list) owed.add(cs); if (!out && owed.size) pay(); },
+    /** The heroes whose join landed as the page came back (page-away.js back). @param {any[]} list */
+    woken: (list) => read(list.map((cs) => [cs, true])),
     /** These heroes were told to read themselves, now. @param {any[]} list */
     ask: (list) => { read(list.map((cs) => [cs, false])).catch(() => {}); },
+    /** The server can be reached again: one read for every hero not watched, whose settle is its own. A network that flickers: each hero's own
+        bounded re-read (page-away.js backOnline). @param {any[]} list */
+    online: (list) => {
+      const close = o.now() - lastOnline < SESSION_CONFIG.resyncMaxMs, one = close ? [] : list.filter((cs) => live(cs) && !watched(cs));
+      if (one.length > 1) { lastOnline = o.now(); read(one.map((cs) => [cs, false])).catch(() => {}); }
+      for (const cs of list) if (one.length < 2 || !one.includes(cs)) backOnline(cs);
+    },
     /** This hero's push line is back after a loss. False when it catches up by itself: watched in its hunt, or a line that keeps dropping
         (read-gate.js resync bounds that). */
     rejoined: (cs) => {

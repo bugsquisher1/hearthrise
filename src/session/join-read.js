@@ -14,6 +14,7 @@
 // news and never the base. Timing and bookkeeping only: every number shown is still the server's answer (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
 import { frameTopic } from './frame-channel.js';
+import { frameOfDelta } from './envelope.js';
 import { SESSION_CONFIG } from './config.js';
 import { readSent, readAnswered } from './offer-view.js';
 import { partyPeopleOf } from './party-sections.js';
@@ -25,18 +26,29 @@ const HELD_MAX = 32;
     `env` is the server's own object, never an aged copy. @param {any} cs @param {any} env */
 export function seed(cs, env) {
   if (cs._closed || !env || typeof env !== 'object' || !Number.isSafeInteger(env.version)) return false;
+  if (cs._kept && cs._chain && cs._chain.version > env.version) return false;   // the push has gone on from a newer copy meanwhile
   cs._chain = env; cs._seededV = env.version;
   return true;
 }
 
 /** The account reads this hero now: its frames wait for that answer (releaseFrames), so none is judged against the copy held before it. */
 export function holdFrames(cs) { if (!cs._closed && !cs._held) cs._held = []; }
-export function releaseFrames(cs) { const held = cs._held || []; cs._held = null; for (const m of held) cs.onFrame(m); }
+export function releaseFrames(cs) { const held = [...(cs._held || []), ...(cs._kept || [])]; cs._held = cs._kept = null; for (const m of held) cs.onFrame(m); }
+/** THE READ IS SLOW (SESSION_CONFIG.heldMs): what can be shown goes in now, and from here on each frame as it comes. A change built on the copy
+    that read is bringing waits for it (kept), and the server is asked to push the next one whole. */
+export function thawFrames(cs) {
+  if (cs._closed || !cs._held) return;
+  const held = cs._held;
+  cs._held = null; cs._kept = [];
+  for (const m of held) cs.onFrame(m);
+  cs._rebase();
+}
 /** A frame that waits (CharacterSession.onFrame): one that came while the account's read was out is kept for releaseFrames; one at or under
     the seeded version was framed before that read, so it is no news and never the push's base again. True when the frame waits. */
 export function frameWaits(cs, msg) {
   if (cs._held) { if (cs._held.length < HELD_MAX) cs._held.push(msg); return true; }
   if (cs._seededV !== null && msg && Number.isSafeInteger(msg.frame) && msg.frame <= cs._seededV) { cs.lastVerdict = 'before_seed'; return true; }
+  if (cs._kept && msg && msg.t === 'delta' && frameOfDelta(cs._chain, msg) === null) { if (cs._kept.length < HELD_MAX) cs._kept.push(msg); cs._rebase(); return true; }
   return false;
 }
 
@@ -52,6 +64,7 @@ export function takeWhole(cs, env) {
 export function joinedFor(cs, st) {
   const joining = cs._joining;
   if (!joining) return false;
+  if (st === 'OFFLINE') return true;   // the whole line is down, as on a page back from sleep: this topic joins with it (channel-for.js)
   cs._joining = null;
   joining(st === 'SUBSCRIBED');
   if (st !== 'SUBSCRIBED') return false;
@@ -70,7 +83,7 @@ export function askWholeFrame(cs) {
 
 /** The hero closes: nothing is held for it, and a join the account waits on is told it did not land. */
 export function dropJoin(cs) {
-  cs._held = null;
+  cs._held = cs._kept = null;
   if (cs._joining) { const joining = cs._joining; cs._joining = null; joining(false); }
 }
 

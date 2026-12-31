@@ -72,6 +72,8 @@ export const SESSION_CONFIG = Object.freeze({
   nudgeMs: 400,
   /** Push lines that come back within this long of each other are one read (src/session/together.js). */
   togetherMs: 150,
+  /** The longest pushed changes wait for a read that is out before they are shown without it (join-read.js thawFrames). */
+  heldMs: 2500,
   /** How long a version another tab was told waits before this tab checks it is still behind and reads (tab-bus.js): the push frame
       that tells both tabs the same news lands well inside it, so two tabs on a hunt never double its reads. */
   tabNewsMs: 3000,

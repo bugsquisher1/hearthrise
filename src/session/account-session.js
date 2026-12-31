@@ -65,7 +65,7 @@ import { PartyPeers } from './party-peers.js';
 import { createIntentLedger } from './intent-ledger.js';
 import { purseOf, newerPurse, storageOf } from './item-sections.js';
 import { stripView, glanceStorage } from './glance.js';
-import { backOnline, back } from './page-away.js';
+import { back } from './page-away.js';
 import { AskAgain, FIRST_READ_TRIES, ownedSlots, rowOf, saidOf, accountLimitOf, huntOpenIn } from './roster-read.js';
 import { newIdem } from './catch-up.js';
 import { oneLoadLink } from './one-load.js';
@@ -230,7 +230,7 @@ export class AccountSession {
       gone (QA pass 13: "In town, idle" 72 s after a reconnect, while hunting), so every open hero re-reads once. */
   backOnline() {
     this._again.wake();
-    for (const cs of this._chars.values()) backOnline(cs);
+    this._together.online(Array.from(this._chars.values()));
   }
 
   /** The account's gold, { gold, v }: the newest purse any open hero has read, or null. */
@@ -545,7 +545,7 @@ export class AccountSession {
 
   _sharedChanged(kind, from) {
     if (!SHARED_KINDS.has(kind)) return;
-    this._together.ask(this.characters().filter((cs) => cs.slot !== from));
+    this._together.soon(this.characters().filter((cs) => cs.slot !== from));
   }
 
   close(slot) {

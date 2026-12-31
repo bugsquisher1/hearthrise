@@ -8,11 +8,12 @@
 // of tools/qa/local-world.mjs ("one full read at a time").
 //   OL-1 FOUR HEROES      told of a change, re-read together, with a roster and the hidden page's round beside them: one at a time, each answered
 //   OL-2 A FAILED READ    refused, thrown or lost: the next one still leaves, and each asker gets its own answer
-//   OL-3 THE REST         no other ask waits for a full read
+//   OL-3 THE REST         no other ask waits for a full read, but the small ones a page sends as its lines come back: after every full one
 //   OL-5 TOLD TOGETHER   four heroes whose push line dropped and came back, or who are nudged at once, are ONE hr_boot naming the heroes not watched,
 //                        with no rebase of theirs; their frames wait for it. A line that keeps dropping falls back to each hero's own bounded read
-//   OL-7 NEVER STUCK     a read that hangs keeps no hero's frames past eight seconds, and one that answers late never puts an older copy back
-//   OL-6 SPREAD OUT      pages dropped in one instant ask for the line back over at least three seconds, and later the longer it is gone
+//   OL-7 NEVER STUCK     a read that hangs keeps no hero's frames past three seconds, and a change pushed meanwhile is kept, and one that answers late never puts an older copy back
+//   OL-8 TEN PRESSES      on the account's shared land are one read out and one owed, never one a press
+//   OL-6 SPREAD OUT      pages dropped in one instant ask for the line back over at least three seconds, and later the longer it is gone; a tab just shown again asks at once
 //   OL-4 NO WAY AROUND    every full read in src/ is asked of an account's own link, and only the boot hands the bare link on
 //
 // mutant-anchors: src/session/one-load.js src/session/together.js src/net/supabase-bootstrap.js src/session/server.js src/session/account-session.js src/shell/desk-news.js
@@ -84,6 +85,10 @@ async function pure(base) {
     await link.rpc('hr_social_poll', {});
     if (s.sent.slice(0, 2).join() !== 'hr_load0,hr_social_poll') fails.push('OL-3 a small ask waited: ' + s.sent.join(', '));
     await load; await tick(20);
+    s.sent.length = 0;   // a page's lines come back behind a read that is out: the asks for a whole push go now, the small reads after the full ones
+    const all = [link.rpc('hr_load', { p_slot: 0 }), link.rpc('hr_social_state', {}), link.rpc('hr_load', { p_slot: 1 }), link.rpc('hr_frame_rebase', { p_slot: 2 })];
+    await Promise.all(all);
+    if (s.sent.join() !== 'hr_load0,hr_frame_rebase2,hr_load1,hr_social_state') fails.push('OL-3 the asks left as ' + s.sent.join(', '));
   }
   { // OL-5
     const uid = '11111111-2222-3333-4444-555555555555', topics = new Map(), due = [];
@@ -123,37 +128,80 @@ async function pure(base) {
       await run(1000);
       const nudged = asked.map(([n]) => n).join();
       if (nudged !== 'hr_boot' || s.peak !== 1) fails.push('OL-5 three heroes nudged at once asked ' + nudged);
-      // OL-7: a read that hangs. Its clock (the page's own timer) runs out: the frames go in, and a whole one is asked for
+      // OL-7: a read that hangs. Three seconds on: the frames go in, and a whole one is asked for
       asked.length = 0; v = 5; clock += 1e6; due.length = 0; let free = () => {}; hold = new Promise((r) => { free = () => r(null); });
       await drop(); for (const d of due.splice(0)) if (d.ms <= 1000) d.fn();
       await tick();
-      lines()[2].onMessage({ t: 'state', frame: 6, env: hero(2, 6) }); await tick();
-      for (const d of due.splice(0)) if (d.ms <= 8000) d.fn();
+      lines()[2].onMessage({ t: 'state', frame: 6, env: hero(2, 6) });
+      lines()[1].onMessage({ t: 'delta', frame: 6, base: 5, env: { ...hero(1, 6), name: 'said once' } });   // cut from the copy that read is bringing
+      lines()[3].onMessage({ t: 'delta', frame: 7, base: 6, env: hero(3, 7) }); await tick();                 // cut from a copy this page never gets
+      for (const d of due.splice(0)) if (d.ms <= 3000) d.fn();
       await tick();
       if (account.character(2).record.version !== 6) fails.push('OL-7 a hero stands still for a read that hangs');
+      if ([1, 2, 3].some((x) => !asked.some(([n, a]) => n === 'hr_frame_rebase' && a.p_slot === x))) fails.push('OL-7 the server is not asked for a whole frame while a read hangs');
+      lines()[2].onMessage({ t: 'state', frame: 8, env: hero(2, 8) });
+      if (account.character(2).record.version !== 8) fails.push('OL-7 after the wait a frame still waits');
       hold = null; asked.length = 0; free(); await tick(80);
-      if (!asked.some(([n, a]) => n === 'hr_load' && a.p_slot === 3)) fails.push('OL-7 a hero whose change had no copy to build on is never read again');
-      if (account.character(2).record.version !== 6) fails.push('OL-7 a late answer took a hero back');
+      if (account.character(1).record.version !== 6) fails.push('OL-7 a change pushed while the read was slow is lost');
+      if (asked.filter(([n]) => n === 'hr_load').map(([, a]) => a.p_slot).join() !== '3') fails.push('OL-7 after a slow read the heroes read again are ' + asked.filter(([n]) => n === 'hr_load').map(([, a]) => a.p_slot).join() + ', not the one whose change had no copy to build on');
+      if (account.character(2).record.version !== 8) fails.push('OL-7 a late answer took a hero back');
       // another read lands while the boot is out, at the same version: the boot's copy may be the older one
-      await run(1000); asked.length = 0; v = 7; clock += 1e6; due.length = 0; hold = new Promise((r) => { free = () => r(null); });
+      await run(1000); asked.length = 0; v = 9; clock += 1e6; due.length = 0; hold = new Promise((r) => { free = () => r(null); });
       await drop(); await run(1000);
-      const own = account.character(1); own._take({ ...hero(1, 7), look: 'new' }, 'load');
+      const own = account.character(1); own._take({ ...hero(1, 9), look: 'new' }, 'load');
       hold = null; asked.length = 0; free(); await tick(80);
       if (!asked.some(([n, a]) => n === 'hr_load' && a.p_slot === 1)) fails.push('OL-7 a late answer went over a newer one');
       // each hero's own read is in the line ahead of the boot: the boot is newer, and nobody is read again
-      await run(1000); asked.length = 0; v = 8; clock += 1e6; due.length = 0;
+      await run(1000); asked.length = 0; v = 10; clock += 1e6; due.length = 0;
       for (const x of [1, 2, 3]) account.character(x).load();
       await drop(); await run(1000); await tick(80);
       const loads = asked.filter(([n]) => n === 'hr_load').length;
       if (loads !== 3) fails.push('OL-7 a read that landed before the boot left had its hero read again: ' + loads + ' of 3 reads');
+      // OL-8: ten presses on the account's land, the first read slow
+      await run(1000); asked.length = 0; v = 11; clock += 1e6; due.length = 0; hold = new Promise((r) => { free = () => r(null); });
+      for (let i = 0; i < 10; i++) { account._sharedChanged('farm', 0); if (i % 3 === 2) await run(1000); }
+      await run(1000); v = 12;
+      const before = asked.filter(([n]) => /load|boot/.test(n)).length;
+      hold = null; free(); await tick(80); await run(1000); await tick(80);
+      const after = asked.filter(([n]) => /load|boot/.test(n)).length;
+      if (before !== 1 || after !== 2) fails.push(`OL-8 ten presses asked ${before} reads at once and ${after} in all, not one and one more`);
+      if ([1, 2, 3].some((x) => account.character(x).record.version !== 12)) fails.push('OL-8 the last press is not shown');
+      // OL-7, a tab back from sleep: the same limit on the read it waits for
+      await run(1000); account._setAway(true); await tick(); asked.length = 0; v = 13; clock += 1e6; due.length = 0; hold = new Promise((r) => { free = () => r(null); });
+      account._setAway(false); await tick();
+      for (const l of lines()) l.onStatus('OFFLINE');   // the line died in its sleep, told as it wakes
+      await tick();
+      if (asked.some(([n]) => /load|boot/.test(n))) fails.push('OL-7 back from sleep on a dead line it asked ' + asked.map(([n]) => n) + ' before the line was back');
+      for (const l of lines()) l.onStatus('SUBSCRIBED');
+      await tick();
+      if (!asked.some(([n]) => n === 'hr_boot')) fails.push('OL-7 CONTROL: the tab came back asking ' + asked.map(([n]) => n));
+      lines()[2].onMessage({ t: 'state', frame: 14, env: hero(2, 14) });
+      for (const d of due.splice(0)) if (d.ms <= 3000) d.fn();
+      await tick();
+      if (account.character(2).record.version !== 14) fails.push('OL-7 back from sleep, a hero stands still for a read that hangs');
+      hold = null; free(); await tick(80);
+      if ([1, 2, 3].map((x) => account.character(x).record.version).join() !== '13,14,13') fails.push('OL-7 back from sleep the heroes hold ' + [1, 2, 3].map((x) => account.character(x).record.version).join());
+      // the line does not come back in time: one read of them all
+      await run(1000); account._setAway(true); await tick(); asked.length = 0; v = 15; clock += 1e6; due.length = 0;
+      account._setAway(false); await tick(); await run(3000); await tick(60);
+      const got = asked.filter(([n]) => /load|boot/.test(n)).map(([n]) => n).join();
+      if (got !== 'hr_boot' || [1, 2, 3].some((x) => account.character(x).record.version !== 15)) fails.push('OL-5 back from sleep with no line the page asked ' + got);
     }
   }
   { // OL-6
     const { createSupabaseClient } = await at('net/supabase-bootstrap.js');
-    let got = null;
+    let got = null; const shown = [], had = Object.getOwnPropertyDescriptor(globalThis, 'document');
+    Object.defineProperty(globalThis, 'document', { configurable: true, value: { hidden: false, addEventListener: (n, fn) => { if (n === 'visibilitychange') shown.push(fn); } } });
     createSupabaseClient({ createClient: (u, k, o) => { got = o; return {}; } }, { get: () => null, set() {}, remove() {} }, 'k', null);
     const wait = got && got.realtime && got.realtime.reconnectAfterMs, many = (n) => Array.from({ length: 200 }, () => (wait ? wait(n) : 0)), span = (a) => Math.max(...a) - Math.min(...a);
     if (span(many(1)) < 3000 || Math.min(...many(1)) < 500 || Math.max(...many(1)) > 6000 || Math.min(...many(5)) < 8000) fails.push('OL-6 the first tries come back within ' + Math.round(span(many(1))) + ' ms of each other');
+    // a tab back from sleep finds its line dead: its player is looking, and nobody else came back in that instant
+    /** @type {any} */ (globalThis.document).hidden = true; for (const fn of shown) fn();
+    if (Math.min(...many(1)) < 500) fails.push('OL-6 a page being hidden is taken for one shown');
+    /** @type {any} */ (globalThis.document).hidden = false; for (const fn of shown) fn();
+    if (Math.max(...many(1)) > 500) fails.push('OL-6 a tab back from sleep waits ' + Math.round(Math.max(...many(1))) + ' ms for its line');
+    if (span(many(2)) < 3000) fails.push('OL-6 a tab back from sleep asks again and again');
+    if (had) Object.defineProperty(globalThis, 'document', had); else delete (/** @type {any} */ (globalThis)).document;
   }
   // OL-4
   for (const f of jsFiles(join(base, 'src'))) {
@@ -171,24 +219,36 @@ async function pure(base) {
 const MUTANTS = [
   ['the account keeps the bare link (OL-1)', 'src/session/account-session.js', 'this.server = oneLoadLink(o.server);', 'this.server = o.server;'],
   ['the start read leaves the line (OL-1)', 'src/session/one-load.js', "['hr_load', 'hr_boot']", "['hr_load']"],
-  ['a read waits for nobody (OL-1)', 'src/session/one-load.js', 'free ? free.then(leave) : ', ''],
-  ['one that hangs lets the whole line go (OL-2)', 'src/session/one-load.js', 'const mine = free = sent.then((x) => x.over);', 'const mine = free = over(sent.then((x) => x.over));'],
+  ['a read waits for nobody (OL-1)', 'src/session/one-load.js', 'if (out || !line.length) return;', 'if (!line.length) return;'],
+  ['one that hangs lets the whole line go (OL-2)', 'src/session/one-load.js', '{ out = false; next(); }', '{ do { out = false; next(); } while (line.length); }'],
   ['a failed read stops the line (OL-2)', 'src/session/one-load.js', 'p.then(end, end)', 'p.then(end, () => {})'],
   ['every ask joins the line (OL-3)', 'src/session/one-load.js', 'if (!FULL_READS.includes(name) && !JOIN_READS.includes(name)) return server.rpc(name, args, opt);', ''],
   ['a line back is each hero\'s own read again (OL-5)', 'src/session/account-session.js', 'cs.onRejoin = (c) => this._together.rejoined(c);', ''],
   ['the watched hunter is held with them (OL-5)', 'src/session/together.js', 'cs._viewed && cs._huntOpen()', 'false'],
   ['a read that hangs holds the line (OL-2)', 'src/session/one-load.js', 'setTimeout(go, STUCK_MS)', '0'],
-  ['a read that is no push base is trusted as one (OL-5)', 'src/session/together.js', '(crossed || (back && !seeded)) && live(cs)', 'false'],
+  ['a read that is no push base is trusted as one (OL-5)', 'src/session/together.js', '(late || (back && !seeded)) && live(cs)', 'false'],
   ['frames go in before the read (OL-5)', 'src/session/together.js', '    holdFrames(cs);   // a change', '    // a change'],
   ['every drop reads the whole party (OL-5)', 'src/session/together.js', 'o.now() - lastBack < SESSION_CONFIG.resyncMaxMs', 'false'],
-  ['a hero stands still for a read that hangs (OL-7)', 'src/session/together.js', 'releaseFrames(cs); if (live(cs)) { cs._rebase(); cs.load(); }', ''],
-  ['a change pushed during a read that hangs is lost (OL-7)', 'src/session/together.js', '{ cs._rebase(); cs.load(); }', 'cs._rebase();'],
+  ['a hero stands still for a read that hangs (OL-7)', 'src/session/together.js', 'if (!cs._away) thawFrames(cs);', ';'],
+  ['a change pushed during a read that hangs is lost (OL-7)', 'src/session/join-read.js', 'if (cs._kept.length < HELD_MAX) cs._kept.push(msg); ', ''],
+  ['frames are held as long as a read may hang (OL-7)', 'src/session/config.js', 'heldMs: 2500', 'heldMs: 8000'],
+  ['a change with no copy to build on is never read (OL-7)', 'src/session/together.js', 'cs.record.version < waits', 'false'],
+  ['every hero is read again after a slow read (OL-7)', 'src/session/together.js', 'cs.record.version < waits', 'true'],
+  ['the ask for a whole push waits behind the reads (OL-3)', 'src/session/one-load.js', "['hr_social_state'", "['hr_frame_rebase', 'hr_social_state'"],
+  ['a small read goes before a hero\'s (OL-3)', 'src/session/one-load.js', 'Math.max(0, line.findIndex((x) => x.full))', '0'],
+  ['each press reads the party at once (OL-8)', 'src/session/account-session.js', 'this._together.soon(', 'this._together.ask('],
+  ['presses are read while a read is out (OL-8)', 'src/session/together.js', 'if (!out && owed.size) pay();', 'if (owed.size) pay();'],
+  ['the last press is never read (OL-8)', 'src/session/together.js', 'if (owed.size) o.setTimer(pay, SESSION_CONFIG.nudgeMs); else out = false;', 'owed.clear(); out = false;'],
   ['a late answer goes over a newer one (OL-7)', 'src/session/together.js', 'cs.record !== had[i] && ', 'false && '],
   ['a read that landed before it left counts as newer (OL-7)', 'src/session/one-load.js', 'if (opt && opt.leaving) opt.leaving();', ''],
   ['nudged heroes read one by one (OL-5)', 'src/session/account-session.js', 'this._together.ask(told);', 'for (const cs of told) cs.load();'],
-  ['every page comes back in the same second (OL-6)', 'src/net/supabase-bootstrap.js', ' + Math.random() * 4000', ''],
+  ['every page comes back in the same second (OL-6)', 'src/net/supabase-bootstrap.js', ' + Math.random() * 4000)', ')'],
+  ['a tab back from sleep waits with the crowd (OL-6)', 'src/net/supabase-bootstrap.js', 'n === 1 && performance.now() - shownAt < 5000', 'false'],
+  ['a tab back from sleep hammers the line (OL-6)', 'src/net/supabase-bootstrap.js', 'n === 1 && performance.now()', 'performance.now()'],
+  ['a line that died in its sleep is each hero\'s own read (OL-7)', 'src/session/join-read.js', "  if (st === 'OFFLINE') return true;", '  '],
+  ['back with no line each hero reads itself (OL-5)', 'src/session/page-away.js', 'backAlone(cs, (x) => alone.push(x))', 'backAlone(cs)'],
   ['a window asks a link of its own (OL-4)', 'src/shell/desk-news.js', 'server = ctx.account && ctx.account.server', 'server = globalThis.rawLink'],
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate') || process.argv.includes('--selftest'), guard: 'tests/one-full-load.mjs', pure, mutants: MUTANTS,
-  green: 'a page has one full read out at a time (OL-1 to OL-7)' }).then((code) => process.exit(code));
+  green: 'a page has one full read out at a time (OL-1 to OL-8)' }).then((code) => process.exit(code));

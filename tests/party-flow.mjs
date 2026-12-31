@@ -1253,6 +1253,17 @@ const ARMS = {
       if (err(await risk(A, r)) !== 'ok') p.push('HARNESS: the leader\'s Depth Limit ' + LIMIT[r] + ' was refused');
       await want('a leader at Depth Limit ' + LIMIT[r], on, r);
     }
+    /* at a ground whose Levels B has reached, B is told only past the safe Depths, where it can die */
+    const easy = await one(db, `select g.hunt_id from public.hr_hunt_grounds g join public.hr_hunts h using (hunt_id) join public.hr_danger_grounds d on d.hunt_id = g.hunt_id
+                                where h.band_min <= 1 order by g.hunt_id limit 1`);
+    if (!easy) p.push('HARNESS: no ground on the scale opens at Level 1');
+    for (const [r, n] of [['steady', 0], ['bold', 1]]) {
+      if (err(await risk(A, r)) !== 'ok') p.push('HARNESS: the leader\'s Depth Limit ' + LIMIT[r] + ' was refused');
+      await db.query('delete from public.party_notices where user_id = $1', [B]);
+      await db.query('delete from public.hr_rate_counters');
+      const a = await warn(easy), told1 = (await one(db, 'select public.hr_state_of($1, 0)', [B])).party_notices.filter((x) => x.kind === 'ground_warn');
+      if (err(a) !== 'ok' || told1.length !== n || told1.some((x) => x.risk !== r)) p.push('a leader at Depth Limit ' + LIMIT[r] + ', at a ground of B\'s own Levels, tells B ' + JSON.stringify([told1, a]) + ', want ' + n);
+    }
     const row = (await db.query('delete from public.hr_danger_grounds where hunt_id = $1 returning *', [off])).rows[0];
     await want('a leader on bold, at a ground off the scale,', off, null);
     await db.query('insert into public.hr_danger_grounds (' + Object.keys(row).join(', ') + ') values (' + Object.keys(row).map((_, i) => '$' + (i + 1)).join(', ') + ')', Object.values(row));

@@ -99,7 +99,7 @@ export const EARLY_TEXT = Object.freeze({
   cb_opened: 'Caches Opened',
   cb_owned: 'Equal or Better Owned',
   cb_sell: 'Sell for {gold}',
-  cb_wear: 'Equip on {name}',
+  cb_wear: 'Equip {item} on {name}',
   cb_worn: 'Equipped on {name}',
   cb_ask_sell: 'Sell this cache unopened for {gold}?',
   cb_owed: 'Choose Cache Reward',

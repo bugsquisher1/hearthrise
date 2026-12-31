@@ -38,7 +38,7 @@ export const DEPTH = Object.freeze({
   tip_preview_one: 'Podgląd nagród i siły wrogów na tej Głębi. Początkowa Głębia jest ustalana automatycznie.',
   hunting_now: 'Trwa polowanie',
   crowned: 'Osiągnięto Głębię {of}',
-  crowned_tip: 'Trwały znak za dotarcie na ostatnią Głębię tego łowiska. Nie daje żadnej premii.',
+  crowned_tip: 'Trwały znak za dotarcie na Głębię {of}. Nie daje żadnej premii.',
   perf: 'Wyniki polowań',
   recorded: 'Zapisane',
   after_supplies: 'Po odjęciu zapasów',

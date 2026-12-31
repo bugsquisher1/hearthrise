@@ -147,7 +147,23 @@ async function drawnRule({ fails, open, shot }) {
   }
 }
 
-const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, () => pure(), async (k) => { await drawnRule(k); });
+/* DR-8 THE FOUR CHOICES OF THE FIRST DAY ON A LOW PHONE (reviews, 2026-12-31): no name runs into the next, and the line under them says a reward is chosen first */
+async function firstDay({ fails, open, shot }) {
+  const o = await open({ viewport: { width: 844, height: 390 }, touch: true, oneHero: true, shippedFonts: true, mutateEnv: (e) => { delete e.hunt; delete e.hunt_analyzer; e.state = { ...e.state, active_kind: 'idle', active_id: null }; e.daily = section({ n: 1 }); }, before: (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')) });
+  if (!o.up || !(await openDaily(o.page, false)) || !(await wait(o.page, (q) => !!document.querySelector(q), WIN + '.dr-pick', 12000))) fails.push('DR-8 never opened: ' + o.errors.slice(0, 2).join(' | '));
+  else {
+    const r = await o.page.evaluate((w) => {
+      const root = document.querySelector(w + '.dr'), box = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }, list = [...root.querySelectorAll('.dr-pick > span:last-child')].map(box);
+      const meet = list.some((a, i) => list.slice(i + 1).some((b) => a.left < b.right + 3 && b.left < a.right + 3 && a.top < b.bottom && b.top < a.bottom));
+      return { n: list.length, meet, when: root.querySelector('.dr-when').textContent };
+    }, WIN);
+    await shot(o.page, 'daily-first-844');
+    if (r.n !== 4 || r.meet || r.when !== 'Choose a Reward') fails.push('DR-8 the first day on a low phone shows ' + JSON.stringify(r));
+  }
+  await o.ctx.close();
+}
+
+const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, () => pure(), async (k) => { await drawnRule(k); await firstDay(k); });
 const DATA = 'src/data/daily-rewards.js', SES = 'src/session/daily-reward.js', PAGE = 'src/shell/windows/daily.js';
 const MUTANTS = [
   ['DR-1 the page promises more than the server pays', DATA, "ladder: 'meal', qty: 150", "ladder: 'meal', qty: 160"],
@@ -170,6 +186,8 @@ const MUTANTS = [
   ['DR-6 no pup in town', 'src/world/world-boot.js', 'f.hero.pup = heroPup(character);', ''],
   ['DR-6 a long language runs out of the window', 'src/styles/daily.css', '.dr-pick { --fl: var(--k-title); display: grid;', '.dr-pick { --fl: var(--k-title); display: grid; white-space: nowrap; width: 330px;'],
   ['DR-6 the numbers shrink', 'src/styles/daily.css', 'font: 600 var(--t-small)/1 var(--f-ui); color: var(--k-count); }', 'font: 600 10px/1 var(--f-ui); color: var(--k-count); }'],
+  ['DR-8 four names side by side on a low phone', 'src/styles/daily.css', 'grid-template-columns: repeat(2, minmax(0, 1fr)); }', '}'],
+  ['DR-8 no word that a reward is chosen first', PAGE, "!SC.pick ? t('daily.choose') : ", ''],
 ];
 const g = { guard: 'tests/daily-reward.mjs', green: 'seven days of choices, the server\'s rows, one claim a press, drawn whole in three languages', pure: () => pure(), checks, mutants: MUTANTS, companion: {},
   judges: Object.fromEntries(['DR-1', 'DR-2', 'DR-3', 'DR-4', 'DR-5', 'DR-7'].map((k) => [k, (over) => planted(over, pure)])) };

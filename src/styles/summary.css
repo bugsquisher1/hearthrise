@@ -265,7 +265,9 @@
   .hsum-card.is-onward > .hsum-foot { order: 0; position: sticky; z-index: 2; bottom: -10px; margin: 0 -10px 8px; padding: 6px 10px 8px; background: var(--bg-1); }
   /* ...that one press alone (750x342: a 166 px stack over the result) */
   .hsum-card.is-onward > .hsum-foot .hsum-actions > .hh-tool:not(.is-primary) { display: none; }
-  .hsum-card > .hsum-h-loot, .hsum-card > .hsum-loot { order: 2; }
+  /* the night's best find is what the card opens on, and any other Rare leads the loot (reviews, 2026-12-31: a Very Rare lay under 1,500 px of rows) */
+  .hsum-card > .hsum-finds { order: 0; }
+  .hsum-card > .hsum-h-loot, .hsum-card > .hsum-rares, .hsum-card > .hsum-loot { order: 2; }
   .hsum-actions { margin-top: 0; }
   .hsum-actions .hh-tool, .hsum-actions .hh-tool.is-primary { min-height: 44px; flex: 1 1 30%; }
   /* the sheet's head is one tight block: the ground and its date, the rule close under them */

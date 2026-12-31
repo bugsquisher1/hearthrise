@@ -92,7 +92,7 @@ export const EARLY = {
   cb_opened: 'Baús Abertos',
   cb_owned: 'Já Possui Igual ou Melhor',
   cb_sell: 'Vender por {gold}',
-  cb_wear: 'Equipar em {name}',
+  cb_wear: 'Equipar {item} em {name}',
   cb_worn: 'Equipado em {name}',
   cb_ask_sell: 'Vender o baú fechado por {gold}?',
   cb_owed: 'Escolher Recompensa do Baú',

@@ -21,6 +21,7 @@
 .rw-name b { font-family: var(--f-label); font-size: var(--t-small); color: var(--ink); }
 .rw-name span { grid-column: 1 / -1; }
 .rw-name small { grid-area: 1 / 2; align-self: center; font-size: inherit; font-variant-numeric: lining-nums tabular-nums; }
+@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) { .rw-name small { grid-area: 3 / 1; justify-self: start; } }   /* three Trees across a small phone: the count ran into the name (reviews, 2026-12-31) */
 .rw-road.is-open .rw-name { background: var(--bg-2); box-shadow: inset 0 -2px 0 var(--gold); }
 .rw-stops { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .rw-stop { flex: 1 0 auto; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; min-height: 44px; box-shadow: inset 3px 0 0 var(--steel-edge); }

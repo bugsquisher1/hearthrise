@@ -1845,9 +1845,14 @@ async function slotPage(page, tag, fails) {
   const on = await page.evaluate(() => { const b = document.querySelector('.hb-page'); return !!b && b.getClientRects().length > 0 && window.__hits(b); });
   if (!on) { fails.push('PH-13 [' + tag + '] slots 10 and 20 are cut and nothing on screen says so'); return; }
   const at = (n) => page.evaluate((i) => { const s = document.querySelector('.hb-slot[data-slot="' + i + '"]'), g = window.__r('.hb-grid'), r = window.__r(s); return window.__onScreen(r) && window.__hits(s) && r.left >= g.left - 0.5 && r.right <= g.right + 0.5; }, n);
+  const sliced = () => page.evaluate(() => [...document.querySelectorAll('.hb-slot')].filter((s) => { const r = window.__r(s), y = r.top + r.height / 2, on = (x) => { const e = document.elementFromPoint(x, y); return !!e && s.contains(e); }; return on(r.left + 3) !== on(r.right - 3); }).map((s) => Number(s.getAttribute('data-slot')) + 1));
+  let half = await sliced();
+  if (half.length) fails.push('PH-13 [' + tag + '] slots ' + half + ' stand cut (reviews, 2026-12-31)');
   await page.click('.hb-page', { timeout: 2500 }).catch(() => null);
   await page.waitForTimeout(200);
   if (!(await at(9)) || !(await at(19))) fails.push('PH-13 [' + tag + '] the press does not bring slots 10 and 20 on screen');
+  half = await sliced();
+  if (half.length) fails.push('PH-13 [' + tag + '] on the second page slots ' + half + ' stand cut');
   await page.click('.hb-page', { timeout: 2500 }).catch(() => null);
   await page.waitForTimeout(200);
   if (!(await at(0)) || !(await at(10))) fails.push('PH-13 [' + tag + '] a second press does not bring slots 1 and 11 back');
@@ -3633,6 +3638,7 @@ const MUTANTS = [
   ['PH-14 a tapped ability is never put away', 'src/shell/widgets/action-bar.js', "if (!li.contains(e.target)) hideTip(el); }", '}'],
   ['PH-14 a slot\'s sheet does not say why', 'src/shell/windows/configure-action.js', "text(root.querySelector('.ca-why'), fireWhy ? fireWhy.text : '');", ''],
   ['PH-14 her board does not say why while it is loaded', 'src/shell/windows/tally.js', "const why = !sc.board ? '' : st.away ? t('tally.board_hunting') : takeWhyOf(tally, st.away, suggest);", "const why = !sc.board ? '' : takeWhyOf(tally, st.away, suggest);"],
+  ['PH-13 the bar ends in half a slot', 'src/shell/widgets/action-bar.js', "style(grid, 'clip-path', cut ?", "style(grid, 'clip-path', false ?"],
   ['PH-15 a sliver of card stays under a tall alert', 'src/styles/shell.css', '  .hs-widget.is-hunt-topbar.is-short-room > .hs-pointer { display: none; }\n', ''],
   ['PH-6 a press on a folded card\'s tab opens nothing on a return', 'src/shell/coach-rest.js', 'pressed = openedBy(cs, card);', 'pressed = false;'],
   ['PH-15 every alert stacks on a phone', 'src/styles/windows.css', '  .hw-alert-list > .hw-alert:not(:first-child) { display: none; }\n', ''],

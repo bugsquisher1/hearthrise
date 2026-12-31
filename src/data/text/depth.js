@@ -13,7 +13,7 @@ export const DEPTH_TEXT = Object.freeze({
   best_profit: 'Best Profit per Hour',
   last: 'Last Depth',
   now: 'Current Depth',
-  deep: 'Deepest Reached',
+  deep: 'Deepest Depth',
   start: 'Starting Depth',
   intro: 'Your party advances when fights go well and retreats when overwhelmed. Deeper hunts bring stronger enemies and greater rewards. Heroes can die only past Depth {n}.',
   returns: 'Your last hunt ended at Depth {last}. Your party will return at Depth {start} and advance automatically.',
@@ -43,7 +43,7 @@ export const DEPTH_TEXT = Object.freeze({
   /* THE GROUND LIST AND THE PAGE AROUND IT */
   hunting_now: 'Hunting Now',
   crowned: 'Depth {of} Reached',
-  crowned_tip: 'A permanent mark for reaching the final Depth of this hunting ground. It grants no bonus.',
+  crowned_tip: 'A permanent mark for reaching Depth {of}. It grants no bonus.',
   perf: 'Hunting Performance',
   recorded: 'Recorded',
   after_supplies: 'After supplies',

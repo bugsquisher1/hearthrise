@@ -28,7 +28,8 @@ import { moveStorageMany } from '../../session/storage-intents.js';
 import { expandItemSlot } from '../../data/gathering.js';
 import { itemName, itemIconHtml } from '../widgets/bits.js';
 import { statLines } from '../bag-model.js';
-import { ledTo, roleMove, rowsFor } from '../item-verdicts.js';
+import { armAsk, armRows, askWords } from '../arm-change.js';
+import { itemOf, ledTo, rowsFor } from '../item-verdicts.js';
 import { pieceName, pieceLevel, rareTitle, standingWord, titleOf, traitRules } from '../piece-words.js';
 import { firstFound, logHeld, renewLog } from './hunt-log.js';
 import { putOn } from './inventory/piece-acts.js';
@@ -39,7 +40,6 @@ import { huntEquipOf } from '../../session/hunt-equip-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
 import { playOf, signatureRuleOf } from '../item-lore.js';
 import { runIntent } from '../intent-words.js';
-import { roleName } from '../role-name.js';
 import { asksFirst, askStands, holdAsks } from '../armed-ask.js';
 import { leaveNow } from '../return-report.js';
 import '../../data/text/late/early.js';
@@ -162,7 +162,7 @@ export function verdictsOf(heroes, p, placed = !!p.worn) {
   return out;
 }
 
-/* the ask before Rare `p` changes hero `o`'s role */
+/* the ask before Rare `p` changes hero `o`'s role or locks its abilities */
 const roleKey = (o, p) => 'role:' + (o ? o.slot : '') + ':' + (p ? p.id : '');
 
 /* a piece that changes a hero's role (item-verdicts.js `build`) is a Trade-off nobody is led to (review 2026-12-23 H139: a shield no hero gains from
@@ -227,9 +227,9 @@ export function huntFacts(cs, card, cards = []) {
 const traitName = (tr) => (tr.signature ? '' : (traitRules({ base: '', traits: [tr] })[0] || { head: '' }).head) || t('summary.rp_effect');
 export function swapFacts(cs, p, row) {
   if (!row || row.verdict === 'worn' || row.verdict === 'cannot') return [];
-  if (row.verdict === 'build') return [fact(roleWords(row), '')];
-  const was = wornPieceOf(cs, row.slot), traits = (list, words, tone, rarity) => list.filter((tr) => tr.used).map((tr) => fact(traitName(tr), t(words), tone, rarity, traitMark([tr])));
-  return (row.levels ? [fact(t('item.item_level'), levelStep(row.levels), row.levels > 0 ? 'is-gain' : 'is-loss')] : [])
+  const arm = armRows(row, itemOf(p.plain ? p.base : p)).map((r) => fact(r[0], r[1], r[2])), was = wornPieceOf(cs, row.slot), traits = (list, words, tone, rarity) => list.filter((tr) => tr.used).map((tr) => fact(traitName(tr), t(words), tone, rarity, traitMark([tr])));
+  if (row.verdict === 'build') return [fact(roleWords(row), '')].concat(arm);
+  return arm.concat(row.levels ? [fact(t('item.item_level'), levelStep(row.levels), row.levels > 0 ? 'is-gain' : 'is-loss')] : [])
     .concat(row.changes.filter((c) => c.main).map((c) => fact(statName(c.key), statText(c.key, c.delta), c.delta > 0 ? 'is-gain' : 'is-loss')), traits(row.gain, 'summary.rr_gained', 'is-gain', p.rarity || 'rare'), traits(row.lost, 'summary.rr_lost', 'is-loss', was ? was.rarity : 'rare'));
 }
 
@@ -577,8 +577,8 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc = 
     /* the item leaves the row, so the foot says where it went */
     const tell = (word) => { if (foot !== st) foot.msg = word + ': ' + pieceName(p) + ' (' + nameOf(o) + ')'; return ''; };
     if (!v || v.key === 'no' || p.worn || st.pending || huntHold(v.row, p.base, p)) return true;
-    const move = roleMove(v.row);
-    if (asksFirst(st, move && { key: roleKey(o, p), words: nameOf(o) + ': ' + t('details.role_to', { role: roleName(move.to) }) })) { repaint(); return true; }
+    const arm = armAsk(v.row, itemOf(p.plain ? p.base : p));
+    if (asksFirst(st, arm && { key: roleKey(o, p), words: nameOf(o) + ': ' + askWords(arm) })) { repaint(); return true; }
     runIntent(st, repaint, () => putOn(ctx.account, o, p, v.row.slot), t('bag.equipping'), () => tell(t(huntEquipOf(o).some((x) => x.piece === p.id) ? 'summary.rr_coming' : 'summary.rr_worn')), o);
     return true;
   }

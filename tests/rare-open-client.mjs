@@ -181,7 +181,7 @@ async function pure(base) {
   is('RC-6 a boss leads the first kills', D.highlightsOf({}, new Map([[0, { first: ['drain_rat', 'sump_slime', 'culvert_bat', 'cistern_spider', 'rat_king'] }]]), []).map((x) => x[1])[0], D.highlightsOf({}, new Map([[0, { first: ['rat_king'] }]]), [])[0][1]);
   is('RC-6 the first kills are in one order from any hero', [kills([1, 0]), kills([0, 1]).length], [kills([0, 1]), 2]);
   is('RC-6 the header is the same from any hero', heads([back, three]), heads([three, back]));
-  is('RC-6 a running hunt says the Depth it stands at, a finished one its deepest', [C.depthSaid({ deep: 5, held: 2 }, true), C.depthSaid({ deep: 5, held: 2 }, false), C.depthSaid({ deep: null, held: 2 }, false), C.depthSaid(null, true)], [2, 5, 2, 0]);
+  is('RC-6 a running hunt says the Depth it stands at and its deepest, a finished one its deepest', [C.depthSaid({ deep: 5, held: 2 }, true), C.depthSaid({ deep: 5, held: 2 }, false), C.depthSaid({ deep: null, held: 2 }, false), C.depthSaid(null, true)].map((x) => [x.now, x.deep]), [[2, 5], [0, 5], [0, 2], [0, 0]]);
   is('RC-6 no death is told without the report\'s', [C.deathsOf(cs, { id: SID }), C.deathsOf(cs, { id: SID, report: { deaths: [[310, 0, null]] } })], [[], [{ xp: 310, saved: 0, blessings: null, monster: null }]]);
   /* RC-7: the report's own numbers, from the hunt's tally through the kept card to the hero's column */
   const { sanitizeSummary: keep } = await load('src/session/hunt-summaries.js'), { buildSummary } = await load('src/hunt-view/summary-model.js');
@@ -350,7 +350,7 @@ const MUTANTS = [
   ['RC-10 the hero lit in an earlier report stays lit', RS, 'st.card = card; st.hero = null;', 'st.card = card;'],
   ['RC-10 a report opened again lights the last hero', RS, 'if (again) { st.hero = null; st.suited = null; }', ''],
   ['RC-6 half the hunt is told as all of it', RD, "k === 'ms' ? v : '\\u2014'", 'v'],
-  ['RC-6 a running hunt says its deepest Depth', 'src/shell/windows/report-cards.js', 'live && d.held ? d.held : ', ''],
+  ['RC-6 a running hunt says its deepest Depth', 'src/shell/windows/report-cards.js', 'd && live ? d.held || 0 : 0', '0'],
   ['RC-12 the figures stand over a new Seal', 'src/shell/windows/report-stage.js', 'st.pick === undefined || st.pick === null || gone', 'st.pick === undefined || gone'],
   ['RC-13 the Seal a larger window led with stays open', 'src/shell/windows/report-stage.js', '((again || fold) && st.pick === st.led)', '(again && st.pick === st.led)'],
   ['RC-12 a window opened again keeps what nobody pressed', 'src/shell/windows/report-stage.js', '((again || fold) && st.pick === st.led)', 'false'],

@@ -225,6 +225,11 @@ function tipHtml(i, ctx, tapped) {
    width in this file; the desktop's grid has no box of its own (hunt.css) and measures nothing to page. */
 const PAGED = new WeakSet();
 function atEnd(grid) { return grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 1; }
+/** What to hide at the left and right of a row of columns, `at` px along and `room` px wide, so that none stands cut: [left, right]. Pure. */
+export const wholeColumns = (at, room, pitch, width) => {
+  const first = Math.ceil((at - 1) / pitch) * pitch, last = Math.floor((at + room - width + 1) / pitch) * pitch + width;
+  return last > first ? [Math.max(0, Math.round(first - at)), Math.max(0, Math.round(at + room - last))] : [0, 0];
+};
 function watchPage(el) {
   if (PAGED.has(el)) return;
   PAGED.add(el);
@@ -236,6 +241,9 @@ function watchPage(el) {
     prop(press, 'hidden', !over);
     cls(press, 'is-back', over && atEnd(grid));
     attr(press, 'aria-label', over && atEnd(grid) ? t('widgets.back_to_slot_1') : t('widgets.more_slots'));
+    /* whole slots only: a slice of the next one read as a bar cut off (reviews, 2026-12-31) */
+    const [a, b] = grid.querySelectorAll('.hb-slot'), cut = over && b ? wholeColumns(grid.scrollLeft, grid.clientWidth, b.offsetLeft - a.offsetLeft, a.offsetWidth) : null;
+    style(grid, 'clip-path', cut ? 'inset(0 ' + cut[1] + 'px 0 ' + cut[0] + 'px)' : '');
   };
   new win.ResizeObserver(sync).observe(grid);
   grid.addEventListener('scroll', sync, { passive: true });

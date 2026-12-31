@@ -7,77 +7,93 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 ## v0.3.60 — 2026-12-31 (Deeper Hunts)
 
-**Hunting grounds no longer have a Risk. The Depth Limit takes its place.**
-- Down to Depth 25, the party retreats before a hero dies. Past Depth 25, heroes can die, and the danger grows with every Depth.
-- The Depth Limit goes from 20 to 500 and starts at 25. A party that hunted on Careful or Steady now goes down to 25. A party on Bold keeps its Depth Limit.
-- Rares are 25% more likely past Depth 20 for everyone.
+**The short version.**
+- Every party can now go deeper, down to Depth 500. Heroes can die only past Depth 25, and a death still costs up to 6% of total XP.
+- Spare Rares can be salvaged for parts, and 10 parts add a second Trait to another Rare.
+- Up to 3 more jobs can wait for each hero in Work, and every hero can plant your seeds.
+
+**Your party when you log in.** Your heroes, gear and gold stay as they were.
+- A party that hunted on Careful or Steady could go down to Depth 20. It can now go down to Depth 25, and it still retreats before a hero dies.
+- A party that hunted on Bold keeps the Depth Limit it had. If that is above 25, heroes can die past Depth 25.
+- Optional quests are now open to you in Quests. Anything you have already done can be claimed right away.
+
+**The Depth Limit takes the place of Risk.** Careful, Steady and Bold are gone. The Depth Limit is how deep a party can go. Change it in Hunts.
+- At Depths 1 to 25, the party retreats before a hero dies. From Depth 26, heroes can die, and the danger grows with every Depth.
+- The highest setting is now 500. It was 35.
+- Rares, Very Rares and Signatures are 25% more likely past Depth 20 for every party. Before, only Bold parties had this, at any Depth.
 - Boss fights have no Risk either. The party retreats before a hero dies, and the fight is lost.
 
 **Eight hunting grounds have a danger of their own past Depth 25.** It grows with every Depth.
 - Focus Fire at Mosslight Glade, The Icehouse and The Tanyards: archers and casters all attack the same hero and hit harder. A red arrow marks the hero.
 - Protector at Coppercap Warrens and Krell's Hold: all monsters hit harder, and one in each pack reduces the damage the others take. A blue shield marks it.
-- Reinforcements at The Slake and Pyre Field: all monsters hit harder, and more from the next pack join a long fight.
-- Stalkers at Muster Barrows: they hit much harder and attack the hero with the lowest maximum health.
+- Reinforcements at The Slake and Pyre Field: all monsters hit harder. After about 45 seconds of a fight, more join from the next pack.
+- Stalkers at Muster Barrows: the monsters called Stalkers hit much harder and attack the hero with the lowest maximum health.
 
-**A slain hero comes back to the hunt.** The hero returns after 15 minutes. For the rest of the hunt, the Depth Limit is 5 below the Depth of the death, never below 25. Select Stay in Town to keep the hero home.
+**A slain hero comes back to the hunt after 15 minutes.**
+- The cost of a death is the same as before: up to 6% of total XP, and up to 6% of the progress to the next level of each combat skill. A Blessing halves both. A hero never drops below Level 1.
+- For the rest of the hunt, the Depth Limit is 5 below the Depth of the death, never below 25.
+- To keep the hero in town, select Stay in Town on the slain hero's card. If the party is set to Everyone Returns, a death still ends the hunt for everyone.
 
-**Gold per kill grows more slowly past Depth 22.** XP grows more slowly past Depth 35. Drops are the same.
+**Gold and XP grow more slowly at great Depths.**
+- Past Depth 22, each Depth adds half as much gold per kill as before.
+- Past Depth 35, each Depth adds about a third less XP than one before Depth 35 does.
+- Going deeper still pays more per kill, and drop chances don't fall.
 
-**Spare Rares can be salvaged instead of sold.** Sell gives gold. Salvage gives Weapon Parts or Armor Parts. A salvaged Rare can't be bought back.
-- 10 parts and a gold fee add a second Trait to a Rare. Two Traits come up, and you choose one. The Rare becomes Very Rare, with 10 more Item Levels.
-- Item Details shows, under the Trait, how many of the 10 parts you have.
-- Rare weapons give and take Weapon Parts. All other Rares give and take Armor Parts. Signatures can only be sold.
+**Spare Rares can be salvaged instead of sold.** Sell gives gold. Salvage gives parts. A salvaged Rare can't be bought back.
+- A Rare weapon gives 4 Weapon Parts, and a Very Rare weapon gives 8. Any other Rare gives 1 Armor Part, and any other Very Rare gives 5.
+- 10 parts and a gold fee add a second Trait to a Rare. A weapon takes Weapon Parts, and everything else takes Armor Parts. Two Traits come up, and you choose one.
+- The Rare becomes Very Rare, with 10 more Item Levels.
+- Item Details shows how many of the 10 parts you have. Signatures can't be salvaged.
 
-**Work Queue.** Up to 3 jobs wait behind the one a hero is working on and start by themselves. Press Add to Queue in Work. It's on computers only for now.
+**Work and Storage.**
+- Work Queue: up to 3 jobs wait behind the one a hero is working on and start by themselves. Press Add to Queue in Work.
+- Use for All Heroes: set a food or drink from Storage for your whole party in one press.
+- Supplies shows everything you can use, Storage included.
+- Seeds now go to Storage when bought or earned, so every hero can plant them. Seeds already in your heroes' bags move there too.
+- The House, Work benches and Tempering show which hero holds a material you need, with Move to Storage beside it.
 
-**Use for All Heroes.** Set a food or drink from Storage for your whole party in one press. It's on computers only for now. Supplies now shows everything you can use, Storage included.
+**Early hunting grounds.** This is about The Sewer, Meadowbrook Thicket and Wickstead.
+- Monsters hit harder there. The extra damage grows from Depth 5 to Depth 15. A party that can't hold a Depth retreats, as before.
+- Weapons that need Level 10 add up to 16% damage and healing there. The bonus fades out as heroes outgrow each ground. The Shop shows the change in damage.
 
-**Seeds are shared by all your heroes.** Seeds now go to Storage when bought or earned, so every hero can plant them. Seeds already in your heroes' bags move there too.
+**Daily Reward.** Open Daily Reward from the menu and choose one reward a day for the whole account.
+- It's part of Premium, and every account has Premium during the beta.
+- A missed day costs nothing.
+- A wolf pup comes with the first reward and grows as you claim more.
 
-The House, Work benches and Tempering now show which hero holds a material you need, with Move to Storage beside it.
+**Five Ultimate Abilities changed.**
+- Topple (Club or Hammer) deals 43% more damage.
+- Loose Binding (Grimoire): its copies deal triple damage instead of double.
+- Back From the Page (Grimoire) fights beside you for 20 seconds instead of 12.
+- All Together (Bow) now takes the place of Raking Shot instead of Flame Volley, so you can use it with Flame Volley.
+- Don't Let Go (Javelin & Shield) now takes the place of Finishing Throw instead of Impale, so you can use it with Impale.
 
-**New accounts have a better first day.** First Steps teaches the basics in one short sitting, and every step pays a reward. More quests follow in the Quests window, six of them about Work.
-- First Steps now says why each choice matters: which abilities to use and when, which Talent Tree to follow, which food to bring and how deep to hunt.
-- When you choose your first Talent Tree, the three stand side by side with what each one gives once complete, and what it takes away.
-- The last step ends with First Steps Complete, which shows what the party has done, how long it can keep hunting and what comes next. It's on computers only for now.
-- The first Rare a new account opens has its own window, with what its Trait does and which hero should wear it. It's on computers only for now.
+**New accounts have a better first day.**
+- First Steps teaches the basics in one short sitting and says why each choice matters. Every step pays a reward, and more quests follow in Quests.
 - The first Rat King a new account defeats in The Sewer always drops a Rare.
-- The first hero spends its Talent Points and fills its Action Bar by itself after its first trip to The Sewer, as recruits do from the start. Anything you set yourself stays.
 - A new account's first long hunt refills Stamina once for each hero.
-- Training weapons now glow green, so they are easy to spot in your bag.
-- Already playing? The optional quests are open to you too. Anything you have already done can be claimed right away in Quests.
+- Training weapons glow green, so they are easy to spot in your bag.
 
-**Monsters hit harder in three early hunting grounds.** The extra damage grows from Depth 5 to Depth 15 in The Sewer, Meadowbrook Thicket and Wickstead. A party that can't hold a Depth retreats, as before.
-
-**Level 10 weapons are much stronger early on.** In the same three grounds they add up to 16% damage and healing. The bonus fades out as heroes outgrow each ground. The Shop shows the change in damage.
-
-**Daily Reward.** Open Daily Reward from the menu and choose one reward a day for the whole account. It needs Premium, and every hero has Premium during the beta. A missed day costs nothing. A wolf pup comes with the first reward and grows as you claim more.
-
-**Five Ultimate Abilities are stronger.**
-- Topple deals 43% more damage.
-- Loose Binding's copies deal triple damage instead of double.
-- Back From the Page fights beside you for 20 seconds instead of 12.
-- All Together now takes the place of Raking Shot, so it can stand beside Flame Volley.
-- Don't Let Go now takes the place of Finishing Throw, so it can stand beside Impale.
-
-**More to look back on.**
+**Records.**
 - The Book has a Collection of every Trait, Signature and Rare Drop your account has found, with the chance of each.
 - The Hunt Report compares XP/h and Profit/h with your last hunt on the same ground.
-- Hunts shows the deepest Depth you've reached on each ground, and The Burning Tower with its number of floors.
+- Hunts shows the deepest Depth you've reached on each ground.
 - Defeating Lord Krell gives the title Krellsbane.
 
 **Easier to use.**
+- When a new weapon would lock abilities on the Action Bar, Equip names them first.
 - A hero with a new ability or Talent Points to spend shows a small icon by the portrait. Press it to go there.
 - The Hunt Report can sell, salvage or deposit a Rare as you open its Seal.
-- Seals of the same rarity share one card. It leaves after 45 seconds. A Signature stays until you close it.
+- Seals of the same rarity share one card. The card closes after 45 seconds, and the Seals stay in the bag. A Signature's card stays until you close it.
 - Equip All also uses gear from your other heroes' bags and Storage.
 - A worn Signature that has no effect is marked in Character and Item Details.
-- Computers always show the new interface.
+
+**Phones and tablets.** Work Queue, Use for All Heroes, the First Steps Complete window and the first Rare's window are on computers only for now.
 
 **Fixes.**
 - Heroes no longer jump when the game saves a hunt.
 - The bag counts each rarity of Seal by itself.
-- Gold Collected no longer drops during a hunt.
+- The Gold Collected number no longer goes down during a hunt.
 - Item Details shows its buttons again on a Rare that only helps a hero of another role.
 
 ## v0.3.59 — 2026-12-29 (Frozen Screen Fix)

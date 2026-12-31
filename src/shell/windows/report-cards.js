@@ -47,9 +47,9 @@ export function depthOf(cur, cards) {
   return read(long) || read(cur) || null;
 }
 
-/** The Depth the header names: the deepest a finished hunt reached, and where a hunt still on stands, as the hunt's bar says (review 2026-12-23 H83:
-    "Depth 5" over a bar that read 2). 0 for none. Pure. */
-export const depthSaid = (d, live) => (!d ? 0 : live && d.held ? d.held : Math.max(d.deep || 0, d.held || 0));
+/** The Depths the header names, { now, deep }, 0 for none: where a hunt still on stands, as the hunt's bar says (review 2026-12-23 H83: "Depth 5" over a bar that
+    read 2), and the deepest it reached, the night's best (reviews, 2026-12-31: "Depth 1" over a night that reached 38). Pure. */
+export const depthSaid = (d, live) => { const now = d && live ? d.held || 0 : 0, deep = d ? Math.max(d.deep || 0, d.held || 0) : 0; return { now, deep: deep > now ? deep : 0 }; };
 
 /** A hero's cards of one hunt as one: `main` the card it is told by (its session, its end, its report), `list` all of them, `main` too. */
 export function joinCards(main, list) {

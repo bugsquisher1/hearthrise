@@ -124,7 +124,7 @@ function patchLoad(el, ctx, v, h) {
 }
 
 /* where a line with no press of its own is mended: a supply's menu, or the Inventory */
-const MENDS = Object.freeze({ 'no-food': 'food', food: 'food', food_weak: 'food', 'no-drink': 'drink', drink: 'drink', 'no-shot': 'shot', ammo: 'shot', rune: 'shot', bag: 'inventory', weapon: 'inventory' });
+const MENDS = Object.freeze({ 'no-food': 'food', food: 'food', food_weak: 'food', 'lasts-food': 'food', 'lasts-drink': 'drink', 'no-drink': 'drink', drink: 'drink', 'no-shot': 'shot', ammo: 'shot', rune: 'shot', bag: 'inventory', weapon: 'inventory' });
 
 const supHtml = cellsHtml() + '<ul class="rdy-imbs"></ul><ul class="hi-lines"></ul>' + goldReserveHtml(esc(t('hunts.f_gold_reserve'))) + '<p class="rdy-cost"><span>' + esc(t('depth.supply_cost')) + '</span><b></b></p><p class="hh-intent-msg rdy-said" role="status"></p>';
 

@@ -976,10 +976,21 @@ async function runTests(M) {
     const { lastsOf, ranDry } = await import(pathToFileURL(join(ROOT, 'src/shell/supply-dry.js')).href), H = 3600000, own = (n) => ({ own: { id: 'turnip_juice', name: 'Turnip Juice', n }, store: null });
     const hero = (name, supplies, ms = 10 * H) => ({ slot: name === 'Pell' ? 0 : 1, read: (k) => (k === 'name' ? name : k === 'stamina' ? { ms: 12 * H, max_ms: 12 * H, hunting: true } : null), record: { residue: { huntSummaries: [{ id: 'a', ms, supplies }] } } });
     const pell = hero('Pell', [['turnip_juice', 'own', 100], ['cooked_shrimp', 'own', 900]]), hazel = hero('Hazel', []);
-    eq([lastsOf(pell, 'drink', own(60)), lastsOf(pell, 'drink', own(150)), lastsOf(pell, 'drink', { ...own(60), store: { id: 'thin_turnip_juice' } }), lastsOf(hazel, 'drink', own(60))], [{ item: 'Turnip Juice', ms: 6 * H }, null, null, null], '60 at 10 an hour last 6h; enough, a Shop drink on the bar or no hunt to go by says nothing');
+    eq([lastsOf(pell, 'drink', own(60)), lastsOf(pell, 'drink', own(150)), lastsOf(pell, 'drink', { ...own(60), store: { id: 'thin_turnip_juice' } }), lastsOf(hazel, 'drink', own(60))], [{ item: 'Turnip Juice', ms: 6 * H }, null, null, null], '60 at 10 an hour last 6h; enough, a Shop drink on the bar or a last hunt that used none says nothing');
+    /* the first night, and the one after a night that ran out (reviews, 2026-12-31: 300 food for a hero, gone in under three hours both nights, unsaid) */
+    const eats = (id, name, n) => ({ own: { id, name, n }, store: null }), fresh = { ...hero('Orla', []), record: { residue: { huntSummaries: [] } } }, hungry = hero('Orla', [['cooked_trout', 'own', 300]]);
+    Object.assign(hungry.record.residue.huntSummaries[0], { report: { dry: [['cooked_trout', 2 * H]] } });
+    const first = lastsOf(fresh, 'food', eats('cooked_trout', 'Cooked Trout', 300)), second = lastsOf(hungry, 'food', eats('cooked_trout', 'Cooked Trout', 300));
+    eq([first && first.ms > 2 * H && first.ms < 5 * H, second && second.ms, lastsOf(fresh, 'food', eats('cooked_trout', 'Cooked Trout', 3000)), lastsOf(fresh, 'food', eats('salted_shrimp', 'Salted Shrimp', 3)), lastsOf(fresh, 'food', { ...eats('cooked_trout', 'Cooked Trout', 300), store: { id: 'salted_shrimp' } })],
+      [true, 2 * H, null, null, null], 'a first hunt goes by what an hour of hunting eats, the next by when it ran out');
     const card = (supplies, at) => ({ id: 'a', supplies, report: { dry: [['turnip_juice', at]] } });
     eq(ranDry(new Map([[0, card([['turnip_juice', 'own', 70]], 5 * H)], [1, card([['turnip_juice', 'own', 70]], 4 * H)]]), [pell, hazel]), [['Turnip Juice Ran Out', 'Pell and Hazel, 4h In', 'loss']], 'two heroes, the first to run out');
     eq(ranDry(new Map([[0, card([['turnip_juice', 'own', 70], ['thin_turnip_juice', 'store', 9]], 5 * H)]]), [pell]), [], 'the Shop took over');
+  });
+
+  await t('T12h the report\'s header names the night\'s deepest Depth beside where the hunt stands (reviews, 2026-12-31: "Depth 1" over a night that reached 38)', async () => {
+    const { depthSaid } = await import(pathToFileURL(join(ROOT, 'src/shell/windows/report-cards.js')).href);
+    eq([depthSaid({ held: 1, deep: 38 }, true), depthSaid({ held: 5, deep: 5 }, true), depthSaid({ held: 2, deep: 25 }, false), depthSaid(null, true)], [{ now: 1, deep: 38 }, { now: 5, deep: 0 }, { now: 0, deep: 25 }, { now: 0, deep: 0 }], 'on: both, one when they are the same; over: the deepest');
   });
 
   await t('T12c the Burning Tower (playtest loop 9): its first climb is the press once the chores are done, never for a seat its leader moves', async () => {
@@ -1847,6 +1858,9 @@ async function runTests(M) {
     ok(win.indexOf('hsum-finds hsum-list') > win.indexOf('hsum-when"></p></header>') && win.indexOf('hsum-finds hsum-list') < win.indexOf('+ partyResultHtml()')
       && win.includes("rareLines(root.querySelector('.hsum-finds'), ctx, all.filter((x) => isBigFind(x.p)));") && win.includes('rares = all.filter((x) => !isBigFind(x.p));'),
     'a Very Rare does not lead the summary');
+    const phone = readFileSync(join(M.ROOT, 'src/styles/summary.css'), 'utf8');   /* a phone lays the card out by order: the big find first, a Rare over the rest of the loot (reviews, 2026-12-31) */
+    ok(/\.hsum-card > \.hsum-finds \{ order: 0; \}/.test(phone) && /\.hsum-card > \.hsum-rares, \.hsum-card > \.hsum-loot \{ order: 2; \}/.test(phone), 'on a phone the best find lies under the rows');
+    for (const l of ['', 'pt-BR/', 'pl-PL/']) ok(/cb_wear: '[^']*\{item\}[^']*\{name\}/.test(readFileSync(join(M.ROOT, 'src/data/text/' + l + 'early.js'), 'utf8')), 'the Cache\'s Equip does not name the item it puts on: ' + (l || 'en'));
     ok(away.includes("text(el.querySelector('.hsum-rule'), ruleWords(p, own(a)));"), 'the away card does not say what a Rare\'s Traits do');
   });
 
@@ -1968,6 +1982,7 @@ const MUTANTS = [
   { test: 'WB-1', file: 'src/shell/hunt-after.js', from: "event ? 'away.then_work_event' : 'away.then_work'", to: "'away.then_work'" },
   /* a Very Rare back under Top loot, below the fold (played 2026-12-23) */
   { test: 'R1', file: 'src/shell/windows/hunt-summary.js', from: "    + '<ul class=\"hsum-finds hsum-list\"></ul>'\n", to: '' },
+  { test: 'R1', file: 'src/styles/summary.css', from: '.hsum-card > .hsum-finds { order: 0; }', to: '' },
   { test: 'T-FIN3', file: 'src/shell/back-in-town.js', from: '.sort((a, b) => b.bid - a.bid)', to: '' },
   { test: 'T-FIN3', file: 'src/shell/back-in-town.js', from: "(s.pieces ? spareWords(s, Array.isArray(s.per) && s.per.length > 1 ? 2 : 3) : s.words)", to: 's.words' },
   { test: 'A5', file: 'src/hunt-view/summary-recorder.js', from: 'if (a.sid !== s.id && !trainedBy(s.hunt)) a.fresh = null;', to: '' },

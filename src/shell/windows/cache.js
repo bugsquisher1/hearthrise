@@ -279,7 +279,7 @@ renderCache.patch = function patchCache(body, ctx) {
   cls(msg, 'is-short', !sc.msg && !!(short || off) && !c.loading);
   const press = (act, on, words, dead) => { const b = root.querySelector('[data-hs-act="' + act + '"]'); prop(b, 'hidden', !on); if (words !== undefined) text(b, words); prop(b, 'disabled', sc.pending || !!dead); attr(b, 'data-off-why', dead || null); };
   const wear = !!wearOps(sc.wear);
-  press('cb-wear', wear && !going, wear ? t('early.cb_wear', { name: nameOf(sc.wear.to) }) : '');
+  press('cb-wear', wear && !going, wear ? t('early.cb_wear', { item: itemName(sc.wear.item), name: nameOf(sc.wear.to) }) : '');
   press('cb-sell', sealed && bid !== null && !going && !asks, askStands(sc, 'sell:' + v.item) ? t('controls.sure') : t('early.cb_sell', { gold: gold(bid || 0) }));
   press('cb-open', sealed && !going && !asks, v.fee === null ? t('sinks.cache_open') : t('sinks.cache_open_for', { gold: gold(v.fee) }), short || off);
   /* one cache is one press: Open leads then, and Open All is not drawn */

@@ -1,71 +1,87 @@
 ## v0.3.60 — 2026-12-31 (Głębsze polowania)
 
-**Łowiska nie mają już Ryzyka. Zastępuje je Limit Głębi.**
-- Do Głębi 25 drużyna wycofuje się, zanim bohater zginie. Poniżej Głębi 25 bohaterowie mogą zginąć, a zagrożenie rośnie z każdą Głębią.
-- Limit Głębi wynosi od 20 do 500, na początku 25. Drużyna, która polowała przy Ostrożnym lub Zwykłym Ryzyku, schodzi teraz do Głębi 25. Drużyna przy Śmiałym Ryzyku zachowuje swój Limit Głębi.
-- Poniżej Głębi 20 Rzadkie przedmioty trafiają się o 25% częściej u wszystkich.
+**W skrócie.**
+- Każda drużyna może teraz schodzić głębiej, aż do Głębi 500. Bohaterowie mogą zginąć tylko poniżej Głębi 25, a śmierć nadal kosztuje do 6% całego XP.
+- Zbędne Rzadkie przedmioty można przetworzyć na części, a 10 części dodaje drugą Cechę do innego Rzadkiego przedmiotu.
+- W oknie Praca na każdego bohatera może czekać do 3 kolejnych prac, a twoje nasiona może sadzić każdy bohater.
+
+**Twoja drużyna po zalogowaniu.** Twoi bohaterowie, ekwipunek i złoto zostają bez zmian.
+- Drużyna, która polowała przy Ostrożnym lub Zwykłym Ryzyku, mogła zejść do Głębi 20. Teraz może zejść do Głębi 25 i nadal wycofuje się, zanim bohater zginie.
+- Drużyna, która polowała przy Śmiałym Ryzyku, zachowuje swój Limit Głębi. Jeśli jest większy niż 25, bohaterowie mogą zginąć poniżej Głębi 25.
+- W oknie Misje czekają teraz na ciebie misje opcjonalne. Nagrody za to, co już masz za sobą, odbierzesz od razu.
+
+**Limit Głębi zastępuje Ryzyko.** Nie ma już Ostrożnego, Zwykłego ani Śmiałego Ryzyka. Limit Głębi to największa Głębia, na którą drużyna może zejść. Zmienisz go w oknie Polowania.
+- Od Głębi 1 do 25 drużyna wycofuje się, zanim bohater zginie. Od Głębi 26 bohaterowie mogą zginąć, a zagrożenie rośnie z każdą Głębią.
+- Najwyższe ustawienie to teraz 500. Wcześniej było to 35.
+- Rzadkie, Bardzo Rzadkie i Unikatowe przedmioty mają poniżej Głębi 20 o 25% większą szansę wypaść, w każdej drużynie. Wcześniej miały ją tylko drużyny przy Śmiałym Ryzyku, na każdej Głębi.
 - Walki z bossami też nie mają już Ryzyka. Drużyna wycofuje się, zanim bohater zginie, a walka jest wtedy przegrana.
 
 **Osiem łowisk ma własne zagrożenie poniżej Głębi 25.** Rośnie z każdą Głębią.
 - Wspólny cel na łowiskach Polana Mchoświatła, Lodownia i Garbarnie: strzelcy i czarownicy atakują tego samego bohatera i uderzają mocniej. Bohatera oznacza czerwona strzałka.
 - Obrońca na łowiskach Nory Miedzianego Łba i Twierdza Krella: wszystkie potwory uderzają mocniej, a jeden w każdej grupie zmniejsza obrażenia zadawane pozostałym. Oznacza go niebieska tarcza.
-- Posiłki na łowiskach Grzęzawisko i Pole Stosów: wszystkie potwory uderzają mocniej, a do długiej walki dołączają kolejne z następnej grupy.
-- Tropiciele na łowisku Kurhany Kompanii: uderzają dużo mocniej i atakują bohatera o najniższym maksymalnym zdrowiu.
+- Posiłki na łowiskach Grzęzawisko i Pole Stosów: wszystkie potwory uderzają mocniej. Po około 45 sekundach walki dołączają kolejne z następnej grupy.
+- Tropiciele na łowisku Kurhany Kompanii: potwory zwane Tropicielami uderzają dużo mocniej i atakują bohatera o najniższym maksymalnym zdrowiu.
 
-**Zabity bohater wraca na polowanie.** Bohater wraca po 15 minutach. Do końca polowania Limit Głębi jest o 5 mniejszy niż Głębia, na której zginął, ale nie mniejszy niż 25. Wybierz Zostań w mieście, aby bohater nie wracał.
+**Zabity bohater wraca na polowanie po 15 minutach.**
+- Śmierć kosztuje tyle co wcześniej: do 6% całego XP i do 6% postępu do następnego poziomu każdej umiejętności bojowej. Błogosławieństwo zmniejsza obie straty o połowę. Bohater nigdy nie spada poniżej Poziomu 1.
+- Do końca polowania Limit Głębi jest o 5 mniejszy niż Głębia, na której bohater zginął, ale nie mniejszy niż 25.
+- Aby bohater został w mieście, wybierz Zostań w mieście na karcie zabitego bohatera. Jeśli drużyna ma ustawione Wszyscy wracają, śmierć nadal kończy polowanie dla wszystkich.
 
-**Złoto za zabicie rośnie wolniej poniżej Głębi 22.** XP rośnie wolniej poniżej Głębi 35. Łupy się nie zmieniają.
+**Złoto i XP rosną wolniej na dużych Głębiach.**
+- Poniżej Głębi 22 każda Głębia dodaje o połowę mniej złota za zabicie niż wcześniej.
+- Poniżej Głębi 35 każda Głębia dodaje o około jedną trzecią mniej XP niż Głębie do 35.
+- Głębsze polowanie nadal daje więcej za każde zabicie, a szanse na łupy nie spadają.
 
-**Zbędne Rzadkie przedmioty można przetworzyć zamiast sprzedawać.** Sprzedaż daje złoto. Przetworzenie daje części broni lub części pancerza. Przetworzonego przedmiotu nie można odkupić.
-- Za 10 części i opłatę w złocie dodasz drugą Cechę do Rzadkiego przedmiotu. Pojawią się dwie Cechy, wybierasz jedną. Przedmiot staje się Bardzo Rzadki, a jego poziom rośnie o 10.
-- Opis przedmiotu pokazuje pod Cechą, ile z 10 części już masz.
-- Rzadka broń daje części broni i ich wymaga. Pozostałe Rzadkie przedmioty dają części pancerza i ich wymagają. Przedmioty Unikatowe można tylko sprzedać.
+**Zbędne Rzadkie przedmioty można przetworzyć zamiast sprzedawać.** Sprzedaż daje złoto. Przetworzenie daje części. Przetworzonego przedmiotu nie można odkupić.
+- Rzadka broń daje 4 części broni, a Bardzo Rzadka 8. Każdy inny Rzadki przedmiot daje 1 część pancerza, a każdy inny Bardzo Rzadki 5.
+- Za 10 części i opłatę w złocie dodasz drugą Cechę do Rzadkiego przedmiotu. Broń wymaga części broni, a wszystko inne części pancerza. Pojawią się dwie Cechy, wybierasz jedną.
+- Przedmiot staje się Bardzo Rzadki, a jego Poziom przedmiotu rośnie o 10.
+- Opis przedmiotu pokazuje, ile z 10 części już masz. Przedmiotów Unikatowych nie można przetworzyć.
 
-**Kolejka prac.** Za pracą, którą bohater właśnie wykonuje, mogą czekać 3 kolejne. Zaczynają się same. Naciśnij Dodaj do kolejki w oknie Praca. Na razie tylko na komputerze.
+**Praca i Magazyn.**
+- Kolejka prac: za pracą, którą bohater właśnie wykonuje, może czekać do 3 kolejnych. Zaczynają się same. Kliknij Dodaj do kolejki w oknie Praca.
+- Dodaj wszystkim bohaterom: jednym naciśnięciem ustawisz jedzenie lub napój z Magazynu dla całej drużyny.
+- Zapasy pokazują wszystko, czego możesz użyć, także z Magazynu.
+- Kupione i zdobyte nasiona trafiają teraz do Magazynu, więc każdy bohater może je sadzić. Nasiona z toreb twoich bohaterów też tam trafią.
+- Dom, warsztaty w Pracy i Hartowanie pokazują, który bohater ma brakujący materiał, a obok jest Przenieś do Magazynu.
 
-**Dodaj wszystkim bohaterom.** Jednym naciśnięciem ustawisz jedzenie lub napój z Magazynu dla całej drużyny. Na razie tylko na komputerze. Zapasy pokazują teraz wszystko, czego możesz użyć, także z Magazynu.
+**Wczesne łowiska.** Dotyczy to Kanałów, Gąszczu Meadowbrook i Wickstead.
+- Potwory biją tam mocniej. Dodatkowe obrażenia rosną od Głębi 5 do 15. Drużyna, która nie wytrzymuje na danej Głębi, wycofuje się jak dotąd.
+- Broń wymagająca Poziomu 10 daje tam do 16% więcej obrażeń i leczenia. Premia maleje, gdy bohaterowie przerastają łowisko. Sklep pokazuje zmianę obrażeń.
 
-**Nasiona są wspólne dla wszystkich bohaterów.** Kupione i zdobyte nasiona trafiają teraz do Magazynu, więc każdy bohater może je sadzić. Nasiona z toreb twoich bohaterów też tam trafią.
+**Nagroda dzienna.** Otwórz okno Nagroda dzienna z menu i wybierz jedną nagrodę dziennie dla całego konta.
+- To część Premium, a w czasie bety każde konto ma Premium.
+- Opuszczony dzień nic nie kosztuje.
+- Z pierwszą nagrodą przychodzi wilcze szczenię, które rośnie z kolejnymi odebranymi nagrodami.
 
-Dom, warsztaty w Pracy i Hartowanie pokazują teraz, który bohater ma brakujący materiał, a obok jest Przenieś do Magazynu.
+**Pięć zdolności ostatecznych się zmieniło.**
+- Powalenie (Maczuga lub młot) zadaje o 43% więcej obrażeń.
+- Luźna Oprawa (Grymuar): jej kopie zadają potrójne obrażenia zamiast podwójnych.
+- Powrót z Kart (Grymuar) walczy u twojego boku przez 20 sekund zamiast 12.
+- Wszyscy Razem (Łuk) zajmuje teraz miejsce Przeszywającego Strzału zamiast Salwy Płomieni, więc możesz używać tej zdolności razem z Salwą Płomieni.
+- Nie Puszczaj (Oszczep i Tarcza) zajmuje teraz miejsce Rzutu Dobijającego zamiast Przebicia, więc możesz używać tej zdolności razem z Przebiciem.
 
-**Nowe konta mają lepszy pierwszy dzień.** Pierwsze kroki uczą podstaw za jednym razem, a każdy krok daje nagrodę. Kolejne misje czekają w oknie Misje, sześć z nich dotyczy Pracy.
-- Pierwsze kroki wyjaśniają teraz, dlaczego każdy wybór ma znaczenie: których zdolności używać i kiedy, którym drzewkiem talentów iść, jakie jedzenie zabrać i jak głęboko polować.
-- Gdy wybierasz pierwsze drzewko talentów, trzy drzewka stoją obok siebie. Przy każdym widać, co daje po ukończeniu, a co odbiera.
-- Ostatni krok kończy się oknem „Pierwsze kroki ukończone”. Pokazuje ono, co drużyna już osiągnęła, jak długo może jeszcze polować i co ją czeka. Na razie tylko na komputerze.
-- Pierwszy Rzadki przedmiot otwarty na nowym koncie ma własne okno. Pokazuje, co robi jego Cecha i który bohater powinien go założyć. Na razie tylko na komputerze.
+**Nowe konta mają lepszy pierwszy dzień.**
+- Pierwsze kroki uczą podstaw za jednym razem i wyjaśniają, dlaczego każdy wybór ma znaczenie. Każdy krok daje nagrodę, a kolejne misje czekają w oknie Misje.
 - Pierwszy Król Szczurów pokonany w Kanałach na nowym koncie zawsze zostawia Rzadki przedmiot.
-- Pierwszy bohater sam wydaje punkty talentów i zapełnia pasek akcji po pierwszej wyprawie do Kanałów, tak jak rekruci od początku. To, co ustawisz samodzielnie, zostaje.
 - Pierwsze długie polowanie na nowym koncie raz odnawia wigor każdego bohatera.
-- Broń treningowa świeci teraz na zielono, więc łatwo ją znaleźć w torbie.
-- Grasz już od dawna? Misje opcjonalne są też dla ciebie. Nagrody za to, co już masz za sobą, odbierzesz od razu w oknie Misje.
+- Broń treningowa świeci na zielono, więc łatwo ją znaleźć w torbie.
 
-**Potwory biją mocniej na trzech wczesnych łowiskach.** Dodatkowe obrażenia rosną od Głębi 5 do 15 w Kanałach, Gąszczu Meadowbrook i Wickstead. Drużyna, która nie wytrzymuje na danej Głębi, wycofuje się jak dotąd.
-
-**Broń od 10. poziomu jest na początku dużo silniejsza.** Na tych trzech łowiskach daje do 16% więcej obrażeń i leczenia. Premia maleje, gdy bohaterowie przerastają łowisko. Sklep pokazuje zmianę obrażeń.
-
-**Nagroda dzienna.** Otwórz okno Nagroda dzienna z menu i wybierz jedną nagrodę dziennie dla całego konta. Wymaga Premium, a w czasie bety każdy bohater ma Premium. Opuszczony dzień nic nie kosztuje. Z pierwszą nagrodą przychodzi wilcze szczenię, które rośnie z kolejnymi odebranymi nagrodami.
-
-**Pięć zdolności ostatecznych jest silniejszych.**
-- Powalenie zadaje o 43% więcej obrażeń.
-- Kopie Luźnej Oprawy zadają potrójne obrażenia zamiast podwójnych.
-- Powrót z Kart walczy u twojego boku przez 20 sekund zamiast 12.
-- Wszyscy Razem zajmuje teraz miejsce Przeszywającego Strzału, więc może stać obok Salwy Płomieni.
-- Nie Puszczaj zajmuje teraz miejsce Rzutu Dobijającego, więc może stać obok Przebicia.
-
-**Więcej wspomnień.**
+**Rekordy.**
 - Księga ma Kolekcję wszystkich Cech, przedmiotów Unikatowych i rzadkich łupów znalezionych na twoim koncie, z szansą na każdy z nich.
 - Raport z polowania porównuje XP/h i Zysk/h z twoim ostatnim polowaniem na tym samym łowisku.
-- Polowania pokazują największą Głębię osiągniętą na każdym łowisku oraz Płonącą Wieżę z liczbą pięter.
+- Polowania pokazują największą Głębię osiągniętą na każdym łowisku.
 - Pokonanie Lorda Krella daje tytuł Zguba Krella.
 
 **Łatwiejsza obsługa.**
-- Bohater z nową zdolnością lub punktami talentów do wydania ma małą ikonę przy portrecie. Naciśnij ją, aby tam przejść.
+- Gdy nowa broń zablokowałaby zdolności na pasku akcji, przycisk Załóż najpierw je wymienia.
+- Bohater z nową zdolnością lub punktami talentów do wydania ma małą ikonę przy portrecie. Kliknij ją, aby tam przejść.
 - W Raporcie z polowania sprzedasz, przetworzysz lub odłożysz Rzadki przedmiot zaraz po otwarciu Pieczęci.
-- Pieczęcie tej samej rzadkości mają jedną wspólną kartę. Znika po 45 sekundach. Karta przedmiotu Unikatowego zostaje, dopóki jej nie zamkniesz.
+- Pieczęcie tej samej rzadkości mają jedną wspólną kartę. Karta zamyka się po 45 sekundach, a Pieczęcie zostają w torbie. Karta przedmiotu Unikatowego zostaje, dopóki jej nie zamkniesz.
 - Załóż wszystko używa też ekwipunku z toreb innych bohaterów i z Magazynu.
 - Założony przedmiot Unikatowy, który nie działa, jest oznaczony w oknie Postać i w Opisie przedmiotu.
-- Na komputerze gra zawsze pokazuje nowy interfejs.
+
+**Telefony i tablety.** Kolejka prac, Dodaj wszystkim bohaterom, okno „Pierwsze kroki ukończone” i okno pierwszego Rzadkiego przedmiotu są na razie tylko na komputerze.
 
 **Poprawki.**
 - Bohaterowie nie przeskakują już, gdy gra zapisuje polowanie.

@@ -91,7 +91,7 @@ export const EARLY = {
   cb_opened: 'Otwarte skrzynki',
   cb_owned: 'Masz już taki sam lub lepszy',
   cb_sell: 'Sprzedaj za {gold}',
-  cb_wear: 'Załóż: {name}',
+  cb_wear: 'Załóż: {item} ({name})',
   cb_worn: 'Założono: {name}',
   cb_ask_sell: 'Sprzedać zamkniętą skrzynkę za {gold}?',
   cb_owed: 'Wybierz nagrodę ze skrzynki',

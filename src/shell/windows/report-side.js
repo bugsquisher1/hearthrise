@@ -240,7 +240,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   cls(q('.rp-kick'), 'is-live', !!cur && (!!cur.live || !!ret));
   const deep = depthSaid(depthOf(cur, cards), !!cur && !!cur.live);
   const whose = cur && heroes.length > 1 && list.length === 1 ? nameOf(cs) : '';
-  text(q('.rp-depth-words'), [ret && cur.live && !(deep && whose) ? t(ON[kindOf(cur)] || 'early.wb_still') : '', deep ? t('summary.rp_depth', { depth: deep }) : '', whose].filter(Boolean).join('  ·  '));
+  text(q('.rp-depth-words'), [ret && cur.live && !(deep.now + deep.deep && whose) ? t(ON[kindOf(cur)] || 'early.wb_still') : '', deep.now ? t('summary.rp_depth', { depth: deep.now }) : '', deep.deep ? t('early.rd_deepest') + ' ' + deep.deep : '', whose].filter(Boolean).join('  ·  '));
   const early = leftEarly(cur, list);
   text(q('.rp-gone'), early); prop(q('.rp-gone'), 'hidden', !early);
   rows(q('.rp-figs'), end && end.kind === 'train' ? trainFigures(cur) : sums ? sums.figs : [], { key: (f) => f[0], build: () => element(doc, '<div><dt></dt><dd></dd><dd class="rp-sub"></dd></div>'),

@@ -1,76 +1,92 @@
 ## v0.3.60 — 2026-12-31 (Caçadas Mais Fundas)
 
-**As áreas de caça não têm mais Risco. O Limite de Profundidade ocupa o lugar dele.**
-- Até a Profundidade 25, o grupo recua antes que um herói morra. Além da Profundidade 25, heróis podem morrer, e o perigo aumenta a cada Profundidade.
-- O Limite de Profundidade vai de 20 a 500 e começa em 25. Um grupo que caçava no Cauteloso ou no Firme agora vai até a 25. Um grupo no Ousado mantém seu Limite de Profundidade.
-- Além da Profundidade 20, itens raros aparecem com 25% mais frequência para todos.
+**Em resumo.**
+- Todo grupo agora pode ir mais fundo, até a Profundidade 500. Os heróis só podem morrer além da Profundidade 25, e uma morte ainda custa até 6% do XP total.
+- Raros que sobram podem ser reciclados em peças, e 10 peças adicionam um segundo Traço a outro Raro.
+- Até 3 serviços a mais podem esperar por cada herói em Trabalho, e todo herói pode plantar suas sementes.
+
+**Seu grupo quando você entrar.** Seus heróis, equipamentos e ouro continuam como estavam.
+- Um grupo que caçava no Cauteloso ou no Firme podia ir até a Profundidade 20. Agora ele pode ir até a 25, e ainda recua antes que um herói morra.
+- Um grupo que caçava no Ousado mantém o Limite de Profundidade que tinha. Se ele for maior que 25, os heróis podem morrer além da Profundidade 25.
+- As missões opcionais agora estão abertas para você em Missões. O que você já fez pode ser resgatado na hora.
+
+**O Limite de Profundidade ocupa o lugar do Risco.** Cauteloso, Firme e Ousado não existem mais. O Limite de Profundidade é até onde o grupo pode ir. Mude-o em Caçadas.
+- Da Profundidade 1 à 25, o grupo recua antes que um herói morra. A partir da 26, heróis podem morrer, e o perigo aumenta a cada Profundidade.
+- O valor máximo agora é 500. Antes era 35.
+- Raros, Muito Raros e itens Exclusivos têm 25% mais chance de cair além da Profundidade 20, para todos os grupos. Antes, só grupos no Ousado tinham isso, em qualquer Profundidade.
 - As lutas contra chefes também não têm mais Risco. O grupo recua antes que um herói morra, e a luta conta como derrota.
 
 **Oito áreas de caça têm um perigo próprio além da Profundidade 25.** Ele aumenta a cada Profundidade.
-- Fogo Concentrado na Clareira do Musgo-luz, na Casa do Gelo e nos Curtumes: arqueiros e conjuradores atacam todos o mesmo herói e batem mais forte. Uma seta vermelha marca o herói.
+- Fogo Concentrado na Clareira do Musgo-luz, na Casa do Gelo e nos Curtumes: todos os arqueiros e conjuradores atacam o mesmo herói e batem mais forte. Uma seta vermelha marca o herói.
 - Guarda do Bando nas Tocas do Testa-de-Cobre e na Fortaleza do Krell: todos os monstros batem mais forte, e um de cada bando reduz o dano que os outros sofrem. Um escudo azul marca esse monstro.
-- Reforços no Lodaçal e no Campo das Piras: todos os monstros batem mais forte, e outros do próximo bando entram em uma luta longa.
-- Espreitadores nos Túmulos da Companhia: batem muito mais forte e atacam o herói com a menor vida máxima.
+- Reforços no Lodaçal e no Campo das Piras: todos os monstros batem mais forte. Depois de uns 45 segundos de luta, outros do próximo bando entram.
+- Espreitadores nos Túmulos da Companhia: os monstros chamados Espreitadores batem muito mais forte e atacam o herói com a menor vida máxima.
 
-**Um herói morto volta para a caçada.** O herói volta após 15 minutos. Pelo resto da caçada, o Limite de Profundidade fica 5 abaixo da Profundidade em que ele morreu, nunca abaixo de 25. Selecione Ficar na Cidade para manter o herói em casa.
+**Um herói morto volta para a caçada após 15 minutos.**
+- Uma morte custa o mesmo que antes: até 6% do XP total e até 6% do progresso para o próximo nível de cada habilidade de combate. Uma Bênção corta os dois pela metade. Um herói nunca cai abaixo do Nível 1.
+- Pelo resto da caçada, o Limite de Profundidade fica 5 abaixo da Profundidade em que o herói morreu, nunca abaixo de 25.
+- Para manter o herói na cidade, selecione Ficar na Cidade no cartão do herói morto. Se o grupo estiver em Todos Voltam, uma morte ainda encerra a caçada para todos.
 
-**O ouro por abate cresce mais devagar além da Profundidade 22.** O XP cresce mais devagar além da Profundidade 35. Os espólios não mudam.
+**Ouro e XP crescem mais devagar nas grandes Profundidades.**
+- Além da Profundidade 22, cada Profundidade adiciona metade do ouro por abate que adicionava antes.
+- Além da Profundidade 35, cada Profundidade adiciona cerca de um terço a menos de XP do que adicionava até a 35.
+- Ir mais fundo ainda paga mais por abate, e as chances de espólio não caem.
 
-**Raros que sobram podem ser reciclados em vez de vendidos.** Vender dá ouro. Reciclar dá Peças de Arma ou Peças de Armadura. Um Raro reciclado não pode ser recomprado.
-- 10 peças e uma taxa em ouro adicionam um segundo Traço a um Raro. Aparecem dois Traços, e você escolhe um. O Raro passa a ser Muito Raro, com 10 Níveis de Item a mais.
-- Os Detalhes do Item mostram, abaixo do Traço, quantas das 10 peças você já tem.
-- Armas Raras dão e usam Peças de Arma. Todos os outros Raros dão e usam Peças de Armadura. Itens Exclusivos só podem ser vendidos.
+**Raros que sobram podem ser reciclados em vez de vendidos.** Vender dá ouro. Reciclar dá peças. Um Raro reciclado não pode ser recomprado.
+- Uma arma Rara dá 4 Peças de Arma, e uma arma Muito Rara dá 8. Qualquer outro Raro dá 1 Peça de Armadura, e qualquer outro Muito Raro dá 5.
+- 10 peças e uma taxa em ouro adicionam um segundo Traço a um Raro. Uma arma usa Peças de Arma, e todo o resto usa Peças de Armadura. Aparecem dois Traços, e você escolhe um.
+- O Raro passa a ser Muito Raro, com 10 Níveis de Item a mais.
+- Os Detalhes do Item mostram quantas das 10 peças você já tem. Itens Exclusivos não podem ser reciclados.
 
-**Fila de Serviços.** Até 3 serviços esperam atrás do que o herói está fazendo e começam sozinhos. Pressione Adicionar à Fila em Trabalho. Por enquanto, só no computador.
+**Trabalho e Depósito.**
+- Fila de Serviços: até 3 serviços esperam atrás do que o herói está fazendo e começam sozinhos. Pressione Adicionar à Fila em Trabalho.
+- Usar em Todos os Heróis: defina uma comida ou bebida do Depósito para o grupo inteiro de uma só vez.
+- Suprimentos mostra tudo o que você pode usar, incluindo o que está no Depósito.
+- Sementes compradas ou ganhas agora vão para o Depósito, e todo herói pode plantá-las. As que já estavam nas bolsas dos seus heróis também vão para lá.
+- A Casa, as bancadas do Trabalho e a Têmpera mostram qual herói está com o material que falta, com Mover para o Depósito ao lado.
 
-**Usar em Todos os Heróis.** Defina uma comida ou bebida do Depósito para o grupo inteiro de uma só vez. Por enquanto, só no computador. Suprimentos agora mostra tudo o que você pode usar, incluindo o Depósito.
+**Primeiras áreas de caça.** Isto vale para o Esgoto, o Matagal de Meadowbrook e Wickstead.
+- Os monstros batem mais forte ali. O dano extra cresce da Profundidade 5 à 15. Um grupo que não aguenta uma Profundidade recua, como antes.
+- Armas que exigem Nível 10 dão até 16% a mais de dano e cura ali. O bônus diminui conforme os heróis passam do nível de cada área. A Loja mostra a mudança no dano.
 
-**As sementes são de todos os seus heróis.** Sementes compradas ou ganhas agora vão para o Depósito, e todo herói pode plantá-las. As que já estavam nas bolsas dos seus heróis também vão para lá.
+**Recompensa Diária.** Abra Recompensa Diária no menu e escolha uma recompensa por dia para a conta inteira.
+- Ela faz parte do Premium, e toda conta tem Premium durante o beta.
+- Um dia perdido não custa nada.
+- Um filhote de lobo vem com a primeira recompensa e cresce conforme você recebe outras.
 
-A Casa, as bancadas do Trabalho e a Têmpera agora mostram qual herói está com o material que falta, com Mover para o Depósito ao lado.
+**Cinco Habilidades Supremas mudaram.**
+- Derrubar (Clava ou Martelo) causa 43% mais dano.
+- Encadernação Solta (Tomo): as cópias causam o triplo do dano, em vez do dobro.
+- De Volta da Página (Tomo) luta ao seu lado por 20 segundos, em vez de 12.
+- Todos Juntos (Arco) agora ocupa o lugar de Tiro Rasante em vez de Saraivada de Fogo, então você pode usá-la com Saraivada de Fogo.
+- Não Solte (Dardo e Escudo) agora ocupa o lugar de Arremesso Final em vez de Empalar, então você pode usá-la com Empalar.
 
-**Contas novas têm um primeiro dia melhor.** Primeiros Passos ensina o básico de uma só vez, e cada passo dá uma recompensa. Outras missões vêm depois na janela Missões, seis delas sobre Trabalho.
-- Primeiros Passos agora explica por que cada escolha importa: quais habilidades usar e quando, qual Árvore de Talentos seguir, que comida levar e até que Profundidade caçar.
-- Na hora de escolher a primeira Árvore de Talentos, as três aparecem lado a lado, com o que cada uma dá quando completa e o que ela tira de você.
-- A última etapa termina com Primeiros Passos Concluídos, que mostra o que o grupo já fez, por quanto tempo ele pode continuar caçando e o que vem depois. Por enquanto, só no computador.
-- O primeiro item Raro que uma conta nova abre tem uma janela própria, com o que o Traço dele faz e qual herói deve usá-lo. Por enquanto, só no computador.
+**Contas novas têm um primeiro dia melhor.**
+- Primeiros Passos ensina o básico de uma só vez e diz por que cada escolha importa. Cada passo dá uma recompensa, e outras missões vêm depois em Missões.
 - O primeiro Rei dos Ratos que uma conta nova derrota no Esgoto sempre deixa cair um Raro.
-- O primeiro herói gasta os Pontos de Talento e preenche a Barra de Ação sozinho depois da primeira ida ao Esgoto, como os recrutas fazem desde o início. O que você definiu continua igual.
 - A primeira caçada longa de uma conta nova recarrega o Vigor de cada herói uma vez.
-- Armas de treino agora brilham em verde, então é fácil achá-las na bolsa.
-- Você já joga? As missões opcionais também estão abertas para você. O que você já fez pode ser resgatado na hora em Missões.
+- Armas de treino brilham em verde, então é fácil achá-las na bolsa.
 
-**Os monstros causam mais dano em três das primeiras áreas de caça.** O dano extra cresce da Profundidade 5 à 15 no Esgoto, no Matagal de Meadowbrook e em Wickstead. Um grupo que não aguenta uma Profundidade recua, como antes.
-
-**Armas de Nível 10 ficaram muito mais fortes no começo.** Nessas três áreas, elas dão até 16% a mais de dano e cura. O bônus diminui conforme os heróis passam do nível de cada área. A Loja mostra a mudança no dano.
-
-**Recompensa Diária.** Abra Recompensa Diária no menu e escolha uma recompensa por dia para a conta inteira. É preciso ter Premium, e todos os heróis têm Premium durante o beta. Um dia perdido não custa nada. Um filhote de lobo vem com a primeira recompensa e cresce conforme você recebe outras.
-
-**Cinco Habilidades Supremas ficaram mais fortes.**
-- Derrubar causa 43% mais dano.
-- As cópias de Encadernação Solta causam o triplo do dano, em vez do dobro.
-- De Volta da Página luta ao seu lado por 20 segundos, em vez de 12.
-- Todos Juntos agora ocupa o lugar de Tiro Rasante, então pode ficar ao lado de Saraivada de Fogo.
-- Não Solte agora ocupa o lugar de Arremesso Final, então pode ficar ao lado de Empalar.
-
-**Mais para relembrar.**
-- O Livro tem uma Coleção com cada Traço, item Exclusivo e item raro que sua conta encontrou, com a chance de cada um.
+**Recordes.**
+- O Livro tem uma Coleção com cada Traço, item Exclusivo e Item Raro que sua conta encontrou, com a chance de cada um.
 - O Relatório da Caçada compara o XP/h e o Lucro/h com a sua última caçada na mesma área.
-- Caçadas mostra a maior Profundidade que você alcançou em cada área, e a Torre Ardente com o número de andares.
+- Caçadas mostra a maior Profundidade que você alcançou em cada área.
 - Derrotar o Lorde Krell dá o título Flagelo do Krell.
 
 **Mais fácil de usar.**
+- Quando uma arma nova bloquearia habilidades da Barra de Ação, Equipar mostra quais são antes.
 - Um herói com uma habilidade nova ou Pontos de Talento para gastar mostra um pequeno ícone ao lado do retrato. Pressione para ir até lá.
 - O Relatório da Caçada pode vender, reciclar ou depositar um Raro assim que você abre o Lacre.
-- Lacres da mesma raridade dividem um só cartão. Ele some depois de 45 segundos. Um item Exclusivo fica até você fechar.
+- Lacres da mesma raridade dividem um só cartão. O cartão fecha depois de 45 segundos, e os Lacres ficam na bolsa. O cartão de um item Exclusivo fica até você fechar.
 - Equipar Tudo também usa equipamentos das bolsas dos seus outros heróis e do Depósito.
 - Um item Exclusivo equipado que não tem efeito aparece marcado em Personagem e em Detalhes do Item.
-- No computador, o jogo sempre mostra a interface nova.
+
+**Celulares e tablets.** Fila de Serviços, Usar em Todos os Heróis, a janela Primeiros Passos Concluídos e a janela do primeiro Raro estão só no computador por enquanto.
 
 **Correções.**
 - Os heróis não pulam mais quando o jogo salva uma caçada.
 - A bolsa conta os Lacres de cada raridade separadamente.
-- O Ouro Coletado não diminui mais durante uma caçada.
+- O número de Ouro Coletado não diminui mais durante uma caçada.
 - Detalhes do Item mostra de novo os botões em um Raro que só ajuda um herói de outra função.
 
 ## v0.3.59 — 2026-12-29 (Correção da tela travada)

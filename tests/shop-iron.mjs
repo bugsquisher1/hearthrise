@@ -522,6 +522,16 @@ async function checks(overrides, shots, opts) {
           await page.waitForTimeout(400);
           const c = buys(s).slice(m);
           if (c.length !== 1 || !/"iron_bar"/.test(c[0].p) || !/"qty":10\b/.test(c[0].p)) fails.push('SI-3 10 of a plain stack sent ' + JSON.stringify(c));
+          /* what a press answered stays on its own tab, also answered after the next one opened (reviews, 2026-12-31) */
+          await wait(page, (w) => !document.querySelector(w + '.sp.is-pending'), W, 4000);
+          const said = () => page.$$eval(W + '.sp-said', (l) => l.map((e) => e.textContent).join('')), here = await said();
+          s.delayMs = 900;
+          await act('sell');
+          await tab(page, 'buy');
+          await page.waitForTimeout(1600);
+          s.delayMs = 300;
+          const there = await said();
+          if (!here || there) fails.push('SI-3 a sale answered over Buy: Sell read ' + JSON.stringify(here) + ', Buy reads ' + JSON.stringify(there));
         }
         if (runs('SI-4')) {
           await tab(page, 'services');
@@ -635,6 +645,7 @@ const MUTANTS = [
   ['SI-7 what stands in the way is cut beside a long name', 'src/styles/iron-shop.css', '.sp-fit-w { display: inline-block; max-width: 100%;', '.sp-fit-w { display: inline-block; max-width: 24px; overflow: hidden; white-space: nowrap;'],
   ['SI-7 every upgrade is a socket in the row', 'src/shell/windows/shop-iron/counter.js', 'const UPGRADES_SHOWN = 5;', 'const UPGRADES_SHOWN = 99;'],
   ['SI-13 four heroes keep the tall stall on a large screen', 'src/styles/iron-shop.css', '.sp-counter.is-picked:has(.sp-fit-row:nth-child(3)) .sp-stage { height: calc(52 * var(--m-ap));', '.sp-counter.is-picked:has(.sp-fit-row:nth-child(9)) .sp-stage { height: calc(52 * var(--m-ap));'],
+  ['SI-3 a sale\'s answer stands over the next tab', 'src/shell/windows/shop-iron.js', "sc.saidOn !== sc.tab && !sc.pending) sc.msg = '';", "false) sc.msg = '';"],
   ['SI-8 a shelf counts as one row', 'src/shell/windows/shop-iron/shelves.js', "const SHELF = 'section';", "const SHELF = 'div';"],
   ['SI-9 the party panel names the sum only', 'src/shell/windows/shop-iron/services.js', "'<b class=\"ik-gold\">' + gold(c.price) + '</b>'", "''"],
   ['SI-10 the limits stand under the spare gear and scroll away', 'src/shell/windows/shop-iron/sell.js', "return { item: null, pan, foot: acts + IK.sec(", "return { item: null, foot: acts, pan: pan + '<div style=\"height:400px\"></div>' + IK.sec("],

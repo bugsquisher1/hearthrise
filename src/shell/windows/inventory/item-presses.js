@@ -16,7 +16,7 @@ import { IK } from '../../../render/iron-kit.js';
 import { ITEMS } from '../../../data/items.js';
 import { OUTFIT_ROWS } from '../../../data/outfits.js';
 import { EQUIP_SLOT_META } from '../../../data/gathering.js';
-import { gold, whole } from '../../../render/format.js';
+import { gold, listWords, whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { piecesOf } from '../../../session/piece-sections.js';
@@ -231,7 +231,7 @@ function askHtml(st, sub, o) {
     for (const r of raiseRows(st.cs, sub.piece)) row(...r);
   } else if (ask.kind === 'hands') {
     q = t('details.ask_hands', { item }); foot = yes(t('controls.equip'));
-    row(t('details.hero'), ask.hero); if (ask.move) row(t('details.why_role'), roleName(ask.move.from) + ' → ' + roleName(ask.move.to)); if (ask.off) row(t('details.removes_k'), ask.off);
+    row(t('details.hero'), ask.hero); if (ask.move) row(t('details.why_role'), roleName(ask.move.from) + ' → ' + roleName(ask.move.to)); if (ask.off) row(t('details.removes_k'), ask.off); if (ask.locks.length) row(t('details.locks'), listWords(ask.locks));
   } else if (ask.kind === 'friend') { q = t('details.ask_give', { item, hero: ask.name }); foot = yes(t('details.give_yes')); suits(); }
   else if (ask.kind === 'burn') { q = t('details.ask_burn', { item }); foot = yes(t('hearth.burn')); }
   else if (ask.kind === 'outfit') {

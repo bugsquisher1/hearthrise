@@ -565,11 +565,11 @@ async function checks(overrides, shots, opts) {
         /* the number itself is typed: Enter saves it, one past the scale is its end, and none puts the one that stands back */
         const box = W + '.hw-limit .hh-step-val', type = async (v) => { await page.click(box, { clickCount: 3 }); await page.keyboard.type(v); await page.keyboard.press('Enter'); }, value = () => page.evaluate((q) => document.querySelector(q).value, box);
         await type('180');
-        if (!(await max(50)) || (await value()) !== '180' || !(await wait(page, (w) => /18\s*\/\s*180/.test(document.querySelector(w + '.hd-depth').innerText), W, 4000))) fails.push('HU-26 a Depth Limit typed ' + JSON.stringify([await value(), await read()]));
+        if (!(await max(50)) || (await value()) !== '180' || !(await wait(page, (w) => /^\s*18$/.test(document.querySelector(w + '[data-read="deep"] b').textContent), W, 4000))) fails.push('HU-26 a Depth Limit typed ' + JSON.stringify([await value(), await read()]));
         const long = await read(), marks = await page.evaluate((w) => [...document.querySelectorAll(w + '.hd-depth .dp-ends > span')].map((e) => { const b = e.getBoundingClientRect(); return [e.textContent, b.left, b.right]; }), W);
         await shot(page, 'hunts-iron-limit-180');
         await type('900');
-        if (!(await wait(page, (w) => /18\s*\/\s*500/.test(document.querySelector(w + '.hd-depth').innerText), W, 8000)) || !(await max(50)) || (await value()) !== '500') fails.push('HU-26 a Depth Limit typed past the end ' + JSON.stringify([await value(), await read()]));
+        if (!(await wait(page, (q) => document.querySelector(q).value === '500', box, 8000)) || !(await max(50))) fails.push('HU-26 a Depth Limit typed past the end ' + JSON.stringify([await value(), await read()]));
         const far = await page.evaluate((w) => [...document.querySelectorAll(w + '.hd-depth .dp-ends > span')].map((e) => { const b = e.getBoundingClientRect(); return [e.textContent, b.left, b.right]; }), W);
         for (const [n, l, want] of [[180, marks, '1,20,40,50'], [500, far, '1,20,40,50']]) if (l.map((x) => x[0]).join() !== want || l.some((x, i) => i && x[1] < l[i - 1][2] + 2)) fails.push('HU-26 the numbers under a bar of ' + n + ' Depths ' + JSON.stringify(l));
         if (long.out || long.cut || (await read()).out) fails.push('HU-26 a long Depth Limit does not fit ' + JSON.stringify([long, await read()]));

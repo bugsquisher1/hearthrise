@@ -22,7 +22,7 @@ import { partyMembershipOf } from '../../session/party-sections.js';
 import { levelOf } from '../../session/character-sections.js';
 import { chartHtml, patchChart, regionOf, lastDepthReached, deepestOn } from './hunt-chart.js';
 import { ironPageHtml } from './hunt-iron-page.js';
-import { modeBest, depthFacts, ofDepths, hover, tipCard, tipLine, tipRow } from './depth-bits.js';
+import { modeBest, depthFacts, hover, tipCard, tipLine, tipRow } from './depth-bits.js';
 import { fitSay } from './hunt-iron-face.js';
 import { patchCrown } from './hunt-crown.js';
 import { withPays, paysTip } from './ground-pays.js';
@@ -101,7 +101,7 @@ export function ledgerLines(list, level, rec) {
    under the Hunt Report's own XP/h) */
 function groundTip(ctx, r, v) {
   const f = depthFacts(ctx.character, r.hunt, { level: v.level, party: v.party, bests: v.bests }), fit = fitWords(r, v.low), own = regionOf(r.hunt);
-  const facts = f ? [['depth.best_xp', f.xpH && whole(f.xpH)], ['depth.best_profit', f.profitH && gold(f.profitH)], ['depth.last', f.last && ofDepths(f.last)], ['depth.deep', f.deep && ofDepths(f.deep)]].filter((x) => x[1]) : [];
+  const facts = f ? [['depth.best_xp', f.xpH && whole(f.xpH)], ['depth.best_profit', f.profitH && gold(f.profitH)], ['depth.last', f.last && whole(f.last)], ['depth.deep', f.deep && whole(f.deep)]].filter((x) => x[1]) : [];
   /* what the ground is great for, and what the pick was read from: this company's own records, or the server's estimate */
   const by = paysTip(r.hunt) + (r.rec ? tipRow(t('hunts.tag_right_level'), t(v.rec.proven && v.rec.proven.hunt === r.hunt ? 'depth.rec_own' : 'depth.rec_guess')) : '');
   return tipCard(r.name, [t('hunts.band_short', { lo: r.band[0], hi: r.band[1] }), fitSay(fit), own && t('hunts.region_' + own)].filter(Boolean).join(' · '),

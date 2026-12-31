@@ -7,7 +7,6 @@
 // party: one Equip, one Sell, one Always sell and one Deposit row for the company, each pressed once, each hero's own intent under it.
 // QA pass 18 P2-5: a Trait piece dropped silently, one icon in the bag. The card names every Rare the hunt found, and what its Traits do.
 //
-//   crewOf(peers, cs)        the account's other heroes home from cs's party (open, seated in it, no hunt open), slot order
 //   companyRows(heroes, townFor)  the card's rows: each hero's own (`townFor(hero, spent)`), folded by companyTown
 //   companyTown(list)        one hero's rows with the crew's folded in: [{ slot, name, town }] -> { steps, primary }; pure
 //   companyPress(ctx, cs, sc, repaint, s, leftOf)  a folded row's press: each hero's own intent for its own step, one after another
@@ -15,19 +14,19 @@
 //   raresOf(peers, cs, cur, newest)  the Rares the card tells: this hero's from its session, and on the newest card the crew's from theirs
 // Display and presses only: every count, value and piece is the server's (the envelopes' sections); the server judges every intent.
 // ════════════════════════════════════════════════════════════════════════
-import { partyMembershipOf } from '../session/party-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { nameOf } from '../session/item-sections.js';
 import { piecesFoundIn } from '../session/piece-sections.js';
 import { RELIEF, covered, roomRow, reliefIntent } from './bag-relief.js';
 export { RELIEF };
 import { SALES_PER_PRESS, alwaysSell, depositPlanned } from './back-in-town.js';
+export { townStepsOf, townAsk } from './back-in-town.js';   // for the Tasks list, which fetches the two together (./widgets/iron-tasks.js)
 import { runIntent } from './intent-words.js';
 import { wearPlan } from './widgets/upgrade-line.js';
 import { gold, whole, listWords } from '../render/format.js';
 import { itemName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
-import { outHunting } from './training-words.js';
+import { crewOf } from './crew.js';
 import { lateImport } from '../utils/late-import.js';
 
 const ACROSS_URL = new URL('./equip-across.js', import.meta.url).href + new URL(import.meta.url).search;
@@ -39,14 +38,6 @@ const FOLD = Object.freeze(['equip', 'choose', 'sell', 'spare', 'always', 'depos
 const CREW_UNIT = Object.freeze({ equip: 'summary.crew_pieces', choose: 'summary.crew_pieces', sell: 'summary.crew_stacks', spare: 'summary.crew_pieces', always: 'summary.crew_items', deposit: 'summary.crew_stacks', materials: 'summary.crew_stacks' });
 /* ...each hero's count kept whole on its line (a wrap never parts "Mirela" from "6 pieces"), the house's dot between them (format.js sepHtml) */
 const NBSP = ' ';
-
-/** THE ACCOUNT'S OTHER HEROES HOME FROM `cs`'S PARTY: open heroes (`peers`, the account's sessions) seated in the same party and not out
-    hunting, in slot order; [] for a hero in no party. Pure over the sections. */
-export function crewOf(peers, cs) {
-  const p = partyMembershipOf(cs);
-  if (!p || !Array.isArray(peers)) return [];
-  return peers.filter((o) => o && o !== cs && (partyMembershipOf(o) || {}).id === p.id && !outHunting(o)).sort((a, b) => a.slot - b.slot);
-}
 
 /** The card's rows for `heroes` (the viewed one first). THE STORE'S DAY FOR TOWN GOODS IS THE ACCOUNT'S (1288-store-day-budget.sql), so each
     hero's Sell is planned on what the Sells before it leave: `townFor(hero, spent)` is its townSteps answer with `spent` gold of the day gone. */

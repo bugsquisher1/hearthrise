@@ -51,7 +51,8 @@ import { heldCard, heldStep, homeFirst, nextPressWords } from '../launcher-coach
 import { coachWindow, coachTab } from '../../data/hunt-tutorial.js';
 import { didOf, ownTown, townOf, townIn } from './hunt-summary-town.js';
 import { depositPlanned, alwaysSell, aloneWay, townAsk } from '../back-in-town.js';
-import { RELIEF, bagHeroOf, crewOf, companyPress, sellOut, raresOf } from '../company-chores.js';
+import { RELIEF, bagHeroOf, companyPress, sellOut, raresOf } from '../company-chores.js';
+import { crewOf } from '../crew.js';
 import { equipUpgrades } from '../widgets/upgrade-line.js';
 import { blessAll } from '../bless-all.js';
 import { t } from '../../render/player-text.js';

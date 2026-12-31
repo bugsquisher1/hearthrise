@@ -23,7 +23,7 @@ import { leavingFor } from '../shell/window-manager.js';
 import { standing, standAgain } from '../shell/start-open.js';
 import { logFor } from '../hunt-view/combat-log.js';
 import { passEnded } from '../hunt-view/summary-recorder.js';
-import { crewOf } from '../shell/company-chores.js';
+import { crewOf } from '../shell/crew.js';
 import { pickHunt, pickedHuntOf } from '../shell/windows/hunt-scratch.js';
 import { FIRST_HUNT } from '../shell/coach-start.js';
 import { firstPartyOf } from '../session/recruit-sections.js';

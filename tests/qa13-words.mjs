@@ -177,7 +177,7 @@ async function pure(base) {
     }
     /* four heroes out of stamina at one instant: the card says it (played: "Jory's hunt ... has ended", "Cade's hunt ... has ended" in System beside it) */
     for (const order of [[0, 1, 2], [2, 1, 0]]) is('QX-END', await run({ viewed: 0, order, why: 'stamina', all: true }), { toasts: [], badges: [0, 0, 0], system: [] }, 'one instant\'s stamina ends, records ' + order);
-    for (const [why, said] of [['stamina', 'Out of stamina'], ['gold_out', 'Gold Reserve Reached'], ['outgrown', 'Ready for the next hunting ground.'], ['heals_out', 'Out of supplies']]) {
+    for (const [why, said] of [['stamina', 'Out of stamina'], ['gold_out', 'Gold Reserve Reached'], ['outgrown', 'Cleared.'], ['heals_out', 'Out of supplies']]) {
       const r = await run({ viewed: 0, order: [1], why, solo: true });
       const end = said.endsWith('.') ? said : said + '.';   /* a reason that is its own sentence keeps one period */
       is('QX-WHY', [r.toasts, r.system], [['Sol’s hunt in Mill Cellar ended. ' + end], ['Sol’s hunt in Mill Cellar ended. ' + end]], 'a hero off screen whose hunt ended ' + why);
@@ -228,7 +228,7 @@ async function pure(base) {
     const series = (o) => BL.seriesLine({ fights: 1, fight: 1, won: 0, paidGold: 0, paidStaminaMs: 120000, ...o });
     is('QX-WORDS', [series({}), series({ won: 1 }), series({ fights: 3, fight: 3, won: 2 })], ['Fight lost. Paid 2m of stamina.', 'Fight won. Paid 2m of stamina.', 'Won 2 of 3 fights. Paid 2m of stamina.'], 'a called room\'s fights');
     const lost = (pm, reason = 'fell_back') => BL.lossLine({ hunt: 'millrace_sewer_called', reason, fight: { boss_pm: pm, fired: {} }, role: 'melee_dps' }).split('\n').slice(0, 2).join(' / ');
-    is('QX-WORDS', [lost(760), lost(490), lost(170), lost(490, 'boss_time')], ['Lost with the boss at 76% HP / Food eaten: 0', 'Lost with adds alive, boss at 49% HP / Area attacks cast: 0', 'Lost with the boss enraged at 17% HP / Food eaten: 0', 'Time up, adds alive, boss at 49% HP / Area attacks cast: 0'], 'where a called fight was lost');
+    is('QX-WORDS', [lost(760), lost(490), lost(170), lost(490, 'boss_time')], ['Lost with the boss at 76% HP / Food eaten: 0', 'Lost with minions alive, boss at 49% HP / Area attacks cast: 0', 'Lost with the boss enraged at 17% HP / Food eaten: 0', 'Time up, minions alive, boss at 49% HP / Area attacks cast: 0'], 'where a called fight was lost');
     is('QX-WORDS', WJ.inputWords({ id: 'meal_b0', face: 'cooked_shrimp', inputs: { shrimp: 1 } }), 'A batch of 146 Cooked Shrimp uses 1 Raw Shrimp', 'a kit\'s inputs');
     is('QX-WORDS', DO.DOLL.find(([s]) => s === 'necklace')[1], 'Necklace', 'the necklace\'s slot');
     is('QX-WORDS', [t('training.to_level', { hours: '1 hour', skill: 'Melee', level: 8 }), t('hunts.plan_is')], ['Melee 8 within 1 hour', '✓ Next Hunt'], 'the training pace and the plan\'s press');

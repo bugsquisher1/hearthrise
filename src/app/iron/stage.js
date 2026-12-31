@@ -161,7 +161,9 @@ export function createStage(win, version) {
   self.untip = () => { tipBox.hidden = true; };
   self.tip = (on, html, beside) => {   // beside: what the card must leave in sight, when that is more than the square itself
     const show = () => {
-      tipBox.innerHTML = html();
+      const says = html();   // '': it says nothing right now
+      if (!says) return self.untip();
+      tipBox.innerHTML = says;
       tipBox.hidden = false;
       const r = (beside || on).getBoundingClientRect(), b = el.getBoundingClientRect(), W = tipBox.offsetWidth, H = tipBox.offsetHeight;
       const left = r.left - b.left - W - 8 > 6 ? r.left - b.left - W - 8 : Math.min(r.right - b.left + 8, b.width - W - 6);

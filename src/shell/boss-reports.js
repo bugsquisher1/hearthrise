@@ -129,7 +129,8 @@ export function createBossMoment({ host, open }) {
       if (!up.over && !CARD.body.waitsFor(el) && !ctx.doc.hidden && !el.matches(':hover')) shown += Math.min(1000, at - last);
       last = at;
       CARD.body.patchCard(el, ctx, up, Math.min(1, shown / STAYS_MS));
-      if (shown >= STAYS_MS) close(ctx);
+      /* its report was read and closed beside it: nothing is left on it but a Rare or a title to answer, and it stood over the next step (played 2026-12-31) */
+      if (shown >= STAYS_MS || (up.over && !up.called && !CARD.body.waitsFor(el) && summaryDone(cs, up.run.id))) close(ctx);
     },
   };
 }

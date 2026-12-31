@@ -661,7 +661,7 @@ async function bossRule({ fails, open, shot }) {
   await shot(o.page, 'boss-fell');
   if (dead !== 'framed rat_king.png Rat King | Defeated | Wins: 4 | Dropped: Kingsgrate') fails.push('IT-13 killed he reads ' + dead);
   const called = [await next('millrace_sewer_called', 'rat_king_called', 560), await next('millrace_sewer_called', 'rat_king_called', 280)].join(' // '), lv = 'framed rat_king.png The Rat King | Boss · Level ' + shownLevelOf(MONSTERS.rat_king) + ' | ';
-  if (called !== lv + '560 / 1,400 | Adds incoming | 2 lines // ' + lv + '280 / 1,400 | Enraged | 2 lines') fails.push('IT-13 past his lines he reads ' + called);
+  if (called !== lv + '560 / 1,400 | Minions incoming | 2 lines // ' + lv + '280 / 1,400 | Enraged | 2 lines') fails.push('IT-13 past his lines he reads ' + called);
   if (o.errors.length) fails.push('IT-13 console errors: ' + o.errors.slice(0, 2).join(' | '));
   await o.ctx.close();
   const off = await open({ ...VIEW, mutateEnv: (e) => KING(e, 'millrace_sewer', 'rat_king', 1120) });

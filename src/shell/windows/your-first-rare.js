@@ -98,7 +98,7 @@ function patch() {
   const { el, ctx, o } = up, p = o.piece, $ = (q) => el.querySelector(q), who = wearersOf(ctx, p), mine = who.find((w) => w.slot === up.pick) || who[0] || null;
   markup($('.yr-art'), itemIconHtml(ctx.glyphs, p)); text($('h3'), pieceName(p)); text($('.yr-top p'), titleOf(p, typeWords(p.base, null)));
   markup($('tbody'), rowsOf(p).map(([k, a, b]) => '<tr><th scope="row">' + esc(k) + '</th><td>' + esc(a) + '</td><td>' + esc(b) + '</td></tr>').join(''));
-  markup($('.yr-trait'), traitRules(p).map((r) => '<b>' + esc(r.head) + '</b><p>' + esc(r.text) + '</p>').join('') + '<small>' + esc(t('early.yr_trait')) + '</small>');
+  markup($('.yr-trait'), traitRules(p).map((r) => '<b>' + esc(r.head) + '</b><p>' + esc(r.text) + '</p>').join('') + '<small>' + esc(t(p.traits.length > 1 ? 'early.yr_traits' : 'early.yr_trait')) + '</small>');
   const box = $('.yr-who');
   markup(box, who.map((w, i) => whoHtml(w, i, w === mine)).join(''));
   for (const w of who) {
@@ -118,7 +118,7 @@ export function openRare(ctx, o) {
   if (up && (!up.el.isConnected || up.o.piece.id !== o.piece.id)) shut();
   if (!up) {
     const el = doc.createElement('div');
-    el.className = 'yr'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'yr-title');
+    el.className = 'yr'; el.setAttribute('data-rar', o.piece.rarity || 'rare'); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'yr-title');
     el.innerHTML = shell();
     up = { el, o, ctx, pick: null, busy: false, msg: '' };
     doc.body.appendChild(el);

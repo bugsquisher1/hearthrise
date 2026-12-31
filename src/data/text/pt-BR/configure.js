@@ -108,6 +108,7 @@ export const CONFIGURE = {
   targets: 'Alvos',
   to_near: 'Inimigos Próximos',
   to_one: '1',
+  to_up_to: 'Até {n}',
   to_area: 'Área de {n}×{n}',
   to_line: 'Linha de {n} Casas',
   to_adjacent: 'Inimigos Adjacentes',

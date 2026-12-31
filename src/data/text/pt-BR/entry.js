@@ -107,6 +107,8 @@ export const ENTRY = {
   weapon_scythe: 'Foice',
   weapon_healer: 'Cajado',
   way_melee: 'Clava, Machadinhas, Foice ou Lâminas Espirituais',
+  way_tank: 'Espada ou Dardo, com Escudo',
+  way_mage: 'Varinha e Grimório, ou Tomo',
   does_mage: 'Causa dano de fogo e gelo à distância.',
   does_ranger: 'Causa dano à distância.',
   does_healer: 'Restaura a vida do grupo.',

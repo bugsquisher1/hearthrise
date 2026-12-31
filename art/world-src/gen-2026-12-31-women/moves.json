@@ -1,0 +1,29 @@
+{
+ "keep": "It keeps facing exactly the same direction the whole time and never turns. The feet stay on the same ground line. Same size, same colors, same dark outline in every frame. No glow, no sparks, no white arc, no motion lines, no trail, no blur, nothing new appears in the picture. The face, the red braid, the steel plate, the blue cloth, the straight sword and the blue shield stay the same.",
+ "clips": {
+  "walk": {
+   "n": 8,
+   "action": "walks in place at a steady pace, the left and right legs stepping one after the other, each foot lifting in turn, the sword held low and still in the same hand and the shield held at its side, a seamless loop."
+  },
+  "attack": {
+   "n": 8,
+   "action": "cuts with the sword: raises the sword up and back over the shoulder, then brings the blade down and forward in one clear cut, the blade always solid gray steel and fully in view, then returns to its stance. The shield stays held still."
+  },
+  "guard": {
+   "n": 6,
+   "action": "blocks a blow with the shield: brings the big shield up in front of the chest and leans in behind it with bent knees, holds it there, then lowers it back to its stance. The sword stays low."
+  },
+  "death": {
+   "n": 8,
+   "action": "is slain: drops to the knees, falls over and lies flat and low on the ground, limp, the sword and the shield fallen flat beside it, and lies completely still."
+  }
+ },
+ "who": {
+  "knight": {
+   "still": "knight.png",
+   "seed": 4720,
+   "canvas": 80,
+   "words": "A battle worn woman knight, a grown woman with a stern weathered face, no helmet, dark copper red hair pulled back tight from the forehead into one thick braid that hangs down in front of the shoulder, heavy dented steel plate armor, layered round pauldrons, a solid plain steel breastplate, chain mail at the neck and hips, a short torn blue cloth over the plate at the waist, a thick leather belt, armored gauntlets and boots. In one hand a straight steel longsword held low with the point down, on the other arm a large kite shield painted deep blue with a gold rim and one gold flame in the middle."
+  }
+ }
+}

@@ -9,6 +9,8 @@ import { coalPixels, dropPixels, piecePixels, puffPixels, ripplePixels } from '.
 const pieces = (kind) => ({ life: 1000, draw: (x, y, age, life, half, alpha) => piecePixels(x, y, age, life, kind, half, alpha) });
 const ripple = (from, to, tones, life = 650) => ({ life, draw: (x, y, age, l, half, alpha) => ripplePixels(x, y, age, l, from, to, tones, half, alpha) });
 
+const UP = 5;   // art px from the tile's foot to where a hero's boots stand (seen in the hunt, 2026-12-31)
+
 /* `on`: 't' plays on the ability's target, else on its caster */
 export const STANCE_FX = Object.freeze({
   bristle: pieces('spike'),
@@ -29,5 +31,5 @@ export const STANCE_FX = Object.freeze({
 export function stanceFx(ev, start) {
   const S = Object.hasOwn(STANCE_FX, ev.ability) ? STANCE_FX[ev.ability] : null, who = S && S.on === 't' && Number.isInteger(ev.t) ? ev.t : ev.u;
   if (!S || !Number.isInteger(who)) return null;
-  return ['back', 'front'].map((half) => ({ start, life: S.life, lift: 0, low: half === 'back', follow: who, ends: who, by: ev.u, paint: ([x, y], age, alpha) => S.draw(x, y, age, S.life, half, alpha) }));
+  return ['back', 'front'].map((half) => ({ start, life: S.life, lift: 0, low: half === 'back', follow: who, ends: who, by: ev.u, paint: ([x, y], age, alpha) => S.draw(x, y - UP, age, S.life, half, alpha) }));
 }

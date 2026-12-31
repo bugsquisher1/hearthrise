@@ -106,6 +106,14 @@ export const OUTFIT_MASKS = ({
     shield: { rim: 'gold', min: 25, grow: ['blue'], tall: { materials: ['blue', 'gold'], above: 17, minH: 11 } },
     parts: { plume: { region: 'head', where: ['head'] }, blue: { region: 'body' } },
   },
+  /* the Veteran's Plate (2026-12-31): the plume and the cloth. The shield keeps its blue; only bright gold is its rim, for the wood of its back and the belt lie against the cloth */
+  veteran: {
+    materials: [OUTLINE(0.14), ['plume', { h: [335, 15], s: [0.45, 1] }], ['blue', { h: [200, 220], s: [0.22, 1], v: [0.25, 0.5] }],
+      ['gold', { h: [30, 50], s: [0.5, 1], v: [0.62, 1] }], ['wood', { h: [15, 50], s: [0.4, 1] }], ['steel', { s: [0, 0.3] }]],
+    bands: { head: 24, body: 12, legs: 3 },
+    shield: { rim: 'gold', min: 14, grow: ['blue', 'gold'], tall: { materials: [], above: 99, minH: 99 } },
+    parts: { plume: { region: 'head' }, blue: { region: 'body', min: 5, below: 18 } },
+  },
   berserker: {
     materials: [OUTLINE(0.09), ['red', { h: [350, 12], s: [0.66, 1] }], ['skin', { h: [18, 28], s: [0.4, 0.58], v: [0.72, 1] }],
       ['leather', { h: [10, 26], s: [0.56, 1] }], ['fur', { h: [10, 40], s: [0.08, 0.3], v: [0.2, 0.66] }], ['steel', { s: [0, 0.12], v: [0.6, 1] }]],

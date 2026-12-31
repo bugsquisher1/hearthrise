@@ -1,9 +1,9 @@
 {
- "id": "outfit_knight",
+ "id": "outfit_veteran",
  "class": "character",
  "style": "s1",
  "material": "native",
- "source": "outfit_knight.png",
+ "source": "outfit_veteran.png",
  "anchor_px": [
   32,
   58
@@ -172,5 +172,5 @@
    }
   }
  },
- "notes": "Laid by tools/world-art/import-knight-2026-12-31.mjs."
+ "notes": "Laid by tools/world-art/import-heroes-2026-12-31.mjs."
 }

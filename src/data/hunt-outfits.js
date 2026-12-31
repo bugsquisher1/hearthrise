@@ -54,6 +54,8 @@ export const OUTFITS = Object.freeze({
   grimoire: 'outfit_grimoire',
   /* Spirit Blades' own hero (2026-12-27, tools/world-art/bladecaller.mjs): empty hands, the blades are drawn round it (src/hunt-view/blade-dance.js); hero set `wardrobe18` */
   bladecaller: 'outfit_bladecaller',
+  /* a second plate look beside the knight, which stays (owner 2026-12-30): sword and shield, every hero's; hero set `wardrobe19` */
+  veteran: 'outfit_veteran',
   /* the Christmas gift (owner 2026-12-25): the sword-and-shield version; the other six are OUTFIT_VERSIONS'; hero sets `wardrobe12`..`wardrobe17` */
   santa: 'outfit_santa',
   krampus: 'outfit_krampus',

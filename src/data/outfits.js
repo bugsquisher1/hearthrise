@@ -103,6 +103,8 @@ const ROWS = Object.freeze({
   javelin: drawn(row('Wolf Pelt', false, { legs: 'Skirt' }), { legs: 12 }),
   grimoire: drawn(row('Crimson Robe', false, { body: 'Robe' }), { body: 5 }),
   bladecaller: row('Bladecaller’s Coat', false, {}, 'Drawn colors'),
+  /* a second plate look, every hero's, beside the Plate Harness (owner 2026-12-30: "don’t remove the original") */
+  veteran: row('Veteran’s Plate', false, { head: 'Plume', body: 'Waist Cloth' }),
   santa: gift('Santa'),
   krampus: gift('Krampus'),
   snowman: gift('Snowman'),

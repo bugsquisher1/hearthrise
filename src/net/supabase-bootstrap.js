@@ -6,10 +6,9 @@
 // key, is ever in this repo (CLAUDE.md §2; tests/legacy-keys.mjs).
 //
 // createSupabaseClient builds the supabase-js client the account session uses
-// for auth and the push channel. Its session lives in the storage the caller
-// hands it (src/platform/storage.js — the device store or the tab store), under
-// one key, so sign-out knows exactly what to clear. Its auth steps run under OUR lock
-// (authLockFor, src/net/auth-lock.js): a session that still lasts waits on no other tab.
+// for auth and the push channel. Its session lives in the caller's store (src/platform/storage.js)
+// under one key. Its auth steps run under OUR lock (src/net/auth-lock.js): a session that
+// still lasts waits on no other tab.
 // ════════════════════════════════════════════════════════════════════════
 
 import { createAuthLock } from './auth-lock.js';
@@ -68,10 +67,9 @@ function timedHere(fetcher) {
   };
 }
 
-/* A TAB BACK FROM SLEEP (2026-12-23: chat stayed silent until a reload). A socket that dies while the page is frozen is replaced as the page
-   shows again, its close never told to the topics: each still reads as joined, so the library joins none of them on the new one. A topic
-   that reads as joined while a socket is only being opened was joined on one that is gone: it is told so, as an ordinary drop tells it, and
-   the library joins it again once the new one is up. */
+/* A TAB BACK FROM SLEEP (chat stayed silent until a reload). A socket that dies while the page is frozen is replaced as the page shows
+   again, its close never told to the topics, so the library joins none of them on the new one. A topic that reads as joined while a socket
+   is only being opened is told so, as an ordinary drop tells it, and is joined again. */
 function rejoinOnNewSocket(client) {
   const s = client.realtime?.socketAdapter?.socket, connect = s?.connect;
   if (connect) s.connect = () => { if (!s.conn) s.channels.forEach((ch) => { if (ch.isJoined()) ch.trigger('phx_error'); }); connect.call(s); };
@@ -88,6 +86,8 @@ export function createSupabaseClient(sdk, store, storageKey, lock, cfg = SUPABAS
   if (!sdk || typeof sdk.createClient !== 'function') throw new Error('supabase-js did not load');
   const client = sdk.createClient(cfg.url, cfg.publishableKey, {
     auth: { storage: storageAdapter(store), storageKey, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, lock },
+    /* pages dropped together come back spread out */
+    realtime: { reconnectAfterMs: (n) => ([1, 2, 5][n - 1] || 10) * 1000 + Math.random() * 4000 },
     global: { fetch: timedHere(globalThis.fetch.bind(globalThis)) },
   });
   rejoinOnNewSocket(client);   // before any topic is joined

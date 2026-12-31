@@ -70,6 +70,8 @@ export const SESSION_CONFIG = Object.freeze({
      asks the engine at once. The 60 s hr_load it used to make was ~30% of the database's load: 11-19 server audit row 5.) */
   /** How long a party nudge waits before its one re-read, so a Start's several nudges read once (account-session.js _nudged). */
   nudgeMs: 400,
+  /** Push lines that come back within this long of each other are one read (src/session/together.js). */
+  togetherMs: 150,
   /** How long a version another tab was told waits before this tab checks it is still behind and reads (tab-bus.js): the push frame
       that tells both tabs the same news lands well inside it, so two tabs on a hunt never double its reads. */
   tabNewsMs: 3000,

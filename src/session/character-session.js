@@ -16,8 +16,7 @@
 //                      hr_put_client_states a burst (residue-put.js; a session made alone has a writer of its own)
 //   setHuntOptions(p, o) the hunt settings INTENT (hr_action_set_options); the new settings arrive only in the re-read
 //   (a ground's Depth Limit is danger-intents.js setDepthLimit, read from danger-sections.js)
-//   enterHunt(h, b, p) the go-hunting INTENT (hr_hunt_enter), re-read the same way
-//   leaveHunt()        the leave INTENT (hr_hunt_leave), re-read the same way
+//   enterHunt(h, b, p) the go-hunting INTENT (hr_hunt_enter), re-read the same way; leaveHunt() the leave INTENT (hr_hunt_leave), too
 //   moveStorage(i,n,d,chest?) the ACCOUNT storage INTENT (hr_bank_move; a deposit can name its chest), re-read (every hero shows it: bankOf); refused: resync(); many whole stacks at once: storage-intents.js
 //   edgeIntent(v, f)   an item intent through the engine (equip, sell, buy, eat; edge-intents.js): names and counts only
 //   lockItem / setLootRule / savePreset / applyPreset   the bag rules and the hunt presets: one intent each, re-read (many locks at once: storage-intents.js)
@@ -103,13 +102,13 @@ export class CharacterSession {
     this._record = null;
     this._status = 'idle';
     this._listeners = new Set();
-    this._leave = null; this._attempt = 0; this._retry = null; this._lost = false;
+    this._leave = null; this._attempt = 0; this._retry = null; this._lost = false; this.onRejoin = /** @type {any} */ (null);   // its line is back: does the account read it (together.js)
     this._leaveAsk = null; this._asking = null; this._confirming = false; this._wholeAt = -1; this._wholeMs = -Infinity; this._fed = false;   // the hello in flight (a confirm?); the version known whole and when the server gave it (display clock); re-read last armed by a frame
     this._pending = {}; this._sent = {};   // residue to put; put and not yet seen back (residue.js unconfirmedResidue)
     this._closed = false; this._viewed = o.viewed !== false; this._away = false;   // shown (AccountSession.view): only it streams live (setViewed); away: setAway
     this.lastVerdict = null; this._chain = null; this._rebasedAt = -Infinity; this._seededV = null; this._glance = null;   // the push's last whole envelope (a delta's base), the last whole-frame ask, the seeded read's version (join-read.js), the newest glance
     this._held = null; this._joining = null; this._joinLanded = false;   // join-read.js: frames held for the account's read, a join it waits on
-    this._now =o.now || (() => (globalThis.performance ? globalThis.performance.now() : Date.now()));
+    this._now = o.now || (() => (globalThis.performance ? globalThis.performance.now() : Date.now()));
     /* THE RESIDUE LEAVES THROUGH THE ACCOUNT'S ONE WRITER (residue-put.js): every hero's patch of a burst in one put */
     this._residue = o.residue || new ResiduePut({ server: o.server, setTimer: this._setTimer, clearTimer: this._clearTimer, now: () => this._now() });
     this._offResidue = this._residue.join(this);
@@ -551,8 +550,9 @@ export class CharacterSession {
   _onChannel(st) {
     if (this._closed) return;
     if (joinedFor(this, st)) return;   // a join the account waits on (page-away.js back): its one read is this hero's catch-up
-    if (st === 'SUBSCRIBED') this._rebase();   // a join: the server's last frame on the topic may be one this tab never saw
-    if (st === 'SUBSCRIBED') { const lost = this._lost; this._lost = false; this._attempt = 0; if (!this._huntOpen()) this.hello(); else if (lost && !this._viewed) this.resync(); return; }   // hunting: a viewed hero's armed re-read restates; an unviewed one arms none, so a join after a loss reads it once (its hunt may have ended in the gap)
+    if (st === 'SUBSCRIBED') { if (this._lost && this.onRejoin && this.onRejoin(this)) { this._lost = false; this._attempt = 0; return; }
+      const lost = this._lost; this._rebase();   // a join: the server's last frame on the topic may be one this tab never saw
+      this._lost = false; this._attempt = 0; if (!this._huntOpen()) this.hello(); else if (lost && !this._viewed) this.resync(); return; }   // hunting: a viewed hero's armed re-read restates; an unviewed one arms none, so a join after a loss reads it once (its hunt may have ended in the gap)
     if (st === 'OFFLINE' || st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') {
       this._lost = true; if (st !== 'OFFLINE') this._dropChannel();   // OFFLINE is the whole socket: this same topic joins again with it (channel-for.js)
       /* THE PUSH IS GONE: a re-read the frames deferred goes out at once (a frame may be lost); a flapping channel asks once */

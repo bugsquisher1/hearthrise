@@ -300,10 +300,11 @@ async function rules(base) {
   {
     const sent = []; let open;
     const link = M.S.createServerLink({ url: 'http://x', publishableKey: 'k', token: () => 'jwt', offline: () => false, press: M.P.createPressKeys, pause: () => new Promise((r) => { open = r; }),
-      fetch: async (u, i) => { sent.push(JSON.parse(i.body).p_look || 'put'); return sent.length === 1 || sent.at(-1) === 'put' ? { ok: false, status: 429, json: async () => ({ code: 'hr_too_fast' }) } : { ok: true, status: 200, json: async () => ({ ok: true }) }; } });
+      fetch: async (u, i) => { if (/hr-accrue/.test(u)) return { ok: true, status: 200, json: async () => ({ ok: true }) }; sent.push(JSON.parse(i.body).p_look || 'put'); return sent.length === 1 || sent.at(-1) === 'put' ? { ok: false, status: 429, json: async () => ({ code: 'hr_too_fast' }) } : { ok: true, status: 200, json: async () => ({ ok: true }) }; } });
     const tick = () => new Promise((r) => setTimeout(r, 5));
     const a = link.rpc('hr_look_set', { p_look: 'old' }); await tick();
     const b = link.rpc('hr_look_set', { p_look: 'new' }); await tick();
+    if (await Promise.race([link.accrue({ slot: 0 }).then(() => 'answered'), new Promise((r) => setTimeout(r, 200))]) !== 'answered') fails.push('LA-13 the engine waited behind a busy request');
     if (sent.length !== 1) fails.push(`LA-13 a press went ahead of the one waiting: ${sent.join(', ')}`);
     if (open) open(); await Promise.all([a, b]);
     if (sent.join() !== 'old,old,new') fails.push(`LA-13 presses left as ${sent.join(', ')}`);
@@ -401,7 +402,8 @@ const MUTANTS = [
   ['a request refused as busy is given up (LA-13)', 'src/session/server.js', 'if (!ms) break;', 'break;'],
   ['a request refused as busy is asked for ever (LA-13)', 'src/session/server.js', '&& !once && BUSY_MS[n];', '&& n < 40 && 400;'],
   ['a request refused as busy is asked again at once (LA-13)', 'src/session/server.js', 'ms * (0.75 + Math.random() / 2)', '0'],
-  ['a later press goes ahead of the one waiting (LA-13)', 'src/session/server.js', 'if (busy && !keep) await busy;', ''],
+  ['a later press goes ahead of the one waiting (LA-13)', 'src/session/server.js', 'if (busy && !keep && rest) await busy;', ''],
+  ['the engine waits behind a busy request (LA-13)', 'src/session/server.js', 'if (busy && !keep && rest)', 'if (busy && !keep)'],
   ['an old background put is asked again (LA-13)', 'src/session/server.js', '&& !once && BUSY_MS[n]', '&& BUSY_MS[n]'],
   ['a fresh key on the retry (LA-1)', PK, '        ans = await send(body);\n      }', "        ans = await send({ ...body, [Object.keys(body).find((k) => k === 'p_idem' || k === 'intentId')]: globalThis.crypto.randomUUID() });\n      }"],
   ['a lost answer is an answer (LA-1)', PK, '    if (!p.kept && !lostAnswer(ans)) {', '    if (!p.kept) {'],

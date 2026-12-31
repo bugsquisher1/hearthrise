@@ -5,7 +5,7 @@
 //   rpc(name, args, o)    POST /rest/v1/rpc/<name>        (Postgres RPC); o.keepalive: the fetch outlives the page
 //   accrue(body)          POST /functions/v1/hr-accrue    (the engine's intents)
 //   report(body)          POST /functions/v1/bug-report-bridge  (a player's problem report; the bridge names the reporter)
-//   intents               the account's asks in flight (intent-ledger.js): its callers track each; the link only carries it
+//   intents               the account's asks in flight (intent-ledger.js)
 // Every answer is { ok, status, body, closed } and never a throw: one that never
 // came (the network, a wait past ANSWER_MS, a body cut off) is { ok:false,
 // status:0, error:'network' }; one the browser could not send is 'offline'. An
@@ -20,8 +20,7 @@
 // The token is asked for on every call (auth.freshToken, refreshed when about to
 // expire); no token, no request: 'offline' or 'auth_unavailable' while the login is
 // held and cannot be renewed, 'no_token' once it is over. A 401 renews it once
-// (auth.renewToken) and retries that call once; a session that cannot be renewed sends nothing more (live
-// 2026-10-20: a background tab sent a dead token 805 times).
+// (auth.renewToken) and retries that call once; a session that cannot be renewed sends nothing more.
 //
 // A STALE CLIENT (Tyler, 2026-10-22): last release's tab can ask in a shape the
 // server no longer has: PGRST202 (no such function), `unknown_verb` from the
@@ -182,14 +181,14 @@ export function createServerLink(o) {
       if (o.watch) o.watch[kept ? 'failed' : 'answered'](ask);
       return { ok: false, status: 0, error: !kept ? 'no_token' : offline() ? 'offline' : 'auth_unavailable', closed: false };
     }
-    let res, body = null, cut = false;
+    let res, body = null, cut = false; const rest = path.startsWith('/rest/');
     const unsent = offline();
     const ender = new AbortController();
     const timer = /** @type {any} */ (setTimeout(() => ender.abort(), ANSWER_MS));
     if (timer.unref) timer.unref();   // node must not wait on it
     try {
       for (let n = 0; ; n++) {
-        if (busy && !keep) await busy;
+        if (busy && !keep && rest) await busy;
         res = await send(path, payload, jwt, keep, ender.signal);
         if (res.status === 401 && o.renew) {
           let next = null;

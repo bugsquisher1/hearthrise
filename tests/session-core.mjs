@@ -2176,7 +2176,7 @@ async function rules(M) {
     const acc = new A.AccountSession({ auth: { userId: () => UID, token: () => 'jwt', signOut: async () => {} }, server: srv, tab: memStore(), channel: hub.channel, timers: tm });
     for (const s of [0, 1, 2]) await acc.open(s);
     await new Promise((r) => setImmediate(r));
-    const loads = (s) => srv.calls.filter(([n, a]) => n === 'hr_load' && a.p_slot === s).length;
+    const loads = (s) => srv.calls.filter(([n, a]) => (n === 'hr_load' && a.p_slot === s) || (n === 'hr_boot' && a.p_slots.includes(s))).length;   // together, they are one hr_boot
     const settle = async () => { const run = due.splice(0); for (const d of run) d.fn(); await new Promise((r) => setImmediate(r)); };
     due.length = 0;
     let before = [0, 1, 2].map(loads);
@@ -2617,7 +2617,7 @@ async function rules(M) {
       const body = name === 'hr_boot' ? bootAnswer(args, (s) => heroes[s] || { ok: false, error: 'no_character' }) : heroes[args.p_slot] || { ok: false, error: 'no_character' };
       return new Promise((ok) => held.push(() => { out--; ok({ ok: true, status: 200, body, closed: false }); })); },
     accrue: async () => ({ ok: true, status: 200, body: { ok: true, accrued: false, version: 1 }, closed: false }) };
-    /* no roster answer is fresh here (ACC-READ spends them): every open really reads, and they must go together */
+    /* no roster answer is fresh here (ACC-READ spends them): every open really reads, one after another */
     const acc = mkAccount(srv, { config: Object.assign({}, CFG.SESSION_CONFIG, { rosterReadFreshMs: -1 }) });
     const tick = () => new Promise((r) => setImmediate(r));
     /* answer every read in flight, one round trip at a time, until `p` settles: how many rounds it took */
@@ -2642,7 +2642,8 @@ async function rules(M) {
     const r2 = await rounds(others);
     const open = await others;
     if (open.join() !== '0,1,2,3') return 'the others opened as ' + JSON.stringify(open);
-    return (r2 === 1 && most === 3) || 'three other heroes opened in ' + r2 + ' round trips with at most ' + most + ' loads at once (one, three)';
+    /* one full read out at a time, whole page (one-load.js, 2026-12-31): a real start holds the roster's answers, so it asks none of these */
+    return (r2 === 3 && most === 1) || 'three other heroes opened in ' + r2 + ' round trips with at most ' + most + ' loads at once (three, one)';
   });
   await t('ACC-5', async () => {
     /* FOUR SLOTS, NOTHING FOR SALE (1036): the account holds no offer and no purchase; a hero is made with the set picked (GR-24) */

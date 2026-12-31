@@ -21,6 +21,7 @@
 .rw-name b { font-family: var(--f-label); font-size: var(--t-small); color: var(--ink); }
 .rw-name span { grid-column: 1 / -1; }
 .rw-name small { grid-area: 1 / 2; align-self: center; font-size: inherit; font-variant-numeric: lining-nums tabular-nums; }
+@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) { .rw-name small { grid-area: 3 / 1; justify-self: start; } }   /* three Trees across a small phone: the count ran into the name (reviews, 2026-12-31) */
 .rw-road.is-open .rw-name { background: var(--bg-2); box-shadow: inset 0 -2px 0 var(--gold); }
 .rw-stops { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .rw-stop { flex: 1 0 auto; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; min-height: 44px; box-shadow: inset 3px 0 0 var(--steel-edge); }
@@ -42,6 +43,11 @@
 .rw-main.is-list { grid-template-columns: minmax(0, 1fr); }
 .rw-main.is-list .rw-roads { display: none; }
 .rw-main.is-list .rw-body { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.rw.is-trees .rw-main { grid-template-columns: minmax(0, 1fr); }
+.rw.is-trees .rw-roads { display: none; }
+.rw.is-trees .rw-body { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rw.is-trees .rw-body > :not(.rw-option) { grid-column: 1 / -1; }
+.rw.is-trees .rw-option { align-content: start; }
 
 /* ── the picked talent ── */
 .rw-side { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -96,16 +102,24 @@
   .hs-win[data-hs-win="talents"] { width: 100%; max-width: 100%; }
   /* it is the whole page, with no World beside it: a notice waits until it closes, the hero's count says so (the third party audit, 129) */
   :root:has(.hs-win[data-hs-win="talents"]:not(.is-leaving)) .hs-widget.is-alerts { visibility: hidden; }
-  /* the coach's card has no World beside a sheet this wide: over the foot, clear of the Roads' names and Follow Road (it stood off the screen, played 2026-12-25) */
-  #panel-world .hs-win[data-hs-win="talents"]:not(.is-modal) > .hs-win-coach > .hs-pointer:not(.is-min) { left: 10px; top: auto; bottom: 8px; z-index: 5; }
-  /* ...and over the foot's row while the ring is on a press in it: the card lay on Auto-Allocate Points, the very button it named (2026-12-26) */
-  #panel-world .hs-win[data-hs-win="talents"]:not(.is-modal):has(.rw-foot [data-coach-ring]) > .hs-win-coach > .hs-pointer:not(.is-min) { bottom: 60px; }
+  /* the coach's card is a band of its own over the trees, its words across and its foot at their side: on the grid it lay over the very talents it asked the player
+     to choose between, and over Auto-Allocate Points (reviewed 2026-12-31) */
+  #panel-world .hs-win[data-hs-win="talents"]:not(.is-modal) > .hs-win-coach > .hs-pointer:not(.is-min) { position: relative; top: auto; left: auto; width: auto; max-height: none; margin: 4px 6px 0; padding: 4px 4px 4px 12px; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: auto; }
+  #panel-world .hs-win[data-hs-win="talents"]:not(.is-modal) > .hs-win-coach > .hs-pointer:not(.is-min)::before { display: none; }
+  #panel-world .hs-win[data-hs-win="talents"]:not(.is-modal) > .hs-win-coach > .hs-pointer:not(.is-min) > .hs-coach-title { display: none; }
+  #panel-world .hs-win[data-hs-win="talents"]:not(.is-modal) > .hs-win-coach > .hs-pointer:not(.is-min) > .hs-coach-text { grid-area: 1 / 1; max-height: none; padding: 0; line-height: 1.25; }
+  #panel-world .hs-win[data-hs-win="talents"]:not(.is-modal) > .hs-win-coach > .hs-pointer:not(.is-min) > .hs-coach-foot { grid-area: 1 / 2; margin: 0 0 0 16px; gap: 12px; flex-wrap: nowrap; }
+  #panel-world .hs-win[data-hs-win="talents"]:not(.is-modal) > .hs-win-coach > .hs-pointer:not(.is-min) > .hs-coach-min { grid-area: 1 / 3; }
   .hs-win[data-hs-win="talents"] .hs-win-body { padding: 4px 6px 6px; }
   .rw { gap: 6px; }
   .rw-main { height: auto; }
   .rw-side { gap: 4px; }
   .rw-body { gap: 4px; }
-  .rw-body .hs-sub { margin: 0; }
+  .rw-body .hs-sub { margin: 0; font-size: var(--t-micro); letter-spacing: 0; }
   .rw :is(.hw-tab, .hh-tool, .hw-primary, .rw-option) { min-height: 40px; }
   .rw-build input { min-height: 40px; }
+  .rw.is-trees > :is(.rw-top, .rw-foot) { display: none; }
+  .rw.is-trees .rw-side { position: relative; }
+  .rw.is-trees .rw-body > .hs-sub { position: absolute; top: 2px; right: 0; }
+  .rw.is-trees .rw-acts > .hh-tool, .rw.is-trees .rw-acts > .hw-primary { flex: 0 1 240px; }
 }

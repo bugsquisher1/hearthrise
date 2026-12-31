@@ -20,7 +20,8 @@ import { huntBestsOf } from '../../../session/hunt-sections.js';
 import { huntName, partyMembershipOf } from '../../../session/party-sections.js';
 import { deadly } from '../depth-limit.js';
 import { linesOf, landing } from '../../depth-math.js';
-import { ROWS, times, ofDepths, depthFacts, featuredSprite, HALVES, landingRows } from '../depth-bits.js';
+import { whole } from '../../../render/format.js';
+import { ROWS, times, depthFacts, featuredSprite, HALVES, landingRows } from '../depth-bits.js';
 import { drawScene, sceneFit, drawLines, lineX } from '../depth-scene.js';
 import { library } from './model.js';
 import { span } from './bits.js';
@@ -64,7 +65,7 @@ function aboutPage(k, L, R, o) {
   R.append(k.head(t('depth.advancing'), more()), para(t('depth.advancing_1')), line('depth.advances_above', lines.advance),
     k.head(t('depth.retreating')), para(t('depth.retreating_1', { n: CLIMB.coolPulls })), line('depth.retreats_below', lines.retreat),
     k.head(t('depth.returning')), para(t('depth.returning_1')));
-  if (f && f.start) R.append(k.row(t('depth.start'), ofDepths(f.start, f.limit)));
+  if (f && f.start) R.append(k.row(t('depth.start'), whole(f.start)));
   R.append(k.head(t('depth.resulting'), ground), k.el('table', 'bk-table is-depths', k.el('thead', '', cells('th', ['depth.from', 'depth.to_retreat', 'depth.to_death', 'depth.to_next'].map((w) => t(w)))),
     k.el('tbody', '', ...landingRows(limit || SAFE_DEPTH).map((d) => { const to = landing(hunt, d); return cells('td', [[t('depth.at', { n: d }), ''], [span(/** @type {[number, number]} */ (to.back)), ''], deadly(d) ? [span(/** @type {[number, number]} */ (to.dead)), 'is-foe'] : ['–', ''], [String(to.next), '']]); }))));
 }

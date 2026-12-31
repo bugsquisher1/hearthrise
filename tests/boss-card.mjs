@@ -61,7 +61,7 @@ const LOOK = () => {
   return { up, cues: window.__cues, name: head.textContent, banner: /banners\.png/.test(getComputedStyle(head).backgroundImage), gear: [...c.querySelectorAll('.bc-gear > li')].map((li) => [li.textContent, Math.round(box(li.querySelector('i')).width)]),
     out: [head, c.querySelector('.bc-body'), c.querySelector('.hs-close'), c.querySelector('.bc-off')].filter((e) => box(e).left < 0 || box(e).right > innerWidth || box(e).top < 0 || box(e).bottom > innerHeight).map((e) => e.className || e.tagName),
     next: shown(c.querySelector('.bc-next')), left: shown(c.querySelector('.bc-time')) ? box(c.querySelector('.bc-time > i')).width / box(c.querySelector('.bc-time')).width : null,
-    over: (() => { const at = [...document.querySelectorAll('.hi-target')].filter(shown); return Math.round(Math.max(152, ...at.map((x) => box(x).bottom)) - box(c.querySelector('.bc-face')).top); })(), cut, on: shown(c.querySelector('.bc-on')), title: shown(c.querySelector('.bc-title')), coach: [...document.querySelectorAll('.hs-pointer, .hs-coach')].some(shown), report: !!document.querySelector('[data-hs-win="hunt-summary"]:not([hidden])') };
+    over: [...document.querySelectorAll('.hi-target')].filter((x) => shown(x) && getComputedStyle(x).visibility === 'visible').length, low: (() => { const m = document.querySelector('.hi-medal .hi-name'); return m && shown(m) ? Math.round(box(c.querySelector('.bc-body')).bottom - box(m).top) : 0; })(), cut, on: shown(c.querySelector('.bc-on')), title: shown(c.querySelector('.bc-title')), coach: [...document.querySelectorAll('.hs-pointer, .hs-coach')].some(shown), report: !!document.querySelector('[data-hs-win="hunt-summary"]:not([hidden])') };
 };
 /* the Rare his first fall leaves (3641), still to put on (tests/first-rare-card.mjs holds what the card says of it) */
 const FIRST_RARE = (session) => ({ sell_left: 0, pieces: [{ id: 'aaaaaaaa-0000-4000-8000-000000000001', base: 'bronze_platelegs', slot: 'pants', rarity: 'rare', traits: [{ id: 'sluice_rush', rank: 1 }], signature: null, il: 1, ground: 'millrace_sewer', depth: 2, found_by: 0, session, at_ms: 1760702390000, worn: null, escrow: null }] });
@@ -139,12 +139,12 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('BC-5')) for (const viewport of [{ width: 1911, height: 936 }, { width: 1366, height: 768 }]) {
       const at = await open({ viewport, shippedFonts: true, before: IRON, mutateEnv: hunting('rat_king', 'millrace_sewer') });
-      /* a fight's own bar, lower than it ever stands: the card opens under it */
+      /* a fight's own bar: put away while the card stands in its place */
       if (viewport.width > 1400) await at.page.evaluate(() => { const b = document.createElement('div'); b.className = 'hi-target'; b.setAttribute('style', 'position:fixed;left:800px;top:120px;width:260px;height:60px'); document.body.appendChild(b); });
       ok(await wait(at.page, CARD_UP), 'BC-5 the Rat King fell on his ground and no card stands');
       await at.page.waitForTimeout(1500);
       const l = await at.page.evaluate(LOOK); await shot(at.page, 'boss-card-ground-' + viewport.width);
-      ok(l.over <= 0 && !l.out.length, 'BC-5 ' + viewport.width + ' his head stands ' + l.over + ' px over the health bar being fought, outside ' + JSON.stringify(l.out));
+      ok(!l.over && l.low <= 0 && !l.out.length, 'BC-5 ' + viewport.width + ' ' + l.over + ' health bar(s) under his head, its foot ' + l.low + ' px into the hearth, outside ' + JSON.stringify(l.out));
       ok(l.on && !l.report && !l.next, 'BC-5 the hunt runs on, and the card says ' + JSON.stringify({ on: l.on, report: l.report }));
       if (l.up) await at.page.click('.bc [data-bc="close"]');
       await pushEnvelope(at.page, at.s); await at.page.waitForTimeout(600);
@@ -189,8 +189,8 @@ const MUTANTS = [
   ['BC-9 the timer takes a Rare still to equip', REPORTS, ' && !CARD.body.waitsFor(el)', ''],
   ['BC-9 Don\'t Show Again only closes it', CARD, 'setSwitch(heroesOf(ctx), BOSS_KILL_REPORTS, false, serverNowOf(ctx.character)); return true;', 'return true;'],
   ['BC-3 no press to the report', CARD, "prop($('.bc-next'), 'hidden', !up.over || ", "prop($('.bc-next'), 'hidden', true || "],
-  ['BC-5 his head stands on the health bar', CARD, 'if (low > 0)', 'if (false)'],
-  ['BC-5 it opens where the next health bar comes', 'src/styles/boss-card.css', '.bc.is-out { top: 160px; }', '.bc.is-out { top: 116px; }'],
+  ['BC-5 the card stands on the hearth', 'src/styles/boss-card.css', 'top: 116px;', 'top: 420px;'],
+  ['BC-5 his head stands on a health bar', 'src/styles/boss-card.css', ':is(.hs-boss, .hi-target) { visibility', ':is(.hs-boss) { visibility'],
   ['BC-6 the time left never runs', REPORTS, 'Math.min(1, shown / STAYS_MS)', '0'],
   ['BC-8 only a called boss has a card', REPORTS, "const call = run.reason === 'boss_felled' ? roomOfHunt(run.hunt) : null", "const call = run.reason === 'boss_felled' && roomOfHunt(run.hunt)?.kind === 'call' ? roomOfHunt(run.hunt) : null"],
   ['BC-8 the card of a hall says no title', CARD, 'const id = call && titleOfCall(call), step', "const id = call && call.kind === 'call' && titleOfCall(call), step"],

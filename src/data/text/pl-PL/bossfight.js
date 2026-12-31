@@ -36,7 +36,7 @@ export const BOSSFIGHT = Object.freeze({
   more: 'Więcej walk',
   max: 'Maks.',
   wins: 'Wygrane: {boss}',
-  wins_from: 'Z tego łowiska',
+  wins_from: 'Wyzwanie po {n} zwycięstwach tutaj',
   of: '{n}/{of}',
   under: 'Poziom niższy niż bossa',
   under_who: 'Najniższy Poziom w drużynie: {level} ({name}).',

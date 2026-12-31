@@ -170,6 +170,7 @@ export const DETAILS = {
   ask_hands: 'Equipar {item}?',
   suits: 'Melhoria para {hero}',
   removes_k: 'Remove',
+  locks: 'Habilidades Bloqueadas',
   give_yes: 'Dar',
   hero: 'Herói',
   used_one: 'Itens Usados',

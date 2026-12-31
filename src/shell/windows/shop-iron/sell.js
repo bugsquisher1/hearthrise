@@ -23,7 +23,7 @@ import { busyWords, forWords, gotWords, isSalvage } from '../../salvage-words.js
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { kindOf, lootSale, saleMoved, saleTerms, sellPlan, upgradeNeeds } from '../../bag-model.js';
 import { spareOf } from '../../loot-for.js';
-import { countWords, gearRead, useOfSquare } from '../../gear-use.js';
+import { gearRead, useOfSquare } from '../../gear-use.js';
 import { iconOf, marksHtml, paintFaces, useWords } from '../../widgets/gear-marks.js';
 import { pieceName, standingWord, traitRules, levelWords, titleOf } from '../../piece-words.js';
 import { playOf, signatureRuleOf } from '../../item-lore.js';
@@ -53,7 +53,7 @@ export const stackPlan = (st, id, n) => sellPlan([{ id, qty: n }], [id], saleTer
 const socket = (ctx, item, given) => {
   const x = typeof item === 'string' ? { id: item } : { id: item.base, piece: item }, use = useOfSquare(gearRead(ctx), ctx.character, x), o = { ...given, x, use, marks: marksHtml(ctx, ctx.character, x, use) };
   return '<span class="sp-lot' + (o.off ? ' is-off' : '') + '"><button type="button" class="ik-sock' + (o.marks ? ' has-gm' : '') + (o.use.use === 'spare' ? ' is-spare' : '') + (o.on ? ' is-sel' : '') + '" data-hs-act="good" data-good="' + esc(o.key) + '" data-item="' + esc(o.id) + '" aria-pressed="' + o.on + '" aria-label="' + esc(o.name + useWords(o.use) + ', ' + o.tag) + '">'
-  + '<span class="hw-ico">' + itemIconHtml(ctx.glyphs, iconOf(o.x)) + '</span>' + o.marks + (o.q > 1 ? '<span class="ik-q">' + (o.part ? whole(o.part) + '/' + whole(o.q) : countWords(!!o.marks, whole(o.q))) + '</span>' : '') + (o.locked ? '<i class="sp-lk"></i>' : '') + '</button><span class="sp-tag">' + esc(o.tag) + '</span></span>';
+  + '<span class="hw-ico">' + itemIconHtml(ctx.glyphs, iconOf(o.x)) + '</span>' + o.marks + (o.q > 1 ? '<span class="ik-q">' + (o.part ? whole(o.part) + '/' + whole(o.q) : whole(o.q)) + '</span>' : '') + (o.locked ? '<i class="sp-lk"></i>' : '') + '</button><span class="sp-tag">' + esc(o.tag) + '</span></span>';
 };
 
 /** The tray: { groups: [head, html], picked } of what the hero holds. */

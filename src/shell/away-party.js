@@ -98,15 +98,17 @@ function climbNums({ run, chest }, r) {
 export function heroesOf(list, nowOf = () => null, heroOf = () => null) {
   const told = new Map(resultsOf(list).rows.map((r) => [r.key, r]));
   const nums = (a) => { const c = a.work ? null : climbOf(a, heroOf(a)); return a.work ? '' : c ? climbNums(c, told.get(a.key)) : numsOf(a.facts, told.get(a.key), nowOf(a)); };
-  return (list || []).filter((a) => a && a.facts).map((a) => ({ slot: a.slot, key: a.key, name: a.facts.name || t('away.your_hero'),
-    said: a.work ? workSaid(a.facts) : huntSaid(a.facts, nowOf(a), heroOf(a)), nums: nums(a), more: !!(a.work || a.facts.train || climbOf(a, heroOf(a))) })).sort((x, y) => x.slot - y.slot);
+  /* a hero's further jobs (the Work Queue) are rows of their own under it, without the name again */
+  const more = (a) => (a.work && Array.isArray(a.facts.jobs) ? a.facts.jobs.slice(1) : []).map((f, i) => ({ slot: a.slot, key: a.key + ':' + (i + 1), name: '', said: workSaid(f), nums: '', more: true }));
+  return (list || []).filter((a) => a && a.facts).flatMap((a) => [{ slot: a.slot, key: a.key, name: a.facts.name || t('away.your_hero'),
+    said: a.work ? workSaid(a.facts) : huntSaid(a.facts, nowOf(a), heroOf(a)), nums: nums(a), more: !!(a.work || a.facts.train || climbOf(a, heroOf(a))) }, ...more(a)]).sort((x, y) => x.slot - y.slot);
 }
 
 /* A job: its time left while it runs, else what it made and the trade XP (the server's result, ./away-work.js). */
 function workSaid(f) {
   if (Number.isFinite(f.left)) return t('away.now_job', { job: f.job || '', time: spanWords(f.left) });
-  const done = Number.isSafeInteger(f.made) && f.item && f.trade ? t('away.now_job_made', { job: f.job || '', made: whole(f.made), item: f.item, xp: whole(f.xp || 0), trade: f.trade })
-    : t('away.now_job_done', { job: f.job || '' });
+  const done = Number.isSafeInteger(f.made) && f.item && f.trade ? t('away.now_job_made', { job: f.job || '', made: f.of ? t('away.now_job_part', { made: whole(f.made), amount: whole(f.of) }) : whole(f.made), item: f.item, xp: whole(f.xp || 0), trade: f.trade })
+    : f.ordered ? t('away.now_job_ordered', { job: f.job || '', goods: f.ordered }) : t('away.now_job_done', { job: f.job || '' });
   /* a trade Level the job reached is the news of the return (away-work.js tradeLevelUpOf) */
   return Number.isSafeInteger(f.tradeLevel) && f.trade ? done + ' ' + t('away.job_trade_level', { trade: f.trade, level: f.tradeLevel }) : done;
 }

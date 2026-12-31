@@ -91,7 +91,7 @@ async function pure(base) {
 
   /* SV-3 */
   const short = world([row(1)], { have: 19, other: 400 }); short.sc.piece = id(1); const second = (x) => x.traits().replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').replace(/^.*?Second Trait/, '').trim();   // beside its Trait
-  must(second(short) === '19 / 20 Armor Parts' && !/data-ask="raise"/.test(short.traits() + short.html()), 'SV-3 at 19 of 20 the second Trait reads ' + second(short));
+  must(second(short) === '19 / 20 Armor Parts, 50,000 gp' && !/data-ask="raise"/.test(short.traits() + short.html()), 'SV-3 at 19 of 20 the second Trait reads ' + second(short));
   const worn = world([row(1, { worn: { slot: 0, equip_slot: 'helmet' } })], { have: 23 }), poor = world([row(1, { locked: true })], { have: 23 });
   for (const [x, says] of [[worn, 'Unequip First'], [poor, 'Item Locked']]) { x.sc.piece = id(1); must(second(x) === says && !/data-ask="raise"/.test(x.traits()), 'SV-3 one that can\'t take it now reads ' + second(x) + ', not ' + says); }
   const full = world([row(1)], { have: 23 }); full.sc.piece = id(1); must(second(full) === 'Add — 50,000 gp' && /data-ask="raise"/.test(full.traits()), 'SV-3 with the parts in hand the second Trait reads ' + second(full)); await full.press('it-ask', { 'data-ask': 'raise' });
@@ -114,6 +114,7 @@ const MUTANTS = [
   ['SV-2 the switch is not read', 'src/session/piece-sections.js', 'salvage: ruleOf(raw.salvage)', "salvage: ruleOf(raw.salvage || { need: 20, weapon: { have: 0, rare: 4, very_rare: 12 }, armor: { have: 0, rare: 1, very_rare: 5 } })"],
   ['SV-3 the second Trait is on under the count', 'src/shell/salvage-words.js', 'if (rule[k].have < rule.need)', 'if (false)'],
   ['SV-3 a Rare hides its empty second Trait', W + 'iron-item.js', "(piece ? secondHtml(st, piece) : '')", "''"],
+  ['SV-3 the fee waits for the last part', W + 'iron-item.js', "(few ? ', ' + gold(p.forgeFee) : '')", "''"],
   ['SV-3 a locked Rare takes a second Trait', W + 'iron-item.js', "p.locked ? t('details.why_locked')", "false ? ''"],
   ['SV-1 the question leaves out what the parts buy', 'src/shell/salvage-words.js', "t('salvage.buys'), { attrs", "'', { attrs"],
   ['SV-4 a Rare is salvaged unasked', 'src/shell/windows/report-sell.js', 'if (asksFirst(st, { key: partsOf(p)', 'if (false && asksFirst(st, { key: partsOf(p)'],

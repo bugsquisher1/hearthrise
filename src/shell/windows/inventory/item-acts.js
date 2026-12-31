@@ -25,7 +25,8 @@ import { isSuperRare, handsDropped, equipOps } from '../../bag-model.js';
 import { huntGear } from '../../gear-gate.js';
 import { isWorn } from './item-facts.js';
 import { actPair } from '../../pair-view.js';
-import { itemOf, heroFacts, roleMove, slotFor, verdictFor } from '../../item-verdicts.js';
+import { armAsk } from '../../arm-change.js';
+import { itemOf, heroFacts, slotFor, verdictFor } from '../../item-verdicts.js';
 import { depositChest } from '../../open-chest.js';
 import { clearSelection, pressSelect } from './selection.js';
 import { orderOf, rareKey, sellPicked, putAway } from './rare-picks.js';
@@ -194,7 +195,7 @@ MENU.act = (ctx, action, repaint, el) => {
 /* does wearing the stack `id` on the viewed hero take the other hand's piece off, or change its role? */
 function emptiesHand(st, id) {
   const slot = isWorn(id) && !huntGear(st.cs) ? slotFor(itemOf(id), heroFacts(st.cs)) : null;
-  return !!slot && (!!handsDropped(slot, equipOps(slot, id, st.eq), st.eq) || !!roleMove(verdictFor(itemOf(id), heroFacts(st.cs), slot)));
+  return !!slot && (!!handsDropped(slot, equipOps(slot, id, st.eq), st.eq) || !!armAsk(verdictFor(itemOf(id), heroFacts(st.cs), slot), itemOf(id)));
 }
 
 /** Put it on hero `cs`: ONE intent, into slot `at`, else the one the comparison read (item-verdicts.js slotFor), after a yes when the other hand empties or the hero's role changes. */
@@ -203,8 +204,8 @@ function putOnHero(st, sub, cs, repaint, sure = false, at = null) {
   if (!row || !row.slot || row.need || huntHold(row, sub.id, sub.piece)) return;
   const mine = cs === st.cs, off = handsDropped(row.slot, equipOps(row.slot, sub.id, me.eq), me.eq), hero = nameOf(cs) || '';
   /* ...and when it changes what the hero does (a player's report, 2026-12-28: a tank stood 14 hours with a wand) */
-  const move = roleMove(row);
-  if ((off || move) && !sure && !huntGear(cs)) { sc.ask = { kind: 'hands', key: sub.key, to: cs.slot, hero, off: off ? itemName(off) : '', move }; repaint(); return; }
+  const arm = armAsk(row, itemOf(sub.piece || sub.id));   // ...or locks abilities of its bar (reviews, 2026-12-31)
+  if ((off || arm) && !sure && !huntGear(cs)) { sc.ask = { kind: 'hands', key: sub.key, to: cs.slot, hero, off: off ? itemName(off) : '', move: arm && arm.move, locks: arm ? arm.locks : [] }; repaint(); return; }
   sc.ask = null;
   afterIt(st, sub, { slot: mine ? row.slot : null });
   if (!sub.piece) {

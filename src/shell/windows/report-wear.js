@@ -15,6 +15,7 @@ import { gearRead } from '../gear-use.js';
 import { wearPlan } from '../widgets/upgrade-line.js';
 import { tidyBarAfterSwap } from '../bar-assign.js';
 import { bagOf, equipmentOf, nameOf, skillsOf } from '../../session/item-sections.js';
+import { wornPiecesOf } from '../../session/piece-sections.js';
 import { giveItem } from '../../session/storage-intents.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { rowsFor, bestHero } from '../item-verdicts.js';
@@ -112,3 +113,12 @@ export async function wearAll(ctx, left, given, rares = []) {
     r = got;
   }
 }
+
+/** Of the heroes a piece is a Trade-off for, the one its Equip stands on: one who plays its Signature, then the most gained, else the first (review 2026-12-31:
+ * a tank's shield, its rule about Challenge and Shield Throw, said Equip on the mage whose report it was). */
+export function sideFor(order, verdicts) {
+  const row = (o) => verdicts.get(o.slot).row || {}, plays = (o) => ((row(o).gain || []).some((tr) => tr.signature && tr.used) ? 1 : 0);
+  return order.slice().sort((a, b) => plays(b) - plays(a) || (row(b).score || 0) - (row(a).score || 0))[0];
+}
+/** Does another worn piece hold this hero's one active Signature Effect, so the one put on in `row` would be Inactive (3632-signature-active.sql)? */
+export const otherActive = (cs, row) => Object.entries(wornPiecesOf(cs)).some(([slot, p]) => slot !== row.slot && !(row.off && row.off.id === p.base) && p.rarity === 'signature' && p.worn.active === true);

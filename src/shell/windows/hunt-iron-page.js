@@ -126,8 +126,10 @@ function patchSpawns(box, r, n, depth) {
 export function patchIronGround(det, ctx, r, o) {
   const cs = ctx.character, row = HUNT_INDEX[r.hunt] || {}, crown = det.querySelector('.hi-crowned'), crowned = lastDepthReached(o.bests, r.hunt);
   text(det.querySelector('.hw-hd-name'), r.name);
-  if (!crown.firstElementChild) hover(crown, () => tipCard(t('depth.crowned', { of: DEPTHS }), det.querySelector('.hw-hd-name').textContent, tipLine(t('depth.crowned_tip'))));
-  patchCrown(crown, ctx.doc, t('depth.crowned', { of: DEPTHS }), crowned);
+  if (!crown.firstElementChild) hover(crown, () => tipCard(t('depth.crowned', { of: DEPTHS }), det.querySelector('.hw-hd-name').textContent, tipLine(t('depth.crowned_tip', { of: DEPTHS }))));
+  /* the seal alone: "Depth 20 Reached" stood beside a Deepest Depth of 25 (reviews, 2026-12-31); its words are its tooltip's */
+  patchCrown(crown, ctx.doc, '', crowned);
+  attr(crown, 'role', 'img'); attr(crown, 'aria-label', t('depth.crowned', { of: DEPTHS }));
   prop(crown, 'hidden', !crowned);
   text(det.querySelector('.hw-hd-theme'), row.theme || r.theme);
   const foes = det.querySelector('.hw-hd-foes'), said0 = foesLine(r.hunt);

@@ -123,7 +123,7 @@ export const SETGUIDE = {
   top_recruits_2: 'Os {heroes} heróis jogam ao mesmo tempo e entram no grupo automaticamente.',
   top_death: 'Morte',
   top_death_1: 'Heróis só podem morrer além da Profundidade 25. Fora isso, o grupo recua antes de uma morte.',
-  top_death_2: 'A morte encerra a caçada do herói e o leva de volta à Grande Fogueira. Um herói pode perder um Nível, mas nunca cai abaixo do Nível 1.',
+  top_death_2: 'Um herói morto vai para a Grande Fogueira e volta para a caçada após {backMin} minutos, a menos que você selecione Ficar na Cidade ou que o grupo esteja em Todos Voltam. Um herói pode perder um Nível, mas nunca cai abaixo do Nível 1.',
   top_death_r1: 'XP Perdido ao Morrer',
   top_death_v1: '{lossPct}% do XP total, no máximo o XP de {lossHours} h de caçada',
   top_death_r2: 'Bênção',

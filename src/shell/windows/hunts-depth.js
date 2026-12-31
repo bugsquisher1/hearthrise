@@ -139,7 +139,7 @@ function patchSection(box, ctx, sc, hunt, f) {
     prop(el, 'hidden', n === null);
     if (n === null) return;
     if (mark && !mark.dpDrawn) { mark.dpDrawn = true; drawMark(mark, k); }
-    text(el.querySelector('i'), t(label)); text(el.querySelector('b'), ofDepths(n, f.limit));
+    text(el.querySelector('i'), t(label)); text(el.querySelector('b'), whole(n));
   };
   cell('last', f.live ? 'depth.now' : 'depth.last', f.last);
   cell('deep', 'depth.deep', visited ? f.deep : null);

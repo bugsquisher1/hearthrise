@@ -166,7 +166,7 @@ export const SETGUIDE_TEXT = Object.freeze({
   /* Death */
   top_death: 'Death',
   top_death_1: 'Heroes can die only past Depth 25. Anywhere else, the party retreats before a death.',
-  top_death_2: 'Death ends that hero\'s hunt and returns the hero to the Great Hearth. A hero can lose a Level, but never drops below Level 1.',
+  top_death_2: 'A slain hero goes to the Great Hearth and returns to the hunt after {backMin} minutes, unless you select Stay in Town or the party uses Everyone Returns. A hero can lose a Level, but never drops below Level 1.',
   top_death_r1: 'XP Loss on Death',
   top_death_v1: '{lossPct}% of total XP, at most {lossHours}h of hunting XP',
   top_death_r2: 'Blessing',

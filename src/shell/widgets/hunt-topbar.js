@@ -11,6 +11,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { roomOfHunt } from '../../data/boss-halls.js';
+import { reportWaits } from '../../session/boss-hold.js';
 import { huntOf, analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
 import { text, prop, attr, cls } from '../../render/paint.js';
 import { clock, whole, lengthWords, timeLeft } from '../../render/format.js';
@@ -77,7 +78,7 @@ function ironTopbar(hud) {
     + '<b class="ht-ground"><span class="ht-name"></span><span class="ht-wide ht-at"></span></b><div class="hi-slat ik-panel">'
     + '<div class="ht-facts">'
     + '<span class="ht-tower" role="timer" hidden><b class="ht-floor"></b><span class="ht-floor-left"></span></span>'
-    + hud.depthHtml()
+    + hud.depthHtml() + hud.dangerHtml()
     + '<span class="ht-steps" role="img" hidden><span class="ht-pips"></span><b class="ht-end"></b></span>'
     + fact('is-fell', 'hud.ir_retreats', '<b class="ht-fell"></b>')
     + fact('is-clock', 'hud.ir_duration', '<b class="ht-clock"></b>')
@@ -118,6 +119,7 @@ function patchIron(el, cs, h, train) {
   const depth = el.querySelector('.ht-depth');
   text(depth, m.depth);
   drawnHud().glowDepth(depth.parentElement, cs, m.at ? h.sessionId : null, m.at);
+  drawnHud().patchDanger(el.querySelector('.ht-danger'), m.at ? h.huntId : null, m.at);
   /* a Danger-scale ground's ladder counts the Depth, so its end ("20") is the Depth fact's own; a Level-ended ground keeps "Ends at Level 5" */
   const s = !train && h && !h.ended ? groundSteps(cs, h.huntId) : null;
   cls(el.querySelector('.ht-steps'), 'is-depth', !!s && !(HUNT_GROUNDS[h.huntId] && Number.isInteger(HUNT_GROUNDS[h.huntId].endsAtLevel)));
@@ -168,6 +170,7 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   const now = serverNowOf(ctx.character);
   const train = trainingNowOf(ctx.character, now);
   cls(el.querySelector('.ht-bar'), 'is-last', lastHuntOnly(h, train));
+  cls(el.querySelector('.ht-bar'), 'is-boss-down', reportWaits(ctx.character, Date.now()));   // his loot and his card come before the report (session/boss-hold.js)
   text(el.querySelector('.ht-name'), train ? train.doing : h && h.ended && ground ? t('hud.last_hunt', { ground: gname }) : gname);
   /* ...in the body face beside the name, never in the name's Cinzel capitals (R7 art pass: "THE MUSTER BARROWS (STEADY, DEPTH 1 OF 20)"
      read as one shouted title; ART_DIRECTION section 10, Cinzel is for names, never numbers) */
@@ -322,7 +325,7 @@ function analyzerOpen(ctx) {
 renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   if (actCoach(ctx, el, action, ev)) return;
   if (ev.type !== 'click') return;
-  if (action === 'summary') { ctx.show('hunt-summary'); return; }
+  if (action === 'summary') { if (!reportWaits(ctx.character, Date.now())) ctx.show('hunt-summary'); return; }
   if (action === 'depth') { drawnHud().openDepthGuide(ctx); return; }
   /* Risk is changed on this ground's page (2026-12-24: beside Depth, a press, it answered none) */
   if (action === 'way-back') { drawnHud().actWayBack(ctx, el, () => renderHuntTopbar.patch(el, ctx)); return; }

@@ -228,7 +228,11 @@
 :root[data-ui="iron"] .hi-medal .hb-lv { left: 0; width: 200px; top: 64px; text-align: center; font: 700 var(--t-h1)/1 var(--f-display); font-size: clamp(var(--t-h1), 36px, var(--t-front)); color: var(--k-btn-hover); text-shadow: 2px 0 0 var(--k-void), -2px 0 0 var(--k-void), 0 2px 0 var(--k-void), 0 -2px 0 var(--k-void); }
 :root[data-ui="iron"] .hi-medal.is-wide .hb-lv { top: 70px; font-size: var(--t-num); }
 :root[data-ui="iron"] .hi-xp { left: 0; width: 200px; top: -21px; text-align: center; font: 700 var(--t-micro)/1 var(--f-ui); color: var(--k-xp-0); paint-order: stroke; -webkit-text-stroke: 3px var(--k-void); }
-:root[data-ui="iron"] .hi-medal.is-name-under > :is(.hi-name, .hi-xp) { visibility: hidden; }   /* a window lies on them (iron-place.js nameUnder) */
+/* A LEVEL REACHED: its line over the hearth, 1.2 s and a fade */
+:root[data-ui="iron"] .hi-lvup { left: -100px; width: 400px; top: -190px; text-align: center; white-space: nowrap; font: 700 var(--t-num)/1 var(--f-display); letter-spacing: .06em; color: var(--k-btn-sel); paint-order: stroke; -webkit-text-stroke: 4px var(--k-void); }
+:root[data-ui="iron"] .is-levelup .hi-lvup { animation: hi-lvup 1.5s linear 1 both; }
+@keyframes hi-lvup { 0% { opacity: 0; transform: translateY(8px); } 8% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
+:root[data-ui="iron"] .hi-medal.is-name-under > :is(.hi-name, .hi-xp, .hi-lvup) { visibility: hidden; }   /* a window lies on them (iron-place.js nameUnder) */
 /* a Level gained: the four fasteners light in turn, the fire bursts and falls to coals, the coals' wave runs out to both ends of the bar */
 :root[data-ui="iron"] .is-levelup .hi-hearth { background-position-y: -460px; animation: hi-burst 2s steps(20) 1 both; }
 @keyframes hi-burst { from { background-position-x: 0; } to { background-position-x: -1840px; } }
@@ -470,8 +474,9 @@
 :root[data-ui="iron"] .ht-facts > :not([hidden]) ~ :not([hidden]), :root[data-ui="iron"] .ht-tools > :not([hidden]) { box-shadow: inset 1px 0 0 var(--k-vdiv), inset 2px 0 0 var(--k-vdiv-lo); }
 :root[data-ui="iron"] .ht-fact { display: inline-flex; align-items: baseline; gap: 7px; }
 /* Depth opens the guide, and lights for an account's first advance and first retreat (widgets/depth-glow.js) */
-:root[data-ui="iron"] .ht-fact:is(.is-depth, .is-risk) { margin: 0; border: 0; background: none; color: inherit; cursor: pointer; }
-:root[data-ui="iron"] .ht-fact:is(.is-depth, .is-risk):hover > b { color: var(--k-gold); }
+:root[data-ui="iron"] .ht-fact:is(.is-depth, .is-danger) { margin: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+:root[data-ui="iron"] .ht-fact:is(.is-depth, .is-danger):hover > b { color: var(--k-gold); }
+:root[data-ui="iron"] .ht-danger { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-ember-2); }   /* Focus Fire and the like, past Depth 25 (reviews, 2026-12-31) */
 :root[data-ui="iron"] .ht-fact.is-depth[data-glow] { animation: ht-depth-glow 1.6s steps(8) 8 alternate; --ht-glow: var(--k-gold); }
 :root[data-ui="iron"] .ht-fact.is-depth[data-glow="retreat"] { --ht-glow: var(--k-ember-2); }
 :root[data-ui="iron"] .ht-fact.is-depth[data-glow] > * { color: var(--ht-glow); }
@@ -856,7 +861,7 @@
 :root[data-ui="iron"] .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min, .is-offer) > .hs-coach-text { margin-right: -22px; }
 :root[data-ui="iron"] .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min, .is-offer) { width: var(--coach-cw, 260px); }
 /* THE FIRST FIGHT (the Mill Cellar, shell.js data-first-fight; Tyler 2026-12-25): the fight, the bar and the way out. Rates, Depth, Risk and what comes later wait for the first party hunt. */
-:root[data-ui="iron"][data-first-fight] :is(.hs-widget.is-analyzer, .hp-recruit, .hs-widget.is-online, .ht-fact.is-depth, .ht-fact.is-risk, .ht-fact.is-clock, .ht-fact.is-fell, .ht-tools [data-hs-act="summary"]) { display: none; }
+:root[data-ui="iron"][data-first-fight] :is(.hs-widget.is-analyzer, .hp-recruit, .hs-widget.is-online, .ht-fact.is-depth, .ht-fact.is-danger, .ht-fact.is-risk, .ht-fact.is-clock, .ht-fact.is-fell, .ht-tools [data-hs-act="summary"]) { display: none; }
 /* A DOOR'S CARD (hunt-tutorial.js `door`): two lines beside the press it names, with a point at it. No fold, no foot: it goes by itself. */
 :root[data-ui="iron"] .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer.is-door { max-height: none; padding-right: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .hs-pointer.is-door > .hs-coach-min { display: none; }

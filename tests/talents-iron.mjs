@@ -585,7 +585,7 @@ async function checks(overrides, shots, opts) {
     if (runs('TI-7')) for (const [what, o, before] of [['the switch off', {}, null], ['a phone', { viewport: { width: 922, height: 423 } }, iron()]]) {
       const asked = [];
       const { ctx, page, s, errors, up } = await start(Object.assign({ mutateEnv: hero(22, { ...AT22, asks: true }) }, o, { before: async (pg) => { if (before) await before(pg); pg.on('request', (r) => { if (/talents\/iron|iron-talents/.test(r.url())) asked.push(r.url().split('/').pop()); }); } }));
-      s.answer = { hr_talent_learn: says(s, (tl, b) => ({ weapons: { ...tl.weapons, [b.p_weapon]: b.p_build }, hearth: b.p_hearth })) };
+      s.answer = { hr_talent_learn: says(s, (tl, b) => ({ weapons: { ...tl.weapons, [b.p_weapon]: b.p_build }, hearth: b.p_hearth })), hr_talent_auto_set: says(s, () => ({ asks: false, auto: false })) };
       if (!up) fails.push('TI-7 CONTROL: the page did not open with ' + what);
       else {
         /* the way in: Character, its Talents tab */
@@ -596,13 +596,18 @@ async function checks(overrides, shots, opts) {
         const map = await wait(page, (w) => document.querySelectorAll(w + '.rw-road').length === 3, W, 6000);
         await page.waitForTimeout(400);
         await shot(page, 'talents-' + what.replace(/ /g, '-'));
+        if (!(await page.$(W + act('tl-follow')))) fails.push('TI-7 with ' + what + ' a hero never asked is not asked in the window: ' + (await said(page, '.rw-side')).slice(0, 200));
+        if (o.viewport) {   // the question takes a phone's whole sheet: its three trees whole, side by side, and Allocate Manually leads to the map (reviewed 2026-12-31)
+          const three = await page.evaluate((w) => { const f = document.querySelector(w + '.rw').closest('.hs-win').getBoundingClientRect(); return [...document.querySelectorAll(w + '.rw-option')].map((e) => { const b = e.getBoundingClientRect(); return b.width > 150 && b.top >= f.top && b.right <= f.right + 1 && Math.abs(b.top - e.parentElement.querySelector('.rw-option').getBoundingClientRect().top) < 2; }); }, W);
+          if (three.length !== 3 || three.includes(false)) fails.push('TI-7 with ' + what + ' the three trees do not stand side by side: ' + JSON.stringify(three));
+          await press(page, act('tl-auto-off'), 900).catch(() => fails.push('TI-7 with ' + what + ' no press leads from the three trees to the map'));
+        }
         const r = await page.evaluate((w) => { const root = document.querySelector(w + '.rw'), f = root && root.closest('.hs-win').getBoundingClientRect(); return { itl: document.querySelectorAll('.itl').length, skin: document.documentElement.getAttribute('data-ui'),
           wide: root ? root.scrollWidth - root.clientWidth : -1, out: root ? [...root.querySelectorAll('.rw-foot button')].filter((e) => { const b = e.getBoundingClientRect(); return b.bottom > f.bottom + 1 || b.right > f.right + 1 || b.height < 8; }).map((e) => e.textContent) : ['no window'] }; }, W);
         if (!map || r.itl || r.skin || asked.length) fails.push('TI-7 with ' + what + ' the window is not today\'s style: ' + JSON.stringify([map, r, asked]));
         if (r.wide > 1 || r.out.length) fails.push('TI-7 with ' + what + ' the window is cut: ' + JSON.stringify(r));
         const notice = await page.$eval('.hs-widget.is-alerts', (e) => getComputedStyle(e).visibility);
         if (notice !== (o.viewport ? 'hidden' : 'visible')) fails.push('TI-7 with ' + what + ' a notice over Talents is ' + notice);   // on a phone it lay on the Roads (the third party audit, 129)
-        if (!(await page.$(W + act('tl-follow')))) fails.push('TI-7 with ' + what + ' a hero never asked is not asked in the window: ' + (await said(page, '.rw-side')).slice(0, 200));
         if (await said(page, '.rw-left') !== 'Talent Trees ' + LEFT.road + ' The Hearth ' + LEFT.hearth) fails.push('TI-7 with ' + what + ' the points left read ' + await said(page, '.rw-left'));
         await page.evaluate((q) => document.querySelector(q).click(), W + at('s|' + FIRST + '|' + STEP));
         await page.waitForTimeout(400);
@@ -849,7 +854,9 @@ async function pure(base = ROOT) {
   const { endOf } = await imp('src/shell/windows/talents/reading.js'), asked = (weapon, sc) => popOf(viewOf({ slot: 0, status: 'ready', read: (k) => (k === 'talents' ? { ...talentsAt(6, weapon), asks: true } : undefined) }, { view: weapon, weapon }), { pop: 'auto', ...sc }, Date.now());
   for (const w of new Set(ROADS.map((r) => r.weapon))) {
     if (!FIRST_ROAD[w]) continue;
-    const box = asked(w, {}), cards = box.parts.flatMap((p) => p.rows || []), go = box.acts.find((b) => b.act === 'tl-auto-on');
+    let box;
+    try { box = asked(w, {}); } catch (e) { fails.push('TI-20 ' + w + ': the first choice of a Talent Tree does not open: ' + e.message); continue; }
+    const cards = box.parts.flatMap((p) => p.rows || []), go = box.acts.find((b) => b.act === 'tl-auto-on');
     if (cards.length !== 3 || cards.some((c) => c.on) || !go.off) fails.push('TI-20 ' + w + ': the first choice of a Talent Tree is made for the hero: ' + JSON.stringify([cards.map((c) => c.on), go]));
     if (new Set(cards.map((c) => JSON.stringify(c.nums))).size !== 3) fails.push('TI-20 ' + w + ': two Talent Trees read the same');
     for (const c of cards) {
@@ -949,6 +956,6 @@ const MUTANTS = [
 ];
 
 const G = { guard: 'tests/talents-iron.mjs', green: 'every Talent has its picture and its words in three languages; the window stands whole at both sizes; its numbers are the server\'s; each press asks once; the switch off and a phone keep today\'s window style',
-  pure, checks: (o, s, opts) => checks(o, s, ONLY ? { ...opts, rules: ONLY } : opts), mutants: MUTANTS, companion: { 'TI-16 what a Talent needs runs out of the panel': ['src/styles/iron-talents.css', 'display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px;', 'display: flex; justify-content: space-between; gap: 8px;'] }, judges: { 'TI-13 a tree has no Ultimate': planted, 'TI-20 the first Talent Tree': planted, 'TI-20 a Talent Tree\'s cost': planted, 'TI-19': planted, 'TI-10 the next price': planted, 'TI-10 the day\'s paid': planted, 'TI-12 a Road names two Traits that don\'t add': planted } };
+  pure, checks: (o, s, opts) => checks(o, s, ONLY ? { ...opts, rules: ONLY } : opts), mutants: MUTANTS, companion: { 'TI-16 what a Talent needs runs out of the panel': ['src/styles/iron-talents.css', 'display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px;', 'display: flex; justify-content: space-between; gap: 8px;'] }, judges: { 'TI-13 a tree has no Ultimate': planted, 'TI-20': planted, 'TI-19': planted, 'TI-10 the next price': planted, 'TI-10 the day\'s paid': planted, 'TI-12 a Road names two Traits that don\'t add': planted } };
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
 (process.argv.includes('--mutate') ? mutate(G) : plain(G)).then((code) => process.exit(code));

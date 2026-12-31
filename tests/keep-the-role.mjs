@@ -10,6 +10,7 @@
 //        spellbook in the bag, in the Shop and as a free Rare of every Trait seat, the kind of weapon, the kind of off-hand and the role stay. Empty hands stay empty.
 //   KR-2 WHAT A SCREEN RECOMMENDS: no weapon of another kind is Recommended for anyone or lights its press; that player's own party is led to nothing by a spare wand.
 //   KR-3 THE PLAYER'S OWN PICK ASKS ONCE when it changes the role, in Item Details, its menu and the Hunt Report, naming the role; a piece that keeps it goes on at once.
+//   KR-4 A WEAPON THAT LOCKS ABILITIES OF THE BAR SAYS SO FIRST (reviews, 2026-12-31): the Hunt Report's first two lines, and one question in both places.
 //
 // ci-step: client-guards | Equip presses - none changes a hero's weapon kind or role by itself, and a pick that does asks first
 // ci-run: node tests/keep-the-role.mjs
@@ -84,7 +85,7 @@ async function pure(base) {
     const item = async (act, attrs) => { A.actItem(ctx, act, { type: 'click' }, el(attrs), () => {}); await wait(); };
     const html = () => { const st = S.stateOf(ctx), sub = F.subjectOf(st), rows = F.heroRows(st, sub); return P.actsHtml({ ...st, level: 46, away: false }, ctx, sub, { rows, mine: rows[0], price: null, slim: false }); };
     const report = async (act, attrs) => { R.actStage(ctx, null, act, el(attrs), () => {}); await wait(); };
-    return { sent, sc, item, html, report };
+    return { sent, sc, item, html, report, cast };
   };
   const said = (h) => h.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '), js = (x) => JSON.stringify(x).slice(0, 200);
 
@@ -103,6 +104,26 @@ async function pure(base) {
   must(c.sent.length === 1 && c.sent[0][1].p_piece === wand, 'KR-3 the Hunt Report\'s second press sent ' + js(c.sent));
   const d = world(); await d.report('rare-show', { 'data-piece': sword }); await d.report('rare-hero', { 'data-slot': 0 }); await d.report('rare-wear');
   must(d.sent.length === 1, 'KR-3 the Hunt Report asked before a sword for a sword: ' + js(d.sent));
+
+  /* KR-4 */
+  const { ABILITIES } = await u('src/data/abilities.js'), D = await u('src/shell/bar-draft.js'), sees = /Abilities Locked/, L = await u('src/shell/arm-change.js');
+  const own = Object.keys(ABILITIES).filter((k) => !ABILITIES[k].universal && !D.moveOffWeapon('dual_axe', k) && D.moveOffWeapon('club', k)).slice(0, 2), maul = 'cccccccc-1111-4111-8111-cccccccccccc';
+  must(own.length === 2, 'KR-4 no hatchet ability a club cannot use: the check looks at nothing');
+  const armed = (off) => { const w = world(), h = w.cast[0], read = h.read, view = { equipment: { weapon: 'iron_hatchets', body: 'iron_platebody' }, pieces: { pieces: [{ ...read('pieces').pieces[1], id: maul, base: 'iron_warhammer' }], sell_left: 9, give_left: 1 },
+    hunt_settings: { preset: 1, role: 'melee_dps', discipline: 'dual_axe', slots: own.map((id) => ({ action: { type: 'ability', id }, enabled: !off, conditions: [], join: 'and' })) } };
+  h.read = (k) => (k in view ? view[k] : read(k)); return w; };
+  const e = armed(); e.sc.piece = maul; await e.item('primary');
+  must(!e.sent.length && sees.test(said(e.html())), 'KR-4 Item Details put on a hammer that locks two abilities, sent ' + js(e.sent) + ' and says ' + said(e.html()).slice(0, 200));
+  await e.item('it-yes');
+  must(e.sent.length >= 1 && e.sent[0][1].p_piece === maul, 'KR-4 the yes sent ' + js(e.sent));
+  const f = armed(); await f.report('rare-show', { 'data-piece': maul }); await f.report('rare-hero', { 'data-slot': 0 });
+  const p = { id: maul, base: 'iron_warhammer', rarity: 'rare', il: 40, traits: [], signature: null }, row = V.rowsFor(p, f.cast)[0], facts = R.swapFacts(f.cast[0], p, row).slice(0, 2).map((x) => x.label + ' ' + x.value).join(', ');
+  must(facts === 'Weapon Type Change , Abilities Locked 2', 'KR-4 the Hunt Report\'s first two lines read ' + facts);
+  await f.report('rare-wear');
+  must(!f.sent.length, 'KR-4 the Hunt Report put on a hammer that locks two abilities on one press');
+  await f.report('rare-wear');
+  must(f.sent.length >= 1 && f.sent[0][1].p_piece === maul, 'KR-4 the Hunt Report\'s second press sent ' + js(f.sent));
+  must(!L.locksOf(V.rowsFor(p, armed(true).cast)[0], V.itemOf(p)).length, 'KR-4 abilities switched Off are counted');
   return out;
 }
 
@@ -113,9 +134,12 @@ const MUTANTS = [
   ['KR-2 another kind of weapon reads as an Upgrade', W + 'item-verdicts.js', "row.offRole || row.otherArm) ? 'tradeoff'", "row.offRole) ? 'tradeoff'"],
   ['KR-2 another kind of weapon lights its press', W + 'item-verdicts.js', ' && !row.otherArm', ''],
   ['KR-2 another role lights its press', W + 'item-verdicts.js', " && row.verdict !== 'build'", ''],
-  ['KR-3 Item Details does not ask', W + 'windows/inventory/item-acts.js', '(off || move) && !sure', 'off && !sure'],
+  ['KR-3 Item Details does not ask', W + 'windows/inventory/item-acts.js', '(off || arm) && !sure', 'off && !sure'],
   ['KR-3 the question leaves the role out', W + 'windows/inventory/item-presses.js', 'if (ask.move) row(', 'if (false) row('],
-  ['KR-3 the Hunt Report does not ask', W + 'windows/report-stage.js', 'asksFirst(st, move && {', 'asksFirst(st, null && {'],
+  ['KR-3 the Hunt Report does not ask', W + 'windows/report-stage.js', 'asksFirst(st, arm && {', 'asksFirst(st, null && {'],
+  ['KR-4 locked abilities ask nothing', W + 'arm-change.js', 'return move || locks.length ?', 'return move ?'],
+  ['KR-4 the question leaves the locked abilities out', W + 'windows/inventory/item-presses.js', 'if (ask.locks.length) row(', 'if (false) row('],
+  ['KR-4 the report names no locked abilities', W + 'arm-change.js', 'return n ? out.concat(', 'return false ? out.concat('],
 ];
 
 process.exitCode = await runPureGuard({ guard: 'tests/keep-the-role.mjs', green: 'no Equip press changes a hero\'s kind of weapon or role by itself, and a pick that does asks first', pure, mutants: MUTANTS, mutate: process.argv.includes('--mutate') });

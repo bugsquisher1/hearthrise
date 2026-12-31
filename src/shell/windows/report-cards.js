@@ -47,9 +47,9 @@ export function depthOf(cur, cards) {
   return read(long) || read(cur) || null;
 }
 
-/** The Depth the header names: the deepest a finished hunt reached, and where a hunt still on stands, as the hunt's bar says (review 2026-12-23 H83:
-    "Depth 5" over a bar that read 2). 0 for none. Pure. */
-export const depthSaid = (d, live) => (!d ? 0 : live && d.held ? d.held : Math.max(d.deep || 0, d.held || 0));
+/** The Depths the header names, { now, deep }, 0 for none: where a hunt still on stands, as the hunt's bar says (review 2026-12-23 H83: "Depth 5" over a bar that
+    read 2), and the deepest it reached, the night's best (reviews, 2026-12-31: "Depth 1" over a night that reached 38). Pure. */
+export const depthSaid = (d, live) => { const now = d && live ? d.held || 0 : 0, deep = d ? Math.max(d.deep || 0, d.held || 0) : 0; return { now, deep: deep > now ? deep : 0 }; };
 
 /** A hero's cards of one hunt as one: `main` the card it is told by (its session, its end, its report), `list` all of them, `main` too. */
 export function joinCards(main, list) {
@@ -112,9 +112,11 @@ export function findsOf(ctx, cards, { loot, rares, newest }) {
 
 /** The deaths a hero's card keeps, each with who struck it down from the account's death log. */
 export function deathsOf(cs, card) {
-  return partsOf(card).flatMap((c) => {
+  return partsOf(card).flatMap((c, n, parts) => {
+    /* the wait before the hero hunted again, on the death that ended this part (review 2026-12-31: the report never said the hero came back) */
+    const next = parts[n + 1], from = next ? (next.live ? next.since : next.at - next.ms) : NaN, back = Number.isFinite(from) && Number.isFinite(c.at) && from > c.at ? from - c.at : null;
     const kept = c.report && Array.isArray(c.report.deaths) ? c.report.deaths : [], log = kept.length ? (deathLogOf(cs) || []).filter((d) => d.session === c.id) : [];
-    return kept.map(([xp, saved, blessings], i) => ({ xp, saved, blessings, monster: (log[i] || {}).monster || null }));
+    return kept.map(([xp, saved, blessings], i) => ({ xp, saved, blessings, monster: (log[i] || {}).monster || null, back: i === kept.length - 1 ? back : null }));
   });
 }
 

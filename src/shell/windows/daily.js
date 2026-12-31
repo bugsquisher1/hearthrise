@@ -79,7 +79,7 @@ renderDaily.patch = function patchDaily(body, ctx) {
   prop(picks, 'hidden', !d.ready); attr(picks, 'aria-label', t('daily.choose')); attr(picks, 'data-n', String(d.gives.length));
   markup(picks, d.ready ? d.gives.map((g) => pickHtml(ctx, g)).join('') : '');
   markup(root.querySelector('.dr-week'), DAILY_REWARDS.map((row) => dayHtml(ctx, row, day, d.ready, d.level)).join(''));
-  text(root.querySelector('.dr-when'), d.ready ? (out ? t('daily.storage') : '') : t('daily.next') + ' ' + resetWords(d.endsAt, now));
+  text(root.querySelector('.dr-when'), d.ready ? (!SC.pick ? t('daily.choose') : out ? t('daily.storage') : '') : t('daily.next') + ' ' + resetWords(d.endsAt, now));
   const go = root.querySelector('[data-hs-act="daily-claim"]');
   prop(go, 'hidden', !d.ready); text(go, t('daily.light')); prop(go, 'disabled', SC.pending || !d.ready || !SC.pick); attr(go, 'title', SC.pick ? null : t('daily.choose'));
   text(root.querySelector('.hh-intent-msg'), SC.msg);

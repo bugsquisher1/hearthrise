@@ -41,7 +41,7 @@ import { spanWords, staminaFreeOf, staminaShort } from '../after-hunt.js';
 import { outgrownGroundOf, aloneWay } from '../back-in-town.js';
 import { heldCard } from '../launcher-coach.js';
 import { refusalWords, playCapOf } from '../intent-words.js';
-import { summariesOf, depthFactsOf, earnRatesOf } from '../../hunt-view/summary-recorder.js';
+import { summariesOf, depthFactsOf, earnRatesOf, summaryDone } from '../../hunt-view/summary-recorder.js';
 import { causeLine, earnedLine, ledgerLines } from '../hunt-report.js';
 import { roomOfHunt } from '../../data/boss-halls.js';
 import { trainingOf as trainedBy } from '../../data/training.js';
@@ -459,6 +459,11 @@ function readTold(ctx, slots) {
   for (const a of ctx.alerts.list().slice()) if (TOLD_KINDS.includes(a.kind) && slots.includes(a.slot)) ctx.alerts.dismiss(a.key);
 }
 /* Every away line is read: the card closing (OK, the close, Esc) or a press that leaves it. `report`: the hunt report told them, and a death's own card is still to come. */
+/** Is every line old news: its hunt over and the Hunt Report that tells it closed since? That report tells the whole party of the hero it was read on. Pure but for the cards. */
+export function allRead(ctx, list) {
+  const done = (a) => { const o = ctx.peers().find((p) => p.slot === a.slot); return !!o && !!a.session && a.ended === true && summaryDone(o, a.session); }, read = list.filter(done);
+  return read.length > 0 && list.every((a) => done(a) || (!a.work && a.ended === true && read.some((r) => r.facts.hunt === a.facts.hunt)));
+}
 function dismissAll(ctx, report = false) {
   readTold(ctx, linesOf(ctx).map((a) => a.slot));
   for (const a of linesOf(ctx)) ctx.alerts.dismiss(a.key);
@@ -548,6 +553,8 @@ renderAway.follow = function followAway(ctx, refresh) {
     const list = linesOf(ctx);
     const told = !shown.size && visit.shut();   // closed while it still loaded: read, as any report the player closes
     if (!up && list.length && told) { for (const a of list) shown.add(a.key); dismissAll(ctx, true); return; }
+    /* a hunt that was over before the player left, its report closed: nothing is new, so the return is read (review 2026-12-31: it opened again after a day of Work) */
+    if (!up && allRead(ctx, list)) { for (const a of list) shown.add(a.key); dismissAll(ctx, true); return; }
     if (!up && list.some((a) => !shown.has(a.key)) && !ctx.wm.isOpen('death') && !visit.busy()) {
       for (const a of list) shown.add(a.key);
       open = true;

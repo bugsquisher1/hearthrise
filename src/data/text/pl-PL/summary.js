@@ -233,6 +233,8 @@ export const SUMMARY = {
   rp_slain: '{name} ginie. Zabójca: {monster}.',
   rp_died: '{name} ginie w walce.',
   rp_xp_lost: 'Utracone XP',
+  rp_returned: 'Powrót na polowanie',
+  rp_returned_after: 'Po {time}',
   rp_blessing_used: 'Użyte, ocalono {xp} XP',
   rp_loot: 'Zachowany łup',
   rp_gone: 'Nie ma już w ekwipunku',

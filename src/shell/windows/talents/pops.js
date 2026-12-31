@@ -57,10 +57,15 @@ function resetPop(v, now) {
     ...(v.hunting ? [row(t('roads.reset'), t('roads.requires_town'), { tone: 'loss' })] : [])] };
 }
 
-/* which Road points follow. A Road past its seventh step holds the others there until a reset or Level 100 */
+/** Can points not follow Road `id`? One past its seventh step holds the others there until a reset or Level 100. */
+export function shutRoad(v, id) {
+  const deep = deepRoads(buildOf(v.tl, v.tl.hand));
+  return deep.length > 0 && !deep.includes(id) && (deep.length > 1 || v.now < ROAD_RULES.secondRoadLevel);
+}
+/* which Road points follow */
 function autoPop(v, sc) {
-  const hand = v.tl.hand, b = buildOf(v.tl, hand), deep = deepRoads(b), back = v.tl.refunded > 0 && v.tl.asks, pick = followed(v, sc);
-  const shut = (id) => deep.length > 0 && !deep.includes(id) && (deep.length > 1 || v.now < ROAD_RULES.secondRoadLevel);
+  const hand = v.tl.hand, back = v.tl.refunded > 0 && v.tl.asks, pick = followed(v, sc);
+  const shut = (id) => shutRoad(v, id);
   const list = roadsOf(hand).map((r) => ({ p: 'choice', act: 'tl-follow', attrs: { 'data-road': r.id }, icon: ['road', r.id], name: r.n, small: r.focus, on: r.id === pick, off: shut(r.id), value: shut(r.id) ? t('roads.requires_reset') : '',
     nums: endOf(r), ult: { id: skillOf(r.id).id, name: bigIn(r), text: t('roads.ult_' + r.id) } }));
   return { title: t(back ? 'roads.refunded' : followed(v, {}) ? 'roads.auto' : 'roads.choose_tree'), across: true,

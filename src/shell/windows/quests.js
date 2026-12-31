@@ -31,15 +31,15 @@ let picked = null;   // the hero whose piece is picked, where a reward is one of
 const topLevel = (ctx) => Math.max(0, ...ctx.peers().map((cs) => (levelOf(cs) || { level: 0 }).level));
 
 function openRow(ctx, q) {
-  const def = QUEST_BY_ID[q.id], pays = paysOf(q), ready = claimHere(q), waits = ready && inTownOnly(q, ctx.peers()), claim = ready && !waits, picks = claim ? choicesOf(q, ctx.peers()) : [];
-  return '<li class="hq-row' + (q.done ? ' is-done' : '') + '">' + (pays.length && !picks.length ? itemIconHtml(ctx.glyphs, pays[0].item) : '') + '<span class="hq-what"><b>' + esc(t('quests.one_' + q.id + '_t')) + '</b><span>' + esc(t('quests.one_' + q.id + '_g')) + '</span><small>'
-    + esc((picks.length ? t('quests.choose_one') : givesWords(q)) + (waits ? '. ' + t('quests.in_town') : '')) + '</small></span>'
-    + (claim || (def.leads && !waits) ? '<button type="button" class="hh-tool" data-hs-act="' + (claim ? 'claim' : 'view') + '" data-quest="' + q.id + '"' + (sc.pending || (picks.length && !picks.some((p) => p.slot === picked)) ? ' disabled' : '') + '>' + esc(t(claim ? 'quests.claim' : 'tasks.view')) + '</button>' : '')
+  const def = QUEST_BY_ID[q.id], pays = paysOf(q), ready = claimHere(q), waits = ready && inTownOnly(q, ctx.peers()), claim = ready && !waits, picks = claim ? choicesOf(q, ctx.peers()) : [], unpicked = picks.length > 0 && !picks.some((p) => p.slot === picked);
+  return '<li class="hq-row' + (q.done ? ' is-done' : '') + '">' + (pays.length ? itemIconHtml(ctx.glyphs, (picks.find((p) => p.slot === picked) || picks[0] || pays[0]).item) : '<i class="hh-icon"></i>') + '<span class="hq-what"><b>' + esc(t('quests.one_' + q.id + '_t')) + '</b><span>' + esc(t('quests.one_' + q.id + '_g')) + '</span><small>'
+    + esc((picks.length ? '' : givesWords(q)) + (waits ? '. ' + t('quests.in_town') : '')) + '</small></span>'
+    + (claim || (def.leads && !waits) ? '<button type="button" class="hh-tool" data-hs-act="' + (claim ? 'claim' : 'view') + '" data-quest="' + q.id + '"' + (sc.pending || unpicked ? ' disabled' : '') + '>' + esc(t(unpicked ? 'quests.choose_one' : claim ? 'quests.claim' : 'tasks.view')) + '</button>' : '')
     + (picks.length ? '<span class="hq-picks">' + picks.map((p) => '<button type="button" class="hq-pick" data-hs-act="pick" data-slot="' + p.slot + '" aria-pressed="' + (p.slot === picked) + '" title="' + esc(statLines(p.item).map((l) => l.label + ' ' + l.text).join('\n')) + '">' + itemIconHtml(ctx.glyphs, p.item)
       + '<b>' + esc(itemNameFor(p.item, 1)) + '</b><small>' + esc(nameOf(p.cs) || '') + '</small></button>').join('') + '</span>' : '') + '</li>';
 }
 const nameRow = (q, end) => '<li class="hq-row is-name"><b>' + esc(t('quests.one_' + q.id + '_t')) + '</b><span>' + esc(end) + '</span></li>';
-const part = (word, body, more = '') => (body ? '<section><h3>' + esc(word) + more + '</h3><ul>' + body + '</ul></section>' : '');
+const part = (word, body, more = '') => (body ? '<section>' + (word || more ? '<h3>' + (word ? esc(word) : '<span></span>') + more + '</h3>' : '') + '<ul>' + body + '</ul></section>' : '');
 
 function bodyHtml(ctx) {
   const quests = questsOf(ctx.character, ctx.peers());
@@ -47,7 +47,7 @@ function bodyHtml(ctx) {
   const now = listedQuests(quests, followedQuest());   // the finished and the next three: a night away never leaves a wall of them (reviewed 2026-12-28)
   const all = quests.step ? FIRST_STEPS : quests.led ? QUESTS : QUESTS.filter((q) => !q.first), open = new Set(now.map((q) => q.id)), lv = topLevel(ctx);
   const later = all.filter((q) => !quests.claimed.has(q.id) && !open.has(q.id)).sort((a, b) => a.level - b.level);
-  return part(quests.step ? t('quests.step_of', { n: quests.step, of: FIRST_STEPS.length }) : t('quests.quests'), now.sort((a, b) => Number(claimHere(b)) - Number(claimHere(a))).map((q) => openRow(ctx, q)).join(''),
+  return part(quests.step ? t('quests.step_of', { n: quests.step, of: FIRST_STEPS.length }) : '', now.sort((a, b) => Number(claimHere(b)) - Number(claimHere(a))).map((q) => openRow(ctx, q)).join(''),
     quests.open.filter((q) => atOnce(q, ctx.peers())).length > 1 ? '<button type="button" class="hh-tool" data-hs-act="claim-all"' + (sc.pending ? ' disabled' : '') + '>' + esc(t('quests.claim_all')) + '</button>' : '')
     + part(t('quests.later'), later.map((q) => nameRow(q, quests.step || q.level <= lv ? '' : t('quests.level', { level: q.level }))).join(''))
     + part(t('quests.finished'), all.filter((q) => quests.claimed.has(q.id)).map((q) => nameRow(q, '✓')).join(''));

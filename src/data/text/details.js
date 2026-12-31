@@ -179,6 +179,7 @@ export const DETAILS_TEXT = Object.freeze({
   ask_hands: 'Equip {item}?',
   suits: 'Upgrade for {hero}',
   removes_k: 'Removes',
+  locks: 'Abilities Locked',
   give_yes: 'Give',
   hero: 'Hero',
   used_one: 'Items Used',

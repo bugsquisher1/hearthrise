@@ -643,7 +643,7 @@ const MUTANTS = [
   ['a seen end stays in the lines (DP-7)', 'src/shell/alerts.js', 'if (stale || seenEnd || ', 'if (stale || '],
   ['closing a summary judges no line (DP-7)', 'src/shell/shell.js', 'if (ctx.alerts) ctx.alerts.rescan(ctx.character);', ''],
   /* the close is marked in memory AND on the stored card (QA pass 8): the defect is a close marked nowhere */
-  ['a hero switch stands the hunt bar back up in town (DP-6)', 'src/hunt-view/summary-recorder.js', '  attach(cs).closed = h.sessionId;\n  const all = summariesOf(cs);\n', '  void attach(cs);\n  const all = [];\n'],
+  ['a hero switch stands the hunt bar back up in town (DP-6)', 'src/hunt-view/summary-recorder.js', '  a.closed = h.sessionId;\n', '  return;\n'],
   /* QA pass 9 re-aimed it: the defect is now a switch that closes the summary (the old rule's code, planted back) */
   ['a hero switch closes the summary and loses the hunt bar\'s way back (DP-6)', 'src/shell/shell.js', '      offDeaths(); offPlayCap();', "      if (wm.isOpen('hunt-summary')) summaryClosedBy(ctx.character);\n      offDeaths(); offPlayCap();"],
   ['a switch of heroes shuts every window (DP-14)', 'src/app/boot.js', 'standing = pane.standing();', 'standing = { windows: [], view: null };'],

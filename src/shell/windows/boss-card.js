@@ -38,7 +38,7 @@ import { firstFind } from '../first-rare-door.js';
 import { titleOf } from '../piece-words.js';
 import { firstRareOf, patchRare, pressRare } from './first-rare.js';
 
-const DROPS_SHOWN = 6, GAP = 6;
+const DROPS_SHOWN = 6;
 /* one card stands at a time: its title's press on the way, and what the server refused it with */
 const PRESS = { pending: false, msg: '' };
 
@@ -99,14 +99,12 @@ export function buildCard(doc, glyphs) {
     + '<button type="button" class="hh-tool is-link bc-off" data-bc="off" title="' + t('bossfight.vic_off_tip') + '">' + t('bossfight.vic_off') + '</button><div class="bc-time" aria-hidden="true"><i></i></div></div></section>');
 }
 
-/* under the health bar of what is being fought (Tyler's picture 2026-12-30: his head stood on it), where it stands as the card opens; the sheet leaves its place free when nothing is being fought in that moment, and puts his own "Defeated" plate away */
 /** Is there something on it the player has still to answer: a Rare not worn (`data-open`)? It never closes by itself then. */
 export const waitsFor = (el) => { const r = el.querySelector('.bc-rare'); return !r.hidden && r.hasAttribute('data-open'); };
 
+/* it stands where the health bar of what is being fought does, which the sheet puts away while the card is up, his own "Defeated" plate with it: his head stood on it
+   (Tyler's picture 2026-12-30), and under it the card's foot lay on the hearth (review 2026-12-31) */
 export function raiseCard(el) {
-  el.style.top = '';
-  const low = Math.max(...[...el.ownerDocument.querySelectorAll('.hi-target:not(.hs-boss)')].map((x) => x.getBoundingClientRect().bottom), 0) + GAP - el.getBoundingClientRect().top;
-  if (low > 0) el.style.top = Math.ceil(el.offsetTop + low) + 'px';
   el.classList.remove('is-new'); void el.offsetWidth; el.classList.add('is-new');
 }
 

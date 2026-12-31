@@ -21,7 +21,7 @@ import { restoresOn } from '../../hunt-view/cast-view.js';
 import { itemIconHtml } from '../widgets/bits.js';
 import { amountOf, splitOf, OVER_S } from '../widgets/iron-supplies.js';
 import { beforeLines, reserveWords, supplyCells } from '../hunt-go.js';
-import { lastsOf } from '../supply-dry.js';
+import { lastingOf, lastsOf } from '../supply-dry.js';
 import { heroOf } from './hunt-detail.js';
 import { openSlot } from '../bar-draft.js';
 import { resetConfigureView } from './configure-action-door.js';
@@ -89,8 +89,9 @@ function cellOf(k, c, who, kind = '', h = null, hunt = '') {
   const { own, store } = c, sub = who + ' · ' + t(k), sells = store ? tipRow(t('depth.when_out'), store.name) + tipRow(t('depth.price'), t('hunts.f_price', { price: store.price, each: store.each })) : tipRow(t('depth.when_out'), t('depth.nothing'));
   const n = UNIT[kind] && (own || store) ? amountFor(h, (own || store).id, kind, hunt) : 0, gives = givesWords(kind, n), does = givesTip(kind, n);
   const inStore = own && h ? ((bankOf(h) || []).find((r) => r.id === own.id) || { qty: 0 }).qty : 0;
+  const long = own && UNIT[kind] ? lastingOf(h, kind, c) : null;
   if (own) return { icon: own.id, words: own.free ? t('hunts.unlimited') : whole(own.all), tone: null, gives,
-    tip: tipCard(own.name, sub, does + tipRow(t('ironhud.can_use'), own.free ? t('hunts.unlimited') : whole(own.all)) + (inStore > 0 && !own.free ? tipRow(t('hud.ir_stored'), whole(inStore)) : '') + sells) };
+    tip: tipCard(own.name, sub, does + tipRow(t('ironhud.can_use'), own.free ? t('hunts.unlimited') : whole(own.all)) + (inStore > 0 && !own.free ? tipRow(t('hud.ir_stored'), whole(inStore)) : '') + (long ? tipRow(t('ironhud.lasts'), shortTime(long)) : '') + sells) };
   if (store) return { icon: store.id, words: t('depth.gp', { price: store.price }), tone: h && reserveWords(h) ? 'loss' : 'gold', gives, tip: tipCard(store.name, sub, does + tipRow(t('depth.price'), t('hunts.f_price', { price: store.price, each: store.each })) + tipLine(t('depth.as_used'))) };
   return { icon: null, words: t('hunts.f_none'), tone: 'loss', gives: '', tip: tipCard(t('hunts.f_none'), sub, tipLine(t('depth.no_slot_stock'))) };
 }

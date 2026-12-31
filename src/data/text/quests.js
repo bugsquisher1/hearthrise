@@ -69,6 +69,7 @@ export const QUESTS_TEXT = Object.freeze({
   one_meal_in: 'The food you cook heals more than the Shop\'s. Press **Start Cooking** to make your first 20 meals.',
   one_meal_list: 'The food you cook heals more than the Shop\'s. Press **Start** to cook your first batch.',   // an older phone's Work: a list, its press Start
   one_meal_on: 'Your meal is cooking. The first portion is ready in under a minute.',
+  one_meal_hero: '{name} is carrying the Raw Shrimp. Select **{name}** to start cooking.',
   one_meal_done: 'Your heroes eat this before Shop food. __Healing Received +15%__ for a minute after each meal.',
   one_farm_t: 'First Crop',
   one_farm_g: 'Plant Turnip Seeds',

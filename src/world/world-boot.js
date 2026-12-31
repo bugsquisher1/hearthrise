@@ -283,6 +283,9 @@ export async function bootWorld(panel, opts) {
   idle.setAttribute('role', 'status');
   idle.hidden = true;
   stage.appendChild(idle);
+  stage.querySelectorAll('.world-black').forEach((x) => x.remove());   // another hero's World stood here
+  const black = doc.createElement('div');   // the black between two scenes (scene-turn.js data-turn), with the ground's name
+  black.className = 'world-black'; black.setAttribute('aria-hidden', 'true');
 
   const mq = typeof win.matchMedia === 'function' ? win.matchMedia(MOBILE_QUERY) : null;
   /* THE TOWN ZOOM (town-zoom.js): the viewer's pick over the town, the screen class's anywhere else */
@@ -312,6 +315,8 @@ export async function bootWorld(panel, opts) {
     panel.setAttribute('data-scene', sc.kind);
     const title = chrome.querySelector('.world-title');
     if (title) title.textContent = ROW_OF[sc.map].name;
+    black.textContent = ROW_OF[sc.map].name;
+    if (!black.parentNode) { const cv = stage.querySelector('.world-canvas'); if (cv) cv.after(black); }   // over the World, under every panel
     chrome.querySelectorAll('[data-world-choice]').forEach((b) => {
       const on = b.getAttribute('data-world-choice') === sc.kind;
       b.classList.toggle('active', on);

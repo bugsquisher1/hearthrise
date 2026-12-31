@@ -12,7 +12,7 @@ export { bossHtml, patchBoss } from './iron-boss.js';
 export { hideMark, showMark } from './iron-bleed.js';
 export { ironFeedHtml, patchIronFeed, actIronFeed } from './iron-feed.js';
 export { ironAnalyzerHtml, patchIronAnalyzer, actIronAnalyzer } from './iron-analyzer.js';
-export { depthHtml, glowDepth, openDepthGuide } from './depth-glow.js';
+export { dangerHtml, depthHtml, glowDepth, openDepthGuide, patchDanger } from './depth-glow.js';
 export { dockHtml } from '../iron-dock.js';
 export { stepCard } from '../iron-steps.js';
 export { ironChatHtml, ironChatTabs, ironChatTab, ironChatLines, ironLine, turnClean, patchIronTab, sayWords, tradeBusy, patchIronChat, actIronChat } from '../windows/chat-iron.js';

@@ -67,6 +67,7 @@ export const QUESTS = {
   one_meal_in: 'Jedzenie własnej roboty leczy lepiej niż to ze Sklepu. Kliknij **Zacznij: Gotowanie**, aby przygotować pierwsze 20 posiłków.',
   one_meal_list: 'Jedzenie własnej roboty leczy lepiej niż to ze Sklepu. Kliknij **Start**, aby ugotować pierwszą partię.',   // an older phone's Work: a list, its press Start
   one_meal_on: 'Twój posiłek się gotuje. Pierwsza porcja będzie gotowa za niecałą minutę.',
+  one_meal_hero: 'Surowe krewetki ma {name}. Wybierz **{name}**, aby zacząć gotować.',
   one_meal_done: 'Twoi bohaterowie jedzą to przed jedzeniem ze Sklepu. __Otrzymywane leczenie +15%__ przez minutę po każdym posiłku.',
   one_farm_t: 'Pierwsze plony',
   one_farm_g: 'Zasiej Nasiona Rzepy',

@@ -67,6 +67,7 @@ export const QUESTS = {
   one_meal_in: 'A comida que você cozinha cura mais do que a da Loja. Pressione **Começar Culinária** para fazer suas primeiras 20 refeições.',
   one_meal_list: 'A comida que você cozinha cura mais do que a da Loja. Pressione **Começar** para preparar sua primeira leva.',   // an older phone's Work: a list, its press Start
   one_meal_on: 'Sua refeição está no fogo. A primeira porção fica pronta em menos de um minuto.',
+  one_meal_hero: '{name} está com o Camarão Cru. Selecione **{name}** para começar a cozinhar.',
   one_meal_done: 'Seus heróis comem isto antes da comida da Loja. __Cura Recebida +15%__ por um minuto após cada refeição.',
   one_farm_t: 'Primeira Colheita',
   one_farm_g: 'Plante Sementes de Nabo',

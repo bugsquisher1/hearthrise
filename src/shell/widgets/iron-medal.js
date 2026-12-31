@@ -113,7 +113,7 @@ export function medalHtml() {
   return '<div class="hi-medal" role="group" aria-label="' + t('hud.medal') + '" data-hs-act="hi-medal" data-coach-hook="level"><b class="hi-name"></b>'
     + '<i class="hi-hearth" aria-hidden="true"></i><canvas class="hi-ring" width="' + SIDE + '" height="' + SIDE + '" aria-hidden="true"></canvas>'
     + '<i class="hi-clasps" aria-hidden="true"></i><i class="hi-fireglow" aria-hidden="true"></i>'
-    + '<i class="hi-shade" aria-hidden="true"></i><b class="hb-lv"></b><small class="hi-xp"></small></div>';
+    + '<i class="hi-shade" aria-hidden="true"></i><b class="hb-lv"></b><small class="hi-xp"></small><b class="hi-lvup" role="status"></b></div>';
 }
 
 /**
@@ -128,6 +128,7 @@ export function patchMedal(medal, bar, cs, v, now) {
   if (st.cs !== cs) st.until = 0;
   st.cs = cs; st.level = v.level;
   cls(bar, 'is-levelup', now < st.until);
+  text(medal.querySelector('.hi-lvup'), now < st.until ? t('hunting.level', { level: v.level }) : '');   // over the hearth, a moment (review 2026-12-31: a Level passed in 12 px words)
   attr(medal, 'data-stage', String(hearthStage(v.xp || 0)));
   text(medal.querySelector('.hb-lv'), Number.isFinite(v.level) ? String(v.level) : '–');
   cls(medal, 'is-wide', v.level > 99);

@@ -24,7 +24,7 @@ import { nameOf } from '../../session/item-sections.js';
 import { deadly } from './depth-limit.js';
 import { lastRow } from './hunt-facts.js';
 import { linesOf, landing, entryBonus, kitExample } from '../depth-math.js';
-import { ROWS, isFoe, times, ofDepths, featuredSprite, depthTip, tipCard, tipRow, barHtml, mountBar, marksOf, modeBest, HALVES, landingRows } from './depth-bits.js';
+import { ROWS, isFoe, times, featuredSprite, depthTip, tipCard, tipRow, barHtml, mountBar, marksOf, modeBest, HALVES, landingRows } from './depth-bits.js';
 import { drawScene, sceneFit, drawSpread, drawCurve, drawLines, columnTop, lineX, segAt } from './depth-scene.js';
 import { showHtml, hideTip } from './item-tip.js';
 
@@ -201,7 +201,7 @@ function recordsLeaf(L, R, o) {
       + para(t('depth.above_eg', { level: eg.level, ground: own ? r.name : HUNT_INDEX[EXAMPLE].name, lo: eg.lo, hi: eg.hi, ok: eg.ok, low: eg.low, pct: eg.pct })) + para(t('depth.above_bonus'))
       + table([['depth.hero_level', 'depth.bonus_xp', 'depth.bonus_gold'].map((k) => [t(k)]), ...bonus.map((b) => [[t('hunting.level', { level: b.level })], got(b.xp), got(b.gold)])], 'is-bonus') : '');
   const { mode, best } = modeBest(bests && bests.grounds[o.hunt], f.levels.length > 1), list = (o.recent || []).filter((x) => x.mode === mode).slice(0, KEPT), dash = '–';
-  const facts = [[f.live ? 'depth.now' : 'depth.last', f.last && ofDepths(f.last, f.limit)], ['depth.best_xp', best && best.xpH > 0 && whole(best.xpH)], ['depth.deep', f.deep && ofDepths(f.deep, f.limit)], ['depth.best_profit', best && best.balanceH > 0 && gold(best.balanceH)], ['depth.start', ofDepths(f.start, f.limit)]];
+  const facts = [[f.live ? 'depth.now' : 'depth.last', f.last && whole(f.last)], ['depth.best_xp', best && best.xpH > 0 && whole(best.xpH)], ['depth.deep', f.deep && whole(f.deep)], ['depth.best_profit', best && best.balanceH > 0 && gold(best.balanceH)], ['depth.start', whole(f.start)]];
   const counted = list.filter((x) => x.xpH !== null), top = (k) => Math.max(...counted.map((x) => (x[k] === null ? -Infinity : x[k]))), at = (step) => { const d = depthOf(o.hunt, step); return d ? d.depth : dash; };
   const cell = (x, words, k) => [words, x.xpH === null ? 'is-off' : k && x[k] !== null && x[k] === top(k) ? 'is-top' : ''];
   R.innerHTML = head(t('depth.records'), t(mode === 'party' ? 'depth.who_party' : 'depth.who_solo', { name: nameOf(o.ctx.character) || t('away.your_hero') }))

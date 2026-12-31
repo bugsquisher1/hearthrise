@@ -7,6 +7,7 @@
 //   firstOf(st)                              "40 Cooked Shrimp": the job that starts next, '' with none lined up
 //   jobMs(st, j)                             how long a lined-up job takes, from the server's own time for that job; null when it has said none
 //   patchQueue(board, ctx, st, job, amount)  `job` the running one or null, `amount` what the order on the board asks for (null: no order to queue)
+//   shortJobs(jobs, rowOf, held, running)    the jobs the materials can't fill
 //   actQueue(ctx, st, action, el, r, amount, repaint)   true when it took the press
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/bench.js';
@@ -17,12 +18,26 @@ import { IK } from '../../../render/iron-kit.js';
 import { itemIconHtml, itemNameFor } from '../../widgets/bits.js';
 import { runIntent } from '../../intent-words.js';
 import { REFUSAL_WORDS } from '../../../data/refusal-words.js';
+import { perTryOf } from '../work-jobs.js';
 import { queueOf, queueAdd, queueDrop } from '../../../session/job-queue.js';
 import { workDayLeftAt } from '../../../session/trade-sections.js';
 import { serverNowOf } from '../../../session/hunt-sections.js';
 import { span } from '../shop-iron/parts.js';
 
 const WHY = Object.freeze({ short_inputs: 'work.job_short', storage_full: 'bench.queue_storage', insufficient_gold: 'bench.queue_gold' });
+/* THE JOBS THE MATERIALS CAN'T FILL (review 2026-12-31: 100 Bronze Bars lined up, 44 made, without a word): what stock stands after the jobs before it. A
+   material the running job or an earlier one makes is on its way, so nothing is said of it. Pure: [{ job, n }] */
+export function shortJobs(jobs, rowOf, held, running) {
+  const left = { ...held }, coming = new Set(running ? [running] : []), out = [];
+  for (const j of jobs) {
+    const r = rowOf(j.recipe), ins = r ? Object.entries(r.inputs || {}) : [], per = r ? Math.max(1, perTryOf(j.recipe)) : 1, tries = Math.ceil(j.amount / per);
+    const can = Math.min(tries, ...ins.filter(([id]) => !coming.has(id)).map(([id, n]) => Math.floor((left[id] || 0) / n)));
+    if (can < tries) out.push({ job: j, n: can * per });
+    for (const [id, n] of ins) left[id] = Math.max(0, (left[id] || 0) - n * can);
+    if (r) coming.add(r.face);
+  }
+  return out;
+}
 const whyWords = (why) => (Object.hasOwn(WHY, why) ? t(WHY[why]) : REFUSAL_WORDS[why] || t('work.job_shut'));
 
 export const queueHtml = () => '<div class="wk-q" hidden><span class="wk-q-l">' + t('bench.queue') + ' <b></b></span><ul class="wk-q-jobs"></ul><small class="wk-q-off"></small></div>';
@@ -63,7 +78,10 @@ export function patchQueue(board, ctx, st, job, amount) {
     patch: (el, j) => { markup(el.firstElementChild, itemIconHtml(ctx.glyphs, face(j.recipe))); text(el.children[1].firstChild, whole(j.amount)); text(el.children[1].lastChild, ' ' + itemNameFor(face(j.recipe), j.amount)); attr(el, 'title', named(j)); { const ms = jobMs(st, j); text(el.children[2], ms === null ? '' : leftSpan(ms)); } const x = el.lastElementChild;
       attr(x, 'data-id', j.id); attr(x, 'aria-label', t('bench.queue_remove', { job: named(j) })); attr(x, 'title', t('bench.queue_remove', { job: named(j) })); prop(x, 'disabled', !!st.sc.pending); } });
   if (jobs.length > had) board.scrollTop = board.scrollHeight;   // on a short window the line is under the fold: the job just added is seen
-  text(box.querySelector('.wk-q-off'), jobs.length ? overWords(st, job, jobs) : lost.map((j) => t('bench.queue_missed', { job: named(j), why: whyWords(j.why) })).join(' \u00b7 '));
+  const said = jobs.length ? [overWords(st, job, jobs)] : lost.map((j) => t('bench.queue_missed', { job: named(j), why: whyWords(j.why) }));
+  if (jobs.length && !job) said.push(t('bench.queue_paused'));   // Stop starts nothing by itself: the line says what does (review 2026-12-31)
+  for (const s of shortJobs(jobs, (id) => rowOf(st, id), st.held, job && !job.due ? job.face : null)) said.push(t('bench.queue_short', { job: named(s.job), n: whole(s.n) }));
+  text(box.querySelector('.wk-q-off'), said.filter(Boolean).join(' \u00b7 '));
   prop(add, 'hidden', !q || !job || !!job.due);
   const full = !!q && q.jobs.length >= q.max;
   prop(add, 'disabled', full || !(amount > 0) || !!st.sc.pending);

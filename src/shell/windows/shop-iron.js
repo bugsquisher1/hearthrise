@@ -60,6 +60,8 @@ export function patchIron(root, ctx, st, sought) {
   /* opened afresh: the counter serves the hero on screen, not the one picked the last time (town review, 2026-12-23) */
   if (!root.querySelector('.sp-awning')) { build(root); view.who = null; view.home = sought ? null : {}; if (sc.wd) sc.wd.pick = null; }
   if (sought) view.cat = sought;
+  /* what a press answered belongs to its own tab: a whole party's purchase, answered after Sell was opened, stood in ten lines over Spare Gear (reviews, 2026-12-31) */
+  if (sc.msg && sc.saidOn && sc.saidOn !== sc.tab && !sc.pending) sc.msg = '';
   attr(root, 'data-tab', sc.tab);
   for (const b of root.querySelectorAll('.sp-sign')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === sc.tab));
   text(root.querySelector('.sp-purse > b'), st.gold === null ? gold(null) : whole(st.gold));
@@ -166,6 +168,7 @@ export function actIron(ctx, body, sc, action, ev, el, repaint) {
     for (const p of body.querySelectorAll('.sp-case, .sp-pan')) p.scrollTop = 0;
     return true;
   }
+  if (!sc.pending) sc.saidOn = sc.tab;
   const st = readOf(cs);
   if (sc.tab === 'buy') return actBuy(ctx, st, sc, view, action, el, repaint);
   if (sc.tab === 'sell') return actSell(ctx, st, sc, view, action, el, repaint, ev);

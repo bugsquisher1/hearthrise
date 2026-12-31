@@ -37,7 +37,7 @@ import { t } from '../render/player-text.js';
 import { whole } from '../render/format.js';
 import { escapeHtml as esc } from '../utils/dom.js';
 import { firstPartyOf } from '../session/recruit-sections.js';
-import { FIRST_BATCH, FIRST_MEAL } from './windows/first-batch.js';
+import { FIRST_BATCH, FIRST_MEAL, cookOf } from './windows/first-batch.js';
 import { huntPendingSlots, wearBlock } from './gear-gate.js';
 import { runIntent } from './intent-words.js';
 import { equipUpgrades, upgradeOf } from './widgets/upgrade-line.js';
@@ -195,6 +195,11 @@ function openCard(ctx, q, top, stand) {
   /* the panel that holds the button is open already: the press that opened it would shut it (reviewed 2026-12-29) */
   if (here && q.id === 'talents') words.text = say(q, ctx.doc.querySelector(TREES.at(-1)) ? '_in' : '_follow', { name: nameOf(ctx.character) || '' });
   if (here && q.id === 'meal' && ctx.peers().map(openJobOf).some((j) => !!j && j.trade === 'cooking')) return { ...words, id: row.id, part: 'in', text: t('quests.one_meal_on'), win: def.win, near: true, rings: [] };
+  /* the shrimp is one hero's: with another shown, that hero is picked first (reviewed 2026-12-31) */
+  if (here && q.id === 'meal') {
+    const crew = ctx.doc.querySelector(inWin('skills-trade', '.wk-cw[aria-pressed="true"]')), all = ctx.peers(), shown = (crew && all.find((p) => String(p.slot) === crew.getAttribute('data-slot'))) || ctx.character, cook = cookOf(shown, all);
+    if (cook) return { ...words, id: row.id, part: 'hero', win: top, near: true, text: t('quests.one_meal_hero', { name: nameOf(cook) || '' }), rings: [inWin('skills-trade', '.wk-cw[data-slot="' + cook.slot + '"]'), ...tabOfHero(cook)] };
+  }
   if (here && q.id === 'imbue' && ctx.peers().map(openJobOf).some((j) => !!j && j.recipe === LEECH)) way = [];   // it is being made: no second hero is sent for one
   if (!here && (def.first || def.visit) && way && (!def.card || q.id === 'task')) words.text += viaOf(ctx, def.win);
   return { ...(led || {}), ...words, id: row ? row.id : 'quest_' + q.id, part: here ? 'in' : undefined, win: def.win, near: here && !!row, rings: way };
@@ -361,7 +366,8 @@ function showPaid(doc, from, q) {
 
 /* the claim, then what it paid goes on where it is better than what is worn (reviewed 2026-12-28: four heroes dressed by hand after each reward) */
 export async function sendClaim(ctx, sc, repaint, id, btn = null, slot = ctx.character.slot) {
-  const from = btn ? btn.getBoundingClientRect() : null;
+  /* in the Quests window over the list: at the press it lay on the next Claim (review 2026-12-31) */
+  const at = btn ? btn.getBoundingClientRect() : null, list = btn && btn.closest('.hq-list'), from = at && { left: at.left, width: at.width, top: list ? list.getBoundingClientRect().top - 48 : at.top };
   sc.id = id;
   const quests = questsOf(ctx.character, ctx.peers()), found = quests && quests.open.find((x) => x.id === id), q = found && takenAs(found, slot), gives = q ? q.gives : [];
   const r = await runIntent(sc, repaint, () => claimQuest(ctx.account, ctx.peers().find((p) => p.slot === slot) || ctx.character, id), t('quests.claiming'), () => '', ctx.character);
@@ -388,7 +394,7 @@ const FINALE = bodyLoader(new URL('./windows/first-steps-done.js', import.meta.u
 let later = false;
 /** The quest card to draw, `card`, or null while the end of the tutorial stands in its place. */
 export function withFinale(ctx, quests, card) {
-  const last = uiIron(ctx.doc) && !later && quests.step === FIRST_STEPS.length;
+  const last = !later && quests.step === FIRST_STEPS.length;
   if (last && !FINALE.body) FINALE.load();
   if (!FINALE.body) return card;
   if (!last || !card || card.id !== 'quest_claim_' + LAST || topOf(ctx.wm) || bossEnding(ctx.character, Date.now())) { if (!SC.pending) FINALE.body.closeFinale(); return card; }

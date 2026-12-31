@@ -37,7 +37,7 @@ import { refusalWords, runIntent } from '../intent-words.js';
 import { compare, statLines, equipSlotFor, equipOps, handsDropped } from '../bag-model.js';
 import { imbueOfItem, imbueSlotOf, imbueEffect, imbueShort, imbueHours } from '../imbue-words.js';
 import { judgeFor, lootFor, lootForWords } from '../loot-for.js';
-import { betterOwned, countWords, isGear } from '../gear-use.js';
+import { betterOwned } from '../gear-use.js';
 import { markSquare, patchView } from '../widgets/gear-marks.js';
 import { rowsFor } from '../item-verdicts.js';
 import { hitOnPiece } from '../trait-stack.js';
@@ -209,7 +209,7 @@ function paintKept(host, ctx, sc, on, stage) {
   rows(host.querySelector('ul'), [...kinds.values()].concat(coin ? [{ id: 'coin', coin }] : []), { key: (k) => k.id,
     build: (k) => element(ctx.doc, k.id === 'coin' ? '<li class="cb-coin"><b></b></li>' : '<li class="ik-sock' + (k.rare ? ' r-rare' : '') + '" title="' + esc(itemName(k.item)) + '">' + itemIconHtml(ctx.glyphs, k.item) + '<span class="ik-q"></span></li>'),
     patch: (li, k) => {
-      text(li.querySelector('b, .ik-q'), k.id === 'coin' ? '+' + gold(k.coin) : countWords(!!k.item && isGear(k.item), k.qty > 1 ? whole(k.qty) : ''));
+      text(li.querySelector('b, .ik-q'), k.id === 'coin' ? '+' + gold(k.coin) : k.qty > 1 ? whole(k.qty) : '');
       if (k.item && !k.rare) markSquare(li, ctx, k.cs, { id: k.item });
     } });
 }
@@ -279,7 +279,7 @@ renderCache.patch = function patchCache(body, ctx) {
   cls(msg, 'is-short', !sc.msg && !!(short || off) && !c.loading);
   const press = (act, on, words, dead) => { const b = root.querySelector('[data-hs-act="' + act + '"]'); prop(b, 'hidden', !on); if (words !== undefined) text(b, words); prop(b, 'disabled', sc.pending || !!dead); attr(b, 'data-off-why', dead || null); };
   const wear = !!wearOps(sc.wear);
-  press('cb-wear', wear && !going, wear ? t('early.cb_wear', { name: nameOf(sc.wear.to) }) : '');
+  press('cb-wear', wear && !going, wear ? t('early.cb_wear', { item: itemName(sc.wear.item), name: nameOf(sc.wear.to) }) : '');
   press('cb-sell', sealed && bid !== null && !going && !asks, askStands(sc, 'sell:' + v.item) ? t('controls.sure') : t('early.cb_sell', { gold: gold(bid || 0) }));
   press('cb-open', sealed && !going && !asks, v.fee === null ? t('sinks.cache_open') : t('sinks.cache_open_for', { gold: gold(v.fee) }), short || off);
   /* one cache is one press: Open leads then, and Open All is not drawn */

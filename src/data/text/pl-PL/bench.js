@@ -108,6 +108,8 @@ export const BENCH = {
   queue_tip: 'Rozpoczyna się sama po zakończeniu poprzedniej pracy. Wtedy pobierane są materiały, a zużyte narzędzie zostaje wymienione za złoto.',
   queue_full: 'Kolejka prac pełna (prace: {n})',
   queue_remove: 'Usuń: {job}',
+  queue_short: '{job}: materiały na {n}',
+  queue_paused: 'Wstrzymana. Ruszy po następnej pracy, którą rozpoczniesz.',
   queue_missed: 'Nie rozpoczęto: {job}. {why}',
   queue_storage: 'Pełny magazyn',
   queue_over: 'Kolejka wymaga {need} czasu pracy. Po tej pracy zostanie {left}.',

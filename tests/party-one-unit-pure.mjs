@@ -231,6 +231,9 @@ async function pure(base) {
     };
     const want = 'Brenna:200:20:5>5::bones2: Ferrin:50:19:5>4:158:bones3+copper_ore3:178giant_rat Alma:40:4:5>4::bones1+copper_ore3:178giant_rat';
     for (const [slot, n] of [[1, 0], [0, 0], [1, 1]]) if (read(slot, cards[slot][n]) !== want) fails.push('PU-8 the report of ' + NAMES[slot] + '\'s card ' + n + ' reads ' + read(slot, cards[slot][n]) + ', want ' + want);
+    /* H3 (review 2026-12-31): the death says how long the hero was gone; one who never came back says nothing */
+    const gone = (list) => M.RC.deathsOf(heroes[1], list).map((d) => d.back).join(), both = M.RC.joinCards(cards[1][0], [cards[1][0], cards[1][1]]);
+    if (gone(both) !== String(M1) || gone(cards[1][1]) !== '') fails.push('PU-8 the return after a death reads ' + JSON.stringify([gone(both), gone(cards[1][1])]));
     /* still on: Ferrin back in since minute 6, no end yet */
     const live = c(1, 3, 6, 20, { at: null, live: true, since: T0 + 6 * M1, xp: 0, lvFrom: 4, lvTo: 4 }), on = M.RC.joinCards(live, [live, cards[1][1]]);
     if (!on.live || on.since !== live.since || on.id !== live.id || on.xp !== 50 || M.RC.idsOf(on).join() !== [sid(1, 2), sid(1, 3)].join()) fails.push('PU-8 a hunt still on joins to ' + JSON.stringify([on.live, on.since, on.id, on.xp, M.RC.idsOf(on)]));

@@ -26,6 +26,10 @@
 .hsum-title { margin: 0; font-family: var(--f-display); font-weight: 700; font-size: var(--t-h2); line-height: 1.15; letter-spacing: .05em; color: var(--gold-2); }
 .hsum-when { margin: 2px 0 0; font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 .hsum-when:empty { display: none; }
+/* a hero of the party has an ability and no slot for it yet (../shell/hero-todo.js): its name, and the press that opens the slot */
+.hsum-todo { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; margin: 0 2px 10px; padding: 4px 4px 4px 10px; background: var(--bg-2); box-shadow: inset 3px 0 0 var(--gold); font-size: var(--t-small); color: var(--ink); }
+.hsum-todo[hidden] { display: none; }
+.hsum-todo > .hh-tool { flex: none; margin: 0; }
 .hsum-reason { margin: 0 2px 10px; font-size: var(--t-small); color: var(--ink); line-height: 1.4; }
 .hsum-reason:empty { display: none; }
 .hsum-loss { margin: 4px 0 8px; color: var(--gold-2); font-size: var(--t-micro); white-space: pre-line; }
@@ -255,7 +259,7 @@
   .hsum { display: block; }
   .hsum-card.is-on { display: flex; flex-direction: column; }
   .hsum-card > * { order: 3; }
-  .hsum-card > .hsum-head, .hsum-card > .hres, .hsum-card > .hsum-reason, .hsum-card > .hsum-why { order: 0; }
+  .hsum-card > .hsum-head, .hsum-card > .hsum-todo, .hsum-card > .hres, .hsum-card > .hsum-reason, .hsum-card > .hsum-why { order: 0; }
   .hsum-why > .hh-tool { min-height: 44px; }
   /* the steps come before the foot (the same list, stacked), so the first open step's gold press is the first thing under the reason */
   .hsum-card > .hsum-town { order: 1; }
@@ -265,7 +269,9 @@
   .hsum-card.is-onward > .hsum-foot { order: 0; position: sticky; z-index: 2; bottom: -10px; margin: 0 -10px 8px; padding: 6px 10px 8px; background: var(--bg-1); }
   /* ...that one press alone (750x342: a 166 px stack over the result) */
   .hsum-card.is-onward > .hsum-foot .hsum-actions > .hh-tool:not(.is-primary) { display: none; }
-  .hsum-card > .hsum-h-loot, .hsum-card > .hsum-loot { order: 2; }
+  /* the night's best find is what the card opens on, and any other Rare leads the loot (reviews, 2026-12-31: a Very Rare lay under 1,500 px of rows) */
+  .hsum-card > .hsum-finds { order: 0; }
+  .hsum-card > .hsum-h-loot, .hsum-card > .hsum-rares, .hsum-card > .hsum-loot { order: 2; }
   .hsum-actions { margin-top: 0; }
   .hsum-actions .hh-tool, .hsum-actions .hh-tool.is-primary { min-height: 44px; flex: 1 1 30%; }
   /* the sheet's head is one tight block: the ground and its date, the rule close under them */

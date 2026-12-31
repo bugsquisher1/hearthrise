@@ -83,7 +83,7 @@ export function questCoach(ctx, o) {
   if (!own || (!own.led && !own.open.some((q) => q.id === followed))) {
     /* no quest leads: a place the player opens by itself still counts */
     if (own && own.open.some((q) => seenFirst(q.id) && q.done && !seen.has(q.id))) { if (body) body.sawPlaces(ctx, own, seen); else ask(); }
-    keepSeen(ctx);
+    if (own) keepSeen(ctx);
     return usual();
   }
   readAgain(ctx);

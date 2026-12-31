@@ -75,3 +75,4 @@ art/world/factionwear-masks/*.json text eol=lf
 *.wav binary
 # Compressed results are bytes too: tools/** above would rewrite a gzip's CR LF pairs and corrupt it (the balance baseline's results.json.gz, lane/bl-baseline).
 *.gz binary
+supabase/current/** text eol=lf

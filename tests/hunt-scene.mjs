@@ -354,13 +354,14 @@ async function rules(M) {
       await cs.load();
       const v = viewer(M, cs);
       const died = clock.t = C0 + DELAY + 60000; v.at(died);
-      v.scene.onEvent({ key: 'i:sc37', id: 'sc37', type: 'kill', atMs: S0 + 60000, u: 1, t: 103 }, died);
+      const heard = [], had = globalThis.dispatchEvent; globalThis.dispatchEvent = (e) => { if (e.detail && e.detail.ev && e.detail.ev.sound === 'slam') heard.push(e.detail.at.start - e.detail.at.now); return true; };
+      try { v.scene.onEvent({ key: 'i:sc37', id: 'sc37', type: 'kill', atMs: S0 + 60000, u: 1, t: 103 }, died); } finally { if (had) globalThis.dispatchEvent = had; else delete globalThis.dispatchEvent; }
       const said = (ms) => { clock.t = died + ms; return v.at(clock.t).floats.some((x) => x.big && x.text === MONSTERS[kind].name + ' defeated.'); };
       const own = (LOOK.BOSS_FALL[ALIAS[kind] || kind] || {}).lootMs, late = v.at(died).bossLate || 0;   // Captain Hask breaks up first (SC-46), and any other lands first
       const drawn = !!unitOf(v.at(died), 103); if (drawn) seen++;
       if (MONSTERS[kind].boss && !own && drawn) {   // SC-48
         clock.t = died + 200; const stop = unitOf(v.at(clock.t), 103), fight = v.at(clock.t).fight;
-        if (!(late >= 600 && late <= 2000) || !stop || stop.frame !== 0 || stop.anim !== 'death' || !stop.veil || !fight.length) slow.push(kind + ' ' + JSON.stringify([late, stop && [stop.anim, stop.frame]]));
+        if (!(late >= 600 && late <= 2000) || !stop || stop.frame !== 0 || stop.anim !== 'death' || !stop.veil || !fight.length || heard.length !== 1 || Math.abs(heard[0] - late) > 400) slow.push(kind + ' ' + JSON.stringify([late, heard, stop && [stop.anim, stop.frame]]));
       }
       const got = [said(late + 600), said(late + 2800), said(late + 3600)].join();
       if (MONSTERS[kind].boss && !own && drawn) { clock.t = died + late + 5900; const q = unitOf(v.at(clock.t), 103); if (!q || q.alpha !== 1) slow.push(kind + ' gone'); }
@@ -479,9 +480,11 @@ async function rules(M) {
     const clip = hid && M.book.sprite(hid).anims && M.book.sprite(hid).anims.death;
     v.scene.onEvent({ key: 'i:sc24', id: 'sc24', type: 'kill', atMs: S0 + 60100, u: 101, t: 1 }, clock.t);
     const len = clip ? Math.round((M.book.frames(hid, 'death', 's') * 1000) / clip.fps) : 0;
-    const f1 = v.at(at(S0 + 60100) + 100);
-    ok('SC-24', standing.fall === null && !!clip && !!f1.hero && f1.hero.under && Math.abs(f1.fall - (len - 100)) <= 1,
-      'the frame reports the viewed hero\'s fall left (' + len + ' ms clip), got ' + JSON.stringify({ before: standing.fall, after: f1.fall, under: f1.hero && f1.hero.under }));
+    const FF = await import(pathToFileURL(join(ROOT, 'src/hunt-view/fight-feel.js')).href + V), whole = FF.heroFallMs(len);   // slower than the clip (fight-feel.js FF-7)
+    const f1 = v.at(at(S0 + 60100) + 100), f2 = v.at(at(S0 + 60100) + 700);
+    ok('SC-24', f2.hero.veil > 0.5 && whole + FH.FALL_HOLD.BEAT_MS < FH.FALL_HOLD.MAX_MS, 'the fight round a fallen hero stays bright, or the town comes before the fall is done: ' + whole + ' ms');
+    ok('SC-24', standing.fall === null && !!clip && !!f1.hero && f1.hero.under && Math.abs(f1.fall - (whole - 100)) <= 1,
+      'the frame reports the viewed hero\'s fall left (' + len + ' ms clip, ' + whole + ' ms in all), got ' + JSON.stringify({ before: standing.fall, after: f1.fall, under: f1.hero && f1.hero.under }));
   }
 
   { // SC-4: 30 fps vs 144 fps
@@ -1723,7 +1726,8 @@ const MUTANTS = [
   ['two monsters stand aside onto each other (SC-36)', 'src/hunt-view/stand-aside.js', '        if (d > best) { best = d; to = c; }', '        if (best < 0) { best = d; to = c; }'],
   ['two monsters on one tile are drawn as one (SC-36)', 'src/hunt-view/stand-aside.js', '[0, edge * MIN_GAP, -edge * MIN_GAP]', '[0]'],
   ['the floor shows through a body (SC-36)', 'src/hunt-view/scene.js', 'alpha = (hero ? 1 - dim : 1) *', 'alpha = (1 - dim) *'],
-  ['a boss drops like a rat (SC-48)', 'src/hunt-view/scene.js', 't = boss ? bossFallAge(age) : age;', 't = age;'],
+  ['a boss lands without a sound (SC-48)', 'src/hunt-view/scene.js', "sound: 'slam'", "sound: 'none'"],
+  ['a boss drops like a rat (SC-48)', 'src/hunt-view/scene.js', 't = boss ? bossFallAge(age) :', 't = boss ? age :'],
   ['a boss\'s body goes with the rats\' (SC-48)', 'src/hunt-view/scene.js', '(isBoss(u) ? bossLandMs(fallMsOf(spriteOf(u))) + BOSS_DOWN.lieMs : SCENE_TIMING.corpseMs)', 'SCENE_TIMING.corpseMs'],
   ['a corpse is as bright as a living monster (SC-36)', 'src/hunt-view/scene-timing.js', 'corpseDim: 0.45,', 'corpseDim: 0,'],
   ['a corpse lies ten seconds (SC-36)', 'src/hunt-view/scene-timing.js', 'corpseMs: 3000,', 'corpseMs: 10000,'],
@@ -1736,7 +1740,7 @@ const MUTANTS = [
   ['nobody sees him enraged (SC-46)', 'src/hunt-view/scene.js', 'if (mad !== null) out.rage = mad;', ''],
   ['a float starts at the tile row, not the head (SC-22)', 'src/world/core/compose.js', '    const h = f.unit != null ? heads.get(f.unit) : null;', '    const h = null;'],
   ['a prop stacks on a head (SC-23)', 'src/world/core/compose.js', '      if (!tall.has(tx + \',\' + ty)) continue;', '      continue;'],
-  ['the scene reports no fall (SC-24)', 'src/hunt-view/scene.js', 'Math.max(0, died + fallMsOf(hero.id) - now) : null;', 'null : null;'],
+  ['the scene reports no fall (SC-24)', 'src/hunt-view/scene.js', '(feels() ? heroFallMs(fallMsOf(hero.id)) : fallMsOf(hero.id)) - now) : null;', 'NaN) : null;'],
   ['monster names never show (SC-19)','src/hunt-view/scene.js', '        else if (read.names) {', '        else if (false) {'],
   ['the names pick is not kept in the residue (SC-19)', 'src/session/residue.js', '  monsterNames: sanitizeSwitch,', '  monsterNamesX: sanitizeSwitch,'],
   ['a corpse keeps its name (SC-19)', 'src/hunt-view/scene.js', '      if (out.plate && !out.plate.text) delete out.plate;', '      if (out.plate && !out.plate.text) delete out.plate;\n    } else if (read.names && !hero) { out.plate = { text: monsterName(kindOf(u)), kind: \'ambient\', yields: true };'],

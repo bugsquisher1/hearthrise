@@ -615,7 +615,7 @@ export function composeFrame(map, book, state, view, tables, T) {
     if (u.rage !== undefined) d.rage = rageOf(u.rage, { anim, dir, i }, state);
     if (u.ash) d.ash = ashOf(u.ash, state);
     if (u.veil) d.veil = veilOf(u.veil);
-    if (u.veil && !u.under) d.stands = true;   // he only roars: the numbers stay bright
+    if (u.veil) { if (u.under) d.fallen = u.unit; else d.stands = true; }   // he only roars: the numbers stay bright; the blow that felled him stays bright too (canvas-backend.js)
     if (close && !who) d.rim = 'foe';
     if (u.grey) d.grey = Math.max(0, Math.min(1, u.grey));
     if (u.shade) d.shade = Math.max(1, Math.round(Math.min(1, u.shade) * 16)) / 16;   // a body, darker by this much (render/corpse-shade.js)

@@ -8,9 +8,11 @@
 //   FF-3 A BOSS'S LAST BLOW HOLDS, then he goes down slowly and the ground feels it. A boss with a death of his own (boss-look.js BOSS_FALL) keeps it.
 //   FF-4 THE PLAYER'S SETTINGS HOLD: with Particles off (Combat Effects at Minimal) nothing bites, is thrown or shakes, and a boss's fall has no light or dust.
 //   FF-6 A BOSS'S FIGHT BEGINS: on the first blow he strikes or takes he roars and the rest goes dim a moment, its numbers as bright as ever. The fight waits for nothing.
+//   FF-7 THE HERO YOU WATCH FALLS as a boss does: the killing blow holds, the fall is slow, the fight round the body dims. The town and the death card wait for
+//        exactly that long (session/fall-hold.js). A party member falls at the art's own speed.
 //   FF-5 A SHOT KILLS AS IT ARRIVES: the kill comes with the blow, the arrow 220 ms behind it (hunt-vfx.js PROJECTILE.flightMs), and the body fell before it.
 // ════════════════════════════════════════════════════════════════════════
-import { BOSS_DOWN, BOSS_MEET, HIT_STOP, THROWN } from '../data/fight-feel.js';
+import { BOSS_DOWN, BOSS_MEET, HERO_DOWN, HIT_STOP, THROWN } from '../data/fight-feel.js';
 import { STRONG_FROM } from '../data/fx-tier.js';
 import { PROJECTILE } from '../data/hunt-vfx.js';
 import { lastBlowPixels, motePixels, roarPixels } from '../render/boss-fall-marks.js';
@@ -20,6 +22,13 @@ import { slamPixels } from '../render/big-move-marks.js';
 export const bossFallAge = (age) => Math.max(0, age - BOSS_DOWN.stopMs) * BOSS_DOWN.slow;
 /** When a boss's weight meets the ground, ms after his last breath; `fallMs`: his fall clip's length. */
 export const bossLandMs = (fallMs) => Math.round(BOSS_DOWN.stopMs + (fallMs * BOSS_DOWN.landAt) / BOSS_DOWN.slow);
+
+/** The viewed hero's fall (FF-7): how far into the death clip `age` ms after the killing blow, how long all of it takes and when the body lands (`fallMs`: the clip's length). */
+export const heroFallAge = (age) => Math.max(0, age - HERO_DOWN.stopMs) * HERO_DOWN.slow;
+export const heroFallMs = (fallMs) => Math.round(HERO_DOWN.stopMs + fallMs / HERO_DOWN.slow);
+export const heroLandMs = (fallMs) => heroFallMs(fallMs * HERO_DOWN.landAt);
+/** How dim the fight round the body is then (0..1 of boss-look.js BOSS_VEIL.most). */
+export const heroVeil = (age) => { const [up, hold, down] = HERO_DOWN.veil; return HERO_DOWN.dim * Math.max(0, Math.min(1, age / up, (up + hold + down - age) / down)); };
 
 export function createFightFeel() {
   const stops = new Map();    // unit -> { at, ms }: the pose it holds
@@ -41,7 +50,7 @@ export function createFightFeel() {
     fell(u, by, at, a, b, { viewed, big, boss, on }) {
       const last = blows.get(u);
       if (!on || !last || last.dot || last.u !== by || !a || !b) return;
-      if (boss || by === viewed) stop(by, at, boss ? BOSS_DOWN.stopMs : HIT_STOP.kill);
+      if (boss || by === viewed || u === viewed) stop(by, at, boss ? BOSS_DOWN.stopMs : u === viewed ? HERO_DOWN.stopMs : HIT_STOP.kill);
       const d = Math.hypot(b.x - a.x, b.y - a.y);
       if (d > 0 && !boss) thrown.set(u, { at, far: big ? THROWN.big : last.hard ? THROWN.hard : THROWN.plain, dx: (b.x - a.x) / d, dy: (b.y - a.y) / d });
     },

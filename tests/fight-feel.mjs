@@ -13,6 +13,7 @@
 //   FT-6  a boss roars once, as his fight begins in front of the player; one already worn down as the page opens does not, then or later; the dim round him ends
 //   FT-7  a number that is next to nothing of its monster's health is faint, whatever the monster, and goes first when there are too many
 //   FT-8  the camera stays on a boss that just fell, and not on one across the map
+//   FT-10 the hero on screen falls slowly after a held blow and the fight dims round the body; a party member falls at the art's own speed
 //   FT-9  every mark is whole art px in the palette's own tones, and is gone by its end
 //   node tests/fight-feel.mjs [--mutate]
 // mutant-anchors: src/hunt-view/fight-feel.js src/data/fight-feel.js src/render/boss-fall-marks.js src/hunt-view/combat-juice.js src/world/core/plates.js src/hunt-view/scene-pose.js
@@ -67,6 +68,15 @@ async function rules(base) {
   const hero = { unit: 1, x: 5, y: 5 }, foe = { unit: 101, x: 6, y: 5 }, look = (spot) => S.fightOf(hero, [foe], (q) => q === 1, null, spot).fight;
   ok('FT-8', look({ x: 4, y: 3 }).length === 1 && look({ x: 4, y: 3 })[0].x === 4 && look({ x: 90, y: 3 })[0].x === 6 && look(null)[0].x === 6, 'the camera looks at ' + JSON.stringify(look({ x: 4, y: 3 })));
 
+  { // FT-10
+    const f = blow({ u: rat, t: me }), m = blow({ u: rat, t: mate }); for (const [g, t] of [[f, me], [m, mate]]) g.fell(t, rat, at, { x: 6, y: 5 }, { x: 5, y: 5 }, { viewed: me, big: false, boss: false, on });
+    ok('FT-10', f.clock(rat, at + 200) === at && m.clock(rat, at + 200) === at + 200, 'the blow that kills the hero on screen holds nothing, or a party member\'s does');
+    ok('FT-10', F.heroFallAge(200) === 0 && Math.abs(F.heroFallAge(F.heroFallMs(700)) - 700) < 2 && F.heroLandMs(700) < F.heroFallMs(700) && F.heroFallMs(700) > 1000, 'the hero falls as fast as a rat, or its clip is not done when the fall is');
+    ok('FT-10', F.heroVeil(0) === 0 && F.heroVeil(1000) > 0.8 && F.heroVeil(9000) === 0, 'the fight round the body never dims, or stays dark');
+  }
+
+  ok('FT-10', P.staysLit({ unit: me, kind: 'hurt' }, [me]) && !P.staysLit({ unit: me, kind: 'ability' }, [me]) && !P.staysLit({ unit: mate, kind: 'hurt' }, [me]) && P.staysLit({ big: true, kind: 'xp' }, []), 'the blow that felled him goes dim with the rest, or the rest stays bright');
+
   const css = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8');
   for (const [name, paint, life] of [['lastBlowPixels', R.lastBlowPixels, D.BOSS_DOWN.blowMs], ['motePixels', R.motePixels, D.BOSS_DOWN.motesMs], ['roarPixels', R.roarPixels, D.BOSS_MEET.roarMs]]) {
     const mid = paint(100, 100, life * 0.4, 1);
@@ -81,6 +91,9 @@ const FF = 'src/hunt-view/fight-feel.js', MUTANTS = [
   ['a party member\'s blow bites (FT-1)', FF, 'if (on && own && hard', 'if (on && hard'],
   ['the pose never catches up (FT-1)', FF, 's.at + ((age - s.ms) * (s.ms + HIT_STOP.backMs)) / HIT_STOP.backMs', 's.at'],
   ['a tick throws the body (FT-2)', FF, '|| last.dot ', ''],
+  ['the hero on screen falls as fast as a rat (FT-10)', 'src/data/fight-feel.js', 'slow: 0.6', 'slow: 1'],
+  ['a party member\'s death holds the fight (FT-10)', FF, '|| u === viewed)', '|| u !== viewed)'],
+  ['the blow that felled the hero goes dim (FT-10)', 'src/world/core/plates.js', '&& fallen.includes(f.unit)', '&& false'],
   ['a boss falls as fast as a rat (FT-3)', 'src/data/fight-feel.js', 'slow: 0.55', 'slow: 1'],
   ['the last blow does not hold (FT-3)', 'src/data/fight-feel.js', 'stopMs: 360', 'stopMs: 0'],
   ['Particles off still bites (FT-4)', FF, 'if (on && own', 'if (own'],

@@ -22,7 +22,7 @@ import { MOBILE_QUERY } from '../../render/mobile-query.js';
 import { phoneLook } from '../../render/phone-look.js';
 import { sizeNow } from '../../render/device-px.js';
 import { composeFrame, hitsUnder } from '../core/compose.js';
-import { layPlates, stackFloats, budgetFloats, placeFloats } from '../core/plates.js';
+import { layPlates, stackFloats, budgetFloats, placeFloats, staysLit } from '../core/plates.js';
 import { castBox } from '../core/shadows.js';
 import { drawSpeech } from './speech.js';
 import { extras } from '../extras-door.js';
@@ -642,12 +642,12 @@ export function createCanvasBackend(o) {
       const w = ctx.measureText(f.text).width + Math.max(2, Math.round(reach / 5));
       return { f, x, px, box: { l: x - w / 2, r: x + w / 2, t: foot - Math.round(reach * 1.2), b: foot, age: f.age } };
     });
-    const dim = Math.max(0, ...list.sprites.map((d) => (d.stands ? 0 : d.veil || 0)));   // a boss dies: the blows round him step back too (veil)
+    const dim = Math.max(0, ...list.sprites.map((d) => (d.stands ? 0 : d.veil || 0))), fallen = dim > 0 ? list.sprites.filter((d) => d.fallen !== undefined).map((d) => d.fallen) : [];   // a boss dies, or your hero: the blows round the body step back too (veil), all but the one that did it
     const spots = placeFloats(floats.map(({ f, box }) => ({ ...box, id: f.id, unit: f.unit, rest: f.rest * z, big: f.big, heavy: f.heavy, faint: f.faint, word: f.kind === 'ability' || f.kind === 'ultimate' || f.kind === 'supply' })), {
       plates: laid.map(({ box }) => box).concat(markHits, signs).map((q) => ({ l: q.l, r: q.r, t: q.t - 2, b: q.b })), bars: [...barBoxes, ...aimed], gapX: 4 * zs, gapY: 2 * zs, reach: 26 * zs, unit: zs, mem: floatSpots });
     floats.forEach(({ f, face, x: mid, k, px, box }, i) => {
       const x = mid + Math.round(spots[i].dx), y = box.b - Math.round(spots[i].up);
-      ctx.globalAlpha = f.alpha * (f.faint ? HIT_WEIGHT.faintAlpha : 1) * (f.kind === 'kill' || (f.unit === undefined && f.big) ? 1 : 1 - FLOATS_DIM * dim);   // the words over a fallen boss stay lit
+      ctx.globalAlpha = f.alpha * (f.faint ? HIT_WEIGHT.faintAlpha : 1) * (staysLit(f, fallen) ? 1 : 1 - FLOATS_DIM * dim);   // the words over a fallen boss stay lit
       const fill = tone('float-' + (f.heavy && f.kind === 'hit' ? 'crit' : f.kind)), line = tone('plate-line');
       if (face) { wt.draw(ctx, f.text, x, y, { face, fill, line, z: k }); return; }
       ctx.font = '800 ' + px + 'px ' + (css('--f-ui') || 'sans-serif');

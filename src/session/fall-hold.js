@@ -13,7 +13,7 @@
 // (shell/death-popup.js) and the pane's route read the hold on the wall clock (Date.now()).
 // ════════════════════════════════════════════════════════════════════════
 
-export const FALL_HOLD = Object.freeze({ WATCH_MS: 1000, BEAT_MS: 600, MAX_MS: 2500 });   // MAX_MS: a fall clip and a beat; the card a player waits for never comes later (tests/death-popup.mjs reads it within 4 s)
+export const FALL_HOLD = Object.freeze({ WATCH_MS: 1000, BEAT_MS: 600, MAX_MS: 3400 });   // MAX_MS: a fall (hunt-view/fight-feel.js FF-7) and a beat; the card a player waits for never comes later (tests/death-popup.mjs reads it within 4 s)
 
 const STATE = new WeakMap();   // cs -> { seen, fall, session, start }
 const of = (cs) => { let s = STATE.get(cs); if (!s) { s = { seen: null, fall: null, session: null, start: 0 }; STATE.set(cs, s); } return s; };

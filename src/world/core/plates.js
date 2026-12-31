@@ -177,3 +177,6 @@ export function placeFloats(boxes, o = {}) {
   for (const [k, v] of next) mem.set(k, v);
   return out;
 }
+
+/** Does float `f` stay bright as the fight dims round the bodies `fallen` (unit ids)? A kill, the words over a fallen boss, and the blow that did it. */
+export const staysLit = (f, fallen) => f.kind === 'kill' || (f.unit === undefined ? !!f.big : /^(hurt|hit|crit)$/.test(f.kind) && fallen.includes(f.unit));

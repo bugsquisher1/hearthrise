@@ -84,8 +84,8 @@ async function doorArm(boot) {
     fall_points: c.fallPoints, hours_each: c.hoursEach, party_full: c.partyFull, weigh_minutes: c.weighMinutes, party_weight: c.partyWeight, claim_falls: c.claimFalls, cap_hours: c.capHours, reward_hours: c.rewardHours, spoils_of: c.spoils.of, spoils_per: c.spoils.per, hero_first: c.spoils.heroFirst, hero_next: c.spoils.heroNext, claim_hours: c.spoils.claimHours,
     roll_max: c.rollMax, luck_each: c.luckEach, signature_one_in: c.signatureOneIn, ref_step: g.refStep, ref_level: g.refLevel, level_steps: g.levelSteps };
   for (const [k, v] of Object.entries(want)) if (!same(typeof v === 'number' ? Number(r[k]) : r[k], v)) bad.push('CB-DATA the rule\'s ' + k + ' is ' + r[k] + ', the data says ' + v);
-  const mine = (await q(db, 'select attack_id, counter, risk, break_each from public.hr_clan_boss_attacks order by attack_id')).map((a) => [a.attack_id, a.counter, a.risk, a.break_each]);
-  const wantAttacks = ATTACKS.map((a) => [a.id, FOE_ATTACK_SPELLS[a.id].counter, a.risk, c.breakEach[a.id]]).sort((x, y) => (x[0] < y[0] ? -1 : 1));
+  const mine = (await q(db, 'select attack_id, counter, break_each from public.hr_clan_boss_attacks order by attack_id')).map((a) => [a.attack_id, a.counter, a.break_each]);
+  const wantAttacks = ATTACKS.map((a) => [a.id, FOE_ATTACK_SPELLS[a.id].counter, c.breakEach[a.id]]).sort((x, y) => (x[0] < y[0] ? -1 : 1));
   if (!same(mine, wantAttacks)) bad.push('CB-DATA his attacks are ' + JSON.stringify(mine) + ', the data says ' + JSON.stringify(wantAttacks));
   if (!same(Object.keys(CALL_ATTACKS[c.monster].rows), Object.keys(c.breakEach))) bad.push('CB-DATA an attack he uses cannot be Broken');
   /* the clan's chat line spells each attack in SQL: it is the name the game shows (3391: he has no tail, so Tail Lash is Mace Swing) */

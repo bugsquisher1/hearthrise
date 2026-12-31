@@ -34,6 +34,7 @@
 //   Q-39 A Hot Meal shows the food made beside the Shop's, on its own step and job alone; Something Better shows what a kill pays at Depth 10 and 25, more XP and gold for stronger enemies
 //   Q-41 inside a window on an older phone the card names that phone's own press: Start Hunt, Start, Buy
 //   Q-42 beside a panel as wide as its window the card has no room: it keeps its band under the title, never half off the screen
+//   Q-48 the way home names Talent Points only while a hero has one to spend
 //   Q-47 the first boss says that a heavy attack can be interrupted
 //   Q-46 a job whose materials another hero carries asks for Move to Storage by name
 //   Q-45 the First Talents are paid only once Talents was opened, however the points were spent
@@ -99,11 +100,12 @@ function sqlRows(sql, table) {
 }
 
 const DOC = { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: () => null };
-const hero = ({ level, quests, hunt = null, party = null, residue = {}, invite = false, gear = null, been = null, seal = false, work = null, queue = null, gates = null }) => {
+const hero = ({ level, quests, hunt = null, party = null, residue = {}, invite = false, gear = null, been = null, seal = false, work = null, queue = null, gates = null, talents = null }) => {
   const sec = { quests: quests === undefined ? null : quests, hunt, party, party_people: party && party.members.map((m) => ({ seat: m.seat, user: m.user, name: m.name })), level: { xp: level * 100, level, into: 0, need: 100 } };
   if (been) sec.hunt_bests = { min_ms: 600000, grounds: { [been]: { solo: { xp_h: 1, balance_h: 1 } } } };
   if (seal) sec.pieces = { pieces: [typeof seal === 'object' ? seal : { id: '00000000-0000-4000-8000-0000000000cc', rarity: 'rare', unopened: true, found_by: 0, session: null, at_ms: 1 }] };
   if (gear) Object.assign(sec, { equipment: gear.on, inventory: gear.bag });
+  if (talents) sec.talents = talents;
   if (work) sec.trade_jobs = work;
   if (queue) sec.job_queue = queue;
   if (gates) sec.entry_gates = gates;
@@ -242,8 +244,8 @@ function run(x) {
   for (const w of ['hunts', 'talents', 'tally', 'skills-trade', 'farm', 'tower', 'hearth', 'havora', 'training', 'house', 'storage', 'wiki', 'hunt-prep', 'shop', 'market', 'friends', 'clan', 'hunt-party', 'characters'])
     ok('Q-10', about.has(w), 'no quest is about ' + w);
 
-  const at = (quests, { hunt = null, party = null, top = [], tips = true, followed = null, seen: sees, many = false, gear = null, been = null, seal = false, drawn = null, work = null, queue = null, gates = null, usual = { u: true } } = {}) => {
-    const cs = hero({ level: 6, quests, hunt, party, gear, been, seal, work, queue, gates }), ctx = { character: cs, peers: () => (many ? [cs, cs] : [cs]), doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: (s) => (s.includes('[data-tab="bestiary"][aria-selected="true"]') ? {} : null), querySelectorAll: (s) => ((drawn || []).some((d) => s.includes(d)) ? [{ getClientRects: () => [1] }] : []) }, wm: { rows: () => SHELL_WINDOWS, openIds: () => top, isOpen: (w) => top.includes(w) } };
+  const at = (quests, { hunt = null, party = null, top = [], tips = true, followed = null, seen: sees, many = false, gear = null, been = null, seal = false, drawn = null, work = null, queue = null, gates = null, talents = null, usual = { u: true } } = {}) => {
+    const cs = hero({ level: 6, quests, hunt, party, gear, been, seal, work, queue, gates, talents }), ctx = { character: cs, peers: () => (many ? [cs, cs] : [cs]), doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: (s) => (s.includes('[data-tab="bestiary"][aria-selected="true"]') ? {} : null), querySelectorAll: (s) => ((drawn || []).some((d) => s.includes(d)) ? [{ getClientRects: () => [1] }] : []) }, wm: { rows: () => SHELL_WINDOWS, openIds: () => top, isOpen: (w) => top.includes(w) } };
     return x.card(ctx, questsOf(cs), { tips, followed, seen: sees, stand: (_, c) => c }, () => usual);
   };
   ok('Q-7', at(Q([], open('mill_cellar'))).u === true && !!at(Q([], open('mill_cellar'))).skips, 'the first hunt\'s own cards are gone');
@@ -315,6 +317,9 @@ function run(x) {
   ok('Q-7', at(first, { ...ready, many: true }).part === 'led' && at(first, ready).u === true, 'a friend\'s party member with four heroes is told to start the first hunt');
   const pair = { party: { id: U(9), hunt: 'millrace_sewer', max: 4, leader_seat: 1, self_seat: 1, members: [seat(0), seat(1)] } }, both = at(Q(S, open('sewer')), { ...lesson(9), ...pair });
   ok('Q-7', both.id === 'quest_home' && !both.rings.length && both.text === QUESTS_TEXT.home_friend, 'two friends are never told the lesson hunt is over, or are called apart');
+  /* Q-48: called home for Talent Points that had all been placed (played 2026-12-31) */
+  const called = (road, auto = false) => (at(Q(S, open('sewer')), { ...lesson(9), talents: { live: true, level: 6, auto, hand: 'shield', points: { road, hearth: 0, both: 0 }, weapons: {} } }) || {}).text;
+  ok('Q-48', called(0) === QUESTS_TEXT.home_placed && called(2, true) === QUESTS_TEXT.home_placed && called(2) === QUESTS_TEXT.home, 'the way home names Talent Points nobody has: ' + JSON.stringify([called(0), called(2)]));
   const king = at(Q(S, open('sewer')), { hunt: { ...lesson(9).hunt, pose: { units: [{ u: 9, side: 'monster', kind: 'rat_king', hp: 5, hp_max: 90, boss: true, alive: true }] } } });
   ok('Q-7', king.id === 'quest_home' && !king.rings.length && king.text === QUESTS_TEXT.home_boss, 'the way home goes back to "about 2 minutes" at the boss: ' + king.text);
   /* Q-17: the lesson hunt entered a step early, and a first hunt that says nothing (reviewed 2026-12-29) */

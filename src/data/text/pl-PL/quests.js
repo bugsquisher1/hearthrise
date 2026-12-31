@@ -28,6 +28,8 @@ export const QUESTS = {
   in_town: 'Do odebrania w mieście',
   home: 'Twoi bohaterowie są silniejsi i mają Punkty talentów do wydania. Kliknij **Opuść polowanie** dwa razy, aby wrócić do miasta.',
   home_phone: 'Twoi bohaterowie są silniejsi i mają Punkty talentów do wydania. Kliknij **Opuść polowanie**, aby wrócić do miasta.',
+  home_placed: 'Twoi bohaterowie są silniejsi. Kliknij **Opuść polowanie** dwa razy, aby wrócić do miasta.',
+  home_phone_placed: 'Twoi bohaterowie są silniejsi. Kliknij **Opuść polowanie**, aby wrócić do miasta.',
   home_friend: 'Twoi bohaterowie mają Punkty talentów do wydania w mieście. Kliknij **Opuść polowanie**, gdy obaj gracze będą gotowi.',
   home_boss: 'Boss dopadł twoją drużynę. Dokończ walkę, a potem wróć do miasta.',
   one_again_t: 'Długie polowanie',

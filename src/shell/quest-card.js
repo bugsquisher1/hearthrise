@@ -189,7 +189,7 @@ function openCard(ctx, q, top, stand) {
   const short = q.id === 'bar' && !here && (barAbilities(ctx.character) || []).length > 1 ? ctx.peers().find((p) => (barAbilities(p) || []).length < 2) : null;
   if (short) return { ...base(q), part: 'hero', rings: tabOfHero(short) };
   /* the hero on screen has no Talent Point and another has: Auto-Allocate would do nothing (reviewed 2026-12-29: a notice had switched the hero, and the ring stood on a dead button) */
-  const spare = (p) => { const tl = talentsOf(p); return tl && !tl.auto ? pointsLeft(tl, tl.hand).road : 0; }, rich = q.id === 'talents' && !spare(ctx.character) ? ctx.peers().find((p) => p.slot !== ctx.character.slot && spare(p) > 0) : null;
+  const rich = q.id === 'talents' && !spare(ctx.character) ? ctx.peers().find((p) => p.slot !== ctx.character.slot && spare(p) > 0) : null;
   if (rich) return { ...base(q, here), part: 'hero', win: here ? top : undefined, near: here, text: t('quests.one_talents_hero', { name: nameOf(rich) || '' }), rings: tabOfHero(rich) };
   let way = here && !def.first && !INSIDE[q.id] && !row && q.id !== 'eat' ? [] : here ? INSIDE[q.id === 'eat' ? 'again' : q.id] || (led && led.rings) || undefined : wayTo(ctx, def.win, q.id);
   const words = base(q, here);
@@ -251,6 +251,10 @@ function bareLeads(ctx, quests, o) {
   const bare = ctx.peers().some((p) => equipmentOf(p) && upgradeOf(p, {}).picks.some((k) => !k.replaces && ARMOR.includes(k.slot) && !huntPendingSlots(p).includes(k.slot)));   // one on its way needs no walk home
   return bare ? { ...quests.open.find((x) => x.id === 'rare'), done: false, gives: null, bare: true } : null;
 }
+/* the Talent Points `p` has to spend by hand: 0 where they go by themselves, null where they are not known */
+const spare = (p) => { const tl = talentsOf(p); return !tl ? null : tl.auto ? 0 : pointsLeft(tl, tl.hand).road; };
+/* called home for Talent Points that had all been placed (played 2026-12-31) */
+const placed = (ctx) => ctx.peers().every((p) => spare(p) === 0);
 const callsHome = (ctx, h) => !seatedWithFriend(ctx.character) && !bossUp(h) && ((!!h.huntFromMs && (serverNowOf(ctx.character) ?? Date.now()) - h.huntFromMs > LONG_MS)
   || (h.huntId === SEWER && ctx.peers().every((p) => (levelOf(p) || { level: 0 }).level > SEWER_TOP)));
 
@@ -318,7 +322,7 @@ function cardNow(ctx, quests, o, usual) {
     /* (with someone else's hero in the party it says so and rings nothing: the tutorial does not call them apart, reviewed 2026-12-28 and 29) */
     const over = (q.done && q.id === 'sewer') || lessonOver(cs, h), boss = over && bossUp(h), friend = over && seatedWithFriend(cs);
     if (!over && !q.done && q.id === 'bar') return openCard(ctx, q, top, o.stand);
-    return over ? { ...base(q), id: 'quest_home', title: t('quests.home_t'), text: t(boss ? 'quests.home_boss' : friend ? 'quests.home_friend' : phoneLook(ctx.doc) ? 'quests.home_phone' : 'quests.home'), rings: friend || boss ? [] : LEAVE } : { ...base(q), id: 'quest_out', title: q.done ? t('quests.complete') : say(q, '_t'), text: t('quests.out'), rings: [] };
+    return over ? { ...base(q), id: 'quest_home', title: t('quests.home_t'), text: t(boss ? 'quests.home_boss' : friend ? 'quests.home_friend' : (phoneLook(ctx.doc) ? 'quests.home_phone' : 'quests.home') + (placed(ctx) ? '_placed' : '')), rings: friend || boss ? [] : LEAVE } : { ...base(q), id: 'quest_out', title: q.done ? t('quests.complete') : say(q, '_t'), text: t('quests.out'), rings: [] };
   }
   /* a step done on the hunt just told: its reward is in town, so the report says so and rings the way there (played 2026-12-30: back from The Sewer the gold press was Hunt Again) */
   if (top === REPORT && uiIron(ctx.doc) && questWaits(ctx, quests, o.tips)) return { ...shutFirst(ctx, q, top, 'quests.report_claim', [inWin(REPORT, '.rp-home'), inWin(REPORT, '.rp-close')]), whole: false };

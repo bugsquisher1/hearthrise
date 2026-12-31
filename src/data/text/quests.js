@@ -29,6 +29,8 @@ export const QUESTS_TEXT = Object.freeze({
   in_town: 'Claim in town',
   home: 'Your heroes have grown stronger and have Talent Points to spend. Press **Leave Hunt** twice to return to town.',
   home_phone: 'Your heroes have grown stronger and have Talent Points to spend. Press **Leave Hunt** to return to town.',
+  home_placed: 'Your heroes have grown stronger. Press **Leave Hunt** twice to return to town.',
+  home_phone_placed: 'Your heroes have grown stronger. Press **Leave Hunt** to return to town.',
   home_friend: 'Your heroes have Talent Points to spend in town. Press **Leave Hunt** when you are both ready.',
   home_boss: 'A boss has found your party. Finish the fight, then return to town.',
   one_again_t: 'The Long Hunt',

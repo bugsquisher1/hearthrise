@@ -28,6 +28,8 @@ export const QUESTS = {
   in_town: 'Receba na cidade',
   home: 'Seus heróis ficaram mais fortes e têm Pontos de Talento para gastar. Pressione **Sair da Caçada** duas vezes para voltar à cidade.',
   home_phone: 'Seus heróis ficaram mais fortes e têm Pontos de Talento para gastar. Pressione **Sair da Caçada** para voltar à cidade.',
+  home_placed: 'Seus heróis ficaram mais fortes. Pressione **Sair da Caçada** duas vezes para voltar à cidade.',
+  home_phone_placed: 'Seus heróis ficaram mais fortes. Pressione **Sair da Caçada** para voltar à cidade.',
   home_friend: 'Seus heróis têm Pontos de Talento para gastar na cidade. Pressione **Sair da Caçada** quando os dois jogadores estiverem prontos.',
   home_boss: 'Um chefe encontrou seu grupo. Termine a luta e depois volte à cidade.',
   one_again_t: 'A Longa Caçada',

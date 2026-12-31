@@ -50,7 +50,7 @@ import { cookNextOf } from './cook-next.js';
 import { storeUsePrice, CHARGE_SHEAF, sheafOfStore } from '../data/supply-basics.js';
 import { DANGER_GROUNDS, DANGER, DEEP, DEPTHS, openStepOf } from '../data/danger.js';
 import { depthStep } from '../core/wage.js';
-import { dangerOf, depthsOn, onScale, riskOn } from '../session/danger-sections.js';
+import { dangerOf, depthsOn, limitOn, onScale, riskOn } from '../session/danger-sections.js';
 import { joinWords } from '../data/lang.js';
 
 /* How many of the bar's actions a setup line shows. */
@@ -99,7 +99,7 @@ function onGround(s, cs, hunt) {
   if (!onScale(hunt) || !Array.isArray(s.store)) return s;
   const g = DANGER_GROUNDS[hunt], open = openStepOf(g), d = dangerOf(cs), held = d && Number.isInteger(d.held[hunt]) ? d.held[hunt] : open;
   const from = partyMembershipOf(cs) ? open : Math.max(open, held - DANGER.startMargin);
-  const end = g.topStep + (depthsOn(riskOn(cs, hunt), d ? d.limit : null) - DEPTHS) * DEEP.stepsPerDepth;
+  const end = g.topStep + (depthsOn(riskOn(cs, hunt), limitOn(cs, hunt)) - DEPTHS) * DEEP.stepsPerDepth;
   const at = (id, step) => storeUsePrice(id, depthStep(hunt, Math.min(step, end)));
   return Object.assign({}, s, { store: s.store.map((r) => {
     const lo = at(r.id, from), hi = at(r.id, end);

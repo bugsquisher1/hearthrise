@@ -27,7 +27,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 async function rules(base) {
   const fails = [], bad = (id, what, v) => fails.push(id + ' ' + what + ' ' + JSON.stringify(v));
   const at = (p) => import(pathToFileURL(join(base, p)).href);
-  const M = await at('src/shell/depth-math.js'), { DANGER_GROUNDS, DANGER, RISKS, HOLDER, DEPTHS, DEPTH_LIMIT } = await at('src/data/danger.js');
+  const M = await at('src/shell/depth-math.js'), { DANGER_GROUNDS, DANGER, RISKS, HOLDER, DEPTHS, DEPTH_LIMIT, SAFE_DEPTH } = await at('src/data/danger.js');
   const { HUNT_GROUNDS } = await at('src/data/hunt-grounds.js'), { dangerDial } = await at('src/core/hunt/danger.js');
 
   for (const [hunt, d] of Object.entries(DANGER_GROUNDS)) for (const n of [1, 2, 3, 4]) {
@@ -48,7 +48,7 @@ async function rules(base) {
   }
 
   for (const hunt of Object.keys(DANGER_GROUNDS)) {
-    const most = M.deathLoss(hunt), all = Array.from({ length: DEPTH_LIMIT.max }, (_, i) => i + 1 - M.landing(hunt, i + 1).dead[0]);
+    const most = M.deathLoss(hunt), all = Array.from({ length: DEPTH_LIMIT.max - SAFE_DEPTH }, (_, i) => SAFE_DEPTH + i + 1 - M.landing(hunt, SAFE_DEPTH + i + 1).dead[0]);
     if (!all.includes(most) || all.some((n) => n > most)) bad('DG-3', hunt + ' most a death takes', most);
   }
   const reads = [[{ live: false, last: null, start: 1 }, 0], [{ live: false, last: null, start: 1 }, 13], [{ live: false, last: 14, start: 10 }, 0], [{ live: true, last: 14, start: 10 }, 0]].map((a) => { const r = M.readingAt(...a); return r.own + '>' + r.read; }).join();
@@ -81,7 +81,7 @@ const MUTANTS = [
   ['DG-1', 'src/shell/depth-math.js', 'over = (v) => v.map((x) => x / v[0])', 'over = (v) => v.map((x) => x / v[1])'],
   ['DG-2', 'src/shell/depth-math.js', 'respawnS: DANGER.respawnMs / 1000', 'respawnS: HUNT_GROUNDS[hunt].respawnMs / 1000'],
   ['DG-3', 'src/shell/depth-math.js', 'Math.max(stepsOf(hunt).open, s - by)', 'Math.max(stepsOf(hunt).open, s + by)'],
-  ['DG-3', 'src/shell/depth-math.js', 'i + 1 - landing(hunt, i + 1).dead[0]', 'i + 1 - landing(hunt, i + 1).back[0]'],
+  ['DG-3', 'src/shell/depth-math.js', 'SAFE_DEPTH + i + 1 - landing(hunt, SAFE_DEPTH + i + 1).dead[0]', 'SAFE_DEPTH + i + 1 - landing(hunt, SAFE_DEPTH + i + 1).back[0]'],
   ['DG-7', 'src/shell/depth-math.js', 'read: sel || own', 'read: sel || DEPTHS'],
   ['DG-4', 'src/session/hunt-records.js', "&& nat(h.ms) !== null)", ')'],
   ['DG-5', 'src/shell/widgets/depth-glow.js', '|| was.key !== now.key ', ''],

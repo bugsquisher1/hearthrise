@@ -7,7 +7,7 @@ export const GLOSSARY = {
   word_depth: 'Głębia',
   tip_depth: 'Jak głęboko w łowisku poluje drużyna. Rośnie, dopóki walki idą dobrze, a większa Głębia daje większe nagrody.',
   word_risk: 'Limit Głębi',
-  tip_risk: 'Największa Głębia, na którą drużyna może zejść. Rzadkie przedmioty trafiają się o 25% częściej poniżej Głębi 20, a bohaterowie mogą zginąć dopiero poniżej Głębi 25.',
+  tip_risk: 'Największa Głębia, na którą drużyna może zejść. Rzadkie przedmioty trafiają się o 25% częściej głębiej niż na Głębi 20, a bohaterowie mogą zginąć dopiero głębiej niż na Głębi 25.',
   word_stamina: 'Wigor',
   tip_stamina: 'Dzienny czas polowania: {free} h albo {premium} h z Premium. Gdy się skończy, bohaterowie mogą wrócić do ostatniej pracy w mieście.',
   word_hunting_block: 'Dodatkowy czas polowania',

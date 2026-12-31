@@ -3,7 +3,7 @@
 //
 //   THE FACTS    at the left: Stamina Remaining (the least any hero of the hunt has, red at 0m), Bag Space once a bag is nearly full (the fullest, red at its
 //                top; the two presses that make room stand in the Tasks list, ../widgets/iron-tasks.js), over a hunt still on whose ground every hero has outgrown its Levels
-//                and the next ground, the Depth Limit Hunt Again plays, and why it is off. The line that
+//                and the next ground, the Depth Limit Hunt Again plays (after a death in this hunt, where it was and a press for the lower limit), and why it is off. The line that
 //                answers a press stands in their place, so the window never grows and no press moves under the pointer.
 //   THE PRESSES  at the right, in one order whatever shows: Sell Spare Gear with its price, on a return Equip Upgrades (./report-gear.js), Leave Hunt, Return to Town, Hunt Again, Continue Hunting.
 //                Return to Town is the main one while Hunt Again is off and no way on stands on the stage. The first report keeps Open Inventory and Close, which
@@ -16,6 +16,7 @@
 //   dressFoot(root, make) · patchFoot(root, ctx, v)
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/character.js';
+import '../../data/text/late/depth.js';
 import '../../data/text/late/early.js';
 import '../../data/text/late/ironhud.js';
 import { text, prop, cls, attr, style } from '../../render/paint.js';
@@ -23,8 +24,9 @@ import { gold, shortTime, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { nameOf, bagRoomOf, lootRoomOf } from '../../session/item-sections.js';
 import { staminaOf } from '../../session/hunt-sections.js';
-import { huntName } from '../../session/party-sections.js';
-import { limitWord } from '../../session/danger-sections.js';
+import { huntName, partyMembershipOf } from '../../session/party-sections.js';
+import { FALLEN, SAFE_DEPTH } from '../../data/danger.js';
+import { limitWord, recordsOf } from '../../session/danger-sections.js';
 import { summaryDone } from '../../hunt-view/summary-recorder.js';
 import { askStands, askUp } from '../armed-ask.js';
 import { townAsk, spareWords, outgrownNow } from '../back-in-town.js';
@@ -36,7 +38,7 @@ import { gearFact, gearPress, patchGear } from './report-gear.js';
 /** The facts and the presses today's card has not, put in once among its own (hunt-summary.js). */
 export function dressFoot(root, make) {
   const foot = root.querySelector('.hsum-foot'), actions = foot.querySelector('.hsum-actions'), again = actions.querySelector('[data-hs-act="again"]');
-  foot.prepend(make('<p class="rp-guide" role="note" hidden><b></b><span></span></p>'), make('<p class="rp-purse" hidden><span class="rp-stam">' + t('ironhud.stamina_left') + ' <b></b></span><span class="rp-band is-out" hidden>' + t('early.dc_rec') + ' <b></b></span><span class="rp-next" hidden>' + t('summary.ground_up') + ' <b><span></span><button type="button" class="rb-go" hidden></button></b></span><span class="rp-bag" hidden>' + t('character.bag_space') + ' <b></b></span><span class="rp-risk">' + t('depth.limit') + ' <b></b></span>' + gearFact() + '</p>'));
+  foot.prepend(make('<p class="rp-guide" role="note" hidden><b></b><span></span></p>'), make('<p class="rp-purse" hidden><span class="rp-stam">' + t('ironhud.stamina_left') + ' <b></b></span><span class="rp-band is-out" hidden>' + t('early.dc_rec') + ' <b></b></span><span class="rp-next" hidden>' + t('summary.ground_up') + ' <b><span></span><button type="button" class="rb-go" hidden></button></b></span><span class="rp-bag" hidden>' + t('character.bag_space') + ' <b></b></span><span class="rp-risk">' + t('depth.limit') + ' <b></b><span class="rp-fell" hidden> <span></span> <button type="button" class="rb-go" data-hs-act="limit-lower"></button></span></span>' + gearFact() + '</p>'));
   actions.prepend(make('<button type="button" class="hh-tool rp-spare" data-hs-act="town" data-step="spare" hidden></button>'));
   /* the way on is said a moment after the hunt ends: left of the two that close the report, so neither moves under a pointer on its way to it (played 2026-12-30: a press
      on Return to Town started the hunt again) */
@@ -74,7 +76,12 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   const usedOf = (r) => t('character.used_of', { used: whole(r.used), cap: whole(r.cap) });
   prop(q('.rp-bag'), 'hidden', !most || !says); text(q('.rp-bag b'), most ? usedOf(most) : ''); cls(q('.rp-bag'), 'is-out', shut);
   attr(q('.rp-bag'), 'title', most && bags.length > 1 ? bags.map((x) => x.name + '  ' + usedOf(x.r)).join('\n') : null);
-  prop(q('.rp-risk'), 'hidden', live || !limitWord(risk) || !says); text(q('.rp-risk b'), limitWord(risk));
+  prop(q('.rp-risk'), 'hidden', live || !limitWord(risk) || !says); text(q('.rp-risk > b'), limitWord(risk));
+  /* a hero died in this hunt under the limit Hunt Again goes back to: where, and one press for the lower limit that hunt went on under (reviewed 2026-12-30) */
+  const seat = partyMembershipOf(ctx.character), fell = cur && risk && Number.isInteger(risk.limit) && (!seat || seat.isLeader) ? recordsOf(heroes, cur.hunt).death : null;
+  const lower = fell && cur.at && fell.at >= cur.at - (cur.ms || 0) - 60000 ? Math.max(SAFE_DEPTH, fell.depth - FALLEN.limitDrop) : null, drops = lower !== null && lower < risk.limit;
+  prop(q('.rp-fell'), 'hidden', !drops); text(q('.rp-fell > span'), drops ? t('depth.last_death') + ': ' + t('depth.at', { n: fell.depth }) : '');
+  text(q('.rp-fell > button'), drops ? t('depth.limit_lower', { n: lower }) : ''); attr(q('.rp-fell > button'), 'data-to', drops ? String(lower) : null); prop(q('.rp-fell > button'), 'disabled', !!sc.pending);
   /* Sell Spare Gear says its price, asks first (hunt-summary.js doTown) and keeps its width while it asks */
   const spare = q('.rp-spare'), step = now && !live && !first && !end && town ? town.steps.find((s) => s.id === 'spare' && !s.done) : null, ask = step ? townAsk(step) : null, asked = !!ask && askStands(sc, ask.key);
   if (asked && spare.offsetWidth && !spare.style.minWidth) style(spare, 'min-width', spare.offsetWidth + 'px');
@@ -88,7 +95,7 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   const leave = q('.rp-leave');
   prop(leave, 'hidden', !ret || !live || run); prop(leave, 'disabled', sc.pending); text(leave, t(askStands(sc, 'leave') ? 'controls.sure' : 'early.wb_leave'));
   /* a session at the yard ends in town, so its report closes; a climb's main press is its own */
-  const goes = now && !live && !first && !full && !(end && end.kind === 'train'), seen = goes && summaryDone(ctx.character, cur.id);   // opened again from town: there is nowhere to return to
+  const goes = now && !live && !first && !full && !(end && end.kind === 'train'), seen = goes && (!!ret || summaryDone(ctx.character, cur.id));   // opened again from town: there is nowhere to return to
   prop(home, 'hidden', !goes || seen); if (!sc.pending) cls(home, 'is-primary', !!lead || (again.disabled && !way && !end));   // a press in flight turns nothing gold
   prop(q('.rp-close'), 'hidden', !home.hidden || (live && !run)); cls(q('.rp-close'), 'is-primary', (!!lead && !lead.wait && !full) || (seen && home.classList.contains('is-primary')));   // Return to Town closes the report, and so does Continue Hunting
 }

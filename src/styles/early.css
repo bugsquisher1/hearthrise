@@ -148,6 +148,8 @@
 :root[data-ui="iron"] .hs-win[data-hs-win="death"] > .hs-win-head > .hs-glyph { display: block; flex: none; width: 18px; height: 18px; margin-top: 1px; color: transparent; background: url('../../assets/ui/iron/report/skull.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .hs-win[data-hs-win="death"] > .hs-win-head > .hs-win-title { position: static; flex: 1; transform: none; height: auto; max-width: none; padding: 0; border: 0; border-image: none; white-space: normal; overflow: visible; font: 700 var(--t-body)/1.2 var(--f-ui); letter-spacing: 0; color: var(--k-value); text-wrap: balance; }
 :root[data-ui="iron"] .hs-win[data-hs-win="death"] > .hs-win-body { padding: 6px 10px 9px; }
+/* Party Settings opened over the card has the place to itself; the card is back when it closes (party review 2026-12-30: the settings lay under it) */
+:root[data-ui="iron"]:has(.hp-manage.is-open) .hs-win:has(.dc) { visibility: hidden; }
 :root[data-ui="iron"] .dc :is(p, section) { margin: 0; }
 :root[data-ui="iron"] .dc .ik-row { font-size: var(--t-small); line-height: 1.4; }
 :root[data-ui="iron"] .dc-bar { margin: 3px 0 4px; }

@@ -258,4 +258,9 @@ export const CHARACTER = {
   c_to_boss: 'a chefes',
   c_from_boss: 'de chefes',
   c_ammo: 'com {count} flechas ou menos',
+  about_damage: 'Dano de um ataque básico sem acerto crítico contra um monstro do mesmo Nível nas áreas de caça, antes da armadura dele. Os bônus de Talentos e Traços não estão incluídos.',
+  about_halls: 'Dano de um ataque básico contra um chefe invocado. A armadura do monstro reduz esse dano, e um crítico causa 50% a mais.',
+  about_elemental: 'Reduz o dano elemental sofrido nas áreas de caça, em comparação com um herói sem equipamento. Resistências contam à parte. Fontes: armadura leve, capas, botas, algumas comidas.',
+  about_physical: 'Reduz o dano físico sofrido nas áreas de caça, em comparação com um herói sem equipamento. Resistências contam à parte. Fontes: armadura pesada, capas, botas, algumas comidas.',
+  about_defense: 'Aumenta a chance de os monstros errarem. Fontes: habilidade Defesa e escudos.',
 };

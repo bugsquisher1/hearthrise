@@ -251,6 +251,7 @@ export const EARLY = {
   why_low_gear_do: 'melhore o equipamento de {name} antes de voltar',
   why_deep: 'Seu preparo estava bom, mas a Profundidade {depth} era demais para ele.',
   why_deep_plain: 'Seu preparo estava bom, mas a caçada foi fundo demais para ele.',
+  why_danger: 'O Perigo deste local, {danger}, aumenta a cada Profundidade depois da {n}.',
   why_deep_do: 'diminua o Limite de Profundidade ou volte com um Nível maior',
   watch: 'Ver Replay',
   watch_title: 'Replay da Morte',
@@ -304,7 +305,6 @@ export const EARLY = {
   sp_cost: 'Custo por Refeição',
   sp_deep: 'Cada Abate em {ground}',
   sp_depth: 'Profundidade {n}',
-  sp_foes: 'Inimigos',   // how strong they are, against Depth 1
   sp_xp: 'XP',
   sp_gold: 'Ouro',
 };

@@ -53,6 +53,7 @@ import { xpMultFor, partyDmgFor } from '../core/live-events.js';
 import { towerOf, towerEndsAt } from '../core/hunt/tower.js';
 import { noteGains, noteEnd, noteBoss, hudGainsSince, viewerCoinPm } from './hud-ledger.js';
 import { openEffects, noteEffects, effectsAt } from './effect-ledger.js';
+import { sameHeroes } from './live-setup.js';
 import { tankTurnsOf, holdsPackOf } from './pack-hold.js';
 export { tankTurnsOf, holdsPackOf };
 export { worldDiff } from './live-diff.js';   // what a diverged start point differs in: loads with the engine (live-link.js)
@@ -67,14 +68,11 @@ const MAX_SWINGS_PER_CALL = 64;
 const UNKNOWN_PURSE = Number.MAX_SAFE_INTEGER;
 
 const isInt = (v) => Number.isSafeInteger(v);
+const purse = (mi) => Object.assign({}, mi, { gold: isInt(mi.gold) ? mi.gold : UNKNOWN_PURSE });
+/* The Level a hero's side fights at, as the engine reads it at every boundary. */
+const levelIn = (side) => side.member.snapshot(side.member.state).level;
 /* An event drawn on the loot stream this prediction runs on a constant: never shown from here (the server's comes). */
 const predicted = (ev) => !SERVER_ONLY_EVENTS.includes(ev.type);
-/* WHAT EACH HERO FIGHTS WITH: every member's `hero` (heroSetup: target, stance, chase, distance, the bar,
-   density, thresholds) by member key, the viewer's own, and a peer's as the key of its whole frozen row (member.js
-   frozenKey: its `hero` and the numbers it fights with). The server reads them afresh at every settle, so a start
-   point naming another one is a setup changed mid-hunt (r10), or a peer that gained a Level or a skill (LV-PULL). */
-const setupOf = (live) => JSON.stringify(live.members.map((m) => [String(m.key), (m.frozen ? frozenKey(m.frozen) : m.hero) ?? null])
-  .sort((a, b) => (a[0] < b[0] ? -1 : 1)));
 /* Each peer's frozenKey by member key: what a commit's hunt_check.peers is judged against (peersStale). */
 const peerKeysOf = (live) => Object.fromEntries(live.members.filter((m) => m.frozen).map((m) => [String(m.key), frozenKey(m.frozen)]));
 /* The monster kinds of `world` this build's catalogue lacks (a newer server's), in first-seen order. */
@@ -152,7 +150,7 @@ export function slotTesterOf(world, grid, member, items, atMs) {
  * (heroUnits, tower, spellWait, gainsSince) its readers test with `typeof` first, so the stand-in leaves them out.
  * @typedef {{ running: () => boolean, ended: () => boolean, stalled: () => boolean, failed: () => (string | null), end: () => ({ at: number, shown: number } | null), bossFell: () => (number | null), endsOnBoss?: () => boolean,
  *   seededUntil: () => (number | null), seed: (live: any) => boolean, stop: () => void, catchingUp: () => boolean,
- *   behindMs: (serverNowMs: number) => number, openCasts: () => object[], sameSetup: (live: any) => boolean, peersStale: (hc: any) => boolean,
+ *   behindMs: (serverNowMs: number) => number, openCasts: () => object[], sameSetup: (live: any) => boolean, peersStale: (hc: any) => boolean, friendsMoved: (live: any) => boolean,
  *   reconcile: (hc: any) => string, check: (hc: any) => string, worldAt: (swingIndex: number) => (string | null), selfUnit: () => (number | null),
  *   catchUpSlice: (serverNowMs: number, aheadMs: number, more: () => boolean) => any, advance: (serverNowMs: number, feed: (b: any) => void) => number,
  *   reseed: (live: any, serverNowMs: number, aheadMs: number) => any }} LiveEngine */
@@ -188,7 +186,7 @@ export function createLiveEngine(o) {
       fight = fightItems(items, where.ground, live.members);
       sides = live.members.slice().sort((a, b) => (a.key < b.key ? -1 : 1))
         .map((mi) => (mi.frozen ? frozenSide(mi)
-          : memberSide(Object.assign({}, mi, { gold: isInt(mi.gold) ? mi.gold : UNKNOWN_PURSE }), { items: fight })));
+          : memberSide(purse(mi), { items: fight })));
     } catch (e) { return fail('a start point this build cannot read: ' + reasonOf(e)); }
     const unknown = unknownKinds(world, monsters);
     if (unknown.length) return fail('unknown monster ' + unknown.join(', ').slice(0, 120));
@@ -208,7 +206,7 @@ export function createLiveEngine(o) {
       /* what stands on each hero, from when to when (./effect-ledger.js; display only) */
       effects: openEffects(world, Number(live.instance.next_swing_at_ms), st && st.instance === String(live.instance.id) ? st.effects : null),
       self: (live.members.find((m) => m.self) || {}).unitId ?? null,
-      setup: setupOf(live), peers: peerKeysOf(live),
+      members: live.members, peers: peerKeysOf(live),
       /* a hero's Level XP and the party's damage at an instant (src/core/live-events.js), null when no window */
       xpMultOf: lx ? xpMultFor(sides, (sd) => lx[String(sd.mi.key)]) : null, dmgPmOf: rb ? partyDmgFor(sides, (sd) => rb[String(sd.mi.key)]) : null,
     };
@@ -219,6 +217,9 @@ export function createLiveEngine(o) {
 
   /* The swing a prediction runs next (the index the next world it computes is judged by follows it). */
   const swingOf = (s) => (s.world ? s.world.swing : s.worldSwing);
+
+  /* Does a member key's frozen row differ from the one this prediction runs? A key only the server names is not judged. */
+  const peersMoved = (keys) => !!st && !!keys && typeof keys === 'object' && Object.entries(keys).some(([k, v]) => Object.hasOwn(st.peers, k) && st.peers[k] !== v);
 
   /* Does the prediction hold the combat seed of its next swing? Asked BEFORE the swing runs: the sim
      moves its members' sessions on before it draws the seed, so a swing that starved half-way would
@@ -372,10 +373,11 @@ export function createLiveEngine(o) {
     /** Begin from a server start point (hunt_live). Answers false when it cannot run it. */
     seed(live) { st = start(live); return !!st; },
     /**
-     * Does a start point carry the setups this prediction runs (setupOf)? One that does not was changed
+     * Does a start point carry the setups this prediction runs (live-setup.js: a Level it reached itself is none)? One that does not was changed
      * mid-hunt: the server settles from its world with the new one, so the prediction must restart from it.
      */
-    sameSetup: (live) => !!st && !!live && Array.isArray(live.members) && setupOf(live) === st.setup,
+    sameSetup: (live) => !!st && !!live && Array.isArray(live.members)
+      && sameHeroes(st.members, live.members, (key) => { const x = st.sides.find((sd) => String(sd.mi.key) === key); return x ? levelIn(x) : 0; }, (m) => levelIn(memberSide(purse(m), { items: st.items }))),
     /** The monsters' spells winding up in the world the prediction starts from, as `spell` events (castsOf): a fresh start draws them. */
     openCasts: () => (st && st.world ? castsOf(st.world, st.next) : []),
     /** Is a prediction running? */
@@ -499,11 +501,9 @@ export function createLiveEngine(o) {
      * runs on stale numbers from here: the caller asks for a start point, which restarts it (sameSetup). False with no
      * prediction or no keys (an older edge); a key only the commit names (a member who joined) is the world hash's to judge.
      */
-    peersStale(hc) {
-      if (!st || !hc || !hc.peers || typeof hc.peers !== 'object') return false;
-      for (const [k, v] of Object.entries(hc.peers)) if (Object.hasOwn(st.peers, k) && st.peers[k] !== v) return true;
-      return false;
-    },
+    peersStale: (hc) => !!hc && peersMoved(hc.peers),
+    /** The same of a start point's own frozen rows: a friend gained a Level or a skill since this prediction's (live-link.js _take). */
+    friendsMoved: (live) => !!live && Array.isArray(live.members) && peersMoved(peerKeysOf(live)),
     /**
      * Replace the prediction with a server start point and fast-forward it to `serverNowMs` + `aheadMs`
      * (fastForward's answer, for the caller to ease the drawing onto: timeline.rebase), or null when it

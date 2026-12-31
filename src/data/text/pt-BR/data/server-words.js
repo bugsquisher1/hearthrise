@@ -102,6 +102,8 @@ export const SERVER_WORDS = {
   '{name} shared a piece of the torn map.': '{name} compartilhou um pedaço do mapa rasgado.',
   '{name} dug in the wrong place.': '{name} escavou no lugar errado.',
   '{name} dug up the clan\'s treasure.': '{name} desenterrou o tesouro do clã.',
+  '{name} requests {item} ×{n}.': '{name} pede {item} ×{n}.',
+  '{name} sent {item} ×{n} to {who}.': '{name} enviou {item} ×{n} para {who}.',
   'Preset #': 'Predef. #',
   '{hero} found the Game Master ({n}/3).': '{hero} encontrou o Mestre do Jogo ({n}/3).',
   'Find the Game Master ended.': 'Encontre o Mestre do Jogo terminou.',

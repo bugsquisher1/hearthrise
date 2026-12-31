@@ -26,7 +26,7 @@ const CLAN_LEVEL = 10;
 /* the clan's reads load on need, by URL, as the alerts' Accept asks for them (widgets/alerts.js CLAN_INTENTS; SITE-10) */
 const CLAN_INTENTS = new URL('../session/clan-intents.js', import.meta.url).href + new URL(import.meta.url).search;
 
-const CLAN_ALERTS = Object.freeze({ invite: 'clan.invite_alert', removed: 'clan.removed_alert', request: 'clan.request_alert', accepted: 'clan.accepted_alert', joined: 'clan.joined_alert', map: 'clan.map_alert', mapfound: 'clan.found_alert' });
+const CLAN_ALERTS = Object.freeze({ invite: 'clan.invite_alert', removed: 'clan.removed_alert', request: 'clan.request_alert', accepted: 'clan.accepted_alert', joined: 'clan.joined_alert', map: 'clan.map_alert', mapfound: 'clan.found_alert', supply: 'clan.supply_alert', given: 'clan.given_alert', filled: 'clan.filled_alert' });
 /** A clan's word in the alert's own words (1127-clan-nudge.sql's payload). Pure. */
 export function clanAlertWords(w) {
   const name = (w.tag ? '[' + w.tag + '] ' : '') + w.clan;
@@ -82,6 +82,7 @@ export function mountSocialWatch(account, alerts) {
   function clanWord(w) {
     const cs = viewed();
     if (!cs || !CLAN_ALERTS[w.kind]) return;   // a scrap shared or a wrong dig: Clan Chat says it, and an open Clan window reads again
+    if ((w.kind === 'given' || w.kind === 'filled') && typeof cs.load === 'function') cs.load();   // goods came into Storage: one read, once a gift
     const id = (w.kind === 'invite' ? 'claninvite:' + w.clanId : 'clan' + w.kind + ':' + w.clan) + ':' + Date.now() + ':' + (++n);
     if (w.kind === 'invite' && w.clanId) alerts.say(cs, { id, kind: 'claninvite', session: null, clanId: w.clanId, transient: true, text: clanAlertWords(w) });
     else if (w.kind !== 'invite') alerts.say(cs, { id, kind: 'clan', session: null, transient: true, text: clanAlertWords(w) });

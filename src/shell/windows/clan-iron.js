@@ -11,6 +11,7 @@ import '../../data/text/late/crew.js';
 import '../../data/text/late/clan.js';
 import '../../data/text/late/clanboss.js';
 import '../../data/text/late/clanmap.js';
+import '../../data/text/late/clansupply.js';
 import { IK } from '../../render/iron-kit.js';
 import { attr, text } from '../../render/paint.js';
 import { gold, whole } from '../../render/format.js';
@@ -27,12 +28,13 @@ import { entriesFor, markPlayer, playerTargetOf } from '../context-menu.js';
 import { menuProvidersOf } from '../menu-providers.js';
 import { actBoss, hasBoss, patchBossIron } from './clan-boss-pane.js';
 import { actMap, patchMap } from './clan-map-pane.js';
+import { actSupply, patchSupply } from './clan-supply-pane.js';
 import { needGoldWords, purseShort, refusalWords } from '../intent-words.js';
 import { skillName } from '../widgets/bits.js';
 import { ask, attrsHtml, cardsOf, clearField, draw, footAct, footHtml, frameHtml, hoverAct, inTown, isShort, patchField, settle, tabsHtml, typed } from './social-iron/parts.js';
 
 const BODY = '<div class="so-cl"><div class="so-cl-side"><div class="so-wall"><i class="so-cloth" aria-hidden="true"></i><canvas class="so-tag" width="160" height="60" aria-hidden="true"></canvas>'
-  + '<i class="so-torch" aria-hidden="true"></i><i class="so-torch is-far" aria-hidden="true"></i></div><b class="so-cl-n"></b><div class="so-cl-facts"></div></div><div class="so-cl-list"></div></div><div class="so-cl so-cb"></div><div class="so-cm"></div>';
+  + '<i class="so-torch" aria-hidden="true"></i><i class="so-torch is-far" aria-hidden="true"></i></div><b class="so-cl-n"></b><div class="so-cl-facts"></div></div><div class="so-cl-list"></div></div><div class="so-cl so-cb"></div><div class="so-cm"></div><div class="so-cs"></div>';
 /* the name field by what the window is for: an officer invites a player, a hero in no clan searches */
 const FIELDS = Object.freeze({
   admin: () => ({ act: 'cl-who', label: t('crew.player_name'), max: 40 }),
@@ -164,16 +166,23 @@ function patchMapTab(root, ctx, st, r, chat) {
   patchMap(root.querySelector('.so-cm'), ctx, st, r.map, cardsOf(root), (own, idle) => draw(root.querySelector('.so-foot'), footHtml(st, own, idle)), chat);
   settle(root, ctx, 'map');
 }
+/* SUPPLY REQUESTS' TAB (./clan-supply-pane.js), there while the server sends it */
+function patchSupplyTab(root, ctx, st, r, chat) {
+  patchField(root, '');
+  patchSupply(root.querySelector('.so-cs'), ctx, st, r.supply, cardsOf(root), (own, idle) => draw(root.querySelector('.so-foot'), footHtml(st, own, idle)), chat, () => patchIron(root, ctx, st));
+  settle(root, ctx, 'supply');
+}
 const mapWaits = (r) => (r.map ? (r.map.owed ? 1 : 0) + (r.map.map && r.map.map.open ? r.map.map.scraps.filter((s) => s.me && !s.shared).length : 0) : 0);
 
 function patchMine(root, ctx, st, r, admin) {
   const $ = (q) => root.querySelector(q), c = r.clan, card = cardsOf(root), short = isShort(root, ctx);
-  const tabs = [['members', t('clan.roster_head')], ...(hasMap(r) ? [['map', t('clanmap.tab'), mapWaits(r)]] : []), ...(hasBoss(ctx.character) ? [['boss', t('clanboss.tab')]] : [])];
+  const tabs = [['members', t('clan.roster_head')], ...(hasMap(r) ? [['map', t('clanmap.tab'), mapWaits(r)]] : []), ...(r.supply ? [['supply', t('clansupply.tab'), r.supply.list.filter((q) => !q.me).length]] : []), ...(hasBoss(ctx.character) ? [['boss', t('clanboss.tab')]] : [])];
   if (admin) { if (c.policy === 'invite' || r.requests.length) tabs.push(['requests', t('clan.requests_head'), r.requests.length]); tabs.push(['sent', t('crew.sent_invitations'), r.invited.length]); }
   const tab = tabs.some(([id]) => id === st.tab) ? st.tab : 'members';
   draw($('.so-tabs'), tabsHtml(tabs, tab, 'cl-tab'));
   if (tab === 'boss') { patchBossTab(root, ctx, st, chatBtn(ctx)); return; }
   if (tab === 'map') { patchMapTab(root, ctx, st, r, chatBtn(ctx)); return; }
+  if (tab === 'supply') { patchSupplyTab(root, ctx, st, r, chatBtn(ctx)); return; }
   if (admin) patchField(root, IK.btn(t('clan.invite_go'), { act: 'cl-invite', off: st.pending }));
   const l = r.leadership, days = (n) => t('clan.absent_days', { count: n });
   const claimCard = l && l.officerDays !== null && l.memberDays !== null ? attrsHtml(card('claim', { name: t('clan.claim'), lines: [t('crew.cl_claim_tip')],
@@ -251,6 +260,7 @@ export function actIron(ctx, root, st, action, ev, el, repaint, run) {
   }
   const wait = (key, words, verb, go) => { ask(st, key, words, verb, go); repaint(); return true; };
   if (actBoss(ctx, action, ev, el, wait, run, st.pending)) return true;
+  if (actSupply(ctx, st, r.supply, action, ev, el, repaint, wait, run)) return true;
   if (actMap(ctx, st, r.map, action, ev, el, repaint, wait, run)) return true;
   if (action === 'cl-form') {
     if (ev.type !== 'input') return false;

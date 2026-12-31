@@ -92,6 +92,14 @@ export const clanMap = (stand, base = roster('leader')) => () => {
     foes: MAP_FOES.map((f, i) => ({ ...f, out: all && i % 4 === 1 })), digs: all ? [{ name: 'Orla', me: false, foe: MAP_FOES[1].id, kills: 300, have: 300, verdict: 'ground' }, { name: 'Maela', me: true, foe: it.id, kills: 300, have: stand === 'won' ? 300 : 142, verdict: stand === 'won' ? 'found' : null }] : [] };
   return { ...base, map: { owed: stand === 'won' ? { item: 'cache_hasks_ford', qty: 3 } : null, caches: 3, cache: 'cache_hasks_ford', members: 2, now_ms: now, dig_at_ms: null, active: 4, low: false, level: 12, next_ms: open ? null : now + 40 * H, map } };
 };
+/** SUPPLY REQUESTS as hr_clan_requests_view sends them (3903-clan-requests.sql), on a roster: 'open' clan mates ask and the viewer holds some of it, 'mine' the
+    viewer asked too, 'none' nobody asks, 'spent' the viewer has sent all a day allows, 'young' its account may not send yet. */
+export const clanSupply = (stand, base = roster('leader')) => () => {
+  const now = AT, H = 3600000, ask = (n, name, item, qty, given, worth, have, o = {}) => ({ id: id(n), name, me: false, item, qty, given, worth, ends_ms: now + (50 - n / 5) * H, have, room: 30000, gives: given ? [{ name: 'Orla', qty: given }] : [], ...o });
+  const theirs = [ask(41, 'Wren', 'iron_bar', 250, 90, 30, 400), ask(42, 'Hesk', 'bones', 500, 0, 12, 60), ask(43, 'Orla', 'steel_bar', 100, 0, 90, 0)];
+  return { ...base, supply: { now_ms: now, day_value: 30000, hours: 48, opens_ms: stand === 'young' ? now + 40 * H : null, sent: stand === 'spent' ? 30000 : 3000, got: 0, asks_left: stand === 'mine' ? 3 : 4, list: stand === 'none' ? [] : stand === 'mine' ? [ask(44, 'Maela', 'iron_arrows', 1000, 250, 9, 0, { me: true }), ...theirs] : theirs } };
+};
+export const GOODS = { ok: true, goods: [['iron_bar', 30], ['bones', 12], ['iron_arrows', 9], ['steel_bar', 90], ['alpha_fang', 450]] };
 /** ...and for a hero in none: an invitation waits, one request is out. */
 export const clanless = { ok: true, me: UID, role: null, clan: null, price: 100000, members: [], invited: [], leadership: null,
   invites: [card(80, 'Emberwatch', 'EMBR', 13, 'invite', 'Ysolde', { invited: true, invited_by: 'Ysolde' })], requests: [card(83, 'Oath of Cinder', 'OC', 9, 'invite', 'Varric', { request: 'pending' })] };

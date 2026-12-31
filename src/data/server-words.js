@@ -81,6 +81,8 @@ export const CLAN_LINES = Object.freeze({
   '{name} shared a piece of the torn map.': '{name} shared a piece of the torn map.',
   '{name} dug in the wrong place.': '{name} dug in the wrong place.',
   '{name} dug up the clan\'s treasure.': '{name} dug up the clan\'s treasure.',
+  '{name} requests {item} ×{n}.': '{name} requests {item} ×{n}.',
+  '{name} sent {item} ×{n} to {who}.': '{name} sent {item} ×{n} to {who}.',
 });
 
 /** The server's names inside a line. */

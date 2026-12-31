@@ -2,7 +2,7 @@
 // src/data/clan-requests.js — SUPPLY REQUESTS: A MEMBER ASKS THE CLAN FOR GOODS, AND CLAN MATES SEND THEM FROM STORAGE (3903-clan-requests.sql).
 //
 // One open request an account. Goods are what the Market sells that is not gear, a cache or an Imbuement: materials, food, drinks and whetstones.
-// Worth is the item's book value. The day's worth is counted for the account that sends and for the one that receives, in whatever clan.
+// Worth is the item's book value, or the Shop's price where the Shop sells it for more. The day's worth is counted for the account that sends and for the one that receives, in whatever clan.
 // tests/clan-requests-db.mjs holds the server's row to these numbers.
 // ════════════════════════════════════════════════════════════════════════
 export const CLAN_REQUESTS = Object.freeze({
@@ -12,6 +12,7 @@ export const CLAN_REQUESTS = Object.freeze({
   bookMax: 1250,      // the dearest single item that can be asked for
   qtyMax: 2000,
   asksDay: 4,         // requests an account posts in a day
+  youngDays: 3,       // an account sends nothing until this long after its first hero was made; it may ask from the start
 });
 /** The amounts the page offers; the server takes any whole number up to the limits. */
 export const REQUEST_AMOUNTS = Object.freeze([10, 25, 50, 100, 250, 500, 1000]);

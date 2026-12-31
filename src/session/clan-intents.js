@@ -18,6 +18,7 @@ import { askVia } from './intent-ledger.js';
 import { CLAN_RANKS, CLAN_POLICIES, CLAN_RULES } from '../data/clans.js';
 import { t } from '../data/player-text.js';
 import { mapOf } from './clan-map.js';
+import { supplyOf } from './clan-supply.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const int = (v) => (Number.isSafeInteger(v) ? v : null);
@@ -83,7 +84,7 @@ function invitesAre(account, ids) {
  * The account's clan: { ok, clan: card|null, role, me, members: [member], invited: [person], invites: [card], price } or a refusal.
  * `price` is the server's founding price (shown only while the account is in no clan). `asked`: the clans this account asked to join; `requests`: who asks
  * to join this clan (a leader's or an officer's); `leadership`: { awayDays, canClaim, wait, officerDays, memberDays } once the leader has been away long
- * enough for an officer to claim, else null. `openClans`: how many open clans with room are playing, for an account in none; `map`: the Torn Map (./clan-map.js mapOf), or null.
+ * enough for an officer to claim, else null. `openClans`: how many open clans with room are playing, for an account in none; `map`: the Torn Map (./clan-map.js mapOf), `supply`: Supply Requests (./clan-supply.js supplyOf), each or null.
  */
 export async function readRoster(account) {
   const r = await ask(account, 'clan_read', (server) => server.rpc('hr_clan_roster', {}));
@@ -99,7 +100,7 @@ export async function readRoster(account) {
     invites, price: int(b.price),
     asked: b.clan ? [] : list(b.requests).map(cardOf).filter(Boolean),
     requests: b.clan ? list(b.requests).map((p) => (obj(p) && str(p.name, 24) && UUID.test(String(p.id)) ? { id: p.id, name: p.name, slot: int(p.slot), level: int(p.level), askedMs: int(p.asked_ms) } : null)).filter(Boolean) : [],
-    leadership: leadershipOf(b.leadership), openClans: b.clan ? null : int(b.open_clans), map: mapOf(b.map) };
+    leadership: leadershipOf(b.leadership), openClans: b.clan ? null : int(b.open_clans), map: mapOf(b.map), supply: supplyOf(b.supply) };
 }
 
 /* The absent leader's facts as the server sent them; its own rule decides who may claim (hr_clan_claim_state). */

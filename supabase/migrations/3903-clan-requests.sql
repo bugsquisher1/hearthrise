@@ -9,10 +9,10 @@
 --   what is still wanted. The clan's chat says the request, and each giver once. Goods are what the Market lists that is not gear, a cache or an Imbuement.
 -- ── CONTRACT ─────────────────────────────────────────────────────────────
 --   hr_clan_goods()                                   what can be asked for, with its worth: read when the picker opens    → { ok, goods: [[item, worth]] }
---   hr_clan_ask(p_item text, p_qty int)               posts the caller's request                                          → { ok, requests }
---   hr_clan_ask_cancel()                              takes it back; what was given stays given                           → { ok, requests }
---   hr_clan_give(p_slot int, p_request uuid, p_qty int, p_idem uuid)   the caller's goods to the asker; journalled twice  → the envelope (rule 11), gave, requests
---   hr_clan_roster's `requests`                       the page (hr_clan_requests_view)
+--   hr_clan_ask(p_item text, p_qty int)               posts the caller's request                                          → { ok, supply }
+--   hr_clan_ask_cancel()                              takes it back; what was given stays given                           → { ok, supply }
+--   hr_clan_give(p_slot int, p_request uuid, p_qty int, p_idem uuid)   the caller's goods to the asker; journalled twice  → the envelope (rule 11), paid
+--   hr_clan_roster's `supply`                         the page (hr_clan_requests_view)
 -- ── CONCURRENCY / IDEMPOTENCY ────────────────────────────────────────────
 -- A give locks both accounts' Storage, the lower id first, then the request's row; the debit is the possession check. The key binds the request and the
 -- count. A give past what is still wanted, or past a day's worth, gives what fits and says how many.
@@ -36,10 +36,11 @@ create table if not exists public.hr_clan_request_rule (
   day_value bigint not null check (day_value > 0),
   book_max  bigint not null check (book_max > 0),
   qty_max   int    not null check (qty_max > 0),
-  asks_day  int    not null check (asks_day > 0)
+  asks_day  int    not null check (asks_day > 0),
+  young_days int   not null check (young_days >= 0)
 );
-insert into public.hr_clan_request_rule (id, switch_id, hours, day_value, book_max, qty_max, asks_day) values (true, 'clan_requests', 48, 30000, 1250, 2000, 4)
-  on conflict (id) do update set switch_id = excluded.switch_id, hours = excluded.hours, day_value = excluded.day_value, book_max = excluded.book_max, qty_max = excluded.qty_max, asks_day = excluded.asks_day;
+insert into public.hr_clan_request_rule (id, switch_id, hours, day_value, book_max, qty_max, asks_day, young_days) values (true, 'clan_requests', 48, 30000, 1250, 2000, 4, 3)
+  on conflict (id) do update set switch_id = excluded.switch_id, hours = excluded.hours, day_value = excluded.day_value, book_max = excluded.book_max, qty_max = excluded.qty_max, asks_day = excluded.asks_day, young_days = excluded.young_days;
 create table if not exists public.hr_clan_requests (
   id        uuid primary key default gen_random_uuid(),
   clan_id   uuid references public.clans (id) on delete set null,
@@ -98,8 +99,13 @@ insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, w
 /* what can be asked for: the Market's own list, less gear, caches and Imbuements, up to the dearest the rule allows */
 create or replace function public.hr_clan_request_goods()
 returns table (item_id text, worth bigint) language sql stable security definer set search_path = public, pg_catalog as $fn$
-  select m.item_id, m.book from public.hr_market_items m join public.hr_items i on i.item_id = m.item_id cross join public.hr_clan_request_rule r
+  select m.item_id, greatest(m.book, coalesce((select max(o.price) from public.hr_shop_supply_offers o where o.item_id = m.item_id), 0))::bigint from public.hr_market_items m join public.hr_items i on i.item_id = m.item_id cross join public.hr_clan_request_rule r
    where r.id and m.listable and m.book <= r.book_max and (i.kind is null or i.kind = 'ammo') and m.item_id not like 'imbue\_%'
+$fn$;
+/* when an account may send: `young_days` after its first hero was made */
+create or replace function public.hr_clan_request_opens(p_user uuid)
+returns timestamptz language sql stable security definer set search_path = public, pg_catalog as $fn$
+  select coalesce(min(s.created_at), now()) + make_interval(days => (select r.young_days from public.hr_clan_request_rule r where r.id)) from public.player_state s where s.user_id = p_user
 $fn$;
 /* an account's worth sent, or received, since the day began */
 create or replace function public.hr_clan_request_day(p_user uuid, p_sent boolean)
@@ -116,14 +122,15 @@ begin
   if p_clan is null or not public.hr_feature_on(r.switch_id, p_user) then return null; end if;
   return jsonb_build_object('now_ms', floor(extract(epoch from now()) * 1000)::bigint, 'day_value', r.day_value, 'hours', r.hours,
     'sent', public.hr_clan_request_day(p_user, true), 'got', public.hr_clan_request_day(p_user, false),
+    'opens_ms', case when public.hr_clan_request_opens(p_user) > now() then floor(extract(epoch from public.hr_clan_request_opens(p_user)) * 1000)::bigint end,
     'asks_left', greatest(0, r.asks_day - (select count(*) from public.hr_clan_requests q where q.user_id = p_user and q.made_at >= public.hr_utc_day_start(now())))::int,
     'list', coalesce((select jsonb_agg(jsonb_build_object('id', q.id, 'name', q.name, 'me', q.user_id = p_user, 'item', q.item_id, 'qty', q.qty, 'given', q.given,
-        'worth', i.value, 'ends_ms', floor(extract(epoch from q.ends_at) * 1000)::bigint, 'have', coalesce((select b.qty from public.account_bank b where b.user_id = p_user and b.item_id = q.item_id), 0),
+        'worth', g0.worth, 'ends_ms', floor(extract(epoch from q.ends_at) * 1000)::bigint, 'have', coalesce((select b.qty from public.account_bank b where b.user_id = p_user and b.item_id = q.item_id), 0),
         'room', greatest(0, r.day_value - public.hr_clan_request_day(q.user_id, false)),
         'gives', coalesce((select jsonb_agg(jsonb_build_object('name', g.giver_name, 'qty', g.n) order by g.n desc, g.giver_name) from (
             select x.giver_name, sum(x.qty)::int as n from public.hr_clan_request_gives x where x.request_id = q.id group by x.giver_id, x.giver_name) g), '[]'::jsonb))
         order by (q.user_id = p_user) desc, q.made_at)
-      from public.hr_clan_requests q join public.hr_items i on i.item_id = q.item_id
+      from public.hr_clan_requests q join public.hr_clan_request_goods() g0 on g0.item_id = q.item_id
      where q.clan_id = p_clan and q.closed_at is null and q.ends_at > now()
        and exists (select 1 from public.clan_members m where m.clan_id = p_clan and m.user_id = q.user_id)), '[]'::jsonb));
 end $fn$;
@@ -187,7 +194,7 @@ begin
   delete from public.hr_clan_requests q where q.user_id = v_uid and q.closed_at < now() - interval '30 days';   -- the journal keeps what moved
   v_name := public.hr_social_name(v_uid);
   insert into public.hr_clan_requests (clan_id, user_id, name, item_id, qty, ends_at) values (b.v_clan, v_uid, v_name, p_item, p_qty, now() + make_interval(hours => r.hours));
-  perform public.hr_clan_notice(b.v_clan, v_name, 'requests ' || p_qty || ' ' || (select i.name from public.hr_items i where i.item_id = p_item) || '.');
+  perform public.hr_clan_notice(b.v_clan, v_name, 'requests ' || (select i.name from public.hr_items i where i.item_id = p_item) || ' ×' || p_qty || '.');
   perform public.hr_clan_map_tell(b.v_clan, v_uid, 'supply', v_name);
   return jsonb_build_object('ok', true, 'supply', public.hr_clan_requests_view(v_uid, b.v_clan));
 end $fn$;
@@ -228,6 +235,7 @@ begin
   v_bad := case
     when q.id is null or v_worth is null or not exists (select 1 from public.clan_members m where m.clan_id = b.v_clan and m.user_id = q.user_id) then 'clan_request_gone'
     when q.user_id = v_uid then 'clan_request_own'
+    when public.hr_clan_request_opens(v_uid) > now() then 'clan_give_new'
     when exists (select 1 from public.player_item_rules x where x.user_id = v_uid and x.item_id = q.item_id and x.locked) then 'item_locked'
     when public.hr_gm_walled(q.user_id) then 'gm_walled'
     when r.day_value - public.hr_clan_request_day(v_uid, true) < v_worth then 'clan_give_cap'
@@ -248,9 +256,9 @@ begin
   insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, gold, gold_in, xp_in, qty_in, gems_in, meta) values
     (v_uid, p_slot, 'trade', c_verb, q.item_id, -v_n, 0, 0, 0, 0, 0, jsonb_build_object('reason', c_verb, 'from', 'storage', 'request', q.id)),
     (q.user_id, public.hr_social_slot(q.user_id), 'trade', 'clan_given', q.item_id, v_n, 0, 0, 0, 0, 0, jsonb_build_object('reason', 'clan_given', 'to', 'storage', 'request', q.id, 'transfer', true));
-  if v_first then perform public.hr_clan_notice(b.v_clan, v_name, 'sent ' || v_n || ' ' || (select i.name from public.hr_items i where i.item_id = q.item_id) || ' to ' || q.name || '.'); end if;
+  if v_first then perform public.hr_clan_notice(b.v_clan, v_name, 'sent ' || (select i.name from public.hr_items i where i.item_id = q.item_id) || ' ×' || v_n || ' to ' || q.name || '.'); end if;
   perform public.hr_clan_nudge(q.user_id, v_uid, (select jsonb_build_object('kind', case when q.given + v_n >= q.qty then 'filled' else 'given' end, 'clan', c.name, 'tag', c.tag, 'clan_id', c.id, 'by', v_name) from public.clans c where c.id = b.v_clan));
-  v_out := jsonb_build_object('ok', true, 'gave', v_n);
+  v_out := jsonb_build_object('ok', true, 'paid', jsonb_build_object('item', q.item_id, 'qty', v_n));   -- what went, by the browser's one press reader
   insert into public.player_intents (user_id, intent_id, slot, intent, result, at) values (v_uid, p_idem, p_slot, v_key, v_out, now()) on conflict (user_id, intent_id) do nothing;
   return public.hr_state_of(v_uid, p_slot) || v_out;
 end $fn$;
@@ -302,7 +310,7 @@ begin
       perform set_config('request.jwt.claim.sub', c_u[v_i]::text, true), set_config('request.jwt.claims', jsonb_build_object('sub', c_u[v_i], 'role', 'authenticated')::text, true);
       v := public.hr_create_character(0);
       if coalesce(v->>'ok', '') <> 'true' then raise exception 'clan-requests §4 harness: hr_create_character refused: %', v; end if;
-      update public.player_state set level_xp = public.hr_char_xp_for_level(25) where user_id = c_u[v_i];
+      update public.player_state set level_xp = public.hr_char_xp_for_level(25), created_at = now() - interval '30 days' where user_id = c_u[v_i];
       if v_i = 1 then insert into public.clans (name, tag, created_by) values ('Zq Supply Hall', 'ZQS', c_u[1]) returning id into v_clan; end if;
       if v_i < 3 then insert into public.clan_members (clan_id, user_id, role) values (v_clan, c_u[v_i], case v_i when 1 then 'leader' else 'member' end); end if;
     end loop;
@@ -320,25 +328,25 @@ begin
     v := public.hr_clan_ask(v_item, 40);
     if v->>'ok' is distinct from 'true' or jsonb_array_length(v->'supply'->'list') <> 1 or public.hr_clan_ask(v_item, 1)->>'error' is distinct from 'clan_request_open' then raise exception 'clan-requests §4(b): the request answered %', v; end if;
     select q.id into v_req from public.hr_clan_requests q where q.user_id = c_u[1] and q.closed_at is null;
-    if (select count(*) from public.chat_messages c where c.channel = 'clan:' || v_clan and c.body like 'requests 40 %') <> 1 then raise exception 'clan-requests §4(b): the clan was not told once'; end if;
+    if (select count(*) from public.chat_messages c where c.channel = 'clan:' || v_clan and c.body like 'requests % ×40.') <> 1 then raise exception 'clan-requests §4(b): the clan was not told once'; end if;
     -- (c)
     if public.hr_clan_give(0, v_req, 5, gen_random_uuid())->>'error' is distinct from 'clan_request_own' then raise exception 'clan-requests §4(c): one''s own request is filled'; end if;
     perform set_config('request.jwt.claim.sub', c_u[3]::text, true), set_config('request.jwt.claims', jsonb_build_object('sub', c_u[3], 'role', 'authenticated')::text, true);
     if public.hr_clan_give(0, v_req, 5, gen_random_uuid())->>'error' is distinct from 'not_member' then raise exception 'clan-requests §4(c): a stranger gives'; end if;
     perform set_config('request.jwt.claim.sub', c_u[2]::text, true), set_config('request.jwt.claims', jsonb_build_object('sub', c_u[2], 'role', 'authenticated')::text, true);
     v := public.hr_clan_give(0, v_req, 15, v_key);
-    if (v->>'gave')::int is distinct from 15 or public.hr_clan_give(0, v_req, 15, v_key)->>'replayed' is distinct from 'true' or public.hr_clan_give(0, v_req, 16, v_key)->>'error' is distinct from 'intent_mismatch' then raise exception 'clan-requests §4(c): the give answered %', v - 'state'; end if;
+    if (v->'paid'->>'qty')::int is distinct from 15 or public.hr_clan_give(0, v_req, 15, v_key)->>'replayed' is distinct from 'true' or public.hr_clan_give(0, v_req, 16, v_key)->>'error' is distinct from 'intent_mismatch' then raise exception 'clan-requests §4(c): the give answered %', v - 'state'; end if;
     v := public.hr_clan_give(0, v_req, 900, gen_random_uuid());
-    if (v->>'gave')::int is distinct from 25 or (select b.qty from public.account_bank b where b.user_id = c_u[1] and b.item_id = v_item) is distinct from 40 or (select b.qty from public.account_bank b where b.user_id = c_u[2] and b.item_id = v_item) is distinct from 4960
+    if (v->'paid'->>'qty')::int is distinct from 25 or (select b.qty from public.account_bank b where b.user_id = c_u[1] and b.item_id = v_item) is distinct from 40 or (select b.qty from public.account_bank b where b.user_id = c_u[2] and b.item_id = v_item) is distinct from 4960
        or (select sum(l.qty) from public.player_ledger l where l.user_id = c_u[1] and l.intent = 'clan_given') is distinct from 40 or (select sum(l.qty) from public.player_ledger l where l.user_id = c_u[2] and l.intent = 'clan_give') is distinct from -40
-       or public.hr_clan_give(0, v_req, 1, gen_random_uuid())->>'error' is distinct from 'clan_request_gone' then raise exception 'clan-requests §4(c): the goods do not add up: %', v->'gave'; end if;
+       or public.hr_clan_give(0, v_req, 1, gen_random_uuid())->>'error' is distinct from 'clan_request_gone' then raise exception 'clan-requests §4(c): the goods do not add up: %', v->'paid'; end if;
     -- (d)
     perform set_config('request.jwt.claim.sub', c_u[1]::text, true), set_config('request.jwt.claims', jsonb_build_object('sub', c_u[1], 'role', 'authenticated')::text, true);
     v := public.hr_clan_ask(v_item, v_max);
     select q.id into v_req from public.hr_clan_requests q where q.user_id = c_u[1] and q.closed_at is null;
     perform set_config('request.jwt.claim.sub', c_u[2]::text, true), set_config('request.jwt.claims', jsonb_build_object('sub', c_u[2], 'role', 'authenticated')::text, true);
     v := public.hr_clan_give(0, v_req, v_max, gen_random_uuid());
-    if (v->>'gave')::int is distinct from v_max - 40 or public.hr_clan_give(0, v_req, 1, gen_random_uuid())->>'error' is distinct from 'clan_give_cap' then raise exception 'clan-requests §4(d): past the day''s worth %', v->'gave'; end if;
+    if (v->'paid'->>'qty')::int is distinct from v_max - 40 or public.hr_clan_give(0, v_req, 1, gen_random_uuid())->>'error' is distinct from 'clan_give_cap' then raise exception 'clan-requests §4(d): past the day''s worth %', v->'paid'; end if;
     delete from public.clans where id = v_clan;
     if public.hr_clan_request_day(c_u[2], true) <> v_max * v_worth or public.hr_clan_request_day(c_u[1], false) <> v_max * v_worth then raise exception 'clan-requests §4(d): the day is forgotten with the clan'; end if;
     raise exception 'clan-requests §4 rollback';

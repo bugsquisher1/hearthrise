@@ -4,7 +4,7 @@
 // One home for the line catalogue: src/session/carry-on-intents.js setCompanyLine checks a press against it and src/core/plan-code.js
 // checks a pasted share code against it. The server holds its own copy in hr_company_line_set and refuses anything else (bad_line);
 // tests/keep-going.mjs KG-LINES holds the two copies equal.
-// The Gold Reserve is a line too (3800-account-gold-reserve.sql): any whole number of gold within GOLD_FLOOR, so it is lineTakes' and no list.
+// The Gold Reserve is a line too (4000-account-gold-reserve.sql): any whole number of gold within GOLD_FLOOR, so it is lineTakes' and no list.
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 

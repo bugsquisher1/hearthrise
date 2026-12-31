@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/gold-reserve.mjs — ONE GOLD RESERVE FOR THE ACCOUNT (3800-account-gold-reserve.sql; Tyler 2026-12-31: "gold reserve should just be a single box
+// tests/gold-reserve.mjs — ONE GOLD RESERVE FOR THE ACCOUNT (4000-account-gold-reserve.sql; Tyler 2026-12-31: "gold reserve should just be a single box
 // since it's only one account"), on the replayed chain with the real engine's read.
 //
 //   node tests/gold-reserve.mjs [--arm=hold] [--mutate]
@@ -13,13 +13,13 @@
 //   GR-UPDATE the file landing on hunts under way: each plays the number it had until its horizon, then the highest, a loadout only its open hunt is on counted
 //   GR-MERGE  the one-time merge keeps the highest among the loadouts in use, a hero that never set one counts as the default, and a second apply moves nothing
 // The bill held to it, played by the engine: tests/account-gold.mjs G6. Never waiting on a second hero, on real backends: tests/gold-reserve-race.mjs.
-// mutant-anchors: supabase/migrations/3800-account-gold-reserve.sql
+// mutant-anchors: supabase/migrations/4000-account-gold-reserve.sql
 // ci-step: db-replay-14 | Gold Reserve - one for the account, both paths, two players, and the merge
 // ci-run: node tests/gold-reserve.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/gold-reserve.mjs --mutate
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bootReplay } from './schema-replay.mjs';
@@ -28,7 +28,8 @@ import { ownHeroSlots } from './_slots.mjs';
 const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
 const { one, q } = H;
 const [A, B] = H.UIDS, SEWER = 'millrace_sewer', FOOD = 'cooked_shrimp', DEF = 300;
-const FILE = readFileSync(join(H.ROOT, 'supabase/migrations/3800-account-gold-reserve.sql'), 'utf8').replace(/\r/g, '');
+const FILE = readFileSync(join(H.ROOT, 'supabase/migrations/4000-account-gold-reserve.sql'), 'utf8').replace(/\r/g, '');
+const LAST = readdirSync(join(H.ROOT, 'supabase/migrations')).filter((f) => /^\d{4}-(?!\d\d-)/.test(f) && f < '4000-').sort().pop();   // the file before it
 const idem = () => crypto.randomUUID();
 const asUser = (db, uid) => db.query("select set_config('request.jwt.claim.sub', $1, true)", [uid]);
 async function as(db, uid, sql, params) {
@@ -149,7 +150,7 @@ const ARMS = {
     return bad;
   },
   merge: async (db) => {
-    const bad = [], C = H.UIDS[2] || '000000c0-0000-4000-a000-0000000380c1';
+    const bad = [], C = H.UIDS[2] || '000000c0-0000-4000-a000-0000000400c1';
     await heroes(db, A, 3, 'Wren'); await heroes(db, B, 2, 'Bryn'); await heroes(db, C, 1, 'Tess');
     /* as production holds them today: a set's own option */
     for (const [u, s, p, v] of [[A, 0, 0, 500], [A, 1, 0, 2000], [A, 1, 1, 9000], [B, 0, 0, 100]]) {
@@ -185,7 +186,7 @@ const ARMS = {
     return bad;
   },
 };
-const BEFORE = new Set(['update']);   // these start before 3800
+const BEFORE = new Set(['update']);   // these start before 4000
 
 const PUT = 'public.hr_gold_reserve_put(uuid,bigint)', LINE = 'public.hr_company_line_set(text,text,uuid)', OPT = 'public.hr_action_set_options(integer,integer,jsonb,uuid)';
 const MUTANTS = [
@@ -207,7 +208,7 @@ const MUTANTS = [
 const run = (db, M, arm) => H.inTx(db, () => ARMS[arm](db, M)).catch((e) => ['THREW ' + String(e && e.stack || e).split('\n').slice(0, 3).join(' | ')]);
 async function main() {
   const M = await H.loadEdge(H.ROOT), only = (process.argv.find((a) => a.startsWith('--arm=')) || '').slice(6);
-  const [{ db }, { db: old }] = [await bootReplay(), await bootReplay({ upTo: '3692-quests-for-all.sql' })], on = (arm) => (BEFORE.has(arm) ? old : db);
+  const [{ db }, { db: old }] = [await bootReplay(), await bootReplay({ upTo: LAST })], on = (arm) => (BEFORE.has(arm) ? old : db);
   for (const d of [db, old]) { await H.pinDice(d); await d.query('grant usage on sequence public.hr_test_uuid_seq to hr_engine'); }
   let red = 0;
   if (process.argv.includes('--mutate')) {

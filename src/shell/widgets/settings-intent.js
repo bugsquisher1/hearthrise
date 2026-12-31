@@ -194,7 +194,7 @@ export async function sendOption(ctx, root, el, repaint) {
   text(root.querySelector('.hh-intent-msg'), t('widgets.saving'));
   repaint();
   /* Never left pending: the answer, a refusal or the timeout always turns the controls back on. */
-  /* the Gold Reserve is the account's (3800-account-gold-reserve.sql), every other option this hero's */
+  /* the Gold Reserve is the account's (4000-account-gold-reserve.sql), every other option this hero's */
   const r = await answerWithin(() => ('gold_floor' in opts ? setCompanyLine(ctx.account, cs, 'gold_reserve', String(opts.gold_floor)) : cs.setHuntOptions(s.preset, opts)));
   attr(root, 'data-pending', null);
   text(root.querySelector('.hh-intent-msg'), r.ok ? '' : refusalText(r, cs));

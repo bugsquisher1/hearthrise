@@ -17,7 +17,7 @@
 // leave also": there was, behind the Party panel's gear): When Stamina or Supplies Run Out, and When a Hero Dies or a Bag Fills
 // (widgets/party-leave.js, 1093 and 1913), on a road ground's page in a party, where the hunt is planned. The leader's answers, the server's, open during a
 // hunt too; a leader of this account answers from any of its heroes' pages, another account's is read with its name.
-// THE GOLD RESERVE (Tyler 2026-12-31: "gold reserve should just be a single box since it's only one account"; 3800-account-gold-reserve.sql): the account's one
+// THE GOLD RESERVE (Tyler 2026-12-31: "gold reserve should just be a single box since it's only one account"; 4000-account-gold-reserve.sql): the account's one
 // number, in Hunt Preparation's Party Settings (`party` below). It was a box in each hero's column.
 // This module draws and sends; it holds no state.
 // ════════════════════════════════════════════════════════════════════════

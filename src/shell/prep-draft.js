@@ -3,7 +3,7 @@
 //
 // PURE. The Hunt prep builder (windows/hunt-prep/builder.js) edits a COPY of one setup: its
 // twenty slots in the wire shape, its stance, target, distance and chase. The Gold Reserve is
-// the account's (3800-account-gold-reserve.sql), never a setup's.
+// the account's (4000-account-gold-reserve.sql), never a setup's.
 // The copy is built from the server's view of that setup (the envelope's `hunt_settings` for the
 // setup in use, the on-demand read for another: src/session/preset-read.js) and never from a
 // client default: an option the server did not send stays null and is not sent back. Save

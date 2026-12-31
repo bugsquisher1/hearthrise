@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/3800-account-gold-reserve.sql — ONE GOLD RESERVE FOR THE ACCOUNT
+-- supabase/migrations/4000-account-gold-reserve.sql — ONE GOLD RESERVE FOR THE ACCOUNT
 --
--- STATUS: supabase/migration-notes/3800-account-gold-reserve.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/4000-account-gold-reserve.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base.
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md, by this file's name.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
@@ -25,11 +25,11 @@
 alter table public.company_plans add column if not exists gold_floor bigint;
 alter table public.company_plans drop constraint if exists company_plans_gold_floor_ck;
 alter table public.company_plans add constraint company_plans_gold_floor_ck check (gold_floor is null or gold_floor >= 0);
-comment on column public.company_plans.gold_floor is '3800-account-gold-reserve.sql: the gold a hunt''s store purchases never touch, for every hero of the account. Null: hr_hunt_limit(gold_floor_default). Written by hr_gold_reserve_put.';
+comment on column public.company_plans.gold_floor is '4000-account-gold-reserve.sql: the gold a hunt''s store purchases never touch, for every hero of the account. Null: hr_hunt_limit(gold_floor_default). Written by hr_gold_reserve_put.';
 
 create or replace function public.hr_gold_reserve_put(p_user uuid, p_value bigint)
 returns void language plpgsql security definer set search_path = public, pg_catalog as $fn$
--- GOLD-RESERVE (3800-account-gold-reserve.sql): the account's reserve (null: the default). Every open hunt keeps the setup it has until its seed horizon first
+-- GOLD-RESERVE (4000-account-gold-reserve.sql): the account's reserve (null: the default). Every open hunt keeps the setup it has until its seed horizon first
 -- (hr_hunt_setup_hold_put's row, with no hero waited on). The Mill Cellar takes a lever at once, as its bar does (3022).
 begin
   if p_value is not distinct from (select c.gold_floor from public.company_plans c where c.user_id = p_user) then return; end if;
@@ -71,13 +71,13 @@ begin
     if v_x.keep is not null then perform public.hr_gold_reserve_put(v_x.user_id, v_x.keep); v_n := v_n + 1; end if;
   end loop;
   update public.player_action_sets set options = options - 'gold_floor' where options ? 'gold_floor';
-  raise notice '3800: % accounts keep one reserve', v_n;
+  raise notice '4000: % accounts keep one reserve', v_n;
 end $mig$;
 
 -- ── §3 THE READERS AND THE TWO VERBS, each edited in place where it names the option ──
 do $mig$
 declare
-  c_mark constant text := 'GOLD-RESERVE (3800-account-gold-reserve.sql)';
+  c_mark constant text := 'GOLD-RESERVE (4000-account-gold-reserve.sql)';
   c_of constant text := 'coalesce((select cp.gold_floor from public.company_plans cp where cp.user_id = p_user), public.hr_hunt_limit(''gold_floor_default'')::bigint, 0)';
   v_f record; v_def text;
 begin
@@ -108,7 +108,7 @@ begin
         || '  elsif p_line = ''keep_going'' then' || chr(10))) q(sig, find, put) loop
     v_def := replace(pg_get_functiondef(v_f.sig::regprocedure), chr(13), '');
     continue when position(v_f.put in v_def) > 0;
-    if (length(v_def) - length(replace(v_def, v_f.find, ''))) / length(v_f.find) <> 1 then raise exception '3800 SPLICE: % does not hold its line once; re-derive', v_f.sig; end if;
+    if (length(v_def) - length(replace(v_def, v_f.find, ''))) / length(v_f.find) <> 1 then raise exception '4000 SPLICE: % does not hold its line once; re-derive', v_f.sig; end if;
     execute replace(v_def, v_f.find, v_f.put);
   end loop;
 end $mig$;
@@ -122,24 +122,24 @@ declare v_role text; v_bad text; v jsonb; v_try text;
 begin
   foreach v_role in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop
     continue when not exists (select 1 from pg_roles where rolname = v_role);
-    if has_function_privilege(v_role, 'public.hr_gold_reserve_put(uuid,bigint)', 'execute') then raise exception '3800 §4a: % can write a reserve', v_role; end if;
+    if has_function_privilege(v_role, 'public.hr_gold_reserve_put(uuid,bigint)', 'execute') then raise exception '4000 §4a: % can write a reserve', v_role; end if;
   end loop;
   if has_function_privilege('anon', 'public.hr_company_line_set(text,text,uuid)', 'execute') or not has_function_privilege('authenticated', 'public.hr_company_line_set(text,text,uuid)', 'execute') then
-    raise exception '3800 §4a: the line''s grants moved'; end if;
-  if exists (select 1 from public.player_action_sets where options ? 'gold_floor') then raise exception '3800 §4b: a set still holds a reserve'; end if;
+    raise exception '4000 §4a: the line''s grants moved'; end if;
+  if exists (select 1 from public.player_action_sets where options ? 'gold_floor') then raise exception '4000 §4b: a set still holds a reserve'; end if;
   select string_agg(p.proname, ', ') into v_bad from pg_proc p where p.pronamespace = 'public'::regnamespace
     and (p.prosrc like '%options->>''gold_floor''%' or p.prosrc like '%v_eff->''gold_floor''%');
-  if v_bad is not null then raise exception '3800 §4b: % reads a set''s reserve', v_bad; end if;
+  if v_bad is not null then raise exception '4000 §4b: % reads a set''s reserve', v_bad; end if;
   begin
-    perform set_config('request.jwt.claims', json_build_object('sub', '000000c0-0000-4000-a000-000003800001', 'role', 'authenticated')::text, true);
-    perform set_config('request.jwt.claim.sub', '000000c0-0000-4000-a000-000003800001', true);
+    perform set_config('request.jwt.claims', json_build_object('sub', '000000c0-0000-4000-a000-000004000001', 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', '000000c0-0000-4000-a000-000004000001', true);
     foreach v_try in array array['-1', '1.5', null, '', ' 5', '007', '1e3', 'on', '100001', '999999999999999999999'] loop
       v := public.hr_company_line_set('gold_reserve', v_try, gen_random_uuid());
-      if v->>'error' is distinct from 'bad_line' then raise exception '3800 §4c: "%" answered %', v_try, v; end if;
+      if v->>'error' is distinct from 'bad_line' then raise exception '4000 §4c: "%" answered %', v_try, v; end if;
     end loop;
-    raise exception 'HR_3800_ROLLBACK';
+    raise exception 'HR_4000_ROLLBACK';
   exception when others then
-    if sqlerrm <> 'HR_3800_ROLLBACK' then raise; end if;
+    if sqlerrm <> 'HR_4000_ROLLBACK' then raise; end if;
   end;
   perform public.hr_assert_grant_hygiene(true);
 end $chk$;

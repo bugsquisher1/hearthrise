@@ -10,7 +10,7 @@
 //         `bar` is byte-for-byte the stored array; `slots` carries the server's display fields (mana, usable, count).
 //   HPR-2 PARITY: for the setup in use, the read and hr_hunt_settings_view (the envelope's hunt_settings) answer the same seventeen keys.
 //   HPR-3 UNSET = THE ROLE DEFAULT: a number nobody saved reads null name / bar / options / gear and, for stance, target, distance, chase,
-//         exactly what hr_hunt_role_default (2027-01-25-town-defaults.sql) says, and the account's one gold reserve (3800), named again in `defaults`.
+//         exactly what hr_hunt_role_default (2027-01-25-town-defaults.sql) says, and the account's one gold reserve (4000), named again in `defaults`.
 //   HPR-4 OWN HERO ONLY: another signed-in account reads its own number, never this hero's; the signature carries no uuid and has no overload.
 //   HPR-5 EVERY NUMBER THE DATA ALLOWS: src/data/rule-subjects.js ACTION_SET_LIMITS.presets is the server's hr_hunt_limit('presets'); every
 //         number below it answers, the limit itself, a negative and a null are refused bad_preset, a bad slot bad_slot, signed out not_signed_in.

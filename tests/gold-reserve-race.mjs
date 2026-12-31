@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/gold-reserve-race.mjs — THE GOLD RESERVE NEVER WAITS ON A HERO, ON REAL BACKENDS (3800-account-gold-reserve.sql, 2026-12-31)
+// tests/gold-reserve-race.mjs — THE GOLD RESERVE NEVER WAITS ON A HERO, ON REAL BACKENDS (4000-account-gold-reserve.sql, 2026-12-31)
 //
 //   HR_PG_PORT=<free port> HR_PG_DATA=<scratch dir> node tests/gold-reserve-race.mjs [--mutate]
 //
@@ -9,7 +9,7 @@
 //   GX-1  each hero held in turn, out hunting: the press answers, the hunt's hold is written, every hero has the number
 //   GX-2  the settle that was under way lands after the press, and its hunt still plays the old reserve
 //   GX-3  two presses at once: both answer, one number stands for every hero
-// mutant-anchors: supabase/migrations/3800-account-gold-reserve.sql
+// mutant-anchors: supabase/migrations/4000-account-gold-reserve.sql
 // ci-step: pg17 | Gold Reserve race - a press for the whole account never waits on a hero (PostgreSQL 17)
 // ci-run: node tests/gold-reserve-race.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/gold-reserve-race.mjs --mutate
@@ -17,7 +17,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { bootPg, attachPg } from '../tools/pg-replay.mjs';
 
-const A = '000000c0-0000-4000-a000-000000380001', HUNT = 'millrace_sewer';
+const A = '000000c0-0000-4000-a000-000000400001', HUNT = 'millrace_sewer';
 const idem = () => crypto.randomUUID(), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const harness = (m) => Object.assign(new Error(m), { harness: true });
 const PUT = 'public.hr_gold_reserve_put(uuid,bigint)';

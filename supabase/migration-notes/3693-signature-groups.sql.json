@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (signature-groups, 2026-12-30): one working Signature a group of slots, and a second one of a group is refused. ORDER: after 3692, in its name: it edits the hr_trait_pieces_view that Salvage (3690) left; it was 3633 until Salvage went live first. EDGE: edge first, the hr-accrue with signature-rules.js's list (an older engine reads a hero with two groups as wearing none); the way back is this file first."
+}

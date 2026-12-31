@@ -131,7 +131,7 @@ export function huntWearWhy(cs, slot, id, piece) {
   return huntSwapWords(id && r && r.error === 'hunt_take_off' ? { error: 'hunt_role' } : r);
 }
 
-/** THE SIGNATURE IN THE WAY of putting piece `p` in `slot` (3633-signature-groups.sql hr_signature_clash): one this hero wears, or has on its way in a
+/** THE SIGNATURE IN THE WAY of putting piece `p` in `slot` (3693-signature-groups.sql hr_signature_clash): one this hero wears, or has on its way in a
     hunt, in another slot of the same group (data/signatures.js SIGNATURE_RULES.groups); null when none is, or `p` is no Signature. */
 export function signatureInWay(cs, p, slot) {
   const group = p && p.signature ? signatureGroup(p.signature) : null;

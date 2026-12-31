@@ -1,7 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/3633-signature-groups.sql — ONE SIGNATURE A GROUP OF SLOTS, AND NO SECOND ONE GOES ON (Tyler, 2026-12-30)
+-- supabase/migrations/3693-signature-groups.sql — ONE SIGNATURE A GROUP OF SLOTS, AND NO SECOND ONE GOES ON (Tyler, 2026-12-30)
 --
--- STATUS: supabase/migration-notes/3633-signature-groups.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/3693-signature-groups.sql.json (STAGED until the Coordinator applies it).
+-- It was 3633 until Salvage (3690) went live first: it stands after that file and edits Salvage's hr_trait_pieces_view. The bodies keep the name
+-- 3633-signature-groups.sql in their comments, so the hashes Security read stay the same.
 -- ORDER: AFTER the engine that reads a list (signature-rules.js wornSignatureOf) and BEFORE the page that says it. No begin/commit (CLAUDE.md §2).
 --   An older engine reads a hero with two groups filled as wearing none, so the way back is this file first, then the engine.
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-480.
@@ -118,7 +120,7 @@ $n$  -- SIGNATURE-GROUPS (3633-signature-groups.sql): the pieces worn, those on 
       return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'signature_group') || v_v); end if;
   end if;
   -- (4) MAX HEALTH AND MANA NEVER FALL$n$),
-    ('public.hr_trait_pieces_view(uuid,integer)', '60a1230a13082bed148db7bddd0c6d6e', '13344d1adb8bbbd71b8f0ec46db858ca',
+    ('public.hr_trait_pieces_view(uuid,integer)', '8a868a4b9e4ab4077ae14cc273657355', '6f81fecb94031e670dacfc63da994ef0',
 $o$        /* SIGNATURE-ACTIVE (3632-signature-active.sql): the one of this hero's Signatures that works, hr_worn_signature_of's own pick */
         || case when p.signature is null then '{}'::jsonb else jsonb_build_object('active', public.hr_flag_on('signatures') and p.id is not distinct from (
              select q.id from public.trait_pieces q

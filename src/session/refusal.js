@@ -48,7 +48,7 @@ export function refusalOf(ans) {
     counts: countsOf(named),
     figures: figuresOf(b, d),
     needs: needsOf(b.needs),
-    /* a second Signature of a group (3633-signature-groups.sql `signature_group`): the worn one that fills it, by its name */
+    /* a second Signature of a group (3693-signature-groups.sql `signature_group`): the worn one that fills it, by its name */
     signature: b.error === 'signature_group' && b.by && typeof b.by.signature === 'string' && ITEM.test(b.by.signature) ? b.by.signature : null,
     reason: typeof b.reason === 'string' && /^[a-z_]{1,24}$/.test(b.reason) ? b.reason : null };
 }

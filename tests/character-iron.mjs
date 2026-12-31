@@ -98,7 +98,7 @@ const hero = (town, o = {}) => (e) => {
   e.stamina = { ms: 9 * HOUR, at: iso(Date.now()), max_ms: 12 * HOUR, hunting: false };
   Object.assign(e, o);
 };
-/* the player's own set of 2026-12-29: five Signatures, one working in each group of slots (3633-signature-groups.sql), and three Rares with four Traits */
+/* the player's own set of 2026-12-29: five Signatures, one working in each group of slots (3693-signature-groups.sql), and three Rares with four Traits */
 const FIVE = (e) => {
   hero(true)(e);
   const on = [['weapon', 'mithril_sword', 'barrow_knights_blade'], ['shield', 'coppercap_shield', 'bannermans_pavise'], ['boots', 'steel_boots', 'slake_waders'], ['gloves', 'mithril_gauntlets', 'pikemans_gauntlets'], ['ring2', 'seam_jasper_band', 'drowned_signet']];

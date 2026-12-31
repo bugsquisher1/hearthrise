@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// tests/signature-active-db.mjs — ONE WORKING SIGNATURE A GROUP OF SLOTS, AND NO SECOND ONE GOES ON (3633-signature-groups.sql, Tyler 2026-12-30;
+// tests/signature-active-db.mjs — ONE WORKING SIGNATURE A GROUP OF SLOTS, AND NO SECOND ONE GOES ON (3693-signature-groups.sql, Tyler 2026-12-30;
 // 3632-signature-active.sql marks which works).
 //
 //   node tests/signature-active-db.mjs            the guard
@@ -14,7 +14,7 @@
 //        free group, one over the group's own slot, and a plain item go on.
 //   SA-5 REFUSED IN A HUNT (hr_hunt_equip): the same, against what is worn, what is on its way, and the press itself.
 //
-// mutant-anchors: supabase/migrations/3633-signature-groups.sql
+// mutant-anchors: supabase/migrations/3693-signature-groups.sql
 // ci-step: db-replay-17 | Signature groups - one works a group of slots, the section marks it and no second one goes on (3633)
 // ci-run: node tests/signature-active-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/signature-active-db.mjs --mutate

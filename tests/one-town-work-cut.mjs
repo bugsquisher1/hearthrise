@@ -603,12 +603,12 @@ async function beforeTheBatch() {
 }
 
 /* THE BODIES BEFORE 2342, 2346, 2580 AND 3633: 2342-farm-to-storage.sql edits hr_farm_harvest; 2346-shop-to-storage.sql, 2580-hunt-loot-to-storage.sql
-   and 3633-signature-groups.sql
+   and 3693-signature-groups.sql
    edit hr_apply, after 1079 pinned them, so on the full chain a retry of 1079 can only refuse by that pin (OTW-DARK judges the refusal). What a retry
    does where it can land is judged on the bodies 1079 knows: each file's own edits taken back, the newest first, and each result held to the md5 that
    file itself expects to find. */
 const FARM_SIG = 'public.hr_farm_harvest(integer,integer,uuid)', APPLY_SIG = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)';
-const EDITED_SINCE = [['3633-signature-groups.sql', APPLY_SIG], ['2342-farm-to-storage.sql', FARM_SIG], ['2580-hunt-loot-to-storage.sql', APPLY_SIG], ['2346-shop-to-storage.sql', APPLY_SIG]];
+const EDITED_SINCE = [['3693-signature-groups.sql', APPLY_SIG], ['2342-farm-to-storage.sql', FARM_SIG], ['2580-hunt-loot-to-storage.sql', APPLY_SIG], ['2346-shop-to-storage.sql', APPLY_SIG]];
 async function farmBefore(db) {
   const defs = new Map();
   const takeBack = async (file, sig, edits, want) => {

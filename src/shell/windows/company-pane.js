@@ -49,7 +49,7 @@ export function patchStance(det, ctx, o) {
   const box = det.querySelector('.hw-stance');
   if (!box) return;
   const on = onScale(o.hunt), fold = det.querySelector('.hw-limit-fold');
-  prop(box, 'hidden', !on); if (fold) prop(fold, 'hidden', !on);
+  prop(box, 'hidden', !on); if (fold) { prop(fold, 'hidden', !on); cls(fold.parentElement, 'is-limit-shut', on && fold.getAttribute('aria-expanded') !== 'true'); }
   if (!on) return;
   const d = dangerOf(ctx.character);
   /* the plan's limit is what a press moves; what the hunt under way plays (a death lowers it) is said on the note. A leader home while its own heroes hunt on
@@ -67,7 +67,7 @@ export function patchStance(det, ctx, o) {
   text(box.querySelector('.hw-stance-die'), o.die || '');
   prop(box.querySelector('.hw-stance-die'), 'hidden', !o.die);
   /* a phone folds the row away (windows.css): the page under it had 26 px left (reviewed 2026-12-30) */
-  if (fold) { text(fold, t('depth.limit') + ' ' + (limit === null ? '' : limit)); attr(fold, 'aria-expanded', String(fold.parentElement.classList.contains('is-limit-open'))); }
+  if (fold) text(fold, t('depth.limit') + ' ' + (limit ?? ''));
   patchLimit(det, ctx, { hunt: o.hunt, limit, follower: o.follower, pending: o.pending });
   const now = !!live && Number.isInteger(live.step), held = d ? now ? depthNow(live) : depthOf(o.hunt, d.held[o.hunt]) : null;
   text(box.querySelector('.hw-stance-depth'), !d ? '' : held ? t(now ? 'hunts.depth_now' : 'hunts.depth_held', held) : t('hunts.depth_new'));
@@ -152,7 +152,7 @@ export function actPlan(ctx, sc, repaint, action, el, enter) {
       () => (undo ? t('hunts.plan_undone') : t(trainsNow(cs) ? 'hunts.plan_train_saved' : uiIron(ctx.doc) ? 'hunts.ir_plan_saved' : 'hunts.plan_saved', { ground: huntName(hunt) })), cs);
     return true;
   }
-  if (action === 'limit-fold') { el.parentElement.classList.toggle('is-limit-open'); repaint(); return true; }
+  if (action === 'limit-fold') { attr(el, 'aria-expanded', String(el.getAttribute('aria-expanded') !== 'true')); repaint(); return true; }
   if (action === 'limit') {
     const now = limitOn(cs, sc.pick), set = Number(el.getAttribute('data-to')), to = now === null ? null : LIMIT_PLATES.includes(set) ? set : limitStep(sc, now, Number(el.getAttribute('data-by')));
     if (to !== null && (to !== wantOf(now, sc.saving) || (!sc.saving && keepsLimit(cs)))) saveLimit(ctx, sc, repaint, enter, to);

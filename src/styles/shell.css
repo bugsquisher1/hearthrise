@@ -804,7 +804,7 @@
   :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer.is-offer:not(.is-min):has(> .hs-coach-price) > .hs-coach-foot { grid-area: 4 / 1 / 5 / 3; }
   /* a quest's reward has a row of its own between its words and its foot, and the words keep a line (734x343: the title lay on them) */
   :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-quest-pays) { grid-template-rows: auto minmax(1.3lh, 1fr) auto auto; }
-  .hs-win:not(.is-modal) > .hs-win-coach > .hs-pointer:not(.is-min):has(> .hs-quest-pays) { max-height: calc(100vh - 150px); }
+  .hs-win:not(.is-modal) > .hs-win-coach > .hs-pointer:not(.is-min):has(> .hs-quest-pays) { max-height: 56vh; }
   :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-quest-pays) > .hs-quest-pays { grid-area: 3 / 1 / 4 / -1; margin: 2px 12px 0 0; padding: 2px 0 0; gap: 0 10px; }
   :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min) > .hs-quest-pays > i { flex-basis: auto; }
   :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-quest-pays) > .hs-coach-foot { grid-area: 4 / 1 / 5 / 3; }

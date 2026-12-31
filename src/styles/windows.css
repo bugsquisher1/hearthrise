@@ -646,7 +646,6 @@
    ground's), so the page keeps its room (AW-93 at 1024x768; a phone keeps the pick, its line and Bold's: the phone query) */
 .hw-stance { display: contents; }
 .hw-stance[hidden] { display: none; }
-.hw-limit-fold { display: none; }   /* a phone's (below) */
 .hw-stance > * { flex: 1 0 100%; order: 2; margin: 0; }
 .hw-hd-foot .hw-stance > :is(h4, .hw-tiers) { flex: none; order: 0; margin: 0; }
 .hw-stance-note, .hw-stance-depth { font-size: var(--t-micro); color: var(--ink-2); }
@@ -1119,21 +1118,19 @@
   .hw-hd-foot .hw-stance-depth, .hw-hd-foot .hw-stance > h4 { display: none; }
   .hw-hd-foot .hw-tiers .hh-seg { min-height: 40px; padding: 0 2px; line-height: 1.05; }
   /* the three Depths share what Enter leaves of the row: a long word goes on a second line, never the plates (PH-40) */
-  .hw-hd-foot .hw-stance > .hw-tiers { flex: 1 0 100%; min-width: 0; order: 1; }   /* a row of their own: beside Set as Next Hunt "Higher Death Risk" stood three lines tall (734x343) */
+  .hw-hd-foot .hw-stance > .hw-tiers { flex: 1 0 100%; order: 1; }   /* a row of their own: beside Set as Next Hunt "Higher Death Risk" stood three lines tall (734x343) */
   .hw-hd-foot .hw-tiers .hh-segs { width: 100%; }
-  .hw-hd-foot .hw-tiers .hh-seg { flex: 1 1 auto; min-width: 0; }
+  .hw-hd-foot .hw-tiers .hh-seg { flex: 1 1 auto; }
   .hw-hd-foot .hw-tiers .hh-seg small { white-space: normal; }
   /* ...the pick and Enter share the first row, and Set as next hunt with them where it fits (audit 2026-12-18 at 844x390: one creature in view
      over a foot of two rows of presses); the row runs from Enter at its right end, so the press that has no room is the one that wraps */
-  .hw-hd-foot { flex-direction: row-reverse; justify-content: flex-end; }
+  .hw-hd-foot { flex-direction: row-reverse; justify-content: flex-end; max-height: 66%; overflow-y: auto; }
   .hw-hd-foot .hw-primary { order: -1; }
   .hw-hd-foot .hw-plan-here { order: 0; flex: 1 1 40px; max-width: max-content; padding: 0 6px; white-space: normal; line-height: 1.1; margin-left: 0; }
-  .hw-hd-foot .hw-plan-here small { display: none; }
   .hw-hd-foot :is(.hw-plan-here, .hw-tiers .hh-seg) { font-size-adjust: var(--f-ui-aspect); }
   /* THE DEPTH LIMIT FOLDS UP: its press says the number, and opens the row, the next hunt's press with it. Open, the foot scrolls and leaves the page a third */
-  .hw-hd-foot > .hw-limit-fold:not([hidden]) { display: inline-flex; align-items: center; order: 1; }
-  .hw-hd-foot:has(> .hw-limit-fold:not([hidden])):not(.is-limit-open) > :is(.hw-stance, .hw-plan-here) { display: none; }
-  .hw-hd-foot.is-limit-open { max-height: 66%; overflow-y: auto; }
+  .hw-limit-fold:not([hidden]) { display: flex; order: 1; }
+  .is-limit-shut > .hw-stance, .is-limit-shut > .hw-plan-here, .hw-hd-foot .hw-plan-here small, .hw-recruits > .hw-ledger-head { display: none; }
   /* ...and on Bold what a death takes stands for its line ("Can die"), one line, so a keyed hall's press stays in view (PH-32) */
   .hw-stance:has(.hw-stance-die:not([hidden])) .hw-stance-note { display: none; }
   /* WHAT THE PICK MEANS FOR THIS HERO stands under the ground's name (critic audit 2026-12-11, 750x342: after a press on Bold its line lay at
@@ -1253,15 +1250,13 @@
 .hw-rename .hw-add .hh-num { flex: 1; min-width: 0; }
 /* The recruit press (recruits-pane.js, Tyler RD-Q6 a): above the heroes while the server offers it; a row a recruit, its job then its name. */
 .hw-recruits { margin: 0 0 8px; }
-.hw-recruits[hidden] { display: none; }
+:is(.hw-recruits, .hw-recruits-facts, .hw-recruit-way)[hidden], .hw-recruits-lead:empty, .hw-recruit-job b:empty, .hw-limit-fold { display: none; }   /* the fold is a phone's */
 /* another player's invite, inside the window that hides its line (src/shell/windows/invite-row.js) */
 .hw-invite:not([hidden]) { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; padding: 6px 10px; border-left: 4px solid var(--gold); background: var(--bg-2); color: var(--ink); }
 .hw-invite > p { flex: 1; min-width: 0; margin: 0; text-align: left; }
 .hw-invite > button { flex: none; }
-.hw-recruits-lead:empty { display: none; }
 /* the offer as two rows (iron play-test P1-4: "Recruits Available: 3 · Recruit Level 5") */
 .hw-recruits-facts { display: grid; grid-template-columns: max-content max-content; gap: 2px 24px; margin: 0 0 6px; }
-.hw-recruits-facts[hidden] { display: none; }
 .hw-recruits-facts div { display: contents; }
 .hw-recruits-facts dt { color: var(--ink-2); }
 .hw-recruits-facts dd { margin: 0; font-weight: 700; color: var(--ink); text-align: right; font-variant-numeric: lining-nums tabular-nums; }
@@ -1275,7 +1270,6 @@
 .hw-recruit { display: flex; align-items: flex-start; gap: 8px; }
 .hw-recruit-job { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; color: var(--ink); }
 .hw-recruit-job small { font-size: var(--t-micro); color: var(--ink-2); }
-.hw-recruit-job b:empty, .hw-recruit-way[hidden] { display: none; }
 .hw-recruit-way { width: 100%; height: 32px; }
 .hw-recruit .hw-recruit-name { flex: 0 1 11rem; min-width: 0; height: 32px; box-sizing: border-box; align-self: flex-start; text-align: left; }
 /* the press never leaves the window while its rows or guide scroll; on a phone the rows close up too, below (beta audit 2026-12-18) */
@@ -1340,16 +1334,13 @@
 .hw-alert-follow[hidden] { display: none; }
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   /* the press under its own words, never over the recruits (new player review 2026-12-30, 734x343: pinned to the foot it covered the second and the third) */
-  .hw-recruits:not([hidden]) { display: flex; flex-direction: column; }
-  .hw-recruits > * { order: 1; }
-  .hw-recruits > :is(.hw-ledger-head, .hw-recruits-lead, .hw-recruits-facts, .hw-recruits-do) { order: 0; }
-  .hw-recruits-do { position: static; margin-bottom: 8px; }
-  .hw-recruits > .hw-ledger-head { display: none; }
+  .hw-recruits { display: grid; }
+  .hw-recruits-do ~ *, .hw-recruits-list { order: 1; }
   .hw-recruits-list { gap: 2px; }
   /* ...what a weapon does under its row, the sheet's width: one line, not two (750x342: the second recruit lay under the press) */
   .hw-recruit { flex-wrap: wrap; row-gap: 0; }
   .hw-recruit-job { display: contents; }
-  .hw-recruit-way { flex: 1 1 0; width: auto; min-width: 0; }
+  .hw-recruit-way { flex: 1; width: auto; min-width: 0; }
   .hw-recruit-job small { order: 1; flex: 1 0 100%; }
   .hw-alert-list { width: 300px; }
   /* ONE CARD, SOLID (phone playtest 2026-10-31: two see-through alerts over a tip, none of them readable): the newest

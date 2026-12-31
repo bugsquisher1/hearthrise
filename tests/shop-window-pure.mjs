@@ -271,6 +271,13 @@ async function pure(base) {
     list[1].read('equipment').weapon = 'iron_sword'; fresh(); ask(); give(99);
     const later = ask(), now = O.outfitPlan(O.outfitHeroes(list[0], list), 90000);
     if (line.length || !later || later.pieces !== now.buys.length || now.buys.length !== want.buys.length - 2) fails.push('SH-15 after an answer half way the tip says ' + JSON.stringify(later) + ', the press ' + now.buys.length);
+    /* the player turns to another hero before it is weighed: both are told, so neither keeps the tip of an older purse (the checker, 2026-12-31) */
+    const told = [], as = (i) => outfitFact(list[i], list, () => { told.push(i); });
+    fresh(); as(0); as(1); give(99);
+    if (told.sort().join() !== '0,1') fails.push('SH-15 two heroes asked and ' + JSON.stringify(told) + ' were told');
+    as(0); give(99);
+    const back = as(0), press = O.outfitPlan(O.outfitHeroes(list[0], list), 90000);
+    if (!back || back.total !== press.total) fails.push('SH-15 back on the first hero the tip says ' + JSON.stringify(back) + ', the press ' + press.total);
     globalThis.requestIdleCallback = idle;
   }
   /* ...both hands' rings in one press (playtest loop 17: a second "Buy 4" followed every party buy) */
@@ -522,9 +529,10 @@ async function pure(base) {
 
 const MUTANTS = [
   ['SH-10 the pieces for sale are counted and not listed', 'src/shell/windows/shop-iron/counter.js', "+ choicesHtml(ctx, open);", ';'],
-  ['SH-15 every answer weighs the party while it is drawn', 'src/shell/coach-outfit.js', '  if (!wants) soon(weigh);\n  wants = { cs, heroes: heroes.slice(), of, came };', '  wants = { cs, heroes: heroes.slice(), of, came };\n  while (wants) { globalThis.requestIdleCallback = (fn) => fn(); weigh(); }'],
+  ['SH-15 every answer weighs the party while it is drawn', 'src/shell/coach-outfit.js', '  if (!wants) soon(weigh);\n  wants = { cs, heroes: heroes.slice(), of };', '  wants = { cs, heroes: heroes.slice(), of };\n  while (wants) { globalThis.requestIdleCallback = (fn) => fn(); weigh(); }'],
   ['SH-15 the whole party in one moment', 'src/shell/party-outfit.js', 'gearSteps(partyOf(cs, peers))', '[]'],
   ['SH-15 a party that stands is weighed again', 'src/shell/coach-outfit.js', '  if (same(of, kept.of)) return kept.plan;\n', ''],
+  ['SH-15 the hero turned away from keeps an old tip', 'src/shell/coach-outfit.js', '  waiting.set(cs, came);\n  return', '  waiting.clear(); waiting.set(cs, came);\n  return'],
   ['SH-15 an answer half way is not seen', 'src/shell/coach-outfit.js', '    if (!same(of, wants.of)) { weigh(); return; }\n', ''],
   ['SH-8 a full bag\'s upgrades are bought into Storage', 'src/shell/party-outfit.js', "if (!bagTakes(h, b.id)) continue;", ""],
   ['SH-8 a piece the account owns is bought again', 'src/shell/equip-across.js', 'picks.filter((p) => !free.some(', 'picks.filter((p) => !free.slice(0, 0).some('],

@@ -363,7 +363,7 @@ const MUTANTS = [
   { name: 'the weakest is the nearest', case: 'reach', edits: [['src/core/hunt/monster-roles.js', 'weakest: () => (a, b) => a.maxHp - b.maxHp || a.hp - b.hp || a.id - b.id,', 'weakest: (inst, m) => (a, b) => dist2(a, m) - dist2(b, m) || a.id - b.id,']] },
   { name: 'every hero stands in front', case: 'rows', edits: [['src/core/hunt/monster-roles.js', "  return r && r.melee === false ? 'back' : 'front';", "  return 'front';"]] },
   { name: 'the row setting is ignored', case: 'rows', edits: [['src/core/hunt/monster-roles.js', '  if (u && ROWS.includes(u.row)) return u.row;\n', '']] },
-  { name: 'the row setting never reaches the unit', case: 'play', edits: [['src/core/combat-sim.js', "  if (row === 'front' || row === 'back') u.row = row; else if (u.row !== undefined) delete u.row;\n", '']] },
+  { name: 'the row setting never reaches the unit', case: 'play', edits: [['src/core/combat-sim.js', "  if (row === 'front' || row === 'back') u.row = row; else if (u.row !== undefined) u.row = undefined;\n", '']] },
   { name: 'a role never re-aims', case: 'redive', edits: [['src/core/hunt/targeting.js', '  for (const m of engagedMonstersOf(inst)) { const id = hasEffect(m, \'blinds\') && tank && !(m.holdMs > 0) ? tank.id : reaimOf(inst, m); if (id !== null) retarget(inst, m, id, sc); }\n', '']] },
   { name: 'a stalker turns off the hero in front on its way to him', case: 'redive', edits: [['src/core/hunt/monster-roles.js', '(keepsTarget(inst, m) || runsIn(inst, m, cur, role))', 'keepsTarget(inst, m)']] },
   { name: 'a Challenge\'s hold is ignored', case: 'redive', edits: [['src/core/hunt/monster-roles.js', " || role.reach === 'spread' || held(role, m, inst)) return null;", " || role.reach === 'spread') return null;"]] },

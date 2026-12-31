@@ -135,7 +135,7 @@ const mutants = [
   { name: 'a Magic strike\'s hits train Magic by damage too', case: 'own-skill',
     edits: [['src/data/abilities.js', "(row.skill === 'magic' ? null : row.skill)", 'row.skill']] },
   { name: 'the settle never puts the own heal on the unit', case: 'both-paths',
-    edits: [['src/core/combat-sim.js', '  if (snap.selfHealPm) u.selfHealPm = snap.selfHealPm; else if (u.selfHealPm) delete u.selfHealPm;\n', '']] },
+    edits: [['src/core/combat-sim.js', '  if (snap.selfHealPm) u.selfHealPm = snap.selfHealPm; else if (u.selfHealPm) u.selfHealPm = undefined;\n', '']] },
   { name: 'the snapshot drops the own heal', case: 'both-paths',
     edits: [['src/core/member.js', '...(skillPlus ? { skillPlus } : {}), ...(selfHealPm ? { selfHealPm } : {}),', '...(skillPlus ? { skillPlus } : {}),']] },
   { name: 'the own heal rolls on the wall clock\'s dice, so two cuts disagree', case: 'both-paths',

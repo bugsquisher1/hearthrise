@@ -577,7 +577,7 @@ const WRITERS = [
   ['src/core/hunt/targeting.js', 'u.target = at.id;', 'a hero\'s target, in no kept list (help.js)'],
   ['src/core/hunt/targeting.js', 'u.target = id;', 'a hero\'s target, in no kept list'],
   ['src/core/hunt/world-state.js', 'w.units = ((o && o.units) || []).map(makeUnit);', 'a new world, between swings'],
-  ['src/core/hunt/world-state.js', "w.units = enc.u.map((r) => unrow('unit', r));", 'a decoded world, between swings'],
+  ['src/core/hunt/world-state.js', "w.units = enc.u.map((r) => oneShape(unrow('unit', r)));", 'a decoded world, between swings'],
 ];
 {
   const re = /\.(alive|target)\s*=(?!=)|\.units\s*=(?!=)|\.units\.(push|splice|unshift|pop|shift|sort|reverse|fill|copyWithin)\(|\.units\[[^\]]*\]\s*=(?!=)/;

@@ -16,6 +16,9 @@
 //                     they own (road-rows.js) and a Signature that plays no reaction (signature-rules.js, which wrote `reacts` and
 //                     deleted it at every boundary: a dictionary on this V8, though no mutant holds that, since a V8 that undoes the
 //                     last field's transition on a delete would read it fast), so both boundary writes run.
+//   one-shape         at the end of the same span every unit is ONE object shape to V8 (%HaveSameMap): a hero with Talents and a
+//                     Signature, a bare hero and a monster. Every unit is born with the boundary's fields (world-state.js oneShape)
+//                     and none is deleted; five shapes in one party made every read of a unit slow (Dec 31: 8 to 19% of a save)
 // A dictionary is sticky, so a window's last answer covers every write in it. ONE PROCESS A MUTANT (judgeMutants per 1): once one
 // copy of the engine has built a field chain by name, a second copy's computed-name builder follows it and stays fast, so a shared
 // batch would hide every mutant after the first. Each mutant puts one old write back.
@@ -27,6 +30,7 @@ import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { casesDone } from '../_mutant-batch.mjs';
 
 setFlagsFromString('--allow-natives-syntax');
+const sameShape = /** @type {(a: object, b: object) => boolean} */ (new Function('a', 'b', 'return %HaveSameMap(a, b)'));
 const fastProps = /** @type {(o: object) => boolean} */ (new Function('o', 'return %HasFastProperties(o)'));
 
 /* The objects of `w` V8 holds as a dictionary, named. */
@@ -56,7 +60,8 @@ const cases = {
     if (slow.length) return 'makeWorld answered a dictionary: ' + slow.join(', ');
     return fastProps(M.worldstate.makeUnit({ id: 3, side: 'mon' })) ? null : 'makeUnit answered a dictionary';
   },
-  'span-stays-fast': (M) => {
+  'one-shape': (M) => cases['span-stays-fast'](M, true),
+  'span-stays-fast': (M, oneShape = false) => {
     const tank = member(M, 'a', { unitId: 1, seat: 0, role: 'tank', hp: 400, maxHp: 400 });
     Object.assign(tank.hero, { roads: M.RC.buildOn(TALENTS, 'shield'), wornSignature: QUIET_SIGNATURE });
     const fx = spanFixture(M, 7, { spanMs: 60000, members: [tank, member(M, 'b', { unitId: 2, seat: 1, hp: 400, maxHp: 400 })] });
@@ -69,6 +74,8 @@ const cases = {
       world = r.world; next = r.nextSwingAtMs;
       const slow = slowIn(world);
       if (slow.length) return 'after the window ending at +' + (at - T0) + ' ms these are dictionaries: ' + slow.join(', ');
+      const [first] = world.units, other = oneShape ? world.units.filter((u) => !sameShape(first, u)) : [];
+      if (other.length) return 'after the window ending at +' + (at - T0) + ' ms these have another shape than ' + first.id + ': ' + other.map((u) => u.side + ' ' + u.id).join(', ');
       monsters = Math.max(monsters, world.units.filter((u) => u.side === 'mon').length);
     }
     const t = world.units.find((u) => u.id === 1);
@@ -79,14 +86,19 @@ const cases = {
 
 const WS = 'src/core/hunt/world-state.js';
 const mutants = [
+  { name: 'a unit is born without its Talent fields', case: 'one-shape', edits: [[WS, ' u.roads = undefined; u.moveMods = undefined;', '']] },
+  { name: 'the boundary deletes a field again', case: 'one-shape',
+    edits: [['src/core/combat-sim.js', 'if (snap.focusPm) u.focusPm = snap.focusPm; else if (u.focusPm) u.focusPm = undefined;', 'if (snap.focusPm) u.focusPm = snap.focusPm; else delete u.focusPm;']] },
   { name: 'decode builds a unit field by field', case: 'decoded',
     edits: [[WS, 'const unrow = (part, arr) => Object.fromEntries(FIELDS[part].map(([name], i) => [name, copy(arr[i])]));',
       'const unrow = (part, arr) => { const out = {}; FIELDS[part].forEach(([name], i) => { out[name] = copy(arr[i]); }); return out; };']] },
   { name: 'makeUnit builds a unit field by field', case: 'made',
     edits: [[WS, '  return Object.fromEntries(FIELDS[part].map(([name, kind]) => [name, o && o[name] !== undefined ? copy(o[name]) : KINDS[kind].blank()]));',
       '  const out = {};\n  for (const [name, kind] of FIELDS[part]) out[name] = o && o[name] !== undefined ? copy(o[name]) : KINDS[kind].blank();\n  return out;']] },
+  /* (on units born without the boundary's fields: a field that stands from birth takes a computed write without a dictionary) */
   { name: 'the boundary writes the pipeline fields by computed name', case: 'span-stays-fast',
-    edits: [['src/core/combat-sim.js', "  u.armorGearPm = pipeOf(snap, 'armorGearPm'); u.wardPm = pipeOf(snap, 'wardPm'); u.blowBp = pipeOf(snap, 'blowBp'); u.weaponType = typeof snap.weaponType === 'string' ? snap.weaponType : 'neutral'; u.critPm = pipeOf(snap, 'critPm'); u.buffDmgPm = pipeOf(snap, 'buffDmgPm');",
+    edits: [[WS, "=> oneShape(unrow('unit', r)));", "=> unrow('unit', r));"], [WS, "=> oneShape(blank('unit', o));", "=> blank('unit', o);"],
+      ['src/core/combat-sim.js', "  u.armorGearPm = pipeOf(snap, 'armorGearPm'); u.wardPm = pipeOf(snap, 'wardPm'); u.blowBp = pipeOf(snap, 'blowBp'); u.weaponType = typeof snap.weaponType === 'string' ? snap.weaponType : 'neutral'; u.critPm = pipeOf(snap, 'critPm'); u.buffDmgPm = pipeOf(snap, 'buffDmgPm');",
       "  for (const k of ['armorGearPm', 'wardPm', 'blowBp', 'critPm', 'buffDmgPm']) u[k] = pipeOf(snap, k); u.weaponType = typeof snap.weaponType === 'string' ? snap.weaponType : 'neutral';"]] },
 ];
 

@@ -605,7 +605,7 @@ const mutants = [
   { name: 'Hangman\'s Knot waits for a third of its health', case: 'home', edits: [[TD, "source: 'gallowgate', seat: 'tank',\n    when: W('allies_below', 'gte', 1, 'under_70'), tip: '−{pct}% damage taken while any party member is below 70% health'", "source: 'gallowgate', seat: 'tank',\n    when: W('allies_below', 'gte', 1, 'under_30'), tip: '−{pct}% damage taken while any party member is below 30% health'"]] },
   { name: 'Traits switched back off', case: 'live', edits: [['src/data/gear-steps.js', '  traitsLive: true,', '  traitsLive: false,']] },
   { name: 'the settle hands a hero its worn Traits', case: 'live', edits: [['src/core/combat-sim.js', '  syncTraits(u, m.hero);', '  syncTraits(u, { wornTraits: m.hero.wornTraits });']] },
-  { name: 'a hero whose Traits went keeps its rules', case: 'live', edits: [[TR, '  else if (u.traitRules !== undefined) delete u.traitRules;', '  else if (u.traitRules !== undefined) void 0;']] },
+  { name: 'a hero whose Traits went keeps its rules', case: 'live', edits: [[TR, '  else if (u.traitRules !== undefined) u.traitRules = undefined;', '  else if (u.traitRules !== undefined) void 0;']] },
   /* (lane/t1-traits-drop) the scan still bites past the settle's projection, and the projection hands the read's own field */
   { name: 'another server file hands worn Traits', case: 'live', edits: [['supabase/functions/hr-accrue/accrue-hunt.js', 'export function accrueHunt(inp) {', 'export const wornTraits = null;\nexport function accrueHunt(inp) {']] },
   { name: 'the Damage tab wears Traits of its own making', case: 'live', edits: [['src/shell/hit-numbers.js', 'syncTraits(u, { wornTraits: wornTraitsOf(hero.traits) });', "syncTraits(u, { wornTraits: [{ id: 'last_file', rank: 3 }] });"]] },

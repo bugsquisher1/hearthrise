@@ -515,8 +515,8 @@ const mutants = [
   { name: 'a Melee hero never turns to the kind', case: 'kind-first-turns-melee', edits: [[T, '  if (kind && !(u.aiMs > 0) && cur.kind !== kind && engaged(inst, u).some((m) => m.kind === kind)) return true;\n', '']] },
   { name: 'the turn to the kind ignores the re-aim clock', case: 'kind-first-turns-melee', edits: [[T, 'if (kind && !(u.aiMs > 0) && cur.kind', 'if (kind && cur.kind']] },
   { name: 'any string is a kind', case: 'kind-from-settings', edits: [['src/core/hunt-spawn.js', "typeof v === 'string' && Object.prototype.hasOwnProperty.call(MONSTERS, v) ? { tkind: v } : {}", "typeof v === 'string' && v ? { tkind: v } : {}"]] },
-  { name: 'the settle never writes the kind', case: 'kind-from-settings', edits: [['src/core/combat-sim.js', "  if (typeof k === 'string' && k) u.tkind = k; else if (u.tkind !== undefined) delete u.tkind;\n", '']] },
-  { name: 'the kind outlives the setting', case: 'kind-from-settings', edits: [['src/core/combat-sim.js', ' else if (u.tkind !== undefined) delete u.tkind;', '']] },
+  { name: 'the settle never writes the kind', case: 'kind-from-settings', edits: [['src/core/combat-sim.js', "  if (typeof k === 'string' && k) u.tkind = k; else if (u.tkind !== undefined) u.tkind = undefined;\n", '']] },
+  { name: 'the kind outlives the setting', case: 'kind-from-settings', edits: [['src/core/combat-sim.js', ' else if (u.tkind !== undefined) u.tkind = undefined;', '']] },
   { name: 'a hero joins without its kind', case: 'kind-from-settings', edits: [['src/core/hunt-spawn.js', "  if (typeof tkind === 'string') Object.assign(u, { tkind });\n", '']] },
   /* both paths: a span cut anywhere */
   { name: 'a mend\'s packmate is not persisted on the cast (a cut forgets whom it mends)', case: 'span-closed-kinds', edits: [[MS, ', ...(mends(sp) ? { t: t.id } : {}), ...(hasCounter(sp)', ', ...(hasCounter(sp)']] },

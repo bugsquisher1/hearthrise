@@ -107,7 +107,7 @@ export function syncTraits(u, hero) {
   const list = hero && hero.wornTraits;
   const r = Array.isArray(list) && list.length ? rulesOf(list) : null;
   if (r && (r.offense.length || r.defense.length || r.heal.length || r.party.length || r.acts)) u.traitRules = r;
-  else if (u.traitRules !== undefined) delete u.traitRules;
+  else if (u.traitRules !== undefined) u.traitRules = undefined;
 }
 
 /* the heroes of the instance that wear a party-wide Trait: read once an instance (a hero's pieces never change inside one swing) */

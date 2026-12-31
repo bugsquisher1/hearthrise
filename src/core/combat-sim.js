@@ -132,46 +132,46 @@ export function syncUnit(u, m, roles, atMs, roundPm) {
   u.gearPm = pipeOf(snap, 'gearPm'); u.skillGapPm = pipeOf(snap, 'skillGapPm'); u.skillOffPm = pipeOf(snap, 'skillOffPm'); u.skillDefPm = pipeOf(snap, 'skillDefPm');
   /* THE AMOUNT PIPELINE'S READS (src/core/hunt/amount.js, on the Danger scale only), the same: never persisted; by name, as every field here (tests/hunt-core/fast-units.mjs). */
   u.armorGearPm = pipeOf(snap, 'armorGearPm'); u.wardPm = pipeOf(snap, 'wardPm'); u.blowBp = pipeOf(snap, 'blowBp'); u.weaponType = typeof snap.weaponType === 'string' ? snap.weaponType : 'neutral'; u.critPm = pipeOf(snap, 'critPm'); u.buffDmgPm = pipeOf(snap, 'buffDmgPm');
-  if (snap.ammoSt) u.ammoSt = snap.ammoSt; else if (u.ammoSt) delete u.ammoSt;
-  if (snap.temperPm) u.temperPm = snap.temperPm; else if (u.temperPm) delete u.temperPm;   // (the ammo's steps and Temper's part, off the scale)
-  if (roundPm > 0) u.roundPm = roundPm; else if (u.roundPm) delete u.roundPm;   // a Tavern round's (roundPmAt), never persisted, absent with none
+  if (snap.ammoSt) u.ammoSt = snap.ammoSt; else if (u.ammoSt) u.ammoSt = undefined;
+  if (snap.temperPm) u.temperPm = snap.temperPm; else if (u.temperPm) u.temperPm = undefined;   // (the ammo's steps and Temper's part, off the scale)
+  if (roundPm > 0) u.roundPm = roundPm; else if (u.roundPm) u.roundPm = undefined;   // a Tavern round's (roundPmAt), never persisted, absent with none
   /* THE STEADY CUT (a cape's steadyPm and a steady meal: mitigation.js steadyPmOf), the same: never persisted, absent with none (damage.js hurt). */
-  if (snap.armorPm) u.armorPm = snap.armorPm; else if (u.armorPm) delete u.armorPm;
-  if (snap.wornCutPm) u.wornCutPm = snap.wornCutPm; else if (u.wornCutPm) delete u.wornCutPm;
+  if (snap.armorPm) u.armorPm = snap.armorPm; else if (u.armorPm) u.armorPm = undefined;
+  if (snap.wornCutPm) u.wornCutPm = snap.wornCutPm; else if (u.wornCutPm) u.wornCutPm = undefined;
   /* CRAFTED JEWELRY'S PERKS, the same: never persisted, absent on a hero that wears none (damage.js roll, abilities.js fire). THE BANE its moves read, too (damage.js moveBanePm). */
-  if (snap.followPm) u.followPm = snap.followPm; else if (u.followPm) delete u.followPm;
-  if (snap.surgePm) u.surgePm = snap.surgePm; else if (u.surgePm) delete u.surgePm; if (snap.bane) u.bane = snap.bane; else if (u.bane) delete u.bane;
-  if (snap.focusPm) u.focusPm = snap.focusPm; else if (u.focusPm) delete u.focusPm;
+  if (snap.followPm) u.followPm = snap.followPm; else if (u.followPm) u.followPm = undefined;
+  if (snap.surgePm) u.surgePm = snap.surgePm; else if (u.surgePm) u.surgePm = undefined; if (snap.bane) u.bane = snap.bane; else if (u.bane) u.bane = undefined;
+  if (snap.focusPm) u.focusPm = snap.focusPm; else if (u.focusPm) u.focusPm = undefined;
   /* ELEMENTAL RESISTANCE (Tyler 2026-11-08), the same: from the gear the server holds, never persisted, absent with none (targeting.js elementOn). */
-  if (snap.resistPm) u.resistPm = snap.resistPm; else if (u.resistPm) delete u.resistPm;
+  if (snap.resistPm) u.resistPm = snap.resistPm; else if (u.resistPm) u.resistPm = undefined;
   /* THE OWN HEAL (the fist line's wraps, src/data/fists.js), the same: never persisted, absent with none (pull-cycle.js tickHeroes). */
-  if (snap.selfHealPm) u.selfHealPm = snap.selfHealPm; else if (u.selfHealPm) delete u.selfHealPm;
-  if (snap.blades) u.blades = snap.blades; else if (u.blades) delete u.blades;   // Spirit Blades, how many circle it, the same (spirit-blades.js)
-  if (snap.mightPm) u.mightPm = snap.mightPm; else if (u.mightPm) delete u.mightPm;   // damage and healing on worn gear, the same (amount.js mightSteps)
-  if (snap.emptyBp) u.emptyBp = snap.emptyBp; else if (u.emptyBp) delete u.emptyBp;   // its empty first slots, the same (amount.js firstBonus)
-  if (snap.realArm) u.realArm = 1; else if (u.realArm) delete u.realArm;   // and its first real weapon (amount.js armBonus)
+  if (snap.selfHealPm) u.selfHealPm = snap.selfHealPm; else if (u.selfHealPm) u.selfHealPm = undefined;
+  if (snap.blades) u.blades = snap.blades; else if (u.blades) u.blades = undefined;   // Spirit Blades, how many circle it, the same (spirit-blades.js)
+  if (snap.mightPm) u.mightPm = snap.mightPm; else if (u.mightPm) u.mightPm = undefined;   // damage and healing on worn gear, the same (amount.js mightSteps)
+  if (snap.emptyBp) u.emptyBp = snap.emptyBp; else if (u.emptyBp) u.emptyBp = undefined;   // its empty first slots, the same (amount.js firstBonus)
+  if (snap.realArm) u.realArm = 1; else if (u.realArm) u.realArm = undefined;   // and its first real weapon (amount.js armBonus)
   syncTraits(u, m.hero);                // THE TRAITS it wears, the same (trait-rules.js syncTraits): none while Traits are dark
   /* THE IMBUEMENTS it wears, the same (imbue.js imbuesAt: each to its run-out instant; amount.js consumable rows): none while dark */
   const imb = imbuesAt(m.hero.wornImbues, atMs);
-  if (imb) u.imbues = imb; else if (u.imbues !== undefined) delete u.imbues;
+  if (imb) u.imbues = imb; else if (u.imbues !== undefined) u.imbues = undefined;
   syncSignature(u, m.hero);             // THE SIGNATURE it plays, its reactions (signature-rules.js): none while dark
   /* A WORN SHIELD, the same (its brace takes a share off a marked monster spell: monster-spells.js, data SHIELD_BRACE). */
-  if (m.shield === true) u.shieldWorn = true; else if (u.shieldWorn) delete u.shieldWorn;
+  if (m.shield === true) u.shieldWorn = true; else if (u.shieldWorn) u.shieldWorn = undefined;
   u.maxHp = Math.max(u.maxHp, m.state.playerMaxHp);
   u.maxMana = Math.max(u.maxMana || 0, m.state.playerMaxMana || 0);
   u.regenPm = m.state.regenPm;
   const s = settingsOf(m.hero.role, m.hero.settings, roles);
   u.dist = s.dist; u.chase = s.chase; u.tmode = s.tmode; u.stance = s.stance;
   /* STEPS UP BESIDE THE TANK (group-up.js), the same: never persisted */
-  if (nearTankOf(m.hero.role, m.hero.settings)) u.nearTank = true; else if (u.nearTank !== undefined) delete u.nearTank;
+  if (nearTankOf(m.hero.role, m.hero.settings)) u.nearTank = true; else if (u.nearTank !== undefined) u.nearTank = undefined;
   /* THE KIND FIRST (targeting.js kindOf): never persisted, so written here at every boundary like the gear values above, absent with none */
   const k = m.hero.settings && m.hero.settings.tkind;
-  if (typeof k === 'string' && k) u.tkind = k; else if (u.tkind !== undefined) delete u.tkind;
+  if (typeof k === 'string' && k) u.tkind = k; else if (u.tkind !== undefined) u.tkind = undefined;
   /* THE ROW the plan set (monster-roles.js rowOf: absent, the hero's role decides), the same: never persisted */
   const row = m.hero.settings && m.hero.settings.row;
-  if (row === 'front' || row === 'back') u.row = row; else if (u.row !== undefined) delete u.row;
+  if (row === 'front' || row === 'back') u.row = row; else if (u.row !== undefined) u.row = undefined;
   /* THE SEAT (the server's hunt_sessions.seat), the same: what a fall back on the Danger scale names its hero by (danger.js noteHurt) */
-  if (Number.isSafeInteger(m.seat) && m.seat >= 0) u.seat = m.seat; else if (u.seat !== undefined) delete u.seat;
+  if (Number.isSafeInteger(m.seat) && m.seat >= 0) u.seat = m.seat; else if (u.seat !== undefined) u.seat = undefined;
 }
 
 /* A DEATH (Tyler 2026-10-19): priced on the member at once (Level and every

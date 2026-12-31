@@ -145,9 +145,9 @@ export const talentHp = (maxHp, bp) => Math.floor((maxHp * (BP + bp) + BP / 2) /
     without them. A gain is raise-only in a hunt, as a Level's is, and a hero at full Health stays full; a Vow that costs Health
     (Light Harness) takes it at every boundary, since syncUnit writes the maximum without Talents just before. */
 export function syncRoads(u, r, maxHp) {
-  if (r) u.roads = r; else if (u.roads) delete u.roads;
+  if (r) u.roads = r; else if (u.roads) u.roads = undefined;
   const mods = moveModsOf(r);
-  if (mods) u.moveMods = mods; else if (u.moveMods && r) delete u.moveMods;
+  if (mods) u.moveMods = mods; else if (u.moveMods && r) u.moveMods = undefined;
   if (!r || !r.hp) return;
   const full = u.hp >= u.maxHp, max = talentHp(maxHp, r.hp);
   u.maxHp = r.hp > 0 ? Math.max(u.maxHp, max) : max;

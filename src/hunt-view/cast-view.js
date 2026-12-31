@@ -2,7 +2,7 @@
 // src/hunt-view/cast-view.js — WHAT A CAST OR A MEAL WOULD DO NOW, for the new action bar's tooltips (?ui=iron; owner 2026-12-22: "real
 // calculated values throughout"). It asks the engine's own functions about the world the viewed hunt's prediction stands on (live-engine.js
 // peek). Display only: it draws no roll and writes nothing to that world, so asking never moves the prediction (tests/hunt-live.mjs LV-CAST).
-// Loaded with the bar, never on the town's load.
+// Loaded with the first hunt (./cast-door.js), as the engine it asks is: never on the town's load.
 // ════════════════════════════════════════════════════════════════════════
 import { COMBAT_BALANCE } from '../core/combat.js';
 import { holds } from '../core/hunt/conditions.js';
@@ -68,8 +68,6 @@ export function filledOf(live, unit, id) { const h = at(live, unit), row = h ? r
 
 /** What a food (`stat` 'hp') or a drink ('mana') of `n` restores to hero `unit` on this ground. Null with no hunt running. */
 export function restores(live, unit, stat, n) { const h = at(live, unit); return h ? supplyOn({ world: h.w.world, ground: h.w.ground }, h.u, stat, n) : null; }
-/** The same before the hunt: to a hero of `level` on ground `hunt`. The engine's own rule on every Risk; `n` itself on a ground off the scale. */
-export const restoresOn = (hunt, level, stat, n) => supplyOn({ world: { risk: 'steady' }, ground: { id: hunt } }, { heroLv: level }, stat, n);
 
 const RANGE = new Map(METRICS.filter((m) => m.range).map((m) => [m.id, m.range]));
 /* The number condition `c` reads now, asked of the engine's own test (conditions.js holds): the most it is still at or over. Null with nobody to read. */

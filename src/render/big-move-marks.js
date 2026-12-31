@@ -36,7 +36,7 @@ export const clamp = (v) => Math.max(0, Math.min(1, v));
 /* `alpha`: the owner's opacity; put(x, y, tone, n) keeps the last pixel put on a spot */
 export function sheet(alpha, draw) {
   const set = new Map(), a = clamp(alpha);
-  draw((x, y, tone, n = 16) => { const k = Math.round(n * a); if (k > 0) { x = Math.round(x); y = Math.round(y); set.set(x + ',' + y, { x, y, tone, n: k }); } });
+  draw((x, y, tone, n = 16) => { const k = Math.round(n * a); if (k > 0) { x = Math.round(x); y = Math.round(y); set.set(y * 65536 + x, { x, y, tone, n: k }); } });
   return [...set.values()];
 }
 function disc(put, x, y, r, tone, n) { for (let u = -Math.floor(r); u <= r; u++) for (let v = -Math.floor(r); v <= r; v++) { const d = Math.hypot(u, v); if (d <= r) put(x + u, y + v, typeof tone === 'function' ? tone(d / r) : tone, n); } }

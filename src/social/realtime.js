@@ -37,6 +37,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { CHAT_LIMITS } from '../data/chat-channels.js';
+import { pushRefused } from '../net/push-line.js';
 
 const PUBLIC = /^(global|system)$/;
 /* a party's or a clan's lines: each member's copy arrives in its own inbox */
@@ -67,7 +68,7 @@ const STEADY_MS = 60000;
 
 /**
  * @param {object} client          the supabase-js client
- * @param {() => string|null} token the signed-in access token
+ * @param {() => string|null} token the access token in hand, or null once it ran out: nothing joins without one
  * @param {object} rejoin           how a topic the server closed is joined again
  * @param {(attempt: number) => number} rejoin.delay  the wait before the nth try in a row (src/session/frame-channel.js reconnectDelay)
  * @param {() => Promise<string|null>} rejoin.fresh   a token that still lasts, renewed first when it does not; null: none now, tried again later
@@ -84,18 +85,21 @@ export function createSocialRealtime(client, token, { delay, fresh, setTimer = s
     if (was !== down.size > 0) for (const fn of Array.from(watchers)) fn(!was);
   }
   let inbox = null;         // { uid, leave, line: Set, whisper: Set, social: Set, clan: Set, sale: Set, join: Set }
-  function auth() { try { client.realtime.setAuth(token()); } catch (e) { /* the join reports it */ } }
   /* Hold one topic: joined now, and again after the server closes it. Answers its leave(). */
   function join(topic, events, onJoin) {
     let ch = null, timer = null, tries = 0, upAt = Infinity;
-    function open() {
-      auth();
+    function open(t) {
+      client.realtime.setAuth(t);
       const mine = ch = client.channel(topic, { config: { private: true } });
       for (const [event, fn] of Object.entries(events)) mine.on('broadcast', { event }, fn);
-      mine.subscribe((status) => {
+      mine.subscribe((status, why) => {
         if (ch !== mine) return;   // our own leave reports CLOSED too
         mark(leave, status !== 'SUBSCRIBED');
         if (status === 'SUBSCRIBED') { upAt = now(); onJoin(); } else if (status === 'CLOSED') again();
+        else if (status === 'CHANNEL_ERROR' && client.realtime.isConnected()) {   // refused, not cut off: the library's next try carries a token that lasts
+          pushRefused(topic, why);
+          fresh().then((x) => { if (x && ch === mine) client.realtime.setAuth(x); }, () => {});
+        }
       });
     }
     /* CLOSED only: after CHANNEL_ERROR and TIMED_OUT the library rejoins by itself, and a second join would be one too many. */
@@ -105,7 +109,7 @@ export function createSocialRealtime(client, token, { delay, fresh, setTimer = s
       timer = setTimer(async () => {
         const t = await fresh().catch(() => null);
         if (!live.has(leave)) return;
-        if (t) open(); else again();
+        if (t) open(t); else again();
       }, delay(++tries));
     }
     function leave() {
@@ -116,7 +120,8 @@ export function createSocialRealtime(client, token, { delay, fresh, setTimer = s
       if (was) { try { client.removeChannel(was); } catch (e) { /* already gone */ } }
     }
     live.add(leave);
-    open();
+    const held = token();
+    if (held) open(held); else { mark(leave, true); again(); }
     return leave;
   }
   function inboxFor(uid) {

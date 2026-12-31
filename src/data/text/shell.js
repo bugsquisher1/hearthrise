@@ -166,7 +166,7 @@ export const SHELL_TEXT = Object.freeze({
   max_today_gp_more: 'Remaining Daily Limit: {left} gp',
   needs_only_gp_more: '{name} needs only {left} gp more',
   minimum_gift_gp: 'Minimum Donation: {min} gp',
-  finished_nothing_else_to_build: '{name} is finished, and there\'s nothing else to build.',
+  finished_nothing_else_to_build: '{name} is complete. No other projects remain.',
   price_now_gp_not_charged: 'The price is now {price} gp. You weren\'t charged.',
   under: '{n} under {hurt}',
   a_hero: 'a hero',

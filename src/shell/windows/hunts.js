@@ -592,7 +592,6 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
   }
   return false;
 };
-
 /* The DOM events beyond click and change: the Call out series' slider follows the thumb (boss-call-pane.js; shell.js onExtra routes only
    the types a renderer names); a key on the list's line. */
 renderHunts.events = Object.freeze(['input', 'keydown']);

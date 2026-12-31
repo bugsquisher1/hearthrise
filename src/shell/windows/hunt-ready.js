@@ -82,7 +82,7 @@ function gone(ctx, sc, h, now) {
 
 /* The heroes stand over their plates where every line below them still fits, else each plate holds a face. A size it did not fit at is not tried again. */
 function stand(root) {
-  const page = root.querySelector('.rdy-page'), frame = root.closest('.hs-win'), win = root.ownerDocument.defaultView, over = () => page.scrollHeight > page.clientHeight + 1;
+  const page = root.querySelector('.rdy-page'), frame = root.closest('.hs-win'), win = root.ownerDocument.defaultView, over = () => [page, root].some((e) => e.scrollHeight > e.clientHeight + 1);   // upright on a phone the whole of it scrolls (phone-lists.css)
   if (!frame || !page.clientHeight) return;   // not on screen yet: the next repaint measures
   if (root.classList.contains('is-out') || (root.classList.contains('is-tall') && over())) { cls(root, 'is-tall', false); return; }
   const size = [win.innerWidth, win.innerHeight, frame.offsetHeight, frame.style.maxHeight, frame.style.getPropertyValue('--hs-own-h'), root.ownerDocument.fonts.status].join();

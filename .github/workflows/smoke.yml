@@ -2407,7 +2407,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
       HR_MUTANT_BATCHES: 3
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|client-guards-11|') }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 75
 
     steps:

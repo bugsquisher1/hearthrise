@@ -11,7 +11,8 @@
 // patched in place through paint.js, so a search or a toggle never rebuilds it.
 // ════════════════════════════════════════════════════════════════════════
 import { SETTINGS, SETTING_CATEGORIES } from '../../data/settings.js';
-import { read, write, visible, categoriesFor, search } from '../settings-model.js';
+import { read, write, search } from '../settings-model.js';
+import { visible, categoriesFor } from '../settings-shown.js';
 import { keyLabel } from '../launcher.js';
 import { attr, cls, prop, text } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';

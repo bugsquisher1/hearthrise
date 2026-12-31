@@ -135,7 +135,7 @@
 :root[data-phone] .is-alerts :is(.hw-alert-list, .hw-alert-list > .hw-alert) { width: 100%; box-sizing: border-box; }
 :root[data-phone] .is-alerts .hw-alert-list > .hw-alert ~ .hw-alert:is(li) { display: none; }
 :root[data-phone] .is-alerts .hw-alerts-more:not(:empty) { display: block; width: fit-content; margin: 2px 0 0 auto; padding: 3px 10px; font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-title); background: var(--k-void); }
-:root[data-phone]:is([data-ph-page], [data-sheet], :has(.hs-win:not(.is-leaving))) #app .hs-widget.is-alerts { visibility: hidden; }   /* a notice waits for the window or the sheet to close: a lesson's card stands where it would */
+:root[data-phone]:is([data-ph-page], [data-sheet], :has(.hs-win:not(.is-leaving)), :has(.bc:not([hidden]))) #app .hs-widget.is-alerts { visibility: hidden; }   /* a notice waits for the window or the sheet to close: a lesson's card stands where it would */
 
 /* a card waits until the tap is done: one whose tap opened something over it is put away unseen (windows/item-tip.js) */
 :root[data-phone] .hw-tip.is-on { animation: ph-tip 200ms steps(1); }

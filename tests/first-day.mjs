@@ -208,7 +208,7 @@ export async function rules(base) {
   /* FD-GM */
   {
     const F = await imp('src/app/first-entry.js'), S = await imp('src/session/tutorial-sections.js'), L = await imp('src/shell/launcher-coach.js'), R = await imp('src/shell/coach-rest.js');
-    const { visible } = await imp('src/shell/settings-model.js'), { SETTINGS } = await imp('src/data/settings.js'), row = SETTINGS.find((r) => r.id === 'ui.tips');
+    const { visible } = await imp('src/shell/settings-shown.js'), { SETTINGS } = await imp('src/data/settings.js'), row = SETTINGS.find((r) => r.id === 'ui.tips');
     const told = (gm) => {
       const env = { gm, state: { level_xp: 0 }, level: { xp: 0, level: 1, into: 0, need: 100 }, hunt_settings: { preset: 1, slots: [] }, recruits: { ready: true, at: 1, level: 1, first: 0, slots: [1, 2, 3], sets: ['tank', 'healer', 'ranger'] } };
       const cs = { slot: 0, read: (k) => env[k], record: { data: env, residue: {} } }, ctx = { character: cs, account: { characters: () => [cs] } };

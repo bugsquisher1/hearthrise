@@ -6,7 +6,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/setwin.js';
 import { restorable } from '../../../data/settings-iron.js';
-import { read, visible, write } from '../../settings-model.js';
+import { read, write } from '../../settings-model.js';
+import { visible } from '../../settings-shown.js';
 import { IK } from '../../../render/iron-kit.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';

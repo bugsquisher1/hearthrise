@@ -13,7 +13,8 @@
 import '../../data/text/late/setwin.js';
 import { PAGES, PAGE_INDEX, PAGE_OF, ROWS } from '../../data/settings-iron.js';
 import { nameOf } from '../../session/item-sections.js';
-import { pageShown, read, visible, write } from '../settings-model.js';
+import { read, write } from '../settings-model.js';
+import { pageShown, visible } from '../settings-shown.js';
 import { IK } from '../../render/iron-kit.js';
 import { attr, markup, prop, text } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';

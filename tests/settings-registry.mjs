@@ -20,7 +20,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 async function check(base) {
   const u = (p) => pathToFileURL(join(base, p)).href;
   const D = await import(u('src/data/settings.js'));
-  const M = await import(u('src/shell/settings-model.js'));
+  const M = { ...await import(u('src/shell/settings-model.js')), ...await import(u('src/shell/settings-shown.js')) };
   const { RESIDUE_FIELDS } = await import(u('src/session/residue.js'));
   const errs = [];
   const must = (ok, msg) => { if (!ok) errs.push(msg); };
@@ -200,7 +200,7 @@ const MUTANTS = [
   { name: 'a server row that is not sent', file: 'src/shell/settings-model.js', from: "if (row.scope === 'server') {", to: "if (row.scope === 'never') {", want: 'server row must call' },
   { name: 'search that ignores help text', file: 'src/shell/settings-model.js', from: "(r.label + ' ' + r.help)", to: '(r.label)', want: 'search' },
   { name: 'Help forgets how the game works', file: 'src/data/settings.js', from: '[...HELP_NOTES.map(', to: '[...[].map(', want: 'help notes' },
-  { name: 'empty categories shown', file: 'src/shell/settings-model.js', from: 'return cats.filter((c) => have.has(c.id));', to: 'return cats.slice();', want: 'would render empty' },
+  { name: 'empty categories shown', file: 'src/shell/settings-shown.js', from: 'return cats.filter((c) => have.has(c.id));', to: 'return cats.slice();', want: 'would render empty' },
   { name: 'the recording switch writes one hero only', file: 'src/shell/settings-model.js', from: 'setSwitch(peersOf(ctx), b.sw, value,', to: 'setSwitch([ctx.character], b.sw, value,', want: 'every open hero' },
   { name: 'an older recording pick beats a newer one', file: 'src/session/player-switch.js', from: 'if (p && (!best || p.at > best.at)) best = p;', to: 'if (p && (!best || p.at < best.at)) best = p;', want: 'newest pick' },
   { name: 'a second press is not stamped after the first', file: 'src/session/player-switch.js', from: 'was ? was.at + 1 : 0) };', to: 'was ? was.at : 0) };', want: 'second press' },

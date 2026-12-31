@@ -5,7 +5,7 @@
 import '../../../data/text/late/setwin.js';
 import { FLOATS, PAGES, PLAN, ROWS } from '../../../data/settings-iron.js';
 import { fold } from '../../../data/lang.js';
-import { pageShown, visible } from '../../settings-model.js';
+import { pageShown, visible } from '../../settings-shown.js';
 import { IK } from '../../../render/iron-kit.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';

@@ -10,6 +10,10 @@
 :root[data-phone][data-ui] .bc.bc > .bc-body { width: 100%; margin-top: -16px; max-height: calc(100dvh - var(--ph-foot) - 152px); padding: 20px 14px 10px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
 :root[data-phone][data-ui] .bc-body.bc-body > .hs-close { top: 10px; right: 6px; width: 44px; height: 44px; background-size: 33px 33px; background-position: center; }
 :root[data-phone][data-ui]:has(.bc:not([hidden])) .ph-strip { visibility: hidden; }   /* the card says it, with its own View Report */
+@media (max-height: 420px) {   /* held sideways: a small banner, so what fell and View Report stand under it */
+  :root[data-phone][data-ui] .bc.bc > header { zoom: .5; width: 576px; margin-inline: auto; }
+  :root[data-phone][data-ui] .bc.bc > .bc-body { margin-top: -8px; max-height: calc(100dvh - var(--ph-foot) - 72px); }
+}
 :root[data-phone][data-ui] .bc.bc .bc-next:not([hidden]) { width: 100%; min-height: 46px; }
 :root[data-phone][data-ui] .bc.bc .bc-off { min-height: 36px; }
 

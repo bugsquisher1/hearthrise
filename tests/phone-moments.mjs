@@ -90,13 +90,13 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       await o.ctx.close();
     }
 
-  if (runs('PN-3')) for (const [viewport, lang] of [[UPRIGHT, ''], [SMALL, 'pl-PL']]) {
+  if (runs('PN-3')) for (const [viewport, lang] of [[UPRIGHT, ''], [SMALL, 'pl-PL'], [{ width: 734, height: 343 }, 'pt-BR']]) {
     const o = await enter('PN-3', lang, viewport, (e) => { fell(['rat_king'])(e); e.pieces.pieces[0].worn = { slot: 0, equip_slot: 'pants' }; });
     if (!await wait(o.page, () => { const c = document.querySelector('.bc'); return !!c && !c.hidden; }, null, 15000)) o.say('CONTROL no card stands');
     else {
       await o.page.waitForTimeout(1500); await shot(o.page, 'boss-' + viewport.width); await o.wide('.bc-body');
-      const lay = await o.page.evaluate(() => { const c = document.querySelector('.bc').getBoundingClientRect(), foot = document.querySelector('.ph-base').getBoundingClientRect(), box = document.querySelector('.ph-strip'); return { over: Math.round(c.bottom - foot.top), top: Math.round(c.top), box: !!box && getComputedStyle(box).visibility !== 'hidden' && box.getClientRects().length > 0 }; });
-      if (lay.over > 0 || lay.top < 0 || lay.box) o.say('the card ' + JSON.stringify(lay));
+      const lay = await o.page.evaluate(() => { const c = document.querySelector('.bc').getBoundingClientRect(), foot = document.querySelector('.ph-base').getBoundingClientRect(), box = document.querySelector('.ph-strip'); return { over: Math.round(c.bottom - foot.top), top: Math.round(c.top), box: !!box && getComputedStyle(box).visibility !== 'hidden' && box.getClientRects().length > 0, notice: getComputedStyle(document.querySelector('.hs-widget.is-alerts')).visibility !== 'hidden' }; });
+      if (lay.over > 0 || lay.top < 0 || lay.box || lay.notice) o.say('the card ' + JSON.stringify(lay));
       if (await o.page.evaluate(() => [...document.querySelectorAll('.bc button')].some((e) => e.getClientRects().length))) await o.press('.bc button', 24);
     }
     await o.ctx.close();
@@ -468,8 +468,9 @@ const MUTANTS = [
   ['PN-16 a wing\'s best room is cut', L, '.bt-wing > span { display: block; white-space: normal; }', '.bt-wing > span { display: flex; white-space: nowrap; }'],
   ['PN-16 the Story leaves the page', L, '.bt > .bt-top > .ik-tabs { flex: 1 1 0; min-width: 0; }', '.bt > .bt-top > .ik-tabs { flex: none; }'],
   ['PN-20 held sideways, a lesson stands on top of the hero card', 'src/styles/phone.css', 'right: calc(min(420px, 60vw) + 2px); bottom: calc(var(--ph-foot) + 14px);', ''],
+  ['PN-3 a notice lies over the boss card', 'src/styles/phone.css', ', :has(.bc:not([hidden]))) #app .hs-widget.is-alerts', ') #app .hs-widget.is-alerts'],
   ['PN-23 a low page cuts the hero', 'src/styles/phone-lists.css', '.so-pf { grid-template-columns: 148px minmax(0, 1fr); align-content', '.so-pf { align-content'],
-  ['PN-22 Settings lists a computer panels', 'src/shell/settings-model.js', "!(id === 'hud' && phoneLook(ctx.doc)) && ", ''],
+  ['PN-22 Settings lists a computer panels', 'src/shell/settings-shown.js', "!(id === 'hud' && phoneLook(ctx.doc)) && ", ''],
   ['PN-21 the Arena keeps its tabs in one line', 'src/styles/phone-lists.css', '.ar-top > .ik-tabs { flex: 1 0 calc(100% + 28px); flex-wrap: wrap;', '.ar-top > .ik-tabs { flex: 1 0 calc(100% + 28px); flex-wrap: nowrap;'],
   ['PN-21 Boss Trials keeps the computer columns', 'src/styles/phone-lists.css', '.trl-in { display: flex; flex-direction: column; gap: 6px; }', '.trl-in { gap: 6px; }'],
   ['PN-20 the tutorial played again stops after its first page', 'src/shell/coach-replay.js', 'AT.set(ctx.character, at + 1);', 'AT.delete(ctx.character);'],

@@ -13,7 +13,7 @@ import { setContact, setQuiet } from '../../../social/friend-link.js';
 import { refusalWords } from '../../intent-words.js';
 import { prop, text } from '../../../render/paint.js';
 import { t } from '../../../render/player-text.js';
-import { visible } from '../../settings-model.js';
+import { visible } from '../../settings-shown.js';
 import { pressOf, rowHtml } from './control.js';
 
 const ASKS = Object.freeze({

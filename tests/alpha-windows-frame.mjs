@@ -166,6 +166,31 @@ const CLIPPED = (id) => {
 };
 
 /* The page rules, in the monolith's order (a mutant is caught by the first rule that goes red: tests/_alpha-windows.mjs pageRun). */
+/* THE BAG'S KEYS behind its ? (lane/a-text-polish: they sat at the end of the bag's scroll and its edge cut the third line at 1366x768). Every hint
+   shows, no scrolling box the list sits in cuts it, it ends inside the window, and at rest none is in the body. A bag with no ? has no way to its keys:
+   that is the rule's red, never a page step that throws. */
+async function bagKeys(page) {
+  const help = '[data-hs-win="inventory"] [data-hs-help]', hasHelp = !!(await page.$(help));
+  if (hasHelp) await page.click(help);
+  const keys = await page.evaluate(() => {
+    const w = document.querySelector('[data-hs-win="inventory"]'), k = w.querySelector('.hs-help-keys'), line = w.querySelector('.hs-win-help');
+    const said = !!line && line.getClientRects().length > 0 && !!line.textContent.trim();
+    if (!k || !k.getClientRects().length) return { cut: 'not shown', said };
+    const r = k.getBoundingClientRect();
+    let cut = r.bottom > w.getBoundingClientRect().bottom + 0.5 ? 'past the window' : null;
+    for (let a = k.parentElement; a && a !== w && !cut; a = a.parentElement) {
+      if (getComputedStyle(a).overflowY === 'visible') continue;
+      const b = a.getBoundingClientRect(), shown = b.top + a.clientTop + a.clientHeight;
+      if (r.top < b.top - 0.5 || r.bottom > shown + 0.5) cut = 'cut by .' + a.className.split(' ')[0] + ' (' + Math.round(r.bottom - shown) + ' px)';
+    }
+    const lis = [...k.querySelectorAll('li')];
+    return { cut, said, hints: lis.length, keyed: lis.filter((li) => li.querySelector('kbd')).length, wrapped: lis.filter((li) => li.getClientRects().length > 1).length };
+  });
+  if (hasHelp) await page.click(help);
+  const inBody = await page.evaluate(() => !!document.querySelector('[data-hs-win="inventory"] .hw-inv .hs-help-keys, [data-hs-win="inventory"] .hw-inv .hw-keys'));
+  return { hasHelp, keys, inBody };
+}
+
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot }) => {
     /* mutant-rules-start */
@@ -379,30 +404,10 @@ async function checks(overrides, shots, opts) {
              (it was 97 px), beside the whole doll. Tyler 2026-11-17 put every worn slot first (AW-100): this read three rows beside a doll
              cut after its second row; the doll's column now runs the window's height and the bag shares it with its foot and tools. */
           if (foot.foot === null || foot.foot > foot.win || foot.tools === null || foot.tools > foot.win || foot.scroll < 2 * 44 + 4 + 8 || !foot.doll) fails.push('AW-62 Inventory at 1366x768 reads ' + JSON.stringify(foot));
-          /* THE BAG'S KEYS STAND WHOLE (lane/a-text-polish): they sat at the end of the bag's scroll and its edge cut the third line at
-             1366x768. Behind the ?, every hint shows, no scrolling box the list sits in cuts it, and it ends inside the window; at rest none
-             is in the body. Measured, not snapshotted. A bag with no ? has no way to its keys: that is this rule's red, never a page
-             step that throws (release v0.2.131 in-page-18: the "AW-94 the header has no ?" mutant crashed here as HARNESS). */
-          const help = '[data-hs-win="inventory"] [data-hs-help]';
-          const hasHelp = !!(await page.$(help));
-          if (!hasHelp) fails.push('AW-62 the bag has no ? in its header, so its keys cannot be read');
-          if (hasHelp) await page.click(help);
-          const keys = await page.evaluate(() => {
-            const w = document.querySelector('[data-hs-win="inventory"]'), k = w.querySelector('.hs-help-keys');
-            if (!k || !k.getClientRects().length) return { cut: 'not shown' };
-            const r = k.getBoundingClientRect();
-            let cut = r.bottom > w.getBoundingClientRect().bottom + 0.5 ? 'past the window' : null;
-            for (let a = k.parentElement; a && a !== w && !cut; a = a.parentElement) {
-              if (getComputedStyle(a).overflowY === 'visible') continue;
-              const b = a.getBoundingClientRect(), shown = b.top + a.clientTop + a.clientHeight;
-              if (r.top < b.top - 0.5 || r.bottom > shown + 0.5) cut = 'cut by .' + a.className.split(' ')[0] + ' (' + Math.round(r.bottom - shown) + ' px)';
-            }
-            const lis = [...k.querySelectorAll('li')];
-            return { cut, hints: lis.length, keyed: lis.filter((li) => li.querySelector('kbd')).length, wrapped: lis.filter((li) => li.getClientRects().length > 1).length };
-          });
-          if (hasHelp) await page.click(help);
-          const inBody = await page.evaluate(() => !!document.querySelector('[data-hs-win="inventory"] .hw-inv .hs-help-keys, [data-hs-win="inventory"] .hw-inv .hw-keys'));
-          if ((hasHelp && (keys.cut || keys.hints !== 9 || keys.keyed !== 9 || keys.wrapped)) || inBody) fails.push('AW-62 the bag\'s keys at 1366x768 read ' + JSON.stringify({ keys, inBody }));
+          /* THE BAG'S ? OPENS WITH NO KEYS ON A TOUCH SCREEN, which has none to press (window-head.js keysHtml); a computer's list is read below. */
+          const { hasHelp, keys, inBody } = await bagKeys(page);
+          if (!hasHelp) fails.push('AW-62 the bag has no ? in its header, so its help cannot be read');
+          else if (keys.cut !== 'not shown' || !keys.said || inBody) fails.push('AW-62 behind the bag\'s ? a touch screen reads ' + JSON.stringify({ keys, inBody }) + ', want its help line and no keys');
           await page.keyboard.press('b');
           /* the Hunts how-to stands aside for a card there, and comes back */
           if (await openWin(page, 'h', 'hunts')) {
@@ -835,6 +840,16 @@ async function checks(overrides, shots, opts) {
         await page.evaluate(() => { const h = document.querySelector('[data-hs-win="hunts"] .hs-help'); if (h) h.click(); });
         await page.waitForTimeout(150);
         await shot(page, 'header-922-help');
+      }
+      await ctx.close();
+    }
+    { // AW-62 on a computer: the bag's keys, whole behind its ?
+      const { ctx, page, up } = await open({ computer: true, viewport: { width: 1366, height: 768 } });
+      if (!up || !(await openWin(page, 'b', 'inventory')) || !(await wait(page, () => { const w = document.querySelector('[data-hs-win="inventory"] .iv-well'); return !!w && w.getBoundingClientRect().height > 0; }))) fails.push('AW-62 the Inventory did not open on a computer');
+      else {
+        const { hasHelp, keys, inBody } = await bagKeys(page);
+        if (!hasHelp) fails.push('AW-62 the bag has no ? in its header on a computer, so its keys cannot be read');
+        else if (keys.cut || keys.hints !== 9 || keys.keyed !== 9 || keys.wrapped || inBody) fails.push('AW-62 the bag\'s keys on a computer at 1366x768 read ' + JSON.stringify({ keys, inBody }));
       }
       await ctx.close();
     }

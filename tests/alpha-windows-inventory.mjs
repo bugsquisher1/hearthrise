@@ -609,7 +609,8 @@ async function checks(overrides, shots, opts) {
         const want = '2 heavy, ' + share(VITALS.heavyHpPermille, 2) + ' max HP · 1 medium, more blows miss · 1 light, ' + share(VITALS.lightManaPermille, 1) + ' max mana';
         if ((await weightsLine()) !== want) fails.push('AW-34 the worn-weight line reads ' + JSON.stringify(await weightsLine()) + ', want ' + JSON.stringify(want));
         if (shots) await shot(page, 'armour-weight-1440x900-doll');
-        await page.hover('.hw-slot[data-slot="helmet"]');
+        await page.tap('.hw-slot[data-slot="helmet"]');
+        await wait(page, () => document.querySelector('.hw-tip.is-on'), null, 1500).catch(() => null);
         const tip = await page.evaluate(() => { const t = document.querySelector('.hw-tip.is-on .hw-tip-weight'); return t ? t.textContent + '|' + [...t.nextElementSibling.children].map((e) => e.textContent).join('|') : null; });
         if (!tip || !tip.startsWith(['Heavy Armor', 'Max Health', share(VITALS.heavyHpPermille, 1), 'Total, Full Set of ' + ARMOUR_SLOTS.length, share(VITALS.heavyHpPermille, ARMOUR_SLOTS.length)].join('|')))
           fails.push('AW-34 the worn plate helmet\'s tooltip weight line reads ' + JSON.stringify(tip));
@@ -625,17 +626,16 @@ async function checks(overrides, shots, opts) {
           await page.mouse.move(2, 2);
           for (const [id, stat, delta, name] of [['kingstooth', 'Damage to Vermin Monsters+7%', '+7% Damage to Vermin Monsters', 'compare-kingstooth'],
             ['cauldron_lid', 'Fire Damage Taken−6.5%', '−6.5% Fire Damage Taken', 'compare-cauldron-lid']]) {
-            const read = await page.evaluate((x) => {
-              const p = document.querySelector('[data-hs-win="inventory"] .hw-pocket[data-item="' + x + '"]');
-              if (!p) return null;
-              p.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+            await page.tap('[data-hs-win="inventory"] .hw-pocket[data-item="' + id + '"]', { timeout: 4000 }).catch(() => null);
+            await page.waitForTimeout(150);
+            const read = await page.evaluate(() => {
               const tip = document.querySelector('.hw-tip.is-on');
               /* the compare is ONE child of the tip, its "vs" line with its list, so a short screen's two columns never split them (item-tip.js) */
               const list = tip && tip.querySelector('.hw-tip-delta'), block = list && list.parentElement;
               return tip ? { stats: Array.from(tip.querySelectorAll('.hw-tip-stats:not(.hw-tip-perks) dt')).map((d) => d.textContent + d.nextElementSibling.textContent),
                 gains: Array.from(tip.querySelectorAll('.hw-tip-delta .is-gain')).map((l) => l.textContent),
                 oneBlock: !!(block && block !== tip && block.parentElement === tip && block.querySelector('.hw-tip-cmp')) } : null;
-            }, id);
+            });
             if (!read || !read.stats.includes(stat) || !read.gains.includes(delta)) fails.push('AW-21 the ' + id + ' tip in the bag reads ' + JSON.stringify(read) + ', want the stat "' + stat + '" and the gain "' + delta + '"');
             if (read && !read.oneBlock) fails.push('AW-21 the ' + id + ' tip\'s compare is not one block with its "vs" line: two columns can split them');
             if (shots) await shot(page, name + '-1440x900-bag-tip');
@@ -646,11 +646,9 @@ async function checks(overrides, shots, opts) {
           await pushEnvelope(page, s);
         }
         /* THE TIP GOES WITH ITS WINDOW (designer re-read 2026-11-11: a bag tip stood over the World after B closed the bag, through mouse moves and a hunt start).
-           A tip the pointer is not on (the bag's keyboard cursor shows one: actions.js focusCursor) gets no mouseout when its window goes, so the
-           pointer is moved off the bag first and the pocket's tip is raised as the cursor raises it. */
-        await page.mouse.move(2, 2);
-        const raised = await page.evaluate(() => { const p = document.querySelector('[data-hs-win="inventory"] .hw-pocket[data-item]'); if (!p) return false;
-          p.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })); return !!document.querySelector('.hw-tip.is-on'); });
+           A finger leaves no pointer behind, so nothing but the close puts the card away: a tap raises it as a player's does. */
+        await page.tap('[data-hs-win="inventory"] .hw-pocket[data-item]', { timeout: 4000 }).catch(() => null);
+        const raised = await wait(page, () => document.querySelector('.hw-tip.is-on'), null, 1500);
         if (!raised) fails.push('AW-34 no bag pocket raised its tooltip');
         await page.keyboard.press('b');
         await page.waitForTimeout(450);
@@ -781,7 +779,7 @@ async function checks(overrides, shots, opts) {
         /* The context menu and the tooltip, for the visual gate. */
         if (shots) {
           await page.waitForTimeout(500);
-          await page.hover('.hw-pocket[data-item="steel_sword"]');
+          await page.tap('.hw-pocket[data-item="steel_sword"]');
           await page.waitForTimeout(200);
           await shot(page, 'alpha-1440x900-bag-tooltip');
           await page.click('.hw-pocket[data-item="cooked_trout"]', { button: 'right' });
@@ -1278,7 +1276,7 @@ async function checks(overrides, shots, opts) {
         await page.mouse.move(2, 380);
         await page.waitForTimeout(150);
         await shot(page, 'armour-weight-844x390-doll');
-        await page.hover('.hw-slot[data-slot="helmet"]');
+        await page.tap('.hw-slot[data-slot="helmet"]');
         await page.waitForTimeout(150);
         await shot(page, 'armour-weight-844x390-doll-tip');
       } else fails.push('AW-34 the 844x390 Inventory did not open');

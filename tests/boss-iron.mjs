@@ -223,7 +223,7 @@ async function checks(overrides, shots, opts) {
         if (calls.length !== 1 || calls[0].p_call !== 'rat_king' || calls[0].p_fights !== 39 || calls[0].p_price !== 0) fails.push('BI-3 one press sent ' + JSON.stringify(calls));
       }
       await done('BI-3', it);
-    }, ...[['under the boss\'s Level', LOW, /Defeat is likely\./]].map(([what, o, asks]) => async () => {
+    }, ...[['under the boss\'s Level', LOW, /may be too hard\./]].map(([what, o, asks]) => async () => {
       if (!runs('BI-4')) return;
       const it = await show('BI-4', SIZES[0], o), { page, s } = it;
       if (it.ok) {

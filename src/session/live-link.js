@@ -81,7 +81,7 @@ export function loadLiveEngine() {
 const IDLE = Object.freeze({
   running: () => false, ended: () => false, stalled: () => false, failed: () => null, end: () => null, bossFell: () => null, seededUntil: () => null,
   seed: () => false, stop() {}, catchingUp: () => false, behindMs: () => 0,
-  openCasts: () => [], sameSetup: () => false, peersStale: () => false, reconcile: () => 'unknown', check: () => 'unknown',
+  openCasts: () => [], sameSetup: () => false, peersStale: () => false, friendsMoved: () => false, reconcile: () => 'unknown', check: () => 'unknown',
   worldAt: () => null, selfUnit: () => null, catchUpSlice: () => null, advance: () => 0, reseed: () => null,
 });
 
@@ -321,9 +321,9 @@ export class LiveLink {
       const same = this.engine.sameSetup(body.hunt_live);
       const v = same ? this._judge({ world_swing: i.world_swing, world_hash: i.world_hash, seeds: body.hunt_live.seeds }) : null;
       if (v === 'match' || v === 'ahead') return;
-      /* Off the server's world: restart from it, eased (never fed: the swings it runs to catch up are
-         already in the past). */
+      /* Off the server's world: restart from it, eased (never fed: the swings it runs to catch up are already in the past). */
       if (v === 'diverged') this._noteDiff(i);
+      if (this._off && this.engine.friendsMoved(body.hunt_live)) this._saves.pop();   // a friend's new Level is no other engine (_saved)
       if (this._apart()) return;   // given up: from()'s _fail
       this._reseed(body.hunt_live, now);
     } else if (body.hunt_check && (this.engine.running() || this.engine.ended())) {
@@ -355,7 +355,7 @@ export class LiveLink {
     return v;
   }
 
-  /* A save the prediction ran to by itself: agreed, or off (counted at the commit: a peer's Level gained with it restarts without a second verdict). */
+  /* A save the prediction ran to by itself: agreed, or off, counted at the commit. One a friend's new Level explains (never foreseen: frozen) is taken back off (_take). */
   _saved(v, swing) {
     if (this._off || swing <= this._from || (v !== 'match' && v !== 'diverged')) return;
     this._off = v === 'diverged'; this._from = swing;

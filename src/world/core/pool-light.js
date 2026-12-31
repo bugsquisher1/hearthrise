@@ -12,6 +12,8 @@
 import { POOL, FLASH, LIT_PROPS, LIT_SPOTS, PANES } from '../../data/world/pool-light.js';
 
 const RAYS = 720;
+/* a shadow's edge on the floor: the rays to each side that share it, so it fades over an angle */
+const SOFT = 40, BIN = 4;
 
 /** An integer hash of three numbers, the same on every client. */
 export function hash3(a, b, c) {
@@ -24,6 +26,8 @@ export function hash3(a, b, c) {
  * A pool's steps over a (2r+1) x (2ry+1) grid about its middle: `steps` at the middle, 0 outside. `wall(px, py)` says whether an offset from
  * the middle (art px) is rock (1) or rock with no floor beside it (2); a ray goes `deep` px into the first and stops at the second, so the face
  * of a wall is lit and what is behind it is not. `from`: how far under the middle the rays start (a torch hangs on the wall it lights from).
+ * On open floor a wall's shadow has a soft edge: a px there gets the share of the rays round its own that reach it (a torch low on a wall that
+ * sticks out left the floor beside it dark to a line as straight as the wall, 2026-12-31).
  */
 export function poolLevels({ r, steps = POOL.steps, rag = POOL.rag, squash = POOL.squash, seed = 0, wall = null, deep = 0, from = 0 }) {
   const ry = Math.round(r / squash), w = 2 * r + 1, h = 2 * ry + 1, out = new Uint8Array(w * h);
@@ -41,6 +45,14 @@ export function poolLevels({ r, steps = POOL.steps, rag = POOL.rag, squash = POO
       if (m === 2 || into > deep) { reach[i] = d; break; }
     }
   }
+  /* how many of a ray's neighbours get as far as each BIN px of its way */
+  const bins = Math.ceil((r + from + rag) / BIN) + 2, some = wall ? new Uint8Array(RAYS * bins) : null;
+  if (some) for (let b = 0; b < bins; b++) {
+    let n = 0;
+    const lit = (i) => (reach[(i + RAYS) % RAYS] > b * BIN ? 1 : 0);
+    for (let i = -SOFT; i <= SOFT; i++) n += lit(i);
+    for (let i = 0; i < RAYS; i++) { some[i * bins + b] = n; n += lit(i + SOFT + 1) - lit(i - SOFT); }
+  }
   /* a view opens on several pools at once, so a px costs a root and an angle, no more */
   const far = (r + rag) * (r + rag), turn = (dy, dx) => Math.floor(((Math.atan2(dy, dx) + Math.PI) / (Math.PI * 2)) * RAYS) % RAYS;
   const level = (d) => Math.max(0, Math.min(steps, Math.ceil(steps * (1 - d / r))));
@@ -55,7 +67,11 @@ export function poolLevels({ r, steps = POOL.steps, rag = POOL.rag, squash = POO
       const d = Math.sqrt(q), n = level(d + least), away = wall ? Math.sqrt(dx * dx + ey * ey) : 0;
       if (away <= near && n === level(d + most)) { out[y * w + x] = n; continue; }
       const i = turn(dy, dx);
-      if (away > near && away > reach[from ? turn(ey, dx) : i]) continue;
+      if (away > near && some) {
+        const j = from ? turn(ey, dx) : i, share = some[j * bins + Math.floor(away / BIN)] / (2 * SOFT + 1);
+        if (share > 0 && share < 1 && !wall(dx, dy)) { out[y * w + x] = Math.max(0, Math.ceil(steps * (1 - (d + wander[i]) / r) * share - 0.5 * (1 - share))); continue; }
+        if (away > reach[j]) continue;
+      }
       out[y * w + x] = level(d + wander[i]);
     }
   }

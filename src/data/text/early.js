@@ -269,6 +269,7 @@ export const EARLY_TEXT = Object.freeze({
   why_low_gear_do: 'upgrade {name}\'s gear before going back',
   why_deep: 'Your setup was fine, but Depth {depth} was too deep for it.',
   why_deep_plain: 'Your setup was fine, but the hunt went too deep for it.',
+  why_danger: 'This ground\'s Danger, {danger}, grows with every Depth past {n}.',
   why_deep_do: 'lower the Depth Limit, or come back at a higher Level',
   watch: 'Watch Replay',
   watch_title: 'Death Replay',
@@ -324,7 +325,6 @@ export const EARLY_TEXT = Object.freeze({
   sp_cost: 'Cost per Meal',
   sp_deep: 'Each Kill in {ground}',
   sp_depth: 'Depth {n}',
-  sp_foes: 'Enemies',   // how strong they are, against Depth 1
   sp_xp: 'XP',
   sp_gold: 'Gold',
 });

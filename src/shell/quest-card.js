@@ -150,8 +150,8 @@ const ledCard = (q, leader) => ({ ...base(q), part: 'led', text: t('hunts.off_fo
 
 const tabOfHero = (cs) => ['.char-tab[data-slot="' + cs.slot + '"] .char-tab-main', '.char-tab[data-slot="' + cs.slot + '"]'];
 
-/* an older phone's press on a hunting ground reads Enter with Party (played on one, 2026-12-30: the card named a Start Hunt that wasn't there) */
-export const olderText = (q, text) => (['meal', 'gear'].includes(q.id) ? say(q, '_list') : text.replace('**' + t('hunts.enter_party') + '**', '**' + t('controls.enter_with_party') + '**'));
+/* an older phone cooks and shops from lists of its own: those two cards name its presses (played on one, 2026-12-30) */
+export const olderText = (q, text) => (['meal', 'gear'].includes(q.id) ? say(q, '_list') : text);
 
 function openCard(ctx, q, top, stand) {
   const def = QUEST_BY_ID[q.id], row = def.card && ROWS[def.card], here = top === def.win;

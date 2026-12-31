@@ -351,7 +351,7 @@ async function checks(overrides) {
       const d = await dropsOf(page);
       const want = [['Rat Tail', 'every win'], ['Kingstooth', '1.23% a win'], ['Rat King\'s Crown', '0.14% a win']];
       if (d.head !== 'Possible Drops' || JSON.stringify(d.rows) !== JSON.stringify(want)) fails.push('BW-9 the drops read ' + JSON.stringify(d) + ', want the server\'s three rows and odds');
-      const wantDanger = ['The Rat King: Level 10 vs. lowest hero Level 6. Likely defeat.', 'No tank. Bring a hero with a sword and a shield.',
+      const wantDanger = ['The Rat King: Level 10 vs. lowest hero Level 6. It may be too hard.', 'No tank. Bring a hero with a sword and a shield.',
         'No healer. Bring one, or stock the best food.', 'No food on 1 hero\'s bar'];
       const before = await dangerOf(page);
       if (JSON.stringify(before) !== JSON.stringify(wantDanger)) fails.push('BW-9 a weak party reads ' + JSON.stringify(before) + ' before the press');
@@ -375,7 +375,7 @@ async function checks(overrides) {
       /* his Level is the one Enemies shows: a Level 12 hero, under the server's 25 and over his 10, is not told to expect a loss, even with
          no tank and no healer beside him, the room the server's own figures count as lost */
       const over = await open(PARTY(0), QUOTE({ danger: { boss_level: 25, under: 2, lowest: 12, tank: false, healer: false, no_food: 0 } }));
-      if ((await dangerOf(over.page)).some((x) => /Likely defeat/.test(x))) fails.push('BW-9 a Level 12 hero over his Level 10 reads ' + JSON.stringify(await dangerOf(over.page)));
+      if ((await dangerOf(over.page)).some((x) => /may be too hard/.test(x))) fails.push('BW-9 a Level 12 hero over his Level 10 reads ' + JSON.stringify(await dangerOf(over.page)));
       await over.ctx.close();
       const q = QUOTE({}); delete q.drops; delete q.danger;
       const old = await open(PARTY(0), q);
@@ -528,10 +528,10 @@ async function checks(overrides) {
       want('BW-6', 'addsHealer', /^Lost with adds alive, boss at 41% HP\nHeals cast: 2\n/);
       want('BW-6', 'addsTank', /^Lost with adds alive, boss at 41% HP\nChallenge casts: 1\n/);
       want('BW-6', 'chiefAdds', /^Lost with adds alive, boss at 41% HP\nArea attacks cast: 3\nTip: Kill the adds first and heal the heroes under attack$/);
-      want('BW-6', 'chiefEnrage', /^Lost with the boss enraged at 23% HP\nFood eaten: 2\nTip: Better tank armor, earlier food, faster heals$/);
+      want('BW-6', 'chiefEnrage', /^Lost with the boss enraged at 23% HP\nFood eaten: 2\nTip: Eat earlier, heal sooner and wear better armor$/);
       want('BW-6', 'chiefEnrageCh', /^Lost with the boss enraged at 23% HP\nChallenge casts: 3\n/);
-      want('BW-6', 'krellEnrage', /^Lost with the boss enraged at 23% HP\nChallenge casts: 4\nTip: Better tank armor, earlier food, faster heals$/);
-      want('BW-6', 'krellEnrageHealer', /^Lost with the boss enraged at 23% HP\nHeals cast: 5\nTip: .*faster heals$/);
+      want('BW-6', 'krellEnrage', /^Lost with the boss enraged at 23% HP\nChallenge casts: 4\nTip: Eat earlier, heal sooner and wear better armor$/);
+      want('BW-6', 'krellEnrageHealer', /^Lost with the boss enraged at 23% HP\nHeals cast: 5\nTip: Eat earlier, heal sooner and wear better armor$/);
       want('BW-6', 'krellAdds', /^Lost with adds alive, boss at 41% HP\nChallenge casts: 2\nTip: Kill the adds first/);
       /* NO LINE TELLS A PLAYER TO TURN CHALLENGE ON OR OFF (Tyler 2026-11-14: "the player should decide whether or not challenge should be on") */
       for (const [k, x] of Object.entries(l)) if (/Challenge (off|on)|off your tank|Keep Challenge|Take Challenge/.test(x || '')) fails.push('BW-6 ' + k + ' tells the player what to do with Challenge: ' + JSON.stringify(x));

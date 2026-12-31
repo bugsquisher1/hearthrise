@@ -10,7 +10,7 @@
 // patchDepth(root, ctx, sc, v)   after every patch of the page. sc.guide, sc.gtab, sc.cmp, sc.stat: the guide's own place; sc.seen: the Depth being read
 // actDepth(sc, action, el, repage)  the section's and the guide's presses. None of them sends anything.
 // ════════════════════════════════════════════════════════════════════════
-import { dangerSays, dangerTip } from './danger-words.js';
+import { dangerSays, dangerTip, earlyOf } from './danger-words.js';
 import '../../data/text/late/depth.js';
 import { text, attr, cls, prop } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -93,7 +93,7 @@ export function patchDepth(root, ctx, sc, v) {
   patchPerf(det, v.bests && v.bests.grounds[hunt], !!v.party && v.party.seats.length > 1);
   prop(box, 'hidden', !f);
   wirePlates(det); limitPlace(det);
-  if (f) { patchDanger(box, risk === 'bold' ? hunt : ''); patchSection(box, ctx, sc, hunt, f); }
+  if (f) { patchDanger(box, risk === 'bold' || earlyOf(hunt) ? hunt : ''); patchSection(box, ctx, sc, hunt, f); }
   patchLoot(root, ctx, sc, hunt, f, () => ctx.refresh('hunts'));
   patchCompare(root, ctx, sc, v);
   attr(box.querySelector('.hd-guide'), 'aria-pressed', String(!!sc.guide && !!f));
@@ -123,7 +123,7 @@ function patchSection(box, ctx, sc, hunt, f) {
   HELD.set(box, { f, sc, ctx });
   /* on a return the readings say the sentence over the picture in numbers: where the page is too short for both, it is their tooltip (hunts-iron.css) */
   if (first) hover(box.querySelector('.hd-trip'), () => { const g = HELD.get(box).f; return g.last === null || g.live ? '' : tipCard(t('depth.head'), '', tipLine(returnWords(g))); });
-  if (first) hover(box.querySelector('.hd-read'), () => { const h = HELD.get(box); return tipCard(t('depth.tip_title'), t('depth.tip_sub'), tipLine(t('depth.tip_rows')) + tipLine(previewWords(h.f))); });
+  if (first) hover(box.querySelector('.hd-read'), () => { const h = HELD.get(box); return tipCard(t('depth.tip_title'), t('depth.tip_sub'), tipLine(t('depth.tip_rows')) + tipLine(t('depth.per_hour')) + tipLine(previewWords(h.f))); });
   /* a hidden tab has no width: its picture waits for the tab */
   const wide = Math.floor(box.clientWidth / 2);
   if (wide < 80) return;

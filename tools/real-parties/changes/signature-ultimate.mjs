@@ -5,8 +5,7 @@
 //   SU_FOR=battering_ram    with own: whose tree the points go in
 //   SU_SIG=pikemans_gauntlets  the Signature worn ('' for none)
 //   SU_NEEDS=flame_strike   abilities put on the bar first when the hero has none of them
-//   SU_RULE='{"ms":3000}'   the Signature's own rule changed (what a proposal would do), on `reacts` or on the Ultimate's row
-//   SU_ROW='{"hitPm":1500}' the Ultimate's own row changed
+// A changed number is tried on a copy of the game: --root COPY.
 
 const env = process.env, OWN = (env.SU_BIG || '').startsWith('own:') ? env.SU_BIG.slice(4) : null, BIG = OWN ? env.SU_FOR : env.SU_BIG;
 const SIG = env.SU_SIG || null, NEEDS = (env.SU_NEEDS || '').split(',').filter(Boolean);

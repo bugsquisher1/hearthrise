@@ -1132,6 +1132,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         await page.click(POCKET);
         await page.waitForTimeout(200);
         if ((await strip()) !== 'Use') fails.push('TW-9 the bundle\'s strip offers ' + JSON.stringify(await strip()));
+        await page.mouse.move(2, 2);   // off the piece the press left it on, so the hover is a new one
         await page.hover(POCKET);
         const USED = t('panes.used_for');
         await wait(page, (u) => (document.querySelector('.hw-tip.is-on')?.textContent || '').includes(u), USED, 3000);

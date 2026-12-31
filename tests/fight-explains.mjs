@@ -127,7 +127,7 @@ async function checks(overrides, shots) {
           await at.hover();
           const said = await tipOf(page);
           if (!re.test(said)) fails.push('FE-2 ' + where + ' hovered says ' + JSON.stringify(said));
-          if (id === 'prep' && !/Shortcut: P/.test(said)) fails.push('FE-2 Hunt prep names no key');
+          if (/Shortcut/.test(said)) fails.push('FE-2 ' + where + ' names a key on a touch screen');
           if (id === 'stance' && val === 'offensive') await shot(page, '2-tip-style-' + tag);
           if (id === 'distance') await shot(page, '2-tip-distance-' + tag);
           if (id === 'prep') await shot(page, '2-tip-prep-' + tag);

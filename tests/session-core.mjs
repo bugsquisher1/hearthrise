@@ -2680,6 +2680,10 @@ async function rules(M) {
     const put = calls.filter((x) => x[0] === 'hr_account_coach' && (x[1].p_read.length || x[1].p_taught.length)).map((x) => x[1]);
     if (put.length !== 1 || JSON.stringify(put[0].p_taught) !== '["first_kill"]' || put[0].p_read.length || typeof put[0].p_idem !== 'string')
       return 'the mark sent ' + JSON.stringify(put);
+    /* a reader that throws is told in the console, and the next reader still hears */
+    { const err = console.error, told = []; let heard = 0; console.error = (...a) => told.push(a.join(' '));
+      const off = [c.subscribe(() => { throw new Error('planted'); }), c.subscribe(() => heard++)]; c._changed(); console.error = err; for (const f of off) f();
+      if (heard !== 1 || !/planted/.test(told.join())) return 'a reader that threw: heard ' + heard + ', told ' + JSON.stringify(told); }
     /* a stale answer (an older version) never takes a taught card back */
     row = { read: [], taught: [], v: 1 };
     await c._send([], []);
@@ -3928,6 +3932,7 @@ const MUTANTS = [
   ['the pick is not sent (ACC-5)', 'src/session/account-session.js', "        p_set: typeof set === 'string' ? set.slice(0, 32) : null, p_idem: key || newIdem() });", "        p_set: null, p_idem: key || newIdem() });"],
   ['a hero is handed no coach (ACC-5)', 'src/session/account-session.js', 'Object.assign(cs, { accountCoach: this.coach });', ''],
   ['the roster never says a hero is hunting', 'src/session/roster-read.js', '    doing: doingOf(body),\n', '    doing: null,\n'],
+  ['a coach reader\'s fault is told nowhere (ACC-COACH)', 'src/session/account-coach.js', "console.error('[coach] a listener failed', e);", ''],
   ['a stale coach answer takes a card back (ACC-COACH)', 'src/session/account-coach.js', '|| b.v < this.v) return false;', ') return false;'],
   ['a mark resends what the account already holds (ACC-COACH)', 'src/session/account-coach.js', "const add = set ? ids(cardIds).filter((id) => !set.has(id)) : [];", 'const add = set ? ids(cardIds) : [];'],
   ['a bar card is taught for every hero (ACC-COACH)', 'src/session/account-coach.js', "  return !!card && card.anchor === 'action_bar';", '  return false;'],

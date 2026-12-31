@@ -909,8 +909,8 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const end = await look(true);
         const ok = slid && got.value === 'grain_beetle' && got.first && got.first.h >= 36 && ['head', 'first', 'note', 'gold'].every((k) => got[k] && got[k].on && (k === 'note' || k === 'head' || got[k].hit))
           && end.effects && end.effects.on && end.effects.hit;
-        if (!ok) fails.push('HS-29 at  the fight sheet does not hold its head, the First target and the gold to keep, or its Effects door is out of reach: ' + JSON.stringify({ slid, ...got, ...end }));
-        if (shots) await page.screenshot({ path: join(shots, 'hunt--first-target.png') });
+        if (!ok) fails.push('HS-29 at ' + tag + ' the fight sheet does not hold its head, the First target and the gold to keep, or its Effects door is out of reach: ' + JSON.stringify({ slid, ...got, ...end }));
+        if (shots) await page.screenshot({ path: join(shots, 'hunt-' + tag + '-first-target.png') });
       }
       await ctx.close();
     }
@@ -1338,21 +1338,21 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         /* placement settles over a few frames (a fold resizes the widget, the stack follows): read once it has */
         let got = await read();
         for (const end = Date.now() + LOAD_MS; Date.now() < end && (got.folded.tally === null || (narrow && got.cross.length)); got = await read()) await sleep(100);
-        if (got.folded.tally === null) fails.push('HS-28 [] CONTROL: the held task put no Tally on screen');
-        if (!got.field) fails.push('HS-28 [] no World, hunt bar or action bar to measure');
+        if (got.folded.tally === null) fails.push('HS-28 [' + tag + '] CONTROL: the held task put no Tally on screen');
+        if (!got.field) fails.push('HS-28 [' + tag + '] no World, hunt bar or action bar to measure');
         const want = narrow ? true : false;
-        for (const id of ['party', 'analyzer', 'tally']) if (got.folded[id] !== want) fails.push('HS-28 [] the ' + id + ' starts ' + (got.folded[id] ? 'folded' : 'open') + ' (want ' + (want ? 'folded' : 'open') + ')');
-        if (narrow && got.cross.length) fails.push('HS-28 [] widgets cross the centre of the fight ' + JSON.stringify(got.field) + ': ' + got.cross.join(', '));
+        for (const id of ['party', 'analyzer', 'tally']) if (got.folded[id] !== want) fails.push('HS-28 [' + tag + '] the ' + id + ' starts ' + (got.folded[id] ? 'folded' : 'open') + ' (want ' + (want ? 'folded' : 'open') + ')');
+        if (narrow && got.cross.length) fails.push('HS-28 [' + tag + '] widgets cross the centre of the fight ' + JSON.stringify(got.field) + ': ' + got.cross.join(', '));
         if (narrow) {
           /* folded, the Tally's title still says the server's count */
           const sum = await page.evaluate(() => { const e = document.querySelector('[data-hs-widget="tally"] .hs-tally-sum'); return e && e.getClientRects().length ? e.textContent : null; });
-          if (sum !== '4/120') fails.push('HS-28 [] the folded Tally\'s title reads ' + JSON.stringify(sum) + ' (want the server\'s 4/120)');
+          if (sum !== '4/120') fails.push('HS-28 [' + tag + '] the folded Tally\'s title reads ' + JSON.stringify(sum) + ' (want the server\'s 4/120)');
           await page.click('.ht-bar [data-hs-act="details"]');
           const opened = await wait(page, () => { const a = document.querySelector('[data-hs-widget="analyzer"]'); return !!a && !a.classList.contains('is-folded'); }, null, 4000);
-          if (!opened) fails.push('HS-28 [] Hunt details did not open the folded analyzer');
+          if (!opened) fails.push('HS-28 [' + tag + '] Hunt details did not open the folded analyzer');
         }
-        if (shots) await page.screenshot({ path: join(shots, 'hunt--alone.png') });
-      } else fails.push('HS-28 [] the screen did not mount');
+        if (shots) await page.screenshot({ path: join(shots, 'hunt-' + tag + '-alone.png') });
+      } else fails.push('HS-28 [' + tag + '] the screen did not mount');
       await ctx.close();
     }
 
@@ -1381,7 +1381,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           const chat = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="chat"]'), b = document.querySelector('.hb-bar');
             if (!w || !b) return null; const q = w.getBoundingClientRect(), r = b.getBoundingClientRect();
             return { left: q.left < innerWidth / 2, low: q.bottom > innerHeight / 2, over: q.left < r.right && r.left < q.right && q.top < r.bottom && r.top < q.bottom }; });
-          if (!chat || !chat.left || !chat.low || chat.over) fails.push('HS-26 at  the chat does not open bottom-left clear of the bar: ' + JSON.stringify(chat));
+          if (!chat || !chat.left || !chat.low || chat.over) fails.push('HS-26 at ' + tag + ' the chat does not open bottom-left clear of the bar: ' + JSON.stringify(chat));
           await page.keyboard.press('Escape');
           await wait(page, () => !document.querySelector('[data-hs-win="chat"]:not(.is-leaving)'));
         }
@@ -1394,20 +1394,20 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
           let r;
           for (const end = Date.now() + LOAD_MS; ;) { r = await cover(); if ((r.n && !r.hits.length) || Date.now() > end) break; await sleep(100); }
-          if (!r.n) fails.push('HS-26 at  no window docked after ' + key);
-          if (r.hits.length) fails.push('HS-26 at  the docked ' + r.hits.join(', ') + ' covers the analyzer');
-          if (vp.width >= 1920 && id === 'shop' && !r.shown) fails.push('HS-26 at  the analyzer hid with the Shop docked instead of moving beside it');
-          if (shots) await page.screenshot({ path: join(shots, 'hunt--docked-' + id + '.png') });
+          if (!r.n) fails.push('HS-26 at ' + tag + ' no window docked after ' + key);
+          if (r.hits.length) fails.push('HS-26 at ' + tag + ' the docked ' + r.hits.join(', ') + ' covers the analyzer');
+          if (vp.width >= 1920 && id === 'shop' && !r.shown) fails.push('HS-26 at ' + tag + ' the analyzer hid with the Shop docked instead of moving beside it');
+          if (shots) await page.screenshot({ path: join(shots, 'hunt-' + tag + '-docked-' + id + '.png') });
         }
         /* ...and a hidden analyzer waits only while the dock is wide: every window closed, it is drawn again */
         for (let k = 0; k < 4; k++) { await page.evaluate(() => { const c = document.querySelector('.hs-win:not(.is-leaving):not(.is-floating):not(.is-modal) .hs-close'); if (c) c.click(); }); await sleep(250); }
         let back;
         for (const end = Date.now() + LOAD_MS; ;) { back = await cover(); if ((!back.n && back.shown) || Date.now() > end) break; await sleep(100); }
-        if (back.n) fails.push('HS-26 at  CONTROL: Escape left ' + back.n + ' window(s) docked');
-        else if (!back.shown) fails.push('HS-26 at  the analyzer stays hidden with every window closed');
+        if (back.n) fails.push('HS-26 at ' + tag + ' CONTROL: Escape left ' + back.n + ' window(s) docked');
+        else if (!back.shown) fails.push('HS-26 at ' + tag + ' the analyzer stays hidden with every window closed');
         const insets = await page.evaluate(() => window.__insets);
         /* Desktop only: the phone sheet hides the top bar's ground name (hunt.css), which moved the inset before r11 too. */
-        if (!phone && insets.length) fails.push('HS-26 at  docking a window moved the camera inset: ' + insets.slice(0, 2).join(' -> '));
+        if (!phone && insets.length) fails.push('HS-26 at ' + tag + ' docking a window moved the camera inset: ' + insets.slice(0, 2).join(' -> '));
       } else fails.push('HS-26 the analyzer did not mount at ' + tag);
       await ctx.close();
     }
@@ -1785,7 +1785,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         s.residueLate = false;
         if (s.lateResidue) s.env.client_state = Object.assign({}, s.env.client_state, s.lateResidue);
         await pushEnvelope(page, s);
-        if (!putGone || !crossed) fails.push('HS-25 the  card ' + (putGone ? 'blinked out on a re-read that crossed its residue put' : 'was never put'));
+        if (!putGone || !crossed) fails.push('HS-25 the ' + tag + ' card ' + (putGone ? 'blinked out on a re-read that crossed its residue put' : 'was never put'));
         const got = await page.evaluate(() => {
           const v = (k) => { const d = document.querySelector('[data-hs-win="hunt-summary"] [data-stat="' + k + '"]'); return d && d.parentNode.getClientRects().length > 0 ? d.textContent : null; };
           const w = document.querySelector('[data-hs-win="hunt-summary"]');
@@ -1797,7 +1797,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const ph = FIXTURE.hunt_analyzer.hero.per_hour;
         const want = { balance: FIXTURE.hunt_analyzer.hero.balance.toLocaleString('en-US') + ' gp',
           balanceH: short ? null : ph.balance.toLocaleString('en-US') + ' gp', rawXpH: premium ? ph.raw_xp.toLocaleString('en-US') : null };
-        if (!shown || got.balance !== want.balance || got.balanceH !== want.balanceH || got.rawXpH !== want.rawXpH) fails.push('HS-25 the  summary shows ' + JSON.stringify(got) + '; the server sent ' + JSON.stringify(want));
+        if (!shown || got.balance !== want.balance || got.balanceH !== want.balanceH || got.rawXpH !== want.rawXpH) fails.push('HS-25 the ' + tag + ' summary shows ' + JSON.stringify(got) + '; the server sent ' + JSON.stringify(want));
         /* THE RAW ROW SAYS WHICH BONUS IT LEAVES OUT (lane/a-honest-lines 2026-11-16, re-landed by lane/a-honesty-rescue): "before bonuses" read as a
            party cutting a hero's XP; it is the even share of each kill, less the party's class cell or the solo boost. The card says the analyzer's
            own row (hud.an_raw_xp_h, which widgets/analyzer.js prints), so the two never drift. A live event's part is left out too, and the row
@@ -1806,7 +1806,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const rawWords = (await import(pathToFileURL(join(ROOT, 'src/render/player-text.js')).href)).t('hud.an_raw_xp_h');
         if (premium && !(got.rawLabel === rawWords && /^Base\b/.test(rawWords) && /\bno bonuses\b/i.test(rawWords) && !/before bonuses/i.test(rawWords)))
           fails.push('HS-25 the raw Level XP row reads ' + JSON.stringify(got.rawLabel) + ' on the card and ' + JSON.stringify(rawWords) + ' in the analyzer: both must be the one Base row that says it carries no bonuses');
-      } else fails.push('HS-25 the  screen did not mount');
+      } else fails.push('HS-25 the ' + tag + ' screen did not mount');
       await ctx.close();
     }
 
@@ -1952,7 +1952,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
     if (run('HS-8', 'HS-18')) for (const vp of shots ? [{ width: 1440, height: 900 }, { width: 922, height: 423 }] : [{ width: 1440, height: 900 }]) { // HS-8 in town
       const { ctx, page, s, up } = await open({ town: true, viewport: vp });
       const tag = vp.width + 'x' + vp.height;
-      if (!up) { fails.push('HS-8 the town bar did not mount ()'); await ctx.close(); continue; }
+      if (!up) { fails.push('HS-8 the town bar did not mount (' + tag + ')'); await ctx.close(); continue; }
       const town = await page.evaluate(() => ({ bar: !!document.querySelector('.hb-bar.is-town'),
         mana: (document.querySelector('.hb-read.is-mana') || { getClientRects: () => [] }).getClientRects().length > 0,
         plus: getComputedStyle(document.querySelector('.hb-slot[data-slot="5"] .hb-plus')).display }));
@@ -1960,7 +1960,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       if (town.plus === 'none') fails.push('HS-8 an empty slot shows no "+"');
       const townRg = await page.evaluate(() => [document.querySelector('[data-r="hp"]').textContent, document.querySelector('[data-r="mana"]').textContent]);
       if (townRg.join('') !== '') fails.push('HS-18 in town the hub shows a regen the server never sent: ' + JSON.stringify(townRg));
-      if (shots) await page.screenshot({ path: join(shots, 'town--bar.png') });
+      if (shots) await page.screenshot({ path: join(shots, 'town-' + tag + '-bar.png') });
       /* Configure an empty slot from its "+": Items. THE PLAYER PICKS THE ONE ITEM (Tyler 2026-10-21): the Food run lists
          every food with its HP a use, gold a use and gold a point from the SERVER's rows (hunt_settings.store), cheapest per
          point first, unpriced last; no "Any food". Salted Trout, IF My HP % below 60. */
@@ -2042,7 +2042,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       if ((await page.$$eval('.ca-cond.is-on', (n) => n.length)) !== 1) fails.push('HS-8 a new food slot does not start with its HP condition');
       await page.fill('.ca-cond[data-cond="0"] [data-f="value"]', '60');
       await page.dispatchEvent('.ca-cond[data-cond="0"] [data-f="value"]', 'change');
-      if (shots) await page.screenshot({ path: join(shots, 'town--configure-action.png') });
+      if (shots) await page.screenshot({ path: join(shots, 'town-' + tag + '-configure-action.png') });
       const want = { action: { type: 'consume', id: 'salted_trout' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 60 }], join: 'and' };
       /* The server saves at its answer (never before the press, where a live re-read could show it early): the slot as sent. */
       s.onOptions = (o) => {
@@ -2135,9 +2135,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await wait(page, () => { const a = document.querySelector('[data-hs-widget="alerts"]'); return !!a && a.getBoundingClientRect().height >= 60; });
         const rect = (sel) => page.evaluate((q) => { const e = document.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, left: b.left, right: b.right, h: b.height }; }, sel);
         const bar = await rect('.hb-bar'), alerts = await rect('[data-hs-widget="alerts"]');
-        if (!bar || bar.h > 100) fails.push('HS-22  the phone bar is ' + (bar && Math.round(bar.h)) + ' px tall (want <= 100)');
-        if (!alerts || alerts.h < 60) fails.push('HS-22  CONTROL: three invites made no alert stack (' + (alerts && Math.round(alerts.h)) + ' px)');
-        else if (bar && alerts.bottom > bar.top) fails.push('HS-22  the alerts reach ' + Math.round(alerts.bottom) + ', below the bar top ' + Math.round(bar.top));
+        if (!bar || bar.h > 100) fails.push('HS-22 ' + tag + ' the phone bar is ' + (bar && Math.round(bar.h)) + ' px tall (want <= 100)');
+        if (!alerts || alerts.h < 60) fails.push('HS-22 ' + tag + ' CONTROL: three invites made no alert stack (' + (alerts && Math.round(alerts.h)) + ' px)');
+        else if (bar && alerts.bottom > bar.top) fails.push('HS-22 ' + tag + ' the alerts reach ' + Math.round(alerts.bottom) + ', below the bar top ' + Math.round(bar.top));
         /* A stack that GROWS after it was placed (a new line, a late stylesheet) still ends above the bar: it is
            re-placed at its new size, never grown down over the bar's buttons (v0.2.24 run 39670839568: the
            "No thanks" of an invite took the Fight settings press on a runner). */
@@ -2161,24 +2161,24 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const onTopFn = () => { const c = document.querySelector('.hb-pl-more [data-opt="target_mode"]'); const b = c.getBoundingClientRect();
           const h = document.elementFromPoint(b.left + 6, b.top + 6); return b.width > 0 && b.right <= innerWidth && b.left >= 0 && (h === c || c.contains(h)); };
         const onTop = () => page.evaluate(onTopFn);
-        if (await onTop()) fails.push('HS-22  the fight settings show on the bar before its sheet is opened');
+        if (await onTop()) fails.push('HS-22 ' + tag + ' the fight settings show on the bar before its sheet is opened');
         /* No alert over the Party panel (its HP and MP rows) */
         const party = await rect('.hp-party');
         if (party && alerts && !(alerts.right <= party.left || alerts.left >= party.right || alerts.bottom <= party.top || alerts.top >= party.bottom)) {
-          fails.push('HS-22  the alerts lie over the Party panel: ' + JSON.stringify([alerts, party]));
+          fails.push('HS-22 ' + tag + ' the alerts lie over the Party panel: ' + JSON.stringify([alerts, party]));
         }
         await page.click('.hb-plaque .hb-more');
         await page.waitForTimeout(300);
         await wait(page, onTopFn);
-        if (!(await onTop())) fails.push('HS-22  the bar’s settings button did not slide the fight settings out on top');
+        if (!(await onTop())) fails.push('HS-22 ' + tag + ' the bar’s settings button did not slide the fight settings out on top');
         /* The sheet opens inside the World, under the hunt bar: Leave hunt and the icon row stay in reach (gate P3). */
         const sheet = await rect('.hb-pl-more'), ht = town ? null : await rect('.ht-bar');
         if (sheet && ht && !(sheet.top >= ht.bottom || sheet.left >= ht.right || sheet.right <= ht.left)) fails.push('HS-22 the fight settings sheet covers the hunt bar: ' + JSON.stringify([sheet, ht]));
-        if (sheet && sheet.top < 40) fails.push('HS-22  the fight settings sheet starts at ' + Math.round(sheet.top) + ', over the top strip');
+        if (sheet && sheet.top < 40) fails.push('HS-22 ' + tag + ' the fight settings sheet starts at ' + Math.round(sheet.top) + ', over the top strip');
         await page.keyboard.press('Escape');
         await page.waitForTimeout(300);
         await wait(page, (src) => !(0, eval)(src)(), String(onTopFn));
-        if (await onTop()) fails.push('HS-22  Escape did not close the fight settings sheet');
+        if (await onTop()) fails.push('HS-22 ' + tag + ' Escape did not close the fight settings sheet');
         /* An open window (Configure action, from a slot) has no alert drawn over it (gate P1: they hid its item names). */
         await page.click('.hb-slot[data-slot="2"]');
         if (await wait(page, () => document.querySelector('[data-hs-win="configure-action"]:not(.is-leaving)'), null)) {
@@ -2195,10 +2195,10 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
             }
             return hits;
           });
-          if (over.length) fails.push('HS-22  an alert draws over the open Configure action window: ' + over.slice(0, 3).join(','));
+          if (over.length) fails.push('HS-22 ' + tag + ' an alert draws over the open Configure action window: ' + over.slice(0, 3).join(','));
           await page.keyboard.press('Escape');
           await wait(page, () => !document.querySelector('[data-hs-win="configure-action"]'));
-        } else fails.push('HS-22  a bar slot did not open Configure action');
+        } else fails.push('HS-22 ' + tag + ' a bar slot did not open Configure action');
         /* A slot's tooltip draws over the alert stack beside it (v0.2.23 gate P2a): every point where the two meet is the tooltip's. */
         /* a real hover: whatever covers the slot takes it (then no tooltip, and the rule says so) */
         await page.hover('.hb-slot[data-slot="8"]', { timeout: 3000 }).catch(() => {});
@@ -2226,7 +2226,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       const tag = w + 'x' + h + (town ? ' in town' : ' in a hunt');
       const { ctx, page, up } = await open({ viewport: { width: w, height: h }, town });
       const bh = up ? await page.evaluate(() => document.querySelector('.hb-bar').getBoundingClientRect().height) : null;
-      if (bh === null || bh > 100) fails.push('HS-22  the phone bar is ' + (bh === null ? 'not mounted' : Math.round(bh) + ' px tall (want <= 100)'));
+      if (bh === null || bh > 100) fails.push('HS-22 ' + tag + ' the phone bar is ' + (bh === null ? 'not mounted' : Math.round(bh) + ' px tall (want <= 100)'));
       await ctx.close();
     }
 
@@ -2298,9 +2298,9 @@ async function main() {
   const mine = (scope.all ? shard : shard.filter(([name]) => scope.keep.has(name))).filter(([name]) => !onlyWords || name.includes(onlyWords));
   if (onlyWords && !mine.length) { console.log('  ✗ --only ' + onlyWords + ' selects no mutant'); process.exit(1); }
   if (!scope.all) {
-    console.log('  scope: ' + mine.length + ' of ' + shard.length + ' mutant(s) touched by this diff');
+    console.log('  scope: ' + mine.length + ' of ' + shard.length + ' mutant(s)' + tag + ' touched by this diff');
     for (const [name] of mine) console.log('    ' + name + ' — ' + scope.why.get(name));
-    if (!mine.length) { console.log('hunt-screen --mutate: no mutant in this shard is touched by this diff (the nightly sweep runs them)'); process.exit(0); }
+    if (!mine.length) { console.log('hunt-screen --mutate' + tag + ': no mutant in this shard is touched by this diff (the nightly sweep runs them)'); process.exit(0); }
   } else if (process.env.HR_MUTANT_SCOPE) console.log('  scope: every mutant — ' + scope.why);
   const clean = await cleanControl(() => checks(null, null), { samePlain: true });
   console.log(clean.line);
@@ -2316,7 +2316,7 @@ async function main() {
     for (const [x, y] of pairs) text = text.replace(x, y);
     console.log(report(name, await judge(() => checks({ [file]: text }, null, { stopAtFirst: true, rules: rulesOf(name, caughtBy) })), counts));
   }
-  console.log(exitOf(counts) ? 'hunt-screen --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'hunt-screen --mutate: ' + mine.length + '/' + mine.length + ' mutants caught, each by a named rule');
+  console.log(exitOf(counts) ? 'hunt-screen --mutate' + tag + ': ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'hunt-screen --mutate' + tag + ': ' + mine.length + '/' + mine.length + ' mutants caught, each by a named rule');
   process.exit(exitOf(counts));
 }
 main();

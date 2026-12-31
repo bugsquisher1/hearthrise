@@ -20,6 +20,8 @@ export const SUPABASE_CONFIG = Object.freeze({
   /* The database is in us-west-2. An Edge Function left to the nearest region runs a coast away
      from it and pays that distance on every sequential query of a settle (p50 4 s vs 1 s, 2026-10-20). */
   functionRegion: 'us-west-2',
+  /* The always-on hunt program's own address (services/hunt-host); empty: every page asks hr-accrue. play.html's connect-src must name it too. */
+  huntHost: '',
   /* Cloudflare's Site Key (public); empty: no check (./captcha.js) */
   captchaSiteKey: '',
 });

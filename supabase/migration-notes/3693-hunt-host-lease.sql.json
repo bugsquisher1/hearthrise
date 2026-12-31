@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED: a one-row lease for an always-on hunt program, switched off. While the program holds it and keeps every hunt fresh, the scheduler posts no hunts; when it stops, the scheduler is back within 20 seconds. EDGE-ORDER: either"
+}

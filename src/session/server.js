@@ -127,6 +127,7 @@ export function lostAnswer(ans) {
  * @param {() => boolean} [o.kept]   is the player's login still held, its token run out or not (auth.tokensFor kept)
  * @param {(bad: string) => string|null|Promise<string|null>} [o.renew]  a new token after a 401, or null
  * @param {typeof fetch} [o.fetch]
+ * @param {string} [o.huntHost]  the always-on hunt program's address, asked before hr-accrue while it answers
  * @param {() => void} [o.stale]  told when an answer looks like a stale client's
  * @param {object} [o.watch]      told of each ask, answer, lost answer and press being asked about (src/net/connection.js): the words only
  * @param {() => boolean} [o.offline]  does the browser say it has no network at all
@@ -139,6 +140,9 @@ export function createServerLink(o) {
   const keys = o.press ? o.press({ hold: (on) => { if (o.watch) o.watch.hold(on); } }) : { wake() {}, press: (path, body, field, go) => go(body) };
   /* THE ENGINE'S COPIES (hr-accrue cors.js, THE PAGE DOORS): an answer names the copies pages may ask; this page keeps to one. */
   const pick = Math.random(), shut = new Map();   // shut: a copy that failed -> when it may be asked again
+  /* THE ALWAYS-ON HUNT PROGRAM (services/hunt-host) is one door more, ahead of the others: the same engine and the same answers. One that fails
+     is left alone like any copy, and hr-accrue answers meanwhile. */
+  const host = String(o.huntHost ?? SUPABASE_CONFIG.huntHost).replace(/\/+$/, '');
   let door = 0;
   const heard = (res) => {
     const m = /^(\d+)-(\d+)$/.exec(res.headers?.get?.('x-hr-doors') || ''), open = [];
@@ -146,18 +150,19 @@ export function createServerLink(o) {
     door = open.length ? open[Math.floor(pick * open.length)] : 0;
   };
   const askAt = async (k, body) => {
-    const ans = await post(`/functions/v1/hr-accrue${k ? '-s' + k : ''}?forceFunctionRegion=${SUPABASE_CONFIG.functionRegion}`, body, false, heard);
+    const ans = k === 'host' ? await post(host + '/functions/v1/hr-accrue', body, false)
+      : await post(`/functions/v1/hr-accrue${k ? '-s' + k : ''}?forceFunctionRegion=${SUPABASE_CONFIG.functionRegion}`, body, false, heard);
     if (!k || !(ans.status === 404 || lostAnswer(ans))) return ans;
     shut.set(k, Date.now() + DOOR_SHUT_MS);
-    door = 0;
-    return ans.status === 404 ? askAt(0, body) : ans;   // no such copy: nothing ran
+    if (k !== 'host') door = 0;
+    return ans.status === 404 ? askAt(k === 'host' ? door : 0, body) : ans;   // no such copy: nothing ran
   };
   let banned = false;
   let leavingAt = null;
   const held = () => { try { return o.held() || null; } catch (e) { return null; } };
   const send = (path, payload, jwt, keep, signal) => {
     const body = JSON.stringify(payload || {});
-    return doFetch(base + path, {
+    return doFetch((path[0] === '/' ? base : '') + path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: o.publishableKey, Authorization: 'Bearer ' + jwt },
       body,
@@ -217,7 +222,7 @@ export function createServerLink(o) {
       return post(path, args, !!(opt && opt.keepalive));
     },
     accrue: (asked) => {
-      const ask = (body) => askAt(door, body);
+      const ask = (body) => askAt(host && !(shut.get('host') > Date.now()) ? 'host' : door, body);
       return asked && typeof asked.intentId === 'string' ? keys.press('hr-accrue', asked, 'intentId', ask) : ask(asked);
     },
     report: (body) => post('/functions/v1/bug-report-bridge', body),

@@ -2985,6 +2985,16 @@
     "_source": "measured on production (read-only) by the restore drill, tools/restore-drill.local.mjs; tests/restore-census.mjs --live-sql then --live-compare is the re-measurement."
    }
   },
+  "hunt_host": {
+   "class": "operator_tunable",
+   "note": "3693-hunt-host-lease.sql, one row that ships OFF: the always-on hunt program's switch and lease. Coming back as a rebuild leaves it, the program is off and the scheduler saves every hunt; the owner turns it on again (hr_hunt_host_set).",
+   "replay": 1,
+   "live_value": {
+    "measured": "2026-12-31",
+    "value": { "enabled": false, "lease_s": 20, "late_s": 300 },
+    "_source": "the file's own seed: not on production yet (STAGED). Re-measure when the owner turns it on."
+   }
+  },
   "hr_tick_config": {
    "class": "operator_tunable",
    "wiped_at_cutover": false,

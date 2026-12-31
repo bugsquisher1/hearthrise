@@ -862,6 +862,34 @@ async function rules(M) {
     for (let i = 0; i < 3; i += 1) await a.accrue({ slot: 0 });
     return asked.slice(1).every((x) => x === 'hr-accrue') || 'doors taken back still hold the page: ' + asked;
   });
+  /* NET-HOST (services/hunt-host): with an address the hunt program is asked first and alone; one that is not there costs the ask nothing, one that
+     loses an answer is never sent it twice by the link; either way hr-accrue has the page for five minutes and the program is then asked again. */
+  await t('NET-HOST', async () => {
+    const asked = []; let broken = null; const now = Date.now; let skip = 0;
+    const fetch = async (url) => {
+      const host = url === 'https://hunts.example/functions/v1/hr-accrue'; asked.push(host ? 'host' : /functions\/v1\/([a-z0-9-]+)/.exec(url)?.[1] || url);
+      if (host && broken === 'cut') throw new Error('network');
+      return host && broken ? new Response('{}', { status: broken }) : new Response('{"ok":true}', { status: 200 });
+    };
+    const link = (huntHost) => S.createServerLink({ url: 'https://p', huntHost, publishableKey: 'sb_publishable_test', token: () => 'jwt', fetch });
+    const said = async (l, n = 1) => { asked.length = 0; let last; for (let i = 0; i < n; i += 1) last = await l.accrue({ slot: 0 }); return [asked.join(), last.ok]; };
+    try {
+      Date.now = () => now() + skip;
+      if ((await said(link(''), 2))[0] !== 'hr-accrue,hr-accrue') return 'with no address the page asked ' + asked;
+      for (const how of [404, 502, 'cut']) {
+        broken = null; const l = link('https://hunts.example/');
+        if ((await said(l, 3))[0] !== 'host,host,host') return 'the program was not asked first: ' + asked;
+        broken = how;
+        const [went, ok] = await said(l);
+        if (how === 404 ? went !== 'host,hr-accrue' || !ok : went !== 'host' || ok) return `the program answering ${how}: ${went} ${ok}`;
+        const [next, fine] = await said(l, 2);
+        if (next !== 'hr-accrue,hr-accrue' || !fine) return `after ${how} hr-accrue did not have the page: ${next}`;
+        broken = null; skip += 301000;
+        if ((await said(l))[0] !== 'host') return `after ${how} the program was never asked again: ${asked}`;
+      }
+      return true;
+    } finally { Date.now = now; }
+  });
   /* RES-ONE (1183-presence-batch.sql; hunt-wire 2026-12-07: a hide, a return or a stamp fired four puts, one a hero, 34% of the API
      requests of a day): EVERY HERO'S RESIDUE OF A BURST IS ONE PUT. Three heroes of one account change their residue in one burst: one
      hr_put_client_states names all three, after the ACCOUNT's debounce; a put that brought no answer hands every patch back and the next

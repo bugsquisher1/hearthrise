@@ -1,0 +1,92 @@
+{
+ "culvert": {
+  "job": "163fcb5c-3b1f-4d1b-b466-af8f31b7b635",
+  "seed": 3201,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A huge round culvert mouth of heavy gray cut stones, thick rusted iron bars bent apart in the middle by something big, bright green sludge pouring out between them. One single thing standing against the wall of an old brick city sewer in a dark fantasy medieval pixel art game: rust red brick, gray cut stone, wet black gaps, sickly green slime. High three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, no people, no text, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "burst": {
+  "job": "c9f3ab07-5fac-4691-8ccc-a8bdfb42c7ae",
+  "seed": 3202,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A stretch of brick sewer wall that has burst inward, a ragged black hole with broken brick teeth around it, wet brown earth and thick tree roots spilling out, loose bricks at its foot. One single thing standing against the wall of an old brick city sewer in a dark fantasy medieval pixel art game: rust red brick, gray cut stone, wet black gaps, sickly green slime. High three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, no people, no text, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "tunnel": {
+  "job": "1ce36bab-b29b-4e9b-845b-c2656660db7c",
+  "seed": 3203,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A deep arched side tunnel, a heavy gray stone arch with a brick barrel vault going back into black darkness, one small amber oil lantern hanging from the keystone, green water lying at its foot. One single thing standing against the wall of an old brick city sewer in a dark fantasy medieval pixel art game: rust red brick, gray cut stone, wet black gaps, sickly green slime. High three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, no people, no text, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "sluice": {
+  "job": "488223d5-6dde-46ff-8e1c-e34055c7d5b0",
+  "seed": 3204,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A tall iron sluice gate in a stone frame, a big rusted wheel on top, heavy chains down both sides, green water leaking under it in thin streams. One single thing standing against the wall of an old brick city sewer in a dark fantasy medieval pixel art game: rust red brick, gray cut stone, wet black gaps, sickly green slime. High three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, no people, no text, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "rat_hole": {
+  "job": "4575b47c-34c4-40d8-bab0-b1aa3c20f4a7",
+  "seed": 3205,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A big gnawed hole in a brick wall stuffed with a rat nest of straw, rags and bones that spills out of it, many small glowing red eyes in the dark inside. One single thing standing against the wall of an old brick city sewer in a dark fantasy medieval pixel art game: rust red brick, gray cut stone, wet black gaps, sickly green slime. High three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, no people, no text, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "webs": {
+  "job": "6ed7c0f9-cd68-45de-acf7-04129e97e57f",
+  "seed": 3206,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A corner of brick wall hung with thick torn gray spider webs, three wrapped bundles hanging in them, one a rat with its tail out, a clump of pale eggs at the bottom. One single thing standing against the wall of an old brick city sewer in a dark fantasy medieval pixel art game: rust red brick, gray cut stone, wet black gaps, sickly green slime. High three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, no people, no text, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "kobold_dig": {
+  "job": "16b5e089-8395-4f31-bf9e-bee1d30719b0",
+  "seed": 3207,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A rough hole dug through a brick wall and held up with crooked timbers, a heap of orange clay and bricks beside it, a small pick, a candle stub burning on a post. One single thing standing against the wall of an old brick city sewer in a dark fantasy medieval pixel art game: rust red brick, gray cut stone, wet black gaps, sickly green slime. High three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, no people, no text, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "pipes": {
+  "job": "94b8155f-2619-4fbc-b2ba-667fdb61ce44",
+  "seed": 3208,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A tangle of old iron pipes and red clay pipes with thick joints and one round valve wheel, green slime dripping from the joints, a brick stub at each end. One single thing standing against the wall of an old brick city sewer in a dark fantasy medieval pixel art game: rust red brick, gray cut stone, wet black gaps, sickly green slime. High three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, no people, no text, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "street_grate": {
+  "job": "a8fbc3ac-5a86-46ca-a788-ebd3bea77370",
+  "seed": 3209,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A narrow brick shaft with an iron ladder going up to a street grate, pale blue moonlight falling down through the bars, wet leaves and a lost shoe caught on the ladder. One single thing standing against the wall of an old brick city sewer in a dark fantasy medieval pixel art game: rust red brick, gray cut stone, wet black gaps, sickly green slime. High three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, no people, no text, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ },
+ "king_wall": {
+  "job": "2a7cf31a-04ee-4d76-b659-f95afe01d8e1",
+  "seed": 3210,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A trophy wall made by rats, stolen street lamps, shop signs with no writing, a cracked mirror, keys on strings and candles nailed to dark timbers around a big crown painted in white on brick. One single thing standing against the wall of an old brick city sewer in a dark fantasy medieval pixel art game: rust red brick, gray cut stone, wet black gaps, sickly green slime. High three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, no people, no text, no floor, no ground, no ground shadow, plain empty background.",
+  "status": "completed",
+  "usage": 6
+ }
+}

@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-uopkc9, 2026-12-31): the hunt tick sends less while hunt saves are not landing and speeds up again by itself. Held on its branch: not planned for a release until the owner says yes. One dial (hr_tick_config.brake_late_s, 20 as it lands, 0 is off), one count on the lease rows, one read-only helper in hr_ops; the roster, the lease give-back and the tick are spliced over the bodies live runs (md5-pinned). No player row, gold, item or XP moves: a save can only run later. ORDER: its name; nothing before it touches those three bodies. EDGE-ORDER: either (no engine change). CLIENT: either."
+}

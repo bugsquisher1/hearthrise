@@ -38,6 +38,8 @@
 //            a fire the three most behind ride and the fourth waits unleased (the 54 x 12 ceiling, 163
 //            fours, is 1077's own self-check); the file's §3 bites are proved by --mutate
 //   SPREAD-CHECK  1573's own self-check passes on a database with hunters whose leases are spent (a second apply on live)
+//   BRAKE    (3970-hunt-send-brake.sql) while most saves are late the tick sends one party a call, no more than have room, the fewest misses
+//            first; it doubles as they land; one bad party, a deferred hunt and the dial at 0 brake nothing
 //   ROUNDS   (1700-tick-rounds.sql) one switch sets the copies, the calls a round and the job's schedule; between two whole runs the tick runs the
 //            hunts' half alone, and a quiet round writes nothing
 //   POOLS    (1640-tick-save-pools.sql) hunt bodies are numbered and sent most behind first, and dealt over the copies of the engine
@@ -591,6 +593,72 @@ const ARMS = {
     await db.query('rollback to savepoint nojob');
     if (took) problems.push('the switch moved the dials with no tick job to move');
     if (sids.length !== 3) problems.push('fixture: three hunts');
+    return problems;
+  }),
+
+  /* BRAKE (3970-hunt-send-brake.sql): six due solo hunts whose saves never land. A clock that moved is a save that landed. While most are late the tick
+     sends one party a call: nothing over what is out, then one, then twice what landed since; the party tried longest ago first, so one that always
+     fails never holds the rest. Landed again, or switched off, it sends as before. A deferred hunt is no miss. */
+  BRAKE: async (db, M) => inTx(db, async () => {
+    const problems = [];
+    const sids = await hunters(db, M, 6);
+    await armCron(db);
+    await db.query('update public.hr_tick_config set hunt_bodies_max = 16, hunt_body_spread = 64, hunt_body_max = 3 where id');
+    const say = (what, got, want) => { if (String(got) !== String(want)) problems.push(`BRAKE: ${what}: ${got}; expected ${want}`); };
+    const pass = (sec) => db.query('update public.hunt_tick_lease set lease_until = lease_until - make_interval(secs => $1)', [sec]);
+    const land = (ids) => db.query(`update public.hunt_sessions set settled_to = settled_to + interval '1 second' where id = any ($1::uuid[])`, [ids]);
+    const calls = async () => (await fire(db)).bodies.map((b) => b.hunts.map((h) => h.session_id));
+    const said = () => one(db, `select coalesce((detail->>'brake')::boolean, false) from public.hr_tick_cron_log order by id desc limit 1`);
+
+    say('healthy, the calls and hunts of a fire', JSON.stringify((await calls()).map((c) => c.length)), '[3,3]');
+    await pass(31);
+    const first = (await calls());
+    say('all six late, the calls', JSON.stringify(first.map((c) => c.length)), '[1]');
+    say('all six late, the log says so', await said(), true);
+    say('while the one is out', (await calls()).length, 0);
+    await pass(31);
+    const second = await calls();
+    say('the one missed too, the calls', second.length, 1);
+    if (second[0] && first[0] && second[0][0] === first[0][0]) problems.push('BRAKE: the party that just missed is tried again before the five that wait');
+    say('its misses in a row', await one(db, 'select max(misses) from public.hunt_tick_lease'), 1);
+    await land(second[0] || []); await pass(3);
+    const third = await calls();
+    say('one landed, the calls', third.length, 2);
+    await land([third[0][0]]); await pass(3);
+    say('a second landed and one is out, the calls', (await calls()).length, 3);
+    await land(sids); await pass(3);
+    say('all landed, the calls and hunts', JSON.stringify((await calls()).map((c) => c.length)), '[3,3]');
+    say('all landed, the log', await said(), false);
+
+    await pass(31);
+    await db.query('update public.hr_tick_config set brake_late_s = 0 where id');
+    say('late but switched off, the hunts', (await calls()).flat().length, 6);
+    await db.query('update public.hr_tick_config set brake_late_s = 20 where id');
+    say('given back, the leases freed', Number(await one(db, 'select public.hr_hunt_lease_free(0, $1::uuid[])', [sids])) + Number(await one(db, 'select public.hr_hunt_lease_free(1, $1::uuid[])', [sids])), 6);
+    await pass(31);
+    say('given back is no miss, the hunts', (await calls()).flat().length, 6);
+    await land(sids.slice(1)); await pass(21);
+    say('one of six late', await one(db, 'select hr_ops.hr_tick_hunt_room(16, 30000)'), null);
+    /* the room alone, over leases written by hand: [call, seconds since it was sent, landed, misses] a hunt */
+    const room = async (rows) => {
+      await db.query('delete from public.hunt_tick_lease');
+      for (const [i, [call, ago, landed, misses]] of rows.entries()) await db.query(`insert into public.hunt_tick_lease (session_id, holder, lease_until, settled_to, misses)
+        select h.id, 't:h' || $2::int, now() + make_interval(secs => 30 - $3::int), h.settled_to - make_interval(secs => $4::int), $5::int from public.hunt_sessions h where h.id = $1::uuid`, [sids[i], call, ago, landed ? 1 : 0, misses || 0]);
+      return one(db, 'select hr_ops.hr_tick_hunt_room(16, 30000)');
+    };
+    say('one lost call of four hunts brakes nothing', await room([[0, 25, false], [0, 25, false], [0, 25, false], [0, 25, false]]), null);
+    say('two lost calls', await room([[0, 25, false], [1, 25, false]]), 0);
+    say('two lost calls whose leases are over', await room([[0, 35, false], [1, 35, false]]), 1);
+    say('two sent again after a miss are late at once', await room([[0, 3, false, 1], [1, 3, false, 1], [2, 35, true]]), 0);
+    say('a landing older than the last miss is no room', await room([[0, 31, false], [1, 32, false], [2, 38, true]]), 1);
+    say('a landing after it is', await room([[0, 32, false], [1, 32, false], [2, 31, true]]), 2);
+    say('landings over 40 s old say nothing', await room([[0, 35, false], [1, 35, false], [2, 45, true], [3, 45, true], [4, 45, true]]), 1);
+    /* four hunts, two of them never land: the two that do are taken first however long ago they were tried */
+    await room([[0, 35, false, 3], [1, 40, false, 3], [2, 33, true, 1], [3, 32, false]]);
+    await db.query('delete from public.hunt_tick_lease where session_id = any ($1::uuid[])', [sids.slice(4)]);
+    await db.query('update public.hunt_sessions set settled_to = now() where id = any ($1::uuid[])', [sids.slice(4)]);
+    const order = (await calls()).flat();
+    if (!order.length || order.some((id) => id === sids[0] || id === sids[1])) problems.push(`BRAKE: a hunt that keeps missing goes before one that does not (sent ${order.map((id) => sids.indexOf(id))})`);
     return problems;
   }),
 
@@ -1387,6 +1455,37 @@ const DB_MUTANTS = [
   { arm: 'ROUNDS', name: '[tick-rounds] the switch leaves the job at 10 s', fn: 'public.hr_tick_rounds(integer,integer)', find: 'if v_job is null then', replace: 'v_sched := \'10 seconds\'; if v_job is null then' },
   { arm: 'ROUNDS', name: '[tick-rounds] the switch leaves 54 calls a round', fn: 'public.hr_tick_rounds(integer,integer)', find: 'then 2 * p_copies else 54', replace: 'then 54 else 54' },
   { arm: 'ROUNDS', name: '[tick-rounds] the switch takes a tick with no job', fn: 'public.hr_tick_rounds(integer,integer)', find: "raise exception 'hr_tick_rounds: the tick''s job (hr-tick-run) is missing'", replace: 'return null' },
+  /* 3970-hunt-send-brake.sql */
+  { arm: 'BRAKE', name: '[send-brake] THE BUG: the tick sends as many whatever lands', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
+    find: '  if v_room is not null then v_per := 1; c_bodies := v_room; end if;', replace: '' },
+  { arm: 'BRAKE', name: '[send-brake] the furthest behind is tried again first (one bad party holds the rest)', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
+    find: '(row_number() over (order by max(d.misses), max(d.tried) nulls first,', replace: '(row_number() over (order by' },
+  { arm: 'BRAKE', name: '[send-brake] a miss is not counted', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
+    find: 't.misses + 1', replace: 't.misses' },
+  { arm: 'BRAKE', name: '[send-brake] it never speeds up', fn: 'hr_ops.hr_tick_hunt_room(integer,integer)',
+    find: '2 * n.since', replace: '1' },
+  { arm: 'BRAKE', name: '[send-brake] what is out does not count', fn: 'hr_ops.hr_tick_hunt_room(integer,integer)',
+    find: ' - n.sent', replace: '' },
+  { arm: 'BRAKE', name: '[send-brake] one bad party brakes all', fn: 'hr_ops.hr_tick_hunt_room(integer,integer)',
+    find: 'n.calls >= 2 and n.late >= n.landed', replace: 'n.late >= 1' },
+  { arm: 'BRAKE', name: '[send-brake] the switch is dead', fn: 'hr_ops.hr_tick_hunt_room(integer,integer)',
+    find: 'where c.armed', replace: 'where true' },
+  { arm: 'BRAKE', name: '[send-brake] a deferred hunt is a miss', fn: 'public.hr_hunt_lease_free(integer,uuid[])',
+    find: ', settled_to = null   -- no miss', replace: '   -- no miss' },
+  { arm: 'BRAKE', name: '[send-brake] one lost call brakes a healthy server', fn: 'hr_ops.hr_tick_hunt_room(integer,integer)',
+    find: 'n.calls >= 2', replace: 'n.late >= 2' },
+  { arm: 'BRAKE', name: '[send-brake] a hunt sent again after a miss counts as fresh', fn: 'hr_ops.hr_tick_hunt_room(integer,integer)',
+    find: ' or p.misses > 0)) as late', replace: ')) as late' },
+  { arm: 'BRAKE', name: '[send-brake] old landings count as room', fn: 'hr_ops.hr_tick_hunt_room(integer,integer)',
+    find: 'p.till > coalesce(m.last, \'-infinity\')', replace: 'true' },
+  { arm: 'BRAKE', name: '[send-brake] a landing is remembered for good', fn: 'hr_ops.hr_tick_hunt_room(integer,integer)',
+    find: 'count(*) filter (where p.landed and p.till > c.fresh) as landed', replace: 'count(*) filter (where p.landed) as landed' },
+  { arm: 'BRAKE', name: '[send-brake] a braked call still carries three parties', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
+    find: 'v_per := 1; c_bodies := v_room;', replace: 'c_bodies := v_room;' },
+  { arm: 'BRAKE', name: '[send-brake] misses do not order the queue (two hunts that never land hold the rest)', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
+    find: '(row_number() over (order by max(d.misses), ', replace: '(row_number() over (order by ' },
+  { arm: 'BRAKE', name: '[send-brake] the log never says it', fn: 'public.hr_tick_cron_run()',
+    find: 'if v_brake then', replace: 'if false then' },
   { arm: 'PACK-LEASE-SETTLE', name: 'every body is leased under one holder', fn: 'public.hr_hunt_roster_sharded(text,integer,integer)',
     find: "select p.id, v_prefix || ':h' || p.b, now() + v_lease", replace: "select p.id, v_prefix || ':h0', now() + v_lease" },
   { arm: 'PACK-LEASE-SETTLE', name: 'the cron posts the packed hunts in one body', fn: 'public.hr_tick_cron_run()',

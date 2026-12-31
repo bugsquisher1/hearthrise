@@ -19,5 +19,101 @@
   "words": "A fierce berserker woman, a grown woman with a hard face and no helmet, long pale ash blonde hair falling loose over the front of both shoulders and braided at the ends, a heavy gray wolf fur mantle over the shoulders with gray chain mail sleeves, a dark red war tunic down to the thighs, a brown belt with an iron buckle, brown leather bracers, dark trousers and heavy brown boots. In each hand one short axe with a brown wooden handle and a gray steel head, held low and out at the sides.",
   "seed": 5100,
   "usage": 1
+ },
+ "walk south": {
+  "job": "b3b0496b-b315-4a22-829f-c39a98b68c6b",
+  "usage": 2
+ },
+ "walk north-west": {
+  "job": "b310e3b3-b72b-48a7-b5c4-ad9757682ca8",
+  "usage": 2
+ },
+ "walk west": {
+  "job": "1f1b2894-3f14-4285-8525-59be0ea17582",
+  "usage": 2
+ },
+ "walk north": {
+  "job": "4ecd71d0-f7b2-461c-81bf-019c37454ef1",
+  "usage": 2
+ },
+ "walk south-east": {
+  "job": "6731dbd4-043d-4f2b-a0dd-d95302d01d8e",
+  "usage": 2
+ },
+ "walk east": {
+  "job": "c0ef057a-62d9-45fe-88c5-de52c6bf0522",
+  "usage": 2
+ },
+ "walk north-east": {
+  "job": "b57f21ae-3be2-475e-baf0-b4c2309246da",
+  "usage": 2
+ },
+ "walk south-west": {
+  "job": "eb14f7aa-555f-4738-b28a-d3b56cae16d2",
+  "usage": 2
+ },
+ "attack south": {
+  "job": "1c4edc54-1ffb-4850-967e-22a87d30dab4",
+  "usage": 2
+ },
+ "attack east": {
+  "job": "e83678db-d945-46b6-84e7-f0cda0b07bd7",
+  "usage": 2
+ },
+ "attack south-east": {
+  "job": "95eb728a-2d93-4275-aad7-7e4c4600d1dc",
+  "usage": 2
+ },
+ "attack north-east": {
+  "job": "f5b027c6-7f61-42b9-8f01-8bd1322adfb8",
+  "usage": 2
+ },
+ "attack north": {
+  "job": "cb9bca1f-4934-439a-8c9e-d3c58b8d6235",
+  "usage": 2
+ },
+ "attack north-west": {
+  "job": "f70f4962-bdf8-4eef-834c-ee493e1e2242",
+  "usage": 2
+ },
+ "attack west": {
+  "job": "96b15672-6cc9-4ae6-9b5d-a16318102b45",
+  "usage": 2
+ },
+ "attack south-west": {
+  "job": "66978809-676f-4973-8ecc-b46486bf177d",
+  "usage": 2
+ },
+ "death north": {
+  "job": "752d4ea1-bee9-44a6-b006-e696d84af6ce",
+  "usage": 2
+ },
+ "skill south": {
+  "job": "10958762-b188-48d9-93e9-826f93d06bd3",
+  "usage": 2
+ },
+ "skill east": {
+  "job": "e800af32-7d96-48e1-8021-367f5a6efc20",
+  "usage": 2
+ },
+ "death east": {
+  "job": "4c0d5fa3-2a8b-4d12-b3cf-81b97383fc67",
+  "usage": 2
+ },
+ "death west": {
+  "job": "8d179340-b3b0-4fa7-88c4-300b58f6b4a0",
+  "usage": 2
+ },
+ "death south": {
+  "job": "ce64e237-3310-4e08-9a62-99f5a86e2ef1",
+  "usage": 2
+ },
+ "skill north": {
+  "job": "1743b032-d233-45c5-a630-40a25a1f4268",
+  "usage": 2
+ },
+ "skill west": {
+  "job": "2124565a-335f-48f9-a5bc-5a98d34ca37a",
+  "usage": 2
  }
 }

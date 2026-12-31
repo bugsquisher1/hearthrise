@@ -674,6 +674,11 @@ async function nodeChecks(root) {
   xp1 = XP.charXpForLevel(2); await hero1.load();
   xp1 = XP.charXpForLevel(4); await hero1.load();
   if (JSON.stringify(ev('level_reached')) !== JSON.stringify([{ slot: 1, level: 3 }, { slot: 1, level: 4 }])) fails.push('OB-14 level_reached: ' + JSON.stringify(ev('level_reached')));
+  /* a Level gained with the page shut is in the first answer already: told against the Level the page last saw, and only when it is higher (2026-12-31: none was counted) */
+  for (const [slot, seen] of [[3, 3], [4, 5]]) await more(slot, () => withServerLevel(Object.assign(huntBody(1, true), { now: '2026-10-17T00:05:00Z', state: { active_kind: 'idle', gold: 0, level_xp: XP.charXpForLevel(5) },
+    client_state: { awaySeen: { s: HUNT.hunt.session_id, at: Date.parse('2026-10-17T00:01:00Z'), xp: XP.charXpForLevel(seen), lv: seen } } }))).load();
+  const away = ev('level_reached').filter((p) => p.slot > 2);
+  if (JSON.stringify(away) !== JSON.stringify([{ slot: 3, level: 5, away: true }])) fails.push('OB-14 level_reached for a Level gained with the page shut: ' + JSON.stringify(away));
   /* a hero whose last hunt is over when first read: minutes since it ended, by the server's clock */
   const back = more(2, () => Object.assign(huntBody(1, true), { now: new Date(Date.parse('2026-10-17T00:05:00Z') + 90 * 60000).toISOString(), hunt_server_now_ms: Date.parse('2026-10-17T00:05:00Z') + 90 * 60000 }));
   await back.load();
@@ -918,6 +923,7 @@ const MUTANTS = [
   ['hunt_ended drops the reseed total', 'src/net/observability.js', 'send(\'hunt_ended\', Object.assign({ reseeds_total: w.total() }, ended));', 'send(\'hunt_ended\', ended);'],
   ['first_town is never sent', 'src/net/observability.js', "if (!s) once('first_town', { slot }, 'town:' + slot);", "if (false) once('first_town', { slot }, 'town:' + slot);"],
   ['first_hunt_left is never sent', 'src/net/observability.js', "if (w.never) { w.never = false; send('first_hunt_left'", "if (false) { w.never = false; send('first_hunt_left'"],
+  ['a Level gained with the page shut is not counted', 'src/net/observability.js', 'lv.level > was.lv) once(', 'false) once('],
   ['level_reached is never sent', 'src/net/observability.js', 'if (w.level !== null && lv.level > w.level) once(', 'if (false) once('],
   ['session_return is never sent', 'src/net/observability.js', "else if (s.ended && s.endedMs !== null && typeof cs.serverNow === 'function') {", 'else if (false) {'],
   ['first_sale is never sent', 'src/net/observability.js', "if (e.verb === 'vendor_sell_many' || (e.verb === 'loot_dispatch'", "if (e.verb === 'nothing' || (e.verb === 'loot_dispatch'"],

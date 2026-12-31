@@ -146,6 +146,10 @@ export class Watch {
     if (whole) jobs.push(this.ask(this.env.site).then((r) => { site = r.ok; }));
     await Promise.all(jobs);
     if (!whole) return;
+    /* Something didn't come: is it the watch's own line? Then this minute says nothing about the page, the metrics or the view: no count grows, none ends. */
+    const missed = site === false || (this.env.metrics && !f.m && s.metricsStatus === 0) || (this.env.watchKey && !f.d && !inc);
+    const mine = missed && (await this.ask(this.env.elsewhere)).status === 0;
+    if (mine) site = null;
     s.minuteAt = now;
     const row = { at: now, answers: s.buf, m: f.m, d: f.d, site };
     await this.h.addRow(now, row); await this.h.dropBefore(now - this.t.keepRows);
@@ -153,13 +157,13 @@ export class Watch {
     this.count(f);
     const { hits } = judge(f, s.runs);
     if (f.m && f.m.restarted) hits.push({ code: 'restarted', urgent: false, words: 'The database machine or its database restarted.' });
-    s.siteBad = site === false ? s.siteBad + 1 : 0;
-    if (s.siteBad === 3) hits.push({ code: 'site', urgent: true, words: "The game's page isn't opening." });
-    if (this.env.metrics) {
+    if (site !== null) s.siteBad = site === false ? s.siteBad + 1 : 0;
+    if (site === false && s.siteBad === 3) hits.push({ code: 'site', urgent: true, words: "The game's page isn't opening." });
+    if (this.env.metrics && !mine) {
       s.blind = f.m || (s.metricsStatus === 200 && (s.stale || 0) < 4) ? 0 : s.blind + 1;
       if (s.blind === 5) hits.push({ code: 'blind', urgent: false, words: s.metricsStatus === 401 || s.metricsStatus === 403 ? 'I can no longer read the machine\'s memory and disk: the access key was refused. It may have expired.' : 'I haven\'t been able to read the machine\'s memory and disk for 5 minutes.' });
     }
-    if (this.env.watchKey && !inc) {
+    if (this.env.watchKey && !inc && !mine) {
       s.noView = f.d ? 0 : (s.noView || 0) + 1;
       if (s.noView === 5) hits.push({ code: 'no-view', urgent: false, words: "I haven't been able to read the database's own numbers (stuck requests, late jobs, hunts behind) for 5 minutes. Its key may have changed." });
     }

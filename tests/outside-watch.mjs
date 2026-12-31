@@ -6,6 +6,7 @@
 //   OW2-ONE      never more than one database question open at a time, however long the stop
 //   OW2-AGAIN    three stops minutes apart are one incident, one closing word with a file
 //   OW2-MINE     the watch's own line is down: nothing is said about the game
+//   OW2-LOCAL    every road is down for 12 minutes, the watch's own: the page, the metrics and the view are not blamed; a page that is really down still is
 //   OW2-BLINK    one refused question that works a moment later says nothing
 //   OW2-DISCORD  Discord down during the stop: the word is kept and sent when it is back
 //   OW2-FILE     the file holds the minutes before, the answers during, the metrics page and who waited on what, and no email, address or full id
@@ -60,6 +61,8 @@ async function play(mod, w, ms) {
   const fetch = async (url, init = {}) => {
     const limit = init.signal.ms;
     const wait = async (t) => { if (t >= limit) { await c.sleep(limit); throw Object.assign(new Error('t'), { name: 'TimeoutError' }); } await c.sleep(t); };
+    if (inside(w.lineDown)) throw new Error('no line');
+    if (url === 'site' && inside(w.siteDown)) return answer(503, '');
     if (url.startsWith('db/rest')) {
       open++; most = Math.max(most, open); asked++;
       try {
@@ -114,6 +117,10 @@ async function rules(mod, workerText, toml, sql) {
 
   r = await play(mod, { ...k, stops: [[300000, 340000]], elsewhere: false }, 9 * MIN);
   ok('OW2-MINE', r.posts.length === 0, JSON.stringify(r.posts));
+  r = await play(mod, { ...k, lineDown: [300000, 1020000] }, 25 * MIN);
+  ok('OW2-LOCAL', r.hello && r.posts.length === 0, `own line: ${JSON.stringify(r.posts)}`);
+  r = await play(mod, { ...k, siteDown: [300000, 900000] }, 20 * MIN);
+  ok('OW2-LOCAL', r.posts.length === 1 && /page isn't opening/.test(r.posts[0].text) && r.posts[0].at < 540000, `page down: ${JSON.stringify(r.posts)}`);
   let times = 0;
   r = await play(mod, { ...k, refuse: (t) => t > 303000 && times++ === 0 }, 8 * MIN);
   ok('OW2-BLINK', times > 0 && r.posts.length === 0, JSON.stringify(r.posts));
@@ -157,6 +164,9 @@ const MUTANTS = [
   { name: 'a second question while the first waits', file: 'watch.js', from: "    const doors = await this.doors();\n", to: "    const doors = await this.doors(); this.rpc('hr_chat_history_floor', {}, 20000);\n" },
   { name: 'an incident ends with its first stop', file: 'watch.js', from: 'now - inc.wellSince >= this.t.well', to: 'now - inc.wellSince >= 0' },
   { name: 'its own dead line blamed on the game', file: 'watch.js', from: 'if (!doors.elsewhere)', to: 'if (false)' },
+  { name: 'the page blamed for the watch\'s own dead line', file: 'watch.js', from: 'if (mine) site = null;', to: '' },
+  { name: 'the metrics blamed for it', file: 'watch.js', from: 'if (this.env.metrics && !mine) {', to: 'if (this.env.metrics) {' },
+  { name: 'the view blamed for it', file: 'watch.js', from: '!inc && !mine) {', to: '!inc) {' },
   { name: 'one refusal is an outage', file: 'watch.js', from: 'if (done && !done.ok) {  ', to: 'if (false) {  ' },
   { name: 'a word Discord missed is dropped', file: 'watch.js', from: 'o.refused = o.refused || 0; o.tries++;', to: 's.outbox.shift(); o.tries++;' },
   { name: 'evidence keeps emails', file: 'rules.js', from: "'<email>'", to: "'$&'" },

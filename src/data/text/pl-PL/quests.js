@@ -223,7 +223,7 @@ export const QUESTS = {
   goal_costs: 'Cena: {gold}',
   goal_floor: 'Piętro {floor}',
   goal_tower: 'Płonąca Wieża',
-  goal_pays: 'Jednorazowo: {gold}',
+  goal_pays: 'Nagroda za pierwsze ukończenie: {gold}',
   goal_key: 'Nagroda: klucz do Skrzyni Paleniska',
   goal_found: 'Kolekcja',
   goal_ground: 'Łowisko',

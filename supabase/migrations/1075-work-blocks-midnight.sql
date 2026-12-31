@@ -3016,7 +3016,7 @@ begin
              '45fa8d1ad37b678eb042484122bbf5de',   -- ...or 1094-bag-full-ends-hunt.sql's (1079's plus its fuse splice: the same edit, once)
              '0dbd98d2b2e8441f760facf8df885cfa',   -- ...or 1716-plain-over-rare.sql's (1094's plus one line of the equip loop: the same edit, once)
              'bd9da6aa99f735445f88205a013b01e0', '7e92f2a3537dc7f313a58182b042006d',   -- ...or 2346-shop-to-storage.sql's, or 2580-hunt-loot-to-storage.sql's (the same edit, once)
-             'c0d97e522403f258e8790102c8430dac') then   -- ...or 3633-signature-groups.sql's (2580's plus its Signature check: the same edit, once)
+             '49ca222fbcac8d02a79f1120d39022bf') then   -- ...or 3693-signature-groups.sql's (2580's plus its Signature check: the same edit, once)
     raise exception 'VERIFY(e): hr_apply is not this file''s image'; end if;
   if position('hr_work_fold(p_day, p_used, p_from, p_to, p_base, p_extra, p_today, ''{}''::jsonb)' in
               (select prosrc from pg_proc where oid = 'public.hr_work_fold(date,bigint,timestamp with time zone,timestamp with time zone,bigint,bigint,date)'::regprocedure)) = 0 then

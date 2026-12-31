@@ -270,7 +270,7 @@ const ARMS = {
     const was = await picture();
     await pre.query('begin');
     try {
-    /* EACH PROOF'S FILE ON THE BODIES IT KNOWS: 2342 edited hr_farm_harvest since and 2346, 2580 and 3633 hr_apply, so at the chain end 1017, 1059 and 1075 can
+    /* EACH PROOF'S FILE ON THE BODIES IT KNOWS: 2342 edited hr_farm_harvest since and 2346, 2580 and 3693 hr_apply, so at the chain end 1017, 1059 and 1075 can
        only refuse by their pins; each is retried on the bodies from before those edits as well, where it lands and must keep what it found */
     const farmed = list.filter(([name]) => name !== RETRY_BEFORE_BATCH && proofFiles.includes(name)).map(([name, src]) => [name, src, true]);
     for (const [name, src, old] of [...list, ...farmed]) {
@@ -290,7 +290,7 @@ const ARMS = {
       await d.query('savepoint retry');
       let refused = null;
       try { await d.exec(src); } catch (e) { refused = String(e.message).split('\n')[0]; }
-      const at = d === pre ? ' (before 1183)' : old ? ' (before 2342, 2346, 2580 and 3633)' : '';
+      const at = d === pre ? ' (before 1183)' : old ? ' (before 2342, 2346, 2580 and 3693)' : '';
       if (refused) { await d.query('rollback to savepoint retry'); t.note(name + at + ': refused (' + refused.slice(0, 120) + ')'); continue; }
       const is = await picture(d);
       await d.query('rollback to savepoint retry');
@@ -602,13 +602,13 @@ async function beforeTheBatch() {
   return PRE_BATCH;
 }
 
-/* THE BODIES BEFORE 2342, 2346, 2580 AND 3633: 2342-farm-to-storage.sql edits hr_farm_harvest; 2346-shop-to-storage.sql, 2580-hunt-loot-to-storage.sql
-   and 3633-signature-groups.sql
+/* THE BODIES BEFORE 2342, 2346, 2580 AND 3693: 2342-farm-to-storage.sql edits hr_farm_harvest; 2346-shop-to-storage.sql, 2580-hunt-loot-to-storage.sql
+   and 3693-signature-groups.sql
    edit hr_apply, after 1079 pinned them, so on the full chain a retry of 1079 can only refuse by that pin (OTW-DARK judges the refusal). What a retry
    does where it can land is judged on the bodies 1079 knows: each file's own edits taken back, the newest first, and each result held to the md5 that
    file itself expects to find. */
 const FARM_SIG = 'public.hr_farm_harvest(integer,integer,uuid)', APPLY_SIG = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)';
-const EDITED_SINCE = [['3633-signature-groups.sql', APPLY_SIG], ['2342-farm-to-storage.sql', FARM_SIG], ['2580-hunt-loot-to-storage.sql', APPLY_SIG], ['2346-shop-to-storage.sql', APPLY_SIG]];
+const EDITED_SINCE = [['3693-signature-groups.sql', APPLY_SIG], ['2342-farm-to-storage.sql', FARM_SIG], ['2580-hunt-loot-to-storage.sql', APPLY_SIG], ['2346-shop-to-storage.sql', APPLY_SIG]];
 async function farmBefore(db) {
   const defs = new Map();
   const takeBack = async (file, sig, edits, want) => {
@@ -623,7 +623,7 @@ async function farmBefore(db) {
   await db.query('savepoint farm');
   for (const [file, sig] of EDITED_SINCE) {
     const src = readFileSync(join(ROOT, 'supabase', 'migrations', file), 'utf8').replace(/\r/g, '');
-    /* 3633 lists its functions with their one edit each: the signature, the md5 it expects, its own, then the text before and after */
+    /* 3693 lists its functions with their one edit each: the signature, the md5 it expects, its own, then the text before and after */
     const row = src.indexOf("    ('" + sig + "', '");
     if (row >= 0) {
       const m = /^ {4}\('[^']+', '([0-9a-f]{32})', '[0-9a-f]{32}',\n\$o\$([\s\S]*?)\$o\$,\n\$n\$([\s\S]*?)\$n\$\)/.exec(src.slice(row));

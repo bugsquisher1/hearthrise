@@ -3120,6 +3120,26 @@
      "file": "src/data/statuses.js",
      "text": "grand_slam: Object.freeze({ id: 'grand_slam', name: 'Grand Slam', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 1000,",
      "binding": "STATUSES"
+    },
+    {
+     "file": "src/data/statuses.js",
+     "text": "drilled: Object.freeze({ id: 'drilled', name: 'Drilled', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 1000,",
+     "binding": "STATUSES"
+    },
+    {
+     "file": "src/data/statuses.js",
+     "text": "blunted_three: Object.freeze({ id: 'blunted_three', name: 'Blunted', key: 'blunted_run', hidden: true, durationMs: 15000, maxStacks: 3, dealtPm: -500, once: true, each: true }),",
+     "binding": "STATUSES"
+    },
+    {
+     "file": "src/data/statuses.js",
+     "text": "steeped_four: Object.freeze({ id: 'steeped_four', name: 'Steeped', key: 'kindled_run', hidden: true, durationMs: 30000, maxStacks: 4, castPm: 300,",
+     "binding": "STATUSES"
+    },
+    {
+     "file": "src/data/statuses.js",
+     "text": "grand_slam_four: Object.freeze({ id: 'grand_slam_four', name: 'Grand Slam', key: 'kindled_run', hidden: true, durationMs: 30000, maxStacks: 4, castPm: 1000,",
+     "binding": "STATUSES"
     }
    ],
    "definition": "status rows no move lands yet: a tick (blowPm of the source's blow x the tier, Poison 20, Burning Ground 100 on every enemy within r of its tile, Renewing 150 healed; Mending and Echo tick a fixed share of the heal or blow that laid them, src/core/hunt/status.js layStack; Frozen Ground lays Chill on every enemy in it each second), takenPm / dealtPm (Weakened -80, Sapped -60, Guarded -100, Emboldened +100, Blunted -500 for one blow: `once`, spent on it, 15 #1), armorPm (Armor Break -250 of a monster's defence), silence (Silenced 3 s), castPm (Kindled +300 on the next cast of a move in castOf, spent on it, 15 #16; Steeped +300 on the next Greater Mend, Kindled's key, 15 #20, lane/signatures-batch-3), each for durationMs",
@@ -3190,7 +3210,7 @@
    },
    "flags": [],
    "evidence": "CONFIRMED (read; tests/hunt-core/status-effects.mjs)",
-   "authored": "516d4b187426367c"
+   "authored": "614677c727db06ba"
   },
   {
    "id": "spell.status-keys",
@@ -13925,14 +13945,14 @@
     "existingPatches": []
    },
    "rows": {
-    "what": "the Signatures (a reaction row each: its line, size, clock, boon time and strength, cap, reach and cut, its count of moments `every`; how long a Fireball that gathers holds what it lifts `holdMs`; a rune it saves every `saves.every` casts; a stack cap raised by `stackPlus.n`; lane/signatures-sample, lane/signatures-batch-2, lane/signatures-batch-3; lane/signatures-batch-4: the cost of a cast `costs` (its `every`, `aboveHpPm`, `belowManaPm`, `ms`, `clockMs`), an aura `aura` (its `takenPm`, `regenPm` or `healPm`, its reach `r` and line `belowPm`), a saved shot `saves.every`, the clock of a fall-back save `save.clockMs`; lane/signatures-batch-5: a count floor `min`, the reach to the moment hero `within`, a standing raise on one family of casts `raise.pm`; the new weapons' six: the wait before a move sent after another `follows.ms` and its share of the move's strength `follows.pm`, the line a javelin goes through `skewers.len` and its flight `skewers.ms`, a curse's reach to a second enemy `also.r`, how long a pull is remembered `keeps.ms`)",
+    "what": "the Signatures (a reaction row each: its line, size, clock, boon time and strength, cap, reach and cut, its count of moments `every`, how many stacks it lays `times`; how long a Fireball that gathers holds what it lifts `holdMs`; a rune it saves every `saves.every` casts; a stack cap raised by `stackPlus.n`; lane/signatures-sample, lane/signatures-batch-2, lane/signatures-batch-3; lane/signatures-batch-4: the cost of a cast `costs` (its `every`, `aboveHpPm`, `belowManaPm`, `ms`, `clockMs`), an aura `aura` (its `takenPm`, `regenPm` or `healPm`, its reach `r` and line `belowPm`), a saved shot `saves.every`, the clock of a fall-back save `save.clockMs`; lane/signatures-batch-5: a count floor `min`, the reach to the moment hero `within`, a standing raise on one family of casts `raise.pm`; the new weapons' six: the wait before a move sent after another `follows.ms` and its share of the move's strength `follows.pm`, the line a javelin goes through `skewers.len` and its flight `skewers.ms`, a curse's reach to a second enemy `also.r`, how long a pull is remembered `keeps.ms`)",
     "homes": [
      "src/data/signatures.js#SIGNATURES"
     ]
    },
    "flags": [],
    "evidence": "STATED (15-signature-candidates.md starting values; the Lab sizes them)",
-   "authored": "e84a57e79d276b2c"
+   "authored": "8fb0100a3fcacf12"
   },
   {
    "id": "gear.rarity-hours",
@@ -21552,7 +21572,8 @@
     "pw",
     "r",
     "regenPm",
-    "takenPm"
+    "takenPm",
+    "times"
    ]
   },
   "src/data/world-boss.js#WORLD_BOSS_MARKS": {
@@ -22400,7 +22421,7 @@
     "wardPm",
     "whirlsPm"
    ],
-   "typed": 233
+   "typed": 242
   },
   "src/data/statuses.js#TIERS": {
    "pin": "count",

@@ -187,8 +187,10 @@ export const STATUS_KEYS = Object.freeze({
   /* (lane/signatures-batch-2) a monster's next blow, cut (15 #1 Bannerman's Pavise): its own key, so it adds to Weakened and never
      replaces it; and a hero's next cast of a named move, raised (15 #16 Lamplighter's Robe) */
   blunted: Object.freeze({ combine: 'strongest' }),
-  blunted_three: Object.freeze({ combine: 'strongest' }),
   kindled: Object.freeze({ combine: 'strongest' }),
+  /* the same for the next several (`maxStacks` over 1), a key of their own: rows of one key stack to one count */
+  blunted_run: Object.freeze({ combine: 'strongest' }),
+  kindled_run: Object.freeze({ combine: 'strongest' }),
   /* (lane/signatures-batch-5) a hero's next blow taken, cut (15 #33 Teamster's Mitts): Blunted's mirror, its own key */
   braced: Object.freeze({ combine: 'strongest' }),
   /* "different sources add, the Lab sets one cap for the total" (15): PROVISIONAL caps, the Lab's to set */
@@ -445,10 +447,10 @@ export const STATUSES = Object.freeze({
      swing and its splash or a wind-up's landing, deals half, and the stack is spent on it; 10 s if it never swings */
   blunted: Object.freeze({ id: 'blunted', name: 'Blunted', key: 'blunted', hidden: true, durationMs: 10000, maxStacks: 1, dealtPm: -500, once: true }),
   /* BLUNTED, STEEPED AND GRAND SLAM FROM AN ULTIMATE (2026-12-30, signatures.js `ultimates`): the same, for the next several (`times`), a blow or a cast each */
-  blunted_three: Object.freeze({ id: 'blunted_three', name: 'Blunted', key: 'blunted', hidden: true, durationMs: 15000, maxStacks: 3, dealtPm: -500, once: true, each: true }),
-  steeped_four: Object.freeze({ id: 'steeped_four', name: 'Steeped', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 4, castPm: 300,
+  blunted_three: Object.freeze({ id: 'blunted_three', name: 'Blunted', key: 'blunted_run', hidden: true, durationMs: 15000, maxStacks: 3, dealtPm: -500, once: true, each: true }),
+  steeped_four: Object.freeze({ id: 'steeped_four', name: 'Steeped', key: 'kindled_run', hidden: true, durationMs: 30000, maxStacks: 4, castPm: 300,
     castOf: Object.freeze(['greater_mend']) }),
-  grand_slam_four: Object.freeze({ id: 'grand_slam_four', name: 'Grand Slam', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 4, castPm: 1000,
+  grand_slam_four: Object.freeze({ id: 'grand_slam_four', name: 'Grand Slam', key: 'kindled_run', hidden: true, durationMs: 30000, maxStacks: 4, castPm: 1000,
     castOf: Object.freeze(['crack_plate', 'anvil_drop']) }),
   /* KINDLED (15 #16 Lamplighter's Robe: "your next Fireball or Frost Lance deals 30% more damage"): spent on that cast; 30 s to use it */
   kindled: Object.freeze({ id: 'kindled', name: 'Kindled', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 300,

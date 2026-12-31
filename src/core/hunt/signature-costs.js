@@ -44,7 +44,7 @@ export function castCostOf(u, row, mana, atMs) {
   let out = null;
   for (const s of signaturesOf(u)) {
     const c = s.costs ? costBy(s, u, row, mana, atMs) : null;
-    if (c) out = !out ? c : { ...(c.mana < out.mana || (c.mana === out.mana && c.hp < out.hp) ? c : out), writes: { ...out.writes, ...c.writes } };
+    if (c) out = !out ? c : { ...(c.mana < out.mana || (c.mana === out.mana && c.hp < out.hp) ? c : out), writes: Object.assign({}, out.writes, c.writes) };
   }
   return out;
 }

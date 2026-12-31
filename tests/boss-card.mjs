@@ -143,7 +143,7 @@ async function checks(overrides, shots, opts) {
       ok(!l.up && !l.cues.includes('victory'), 'BC-4 ' + why + ', and he is told again');
       await at.ctx.close();
     }
-    if (runs('BC-5')) for (const viewport of [{ width: 1911, height: 936 }, { width: 1366, height: 768 }]) {
+    if (runs('BC-5')) for (const viewport of [{ width: 1911, height: 936 }, { width: 1440, height: 900 }, { width: 1366, height: 768 }]) {
       const at = await open({ viewport, shippedFonts: true, before: IRON, mutateEnv: hunting('rat_king', 'millrace_sewer') });
       /* a fight's own bar, lower than it ever stands: the card opens under it */
       if (viewport.width > 1400) await at.page.evaluate(() => { const b = document.createElement('div'); b.className = 'hi-target'; b.setAttribute('style', 'position:fixed;left:800px;top:120px;width:260px;height:60px'); document.body.appendChild(b); });
@@ -151,6 +151,7 @@ async function checks(overrides, shots, opts) {
       await at.page.waitForTimeout(1500);
       const l = await at.page.evaluate(LOOK); await shot(at.page, 'boss-card-ground-' + viewport.width);
       ok(l.over <= 0 && !l.out.length, 'BC-5 ' + viewport.width + ' his head stands ' + l.over + ' px over the health bar being fought, outside ' + JSON.stringify(l.out));
+      if (viewport.height > 800) { const cut = await at.page.evaluate(() => Math.round(document.querySelector('.bc-body').getBoundingClientRect().bottom - document.querySelector('.hi-medal .hi-name, .hi-name').getBoundingClientRect().top)); ok(cut < 0, 'BC-5 ' + viewport.width + ' the card stands ' + cut + ' px over the viewed hero\'s name'); }
       ok(l.on && !l.report && !l.next, 'BC-5 the hunt runs on, and the card says ' + JSON.stringify({ on: l.on, report: l.report }));
       if (l.up) await at.page.click('.bc [data-bc="close"]');
       await pushEnvelope(at.page, at.s); await at.page.waitForTimeout(600);

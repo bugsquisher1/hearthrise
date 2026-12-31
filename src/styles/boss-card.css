@@ -37,6 +37,11 @@
 :root[data-ui="iron"] .bc-time:not([hidden]) { height: 6px; margin: 0 -4px -4px; background: var(--k-void); }
 :root[data-ui="iron"] .bc-time > i { display: block; height: 100%; background: var(--k-title); transition: width .25s linear; }
 :root[data-ui="iron"] .bc-on { margin: 0; color: var(--k-label); }
+/* a laptop's page: the card ends over the viewed hero's name on the medal, it cut the name in half (played 1440x900, 2026-12-31) */
+@media (max-height: 920px) {
+  :root[data-ui="iron"] .bc.is-out .bc-face { margin-bottom: -26px; }
+  :root[data-ui="iron"] .bc.is-out .bc-body { gap: 6px; padding-top: 16px; }
+}
 :root[data-ui="iron"] .bc.is-new h3 { animation: bc-unroll .5s steps(10) both; }
 :root[data-ui="iron"] .bc.is-new .bc-body { animation: bc-in .2s steps(4) .35s both; }
 :root[data-ui="iron"] .bc.is-new .bc-gear > li { animation: bc-gear .4s steps(6) calc(.8s + var(--bc-n, 0) * .3s) both; }

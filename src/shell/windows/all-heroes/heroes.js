@@ -68,7 +68,8 @@ function groupsHtml(ctx, sc, cs, list, cell) {
     + (g.spare.length ? (asks ? '<p class="ah-gh is-ask">' + sell + '</p>' : head('gear.spare', n, sell)) + g.spare.map(cell).join('') : '') + part('gear.supplies', g.rest);
 }
 
-export function patchHero(el, ctx, sc, cs) {
+/** `said`: the page says every hero is out hunting, so no column does. */
+export function patchHero(el, ctx, sc, cs, said = false) {
   const sum = summaryOf(cs, null), lv = levelOf(cs), out = outHunting(cs), im = sc.tab === 'imbue', role = roleOf(cs), slot = String(cs.slot);
   attr(el, 'data-slot', slot);
   attr(el, 'aria-label', heroName(cs));
@@ -94,7 +95,7 @@ export function patchHero(el, ctx, sc, cs) {
   const bag = bagView(cs, sc), rules = rulesOf(cs), free = bag.cap ? bag.cap - bag.used : null, tight = free !== null && free < FULL_AT, used = el.querySelector('.ah-bh span');
   text(used, bag.cap ? t(free <= 0 ? 'allheroes.full' : 'allheroes.used', { used: whole(bag.used), cap: whole(bag.cap) }) : '');
   cls(used, 'is-full', tight);
-  text(el.querySelector('.ah-held'), out ? t('allheroes.held_hunt') : '');
+  text(el.querySelector('.ah-held'), out && !said ? t('allheroes.held_hunt') : '');
   const all = sc.tab === 'all' && !sc.query, box = el.querySelector('.ah-bag > .ik-grid');
   const cell = (r) => cellHtml(ctx, cs, Object.assign({ key: r.piece ? 'p:' + r.piece.id : 'b:' + slot + ':' + r.id, locked: !!rules && !r.piece && rules.locked.has(r.id) }, r));
   markup(box, (sc.tab === 'gear' ? groupsHtml(ctx, sc, cs, bag.list, cell) : bag.list.map(cell).join('')) + (all ? spaces(free || 0) : ''));

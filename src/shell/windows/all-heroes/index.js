@@ -12,10 +12,11 @@ import '../../../data/text/late/allheroes.js';
 import '../../../data/text/late/chests.js';
 import '../../../data/text/late/gear.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
-import { gold, listWords, whole } from '../../../render/format.js';
+import { listWords, whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
-import { goldOf, rulesOf } from '../../../session/item-sections.js';
+import { outHunting } from '../../training-words.js';
+import { rulesOf } from '../../../session/item-sections.js';
 import { huntGear } from '../../gear-gate.js';
 import { givePiece, lockPieces } from '../../../session/piece-intents.js';
 import { lockItems } from '../../../session/storage-intents.js';
@@ -53,7 +54,7 @@ export function renderAllHeroes() {
   return '<div class="ah" data-hs-act="ah-root"><header class="ah-top">' + IK.tabs(TABS.map(([id, label]) => IK.tab(label || t('allheroes.imbuements'), { act: 'ah-tab', attrs: { 'data-tab': id } })).join(''))
     + IK.search({ placeholder: t('allheroes.search'), label: t('allheroes.search'), attrs: { 'data-hs-act': 'ah-search' } }) + IK.btn('', { act: 'ah-sort', cls: 'ah-sort' }) + IK.btn(t('allheroes.select'), { act: 'ah-many', attrs: { 'aria-pressed': 'false' } })
     + IK.btn('', { act: 'ah-equip-all', cls: 'ah-equip-all' }) + IK.btn('', { act: 'ah-view-up', cls: 'ah-view-up', primary: true })
-    + '<p class="ah-msg" role="status" aria-live="polite"></p>' + IK.btn(t('allheroes.undo'), { act: 'ah-undo', cls: 'ah-undo' }) + '<b class="ah-gold"></b></header>'
+    + '<p class="ah-msg" role="status" aria-live="polite"></p>' + IK.btn(t('allheroes.undo'), { act: 'ah-undo', cls: 'ah-undo' }) + '</header>'
     + '<div class="ah-main"><div class="ah-left"><div class="ah-cols"></div>' + shelfHtml() + imbuesHtml() + '</div><aside class="ah-aside ik-panel"></aside></div></div>';
 }
 renderAllHeroes.title = () => t('allheroes.title');
@@ -91,11 +92,10 @@ renderAllHeroes.patch = function patchAllHeroes(body, ctx) {
   prop(every, 'hidden', ready.length < 2 && !across);
   prop(every, 'disabled', !!sc.pending);
   text(every, t('allheroes.equip_every_n', { n: whole(ready.reduce((sum, r) => sum + r.plan.picks.length, across)) }));
-  text(root.querySelector('.ah-msg'), sc.msg || '');
+  const out = heroes.length > 1 && heroes.every((cs) => outHunting(cs));   // all of them out: said once, not over each bag
+  text(root.querySelector('.ah-msg'), sc.msg || (out ? t('allheroes.held_hunt') : ''));
   attr(root.querySelector('.ah-msg'), 'title', sc.msg || null);
   prop(root.querySelector('.ah-undo'), 'hidden', !sc.undo || sc.pending);
-  const purse = goldOf(ctx.character);
-  text(root.querySelector('.ah-gold'), purse === null ? '' : gold(purse));
   /* read once the presses beside it are drawn: with all of them up on a small laptop the field holds one word */
   attr(q, 'placeholder', t(im ? (wide ? 'allheroes.search_imbue' : 'allheroes.search_imbue_short') : wide ? 'allheroes.search' : q.clientWidth < 170 ? 'satchel.search_items' : 'allheroes.search_short'));
   prop(root.querySelector('.ah-shelf'), 'hidden', im);
@@ -103,7 +103,7 @@ renderAllHeroes.patch = function patchAllHeroes(body, ctx) {
   const picked = pickedOf(ctx, sc);
   /* the drag's own square stays in the page until it is let go */
   if (!sc.drag) {
-    rows(root.querySelector('.ah-cols'), heroes, { key: (cs) => String(cs.slot), build: () => element(ctx.doc, heroHtml()), patch: (el, cs) => patchHero(el, ctx, sc, cs) });
+    rows(root.querySelector('.ah-cols'), heroes, { key: (cs) => String(cs.slot), build: () => element(ctx.doc, heroHtml()), patch: (el, cs) => patchHero(el, ctx, sc, cs, out) });
     if (im) patchImbues(root.querySelector('.ah-ims'), ctx, sc); else patchShelf(root.querySelector('.ah-shelf'), ctx, sc);
   }
   if (sc.toUps) { sc.toUps = false; rollToUpgrades(root); }

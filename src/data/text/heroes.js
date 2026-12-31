@@ -91,7 +91,6 @@ export const HEROES_TEXT = Object.freeze({
   parties_how: 'Right-click a player or a hero tab to invite.',
   sending: 'Sending…',
   invite_failed: 'The invite didn\'t go through. Try again.',
-  alerts_from: 'Alert Settings',
   /* the old list's fold names its hero (the hero on screen); the new interface's stands under the hero's name */
   alerts_from_hero: 'Alert Settings: {name}',
   /* each Alerts checkbox's screen-reader name (characters.js alertBoxName) */

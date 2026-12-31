@@ -28,7 +28,7 @@ import { wherePlaces } from '../item-lore.js';
 import { askUp, askStands, dropAsk } from '../armed-ask.js';
 import { pickedOf } from './havora/index.js';
 import { worksScratch, giftRoom, actWorks } from './havora/works.js';
-import { buildFrame, paintScene, keepingFocus, saidHtml, purseHtml, afterHtml, actsHtml, askHtml } from './town-iron/frame.js';
+import { buildFrame, paintScene, keepingFocus, saidHtml, afterHtml, actsHtml, askHtml } from './town-iron/frame.js';
 import { drawFor } from './town-iron/brush.js';
 import { drawHearth, drawHall, pennant, pennantPole, bowl, flamePip, crest, corner, tankardSign } from './town-iron/havora-scene.js';
 import { drawTavern, signsAt } from './town-iron/tavern-scene.js';
@@ -87,7 +87,7 @@ function buyFoot(cs, sc, what, price, { words, ask, yes }) {
   const row = price === null ? '' : out ? fact('estate.status', t('estate.in_town'), { tone: 'loss' }) : afterHtml(purse, price);
   const off = !sc.sinks || sc.pending || price === null || out || short;
   if (!off && askStands(sc, what + price)) return { ask: true, foot: askHtml({ q: t(ask, { flame: words.flame, price: gold(price) }), act: what, no: 'pay-no', yes: t(yes), rows: purse === null ? [] : [[t('estate.gold_after'), gold(purse - price)]] }, sc.pending) };
-  return { foot: purseHtml(purse) + row + actsHtml(IK.btn(!sc.sinks ? t('estate.loading') : price === null ? t('estate.limit_reached') : t('estate.priced', { action: words.press, price: gold(price) }), { act: what, off, primary: !off, cls: 'is-wide' })) };
+  return { foot: row + actsHtml(IK.btn(!sc.sinks ? t('estate.loading') : price === null ? t('estate.limit_reached') : t('estate.priced', { action: words.press, price: gold(price) }), { act: what, off, primary: !off, cls: 'is-wide' })) };
 }
 /** What the line says of a flame or a round: while it is asked for, and once it is paid (index.js, in place of the live window's words). */
 export const PAID = Object.freeze({
@@ -96,7 +96,7 @@ export const PAID = Object.freeze({
 });
 
 /* ── THE GREAT HEARTH ── */
-function hearthrise(cs, now, short) {
+function hearthrise(cs, now) {
   const f = fireOf(cs);
   if (!f) return '';
   const pct = (pm) => t('estate.plus_pct', { pct: whole(Math.round((pm - 1000) / 10)) });
@@ -104,7 +104,7 @@ function hearthrise(cs, now, short) {
     + '<span>' + esc(t('estate.fire_does')) + '</span></div>'
     + (f.lit ? fact('estate.bonus_active', pct(f.lit.pm), { tone: 'gain' }) + fact('estate.time_left', span(Math.max(0, f.lit.endsMs - now))) : '')
     + fact('estate.bonus_now', pct(f.pm)) + (f.need === null ? '' : fact('estate.bonus_next', pct(f.pm + HEARTHRISE_FIRE.stepPm)) + fact('estate.fuel_required', whole(f.need), { cls: 'is-hint', attrs: { 'data-hs-act': 'fueltip' } }))
-    + (f.next ? fact('estate.fire_next', f.next.startsMs > now ? span(f.next.startsMs - now) : t('estate.ago_now')) : '') + (short ? '' : desc(t('estate.powder_looks')));
+    + (f.next ? fact('estate.fire_next', f.next.startsMs > now ? span(f.next.startsMs - now) : t('estate.ago_now')) : '');
 }
 function hearthSide(ctx, sc, now) {
   const cs = ctx.character, s = sc.sinks, q = s && s.powder, at = hearthAt(s, now), picked = pickedOf(sc), short = sc.short;
@@ -116,7 +116,7 @@ function hearthSide(ctx, sc, now) {
     + (mine ? '<div class="ti-paid" data-flame="' + esc(mine.show) + '"><b>' + esc(t('estate.yours_begins')) + '</b><em>' + tick(mine.fromMs, 'estate.in_s') + '</em><small>' + dot(mine.show) + esc(t('estate.flame_' + mine.show)) + '</small><small class="is-paid">' + esc(t('estate.paid')) + '</small></div>' : '')
     + (q && q.price !== null ? fact('estate.flame_free', wait > 0 ? tick(now + wait - (now + wait) % 1000, 'estate.in_s') : esc(t('estate.at_once')), { html: true }) : '')
     + (q && q.perDay !== null ? fact('estate.powders_today', t('estate.of', { n: whole(q.n), total: whole(q.perDay) })) : '')
-    + hearthrise(cs, now, short)
+    + hearthrise(cs, now)
     + (at ? IK.sec(t('estate.recent_offerings')) + none(at.recent) + at.recent.slice(0, short ? 2 : 4).map((f) => IK.row(f.by || t('estate.someone'), dot(f.flame) + esc(flameName(f)) + ' <small>' + esc(lasting(f, now) ? t('estate.ago_now') : agoWords(f.untilMs, now)) + '</small>', { html: true })).join('') : '') };
 }
 function patchHearthScene(scene, ctx, sc, now, w, h) {
@@ -179,7 +179,7 @@ function plaqueHtml(w) {
 const leastOf = (w) => Math.min(w.minGift || 1, w.left || 1);
 function worksSide(ctx, sc, ws) {
   const w = ws.works, row = rowOf(w), purse = goldOf(ctx.character), hall = row === TOWN_WORKS.weighhouse;
-  if (!w) return { pan: head(row.name) + desc(t('estate.loading')), foot: purseHtml(purse) };
+  if (!w) return { pan: head(row.name) + desc(t('estate.loading')), foot: '' };
   const next = w.stage + 1, last = next === row.stages.length - 1, room = giftRoom(w, purse);
   const pan = head(row.name) + desc(hall ? t(w.finished ? 'estate.hall_stands' : 'estate.hall_will') : w.finished ? row.aboutDone : row.about)
     + fact('estate.total_raised', t('estate.total_of', { n: whole(w.total), goal: gold(w.goal) }))
@@ -193,7 +193,7 @@ function worksSide(ctx, sc, ws) {
     + '<input type="hidden" class="hv-works-amount" value="' + ws.given + '">' };
   const shut = ws.pending || room < leastOf(w);
   /* nothing here moves with what is typed: patchGift writes that, so the field is never drawn again under a hand */
-  return { pan, foot: purseHtml(purse) + (w.maxGift ? '<div class="ik-row ti-after"><span></span><b></b></div>' : fact('estate.status', t('estate.limit_reached')))
+  return { pan, foot: (w.maxGift ? '<div class="ik-row ti-after"><span></span><b></b></div>' : fact('estate.status', t('estate.limit_reached')))
     + '<div class="ti-steps">' + row.gifts.map((n) => IK.btn(t('estate.plus_gold', { gold: gold(n) }), { act: 'gift-add', attrs: { 'data-amount': n } })).join('') + IK.btn(t('estate.max'), { act: 'gift-max', off: shut, attrs: { 'data-amount': room } }) + '</div>'
     + '<div class="ti-give"><input type="text" inputmode="numeric" class="hv-works-amount" data-hs-act="gift-typed" placeholder="' + esc(t('estate.amount')) + '" aria-label="' + esc(t('estate.amount_aria')) + '"' + (shut ? ' disabled' : '') + '>' + IK.btn(t('estate.donate'), { act: 'works-typed' }) + '</div>' };
 }

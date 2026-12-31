@@ -109,7 +109,7 @@ async function looks(open, shot, fails) {
       if (!up || !(await show(page, id))) { fails.push('TI-1 ' + id + ' did not open' + at); continue; }
       /* what the sign on the picture says is not said again beside it, and a flag holds its words (2026-12-30) */
       const twice = id !== 'house' ? 1 : await page.evaluate((q) => [...document.querySelectorAll(q + 'small')].filter((e) => e.getClientRects().length && e.textContent === 'Current Property').length, w('house'));
-      if (twice !== 1) fails.push('TI-1 the House says Current Property ' + twice + ' times' + at);
+      if (twice !== (id === 'house' ? 0 : 1)) fails.push('TI-1 the House says Current Property ' + twice + ' times' + at);
       const over = id !== 'havora' ? [] : await page.evaluate(() => [...document.querySelectorAll('.ti-flag > b')].filter((b) => { const g = document.createRange(); g.selectNodeContents(b); const t = g.getBoundingClientRect(), f = b.parentElement.getBoundingClientRect(); return t.left < f.left + 8 || t.right > f.right - 8; }).map((b) => b.textContent));
       if (over.length) fails.push('TI-1 a flag is too narrow for ' + over.join(', ') + at);
       for (const tab of tabs) {

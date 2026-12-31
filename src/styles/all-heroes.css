@@ -16,7 +16,6 @@
 :root[data-ui="iron"] .ah-top > .ik-search { flex: 0 1 260px; min-width: 90px; }
 :root[data-ui="iron"] .ah-top > button { flex: none; }
 :root[data-ui="iron"] .ah-msg { flex: 1; min-width: 0; text-align: right; color: var(--k-title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-:root[data-ui="iron"] .ah-gold { flex: none; font: 700 var(--t-body)/1 var(--f-ui); color: var(--k-gold); font-variant-numeric: lining-nums tabular-nums; }
 
 /* ── the heroes over Storage and the Rares, the panel beside them ── */
 :root[data-ui="iron"] .ah-main { display: grid; grid-template-columns: minmax(0, 1fr) var(--ah-aside); gap: 10px; min-height: 0; }
@@ -175,7 +174,6 @@
   :root[data-ui="iron"] .ah { --ah-aside: 296px; gap: 5px; }
   :root[data-ui="iron"] .ah-top { flex-wrap: wrap; gap: 4px 8px; }
   :root[data-ui="iron"] .ah-top > .ik-search { flex: 1 1 90px; max-width: 260px; }
-  :root[data-ui="iron"] .ah-gold { margin-left: auto; }
   /* an answer stands before the gold on two short lines, the search giving it the room: a line of its own pushed every hero down 25 px (UI audit 2026-12-27) */
   :root[data-ui="iron"] .ah-msg { flex: 1 1 0; min-width: 170px; max-height: 2.6em; white-space: normal; }
   :root[data-ui="iron"] .ah-msg:empty { display: none; }

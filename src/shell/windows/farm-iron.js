@@ -27,7 +27,7 @@ import { showHtml, hideTip } from './item-tip.js';
 import { targetOf } from '../goto.js';
 import { holderOf } from '../job-words.js';
 import { billOf, cropMakes, emptyRows, ownCrop } from './farm-tend.js';
-import { buildFrame, paintScene, keepingFocus, saidHtml, purseHtml, afterHtml, actsHtml, iconHtml, askHtml } from './town-iron/frame.js';
+import { buildFrame, paintScene, keepingFocus, saidHtml, afterHtml, actsHtml, iconHtml, askHtml } from './town-iron/frame.js';
 import { BED, fieldPlan, fieldCanvas, bedCanvas } from './town-iron/field.js';
 import { pxCss } from './town-iron/strip.js';
 
@@ -105,9 +105,10 @@ function readBill(st, b) {
   return plain({ harvest: [...by], seeds: seeds.filter((l) => CROPS[l.crop]), vines: [...vines.values()], water: pick ? pick.water : all.water.length, empty: emptyRows(empty), gold: b.gold, work: b.work });
 }
 
-const seedLine = (name, value, sub, kind) => '<div class="ti-seed' + (kind ? ' is-' + kind : '') + '"><b>' + esc(name) + '</b><em>' + esc(value) + '</em><small>' + esc(sub) + '</small></div>';
-function seedRows(l) {
-  const sub = t('estate.seed_grows', { hours: CROPS[l.crop].hours, range: range(...yieldOf(l.crop)) }), name = itemName(CROPS[l.crop].seed);
+const seedLine = (name, value, sub, kind) => '<div class="ti-seed' + (kind ? ' is-' + kind : '') + '"><b>' + esc(name) + '</b><em>' + esc(value) + '</em>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>';
+/* `pick`: the crop the rows above already read, so its line says no more than the seeds */
+function seedRows(l, pick) {
+  const sub = l.crop === pick ? '' : t('estate.seed_grows', { hours: CROPS[l.crop].hours, range: range(...yieldOf(l.crop)) }), name = itemName(CROPS[l.crop].seed);
   return (l.held > 0 ? seedLine(t('estate.seed_count', { seed: name, n: whole(l.held) }), t('estate.seed_stored'), sub) : '')
     + (l.buy > 0 ? seedLine(t('estate.seed_count', { seed: name, n: whole(l.buy) }), gold(l.gold), sub, 'buy') : '');
 }
@@ -141,7 +142,7 @@ function pickRow(ctx, st, sc, b) {
 
 function soilHtml(st, sc) {
   const lv = st.land.plotLevel, up = st.land.upgrade, short = !!up && st.purse !== null && st.purse < up.gold, low = !!up && (st.farming === null || st.farming < up.farming);
-  let h = IK.sec(t('estate.sec_farming')) + IK.row(t('estate.farming_level'), words(st.farming)) + IK.row(t('estate.farm_plots'), whole(st.land.cap)) + IK.sec(t('estate.sec_soil'))
+  let h = IK.sec(t('estate.sec_farming')) + IK.row(t('estate.farming_level'), words(st.farming)) + IK.sec(t('estate.sec_soil'))
     + IK.row(t('estate.soil_grade'), t('estate.of', { n: lv, total: MAX_PLOT_LEVEL }));
   if (!up) return h + IK.row(t('estate.crops_unlocked'), t('estate.crops_all'));
   h += IK.row(t('estate.next_crops'), opens(up)) + IK.row(t('estate.requires'), t('estate.needs_farming', { level: up.farming }), low ? { tone: 'loss' } : {});
@@ -165,16 +166,16 @@ function tendPanel(ctx, st, sc) {
     pan += IK.row(t('estate.farming_xp'), range(sum[0], sum[1]));
   }
   pan += next;
-  const need = bill.seeds.reduce((n, l) => n + l.held + l.buy, 0), planted = bill.seeds.length || bill.vines.length;
+  const planted = bill.seeds.length || bill.vines.length;
   if (planted || bill.water) pan += IK.sec(t(planted ? (bill.water ? 'estate.sec_seeds_water' : 'estate.sec_seeds') : 'estate.sec_water'));
-  if (planted) pan += IK.row(t('estate.seeds_required'), need ? whole(need) : t('estate.cost_none')) + bill.seeds.map(seedRows).join('') + bill.vines.map(vineRow).join('');
+  if (planted) pan += bill.seeds.map((l) => seedRows(l, pick)).join('') + bill.vines.map(vineRow).join('');
   if (bill.water) pan += IK.row(t('estate.water_plots'), whole(bill.water));
   if (bill.empty.length) pan += IK.sec(t('estate.sec_empty')) + bill.empty.map(([k, v]) => IK.row(k, v, { cls: 'is-why' })).join('');
   /* nothing to do here for want of seeds a mate holds */
   const bare = !bill.work && st.land.plots.size < st.land.cap ? seedList(st).filter((r) => !r.why).map((r) => ({ id: r.id, mate: heldBy(ctx, st, r.id) })).find((r) => r.mate) : null;
   if (bare) pan += IK.sec(t('estate.sec_seeds')) + IK.row(itemName(CROPS[bare.id].seed), t('summary.rp_held', { name: bare.mate.name })) + actsHtml(fetchBtn(bare.mate, sc));
   const go = !bill.work ? t('estate.tend_none') : bill.gold ? t('estate.priced', { action: t('estate.tend'), price: gold(bill.gold) }) : t('estate.tend');
-  return { top: null, pan: pan + soilHtml(st, sc), foot: (bill.gold ? IK.row(t('estate.seed_cost'), gold(bill.gold)) + (st.purse === null ? '' : afterHtml(st.purse, bill.gold)) : bill.work ? IK.row(t('estate.cost'), t('estate.cost_none')) : '')
+  return { top: null, pan: pan + soilHtml(st, sc), foot: (bill.gold ? IK.row(t('estate.seed_cost'), gold(bill.gold)) + (st.purse === null ? '' : afterHtml(st.purse, bill.gold)) : '')
     + actsHtml(IK.btn(go, { act: 'tend', primary: bill.work, off: !bill.work || sc.pending, cls: 'is-wide' }), IK.btn(t('estate.buy_seeds'), { act: 'shop' }), IK.btn(t('estate.view_house'), { act: 'house' })) };
 }
 
@@ -253,7 +254,7 @@ function patchCounter(root, ctx, st, sc, view) {
   if (side.top) { const h = top.clientHeight >> 1 || 56; paintScene(ctx.doc, top, 'farm', JSON.stringify([side.top, h]), (box) => box.replaceChildren(bedCanvas(side.top.crop, side.top.stage, side.top.wet, h))); }
   markup(pan, side.pan);
   if (pan.getAttribute('data-at') !== where) { attr(pan, 'data-at', where); pan.scrollTop = 0; }
-  markup(root.querySelector('.ti-foot'), ask + saidHtml(sc.msg) + purseHtml(st.purse) + (ask ? '' : side.foot));
+  markup(root.querySelector('.ti-foot'), ask + saidHtml(sc.msg) + (ask ? '' : side.foot));
 }
 
 /** Draw the Farm into its root. `st` is ./farm-body.js's read of the envelope (land, purse, farming, seeds, prices), `sc` its scratch. */

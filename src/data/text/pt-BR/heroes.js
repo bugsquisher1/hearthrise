@@ -54,7 +54,6 @@ export const HEROES = {
   parties_how_phone: 'Para convidar, toque em Convidar ou mantenha um nome pressionado.',
   sending: 'Enviando…',
   invite_failed: 'O convite não foi enviado. Tente de novo.',
-  alerts_from: 'Configurações de Alertas',
   alerts_from_hero: 'Configurações de Alertas: {name}',
   alert_box: 'Alertas de {name}: {alert}',
   strip_no_name: 'Herói {number}',

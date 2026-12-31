@@ -21,17 +21,19 @@
 //   WF-14 a window's own stylesheet never styles a state class (.is-sub) by itself: the sheet stays once opened, and the Market's red rule stood beside rows of every window after it
 //   WF-15 Hunt Preparation's lists end in the game's own point, and the Gold Reserve stands by its label
 //   WF-16 in Work, a hero with no job has no empty bar
+//   WF-17 nothing twice (Tyler, 2026-12-31): no window repeats the gold the top bar shows, the Analyzer's rows leave the hour to its headline, the Hunt Report heads
+//         no list with a total its top or its rows say, and heroes all out hunting are told once that their items stay
 //   WF-5  Patch Notes: a change's bold line is a heading, its details a list, and no bullet is typed
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The windows' finish - quest log, stacked gear, level columns, party settings, patch notes
 // ci-run: node tests/window-finish.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/window-finish.mjs --mutate
-// mutant-anchors: src/shell/windows/quests-iron.js src/shell/windows/quests.js src/shell/release-notes.js src/styles/iron.css src/styles/all-heroes.css src/styles/iron-social.css src/styles/iron-character.css  src/styles/iron-inventory.css src/shell/windows/characters-iron.js src/shell/windows/arena.js src/styles/iron-market.css src/shell/windows/character/iron-overview.js src/styles/hunt-ready.css src/shell/windows/work-iron/body.js
+// mutant-anchors: src/shell/windows/party-iron.js src/shell/windows/report-foot.js src/shell/windows/all-heroes/heroes.js src/styles/iron-hud.css src/shell/windows/quests-iron.js src/shell/windows/quests.js src/shell/release-notes.js src/styles/iron.css src/styles/all-heroes.css src/styles/iron-social.css src/styles/iron-character.css  src/styles/iron-inventory.css src/shell/windows/characters-iron.js src/shell/windows/arena.js src/styles/iron-market.css src/shell/windows/character/iron-overview.js src/styles/hunt-ready.css src/shell/windows/work-iron/body.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { waitWin } from './_client-harness.mjs';
-import { party } from './_social-scenes.mjs';
+import { inHunt, party } from './_social-scenes.mjs';
 import { autoBuild, talentsAt } from './_talents.mjs';
 import { wait, pageRun, plain, mutate } from './_alpha-windows.mjs';
 
@@ -190,6 +192,25 @@ async function checks(overrides, shots, opts) {
       if (r.n !== 2 || !r.level || !r.inside || r.presses !== 2) fails.push('WF-12 the two Traits do not stand side by side: ' + JSON.stringify(r));
       await s.ctx.close();
     }
+    if (runs('WF-17')) {
+      for (const id of ['inventory', 'all-heroes', 'jobs', 'farm', 'house', 'havora']) {
+        if (!(await openId(page, id))) { fails.push('WF-17 CONTROL: ' + id + ' did not open'); continue; }
+        await page.waitForTimeout(600);
+        const r = await page.evaluate((i) => ({ bar: /90,000/.test((document.querySelector('.hs-launchers') || {}).textContent || ''), here: (document.querySelector('[data-hs-win="' + i + '"]').innerText.match(/\b90,000\b/g) || []).length }), id);
+        if (!r.bar || r.here) fails.push('WF-17 ' + id + ' says the gold of the top bar again: ' + JSON.stringify(r));
+      }
+      const h = await open({ viewport: VIEW, before: iron, mutateEnv: (e) => { env(e); inHunt(party({ hunting: true }))(e); }, each: (e, slot) => { e.name = ['Maela', 'Bram', 'Rook', 'Tamsyn'][slot]; } });
+      if (!h.up || !(await openId(h.page, 'all-heroes'))) fails.push('WF-17 CONTROL: no hunt');
+      else {
+        const said = await h.page.evaluate(() => (document.querySelector('.ah').innerText.match(/Items can't move until the hunt ends/g) || []).length);
+        if (said !== 1) fails.push('WF-17 heroes all out hunting are told ' + said + ' times that their items stay');
+        const hour = await h.page.evaluate(() => [...document.querySelectorAll('.hi-analyzer [data-stat]')].filter((e) => ['levelXp', 'balance', 'goldAndLoot', 'waste'].some((k) => e.dataset.stat === 'perHour.' + k) && getComputedStyle(e).display !== 'none').map((e) => e.dataset.stat));
+        if (hour.length) fails.push('WF-17 the Analyzer says its headline again: ' + hour.join());
+        const rep = await openId(h.page, 'hunt-summary') ? await h.page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunt-summary"]'), up = (e) => !!e && e.getClientRects().length > 0; return { figs: /Net Profit/.test(w.innerText), heads: [...w.querySelectorAll('.rp-loot > h4 b, .rp-net > h4 b')].length, since: up(w.querySelector('.hsum-when')) && !!w.querySelector('.hsum-when').textContent, stam: up(w.querySelector('.rp-stam')) }; }) : null;
+        if (!rep || !rep.figs) fails.push('WF-17 CONTROL: no Hunt Report ' + JSON.stringify(rep)); else if (rep.heads || rep.since || rep.stam) fails.push('WF-17 the Hunt Report says a number twice: ' + JSON.stringify(rep));
+      }
+      await h.ctx.close();
+    }
     if (runs('WF-1')) {
       const small = await open({ viewport: { width: 844, height: 390 }, touch: true, before: iron, mutateEnv: env });
       if (!small.up || !(await openId(small.page, 'quests'))) fails.push('WF-1 CONTROL: Quests did not open on a phone');
@@ -221,6 +242,9 @@ const MUTANTS = [
   ['WF-9 the page goes without the skills', 'src/shell/windows/characters-iron.js', "prop(root.querySelector('.hz-build'), 'hidden', !skills);", "prop(root.querySelector('.hz-build'), 'hidden', true);"],
   ['WF-10 Expand Bag drops to its own row', 'src/styles/iron-inventory.css', 'position: absolute; right: 0; bottom: calc(25 * var(--m-ap));', 'right: 0;'],
   ['WF-8 the picture takes a laptop\'s height', 'src/styles/iron.css', '@media (min-width: 1600px) and (min-height: 960px) {\n  @container tally', '@media all {\n  @container tally'],
+  ['WF-17 every bag says the items stay', 'src/shell/windows/all-heroes/heroes.js', 'out && !said ?', 'out ?'],
+  ['WF-17 the Analyzer has the hour in rows too', 'src/styles/iron-hud.css', '[data-stat="perHour.goldAndLoot"], [data-stat="perHour.waste"]) { display: none; }', '[data-stat="perHour.none"]) { display: none; }'],
+  ['WF-17 a running hunt\'s report repeats the party\'s Stamina', 'src/shell/windows/report-foot.js', "'hidden', !says || live);", "'hidden', !says);"],
   ['WF-5 the bullets are typed', 'src/shell/release-notes.js', "!b && r.startsWith('• ')", 'false'],
 ];
 

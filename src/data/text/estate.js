@@ -7,11 +7,8 @@
 
 export const ESTATE_TEXT = Object.freeze({
   /* EVERY COUNTER */
-  gold: 'Available Gold',
   gold_needed: 'Gold Needed',
   gold_after: 'Gold After Purchase',
-  cost: 'Cost',
-  cost_none: 'None',
   requires: 'Requires',
   priced: '{action} — {price}',
   view_house: 'View House',
@@ -43,7 +40,6 @@ export const ESTATE_TEXT = Object.freeze({
   sec_seeds: 'Seeds',
   sec_seeds_water: 'Seeds & Water',
   sec_water: 'Water',
-  seeds_required: 'Seeds Required',
   seed_count: '{seed} ×{n}',
   seed_stored: 'From Storage',
   seed_grows: 'Grows in {hours}h, yields {range}',
@@ -228,7 +224,6 @@ export const ESTATE_TEXT = Object.freeze({
   powders_today: 'Powders Used Today',
   recent_offerings: 'Recent Offerings',
   tower: 'Burning Tower',
-  powder_looks: 'Flame powders change the fire’s appearance only.',
   /* its Hearthrise: the fire the whole town feeds */
   hearthrise: 'Hearthrise',
   fire_does: 'Burn rare fuel to raise the bonus of the next Hearthrise.',

@@ -47,8 +47,6 @@ export function keepingFocus(root, fn) {
 
 /** The line the last press answered with. */
 export const saidHtml = (words) => '<p class="ti-said" role="status" aria-live="polite">' + esc(words || '') + '</p>';
-/** "Available Gold": the account's purse, as the server last stated it. */
-export const purseHtml = (purse) => IK.row(t('estate.gold'), gold(purse));
 /** What a price leaves in the purse, or what it still wants. */
 export const afterHtml = (purse, price) => (purse === null ? '' : price > purse ? IK.row(t('estate.gold_needed'), gold(price - purse), { tone: 'loss' }) : IK.row(t('estate.gold_after'), gold(purse - price)));
 /** The presses under a panel, two to a line; one with `is-wide` takes the line. */

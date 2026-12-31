@@ -243,7 +243,6 @@ export const BAG_TEXT = Object.freeze({
   /* THE NEW INVENTORY (?ui=iron, inventory/iron.js): its section heads, the worn set's sums (inventory/iron-sums.js) and its foot */
   iv_equipment: 'Equipment',
   iv_combat: 'Gear Bonuses',
-  iv_hero: 'Hero',
   iv_attack: 'Attack',
   iv_strength: 'Strength',
   iv_ranged: 'Ranged Attack',
@@ -257,7 +256,6 @@ export const BAG_TEXT = Object.freeze({
   iv_rule_gear: 'Open, Keep Gear',
   iv_rule_parts: 'Open, Keep Parts',
   iv_rule_coin: 'Open, Keep Gold',
-  iv_level: 'Level',
   iv_sort_value: 'Sort by Value',
   iv_heroes: 'All Heroes',
   iv_sell_junk: 'Sell Junk',

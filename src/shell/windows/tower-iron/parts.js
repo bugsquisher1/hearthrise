@@ -85,7 +85,7 @@ function patchUnlock(doc, box, p, heroes) {
     patch: (e, h) => {
       attr(e, 'data-k', 'hero:' + h.id); cls(e, 'is-low', !h.ok); patchFace(doc, e.firstChild, h);
       text(e.querySelector('b'), h.name); text(e.querySelector('span:not(.bt-face)'), h.landing ? t('ascent.stands_at', { landing: whole(h.landing) }) : t('ascent.stands_none'));
-      text(e.querySelector('em'), h.ok ? t('ascent.cleared') : p.w.needs(s.need));
+      text(e.querySelector('em'), h.ok ? t('ascent.cleared') : s.all ? '' : p.w.needs(s.need));   // when nobody has it, the line over them says so once
     },
   });
   return s;

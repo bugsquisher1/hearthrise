@@ -4,7 +4,7 @@
 //   [ EQUIPMENT                      ][ All  Gear  Food  Materials  Valuables ]
 //   [ sockets, the hero | Combat     ][ the bag, 8 sockets a row              ]
 //   [ between them      | Hero       ][                                       ]
-//   [ gold | slots | pages, More                     search  Sort by Value    ]
+//   [ slots | pages, More                     search  Sort by Value    ]
 //
 // Loaded with its own sheet (styles/iron-inventory.css) the first time the window opens under the switch (index.js), so no player without it
 // carries a byte. The parts it draws are the Inventory's own, patched by the same functions (doll.js, grid.js, key-ring.js, advanced.js,
@@ -24,7 +24,7 @@ import '../../../data/text/late/salvage.js';
 import '../../../data/text/late/early.js';
 import { IK } from '../../../render/iron-kit.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
-import { whole, gold } from '../../../render/format.js';
+import { whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { tw } from './iron-words.js';
@@ -91,7 +91,7 @@ export function ironHtml(g) {
     + '<div class="iv-over iv-mold ik-panel">' + CLOSE('mold-close') + moldPanelHtml() + '</div>'
     + '<div class="iv-over iv-adv ik-panel">' + CLOSE('advanced-close') + advancedHtml() + '</div>'
     + '<div class="iv-says">' + IK.btn(t('early.cb_owed'), { act: 'cache-owed', primary: true, attrs: { hidden: true } }) + '<p class="hw-why hw-over"></p>' + bulkHtml(true) + '</div></div></section></div>'
-    + '<div class="iv-foot"><i class="iv-coin" aria-hidden="true"></i><b class="hw-gold ik-gold"></b>' + IK.vdiv() + '<span class="hw-captext"></span>' + IK.vdiv()
+    + '<div class="iv-foot"><span class="hw-captext"></span>' + IK.vdiv()
     + page('hunt', t('bag.iv_hunt_loot')) + page('ring', t('bag.ring_tab')) + moreHtml()
     + IK.search({ placeholder: t('satchel.search_items'), label: t('satchel.search_items'), attrs: { 'data-hs-act': 'search', class: 'hw-q' } })
     + IK.btn(t('bag.iv_sort_value'), { act: 'sort-value', attrs: { 'aria-pressed': 'false' } }) + IK.btn(t('bag.iv_heroes'), { act: 'all-heroes', cls: 'iv-heroes' }) + selBarHtml() + '</div>'
@@ -168,9 +168,6 @@ function patchFoot(root, st, ctx, overWords, rares) {
   cls(slots, 'ik-warn', full);
   attr(slots, 'title', rares ? t('bag.iv_rares_no_slot') : null);   // All counts them, the slots do not (hunting review H152: All 100 beside 97 / 100 Slots)
   text(root.querySelector('.hw-over'), st.cap ? overWords(used, st.cap) : '');
-  const purse = root.querySelector('.hw-gold');
-  text(purse, st.gold === null ? '' : whole(st.gold));   // the ACCOUNT's purse, every hero's
-  attr(purse, 'aria-label', st.gold === null ? null : t('town.purse', { gold: gold(st.gold) }));
   const q = root.querySelector('.hw-q');
   if (ctx.doc.activeElement !== q) prop(q, 'value', st.sc.query);
   attr(root.querySelector('[data-hs-act="sort-value"]'), 'aria-pressed', String(st.prefs.sort === 'value'));

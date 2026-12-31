@@ -33,7 +33,7 @@ import { skillWord } from '../training-words.js';
 import { costLines, stepOf } from './house.js';
 import { dummyScratch, unlockBlock } from './house-dummy.js';
 import { worksScratch, worksView, actWorks } from './house-works-body.js';
-import { buildFrame, paintScene, keepingFocus, saidHtml, purseHtml, afterHtml, actsHtml, iconHtml, askHtml } from './town-iron/frame.js';
+import { buildFrame, paintScene, keepingFocus, saidHtml, afterHtml, actsHtml, iconHtml, askHtml } from './town-iron/frame.js';
 import { roomBoxes, drawHome, roomPicture, cottageCanvas } from './town-iron/house-scene.js';
 import { pxCss } from './town-iron/strip.js';
 import { trophiesOf, wallHtml, paintWall } from './town-iron/trophies.js';
@@ -106,7 +106,8 @@ function patchHome(host, ctx, st, view) {
     trophy: st.headed ? st.top : null, works: st.w && !preview ? st.w.owned : 0, open: { garden: !shut(st, 'garden'), works: !shut(st, 'works') } };
   attr(host, 'data-room', view.room);
   cls(host, 'is-preview', preview);
-  text(host.querySelector('.ti-sign small'), t(preview ? 'estate.preview' : 'estate.property_now'));
+  prop(host.querySelector('.ti-sign'), 'hidden', !preview);   // the property owned is named beside the picture
+  text(host.querySelector('.ti-sign small'), t('estate.preview'));
   text(host.querySelector('.ti-sign b'), tierName(tier));
   markup(host.querySelector('.ti-beds'), preview ? '' : platesHtml(st, view, roomBoxes(tier, w, h)));
   paintScene(ctx.doc, host.querySelector('.ti-canvas'), 'house', JSON.stringify([w, h, o, !!run, idle, cs.slot]), (box) => drawHome(box, ctx.doc, o, { training: run ? cs : null, resting: idle ? cs : null }));
@@ -285,7 +286,7 @@ export function patchIron(root, ctx, sc, repaint) {
     markup(pan, side.pan);
     if (view.room === 'trophies' && st.headed) paintWall(pan, JSON.stringify(st.trophies));
     if (pan.getAttribute('data-at') !== where) { attr(pan, 'data-at', where); pan.scrollTop = 0; }
-    markup(root.querySelector('.ti-foot'), ask + saidHtml(sc.msg || ds.msg || ws.msg) + (view.room === 'trophies' ? '' : purseHtml(st.purse)) + (ask ? '' : side.foot));
+    markup(root.querySelector('.ti-foot'), ask + saidHtml(sc.msg || ds.msg || ws.msg) + (ask ? '' : side.foot));
   });
 }
 

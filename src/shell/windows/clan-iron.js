@@ -117,7 +117,7 @@ function foundHtml(ctx, st, r) {
   const purse = goldOf(ctx.character), left = Number.isSafeInteger(purse) && r.price !== null && purse >= r.price ? purse - r.price : null;
   return IK.sec(t('crew.cl_found')) + field('name', t('clan.found_name'), t('crew.cl_name_hint', { min: CLAN_RULES.nameMin, max: CLAN_RULES.nameMax }), CLAN_RULES.nameMax)
     + field('tag', t('clan.found_tag'), t('crew.cl_tag_hint', { min: CLAN_RULES.tagMin, max: CLAN_RULES.tagMax }), CLAN_RULES.tagMax) + policyRow(st.form.policy, st.pending, 'cl-form-policy')
-    + (r.price === null ? '' : IK.row(t('crew.cl_price'), gold(r.price), { tone: 'gold' })) + (left === null ? '' : IK.row(t('crew.cl_left'), gold(left)))
+    + (left === null ? '' : IK.row(t('crew.cl_left'), gold(left)))
     + IK.sec(t('crew.cl_benefits')) + IK.row(t('crew.cl_chat'), '✓') + IK.row(t('crew.cl_tag_all'), '✓') + IK.row(t('crew.cl_limit'), whole(CLAN_RULES.memberCap));
 }
 

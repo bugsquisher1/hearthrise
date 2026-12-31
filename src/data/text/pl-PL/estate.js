@@ -1,10 +1,7 @@
 // src/data/text/pl-PL/estate.js — src/data/text/estate.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const ESTATE = {
-  gold: 'Dostępne złoto',
   gold_needed: 'Brakujące złoto',
   gold_after: 'Złoto po zakupie',
-  cost: 'Koszt',
-  cost_none: 'Brak',
   requires: 'Wymaga',
   priced: '{action} — {price}',
   view_house: 'Zobacz Dom',
@@ -33,7 +30,6 @@ export const ESTATE = {
   sec_seeds: 'Nasiona',
   sec_seeds_water: 'Nasiona i podlewanie',
   sec_water: 'Podlewanie',
-  seeds_required: 'Potrzebne nasiona',
   seed_count: '{seed} ×{n}',
   seed_stored: 'Z Magazynu',
   seed_grows: 'Rośnie {hours} h, plon {range}',
@@ -209,7 +205,6 @@ export const ESTATE = {
   powders_today: 'Proszki zużyte dzisiaj',
   recent_offerings: 'Ostatnie dary',
   tower: 'Płonąca Wieża',
-  powder_looks: 'Proszki zmieniają tylko wygląd ognia.',
   hearthrise: 'Hearthrise',
   fire_does: 'Spalaj rzadkie paliwo, aby zwiększyć premię następnego Hearthrise.',
   bonus_active: 'Aktywna premia XP',

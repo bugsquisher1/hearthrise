@@ -36,7 +36,7 @@
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-ups { margin: 0; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .hw-upgrade.is-on { padding: 8px 10px 0; background: var(--k-void); }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-foot { gap: 6px 14px; margin: 0; padding: 6px 14px; background: var(--k-void); border-top: 1px solid var(--k-groove); }
-:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-foot > :is(.iv-coin, .hw-gold, .ik-search, [data-hs-act="sort-value"]) { display: none; }
+:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-foot > :is(.ik-search, [data-hs-act="sort-value"]) { display: none; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-foot > .hw-captext { margin-right: auto; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-more { position: static; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .iv .iv-more > .hs-more-in { left: 8px; right: 8px; bottom: 8px; }

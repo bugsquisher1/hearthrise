@@ -1,10 +1,7 @@
 // src/data/text/pt-BR/estate.js — src/data/text/estate.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const ESTATE = {
-  gold: 'Ouro Disponível',
   gold_needed: 'Ouro que Falta',
   gold_after: 'Ouro Após a Compra',
-  cost: 'Custo',
-  cost_none: 'Nenhum',
   requires: 'Requer',
   priced: '{action} — {price}',
   view_house: 'Ver a Casa',
@@ -33,7 +30,6 @@ export const ESTATE = {
   sec_seeds: 'Sementes',
   sec_seeds_water: 'Sementes e Rega',
   sec_water: 'Rega',
-  seeds_required: 'Sementes Necessárias',
   seed_count: '{seed} ×{n}',
   seed_stored: 'Do Depósito',
   seed_grows: 'Cresce em {hours} h, rende {range}',
@@ -209,7 +205,6 @@ export const ESTATE = {
   powders_today: 'Pós Usados Hoje',
   recent_offerings: 'Oferendas Recentes',
   tower: 'Torre Ardente',
-  powder_looks: 'Os pós mudam só a aparência do fogo.',
   hearthrise: 'Hearthrise',
   fire_does: 'Queime combustível raro para aumentar o bônus do próximo Hearthrise.',
   bonus_active: 'Bônus de XP Ativo',

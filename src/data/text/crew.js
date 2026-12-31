@@ -229,7 +229,6 @@ export const CREW_TEXT = Object.freeze({
   cl_chat: 'Clan Chat',
   cl_name_hint: '{min}–{max} Characters',
   cl_tag_hint: '{min}–{max} Letters or Digits',
-  cl_price: 'Price',
   cl_left: 'Gold After Purchase',
   cl_benefits: 'Clan Benefits',
   cl_tag_all: 'Clan Tag on Every Hero',

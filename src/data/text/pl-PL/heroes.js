@@ -60,7 +60,6 @@ export const HEROES = {
   parties_how: 'Aby zaprosić, kliknij prawym przyciskiem myszy na gracza lub kartę bohatera.',
   sending: 'Wysyłanie…',
   invite_failed: 'Zaproszenie nie dotarło. Spróbuj ponownie.',
-  alerts_from: 'Ustawienia powiadomień',
   alerts_from_hero: 'Ustawienia powiadomień: {name}',
   alert_box: 'Powiadomienia, {name}: {alert}',
   strip_no_name: 'Bohater {number}',

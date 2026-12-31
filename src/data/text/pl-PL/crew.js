@@ -217,7 +217,6 @@ export const CREW = {
   cl_chat: 'Czat klanu',
   cl_name_hint: 'Znaki: {min}–{max}',
   cl_tag_hint: 'Litery lub cyfry: {min}–{max}',
-  cl_price: 'Cena',
   cl_left: 'Złoto po zakupie',
   cl_benefits: 'Korzyści z klanu',
   cl_tag_all: 'Skrót klanu u każdego bohatera',

@@ -14,7 +14,6 @@ import { GEAR_STEPS } from '../../../data/danger.js';
 import { itemLevelOf } from '../../../core/hunt/danger.js';
 import { temperStepsOf } from '../../../session/item-sections.js';
 import { wornPiecesOf } from '../../../session/piece-sections.js';
-import { levelOf } from '../../../session/character-sections.js';
 import { defenseOf, shownLevel, plusOf } from '../../iron-stats.js';
 import { statTip } from '../../stat-names.js';
 import { text } from '../../../render/paint.js';
@@ -26,8 +25,7 @@ const COMBAT = Object.freeze([['defB', t('satchel.defense')], ['atkB', t('bag.iv
 /** The column's skeleton. */
 export function sumsHtml() {
   const row = (label, key) => IK.row(label, '', { attrs: { 'data-sum': key, ...(statTip(key) ? { title: statTip(key) } : {}) } });
-  return '<div class="iv-sums">' + IK.sec(t('bag.iv_combat')) + COMBAT.map(([k, l]) => row(l, k)).join('')
-    + IK.sec(t('bag.iv_hero')) + row(t('bag.iv_level'), 'level') + row(t('item.item_level'), 'il') + '</div>';
+  return '<div class="iv-sums">' + IK.sec(t('bag.iv_combat')) + row(t('item.item_level'), 'il') + COMBAT.map(([k, l]) => row(l, k)).join('') + '</div>';
 }
 
 /** What the worn set `eq` ({ slot: item id }) adds to one stat, its Rares' Defense as their cards say it (`pieces` { slot: Rare }). Pure. */
@@ -53,7 +51,6 @@ export function patchSums(root, st) {
   const box = root.querySelector('.iv-sums');
   const put = (key, v) => text(box.querySelector('[data-sum="' + key + '"] > b'), v);
   for (const [k] of COMBAT) put(k, signed(wornSum(st.eq, k, wornPiecesOf(st.cs) || {})));
-  const lv = levelOf(st.cs), il = wornItemLevel(st.eq, wornPiecesOf(st.cs), temperStepsOf(st.cs) || {});
-  put('level', lv ? whole(lv.level) : '–');
+  const il = wornItemLevel(st.eq, wornPiecesOf(st.cs), temperStepsOf(st.cs) || {});
   put('il', il === null ? '–' : whole(il));
 }

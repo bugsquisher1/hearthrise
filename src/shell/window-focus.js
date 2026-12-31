@@ -23,6 +23,7 @@
 import { keyBelongsToField } from '../utils/dom.js';
 import { HOTKEYS } from '../data/hunt-hud.js';
 import { t } from '../render/player-text.js';
+import { redrawn } from './press-ack.js';
 
 /* How long a `twice` key waits for its second press. */
 const TWICE_MS = 4000;
@@ -35,9 +36,6 @@ const POPUP = '[role="dialog"]:not(.hs-win), [role="alertdialog"], [role="menu"]
    Chat): by document, since that press builds a new shell. Focus moved by a key or by the game itself lets it go; a control redrawn under it keeps it. */
 const HAND = new WeakMap();
 const PRESSED = ['button', 'a', 'summary', 'input', '[role]'].join();
-/* `el` is `was` drawn again: the same tag, first class and data-* words, one at least (a menu's line that closed is no picked hunt, WF-8) */
-const words = (el) => JSON.stringify(Object.entries(el.dataset).sort());
-const redrawn = (was, el) => was.tagName === el.tagName && was.classList[0] === el.classList[0] && words(was) !== '[]' && words(was) === words(el);
 /* THE FOCUS THE PLAYER STEPS (Tab, an arrow, Home, End): by document, while such a key is down. The rest is put by a window that opens, a press or the page. */
 const STEP = /^(Tab|Arrow.*|Home|End)$/, STEPS = new WeakMap();
 /** Did the player's own step just move the focus? A tooltip opens on that focus alone. */
@@ -81,12 +79,13 @@ function nameOf(el) {
 /** @param {{doc: Document, wm: any, layer: HTMLElement, boxes: HTMLElement[]}} o  boxes: where the HUD's widgets stand */
 export function createWindowFocus({ doc, wm, layer, boxes }) {
   const back = new Map();   // the windows a key opened -> { el, name, win }: what had the focus before
-  let known = new Set(), top = null, was = null, byKey = false, gone = [];
+  let known = new Set(), top = null, was = null, byKey = false, gone = [], late = null;   // late: the window whose frame has the focus until it names its first control
   const frameOf = (id) => { const w = layer.querySelector('[data-hs-win="' + id + '"]'); return w && w.closest('.hs-win'); };
   const open = (el) => !!el && el.isConnected && el !== doc.body && el.getClientRects().length > 0 && !el.disabled && !el.closest('.is-leaving, [inert]');
   const modal = () => { const id = wm.openIds().filter((i) => (wm.row(i) || {}).modal).pop(); return id ? frameOf(id) : null; };
   /* named now: the icon row is redrawn under it as the window opens */
   const here = () => { const el = doc.activeElement && doc.activeElement !== doc.body ? doc.activeElement : null, w = el && el.closest('.hs-win'); return { el, name: el && nameOf(el), win: w ? w.getAttribute('data-hs-win') : null }; };
+  const firstOf = (frame) => { const el = frame.querySelector('[data-hs-first]'); return open(el) ? el : null; };
   function take(frame) {
     frame.tabIndex = -1;
     frame.addEventListener('blur', () => frame.removeAttribute('tabindex'), { once: true });
@@ -159,6 +158,13 @@ export function createWindowFocus({ doc, wm, layer, boxes }) {
         return f && f.contains(doc.activeElement) ? at : null;
       }).filter(Boolean);
     },
+    /** Window `id` was drawn. One whose code was still on its way when its key opened it (window-door.js) names its first control later. */
+    drawn(id) {
+      if (id !== late) return;
+      const frame = frameOf(id), first = frame && firstOf(frame);
+      if (!frame || doc.activeElement !== frame) late = null;
+      else if (first) { late = null; first.focus({ preventScroll: true }); }
+    },
     /** ...and after. */
     took() {
       const ids = wm.openIds(), fresh = ids.filter((id) => !known.has(id)).pop(), now = ids[ids.length - 1];
@@ -168,9 +174,9 @@ export function createWindowFocus({ doc, wm, layer, boxes }) {
       top = now;
       if (frame) {
         if (fresh || !back.has(id)) back.set(id, byKey ? was : here());
-        const first = frame.querySelector('[data-hs-first]');
-        if (wm.row(id).typing) { /* its field takes the caret */ } else if (open(first)) first.focus({ preventScroll: true });
-        else take(frame);
+        const first = firstOf(frame);
+        if (wm.row(id).typing) { /* its field takes the caret */ } else if (first) first.focus({ preventScroll: true });
+        else { take(frame); late = id; }
       } else if (gone.length) give(gone[0]);
       gone = [];
     },

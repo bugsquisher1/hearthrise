@@ -251,12 +251,13 @@
 :root[data-ui="iron"] .itl-over-foot:has(> .is-wide) { right: auto; left: 0; top: 44px; bottom: auto; width: 640px; max-width: none; }
 :root[data-ui="iron"] .itl-over-foot[data-pop="auto"]:has(.itl-nums) { width: 100%; }   /* the first question compares three trees: it takes the dimmed panel's room too, so each line stands on one row on a small laptop */
 /* on a screen with the room for it, the first choice takes it: the board behind stands aside, and each tree shows its art at twice the size (played 2026-12-31) */
-@media (min-height: 860px) and (min-width: 1280px) {
-  :root[data-ui="iron"] .itl [data-pop="auto"] .itl-choice:has(> .itl-nums) { grid-template-columns: 64px minmax(0, 1fr); gap: 2px 14px; padding: 12px; }
-  :root[data-ui="iron"] .itl-choice:has(> .itl-nums) > img { width: 64px; height: 64px; }
-  :root[data-ui="iron"] .itl-choice > .itl-nums { gap: 6px; margin-top: 12px; }
-  :root[data-ui="iron"] .itl-choice > .itl-ult { margin-top: 12px; padding-top: 12px; }
-}
+:root[data-ui="iron"] .itl-over-foot[data-pop="auto"] { --itl-art: 64px; --itl-air: 12px; --itl-row: 6px; }
+@media (max-height: 899px) { :root[data-ui="iron"] .itl-over-foot[data-pop="auto"] { --itl-art: 32px; --itl-air: 6px; --itl-row: 3px; } }
+@media (max-width: 1180px) { :root[data-ui="iron"] .itl-over-foot[data-pop="auto"] { --itl-art: 32px; --itl-air: 6px; --itl-row: 3px; } }
+:root[data-ui="iron"] .itl [data-pop="auto"] .itl-choice:has(> .itl-nums) { grid-template-columns: var(--itl-art) minmax(0, 1fr); padding: var(--itl-air); }
+:root[data-ui="iron"] .itl [data-pop="auto"] .itl-choice:has(> .itl-nums) > img { width: var(--itl-art); height: var(--itl-art); }
+:root[data-ui="iron"] .itl [data-pop="auto"] .itl-choice > .itl-nums { gap: var(--itl-row); margin-top: var(--itl-air); }
+:root[data-ui="iron"] .itl [data-pop="auto"] .itl-choice > .itl-ult { margin-top: var(--itl-air); padding-top: var(--itl-air); }
 :root[data-ui="iron"] .itl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 :root[data-ui="iron"] .itl-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 :root[data-ui="iron"] .itl :is(.itl-grid, .itl-three) > .itl-choice { margin: 0; align-content: start; }

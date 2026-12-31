@@ -331,7 +331,7 @@ function cardNow(ctx, quests, o, usual) {
     /* (with someone else's hero in the party it says so and rings nothing: the tutorial does not call them apart, reviewed 2026-12-28 and 29) */
     const over = (q.done && q.id === 'sewer') || lessonOver(cs, h), boss = over && bossUp(h), friend = over && seatedWithFriend(cs);
     if (!over && !q.done && q.id === 'bar') return openCard(ctx, q, top, o.stand);
-    return over ? { ...base(q), id: 'quest_home', title: t('quests.home_t'), text: t(boss ? 'quests.home_boss' : friend ? 'quests.home_friend' : (phoneLook(ctx.doc) ? 'quests.home_phone' : 'quests.home') + (placed(ctx) ? '_placed' : '')), rings: friend || boss ? [] : LEAVE } : { ...base(q), id: 'quest_out', title: q.done ? t('quests.complete') : say(q, '_t'), text: t('quests.out'), rings: [] };
+    return over ? { ...base(q), id: 'quest_home', title: t('quests.home_t'), text: t(boss ? 'quests.home_boss' : friend ? 'quests.home_friend' : placed(ctx) ? (phoneLook(ctx.doc) ? 'quests.home_phone_placed' : 'quests.home_placed') : phoneLook(ctx.doc) ? 'quests.home_phone' : 'quests.home'), rings: friend || boss ? [] : LEAVE } : { ...base(q), id: 'quest_out', title: q.done ? t('quests.complete') : say(q, '_t'), text: t('quests.out'), rings: [] };
   }
   /* a step done on the hunt just told: its reward is in town, so the report says so and rings the way there (played 2026-12-30: back from The Sewer the gold press was Hunt Again) */
   if (top === REPORT && uiIron(ctx.doc) && questWaits(ctx, quests, o.tips)) return { ...shutFirst(ctx, q, top, 'quests.report_claim', [inWin(REPORT, '.rp-home'), inWin(REPORT, '.rp-close')]), whole: false };
@@ -380,7 +380,7 @@ export function questFootHtml(card) {
 /* the reward rises from its Claim for a moment (reviewed 2026-12-29: eight Claims, and nothing on the screen said anything had been paid) */
 const PAID_MS = 2300;
 /** ...with where it went: a hunting hero's pay waits in Storage, so the food on its bar does not rise (a fresh player, 2026-12-31: "149 left" before and after 100 more). */
-export const paidHtml = (q, heroes) => paysHtml(paysOf(q)) + (heroes.some((h) => { const hunt = huntOf(h); return hunt && !hunt.ended && q.gives.some((g) => g.slot === h.slot); }) ? '<small>' + esc(t('allheroes.in_storage')) + '</small>' : '');
+export const paidHtml = (q, heroes) => paysHtml(paysOf(q)) + (heroes.some((h) => { const hunt = huntOf(h); return hunt && !hunt.ended && q.gives.some((g) => g.slot === h.slot); }) ? '<small>' + esc(t('hud.ir_stored')) + '</small>' : '');
 /** Where it rises from: the Claim, but under the card while that lies along the top of a window, for the next card's words and its Skip Tutorial stand there at once (played 2026-12-31).
     PAID_RISE is how far it has risen before it fades (shell.css hs-quest-paid). */
 const PAID_RISE = 44;

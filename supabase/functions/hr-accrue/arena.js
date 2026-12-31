@@ -19,7 +19,7 @@
 
 import { ARENA_HOUSE, ARENA_KITS, ARENA_MODES } from '../../../src/data/arena.js';
 import { arenaFight } from '../../../src/core/arena/fight.js';
-import { arenaTally } from '../../../src/core/arena/party.js';
+import { arenaTally, treeOf } from '../../../src/core/arena/party.js';
 import { meteredRun, workerReady } from './hunt-settle.js';
 import { INTENT_ERRORS } from './intents.js';
 
@@ -33,9 +33,9 @@ const STATUS = Object.freeze({ rate_limited: 429, closed: 403 });
 export const ARENA_MOST_MS = 1200;
 
 /* a house party as a side of the fight: its heroes have names and the look their weapon gives */
-const houseSide = (h) => ({ house: h.id, after: h.after, heroes: h.heroes.map((x) => ({ weapon: x.weapon, target: x.target })), people: h.heroes.map((x) => ({ name: x.name, outfit: null, colors: {}, glow: null })) });
+const houseSide = (h) => ({ house: h.id, after: h.after, heroes: h.heroes.map((x) => ({ weapon: x.weapon, road: x.road, target: x.target })), people: h.heroes.map((x) => ({ name: x.name, outfit: null, colors: {}, glow: null })) });
 /* a saved party as one: the engine's words only, never a stored slot */
-const savedSide = (f) => ({ after: f.after, heroes: f.heroes.map((x) => ({ weapon: x.weapon, target: x.target, ...(x.job ? { job: x.job } : {}) })), people: f.people });
+const savedSide = (f) => ({ after: f.after, heroes: f.heroes.map((x) => ({ weapon: x.weapon, target: x.target, ...(x.job ? { job: x.job } : {}), ...(treeOf(x) ? { road: x.road } : {}) })), people: f.people });
 
 /** Who else stands on the sand: the saved parties read, and house parties in the places left, begun from a place the seed picks. Pure. */
 export function rivalsFor(foes, foe, count, seed) {
@@ -81,7 +81,7 @@ export async function runArenaFight(o) {
   if (count === 1 && !ranked && !house && !read.foes.length) return no(409, 'no_opponent');
   const seed = o.seed || crypto.randomUUID();
   const drawn = ranked && !read.foes.length ? houseNear(read.rating, read.last, seed) : null;
-  const parties = [{ after: party.after, heroes: party.heroes.map((h) => ({ weapon: h.weapon, target: h.target, job: h.job })), people: read.me }, ...rivalsFor(read.foes, drawn ? drawn.id : foe, count, seed)];
+  const parties = [{ after: party.after, heroes: party.heroes.map((h) => ({ weapon: h.weapon, road: h.road, target: h.target, job: h.job })), people: read.me }, ...rivalsFor(read.foes, drawn ? drawn.id : foe, count, seed)];
   const f = meteredRun((cut) => arenaFight({ mode, parties, seed, cut }), ARENA_MOST_MS, o.worker);
   if (!f) return no(503, 'busy');
   const fight = { mode, ...(ranked ? { ranked: drawn ? { house: drawn.id, rating: drawn.rating } : { foe: read.foes[0].id } } : {}), seed, parties, winner: f.winner, places: f.places, ms: f.ms, why: f.why, tally: arenaTally(f), ...(f.score ? { score: f.score } : {}), left: f.heroes.map((h) => (h.alive ? Math.max(1, Math.round((h.hp / h.maxHp) * 100)) : 0)) };

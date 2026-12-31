@@ -35,11 +35,17 @@
 .ar .ar-opts > .hh-tool { min-width: 0; }
 .ar .ar-opts > .ik-sock { padding: 0; cursor: pointer; }
 .ar .ar-opts > .ik-sock.is-sel { box-shadow: 0 0 0 var(--m-ap) var(--k-btn-sel); }
-.ar-said { display: flex; gap: 24px; margin: -4px 0 0 128px; }
+.ar .ar-tree { display: inline-flex; align-items: center; gap: 8px; }
+.ar-tree > img, .ar-big > img { width: 24px; height: 24px; image-rendering: pixelated; }
+.ar-said { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; margin: -4px 0 0 128px; }
+.ar-names { display: none; }
+.ar-big { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: var(--k-gold); font: inherit; font-weight: 700; cursor: help; }
+.ar-big:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: 2px; }
 .ar-said b { color: var(--k-value); }
 
 .ar-list, .ar-any, .ar-log { margin: 0; padding: 0; list-style: none; }
 .ar-foe { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 40px; padding: 4px 8px; border: 0; border-bottom: 1px solid var(--k-rule-dark); background: none; color: var(--k-ink); font: inherit; text-align: left; cursor: pointer; }
+.ar-foe small, .ar-res th > small { display: block; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }
 .ar-foe > b { min-width: 0; overflow-wrap: anywhere; }
 .ar-foe > span { flex: none; display: flex; }
 .ar-foe:hover { background: var(--k-body); }
@@ -74,11 +80,37 @@
 @media (max-height: 899px) {
   :root[data-ui="iron"] .ar-page > section { gap: 8px; }
   :root[data-ui="iron"] .ar-mine { margin-bottom: -44px; }   /* down beside Fight, which stands under the other side alone */
+  /* a mode's own facts beside the tabs; what a capture needs is under the pointer there */
+  :root[data-ui="iron"] .ar-top:has([data-mode]:not([hidden])) .ar-facts > :not([data-mode]), :root[data-ui="iron"] .ar-facts > .is-more { display: none; }
   :root[data-ui="iron"] .ar-foot { align-self: flex-end; width: 320px; }
   :root[data-ui="iron"] .ar-mine > .ik-sec { display: none; }
   :root[data-ui="iron"] .ar-hero { padding: 4px 4px 8px; }
   :root[data-ui="iron"] .ar-stand { height: calc(55 * var(--m-ap)); }
   :root[data-ui="iron"] .ar-stand > canvas[data-wide] { bottom: calc(4 * var(--m-ap)); }   /* the scythe's blade stands whole */
+}
+@media (max-height: 799px) {
+  :root[data-ui="iron"] .ar-mine, :root[data-ui="iron"] .ar-pick { gap: 6px; }
+}
+@media (max-height: 749px) {
+  :root[data-ui="iron"] .ar { min-height: calc(100vh - 325px); }   /* over a hunt's action bar the window is lower than this one asks: Fight stood under its edge */
+  /* each hero beside its words, with no stone under it */
+  :root[data-ui="iron"] .ar-hero { display: grid; grid-template-columns: 68px minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; gap: 2px 4px; padding: 0 0 4px; text-align: left; }
+  :root[data-ui="iron"] .ar-hero > * { grid-column: 2; justify-self: start; }
+  :root[data-ui="iron"] .ar-hero > .ar-stand { grid-area: 1 / 1 / -1 / 2; height: calc(44 * var(--m-ap)); overflow: hidden; }
+  :root[data-ui="iron"] .ar-stand > canvas { bottom: calc(-4 * var(--m-ap)); }
+  :root[data-ui="iron"] .ar-stand > .ik-pedestal, :root[data-ui="iron"] .ar-arm > .ar-ico { display: none; }
+  :root[data-ui="iron"] .ar-name { align-self: end; font-size: var(--t-body); }
+  /* the weapons and their trees share a line, told by their pictures; what is picked is named under them */
+  :root[data-ui="iron"] .ar-pick { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; }
+  :root[data-ui="iron"] .ar-pick > * { grid-column: 1 / -1; }
+  :root[data-ui="iron"] .ar-pick > .ar-weapons { grid-column: 1; }
+  :root[data-ui="iron"] .ar-pick > .ar-trees { grid-column: 2; padding-left: 14px; border-left: 1px solid var(--k-bronze-d); }
+  :root[data-ui="iron"] .ar-weapons, :root[data-ui="iron"] .ar-trees { display: block; }
+  :root[data-ui="iron"] .ar-weapons > .ar-label, :root[data-ui="iron"] .ar-trees > .ar-label, :root[data-ui="iron"] .ar-tree > span { display: none; }
+  :root[data-ui="iron"] .ar-pick .ar-opts { flex-wrap: nowrap; }
+  :root[data-ui="iron"] .hs-win .ar .ar-opts > .ar-tree.ar-tree { flex: 0 0 44px; min-width: 0; padding: 0; justify-content: center; }
+  :root[data-ui="iron"] .ar-said { margin: 0; }
+  :root[data-ui="iron"] .ar-names { display: inline; }
 }
 
 /* the results, over the film once it has played */

@@ -402,7 +402,7 @@ export function slotAs(s, to) {
 
 /* The role's rows with the Ultimate Abilities the hero has learned (`big`: its { d, steps }; abilities.js withUltimates) on them: one in another's place keeps
    that place's id, so a report still names the slot. hr_hunt_place_bar does the same. */
-function bigDefaults(rows, big) {
+export function bigDefaults(rows, big) {
   if (!big) return rows;
   const ids = rows.map((s) => s.action.id);
   return withUltimates(ids, big.d, big.steps).map((id) => {

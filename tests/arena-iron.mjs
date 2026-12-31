@@ -72,8 +72,9 @@ async function checks(overrides, shots, opts = {}) {
     for (const id of ['duel', 'ranked', 'flag']) {
       await tab(page, id); await page.waitForTimeout(400); await shot(page, 'arena-' + id);
       const r = await page.evaluate(() => { const s = document.querySelector('.ar-mine'), f = document.querySelector('[data-hs-act="ar-fight"]').getBoundingClientRect(), box = s.getBoundingClientRect(), win = s.closest('.hs-win').getBoundingClientRect();
-        return { under: s.scrollHeight - s.clientHeight, out: Math.round(box.bottom - win.bottom), over: [...s.querySelectorAll('button')].filter((b) => b.getClientRects().length).some((b) => { const r = b.getBoundingClientRect(); return r.right > f.left && r.left < f.right && r.bottom > f.top && r.top < f.bottom; }) }; });
-      if (r.under > 1 || r.out > 0 || r.over) fails.push('AI-FITS at 1366x641 the party in ' + id + ' reads ' + JSON.stringify(r));
+        const body = s.closest('.hs-win-body').getBoundingClientRect(), last = Math.max(...[...s.querySelectorAll('button'), document.querySelector('[data-hs-act="ar-fight"]')].filter((b) => b.getClientRects().length).map((b) => b.getBoundingClientRect().bottom));
+        return { under: s.scrollHeight - s.clientHeight, cut: Math.max(0, Math.round(last - body.bottom)), out: Math.round(box.bottom - win.bottom), over: [...s.querySelectorAll('button')].filter((b) => b.getClientRects().length).some((b) => { const r = b.getBoundingClientRect(); return r.right > f.left && r.left < f.right && r.bottom > f.top && r.top < f.bottom; }) }; });
+      if (r.under > 1 || r.cut > 0 || r.out > 0 || r.over) fails.push('AI-FITS at 1366x641 the party in ' + id + ' reads ' + JSON.stringify(r));
     }
     /* somebody fights this account's party while it looks elsewhere */
     const rating = () => page.evaluate(() => document.querySelector('[data-rank="rating"]').textContent), reads = (n) => sent(o.s, n).length;

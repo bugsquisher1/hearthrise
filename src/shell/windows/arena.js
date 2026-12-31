@@ -9,10 +9,16 @@
 // ═══════════════════════════════════════════════════════════
 import '../../data/text/late/arena.js';
 import '../../data/text/late/ability.js';
-import { ARENA_AFTER, arenaDealt, arenaJobs, ARENA_HEROES, ARENA_HOUSE, ARENA_JOBS, ARENA_JOB_OF, ARENA_KITS, ARENA_LEVEL, ARENA_MODES, ARENA_TARGETS, ARENA_WEAPONS } from '../../data/arena.js';
+import '../../data/text/late/roads.js';
+import { ARENA_AFTER, ARENA_FIGHT, arenaDealt, arenaJobs, ARENA_HEROES, ARENA_HOUSE, ARENA_JOBS, ARENA_JOB_OF, ARENA_KITS, ARENA_LEVEL, ARENA_MODES, ARENA_TARGETS, ARENA_WEAPONS } from '../../data/arena.js';
+import { ABILITIES } from '../../data/abilities.js';
+import { ABILITY_ART, ABILITY_DIR } from '../../data/item-art.js';
+import { FIRST_ROAD, ROADS } from '../../data/roads.js';
+import { STATUSES } from '../../data/statuses.js';
 import { ITEMS } from '../../data/items.js';
 import { disciplineOf, wornRoleKey } from '../../data/hunt-roles.js';
 import { outfitSprite } from '../../data/hunt-outfits.js';
+import { titleName } from '../../data/slayer-titles.js';
 import { IK } from '../../render/iron-kit.js';
 import { drawOutfit, FIGURE, outfitArt } from '../../render/outfit-sprite.js';
 import { COMBAT_BALANCE } from '../../core/combat.js';
@@ -21,9 +27,14 @@ import { timeLeft, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { readArena, readRanks, sendFight } from '../../session/arena.js';
+import { buildOf, roadOn, talentsOf } from '../../session/talent-sections.js';
 import { outfitOf } from '../../session/character-sections.js';
 import { equipmentOf, nameOf } from '../../session/item-sections.js';
 import { lengthWords, outcomeOf, partyTitle, watchFight, weaponIcon } from '../arena-watch.js';
+import { actionName } from '../action-facts.js';
+import { abilitySub, saysHtml } from '../ability-says.js';
+import { hideTip, showHtml } from './item-tip.js';
+import { iconOf, loadArt, roadIcon } from './talents/iron-art.js';
 import { refusalText } from '../intent-words.js';
 
 const ID = 'arena';
@@ -31,6 +42,11 @@ const MODES = Object.freeze(Object.keys(ARENA_MODES));
 const TARGETS = Object.freeze(Object.keys(ARENA_TARGETS));
 /** The weapon type a hero starts on: the one in its hands (fourth party audit 74), Spirit Blades when they are empty, or a sword alone. */
 export const startOf = (equipment) => { const w = equipment && equipment.weapon ? disciplineOf(wornRoleKey(equipment, ITEMS)) : null; return w && ARENA_WEAPONS.includes(w) ? w : 'spirit_blades'; };
+
+/* the three Talent Trees of a weapon type, the Ultimate Ability a tree teaches, and the tree a hero follows with a weapon */
+const TREES = Object.fromEntries(ARENA_WEAPONS.map((w) => [w, ROADS.filter((r) => r.weapon === w)]));
+const BIG = Object.fromEntries(Object.values(ABILITIES).filter((a) => a.tree).map((a) => [a.tree, a.id]));
+const treeOf = (cs, weapon) => { const tl = talentsOf(cs), id = tl ? roadOn(buildOf(tl, weapon), weapon) : null; return TREES[weapon].some((r) => r.id === id) ? id : FIRST_ROAD[weapon]; };
 
 /* the page's pick, one an account: { tab, sel, heroes, after, foe, data, asked, pending, msg } */
 const PICKS = new WeakMap();
@@ -48,7 +64,7 @@ function settle(p, heroes) {
   if (p.heroes && p.heroes.every(here)) return;
   const kept = p.data && p.data.party;
   if (kept && kept.heroes.every(here)) { p.heroes = kept.heroes.map((h) => ({ ...h })); p.after = kept.after; return; }
-  p.heroes = heroes.length < ARENA_HEROES ? null : heroes.slice(0, ARENA_HEROES).map((cs) => { const weapon = startOf(equipmentOf(cs)); return { slot: cs.slot, weapon, target: 'leader', job: ARENA_JOB_OF(weapon) }; });
+  p.heroes = heroes.length < ARENA_HEROES ? null : heroes.slice(0, ARENA_HEROES).map((cs) => { const weapon = startOf(equipmentOf(cs)); return { slot: cs.slot, weapon, road: treeOf(cs, weapon), target: 'leader', job: ARENA_JOB_OF(weapon) }; });
 }
 
 /* nobody set to run: who does all the same (data/arena.js arenaJobs) */
@@ -78,15 +94,16 @@ const press = (act, id, words) => '<button type="button" class="hh-tool" data-hs
 const setHtml = (cl, label, inner) => '<div class="ar-set ' + cl + '"><span class="ar-label">' + esc(label) + '</span><div class="ar-opts" role="group" aria-label="' + esc(label) + '">' + inner + '</div></div>';
 
 /* the caller's season, a row each */
-const RANKS = Object.freeze(['place', 'rating', 'record', 'defense', 'left', 'ends']);
+const RANKS = Object.freeze(['place', 'rating', 'title', 'record', 'defense', 'left', 'ends']);
 
 export function renderArena() {
-  const WIN = MODES.filter((m) => ARENA_MODES[m].backMs).flatMap((m) => [...(ARENA_MODES[m].toFlags ? [[t('arena.to_flags'), String(ARENA_MODES[m].toFlags), m], [t('arena.flag_needs'), t('arena.flag_own'), m]] : [[t('arena.to_win'), String(ARENA_MODES[m].toKills), m]]), [t('arena.back'), t('arena.secs', { from: ARENA_MODES[m].backMs / 1000, to: (ARENA_MODES[m].backMs + COMBAT_BALANCE.tickMs) / 1000 }), m]]);
+  const WIN = MODES.filter((m) => ARENA_MODES[m].backMs).flatMap((m) => [...(ARENA_MODES[m].toFlags ? [[t('arena.to_flags'), String(ARENA_MODES[m].toFlags), m], [t('arena.flag_needs'), t('arena.flag_own'), m, 'is-more']] : [[t('arena.to_win'), String(ARENA_MODES[m].toKills), m]]), [t('arena.back'), t('arena.secs', { from: ARENA_MODES[m].backMs / 1000, to: (ARENA_MODES[m].backMs + COMBAT_BALANCE.tickMs) / 1000 }), m]]);
   return '<div class="ar"><div class="ar-top">' + IK.tabs(MODES.map((m) => IK.tab(t('arena.mode_' + m), { act: 'ar-tab', attrs: { 'data-id': m } })).join('') + IK.tab(t('arena.fights'), { act: 'ar-tab', attrs: { 'data-id': 'fights' } }))
-    + '<dl class="ar-facts">' + [[t('arena.level'), String(ARENA_LEVEL)], [t('arena.gear'), t('arena.gear_loaned')], [t('arena.cost'), t('arena.cost_none')], ...WIN].map(([k, v, mode]) => '<div' + (mode ? ' data-mode="' + mode + '" hidden' : '') + '><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('') + '</dl></div>'
+    + '<dl class="ar-facts">' + [[t('arena.level'), String(ARENA_LEVEL)], [t('arena.gear'), t('arena.gear_loaned')], [t('arena.cost'), t('arena.cost_none')], ...WIN].map(([k, v, mode, c]) => '<div' + (c ? ' class="' + c + '"' : '') + (mode ? ' data-mode="' + mode + '" hidden' + (ARENA_MODES[mode].toFlags ? ' title="' + esc(t('arena.flag_needs') + ': ' + t('arena.flag_own')) + '"' : '') : '') + '><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('') + '</dl></div>'
     + '<div class="ar-page"><section class="ar-mine">' + IK.sec(t('arena.party')) + '<ol class="ar-heroes"></ol><div class="ar-pick">'
     + setHtml('ar-weapons', t('arena.weapon'), ARENA_WEAPONS.map((w) => '<button type="button" class="ik-sock v0" data-hs-act="ar-weapon" data-id="' + w + '"></button>').join(''))
-    + '<div class="ar-said"><b></b><span title="' + esc(t('arena.damage_tip')) + '">' + esc(t('arena.damage_in')) + ' <b></b></span></div>'
+    + setHtml('ar-trees', t('arena.tree'), '')
+    + '<div class="ar-said"><b class="ar-names"></b><b class="ar-focus"></b><button type="button" class="ar-big" data-hs-act="ar-big"></button><span title="' + esc(t('arena.damage_tip')) + '">' + esc(t('arena.damage_in')) + ' <b class="ar-deals"></b></span></div>'
     + setHtml('ar-targets', t('arena.target'), TARGETS.map((x) => press('ar-target', x, t('arena.target_' + x))).join('')) + setHtml('ar-jobs', t('arena.job'), ARENA_JOBS.map((x) => press('ar-job', x, t('arena.job_' + x))).join('')) + setHtml('ar-swap', t('arena.swap'), '')
     + '</div>' + setHtml('ar-after', t('arena.after'), ARENA_AFTER.map((x) => press('ar-after', x, t('arena.after_' + x))).join('')) + '</section>'
     + '<section class="ar-foes">' + IK.sec(t('arena.opponent')) + '<ol class="ar-list"></ol>' + '<ul class="ar-any">' + [1, 2, 3].map((n) => '<li><i data-rival="' + n + '"></i>' + esc(t('arena.random_party')) + '</li>').join('') + '</ul>' + '</section>'
@@ -121,21 +138,35 @@ function patchParty(root, ctx, p, heroes) {
   picked(pick, '[data-hs-act="ar-target"]', h.target, p.pending);
   picked(pick, '[data-hs-act="ar-job"]', h.job, p.pending);
   prop(pick.querySelector('.ar-jobs'), 'hidden', !ARENA_MODES[p.tab].toFlags);
-  const said = pick.querySelectorAll('.ar-said b');
-  text(said[0], t('ability.arm_' + h.weapon));
-  text(said[1], Math.round(arenaDealt(p.tab, mine, p.sel) / 10) + '%');
+  patchTree(pick, ctx, p, h);
+  text(pick.querySelector('.ar-deals'), Math.round(arenaDealt(p.tab, mine, p.sel) / 10) + '%');
   const bench = heroes.filter((cs) => !mine.some((x) => x.slot === cs.slot)), swap = pick.querySelector('.ar-swap');
   prop(swap, 'hidden', !bench.length);
   markup(swap.querySelector('.ar-opts'), bench.map((cs) => press('ar-swap', cs.slot, t('arena.swap_in', { name: nameOf(cs) }))).join(''));
 }
 
+/* the Talent Tree of the hero in hand: its weapon's three, then what the picked one is for and the Ultimate Ability it brings */
+function patchTree(pick, ctx, p, h) {
+  const own = TREES[h.weapon].find((r) => r.id === h.road) || TREES[h.weapon].find((r) => r.id === FIRST_ROAD[h.weapon]), opts = pick.querySelector('.ar-trees .ar-opts'), big = BIG[own.id], b = pick.querySelector('.ar-big');
+  markup(opts, TREES[h.weapon].map((r) => '<button type="button" class="hh-tool ar-tree" data-hs-act="ar-tree" data-id="' + r.id + '" title="' + esc(r.n) + '"><img src="' + esc(roadIcon(ctx.doc, r.id)) + '" alt="" width="24" height="24"><span>' + esc(r.n) + '</span></button>').join(''));
+  picked(opts, '.ar-tree', own.id, p.pending);
+  text(pick.querySelector('.ar-names'), t('ability.arm_' + h.weapon) + ' · ' + own.n);
+  text(pick.querySelector('.ar-focus'), own.focus);
+  markup(b, '<img src="' + esc(iconOf(ctx.doc, ['ability', big])) + '" alt="" width="24" height="24">' + '<span>' + esc(actionName({ type: 'ability', id: big })) + '</span>');
+  attr(b, 'data-id', big);
+}
+const held = (id) => { const s = STATUSES[ABILITIES[id].status]; return !!s && (s.stuns === true || s.flees === true); };
+/* the Ultimate Ability's card, and what the Arena makes of it */
+const bigTip = (id) => IK.tip({ icon: ABILITY_ART.includes(id) ? ABILITY_DIR + id + '.png' : null, name: actionName({ type: 'ability', id }), sub: abilitySub(id) }, saysHtml(id),
+  IK.row(t('arena.big_from'), t('arena.big_secs', { secs: ARENA_FIGHT.ultimateMs / 1000 })) + (held(id) ? IK.row(t('arena.hold_most'), t('arena.big_secs', { secs: ARENA_FIGHT.heldMs / 1000 })) : ''));
+
 function patchFoes(root, ctx, p, many) {
   const list = root.querySelector('.ar-list'), others = p.data ? p.data.opponents : [];
   text(root.querySelector('.ar-foes > .ik-sec'), t(many ? 'arena.opponents' : 'arena.opponent'));
   prop(list, 'hidden', many); prop(root.querySelector('.ar-any'), 'hidden', !many);
-  const all = others.map((o) => ({ id: o.id, name: partyTitle(o), weapons: o.weapons })).concat(ARENA_HOUSE.map((h) => ({ id: h.id, name: t('arena.house_' + h.id), weapons: h.heroes.map((x) => x.weapon) })));
+  const all = others.map((o) => ({ id: o.id, name: partyTitle(o), rating: 0, weapons: o.weapons })).concat(ARENA_HOUSE.map((h) => ({ id: h.id, name: t('arena.house_' + h.id), rating: h.rating, weapons: h.heroes.map((x) => x.weapon) })));
   if (!all.some((f) => f.id === p.foe)) p.foe = all[0].id;
-  rows(list, all, { key: (f) => f.id, build: (f) => element(ctx.doc, '<li><button type="button" class="ar-foe" data-hs-act="ar-foe" data-id="' + esc(f.id) + '"><b>' + esc(f.name) + '</b><span>' + iconsHtml(ctx.glyphs, f.weapons) + '</span></button></li>'), patch: () => {} });
+  rows(list, all, { key: (f) => f.id, build: (f) => element(ctx.doc, '<li><button type="button" class="ar-foe" data-hs-act="ar-foe" data-id="' + esc(f.id) + '"><b>' + esc(f.name) + (f.rating ? '<small>' + esc(t('arena.rank_rating')) + ' ' + whole(f.rating) + '</small>' : '') + '</b><span>' + iconsHtml(ctx.glyphs, f.weapons) + '</span></button></li>'), patch: () => {} });
   picked(list, '.ar-foe', p.foe, p.pending);
 }
 
@@ -150,9 +181,11 @@ async function askRanks(ctx, p) {
 function patchRanks(root, ctx, p) {
   if (!p.rankAsked) askRanks(ctx, p);
   const r = p.ranks, me = r && r.me;
-  const says = me ? { place: me.rank ? '#' + whole(me.rank) : t('arena.unranked'), rating: whole(me.rating), record: whole(me.won) + '–' + whole(me.lost) + '–' + whole(me.drawn), defense: whole(me.held) + '–' + whole(me.beaten),
+  const next = r && r.titles.find((x) => !x.held), named = (x) => titleName(x.words) + ' (' + whole(x.rating) + ')';
+  const says = me ? { title: next ? named(next) : r.titles.length ? t('arena.titles_all') : '', place: me.rank ? '#' + whole(me.rank) : t('arena.unranked'), rating: whole(me.rating), record: whole(me.won) + '–' + whole(me.lost) + '–' + whole(me.drawn), defense: whole(me.held) + '–' + whole(me.beaten),
     left: String(me.left), ends: timeLeft(r.endsAt - Date.now()) } : {};
   for (const dd of root.querySelectorAll('[data-rank]')) text(dd, says[dd.getAttribute('data-rank')] || '');
+  for (const dd of root.querySelectorAll('[data-rank="title"]')) attr(dd, 'title', r ? r.titles.map((x) => named(x) + (x.held ? ' ✓' : '')).join('\n') : null);
   const top = r ? r.top : [];
   rows(root.querySelector('.ar-top50'), r && !top.length ? [null] : top, { key: (x) => (x ? x.rank + ':' + x.name + ':' + x.weapons.join() : 'none'),
     build: (x) => element(ctx.doc, x ? '<li' + (x.mine ? ' class="is-mine"' : '') + '><span>' + x.rank + '</span><b>' + esc(x.name) + '</b><span class="ar-arms">' + iconsHtml(ctx.glyphs, x.weapons) + '</span><b class="ar-pts"></b></li>' : '<li class="ar-none">' + esc(t('arena.no_ranks')) + '</li>'),
@@ -173,6 +206,7 @@ renderArena.patch = function patchArena(body, ctx) {
   /* read again each time the window opens: others fight this account's party while it is away (fourth party audit 75) */
   if (p.root !== root) { p.root = root; p.asked = false; p.rankAsked = false; }
   if (!p.asked) ask(ctx, p);
+  if (!p.art) { p.art = true; loadArt(ctx.doc).then(() => ctx.refresh(ID)).catch(() => { p.art = false; }); }   // the trees' own pictures
   settle(p, heroes);
   const log = p.tab === 'fights', many = !log && ARENA_MODES[p.tab].parties > 2;
   for (const b of root.querySelectorAll('.ar-top .ik-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-id') === p.tab));
@@ -207,6 +241,7 @@ async function fight(ctx, p, el) {
 }
 
 renderArena.act = function actArena(ctx, body, action, ev, el) {
+  if (action === 'ar-big') { if (ev.type === 'mouseout' || ev.type === 'focusout') hideTip(ctx.doc); else showHtml(ctx.doc, el, 'ar-big:' + el.getAttribute('data-id'), () => bigTip(el.getAttribute('data-id'))); return true; }
   if (ev.type !== 'click' || !action.startsWith('ar-')) return false;
   const p = pickOf(ctx), id = el.getAttribute('data-id'), h = p.heroes && p.heroes[p.sel];
   if (action === 'ar-watch') { const m = p.data && p.data.fights.find((f) => f.id === id); if (m) watchFight(ctx, m, el); return true; }
@@ -216,10 +251,14 @@ renderArena.act = function actArena(ctx, body, action, ev, el) {
   if (action === 'ar-tab') { p.tab = id; if (id === 'fights') p.asked = false; else if (ARENA_MODES[id].ranked) p.rankAsked = false; } else if (action === 'ar-hero') p.sel = Number(id);
   else if (action === 'ar-foe') p.foe = id;
   else if (action === 'ar-after') p.after = id;
-  else if (h && action === 'ar-weapon') h.weapon = id;
+  else if (h && action === 'ar-weapon') { if (h.weapon !== id) { h.weapon = id; const cs = heroesOf(ctx).find((x) => x.slot === h.slot); h.road = treeOf(cs, id); } }
+  else if (h && action === 'ar-tree') h.road = id;
   else if (h && action === 'ar-target') h.target = id;
   else if (h && action === 'ar-job') h.job = id;
   else if (h && action === 'ar-swap') h.slot = Number(id);
   ctx.refresh(ID);
   return true;
 };
+
+/* the Ultimate Ability's card opens under a pointer or the keyboard */
+renderArena.events = ['mouseover', 'mouseout', 'focusin', 'focusout'];

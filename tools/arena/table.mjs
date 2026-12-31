@@ -4,12 +4,15 @@
 //   node tools/arena/table.mjs --mirror         each party against itself: the left side must win 45 to 55% of the fights
 //   node tools/arena/table.mjs --weapons        every pair of damage weapons beside a shield and a healer, against every other pair: what each weapon wins
 //   node tools/arena/table.mjs --best           the best of a wide sample in the mode (the audit of 2026-12-27), against each other
-//   options: --mode duel|deathmatch|flag  --n 20 (fights a pairing, half from each side)  --jobs 4  --only a,b (parties by name)
+//   node tools/arena/table.mjs --trees          a shield, two damage weapons and a healer, each on a Talent Tree drawn by lot: what each tree and weapon wins
+//   options: --mode duel|deathmatch|flag  --n 20 (fights a pairing, half from each side)  --jobs 4  --fights 1200 --from 0 (--trees)  --only a,b (parties by name)
 //
 // Plays src/core/arena/fight.js itself, the fight the server judges.
+import { createHash } from 'node:crypto';
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { isMain } from '../../tests/_is-main.mjs';
+import { ROADS } from '../../src/data/roads.js';
 import { arenaFight } from '../../src/core/arena/fight.js';
 
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
@@ -81,9 +84,18 @@ function pairing(a, b, n) {
   return out;
 }
 
+/* parties by lot (--trees), the same ones for the same number */
+const TREES = Object.fromEntries(['shield', 'restoration', ...DAMAGE].map((w) => [w, ROADS.filter((r) => r.weapon === w).map((r) => r.id)]));
+function drawn(k) {
+  const any = (list, n) => list[createHash('sha256').update('trees|' + k + '|' + n).digest().readUInt32LE(0) % list.length];
+  const four = (s) => ['shield', any(DAMAGE, s), any(DAMAGE, s + 1), 'restoration'].map((weapon, i) => ({ weapon, road: any(TREES[weapon], s + 2 + i), target: 'leader' }));
+  const heroes = [four(0), four(10)], r = arenaFight({ mode: MODE, parties: heroes.map((h) => ({ heroes: h })), seed: 'trees|' + k });
+  return { a: k, b: '', n: 1, left: r.winner === 0 ? 1 : 0, ms: r.ms, time: r.why === 'time' ? 1 : 0, a_won: 0, winner: r.winner, picks: heroes.map((h) => h.map((x) => [x.weapon, x.road])) };
+}
+
 async function main() {
   const names = Object.keys(FIELD).filter((k) => !arg('only', null) || arg('only').split(',').includes(k)), n = Number(arg('n', 20)), mirror = process.argv.includes('--mirror');
-  const jobs = mirror ? names.map((a) => [a, a]) : names.flatMap((a, i) => names.slice(i + 1).map((b) => [a, b])), done = [];
+  const trees = process.argv.includes('--trees'), jobs = trees ? Array.from({ length: Number(arg('fights', 1200)) }, (_, k) => [k + Number(arg('from', 0)), null]) : mirror ? names.map((a) => [a, a]) : names.flatMap((a, i) => names.slice(i + 1).map((b) => [a, b])), done = [];
   await Promise.all(Array.from({ length: Number(arg('jobs', 4)) }, () => new Promise((ok, bad) => {
     const w = fork(fileURLToPath(import.meta.url), ['--worker', ...process.argv.slice(2)]), feed = () => { const j = jobs.shift(); if (j) w.send([...j, n]); else w.disconnect(); };
     w.on('message', (m) => { done.push(m); feed(); });
@@ -91,7 +103,11 @@ async function main() {
     feed();
   })));
   const pct = (x) => (100 * x).toFixed(0).padStart(4) + '%';
-  if (mirror) { for (const r of done) console.log(r.a.padEnd(14), 'left wins', pct(r.left / r.n), ' ', Math.round(r.ms / 1000) + ' s', r.time ? r.time + ' to the limit' : ''); }
+  if (trees) {
+    const won = new Map(), add = (k, x) => { const row = won.get(k) || won.set(k, [0, 0]).get(k); row[0] += x; row[1]++; };
+    for (const r of done) r.picks.forEach((four, side) => four.forEach(([w, road]) => { const x = r.winner === null ? 0.5 : r.winner === side ? 1 : 0; add(w, x); add(w + ' ' + road, x); }));
+    for (const [k, [x, n2]] of [...won].sort((x, y) => (x[0] < y[0] ? -1 : 1))) console.log(k.padEnd(30), pct(x / n2), ' of ' + n2);
+  } else if (mirror) { for (const r of done) console.log(r.a.padEnd(14), 'left wins', pct(r.left / r.n), ' ', Math.round(r.ms / 1000) + ' s', r.time ? r.time + ' to the limit' : ''); }
   else if (FIELD === PAIRS) {
     const won = new Map(DAMAGE.map((w) => [w, [0, 0]])), party = new Map(names.map((k) => [k, [0, 0]]));
     const add = (row, x, m) => { row[0] += x; row[1] += m; };
@@ -109,5 +125,5 @@ async function main() {
   console.log('left side', pct(done.reduce((s, r) => s + r.left, 0) / total), 'of', total, 'fights, mean', Math.round(done.reduce((s, r) => s + r.ms * r.n, 0) / total / 1000) + ' s');
 }
 
-if (process.argv.includes('--worker')) process.on('message', ([a, b, n]) => process.send(pairing(a, b, n)));
+if (process.argv.includes('--worker')) process.on('message', ([a, b, n]) => process.send(b === null ? drawn(a) : pairing(a, b, n)));
 else if (isMain(import.meta.url)) await main();

@@ -16,9 +16,10 @@
 
 import { ITEMS } from '../../data/items.js';
 import { ROLE_RULES } from '../../data/rule-subjects.js';
-import { ABILITIES } from '../../data/abilities.js';
+import { ABILITIES, isUltimate } from '../../data/abilities.js';
+import { roadOf } from '../../data/roads.js';
 import { BASIC_SUPPLIES, sheafOf } from '../../data/supply-basics.js';
-import { ARENA_LEVEL, ARENA_HEROES, ARENA_FIELDS, ARENA_MODES, ARENA_AFTER, ARENA_QUIET_MS, ARENA_KITS, arenaDealt, arenaJobs, ARENA_TARGETS } from '../../data/arena.js';
+import { ARENA_LEVEL, ARENA_HEROES, ARENA_FIELDS, ARENA_FIGHT, ARENA_MODES, ARENA_AFTER, ARENA_QUIET_MS, ARENA_KITS, arenaDealt, arenaJobs, ARENA_TARGETS, ARENA_ULTIMATES } from '../../data/arena.js';
 import { wornRoleKey } from '../../data/hunt-roles.js';
 import { COMBAT_BALANCE } from '../combat.js';
 import { createRng, hashSeed } from '../rng.js';
@@ -26,6 +27,8 @@ import { charXpForLevel, skillXpForLevel } from '../xp.js';
 import { memberSide } from '../member.js';
 import { syncUnit } from '../combat-sim.js';
 import { heroSetup, heroUnit } from '../hunt-spawn.js';
+import { buildOn, standingBuild } from '../roads.js';
+import { bigDefaults } from '../hunt/conditions.js';
 import { makeWorld } from '../hunt/world-state.js';
 import { gridOfMap } from '../hunt-ground.js';
 import { freeNear } from '../hunt/grid.js';
@@ -56,18 +59,29 @@ export function arenaBar(bar) {
   }
   return out;
 }
+/* ...and an Ultimate Ability on what it waits for against heroes (data/arena.js ARENA_ULTIMATES) */
+const against = (bar) => bar.map((s) => { const x = ARENA_ULTIMATES[s.action.id]; return x ? { ...s, conditions: x.when, join: 'and' } : s; });
 
-/* the Talents of a pick that names none: every point on the suggested Road (roads.js autoSpend) */
-const SUGGESTED = Object.freeze({ auto: true, weapons: Object.freeze({}), hearth: Object.freeze({}), favored: null });
+/** THE TALENTS OF A PICK: every point of ARENA_LEVEL on the tree it names (roads.js autoSpend), or on its weapon type's first one. */
+export function arenaRoads({ weapon, road }) {
+  const own = roadOf(road);
+  return { auto: true, weapons: own && own.weapon === weapon ? { [weapon]: { follow: own.id } } : {}, hearth: {}, favored: null };
+}
 
-/* the pick's own bar, or its weapon type's suggested one when it names none */
-const barOf = (pick, kit) => { const own = arenaBar(pick.bar); return own.length ? own : arenaBar(ROLE_RULES[kit.role].filter((s) => ABILITIES[s.action.id].disciplines.includes(pick.weapon))); };
+/* the pick's own bar, or its weapon type's suggested one when it names none, with the Ultimate Ability its tree teaches */
+function barOf(pick, kit, roads) {
+  const own = arenaBar(pick.bar);
+  if (own.length) return own;
+  const { steps } = standingBuild(buildOn(roads, pick.weapon), ARENA_LEVEL);
+  return against(arenaBar(bigDefaults(ROLE_RULES[kit.role].filter((s) => ABILITIES[s.action.id].disciplines.includes(pick.weapon)), { d: pick.weapon, steps })));
+}
 
 /* one pick as an engine member: seat i of side `side` */
 function memberOf(pick, side, i) {
   const kit = ARENA_KITS[pick.weapon], target = ARENA_TARGETS[pick.target] || ARENA_TARGETS.leader;
   const skills = Object.fromEntries(SKILLS.map((k) => [k, skillXpForLevel(k, ARENA_LEVEL)]));
-  const hero = heroSetup({ weaponType: wornRoleKey(kit.equipment, ITEMS), options: {}, bar: barOf(pick, kit), roads: pick.roads || SUGGESTED, level: ARENA_LEVEL });
+  const roads = pick.roads || arenaRoads(pick);
+  const hero = heroSetup({ weaponType: wornRoleKey(kit.equipment, ITEMS), options: {}, bar: barOf(pick, kit, roads), roads, level: ARENA_LEVEL });
   hero.settings = /** @type {any} */ ({ ...hero.settings, tmode: target.tmode, ...(target.first ? { tkind: target.first } : {}) });
   const s = memberSide({ key: side + ':' + i, seat: i, equipment: kit.equipment, skills, levelXp: charXpForLevel(ARENA_LEVEL), gold: 0, perks: null, hero, hp: PLENTY,
     huntSession: { id: 'arena', huntFromMs: START_MS, bag: kit.equipment.ammo ? { [kit.equipment.ammo]: { loaded: PLENTY } } : {}, basics: STORE, purse: 0 } }, { items: ITEMS });
@@ -83,6 +97,8 @@ function unitOf(m, id, { side, roles, dealt, job, spot, atMs }) {
   syncUnit(u, m, roles, atMs, 0);
   u.arenaPm = dealt;
   u.job = job;
+  const big = m.hero.slots.map((r) => r.slot.action.id).find(isUltimate);
+  if (big) u.cds = { ...(u.cds || {}), [big]: atMs + ARENA_FIGHT.ultimateMs, ...(ARENA_ULTIMATES[big] || {}).begins };
   return u;
 }
 const whole = (u) => { u.hp = u.maxHp; u.mana = u.maxMana; };

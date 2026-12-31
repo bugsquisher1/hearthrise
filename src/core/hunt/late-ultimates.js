@@ -27,7 +27,7 @@ import { standsAgain } from './practice.js';
 import { noteMove } from './imbue-tally.js';
 import { isBoss, stackWith } from './last-ultimates.js';
 import { healTaken } from './heal-cut.js';
-import { isAlly, isHero, isMonster } from './sides.js';
+import { isAlly, isFoe, isHero } from './sides.js';
 import { applyStatus, statusRow } from './status.js';
 import { engaged, looseOnAlly } from './targeting.js';
 
@@ -131,11 +131,11 @@ function inkStrikes(inst, sc, u) {
 
 /* ── Harvest Supper ── */
 const barHas = (inst, id) => (u) => !!(inst.heroes[u.id] && (inst.heroes[u.id].slots || []).some((s) => s && s.slot && s.slot.action && s.slot.action.id === id));
-/** Monster `dead` has just fallen: a page for a copy, and a sheaf for the supper. */
+/** Enemy `dead` has just fallen (an arena's hero too): a page for a copy, and a sheaf for the supper. */
 export function supperOn(inst, sc, dead) {
-  if (!isMonster(dead)) return;
+  if (!isFoe(dead)) return;
   keepPage(inst, dead, barHas(inst, 'back_from_the_page'));
-  fillUp(inst, ABILITIES.harvest_supper, barHas(inst, 'harvest_supper'));
+  fillUp(inst, dead, ABILITIES.harvest_supper, barHas(inst, 'harvest_supper'));
 }
 /** Hero `u` serves: everyone in its party eats. */
 export function serve(inst, sc, u, row) {

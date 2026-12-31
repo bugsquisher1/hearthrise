@@ -13,7 +13,9 @@
 //   AF-RUNNER     every party has a hero that takes the flag, whatever it carries or is told, and all-ranged parties meet, hit and score (2026-12-27)
 //   AF-FADE       healing fades: nothing before ARENA_FIGHT.fadeFromMs, never past fadeMostPm
 //   AF-FREE       a fight reads no hero: a pick naming a Level, gear or gold is the same fight without them
-//   AF-PARTY      readParty takes four different heroes with a known weapon and target, and nothing else a request carries
+//   AF-TREES      a pick's Talent Tree is played: each of the trees brings its own Ultimate Ability, every one of them is used in a fight and none before
+//                 ARENA_FIGHT.ultimateMs; a tree of another weapon is the weapon's first; nothing holds a hero longer than heldMs (none was ever used: 2026-12-31)
+//   AF-PARTY      readParty takes four different heroes with a known weapon, tree and target, and nothing else a request carries
 //
 // The mutants break each rule where it is written and the case must say so.
 import { join } from 'node:path';
@@ -25,7 +27,7 @@ import { casesDone } from '../_mutant-batch.mjs';
 
 async function load(root) {
   const imp = (p) => import(pathToFileURL(join(root, p)).href + sourceQuery(root));
-  return { D: await imp('src/data/arena.js'), F: await imp('src/core/arena/fight.js'), P: await imp('src/core/arena/party.js'), S: await imp('src/core/hunt/arena-step.js'), film: () => imp('src/hunt-view/arena-film.js') };
+  return { D: await imp('src/data/arena.js'), F: await imp('src/core/arena/fight.js'), P: await imp('src/core/arena/party.js'), S: await imp('src/core/hunt/arena-step.js'), A: await imp('src/data/abilities.js'), T: await imp('src/data/roads.js'), film: () => imp('src/hunt-view/arena-film.js') };
 }
 
 const four = (weapons, target = 'leader', after = 'nearest') => ({ after, heroes: weapons.map((weapon) => ({ weapon, target })) });
@@ -159,11 +161,30 @@ const cases = {
     const rich = { ...EVEN, heroes: EVEN.heroes.map((h) => ({ ...h, level: 99, gold: 1e9, equipment: { weapon: 'steel_sword' }, skills: { melee: 1e9 }, hp: 1e6 })) };
     return said(F.arenaFight({ mode: 'duel', parties: [rich, RED], seed: 'free' })) === said(F.arenaFight({ mode: 'duel', parties: [EVEN, RED], seed: 'free' })) ? null : 'what a pick claims of its hero moved the fight';
   },
+  'AF-TREES'({ F, D, S, A, T }) {
+    const at = { shield: 0, restoration: 3 }, big = (road) => Object.values(A.ABILITIES).find((a) => a.tree === road).id, trees = T.ROADS.filter((r) => D.ARENA_KITS[r.weapon]);
+    const play = (weapon, road, seed) => { const heroes = EVEN.heroes.map((h) => ({ ...h })), k = at[weapon] ?? 1; heroes[k] = { weapon, road, target: 'leader' };
+      const f = F.arenaFight({ mode: 'duel', parties: [{ ...EVEN, heroes }, RED], seed: 'tree' + seed }); return f.events.filter((e) => e.type === 'cast' && e.u === k + 1 && A.isUltimate(e.ability)).map((e) => ({ id: e.ability, ms: e.atMs - f.fromMs })); };
+    for (const r of trees) {
+      let used = [];
+      for (let i = 0; i < 40 && !used.length; i++) used = play(r.weapon, r.id, i);
+      if (!used.length) return r.id + ' never used ' + big(r.id) + ' in 40 fights';
+      if (used.some((u) => u.id !== big(r.id))) return r.id + ' used ' + used.map((u) => u.id);
+      if (used[0].ms < D.ARENA_FIGHT.ultimateMs) return big(r.id) + ' was used at ' + used[0].ms + ' ms';
+      if (used.length > 1) return big(r.id) + ' was used ' + used.length + ' times';
+    }
+    if (JSON.stringify(F.arenaRoads({ weapon: 'club', road: 'pathfinder' })) !== JSON.stringify(F.arenaRoads({ weapon: 'club' }))) return 'a hammer walks a Bow’s tree';
+    const most = D.ARENA_FIGHT.heldMs, u = { statuses: [{ s: 'toad', left: 14000 }, { s: 'chill', left: 14000 }] };
+    S.cutHolds([u]);
+    if (u.statuses[0].left !== most || u.statuses[1].left !== 14000) return 'a toad for 14 s and a chill read ' + u.statuses.map((x) => x.left);
+    const deal = (road) => D.arenaDealt('duel', [{ weapon: 'shield', road }], 0);
+    return deal('vanguard') === deal('shieldwall') || deal('nonsense') !== deal('gatehouse') ? 'a tree’s own share of the damage is not read' : null;
+  },
   'AF-PARTY'({ P }) {
-    const h = (slot, o) => ({ slot, weapon: 'spirit_blades', target: 'leader', ...o }), ok = { after: 'nearest', heroes: [h(0), h(1), h(2), h(5, { job: 'guard' })] };
+    const h = (slot, o) => ({ slot, weapon: 'spirit_blades', target: 'leader', ...o }), ok = { after: 'nearest', heroes: [h(0), h(1), h(2, { road: 'true_flight' }), h(5, { job: 'guard' })] };
     const r = P.readParty({ ...ok, gold: 5, heroes: ok.heroes.map((x) => ({ ...x, level: 99 })) });
-    if (JSON.stringify(r) !== JSON.stringify({ heroes: ok.heroes.map((x) => ({ ...x, job: x.job || 'fight' })), after: 'nearest' })) return 'a good party reads ' + JSON.stringify(r);
-    const bad = [null, [], 'x', {}, { ...ok, after: 'constructor' }, { ...ok, heroes: ok.heroes.slice(1) }, { ...ok, heroes: [...ok.heroes, h(4)] }, ...[h(0), h(6), h(-1), h(1.5), h('3'), h(3, { weapon: 'toString' }), h(3, { weapon: 'fist' }), h(3, { target: '__proto__' }), h(3, { job: 'toString' }), null]
+    if (JSON.stringify(r) !== JSON.stringify({ heroes: ok.heroes.map((x) => ({ slot: x.slot, weapon: x.weapon, target: x.target, job: x.job || 'fight', road: x.road || 'pinwheel' })), after: 'nearest' })) return 'a good party reads ' + JSON.stringify(r);
+    const bad = [null, [], 'x', {}, { ...ok, after: 'constructor' }, { ...ok, heroes: ok.heroes.slice(1) }, { ...ok, heroes: [...ok.heroes, h(4)] }, ...[h(0), h(6), h(-1), h(1.5), h('3'), h(3, { weapon: 'toString' }), h(3, { weapon: 'fist' }), h(3, { target: '__proto__' }), h(3, { job: 'toString' }), h(3, { road: 'pathfinder' }), h(3, { road: 'toString' }), h(3, { road: 7 }), null]
       .map((x) => ({ ...ok, heroes: [h(0), h(1), h(2), x] }))];
     const took = bad.findIndex((b) => P.readParty(b) !== null);
     return took >= 0 ? 'took ' + JSON.stringify(bad[took]) : null;
@@ -180,7 +201,7 @@ const mutants = [
   { name: 'a kill is nobody’s', case: 'AF-ENDS', edits: [[PARTY, 'if (from) from.kills++;', '']] },
   { name: 'healing fades from the first blow', case: 'AF-FADE', edits: [[STEP, '(ms - f.fadeFromMs)', 'ms']] },
   { name: 'healing fades without end', case: 'AF-FADE', edits: [[STEP, 'Math.min(f.fadeMostPm, ', 'Math.max(0, ']] },
-  { name: 'a pick brings its own gear', case: 'AF-FREE', edits: [[FIGHT, "roads: pick.roads || SUGGESTED, level: ARENA_LEVEL });", "roads: pick.roads || SUGGESTED, level: ARENA_LEVEL });\n  if (pick.skills) Object.assign(skills, pick.skills);"]] },
+  { name: 'a pick brings its own gear', case: 'AF-FREE', edits: [[FIGHT, "roads, level: ARENA_LEVEL });", "roads, level: ARENA_LEVEL });\n  if (pick.skills) Object.assign(skills, pick.skills);"]] },
   { name: 'the fallen are back at once', case: 'AF-BACK', edits: [[FIGHT, 'out.set(i, at + rules.backMs)', 'out.set(i, at)']] },
   { name: 'the fallen come back as they fell', case: 'AF-BACK', edits: [[FIGHT, 'syncParty(world, mates); whole(back);', 'syncParty(world, mates); back.hp = 1;']] },
   { name: 'a death counts for the side that fell', case: 'AF-BACK', edits: [[FIGHT, '++score[by] >=', '++score[1 - by] >=']] },
@@ -195,6 +216,11 @@ const mutants = [
   { name: 'one runner alone against three guards', case: 'AF-RUNNER', edits: [['src/data/arena.js', "jobs[order[1]] = 'fight'", "jobs[order[1]] = 'guard'"]] },
   { name: 'a guard goes for the flag', case: 'AF-FLAG', edits: [[FLAGS, "u.job === 'run' && theirs", "u.job !== 'fight' && theirs"]] },
   { name: 'the film leaves a taken flag on its stand', case: 'AF-FLAG', edits: [['src/hunt-view/arena-film.js', "last.what === 'home' ||", "last.what === 'take' || last.what === 'home' ||"]] },
+  { name: 'an Ultimate Ability waits for a hunt', case: 'AF-TREES', edits: [[FIGHT, 'return x ? { ...s, conditions: x.when, join: \'and\' } : s;', 'return s;']] },
+  { name: 'an Ultimate Ability opens the fight', case: 'AF-TREES', edits: [[FIGHT, 'atMs + ARENA_FIGHT.ultimateMs', 'atMs']] },
+  { name: 'every pick is on its weapon’s first tree', case: 'AF-TREES', edits: [[FIGHT, 'own && own.weapon === weapon ?', 'false ?']] },
+  { name: 'a toad for fourteen seconds', case: 'AF-TREES', edits: [[STEP, '{ ...st, left: ARENA_FIGHT.heldMs }', 'st']] },
+  { name: 'a tree of another weapon is taken', case: 'AF-PARTY', edits: [[PARTY, 'r && r.weapon === h.weapon', 'r']] },
   { name: 'one hero four times', case: 'AF-PARTY', edits: [[PARTY, ' || heroes.some((o) => o.slot === h.slot)', '']] },
 ];
 

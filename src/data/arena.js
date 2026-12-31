@@ -8,6 +8,7 @@
 // PURE ESM. Data only.
 // ============================================================
 
+import { FIRST_ROAD, roadOf } from './roads.js';
 import { SPIRIT_BLADES, SWORD_ALONE } from './spirit-blades.js';
 
 /** The Level every hero fights at, with its Talent points and its skills. */
@@ -29,6 +30,22 @@ export const ARENA_FIGHT = Object.freeze({
      standing hero gets back when its party puts another party's last hero down;
      how often a party after the weakest or the strongest looks again, and how far off a party may stand to be chosen */
   surroundedPm: Object.freeze([1000, 1000, 750, 600]), spoilsPm: 250, markMs: 4000, markTiles: 12, weakPm: 350,
+  /* ULTIMATE ABILITIES: none before a hero has stood this long, so a fight opens before they decide it; and the longest one Stun, fear or shape may
+     hold a hero (a toad for 14 s was a hero out of a fight of 45) */
+  ultimateMs: 8000, heldMs: 3000,
+});
+
+/** AN ULTIMATE ABILITY AGAINST HEROES. Many wait for what only a hunt has (a Brute, a pack of three, five kills, a monster's cast) and were never used here:
+    `when` is what it waits for in the arena in place of its own words, `begins` what a hero already holds for it as it comes in (the engine's own notes on
+    its cooldowns: src/core/hunt/pack-state.js FULL, ultimates.js KEPT). */
+const near = (n) => Object.freeze([Object.freeze({ metric: 'enemies_in_range', op: 'gte', value: n })]);
+const hits = (n) => Object.freeze([Object.freeze({ metric: 'enemies_in_aoe', op: 'gte', value: n })]);
+const row = (when, begins) => Object.freeze({ when, ...(begins ? { begins: Object.freeze(begins) } : {}) });
+export const ARENA_ULTIMATES = Object.freeze({
+  battering_ram: row(hits(1)), give_it_back: row(near(1)), one_for_each: row(near(1)), topple: row(near(1)), all_together: row(near(1)), dead_center: row(near(1)), turned_to_a_toad: row(near(1)), thrown_back: row(near(1)),
+  every_blade: row(near(1)), twice_the_size: row(near(1)), dont_let_go: row(near(1)), dead_weight: row(near(1)), let_fly: row(near(1)),
+  /* one enemy down fills the supper; what a healer has saved is half its most */
+  harvest_supper: row(near(1), { '~full': 4 }), nothing_wasted: row(near(1), { '~saved': 1500 }),
 });
 
 const spots = (list) => Object.freeze(list.map(Object.freeze));
@@ -111,8 +128,14 @@ const DEALT = Object.freeze({
 });
 /** THREE OR FOUR OF ONE WEAPON deal less, permille by how many the party brings: four Bows won nine deathmatches in ten. */
 const ALIKE = Object.freeze([1000, 1000, 1000, 950, 850]);
-/** What the hero at `i` of the party `heroes` ({ weapon }) deals in `mode`, permille. */
-export const arenaDealt = (mode, heroes, i) => Math.round((DEALT[mode] || DEALT.duel)[heroes[i].weapon] * ALIKE[heroes.filter((h) => h.weapon === heroes[i].weapon).length] / 1000);
+/** A TALENT TREE'S OWN SHARE of that, permille: a tree for packs meets four heroes, a tree for one enemy meets a healer. Set by tools/arena/table.mjs --trees. */
+export const ARENA_TREES = Object.freeze({
+});
+/** What the hero at `i` of the party `heroes` ({ weapon, road }) deals in `mode`, permille. */
+export function arenaDealt(mode, heroes, i) {
+  const { weapon, road } = heroes[i], own = roadOf(road);
+  return Math.round((DEALT[mode] || DEALT.duel)[weapon] * (ARENA_TREES[own && own.weapon === weapon ? road : FIRST_ROAD[weapon]] || 1000) / 1000 * ALIKE[heroes.filter((h) => h.weapon === weapon).length] / 1000);
+}
 export const ARENA_WEAPONS = Object.freeze(Object.keys(ARENA_KITS));
 
 /** WHO A HERO GOES FOR FIRST: `tmode` the Target setting it plays (rule-subjects.js TARGET_MODES), `first` the role it takes before any other. */

@@ -19,6 +19,7 @@ import { cheb, dist2, los, tileKey } from './grid.js';
 import { movable } from './drag.js';
 import { roleIdOf } from './monster-roles.js';
 import { landable, occupancy, setDown } from './movement.js';
+import { isEnemy, isHero } from './sides.js';
 import { applyStatus, tuneStacks } from './status.js';
 import { engaged } from './targeting.js';
 
@@ -62,10 +63,12 @@ export function shoveFrom(inst, m, at, n, sc) {
 }
 
 /* ── Back From the Page ── */
-const rankOf = (inst, m) => { const i = INK.findIndex((x) => x.role === roleIdOf(inst, m)); return i < 0 ? INK.length - 1 : i; };
+/* (a hero that fell in an arena is copied as the enemy it fights like) */
+const FIGHTS_AS = Object.freeze({ tank: 'warder', melee_dps: 'brute', skirmisher: 'shooter', ranger: 'shooter', mage: 'caster', healer: 'caster' });
+const rankOf = (inst, m) => { const role = isHero(m) ? FIGHTS_AS[m.role] : roleIdOf(inst, m), i = INK.findIndex((x) => x.role === role); return i < 0 ? INK.length - 1 : i; };
 /** Monster `dead` has just fallen: each hero that could copy it keeps the page of the best one since its last copy. */
 export function keepPage(inst, dead, holds) {
-  for (const u of inst.world.units) if (u.roads && u.alive === true && holds(u)) { const was = noted(u, FELL), i = rankOf(inst, dead); if (was === null || i <= was) { put(u, FELL, i); put(u, FELLU, dead.id); } }
+  for (const u of inst.world.units) if (u.roads && u.alive === true && isEnemy(u, dead) && holds(u)) { const was = noted(u, FELL), i = rankOf(inst, dead); if (was === null || i <= was) { put(u, FELL, i); put(u, FELLU, dead.id); } }
 }
 /** What the copy at `at` strikes with its row `k`: the enemies of one blow, the one it aims at first. */
 export function inkHits(inst, u, at, k) {
@@ -79,6 +82,6 @@ export function inkHits(inst, u, at, k) {
 
 /* ── Harvest Supper ── */
 /** One more kill for each hero whose bar holds an ability that kills fill (`fills`), up to a full one. */
-export function fillUp(inst, row, holds) {
-  for (const u of inst.world.units) if (u.roads && u.alive === true && holds(u)) put(u, FULL, Math.min(row.fills, (noted(u, FULL) || 0) + 1));
+export function fillUp(inst, dead, row, holds) {
+  for (const u of inst.world.units) if (u.roads && u.alive === true && isEnemy(u, dead) && holds(u)) put(u, FULL, Math.min(row.fills, (noted(u, FULL) || 0) + 1));
 }

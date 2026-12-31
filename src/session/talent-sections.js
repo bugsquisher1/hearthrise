@@ -89,7 +89,7 @@ export function placedOf(tl) {
   return out;
 }
 /* the Road a hero is on: the one it follows, else the one it has walked furthest, else the first it is offered */
-const roadOn = (b, hand) => b.follow || Object.keys(b.steps).sort((x, y) => b.steps[y] - b.steps[x])[0] || FIRST_ROAD[hand];
+export const roadOn = (b, hand) => b.follow || Object.keys(b.steps).sort((x, y) => b.steps[y] - b.steps[x])[0] || FIRST_ROAD[hand];
 /** What the hero's Road comes to next that is a choice or its Vow: { name, level (the Level its points are enough at), now }, or null. */
 export function nextTalent(tl) {
   if (!tl.hand) return null;

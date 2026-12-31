@@ -16,11 +16,14 @@
 //   THE SPOILS       the party whose blow put another's last hero down gets part of its health back.
 //   HEALING FADES    from ARENA_FIGHT.fadeFromMs on every heal and shell is worth less (`fadePm` on every hero, heal-cut.js), so
 //                    sides that cannot kill each other still finish. (Not in a fight that ends on a score: `ground.steady`.)
+//   NOBODY IS HELD   a Stun, a fear or a shape holds a hero ARENA_FIGHT.heldMs at most.
+//   FOR LONG
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random. One draw a sub-step.
 // ============================================================
 
 import { ARENA_FIGHT } from '../../data/arena.js';
+import { STATUSES } from '../../data/statuses.js';
 import { makeEvent } from './events.js';
 import { pickLeader } from './roles.js';
 import { flagStep } from './arena-flags.js';
@@ -60,10 +63,17 @@ function countFallen(a, sides, all, sc) {
   });
 }
 
+/* what holds a hero still, cut to the arena's longest */
+export function cutHolds(units) {
+  const long = (st) => st.left > ARENA_FIGHT.heldMs && !!STATUSES[st.s] && (STATUSES[st.s].stuns === true || STATUSES[st.s].flees === true);
+  for (const u of units) if (Array.isArray(u.statuses) && u.statuses.some(long)) u.statuses = u.statuses.map((st) => (long(st) ? { ...st, left: ARENA_FIGHT.heldMs } : st));
+}
+
 /** The sub-step's opening: the fallen, the sides' order, their leaders and marks, and the fade. */
 export function openStep(inst, sc) {
   const w = inst.world, sides = inst.ground.sides, a = w.arena, all = sides.map((s) => w.units.filter((u) => sideOf(u) === s));
   countFallen(a, sides, all, sc);
+  cutHolds(w.units);
   const leads = {}, up = all.map((list) => list.filter((u) => u.alive));
   all.forEach((list, i) => {
     const id = pickLeader(up[i]), lead = list.find((u) => u.id === id) || null;

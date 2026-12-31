@@ -379,9 +379,11 @@ export function questFootHtml(card) {
 
 /* the reward rises from its Claim for a moment (reviewed 2026-12-29: eight Claims, and nothing on the screen said anything had been paid) */
 const PAID_MS = 2300;
-function showPaid(doc, from, q) {
+/** ...with where it went: a hunting hero's pay waits in Storage, so the food on its bar does not rise (a fresh player, 2026-12-31: "149 left" before and after 100 more). */
+export const paidHtml = (q, heroes) => paysHtml(paysOf(q)) + (heroes.some((h) => { const hunt = huntOf(h); return hunt && !hunt.ended && q.gives.some((g) => g.slot === h.slot); }) ? '<small>' + esc(t('allheroes.in_storage')) + '</small>' : '');
+function showPaid(doc, from, q, heroes) {
   const el = doc.createElement('div');
-  el.className = 'hs-quest-paid'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = paysHtml(paysOf(q));
+  el.className = 'hs-quest-paid'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = paidHtml(q, heroes);
   doc.body.appendChild(el);
   const wide = doc.documentElement.clientWidth, x = Math.max(8, Math.min(wide - el.offsetWidth - 8, from.left + from.width / 2 - el.offsetWidth / 2));
   el.style.setProperty('left', Math.round(x) + 'px'); el.style.setProperty('top', Math.round(Math.max(48, from.top)) + 'px');
@@ -394,7 +396,7 @@ export async function sendClaim(ctx, sc, repaint, id, btn = null, slot = ctx.cha
   sc.id = id;
   const quests = questsOf(ctx.character, ctx.peers()), found = quests && quests.open.find((x) => x.id === id), q = found && takenAs(found, slot), gives = q ? q.gives : [];
   const r = await runIntent(sc, repaint, () => claimQuest(ctx.account, ctx.peers().find((p) => p.slot === slot) || ctx.character, id), t('quests.claiming'), () => '', ctx.character);
-  if (r.ok && q && from) showPaid(ctx.doc, from, q);
+  if (r.ok && q && from) showPaid(ctx.doc, from, q, ctx.peers());
   if (r.ok) for (const cs of ctx.peers()) {
     const h = huntOf(cs), mine = new Set(gives.filter((g) => g.slot === cs.slot).map((g) => g.item));
     if (!mine.size || (h && !h.ended)) continue;

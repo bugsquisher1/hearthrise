@@ -35,7 +35,7 @@ export const PERK_TEXT = Object.freeze({
   chill_v: '{pct} Enemy Damage',
   /* a weapon that feeds on meals (src/data/tuning-spork.js) */
   fed: 'After a Cooked Meal',
-  fed_level: 'Weapon Level',
+  fed_level: 'Item Level',
   fed_effect: 'Meal Effect',
   fed_shop: 'Shop Food',
   fed_none: 'No Effect',

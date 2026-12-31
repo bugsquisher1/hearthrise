@@ -10,7 +10,6 @@
 // Every number is read off the effect's own row (src/data/statuses.js) as the hunt lands it (core/hunt/amount.js heldMorePct, heldLessPct), so a
 // changed strength changes the words with it. Pure.
 // ════════════════════════════════════════════════════════════════════════
-import { GEAR_STEPS } from '../data/gear-steps.js';
 import { ITEMS } from '../data/items.js';
 import { STATUSES } from '../data/statuses.js';
 import { MEAL_PERKS, CHARGE_PERKS, perkOf } from '../data/supply-perks.js';
@@ -65,7 +64,7 @@ export const perkLine = (id) => (perkOf(id) ? supplyTells(perkOf(id).status).map
 /** What item `id` becomes while a cooked meal works on its hero: the Level it hits at, and how much more the meal's effect does. */
 export function fedFacts(id) {
   const f = (ITEMS[id] || {}).fed;
-  return f ? [[t('perk.fed_level'), String(f.iL - GEAR_STEPS.wearAhead)], [t('perk.fed_effect'), '×' + f.times], [t('perk.fed_shop'), t('perk.fed_none')]] : [];
+  return f ? [[t('perk.fed_level'), String(f.iL)], [t('perk.fed_effect'), '×' + f.times], [t('perk.fed_shop'), t('perk.fed_none')]] : [];
 }
 
 export function perkFacts(id) {

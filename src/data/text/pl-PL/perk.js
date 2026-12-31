@@ -28,9 +28,9 @@ export const PERK = {
   tick_v: '{pct}% Ataku Podstawowego w {secs}s',
   chill: 'Osłabienie przy Trafieniu',
   chill_v: '{pct} Obrażeń Wroga',
-  fed: 'Po ugotowanym posiłku',
-  fed_level: 'Poziom broni',
-  fed_effect: 'Efekt posiłku',
+  fed: 'Po Zjedzeniu Ugotowanego Posiłku',
+  fed_level: 'Poziom przedmiotu',
+  fed_effect: 'Efekt Posiłku',
   fed_shop: 'Jedzenie ze Sklepu',
-  fed_none: 'Brak efektu',
+  fed_none: 'Brak Efektu',
 };

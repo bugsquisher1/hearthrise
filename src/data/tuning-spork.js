@@ -10,8 +10,8 @@
 //
 // HIDDEN while `live` is false: the item is in no table, so nobody can see, find or wear one (the way of src/data/fists.js). Its test and the
 // balance test play a planted copy with it on (tests/hunt-core/tuning-spork.mjs). Its drop is on the Goblin Sluicer's row (monsters.js),
-// its words in the three languages beside every other item's, each asking this switch. GOING LIVE is the switch and the server's item and hunt
-// catalogues, in one lane.
+// its words in the three languages beside every other item's, each asking this switch. GOING LIVE is the switch, its icon
+// (node tools/world-art/tuning-spork-icon.mjs writes it) and the server's item and hunt catalogues, in one lane.
 //
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════

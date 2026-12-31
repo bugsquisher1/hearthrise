@@ -72,7 +72,7 @@ function check(rows = perkRows, card = (id) => tipHtml(id, { level: 20, skills: 
   for (const id of [...BASIC_SUPPLIES.map((b) => b.id), 'bronze_arrows', 'scored_fire_rune']) if (card(id).includes(t('perk.effect'))) fails.push('PR-6 ' + id + ' claims an effect of its own');
   const sporkWas = ITEMS.tuning_spork; ITEMS.tuning_spork = SPORK_ITEMS.tuning_spork;   // (a hidden sample: no table holds it)
   try {
-    const says = fedFacts('tuning_spork').map((r) => r.join('|')).join(), want = [t('perk.fed_level') + '|50', t('perk.fed_effect') + '|×3', t('perk.fed_shop') + '|' + t('perk.fed_none')], meal = Object.keys(MEAL_PERKS);
+    const says = fedFacts('tuning_spork').map((r) => r.join('|')).join(), want = [t('perk.fed_level') + '|60', t('perk.fed_effect') + '|×3', t('perk.fed_shop') + '|' + t('perk.fed_none')], meal = Object.keys(MEAL_PERKS);
     if (says !== want.join()) fails.push('PR-8 the Spork reads ' + says + ', want ' + want.join());
     for (const [on, html] of [['old', card('tuning_spork')], ['new', iron('tuning_spork', {})]]) {
       const drawn = rowsIn(html).map((r) => r.join('|')), food = meal.find((id) => html.includes(itemName(id)));

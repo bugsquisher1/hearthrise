@@ -1355,7 +1355,7 @@ const CASES = {
 
 const MUTANTS = [
   /* lane/foundations-block: the skill part and loot by depth */
-  { name: 'the weapon skill never reaches a blow at a monster', case: 'skill', edits: [['src/core/hunt/amount.js', 'gearPm: int(u.gearPm), skillPm: int(u.skillOffPm) });', 'gearPm: int(u.gearPm) });']] },
+  { name: 'the weapon skill never reaches a blow at a monster', case: 'skill', edits: [['src/core/hunt/amount.js', 'gearPm: gearOf(u), skillPm: int(u.skillOffPm) });', 'gearPm: int(u.gearPm) });']] },
   { name: 'the Defense skill never reaches a blow at the hero', case: 'skill', edits: [['src/core/hunt/amount.js', 'skillPm: int(u.skillDefPm) });', 'skillPm: 0 });']] },
   { name: 'a blow at the hero reads its weapon skill', case: 'skill', edits: [['src/core/hunt/amount.js', 'skillPm: int(u.skillDefPm) });', 'skillPm: int(u.skillOffPm) });']] },
   { name: 'the snapshot reads the skill, not its Level on the line', case: 'skill', edits: [['src/core/member.js', 'const skillGapPm = skillLv === null ? 0 : skillLv - 1000 * level;', 'const skillGapPm = 0;']] },

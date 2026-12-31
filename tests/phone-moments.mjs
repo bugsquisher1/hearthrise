@@ -18,6 +18,7 @@
 //   PN-13 a death is read whole on the page: what took the hero, what it cost, its presses above the bottom that stays, and its close goes back
 //   PN-14 a death's replay fills the page: the fight, its line, and two presses a thumb can hit; its close goes back
 //   PN-15 a cache is a page: Open with its price under the thumb, then its three rewards whole, each with its press
+//   PN-16 the Catacombs are one scrolling page: both wings whole, a wing press moves the pick, the vault doors, the keys, and Enter at the foot over nothing
 //   PN-9  the Tower is one page with Enter Tower at its foot, nothing of it over another; the Hearth Chest shows its key and chances first, then what it holds, a page wide
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-77 | The coming update on the new phone screens - First Rare, First Steps, boss card, Work Queue, Depth Guide, Comparison
@@ -29,6 +30,7 @@ import { readFileSync } from 'node:fs';
 import { wait, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { tradeJobsFixture } from './_client-harness.mjs';
 import { chestSection } from './_chest-section.mjs';
+import { world as towerWorld } from './_tower-world.mjs';
 import { FIRST_STEPS } from '../src/data/quests.js';
 import { DANGER_GROUNDS } from '../src/data/danger.js';
 import { charXpForLevel } from '../src/core/xp.js';
@@ -202,6 +204,23 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     await o.ctx.close();
   }
 
+  if (runs('PN-16')) for (const [viewport, lang] of [[UPRIGHT, ''], [SMALL, 'pl-PL'], [SMALL, 'pt-BR']]) {
+    const o = await enter('PN-16', lang, viewport, (e) => { rest(e); towerWorld()(e); }, quiet), W = '[data-hs-win="tower"] ', P = W + '.bt-pane:not([hidden]) ';
+    if (await menu(o, 'tower')) {
+      await o.page.locator(W + '.ik-tab[data-tab="catacomb"]').tap();
+      if (!await wait(o.page, (p) => { const e = document.querySelector(p + '.bt-wing'); return !!e && e.getClientRects().length > 0; }, P)) o.say('CONTROL no wings on the Catacombs');
+      else {
+        await o.page.waitForTimeout(700); await shot(o.page, 'cata-' + viewport.width + (lang || 'en')); await o.wide(P.trim()); await o.press(P + '.bt-wing'); await o.press(P + '.bt-go', 34);
+        await o.page.evaluate((p) => { document.querySelector(p).scrollTop = 1e5; }, P.trim()); await o.page.waitForTimeout(300); await shot(o.page, 'cata-end-' + viewport.width + (lang || 'en'));
+        const lay = await o.page.evaluate((p) => { const q = (x) => document.querySelector(p + x).getBoundingClientRect(); return { over: Math.round(q('.bt-keys').bottom - q('.hw-after').top), end: Math.round(q('.hw-after').bottom - q('.bt-start').top) }; }, P);
+        if (lay.over > 1 || lay.end > 1) o.say('the foot lies over the page: ' + JSON.stringify(lay)); await o.page.locator(P + '.bt-keys button').first().scrollIntoViewIfNeeded(); await o.press(P + '.bt-keys button'); await o.press(W + '.bt-story-link', 24);
+        await o.page.locator(P + '.bt-wing[data-wing="bone"]').tap(); await o.page.waitForTimeout(400);
+        if (!await o.page.evaluate((p) => document.querySelector(p + '.bt-wing[data-wing="bone"]').getAttribute('aria-checked') === 'true', P)) o.say('a wing tapped is not picked');
+      }
+    }
+    await o.ctx.close();
+  }
+
   if (runs('PN-9')) for (const [viewport, lang] of [[UPRIGHT, ''], [SMALL, 'pl-PL'], [SMALL, 'pt-BR']]) {
     const o = await enter('PN-9', lang, viewport, (e) => { rest(e); e.tower = chestSection({ now: e.now, held: { bronze: 3, silver: 1 }, dry: { tower: 1 }, opened: { tower: 2 }, stokes: { bronze: 1 }, cinders: { bag: 900, storage: 340 } }); }, quiet), W = '[data-hs-win="tower"] ';
     if (await menu(o, 'tower')) {
@@ -222,6 +241,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
         if (!await wait(o.page, (w) => { const e = document.querySelector(w + '.ic-say > b'); return !!e && e.getClientRects().length > 0; }, W, 14000)) { await shot(o.page, 'chest-stuck-' + viewport.width); o.say('CONTROL the chest never opened'); }
         else {
           await o.page.waitForTimeout(900); await shot(o.page, 'chest-found-' + viewport.width + (lang || 'en')); await o.wide(W + '.ic-chest'); await o.press(W + '[data-hs-act="ic-next"]', 40);
+          if (await o.page.evaluate((w) => document.querySelector(w + '.ic-cols').getClientRects().length > 0, W)) o.say('the keys stand over the chest that opens');
           await o.page.locator(W + '[data-hs-act="ic-next"]').tap(); if (!await wait(o.page, (w) => { const e = document.querySelector(w + '.ic-loot'); return !!e && e.getClientRects().length > 0; }, W, 8000)) o.say('CONTROL nothing says what it held');
           await o.page.waitForTimeout(500); await shot(o.page, 'chest-loot-' + viewport.width + (lang || 'en')); await o.wide(W + '.ic-loot');
         }
@@ -332,6 +352,8 @@ const MUTANTS = [
   ['PN-10 the Depth Limit\'s presses are slivers', 'src/styles/phone.css', '.hw-limit .hh-seg { width: 48px; height: 38px;', '.hw-limit .hh-seg { width: 18px; height: 18px;'],
   ['PN-9 the Tower\'s foot lies over its records', L, 'display: grid; grid-auto-rows: max-content;', 'display: grid;'],
   ['PN-9 the Hearth Chest keeps its two columns', L, '.ic-chest[data-view="keys"] > .ic-cols { display: flex; flex-direction: column;', '.ic-chest[data-view="keys"] > .ic-cols { display: grid;'],
+  ['PN-16 a wing\'s best room is cut', L, '.bt-wing > span { display: block; white-space: normal; }', '.bt-wing > span { display: flex; white-space: nowrap; }'],
+  ['PN-16 the Story leaves the page', L, '.bt > .bt-top > .ik-tabs { flex: 1 1 0; min-width: 0; }', '.bt > .bt-top > .ik-tabs { flex: none; }'],
   ['PN-9 the keys stay over the chest that opens', L, '.ic-chest[data-view="keys"] > .ic-cols { display: flex;', '.ic-cols { display: flex;'],
   ['PN-9 the chest\'s presses are short', L, '.ic-sill > button { flex: 1 1 0; min-width: 0; min-height: 44px;', '.ic-sill > button { flex: none; min-width: 0; min-height: 0;'],
 ];

@@ -161,6 +161,17 @@
 :root[data-ph-page="tower"] #app #panel-world .ic-right > .ic-count { flex-wrap: wrap; }
 :root[data-ph-page="tower"] #app #panel-world .ic-count > .hh-tool { flex: none; min-width: 40px; min-height: 40px; }
 :root[data-ph-page="tower"] #app #panel-world .ic-count > .ic-week { flex: 1 0 100%; }
+/* the Catacombs: a wing's name over its best room, whole beside its key; the Story keeps its place beside three long tabs */
+:root[data-ph-page="tower"] #app #panel-world .bt-wings > .bt-wing { height: auto; min-height: 48px; padding: 4px 6px; }
+:root[data-ph-page="tower"] #app #panel-world .bt-wing > span { display: block; white-space: normal; }
+:root[data-ph-page="tower"] #app #panel-world .bt-wing > img { position: absolute; top: 0; right: 0; }
+:root[data-ph-page="tower"] #app #panel-world .bt-wing b { padding-right: 24px; }
+:root[data-ph-page="tower"] #app #panel-world .bt > .bt-top > .ik-tabs { flex: 1 1 0; min-width: 0; }
+:root[data-ph-page="tower"] #app #panel-world .bt-top .ik-tab { flex: 0 1 auto; min-width: min-content; white-space: normal; line-height: 1.1; }
+:root[data-ph-page="tower"] #app #panel-world .bt-top > .bt-story-link { flex: none; }
+:root[data-ph-page="tower"] #app #panel-world .bt-folk > .bt-who { left: 224px; gap: 1px; max-width: 150px; padding-right: 0; }
+:root[data-ph-page="tower"] #app #panel-world .bt-top .ik-tab + .ik-tab { margin-left: 4px; }
+:root[data-ph-page="tower"]:not(:lang(en)) #app #panel-world .bt-top .ik-tab { padding-inline: 2px; letter-spacing: 0; }
 /* while a chest opens its light has the page: the words over it, the presses under it, then what it held in one list */
 :root[data-ph-page="tower"] #app #panel-world .ic-stage > .ic-say { left: 12px; right: 12px; top: 16px; text-align: center; }
 :root[data-ph-page="tower"] #app #panel-world .ic-chest > .ic-sill { flex-wrap: wrap; gap: 6px; }

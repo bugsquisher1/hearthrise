@@ -31,6 +31,7 @@
 //   Q-36 an ability with one better moment offers it beside Whenever Ready (an interrupt its wind-up, a heal its Health); one with none, or a slot with rules of the player's own, offers nothing
 //   Q-37 First Steps Complete says only what the server's sections hold: a hunt it can't read has no line, a boss is beaten only once it is, no Rare is promised to a party that has one
 //   Q-38 Your First Rare opens for a new account's first open Rare that nobody wears, never for an older account, one worn or on its way, or once the quest is done; it recommends the hero whose role the Trait helps
+//   Q-43 a hero at work: the lesson says wait or stop, and to collect only once the job is done
 //   Q-39 A Hot Meal shows the food made beside the Shop's, on its own step and job alone; Something Better shows what a kill pays at Depth 10 and 25, more XP and gold for stronger enemies
 //   Q-41 inside a window on an older phone the card names that phone's own press: Start Hunt, Start, Buy
 //   Q-42 beside a panel as wide as its window the card has no room: it keeps its band under the title, never half off the screen
@@ -237,8 +238,8 @@ function run(x) {
   for (const w of ['hunts', 'talents', 'tally', 'skills-trade', 'farm', 'tower', 'hearth', 'havora', 'training', 'house', 'storage', 'wiki', 'hunt-prep', 'shop', 'market', 'friends', 'clan', 'hunt-party', 'characters'])
     ok('Q-10', about.has(w), 'no quest is about ' + w);
 
-  const at = (quests, { hunt = null, party = null, top = [], tips = true, followed = null, seen: sees, many = false, gear = null, been = null, seal = false, work = null, queue = null, gates = null, usual = { u: true } } = {}) => {
-    const cs = hero({ level: 6, quests, hunt, party, gear, been, seal, work, queue, gates }), ctx = { character: cs, peers: () => (many ? [cs, cs] : [cs]), doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: (s) => (s.includes('[data-tab="bestiary"][aria-selected="true"]') ? {} : null) }, wm: { rows: () => SHELL_WINDOWS, openIds: () => top, isOpen: (w) => top.includes(w) } };
+  const at = (quests, { hunt = null, party = null, top = [], tips = true, followed = null, seen: sees, many = false, gear = null, been = null, seal = false, work = null, queue = null, gates = null, usual = { u: true }, stop = '' } = {}) => {
+    const cs = hero({ level: 6, quests, hunt, party, gear, been, seal, work, queue, gates }), ctx = { character: cs, peers: () => (many ? [cs, cs] : [cs]), doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: (s) => (s.includes('[data-tab="bestiary"][aria-selected="true"]') ? {} : stop && s.includes('stop-jobs') ? { textContent: stop } : null), querySelectorAll: (s) => (stop && s.includes('stop-jobs') ? [{ getClientRects: () => [1] }] : []) }, wm: { rows: () => SHELL_WINDOWS, openIds: () => top, isOpen: (w) => top.includes(w) } };
     return x.card(ctx, questsOf(cs), { tips, followed, seen: sees, stand: (_, c) => c }, () => usual);
   };
   ok('Q-7', at(Q([], open('mill_cellar'))).u === true && !!at(Q([], open('mill_cellar'))).skips, 'the first hunt\'s own cards are gone');
@@ -379,6 +380,9 @@ function run(x) {
       ok('Q-33', !busy.rings.length && busy.text === QUESTS_TEXT.one_work_on, id + ' sends a second hero while its job runs: ' + JSON.stringify(busy));
       ok('Q-33', QUESTS.find((q) => q.id === id).done.fact === 'worked', id + ' is done when a job starts');
     }
+    /* Q-43: a hero at work holds the next hunt: the lesson names both ways on, wait or stop, and only a finished job is simply collected (reviewed 2026-12-30: "Press Stop Job" 4 minutes into a cook) */
+    const held = (ends, stop) => { const w = jobOf('cooking', 'meal_b0'); w.job.ends_at = new Date(Date.now() + ends).toISOString(); w.job.due = ends < 0; return (at(Q(ids.slice(0, 7), open('again')), { top: ['hunts'], work: w, stop }) || {}).text; };
+    ok('Q-43', held(24e4, 'Stop Job') === QUESTS_TEXT.one_again_work.replace('{stop}', 'Stop Job') && held(-1e3, 'Collect Items') === QUESTS_TEXT.one_again_worked.replace('{stop}', 'Collect Items'), 'the lesson over a hero at work reads ' + JSON.stringify([held(24e4, 'Stop Job'), held(-1e3, 'Collect Items')]));
     const lined = (jobs) => inWork('craft', { work: jobOf('runecutting', 'cut_stone_b0'), queue: { max: 3, jobs, last: null } }), next = lined([]), queued = lined([{ id: 'a', recipe: 'rune_fire_b0', amount: 1500 }]);
     ok('Q-33', next.text === QUESTS_TEXT.one_craft_next && spot(next, 'wqueue') > spot(next, 'wk-cw') && spot(next, '.wk-job[data-id="rune_fire_b0"][aria-selected="false"]') > spot(next, 'wqueue') && !queued.rings.length, 'the second job is not lined up behind the first, or twice: ' + JSON.stringify([next, queued]));
     const made = inWork('craft', { gear: { on: {}, bag: { rune_blank: 100 } } });
@@ -499,6 +503,7 @@ if (process.argv.includes('--selftest')) {
     ['a button renamed under its gold name', { ...real, words: WORDS.concat({ lang: 'en', id: 'x', text: 'Press **Begin Hunt**.' }) }, 'Q-35'], ['the marks drawn as they are written', { ...real, marked: (s) => s }, 'Q-35'],
     ['the choice of two stays over the player\'s own rules', { ...real, moment: (a) => momentOf(a, []) }, 'Q-36'], ['no better moment is offered', { ...real, moment: () => null }, 'Q-36'],
     ['a Rare promised to a party that has one', { ...real, finale: (c) => { const f = finaleOf(c); return { ...f, ahead: [{ id: 'rare' }, ...f.ahead] }; } }, 'Q-37'], ['Your First Rare opens for every account', { ...real, find: (c) => ({ id: c.character.read('pieces').pieces[0].id }) }, 'Q-38'], ['the Shop\'s food reads as the hero\'s own', { ...real, food: (...a) => { const f = mealFacts(...a); return f && { ...f, rows: f.rows.map(([k, , b]) => [k, b, b]) }; } }, 'Q-39'], ['a deeper kill pays the same', { ...real, deep: (h) => depthFactsOf(h).map((r) => ({ ...r, xp: 1 })) }, 'Q-39'],
+    ['a finished job is still waited for', { ...real, card: (...a) => { const c = questCard(...a); return c && c.text === QUESTS_TEXT.one_again_worked.replace('{stop}', 'Collect Items') ? { ...c, text: QUESTS_TEXT.one_again_work } : c; } }, 'Q-43'],
     ['a card off the screen counts as whole', { ...real, fits: () => true }, 'Q-42'],
     ['an older phone reads the computer\'s words', { ...real, older: (q, text) => text }, 'Q-41'],
     ['it recommends whoever leads', { ...real, wearers: (...a) => wearersOf(...a).reverse() }, 'Q-38'],

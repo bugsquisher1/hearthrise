@@ -97,6 +97,8 @@ const at = (page) => page.evaluate(() => {
 });
 const frameHas = (page, id, ms = 3000) => wait(page, (i) => document.activeElement && document.activeElement.matches('.hs-win[data-hs-win="' + i + '"]'), id, ms);
 /* ...or the control it names first (data-hs-first: Hunts' picked line) */
+/* Hunts' own line, once its list has come (its code loads as it opens) */
+const firstLine = (page) => wait(page, () => !!document.activeElement && document.activeElement.matches('[data-hs-win="hunts"] [data-hs-first]'), null, 3000);
 const holds = (page, id, ms = 3000) => wait(page, (i) => { const a = document.activeElement, w = a && a.closest('.hs-win'); return !!w && w.matches('[data-hs-win="' + i + '"]') && (a === w || a.hasAttribute('data-hs-first')); }, id, ms);
 const shut = (page, id) => wait(page, (i) => !document.querySelector('.hs-win[data-hs-win="' + i + '"]:not(.is-leaving)'), id, 3000);
 const opened = (page, id) => wait(page, (i) => document.querySelector('.hs-win[data-hs-win="' + i + '"]:not(.is-leaving)'), id, 3000);
@@ -149,7 +151,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       if (!(await holds(page, r.id))) { fails.push('WF-1 ' + r.id + ': opened by ' + r.key + ' it took no focus: ' + JSON.stringify(await at(page))); await page.click('[data-hs-win="' + r.id + '"] .hs-close'); continue; }
       const f = await at(page);
       if (f.wrole !== 'dialog' || !f.wname || f.wname !== f.title) fails.push('WF-1 ' + r.id + ': a reader hears ' + JSON.stringify([f.wrole, f.wname]) + ' for "' + f.title + '"');
-      if (r.id === 'hunts' && !f.first) fails.push('WF-8 H put the focus on ' + JSON.stringify(f) + ', not on the picked line');
+      if (r.id === 'hunts' && !(await firstLine(page))) fails.push('WF-8 H put the focus on ' + JSON.stringify(f) + ', not on the picked line');
       await page.keyboard.press('Tab');
       if ((await at(page)).inside !== r.id || (await at(page)).frame) fails.push('WF-1 ' + r.id + ': a Tab from its frame stands at ' + JSON.stringify(await at(page)));
       await page.keyboard.press('Shift+Tab');
@@ -444,7 +446,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
 
 /* [name, file, from, to] */
 const MUTANTS = [
-  ['a window a key opens takes no focus (WF-1)', 'src/shell/window-focus.js', '        else take(frame);\n', ''],
+  ['a window a key opens takes no focus (WF-1)', 'src/shell/window-focus.js', '        else { take(frame); late = id; }\n', ''],
   ['Chat\'s caret is taken off its field (WF-1)', 'src/shell/window-focus.js', 'if (wm.row(id).typing) { /* its field takes the caret */ } else if', 'if (false) { /* its field takes the caret */ } else if'],
   ['a closed window leaves the focus where it fell (WF-1)', 'src/shell/shell.js', ' focus.left();', ''],
   ['a reader hears the row\'s label, not the title (WF-1)', 'src/shell/window-head.js', "  attr(frame, 'aria-label', says);", ''],
@@ -457,7 +459,8 @@ const MUTANTS = [
   ['a press a key made loses its place (WF-5)', 'src/shell/press-ack.js', "key: e.type === 'click' && e.isTrusted && !e.detail };", 'key: false };'],
   ['Escape in a field does nothing (WF-4)', 'src/shell/window-focus.js', '      if (field) { take(field); return true; }\n', ''],
   ['a menu line the mouse pressed, gone, hands its mark to whatever takes the focus next: Enter opens Chat (WF-5)', 'src/shell/window-focus.js', '!h.isConnected && redrawn(h, e.target) ?', '!h.isConnected ?'],
-  ['Hunts opens on its frame, 15 Tabs from Enter (WF-8)', 'src/shell/window-focus.js', '} else if (open(first)) first.focus({ preventScroll: true });\n', '}\n'],
+  ['Hunts opens on its frame, 15 Tabs from Enter (WF-8)', 'src/shell/window-focus.js', 'return open(el) ? el : null; };', 'return null; };'],
+  ['Hunts opened before its code has come keeps the focus on its frame (WF-8)', 'src/shell/shell.js', ' focus.drawn(id);', ''],
   ['the list takes no key (WF-8)', 'src/shell/windows/hunts.js', "if (ev.type === 'keydown') return action === 'pick' && pickByKey(body, ev, el);", "if (ev.type === 'keydown') return false;"],
   ['a modal lets Tab out behind it (WF-7)', 'src/shell/window-focus.js', 'return hold(e) || run(true,', 'return run(true,'],
   ['the stamina panel lets Tab out (WF-7)', 'src/shell/widgets/stamina-buy.js', ' && tabRound(box, e)) e.stopPropagation();', ') e.stopPropagation();'],

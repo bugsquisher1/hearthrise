@@ -56,7 +56,7 @@ function sheetOf(doc, ready) {
   WAITS.set(doc, [ready]);
   const win = doc.defaultView, img = win ? new win.Image() : null;
   if (!img) return null;
-  img.onload = () => { SHEETS.set(doc, img); for (const f of WAITS.get(doc)) f(); };
+  img.onload = () => { const waits = WAITS.get(doc) || []; SHEETS.set(doc, img); WAITS.delete(doc); for (const f of waits) f(); };   // let go: each keeps its hero's whole screen
   img.src = ARCS;
   return null;
 }

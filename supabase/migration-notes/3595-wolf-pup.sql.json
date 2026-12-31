@@ -1,3 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (claude/project-thread-jcj7kl, 2026-12-29). The wolf pup of the daily reward, display only: whose it is and how big, in the account's own section `pup` and in hr_town_look. No player row moves, no client verb. ORDER: right after 3594-daily-reward-on.sql. EDGE: none."
+  "note": "APPLIED 2026-12-31 by the Coordinator (v0.3.60's apply; self-checks passed). Was: STAGED, NOT APPLIED (claude/project-thread-jcj7kl, 2026-12-29). The wolf pup of the daily reward, display only: whose it is and how big, in the account's own section `pup` and in hr_town_look. No player row moves, no client verb. ORDER: right after 3594-daily-reward-on.sql. EDGE: none."
 }

@@ -455,6 +455,8 @@ async function checks(overrides, shots, opts) {
       const FREE = [rare(1, 'steel_helm', 'helmet', 1000, 'last_file'), rare(2, 'steel_helm', 'helmet', 1000, 'last_file'), rare(3, 'iron_belt', 'belt', 200, 'banked_coals'), rare(4, 'iron_boots', 'boots', 300, 'banked_coals')];
       const { ctx, page, errors, s, up } = await open({ viewport: VIEW, before: iron, mutateEnv: (e) => { town(e); delete e.trade_jobs; e.pieces = { pieces: FREE, sell_left: 20, give_left: 3 }; } });
       const cell = (n) => B + '.hw-pocket[data-piece="' + id(n) + '"]', ctrl = { modifiers: ['Control'] }, without = (ids) => { s.env.pieces = Object.assign({}, s.env.pieces, { pieces: s.env.pieces.pieces.filter((p) => !ids.includes(p.id)) }); };
+      /* the Rares stand under their own tab (Tyler 2026-12-31), and what is picked there stays picked while a stack is picked on All */
+      const tab = (c) => go(page, B + '.iv-tabs > [data-cat="' + c + '"]');
       const see = () => page.evaluate((b) => { const w = document.querySelector(b.trim()), on = (e) => !!e && e.getClientRects().length > 0, q = (x) => w.querySelector(x);
         return { rares: [...w.querySelectorAll('.hw-pocket[data-piece][aria-selected="true"]')].length, all: [...w.querySelectorAll('.hw-pocket[data-item]')].every((e) => e.getAttribute('aria-selected') === 'true'),
           bar: on(q('.hw-bulk')) ? q('.hw-selcount').textContent : '', lock: on(q('[data-hs-act="lock-sel"]')), item: on(q('.iv-item')), ask: on(q('.hw-confirm')) ? [q('.hw-confirm-q').textContent, q('[data-hs-act="confirm-yes"]').textContent].join(' | ') : '', msg: q('.hh-intent-msg').textContent }; }, B);
@@ -462,6 +464,7 @@ async function checks(overrides, shots, opts) {
       else {
         await page.waitForTimeout(500);
         const want = (got, w, what) => { for (const k of Object.keys(w)) if (w[k] instanceof RegExp ? !w[k].test(got[k]) : got[k] !== w[k]) fails.push('IY-11 ' + what + ': ' + k + ' is ' + JSON.stringify(got[k])); };
+        await tab('rares');
         await go(page, cell(3), ctrl); await go(page, cell(4), ctrl);
         want(await see(), { rares: 2, bar: /^2 selected, worth 500 gp$/, lock: true, item: false }, 'two Rares picked with Ctrl');
         /* Lock on the bar locks the Rares themselves (2950-rare-lock.sql); this server answers without locking, so the picks below go on as before */
@@ -486,7 +489,7 @@ async function checks(overrides, shots, opts) {
         s.answer = { hr_bank_move_many: () => { delete s.env.inventory.rat_tail; return Object.assign({ ok: true, count: 1 }, s.next()); },
           hr_piece_store: (b) => { without(b.p_pieces); return Object.assign({ ok: true }, s.next()); },
           hr_piece_sell_many: (b) => { if (refuse) return { ok: false, error: 'sell_day_cap', sold: 20, max: 20 }; without(b.p_pieces); return Object.assign({ ok: true }, s.next()); } };
-        await go(page, cell(3), ctrl); await go(page, cell(4), ctrl); await go(page, B + '.hw-pocket[data-item="rat_tail"]', ctrl);
+        await go(page, cell(3), ctrl); await go(page, cell(4), ctrl); await tab('all'); await go(page, B + '.hw-pocket[data-item="rat_tail"]', ctrl); await tab('rares');
         await go(page, B + '[data-hs-act="deposit-sel"]'); await page.waitForTimeout(600);
         const put = sent(s, 'hr_piece_store'), moved = sent(s, 'hr_bank_move_many');
         if (put.length !== 1 || put[0].body.p_stored !== true || put[0].body.p_pieces.slice().sort().join() !== [id(3), id(4)].join() || moved.length !== 1 || moved[0].body.p_items.map((x) => x.item).join() !== 'rat_tail') fails.push('IY-11 Deposit sent ' + JSON.stringify([put, moved].map((l) => l.map((x) => x.body))));
@@ -494,7 +497,7 @@ async function checks(overrides, shots, opts) {
         /* ...and one refused after the stack went in: what went in, why it ended, and the Rare still picked */
         s.env.inventory.rat_tail = 5; s.answer.hr_piece_store = () => ({ ok: false, error: 'storage_full', used: 40, max: 40 });
         await pushEnvelope(page, s); await page.waitForTimeout(300);
-        await go(page, cell(1), ctrl); await go(page, B + '.hw-pocket[data-item="rat_tail"]', ctrl);
+        await go(page, cell(1), ctrl); await tab('all'); await go(page, B + '.hw-pocket[data-item="rat_tail"]', ctrl); await tab('rares');
         await go(page, B + '[data-hs-act="deposit-sel"]'); await page.waitForTimeout(600);
         want(await see(), { rares: 1, msg: /^Deposited 1 stack\. .*full/i }, 'a Deposit stopped half way');
         await page.keyboard.press('Escape'); await page.waitForTimeout(200);
@@ -515,9 +518,9 @@ async function checks(overrides, shots, opts) {
         s.env.inventory.rat_tail = 5; s.env.pieces = Object.assign({}, s.env.pieces, { pieces: [FREE[2]] }); refuse = true;
         s.answer['hr-accrue'] = (b) => { if (b.verb === 'vendor_sell_many') delete s.env.inventory.rat_tail; return { accrued: true, ...s.next(), ...(b.verb === 'vendor_sell_many' ? { ok: true, receipt: { gold: 246 } } : {}) }; };
         await pushEnvelope(page, s); await page.waitForTimeout(300);
-        await go(page, cell(3), ctrl); await go(page, B + '.hw-pocket[data-item="rat_tail"]', ctrl); await page.keyboard.press('Delete'); await page.waitForTimeout(300);
+        await go(page, cell(3), ctrl); await tab('all'); await go(page, B + '.hw-pocket[data-item="rat_tail"]', ctrl); await page.keyboard.press('Delete'); await page.waitForTimeout(300);
         want(await see(), { ask: /^Sell 1 stack, 1 Rare\? / }, 'the question for a stack and a Rare');
-        await go(page, B + '[data-hs-act="confirm-yes"]'); await page.waitForTimeout(600);
+        await go(page, B + '[data-hs-act="confirm-yes"]'); await page.waitForTimeout(600); await tab('rares');
         want(await see(), { rares: 1, msg: /246 gp\. .*limit/ }, 'a sale stopped half way');
       }
       if (errors.length) fails.push('IY-11 console errors: ' + errors.slice(0, 2).join(' | '));

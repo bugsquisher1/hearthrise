@@ -1066,7 +1066,7 @@ const MUTANTS = [
   /* lane/b-back-in-town (AW-78): one gold press on the way home */
   /* the loot list cut as one row of three lists: no class order can do it since window-fit.js looks into a list (PART), which tests/alpha-windows-frame.mjs's AW-93 mutant proves */
   ['AW-78 the steps home stand under Top loot again', 'src/styles/summary.css', '.hsum-town.is-on { display: block; }', '.hsum-town.is-on { display: block; }\n.hsum-card.is-on { display: flex; flex-direction: column; }\n.hsum-card > * { order: 1; }\n.hsum-card > .hsum-town { order: 2; }'],
-  ['AW-78 Hunt Again stays gold beside an open step', 'src/shell/windows/hunt-summary.js', "cls(go, 'is-primary', town.primary === 'again');", "cls(go, 'is-primary', true);"],
+  ['AW-78 Hunt Again stays gold beside an open step', 'src/shell/windows/hunt-summary.js', "cls(go, 'is-primary', town.primary === 'again' && !barred);", "cls(go, 'is-primary', !barred);"],
   ['AW-78 the coach takes the gold press again', 'src/shell/windows/hunt-summary.js', '<button type="button" class="hh-tool is-link" data-hs-act="coach-next" hidden>', '<button type="button" class="hh-tool is-primary" data-hs-act="coach-next" hidden>'],
   ['AW-78 a step pressed never reads Done', 'src/shell/windows/hunt-summary.js', 'const mark = (r) => { if (r && (r.ok || r.moved > 0)) {', 'const mark = (r) => { if (false) {'],
   /* audit 2026-11-19 L2 (AW-105): the outgrown card leads with Go to the next ground, in view on a phone too */

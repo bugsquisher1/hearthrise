@@ -903,7 +903,7 @@ const ARMS = {
       [{ error: 'works_over', left: 4200 }, 'Remaining Daily Limit: 4,200 gp'],
       [{ error: 'works_short', left: 800 }, 'The Weighhouse Hall needs only 800 gp more'],
       [{ error: 'works_small', min: 100 }, 'Minimum Donation: 100 gp'],
-      [{ error: 'works_done' }, 'The Weighhouse Hall is finished, and there\'s nothing else to build.'],
+      [{ error: 'works_done' }, 'The Weighhouse Hall is complete. No other projects remain.'],
     ];
     for (const [r, words] of want) if (leftAs(R(r)) !== words) out.push(`${r.error} reads "${R(r)}"`);
     /* the plain table says something for every code the verb can answer, in case a number is lost */
@@ -944,6 +944,9 @@ const ARMS = {
     /* QA pass 2: a gift over the server's room today ("Give 5,000 gp" with 2,000 left) is off with its reason, never a live plate the RPC refuses */
     const capped = await giftsOf(X, { ...room, left_today: 2000, max_gift: 2000 }, CAP + 5000);
     if (capped.gifts.map((g) => g.off + ':' + g.why).join('|') !== 'false:null|true:Remaining Daily Limit: 2,000 gp' || capped.why !== 'Remaining Daily Limit: 2,000 gp') out.push('over the day\'s room the gifts read ' + JSON.stringify(capped.gifts));
+    /* one typed over it is refused at the press, never asked "Pay 80,000 gp?" first */
+    const typed = await giftsOf(X, { ...room, left_today: 2000, max_gift: 2000 }, CAP + 5000, 3000);
+    if (typed.said !== 'Remaining Daily Limit: 2,000 gp' || typed.sent.length) out.push('a gift typed over the day\'s room says ' + JSON.stringify(typed));
     if (poor.first) out.push('one press gave the whole purse away');
     if (poor.sent.join() !== '500') out.push('with 500 gp the last button sent ' + JSON.stringify(poor.sent));
     const flush = await giftsOf(X, room, CAP + 5000);
@@ -1019,7 +1022,7 @@ async function footOf(X, view) {
 
 /* patchWorks over plain elements with the envelope's purse (`state.gold`), the gift buttons as the pane draws them: what each button, the last button,
    the field and the line under them end up as, and what a press on the last button sends. */
-async function giftsOf(X, view, purse) {
+async function giftsOf(X, view, purse, typed = 0) {
   const els = new Map();
   const fake = (amount) => {
     const at = {};
@@ -1040,6 +1043,12 @@ async function giftsOf(X, view, purse) {
   const max = el('.hv-works-max');
   const out = { gifts: gifts.map((b) => ({ amount: Number(b.getAttribute('data-amount')), off: b.disabled, why: b.getAttribute('data-off-why') })),
     max: { words: max.textContent, off: max.disabled, hidden: max.hidden }, typed: el('typed').disabled, cap: el('.hv-works-amount').getAttribute('max'), why: el('.hv-works-why').textContent };
+  if (typed) {   // a gift typed in: what the first press says
+    el('.hv-works-amount').value = String(typed);
+    X.WK.actWorks(ctx, pane, 'works-typed', { type: 'click' }, el('typed'));
+    X.WK.patchWorks(pane, ctx);
+    return { ...out, said: el('.hh-intent-msg').textContent, sent };
+  }
   /* a gift of more than half the purse asks first (QA pass 12): the next press gives */
   const go = async () => { X.WK.actWorks(ctx, pane, 'works-max', { type: 'click' }, max); await new Promise((r) => setTimeout(r, 20)); };
   let first = 0;

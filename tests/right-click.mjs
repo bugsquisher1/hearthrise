@@ -39,13 +39,14 @@ const town = (e) => {
 const right = async (page, q, o) => { await page.click(q, Object.assign({ button: 'right', timeout: 4000 }, o)); await page.waitForTimeout(350); };
 const menu = (page) => page.evaluate(() => { const m = document.querySelector('.hw-menu.is-on'); return m && { title: m.querySelector('.hw-menu-title').textContent, all: [...m.querySelectorAll('.hw-mi')].map((b) => b.textContent), off: [...m.querySelectorAll('.hw-mi:disabled')].length }; });
 const details = (page) => page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on'); return e ? e.querySelector('.it-title').textContent : ''; }, B);
+const tab = async (page, id) => { await page.click(B + '.iv-tabs > [data-cat="' + id + '"]'); await page.waitForTimeout(300); return true; };   // a free Rare stands under Rares, a stack under All
 const esc = async (page) => { await page.keyboard.press('Escape'); await page.waitForTimeout(250); };
 const pick = async (page, act) => { await page.click('.hw-menu.is-on [data-hs-act="' + act + '"]', { timeout: 3000 }); await page.waitForTimeout(400); };
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     const { ctx, page, s, up } = await open({ viewport: { width: 1440, height: 900 }, before: iron, shippedFonts: true, mutateEnv: town });
-    const bag = up && await openWin(page, 'b', 'inventory') && await wait(page, (b) => !!document.querySelector(b + '.hw-pocket[data-piece]'), B);
+    const bag = up && await openWin(page, 'b', 'inventory') && await tab(page, 'rares') && await wait(page, (b) => !!document.querySelector(b + '.hw-pocket[data-piece]'), B);
     if (!bag) { fails.push('RC-1 CONTROL: the Inventory did not open'); await ctx.close(); return; }
     await page.waitForTimeout(500);
     const native = () => page.evaluate(() => window.__rc.splice(0));
@@ -67,6 +68,7 @@ async function checks(overrides, shots, opts) {
       await esc(page);
       native();
     }
+    await tab(page, 'all');
     if (runs('RC-3')) {
       const worn = B + '.hw-doll > .hw-slot:not(.is-empty)';
       await right(page, worn);

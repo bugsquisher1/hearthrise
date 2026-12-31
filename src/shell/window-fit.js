@@ -397,6 +397,10 @@ function passInputs(frame, view) {
   return sig;
 }
 
+/** Fit the list `e` at its top before the game scrolls it to a row: scrolled first, it kept its whole height, and the page beside it, cut to its own rows, ended
+    over an empty strip (Hunts, whose file comes after its window: window-rules hidden-row, 2026-12-31). */
+export const fitFirst = (e) => { trimEnds(e.closest('.hs-win')); seen.add(e); };
+
 /** Rules 2 and 3 for one window: each scroll region in it ends on a whole row. Run after a layout pass and a repaint. */
 export function trimEnds(frame) {
   if (!frame || frame.classList.contains('is-sized')) return;   // a window the player sized (Chat) keeps the size it was given

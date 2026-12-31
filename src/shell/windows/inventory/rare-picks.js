@@ -28,6 +28,7 @@ import { moveStorageMany, lockItems } from '../../../session/storage-intents.js'
 import { stackPieces } from './doll.js';
 import { chestVerbs } from './piece-acts.js';
 import { selectedIds } from './selection.js';
+import { IRON_CATS } from './iron-kinds.js';
 
 const RARE = 'rare:', PUT_MAX = 200;   // the most Rares one ask names (piece-intents.js storePieces, storage-chests.js)
 
@@ -36,11 +37,16 @@ export const rareKey = (id) => RARE + id;
 
 const free = (st) => (piecesOf(st.cs) ? freePiecesOf(st.cs) : []);
 
-/** The free Rares the open tab shows (All and Gear), by name or Trait when a search is on: they stand in the bag's grid, before the stacks. */
+/** THE TABS (Tyler 2026-12-31, a bag of 1 / 180 slots drawn with 40 items: "if i just sold and deposited all this shit why do i still see this?"): a free
+    Rare is the account's and takes no slot, so it has its own tab, second as in Storage, and All and Gear hold what the hero carries. */
+export const BAG_TABS = Object.freeze([IRON_CATS[0], ['rares', t('bag.piece_strip')], ...IRON_CATS.slice(1)]);
+
+/** The free Rares the open tab shows: the Rares tab's own, and on All and Gear only what a search finds, before the stacks. They are the account's and
+    take no slot, so a bag with nothing in it reads empty. */
 export function rareShown(st) {
   const { list: loose, n } = stackPieces(free(st)), waits = waitingPiecesOf(st.cs), list = waits.concat(loose);
   for (const p of waits) n.set(p.id, 1);
-  const q = st.sc.query.trim().toLowerCase(), on = st.group === 'all' || st.group === 'gear';
+  const q = st.sc.query.trim().toLowerCase(), on = st.group === 'rares' || (!!q && (st.group === 'all' || st.group === 'gear'));
   return { all: list.length, n, list: on ? list.filter((p) => !q || (titleOf(p) + ' ' + itemName(p.base) + ' ' + traitWords(p)).toLowerCase().includes(q)) : [] };
 }
 

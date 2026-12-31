@@ -1091,8 +1091,9 @@ async function inviteRule({ fails, open, shot }) {
     const o = await open({ viewport: { width: 1366, height: 768 }, before: iron, oneHero: true, shippedFonts: true, mutateEnv: (e) => { inTown(e); if (invited) e.party_invites = [{ id: '0b1e5a7c-0000-4000-8000-000000000006', from: 'Bramwell', hunt: 'millrace_sewer' }]; else NEWS(e); } }), p = o.page;
     if (!o.up || !(await wait(p, () => !!document.querySelector('.hw-alert'), null, 8000))) { fails.push('IT-38 CONTROL: no notice'); await o.ctx.close(); continue; }
     await p.keyboard.press('h');
-    await wait(p, () => !!document.querySelector('[data-hs-win="hunts"]') && !!document.querySelector('[data-hs-win="chat"]'), null, 8000);
+    await wait(p, () => !!document.querySelector('[data-hs-win="hunts"] .hw-hunt') && !!document.querySelector('[data-hs-win="chat"]'), null, 8000);
     await p.addStyleTag({ content: '[data-hs-win="hunts"] { left: 0 !important; right: 0 !important; width: auto !important; }' });
+    await p.evaluate(() => window.dispatchEvent(new Event('resize')));   // the page lays itself out for the wide window
     await p.waitForTimeout(1200);
     await shot(p, 'invite-' + invited);
     const r = await p.evaluate(() => { const el = document.querySelector('[data-hs-widget="alerts"]'), b = [...el.querySelectorAll('.hw-alert-do')].find((x) => x.offsetWidth), q = b && b.getBoundingClientRect();

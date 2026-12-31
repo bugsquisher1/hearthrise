@@ -194,6 +194,14 @@ function underIron(run) {
 const SETTING33 = ROWS33['panel.effects'];
 const REAL = { filledNow, usableOf, whereOf, usedInHunts, layUnder, ammoOffers, firingFor, pickShot, effectRows, landsWords, effectCells, tellEffect, effectTipHtml, noteEffects, flipEffects, effectsHtml, barHtml: () => ironBarHtml({ doc: null }, { prepDoor: '' }), emptySocketTip, noShot, settingsInHunt, costLine, lowItems, bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
+/* A running hunt's numbers come with their own file (src/hunt-view/cast-door.js), fetched at the bar's first ask: asked here once, and waited for, so IH-20
+   reads the numbers themselves. One that never comes leaves IH-20 red. */
+async function castArrives(ms = 10000) {
+  const { filledOf } = await import('../src/hunt-view/cast-door.js');
+  const live = { peek: () => ({ st: { world: { units: [{ id: 1, cds: {} }] }, where: { ground: {} } } }) };
+  for (const end = Date.now() + ms; filledOf(live, 1, 'harvest_supper') === null && Date.now() < end;) await new Promise((r) => { setTimeout(r, 20); });
+}
+
 export function check(M) {
   const reds = [];
   const ok = (id, cond, why) => { if (!cond) reds.push(id + ' ' + why); };
@@ -674,6 +682,7 @@ const MUTANTS = [
   ['IH-7', 'a translation lost its {name}', { words: { en, pt: { ...pt, ir_remove_tip: 'Remover do grupo' }, pl } }],
 ];
 
+await castArrives();
 const reds = check(REAL);
 if (process.argv.includes('--selftest')) {
   let bad = reds.length;

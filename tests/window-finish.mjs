@@ -12,6 +12,7 @@
 //   WF-4  Party Settings with no guides beside them: a label and its presses on one line, the presses at the window's right edge
 //   WF-6  a page with nothing on it says so in the middle, under the ring: Deaths, Invitations, Recent Fights
 //   WF-7  a window is set down where it stands and lifts off, a centered one too, and rests exactly where the manager put it; with reduced motion it only appears
+//   WF-8  Tamsin stands at her table beside her words on a screen with the height, and never takes it from the tasks on a laptop
 //   WF-5  Patch Notes: a change's bold line is a heading, its details a list, and no bullet is typed
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The windows' finish - quest log, stacked gear, level columns, party settings, patch notes
@@ -102,6 +103,15 @@ async function checks(overrides, shots, opts) {
       const names = await page.evaluate((i) => { const b = document.createElement('button'); b.setAttribute('data-hs-open', i); document.querySelector('.hs-shell').append(b); b.click(); b.remove(); const w = document.querySelector('[data-hs-win="' + i + '"]'), c = getComputedStyle(w), out = [c.animationName, c.animationComposition].join(' | '), at = w.style.cssText; w.classList.remove('is-entering'); return { out, at }; }, id);
       if (reduce ? !/^none/.test(names.out) : !/ik-in, ik-down \| replace, add/.test(names.out)) fails.push('WF-7 ' + id + (reduce ? ' moves with reduced motion: ' : ' opens with ') + names.out);
     }
+    if (runs('WF-8')) {
+      await openId(page, 'tally');
+      const read = () => page.evaluate(() => { const say = document.querySelector('.hw-tally .ht-say'), c = getComputedStyle(say, '::before'), v = document.querySelector('.ht-who').getBoundingClientRect(), b = say.getBoundingClientRect(); return { drawn: c.content !== 'none' && c.backgroundImage.includes('tally-table'), beside: v.left - b.left > 300 }; });
+      const tall = await read();
+      await page.setViewportSize({ width: 1366, height: 768 }); await page.waitForTimeout(400);
+      const low = await read();
+      if (!tall.drawn || !tall.beside || low.drawn) fails.push('WF-8 Tamsin\'s picture: ' + JSON.stringify({ tall, low }));
+      await page.setViewportSize(VIEW);
+    }
     if (errors.length) fails.push('WF-1 console errors: ' + errors.slice(0, 2).join(' | '));
     await ctx.close();
     if (runs('WF-1')) {
@@ -123,6 +133,7 @@ const MUTANTS = [
   ['WF-4 the settings keep half the window', 'src/styles/iron-social.css', '.so-low:has(> .so-guides:empty) { grid-template-columns: minmax(0, 1fr); }', '.so-low:has(> .so-guides:empty) { }'],
   ['WF-6 Deaths is a line in its corner', 'src/styles/iron-character.css', '.ic-deaths > .ic-mut:only-child { display: grid;', '.ic-deaths > .ic-mut:only-child { display: block;'],
   ['WF-7 a centered window pops in', 'src/styles/shell.css', '.hs-win.is-entering { animation: ik-in', '.hs-win:not(.is-modal).is-entering { animation: ik-in'],
+  ['WF-8 the picture takes a laptop\'s height', 'src/styles/iron.css', '@media (min-height: 900px) {\n  @container tally', '@media (min-height: 90px) {\n  @container tally'],
   ['WF-5 the bullets are typed', 'src/shell/release-notes.js', "!b && r.startsWith('• ')", 'false'],
 ];
 

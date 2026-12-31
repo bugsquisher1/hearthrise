@@ -12,12 +12,19 @@ import { rulesOf } from '../../../session/item-sections.js';
 import { unopenedOf } from '../../../session/piece-sections.js';
 import { shortName } from '../storage-iron/model.js';
 import { cellHtml } from './cells.js';
+import { IRON_CATS } from '../inventory/iron-kinds.js';
 import { storedAsk, storedOff, storedSale } from './sell.js';
 import { raresView, storeView } from './state.js';
 import { bySlot, gearRead, isGear, storedSpare, useOfSquare } from '../../gear-use.js';
 import { paintFaces } from '../../widgets/gear-marks.js';
 import '../../../data/text/late/allheroes.js';
 import '../../../data/text/late/stall.js';
+
+/** A shelf with nothing under the open tab names the kind ("No Gear"): "No Items Found" stood beside "13 of 100" (a fresh player, 2026-12-31). A search found nothing. */
+export function noneWords(sc) {
+  const row = sc.query ? null : IRON_CATS.find(([id]) => id === sc.tab && id !== 'all');
+  return row ? t('bag.iv_no_kind', { kind: row[1] }) : t('allheroes.no_match');
+}
 
 export function shelfHtml() {
   return '<div class="ah-shelf"><section class="ah-store ik-panel" data-drop="store"><p class="ah-bh"><b>' + esc(t('allheroes.storage')) + '</b><i class="ah-sell-at"></i><span class="ah-used"></span></p><div class="ah-chests"></div>'
@@ -45,11 +52,11 @@ export function patchShelf(el, ctx, sc) {
     + s.chests.map((c) => IK.tab(shortName(c), { on: s.at === c.id, act: 'ah-chest', attrs: { 'data-chest': c.id, 'data-drop': 'store' } })).join('')));
   markup(store.querySelector('.ik-grid'), s.rares.map((p) => cellHtml(ctx, null, { key: 'p:' + p.id, id: p.base, piece: p, locked: p.locked })).join('')
     + stacks.map((r) => cellHtml(ctx, null, { key: 's:' + r.id, id: r.id, qty: r.qty, locked: !!rules && rules.locked.has(r.id) })).join(''));
-  text(store.querySelector('.ah-none'), s.list.length || s.rares.length ? '' : t(s.used ? 'allheroes.no_match' : 'allheroes.storage_none'));
+  text(store.querySelector('.ah-none'), s.list.length || s.rares.length ? '' : s.used ? noneWords(sc) : t('allheroes.storage_none'));
   const rares = el.querySelector('.ah-rares'), list = raresView(ctx, sc), seals = unopenedOf(ctx.character).length, b = rares.querySelector('.ah-seals');
   prop(b, 'hidden', !seals);
   text(b, seals ? t('allheroes.sealed', { count: seals }) : '');
   markup(rares.querySelector('.ik-grid'), list.map((p) => cellHtml(ctx, null, { key: 'p:' + p.id, id: p.base, piece: p, locked: p.locked })).join(''));
-  text(rares.querySelector('.ah-none'), list.length || seals ? '' : t(sc.query || sc.tab !== 'all' ? 'allheroes.no_match' : 'allheroes.rares_none'));
+  text(rares.querySelector('.ah-none'), list.length || seals ? '' : sc.query || sc.tab !== 'all' ? noneWords(sc) : t('allheroes.rares_none'));
   paintFaces(el, ctx);
 }

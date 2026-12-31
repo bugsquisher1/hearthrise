@@ -33,7 +33,7 @@ import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { isWhisperTab } from '../../social/whispers.js';
 import { HIDDEN_TAB, roomLines, shownTab, talksOf } from '../private-chat.js';
 import { streamerOn } from '../../render/streamer.js';
-import { linkLabel, partsAt } from '../../social/chat-lines.js';
+import { drawnParts, linkLabel, partsAt } from '../../social/chat-lines.js';
 import { combatHtml, patchCombat, actCombat, keepPinned, isPinned } from './chat-combat.js';
 import { crierButtonHtml, crierBarHtml, crierMarkHtml, patchCrier, actCrier } from './chat-crier-door.js';
 import { showTip, hideTip } from './item-tip.js';
@@ -92,7 +92,7 @@ function tabEl(doc, tt) {
 }
 
 function partsHtml(parts) {
-  return parts.map((p) => {
+  return drawnParts(parts).map((p) => {
     /* a townsperson's "take me there" (src/shell/goto.js: the shell's one click handler follows it) */
     if (p.goto) return linkHtml(p.text, p.goto);
     if (!p.item) return p.std ? '<b class="hc-std is-' + esc(p.std) + '">' + esc(p.text) + '</b>' : esc(p.text);

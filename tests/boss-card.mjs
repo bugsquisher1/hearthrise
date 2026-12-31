@@ -72,7 +72,7 @@ const reportUp = (page) => waitWin(page, 'hunt-summary', 20000).then((x) => x !=
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, () => pure(), async ({ fails, open, shot, runs }) => {
     const ok = (c, m) => { if (!c) fails.push(m); };
-    if (runs('BC-3', 'BC-4')) for (const viewport of [{ width: 1440, height: 810 }, { width: 1366, height: 768 }]) {
+    if (runs('BC-3', 'BC-4')) for (const viewport of [{ width: 1440, height: 900 }, { width: 1440, height: 810 }, { width: 1366, height: 768 }]) {
       const tag = viewport.width + 'x' + viewport.height, at = await open({ viewport, shippedFonts: true, before: IRON, mutateEnv: hunting('mill_rat', 'mill_cellar') });
       cellarDone(at.s.env); await pushEnvelope(at.page, at.s);
       ok(await wait(at.page, CARD_UP), 'BC-3 ' + tag + ' the Gnawler fell and no card stands');
@@ -84,6 +84,9 @@ async function checks(overrides, shots, opts) {
       ok(l.up && !l.on && !l.title && !l.coach && !l.report, 'BC-3 ' + tag + ' beside the card: ' + JSON.stringify({ on: l.on, title: l.title, coach: l.coach, report: l.report }));
       await pushEnvelope(at.page, at.s); await at.page.waitForTimeout(600);
       ok(JSON.stringify((await at.page.evaluate(LOOK)).cues) === '["victory"]', 'BC-4 ' + tag + ' the win sounded ' + JSON.stringify(l.cues));
+      /* its one press whole, with nothing drawn on it, and no second way to the report beside it (a fresh player 2026-12-31: the hero's name lay on View Report) */
+      const lies = await at.page.evaluate(() => { const b = document.querySelector('.bc .bc-next').getBoundingClientRect(); return [...document.querySelectorAll('.hi-medal > *, .ht-bar button')].filter((e) => { const r = e.getBoundingClientRect(), bar = e.closest('.ht-bar'); return getComputedStyle(e).visibility !== 'hidden' && r.width > 0 && (bar || (r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top)); }).map((e) => e.className + ' ' + (e.textContent || '').trim()); });
+      ok(!lies.length, 'BC-3 ' + tag + ' over View Report, or a second way to the report: ' + lies.join(' | '));
       ok(l.next && l.left === null, 'BC-3 ' + tag + ' View Report ' + l.next + ', time left ' + l.left);
       if (l.next) await at.page.click('.bc .bc-next');
       ok(await reportUp(at.page), 'BC-3 ' + tag + ' the card is closed and no report opens');
@@ -99,12 +102,18 @@ async function checks(overrides, shots, opts) {
       await at.page.keyboard.press('Escape');
       await at.page.waitForTimeout(500);
       ok(!(await at.page.$(REPORT)), 'BC-7 Escape closes the card under the report, not the report');
-      ok(await at.page.evaluate(CARD_UP), 'BC-7 the card went with the report');
-      await at.page.keyboard.press('Escape');
       await at.page.waitForTimeout(1500);
-      ok(!(await at.page.evaluate(CARD_UP)) && !(await at.page.$('[data-hs-win="settings"]')), 'BC-7 Escape leaves the card, or opens Settings behind it');
+      ok(!(await at.page.evaluate(CARD_UP)), 'BC-7 the card stands on over the next step once its report was read');
       ok(!(await at.page.$(REPORT)), 'BC-7 the report that was read and closed opens again');
       await at.ctx.close();
+      const own = await open({ before: IRON, mutateEnv: hunting('mill_rat', 'mill_cellar') });
+      cellarDone(own.s.env); await pushEnvelope(own.page, own.s);
+      ok(await wait(own.page, CARD_UP), 'BC-7 no card stands, alone');
+      await own.page.keyboard.press('Escape');
+      await own.page.waitForTimeout(1500);
+      ok(!(await own.page.evaluate(CARD_UP)) && !(await own.page.$('[data-hs-win="settings"]')), 'BC-7 Escape leaves the card, or opens Settings behind it');
+      ok(await own.page.$(REPORT), 'BC-7 the card closed by itself brings no report');
+      await own.ctx.close();
     }
     if (runs('BC-8')) for (const [reason, viewport, lang] of [['boss_felled', { width: 1366, height: 768 }], ['boss_felled', { width: 1920, height: 1080 }, 'pl-PL'], ['boss_felled', { width: 1366, height: 768 }, 'pt-BR'], ['left', { width: 1366, height: 768 }]]) {
       const krell = (over) => ({ worn: null, rows: [Object.assign({ id: 'krellsbane', words: 'the Krellsbane', price: 0, kills: 1, have: 1, held: false, worn: false }, over)] }), tag = viewport.width + ' ' + (lang || 'en') + ' ' + reason;
@@ -137,7 +146,7 @@ async function checks(overrides, shots, opts) {
       ok(!l.up && !l.cues.includes('victory'), 'BC-4 ' + why + ', and he is told again');
       await at.ctx.close();
     }
-    if (runs('BC-5')) for (const viewport of [{ width: 1911, height: 936 }, { width: 1366, height: 768 }]) {
+    if (runs('BC-5')) for (const viewport of [{ width: 1911, height: 936 }, { width: 1440, height: 900 }, { width: 1366, height: 768 }]) {
       const at = await open({ viewport, shippedFonts: true, before: IRON, mutateEnv: hunting('rat_king', 'millrace_sewer') });
       /* a fight's own bar, lower than it ever stands: the card opens under it */
       if (viewport.width > 1400) await at.page.evaluate(() => { const b = document.createElement('div'); b.className = 'hi-target'; b.setAttribute('style', 'position:fixed;left:800px;top:120px;width:260px;height:60px'); document.body.appendChild(b); });
@@ -145,6 +154,7 @@ async function checks(overrides, shots, opts) {
       await at.page.waitForTimeout(1500);
       const l = await at.page.evaluate(LOOK); await shot(at.page, 'boss-card-ground-' + viewport.width);
       ok(l.over <= 0 && !l.out.length, 'BC-5 ' + viewport.width + ' his head stands ' + l.over + ' px over the health bar being fought, outside ' + JSON.stringify(l.out));
+      if (viewport.height > 800) { const cut = await at.page.evaluate(() => Math.round(document.querySelector('.bc-body').getBoundingClientRect().bottom - document.querySelector('.hi-medal .hi-name, .hi-name').getBoundingClientRect().top)); ok(cut < 0, 'BC-5 ' + viewport.width + ' the card stands ' + cut + ' px over the viewed hero\'s name'); }
       ok(l.on && !l.report && !l.next, 'BC-5 the hunt runs on, and the card says ' + JSON.stringify({ on: l.on, report: l.report }));
       if (l.up) await at.page.click('.bc [data-bc="close"]');
       await pushEnvelope(at.page, at.s); await at.page.waitForTimeout(600);
@@ -186,7 +196,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
-  ['BC-9 the timer takes a Rare still to equip', REPORTS, ' && !CARD.body.waitsFor(el)', ''],
+  ['BC-9 the timer takes a Rare still to equip', REPORTS, '!up.over && !CARD.body.waitsFor(el)', '!up.over'],
   ['BC-9 Don\'t Show Again only closes it', CARD, 'setSwitch(heroesOf(ctx), BOSS_KILL_REPORTS, false, serverNowOf(ctx.character)); return true;', 'return true;'],
   ['BC-3 no press to the report', CARD, "prop($('.bc-next'), 'hidden', !up.over || ", "prop($('.bc-next'), 'hidden', true || "],
   ['BC-5 his head stands on the health bar', CARD, 'if (low > 0)', 'if (false)'],
@@ -204,8 +214,9 @@ const MUTANTS = [
   ['BC-4 the win is silent', REPORTS, "detail: { find: 'victory' }", 'detail: {}'],
   ['BC-7 Escape opens Settings behind the card', REPORTS, 'if (!esc || e.defaultPrevented', 'if (true || e.defaultPrevented'],
   ['BC-7 Escape takes the card from under the report', REPORTS, "|| [...ctx.doc.querySelectorAll('.hs-win:not(.is-home):not(.is-leaving)')].some((w) => w.getClientRects().length)", ''],
-  ['BC-6 the card covers the fight until it is closed', REPORTS, 'if (shown >= STAYS_MS) close(ctx);', ''],
+  ['BC-6 the card covers the fight until it is closed', REPORTS, 'shown >= STAYS_MS || ', ''],
   ['BC-6 it closes under the pointer', REPORTS, " && !el.matches(':hover')", ''],
+  ['BC-7 the card outstays its report', REPORTS, ' || (up.over && !up.called && !CARD.body.waitsFor(el) && summaryDone(cs, up.run.id))', ''],
   ['BC-7 a report read beside the card comes back', REPORTS, 'if (!seen || !summaryDone(ctx.character, seen.run.id)) open();', 'open();'],
   ['BC-5 a closed card comes back', REPORTS, "cs.setResidue('bossesTold'", "void ('bossesTold'"],
 ];

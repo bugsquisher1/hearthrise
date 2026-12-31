@@ -32,7 +32,7 @@ export { patchIronGround, patchTabs, homeWords, backWords } from './hunt-iron-pa
 export { anyShort } from './hunt-iron-prep.js';
 export { pressHero } from './hunt-iron-acts.js';
 export { heldBack } from './hunt-compare.js';
-export { ironFacts, limitFootHtml, gapWords } from './hunt-facts.js';
+export { ironFacts, limitFootHtml, gapFor } from './hunt-facts.js';
 export { stripSeats, staminaWords } from './hunt-strip.js';
 export { patchDepth, actDepth } from './hunts-depth.js';
 
@@ -100,6 +100,7 @@ export function ledgerLines(list, level, rec) {
 /* one ground's tooltip: how it suits the party, and the hero's own record there, with what a record counts (a weekend's bonus XP is left out, so it reads
    under the Hunt Report's own XP/h) */
 function groundTip(ctx, r, v) {
+  if (r.tutorial) return tipCard(r.name, [t('hunts.band_short', { lo: r.band[0], hi: r.band[1] }), t('hunts.tag_tutorial')].join(' · '), '');
   const f = depthFacts(ctx.character, r.hunt, { level: v.level, party: v.party, bests: v.bests }), fit = fitWords(r, v.low), own = regionOf(r.hunt);
   const facts = f ? [['depth.best_xp', f.xpH && whole(f.xpH)], ['depth.best_profit', f.profitH && gold(f.profitH)], ['depth.last', f.last && ofDepths(f.last, f.limit)], ['depth.deep', f.deep && ofDepths(f.deep, f.limit)]].filter((x) => x[1]) : [];
   /* what the ground is great for, and what the pick was read from: this company's own records, or the server's estimate */
@@ -122,7 +123,7 @@ export function patchGrounds(root, ctx, sc, v) {
   const at = { ...v, low, party: partyMembershipOf(cs) };
   rows(root.querySelector('.hw-hunt-list'), ledgerLines(list, low, rec), {
     key: (r) => r.hunt,
-    build: (r) => (r.head ? element(ctx.doc, '<li class="hw-hunt-head ik-sec" role="presentation">' + esc(t(r.head)) + '</li>') : withPays(element(ctx.doc, plaqueHtml(r)), r.hunt, false)),
+    build: (r) => (r.head ? element(ctx.doc, '<li class="hw-hunt-head ik-sec" role="presentation">' + esc(t(r.head)) + '</li>') : r.tutorial ? element(ctx.doc, plaqueHtml(r)) : withPays(element(ctx.doc, plaqueHtml(r)), r.hunt, false)),
     patch: (li, r) => {
       if (r.head) return;
       const on = sc.pick === r.hunt, lv = li.querySelector('.hw-hunt-lv'), best = modeBest(v.bests && v.bests.grounds[r.hunt], v.size > 1).best;

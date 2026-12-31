@@ -108,12 +108,15 @@ function floorAskOf(o, lead) {
   const under = lead ? seatsUnder(r, lead, level).under : [];
   if (under.some((s) => s.seat !== lead.me)) {
     const key = warnKey(r.hunt, under, o.risk), told = !o.own || lead.seats.length > o.own;
-    if (o.compared && !told) return null;
-    return o.own ? { key, words: o.gap(r, lead, level) + (told ? ' ' + t('hunts.party_warned_iron') : ''), tell: told } : { key, words: sentence(underWords(r, under, o.risk)) + ' ' + t(ironPage() ? 'hunts.party_warned_iron' : 'hunts.party_warned'), tell: true };
+    const gap = o.own ? o.gap(r, lead, level) : '';
+    if (!told && (o.compared || !gap)) return null;
+    return o.own ? { key, words: [gap, told && t('hunts.party_warned_iron')].filter(Boolean).join(' '), tell: told } : { key, words: sentence(underWords(r, under, o.risk)) + ' ' + t(ironPage() ? 'hunts.party_warned_iron' : 'hunts.party_warned'), tell: true };
   }
   const alone = o.rejoining ? '' : aloneWords(party, o.free);
   if (alone) return o.free.some((f) => f.job) ? { key: r.hunt + ':alone', words: askWords(alone), tell: false } : { key: r.hunt + ':alone', words: alone, tell: false, bring: o.free };
-  return !o.compared && rangeWords(r, level) ? { key: r.hunt + ':me', words: o.own ? o.gap(r, lead, level) : t('hunts.enter_anyway_hint'), tell: false } : null;
+  if (o.compared || !rangeWords(r, level)) return null;
+  const words = o.own ? o.gap(r, lead, level) : t('hunts.enter_anyway_hint');
+  return words ? { key: r.hunt + ':me', words, tell: false } : null;
 }
 
 /** Whose press starts this hero's party in the Tower or the Catacombs, off the account's open heroes: the hero itself with no party or while it leads,

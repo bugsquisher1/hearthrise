@@ -235,7 +235,9 @@ export function actAction(host, ctx, v, lastTab, action, ev, hit, repaint) {
     const tip = key ? tipOf(ctx, v, s, lastTab, key, on) : null;
     if (tip) showHtml(ctx.doc, on, 'cfa|' + key + '|' + s.open + '|' + JSON.stringify(s.draft), tip[0], tip[1]);
     const row = ev.target.closest('[data-x="pick"]'), k = row ? { type: row.getAttribute('data-type'), id: row.getAttribute('data-id') } : null;
-    if (k && keyOf(v.hover) !== keyOf(k)) { v.hover = k; repaint(); }
+    /* the list moved under a pointer that rests where it pressed: the facts stay the pick's (a fresh player, 2026-12-31: Full Circle picked, Reap read) */
+    const rests = ev.type === 'mouseover' && !!v.at && ev.clientX === v.at[0] && ev.clientY === v.at[1];
+    if (k && !rests && keyOf(v.hover) !== keyOf(k)) { v.hover = k; repaint(); }
     return false;
   }
   if (ev.type === 'mouseout' || ev.type === 'focusout') {
@@ -257,6 +259,8 @@ export function actAction(host, ctx, v, lastTab, action, ev, hit, repaint) {
   if (action !== 'cfg' || ev.type !== 'click') return undefined;
   const x = hit.getAttribute('data-x'), d = s.draft, store = (editSet(cs) || {}).store;
   hideTip(ctx.doc);
+  v.at = x === 'pick' && ev.detail > 0 ? [ev.clientX, ev.clientY] : null;
+  if (v.at) v.hover = null;
   if (x === 'slot') {
     const i = Number(hit.getAttribute('data-slot')), grp = hit.getAttribute('data-grp');
     v.grp = grp;

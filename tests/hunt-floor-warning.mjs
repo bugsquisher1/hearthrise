@@ -454,6 +454,11 @@ async function run(base) {
     const p = lead([{ seat: 1, name: 'Tobin', level: 5 }]), mine = asks({ party: p, own: 2 }), shared = asks({ party: p, own: 1 });
     ok('W2', !!mine && mine.tell === false && mine.key === two1.key && mine.words === 'Your party is 11 Levels below the recommended minimum.', 'a party of this account\'s own heroes, under a page that already warns, is asked ' + JSON.stringify(mine));
     ok('W2', !!shared && shared.tell === true && shared.key === two1.key && !/Tobin/.test(shared.words) && /Party notified\./.test(shared.words), 'a party with another player\'s hero in it is asked ' + JSON.stringify(shared));
+    /* nothing lost and no Depth that kills (`gap` says ''): the press goes at once. "Enter Anyway" stood over "Death Risk None" (a fresh player, 2026-12-31). A friend is still told */
+    const safe = () => '', told = asks({ party: p, own: 1, gap: safe });
+    ok('W2', asks({ party: p, own: 2, gap: safe }) === null && asks({ party: null, own: 1, gap: safe }) === null && !!told && told.tell === true && told.words === 'Party notified.', 'a ground where nothing is at risk is asked about: ' + JSON.stringify([asks({ party: p, own: 2, gap: safe }), told]));
+    const full = { hunt: 'mosslight_glade', band: [16, 31] }, page = { character: null, peers: () => [] };
+    ok('W2', HF.gapFor(page, 'bold')(full, null, 10) !== '' && HF.gapFor(page, 'careful')(full, null, 10) !== '', 'a party whose gear this page can not read is let in unasked');
     ok('W2', win.includes('own: page ? going.length : 0') && win.includes('own: IRON.body && uiIron(ctx.doc) ? sends.length : 0') && win.includes('sends = goingOwn(ctx.peers(), cs, lead, rejoining);'), 'the page and its press do not both say how many of this account\'s heroes go');
   }
   /* a leader who changes the Risk after asking has told nobody of the new one: every Risk is its own ask, the same one the same (12-targets 12), and the end
@@ -491,7 +496,7 @@ async function run(base) {
     /* ...and the Risk the press carries is the one the page read (1912 p_risk): none said where the page was told of none, nothing for a hunt that is no friend's */
     ok('W2', JSON.stringify(shown) === '["bold","bold","steady","steady","none",null,null,"none","none"]', 'the Risk each of those presses carries: ' + JSON.stringify(shown));
     const card = read('src/shell/windows/hunt-summary.js');
-    ok('W2', win.includes('const shown = friendRisk(ctx.account, cs, hunt);') && win.includes('packFor(bagOf(cs)), preset, shown)), !rejoining)') && card.includes('risk: friendRisk(ctx.account, cs, args.hunt) })'), 'Join Hunt and the end card\'s Rejoin do not both carry the Risk they showed');
+    ok('W2', win.includes('const shown = friendRisk(ctx.account, cs, hunt);') && win.includes('cs.enterHunt(hunt, packFor(bagOf(cs)), preset, shown)') && card.includes('risk: friendRisk(ctx.account, cs, args.hunt) })'), 'Join Hunt and the end card\'s Rejoin do not both carry the Risk they showed');
     /* THE WAIT (1912 party_told): a Start on Bold is asked again once the friends had their seconds, each second said; one that is told for ever gives up and says so */
     const PI = await import(pathToFileURL(join(base, 'src/session/party-intents.js')).href + '?t=' + Math.random());
     const wait = async (answers) => { const said = [], slept = [];

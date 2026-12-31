@@ -23,10 +23,10 @@ import { itemLevelOf } from '../core/hunt/danger.js';
 import { bagOf, bankOf, equipmentOf, presetsOf, roleOf, rulesOf, shopOf, skillsOf } from '../session/item-sections.js';
 import { freePiecesOf, pieceById, storedPiecesOf, wornPieceOf } from '../session/piece-sections.js';
 import { levelOf } from '../session/character-sections.js';
-import { settingsOf } from '../session/hunt-sections.js';
+import { huntOf, settingsOf } from '../session/hunt-sections.js';
 import { huntGear } from './gear-gate.js';
 import { upgradeOf } from './widgets/upgrade-line.js';
-import { itemOf, rowsFor } from './item-verdicts.js';
+import { bestHero, itemOf, rowsFor } from './item-verdicts.js';
 import { judgeFor, spareOf } from './loot-for.js';
 import { isRareOnly } from './bag-model.js';
 import { loadoutNeeds } from '../core/upgrade-pick.js';
@@ -49,6 +49,8 @@ export function bySlot(list) {
 
 const heroesIn = (ctx) => (typeof ctx.peers === 'function' ? ctx.peers() : [ctx.character]).filter((c) => c && c.status !== 'closed' && c.record).sort((a, b) => a.slot - b.slot);
 const lockedOn = (cs, id) => { const r = rulesOf(cs); return !!r && r.locked.has(id); };
+
+const home = (cs) => { const h = huntOf(cs); return !h || h.ended; };
 
 /** Equip Upgrades' plan for a hero, or null before the server has said what it wears. */
 export const upgradesFor = (cs) => (equipmentOf(cs) ? upgradeOf(cs) : null);
@@ -97,6 +99,20 @@ export function gearRead(ctx) {
   return read;
 }
 const idsOf = (plan) => new Set((plan ? plan.picks : []).map((p) => p.piece || p.id));
+/* A PIECE OF ARMOR RECOMMENDED FOR ANOTHER HERO is not this one's to put on, its only copy in this bag, while that hero has nothing as good for the place (a fresh player, 2026-12-31:
+   a Leather Hood said Recommended for the ranger, and Equip All left it on the Scythe). Equip All then hands it over (equip-across.js) */
+function leftFor(h, plan, heroes, own) {
+  if (!plan || !home(h)) return plan;
+  const lone = (id) => (bagOf(h) || []).reduce((n, r) => n + (r.id === id ? r.qty : 0), 0) === 1;
+  const goes = (p) => {
+    if (p.piece || (ITEMS[p.id] || {}).type !== 'armor' || !lone(p.id)) return false;
+    const best = bestHero(p.id, heroes, h), o = best && !best.mine && home(best.cs) ? best.cs : null;
+    return !!o && !((own.get(o) || { picks: [] }).picks.some((x) => x.slot === p.slot && gearLevel(x.id, x.piece ? pieceById(o, x.piece) : null) >= gearLevel(p.id)));
+  };
+  const gone = new Set(plan.picks.filter(goes).map((p) => p.slot));
+  return gone.size ? { ...plan, picks: plan.picks.filter((p) => !gone.has(p.slot)), ops: Object.fromEntries(Object.entries(plan.ops).filter(([slot]) => !gone.has(slot))) } : plan;
+}
+
 /* THE PARTY'S PLANS: a free Rare goes to one hero (played 2026-12-28: Equip All said 8 and put on 7, two heroes counting one ring), the one its Trait is
    sized on where that hero would wear it, else the first it is an upgrade for */
 function sharedPlans(heroes) {
@@ -105,7 +121,7 @@ function sharedPlans(heroes) {
     const mine = (p) => !taken.has(p.id) && !(p.suits && heroes.some((o) => o !== h && p.suits.includes((roleOf(o) || {}).id) && idsOf(own.get(o)).has(p.id)));
     const plan = own.get(h), said = plan && plan.picks.some((p) => p.piece) ? upgradeOf(h, undefined, mine) : plan;
     for (const p of said ? said.picks : []) if (p.piece) taken.add(p.piece);
-    out.set(h, said);
+    out.set(h, leftFor(h, said, heroes, own));
   }
   return out;
 }

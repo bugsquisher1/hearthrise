@@ -611,6 +611,13 @@ jobs:
           node tools/mutant-gate.mjs node tools/chain-retire.mjs --selftest
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/current-sql.mjs
+      - name: Current SQL - the text of every edited database function is in one file, and it is what runs
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/current-sql.mjs
+          node tools/mutant-gate.mjs node tests/current-sql.mjs --selftest
       # tests/death-replay-db.mjs
       - name: Death replay - the half minute before a hero dies is kept with the game open or closed, told to its own player only, never early
         if: ${{ !cancelled() }}

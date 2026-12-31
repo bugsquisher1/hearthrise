@@ -40,8 +40,6 @@ grant "hr_tick" to "authenticator";
 --
 
 
--- Dumped from database version 17.9
--- Dumped by pg_dump version 17.6
 
 SET LOCAL statement_timeout = 0;
 SET LOCAL lock_timeout = 0;

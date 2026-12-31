@@ -22,6 +22,7 @@ import { ROOT, ART_DIR } from './build.mjs';
 import { hash2, noise } from './ground-finish.mjs';
 import { rgb, stone, DOWN, FIELD, VOID, JOINT } from './stonework.mjs';
 import { relight, swapOn } from './relight.mjs';
+import { farFrom, stand } from './cavework.mjs';
 import GRID from '../../src/data/world/maps/millrace_sewer.grid.js';
 
 const T = 32, ROWS = GRID.rows, GW = ROWS[0].length, GH = ROWS.length, W = GW * T, H = GH * T;
@@ -230,6 +231,73 @@ function faceAt(px, h, tall, floorY) {
   return c;
 }
 
+/* ── what the rooms are dug into ───────────────────────────────────── */
+/* the old pipes laid from hall to hall, in tiles: [points, half width px, clay or iron] */
+const PIPES = Object.freeze([
+  [[[13.2, 4.4], [18.6, 4.4], [18.6, 7.6], [23.8, 7.6]], 7, 'clay'], [[[33, 6.4], [35.4, 6.4], [35.4, 4.2], [37.8, 4.2]], 6, 'iron'], [[[14.6, 9.4], [17, 9.4], [17, 13.6]], 5, 'iron'],
+  [[[2.6, 6.2], [1.2, 6.2], [1.2, 18.8]], 6, 'clay'], [[[16.4, 25.2], [21.2, 25.2], [21.2, 28.6], [25.6, 28.6]], 7, 'iron'], [[[14.4, 29.6], [18.4, 29.6], [18.4, 33.4], [25.6, 33.4]], 6, 'clay'],
+  [[[38.4, 33.2], [38.9, 33.2], [38.9, 36.6], [39.8, 36.6]], 5, 'iron'], [[[49.4, 8.6], [54.6, 8.6], [54.6, 15.8]], 7, 'clay'], [[[51.4, 32.8], [54.4, 32.8], [54.4, 30.4]], 6, 'iron'],
+  [[[20.4, 20], [22.4, 20], [22.4, 22.6], [25.8, 22.6]], 6, 'clay'], [[[5.6, 14.6], [3, 14.6], [3, 18.8]], 5, 'iron'], [[[38.4, 14], [40.6, 14], [40.6, 18.2]], 5, 'iron'],
+]);
+const PIPE = { clay: ['#2a1c14', '#4a2e18', '#6e4c30', '#8a6440'], iron: ['#17141a', '#2c2e33', '#3a4652', '#5c6c7a'] };
+/** An old pipe at a px of the earth: its colour, or null. */
+function pipeAt(px, py) {
+  for (const [pts, r, of] of PIPES) for (let i = 1; i < pts.length; i++) {
+    const [[ax, ay], [bx, by]] = [pts[i - 1], pts[i]].map(([x, y]) => [x * T, y * T]), flat = ay === by;
+    const x = Math.max(Math.min(ax, bx) - (i > 1 || i < pts.length - 1 ? r : 0), Math.min(Math.max(ax, bx) + r, px)), y = Math.max(Math.min(ay, by) - r, Math.min(Math.max(ay, by) + r, py));
+    const off = flat ? py - ay : px - ax, along = flat ? px : py;
+    if (Math.abs(off) > r + 2 || (flat ? x !== px : y !== py)) continue;
+    const joint = along % 46 < 7, R = joint ? r + 2 : r, tone = PIPE[of];
+    if (Math.abs(off) > R) continue;
+    if (Math.abs(off) === R || along % 46 === 0 || along % 46 === 6) return VOID;
+    const v = (off + R) / (2 * R);
+    if (noise(px, py, 12, 101) > 0.8 && v > 0.45) return noise(px, py, 5, 102) > 0.6 ? '#3d6234' : '#2c4a2c';
+    return v < 0.2 ? tone[2] : v < 0.38 ? tone[3] : v < 0.62 ? tone[2] : v < 0.82 ? tone[1] : tone[0];
+  }
+  return null;
+}
+/** The ground round the rooms, `d` px from the nearest open one: the wall's own cut stone, the brick behind it, then packed earth and rubble going dark. */
+function massAt(px, py, d) {
+  if (d < 2) return VOID;
+  const rag = (noise(px, py, 30, 103) - 0.5) * 14 + (noise(px, py, 8, 104) - 0.5) * 6;
+  if (d < 14) {
+    const s = stone(px, py, 17, 13, 87, 2), p = hash2(s.id, 1, 88);
+    if (d > 12.4 || s.edge < 1.3) return VOID;
+    const c = p > 0.72 ? '#4f4e52' : p > 0.3 ? '#3a3a3e' : '#2c2e33';
+    return s.edge < 2.8 && s.lit ? LIT[c] || c : s.edge < 2.6 ? DOWN[c] : noise(px, py, 9, 105) > 0.72 ? SLIMED[c] || c : c;
+  }
+  if (d < 34 + rag) {
+    const row = Math.floor(py / 7), o = (px + (row & 1) * 7) % 14, id = Math.floor((px + (row & 1) * 7) / 14), p = hash2(id, row, 106), deep = (d - 14) / 26;
+    if (p > 0.93) return VOID;   // a brick gone
+    if (py % 7 === 0 || o === 0) return '#0b0a0c';
+    const c = p < 0.45 ? '#3d2a1d' : p < 0.72 ? '#4a2e18' : '#2f2723';
+    return deep > 0.62 + (hash2(id, row, 107) - 0.5) * 0.5 ? DOWN[c] : py % 7 === 1 && deep < 0.5 ? LIT[c] || c : c;
+  }
+  const far = d + rag * 1.6;
+  if (far > 128) return VOID;
+  const s = stone(px, py, 30, 24, 108, 7), p = hash2(s.id, 1, 109), dim = far > 84 + (p - 0.5) * 40;
+  if (p > 0.5 && s.edge > 3.4 && far < 116) {   // a boulder in it
+    const c = p > 0.86 ? '#2f2723' : '#231d1f';
+    return dim ? '#17141a' : s.edge < 5.4 && s.lit ? '#3a3a3e' : s.edge < 5.2 ? '#17141a' : c;
+  }
+  const k = noise(px, py, 13, 110) + (noise(px, py, 4, 111) - 0.5) * 0.3;
+  return dim ? (k > 0.66 ? '#17141a' : VOID) : k > 0.7 ? '#3d2a1d' : k > 0.52 ? '#2a1c14' : k > 0.3 ? '#231d1f' : '#17141a';
+}
+
+/* ── what stands in the walls ──────────────────────────────────────── */
+/* Drawn 2026-12-31 (art/world-src/gen-2026-12-31-sewer), each where its room's story is. [name, the tile of its foot x, y] */
+const STANDS = Object.freeze([
+  ['rat_hole', 8.7, 2.34],     // the rats' room: where they come from
+  ['burst', 3.5, 21.4],        // the west hall: the old wall the roots pushed in
+  ['tunnel', 4.2, 28.37],      // the slime pit: the side tunnel it came down
+  ['sluice', 21, 13.4],        // between the halls: the gate that holds the high water
+  ['culvert', 34.6, 11.3, false, { '#e8c547': '#a8d85a', '#c9bfa0': '#a8d85a' }],   // the cistern: the bars something came in through
+  ['webs', 43.4, 3.3],         // the spiders' room: what they put by
+  ['street_grate', 49.5, 22.28],   // before the King's hall: the street, and the moon on it
+  ['king_wall', 55.3, 18.37],  // behind the throne: everything he took from upstairs
+  ['kobold_dig', 48.5, 31.3],  // the dig: the hole the kobolds came by
+]);
+
 /* the glow of the runoff on the stone beside it, and the torches' warm light over the throne and the King; the rest of the brick keeps its own colors */
 const GLOW = [[0.86, 0.82, 0.78], [0.94, 0.92, 0.88], [0.94, 1.04, 0.86], [0.9, 1.22, 0.82]], WARM = [[1, 1, 1], [1.1, 1.02, 0.86], [1.26, 1.1, 0.84], [1.44, 1.2, 0.86]];
 function glowAt(px, py) {
@@ -243,22 +311,24 @@ function glowAt(px, py) {
 
 /** The whole paint: { width, height, data }. */
 export function paintSewer() {
-  const data = Buffer.alloc(W * H * 4, 255);
+  const data = Buffer.alloc(W * H * 4, 255), open = new Uint8Array(W * H);
+  /* the wall over a px: { h: how high it stands off the floor below, tall, below } */
+  const wallAt = (px, py) => {
+    /* the floor under this px, within the two tiles a wall stands */
+    const cx = Math.floor(px / T), cy = Math.floor(py / T), below = cell(cx, cy + 1) !== '#' ? cy + 1 : cell(cx, cy + 2) !== '#' ? cy + 2 : 0;
+    const tall = below && cell(cx, below - 2) === '#' ? (cell(cx, below - 3) === '#' ? 58 : 54) : 26;
+    return { h: below ? below * T - 1 - py : 99, tall, below };
+  };
+  for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) { const w = at(px, py) === '#' && wallAt(px, py); open[py * W + px] = !w || w.h < w.tall ? 1 : 0; }
+  const off = farFrom(open, W, H, 1);
   for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
     const k = at(px, py);
     let c = VOID;
     if (k === '.') c = floorAt(px, py);
     else if (k === '~') c = waterAt(px, py);
     else {
-      /* the floor under this px, within the two tiles a wall stands */
-      const cx = Math.floor(px / T), cy = Math.floor(py / T), below = cell(cx, cy + 1) !== '#' ? cy + 1 : cell(cx, cy + 2) !== '#' ? cy + 2 : 0;
-      const tall = below && cell(cx, below - 2) === '#' ? (cell(cx, below - 3) === '#' ? 58 : 54) : 26, h = below ? below * T - 1 - py : 99;
-      if (h < tall) c = faceAt(px, h, tall, below);
-      else {
-        /* the walls from above: a course of stone round every room */
-        const n = near(px, py, '.', 14);
-        if (n.d < 10) { const s = stone(px, py, 12, 12, 87, 2); c = n.d === 1 || n.d === 9 ? VOID : s.edge < 1.2 ? JOINT : s.lit ? '#3a3a3e' : hash2(s.id, 1, 88) > 0.5 ? '#2f2723' : '#231d1f'; }
-      }
+      const { h, tall, below } = wallAt(px, py), d = off[py * W + px];
+      c = h < tall ? faceAt(px, h, tall, below) : (d >= 14 && pipeAt(px, py)) || massAt(px, py, d);
     }
     data.set(rgb(c), (py * W + px) * 4);
   }
@@ -266,6 +336,9 @@ export function paintSewer() {
   relight(sheet, { stages: GLOW, rag: 0.2, at: glowAt });
   relight(sheet, { stages: WARM, lights: [[54.4, 18.6, 5.2, 4.4]], rag: 0.2 });
   swapOn(sheet, (x, y) => cell(Math.floor(x / T), Math.floor(y / T)) === '.', { '#1f3322': '#2c4a2c' });
+  const lane = new Uint8Array(W * H).fill(99);   // px of floor under a wall's foot: only these take a drawing's own foot
+  for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) if (at(px, py) !== '#' && at(px, py - 8) === '#') lane[py * W + px] = 1;
+  stand({ data, wall: lane, w: W, h: H, isRock: (px, py) => at(px, py) === '#' }, 'art/world-src/gen-2026-12-31-sewer/round/', STANDS);
   return { width: W, height: H, data };
 }
 

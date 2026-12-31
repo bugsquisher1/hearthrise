@@ -54,8 +54,10 @@ export const LIT_PROPS = Object.freeze({
 
 /** Light with no lit thing of its own to fall from, by map: [x, y, radius in tiles, tint]. */
 export const LIT_SPOTS = Object.freeze({
-  /* the Sewer: the well under the King's hall, and the torches' light where the King sits */
-  millrace_sewer: [[54.5, 23.6, 4.5, 'well'], [54.4, 20.6, 3, 'torch']],
+  /* the Sewer: the well under the King's hall, the torches' light where the King sits, and what is painted in its walls: the lamps and candles behind
+     the throne, the tunnel's lantern, the kobolds' candle, the burst culvert's sludge, the moon down the street grate */
+  millrace_sewer: [[54.5, 23.6, 4.5, 'well'], [54.4, 20.6, 3, 'torch'], [55.3, 18.3, 3.5, 'candle'], [4.2, 28.2, 3.5, 'lamp'], [50.2, 31.2, 2.5, 'candle'],
+    [34.8, 11.3, 3, 'sludge'], [49.5, 22.2, 2.5, 'gravellight']],
   /* Wickstead, the days its wheat burns */
   'wickstead:burning': [[23.6, 18.3, 1.9, 'ember'], [25.7, 17.5, 1.5, 'ember'], [25.2, 20.1, 1.9, 'ember']],
 });

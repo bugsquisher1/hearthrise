@@ -62,7 +62,7 @@ export function dressObjects(row, rules) {
     corner: (x, y) => floor(x, y) && [[0, -1, -1, 0], [0, -1, 1, 0], [0, 1, -1, 0], [0, 1, 1, 0]].some(([ax, ay, bx, by]) => solid(x + ax, y + ay) && solid(x + bx, y + by)),
     wall: (x, y) => wallish(x, y) && !solid(x, y + 1) && floor(x, y + 1),
   };
-  /* cells nothing is laid on: the hero's start, the exits, every spawn tile and the patrol path */
+  /* cells nothing is laid on: the hero's start, the exits, every spawn tile, the patrol path and the boxes a map keeps `clear` */
   /* the patrol path's corners are joined by straight 8-way legs, closed: every cell of the loop is kept */
   const loop = [];
   (row.path || []).forEach(([x0, y0], i, p) => {
@@ -70,6 +70,8 @@ export function dressObjects(row, rules) {
     for (let k = 0; k <= n; k++) loop.push(x0 + Math.sign(x1 - x0) * k + ',' + (y0 + Math.sign(y1 - y0) * k));
   });
   const kept = new Set([...(row.spawns || []).map(([x, y]) => x + ',' + y), ...(row.exits || []).map((e) => e.x + ',' + e.y), ...(row.start ? [row.start[0] + ',' + row.start[1]] : []), ...loop]);
+  /* `clear`: boxes [x0, y0, x1, y1] before a big piece painted into the ground, which nothing scattered may cover */
+  for (const [x0, y0, x1, y1] of row.clear || []) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) kept.add(x + ',' + y);
   const taken = new Set(row.objects.map((o) => o.x + ',' + o.y));
   const out = [];
   const put = (id, x, y) => { out.push({ id, x, y }); taken.add(x + ',' + y); };

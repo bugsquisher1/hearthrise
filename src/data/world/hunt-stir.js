@@ -50,7 +50,7 @@ export const HUNT_STIR = all({
   millrace_sewer: {
     flow: [[[42.5, 15.2], [42.5, 23.4]], [[35.2, 23.6], [53, 23.6]], [[42.5, 32], [42.5, 23.8]], [[0, 22.1], [18.6, 22.1]], [[18.6, 22.1], [18.6, 14.8]], [[18.8, 14.6], [26, 14.6]], [[9.4, 9.2], [9.4, 22]], [[9.4, 22.3], [9.4, 28.5]]].map((line) => ({ line, every: 26, wide: 4, v: 2, tones: ['atmos-bubble', 'atmos-sludge', 'atmos-sludge'] })),
     bubble: [[53.625, 23.4], [53.625, 24.2], [54.03, 22.9], [54.03, 23.9], [54.44, 23.2], [54.44, 24.35], [54.84, 22.8], [54.84, 24], [55.25, 23.1], [55.25, 24.1], [54.44, 22.6]],
-    rise: [{ at: [[53.7, 23.4], [55.2, 23.2], [54.5, 24.4]], kind: 'vapor', n: 5, up: 52, wide: 22 }, { of: 'sw_outfall', dy: -6, kind: 'vapor', n: 3, up: 30, wide: 10 }],
+    rise: [{ at: [[53.7, 23.4], [55.2, 23.2], [54.5, 24.4]], kind: 'vapor', n: 5, up: 52, wide: 22 }, { at: [[34.6, 11.1], [4.4, 28.1]], kind: 'vapor', n: 4, up: 34, wide: 22 }, { of: 'sw_outfall', dy: -6, kind: 'vapor', n: 3, up: 30, wide: 10 }],
   },
   /* the burned gardens: the beds are still alight under the ash */
   ash_gardens: {

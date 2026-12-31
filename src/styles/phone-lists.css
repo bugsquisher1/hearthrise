@@ -161,6 +161,12 @@
 :root[data-ph-page="tower"] #app #panel-world .ic-right > .ic-count { flex-wrap: wrap; }
 :root[data-ph-page="tower"] #app #panel-world .ic-count > .hh-tool { flex: none; min-width: 40px; min-height: 40px; }
 :root[data-ph-page="tower"] #app #panel-world .ic-count > .ic-week { flex: 1 0 100%; }
+/* while a chest opens its light has the page: the words over it, the presses under it, then what it held in one list */
+:root[data-ph-page="tower"] #app #panel-world .ic-stage > .ic-say { left: 12px; right: 12px; top: 16px; text-align: center; }
+:root[data-ph-page="tower"] #app #panel-world .ic-chest > .ic-sill { flex-wrap: wrap; gap: 6px; }
+:root[data-ph-page="tower"] #app #panel-world .ic-sill > button { flex: 1 1 0; min-width: 0; min-height: 44px; height: auto; white-space: normal; line-height: 1.1; }
+:root[data-ph-page="tower"] #app #panel-world .ic-sill > :not(button) { flex: 1 0 100%; }
+:root[data-ph-page="tower"] #app #panel-world .ic-loot > .ic-finds { grid-template-columns: minmax(0, 1fr); }
 /* one scrolling page: After the Climb comes last on it, Start Floor and Enter Tower stand at its foot (they held a third of the page, and its records were cut) */
 @media (orientation: portrait) {
   :root[data-ph-page="tower"] #app #panel-world .bt > .bt-pane:not([hidden], .is-chest) { display: grid; grid-auto-rows: max-content; grid-template-columns: max-content minmax(0, 1fr); align-content: start; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
@@ -176,7 +182,7 @@
   :root[data-ph-page="tower"] #app #panel-world .bt-door > .bt-go { z-index: 4; bottom: 6px; margin-bottom: 6px; }
   :root[data-ph-page="tower"] #app #panel-world .bt-door > .hw-after::after { grid-area: 2 / 1; }
   /* the Hearth Chest: the key and its chances, then what the chest holds, down one page (the second column stood nine pixels wide) */
-  :root[data-ph-page="tower"] #app #panel-world .ic-cols { display: flex; flex-direction: column; gap: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
+  :root[data-ph-page="tower"] #app #panel-world .ic-chest[data-view="keys"] > .ic-cols { display: flex; flex-direction: column; gap: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }
   :root[data-ph-page="tower"] #app #panel-world .ic-cols > :is(.ic-left, .ic-right) { flex: none; padding: 0; overflow: visible; }
   :root[data-ph-page="tower"] #app #panel-world .ic-cols > .ic-right { order: -1; }
   :root[data-ph-page="tower"] #app #panel-world .ic-chest .ik-sec, :root[data-ph-page="tower"] #app #panel-world .ic-chest .ic-head { margin: 10px 0 4px; }

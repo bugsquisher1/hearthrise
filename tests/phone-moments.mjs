@@ -16,13 +16,16 @@
 //   PN-11 Welcome Back is a page: its one press and OK side by side above the bottom that stays, upright and sideways, and OK shuts it and opens nothing behind it
 //   PN-12 one notice stands over a hunt at a time, the page wide, and under it how many wait
 //   PN-13 a death is read whole on the page: what took the hero, what it cost, its presses above the bottom that stays, and its close goes back
+//   PN-14 a death's replay fills the page: the fight, its line, and two presses a thumb can hit; its close goes back
+//   PN-15 a cache is a page: Open with its price under the thumb, then its three rewards whole, each with its press
 //   PN-9  the Tower is one page with Enter Tower at its foot, nothing of it over another; the Hearth Chest shows its key and chances first, then what it holds, a page wide
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-77 | The coming update on the new phone screens - First Rare, First Steps, boss card, Work Queue, Depth Guide, Comparison
 // ci-run: node tests/phone-moments.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/phone-moments.mjs --mutate
-// mutant-anchors: src/styles/phone-moments.css src/styles/phone-lists.css src/shell/windows/storage-iron.js src/shell/windows/depth-guide.js src/render/phone-look.js src/shell/windows/hunts-depth.js src/styles/phone.css
+// mutant-anchors: src/styles/phone-moments.css src/styles/phone-lists.css src/shell/windows/storage-iron.js src/shell/windows/depth-guide.js src/render/phone-look.js src/shell/windows/hunts-depth.js src/styles/phone.css src/styles/phone-pages.css
 // ════════════════════════════════════════════════════════════════════════
+import { readFileSync } from 'node:fs';
 import { wait, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { tradeJobsFixture } from './_client-harness.mjs';
 import { chestSection } from './_chest-section.mjs';
@@ -30,6 +33,8 @@ import { FIRST_STEPS } from '../src/data/quests.js';
 import { DANGER_GROUNDS } from '../src/data/danger.js';
 import { charXpForLevel } from '../src/core/xp.js';
 
+const REPLAY = JSON.parse(readFileSync(new URL('./death-replay.fixture.json', import.meta.url), 'utf8'));   // a real answer (death-replay-db.mjs)
+const CACHE = 'cache_mosslight_glade', OFFER = { id: '22222222-2222-4222-8222-222222222222', item: CACHE, offers: [{ kind: 'gear', item: 'adept_belt_fine', qty: 1 }, { kind: 'coin', qty: 6864 }, { kind: 'trait', trait: 'last_light', rank: 1, slot: 'boots', base: 'iron_boots' }] };
 const UPRIGHT = { width: 393, height: 659 }, SMALL = { width: 375, height: 553 };
 const NEW = (lang) => (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-phone-look', 'new'); if (l) localStorage.setItem('hr.lang', l + '@1'); }, lang);
 const RARE = { id: 'aaaaaaaa-0000-4000-8000-000000000001', base: 'bronze_platelegs', slot: 'pants', rarity: 'rare', traits: [{ id: 'sluice_rush', rank: 1 }], signature: null, il: 1, ground: 'millrace_sewer', depth: 1, found_by: 'Aldric', locked: false, sell: 90, at_ms: 1760702390000, worn: null, escrow: null };
@@ -211,6 +216,15 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
         await o.page.waitForTimeout(700); await shot(o.page, 'chest-' + viewport.width + (lang || 'en')); await o.wide(W + '.ic-cols'); await o.press(W + '.ic-key');
         const c = await o.page.evaluate((w) => { const l = document.querySelector(w + '.ic-left').getBoundingClientRect(), r = document.querySelector(w + '.ic-right').getBoundingClientRect(); return { wide: Math.round(Math.min(l.width, r.width)), under: l.top >= r.bottom - 1 }; }, W);
         if (c.wide < innerWide(viewport) || !c.under) o.say('the Hearth Chest\'s two halves: ' + JSON.stringify(c));
+        /* one chest is opened: the light on it, its presses, then what it held, each inside the page */
+        o.s.answer = { hr_chest_open: () => ({ ok: true, cinders_spent: 150, haul: { tower_cinders: 150, temper_salts: 45, cooked_shrimp: 60, fowling_bow: 1 }, opens: [{ stokes: 1, chance_ppm: 748000, weapon: 'fowling_bow', family: 'bow' }], stored: {} }) };
+        await o.press(W + '[data-hs-act="ic-open"]', 40); await o.page.locator(W + '[data-hs-act="ic-open"]').tap();
+        if (!await wait(o.page, (w) => { const e = document.querySelector(w + '.ic-say > b'); return !!e && e.getClientRects().length > 0; }, W, 14000)) { await shot(o.page, 'chest-stuck-' + viewport.width); o.say('CONTROL the chest never opened'); }
+        else {
+          await o.page.waitForTimeout(900); await shot(o.page, 'chest-found-' + viewport.width + (lang || 'en')); await o.wide(W + '.ic-chest'); await o.press(W + '[data-hs-act="ic-next"]', 40);
+          await o.page.locator(W + '[data-hs-act="ic-next"]').tap(); if (!await wait(o.page, (w) => { const e = document.querySelector(w + '.ic-loot'); return !!e && e.getClientRects().length > 0; }, W, 8000)) o.say('CONTROL nothing says what it held');
+          await o.page.waitForTimeout(500); await shot(o.page, 'chest-loot-' + viewport.width + (lang || 'en')); await o.wide(W + '.ic-loot');
+        }
       }
     }
     await o.ctx.close();
@@ -240,6 +254,36 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       await o.press(W + '.dc-more'); await o.page.locator(W + '.dc-more').tap(); await o.page.waitForTimeout(400); await shot(o.page, 'death-more-' + viewport.width + (lang || 'en')); await o.wide(W.trim());
       await o.press(W + '.hs-close'); await o.page.locator(W + '.hs-close').tap(); await o.page.waitForTimeout(700);
       if (await o.page.evaluate(() => !!document.querySelector('[data-hs-win="death"]:not(.is-leaving)'))) o.say('its close does not close it');
+    }
+    await o.ctx.close();
+  }
+
+  if (runs('PN-14')) for (const [viewport, lang] of [[UPRIGHT, ''], [SMALL, 'pl-PL'], [{ width: 734, height: 343 }, 'pt-BR']]) {
+    const o = await enter('PN-14', lang, viewport, () => {}, quiet);
+    await o.page.evaluate(async (answer) => { const v = await import('/src/shell/death-replay-view.js'); v.openReplay({ doc: document, character: null }, answer, null); }, REPLAY);
+    if (!await wait(o.page, () => { const e = document.querySelector('.dr-play'); return !!e && !e.disabled; }, null, 25000)) { await shot(o.page, 'replay-none-' + viewport.width); o.say('CONTROL the replay never played'); }
+    else {
+      await o.page.waitForTimeout(2500); await shot(o.page, 'replay-' + viewport.width);
+      const c = await o.page.evaluate(() => { const b = (q) => document.querySelector(q).getBoundingClientRect(), w = b('.dr-win'), f = b('.dr-world'), l = b('.dr-line'); return { page: Math.round(w.width) === innerWidth && Math.round(w.height) === innerHeight, fight: Math.round(f.height / innerHeight * 100), wide: Math.round(f.width), line: Math.round(l.width) }; });
+      if (!c.page || c.fight < 60 || c.wide < viewport.width - 4 || c.line < viewport.width * 0.4) o.say('the replay\'s page: ' + JSON.stringify(c));
+      await o.press('.dr-play', 44); await o.press('.dr-slow', 44); await o.wide('.dr-bar'); await o.page.locator('.dr-win .ik-cell').tap(); await o.page.waitForTimeout(300);
+      if (await o.page.evaluate(() => !!document.querySelector('.dr-over'))) o.say('its close does not close it');
+    }
+    await o.ctx.close();
+  }
+
+  if (runs('PN-15')) for (const [viewport, lang] of [[UPRIGHT, ''], [SMALL, 'pl-PL'], [SMALL, 'pt-BR']]) {
+    const o = await enter('PN-15', lang, viewport, (e) => { rest(e); e.gold = 90000; e.inventory = Object.assign({}, e.inventory, { [CACHE]: 1 }); }, quiet), W = '[data-hs-win="cache"] ', quote = (offer) => ({ ok: true, caches: { [CACHE]: { fee: 2060, coin: 6864 } }, offer, day: { done: 0, max: 60 }, press: 15 }); let up = false;
+    o.s.answer = { hr_cache_quote: () => quote(up ? OFFER : null), hr_cache_open: () => { up = true; return Object.assign({ ok: true, quote: quote(OFFER), envelope: o.s.next() }); } };
+    await o.page.locator('.ph-base [data-win="inventory"]').tap(); await o.page.waitForTimeout(900);
+    await o.page.locator('[data-hs-win="inventory"] [data-item="' + CACHE + '"]').first().tap({ timeout: 5000 }).catch(() => o.say('CONTROL the bag shows no cache')); await o.page.waitForTimeout(700); await shot(o.page, 'cache-item-' + viewport.width);
+    await o.page.locator('.hw-pick .hw-primary, [data-hs-act="cache-open"]').first().tap({ timeout: 5000 }).catch(() => o.say('CONTROL no Open on the cache'));
+    if (!await wait(o.page, (w) => { const b = document.querySelector(w + '[data-hs-act="cb-open"]'); return !!b && /2.?060/.test(b.textContent); }, W, 8000)) { await shot(o.page, 'cache-none-' + viewport.width); o.say('CONTROL Open says no price'); }
+    else {
+      await shot(o.page, 'cache-shut-' + viewport.width + (lang || 'en')); await o.press(W + '[data-hs-act="cb-open"]', 44); await o.wide(W + '.cb-head'); await o.wide(W + '.cb-inside');
+      await o.page.locator(W + '[data-hs-act="cb-open"]').tap(); if (!await wait(o.page, (w) => document.querySelectorAll(w + '.cb-offer').length === 3, W, 8000)) o.say('CONTROL no three rewards');
+      await o.page.waitForTimeout(1500); await shot(o.page, 'cache-open-' + viewport.width + (lang || 'en')); await o.wide(W.trim());
+      const over = await o.page.evaluate((w) => { const r = document.querySelector(w).getBoundingClientRect(), at = [0.6, 0.8, 0.97].map((f) => document.elementFromPoint(innerWidth / 2, r.top + r.height * f)); return at.filter((e) => !e || !e.closest(w)).map((e) => (e ? e.className : 'nothing')); }, W.trim()); if (over.length) o.say('over its rewards lies: ' + over);
     }
     await o.ctx.close();
   }
@@ -278,6 +322,8 @@ const MUTANTS = [
   ['PN-7 the comparison keeps its frame', M, '.pv-win { width: 100%;', '.pv-win { width: 300px;'],
   ['PN-8 the three trees stand under each other', L, '1fr / repeat(3, minmax(0, 1fr)); gap: 0 5px;', '1fr / minmax(0, 1fr); gap: 0 5px;'],
   ['PN-1 the Polish title runs off both sides', M, '[data-ui]:lang(pl) .yr h2 { font-size: var(--t-h2);', '[data-ui]:lang(pl) .yr h2 { font-size: var(--t-num);'],
+  ['PN-15 the item\'s own presses stay over its cache', 'src/styles/phone-pages.css', '.hs-win:not(.is-top) .iv-item.is-on { visibility: hidden; }', '.hs-win:not(.is-top) .iv-item.is-on { }'],
+  ['PN-14 the replay\'s line is squeezed between its presses', M, '.dr-bar > .dr-line { order: -1; flex: 1 0 60%; }', '.dr-bar > .dr-line { }'],
   ['PN-13 the death card stands off the right side', M, 'inset: auto 8px calc(var(--ph-foot) + 8px) auto; transform: none;', 'transform: none;'],
   ['PN-12 every notice stands over the fight', 'src/styles/phone.css', '.hw-alert ~ .hw-alert:is(li) { display: none; }', '.hw-alert ~ .hw-alert:is(li) { }'],
   ['PN-11 Welcome Back keeps its frame', 'src/render/phone-look.js', "'cache', 'away'", "'cache'"],
@@ -285,7 +331,9 @@ const MUTANTS = [
   ['PN-10 the Depth Limit stays in the foot, over the numbers', 'src/shell/windows/hunts-depth.js', 'wirePlates(det); limitPlace(det);', 'wirePlates(det);'],
   ['PN-10 the Depth Limit\'s presses are slivers', 'src/styles/phone.css', '.hw-limit .hh-seg { width: 48px; height: 38px;', '.hw-limit .hh-seg { width: 18px; height: 18px;'],
   ['PN-9 the Tower\'s foot lies over its records', L, 'display: grid; grid-auto-rows: max-content;', 'display: grid;'],
-  ['PN-9 the Hearth Chest keeps its two columns', L, '.ic-cols { display: flex; flex-direction: column;', '.ic-cols { display: grid;'],
+  ['PN-9 the Hearth Chest keeps its two columns', L, '.ic-chest[data-view="keys"] > .ic-cols { display: flex; flex-direction: column;', '.ic-chest[data-view="keys"] > .ic-cols { display: grid;'],
+  ['PN-9 the keys stay over the chest that opens', L, '.ic-chest[data-view="keys"] > .ic-cols { display: flex;', '.ic-cols { display: flex;'],
+  ['PN-9 the chest\'s presses are short', L, '.ic-sill > button { flex: 1 1 0; min-width: 0; min-height: 44px;', '.ic-sill > button { flex: none; min-width: 0; min-height: 0;'],
 ];
 const G = { guard: 'tests/phone-moments.mjs', green: 'the coming update\'s moments, its Work Queue, Depth Guide and Comparison stand whole on a phone held upright', pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;   // while a rule is written

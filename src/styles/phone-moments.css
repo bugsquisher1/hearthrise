@@ -24,6 +24,21 @@
 :root[data-phone][data-ui] .dc .hh-tool.is-link { min-height: 40px; }
 :root[data-phone][data-ui]:has(.hs-win[data-hs-win="death"]:not(.is-leaving)) :is(.ph-strip, .hs-launchers > .hs-pointer, .is-hunt-topbar > .hs-pointer) { visibility: hidden; }
 
+/* ── THE DEATH REPLAY: the whole page is the fight, its line over its two presses at the foot ── */
+:root[data-phone][data-ui] .dr-win { width: 100vw; height: 100dvh; margin: 0; padding: calc(8px + env(safe-area-inset-top, 0px)) 0 calc(8px + env(safe-area-inset-bottom, 0px)); border: 0; box-shadow: none; background: var(--k-body); }
+:root[data-phone][data-ui] .dr-win::before { inset: 0; }
+:root[data-phone][data-ui] .dr-win::after, :root[data-phone][data-ui] .dr-win > :is(.m-cap, .ik-fire) { display: none; }
+:root[data-phone][data-ui] .dr-win > .ik-plate { position: relative; inset: auto; order: -1; flex: none; transform: none; align-self: flex-start; min-width: 0; max-width: calc(100% - 60px); height: auto; margin: 0; padding: 4px 14px; border: 0; border-image: none; background: none; font: 700 var(--t-h2)/1.3 var(--f-display); }
+:root[data-phone][data-ui] .dr-win > .ik-cells { position: absolute; inset: env(safe-area-inset-top, 0px) 2px auto auto; z-index: 1; }
+:root[data-phone][data-ui] .dr-win > .ik-cells > .is-close { width: 44px; height: 44px; background-size: 33px 33px; background-position: center; }
+:root[data-phone][data-ui] .dr-bar { flex-wrap: wrap; gap: 6px 10px; padding: 0 12px; }
+:root[data-phone][data-ui] .dr-bar > .hh-tool { min-width: 0; min-height: 44px; }
+@media (orientation: portrait) {
+  :root[data-phone][data-ui] .dr-bar > .dr-line { order: -1; flex: 1 0 60%; }
+  :root[data-phone][data-ui] .dr-bar > .dr-left { order: -1; }
+  :root[data-phone][data-ui] .dr-bar > .hh-tool { flex: 1 1 0; }
+}
+
 /* ── FIRST STEPS COMPLETE and YOUR FIRST RARE: the whole page ── */
 :root[data-phone][data-ui] :is(.fsd, .yr) { padding: 0; place-items: stretch; background: var(--k-body); }
 :root[data-phone][data-ui] :is(.fsd-pan, .yr-pan) { width: 100%; height: 100%; max-height: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 0; padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 0; border: 0; box-shadow: none; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; }

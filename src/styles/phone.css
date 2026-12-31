@@ -686,7 +686,7 @@
   :root[data-phone] .cb > .cb-party:not([hidden]) { gap: 6px; padding-bottom: 8px; }
   :root[data-phone] .cb .cb-party > li { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 4px; }
   :root[data-phone] .cb .cb-party > li > div { grid-column: 1; justify-content: center; }
-  :root[data-phone] .cb > .cb-head { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  :root[data-phone] .cb > .cb-head { grid-template-columns: minmax(0, 1fr); gap: 6px; padding-top: 12px; }
   :root[data-phone] .cb-head > .cb-figs { justify-content: space-between; }
   :root[data-phone] .cb .cb-fig:not([hidden]) ~ .cb-fig { margin-left: 0; padding-left: 0; border: 0; box-shadow: none; }
   :root[data-phone] .cb .cb-fig dd { font-size: var(--t-lead); }

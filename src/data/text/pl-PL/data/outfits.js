@@ -68,6 +68,7 @@ export const OUTFITS = {
   'Wayfarer’s Leathers': 'Skórznia Wędrowczyni',
   'Stargazer’s Robe': 'Szata Astrolożki',
   'Wildwood Robe': 'Szata Dzikiej Kniei',
+  'Ridgerunner’s Furs': 'Futra Góralki',
   'Veteran’s Plate': 'Zbroja Weterana',
   'Wolf Pelt': 'Wilcza Skóra',
   'Skirt': 'Spódnica',

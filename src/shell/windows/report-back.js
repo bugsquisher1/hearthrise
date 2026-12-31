@@ -10,6 +10,7 @@
 //
 //   backHtml() · sinceOf(o) · levelGoal(list) · rewardGoal(cs) · patchBack(el, ctx, v)
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/character.js';
 import '../../data/text/late/early.js';
 import '../../data/text/late/ironhud.js';
 import '../../data/text/late/quests.js';
@@ -22,6 +23,7 @@ import { nameOf, skillsOf } from '../../session/item-sections.js';
 import { analyzerOf, settingsOf } from '../../session/hunt-sections.js';
 import { piecesOf, piecesFoundIn } from '../../session/piece-sections.js';
 import { pathShows } from '../../session/path-sections.js';
+import { toPlace } from '../../session/talent-sections.js';
 import { rewardsReady } from '../../session/quest-sections.js';
 import { tallyOf, heldOn, tallyLine } from '../../session/tally-sections.js';
 import { AWAY_MIN_MS, ONE_SPAN_MS } from '../away-recap.js';
@@ -99,6 +101,12 @@ export function abilityGoal(cs) {
   return n ? ['bar', t('early.rb_abilities'), whole(n), '', { win: 'configure-action', tab: null, find: null }] : null;
 }
 
+/** The Talent Points the hero on screen has to place by hand (new player review 2026-12-30: seven waited unsaid). They open Talents. */
+export function talentGoal(cs) {
+  const count = toPlace(cs);
+  return count ? ['talents', t('character.points', { count }), whole(count), '', { win: 'talents', tab: null, find: null }] : null;
+}
+
 /* where to hunt next: the one recommendation when it is another ground than this, else the next ground (or the Tower) by Level */
 function placeGoal(cs, hunt) {
   const best = nextGroundFrom(hunt, adviceOf(cs)), next = best ? null : nextPlace((levelOf(cs) || {}).level, hunt);
@@ -129,9 +137,9 @@ export function patchBack(el, ctx, { ret, cur, cards, heroes, first, way }) {
         rares > 0 ? ['rares', t('early.rb_rares'), whole(rares), ''] : null];
     }
     if (!first) {
-      const bar = abilityGoal(cs), goal = levelGoal(own.map((o) => levelLeft(ctx, o, !!cur.live)).filter(Boolean));
+      const bar = abilityGoal(cs), points = talentGoal(cs), goal = levelGoal(own.map((o) => levelLeft(ctx, o, !!cur.live)).filter(Boolean));
       next = [goal ? ['level', t('ironhud.next_level'), goal.ms !== null ? shortTime(goal.ms) : whole(goal.xp) + ' XP', [goal.alike ? '' : goal.name, t('early.rb_level', { level: goal.level + 1 })].filter(Boolean).join(', ')] : null,
-        rewardGoal(cs), bar, way || (cur.live && outgrownNow(cs)) ? null : placeGoal(cs, cur.hunt), taskGoal(ctx, cs, cur.hunt, !!bar)];   // an empty board gives its place to new abilities; the ground to move on to is in the foot already, and twice took the goals a second line
+        rewardGoal(cs), bar, points, way || (cur.live && outgrownNow(cs)) ? null : placeGoal(cs, cur.hunt), taskGoal(ctx, cs, cur.hunt, !!(bar || points))];   // an empty board gives its place to new abilities and points; the ground to move on to is in the foot already, and twice took the goals a second line
     }
   }
   since = since.filter(Boolean); next = next.filter(Boolean);

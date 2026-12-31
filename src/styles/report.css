@@ -5,6 +5,8 @@
    screen px). Two screen classes: a SHORT World (1366 x 768) packs tighter. Presses are the button system's (shell.css, IRON · foundation).
    ══════════════════════════════════════════════════════════════════════ */
 :root[data-ui="iron"] .hs-win.is-size-r .hs-win-body { margin: calc(-6 * var(--m-ap)) 0 calc(-7 * var(--m-ap)); padding: 0 calc(5 * var(--m-ap)); }   /* close under the title plate and down to the coals */
+/* the scrollbar's room is always kept: as it came and went the ground's name stepped a size down and up again, which brought it back, five times a second (Tyler's clip, 2026-12-31) */
+:root[data-ui="iron"] .hs-win[data-hs-win="hunt-summary"].is-size-r > .hs-win-body { padding-right: calc(2 * var(--m-ap)); scrollbar-gutter: stable; }
 :root[data-ui="iron"] .hsum.is-told { font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] :is(.rp-head, .rr, .rp-grp) [hidden], :root[data-ui="iron"] :is(.rp-head, .rp-grp)[hidden] { display: none; }
 

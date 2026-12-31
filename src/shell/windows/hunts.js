@@ -435,7 +435,6 @@ export function patchPage(det, ctx, sc, v) {
 const HERO_ACTS = ['seat', 'to-ready'];
 /** A boss room's refusal, and who held the party back when the server names the seats. Pure. */
 export const roomRefused = (said, r) => { const why = seatsWhy(r); return why ? [said + ' ' + why + '.', ownPressWords(r.seats, true)].filter(Boolean).join(' ') : said; };
-
 /** `repaint`: another window's own, whose presses these are too (Hunt Preparation, hunt-ready.js). */
 renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () => renderHunts.patch(body, shown)) {
   const ctx = leadCtx(shown);

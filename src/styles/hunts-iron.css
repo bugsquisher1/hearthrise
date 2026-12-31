@@ -652,6 +652,8 @@
 /* the lowest screen (1280x593): Starting Depth says where the next hunt begins, so the line that says it again gives the Multipliers its room */
 @media (max-height: 620px) {
   :root[data-ui="iron"] .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hd-note { display: none; }
+  :root[data-ui="iron"] .is-iron .hd-read b { line-height: 1.1; }
+  :root[data-ui="iron"] .is-iron .dp-ends { height: 13px; }
   :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hd-page[data-tab="overview"] > [data-pane="overview"] { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: calc(6 * var(--m-ap)); }
   :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hf-risks { gap: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hf-pen:not([hidden]) { left: calc(100% + 2 * var(--m-ap)); column-gap: calc(2 * var(--m-ap)); padding-inline: calc(2 * var(--m-ap)) 0; letter-spacing: -.015em; }

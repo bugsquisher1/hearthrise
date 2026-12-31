@@ -118,6 +118,7 @@ async function checks(overrides) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
     const stub = project(o);
     await ctx.route(PROJECT, stub.route);
+    await ctx.routeWebSocket(PROJECT.replace('https', 'wss'), () => {});   // the push line: open, and silent (the lock is what this judges)
     await pinFonts(ctx);
     await ctx.addInitScript(WATCH);
     const first = await ctx.newPage();

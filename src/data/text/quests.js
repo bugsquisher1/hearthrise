@@ -19,6 +19,7 @@ export const QUESTS_TEXT = Object.freeze({
   later: 'Later',
   finished: 'Completed',
   watch: 'Your heroes fight on their own. Food restores their health, and drinks restore the mana their abilities use.',
+  watch_boss: 'The Gnawler winds up before a heavy attack. Your heroes\' abilities can interrupt it, so it never lands.',
   out: 'Your party goes deeper as it wins. Deeper rooms hold tougher enemies and better loot.',
   home_t: 'Return to Town',
   shut: 'Close the open window to continue.',

@@ -24,6 +24,7 @@ import { pointsLeft, talentsOf } from '../session/talent-sections.js';
 import { bagOf, bankOf, equipmentOf, imbueSectionOf, nameOf } from '../session/item-sections.js';
 import { claimQuest } from '../session/quest-intents.js';
 import { bossEnding } from '../session/boss-hold.js';
+import { bossFought } from './widgets/boss-bar.js';
 import { ABILITIES } from '../data/abilities.js';
 import { ITEMS } from '../data/items.js';
 import { callGateOf } from '../session/gate-sections.js';
@@ -297,7 +298,7 @@ function cardNow(ctx, quests, o, usual) {
     /* someone who went to a harder ground instead is never sent back to the cellar (reviewed 2026-12-28) */
     if (c && c.id === 'back_down' && ctx.peers().some((p) => { const o2 = huntOf(p); return o2 && o2.huntId !== 'mill_cellar'; })) return null;
     /* nothing said that heroes fight on their own, and an ability was tapped to use it (reviewed 2026-12-29) */
-    if (!c && q && o.tips && out && h.huntId === FIRST_STEPS[0].id && !topOf(ctx.wm)) return { ...base(q), id: 'quest_watch', text: t('quests.watch'), rings: [] };
+    if (!c && q && o.tips && out && h.huntId === FIRST_STEPS[0].id && !topOf(ctx.wm)) { const boss = bossFought(cs) && uiIron(ctx.doc) && !phoneLook(ctx.doc); return { ...base(q), id: boss ? 'quest_watch_boss' : 'quest_watch', ofBoss: boss, text: t(boss ? 'quests.watch_boss' : 'quests.watch'), rings: [] }; }   // ...nor that an attack can be stopped (Tyler, 2026-12-25: "teach the interrupt mechanic on the boss"; gone since the quests took the tutorial over)
     return c && { ...c, skips: t('quests.skip') };
   }
   const top = topOf(ctx.wm), def = q && QUEST_BY_ID[q.id];
@@ -355,7 +356,7 @@ export function questFootHtml(card) {
   if (!q || !q.gives) return '';
   const first = card.step !== false && QUEST_BY_ID[q.id].first, last = card.claim && q.id === FIRST_STEPS[FIRST_STEPS.length - 1].id;
   /* inside its window the quest is the next press, not its reward again */
-  return (card.part === 'in' || ['quest_home', 'quest_out', 'quest_watch'].includes(card.id) ? '' : '<span class="hs-quest-pays"><i>' + esc(t('quests.reward')) + '</i>' + paysHtml(paysOf(q)) + '</span>')
+  return (card.part === 'in' || ['quest_home', 'quest_out', 'quest_watch', 'quest_watch_boss'].includes(card.id) ? '' : '<span class="hs-quest-pays"><i>' + esc(t('quests.reward')) + '</i>' + paysHtml(paysOf(q)) + '</span>')
     /* Skip Tutorial comes before the step's number: the next card stands where this one stood, and after three Claims its Skip lay on the very spot of Claim, so a second
        click ended the whole tutorial (played with a Bow, 2026-12-31). The number is what takes that spot */
     + '<span class="hs-coach-foot">' + (first && !last ? '<button type="button" class="hs-coach-off" data-hs-act="quest-skip" title="' + esc(t('quests.skip_tip')) + '">' + esc(t('quests.skip')) + '</button>' : '')

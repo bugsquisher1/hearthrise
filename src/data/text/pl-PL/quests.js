@@ -18,6 +18,7 @@ export const QUESTS = {
   later: 'Później',
   finished: 'Ukończone',
   watch: 'Twoi bohaterowie walczą sami. Jedzenie przywraca im zdrowie, a napoje manę, której używają ich zdolności.',
+  watch_boss: 'Gryzoń szykuje się przed potężnym atakiem. Zdolności twoich bohaterów mogą go przerwać, zanim trafi.',
   out: 'Z każdą wygraną twoja drużyna schodzi głębiej. W głębszych komnatach czekają silniejsi wrogowie i lepsze łupy.',
   home_t: 'Wróć do miasta',
   shut: 'Zamknij otwarte okno, aby przejść dalej.',

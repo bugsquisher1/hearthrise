@@ -18,6 +18,7 @@ export const QUESTS = {
   later: 'Mais Tarde',
   finished: 'Concluídas',
   watch: 'Seus heróis lutam sozinhos. Comida restaura a vida deles, e bebidas restauram a mana que as habilidades usam.',
+  watch_boss: 'O Roedor se prepara antes de um ataque pesado. As habilidades dos seus heróis podem interrompê-lo antes que acerte.',
   out: 'Seu grupo vai mais fundo conforme vence. Nas salas mais fundas há inimigos mais fortes e itens melhores.',
   home_t: 'Volte à Cidade',
   shut: 'Feche a janela aberta para continuar.',

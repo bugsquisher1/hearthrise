@@ -34,6 +34,7 @@
 //   Q-39 A Hot Meal shows the food made beside the Shop's, on its own step and job alone; Something Better shows what a kill pays at Depth 10 and 25, more XP and gold for stronger enemies
 //   Q-41 inside a window on an older phone the card names that phone's own press: Start Hunt, Start, Buy
 //   Q-42 beside a panel as wide as its window the card has no room: it keeps its band under the title, never half off the screen
+//   Q-47 the first boss says that a heavy attack can be interrupted
 //   Q-46 a job whose materials another hero carries asks for Move to Storage by name
 //   Q-45 the First Talents are paid only once Talents was opened, however the points were spent
 //   Q-43 Skip Tutorial never stands where a Claim just stood: a second click ended the tutorial (played 2026-12-31)
@@ -61,6 +62,7 @@ import { noteBossCard } from '../src/session/boss-hold.js';
 import { pathShows } from '../src/session/path-sections.js';
 import { atOnce, claimHere, inTownOnly, lessonsPut, questCoach } from '../src/shell/quest-door.js';
 import { canReplay } from '../src/shell/coach-replay.js';
+import { restsNow } from '../src/shell/coach-rest.js';
 import { firstPick, mealNow } from '../src/shell/windows/first-batch.js';
 import { besideSpot, fitsAcross } from '../src/shell/iron-tip.js';
 import { olderText, questCard, questFootHtml, shutsAfter } from '../src/shell/quest-card.js';
@@ -319,6 +321,12 @@ function run(x) {
   const B = ids.slice(0, 1), early = (done, min) => at(Q(B, open('bar', done)), lesson(min));
   ok('Q-17', early(false, 1).quest.id === 'bar' && early(false, 1).id !== 'quest_home' && early(true, 1).id === 'quest_out' && early(false, 3).id === 'quest_home' && early(true, 3).id === 'quest_home' && early(true, 3).rings.length > 0, 'The Sewer entered with the second ability still open has no goal or no end');
   const cellar = { hunt: { ...lesson(0).hunt, hunt_id: 'mill_cellar' } };
+  /* Q-47: the first boss teaches the interrupt (Tyler 2026-12-25; the quests had dropped it, played 2026-12-31) */
+  const gnawer = at(Q([], open('mill_cellar')), { hunt: { ...cellar.hunt, pose: { units: [{ u: 9, side: 'monster', kind: 'gnawler', hp: 5, hp_max: 90, boss: true, alive: true }] } }, usual: null });
+  const fight = hero({ level: 4, quests: Q([], open('mill_cellar')), hunt: { ...cellar.hunt, pose: { units: [{ u: 9, side: 'monster', kind: 'gnawler', hp: 5, hp_max: 90, boss: true, alive: true }] } } });
+  const stands = (c) => !restsNow({ character: fight, now: () => 0, doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' } } }, c);
+  ok('Q-47', stands(gnawer) && !stands({ ...gnawer, ofBoss: false }), 'the lesson folds to its title as its boss comes');
+  ok('Q-47', gnawer.id === 'quest_watch_boss' && gnawer.text === QUESTS_TEXT.watch_boss, 'the first boss never says that an attack can be interrupted: ' + JSON.stringify([gnawer.id, gnawer.text]));
   ok('Q-17', at(Q([], open('mill_cellar')), { ...cellar, usual: null }).id === 'quest_watch', 'the first hunt never says that heroes fight on their own');
   /* Q-19: quest 2 adds a second ability, so every starting weapon's first hero begins with one stored (played 2026-12-29: Spirit Blades showed all three) */
   const bar = SQL.slice(SQL.indexOf('function public.hr_first_hero_bar()'), SQL.indexOf('§5 SELF-CHECK')), bare = Object.values(STARTER_SETS).map((x) => x[0]).filter((id) => !bar.includes("when '" + id + "' then"));

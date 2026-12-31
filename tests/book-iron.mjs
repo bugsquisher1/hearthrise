@@ -148,7 +148,7 @@ async function pure(base = ROOT) {
     const was = ATTACK_SWITCH.mine; let off, on;
     try { ATTACK_SWITCH.mine = false; off = await read(); ATTACK_SWITCH.mine = true; on = await read(); } finally { ATTACK_SWITCH.mine = was; }
     if (off !== ' ·  ·  · ') bad('BK-16 with the attacks off the pages read', off);
-    if (on !== 'Drain Ambush=hunters_mark,Sewer Fever=clear_spring,Tail Lash=null · Feed=null · Venom=clear_spring · ') bad('BK-16 the learned Counters read', on);
+    if (on !== 'Drain Ambush=hunters_mark,Sewer Fever=clear_spring,Mace Swing=null · Feed=null · Venom=clear_spring · ') bad('BK-16 the learned Counters read', on);
   }
   /* an answer that never came is asked for again soon, not in five minutes; one that came stands */
   let asks = 0, now = 1e6; const real = Date.now, ctx = { character: null, account: { server: { rpc: async () => (++asks === 1 ? null : { ok: true, body: { ok: true, kills: { 0: { rat: 7 } }, found: {} } }) } } };

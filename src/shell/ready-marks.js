@@ -26,6 +26,7 @@ import { dailyOf } from '../session/daily-reward.js';
 import { serverNowOf } from '../session/hunt-sections.js';
 import { questsOf } from '../session/quest-sections.js';
 import { claimHere, inTownOnly } from './quest-door.js';
+import { spoilsToClaim } from './clan-boss-news.js';
 import { waitingUltimate } from './ultimate-waiting.js';
 import { t } from '../render/player-text.js';
 
@@ -76,7 +77,8 @@ const KINDS = Object.freeze([
   { id: 'daily', win: 'daily', all: (heroes) => dailyReady(heroes[0]) },
   { id: 'crops', win: 'farm', all: cropsOf },
   { id: 'boss', win: 'hunts', all: (heroes) => bossOf(heroes[0]) },
-  { id: 'clan', win: 'clan', all: (heroes) => clanOf(heroes[0]) },
+  { id: 'clan', win: 'clan', tab: 'boss', all: (heroes) => clanOf(heroes[0]) },
+  { id: 'spoils', win: 'clan', tab: 'boss', all: (heroes) => ({ n: spoilsToClaim(heroes[0]) ? 1 : 0 }) },
   { id: 'keys', win: 'tower', tab: 'chest', own: (cs) => (outHunting(cs) ? null : keysOf(cs)) },
   { id: 'pieces', win: 'character', tab: 'faction', own: piecesOf },
   { id: 'titles', win: 'character', tab: 'titles', own: freeTitlesOf },

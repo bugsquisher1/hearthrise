@@ -11,6 +11,7 @@ export const TASKS = {
   ready_held: '{count} [klucz|klucze|kluczy]',
   ready_boss: 'Odbierz nagrody za bossa świata',
   ready_clan: 'Odbierz nagrodę za bossa klanu',
+  ready_spoils: 'Zgłoś się po łupy bossa klanu',
   ready_pieces: 'Odbierz część stroju',
   ready_titles: 'Odbierz tytuł',
   ready_ultimate: 'Dodaj zdolność ostateczną',

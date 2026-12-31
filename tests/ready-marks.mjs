@@ -81,6 +81,8 @@ ok('RM-2', marksFor(keys(5, 1))[0].n === 2 && way(keys(2, 3), 'town') === '' && 
 ok('RM-2', way(keys(2, 0, { hunt: { session_id: 's', hunt_id: 'mill_cellar', ended: false } }), 'town') === '', 'a hunting hero, who can open no chest, is told to');
 ok('RM-2', way(ctxOf([hero(0, { world_boss: { due: 1 } })])) === 'hunts' && way(ctxOf([hero(0, { world_boss: { due: 0 } })])) === '', 'the World Boss\'s rewards mark ' + way(ctxOf([hero(0, { world_boss: { due: 1 } })])));
 ok('RM-2', way(ctxOf([hero(0, { clan_boss: { owed: { item: 'x', qty: 1 } } })]), 'social') === 'clan,social', 'the Clan Boss\'s reward marks another way');
+{ const at = (h) => new Date(Date.parse('2026-12-25T06:00:00Z') + h * 3600000).toISOString(), spoils = (piece) => ({ clan_boss: { cap_ms: 9, reward_ms: 9, fight: { live: false, size: 9, left: 0, fell: at(-5), claims_end: at(9), spoils: [{ n: 1, base: 'steel_helm', rarity: 'rare' }] }, mine: { may_claim: true, piece } } }), timed = (piece) => Object.assign(hero(0, spoils(piece)), { serverNow: () => Date.parse(at(0)) });
+  ok('RM-2', way(ctxOf([timed(null)]), 'social') === 'clan,social' && readyKey(ctxOf([timed(1)])) === '', 'open Spoils mark another way, or still do once claimed'); }
 ok('RM-2', way(ctxOf([hero(0, { factions: factions(100) })])) === 'character' && way(ctxOf([hero(0, { factions: factions(99) })])) === '', 'an outfit piece earned marks another way, or before it is earned');
 ok('RM-2', way(ctxOf([hero(0, { titles: title(0) })])) === 'character' && way(ctxOf([hero(0, { titles: title(0, 0) })])) === '', 'a free title earned marks another way, or before it is earned');
 const friends = { social: { friends: { incoming: () => [{ id: 'a' }] } } }, asked = ctxOf([hero(0)], friends);

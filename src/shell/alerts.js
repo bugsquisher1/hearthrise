@@ -72,6 +72,7 @@ import { summaryClosedFor, forgetUnreadSummary, pastToRead, recordPast } from '.
 import { awayRecapOf, awayRecapFrom, awayLineNow, awaySettled, stampAway as stampNow, markBack, backWithNoStamp, pinAway, unpinAway } from './away-recap.js';
 import { askPastHunt } from '../session/past-hunt.js';
 import { jobDoneOf, titleNewsOf, renameNewsOf, notWornWatch, putOnAtHome } from './town-news.js';
+import { clanBossNews } from './clan-boss-news.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { askLastJob } from '../session/job-quotes.js';
 import { pieceNewsOf, pieceNewsOver } from './piece-words.js'; import { createFindQueue } from '../session/find-hold.js';
@@ -443,7 +444,7 @@ export function createAlertCenter(account, opts) {
     /* a friend leads this hunt on Bold: the members are told on their own screen (party-end-lines.js boldPickLine) */
     const bold = boldPickLine(account, cs, who);
     if (bold) now.push(bold);
-    for (const c of [titleNewsOf(cs, (id) => wasSeen(cs, id)), renameNewsOf(cs, (id) => wasSeen(cs, id))]) if (c) now.push(c);
+    for (const c of [titleNewsOf(cs, (id) => wasSeen(cs, id)), renameNewsOf(cs, (id) => wasSeen(cs, id)), clanBossNews(cs, (id) => account.characters().some((o) => wasSeen(o, id)))]) if (c) now.push(c);
     const lost = notWorn(cs);
     if (lost && !putOnAtHome(account, cs, lost.left, () => { if (watching.has(cs.slot) && fire(cs, lost)) changed(); })) now.push(lost);
     /* A Trait piece this hero just found (piece-words.js: the answer's hunt_settle.found, or a frame's fresh find), once a piece. */

@@ -36,6 +36,8 @@ export const ALERTS = {
   'Clan Invitations': 'Convites de Clã',
   'Clan News': 'Novidades do Clã',
   'Open Clan': 'Abrir Clã',
+  'Clan Boss': 'Chefe do Clã',
+  'Open Clan Boss': 'Abrir Chefe do Clã',
   'Trade Offers': 'Ofertas de Troca',
   'Game Updates': 'Atualizações do Jogo',
   'View Patch Notes': 'Ver Notas de Atualização',

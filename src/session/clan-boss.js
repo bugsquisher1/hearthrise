@@ -24,7 +24,7 @@ const RARITIES = Object.freeze(['rare', 'very_rare', 'signature']);
 function fightOf(f) {
   if (!isObj(f) || typeof f.live !== 'boolean' || count(f.size) === null || count(f.left) === null) return null;
   return {
-    live: f.live, open: f.open === true, closed: f.closed === true, endsMs: at(f.ends), joinMs: at(f.join_until), size: f.size, left: Math.min(f.left, f.size), fellMs: at(f.fell), claimsMs: at(f.claims_end), claimsFromMs: at(f.claims_from),
+    id: word(f.id), live: f.live, open: f.open === true, closed: f.closed === true, endsMs: at(f.ends), joinMs: at(f.join_until), size: f.size, left: Math.min(f.left, f.size), fellMs: at(f.fell), claimsMs: at(f.claims_end), claimsFromMs: at(f.claims_from),
     attacks: list(f.attacks, 9).filter((a) => word(a.id)).map((a) => ({ id: word(a.id), n: count(a.n) || 0, need: count(a.need) || 0, by: word(a.by), counter: word(a.counter) })),
     members: list(f.members, 60).filter((m) => word(m.name)).map((m) => ({ name: word(m.name), level: count(m.level) || 1, heroes: count(m.heroes) || 0, ms: count(m.ms) || 0, points: count(m.points) || 0, me: m.me === true })),
     spoils: list(f.spoils, 60).filter((s) => count(s.n) && word(s.base) && RARITIES.includes(s.rarity)).map((s) => ({ n: s.n, base: word(s.base), slot: word(s.slot), il: count(s.il), rarity: s.rarity, signature: word(s.signature),

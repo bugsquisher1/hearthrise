@@ -40,6 +40,7 @@ import { causeLine } from '../hunt-report.js';
 import { HUNT_REPORT } from '../../data/hunt-report.js';
 import { hudSheet } from './iron-hud-sheet.js';
 import { bossOf } from './boss-bar.js';
+import { clanFightLeft } from '../clan-boss-news.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 
 /* Leave hunt's key (keys-2: it stood up to 69 Tabs away): window-focus.js presses this button for it; its tip names it where there are keys. */
@@ -78,6 +79,7 @@ function ironTopbar(hud) {
     + '<div class="ht-facts">'
     + '<span class="ht-tower" role="timer" hidden><b class="ht-floor"></b><span class="ht-floor-left"></span></span>'
     + hud.depthHtml()
+    + '<button type="button" class="ht-fact is-clan" data-hs-act="clan-boss" title="' + t('hud.clan_boss_open') + '"><span class="ht-k">' + t('hud.clan_boss') + '</span><b class="ht-clan"></b></button>'
     + '<span class="ht-steps" role="img" hidden><span class="ht-pips"></span><b class="ht-end"></b></span>'
     + fact('is-fell', 'hud.ir_retreats', '<b class="ht-fell"></b>')
     + fact('is-clock', 'hud.ir_duration', '<b class="ht-clock"></b>')
@@ -115,6 +117,8 @@ function patchIron(el, cs, h, train) {
   attr(fb.parentElement, 'title', fell ? fell.why : null);
   const name = el.querySelector('.ht-name');
   cls(name.parentElement, 'is-long', name.textContent.length > 20);   // on a laptop it starts at the plate's left, clear of the gold (iron-hud.css, town review T169)
+  /* THE CLAN'S FIGHT: the Health every member's party takes from him together (../clan-boss-news.js) */
+  text(el.querySelector('.ht-clan'), train ? '' : clanFightLeft(cs, h));
   const depth = el.querySelector('.ht-depth');
   text(depth, m.depth);
   drawnHud().glowDepth(depth.parentElement, cs, m.at ? h.sessionId : null, m.at);
@@ -323,6 +327,7 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   if (actCoach(ctx, el, action, ev)) return;
   if (ev.type !== 'click') return;
   if (action === 'summary') { ctx.show('hunt-summary'); return; }
+  if (action === 'clan-boss') { ctx.wm.openTab('clan', 'boss'); return; }
   if (action === 'depth') { drawnHud().openDepthGuide(ctx); return; }
   /* Risk is changed on this ground's page (2026-12-24: beside Depth, a press, it answered none) */
   if (action === 'way-back') { drawnHud().actWayBack(ctx, el, () => renderHuntTopbar.patch(el, ctx)); return; }

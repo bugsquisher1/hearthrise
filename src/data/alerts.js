@@ -18,6 +18,7 @@
 //            'addspell' puts the new spells on the bar (src/shell/bar-assign.js addMovesOrOpen), 'titles' the Character window's Titles tab, 'book' the Bestiary on the line's creature (src/shell/widgets/iron-slayer.js),
 //            'ammo' opens Configure Action on that hero's ammunition (?ui=iron, src/shell/hunt-go.js noShotAlert),
 //            'helpbar' opens Configure Action on that hero's slot for an attack that helps the back row (src/shell/back-row-watch.js),
+//            'clanboss' opens the Clan window on the Clan Boss (src/shell/clan-boss-news.js),
 //            'group' puts the own heroes of the line in one party (src/shell/own-party.js), 'offers' the Market window's Trade tab, 'bless' the Shop on Services (a friend's Bold pick, party-end-lines.js boldPickLine)
 //   decline  a second button's words (the invite's Decline), or none
 //   share    a Share button's words: the rare find's card (src/shell/share-card.js)
@@ -74,6 +75,8 @@ export const ALERT_KINDS = Object.freeze([
      CLAN_RULES.invite days; Security part D, D-3: there was no way to say no); the removal only says who did it. */
   Object.freeze({ id: 'claninvite', label: 'Clan Invitations', glyph: 'uiPeople', action: 'clanjoin', button: 'Accept', decline: 'Decline' }),
   Object.freeze({ id: 'clan', label: 'Clan News', glyph: 'uiPeople', action: 'clan', button: 'Open Clan', fadeMs: 120000 }),
+  /* The clan's boss (src/shell/clan-boss-news.js): called, an attack Broken, fallen, the Spoils open. */
+  Object.freeze({ id: 'clanboss', label: 'Clan Boss', glyph: 'uiPeople', action: 'clanboss', button: 'Open Clan Boss', fadeMs: 120000 }),
   /* A Weighhouse offer made to this account (src/shell/offer-watch.js, 1095-offer-nudge.sql). It waits for Take or Decline. */
   Object.freeze({ id: 'offer', label: 'Trade Offers', glyph: 'navMarket', action: 'offers', button: 'Open Trade' }),
   /* A level-up unlocked a spell for the weapon worn (src/shell/spell-news.js, Tyler 2026-11-16: "just dont overwhelm the screen

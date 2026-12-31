@@ -13,6 +13,7 @@ export const TASKS_TEXT = Object.freeze({
   ready_held: { one: '1 Key', other: '{count} Keys' },
   ready_boss: 'Claim World Boss Rewards',
   ready_clan: 'Collect Clan Boss Reward',
+  ready_spoils: 'Claim Clan Boss Spoils',
   ready_pieces: 'Claim Outfit Piece',
   ready_titles: 'Claim Title',
   ready_ultimate: 'Add Ultimate Ability',

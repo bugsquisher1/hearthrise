@@ -202,7 +202,7 @@ export function actBoss(ctx, action, ev, el, wait, run, pending) {
   if (pending || !b) return true;
   if (action === 'cb-call') return wait('boss-call', t('clanboss.call_ask'), t('clanboss.call_yes'), () => run(callClanBoss(account, cs), ''));
   if (action === 'cb-stop-training' || action === 'cb-stop-jobs') stopAtDoor(ctx, action.slice('cb-'.length), (send, busy, done) => run(send(), done));
-  else if (action === 'cb-enter') run(enterClanBoss(account, goerOf(cs, typeof ctx.peers === 'function' ? ctx.peers() : [])), '');
+  else if (action === 'cb-enter') run(enterClanBoss(account, goerOf(cs, typeof ctx.peers === 'function' ? ctx.peers() : [])), () => { ctx.wm.close('clan'); return ''; });   // the fight is in view, not behind the window
   else if (action === 'cb-claim') { const n = Number(el.getAttribute('data-n')); run(claimSpoil(account, cs, Number.isInteger(n) && n > 0 ? n : null), ''); }
   else if (action === 'cb-collect') run(collectCaches(account, cs), (r) => (r && r.paid ? t('clanboss.got', { item: itemName(r.paid.item), n: whole(r.paid.qty) }) : ''));
   else return false;

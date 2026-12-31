@@ -4730,6 +4730,13 @@ jobs:
         run: |
           node tests/ci-slot.mjs
           node tools/mutant-gate.mjs node tests/ci-slot.mjs --mutate
+      # tests/clan-boss-news.mjs
+      - name: Clan Boss news - members hear of the call, a Broken attack, the fall and the Spoils, and the hunt bar shows his shared Health
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/clan-boss-news.mjs
+          node tools/mutant-gate.mjs node tests/clan-boss-news.mjs --mutate
       # tests/clear-screens.mjs
       - name: Clear screens - the next Talent points, a new Vow, the next item for a Trait, and a Rare's presses
         if: ${{ !cancelled() }}

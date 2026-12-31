@@ -159,6 +159,8 @@ function patchMine(root, ctx, st, r, admin) {
   const $ = (q) => root.querySelector(q), c = r.clan, card = cardsOf(root), short = isShort(root, ctx);
   const tabs = [['members', t('clan.roster_head')], ...(hasBoss(ctx.character) ? [['boss', t('clanboss.tab')]] : [])];
   if (admin) { if (c.policy === 'invite' || r.requests.length) tabs.push(['requests', t('clan.requests_head'), r.requests.length]); tabs.push(['sent', t('crew.sent_invitations'), r.invited.length]); }
+  const want = ctx.wm && typeof ctx.wm.takeTab === 'function' ? ctx.wm.takeTab('clan') : null;   // an alert or the hunt bar opens the Clan Boss himself
+  if (want) st.tab = want;
   const tab = tabs.some(([id]) => id === st.tab) ? st.tab : 'members';
   draw($('.so-tabs'), tabsHtml(tabs, tab, 'cl-tab'));
   if (tab === 'boss') { patchBossTab(root, ctx, st, chatBtn(ctx)); return; }

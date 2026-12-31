@@ -20,6 +20,8 @@
 //               same two builds hunting Bellstone Cut and within 10 points of it
 //   TT-REFUSE   off: feature_off; a draft past the points, off the rows, for another weapon type, unreadable: refused by name; another account's hero is never
 //               read; the seventh press in a minute is rate_limited; a machine too slow says so and never guesses
+//   TT-ROOM     a press is on the worker's meter: a worker with no room asks the database nothing, one filled while it was asked plays nothing,
+//               and a slow press stops inside the room left
 //   TT-WIRE     the body carries a draft and nothing else; shapes past the bounds are refused
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -49,7 +51,7 @@ export async function load(root) {
     DM: await imp(root, 'src/core/hunt/damage.js'), RW: await imp(root, 'src/core/hunt-rewards.js'),
     RQ: await imp(root, 'supabase/functions/hr-accrue/request.js'), T: await imp(root, 'src/core/roads.js'), G: await imp(root, 'src/data/hunt-grounds.js'),
     HG: await imp(root, 'src/core/hunt-ground.js'), M: await imp(root, 'src/data/monsters.js'), AB: await imp(root, 'src/data/abilities.js'), I: await imp(root, 'src/data/items.js'), SIM: await imp(root, 'src/core/combat-sim.js'),
-    SEED: await imp(root, 'supabase/functions/hr-accrue/hunt-seed.js'), ITT: await imp(root, 'supabase/functions/hr-accrue/intents.js') };
+    SEED: await imp(root, 'supabase/functions/hr-accrue/hunt-seed.js'), HS: await imp(root, 'supabase/functions/hr-accrue/hunt-settle.js'), ITT: await imp(root, 'supabase/functions/hr-accrue/intents.js') };
 }
 
 /* AN ACCOUNT WITH A FOUR at LEVEL, geared by role, each on auto-spend's build */
@@ -82,7 +84,7 @@ const fresh = (db) => db.query('delete from public.hr_rate_counters');
 const still = () => 0;
 async function press(db, L, slot, draft, o = {}) {
   if (!o.keepRate) await fresh(db);
-  const r = await L.TT.runTalentTest({ exec: makeExec(db), user: o.user || A, slot, draft, clock: o.clock || still });
+  const r = await L.TT.runTalentTest({ exec: makeExec(db), user: o.user || A, slot, draft, clock: o.clock || still, worker: o.worker, ...(o.exec ? { exec: o.exec } : {}) });
   return r;
 }
 async function shot(db) {
@@ -179,6 +181,12 @@ async function arms({ db, L }) {
   await want('another account, off for it', 2, BARE, 'feature_off', 409, { user: B });
   let c = 0;
   await want('a machine too slow', 2, BARE, 'test_busy', 503, { clock: () => (c += 900) });
+  /* TT-ROOM */
+  const HS = L.HS, full = { ...HS.workerMeter(), cpuMs: HS.WORKER_SAFE_MS }, crowd = HS.workerMeter(), asked = [];
+  await want('a full worker', 2, BARE, 'test_busy', 503, { worker: full, exec: async (t, p) => { asked.push(t); return makeExec(db)(t, p); } });
+  await want('a worker filled while it asked', 2, BARE, 'test_busy', 503, { worker: crowd, exec: async (t, p) => { const x = await makeExec(db)(t, p); crowd.cpuMs = HS.WORKER_SAFE_MS; return x; } });
+  let tick = 0; const part = { ...HS.workerMeter(), cpuMs: 1000 }, short = await press(db, L, 2, BARE, { worker: part, clock: () => (tick += 300) });
+  if (asked.length || full.cpuMs !== HS.WORKER_SAFE_MS || crowd.cpuMs !== HS.WORKER_SAFE_MS || !(part.cpuMs > 1000) || short.status !== 503) bad.push(`TT-ROOM a press off the worker's meter: asked ${asked.length}, ${full.cpuMs}, ${crowd.cpuMs}, ${part.cpuMs} (${short.status}, ${tick} ms)`);
   if ((await one(db, 'select count(*)::int from jsonb_array_elements(public.hr_talent_test_read($1::uuid, 0, $2::text::jsonb)->$3) e where e->>$4 <> $1::text', [A, JSON.stringify(bare('shield')), 'members', 'user'])) !== 0) bad.push("TT-REFUSE the read answers another account's hero");
   await fresh(db);
   for (let i = 0; i < 6; i++) await makeExec(db)(L.TT.TEST_READ_SQL, [A, 0, JSON.stringify(bare('shield'))]);
@@ -244,6 +252,9 @@ async function realArm(root, L) {
 
 /* ── the mutants: a core or edge file with one line planted, in a scratch tree; the SQL one in the replayed database ── */
 const MUTANTS = [
+  { name: 'a full worker plays a test', file: 'supabase/functions/hr-accrue/talent-test.js', find: '  if (!workerReady(o.worker)) return no(503, INTENT_ERRORS.TEST_BUSY);\n', put: '', want: 'TT-ROOM' },
+  { name: 'a test off the worker\'s meter', file: 'supabase/functions/hr-accrue/talent-test.js', find: 'return meteredRun((_, ms) => testFrom(read, o.slot, draft, clock, ms), TEST_MOST_MS, o.worker, clock) || no(503, INTENT_ERRORS.TEST_BUSY);', put: 'return testFrom(read, o.slot, draft, clock);', want: 'TT-ROOM' },
+  { name: 'a slow test runs past the room left', file: 'supabase/functions/hr-accrue/talent-test.js', find: 'mostMs: ms });', put: 'mostMs: TEST_MOST_MS });', want: 'TT-ROOM' },
   { name: 'both builds fight on different dice', file: 'src/core/practice-run.js', find: 'members: o.lineup(which), seed }));', put: 'members: o.lineup(which), seed: o.seedOf(got.length * 2 + which) }));', want: 'TT-ANSWER' },
   { name: 'the draft is not played', file: 'supabase/functions/hr-accrue/talent-test.js', find: '...(mine && draft ? withDraft(talents, draft) : {})', put: '', want: 'TT-ANSWER' },
   { name: 'a pack that falls', file: 'src/core/hunt/practice.js', find: '  target.hp = target.maxHp;\n', put: '', want: 'TT-PRACTICE' },

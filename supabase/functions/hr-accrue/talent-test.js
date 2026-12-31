@@ -14,7 +14,8 @@
 // machine finishes fewer fights, which widens the spread it states.
 //
 // THE COST: about 0.6 s of engine time a press, 0.9 s on a cold start (tests/talent-test.mjs --cost, a 4-core container; the edge is unmeasured). TEST_BUDGET_MS stops it there,
-// under the edge's 2 s of CPU a request (hunt-settle.js EDGE_CPU_MS).
+// under the edge's 2 s of CPU a worker, and it is on the worker's one meter with every hunt it saves (hunt-settle.js WORKER_SAFE_MS): one with no
+// room answers test_busy, and one with little plays the fights that fit.
 //
 // PURE ESM behind the injected one-statement `exec` seam. No `?v=`.
 // ============================================================================
@@ -26,7 +27,7 @@ import { huntGroundOf } from '../../../src/core/hunt-ground.js';
 import { buildProblems, buildOn } from '../../../src/core/roads.js';
 import { PRACTICE, practiceGround, practiceTest } from '../../../src/core/practice-run.js';
 import { stanceAt } from '../../../src/core/hunt/danger.js';
-import { memberInput, heroOf } from './hunt-settle.js';
+import { memberInput, heroOf, meteredRun, workerReady } from './hunt-settle.js';
 import { seederFor } from './hunt-seed.js';
 import { INTENT_ERRORS } from './intents.js';
 
@@ -89,8 +90,8 @@ export function practiceLineup(read, slot, draft) {
   return out;
 }
 
-/** The answer's body from the read and the draft: { ok, ... } or a named refusal's { status, body }. No I/O. */
-export function testFrom(read, slot, draft, clock) {
+/** The answer's body from the read and the draft, in at most `ms` of engine time: { ok, ... } or a named refusal's { status, body }. No I/O. */
+export function testFrom(read, slot, draft, clock, ms = TEST_MOST_MS) {
   const where = huntGroundOf(read.hunt);
   const ground = where && practiceGround(where.ground, stanceAt(where.ground, read.risk, read.step), MONSTERS);
   if (!ground) return no(409, INTENT_ERRORS.NO_GROUND);
@@ -101,7 +102,7 @@ export function testFrom(read, slot, draft, clock) {
   /* a build for a weapon type the hero does not hold would answer no difference at all */
   if (!me.hero.roads || me.hero.roads.weapon !== draft.weapon) return no(409, INTENT_ERRORS.BAD_DRAFT);
   const r = practiceTest({ lineup: (which) => practiceLineup(read, slot, which ? draft : null), key: me.key,
-    ground, grid: where.grid, items: ITEMS, monsters: MONSTERS, seedOf: practiceSeeds, clock, budgetMs: TEST_BUDGET_MS, mostMs: TEST_MOST_MS });
+    ground, grid: where.grid, items: ITEMS, monsters: MONSTERS, seedOf: practiceSeeds, clock, budgetMs: Math.min(TEST_BUDGET_MS, ms), mostMs: ms });
   if (!r.ok) return r.why === 'no_fight' ? no(409, INTENT_ERRORS.TEST_NO_FIGHT) : no(503, INTENT_ERRORS.TEST_BUSY);
   return { status: 200, body: { ok: true, verb: VERB, hunt: read.hunt, risk: read.risk, step: read.step, heroes: company.length, level: read.level,
     fights: r.pairs, seconds: r.seconds, metrics: r.metrics } };
@@ -113,10 +114,11 @@ export function testFrom(read, slot, draft, clock) {
  * @param o.user   the VERIFIED JWT subject. Never a request field.
  * @param o.slot   the hero
  * @param o.draft  request.js readDraft: { weapon, build, hearth, favored }, or null
- * @param o.clock  test seam: ms
+ * @param o.clock, o.worker  test seams: ms, and the worker's meter
  */
 export async function runTalentTest(o) {
   if (!o.draft) return no(400, INTENT_ERRORS.BAD_DRAFT);
+  if (!workerReady(o.worker)) return no(503, INTENT_ERRORS.TEST_BUSY);
   const draft = { ...o.draft };
   const [row] = await o.exec(TEST_READ_SQL, [o.user, o.slot, JSON.stringify(draft)]);
   const read = row && row.r;
@@ -124,5 +126,6 @@ export async function runTalentTest(o) {
     const why = (read && read.error) || INTENT_ERRORS.NO_CHARACTER;
     return no(why === 'rate_limited' ? 429 : why === 'closed' ? 403 : 409, why);
   }
-  return testFrom(read, o.slot, draft, o.clock || perfNow);
+  const clock = o.clock || perfNow;
+  return meteredRun((_, ms) => testFrom(read, o.slot, draft, clock, ms), TEST_MOST_MS, o.worker, clock) || no(503, INTENT_ERRORS.TEST_BUSY);
 }

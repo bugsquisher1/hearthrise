@@ -69,7 +69,7 @@ async function generate(edits) {
     }
     await writeFile(join(tmp, GEN), src);
     const r = spawnSync(process.execPath, [join(tmp, GEN)], { encoding: 'utf8', cwd: tmp });
-    const out = src.match(/const OUT = join\(ROOT, 'supabase', 'migrations', '([^']+)'\);/);
+    const out = src.match(/const OUT_NAME = '([^']+)';/);
     if (!out) { const e = new Error('cannot find OUT in ' + GEN); e.harness = true; throw e; }
     if (r.status !== 0) return { refused: ((r.stdout || '') + (r.stderr || '')).trim() };
     return { sql: await readFile(join(tmp, 'supabase', 'migrations', out[1]), 'utf8') };

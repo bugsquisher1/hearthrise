@@ -5,7 +5,7 @@
 // files are read, and every file is put back byte for byte: the tree ends as it began. The pack's rows are what those renders
 // add over the committed files (tools/pack/sql.mjs diffRows), which the whole --check proves are the renders without it.
 // ════════════════════════════════════════════════════════════════════════
-import { readFileSync, writeFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
@@ -63,7 +63,10 @@ const MIG = (root) => join(root, 'supabase', 'migrations');
  */
 export function renderFolded(fold, root = ROOT) {
   const dir = MIG(root);
-  const sqls = () => readdirSync(dir).filter((x) => x.endsWith('.sql'));
+  /* the whole lists too (supabase/current/lists, named from the migrations folder as their generators name them): the items first, since every
+     other file names them, and the hunt sessions last, since they read every other file's rows */
+  const lists = () => ['../current/lists/items.sql', '../current/lists/hunt-sessions.sql'].filter((f) => existsSync(join(dir, f)));
+  const sqls = () => { const [items, ...rest] = lists(); return [items, ...readdirSync(dir).filter((x) => x.endsWith('.sql')), ...rest].filter(Boolean); };
   const snap = new Map(sqls().map((f) => [f, readFileSync(join(dir, f), 'utf8')]));
   const restore = () => {
     for (const f of sqls()) {

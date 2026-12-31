@@ -788,6 +788,8 @@ function anchoredPatchesIn(raw, kept = new Map(), values = true) {
    target the file never reads, is red too. Synthetic sources (the selftest) keep the reader's raw verdict unless a census is
    planted, so the reader's own arms stay readable. */
 export const UNREAD_PATCHERS = {
+  '3693-signature-groups.sql': { patches: ['hr_apply', 'hr_hunt_equip', 'hr_trait_pieces_view'],
+    why: 'one loop over a values list: each of the three named there is read, one text in it replaced, and its md5 checked before and after' },
   '2026-09-08-hearthfind.sql': { patches: [],
     why: 'its one unread execute re-adds the player_ledger kind check (DDL on a table, built from the kinds); no body read flows into it' },
   '2026-09-12-hr-rejections-journal.sql': { patches: '*',

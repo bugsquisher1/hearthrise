@@ -90,7 +90,7 @@ async function pure(base) {
 
   /* PP-6 */
   const facts = (id, wires, open, set = { discipline: 'destruction', role: 'mage' }) => {
-    const q = { actionOf: (x) => x.action, facts: { bag: [], store: [], skills: skills(60), set }, alone: false, shares: '',
+    const q = { actionOf: (x) => x.action, facts: { bag: [], store: [], skills: skills(60), set }, alone: false, shares: '', quietOf: () => [],
       rivalOf: (x) => ({ rival: pairedWith(x) ? AF.actionName({ type: 'ability', id: pairedWith(x) }) : '', replaces: BD.rivalSlots(wires, open, { type: 'ability', id: x }).length > 0 }) };
     return F.factsHtml(q, { kind: 'spells', name: id, action: { type: 'ability', id } }, false).html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   };

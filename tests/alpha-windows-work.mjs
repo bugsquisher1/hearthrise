@@ -1171,8 +1171,10 @@ async function checks(overrides, shots, opts) {
         const COUNT = W + ' .hw-jobs-detail .hw-job-count', typed = (n) => wait(page, ([q, c]) => { const e = document.querySelector(q); return e.value === c && !document.querySelector('.hw-jobs-detail [data-hs-act="work-go"]').disabled; }, [COUNT, n], 6000);
         await page.fill(COUNT, '1'); await page.press(COUNT, 'Tab');
         if (!(await typed('1'))) say('the amount typed did not stand before the pick');
+        /* a slow machine asks once at the pause in typing and once at the Tab (work.js): the pick's own ask is counted from here */
+        const asks = () => sent(s, 'hr_trade_job_count_quote').length, typedAsks = asks();
         for (const r of s.env.trade_jobs.recipes) if (r.id === 'meal_b0') r.r_level = 11;
-        if (!(await choose('', '')) || !(await typed('1')) || sent(s, 'hr_trade_job_count_quote').length !== 2) say('the pick lost the amount: ' + (await page.inputValue(COUNT)) + ', ' + sent(s, 'hr_trade_job_count_quote').length + ' asked');
+        if (!(await choose('', '')) || !(await typed('1')) || asks() !== typedAsks + 1) say('the pick lost the amount: ' + (await page.inputValue(COUNT)) + ', ' + (asks() - typedAsks) + ' asked');
         /* a job that can fail: 97% at Cooking 24, and the gauge says that job's own */
         const RATE = 'Copper Gauge: success rate up from 97% to 100%', took = await choose('precise', 'Copper Gauge taken from Storage at start'), rated = await card();
         if (!took || !rated.noted || rated.options[2] !== RATE || rated.named !== (phone ? RATE : '')) say('Copper Gauge on a job that can fail reads ' + JSON.stringify(rated));

@@ -34,7 +34,7 @@ export const QUESTS = {
   home_boss: 'Um chefe encontrou seu grupo. Termine a luta e depois volte à cidade.',
   one_again_t: 'A Longa Caçada',
   one_again_g: 'Inicie outra caçada',
-  one_again: 'Seu grupo pode caçar por horas enquanto você está fora. Abra **Caçadas** e inicie outra caçada.',
+  one_again: 'Caçar gasta vigor, e descansar na cidade o recupera. Abra **Caçadas** e inicie uma caçada que continua enquanto você está fora.',
   one_again_in: 'Seu grupo vai até onde consegue vencer, sem passar do seu Limite de Profundidade. Até a Profundidade 25, ninguém morre. Além dela, o perigo e as recompensas aumentam. Pressione **Iniciar Caçada**.',
   one_again_done: 'Seu grupo continua caçando enquanto você está fora, até o vigor acabar. Há mais missões em **Missões**.',
   one_again_work: 'Um dos seus heróis está trabalhando e ainda não pode caçar. Pressione **{stop}**. O que já ficou pronto é mantido.',
@@ -72,7 +72,7 @@ export const QUESTS = {
   one_meal_in: 'A comida que você cozinha cura mais do que a da Loja. Pressione **Começar Culinária** para fazer suas primeiras 20 refeições.',
   one_meal_list: 'A comida que você cozinha cura mais do que a da Loja. Pressione **Começar** para preparar sua primeira leva.',   // an older phone's Work: a list, its press Start
   one_meal_on: 'Sua refeição está no fogo. A primeira porção fica pronta em menos de um minuto.',
-  one_meal_done: 'Seus heróis comem isto antes da comida da Loja. __Cura Recebida +15%__ por um minuto após cada refeição.',
+  one_meal_done: 'Seus heróis comem isto primeiro e ganham __Cura Recebida +15%__. Os serviços usam o Tempo de Serviço diário do herói, nunca o vigor.',
   one_farm_t: 'Primeira Colheita',
   one_farm_g: 'Plante Sementes de Nabo',
   one_farm: 'As plantas crescem enquanto seu grupo caça. Plante Sementes de Nabo na sua **Fazenda** e depois faça com os nabos um suco que recupera mana.',

@@ -35,7 +35,7 @@ export const QUESTS_TEXT = Object.freeze({
   home_boss: 'A boss has found your party. Finish the fight, then return to town.',
   one_again_t: 'The Long Hunt',
   one_again_g: 'Start another hunt',
-  one_again: 'Your party can hunt for hours while you\'re away. Open **Hunts** and start another hunt.',
+  one_again: 'Hunting uses stamina, and resting in town restores it. Open **Hunts** and start a hunt that goes on while you\'re away.',
   one_again_in: 'Your party goes as deep as it can win, up to your Depth Limit. Down to Depth 25, nobody dies. Below it, danger and rewards both grow. Press **Start Hunt**.',
   one_again_done: 'Your party hunts on while you\'re away, until stamina runs out. More quests wait in **Quests**.',
 
@@ -74,7 +74,7 @@ export const QUESTS_TEXT = Object.freeze({
   one_meal_in: 'The food you cook heals more than the Shop\'s. Press **Start Cooking** to make your first 20 meals.',
   one_meal_list: 'The food you cook heals more than the Shop\'s. Press **Start** to cook your first batch.',   // an older phone's Work: a list, its press Start
   one_meal_on: 'Your meal is cooking. The first portion is ready in under a minute.',
-  one_meal_done: 'Your heroes eat this before Shop food. __Healing Received +15%__ for a minute after each meal.',
+  one_meal_done: 'Your heroes eat this first and get __Healing Received +15%__. Jobs use a hero\'s daily Work Time, never stamina.',
   one_farm_t: 'First Crop',
   one_farm_g: 'Plant Turnip Seeds',
   one_farm: 'Crops grow while your party hunts. Plant Turnip Seeds on your **Farm**, and later press the turnips into juice that restores mana.',

@@ -34,7 +34,7 @@ export const QUESTS = {
   home_boss: 'Boss dopadł twoją drużynę. Dokończ walkę, a potem wróć do miasta.',
   one_again_t: 'Długie polowanie',
   one_again_g: 'Rozpocznij kolejne polowanie',
-  one_again: 'Twoja drużyna może polować godzinami pod twoją nieobecność. Otwórz **Polowania** i rozpocznij kolejne polowanie.',
+  one_again: 'Polowanie zużywa wigor, a odpoczynek w mieście go odnawia. Otwórz **Polowania** i rozpocznij polowanie, które potrwa także pod twoją nieobecność.',
   one_again_in: 'Twoja drużyna schodzi coraz głębiej, dopóki wygrywa, aż do twojego Limitu Głębi. Do Głębi 25 nikt nie ginie. Głębiej rosną i zagrożenie, i nagrody. Kliknij **Rozpocznij polowanie**.',
   one_again_done: 'Twoja drużyna poluje dalej, gdy cię nie ma, aż skończy się wigor. Więcej misji czeka w oknie **Misje**.',
   one_again_work: 'Jeden z twoich bohaterów pracuje i nie może jeszcze polować. Kliknij **{stop}**. Wszystko, co już gotowe, zostaje.',
@@ -72,7 +72,7 @@ export const QUESTS = {
   one_meal_in: 'Jedzenie własnej roboty leczy lepiej niż to ze Sklepu. Kliknij **Zacznij: Gotowanie**, aby przygotować pierwsze 20 posiłków.',
   one_meal_list: 'Jedzenie własnej roboty leczy lepiej niż to ze Sklepu. Kliknij **Start**, aby ugotować pierwszą partię.',   // an older phone's Work: a list, its press Start
   one_meal_on: 'Twój posiłek się gotuje. Pierwsza porcja będzie gotowa za niecałą minutę.',
-  one_meal_done: 'Twoi bohaterowie jedzą to przed jedzeniem ze Sklepu. __Otrzymywane leczenie +15%__ przez minutę po każdym posiłku.',
+  one_meal_done: 'Twoi bohaterowie zjedzą to najpierw i zyskają __Otrzymywane leczenie +15%__. Praca zużywa dzienny czas pracy bohatera, nigdy wigor.',
   one_farm_t: 'Pierwsze plony',
   one_farm_g: 'Zasiej Nasiona Rzepy',
   one_farm: 'Rośliny rosną, gdy twoja drużyna poluje. Posadź Nasiona Rzepy na swojej **Farmie**, a później wyciśnij z rzepy sok, który przywraca manę.',

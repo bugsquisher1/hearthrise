@@ -74,7 +74,7 @@ export function dressReport(root, ctx) {
   const place = head.firstElementChild;
   for (const q of ['.hsum-head', '.hsum-reason']) place.appendChild(left.querySelector(q));
   /* the dot after the reason is the line's own text (tests/tally-window-pure.mjs TW-18), hidden with the reason (report.css) */
-  place.querySelector('.hsum-reason').after(make('<p class="rp-depth"><span class="rp-dot" aria-hidden="true">\u00b7</span><span class="rp-depth-words"></span></p>'), make('<p class="rp-gone" hidden></p>'));
+  place.querySelector('.hsum-reason').after(make('<p class="rp-depth"><span class="rp-dot" aria-hidden="true">\u00b7</span><span class="rp-depth-words"></span></p>'), make('<p class="rp-gone rp-fell-back" hidden></p>'), make('<p class="rp-gone rp-early" hidden></p>'));
   cols.before(head);
   const sec = (cls2, title, extra = '') => make('<section class="rp-grp ' + cls2 + '" hidden><h4 class="ik-sec"><span>' + title + '</span>' + extra + '</h4></section>');
   const seals = sec('rp-seals', t('summary.rp_seals'), '<button type="button" class="rr-auto" data-hs-act="rare-auto" hidden><i aria-hidden="true"></i><span>' + t('summary.rr_auto') + '</span></button>');
@@ -245,7 +245,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   const fell = q('.rp-fell-back'), d = cur ? depthOf(cur, cards) : null, why = d && d.n > 0 ? causeParts(d, cards.size > 1).slice(-1).join('') : '';
   text(fell, why); prop(fell, 'hidden', !why);
   const early = leftEarly(cur, list);
-  text(q('.rp-gone'), early); prop(q('.rp-gone'), 'hidden', !early);
+  text(q('.rp-early'), early); prop(q('.rp-early'), 'hidden', !early);
   rows(q('.rp-figs'), end && end.kind === 'train' ? trainFigures(cur) : sums ? sums.figs : [], { key: (f) => f[0], build: () => element(doc, '<div><dt></dt><dd></dd><dd class="rp-sub"></dd></div>'),
     patch: (el, f) => { text(el.children[0], f[1]); text(el.children[1], f[2]); text(el.children[2], f[3]); } });
   patchBack(q('.rp-back'), ctx, { ret, cur, cards, heroes, first, way });

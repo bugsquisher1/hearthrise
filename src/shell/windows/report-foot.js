@@ -94,7 +94,7 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   const leave = q('.rp-leave');
   prop(leave, 'hidden', !ret || !live || run); prop(leave, 'disabled', sc.pending); text(leave, t(askStands(sc, 'leave') ? 'controls.sure' : 'early.wb_leave'));
   /* a session at the yard ends in town, so its report closes; a climb's main press is its own */
-  const goes = now && !live && !first && !full && !(end && end.kind === 'train'), seen = goes && summaryDone(ctx.character, cur.id);   // opened again from town: there is nowhere to return to
+  const goes = now && !live && !first && !full && !(end && end.kind === 'train'), seen = goes && (!!ret || summaryDone(ctx.character, cur.id));   // opened again from town: there is nowhere to return to
   prop(home, 'hidden', !goes || seen); if (!sc.pending) cls(home, 'is-primary', !!lead || (again.disabled && !way && !end));   // a press in flight turns nothing gold
   prop(q('.rp-close'), 'hidden', !home.hidden || (live && !run)); cls(q('.rp-close'), 'is-primary', (!!lead && !lead.wait && !full) || (seen && home.classList.contains('is-primary')));   // Return to Town closes the report, and so does Continue Hunting
 }

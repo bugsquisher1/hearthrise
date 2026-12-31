@@ -59,8 +59,8 @@ export function facts(was, is, machine) {
 const round = (v) => Math.round(v * 10) / 10;
 const pct = (a, b) => (a === null || !(b > 0) ? null : round((100 * a) / b));
 
-/* code, the number, the test, how many readings in a row, urgent, and the words. The lines come from live where live has been read: the hunts' worst lag
-   stayed under 191 s and the load under 21% in 99.9% of 20,151 minutes to 2026-12-31. The rest are first guesses, to be moved by what the daily line shows. */
+/* code, the number, the test, how many readings in a row, urgent, and the words. First guesses, to be
+   moved by what the daily line shows. */
 export const RULES = [
   { code: 'memory', of: 'm.mem_free_pct', bad: (v) => v < 15, times: 3, say: (v, f) => `Memory is getting short: ${v}% free (${f.m.mem_free_mb} MB).` },
   { code: 'memory-gone', of: 'm.mem_free_pct', bad: (v) => v < 8, times: 2, urgent: true, say: (v, f) => `Memory is nearly gone: ${v}% free (${f.m.mem_free_mb} MB).` },
@@ -74,12 +74,12 @@ export const RULES = [
   { code: 'disk-full', of: 'm.disk_free_pct', bad: (v) => v < 20, times: 3, say: (v) => `The database's disk has ${v}% left.` },
   { code: 'connections', of: 'm.conns_pct', bad: (v) => v > 60, times: 3, say: (v, f) => `${f.m.conns} database connections are open, ${v}% of the limit.` },
   { code: 'waiting', of: 'm.pool_waiting', bad: (v) => v > 0, times: 3, say: (v) => `${v} request(s) are waiting for a database connection.` },
-  { code: 'jobs-gap', of: 'd.job_gap_s', bad: (v) => v > 6, times: 1, say: (v) => `No server job started for ${v} s. One normally starts every 2 to 3 s.` },
+  { code: 'jobs-gap', of: 'd.job_gap_s', bad: (v) => v > 6, times: 1, say: (v) => `No server job started for ${v} s.` },
   { code: 'jobs-failed', of: 'd.jobs_no_start', bad: (v) => v > 0, times: 1, say: (v) => `${v} server job(s) couldn't start in time.` },
-  { code: 'load', of: 'd.load_pct', bad: (v) => v > 40, times: 1, say: (v) => `Database work jumped to ${v}% in a minute. It's normally under 21%.` },
+  { code: 'load', of: 'd.load_pct', bad: (v) => v > 40, times: 1, say: (v) => `Database work jumped to ${v}% in a minute.` },
   { code: 'blocked', of: 'd.blocked_s', bad: (v) => v > 10, times: 2, say: (v, f) => `${f.d.blocked} database request(s) are stuck behind another one, the longest for ${v} s.` },
   { code: 'long', of: 'd.longest_s', bad: (v) => v > 60, times: 2, say: (v) => `One database request has been running for ${v} s.` },
-  { code: 'hunts-behind', of: 'd.hunt_lag_s', bad: (v) => v > 240, times: 2, say: (v) => `Hunts are behind: the furthest by ${v} s. Up to about 190 s is normal.` },
+  { code: 'hunts-behind', of: 'd.hunt_lag_s', bad: (v) => v > 240, times: 2, say: (v) => `Hunts are behind: the furthest by ${v} s.` },
 ];
 
 const get = (f, path) => { const [a, b] = path.split('.'); const o = f[a]; return o && o[b] !== undefined ? o[b] : null; };

@@ -2,7 +2,7 @@
 // tests/outside-watch.mjs — THE OUTSIDE WATCH TELLS OF A STOPPED DATABASE WHILE IT IS STOPPED, ADDS NO LOAD TO IT, AND KEEPS THE EVIDENCE (services/outside-watch).
 //
 // The real watch.js and rules.js on a made-up clock: a stand-in server that can stop, refuse or slow down, and a stand-in Discord. No network, no waiting.
-//   OW2-FREEZE   a 13 s stop: Discord hears before it ends, one post, then the same post rewritten with its length
+//   OW2-FREEZE   a short stop: Discord hears before it ends, one post, then the same post rewritten with its length
 //   OW2-ONE      never more than one database question open at a time, however long the stop
 //   OW2-AGAIN    three stops minutes apart are one incident, one closing word with a file
 //   OW2-MINE     the watch's own line is down: nothing is said about the game
@@ -11,6 +11,7 @@
 //   OW2-FILE     the file holds the minutes before, the answers during, the metrics page and who waited on what, and no email, address or full id
 //   OW2-SWAP     active swapping warns after two readings; swap merely in use, one bad reading, or the same page read twice never does
 //   OW2-BLIND    a refused key is said, once
+//   OW2-VIEW     the database's own numbers refused for 5 minutes is said, once
 //   OW2-LINE     one line each morning at 9 Central, summer and winter
 //   OW2-DOOR     the Cloudflare home answers nobody and has no address
 // --mutate: the watch's own lines broken one at a time; each must turn a rule red.
@@ -46,8 +47,8 @@ function clock() {
 
 const page = (w, t) => {
   const s = w.pageAt ? w.pageAt(t) : Math.floor(t / 60000) * 60;
-  return `node_memory_MemTotal_bytes 4e9\nnode_memory_MemAvailable_bytes ${w.mem ?? 2.9e9}\nnode_memory_SwapTotal_bytes 1e9\nnode_memory_SwapFree_bytes ${w.swapFree ?? 1e9}\nnode_vmstat_pswpin ${Math.round((w.swapRate || 0) * (s - START / 1000) + (w.jump && t > w.jump ? 90000 : 0))}\nnode_vmstat_pswpout 0\nnode_vmstat_oom_kill 0\n`
-    + `node_cpu_seconds_total{cpu="0",mode="idle"} ${s}\nnode_cpu_seconds_total{cpu="1",mode="idle"} ${s}\nnode_boot_time_seconds 5\nmax_connections_connection_count 120\npg_stat_database_num_backends 17\n`;
+  return `node_memory_MemTotal_bytes 1e10\nnode_memory_MemAvailable_bytes ${w.mem ?? 7e9}\nnode_memory_SwapTotal_bytes 1e9\nnode_memory_SwapFree_bytes ${w.swapFree ?? 1e9}\nnode_vmstat_pswpin ${Math.round((w.swapRate || 0) * (s - START / 1000) + (w.jump && t > w.jump ? 90000 : 0))}\nnode_vmstat_pswpout 0\nnode_vmstat_oom_kill 0\n`
+    + `node_cpu_seconds_total{cpu="0",mode="idle"} ${s}\nnode_cpu_seconds_total{cpu="1",mode="idle"} ${s}\nnode_boot_time_seconds 5\nmax_connections_connection_count 100\npg_stat_database_num_backends 10\n`;
 };
 
 /** Play `ms` of a world. w: { stops: [[from, to]], refuse, elsewhere, discordDown: [from, to], ... } in ms after the start. */
@@ -64,6 +65,7 @@ async function play(mod, w, ms) {
         if (w.refuse && w.refuse(c.now() - START)) return answer(503, '{"code":"PGRST003"}');
         const s = (w.stops || []).find(inside);
         await wait(s ? START + s[1] - c.now() + 40 : 40);
+        if (w.noView && url.endsWith('hr_outside_watch')) return answer(200, '{"ok":false,"error":"refused"}');
         if (url.endsWith('hr_outside_watch')) return answer(200, JSON.stringify({ ok: true, jobs_to: 'x', wal_bytes: 5, blocked: 0, blocked_s: 0, sessions: [{ pid: 1, wait: 'Lock:tuple', query: 'who@mail.example 10.1.2.3 11111111-2222-3333-4444-555555555555' }] }));
         return answer(200, 'null');
       } finally { open--; }
@@ -83,7 +85,7 @@ async function play(mod, w, ms) {
   try {
     const watch = new mod.Watch({ fetch, now: c.now, sleep: c.sleep, log() {}, get: async (k) => (kv.has(k) ? JSON.parse(kv.get(k)) : null), put: async (k, v) => { kv.set(k, JSON.stringify(v)); }, drop: async (k) => { kv.delete(k); },
       addRow: async (at, o) => { rows.push([at, JSON.parse(JSON.stringify(o))]); }, rows: async (a, b) => rows.filter((r) => r[0] >= a && r[0] <= b).map((r) => r[1]), dropBefore: async () => {}, keep: async (id, t) => { kept.push([id, t]); } },
-    { url: 'db', key: 'k', watchKey: 'w', discord: 'discord', site: 'site', elsewhere: 'elsewhere', ping: '7', machine: { iops: 2000 }, metrics: { url: 'metrics', logs: 'logs', token: 't' } });
+    { url: 'db', key: 'k', watchKey: 'w', discord: 'discord', site: 'site', elsewhere: 'elsewhere', ping: '7', machine: { iops: 500 }, metrics: { url: 'metrics', logs: 'logs', token: 't' } });
     let stop = false;
     const loop = (async () => { while (!stop) await c.sleep(await watch.turn()); })();
     loop.catch((e) => { stop = e; });
@@ -121,10 +123,12 @@ async function rules(mod, workerText, toml) {
   ok('OW2-SWAP', r.posts.length === 1 && /disk as memory/.test(r.posts[0].text) && r.posts[0].at > 2 * MIN, `active: ${JSON.stringify(r.posts)}`);
   r = await play(mod, { ...k, swapFree: 2e8, jump: START + 5 * MIN }, 12 * MIN);
   ok('OW2-SWAP', r.posts.length === 0, `parked or once: ${JSON.stringify(r.posts)}`);
-  r = await play(mod, { ...k, mem: 4e8, pageAt: (t) => Math.min(60 * Math.floor(t / MIN), (START + MIN) / 1000) }, 6 * MIN);
+  r = await play(mod, { ...k, mem: 1e9, pageAt: (t) => Math.min(60 * Math.floor(t / MIN), (START + MIN) / 1000) }, 6 * MIN);
   ok('OW2-SWAP', r.posts.length === 0, `a page read twice: ${JSON.stringify(r.posts)}`);
   r = await play(mod, { key: false }, 30 * MIN);
   ok('OW2-BLIND', r.posts.length === 1 && /key was refused/.test(r.posts[0].text), JSON.stringify(r.posts));
+  r = await play(mod, { ...k, noView: true }, 30 * MIN);
+  ok('OW2-VIEW', r.posts.length === 1 && /database's own numbers/.test(r.posts[0].text), JSON.stringify(r.posts));
   r = await play(mod, k, 44 * 60 * MIN);
   ok('OW2-LINE', r.posts.length === 2 && r.posts.every((p) => new Date(START + p.at).getUTCHours() === 15) && /no stops/.test(r.posts[0].text), JSON.stringify(r.posts.map((p) => [new Date(START + p.at).toISOString(), p.text])));
   ok('OW2-DOOR', /async fetch\(\) \{ return new Response\(null, \{ status: 404 \}\); \}/.test(workerText) && /^workers_dev = false$/m.test(toml) && /^preview_urls = false$/m.test(toml) && !/route/.test(toml.replace(/#.*/g, '')), 'the worker has a door');
@@ -155,6 +159,7 @@ const MUTANTS = [
   { name: 'one bad reading warns', file: 'rules.js', from: "bad: (v) => v > 200, times: 2", to: "bad: (v) => v > 200, times: 1" },
   { name: 'the same page counts twice', file: 'watch.js', from: 'if (same) {', to: 'if (false) {' },
   { name: 'a refused key is silent', file: 'watch.js', from: 'if (s.blind === 5)', to: 'if (s.blind === -1)' },
+  { name: 'a refused view is silent', file: 'watch.js', from: 'if (s.noView === 5)', to: 'if (s.noView === -1)' },
   { name: 'the morning line at 9 UTC', file: 'watch.js', from: "timeZone: 'America/Chicago'", to: "timeZone: 'UTC'" },
 ];
 

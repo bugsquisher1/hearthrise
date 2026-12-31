@@ -3,9 +3,8 @@
 // It runs away from the game's own server on purpose: when the database stops, everything inside it stops too, its own alarm included.
 // Discord hears from here, over a road that never touches the database. worker.js and tools/outside-watch.local.mjs are the two homes.
 //
-//   every 5 s    one small database read through the same door the players' pages use, timed. NEVER MORE THAN ONE AT A TIME: a watch that
-//                asks again and again while the database is stuck would add to the queue. It waits up to 20 s for the one answer, so the wait
-//                is the length of the stop.
+//   every 5 s    one small database read through the same door the players' pages use, timed. One at a time, always. It
+//                waits up to 20 s for the one answer, so the wait is the length of the stop.
 //   a stop       unanswered for 4 s: three other doors are asked (sign-in, the site, somewhere else entirely) to say whose fault it is.
 //                Unanswered for 8 s: Discord. One incident until the server has been well for 5 minutes, however often it stops in between.
 //   every minute the machine (memory, swapping, processor, disk) from Supabase's metrics page, and the database's own view (requests stuck
@@ -159,6 +158,10 @@ export class Watch {
     if (this.env.metrics) {
       s.blind = f.m || (s.metricsStatus === 200 && (s.stale || 0) < 4) ? 0 : s.blind + 1;
       if (s.blind === 5) hits.push({ code: 'blind', urgent: false, words: s.metricsStatus === 401 || s.metricsStatus === 403 ? 'I can no longer read the machine\'s memory and disk: the access key was refused. It may have expired.' : 'I haven\'t been able to read the machine\'s memory and disk for 5 minutes.' });
+    }
+    if (this.env.watchKey && !inc) {
+      s.noView = f.d ? 0 : (s.noView || 0) + 1;
+      if (s.noView === 5) hits.push({ code: 'no-view', urgent: false, words: "I haven't been able to read the database's own numbers (stuck requests, late jobs, hunts behind) for 5 minutes. Its key may have changed." });
     }
     if (hits.length) await this.warn(hits, row);
   }

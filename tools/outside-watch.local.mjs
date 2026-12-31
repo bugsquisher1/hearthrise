@@ -24,8 +24,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), DIR = join(ROO
 const REF = 'nezapsylztqbbwuwembx', API = `https://api.supabase.com/v1/projects/${REF}`, WRANGLER = 'wrangler@4.177.0';
 const HOME = join(homedir(), '.hearthrise'), has = (a) => process.argv.includes(a), GO = has('--go');
 const secret = (path) => { if (!existsSync(path)) return ''; const s = readFileSync(path, 'utf8').trim(); if (!/^[\x21-\x7e]+$/.test(s)) throw new Error(`${path} is empty or holds more than one line`); return s; };
-/* Medium's disk keeps up 2,000 reads and writes a second for good; Small's 1,000. Change it with the machine. */
-const settings = () => ({ url: SUPABASE_CONFIG.url, key: SUPABASE_CONFIG.publishableKey, site: 'https://hearthrise.net/play.html', elsewhere: 'https://www.cloudflare.com/cdn-cgi/trace', ping: secret(join(HOME, 'watch-ping')), machine: { iops: 2000 },
+/* watch-disk: the reads and writes a second the machine's disk keeps up for good, from Supabase's table. Change it with the machine. */
+const disk = () => Number(secret(join(HOME, 'watch-disk'))) || null;
+const settings = () => ({ url: SUPABASE_CONFIG.url, key: SUPABASE_CONFIG.publishableKey, site: 'https://hearthrise.net/play.html', elsewhere: 'https://www.cloudflare.com/cdn-cgi/trace', ping: secret(join(HOME, 'watch-ping')), machine: { iops: disk() },
   metrics: { url: `${API}/analytics/metrics`, logs: `${API}/analytics/endpoints/logs` } });
 
 const hookOf = () => { const h = secret(join(HOME, 'watch-webhook')); if (!/^https:\/\/discord\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(h)) throw new Error('~/.hearthrise/watch-webhook is missing or is not a Discord webhook'); return h; };
@@ -49,13 +50,14 @@ async function here() {
   };
   const s = settings(), token = secret(join(HOME, 'watch-read-token')) || secret(join(homedir(), '.supabase-token'));
   const w = new Watch(host, { ...s, metrics: token ? { ...s.metrics, token } : null, watchKey: secret(join(HOME, 'watch-key')), discord: quiet ? 'quiet:' : hookOf() });
-  log(`watching from this PC${quiet ? ', posting nothing' : ''}; minutes and evidence in ${dir}`);
+  log(`watching from this PC${quiet ? ', posting nothing' : ''}${s.machine.iops ? '' : ', without the disk\'s share (no watch-disk file)'}; minutes and evidence in ${dir}`);
   for (;;) { let wait = 5000; try { wait = await w.turn(); } catch (e) { log(`a turn failed: ${e.message}`); } await host.sleep(wait); }
 }
 
 async function setup() {
   const hook = hookOf(), token = secret(join(HOME, 'watch-read-token'));
   if (!token) throw new Error('~/.hearthrise/watch-read-token is missing: a Supabase access token for this project with Logs: read and nothing else');
+  if (!disk()) throw new Error('~/.hearthrise/watch-disk is missing: the reads and writes a second this machine\'s disk keeps up');
   if (token === secret(join(homedir(), '.supabase-token'))) throw new Error('watch-read-token is the full access token: it never leaves this PC. Make one with Logs: read only');
   const m = await fetch(`${API}/analytics/metrics`, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(20000) });
   const over = await fetch(`${API}/api-keys`, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(20000) });
@@ -72,7 +74,7 @@ async function newKey() {
   if (!GO) { console.log('would make a new key, give the database its sha256 and Cloudflare the key. Add --go'); return; }
   const key = randomBytes(32).toString('base64url'), sha = createHash('sha256').update(key).digest('hex');
   const r = await fetch(`${API}/database/query`, { method: 'POST', headers: { authorization: `Bearer ${secret(join(homedir(), '.supabase-token'))}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ query: `update hr_ops.outside_watch set sha256 = '${sha}', seen_at = null where id returning id` }), signal: AbortSignal.timeout(20000) });
+    body: JSON.stringify({ query: `update hr_ops.outside_watch set sha256 = '${sha}', seen_at = now() where id returning id` }), signal: AbortSignal.timeout(20000) });
   if (!r.ok || (await r.json()).length !== 1) throw new Error(`the database did not take the key (${r.status}): is 3780-outside-watch.sql applied?`);
   writeFileSync(join(HOME, 'watch-key'), key, { mode: 0o600 });
   wrangler(['secret', 'bulk'], JSON.stringify({ WATCH_KEY: key }));

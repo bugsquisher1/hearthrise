@@ -12,7 +12,7 @@
 --    statement's quoted values and numbers are blanked before 160 characters of it leave. Refused without the key, then 30 a minute at most.
 -- §3 hr_ops.outside_seen(): every 5 minutes. Once a key is set, 10 minutes without a word from the watch files one critical alert, which the
 --    relay posts. Each side now says when the other is gone.
--- COST: one call a minute: the newest 1,500 job runs by primary key (4 ms on live), the session list, one capacity row. One row updated a minute.
+-- COST: one call a minute: the newest 1,500 job runs by primary key, the session list, one capacity row. One row updated a minute.
 -- EXPLOIT SURFACE DELTA: one function anon may call. Without the key it reads one row and hashes the argument. The key is 256 random bits, made on the
 --   Coordinator's PC and never stored here. It writes nothing a player owns.
 -- REVERSIBLE: select public.hr_cron_drop('hr-outside-seen'); drop function public.hr_outside_watch(text,boolean,timestamptz,jsonb), hr_ops.outside_seen();

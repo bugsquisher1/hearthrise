@@ -114,7 +114,7 @@ export const BOSS_CALL_WORDS = Object.freeze({
   warnTitle: 'Call Out {boss}?',
   /* LABELS, one a line (Tyler 2026-11-14: "Recommended: 4+ players", "do it like that for everything outside of actual lore"); the note keeps line breaks. */
   warn: Object.freeze([
-    'Hits harder than on the ground\n50% HP: summons minions that target non-tanks{guard}\n25% HP: hits even harder\n{ends}',
+    'Hits harder than in its hunting ground\n50% HP: summons minions that target non-tanks{guard}\n25% HP: hits even harder\n{ends}',
   ]),
   /* {ends} by the room's Risk (src/core/hunt/room-fall.js): a death on Bold, a fall back on the two safe ones. A keyed hall's warning reads it too */
   warnEnds: Object.freeze({ dies: 'Ends if anyone dies', falls: 'Ends when the party retreats' }),

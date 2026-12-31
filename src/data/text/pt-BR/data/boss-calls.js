@@ -6,7 +6,7 @@ export const BOSS_CALLS = {
   'the Rat King': 'o Rei dos Ratos',
   'Call Out {boss}': 'Chamar {boss}',
   'Call Out {boss}?': 'Chamar {boss}?',
-  'Hits harder than on the ground\n#% HP: summons minions that target non-tanks{guard}\n#% HP: hits even harder\n{ends}': 'Bate mais forte do que na área\n#% dos PV: invoca lacaios que miram em quem não é tanque{guard}\n#% dos PV: bate ainda mais forte\n{ends}',
+  'Hits harder than in its hunting ground\n#% HP: summons minions that target non-tanks{guard}\n#% HP: hits even harder\n{ends}': 'Bate mais forte do que na área\n#% dos PV: invoca lacaios que miram em quem não é tanque{guard}\n#% dos PV: bate ainda mais forte\n{ends}',
   'Ends if anyone dies': 'Termina se alguém morrer',
   'Ends when the party retreats': 'Termina quando o grupo recua',
   'A fight costs {staminaMin}m of stamina and {fee} gp.': 'Uma luta custa {staminaMin} min de Vigor e {fee} gp.',

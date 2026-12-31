@@ -18,6 +18,7 @@
 // PURE. A quest this build does not know is left out. Nothing here gates or pays: hr_quest_claim judges the press.
 // ════════════════════════════════════════════════════════════════════════
 import { FIRST_STEPS, HUD_FROM, MORE_FROM_LEVEL, OPEN_ANYWAY, QUESTS, QUEST_BY_ID, SKIP_STEPS } from '../data/quests.js';
+import { ITEMS } from '../data/items.js';
 import { levelOf } from './character-sections.js';
 import { groundsSeenOf } from './hunt-sections.js';
 import { switchOn } from './player-switch.js';
@@ -75,6 +76,14 @@ export function laterParts(heroes) {
 export function firstPickWaits(cs, heroes) {
   const quests = questsOf(cs, heroes);
   return !!quests && quests.step === 1 && !quests.open.some((q) => q.done) && !(heroes || []).some((p) => { const seen = groundsSeenOf(p); return !!seen && seen.size > 0; });
+}
+
+/* a reward named by its kind, and the slot it goes on */
+const KIND_SLOT = Object.freeze({ gloves: 'gloves', belt: 'belt', first_boots: 'boots', fine_body: 'body' });
+/** The slots First Steps still fill for every hero of the account, for nothing. */
+export function slotsToCome(heroes) {
+  const quests = (heroes || []).map((cs) => questsOf(cs, heroes)).find(Boolean);
+  return new Set(!quests || !quests.step ? [] : FIRST_STEPS.slice(quests.step - 1).flatMap((q) => q.pays).filter(([who]) => who === 'each').map(([, what]) => KIND_SLOT[what] || (ITEMS[what] || {}).slot).filter(Boolean));
 }
 
 export function currentQuest(quests, followed = null) {

@@ -7,7 +7,7 @@ export const BOSS_CALLS = {
   'the Rat King': 'Król Szczurów',
   'Call Out {boss}': 'Wyzwij {boss:acc}',
   'Call Out {boss}?': 'Wyzwać {boss:acc}?',
-  'Hits harder than on the ground\n#% HP: summons minions that target non-tanks{guard}\n#% HP: hits even harder\n{ends}': 'Uderza mocniej niż na łowisku\n#% HP: przyzywa sługi, które atakują wszystkich poza tankami{guard}\n#% HP: uderza jeszcze mocniej\n{ends}',
+  'Hits harder than in its hunting ground\n#% HP: summons minions that target non-tanks{guard}\n#% HP: hits even harder\n{ends}': 'Uderza mocniej niż na łowisku\n#% HP: przyzywa sługi, które atakują wszystkich poza tankami{guard}\n#% HP: uderza jeszcze mocniej\n{ends}',
   'Ends if anyone dies': 'Kończy się, gdy ktokolwiek zginie',
   'Ends when the party retreats': 'Kończy się, gdy drużyna się wycofa',
   'A fight costs {staminaMin}m of stamina and {fee} gp.': 'Walka kosztuje {staminaMin} min wigoru i {fee} gp.',

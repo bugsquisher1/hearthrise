@@ -223,6 +223,10 @@ async function pure(base) {
       shop: { offers: rows, bids: {} }, wallet: { gold: 90000 }, gold: 90000, bag_rules: { locked: [], loot: {} }, state: { bank_cap: 40, gold: 90000 } }; return { slot, status: 'ready', record: { residue: {} }, read: (k) => env[k] }; });
     const buys = (l) => O.outfitHeroes(l[0], l).map((h) => h.picks.map((p) => p.id).sort().join('+')).join('|');
     const bare = buys(team({})), stored = buys(team({ iron_sword: 2 })), one = buys(team({ iron_sword: 1 })), bag = buys(team({}, { iron_sword: 2 })), worse = buys(team({ leather_gloves: 2 }, {}, fine));
+    /* a piece First Steps are about to give is not sold first: gloves with the first step, the rest of the Shop's set as before */
+    const learning = (claimed) => { const l = team({}); for (const h of l) { const read = h.read; h.read = (k) => (k === 'quests' ? { led: true, claimed, open: [] } : read(k)); } return buys(l); };
+    const first = learning([]), later = learning(['mill_cellar']);
+    if (first.includes('leather_gloves') || !first.includes('copper_studs') || !later.includes('leather_gloves')) fails.push('SH-8 the party buy sells what First Steps are about to give: ' + JSON.stringify([first, later]));
     const none = 'copper_studs+leather_gloves', full = 'copper_studs+iron_sword+leather_gloves';
     if (bare !== full + '|' + full) fails.push('SH-8 CONTROL: two bare heroes are offered ' + bare);
     if (stored !== none + '|' + none || one.split('iron_sword').length !== 2 || bag !== none + '|' + none) fails.push('SH-8 a sword the account owns is bought again: ' + JSON.stringify({ stored, one, bag }));

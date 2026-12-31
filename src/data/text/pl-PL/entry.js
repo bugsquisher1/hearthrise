@@ -108,7 +108,7 @@ export const ENTRY = {
   weapon_healer: 'Kostur',
   way_melee: 'Maczuga, toporki, kosa lub Duchowe Ostrza',
   way_tank: 'Miecz lub oszczep, z tarczą',
-  way_mage: 'Różdżka i księga zaklęć lub grymuar',
+  way_mage: 'Różdżka i księga zaklęć albo sam grymuar',
   does_mage: 'Zadaje z dystansu obrażenia od ognia i mrozu.',
   does_ranger: 'Zadaje obrażenia z dystansu.',
   does_healer: 'Przywraca zdrowie drużynie.',

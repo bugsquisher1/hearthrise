@@ -120,9 +120,9 @@ export function highlightsOf(cur, cards, heroes) {
    lost, what the party took and the upgrades it found */
 function wonRows(boss, list, heroes, cards, ups) {
   const own = new Set(MONSTERS[boss].spells || []), counts = list.map((c) => ((c.report && c.report.depth && c.report.depth.attacks) || []).filter((a) => own.has(a[0]))).find((a) => a.length) || [];
-  const stopped = counts.reduce((n, a) => n + a[2], 0), all = counts.reduce((n, a) => n + a[1] + a[2], 0), lost = heroes.reduce((n, o) => n + deathsOf(o, cards.get(o.slot)).length, 0), took = sumOf(list, (c) => c.taken);
+  const stopped = counts.reduce((n, a) => n + a[2], 0), all = counts.reduce((n, a) => n + a[1] + a[2], 0), lost = heroes.reduce((n, o) => n + deathsOf(o, cards.get(o.slot)).length, 0);   // no Damage Taken: the report counts the whole hunt's, and it stood here as the boss's (a fresh player, 2026-12-31)
   return [all > 0 ? [t('boss.won_stopped'), whole(stopped) + ' / ' + whole(all), stopped > 0 ? 'gold' : ''] : null, [t('boss.won_lost'), whole(lost), lost > 0 ? 'loss' : 'gold'],
-    took !== null ? [t('ironhud.taken'), whole(took)] : null, ups > 0 ? [t('boss.won_upgrades'), whole(ups), 'gold'] : null].filter(Boolean);
+    ups > 0 ? [t('boss.won_upgrades'), whole(ups), 'gold'] : null].filter(Boolean);
 }
 
 /* THE RETREATS on the Danger scale (final walkthrough 2026-12-22: the report never said the party fell back): how many, the last one in the row's

@@ -72,7 +72,7 @@ const reportUp = (page) => waitWin(page, 'hunt-summary', 20000).then((x) => x !=
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, () => pure(), async ({ fails, open, shot, runs }) => {
     const ok = (c, m) => { if (!c) fails.push(m); };
-    if (runs('BC-3', 'BC-4')) for (const viewport of [{ width: 1440, height: 810 }, { width: 1366, height: 768 }]) {
+    if (runs('BC-3', 'BC-4')) for (const viewport of [{ width: 1440, height: 900 }, { width: 1440, height: 810 }, { width: 1366, height: 768 }]) {
       const tag = viewport.width + 'x' + viewport.height, at = await open({ viewport, shippedFonts: true, before: IRON, mutateEnv: hunting('mill_rat', 'mill_cellar') });
       cellarDone(at.s.env); await pushEnvelope(at.page, at.s);
       ok(await wait(at.page, CARD_UP), 'BC-3 ' + tag + ' the Gnawler fell and no card stands');
@@ -84,6 +84,9 @@ async function checks(overrides, shots, opts) {
       ok(l.up && !l.on && !l.title && !l.coach && !l.report, 'BC-3 ' + tag + ' beside the card: ' + JSON.stringify({ on: l.on, title: l.title, coach: l.coach, report: l.report }));
       await pushEnvelope(at.page, at.s); await at.page.waitForTimeout(600);
       ok(JSON.stringify((await at.page.evaluate(LOOK)).cues) === '["victory"]', 'BC-4 ' + tag + ' the win sounded ' + JSON.stringify(l.cues));
+      /* its one press whole, with nothing drawn on it, and no second way to the report beside it (a fresh player 2026-12-31: the hero's name lay on View Report) */
+      const lies = await at.page.evaluate(() => { const b = document.querySelector('.bc .bc-next').getBoundingClientRect(); return [...document.querySelectorAll('.hi-medal > *, .ht-bar button')].filter((e) => { const r = e.getBoundingClientRect(), bar = e.closest('.ht-bar'); return getComputedStyle(e).visibility !== 'hidden' && r.width > 0 && (bar || (r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top)); }).map((e) => e.className + ' ' + (e.textContent || '').trim()); });
+      ok(!lies.length, 'BC-3 ' + tag + ' over View Report, or a second way to the report: ' + lies.join(' | '));
       ok(l.next && l.left === null, 'BC-3 ' + tag + ' View Report ' + l.next + ', time left ' + l.left);
       if (l.next) await at.page.click('.bc .bc-next');
       ok(await reportUp(at.page), 'BC-3 ' + tag + ' the card is closed and no report opens');

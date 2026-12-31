@@ -44,6 +44,7 @@ export const SOCIAL_TEXT = Object.freeze({
   sent_requests: 'Sent Requests',
   friends_unavailable: 'Friends unavailable',
   invite_to_party: 'Invite to Party',
+  invite_to_clan: 'Invite to Clan',
   remove_friend: 'Remove Friend',
   remove_from_party: 'Remove from Party',
   waiting_for_an_answer: 'Waiting for an answer',

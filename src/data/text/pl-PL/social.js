@@ -51,6 +51,7 @@ export const SOCIAL = {
   sent_requests: 'Wysłane zaproszenia',
   friends_unavailable: 'Znajomi niedostępni',
   invite_to_party: 'Zaproś do drużyny',
+  invite_to_clan: 'Zaproś do klanu',
   remove_friend: 'Usuń znajomego',
   remove_from_party: 'Usuń z drużyny',
   waiting_for_an_answer: 'Czeka na odpowiedź',

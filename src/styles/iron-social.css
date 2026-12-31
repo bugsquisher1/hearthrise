@@ -354,6 +354,45 @@
 :root[data-ui="iron"] .so-clan[data-short="hunt"] .so-cb-wall { height: 74px; }
 :root[data-ui="iron"] .so-clan[data-short="hunt"] .so-cb-facts .ik-row { height: 20px; }
 
+/* THE TORN MAP'S TAB: the map in its scraps along the top (tools/iron-art/torn-map.py), the creatures it can lead to under it, the one picked and the digs beside */
+:root[data-ui="iron"] .so-clan[data-tab="map"] :is(.so-cl, .so-field), :root[data-ui="iron"] .so-clan:not([data-tab="map"]) .so-cm { display: none; }
+:root[data-ui="iron"] .so-cm { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+:root[data-ui="iron"] .so-map { position: relative; flex: none; overflow-x: clip; height: 184px; margin: 6px 0 4px; }
+:root[data-ui="iron"] .so-scrap { position: absolute; top: 8px; height: 176px; box-sizing: border-box; padding: 88px 22px 0; background: 0 0 / auto 176px no-repeat; image-rendering: pixelated; color: var(--k-map-ink); text-align: center; line-height: 1.16; filter: brightness(.8) saturate(.8); }
+:root[data-ui="iron"] .so-scrap.is-in { top: 0; filter: none; }
+:root[data-ui="iron"] .so-scrap.is-dark { background-size: 0; filter: none; }
+:root[data-ui="iron"] .so-scrap.is-dark::before { content: ''; position: absolute; inset: 0; background: inherit; background-size: auto 100%; filter: brightness(.4) saturate(.6); }
+:root[data-ui="iron"] .so-scrap.is-dark > :is(small, span) { position: relative; color: var(--k-label); }
+:root[data-ui="iron"] .so-scrap > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-ui="iron"] .so-scrap > small { font: 500 var(--t-micro) var(--f-ui); color: var(--k-map-mark); }
+:root[data-ui="iron"] .so-scrap > b { font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-map-ink); white-space: normal; max-height: 2.4em; }
+:root[data-ui="iron"] .so-scrap > span { margin-top: 1px; font: 500 var(--t-micro) var(--f-ui); color: var(--k-map-mark); }
+:root[data-ui="iron"] .so-scrap.is-me > span { color: var(--k-map-wax); }
+:root[data-ui="iron"] .so-cm-low { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 18px; min-height: 0; }
+:root[data-ui="iron"] .so-cm-foes, :root[data-ui="iron"] .so-cm-side { min-height: 0; overflow-y: auto; }
+:root[data-ui="iron"] .so-cm-g { display: grid; grid-template-columns: 132px minmax(0, 1fr); align-items: center; padding: 5px 0; border-bottom: 1px solid var(--k-rule-dark); color: var(--k-label); }
+:root[data-ui="iron"] .so-cm-g > div { display: flex; flex-wrap: wrap; gap: 4px; }
+:root[data-ui="iron"] .so-foe { position: relative; width: 40px; height: 40px; min-height: 0; padding: 4px; border: 0; background: var(--k-well); box-shadow: inset 0 0 0 1px var(--k-rule-dark); cursor: pointer; }
+:root[data-ui="iron"] .so-foe img { display: block; width: 32px; height: 32px; image-rendering: pixelated; }
+:root[data-ui="iron"] .so-foe:hover { box-shadow: inset 0 0 0 1px var(--k-head); }
+:root[data-ui="iron"] .so-foe.is-on { box-shadow: inset 0 0 0 2px var(--k-lamp-1); }
+:root[data-ui="iron"] .so-foe.is-it { box-shadow: inset 0 0 0 2px var(--k-gain); }
+:root[data-ui="iron"] .so-foe.is-out img { filter: grayscale(1) brightness(.5); }
+:root[data-ui="iron"] .so-foe.is-out::after { content: ''; position: absolute; inset: 4px; background: linear-gradient(45deg, transparent 47%, var(--k-loss) 47% 53%, transparent 53%); }
+:root[data-ui="iron"] .so-foe.is-dug::before { content: ''; position: absolute; right: 3px; bottom: 3px; width: 6px; height: 6px; background: var(--k-lamp-1); box-shadow: 0 0 0 1px var(--k-void); }
+:root[data-ui="iron"] .so-dig { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 124px; column-gap: 8px; align-items: center; height: 26px; border-bottom: 1px solid var(--k-rule-dark); color: var(--k-label); white-space: nowrap; }
+:root[data-ui="iron"] .so-dig > span:last-child { text-align: right; }
+:root[data-ui="iron"] .so-dig > * { overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .so-dig > b { font-weight: 700; color: var(--k-value); }
+:root[data-ui="iron"] .so-dig.is-me > b { color: var(--k-lamp-1); }
+:root[data-ui="iron"] .so-dig.is-near > span:last-child { color: var(--k-lamp-1); }
+:root[data-ui="iron"] .so-cm .so-at small { white-space: normal; }
+:root[data-ui="iron"] .so-clan[data-short] .so-map { height: 124px; margin: 2px 0 0; }
+:root[data-ui="iron"] .so-clan[data-short] .so-scrap { height: 118px; padding-top: 34px; background-size: auto 118px; }
+:root[data-ui="iron"] .so-clan[data-short] .so-scrap:not(.is-in) { top: 6px; }
+:root[data-ui="iron"] .so-clan[data-short] .so-cm-g { padding: 2px 0; }
+:root[data-ui="iron"] .so-dig.is-found > span:last-child { color: var(--k-gain); }
+
 /* ══ LEADERBOARDS ══ */
 :root[data-ui="iron"] .so-honor { height: 588px; }
 :root[data-ui="iron"] .so-honor[data-short] { height: 423px; }

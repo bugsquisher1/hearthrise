@@ -10,6 +10,7 @@
 import '../../data/text/late/crew.js';
 import '../../data/text/late/clan.js';
 import '../../data/text/late/clanboss.js';
+import '../../data/text/late/clanmap.js';
 import { IK } from '../../render/iron-kit.js';
 import { attr, text } from '../../render/paint.js';
 import { gold, whole } from '../../render/format.js';
@@ -25,12 +26,13 @@ import { dropAsk } from '../armed-ask.js';
 import { entriesFor, markPlayer, playerTargetOf } from '../context-menu.js';
 import { menuProvidersOf } from '../menu-providers.js';
 import { actBoss, hasBoss, patchBossIron } from './clan-boss-pane.js';
+import { actMap, patchMap } from './clan-map-pane.js';
 import { needGoldWords, purseShort, refusalWords } from '../intent-words.js';
 import { skillName } from '../widgets/bits.js';
 import { ask, attrsHtml, cardsOf, clearField, draw, footAct, footHtml, frameHtml, hoverAct, inTown, isShort, patchField, settle, tabsHtml, typed } from './social-iron/parts.js';
 
 const BODY = '<div class="so-cl"><div class="so-cl-side"><div class="so-wall"><i class="so-cloth" aria-hidden="true"></i><canvas class="so-tag" width="160" height="60" aria-hidden="true"></canvas>'
-  + '<i class="so-torch" aria-hidden="true"></i><i class="so-torch is-far" aria-hidden="true"></i></div><b class="so-cl-n"></b><div class="so-cl-facts"></div></div><div class="so-cl-list"></div></div><div class="so-cl so-cb"></div>';
+  + '<i class="so-torch" aria-hidden="true"></i><i class="so-torch is-far" aria-hidden="true"></i></div><b class="so-cl-n"></b><div class="so-cl-facts"></div></div><div class="so-cl-list"></div></div><div class="so-cl so-cb"></div><div class="so-cm"></div>';
 /* the name field by what the window is for: an officer invites a player, a hero in no clan searches */
 const FIELDS = Object.freeze({
   admin: () => ({ act: 'cl-who', label: t('crew.player_name'), max: 40 }),
@@ -105,7 +107,7 @@ function membersHtml(st, r, absent) {
   }).join('');
 }
 const askerHtml = (p, sub, acts) => '<div class="so-asks" data-id="' + esc(p.at || p.id) + '"><b>' + esc(p.name) + '</b><span>' + esc(sub) + '</span>' + acts + '</div>';
-const clanHtml = (c, on, right) => '<div class="so-mem is-clan is-up' + (on ? ' is-on' : '') + '" data-hs-act="cl-pick" data-id="' + esc(c.id) + '" tabindex="0"><b>' + esc(c.name) + (c.tag ? '<small>' + esc(c.tag) + '</small>' : '') + '</b><span>' + ofCap(c) + '</span><span class="so-mem-a">' + esc(right) + '</span></div>';
+const clanHtml = (c, on, right) => '<div class="so-mem is-clan' + (c.active === 0 ? '' : ' is-up') + (on ? ' is-on' : '') + '" data-hs-act="cl-pick" data-id="' + esc(c.id) + '" tabindex="0"><b>' + esc(c.name) + (c.tag ? '<small>' + esc(c.tag) + '</small>' : '') + '</b><span>' + ofCap(c) + '</span><span class="so-mem-a">' + esc(right) + '</span></div>';
 
 const requestWords = (c) => (c.request === 'pending' ? t('crew.cl_asked') : c.request === 'declined' ? t('clan.ask_declined') : policyWords(c));
 
@@ -155,13 +157,23 @@ function patchBossTab(root, ctx, st, chat) {
   settle(root, ctx, 'boss');
 }
 
+/* THE TORN MAP'S TAB (./clan-map-pane.js), there while the server sends it, and in no clan while a chest is still owed */
+const hasMap = (r) => !!r.map;
+function patchMapTab(root, ctx, st, r, chat) {
+  patchField(root, '');
+  patchMap(root.querySelector('.so-cm'), ctx, st, r.map, cardsOf(root), (own, idle) => draw(root.querySelector('.so-foot'), footHtml(st, own, idle)), chat);
+  settle(root, ctx, 'map');
+}
+const mapWaits = (r) => (r.map ? (r.map.owed ? 1 : 0) + (r.map.map && r.map.map.open ? r.map.map.scraps.filter((s) => s.me && !s.shared).length : 0) : 0);
+
 function patchMine(root, ctx, st, r, admin) {
   const $ = (q) => root.querySelector(q), c = r.clan, card = cardsOf(root), short = isShort(root, ctx);
-  const tabs = [['members', t('clan.roster_head')], ...(hasBoss(ctx.character) ? [['boss', t('clanboss.tab')]] : [])];
+  const tabs = [['members', t('clan.roster_head')], ...(hasMap(r) ? [['map', t('clanmap.tab'), mapWaits(r)]] : []), ...(hasBoss(ctx.character) ? [['boss', t('clanboss.tab')]] : [])];
   if (admin) { if (c.policy === 'invite' || r.requests.length) tabs.push(['requests', t('clan.requests_head'), r.requests.length]); tabs.push(['sent', t('crew.sent_invitations'), r.invited.length]); }
   const tab = tabs.some(([id]) => id === st.tab) ? st.tab : 'members';
   draw($('.so-tabs'), tabsHtml(tabs, tab, 'cl-tab'));
   if (tab === 'boss') { patchBossTab(root, ctx, st, chatBtn(ctx)); return; }
+  if (tab === 'map') { patchMapTab(root, ctx, st, r, chatBtn(ctx)); return; }
   if (admin) patchField(root, IK.btn(t('clan.invite_go'), { act: 'cl-invite', off: st.pending }));
   const l = r.leadership, days = (n) => t('clan.absent_days', { count: n });
   const claimCard = l && l.officerDays !== null && l.memberDays !== null ? attrsHtml(card('claim', { name: t('clan.claim'), lines: [t('crew.cl_claim_tip')],
@@ -185,9 +197,10 @@ function patchMine(root, ctx, st, r, admin) {
 /* the tab a player in no clan stands on: the one picked, else Browse, or Found while there is no clan to browse and no invitation (played 2026-12-24: the first look was an empty list) */
 export const noneTab = (st, r) => (['find', 'invites', 'found'].includes(st.tab) ? st.tab : Array.isArray(st.list) && !clansOf(st, r).length && !st.query && !r.invites.length ? 'found' : 'find');
 function patchNone(root, ctx, st, r) {
-  const $ = (q) => root.querySelector(q), card = cardsOf(root), boss = hasBoss(ctx.character), tab = boss && st.tab === 'boss' ? 'boss' : noneTab(st, r);
-  draw($('.so-tabs'), tabsHtml([['find', t('crew.cl_browse')], ['invites', t('crew.invitations'), r.invites.length], ['found', t('crew.cl_found')], ...(boss ? [['boss', t('clanboss.tab')]] : [])], tab, 'cl-tab'));
+  const $ = (q) => root.querySelector(q), card = cardsOf(root), boss = hasBoss(ctx.character), tab = boss && st.tab === 'boss' ? 'boss' : hasMap(r) && st.tab === 'map' ? 'map' : noneTab(st, r);
+  draw($('.so-tabs'), tabsHtml([['find', t('crew.cl_browse')], ['invites', t('crew.invitations'), r.invites.length], ['found', t('crew.cl_found')], ...(hasMap(r) ? [['map', t('clanmap.tab'), mapWaits(r)]] : []), ...(boss ? [['boss', t('clanboss.tab')]] : [])], tab, 'cl-tab'));
   if (tab === 'boss') { patchBossTab(root, ctx, st, ''); return; }
+  if (tab === 'map') { patchMapTab(root, ctx, st, r, ''); return; }
   patchField(root, IK.btn(t('clan.search_go'), { act: 'cl-search', off: st.pending }));
   if (tab === 'found') {
     draw($('.so-cl-list'), foundHtml(ctx, st, r));
@@ -201,7 +214,7 @@ function patchNone(root, ctx, st, r) {
   const list = tab === 'invites' ? r.invites : clansOf(st, r), c = list.find((x) => x.id === st.pick) || list[0] || null;
   draw($('.so-cl-list'), IK.sec(t(tab === 'invites' ? 'crew.invitations' : 'clan.list_head')) + (list.map((x) => clanHtml(x, x === c, tab === 'invites' ? (x.invitedBy ? t('clan.invited_by', { name: x.invitedBy }) : '') : requestWords(x))).join('')
     || none(t(tab === 'invites' ? 'crew.no_invitations' : st.list === null ? 'controls.loading' : st.query ? 'crew.cl_no_match' : 'crew.cl_none'))));
-  sideOf(root, c ? c.tag : '', c ? c.name : '', c ? (c.leader ? IK.row(t('clan.rank_leader'), c.leader) : '') + IK.row(t('clan.roster_head'), ofCap(c)) + IK.row(t('crew.cl_membership'), policyWords(c)) : '');
+  sideOf(root, c ? c.tag : '', c ? c.name : '', c ? (c.leader ? IK.row(t('clan.rank_leader'), c.leader) : '') + IK.row(t('clan.roster_head'), ofCap(c)) + (c.active === null ? '' : IK.row(t('crew.cl_active'), whole(c.active))) + (c.online === null ? '' : IK.row(t('social.online'), whole(c.online))) + IK.row(t('crew.cl_membership'), policyWords(c)) : '');
   draw($('.so-foot'), footHtml(st, c ? clanActs(c, st, r, tab, card) : ''));
   settle(root, ctx, tab);
 }
@@ -238,6 +251,7 @@ export function actIron(ctx, root, st, action, ev, el, repaint, run) {
   }
   const wait = (key, words, verb, go) => { ask(st, key, words, verb, go); repaint(); return true; };
   if (actBoss(ctx, action, ev, el, wait, run, st.pending)) return true;
+  if (actMap(ctx, st, r.map, action, ev, el, repaint, wait, run)) return true;
   if (action === 'cl-form') {
     if (ev.type !== 'input') return false;
     const key = el.getAttribute('name'), v = key === 'tag' ? el.value.replace(/[^A-Za-z0-9]/g, '') : el.value;

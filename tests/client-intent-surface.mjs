@@ -368,6 +368,8 @@ export const CLIENT_RPCS = Object.freeze({
   hr_clan_request_withdraw: 'take that request back, by the clan’s id (clan-intents.js withdrawAsk; 1572-clan-basics.sql)',
   hr_clan_request_answer: 'let the account that asked in, or decline it, by its id (clan-intents.js answerAsk; 1572-clan-basics.sql)',
   hr_clan_claim: 'take the leadership from a leader who stopped playing; no argument (clan-intents.js claim; 1572-clan-basics.sql)',
+  hr_clan_map_share: 'show the clan every scrap of the torn map this account holds; no argument (clan-map.js shareScraps; 3902-clan-map.sql)',
+  hr_clan_map_dig: 'begin or move this account\'s dig: a creature\'s id, never a count (clan-map.js startDig; 3902-clan-map.sql)',
   hr_clan_invite_decline: 'say no to a clan’s invite, by the clan’s id (clan-intents.js decline; 1129-clan-review-d.sql)',
   clan_leave: 'leave the clan (clan-intents.js leave)',
   hr_clan_invite: 'invite a hero by name, a leader or an officer (clan-intents.js invite)',

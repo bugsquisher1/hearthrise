@@ -198,6 +198,7 @@ export const CREW_TEXT = Object.freeze({
   cl_found: 'Found a Clan',
   cl_officers: 'Officers',
   cl_membership: 'Membership',
+  cl_active: 'Hunted in 3 Days',
   cl_no_match: 'No Matching Clans',
   cl_none: 'No Clans',
   cl_asked: 'Request Sent',

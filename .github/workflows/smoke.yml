@@ -1838,6 +1838,73 @@ jobs:
       - name: Every guard above has ended
         wait-all:
 
+  in-page-73:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-73|') }}
+    timeout-minutes: 97
+
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
+          GIT_HTTP_LOW_SPEED_TIME: '60'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/christmas-gift.mjs
+      - name: The Christmas gift - opens once in town, one pick asked about first, never on a hunt
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/christmas-gift.mjs
+          node tools/mutant-gate.mjs node tests/christmas-gift.mjs --mutate
+      # tests/clan-map-page.mjs
+      - name: The Torn Map's tab - scraps kept until shared, one intent a press, a change of dig asks first
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/clan-map-page.mjs
+          node tools/mutant-gate.mjs node tests/clan-map-page.mjs --mutate
+      # tests/leftovers-iron.mjs
+      - name: The last windows under the new interface - drawn and in view, one intent a press, the server's own numbers
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/leftovers-iron.mjs
+          node tools/mutant-gate.mjs node tests/leftovers-iron.mjs --mutate
+      # tests/social-iron.mjs
+      - name: Party, Friends, Clan and Leaderboards under the new interface - drawn and in view, removals and gold ask first
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/social-iron.mjs
+          node tools/mutant-gate.mjs node tests/social-iron.mjs --mutate
+      # tests/streamer-mode.mjs
+      - name: Streamer Mode - no email, whisper, friend note or Game Master window on screen while it is on
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/streamer-mode.mjs
+          node tools/mutant-gate.mjs node tests/streamer-mode.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-73
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
   # ── in-page-43 ── client boot --mutate, shard 3 of 3 (see in-page-41): 20.9 + 2.2 + 0.9 = 24.0; x2 = 48, 51 like its siblings.
   # 2026-11-18 (lane/ci-speed): timeout 51 -> 46: the full sweep measured 23 min, x2.
   # 2026-12-20: timeout 46 -> 73, twice its slowest of four runs on slow machines (50569681238 to 50599159568).
@@ -2698,67 +2765,6 @@ jobs:
       # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended
         wait-all:
-
-  in-page-73:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-73|') }}
-    timeout-minutes: 97
-
-    steps:
-      - uses: actions/checkout@v4
-        env:
-          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
-          GIT_HTTP_LOW_SPEED_TIME: '60'
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/christmas-gift.mjs
-      - name: The Christmas gift - opens once in town, one pick asked about first, never on a hunt
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/christmas-gift.mjs
-          node tools/mutant-gate.mjs node tests/christmas-gift.mjs --mutate
-      # tests/leftovers-iron.mjs
-      - name: The last windows under the new interface - drawn and in view, one intent a press, the server's own numbers
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/leftovers-iron.mjs
-          node tools/mutant-gate.mjs node tests/leftovers-iron.mjs --mutate
-      # tests/social-iron.mjs
-      - name: Party, Friends, Clan and Leaderboards under the new interface - drawn and in view, removals and gold ask first
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/social-iron.mjs
-          node tools/mutant-gate.mjs node tests/social-iron.mjs --mutate
-      # tests/streamer-mode.mjs
-      - name: Streamer Mode - no email, whisper, friend note or Game Master window on screen while it is on
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/streamer-mode.mjs
-          node tools/mutant-gate.mjs node tests/streamer-mode.mjs --mutate
-      # ── END SELF-REGISTERED GUARDS ──
-
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure-in-page-73
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
 
   # db-replay-16: SCHEMA DRIFT, split out of db-replay 2026-11-28 (lane/ci-db-replay-cache; the measurement and the two
   # cancelled runs are in db-replay's header). Its full sweep, at its slowest (46123337940): setup 0.3 + the step 20.6
@@ -10689,7 +10695,7 @@ jobs:
   # passed). tools/release-proven.mjs --gate judges each job by its if: a push job may be skipped only on a proven commit,
   # a sweep-only job runs on the sweep, and a job whose if: it does not know is red.
   gate:
-    needs: [release-proven, client-guards-8, client-guards-9, client-guards-10, in-page-24, in-page-19, in-page-2, db-replay-14, in-page-74, in-page-42, client-guards-7, in-page-70, economy-selftests, in-page-13, db-replay-8, in-page-43, in-page-10, in-page-41, in-page-57, in-page-63, in-page-11, in-page-3, in-page-55, in-page-45, in-page-77, artisan-selftest-2, db-replay-4, in-page-73, db-replay-16, in-page-51, db-replay-2, in-page-52, db-replay-10, in-page-71, in-page-40, client-guards-5, in-page-56, in-page-59, perf, client-guards-4, utc-midnight-replay-2, in-page-12, economy-selftests-4, in-page-21, client-guards, in-page-53, in-page-46, economy-selftests-2, utc-midnight-replay, in-page-54, db-replay-18, in-page-58, in-page-75, db-replay-7, in-page-15, in-page-69, perf-3, perf-5, in-page-60, artisan-selftest, client-guards-2, perf-2, in-page-44, in-page-22, in-page-68, pg17, in-page-76, client-guards-3, in-page-72, pg17-lt, perf-4, in-page-67, db-replay, db-replay-9, settle-properties, db-replay-12, in-page-20, economy-selftests-5, db-replay-11, in-page-61, in-page, in-page-25, economy-selftests-6, in-page-14, in-page-4, in-page-5, in-page-47, in-page-62, in-page-39, in-page-17, in-page-26, in-page-8, in-page-48, in-page-9, economy-selftests-3, pg17-load, db-replay-3, db-replay-17, in-page-7, in-page-23, in-page-6, db-replay-6, db-replay-15, economy-selftests-8, in-page-64, db-replay-5, economy-selftests-7, db-replay-13, edge, client-guards-6]
+    needs: [release-proven, client-guards-8, client-guards-9, client-guards-10, in-page-24, in-page-19, in-page-2, db-replay-14, in-page-74, in-page-42, client-guards-7, in-page-70, economy-selftests, in-page-13, db-replay-8, in-page-73, in-page-43, in-page-10, in-page-41, in-page-57, in-page-63, in-page-11, in-page-3, in-page-55, in-page-45, in-page-77, artisan-selftest-2, db-replay-4, db-replay-16, in-page-51, db-replay-2, in-page-52, db-replay-10, in-page-71, in-page-40, client-guards-5, in-page-56, in-page-59, perf, client-guards-4, utc-midnight-replay-2, in-page-12, economy-selftests-4, in-page-21, client-guards, in-page-53, in-page-46, economy-selftests-2, utc-midnight-replay, in-page-54, db-replay-18, in-page-58, in-page-75, db-replay-7, in-page-15, in-page-69, perf-3, perf-5, in-page-60, artisan-selftest, client-guards-2, perf-2, in-page-44, in-page-22, in-page-68, pg17, in-page-76, client-guards-3, in-page-72, pg17-lt, perf-4, in-page-67, db-replay, db-replay-9, settle-properties, db-replay-12, in-page-20, economy-selftests-5, db-replay-11, in-page-61, in-page, in-page-25, economy-selftests-6, in-page-14, in-page-4, in-page-5, in-page-47, in-page-62, in-page-39, in-page-17, in-page-26, in-page-8, in-page-48, in-page-9, economy-selftests-3, pg17-load, db-replay-3, db-replay-17, in-page-7, in-page-23, in-page-6, db-replay-6, db-replay-15, economy-selftests-8, in-page-64, db-replay-5, economy-selftests-7, db-replay-13, edge, client-guards-6]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

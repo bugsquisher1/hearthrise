@@ -133,6 +133,7 @@ export const MORE_WORDS = {
   Message: 'Wiadomość',
   'Add friend': 'Dodaj znajomego',
   'Invite to party': 'Zaproś do drużyny',
+  'Invite to Clan': 'Zaproś do klanu',
   Unblock: 'Odblokuj',
   Look: 'Obejrzyj',
   'Remove friend': 'Usuń znajomego',

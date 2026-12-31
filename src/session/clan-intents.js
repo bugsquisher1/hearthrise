@@ -17,6 +17,7 @@
 import { askVia } from './intent-ledger.js';
 import { CLAN_RANKS, CLAN_POLICIES, CLAN_RULES } from '../data/clans.js';
 import { t } from '../data/player-text.js';
+import { mapOf } from './clan-map.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const int = (v) => (Number.isSafeInteger(v) ? v : null);
@@ -24,13 +25,13 @@ const str = (v, max) => (typeof v === 'string' && v.length <= (max || 64) ? v : 
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
 const usable = (account) => !!account && !!account.server && typeof account.server.rpc === 'function';
 
-/** A clan's card as the server sent it, or null: { id, name, tag, policy, members, cap, leader, mine, invited, invitedBy, expiresMs }. */
+/** A clan's card as the server sent it, or null: { id, name, tag, policy, members, active, online, cap, leader, mine, invited, invitedBy, expiresMs }. */
 export function cardOf(c) {
   const o = obj(c);
   if (!o || typeof o.id !== 'string' || !UUID.test(o.id) || !str(o.name, 24)) return null;
   return {
     id: o.id, name: o.name, tag: str(o.tag, 8), policy: CLAN_POLICIES.includes(o.join_policy) ? o.join_policy : 'open',
-    members: int(o.members) ?? 0, cap: int(o.member_cap), leader: str(o.leader, 24),
+    members: int(o.members) ?? 0, active: int(o.active), online: int(o.online), cap: int(o.member_cap), leader: str(o.leader, 24),
     mine: o.mine === true, invited: o.invited === true, invitedBy: str(o.invited_by, 24), expiresMs: int(o.expires_ms),
     request: o.request === 'pending' || o.request === 'declined' ? o.request : null,
   };
@@ -82,7 +83,7 @@ function invitesAre(account, ids) {
  * The account's clan: { ok, clan: card|null, role, me, members: [member], invited: [person], invites: [card], price } or a refusal.
  * `price` is the server's founding price (shown only while the account is in no clan). `asked`: the clans this account asked to join; `requests`: who asks
  * to join this clan (a leader's or an officer's); `leadership`: { awayDays, canClaim, wait, officerDays, memberDays } once the leader has been away long
- * enough for an officer to claim, else null.
+ * enough for an officer to claim, else null. `openClans`: how many open clans with room are playing, for an account in none; `map`: the Torn Map (./clan-map.js mapOf), or null.
  */
 export async function readRoster(account) {
   const r = await ask(account, 'clan_read', (server) => server.rpc('hr_clan_roster', {}));
@@ -91,13 +92,14 @@ export async function readRoster(account) {
   const list = (v) => (Array.isArray(v) ? v : []);
   const invites = list(b.invites).map(cardOf).filter(Boolean);
   invitesAre(account, invites.map((c) => c.id));
+  if (account.social) account.social.clanRole = b.clan && CLAN_RANKS.includes(b.role) ? b.role : null;   // the player menu's Invite to Clan
   return { ok: true, clan: cardOf(b.clan), role: CLAN_RANKS.includes(b.role) ? b.role : null, me: str(b.me),
     members: list(b.members).map(memberOf).filter(Boolean),
     invited: list(b.invited).map((p) => invitedOf(p)).filter(Boolean),
     invites, price: int(b.price),
     asked: b.clan ? [] : list(b.requests).map(cardOf).filter(Boolean),
     requests: b.clan ? list(b.requests).map((p) => (obj(p) && str(p.name, 24) && UUID.test(String(p.id)) ? { id: p.id, name: p.name, slot: int(p.slot), level: int(p.level), askedMs: int(p.asked_ms) } : null)).filter(Boolean) : [],
-    leadership: leadershipOf(b.leadership) };
+    leadership: leadershipOf(b.leadership), openClans: b.clan ? null : int(b.open_clans), map: mapOf(b.map) };
 }
 
 /* The absent leader's facts as the server sent them; its own rule decides who may claim (hr_clan_claim_state). */
@@ -110,7 +112,9 @@ function leadershipOf(v) {
     waits, so a line closed stays closed. Pure. */
 export function clanWaits(r) {
   const out = [];
-  if (!r || !r.ok || !r.clan) return out;
+  if (!r || !r.ok) return out;
+  if (r.map && r.map.owed) out.push({ id: 'clanchest:' + Math.floor(Date.now() / 86400000), text: t('clan.chest_alert') });
+  if (!r.clan) { if (r.openClans > 0 && !r.invites.length) out.push({ id: 'clanopen', text: t('clan.open_alert', { count: r.openClans }) }); return out; }
   const name = (r.clan.tag ? '[' + r.clan.tag + '] ' : '') + r.clan.name, n = r.requests.length, l = r.leadership;
   if (n) out.push({ id: 'clanasks:' + r.clan.id + ':' + Math.max(...r.requests.map((q) => q.askedMs || 0)),
     text: n === 1 ? t('clan.request_alert', { by: r.requests[0].name, name }) : t('clan.requests_alert', { count: n, name }) });

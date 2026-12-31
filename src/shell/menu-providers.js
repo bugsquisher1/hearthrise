@@ -27,8 +27,9 @@ import { OPEN_GROUNDS } from '../data/hunt-grounds.js';
 import { targetOf } from './goto.js';
 import { uiIron } from '../render/ui-skin.js';
 import { WEAPON_WORDS } from '../data/hunt-hud.js';
-import { refusalText } from './intent-words.js';
+import { refusalText, refusalWords } from './intent-words.js';
 import { t } from '../render/player-text.js';
+import { lateImport } from '../utils/late-import.js';
 import { monsterName } from './widgets/bits.js';
 import { partyMembershipOf, partyPeopleOf, friendRoomOf, bringable } from '../session/party-sections.js';
 import { inviteOwn, afterLeave } from '../session/party-intents.js';
@@ -37,6 +38,22 @@ import { setSwitch } from '../session/player-switch.js';
 import { huntOf, serverNowOf } from '../session/hunt-sections.js';
 import { CRIER_SHOWN } from '../data/play-switches.js';
 import { andWords } from '../data/party-words.js';
+
+/* the clan's verbs load on need, by URL, as the alerts' Accept asks for them (widgets/alerts.js CLAN_INTENTS; SITE-10) */
+const CLAN_INTENTS = new URL('../session/clan-intents.js', import.meta.url).href + new URL(import.meta.url).search;
+
+/** Invite to Clan, for a clan's leader or an officer (clan-intents.js readRoster leaves the rank on the account's social half): another player, by the name players see. The server decides. */
+function clanEntries(ctx) {
+  const account = ctx.account, social = account && account.social;
+  return { 'clan-invite': {
+    when: (tg) => !!social && tg.kind === 'player' && !!tg.name && tg.name !== t('shell.adventurer') && tg.id !== account.userId && (social.clanRole === 'leader' || social.clanRole === 'officer')
+      && !(social.blocks && typeof social.blocks.has === 'function' && social.blocks.has(tg.id)),
+    run: async (tg) => {
+      const r = await lateImport(CLAN_INTENTS).then((m) => m.invite(account, tg.name)).catch(() => ({ ok: false, error: 'network' }));
+      return r.ok ? { done: t('shell.invite_sent_to', { name: tg.name }) } : { say: refusalWords(r.error, 'clan') };
+    },
+  } };
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -160,6 +177,7 @@ export function menuProvidersOf(ctx) {
   const own = social ? social.menuProviders() : {};
   return Object.assign({}, own, {
     party: partyEntries(ctx, cs),
+    clan: clanEntries(ctx),
     crier: { 'crier-mute': { when: (tg) => tg.kind === 'crier' && !!cs && !!ctx.account, run: () => (setSwitch(ctx.account.characters(), CRIER_SHOWN, false, serverNowOf(cs)) ? { done: t('social.crier_muted') } : { say: refusalText({ error: 'closed' }) }) } },
     look: { look: { when: (tg) => tg.kind === 'monster' && !!MONSTERS[tg.id], run: (tg) => ({ say: lookText(tg.id) }) },
       book: { when: (tg) => uiIron(ctx.doc) && !!MONSTERS[tg.id] && Object.hasOwn(OPEN_GROUNDS, (huntOf(cs) || {}).huntId), run: (tg) => { const page = targetOf({ kind: 'book', tab: 'bestiary', find: tg.id }); ctx.wm.goTo(page.win, page); ctx.refresh(page.win); return { ok: true }; } } },

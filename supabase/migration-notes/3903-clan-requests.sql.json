@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-mjl2k8, 2026-12-31, for a release after v0.3.60): Supply Requests, behind the switch clan_requests, off. Three tables, four client verbs, no cron. hr_clan_roster_more (3902) restated with one key more. After 3902. PRE-EA SECURITY LIST: docs/design/redesign/13-security-list.md. EDGE: none. EDGE-ORDER: either."
+}

@@ -2,6 +2,7 @@
 // alone, friends, a clan and a board, each in the shape the server sends (1650-friend-marks.sql, 1651-party-people-names.sql,
 // 1652-board-and-profile-looks.sql and the reads before them).
 import { UID } from './_client-harness.mjs';
+import { catalogueOf } from '../tools/gen-clan-map.mjs';
 
 export const id = (n) => 'aaaaaaaa-0000-4000-8000-' + String(n).padStart(12, '0');
 export const ROOK = id(1), WREN = id(2), ASHBY = id(3), PARTY = id(90);
@@ -9,13 +10,18 @@ const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party', 'pa
 const BARE = { ended: null, hunting: false, away: false, seat_ms: null, stamina_low_ms: null };
 export const seat = (n, name, level, weapon, o = {}) => Object.assign({ seat: n, name, level, weapon, hp: 480, hp_max: 640, mana: 90, mana_max: 150 }, BARE, o);
 
+/* the server's clock on the last scene set, for a page that counts from it */
+let AT = Date.now();
 /** In town, alone. */
 export const alone = (e) => {
+  AT = Date.parse(e.now) || AT;
   for (const k of HUNT) delete e[k];
   e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, gold: 90000, gold_v: 9 });
   e.gold = 90000;
   e.party_invites = [];
 };
+/** ...at a Level of its own. */
+export const levelTo = (e, level) => { e.level = Object.assign({ xp: 100, into: 10, need: 100 }, e.level, { level }); };
 /** The hero's own party: two of this account's seats' shape and a friend's two, led by the hero (or by the friend). */
 export const party = (o = {}) => (e) => {
   alone(e);
@@ -52,7 +58,7 @@ export const profile = (b) => ({ ok: true, id: ROOK, slot: b && b.p_slot || 0, n
   gear: [['helmet', 'bronze_helm'], ['body', 'leather_body'], ['pants', 'leather_pants'], ['boots', 'leather_boots'], ['gloves', 'leather_gloves'], ['weapon', 'practice_bow'], ['cape', 'woolen_cloak'], ['ammo', 'bronze_arrows'], ['necklace', 'wolfbone_torc']].map(([slot, item]) => ({ slot, item, temper: 0 })) });
 
 /* ── the clan ── */
-const CLAN = id(80), card = (n, name, tag, members, policy, leader, o = {}) => ({ id: id(n), name, tag, join_policy: policy, members, member_cap: 30, leader, mine: false, invited: false, invited_by: null, expires_ms: null, request: null, ...o });
+const CLAN = id(80), card = (n, name, tag, members, policy, leader, o = {}) => ({ id: id(n), name, tag, join_policy: policy, members, member_cap: 30, leader, mine: false, invited: false, invited_by: null, expires_ms: null, request: null, active: Math.min(members, 4), online: Math.min(members, 2), ...o });
 const mate = (n, name, role, level, online, doing) => ({ id: n ? id(n) : UID, name, slot: 0, role, level, online, doing: doing || null, joined_ms: 1 });
 export const HUNTS = { kind: 'hunting', hunt: 'mill_cellar' }, TRAINS = { kind: 'hunting', hunt: 'training_yard_melee' }, TOWN = { kind: 'town' };
 /** hr_clan_roster for a member of a clan: `role` the viewer's; `absent` the leader has been away 16 days. */
@@ -73,6 +79,18 @@ export const clanBoss = (stand, more = {}) => (e) => {
       members: [who('Wren', 41, 4, 7560), who('Maela', 14, 2, 3570, true), who('Hesk', 41, 1, 1260), who('Orla', 39, 0, 0)],
       spoils: live || open ? [] : [spoil(1, 'iron_sword', 'weapon', 'signature', ['Maela', 'Wren'], { signature: 'barrow_knights_blade' }), spoil(2, 'steel_helm', 'helmet', 'very_rare', ['Hesk'], { traits: [{ id: 'bailey_stand', rank: 2 }, { id: 'first_rank', rank: 1 }] })] },
     mine: stand === 'idle' ? null : { ms: 2 * H, points: 3570, heroes: 4, falls: 4, passed: false, may_claim: !live && !open, piece: live || open ? null : 1 }, owed: live || stand === 'idle' ? null : { item: 'cache_hasks_ford', qty: 1 }, ...more };
+};
+/* the creatures of a map at Level 20: their grounds, Levels and Health as tools/gen-clan-map.mjs writes them to the server */
+const MAP_FOES = catalogueOf().filter((f) => ['coppercap_warrens', 'mosslight_cave', 'hasks_ford', 'wickstead'].includes(f.hunt) && f.ok !== false).map((f) => ({ id: f.id, hunt: f.hunt, kills: 300, level: f.foe, health: f.health, out: false }));
+/** THE TORN MAP as hr_clan_map_view sends it (3902-clan-map.sql), on a roster: 'open' two scraps still held (one the viewer's), 'dig' all shared with the
+    viewer's dig half done and one creature ruled out, 'won' solved with a chest owed, 'none' the next one waited for. */
+export const clanMap = (stand, base = roster('leader')) => () => {
+  const now = AT, H = 3600000, it = MAP_FOES[3], open = stand === 'open' || stand === 'dig', all = stand !== 'open';
+  const scrap = (n, name, fact, value, o = {}) => ({ n, name, me: false, shared: true, fact, value, ...o });
+  const map = stand === 'none' ? null : { id: id(95), found_by: 'Wren', found_hunt: it.hunt, ends_ms: now + 100 * H, open, won: stand === 'won', won_by: stand === 'won' ? 'Maela' : null, answer: stand === 'won' ? it.id : null, shares_ms: all ? null : now + 31 * H,
+    scraps: [scrap(1, 'Wren', 'family', 'undead'), scrap(2, 'Maela', 'over', '20', { me: true, shared: all }), scrap(3, 'Orla', 'drop', 'bones'), all ? scrap(4, 'Hesk', 'weapon', 'ranged') : { n: 4, name: 'Hesk', me: false, shared: false }],
+    foes: MAP_FOES.map((f, i) => ({ ...f, out: all && i % 4 === 1 })), digs: all ? [{ name: 'Orla', me: false, foe: MAP_FOES[1].id, kills: 300, have: 300, verdict: 'ground' }, { name: 'Maela', me: true, foe: it.id, kills: 300, have: stand === 'won' ? 300 : 142, verdict: stand === 'won' ? 'found' : null }] : [] };
+  return { ...base, map: { owed: stand === 'won' ? { item: 'cache_hasks_ford', qty: 3 } : null, caches: 3, cache: 'cache_hasks_ford', members: 2, now_ms: now, dig_at_ms: null, active: 4, low: false, level: 12, next_ms: open ? null : now + 40 * H, map } };
 };
 /** ...and for a hero in none: an invitation waits, one request is out. */
 export const clanless = { ok: true, me: UID, role: null, clan: null, price: 100000, members: [], invited: [], leadership: null,

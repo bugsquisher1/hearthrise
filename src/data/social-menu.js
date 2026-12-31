@@ -22,6 +22,7 @@ export const MENU_ENTRIES = Object.freeze([
   Object.freeze({ id: 'friend-add', label: 'Add friend', provider: 'friends', targets: Object.freeze(['player']) }),
   Object.freeze({ id: 'friend-remove', label: 'Remove friend', provider: 'friends', targets: Object.freeze(['player']), ask: 'Remove {name} from your friends?' }),
   Object.freeze({ id: 'party-invite', label: 'Invite to party', provider: 'party', targets: Object.freeze(['player']) }),
+  Object.freeze({ id: 'clan-invite', label: 'Invite to Clan', provider: 'clan', targets: Object.freeze(['player']) }),
   /* One of your own characters (its strip tab) that sits in a party: that character leaves it. */
   Object.freeze({ id: 'party-leave', label: 'Leave Party', provider: 'party', targets: Object.freeze(['player']) }),
   /* A seat of the party this hero leads, in town and in a hunt. */

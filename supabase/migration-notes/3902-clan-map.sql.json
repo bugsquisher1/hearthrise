@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-mjl2k8, 2026-12-31, for a release after v0.3.60): the Torn Map, behind the switch clan_map, off. Four tables, three client verbs, one cron row (hr-clan-map, every five minutes, returns at once while the switch is off). hr_clan_roster_more (3900) restated with one key more. After 3900 and 3901. PRE-EA SECURITY LIST: docs/design/redesign/13-security-list.md. EDGE: none. EDGE-ORDER: either."
+}

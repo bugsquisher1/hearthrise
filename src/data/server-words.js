@@ -76,6 +76,11 @@ export const PAST_LINES = Object.freeze({
 export const CLAN_LINES = Object.freeze({
   '{name} claimed leadership of the clan. {old} was away for {days} days.': '{name} claimed leadership of the clan. {old} was away for {days} days.',
   '{name} claimed leadership of the clan.': '{name} claimed leadership of the clan.',
+  '{name} joined the clan.': '{name} joined the clan.',
+  '{name} found a torn map.': '{name} found a torn map.',
+  '{name} shared a piece of the torn map.': '{name} shared a piece of the torn map.',
+  '{name} dug in the wrong place.': '{name} dug in the wrong place.',
+  '{name} dug up the clan\'s treasure.': '{name} dug up the clan\'s treasure.',
 });
 
 /** The server's names inside a line. */

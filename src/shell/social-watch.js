@@ -13,15 +13,20 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { pathShows } from '../session/path-sections.js';
+import { levelOf } from '../session/character-sections.js';
+import { alertsResidueOf } from './alert-prefs.js';
 import { t } from '../render/player-text.js';
 import { lateImport } from '../utils/late-import.js';
 import { DEVICE_PREF } from '../render/device-prefs.js';
 import { whisperWords } from './private-chat.js';
 
+/* the Level a hero has before its account is told of open clans: the first days are the player's own */
+const CLAN_LEVEL = 10;
+
 /* the clan's reads load on need, by URL, as the alerts' Accept asks for them (widgets/alerts.js CLAN_INTENTS; SITE-10) */
 const CLAN_INTENTS = new URL('../session/clan-intents.js', import.meta.url).href + new URL(import.meta.url).search;
 
-const CLAN_ALERTS = Object.freeze({ invite: 'clan.invite_alert', removed: 'clan.removed_alert', request: 'clan.request_alert', accepted: 'clan.accepted_alert' });
+const CLAN_ALERTS = Object.freeze({ invite: 'clan.invite_alert', removed: 'clan.removed_alert', request: 'clan.request_alert', accepted: 'clan.accepted_alert', joined: 'clan.joined_alert', map: 'clan.map_alert', mapfound: 'clan.found_alert' });
 /** A clan's word in the alert's own words (1127-clan-nudge.sql's payload). Pure. */
 export function clanAlertWords(w) {
   const name = (w.tag ? '[' + w.tag + '] ' : '') + w.clan;
@@ -38,9 +43,11 @@ export function mountSocialWatch(account, alerts) {
   /* AN INVITE MADE WHILE THIS PAGE WAS CLOSED (first-hour audit 2026-12-18): while the Path keeps the Clan window shut and nothing here opens it,
      the server is asked once a page which clans invite this account (clan-intents.js readRoster, social-session.js clanDoor). A MEMBER IS ASKED FOR TOO (1572-clan-basics.sql): a leader who was away when
      someone asked to join, and a clan whose leader stopped playing, hear it here once a page. */
+  /* ...and an account in none, from Level 10, until it has been told once that open clans are playing (3900-clan-doors.sql `open_clans`) */
+  const lonely = () => account.characters().some((o) => (levelOf(o) || { level: 0 }).level >= CLAN_LEVEL) && !account.characters().some((o) => (alertsResidueOf(o).seen || []).includes('clanopen'));
   let clansAsked = false;
   function askClans() {
-    if (clansAsked || !social.chat || social.chat.loading || (!social.chat.clan && pathShows(account.characters(), account)('clan'))) return;
+    if (clansAsked || !social.chat || social.chat.loading || (!social.chat.clan && pathShows(account.characters(), account)('clan') && !lonely())) return;
     clansAsked = true;
     lateImport(CLAN_INTENTS).then((m) => m.readRoster(account).then((r) => {
       const cs = viewed();
@@ -74,7 +81,7 @@ export function mountSocialWatch(account, alerts) {
   let n = 0;   // each push is news: a renewed invite says it again
   function clanWord(w) {
     const cs = viewed();
-    if (!cs) return;
+    if (!cs || !CLAN_ALERTS[w.kind]) return;   // a scrap shared or a wrong dig: Clan Chat says it, and an open Clan window reads again
     const id = (w.kind === 'invite' ? 'claninvite:' + w.clanId : 'clan' + w.kind + ':' + w.clan) + ':' + Date.now() + ':' + (++n);
     if (w.kind === 'invite' && w.clanId) alerts.say(cs, { id, kind: 'claninvite', session: null, clanId: w.clanId, transient: true, text: clanAlertWords(w) });
     else if (w.kind !== 'invite') alerts.say(cs, { id, kind: 'clan', session: null, transient: true, text: clanAlertWords(w) });

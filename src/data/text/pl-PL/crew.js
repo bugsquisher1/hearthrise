@@ -186,6 +186,7 @@ export const CREW = {
   cl_found: 'Załóż klan',
   cl_officers: 'Oficerowie',
   cl_membership: 'Nabór',
+  cl_active: 'Polowali w ciągu 3 dni',
   cl_no_match: 'Brak pasujących klanów',
   cl_none: 'Brak klanów',
   cl_asked: 'Prośba wysłana',

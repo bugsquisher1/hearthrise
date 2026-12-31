@@ -935,6 +935,13 @@ export const REFUSAL_WORDS = Object.freeze({
   clan_boss_no_claims: 'Claims are closed',
   clan_boss_short: 'Not enough fight time or Rat King defeats to claim',
   clan_boss_no_piece: 'That piece is not in the Spoils',
+  /* The Torn Map (3902-clan-map.sql: hr_clan_map_share, _dig and _collect). */
+  clan_map_closed: 'The Torn Map is not open',
+  clan_map_none: 'No torn map right now',
+  clan_map_no_scrap: 'No scrap to share',
+  clan_map_no_foe: 'That creature is not on this map',
+  clan_map_ruled_out: 'Creature already ruled out',
+  clan_map_dig_wait: 'Next dig not ready',
   /* The Unmarked Catacombs' descent (2027-05-08-catacombs.sql: hr_catacomb_start, the wing row's Level). Drafts for the Catacombs tab's lane. */
   catacomb_level: 'Level too low for the Catacombs',
   catacomb_party_level: 'Party member\'s Level too low for the Catacombs',

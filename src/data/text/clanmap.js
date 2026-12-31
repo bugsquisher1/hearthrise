@@ -1,0 +1,62 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/data/text/clanmap.js — THE TORN MAP'S PAGE, IN WORDS (src/shell/windows/clan-map-pane.js), read by t('clanmap.<key>').
+// Every number is the server's.
+// ════════════════════════════════════════════════════════════════════════
+export const CLAN_MAP_TEXT = Object.freeze({
+  tab: 'Torn Map',
+  /* the scraps: what each says of the creature on the treasure */
+  not_shared: 'Not Shared',
+  fact_family: 'Family',
+  fact_weapon: 'Weak to',
+  fact_element: 'Weak to',
+  fact_resists: 'Resists',
+  fact_wards: 'Resists',
+  fact_deals: 'Damage Type',
+  fact_ability: 'Ability',
+  fact_spawn: 'Spawn Rate',
+  fact_drop: 'Drops',
+  fact_over: 'Level',
+  fact_under: 'Level',
+  fact_tough: 'Health',
+  fact_frail: 'Health',
+  at_least: '{n} or more',
+  less_than: 'under {n}',
+  yes: 'Yes',
+  no: 'None',
+  /* the creatures a map can lead to */
+  creatures: 'Possible Creatures',
+  ruled_out: 'Ruled Out',
+  to_dig: 'Defeats to Dig',
+  /* digs */
+  digs: 'Digs',
+  found: 'Treasure Found',
+  right_ground: 'Right Ground',
+  wrong_ground: 'Wrong Ground',
+  start_dig: 'Start Dig',
+  change_dig: 'Change Dig',
+  change_ask: 'Change to {monster}? Progress on {old} is lost.',
+  dig_started: 'Dig started: defeat {n} {monster} in any hunt.',
+  next_dig: 'Next Dig',
+  /* the scraps' presses */
+  share: 'Share Scraps',
+  share_one: 'Share Scrap',
+  shared: 'Shared with the clan',
+  auto_share: 'Scraps Shared In',
+  /* the map */
+  found_by: 'Found By',
+  expires: 'Expires In',
+  next_map: 'Next Map In',
+  treasure: 'Treasure',
+  expired: 'Expired',
+  hunting: 'Members Hunting This Week',
+  highest: 'Required Level',
+  of: '{n} / {of}',
+  chest: 'Treasure Chest',
+  reward: 'Reward',
+  chest_for: 'For each member who shared a scrap or finished a dig.',
+  chest_value: '{item} ×{n}',
+  dig_tip: 'Defeats count for the hero with the most. The right creature opens the chest. The wrong one shows whether its hunting ground was right.',
+  collect: 'Collect Chest',
+  got: 'Sent to Storage: {item} ×{n}',
+  waiting: 'The next map turns up during a member\'s hunt.',
+});

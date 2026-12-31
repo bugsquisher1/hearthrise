@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-mjl2k8, 2026-12-31, for a release after v0.3.60): clan cards say who is active, the browser lists active clans first, a clanless player reads how many clans are open, and a new member is one line in clan chat. hr_clan_card restated, hr_clan_browser and hr_clan_roster spliced over pinned bodies. No client verb, no value. EDGE: none. EDGE-ORDER: either."
+}

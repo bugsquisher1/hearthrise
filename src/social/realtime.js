@@ -44,9 +44,10 @@ const INBOX = /^(party|clan):[0-9a-f-]{36}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const lineOf = (m) => (m && m.payload && m.payload.line) || null;
 /** A clan's word as the server wrote it (1127-clan-nudge.sql): { kind, clan, tag, clanId, by }, or null: an invite, a removal, a
-    request to join this account's clan, or its own request accepted (1572-clan-basics.sql). Words only: an Accept
+    request to join this account's clan, or its own request accepted (1572-clan-basics.sql), a new member (3900), or the
+    Torn Map's news (3902-clan-map.sql). Words only: an Accept
     is the ordinary join verb, which the server decides afresh. Pure. */
-const CLAN_WORDS = Object.freeze(['invite', 'removed', 'request', 'accepted']);
+const CLAN_WORDS = Object.freeze(['invite', 'removed', 'request', 'accepted', 'joined', 'map', 'mapshare', 'mapdug', 'mapfound']);
 export function clanWordOf(m) {
   const p = m && m.payload;
   const s = (v, n) => (typeof v === 'string' && v && v.length <= n ? v : null);

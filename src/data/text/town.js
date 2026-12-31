@@ -32,6 +32,12 @@ export const TOWN_TEXT = Object.freeze({
     requests_alert: Object.freeze({ one: '1 request to join {name}', other: '{count} requests to join {name}' }),
     accepted_alert: '{by} accepted the request to join {name}',
     claim_alert: 'The leader of {name} is absent. You can claim leadership.',
+    /* 3900-clan-doors.sql and 3902-clan-map.sql: a new member, open clans for an account in none, and the Torn Map found and solved */
+    joined_alert: '{by} joined {name}',
+    open_alert: Object.freeze({ one: '1 open clan has active members', other: '{count} open clans have active members' }),
+    map_alert: 'Torn map found by {by}',
+    found_alert: 'Clan treasure found by {by}',
+    chest_alert: 'Treasure Chest ready to collect',
     /* ── THE PRESENCE STRIP (MM-20), on a ground's page ── */
     strip_count: Object.freeze({ one: '1 other party is hunting {ground}', other: '{count} other parties are hunting {ground}' }),
     /* the viewer's own party is set on this ground (QA pass 4: a joiner read "No other party" beside its own party), counted with the rest */

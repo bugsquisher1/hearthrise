@@ -18,8 +18,10 @@
 import { BOSS_DOWN, BOSS_MEET, HERO_DOWN, HIT_STOP, LEADER_DOWN, SCATTER, THROWN } from '../data/fight-feel.js';
 import { STRONG_FROM } from '../data/fx-tier.js';
 import { PROJECTILE } from '../data/hunt-vfx.js';
-import { lastBlowPixels, motePixels, roarPixels } from '../render/boss-fall-marks.js';
 import { slamPixels } from '../render/big-move-marks.js';
+import { late, loadMarks } from './marks-door.js';
+
+const lastBlowPixels = late('lastBlowPixels'), motePixels = late('motePixels'), roarPixels = late('roarPixels');   // (loaded after the town: marks-door.js)
 
 /** How far into his fall clip a boss is, `age` ms after his last breath. */
 export const bossFallAge = (age) => Math.max(0, age - BOSS_DOWN.stopMs) * BOSS_DOWN.slow;
@@ -34,6 +36,7 @@ export const heroLandMs = (fallMs) => heroFallMs(fallMs * HERO_DOWN.landAt);
 export const heroVeil = (age) => { const [up, hold, down] = HERO_DOWN.veil; return HERO_DOWN.dim * Math.max(0, Math.min(1, age / up, (up + hold + down - age) / down)); };
 
 export function createFightFeel() {
+  loadMarks();
   const stops = new Map();    // unit -> { at, ms }: the pose it holds
   const blows = new Map();    // struck unit -> the last blow that did it harm: { u, dot, hard }
   const thrown = new Map();   // fallen unit -> { at, far, dx, dy }

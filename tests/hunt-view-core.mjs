@@ -63,6 +63,7 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 
 async function load(base) {
   const u = (p) => import(pathToFileURL(join(base, p)).href + V);
+  await (await u('src/hunt-view/marks-door.js')).loadMarks();   // the pictures that load after the town, in before the first frame
   return {
     T: await u('src/hunt-view/timeline.js'),
     P: await u('src/hunt-view/pulls.js'),

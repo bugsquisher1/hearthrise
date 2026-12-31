@@ -15,8 +15,10 @@ import { PACK_PASS, packFx, packHops, spunTo } from './pack-ultimates-fx.js';
 import { ABILITIES } from '../data/abilities.js';
 import { STATUSES } from '../data/statuses.js';
 import { BIG_MOVE_LOOK, FIRE, GRIT, blastPixels, slamPixels } from '../render/big-move-marks.js';
-import { boltPixels, dustPixels, glassPixels, reapPixels, standPixels, streakPixels, toadPixels, wardPixels } from '../render/last-ultimate-marks.js';
 import { chainPixels } from '../render/reap-marks.js';
+import { late } from './marks-door.js';
+
+const boltPixels = late('boltPixels'), dustPixels = late('dustPixels'), glassPixels = late('glassPixels'), reapPixels = late('reapPixels'), standPixels = late('standPixels'), streakPixels = late('streakPixels'), toadPixels = late('toadPixels'), wardPixels = late('wardPixels');   // (loaded after the town: marks-door.js)
 
 const TAU = Math.PI * 2, clamp = (v) => Math.max(0, Math.min(1, v)), smooth = (k) => k * k * (3 - 2 * k);
 const PUFF = Object.freeze(['flame-hot', 'venom', 'venom', 'toad', 'toad-dark']), GLASS_MS = 520, BOLT_MS = 150, REAP_MS = 1200, REAP_GAP_MS = 1100;

@@ -154,6 +154,7 @@ process.on('exit', () => rmSync(PLAY, { recursive: true, force: true }));
 
 async function load(base) {
   const u = (p) => import(pathToFileURL(join(base, p)).href + V);
+  await (await u('src/hunt-view/marks-door.js')).loadMarks();   // the pictures that load after the town, in before the first frame
   await (await u('src/hunt-view/pack-door.js')).loadPacks();   // the packs at rest, in before the first frame
   return {
     C: await u('src/session/character-session.js'),

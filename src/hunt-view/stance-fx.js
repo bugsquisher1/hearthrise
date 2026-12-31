@@ -4,7 +4,9 @@
 //        axe's none at all, so Grudge, Bristle and Red Wager were a name over a hero who did nothing.
 //   ST-2 IT STANDS ROUND THE HERO, NEVER ON IT: the half behind is drawn under the units (`low`), the half before stays low at the feet.
 //   ST-3 IT TAKES THE PLACE OF THE CLASS'S GLINT, never joins it, so a cast costs no more effects than before but its back half.
-import { coalPixels, dropPixels, piecePixels, puffPixels, ripplePixels } from '../render/stance-marks.js';
+import { late } from './marks-door.js';
+
+const emberPixels = late('emberPixels'), dropPixels = late('dropPixels'), piecePixels = late('piecePixels'), puffPixels = late('puffPixels'), ripplePixels = late('ripplePixels');   // (loaded after the town: marks-door.js)
 
 const pieces = (kind) => ({ life: 1000, draw: (x, y, age, life, half, alpha) => piecePixels(x, y, age, life, kind, half, alpha) });
 const ripple = (from, to, tones, life = 650) => ({ life, draw: (x, y, age, l, half, alpha) => ripplePixels(x, y, age, l, from, to, tones, half, alpha) });
@@ -19,7 +21,7 @@ export const STANCE_FX = Object.freeze({
   dug_in: pieces('clod'),
   thorn_ward: { ...pieces('briar'), on: 't' },
   protective_ward: { ...pieces('stone'), on: 't' },
-  grudge: { life: 1000, draw: coalPixels },
+  grudge: { life: 1000, draw: emberPixels },
   red_wager: { life: 900, draw: dropPixels },
   slip_away: { life: 620, draw: puffPixels },
   shelter: ripple(10, 96, ['spark', 'ember', 'dust', 'dust-dark'], 760),

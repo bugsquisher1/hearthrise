@@ -50,7 +50,7 @@ export const piecePixels = (x, y, age, life, kind, half, alpha) => sheet(alpha, 
 });
 
 /** A low fire round the feet (x, y) that climbs the body, at `age` of `life` ms. */
-export const coalPixels = (x, y, age, life, half, alpha) => sheet(alpha, (put) => {
+export const emberPixels = (x, y, age, life, half, alpha) => sheet(alpha, (put) => {
   const k = age / life, on = clamp(Math.min(age / 120, (1 - k) * 3));
   if (on <= 0) return;
   for (let i = 0; i < 16; i++) {

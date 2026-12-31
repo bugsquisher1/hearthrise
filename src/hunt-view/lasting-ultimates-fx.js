@@ -10,8 +10,10 @@ import { ABILITIES } from '../data/abilities.js';
 import { PROJECTILE } from '../data/hunt-vfx.js';
 import { STATUSES } from '../data/statuses.js';
 import { BIG_MOVE_LOOK, FIRE, GRIT, axePixels, blastPixels, clangPixels, javelinPixels, slamPixels } from '../render/big-move-marks.js';
-import { crackPixels, mantlePixels, wickPixels } from '../render/lasting-ultimate-marks.js';
 import { coalPixels, lickPixels } from '../render/ultimate-marks.js';
+import { late } from './marks-door.js';
+
+const crackPixels = late('crackPixels'), mantlePixels = late('mantlePixels'), wickPixels = late('wickPixels');   // (loaded after the town: marks-door.js)
 
 const TAU = Math.PI * 2, clamp = (v) => Math.max(0, Math.min(1, v)), smooth = (k) => k * k * (3 - 2 * k);
 /* the axes (LA-2): how far out they circle, tiles, how flat, one turn, and the way out and home, ms */

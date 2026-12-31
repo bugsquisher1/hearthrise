@@ -35,6 +35,7 @@ const VQ = sourceQuery(ROOT);
 
 async function rules(base) {
   const u = (p) => import(pathToFileURL(join(base, p)).href + VQ);
+  await (await u('src/hunt-view/marks-door.js')).loadMarks();   // the pictures that load after the town, in before the first frame
   const [F, D, R, J, P, S, T, ST, A, V] = await Promise.all(['src/hunt-view/fight-feel.js', 'src/data/fight-feel.js', 'src/render/boss-fall-marks.js', 'src/hunt-view/combat-juice.js', 'src/world/core/plates.js', 'src/hunt-view/scene-pose.js', 'src/data/fx-tier.js', 'src/hunt-view/stance-fx.js', 'src/data/abilities.js', 'src/data/hunt-vfx.js'].map(u));
   const fails = [], ok = (id, is, said) => { if (!is && !fails.some((f) => f.startsWith(id))) fails.push(id + ' ' + said); };
   const { FX_TIER } = T, me = 1, mate = 2, rat = 101, at = 1000, on = true;

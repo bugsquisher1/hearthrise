@@ -160,6 +160,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/world/weapon-glow.js':'src/world/weapon-glow-door.js imports the weapon glow by URL on the first frame that draws a hero with a shown glow (lane/gl3-glow-client)',
   'src/world/extras.js': 'src/world/extras-door.js imports the town\'s painted ground, its walks to Storage and the heroes\' edge by URL beside the first scene\'s sheets (the town\'s boot path, 2026-12-26)',
   'src/world/town-moments.js': 'src/world/extras.js imports the town\'s small funny moments by URL as the first town scene is made (2026-12-26)',
+  'src/render/late-marks.js': 'src/hunt-view/marks-door.js imports the pictures of a boss\'s fall, the stances and the later Ultimates by URL once the page is idle, or as the first hunt scene is made (2026-12-31)',
   'src/hunt-view/pack-life.js': 'src/hunt-view/pack-door.js imports what a resting pack does by URL once the page is idle, or as the first hunt scene is made (2026-12-26)',
   'src/world/hunt-maps.js': 'src/world/hunt-door.js imports the hunting grounds\' maps by URL behind the town, or first when the hero is in a fight (lane/town-perf-1217)',
   'src/shell/windows/inventory/index.js': 'src/shell/renderers.js imports the Inventory by URL on the window\'s first open (the town\'s boot path, 2026-12-22)',

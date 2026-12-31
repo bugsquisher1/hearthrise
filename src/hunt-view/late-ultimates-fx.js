@@ -12,9 +12,10 @@
 import { ABILITIES } from '../data/abilities.js';
 import { STATUSES } from '../data/statuses.js';
 import { INK as INK_ACTS } from '../core/hunt/pack-state.js';
-import { streakPixels } from '../render/last-ultimate-marks.js';
 import { BIG_MOVE_LOOK, FIRE, GRIT, blastPixels, slamPixels } from '../render/big-move-marks.js';
-import { chaffPixels, crossPixels, kegPixels, leafPixels, returnPixels, spearPixels, strawPixels, supperPixels, warmPixels, wheelPixels } from '../render/late-ultimate-marks.js';
+import { late } from './marks-door.js';
+
+const streakPixels = late('streakPixels'), chaffPixels = late('chaffPixels'), crossPixels = late('crossPixels'), kegPixels = late('kegPixels'), leafPixels = late('leafPixels'), returnPixels = late('returnPixels'), spearPixels = late('spearPixels'), strawPixels = late('strawPixels'), supperPixels = late('supperPixels'), warmPixels = late('warmPixels'), wheelPixels = late('wheelPixels');   // (loaded after the town: marks-door.js)
 
 const clamp = (v) => Math.max(0, Math.min(1, v)), smooth = (k) => k * k * (3 - 2 * k);
 /* the ride (LG-1), shares of its time: there, the kick, on the way home; how high it flies there and back, art px */

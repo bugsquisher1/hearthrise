@@ -6,7 +6,9 @@
 //   PK-3 LOOSE BINDING: the book bursts at the mage, and its pages whirl round the one that is cursed before they fly to the others (big-moves.js HM-10).
 import { STATUSES } from '../data/statuses.js';
 import { BIG_MOVE_LOOK, FIRE, GRIT, blastPixels, javelinPixels, shadePixels, slamPixels } from '../render/big-move-marks.js';
-import { gustPixels, leafPixels } from '../render/late-ultimate-marks.js';
+import { late } from './marks-door.js';
+
+const gustPixels = late('gustPixels'), leafPixels = late('leafPixels');   // (loaded after the town: marks-door.js)
 
 const clamp = (v) => Math.max(0, Math.min(1, v)), smooth = (k) => k * k * (3 - 2 * k), off = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 /* the launch: how fast the bolt goes, ms a tile, and the burst spreads; how high they go, art px; up and down, ms */

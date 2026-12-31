@@ -6,7 +6,7 @@
 //
 //   PN-1  Your First Rare is the whole page: its words inside it, its press at the foot under the thumb
 //   PN-2  First Steps Complete is too, with all a last step ever paid, and its ground's picture stays inside the page
-//   PN-3  a boss's card stands over the box, clear of the bottom, its press under the thumb (it lay under the box, and the next lesson waited behind it)
+//   PN-3  a boss's card stands over the box, clear of the bottom, its press under the thumb whatever fell (it lay under the box, and the next lesson waited behind it)
 //   PN-4  a food or drink no hero uses is named whole in Storage over a press as wide as the page; a held finger opens a stack's options and moves nothing
 //   PN-5  Add to Queue works on Work's board and the jobs lined up stand in it, each with a press a thumb can hit
 //   PN-6  the Depth Guide opens as a page: three leaves, each read to its end, and Close
@@ -28,6 +28,7 @@
 //   PN-23 another player's Character Profile: the hero stands whole in its alcove, Actions in reach, and the title names nobody else
 //   PN-9  the Tower is one page with Enter Tower at its foot, nothing of it over another; the Hearth Chest shows its key and chances first, then what it holds, a page wide
 //   PN-24 Inventory in a hunt: a cache looked at and left opens on the bag again, and Hunt Loot shows its finds, each with its rule beside it, upright and sideways
+//   PN-25 the last First Step with a hero at a job, sideways: Stop Job stands whole under the lesson that names it
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-77 | The coming update on the new phone screens - First Rare, First Steps, boss card, Work Queue, Depth Guide, Comparison
 // ci-run: node tests/phone-moments.mjs
@@ -99,6 +100,9 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
       const lay = await o.page.evaluate(() => { const c = document.querySelector('.bc').getBoundingClientRect(), foot = document.querySelector('.ph-base').getBoundingClientRect(), box = document.querySelector('.ph-strip'); return { over: Math.round(c.bottom - foot.top), top: Math.round(c.top), box: !!box && getComputedStyle(box).visibility !== 'hidden' && box.getClientRects().length > 0, notice: getComputedStyle(document.querySelector('.hs-widget.is-alerts')).visibility !== 'hidden' }; });
       if (lay.over > 0 || lay.top < 0 || lay.box || lay.notice) o.say('the card ' + JSON.stringify(lay));
       if (await o.page.evaluate(() => [...document.querySelectorAll('.bc button')].some((e) => e.getClientRects().length))) await o.press('.bc button', 24);
+      /* a first hunt's boss drops a piece a hero: View Report stays on the card under all of it (played 2026-12-31: it lay under the bottom) */
+      const next = await o.page.evaluate(() => { const b = document.querySelector('.bc-next'), more = document.createElement('p'); b.hidden = false; b.textContent = 'View Report'; more.style.height = '260px'; b.before(more); const r = b.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return at === b && r.height >= 40 ? '' : Math.round(r.top) + ' to ' + Math.round(r.bottom) + ' under ' + (at && at.className); });
+      if (next) o.say('View Report stands ' + next);
     }
     await o.ctx.close();
   }
@@ -209,6 +213,16 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
         const lay = await o.page.evaluate((w) => { const box = (q) => document.querySelector(w + q).getBoundingClientRect(), order = ['.hf-risks', '.hw-limit', '.hf-pen', '.hd-depth'].map(box); return { down: order.every((r, i) => !i || r.top >= order[i - 1].bottom - 1), page: Math.round(box('.hw-hd-foot').top - box('.hw-hd-page').top) }; }, W);
         if (!lay.down || lay.page < viewport.height * 0.36) o.say('the Overview: ' + JSON.stringify(lay));
       }
+    }
+    await o.ctx.close();
+  }
+
+  if (runs('PN-25')) for (const [viewport, lang] of [[{ width: 734, height: 343 }, ''], [{ width: 734, height: 343 }, 'pl-PL'], [UPRIGHT, 'pt-BR']]) {
+    const o = await enter('PN-25', lang, viewport, (e) => { rest(e); e.quests = { claimed: STEPS.slice(0, -1), open: [{ id: LAST, done: false, gives: PAYS }], led: true }; e.trade_jobs = tradeJobsFixture(e.now, { cooking: 1 });
+      e.trade_jobs.job = { id: 'j1', recipe: 'meal_b0', name: 'Cook Shrimp', face: 'cooked_shrimp', trade: 'cooking', count: 20, amount: 20, fee: 0, started_at: e.now, ends_at: new Date(Date.parse(e.now) + 60 * 60000).toISOString(), due: false, landed: { tries: 0, made: 0 } }; }), stop = '[data-hs-win="hunts"] [data-hs-act="stop-jobs"]';
+    if (await menu(o, 'hunts')) {
+      if (!await wait(o.page, (q) => { const b = document.querySelector(q); return !!b && b.hasAttribute('data-coach-ring'); }, stop, 9000)) o.say('CONTROL the lesson points at no Stop Job');
+      await o.page.waitForTimeout(600); await shot(o.page, 'stop-' + viewport.width + (lang || 'en')); await o.press(stop, 28);
     }
     await o.ctx.close();
   }
@@ -429,6 +443,7 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     await o.page.locator('.hw-pick .hw-primary, [data-hs-act="cache-open"]').first().tap({ timeout: 5000 }).catch(() => o.say('CONTROL no Open on the cache'));
     if (!await wait(o.page, (w) => { const b = document.querySelector(w + '[data-hs-act="cb-open"]'); return !!b && /2.?060/.test(b.textContent); }, W, 8000)) { await shot(o.page, 'cache-none-' + viewport.width); o.say('CONTROL Open says no price'); }
     else {
+      await wait(o.page, () => !document.getAnimations().some((x) => x.playState === 'running' && x.effect.getComputedTiming().endTime !== Infinity), null, 4000);   // it is read once it has opened, on a slow machine too
       await shot(o.page, 'cache-shut-' + viewport.width + (lang || 'en')); await o.press(W + '[data-hs-act="cb-open"]', 44); await o.wide(W + '.cb-head'); await o.wide(W + '.cb-inside');
       await o.page.locator(W + '[data-hs-act="cb-open"]').tap(); if (!await wait(o.page, (w) => document.querySelectorAll(w + '.cb-offer').length === 3, W, 8000)) o.say('CONTROL no three rewards');
       await o.page.waitForTimeout(1500); await shot(o.page, 'cache-open-' + viewport.width + (lang || 'en')); await o.wide(W.trim());
@@ -485,6 +500,8 @@ const MUTANTS = [
   ['PN-16 the Story leaves the page', L, '.bt > .bt-top > .ik-tabs { flex: 1 1 0; min-width: 0; }', '.bt > .bt-top > .ik-tabs { flex: none; }'],
   ['PN-20 held sideways, a lesson stands on top of the hero card', 'src/styles/phone.css', 'right: calc(min(420px, 60vw) + 2px); bottom: calc(var(--ph-foot) + 14px);', ''],
   ['PN-3 a notice lies over the boss card', 'src/styles/phone.css', ', :has(.bc:not([hidden]))) #app .hs-widget.is-alerts', ') #app .hs-widget.is-alerts'],
+  ['PN-3 View Report goes under the bottom', M, '.bc-next:not([hidden]) { position: sticky; bottom: 0;', '.bc-next:not([hidden]) { position: relative; bottom: 0;'],
+  ['PN-25 Start Hunt, off, lies over Stop Job', L, '> .hw-hunt-enter:disabled { display: none; }', '> .hw-hunt-enter:disabled { color: inherit; }'],
   ['PN-24 held sideways, Hunt Loot keeps the bag\'s tabs over it', 'src/styles/phone-pages.css', '> .iv-view > .iv-page:not([hidden])) > .iv-tabs { display: none; }', '> .iv-view > .iv-page:not([hidden])) > .iv-tabs { color: inherit; }'],
   ['PN-24 a find\'s rule falls under it', 'src/styles/phone-pages.css', '.hw-loot-row { display: grid;', '.hw-loot-row { gap: 0;'],
   ['PN-23 a low page cuts the hero', 'src/styles/phone-lists.css', '.so-pf { grid-template-columns: 148px minmax(0, 1fr); align-content', '.so-pf { align-content'],

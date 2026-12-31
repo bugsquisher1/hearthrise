@@ -29,6 +29,10 @@
 :root[data-ui="iron"] .is-iron .hi-tower > b { flex: 1 0 100%; font: 700 var(--t-body)/1.3 var(--f-display); letter-spacing: .02em; color: var(--k-ember-3); }
 :root[data-ui="iron"] .is-iron .hi-tower > small { font: inherit; }
 :root[data-ui="iron"] .is-iron .hi-tower.is-shut > b { color: var(--k-count); }
+/* below its Level the Tower waits under the grounds: it stood first in the list of a hero who can't enter it (played 2026-12-31) */
+:root[data-ui="iron"] .is-iron .hi-tower.is-shut { order: 1; margin-block: calc(3 * var(--m-ap)) 0; }
+/* THE MILL CELLAR IS THE TUTORIAL'S, never a hunt to choose (Tyler 2026-12-25): its page has no Depth, no Depth Limit, no records, no preparation and no plan */
+:root[data-ui="iron"] .is-iron .hw-hunt-detail[data-tutorial] :is(.hd-depth, .hd-perf, .hw-stance, .hw-plan-here, .hw-hd-tab[data-tab="prep"], .hw-hd-tab[data-hs-act="to-ready"]) { display: none; }
 :root[data-ui="iron"] .is-iron .hi-tower:is(:hover, :focus-visible) { filter: brightness(1.12); }
 :root[data-ui="iron"] .is-iron .hi-tower:focus-visible { outline: 1px solid var(--k-btn-sel); outline-offset: calc(-2 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron .hw-hunt-head { margin: calc(4 * var(--m-ap)) 0 calc(2 * var(--m-ap)); }
@@ -129,7 +133,7 @@
 :root[data-ui="iron"] .hmap-pin[data-ink="out"] .hmap-name { color: var(--k-mk-page-lo); }
 :root[data-ui="iron"] .hmap-pin:is(:hover, :focus-visible) .hmap-name { color: var(--k-mk-plate-ink); text-decoration: underline; text-underline-offset: 2px; }
 :root[data-ui="iron"] .hmap-pin.is-picked { z-index: 2; }
-:root[data-ui="iron"] .hmap-pin.is-picked .hmap-name { background: var(--k-map-wax); color: var(--k-map-slip); text-shadow: none; box-shadow: 0 0 0 2px var(--k-mk-hide-3); }
+:root[data-ui="iron"] .hmap-pin.is-picked .hmap-name { background: var(--k-map-ink); color: var(--k-map-slip); text-shadow: none; box-shadow: 0 0 0 2px var(--k-mk-hide-3); }
 :root[data-ui="iron"] .hmap-pin:focus-visible { outline: none; }
 :root[data-ui="iron"] .hmap-pin:focus-visible .hmap-name { outline: 2px solid var(--k-map-wax); outline-offset: 2px; }
 :root[data-ui="iron"] .hs-win .hmap-pin[data-coach-ring][data-coach-ring] { outline: none; animation: none; }

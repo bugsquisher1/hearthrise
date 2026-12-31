@@ -244,8 +244,8 @@
   :root[data-ph-page="configure-action"] #app #panel-world .cfa-foot.cfa-foot > .cfa-say { flex: 1 1 0; }
   :root[data-ph-page="talents"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .itl-pop:has(> .itl-three) > :not(.itl-three, .itl-act) { display: none; }
   :root[data-ph-page="talents"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .itl .itl-pop > .itl-three { max-height: calc(100dvh - var(--ph-foot) - 128px); overflow: hidden auto; }   /* its gold frame stands whole, the trees move inside it */
-  /* Hunts under a lesson, a hero at a job: why the hunt can't start and its Stop Job take the Depth Limit's place (they lay under Start Hunt) */
-  :root[data-ph-page="hunts"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .hw-hd-foot:has(.hw-enter-holds:not([hidden])) .hf-risk { display: none; }
+  /* Hunts under a lesson, a hero at a job: why the hunt can't start and its Stop Job take the place of Start Hunt, off until then (they lay under it) */
+  :root[data-ph-page="hunts"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .hw-hd-foot:has(.hw-enter-holds:not([hidden])) > .hw-hunt-enter:disabled { display: none; }
   :root[data-ph-page="skills-trade"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .wk:has(.wk-left [data-coach-ring]) { display: flex; flex-direction: column; }
   /* Work under a lesson: what the lesson points at has the page, not the row of trades and the foot (nine pixels of the job to press were left) */
   :root[data-ph-page="skills-trade"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .wk-foot, :root[data-ph-page="skills-trade"] #app #panel-world .hs-win:has(> .hs-win-coach > .hs-pointer:not(.is-min)) .wk:has(.wk-left [data-coach-ring]) > .wk-rack { display: none; }

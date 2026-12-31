@@ -173,6 +173,16 @@ export function findsOnce(lines) {
   });
 }
 
+/** A line as it is drawn: a found piece's link says its Traits, so the ones listed after it in brackets go ("[Leather Chaps · Sluice Rush I] (Sluice Rush I)",
+ *  a fresh player, 2026-12-31); a list the link does not hold whole stays. Pure. */
+export function drawnParts(parts) {
+  const at = parts.findIndex((p) => p.piece && (p.piece.traits || []).length), traits = at < 0 ? 0 : parts[at].piece.traits.length;
+  if (!traits) return parts;
+  const end = parts.findIndex((p, i) => i > at && !p.piece && typeof p.text === 'string' && p.text.startsWith(')'));
+  if (end < 0 || !/^ \($/.test(parts[at + 1].text || '') || parts.slice(at + 2, end).filter((p) => p.text !== ' · ').length !== traits) return parts;
+  return [...parts.slice(0, at + 1), { ...parts[end], text: parts[end].text.slice(1) }, ...parts.slice(end + 1)];
+}
+
 /** An own find no server line tells, in that line's own words (hunting review 2026-12-23, H121): the finder, its standing in its ink, piece `p`
  *  (src/session/piece-sections.js) a link. Pure. */
 export function findParts(name, p) {

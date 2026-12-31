@@ -215,7 +215,7 @@
 :root[data-phone] #panel-world .hs-win-body > .hsum { box-sizing: border-box; height: 100%; min-height: 0; }
 :root[data-phone] #panel-world .hsum > .hsum-card.is-on { display: flex; flex-direction: column; box-sizing: border-box; height: 100%; }
 :root[data-phone] #panel-world .hsum-card > .rr-cols { display: flex; flex-direction: column; gap: 10px; flex: 1 1 0; min-height: 0; overflow: hidden auto; }
-:root[data-phone] #panel-world .rr-cols > .rr-left { contain: none; flex: none; overflow: visible; margin: 0; padding: 0; }
+:root[data-phone] #panel-world .rr-cols > .rr-left { contain: none; flex: none; overflow: visible; height: auto; mask-image: none; margin: 0; padding: 0; }
 :root[data-phone] #panel-world .rr-cols > .rr { flex: none; order: -1; width: 100%; overflow: auto hidden; scrollbar-width: none; }
 :root[data-phone] #panel-world .rr > * { width: 580px; }
 /* the party two by two, each hero over what the hunt gave them (Tyler on an iPhone, 2026-12-27: "Hunt report is hard to read"): it was a strip 580 px

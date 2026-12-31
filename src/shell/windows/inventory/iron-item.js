@@ -39,6 +39,7 @@ import { placeLink, patchParts } from '../../goto.js';
 import { pairAttrs, pairBtn } from '../../pair-view.js';
 import { traitAttr, traitAttrs } from '../../trait-tip.js';
 import { itemOf, ammoDamage } from '../../item-verdicts.js';
+import { saidLevel } from '../../gear-use.js';
 import { worksOn } from './works-on.js';
 import { stackHit, hitWords as clashWords, stackBrief, stackNames } from '../../trait-stack.js';
 import { hitsAfter, groundHit, changePct } from '../../hit-swap.js';
@@ -300,13 +301,13 @@ export function patchItem(root, st, ctx) {
   markup(pane.querySelector('.it-acts'), actsHtml(s, ctx, sub, { rows, mine, price, slim: at.slim, brief: wide && at.short, short: at.short, tiny: at.tiny }));
   const said = sc.msg && (sc.msgAt === 'item' || sc.msgAt === 'pick:' + sub.id);
   text(pane.querySelector('.hw-pick-why'), said ? sc.msg : '');
-  patchParts(pane.querySelector('.hw-pick-ways'), gear ? [] : usePlaces(sub.id).concat(wherePlaces(sub.id)).flatMap((p, i) => (i ? [', ', placeLink(p)] : [placeLink(p)])));
+  patchParts(pane.querySelector('.hw-pick-ways'), gear ? [] : usePlaces(sub.id).concat(wherePlaces(sub.id)).flatMap((p, i) => (i ? [i === usePlaces(sub.id).length ? '\n' : ', ', placeLink(p)] : [placeLink(p)])));   // what it is for, then where it drops, a line each
   versus(root, st, !sub.slot && mine && mine.worn ? { slot: mine.hero.slot, eq: mine.slot, x: sub.piece ? sub.piece.id : sub.id } : null);
   seatItem(root, pane, sub.key);
   tellHud(pane, ctx);
 }
 
-const itemLevel = (sub, st) => { const tp = sub.slot ? (temperStepsOf(st.cs) || {})[sub.slot] : null; return tp && Number.isInteger(tp.itemLevel) ? shownLevel(tp.itemLevel) + plusOf(sub.id, sub.piece) : shownLevel(itemOf(sub.piece || sub.id).il); };
+const itemLevel = (sub, st) => { const tp = sub.slot ? (temperStepsOf(st.cs) || {})[sub.slot] : null; return tp && Number.isInteger(tp.itemLevel) ? shownLevel(tp.itemLevel) + plusOf(sub.id, sub.piece) : saidLevel(sub.id, sub.piece || null); };
 /* the worn piece it is read against, marked on the doll: the pointer over it shows the two side by side (../../pair-view.js) */
 function versus(root, st, pair) {
   for (const s of root.querySelectorAll('.hw-doll > .hw-slot')) { const on = !!pair && s.getAttribute('data-slot') === pair.eq; cls(s, 'is-versus', on); for (const [k, v] of Object.entries(pairAttrs(pair || { slot: st.cs.slot, x: '' }))) attr(s, k, on ? v : null); }

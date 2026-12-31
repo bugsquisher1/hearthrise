@@ -106,6 +106,7 @@ export function standFor(doc, el) {
   const see = (q) => { const e = doc.querySelector(q); return e && e.getClientRects().length ? e : null; }, box = el.closest('[data-hs-widget]'), of = box && box.getAttribute('data-hs-widget');
   const win = el.closest('.hk-tasks, [data-hs-widget="tally"]') ? 'tally' : el.closest('.hs-launchers') && el.getAttribute('data-hs-open');
   if (win) return see('.ph-menu [data-hs-open="' + win + '"]') || see('.ph-base [data-win="' + win + '"]') || see('.ph-strip [data-win="' + win + '"]') || see('.ph-base [data-win="menu"]');
+  if (el.matches('[data-hs-act="rare-home"]')) return see('.rr-back:not([hidden])');   // a find open on the report covers its Return to Town: Back first
   if (!box || box.getClientRects().length && of !== 'hunt-topbar') return moreStand(el);
   const faces = [...doc.querySelectorAll('.ph-face')], face = faces.find((f) => f.classList.contains('is-on')) || null;
   if (face) attr(face, 'data-bar', of === 'action-bar' ? '1' : null);   // the ring asks for the bar behind this face (coach-ring.js doorWords)

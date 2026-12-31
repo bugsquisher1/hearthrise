@@ -23,7 +23,7 @@ export const BOSSFIGHT_TEXT = Object.freeze({
   shape_blast: 'Marked Ground',
   shape_group: 'Whole Party',
   summon_at: 'Summons at {pct}% HP',
-  adds_rule: 'Adds attack heroes other than the tank.',
+  adds_rule: 'Minions attack heroes other than the tank.',
   shield_rule: 'While any add stands, {boss} takes {pct}% less damage.',
   enraged_at: 'Enraged at {pct}% HP',
 

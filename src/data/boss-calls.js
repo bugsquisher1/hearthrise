@@ -114,7 +114,7 @@ export const BOSS_CALL_WORDS = Object.freeze({
   warnTitle: 'Call Out {boss}?',
   /* LABELS, one a line (Tyler 2026-11-14: "Recommended: 4+ players", "do it like that for everything outside of actual lore"); the note keeps line breaks. */
   warn: Object.freeze([
-    'Hits harder than on the ground\n50% HP: summons adds that target non-tanks{guard}\n25% HP: hits even harder\n{ends}',
+    'Hits harder than in its hunting ground\n50% HP: summons minions that target non-tanks{guard}\n25% HP: hits even harder\n{ends}',
   ]),
   /* {ends} by the room's Risk (src/core/hunt/room-fall.js): a death on Bold, a fall back on the two safe ones. A keyed hall's warning reads it too */
   warnEnds: Object.freeze({ dies: 'Ends if anyone dies', falls: 'Ends when the party retreats' }),
@@ -161,7 +161,7 @@ export const BOSS_CALL_WORDS = Object.freeze({
   /* A boss whose adds shield him (monsters.js phases.guardPm): the warning's {guard}, empty for one whose adds don't. */
   /* NO PER-BOSS CHALLENGE ADVICE (Tyler 2026-11-14: "the player should decide whether or not challenge should be on"; lane/d-march-balance re-fit
      the Chief and Krell so Challenge on and off are both fair, measured in their rows). The label says what the adds do, nothing to turn off. */
-  warnGuard: ' and shield the boss until the adds die',
+  warnGuard: ' and shield the boss until the minions die',
   cancel: 'Cancel',
   /* The status line while the call is out, and once he answers (alone: no party walks in with you). */
   calling: 'Calling {boss} out…',
@@ -194,24 +194,24 @@ export const BOSS_CALL_WORDS = Object.freeze({
     party_gold: '{who}: not enough gold for a fight',
   }),
   /* The boss bar (src/shell/widgets/boss-bar.js) past each line, the same words the world calls out (hunt-view/scene.js). */
-  bar: Object.freeze({ adds: 'Adds incoming', guarded: 'Shielded by adds', enrage: 'Enraged' }),
+  bar: Object.freeze({ adds: 'Minions incoming', guarded: 'Shielded by minions', enrage: 'Enraged' }),
   /* The combat log's line, after his name (src/hunt-view/combat-log.js), and what the world calls out over him (src/hunt-view/scene.js). */
-  log: Object.freeze({ adds: 'summons adds to attack non-tanks', guarded: 'summons adds to shield the boss and attack non-tanks', enrage: 'is enraged and hits harder' }),
-  shout: Object.freeze({ adds: 'Adds!', enrage: 'Enraged!' }),
+  log: Object.freeze({ adds: 'summons minions to attack non-tanks', guarded: 'summons minions to shield the boss and attack non-tanks', enrage: 'is enraged and hits harder' }),
+  shout: Object.freeze({ adds: 'Minions!', enrage: 'Enraged!' }),
   /* THE LOSING LINE (src/hunt-view/boss-loss.js): three labels, one a line: where it was lost, what this hero's bar did there, what answers it.
      {pct} his HP at the end; {n} the server's count. */
   loss: Object.freeze({
-    fell: Object.freeze({ first: 'Lost with the boss at {pct}% HP', adds: 'Lost with adds alive, boss at {pct}% HP', enrage: 'Lost with the boss enraged at {pct}% HP' }),
-    time: Object.freeze({ first: 'Time up, boss at {pct}% HP', adds: 'Time up, adds alive, boss at {pct}% HP', enrage: 'Time up, boss enraged at {pct}% HP' }),
+    fell: Object.freeze({ first: 'Lost with the boss at {pct}% HP', adds: 'Lost with minions alive, boss at {pct}% HP', enrage: 'Lost with the boss enraged at {pct}% HP' }),
+    time: Object.freeze({ first: 'Time up, boss at {pct}% HP', adds: 'Time up, minions alive, boss at {pct}% HP', enrage: 'Time up, boss enraged at {pct}% HP' }),
     fact: Object.freeze({ challenge: 'Challenge casts: {n}', heals: 'Heals cast: {n}', area: 'Area attacks cast: {n}', ate: 'Food eaten: {n}' }),
     /* Lost before his adds: what the party lacked, named off its own roles (boss-loss.js lackOf); a party with both is told nothing (QA pass 12:
        "Bring a healer" to a party that had two). */
     lacks: Object.freeze({ healer: 'Tip: Bring a healer', tank: 'Tip: Bring a tank', both: 'Tip: Bring a tank and a healer' }),
     /* What answers each later part of the fight, as a tip. */
     answer: Object.freeze({
-      adds: 'Tip: Use area abilities or set Target to Lowest HP to clear adds',
+      adds: 'Tip: Use area abilities or set Target to Lowest HP to clear minions',
       /* The add wave of a boss whose adds shield him (isGuarded): the one answer the table says decides it (warnGuard above, re-measured 2026-11-14). */
-      guarded: 'Tip: Kill the adds first and heal the heroes under attack',
+      guarded: 'Tip: Kill the minions first and heal the heroes under attack',
       enrage: 'Tip: Eat earlier and heal sooner below 25% HP',
       /* The enrage of a boss whose adds shield him (isGuarded): what he hits harder is the tank. */
       enrageGuarded: 'Tip: Eat earlier, heal sooner and wear better armor',

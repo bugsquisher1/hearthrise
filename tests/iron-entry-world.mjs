@@ -30,6 +30,7 @@ import { join, resolve as resolvePath } from 'node:path';
 import { openWorld } from '../tools/qa/local-world.mjs';
 import { launchOptions } from './_chrome.mjs';
 import { ENTRY_TEXT as W } from '../src/data/text/entry.js';
+import { OUTFITS, WEAPON_OUTFIT } from '../src/data/hunt-outfits.js';
 import { ENTRY as PT } from '../src/data/text/pt-BR/entry.js';
 import { ENTRY as PL } from '../src/data/text/pl-PL/entry.js';
 
@@ -149,6 +150,14 @@ try {
     }), [W.rule_1, W.rule_2, W.rule_3]);
     if (lost.length) hidden.push(set + ': ' + lost.join(' '));
   }
+  /* the one at the fire wears what that weapon's hero wears in the game (a fresh player, 2026-12-31: a hooded brawler stood for the Scythe, a reaper stood in town) */
+  const looks = {};
+  for (const set of ['club', 'scythe', 'spirit_blades', 'mage', 'grimoire', 'tank']) { await page.click('[data-id-set="' + set + '"]'); looks[set] = await page.evaluate(() => { const b = document.querySelector('.id-spot [aria-pressed="true"]'); return b && b.parentElement.dataset.look; }); }
+  const marked = () => page.evaluate(() => { const b = document.querySelector('.id-plaque .id-best'); return !!b && getComputedStyle(b).display !== 'none'; }), after = await marked();
+  await page.click('[data-id-set="club"]');
+  step('EW-3 Recommended stands under the Club alone', !after && await marked(), 'after Spirit Blades ' + after + ', with the Club ' + await marked());
+  const own = ['scythe', 'spirit_blades', 'grimoire'].filter((s) => looks[s] !== OUTFITS[WEAPON_OUTFIT[s]]);
+  step('EW-3 the hero at the fire wears the picked weapon\'s own look', !own.length && new Set(Object.values(looks)).size === 6, JSON.stringify([own, looks]));
   step('EW-3 the three lines on weapons stay in sight', !hidden.length, hidden.join(' | '));
   /* a square drawn under a pointer that rests opens nothing (Fable review 2026-12-23 B7: Mend's card stood over the colors as the screen opened) */
   const tip = () => page.evaluate(() => { const e = document.querySelector('.id-tip'); return !!e && !e.hidden; });
@@ -159,6 +168,13 @@ try {
   await page.waitForTimeout(500);
   step('EW-3 a card opens for a pointer that moves, none for one that rests', moved && !(await tip()), 'moved ' + moved + ', at rest ' + await tip());
   await page.click('[data-id-set="ranger"]');
+  /* the weapon just picked is told in the window: its card said it again and stood over a fighter (played 2026-12-31) */
+  await page.hover('[data-id-set="ranger"]', { position: { x: 20, y: 12 } });
+  await page.waitForTimeout(200);
+  const twice = await tip();
+  await page.hover('[data-id-set="mage"]');
+  await page.waitForTimeout(200);
+  step('EW-3 the picked weapon has no card over the fighters, another one has', !twice && await tip(), 'picked ' + twice + ', another ' + await tip());
   await page.fill('[name=hero]', 'x');
   await page.click('[data-id-enter]');
   const short = await says();
@@ -186,13 +202,18 @@ try {
       await page.waitForTimeout(500);
       const names = await page.evaluate(() => [...document.querySelectorAll('.id-plaque')].map((e) => { const b = e.getBoundingClientRect(); return { n: e.innerText.replace(/\s+/g, ' '), l: b.left, r: b.right, t: b.top, b: b.bottom }; }));
       if (names.length !== 5 || names.some((x) => !x.n)) lost12.push(at + 'CONTROL: ' + names.length + ' names');
+      /* each of the ten is on the figure that carries it: the Javelin and the Grimoire were on nobody (played 2026-12-31) */
+      if (lang === 'en') for (const w of ['Sword', 'Javelin', 'Club', 'Hatchets', 'Scythe', 'Spirit Blades', 'Bow', 'Wand', 'Grimoire', 'Staff']) if (names.filter((x) => x.n.includes(w)).length !== 1) lost12.push(at + 'no one figure carries the ' + w);
       for (const [i, x] of names.entries()) {
         if (x.l < 0 || x.r > width || x.b > height) lost12.push(at + 'off the page: ' + x.n);
         for (const y of names.slice(i + 1)) if (x.l < y.r && y.l < x.r && x.t < y.b && y.t < x.b) lost12.push(at + x.n + ' lies on ' + y.n);
       }
       const row = await page.evaluate(() => { const n = {}; for (const e of document.querySelectorAll('.id-weapon')) { const y = Math.round(e.getBoundingClientRect().top); n[y] = (n[y] || 0) + 1; } return Object.values(n); });
       if (new Set(row).size !== 1) lost12.push(at + 'the weapons stand in uneven rows: ' + row.join(' and '));
-      if (height > 900) {
+      if (height >= 900) {
+        /* every weapon is named under its square, whole, and nothing has to be scrolled to (played 2026-12-31: at 1440 x 900 ten bare icons) */
+        const dumb = await page.evaluate(() => { const fill = document.querySelector('.id-fill'); return [...document.querySelectorAll('.id-weapon > span')].filter((e) => !e.getClientRects().length || e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent + ' has no whole name').concat(fill.scrollHeight > fill.clientHeight + 1 ? ['the window is ' + (fill.scrollHeight - fill.clientHeight) + ' px short'] : []); });
+        if (dumb.length) lost12.push(at + dumb.join(', '));
         /* each weapon picked in turn: the squares of a row stand on one line and are one size (Tyler 2026-12-30: Spirit Blades, picked, sank its row), and no heading stands over nothing */
         for (const set of ['tank', 'spirit_blades', 'dual_axes', 'healer', 'ranger']) {
           await page.click('[data-id-set="' + set + '"]');

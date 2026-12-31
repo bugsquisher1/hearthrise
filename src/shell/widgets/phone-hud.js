@@ -117,7 +117,7 @@ export function standFor(doc, el) {
 }
 
 /* no hero's name in the title of the account's and the party's pages, nor of Character, whose figure carries it (Tyler 2026-12-31: nothing twice; the lit face says who is shown) */
-const OURS = new Set(['character', 'quests', 'hunt-party', 'friends', 'clan', 'honor', 'settings', 'report', 'patch-notes', 'credits', 'account', 'plan-share']);
+const OURS = new Set(['character', 'quests', 'hunt-party', 'friends', 'clan', 'honor', 'settings', 'report', 'patch-notes', 'credits', 'account', 'plan-share', 'inspect', 'report-player']);
 const DOING = Object.freeze({ train: 'away.ir_st_train', work: 'away.ir_st_work', town: 'away.ir_st_town' });
 const faceHtml = '<button type="button" class="ph-face"><canvas width="' + FACE + '" height="' + FACE + '" aria-hidden="true"></canvas><i class="ph-gauge is-hp" aria-hidden="true"><u></u></i><i class="ph-gauge is-mana" aria-hidden="true"><u></u></i><b></b></button>';
 const navHtml = (side) => NAV.filter((n) => n[1] === side).map(([id]) => '<button type="button" class="ph-nav" data-ph="nav" data-win="' + id + '"><i aria-hidden="true"></i><em hidden></em><span></span></button>').join('');

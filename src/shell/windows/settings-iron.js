@@ -13,7 +13,7 @@
 import '../../data/text/late/setwin.js';
 import { PAGES, PAGE_INDEX, PAGE_OF, ROWS } from '../../data/settings-iron.js';
 import { nameOf } from '../../session/item-sections.js';
-import { read, visible, write } from '../settings-model.js';
+import { pageShown, read, visible, write } from '../settings-model.js';
 import { IK } from '../../render/iron-kit.js';
 import { attr, markup, prop, text } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -51,9 +51,9 @@ const scopeWords = (id, name) => (id === 'hero' ? [t('setwin.hero_only', { name 
 const scopeHtml = (id, name) => { const [said, tip] = scopeWords(id, name); return '<span class="si-scope is-' + id + '" title="' + esc(tip) + '"><i></i>' + esc(said) + '</span>'; };
 const headHtml = (s, name) => '<div class="ik-sec si-sec"><span>' + esc(t('setwin.sec_' + s.id)) + '</span>' + (s.scope ? scopeHtml(s.scope, name) : '') + '</div>';
 
-function build(root, name) {
+function build(root, name, ctx) {
   root.innerHTML = '<div class="si-side">' + IK.search({ placeholder: t('setwin.search'), label: t('setwin.search_label'), attrs: { 'data-hs-act': 'search' } })
-    + '<nav class="si-cats" aria-label="' + esc(t('panes.setting_categories')) + '">' + PAGES.map((p) => '<button type="button" class="si-cat" data-hs-act="cat" data-cat="' + p.id + '">' + esc(t('setwin.cat_' + p.id)) + '</button>').join('') + '</nav>'
+    + '<nav class="si-cats" aria-label="' + esc(t('panes.setting_categories')) + '">' + PAGES.filter((p) => pageShown(ctx, p.id)).map((p) => '<button type="button" class="si-cat" data-hs-act="cat" data-cat="' + p.id + '">' + esc(t('setwin.cat_' + p.id)) + '</button>').join('') + '</nav>'
     + '<div class="si-legend">' + IK.sec(t('setwin.legend')) + [['hero', 'every_device'], ['all', 'every_device'], ['account', 'sign_in_privacy'], ['device', 'this_computer']]
       .map(([id, k]) => '<div>' + scopeHtml(id, name) + '<small>' + esc(t('setwin.row_' + k)) + '</small></div>').join('') + '</div></div>'
     + '<div class="si-page" tabindex="-1"></div><div class="si-foot"></div>';
@@ -61,7 +61,7 @@ function build(root, name) {
 
 function relatedHtml(ctx, v) {
   const said = (id) => { const x = read(ctx, ROWS[id]); return x === true ? t('setwin.on') : x === false ? t('setwin.off') : x + '%'; };
-  return [['ui.idleMotion', 'interface'], ['ui.windowOpacity', 'interface'], ['', 'combat'], ['fx.marks', 'effects'], ['fx.monster', 'effects']].map(([id, cat]) =>
+  return [['ui.idleMotion', 'interface'], ['ui.windowOpacity', 'interface'], ['', 'combat'], ['fx.marks', 'effects'], ['fx.monster', 'effects']].filter(([id]) => !id || visible(ctx, ROWS[id])).map(([id, cat]) =>
     '<div class="si-row"><span class="si-label">' + esc(id ? t('setwin.row_' + ROWS[id].k) : t('setwin.cat_combat')) + '</span><span class="si-go"><b>' + esc(id ? said(id) : combatHtml.current(ctx)) + '</b>'
     + IK.btn(t('setwin.view'), { act: 'cat', link: true, attrs: { 'data-cat': cat } }) + '</span></div>').join('');
 }
@@ -77,7 +77,7 @@ const DRAWN = Object.freeze({ related: relatedHtml, keys: keysHtml, guide: guide
 function pageHtml(ctx, v, name) {
   const p = PAGE_INDEX[v.cat];
   if (v.form) return v.form === 'delete' ? wipeHtml() : changeHtml(v);
-  return (SHOWS.has(v.cat) ? previewHtml(v.cat) : '') + p.sections.filter((s) => s.part !== 'discord' || s.rows.every((id) => visible(ctx, ROWS[id]))).map((s) => (s.id === 'guide' ? '' : headHtml(s, name))
+  return (SHOWS.has(v.cat) ? previewHtml(v.cat) : '') + p.sections.filter((s) => (s.part === 'discord' ? s.rows.every((id) => visible(ctx, ROWS[id])) : s.part || s.rows.some((id) => visible(ctx, ROWS[id])))).map((s) => (s.id === 'guide' ? '' : headHtml(s, name))
     + (s.part ? PARTS[s.part](ctx, v, s) : s.rows.filter((id) => visible(ctx, ROWS[id])).map((id) => rowHtml(ROWS[id], { told: TOLD.has(v.cat), press: pressOf(ROWS[id]), say: { days: ACCOUNT_GRACE_DAYS } })).join(''))).join('');
 }
 
@@ -85,11 +85,12 @@ function pageHtml(ctx, v, name) {
 export function patchIron(root, ctx, want) {
   const v = viewOf(root), name = nameOf(ctx.character) || '';
   if (!root.firstElementChild) {
-    build(root, name);
+    build(root, name, ctx);
     /* full screen can end without this window (Esc, F11): its switch follows */
     whileOpen(root, ctx.doc, 'fullscreenchange', () => ctx.refresh('settings'));
   }
   if (want) go(v, PAGE_OF[want] || want);
+  if (!pageShown(ctx, v.cat)) go(v, 'interface');
   if (v.hero !== ctx.character) { settle(v); v.hero = ctx.character; for (const e of root.querySelectorAll('.si-legend .is-hero')) markup(e, '<i></i>' + esc(scopeWords('hero', name)[0])); }
   const page = root.querySelector('.si-page'), find = root.querySelector('[data-hs-act="search"]');
   attr(root, 'data-cat', v.q ? 'find' : v.cat);

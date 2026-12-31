@@ -24,6 +24,8 @@
 //   PN-19 with no connection its one line stands whole just over the faces, in a hunt and on a page, upright and sideways
 //   PN-20 Replay Tutorial from Hunts: every page stands whole over the faces, its Next in reach, and the last one ends it
 //   PN-21 the Arena and Boss Trials: every tab, contest and weapon stands on the page and clear of Fight, whose press is always in reach
+//   PN-22 Settings offers nothing a phone doesn't draw: no HUD Panels, no keys, no window opacity, and the search finds none of them
+//   PN-23 another player's Character Profile: the hero stands whole in its alcove, Actions in reach, and the title names nobody else
 //   PN-9  the Tower is one page with Enter Tower at its foot, nothing of it over another; the Hearth Chest shows its key and chances first, then what it holds, a page wide
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-77 | The coming update on the new phone screens - First Rare, First Steps, boss card, Work Queue, Depth Guide, Comparison
@@ -36,6 +38,7 @@ import { wait, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { tradeJobsFixture } from './_client-harness.mjs';
 import { chestSection } from './_chest-section.mjs';
 import { world as towerWorld } from './_tower-world.mjs';
+import { profile } from './_social-scenes.mjs';
 import { FIRST_STEPS } from '../src/data/quests.js';
 import { DANGER_GROUNDS } from '../src/data/danger.js';
 import { charXpForLevel } from '../src/core/xp.js';
@@ -205,6 +208,34 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
         const lay = await o.page.evaluate((w) => { const box = (q) => document.querySelector(w + q).getBoundingClientRect(), order = ['.hf-risks', '.hw-limit', '.hf-pen', '.hd-depth'].map(box); return { down: order.every((r, i) => !i || r.top >= order[i - 1].bottom - 1), page: Math.round(box('.hw-hd-foot').top - box('.hw-hd-page').top) }; }, W);
         if (!lay.down || lay.page < viewport.height * 0.36) o.say('the Overview: ' + JSON.stringify(lay));
       }
+    }
+    await o.ctx.close();
+  }
+
+  if (runs('PN-23')) for (const [viewport, lang] of [[UPRIGHT, 'pt-BR'], [SMALL, 'pl-PL'], [{ width: 734, height: 343 }, '']]) {
+    const o = await enter('PN-23', lang, viewport, rest, { ...quiet, answer: { hr_inspect: (b) => (typeof profile === 'function' ? profile(b) : profile) } }), W = '[data-hs-win="inspect"] ';
+    await wait(o.page, () => !!document.querySelector('.ph-hearth .hi-medal'));
+    await o.page.evaluate(() => { const b = document.querySelector('[data-hs-open="inventory"]'), c = b.cloneNode(true); c.setAttribute('data-hs-open', 'inspect'); b.after(c); c.click(); c.remove(); });
+    if (!await wait(o.page, (w) => document.querySelectorAll(w + '.so-gear').length > 3, W, 20000)) o.say('CONTROL no profile stands');
+    else {
+      await o.page.waitForTimeout(500); await shot(o.page, 'profile-' + viewport.width); await o.press(W + '.so-foot > button');
+      const r = await o.page.evaluate((w) => { const q = (s) => document.querySelector(w + s), hero = q('.so-stand > .so-hero').getBoundingClientRect(), arch = q('.ic-niche').getBoundingClientRect(), row = q('.so-pf-b .ik-row').getBoundingClientRect(), name = q('.ph-hero');
+        return { feet: Math.round(hero.bottom - 8 - arch.bottom), size: Math.round(hero.height), beside: row.left >= arch.right, named: name ? name.textContent : '' }; }, W);
+      if (r.size < 192 || r.feet > 16 || !r.beside || r.named) o.say('the profile stands ' + JSON.stringify(r));
+    }
+    await o.ctx.close();
+  }
+
+  if (runs('PN-22')) for (const [viewport, lang] of [[UPRIGHT, ''], [{ width: 734, height: 343 }, 'pt-BR']]) {
+    const o = await enter('PN-22', lang, viewport, rest, quiet), W = '[data-hs-win="settings"] ';
+    if (await menu(o, 'settings')) {
+      const list = () => o.page.evaluate((w) => ({ pages: [...document.querySelectorAll(w + '.si-cat')].map((e) => e.getAttribute('data-cat')), heads: document.querySelectorAll(w + '.si-sec').length, rows: [...document.querySelectorAll(w + '.si-page [data-sid]')].map((e) => e.getAttribute('data-sid')), keys: document.querySelectorAll(w + '.si-key').length }), W);
+      const r = await list(); await shot(o.page, 'settings-' + viewport.width);
+      if (!r.pages.includes('interface') || !r.rows.includes('ui.tips')) o.say('CONTROL Settings reads ' + JSON.stringify(r));
+      if (r.pages.some((p) => p === 'hud' || p === 'controls') || r.heads !== 1 || r.rows.includes('ui.windowOpacity')) o.say('Settings offers what a phone has not: ' + JSON.stringify(r));
+      await o.page.evaluate((w) => { const e = document.querySelector(w + '[data-hs-act="search"]'); e.value = 'a'; e.dispatchEvent(new Event('input', { bubbles: true })); }, W); await o.page.waitForTimeout(500);
+      const f = await o.page.evaluate((w) => [...document.querySelectorAll(w + '.si-page [data-cat]')].map((e) => e.getAttribute('data-cat')), W), g = await list();
+      if (!f.length && !g.rows.length) o.say('CONTROL the search finds nothing'); if (f.includes('hud') || g.keys || g.rows.includes('ui.windowOpacity')) o.say('the search finds ' + JSON.stringify([f, g]));
     }
     await o.ctx.close();
   }
@@ -437,6 +468,8 @@ const MUTANTS = [
   ['PN-16 a wing\'s best room is cut', L, '.bt-wing > span { display: block; white-space: normal; }', '.bt-wing > span { display: flex; white-space: nowrap; }'],
   ['PN-16 the Story leaves the page', L, '.bt > .bt-top > .ik-tabs { flex: 1 1 0; min-width: 0; }', '.bt > .bt-top > .ik-tabs { flex: none; }'],
   ['PN-20 held sideways, a lesson stands on top of the hero card', 'src/styles/phone.css', 'right: calc(min(420px, 60vw) + 2px); bottom: calc(var(--ph-foot) + 14px);', ''],
+  ['PN-23 a low page cuts the hero', 'src/styles/phone-lists.css', '.so-pf { grid-template-columns: 148px minmax(0, 1fr); align-content', '.so-pf { align-content'],
+  ['PN-22 Settings lists a computer panels', 'src/shell/settings-model.js', "!(id === 'hud' && phoneLook(ctx.doc)) && ", ''],
   ['PN-21 the Arena keeps its tabs in one line', 'src/styles/phone-lists.css', '.ar-top > .ik-tabs { flex: 1 0 calc(100% + 28px); flex-wrap: wrap;', '.ar-top > .ik-tabs { flex: 1 0 calc(100% + 28px); flex-wrap: nowrap;'],
   ['PN-21 Boss Trials keeps the computer columns', 'src/styles/phone-lists.css', '.trl-in { display: flex; flex-direction: column; gap: 6px; }', '.trl-in { gap: 6px; }'],
   ['PN-20 the tutorial played again stops after its first page', 'src/shell/coach-replay.js', 'AT.set(ctx.character, at + 1);', 'AT.delete(ctx.character);'],

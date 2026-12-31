@@ -328,3 +328,22 @@
 :root[data-ph-page="trials"] #app #panel-world .trl-do > button { flex: 1 1 0; min-width: 0; min-height: 44px; padding-inline: 6px; white-space: normal; line-height: 1.1; }
 :root[data-ph-page="trials"] #app #panel-world .trl .so-top3 { column-gap: 8px; }
 :root[data-ph-page="trials"] #app #panel-world .trl-left-n { flex: 1 1 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; text-align: left; }
+
+/* CHARACTER PROFILE: the hero whole in its alcove beside its numbers (a low page cut it at the head and the knees), the equipment under both */
+:root[data-ph-page="inspect"] #app #panel-world .so-profile { height: 100%; }
+:root[data-ph-page="inspect"] #app #panel-world .so-pf { grid-template-columns: 148px minmax(0, 1fr); align-content: start; gap: 4px 14px; overflow: hidden auto; }
+:root[data-ph-page="inspect"] #app #panel-world .so-pf-c { grid-column: 1 / -1; }
+:root[data-ph-page="inspect"] #app #panel-world .so-pf .so-stand { height: 250px; margin: 0 0 0 -26px; }
+:root[data-ph-page="inspect"] #app #panel-world .so-pf .ic-niche { top: 0; }
+:root[data-ph-page="inspect"] #app #panel-world .so-pf .ik-pedestal { display: block; top: 204px; }
+:root[data-ph-page="inspect"] #app #panel-world .so-pf .so-hero:not([data-wide]) { left: -28px; top: -8px; width: 256px; height: 256px; }
+:root[data-ph-page="inspect"] #app #panel-world .so-pf .so-hero[data-wide] { top: 50px; }
+:root[data-ph-page="inspect"] #app #panel-world .so-pf .so-stand-n { top: 26px; }
+:root[data-ph-page="inspect"] #app #panel-world .so-pf .so-stand-t { top: 47px; }
+:root[data-ph-page="inspect"] #app #panel-world .so-foot { position: static; height: auto; padding: 6px 0 8px; }
+:root[data-ph-page="inspect"] #app #panel-world .so-foot > button { min-height: 44px; }
+@media (max-height: 420px) {
+  :root[data-ph-page="inspect"] #app #panel-world .so-pf { grid-template-columns: 148px minmax(0, 1fr) 340px; }
+  :root[data-ph-page="inspect"] #app #panel-world .so-pf-c { grid-column: auto; padding-bottom: 54px; }
+  :root[data-ph-page="inspect"] #app #panel-world .so-foot { position: absolute; right: 14px; bottom: 0; }
+}

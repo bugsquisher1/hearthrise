@@ -5,7 +5,7 @@
 import '../../../data/text/late/setwin.js';
 import { FLOATS, PAGES, PLAN, ROWS } from '../../../data/settings-iron.js';
 import { fold } from '../../../data/lang.js';
-import { visible } from '../../settings-model.js';
+import { pageShown, visible } from '../../settings-model.js';
 import { IK } from '../../../render/iron-kit.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
@@ -30,7 +30,7 @@ export function findHtml(ctx, q) {
   for (const [k, cat] of [['email', 'account'], ['password', 'account'], ['out', 'account'], ['others', 'account']]) if (has(t('setwin.row_' + k), t('setwin.row_' + k + '_h'))) out.push(lineHtml(t('setwin.row_' + k), t('setwin.row_' + k + '_h'), view(cat), { tag: tag(cat), told: true }));
   for (const id of Object.keys(PLAN)) if (visible(ctx, ROWS[id]) && has(labelOf(ROWS[id]))) out.push(lineHtml(t('setwin.hud_find', { name: labelOf(ROWS[id]) }), helpOf(ROWS[id]), view('hud'), { tag: tag('hud') }));
   for (const f of FLOATS) if (has(t('setwin.flt_' + f), t('setwin.monsters'), t('setwin.bosses'))) out.push(lineHtml(t('setwin.flt_' + f), '', view('combat'), { tag: tag('combat') }));
-  for (const k of keyList(ctx)) if (has(k.name)) out.push(lineHtml(k.name, '', '<kbd class="si-key">' + esc(k.label) + '</kbd>', { tag: tag('controls') }));
+  if (pageShown(ctx, 'controls')) for (const k of keyList(ctx)) if (has(k.name)) out.push(lineHtml(k.name, '', '<kbd class="si-key">' + esc(k.label) + '</kbd>', { tag: tag('controls') }));
   /* a topic the words name comes before one that only speaks of them */
   const pages = guidePages(ctx).map((p, i) => ({ p, i, named: has(p.name) })).filter((x) => x.named || x.p.lines.some((l) => has(l)));
   for (const x of pages.sort((a, b) => Number(b.named) - Number(a.named) || a.i - b.i)) out.push(lineHtml(x.p.name, '', view('help', { 'data-guide': String(x.i) }), { tag: tag('help') }));

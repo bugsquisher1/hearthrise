@@ -545,7 +545,7 @@ const MUTANTS = [
   ['ST-16 the classic window has no Discord switch', 'src/shell/windows/settings.js', 'if (actDiscord(ctx, keptOf(root), r, el.checked, () => renderSettings.patch(body, ctx))) return renderSettings.patch(body, ctx);', ''],
   ['ST-16 the classic window keeps the code once linked', 'src/shell/windows/settings-discord.js', 'code = !linked(ctx) && v.code', 'code = v.code'],
   ['ST-15 the code stays once the account is linked', 'src/shell/windows/settings-iron/discord.js', 'v.code && !linked(ctx)', 'v.code'],
-  ['ST-15 a server that has no Discord yet shows the section', 'src/shell/windows/settings-iron.js', "p.sections.filter((s) => s.part !== 'discord' || s.rows.every((id) => visible(ctx, ROWS[id])))", 'p.sections'],
+  ['ST-15 a server that has no Discord yet shows the section', 'src/shell/windows/settings-iron.js', "p.sections.filter((s) => (s.part === 'discord' ? s.rows.every((id) => visible(ctx, ROWS[id])) : s.part || s.rows.some((id) => visible(ctx, ROWS[id]))))", 'p.sections'],
   ['ST-2 Viewed Hero Only shows everyone', 'src/hunt-view/scene-read.js', "textFrom !== 'me' ||", "textFrom !== 'nobody' ||"],
   ['ST-3 the foot is under the page', 'src/styles/iron-settings.css', 'height: 640px;', 'height: 1640px; flex-shrink: 0 !important;'],
   ['ST-4 a preset leaves whose text as it was', 'src/shell/windows/settings-iron/combat.js', "ctx.character.setResidue('textFrom', p.from);", ''],

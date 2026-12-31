@@ -162,7 +162,7 @@ export const SHELL = {
   max_today_gp_more: 'Limite Diário Restante: {left} gp',
   needs_only_gp_more: '{name} só precisa de mais {left} gp',
   minimum_gift_gp: 'Doação Mínima: {min} gp',
-  finished_nothing_else_to_build: 'A obra {name} está pronta, e não há mais nada para construir.',
+  finished_nothing_else_to_build: '{name}: concluído. Não há outras obras.',
   price_now_gp_not_charged: 'O preço agora é {price} gp. Nada foi cobrado.',
   under: '{n} abaixo de {hurt}',
   a_hero: 'um herói',

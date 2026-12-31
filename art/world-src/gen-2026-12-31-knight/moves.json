@@ -1,0 +1,29 @@
+{
+ "keep": "It keeps facing exactly the same direction the whole time and never turns. The feet stay on the same ground line. Same size, same colors, same dark outline in every frame. No glow, no sparks, no white arc, no motion lines, no trail, no blur, nothing new appears in the picture. The red crest, the steel plate, the blue cloth, the straight sword and the blue shield stay the same.",
+ "clips": {
+  "walk": {
+   "n": 8,
+   "action": "walks in place at a steady pace, the left and right legs stepping one after the other, each foot lifting in turn, the sword held low and still in the same hand and the shield held at its side, a seamless loop."
+  },
+  "attack": {
+   "n": 8,
+   "action": "cuts with the sword: raises the sword up and back over the shoulder, then brings the blade down and forward in one clear cut, the blade always solid gray steel and fully in view, then returns to its stance. The shield stays held still."
+  },
+  "guard": {
+   "n": 6,
+   "action": "blocks a blow with the shield: brings the big shield up in front of the chest and leans in behind it with bent knees, holds it there, then lowers it back to its stance. The sword stays low."
+  },
+  "death": {
+   "n": 8,
+   "action": "is slain: drops to the knees, falls over and lies flat and low on the ground, limp, the sword and the shield fallen flat beside it, and lies completely still."
+  }
+ },
+ "who": {
+  "knight": {
+   "still": "round2/knight_e.png",
+   "seed": 4300,
+   "canvas": 84,
+   "words": "A battle worn knight in heavy dented steel plate armor, a closed steel great helm with a narrow dark eye slit and a short swept crest of deep red horsehair, a torn blue cloth hanging at the waist, a leather belt, armored boots, a straight steel longsword in the right hand held low, a large deep blue kite shield with a gold rim and one gold flame on the left arm."
+  }
+ }
+}

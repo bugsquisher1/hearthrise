@@ -8,7 +8,7 @@ import { decodePNG, encodePNG, crop, createImage } from '../../../tools/world-ar
 const API = 'https://api.pixellab.ai/v2';
 const KEY = process.env.PIXELLAB_API_KEY_2;
 if (!KEY) throw new Error('PIXELLAB_API_KEY_2 is not set');
-const FLOOR = 600;   // this job stops under 600 drawings left. Never credits.
+const FLOOR = 540;   // this job stops under 540 drawings left. Never credits.
 const H = () => ({ Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' });
 
 export async function get(path) {

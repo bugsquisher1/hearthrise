@@ -9,7 +9,7 @@
 //   FR-C2  the card shows it by name, with its Trait, what the Trait does, what a Trait is and one press; whole at 1440x810 and 1366x768, in English and in Polish
 //   FR-C3  the press sends ONE hunt equip of that piece for the hero who found it; on its way the card says so and the piece stays on it; worn, it says so
 //   FR-C4  while it waits to be put on the card stands past its 15 seconds; once it is on its way the card closes by itself
-//   FR-C5  a Rat King who dropped none has the card as before
+//   FR-C5  a Rat King who dropped none has the card as before, his sure drops a row of its facts (boss-card.js onlySure)
 //   FR-C6  a new account's first Rare from anywhere has its window (src/shell/windows/your-first-rare.js): whole at 1280x593 in English and Polish, its press sends one hunt equip
 //   FR-C7  the last step's Claim is First Steps Complete (src/shell/windows/first-steps-done.js): whole at 1280x593 in English and Polish, its press sends one claim
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -60,7 +60,7 @@ const UP = () => { const c = document.querySelector('.bc'); return !!c && !c.hid
 const LOOK = () => {
   const c = document.querySelector('.bc'), r = c && c.querySelector('.bc-rare'), shown = (e) => !!e && e.getClientRects().length > 0, say = (q) => { const e = r && r.querySelector(q); return shown(e) ? e.textContent : ''; };
   if (!shown(c)) return { up: false };
-  return { up: true, rare: shown(r), name: say('.fr-piece > b'), stats: say('.fr-piece > em'), trait: say('.fr-trait > b'), does: say('.fr-trait > p'), what: say('.fr-what'), press: say('button'), line: say('.fr-act > p'), bones: shown(c.querySelector('.bc-drops')),
+  return { up: true, rare: shown(r), name: say('.fr-piece > b'), stats: say('.fr-piece > em'), trait: say('.fr-trait > b'), does: say('.fr-trait > p'), what: say('.fr-what'), press: say('button'), line: say('.fr-act > p'), bones: shown(c.querySelector('.bc-drops')) || [...c.querySelectorAll('dt')].some((e) => shown(e) && e.textContent === 'Drops'),
     out: [c.querySelector('h3'), c.querySelector('.bc-body')].filter((e) => { const b = e.getBoundingClientRect(); return b.top < 0 || b.bottom > innerHeight || b.left < 0 || b.right > innerWidth; }).length,
     cut: [...r.querySelectorAll('b, span, em, p, button')].filter((e) => shown(e) && e.textContent && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.textContent) };
 };

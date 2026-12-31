@@ -5,7 +5,7 @@
 //   node tests/quests.mjs             the guard
 //   node tests/quests.mjs --selftest  each planted fault must go red
 //
-//   Q-1  the server's two tables hold src/data/quests.js row for row (3693-later-quests.sql)
+//   Q-1  the server's two tables hold src/data/quests.js row for row (3980-later-quests.sql)
 //   Q-2  every reward is an item of the game, every window a window, every card a tutorial row, every line in the text table
 //   Q-3  FIRST STEPS IS ONE SITTING: eight steps, all of them on offer from Level 5; a window it holds opens with its own step and never shuts again, and
 //        Skip Tutorial leaves exactly the windows an older account of that Level has
@@ -32,7 +32,7 @@
 //   Q-37 First Steps Complete says only what the server's sections hold: a hunt it can't read has no line, a boss is beaten only once it is, no Rare is promised to a party that has one
 //   Q-38 Your First Rare opens for a new account's first open Rare that nobody wears, never for an older account, one worn or on its way, or once the quest is done; it recommends the hero whose role the Trait helps
 //   Q-39 A Hot Meal shows the food made beside the Shop's, on its own step and job alone; Something Better shows what a kill pays at Depth 10 and 25, more XP and gold for stronger enemies
-//   Q-41 inside a window on an older phone the card names that phone's own press: Enter with Party, Start, Buy
+//   Q-41 inside a window on an older phone the card names that phone's own press: Start Hunt, Start, Buy
 //   Q-42 beside a panel as wide as its window the card has no room: it keeps its band under the title, never half off the screen
 //   Q-16 the first ground can be started until its quest is done; the tutorial's meal is one small batch; the Hearth's View leads during a hunt too
 //   Q-34 AN ACCOUNT OLDER THAN THE QUESTS (Tyler 2026-12-30: "yeah they can have the optional ones if it doesn't break anything"): no First Step listed or paid, every window and part of
@@ -87,10 +87,10 @@ const questRows = () => SERVER_ORDER.map((id) => QUESTS.find((q) => q.id === id)
 const payRows = () => QUESTS.flatMap((q) => q.pays.flatMap(([who, what, qty]) => (Object.hasOwn(KITS, what)
   ? Object.keys(KITS[what]).sort().map((set) => [q.id, who, set, KITS[what][set], qty]) : [[q.id, who, '', what, qty]])));
 
-/* what stands on the server: 3693 wrote the catalogue and hr_quest_fact again whole, 3692 the view again, and it edits the claim; the rest is 3592's */
+/* what stands on the server: 3980 wrote the catalogue and hr_quest_fact again whole, 3692 the view again, and it edits the claim; the rest is 3592's */
 const file = (n) => readFileSync(new URL('../supabase/migrations/' + n, import.meta.url), 'utf8');
 const without = (sql, fn) => { const at = sql.indexOf('create or replace function public.' + fn + '('); return sql.slice(0, at) + sql.slice(sql.indexOf('end $fn$;', at)); };
-const SQL = file('3693-later-quests.sql') + file('3692-quests-for-all.sql') + ['hr_quest_fact', 'hr_quests_view'].reduce(without, file('3592-account-quests.sql'));
+const SQL = file('3980-later-quests.sql') + file('3692-quests-for-all.sql') + ['hr_quest_fact', 'hr_quests_view'].reduce(without, file('3592-account-quests.sql'));
 
 /* the rows an `insert into public.<table>` holds, each as its values */
 function sqlRows(sql, table) {
@@ -157,12 +157,15 @@ function run(x) {
     ok('Q-39', !!f && f.rows[0][1] === '72' && f.rows[0][2] === '96' && f.rows.some(([, a, b]) => a === '–' && b === '+15%') && /3/.test(f.rows.at(-1)[1]) && f.rows.at(-1)[2] === '1 Raw Shrimp', 'the meal beside the Shop\'s reads ' + JSON.stringify(f && f.rows));
     ok('Q-39', !x.food(at(ids6.indexOf('gear')), R) && !x.food(at(ids6.indexOf('meal')), { face: 'roast_rat', inputs: {} }), 'the comparison stands on another step or another job');
     const d = x.deep([at(6)]), on = (n) => { const cs = at(n); return depthsHtml([cs], questsOf(cs)); };
-    ok('Q-39', d.length === 3 && d[0].xp === 1 && d[1].xp > 1 && d[2].xp > d[1].xp && d[2].gold > d[1].gold && d[2].pack > d[1].pack, 'deeper does not pay more: ' + JSON.stringify(d));
-    ok('Q-39', !!on(ids6.indexOf('gear')) && !on(ids6.indexOf('meal')), 'what a kill pays stands on another step'); }
+    ok('Q-39', d.length === 3 && d[0].xp === 1 && d[1].xp > 1 && d[2].xp > d[1].xp && d[2].gold > d[1].gold && d[2].health > d[1].health && d[2].damage > d[1].damage, 'deeper does not pay more: ' + JSON.stringify(d));
+    ok('Q-39', !!on(ids6.indexOf('gear')) && !on(ids6.indexOf('meal')), 'what a kill pays stands on another step');
+    /* three cards wrapped every number under its name and lost the Gold row (new player review 2026-12-30): one row a fact, a column a Depth, and no cell breaks */
+    const rows6 = (on(ids6.indexOf('gear')).match(/<tr>.*?<\/tr>/g) || []).map((r) => (r.match(/<t[dh]/g) || []).length), css6 = readFileSync(new URL('../src/styles/iron-shop.css', import.meta.url), 'utf8');
+    ok('Q-39', rows6.join() === '4,4,4,4,4' && /\.st-deep :is\(th, td\) \{[^}]*white-space: nowrap/.test(css6), 'what a kill pays is no table of 4 facts by 3 Depths: ' + rows6.join()); }
   /* Q-42: Choose a Talent Tree fills Talents at 1366x768, and the card stood half off the screen (played in Polish, 2026-12-30); a narrow panel keeps it at its side */
   { const at = (panel) => x.beside({ left: 60, top: 120, width: 980, height: 200 }, panel, 240, 1084, 640, 8); ok('Q-42', !x.fits(at({ left: 30, top: 80, width: 1020, height: 320 }).x, 250, 1084, 8) && x.fits(at({ left: 30, top: 80, width: 640, height: 320 }).x, 250, 1084, 8), 'a card beside a full panel counts as whole'); }
   /* Q-41: played on a phone 2026-12-30: the cards named Start Hunt, Start Cooking and Buy and Equip All, and none of the three is on its screen */
-  for (const id of ['sewer', 'again', 'meal', 'gear']) { const s = x.older({ id }, say_(id)); ok('Q-41', !/Start Hunt|Start Cooking|Buy and Equip All/.test(s) && /\*\*(Enter with Party|Start|Buy)\*\*/.test(s), 'an older phone reads: ' + s); }
+  for (const id of ['sewer', 'again', 'meal', 'gear']) { const s = x.older({ id }, say_(id)); ok('Q-41', !/Start Cooking|Buy and Equip All/.test(s) && /\*\*(Start Hunt|Start|Buy)\*\*/.test(s), 'an older phone reads: ' + s); }
   const same = (a, b) => JSON.stringify([...a].map((r) => JSON.stringify(r)).sort()) === JSON.stringify([...b].map((r) => JSON.stringify(r)).sort());
   ok('Q-1', same(sqlRows(x.sql, 'hr_quests'), questRows()), 'hr_quests is not src/data/quests.js');
   ok('Q-1', same(sqlRows(x.sql, 'hr_quest_pays'), payRows()), 'hr_quest_pays is not src/data/quests.js');

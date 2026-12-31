@@ -8,8 +8,8 @@
 //   limitHtml()              the row, built once: Depth Limit with its two presses and its number, which a player may type, Deepest Held, Last Death
 //   patchLimit(det, ctx, o)  { hunt, limit (the one that stands, or null where the server says none), follower, pending } over the server's `danger` section
 //   limitNow(d, live)        "Depth Limit 22 this hunt", while the hunt under way froze another one, else ''
-//   wantOf(d, saving)        the plan's limit: the one a press is saving, else the server's
-//   limitStep(sc, d, by)     the Depth Limit a press asks for from the one standing (or the one being saved), or null at the end of the scale
+//   wantOf(now, saving)      the limit that stands: the one a press is saving, else `now` (danger-sections.js limitOn)
+//   limitStep(sc, now, by)    the Depth Limit a press asks for from the one standing (or the one being saved), or null at the end of the scale
 //   limitTyped(value)        the Depth Limit a typed number asks for, the nearest one the scale has, or null for no number
 //
 // Deepest Held (a pull fought there with no fall back) is the lowest among this account's heroes going, Last Death the latest of theirs: both the server's records of the ground. The limit is the
@@ -41,12 +41,12 @@ export const limitSays = (n) => t(!deadly(n) ? 'depth.no_deaths' : n > WARNED ? 
 export const platesHtml = (open, line = 'span') => LIMIT_PLATES.map((n) => open + ' data-hs-act="limit" data-to="' + n + '" aria-pressed="false"><b>' + esc(t('depth.at', { n })) + '</b><' + line + '></' + line + '><' + line + ' class="'
   + (deadly(n) ? 'is-warn' : '') + '">' + esc(limitSays(n)) + '</' + line + '></button>').join('');
 
-export const wantOf = (d, saving) => (saving && saving.limit ? saving.limit : d.limit);
+export const wantOf = (now, saving) => (saving && saving.limit ? saving.limit : now);
 
 export const limitNow = (d, live) => (d && live && Number.isInteger(live.limit) && live.limit !== d.limit ? t('depth.limit_now', { n: live.limit }) : '');
 
-export const limitStep = (sc, d, by) => {
-  const at = wantOf(d, sc.saving), past = (n) => (by > 0 ? at >= n : at > n), n = past(FAR) ? WIDE : past(WARNED) ? FIVES : 1;
+export const limitStep = (sc, now, by) => {
+  const at = wantOf(now, sc.saving), past = (n) => (by > 0 ? at >= n : at > n), n = past(FAR) ? WIDE : past(WARNED) ? FIVES : 1;
   const to = by > 0 ? (Math.floor(at / n) + 1) * n : (Math.ceil(at / n) - 1) * n;
   return to >= DEPTH_LIMIT.min && to <= DEPTH_LIMIT.max ? to : null;
 };

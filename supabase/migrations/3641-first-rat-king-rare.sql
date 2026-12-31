@@ -35,7 +35,7 @@ insert into public.hr_flags (key, enabled, note) values
 on conflict (key) do nothing;
 
 alter table public.account_kits drop constraint if exists account_kits_grant_key_check;
-alter table public.account_kits add constraint account_kits_grant_key_check check (grant_key ~ '^(account|recruits|first_rat_king|(hero|return):[0-5])$');
+alter table public.account_kits add constraint account_kits_grant_key_check check (grant_key ~ '^(account|recruits|first_rat_king|ready:(bar|talents)|(hero|return):[0-5])$');
 
 -- the accounts that beat him before this file and have found a Rare: none is owed. A second apply marks no one new: the trigger is on by then.
 insert into public.account_kits (user_id, grant_key, slot, set_id)

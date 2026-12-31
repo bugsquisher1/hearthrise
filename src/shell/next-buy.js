@@ -106,6 +106,9 @@ const tierOf = (it) => (Number.isInteger(it.tier) ? it.tier : tierAt(Number(it.r
 /** Is `it` still of a hero's Level: no more than one tier behind it. The new Shop's arrow asks the same (shop-iron/shelves.js). */
 export const fitsLevel = (it, level) => !Number.isInteger(level) || tierOf(it) >= tierAt(level) - TIERS_BEHIND;
 
+/** Is pick `p` a clear gain: it fills a bare slot, or stands a gear tier over what it replaces? A few points inside a tier are not, whatever they cost. */
+export const clearGain = (p) => !p.replaces || !ITEMS[p.replaces] || tierOf(ITEMS[p.id]) > tierOf(ITEMS[p.replaces]);
+
 /* A Shop piece Equip upgrades would put on: the plan over the shop's affordable gear as if it were in the bag. The full-game audit's A11 (Next
    buy sold Leather Gloves, medium, to a heavy hero at Level 9 and they stayed on to 85) is the plan's weight rule now: the pair still fills a
    bare slot, and a heavy piece of their tier or higher moves them off (designer ruling 2b of 2026-11-18). */

@@ -173,7 +173,7 @@ export const BOSS_CALL_WORDS = Object.freeze({
      with no food. Food, a healer, a tank: never a word about Challenge (Tyler 2026-11-14: the player decides). */
   danger: Object.freeze({
     label: 'Warnings',
-    under: '{Boss}: Level {bossLevel} vs. lowest hero Level {lowest}. Likely defeat.',
+    under: '{Boss}: Level {bossLevel} vs. lowest hero Level {lowest}. It may be too hard.',
     tank: 'No tank. Bring a hero with a sword and a shield.',
     healer: 'No healer. Bring one, or stock the best food.',
     food: Object.freeze({ one: 'No food on 1 hero\'s bar', other: 'No food on {n} heroes\' bars' }),
@@ -214,7 +214,7 @@ export const BOSS_CALL_WORDS = Object.freeze({
       guarded: 'Tip: Kill the adds first and heal the heroes under attack',
       enrage: 'Tip: Eat earlier and heal sooner below 25% HP',
       /* The enrage of a boss whose adds shield him (isGuarded): what he hits harder is the tank. */
-      enrageGuarded: 'Tip: Better tank armor, earlier food, faster heals',
+      enrageGuarded: 'Tip: Eat earlier, heal sooner and wear better armor',
     }),
   }),
   /* The verb's own refusals (src/data/refusal-words.js holds them for the table's walker; this is the worded row). Each says it charged nothing. */

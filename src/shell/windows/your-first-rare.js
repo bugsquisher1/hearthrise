@@ -3,8 +3,8 @@
 // exciting discovery"). It stands over the World once the first Rare of a new account is open and nobody wears it: the piece against an ordinary one of its kind, what its
 // Trait does, and who should wear it, with the reason. ../first-rare-door.js says when.
 //
-//   wearersOf(ctx, p)     who can put `p` on now, the best first, two at most (pure): [{ cs, slot, name, gains: [[words, tone]], why }]
-//   openRare(ctx, o)      draws it and keeps it to the server's sections; true while it stands. o: { piece, later() }. Its one press equips the piece on the hero picked; Later, or
+//   wearersOf(ctx, p)     who can put `p` on now and is better for it, the best first, two at most (pure): [{ cs, slot, name, gains: [[words, tone]], why }]
+//   openRare(ctx, o)      draws it and keeps it to the server's sections; true while it stands, false with nobody it would be better on. o: { piece, later() }. Its one press equips the piece on the hero picked; Later, or
 //                         Escape, leaves it in the Inventory
 //   closeRare()           put away
 //
@@ -29,7 +29,9 @@ import { huntGear, wearBlock } from '../gear-gate.js';
 import { refusalText } from '../intent-words.js';
 import { anyoneWears, pieceSeats, wearsWeight, wields } from '../piece-suits.js';
 import { pieceLevel, pieceName, pieceTier, titleOf, traitRules } from '../piece-words.js';
+import { upgradePlan } from '../upgrade-plan.js';
 import { itemIconHtml } from '../widgets/bits.js';
+import { wearInput } from '../widgets/upgrade-line.js';
 import { heroFrames, lookOf } from './boss-room.js';
 import { statName, statText, statsOf, typeWords } from './inventory/item-facts.js';
 import { putOn } from './inventory/piece-acts.js';
@@ -61,8 +63,14 @@ function gainsOf(cs, p) {
     .sort((a, b) => Number(up(b)) - Number(up(a))).slice(0, STATS).map(([k, v]) => [statName(k) + '\u00a0' + statText(k, v), up([k, v]) ? 'gain' : 'loss']);
 }
 
+/* Equip Upgrades would put it on this hero (../upgrade-plan.js, the one rule for gear): a Level 170 party was told to wear a first Rare 15 points under its own (2026-12-30) */
+function betterOn(cs, p) {
+  const hero = wearInput(cs);
+  return upgradePlan({ ...hero, bag: [], free: hero.free.filter((x) => x.id === p.id) }).wear.some((w) => w.piece === p.id);
+}
+
 export function wearersOf(ctx, p) {
-  const seats = pieceSeats(p), all = heroesOf(ctx).filter((cs) => !wearBlock(cs, p.base, p.slot, p.id)), fit = all.filter((cs) => kindFits(cs, p));
+  const seats = pieceSeats(p), all = heroesOf(ctx).filter((cs) => !wearBlock(cs, p.base, p.slot, p.id) && betterOn(cs, p)), fit = all.filter((cs) => kindFits(cs, p));
   const rank = (cs) => { const r = roleIn(cs); return (p.traits.some((x) => traitHelps(x.id, r)) ? 4 : 0) + (seats.includes(r) ? 2 : 0) + (cs.slot === p.foundBy ? 1 : 0); };
   return (fit.length ? fit : all).map((cs) => ({ cs, n: rank(cs) })).sort((a, b) => b.n - a.n || a.cs.slot - b.cs.slot).slice(0, SHOWN)
     .map(({ cs }) => ({ cs, slot: cs.slot, name: nameOf(cs) || '', gains: gainsOf(cs, p), why: whyOf(roleIn(cs), p) }));
@@ -106,6 +114,7 @@ function patch() {
 
 export function openRare(ctx, o) {
   const doc = ctx.doc;
+  if (!(up && up.busy) && !wearersOf(ctx, o.piece).length) { shut(); return false; }
   if (up && (!up.el.isConnected || up.o.piece.id !== o.piece.id)) shut();
   if (!up) {
     const el = doc.createElement('div');

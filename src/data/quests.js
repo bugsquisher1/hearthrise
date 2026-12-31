@@ -21,7 +21,7 @@
 //             or 'pick' (one hero of the account, the player's choice at the claim: that hero claims); `what` an item id or a KITS key (by the hero's
 //             starting set)
 //   (a KITS key: tests/_quest-kits.mjs, what it is for each starting set)
-// tests/quests.mjs holds the server's tables (3693-later-quests.sql) to these rows.
+// tests/quests.mjs holds the server's tables (3980-later-quests.sql) to these rows.
 // Words: src/data/text/quests.js. THE REWARDS ARE BALANCE: a change waits for the owner's yes.
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════

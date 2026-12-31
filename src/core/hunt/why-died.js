@@ -29,6 +29,7 @@ export const WEIGHT = Object.freeze({
   noMana: Object.freeze([0, 0, 45, 65, 90]),
   noFoodHealed: 30,
   noFoodAlone: 90,
+  noFoodTank: 15,   // the least a fault may weigh: named before "too deep", never over a measured fault
   noTank: 42,
   gearTier: 15,
   levelMost: 12,
@@ -101,6 +102,9 @@ export function whyDied(facts) {
     healed = !short;
   }
   if (dead.food !== 'ok') add('no_food', healed ? WEIGHT.noFoodHealed : WEIGHT.noFoodAlone, { seat: dead.seat, why: dead.food });
+  /* the hero holding the monsters ran dry while another died: nobody else was to blame, and it is something the player can pack (party review 2026-12-30) */
+  const dry = dead.food === 'ok' ? party.find((h) => h.tank && !h.died && h.food !== 'ok') : null;
+  if (dry) add('no_food', WEIGHT.noFoodTank, { seat: dry.seat, why: dry.food });
   if (n > 2 && !party.some((h) => h.tank)) add('no_tank', WEIGHT.noTank, { seat: dead.seat });
 
   const under = party.map((h) => ({ h, steps: stepsUnder(h, row) })), most = under.reduce((a, b) => (b.steps > a.steps ? b : a));

@@ -7,7 +7,7 @@
 //                         plus (./bar-groups.js groupOffers), 'talents' points Auto-Allocate does not place. `shows(win)`: has the player reached it
 //   todoWords(todo)       what waits, in words the game already has
 //   patchTodo, pressTodo  the icon itself, on a card of the Party list (widgets/iron-party.js) and on a hero of the top bar in town (widgets/iron-top.js)
-//   newAbilitiesOf, aimAbility  the same abilities and the same press for the Hunt Report's Available Abilities (windows/report-back.js)
+//   newAbilitiesOf, aimHero  the same abilities and the same press for the Hunt Report's Hero Upgrades (windows/report-back.js)
 //   freshen(cs)           a hero no screen shows is read whole once a Level: its new abilities and points are in no glance (../session/glance.js)
 //
 // AN ABILITY IS NEW UNTIL ITS PRESS (residue `abilitySeen`): a player who leaves one off the bar is not told of it again, and the bar keeps its plus.
@@ -24,7 +24,7 @@ import { pathShows } from '../session/path-sections.js';
 import { questsOf } from '../session/quest-sections.js';
 import { settingsOf } from '../session/hunt-sections.js';
 import { skillsOf } from '../session/item-sections.js';
-import { buildOf, leftOf, talentsOf } from '../session/talent-sections.js';
+import { toPlace } from '../session/talent-sections.js';
 import { actionName } from './action-facts.js';
 import { openSlot } from './bar-draft.js';
 import { barGroups, groupOffers } from './bar-groups.js';
@@ -42,19 +42,13 @@ function plusOf(cs) {
   return at < 0 ? null : { slot: plan.next, grp: plan.groups[at].id, all: offers.flatMap((o) => o.add), ids: offers.flatMap((o) => o.add).filter((id) => !seen.includes(id)) };
 }
 
-/* the points the player has to place: none while Auto-Allocate follows a tree of the weapon in hand */
-function pointsOf(cs) {
-  const tl = talentsOf(cs);
-  return !tl || !tl.hand || (tl.auto && buildOf(tl, tl.hand).follow) ? 0 : leftOf(tl);
-}
-
 /** @param {any} cs  @param {(win: string) => boolean} [shows] */
 export function todoOf(cs, shows = () => true) {
   if (!cs || !cs.record) return null;
   if (shows(TALENTS) && waitingUltimate(cs)) return { id: 'ultimate', win: TALENTS, n: 1, ids: [] };
   const plus = plusOf(cs);
   if (plus) return { id: 'ability', win: CFG, n: plus.ids.length, ids: plus.ids };
-  const n = shows(TALENTS) ? pointsOf(cs) : 0;
+  const n = shows(TALENTS) ? toPlace(cs) : 0;
   return n ? { id: 'talents', win: TALENTS, n, ids: [] } : null;
 }
 
@@ -82,12 +76,12 @@ export function patchTodo(b, cs, { doc, heroes, account, on }) {
 /** The abilities the "+" of hero `cs` stands for, in the bar's order: the Hunt Report names the same ones (windows/report-back.js). */
 export const newAbilitiesOf = (cs) => (cs && cs.record ? (plusOf(cs) || { ids: [] }).ids : []);
 
-/** Button `b` anywhere opens hero `cs`'s free slot, as the icon does: pressTodo(b) at its press, boot.js open-hero after it. `cs` null: no longer. */
-export function aimAbility(b, cs) {
-  if (cs) LAST.set(b, { cs, todo: { id: 'ability' } }); else LAST.delete(b);
-  attr(b, 'data-app', cs ? 'open-hero' : null);
-  attr(b, 'data-slot', cs ? String(cs.slot) : null);
-  attr(b, 'data-win', cs ? CFG : null);
+/** Button `b` anywhere opens hero `cs` where todo `id` ('ability', 'talents') is done, as the icon does: pressTodo(b) at its press, boot.js open-hero after it. */
+export function aimHero(b, cs, id) {
+  LAST.set(b, { cs, todo: { id } });
+  attr(b, 'data-app', 'open-hero');
+  attr(b, 'data-slot', String(cs.slot));
+  attr(b, 'data-win', id === 'talents' ? TALENTS : CFG);
 }
 
 /** Icon `b` was pressed, before boot.js opens its window: a new ability's slot stands ready there. It is marked seen once the press is over, for the icon may turn to the hero's next thing. */

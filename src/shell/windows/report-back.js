@@ -10,6 +10,7 @@
 //
 //   backHtml() · sinceOf(o) · levelGoal(list) · rewardGoal(cs) · patchBack(el, ctx, v)
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/character.js';
 import '../../data/text/late/early.js';
 import '../../data/text/late/ironhud.js';
 import '../../data/text/late/quests.js';
@@ -22,13 +23,14 @@ import { goldOf, nameOf } from '../../session/item-sections.js';
 import { analyzerOf } from '../../session/hunt-sections.js';
 import { piecesOf, piecesFoundIn } from '../../session/piece-sections.js';
 import { pathShows } from '../../session/path-sections.js';
+import { toPlace } from '../../session/talent-sections.js';
 import { rewardsReady } from '../../session/quest-sections.js';
 import { tallyOf, heldOn, tallyLine } from '../../session/tally-sections.js';
 import { AWAY_MIN_MS, ONE_SPAN_MS } from '../away-recap.js';
-import { worthIt } from '../next-buy.js';
+import { clearGain } from '../next-buy.js';
 import { outfitHeroes, outfitPlan } from '../party-outfit.js';
 import { goneOf } from '../return-report.js';
-import { aimAbility, newAbilitiesOf, pressTodo } from '../hero-todo.js';
+import { aimHero, newAbilitiesOf, pressTodo } from '../hero-todo.js';
 import { adviceOf, nextGroundFrom } from '../hunt-list.js';
 import { nextPlace } from '../next-unlock.js';
 import { outgrownNow } from '../back-in-town.js';
@@ -38,7 +40,7 @@ import { kindOf } from './report-kind.js';
 const fin = Number.isFinite;
 const signed = (v, say) => (v < 0 ? MINUS : v > 0 ? '+' : '') + say(Math.abs(v));
 
-export const backHtml = () => '<div class="rp-back" hidden>' + [['since', 'early.rb_since'], ['next', 'early.rb_next']]
+export const backHtml = () => '<div class="rp-back" hidden>' + [['since', 'early.rb_since'], ['next', 'early.rb_next'], ['up', 'early.rb_up']]
   .map(([k, title]) => '<section class="rb-' + k + '"><h4>' + t(title) + '</h4><dl></dl></section>').join('') + '</div>';
 
 /**
@@ -92,19 +94,29 @@ export function rewardGoal(cs) {
   return count ? ['quests', t('quests.quests'), t('quests.ready_n', { count }), '', targetOf({ kind: 'quests' })] : null;
 }
 
-/** The new abilities the party has and uses in no slot, and whose they are: a bar set by hand never fills itself (played 2026-12-30), and counted for the hero on
-    screen alone, one of three was said and a second hunt began without the rest (played 2026-12-31). By the hero card's own "+" (../hero-todo.js), so one left
-    off on purpose is not said again. A press opens the first one's free slot, the hero on screen before the others. */
-export function abilityGoal(cs, heroes = [cs]) {
-  const own = [cs].concat(heroes.filter((o) => o.slot !== cs.slot)).map((o) => ({ o, n: newAbilitiesOf(o).length })).filter((x) => x.n);
-  return own.length ? ['bar', t('early.rb_abilities'), whole(own.reduce((m, x) => m + x.n, 0)), heroes.length > 1 ? listWords(own.map((x) => nameOf(x.o))) : '', null, own[0].o] : null;
+/* HERO UPGRADES: what the party can improve now, here and nowhere else on the report (Tyler's "no redundancy", 2026-12-31): the Shop, abilities, Talent Points. */
+
+/* `count(hero)` over the party, the hero on screen first: how many in all, whose they are, and the first who has one, whom a press opens (hero-todo.js aimHero) */
+function partyGoal(key, id, label, cs, heroes, count) {
+  const own = [cs].concat(heroes.filter((o) => o.slot !== cs.slot)).map((o) => ({ o, n: count(o) })).filter((x) => x.n), n = own.reduce((m, x) => m + x.n, 0);
+  return n ? [key, label(n), whole(n), heroes.length > 1 ? listWords(own.map((x) => nameOf(x.o))) : '', null, { cs: own[0].o, id }] : null;
 }
 
+/** The new abilities the party has and uses in no slot: a bar set by hand never fills itself (played 2026-12-30), and counted for the hero on screen alone a second hunt
+    began without the rest (played 2026-12-31). Left off, they cost five of six real parties 3 to 6% of their Level XP (tools/real-parties/changes/empty-slots.mjs). By the
+    hero card's own "+", so one left off on purpose is not said again. */
+export const abilityGoal = (cs, heroes = [cs]) => partyGoal('bar', 'ability', () => t('early.rb_abilities'), cs, heroes, (o) => newAbilitiesOf(o).length);
+
+/** The Talent Points the party's player has to place by hand (new player review 2026-12-30: seven waited unsaid). They open Talents. */
+export const talentGoal = (cs, heroes = [cs]) => partyGoal('talents', 'talents', (count) => t('character.points', { count }), cs, heroes, toPlace);
+
 /** What the Shop has on sale for the party now, at the sum its one button takes, or null: a night's gold was never said to buy anything (played 2026-12-31: a party
-    came back at Level 17 in Bronze with every Iron piece in its purse, and the report, Hunts and the Tasks list named none). It opens the Shop. Fewer than two pieces, or small change beside the purse (next-buy.js worthIt, the town card's rule): none. */
+    came back at Level 17 in Bronze with every Iron piece in its purse). It opens the Shop. None for fewer than two pieces, or where no piece is a clear gain
+    (next-buy.js clearGain): by what it does for a hero, never by its price beside the purse. */
 export function shopGoal(cs, heroes) {
-  const purse = goldOf(cs), plan = outfitPlan(outfitHeroes(cs, heroes), purse);
-  return plan && worthIt(purse)({ gold: plan.total }) ? ['shop', t('early.rb_shop'), gold(plan.total), '', { win: 'shop', tab: null, find: null }] : null;
+  const all = outfitHeroes(cs, heroes), plan = outfitPlan(all, goldOf(cs));
+  if (!plan || !plan.buys.some((b) => clearGain(all.find((h) => h.slot === b.slot).picks.find((p) => p.slot === b.at)))) return null;
+  return ['shop', t('early.rb_shop'), gold(plan.total), '', { win: 'shop', tab: null, find: null }];
 }
 
 /* where to hunt next: the one recommendation when it is another ground than this, else the next ground (or the Tower) by Level */
@@ -126,7 +138,7 @@ function taskGoal(ctx, cs, hunt, full) {
     first hunt of all (its recruits lead), `way` whether the stage already draws where to go next, `foot` whether the foot's own button goes there. */
 export function patchBack(el, ctx, { ret, cur, cards, heroes, first, way, foot = false }) {
   const on = !!ret && !!cur && kindOf(cur) !== 'train', cs = ctx.character;
-  let since = [], next = [];
+  let since = [], next = [], up = [];
   if (on) {
     const own = heroes.filter((o) => cards.has(o.slot)), lines = own.map((o) => ret.list.find((a) => a.slot === o.slot)), s = sinceOf({ lines, ms: cur.ms }), many = own.length > 1;
     if (s) {
@@ -137,14 +149,15 @@ export function patchBack(el, ctx, { ret, cur, cards, heroes, first, way, foot =
         rares > 0 ? ['rares', t('early.rb_rares'), whole(rares), ''] : null];
     }
     if (!first) {
-      const bar = abilityGoal(cs, heroes), shop = shopGoal(cs, heroes), goal = levelGoal(own.map((o) => levelLeft(ctx, o, !!cur.live)).filter(Boolean));
+      const goal = levelGoal(own.map((o) => levelLeft(ctx, o, !!cur.live)).filter(Boolean));
+      up = [shopGoal(cs, heroes), abilityGoal(cs, heroes), talentGoal(cs, heroes)].filter(Boolean);
       next = [goal ? ['level', t('ironhud.next_level'), goal.ms !== null ? shortTime(goal.ms) : whole(goal.xp) + ' XP', [goal.alike ? '' : goal.name, t('early.rb_level', { level: goal.level + 1 })].filter(Boolean).join(', ')] : null,
-        rewardGoal(cs), shop, bar, way || foot || (cur.live && outgrownNow(cs)) ? null : placeGoal(cs, cur.hunt), taskGoal(ctx, cs, cur.hunt, !!(bar || shop))];   // an empty board gives its place to new abilities and gear; the ground to move on to is in the foot already, and twice took the goals a second line
+        rewardGoal(cs), way || foot || (cur.live && outgrownNow(cs)) ? null : placeGoal(cs, cur.hunt), taskGoal(ctx, cs, cur.hunt, up.length > 0)];   // an empty board says nothing while the heroes have something to improve; the ground to move on to is in the foot already
     }
   }
   since = since.filter(Boolean); next = next.filter(Boolean);
-  prop(el, 'hidden', !since.length && !next.length);
-  for (const [k, list] of /** @type {[string, any[]][]} */ ([['since', since], ['next', next]])) {
+  prop(el, 'hidden', !since.length && !next.length && !up.length);
+  for (const [k, list] of /** @type {[string, any[]][]} */ ([['since', since], ['next', next], ['up', up]])) {
     const box = el.querySelector('.rb-' + k);
     prop(box, 'hidden', !list.length);
     rows(box.querySelector('dl'), /** @type {any[]} */ (list), { key: (f) => f[0] + (f[4] || f[5] ? ':go' : ''), build: (f) => element(ctx.doc, '<div data-k="' + f[0] + '"><dt></dt><dd>' + (f[4] || f[5] ? '<button type="button" class="rb-go"></button>' : '<b></b>') + '</dd><dd class="rp-sub"></dd></div>'),
@@ -152,7 +165,7 @@ export function patchBack(el, ctx, { ret, cur, cards, heroes, first, way, foot =
         const v = /** @type {HTMLElement} */ (li.children[1].firstElementChild);
         text(li.firstElementChild, f[1]); text(v, f[2]); text(li.lastElementChild, f[3]);
         if (f[4]) attr(v, 'data-hs-goto', gotoKey(f[4]));
-        if (f[5]) { aimAbility(v, f[5]); v.onclick = () => pressTodo(v); }
+        if (f[5]) { aimHero(v, f[5].cs, f[5].id); v.onclick = () => pressTodo(v); }
         cls(v, 'is-gold', f[0] === 'rares');
       } });
   }

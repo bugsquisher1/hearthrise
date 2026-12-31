@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/3693-later-quests.sql — TWELVE QUESTS FROM LEVEL 20 TO 85
+-- supabase/migrations/3980-later-quests.sql — TWELVE QUESTS FROM LEVEL 20 TO 85
 --
--- STATUS: supabase/migration-notes/3693-later-quests.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/3980-later-quests.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: after 3642-work-quests.sql, whose catalogue and hr_quest_fact it writes again whole, and 3692-quests-for-all.sql, whose view and claim read them; no file between
 --   writes either. EDGE: none. CLIENT: after this file.
 -- MONEY SURFACE: gear, keys and salts into the account that earned them, through 3692's own claim. No gold moves. Needs the owner's yes and the Security read before it is applied.
@@ -21,14 +21,14 @@ do $mig$
 begin
   if to_regclass('public.hr_quests') is null or to_regclass('public.player_progress') is null or to_regprocedure('public.hr_quests_start(uuid)') is null
      or to_regprocedure('public.hr_quest_fact(uuid,text,text,integer,integer)') is null then
-    raise exception '3693 PRECONDITION: 3592-account-quests.sql, 3642-work-quests.sql and 3692-quests-for-all.sql first'; end if;
+    raise exception '3980 PRECONDITION: 3592-account-quests.sql, 3642-work-quests.sql and 3692-quests-for-all.sql first'; end if;
 end $mig$;
 
 -- ── §1 THE FACT ──
 create or replace function public.hr_quest_fact(p_user uuid, p_fact text, p_arg text, p_n int, p_level int)
 returns boolean language plpgsql stable set search_path = public, pg_catalog as $fn$
 begin
-  -- QUESTS (3592-account-quests.sql; 'worked': 3642-work-quests.sql; 'felled': 3693-later-quests.sql): each from the server's own rows; an unknown fact is never done
+  -- QUESTS (3592-account-quests.sql; 'worked': 3642-work-quests.sql; 'felled': 3980-later-quests.sql): each from the server's own rows; an unknown fact is never done
   return case p_fact
     when 'level' then p_level >= p_n
     -- the Mill Cellar ends when The Gnawler falls, and the party comes home at Level 5; a hunt on record is past it
@@ -339,12 +339,12 @@ do $mig$
 declare v_bad text;
 begin
   select string_agg(distinct p.item_id, ', ') into v_bad from public.hr_quest_pays p where not exists (select 1 from public.hr_items i where i.item_id = p.item_id);
-  if v_bad is not null then raise exception '3693: no such item: %', v_bad; end if;
+  if v_bad is not null then raise exception '3980: no such item: %', v_bad; end if;
   select string_agg(q.quest_id || ' ' || s.set_id, ', ') into v_bad
     from (select distinct p.quest_id from public.hr_quest_pays p where p.set_id <> '') q
    cross join (select distinct k.set_id from public.hr_start_kit_lines k where k.kit = 'practice') s
    where not exists (select 1 from public.hr_quest_pays p where p.quest_id = q.quest_id and p.set_id = s.set_id);
-  if v_bad is not null then raise exception '3693: a starting set is paid nothing: %', v_bad; end if;
+  if v_bad is not null then raise exception '3980: a starting set is paid nothing: %', v_bad; end if;
 end $mig$;
 
 -- ── §3 SELF-CHECK (CLAUDE.md §4), EXECUTED, the probe rolled back ──
@@ -355,45 +355,45 @@ end $mig$;
 --   (e) nothing here pays gold, and no quest of the hunt stands behind a Work quest or one that needs another player
 do $chk$
 declare
-  c_u constant uuid := '000000c0-0000-4000-a000-000003693001';
+  c_u constant uuid := '000000c0-0000-4000-a000-000003980001';
   v jsonb; v_role text; v_n int; v_try text;
 begin
   foreach v_role in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop
     continue when not exists (select 1 from pg_roles where rolname = v_role);
-    if has_function_privilege(v_role, 'public.hr_quest_fact(uuid,text,text,integer,integer)', 'execute') then raise exception '3693 §3(a): % can execute the fact', v_role; end if;
+    if has_function_privilege(v_role, 'public.hr_quest_fact(uuid,text,text,integer,integer)', 'execute') then raise exception '3980 §3(a): % can execute the fact', v_role; end if;
   end loop;
   if exists (select 1 from public.hr_quests w join public.hr_quests h on h.ord > w.ord and h.quest_id not in ('fish', 'cook', 'eat', 'mine', 'craft', 'skill', 'friend', 'clan')
-              where w.quest_id in ('fish', 'cook', 'eat', 'mine', 'craft', 'skill', 'friend', 'clan')) then raise exception '3693 §3(e): a quest of the hunt waits behind Work or another player'; end if;
+              where w.quest_id in ('fish', 'cook', 'eat', 'mine', 'craft', 'skill', 'friend', 'clan')) then raise exception '3980 §3(e): a quest of the hunt waits behind Work or another player'; end if;
   begin
     insert into auth.users (id) values (c_u);
-    insert into public.hr_access_allowlist (user_id, note) values (c_u, '3693 probe') on conflict (user_id) do nothing;
+    insert into public.hr_access_allowlist (user_id, note) values (c_u, '3980 probe') on conflict (user_id) do nothing;
     perform set_config('request.jwt.claim.sub', c_u::text, true);
     perform set_config('request.jwt.claims', jsonb_build_object('sub', c_u, 'role', 'authenticated')::text, true);
     v := public.hr_create_character(0);
-    if coalesce(v->>'ok', '') <> 'true' then raise exception '3693 §3: hr_create_character refused: %', v->>'error'; end if;
+    if coalesce(v->>'ok', '') <> 'true' then raise exception '3980 §3: hr_create_character refused: %', v->>'error'; end if;
     -- (d)
     insert into public.player_progress (user_id, slot, kind, key, value) values (c_u, 0, 'stat', 'ev:kill_monster:sergeant_brill', 1), (c_u, 0, 'stat', 'ev:kill_monster:chief_coppercap', 0);
-    if public.hr_quest_claim(0, 'brill')->>'error' is distinct from 'quest_level' then raise exception '3693 §3(d): paid under its Level'; end if;
+    if public.hr_quest_claim(0, 'brill')->>'error' is distinct from 'quest_level' then raise exception '3980 §3(d): paid under its Level'; end if;
     -- the claim's Level gate is 3692's: these two stand at Level 1 for the probe
     update public.hr_quests set level = 1 where quest_id in ('brill', 'coppercap');
     -- (b)
-    if public.hr_quest_claim(0, 'coppercap')->>'error' is distinct from 'quest_unfinished' then raise exception '3693 §3(b): another creature''s kill finished it'; end if;
+    if public.hr_quest_claim(0, 'coppercap')->>'error' is distinct from 'quest_unfinished' then raise exception '3980 §3(b): another creature''s kill finished it'; end if;
     foreach v_try in array array['the claim', 'the same press again'] loop
       v := public.hr_quest_claim(0, 'brill');
       select count(*) into v_n from public.player_ledger l where l.user_id = c_u and l.intent = 'quest_pay:brill' and l.item_id = 'temper_salts' and l.qty = 20;
-      if coalesce(v->>'ok', '') <> 'true' or v_n <> 1 then raise exception '3693 §3(b): %: % rows, %', v_try, v_n, v->>'error'; end if;
+      if coalesce(v->>'ok', '') <> 'true' or v_n <> 1 then raise exception '3980 §3(b): %: % rows, %', v_try, v_n, v->>'error'; end if;
     end loop;
     -- (c)
     update public.player_progress set value = 1 where user_id = c_u and key = 'ev:kill_monster:chief_coppercap';
     v := public.hr_quest_claim(0, 'coppercap');
     select count(*) into v_n from public.player_ledger l where l.user_id = c_u and l.intent = 'quest_pay:coppercap' and l.qty = 1 and l.item_id like '%\_true';
-    if coalesce(v->>'ok', '') <> 'true' or v_n <> 1 then raise exception '3693 §3(c): % weapons, %', v_n, v->>'error'; end if;
-    if exists (select 1 from public.player_ledger l where l.user_id = c_u and l.intent like 'quest\_pay:%' and l.gold <> 0) then raise exception '3693 §3(e): a quest paid gold'; end if;
-    raise exception using errcode = 'HR693', message = '3693 complete - rolling back';
+    if coalesce(v->>'ok', '') <> 'true' or v_n <> 1 then raise exception '3980 §3(c): % weapons, %', v_n, v->>'error'; end if;
+    if exists (select 1 from public.player_ledger l where l.user_id = c_u and l.intent like 'quest\_pay:%' and l.gold <> 0) then raise exception '3980 §3(e): a quest paid gold'; end if;
+    raise exception using errcode = 'HR693', message = '3980 complete - rolling back';
   exception when sqlstate 'HR693' then null;
   end;
   perform set_config('request.jwt.claim.sub', '', true);
   perform set_config('request.jwt.claims', '', true);
-  if exists (select 1 from auth.users where id = c_u) or exists (select 1 from public.hr_quests where quest_id = 'brill' and level = 1) then raise exception '3693 §3: LEAKED a probe row'; end if;
-  raise notice '3693-later-quests: a boss beaten finishes its quest, paid once, no gold; all green';
+  if exists (select 1 from auth.users where id = c_u) or exists (select 1 from public.hr_quests where quest_id = 'brill' and level = 1) then raise exception '3980 §3: LEAKED a probe row'; end if;
+  raise notice '3980-later-quests: a boss beaten finishes its quest, paid once, no gold; all green';
 end $chk$;

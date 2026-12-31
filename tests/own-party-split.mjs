@@ -81,7 +81,7 @@ function world(rows, o = {}) {
   return { all, account: acct, calls, planned, tell: () => all.forEach((c) => c.tell('loaded')) };
 }
 const FOUR = () => [['Pat', 20, GLADE], ['Kutz', 22, GLADE], ['Jones', 22, GLADE], ['Wren', 18, GLADE]];
-const danger = (limit) => ({ danger: { risk: limit > 25 ? 'bold' : 'steady', limit, held: {}, playing: null } });
+const danger = (limit) => ({ danger: { risk: limit > 25 ? 'bold' : 'steady', limit, held: { [GLADE]: 30 }, playing: null } });   // it hunts there: a ground it never hunted would start at the safe Depth
 const FAST = { pause: async () => {}, tries: 3 };
 const splitLines = (c) => c.list().filter((a) => a.kind === 'split');
 
@@ -197,7 +197,7 @@ const RULES = {
     want('one not open here, already in the party', shut, 'none');
     const town = world([['A', 5, null], ['B', 9, null], ['C', 7, null]]), rt = await M.O.inviteAll(town.account, FAST);
     if (!rt.ok || town.calls.join() !== 'invite_own 1+2,invite_own 1+0' && town.calls.join() !== 'invite_own 1+0,invite_own 1+2') bad.push('in town the press sent ' + town.calls.join());
-    if (!/Enter with Party/.test(M.O.groupedWords(rt.c, rt))) bad.push('in town it says ' + M.O.groupedWords(rt.c, rt));
+    if (!/Start Hunt/.test(M.O.groupedWords(rt.c, rt))) bad.push('in town it says ' + M.O.groupedWords(rt.c, rt));
     if (who(town) !== 'none') bad.push('the press stands after everyone is in');
     const join = world([['A', 5, GLADE], ['B', 9, GLADE], ['C', 30, T1], ['D', 8, null]], { seats: [0, 1] }), rj = await M.O.inviteAll(join.account, FAST);
     if (!rj.ok || join.calls.some((x) => /leave [01]|start/.test(x)) || !join.calls.includes('enter 2 ' + GLADE) || !join.calls.includes('enter 3 ' + GLADE)) bad.push('joining a party that is out sent ' + join.calls.join() + ' ' + JSON.stringify(rj.error));

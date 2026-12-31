@@ -130,6 +130,7 @@ export const BENCH_TEXT = Object.freeze({
   queue_remove: 'Remove {job}',
   queue_missed: '{job} not started: {why}',
   queue_storage: 'Storage Full',
+  queue_over: 'The queue needs {need} of Work Time. {left} is left after this job.',
   queue_gold: 'Not Enough Gold',
   stop_current: 'Stop Current Job',
   stop_note: 'Finished items are kept. Unused ingredients return to Storage.',

@@ -6,6 +6,7 @@
 //   talentsOf(cs)               the section normalized, or null while the server sends none (the switch is off, or no hero)
 //   buildOf(tl, weapon)         what the hero has learned on one weapon type with its Hearth (core/roads.js cleanBuild's shape)
 //   pointsLeft(tl, weapon)      { road, hearth }: the points not spent yet, the Road Points on that weapon type
+//   toPlace(cs)                 the points hero `cs`'s player has to place: none while Auto-Allocate follows a tree of the weapon in hand
 //   leftOf(tl)                  how many the hero can spend as it stands: on the weapon in hand and in the Hearth
 //   placedOf(tl)                where the points stand: { road id | 'hearth': points }
 //   nextTalent(tl)              the choice or Vow the hero's Road comes to next: { name, level, now }, or null
@@ -62,6 +63,10 @@ export function pointsLeft(tl, weapon) {
   return { road: isWeapon(weapon) ? Math.max(0, tl.points.road - spentRoad(b)) : 0, hearth: Math.max(0, tl.points.hearth - spentHearth(b)) };
 }
 export const leftOf = (tl) => { const l = pointsLeft(tl, tl.hand); return l.road + l.hearth; };
+export function toPlace(cs) {
+  const tl = talentsOf(cs);
+  return !tl || !tl.hand || (tl.auto && buildOf(tl, tl.hand).follow) ? 0 : leftOf(tl);
+}
 /** Every point spent, on every weapon type and in the Hearth: what a reset gives back. */
 export const spentAll = (tl) => Object.keys(tl.weapons).filter(isWeapon).reduce((n, w) => n + spentRoad(buildOf(tl, w)), spentHearth(buildOf(tl, null)));
 

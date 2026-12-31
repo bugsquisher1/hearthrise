@@ -22,7 +22,7 @@ const step = (name, ok, detail) => { console.log((ok ? '  ✓ ' : '  ✗ ') + na
 const shot = async (page, name) => { if (!shots) return; mkdirSync(shots, { recursive: true }); await page.waitForTimeout(400); await page.screenshot({ path: join(shots, String(++n).padStart(2, '0') + '-' + name + '.png') }); };
 const words = (page, q) => page.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length).map((e) => e.innerText).join(' | '), q);
 const has = (page, q, re) => page.waitForFunction(([s, src]) => [...document.querySelectorAll(s)].some((e) => e.getClientRects().length && new RegExp(src).test(e.innerText)), [q, re.source], { timeout: 15000 }).then(() => true, () => false);
-const INV = '[data-hs-win="inventory"]', ALL = '[data-hs-win="all-heroes"]', act = (w, a) => w + ' [data-hs-act="' + a + '"]';
+const INV = '[data-hs-win="inventory"]', RARES = INV + ' .iv-tabs > [data-cat="rares"]', ALL = '[data-hs-win="all-heroes"]', act = (w, a) => w + ' [data-hs-act="' + a + '"]';
 const STEEL = 'steel_warhammer', RUNE = 'rune_warhammer', GOLD = 900000;
 async function open(page, id) {
   for (let i = 0; i < 20; i++) {
@@ -56,8 +56,8 @@ async function main() {
         await sql('update public.account_wallet set gold = $2 where user_id = $1', [uid, GOLD]);
         await p.reload().catch(() => {});
         await open(page, 'inventory');
-        await page.click(INV + ' [data-piece="' + piece + '"]');
-        await page.click(act(INV, 'it-carry'));
+        await page.click(RARES); await page.click(INV + ' [data-piece="' + piece + '"]');
+        await page.click(act(INV, 'it-rework')); await page.click(act(INV, 'it-carry'));
         const priced = await has(page, INV + ' .hw-co-foot', new RegExp(fee.toLocaleString(lang || 'en-US').replace(/[^0-9]/g, '.'))), said = await words(page, INV + ' .hw-co');
         const offered = await page.locator(INV + ' .hw-co-list [data-base="' + other + '"]').count();
         await shot(page, sig + '-page');
@@ -82,8 +82,8 @@ async function main() {
     await lock(STEEL, true);
     await p.reload().catch(() => {});
     await open(page, 'inventory');
-    await page.click(INV + ' [data-piece="' + id + '"]');
-    await page.click(act(INV, 'it-carry'));
+    await page.click(RARES); await page.click(INV + ' [data-piece="' + id + '"]');
+    await page.click(act(INV, 'it-rework')); await page.click(act(INV, 'it-carry'));
     await has(page, INV + ' .hw-co', /Unchanged/);
     const pick1 = await words(page, INV + ' .hw-co-list [aria-checked="true"]');
     await page.click(INV + ' .hw-co-list [data-base="' + STEEL + '"]');
@@ -94,9 +94,9 @@ async function main() {
 
     await p.reload().catch(() => {});
     await open(page, 'inventory');
-    await page.click(INV + ' [data-piece="' + id + '"]');
+    await page.click(RARES); await page.click(INV + ' [data-piece="' + id + '"]');
     await has(page, INV, /Grand Slam|Signature Effect/); await shot(page, 'klub-details');
-    await page.click(act(INV, 'it-carry'));
+    await page.click(act(INV, 'it-rework')); await page.click(act(INV, 'it-carry'));
     const at = await has(page, INV + ' .hw-co', /Unchanged/), first = await words(page, INV + ' .hw-co');
     await shot(page, 'upgrade-page');
     step('UW-1 the page says what is used up, before and after, and the price', at && /Rune Warhammer/.test(first) && /Destroyed/.test(first) && first.includes(upgradeFee('weapon', ITEMS[RUNE].iL).toLocaleString('en-US')) && /Klappa/.test(first), first);

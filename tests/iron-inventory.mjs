@@ -23,6 +23,7 @@
 //   II-10 an empty equipment slot shows what goes there: every slot has its own drawn silhouette (the two rings share one), on the icons' 32 px grid
 //         and light enough to read in its socket; a ring has a hole. A hover on one shows the slot's name, on the new screen only
 //   II-11 stacks and Rares deposited together and the Rares refused: the answer says what moved and why the rest didn't, and nothing that moved reads as refused
+//   II-13 a free Rare stands under the Rares tab alone, and under All or Gear only while a search finds it
 //   II-12 a key's Deposit: ONE hr_key_ring_store for the whole count, Storage's own words when it is full, and nothing sent while the hero hunts
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron inventory - its tabs, its sums, its docks and its words
@@ -99,6 +100,12 @@ export function checks(o = {}) {
   const n = K.groupCounts(ids.map((id) => ({ id })));
   must('II-1', n.all === ids.length && tabs.reduce((s, g) => s + n[g], 0) === ids.length, 'the tab counts do not add up to All: ' + JSON.stringify(n));
   must('II-1', !tabs.includes('junk'), 'a Junk tab is back');
+  /* II-13: the free Rares are the account's and take no slot: the Rares tab holds them, and All or Gear only while a search finds one (Tyler 2026-12-31, 1 / 180 slots drawn with 40 items) */
+  const free = { id: '33333333-3333-4333-8333-333333333333', base: 'iron_belt', slot: 'belt', rarity: 'rare', traits: [{ id: 'banked_coals', rank: 1 }], il: 20, worn: null, escrow: null, sell: 5 }, on = (group, query = '') => (o.rareShown || Picks.rareShown)({ cs: { slot: 0, read: (k) => (k === 'pieces' ? { pieces: [free], sell_left: 9 } : null) }, group, sc: { query } });
+  must('II-13', on('rares').list.length === 1 && on('rares').all === 1, 'the Rares tab does not hold the free Rare: ' + JSON.stringify(on('rares').list));
+  for (const g of ['all', 'gear', 'food', 'material', 'rare']) must('II-13', on(g).list.length === 0, 'a Rare no hero carries stands under ' + g);
+  must('II-13', on('all', 'iron belt').list.length === 1 && on('all', 'zzz').list.length === 0, 'a search on All does not find the Rare by its name, or finds what is not named');
+  must('II-13', Picks.BAG_TABS.map(([id]) => id).join() === 'all,rares,' + tabs.join() && ids.every((id) => !K.inGroup(id, 'rares')), 'the tabs are ' + Picks.BAG_TABS.map(([id]) => id).join());
   /* II-2 */
   const held = [...junk.slice(0, 3), 'iron_helm'].map((id) => ({ id }));
   must('II-2', junk.length >= 3, 'CONTROL: the catalogue holds fewer than three junk items, so the sale proves nothing');
@@ -255,6 +262,7 @@ async function selftest() {
   const red = (o, rule) => checks(o).some((b) => b.startsWith(rule));
   say(!checks().length && !(await chestChecks()).length, 'the tree is green');
   say(red({ inGroup: (id, g) => g === 'all' || (kindOf(id) !== 'junk' && Kinds.inGroup(id, g)) }, 'II-1'), 'II-1: junk under no tab is red');
+  say(red({ rareShown: (st) => Picks.rareShown({ ...st, group: st.group === 'all' ? 'rares' : st.group }) }, 'II-13'), 'II-13: the account\'s Rares drawn in the bag again is red');
   say(red({ junkIds: (items) => Kinds.junkIds(items, null) }, 'II-2'), 'II-2: a locked stack in the sale is red');
   say(red({ junkIds: (items) => items.map((r) => r.id) }, 'II-2'), 'II-2: gear in the sale is red');
   say(red({ wornSum: (eq, k) => Sums.wornSum({ helmet: eq.helmet }, k) }, 'II-3'), 'II-3: one piece read for the set is red');

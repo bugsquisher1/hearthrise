@@ -275,8 +275,8 @@ const DO = Object.freeze({
        party ('party': Drowned Signet), else the moment's hero */
     if (row.to === 'self' || row.to === 'party') {
       let did = false;
-      /* (a raised next cast waits for an ability on the bar: Power Strike under Battering Ram never comes) */
-      if (row.to === 'self' && !canRaise(inst, u, statusRow(row.status))) return false;
+      /* (`onBar`: laid only for an ability the bar holds: Power Strike under Battering Ram never comes) */
+      if (row.onBar && !canRaise(inst, u, statusRow(row.status))) return false;
       for (const t of row.to === 'party' ? partyOf(inst, u) : [u]) if (boonOn(inst, sc, u, row, t)) did = true;
       return did;
     }

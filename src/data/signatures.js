@@ -225,7 +225,7 @@ export const SIGNATURES = Object.freeze({
     ultimates: { give_it_back: { tip: 'When Give It Back hits, the cooldown of {move} resets and its next use deals double damage. When {move} hits, the cooldown of Give It Back drops by 3s',
       reacts: [{ on: 'hit', of: 'power_strike', do: 'reset', move: 'give_it_back', ms: 3000, capMs: 40000 }] },
     battering_ram: { tip: 'When {by} hits, the cooldown of Battering Ram drops by 3s', reacts: [{ on: 'hit', of: 'flame_strike', do: 'reset', move: 'battering_ram', ms: 3000, capMs: 40000 }] } },
-    reacts: [{ on: 'hit', of: 'flame_strike', do: 'ready', move: 'power_strike' }, { on: 'hit', of: 'flame_strike', do: 'boon', to: 'self', status: 'drilled' }] }),
+    reacts: [{ on: 'hit', of: 'flame_strike', do: 'ready', move: 'power_strike' }, { on: 'hit', of: 'flame_strike', do: 'boon', to: 'self', status: 'drilled', onBar: true }] }),
   floodwater_hatchets: sig({ id: 'floodwater_hatchets', n: 7, name: 'Floodwater Hatchets', slot: 'weapon', weapon: 'axe', move: 'rend',
     home: { kind: 'ground', id: 'catacomb_flooded_wing' }, best: { seat: 'melee_dps', ground: 'catacomb_flooded_wing' },
     tip: 'Rend also applies Poison, dealing 20% of Rend\'s damage over 6s',

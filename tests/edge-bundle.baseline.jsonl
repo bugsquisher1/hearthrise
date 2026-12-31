@@ -484,3 +484,4 @@
 {"id":"2658acb9","on":"2026-12-31","fn":"hr-accrue","bytes":13,"why":"Signatures beside Ultimates joined with one Signature per slot group: 13 bytes of wrapping"}
 {"id":"cadf43e6","on":"2026-12-31","fn":"hr-accrue","bytes":3224,"why":"Signatures an Ultimate starts do more, Pikeman's Gauntlets doubled: seven rules of their own, four statuses"}
 {"id":"57e96a53","on":"2026-12-31","fn":"hr-accrue","bytes":76,"why":"Signatures beside Ultimates: two stacking keys for effects that last several uses"}
+{"id":"d2f959b2","on":"2026-12-31","fn":"hr-accrue","bytes":5,"why":"Drilled is laid only for an ability on the bar (onBar)"}

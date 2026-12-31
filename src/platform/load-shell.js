@@ -120,6 +120,7 @@
     if (failed || !t || !shell.parentNode || (t.tagName !== 'SCRIPT' && t.tagName !== 'LINK')) return;
     var url = t.src || t.href || '';
     if (url.indexOf(win.location.origin) !== 0 || !/\.js(\?|$)/.test(url)) return;
+    if (t.tagName === 'LINK' && !pageOwn[url]) return;   // the game half's: no screen waits for a preload, and its own import answers for it (boot.js gameFailed)
     failed = true;
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', failedNow); else failedNow();
   }, true);

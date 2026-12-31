@@ -453,8 +453,15 @@
 @keyframes hs-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateX(16px); } }
 .hs-win.is-entering { animation: hs-in 120ms ease-out both; }
 .hs-win.is-leaving { animation: hs-out 120ms ease-in both; pointer-events: none; }
+/* the new interface: a window is set down where it stands, a centered one too, and lifts off as it goes; added to the place it has (a modal's centering is a transform, a raised window's a translate) */
+@keyframes ik-in { from { opacity: 0; } }
+@keyframes ik-out { to { opacity: 0; } }
+@keyframes ik-down { from { transform: translateY(-10px); } }
+@keyframes ik-up { to { transform: translateY(-6px); } }
+:root[data-ui="iron"]:not([data-phone]) .hs-win.is-entering { animation: ik-in 120ms ease-out both, ik-down 120ms cubic-bezier(.2, .8, .3, 1) both; animation-composition: replace, add; }
+:root[data-ui="iron"]:not([data-phone]) .hs-win.is-leaving { animation: ik-out 90ms ease-in both, ik-up 90ms ease-in both; animation-composition: replace, add; }
 @media (prefers-reduced-motion: reduce) {
-  .hs-win.is-entering, .hs-win.is-leaving, .hs-widget, .hs-launch::before, .hs-launch-menu { animation: none; transition: none; }
+  :root .hs-win.hs-win.hs-win:is(.is-entering, .is-leaving), .hs-widget, .hs-launch::before, .hs-launch-menu { animation: none; transition: none; }
 }
 /* The title band: darker than the floor, ruled off in dim gold; the window's glyph and name in gold. */
 .hs-win-head {

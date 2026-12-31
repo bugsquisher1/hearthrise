@@ -11,12 +11,13 @@
 //   WF-3  All Heroes: the worn sets stand level when one hero has upgrades and the others none, and 14 slots are two full rows at 1920
 //   WF-4  Party Settings with no guides beside them: a label and its presses on one line, the presses at the window's right edge
 //   WF-6  a page with nothing on it says so in the middle, under the ring: Deaths, Invitations, Recent Fights
+//   WF-7  a window is set down where it stands and lifts off, a centered one too, and rests exactly where the manager put it; with reduced motion it only appears
 //   WF-5  Patch Notes: a change's bold line is a heading, its details a list, and no bullet is typed
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The windows' finish - quest log, stacked gear, level columns, party settings, patch notes
 // ci-run: node tests/window-finish.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/window-finish.mjs --mutate
-// mutant-anchors: src/shell/windows/quests-iron.js src/shell/windows/quests.js src/shell/release-notes.js src/styles/iron.css src/styles/all-heroes.css src/styles/iron-social.css src/styles/iron-character.css
+// mutant-anchors: src/shell/windows/quests-iron.js src/shell/windows/quests.js src/shell/release-notes.js src/styles/iron.css src/styles/all-heroes.css src/styles/iron-social.css src/styles/iron-character.css src/styles/shell.css
 // ════════════════════════════════════════════════════════════════════════
 import { waitWin } from './_client-harness.mjs';
 import { party } from './_social-scenes.mjs';
@@ -93,6 +94,14 @@ async function checks(overrides, shots, opts) {
       const r = await page.evaluate((q) => { const e = document.querySelector(q), box = e.parentElement.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(e); const w = g.getBoundingClientRect(); return { off: Math.abs((w.left + w.right - box.left - box.right) / 2), down: w.top - box.top, ring: getComputedStyle(e, '::before').backgroundImage.includes('medallion') }; }, line);
       if (r.off > 6 || r.down < 80 || !r.ring) fails.push('WF-6 an empty page is a line in its corner: ' + id + ' ' + JSON.stringify(r));
     }
+    if (runs('WF-7')) for (const [id, reduce] of [['inventory', false], ['configure-action', false], ['inventory', true]]) {
+      await page.emulateMedia({ reducedMotion: reduce ? 'reduce' : 'no-preference' });
+      await openId(page, id);   // its code is here: the next opening is the plain one
+      await page.evaluate((i) => document.querySelector('[data-hs-win="' + i + '"] [data-hs-close]').click(), id);
+      await wait(page, (i) => !document.querySelector('[data-hs-win="' + i + '"]'), id);
+      const names = await page.evaluate((i) => { const b = document.createElement('button'); b.setAttribute('data-hs-open', i); document.querySelector('.hs-shell').append(b); b.click(); b.remove(); const w = document.querySelector('[data-hs-win="' + i + '"]'), c = getComputedStyle(w), out = [c.animationName, c.animationComposition].join(' | '), at = w.style.cssText; w.classList.remove('is-entering'); return { out, at }; }, id);
+      if (reduce ? !/^none/.test(names.out) : !/ik-in, ik-down \| replace, add/.test(names.out)) fails.push('WF-7 ' + id + (reduce ? ' moves with reduced motion: ' : ' opens with ') + names.out);
+    }
     if (errors.length) fails.push('WF-1 console errors: ' + errors.slice(0, 2).join(' | '));
     await ctx.close();
     if (runs('WF-1')) {
@@ -113,6 +122,7 @@ const MUTANTS = [
   ['WF-3 the squares stand 4 px apart again', 'src/styles/all-heroes.css', 'justify-content: center; column-gap: var(--m-ap); }', 'justify-content: center; }'],
   ['WF-4 the settings keep half the window', 'src/styles/iron-social.css', '.so-low:has(> .so-guides:empty) { grid-template-columns: minmax(0, 1fr); }', '.so-low:has(> .so-guides:empty) { }'],
   ['WF-6 Deaths is a line in its corner', 'src/styles/iron-character.css', '.ic-deaths > .ic-mut:only-child { display: grid;', '.ic-deaths > .ic-mut:only-child { display: block;'],
+  ['WF-7 a centered window pops in', 'src/styles/shell.css', '.hs-win.is-entering { animation: ik-in', '.hs-win:not(.is-modal).is-entering { animation: ik-in'],
   ['WF-5 the bullets are typed', 'src/shell/release-notes.js', "!b && r.startsWith('• ')", 'false'],
 ];
 

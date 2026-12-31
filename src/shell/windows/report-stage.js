@@ -47,7 +47,7 @@ import { skillWord } from '../training-words.js';
 import { takeSquareWish } from '../rare-square.js';
 import { IK } from '../../render/iron-kit.js';
 import { SHEET, LEDGE_H, PLACE, SHEET_INK, SHEET_DONE, SHEET_BREAK, isGrand, layOf, drawSheet, drawLedge } from './report-parchment.js';
-import { drawHero, drawRole, wantArt } from './report-heroes.js';
+import { drawHero, drawRole, wantArt, heroesSmall, linesAt, LINES, SHORT_PX, TALL_PX } from './report-heroes.js';
 import { actReportCache } from './report-cache.js';
 import { wearAll } from './report-wear.js';
 import { actPair, pairAttrs, pairBtn } from '../pair-view.js';
@@ -73,7 +73,7 @@ import { endOf, endCards, partyClimb, patchEnd, readClimbers } from './report-en
 import '../../data/text/late/details.js';
 const SEAL = 'seal', KINDS = Object.freeze(['rare', 'very_rare', 'signature']);
 /* how many Rares the shelf keeps, and how many lines a comparison shows on a short and a tall screen (the last one opens the rest) */
-const SHELF_MAX = 24, LINES = Object.freeze([4, 8]), TALL_PX = 900, NAME_CH = 14;
+const SHELF_MAX = 24, NAME_CH = 14;
 /* one account's stage: `pick` SEAL, a piece's id or null (the hunt's figures); `kind` the picked stack's rarity; `opened` the ids opened here,
    newest first; `led` the pick made for the player, not by them; `hold` the ids a press has asked for, off the shelf until the sheet is open;
    `lay` the stacks as drawn and `from` the pressed one; `broke` when the wax gave (ms), null when nothing moves; `hero` the chosen hero's slot; `tab` gear or res; `loot` the picked find,
@@ -284,7 +284,7 @@ function patchInk(ink, ctx, p, fresh, cs) {
   /* a Rare is named by its Trait, the item under its rarity: one Trait's rule stands with no second heading of the same words */
   const named = find ? '' : rareTitle(p), rules = find ? find.rules : rulesOfPiece(p, cs);
   const kind = find ? find.kind : named ? titleOf(p) : standingWord(p), first = find ? '' : firstFound(logHeld(ctx.account), p);
-  text(ink.querySelector('.rr-kick'), first === 'signature' ? t('summary.rr_new_signature') : first ? kind + ' · ' + t('summary.rr_new_trait') : kind);
+  text(ink.querySelector('.rr-kick'), first === 'signature' ? t('summary.rr_new_signature') : first ? kind + '\u00a0· ' + t('summary.rr_new_trait') : kind);
   text(ink.querySelector('.rr-name b'), named || pieceName(p));
   rows(ink.querySelector('.rr-traits'), named && rules.length === 1 ? [{ head: '', text: rules[0].text }] : rules, { key: (r) => r.head || 'rule', build: () => element(ctx.doc, '<li><b class="rr-trait-name"></b><span></span></li>'),
     patch: (li, r) => { text(li.querySelector('b'), r.head); text(li.querySelector('span'), r.text); } });
@@ -381,7 +381,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   const tall = comparing ? Math.max(0, ...heroes.map((o) => pastTwo(wornName(wornFor(o, p, verdicts.get(o.slot)))))) : 0;
   cls(el.querySelector('.rr-facts'), 'is-tall', tall > 0);
   /* ...and on a low window a hero's own name on two lines is one row more: with four changes under it the report needed 10 px it had not, and jumped between two heights */
-  const most = lowOf(ctx) ? LINES[0] - (comparing && [...el.querySelectorAll('.rr-heroes b')].some(onTwo) ? 1 : 0) : LINES[1];
+  const most = lowOf(ctx) ? LINES[0] - (comparing && [...el.querySelectorAll('.rr-heroes b')].some(onTwo) ? 1 : 0) : linesAt(ctx.doc.defaultView.innerHeight, el.classList.contains('is-short'), !!cur && cur.live);
   const facts = el.querySelector('.rr-facts'), columns = (room) => rows(facts, heroes, { key: (o) => String(o.slot),
     build: (o) => element(ctx.doc, '<section' + act + ' data-slot="' + o.slot + '"><div class="rr-res"><p class="rr-lv"><span>' + t('summary.rr_level') + '</span><b></b></p>' + IK.bar('xp', 0, '') + '<p class="rr-lead"><small>' + t('summary.rr_xp') + '</small><b></b><em hidden></em></p></div>'
       + '<div class="rr-cmp"><p class="rr-worn" data-hs-act="rare-hero" data-slot="' + o.slot + '"><span class="ik-sock is-eq"></span><span><small>' + t('summary.rr_worn') + '</small><b></b></span></p><p class="rr-verdict"><i aria-hidden="true"></i><b></b>' + pairBtn({ slot: o.slot, x: '' }, 'is-link') + '</p></div><dl></dl><p class="rr-more" hidden></p></section>'),
@@ -435,11 +435,6 @@ const wornName = (worn) => (worn ? (typeof worn === 'string' ? itemName(worn) : 
 /* the lines a name takes past two in a hero's column, about 14 letters to a line: the party's changes give up as many, so a whole name makes no window taller */
 const pastTwo = (name) => { let lines = 1, at = 0; for (const w of name.split(' ')) { const next = at ? at + 1 + w.length : w.length; if (at && next > NAME_CH) { lines += 1; at = w.length; } else at = next; } return Math.max(0, lines - 2); };
 const lowOf = (ctx) => ctx.doc.defaultView.innerHeight < TALL_PX;
-const SHORT_PX = 700, OPEN_SHORT_PX = { hunt: 930, town: 860, back: 800 };   // a small laptop with its browser's bars on (1366x641): the heroes stand as one short row, so what each wears and the verdict show without a scroll
-/** Do the heroes stand small? `under`: an open Rare's comparison stands under them, in a 'hunt', whose bars take the room of its last Trait (played 2026-12-29:
-    cut off at 1440x900), or in 'town', where 1366x768 cut the comparison off at the pieces' names (played 2026-12-30). 'back': a return's own lines, a Seal, the next ground or a climb's floor stand over them, and at 1366x768 they
-    pushed each hero's damage and healing under the buttons (played in Portuguese and Polish 2026-12-30). */
-export const heroesSmall = (high, under) => high < (OPEN_SHORT_PX[under] || SHORT_PX);
 const onTwo = (b) => b.offsetHeight > 1.5 * (parseFloat(b.ownerDocument.defaultView.getComputedStyle(b).lineHeight) || Infinity);
 /* a hero under the open Rare: `max` the lines it has for changes, what it wears there, what the swap comes to, and each change (numbers, Traits gained, Traits lost) */
 function patchGear(li, ctx, o, p, v, max) {

@@ -201,9 +201,9 @@ function rarePresses(st, sub, o, k) {
 /* ── A RARE THAT HOLDS TWO TRAITS TO CHOOSE FROM: the choice is all it can do, and it waits through any reload ── */
 function chooseHtml(st, sub) {
   const { offer, rank } = sub.piece.forge, no = st.away ? t('details.why_town') : '';
-  return '<div class="it-ask is-choose" role="group" aria-label="' + esc(t('salvage.choose')) + '"><b class="it-q">' + esc(t('salvage.choose')) + '</b>'
+  return '<div class="it-ask is-choose" role="group" aria-label="' + esc(t('salvage.choose')) + '"><b class="it-q">' + esc(t('salvage.choose')) + '</b><div class="it-choices r-epic">'
     + traitRules({ traits: offer.map((id) => ({ id, rank })) }).map((r, i) => '<div class="it-choice"><p class="it-trait"><b>' + esc(r.head) + '</b> ' + esc(r.text) + '</p>'
-      + IK.btn(t('salvage.take'), { act: 'it-take', off: st.sc.pending || !!no, attrs: { 'data-trait': offer[i], 'data-off-why': no || null, 'aria-label': t('salvage.take') + ': ' + r.head } }) + '</div>').join('')
+      + IK.btn(t('salvage.take'), { act: 'it-take', off: st.sc.pending || !!no, attrs: { 'data-trait': offer[i], 'data-off-why': no || null, 'aria-label': t('salvage.take') + ': ' + r.head } }) + '</div>').join('') + '</div>'
     + (no ? IK.row(t('salvage.take'), no, { sub: true }) : '') + '</div>';
 }
 

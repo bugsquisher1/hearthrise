@@ -121,7 +121,7 @@ export function actItem(ctx, action, ev, el, repaint) {
     case 'it-ask': ask(st, sub, el); repaint(); return true;
     case 'it-no': sc.ask = null; repaint(); return true;
     case 'it-yes': sayYes(st, sub, repaint, send, Number(el.getAttribute('data-all')) || 0); return true;
-    case 'it-take': if (sub.piece && sub.piece.forge) send(() => pickForged(st.account, st.cs, sub.piece, el.getAttribute('data-trait')), t('salvage.taking'), () => '', 'item'); return true;
+    case 'it-take': if (sub.piece && sub.piece.forge) st.sc.raised = sub.piece.id, send(() => pickForged(st.account, st.cs, sub.piece, el.getAttribute('data-trait')), t('salvage.taking'), () => '', 'item'); return true;
     case 'it-rule': sc.ask = null; D.doRule(st, sub.id, el.getAttribute('data-rule'), repaint); return true;
     default: return false;
   }

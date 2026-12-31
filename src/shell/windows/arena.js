@@ -63,6 +63,7 @@ async function ask(ctx, p) {
   const r = /** @type {any} */ (await readArena(ctx.account));
   if (r.ok) { if (r.party && !p.data) p.heroes = null; p.data = r; }   // the first look opens on the kept party; a later one leaves the pick alone
   else p.msg = refusalText(r);
+  p.shut = !r.ok && !p.data;   // the server gave no Arena to fight in: Fight is not a live press beside its reason
   ctx.refresh(ID);
 }
 
@@ -189,7 +190,7 @@ renderArena.patch = function patchArena(body, ctx) {
   text(root.querySelector('.ar-msg'), !p.heroes ? t('arena.need_four') : p.msg || noRunner(p, heroes));
   const go = root.querySelector('[data-hs-act="ar-fight"]');
   text(go, t(p.pending ? 'arena.fighting' : 'arena.fight'));
-  prop(go, 'disabled', p.pending || !p.heroes || (ranked && !!p.ranks && p.ranks.me.left < 1));
+  prop(go, 'disabled', p.pending || p.shut === true || !p.heroes || (ranked && !!p.ranks && p.ranks.me.left < 1));
 };
 
 async function fight(ctx, p, el) {

@@ -97,7 +97,7 @@ export function headHtml(st, ctx, sub, price, sold, lean = false) {
   if (want && (price === null || want.each > price)) out.push(IK.row(t('market.want_tip_k'), piece ? gold(want.each) : demandWords(want.each), { tone: 'gold' }));
   const link = ctx.account && ctx.account.social && !piece ? small('m-link', 'uiChat', t('details.link'), false) : '';
   const lock = sub.slot && !piece ? '' : small('m-lock', 'uiLock', t(locked ? 'details.unlock' : 'details.lock'), locked, (!piece && !st.rules) || st.sc.pending);   // a Rare's is its own row's, worn or not (2950)
-  return '<span class="hw-pick-ico it-pic' + (piece ? ' ' + pieceGem(piece) : '') + '">' + itemIconHtml(ctx.glyphs, piece || id) + '</span>'
+  return '<span class="hw-pick-ico it-pic' + (piece ? ' ' + pieceGem(piece) + (st.sc.raised === piece.id && !piece.forge ? ' is-raised' : '') : '') + '">' + itemIconHtml(ctx.glyphs, piece || id) + '</span>'
     + '<div class="it-name"><b class="it-title ' + (piece ? pieceGem(piece) : '') + '">' + esc(piece ? rareTitle(piece) || pieceName(piece) : itemName(id)) + '</b>'
     + '<small>' + (piece ? '<i class="' + pieceGem(piece) + '">' + esc(rareTitle(piece) ? titleOf(piece) : standingWord(piece)) + '</i> ' + (rareTitle(piece) ? '· ' : '') : '') + esc(typeWords(id, piece)) + '</small>'
     + '<div class="it-two">' + out.join('') + '</div></div><div class="it-tools">' + lock + link + '</div>';

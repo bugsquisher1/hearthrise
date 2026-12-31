@@ -157,6 +157,7 @@
 :root[data-ui="iron"] .ic[data-form="short"] [data-slot="ring1"] { --ic-c: 4; --ic-r: 3; }
 :root[data-ui="iron"] .ic-over .ik-row { column-gap: calc(2 * var(--m-ap)); }   /* "Elemental Protection" whole beside a hero's 28.3% */
 :root[data-ui="iron"] .ic[data-form="short"] .ic-skills { margin-top: 0; }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-roomy { display: none; }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-skill { height: calc(14 * var(--m-ap)); }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-under { margin-top: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .ic[data-form="short"] { gap: calc(3 * var(--m-ap)); }
@@ -287,3 +288,6 @@
 :root[data-ui="iron"] .ic-hit-table > :not(:nth-child(5n+1)) { text-align: right; }
 :root[data-ui="iron"] .ic-hit-table b { color: var(--k-value); }
 :root[data-ui="iron"] .ic-hit-table i { font-style: normal; opacity: .6; }
+/* a page with nothing on it: the words in the middle of it under the house's ring, never a grey line in its corner */
+:root[data-ui="iron"] .ic-deaths > .ic-mut:only-child { display: grid; place-content: center; justify-items: center; gap: 14px; box-sizing: border-box; min-height: 300px; margin: 0; padding: 0 0 40px; border: 0; background: none; font: 700 var(--t-lead)/1.3 var(--f-display); letter-spacing: .03em; text-align: center; color: var(--k-head); }
+:root[data-ui="iron"] .ic-deaths > .ic-mut:only-child::before { content: ''; width: calc(24 * var(--m-ap)); height: calc(24 * var(--m-ap)); background: url('../../assets/ui/iron/medallion.png') 0 0 / 100% 100%; image-rendering: pixelated; opacity: .7; }

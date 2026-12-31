@@ -31,11 +31,19 @@ export function notesIn(english, theirs) {
 
 /* a day as this player writes one; the file's date has no hour, so it is read as noon */
 const dayOf = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString(whenLocale(), { year: 'numeric', month: 'long', day: 'numeric' });
-/** Those notes as markup. */
+const plain = (s) => esc(s.replace(/\*\*/g, ''));
+/** Those notes as markup: a change's bold line is its heading, its details a list under it; a line with neither stands alone. */
 export function notesHtml(n) {
   if (!n) return '<p>' + esc(t('entry.notes_lost')) + '</p>';
-  return '<p class="id-release"><b>' + esc(n.title || 'v' + n.version) + '</b> <span>v' + esc(n.version) + ', ' + esc(dayOf(n.date)) + '</span></p>'
-    + n.lines.map(([b, r]) => '<p>' + (b ? '<strong>' + esc(b) + '</strong> ' : '') + esc(r.replace(/\*\*/g, '')) + '</p>').join('');
+  const item = ([b, r]) => !b && r.startsWith('• ');
+  let h = '', listed = false;
+  for (const line of n.lines) {
+    const [b, r] = line, li = item(line);
+    if (li !== listed) h += li ? '<ul>' : '</ul>';
+    listed = li;
+    h += li ? '<li>' + plain(r.slice(2)) + '</li>' : (b ? '<h3>' + esc(b) + '</h3>' : '') + (r ? '<p' + (b ? '' : ' class="is-alone"') + '>' + plain(r) + '</p>' : '');
+  }
+  return '<p class="id-release"><b>' + esc(n.title || 'v' + n.version) + '</b><span>v' + esc(n.version) + ', ' + esc(dayOf(n.date)) + '</span></p>' + h + (listed ? '</ul>' : '');
 }
 /** Read them, by the page's own address (`base`). */
 export function readNotes(base) {

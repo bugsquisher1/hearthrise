@@ -209,13 +209,18 @@ export const REASONS = Object.freeze({
     { cond: 'SC.pending || !d.ready', words: "SC.pick ? null : t('daily.choose')", where: 'Light the Fire with no reward chosen: its tooltip says to choose one; a claimed day hides it' },
     { cond: 'SC.pending', words: "text(root.querySelector('.hh-intent-msg'), SC.msg)", where: 'the three rewards while the server answers a claim: the line below says a refusal' },
   ],
+  /* the Quest Log (2026-12-30): a reward due in town, and a choice of rewards with none picked, whose heading over the choices asks for one */
+  'src/shell/windows/quests-iron.js': [
+    { cond: 'o.sc.pending || waits', words: "waits && !o.sc.msg ? t('quests.in_town')", where: 'Claim: the line beside it says Claim in town; while the server answers it is a moment, and a refusal is the line under it' },
+    { cond: 'o.sc.pending', words: "text(root.querySelector('.hh-intent-msg'), o.sc.msg)", where: 'Claim All while the server answers' },
+  ],
   /* Your First Rare (2026-12-30): off while the server answers; it opens only with a hero who can wear the piece, so with none it is on its way shut */
   'src/shell/windows/your-first-rare.js': [
     { cond: 'up.busy || !mine', words: "text($('footer > p'), up.msg ||", where: 'Equip while the server answers: the line under it says a refusal' },
   ],
   /* the arena (2026-12-26): off while the server plays the fight, without four heroes, and once the day's ranked fights are spent */
   'src/shell/windows/arena.js': [
-    { cond: 'p.pending || !p.heroes || (ranked', words: "!p.heroes ? t('arena.need_four') : p.msg", where: 'Fight: the line beside it says four heroes are needed; with none left today the ranked rows read Fights Left 0; while the server plays it, it reads its own busy word' },
+    { cond: 'p.pending || p.shut === true || !p.heroes || (ranked', words: "!p.heroes ? t('arena.need_four') : p.msg", where: 'Fight: the same line says why the Arena is closed; the line beside it says four heroes are needed; with none left today the ranked rows read Fights Left 0; while the server plays it, it reads its own busy word' },
     { cond: 'p.pending', words: "t(p.pending ? 'arena.fighting' : 'arena.fight')", where: 'a hero\'s square while the server plays the fight: the Fight button says so' },
   ],
   /* the first win's card (2026-12-27): its title press is in flight, not refused; a refusal is the line under it */

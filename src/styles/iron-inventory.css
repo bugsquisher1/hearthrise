@@ -196,9 +196,19 @@
 :root[data-ui="iron"] .it-ask { display: flex; flex-direction: column; gap: var(--m-ap); padding: calc(3 * var(--m-ap)) calc(5 * var(--m-ap)) calc(4 * var(--m-ap)); background: var(--k-void); box-shadow: inset 0 0 0 1px var(--k-bronze-dd); }
 :root[data-ui="iron"] .it-q { font: 700 var(--t-small)/1.3 var(--f-ui); color: var(--k-title); }
 :root[data-ui="iron"] .it-warn { margin: 0; font: 700 var(--t-small)/1.3 var(--f-ui); color: var(--k-loss); }   /* the hero an item is best for, before it is given up */
-:root[data-ui="iron"] .it-choice { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: calc(3 * var(--m-ap)); padding: calc(2 * var(--m-ap)) 0; }
-:root[data-ui="iron"] .it-choice + .it-choice { border-top: 1px solid var(--k-bronze-dd); }
+/* the two Traits of a Rare being raised stand side by side, each a plate in its new rarity (review 2026-12-30: ten Rares and 40,000 gp ended in two rows of text) */
+:root[data-ui="iron"] .it-ask.is-choose { padding: 0; background: none; box-shadow: none; }
+:root[data-ui="iron"] .is-choose > .it-q { font: 700 var(--t-lead)/1.3 var(--f-display); text-align: center; }
+:root[data-ui="iron"] .it-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .it-choice { display: flex; flex-direction: column; justify-content: space-between; gap: calc(4 * var(--m-ap)); padding: calc(5 * var(--m-ap)) calc(4 * var(--m-ap)) calc(4 * var(--m-ap)); text-align: center; background: var(--k-void); box-shadow: inset 0 0 0 var(--m-ap) color-mix(in srgb, var(--it-rar) 55%, var(--k-void)); }
+:root[data-ui="iron"] .it-choice:hover { box-shadow: inset 0 0 0 var(--m-ap) var(--it-rar); }
 :root[data-ui="iron"] .it-choice > .it-trait { margin: 0; }
+:root[data-ui="iron"] .it-choice > .it-trait > b { display: block; margin-bottom: var(--m-ap); font: 700 var(--t-body)/1.2 var(--f-display); }
+:root[data-ui="iron"] .it-pic.is-raised { animation: it-raised .7s steps(7); }
+:root[data-ui="iron"] .it-pic.is-raised > * { animation: it-raised-ico .7s steps(7); }
+@keyframes it-raised { from { box-shadow: inset 0 0 0 calc(20 * var(--m-ap)) var(--k-ink); } }
+@keyframes it-raised-ico { from { filter: brightness(4); } }
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .it-pic.is-raised, :root[data-ui="iron"] .it-pic.is-raised > * { animation: none; } }
 :root[data-ui="iron"] .iv .hw-pocket.is-choosing { box-shadow: inset 0 0 0 var(--m-ap) var(--k-ember-2); }
 :root[data-ui="iron"] .it-ask > :is(.it-first, .it-rest) { margin-top: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .iv-item .hw-pick-why { margin: calc(2 * var(--m-ap)) 0 0; font: 500 var(--t-micro)/1.35 var(--f-ui); color: var(--k-loss); }
@@ -399,3 +409,13 @@
 :root[data-ui="iron"] .iv .hw-worn.is-on { flex-wrap: wrap; justify-content: flex-end; padding-block: 3px; }
 :root[data-ui="iron"] .iv .hw-worn > .hw-worn-name { flex: 1 1 140px; }
 :root[data-ui="iron"] .iv .hw-worn > .hh-tool { flex: none; min-width: max-content; }
+
+/* A SCREEN WITH THE HEIGHT, IN A HUNT: Expand Bag stands beside the slots it adds to, over the pages' line; alone it hung on a row of its own. A tip clears the title's rail */
+@media (min-width: 1600px) and (min-height: 960px) {
+  :root[data-ui="iron"] .iv:not(.is-folded, .is-tight, .is-low):has(> .iv-store:not([hidden], .is-town, .is-asked)) { position: relative; }
+  :root[data-ui="iron"] .iv:not(.is-folded, .is-tight, .is-low):has(> .iv-store:not([hidden], .is-town, .is-asked)) > .iv-foot { flex-wrap: wrap; row-gap: calc(3 * var(--m-ap)); }
+  :root[data-ui="iron"] .iv:not(.is-folded, .is-tight, .is-low):has(> .iv-store:not([hidden], .is-town, .is-asked)) > .iv-foot > .hw-captext { min-height: 17px; margin-block: calc(6 * var(--m-ap)); }
+  :root[data-ui="iron"] .iv:not(.is-folded, .is-tight, .is-low):has(> .iv-store:not([hidden], .is-town, .is-asked)) > .iv-foot > .hw-captext + .ik-vdiv { flex: 0 0 100%; height: 0; background: none; border: 0; }
+  :root[data-ui="iron"] .iv:not(.is-folded, .is-tight, .is-low) > .iv-store:not([hidden], .is-town, .is-asked) { position: absolute; right: 0; bottom: calc(25 * var(--m-ap)); }
+  :root[data-ui="iron"] .hs-win[data-hs-win="inventory"] > .hs-win-coach:has(> :is(.is-line, .is-min)) { margin-top: 0; }
+}

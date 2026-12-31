@@ -31,6 +31,7 @@
 :root[data-ui="iron"] .wk-cw-job { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-count); }
 :root[data-ui="iron"] .wk-cw-job.is-free { color: var(--k-gain); }
 :root[data-ui="iron"] .wk-cw .ik-bar { margin-top: calc(1.5 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-cw .ik-bar[hidden] { display: none; }   /* a hero with no job has no bar of it */
 :root[data-ui="iron"] .wk-cw.is-shut { opacity: .7; }
 :root[data-ui="iron"] .wk-cw:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: calc(-1 * var(--m-ap)); }
 

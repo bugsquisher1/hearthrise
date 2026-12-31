@@ -30,7 +30,7 @@ import { drawHearth, drawPup } from './town-iron/havora-scene.js';
 const SC = { pending: false, msg: '', pick: '', n: 0, lit: 0 };
 const named = (g) => (g.qty > 1 ? whole(g.qty) + '\u00a0' : '') + itemNameFor(g.item, g.qty);
 /* a page this low draws the fire beside the choices, one this narrow stacks them (../../styles/daily.css) */
-const SHORT_PX = 720, NARROW_PX = 540;
+const SHORT_PX = 720, NARROW_PX = 540, TALL_PX = 900;   // from the last, the week pictures its days
 /* a training weapon's card leaves its hours to the hover: four stand side by side */
 const cardName = (g) => named(g).replace(/\s*\([^)]*\)$/, '');
 /* the choice of the last day pictured on the strip: the key, the one thing no other day gives */
@@ -54,7 +54,8 @@ function dayHtml(ctx, row, day, ready, level) {
   const gives = dailyGives(row, level), taken = row.day < day || (row.day === day && !ready), on = row.day === day && ready, last = row.day === DAILY_REWARDS.length;
   const name = t('daily.day', { n: row.day });
   return '<li class="dr-day' + (taken ? ' is-taken' : on ? ' is-now' : '') + (last ? ' is-last' : '') + '" title="' + esc(gives.map(named).join('\n')) + '" aria-label="' + esc(name + (taken ? ', ' + t('daily.claimed') : '')) + '"' + (on ? ' aria-current="step"' : '') + '>'
-    + (last ? itemIconHtml(ctx.glyphs, gives.find((g) => g.pick === PRIZE).item) + '<i>' + esc(name) + '</i>' : '<i>' + row.day + '</i>') + '</li>';
+    + (last ? '<span class="dr-one">' + itemIconHtml(ctx.glyphs, gives.find((g) => g.pick === PRIZE).item) + '</span>' : '') + '<i class="dr-no">' + (last ? esc(name) : row.day) + '</i>'
+    + '<b>' + esc(name) + '</b><span class="dr-all" data-n="' + gives.length + '">' + gives.map((g) => itemIconHtml(ctx.glyphs, g.item)).join('') + '</span></li>';
 }
 
 renderDaily.patch = function patchDaily(body, ctx) {
@@ -67,7 +68,7 @@ renderDaily.patch = function patchDaily(body, ctx) {
   const flare = !!won && SC.lit === d.n - 1, flame = won ? won.pick : SC.pick || null;
   cls(root, 'is-claimed', !d.ready);
   const view = ctx.doc.defaultView, short = view.innerHeight <= SHORT_PX && view.innerWidth > NARROW_PX;
-  cls(root, 'is-short', short); cls(root, 'is-tight', short || view.innerWidth <= NARROW_PX);
+  cls(root, 'is-short', short); cls(root, 'is-tall', view.innerHeight >= TALL_PX && view.innerWidth > NARROW_PX); cls(root, 'is-tight', short || view.innerWidth <= NARROW_PX);
   const fire = root.querySelector('.dr-fire'), prize = root.querySelector('.dr-won');
   paintScene(ctx.doc, fire, 'hearth', [fire.clientWidth, fire.clientHeight, flame, won ? d.n : '', size].join(), (box) => {
     drawHearth(box, flame, flare, true); if (size) drawPup(box, pupAt(size).sprite, flare && pupAt(size).from === d.n - 1); SC.lit = 0;
@@ -79,7 +80,7 @@ renderDaily.patch = function patchDaily(body, ctx) {
   prop(picks, 'hidden', !d.ready); attr(picks, 'aria-label', t('daily.choose')); attr(picks, 'data-n', String(d.gives.length));
   markup(picks, d.ready ? d.gives.map((g) => pickHtml(ctx, g)).join('') : '');
   markup(root.querySelector('.dr-week'), DAILY_REWARDS.map((row) => dayHtml(ctx, row, day, d.ready, d.level)).join(''));
-  text(root.querySelector('.dr-when'), d.ready ? (out ? t('daily.storage') : '') : t('daily.next') + ' ' + resetWords(d.endsAt, now));
+  text(root.querySelector('.dr-when'), d.ready ? (SC.pick ? (out ? t('daily.storage') : '') : t('daily.choose')) : t('daily.next') + ' ' + resetWords(d.endsAt, now));
   const go = root.querySelector('[data-hs-act="daily-claim"]');
   prop(go, 'hidden', !d.ready); text(go, t('daily.light')); prop(go, 'disabled', SC.pending || !d.ready || !SC.pick); attr(go, 'title', SC.pick ? null : t('daily.choose'));
   text(root.querySelector('.hh-intent-msg'), SC.msg);

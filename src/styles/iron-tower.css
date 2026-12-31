@@ -170,7 +170,7 @@
 :root[data-ui="iron"] .bt-door .hw-after-note { grid-area: 1 / 2 / 3 / 3; align-self: end; margin: 0; font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .bt-door .hw-after-wear { grid-area: 1 / 3 / 3 / 4; align-self: end; display: grid; grid-template-columns: max-content max-content; align-items: center; gap: calc(2 * var(--m-ap)); margin: 0; font: 500 var(--t-micro)/1 var(--f-ui); }
 :root[data-ui="iron"] .bt-door .hw-after-wear[hidden] { display: none; }
-:root[data-ui="iron"] .bt-door .hw-after-wear > .hw-after-wear-name { grid-column: 1 / -1; width: 0; min-width: 100%; font: inherit; line-height: 1.15; color: var(--k-label); }   /* its own column: the job's note stood under it and read as its own (2026-12-27, 36) */
+:root[data-ui="iron"] .bt-door .hw-after-wear > .hw-after-wear-name { grid-column: 1 / -1; font: inherit; line-height: 1.2; white-space: nowrap; color: var(--k-label); }   /* its own column: the job's note stood under it and read as its own (2026-12-27, 36) */
 /* its arrow, over the plate */
 :root[data-ui="iron"] .bt-start { position: relative; }
 :root[data-ui="iron"] :is(.bt-start, .bt-door .hw-after)::after { content: ''; pointer-events: none; width: 10px; height: 6px; background: var(--k-ember-2); clip-path: polygon(0 0, 100% 0, 50% 100%); }

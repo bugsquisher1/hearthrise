@@ -86,6 +86,8 @@ export const CONTROLS = Object.freeze({
   'ti-bed': 'choice', 'ti-room': 'choice', 'ti-door': 'choice', 'ti-pow': 'choice', 'ti-flag': 'tab', 'ti-trophy': 'row',
   // the Great Hearth's Forge (hearth-forge.js, forge.css): the mold and the item that go in are picked choices
   'hg-pick': 'choice', 'hq-pick': 'choice',
+  // the Quest Log (quests-iron.js, quest-log.css): a quest in its list and a piece to choose are picked choices
+  'ql-row': 'choice', 'ql-pick': 'choice',
   // the new Great Hearth (hearth-iron.js): the Remains on the hearth's step and how full Auto-burn keeps the fire are picked choices, Sell the Rest a switch
   'ti-rem': 'choice', 'ti-keep': 'choice', 'ti-check': 'choice',
   // the new Loadouts (hunt-prep/loadouts.js, iron-loadouts.css): a hero standing on the boards is the picked choice

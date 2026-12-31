@@ -15,7 +15,7 @@ import { bagOf, bankOf, equipmentOf } from '../../../session/item-sections.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { wornPiecesOf } from '../../../session/piece-sections.js';
 import { gold, whole } from '../../../render/format.js';
-import { markup, attr } from '../../../render/paint.js';
+import { attr, markup, style } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { upgradeOf } from '../../widgets/upgrade-line.js';
@@ -171,6 +171,7 @@ export function patchShelves(host, ctx, st, view) {
   }, true, () => ctx.refresh('shop'));
   for (const b of box.querySelectorAll('[data-offer]')) attr(b, 'aria-pressed', String(b.getAttribute('data-offer') === view.pick));
   paintMounts(box, ctx.doc);
+  if (view.cat !== 'all') style(box, '--sp-rest', '');
   if (view.cat !== 'all' || view.pick) view.home = null;
   if (view.home) openAt(box, view, Math.max(...heroes.map((h) => (levelOf(h) || {}).level || 1)));
 }
@@ -183,6 +184,10 @@ export function openAt(box, view, level) {
   if (view.home.top !== undefined && Math.abs(box.scrollTop - Math.min(most, view.home.top)) > 2) { view.home = null; return; }
   const heads = [...box.querySelectorAll('.sp-head')], levelAt = (h) => Number(h.getAttribute('data-level')), own = heads.map(levelAt).filter((n) => n > 0 && n <= level);
   if (!own.length) return;
-  box.scrollTop = heads.find((h) => levelAt(h) === Math.max(...own)).offsetTop - heads[0].offsetTop;
+  /* the gear near the end of the case still opens under its own heading: bare boards below make up what the scroll lacks (Level 30 gear stood
+     half a window down, under a row whose heading was cut off) */
+  const top = heads.find((h) => levelAt(h) === Math.max(...own)).offsetTop - heads[0].offsetTop, short = top - (most - (parseFloat(box.style.getPropertyValue('--sp-rest')) || 0));
+  style(box, '--sp-rest', short > 0 ? short + 'px' : '');
+  box.scrollTop = top;
   view.home.top = box.scrollTop;
 }

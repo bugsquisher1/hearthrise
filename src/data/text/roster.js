@@ -7,7 +7,6 @@ export const ROSTER_TEXT = Object.freeze({
   tab_rename: 'Rename',
   tab_alerts: 'Alerts',
   sec_status: 'Status',
-  sec_vitals: 'Vitals',
   row_activity: 'Activity',
   row_ready: 'Readiness',
   row_hunted: 'Session Duration',
@@ -50,7 +49,6 @@ export const ROSTER_TEXT = Object.freeze({
   foot_hunting: 'Hunting',
   foot_training: 'Training',
   foot_working: 'Working',
-  foot_gold: 'Account Gold',
   /* the row's own states: at rest in town, ready, and its party ({name} the leader) */
   in_town: 'In Town',
   ready: 'Ready to Hunt',

@@ -438,7 +438,7 @@ function run(x) {
     const far = of1(40, ...did), near = of1(7, open('bestiary', true));
     ok('Q-34', far.open.length === side1.length && far.open.every(claimHere) && !claimHere(near.open[0]) && x.once(far.open.find((q) => q.id === 'havora'), []) && rewardsReady(hero({ level: 40, quests: older(...did) })).length === side1.length, 'what an older account did long ago has to be done again: ' + far.open.filter((q) => !claimHere(q)).map((q) => q.id));
     ok('Q-34', of1(12, open('mine', true), open('craft')).open.map((q) => q.id).join() === 'mine', 'a quest long done waits behind another, or one to do stands before the reward it needs');
-    const box = {}, cs = hero({ level: 40, quests: older(...did) }); renderQuests.patch({ querySelector: (q) => (q === '.hq-list' ? box : { textContent: '' }) }, { character: cs, peers: () => [cs], glyphs: null });
+    const box = {}, cs = hero({ level: 40, quests: older(...did) }); renderQuests.patch({ querySelector: (q) => (q === '.hq-list' ? box : q === '.ql' ? null : { textContent: '' }) }, { character: cs, peers: () => [cs], glyphs: null });
     ok('Q-34', !box.innerHTML.includes(QUESTS_TEXT.one_mill_cellar_t) && box.innerHTML.includes('data-hs-act="claim-all"'), 'an older account\'s Quests window lists First Steps, or claims 29 rewards one by one'); }
   return bad;
 }

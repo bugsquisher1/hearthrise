@@ -96,7 +96,7 @@ const read = (page) => page.evaluate((w) => {
   const leaves = [...root.querySelectorAll('b, .dr-when, button, .dr-pick > span, i')].filter((e) => e.textContent && e.getClientRects().length);
   const cut = leaves.filter((e) => { range.selectNodeContents(e); const x = range.getBoundingClientRect(); return x.left < win.left - 1 || x.right > win.right + 1 || e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'; }).map((e) => e.textContent);
   const go = q('[data-hs-act="daily-claim"]'), shown = (e) => !!e && e.getClientRects().length > 0;
-  return { text: plain(root.innerText), go: shown(go), off: go.disabled, days: root.querySelectorAll('.dr-day').length, taken: root.querySelectorAll('.dr-day.is-taken').length, now: plain((q('.dr-day.is-now') || {}).textContent), won: shown(q('.dr-won')) ? plain(q('.dr-won').textContent) : '',
+  return { text: plain(root.innerText), go: shown(go), off: go.disabled, days: root.querySelectorAll('.dr-day').length, taken: root.querySelectorAll('.dr-day.is-taken').length, now: (/\d+/.exec((q('.dr-day.is-now') || {}).innerText || '') || [''])[0], pictured: [...root.querySelectorAll('.dr-day')].filter((d) => d.querySelectorAll('.dr-all > .hh-icon').length > 2 && shown(d.querySelector('.dr-all'))).length, why: plain(q('.dr-when').innerText), won: shown(q('.dr-won')) ? plain(q('.dr-won').textContent) : '',
     picks: [...root.querySelectorAll('.dr-pick')].filter(shown).length, fire: q('.dr-fire').getAttribute('data-sig').split(',')[2], drawn: root.querySelectorAll('.dr-fire canvas').length, cut, small: leaves.filter((e) => parseFloat(getComputedStyle(e).fontSize) < 12).map((e) => e.textContent) };
 }, WIN);
 
@@ -126,6 +126,8 @@ async function drawnRule({ fails, open, shot }) {
     let r = await read(o.page);
     words(r, [W.light, W.day, W.pup, '1 / 14']);
     if (r.days !== 7 || r.now !== '2' || r.taken !== 1 || r.picks !== 3 || r.won) fails.push(at + ' shows ' + JSON.stringify([r.days, r.now, r.taken, r.picks, r.won]));
+    /* with the height for it every day pictures what it gives, and the gray press has its reason beside it on any screen */
+    if (r.pictured !== (height >= 900 && width > 540 ? 7 : 0) || !r.why) fails.push(at + ' pictures ' + r.pictured + ' days, and the press waits for "' + r.why + '"');
     if (!r.off || r.fire) fails.push(at + ' lights the fire for a reward nobody chose');
     if (!(await wait(o.page, (q) => document.querySelectorAll(q).length > 2, WIN + '.dr-fire canvas', 8000))) fails.push(at + ' draws no fire with the pup by it');
     /* the square lies under the fire wherever the page is opened: with no other town window opened first, its corners were bare black */
@@ -170,7 +172,9 @@ const MUTANTS = [
   ['DR-6 no pup by the fire', PAGE, 'if (size) drawPup(', 'if (false) drawPup('],
   ['DR-6 the pup counts tomorrow\'s reward', PAGE, 'pupHtml(size, d.n - 1)', 'pupHtml(size, d.n)'],
   ['DR-6 no pup in town', 'src/world/world-boot.js', 'f.hero.pup = heroPup(character);', ''],
+  ['DR-6 the days are blank numbers', 'src/shell/windows/daily.js', "cls(root, 'is-tall', view.innerHeight >= TALL_PX && view.innerWidth > NARROW_PX);", ''],
   ['DR-6 the square is missing under the fire', 'src/shell/windows/town-iron/brush.js', "['common', 'hearth', 'pup', 'props']", "['hearth', 'pup']"],
+  ['DR-6 a gray press says nothing', 'src/shell/windows/daily.js', "(SC.pick ? (out ? t('daily.storage') : '') : t('daily.choose'))", "(out ? t('daily.storage') : '')"],
   ['DR-6 a long language runs out of the window', 'src/styles/daily.css', '.dr-pick { --fl: var(--k-title); display: grid;', '.dr-pick { --fl: var(--k-title); display: grid; white-space: nowrap; width: 330px;'],
   ['DR-6 the numbers shrink', 'src/styles/daily.css', 'font: 600 var(--t-small)/1 var(--f-ui); color: var(--k-count); }', 'font: 600 10px/1 var(--f-ui); color: var(--k-count); }'],
 ];

@@ -6,6 +6,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { COMBAT_BALANCE } from '../../../core/combat.js';
 import '../../../data/text/late/character.js';
+import '../../../data/text/late/roads.js';
 import { IK } from '../../../render/iron-kit.js';
 import { roleName } from '../../role-name.js';
 import { characterSheetOf, heroVitalsOf, levelOf, wornTitleOf } from '../../../session/character-sections.js';
@@ -23,10 +24,13 @@ import { lightWords, litNumbers, statusCard } from '../../status-words.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { bestiaryOf } from '../hunt-log.js';
 import { signedShare } from '../../skill-worth.js';
+import { buildOf, talentsOf } from '../../../session/talent-sections.js';
+import { sourcesCard } from '../talents/panel.js';
+import { forParty, fxName, goodOf, signed, totalsOf } from '../talents/reading.js';
 import { basicHit, hitHeroOf } from '../../hit-numbers.js';
-import { added, bonus, draw, fact, gem, nicheHtml, percent, span } from './iron-parts.js';
+import { added, bonus, draw, fact, gem, nicheHtml, percent, span, time } from './iron-parts.js';
 import { QUILL } from './iron-rename.js';
-import { bonusOf, combatFacts, milestones, partsOf, pieceNameIn, records, skillFacts, wornTraitLines, xpBonuses } from './iron-facts.js';
+import { bonusOf, combatFacts, lifetime, milestones, partsOf, pieceNameIn, records, skillFacts, wornTraitLines, xpBonuses } from './iron-facts.js';
 
 const at = (level) => t('character.at_level', { level: whole(level) });
 
@@ -159,6 +163,21 @@ function traitsHtml(cs, book, glyphs) {
   }).join('');
 }
 
+/* with this many Traits or fewer the column has room under them for the next two */
+const FEW_TRAITS = 3, TALENTS_SHOWN = 5;
+/** What the hero's Talents add up to with the weapon in hand, largest first, as the Talents window counts them; '' with none. */
+function talentsHtml(cs, book) {
+  const tl = talentsOf(cs);
+  if (!tl || !tl.hand) return '';
+  const list = [...totalsOf(buildOf(tl, tl.hand)).values()].filter((x) => !forParty(x.key)).sort((a, b) => Math.abs(b.bp) - Math.abs(a.bp)).slice(0, TALENTS_SHOWN);
+  return list.length ? IK.sec(t('roads.from_talents')) + list.map((x) => fact(fxName(x.key), signed(x.bp), sourcesCard(x), book, { key: 'talent:' + x.key, tone: goodOf(x.key, x.bp) > 0 ? 'gain' : 'loss' })).join('') : '';
+}
+/* the hero's own hunts so far, as Statistics tells them */
+function careerRows(cs) {
+  const life = lifetime(cs), of = (label, n) => (n === null ? '' : IK.row(t(label), whole(n)));
+  return (!life.huntMs ? '' : IK.row(t('character.hunting_time'), time(life.huntMs))) + of('character.rare_drops', life.rares) + of('sheet.deaths', life.deaths);
+}
+
 /** Bestiary (the Book's own count, blank until it is known) and this hero's best hour, as rows; '' with neither known. */
 export function huntingRows(ctx, book) {
   const cs = ctx.character, b = bestiaryOf(ctx, () => ctx.refresh('character')), best = records(cs);
@@ -175,12 +194,12 @@ export function formOverview(pane, short) {
 }
 
 export function patchOverview(root, ctx, sc, book) {
-  const cs = ctx.character, gap = '<div class="ic-gap"></div>', hunting = huntingRows(ctx, book);
+  const cs = ctx.character, gap = '<div class="ic-gap"></div>', room = wornTraitLines(cs).length <= FEW_TRAITS, talents = room ? talentsHtml(cs, book) : '', hunting = (room ? careerRows(cs) : '') + huntingRows(ctx, book);
   patchDoll(root, cs, ctx.glyphs);
   draw(root.querySelector('.ic-level'), levelHtml(cs));
   draw(root.querySelector('.ic-xp'), xpHtml(cs, book));
   draw(root.querySelector('.ic-hero-facts'), IK.sec(t('character.sec_hero')) + heroRows(cs, book, ['health', 'mana', 'stamina', 'il', 'role']) + gap + IK.sec(t('character.sec_combat'))
     + combatRows(cs, book, sc, ['damage', 'hit', 'crit', 'defense', 'physical', 'elemental']));
   draw(root.querySelector('.ic-skills'), IK.sec(t('character.sec_skills')) + skillsHtml(cs, book));
-  draw(root.querySelector('.ic-c'), traitsHtml(cs, book, ctx.glyphs) + (hunting ? gap + IK.sec(t('character.sec_hunting')) + hunting : ''));
+  draw(root.querySelector('.ic-c'), traitsHtml(cs, book, ctx.glyphs) + (talents && '<div class="ic-roomy">' + gap + talents + '</div>') + (hunting ? gap + IK.sec(t('character.sec_hunting')) + hunting : ''));
 }

@@ -78,11 +78,18 @@
 :root[data-ui="iron"] .sm-cr { height: 560px; display: grid; grid-template-rows: minmax(0, 1fr) auto; }   /* the shell ends the page on a whole row; the room left over stands above the foot */
 /* the Patch Notes window (../shell/windows/patch-notes.js) */
 :root[data-ui="iron"] .hw-notes { height: 520px; overflow: hidden auto; padding-right: 10px; outline: 0; }
-:root[data-ui="iron"] .hw-notes > p { margin: 0 0 12px; font: 500 var(--t-body)/1.45 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .hw-notes > p { margin: 0; font: 500 var(--t-body)/1.45 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .hw-notes strong { color: var(--k-title); }
-:root[data-ui="iron"] .hw-notes > .id-release { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-:root[data-ui="iron"] .hw-notes > .id-release > b { font: 700 var(--t-lead)/1.2 var(--f-display); color: var(--k-title); }
+:root[data-ui="iron"] .hw-notes > .id-release { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--k-bronze-dd); }
+:root[data-ui="iron"] .hw-notes > .id-release > b { font: 700 var(--t-h2)/1.2 var(--f-display); color: var(--k-title); }
 :root[data-ui="iron"] .hw-notes > .id-release > span { flex: none; font-size: var(--t-micro); color: var(--k-count); }
+/* a change's bold line is its heading, its details a list with the kit's own bronze stud */
+:root[data-ui="iron"] .hw-notes h3 { margin: 22px 0 4px; font: 700 var(--t-body)/1.35 var(--f-ui); letter-spacing: 0; text-wrap: balance; color: var(--k-title); }
+:root[data-ui="iron"] .hw-notes .id-release + h3 { margin-top: 14px; }
+:root[data-ui="iron"] .hw-notes .is-alone { margin-top: 22px; }
+:root[data-ui="iron"] .hw-notes ul { margin: 6px 0 0; padding: 0; list-style: none; }
+:root[data-ui="iron"] .hw-notes li { position: relative; margin: 0 0 6px; padding-left: 18px; font: 500 var(--t-small)/1.5 var(--f-ui); color: var(--k-label); text-wrap: pretty; }
+:root[data-ui="iron"] .hw-notes li::before { content: ''; position: absolute; left: 4px; top: .58em; width: 6px; height: 6px; background: var(--k-bronze); box-shadow: inset -2px -2px 0 var(--k-bronze-dd); }
 :root[data-ui="iron"] .sm-cr-page { min-height: 0; overflow: hidden auto; padding-right: 10px; outline: 0; }
 :root[data-ui="iron"] .sm-cr a:not(.hh-tool) { color: var(--k-xp-0); text-decoration: none; border-bottom: 1px solid var(--k-bronze-dd); }
 :root[data-ui="iron"] .sm-cr a:not(.hh-tool):hover { color: var(--k-btn-hover); border-color: var(--k-bronze); }

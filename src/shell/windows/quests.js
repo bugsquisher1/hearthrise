@@ -24,6 +24,9 @@ import { claimQuests } from '../../session/quest-intents.js';
 import { runIntent } from '../intent-words.js';
 import { nameOf } from '../../session/item-sections.js';
 import { itemIconHtml, itemNameFor } from '../widgets/bits.js';
+import { asks, COMPUTER_QUERY, uiIron } from '../../render/ui-skin.js';
+import { phoneLook } from '../../render/phone-look.js';
+import { actQuestLog, patchQuestLog, questLogHtml } from './quests-iron.js';
 import { statLines } from '../bag-model.js';
 
 const sc = { pending: false, msg: '', id: null };
@@ -41,26 +44,39 @@ function openRow(ctx, q) {
 const nameRow = (q, end) => '<li class="hq-row is-name"><b>' + esc(t('quests.one_' + q.id + '_t')) + '</b><span>' + esc(end) + '</span></li>';
 const part = (word, body, more = '') => (body ? '<section><h3>' + esc(word) + more + '</h3><ul>' + body + '</ul></section>' : '');
 
-function bodyHtml(ctx) {
+/** What stands in each group: { now, later, past, step, all (how many Claim All takes), waits(q) }, or null. */
+function groupsOf(ctx) {
   const quests = questsOf(ctx.character, ctx.peers());
-  if (!quests) return '';
+  if (!quests) return null;
   const now = listedQuests(quests, followedQuest());   // the finished and the next three: a night away never leaves a wall of them (reviewed 2026-12-28)
   const all = quests.step ? FIRST_STEPS : quests.led ? QUESTS : QUESTS.filter((q) => !q.first), open = new Set(now.map((q) => q.id)), lv = topLevel(ctx);
   const later = all.filter((q) => !quests.claimed.has(q.id) && !open.has(q.id)).sort((a, b) => a.level - b.level);
-  return part(quests.step ? t('quests.step_of', { n: quests.step, of: FIRST_STEPS.length }) : t('quests.quests'), now.sort((a, b) => Number(claimHere(b)) - Number(claimHere(a))).map((q) => openRow(ctx, q)).join(''),
-    quests.open.filter((q) => atOnce(q, ctx.peers())).length > 1 ? '<button type="button" class="hh-tool" data-hs-act="claim-all"' + (sc.pending ? ' disabled' : '') + '>' + esc(t('quests.claim_all')) + '</button>' : '')
-    + part(t('quests.later'), later.map((q) => nameRow(q, quests.step || q.level <= lv ? '' : t('quests.level', { level: q.level }))).join(''))
-    + part(t('quests.finished'), all.filter((q) => quests.claimed.has(q.id)).map((q) => nameRow(q, '✓')).join(''));
+  return { now: now.sort((a, b) => Number(claimHere(b)) - Number(claimHere(a))), later, past: all.filter((q) => quests.claimed.has(q.id)), step: quests.step,
+    all: quests.open.filter((q) => atOnce(q, ctx.peers())).length, waits: (q) => (quests.step || q.level <= lv ? '' : t('quests.level', { level: q.level })) };
 }
 
-export const renderQuests = () => '<div class="hq-list"></div><p class="hh-intent-msg" role="status" aria-live="polite"></p>';
+function bodyHtml(ctx) {
+  const o = groupsOf(ctx);
+  if (!o) return '';
+  return part(o.step ? t('quests.step_of', { n: o.step, of: FIRST_STEPS.length }) : t('quests.quests'), o.now.map((q) => openRow(ctx, q)).join(''),
+    o.all > 1 ? '<button type="button" class="hh-tool" data-hs-act="claim-all"' + (sc.pending ? ' disabled' : '') + '>' + esc(t('quests.claim_all')) + '</button>' : '')
+    + part(t('quests.later'), o.later.map((q) => nameRow(q, o.waits(q))).join(''))
+    + part(t('quests.finished'), o.past.map((q) => nameRow(q, '✓')).join(''));
+}
+
+/* the new interface on a computer has the log (./quests-iron.js); a phone and the older look keep the list */
+const logged = (ctx) => !!ctx && !!ctx.doc && !!ctx.doc.defaultView && uiIron(ctx.doc) && !phoneLook(ctx.doc) && asks(ctx.doc.defaultView, COMPUTER_QUERY);
+
+export const renderQuests = (ctx) => logged(ctx) ? questLogHtml() : '<div class="hq-list"></div><p class="hh-intent-msg" role="status" aria-live="polite"></p>';
 renderQuests.patch = function patchQuests(body, ctx) {
+  if (body.querySelector('.ql')) { const o = groupsOf(ctx); if (o) patchQuestLog(body, ctx, { ...o, sc, picked }); return; }
   const box = body.querySelector('.hq-list');
   if (!box) return;
   markup(box, bodyHtml(ctx));
   text(body.querySelector('.hh-intent-msg'), sc.msg);
 };
-renderQuests.act = function actQuests(ctx, body, action, ev) {
+renderQuests.act = function actQuests(ctx, body, action, ev, el) {
+  if (el && body.querySelector('.ql') && actQuestLog(ctx, action, ev, el, () => renderQuests.patch(body, ctx))) return true;
   if (ev.type !== 'click' || !['claim', 'claim-all', 'view', 'pick'].includes(action)) return false;
   if (action === 'pick') { picked = Number(ev.target.closest('[data-slot]').getAttribute('data-slot')); renderQuests.patch(body, ctx); return true; }
   if (action === 'claim-all') {
@@ -77,3 +93,4 @@ renderQuests.act = function actQuests(ctx, body, action, ev) {
   else { ctx.wm.close('quests'); showQuest(ctx, id); }
   return true;
 };
+renderQuests.events = Object.freeze(['mouseover', 'mouseout']);

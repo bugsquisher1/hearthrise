@@ -2,6 +2,7 @@
 // src/shell/widgets/gear-marks.js — THE MARKS ON A SQUARE OF GEAR (?ui=iron), the same in every window (Tyler 2026-12-25).
 //
 //   bottom left    the Item Level: gold on a Fine piece, red while the hero (in Storage, every hero) is short of its Required Level
+//                  On a stack it stands top left, over the cut, and the count has the bottom row alone
 //   top left       its cut: Reinforced, Fitted, True or Heavy. The icon carries that mark in the corner a stack's count covers, so the square
 //                  draws the plain icon and says the cut here. A Rare's gem stands there, and a Rare has no cut
 //   top right      a green arrow: an upgrade for the hero whose bag it is; a face: the hero it is an upgrade for

@@ -196,6 +196,7 @@
 :root[data-ui="iron"] .sp-goal:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); }
 
 /* ── SELL: the Inventory laid out on the shop's own shelves ── */
+:root[data-ui="iron"] .sp[data-tab="buy"] .sp-case { padding-bottom: var(--sp-rest, 0); }   /* bare boards, so the party's own gear opens under its heading (shelves.js openAt) */
 :root[data-ui="iron"] .sp[data-tab="sell"] .sp-case { padding: calc(3 * var(--m-ap)) calc(5 * var(--m-ap)) calc(6 * var(--m-ap)); }
 :root[data-ui="iron"] .sp-lots { display: grid; grid-template-columns: repeat(auto-fill, 78px); gap: calc(4 * var(--m-ap)) calc(2 * var(--m-ap)); margin: calc(2 * var(--m-ap)) 0 calc(5 * var(--m-ap)); }
 :root[data-ui="iron"] .sp-lot { display: flex; flex-direction: column; align-items: center; gap: calc(2 * var(--m-ap)); }

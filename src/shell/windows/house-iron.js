@@ -262,7 +262,7 @@ function patchHead(root, ctx, st, view) {
   }
   cls(top, 'is-deed', k === 'deed');
   patchPicture(ctx, top.querySelector('.ti-pic'), k, 48, 46, seen, st.top);
-  text(a, k === 'deed' ? t(seen === st.home.tier ? 'estate.property_now' : 'estate.preview') : ''); prop(a, 'hidden', k !== 'deed');
+  text(a, k === 'deed' && seen !== st.home.tier ? t('estate.preview') : ''); prop(a, 'hidden', k !== 'deed' || seen === st.home.tier);   // the sign on the picture says which is the Current Property
   text(top.querySelector('b'), k === 'deed' ? tierName(seen) : roomName(k));
   text(b, k === 'deed' ? t('estate.property_n', { n: seen + 1, total: TOP + 1 }) : t('estate.about_' + k));
   const step = top.querySelector('.ti-step');

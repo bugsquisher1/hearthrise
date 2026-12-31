@@ -169,3 +169,18 @@
   :root[data-ui="iron"] .stg-chest > .stg-chest-art { display: none; }
   :root[data-ui="iron"] .stg-chest > small { position: static; }
 }
+
+/* ── ON A WIDE SCREEN (Tyler 2026-12-26: "take up more room so you don't have to scroll as much"): the chests stand down the side of the open one, so
+   their row's height is sockets: six rows or more over a hunt where three stood ── */
+:root[data-ui="iron"] .hs-win[data-hs-win="storage"] .hs-win-body { container: storage-win / inline-size; }
+@container storage-win (min-width: 760px) {
+  :root[data-ui="iron"] .stg { display: grid; grid-template: auto auto minmax(0, 1fr) auto auto / minmax(0, 1fr) calc(302 * var(--m-ap)); column-gap: calc(4 * var(--m-ap)); margin-block: -12px -10px; }
+  :root[data-ui="iron"] .stg > :is(.stg-tabs, .stg-find, .stg-foot, .stg-say) { grid-column: 1 / -1; }
+  :root[data-ui="iron"] .stg > .stg-chests { grid-area: 3 / 1; flex-direction: column; min-height: 0; margin-top: calc(4 * var(--m-ap)); overflow: hidden auto; }
+  :root[data-ui="iron"] .stg-chests > .stg-chest { flex: 1 1 0; min-height: calc(29 * var(--m-ap)); max-height: calc(42 * var(--m-ap)); overflow: hidden; display: grid; grid-template: 1fr max-content max-content 1fr / calc(36 * var(--m-ap)) minmax(0, 1fr); column-gap: calc(2 * var(--m-ap)); padding: 0 var(--m-ap) 0 calc(2 * var(--m-ap)); text-align: left; }
+  :root[data-ui="iron"] .stg-chests > .stg-chest > .stg-chest-art { grid-area: 1 / 1 / 5 / 2; place-self: center; margin: 0; }
+  :root[data-ui="iron"] .stg-chests > .stg-chest > b { grid-area: 2 / 2; }
+  :root[data-ui="iron"] .stg-chests > .stg-chest > small { grid-area: 3 / 2; position: static; }
+  :root[data-ui="iron"] .stg > .stg-body { grid-area: 3 / 2; min-height: 0; height: 100%; margin-inline: 0; box-sizing: border-box; }
+  :root[data-ui="iron"] .stg > .stg-chests[hidden] ~ .stg-body { grid-column: 1 / -1; justify-self: center; }
+}

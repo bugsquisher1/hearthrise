@@ -158,6 +158,10 @@
 // "A and B"). `tipFor` is the sentence of a weapon type that starts the rule another way. Read only through src/shell/item-lore.js
 // signatureRuleOf; tests/signature-words.mjs holds every one to its rule.
 //
+// AN ULTIMATE STARTS THE RULE OF THE MOVE IT BLOCKS (Tyler, 2026-12-30: 13 Signatures went quiet beside one). With no word here it starts it as that move would
+// (abilities.js standsFor: its hits, its cast), and the sentence names it. `ultimates` is for one that can't: { its id: { tip, reacts } }, a rule of its own in the
+// place of the plain one. A row there with an `of` is started by that move and pays the Ultimate (Pikeman's Gauntlets). A whole reset never reaches an Ultimate.
+//
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 
@@ -166,6 +170,7 @@ const sig = (row) => Object.freeze({ ...row, home: Object.freeze(row.home), best
   ...(row.costs ? { costs: Object.freeze({ ...row.costs }) } : {}), ...(row.aura ? { aura: Object.freeze({ ...row.aura }) } : {}), ...(row.save ? { save: Object.freeze({ ...row.save }) } : {}),
   ...(row.gathers ? { gathers: Object.freeze({ ...row.gathers }) } : {}),
   ...Object.fromEntries(['follows', 'skewers', 'also', 'keeps'].filter((k) => row[k]).map((k) => [k, Object.freeze({ ...row[k], ...(Array.isArray(row[k].of) ? { of: Object.freeze(row[k].of) } : {}) })])),
+  ...(row.ultimates ? { ultimates: Object.freeze(Object.fromEntries(Object.entries(row.ultimates).map(([k, o]) => [k, Object.freeze({ tip: o.tip, reacts: Object.freeze(o.reacts.map((r) => Object.freeze({ ...r }))) })]))) } : {}),
   ...(row.tipFor ? { tipFor: Object.freeze({ ...row.tipFor }) } : {}),
   ...(row.raise ? { raise: Object.freeze({ ...row.raise }) } : {}),
   reacts: Object.freeze(row.reacts.map((r) => Object.freeze({ ...r }))) });
@@ -203,14 +208,19 @@ export const SIGNATURES = Object.freeze({
   grave_guards_mail: sig({ id: 'grave_guards_mail', n: 3, name: 'Grave Guard\'s Mail', slot: 'body', move: 'shelter', needs: 'any_shield',
     home: { kind: 'monster', id: 'grave_guard' }, best: { seat: 'tank', ground: 'muster_barrows' },
     tip: 'When a shield you cast breaks, that hero takes 30% less damage for 8s',
+    /* (no Ultimate casts a shield, and each of these blocks the ones its weapon has) */
+    ultimates: Object.fromEntries(['get_behind_me', 'breaking_wave', 'turned_to_a_toad'].map((id) => [id, { tip: 'When you use {by}, the party member with the lowest health takes 30% less damage for 8s',
+      reacts: [{ on: 'cast', do: 'boon', to: 'lowest', status: 'guarded', pw: 3000, ms: 8000 }] }])),
     reacts: [{ on: 'shield_break', do: 'boon', status: 'guarded', pw: 3000, ms: 8000 }] }),
   charred_sabre: sig({ id: 'charred_sabre', n: 4, name: 'Charred Saber', slot: 'weapon', weapon: 'sword', move: 'flame_strike',
     home: { kind: 'monster', id: 'charred_pikeman' }, best: { seat: 'melee_dps', ground: 'pyre_field' },
     tip: 'When you use {by}, the target\'s next attack deals half damage',
+    ultimates: { give_it_back: { tip: 'When you use {by}, the next attack from each adjacent enemy deals half damage', reacts: [{ on: 'cast', do: 'status', status: 'blunted', r: 1 }] } },
     reacts: [{ on: 'cast', of: 'flame_strike', do: 'status', status: 'blunted' }] }),
   pikemans_gauntlets: sig({ id: 'pikemans_gauntlets', n: 5, name: 'Pikeman\'s Gauntlets', slot: 'gloves', move: 'flame_strike',
     home: { kind: 'monster', id: 'barrow_pikeman' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
     tip: 'When {by} hits, the cooldown of {move} resets',
+    ultimates: { battering_ram: { tip: 'When {by} hits, the cooldown of Battering Ram drops by 3s', reacts: [{ on: 'hit', of: 'flame_strike', do: 'reset', move: 'battering_ram', ms: 3000, capMs: 40000 }] } },
     reacts: [{ on: 'hit', of: 'flame_strike', do: 'ready', move: 'power_strike' }] }),
   floodwater_hatchets: sig({ id: 'floodwater_hatchets', n: 7, name: 'Floodwater Hatchets', slot: 'weapon', weapon: 'axe', move: 'rend',
     home: { kind: 'ground', id: 'catacomb_flooded_wing' }, best: { seat: 'melee_dps', ground: 'catacomb_flooded_wing' },
@@ -236,6 +246,8 @@ export const SIGNATURES = Object.freeze({
   catacomb_shroud: sig({ id: 'catacomb_shroud', n: 15, name: 'Catacomb Shroud', slot: 'body', move: 'hoarfrost',
     home: { kind: 'monster', id: 'shrouded_pauper' }, best: { seat: 'mage', ground: 'krells_hold' },
     tip: 'Enemies hit by {by} are Silenced for 3s',
+    /* (Reflection hits nothing of its own) */
+    ultimates: { reflection: { tip: 'When you use {by}, enemies within 6 tiles are Silenced for 3s', reacts: [{ on: 'cast', do: 'status', status: 'silenced', ms: 3000, r: 6 }] } },
     reacts: [{ on: 'hit', of: 'hoarfrost', do: 'status', status: 'silenced', ms: 3000 }, { on: 'hit', of: 'unwrite', do: 'status', status: 'silenced', ms: 3000 }] }),
   lamplighters_robe: sig({ id: 'lamplighters_robe', n: 16, name: 'Lamplighter\'s Robe', slot: 'body', move: 'arcane_barrier',
     home: { kind: 'chest', id: 'bronze' }, best: { seat: 'mage', ground: 'pyre_field' },
@@ -277,6 +289,8 @@ export const SIGNATURES = Object.freeze({
   stokers_ring: sig({ id: 'stokers_ring', n: 24, name: 'Stoker\'s Ring', slot: 'ring', family: 'fire',
     home: { kind: 'monster', id: 'stoker' }, best: { seat: 'mage', ground: 'muster_barrows' },
     tip: 'When you cast an Ice rune spell, your next Fire rune spell deals 45% more damage',
+    /* (Give It Back blocks a sword and shield's one Fire rune spell: statuses.js stoked `castBig`) */
+    ultimates: { give_it_back: { tip: 'When you cast an Ice rune spell, your next Give It Back deals 45% more damage', reacts: [] } },
     reacts: [{ on: 'cast', family: 'ice', do: 'boon', to: 'self', status: 'stoked' }] }),
   throwers_ring: sig({ id: 'throwers_ring', n: 26, name: 'Thrower\'s Ring', slot: 'ring', family: 'earth',
     home: { kind: 'monster', id: 'slate_thrower' }, best: { seat: 'healer', ground: 'muster_barrows' },
@@ -423,7 +437,9 @@ export const SIGNATURES = Object.freeze({
      It was a plain weapon of the Thicket's until then. A Sweeping Blow lays no status, so `min` counts the monsters it hit (abilities.js tally) */
   klappas_club: sig({ id: 'klappas_club', n: 55, name: 'Klappa\'s Klub', slot: 'weapon', weapon: 'hammer', move: 'turning_cut',
     home: { kind: 'monster', id: 'gray_whelp' }, best: { seat: 'melee_dps', ground: 'meadowbrook_thicket' },
-    tip: 'When Sweeping Blow hits 3 or more enemies, your next {move} deals double damage',
+    tip: 'When {by} hits 3 or more enemies, your next {move} deals double damage',
+    /* (one makes the hammer's next swings wide and hits nothing itself, the other is aimed at one big enemy) */
+    ultimates: Object.fromEntries(['twice_the_size', 'topple'].map((id) => [id, { tip: 'When you use {by}, your next {move} deals double damage', reacts: [{ on: 'cast', do: 'boon', to: 'self', status: 'grand_slam' }] }])),
     reacts: [{ on: 'cast', of: 'turning_cut', itself: true, min: 3, do: 'boon', to: 'self', status: 'grand_slam' }] }),
   /* THE CHAIN SCYTHE'S, THE JAVELIN'S AND THE GRIMOIRE'S, two each (Tyler, 2026-12-25: "i kind of like all 6"). A rule that is no reaction is
      src/core/hunt/signature-moves.js. Two were redrawn that day: Tear Loose and Loose Binding had taken their first ideas.
@@ -439,7 +455,7 @@ export const SIGNATURES = Object.freeze({
   gatekeepers_answer: sig({ id: 'gatekeepers_answer', n: 57, name: 'The Gatekeeper\'s Answer', slot: 'weapon', weapon: 'ranged', move: 'shield_brace',
     home: { kind: 'monster', id: 'gatekeeper' }, best: { seat: 'skirmisher', ground: 'krells_hold' },
     tip: 'While {by} is active, every hit you take throws a free javelin at the attacker for 70% of a basic attack',
-    reacts: [{ on: 'hit_taken', while: ['shield_braced', 'ground_held'], do: 'answer', pm: 700 }] }),
+    reacts: [{ on: 'hit_taken', while: ['shield_braced', 'ground_held', 'thrown_back'], do: 'answer', pm: 700 }] }),
   next_of_kin: sig({ id: 'next_of_kin', n: 58, name: 'Next of Kin', slot: 'weapon', weapon: 'magic', move: 'slow_rot',
     home: { kind: 'monster', id: 'ledger_wight' }, best: { seat: 'mage', ground: 'hasks_ford' },
     tip: '{by} also hits the nearest other enemy within 5 tiles',

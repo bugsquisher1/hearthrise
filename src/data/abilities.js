@@ -787,6 +787,12 @@ const RIVALS = Object.freeze(Object.fromEntries(Object.values(ABILITIES).filter(
   Object.freeze(Object.values(ABILITIES).filter((o) => o !== r && vies(r, o)).map((o) => o.id))])));
 /** Is ability `id` an Ultimate Ability: the gold button, first on the bar. */
 export const isUltimate = (id) => !!ABILITIES[id] && !!ABILITIES[id].tree;
+/** DOES ability `id` START WHAT A WORN SIGNATURE WAITS ON `name` FOR: the move itself (isMove), or the Ultimate that blocks it, so learning one never turns a
+    Signature off (Tyler, 2026-12-30). `itself`: `name`'s own row alone, and the Ultimates that block that row. Signatures only: a Talent or a rule on the bar asks isMove. */
+export const standsFor = (id, name, itself = false) => {
+  const over = isUltimate(id) ? ABILITIES[id].pair : id;
+  return itself ? over === name : isMove(id, name) || isMove(over, name);
+};
 /** The step of its tree a `tree` row is learned at. */
 export const TREE_SKILL_STEP = 8;
 /** MOVE `id` AS A HERO WITH `steps` ({ tree: steps learned } of the weapon in its hands) PLAYS IT: a tree's big move it has not learned (or has reset) is the

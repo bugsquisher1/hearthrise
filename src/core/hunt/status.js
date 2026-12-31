@@ -155,9 +155,9 @@ export function thornsOf(unit) {
 /**
  * A NEXT CAST RAISED (statuses.js `castPm` / `castOf`, Kindled; `castElement`, Stoked): `unit`'s strongest live stack whose row names `move` is spent now, and
  * its castPm answered (0 with none: a cast of any other move, or a unit that carries none, spends nothing). One that gathers (Grudge) is spent whole,
- * its castPm a stack. abilities.js fire reads it.
+ * its castPm a stack. `castBig`: the Ultimates it raises in the place of the moves they block. abilities.js fire reads it.
  */
-const raises = (r, move) => (r.castOf ? r.castOf.some((m) => isMove(move, m)) : !!ABILITIES[move] && !!ABILITIES[move].rune && ABILITIES[move].element === r.castElement);
+const raises = (r, move) => (r.castBig && r.castBig.includes(move)) || (r.castOf ? r.castOf.some((m) => isMove(move, m)) : !!ABILITIES[move] && !!ABILITIES[move].rune && ABILITIES[move].element === r.castElement);
 export function spendCastPm(unit, move, sc) {
   const list = stacksOf(unit);
   let st = null;

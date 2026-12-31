@@ -28,12 +28,12 @@ export const REACT_ON = Object.freeze(['hit', 'crit', 'kill', 'hit_taken', 'ally
    the lowest hero of the side) */
 export const REACT_DO = Object.freeze(['cast', 'reset', 'mana', 'heal', 'shield', 'status', 'echo', 'carry', 'ready', 'pass', 'boon', 'burst', 'reflect', 'taunt', 'answer', 'fly']);
 const REACT_FIELDS = new Set(['kind', 'id', 'on', 'do', 'move', 'of', 'pm', 'ms', 'capMs', 'clockMs', 'per', 'row', 'melee', 'free', 'to', 'status', 'r', 'capPm', 'has', 'belowPm', 'what',
-  'pw', 'marked', 'itself', 'family', 'single', 'boss', 'alone', 'every', 'role', 'at', 'min', 'within', 'mine', 'while']);
+  'pw', 'marked', 'itself', 'family', 'single', 'boss', 'alone', 'every', 'role', 'at', 'min', 'within', 'mine', 'while', 'not']);
 /* WHERE A DOER LANDS (`to`), by doer (lane/signatures-batch-3): a heal to 'self' (pm of its max health), the 'lowest' ally (pm of the moment's
    amount), the moment's hero ('target': pm of its max health) or each living hero of the party ('party': pm of each one's max health); mana
-   to the moment's hero ('target': pm of the moment's amount); a boon to the wearer ('self') or each living hero of the party ('party') */
+   to the moment's hero ('target': pm of the moment's amount); a boon to the wearer ('self'), each living hero of the party ('party') or the one with the lowest share of its health ('lowest') */
 /* (lane/signatures-batch-5) a heal 'again': on a cast, the hurt hero lowest on health of those it healed, pm of its own heal's amount */
-const REACT_TO = Object.freeze({ heal: ['self', 'lowest', 'target', 'party', 'again'], mana: ['target'], boon: ['self', 'party'] });
+const REACT_TO = Object.freeze({ heal: ['self', 'lowest', 'target', 'party', 'again'], mana: ['target'], boon: ['self', 'party', 'lowest'] });
 const FAMILIES = Object.freeze(Object.keys(RUNE_FAMILIES));
 /* the moments that carry a count `n` (react-queue.js callers): a cast's monsters its status landed on (hit, for a move that lays none), the wind-ups a cast ended, a taunt's
    monsters, a pull's pack, the monsters attacking a hero as a hit lands on it (Quarry Chain) */

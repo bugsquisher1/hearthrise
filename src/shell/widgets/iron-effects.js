@@ -105,6 +105,7 @@ export function tellEffect(x, n, hero) {
   const next = (ids) => listWords(ids.map(sourceName), 3, 'or'), own = Object.values(ABILITIES).filter((a) => a.disciplines.includes('scythe'));
   if (r.castPm) {
     const of = r.castOf || Object.values(ABILITIES).filter((a) => a.rune && a.element === r.castElement).map((a) => a.id);
+    if (r.castBig && hero && hero.bar) { const big = r.castBig.filter((m) => hero.bar.includes(m)); if (big.length) return t('ironhud.fx_next', { moves: next(big), n: row(r.castPm) }); }
     return t(of.every((m) => heals(ABILITIES[m])) ? 'ironhud.fx_next_heal' : 'ironhud.fx_next', { moves: next(of), n: row(r.castPm * (r.gathers && x.n > 1 ? x.n : 1)) });
   }
   /* a readied swing (core/hunt/drag.js): a ring spends the first two, the pull that is the Counter the third */

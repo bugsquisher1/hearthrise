@@ -21,6 +21,7 @@ import '../../../data/text/late/book.js';
 import '../../../data/text/late/configure.js';
 import { ABILITIES, isMove, isUltimate, rivalsOf, TREE_SKILL_STEP } from '../../../data/abilities.js';
 import { SIGNATURES } from '../../../data/signatures.js';
+import { worksWith } from '../../item-lore.js';
 import { barAbilities } from '../../../session/hunt-sections.js';
 import { wornPiecesOf } from '../../../session/piece-sections.js';
 import { abilitySays } from '../../ability-says.js';
@@ -111,7 +112,7 @@ function skillParts(v, r) {
   const a = skillOf(r.id);
   if (!a) return [];
   const got = stepsOn(v.own, r.id) >= TREE_SKILL_STEP, rivals = a.always ? [] : rivalsOf(a.id), bar = barAbilities(v.cs), on = !!bar && bar.includes(a.id);
-  const names = (x) => { const m = SIGNATURES[x] && SIGNATURES[x].move; return !!m && !isMove(a.id, m) && rivals.some((o) => isMove(o, m)); };
+  const names = (x) => { const m = SIGNATURES[x] && SIGNATURES[x].move; return !!m && !worksWith(SIGNATURES[x], a.id) && rivals.some((o) => isMove(o, m)); };
   /* a worn Signature that would go quiet is named with the abilities it goes quiet with, and reads as quiet once it is */
   const quiet = v.plan ? [] : [...new Set(Object.values(wornPiecesOf(v.cs)).map((p) => p.signature))].filter(names).map((x) => SIGNATURES[x].name);
   return [gap, sec(t('roads.big_move')), { p: 'skill', id: a.id, name: abilityName(a.id), badge: got ? t('roads.learned') : '', text: abilitySays(a.id) }, a.always ? row(t('roads.kind'), t('roads.passive')) : row(t('configure.exclusive'), rivals.filter((x) => !isUltimate(x)).map(abilityName).concat(on ? [] : quiet).join(', ')),

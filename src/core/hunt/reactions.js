@@ -45,7 +45,7 @@
 // ============================================================
 
 import { STATUSES } from '../../data/statuses.js';
-import { isMove, movesNamed } from '../../data/abilities.js';
+import { ABILITIES, isMove, isUltimate, movesNamed, standsFor } from '../../data/abilities.js';
 import { castNow } from './abilities.js';
 import { landHit, PIPE_TOP } from './damage.js';
 import { stepsOn } from './amount.js';
@@ -77,7 +77,9 @@ export function drainReactions(inst, sc) {
 /* one queued reaction: its filters, its clock, what it does */
 function runOne(inst, sc, { u, row, ctx }) {
   if (!u || u.alive !== true) return;
-  if (row.of && !(row.itself ? ctx.ability === row.of : isMove(ctx.ability, row.of))) return;
+  /* (an Ultimate starts a Signature's rule in the place of the move it blocks, or a rule of its own: `not`, signature-rules.js) */
+  if (row.of && !(row.sig ? standsFor(ctx.ability, row.of, row.itself === true) : row.itself ? ctx.ability === row.of : isMove(ctx.ability, row.of))) return;
+  if (row.not && row.not.includes(ctx.ability)) return;
   if (row.row && !(ctx.t && standsIn(ctx.t) === row.row)) return;
   if (row.melee && !ctx.melee) return;
   /* (lane/signatures-batch-5) a count floor on a moment that counts (Troll Picker's Hooks: a Gash that hits 3 or more), and the moment's
@@ -125,7 +127,8 @@ export function cutCooldown(u, move, ms, capMs, atMs) {
 }
 
 /* `f` on every row that answers to the move `name` (abilities.js movesNamed: the weapon's own row that took over from it); whether any moved */
-const onMove = (name, f) => movesNamed(name).map(f).some(Boolean);
+const onMove = (name, f, big = false) => movesNamed(name).concat(big ? ULTIMATES.filter((id) => id !== name && standsFor(id, name)) : []).map(f).some(Boolean);
+const ULTIMATES = Object.freeze(Object.keys(ABILITIES).filter(isUltimate));
 
 /* THE BLOW A REACTION'S TICKING STATUS READS (statuses.js blowPm): the hero's own largest blow, on the scale its top, as a cast's status
    reads it (abilities.js effect: the spell rule), so a Bleed from a reaction ticks as a Bleed from Rend */
@@ -176,7 +179,8 @@ const DO = Object.freeze({
   /* (lane/signatures-batch-5) a one-target strike takes the moment's monster or casts nothing (abilities.js castNow `foe`): Ledgehide
      Breeches' Parry at the monster winding up */
   cast: (inst, sc, u, row, ctx) => castNow(inst, sc, u, row.move, { target: ctx.t || null, foe: monsterOf(ctx), free: row.free === true }),
-  reset: (inst, sc, u, row) => onMove(row.move, (m) => cutCooldown(u, m, row.ms, row.capMs || row.ms, sc.atMs)),
+  /* (a Signature's cut in seconds reaches the Ultimate that blocks the move too; a whole reset, `ready`, never does) */
+  reset: (inst, sc, u, row) => onMove(row.move, (m) => cutCooldown(u, m, row.ms, row.capMs || row.ms, sc.atMs), row.sig === true),
   mana: (inst, sc, u, row, ctx) => {
     /* (lane/signatures-batch-3) to 'target': pm of the moment's amount (a heal's HP landed) on the moment's hero (Riverstone Earrings) */
     if (row.to === 'target') return manaTo(ctx.t && ctx.t.alive === true && (ctx.t === u || isAlly(u, ctx.t)) ? ctx.t : null, Math.floor((int(ctx.dmg) * row.pm) / 1000));
@@ -272,6 +276,8 @@ const DO = Object.freeze({
       for (const t of row.to === 'party' ? partyOf(inst, u) : [u]) if (boonOn(inst, sc, u, row, t)) did = true;
       return did;
     }
+    /* (the living hero of the party with the lowest share of its health: Grave Guard's Mail under Breaking Wave) */
+    if (row.to === 'lowest') return boonOn(inst, sc, u, row, partyOf(inst, u).reduce((a, b) => (share(b) < share(a) ? b : a)));
     return boonOn(inst, sc, u, row, ctx.t);
   },
 });

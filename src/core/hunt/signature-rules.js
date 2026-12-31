@@ -28,12 +28,15 @@ export function wornSignatureOf(x) {
   return ids.length ? ids[0] : null;
 }
 
-/* THE REACTION ROWS ONE SIGNATURE PLAYS (cached: one frozen list a Signature): each row named by the Signature (its clock's key), `sig` set */
+/* THE REACTION ROWS ONE SIGNATURE PLAYS (cached: one frozen list a Signature): each row named by the Signature (its clock's key), `sig` set. An Ultimate starts
+   the rows of the move it blocks (reactions.js runOne, abilities.js standsFor); one with rows of its own (signatures.js `ultimates`) starts those, never both (`not`) */
 const ROWS = new Map();
 export function signatureReacts(id) {
   let rows = ROWS.get(id);
   if (rows) return rows;
-  rows = Object.freeze(SIGNATURES[id].reacts.map((r) => Object.freeze({ kind: 'react', id, ...r, sig: true })));
+  const own = SIGNATURES[id].ultimates || {}, not = Object.keys(own).filter((u) => own[u].reacts.some((r) => !r.of));
+  rows = Object.freeze([...SIGNATURES[id].reacts.map((r) => ({ kind: 'react', id, ...r, ...(not.length ? { not } : {}), sig: true })),
+    ...Object.entries(own).flatMap(([u, o]) => o.reacts.map((r) => ({ kind: 'react', id, of: u, ...r, sig: true })))].map((r) => Object.freeze(r)));
   ROWS.set(id, rows);
   return rows;
 }

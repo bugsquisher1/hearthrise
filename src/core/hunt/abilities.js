@@ -736,7 +736,8 @@ function effect(inst, u, row, t, sc, v) {
         u.swingLeftMs = Math.max(int(u.swingLeftMs), row.leap.landMs);
         const near = nearLanding(inst, u, t, row.leap.r), share = Object.assign({}, hitTag, { mult: Math.floor(((Number.isInteger(hitTag.mult) ? hitTag.mult : 1000) * row.leap.sharePm) / 1000) });
         strike(t);
-        for (const m of near) noteMove(inst, u, row.id, landHit(inst, sc, u, m, dmg(), el, share, sg).dmg);
+        /* (what stands round the landing is struck by the cast too: Klappa's Klub counts it) */
+        for (const m of near) { const got = landHit(inst, sc, u, m, dmg(), el, share, sg).dmg; noteMove(inst, u, row.id, got); if (tally && got > 0) tally.n.add(m.id); }
         if (row.patch) applyStatus(inst, u, statusRow(row.patch), { u: u.id, maxHit: Number.isInteger(blow) && blow > 0 ? blow : 1, runeTier: 1, at: [u.x, u.y] }, sc);
         for (const m of [t, ...near]) { stunFrom(inst, sc, u, m, row.leap.landMs); answer(m); }
         /* (one that was on an ally who is no tank turns on the hero, held from the end of its Stun; the holding tank's Challenge may take it sooner) */
@@ -867,6 +868,8 @@ function effect(inst, u, row, t, sc, v) {
       to = u;
       /* (a stance beside its heal: `selfStatus`, Stand Fast) */
       if (row.selfStatus) for (let i = 0; i < (row.selfStacks || 1); i++) lay(row.selfStatus, u);
+      /* (a raised cast of what is struck later, Give It Back under a Stoker's Ring: every blow it keeps is a copy of this first one) */
+      if (row.selfStatus && v && v.pm > 1000 && statusRow(row.selfStatus).releases) for (const s of u.statuses) if (s.s === row.selfStatus && s.src === u.id) s.scale = Math.floor((s.scale * v.pm) / 1000);
       if (row.feeds) { serve(inst, sc, u, row); drop(u, FULL); }
       if (row.selfStatus && statusRow(row.selfStatus).shotMs) setCrossbow(u);
       if (row.selfStatus && statusRow(row.selfStatus).inks) openPage(inst, sc, u);

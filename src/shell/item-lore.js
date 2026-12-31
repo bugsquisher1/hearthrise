@@ -47,7 +47,7 @@ import { t } from '../render/player-text.js';
 import { standingOf } from './item-standing.js';
 import { weightWords } from './iron-stats.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
-import { ABILITIES, DISCIPLINES, heals, isMove, moveOf, rivalsOf } from '../data/abilities.js';
+import { ABILITIES, DISCIPLINES, heals, isMove, isUltimate, moveOf, rivalsOf, standsFor } from '../data/abilities.js';
 import { STATUSES } from '../data/statuses.js';
 import { wornRoleKey, disciplineOf, roleWeaponOf, SHIELD_ARM } from '../data/hunt-roles.js';
 import { CHESTS } from '../data/chests.js';
@@ -148,8 +148,11 @@ function typesInHand(base) {
 }
 
 /** The abilities that start Signature `s`'s rule: any that casts a shield (`needs`), else its `move` and each ability its reacts name, with the
-    ones that took over from them (abilities.js isMove, as the engine reads a react); a react marked `itself` is that ability alone. */
+    ones that took over from them and the Ultimates that block them (abilities.js standsFor, as the engine reads a react); a react marked `itself` is that ability alone. */
 export function startsRule(s, a) {
+  const its = s.ultimates && s.ultimates[a.id];
+  if (its) return its.reacts.some((r) => !r.of);
+  if (isUltimate(a.id) && !startsRule(s, ABILITIES[a.pair])) return false;
   if (s.needs === 'any_shield') return a.shieldPm > 0;
   /* (a rule on a wind-up ended waits for an ability that ends one, and a rule on a broken shield for one that casts it: Anvil Drop in Stagger's
      place and Hush in Arcane Barrier's do neither) */
@@ -158,8 +161,11 @@ export function startsRule(s, a) {
   const waits = (on) => s.reacts.length > 0 && s.reacts.every((r) => r.on === on);
   if ((a.interrupts !== true && waits('interrupt')) || (!(a.shieldPm > 0) && waits('shield_break'))) return false;
   const own = s.reacts.filter((r) => r.itself === true).map((r) => r.of);
-  return own.includes(a.id) || [s.move, ...s.reacts.map((r) => r.of)].some((of) => of && !own.includes(of) && isMove(a.id, of));
+  return own.some((of) => standsFor(a.id, of, true)) || [s.move, ...s.reacts.map((r) => r.of)].some((of) => of && !own.includes(of) && standsFor(a.id, of));
 }
+
+/** Does Signature `s` still work for a hero with Ultimate `id` on the bar, where `id` blocks an ability it names. */
+export const worksWith = (s, id) => !!(s.ultimates && s.ultimates[id]) || startsRule(s, ABILITIES[id]);
 
 /* WHAT A SIGNATURE WAITS FOR, { any, words }: `any` one test an ability it needs (a hero needs one ability for each), null for a rule that starts
    from no ability. `words` its line where the rule takes a kind of ability: any that casts a shield, or a rune ability of one family (`family`: a
@@ -168,7 +174,7 @@ export function startsRule(s, a) {
 const familyOf = (x) => (x.rune && ITEMS[x.rune] ? ITEMS[x.rune].family : null);
 const RUNE_KINDS = { cast: () => true, heal: heals, shell: (x) => x.shieldPm > 0 };
 function needOfRule(s) {
-  if (s.needs === 'any_shield') return { any: [RUNE_KINDS.shell], words: t('item.sig_any_shield') };
+  if (s.needs === 'any_shield') return { any: [(x) => startsRule(s, x)], words: t('item.sig_any_shield') };
   if (s.move) return { any: [(x) => startsRule(s, x)], words: '' };
   /* (the late half of a pair may ask for another rune: The Cold Candle saves an Ice one, and Ember Dart asks for Fire) */
   if (s.saves && s.saves.of) return { any: [(x) => isMove(x.id, s.saves.of) && familyOf(x) === s.saves.family], words: '' };
@@ -176,7 +182,7 @@ function needOfRule(s) {
   const r = s.reacts[0], kind = s.raise ? s.raise.of : r ? r.on : 'cast', family = r && r.family ? r.family : s.family;
   const next = r && r.do === 'boon' ? STATUSES[r.status].castElement : null;
   const first = (x) => familyOf(x) === family && RUNE_KINDS[kind](x);
-  return { any: next ? [first, (x) => !!x.rune && x.element === next] : [first], words: t('item.sig_rune_' + (next ? 'then_' : kind + '_') + family) };
+  return { any: next ? [first, (x) => (!!x.rune && x.element === next) || !!(s.ultimates && s.ultimates[x.id])] : [first], words: t('item.sig_rune_' + (next ? 'then_' : kind + '_') + family) };
 }
 
 /**
@@ -200,7 +206,7 @@ export function signatureNeedOf(id, piece, hero) {
   /* one line for a kind of ability, with its weapon when only one plays it; else each weapon's own abilities */
   const said = (ds) => {
     if (need.words) { const all = seats.filter((d) => ready(by(d))); return all.length === 1 ? on(need.words, all[0]) : need.words; }
-    return ds.filter((d) => ready(by(d))).map((d) => on(by(d).filter(need.any[0]).map((a) => dec(a.n)).join(t('item.sig_or')), d)).join(', ');
+    return ds.filter((d) => ready(by(d))).map((d) => on(by(d).filter((a) => !isUltimate(a.id) && need.any[0](a)).map((a) => dec(a.n)).join(t('item.sig_or')), d)).join(', ');
   };
   const eq = hero && hero.equipment && hero.equipment.weapon ? hero.equipment : null;
   if (!eq) return { text: said(seats), short: false };
@@ -229,11 +235,14 @@ export function signatureRuleOf(id, piece, hero) {
   const eq = hero && hero.equipment && hero.equipment.weapon ? hero.equipment : null;
   const now = eq && disciplineOf(wornRoleKey(eq, ITEMS)), then = eq && base ? disciplineOf(wornRoleKey({ ...eq, weapon: base }, ITEMS)) : now;
   const mine = seats.includes(then) ? then : null, bar = mine && mine === now && Array.isArray(hero.bar) ? hero.bar.map((x) => moveOf(now, x)) : [];
-  const names = (ds, fits) => { const all = ds.flatMap(playedBy).filter(fits), on = all.filter((a) => bar.includes(a.id)); return [...new Set((on.length ? on : all).map((a) => a.n))]; };
+  /* (an Ultimate is named only to the hero with it on the bar, and one with a rule of its own in the place of the plain one says that) */
+  const names = (ds, fits) => { const all = ds.flatMap(playedBy).filter(fits), on = all.filter((a) => bar.includes(a.id)); return [...new Set((on.length ? on : all.filter((a) => !isUltimate(a.id))).map((a) => a.n))]; };
+  const big = s.ultimates && bar.find((id) => s.ultimates[id]);
   const put = (tip, ds) => (ds.length > 1 && tip.includes('{by}') && tip.includes('{move')
     ? ds.map((d) => t('item.sig_on_' + d) + ': ' + put(tip, [d])).join('. ')
     : fill(tip, { by: joinWords(names(ds, starts), 'or'), move: joinWords(names(ds, raised), 'or'), moves: joinWords(names(ds, raised)) }));
   /* (a rule no ability starts is every weapon's, and a weapon's own sentence comes after it: Quarry Chain) */
+  if (big) return put(s.ultimates[big].tip, [mine]);
   const first = (mine ? [mine] : seats).filter((d) => !s.move || !own[d]);
   return (first.length ? [put(s.tip, first)] : []).concat(Object.keys(own).filter((d) => !mine || d === mine).map((d) => put(own[d], [d]))).join('. ');
 }

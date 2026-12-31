@@ -27,6 +27,7 @@ import { hasEffect } from './status-effects.js';
 import { applyStatus, statusRow } from './status.js';
 import { healTaken } from './heal-cut.js';
 import { noteMove } from './imbue-tally.js';
+import { queueOn } from './react-queue.js';
 
 const int = (v) => Math.floor(Number(v) || 0);
 export const isBoss = (inst, m) => isBossRow((inst.monsters || MONSTERS)[m.kind]);
@@ -136,6 +137,8 @@ export function notYet(inst, sc, t, r) {
   /* (`from`: it went off by itself, with no cast to say its name) */
   const emit = sc.emit; sc.emit = (ev) => emit(ev.type === 'status_on' ? Object.assign({}, ev, { from: t.id }) : ev);
   try { applyStatus(inst, t, statusRow(NOT_YET.selfStatus), { u: t.id }, sc); } finally { sc.emit = emit; }
+  /* (a worn Signature hears it as a cast: Ferry Pennies) */
+  queueOn(inst, t, 'cast', { t, ability: NOT_YET.id, n: 0, dmg: 0, healed: [], was: 1 });
   return true;
 }
 /** What hero `u`'s basic attack gives it back while it will not fall. */

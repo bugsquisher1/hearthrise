@@ -8,6 +8,7 @@
 //   SW-3  an ability the bar holds is one the engine's own rule answers to: what the words say starts it does, and what they say resets does
 //   SW-4  no sentence in the data types the abilities of two weapons
 //   SW-5  a weapon type with its own sentence reads that one, and a rule every hero plays keeps its first
+//   SW-7  a Signature players can find works beside every Ultimate its hero can learn, and its sentence names that Ultimate or says what it does with it (Tyler, 2026-12-30)
 //   SW-6  every screen that knows its hero hands it over
 //
 //   node tests/signature-words.mjs            the rules
@@ -92,13 +93,41 @@ async function pure(base) {
   ok('SW-5', !says('ledgehide_breeches', 'spirit_blades').includes('Shield Brace') && says('ledgehide_breeches', null).includes('Shield Brace'), 'the Breeches read ' + says('ledgehide_breeches', null));
   ok('SW-5', /^When you are hit.*\. When you use Reap,/.test(says('quarry_chain', 'scythe')) && !says('quarry_chain', 'shield').includes('Reap'), 'the Chain reads ' + says('quarry_chain', 'scythe'));
 
+  /* SW-7 */
+  const { rivalsOf, isUltimate } = await imp('src/data/abilities.js');
+  let kept = 0;
+  for (const id of Object.keys(SIGNATURE_DROPS)) {
+    const s = SIGNATURES[id], base = s.slot === 'weapon' ? SIGNATURE_DROPS[id].base : null, piece = base ? { base, signature: id, traits: [] } : null;
+    for (const d of Object.keys(HAND)) {
+      const eq = base ? { ...HAND[d], weapon: base } : HAND[d];
+      if (base && disciplineOf(wornRoleKey(eq, ITEMS)) !== d) continue;
+      const moves = played(d), plain = moves.filter((a) => !isUltimate(a.id)), starts = plain.filter((a) => (s.move || s.needs) && L.startsRule(s, a));
+      const pays = plain.filter((a) => s.reacts.some((r) => (r.do === 'ready' || r.do === 'reset') && isMove(a.id, r.move)));
+      for (const u of moves.filter((a) => isUltimate(a.id))) {
+        const gone = (l) => l.length > 0 && l.every((a) => rivalsOf(u.id).includes(a.id)), off = gone(starts);
+        if (!off && !(starts.length && gone(pays))) continue;
+        kept++;
+        ok('SW-7', L.worksWith(s, u.id), s.name + ' goes quiet beside ' + u.n);
+        const line = L.signatureRuleOf(id, piece, { equipment: eq, bar: [u.id, ...plain.filter((a) => !rivalsOf(u.id).includes(a.id)).map((a) => a.id)] });
+        ok('SW-7', line.includes(u.n) || (off && s.tip.includes('a recovery ability')), s.name + ' beside ' + u.n + ' reads: ' + line);
+        ok('SW-7', !off || !L.signatureNeedOf(id, piece, { equipment: eq, bar: [u.id] }).short || gone(pays), s.name + ' says it needs another ability beside ' + u.n);
+        ok('SW-7', !/[{}]|undefined/.test(line), s.name + ' beside ' + u.n + ' reads: ' + line);
+        if (process.env.SAY) console.log(s.name + ' + ' + u.n + ': ' + line);
+      }
+    }
+  }
+  ok('SW-7', kept >= 18, 'CONTROL: ' + kept + ' pairs read (want 18 or more)');
+  /* (Stoker's Ring starts from any Ice rune spell, and Give It Back blocks the one Fire rune spell a sword and shield has) */
+  ok('SW-7', says('stokers_ring', 'shield', ['give_it_back', 'frost_slam']).includes('Give It Back') && !L.signatureNeedOf('stokers_ring', null, { equipment: HAND.shield, bar: ['give_it_back', 'frost_slam'] }).short, 'the Ring reads ' + says('stokers_ring', 'shield', ['give_it_back', 'frost_slam']));
+  ok('SW-7', !says('pikemans_gauntlets', 'shield').includes('Give It Back'), 'an Ultimate is named to a hero without it');
+
   /* SW-6 */
   for (const [f, call] of HANDS) ok('SW-6', readFileSync(join(base, 'src/shell/windows', f), 'utf8').includes(call), f + ' tells a Signature to nobody (' + call + ')');
 
   /* the same in the other two languages: every hole filled */
   for (const lang of ['pt-BR', 'pl-PL']) {
     const { SIGNATURES: T } = await imp('src/data/text/' + lang + '/data/signatures.js');
-    for (const s of Object.values(SIGNATURES)) for (const tip of [s.tip, ...Object.values(s.tipFor || {})]) {
+    for (const s of Object.values(SIGNATURES)) for (const tip of [s.tip, ...Object.values(s.tipFor || {}), ...Object.values(s.ultimates || {}).map((o) => o.tip)]) {
       const row = T[tip.replace(/\d+(?:\.\d+)?/g, '#')], holes = (x) => (String(x).match(/\{[a-z]+\}/g) || []).sort().join();
       ok('SW-2', holes(row) === holes(tip), s.id + ' in ' + lang + ' lost a name: ' + row);
     }
@@ -114,6 +143,8 @@ const MUTANTS = [
   ['SW-3 what a Signature raises is not named', LORE, "(r.do === 'boon' && STATUSES[r.status].castOf) || []", '[]'],
   ['SW-4 a line types two weapons\' abilities', 'src/data/signatures.js', "tip: 'When you use {by}, the target\\'s next attack deals half damage'", "tip: 'When you use Flame Strike or Burning Blades, the target\\'s next attack deals half damage'"],
   ['SW-5 a weapon\'s own sentence is dropped', 'src/data/signatures.js', "    tipFor: { javelin: 'When you use {by}, heal for 8% of your max health' },\n", ''],
+  ['SW-7 a Signature goes quiet', 'src/data/abilities.js', 'isMove(id, name) || isMove(over, name)', 'isMove(id, name)'],
+  ['SW-7 the Ultimate\'s own sentence is not said', LORE, 'if (big) return', 'if (false) return'],
   ['SW-6 the Hunt Report tells it to nobody', 'src/shell/windows/report-stage.js', "signatureRuleOf('', p, playOf(cs))", "signatureRuleOf('', p)"],
 ];
 

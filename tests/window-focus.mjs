@@ -3,10 +3,14 @@
 // tests/window-focus.mjs — A WINDOW A KEY OPENS TAKES THE FOCUS AND GIVES IT BACK (src/shell/window-focus.js).
 //
 //   node tests/window-focus.mjs            the rules, in a real Chromium
+//   node tests/window-focus.mjs --mutate   every planted defect must turn a named rule RED
 //   ... --mutate --only=<name fragment>    just those mutants, after the clean control
 //
 // ci-step: in-page-59 | A window opened by a key takes the focus, Tab and Escape work in it, and it gives the focus back (play.html)
 // ci-run: node tests/window-focus.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/window-focus.mjs --mutate
+// mutant-anchors: src/shell/window-focus.js src/shell/shell.js src/shell/window-head.js src/shell/press-ack.js src/shell/windows/hunts.js src/shell/widgets/stamina-buy.js
+// mutant-writes-tree: no — page mutants are served overrides
 //
 //
 // QA pass 13: a window opened by its key took no focus and stood 51 to 61 Tabs away. play.html with supabase-js and the REST paths
@@ -45,7 +49,8 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, serve, SDK_STUB, signIn as enter } from './_client-harness.mjs';
-import { stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
+import { judge, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
+import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
@@ -449,11 +454,37 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
   return fails;
 }
 
+const MUTANTS = [
+  ['Backspace in a field leaves the hunt (WF-6)', 'src/shell/window-focus.js', '!keyBelongsToField(e.target, e.key) && onWorld(e.target) ?', 'true ?'],
+  ['a window, a sheet or the stamina dialog passes the Leave key (WF-9)', 'src/shell/window-focus.js', ' && onWorld(e.target) ?', ' ?'],
+  ['one press of the Leave key leaves (WF-9)', 'src/shell/window-focus.js', 'if (k.twice && (!armed || armed.k !== k)) {', 'if (false) {'],
+  ['a window or popup opened by mouse passes the Leave key (WF-9, QA pass 15)', 'src/shell/window-focus.js', 'const b = k && !busy() && boxes', 'const b = k && boxes'],
+  ['a window opened by mouse passes the Leave key (WF-9, QA pass 15)', 'src/shell/window-focus.js', 'wm.openIds().some((id) => !(wm.row(id) || {}).startsOpen) || Array', 'Array'],
+  ['a popup opened by mouse passes the Leave key (WF-9, QA pass 15)', 'src/shell/window-focus.js', ' || Array.from(doc.querySelectorAll(POPUP)).some((x) => x.getClientRects().length > 0);', ';'],
+  ['a key under a modal leaves the hunt (WF-6)', 'src/shell/window-focus.js', 'wm.openIds().some((id) => !(wm.row(id) || {}).startsOpen)', 'wm.openIds().some((id) => !(wm.row(id) || {}).startsOpen && !(wm.row(id) || {}).modal)']
+];
+
 async function main() {
-  const fails = await checks(null);
-  for (const x of fails) console.log('  ✗ ' + x);
-  console.log(fails.length ? 'window-focus: ' + fails.length + ' rule(s) RED' : 'window-focus: every window a key opens takes the focus, says its name and gives the focus back');
-  process.exit(fails.length ? 1 : 0);
+  if (!process.argv.includes('--mutate')) {
+    const fails = await checks(null);
+    for (const x of fails) console.log('  ✗ ' + x);
+    console.log(fails.length ? 'window-focus: ' + fails.length + ' rule(s) RED' : 'window-focus: every window a key opens takes the focus, says its name and gives the focus back');
+    process.exit(fails.length ? 1 : 0);
+  }
+  const only = (process.argv.find((x) => x.startsWith('--only=')) || '').slice(7);
+  const MINE = scopedMutants('tests/window-focus.mjs', MUTANTS).filter((m) => m[0].includes(only));
+  if (!MINE.length) process.exit(0);
+  const clean = await cleanControl(() => checks(null));
+  console.log(clean.line);
+  if (clean.code) process.exit(clean.code);
+  const counts = { caught: 0, harness: 0, escaped: 0 };
+  for (const [name, file, from, to] of MINE) {
+    const text = (await readFile(join(ROOT, file), 'utf8')).replace(/\r\n/g, '\n');
+    if (text.split(from).length !== 2) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found once in ' + file); counts.harness++; continue; }
+    console.log(report(name, await judge(() => checks({ [file]: text.replace(from, () => to) }, { stopAtFirst: true })), counts));
+  }
+  console.log(exitOf(counts) ? 'window-focus --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'window-focus --mutate: ' + MINE.length + '/' + MINE.length + ' mutants caught');
+  process.exit(exitOf(counts));
 }
 
 main().catch((e) => { console.error(e); process.exit(2); });

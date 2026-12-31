@@ -3496,9 +3496,13 @@ const PURE_MUTANTS = [
   ['the member\'s alert forgets the Risk (PR-TRUTH, 12-targets 12)', 'src/session/party-sections.js', 'risk: STANCE_IDS.includes(n.risk) ? n.risk : null });', 'risk: null });'],
   ['a stance the client does not know is handed on (PR-TRUTH)', 'src/session/party-sections.js', 'risk: STANCE_IDS.includes(n.risk) ? n.risk : null });', 'risk: n.risk });'],
   ['a solo invite on a hunt reads as a bare refusal (PR-TRUTH)', 'src/data/refusal-words.js', "party_invite: Object.freeze({ hunt_open: 'Leave your hunt to invite', party_hunting: 'The party is hunting. Invite after it returns to town.' }),", "party_invite: Object.freeze({ party_hunting: 'The party is hunting. Invite after it returns to town.' }),"],
+  /* UI-LEAVE-OWN (newcomer audit v0.3.10): the account's own heroes leave in one press */
+  ['the own-heroes Leave sends on the first press', 'src/shell/widgets/party-leave.js', '  if (!sc.leaveOwnArmed) {\n', '  if (false) {\n'],
 ];
 const PAGE_MUTANTS = [
   ['the Start\'s answer drops who the server left in town (UI-AWAY)', 'src/session/party-intents.js', '    return left.length ? Object.assign(out, { left }) : out;', '    return out;'],
+  /* QA pass 15 B: a seat away is asked about first, Go without her / Wait, and the answer says who stayed */
+  ['a seat that is away is never asked about: Start Hunt goes unasked (UI-AWAY)', 'src/shell/go-ask.js', '  if (!away.length) return ask;\n', '  return ask;\n'],
 ];
 
 function copySrc() {

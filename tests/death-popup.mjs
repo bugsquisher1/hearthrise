@@ -3,9 +3,14 @@
 // tests/death-popup.mjs — THE DEATH POPUP (Tyler 2026-10-19; tracker r15), IN A REAL CHROMIUM.
 //
 //   node tests/death-popup.mjs                the rules
+//   node tests/death-popup.mjs --mutate       every planted defect must turn a NAMED rule RED (--only TEXT: just the mutants whose name
+//                                             holds it); a throw, a plant that does not parse or a line with no DP id is HARNESS, never
+//                                             a catch (tests/_mutant-verdict.mjs)
 //   node tests/death-popup.mjs --at 922x423   one screen size alone (both by default)
 //   node tests/death-popup.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
+// mutant-anchors: src/shell/death-popup.js src/shell/windows/death.js src/shell/alerts.js src/session/character-sections.js src/shell/widgets/hunt-topbar.js src/shell/shell.js src/styles/app.css src/world/world-boot.js src/hunt-view/summary-recorder.js src/styles/hunt.css src/app/boot.js src/app/world-pane.js src/shell/start-open.js
+// mutant-writes-tree: no — page mutants are served overrides
 //
 // play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs), on
 // tests/fixtures/party-envelope.json's slot 0 (hunting in The Sewer). The death row is the
@@ -54,18 +59,21 @@
 //  popup whose every line is the server's death row (where, the killer, the
 //  XP dying cost, what a Blessing kept, back in town), viewed, after a reload
 //  and on return from away; OK / Hunt summary store the dismissal so it never
-//  shows twice.
+//  shows twice. --mutate plants nine defects.
 // ════════════════════════════════════════════════════════════════════════
 // screen: tablet (the old death popup; a computer's death is read by early-iron and hunts-iron)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, UID, serve, SDK_STUB } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel, levelBlock } from './_server-level.mjs';
-import { harnessFail, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
+import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
+import { harnessFail, judge, judgePlanted, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
 
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/party-envelope.json'), 'utf8'));
@@ -606,14 +614,53 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
   return fails;
 }
 
+const MUTANTS = [
+  ['the projection drops the Level pair (DP-0b)', 'src/session/character-sections.js', 'levelFrom: pair ? from : null, levelTo: pair ? to : null', 'levelFrom: null, levelTo: null'],
+  ['the projection drops the Blessing', 'src/session/character-sections.js', "      saved: !('saved' in r) ? undefined : isObj(r.saved) ? xpMap(r.saved) : null,", '      saved: undefined,']
+];
+
 async function main() {
   const at = process.argv.indexOf('--shots');
   const shots = at > 0 ? resolve(process.argv[at + 1] || 'death-shots') : null;
   if (shots) await mkdir(shots, { recursive: true });
-  const fails = [...await pure(ROOT), ...await pageRules(null, shots)];
-  for (const f of fails) console.log('  ✗ ' + f);
-  console.log(fails.length ? 'death-popup: ' + fails.length + ' rule(s) RED' : 'death-popup: opens once per death with the server\'s cost, viewed, after a reload and away; dismissal kept' + (shots ? ' (shots in ' + shots + ')' : ''));
-  process.exit(fails.length ? 1 : 0);
+  if (!process.argv.includes('--mutate')) {
+    const fails = [...await pure(ROOT), ...await pageRules(null, shots)];
+    for (const f of fails) console.log('  ✗ ' + f);
+    console.log(fails.length ? 'death-popup: ' + fails.length + ' rule(s) RED' : 'death-popup: opens once per death with the server\'s cost, viewed, after a reload and away; dismissal kept' + (shots ? ' (shots in ' + shots + ')' : ''));
+    process.exit(fails.length ? 1 : 0);
+  }
+  const MINE = scopedMutants('tests/death-popup.mjs', MUTANTS);
+  if (!MINE.length) process.exit(0);
+  const clean = await cleanControl(async () => [...await pure(ROOT), ...await pageRules(null, null)], { samePlain: true });
+  console.log(clean.line);
+  if (clean.code) process.exit(clean.code);
+  /* A mutant is caught only by a NAMED rule (DP-n); a plant that does not parse, a step that throws ("DP [tag] threw" was a catch), or
+     a line with no rule id ("DP [tag] console errors") is HARNESS, never a catch (tests/_mutant-verdict.mjs; lane/c-hollow-proofs-browser
+     2026-11-20: this loop scored ANY fail line as the catch). */
+  const counts = { caught: 0, harness: 0, escaped: 0 };
+  const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
+  const chosen = MINE.filter((m) => !only || m[0].includes(only));
+  for (const [name, file, from, to] of chosen) {
+    const text = await readFile(join(ROOT, file), 'utf8');
+    if (text.split(from).length !== 2) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found once in ' + file); counts.harness++; continue; }
+    const plant = { [file]: text.replace(from, to) };
+    let v = await judgePlanted(plant, () => pageRules(plant, null, { stopAtFirst: true }));
+    /* DP-0 runs in node on the files themselves, never on the page's served overrides: a mutant only DP-0 can see (the boss room's
+       gap, release run 44238664696) is judged on a throwaway copy of src/ outside the tree, so it is caught where its rule lives.
+       A page arm that did not judge (HARNESS) stays HARNESS unless DP-0 names the catch. */
+    if (v.kind !== 'caught' && !String(v.why || '').includes('does not parse')) {
+      const tmp = mkdtempSync(join(tmpdir(), 'dp-mutant-'));
+      try {
+        cpSync(join(ROOT, 'src'), join(tmp, 'src'), { recursive: true }); writeFileSync(join(tmp, file), plant[file]);
+        const p = await judge(() => pure(tmp));
+        if (p.kind === 'caught' || v.kind === 'escaped') v = p;
+      } finally { rmSync(tmp, { recursive: true, force: true }); }
+    }
+    console.log(report(name, v, counts));
+  }
+  console.log(exitOf(counts) ? 'death-popup --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)'
+    : 'death-popup --mutate: ' + chosen.length + '/' + chosen.length + ' mutants caught, each by a named rule');
+  process.exit(exitOf(counts));
 }
 
 main();

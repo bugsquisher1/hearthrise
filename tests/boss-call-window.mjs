@@ -590,6 +590,7 @@ const MUTANTS = [
   { name: 'the drops are the data\'s table, not the server\'s', file: 'src/shell/windows/boss-call-pane.js', from: 'const drops = !v.now && q ? q.drops : [];', to: 'const drops = !v.now && q ? MONSTERS[call.monster].drops.map((x) => ({ item: x.id, ppm: Math.round(x.ch * 1000000) })) : [];', want: /BW-9/ },
   { name: 'the press is on with no quote', file: 'src/shell/windows/boss-call-pane.js', from: 'open: !!q && q.available && !v.now && !v.pending && !(gate && !gate.ok) };', to: 'open: !v.now && !v.pending && !(gate && !gate.ok) };', want: /BW-1|BW-4/ },
   { name: 'a moved price is not read back', file: 'src/shell/windows/boss-call-pane.js', from: '.then((r) => { if (r && r.quote) sc.quote = r.quote; else sc.at = 0; repaint(); });', to: '.then(() => { repaint(); });', want: /BW-3/ },
+  { name: 'wins: the quote drops its wins', file: 'src/session/boss-quote.js', from: 'danger: dangerOf(q.danger), wins: winsOf(q.wins),', to: 'danger: dangerOf(q.danger), wins: null,', want: /BW-11/ },
 ];
 
 async function main() {

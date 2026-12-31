@@ -2690,6 +2690,10 @@ const PURE_MUTANTS = [
   ['[RJ-4] a new socket after sleep joins nothing', 'src/net/push-line.js', 'if (ch.isJoined()) ch.trigger(', 'if (false) ch.trigger('],
   ['[RJ-4] a topic still joining is joined twice', 'src/net/push-line.js', 'if (ch.isJoined()) ch.trigger', 'ch.trigger'],
   ['the icon row drops the Clan door (CN-4)', 'src/session/path-sections.js', "(id === 'clan' && !!account?.social?.clanDoor) || ", ''],
+  ["[FR-NAMED] a request with no id is dropped (the bug)", "src/social/friends.js", "v.slice(0, 250).map(askedOf)", "v.slice(0, 250).map(personOf)"],
+  ["[FR-NAMED] a block with no id is dropped", "src/social/blocks.js", "blocks.slice(0, 600).map(askedOf)", "blocks.slice(0, 600).filter((b) => b.id).map(askedOf)"],
+  ['[RJ-1] a topic left while its token was out is joined', 'src/social/realtime.js', '        if (!live.has(leave)) return;\n', ''],
+  ['[RJ-1] a rejoin asks with no token', 'src/social/realtime.js', 'if (t) open(t); else again();', 'open(t);'],
 ];
 const PAGE_MUTANTS = [
   ['the Crier sends a client price', 'src/shell/windows/chat-crier.js', "const r = await social.chat.cry(words, links, s.quote.price);", "const r = await social.chat.cry(words, links, 1);"],

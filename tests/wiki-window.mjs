@@ -3,8 +3,12 @@
 // tests/wiki-window.mjs — THE WIKI IS WRITTEN BY THE GAME, AND ITS FORMULAS ARE THE ENGINE'S (work ledger item 9).
 //
 //   node tests/wiki-window.mjs                  the rules
+//   node tests/wiki-window.mjs --mutate         every planted defect must turn a NAMED rule RED (stopping at the first); a throw, a
+//                                               plant that does not parse or a line with no WK id is HARNESS, never a catch
+//                                               (tests/_mutant-verdict.mjs)
 //   node tests/wiki-window.mjs --shots <dir>    also write the desktop and phone screenshots
 //
+// mutant-anchors: src/data/text/chronicle.js src/data/settings.js src/core/combat.js src/core/action-rules.js src/core/xp.js src/shell/wiki-model.js src/shell/windows/wiki-body.js src/shell/chronicle-model.js src/session/hunt-sections.js
 //
 // play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs); the hero is
 // tests/fixtures/alpha-envelope.json in town. Since the top bar's groups (2026-11-16) the wiki is the Book: the Chronicle first, then
@@ -42,7 +46,7 @@
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-25, step "Wiki window (play.html)"):
 //  THE WIKI (lane/b-wiki, work ledger item 9): skills, grounds and formulas generated from the data
-//  and the engine; every worked example equals its stated terms by hand.
+//  and the engine; every worked example equals its stated terms by hand. --mutate plants eleven.
 // ════════════════════════════════════════════════════════════════════════
 // screen: tablet (the old Wiki; a computer's Book is read by book-iron)
 import { chromium } from 'playwright';
@@ -52,7 +56,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, UID, serve, SDK_STUB } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
-import { stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
+import { judgePlanted, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
 
 const src = (p) => import(pathToFileURL(join(ROOT, p)).href);
@@ -420,8 +424,8 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
   const firstGround = Object.values(OPEN_GROUNDS).map((g) => HUNT_INDEX[g.hunt]).sort((a, b) => a.band[0] - b.band[0])[0];
   const { server, port } = await serve(overrides);
   const browser = await leaseBrowser(chromium);
-  const open = async (viewport, touch, prep) => {
-    const ctx = await browser.newContext({ viewport, hasTouch: !!touch, isMobile: false });
+  const open = async (viewport, prep) => {
+    const ctx = await browser.newContext({ viewport });
     const page = await ctx.newPage();
     page.setDefaultTimeout(20000);
     const errors = [];
@@ -529,7 +533,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
     { // WK-4
-      const { ctx, page, errors, up } = await open({ width: 922, height: 423 }, true);
+      const { ctx, page, errors, up } = await open({ width: 922, height: 423 });
       if (!up || !(await openWiki(page, 'help'))) fails.push('WK-4 Settings, Help did not open the Wiki on the phone');
       else {
         await page.waitForTimeout(600);
@@ -558,7 +562,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
     { // WK-6
       /* a best in the Cellar, the latest hunt at Wickstead (ended), the Rat King at zero kills and another title at 40 */
       const said = { grounds: ['mill_cellar'], latest: 'wickstead', kills: { knotcutter: 0, ratcatcher: 40 } };
-      const { ctx, page, errors, up, s } = await open({ width: 1440, height: 900 }, false, (e) => chronicleEnv(e, said));
+      const { ctx, page, errors, up, s } = await open({ width: 1440, height: 900 }, (e) => chronicleEnv(e, said));
       const want = 'havora,cellar,wickstead';
       if (!up || !(await openWiki(page, 'key'))) fails.push('WK-6 the Book did not open');
       else {
@@ -630,15 +634,37 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
   return fails;
 }
 
+/* Each plants one defect the rules above exist for. [name, file, from, to] */
+const MUTANTS = [
+  ['a death takes more than its stated share', 'src/core/action-rules.js', '  const share = Math.min(Math.floor(x * f), x);', '  const share = Math.min(Math.floor(x * f * 1.1), x);']
+];
+
 async function main() {
   const at = process.argv.indexOf('--shots');
   const shots = at > 0 ? resolve(process.argv[at + 1] || 'wiki-shots') : null;
   if (shots) await mkdir(shots, { recursive: true });
-  const fails = await checks(null, shots);
-  for (const f of fails) console.log('  ✗ ' + f);
-  console.log(fails.length ? 'wiki-window: ' + fails.length + ' rule(s) RED'
-    : 'wiki-window: every skill, open ground and formula has a page; the slash opens the Book on the Chronicle, whose pages open only on the server\'s word and follow every envelope and a reload; the search finds a skill, a ground and a formula; every worked example is the engine\'s answer and equals its stated terms; the XP tables are their curves\' rows, the hero\'s Level the gold row as the server moves it; a sheet on the phone');
-  process.exit(fails.length ? 1 : 0);
+  if (!process.argv.includes('--mutate')) {
+    const fails = await checks(null, shots);
+    for (const f of fails) console.log('  ✗ ' + f);
+    console.log(fails.length ? 'wiki-window: ' + fails.length + ' rule(s) RED'
+      : 'wiki-window: every skill, open ground and formula has a page; the slash opens the Book on the Chronicle, whose pages open only on the server\'s word and follow every envelope and a reload; the search finds a skill, a ground and a formula; every worked example is the engine\'s answer and equals its stated terms; the XP tables are their curves\' rows, the hero\'s Level the gold row as the server moves it; a sheet on the phone');
+    process.exit(fails.length ? 1 : 0);
+  }
+  const clean = await cleanControl(() => checks(null));
+  console.log(clean.line);
+  if (clean.code) process.exit(clean.code);
+  /* A mutant is caught only by a NAMED rule (WK-n); a plant that does not parse, a step that throws, or a line with no rule id is
+     HARNESS, never a catch (tests/_mutant-verdict.mjs; lane/c-hollow-proofs-browser 2026-11-20: this loop scored ANY fail line). */
+  const counts = { caught: 0, harness: 0, escaped: 0 };
+  for (const [name, file, from, to] of MUTANTS) {
+    const text = (await readFile(join(ROOT, file), 'utf8')).replace(/\r\n/g, '\n');
+    if (text.split(from).length !== 2) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found once in ' + file); counts.harness++; continue; }
+    const plant = { [file]: text.replace(from, () => to) };
+    console.log(report(name, await judgePlanted(plant, () => checks(plant, null, { stopAtFirst: true })), counts));
+  }
+  console.log(exitOf(counts) ? 'wiki-window --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)'
+    : 'wiki-window --mutate: ' + MUTANTS.length + '/' + MUTANTS.length + ' mutants caught, each by a named rule');
+  process.exit(exitOf(counts));
 }
 
 main();

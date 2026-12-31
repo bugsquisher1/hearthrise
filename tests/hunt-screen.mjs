@@ -2263,6 +2263,8 @@ const MUTANTS = [
   ['the leave countdown reads the device clock', 'src/session/character-session.js', "leaveCountdown(at, Number.isFinite(at0) ? this.timeline.serverNowAt(at0) : this.serverNow(),", "leaveCountdown(at, Date.now(),"],
   ['the countdown waits for the settle after the press', 'src/session/character-session.js', "      this._leaveAsk = leaveAskOf(ans.body.session);\n", ""],
   ['the leave closes a whole poll late', 'src/session/hunt-poll.js', "  return closeMs === null ? ms : Math.min(ms, closeMs);", "  return ms;"],
+  ['one press of Leave hunt leaves (HS-15)', 'src/shell/widgets/hunt-topbar.js', "const asked = btn.hasAttribute('data-sure');", 'const asked = true;'],
+  ['a drop onto an action moves it without asking', 'src/shell/widgets/action-bar.js', '    else openDropMenu(ctx, el, hit, from, to, bar);', '    else runDrop(ctx, el, (b) => swapPlan(b, from, to));'],
 ];
 
 /* THE RULES A MUTANT RUNS (lane/inpage-timeouts3, 2026-12-04: Hunt screen shard 9 of 13 ran 21.2 min of in-page-15's 34 on 47336044489, three of

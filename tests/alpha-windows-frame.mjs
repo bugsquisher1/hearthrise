@@ -858,6 +858,8 @@ async function checks(overrides, shots, opts) {
 
 const MUTANTS = [
   ['a Shift-press in Storage moves one at a time', 'src/shell/windows/storage.js', "{ id, dir: action, qty: ev.shiftKey || storePrefsOf(residueOf(cs)).press === 'all' ? 'all' : 1 }", '{ id, dir: action, qty: 1 }'],
+  ['AW-62 the Shop\'s confirmation hides the rares', 'src/shell/windows/shop.js', "[p.spare ? spareNames(p.lines) : rareSaleWords(p.lines), p.kept.length", "[p.kept.length"],
+  ['AW-63 Disband goes on one press', 'src/shell/widgets/party-panel.js', '    if (!sc.disbandArmed) {', '    if (false) {'],
 ];
 
 const COMPANION = {};

@@ -400,6 +400,7 @@ const MUTANTS = [
   ['TI-10 the reserve opens empty', 'src/shell/windows/training-iron/plan.js', 'reserve: q && q.reserve > 0 ? q.reserve : null } : NONE;', 'reserve: null } : NONE;'],
   ['TI-10 None leaves the reserve to the server', 'src/shell/windows/training-iron.js', "stop.reserve === null ? { ...stop, reserve: 0 } : stop;", "stop.reserve === null ? stop : stop;"],
   ['TI-10 the others are left out of the cost', 'src/shell/windows/training-iron/results.js', "rate(feeH + o.feeH)]] : []);", "rate(feeH)]] : []);"],
+  ['TI-9 Stop Training goes on the first press', 'src/shell/widgets/hunt-topbar.js', '!train || (ironHud(ctx.doc) && train.feeH > 0)', '!train'],
 ];
 
 async function main() {

@@ -3,8 +3,11 @@
 // tests/instant-press.mjs — EVERY PRESS ANSWERS AT ONCE, AND ?debug=live (tracker r20, r21).
 //
 //   node tests/instant-press.mjs            the rules
+//   node tests/instant-press.mjs --mutate   every planted defect must turn a NAMED rule RED (stopping at the first); a throw, a plant
+//                                           that does not parse or a line with no IP id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //   node tests/instant-press.mjs --shots <dir>  also write the popup and the answer in view (1440x900, 667x375)
 //
+// mutant-anchors: src/shell/press-ack.js src/session/intent-ledger.js src/session/character-session.js src/app/live-overlay.js src/shell/windows/play-cap-door.js src/shell/intent-words.js src/styles/windows.css src/shell/widgets/alerts.js src/shell/windows/work.js
 //
 // play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs);
 // the character is tests/fixtures/alpha-envelope.json plus the Services sections.
@@ -38,7 +41,7 @@
 //  answer AND the re-read envelope, a second click in flight reaches no
 //  handler, a refusal is marked and worded, a press that sends nothing is
 //  never marked; the ?debug=live corner shows only with the flag.
-// 
+//  --mutate plants five defects.
 // ════════════════════════════════════════════════════════════════════════
 // screen: tablet (the presses of the old Shop, Work and Hunts windows; a computer's are read with their windows)
 import { chromium } from 'playwright';
@@ -47,8 +50,9 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, serve, SDK_STUB, quotesAnswer, signIn } from './_client-harness.mjs';
+import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
-import { harnessFail, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
+import { harnessFail, judgePlanted, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
 
 const { ITEMS } = await import(pathToFileURL(join(ROOT, 'src/data/items.js')).href);
@@ -436,12 +440,41 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
   return fails;
 }
 
+const MUTANTS = [
+  ['the ask settles on the answer, before the re-read', 'src/session/character-session.js',
+    '_ask(verb, send, carries) { return this.intents.track(verb, async () => this._settled(await send(), carries === true), this.slot); }',
+    '_ask(verb, send, carries) { return this.intents.track(verb, send, this.slot).then((a) => this._settled(a, carries === true)); }'],
+  ['a second click in flight goes through', 'src/shell/press-ack.js', 'e.stopImmediatePropagation();\n      return;', 'return;'],
+  ['the ledger forgets to close an ask', 'src/session/intent-ledger.js', '      open.delete(entry.id);\n', '']
+];
+
 async function main() {
-  const fails = await checks(null);
-  for (const f of fails) console.log('  ✗ ' + f);
-  console.log(fails.length ? 'instant-press: ' + fails.length + ' rule(s) RED'
-    : 'instant-press: a press is pending in its own frame until the re-read, once; a refusal is marked and worded; ?debug=live only');
-  process.exit(fails.length ? 1 : 0);
+  if (!process.argv.includes('--mutate')) {
+    const fails = await checks(null);
+    for (const f of fails) console.log('  ✗ ' + f);
+    console.log(fails.length ? 'instant-press: ' + fails.length + ' rule(s) RED'
+      : 'instant-press: a press is pending in its own frame until the re-read, once; a refusal is marked and worded; ?debug=live only');
+    process.exit(fails.length ? 1 : 0);
+  }
+  /* A gated push proves only the mutants its diff touches (tools/lib/mutant-scope.mjs); the nightly proves them all. */
+  const MINE = scopedMutants('tests/instant-press.mjs', MUTANTS);
+  if (!MINE.length) process.exit(0);
+  const clean = await cleanControl(() => checks(null));
+  console.log(clean.line);
+  if (clean.code) process.exit(clean.code);
+  /* A mutant is caught only by a NAMED rule (IP-n); a plant that does not parse, a step that throws, or a line with no rule id is
+     HARNESS, never a catch (tests/_mutant-verdict.mjs; lane/c-hollow-proofs-browser 2026-11-20: a throw read "IP-1 the page broke", a
+     named catch-all, and this loop scored ANY fail line as the catch). */
+  const counts = { caught: 0, harness: 0, escaped: 0 };
+  for (const [name, file, from, to] of MINE) {
+    const text = (await readFile(join(ROOT, file), 'utf8')).replace(/\r\n/g, '\n');
+    if (!text.includes(from)) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
+    const plant = { [file]: text.replace(from, to) };
+    console.log(report(name, await judgePlanted(plant, () => checks(plant, { stopAtFirst: true })), counts));
+  }
+  console.log(exitOf(counts) ? 'instant-press --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)'
+    : 'instant-press --mutate: ' + MINE.length + '/' + MINE.length + ' mutants caught, each by a named rule');
+  process.exit(exitOf(counts));
 }
 
 main();

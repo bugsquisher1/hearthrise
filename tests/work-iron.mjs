@@ -1173,6 +1173,9 @@ const MUTANTS = [
     ['WK-19 a full Storage is found out by the refusal', 'src/shell/windows/work-iron/order.js', "(slots && slots.sure ?", "(false ?"],
     ['WK-19 a kind kept for a listing shuts the job', 'src/session/job-quotes.js', "need - Math.min(need, d.reserved) > free", "need > free"],
     ['WK-26 a closed job the server sends is drawn', 'src/session/job-quotes.js', ' || isShutKind(r.kind)) continue;', ') continue;'],
+  ['WK-27 the x takes the first job off', 'src/shell/windows/work-iron/queue.js', "attr(x, 'data-id', j.id)", "attr(x, 'data-id', jobs[0].id)"],
+    ['WK-16 a stack another hero holds is not offered', 'src/shell/windows/work-iron/order.js', "const holder = lack ? holderAmong(", "const holder = false ? holderAmong("],
+    ['WK-16 this hero deposits what the other holds', 'src/shell/windows/work-jobs.js', "moveStorageMany(ctx.account, from, [item], 'deposit')", "moveStorageMany(ctx.account, cs, [item], 'deposit')"],
 ];
 
 async function main() {

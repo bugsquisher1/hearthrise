@@ -238,8 +238,8 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
 
   const { server, port } = await serve(overrides);
   const browser = await leaseBrowser(chromium);
-  const open = async (viewport, touch) => {
-    const ctx = await browser.newContext({ viewport, hasTouch: !!touch, isMobile: false });
+  const open = async (viewport) => {
+    const ctx = await browser.newContext({ viewport });
     const page = await ctx.newPage();
     page.setDefaultTimeout(20000);
     const errors = [];
@@ -329,7 +329,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
     { // MF-6
-      const { ctx, page, errors } = await open({ width: 922, height: 423 }, true);
+      const { ctx, page, errors } = await open({ width: 922, height: 423 });
       if (!(await openFacts(page, 'meadowbrook_thicket', 'briarcoat_wolf'))) fails.push('MF-6 the phone never drew the page');
       else {
         await wait(page, (w) => document.querySelector(w + ' .mf-stand.is-drawn'), W, 6000);

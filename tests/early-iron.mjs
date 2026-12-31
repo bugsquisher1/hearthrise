@@ -1970,6 +1970,12 @@ const MUTANTS = [
   ['EI-28 a find back in the bag stays marked', 'src/session/item-fates.js', 'mine.delete(id);', 'mine.has(id);'],
   ['EI-38 a choice answered last brings its own moment back', 'src/session/ground-caches.js', 'b.version < cs.record.version;', 'false;'],
   ['EI-38 the answer of a press that came early brings the old rewards back', 'src/session/ground-caches.js', "if (behind && b.error === 'offer_open') return", "if (false) return"],
+  ['EI-3 the card leaves out what the Blessing saved', 'src/shell/windows/death-iron.js', "t('early.dc_saved')", "t('early.dc_level')"],
+  ['EI-7 Return to Town asks nothing', 'src/shell/windows/hunts.js', "uiIron(ctx.doc) && asksFirst(sc, { key: HOME_ASK", "false && asksFirst(sc, { key: HOME_ASK"],
+  ['EI-6 the way on lies over an unopened Rare', 'src/shell/windows/report-stage.js', 'open: !p, paid', 'open: true, paid'],
+  ['EI-8 a sale asks nothing', 'src/shell/windows/hunt-summary.js', 'if (ask && !askStands(sc, ask.key)) { armAsk(sc, ask.key, ask.words); repaint(); return; }', ''],
+  ['EI-18 Hunt Again sends four heroes with nothing to eat', 'src/shell/go-ask.js', ".filter((h) => h.cs);", ".filter((h) => !ironPage() && h.cs);"],
+  ['EI-24 the way out asks nothing', 'src/shell/windows/report-gear.js', "slots: g.town, lower: g.lower }", "slots: g.town, lower: '' }"],
 ];
 
 async function main() {

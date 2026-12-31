@@ -486,6 +486,7 @@ const MUTANTS = [
   ['SM-5 a report with no reason can be sent', DIR + 'report.js', "'disabled', !f.reason || busy", "'disabled', busy"],
   ['SM-5 every report blocks', 'src/shell/windows/report-player.js', 'const block = blockIn(body).checked && ', 'const block = '],
   ['SM-5 a Block takes the reported line off the page', DIR + 'report.js', 'lineIn(social, r) || (streamerOn() ? null : f.line) || null', 'lineIn(social, r)'],
+  ['SM-4 Reset does not ask', DIR + 'layout.js', "markup(root.querySelector('.sm-hl-do'), asks ?", "markup(root.querySelector('.sm-hl-do'), true ?"],
 ];
 async function main() {
   const g = { guard: 'tests/small-iron.mjs', green: 'Account, HUD Layout, Report Player, Share Plan and Credits stand whole at both sizes, each press sends its one intent and says the server\'s answer; the switch off is the live windows',

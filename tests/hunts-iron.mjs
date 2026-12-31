@@ -1371,6 +1371,13 @@ const MUTANTS = [
   ['HU-15 a Start goes though the Risk was refused', 'src/shell/windows/company-pane.js', 'if (r && r.ok && held.enter)', 'if (held.enter)'],
   ['HU-26 the presses before the first is sent are lost', 'src/shell/windows/company-pane.js', '{ sc.saving.limit = to; repaint(); return; }', 'return;'],
   ['HU-10 the supply cost is the profit', 'src/session/hunt-sections.js', 'supplyH: int(b.supply_h)', 'supplyH: int(b.balance_h)'],
+  ['HU-25 a friend\'s hunt on Bold is joined unasked', 'src/shell/go-ask.js', "bold ? t('hunts.join_bold') : ''", "''"],
+  ['HU-34 the leader can remove itself', 'src/shell/windows/hunt-iron-acts.js', '&& at.me !== p.me &&', '&&'],
+  ['HU-35 the press serves the first hero alone', 'src/shell/windows/hunt-ready.js', "if (!r || !r.ok) return r || { ok: false, error: 'network' };", "return r || { ok: false, error: 'network' };"],
+  ['HU-3 Bold keeps its costs to itself', 'src/shell/windows/hunt-facts.js', "patchPenalty(det, pen, all.risk === 'bold');", 'patchPenalty(det, pen, false);'],
+  ['HU-3 every Risk shows what a death takes', 'src/shell/windows/hunt-facts.js', "patchPenalty(det, pen, all.risk === 'bold');", 'patchPenalty(det, pen, true);'],
+  ['HU-5 the first press moves the hunt', 'src/shell/windows/hunts.js', 'if (moving && uiIron(ctx.doc) && IRON.body.heldBack(', 'if (false && IRON.body.heldBack('],
+  ['HU-22 the pieces a Start puts on go unsaid', 'src/session/carry-on-intents.js', "account._emit('dressed', worn);", ''],
 ];
 
 async function main() {

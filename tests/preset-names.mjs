@@ -389,6 +389,8 @@ const MUTANTS = [
   ['Delete sends at the first press', 'src/shell/windows/hunt-prep/setups.js', '    if (sc.arming !== setup.preset) { sc.arming = setup.preset; repaint(); return true; }\n', ''],
   ['the setup in use offers Delete', 'src/shell/windows/hunt-prep/setups.js', "cls(li, 'is-current', current);", "cls(li, 'is-current', false);"],
   ['a free number stays shut with no gold', 'src/shell/windows/hunt-prep/setups.js', 'const full = presets && firstFree(presets) >= count;', 'const full = presets && firstFree(presets) >= 3;'],
+  ['a refusal loses its reason', 'src/session/preset-intents.js', "error: (typeof b.error === 'string' && b.error) || (ans && ans.error) || 'refused'", "error: 'refused'"],
+  ['a new setup takes a used number', 'src/shell/windows/hunt-prep/setups.js', 'while (used.has(free) && free < MAX_PRESETS) free++;', 'free = used.size;'],
 ];
 
 async function main() {

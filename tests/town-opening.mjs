@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // ci-step: in-page-63 | Town opening - never a black town behind the panels
 // ci-run: node tests/town-opening.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/town-opening.mjs --mutate
 // ════════════════════════════════════════════════════════════════════════
 // tests/town-opening.mjs — THE FIRST SIGHT OF THE GAME (2026-12-26: the painted town showed black for up to two seconds behind the first card).
 //
@@ -10,13 +11,15 @@
 //   TO-4  a World that never draws a frame shows itself after a few seconds, never a picture for ever
 //   TO-5  the page round the World is shown in a frame of its own, the World's first picture in the next: both in one held a hero switch 130 ms (run 51927122306)
 //   TO-6  the town round the Hearth is painted while the player picks a hero: Play paints none of it again (2026-12-26: 1.1 s to the first picture, 0.45 so)
+// mutant-anchors: src/world/prewarm.js src/app/boot.js src/app/opening.js src/world/render/canvas-backend.js src/world/world-boot.js
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { leaseBrowser, TABLET } from './_chrome.mjs';
 import { ROOT, serve, SDK_STUB, signIn } from './_client-harness.mjs';
-import { harnessFail } from './_mutant-verdict.mjs';
+import { harnessFail, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
+import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
 
@@ -129,10 +132,29 @@ async function checks(overrides) {
   return fails;
 }
 
+const MUTANTS = [
+  ['a player who leaves gets a dead sign-in screen (TO-3)', 'src/app/boot.js', 'opening?.over();', '']
+];
+
 async function main() {
-  const fails = await checks();
-  if (fails.length) { for (const f of fails) console.error('  ✗ ' + f); console.error('town-opening: ' + fails.length + ' rule(s) RED'); return 1; }
-  console.log('town-opening: the sign-in picture stands until the town is drawn, then goes');
-  return 0;
+  if (!process.argv.includes('--mutate')) {
+    const fails = await checks();
+    if (fails.length) { for (const f of fails) console.error('  ✗ ' + f); console.error('town-opening: ' + fails.length + ' rule(s) RED'); return 1; }
+    console.log('town-opening: the sign-in picture stands until the town is drawn, then goes');
+    return 0;
+  }
+  const MINE = scopedMutants('tests/town-opening.mjs', MUTANTS);
+  if (!MINE.length) return 0;
+  const clean = await cleanControl(() => checks(null), { samePlain: true });
+  console.log(clean.line);
+  if (clean.code) return clean.code;
+  const counts = { caught: 0, harness: 0, escaped: 0 };
+  for (const [name, file, from, to] of MINE) {
+    const text = await read(file);
+    if (!text.includes(from)) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
+    console.log(report(name, await judge(() => checks({ [file]: text.replace(from, to) })), counts));
+  }
+  console.log('town-opening --mutate: ' + counts.caught + ' caught, ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS');
+  return exitOf(counts);
 }
 process.exit(await main());

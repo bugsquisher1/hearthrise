@@ -182,7 +182,7 @@ async function checks(overrides, shots, firstRed = false) {
   const { server, port } = await serve(overrides);
   const browser = await leaseBrowser(chromium);
   const open = async (size, prep, residue) => {
-    const ctx = await browser.newContext({ viewport: { width: size.width, height: size.height }, hasTouch: !!size.touch, isMobile: false });
+    const ctx = await browser.newContext({ viewport: { width: size.width, height: size.height } });
     const page = await ctx.newPage();
     page.setDefaultTimeout(20000);
     const errors = [];

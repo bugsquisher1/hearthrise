@@ -1,12 +1,19 @@
 #!/usr/bin/env node
+// mutant-rule-functions: checks pure huntsPure prepBuilderRules
+// mutant-runner-functions: main
 // ════════════════════════════════════════════════════════════════════════
 // tests/alpha-windows-hunts.mjs — GOING OUT: THE HUNTS WINDOW AND HUNT PREP, IN A REAL CHROMIUM.
 //
 //   node tests/alpha-windows-hunts.mjs                 the rules
+//   node tests/alpha-windows-hunts.mjs --mutate        every planted defect must turn a rule RED
 //   node tests/alpha-windows-hunts.mjs --pure          its pure rules only (no browser)
+//   node tests/alpha-windows-hunts.mjs --mutate --only=<prefix>   just the mutants whose name starts so
+//   node tests/alpha-windows-hunts.mjs --mutate --shard=K/N   the Kth of N shards, balanced by measured seconds (CI splits them)
 //   node tests/alpha-windows-hunts.mjs --shard-plan   no browser: smoke.yml's shards cover every mutant once, each in budget
 //   node tests/alpha-windows-hunts.mjs --shots <dir>  also write the visual-gate screenshots (1440x900 and 922x423)
 //
+// mutant-anchors: src/shell/widgets/amount.js src/shell/windows/float-menu.js src/shell/bag-model.js src/core/rare-items.js src/shell/windows/hunts.js src/shell/hunt-list.js src/shell/hunt-ground-facts.js src/shell/windows/hunt-detail.js src/render/creature-sprite.js src/shell/hunt-go.js src/data/refusal-words.js src/styles/windows.css src/data/shell-windows.js src/shell/carry-in.js src/shell/prep-draft.js src/shell/windows/hunt-prep/builder.js src/shell/windows/hunt-prep/setups.js src/session/preset-read.js src/shell/window-head.js
+// mutant-writes-tree: no — page mutants are served overrides (tests/_alpha-windows.mjs pageRun), pure ones planted into a temp copy of src (tickerMutant)
 //
 // One of the alpha windows' guards, split from tests/alpha-windows.mjs (2026-11-19, arch audit item 7): tests/_alpha-windows.mjs
 // is the harness they share (play.html with supabase-js and the REST paths stubbed, the character's envelope
@@ -58,7 +65,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, waitWin } from './_client-harness.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
-import { FIXTURE, clone, LEVEL_5_XP, wait, pushEnvelope, openWin, sent, pageRun, plain } from './_alpha-windows.mjs';
+import { FIXTURE, clone, LEVEL_5_XP, wait, pushEnvelope, openWin, sent, pageRun, plain, mutate, shardPlan, tickerMutant } from './_alpha-windows.mjs';
 
 /* The readiness line with the fixture's bag and bar (supplies are never 'short' against a restock target any more). */
 const AW8_LINE = 'Tyler: ready';
@@ -1274,10 +1281,33 @@ async function checks(overrides, shots, opts) {
   });
 }
 
+const MUTANTS = [
+  ['prep builder: Save leaves the bar in use unsaved as a setup (audit A26)', 'src/shell/windows/hunt-prep/builder.js', '    if (keep) { const k = await cs.savePreset(preset, keep.name);', '    if (false) { const k = await cs.savePreset(preset, keep.name);'],
+  ['prep builder: Use equipped sends at the first press', 'src/shell/windows/hunt-prep/setups.js', '    if (!sc.armingEquipped) { sc.armingEquipped = true; repaint(); return true; }\n', ''],
+  ['prep builder: New saves over a used number', 'src/shell/windows/hunt-prep/setups.js', '  const free = firstFree(presetsOf(cs));', '  const free = (presetsOf(cs) || []).length;'],
+  ['prep builder: the setup in use is read from the server', 'src/session/preset-read.js', '  if (live && live.preset === preset && !own) return { ok: true, set: live, live: true, name: null };\n', ''],
+  ['prep builder: the read asks for another number', 'src/session/preset-read.js', "{ p_slot: cs.slot, p_preset: preset }", "{ p_slot: cs.slot, p_preset: preset + 1 }"],
+  ['AW-63 the first press of Enter under the floor walks straight in', 'src/shell/windows/hunts.js', 'if (ask && !askStands(sc, ask.key)) {', 'if (false) {'],
+  ['AW-65 Carry sends the whole stack, not the count picked', 'src/shell/carry-in.js', 'carryIntoHunt(ctx.account, cs, row.id, n)', 'carryIntoHunt(ctx.account, cs, row.id, row.max)'],
+  ['the amount picker sends the whole stack', 'src/shell/widgets/amount.js', "  return n ? clampAmount(n.value, n.getAttribute('data-max')) : 1;", "  return n ? clampAmount(n.getAttribute('data-max'), n.getAttribute('data-max')) : 1;"],
+  ['AW-26b a start dresses with the Wear upgrades line off', 'src/session/carry-on-intents.js', '  if (!plan || !plan.wearOn || !slots.length) return null;', '  if (!slots.length) return null;'],
+  ['AW-29 Hunts opens again on the Cellar picked by hand and outgrown (QA pass 15)', 'src/shell/windows/hunts.js', ' if (was && (seatsOutgrown(was, follower ? null : party, level).length || canReplay(ctx, was, []))) sc.auto = true; }', ' }'],
+  ['AW-29 a party that finished the Cellar finds Hunts open on Replay Tutorial', 'src/shell/windows/hunts.js', ' || canReplay(ctx, was, [])', ''],
+];
+
+const COMPANION = {};
+
 const GUARD = 'tests/alpha-windows-hunts.mjs';
+/* A mutant whose name starts so is judged by that pure rule function on a planted copy of src (tickerMutant), never the page. */
+const JUDGES = {
+  'hunts:': (over) => tickerMutant(over, huntsRules),
+  'prep builder:': (over) => tickerMutant(over, prepBuilderRules),
+};
 
 async function main() {
-  const g = { guard: GUARD, green: 'no supplies in the Shop; Hunt prep reads the server; carry in; the bar in Hunt prep is whole; Hunts is lines and a page (who lives there, go as, before you go, the party path, the round trip, when the hunt ends); the builder', pure: pure, checks: checks };
+  const g = { guard: GUARD, green: 'no supplies in the Shop; Hunt prep reads the server; carry in; the bar in Hunt prep is whole; Hunts is lines and a page (who lives there, go as, before you go, the party path, the round trip, when the hunt ends); the builder', pure: pure, checks: checks, mutants: MUTANTS, companion: COMPANION, judges: JUDGES };
+  if (process.argv.includes('--shard-plan')) return shardPlan(g);
+  if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);
 }
 

@@ -4,6 +4,8 @@
 //
 //   node tests/town-walk.mjs                the rules (pure node, then a real Chromium)
 //   node tests/town-walk.mjs --pure         the pure rules only (no browser)
+//   node tests/town-walk.mjs --mutate       every planted defect must turn a NAMED rule RED; a throw, a copy that cannot load, a plant
+//                                           that does not parse or a line with no TW id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //   node tests/town-walk.mjs --shots <dir>  also write the visual-gate screenshot (1440x900)
 //
 // TW-31 a town at rest reads every idlePollMs; anyone moving, or the hero's own step, brings back pollMs at once.
@@ -14,6 +16,8 @@
 // TW-36 a hero AT WORK left off its stand (switched away mid-walk, or a reload) walks back to it by itself, unviewed, then lets its steered tile go.
 // TW-35 [page] a plain press on another player's hero in town opens its Inspect, asked once for THAT hero (id and slot), and the viewed hero
 //       stays where it stands; a press on open ground still walks and asks nothing (Tyler 2026-12-17: people in town see what others wear).
+// mutant-anchors: src/session/town-presence.js src/session/town-here.js src/session/account-session.js src/world/world-boot.js src/world/walk-scene.js src/world/sandbox-scene.js src/app/world-pane.js supabase/migrations/2027-01-28-town-stands.sql
+// mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The server half (own position only, catalogue bounds, the 250 ms floor and
 // 90/min, refused while hunting; THE STANDS: one body a stand, an unviewed
@@ -99,18 +103,20 @@
 //  (Home, close, an in-flight publish), each answer replaces the list, a
 //  stale one shows nobody, and in the page a peer walks beside the hero
 //  with the one player menu. The server half is 2026-10-25-town-walk.sql's
-//  §6. The walking itself is world-town-home family T.
+//  §6. The walking itself is world-town-home family T. --mutate plants 13.
 // ════════════════════════════════════════════════════════════════════════
 // screen: tablet (the walk is asked with the old town screen's own presses)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
-import { readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, cpSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, serve, SDK_STUB, UID } from './_client-harness.mjs';
 import { roleForWeapon as ROLE_FOR_WEAPON } from '../src/data/hunt-roles.js';
 import { pinFonts } from './_test-fonts.mjs';
+import { judge, judgePlanted, verdict, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 /* the stations as the server catalogue reads them (the seed's rows, or the real town's STATIONS) */
 import { townStations, OUT_FILE as CATALOGUE } from '../tools/gen-town-stations.mjs';
 import { TOWN_NAME } from '../src/data/world/town/plan.js';
@@ -165,6 +171,23 @@ function chainOf(base, fn) {
     for (const m of sql.matchAll(/\(\s*'role',\s*'(hr_[a-z_]+)'/g)) roleFn = m[1];
   }
   return { body, roleFn, last };
+}
+
+/* A PLANT THE CHAIN NEVER RUNS (lane/set-reds-1203g: 1104-weapon-glow-seen.sql restated hr_town_look after 2027-02-27-gold-sinks-seams.sql, and the
+   walker-role mutant, still planted in the older body, escaped on GitHub): every SQL mutant plants in the file the apply order applies LAST for the
+   function its anchor sits in (tests/alpha-server.mjs staleAnchors, the same rule). Read on the plain run too, so the push that restates one says so. */
+function deadPlants() {
+  const out = [];
+  for (const [name, file, from] of PURE_MUTANTS) {
+    if (!file.startsWith('supabase/migrations/')) continue;
+    const sql = readFileSync(join(ROOT, file), 'utf8').replace(/\r\n/g, '\n');
+    const at = sql.indexOf(from.replace(/\r\n/g, '\n'));
+    const fn = at < 0 ? null : [...sql.slice(0, at).matchAll(/create or replace function public\.([a-z_0-9]+)\(/gi)].map((m) => m[1]).at(-1) || null;
+    const last = fn ? chainOf(ROOT, fn).last : null;
+    if (!fn || 'supabase/migrations/' + last !== file)
+      out.push('TW-PLANT the mutant "' + name + '" plants ' + (fn || 'no function') + ' in ' + file + ', but the chain applies it last from ' + last + ': plant it there');
+  }
+  return out;
 }
 
 /* ── THE SHARED FAKE SERVER: hr_load, hr_town_move, hr_town_here, hr_town_view, with the server's own rules
@@ -1227,17 +1250,70 @@ async function switchRules(overrides) {
   return fails;
 }
 
+/* ── THE MUTANTS: each must turn at least one rule red. ── */
+const PURE_MUTANTS = [
+  ['a hidden page says it is shown', 'src/session/town-here.js', 'p_map: map, p_away: away })', 'p_map: map, p_away: false })'],
+  ['a hidden page keeps the shown beat', 'src/session/town-here.js', 'return this._away ? this.limits.keepaliveAwayMs : this.limits.keepaliveMs;', 'return this.limits.keepaliveMs;'],
+  ['a blocked player stays drawn', 'src/session/town-presence.js', 'return this._walkers.filter((w) => !this._hidden(w.id));', 'return this._walkers.slice();']
+];
+const PAGE_MUTANTS = [];
+
+function copySrc() {
+  const tmp = mkdtempSync(join(tmpdir(), 'hr-town-'));
+  cpSync(join(ROOT, 'src'), join(tmp, 'src'), { recursive: true, filter: (p) => !/[\\/]vendor[\\/]?/.test(p.slice(ROOT.length)) });
+  mkdirSync(join(tmp, 'supabase/migrations'), { recursive: true });
+  /* ...and every migration a mutant plants in (the one it names is the one the copy must hold) */
+  const planted = PURE_MUTANTS.map((m) => m[1]).filter((f) => f.startsWith('supabase/migrations/')).map((f) => f.slice('supabase/migrations/'.length));
+  for (const f of new Set(['2026-10-25-town-walk.sql', '2026-12-10-town-walker-role.sql', '2027-01-26-town-stations.generated.sql', '2027-01-28-town-stands.sql', CATALOGUE, ...planted]))
+    cpSync(join(ROOT, 'supabase/migrations', f), join(tmp, 'supabase/migrations', f));
+  return tmp;
+}
+
 async function main() {
   const at = process.argv.indexOf('--shots');
   const shots = at > 0 ? resolve(process.argv[at + 1] || 'town-shots') : null;
   if (shots) await mkdir(shots, { recursive: true });
   const onlyPure = process.argv.includes('--pure');
   const loadRoot = () => load(ROOT);
-  const fails = [...await pureRules(await loadRoot()), ...(onlyPure ? [] : [...await pageRules(null, shots), ...await switchRules(null)])];
-  for (const f of fails) console.log('  ✗ ' + f);
-  console.log(fails.length ? 'town-walk: ' + fails.length + ' rule(s) RED'
-    : 'town-walk: two accounts see each other; every body on its server stand; the publish is capped; blocks hidden; leaving leaves; whole answers replace, deltas only change' + (onlyPure ? '' : '; the peer walks in town with the one menu, the hero walks to its new stand') + (shots ? ' (shots in ' + shots + ')' : ''));
-  process.exit(fails.length ? 1 : 0);
+  if (!process.argv.includes('--mutate')) {
+    const fails = [...deadPlants(), ...await pureRules(await loadRoot()), ...(onlyPure ? [] : [...await pageRules(null, shots), ...await switchRules(null)])];
+    for (const f of fails) console.log('  ✗ ' + f);
+    console.log(fails.length ? 'town-walk: ' + fails.length + ' rule(s) RED'
+      : 'town-walk: two accounts see each other; every body on its server stand; the publish is capped; blocks hidden; leaving leaves; whole answers replace, deltas only change' + (onlyPure ? '' : '; the peer walks in town with the one menu, the hero walks to its new stand') + (shots ? ' (shots in ' + shots + ')' : ''));
+    process.exit(fails.length ? 1 : 0);
+  }
+  const clean = await cleanControl(async () => [...deadPlants(), ...await pureRules(await loadRoot()), ...(onlyPure ? [] : [...await pageRules(null, null), ...await switchRules(null)])]);
+  console.log(clean.line);
+  if (clean.code) process.exit(clean.code);
+  /* A mutant is caught only by a NAMED rule (TW-n); a copy that cannot load, a plant that does not parse, a run that throws, or a line
+     with no rule id is HARNESS, never a catch (tests/_mutant-verdict.mjs; lane/c-hollow-proofs-browser 2026-11-20: the pure loop filed a
+     throw as `threw:` and both loops scored ANY fail line as the catch). */
+  const counts = { caught: 0, harness: 0, escaped: 0 };
+  const onlyAt = process.argv.indexOf('--only');   // a name fragment: prove just those pure mutants (a local re-check)
+  const pure = PURE_MUTANTS.filter((m) => onlyAt < 0 || m[0].includes(process.argv[onlyAt + 1]));
+  for (const [name, file, from, to] of pure) {
+    const tmp = copySrc();
+    try {
+      const text = readFileSync(join(tmp, file), 'utf8');
+      if (!text.includes(from)) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
+      writeFileSync(join(tmp, file), text.replace(from, to));
+      console.log(report(name, await judge(async () => pureRules(await load(tmp))), counts));
+    } finally { rmSync(tmp, { recursive: true, force: true }); }
+  }
+  for (const [name, file, from, to] of onlyPure ? [] : PAGE_MUTANTS) {
+    const text = await readFile(join(ROOT, file), 'utf8');
+    if (!text.includes(from)) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
+    const over = { [file]: text.replace(from, to) };
+    /* one named red is the verdict: the switch block runs only when the walk's did not name one */
+    console.log(report(name, await judgePlanted(over, async () => {
+      const walk = await pageRules(over, null);
+      return verdict(walk).kind === 'caught' ? walk : [...walk, ...await switchRules(over)];
+    }), counts));
+  }
+  const n = pure.length + (onlyPure ? 0 : PAGE_MUTANTS.length);
+  console.log(exitOf(counts) ? 'town-walk --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)'
+    : 'town-walk --mutate: ' + n + '/' + n + ' mutants caught, each by a named rule');
+  process.exit(exitOf(counts));
 }
 
 main();

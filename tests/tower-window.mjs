@@ -279,8 +279,8 @@ async function checks(overrides, shots, { arm = null } = {}) {
   const runs = (id) => !arm || arm === id;
   const { server, port } = await serve(overrides);
   const browser = await leaseBrowser(chromium);
-  const open = async (viewport, s0, touch) => {
-    const ctx = await browser.newContext({ viewport, hasTouch: !!touch, isMobile: false });
+  const open = async (viewport, s0) => {
+    const ctx = await browser.newContext({ viewport });
     const page = await ctx.newPage();
     page.setDefaultTimeout(6000);
     page.setDefaultNavigationTimeout(30000);   // a page load is the machine's, not a rule (a cold load on a busy runner passed 6 s: run 44979114749 in-page-39)
@@ -689,7 +689,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       }
       if (errors.length) fails.push('TW-12 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
-      const ph = await open({ width: 922, height: 423 }, { tower: section({ best: 19, checkpoints: [0, 10], party: HOLTS }) }, true);
+      const ph = await open({ width: 922, height: 423 }, { tower: section({ best: 19, checkpoints: [0, 10], party: HOLTS }) });
       if (!(await openTower(ph.page))) fails.push('TW-12 [922x423] the Tower sheet did not open');
       else {
         await ph.page.waitForTimeout(600);
@@ -937,7 +937,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await ctx.close();
     }
     if (runs('TW-5')) { // TW-5
-      const { ctx, page, errors } = await open({ width: 922, height: 423 }, { tower: section({ held: { bronze: { bag: 2, storage: 1, ring: 0 } } }) }, true);
+      const { ctx, page, errors } = await open({ width: 922, height: 423 }, { tower: section({ held: { bronze: { bag: 2, storage: 1, ring: 0 } } }) });
       const measure = () => page.evaluate(() => {
         const w = document.querySelector('[data-hs-win="tower"]');
         if (!w) return null;
@@ -1257,6 +1257,7 @@ const MUTANTS = [
   /* the parse drops a run ground's row for every surface (QA pass 8); the popup's own copy of the rule left with it (lane/set-reds-1202d) */
   ['TW-6 the death popup opens in the Tower', 'src/session/character-sections.js', "    if (typeof r.hunt === 'string' && sessionModeOfHunt(r.hunt).deathLossPm === 0) continue;\n", ''],
   ['TW-2 the next key stands on a landing with none (QA pass 10)', 'src/session/tower-sections.js', 'if (keyForLanding(tw, l)) return l;', 'return l;'],
+  ['TW-4 a key with no weapons opens', 'src/shell/windows/tower-chest.js', "  if (!k.ready) return k.gear === 'armor' ? t('catacomb.not_ready') : t('tower.not_ready');", '  if (false) return \'\';'],
 ];
 
 async function main() {

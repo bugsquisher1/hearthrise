@@ -578,7 +578,7 @@ async function portrait(browser, base, fails, shots) {
     const s = scripted(ALPHA);
     await stub(page, s, !!shots);
     await page.goto(base + '/play.html', { waitUntil: 'domcontentloaded', timeout: NAV_MS });
-    await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
+    await wait(page, () => document.querySelector('form[data-auth="sign-in"], [data-id-screen="sign-in"] form'));   // a mouse gets the new screens
     await page.waitForTimeout(200);
     const r = await page.evaluate(() => {
       const cards = Array.from(document.querySelectorAll('body *')).filter((e) => /sideways/i.test(e.textContent || '') && e.children.length === 0 && e.getClientRects().length);
@@ -3506,6 +3506,8 @@ const MUTANTS = [
   ['PH-9 a refused refill loses its words', 'src/shell/widgets/stamina-buy.js', "s.msg = r.ok ? t('hud.stam_done') : refusalWords(r.error);", "s.msg = r.ok ? t('hud.stam_done') : '';"],
   ['PH-9 Buy stays on when a refill cannot be bought', 'src/shell/widgets/stamina-buy.js', "prop(go, 'disabled', !!why || s.pending);", "prop(go, 'disabled', s.pending);"],
   ['PH-9 Buy stays on while the refill is in flight', 'src/shell/widgets/stamina-buy.js', "prop(go, 'disabled', !!why || s.pending);", "prop(go, 'disabled', !!why);"],
+  ['PH-11 no way to sign out on a phone', 'src/data/shell-windows.js', "  Object.freeze({ app: 'sign-out', text: 'controls.sign_out', iron: 'account.sign_out', glyph: 'uiDoor' }),\n", ''],
+  ['PH-22 Back to sign in falls off the screen', 'src/styles/app.css', '  .auth-card[data-auth="create"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 10px; }\n', ''],
 ];
 
 async function main() {

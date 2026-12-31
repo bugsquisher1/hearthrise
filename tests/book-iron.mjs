@@ -517,6 +517,8 @@ const MUTANTS = [
   ['pure: BK-10 the line stands after the claim', 'src/shell/widgets/iron-slayer.js', "hush(alerts, cs, ready[i]); ", ""],
   ['pure: BK-10 a claimed title still counts', 'src/shell/slayer-ready.js', "&& !held.has(r.id)", ""],
   ['pure: BK-10 a gold title and a kill title share a line', 'src/shell/widgets/alerts.js', "(a.page ? '|page' : '')", "''"],
+  ['BK-4 a sixth bookmark drops the oldest without asking', 'src/shell/windows/book-iron/book.js', 'sc.full = sc.full ? null : id;', 'keepMarks(cs, [...had.slice(1), id]);'],
+  ['BK-4 the Book keeps four bookmarks', 'src/session/residue.js', ".slice(0, BOOK_MARKS_MAX) : []", ".slice(0, 4) : []"],
 ];
 
 async function main() {

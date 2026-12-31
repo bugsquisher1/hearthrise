@@ -516,6 +516,8 @@ async function checks(overrides, shots, opts) {
 
 const MUTANTS = [
   ['LO-8 Keep spends Crowns without asking', 'src/shell/windows/shop-iron/wardrobe.js', "if (action === 'wd-keep' || !now || !sc.ask || sc.ask.said !== said)", 'if (!now)'],
+  ['LO-2 the next hunt\'s burn forgets the amount kept', 'src/core/inner-flame.js', 'toInt(held) - r.keep_bones', 'toInt(held)'],
+  ['LO-5 a side\'s press joins without asking', 'src/shell/windows/faction-join.js', "if (action === 'fx-join') { sc.ask = side; sc.msg = ''; repaint(); return true; }", ''],
 ];
 
 async function main() {

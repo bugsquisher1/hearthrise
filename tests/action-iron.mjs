@@ -654,6 +654,8 @@ const MUTANTS = [
   ['AC-14 the window by itself edits the loadout looked at last', DIR + 'copy.js', 'if (paged && h && h !== was) return null;', 'if (h && h !== was) return null;'],
   ['AC-14 a discarded change comes back', DIR + 'page.js', "if (x === 'cancel' && bar && bar.drop) bar.drop();", ''],
   ['AC-14 a save undoes what the server changed', DIR + 'copy.js', 'if (!set || set.slots === seen) return true;', 'return true;'],
+  ['AC-2 another slot drops the change', DIR + 'copy.js', 'write: (i, slot) => { bar[i] = slot; },', 'write: (i, slot) => { bar = serverBar(cs); bar[i] = slot; },'],
+  ['AC-9 Back loses an added condition', 'src/shell/windows/configure-action.js', "/* hosted by Hunt prep, the change is in its copy now: the window's Back keeps it (bar-draft.js keepInHost, the 139 audit's B1) */\n    keepInHost(cs);", ''],
 ];
 async function main() {
   const g = { guard: 'tests/action-iron.mjs', green: 'Configure Action stands whole at every size in town, in a hunt and from Loadouts, each press sends its one intent, Save sends every change at once and closes, no change is lost unasked; the switch off is today\'s window',

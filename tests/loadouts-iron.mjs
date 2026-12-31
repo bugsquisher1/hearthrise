@@ -728,6 +728,10 @@ const MUTANTS = [
   ['LD-3 Save drops the gold reserve', 'src/shell/prep-draft.js', 'if (known(d.goldFloor)) o.gold_floor = d.goldFloor;', ''],
   ['LD-14 Equip Loadout is lit without its gear', DIR + 'loadouts.js', 'off: !!s.reading || !!lacks, attrs', 'off: !!s.reading, attrs'],
   ['LD-15 it draws the bar of the weapon worn, and Save keeps that one', DIR + 'loadouts.js', 'sc.apart = other && !hunting;', 'sc.apart = false;'],
+  ['LD-2 Overwrite does not ask', DIR + 'setups.js', "if (!sc.armingEquipped) { sc.armingEquipped = true; repaint(); return true; }", ''],
+  ['LD-4 another loadout takes the page unasked', DIR + 'loadouts.js', 'const go = (to) => { if (s.dirty) {', 'const go = (to) => { if (false) {'],
+  ['LD-4 the window shuts unasked', 'src/shell/windows/hunt-prep.js', "askBeforeShut('hunt-prep', mayShutPrep);", ''],
+  ['LD-14 the missing piece is not read from the answer', 'src/session/refusal.js', "b.error === 'missing_item' && typeof b.item", 'false && typeof b.item'],
 ];
 async function main() {
   const g = { guard: 'tests/loadouts-iron.mjs', green: 'Loadouts stands whole at every size in town and in a hunt, each press sends its one intent, nothing not saved is lost unasked; the switch off is today\'s Hunt Preparation',

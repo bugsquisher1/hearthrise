@@ -3,8 +3,10 @@
 // tests/catacombs-window.mjs — THE UNMARKED CATACOMBS ON SCREEN, IN A REAL CHROMIUM (lane/b-catacombs-client).
 //
 //   node tests/catacombs-window.mjs            the rules
+//   node tests/catacombs-window.mjs --mutate   every planted defect must turn a named rule RED, each run in only its arm (`CT-2 …`)
 //   node tests/catacombs-window.mjs --shots <dir>   also write the desktop (1440x900) and phone (922x423) screenshots
 //
+// mutant-anchors: src/shell/windows/tower.js src/shell/windows/tower-catacombs.js src/shell/windows/tower-chest.js src/shell/tower-words.js src/session/character-sections.js src/hunt-view/summary-recorder.js src/hunt-view/summary-model.js src/session/catacomb-sections.js src/shell/windows/hunt-summary.js src/world/hunt-maps.js src/shell/widgets/tower-bar.js src/data/text/catacomb.js
 //
 // play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs); the hero is tests/fixtures/alpha-envelope.json ("Tyler",
 // slot 0), with a `tower` section (tests/tower-window.mjs's shape) and a `catacomb` section in the shape of 2027-05-08-catacombs.sql
@@ -46,6 +48,7 @@
 // screen: tablet (the old Catacombs window; a computer's is read by tower-iron)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
+import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
@@ -213,6 +216,9 @@ const notLabels = (page) => page.evaluate(() => {
     /* the yard's hourly price is a message every door shares (away.train_cost), so it reads as sentences */
     .map((e) => e.textContent.trim()).filter((l) => !/^Training costs \d+ gp\/h for up to \d+h\. If you run out of gold, your hero waits in town\.$/.test(l) && (/\.$/.test(l) || /\byour?\b/i.test(l) || /\. [A-Z]/.test(l)));
 });
+
+const ARMS = ['CT-1', 'CT-2', 'CT-3', 'CT-4', 'CT-5', 'CT-6', 'CT-7', 'CT-8'];
+const armOf = (name) => ARMS.find((a) => name.startsWith(a + ' ')) || null;
 const STOP = Symbol('first red');
 
 async function checks(overrides, shots, { arm = null } = {}) {
@@ -222,7 +228,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
   const { server, port } = await serve(overrides);
   const browser = await leaseBrowser(chromium);
   const open = async (viewport, s0) => {
-    const ctx = await browser.newContext({ viewport, hasTouch: false, isMobile: false });
+    const ctx = await browser.newContext({ viewport });
     const page = await ctx.newPage();
     page.setDefaultTimeout(6000);
     page.setDefaultNavigationTimeout(30000);   // a page load is the machine's, not a rule (a cold load on a busy runner passed 6 s: run 44979114749 in-page-39)
@@ -634,15 +640,40 @@ async function checks(overrides, shots, { arm = null } = {}) {
   return fails;
 }
 
+/* Each plants one defect the rules above exist for. [name, file, from, to] */
+const MUTANTS = [
+  ['CT-2 Enter sends the entrance, not the pick', 'src/shell/windows/tower-catacombs.js', 'startDescent(ctx.account, by, w.wing, door)', 'startDescent(ctx.account, by, w.wing, 0)'],
+  ['CT-2 a door names another wing\'s key', 'src/session/catacomb-sections.js', '  return cat.chest.keys.filter((k) => k.ground === w.hunt)', '  return cat.chest.keys.filter((k) => k.family === \'catacomb\')'],
+  ['CT-4 a key pressed opens the chest on another family', 'src/shell/windows/tower-catacombs.js', "sc.tab = 'chest'; sc.fam = k.family; sc.key = k.key;", "sc.tab = 'chest'; sc.fam = 'tower'; sc.key = k.key;"]
+];
+
 async function main() {
   const at = process.argv.indexOf('--shots');
   const shots = at > 0 ? resolve(process.argv[at + 1] || 'catacombs-shots') : null;
   if (shots) await mkdir(shots, { recursive: true });
-  const fails = await checks(null, shots);
-  for (const f of fails) console.log('  ✗ ' + f);
-  console.log(fails.length ? 'catacombs-window: ' + fails.length + ' rule(s) RED'
-    : 'catacombs-window: no tab with the switch off; the server\'s wings, doors and checkpoints are the only picks and one Enter sends one wing and one door; off with why; the chest opens a Catacomb key on its own family and draws its armor; a fall costs nothing and says so; a sheet on the phone');
-  process.exit(fails.length ? 1 : 0);
+  if (!process.argv.includes('--mutate')) {
+    const fails = await checks(null, shots);
+    for (const f of fails) console.log('  ✗ ' + f);
+    console.log(fails.length ? 'catacombs-window: ' + fails.length + ' rule(s) RED'
+      : 'catacombs-window: no tab with the switch off; the server\'s wings, doors and checkpoints are the only picks and one Enter sends one wing and one door; off with why; the chest opens a Catacomb key on its own family and draws its armor; a fall costs nothing and says so; a sheet on the phone');
+    process.exit(fails.length ? 1 : 0);
+  }
+  const clean = await cleanControl(() => checks(null), { samePlain: true });
+  console.log(clean.line);
+  if (clean.code) process.exit(clean.code);
+  const pick = (process.argv.find((a) => a.startsWith('--mutant=')) || '').slice(9);
+  const list = MUTANTS.filter(([name]) => !pick || name.includes(pick));
+  const counts = { caught: 0, harness: 0, escaped: 0 };
+  for (const [name, file, from, to] of list) {
+    const arm = armOf(name);
+    if (!arm) { console.log('  ✗ ' + name + ' — HARNESS: its name starts with no arm (' + ARMS.join(', ') + ')'); counts.harness++; continue; }
+    const text = (await readFile(join(ROOT, file), 'utf8')).replace(/\r\n/g, '\n');
+    if (text.split(from).length !== 2) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found once in ' + file); counts.harness++; continue; }
+    console.log(report(name, await judge(() => checks({ [file]: text.replace(from, () => to) }, null, { arm })), counts));
+  }
+  console.log(exitOf(counts) ? 'catacombs-window --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)'
+    : 'catacombs-window --mutate: ' + list.length + '/' + list.length + ' mutants caught, each by a named rule in its own arm');
+  process.exit(exitOf(counts));
 }
 
 main();

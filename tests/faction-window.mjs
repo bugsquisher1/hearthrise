@@ -144,8 +144,8 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
   const press = (page, sel, rule) => page.click(sel, { timeout: 2500 }).then(() => true, () => { fails.push(rule + ' the press ' + sel + ' is not on screen'); return false; });
   const { server, port } = await serve(Object.assign(await groundPlant(), overrides || {}));
   const browser = await leaseBrowser(chromium);
-  const open = async (viewport, s0, touch) => {
-    const ctx = await browser.newContext({ viewport, hasTouch: !!touch, isMobile: false });
+  const open = async (viewport, s0) => {
+    const ctx = await browser.newContext({ viewport });
     const page = await ctx.newPage();
     page.setDefaultTimeout(6000);
     page.setDefaultNavigationTimeout(30000);   // a page load is the machine's, not a rule (a cold load on a busy runner passed 6 s: run 44979114749 in-page-39)
@@ -368,7 +368,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
     { // FW-5
-      const { ctx, page, errors } = await open({ width: 922, height: 423 }, { factions: section({ canJoin: true }) }, true);
+      const { ctx, page, errors } = await open({ width: 922, height: 423 }, { factions: section({ canJoin: true }) });
       const opened = await wait(page, () => document.querySelectorAll('[data-hs-win="faction-join"] .hfx-side').length === 2);
       await page.waitForTimeout(600);
       const measure = (sel) => page.evaluate((q) => {

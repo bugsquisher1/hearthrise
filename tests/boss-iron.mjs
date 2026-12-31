@@ -5,6 +5,7 @@
 //
 //   node tests/boss-iron.mjs                  every rule, the page ones in the real page on a stub server
 //   node tests/boss-iron.mjs --pure           the rules no page is needed for
+//   node tests/boss-iron.mjs --mutate         every planted defect must turn its rule RED
 //   ... --shots DIR                           the page at each size, for the visual gate
 //
 //   BI-1  each boss at 1366x768, 1911x936 and 2560x1440, and at 1366 in Polish and Portuguese: his room is drawn, his three health marks are
@@ -26,11 +27,14 @@
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-45 | Call Out and Boss Hall under the new interface - fit at three sizes, one press at a time, the server's own numbers, a question before a risky fight
 // ci-run: node tests/boss-iron.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/boss-iron.mjs --mutate
+// mutant-anchors: src/shell/windows/boss-iron.js src/shell/windows/boss-door.js src/shell/windows/boss-call-pane.js src/shell/windows/hunt-facts.js src/styles/boss-iron.css src/data/boss-rooms.js src/data/monsters.js src/data/text/pl-PL/plurals.js
 // ════════════════════════════════════════════════════════════════════════
-import { existsSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { wait, openWin, pageRun, plain } from './_alpha-windows.mjs';
+import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { HUNT_CHART } from '../src/data/hunt-chart.js';
@@ -295,11 +299,28 @@ async function checks(overrides, shots, opts) {
   });
 }
 
+/* a mutant named "pure:" is judged by the pure rules on a planted copy of src */
+async function planted(over) {
+  const dir = mkdtempSync(join(tmpdir(), 'boss-iron-'));
+  try {
+    cpSync(join(ROOT, 'src'), join(dir, 'src'), { recursive: true });
+    for (const [f, text] of Object.entries(over)) writeFileSync(join(dir, f), text);
+    return await pure(dir);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
 const IRON = 'src/shell/windows/boss-iron.js', DOOR = 'src/shell/windows/boss-door.js', CSS = 'src/styles/boss-iron.css';
+const MUTANTS = [
+  ['BI-3 the stamina is multiplied here', IRON, 'q.totals.staminaMs[n - 1]', 'q.staminaMs * n'],
+  ['BI-3 Max goes past what the stamina covers', IRON, 'Math.min(q.maxFights, q.covers)', 'q.maxFights'],
+  ['BI-4 a fight likely lost goes unasked', 'src/shell/windows/boss-call-pane.js', '=> lostNow(ctx, sc.party, sc.quote, sc.call);', '=> false;'],
+  ['BI-5 a hero short of wins reads as done', IRON, 'return x ? x.have : wins.need;', 'return wins.need;']
+];
 
 async function main() {
   const g = { guard: 'tests/boss-iron.mjs', green: 'each boss\'s page fits at three sizes and in three languages; one press at a time and no Risk to pick; the server\'s own stamina, wins and prizes; a question before a risky fight; today\'s window untouched',
-    pure, checks };
+    pure, checks, mutants: MUTANTS, companion: {}, judges: { 'pure:': planted } };
+  if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);
 }
 

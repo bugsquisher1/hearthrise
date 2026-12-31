@@ -148,6 +148,9 @@ declare
     /* the Clan Boss (2785-clan-boss.sql): each clan's fights, who fought, the Spoils, the claims on them and the luck of who lost a roll, of clans and
        heroes the wipe clears. They key on each other, on clans and on accounts, and no other table keys on them: one TRUNCATE takes them in any order */
     'hr_clan_boss_fights', 'hr_clan_boss_fighters', 'hr_clan_boss_spoils', 'hr_clan_boss_claims', 'hr_clan_boss_luck',
+    /* the Torn Map (3902-clan-map.sql) and Supply Requests (3903-clan-requests.sql): each clan's maps, scraps, digs and chests, its requests and what was
+       sent on them, of clans and heroes the wipe clears. They key on each other, on clans and on accounts, and no other table keys on them */
+    'hr_clan_maps', 'hr_clan_map_scraps', 'hr_clan_map_digs', 'hr_clan_map_chests', 'hr_clan_requests', 'hr_clan_request_gives',
     /* the half minute before each death (2700-death-replay.sql): each row keys on a hunt the wipe clears */
     'death_replays',
     /* Boss Trials (3281-boss-trials.sql): the tries and the week's best scores of heroes the wipe clears; both key on player_state */
@@ -320,6 +323,8 @@ declare
     'hr_world_boss_rule', 'hr_world_boss_marks', 'hr_world_boss_cloaks',
     /* the Clan Boss's numbers and his attacks (2785-clan-boss.sql) */
     'hr_clan_boss_rule', 'hr_clan_boss_attacks',
+    /* the Torn Map's numbers, creatures and facts (3901, 3902) and Supply Requests' numbers (3903) */
+    'hr_clan_map_rule', 'hr_clan_map_foes', 'hr_clan_map_facts', 'hr_clan_request_rule',
     /* Boss Trials' bosses and the titles each gives (3281-boss-trials.sql) */
     'hr_trial_bosses',
     /* the Temper kit a band (1069-gear-phase-b-flame-temper-catalogue.generated.sql, lane/tp-server-1): one item a band, no player in it */

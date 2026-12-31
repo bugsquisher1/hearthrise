@@ -197,7 +197,16 @@ async function scenario(db, wipeSql) {
     await db.query('insert into public.hr_clan_boss_claims (fight_id, user_id, n) values ($1, $2, 1)', [fight, A]);
     await db.query('insert into public.hr_clan_boss_luck (user_id, bonus) values ($1, 20)', [A]);
     await db.query(`insert into public.death_replays (instance_id, died_ms, from_ms, to_ms, clip) values ($1, 30000, 0, 31000, decode(repeat('00', 32), 'hex'))`, [inst]);
-    const BOSS_GOES = ['hr_clan_boss_fights', 'hr_clan_boss_fighters', 'hr_clan_boss_spoils', 'hr_clan_boss_claims', 'hr_clan_boss_luck', 'death_replays'], BOSS_STAYS = ['hr_clan_boss_rule', 'hr_clan_boss_attacks'];
+    /* the Torn Map (3902) and Supply Requests (3903): a map with a shared scrap, a dig and a chest, and a request with goods sent on it */
+    const map = await one(`insert into public.hr_clan_maps (monster_id, foes, found_by, found_hunt, ends) values ('cw_foe', '{cw_foe}', $1, 'cw_hunt', now() + interval '7 days') returning id`, [A]);
+    await db.query(`insert into public.hr_clan_map_scraps (map_id, n, fact, value, user_id, name, shared_at) values ($1, 1, 'family', 'cw', $2, 'Marlow', now())`, [map, A]);
+    await db.query(`insert into public.hr_clan_map_digs (map_id, user_id, name, monster_id, kills, base) values ($1, $2, 'Marlow', 'cw_foe', 5, '{}')`, [map, A]);
+    await db.query(`insert into public.hr_clan_map_chests (map_id, user_id, item_id, qty) values ($1, $2, 'cw_cache', 3)`, [map, A]);
+    const request = await one(`insert into public.hr_clan_requests (user_id, name, item_id, qty, ends_at) values ($1, 'Marlow', 'cw_item', 9, now() + interval '1 day') returning id`, [A]);
+    await db.query(`insert into public.hr_clan_request_gives (request_id, giver_id, asker_id, item_id, qty, worth) values ($1, $2, $2, 'cw_item', 1, 1)`, [request, A]);
+    const BOSS_GOES = ['hr_clan_boss_fights', 'hr_clan_boss_fighters', 'hr_clan_boss_spoils', 'hr_clan_boss_claims', 'hr_clan_boss_luck', 'death_replays',
+      'hr_clan_maps', 'hr_clan_map_scraps', 'hr_clan_map_digs', 'hr_clan_map_chests', 'hr_clan_requests', 'hr_clan_request_gives'];
+    const BOSS_STAYS = ['hr_clan_boss_rule', 'hr_clan_boss_attacks', 'hr_clan_map_rule', 'hr_clan_map_foes', 'hr_clan_map_facts', 'hr_clan_request_rule'];
     const rowsOf = async (names) => { const out = {}; for (const t of names) out[t] = await one(`select count(*)::int from public.${t}`); return out; };
     const bossBefore = { goes: await rowsOf(BOSS_GOES), stays: await rowsOf(BOSS_STAYS) };
     if ([...Object.values(bossBefore.goes), ...Object.values(bossBefore.stays)].some((n) => n < 1)) throw Object.assign(new Error('the Clan Boss or the replay holds no rows to wipe: ' + js(bossBefore)), { harness: true });
@@ -301,13 +310,13 @@ async function scenario(db, wipeSql) {
     arm('CW-WORKS', worksAfter.totals === 0 && worksAfter.gifts === 0 && worksAfter.project === 1 && worksAfter.extras.works.weighhouse === 0 && worksAfter.plaque.length === 0,
       'the totals and the plaque are cleared, the Weighhouse reads stage 0, the project row stays', js(worksAfter));
 
-    /* CW-BOSS: what clans and heroes did in the Clan Boss's room goes, with the replays; his numbers and attacks stay as they were. Nothing outside the wipe's
-       own list may key on the six, or clearing them would reach further than they do. */
+    /* CW-BOSS: what clans and heroes did in the Clan Boss's room, on Torn Maps and on Supply Requests goes, with the replays; their numbers stay as they were. Nothing outside the wipe's
+       own list may key on any of them, or clearing them would reach further than they do. */
     const bossAfter = { goes: await rowsOf(BOSS_GOES), stays: await rowsOf(BOSS_STAYS) };
     const keyedOn = (await db.query(`select distinct k.conrelid::regclass::text t from pg_constraint k where k.contype = 'f' and k.confrelid = any ($1::text[]::regclass[])`, [BOSS_GOES.map((t) => 'public.' + t)])).rows.map((r) => r.t.replace(/^public\./, ''));
     const outside = keyedOn.filter((t) => !goes.has(t));
     arm('CW-BOSS', Object.values(bossAfter.goes).every((n) => n === 0) && js(bossAfter.stays) === js(bossBefore.stays) && !outside.length,
-      'the Clan Boss fights, Spoils, claims and luck and the death replays are gone, his numbers and attacks stand, and no table the wipe keeps refers to any of them', js({ bossBefore, bossAfter, outside }));
+      'the Clan Boss, Torn Map and Supply Requests rows and the death replays are gone, their numbers stand, and no table the wipe keeps refers to any of them', js({ bossBefore, bossAfter, outside }));
 
     /* CW-FIRE: the Great Hearth's count starts again (fuel and boss marks were earned by heroes the wipe clears), its row still there for
        the fold to read; the account's day rows, the boss's mark and the company's plans are gone with everything else. */
@@ -423,6 +432,7 @@ const MUTANTS = [
   { id: 'sink_table_unlisted', arm: 'CW-SINKS', why: 'a sink table leaves the wipe list', edits: [["'account_gold_given', 'account_round_hours', 'player_titles', 'town_shows',", "'account_round_hours', 'player_titles', 'town_shows',"]] },
   { id: 'works_total_kept', arm: 'CW-WORKS', why: 'a finished Weighhouse survives the wipe', edits: [["'town_works_gifts', 'town_works_totals',", "'town_works_gifts',"], ["'hr_lb_hidden', 'hr_name_holds',", "'town_works_totals', 'hr_lb_hidden', 'hr_name_holds',"]] },
   { id: 'clan_boss_numbers_wiped', arm: 'CW-BOSS', why: "the wipe clears the Clan Boss's numbers", edits: [["    'hr_clan_boss_rule', 'hr_clan_boss_attacks',\n", ''], ["'hr_clan_boss_claims', 'hr_clan_boss_luck',", "'hr_clan_boss_claims', 'hr_clan_boss_luck', 'hr_clan_boss_rule', 'hr_clan_boss_attacks',"]] },
+  { id: 'clan_map_numbers_wiped', arm: 'CW-BOSS', why: "the wipe clears the Torn Map's creatures and Supply Requests' numbers", edits: [["    'hr_clan_map_rule', 'hr_clan_map_foes', 'hr_clan_map_facts', 'hr_clan_request_rule',\n", ''], ["'hr_clan_requests', 'hr_clan_request_gives',", "'hr_clan_requests', 'hr_clan_request_gives', 'hr_clan_map_rule', 'hr_clan_map_foes', 'hr_clan_map_facts', 'hr_clan_request_rule',"]] },
   { id: 'sink_catalogue_wiped', arm: 'CW-SINKS', why: 'the wipe truncates the prices', edits: [["'hr_account_deletion_log', 'hr_sink_rules', 'hr_titles', 'hr_town_works', 'hr_boss_calls',", "'hr_account_deletion_log', 'hr_titles', 'hr_town_works',"], ["'account_gold_given', 'account_round_hours', 'player_titles',", "'hr_sink_rules', 'account_gold_given', 'account_round_hours', 'player_titles',"]] },
   { id: 'wipe_needs_every_table', arm: 'CW-APPLY-SELF', why: 'a listed table that does not exist yet stops the wipe', edits: [["    if to_regclass('public.' || t) is not null then\n      v_present := v_present || t;", "    if true then\n      v_present := v_present || t;"]] },
   { id: 'kept_count_needs_every_table', arm: 'CW-APPLY-SELF', why: 'a no-player table that does not exist yet stops the wipe', edits: [["    if to_regclass('public.' || t) is not null then\n      execute format('select count(*) from public.%I', t) into v_n;\n      v_kept", "    if true then\n      execute format('select count(*) from public.%I', t) into v_n;\n      v_kept"]] },

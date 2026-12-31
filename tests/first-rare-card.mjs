@@ -10,16 +10,19 @@
 //   FR-C3  the press sends ONE hunt equip of that piece for the hero who found it; on its way the card says so and the piece stays on it; worn, it says so
 //   FR-C4  while it waits to be put on the card stands past its 15 seconds; once it is on its way the card closes by itself
 //   FR-C5  a Rat King who dropped none has the card as before
+//   FR-C6  a new account's first Rare from anywhere has its window (src/shell/windows/your-first-rare.js): whole at 1280x593 in English and Polish, its press sends one hunt equip
+//   FR-C7  the last step's Claim is First Steps Complete (src/shell/windows/first-steps-done.js): whole at 1280x593 in English and Polish, its press sends one claim
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-45 | The first Rare - on the Rat King's card, its Trait explained, put on in the fight, and the card waits for it
 // ci-run: node tests/first-rare-card.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/first-rare-card.mjs --mutate
-// mutant-anchors: src/shell/windows/first-rare.js src/shell/windows/boss-card.js
+// mutant-anchors: src/shell/windows/first-rare.js src/shell/windows/boss-card.js src/shell/windows/your-first-rare.js src/shell/windows/first-steps-done.js
 // ════════════════════════════════════════════════════════════════════════
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { tickerMutant, wait, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
 import { ROOT } from './_client-harness.mjs';
+import { FIRST_STEPS } from '../src/data/quests.js';
 
 const RARE = 'src/shell/windows/first-rare.js', CARD = 'src/shell/windows/boss-card.js';
 const ID = 'aaaaaaaa-0000-4000-8000-000000000001', RUN = '5d1c0f2e-0000-4000-8000-000000000001';
@@ -45,6 +48,12 @@ const fell = (pieces) => (e) => {
   e.hunt = Object.assign({}, e.hunt, { hunt_id: 'millrace_sewer', ended: false, session: Object.assign({}, e.hunt.session, { hunt: 'millrace_sewer', tally: { kills: 9, gold: 20, xp: 200, loot: { bones: 9 }, first_kills: ['rat_king'] } }) });
   e.pieces = { pieces: pieces.map((r) => Object.assign({}, r, { session: e.hunt.session_id })), sell_left: 0 };
 };
+const led = (claimed, open) => (e) => { fell([row()])(e); e.hunt.session.tally.first_kills = []; e.quests = { claimed, open, led: true }; };
+const STEPS = FIRST_STEPS.map((q) => q.id), LAST = STEPS[STEPS.length - 1];
+/* a window's text or press off the page, or cut */
+const WHOLE = (q) => { const el = document.querySelector(q); if (!el) return ['no ' + q];
+  return [...el.querySelectorAll('h2, h3, p, b, span, em, td, th, button')].filter((e) => e.getClientRects().length && e.textContent).filter((e) => { const b = e.getBoundingClientRect();
+    return b.top < 0 || b.left < 0 || b.bottom > innerHeight || b.right > innerWidth || (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline'); }).map((e) => e.textContent.slice(0, 40)); };
 const UP = () => { const c = document.querySelector('.bc'); return !!c && !c.hidden; };
 const LOOK = () => {
   const c = document.querySelector('.bc'), r = c && c.querySelector('.bc-rare'), shown = (e) => !!e && e.getClientRects().length > 0, say = (q) => { const e = r && r.querySelector(q); return shown(e) ? e.textContent : ''; };
@@ -92,6 +101,19 @@ async function checks(overrides, shots, opts) {
       ok(await wait(at.page, gone, null, 40000), 'FR-C4 the card stands over the fight with the Rare put on');
       await at.ctx.close();
     }
+    for (const [id, q, press, rpc, before] of [['FR-C6', '.yr', '[data-yr="on"]', 'hr_hunt_equip', led([], [{ id: STEPS[0], done: false, gives: [] }])],
+      ['FR-C7', '.fsd', '[data-fsd="claim"]', 'hr_quest_claim', led(STEPS.slice(0, -1), [{ id: LAST, done: true, gives: [{ slot: 0, item: 'cooked_shrimp', qty: 100 }] }])]]) if (runs(id)) for (const lang of ['', 'pl-PL']) {
+      const at = await open({ viewport: { width: 1280, height: 593 }, shippedFonts: true, before: IRON(lang), mutateEnv: (e) => { before(e); if (id === 'FR-C7') e.pieces.pieces[0].worn = { slot: 0, equip_slot: 'pants' }; } }), asked = [];
+      at.s.answer = Object.assign({}, at.s.answer, { [rpc]: (b) => { asked.push(b); return Object.assign({ ok: true }, at.s.env); } });
+      ok(await wait(at.page, (s) => !!document.querySelector(s), q), id + ' ' + (lang || 'en') + ' no window stands');
+      await at.page.waitForTimeout(800);
+      const cut = await at.page.evaluate(WHOLE, q); await shot(at.page, id + '-' + (lang || 'en'));
+      ok(!cut.length, id + ' ' + (lang || 'en') + ' off the page or cut: ' + JSON.stringify(cut));
+      await at.page.click(q + ' ' + press).catch(() => null);
+      ok(await wait(at.page, (s) => !document.querySelector(s), q) && asked.length === 1, id + ' ' + (lang || 'en') + ' the press sent ' + JSON.stringify(asked).slice(0, 300));
+      ok(!at.errors.some((e) => /pageerror/.test(e)), id + ' the page threw: ' + at.errors.join(' | ').slice(0, 300));
+      await at.ctx.close();
+    }
     if (runs('FR-C5')) {
       const at = await open({ before: IRON(''), mutateEnv: fell([]) });
       ok(await wait(at.page, UP), 'FR-C5 no card stands');
@@ -112,6 +134,8 @@ const MUTANTS = [
   ['FR-C3 the press does nothing', CARD, "if (act === 'rare') { pressRare(ctx, up, e); return false; }", ''],
   ['FR-C3 worn, it can be put on again', RARE, "state: p.worn ? 'worn'", "state: p.worn ? 'free'"],
   ['FR-C4 the card closes over it', RARE, "host.toggleAttribute('data-open', step.state === 'free' && !step.why)", "host.toggleAttribute('data-open', false)"],
+  ['FR-C6 its press does nothing', 'src/shell/windows/your-first-rare.js', 'if (up.busy) return;', 'return;'],
+  ['FR-C7 its press does nothing', 'src/shell/windows/first-steps-done.js', 'if (claim.disabled) return;', 'return;'],
   ['FR-C4 the card never closes again', RARE, "host.toggleAttribute('data-open', step.state === 'free' && !step.why)", "host.toggleAttribute('data-open', true)"],
 ];
 

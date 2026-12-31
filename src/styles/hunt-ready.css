@@ -17,6 +17,7 @@
 :root[data-ui="iron"] .rdy .rdy-all { width: auto; min-height: 0; height: calc(13 * var(--m-ap)); padding-block: 0; }
 :root[data-ui="iron"] .rdy :is(select, .hh-num) { min-width: 0; }
 :root[data-ui="iron"] .rdy-four select { width: 100%; }
+:root[data-ui="iron"] .rdy-sups .hb-gold { flex: 0 0 96px; }   /* the sum stands by its label, not at the far end of the column */
 :root[data-ui="iron"]:not(:lang(en)) .rdy-afters select { padding-inline: 4px; letter-spacing: -.035em; }   /* "Repeat last job" names the job */
 
 /* the heroes standing over their plates, on a tall screen in town */

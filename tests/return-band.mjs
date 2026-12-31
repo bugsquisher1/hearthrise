@@ -8,6 +8,7 @@
 //   RB-3  the next Level: the hero with the least time left; one without a rate has all of them read by XP; the name only where Levels differ
 //   RB-5  the next ground's label holds its Level, once
 //   RB-6  a Rare open during a hunt: under 930 px the heroes stand small, so its last Trait is over the foot
+//   RB-11 a hero under an open Rare shows as many lines as the window has room for, never half a line over the foot
 //   RB-10 the ground to move on to is said once, in the foot, and opens Hunts there
 //   RB-4  drawn on a return to a running hunt, in English, Portuguese and Polish, on a computer, a small laptop and a phone: every word whole, inside the
 //         window, 12 px or more; its links open their windows; a report opened with no absence has none of it
@@ -64,8 +65,9 @@ async function pure(base = ROOT) {
   is('RB-10 the goals leave the next ground to the foot', /\(cur\.live && outgrownNow\(cs\)\) \? null : placeGoal/.test(back) && /attr\(door, 'data-hs-goto', next \? gotoKey/.test(foot), true);
   /* RB-8: the way on, said a moment later, never moves Return to Town and Hunt Again from under the pointer: it stands left of both */
   is('RB-8 the foot\'s order', foot.indexOf('again.before(goOn)') > 0 && foot.indexOf('again.before(goOn)') < foot.indexOf('again.before(make(gearPress())'), true);
-  const { heroesSmall } = await import(pathToFileURL(join(base, 'src/shell/windows/report-stage.js')).href);
-  is('RB-6 the heroes stand small', [[900, 'hunt'], [900, 'town'], [768, 'town'], [768, false], [640, false], [940, 'hunt'], [768, 'back'], [900, 'back']].map((x) => heroesSmall(...x)), [true, false, true, false, true, false, true, false]);
+  const { heroesSmall, linesAt } = await import(pathToFileURL(join(base, 'src/shell/windows/report-heroes.js')).href);
+  is('RB-6 the heroes stand small', [[900, 'hunt'], [900, 'town'], [768, 'town'], [768, false], [640, false], [940, 'hunt'], [768, 'back'], [900, 'back']].map((x) => heroesSmall(...x)), [true, true, true, false, true, false, true, false]);
+  is('RB-11 no line of an open Rare is cut in half: as many as the window has room for', [[768, true, false], [900, true, false], [900, true, true], [930, false, false], [950, false, true], [985, false, false], [1080, false, false]].map((x) => linesAt(...x)), [4, 6, 8, 5, 6, 8, 8]);
   is('RB-6 so does the next ground (Damage Dealt was cut in half there, too)', /wait\.length > 0 \|\| on2\.next \|\|/.test(readFileSync(join(base, 'src/shell/windows/report-stage.js'), 'utf8')), true);
   is('RB-6 a climb\'s floor counts as a line over them (Net Profit was cut in half at 1536x730, played 2026-12-30)', /querySelector\('[^']*\.re-top:not\(\[hidden\], \[data-kind="train"\]\)'\)[^;]*'back'/.test(readFileSync(join(base, 'src/shell/windows/report-stage.js'), 'utf8')), true);
   return fails;
@@ -133,7 +135,8 @@ const MUTANTS = [
   ['RB-9 abilities in use count as waiting', BACK, 'set.slots, set.discipline', '[], set.discipline'],
   ['RB-10 the next ground is said twice', BACK, 'way || (cur.live && outgrownNow(cs)) ?', 'way ?'],
   ['RB-8 the way on pushes Return to Town along', 'src/shell/windows/report-foot.js', 'again.before(goOn)', 'again.after(goOn)'],
-  ['RB-6 a hunt has the room of the town', 'src/shell/windows/report-stage.js', 'OPEN_SHORT_PX[under] || SHORT_PX', 'SHORT_PX'],
+  ['RB-6 a hunt has the room of the town', 'src/shell/windows/report-heroes.js', 'OPEN_SHORT_PX[under] || SHORT_PX', 'SHORT_PX'],
+  ['RB-11 a window of 930 px promises eight lines', 'src/shell/windows/report-heroes.js', '(high - 905) / 19', '(high - 805) / 19'],
   ['RB-6 under the next ground the heroes stand tall', 'src/shell/windows/report-stage.js', 'wait.length > 0 || on2.next ||', 'wait.length > 0 ||'],
   ['RB-6 a climb\'s heroes stand tall on a small laptop', 'src/shell/windows/report-stage.js', ', .re-top:not([hidden], [data-kind="train"])', ''],
   ['RB-4 every Rare of the hunt is counted', BACK, 'p.foundBy === a.slot && p.atMs > a.at', 'p.foundBy === a.slot'],

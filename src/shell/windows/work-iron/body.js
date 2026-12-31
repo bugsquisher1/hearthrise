@@ -136,6 +136,7 @@ function patchCrew(root, ctx, view, picked) {
     cls(jw, 'is-free', !job && !(hunt && !hunt.ended) && !daySpent(h, now));
     const frac = job ? (job.due ? 1 : Math.min(1, Math.max(0, (now - job.startedAt) / Math.max(1, job.endsAt - job.startedAt)))) : 0;
     style(b.querySelector('.ik-bar > i'), 'width', (frac * 100).toFixed(2) + '%');
+    prop(b.querySelector('.ik-bar'), 'hidden', !job);
     attr(b, 'aria-pressed', String(h === picked));
     cls(b, 'is-sel', h === picked);
   } });

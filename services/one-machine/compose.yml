@@ -18,13 +18,15 @@ services:
       - ./db/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
     environment:
       POSTGRES_HOST: /var/run/postgresql
+      POSTGRES_PORT: 6543
+      PGPORT: 6543   # the engine takes a database on 6543 and no other (hr-accrue/index.ts)
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       PGPASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: postgres
       PGDATABASE: postgres
       JWT_EXP: 3600
     command: [postgres, -c, config_file=/etc/postgresql/postgresql.conf, -c, "shared_buffers=${PG_SHARED:-1GB}",
-      -c, "effective_cache_size=${PG_CACHE:-3GB}", -c, max_connections=100, -c, max_wal_size=2GB]
+      -c, "effective_cache_size=${PG_CACHE:-3GB}", -c, port=6543, -c, max_connections=100, -c, max_wal_size=2GB]
     healthcheck: { test: [CMD, pg_isready, -U, postgres, -h, 127.0.0.1], interval: 5s, timeout: 5s, retries: 40 }
 
   auth:
@@ -36,7 +38,7 @@ services:
       GOTRUE_API_PORT: 9999
       API_EXTERNAL_URL: ${PUBLIC_URL}/auth/v1
       GOTRUE_DB_DRIVER: postgres
-      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:6543/postgres
       GOTRUE_DB_MAX_POOL_SIZE: 10
       GOTRUE_SITE_URL: ${SITE_URL}
       GOTRUE_JWT_ADMIN_ROLES: service_role
@@ -62,7 +64,7 @@ services:
     image: postgrest/postgrest:v14.18
     depends_on: { db: { condition: service_healthy } }
     environment:
-      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:6543/postgres
       PGRST_DB_SCHEMAS: public
       PGRST_DB_MAX_ROWS: 1000
       PGRST_DB_ANON_ROLE: anon
@@ -76,7 +78,7 @@ services:
     environment:
       PORT: 4000
       DB_HOST: db
-      DB_PORT: 5432
+      DB_PORT: 6543
       DB_USER: supabase_admin
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       DB_NAME: postgres
@@ -102,10 +104,23 @@ services:
     working_dir: /game
     volumes: [ "../..:/game:ro" ]
     environment:
-      HR_ENGINE_DB_URL: postgres://hr_engine_login:${ENGINE_PASSWORD}@db:5432/postgres
+      HR_ENGINE_DB_URL: postgres://hr_engine_login:${ENGINE_PASSWORD}@db:6543/postgres
       SUPABASE_URL: ${PUBLIC_URL}
+      HR_TICK_SHARED_SECRET: ${TICK_SECRET}
     stop_grace_period: 15s
     command: [node, services/hunt-host/main.mjs, --port, "8787", --procs, "${HUNT_PROCS:-2}"]
+
+  functions:   # bug reports and their daily summary, as they stand on Supabase; the webhook is empty here, so nothing reaches Discord
+    <<: *every
+    image: supabase/edge-runtime:v1.82.0
+    volumes: [ "../../supabase/functions:/home/deno/functions:ro", "./functions-main:/home/deno/main:ro" ]
+    environment:
+      SUPABASE_URL: http://gate:8080
+      SUPABASE_PUBLISHABLE_KEYS: '{"default":"${PUBLISHABLE_KEY}"}'
+      HR_ENGINE_DB_URL: postgres://hr_engine_login:${ENGINE_PASSWORD}@db:6543/postgres
+      HR_TICK_SHARED_SECRET: ${TICK_SECRET}
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
+    command: [start, --main-service, /home/deno/main]
 
   mail:   # catches every email of the private copy; none leaves this machine
     <<: *every
@@ -120,6 +135,7 @@ services:
     environment:
       PUBLISHABLE_KEY: ${PUBLISHABLE_KEY}
       ANON_JWT: ${ANON_JWT}
-      NGINX_ENVSUBST_FILTER: "PUBLISHABLE_KEY|ANON_JWT"
+      SITE_URL: ${SITE_URL}
+      NGINX_ENVSUBST_FILTER: "PUBLISHABLE_KEY|ANON_JWT|SITE_URL"
 
 volumes: { data: {}, custom: {} }

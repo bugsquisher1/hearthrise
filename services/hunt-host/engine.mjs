@@ -8,13 +8,14 @@
 // ============================================================================
 import { registerHooks } from 'node:module';
 
-const NAMES = ['HR_ENGINE_DB_URL', 'SUPABASE_URL', 'HR_HUNT_FLUSH', 'HR_HUNT_LOOK', 'HR_CLOSED_GATE'];
+const NAMES = ['HR_ENGINE_DB_URL', 'SUPABASE_URL', 'HR_HUNT_FLUSH', 'HR_HUNT_LOOK', 'HR_CLOSED_GATE', 'HR_TICK_SHARED_SECRET'];
 
 /** { handler, HS, exec, sql }: the function's own request handler, its hunt-settle.js, and a transaction as the engine's role. */
 export async function loadEngine(env = process.env) {
   registerHooks({ resolve: (spec, ctx, next) => next(/^npm:postgres@/.test(spec) ? 'postgres' : spec, ctx) });
   let handler = null;
-  /* only the names the function needs: HR_TICK_SHARED_SECRET stays unset, so its scheduler door answers 401 to everyone here */
+  /* only the names the function needs. The scheduler's secret is set where the database is on this machine too (services/one-machine: town work comes
+     that way); unset, its door answers 401 to everyone */
   globalThis.Deno = { env: { get: (k) => (NAMES.includes(k) ? env[k] : undefined) }, serve: (h) => { handler = h; } };
   const edge = new URL('../../supabase/functions/hr-accrue/', import.meta.url);
   await import(new URL('index.ts', edge).href);

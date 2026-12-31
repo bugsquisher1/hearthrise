@@ -8,6 +8,8 @@ map $http_authorization $pass {
   "" "Bearer ${ANON_JWT}";
   "Bearer ${PUBLISHABLE_KEY}" "Bearer ${ANON_JWT}";
 }
+# only the game's own site may read an answer
+map $http_origin $site { default ""; "${SITE_URL}" $http_origin; }
 map $http_upgrade $conn { default upgrade; "" close; }
 limit_req_zone $binary_remote_addr zone=page:10m rate=30r/s;
 limit_req_zone $binary_remote_addr zone=signin:10m rate=2r/s;
@@ -29,34 +31,55 @@ server {
   proxy_set_header X-Forwarded-Proto $scheme;
   proxy_set_header Authorization $pass;
   proxy_set_header Connection "";
+  proxy_set_header X-HR-Tick-Auth "";   # the scheduler's signature never comes from outside
 
   # links in emails and the public signing keys carry no key
   location = /auth/v1/verify { limit_req zone=signin burst=10 nodelay; set $to auth:9999; rewrite ^/auth/v1(/.*)$ $1 break; proxy_pass http://$to; }
   location = /auth/v1/.well-known/jwks.json { set $to auth:9999; rewrite ^/auth/v1(/.*)$ $1 break; proxy_pass http://$to; }
   location /auth/v1/admin { return 404; }
   location /auth/v1/ {
-    if ($request_method = OPTIONS) { set $skip 1; }
+    if ($request_method = OPTIONS) {
+      add_header Access-Control-Allow-Origin $site always; add_header Vary Origin always; add_header Access-Control-Max-Age 7200 always;
+      add_header Access-Control-Allow-Methods "GET, POST, PUT, PATCH, DELETE, OPTIONS" always; add_header Access-Control-Allow-Headers $http_access_control_request_headers always;
+      return 204;
+    }
+    proxy_hide_header Access-Control-Allow-Origin; proxy_hide_header Access-Control-Allow-Credentials; proxy_hide_header Access-Control-Expose-Headers; proxy_hide_header Vary;
+    add_header Access-Control-Allow-Origin $site always; add_header Vary Origin always; add_header Access-Control-Expose-Headers "Content-Range, X-Supabase-Api-Version, Retry-After" always;
     client_max_body_size 8k;
     limit_req zone=signin burst=20 nodelay;
-    set $may "$key_ok$arg_ok$skip"; if ($may = 00) { return 401; }
+    set $may "$key_ok$arg_ok"; if ($may = 00) { return 401; }
     set $to auth:9999; rewrite ^/auth/v1(/.*)$ $1 break; proxy_pass http://$to;
   }
   location /rest/v1/ {
-    if ($request_method = OPTIONS) { set $skip 1; }
+    if ($request_method = OPTIONS) {
+      add_header Access-Control-Allow-Origin $site always; add_header Vary Origin always; add_header Access-Control-Max-Age 7200 always;
+      add_header Access-Control-Allow-Methods "GET, POST, PUT, PATCH, DELETE, OPTIONS" always; add_header Access-Control-Allow-Headers $http_access_control_request_headers always;
+      return 204;
+    }
+    proxy_hide_header Access-Control-Allow-Origin; proxy_hide_header Access-Control-Allow-Credentials; proxy_hide_header Access-Control-Expose-Headers; proxy_hide_header Vary;
+    add_header Access-Control-Allow-Origin $site always; add_header Vary Origin always; add_header Access-Control-Expose-Headers "Content-Range, X-Supabase-Api-Version, Retry-After" always;
     limit_req zone=page burst=120 nodelay;
-    set $may "$key_ok$skip"; if ($may = 0) { return 401; }
+    if ($key_ok = 0) { return 401; }
     set $to rest:3000; rewrite ^/rest/v1(/.*)$ $1 break; proxy_pass http://$to;
   }
   location = /realtime/v1/websocket {
     if ($arg_ok = 0) { return 401; }
     if ($args ~ ^(.*)apikey=[^&]*(.*)$) { set $args "$1apikey=${ANON_JWT}$2"; }
     proxy_set_header Host realtime-dev.supabase-realtime;
+    proxy_set_header X-Forwarded-For $remote_addr;
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection $conn;
     proxy_read_timeout 120s;
     set $to realtime:4000; rewrite ^ /socket/websocket break; proxy_pass http://$to;
   }
   # the hunt program checks each player's pass itself
-  location = /functions/v1/hr-accrue { limit_req zone=page burst=60 nodelay; proxy_set_header Authorization $http_authorization; set $to hunts:8787; proxy_pass http://$to; }
+  location = /functions/v1/hr-accrue { limit_req zone=page burst=60 nodelay; proxy_set_header Authorization $http_authorization; proxy_set_header X-HR-Tick-Auth ""; proxy_set_header Host $host; proxy_set_header X-Forwarded-For $remote_addr; proxy_set_header Connection ""; set $to hunts:8787; proxy_pass http://$to; }
+  location = /functions/v1/bug-report-bridge {
+    if ($request_method = OPTIONS) { set $skip 1; }
+    client_max_body_size 3m;
+    limit_req zone=signin burst=10 nodelay;
+    set $may "$key_ok$skip"; if ($may = 0) { return 401; }
+    set $to functions:9000; rewrite ^/functions/v1(/.*)$ $1 break; proxy_pass http://$to;
+  }
   location / { return 404; }
 }

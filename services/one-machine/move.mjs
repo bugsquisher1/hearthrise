@@ -2,16 +2,19 @@
 // ═══════════════════════════════════════════════════════════════════════════
 // services/one-machine/move.mjs — THE GAME'S DATABASE FROM ONE SUPABASE DATABASE TO ANOTHER, AND THE PROOF IT ALL CAME.
 //
-//   MOVE_FROM=<url> MOVE_TO=<url> node services/one-machine/move.mjs copy    the target must hold no game yet
+//   MOVE_FROM=<url> MOVE_TO=<url> node services/one-machine/move.mjs copy    the target must hold no game yet,
+//                                                                             unless MOVE_REPLACE=yes: everything is read first, then the older game there makes way
+//   MOVE_TO=<url> ENGINE_PASSWORD=.. TICK_SECRET=.. HUNTS_AT=<address> .. move.mjs arrive    points the copy at its own machine and starts its jobs
 //   MOVE_FROM=<url> MOVE_TO=<url> node services/one-machine/move.mjs check   every row of every table, both sides
 //
 // Both ways: Supabase to the machine, and the machine back to Supabase. The source is only ever read, in one snapshot.
+// Both sides need only Supabase's ordinary `postgres` login: a hosted project has no other.
 // While this is not cleared for live, it takes databases on this machine only (HERE below).
 //
 // A dump of the game's schemas is not the whole game. These live outside them, and each is carried and checked by name:
 //   the engine's roles and their limits · the accounts, sign-ins and passwords (auth) · the triggers on auth.users ·
 //   the rules on live updates (realtime) and pictures (storage) · the event triggers · the scheduled jobs · the vault's secrets.
-// Scheduled jobs arrive PAUSED: `jobs-on` starts them once the page points here, so no two databases run one game.
+// Scheduled jobs arrive PAUSED: `arrive` starts them once this side is the game, so no two databases run one.
 // ═══════════════════════════════════════════════════════════════════════════
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -74,11 +77,12 @@ async function outside(sql) {
 }
 
 /* the image's own pg_dump and psql, on this machine's network; the url travels in the environment, never on a command line */
-const tool = (url, dir, args, opts = {}) => {
-  const u = new URL(url);
-  return execFileSync('docker', ['run', '--rm', '-i', '--network', 'host', '--user', '0', '-v', `${dir}:/move`, '-e', 'PGPASSWORD', '-e', 'PGOPTIONS', '--entrypoint', args[0], IMAGE,
-    '-h', u.hostname, '-p', u.port || '5432', '-U', decodeURIComponent(u.username), '-d', u.pathname.slice(1), ...args.slice(1)],
-  { env: { ...process.env, PGPASSWORD: decodeURIComponent(u.password), PGOPTIONS: opts.pgoptions || '' }, stdio: [opts.input ? 'pipe' : 'ignore', 'pipe', 'pipe'], input: opts.input, maxBuffer: 1 << 28 }).toString();
+const tool = (url, dir, args, { alone = false } = {}) => {
+  const u = new URL(url), at = alone ? [] : ['-h', u.hostname, '-p', u.port || '5432', '-U', decodeURIComponent(u.username), '-d', u.pathname.slice(1)];
+  try {
+    return execFileSync('docker', ['run', '--rm', '--network', 'host', '--user', '0', '-v', `${dir}:/move`, '-e', 'PGPASSWORD', '--entrypoint', args[0], IMAGE, ...at, ...args.slice(1)],
+      { env: { ...process.env, PGPASSWORD: decodeURIComponent(u.password) }, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 }).toString();
+  } catch (e) { throw new Error(`${args[0]}: ${String(e.stderr || e.message).slice(0, 1500)}`); }
 };
 
 export async function copy(from = FROM, to = TO) {
@@ -86,7 +90,9 @@ export async function copy(from = FROM, to = TO) {
   const src = open(from), dst = open(to);
   try {
     const [held] = await dst`select count(*)::int as n from pg_tables where not schemaname = any(${PLATFORM}) and schemaname !~ '^pg_'`;
-    if (held.n) throw new Error(`the target already holds ${held.n} game tables; copy only fills an empty one`);
+    const replace = held.n > 0;
+    if (replace && process.env.MOVE_REPLACE !== 'yes') throw new Error(`the target already holds ${held.n} game tables; copy only fills an empty one (MOVE_REPLACE=yes puts this game in their place)`);
+    if (replace && (await dst`select count(*)::int as n from cron.job where active`)[0].n) throw new Error('the target still runs its scheduled jobs: close it first');
     const full = await isSupabase(src);
     if (full) for (const t of ['auth', 'realtime']) {
       const v = async (s) => (await s.unsafe(`select max(version)::text as v from ${t}.schema_migrations`))[0].v;
@@ -103,25 +109,44 @@ export async function copy(from = FROM, to = TO) {
     await src.unsafe('commit');
     say(t0, `read: ${schemas.length} schemas, ${accounts.length} sign-in tables, ${out.jobs.length} jobs, ${out.secrets.length} secrets`);
 
-    await dst.unsafe(out.roles.join('\n'));
+    if (replace) {   // everything is on this disk by now; the source is untouched whatever happens from here
+      const theirs = await schemasOf(dst), users = (await authTables(dst)).map((t) => `auth.${id(t)}`).join(', ');
+      await dst.begin(async (t) => {
+        await t.unsafe(theirs.map((n) => `drop schema ${id(n)} cascade;`).join('\n') + `
+          create schema public; grant usage on schema public to anon, authenticated, service_role; grant create on schema public to postgres;
+          create extension if not exists pg_net; select cron.unschedule(jobid) from cron.job;`);
+        if (full) await t.unsafe(`truncate ${users}`);
+      });
+      say(t0, `the older game on the target made way (${held.n} tables)`);
+    }
+    const right = new Set((await outside(dst)).roles);   // a role that is right already is left alone
+    await dst.unsafe(out.roles.filter((x) => !right.has(x)).join('\n') || 'select 1');
     /* accounts first (the game's rows point at them), with no trigger awake: the sign-up triggers are not there yet */
-    if (full) tool(to, dir, ['pg_restore', '--data-only', '--disable-triggers', '--single-transaction', '/move/auth']);
+    if (full) {
+      tool(to, dir, ['pg_restore', '--data-only', '-f', '/move/auth.sql', '/move/auth'], { alone: true });
+      /* Supabase lets its `postgres` login set this as a statement and never at connect */
+      tool(to, dir, ['psql', '-q', '-X', '-1', '-v', 'ON_ERROR_STOP=1', '-c', 'set session_replication_role = replica', '-f', '/move/auth.sql']);
+    }
     say(t0, 'accounts in');
     /* A FRESH SUPABASE DATABASE GIVES EVERY NEW FUNCTION AND TABLE TO VISITORS BY DEFAULT, and a dump only writes what differs from plain
        Postgres: restored on top, every server function would be open to anyone. The defaults go first; the dump brings the source's own. */
     for (const d of await dst`select pg_get_userbyid(d.defaclrole)::text as r, d.defaclobjtype::text as o, x.grantee::regrole::text as g from pg_default_acl d, aclexplode(d.defaclacl) x
         where d.defaclnamespace = 'public'::regnamespace and x.grantee <> 0 group by 1, 2, 3`)
       await dst.unsafe(`alter default privileges for role ${id(d.r)} in schema public revoke all on ${{ r: 'tables', S: 'sequences', f: 'functions', T: 'types' }[d.o]} from ${d.g}`);
-    const list = tool(to, dir, ['pg_restore', '-l', '/move/game']).split('\n').filter((l) => !/ SCHEMA - public | COMMENT - SCHEMA public /.test(l)).join('\n');
+    const list = tool(to, dir, ['pg_restore', '-l', '/move/game'], { alone: true }).split('\n').filter((l) => !/ SCHEMA - public | COMMENT - SCHEMA public /.test(l)).join('\n');
     writeFileSync(join(dir, 'list'), list);
     tool(to, dir, ['pg_restore', '-j', '4', '--exit-on-error', '-L', '/move/list', '/move/game']);
     say(t0, 'game in');
-    await dst.unsafe(out.after.join('\n'));
+    const have = new Set((await outside(dst)).after);
+    await dst.unsafe(out.after.filter((x) => !have.has(x)).join('\n') || 'select 1');
     for (const j of out.jobs) {
       await dst`select cron.schedule(${j.name}, ${j.schedule}, ${j.command})`;
       await dst`update cron.job set active = false, username = 'postgres' where jobname = ${j.name}`;
     }
-    for (const s of out.secrets) await dst`select vault.create_secret(${s.secret}, ${s.name}, ${s.description})`;
+    for (const s of out.secrets) {
+      const [had] = await dst`select id from vault.secrets where name = ${s.name}`;
+      if (had) await dst`select vault.update_secret(${had.id}, ${s.secret}, ${s.name}, ${s.description})`; else await dst`select vault.create_secret(${s.secret}, ${s.name}, ${s.description})`;
+    }
     await dst.unsafe('analyze');
     say(t0, 'jobs (paused), secrets and rules in');
     return { seconds: (Date.now() - t0) / 1000 };
@@ -163,7 +188,35 @@ export async function check(from = FROM, to = TO) {
   return { kinds, differ, rows: Object.entries(a).filter(([k]) => k.startsWith('rows ')).reduce((n, [, v]) => n + Number(v.split(' ')[0]), 0) };
 }
 
+/** THE COPY BECOMES THE GAME: its engine's password, its own scheduler address and secret, the hunt program's lease, and only then its jobs. */
+export async function arrive(env = process.env) {
+  const s = open(TO), at = env.HUNTS_AT, pw = env.ENGINE_PASSWORD, secret = env.TICK_SECRET;
+  if (!/^https?:\/\/[a-z0-9.:-]+\/functions\/v1\/hr-accrue$/.test(at || '') || !pw || !secret) throw new Error('HUNTS_AT, ENGINE_PASSWORD and TICK_SECRET are needed');
+  try {
+    await s.begin(async (t) => {
+      await t.unsafe(`do $r$ begin if not exists (select 1 from pg_roles where rolname = 'hr_engine_login') then create role hr_engine_login noinherit;
+          alter role hr_engine_login set statement_timeout = '15s'; alter role hr_engine_login set lock_timeout = '5s'; alter role hr_engine_login set idle_in_transaction_session_timeout = '15s';
+          grant hr_engine to hr_engine_login with inherit false, set true; end if; end $r$;
+        alter role hr_engine_login login password ${lit(pw)} connection limit 40;
+        alter role authenticator set pgrst.db_pre_request = 'public.hr_access_check';
+        /* the database takes one address for its scheduler and refuses every other: here it is this machine's */
+        alter table public.hr_tick_config drop constraint if exists hr_tick_config_edge_url_ck;
+        update public.hr_tick_config set edge_url = ${lit(at)}, save_pools = 0 where id;
+        alter table public.hr_tick_config add constraint hr_tick_config_edge_url_ck check (edge_url is null or edge_url = ${lit(at)});`);
+      for (const [name, v] of [['hr_tick_shared_secret', secret], ['hr_tick_gateway_apikey', env.PUBLISHABLE_KEY || '']]) if (v) {
+        const [had] = await t`select id from vault.secrets where name = ${name}`;
+        if (had) await t`select vault.update_secret(${had.id}, ${v})`; else await t`select vault.create_secret(${v}, ${name})`;
+      }
+      await t`select public.hr_hunt_host_set(true)`;
+      const on = await t`update cron.job set active = true returning 1`;
+      await t`select pg_notify('pgrst', 'reload config')`;
+      console.log(`${on.length} jobs on`);
+    });
+  } finally { await s.end(); }
+}
+
 const what = process.argv[2];
+process.on('unhandledRejection', (e) => { console.error(`STOPPED: ${e.message}`); process.exit(1); });
 if (what === 'copy') { const r = await copy(); console.log(`copied in ${r.seconds.toFixed(1)} s`); }
 else if (what === 'check') {
   const r = await check();
@@ -171,4 +224,4 @@ else if (what === 'check') {
   console.log(`${r.rows} rows in all`);
   for (const k of r.differ.slice(0, 30)) console.log(`DIFFERENT ${k.replace(/\s+/g, ' ').slice(0, 200)}`);
   process.exit(r.differ.length ? 1 : 0);
-} else if (what === 'jobs-on') { const s = open(TO); const r = await s`update cron.job set active = true returning 1`; console.log(`${r.length} jobs on`); await s.end(); }
+} else if (what === 'arrive') { await arrive(); }

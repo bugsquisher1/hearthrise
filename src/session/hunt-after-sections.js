@@ -12,6 +12,7 @@
 //                        last: { session, choice, skill, done: { state, why, kind, id, left, skill, place,
 //                                fee, purse, need, hunt, keep, back, atMs, limit, from, calm } | null } | null (the newest ENDED hunt's) } | null (no section yet)
 //   heroBackOf(cs)    the wait of a hero that fell on Bold and goes back by itself: { session, atMs, hunt, limit, from, calm }, or null
+//   heroReturnedOf(cs) the death's hunt the server's own return came out of: { session, hunt }, or null (a hero sent back by hand saw its own press answered)
 // PURE.
 // ════════════════════════════════════════════════════════════════════════
 
@@ -55,4 +56,10 @@ export function huntAfterOf(cs) {
 export function heroBackOf(cs) {
   const a = huntAfterOf(cs), last = a && a.last, d = last && last.done;
   return d && d.state === 'back' && d.atMs !== null && d.hunt ? { session: last.session, atMs: d.atMs, hunt: d.hunt, limit: d.limit, from: d.from, calm: d.calm } : null;
+}
+
+/** The hero the server walked back into its hunt by itself: the hunt it fell in, or null. */
+export function heroReturnedOf(cs) {
+  const a = huntAfterOf(cs), last = a && a.last, d = last && last.done;
+  return d && d.state === 'returned' && d.why !== 'by_hand' && d.hunt ? { session: last.session, hunt: d.hunt } : null;
 }

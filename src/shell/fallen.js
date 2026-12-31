@@ -9,6 +9,7 @@
 //
 //   diedWords(name, hunt, m)      "Tyler was killed by Sump Slime in The Sewer", the one headline of a death
 //   deathLine(cs, name, h, back)  the alert's line and press for the death that ended hunt `h`
+//   backLine(cs, name, h)       the line of a hero that went back to its hunt by itself, or null
 //   nowWords(cs)                  "Hunting alone in The Sewer", what the fallen hero does now, or that it returns by itself (hero-back.sql)
 //   wayBackOf(account, cs)        { mate, party, hunt, seated } the own party it fell out of, or null once it is back (or there is none)
 //   fallenOf(account, cs)         the fallen own heroes to list beside `cs`: itself, and the ones out of its party
@@ -19,7 +20,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { huntOf, settingsOf } from '../session/hunt-sections.js';
 import { deathLogOf } from '../session/character-sections.js';
-import { heroBackOf } from '../session/hunt-after-sections.js';
+import { heroBackOf, heroReturnedOf } from '../session/hunt-after-sections.js';
 import { FALLEN } from '../data/danger.js';
 import { huntReportOf } from '../session/report-sections.js';
 import { partyMembershipOf, huntName } from '../session/party-sections.js';
@@ -59,6 +60,12 @@ const outWords = (cs) => { const out = lowItems(cs, { manaMax: 0 })[0]; return o
 export function deathLine(cs, name, h, back) {
   return { text: t('death.died_now', { died: diedWords(name, h.huntId, (deathRowOf(cs, h.sessionId) || {}).monster), now: nowWords(cs) }),
     ...(back ? { action: 'rejoin', button: t('death.rejoin') } : null) };
+}
+
+/** The line of a hero that went back to its hunt by itself, once a death, or null: it went without a word (party review 2026-12-30). `h`: the hunt it is on. */
+export function backLine(cs, name, h) {
+  const r = heroReturnedOf(cs);
+  return r && r.hunt === h.huntId ? { id: 'back:' + r.session, kind: 'party', session: null, text: t('away.done_returned', { name, ground: huntName(h.huntId) }) } : null;
 }
 
 /** What this hero does now, by the server's sections. */

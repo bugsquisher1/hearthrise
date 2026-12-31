@@ -19,6 +19,7 @@
 //   FH-PRESS  the press is the server's own verbs in order: plan in, leave, seat, enter the party's hunt; its seat kept, only the enter;
 //             the party home, only the seat; a refusal stops it
 //   FH-ALERT  off screen the death is one line with Rejoin party; on screen it is System chat's alone
+//   FH-BACK   a hero that went back to its hunt by itself is said, once, on screen or off it; one sent back by hand, still waiting, elsewhere or home again is not
 //   FH-SEAT   a dead friend's seat names its killer off the hunt report; a run's fall never does
 //   FH-CARD   under ?ui=iron the card of a fallen party hero stands while the party hunts on, and closes once their hunt is over: its report
 //             tells the death, and that hero's own screen still does (review 2026-12-23: "Defeated, No death to show." stood in town and the report never opened)
@@ -199,6 +200,14 @@ const RULES = {
     if (had !== 'rejoin' || !death() || death().action || death().button) return 'the party gone: ' + JSON.stringify([had, death() && [death().action, death().button]]);
     return true;
   },
+  'FH-BACK': async (M) => {
+    const last = (done, on = {}) => ({ hunt: hunt(3, { from: 9, ...on }), hunt_after: { choice: 'wait', last: { session: sid(1), choice: 'wait', done } } }), at = T(18);
+    const said = (viewed, sections) => { const w = world({ seat: true }); w.account.viewed = viewed; Object.assign(w.tyler.sections, sections); return M.AL.createAlertCenter(w.account).list().filter((a) => a.id === 'back:' + sid(1)).map((a) => a.text); };
+    const got = [said(0, last({ state: 'returned', hunt: SEWER })), said(1, last({ state: 'returned', hunt: SEWER })), said(0, last({ state: 'returned', why: 'by_hand', hunt: SEWER })), said(0, last({ state: 'back', at, hunt: SEWER, from: 40, limit: 35 })),
+      said(0, last({ state: 'returned', hunt: SEWER }, { hunt: 'mill_cellar' })), said(0, last({ state: 'returned', hunt: SEWER }, { ended: 12, why: 'left' }))];
+    const line = 'Tyler returned to The Sewer.';
+    return JSON.stringify(got) === JSON.stringify([[line], [line], [], [], [], []]) || 'back by itself, on screen, by hand, still waiting, elsewhere, home again: ' + JSON.stringify(got);
+  },
   'FH-CARD': async (M) => {
     const w = world({ seat: true }), open = new Set(), subs = [], told = [];
     w.alma.subscribe = (fn) => { subs.push(fn); return () => {}; };
@@ -270,6 +279,9 @@ const MUTANTS = [
   ['FH-ROSE', 'src/shell/widgets/iron-fallen.js', 'if (asksFirst(sc, ask))', "if (asksFirst(sc, ask && { key: 'back', words: ask.words }))"],
   ['FH-ROSE', 'src/shell/windows/death.js', "{ key: 'back:' + ask.key, words: ask.words }", "{ key: 'back:', words: ask.words }"],
   ['FH-ALERT', 'src/shell/alerts.js', 'own: true, log, ...deathLine', 'own: true, ...deathLine'],
+  ['FH-BACK', 'src/shell/alerts.js', 'if (returned) out.push(returned);', ''],
+  ['FH-BACK', 'src/session/hunt-after-sections.js', " && d.why !== 'by_hand'", ''],
+  ['FH-BACK', 'src/shell/fallen.js', 'r.hunt === h.huntId', 'true'],
   ['FH-GONE', 'src/shell/fallen.js', '{ fadeMs: BACK_FADE_MS }', 'null'],
   ['FH-GONE', 'src/shell/alerts.js', 'c.stays ? 0 : c.fadeMs || kind.fadeMs', 'c.stays ? 0 : kind.fadeMs'],
   ['FH-SEAT', 'src/shell/fallen.js', "m.ended.why !== 'died'", 'false'],

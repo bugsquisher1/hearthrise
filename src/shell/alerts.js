@@ -86,7 +86,7 @@ import { spellWatch, movesOnBar } from './spell-news.js';
 import { talentWatch } from './talent-news.js';
 import { cropWatch } from './farm-news.js';
 import { runRulesOf } from '../data/tower.js';
-import { deathLine, wayBackOf, seatKiller } from './fallen.js';
+import { backLine, deathLine, wayBackOf, seatKiller } from './fallen.js';
 import { who, rareOf, runOutOf } from './hunt-event-alerts.js';
 export { runOutOf };
 
@@ -180,6 +180,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
     : { id: 'ended:' + h.sessionId, kind: endedKind, session: endedSession, quiet: viewed || told, own: true, log, text: t('summary.ended_in', { name: who(cs), ground: where, why: whyEnded(h).replace(/([^.!?…])$/, '$1.') }),
       ...(endedKind === 'ended' ? partyEndFold(cs, h) : null) });
   else {
+    const returned = backLine(cs, who(cs), h); if (returned) out.push(returned);
     for (const l of lowItems(cs, h.hero)) {
       out.push({ id: 'low:' + h.sessionId + ':' + l.item, kind: 'low', session: h.sessionId, item: l.item,
         text: t('shell.is_out_of', { name: who(cs), item: itemName(l.item) }) });

@@ -159,6 +159,13 @@ try {
   await page.waitForTimeout(500);
   step('EW-3 a card opens for a pointer that moves, none for one that rests', moved && !(await tip()), 'moved ' + moved + ', at rest ' + await tip());
   await page.click('[data-id-set="ranger"]');
+  /* the weapon just picked is told in the window: its card said it again and stood over a fighter (played 2026-12-31) */
+  await page.hover('[data-id-set="ranger"]', { position: { x: 20, y: 12 } });
+  await page.waitForTimeout(200);
+  const twice = await tip();
+  await page.hover('[data-id-set="mage"]');
+  await page.waitForTimeout(200);
+  step('EW-3 the picked weapon has no card over the fighters, another one has', !twice && await tip(), 'picked ' + twice + ', another ' + await tip());
   await page.fill('[name=hero]', 'x');
   await page.click('[data-id-enter]');
   const short = await says();

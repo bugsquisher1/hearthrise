@@ -62,11 +62,9 @@ We try to read everything. We can't reply to everything, but every report gets l
 
 ## What you get
 
-Beta participation is voluntary, but as thanks we are committing to:
+Beta participation is voluntary. **It does not include a copy of the full game.**
 
-1. **A free copy of the launch build** for everyone who submits at least one bug report.
-2. **An exclusive beta-tester cosmetic** (a unique trophy + theme) on launch accounts that linked to the beta sign-up.
-3. **Recognition** — opt in if you want your in-game character name in the credits.
+**Recognition** — opt in if you want your in-game character name in the credits.
 
 ## Beta rules
 

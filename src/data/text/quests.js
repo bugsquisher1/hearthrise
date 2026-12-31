@@ -24,7 +24,7 @@ export const QUESTS_TEXT = Object.freeze({
   watch: 'Your heroes fight on their own. Winning is about the choices you make before they set out.',
   out: 'Your party goes deeper as it wins. Deeper rooms hold tougher enemies and better loot.',
   home_t: 'Return to Town',
-  shut: 'Close this window to continue.',
+  shut: 'Close the open window to continue.',
   report_claim: 'Return to town to claim your reward.',
   waits: 'Free Quest Reward',
   via: 'Press **{menu}**, then **{window}**.',

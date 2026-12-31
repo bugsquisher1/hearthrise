@@ -6,6 +6,7 @@
 //   unusedOf(heroes, bank)  the one worth saying in Storage: plenty of it, and better than what a hero without it uses
 //   barWith(cs, id)         that hero's bar with it on, before what the hero uses now and by the same rule
 //   useForAll(heroes, id)   sends one bar a hero, the ones that lack it; the server decides each
+//   shareSupplies(from, heroes)  every food and drink one hero uses, on for the others: the Supplies window's one press
 //
 // Pure readers over the sections but the last. Nothing here moves an item: a hunt takes a named supply from Storage by itself (1197, 1176).
 // ════════════════════════════════════════════════════════════════════════
@@ -45,8 +46,8 @@ export function unusedOf(heroes, bank, hidden = []) {
 }
 
 /** Hero `cs`'s bar with `id` on: its own slot switched back on, else a new one before what the hero uses now, by the same rule. Null when the bar is full. Pure. */
-export function barWith(cs, id) {
-  const bar = serverBar(cs), kind = ownKind(id);
+export function barWith(cs, id, bar = serverBar(cs)) {
+  const kind = CONSUMABLES[id] ? CONSUMABLES[id].kind : null;
   if (!bar) return null;
   const off = bar.findIndex((w) => w && w.action.type === 'consume' && w.action.id === id);
   if (off >= 0) { const out = bar.slice(); setOn(out, off, true); return out; }
@@ -60,6 +61,25 @@ export async function useForAll(heroes, id) {
   for (const h of missingOf(heroes, id)) {
     const bar = barWith(h, id);
     if (!bar) { out.full.push(h); continue; }
+    const r = await answerWithin(() => h.setHuntOptions(settingsOf(h).preset, { slots: bar }));
+    if (r.ok) out.set.push(h); else out.error = out.error || r.error || 'refused';
+  }
+  return out;
+}
+
+/** The foods and drinks hero `cs` has switched on, the last used first: put on in turn, each before the one before it, another hero ends in the same order. */
+export const usedBy = (cs) => (serverBar(cs) || []).filter((w) => w && w.enabled !== false && w.action.type === 'consume' && CONSUMABLES[w.action.id]).map((w) => w.action.id).reverse();
+
+/** Every food and drink `from` uses, on for the other `heroes` that lack it: ONE bar a hero, what it had stays behind it. Answers as useForAll does. */
+export async function shareSupplies(from, heroes) {
+  const ids = usedBy(from), out = { set: [], full: [], error: /** @type {string|null} */ (null) };
+  for (const h of heroes.filter((x) => x !== from && settingsOf(x))) {
+    const lacks = ids.filter((id) => !usedInHunts([h], id));
+    if (!lacks.length) continue;
+    let bar = serverBar(h), added = 0;
+    for (const id of lacks) { const next = barWith(h, id, bar); if (next) { bar = next; added++; } }
+    if (added < lacks.length) out.full.push(h);
+    if (!added) continue;
     const r = await answerWithin(() => h.setHuntOptions(settingsOf(h).preset, { slots: bar }));
     if (r.ok) out.set.push(h); else out.error = out.error || r.error || 'refused';
   }

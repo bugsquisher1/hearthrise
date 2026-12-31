@@ -70,3 +70,13 @@
 .dr.is-short:not(.is-claimed) > .dr-scene:has(+ .dr-picks[data-n]) { grid-row: 1 / span 3; height: 240px; }
 .dr.is-short.is-claimed > .dr-scene { height: 200px; }
 @media (prefers-reduced-motion: reduce) { .dr-won.is-new > * { animation: none; } }
+/* a phone on its side has neither: the fire a low band over the choices, each name on its own two lines, the press a whole row (reviewed 2026-12-30: the names ran together
+   and the press was cut at "Light the F") */
+.dr.is-short.is-tight:not(.is-claimed) { grid-template-columns: minmax(0, 1fr); }
+.dr.is-short.is-tight:not(.is-claimed) > .dr-scene:has(+ .dr-picks[data-n]) { grid-row: auto; height: 38px; }
+.dr.is-short.is-tight { gap: 5px; }
+.dr.is-short.is-tight .dr-day { height: 32px; }
+.dr.is-short.is-tight .dr-pup { top: 3px; left: 4px; }
+.dr.is-short.is-tight .dr-pick, .dr.is-short.is-tight .dr-picks[data-n="4"] .dr-pick { min-height: 0; padding: 4px 2px; font-size: var(--t-micro); overflow-wrap: anywhere; }
+.dr.is-short.is-tight .dr-when { flex: 1 1 100%; text-align: left; }
+.dr.is-short.is-tight > .dr-foot > .hw-primary { flex: 1 1 100%; margin: 0; }

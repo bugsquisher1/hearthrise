@@ -32,7 +32,7 @@
 //   Q-37 First Steps Complete says only what the server's sections hold: a hunt it can't read has no line, a boss is beaten only once it is, no Rare is promised to a party that has one
 //   Q-38 Your First Rare opens for a new account's first open Rare that nobody wears, never for an older account, one worn or on its way, or once the quest is done; it recommends the hero whose role the Trait helps
 //   Q-39 A Hot Meal shows the food made beside the Shop's, on its own step and job alone; Something Better shows what a kill pays at Depth 10 and 25, more XP and gold for stronger enemies
-//   Q-41 inside a window on an older phone the card names that phone's own press: Enter with Party, Start, Buy
+//   Q-41 inside a window on an older phone the card names that phone's own press: Start Hunt, Start, Buy
 //   Q-42 beside a panel as wide as its window the card has no room: it keeps its band under the title, never half off the screen
 //   Q-16 the first ground can be started until its quest is done; the tutorial's meal is one small batch; the Hearth's View leads during a hunt too
 //   Q-34 AN ACCOUNT OLDER THAN THE QUESTS (Tyler 2026-12-30: "yeah they can have the optional ones if it doesn't break anything"): no First Step listed or paid, every window and part of
@@ -151,12 +151,12 @@ function run(x) {
     ok('Q-39', !!f && f.rows[0][1] === '72' && f.rows[0][2] === '96' && f.rows.some(([, a, b]) => a === '–' && b === '+15%') && /3/.test(f.rows.at(-1)[1]) && f.rows.at(-1)[2] === '1 Raw Shrimp', 'the meal beside the Shop\'s reads ' + JSON.stringify(f && f.rows));
     ok('Q-39', !x.food(at(ids6.indexOf('gear')), R) && !x.food(at(ids6.indexOf('meal')), { face: 'roast_rat', inputs: {} }), 'the comparison stands on another step or another job');
     const d = x.deep([at(6)]), on = (n) => { const cs = at(n); return depthsHtml([cs], questsOf(cs)); };
-    ok('Q-39', d.length === 3 && d[0].xp === 1 && d[1].xp > 1 && d[2].xp > d[1].xp && d[2].gold > d[1].gold && d[2].pack > d[1].pack, 'deeper does not pay more: ' + JSON.stringify(d));
+    ok('Q-39', d.length === 3 && d[0].xp === 1 && d[1].xp > 1 && d[2].xp > d[1].xp && d[2].gold > d[1].gold && d[2].health > d[1].health && d[2].damage > d[1].damage, 'deeper does not pay more: ' + JSON.stringify(d));
     ok('Q-39', !!on(ids6.indexOf('gear')) && !on(ids6.indexOf('meal')), 'what a kill pays stands on another step'); }
   /* Q-42: Choose a Talent Tree fills Talents at 1366x768, and the card stood half off the screen (played in Polish, 2026-12-30); a narrow panel keeps it at its side */
   { const at = (panel) => x.beside({ left: 60, top: 120, width: 980, height: 200 }, panel, 240, 1084, 640, 8); ok('Q-42', !x.fits(at({ left: 30, top: 80, width: 1020, height: 320 }).x, 250, 1084, 8) && x.fits(at({ left: 30, top: 80, width: 640, height: 320 }).x, 250, 1084, 8), 'a card beside a full panel counts as whole'); }
   /* Q-41: played on a phone 2026-12-30: the cards named Start Hunt, Start Cooking and Buy and Equip All, and none of the three is on its screen */
-  for (const id of ['sewer', 'again', 'meal', 'gear']) { const s = x.older({ id }, say_(id)); ok('Q-41', !/Start Hunt|Start Cooking|Buy and Equip All/.test(s) && /\*\*(Enter with Party|Start|Buy)\*\*/.test(s), 'an older phone reads: ' + s); }
+  for (const id of ['sewer', 'again', 'meal', 'gear']) { const s = x.older({ id }, say_(id)); ok('Q-41', !/Start Cooking|Buy and Equip All/.test(s) && /\*\*(Start Hunt|Start|Buy)\*\*/.test(s), 'an older phone reads: ' + s); }
   const same = (a, b) => JSON.stringify([...a].map((r) => JSON.stringify(r)).sort()) === JSON.stringify([...b].map((r) => JSON.stringify(r)).sort());
   ok('Q-1', same(sqlRows(x.sql, 'hr_quests'), questRows()), 'hr_quests is not src/data/quests.js');
   ok('Q-1', same(sqlRows(x.sql, 'hr_quest_pays'), payRows()), 'hr_quest_pays is not src/data/quests.js');

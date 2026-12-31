@@ -124,7 +124,7 @@ const stepOf = (hunt, depth) => Array.from({ length: DANGER_GROUNDS[hunt].topSte
 
 /* a party of Level 28s with one ground hunted; `now`: the hunt the hero is on by itself, `risk` 'bold' a Depth Limit of 35, where heroes die,
    else 25: the server keeps the stance by the limit (3600-one-depth-rule.sql) */
-const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric', alone = false, dry = false, events = false, busy = false, paid = null, worn = '', best = 'lime_kilns', home = null, theirs = null, after = false, falls = false, both = false, tower = null } = {}) => (e) => {
+const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric', alone = false, dry = false, events = false, busy = false, paid = null, worn = '', best = 'lime_kilns', home = null, theirs = null, after = false, falls = false, both = false, tower = null, known = [] } = {}) => (e) => {
   if (after) Object.assign(e, { hunt_after: { choice: 'job', skill: null, grace_s: 60, job: { kind: 'trade_job', id: 'shaft_b0', left: 20 }, now: null, last: null }, company: { wear_upgrades: true, keep_going: false, if_one_falls: 'all_home', heroes: 4 } });
   if (!now) for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete e[k];
   const kit = [[name, 'sword', 'damage'], ['Brannoc', 'shield', 'tank'], ['Maela', 'staff', 'healer'], ['Tamsin', 'bow', 'damage']];
@@ -137,6 +137,7 @@ const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Al
   if (home) Object.assign(e.party, { hunt: home, hunt_risk: theirs, leader_seat: 1, members: e.party.members.map((m) => ({ ...m, hunting: m.seat > 0 })) });   // home, another player's heroes hunt on
   const at = stepOf('mosslight_glade', 14);
   e.danger = { risk, limit: risk === 'bold' ? 35 : 25, held: { mosslight_glade: at }, deepest: { mosslight_glade: stepOf('mosslight_glade', 16) }, deaths: { mosslight_glade: [stepOf('mosslight_glade', 19), Date.parse(e.now) - 3 * 3600e3] }, ...(now ? { playing: { hunt: now, from: risk, risk, limit: risk === 'bold' ? 35 : 25, start: stepOf(now, 10), step: at, cool: 0 } } : {}) };
+  for (const h of known) e.danger.deepest[h] = 0;   // hunted before: its Depth Limit is the one set, never a new ground's 25
   e.hunt_bests = { min_ms: 600000, grounds: { mosslight_glade: { party: { xp_h: 71200, balance_h: 9100, supply_h: 1240, deep: stepOf('mosslight_glade', 18) } } } };
   if (both) e.hunt_bests.grounds.mosslight_glade.solo = { xp_h: 30100, balance_h: 2200, supply_h: 310, deep: stepOf('mosslight_glade', 6) };   // hunted alone too: the party's record still counts
   if (tower !== null) {   // the Burning Tower's section: this hero's best floor there, and the Level its door asks
@@ -235,10 +236,11 @@ async function pure(base = ROOT) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
   const { dropScale, oddsAt, sealOf } = await imp('src/shell/loot-odds.js'), { lossPct, threatOf } = await imp('src/shell/ground-danger.js');
   const fails = [], bad = (id, what, v) => fails.push(id + ' ' + what + ' ' + JSON.stringify(v));
-  const { dangerSays, dangerTip } = await imp('src/shell/windows/danger-words.js'), { GROUND_DANGER } = await imp('src/data/ground-danger.js');
+  const { dangerSays, dangerTip, earlyOf } = await imp('src/shell/windows/danger-words.js'), { GROUND_DANGER } = await imp('src/data/ground-danger.js');
   for (const hunt of Object.keys(DANGER_GROUNDS)) {
     const row = GROUND_DANGER[hunt], says = dangerSays(hunt), tip = dangerTip(hunt), pct = (pm) => '+' + Math.round(pm / 10) + '%';
-    if (!row !== !says || !row !== !tip) bad('HU-26', hunt + ' and its danger', [says, tip]);
+    /* the first three grounds hit harder down to a Depth and roll no loot against it (2026-12-30): their line is danger-words.js earlyOf's */
+    if ((!row && !earlyOf(hunt)) !== !says || !says !== !tip) bad('HU-26', hunt + ' and its danger', [says, tip]);
     else if (row && (/depth\.|\{|undefined|NaN/.test(says + tip) || ![...new Set(Object.values(row.hits).map(String))].every((p) => tip.includes(p.split(',').map(pct).join(' / '))))) bad('HU-26', hunt + "'s numbers", tip);
   }
   for (const hunt of Object.keys(DANGER_GROUNDS)) for (const n of [1, 4]) {
@@ -1077,7 +1079,7 @@ async function checks(overrides, shots, opts) {
       await done('HU-47', it);
     }
     if (runs('HU-51')) for (const [w, h] of [[1366, 641], [1280, 593]]) await Promise.all(['en', 'pt-BR', 'pl-PL'].map(async (lang) => {
-      const it = await show({ width: w, height: h }, { now: 'bellstone_cut', risk: 'bold', level: 40, lang }), { page } = it, at = 'HU-51 Bold at ' + w + 'x' + h + ' in a hunt ' + lang;
+      const it = await show({ width: w, height: h }, { now: 'bellstone_cut', risk: 'bold', level: 40, lang, known: ['hasks_ford'] }), { page } = it, at = 'HU-51 Bold at ' + w + 'x' + h + ' in a hunt ' + lang;
       {
         if (!(await wait(page, (q) => { const e = document.querySelector(q + '.hf-pen'); return !!e && !e.hidden; }, W, 6000))) fails.push('HU-51 CONTROL: Bold shows no cost ' + lang);
         await page.waitForTimeout(600);
@@ -1114,7 +1116,7 @@ async function checks(overrides, shots, opts) {
       await done('HU-50', it);
     }
     if (runs('HU-52')) {
-      const it = await show(SIZES[1], { now: 'mosslight_glade', risk: 'bold' }), { page } = it;
+      const it = await show(SIZES[1], { now: 'mosslight_glade', risk: 'bold', known: ['bellstone_cut'] }), { page } = it;
       if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push('HU-52 CONTROL: the window did not open');
       else {
         await page.click(W + '.hw-hunt-enter');
@@ -1458,7 +1460,7 @@ const MUTANTS = [
   ['HU-26 every plate past Depth 25 says the same', 'src/shell/windows/depth-limit.js', "n > WARNED ? 'depth.higher_risk' : 'depth.death_possible'", "'depth.death_possible'"],
   ['HU-26 the ground\'s danger is not named', 'src/shell/windows/hunts-depth.js', "prop(row, 'hidden', !says);", "prop(row, 'hidden', true);"],
   ['HU-26 the danger starts at the wrong Depth', 'src/shell/windows/danger-words.js', 'n: from + 1 }) : ', 'n: from }) : '],
-  ['HU-26 the danger stands on Steady', 'src/shell/windows/hunts-depth.js', "risk === 'bold' ? hunt : ''", 'hunt'],
+  ['HU-26 the danger stands on Steady', 'src/shell/windows/hunts-depth.js', "risk === 'bold' || earlyOf(hunt) ? hunt : ''", 'hunt'],
   ['pure: HU-26 a ground with no danger has one', 'src/shell/windows/danger-words.js', "from + 1 }) : '';", "from + 1 }) : 'Danger';"],
   ['HU-26 the bar stops at Depth 20', 'src/shell/windows/depth-bits.js', '  return { of, limit, levels,', '  return { of: DEPTHS, limit, levels,'],
   ['HU-3 the bar\'s words name the wrong Depth', 'src/shell/windows/hunts-depth.js', "t('depth.intro', { n: SAFE_DEPTH })", "t('depth.intro', { n: 20 })"],

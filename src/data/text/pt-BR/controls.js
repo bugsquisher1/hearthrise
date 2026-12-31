@@ -23,7 +23,7 @@ export const CONTROLS = {
   enter: 'Entrar',
   key_enter: 'Enter',
   enter_anyway: 'Entrar mesmo assim',
-  enter_with_party: 'Entrar com o Grupo',
+  enter_with_party: 'Iniciar Caçada',
   set_anyway: 'Definir mesmo assim',
   sure: 'Confirmar',
   pay_ask: 'Pagar {price}? Você fica com {left}.',

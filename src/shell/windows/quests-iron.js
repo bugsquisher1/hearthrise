@@ -18,6 +18,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { IK } from '../../render/iron-kit.js';
 import { marked } from '../../render/coach-marks.js';
 import { claimHere, inTownOnly } from '../quest-door.js';
+import { statLines } from '../bag-model.js';
 import { itemIconHtml, itemNameFor } from '../widgets/bits.js';
 import { hideTip, showTip } from './item-tip.js';
 
@@ -46,7 +47,7 @@ function listHtml(o) {
 const rewardHtml = (ctx, p) => '<li><span class="ik-sock v' + (p.item.length % 3) + '" data-hs-act="ql-item" data-item="' + esc(p.item) + '">' + itemIconHtml(ctx.glyphs, p.item) + (p.qty > 1 ? '<span class="ik-q">' + whole(p.qty) + '</span>' : '') + '</span><b>'
   + esc(itemNameFor(p.item, p.qty)) + '</b></li>';
 const pickHtml = (ctx, p, picked) => '<li><button type="button" class="ql-pick" data-hs-act="pick" data-item="' + esc(p.item) + '" data-slot="' + p.slot + '" aria-pressed="' + (p.slot === picked) + '"><span class="ik-sock">'
-  + itemIconHtml(ctx.glyphs, p.item) + '</span><b>' + esc(itemNameFor(p.item, 1)) + '</b><small>' + esc(nameOf(p.cs) || '') + '</small></button></li>';
+  + itemIconHtml(ctx.glyphs, p.item) + '</span><b>' + esc(itemNameFor(p.item, 1)) + '</b><small>' + esc(nameOf(p.cs) || '') + '</small>' + statLines(p.item).slice(0, 4).map((l) => '<small class="ql-stat">' + esc(l.label) + ' <i>' + esc(l.text) + '</i></small>').join('') + '</button></li>';
 
 function pageHtml(ctx, o, q, picks, picked) {
   const past = o.past.includes(q), later = o.later.includes(q), pays = past || later ? [] : paysOf(q), done = past || q.done, wait = later ? o.waits(q) : '';

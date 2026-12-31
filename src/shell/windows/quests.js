@@ -27,6 +27,7 @@ import { itemIconHtml, itemNameFor } from '../widgets/bits.js';
 import { asks, COMPUTER_QUERY, uiIron } from '../../render/ui-skin.js';
 import { phoneLook } from '../../render/phone-look.js';
 import { actQuestLog, patchQuestLog, questLogHtml } from './quests-iron.js';
+import { statLines } from '../bag-model.js';
 
 const sc = { pending: false, msg: '', id: null };
 let picked = null;   // the hero whose piece is picked, where a reward is one of several
@@ -37,7 +38,7 @@ function openRow(ctx, q) {
   return '<li class="hq-row' + (q.done ? ' is-done' : '') + '">' + (pays.length && !picks.length ? itemIconHtml(ctx.glyphs, pays[0].item) : '') + '<span class="hq-what"><b>' + esc(t('quests.one_' + q.id + '_t')) + '</b><span>' + esc(t('quests.one_' + q.id + '_g')) + '</span><small>'
     + esc((picks.length ? t('quests.choose_one') : givesWords(q)) + (waits ? '. ' + t('quests.in_town') : '')) + '</small></span>'
     + (claim || (def.leads && !waits) ? '<button type="button" class="hh-tool" data-hs-act="' + (claim ? 'claim' : 'view') + '" data-quest="' + q.id + '"' + (sc.pending || (picks.length && !picks.some((p) => p.slot === picked)) ? ' disabled' : '') + '>' + esc(t(claim ? 'quests.claim' : 'tasks.view')) + '</button>' : '')
-    + (picks.length ? '<span class="hq-picks">' + picks.map((p) => '<button type="button" class="hq-pick" data-hs-act="pick" data-slot="' + p.slot + '" aria-pressed="' + (p.slot === picked) + '">' + itemIconHtml(ctx.glyphs, p.item)
+    + (picks.length ? '<span class="hq-picks">' + picks.map((p) => '<button type="button" class="hq-pick" data-hs-act="pick" data-slot="' + p.slot + '" aria-pressed="' + (p.slot === picked) + '" title="' + esc(statLines(p.item).map((l) => l.label + ' ' + l.text).join('\n')) + '">' + itemIconHtml(ctx.glyphs, p.item)
       + '<b>' + esc(itemNameFor(p.item, 1)) + '</b><small>' + esc(nameOf(p.cs) || '') + '</small></button>').join('') + '</span>' : '') + '</li>';
 }
 const nameRow = (q, end) => '<li class="hq-row is-name"><b>' + esc(t('quests.one_' + q.id + '_t')) + '</b><span>' + esc(end) + '</span></li>';

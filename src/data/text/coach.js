@@ -163,7 +163,7 @@ export const COACH_TEXT = Object.freeze({
   recruit_town_in: 'Party Roles: one Tank, one Healer, the rest DPS.',
   next_recruit_town: 'Recruit Heroes',
   go_below: 'Later hunts start from the Hunts window.',
-  go_below_in: 'Press Enter with Party.',
+  go_below_in: 'Press Start Hunt.',
   /* a finished trade job holds its hero until it is collected: the server refuses a hunt while the job is unsettled (trade_job_open), and its own
      sweep collects a finished job within about a minute (1073-k1-job-slice.sql section 5), so the line never says "until you do" */
   job_due_title: 'Job Complete',

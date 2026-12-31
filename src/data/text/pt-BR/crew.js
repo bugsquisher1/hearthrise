@@ -186,7 +186,7 @@ export const CREW = {
   cl_found: 'Fundar um Clã',
   cl_officers: 'Oficiais',
   cl_membership: 'Entrada',
-  cl_active: 'Caçaram em 3 Dias',
+  cl_active: 'Caçaram nos Últimos 3 Dias',
   cl_no_match: 'Nenhum Clã Encontrado',
   cl_none: 'Nenhum Clã',
   cl_asked: 'Pedido Enviado',

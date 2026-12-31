@@ -937,7 +937,8 @@ const ARMS = {
     const hist = ((await as(db, C, 'select public.hr_chat_recent(0)')).lines || []).filter((l) => l.channel === 'clan:' + clan);
     const { lineOf } = await import(pathToFileURL(join(ROOT, 'src/social/chat-lines.js')).href);
     const read = hist.map((h) => lineOf(h)).map((l) => (l.system ? 'system: ' : 'said by ' + l.name + ': ') + l.parts.map((p) => p.text).join(''));
-    if (read.join('|') !== 'system: Probe Officer claimed leadership of the clan. Probe Gone was away for 15 days.') bad.push('the clan chat reads ' + JSON.stringify(read));
+    const claims = read.filter((l) => !/ joined the clan\.$/.test(l));   // a join is said too (3900-clan-doors.sql)
+    if (claims.join('|') !== 'system: Probe Officer claimed leadership of the clan. Probe Gone was away for 15 days.') bad.push('the clan chat reads ' + JSON.stringify(read));
     if (Number(await one(db, `select count(*) from public.clan_ledger where clan_id = $1 and user_id = $2 and kind = 'role' and item_id = 'leader_claim' and qty = 15`, [clan, B])) !== 1) bad.push('the claim is not journalled');
     /* a member of a month at 28 days */
     await db.query(`update public.clan_members set joined_at = now() - interval '30 days' where user_id = $1`, [C]);

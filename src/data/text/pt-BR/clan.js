@@ -83,7 +83,7 @@ export const CLAN = {
   requests_alert: { one: '1 pedido para entrar em {name}', other: '{count} pedidos para entrar em {name}' },
   accepted_alert: '{by} aceitou o pedido para entrar em {name}',
   claim_alert: 'O líder de {name} está ausente. Você pode assumir a liderança.',
-  joined_alert: '{by} entrou em {name}',
+  joined_alert: '{by} entrou no clã {name}',
   open_alert: { one: '1 clã aberto tem membros ativos', other: '{count} clãs abertos têm membros ativos' },
   map_alert: 'Mapa rasgado encontrado por {by}',
   found_alert: 'Tesouro do clã encontrado por {by}',

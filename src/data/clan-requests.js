@@ -12,6 +12,8 @@ export const CLAN_REQUESTS = Object.freeze({
   bookMax: 1250,      // the dearest single item that can be asked for
   qtyMax: 2000,
   asksDay: 4,         // requests an account posts in a day
+  rareHours: 4,       // a find rarer than one in this many hunted hours cannot be asked for: `never` lists them, held by tests/clan-requests-db.mjs
+  never: Object.freeze(['hall_key', 'rooks_whistle', 'seam_jasper', 'alpha_fang', 'verdigris_cake', 'road_carnelian', 'bear_claw', 'mosslight_clump', 'crown_shard', 'rat_kings_knot', 'den_knot', 'queens_comb']),
   youngDays: 3,       // an account sends nothing until this long after its first hero was made; it may ask from the start
 });
 /** The amounts the page offers; the server takes any whole number up to the limits. */

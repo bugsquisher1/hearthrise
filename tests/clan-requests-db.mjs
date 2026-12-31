@@ -10,11 +10,11 @@
 //
 // mutant-anchors: supabase/migrations/3903-clan-requests.sql src/data/clan-requests.js
 //
-//   CQ-DATA  the server's rule is the data's, number for number; every good is one the page can name
+//   CQ-DATA  the server's rule is the data's, number for number; every good is one the page can name, no rare find among them
 //   CQ-OFF   the switch as it ships: nothing in the roster, all four presses refused
 //   CQ-MOVE  a give takes from one Storage exactly what it puts in the other, never more than is wanted or held; a key sent again moves nothing; both sides journalled
 //   CQ-CAP   neither side passes the day's worth, whoever sends, and leaving the clan resets nothing
-//   CQ-SHUT  a locked item, an account under three days old, one's own request, another clan's, a cancelled one and an asker who left are refused and move nothing
+//   CQ-SHUT  a locked item, an account under three days old, one's own request, another clan's, a cancelled one, a banned asker and one who left are refused and move nothing
 //   CQ-PAGE  the page's own reader (clan-supply.js) offers what the server then sends
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -23,6 +23,9 @@ import { isMain } from './_is-main.mjs';
 import { bootReplay, closeReplays } from './schema-replay.mjs';
 import { CLAN_REQUESTS } from '../src/data/clan-requests.js';
 import { ITEMS } from '../src/data/items.js';
+import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
+import { MONSTERS } from '../src/data/monsters.js';
+import { hoursOf, rowChance } from '../src/core/drop-rate.js';
 import { mostFor, supplyOf } from '../src/session/clan-supply.js';
 import { H, as, bossFour, idem, num } from './_boss-four.mjs';
 
@@ -41,9 +44,17 @@ async function guard(boot) {
   await H.pinDice(db);
   const r = (await q(db, 'select * from public.hr_clan_request_rule where id'))[0];
   for (const [k, v] of Object.entries({ switch_id: c.switch, hours: c.hours, day_value: c.dayValue, book_max: c.bookMax, qty_max: c.qtyMax, asks_day: c.asksDay, young_days: c.youngDays })) if ((typeof v === 'number' ? Number(r[k]) : r[k]) !== v) bad.push('CQ-DATA the rule\'s ' + k + ' is ' + r[k] + ', the data says ' + v);
-  const goods = await q(db, 'select item_id, worth from public.hr_clan_request_goods()'), odd = goods.filter((g) => !ITEMS[g.item_id] || !(Number(g.worth) > 0)).map((g) => g.item_id);
+  const goods = await q(db, 'select item_id, worth from public.hr_clan_supply_goods()'), odd = goods.filter((g) => !ITEMS[g.item_id] || !(Number(g.worth) > 0)).map((g) => g.item_id);
   const shop = await q(db, 'select item_id, max(price)::int p from public.hr_shop_supply_offers group by 1'), cheap = shop.filter((o) => goods.some((g) => g.item_id === o.item_id && Number(g.worth) < o.p)).map((o) => o.item_id);
   if (cheap.length) bad.push('CQ-DATA worth less here than in the Shop: ' + cheap.slice(0, 5));
+  /* a rare find is not a supply: none under the data's hours is a good, and the list holds nothing else */
+  const hours = {}, note = (id, h) => { if (h > 0 && !(hours[id] < h)) hours[id] = h; };
+  for (const g of Object.values(HUNT_GROUNDS)) {
+    for (const r of g.drops || []) note(r.id, hoursOf(rowChance(r, null, g), null, g));
+    for (const m of new Set(g.route.flatMap((p) => (g.pockets[p].pack || g.pockets[p].spawns).map((s) => s.monster)))) for (const r of MONSTERS[m].drops || []) note(r.id, hoursOf(rowChance(r, m, g), m, g));
+  }
+  const rare = goods.filter((g) => hours[g.item_id] > c.rareHours).map((g) => g.item_id), idle = c.never.filter((i) => !(hours[i] > c.rareHours));
+  if (rare.length || idle.length || JSON.stringify([...r.never].sort()) !== JSON.stringify([...c.never].sort())) bad.push('CQ-DATA rarer than one in ' + c.rareHours + ' h yet a good: ' + rare + '; listed and not rare: ' + idle);
   if (odd.length) bad.push('CQ-DATA goods the page cannot name: ' + odd.slice(0, 5));
 
   for (const u of [A, B, C, D]) await hero0(db, M, u, { level: 25, inv: { cooked_shrimp: 5 }, gold: 1000 });
@@ -90,7 +101,7 @@ async function guard(boot) {
   if (by[A] !== 100 || by[B] !== -93 || by[C] !== -7) bad.push('CQ-MOVE the ledger reads ' + JSON.stringify(by));
 
   /* the day's worth, on both sides */
-  const got = async (u) => num(db, 'select public.hr_clan_request_day($1::uuid, false)', [u]), went = async (u) => num(db, 'select public.hr_clan_request_day($1::uuid, true)', [u]);
+  const got = async (u) => num(db, 'select coalesce(sum(worth), 0) from public.hr_clan_request_gives where asker_id = $1', [u]), went = async (u) => num(db, 'select coalesce(sum(worth), 0) from public.hr_clan_request_gives where giver_id = $1', [u]);
   if ((await ask(db, A, it, dayN + 1)).error !== 'clan_request_large') bad.push('CQ-CAP a request over the day\'s worth stands');
   await ask(db, A, it, dayN);
   const second = await openId(db, A);
@@ -105,6 +116,19 @@ async function guard(boot) {
   await ask(db, D, it, dayN);
   const over = await give(db, B, await openId(db, D), dayN);
   if (await went(B) > c.dayValue || await went(B) < sentB) bad.push('CQ-CAP after a change of clan the day holds ' + await went(B) + ' of ' + c.dayValue + ', it sent ' + JSON.stringify(over.paid || over.error));
+  /* an asker banned: off the list, and nothing reaches it */
+  await db.query('delete from public.hr_clan_requests where user_id = $1', [C]);
+  await ask(db, C, it, 10);
+  await stock(db, A, it, 100);
+  await db.query("insert into public.hr_bans (user_id) values ($1)", [C]);
+  const barred = await give(db, A, await openId(db, C), 5);
+  if (barred.error !== 'clan_request_gone' || (await viewOf(db, A)).list.length) bad.push('CQ-SHUT a banned asker got ' + JSON.stringify(barred.paid || barred.error) + ', listed: ' + (await viewOf(db, A)).list.length);
+  await db.query('delete from public.hr_bans where user_id = $1', [C]);
+  await cancel(db, C);
+  /* what moved is kept when the request goes */
+  const kept = await num(db, 'select count(*) from public.hr_clan_request_gives');
+  await db.query('delete from public.hr_clan_requests where user_id = $1', [A]);
+  if (await num(db, 'select count(*) from public.hr_clan_request_gives') !== kept) bad.push('CQ-CAP a request deleted takes the record of what moved');
   /* an asker who left */
   await ask(db, C, it, 10);
   const gone = await openId(db, C);
@@ -125,10 +149,12 @@ const MUTANTS = [
   { name: 'a give makes goods', fn: G, find: 'set qty = x.qty - v_n', repl: 'set qty = x.qty - 0 * v_n', want: /CQ-MOVE one key/ },
   { name: 'a repeat moves again', fn: G, find: 'if v_r is not null then', repl: 'if false then', want: /CQ-MOVE|CQ-THREW/ },
   { name: 'more goes than is wanted', fn: G, find: 'least(p_qty, q.qty - q.given,', repl: 'least(p_qty,', want: /CQ-MOVE|CQ-THREW/ },
-  { name: 'the receiver\'s day has no end', fn: G, find: "when r.day_value - public.hr_clan_request_day(q.user_id, false) < v_worth then 'clan_got_cap'", repl: "when false then 'clan_got_cap'", want: /CQ-CAP/ },
-  { name: 'the sender\'s day is not read', fn: 'public.hr_clan_request_day(uuid,boolean)', find: 'then g.giver_id = p_user', repl: 'then false', want: /CQ-CAP/ },
+  { name: 'the receiver\'s day has no end', fn: G, find: "when r.day_value - public.hr_clan_supply_day(q.user_id, false) < v_worth then 'clan_got_cap'", repl: "when false then 'clan_got_cap'", want: /CQ-CAP/ },
+  { name: 'the sender\'s day is not read', fn: 'public.hr_clan_supply_day(uuid,boolean)', find: 'then g.giver_id = p_user', repl: 'then false', want: /CQ-CAP/ },
+  { name: 'a banned asker receives', fn: G, find: 'not public.hr_admitted(q.user_id) or', repl: '', want: /CQ-SHUT a banned/ },
+  { name: 'a rare find is a good', sql: "update public.hr_clan_request_rule set never = '{}'", want: /CQ-DATA rarer/ },
   { name: 'a lock is passed over', fn: G, find: 'and x.locked)', repl: 'and false)', want: /CQ-SHUT a locked/ },
-  { name: 'a new account sends', fn: G, find: 'when public.hr_clan_request_opens(v_uid) > now() then', repl: 'when false then', want: /CQ-SHUT an account made today/ },
+  { name: 'a new account sends', fn: G, find: 'when public.hr_clan_supply_opens(v_uid) > now() then', repl: 'when false then', want: /CQ-SHUT an account made today/ },
   { name: 'one\'s own request pays', fn: G, find: 'when q.user_id = v_uid then', repl: 'when false then', want: /CQ-SHUT one/ },
 ];
 

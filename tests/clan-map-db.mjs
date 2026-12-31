@@ -16,7 +16,7 @@
 //   CP-KEPT   a member reads its own scraps and who holds the rest; the creature is nowhere in the answer; shared, every member reads them, the page's own reader too
 //   CP-DIG    a dig counts the engine's own defeats from the press on, hunted with the browser closed and with it open, and nothing from before
 //   CP-CHEST  the right creature pays each member who took part once, to Storage, journalled; a repeat replays, a second key gets nothing; a member who did nothing gets none;
-//             a member who left still collects; no second chest inside the hours the rule names, whatever the clan
+//             a member who left still collects; a disbanded clan's chests stay on record; no second chest inside the hours the rule names, whatever the clan
 //   CP-DOORS  a clan card counts who hunted lately, the active clan is first, an account in none is told how many are open, a new member is said in the chat
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -120,6 +120,10 @@ async function huntArm(boot) {
   let m = await mapNow(db);
   if (!m || await num(db, 'select count(*) from public.hr_clan_maps') !== 1 || await lines(db, 'found a torn map.') !== 1) { bad.push('CP-DIG a hunt found no map, or two'); return bad; }
 
+  /* the finder's own data download */
+  const find = (v) => (v && typeof v === 'object' ? v.hr_clan_maps || Object.values(v).map(find).find(Boolean) : null), rows = find(await as(db, m.found_by, 'select public.hr_account_export()')) || [];
+  if (rows.length !== 1 || rows[0].found_hunt !== m.found_hunt || rows[0].monster_id) bad.push('CP-KEPT the finder\'s data download reads ' + JSON.stringify(rows).slice(0, 200));
+
   /* kept until shared */
   const sees = async (u) => { const raw = (await rosterOf(db, u)).map; return { raw, page: mapOf(raw) }; };
   const a0 = await sees(A), held = await q(db, 'select n, user_id from public.hr_clan_map_scraps where map_id = $1 order by n', [m.id]);
@@ -169,13 +173,16 @@ async function huntArm(boot) {
     if (again.replayed !== true || more.error !== 'nothing_to_claim' || await stored(u, owed.item) !== n0 + CLAN_MAP.caches) bad.push('CP-CHEST ' + NAMES[u] + ' was paid ' + (await stored(u, owed.item) - n0));
     if (await num(db, "select count(*) from public.player_ledger where user_id = $1 and intent = 'clan_map_collect'", [u]) !== 1) bad.push('CP-CHEST the journal has not one row for ' + NAMES[u]);
   }
+  /* the clan disbanded: who was paid, and when, outlives it (security read, 2026-12-31) */
+  await db.query('delete from public.clan_members where clan_id = $1', [clan]);
+  await db.query('delete from public.clans where id = $1', [clan]);
+  if (await num(db, 'select count(*) from public.hr_clan_map_chests where user_id = any ($1::uuid[])', [[A, B]]) !== 2) bad.push('CP-CHEST the clan disbanded took its chests\' record with it');
   /* a second clan the same day */
   const second = await clanOf(db, 'Otherhall', A, D).catch(() => null) || await one(db, "select id from public.clans where name = 'Otherhall'");
   const id = await one(db, `insert into public.hr_clan_maps (clan_id, monster_id, foes, found_hunt, ends) values ($1, $2, $3::text[], $4, now() + interval '1 day') returning id`, [second, right, pool, ROOM]);
   await db.query("insert into public.hr_clan_map_scraps (map_id, n, fact, value, user_id, name, shared_at, by_holder) values ($1, 1, 'ability', 'yes', $2, 'x', now(), true)", [id, A]);
   await db.query('select public.hr_clan_map_close($1::uuid, $2::uuid)', [id, A]);
   if (await num(db, 'select count(*) from public.hr_clan_map_chests where user_id = $1', [A]) !== 1) bad.push('CP-CHEST a second clan the same day is a second chest');
-  void clan;
   return bad;
 }
 
@@ -189,6 +196,8 @@ const MUTANTS = [
   { name: 'a held scrap is read by all', arm: 'hunt', fn: F('view', 'uuid,uuid'), find: 'when s.shared_at is not null or s.user_id', repl: 'when true or s.user_id', want: /CP-KEPT a member reads/ },
   { name: 'the open map names its creature', arm: 'hunt', fn: F('view', 'uuid,uuid'), find: 'case when m.closed_at is not null then m.monster_id end', repl: 'm.monster_id', want: /CP-KEPT the open map/ },
   { name: 'defeats from before the press count', arm: 'hunt', fn: F('have', 'uuid,text,jsonb'), find: '- coalesce((p_base', repl: '- 0 * coalesce((p_base', want: /CP-DIG defeats from before/ },
+  { name: 'the data download names the creature', arm: 'hunt', sql: "update public.hr_account_data_map set redact = '{}' where tbl = 'hr_clan_maps' and col = 'found_by'", want: /CP-KEPT the finder/ },
+  { name: 'a disbanded clan forgets its chests', arm: 'hunt', sql: 'alter table public.hr_clan_maps drop constraint hr_clan_maps_clan_id_fkey, add constraint hr_clan_maps_clan_id_fkey foreign key (clan_id) references public.clans (id) on delete cascade', want: /CP-CHEST the clan disbanded/ },
   { name: 'who did nothing is paid', arm: 'hunt', fn: F('close', 'uuid,uuid'), find: 'and s.by_holder and', repl: 'and', want: /CP-CHEST a member who shared nothing/ },
   { name: 'a second clan is a second chest', arm: 'hunt', fn: F('close', 'uuid,uuid'), find: 'and not exists (select 1 from public.hr_clan_map_chests h where', repl: 'and not exists (select 1 from public.hr_clan_map_chests h where false and', want: /CP-CHEST a second clan/ },
   { name: 'a chest is paid on every press', arm: 'hunt', fn: F('collect', 'integer,uuid'), find: 'set paid_at = now()', repl: 'set paid_at = null', want: /CP-CHEST/ },
@@ -206,7 +215,9 @@ async function main() {
     const pick = (process.argv.find((a) => a.startsWith('--mutant=')) || '').slice(9), list = MUTANTS.filter((m) => (!pick || m.name.includes(pick)) && (!only || m.arm === only));
     for (const m of list) {
       const boot = async () => {
-        const b = await bootReplay(), def = String(await one(b.db, 'select pg_get_functiondef($1::regprocedure)', [m.fn])).replace(/\r/g, ''), at = [m.find, m.alt].find((f) => f && def.includes(f));
+        const b = await bootReplay();
+        if (m.sql) { await b.db.exec(m.sql); return b; }
+        const def = String(await one(b.db, 'select pg_get_functiondef($1::regprocedure)', [m.fn])).replace(/\r/g, ''), at = [m.find, m.alt].find((f) => f && def.includes(f));
         if (!at) throw new Error('HARNESS: ' + m.fn + ' has no ' + JSON.stringify(m.find.slice(0, 70)));
         await b.db.exec(m.cut ? def.replace(/perform public\.hr_clan_notice\([^;]*;/, 'null;') : def.replace(at, () => m.repl));
         return b;

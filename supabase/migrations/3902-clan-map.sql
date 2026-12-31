@@ -38,7 +38,7 @@ end $mig$;
 -- ── §1 THE TABLES ────────────────────────────────────────────────────────────
 create table if not exists public.hr_clan_maps (
   id          uuid primary key default gen_random_uuid(),
-  clan_id     uuid not null references public.clans (id) on delete cascade,
+  clan_id     uuid references public.clans (id) on delete set null,   -- a map outlives its clan: the chests, the digs and each account's hours between chests hang from it
   monster_id  text not null,
   foes        text[] not null,
   found_by    uuid references auth.users (id) on delete set null,
@@ -108,7 +108,7 @@ insert into public.hr_feature_switches (switch_id, scope, note) values
 insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, why) values
   ('hr_clan_maps', 'id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
   ('hr_clan_maps', 'clan_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
-  ('hr_clan_maps', 'found_by', 'clear', 'own', '{found_name}', '{}', 'The map they found. The clan''s row stays without the id or the name.'),
+  ('hr_clan_maps', 'found_by', 'clear', 'own', '{found_name}', '{monster_id}', 'The map they found, never the creature it leads to. The clan''s row stays without the id or the name.'),
   ('hr_clan_maps', 'won_by', 'clear', 'own', '{won_name}', '{}', 'The map they solved. The clan''s row stays without the id or the name.'),
   ('hr_clan_map_scraps', 'map_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
   ('hr_clan_map_scraps', 'user_id', 'clear', 'own', '{name}', '{}', 'The scrap they hold. The clan''s row stays without the id or the name.'),

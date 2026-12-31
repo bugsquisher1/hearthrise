@@ -90,7 +90,7 @@ async function presses(open, fails, shot) {
     const foe = o.page.locator(W + '.so-foe').nth(2), id = await foe.getAttribute('data-id'), name = await foe.getAttribute('aria-label');
     await foe.click(); await o.page.waitForTimeout(300);
     const side = await o.words('.so-cm-side');
-    if (!side.includes(name) || !/Weak to|Resists/.test(side) || !/Defeats to Dig 300/.test(side)) fails.push('CM-3 ' + name + ' picked reads ' + JSON.stringify(side));
+    if (!side.includes(name) || !/Weak to|Resists/.test(side) || !/Defeats Required 300/.test(side)) fails.push('CM-3 ' + name + ' picked reads ' + JSON.stringify(side));
     await o.click('[data-hs-act="cm-dig"]');
     const b = o.sent('hr_clan_map_dig');
     if (b.length !== 1 || b[0].p_monster !== id) fails.push('CM-3 Start Dig sent ' + JSON.stringify(b));
@@ -138,7 +138,7 @@ async function doors(open, fails, shot) {
     await wait(f.page, (q) => !!document.querySelector(q + '.so-mem.is-clan'), W, 5000);
     await f.click('.so-mem.is-clan');
     const page = await f.words('.so');
-    if (!/Hunted in 3 Days\s*4/i.test(page)) fails.push('CM-5 a clan picked reads ' + JSON.stringify(page));
+    if (!/Hunted in Last 3 Days\s*4/i.test(page)) fails.push('CM-5 a clan picked reads ' + JSON.stringify(page));
     await shot(f.page, 'clan-map-find');
   }
   await f.done();

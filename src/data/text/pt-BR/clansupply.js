@@ -13,7 +13,7 @@ export const CLAN_SUPPLY_TEXT = {
   progress: '{n} / {of}',
   senders: 'Enviado Por',
   today: 'Limites Diários',
-  opens: 'Envio Abre em',
+  opens: 'Envio Liberado em',
   sent: 'Enviado Hoje',
   got: 'Recebido Hoje',
   give: 'Enviar {n}',

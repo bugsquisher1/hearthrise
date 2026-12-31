@@ -92,7 +92,7 @@ export const clanMap = (stand, base = roster('leader')) => () => {
     foes: MAP_FOES.map((f, i) => ({ ...f, out: all && i % 4 === 1 })), digs: all ? [{ name: 'Orla', me: false, foe: MAP_FOES[1].id, kills: 300, have: 300, verdict: 'ground' }, { name: 'Maela', me: true, foe: it.id, kills: 300, have: stand === 'won' ? 300 : 142, verdict: stand === 'won' ? 'found' : null }] : [] };
   return { ...base, map: { owed: stand === 'won' ? { item: 'cache_hasks_ford', qty: 3 } : null, caches: 3, cache: 'cache_hasks_ford', members: 2, now_ms: now, dig_at_ms: null, active: 4, low: false, level: 12, next_ms: open ? null : now + 40 * H, map } };
 };
-/** SUPPLY REQUESTS as hr_clan_requests_view sends them (3903-clan-requests.sql), on a roster: 'open' clan mates ask and the viewer holds some of it, 'mine' the
+/** SUPPLY REQUESTS as hr_clan_supply_view sends them (3903-clan-requests.sql), on a roster: 'open' clan mates ask and the viewer holds some of it, 'mine' the
     viewer asked too, 'none' nobody asks, 'spent' the viewer has sent all a day allows, 'young' its account may not send yet. */
 export const clanSupply = (stand, base = roster('leader')) => () => {
   const now = AT, H = 3600000, ask = (n, name, item, qty, given, worth, have, o = {}) => ({ id: id(n), name, me: false, item, qty, given, worth, ends_ms: now + (50 - n / 5) * H, have, room: 30000, gives: given ? [{ name: 'Orla', qty: given }] : [], ...o });

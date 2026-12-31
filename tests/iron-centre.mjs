@@ -363,7 +363,8 @@ const LIFTS = async (id) => {
   const held = w.style.maxHeight, wait = (ms) => new Promise((ok) => setTimeout(ok, ms)); let n = 0;
   const eye = new MutationObserver((l) => { n += l.filter((m) => m.target === w).length; }); eye.observe(w, { attributes: true, attributeFilter: ['style'] });
   const turn = () => w.querySelector('.cfa-list').dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true }));
-  const jig = async (k, wheel) => { n = 0; for (let i = 0; i < k; i++) { if (wheel) turn(); by.style.minHeight = 20 + i % 2 * 3 + 'px'; await wait(40); } return n; };
+  const jig = async (k, wheel) => { n = 0; for (let i = 0; i < k; i++) { let drawn = false; requestAnimationFrame(() => { drawn = true; }); by.style.minHeight = 20 + i % 2 * 3 + 'px'; do { if (wheel) turn(); await wait(40); } while (!drawn); } return n; };
+  /* a step lasts until the page has drawn: a pass comes with a frame, and on a slow machine eight steps of 40 ms went by with none, so a fit under the wheel was never seen (53047251943) */
   await jig(4);
   const idle = await jig(8), row = document.createElement('p'); row.style.height = '400px';
   turn(); page.append(row);

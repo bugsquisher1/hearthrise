@@ -30,10 +30,23 @@ export function showLine(root, hunt, beside) {
      2026-12-27). It is put right as the window settles, until the player touches it */
   if (!view || !list || HELD.has(list)) return;
   const mine = {}, off = () => { if (HELD.get(list) === mine) HELD.delete(list); for (const k of TOUCH) root.removeEventListener(k, off, true); };
+  keepLine(view, root, list, hunt, beside);
   HELD.set(list, mine);   // a later line (a region's tab, pressed at once) takes over from this one
   for (const k of TOUCH) root.addEventListener(k, off, true);
   for (const ms of SETTLES) view.setTimeout(() => { if (HELD.get(list) === mine && list.isConnected) reveal(root, hunt, beside); if (ms === SETTLES[SETTLES.length - 1]) off(); }, ms);
 }
+/* The world boss's panel comes with a file of its own, over the list: on a slow line it took the list's room after it had settled and the ground the window
+   opened on stood outside it (2026-12-31). A list that changes size while the player has touched nothing shows its line again. */
+function keepLine(view, root, list, hunt, beside) {
+  if (KEPT.has(list)) KEPT.get(list)();
+  if (typeof view.ResizeObserver !== 'function') return;
+  const seen = new view.ResizeObserver(() => { if (list.isConnected) reveal(root, hunt, beside); else stop(); });
+  const stop = () => { seen.disconnect(); KEPT.delete(list); view.clearTimeout(end); for (const k of TOUCH) root.removeEventListener(k, stop, true); }, end = view.setTimeout(stop, KEEP_MS);
+  KEPT.set(list, stop);
+  for (const k of TOUCH) root.addEventListener(k, stop, true);
+  seen.observe(list);
+}
+const KEPT = new WeakMap(), KEEP_MS = 20000;
 const HELD = new WeakMap(), TOUCH = Object.freeze(['wheel', 'pointerdown', 'keydown', 'touchstart']), SETTLES = Object.freeze([50, 200, 500, 1000]);
 function reveal(root, hunt, beside) {
   const lines = [...root.querySelectorAll('.hw-hunt[data-hunt]:not([hidden])')].filter((e) => e.closest('.hw-hunt-list')), i = lines.findIndex((e) => e.getAttribute('data-hunt') === hunt);

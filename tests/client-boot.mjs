@@ -1672,7 +1672,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         const tab = await ctx.newPage();
         await stubServer(tab, o);
         await tab.goto(base + '/play.html', { waitUntil: 'load' });
-        const reopened = await wait(tab, () => document.querySelector('#panel-world[data-slot="1"]') && Array.from(document.querySelectorAll('.char-tab[data-app="show"] .char-tab-name')).map((n) => n.textContent).join() === 'Tester,Fennick');
+        const reopened = await wait(tab, () => document.querySelector('#panel-world[data-slot="1"]') && Array.from(document.querySelectorAll('.char-tab[data-app="show"] .char-tab-name')).map((n) => n.textContent).join() === 'Tester,Fennick', null, 25000);   // a whole load and two heroes' reads: a busy machine took over 8 s (look 53032091572)
         if (!reopened || await tab.$('.char-list')) fails.push('B-9 a fresh tab did not reopen the device\'s last heroes on Fennick: ' + JSON.stringify(await tab.evaluate(() => ({ shown: (document.querySelector('#panel-world') || { dataset: {} }).dataset.slot,
           tabs: Array.from(document.querySelectorAll('.char-tab[data-app="show"] .char-tab-name')).map((n) => n.textContent), list: Array.from(document.querySelectorAll('.char-row .char-name')).map((n) => n.textContent.trim()) }))));
         await tab.close();

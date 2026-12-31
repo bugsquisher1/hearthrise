@@ -54,7 +54,6 @@ import { towerOf, towerEndsAt } from '../core/hunt/tower.js';
 import { noteGains, noteEnd, noteBoss, hudGainsSince, viewerCoinPm } from './hud-ledger.js';
 import { openEffects, noteEffects, effectsAt } from './effect-ledger.js';
 import { sameHeroes } from './live-setup.js';
-import { charLevelFromXp } from '../core/xp.js';
 import { tankTurnsOf, holdsPackOf } from './pack-hold.js';
 export { tankTurnsOf, holdsPackOf };
 export { worldDiff } from './live-diff.js';   // what a diverged start point differs in: loads with the engine (live-link.js)
@@ -69,6 +68,9 @@ const MAX_SWINGS_PER_CALL = 64;
 const UNKNOWN_PURSE = Number.MAX_SAFE_INTEGER;
 
 const isInt = (v) => Number.isSafeInteger(v);
+const purse = (mi) => Object.assign({}, mi, { gold: isInt(mi.gold) ? mi.gold : UNKNOWN_PURSE });
+/* The Level a hero's side fights at, as the engine reads it at every boundary. */
+const levelIn = (side) => side.member.snapshot(side.member.state).level;
 /* An event drawn on the loot stream this prediction runs on a constant: never shown from here (the server's comes). */
 const predicted = (ev) => !SERVER_ONLY_EVENTS.includes(ev.type);
 /* Each peer's frozenKey by member key: what a commit's hunt_check.peers is judged against (peersStale). */
@@ -184,7 +186,7 @@ export function createLiveEngine(o) {
       fight = fightItems(items, where.ground, live.members);
       sides = live.members.slice().sort((a, b) => (a.key < b.key ? -1 : 1))
         .map((mi) => (mi.frozen ? frozenSide(mi)
-          : memberSide(Object.assign({}, mi, { gold: isInt(mi.gold) ? mi.gold : UNKNOWN_PURSE }), { items: fight })));
+          : memberSide(purse(mi), { items: fight })));
     } catch (e) { return fail('a start point this build cannot read: ' + reasonOf(e)); }
     const unknown = unknownKinds(world, monsters);
     if (unknown.length) return fail('unknown monster ' + unknown.join(', ').slice(0, 120));
@@ -375,7 +377,7 @@ export function createLiveEngine(o) {
      * mid-hunt: the server settles from its world with the new one, so the prediction must restart from it.
      */
     sameSetup: (live) => !!st && !!live && Array.isArray(live.members)
-      && sameHeroes(st.members, live.members, (key) => charLevelFromXp((st.sides.find((x) => String(x.mi.key) === key) || { member: { state: { levelXp: 0 } } }).member.state.levelXp)),
+      && sameHeroes(st.members, live.members, (key) => { const x = st.sides.find((sd) => String(sd.mi.key) === key); return x ? levelIn(x) : 0; }, (m) => levelIn(memberSide(purse(m), { items: st.items }))),
     /** The monsters' spells winding up in the world the prediction starts from, as `spell` events (castsOf): a fresh start draws them. */
     openCasts: () => (st && st.world ? castsOf(st.world, st.next) : []),
     /** Is a prediction running? */

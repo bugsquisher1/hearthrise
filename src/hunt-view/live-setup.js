@@ -13,7 +13,6 @@
 import { frozenKey } from '../core/member.js';
 import { heroAtLevel } from '../core/hunt-spawn.js';
 import { standingBuild } from '../core/roads.js';
-import { charLevelFromXp } from '../core/xp.js';
 
 /* `hero` as it plays at Level `level`. */
 function heroPlays(hero, level) {
@@ -33,11 +32,12 @@ const rowOf = (m, level) => JSON.stringify(m.frozen ? frozenKey(m.frozen) : hero
  * @param {any[]} mine
  * @param {any[]} theirs
  * @param {(key: string) => number} levelOf  a hero's Level in the prediction, by member key
+ * @param {(m: any) => number} levelAt  a start point hero's Level, by the engine
  */
-export function sameHeroes(mine, theirs, levelOf) {
+export function sameHeroes(mine, theirs, levelOf, levelAt) {
   const by = new Map(mine.map((m) => [String(m.key), m]));
   return by.size === theirs.length && theirs.every((m) => {
-    const was = by.get(String(m.key)), level = charLevelFromXp(m.levelXp || 0);
-    return !!was && !was.frozen === !m.frozen && (!!m.frozen || levelOf(String(m.key)) >= level) && rowOf(was, level) === rowOf(m, level);
+    const was = by.get(String(m.key)), level = m.frozen ? 0 : levelAt(m);
+    return !!was && !was.frozen === !m.frozen && levelOf(String(m.key)) >= level && rowOf(was, level) === rowOf(m, level);
   });
 }

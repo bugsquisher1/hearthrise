@@ -121,4 +121,10 @@ export const SIGNATURES = {
   'When an enemy dies within #s of you pulling it, its body explodes, deals #% of its max health as damage to adjacent enemies and resets the cooldown of Reap': 'Gdy wróg ginie w ciągu # s od przyciągnięcia przez ciebie, jego ciało wybucha, zadaje sąsiednim wrogom obrażenia równe #% jego maks. zdrowia i zeruje czas odnowienia zdolności Żniwo',
   '{by} hits every enemy in a line # tiles long': 'Zdolność {by} trafia wszystkich wrogów w linii o długości # pól',
   'Last Page also hits every enemy affected by your Slow Rot or Kindling Page': 'Ostatnia Strona trafia też każdego wroga, na którego działa twój Powolny Rozkład lub Płonąca Strona',
+  'When you use {by}, the cooldown of {move} resets': 'Gdy używasz zdolności {by}, zeruje się czas odnowienia zdolności {move}',
+  'When you use {by}, the next attack from each adjacent enemy deals half damage': 'Gdy używasz zdolności {by}, następny atak każdego sąsiedniego wroga zadaje połowę obrażeń',
+  'When you use {by}, gain a shield equal to #% of your max health': 'Gdy używasz zdolności {by}, zyskujesz tarczę o wartości #% maks. zdrowia',
+  'When you use {by}, the hero you protect takes #% less damage for #s': 'Gdy używasz zdolności {by}, chroniony bohater otrzymuje o #% mniej obrażeń przez # s',
+  'When you use {by} below #% health, the next attack from each adjacent enemy deals half damage': 'Gdy używasz zdolności {by}, mając mniej niż #% zdrowia, następny atak każdego sąsiedniego wroga zadaje połowę obrażeń',
+  'When you use {by}, your next {move} deals double damage': 'Gdy używasz zdolności {by}, następne użycie zdolności {move} zadaje podwójne obrażenia',
 };

@@ -64,6 +64,12 @@ const bossOf = (inst, t) => { const rows = (inst && inst.monsters) || MONSTERS; 
 const holdsToo = (inst, u, row, ctx) => (row.family === undefined || familyOf(ctx.ability) === row.family) && (row.single !== true || singleOf(ctx.ability))
   && (row.boss !== true || bossOf(inst, ctx.t));
 
+/** QUEUE rows a hero does not carry (an Ultimate's, signature-ultimates.js) that hold at the moment `ctx`. Nothing while the queue drains. */
+export function queueRows(inst, u, rows, ctx) {
+  if (!inst || inst.reacting || !u || u.alive !== true) return;
+  for (const row of rows) if (holdsNow(u, row, ctx, inst.atMs) && holdsToo(inst, u, row, ctx)) (inst.reactQ || (inst.reactQ = [])).push({ u, row, ctx });
+}
+
 /** QUEUE every row of hero `u` that reacts to moment `on`, with what the moment says (`ctx`). Nothing while the queue drains. */
 export function queueOn(inst, u, on, ctx) {
   if (!inst || inst.reacting || !reactsOn(u, on)) return;

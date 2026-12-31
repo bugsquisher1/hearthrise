@@ -56,6 +56,7 @@ export const ITEM_TEXT = Object.freeze({
   sig_rune_shell_earth: 'Any shield spell with an Earth rune',
   sig_rune_then_ice: 'Any Ice rune spell, then any Fire rune spell',
   sig_off_bar: '{needs}. Missing from the action bar',
+  sig_replaced: '{needs}. Replaced by {ability}',
   sig_on_shield: 'Sword and Shield',
   sig_on_sword: 'Sword',
   sig_on_dual_axe: 'Hatchets',

@@ -77,6 +77,7 @@ function abilityRows(a, c, p) {
     + (party ? row('ironhud.party_only', t('ironhud.yes'), p.alone ? { tone: 'loss' } : {}) : '')
     + (p.rival && !p.replaces ? row('configure.exclusive', p.rival) : '')
     + (r.tree ? row('ability.ultimates', t('ability.one_a_hero')) : '')
+    + (p.quiet || []).map((n) => IK.row(n, t('configure.sig_quiets'), { tone: 'loss' })).join('')
     + (p.shares ? row('ironhud.shared_cooldown', p.shares, { tone: 'gold' }) : '');
 }
 
@@ -124,7 +125,7 @@ export function factsHtml(q, r, pick) {
   if (r.kind === 'spells') {
     const a = ABILITIES[id];
     return { name: r.name, sub: abilitySub(id), glow: GLOWS[a.element] || GLOWS[a.status] || (a.lane === 'heal' ? 'leaf' : shells(a) ? 'frost' : ''),
-      html: replacesHtml(q.rivalOf(id), (pick && q.gone) || []) + saysHtml(id, 'cfa-says', (kw) => ' tabindex="0" data-hs-act="cfg-tip" data-tip="kw.' + kw + '"') + abilityRows(q.actionOf(r), q.facts, { pick, alone: q.alone, shares: pick ? q.shares : '', ...q.rivalOf(id) }) + hintHtml(id) };
+      html: replacesHtml(q.rivalOf(id), (pick && q.gone) || []) + saysHtml(id, 'cfa-says', (kw) => ' tabindex="0" data-hs-act="cfg-tip" data-tip="kw.' + kw + '"') + abilityRows(q.actionOf(r), q.facts, { pick, alone: q.alone, shares: pick ? q.shares : '', quiet: q.quietOf(id), ...q.rivalOf(id) }) + hintHtml(id) };
   }
   if (r.kind === 'ammo') return { name: Object.hasOwn(ATTACK_KINDS, id) ? t('configure.equipped_ammo') : r.name, sub: t('ironhud.ammo_used'), glow: '', html: ammoRows(r, q.facts) };
   return { name: r.name, sub: t(r.kind === 'food' ? 'hud.food' : 'hud.drink'), glow: r.kind === 'drink' ? 'frost' : '', html: supplyRows(r, q.facts, q.picked, q.share(r.kind), r.kind === 'food' ? q.vitals.hpMax : q.vitals.manaMax) };

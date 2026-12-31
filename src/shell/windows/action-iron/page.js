@@ -28,6 +28,7 @@ import { phoneLook } from '../../../render/phone-look.js';
 import { attr, cls, markup, prop, text } from '../../../render/paint.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
+import { quietedBy } from '../../item-lore.js';
 import { actionName, healRisk, sharedCooldownWith, tabOf } from '../../action-facts.js';
 import { statusCard } from '../../status-words.js';
 import { rowIn, tableOf } from '../../action-table.js';
@@ -78,6 +79,8 @@ function read(ctx, v, s, lastTab) {
        them is a row of its own (facts.js) */
     rivalOf: (id) => { const all = rivalsOf(id), on = rivalSlots(wires, s.open, { type: 'ability', id }).map((k) => wires[k].action.id), out = on.concat(s.out.map((o) => o.slot.action.id).filter((x) => all.includes(x) && !on.includes(x)));
       return { rival: (out.length ? out : all.filter((x) => !isUltimate(id) || !isUltimate(x))).map(abilityName).join(', '), replaces: out.length > 0 }; },
+    /* a worn Signature an Ultimate would leave with nothing to do */
+    quietOf: (id) => (isUltimate(id) ? quietedBy(cs, id) : []),
     /* what a Save takes off the bar for the pick: the action its slot held, and each rival out of its own */
     gone: [s.was && d.action.id && keyOf(s.was.action) !== keyOf(d.action) ? s.was.action : null, ...s.out.map((o) => o.slot.action)].filter(Boolean).map((a) => actionName(a)),
     /* the pick casts on its own runes, another row on what a pick starts with */

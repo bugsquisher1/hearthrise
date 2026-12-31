@@ -43,6 +43,7 @@ export const ITEM = {
   sig_rune_then_ice: 'Dowolne zaklęcie z runą Lodu, potem dowolne z runą Ognia',
   sig_any_shield: 'Dowolna zdolność dająca tarczę',
   sig_off_bar: '{needs}. Brak na pasku akcji',
+  sig_replaced: '{needs}. Zastąpione przez: {ability}',
   sig_on_shield: 'Miecz i tarcza',
   sig_on_sword: 'Miecz',
   sig_on_dual_axe: 'Toporki',

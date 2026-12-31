@@ -9,13 +9,15 @@
 //   SW-4  no sentence in the data types the abilities of two weapons
 //   SW-5  a weapon type with its own sentence reads that one, and a rule every hero plays keeps its first
 //   SW-6  every screen that knows its hero hands it over
+//   SW-7  beside an Ultimate (Tyler 2026-12-31): the sentence of a Signature it sets off names the Ultimate, one it leaves with nothing to do says
+//         what is missing and what took its place, a free move that follows needs no place on the bar, and both places that set an Ultimate say so before
 //
 //   node tests/signature-words.mjs            the rules
 //   node tests/signature-words.mjs --mutate   every planted defect must turn a rule RED
 // ci-step: client-guards | A Signature's effect names the wearer's own abilities
 // ci-run: node tests/signature-words.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/signature-words.mjs --mutate
-// mutant-anchors: src/shell/item-lore.js src/data/signatures.js src/shell/windows/report-stage.js
+// mutant-anchors: src/shell/item-lore.js src/data/signatures.js src/shell/windows/report-stage.js src/shell/windows/talents/panel.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -95,10 +97,27 @@ async function pure(base) {
   /* SW-6 */
   for (const [f, call] of HANDS) ok('SW-6', readFileSync(join(base, 'src/shell/windows', f), 'utf8').includes(call), f + ' tells a Signature to nobody (' + call + ')');
 
+  /* SW-7 */
+  const with_ = (id, d, bar) => L.signatureNeedOf('', { signature: id, base: SIGNATURE_DROPS[id].base }, { equipment: HAND[d], bar });
+  const gloves = with_('pikemans_gauntlets', 'shield', ['flame_strike', 'battering_ram']);
+  ok('SW-7', !!gloves && gloves.short && gloves.off === true && gloves.text === 'Power Strike or Shield Bash. Replaced by Battering Ram', 'the gloves beside Battering Ram read ' + JSON.stringify(gloves));
+  ok('SW-7', says('pikemans_gauntlets', 'shield', ['power_strike', 'give_it_back']) === 'When you use Give It Back, the cooldown of Power Strike resets' && !with_('pikemans_gauntlets', 'shield', ['power_strike', 'give_it_back']).short,
+    'the gloves beside Give It Back read ' + says('pikemans_gauntlets', 'shield', ['power_strike', 'give_it_back']));
+  let beside = 0;
+  for (const s of Object.values(SIGNATURES)) for (const e of s.ultimate || []) for (const u of e.of) {
+    const line = says(s.id, ABILITIES[u].disciplines[0], [u]);
+    beside++; ok('SW-7', line.includes(ABILITIES[u].n) && !/[{}]/.test(line), s.id + ' beside ' + u + ' reads ' + line);
+  }
+  ok('SW-7', beside >= 18, 'CONTROL: ' + beside + ' pairs read');
+  ok('SW-7', !L.lostTo('hobbs_come_along', 'scarecrow').length && !L.lostTo('pikemans_gauntlets', 'dead_weight').length, 'a free Full Circle, or a weapon the gloves never work with, is told as lost');
+  const cs = { equipment: { gloves: 'mithril_gauntlets' }, wornPieces: null };
+  ok('SW-7', L.quietedBy(cs, 'battering_ram').length === 0, 'a hero with no Signature on is warned');
+  for (const [f, call] of [['talents/panel.js', 'quietedBy('], ['inventory/iron-item.js', '!(need && need.off)'], ['action-iron/facts.js', "t('configure.sig_quiets')"], ['action-iron/page.js', 'quietedBy(']]) ok('SW-7', readFileSync(join(base, 'src/shell/windows', f), 'utf8').includes(call), f + ' warns of nothing (' + call + ')');
+
   /* the same in the other two languages: every hole filled */
   for (const lang of ['pt-BR', 'pl-PL']) {
     const { SIGNATURES: T } = await imp('src/data/text/' + lang + '/data/signatures.js');
-    for (const s of Object.values(SIGNATURES)) for (const tip of [s.tip, ...Object.values(s.tipFor || {})]) {
+    for (const s of Object.values(SIGNATURES)) for (const tip of [s.tip, ...Object.values(s.tipFor || {}), ...(s.ultimate || []).map((e) => e.tip)]) {
       const row = T[tip.replace(/\d+(?:\.\d+)?/g, '#')], holes = (x) => (String(x).match(/\{[a-z]+\}/g) || []).sort().join();
       ok('SW-2', holes(row) === holes(tip), s.id + ' in ' + lang + ' lost a name: ' + row);
     }
@@ -115,6 +134,9 @@ const MUTANTS = [
   ['SW-4 a line types two weapons\' abilities', 'src/data/signatures.js', "tip: 'When you use {by}, the target\\'s next attack deals half damage'", "tip: 'When you use Flame Strike or Burning Blades, the target\\'s next attack deals half damage'"],
   ['SW-5 a weapon\'s own sentence is dropped', 'src/data/signatures.js', "    tipFor: { javelin: 'When you use {by}, heal for 8% of your max health' },\n", ''],
   ['SW-6 the Hunt Report tells it to nobody', 'src/shell/windows/report-stage.js', "signatureRuleOf('', p, playOf(cs))", "signatureRuleOf('', p)"],
+  ['SW-7 a piece with nothing to do says so to nobody', LORE, 'if (lost.length) return', 'if (false) return'],
+  ['SW-7 the free move is told as lost', LORE, 'movesOf({ reacts: s.reacts })', 'movesOf(s)'],
+  ['SW-7 the Talents window warns of nothing', 'src/shell/windows/talents/panel.js', 'quietedBy(', 'quietedByNone('],
 ];
 
 const mutate = process.argv.includes('--mutate');

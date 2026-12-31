@@ -2141,10 +2141,10 @@ const mutants = [
   { name: 'a cast queues no moment', case: 'cast-count-shield', edits: [[AB, "  if (tally) queueOn(inst, u, 'cast', { t: pick.target, ability: row.id, n: tally.n.size, dmg: tally.dmg, healed: tally.healed, was: tally.was });\n", '']] },
   { name: 'a shield ignores its cap', case: 'cast-count-shield', edits: [[RX, 'row.capPm ? Math.min(n, Math.floor((int(u.maxHp) * row.capPm) / 1000)) : n', 'n']] },
   { name: 'a cast counts one monster', case: 'cast-count-shield', edits: [[RX, 'const k = ctx.n === undefined ? 1 : int(ctx.n);', 'const k = 1;']] },
-  { name: 'Grave Guard\'s Mail guards at its row\'s own strength', case: 'shell-break-guard', edits: [[SG, "status: 'guarded', pw: 3000, ms: 8000 }", "status: 'guarded', ms: 8000 }"]] },
+  { name: 'Grave Guard\'s Mail guards at its row\'s own strength', case: 'shell-break-guard', edits: [[SG, "status: 'guarded', pw: 3000, ms: 8000 }]", "status: 'guarded', ms: 8000 }]"]] },
   { name: 'a broken shell queues nothing', case: 'shell-break-guard', edits: [[DM, "  if (brokeBy !== null) queueOn(inst, unitById(inst, brokeBy), 'shield_break', { t: target, src: source });\n", '']] },
   { name: 'the Saber Blunts every monster beside the wearer', case: 'cast-blunt-target', edits: [[SG, "{ on: 'cast', of: 'flame_strike', do: 'status', status: 'blunted' }", "{ on: 'cast', of: 'flame_strike', do: 'status', status: 'blunted', r: 1 }"]] },
-  { name: 'the Gauntlets ready Flame Strike', case: 'ready-power', edits: [[SG, "do: 'ready', move: 'power_strike' }", "do: 'ready', move: 'flame_strike' }"]] },
+  { name: 'the Gauntlets ready Flame Strike', case: 'ready-power', edits: [[SG, "do: 'ready', move: 'power_strike' }]", "do: 'ready', move: 'flame_strike' }]"]] },
   { name: 'a cast tallies no damage', case: 'cast-poison', edits: [[AB, '    if (tally) tally.dmg += r.dmg;\n', '']] },
   { name: 'the Hatchets read each hit, not the cast', case: 'cast-poison', edits: [[SG, "{ on: 'cast', of: 'rend',", "{ on: 'hit', of: 'rend',"]] },
   { name: 'marked is never read', case: 'marked-bleed', edits: [[RQ, '  && (row.marked !== true || markedAt(ctx.t, atMs));', '  && true;']] },
@@ -2164,8 +2164,8 @@ const mutants = [
   /* (lane/designer-sig-metric) the Hat at the 50% that read 19.6 pace steps, over the band */
   { name: 'the Hat sends back half', case: 'absorb-reflect', edits: [[SG, "reacts: [{ on: 'absorb', do: 'reflect', pm: 250 }]", "reacts: [{ on: 'absorb', do: 'reflect', pm: 500 }]"]] },
   { name: 'a status ignores its reach', case: 'low-mend-blunt', edits: [[RX, 'const list = Number.isInteger(row.r) ?', 'const list = false ?']] },
-  { name: 'the Pennies\' line at 65%', case: 'low-mend-blunt', edits: [[SG, "belowPm: 600, do: 'status', status: 'blunted', r: 1 }", "belowPm: 650, do: 'status', status: 'blunted', r: 1 }"]] },
-  { name: 'the Pennies\' line at half health', case: 'low-mend-blunt', edits: [[SG, "belowPm: 600, do: 'status', status: 'blunted', r: 1 }", "belowPm: 500, do: 'status', status: 'blunted', r: 1 }"]] },
+  { name: 'the Pennies\' line at 65%', case: 'low-mend-blunt', edits: [[SG, "belowPm: 600, do: 'status', status: 'blunted', r: 1 }]", "belowPm: 650, do: 'status', status: 'blunted', r: 1 }]"]] },
+  { name: 'the Pennies\' line at half health', case: 'low-mend-blunt', edits: [[SG, "belowPm: 600, do: 'status', status: 'blunted', r: 1 }]", "belowPm: 500, do: 'status', status: 'blunted', r: 1 }]"]] },
   { name: 'the Pole\'s line at half health', case: 'heal-guard', edits: [[SG, "of: 'greater_mend', belowPm: 450,", "of: 'greater_mend', belowPm: 500,"]] },
   /* ── batch 3: each row's case, its mutant (a new piece's seam or filter, else the row itself) ── */
   /* (lane/designer-sig-batch4) the Pavise at the -15% for 4s that read 17.6 pace steps, over the band */
@@ -2178,7 +2178,7 @@ const mutants = [
   { name: 'the Chain works with Spring Tide alone, not the ability in its place', case: 'recharge-party-guard', edits: [[SA, 'const names = movesNamed(id);', 'const names = [id];']] },
   { name: 'the Chain covers only its wearer', case: 'recharge-party-guard', edits: [[SA, "a.to === 'party' || w === unit", 'w === unit']] },
   { name: 'the Chain at 8%', case: 'recharge-party-guard', edits: [[SG, "aura: { takenPm: -40, to: 'party', after: 'spring_tide' }", "aura: { takenPm: -80, to: 'party', after: 'spring_tide' }"]] },
-  { name: 'a self boon lands on the cast\'s monster', case: 'cast-steeped', edits: [[SG, "do: 'boon', to: 'self', status: 'steeped' }", "do: 'boon', status: 'steeped' }"]] },
+  { name: 'a self boon lands on the cast\'s monster', case: 'cast-steeped', edits: [[SG, "do: 'boon', to: 'self', status: 'steeped' }]", "do: 'boon', status: 'steeped' }]"]] },
   { name: 'the Waders heal 3%', case: 'kill-heal-any', edits: [[SG, "reacts: [{ on: 'kill', do: 'heal', to: 'self', pm: 40 }]", "reacts: [{ on: 'kill', do: 'heal', to: 'self', pm: 30 }]"]] },
   { name: 'family is never read', case: 'ice-stokes-fire', edits: [[RQ, '(row.family === undefined || familyOf(ctx.ability) === row.family)', 'true']] },
   /* (lane/designer-sig-batch4) the Ring at the 60% that read 15.6 pace steps on Pyre Field, over the band (45% read 12.5) */

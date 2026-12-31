@@ -117,6 +117,7 @@ export const CONFIGURE = {
   to_ally: 'Aliado com Menos Vida',
   to_party: 'Grupo a até {n} Casas',
   exclusive: 'Incompatível com',
+  sig_quiets: 'Efeito Fica Inativo',
   replaces: 'Substitui',
   swaps: 'Substitui {name}',
   per_cast: '{n} por uso',

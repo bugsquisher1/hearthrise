@@ -60,6 +60,7 @@ import { roleOf as monsterRoleOf } from './monster-roles.js';
 import { MONSTER_ROLES } from '../../data/monster-roles.js';
 import { applyStatus, statusRow, stretchStatus, spendCastPm, tuneStacks, copyAfflictions } from './status.js';
 import { queueOn, reactsOn } from './react-queue.js';
+import { ultimateRows, setOffBy } from './signature-ultimates.js';
 import { interrupt } from './monster-spells.js';
 import { answers, counterLands, counterLifts } from './foe-attacks.js';
 import { rowsFor, shapeNow } from './talent-rows.js';
@@ -1027,7 +1028,8 @@ export function fire(inst, u, pick, sc) {
   if (cast) v.cast = cast;
   /* THE CAST'S OWN MOMENT (a reaction's `cast`, react-queue.js: Ossuary Helm, Floodwater Hatchets): what it landed, tallied only for a
      hero that reacts to one */
-  const tally = reactsOn(u, 'cast') ? { n: new Set(), dmg: 0, healed: [], was: Math.floor(Number(u.hp) || 0) } : null;
+  const sets = ultimateRows(u, row.id).length > 0;
+  const tally = sets || reactsOn(u, 'cast') ? { n: new Set(), dmg: 0, healed: [], was: Math.floor(Number(u.hp) || 0) } : null;
   if (tally) v.tally = tally;
   /* A CAST THAT GIVES MANA BACK (abilities.js manaPerHit / manaPerKill, the Storm spells): its effect runs first with its events held,
      so the cast event, written once, carries the mana the cast KEPT (`back` came back: Magic XP is paid on the rest, as on a shell's
@@ -1064,6 +1066,7 @@ export function fire(inst, u, pick, sc) {
   if (typeof u.signature === 'string' && !pick.extra) sendAfter(u, row, sc.atMs);
   if (u.roads && !pick.extra) echoAfter(u, row, sc.atMs);
   if (tally) queueOn(inst, u, 'cast', { t: pick.target, ability: row.id, n: tally.n.size, dmg: tally.dmg, healed: tally.healed, was: tally.was });
+  if (sets) setOffBy(inst, u, row.id, { t: pick.target, ability: row.id, dmg: tally.dmg, healed: tally.healed, was: tally.was });
   return true;
 }
 

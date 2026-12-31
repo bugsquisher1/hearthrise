@@ -47,7 +47,7 @@ import { t } from '../render/player-text.js';
 import { standingOf } from './item-standing.js';
 import { weightWords } from './iron-stats.js';
 import { SIGNATURES, SIGNATURE_DROPS, signatureGroup } from '../data/signatures.js';
-import { ABILITIES, DISCIPLINES, heals, isMove, moveOf, rivalsOf } from '../data/abilities.js';
+import { ABILITIES, DISCIPLINES, heals, isMove, isUltimate, moveOf, rivalsOf } from '../data/abilities.js';
 import { STATUSES } from '../data/statuses.js';
 import { wornRoleKey, disciplineOf, roleWeaponOf, SHIELD_ARM } from '../data/hunt-roles.js';
 import { CHESTS } from '../data/chests.js';
@@ -63,6 +63,7 @@ import { EXTEND_TIERS } from '../data/imbue-extend.js';
 import { dec, fill, joinWords } from '../data/lang.js';
 import { equipmentOf } from '../session/item-sections.js';
 import { barAbilities } from '../session/hunt-sections.js';
+import { wornPiecesOf } from '../session/piece-sections.js';
 import { traitRules } from './piece-words.js';
 
 /* an equip slot's label, lower case ("weapon", "body", "helmet") */
@@ -182,12 +183,34 @@ function needOfRule(s) {
 /** How many of Signature `sid`'s group a hero may wear, and the group's slots (SIGNATURE_RULES.groups); '' for none. */
 export const signatureLimit = (sid) => { const g = signatureGroup(sid); return g ? t('item.sig_one_' + g) : ''; };
 
+/* what Signature `s` does once Ultimate `id` stands in its ability's place (src/data/signatures.js `ultimate`), or null */
+const besideOf = (s, id) => (s.ultimate || []).find((e) => e.of.includes(id)) || null;
+/* the abilities among `list` that Signature `s` readies or raises, by its rule's own names (a free one that follows needs no place on the bar: Hobb's Come-Along) */
+const raisedIn = (s, list) => list.filter((a) => movesOf({ reacts: s.reacts }).some((m) => isMove(a.id, m)));
+
+/** THE ABILITIES SIGNATURE `sid` LOSES TO ULTIMATE `ult` (Tyler 2026-12-31): every one its rule could start from, or act on, for that weapon type
+    is blocked, and the Ultimate sets the rule off in no other way. [] while the rule still works, or never could. */
+export function lostTo(sid, ult) {
+  const s = SIGNATURES[sid], need = s ? needOfRule(s) : null, u = ABILITIES[ult];
+  if (!need || !u || !isUltimate(ult)) return [];
+  const all = playedBy(u.disciplines[0]).filter((a) => !isUltimate(a.id)), left = all.filter((a) => !rivalsOf(ult).includes(a.id));
+  if (!need.any.every((fits) => all.some(fits))) return [];
+  if (!besideOf(s, ult)) for (const fits of need.any) if (all.some(fits) && !left.some(fits)) return all.filter(fits);
+  const acts = raisedIn(s, all);
+  return acts.length && !raisedIn(s, left).length ? acts : [];
+}
+
+/** The names of hero `cs`'s worn, working Signatures that Ultimate `ult` leaves with nothing to do. */
+export const quietedBy = (cs, ult) => [...new Set(Object.values(wornPiecesOf(cs)).filter((p) => p.signature && !(p.worn && p.worn.active === false)).map((p) => p.signature))]
+  .filter((x) => lostTo(x, ult).length > 0).map((x) => SIGNATURES[x].name);
+
 /**
  * WHAT A SIGNATURE'S RULE NEEDS (2026-12-23, counted over 2,600 test hunts: 23 of 52 rules start from an ability, and a hero without it on the
  * bar wore the piece for nothing): the ability, or the kind of ability, and the weapon that plays it. { text, short }, or null for a rule that needs none.
  * `hero`: { equipment, bar } as the server holds them (`bar`: the ability ids on the action bar, null when it has not said): `short` is true when
  * this hero can't play it, and never claimed without them. With no hero, or one whose weapon has none, every weapon type's is named (no two
  * share an ability since 2026-12-23). A weapon Signature is read as if it were in the hand; the bar is another weapon's then, so it is not judged.
+ * `off`: an Ultimate on the bar leaves it nothing to do, so no screen calls it Active.
  */
 export function signatureNeedOf(id, piece, hero) {
   const sid = signatureIdOf(id, piece);
@@ -209,7 +232,10 @@ export function signatureNeedOf(id, piece, hero) {
   if (!eq) return { text: said(seats), short: false };
   const now = disciplineOf(wornRoleKey(eq, ITEMS)), then = inHand ? disciplineOf(wornRoleKey({ ...eq, weapon: base }, ITEMS)) : now;
   if (!ready(by(then))) return { text: said(seats), short: true };
-  const needs = said([then]);
+  const needs = said([then]), up = then === now && Array.isArray(hero.bar) ? hero.bar.find(isUltimate) : null, lost = up ? lostTo(sid, up) : [];
+  /* the Ultimate on the bar took what the rule needs, or starts the rule itself */
+  if (lost.length) return { text: t('item.sig_replaced', { needs: lost.map((a) => dec(a.n)).join(t('item.sig_or')), ability: dec(ABILITIES[up].n) }), short: true, off: true };
+  if (up && besideOf(s, up)) return { text: on(dec(ABILITIES[up].n), then), short: false };
   if (then !== now || !Array.isArray(hero.bar) || ready(hero.bar.map((x) => ABILITIES[moveOf(now, x)]))) return { text: needs, short: false };
   return { text: t('item.sig_off_bar', { needs }), short: true };
 }
@@ -236,6 +262,9 @@ export function signatureRuleOf(id, piece, hero) {
   const put = (tip, ds) => (ds.length > 1 && tip.includes('{by}') && tip.includes('{move')
     ? ds.map((d) => t('item.sig_on_' + d) + ': ' + put(tip, [d])).join('. ')
     : fill(tip, { by: joinWords(names(ds, starts), 'or'), move: joinWords(names(ds, raised), 'or'), moves: joinWords(names(ds, raised)) }));
+  /* beside the Ultimate that took its ability's place, what the rule does with that */
+  const up = bar.find(isUltimate), beside = up ? besideOf(s, up) : null;
+  if (beside) return fill(beside.tip, { by: ABILITIES[up].n, move: joinWords(names([mine], raised), 'or') });
   /* (a rule no ability starts is every weapon's, and a weapon's own sentence comes after it: Quarry Chain) */
   const first = (mine ? [mine] : seats).filter((d) => !s.move || !own[d]);
   return (first.length ? [put(s.tip, first)] : []).concat(Object.keys(own).filter((d) => !mine || d === mine).map((d) => put(own[d], [d]))).join('. ');

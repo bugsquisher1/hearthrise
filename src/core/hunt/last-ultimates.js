@@ -14,6 +14,7 @@
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ════════════════════════════════════════════════════════════════════════
+import { setOffBy } from './signature-ultimates.js';
 import { ABILITIES, hitRange, rivalsOf } from '../../data/abilities.js';
 import { STATUSES } from '../../data/statuses.js';
 import { isBossRow } from '../../data/bosses.js';
@@ -136,6 +137,7 @@ export function notYet(inst, sc, t, r) {
   /* (`from`: it went off by itself, with no cast to say its name) */
   const emit = sc.emit; sc.emit = (ev) => emit(ev.type === 'status_on' ? Object.assign({}, ev, { from: t.id }) : ev);
   try { applyStatus(inst, t, statusRow(NOT_YET.selfStatus), { u: t.id }, sc); } finally { sc.emit = emit; }
+  setOffBy(inst, t, NOT_YET.id, { t, ability: NOT_YET.id, dmg: 0, healed: [], was: int(t.hp) });
   return true;
 }
 /** What hero `u`'s basic attack gives it back while it will not fall. */

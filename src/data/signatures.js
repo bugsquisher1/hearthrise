@@ -158,12 +158,18 @@
 // "A and B"). `tipFor` is the sentence of a weapon type that starts the rule another way. Read only through src/shell/item-lore.js
 // signatureRuleOf; tests/signature-words.mjs holds every one to its rule.
 //
+// BESIDE AN ULTIMATE (Tyler 2026-12-31, from a player's Pikeman's Gauntlets): an Ultimate takes the place of the ability a rule starts from. `ultimate` lists
+// what the rule does then, { of: the Ultimates, tip: its sentence, react: the one row a use sets off } (src/core/hunt/signature-ultimates.js; no `react`
+// where the rule's own rows already answer). Sized on real parties, Bold, Depth 25, against the rule with its everyday ability; a timed or sized effect
+// is about five times as large, an Ultimate being used about a fifth as often. tests/hunt-core/signature-ultimates.mjs holds every such pair to a row or a reason.
+//
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 
 const sig = (row) => Object.freeze({ ...row, home: Object.freeze(row.home), best: Object.freeze(row.best),
   ...(row.saves ? { saves: Object.freeze({ ...row.saves }) } : {}),
   ...(row.costs ? { costs: Object.freeze({ ...row.costs }) } : {}), ...(row.aura ? { aura: Object.freeze({ ...row.aura }) } : {}), ...(row.save ? { save: Object.freeze({ ...row.save }) } : {}),
+  ...(row.ultimate ? { ultimate: Object.freeze(row.ultimate.map((e) => Object.freeze({ ...e, of: Object.freeze(e.of), ...(e.react ? { react: Object.freeze(e.react) } : {}) }))) } : {}),
   ...(row.gathers ? { gathers: Object.freeze({ ...row.gathers }) } : {}),
   ...Object.fromEntries(['follows', 'skewers', 'also', 'keeps'].filter((k) => row[k]).map((k) => [k, Object.freeze({ ...row[k], ...(Array.isArray(row[k].of) ? { of: Object.freeze(row[k].of) } : {}) })])),
   ...(row.tipFor ? { tipFor: Object.freeze({ ...row.tipFor }) } : {}),
@@ -180,6 +186,7 @@ export const SIGNATURES = Object.freeze({
     home: { kind: 'monster', id: 'muster_knight' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
     tip: 'When {by} hits, gain a shield equal to 6% of your max health',
     /* (a sword and shield casts no area strike of its own since 2026-12-23: its Power Strike counts there, or the Shield Bash in its place, never Lunge) */
+    ultimate: [{ of: ['battering_ram'], tip: 'When you use {by}, gain a shield equal to 30% of your max health', react: { do: 'shield', pm: 300 } }],
     reacts: [{ on: 'hit', of: 'turning_cut', do: 'shield', pm: 60 }, { on: 'hit', of: 'power_strike', itself: true, do: 'shield', pm: 60 }, { on: 'hit', of: 'shield_bash', do: 'shield', pm: 60 }] }),
   lurchers_collar: sig({ id: 'lurchers_collar', n: 9, name: 'Ash Wolf\'s Fang', slot: 'necklace', move: 'hunters_mark',
     home: { kind: 'monster', id: 'lurcher' }, best: { seat: 'ranger', ground: 'muster_barrows' },
@@ -203,14 +210,18 @@ export const SIGNATURES = Object.freeze({
   grave_guards_mail: sig({ id: 'grave_guards_mail', n: 3, name: 'Grave Guard\'s Mail', slot: 'body', move: 'shelter', needs: 'any_shield',
     home: { kind: 'monster', id: 'grave_guard' }, best: { seat: 'tank', ground: 'muster_barrows' },
     tip: 'When a shield you cast breaks, that hero takes 30% less damage for 8s',
+    ultimate: [{ of: ['get_behind_me'], tip: 'When you use {by}, the hero you protect takes 30% less damage for 8s', react: { do: 'boon', status: 'guarded', pw: 3000, ms: 8000 } },
+      { of: ['breaking_wave', 'turned_to_a_toad'], tip: 'When you use {by}, your party takes 10% less damage for 8s', react: { do: 'boon', to: 'party', status: 'guarded', pw: 1000, ms: 8000 } }],
     reacts: [{ on: 'shield_break', do: 'boon', status: 'guarded', pw: 3000, ms: 8000 }] }),
   charred_sabre: sig({ id: 'charred_sabre', n: 4, name: 'Charred Saber', slot: 'weapon', weapon: 'sword', move: 'flame_strike',
     home: { kind: 'monster', id: 'charred_pikeman' }, best: { seat: 'melee_dps', ground: 'pyre_field' },
     tip: 'When you use {by}, the target\'s next attack deals half damage',
+    ultimate: [{ of: ['give_it_back'], tip: 'When you use {by}, the next attack from each adjacent enemy deals half damage', react: { do: 'status', status: 'blunted', r: 1 } }],
     reacts: [{ on: 'cast', of: 'flame_strike', do: 'status', status: 'blunted' }] }),
   pikemans_gauntlets: sig({ id: 'pikemans_gauntlets', n: 5, name: 'Pikeman\'s Gauntlets', slot: 'gloves', move: 'flame_strike',
     home: { kind: 'monster', id: 'barrow_pikeman' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
     tip: 'When {by} hits, the cooldown of {move} resets',
+    ultimate: [{ of: ['give_it_back'], tip: 'When you use {by}, the cooldown of {move} resets', react: { do: 'ready', move: 'power_strike' } }],
     reacts: [{ on: 'hit', of: 'flame_strike', do: 'ready', move: 'power_strike' }] }),
   floodwater_hatchets: sig({ id: 'floodwater_hatchets', n: 7, name: 'Floodwater Hatchets', slot: 'weapon', weapon: 'axe', move: 'rend',
     home: { kind: 'ground', id: 'catacomb_flooded_wing' }, best: { seat: 'melee_dps', ground: 'catacomb_flooded_wing' },
@@ -253,6 +264,7 @@ export const SIGNATURES = Object.freeze({
     home: { kind: 'monster', id: 'fordsunk' }, best: { seat: 'tank', ground: 'muster_barrows' },
     tip: 'When you use a recovery ability below 60% health, the next attack from each adjacent enemy deals half damage',
     /* (on the cast, not the heal: a sword's and the axes' recovery heal by the damage they do, so no heal of theirs starts under the line) */
+    ultimate: [{ of: ['not_yet', 'harvest_supper'], tip: 'When you use {by} below 60% health, the next attack from each adjacent enemy deals half damage', react: { belowPm: 600, do: 'status', status: 'blunted', r: 1 } }],
     reacts: [{ on: 'cast', of: 'mend', belowPm: 600, do: 'status', status: 'blunted', r: 1 }] }),
 
   /* ── BATCH 3 (lane/signatures-batch-3) ── */
@@ -269,6 +281,7 @@ export const SIGNATURES = Object.freeze({
   greened_bracers: sig({ id: 'greened_bracers', n: 20, name: 'Greened Bracers', slot: 'gloves', move: 'green_sickness',
     home: { kind: 'monster', id: 'greened_pikeman' }, best: { seat: 'healer', ground: 'muster_barrows' },
     tip: 'When you use {by}, your next {move} heals 30% more',
+    ultimate: [{ of: ['nothing_wasted'], tip: 'When you use {by}, your next {move} heals 30% more', react: { do: 'boon', to: 'self', status: 'steeped' } }],
     reacts: [{ on: 'cast', of: 'green_sickness', do: 'boon', to: 'self', status: 'steeped' }] }),
   slake_waders: sig({ id: 'slake_waders', n: 22, name: 'Slake Waders', slot: 'boots',
     home: { kind: 'monster', id: 'mudlark' }, best: { seat: 'melee_dps', ground: 'the_slake' },
@@ -385,6 +398,7 @@ export const SIGNATURES = Object.freeze({
   fleshers_strop: sig({ id: 'fleshers_strop', n: 49, name: 'Flesher\'s Strop', slot: 'belt', move: 'precision_shot',
     home: { kind: 'monster', id: 'mother_brannock' }, best: { seat: 'ranger', ground: 'the_tanyards' },
     tip: 'When {by} hits, it hits again for 70% of its damage',
+    ultimate: [{ of: ['crossed_out'], tip: 'When {by} hits, it hits again for 140% of its damage', react: { do: 'echo', pm: 1400, ms: 500 } }],
     reacts: [{ on: 'hit', of: 'precision_shot', do: 'echo', pm: 700, ms: 500 }, { on: 'hit', of: 'ink_lash', do: 'echo', pm: 700, ms: 500 }] }),
   /* the Lime Kilns: the Burnmaster's tally of the dead he burned for lime (base ember_necklace). Quicklime and water: a Fireball on a
      chilled monster cracks it */
@@ -399,12 +413,14 @@ export const SIGNATURES = Object.freeze({
   sallows_wreath: sig({ id: 'sallows_wreath', n: 51, name: 'Sallow\'s Wreath', slot: 'helmet', move: 'green_sickness',
     home: { kind: 'monster', id: 'old_sallow' }, best: { seat: 'healer', ground: 'sallow_moss' },
     tip: 'When you use {by}, each party member heals for 3.5% of max health',
+    ultimate: [{ of: ['nothing_wasted', 'loose_binding', 'back_from_the_page'], tip: 'When you use {by}, each party member heals for 3.5% of max health', react: { do: 'heal', to: 'party', pm: 35 } }],
     reacts: [{ on: 'cast', of: 'green_sickness', do: 'heal', to: 'party', pm: 35 }, { on: 'cast', of: 'turn_the_page', do: 'heal', to: 'party', pm: 35 }] }),
   /* the Cobalt Delvings: Gaffer Nibb's idol, the one the kobolds dig for (base cobalt_necklace) */
   kobold_idol: sig({ id: 'kobold_idol', n: 52, name: 'Kobold Idol', slot: 'necklace', move: 'flame_strike',
     home: { kind: 'monster', id: 'gaffer_nibb' }, best: { seat: 'melee_dps', ground: 'cobalt_delvings' },
     /* (the tip says 7%, not Emboldened's 10%: a hunt holds ONE bonus like it to 20 power steps, amount.js heldMorePct, and adds several up) */
     tip: 'When you use {by}, your party deals 7% more damage for 4s',
+    ultimate: [{ of: ['give_it_back', 'one_for_each'], tip: 'When you use {by}, your party deals 7% more damage for 20s', react: { do: 'boon', to: 'party', status: 'emboldened', ms: 20000 } }],
     reacts: [{ on: 'cast', of: 'flame_strike', do: 'boon', to: 'party', status: 'emboldened', ms: 4000 }, { on: 'cast', of: 'slow_rot', do: 'boon', to: 'party', status: 'emboldened', ms: 4000 },
       { on: 'cast', of: 'shackle', do: 'boon', to: 'party', status: 'emboldened', ms: 4000 }] }),
   /* Gallowgate: Hangman Crale's lantern, the light the body takers fear (base wolfram_shield) */
@@ -424,6 +440,7 @@ export const SIGNATURES = Object.freeze({
   klappas_club: sig({ id: 'klappas_club', n: 55, name: 'Klappa\'s Klub', slot: 'weapon', weapon: 'hammer', move: 'turning_cut',
     home: { kind: 'monster', id: 'gray_whelp' }, best: { seat: 'melee_dps', ground: 'meadowbrook_thicket' },
     tip: 'When Sweeping Blow hits 3 or more enemies, your next {move} deals double damage',
+    ultimate: [{ of: ['topple', 'twice_the_size', 'hammerfall'], tip: 'When you use {by}, your next {move} deals double damage', react: { do: 'boon', to: 'self', status: 'grand_slam' } }],
     reacts: [{ on: 'cast', of: 'turning_cut', itself: true, min: 3, do: 'boon', to: 'self', status: 'grand_slam' }] }),
   /* THE CHAIN SCYTHE'S, THE JAVELIN'S AND THE GRIMOIRE'S, two each (Tyler, 2026-12-25: "i kind of like all 6"). A rule that is no reaction is
      src/core/hunt/signature-moves.js. Two were redrawn that day: Tear Loose and Loose Binding had taken their first ideas.
@@ -439,7 +456,8 @@ export const SIGNATURES = Object.freeze({
   gatekeepers_answer: sig({ id: 'gatekeepers_answer', n: 57, name: 'The Gatekeeper\'s Answer', slot: 'weapon', weapon: 'ranged', move: 'shield_brace',
     home: { kind: 'monster', id: 'gatekeeper' }, best: { seat: 'skirmisher', ground: 'krells_hold' },
     tip: 'While {by} is active, every hit you take throws a free javelin at the attacker for 70% of a basic attack',
-    reacts: [{ on: 'hit_taken', while: ['shield_braced', 'ground_held'], do: 'answer', pm: 700 }] }),
+    ultimate: [{ of: ['thrown_back'], tip: 'While {by} is active, every hit you take throws a free javelin at the attacker for 70% of a basic attack' }],
+    reacts: [{ on: 'hit_taken', while: ['shield_braced', 'ground_held', 'thrown_back'], do: 'answer', pm: 700 }] }),
   next_of_kin: sig({ id: 'next_of_kin', n: 58, name: 'Next of Kin', slot: 'weapon', weapon: 'magic', move: 'slow_rot',
     home: { kind: 'monster', id: 'ledger_wight' }, best: { seat: 'mage', ground: 'hasks_ford' },
     tip: '{by} also hits the nearest other enemy within 5 tiles',

@@ -43,6 +43,7 @@ export const ITEM = {
   sig_rune_shell_earth: 'Qualquer feitiço com runa de Terra que conjure um escudo',
   sig_rune_then_ice: 'Um feitiço com runa de Gelo, depois um com runa de Fogo',
   sig_off_bar: '{needs}. Ainda não está na barra de ação',
+  sig_replaced: '{needs}. {ability} entra no lugar',
   sig_on_shield: 'Espada e Escudo',
   sig_on_sword: 'Espada',
   sig_on_dual_axe: 'Machadinhas',

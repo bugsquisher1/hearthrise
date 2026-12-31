@@ -121,4 +121,10 @@ export const SIGNATURES = {
   'When an enemy dies within #s of you pulling it, its body explodes, deals #% of its max health as damage to adjacent enemies and resets the cooldown of Reap': 'Quando um inimigo morre em até # s após ser puxado por você, o corpo explode, causa #% da vida máxima dele como dano aos inimigos adjacentes e zera a recarga de Ceifar',
   '{by} hits every enemy in a line # tiles long': '{by} atinge todos os inimigos em uma linha de # casas',
   'Last Page also hits every enemy affected by your Slow Rot or Kindling Page': 'Última Página também atinge todos os inimigos afetados por sua Podridão Lenta ou Página em Chamas',
+  'When you use {by}, the cooldown of {move} resets': 'Ao usar {by}, a recarga de {move} é zerada',
+  'When you use {by}, the next attack from each adjacent enemy deals half damage': 'Ao usar {by}, o próximo ataque de cada inimigo adjacente causa metade do dano',
+  'When you use {by}, gain a shield equal to #% of your max health': 'Ao usar {by}, ganha um escudo de #% da vida máxima',
+  'When you use {by}, the hero you protect takes #% less damage for #s': 'Ao usar {by}, o herói que você protege sofre #% menos dano por # s',
+  'When you use {by} below #% health, the next attack from each adjacent enemy deals half damage': 'Ao usar {by} com menos de #% de vida, o próximo ataque de cada inimigo adjacente causa metade do dano',
+  'When you use {by}, your next {move} deals double damage': 'Ao usar {by}, seu próximo uso de {move} causa o dobro do dano',
 };

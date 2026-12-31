@@ -117,6 +117,7 @@ export const CONFIGURE = {
   to_ally: 'Sojusznik z najmniejszym zdrowiem',
   to_party: 'Drużyna w promieniu {n} [pola|pól|pól]',
   exclusive: 'Wyklucza się z',
+  sig_quiets: 'Efekt przestanie działać',
   replaces: 'Zastępuje',
   swaps: 'Zastępuje: {name}',
   per_cast: '{n} na użycie',

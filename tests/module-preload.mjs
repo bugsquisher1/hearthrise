@@ -81,8 +81,9 @@ const MIN_MODULES = 100;   // MP-3: the client is ~500 modules
    2026-12-27 (crafting and the faster first Start joined): 48 files, 531.3 KB: the game-half list names their modules. +1 KB.
    2026-12-27 (the Tower's Stop Training): 48 files, 531.0 KB: the game-half list names training-intents.js, 35 bytes. +1 KB.
    2026-12-29 (tutorial, reviewers' fixes and Traits joined): 48 files, 532.2 KB: the game-half list names their new modules. +1 KB.
-   2026-12-28 (Bold's dangers): 48 files, 532.0 KB: the game-half list names their two modules, 65 bytes. +1 KB. */
-export const BOOT_BUDGET = Object.freeze({ files: 48, bytes: 533 * 1024 });
+   2026-12-28 (Bold's dangers): 48 files, 532.0 KB: the game-half list names their two modules, 65 bytes. +1 KB.
+   2026-12-31 (one Signature a group of slots, on v0.3.60): 48 files, 533.1 KB: refusal.js says why a second one can't be equipped, 283 bytes. +1 KB. */
+export const BOOT_BUDGET = Object.freeze({ files: 48, bytes: 534 * 1024 });
 /* MP-7: what loads on need, and what loads it. A module here imported into either half, or a sheet linked by the page, is red. */
 export const ON_NEED = Object.freeze({
   'src/app/in-language.js': 'the game\'s tables put in another language: src/app/boot.js loads it before the game half, in that language only',

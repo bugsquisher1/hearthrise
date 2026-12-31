@@ -41,7 +41,7 @@ const ofKind = (of, row) => !!row && (of === 'spell' ? typeof row.rune === 'stri
  */
 export function castCostOf(u, row, mana, atMs) {
   /* (two that pay, one of the jewelry and one of the armor: each keeps its own count and clock, and the cheaper pays: the least mana, then the least health) */
-  let out = null;
+  /** @type {?{ mana: number, hp: number, writes: {} }} */ let out = null;
   for (const s of signaturesOf(u)) {
     const c = s.costs ? costBy(s, u, row, mana, atMs) : null;
     if (c) out = !out ? c : { ...(c.mana < out.mana || (c.mana === out.mana && c.hp < out.hp) ? c : out), writes: { ...out.writes, ...c.writes } };

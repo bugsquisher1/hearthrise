@@ -261,8 +261,9 @@ renderHunts.patch = function patchHunts(body, shown) {
   /* Until the player picks a line by hand the pick FOLLOWS the advice (lane/b-first-hour: the Cellar, picked for a
      Level 1 hero, stayed picked at Level 5 for the rest of the session while the coach sent the hero to the Thicket). */
   /* QA pass 15: a line picked by hand in an earlier opening (the Cellar at Level 1) that the company has since outgrown gives way to the advice
-     as the window opens again, never Enter off on it; a door or a link that named a ground for this opening keeps it */
-  if (sc.opened && !sc.auto && !sc.door) { const was = list.find((x) => x.hunt === sc.pick); if (was && seatsOutgrown(was, follower ? null : party, level).length) sc.auto = true; }
+     as the window opens again, never Enter off on it, and so does a tutorial that is over (a party's Cellar shuts at Level 8: Hunts opened on Replay Tutorial at
+     Level 5, The Sewer recommended beside it, 2026-12-31); a door or a link that named a ground for this opening keeps it */
+  if (sc.opened && !sc.auto && !sc.door) { const was = list.find((x) => x.hunt === sc.pick); if (was && (seatsOutgrown(was, follower ? null : party, level).length || canReplay(ctx, was, []))) sc.auto = true; }
   if (sc.opened && !sc.door && diedOnPick(sc, h)) sc.auto = true;   // nor the ground it has just died on, until picked by hand again (played 2026-12-24)
   const tip = heldCard(shown);
   coachedTab(sc, coachGround(tip));

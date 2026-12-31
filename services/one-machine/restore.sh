@@ -57,6 +57,7 @@ until c exec -T db psql -U supabase_admin -d postgres -qXAtc 'select 1' >/dev/nu
 # the copy carries the lost machine's passwords: each part signs in with this one's
 { echo "\\getenv pw POSTGRES_PASSWORD"; for r in supabase_admin postgres authenticator supabase_auth_admin supabase_storage_admin pgbouncer; do echo "alter role $r password :'pw';"; done; } | c exec -T db psql -U supabase_admin -d postgres -qXAt -v ON_ERROR_STOP=1
 last=$(c exec -T db psql -U supabase_admin -d postgres -qXAtc "select pg_last_xact_replay_timestamp()")
+newer=$(docker exec "$feeder" cat /restore/newer 2>/dev/null || true)
 hole=$(docker exec "$feeder" cat /restore/hole 2>/dev/null || true)
 # its scheduled jobs wait for move.mjs arrive, and its settings are this machine's again
 c exec -T db psql -U supabase_admin -d postgres -qXAt -c 'alter system reset all' -c 'select pg_reload_conf()' -c "update cron.job set active = false" -c "select pg_drop_replication_slot(slot_name) from pg_replication_slots where slot_name = 'backup'" >/dev/null
@@ -64,4 +65,5 @@ trap - EXIT; docker rm -f "$feeder" >/dev/null 2>&1; c run --rm --no-deps -T bac
 [ -z "${asked:-}" ] || echo "NOTE: no change saved at $asked or later was ever sent. This is the game as it stood at the last one that was."
 echo "restored in $(( $(date +%s) - start )) s; the last thing saved in it was at $last"
 echo "It sends no backups yet. If it is the game from now on: docker compose --env-file $env_file --profile backup run --rm backup-send node /backup.mjs take-over"
+[ -z "$newer" ] || echo "WARNING: a newer server took over the backups ($newer) and has no full copy there yet. This is the older server's game: what was played on the newer one is missing."
 [ -z "$hole" ] || { echo "WARNING: the backup has a hole at $hole and newer changes after it. This is the game up to the hole."; exit 3; }

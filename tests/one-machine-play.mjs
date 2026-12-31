@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ============================================================================
 // tests/one-machine-play.mjs — THE FAULTS OF THE TWO DEC 31 REVIEWS, PLAYED ON REAL PARTS (Docker; not in CI: it takes a machine of its own, a few minutes).
-//   node tests/one-machine-play.mjs <a file that makes the game in an empty Supabase database> [RESTORE] [PLACE] [AWAY] [LOCK] [LINES] [UPDATE] [KEEP] [TABS] [BACK]
+//   node tests/one-machine-play.mjs <a file that makes the game in an empty Supabase database> [RESTORE] [PLACE] [AWAY] [LOCK] [LINES] [UPDATE] [KEEP] [WORSE] [ALONE] [TABS] [BACK]
 //   RESTORE  two full copies: back to a second before the newer one, and to one after it; a second with no copy is refused at once; one after the last change goes to the end; a failed one leaves nothing
 //   PLACE    the database lets go of the backup's place: it takes a new one by itself, a full copy follows, the alarm says so and then that it is over; the same when the reader hangs
 //   AWAY     the store is away: the disk stops filling at its limit, the alarm comes, nothing already read is lost, and it goes on by itself
@@ -9,6 +9,9 @@
 //   LINES    a restored machine sends nothing until it takes over; the old one, back from the dead, stands aside; the newest restore is the new one's
 //   UPDATE   17.6 to today's version in place, timed; a version, a hunt program or a sign-in that does not answer goes back; one killed halfway is put right by the next
 //   KEEP     a frozen database, and a frozen hunt program, are told within two minutes and started again; the outside stops hearing "all is well" meanwhile
+//   WORSE    a database paused, stopped, reading its changes back, falling over each time, and on a full disk (a data place of a set size): the first two are started again, the
+//            others told as what they are and never started again; with the disk full the game can still be read, and everything saved before is there after
+//   ALONE    the hunt program without its database here (hunts.yml), over a locked link to a database whose certificate it checks: gone, it is told and left alone; frozen, started again
 //   TABS     the real page, left open in town through a whole move (Chromium): it saves nothing more in the old place, and is in the new one by itself, still signed in; with a window open, after one press
 //   BACK     today's machine to an older Supabase that holds an older game: the wrong login, an open source and a break halfway each leave that game whole; then it arrives whole
 // The store (tools/lib/locked-store.mjs) behaves as Cloudflare R2 documents its bucket locks: 409 on a delete or an overwrite. Everything is made here and removed after.
@@ -16,13 +19,15 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, rmdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lockedStore } from '../tools/lib/locked-store.mjs';
 import { makeKeys, recovery } from '../services/one-machine/machine.mjs';
 
 const HERE = fileURLToPath(new URL('../services/one-machine/', import.meta.url)), [game, ...only] = process.argv.slice(2);
-if (!game || !existsSync(game)) { console.error('one-machine-play.mjs <game.sql> [RESTORE PLACE AWAY LOCK LINES UPDATE KEEP TABS BACK]'); process.exit(2); }
+if (!game || !existsSync(game)) { console.error('one-machine-play.mjs <game.sql> [RESTORE PLACE AWAY LOCK LINES UPDATE KEEP WORSE ALONE TABS BACK]'); process.exit(2); }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms)), t0 = Date.now(); let bad = 0;
 const ok = (name, yes, why = '') => { console.log(`${((Date.now() - t0) / 1000).toFixed(0).padStart(4)} s ${yes ? '✓' : '✗'} ${name}${why !== '' ? `: ${why}` : ''}`); if (!yes) bad += 1; };
 const HOST = execFileSync('docker', ['network', 'inspect', 'bridge', '-f', '{{(index .IPAM.Config 0).Gateway}}']).toString().trim();
@@ -123,6 +128,8 @@ const parts = {
     await must(run('docker', ['start', 'plays-db-1', 'plays-backup-take-1', 'plays-backup-send-1', 'plays-backup-watch-1'])); await until('the old machine answers', async () => (await marks(n)) >= 0, 60); const files = () => [...S.files.keys()].filter((k) => !k.startsWith([...S.files.keys()].filter((x) => x.startsWith('line/')).map((x) => x.split('/').slice(0, 2).join('/')).sort().at(-1))).length, old = files(); await mark(n); await wait(20000); await until('the alarm', () => alarm(/took over/, from2), 90).catch(() => {});
     ok('LINES the old machine, back again, sends nothing and says it is out of date', files() === old && alarm(/took over/, from2), S.alarms.slice(from2).join(' | ')); await sent(b); const want = await marks(b);
     env(b2, { ...store, BACKUP_PASSPHRASE: e.BACKUP_PASSPHRASE }); const r = await run('sh', ['restore.sh', b2]); const m = r.code ? r.out.slice(-500) : await marks(b2); ok('LINES the newest restore is the new machine\'s', m === want, `${m} of ${want} marks; ${end(r)}`);
+    const b3 = '.env.playz'; await dc(b2, ['run', '--rm', '--no-deps', 'backup-send', 'node', '/backup.mjs', 'take-over']); env(b3, { ...store, BACKUP_PASSPHRASE: e.BACKUP_PASSPHRASE }); const r3 = await run('sh', ['restore.sh', b3]);
+    ok('LINES a newer machine with no full copy of its own yet is named in a restore', r3.code === 0 && /WARNING: a newer server took over/.test(r3.out) && !/WARNING/.test(r.out), end(r3));
   },
   async KEEP() {
     const n = '.env.playv'; const e = env(n, { ...store, GATE_PORT: '8017', KEEP_HEARTBEAT_URL: `${STORE}/beat` }); await up(n); await make(n, e.POSTGRES_PASSWORD, 5); await arrive(n, e); await must(dc(n, ['up', '-d', 'rest', 'gate', 'hunts', 'mail'])); await mark(n);
@@ -135,6 +142,55 @@ const parts = {
       ok('KEEP a frozen database is told and started again', heard < 120 && await marks(n) === 1, `told after ${heard.toFixed(0)} s, answers after ${back.toFixed(0)} s; ${told.trim().split('\n').length} lines`); await until('the page is answered', pages, 60); ok('KEEP the page is answered again', true, `${((Date.now() - t) / 1000).toFixed(0)} s`);
       const from2 = S.alarms.length; await must(run('docker', ['pause', 'playv-hunts-1'])); await until('hunts told', () => alarm(/"hunts" stopped answering/, from2), 150); await until('hunts back', () => alarm(/"hunts" answers again/, from2), 120); ok('KEEP a frozen hunt program too', true, S.alarms.slice(from2).join(' | ')); await wait(12000); ok('KEEP the outside hears it is well again', S.beats > 0);
     } catch (e) { throw new Error(`${e.message}; the keeper said: ${told.slice(-600)}`); } finally { keeper.kill('SIGTERM'); }
+  },
+  async WORSE() {
+    const n = '.env.playw', box = 'playw-db-1', small = mkdtempSync(join(tmpdir(), 'hearthrise-small-')), files = ['compose.yml', '.play-small.yml'];
+    execFileSync('mount', ['-t', 'tmpfs', '-o', 'size=900m', 'tmpfs', small]); let keeper, told = '';
+    try {
+      writeFileSync(HERE + files[1], `volumes: { data: { driver: local, driver_opts: { type: none, o: bind, device: '${small}' } } }\n`); env(n, { ...store, KEEP_PARTS: 'db' }); await must(dc(n, ['up', '-d', 'db'], { files }));
+      await until('the database', async () => (await dc(n, ['exec', '-T', 'db', 'pg_isready', '-h', '127.0.0.1'])).code === 0); await wait(3000); await sql(n, 'create table public.play_marks (id serial primary key, at timestamptz default now(), pad text)'); await mark(n);
+      keeper = spawn('sh', ['keep.sh', n], { cwd: HERE, env: { ...clean, KEEP_REST: '3', KEEP_AGAIN: '20', KEEP_TELL: '25' } }); keeper.stdout.on('data', (d) => { told += d; }); keeper.stderr.on('data', (d) => { told += d; });
+      const pid = async (who) => (await run('docker', ['top', box, '-eo', 'pid,args'])).out.split('\n').filter((l) => who.test(l)).map((l) => Number(l.trim().split(/\s+/)[0]))[0], since = async () => (await run('docker', ['inspect', box, '-f', '{{.State.StartedAt}}'])).out.trim();
+      const again = async (from, s = 120) => until('it answers again', () => alarm(/"db" answers again/, from), s), said = (from) => S.alarms.slice(from).map((a) => a.replace(/^.*?the part /, '')).join(' | ');
+      for (const [what, how] of [['paused', ['pause', box]], ['stopped', ['stop', '-t', '20', box]]]) { const from = S.alarms.length, t = Date.now(); await must(run('docker', how)); const back = await again(from).catch(() => false); ok(`WORSE a ${what} database is started again`, back && await marks(n) === 1, `${((Date.now() - t) / 1000).toFixed(0)} s; ${said(from)}`); if (!back) { await run('docker', ['unpause', box]); await run('docker', ['start', box]); await again(from); } }
+
+      /* its own reading back, held still in the middle: it goes on saying that it is starting up */
+      let from = S.alarms.length; await sql(n, `insert into public.play_marks (pad) select repeat(md5(i::text), 60) from generate_series(1, 60000) i`); await must(run('docker', ['kill', box])); await must(run('docker', ['update', '--cpus', '0.1', box])); const begun = run('docker', ['start', box]);
+      const reader = await until('it reads its changes back', async () => { for (let i = 0; i < 20; i += 1) { const v = await pid(/postgres: .*startup/); if (v) return v; await wait(20); } return 0; }, 60); process.kill(reader, 'SIGSTOP'); await begun; let start = await since();
+      await until('told', () => alarm(/reading its changes back/, from), 90).catch(() => false); await wait(40000); const twice = S.alarms.slice(from).filter((a) => /reading its changes back/.test(a)).length;
+      ok('WORSE one that reads its changes back is told, told again, and never cut off', twice > 1 && await since() === start, `${twice} times; ${said(from)}`);
+      process.kill(reader, 'SIGCONT'); await must(run('docker', ['update', '--cpus', '4', box])); await again(from); ok('WORSE and it comes back by itself, whole', await marks(n) === 60001 && await since() === start);
+
+      from = S.alarms.length; const conf = join(small, 'postgresql.auto.conf'), was = readFileSync(conf, 'utf8'); writeFileSync(conf, `${was}no_such_setting = 1\n`); process.kill(await pid(/config_file/), 'SIGKILL');
+      const fell = await until('told', () => alarm(/falls over each time/, from), 100).catch(() => false); await wait(30000); ok('WORSE one that falls over each time is told as that', fell && !alarm(/changes back/, from), said(from)); writeFileSync(conf, was); await again(from, 150); ok('WORSE put right, it comes back by itself', await marks(n) === 60001);
+
+      from = S.alarms.length; start = await since(); const filler = join(small, 'filler'); await run('dd', ['if=/dev/zero', `of=${filler}`, 'bs=64k']);
+      const heard = await until('told', () => alarm(/"db"/, from), 90).catch(() => false); await wait(40000); const reads = (await dc(n, ['exec', '-T', 'db', 'psql', '-U', 'supabase_admin', '-d', 'postgres', '-qXAtc', 'select count(*) from public.play_marks'])).out.trim();
+      ok('WORSE on a full disk it is told, and never started again: the game can still be read', heard && alarm(/takes no save.*disk is 100% full/, from) && reads === '60001' && await since() === start, `${said(from)}; read: ${reads.slice(0, 200)}`);
+      rmSync(filler); await again(from); ok('WORSE with room again it saves again', await marks(n) === 60001 && await mark(n) !== '');
+    } catch (e) { throw new Error(`${e.message}; the keeper said: ${told.slice(-900)}`); }
+    finally { if (keeper) keeper.kill('SIGTERM'); if (!process.env.KEEP) await down('playw'); await run('umount', [small]); rmdirSync(small); rmSync(HERE + files[1], { force: true }); }
+  },
+  async ALONE() {
+    const n = '.env.playx', h = '.env.playh', box = 'playh-hunts-1', dir = mkdtempSync(join(tmpdir(), 'hearthrise-link-')), f = (x) => join(dir, x), ssl = (...a) => execFileSync('openssl', a, { stdio: 'ignore' }); let keeper, told = '';
+    try {
+      const e = env(n, store); await up(n); await make(n, e.POSTGRES_PASSWORD, 5); await arrive(n, e); await sql(n, 'update public.hr_tick_config set enabled = true where id');   // as live has it
+      /* the database elsewhere: it answers under a full name, with a certificate of its own maker, as Supabase's does */
+      ssl('req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=maker', '-keyout', f('ca.key'), '-out', f('ca.crt')); ssl('req', '-newkey', 'rsa:2048', '-nodes', '-subj', '/CN=db', '-keyout', f('db.key'), '-out', f('db.csr')); writeFileSync(f('ext'), 'subjectAltName=DNS:db.far.test');
+      ssl('x509', '-req', '-in', f('db.csr'), '-CA', f('ca.crt'), '-CAkey', f('ca.key'), '-CAcreateserial', '-days', '2', '-extfile', f('ext'), '-out', f('db.crt'));
+      for (const x of ['db.crt', 'db.key']) { await must(run('docker', ['cp', f(x), `playx-db-1:/var/lib/postgresql/data/${x}`])); await must(run('docker', ['exec', '-u', '0', 'playx-db-1', 'sh', '-c', `chown postgres: /var/lib/postgresql/data/${x}; chmod 600 /var/lib/postgresql/data/${x}`])); }
+      await sql(n, `alter system set ssl_cert_file = 'db.crt'`); await sql(n, `alter system set ssl_key_file = 'db.key'`); await sql(n, `alter system set ssl = on`); await sql(n, 'select pg_reload_conf()');
+      env(h, { STACK: 'playh', KEEP_SETUP: 'hunts.yml', KEEP_PARTS: 'hunts', HR_ENGINE_DB_URL: `postgres://hr_engine_login:${e.ENGINE_PASSWORD}@db.far.test:6543/postgres?sslmode=verify-full`, SUPABASE_URL: 'https://made-up.example.test', DB_CA: f('ca.crt'), HUNT_PORT: '8027', ALARM_URL: `${STORE}/alarm`, KEEP_HEARTBEAT_URL: `${STORE}/beat` });
+      await must(run('docker', ['network', 'create', 'playx_far'])); await must(run('docker', ['network', 'connect', '--alias', 'db.far.test', 'playx_far', 'playx-db-1'])); await must(dc(h, ['up', '-d'], { files: ['hunts.yml'] })); await must(run('docker', ['network', 'connect', 'playx_far', box]));
+      keeper = spawn('sh', ['keep.sh', h], { cwd: HERE, env: { ...clean, KEEP_REST: '3', KEEP_AGAIN: '20' } }); keeper.stdout.on('data', (d) => { told += d; }); keeper.stderr.on('data', (d) => { told += d; });
+      S.beats = 0; await until('all is well', () => S.beats > 1, 90); const [held, locked] = (await sql(n, `select (select count(*) from public.hunt_host where lease_until > now()) || ' ' || (select bool_and(s.ssl) from pg_stat_ssl s join pg_stat_activity a using (pid) where a.usename = 'hr_engine_login')`)).split(' ');
+      ok('ALONE it has the hunts, over a locked link alone, and the outside hears that all is well', held === '1' && locked === 'true', `lease ${held}, locked ${locked}`);
+      const since = async () => (await run('docker', ['inspect', box, '-f', '{{.State.StartedAt}}'])).out.trim(), start = await since(); let from = S.alarms.length; await must(run('docker', ['pause', 'playx-db-1']));
+      const dark = await until('told', () => alarm(/can't reach its database/, from), 120).catch(() => false); S.beats = 0; await wait(12000); ok('ALONE its database gone: told as that, not started again, and no "all is well"', dark && await since() === start && S.beats === 0, S.alarms.slice(from).join(' | '));
+      await must(run('docker', ['unpause', 'playx-db-1'])); await until('fixed', () => alarm(/"hunts" answers again/, from), 90); ok('ALONE and it goes on by itself', true);
+      from = S.alarms.length; await must(run('docker', ['pause', box])); await until('fixed', () => alarm(/"hunts" answers again/, from), 120); ok('ALONE frozen, it is started again', await since() !== start, S.alarms.slice(from).join(' | '));
+    } catch (e) { throw new Error(`${e.message}; the keeper said: ${told.slice(-900)}; the program: ${(await run('docker', ['logs', '--tail', '15', box])).out.slice(-900)}`); }
+    finally { if (keeper) keeper.kill('SIGTERM'); if (existsSync(HERE + h)) await dc(h, ['down', '-v', '-t', '2'], { files: ['hunts.yml'] }); if (existsSync(HERE + n)) await run('docker', ['network', 'disconnect', '-f', 'playx_far', 'playx-db-1']); await run('docker', ['network', 'rm', 'playx_far']); rmSync(dir, { recursive: true, force: true }); }
   },
   async UPDATE() {
     const n = '.env.playm', old = '.play-old.yml'; S.files.clear(); const e = env(n, { ...store, GATE_PORT: '8018' }); writeFileSync(HERE + old, OLD); await up(n, ['compose.yml', old]); await make(n, e.POSTGRES_PASSWORD, 40);

@@ -1,0 +1,24 @@
+# THE HUNT PROGRAM ALONE, on a machine whose game and database stay at Supabase. Nothing else runs here and nothing is kept here.
+#   docker compose -f hunts.yml --env-file .env.hunts up -d        and beside it, always:  sh keep.sh .env.hunts
+# .env.hunts (never committed), each as NAME='value':
+#   STACK='hunts'  KEEP_SETUP='hunts.yml'  KEEP_PARTS='hunts'
+#   HR_ENGINE_DB_URL='postgres://<the engine's pooled login>:6543/postgres?sslmode=verify-full'     SUPABASE_URL='https://<project>.supabase.co'
+#   DB_CA='/path/to/the certificate from the project's Database settings'
+#   ALARM_URL='<a Discord webhook>'  KEEP_HEARTBEAT_URL='<told each round while all is well; its company tells when the calls stop>'
+# If it dies, its lease runs out in 20 s and Supabase's own scheduler has the hunts again: the alarm is for knowing, no hunt waits on it.
+# Its port answers this machine alone. Pages may ask it directly only once HTTPS stands in front.
+name: ${STACK:-hunts}
+services:
+  hunts:
+    image: node:24-bookworm-slim
+    restart: unless-stopped
+    logging: { driver: json-file, options: { max-size: 20m, max-file: "5" } }
+    working_dir: /game
+    volumes: [ "../..:/game:ro", "${DB_CA:?the database's certificate}:/db-ca.crt:ro" ]
+    environment:
+      HR_ENGINE_DB_URL: ${HR_ENGINE_DB_URL:?}
+      SUPABASE_URL: ${SUPABASE_URL:?}
+      NODE_EXTRA_CA_CERTS: /db-ca.crt
+    ports: [ "127.0.0.1:${HUNT_PORT:-8787}:8787" ]
+    stop_grace_period: 15s
+    command: [node, services/hunt-host/main.mjs, --port, "8787", --procs, "${HUNT_PROCS:-2}"]

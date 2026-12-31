@@ -190,13 +190,13 @@ export async function pick(time, dir) {
   for (const { line, copy } of [...all].reverse()) {
     if (timeOf(copy) > at) continue;
     await get(`line/${line}/base/${copy}/whole`, join(dir, 'whole')); const { ended, files } = JSON.parse(readFileSync(join(dir, 'whole'), 'utf8'));
-    if (!time || (ended && timeOf(ended) + 1000 <= at)) return { line, copy, files };
+    if (!time || (ended && timeOf(ended) + 1000 <= at)) { const last = (await lines()).at(-1); return { line, copy, files, newer: last > line && timeOf(last.slice(0, 15)) <= at ? last : '' }; }
   }
   throw new Error(`no full copy had ended by ${time || 'now'}; the bucket has ${all.map((c) => c.copy).join(', ') || 'none'}`);
 }
 async function base(dir, time) {
   mkdirSync(join(dir, 'wal'), { recursive: true }); mkdirSync(join(dir, 'ask'), { recursive: true }); chmodSync(join(dir, 'ask'), 0o777);
-  const { line, copy, files } = await pick(time, dir); writeFileSync(join(dir, 'line'), line);
+  const { line, copy, files, newer } = await pick(time, dir); writeFileSync(join(dir, 'line'), line); if (newer) writeFileSync(join(dir, 'newer'), newer);
   for (const f of files) await get(`line/${line}/base/${copy}/${f}`, join(dir, f));
   say('full_copy_here', { copy, line });
 }

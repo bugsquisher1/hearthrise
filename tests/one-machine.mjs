@@ -10,7 +10,7 @@
 //   FEED     a restore hears "there is none" only from the store itself: while the store is away it waits, and a hole with newer changes after it is noted
 //   WATCH    each way a backup can stop is told: store away, no change, no full copy, a hole, no lock, no room, a full disk; never without somebody to tell
 //   LINES    two machines never mix: one that finds another's backups sends nothing until it takes over; the older one then stands aside; a restore reads one line
-//   KEEP     a silent database is started again; one that is reading its changes back after a crash is told, and never cut off in the middle
+//   KEEP     what the keeper does with each answer (the same on real parts: one-machine-play.mjs KEEP and WORSE)
 //   RECOVERY the recovery file holds the reading key, never the writing one
 // The move, the restore and the page itself are played on the private copy (tests/one-machine-play.mjs).
 // ============================================================================
@@ -90,8 +90,8 @@ try {
     ok('LINES a machine that finds another\'s backups sends nothing', count() === held2 && readFileSync(join(B2, 'state', 'aside'), 'utf8') === 'other');
     const L2 = await hush(() => second.takeOver()); await hush(() => second.send({ rounds: 1 })); ok('LINES told to take over, it sends under its own name', L2 > L1 && S.files.has(`line/${L2}/wal/${seg('09')}`) && !existsSync(join(B2, 'state', 'aside')));
     file('0A'); const before2 = count(); await hush(() => m.send({ rounds: 1 })); ok('LINES the older machine stands aside', count() === before2 && readFileSync(join(B, 'state', 'aside'), 'utf8') === 'newer' && m.waiting(B).length === 1);
-    ok('LINES a newer line without a full copy yet is passed over', (await m.pick('', dir)).line === L1); for (const c of ['20261231-100000']) { mkdirSync(join(B2, 'base', c)); writeFileSync(join(B2, 'base', c, 'base.tar.gz'), 'game'); writeFileSync(join(B2, 'base', c, 'ended'), '20261231-100100'); } await hush(() => second.send({ rounds: 1 }));
-    const [new1, old1] = [await m.pick('', dir), await m.pick('2026-12-31 09:30:00+00', dir)]; ok('LINES the newest restore is the newer line\'s; a second before it began is the older one\'s', new1.line === L2 && old1.line === L1);
+    const passed = await m.pick('', dir); ok('LINES a newer line without a full copy yet is passed over, and named', passed.line === L1 && passed.newer === L2); for (const c of ['20261231-100000']) { mkdirSync(join(B2, 'base', c)); writeFileSync(join(B2, 'base', c, 'base.tar.gz'), 'game'); writeFileSync(join(B2, 'base', c, 'ended'), '20261231-100100'); } await hush(() => second.send({ rounds: 1 }));
+    const [new1, old1] = [await m.pick('', dir), await m.pick('2026-12-31 09:30:00+00', dir)]; ok('LINES the newest restore is the newer line\'s; a second before it began is the older one\'s', new1.line === L2 && old1.line === L1 && !new1.newer && !old1.newer);
     process.env.BACKUP_AT = B;
 
     const H = 3600000, now = Date.parse('2026-12-31T12:00:00Z'), fine = { now, began: now - 48 * H, store: now, change: now - 60000, copy: now - 3 * H, lock: `on ${now - H}`, disk: 40 }, ids = (x) => m.judge({ ...fine, ...x }).map(([id]) => id).join();
@@ -106,11 +106,11 @@ try {
   } finally { S.close(); }
 
   const fake = at('bin'), did = at('did'), keepEnv = here('../services/one-machine/.env.keeptest'); mkdirSync(fake); writeFileSync(keepEnv, "STACK='keeptest'\nALARM_URL='http://127.0.0.1:1'\n");
-  writeFileSync(join(fake, 'docker'), `#!/bin/sh\ncase "$*" in *pg_isready*) exit $READY;; ps*) echo box;; restart*) echo restart >> '${did}';; exec*) exit 1;; esac\n`, { mode: 0o755 }); writeFileSync(join(fake, 'curl'), `#!/bin/sh\necho "$*" >> '${did}'\n`, { mode: 0o755 });
+  writeFileSync(join(fake, 'docker'), `#!/bin/sh\ncase "$*" in *pg_isready*) echo "$SAYS"; exit 1;; *'-qXAtc select 1') exit $READS;; inspect*) if [ -n "$FALLS" ]; then printf 'x\\nx\\n' >> '${did}.n'; wc -l < '${did}.n'; else echo 0; fi;;  ps*) echo box;; restart*) echo restart >> '${did}';; exec*) exit 1;; esac\n`, { mode: 0o755 }); writeFileSync(join(fake, 'curl'), `#!/bin/sh\necho "$*" >> '${did}'\n`, { mode: 0o755 });
   try {
-    for (const [ready, name, want] of [['2', 'KEEP a silent database is started again', true], ['1', 'KEEP one still reading its changes back is left to it, and told', false]]) {
-      writeFileSync(did, ''); spawnSync('timeout', ['4', 'sh', here('../services/one-machine/keep.sh'), '.env.keeptest'], { env: { PATH: `${fake}:${process.env.PATH}`, READY: ready, KEEP_REST: '0.2', KEEP_AGAIN: '1' } });
-      const said = readFileSync(did, 'utf8'); ok(name, /^restart/m.test(said) === want && /"db\\"/.test(said), said.slice(0, 300));
+    for (const [name, x, want, words] of [['a silent database is started again', {}, true, /stopped answering/], ['one still reading its changes back is left to it', { SAYS: '127.0.0.1:6543 - rejecting connections' }, false, /changes back/], ['one that answers a read is never started again', { READS: '0' }, false, /takes no save/], ['one that falls over each time is told as that', { FALLS: 'yes' }, false, /falls over/]]) {
+      writeFileSync(did, ''); spawnSync('timeout', ['4', 'sh', here('../services/one-machine/keep.sh'), '.env.keeptest'], { env: { PATH: `${fake}:${process.env.PATH}`, SAYS: 'no response', READS: '1', FALLS: '', KEEP_REST: '0.2', KEEP_AGAIN: '1', ...x } });
+      const said = readFileSync(did, 'utf8'); ok(`KEEP ${name}`, /^restart/m.test(said) === want && words.test(said), said.slice(0, 300));
     }
   } finally { rmSync(keepEnv, { force: true }); }
 

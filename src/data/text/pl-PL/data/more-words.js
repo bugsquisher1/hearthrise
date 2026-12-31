@@ -675,6 +675,7 @@ export const MORE_WORDS = {
   Steeped: 'Przesycenie',
   Stoked: 'Podsycenie',
   Whetted: 'Naostrzenie',
+  'Drilled': 'Wyćwiczony',
   'Grand Slam': 'Grand Slam',
   Braced: 'Zaparcie',
   Hauled: 'Przyciągnięty',

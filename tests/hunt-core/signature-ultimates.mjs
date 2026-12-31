@@ -1,7 +1,8 @@
 // tests/hunt-core/signature-ultimates.mjs — A SIGNATURE KEEPS WORKING BESIDE THE ULTIMATE THAT BLOCKS ITS ABILITY (Tyler, 2026-12-30, after Andy's Pikeman's
 // Gauntlets did nothing beside Give It Back; src/data/signatures.js `ultimates`, src/data/abilities.js standsFor, reactions.js runOne). Run by run-all.mjs.
 //
-//   gauntlets   Give It Back's own hits make Power Strike ready, its cast does not; a Flame Strike takes 3 s off Battering Ram, never all of it
+//   gauntlets   Give It Back's own hits make Power Strike ready, its cast does not; the next Power Strike lands double and takes 3 s off Give It Back;
+//               a Flame Strike takes 3 s off Battering Ram, never all of it, and readies no Power Strike there
 //   swords      the Blade shields on Battering Ram; the Saber halves the next blow of what stands beside its hero as Give It Back starts, of nothing farther off
 //   idols       the Idol's Emboldened on Give It Back and One for Each; the Wreath heals the party on Nothing Wasted, Loose Binding and Back From the Page
 //   mail        no Ultimate casts a shield: Get Behind Me, Breaking Wave and Turned to a Toad guard the party member with the lowest health for 8 s
@@ -36,7 +37,14 @@ const cases = {
     x.go(8200); if (x.left('power_strike') !== 0) return 'Give It Back has hit and Power Strike waits ' + x.left('power_strike');
     const y = await worn(M, 'pikemans_gauntlets', 'shield', 'tank', PACK); y.cools('battering_ram', 30000); y.use('flame_strike');
     if (y.left('battering_ram') !== 27000) return 'a Flame Strike leaves Battering Ram ' + y.left('battering_ram');
-    y.use('flame_strike'); y.use('rime_strike'); return y.left('battering_ram') === 21000 ? null : 'three leave it ' + y.left('battering_ram');
+    y.use('flame_strike'); y.use('rime_strike'); if (y.left('battering_ram') !== 21000) return 'three leave it ' + y.left('battering_ram');
+    if (!holds(x.h, 'drilled')) return 'Give It Back has hit and the next Power Strike is plain';
+    x.cools('give_it_back', 30000); x.use('power_strike'); if (holds(x.h, 'drilled') || x.left('give_it_back') !== 27000) return 'a Power Strike leaves Give It Back ' + x.left('give_it_back');
+    for (const [bar, want] of [[['flame_strike', 'battering_ram'], false], [['flame_strike', 'power_strike'], true]]) {
+      const z = await worn(M, 'pikemans_gauntlets', 'shield', 'tank', PACK); z.inst.heroes[z.h.id].slots = bar.map((id) => ({ kind: 'ability', slot: { action: { type: 'ability', id }, conditions: [], join: 'and' } }));
+      z.use('flame_strike'); if (holds(z.h, 'drilled') !== want) return 'with ' + bar[1] + ' on the bar the next Power Strike is ' + (want ? 'plain' : 'raised');
+    }
+    return null;
   },
   swords: async (M) => {
     const x = await worn(M, 'barrow_knights_blade', 'shield', 'tank', PACK); x.use('battering_ram');
@@ -118,6 +126,8 @@ const cases = {
 const mutants = [
   { name: 'an Ultimate starts nothing', case: 'gauntlets', edits: [[AB, 'isMove(id, name) || isMove(over, name)', 'isMove(id, name)']] },
   { name: 'a whole reset reaches Battering Ram', case: 'gauntlets', edits: [[SG, "do: 'reset', move: 'battering_ram', ms: 3000", "do: 'ready', move: 'battering_ram', ms: 3000"]] },
+  { name: 'Power Strike leaves Give It Back alone', case: 'gauntlets', edits: [[SG, "move: 'give_it_back', ms: 3000", "move: 'power_strike', ms: 3000"]] },
+  { name: 'a raise nothing can spend is laid', case: 'gauntlets', edits: [[RX, 'return !r.castOf || !bar.length ||', 'return true || !bar.length ||']] },
   { name: 'the Blade waits on Power Strike alone', case: 'swords', edits: [[AB, 'return itself ? over === name', 'return itself ? id === name']] },
   { name: 'the Saber blunts its own hero\'s aim', case: 'swords', edits: [[SG, "status: 'blunted', r: 1 }] } }", "status: 'blunted', r: 5 }] } }"]] },
   { name: 'the guard goes to the caster', case: 'mail', edits: [[RX, '(share(b) < share(a) ? b : a)', '(share(b) > share(a) ? b : a)']] },

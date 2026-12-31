@@ -151,7 +151,7 @@ function typesInHand(base) {
     ones that took over from them and the Ultimates that block them (abilities.js standsFor, as the engine reads a react); a react marked `itself` is that ability alone. */
 export function startsRule(s, a) {
   const its = s.ultimates && s.ultimates[a.id];
-  if (its) return its.reacts.some((r) => !r.of);
+  if (its && its.reacts.some((r) => !r.of)) return true;
   if (isUltimate(a.id) && !startsRule(s, ABILITIES[a.pair])) return false;
   if (s.needs === 'any_shield') return a.shieldPm > 0;
   /* (a rule on a wind-up ended waits for an ability that ends one, and a rule on a broken shield for one that casts it: Anvil Drop in Stagger's

@@ -8,6 +8,8 @@ export const SIGNATURES = {
   'Your hits on the target of Hunter\'s Mark add a Bleed stack (once every #s)': 'Seus golpes no alvo da Marca do Caçador somam uma carga de Sangramento (uma vez a cada # s)',
   'The Wood Book': 'O Livro da Lenha',
   'When {by} hits, the cooldown of {move} resets': 'Ao acertar {by}, a recarga de {move} é zerada',
+  'When {by} hits, the cooldown of {move} resets and its next use deals double damage': 'Ao acertar {by}, a recarga de {move} é zerada e o próximo uso causa o dobro do dano',
+  'When Give It Back hits, the cooldown of {move} resets and its next use deals double damage. When {move} hits, the cooldown of Give It Back drops by #s': 'Quando Dar o Troco acerta, a recarga de {move} é zerada e o próximo uso causa o dobro do dano. Quando {move} acerta, a recarga de Dar o Troco diminui em # s',
   'Brewer\'s Apron': 'Avental do Cervejeiro',
   'When you use {by}, the ally with the lowest health is healed a second time': 'Ao usar {by}, o aliado com menos vida é curado uma segunda vez',
   'Ossuary Helm': 'Elmo do Ossário',

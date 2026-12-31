@@ -47,6 +47,7 @@
 import { STATUSES } from '../../data/statuses.js';
 import { ABILITIES, isMove, isUltimate, movesNamed, standsFor } from '../../data/abilities.js';
 import { castNow } from './abilities.js';
+import { slotsFor } from './conditions.js';
 import { landHit, PIPE_TOP } from './damage.js';
 import { stepsOn } from './amount.js';
 import { applyStatus, statusRow, layStack } from './status.js';
@@ -273,6 +274,8 @@ const DO = Object.freeze({
        party ('party': Drowned Signet), else the moment's hero */
     if (row.to === 'self' || row.to === 'party') {
       let did = false;
+      /* (a raised next cast waits for an ability on the bar: Power Strike under Battering Ram never comes) */
+      if (row.to === 'self' && !canRaise(inst, u, statusRow(row.status))) return false;
       for (const t of row.to === 'party' ? partyOf(inst, u) : [u]) if (boonOn(inst, sc, u, row, t)) did = true;
       return did;
     }
@@ -290,6 +293,12 @@ function manaTo(t, n) {
   if (!t || !(max > 0) || !(n > 0) || int(t.mana) >= max) return false;
   t.mana = Math.min(max, int(t.mana) + n);
   return true;
+}
+
+/* Does `u`'s bar hold an ability that spends the raised next cast of status `r` (`castOf`)? True for any other status, and with no bar to read */
+function canRaise(inst, u, r) {
+  const h = inst.heroes && inst.heroes[u.id], bar = h && Array.isArray(h.slots) ? slotsFor(h, 'ability') : [];
+  return !r.castOf || !bar.length || bar.some((s) => r.castOf.some((m) => isMove(s.slot.action.id, m)));
 }
 
 /* A BOON on hero `t` from `u` (the `boon` doer): `status` at the row's strength and time; answers whether it landed */

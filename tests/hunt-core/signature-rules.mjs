@@ -533,6 +533,7 @@ const cases = {
     if (u.cds.power_strike !== 9000) return 'another move\'s hit readied Power Strike';
     blowAt(M, inst, sc, u, m, 10, 'flame_strike'); M.RX.drainReactions(inst, sc);
     if (u.cds.power_strike !== 1000 || u.cds.flame_strike !== 9000) return 'a Flame Strike hit left Power Strike at ' + u.cds.power_strike + ' (want now, 1000)';
+    if (stacksOf(u, 'drilled').length !== 1) return 'a Flame Strike hit raised no Power Strike';
     return null;
   },
   'cast-poison': (M) => {

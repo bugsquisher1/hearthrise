@@ -46,14 +46,14 @@ async function pure(base) {
 
   /* SW-1 */
   const PIKE = 'pikemans_gauntlets', want = (what, got, w) => ok('SW-1', got === w, what + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(w));
-  want('a sword and shield with Flame Strike', says(PIKE, 'shield', ['challenge', 'flame_strike', 'power_strike']), 'When Flame Strike hits, the cooldown of Power Strike resets');
+  want('a sword and shield with Flame Strike', says(PIKE, 'shield', ['challenge', 'flame_strike', 'power_strike']), 'When Flame Strike hits, the cooldown of Power Strike resets and its next use deals double damage');
   /* (two weapon types start it only with the sword used alone, archived with src/data/spirit-blades.js: read on the copy that opens it) */
   const O = await swordAlone({ root: base }, (root) => import(pathToFileURL(join(root, 'src/shell/item-lore.js')).href + sourceQuery(base)));
   const SWORD = { equipment: { weapon: 'mithril_sword' } }, old = (hero) => O.signatureRuleOf(PIKE, null, hero);
-  want('a sword with the late halves', old({ ...SWORD, bar: ['rimed_edge', 'press_on'] }), 'When Rimed Edge hits, the cooldown of Press On resets');
-  want('a sword before the server said the bar', old({ ...SWORD, bar: null }), 'When Kindled Edge or Rimed Edge hits, the cooldown of Lunge or Press On resets');
-  const one = 'When Flame Strike or Rime Strike hits, the cooldown of Power Strike or Shield Bash resets';
-  const both = 'Sword and Shield: ' + one + '. Sword: When Kindled Edge or Rimed Edge hits, the cooldown of Lunge or Press On resets';
+  want('a sword with the late halves', old({ ...SWORD, bar: ['rimed_edge', 'press_on'] }), 'When Rimed Edge hits, the cooldown of Press On resets and its next use deals double damage');
+  want('a sword before the server said the bar', old({ ...SWORD, bar: null }), 'When Kindled Edge or Rimed Edge hits, the cooldown of Lunge or Press On resets and its next use deals double damage');
+  const one = 'When Flame Strike or Rime Strike hits, the cooldown of Power Strike or Shield Bash resets and its next use deals double damage';
+  const both = 'Sword and Shield: ' + one + '. Sword: When Kindled Edge or Rimed Edge hits, the cooldown of Lunge or Press On resets and its next use deals double damage';
   want('no hero, two weapon types', old(null), both); want('a staff, two weapon types', old({ equipment: HAND.restoration, bar: ['greater_mend'] }), both);
   want('no hero', says(PIKE, null), one); want('blades, which can\'t start it', says(PIKE, 'spirit_blades', ['frozen_blades', 'stuck_fast']), one);
   ok('SW-1', L.signatureRuleOf('iron_sword', { base: 'iron_sword', traits: [] }, null) === '', 'a plain piece has a Signature\'s words');

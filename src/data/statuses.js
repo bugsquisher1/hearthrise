@@ -459,6 +459,10 @@ export const STATUSES = Object.freeze({
      the axes' next Rend raised, spent on it; 30 s to use it */
   whetted: Object.freeze({ id: 'whetted', name: 'Whetted', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 400,
     castOf: Object.freeze(['rend']) }),
+  /* DRILLED (Pikeman's Gauntlets, 2026-12-30: "Flame Strike hits: Power Strike resets and its next use deals double damage"): Whetted's shape on
+     Power Strike and whatever stands in its place; 30 s to use it */
+  drilled: Object.freeze({ id: 'drilled', name: 'Drilled', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 1000,
+    castOf: Object.freeze(['power_strike']) }),
   /* GRAND SLAM (Klappa's Klub, 2026-12-24: "Sweeping Blow hits 3 or more: your next Sunder Armor or Anvil Drop deals double damage"): Whetted's
      shape on the hammer's two heavy blows, spent on the one it raises; 30 s to use it */
   grand_slam: Object.freeze({ id: 'grand_slam', name: 'Grand Slam', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 1000,

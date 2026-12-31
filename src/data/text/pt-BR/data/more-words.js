@@ -676,6 +676,7 @@ export const MORE_WORDS = {
   'Steeped': 'Imerso',
   'Stoked': 'Atiçado',
   'Whetted': 'Afiado',
+  'Drilled': 'Treinado',
   'Grand Slam': 'Grand Slam',
   'Braced': 'Firme',
   'Hauled': 'Arrastado',

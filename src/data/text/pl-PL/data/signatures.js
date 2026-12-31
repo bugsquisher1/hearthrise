@@ -8,6 +8,8 @@ export const SIGNATURES = {
   'Your hits on the target of Hunter\'s Mark add a Bleed stack (once every #s)': 'Twoje trafienia w cel oznaczony Znakiem Łowcy dodają ładunek Krwawienia (raz na # s)',
   'The Wood Book': 'Księga Drewna',
   'When {by} hits, the cooldown of {move} resets': 'Gdy trafia zdolność {by}, zeruje się czas odnowienia zdolności {move}',
+  'When {by} hits, the cooldown of {move} resets and its next use deals double damage': 'Gdy trafia zdolność {by}, zeruje się czas odnowienia zdolności {move}, a jej następne użycie zadaje podwójne obrażenia',
+  'When Give It Back hits, the cooldown of {move} resets and its next use deals double damage. When {move} hits, the cooldown of Give It Back drops by #s': 'Gdy trafia zdolność Z Nawiązką, zeruje się czas odnowienia zdolności {move}, a jej następne użycie zadaje podwójne obrażenia. Gdy trafia zdolność {move}, czas odnowienia zdolności Z Nawiązką skraca się o # s',
   'Brewer\'s Apron': 'Fartuch Piwowara',
   'When you use {by}, the ally with the lowest health is healed a second time': 'Gdy używasz zdolności {by}, sojusznik z najmniejszą ilością zdrowia zostaje uleczony drugi raz',
   'Ossuary Helm': 'Hełm z Ossuarium',

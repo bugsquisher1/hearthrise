@@ -110,13 +110,13 @@ async function everyHero() {
   const r = await useForAll([on('a', ['turnip_juice']), on('b', ['tomato_juice']), on('c', Array(20).fill('turnip_juice')), on('d', ['turnip_juice']), on('e', ['turnip_juice'], false)], 'tomato_juice');
   const got = sent.join() + ' ' + r.set.map((h) => h.name) + ' ' + r.full.map((h) => h.name) + ' ' + r.error;
   const out = got === 'a:2,d:2,e:2 a,d c rate_limited' ? [] : ['ST-10 one press for every hero did ' + got];
-  /* the Supplies window's own press: what this hero has in use and another lacks, a paused one left out, in the hero's order on the other bar */
+  /* the Supplies window's own press: what this hero has in use and another lacks, a paused one left out, each before what the other bar uses */
   const own = on('own', ['tomato_juice', 'cooked_shrimp']), bars = [], other = on('other', ['turnip_juice', 'cooked_shrimp']);
   other.setHuntOptions = async (p, o) => { bars.push(o.slots.filter(Boolean).map((s) => s.action.id).join()); return { ok: true }; };
   const paused = { read: (k) => (k === 'hunt_settings' ? { preset: 0, role: 'tank', discipline: 'melee', store: [], slots: [{ ...DRINK('tomato_juice', 45, 1), enabled: false }] } : null) };
   const ids = sharedBy(own, [own, other]), none = [sharedBy(paused, [paused, other]).length, sharedBy(own, [own, on('same', ['tomato_juice', 'cooked_shrimp'])]).length].join();
   const said = await shareAll([own, other], ids);
-  if (ids.join() !== 'tomato_juice' || none !== '0,0' || bars.join('|') !== 'tomato_juice,turnip_juice,cooked_shrimp' || !/Tomato Juice/.test(said)) out.push('ST-10 the Supplies window shares ' + JSON.stringify([ids, none, bars, said]));
+  if (ids.join() !== 'tomato_juice' || none !== '0,0' || bars.join('|') !== 'tomato_juice,cooked_shrimp,turnip_juice' || !/Tomato Juice/.test(said)) out.push('ST-10 the Supplies window shares ' + JSON.stringify([ids, none, bars, said]));
   return out;
 }
 

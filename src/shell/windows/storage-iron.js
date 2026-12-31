@@ -22,7 +22,7 @@ import { setSharedView } from '../../session/shared-view.js';
 import { STARTER, chestStoreOf } from '../../session/storage-chests.js';
 import { itemIconHtml, itemName } from '../widgets/bits.js';
 import { autoRow } from '../widgets/iron-supplies.js';
-import { isSupply, missingOf, unusedOf, useForAll, usedWords, usersOf } from '../party-supply.js';
+import { isSupply, missingOf, shareAll, unusedOf, usersOf } from '../party-supply.js';
 import { heroGroundOf } from '../widgets/first-target.js';
 import { askDemand, demandOf } from '../market-demand.js';
 import { nameWithTraits, titleOf } from '../piece-words.js';
@@ -145,7 +145,7 @@ function patchUnused(root, ctx, sc, bank) {
 async function useAll(ctx, sc, id, repaint) {
   if (sc.pending) return;
   sc.pending = true; sc.msg = ''; repaint();
-  const said = usedWords(await useForAll(heroesOf(ctx), id), id);
+  const said = await shareAll(heroesOf(ctx), [id]);
   sc.pending = false; sc.msg = said; repaint();
 }
 

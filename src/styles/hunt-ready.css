@@ -102,8 +102,6 @@
 :root[data-ui="iron"] .is-iron.rdy .hw-hd-foot { margin: 0; padding: 0; }
 :root[data-ui="iron"] .is-iron.rdy .hw-hd-foot > .hf-risk:not([hidden]) { flex: 1 1 60%; }
 :root[data-ui="iron"] .is-iron.rdy .hw-hd-foot > .hw-hunt-enter { flex: 1 0 calc(80 * var(--m-ap)); align-self: end; }
-:root[data-ui="iron"] .is-iron.rdy .hw-hunt-enter.is-on:not(:disabled, .is-off) { min-height: calc(23 * var(--m-ap)); border-width: calc(4 * var(--m-ap)); border-image-source: url('../../assets/ui/iron/btn-primary.png'); border-image-slice: 4 fill; border-image-width: calc(4 * var(--m-ap)); color: var(--m-void); }
-:root[data-ui="iron"] .is-iron.rdy .hw-hunt-enter.is-on:not(:disabled, .is-off):is(:hover, :focus-visible) { border-image-source: url('../../assets/ui/iron/btn-primary-hover.png'); }
 :root[data-ui="iron"] .is-iron.rdy .hw-hd-foot > .hw-plan-here { display: none; }
 :root[data-ui="iron"] .rdy.is-out .hw-hd-foot > :not(.hh-intent-msg) { display: none; }
 :root[data-ui="iron"] .rdy.is-out .rdy-foot { grid-template-columns: auto minmax(0, 1fr); }

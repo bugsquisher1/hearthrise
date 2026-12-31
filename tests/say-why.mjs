@@ -209,6 +209,10 @@ export const REASONS = Object.freeze({
     { cond: 'SC.pending || !d.ready', words: "SC.pick ? null : t('daily.choose')", where: 'Light the Fire with no reward chosen: its tooltip says to choose one; a claimed day hides it' },
     { cond: 'SC.pending', words: "text(root.querySelector('.hh-intent-msg'), SC.msg)", where: 'the three rewards while the server answers a claim: the line below says a refusal' },
   ],
+  /* Quests (2026-12-31): a reward that is one of several waits for the pick, and the press says so */
+  'src/shell/windows/quests.js': [
+    { cond: 'sc.pending || unpicked', words: "t(unpicked ? 'quests.choose_one'", where: 'Claim with no hero\'s piece chosen: the press itself reads Choose One' },
+  ],
   /* Your First Rare (2026-12-30): off while the server answers; it opens only with a hero who can wear the piece, so with none it is on its way shut */
   'src/shell/windows/your-first-rare.js': [
     { cond: 'up.busy || !mine', words: "text($('footer > p'), up.msg ||", where: 'Equip while the server answers: the line under it says a refusal' },

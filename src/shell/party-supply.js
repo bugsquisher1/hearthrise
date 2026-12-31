@@ -75,7 +75,7 @@ export async function useForAll(heroes, id) {
 }
 
 /** What came of `r` (useForAll's answer) for `item`, in the player's words. */
-export function usedWords(r, item) {
+function usedWords(r, item) {
   const out = [];
   if (r.set.length) out.push(t('chests.use_done', { item: itemName(item), count: r.set.length }) + (r.set.some(outHunting) ? ' ' + t('chests.use_next') : ''));
   if (r.full.length) out.push(t('chests.use_full', { names: listWords(r.full.map((h) => nameOf(h) || ''), 4) }));

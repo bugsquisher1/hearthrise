@@ -1988,7 +1988,7 @@ const MUTANTS = [
   ['EI-22 the squares keep a line of their own', 'src/styles/report.css', '.rp-seals.is-folded { display: flex;', '.rp-seals.is-folded { display: block;'],
   ['EI-16 a hero not counted yet reads zeros (T108)', 'src/shell/windows/report-live.js', "!c.live || ['kills'", "true || ['kills'"],
   ['EI-16 the question stands under the heroes, away from its Confirm (H136)', 'src/shell/windows/report-stage.js', 'actSide(ctx, foot, action, repaint)', 'actSide(ctx, st, action, repaint)'],
-  ['EI-15 a hunt of under a minute lasts "0m"', 'src/shell/windows/report-side.js', 'lengthWords(ms), ups', 'shortTime(ms), ups'],
+  ['EI-15 a hunt of under a minute lasts "0m"', 'src/shell/windows/report-side.js', "lengthWords(ms), '']", "whole(Math.floor(ms / 60000)) + 'm', '']"],
   ['EI-15 nothing says who holds a piece another hero wants (H135)', 'src/shell/windows/report-side.js', 'pick && !box && !cur.live && !on ? holderOf(pick) :', 'false ? holderOf(pick) :'],
   ['EI-15 the line that names the holder moves what stands under it (H135)', 'src/shell/windows/report-side.js', "cls(sec2, 'is-held', !cur || cur.live ? false : kept.some((r) => (plans.has(r.it) ? !!whyOn(plans.get(r.it), account) : !!holderOf(r))));", "cls(sec2, 'is-held', false);"],
   ['EI-15 the report offers only Deposit for an upgrade (T103)', 'src/shell/windows/report-side.js', 'const on = pick && !box ? plans.get(pick.it) || null : null', 'const on = null'],

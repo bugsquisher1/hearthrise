@@ -215,7 +215,7 @@ function sanitizeAwaySeen(v) {
   /* h: the stamped hunt's ground, k: the skill sx / sl are of (a training session's, or the yard its hunt goes on to) */
   for (const k of ['h', 'k']) if (typeof v[k] === 'string' && ITEM_ID.test(v[k])) out[k] = v[k];
   /* j / tl: the running job and the ones lined up behind it, and their trades' Levels (away-work.js workStampOf) */
-  for (const [k, re] of [['j', AWAY_JOB], ['tl', AWAY_TRADE]]) if (Array.isArray(v[k]) && v[k].length <= AWAY_JOBS && v[k].length && v[k].every((x) => typeof x === 'string' && re.test(x))) out[k] = v[k];
+  for (const [k, re] of /** @type {[string, RegExp][]} */ ([['j', AWAY_JOB], ['tl', AWAY_TRADE]])) if (Array.isArray(v[k]) && v[k].length <= AWAY_JOBS && v[k].length && v[k].every((x) => typeof x === 'string' && re.test(x))) out[k] = v[k];
   /* o: the card told from this stamp is still up (away-recap.js pinAway): the stamp stays until it is closed */
   if (v.o === 1) out.o = 1;
   /* b: the gear and Rares the hunt had found, in one key order (the server's jsonb keeps its own); more than AWAY_FINDS is no baseline at all */

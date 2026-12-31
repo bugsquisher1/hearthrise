@@ -974,6 +974,8 @@ html:not([data-ui]) .dr-bar > .hh-tool[aria-pressed="true"] { border-color: var(
 :root[data-ui="iron"] .hw-jobs-detail .hw-line-name > .hw-job-quote a, :root[data-ui="iron"] .hw-jobs-detail .hw-line-name > .hw-job-quote button { color: var(--m-ink); }
 :root[data-ui="iron"] .hw-jobs-detail .hw-work-go.is-primary { min-width: 0; font: 700 var(--t-lead)/1 var(--f-ui); color: var(--m-void); background: none;
   border: calc(4 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/btn-primary.png') 4 fill / calc(4 * var(--m-ap)) stretch; padding: calc(3 * var(--m-ap)) calc(10 * var(--m-ap)) calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron.rdy .hw-hunt-enter.is-on:not(:disabled, .is-off) { min-height: calc(23 * var(--m-ap)); border-width: calc(4 * var(--m-ap)); border-image-source: url('../../assets/ui/iron/btn-primary.png'); border-image-slice: 4 fill; border-image-width: calc(4 * var(--m-ap)); color: var(--m-void); }
+:root[data-ui="iron"] .is-iron.rdy .hw-hunt-enter.is-on:not(:disabled, .is-off):is(:hover, :focus-visible) { border-image-source: url('../../assets/ui/iron/btn-primary-hover.png'); }
 :root[data-ui="iron"] .hw-jobs-detail .hw-work-go.is-primary:hover { border-image-source: url('../../assets/ui/iron/btn-primary-hover.png'); }
 :root[data-ui="iron"] .hw-jobs-detail .hw-work-go.is-primary[disabled] { border-image-source: url('../../assets/ui/iron/btn-primary-off.png'); color: var(--m-stone-3); }
 :root[data-ui="iron"] .hw-jobs-detail .hw-job-fetch { color: var(--m-ink); }

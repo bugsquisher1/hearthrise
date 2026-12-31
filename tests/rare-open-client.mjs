@@ -382,7 +382,7 @@ const MUTANTS = [
   ['RC-3 a refusal reads as any other', RO, 'Object.assign(refusalOf(ans), { verb })', 'refusalOf(ans)'],
   ['RC-4 the report\'s own words for a verdict', RS, "t('details.verdict_' + v)", "t('summary.rr_worn')"],
   ['RC-FIN3-5 a healer is offered a shield that takes its staff (H139)', 'src/shell/item-verdicts.js', " && row.verdict !== 'build'", ''],
-  ['RC-4 Equip stands on the hero on screen', RS, "(by('best') || by('side') || order.find((o) => suits(verdicts.get(o.slot))) || viewed).slot", 'viewed.slot'],
+  ['RC-4 Equip stands on the hero on screen', RS, "(by('best') || sideFor(order.filter((o) => leads(verdicts.get(o.slot), 'side')), verdicts) || order.find((o) => suits(verdicts.get(o.slot))) || viewed).slot", 'viewed.slot'],
   ['RC-4 every number is told to every hero', RS, 'row.changes.filter((c) => c.main).map((c) => fact(', 'row.changes.map((c) => fact('],
   ['RC-4 a Trait nobody can use is a gain', RS, 'list.filter((tr) => tr.used).map(', 'list.map('],
   ['RC-4 a worn Rare is Recommended to another', RS, "placed && row.verdict === 'best' ? 'upgrade' : row.verdict", 'row.verdict'],

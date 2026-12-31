@@ -15,7 +15,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ironhud.js';
 import { castAt, hitHeroOf } from '../hit-numbers.js';
-import { castView, conditionsNow, restores as restoredBy } from '../../hunt-view/cast-view.js';
+import { castView, conditionsNow, restores as restoredBy } from '../../hunt-view/cast-door.js';
 import { IK } from '../../render/iron-kit.js';
 import { text, attr, cls, prop, style } from '../../render/paint.js';
 import { whole, shortTime } from '../../render/format.js';

@@ -569,23 +569,25 @@ async function listRule({ fails, open, shot }) {
   await shot(o.page, 'tasks-town');
   const read = () => o.page.$eval('.hk-tasks', (e) => { const body = e.querySelector('.hk-tasks-body'), end = body.getBoundingClientRect().bottom, task = [...e.querySelectorAll('.hk-group.is-held li')].filter((l) => l.offsetHeight).map((l) => l.getBoundingClientRect().bottom);
     return { rows: [...e.querySelectorAll('.hk-group.is-do li')].filter((l) => l.offsetHeight).map((l) => l.innerText.replace(/\s+/g, ' ')), more: (e.querySelector('.hk-group.is-do .hk-more') || {}).offsetHeight || 0, task: task.length === 1 && task[0] <= end + 1 }; });
-  const short = await read();
+  /* read once the list has stopped changing (its quarter-second pass fits it): a fixed wait read it half fitted on a busy machine */
+  const still = async () => { let was = '', same = 0, now; for (let i = 0; i < 40 && same < 3; i++) { now = await read(); const s = JSON.stringify(now); same = s === was ? same + 1 : 0; was = s; await o.page.waitForTimeout(260); } return now; };
+  const short = await still();
   /* the Inventory pushes the list over the open Chat: it ends above the messages, and scrolls (first half hour 2026-12-23: the Rat King's row lay under them) */
   await o.page.keyboard.press('Enter');
   await o.page.waitForTimeout(500);
   await o.page.click('.hs-launchers [data-hs-open="inventory"]');
   await o.page.waitForTimeout(900);
   await shot(o.page, 'tasks-chat-town');
-  const b = await boxes(o.page, { tasks: '.hk-tasks', chat: '[data-hs-win="chat"]', bag: '[data-hs-win="inventory"]' }), beside = await read();
+  const b = await boxes(o.page, { tasks: '.hk-tasks', chat: '[data-hs-win="chat"]', bag: '[data-hs-win="inventory"]' }), beside = await still();
   if (!b.tasks || !b.chat || !b.bag || b.tasks.r > b.bag.l || b.tasks.l > b.chat.r) fails.push('IT-10 CONTROL: the list does not stand over the Chat beside the Inventory: ' + JSON.stringify(b));
   else if (b.tasks.b > b.chat.t || !beside.task) fails.push('IT-10 beside the Inventory the list runs under the Chat: ' + JSON.stringify([b.tasks, b.chat, beside]));
   await o.page.click('[data-hs-win="inventory"] [data-hs-close]');
   await o.page.waitForTimeout(500);
-  const back = await read();
+  const back = await still();
   if (back.rows.length !== short.rows.length) fails.push('IT-10 back at its place the list stays short: ' + JSON.stringify(back));
   await o.page.setViewportSize({ width: 1920, height: 1080 });
   await o.page.waitForTimeout(700);
-  const tall = await read();
+  const tall = await still();
   if (!short.task || short.rows.length < 2 || !short.more) fails.push('IT-10 at 768 the hunting task is under the fold: ' + JSON.stringify(short));
   if (!tall.task || tall.rows.length < 4) fails.push('IT-10 at 1080 the list holds suggestions back with room to spare: ' + JSON.stringify(tall));
   if (o.errors.length) fails.push('IT-10 console errors: ' + o.errors.slice(0, 2).join(' | '));

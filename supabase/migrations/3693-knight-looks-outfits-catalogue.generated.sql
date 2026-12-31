@@ -68,7 +68,7 @@ insert into public.hr_outfits (outfit_id, premium, regions, sort, bundle, pieces
   ('druid', false, '{head,body,feet}', 5, null, null, null, null),
   ('shieldmaiden', false, '{head,body}', 6, null, null, null, null),
   ('wolfmane', false, '{head,body}', 7, null, null, null, null),
-  ('wayfarer', false, '{head,body,legs}', 8, null, null, null, null),
+  ('wayfarer', false, '{head,body}', 8, null, null, null, null),
   ('stargazer', false, '{head,body,feet}', 9, null, null, null, null),
   ('wildwood', false, '{head,body}', 10, null, null, null, null),
   ('veteran', false, '{head,body}', 11, null, null, null, null),

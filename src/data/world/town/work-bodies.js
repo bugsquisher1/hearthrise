@@ -141,15 +141,26 @@ const BODIES = {
   sorcerer: {
     up: { frame: 5, hand: [43, 36], cut: [[44, 24, 56, 29], [45, 30, 56, 38]] },
     hit: { frame: 2, hand: [43, 45], cut: [[45, 30, 56, 55]] } },
+  stargazer: {
+    up: { frame: 1, hand: [40, 35], cut: [[37, 9, 43, 21], [39, 25, 43, 33], [39, 37, 42, 54]] },
+    hit: { frame: 2, hand: [41, 42], cut: [[33, 0, 40, 18], [36, 18, 40, 20]] } },
   sweeps_coat: {
     up: { frame: 3, hand: [42, 37] },
     hit: { frame: 1, hand: [41, 38] } },
   veteran: {
     up: { frame: 0, hand: [36, 39], cut: [[38, 36, 58, 45]] },
     hit: { frame: 3, hand: [39, 41], cut: [[41, 42, 60, 58], [41, 37, 46, 42], [37, 43, 41, 46]] } },
+  wayfarer: {
+    up: { frame: 0, hand: [37, 32], cut: [[36, 6, 42, 16], [37, 17, 42, 29], [36, 35, 42, 54]] },
+    hit: { frame: 4, hand: [37, 37], cut: [[36, 6, 43, 16], [37, 17, 43, 34], [38, 39, 43, 53], [40, 34, 43, 40]] } },
+  wildwood: {
+    up: { frame: 2, hand: [40, 29], cut: [[35, 6, 49, 27], [37, 42, 42, 51]] },
+    hit: { frame: 3, hand: [37, 34], cut: [[39, 14, 54, 32], [12, 37, 24, 46]], mend: [[25, 32, 35, 38, 0, -3]] } },
   witch: {
     up: { frame: 3, hand: [35, 44], cut: [[38, 39, 50, 46]] },
-    hit: { frame: 2, hand: [33, 44], cut: [[37, 41, 48, 48]] } },
+    hit: { frame: 2, hand: [33, 44], cut: [[37, 41, 48, 48]] } },  wolfmane: {
+    up: { frame: 3, hand: [38, 32], cut: [[40, 25, 50, 40], [36, 46, 41, 53]], mend: [[31, 47, 35, 52, 0, 5]] },
+    hit: { frame: 3, hand: [38, 32], cut: [[40, 25, 50, 40], [36, 46, 41, 53]], mend: [[31, 47, 35, 52, 0, 5]] } },
 };
 for (const b of Object.values(BODIES)) { Object.freeze(b.up); Object.freeze(b.hit); Object.freeze(b); }
 Object.freeze(BODIES);

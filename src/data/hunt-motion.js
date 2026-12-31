@@ -32,7 +32,8 @@ export const STANCE = Object.freeze({
   outfit_shieldmaiden: Object.freeze({ guard: Object.freeze({ s: 1, e: 1, n: 1, w: 1 }) }),
   outfit_javelin: Object.freeze({ guard: Object.freeze({ s: 1, e: 2, n: 2, w: 1 }) }),
   /* lane/archer-ns-aim 2026-12-07: east and west only (the north and south rolls never raise the bow); the arrow leaves the bow hand, 11 art px out at the shoulder */
-  outfit_ranger: Object.freeze({ aim: Object.freeze(['e', 'w']), muzzle: Object.freeze({ e: Object.freeze([0.35, 0.65]), w: Object.freeze([-0.35, 0.65]) }) }),
+  ...Object.fromEntries(['ranger', 'wayfarer'].map((k) => ['outfit_' + k,
+    Object.freeze({ aim: Object.freeze(['e', 'w']), muzzle: Object.freeze({ e: Object.freeze([0.35, 0.65]), w: Object.freeze([-0.35, 0.65]) }) })])),
   /* 2026-12-24: these bows loose cleanly east and west only (north and south hide the bow, draw a second arrow or lose the bow at the shot) */
   ...Object.fromEntries(['bellfounder', 'pyre_sworn', 'frost_reaver'].map((k) => ['outfit_' + k + '_bow',
     Object.freeze({ aim: Object.freeze(['e', 'w']), muzzle: Object.freeze({ e: Object.freeze([0.35, 0.65]), w: Object.freeze([-0.35, 0.65]) }) })])),

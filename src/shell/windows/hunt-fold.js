@@ -3,6 +3,7 @@
 // line at the list's foot. The new interface (./hunts-iron.js) folds nothing. Display only: a press opens the fold, and any hero may enter any ground.
 // ════════════════════════════════════════════════════════════════════════
 import { revealInWindow } from '../widgets/bits.js';
+import { fitFirst } from '../window-fit.js';
 import { t } from '../../render/player-text.js';
 
 /* A ground whose first Level is more than this above the hero waits behind one line of the list (2026-12-18: a Level 1 hero read 18 grounds to
@@ -22,10 +23,11 @@ export const foldWords = (far, open) => t(open ? 'hunts.far_hide' : 'hunts.far_m
 export const FOLD = Object.freeze({ hunt: '~far' });
 /** The picked line in view as the window opens on it; `beside`: with the grounds on both sides of it, the easier and the harder. A line pressed in the list never moves (hunts.js marks it shown). */
 export function showLine(root, hunt, beside) {
+  const view = root.ownerDocument && root.ownerDocument.defaultView, list = root.querySelector('.hw-hunt-list');
+  if (view && list && !list.scrollTop) fitFirst(list);
   reveal(root, hunt, beside);
   /* the window is still finding its size as it opens (its map, its fonts, its place): a list scrolled for the old one stood far past the pick (UI audit
      2026-12-27). It is put right as the window settles, until the player touches it */
-  const view = root.ownerDocument && root.ownerDocument.defaultView, list = root.querySelector('.hw-hunt-list');
   if (!view || !list || HELD.has(list)) return;
   const mine = {}, off = () => { if (HELD.get(list) === mine) HELD.delete(list); for (const k of TOUCH) root.removeEventListener(k, off, true); };
   HELD.set(list, mine);   // a later line (a region's tab, pressed at once) takes over from this one

@@ -1,0 +1,176 @@
+{
+ "id": "outfit_knight",
+ "class": "character",
+ "style": "s1",
+ "material": "native",
+ "source": "outfit_knight.png",
+ "anchor_px": [
+  32,
+  58
+ ],
+ "footprint": [
+  1,
+  1
+ ],
+ "anims": [
+  {
+   "name": "idle",
+   "fps": 5,
+   "loop": true,
+   "dirs": {
+    "s": 4,
+    "e": 4,
+    "n": 4,
+    "w": 4,
+    "se": 4,
+    "sw": 4,
+    "ne": 4,
+    "nw": 4
+   }
+  },
+  {
+   "name": "walk",
+   "fps": 10,
+   "loop": true,
+   "dirs": {
+    "s": 6,
+    "e": 6,
+    "n": 6,
+    "w": 6,
+    "se": 6,
+    "sw": 6,
+    "ne": 6,
+    "nw": 6
+   }
+  },
+  {
+   "name": "hit",
+   "fps": 12,
+   "loop": false,
+   "dirs": {
+    "s": 5,
+    "e": 5,
+    "n": 5,
+    "w": 5,
+    "se": 5,
+    "sw": 5,
+    "ne": 5,
+    "nw": 5
+   }
+  },
+  {
+   "name": "attack",
+   "fps": 10,
+   "loop": false,
+   "hit": 3,
+   "dirs": {
+    "s": 6,
+    "e": 6,
+    "n": 6,
+    "w": 6,
+    "se": 6,
+    "sw": 6,
+    "ne": 6,
+    "nw": 6
+   }
+  },
+  {
+   "name": "death",
+   "fps": 10,
+   "loop": false,
+   "dirs": {
+    "s": 6,
+    "e": 6,
+    "n": 6,
+    "w": 6
+   }
+  },
+  {
+   "name": "guard",
+   "fps": 10,
+   "loop": false,
+   "dirs": {
+    "s": 4,
+    "e": 4,
+    "n": 4,
+    "w": 4
+   }
+  },
+  {
+   "name": "corpse",
+   "fps": 0,
+   "loop": false,
+   "dirs": {
+    "s": 1,
+    "e": 1,
+    "n": 1,
+    "w": 1
+   }
+  }
+ ],
+ "pixellab": {
+  "tool": "create-image-pro-flash, create-object-pro-flash, animate-with-text-v3",
+  "source": "art/world-src/gen-2026-12-31-knight (moves/knight/jobs.json has the jobs, moves.json the prompts)",
+  "picked": {
+   "idle": {
+    "s": "still breath breath still",
+    "e": "still breath breath still",
+    "n": "still breath breath still",
+    "w": "still breath breath still",
+    "se": "still breath breath still",
+    "sw": "still breath breath still",
+    "ne": "still breath breath still",
+    "nw": "still breath breath still"
+   },
+   "walk": {
+    "s": "1 2 4 5 7 8",
+    "e": "1 2 4 5 7 8",
+    "n": "1 2 4 5 7 8",
+    "w": "1 2 4 5 7 8",
+    "se": "1 2 4 5 7 8",
+    "sw": "1 2 4 5 7 8",
+    "ne": "1 2 4 5 7 8",
+    "nw": "1 2 4 5 7 8"
+   },
+   "hit": {
+    "s": "still lean2 lean3 lean2 lean1",
+    "e": "still lean2 lean3 lean2 lean1",
+    "n": "still lean2 lean3 lean2 lean1",
+    "w": "still lean2 lean3 lean2 lean1",
+    "se": "still lean2 lean3 lean2 lean1",
+    "sw": "still lean2 lean3 lean2 lean1",
+    "ne": "still lean2 lean3 lean2 lean1",
+    "nw": "still lean2 lean3 lean2 lean1"
+   },
+   "attack": {
+    "s": "0 3 4 1 7 8",
+    "e": "1 2 2 5 6 7",
+    "n": "1 2 5 2 2 8",
+    "w": "0 4 5 1 7 8",
+    "se": "1 3 4 5 7 8",
+    "sw": "0 3 4 1 7 8",
+    "ne": "0 2 5 1 7 8",
+    "nw": "1 2 2 5 7 8"
+   },
+   "death": {
+    "s": "1 2 3 4 @e/death/6 @e/death/8",
+    "e": "1 2 3 4 6 8",
+    "n": "1 2 3 4 ~e/death/6 ~e/death/8",
+    "w": "1 2 ~e/death/3 ~e/death/4 ~e/death/6 ~e/death/8"
+   },
+   "guard": {
+    "s": "2 5 5 2",
+    "e": "still death/2 death/2 still",
+    "n": "6 1 1 6",
+    "w": "2 3 3 2"
+   },
+   "corpse": {
+    "s": "@e/death/8",
+    "e": "8",
+    "n": "~e/death/8",
+    "w": "~e/death/8"
+   }
+  }
+ },
+ "notes": "Laid by tools/world-art/import-knight-2026-12-31.mjs."
+}

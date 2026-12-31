@@ -703,6 +703,13 @@ jobs:
         run: |
           node tests/stamina-to-work.mjs
           node tools/mutant-gate.mjs node tests/stamina-to-work.mjs --mutate
+      # tests/start-file.mjs
+      - name: Starting file - one file builds the same database as the whole history
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/start-file.mjs
+          node tools/mutant-gate.mjs node tests/start-file.mjs --selftest
       # tests/whole-list.mjs
       - name: Whole lists - a generated list refuses to erase rows another branch added
         if: ${{ !cancelled() }}

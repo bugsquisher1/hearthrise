@@ -4,11 +4,16 @@
 //
 //   againstLast(rows, at)          { xp, profit, was } of the hunt that ended at `at` (ms): the change of its hourly XP and profit from the hunt before it
 //                                  in whole percent, null where either has none, and that hunt's own row; null with no such pair. Pure
+//   lowerAfter(fell, parts, limit) the Depth Limit the hunt went on under after a death at `fell` { depth, at }: null when that death was another hunt's, or the
+//                                  limit is as low already. `parts`: every own hero's cards of the hunt, for one who died and went back in has a new card. Pure
+//   limitHolder(ctx)               the hero whose Depth Limit Hunt Again plays: the one on screen, in a party its leader; null when a friend leads
 //   lastLines(ctx, card, again)    the highlight rows it makes for the hero on screen, [] until the server has answered
 //
 // Both hunts are the server's own list (hr_hunt_records, 1643: the hero's newest on this ground, alone and in a party apart), asked once a report.
 // ════════════════════════════════════════════════════════════════════════
 import { readRecords } from '../../session/hunt-records.js';
+import { partyMembershipOf } from '../../session/party-sections.js';
+import { FALLEN, SAFE_DEPTH } from '../../data/danger.js';
 import { whole, gold, localDay } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 
@@ -20,6 +25,19 @@ export function againstLast(rows, at) {
   const was = mine ? rows.filter((r) => r.mode === mine.mode && Date.parse(r.at) < Date.parse(mine.at) && r.xpH).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0] : null;
   if (!was || !mine.xpH) return null;
   return { xp: change(mine.xpH, was.xpH), profit: change(mine.profitH, was.profitH), was };
+}
+
+const EARLY_MS = 60000;   // a hunt's length is rounded
+export function lowerAfter(fell, parts, limit) {
+  const began = Math.min(...parts.filter((c) => c.at > 0).map((c) => c.at - (c.ms || 0)));   // Infinity with none
+  if (!fell || fell.at < began - EARLY_MS) return null;
+  const to = Math.max(SAFE_DEPTH, fell.depth - FALLEN.limitDrop);
+  return to < limit ? to : null;
+}
+
+export function limitHolder(ctx) {
+  const cs = ctx.character, seat = partyMembershipOf(cs);
+  return !seat || seat.isLeader ? cs : ctx.peers().find((o) => { const p = partyMembershipOf(o); return !!p && p.id === seat.id && p.isLeader; }) || null;
 }
 
 const ASKED = new WeakMap();   // the character -> { id, rows }: the one report it was asked for

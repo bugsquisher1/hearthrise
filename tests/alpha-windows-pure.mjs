@@ -608,7 +608,7 @@ async function planRules(base) {
     const base27 = { r: sewer, level: 7, party: { me: 0, seats: [{ seat: 0, level: 7 }, { seat: 1, level: 3 }] }, levelXp: 100000, cut: 0, stakes: [{ name: 'Oren', xp: 50000, cut: 500 }] };
     const steady = HF.groundFacts({ ...base27, risk: 'steady' }), bold = HF.groundFacts({ ...base27, risk: 'bold' }), even = HF.groundFacts({ ...base27, risk: 'bold', cut: 500 });
     if (!/f_death=None/.test(read(steady.death)) || /f_xp_loss|f_skill_loss/.test(read(steady.death))) bad('Steady threatens a death', read(steady.death));
-    if (!/f_death=Possible \| f_xp_loss=Up to 6,000 XP \| f_skill_loss=Up to 6% of/.test(read(bold.death)) || !/f_blessings=! 1\/2/.test(read(bold.death))) bad('Bold\'s penalty reads', read(bold.death));
+    if (!/f_death=Possible \| f_xp_loss=Up to 6,000 XP \| f_skill_loss=Up to 6% of/.test(read(bold.death)) || !/f_blessings=1\/2/.test(read(bold.death)) || bold.death.find((x) => x[0] === 'hunts.f_blessings')[2] !== 'warn') bad('Bold\'s penalty reads', read(bold.death));
     if (!/f_xp_loss=Up to 3,000 XP \| f_skill_loss=3% of/.test(read(even.death))) bad('Blessings cut only one of the losses', read(even.death));
     /* what an hour pays is a player's own record, never an estimate beside a ground (Tyler 2026-12-22) */
     if (Object.keys(steady).some((k) => /hunting|est|net/.test(k))) bad('a ground\'s facts carry an estimate', Object.keys(steady));

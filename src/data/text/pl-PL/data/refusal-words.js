@@ -454,7 +454,7 @@ export const REFUSAL_WORDS = {
   'Hunts are paused. Try again soon.': 'Polowania są wstrzymane. Spróbuj ponownie za jakiś czas.',
   'No stamina left': 'Brak wigoru',
   'The party leader must start the hunt': 'Polowanie musi rozpocząć przywódca drużyny',
-  'Each player must join a hunt past Depth # themselves': 'Do polowania poniżej Głębi # każdy gracz musi dołączyć osobiście',
+  'Each player must join a hunt past Depth # themselves': 'Do polowania głębiej niż na Głębi # każdy gracz musi dołączyć osobiście',
   'The Depth Limit changed. Check it again.': 'Limit Głębi się zmienił. Sprawdź jeszcze raz.',
   'Party notified. Press again to enter.': 'Drużyna powiadomiona. Kliknij ponownie, aby wejść.',
   'Every hero is busy. There is no hunt to continue.': 'Wszyscy bohaterowie są zajęci. Nie ma polowania do kontynuowania.',

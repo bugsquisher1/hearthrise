@@ -56,6 +56,8 @@ import { startDraft, dropDraft, draftSet, editDraft, saveDraft, mayClose, withPr
 import { equipHtml, patchEquip, equipTipHtml, emptySocketTip, wearAmmo } from './iron-equip.js';
 import { openLayer, closeLayer, layerOpen, standOver, standClear, standAlone, showIronTip, hideIronTip, patchIronTip, onHover } from './iron-layers.js';
 import { effectsHtml, effectsRowHtml, patchEffects, effectTip, flipEffects } from './iron-effects.js';
+import { shareSupplies } from '../party-supply.js';
+import { outHunting } from '../training-words.js';
 import { hudSheet } from './iron-hud-sheet.js';
 import { bodyLoader } from '../body-loader.js';
 
@@ -431,6 +433,20 @@ function comeBack(ctx, el, repaint) {
   if (!mayClose(ctx.character) && food && !food.disabled) queueMicrotask(() => { if (el.isConnected && !layerOpen(el, 'supplies')) openSupplies(ctx, el, food, repaint); });
 }
 
+/* USE FOR ALL HEROES (Tyler 2026-12-30: "set them for your whole party with one button"): this hero's food and drink, on for the others too */
+let sharing = false;
+async function shareAll(ctx, el, repaint) {
+  if (sharing) return;
+  sharing = true;
+  SAYS.set(el, t('shell.saving')); repaint();
+  const r = await shareSupplies(ctx.character, ctx.peers()), out = [];
+  if (r.set.length) out.push(t('ironhud.share_done', { count: r.set.length }) + (r.set.some(outHunting) ? ' ' + t('ironhud.share_next') : ''));
+  if (r.full.length) out.push(t('ironhud.share_full', { names: r.full.map((h) => nameOf(h) || '').join(', ') }));
+  if (r.error) out.push(refusalWords(r.error));
+  sharing = false;
+  SAYS.set(el, out.join(' ') || t('ironhud.share_same')); repaint();
+}
+
 function actSupplies(ctx, el, hit, { repaint, openOn }) {
   const cs = ctx.character, x = hit.getAttribute('data-x'), slot = Number(hit.getAttribute('data-n')), win = hit.closest('.hi-supwin');
   const say = (r) => { SAYS.set(el, !r || r.ok || r.error === 'busy' ? '' : r.words || refusalWords(r.error)); repaint(); };
@@ -517,6 +533,7 @@ export function actIronBar(ctx, el, action, ev, hit, { repaint, openOn, drop }) 
   }
   if (action === 'hi-supply') openSupplies(ctx, el, hit, repaint);
   if (action === 'hi-sup-close') leave(ctx, el);
+  if (action === 'hi-sup-all') shareAll(ctx, el, repaint);
   if (action === 'hi-sup-discard') { dropDraft(cs); closeLayer(el, 'supplies'); }
   if (action === 'hi-sup-save') {
     closePop(el);

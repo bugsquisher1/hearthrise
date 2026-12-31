@@ -110,6 +110,7 @@ export const BENCH = {
   queue_remove: 'Usuń: {job}',
   queue_missed: 'Nie rozpoczęto: {job}. {why}',
   queue_storage: 'Pełny magazyn',
+  queue_over: 'Kolejka wymaga {need} czasu pracy. Po tej pracy zostanie {left}.',
   queue_gold: 'Za mało złota',
   stop_current: 'Zatrzymaj obecną pracę',
   stop_note: 'Gotowe przedmioty zostają. Niewykorzystane składniki wracają do Magazynu.',

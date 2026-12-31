@@ -5,6 +5,7 @@
     "bash bump-version.sh --check": "client-guards",
     "node tests/_chrome.mjs": "in-page",
     "node tests/_mutant-verdict.mjs": "client-guards",
+    "node tests/_no-live.mjs": "in-page",
     "node tests/absence-priced-at-return.mjs": "economy-selftests-2",
     "node tests/account-depot.mjs": "economy-selftests-3",
     "node tests/account-gold.mjs": "economy-selftests-3",

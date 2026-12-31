@@ -37,6 +37,7 @@ export const SHELL_TEXT = Object.freeze({
   ready_pieces: { one: '{count} Outfit Piece to Claim', other: '{count} Outfit Pieces to Claim' },
   ready_titles: { one: '{count} Title to Claim', other: '{count} Titles to Claim' },
   ready_ultimate: 'Ultimate Ability Not on Action Bar',
+  ready_talents: 'Talent Points to Spend',
   ready_friends: { one: '{count} Friend Request', other: '{count} Friend Requests' },
   hero: 'Hero',
   level_to: 'Level {from} to {level}',

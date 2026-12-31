@@ -19,7 +19,7 @@
 //        eight hours earned under the fold), neither over the other, both whole; the next step, the best find and the party's gold stand whole above them, in that order, before a row a
 //        hero (played 2026-12-29: OK alone in view, the reward waiting in town under the fold); Carry on's too.
 //        With the Summary link up the foot is a row of its own under the press.
-//   PD-2 TWO RECRUITS WHOLE OVER THEIR PRESS: a recruit's weapon and name share a line and its job is the one line under them.
+//   PD-2 THE FIRST TWO RECRUITS WHOLE AS THE LIST OPENS, their press on none of the three: a recruit's weapon and name share a line and its job is the one line under them.
 //   PD-3 A HERO'S NAME IS WHOLE on the hero list of four ("B...", "O..."), PLAY inside its own row.
 //   PD-4 THE TOWER'S NEXT KEY IS WHOLE beside the floors ("Bronze Ke").
 //   PD-5 THE TALENTS TIP NEVER LIES ON THE BUTTON IT RINGS: Auto-Allocate Points can be pressed under it, in three languages (the 50-party audit, 2026-12-26);
@@ -116,7 +116,8 @@ function measure({ kind, picks, tips }) {
       if (Math.abs(way.t - name.t) > 4) bad.push('PD-2 recruit ' + (i + 1) + '\'s weapon and name are not on one line');
       if (job.t < Math.max(way.b, name.b) - 2) bad.push('PD-2 recruit ' + (i + 1) + '\'s job is not under its row');
       if (way.w < 120 || name.w < 120) bad.push('PD-2 recruit ' + (i + 1) + '\'s fields are ' + Math.round(way.w) + ' and ' + Math.round(name.w) + ' px wide');
-      if (i < 2 && box(li).b > go.t + 1) bad.push('PD-2 the press covers recruit ' + (i + 1) + ' by ' + Math.round(box(li).b - go.t) + ' px');
+      if (over(box(li), go)) bad.push('PD-2 the press lies over recruit ' + (i + 1));
+      if (i < 2 && box(li).b > innerHeight + 1) bad.push('PD-2 recruit ' + (i + 1) + ' runs ' + Math.round(box(li).b - innerHeight) + ' px under the screen');
     });
   } else if (kind === 'list') {
     const names = $$('.char-name b');

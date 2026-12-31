@@ -20,7 +20,7 @@ import { ammoPerShot, honeOf } from '../../core/ammo.js';
 import { settingsOf, slotStock } from '../../session/hunt-sections.js';
 import { bankOf, skillsOf, usableOf } from '../../session/item-sections.js';
 import { IK } from '../../render/iron-kit.js';
-import { text, attr, cls, style } from '../../render/paint.js';
+import { text, attr, cls, prop, style } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -252,7 +252,7 @@ export const WINDOW_KINDS = Object.freeze(['food', 'drink']);
 /* Add Supply is a page of the window itself (hunting review 2026-12-23 H24: the list lay over the title and Leave Hunt, six of nine in sight):
    it takes the rules' place, and the press that opened it leads back. */
 export const suppliesHtml = () => IK.win('<div class="hi-rules"></div><div class="hi-add" role="group" aria-label="' + t('ironhud.add_supply') + '"></div><p class="hi-sup-msg" role="status" aria-live="polite"></p><div class="hi-sup-foot">'
-  + IK.btn(t('ironhud.add_supply'), { act: 'hi-rule', attrs: { 'data-x': 'add', 'aria-expanded': 'false' } }) + '<span class="hi-ask" role="status"></span>' + IK.btn(t('ironhud.discard'), { act: 'hi-sup-discard' }) + IK.btn(t('ironhud.save'), { act: 'hi-sup-save', primary: true }) + '</div>',
+  + IK.btn(t('ironhud.add_supply'), { act: 'hi-rule', attrs: { 'data-x': 'add', 'aria-expanded': 'false' } }) + IK.btn(t('ironhud.share_all'), { act: 'hi-sup-all', attrs: { title: t('ironhud.share_tip') } }) + '<span class="hi-ask" role="status"></span>' + IK.btn(t('ironhud.discard'), { act: 'hi-sup-discard' }) + IK.btn(t('ironhud.save'), { act: 'hi-sup-save', primary: true }) + '</div>',
 { title: t('ironhud.supplies'), cls: 'hi-supwin', cells: [{ kind: 'close', act: 'hi-sup-close', label: t('controls.close') }], attrs: { role: 'dialog', 'aria-label': t('ironhud.supplies') } });
 
 /** A kind's head over its rules, naming what the switch at each row's end does (Fable review 2026-12-23 B5: it had no words in sight). */
@@ -293,7 +293,10 @@ export function patchSupplies(pane, ctx, plans, restores, msg) {
   const changed = isChanged(ctx.character);
   cls(pane, 'is-changed', changed);
   text(pane.querySelector('.hi-ask'), changed ? t('ironhud.unsaved') : '');
-  const adding = pane.querySelector('.hi-add').classList.contains('is-open');
+  const adding = pane.querySelector('.hi-add').classList.contains('is-open'), all = pane.querySelector('[data-hs-act="hi-sup-all"]');
+  /* for the player's own other heroes, once this one's changes are saved */
+  prop(all, 'hidden', adding || changed || !(ctx.peers ? ctx.peers() : []).some((h) => h && h !== ctx.character));
+  prop(all, 'disabled', !WINDOW_KINDS.some((k) => plans[k].rules.some((r) => r.on)));
   text(pane.querySelector('.ik-plate'), t(adding ? 'ironhud.add_supply' : 'ironhud.supplies'));
   text(pane.querySelector('[data-x="add"]'), t(adding ? 'controls.back' : 'ironhud.add_supply'));
   for (const box of pane.querySelectorAll('.hi-rules, .hi-add')) cueMore(box);

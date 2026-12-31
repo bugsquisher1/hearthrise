@@ -269,4 +269,9 @@ export const CHARACTER_TEXT = Object.freeze({
   c_to_boss: 'to bosses',
   c_from_boss: 'from bosses',
   c_ammo: 'with {count} or fewer arrows left',
+  about_damage: 'Damage of one basic attack that is not a critical hit, against a monster of the same Level on hunting grounds, before its armor. Bonuses from Talents and Traits are not included.',
+  about_halls: 'The damage of one basic attack against a summoned boss. Monster armor lowers it, and a critical hit deals 50% more.',
+  about_elemental: 'Reduces elemental damage taken on hunting grounds, compared with no gear. Resistances apply separately. Sources: Light armor, capes, boots, some foods.',
+  about_physical: 'Reduces physical damage taken on hunting grounds, compared with no gear. Resistances apply separately. Sources: Heavy armor, capes, boots, some foods.',
+  about_defense: 'Increases the chance that monsters miss. Sources: Defense skill, shields.',
 });

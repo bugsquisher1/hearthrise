@@ -5,6 +5,8 @@
    screen px). Two screen classes: a SHORT World (1366 x 768) packs tighter. Presses are the button system's (shell.css, IRON · foundation).
    ══════════════════════════════════════════════════════════════════════ */
 :root[data-ui="iron"] .hs-win.is-size-r .hs-win-body { margin: calc(-6 * var(--m-ap)) 0 calc(-7 * var(--m-ap)); padding: 0 calc(5 * var(--m-ap)); }   /* close under the title plate and down to the coals */
+/* the scrollbar's room is always kept: as it came and went the ground's name stepped a size down and up again, which brought it back, five times a second (Tyler's clip, 2026-12-31) */
+:root[data-ui="iron"] .hs-win[data-hs-win="hunt-summary"].is-size-r > .hs-win-body { margin-right: calc(var(--m-ap) - 10px); padding-right: calc(4 * var(--m-ap)); scrollbar-gutter: stable; }   /* it stands in the frame's own air: the columns keep their width at every screen scale (125 %) */
 :root[data-ui="iron"] .hsum.is-told { font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] :is(.rp-head, .rr, .rp-grp) [hidden], :root[data-ui="iron"] :is(.rp-head, .rp-grp)[hidden] { display: none; }
 
@@ -67,6 +69,7 @@
 :root[data-ui="iron"] .rb-go { margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--k-bronze-dd); text-underline-offset: 3px; }
 :root[data-ui="iron"] :is(.rp-back dl > div, .rp-next) { position: relative; }
 :root[data-ui="iron"] .rb-go::after { content: ''; position: absolute; inset: 0; }   /* the label takes the press too: "3" alone was 7 px wide */
+:root[data-ui="iron"] .rp-fell { position: relative; }
 :root[data-ui="iron"] .rb-go:is(:hover, :focus-visible) { color: var(--k-gold); text-decoration-color: currentColor; }
 
 /* ── the two columns ── */
@@ -191,7 +194,7 @@
 :root[data-ui="iron"] .hs-win .rr-presses > .rr-two:not([hidden]) { display: inline-flex; height: auto; min-height: calc(19 * var(--m-ap)); flex: none; min-width: calc(27 * var(--m-ap)); flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 0 calc(4 * var(--m-ap)); line-height: 1; white-space: nowrap; }
 :root[data-ui="iron"] .rr-two > b:not(:has(+ [hidden])) { margin-top: calc(-2.5 * var(--m-ap)); }   /* the two lines stand into the frame's own edge */
 :root[data-ui="iron"] .rr-two > small { margin-bottom: calc(-1.5 * var(--m-ap)); font: 600 var(--t-small)/1 var(--f-ui); letter-spacing: 0; text-transform: none; font-variant-caps: normal; color: var(--k-value); }
-:root[data-ui="iron"] .is-inked > .rr-presses { top: calc(76.5 * var(--m-ap)); align-items: stretch; }
+:root[data-ui="iron"] .is-inked > .rr-presses { top: calc(73 * var(--m-ap)); align-items: stretch; }
 :root[data-ui="iron"] .rr > .rr-sheet.is-inked { margin-bottom: calc(1 * var(--m-ap)); }   /* the two lines of a press end above the tabs; the row below gives the room (--rr-floor) */
 :root[data-ui="iron"] .is-inked > .rr-presses { left: auto; right: calc(17 * var(--m-ap)); }
 :root[data-ui="iron"] .is-inked > .rr-presses.is-next { left: calc(17 * var(--m-ap)); right: auto; }
@@ -219,9 +222,10 @@
 :root[data-ui="iron"] .rr-name.is-wide + .rr-stats > div:not(:last-child) { display: none; }   /* who found it stays, beside the rarity */
 :root[data-ui="iron"] .rr-name.is-pair.is-wide > b { display: none; }   /* two Traits named above their own rules: with no room for both, the item's name heads the sheet and the pair isn't said twice */
 :root[data-ui="iron"] .rr-name.is-pair.is-wide > .rr-kick { max-width: calc(108 * var(--m-ap)); min-height: 2.4em; font-size: var(--t-small); }   /* clear of who found it */
-:root[data-ui="iron"] .rr-name.is-least { top: calc(6 * var(--m-ap)); }   /* the sheet at 125 %, two long rules in Portuguese or Polish: the last under the presses (2026-12-26) */
+:root[data-ui="iron"] .rr-name.is-least { top: calc(7 * var(--m-ap)); }   /* the sheet at 125 %, two long rules in Portuguese or Polish: the last under the presses (2026-12-26) */
 :root[data-ui="iron"] .rr-name.is-least > b { font-size: var(--t-lead); line-height: 1.05; }
-:root[data-ui="iron"] .rr-name.is-least > .rr-traits { margin-top: 0; padding-top: 2px; }
+:root[data-ui="iron"] .rr-name.is-least > .rr-traits { margin-top: 0; padding-top: 1px; }
+:root[data-ui="iron"] .rr-name.is-least > .rr-traits :is(li, .rr-trait-name) { line-height: 1; }   /* four lines of two Traits end over the presses at 125 and 175 % (EI-34) */
 :root[data-ui="iron"] .rr-name.is-least > .rr-traits li + li { margin-top: 1px; }
 /* a Very Rare or a Signature just opened: the item, then each Trait on its own beat (report-stage.js `is-fresh`) */
 :root[data-ui="iron"] .rr-ink.is-fresh :is(.rr-item, .rr-traits li) { animation: rr-inked .32s steps(4) both; }

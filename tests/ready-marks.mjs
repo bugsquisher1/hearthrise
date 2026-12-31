@@ -13,6 +13,7 @@
 //   RM-7  an Ultimate Ability learned and not on a bar the player saved stands in the Tasks list, and Talents opens on it once (play review, 2026-12-28)
 //   RM-8  a party hero's icon (src/shell/hero-todo.js) stands for a new ability, with the bar's own gold plus, or for points placed by hand; it goes with its press or once done, one a hero,
 //         none with Auto-Allocate placing the points or for an ability the bar offers no plus for, and its press opens that window on that hero (Tyler, 2026-12-30)
+//   RM-9  those points, on the hero on screen, mark Talents and stand in the Tasks list until they are placed (new player review, 2026-12-30: seven waited unsaid)
 //   RM-6  the farm's crate carries the ! on the map, on a thing that stands there, whose tap opens the Farm
 // ci-step: client-guards | Ready marks - a crop, a key or a reward that waits carries a mark until it is taken
 // ci-run: node tests/ready-marks.mjs
@@ -115,7 +116,7 @@ ok('RM-6', Object.entries(SITE_OPENS).some(([at, o]) => at.endsWith(':' + FARM_M
 for (const r of [...readyOf(ripe), ...readyOf(keys(1, 0)), ...readyOf(asked)]) ok('RM-6', !/shell\.|\{/.test(readyWords(r)), 'no words for ' + r.id);
 
 /* ...and a picture beside it (played 2026-12-30: Daily Reward stood beside an empty square); the crops' is the crop */
-for (const id of TAKEN) ok('RM-6', id === 'crops' || !!SIGN_OF[READY_GLYPH[id]] || id === 'ultimate', 'no picture for ' + id);
+for (const id of TAKEN) ok('RM-6', id === 'crops' || !!SIGN_OF[READY_GLYPH[id]] || READY_GLYPH[id] === 'uiStar', 'no picture for ' + id);
 
 /* RM-7 */
 const slotOf = (id) => ({ action: { type: 'ability', id } }), saved = (bar, steps, seen) => { const res = { showEveryWindow: { on: true, at: 1 }, ...(seen ? { ultimateSeen: seen } : {}) };
@@ -136,7 +137,9 @@ const plus = (h) => { const s = settingsOf(h); return groupOffers(barGroups(s.sl
 const fresh = party([], 6), waits = plus(fresh), full = party(waits, 6);
 ok('RM-8', waits.length > 1 && todoOf(fresh)?.id === 'ability' && todoOf(fresh).ids.join() === waits.join() && waits.every((x) => todoWords(todoOf(fresh)).includes(ABILITIES[x].n)), 'a hero with ' + waits.join() + ' to add has ' + JSON.stringify(todoOf(fresh)));
 ok('RM-8', todoOf(full)?.id === 'talents' && todoOf(full).n > 0 && todoOf(full, (w) => w !== 'talents') === null, 'with them on the bar the points read ' + JSON.stringify(todoOf(full)));
+const reads = (h) => { h.record.residue.showEveryWindow = { on: true, at: 1 }; const r = readyOf(ctxOf([h])).find((x) => x.id === 'talents'); return r ? [r.win, r.slot, r.n, readyWords(r)].join() : ''; };
 const byItself = { auto: true, weapons: { shield: { follow: 'gatehouse', steps: { gatehouse: 1 } } } };
+ok('RM-9', reads(full) === ['talents', 1, todoOf(full).n, 'Talent Points to Spend'].join() && reads(party(waits, 6, byItself)) === '', 'the points read ' + reads(full) + ', and with Auto-Allocate ' + reads(party(waits, 6, byItself)));
 ok('RM-8', todoOf(party(waits, 6, byItself)) === null, 'Auto-Allocate\'s points are left to the player: ' + JSON.stringify(todoOf(party(waits, 6, byItself))));
 ok('RM-8', todoOf(party(Array(20).fill('power_strike'), 6, byItself)) === null, 'a bar with no free slot is asked for one');
 { const one = party([], 6, byItself), at = {}, b = { setAttribute: (k, v) => { at[k] = v; }, getAttribute: (k) => at[k] ?? null, removeAttribute: (k) => { delete at[k]; } };

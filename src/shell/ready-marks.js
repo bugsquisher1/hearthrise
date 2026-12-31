@@ -24,6 +24,7 @@ import { offersOf } from './market-news.js';
 import { outHunting } from './training-words.js';
 import { dailyOf } from '../session/daily-reward.js';
 import { serverNowOf } from '../session/hunt-sections.js';
+import { toPlace } from '../session/talent-sections.js';
 import { questsOf } from '../session/quest-sections.js';
 import { claimHere, inTownOnly } from './quest-door.js';
 import { spoilsToClaim } from './clan-boss-news.js';
@@ -83,6 +84,7 @@ const KINDS = Object.freeze([
   { id: 'pieces', win: 'character', tab: 'faction', own: piecesOf },
   { id: 'titles', win: 'character', tab: 'titles', own: freeTitlesOf },
   { id: 'ultimate', win: 'talents', own: (cs) => ({ n: waitingUltimate(cs) ? 1 : 0 }) },
+  { id: 'talents', win: 'talents', own: (cs) => ({ n: toPlace(cs) }) },
   { id: 'quests', win: 'quests', apart: true, all: (heroes) => questsOwed(heroes[0]) },
   { id: 'offers', win: 'market', tab: 'offers', social: (account) => { const v = offersOf(offersNow(account)); return v ? v.forYouTotal : 0; } },
   { id: 'friends', win: 'friends', social: (account) => (account.social && account.social.friends ? account.social.friends.incoming().length : 0) },

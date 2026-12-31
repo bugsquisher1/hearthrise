@@ -57,6 +57,7 @@ export const CONTROLS = Object.freeze({
   'hk-x': 'head', 'hk-room': 'choice', 'hk-times': 'row',
   // the first screens (src/app/iron, iron-door.css): the eye in a password's well, the language row, the six weapons and the dyes (picked choices), a hero's
   // row, and the bare marks over what is painted on the square (a hero, the notice board)
+  'id-look': 'choice', 'hero-lookpick': 'choice', 'rc-look': 'choice',   // the faces of a weapon's looks: a man's, a woman's (Create Hero, Recruit Heroes)
   'id-eye': 'head', 'id-lang': 'tab', 'id-weapon': 'choice', 'id-dye': 'choice', 'id-hero': 'row', 'id-mark': 'head',
   // the same square on a page inside an iron window (iron-kit's close cell: the Inventory's slot list, its picked stack)
   'ik-cell': 'head',

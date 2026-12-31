@@ -46,12 +46,12 @@ export const WOMEN_WEAPONS = Object.freeze({
       },
     };
   })(),
-  /* the staff and its crystal: her belt is its brown, inside her, and so are her boots, under row 51 */
+  /* the staff and its crystal: her belt is its brown, inside her, and so are her boots, under row 51; from the front the lock beside her face has the crystal's blue */
   stargazer: (() => {
-    const all = BOX(0, 0, 63, 51);
+    const all = BOX(0, 0, 63, 51), front = [BOX(0, 0, 23, 51), BOX(24, 0, 34, 20), BOX(35, 0, 63, 51), BOX(24, 37, 34, 51)];
     return {
       materials: [OUTLINE(0.1), ['crystal', { h: [165, 206], s: [0.13, 1], v: [0.68, 1] }], ['wood', { h: [20, 40], s: [0.5, 1] }]], use: ['crystal', 'wood'],
-      rects: { ...at(['s', 'sw', 'se'], [all, BOX(38, 50, 46, 59)]), e: [all, BOX(37, 50, 43, 59)], ...at(['n', 'ne', 'nw'], [all, BOX(16, 50, 26, 59)]), w: [all, BOX(30, 50, 37, 59)], ...NONE },
+      rects: { ...at(['s', 'sw', 'se'], [...front, BOX(38, 50, 46, 59)]), ...at(['attack.sw.1', 'attack.sw.2'], [BOX(0, 0, 22, 51), BOX(23, 0, 63, 20), BOX(29, 21, 63, 51)]), e: [all, BOX(37, 50, 43, 59)], ...at(['n', 'ne', 'nw'], [all, BOX(16, 50, 26, 59)]), w: [all, BOX(30, 50, 37, 59)], ...NONE },
     };
   })(),
   wildwood: {

@@ -125,12 +125,12 @@ export const OUTFIT_MASKS = ({
     shield: { rim: 'gold', min: 14, grow: ['blue', 'gold'], tall: { materials: [], above: 99, minH: 99 } },
     parts: { hair: { region: 'head' }, blue: { region: 'body', min: 5, below: 18 } },
   },
-  /* the Stargazer's Robe (2026-12-31): hat and robe are one cloth, told apart by height; the pale hem and cuffs are its trim, and
-     the white lock beside her face is not. Her black hair is the color of the robe's folds */
+  /* the Stargazer's Robe (2026-12-31): hat and robe are one midnight blue, told apart by height; the cream hem and cuffs are its trim. Her hair is black, so every
+     fold is cloth, and the crystal's lit blue and the streak in her hair are not */
   stargazer: {
-    materials: [OUTLINE(0.1), ['fold', { h: [195, 235], s: [0.1, 0.2], v: [0.15, 0.22] }], ['lock', { h: [215, 230], s: [0.1, 0.13], v: [0.31, 0.35] }], ['cloth', { h: [195, 235], s: [0.1, 0.45], v: [0.15, 0.7] }], ['pale', { s: [0, 0.12], v: [0.4, 1] }], ['crystal', { h: [195, 210], s: [0.6, 1], v: [0.8, 1] }]],
-    held: true, shade: { of: 'fold', to: 'cloth' }, bands: { head: 31, body: 15, legs: 4 }, byDir: Object.fromEntries(['e', 'n', 'ne', 'nw'].map((d) => [d, { head: 28 }])),
-    parts: { cloth: { byBand: ['head', 'body'], clamp: true, n4: true, min: 6, split: 4 }, pale: { region: 'feet', n4: true, min: 3, below: 21, off: { of: 'crystal', reach: 1, small: 14 } } },
+    materials: [OUTLINE(0.1), ['cloth', { h: [200, 220], s: [0.24, 1], v: [0.2, 0.5] }], ['pale', { h: [32, 52], s: [0.1, 0.5], v: [0.6, 1] }], ['crystal', { h: [165, 206], s: [0.13, 1], v: [0.6, 1] }]],
+    held: true, bands: { head: 31, body: 15, legs: 4 }, byDir: Object.fromEntries(['e', 'n', 'ne', 'nw'].map((d) => [d, { head: 28 }])),
+    parts: { cloth: { byBand: ['head', 'body'], clamp: true, n4: true, min: 2, split: 4 }, pale: { region: 'feet', n4: true, min: 3, below: 21, off: { of: 'crystal', reach: 1, small: 14 } } },
   },
   /* the Wolfmane Furs (2026-12-31): her fair hair and the red tunic. Her hands and the axes' hafts have the hair's darkest color, so hair is what hangs over the belt */
   wolfmane: {

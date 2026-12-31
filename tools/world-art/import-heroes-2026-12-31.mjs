@@ -57,6 +57,59 @@ const FALL = { s: [26, 38], se: [27, 41], sw: [22, 36], ne: [18, 36], nw: [27, 4
 const furs = (im, f, dx = 8, dy = 14) => each(im, (x, y, h) => { if (CREAM[h] && (x - dx < FALL[f][0] || x - dx > FALL[f][1]) && y - dy > 17 && y - dy < 34) put(im, x, y, CREAM[h]); });
 const CREAM = { '#e6dcbc': '#c4ccd2', '#c9bfa0': '#969aa1', '#cfa25c': '#969aa1', '#a88457': '#6e727a' }, GLINT = ['#c8e6e0', '#c4ccd2', '#f4ecd8', '#969aa1', '#6e727a'], CRYSTAL = ['#4fa8e8', '#a8e4ff'];
 
+/* THE SORCERESS'S COLORS. Drawn, her hair, her robe's folds and her hat were one gray with a white lock beside a long face, and at game size she was an old man with a
+   beard. Her hair is black with one lock of her crystal's blue, her chin ends two rows under her eyes with a pale collar under it, and hat and robe are midnight blue
+   with a cream hem, so every fold of them takes a dye. */
+const SKIN = ['#dcae86', '#b5835f', '#e6dcbc'], STRAND = { '#4a4d54': '#3a3a3e', '#4f4e52': '#3a3a3e', '#6e727a': '#4a4d54', '#3a4652': '#231d1f', '#2c2e33': '#231d1f', '#3a3a3e': '#231d1f', '#231d1f': '#17141a', '#2f2723': '#17141a' };
+const NIGHT = { '#3a4652': '#2b4a6a', '#3a3a3e': '#1a2c44', '#2c2e33': '#1a2c44', '#c4ccd2': '#e6dcbc', '#c8e6e0': '#e6dcbc', '#969aa1': '#c9bfa0', '#aaa49a': '#c9bfa0', '#8a867d': '#a88457', '#6a6865': '#a88457', '#6e727a': '#a88457' };
+const WOOD_OR_SKIN = (h) => SKIN.includes(h) || ['#6e4c30', '#553a26', '#3d2a1d', '#4fa8e8'].includes(h);
+/** The parts of `im` whose px pass `ok`, joined by their sides. */
+const partsOf = (im, ok) => {
+  const w = im.width, seen = new Set(), out = [];
+  each(im, (x, y, h) => {
+    if (seen.has(y * w + x) || !ok(h, x, y)) return;
+    const c = [[x, y]]; seen.add(y * w + x);
+    for (let k = 0; k < c.length; k++) for (const [a, b] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) { const X = c[k][0] + a, Y = c[k][1] + b; if (on(im, X, Y) && !seen.has(Y * w + X) && ok(at(im, X, Y), X, Y)) { seen.add(Y * w + X); c.push([X, Y]); } }
+    out.push(c);
+  });
+  return out;
+};
+const midnight = (im, f) => {
+  const was = new Map(); each(im, (x, y, h) => was.set(y * 64 + x, h));
+  const of = (x, y) => was.get(y * 64 + x), least = (c, k) => Math.min(...c.map((p) => p[k]));
+  /* from the side her face is a sliver: the skin highest up on the east, furthest forward on the west; from the front it is the most skin there is */
+  const skin = partsOf(im, (h) => SKIN.includes(h)), face = f === 'e' ? skin.filter((c) => c.length > 2).sort((a, b) => least(a, 1) - least(b, 1))[0]
+    : f === 'w' ? skin.filter((c) => c.length > 4 && least(c, 1) < 40).sort((a, b) => least(a, 0) - least(b, 0))[0] : skin.filter((c) => c.length > 11).sort((a, b) => b.length - a.length)[0];
+  const xs = face ? face.map((p) => p[0]) : [0], ys = face ? face.map((p) => p[1]) : [0], x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  /* hair: every strand gray, and the dark px joined to them; the white lock is a column beside her face */
+  const hair = new Set(), CORE = ['#4a4d54', '#4f4e52', '#6e727a'];
+  for (const c of partsOf(im, (h, x, y) => h in STRAND && h !== '#3a4652' && y < 56)) if (c.filter(([x, y]) => CORE.includes(of(x, y))).length > c.length * 0.2) for (const [x, y] of c) hair.add(y * 64 + x);
+  const near = (x, y) => !!face && y >= y0 - 1 && y <= y1 + 6 && x >= x0 - 3 && x <= x1 + 3;
+  /* from the side it falls down her back in the folds' own gray: a long dark piece from her hat to her belt that no cloth shows through */
+  if (face && ['e', 'w'].includes(f)) for (const c of partsOf(im, (h, x, y) => ['#2c2e33', '#231d1f', '#2f2723'].includes(h) && y > y0 - 2 && y < y0 + 20)) {
+    const cloth = c.filter(([x, y]) => [[0, 1], [1, 0], [0, -1], [-1, 0]].some(([a, b]) => ['#3a4652', '#5c6c7a'].includes(of(x + a, y + b)))).length;
+    if (c.length > 9 && cloth < c.length * 0.34) for (const [x, y] of c) hair.add(y * 64 + x);
+  }
+  if (face && f === 'e' && y0 < 31) each(im, (x, y, h) => { if (x < x0 - 7 && y > y0 && (h === '#2c2e33' && y < y0 + 18 || h === '#3a4652' && y < y0 + 15)) hair.add(y * 64 + x); });
+  if (face && f === 'w' && y0 < 31) each(im, (x, y, h) => { if (y > y0 && y < y1 + 7 && (x < x0 && ['#3a4652', '#2c2e33', '#3a3a3e'].includes(h) || x > x1 + 7 && h === '#2c2e33')) hair.add(y * 64 + x); });
+  each(im, (x, y, h) => {
+    if (near(x, y) && h === '#c4ccd2' && (x < x0 || x > x1) && y <= y1 + 4) put(im, x, y, '#4fa8e8');
+    else if (hair.has(y * 64 + x) || near(x, y) && h in STRAND && h !== '#3a4652' && (x < x0 || x > x1)) put(im, x, y, STRAND[h]);
+    else if (NIGHT[h]) put(im, x, y, NIGHT[h]);
+  });
+  /* the crystal's white tip is light, not cloth */
+  for (const c of partsOf(im, (h) => h === '#e6dcbc' || h === '#c9bfa0')) if (c.length < 8 && c.some(([x, y]) => [[0, 1], [1, 0], [0, -1], [-1, 0]].some(([a, b]) => CRYSTAL.includes(of(x + a, y + b)))) && !c.some(([x, y]) => SKIN.includes(of(x, y)))) for (const [x, y] of c) if (y < y0 || !near(x, y)) put(im, x, y, '#a8e4ff');
+  /* her chin, two rows under her eyes, the shade under it, and the collar's V */
+  if (!face || !['s', 'se', 'sw'].includes(f)) return;
+  const eyes = face.map((p) => p[1]).sort((a, b) => a - b).find((y) => { for (let x = x0 + 1; x < x1; x++) if (of(x, y) === '#0b0a0c' && SKIN.includes(of(x - 1, y)) && SKIN.includes(of(x + 1, y))) return true; return false; });
+  if (!eyes) return;
+  const low = face.filter(([, y]) => y > eyes + 2), neck = low.map(([x]) => x);
+  if (!low.length || Math.max(...neck) - Math.min(...neck) > 4) return;
+  const n0 = Math.min(...neck), n1 = Math.max(...neck);
+  for (const [x, y] of low) put(im, x, y, y === eyes + 3 ? '#a88457' : '#2b4a6a');
+  for (const [x, y] of [[n0 - 1, eyes + 4], [n1 + 1, eyes + 4], ...Array.from({ length: n1 - n0 + 1 }, (_, i) => [n0 + i, eyes + 5])]) if (on(im, x, y) && !WOOD_OR_SKIN(of(x, y))) put(im, x, y, '#c9bfa0');
+};
+
 export const HEROES = {
   /* the knight again, in the newer drawing's detail: Veteran's Plate */
   veteran: {
@@ -118,7 +171,7 @@ export const HEROES = {
   },
   /* the sorceress: black hair with one white lock under the bent hat, her staff raised for every spell: Stargazer's Robe */
   stargazer: {
-    set: 'wardrobe23', src: WOMEN, who: 'sorcerer', canvas: 80, tint: plain,
+    set: 'wardrobe23', src: WOMEN, who: 'sorcerer', canvas: 80, tint: plain, paint: midnight,
     picks: {
       walk: { s: [1, 2, 6, 7, 8, 6] },   // the middle of the stride turns her half away
       attack: { s: [1, 7, 6, 4, 6, 8], se: [1, 7, 7, 2, 6, 8], e: [1, 7, 6, 6, 7, 8], ne: [1, 2, 6, 6, 2, 7], n: [1, 2, 3, 4, 6, 7], nw: [1, 2, 3, 3, 7, 8], w: [1, 7, 2, 5, 6, 8], sw: [1, 3, 3, 4, 5, 7] },

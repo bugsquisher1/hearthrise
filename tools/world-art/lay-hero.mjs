@@ -88,9 +88,10 @@ function boxed(im) {
 }
 
 /** One hero's sheet and sidecar.
- *  @param {{ id: string, src: string, who: string, canvas: number, picks: object, fix?: object, tint?: Function, spare?: number[], slim?: object }} hero
+ *  @param {{ id: string, src: string, who: string, canvas: number, picks: object, fix?: object, tint?: Function, paint?: Function, spare?: number[], slim?: object }} hero
+ *    `paint(frame, facing)` a last touch on every laid 64 px frame ·
  *    `canvas` the moved pictures' size · `spare` rows and `slim` columns a body too tall or too wide gives up (THE HEIGHT EVERY HERO HAS, import-heroes) */
-export function layHero({ id, src, who, canvas, picks, fix = {}, tint = null, spare = [], slim = {} }) {
+export function layHero({ id, src, who, canvas, picks, fix = {}, tint = null, spare = [], slim = {}, paint = null }) {
   const file = (...p) => join(ROOT, src, ...p), memo = new Map(), moves = 'moves/' + who;
   /** The standing picture of a facing, and how a drawn frame of it moves onto the hero's frame: one whole-px step for every frame of the facing. */
   function still(f) {
@@ -148,7 +149,7 @@ export function layHero({ id, src, who, canvas, picks, fix = {}, tint = null, sp
       const fs = FACINGS.filter((f) => dirs[f]), t = TIMING[name], from = name === 'corpse' ? 'death' : name;
       anims.push({ name, fps: t[0], loop: t[1], ...(t[2] === undefined ? {} : { hit: t[2] }), dirs: Object.fromEntries(fs.map((f) => [f, dirs[f].length])) });
       picked[name] = Object.fromEntries(fs.map((f) => [f, dirs[f].join(' ')]));
-      for (const f of fs) rows.push(dirs[f].map((ref) => { cut = 0; const laid = level(ringed(shorter(frame(f, from, ref), f))), im = name === 'idle' ? boxed(laid) : laid; if (cut > 3) console.log(`  ${name} ${f} ${ref}: ${cut} px outside the frame`); return im; }));
+      for (const f of fs) rows.push(dirs[f].map((ref) => { cut = 0; const laid = level(ringed(shorter(frame(f, from, ref), f))), im = name === 'idle' ? boxed(laid) : laid; if (paint) paint(im, f); if (cut > 3) console.log(`  ${name} ${f} ${ref}: ${cut} px outside the frame`); return im; }));
     }
     const W = Math.max(...rows.map((r) => r.length)), sheet = createImage(W * F, rows.length * F);
     rows.forEach((r, j) => r.forEach((im, i) => { for (let y = 0; y < F; y++) sheet.data.set(im.data.subarray(y * F * 4, (y + 1) * F * 4), ((j * F + y) * W * F + i * F) * 4); }));

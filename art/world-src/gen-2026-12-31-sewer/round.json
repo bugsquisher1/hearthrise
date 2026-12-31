@@ -1,0 +1,75 @@
+{
+ "tail": "One single thing standing against the wall of an old brick city sewer in a dark fantasy medieval pixel art game: rust red brick, gray cut stone, wet black gaps, sickly green slime. High three quarter view from above, seen from the front, light from the upper left, one crisp dark outline, clear shades with hard edges, worn and dirty, no people, no text, no floor, no ground, no ground shadow, plain empty background.",
+ "jobs": {
+  "culvert": {
+   "description": "A huge round culvert mouth of heavy gray cut stones, thick rusted iron bars bent apart in the middle by something big, bright green sludge pouring out between them.",
+   "w": 144,
+   "h": 120,
+   "seed": 3201,
+   "est": 6
+  },
+  "burst": {
+   "description": "A stretch of brick sewer wall that has burst inward, a ragged black hole with broken brick teeth around it, wet brown earth and thick tree roots spilling out, loose bricks at its foot.",
+   "w": 152,
+   "h": 112,
+   "seed": 3202,
+   "est": 6
+  },
+  "tunnel": {
+   "description": "A deep arched side tunnel, a heavy gray stone arch with a brick barrel vault going back into black darkness, one small amber oil lantern hanging from the keystone, green water lying at its foot.",
+   "w": 136,
+   "h": 120,
+   "seed": 3203,
+   "est": 6
+  },
+  "sluice": {
+   "description": "A tall iron sluice gate in a stone frame, a big rusted wheel on top, heavy chains down both sides, green water leaking under it in thin streams.",
+   "w": 120,
+   "h": 136,
+   "seed": 3204,
+   "est": 6
+  },
+  "rat_hole": {
+   "description": "A big gnawed hole in a brick wall stuffed with a rat nest of straw, rags and bones that spills out of it, many small glowing red eyes in the dark inside.",
+   "w": 144,
+   "h": 104,
+   "seed": 3205,
+   "est": 6
+  },
+  "webs": {
+   "description": "A corner of brick wall hung with thick torn gray spider webs, three wrapped bundles hanging in them, one a rat with its tail out, a clump of pale eggs at the bottom.",
+   "w": 136,
+   "h": 120,
+   "seed": 3206,
+   "est": 6
+  },
+  "kobold_dig": {
+   "description": "A rough hole dug through a brick wall and held up with crooked timbers, a heap of orange clay and bricks beside it, a small pick, a candle stub burning on a post.",
+   "w": 144,
+   "h": 120,
+   "seed": 3207,
+   "est": 6
+  },
+  "pipes": {
+   "description": "A tangle of old iron pipes and red clay pipes with thick joints and one round valve wheel, green slime dripping from the joints, a brick stub at each end.",
+   "w": 152,
+   "h": 96,
+   "seed": 3208,
+   "est": 6
+  },
+  "street_grate": {
+   "description": "A narrow brick shaft with an iron ladder going up to a street grate, pale blue moonlight falling down through the bars, wet leaves and a lost shoe caught on the ladder.",
+   "w": 96,
+   "h": 144,
+   "seed": 3209,
+   "est": 6
+  },
+  "king_wall": {
+   "description": "A trophy wall made by rats, stolen street lamps, shop signs with no writing, a cracked mirror, keys on strings and candles nailed to dark timbers around a big crown painted in white on brick.",
+   "w": 152,
+   "h": 120,
+   "seed": 3210,
+   "est": 6
+  }
+ }
+}

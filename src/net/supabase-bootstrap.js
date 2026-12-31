@@ -74,9 +74,9 @@ function rejoinOnNewSocket(client) {
   if (connect) s.connect = () => { if (!s.conn) s.channels.forEach((ch) => { if (ch.isJoined()) ch.trigger('phx_error'); }); connect.call(s); };
 }
 
-/* Pages dropped together come back spread out. One just shown again is alone in it: its dead line comes back at once. */
+/* Pages dropped together come back spread out. One just shown again is alone in it: its dead line comes back at once, or as soon as its network does. */
 let shownAt = -Infinity;
-const reconnectAfterMs = (n) => (n === 1 && performance.now() - shownAt < 5000 ? 100 : ([1, 2, 5][n - 1] || 10) * 1000 + Math.random() * 4000);
+const reconnectAfterMs = (n) => (performance.now() - shownAt < 10000 ? (n === 1 ? 100 : 1000) : ([1, 2, 5][n - 1] || 10) * 1000 + Math.random() * 4000);
 
 /**
  * @param {object} sdk           the supabase-js namespace (window.supabase from the vendored UMD)

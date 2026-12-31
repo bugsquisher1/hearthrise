@@ -120,6 +120,11 @@ async function pure(base) {
       asked.length = 0; clock += 1e6; unseeded = 3;   // a frame was pushed while the line was down: the server won't make this read the base
       await drop(); await run(1000); unseeded = null;
       if (!asked.some(([n, a]) => n === 'hr_frame_rebase' && a.p_slot === 3)) fails.push('OL-5 a hero whose read is not its push base never asks for a whole frame: it keeps old numbers');
+      asked.length = 0; clock += 1e6; unseeded = 3;
+      await drop();
+      lines()[3].onMessage({ t: 'delta', frame: 5, base: 4, env: hero(3, 5) });   // cut from a copy this page never had
+      await run(1000); unseeded = null;
+      if (asked.filter(([n]) => n === 'hr_load').map(([, x]) => x.p_slot).join() !== '3') fails.push('OL-7 a change held during a quick read, with no copy to build on, is lost');
       asked.length = 0; clock += 1000;
       await drop(); await run(1000);
       if (asked.some(([n]) => n === 'hr_boot')) fails.push('OL-5 a line that keeps dropping read the whole party each time');
@@ -180,12 +185,18 @@ async function pure(base) {
       await tick();
       if (account.character(2).record.version !== 14) fails.push('OL-7 back from sleep, a hero stands still for a read that hangs');
       hold = null; free(); await tick(80);
+      if ([1, 2, 3].some((x) => account.character(x)._lost)) fails.push('OL-7 a line back in time after a sleep still counts as lost');
       if ([1, 2, 3].map((x) => account.character(x).record.version).join() !== '13,14,13') fails.push('OL-7 back from sleep the heroes hold ' + [1, 2, 3].map((x) => account.character(x).record.version).join());
       // the line does not come back in time: one read of them all
       await run(1000); account._setAway(true); await tick(); asked.length = 0; v = 15; clock += 1e6; due.length = 0;
-      account._setAway(false); await tick(); await run(3000); await tick(60);
+      account._setAway(false); await tick(); for (const l of lines()) l.onStatus('OFFLINE'); await run(3000); await tick(60);
       const got = asked.filter(([n]) => /load|boot/.test(n)).map(([n]) => n).join();
       if (got !== 'hr_boot' || [1, 2, 3].some((x) => account.character(x).record.version !== 15)) fails.push('OL-5 back from sleep with no line the page asked ' + got);
+      // ...and when the line comes at last, what changed since that read is read
+      asked.length = 0; v = 16; clock += 1e6;
+      for (const l of lines()) l.onStatus('SUBSCRIBED');
+      await run(1000); await tick(60);
+      if ([1, 2, 3].some((x) => account.character(x).record.version !== 16)) fails.push('OL-7 the line came back late after a sleep: the heroes hold ' + [1, 2, 3].map((x) => account.character(x).record.version).join() + ', asked ' + asked.map(([n]) => n));
     }
   }
   { // OL-6
@@ -200,7 +211,10 @@ async function pure(base) {
     if (Math.min(...many(1)) < 500) fails.push('OL-6 a page being hidden is taken for one shown');
     /** @type {any} */ (globalThis.document).hidden = false; for (const fn of shown) fn();
     if (Math.max(...many(1)) > 500) fails.push('OL-6 a tab back from sleep waits ' + Math.round(Math.max(...many(1))) + ' ms for its line');
-    if (span(many(2)) < 3000) fails.push('OL-6 a tab back from sleep asks again and again');
+    if (Math.min(...many(2)) < 900 || Math.max(...many(4)) > 1500) fails.push('OL-6 a tab back from sleep, its network slow to wake, asks again after ' + Math.round(Math.min(...many(2))) + ' to ' + Math.round(Math.max(...many(4))) + ' ms, not about a second');
+    const real = performance.now; performance.now = () => real.call(performance) + 11000;
+    if (span(many(1)) < 3000) fails.push('OL-6 a tab shown long ago comes back with the crowd in one instant');
+    performance.now = real;
     if (had) Object.defineProperty(globalThis, 'document', had); else delete (/** @type {any} */ (globalThis)).document;
   }
   // OL-4
@@ -243,9 +257,13 @@ const MUTANTS = [
   ['a read that landed before it left counts as newer (OL-7)', 'src/session/one-load.js', 'if (opt && opt.leaving) opt.leaving();', ''],
   ['nudged heroes read one by one (OL-5)', 'src/session/account-session.js', 'this._together.ask(told);', 'for (const cs of told) cs.load();'],
   ['every page comes back in the same second (OL-6)', 'src/net/supabase-bootstrap.js', ' + Math.random() * 4000)', ')'],
-  ['a tab back from sleep waits with the crowd (OL-6)', 'src/net/supabase-bootstrap.js', 'n === 1 && performance.now() - shownAt < 5000', 'false'],
-  ['a tab back from sleep hammers the line (OL-6)', 'src/net/supabase-bootstrap.js', 'n === 1 && performance.now()', 'performance.now()'],
-  ['a line that died in its sleep is each hero\'s own read (OL-7)', 'src/session/join-read.js', "  if (st === 'OFFLINE') return true;", '  '],
+  ['a tab back from sleep waits with the crowd (OL-6)', 'src/net/supabase-bootstrap.js', 'performance.now() - shownAt < 10000', 'false'],
+  ['a tab back from sleep hammers the line (OL-6)', 'src/net/supabase-bootstrap.js', '(n === 1 ? 100 : 1000)', '100'],
+  ['a tab once shown never spreads out again (OL-6)', 'src/net/supabase-bootstrap.js', 'performance.now() - shownAt < 10000', 'shownAt > 0'],
+  ['a line that died in its sleep is each hero\'s own read (OL-7)', 'src/session/join-read.js', "  if (st === 'OFFLINE') { cs._lost = true; return true; }", '  '],
+  ['a line back late after a sleep reads nobody (OL-7)', 'src/session/join-read.js', '{ cs._lost = true; return true; }', 'return true;'],
+  ['a line back in time stays marked lost (OL-7)', 'src/session/join-read.js', 'cs._attempt = 0; cs._lost = false; cs._joinLanded', 'cs._attempt = 0; cs._joinLanded'],
+  ['a change held during a quick read is lost (OL-7)', 'src/session/together.js', 'if (!crossed && ans', 'if (late && !crossed && ans'],
   ['back with no line each hero reads itself (OL-5)', 'src/session/page-away.js', 'backAlone(cs, (x) => alone.push(x))', 'backAlone(cs)'],
   ['a window asks a link of its own (OL-4)', 'src/shell/desk-news.js', 'server = ctx.account && ctx.account.server', 'server = globalThis.rawLink'],
 ];

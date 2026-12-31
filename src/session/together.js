@@ -40,7 +40,7 @@ export function createTogether(account, o) {
         const waits = Math.max(0, ...[...(cs._held || []), ...(cs._kept || [])].map((m) => (m && Number.isSafeInteger(m.frame) ? m.frame : 0)));
         if (crossed) { if (seeded) seed(cs, ans); releaseFrames(cs); if (live(cs)) cs.load(); } else backRead(cs, ans, seeded);
         if ((late || (back && !seeded)) && live(cs)) cs._rebase();   // the push goes on from a frame this page never had
-        if (late && !crossed && ans && live(cs) && cs.record && cs.record.version < waits) cs.load();   // a change with no copy to build on: no later frame says it again
+        if (!crossed && ans && live(cs) && cs.record && cs.record.version < waits) cs.load();   // a change with no copy to build on: no later frame says it again
       } catch (e) { /* its frames still go in, and the others' */ } finally { releaseFrames(cs); }
     });
   }

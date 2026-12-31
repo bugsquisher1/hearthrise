@@ -64,11 +64,11 @@ export function takeWhole(cs, env) {
 export function joinedFor(cs, st) {
   const joining = cs._joining;
   if (!joining) return false;
-  if (st === 'OFFLINE') return true;   // the whole line is down, as on a page back from sleep: this topic joins with it (channel-for.js)
+  if (st === 'OFFLINE') { cs._lost = true; return true; }   // the whole line is down, as on a page back from sleep: this topic joins with it (channel-for.js)
   cs._joining = null;
   joining(st === 'SUBSCRIBED');
   if (st !== 'SUBSCRIBED') return false;
-  cs._attempt = 0; cs._joinLanded = true;
+  cs._attempt = 0; cs._lost = false; cs._joinLanded = true;
   return true;
 }
 

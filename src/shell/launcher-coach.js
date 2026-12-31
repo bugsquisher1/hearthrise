@@ -14,7 +14,8 @@ import { HUNT_TUTORIAL, coachIcon, nextActionOf } from '../data/hunt-tutorial.js
 import { tallyOf } from '../session/tally-sections.js';
 import { bagOf, equipmentOf } from '../session/item-sections.js';
 import { gmOf } from '../session/character-sections.js';
-import { huntOf, serverNowOf } from '../session/hunt-sections.js';
+import { draftOf } from './bar-draft.js';
+import { serverNowOf } from '../session/hunt-sections.js';
 import { COACH_HID_MAX } from '../session/residue.js';
 import { coachOf, taughtElsewhere } from '../session/account-coach.js';
 import { TIPS } from '../data/tips.js';
@@ -24,7 +25,6 @@ import { t } from '../render/player-text.js';
 import { keepLastWords } from '../render/format.js';
 import { upgradeOf } from './widgets/upgrade-line.js';
 import { revealInWindow, underFloor } from './widgets/bits.js';
-import { draftOf, serverBar } from './bar-draft.js';
 import { trackOnce } from '../net/observability.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { advisedHunt } from './hunt-list.js';
@@ -177,30 +177,10 @@ export function markCoachQuiet(cs, account) {
    finishes on a server fact cannot be closed by a click (CLAUDE.md §6: its done is the server's); it only folds. */
 const readable = (card) => !!card && !!card.done && (card.done.kind === 'read'
   || (card.done.kind === 'any' && card.done.of.some((d) => d.kind === 'read')));
-/* A card read on sight: it finishes on its read and has no Got it (you ate, you drank, stamina is low). */
-const readOnSight = (card) => readable(card) && !card.gotIt;
-const SIGHT = new WeakMap();
-/** Whether `card` is on screen in any of `roots`, open OR folded to its tab: a folded read-on-sight card is read on
- *  its tab too, or it would sit there forever (Tyler 2026-10-28, "Your hero just drank" stuck folded). */
+/** Whether `card` is on screen in any of `roots`, open or folded to its tab. */
 export function coachOnScreen(roots, card) {
   return !!card && roots.some((r) => !!r && !!r.querySelector('.hs-pointer[data-tutorial="' + card.id + '"]') && !r.querySelector('.is-coach-waiting'));   // ?ui=iron: one that waits for room (iron-tip.js) is not read
 }
-/**
- * The display tick's read-on-sight clock: `onScreen` = the card is on screen now, open or folded (coachOnScreen). A
- * read-on-sight card that has stayed on screen its reading time is recorded read (markCoachRead) and gives way.
- * True when written.
- */
-export function noteCoachSight(ctx, card, onScreen) {
-  const cs = ctx.character;
-  const now = typeof ctx.now === 'function' ? ctx.now() : null;
-  if (!cs || now === null || !readOnSight(card) || !onScreen) { if (cs) SIGHT.delete(cs); return false; }
-  const s = SIGHT.get(cs);
-  if (!s || s.id !== card.id) { SIGHT.set(cs, { id: card.id, since: now }); return false; }
-  if (now - s.since < readMs(card)) return false;
-  SIGHT.delete(cs);
-  return markCoachRead(cs, card);
-}
-
 /* a "What next" goal comes after every card */
 const rankOf = (c) => (ORDER.has(c.id) ? ORDER.get(c.id) : HUNT_TUTORIAL.length);
 /* TELEMETRY (display only, each once per hero and card in a page load): the coach moved to `to`. A card of the tutorial is
@@ -220,7 +200,7 @@ export const nextPressWords = (card) => (card ? t('summary.coach_next', { action
     "Next: Every weapon is a style" named nothing to do (first-30 play 2026-11-12). */
 export function heldStep(ctx) {
   const c = ctx.character ? heldCard(ctx) : null;
-  return c && c.done && !c.knowledge ? c : null;
+  return c && c.done ? c : null;
 }
 
 /* The card the coach shows now, where it stands over the windows open: ?ui=iron ./iron-steps.js, else ./phone-steps.js */
@@ -438,8 +418,6 @@ const groupOfWindow = (id) => { const r = SHELL_WINDOWS.find((w) => w.id === id)
 
 /** The ground a Hunts card names: the one it enters, or the one its words name (ring.hunt: the first Risk pick); null for another card. */
 export const coachGround = (card) => (card && card.anchor === 'hunt_picker' ? (card.done && card.done.hunt) || (card.ring && card.ring.hunt) || null : null);
-/** ...and the ground it SENDS the party to, which Hunts opens on. A card about something else never moves the pick: the Rat King's opened a Level 29 party on The Sewer, and Start Hunt took it there (2026-12-26). */
-export const sentGround = (card) => (card && card.ring && (card.ring.boss || card.ring.any) ? null : coachGround(card));
 
 /* ── THE COACH'S GOLD RING (designer playtest 2026-10-24, 5/10 desktop, 4/10 phone: no card rang a real control) ──
    Huntera's quick start (memory `huntera-tutorial-model`, mechanics only) rings the very control the card names.
@@ -471,15 +449,8 @@ export function ringPlan(card, at) {
     case 'hunt_picker': {
       /* a card naming no ground rings nothing in the window */
       const hunt = coachGround(card);
-      /* a card whose press is on the ground's page and is not Enter (Hunt together's Bring all): that press first, else the ground's line */
-      if (card.hooksFirst) {
-        return (card.hooks || []).concat(hunt ? [inWin('hunts', '.hw-hunt[data-hunt="' + hunt + '"]'), '[data-hs-win="hunts"]:not(:has([data-hs-act="bring-all"], [data-hs-act="bring"])) .hs-win-head .hs-back'] : []);
-      }
       if (!hunt) return [];
       const line = [inWin('hunts', '.hw-hunt[data-hunt="' + hunt + '"]'), '[data-hs-win="hunts"]:not(:has(.hw-hunt-enter[data-hunt="' + hunt + '"])) .hs-win-head .hs-back'], page = '[data-hs-win="hunts"]:has(.hw-hunt-enter[data-hunt="' + hunt + '"]) ';
-      /* a boss's fight is on its page's Boss tab, never the ground's Start Hunt; the Risk's card is about whichever ground is picked */
-      if (g.boss) return ['.bf-go:not([disabled])', '.hw-call-press:not([disabled])', '.hw-hd-tab[data-tab="boss"][aria-selected="false"]'].map((q) => page + q).concat(line);
-      if (g.any) return [inWin('hunts', '.hw-hunt-enter:not([disabled])')].concat(line);
       /* Enter while the ground is the picked one and on screen; else its line (a phone shows the list first); on a phone showing ANOTHER ground's page, the way back */
       return [page + '.hw-hunt-enter:not([disabled])', page + '.hw-enter-holds > div:not([hidden]) [data-hs-act="stop-jobs"]:not([disabled])'].concat(line);   // a hero at work: its Stop (played 2026-12-30: the ring stayed on the picked ground)
     }
@@ -487,31 +458,11 @@ export function ringPlan(card, at) {
     case 'action_bar': {
       if (!Number.isInteger(card.barSlot)) return [];
       if (!(open('configure-action') && at.configuring === card.barSlot)) return ['[data-hs-widget="action-bar"] .hi-menu.is-open[data-slot="' + card.barSlot + '"] [data-x="edit"]', '[data-hs-widget="action-bar"] .hb-slot[data-slot="' + card.barSlot + '"]:not(.is-empty)'].concat(drawnHud()?.barSays.ring(card) || [], '[data-hs-widget="action-bar"] .hb-slot[data-slot="' + card.barSlot + '"]');   // both groups' free cell is the same slot: the bar says which side
-      /* Inside Configure action on the card's slot: the control the card names (its hooks: the store rune to pick, the
-         HP condition's −) until the player has changed the slot as the words ask (down to the card's goal HP: "press −
-         until it reads 50%"), then Save. A card that only teaches rings nothing. */
-      /* a rule the words ask for and the slot has not (the Gnawler's wind-up): Add Condition, then the condition's own list */
-      if (card.needs && (at.edited || card.held) && !(at.tests || []).includes(card.needs)) return at.tests.length ? [inWin('configure-action', '[data-cond="0"] select')] : [inWin('configure-action', '[data-x="add"]')];
-      /* ...and alone: any other condition would have to be true in the same moment */
-      if (card.needs && at.edited && at.tests.length > 1) return [inWin('configure-action', '[data-x="drop"][data-i="' + (at.tests[at.tests.length - 1] === card.needs ? 0 : at.tests.length - 1) + '"]')];
-      const save = inWin('configure-action', '[data-x="save"]:not([disabled], [data-idle])');
-      if (at.edited && !(Number.isFinite(card.goal) && Number.isFinite(at.cond0) && at.cond0 > card.goal)) return [save];
-      const hooks = card.hooks || [];
-      return hooks.length ? hooks.concat(save) : card.gotIt || readOnSight(card) ? [] : [save];
+      return [];   // inside Configure Action a tip that only teaches rings nothing
     }
     case 'farm':
       return [inWin('farm', '.hw-seeds .hw-line[data-crop="' + g.crop + '"] [data-hs-act="sow"]:not([disabled])'),
         inWin('farm', '.hw-plot.is-empty [data-hs-act="plant"]')];
-    case 'crafting':
-      /* A JOB (09-crafting 4.17: the Work window's Jobs list is the town work): the card's job's Start while the server's quote opens it
-         (once it runs, nothing: the card moves on), else its row, else the Jobs tab. `ring.job` names the job (src/data/trades.js). */
-      if (card.hooks && card.hooks.length) return card.hooks.slice().reverse();
-      /* a finished job: its Collect (job_due) */
-      if (g.collect === true) return [inWin('skills-trade', '[data-hs-act="tjob-collect"]:not([disabled])')];
-      return typeof g.job !== 'string' ? [] : [inWin('skills-trade', '.hw-work-row[data-id="' + g.job + '"] [data-hs-act="work-go"]:not([disabled])'),
-        inWin('skills-trade', '.hw-jobs-line[data-id="' + g.job + '"]:not(.is-picked)'),
-        /* the Jobs board (work-jobs.js): the job's category while another shows, then its line in the list */
-        inWin('skills-trade', '.hw-jobs-cat[aria-pressed="false"][data-jobs~="' + g.job + '"]'), inWin('skills-trade', '.hw-tab[data-tab="jobs"][aria-selected="false"]')];
     case 'tally':
       /* Her window asks for the weight that suits on a first visit (tally.js suggestedWeight), so Take is rung while it can fire; off (the server has not said the role), the picker,
          or the Change press over her board that opens it while it is folded (the picker sits behind Change since the 11-11 ledger) */
@@ -526,18 +477,6 @@ export function ringPlan(card, at) {
 
 const shown = (el) => el.getClientRects().length > 0 && !el.closest('[hidden]');   // on screen: laid out, and not inside anything hidden
 
-/* The bar slot Configure action has open (src/shell/bar-draft.js), and whether the player has changed it from the
-   server's slot (its action or conditions): { configuring, edited }. */
-function barEditOf(cs) {
-  const d = cs ? draftOf(cs) : null;
-  if (!d || !Number.isInteger(d.open) || !d.draft) return { configuring: null, edited: false, cond0: null, tests: [] };
-  const bar = serverBar(cs);
-  const cur = bar ? bar[d.open] : null;
-  const say = (s) => JSON.stringify([s.action || null, s.conditions || [], s.store || null]);
-  const c0 = Array.isArray(d.draft.conditions) && d.draft.conditions[0] ? d.draft.conditions[0].value : null;
-  return { configuring: d.open, edited: cur ? say(cur) !== say(d.draft) : !!(d.draft.action && d.draft.action.id), cond0: Number.isFinite(c0) ? c0 : null, tests: (d.draft.conditions || []).map((c) => c.metric) };
-}
-
 /**
  * Ring `card`'s control in `roots` (the shell's boxes: the World shell, the screen layer, and the screen around them:
  * the character strip): the first selector of its way that is on screen gets `data-coach-ring`, and every other
@@ -546,12 +485,11 @@ function barEditOf(cs) {
 export function ringCoach(ctx, card, roots) {
   const cs = ctx.character;
   const tl = cs && tallyOf(cs);
-  const bar = barEditOf(cs);
   /* the offer in the coach's box rings nothing (offerOwnsCoach): every ring the held tip set goes */
   /* NO RING WITHOUT ITS WORDS (audit 2026-11-29 R-04: Leave hunt rang under an open Tally window that hid the card, so a new player left a
      first night's hunt at 30 minutes on a ring that said nothing): only a card on screen, open or folded to its tab, rings its control. Off
      screen, only a control inside an OPEN window still rings: the return's own step rows on the hunt summary, which say the step themselves */
-  const all = offerOwnsCoach(ctx) ? [] : ringPlan(card, { open: (id) => ctx.wm.isOpen(id), configuring: bar.configuring, edited: bar.edited, cond0: bar.cond0, tests: bar.tests, weight: tl ? !!tl.weight : null });
+  const all = offerOwnsCoach(ctx) ? [] : ringPlan(card, { open: (id) => ctx.wm.isOpen(id), configuring: cs ? draftOf(cs).open : null, weight: tl ? !!tl.weight : null });
   const plan = !all.length || (card && (card.door || card.quest)) || coachOnScreen(roots, card) || phoneLook(ctx.doc) ? all : all.filter((q) => { const m = /^\[data-hs-win="([a-z0-9-]+)"\]/.exec(q); return !!m && ctx.wm.isOpen(m[1]); });
   let target = null;
   for (const q of plan) {

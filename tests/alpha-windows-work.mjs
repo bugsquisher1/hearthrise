@@ -60,7 +60,6 @@ async function jobsRules(base) {
   const JQ = await imp('src/session/job-quotes.js');
   const TU = await imp('src/session/tutorial-sections.js');
   const BU = await imp('src/shell/windows/inventory/bury.js');
-  const LC = await imp('src/shell/launcher-coach.js');
   const SK = await imp('src/shell/windows/skills.js');
   const TP = await imp('src/session/town-poll.js');
   const { tradeXpTable } = await imp('src/core/trades.js');
@@ -185,8 +184,6 @@ async function jobsRules(base) {
   /* a gathering trade never opens the Weighhouse: the server's door reads the making trades */
   const mined = TS.benchLevelOf(at({ trade_jobs: tradeJobsFixture(now, { mining: 40 }) }));
   if (mined !== 1) fails.push('AW-J1 Mining 40 reads as a bench Level of ' + mined);
-  const ring = LC.ringPlan({ anchor: 'crafting', ring: { job: 'meal_b0' } }, { open: (id) => id === 'skills-trade', configuring: null });
-  if (!(ring[0] || '').includes('.hw-work-row[data-id="meal_b0"] [data-hs-act="work-go"]')) fails.push('AW-J1 ring.job rings ' + JSON.stringify(ring));
   /* (A COUNTED FUEL RUN's own count and spent instant left with the fuel runs, 2026-12-05: a retired pointer gets no bag line) */
   if (BU.buryLine(at({ state: { active_kind: 'artisan', active_id: 'fuel_bones', accrued_to: now }, inventory: { bones: 2529 }, bench_run: { left: 1 } })) !== '') fails.push('AW-J1 a retired fuel pointer gets a bag line');
   /* the work day: the server's cap and what is left, nothing worked out here */
@@ -1467,7 +1464,6 @@ const MUTANTS = [
   ['jobs: a job\'s length is the browser\'s', 'src/session/job-quotes.js', 'Math.max(0, ends - at) + rule : count(q.spent_ms)', 'Math.max(0, ends - Date.now()) + rule : count(q.spent_ms)'],
   ['jobs: the coach reads no trade XP', 'src/session/tutorial-sections.js', '    tradeXp: tradeXpOf(cs),\n', ''],
   ['jobs: a gathering trade opens the Weighhouse', 'src/session/trade-sections.js', "Object.hasOwn(TRADES, id) && TRADES[id].stage === 'make'", 'Object.hasOwn(TRADES, id)'],
-  ['jobs: the coach rings no job', 'src/shell/launcher-coach.js', "typeof g.job !== 'string' ? [] : [inWin(", "true ? [] : [inWin("],
   ['jobs: an idle hero on a job is not counted', 'src/session/trade-sections.js', 'const from = job ? job.startedAt :', "const from = job && isWorkKind(st.active_kind) ? job.startedAt :"],
   ['jobs: a job counts from the old watermark', 'src/session/trade-sections.js', 'const from = job ? job.startedAt :', 'const from = job ? ms(st.accrued_to) :'],
   ['jobs: a job ended before the reset spends the new day', 'src/session/trade-sections.js', 'spent && spent.dayMs === utcDayStart(nowMs) ? spent.leftMs : null', 'spent ? spent.leftMs : null'],

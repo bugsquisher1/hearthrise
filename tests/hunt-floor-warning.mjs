@@ -699,9 +699,7 @@ const MUTANTS = [
   ['a hero minutes from its next Level is sent to the ground that ends at it (G10, newcomer audit 2026-12-05)', 'src/shell/hunt-list.js', 'return soon === lv.level ? now : at(soon);', 'return now;'],
   ['Hunts opens on a last ground the company has outgrown (G5, QA pass 15)', 'src/shell/hunt-list.js', 'r.hunt === hunt && !(at !== null && Number.isInteger(r.endsAt) && at >= r.endsAt))', 'r.hunt === hunt)'],
   ['a Level minutes away shuts the ground the coach names (G5, beta audit 2026-12-18)', 'src/shell/hunt-list.js', 'open(coach, level) : null', 'open(coach) : null'],
-  ['the Rat King\'s tip opens Hunts on The Sewer (G5, 2026-12-26)', 'src/shell/launcher-coach.js', '(card.ring.boss || card.ring.any) ? null', 'false ? null'],
   ['a hero at a job shuts Start Hunt and nothing is rung (G5, 2026-12-30)', 'src/shell/launcher-coach.js', "[data-hs-act=\"stop-jobs\"]:not([disabled])'].concat(line)", "[data-hs-act=\"stop-none\"]:not([disabled])'].concat(line)"],
-  ['the Rat King\'s tip rings Start Hunt (G5, 2026-12-26)', 'src/shell/launcher-coach.js', 'if (g.boss) return', 'if (false) return'],
   ['Hunts opens on another ground than the coach names (G5, beta audit 2026-12-18)', 'src/shell/hunt-list.js', '  if (named) return named;\n', ''],
   ['the death line shows on a safe stance (F4)', 'src/shell/hunt-list.js', "safe ? '' : die]", 'die]'],
   /* G9 (blind playthrough 2026-11-19, P1): an outgrown ground offered to a party with Enter on, its refusal blaming the wrong reason */

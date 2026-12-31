@@ -16,6 +16,7 @@ export const TASKS_TEXT = Object.freeze({
   ready_pieces: 'Claim Outfit Piece',
   ready_titles: 'Claim Title',
   ready_ultimate: 'Add Ultimate Ability',
+  ready_talents: 'Spend Talent Points',
   /* the three groups; {n} paid today of {max} a day */
   completed: 'Completed',
   suggested: 'Suggested Actions',

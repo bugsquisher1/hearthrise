@@ -14,6 +14,7 @@
 // Stats the engine does not have (leech, element protections, a character
 // XP bar) have no line at all.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/character.js';
 import { HUNT_ROLES } from '../../../data/hunt-roles.js';
 import { COMBAT_BALANCE } from '../../../core/combat.js';
 import { talentCritPct } from '../../../session/talent-sections.js';
@@ -41,12 +42,12 @@ const COMBAT_MORE = Object.freeze([['crit', t('sheet.critical_chance')], ['damag
 /* What each line means and what it is measured against, for its tooltip. The damage and the two protections are a hunting ground's
    (src/core/hunt/amount.js damageRange, protectionPct); a called boss keeps the old damage, a line of its own. */
 const COMBAT_TIPS = Object.freeze({
-  damage: t('sheet.damage_tip'),
-  damage_halls: t('sheet.damage_halls_tip'),
+  damage: t('character.about_damage'),
+  damage_halls: t('character.about_halls'),
   accuracy: t('sheet.chance_to_hit_a_target_with_no_armor'),
-  defence: t('sheet.monsters_miss_more_source_defense'),
-  physical: t('sheet.physical_protection_tip'),
-  elemental: t('sheet.elemental_protection_tip'),
+  defence: t('character.about_defense'),
+  physical: t('character.about_physical'),
+  elemental: t('character.about_elemental'),
 });
 const XP_SOURCES = Object.freeze([['perks', t('sheet.home_and_renown')], ['buffs', t('sheet.food_and_drink')], ['combat', t('sheet.combat_skills_only')]]);
 /* What Level is, for its tooltip (CORE_MODEL.md §1-2). */

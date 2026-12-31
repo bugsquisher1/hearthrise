@@ -1953,6 +1953,7 @@ const MUTANTS = [
   ['EI-26 the heroes stand tall on a small laptop', 'src/shell/windows/report-stage.js', 'high < (OPEN_SHORT_PX[under] || SHORT_PX)', 'false'],
   ['EI-34 Compare runs into the next hero at 125 %', 'src/styles/report.css', '.rr-verdict { display: flex; flex-wrap: wrap;', '.rr-verdict { display: flex;'],
   ['EI-34 two Traits in a name run into Found By', 'src/styles/report.css', '.rr-name.is-pair.is-wide > b { display: none; }', '.rr-name.is-pair.is-wide > b { display: block; }'],
+  ['EI-34 the Traits are fitted to where the presses stood before', 'src/shell/windows/report-stage.js', '74 / SHEET[1]', '78 / SHEET[1]'],
   ['EI-34 a long Trait lies under Equip at 125 %', 'src/shell/windows/report-stage.js', "'is-wide', 'is-least'", "'is-wide'"],
   ['EI-31 the box keeps its full height on a small laptop', 'src/styles/iron.css', '.rp-text { min-height: 84px; height: 84px; }', '.rp-text { min-height: 0; }'],
   ['EI-33 a report closed while it loaded opens again', 'src/shell/return-report.js', 'shut: () => now() - shutAt < JUST_MS', 'shut: () => false'],
@@ -2101,7 +2102,7 @@ const MUTANTS = [
   ['EI-8 Hunt Again is on with no Stamina', 'src/shell/windows/hunt-summary-iron.js', "? t('summary.rp_tired') : '';", "? '' : '';"],
   ['EI-8 a nearly full bag goes unsaid', 'src/shell/windows/report-foot.js', "prop(q('.rp-bag'), 'hidden', !most || !says);", "prop(q('.rp-bag'), 'hidden', true);"],
   ['EI-9 why Equip is off lies over a hero\'s name', 'src/styles/report.css', '.is-inked ~ .rr-msg { left: auto; right: 0;', '.is-inked ~ .rr-msg { left: 0; right: auto; margin-top: 14px;'],
-  ['EI-9 the press lies on the tabs', 'src/styles/report.css', '.is-inked > .rr-presses { top: calc(76.5 *', '.is-inked > .rr-presses { top: calc(84 *'],
+  ['EI-9 the press lies on the tabs', 'src/styles/report.css', '.is-inked > .rr-presses { top: calc(73 *', '.is-inked > .rr-presses { top: calc(84 *'],
   ['EI-9 the presses cover who found it', 'src/styles/report.css', 'top: calc(9 * var(--m-ap)); line-height: 1.2;', 'top: calc(24 * var(--m-ap));'],
   ['EI-9 a Downgrade is the lit press', 'src/shell/windows/report-stage.js', "cls(wear, 'is-primary', can && (", "cls(wear, 'is-primary', can || ("],
   /* (a find on its way left the sheet on 2026-12-25, so the sheet has no word for it to lose: what can go wrong is that it stays) */

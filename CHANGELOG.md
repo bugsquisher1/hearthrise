@@ -9,7 +9,7 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 
 **Hunting grounds no longer have a Risk. The Depth Limit takes its place.**
 - Down to Depth 25, the party retreats before a hero dies. Past Depth 25, heroes can die, and the danger grows with every Depth.
-- The Depth Limit goes from 20 to 500 and starts at 25. A party that hunted on Careful or Steady now goes down to 25. A party on Bold keeps its Depth Limit.
+- You can set the Depth Limit from 20 to 500. It starts at 25 on each hunting ground your party hasn't hunted yet. A party that hunted on Careful or Steady now goes down to 25. A party on Bold keeps its Depth Limit.
 - Rares are 25% more likely past Depth 20 for everyone.
 - Boss fights have no Risk either. The party retreats before a hero dies, and the fight is lost.
 

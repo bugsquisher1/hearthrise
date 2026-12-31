@@ -300,7 +300,7 @@ async function run(base) {
   /* The Hunts window is the list (hunts.js) and the picked ground's page (hunt-detail.js, master-detail 2026-10-22). */
   const win = read('src/shell/windows/hunts.js') + read('src/shell/windows/hunt-detail.js');
   /* G9 AN OUTGROWN GROUND IS NEVER OFFERED (blind playthrough 2026-11-19, P1, played: a Level 5 leader with a Level 1 friend saw the Mill Cellar
-     "Outgrown · Recommended" with Enter with Party on, and the refusal said "Wren is not ready"; the door refuses the leader `outgrown`). By the
+     "Outgrown · Recommended" with Start Hunt on, and the refusal said "Wren is not ready"; the door refuses the leader `outgrown`). By the
      server's Levels: the advice skips a ground the top Level has outgrown, Enter is off saying who outgrew it, and the server's seat refusal is said
      as outgrown, naming the hero and the ground. A floor is still only a warning (W2): this is the door's exit, not the floor. */
   {

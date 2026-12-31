@@ -431,6 +431,18 @@ ARMS['NY-UNDER'] = async (X) => {
   return out;
 };
 
+/* NY-TALENTS (new player review, 2026-12-30: seven Talent Points waited unsaid at Level 9 after Allocate Manually): the hero with the most points
+   to place by hand, and a press that opens Talents on it; none with none waiting or with Auto-Allocate placing them. */
+ARMS['NY-TALENTS'] = async (X) => {
+  const out = [], tal = (level, more = {}) => ({ talents: { live: true, level, auto: false, hand: 'shield', points: {}, weapons: {}, hearth: {}, ...more } });
+  const rowOf = (peers) => X.N.needsRowsOf({ peers: () => peers, plan: null, wearOn: true }).find((r) => r.kind === 'talent_points') || null;
+  const n = (s) => Number((/has (\d+) Talent Points? to spend/.exec(s) || [])[1]);
+  const one = rowOf([hero(0, 'Tess', 'stamina', tal(4)), hero(1, 'Wren', 'stamina', tal(9))]), low = rowOf([hero(0, 'Tess', 'stamina', tal(4))]);
+  if (!one || !/^Wren has /.test(one.text) || !(n(one.text) > n((low || {}).text)) || one.label !== 'View Talents' || one.go !== 'talents' || one.slot !== 1) out.push('two heroes with points read ' + JSON.stringify([one, low]));
+  if (rowOf([hero(0, 'Tess', 'stamina', tal(9, { auto: true, weapons: { shield: { follow: 'gatehouse', steps: { gatehouse: 1 } } } }))])) out.push('points Auto-Allocate places are asked for');
+  if (rowOf([hero(0, 'Tess', 'stamina', { talents: null })])) out.push('a hero with no Talents is asked for some');
+  return out;
+};
 /* NY-UNBLESSED (playtest loop 6, 2026-12-20: the recruits hunted two hours unblessed): while a Blessing is free, one costs row counts every hero
    without one, with Bless all; a priced Blessing, a blessed company and a death row that already asks make none. */
 ARMS['NY-UNBLESSED'] = async (X) => {
@@ -449,6 +461,8 @@ ARMS['NY-UNBLESSED'] = async (X) => {
 };
 
 const MUTANTS = [
+  ['the fewest points are named', 'NY-TALENTS', 'src/shell/needs-you/talent-points.js', 'toPlace(b) - toPlace(a)', 'toPlace(a) - toPlace(b)'],
+  ['points Auto-Allocate places are asked for', 'NY-TALENTS', 'src/session/talent-sections.js', '(tl.auto && buildOf(tl, tl.hand).follow)', 'false'],
   ['a priced Blessing is offered', 'NY-UNBLESSED', 'src/shell/needs-you/unblessed.js', 'x.price === 0', 'x.price >= 0'],
   ['two rows ask to bless', 'NY-UNBLESSED', 'src/shell/needs-you/unblessed.js', ' || death.rowOf(ctx)', ''],
   ['under the floor by any gap is a row', 'NY-UNDER', 'src/shell/needs-you/under-level.js', 'if (gap >= FAR_UNDER_LEVELS)', 'if (gap > 0)'],

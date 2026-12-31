@@ -739,7 +739,7 @@ async function leadRule(base) {
     if (lead === 2) continue;
     const s = { lead: all[lead], heroes: all, hunt: null }, [iron, live] = [true, false].map((x) => O.groupedLine(s, { ok: false, seated: true }, 'Not enough gold.', x));
     if (!iron || iron.text !== 'Not enough gold. Party formed.' || iron.action !== 'hunts' || iron.button !== 'Open Hunts' || iron.go !== lead) fails.push('SO-10 the party stands in town and the notice is ' + JSON.stringify(iron));
-    if (!live || live.action || live.button || !/Enter with Party/.test(live.text)) fails.push('SO-10 with the switch off the notice changed: ' + JSON.stringify(live));
+    if (!live || live.action || live.button || !/Start Hunt/.test(live.text)) fails.push('SO-10 with the switch off the notice changed: ' + JSON.stringify(live));
   }
   /* another player's hero wears an outfit drawn without a scythe, a javelin or a grimoire: the party shows the weapon it holds, never its way's usual one */
   const guest = (weapon) => { const h = hero(0, 0), p = h.read('party'); Object.assign(p.members[2], { weapon, outfit: 'grave_warden' }); return P.campOf({ account: { characters: () => [h] } }, h).seats[2].look.sprite; };

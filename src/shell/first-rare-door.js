@@ -3,7 +3,7 @@
 // genuinely exciting discovery"). Whenever it really comes: from the Rat King, or a Seal broken after a night away. No chance is changed for it.
 //
 //   firstFind(ctx)            the Rare that waits for its first wearer, or null: an account led by quests, a Rare open and free, none worn or on its way, none ever worn. Pure
-//   withFirstRare(ctx, card)  the coach's card, or null while the window stands. Never over another window, a boss's own card or First Steps Complete; Later leaves it to
+//   withFirstRare(ctx, card)  the coach's card, or null while the window stands. Never for a Rare no hero is better with, over another window, a boss's own card or First Steps Complete; Later leaves it to
 //                             the quest's own card for the rest of this page
 // ════════════════════════════════════════════════════════════════════════
 import { bossEnding } from '../session/boss-hold.js';
@@ -32,6 +32,5 @@ export function withFirstRare(ctx, card) {
   if (on && !WINDOW.body) WINDOW.load();
   if (!WINDOW.body) return card;
   if (!on || topOf(ctx.wm) || bossEnding(ctx.character, Date.now()) || ctx.doc.querySelector('.fsd')) { WINDOW.body.closeRare(); return card; }
-  WINDOW.body.openRare(ctx, { piece: p, later() { put.add(p.id); } });
-  return null;
+  return WINDOW.body.openRare(ctx, { piece: p, later() { put.add(p.id); } }) ? null : card;
 }

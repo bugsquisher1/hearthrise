@@ -55,6 +55,7 @@ export const TOWN_TEXT = Object.freeze({
     limit_less: 'Lower Depth Limit',
     limit_more: 'Raise Depth Limit',
     limit_now: 'Depth Limit {n} this hunt',
+    limit_new: 'New ground: the limit starts at {n}',
     best_depth: 'Deepest Held',
     best_depth_tip: 'The deepest Depth every one of your heroes here has held in a fight.',
     last_death: 'Last Death',

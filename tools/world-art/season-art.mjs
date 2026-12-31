@@ -176,27 +176,53 @@ export function gifts() {
 }
 
 // ── THE SNOW ─────────────────────────────────────────────────────────────
-const SNOW = Object.freeze(['#8a9aa8', '#c4ccd2', '#c8e6e0']);
+const SNOW = Object.freeze(['#5c6c7a', '#8a9aa8', '#c4ccd2', '#e6dcbc']);
 /** THE SNOW, one 32 px frame per tile and shape. A tile's four corners (1 NW, 2 NE, 4 SW, 8 SE) are under snow or not, and its edge runs between
     them where a smooth noise says: the noise repeats every 64 px (two tiles each way), so any two frames laid side by side meet pixel for
     pixel and a drift reads as one. Frame = (shape - 1) * 4 + (x & 1) + 2 * (y & 1), then the last two: loose flakes where it has melted
-    (src/world/town-snow.js reads the same order). The lower edge has a line of shade; a few glints. */
+    (src/world/town-snow.js reads the same order). It lies thin over uneven ground: low swells lit from the upper left, a cool side to each, bare
+    hollows where the ground shows, and blades of grass standing through it, so a drift is never one flat color (the first one was, and
+    read as a hole in the art: 2026-12-31). */
 function snow() {
-  const rnd = rng(17), P = 64, T = 32, ease = (t) => t * t * (3 - 2 * t);
+  const rnd = rng(17), P = 64, T = 32, ease = (t) => t * t * (3 - 2 * t), wrap = (v) => ((v % P) + P) % P;
   const noise = (cells) => {
     const size = P / cells, grid = Array.from({ length: cells * cells }, rnd), g = (i, j) => grid[(((j % cells) + cells) % cells) * cells + (((i % cells) + cells) % cells)];
     return (x, y) => { const X = x / size, Y = y / size, i = Math.floor(X), j = Math.floor(Y), u = ease(X - i), v = ease(Y - j);
       return (g(i, j) * (1 - u) + g(i + 1, j) * u) * (1 - v) + (g(i, j + 1) * (1 - u) + g(i + 1, j + 1) * u) * v; };
   };
-  const wide = noise(5), mid = noise(13), fine = noise(29), out = [];
+  const wide = noise(5), mid = noise(13), fine = noise(29), swell = noise(4), lump = noise(9), out = [];
+  /* the blades standing through it, one square of the repeat: 1 a gap the ground's own grass shows in, 2 the blade's shade on the snow beside it */
+  const blades = new Uint8Array(P * P);
+  for (let n = 0; n < 74; n++) {
+    const bx = Math.floor(rnd() * P), by = Math.floor(rnd() * P), many = 2 + Math.floor(rnd() * 4);
+    if (swell(bx, by) > 0.62) continue;   // deep on the swells
+    for (let k = 0; k < many; k++) {
+      const tall = 3 + Math.floor(rnd() * 5), lean = rnd() < 0.5 ? -1 : 1, x0 = bx + k * 2 + (rnd() < 0.4 ? 1 : 0), y0 = by + Math.floor(rnd() * 3);
+      for (let h = 0; h < tall; h++) {
+        const x = wrap(x0 + (h > tall * 0.55 ? lean : 0)), y = wrap(y0 - h);
+        blades[y * P + x] = 1;
+        if (h < tall - 1 && !blades[y * P + wrap(x + 1)]) blades[y * P + wrap(x + 1)] = 2;
+      }
+    }
+  }
+  const high = (x, y) => swell(x, y) * 0.72 + lump(x, y) * 0.28;
   for (let shape = 1; shape < 16; shape++) for (let at = 0; at < 4; at++) {
     const px = blank(T, T), ox = (at & 1) * T, oy = (at >> 1) * T, c = [1, 2, 4, 8].map((b) => (shape & b ? 1 : 0));
-    const lies = (x, y) => {
+    const deep = (x, y) => {
       const u = (x + 0.5) / T, v = (y + 0.5) / T, under = (c[0] * (1 - u) + c[1] * u) * (1 - v) + (c[2] * (1 - u) + c[3] * u) * v;
       const stray = (wide(x + ox, y + oy) - 0.5) * 0.95 + (mid(x + ox, y + oy) - 0.5) * 0.5 + (fine(x + ox, y + oy) - 0.5) * 0.3;
-      return under + Math.max(-0.47, Math.min(0.47, stray)) > 0.5;   // held short of a half: a tile with all four corners under is whole
+      return under + Math.max(-0.47, Math.min(0.47, stray)) - 0.5;   // held short of a half: a tile with all four corners under is whole
     };
-    for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) if (lies(x, y)) put(px, x, y, !lies(x, y + 1) ? SNOW[0] : hashed(x + ox, y + oy) < 0.016 ? SNOW[2] : hashed(x + ox, y + oy) > 0.996 ? SNOW[0] : SNOW[1]);
+    const lies = (x, y) => deep(x, y) > 0 && !(high(x + ox, y + oy) < 0.3 && mid(x + ox, y + oy) < 0.5) && blades[wrap(y + oy) * P + wrap(x + ox)] !== 1;
+    for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+      if (!lies(x, y)) continue;
+      const X = x + ox, Y = y + oy, lit = (high(X + 2, Y + 3) - high(X - 2, Y - 3)) + (fine(X, Y) - 0.5) * 0.05, q = deep(x, y);
+      let k = lit < -0.105 ? 1 : 2;
+      if (lit > 0.165) k = 3;
+      if (q < 0.05 || blades[wrap(Y) * P + wrap(X)] === 2) k = Math.min(k, 1);
+      if (!lies(x, y + 1)) k = 0; else if (!lies(x, y - 1) && !lies(x - 1, y)) k = 2;
+      put(px, x, y, SNOW[k]);
+    }
     out.push(px);
   }
   return [...out, dust(71), dust(83)];
@@ -207,9 +233,9 @@ function dust(seed) {
   const rnd = rng(seed), px = blank(32, 32);
   for (let i = 0; i < 20; i++) {
     const a = rnd() * 6.283, d = Math.sqrt(rnd()), x = Math.round(16 + Math.cos(a) * d * 14), y = Math.round(16 + Math.sin(a) * d * 10);
-    put(px, x, y, SNOW[1]);
+    put(px, x, y, SNOW[2]);
     if (rnd() < 0.55) put(px, x + 1, y, SNOW[1]);
-    if (rnd() < 0.3) put(px, x, y + 1, SNOW[0]);
+    if (rnd() < 0.3) put(px, x, y + 1, SNOW[1]);
   }
   return px;
 }

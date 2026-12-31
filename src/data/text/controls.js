@@ -69,7 +69,7 @@ export const CONTROLS_TEXT = Object.freeze({
   enter: 'Enter',
   key_enter: 'Enter',   // the key on the keyboard, not the action
   enter_anyway: 'Enter Anyway',
-  enter_with_party: 'Enter with Party',
+  enter_with_party: 'Start Hunt',
   set_anyway: 'Set Anyway',
   sure: 'Confirm',
   /* gold for a service or a thing kept, asked about once (src/shell/intent-words.js paysFirst) */

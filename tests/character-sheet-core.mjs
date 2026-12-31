@@ -156,7 +156,7 @@ async function rules(root) {
       const hall = (n) => DM.hurt(instOn(''), mon(), n, hero, null, { id: 'basic' }, { chance: () => true, int: (a) => a }).dmg;
       return { s: S.characterSheetOf(e, p, Date.now()), low: lands((a) => a), high: lands((a, b) => b), hall: hall(snap.maxHit) };
     };
-    /* the line's tip says "Monster armor can reduce it by up to 50%" (src/data/text/sheet.js damage_tip) */
+    /* the line's tip says "Monster armor can reduce it by up to 50%" (src/data/text/character.js about_damage) */
     const MR = await imp('src/data/monster-roles.js'), armors = Object.values(MR.MONSTER_ROLES).map((r) => r.armor || 0);
     if (Math.max(...armors) !== 0.5) fails.push('CS-G1 a monster role takes off ' + Math.max(...armors) + ' of a blow, the Damage tip says up to 50%');
     const check = (what, r) => {

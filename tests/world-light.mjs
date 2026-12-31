@@ -64,6 +64,11 @@ export function check(o = {}) {
   ok(at(a, 0, 0) === ROWS.POOL.steps && at(a, 30, 0) > 0 && at(a, 52, 0) > 0 && at(a, -60, 0) > 0, 'WL-WALL a pool does not light its floor and the wall in front of it');
   ok(at(a, 72, 0) === 0 && at(a, 95, 0) === 0, 'WL-WALL a pool lights what is behind a wall');
   ok(a.at.every((v, i) => v === b.at[i]), 'WL-WALL one light, two pictures');
+  /* a torch low on a wall that sticks out: the wall's top-down shadow on the floor beside it fades, it never ends on a line as straight as the wall */
+  const post = (x, y) => (Math.abs(x) < 40 && y < 30 ? 1 : 0), torch = pool({ r: 120, seed: 7, wall: post, deep: 20, from: 32 });
+  let cut = 0;
+  for (let x = -90; x <= 90; x++) for (let y = 10; y < 60; y++) if (!post(x, y) && !post(x, y + 1) && Math.abs(at(torch, x, y) - at(torch, x, y + 1)) > 2) cut++;
+  ok(cut === 0 && at(torch, 60, 60) > at(torch, 60, 20), `WL-WALL a wall's shadow ends on a straight line across the open floor: ${cut} px of it`);
   const tables = { materials: MATERIALS, lights: LIGHTS, openClasses: OPEN_CLASSES, sprites: new Proxy({}, { get: (t, k) => drawn.get(k) || STUB_SPRITE }) };
   const sewer = compileMap(maps.get('millrace_sewer'), tables), town = compileMap(maps.get('town_common'), tables);
   let floor = 0, faces = 0, deep = 0;
@@ -127,6 +132,7 @@ if (process.argv.includes('--selftest')) {
     ['WL-ROWS', { tokens: css.replace(/--world-light-cobalt:.*/, '--world-light-cobalt: #505868;') }],
     ['WL-ROWS', { tokens: css.replace(/--world-light-frost:.*/, '') }],
     ['WL-WALL', { pool: (p) => poolLevels(Object.assign({}, p, { wall: null })) }],
+    ['WL-WALL', { pool: (p) => { const L = poolLevels(p); if (p.from) L.at.fill(0, 0, (L.ry + p.from - 2) * L.w); return L; } }],
     ['WL-WALL', { rock: (m, mat, x, y) => Math.min(1, rockAt(m, mat, x, y)) }],
     ['WL-EDGE', { corners: { at: [0.75, 1, 1.25, 1.5], n: [4, 4, 4, 4] } }],
     ['WL-EDGE', { backend: swap(src, "if (map.kind !== 'hunt') return;", '') }],

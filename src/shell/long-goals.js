@@ -1,28 +1,28 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/long-goals.js — WHAT A HERO IS WORKING TOWARD OVER DAYS (live data 2026-12-31: the quests end at Level 18, and past them no screen named a goal
-// further off than the next hunt. 23 of 26 accounts owned no title, some with the kills for one).
+// src/shell/long-goals.js — WHAT A HERO IS WORKING TOWARD OVER DAYS (live data 2026-12-31: 23 of 26 accounts owned no title, some with the kills for one).
 //
 //   goalsOf(cs, o)   [{ id, name, what, have, need, more?, by?, icon, to }], one of each kind, in KINDS' order. `o`: { log (windows/hunt-log.js, null until it is in),
 //                    shelf (this ground's [found, of], ./windows/quests.js; null: not known), shown (path-sections.js pathShows) }
 //     ultimate   the Talent Tree the hero is on, up to the point that teaches its Ultimate Ability
 //     rank       the creature of its last hunting ground nearest its next Bestiary rank
-//     title      the title nearest to earned, of another creature than the one above; one that only lacks its gold comes first, once the hero has it
-//     tower      the next landing that pays the account gold, else the next that gives a key
+//     title      the title nearest to earned, of another creature than the one above; one that only lacks its gold comes first, once held
+//     tower      the next landing that pays the account gold, else the next that gives a key; not while a quest asks for the same floor
 //     found      what its last hunting ground has to find
 //     ground     the next hunting ground, by Level
 //     gear       the next tier of equipment, by Level
-// `have` and `need` are the server's count and the rule's own number. Nothing here gates, pays or stores, and a kind the server has not said is left out.
+// `have` is the server's count, `need` the rule's number. Nothing here gates, pays or stores.
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/quests.js';
 import { ABILITIES, TREE_SKILL_STEP } from '../data/abilities.js';
 import { MATERIAL_TIERS } from '../data/gear-tiers.js';
 import { HUNT_INDEX } from '../data/hunts.js';
-import { groundOfHunt } from '../data/hunt-grounds.js';
+import { groundOfHunt, monstersOn } from '../data/hunt-grounds.js';
 import { MONSTERS } from '../data/monsters.js';
 import { MASTERY, masteryKills, masteryRank } from '../data/mastery.js';
 import { SLAYER_TITLES, slayerTitleId, titleName } from '../data/slayer-titles.js';
 import { TITLES } from '../data/titles.js';
 import { TOWER_FIRST_GOLD } from '../data/tower.js';
+import { QUEST_BY_ID } from '../data/quests.js';
 import { headPathFor } from '../data/monster-art.js';
 import { levelOf, titlesOf } from '../session/character-sections.js';
 import { goldOf } from '../session/item-sections.js';
@@ -42,7 +42,6 @@ export const KINDS = Object.freeze(['ultimate', 'rank', 'title', 'tower', 'found
 /* the last hunting ground the hero was on, running or over: never a room, the Tower or a training place */
 const groundNow = (cs) => { const h = huntOf(cs), g = h && HUNT_INDEX[h.huntId] ? groundOfHunt(h.huntId) : null; return g && g.pockets && !g.rooms ? g : null; };
 export const lastGround = (cs) => { const g = groundNow(cs); return g ? g.hunt : null; };
-const livesOn = (g) => [...new Set(g.pockets.flatMap((p) => [...p.spawns, ...(p.pack || [])].map((s) => s.monster)))];
 /* the one nearest to done by its share, a tie to the first */
 const nearest = (rows) => rows.reduce((a, b) => (!a || b.have / b.need > a.have / a.need ? b : a), null);
 const ULTIMATE_OF = new Map(Object.values(ABILITIES).filter((a) => a.tree).map((a) => [a.tree, a]));
@@ -56,7 +55,7 @@ function ultimate(cs) {
 function rank(cs, { log }) {
   const mine = log && log.kills[cs.slot], g = mine && groundNow(cs);
   if (!g) return null;
-  const best = nearest(livesOn(g).filter((id) => MONSTERS[id] && mine[id] > 0 && masteryRank(id, mine[id]) < MASTERY.length).map((id) => ({ id, have: mine[id], need: masteryKills(id)[masteryRank(id, mine[id])] })));
+  const best = nearest([...monstersOn(g)].filter((id) => MONSTERS[id] && mine[id] > 0 && masteryRank(id, mine[id]) < MASTERY.length).map((id) => ({ id, have: mine[id], need: masteryKills(id)[masteryRank(id, mine[id])] })));
   if (!best) return null;
   const next = MASTERY[masteryRank(best.id, best.have)].id;
   return { have: best.have, need: best.need, name: MONSTERS[best.id].name, what: t('quests.goal_rank', { rank: t('quests.rank_' + next) }), more: t('quests.goal_reward', { reward: t('quests.reward_' + next) }), of: best.id, icon: { src: headPathFor(best.id) }, to: factsTarget(best.id) };
@@ -80,6 +79,7 @@ function tower(cs) {
   const tw = towerOf(cs);
   if (!tw) return null;
   const paid = TOWER_FIRST_GOLD.find((x) => x.landing > (tw.firstPaid ?? tw.bestFloor)), landing = paid ? paid.landing : nextKeyLanding(tw);
+  if (((cs.read('quests') || {}).open || []).some((q) => !q.done && QUEST_BY_ID[q.id]?.done.fact === 'tower' && QUEST_BY_ID[q.id].done.n === landing)) return null;   // the quest's own row says it
   return landing && { name: t('quests.goal_floor', { floor: landing }), what: t('quests.goal_tower'), have: Math.min(tw.bestFloor, landing), need: landing, more: paid ? t('quests.goal_pays', { gold: gold(paid.gold) }) : t('quests.goal_key'),
     icon: { sign: 'navDungeons' }, to: targetOf({ kind: 'tower' }) };
 }

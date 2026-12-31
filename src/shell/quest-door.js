@@ -42,17 +42,16 @@ export const claimHere = (q) => q.done && (!QUEST_BY_ID[q.id].visit || q.past ||
     Does `q` wait for the way home of one of `heroes`? The server pays either way (3592-account-quests.sql); this is the lists' and the card's. */
 export const inTownOnly = (q, heroes) => QUEST_BY_ID[q.id].pays.some(([who]) => who !== 'lead') && heroes.some((cs) => { const h = huntOf(cs); return !!h && !h.ended; });
 export const atOnce = (q, heroes) => claimHere(q) && !inTownOnly(q, heroes) && !choicesOf(q, heroes).length;
-const AT = Object.freeze({ sewer: 'millrace_sewer', ratking: 'millrace_sewer', thicket: 'meadowbrook_thicket', wickstead: 'wickstead', mosslight: 'mosslight_glade', maze: 'quickthorn_maze',
+const AT = Object.freeze({ sewer: 'millrace_sewer', ratking: 'millrace_sewer',
   fish: 'fish_b0', mine: 'rune_stone_b0', craft: 'cut_stone_b0', imbue: 'imbuement_life_leech_1' });
 export function showQuest(ctx, id) {
-  const { win, tab } = QUEST_BY_ID[id];
+  const { win, tab, done } = QUEST_BY_ID[id], at = AT[id] || tab || (done.fact === 'hunted' && done.arg);
   followQuest(id);
   /* a place to see is found by the player: the card rings its way (reviewed 2026-12-28: View opened it, and nobody learned where it stands) */
   if (win === 'configure-action' || QUEST_BY_ID[id].visit) { ctx.wm.clearWay(); return; }   // it opens on a slot of the Action Bar: the card leads to it
   /* on the ground or the job it is about, never the one looked at last (reviewed 2026-12-28: View on the Thicket left The Sewer's Start Hunt lit) */
-  if (win === 'hunts' && AT[id]) ctx.wm.openTab(win, AT[id]);
-  else if (win === 'skills-trade' && AT[id]) { const at = { tab: 'jobs', find: AT[id] }; if (ctx.wm.goTo(win, at)) ctx.refresh(win); }
-  else if (tab) ctx.wm.openTab(win, tab); else ctx.wm.open(win);
+  if (win === 'skills-trade' && AT[id]) { if (ctx.wm.goTo(win, { tab: 'jobs', find: at })) ctx.refresh(win); }
+  else if (at) ctx.wm.openTab(win, at); else ctx.wm.open(win);
 }
 
 /* A HUNT IS NOT INTERRUPTED BY LESSONS once the first reward is claimed (reviewed 2026-12-28: seven in 80 seconds of the second hunt): what they taught is in the

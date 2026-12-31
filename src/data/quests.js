@@ -21,12 +21,14 @@
 //             or 'pick' (one hero of the account, the player's choice at the claim: that hero claims); `what` an item id or a KITS key (by the hero's
 //             starting set)
 //   (a KITS key: tests/_quest-kits.mjs, what it is for each starting set)
-// tests/quests.mjs holds the tables of 3592-account-quests.sql to these rows.
+// tests/quests.mjs holds the server's tables (3693-later-quests.sql) to these rows.
 // Words: src/data/text/quests.js. THE REWARDS ARE BALANCE: a change waits for the owner's yes.
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 const row = (id, level, opens, done, way, pays) => Object.freeze({ id, level, opens: Object.freeze(opens), done: Object.freeze(done), card: way.card || null, win: way.win, first: way.first === true, visit: way.visit === true, leads: way.leads !== false, tab: way.tab || null, after: way.after || null,
   pays: Object.freeze(pays.map((p) => Object.freeze(p))) });
+/* beat the boss of a hunting ground */
+const boss = (id, level, arg, tab, pays) => row(id, level, [], { fact: 'felled', arg, n: 1 }, { win: 'hunts', tab }, pays);
 
 export const QUESTS = Object.freeze([
   /* FIRST STEPS: one sitting of about 15 minutes, in this order (Tyler 2026-12-28: hours of tutorial is far too long). A window opens with its step, the rest with the last */
@@ -73,17 +75,17 @@ export const QUESTS = Object.freeze([
      Level 85, and the Tower's first ten floors. Every account that hunted one of these grounds had beaten its boss. Gear of the Level, keys and salts, never gold or XP: measured on three
      real parties at Levels 40 to 45, the Level 30 gear moved neither their Level XP nor their gold (tools/real-parties/run.mjs) */
   row('floors', 20, [], { fact: 'tower', n: 10 }, { win: 'tower' }, [['lead', 'tower_key_silver', 1]]),
-  row('yew', 22, [], { fact: 'felled', arg: 'sir_yew', n: 1 }, { win: 'hunts' }, [['each', 'houndskin_cloak', 1]]),
-  row('brill', 24, [], { fact: 'felled', arg: 'sergeant_brill', n: 1 }, { win: 'hunts' }, [['lead', 'temper_salts', 20]]),
-  row('coppercap', 32, [], { fact: 'felled', arg: 'chief_coppercap', n: 1 }, { win: 'hunts' }, [['pick', 'steel_weapon', 1]]),
-  row('furnace', 36, [], { fact: 'felled', arg: 'the_old_furnace', n: 1 }, { win: 'hunts' }, [['each', 'steel_gloves', 1]]),
-  row('ford', 40, [], { fact: 'felled', arg: 'bannerman', n: 1 }, { win: 'hunts' }, [['lead', 'tower_key_silver', 2]]),
-  row('coldwell', 45, [], { fact: 'felled', arg: 'coldwell', n: 1 }, { win: 'hunts' }, [['lead', 'fine_temper_salts', 20]]),
-  row('slake', 50, [], { fact: 'felled', arg: 'color_sergeant', n: 1 }, { win: 'hunts' }, [['pick', 'mithril_weapon', 1]]),
-  row('hask', 55, [], { fact: 'felled', arg: 'captain_hask', n: 1 }, { win: 'hunts' }, [['each', 'mithril_belt', 1]]),
-  row('hobb', 62, [], { fact: 'felled', arg: 'foreman_hobb', n: 1 }, { win: 'hunts' }, [['lead', 'tower_key_gold', 1]]),
-  row('provost', 70, [], { fact: 'felled', arg: 'provost', n: 1 }, { win: 'hunts' }, [['pick', 'rune_weapon', 1]]),
-  row('gatekeeper', 85, [], { fact: 'felled', arg: 'gatekeeper', n: 1 }, { win: 'hunts' }, [['lead', 'tower_key_gold', 2]]),
+  boss('yew', 22, 'sir_yew', 'quickthorn_maze', [['each', 'houndskin_cloak', 1]]),
+  boss('brill', 24, 'sergeant_brill', 'bellstone_cut', [['lead', 'temper_salts', 20]]),
+  boss('coppercap', 32, 'chief_coppercap', 'coppercap_warrens', [['pick', 'steel_weapon', 1]]),
+  boss('furnace', 36, 'the_old_furnace', 'greenfire_smelter', [['each', 'steel_gloves', 1]]),
+  boss('ford', 40, 'bannerman', 'hasks_ford', [['lead', 'tower_key_silver', 2]]),
+  boss('coldwell', 45, 'coldwell', 'the_icehouse', [['lead', 'fine_temper_salts', 20]]),
+  boss('slake', 50, 'color_sergeant', 'the_slake', [['pick', 'mithril_weapon', 1]]),
+  boss('hask', 55, 'captain_hask', 'muster_barrows', [['each', 'mithril_belt', 1]]),
+  boss('hobb', 62, 'foreman_hobb', 'hobbs_fell', [['lead', 'tower_key_gold', 1]]),
+  boss('provost', 70, 'provost', 'pyre_field', [['pick', 'rune_weapon', 1]]),
+  boss('gatekeeper', 85, 'gatekeeper', 'krells_hold', [['lead', 'tower_key_gold', 2]]),
   /* the two that need another player stand last, so nothing waits behind them */
   row('friend', 6, [], { fact: 'friend', n: 1 }, { win: 'friends' }, [['lead', 'temper_salts', 10]]),
   row('clan', 15, ['clan'], { fact: 'clan', n: 1 }, { win: 'clan' }, [['lead', 'tower_key_bronze', 1]]),

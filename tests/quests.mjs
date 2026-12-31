@@ -61,7 +61,7 @@ import { HUNT_GROUNDS, OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 import { firstPickWaits, owedOf, questsOf, currentQuest, listedQuests, paysOf, choicesOf, takenAs, stepShuts, laterParts, rewardsReady, keepsLimit } from '../src/session/quest-sections.js';
 import { noteBossCard } from '../src/session/boss-hold.js';
 import { pathShows } from '../src/session/path-sections.js';
-import { atOnce, claimHere, inTownOnly, lessonsPut, questCoach } from '../src/shell/quest-door.js';
+import { atOnce, claimHere, inTownOnly, lessonsPut, questCoach, showQuest } from '../src/shell/quest-door.js';
 import { canReplay } from '../src/shell/coach-replay.js';
 import { firstPick, mealNow } from '../src/shell/windows/first-batch.js';
 import { besideSpot, fitsAcross } from '../src/shell/iron-tip.js';
@@ -173,6 +173,11 @@ function run(x) {
       ok('Q-43', !!at_ && says.includes(at_.name) && (QUESTS_TEXT['one_' + q.id + '_in'] || '').includes('**' + at_.name + '**') && says.includes('Levels ' + at_.band[0] + ' to ' + at_.band[1]), q.id + ' sends a Level ' + q.level + ' party to ' + (homes.map((h) => h.name + ' ' + h.band) || 'no open ground'));
       ok('Q-43', (QUESTS_TEXT['one_' + q.id + '_g'] || '').toLowerCase().includes(MONSTERS[q.done.arg].name.toLowerCase()) && q.win === 'hunts', q.id + ' never names who to beat');
     }
+    /* played 2026-12-31: View on Sir Yew's quest opened Hunts on Coppercap Warrens, and Start Hunt went there */
+    for (const q of later.filter((r) => r.done.fact === 'felled')) { let went = null; x.view({ wm: { openTab: (w, tab) => { went = tab; }, open: () => {} } }, q.id);
+      ok('Q-43', went && HUNT_GROUNDS[went] && lives(HUNT_GROUNDS[went]).includes(q.done.arg), 'View on ' + q.id + ' opens ' + went); }
+    for (const [id, want] of [['sewer', 'millrace_sewer'], ['ratking', 'millrace_sewer'], ['thicket', 'meadowbrook_thicket'], ['wickstead', 'wickstead'], ['mosslight', 'mosslight_glade'], ['maze', 'quickthorn_maze']]) {
+      let went = null; x.view({ wm: { openTab: (w, tab) => { went = tab; }, open: () => {} } }, id); ok('Q-43', went === want, 'View on ' + id + ' opens ' + went); }
     const lv = later.map((q) => q.level);
     ok('Q-43', later.length === 12 && lv.every((l, i) => l - (i ? lv[i - 1] : 18) <= 15), 'the later quests stand at Levels ' + lv);
     /* tools/real-parties/run.mjs, Bold, Depth 25, 2026-12-30: P2 (Level 18) 89,000 gp an hour, P7 (Level 44) 141,000; twenty minutes of the lower one */
@@ -469,7 +474,7 @@ const NAMES = Object.fromEntries(['en', 'pt-BR', 'pl-PL'].map((lang) => {
 const isName = (lang, name) => { const n = NAMES[lang], s = name.toLowerCase(); return /^(?:\d+|\{\w+\})$/.test(name) || n.said.has(s) || n.like.some((re) => re.test(name)) || n.ends.some((e) => e.endsWith(' ' + s)) || (lang === 'pl-PL' && n.stems.has(stem(name))); };
 const strangers = (rows) => rows.flatMap((r) => [...r.text.matchAll(GOLD)].filter((m) => !isName(r.lang, m[1])).map((m) => r.lang + ' ' + r.id + ' "' + m[1] + '"'));
 const say_ = (id) => t('quests.one_' + id + '_in');
-const real = { quests: QUESTS, coach: questCoach, once: atOnce, words: WORDS, marked, moment: momentOf, finale: finaleOf, find: firstFind, wearers: wearersOf, food: mealFacts, beside: besideSpot, fits: fitsAcross, older: olderText, deep: depthFactsOf, sql: SQL, first: firstPickWaits, keeps: keepsLimit, shuts: shutsAfter, choices: choicesOf, shows: pathShows, card: questCard, pays: payRows, ringed: ringedOnHud, cur: currentQuest, put: lessonsPut, parts: laterParts, town: inTownOnly, foot: questFootHtml, free: freeInSteps, invite: patchInvite, recruit: () => renderRecruit(), replay: canReplay, meal: mealNow, of: questsOf, css: [['iron', CSS('iron-hud')], ['phone', CSS('shell')], ['notices', CSS('windows')]] };
+const real = { quests: QUESTS, view: showQuest, coach: questCoach, once: atOnce, words: WORDS, marked, moment: momentOf, finale: finaleOf, find: firstFind, wearers: wearersOf, food: mealFacts, beside: besideSpot, fits: fitsAcross, older: olderText, deep: depthFactsOf, sql: SQL, first: firstPickWaits, keeps: keepsLimit, shuts: shutsAfter, choices: choicesOf, shows: pathShows, card: questCard, pays: payRows, ringed: ringedOnHud, cur: currentQuest, put: lessonsPut, parts: laterParts, town: inTownOnly, foot: questFootHtml, free: freeInSteps, invite: patchInvite, recruit: () => renderRecruit(), replay: canReplay, meal: mealNow, of: questsOf, css: [['iron', CSS('iron-hud')], ['phone', CSS('shell')], ['notices', CSS('windows')]] };
 if (process.argv.includes('--selftest')) {
   const plants = [
     ['a reward raised on the server alone', { ...real, sql: SQL.replace("'turnip_juice', 40)", "'turnip_juice', 400)") }, 'Q-1'],
@@ -511,6 +516,7 @@ if (process.argv.includes('--selftest')) {
     ['a quest speaks to an older account unasked', { ...real, coach: (ctx) => questCard(ctx, questsOf(ctx.character), { tips: true, followed: 'rare', stand: (_, c) => c }, () => ({ own: true })) }, 'Q-34'],
     ['First Steps paid to an older account', { ...real, sql: SQL.replace('v_q.ord < v_from', 'false') }, 'Q-34'], ['Claim All picks the weapon where one hero is open', { ...real, once: () => true }, 'Q-24'], ['a place seen long ago is walked to again', { ...real, once: (q, hs) => atOnce({ ...q, past: false }, hs) }, 'Q-34']);
   const later1 = (id, f) => ({ ...real, quests: QUESTS.map((q) => (q.id === id ? f(q) : q)) });
+  plants.push(['View opens Hunts where it was left', { ...real, view: (ctx) => ctx.wm.open('hunts') }, 'Q-43']);
   plants.push(['a boss that lives nowhere open', later1('brill', (q) => ({ ...q, done: { ...q.done, arg: 'gnawler' } })), 'Q-43'], ['a boss 40 Levels over the party', later1('gatekeeper', (q) => ({ ...q, level: 45 })), 'Q-43'],
     ['Levels 20 to 55 with no quest', { ...real, quests: QUESTS.filter((q) => q.level < 24 || q.level > 50) }, 'Q-43'], ['a quest pays a hundred weapons', { ...real, pays: () => payRows().map((r) => (r[0] === 'provost' ? [...r.slice(0, 4), 100] : r)) }, 'Q-43']);
   plants.push(['a finished step says its own name', { ...real, card: (...a) => { const c = questCard(...a); return c && c.claim ? { ...c, text: c.quest && QUESTS_TEXT['one_' + c.quest.id + '_t'] } : c; } }, 'Q-40'],

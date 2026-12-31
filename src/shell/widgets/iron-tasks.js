@@ -324,7 +324,7 @@ export function patchIronTasks(el, ctx) {
   prop(none.querySelector('button'), 'hidden', !ask);
   prop(box.querySelector('.hk-link'), 'hidden', ask);
   prop(box.querySelector('footer'), 'hidden', ask && !cache);
-  /* what comes after the quests (live data 2026-12-31: they end at Level 18, and the list then named nothing further off than the next hunt) */
+  /* what comes after the quests */
   const goalBox = groups('goal'), goals = held && held.step ? [] : goalsOf(cs, { log: logHeld(ctx.account), shown: pathShows(ctx.peers(), ctx.account) }).slice(0, Math.max(0, TO_WORK_ON - quests.filter((q) => !q.done).length));
   rows(goalBox.querySelector('ul'), goals, { key: (g) => g.id, build: make, patch: (li, g) => {
     patchRow(li, { icon: goalIconHtml(ctx.glyphs, g.icon), title: g.name, words: g.what, end: goalCount(g), verb: t('tasks.view'), step: 'goal-' + g.id, tip: g.more || null, pct: Math.floor(100 * Math.min(1, g.have / g.need)) });

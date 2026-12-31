@@ -9,6 +9,7 @@
 //   LG-2  every count is the server's own: Talent Points, kills, title kills, the Tower's best floor; a section it did not send gives no goal
 //   LG-3  a title with its kills done leads once the purse has its price, never before; one the hero holds is no goal, nor is a win in a hall
 //   LG-4  the Tower goal is the next landing that still pays the account, with its gold, then the next that gives a key
+//   LG-8  a floor an open quest asks for is not a goal as well, and is one again when the quest is done or asks for another floor
 //   LG-5  a goal leads to a window the player has, and its View names one the shell knows
 //   LG-6  the Quests window lists them with every quest paid (the section gone) and never during First Steps; its Menu row stays
 //   LG-7  the lines are in all three languages with the same {tokens}
@@ -70,6 +71,10 @@ function run(goalsOf) {
   ok('LG-4', climb(12, 60)?.need === 70, 'a landing the account was paid for is offered again: ' + climb(12, 60)?.need);
   ok('LG-4', climb(104, TOWER_FIRST_GOLD.at(-1).landing)?.need === 110, 'past the last gold it leads to ' + climb(104, 100)?.need);
 
+  const beside = (best, open) => by(goalsOf(hero(40, { tower: tower(best, best - best % 10), quests: { claimed: [], open } }))).tower;
+  ok('LG-8', !beside(3, [{ id: 'floors', done: false, gives: [] }]), 'the Floor 10 quest and a Floor 10 goal stand in one window');
+  ok('LG-8', beside(3, [])?.need === 10 && beside(12, [{ id: 'floors', done: true, gives: [] }])?.need === 20 && beside(12, [{ id: 'floors', done: false, gives: [] }])?.need === 20, 'the Tower goal is gone with no quest for its floor');
+
   ok('LG-5', Object.values(full).every((g) => WINDOWS.has(g.to.win)), 'no such window: ' + Object.values(full).map((g) => g.to.win).join());
   ok('LG-5', !by(goalsOf(hero(40, { tower: tower(41, 40) }), { shown: (id) => id !== 'tower' })).tower, 'a goal leads to a window that is not there yet');
   return bad;
@@ -98,6 +103,7 @@ if (process.argv.includes('--selftest')) {
     ['LG-2', 'a count worked out here', (cs, o) => real(cs, o).map((g) => (g.id === 'rank' ? { ...g, have: g.have + 1 } : g))],
     ['LG-3', 'a title the purse can\'t pay', (cs, o) => real(cs && { ...cs, read: (k) => (k === 'state' ? { gold: 9e6 } : cs.read(k)) }, o)],
     ['LG-4', 'the hero\'s own floor for the account\'s', (cs, o) => real(cs && { ...cs, read: (k) => (k === 'tower' && cs.read(k) ? { ...cs.read(k), first_paid: undefined } : cs.read(k)) }, o)],
+    ['LG-8', 'the quests unread', (cs, o) => real(cs && { ...cs, read: (k) => (k === 'quests' ? null : cs.read(k)) }, o)],
     ['LG-5', 'every window open', (cs, o) => real(cs, { ...o, shown: undefined })],
   ];
   const deaf = PLANTS.filter(([id, , f]) => !run(f).some((b) => b.startsWith(id)));

@@ -17,7 +17,7 @@ let body = null, asked = false;
 let kept = { of: [], plan: null }, wants = null;
 /* everyone told once it is weighed, by hero: a turn to another hero before that never leaves the first one's tip as it was */
 const waiting = new Map();
-const tell = () => { const all = [...waiting.values()]; waiting.clear(); for (const came of all) came(); };
+const tell = (moved) => { const all = [...waiting.values()]; waiting.clear(); for (const came of all) came(moved); };
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 const soon = (fn) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 150 }) : setTimeout(fn, 50));
 /* a hero at a time, each in its own moment; an answer that lands in between starts it over from what is new. A fault in it ends this weighing alone */
@@ -26,26 +26,28 @@ function weigh() {
   let steps = null;
   const next = () => {
     if (!same(of, wants.of)) { weigh(); return; }
-    let done = false;
+    let done = false, moved = false;
     try {
       if (!steps) steps = body.outfitSteps(cs, heroes);
       const step = steps.shift();
       if (step) { step(); done = true; return; }
       const plan = body.outfitPlan(body.outfitHeroes(cs, heroes), goldOf(cs));
-      kept = { of, plan: plan ? { pieces: plan.buys.length, total: plan.total } : null };
+      const was = kept.plan, now = plan ? { pieces: plan.buys.length, total: plan.total } : null;
+      moved = !was !== !now || (!!was && (was.pieces !== now.pieces || was.total !== now.total));
+      kept = { of, plan: now };
     } finally {
-      if (done) soon(next); else { wants = null; if (kept.of === of) tell(); }
+      if (done) soon(next); else { wants = null; if (kept.of === of) tell(moved); }
     }
   };
   next();
 }
 
-/** { pieces, total } of the press, or null: a hero hunts, nothing to buy, or not weighed yet (`came` runs once it is). */
+/** { pieces, total } of the press, or null: a hero hunts, nothing to buy, or not weighed yet (`came` runs once it is, told whether the plan is another than before). */
 export function outfitFact(cs, heroes, came) {
   if (!shopOf(cs) || heroes.some((h) => { const x = huntOf(h); return !!x && !x.ended; })) return null;
   if (!body) {
     waiting.set(cs, came);
-    if (!asked) { asked = true; lateImport(URL_OF).then((m) => { body = m; tell(); }, () => { asked = false; }); }
+    if (!asked) { asked = true; lateImport(URL_OF).then((m) => { body = m; tell(true); }, () => { asked = false; }); }
     return null;
   }
   const of = [cs, ...heroes].flatMap((h) => [h, h.record]);

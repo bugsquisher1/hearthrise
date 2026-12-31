@@ -97,6 +97,8 @@ const pressOn = (go) => ({ type: 'click', target: { closest: (q) => (q === '[dat
 const chose = async (db, uid, n, cs) => { const r = await as(db, uid, 'select public.hr_time_offer_answer(0, $1, $2::uuid, null) as r', [n, crypto.randomUUID()]); await cs.load(); return r; };
 const BUTTONS = /<button[^>]*data-hs-act="time-offer"[^>]*>([^<]+)</g;
 const buttonsOf = (html) => [...html.matchAll(BUTTONS)].map((m) => m[1]);
+/* the coach's own copy of the card comes with the first offer it reads (launcher-coach.js offerOf): asked for, then waited for */
+const arrive = async (coach, ctx) => { for (let i = 0; i < 400 && !/time_offer/.test(coach.pointerFor(ctx)); i++) await new Promise((r) => setTimeout(r, 5)); };
 const settle = async (card, cs) => { for (let i = 0; i < 400 && /time_offer:wait/.test(card.offerCardHtml(cs)); i++) await new Promise((r) => setTimeout(r, 5)); };
 
 const ARMS = {
@@ -112,6 +114,7 @@ const ARMS = {
     await setPurse(db, X, 10000000000);
     await c.cs.load();
     const html = card.offerCardHtml(c.cs);
+    await arrive(coach, c.ctx);
     const buttons = buttonsOf(html);
     if (js(buttons) !== js(['Open Services', 'Not Now'])) p.push('the offered card reads ' + html.slice(0, 200));
     /* critic 2026-12-13 C1-F26: the purse covers the House (gold alone, the server's home section), so the card names it before the block */
@@ -147,6 +150,7 @@ const ARMS = {
     await setPurse(db, Y, 10000000000);
     let c = await client(base, db, Y);
     if (!card.offerCardHtml(c.cs)) { p.push('a full purse shows no card'); return p; }
+    await arrive(coach, c.ctx);
     /* OC-FULL: at full Stamina there is nothing to sell (outside audit 2026-12-25: hours at 236,140 gp the first morning, every hero at 12h) */
     await spend(db, Y, 36000000);
     c = await client(base, db, Y);

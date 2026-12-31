@@ -170,7 +170,8 @@ export function startsFirst(list, running) {
   return list.filter(on).concat(list.filter((r) => !on(r)));
 }
 
-/* THE JOB PICKED: the view's when it is this trade's, else the running job's, else the trade's first open job, else its lead */
+/** THE JOB PICKED: the view's when it is this trade's, else the running job's, else the trade's first open job, else its lead
+ * @param {any} st @param {any} view @param {any[]} shown @param {(r: any) => boolean} [held] */
 export function pickOf(st, view, shown, held = () => false) {
   const job = st.jobs && st.jobs.job;
   if (view.pick && shown.some((r) => r.id === view.pick)) return view.pick;

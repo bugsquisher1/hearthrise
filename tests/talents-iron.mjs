@@ -583,7 +583,7 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
-    if (runs('TI-7')) for (const [what, o, before] of [['the switch off', {}, null], ['a phone', { viewport: { width: 922, height: 423 } }, iron()]]) {
+    if (runs('TI-7')) for (const [what, o, before] of [['the switch off', { tablet: true }, null], ['a phone', { viewport: { width: 922, height: 423 } }, iron()]]) {
       const asked = [];
       const { ctx, page, s, errors, up } = await start(Object.assign({ mutateEnv: hero(22, { ...AT22, asks: true }) }, o, { before: async (pg) => { if (before) await before(pg); pg.on('request', (r) => { if (/talents\/iron|iron-talents/.test(r.url())) asked.push(r.url().split('/').pop()); }); } }));
       s.answer = { hr_talent_learn: says(s, (tl, b) => ({ weapons: { ...tl.weapons, [b.p_weapon]: b.p_build }, hearth: b.p_hearth })) };

@@ -278,7 +278,7 @@ export function createHuntScene(o) {
           }
           /* A BOSS FALLS: said big where he stood, as a Level is (playtest loop 2026-12-19); a leader lands with dust and a jolt (FF-9) */
           if (isBoss(ev.t)) { const p = fixed(ev.t, land, true); if (p && !own && feels()) { for (const e of bossFallFx(p, land, after, FX_TIER.boss)) push(e); for (const ms of [0, after]) kicks.push({ at: land + ms, amp: BOSS_DOWN.kick }); huntCue({ type: 'boss_fall', sound: 'slam', t: ev.t }, { start: land + after, now: start, drawnAt, read, isHero, isBoss, kindOf }); } if (p) bossBody = { kind: kindOf(ev.t), spot: p, start: land, after, owed: iron, hunt: read.huntFromMs, room: !!roomOfHunt(read.huntId) }; if (p) floats.push({ text: t('battle.boss_falls', { name: monsterName(kindOf(ev.t)) }), kind: 'xp', x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start: land + after, life: SCENE_TIMING.levelMs, big: true }); }
-          else if (!own && falls && feels() && BIG_BODIES[(book.sprite(spriteOf(ev.t)) || {}).class]) { const p = fixed(ev.t, land, true); if (p) { const e = leaderFallFx(p, land, fallMsOf(spriteOf(ev.t)), FX_TIER.long); push(e); kicks.push({ at: e.start, amp: LEADER_DOWN.kick }); } }
+          else if (!own && falls && feels() && BIG_BODIES[(book.sprite(spriteOf(ev.t)) || {}).class]) { const p = fixed(ev.t, land, true); if (p) { const e = leaderFallFx(p, land, fallMsOf(spriteOf(ev.t)), FX_TIER.long); push(e); kicks.push({ at: e.start, amp: LEADER_DOWN.kick }); huntCue({ type: 'boss_fall', sound: 'slam', t: ev.t }, { start: e.start, now: start, drawnAt, read, isHero, isBoss, kindOf }); } }
         }
         break;
       }

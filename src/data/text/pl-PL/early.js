@@ -250,6 +250,7 @@ export const EARLY = {
   why_low_gear_do: 'ulepsz wyposażenie bohatera {name} przed powrotem',
   why_deep: 'Przygotowanie było dobre, ale Głębia {depth} okazała się za duża.',
   why_deep_plain: 'Przygotowanie było dobre, ale polowanie zeszło za głęboko.',
+  why_danger: 'Zagrożenie tego terenu, {danger}, rośnie z każdą Głębią poniżej {n}.',
   why_deep_do: 'zmniejsz Limit Głębi albo wróć na wyższym Poziomie',
   watch: 'Obejrzyj powtórkę',
   watch_title: 'Powtórka śmierci',
@@ -303,7 +304,6 @@ export const EARLY = {
   sp_cost: 'Koszt posiłku',
   sp_deep: 'Każde zabójstwo: {ground}',
   sp_depth: 'Głębia {n}',
-  sp_foes: 'Wrogowie',   // how strong they are, against Depth 1
   sp_xp: 'XP',
   sp_gold: 'Złoto',
 };

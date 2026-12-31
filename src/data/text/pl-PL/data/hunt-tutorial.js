@@ -195,7 +195,7 @@ export const HUNT_TUTORIAL = {
   'Add the Meal': 'Dodaj posiłek',
   'Roast Rat is ready. Press the food slot to add it.': 'Pieczony Szczur jest gotowy. Kliknij pole na jedzenie, aby go dodać.',
   'Press Take. The whole party takes it.': 'Kliknij Weź. Zlecenie bierze cała drużyna.',
-  'Press Enter with Party.': 'Kliknij Wejdź z drużyną.',
+  'Press Start Hunt.': 'Kliknij Rozpocznij polowanie.',
   'Upgrades in the Shop': 'Ulepszenia w Sklepie',
   'Gold buys better equipment for every hero. Open the Shop and press Buy and Equip All.': 'Za złoto kupisz lepsze wyposażenie dla każdego bohatera. Otwórz Sklep i kliknij Kup i załóż wszystko.',
   'Press Buy and Equip All. Each hero puts on the new pieces.': 'Kliknij Kup i załóż wszystko. Każdy bohater założy nowe części.',
@@ -205,7 +205,7 @@ export const HUNT_TUTORIAL = {
   'Open the Sealed Loot': 'Otwórz zapieczętowany łup',
   'Call Out the Rat King': 'Wyzwij Króla Szczurów',
   'Past Depth #': 'Poniżej Głębi #',
-  'Go Past Depth #': 'Zejdź poniżej Głębi #',
+  'Go Past Depth #': 'Zejdź głębiej niż na Głębię #',
   'Raw Shrimp from hunts is food once it is cooked. Open Work and cook #.': 'Surowe krewetki z polowań stają się jedzeniem po ugotowaniu. Otwórz Pracę i ugotuj #.',
   'Press #, then Start Cooking.': 'Kliknij #, potem zacznij gotować.',
 };

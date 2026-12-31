@@ -122,7 +122,7 @@ export const SETGUIDE = {
   top_recruits_1: 'Każde konto zaczyna z jednym bohaterem i przed pierwszym polowaniem rekrutuje jeszcze {recruitN}.',
   top_recruits_2: 'Wszyscy bohaterowie ({heroes}) grają jednocześnie i sami dołączają do drużyny.',
   top_death: 'Śmierć',
-  top_death_1: 'Bohaterowie mogą zginąć tylko poniżej Głębi 25. W innych sytuacjach drużyna wycofuje się, zanim ktoś zginie.',
+  top_death_1: 'Bohaterowie mogą zginąć tylko głębiej niż na Głębi 25. W innych sytuacjach drużyna wycofuje się, zanim ktoś zginie.',
   top_death_2: 'Śmierć kończy polowanie bohatera i przenosi go do Wielkiego Paleniska. Bohater może stracić Poziom, ale nigdy nie spada poniżej Poziomu 1.',
   top_death_r1: 'Utrata XP po śmierci',
   top_death_v1: '{lossPct}% całego XP, najwyżej XP z {lossHours} h polowania',

@@ -195,7 +195,7 @@ export const HUNT_TUTORIAL = {
   'Add the Meal': 'Adicione a Refeição',
   'Roast Rat is ready. Press the food slot to add it.': 'O Rato Assado está pronto. Pressione o espaço de comida para adicionar.',
   'Press Take. The whole party takes it.': 'Pressione Aceitar. Vale para o grupo todo.',
-  'Press Enter with Party.': 'Pressione Entrar com o grupo.',
+  'Press Start Hunt.': 'Pressione Iniciar Caçada.',
   'Upgrades in the Shop': 'Melhorias na Loja',
   'Gold buys better equipment for every hero. Open the Shop and press Buy and Equip All.': 'O ouro compra equipamentos melhores para cada herói. Abra a Loja e pressione Comprar e Equipar Tudo.',
   'Press Buy and Equip All. Each hero puts on the new pieces.': 'Pressione Comprar e Equipar Tudo. Cada herói veste as peças novas.',

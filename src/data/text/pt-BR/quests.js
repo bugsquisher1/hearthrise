@@ -20,7 +20,7 @@ export const QUESTS = {
   watch: 'Seus heróis lutam sozinhos. A vitória depende das escolhas que você faz antes da partida.',
   out: 'Seu grupo vai mais fundo conforme vence. Nas salas mais fundas há inimigos mais fortes e itens melhores.',
   home_t: 'Volte à Cidade',
-  shut: 'Feche esta janela para continuar.',
+  shut: 'Feche a janela aberta para continuar.',
   report_claim: 'Volte à cidade para receber sua recompensa.',
   waits: 'Recompensa de Missão Grátis',
   via: 'Pressione **{menu}** e depois **{window}**.',

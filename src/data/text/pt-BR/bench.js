@@ -110,6 +110,7 @@ export const BENCH = {
   queue_remove: 'Remover {job}',
   queue_missed: '{job} não começou: {why}',
   queue_storage: 'Depósito Cheio',
+  queue_over: 'A fila precisa de {need} de Tempo de Serviço. Restam {left} depois deste serviço.',
   queue_gold: 'Ouro Insuficiente',
   stop_current: 'Parar Serviço Atual',
   stop_note: 'Os itens prontos ficam com você. Os ingredientes não usados voltam ao Depósito.',

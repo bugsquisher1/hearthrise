@@ -645,7 +645,7 @@
    the tier's note. Its parts are the foot's own items (contents), and the hour's estimate stays off the foot (the window's head says the advised
    ground's), so the page keeps its room (AW-93 at 1024x768; a phone keeps the pick, its line and Bold's: the phone query) */
 .hw-stance { display: contents; }
-.hw-stance[hidden] { display: none; }
+.hw-stance[hidden], .hw-limit-fold { display: none; }
 .hw-stance > * { flex: 1 0 100%; order: 2; margin: 0; }
 .hw-hd-foot .hw-stance > :is(h4, .hw-tiers) { flex: none; order: 0; margin: 0; }
 .hw-stance-note, .hw-stance-depth { font-size: var(--t-micro); color: var(--ink-2); }
@@ -1118,17 +1118,21 @@
   .hw-hd-foot .hw-stance-depth, .hw-hd-foot .hw-stance > h4 { display: none; }
   .hw-hd-foot .hw-tiers .hh-seg { min-height: 40px; padding: 0 2px; line-height: 1.05; }
   /* the three Depths share what Enter leaves of the row: a long word goes on a second line, never the plates (PH-40) */
-  .hw-hd-foot .hw-stance > .hw-tiers { flex: 1 1 200px; min-width: 0; max-width: max-content; }
+  .hw-hd-foot .hw-stance > .hw-tiers { flex: 1 0 100%; min-width: 0; order: 1; }   /* a row of their own: beside Set as Next Hunt "Higher Death Risk" stood three lines tall (734x343) */
   .hw-hd-foot .hw-tiers .hh-segs { width: 100%; }
-  .hw-hd-foot .hw-tiers .hh-seg { flex: 1 1 0; min-width: 0; }
+  .hw-hd-foot .hw-tiers .hh-seg { flex: 1 1 auto; min-width: 0; }
   .hw-hd-foot .hw-tiers .hh-seg small { white-space: normal; }
   /* ...the pick and Enter share the first row, and Set as next hunt with them where it fits (audit 2026-12-18 at 844x390: one creature in view
      over a foot of two rows of presses); the row runs from Enter at its right end, so the press that has no room is the one that wraps */
   .hw-hd-foot { flex-direction: row-reverse; justify-content: flex-end; }
   .hw-hd-foot .hw-primary { order: -1; }
-  .hw-hd-foot .hw-plan-here { order: 1; flex: 1 1 40px; max-width: max-content; padding: 0 6px; white-space: normal; line-height: 1.1; margin-left: 0; }
+  .hw-hd-foot .hw-plan-here { order: 0; flex: 1 1 40px; max-width: max-content; padding: 0 6px; white-space: normal; line-height: 1.1; margin-left: 0; }
   .hw-hd-foot .hw-plan-here small { display: none; }
   .hw-hd-foot :is(.hw-plan-here, .hw-tiers .hh-seg) { font-size-adjust: var(--f-ui-aspect); }
+  /* THE DEPTH LIMIT FOLDS UP: its press says the number, and opens the row, the next hunt's press with it. Open, the foot scrolls and leaves the page a third */
+  .hw-hd-foot > .hw-limit-fold:not([hidden]) { display: inline-flex; align-items: center; order: 1; }
+  .hw-hd-foot:has(> .hw-limit-fold:not([hidden])):not(.is-limit-open) > :is(.hw-stance, .hw-plan-here) { display: none; }
+  .hw-hd-foot.is-limit-open { max-height: 66%; overflow-y: auto; }
   /* ...and on Bold what a death takes stands for its line ("Can die"), one line, so a keyed hall's press stays in view (PH-32) */
   .hw-stance:has(.hw-stance-die:not([hidden])) .hw-stance-note { display: none; }
   /* WHAT THE PICK MEANS FOR THIS HERO stands under the ground's name (critic audit 2026-12-11, 750x342: after a press on Bold its line lay at
@@ -1334,7 +1338,11 @@
 .hw-alert-follow { display: flex; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; font-size: var(--t-micro); color: var(--ink-2); }
 .hw-alert-follow[hidden] { display: none; }
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
-  /* the recruits and their press in one view */
+  /* the press under its own words, never over the recruits (new player review 2026-12-30, 734x343: pinned to the foot it covered the second and the third) */
+  .hw-recruits:not([hidden]) { display: flex; flex-direction: column; }
+  .hw-recruits > * { order: 1; }
+  .hw-recruits > :is(.hw-ledger-head, .hw-recruits-lead, .hw-recruits-facts, .hw-recruits-do) { order: 0; }
+  .hw-recruits-do { position: static; margin-bottom: 8px; }
   .hw-recruits > .hw-ledger-head { display: none; }
   .hw-recruits-list { gap: 2px; }
   /* ...what a weapon does under its row, the sheet's width: one line, not two (750x342: the second recruit lay under the press) */

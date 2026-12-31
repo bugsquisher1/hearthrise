@@ -3141,12 +3141,12 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         }
         const go = W + '.hw-hunt-detail [data-hs-act="enter"]';
         const label = await page.evaluate((q) => document.querySelector(q).textContent, go);
-        if (label !== 'Enter with Party') fails.push('UI-3 [' + tag + '] the leader’s button reads ' + JSON.stringify(label));
+        if (label !== 'Start Hunt') fails.push('UI-3 [' + tag + '] the leader’s button reads ' + JSON.stringify(label));
         await shot('hunts-leader');
         s.startReplies.push({ ok: false, error: 'not_ready', seats: [{ seat: 1, name: 'Mira', error: 'away' }] });
         const before = sent(s, 'hr_hunt_party_start').length;
         await page.click(go);
-        if (!(await page.evaluate((q) => document.querySelector(q).disabled, go))) fails.push('UI-3 [' + tag + '] Enter with Party stayed on while the intent was in flight');
+        if (!(await page.evaluate((q) => document.querySelector(q).disabled, go))) fails.push('UI-3 [' + tag + '] Start Hunt stayed on while the intent was in flight');
         await page.waitForTimeout(700);
         /* a slow runner is still gathering at 700 ms: the answer is what the arm reads */
         await page.waitForFunction((q) => !/^Gathering/.test((document.querySelector(q) || {}).textContent || 'Gathering'), W + '.hh-intent-msg', { timeout: 8000 }).catch(() => {});
@@ -3170,7 +3170,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           await wait(page, (q) => !/^Notifying/.test(document.querySelector(q + '.hh-intent-msg').textContent), W, 6000).catch(() => {});
           await page.waitForTimeout(100);
           const read = await page.evaluate((q) => [document.querySelector(q + '.hh-intent-msg').textContent, document.querySelector(q + '.hw-hunt-detail [data-hs-act="enter"]').textContent], W);
-          if (read[0] !== want || read[1] !== 'Enter with Party' || sent(s, 'hr_hunt_party_warn').length < warns + 1 || sent(s, 'hr_hunt_party_start').length !== starts)
+          if (read[0] !== want || read[1] !== 'Start Hunt' || sent(s, 'hr_hunt_party_warn').length < warns + 1 || sent(s, 'hr_hunt_party_start').length !== starts)
             fails.push('UI-TRUTH [' + tag + '] a warning that did not land (' + JSON.stringify(reply) + ') reads ' + JSON.stringify(read) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - starts));
           s.warnReplies.length = 0;
           await page.waitForTimeout(650);
@@ -3197,7 +3197,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         await page.click(go);
         await page.waitForTimeout(500);
         const toldAgain = await page.evaluate((q) => [document.querySelector(q + '.hh-intent-msg').textContent, document.querySelector(q + '.hw-hunt-detail [data-hs-act="enter"]').textContent], W);
-        if (unasked !== 'Enter with Party' || sent(s, 'hr_hunt_party_warn').length !== warned0 + 3 || sent(s, 'hr_hunt_party_start').length !== started0
+        if (unasked !== 'Start Hunt' || sent(s, 'hr_hunt_party_warn').length !== warned0 + 3 || sent(s, 'hr_hunt_party_start').length !== started0
           || !/\(death risk\): Mira \(3\), Oren \(3\)\. Party notified\./.test(toldAgain[0]) || toldAgain[1] !== 'Enter Anyway') fails.push('UI-TRUTH [' + tag + '] a Risk changed after asking: the button read ' + JSON.stringify(unasked)
           + ', warns ' + (sent(s, 'hr_hunt_party_warn').length - warned0) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - started0) + ', then ' + JSON.stringify(toldAgain));
         s.startReplies.push({ ok: false, error: 'not_ready', seats: [{ seat: 1, name: 'Mira', error: 'away' }] });
@@ -3209,7 +3209,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         mira.level = hadLevel;
         await pushEnvelope(page, s, 0);
         /* UI-ASK (QA pass 9 F1, P1, played: a Level 10 leader alone in its party, the Pyre Field, Bold; "Press again to go", Hunts closed and opened, the
-           ground picked again: no note, the button read "Enter with Party", one press walked in and the hero died, 2 of 2). While armed the button reads Enter
+           ground picked again: no note, the button read "Start Hunt", one press walked in and the hero died, 2 of 2). While armed the button reads Enter
            anyway; a warning that left the screen was never given, so the next press asks again and starts nothing. */
         const all = s.env[0].party.members;
         s.env[0].party.members = all.filter((m) => m.seat === s.env[0].party.self_seat);
@@ -3221,7 +3221,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         await openFar(page);
         await page.click(HARD);
         await page.waitForTimeout(150);
-        if ((await ask()) !== 'Enter with Party|' || !/Levels under/.test(await page.evaluate((q) => document.querySelector(q + '.hw-hunt-warn').textContent, W))) fails.push('UI-ASK [' + tag + '] CONTROL: a leader alone far under the floor reads ' + JSON.stringify(await ask()));
+        if ((await ask()) !== 'Start Hunt|' || !/Levels under/.test(await page.evaluate((q) => document.querySelector(q + '.hw-hunt-warn').textContent, W))) fails.push('UI-ASK [' + tag + '] CONTROL: a leader alone far under the floor reads ' + JSON.stringify(await ask()));
         for (const how of ['the first time', 'a close and a reopen', 'another ground and back', 'the same ground picked again']) {
           if (how === 'a close and a reopen') {
             await page.click('[data-hs-win="hunts"] [data-hs-close="hunts"]');
@@ -3231,7 +3231,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           } else if (how === 'the same ground picked again') await page.click(HARD);
           else if (how === 'another ground and back') { await page.click(W + '.hw-hunt[data-hunt="millrace_sewer"] .hw-hunt-name'); await page.click(HARD); }
           await page.waitForTimeout(150);
-          if (how !== 'the first time' && (await ask()) !== 'Enter with Party|') fails.push('UI-ASK [' + tag + '] after ' + how + ' the page reads ' + JSON.stringify(await ask()));
+          if (how !== 'the first time' && (await ask()) !== 'Start Hunt|') fails.push('UI-ASK [' + tag + '] after ' + how + ' the page reads ' + JSON.stringify(await ask()));
           await page.click(go);
           await page.waitForTimeout(250);
           if ((await ask()) !== 'Enter Anyway|Press again to go.') fails.push('UI-ASK [' + tag + '] ' + how + ', armed, the page reads ' + JSON.stringify(await ask()));
@@ -3258,13 +3258,13 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           return [document.querySelector(q + '.hw-hunt-detail [data-hs-act="enter"]').textContent, document.querySelector(q + '.hh-intent-msg').textContent, wait && !wait.hidden ? wait.textContent : '-'].join('|');
         }, W);
         const s0 = sent(s, 'hr_hunt_party_start').length;
-        if ((await page3()) !== 'Enter with Party||-') fails.push('UI-AWAY [' + tag + '] CONTROL: before the press the page reads ' + JSON.stringify(await page3()));
+        if ((await page3()) !== 'Start Hunt||-') fails.push('UI-AWAY [' + tag + '] CONTROL: before the press the page reads ' + JSON.stringify(await page3()));
         await page.click(go);
         await page.waitForTimeout(250);
         if ((await page3()) !== 'Go without Mira|Mira is away.|Wait' || sent(s, 'hr_hunt_party_start').length !== s0) fails.push('UI-AWAY [' + tag + '] the first press reads ' + JSON.stringify(await page3()) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - s0));
         await page.click(W + '[data-hs-act="ask-wait"]').catch(() => fails.push('UI-AWAY [' + tag + '] Wait is not on screen'));
         await page.waitForTimeout(250);
-        if ((await page3()) !== 'Enter with Party||-' || sent(s, 'hr_hunt_party_start').length !== s0) fails.push('UI-AWAY [' + tag + '] Wait reads ' + JSON.stringify(await page3()) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - s0));
+        if ((await page3()) !== 'Start Hunt||-' || sent(s, 'hr_hunt_party_start').length !== s0) fails.push('UI-AWAY [' + tag + '] Wait reads ' + JSON.stringify(await page3()) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - s0));
         await page.click(go);
         await page.waitForTimeout(250);
         s.startReplies.push({ ok: true, entered: 1, left: [{ seat: 1, name: 'Mira', error: 'away' }] });
@@ -3366,9 +3366,9 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           if (!b || !b.off || b.text !== 'Enter') fails.push('UI-3 [' + tag + '] a member’s Enter reads ' + JSON.stringify(b));
           s.env[1].party = Object.assign(clone(s.env[0].party), { self_seat: 1, leader_seat: 0 });
           await pushEnvelope(page, s, 1);
-          await wait(page, () => { const e = document.querySelector('[data-hs-win="hunts"] .hw-hunt-detail [data-hs-act="enter"]'); return !!e && e.textContent === 'Enter with Party'; }, null, 3000);
+          await wait(page, () => { const e = document.querySelector('[data-hs-win="hunts"] .hw-hunt-detail [data-hs-act="enter"]'); return !!e && e.textContent === 'Start Hunt'; }, null, 3000);
           const own = await enterOf();
-          if (!own || own.text !== 'Enter with Party') fails.push('UI-3 [' + tag + '] a member under the account’s own leader reads ' + JSON.stringify(own) + ', want the leader’s Enter with Party');
+          if (!own || own.text !== 'Start Hunt') fails.push('UI-3 [' + tag + '] a member under the account’s own leader reads ' + JSON.stringify(own) + ', want the leader’s Start Hunt');
         } else fails.push('UI-3 [' + tag + '] H did not open the Hunts window for character 1');
         /* UI-9 (Tyler live v0.2.53, "the party screen is not working"): IN TOWN, in a party of two, the Party window
            opens on Your party: both seats by name with the leader's crown, the member's next step, and a Leave party
@@ -3733,7 +3733,7 @@ const PAGE_MUTANTS = [
   ['the warning is said and the seat is never told (UI-TRUTH)', 'src/shell/windows/hunts.js', '() => warnPartyGround(ctx.account, cs, hunt)', '() => Promise.resolve({ ok: true })'],
   ['the button never says Enter Anyway (UI-TRUTH)', 'src/shell/windows/hunts.js', 'armed ? askedPressWords(ask) : ', ''],
   /* QA pass 15 B: a seat away is asked about first, Go without her / Wait, and the answer says who stayed */
-  ['a seat that is away is never asked about: Enter with Party goes unasked (UI-AWAY)', 'src/shell/go-ask.js', '  if (!away.length) return ask;\n', '  return ask;\n'],
+  ['a seat that is away is never asked about: Start Hunt goes unasked (UI-AWAY)', 'src/shell/go-ask.js', '  if (!away.length) return ask;\n', '  return ask;\n'],
   ['the button reads Enter Anyway over a seat it leaves in town (UI-AWAY)', 'src/shell/go-ask.js', 'ask && Array.isArray(ask.without) && ask.without.length ?', 'false ?'],
   ['Wait is never offered (UI-AWAY)', 'src/shell/windows/hunts.js', "prop(det.querySelector('[data-hs-act=\"ask-wait\"]'), 'hidden', !(armed && ask.without));", "prop(det.querySelector('[data-hs-act=\"ask-wait\"]'), 'hidden', true);"],
   ['Wait leaves the ask standing, one press from going (UI-AWAY)', 'src/shell/windows/hunts.js', "if (action === 'ask-wait') { dropAsk(sc); repaint(); return true; }", "if (action === 'ask-wait') { repaint(); return true; }"],

@@ -67,6 +67,7 @@
 :root[data-ui="iron"] .rb-go { margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--k-bronze-dd); text-underline-offset: 3px; }
 :root[data-ui="iron"] :is(.rp-back dl > div, .rp-next) { position: relative; }
 :root[data-ui="iron"] .rb-go::after { content: ''; position: absolute; inset: 0; }   /* the label takes the press too: "3" alone was 7 px wide */
+:root[data-ui="iron"] .rp-fell { position: relative; }
 :root[data-ui="iron"] .rb-go:is(:hover, :focus-visible) { color: var(--k-gold); text-decoration-color: currentColor; }
 
 /* ── the two columns ── */

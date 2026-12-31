@@ -31,8 +31,8 @@
 //  THE DANGER SCALE'S CLIENT HALF (1056-danger-scale.sql): the Risk pick is one intent, the depth reads
 //  "Depth N of 20" on the ground's band and never the raw step.
 // ════════════════════════════════════════════════════════════════════════
-import { dangerOf, parseDanger, depthOf, depthsOn, recordsOf, onScale } from '../src/session/danger-sections.js';
-import { setDepthLimit } from '../src/session/danger-intents.js';
+import { choseLimit, dangerOf, parseDanger, depthOf, depthsOn, limitOn, recordsOf, riskOn, onScale } from '../src/session/danger-sections.js';
+import { limitFirst, setDepthLimit } from '../src/session/danger-intents.js';
 import { depthMark } from '../src/shell/widgets/hunt-topbar.js';
 import { DANGER, DANGER_GROUNDS, DEPTHS, DEEP, DEPTH_LIMIT, SAFE_DEPTH } from '../src/data/danger.js';
 import { HUNTS_TEXT } from '../src/data/text/hunts.js';
@@ -111,7 +111,7 @@ check('DC-7', drawn.includes('limit') && !drawn.includes('stance') && drawn.ever
 const huntsSrc = readFileSync(new URL('../src/shell/windows/hunts.js', import.meta.url), 'utf8');
 check('DC-7', /if \(PLAN_ACTS\.includes\(action\)\) return actPlan\(/.test(huntsSrc), 'the Hunts window hands every one of them to the pane');
 sent.length = 0;
-const sc7 = {};
+const sc7 = { pick: M };
 const csd = { slot: 2, status: 'ready', read: (k) => (k === 'danger' ? { risk: 'steady', limit: 25, held: {}, playing: null } : undefined), load: async () => true, resync: async () => {} };
 const took = pane.actPlan({ character: csd, account }, sc7, () => {}, 'limit', { getAttribute: (k) => (k === 'data-to' ? '35' : null) });
 for (let i = 0; i < 200 && !sent.length; i++) await new Promise((res) => setTimeout(res, 5));
@@ -148,7 +148,7 @@ const pickOf = (danger, extra = {}) => {
   pane.patchStance({ querySelector: (q) => (q === '.hw-limit' ? null : box) }, { character: csOf(danger) }, { hunt: M, pending: false, follower: false, ...extra });
   return { pressed: btns.filter((b) => b.a['aria-pressed'] === 'true').map((b) => b.a['data-to']), off: btns.every((b) => b.disabled), note: note.textContent, depth: depth.textContent };
 };
-const planned = (limit) => pickOf({ risk: limit > SAFE_DEPTH ? 'bold' : 'steady', limit, held: {}, playing: null });
+const planned = (limit) => pickOf({ risk: limit > SAFE_DEPTH ? 'bold' : 'steady', limit, held: { [M]: 590 }, playing: null });
 check('DC-9', LIMIT_PLATES[0] === SAFE_DEPTH && [25, 35, 50, 30].map((n) => planned(n).pressed.join() || 'none').join() === '25,35,50,none', 'the server\'s limit is the plate pressed: ' + JSON.stringify([25, 35, 50, 30].map((n) => planned(n).pressed)));
 check('DC-9', pickOf(undefined).pressed.length === 0 && pickOf(undefined).off, 'no section, nothing pressed and no press on');
 const SAYS = [...pane.stanceHtml().matchAll(/data-to="(\d+)"[^>]*><b>([^<]+)<\/b><small><\/small><small class="([^"]*)">([^<]+)</g)].map((m) => [m[1], m[2], /is-warn/.test(m[3]), m[4]].join('|'));
@@ -184,8 +184,21 @@ const lim = await setDepthLimit(account, cs, 22);
 check('DC-18', lim.ok && sent.length === 1 && sent[0][0] === 'hr_hunt_depth_limit_set' && Object.keys(sent[0][1]).sort().join() === 'p_idem,p_limit,p_slot' && sent[0][1].p_limit === 22, 'one intent, slot and Depth only: ' + JSON.stringify(sent));
 sent.length = 0;
 for (const v of []) { const x = await setDepthLimit(account, cs, v); check('DC-18', !x.ok && x.error === 'bad_intent' && !sent.length, 'a Depth Limit of ' + v + ' was sent'); }
-check('DC-18', DEPTH_LIMIT.start === 25 && DEPTH_LIMIT.max === 500 && limitStep({}, { limit: 25 }, 1) === 26 && limitStep({}, { limit: 35 }, 1) === 40 && limitStep({}, { limit: 40 }, -1) === 35 && limitStep({}, { limit: 100 }, 1) === 125 && limitStep({}, { limit: 125 }, -1) === 100 && limitStep({}, { limit: 100 }, -1) === 95 && limitStep({}, { limit: 137 }, 1) === 150 && limitStep({}, { limit: 500 }, 1) === null && limitStep({}, { limit: 20 }, -1) === null && limitStep({}, { limit: 25 }, -1) === 24 && limitStep({ saving: { limit: 23 } }, { limit: 25 }, -1) === 22, 'the presses stop at the ends and count from the one being saved');
+check('DC-18', DEPTH_LIMIT.start === 25 && DEPTH_LIMIT.max === 500 && limitStep({}, 25, 1) === 26 && limitStep({}, 35, 1) === 40 && limitStep({}, 40, -1) === 35 && limitStep({}, 100, 1) === 125 && limitStep({}, 125, -1) === 100 && limitStep({}, 100, -1) === 95 && limitStep({}, 137, 1) === 150 && limitStep({}, 500, 1) === null && limitStep({}, 20, -1) === null && limitStep({}, 25, -1) === 24 && limitStep({ saving: { limit: 23 } }, 25, -1) === 22, 'the presses stop at the ends and count from the one being saved');
 check('DC-18', [['180', 180], [' 42 ', 42], ['500', 500], ['501', 500], ['9999', 500], ['3', 20], ['', null], ['4x', null], ['-30', null], ['2.5', null]].every(([v, want]) => limitTyped(v) === want), 'a typed number is the nearest Depth Limit there is, and no number is none');
+
+// DC-19 (reviewed 2026-12-30): a deep limit was set for one ground. A ground with no record starts at SAFE_DEPTH, on the page and at the server, until the player sets one there
+{
+  const hero = (over = {}) => ({ slot: 1, status: 'ready', load: async () => true, resync: async () => {}, read: (k) => (k === 'danger' ? { risk: 'bold', limit: 50, held: {}, deepest: {}, deaths: {}, playing: null, ...over } : undefined) });
+  const reads = (o) => limitOn(o, M) + ' ' + riskOn(o, M), fresh = hero();
+  const known = [['held', 590], ['deepest', 590], ['deaths', [590, 5]]].map(([k, v]) => reads(hero({ [k]: { [M]: v } }))), there = reads(hero({ playing: { hunt: M, from: 'bold', risk: 'bold', limit: 50, start: 1, step: 1 } }));
+  check('DC-19', reads(fresh) === SAFE_DEPTH + ' steady' && known.concat(there).every((x) => x === '50 bold') && reads(hero({ limit: 22, risk: 'steady' })) === '22 steady', 'a new ground reads ' + reads(fresh) + ', a known one ' + known.concat(there));
+  sent.length = 0;
+  await limitFirst(account, fresh, M); const one = sent.map((x) => x[0] + ' ' + x[1].p_limit).join(); await limitFirst(account, hero({ held: { [M]: 590 } }), M);
+  check('DC-19', one === 'hr_hunt_depth_limit_set ' + SAFE_DEPTH && sent.length === 1, 'the server is told before the start, and only then: ' + JSON.stringify(sent));
+  choseLimit(fresh, M);
+  check('DC-19', reads(fresh) === '50 bold' && (await limitFirst(account, fresh, M)) === null, 'a limit the player set on the page stands');
+}
 
 // DC-11 (Tyler's label rule, 11-14, re-said 11-22): the pick's lines are short labels, never sentences or colon-joined clauses
 const pickLines = ['stance_leader', 'stance_reading', 'depth_new'].map((k) => HUNTS_TEXT[k]);
@@ -207,7 +220,7 @@ const heroOf = (seat, out, members) => {
   const h = { seat, slot: seat, name: 'H' + seat, out, home: false, leaves: 0, loads: 0, status: 'ready' };
   h.read = (k) => (k === 'party' ? { id: PID, hunt: M, leader_seat: 0, self_seat: seat, members: members() }
     : k === 'hunt' ? { session_id: 's' + seat, hunt_id: M, ended: !h.out }
-    : k === 'danger' ? { risk: 'bold', limit: 35, held: {}, playing: h.out ? { hunt: M, from: 'steady', risk: 'steady', limit: 25, start: 590, step: 590 } : null }
+    : k === 'danger' ? { risk: 'bold', limit: 35, held: { [M]: 590 }, playing: h.out ? { hunt: M, from: 'steady', risk: 'steady', limit: 25, start: 590, step: 590 } : null }
     : k === 'now' ? '2026-12-11T10:00:00Z' : undefined);
   h.leaveAt = () => null;
   h.leaveHunt = async () => { h.leaves++; h.home = true; return { ok: true }; };

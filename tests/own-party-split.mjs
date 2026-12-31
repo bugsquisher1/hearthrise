@@ -197,7 +197,7 @@ const RULES = {
     want('one not open here, already in the party', shut, 'none');
     const town = world([['A', 5, null], ['B', 9, null], ['C', 7, null]]), rt = await M.O.inviteAll(town.account, FAST);
     if (!rt.ok || town.calls.join() !== 'invite_own 1+2,invite_own 1+0' && town.calls.join() !== 'invite_own 1+0,invite_own 1+2') bad.push('in town the press sent ' + town.calls.join());
-    if (!/Enter with Party/.test(M.O.groupedWords(rt.c, rt))) bad.push('in town it says ' + M.O.groupedWords(rt.c, rt));
+    if (!/Start Hunt/.test(M.O.groupedWords(rt.c, rt))) bad.push('in town it says ' + M.O.groupedWords(rt.c, rt));
     if (who(town) !== 'none') bad.push('the press stands after everyone is in');
     const join = world([['A', 5, GLADE], ['B', 9, GLADE], ['C', 30, T1], ['D', 8, null]], { seats: [0, 1] }), rj = await M.O.inviteAll(join.account, FAST);
     if (!rj.ok || join.calls.some((x) => /leave [01]|start/.test(x)) || !join.calls.includes('enter 2 ' + GLADE) || !join.calls.includes('enter 3 ' + GLADE)) bad.push('joining a party that is out sent ' + join.calls.join() + ' ' + JSON.stringify(rj.error));

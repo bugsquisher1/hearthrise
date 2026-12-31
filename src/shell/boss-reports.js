@@ -92,7 +92,7 @@ export const STAYS_MS = 15000;
 
 /** @param {{ host: HTMLElement, open: () => void }} o  where the card hangs, and what opens the hunt's report */
 export function createBossMoment({ host, open }) {
-  let up = null, el = null, held = false, told = null, shown = 0, last = 0;   // `told`: whose win has sounded
+  let up = null, el = null, held = false, told = null, shown = 0, last = 0, offKey = () => {};   // `told`: whose win has sounded
   const close = (ctx) => {
     const seen = up;
     up = null; told = null;
@@ -117,11 +117,12 @@ export function createBossMoment({ host, open }) {
       if (!up) { if (el) el.hidden = true; noteBossCard(cs, false); return; }
       if (!el) { el = CARD.body.buildCard(ctx.doc, ctx.glyphs); host.appendChild(el); el.addEventListener('click', (e) => { if (up && CARD.body.pressCard(ctx, up, e)) close(ctx); else this.tick(ctx); });
         /* Escape closes the card, with no window over it and nothing being typed (it opened Settings behind the card) */
-        ctx.doc.addEventListener('keydown', (e) => {
+        const onKey = (e) => {
           const esc = e.key === 'Escape';
           if (!esc || e.defaultPrevented || !up || !el.isConnected || el.hidden || /^(INPUT|TEXTAREA)$/.test(e.target.tagName || '') || [...ctx.doc.querySelectorAll('.hs-win:not(.is-home):not(.is-leaving)')].some((w) => w.getClientRects().length)) return;
           e.preventDefault(); e.stopPropagation(); close(ctx);
-        }, true); }
+        };
+        ctx.doc.addEventListener('keydown', onKey, true); offKey = () => ctx.doc.removeEventListener('keydown', onKey, true); }
       if (el.hidden || told !== up.boss) { told = up.boss; shown = 0; last = performance.now(); el.hidden = false; el.classList.toggle('is-out', !up.over); CARD.body.raiseCard(el); globalThis.dispatchEvent?.(new CustomEvent(SOUND_CUE, { detail: { find: 'victory' } })); }
       el.hidden = false; noteBossCard(cs, true);
       /* the time it was looked at: a page in the background ticks no more than a second of it */
@@ -131,5 +132,7 @@ export function createBossMoment({ host, open }) {
       CARD.body.patchCard(el, ctx, up, Math.min(1, shown / STAYS_MS));
       if (shown >= STAYS_MS) close(ctx);
     },
+    /** The screen goes (another hero's comes): its key goes with it, or the page keeps every screen a card ever stood on (31 MB in 40 switches, 2026-12-31). */
+    destroy() { offKey(); },
   };
 }

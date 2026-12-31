@@ -585,7 +585,7 @@ export function mountShell(root, o) {
     menu: ctx.menu,
     destroy() {
       /* a hero switch closes no summary, only Close does (summaryClosedBy, onWm): the hunt bar stays the way back (QA pass 9) */
-      offDeaths(); offPlayCap(); offFaction(); offAway(); offGift(); offLoops(); offWm(); offAsks(); offHud(); offMoves(); phoneHud.destroy();
+      offDeaths(); offPlayCap(); offFaction(); offAway(); offGift(); offLoops(); offWm(); offAsks(); offHud(); offMoves(); phoneHud.destroy(); moment.destroy();
       if (sized) sized.ro.disconnect();
       ctx.menu.destroy();
       host.clearInterval(ticker);

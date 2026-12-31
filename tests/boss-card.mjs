@@ -19,6 +19,7 @@
 //   BC-8  Lord Krell, who waits in his own hall behind a key: his win has the card, his title is claimed on it for nothing and then worn, and a hall left early has none
 //   BC-9  Don't Show Again closes it and turns off Settings' own switch, so no boss's card comes again (Tyler 2026-12-30). Before that, a first Rare on it
 //         that is still to equip keeps it up, with no timer
+//   BC-10 a screen that goes takes its card's Escape with it: nothing of an old screen is kept
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-45 | A boss's first fall - his banner, the gear he dropped, the victory sound once, then the report
 // ci-run: node tests/boss-card.mjs
@@ -182,10 +183,26 @@ async function checks(overrides, shots, opts) {
       ok(!(await at.page.evaluate(CARD_UP)), 'BC-9 the next boss has a card all the same');
       await at.ctx.close();
     }
+    if (runs('BC-10')) {
+      /* every screen a card ever stood on was kept: 40 changes of hero with one up held 31 MB more (a long session, 2026-12-31). The page draws its screen again here, as a change of hero does */
+      const at = await open({ before: async (p) => { await IRON(p); await p.addInitScript(() => { window.__keys = new Set(); const on = document.addEventListener, off = document.removeEventListener;
+        document.addEventListener = function (type, fn, o) { if (type === 'keydown') window.__keys.add(fn); return on.call(this, type, fn, o); };
+        document.removeEventListener = function (type, fn, o) { if (type === 'keydown') window.__keys.delete(fn); return off.call(this, type, fn, o); }; }); }, mutateEnv: cellarDone }), keys = [];
+      for (let i = 0; i < 4; i++) {
+        ok(await wait(at.page, CARD_UP), 'BC-10 no card stands on screen ' + i);
+        await at.page.waitForTimeout(400);
+        keys.push(await at.page.evaluate(() => { document.querySelector('.bc').setAttribute('data-old', ''); return window.__keys.size; }));
+        await at.page.evaluate(() => dispatchEvent(new CustomEvent('hr-ui-skin')));
+        await wait(at.page, () => !document.querySelector('.bc[data-old]'));
+      }
+      ok(new Set(keys.slice(1)).size === 1, 'BC-10 each screen drawn again leaves a key of the last one\'s card on the page: ' + keys.join(', '));
+      await at.ctx.close();
+    }
   });
 }
 
 const MUTANTS = [
+  ['BC-10 an old screen is kept by its card', REPORTS, 'destroy() { offKey(); }', 'destroy() {}'],
   ['BC-9 the timer takes a Rare still to equip', REPORTS, ' && !CARD.body.waitsFor(el)', ''],
   ['BC-9 Don\'t Show Again only closes it', CARD, 'setSwitch(heroesOf(ctx), BOSS_KILL_REPORTS, false, serverNowOf(ctx.character)); return true;', 'return true;'],
   ['BC-3 no press to the report', CARD, "prop($('.bc-next'), 'hidden', !up.over || ", "prop($('.bc-next'), 'hidden', true || "],

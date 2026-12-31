@@ -17,12 +17,9 @@ function slot(id) {
   return { id: 'r_' + id, join: 'and', conditions: CORE.suggestedConditions({ type: 'ability', id }), action: { id, type: 'ability',
     ...(kind ? { own: RUNES.map((t) => t + '_' + kind + '_rune'), store: 'plain_' + kind + '_rune', onEmpty: 'store' } : {}) } };
 }
-/* the weapon's whole set, for a hero on the Basic Setup: the earlier of each pair, on its own first condition */
-function whole(d, level, steps) {
-  const rows = Object.values(CORE.ABILITIES).filter((a) => a.active && !a.universal && !a.tree && !(a.unlock > 1 && a.pair) && a.disciplines.includes(d) && (a.unlock || 1) <= level);
-  const by = ['rune', 'area', 'control', 'protection', 'primary', 'heal', 'recovery'];
-  return rows.sort((a, b) => by.indexOf(a.type) - by.indexOf(b.type)).map((a) => slot(a.id));
-}
+/* a hero on the Basic Setup: the bar the game itself places, written out, without the Ultimate it would add */
+const SEAT = { shield: 'tank', restoration: 'healer', destruction: 'mage', ranged: 'ranger', crossbow: 'ranger', club: 'melee_dps', dual_axe: 'melee_dps' };
+const basic = (d, level) => CORE.heroSlots([], SEAT[d], (id) => CORE.moveOf(d, id), level).map((r) => r.slot).filter((s) => s.action.type === 'ability');
 export default {
   async setup({ load }) {
     XP = await load('src/core/xp.js'); ROADS = await load('src/data/roads.js');
@@ -48,7 +45,7 @@ export default {
     m._roads = { ...m._roads, weapons: { ...(m._roads || {}).weapons, [d]: { both: [], bonus: {}, picks, steps } } };
     const skill = ['restoration', 'destruction'].includes(d) ? 'magic' : ['ranged', 'crossbow', 'javelin'].includes(d) ? 'ranged' : 'melee';
     let bar = (m._bar || []).filter(Boolean);
-    if (!bar.some((s) => s.action.type === 'ability')) bar = [...whole(d, XP.levelOf(m.skills, skill), steps), ...bar];
+    if (!bar.some((s) => s.action.type === 'ability')) bar = [...basic(d, XP.levelOf(m.skills, skill)), ...bar];
     /* every ability the Ultimate blocks leaves; an ability the comparison needs comes in where the Ultimate stood */
     const gone = (id) => id === BIG || (OWN ? id === OWN : id === a.pair || CORE.isMove(id, a.pair));
     bar = [slot(OWN || BIG), ...NEEDS.filter((id) => !bar.some((s) => s.action.id === id)).map(slot), ...bar.filter((s) => !gone(s.action.id))];

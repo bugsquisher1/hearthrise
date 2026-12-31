@@ -50,6 +50,8 @@ const fell = (pieces) => (e) => {
 };
 const led = (claimed, open) => (e) => { fell([row()])(e); e.hunt.session.tally.first_kills = []; e.quests = { claimed, open, led: true }; };
 const STEPS = FIRST_STEPS.map((q) => q.id), LAST = STEPS[STEPS.length - 1];
+/* all a last step ever paid at once, a new party's (played 2026-12-30: its press was pushed off the window) */
+const PAYS = [['cooked_shrimp', 100], ['hunter_necklace', 4], ['traveler_cape', 4], ['copper_ring', 4], ['bronze_platebody_fine', 2], ['apprentice_body_fine', 2], ['leather_body_fine', 2]].map(([item, qty]) => ({ slot: 0, item, qty }));
 /* a window's text or press off the page, or cut */
 const WHOLE = (q) => { const el = document.querySelector(q); if (!el) return ['no ' + q];
   return [...el.querySelectorAll('h2, h3, p, b, span, em, td, th, button')].filter((e) => e.getClientRects().length && e.textContent).filter((e) => { const b = e.getBoundingClientRect();
@@ -102,7 +104,7 @@ async function checks(overrides, shots, opts) {
       await at.ctx.close();
     }
     for (const [id, q, press, rpc, before] of [['FR-C6', '.yr', '[data-yr="on"]', 'hr_hunt_equip', led([], [{ id: STEPS[0], done: false, gives: [] }])],
-      ['FR-C7', '.fsd', '[data-fsd="claim"]', 'hr_quest_claim', led(STEPS.slice(0, -1), [{ id: LAST, done: true, gives: [{ slot: 0, item: 'cooked_shrimp', qty: 100 }] }])]]) if (runs(id)) for (const lang of ['', 'pl-PL']) {
+      ['FR-C7', '.fsd', '[data-fsd="claim"]', 'hr_quest_claim', led(STEPS.slice(0, -1), [{ id: LAST, done: true, gives: PAYS }])]]) if (runs(id)) for (const lang of ['', 'pl-PL']) {
       const at = await open({ viewport: { width: 1280, height: 593 }, shippedFonts: true, before: IRON(lang), mutateEnv: (e) => { before(e); if (id === 'FR-C7') e.pieces.pieces[0].worn = { slot: 0, equip_slot: 'pants' }; } }), asked = [];
       at.s.answer = Object.assign({}, at.s.answer, { [rpc]: (b) => { asked.push(b); return Object.assign({ ok: true }, at.s.env); } });
       ok(await wait(at.page, (s) => !!document.querySelector(s), q), id + ' ' + (lang || 'en') + ' no window stands');

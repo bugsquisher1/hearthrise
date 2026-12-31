@@ -863,6 +863,8 @@ async function checks(overrides, pages = null) {
           });
           if (scrolled.some((n) => n !== 0)) fails.push('WC-2 the World can be scrolled under a window (stage, pane): ' + scrolled.join(','));
           /* WC-1: the X closes on a real press and release; the others keep their rects. */
+          await page.mouse.click(Number(r0['shop'].split(',')[0]) + 60, Number(r0['shop'].split(',')[1]) + 32);   // Work lies over the Shop's X: a press on the Shop's head brings it to the front first
+          await settle(page);
           await press(page, '[data-hs-win="shop"] [data-hs-close]');
           await settle(page);
           const r1 = await rects(page);

@@ -784,6 +784,11 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(400);
         const want = road.flatMap((r, i) => (r.band[0] > 38 && road[i - 1].band[0] <= 38 ? ['Above Your Level', r.hunt] : [r.hunt])), open = await read();
         await shot(page, 'hunts-iron-road-' + viewport.width);
+        /* opened again its lines have their last height at once: the first time they shrink as the pay comes, which can bring a neighbour in by luck */
+        await openWin(page, 'h', 'hunts');
+        await page.waitForTimeout(400);
+        const again = await read();
+        if (again.pick !== open.pick || again.near.includes(false)) fails.push('HU-41 the recommended ground is not beside an easier and a harder one as the window opens again' + size + ' ' + JSON.stringify([again.pick, again.near, again.seen]));
         await page.click(W + '.hmap-tab[data-region="morrow_hills"]');
         await page.waitForTimeout(500);
         const next = await read();

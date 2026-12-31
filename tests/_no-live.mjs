@@ -41,9 +41,6 @@ export const ON_PURPOSE = Object.freeze({
   'live-hash-drift.mjs': 'by hand only (--live)',
 });
 
-/** The page tests that read the browser's own store of files: any route, the alarm's too, turns that store off. They stand behind the wall alone. */
-export const READS_STORE = Object.freeze({ 'return-load.mjs': 'a return asks the server for no file the browser holds' });
-
 const stopped = [];
 const armed = new WeakSet(), RAW = new Map();   // RAW: an engine's own launch, for the proof of the wall alone
 function alarm(url, page) {
@@ -51,9 +48,15 @@ function alarm(url, page) {
   stopped.push(at);
   if (stopped.length <= 5) console.error('✗ NO-LIVE a test page asked the live server: ' + at + (page ? ' (page ' + page.replace(/\?.*/, '') + ')' : '') + '. Answer it in the test (page.route, routeWebSocket).');
 }
-export async function guardContext(ctx) {
-  if (armed.has(ctx) || basename(process.argv[1] || '') in READS_STORE) return ctx;
+/* `diskCache` (newContext): any route turns the browser's own cache off, and a test of what that cache keeps (return-load) then reads nothing kept. Such a context
+   has the wall alone in front of the project, every request is still named, and `diskCache` itself lists the roads its page asks by design. */
+export async function guardContext(ctx, diskCache = null) {
+  if (armed.has(ctx)) return ctx;
   armed.add(ctx);
+  if (diskCache) {
+    ctx.on('request', (r) => { const url = r.url(); if (LIVE.test(url) && !LEAVING.test(url) && !diskCache.test(url)) alarm(url, ''); });
+    return ctx;
+  }
   await ctx.route(LIVE, (r) => {
     const url = r.request().url();
     if (!LEAVING.test(url)) { let from = ''; try { from = r.request().frame().url(); } catch { /* its page is gone */ } alarm(url, from); }
@@ -76,7 +79,7 @@ function lock(engine) {
   RAW.set(engine, launch);
   engine.launch = async function (o) {
     const b = await launch.call(this, walled(o)), { newContext, newPage } = b;
-    b.newContext = async (c) => guardContext(await newContext.call(b, c));
+    b.newContext = async ({ diskCache = null, ...c } = {}) => guardContext(await newContext.call(b, c), diskCache);
     b.newPage = async (c) => { const page = await newPage.call(b, c); await guardContext(page.context()); return page; };
     return b;
   };
@@ -124,6 +127,17 @@ async function main() {
     await page.routeWebSocket(/supabase\.co/, () => {});
     const mine = stopped.length, answered = await page.evaluate((h) => fetch('https://' + h + '/rest/v1/rpc/x').then((r) => r.status, () => 'refused'), host);
     if (answered !== 207 || stopped.length !== mine) bad.push(how + ': a test\'s own route no longer answers (' + answered + ')');
+  }
+  /* a context that keeps the browser's cache: a file is asked of its server once, the wall still holds and the alarm still names */
+  {
+    const asked = [], files = createServer((q, r) => { asked.push(q.url); r.setHeader('content-type', q.url === '/' ? 'text/html' : 'text/javascript'); if (q.url !== '/') r.setHeader('cache-control', 'public, max-age=600'); r.end(q.url === '/' ? '<script src="/kept.js"></script>' : ''); });
+    await new Promise((ok) => files.listen(0, '127.0.0.1', ok));
+    const ctx = await browser.newContext({ diskCache: /\/auth\/v1\/token/ }), at = 'http://127.0.0.1:' + files.address().port + '/';
+    for (let n = 0; n < 2; n++) { const page = await ctx.newPage(); await page.goto(at); if (n) { const had = stopped.length, got = await ask(page), named = stopped.slice(had);
+      if (Object.values(got).some((v) => v !== 'refused')) bad.push('diskCache: a road answered: ' + JSON.stringify(got));
+      if (named.length !== 2 || named.some((u) => /token/.test(u))) bad.push('diskCache: the alarm named ' + named.join(', ') + ', not the two roads off its list'); } await page.close(); }
+    if (asked.filter((u) => u === '/kept.js').length !== 1) bad.push('diskCache: the kept file was asked ' + asked.filter((u) => u === '/kept.js').length + ' times');
+    await ctx.close(); files.close();
   }
   /* the wall alone: the same browser argument, with no alarm in front of it */
   const bare = await RAW.get(chromium).call(chromium, { ...launchOptions({ headless: true }), args: [WALL], env: pastProxy() }), page = await bare.newPage(), why = [];

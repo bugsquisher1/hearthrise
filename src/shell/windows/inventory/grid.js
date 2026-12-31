@@ -323,7 +323,7 @@ export function patchTools(root, st, ctx) {
   patchPlanCopy(root, st, ctx, onBag);
   const cb = tools.querySelector('[data-hs-act="sell-cat"]');
   /* gone when all it shows is kept for Equip upgrades (sellCatIds): it would ask about nothing */
-  cls(cb, 'is-on', prefs.cat !== 'all' && (!st.shown.length || sellCatIds(st).length > 0));
+  cls(cb, 'is-on', prefs.cat !== 'all' && prefs.cat !== 'rares' && (!st.shown.length || sellCatIds(st).length > 0));
   text(cb, sellCatWords(prefs.cat));
   prop(cb, 'disabled', sc.pending || !st.shop || !st.shown.length);
   /* Select outgrown (audit F18): the outgrown gear becomes the selection, so Sell selected (or Deposit) takes it in one press */

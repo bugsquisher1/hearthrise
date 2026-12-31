@@ -443,6 +443,7 @@ async function checks(overrides, shots, opts) {
         A.s.answer = { 'hr-accrue': stub(A.s, { own: OWN, pays: [OWN.pieces[0].id, 12000], goods: { slime_gel: 90 } }) };
         await page.keyboard.press('b'); await page.waitForTimeout(400); await openWin(page, 'b', 'inventory');
         const face = async (sel) => { const e = await page.$('[data-hs-win="inventory"] ' + sel); if (!e) return 'no ' + sel; await e.click(); await page.waitForTimeout(700); return page.evaluate(() => (document.querySelector('.iv-item .it-head') || {}).innerText || ''); };
+        await page.click('[data-hs-win="inventory"] .iv-tabs > [data-cat="rares"]'); await page.waitForTimeout(300);
         const rareHead = (await face('li[data-piece]')).replace(/\s+/g, ' ');
         if (!/Wanted 12,000 gp/.test(rareHead)) fails.push('IM-16 a wanted Rare\'s window reads: ' + rareHead);
         await end('IM-16', A);

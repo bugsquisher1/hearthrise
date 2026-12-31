@@ -33,11 +33,13 @@
 // mutant-anchors: src/shell/party-supply.js src/shell/window-fit.js src/shell/window-manager.js
 // mutant-anchors: src/shell/shell.js src/shell/windows/storage-iron.js src/shell/windows/storage-iron/carry.js src/shell/windows/storage.js src/shell/iron-sizes.js src/shell/windows/inventory/store-row.js src/shell/windows/inventory/store-side.js src/shell/windows/inventory/item-acts.js src/shell/windows/inventory/item-facts.js src/styles/iron-storage.css
 // ════════════════════════════════════════════════════════════════════════
-import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { wait, openWin, sent, pageRun, plain, mutate, tickerMutant } from './_alpha-windows.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
 import { chestStoreOf } from '../src/session/storage-chests.js';
 import { matchingIds } from '../src/shell/storage-model.js';
-import { barWith, shareSupplies, unusedOf, useForAll } from '../src/shell/party-supply.js';
+import { pathToFileURL } from 'node:url';
+import { barWith, unusedOf } from '../src/shell/party-supply.js';
+import * as SUPPLY from '../src/shell/party-supply.js';
 import { shownIn } from '../src/shell/windows/storage-iron/model.js';
 
 const W = '[data-hs-win="storage"] ', B = '[data-hs-win="inventory"] ';
@@ -104,7 +106,7 @@ function pure() {
 }
 
 /* ST-10: one press reaches each hero that lacks it, once, and names who has no room */
-async function everyHero() {
+async function everyHero({ useForAll, shareSupplies } = SUPPLY) {
   const sent = [], on = (name, ids, ok = true) => ({ name, read: (k) => (k === 'hunt_settings' ? { preset: 0, role: 'tank', discipline: 'melee', store: [], slots: ids.map((id) => DRINK(id, 45, 1)) } : null), setHuntOptions: async (p, o) => { sent.push(name + ':' + o.slots.filter(Boolean).length); return ok ? { ok: true } : { ok: false, error: 'rate_limited' }; } });
   const r = await useForAll([on('a', ['turnip_juice']), on('b', ['tomato_juice']), on('c', Array(20).fill('turnip_juice')), on('d', ['turnip_juice']), on('e', ['turnip_juice'], false)], 'tomato_juice');
   const got = sent.join() + ' ' + r.set.map((h) => h.name) + ' ' + r.full.map((h) => h.name) + ' ' + r.error;
@@ -383,7 +385,7 @@ const MUTANTS = [
 
 async function main() {
   const g = { guard: 'tests/storage-iron.mjs', green: 'each chest shows its own items beside the Inventory at both sizes; one move a press, to the chest named; both upgrades ask first; a name is checked before it is sent; the switch off is the live window',
-    pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+    pure: null, checks, mutants: MUTANTS, companion: {}, judges: { 'ST-11': (over) => tickerMutant(over, async (dir) => everyHero(await import(pathToFileURL(dir + '/src/shell/party-supply.js').href))) } };   // no page presses it for a party: judged on the planted module
   if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);
 }

@@ -30,7 +30,7 @@ const step = (name, ok, detail) => { console.log((ok ? '  ✓ ' : '  ✗ ') + na
 const shot = async (page, name) => { if (!shots) return; mkdirSync(shots, { recursive: true }); await page.waitForTimeout(400); await page.screenshot({ path: join(shots, String(++n).padStart(2, '0') + '-' + name + '.png') }); };
 const has = (page, q, re) => page.waitForFunction(([s, src]) => [...document.querySelectorAll(s)].some((e) => e.getClientRects().length && new RegExp(src).test(e.textContent)), [q, re.source], { timeout: 20000 }).then(() => true, () => false);
 const words = (page, q) => page.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length).map((e) => e.innerText).join(' | '), q);
-const INV = '[data-hs-win="inventory"]', HEARTH = '[data-hs-win="hearth"]', SQUARE = INV + ' .hm-square', act = (w, a) => w + ' [data-hs-act="' + a + '"]';
+const INV = '[data-hs-win="inventory"]', RARES = INV + ' .iv-tabs > [data-cat="rares"]', HEARTH = '[data-hs-win="hearth"]', SQUARE = INV + ' .hm-square', act = (w, a) => w + ' [data-hs-act="' + a + '"]';
 const wide = (page, w) => page.evaluate((q) => { const b = document.querySelector(q + ' .hs-win-body') || document.querySelector(q); return b.scrollWidth - b.clientWidth; }, w);
 async function open(page, id) {
   for (let i = 0; i < 20; i++) {
@@ -137,7 +137,7 @@ async function main() {
     await page.click(INV + ' .hw-pocket[data-item="' + SPARE + '"]');
     const type = await has(page, INV + ' .iv-item', /Part Type/);
     await page.keyboard.press('Escape');
-    await page.click(INV + ' [data-piece="' + sword + '"]');
+    await page.click(RARES); await page.click(INV + ' [data-piece="' + sword + '"]');
     const signed = await has(page, INV + ' .iv-item', /Forged By\s*Marlow/);
     await shot(page, 'details-forged');
     const worn = await page.locator(INV + ' .is-hearthforged, ' + INV + ' .r-legendary').count();

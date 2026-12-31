@@ -581,10 +581,7 @@ async function checks(overrides, only) {
       await new Promise((k) => os.listen(0, '127.0.0.1', k));
       other.base = 'http://127.0.0.1:' + os.address().port;
       other.close = () => new Promise((k) => { os.close(k); os.closeAllConnections(); });
-      const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
-      /* the sign-in screen asks whether the servers are up (src/app/iron/servers.js). Answered in the page: a routed request turns the browser's store off,
-         and the store is what this test reads. Every other call to them is still refused */
-      await ctx.addInitScript(() => { const ask = window.fetch; window.fetch = (u, ...o) => (/\.supabase\.co\/auth\/v1\/health/.test(String((u && u.url) || u)) ? Promise.resolve(new Response('{}')) : ask.call(window, u, ...o)); });
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, diskCache: /\/auth\/v1\/health$|\/auth\/v1\/health\?/ });   // no route: one turns off the cache this test reads
       const page = await ctx.newPage();
       const errors = [];
       /* Supabase's, Sentry's and PostHog's hosts do not resolve here: that is the setup, not a page fault */

@@ -24,7 +24,7 @@ const step = (name, ok, detail) => { console.log((ok ? '  ✓ ' : '  ✗ ') + na
 const shot = async (page, name) => { if (!shots) return; mkdirSync(shots, { recursive: true }); await page.waitForTimeout(400); await page.screenshot({ path: join(shots, String(++n).padStart(2, '0') + '-' + name + '.png') }); };
 const words = (page, q) => page.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length).map((e) => e.innerText).join(' | '), q);
 const has = (page, q, re) => page.waitForFunction(([s, src]) => [...document.querySelectorAll(s)].some((e) => e.getClientRects().length && new RegExp(src).test(e.innerText)), [q, re.source], { timeout: 15000 }).then(() => true, () => false);
-const INV = '[data-hs-win="inventory"]', ALL = '[data-hs-win="all-heroes"]', act = (w, a) => w + ' [data-hs-act="' + a + '"]';
+const INV = '[data-hs-win="inventory"]', RARES = INV + ' .iv-tabs > [data-cat="rares"]', ALL = '[data-hs-win="all-heroes"]', act = (w, a) => w + ' [data-hs-act="' + a + '"]';
 const STEEL = 'steel_warhammer', RUNE = 'rune_warhammer', GOLD = 900000;
 /* Upgrade stands under Rework in the item's presses (item-presses.js rarePresses) */
 const toUpgrade = async (page) => { if (!await page.locator(act(INV, 'it-carry')).count()) await page.click(act(INV, 'it-rework')); await page.click(act(INV, 'it-carry')); };
@@ -60,6 +60,7 @@ async function main() {
         await sql('update public.account_wallet set gold = $2 where user_id = $1', [uid, GOLD]);
         await p.reload().catch(() => {});
         await open(page, 'inventory');
+        await page.click(RARES);
         await page.click(INV + ' [data-piece="' + piece + '"]');
         await toUpgrade(page);
         const priced = await has(page, INV + ' .hw-co-foot', new RegExp(fee.toLocaleString(lang || 'en-US').replace(/[^0-9]/g, '.'))), said = await words(page, INV + ' .hw-co');
@@ -86,6 +87,7 @@ async function main() {
     await lock(STEEL, true);
     await p.reload().catch(() => {});
     await open(page, 'inventory');
+    await page.click(RARES);
     await page.click(INV + ' [data-piece="' + id + '"]');
     await toUpgrade(page);
     await has(page, INV + ' .hw-co', /Unchanged/);
@@ -98,7 +100,7 @@ async function main() {
 
     await p.reload().catch(() => {});
     await open(page, 'inventory');
-    await page.click(INV + ' [data-piece="' + id + '"]');
+    await page.click(RARES); await page.click(INV + ' [data-piece="' + id + '"]');
     await has(page, INV, /Grand Slam|Signature Effect/); await shot(page, 'klub-details');
     await toUpgrade(page);
     const at = await has(page, INV + ' .hw-co', /Unchanged/), first = await words(page, INV + ' .hw-co');

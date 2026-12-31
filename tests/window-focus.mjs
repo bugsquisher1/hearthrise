@@ -96,9 +96,9 @@ const at = (page) => page.evaluate(() => {
 });
 const frameHas = (page, id, ms = 3000) => wait(page, (i) => document.activeElement && document.activeElement.matches('.hs-win[data-hs-win="' + i + '"]'), id, ms);
 /* ...or the control it names first (data-hs-first: Hunts' picked line) */
-const holds = (page, id, ms = 3000) => wait(page, (i) => { const a = document.activeElement, w = a && a.closest('.hs-win'); return !!w && w.matches('[data-hs-win="' + i + '"]') && (a === w || a.hasAttribute('data-hs-first')); }, id, ms);
-/* ...and Hunts' own, once its list has come (its code loads as it opens) */
+/* Hunts' own line, once its list has come (its code loads as it opens) */
 const firstLine = (page) => wait(page, () => !!document.activeElement && document.activeElement.matches('[data-hs-win="hunts"] [data-hs-first]'), null, 3000);
+const holds = (page, id, ms = 3000) => wait(page, (i) => { const a = document.activeElement, w = a && a.closest('.hs-win'); return !!w && w.matches('[data-hs-win="' + i + '"]') && (a === w || a.hasAttribute('data-hs-first')); }, id, ms);
 /* the window's X that shows: Chat draws its own */
 const closeOf = (id) => '[data-hs-win="' + id + '"] :is(.hs-close, .hk-close):visible';
 const shut = (page, id) => wait(page, (i) => !document.querySelector('.hs-win[data-hs-win="' + i + '"]:not(.is-leaving)'), id, 3000);

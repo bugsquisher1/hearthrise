@@ -1,0 +1,29 @@
+{
+ "knight_a": {
+  "job": "5a4df5fd-1baf-4640-b203-938bb68a2c7c",
+  "seed": 4700,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A battle worn woman knight, a grown woman with a stern weathered face, no helmet, dark copper red hair pulled back tight from the forehead into one thick braid that hangs down in front of the shoulder, heavy dented steel plate armor, layered round pauldrons, a solid plain steel breastplate, chain mail at the neck and hips, a short torn blue cloth over the plate at the waist, a thick leather belt, armored gauntlets and boots. In one hand a straight steel longsword held low with the point down, on the other arm a large kite shield painted deep blue with a gold rim and one gold flame in the middle. Full body game hero sprite standing still, facing straight toward the viewer, feet at the bottom of the picture. Fully armored, nothing bare but the face. A grim veteran for a dark fantasy medieval game, serious, weathered, never cute and never a toy. High three quarter view from above, light from the upper left, crisp hard pixels, one dark outline, clear flat shades with hard edges, high contrast, a strong clear shape at tiny size. Plain empty background, no glow, no ground, no ground shadow, no text.",
+  "status": "completed",
+  "usage": 5
+ },
+ "knight_b": {
+  "job": "edc12703-9d09-40ce-8a1a-149fc139fd54",
+  "seed": 4701,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A battle worn woman knight, a grown woman with a stern weathered face, no helmet, dark copper red hair pulled back tight from the forehead into one thick braid that hangs down in front of the shoulder, heavy dented steel plate armor, layered round pauldrons, a solid plain steel breastplate, chain mail at the neck and hips, a short torn blue cloth over the plate at the waist, a thick leather belt, armored gauntlets and boots. In one hand a straight steel longsword held low with the point down, on the other arm a large kite shield painted deep blue with a gold rim and one gold flame in the middle. Full body game hero sprite standing still, facing straight toward the viewer, feet at the bottom of the picture. Fully armored, nothing bare but the face. A grim veteran for a dark fantasy medieval game, serious, weathered, never cute and never a toy. High three quarter view from above, light from the upper left, crisp hard pixels, one dark outline, clear flat shades with hard edges, high contrast, a strong clear shape at tiny size. Plain empty background, no glow, no ground, no ground shadow, no text.",
+  "status": "completed",
+  "usage": 5
+ },
+ "knight_c": {
+  "job": "1034f428-0fa2-443e-af32-0c5fcb80efc3",
+  "seed": 4702,
+  "est": 6,
+  "endpoint": "create-image-pro-flash",
+  "prompt": "A battle worn woman knight, a grown woman with a stern weathered face showing in an open faced steel helm with a short swept crest of deep red horsehair, one thick dark red braid hanging out of the helm down in front of the shoulder, heavy dented steel plate armor, layered round pauldrons, a solid plain steel breastplate, chain mail at the neck and hips, a short torn blue cloth over the plate at the waist, a thick leather belt, armored gauntlets and boots. In one hand a straight steel longsword held low with the point down, on the other arm a large kite shield painted deep blue with a gold rim and one gold flame in the middle. Full body game hero sprite standing still, facing straight toward the viewer, feet at the bottom of the picture. Fully armored, nothing bare but the face. A grim veteran for a dark fantasy medieval game, serious, weathered, never cute and never a toy. High three quarter view from above, light from the upper left, crisp hard pixels, one dark outline, clear flat shades with hard edges, high contrast, a strong clear shape at tiny size. Plain empty background, no glow, no ground, no ground shadow, no text.",
+  "status": "completed",
+  "usage": 5
+ }
+}

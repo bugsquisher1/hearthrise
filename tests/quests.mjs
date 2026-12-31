@@ -82,10 +82,11 @@ const questRows = () => SERVER_ORDER.map((id) => QUESTS.find((q) => q.id === id)
 const payRows = () => QUESTS.flatMap((q) => q.pays.flatMap(([who, what, qty]) => (Object.hasOwn(KITS, what)
   ? Object.keys(KITS[what]).sort().map((set) => [q.id, who, set, KITS[what][set], qty]) : [[q.id, who, '', what, qty]])));
 
-/* what stands on the server: 3642 wrote the catalogue and hr_quest_fact again whole, 3692 the view again, and it edits the claim; the rest is 3592's */
+/* what stands on the server: 3693 wrote hr_quest_fact and the view last, 3642 the catalogue, 3692 edits the claim; the rest is 3592's */
 const file = (n) => readFileSync(new URL('../supabase/migrations/' + n, import.meta.url), 'utf8');
 const without = (sql, fn) => { const at = sql.indexOf('create or replace function public.' + fn + '('); return sql.slice(0, at) + sql.slice(sql.indexOf('end $fn$;', at)); };
-const SQL = file('3642-work-quests.sql') + file('3692-quests-for-all.sql') + ['hr_quest_fact', 'hr_quests_view'].reduce(without, file('3592-account-quests.sql'));
+const OVER = ['hr_quest_fact', 'hr_quests_view'];
+const SQL = without(file('3642-work-quests.sql'), OVER[0]) + without(file('3692-quests-for-all.sql'), OVER[1]) + OVER.reduce(without, file('3592-account-quests.sql')) + file('3693-quests-lighter.sql');
 
 /* the rows an `insert into public.<table>` holds, each as its values */
 function sqlRows(sql, table) {
@@ -384,7 +385,7 @@ function run(x) {
     ok('Q-33', lunch.rings.some((q) => q.includes('.hw-primary')) && lunch.text.startsWith(QUESTS_TEXT.one_eat), 'Packed Lunch has no way to a hunt: ' + JSON.stringify(lunch));
     const level10 = questsOf({ slot: 0, record: true, read: () => ({ claimed: FIRST_STEPS.map((q) => q.id).concat('rare', 'bestiary', 'havora', 'hearth'), open: SERVER_ORDER.filter((id) => ['thicket', 'farm', 'iron', 'fish', 'friend'].includes(id)).map((id) => ({ id, done: false, gives: [] })) }) });
     ok('Q-33', SERVER_ORDER.length === QUESTS.length && SERVER_ORDER.indexOf('fish') > SERVER_ORDER.indexOf('maze') && listedQuests(level10)[0].id === 'fish', 'a Work quest holds back a late recruit\'s gear, or the list follows the server\'s order');
-    ok('Q-33', x.sql.includes("when 'worked' then exists (select 1 from public.company_trade_xp x where x.user_id = p_user and (p_arg is null or x.trade_id = p_arg) and x.xp >= p_n)"), 'the server judges a Work quest by something else than goods made'); }
+    ok('Q-33', x.sql.includes("when 'worked' then return exists (select 1 from public.company_trade_xp x where x.user_id = p_user and (p_arg is null or x.trade_id = p_arg) and x.xp >= p_n);"), 'the server judges a Work quest by something else than goods made'); }
   /* Q-30: a friend made or a clan joined comes with no hero's answer: the hero is read again, once, and never before there is one (played with two accounts 2026-12-30) */
   {
     const read = (id, friends, clan) => { let n = 0; const cs = { ...hero({ level: 16, quests: Q(ids.slice(0, 8), open(id)) }), load: async () => { n += 1; } };

@@ -44,6 +44,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/quests.mjs --selftest
 // mutant-anchors: none — every plant is a changed row or function in memory
 // ════════════════════════════════════════════════════════════════════════
+import { fileURLToPath } from 'node:url';
 import { START_BODY, STARTER_SETS } from '../src/data/start-kit.js';
 import { readFileSync } from 'node:fs';
 import { KITS, SERVER_ORDER } from './_quest-kits.mjs';
@@ -449,7 +450,7 @@ function run(x) {
 
 const CSS = (n) => readFileSync(new URL('../src/styles/' + n + '.css', import.meta.url), 'utf8');
 /* the names a player sees on a button, a tab or a window: the short texts. A {part} of one stands for any words; Polish bends a name to its sentence, so its words are held to their first letters */
-const WORDS = await playerWords(new URL('..', import.meta.url).pathname), GOLD = /\*\*(.+?)\*\*/g;
+const WORDS = await playerWords(fileURLToPath(new URL('..', import.meta.url))), GOLD = /\*\*(.+?)\*\*/g;
 const stem = (s) => s.toLowerCase().split(/\s+/).map((w) => w.slice(0, 3)).join(' ');
 const NAMES = Object.fromEntries(['en', 'pt-BR', 'pl-PL'].map((lang) => {
   const short = WORDS.filter((r) => r.lang === lang && !r.text.includes('**') && r.text.split(/\s+/).length <= 7).map((r) => r.text.replace(/\[[^\]]*\|[^\]]*\]/g, '{form}').replace(/ — .*$/, ''));

@@ -3,7 +3,7 @@
 // ci-run: node tests/fight-feel.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/fight-feel.mjs --mutate
 // ════════════════════════════════════════════════════════════════════════
-// tests/fight-feel.mjs — THE WEIGHT OF A FIGHT, AS DRAWN (2026-12-31; src/hunt-view/fight-feel.js). The scene's own half is tests/hunt-scene.mjs SC-36, SC-37 and SC-47.
+// tests/fight-feel.mjs — THE WEIGHT OF A FIGHT, AS DRAWN (2026-12-31; src/hunt-view/fight-feel.js). The scene's own half is tests/hunt-scene.mjs SC-36, SC-37 and SC-48.
 //   FT-1  the viewed hero's critical hit, strong ability or killing blow holds both poses from the instant it lands, then they catch up and are on time; a plain blow, a tick
 //         and a party member's blow hold nobody
 //   FT-2  a kill throws the body along the blow, a heavy one further, and it stays where it came to rest; a tick throws nobody, nor does a boss's death
@@ -59,6 +59,7 @@ async function rules(base) {
   const f6 = F.createFightFeel(), worn = F.createFightFeel(), away = F.createFightFeel();
   ok('FT-6', f6.meets(rat, at, true, 1) && !f6.meets(rat, at + 50, true, 1) && f6.meetVeil(rat, at + 300) > 0.5 && f6.meetVeil(rat, at + 5000) === 0, 'he roars never, twice, or the fight stays dark');
   ok('FT-6', !worn.meets(rat, at, true, 0.3) && !worn.meets(rat, at + 50, true, 1) && worn.meetVeil(rat, at + 300) === 0 && !away.meets(rat, at, false, 1), 'a boss worn down, or one nobody sees, roars');
+  { const late = F.createFightFeel(); ok('FT-6', !late.meets(rat, at, false, 0.95) && late.meets(rat, at + 900, true, 0.85) && !late.meets(rat, at + 1800, true, 0.8), 'a hunt still opening misses the roar for good, or hears it twice'); }
 
   ok('FT-7', J.faintOf(2, 700) && !J.faintOf(2, 20) && !J.faintOf(60, 700) && !J.faintOf(2, undefined), 'a 2 off 700 is as loud as a 60, or a 2 off 20 is not');
   { const kept = P.budgetFloats([{ unit: 1, age: 9 }, { unit: 1, age: 1, faint: true }, { unit: 1, age: 2, faint: true }, { unit: 1, age: 3, faint: true }]); ok('FT-7', kept.length === 3 && kept.some((q) => q.age === 9), 'three faint numbers push out a real one'); }
@@ -84,6 +85,7 @@ const FF = 'src/hunt-view/fight-feel.js', MUTANTS = [
   ['the last blow does not hold (FT-3)', 'src/data/fight-feel.js', 'stopMs: 360', 'stopMs: 0'],
   ['Particles off still bites (FT-4)', FF, 'if (on && own', 'if (own'],
   ['the body falls before the arrow (FT-5)', FF, '? last.at : start; }', '? start : start; }'],
+  ['a hunt slow to open never hears him (FT-6)', FF, '(!sees && share >= BOSS_MEET.fresh)', 'false'],
   ['a boss half dead roars on a reload (FT-6)', FF, 'sees && !(share < BOSS_MEET.fresh)', 'sees'],
   ['a tiny number is as loud as any (FT-7)', 'src/hunt-view/combat-juice.js', 'amount < HIT_WEIGHT.faintShare * hpMax', 'amount < 0'],
   ['tiny numbers push out real ones (FT-7)', 'src/world/core/plates.js', '(f.big ? 2 : f.heavy ? 1 : f.faint ? -1 : 0)', '(f.big ? 2 : f.heavy ? 1 : 0)'],

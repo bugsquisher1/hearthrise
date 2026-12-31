@@ -58,9 +58,10 @@ export function createFightFeel() {
       const k = t.far * (1 - (1 - Math.min(1, (now - t.at) / THROWN.ms)) ** 3);
       return [Math.round(t.dx * k), Math.round(t.dy * k)];
     },
-    /** Boss `u`'s fight begins at `at`, once: true when the player `sees` him and he is near full health (`share`, 0..1, undefined: unknown). */
+    /** Boss `u`'s fight begins at `at`, once: true when the player `sees` him and he is near full health (`share`, 0..1, undefined: unknown). A hunt still
+        opening misses his first blows: he waits, and roars on the first one seen while he is near full health. */
     meets(u, at, sees, share) {
-      if (met.has(u)) return false;
+      if (met.has(u) || (!sees && share >= BOSS_MEET.fresh)) return false;
       const now = sees && !(share < BOSS_MEET.fresh);
       met.set(u, now ? at : null);
       return now;

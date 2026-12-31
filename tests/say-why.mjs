@@ -279,6 +279,8 @@ export const REASONS = Object.freeze({
     { cond: 'v.pending', words: "text(li.querySelector('.hp-fell-msg'), v.said(x))", where: 'Stay in Town while the server answers: the card\'s last line says what it answered' },
   ],
   'src/shell/windows/report-side.js': [
+    { cond: 'worn ||', words: "text(all, t(worn ? 'summary.rr_worn' : 'details.equip_all'))", where: 'Equip All once every piece is on: the button itself says so' },
+    { cond: 'STEADY_MS', words: "text(all, t(worn ? 'summary.rr_worn'", where: 'View Upgrades for under two seconds after a piece goes on, so a double click opens nothing: the pieces beside it read as on' },
     { cond: 'cur.live', words: "cur.live ? t('summary.rp_in_town')", where: 'Deposit on Loot Kept during a hunt: the small line under the item says Deposit in Town' },
   ],
   'src/shell/windows/report-cache.js': [

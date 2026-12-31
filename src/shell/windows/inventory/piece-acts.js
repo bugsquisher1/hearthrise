@@ -38,9 +38,11 @@ const heldPiece = (st, id) => freePiece(st, id) || storedPiecesOf(st.cs).find((p
 
 /* The one intent that puts free piece `p` on hero `cs`: the town's hr_piece_wear, or in a hunt hr_hunt_equip by the hunt's rules (Tyler
    2026-12-21), which goes on at the seed horizon. */
-export function putOn(account, cs, p, slot) {
-  if (huntGear(cs)) return huntEquip(account, cs, huntOps(slot, p.base, huntBase(cs), p.id)).then((/** @type {any} */ r) => (r.error === 'hunt_leaving' ? homeThenOn(account, cs, p, slot, r) : r));
-  return withBagRoom(account, cs, () => wearPiece(account, cs, p, slot));
+export async function putOn(account, cs, p, slot) {
+  if (!huntGear(cs)) return withBagRoom(account, cs, () => wearPiece(account, cs, p, slot));
+  const r = await huntEquip(account, cs, huntOps(slot, p.base, huntBase(cs), p.id));
+  if (r.error !== 'hunt_leaving') return r;
+  return homeThenOn(account, cs, p, slot, r);
 }
 
 /* On its way home a hero takes nothing on, and "Your First Rare" stands in town by then: the press waits for the return and goes on there

@@ -302,7 +302,7 @@ export class AccountSession {
   forgetOpen() { for (const st of [this._tab, this._device]) if (st) st.remove(this.config.openKey); }
 
   /** The heroes about to be opened beside the first: kept with the open ones until openOthers has answered, or a reload in between brought back one hero of four. */
-  comes(slots) { this._coming = Array.isArray(slots) ? slots.filter(Number.isInteger) : []; }
+  comes(slots) { this._coming = slots; }
 
   /* This tab's open heroes and the shown one, kept in the tab store and the device's for the next load (lastOpen); not while signing out. */
   _keepOpen() {

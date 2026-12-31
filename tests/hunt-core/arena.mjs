@@ -11,6 +11,7 @@
 //                 flag at its stand, a carrier runs slower, the third capture ends it, four guards never leave for the other flag, and the film shows each where it is
 //   AF-LEAD       a leader on Follow the Leader goes for the lowest HP, so a party on it does what one on Lowest HP does; three alike deal less, and each mode has its own row
 //   AF-RUNNER     every party has a hero that takes the flag, whatever it carries or is told, and all-ranged parties meet, hit and score (2026-12-27)
+//   AF-SLOW       a slow takes from what a hero hits for (amount.js), so a hero slowed as it swings swings again on time: never both (2026-12-31)
 //   AF-FADE       healing fades: nothing before ARENA_FIGHT.fadeFromMs, never past fadeMostPm
 //   AF-FREE       a fight reads no hero: a pick naming a Level, gear or gold is the same fight without them
 //   AF-TREES      a pick's Talent Tree is played: each of the trees brings its own Ultimate Ability, every one of them is used in a fight and none before
@@ -150,6 +151,22 @@ const cases = {
     }
     return caps ? null : 'four ranged heroes against four never carry a flag home';
   },
+  'AF-SLOW'({ F }) {
+    const frost = { after: 'nearest', heroes: [['shield', 'gatehouse'], ['destruction', 'deep_frost'], ['ranged', 'long_shot'], ['restoration', 'withering']].map(([weapon, road]) => ({ weapon, road, target: 'leader' })) };
+    let onTime = 0, late = 0;
+    for (let i = 0; i < 40; i++) {
+      const slow = new Set(), from = new Map();   // from: a slowed hero's last swing
+      for (const e of F.arenaFight({ mode: 'duel', parties: [frost, four(['shield', 'club', 'javelin', 'restoration'])], seed: 's' + i }).events) {
+        if (e.type === 'status_on' && e.status === 'chill') slow.add(e.t);
+        if (e.type === 'status_off' && e.status === 'chill') slow.delete(e.t);
+        if (e.type !== 'shot') continue;
+        if (from.has(e.u)) { if (e.atMs - from.get(e.u) < 2600) onTime++; else late++; }
+        if (slow.has(e.u)) from.set(e.u, e.atMs); else from.delete(e.u);
+      }
+    }
+    /* (a walk to the next enemy keeps a few waiting) */
+    return onTime + late < 20 ? 'only ' + (onTime + late) + ' swings by a slowed hero' : late > onTime / 4 ? late + ' of ' + (onTime + late) + ' slowed heroes swung again late' : null;
+  },
   'AF-FADE'({ S, D }) {
     const A = D.ARENA_FIGHT;
     if (S.fadeAt(A.fadeFromMs) !== 1000 - A.healPm || S.fadeAt(0) !== 1000 - A.healPm) return 'healing fades before its time';
@@ -200,6 +217,7 @@ const mutants = [
   { name: 'a kept fight draws other dice', case: 'AF-SAME', edits: [[FIGHT, "hashSeed('arena', seed)", "hashSeed('arena', seed + keep)"]] },
   { name: 'the winner is the first of the best', case: 'AF-ENDS', edits: [[FIGHT, 'winner: best.length === 1 ? best[0] : null', 'winner: 0']] },
   { name: 'a kill is nobody’s', case: 'AF-ENDS', edits: [[PARTY, 'if (from) from.kills++;', '']] },
+  { name: 'a slowed hero hits for less and swings late too', case: 'AF-SLOW', edits: [['src/core/hunt/damage.js', '    restart(u, inst);\n    let landed = false;', '    restart(u);\n    let landed = false;']] },
   { name: 'healing fades from the first blow', case: 'AF-FADE', edits: [[STEP, '(ms - f.fadeFromMs)', 'ms']] },
   { name: 'healing fades without end', case: 'AF-FADE', edits: [[STEP, 'Math.min(f.fadeMostPm, ', 'Math.max(0, ']] },
   { name: 'a pick brings its own gear', case: 'AF-FREE', edits: [[FIGHT, "roads, level: ARENA_LEVEL });", "roads, level: ARENA_LEVEL });\n  if (pick.skills) Object.assign(skills, pick.skills);"]] },

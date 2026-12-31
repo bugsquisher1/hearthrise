@@ -41,7 +41,7 @@ const limitRows = (s, now) => IK.sec(t('clansupply.today')) + (s.opensMs ? IK.ro
 /** The page into its host; `foot(own, idle)` draws the window's foot with this page's presses. */
 export function patchSupply(host, ctx, st, s, card, foot, chatBtn, repaint) {
   if (!host.firstElementChild) host.innerHTML = '<div class="so-cs-l"><div class="so-cs-top"></div><div class="so-cs-list"></div></div><div class="so-cs-side"></div>';
-  const $ = (q) => host.querySelector(q), top = $('.so-cs-top'), btn = (words, act, o = {}) => IK.btn(words, { act, off: st.pending || o.off, primary: o.primary, attrs: o.attrs });
+  const $ = (q) => host.querySelector(q), top = $('.so-cs-top'), btn = (words, act, o = /** @type {{ off?: boolean, primary?: boolean, attrs?: any }} */ ({})) => IK.btn(words, { act, off: st.pending || o.off, primary: o.primary, attrs: o.attrs });
   const form = st.supply || (st.supply = { picking: false, on: null, item: null, qty: 0, query: '' }), n = serverNowOf(ctx.character), now = Number.isFinite(n) ? n : Date.now();
   attr(host, 'data-pick', form.picking ? '' : null);
   if (form.picking) { patchPicker(ctx, st, form, s, { $, top, btn, card, foot, repaint }); return; }

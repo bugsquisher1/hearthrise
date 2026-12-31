@@ -372,7 +372,7 @@
 :root[data-ui="iron"] .so-cm-foes, :root[data-ui="iron"] .so-cm-side { min-height: 0; overflow-y: auto; }
 :root[data-ui="iron"] .so-cm-g { display: grid; grid-template-columns: 132px minmax(0, 1fr); align-items: center; padding: 5px 0; border-bottom: 1px solid var(--k-rule-dark); color: var(--k-label); }
 :root[data-ui="iron"] .so-cm-g > div { display: flex; flex-wrap: wrap; gap: 4px; }
-:root[data-ui="iron"] .so-foe { position: relative; width: 40px; height: 40px; min-height: 0; padding: 4px; border: 0; background: var(--k-well); box-shadow: inset 0 0 0 1px var(--k-rule-dark); cursor: pointer; }
+:root[data-ui="iron"] .so-foe { position: relative; width: 40px; height: 40px; min-height: 0; padding: 4px; border: 0; background: var(--k-body); box-shadow: inset 0 0 0 1px var(--k-rule-dark); cursor: pointer; }
 :root[data-ui="iron"] .so-foe img { display: block; width: 32px; height: 32px; image-rendering: pixelated; }
 :root[data-ui="iron"] .so-foe:hover { box-shadow: inset 0 0 0 1px var(--k-head); }
 :root[data-ui="iron"] .so-foe.is-on { box-shadow: inset 0 0 0 2px var(--k-lamp-1); }
@@ -402,8 +402,8 @@
 :root[data-ui="iron"] .so-cs-list { flex: 1; scrollbar-gutter: stable; }
 :root[data-ui="iron"] .so-req { display: grid; grid-template-columns: 44px minmax(0, 1fr) 190px; align-items: center; column-gap: 12px; width: 100%; height: 56px; min-height: 0; padding: 0 8px 0 4px; border: 0; border-bottom: 1px solid var(--k-rule-dark); background: none; color: var(--k-label); text-align: left; cursor: pointer; }
 :root[data-ui="iron"] .so-req > .ik-sock { width: 40px; height: 40px; }
-:root[data-ui="iron"] .so-req:hover { background: var(--k-well); }
-:root[data-ui="iron"] .so-req.is-on { background: var(--k-well); box-shadow: inset 2px 0 0 var(--k-lamp-1); }
+:root[data-ui="iron"] .so-req:hover { background: color-mix(in srgb, var(--k-groove) 22%, transparent); }
+:root[data-ui="iron"] .so-req.is-on { background: linear-gradient(90deg, color-mix(in srgb, var(--k-ember-2) 16%, transparent), transparent 70%); box-shadow: inset 2px 0 0 var(--k-ember-2); }
 :root[data-ui="iron"] .so-req b { display: block; overflow: hidden; text-overflow: ellipsis; font: 700 var(--t-body)/1.3 var(--f-ui); color: var(--k-value); white-space: nowrap; }
 :root[data-ui="iron"] .so-req small { display: block; font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-meta); }
 :root[data-ui="iron"] .so-req.is-me .so-req-n > small { color: var(--k-lamp-1); }

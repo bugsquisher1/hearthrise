@@ -84,7 +84,12 @@ def cut(paper, k, form, H):
     # the owner's palette rule: few colors, no soft alpha
     flat = out.convert('RGB').quantize(40, dither=Image.Dither.NONE).convert('RGBA')
     flat.putalpha(out.getchannel('A'))
-    flat.save(ART / f'social/torn-{k}{form}.png', optimize=True)
+    # saved with those colors as its palette: the same pixels at about 40% of the size
+    shades = [c for _, c in flat.getcolors(1 << 20)]
+    small = Image.new('P', flat.size)
+    small.putdata([shades.index(c) for c in flat.getdata()])
+    small.putpalette([v for c in shades for v in c[:3]])
+    small.save(ART / f'social/torn-{k}{form}.png', optimize=True, transparency=bytes(c[3] for c in shades))
     print(f'torn-{k}{form}.png', flat.size)
 
 

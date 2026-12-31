@@ -26,7 +26,7 @@ import { attrsHtml, draw } from './social-iron/parts.js';
 
 const STAMP = new URL(import.meta.url).search;
 const FAMILY = {};
-const familyName = (cls) => { if (!Object.keys(FAMILY).length) for (const m of Object.values(MONSTERS)) if (m.cls) FAMILY[m.cls] = m.className; return FAMILY[cls] || cls; };
+const familyName = (cls) => { if (!Object.keys(FAMILY).length) for (const m of /** @type {any[]} */ (Object.values(MONSTERS))) if (m.cls) FAMILY[m.cls] = m.className; return FAMILY[cls] || cls; };
 
 /** A fact's value in words. Pure. */
 export function sayFact(fact, value) {
@@ -34,7 +34,7 @@ export function sayFact(fact, value) {
   if (fact === 'weapon' || fact === 'resists') return t('book.weapon_' + value);
   if (fact === 'element' || fact === 'wards' || fact === 'deals') return elementName(value);
   if (fact === 'spawn') return t('book.how_' + value);
-  if (fact === 'ability') return t('clanmap.' + value);
+  if (fact === 'ability') return value === 'yes' ? t('clanmap.yes') : t('clanmap.no');
   if (fact === 'drop') return itemName(value);
   return t(fact === 'over' || fact === 'tough' ? 'clanmap.at_least' : 'clanmap.less_than', { n: whole(Number(value)) });
 }
@@ -53,7 +53,7 @@ export function foeRows(f) {
  */
 export function mapModel(m, now, pick) {
   const map = m.map, stand = !map ? 'none' : map.open ? 'open' : map.won ? 'won' : 'gone', left = (ms) => timeLeft(Math.max(60000, ms - now));
-  const out = { stand, scraps: map ? map.scraps : [], grounds: /** @type {any[]} */ ([]), pick: null, digs: map ? map.digs : [], mine: null, facts: /** @type {any[]} */ ([]), share: 0, dig: null, collect: m.owed, chest: m.cache ? { item: m.cache, n: m.caches } : null };
+  const out = { stand, scraps: map ? map.scraps : [], grounds: /** @type {any[]} */ ([]), pick: null, digs: map ? map.digs : [], mine: null, facts: /** @type {any[]} */ ([]), share: 0, dig: null, collect: m.owed, wait: false, chest: m.cache ? { item: m.cache, n: m.caches } : null };
   const next = m.nextMs !== null && m.nextMs > now ? [[t('clanmap.next_map'), left(m.nextMs)]] : [];
   const wants = m.active !== null && (m.active < m.members || m.low) ? [[t('clanmap.hunting'), t('clanmap.of', { n: whole(m.active), of: whole(m.members) })], ...(m.low ? [[t('clanmap.highest'), whole(m.level || 1)]] : [])] : [];
   out.wait = !next.length && !wants.length;
@@ -76,7 +76,8 @@ const nowOf = (cs) => { const n = serverNowOf(cs); return Number.isFinite(n) ? n
 const REACH = 12, WIDE = 756;
 function scrapHtml(s, i, k, whole_, low) {
   const wide = Math.round(WIDE / k), at = Math.round(i * WIDE / k) - REACH, says = s.fact ? '<small>' + esc(factName(s.fact)) + '</small><b>' + esc(sayFact(s.fact, s.value)) + '</b>' : '<small>' + esc(t('clanmap.not_shared')) + '</small>';
-  return '<div class="so-scrap' + (s.shared || whole_ ? ' is-in' : '') + (s.fact ? '' : ' is-dark') + (s.me ? ' is-me' : '') + '" style="left:' + at + 'px;width:' + (wide + 2 * REACH) + 'px;background-image:url(assets/ui/iron/social/torn-' + k + (low ? '-low' : '') + '.png' + STAMP + ');background-position-x:' + -i * (wide + 2 * REACH) + 'px">'
+  const css = ['left:' + at + 'px', 'width:' + (wide + 2 * REACH) + 'px', 'background-image:' + 'url(' + 'assets/ui/iron/social/torn-' + k + (low ? '-low' : '') + '.png' + STAMP + ')', 'background-position-x:' + -i * (wide + 2 * REACH) + 'px'].join(';');
+  return '<div class="so-scrap' + (s.shared || whole_ ? ' is-in' : '') + (s.fact ? '' : ' is-dark') + (s.me ? ' is-me' : '') + '" style="' + css + '">'
     + says + '<span>' + esc(s.name || '') + '</span></div>';
 }
 const headOf = (id) => { const p = headPathFor(id); return p ? p + STAMP : ''; };
@@ -104,7 +105,7 @@ export function patchMap(host, ctx, st, m, card, foot, chatBtn) {
   const picked = p.pick && p.stand === 'open' ? IK.sec(monsterName(p.pick.id)) + (p.mine && p.mine.foe === p.pick.id ? IK.bar('job', p.mine.kills ? p.mine.have / p.mine.kills : 0, verdictWords(p.mine)) : '')
     + rowsHtml([...foeRows(p.pick), ...(p.mine && p.mine.foe === p.pick.id ? [] : [p.pick.out ? [t('clanmap.ruled_out'), '✓'] : [t('clanmap.to_dig'), whole(p.pick.kills)]])]) : '';
   draw(host.querySelector('.so-cm-side'), IK.sec(t('clanmap.tab')) + (p.chest && p.grounds.length ? IK.row(t('clanmap.reward'), t('clanmap.chest_value', { item: itemName(p.chest.item), n: whole(p.chest.n) }), { attrs: { title: t('clanmap.chest_for') } }) : '') + rowsHtml(p.facts) + (p.stand !== 'open' && p.wait ? '<p class="so-none">' + esc(t('clanmap.waiting')) + '</p>' : '') + picked);
-  const btn = (words, act, o = {}) => IK.btn(words, { act, off: st.pending || o.off, primary: o.primary, attrs: o.attrs });
+  const btn = (words, act, o = /** @type {{ off?: boolean, primary?: boolean, attrs?: any }} */ ({})) => IK.btn(words, { act, off: st.pending || o.off, primary: o.primary, attrs: o.attrs });
   foot(chatBtn + (p.dig ? btn(t(p.dig.old ? 'clanmap.change_dig' : 'clanmap.start_dig'), 'cm-dig', { off: p.dig.off, primary: !p.share && !p.collect, attrs: { 'data-id': p.dig.foe.id } }) : '')
     + (p.share ? btn(t(p.share > 1 ? 'clanmap.share' : 'clanmap.share_one'), 'cm-share', { primary: !p.collect }) : '') + (p.collect ? btn(t('clanmap.collect'), 'cm-collect', { primary: true }) : ''));
 }

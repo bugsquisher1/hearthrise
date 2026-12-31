@@ -277,12 +277,17 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('ST-8')) for (const [width, height, both, lang] of [[1366, 641, true], [1280, 593, true], [1366, 768, true], [1093, 614, false], [1366, 641, true, 'pt-BR'], [1366, 641, true, 'pl-PL'], [1280, 593, true, 'en']]) {
       /* with a language the party is on its hunt, whose plate and action bar take 180 px more */
-      const at = ' at ' + width + 'x' + height + (lang ? ' in a hunt, ' + lang : ''), { ctx, page, errors, up } = await open({ viewport: { width, height: height === 768 ? 900 : height }, before: async (pg) => { await iron(pg); if (height === 768) await pg.addInitScript(() => { const set = window.setInterval, beats = window.__beats = []; window.setInterval = (f, ms, ...a) => { if (ms === 250) beats.push(f); return set(f, ms, ...a); }; }); if (lang && lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: lang ? onHunt : account, shippedFonts: true });
+      const at = ' at ' + width + 'x' + height + (lang ? ' in a hunt, ' + lang : ''), { ctx, page, errors, up } = await open({ viewport: { width, height: height === 768 ? 900 : height }, before: async (pg) => { await iron(pg); if (height === 768) await pg.addInitScript(() => { const set = window.setInterval, beats = window.__beats = []; window.setInterval = (f, ms, ...a) => { if (ms !== 250) return set(f, ms, ...a); beats.push(f); return set(() => { if (!window.__hold) f(); }, ms); }; }); if (lang && lang !== 'en') await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: lang ? onHunt : account, shippedFonts: true });
       if (!up || !(lang ? await openWin(page, 't', 'storage') && await wait(page, (b) => !!document.querySelector(b + '.iv-store button'), B, 6000) : both ? await openStore(page) : await openWin(page, 't', 'storage'))) fails.push('ST-8 T did not open Storage' + (both ? ' with the Inventory' : '') + at);
       else {
         await page.waitForTimeout(900);
         if (height === 768) {   // the page's own beat (every 250 ms: ../src/shell/shell.js patchComponents) lands between the browser's new size and the shell's pass, as it does now and then on a busy machine
-          await page.evaluate(() => { const c = new MessageChannel(); c.port1.onmessage = () => { if (innerHeight === 768) window.__beats.forEach((f) => f()); else c.port2.postMessage(0); }; c.port2.postMessage(0); });
+          await page.evaluate(() => {   // played, never waited for: one beat reads the new height before any pass, and no other comes until the browser says it resized
+            const was = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+            window.__hold = true; addEventListener('resize', () => { window.__hold = false; }, { once: true });
+            Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => 768 });
+            try { window.__beats.forEach((f) => f()); } finally { Object.defineProperty(window, 'innerHeight', was); }
+          });
           await page.setViewportSize({ width, height }); await page.waitForTimeout(900);   // it has room over the menu in its shorter form, and takes it
         }
         await shot(page, 'storage-iron-low-' + width + 'x' + height + (lang ? '-hunt-' + lang : ''));

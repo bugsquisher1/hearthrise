@@ -134,10 +134,10 @@ export function groundLines(cs, hunt) {
   for (const x of eventsNow(cs)) {
     if (!gains(x.e) || !reaches(x.e, hunt)) continue;
     if (!ON.has(x.state)) {
-      if (x.e.dial === 'findPm' && x.e.startsMs - x.ref <= LIVE_EVENT_SHOWN.nextDays * DAY_MS) out.push({ id: x.e.id, head: fill(x.w.next, x), plain: true, tail: t('events.starts_in', { left: timeLeft(x.e.startsMs - x.ref) }) });
+      if (x.e.dial === 'findPm' && x.e.startsMs - x.ref <= LIVE_EVENT_SHOWN.nextDays * DAY_MS) out.push({ id: x.e.id, head: fill(x.w.next, x), plain: true, own: true, tail: t('events.starts_in', { left: timeLeft(x.e.startsMs - x.ref) }) });
       continue;
     }
-    out.push({ id: x.e.id, head: fill(x.w.page, x), plain: false,
+    out.push({ id: x.e.id, head: fill(x.w.page, x), plain: false, own: x.e.scope.includes(hunt),
       tail: t('events.ends_in', { left: timeLeft(x.e.endsMs - x.ref) }) });
   }
   return out;

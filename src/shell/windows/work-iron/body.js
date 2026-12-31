@@ -88,12 +88,11 @@ function build(root) {
     + '<div class="wk-main"><div class="wk-left">'
     + IK.sec('', { cls: 'wk-jobs-h' }) + '<ul class="wk-jobs" role="listbox"></ul>'
     + IK.sec('', { cls: 'wk-prog-h' }) + '<div class="wk-prog"><p class="wk-prog-l"><b class="wk-prog-level"></b><span class="wk-prog-xp"></span></p>'
-    + '<div class="ik-bar xp wk-prog-bar"><i></i><i class="wk-gain" aria-hidden="true"></i></div><p class="wk-prog-next"></p><p class="wk-prog-gain"></p></div>'
+    + '<div class="ik-bar xp wk-prog-bar"><i></i><i class="wk-gain" aria-hidden="true"></i></div><p class="wk-prog-next"></p></div>'
     + IK.sec(t('bench.station'), { cls: 'wk-bench-h' }) + '<div class="wk-bench-now"><p class="wk-bn-l"><b class="wk-bn-name"></b><span class="wk-bn-tier"></span></p>'
     + '<div class="wk-steps" aria-hidden="true"></div><p class="wk-bn-next"></p><p class="wk-bn-all">' + IK.btn(t('bench.all_stations'), { act: 'wtiers', link: true, cls: 'wk-link' }) + '</p></div>'
     + '</div><div class="wk-board"></div></div>' + afterHtml()
-    + '<div class="wk-foot"><span class="wk-coin"><i class="wk-coin-i" aria-hidden="true"></i><b class="wk-purse"></b></span><i class="ik-vdiv" aria-hidden="true"></i>'
-    + '<span class="wk-dayw"></span>' + IK.btn(t('bench.buy_time'), { act: 'wblocks', cls: 'wk-buytime' }) + '<i class="ik-vdiv" aria-hidden="true"></i><span class="wk-resets"></span><span class="wk-gap"></span>'
+    + '<div class="wk-foot"><span class="wk-dayw"></span>' + IK.btn(t('bench.buy_time'), { act: 'wblocks', cls: 'wk-buytime' }) + '<i class="ik-vdiv" aria-hidden="true"></i><span class="wk-resets"></span><span class="wk-gap"></span>'
     + '<span class="wk-goes">' + esc(t('bench.goes_to_storage')) + '</span>' + afterPress() + '</div>'
     + '<div class="wk-blocks" hidden>' + workBlocksPaneHtml() + '</div>'
     + '<section class="hw-hallmark" hidden></section>'
@@ -211,9 +210,6 @@ function patchProg(root, ctx, st, trade, gain) {
     markup(next, esc(t('bench.next_unlock_n')) + ' <b' + tipAttrs(esc(lead.face)) + '>' + esc(name) + '</b>' + (lead.quote && ['band_locked', 'bench_locked'].includes(lead.quote.error) ? '<small class="wk-gate">' + esc(shutWords(st.cs, lead)) + '</small>'
       : ' ' + esc(t('bench.next_at_level', { level: whole(lead.rLevel) }))));
   } else markup(next, tr ? esc(t('bench.next_none')) : '');   // markup only: paint.js keeps text() and markup() apart, and a mix skips a redraw
-  const gw = prog.querySelector('.wk-prog-gain');
-  markup(gw, gain ? esc(t('bench.job_gain', { xp: whole(gain.xp) })) + (gain.to > gain.from ? ' <b class="is-up">' + esc(t('bench.then_rise', { from: whole(gain.from), to: whole(gain.to) })) + '</b>' : '') : '');
-  prop(gw, 'hidden', !gain);
 }
 
 /* THE WORKSTATION: a making trade's bench, its tier of how many, the steps, and the next tier with its Level, the server's price and Upgrade;
@@ -292,9 +288,8 @@ export function patchIron(root, ctx, st0) {
   patchProg(root, ctx, st, trade, r && !running ? orderXp(st, r) : null);
   patchBench(root, ctx, st, view, trade);
   paintFaces(root, ctx);
-  /* THE FOOT: the purse, the picked hero's work day as the server counts it, run on by its clock while a job works; what is to come is a length */
+  /* THE FOOT: the picked hero's work day as the server counts it, run on by its clock while a job works; what is to come is a length */
   const srv = serverNowOf(cs), now = Number.isFinite(srv) ? srv : Date.now(), left = st.day ? workDayLeftAt(cs, now) : null;
-  text(root.querySelector('.wk-purse'), st.gold !== null ? whole(st.gold) : '');
   markup(root.querySelector('.wk-dayw'), !st.day ? '' : esc(t('bench.day_hero', { name: nameOf(cs) || '' })) + ' <b>' + esc(left > 0 ? span(left) : t('bench.day_none')) + '</b>');
   markup(root.querySelector('.wk-resets'), st.day ? esc(t('bench.resets_in')) + ' <b>' + esc(span((Math.floor(now / 86400000) + 1) * 86400000 - now)) + '</b>' : '');
   prop(root.querySelector('.wk-blocks'), 'hidden', !view.blocks);

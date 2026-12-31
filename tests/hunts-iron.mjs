@@ -347,12 +347,14 @@ async function checks(overrides, shots, opts) {
         if (viewport.width === 2560 && r.win.w < 2000) fails.push('HU-1 the window is ' + r.win.w + ' px wide' + size);
         if (!(await seen(page, '.hf-pen'))) fails.push('HU-3 what a death takes is not under Bold on ' + tab + size);
       }
-      /* on a ground never hunted, the words over the bar say where heroes can die */
+      /* what Depth is isn't told again to a party that hunts: the plates say where heroes can die (Tyler, 2026-12-31) */
       await page.click(W + '[data-hs-act="hd-tab"][data-tab="overview"]');   // its words are written while its page is in view
       if (!(await pick(page, 'bellstone_cut'))) fails.push('HU-3 CONTROL: a ground never hunted did not open' + size);
       await page.waitForTimeout(400);
       const told = await page.evaluate((w) => { const e = document.querySelector(w + '.hd-intro'); return e.getClientRects().length ? e.textContent : 'not in view'; }, W);
-      if (!/Heroes can die only past Depth 25\./.test(told)) fails.push('HU-3 the words over the Depth bar leave out where heroes can die' + size + ': ' + told.slice(0, 120));
+      if (told !== 'not in view') fails.push('HU-3 a ground never hunted tells a party that hunts what Depth is' + size + ': ' + told.slice(0, 120));
+      const plates = await page.evaluate((w) => document.querySelector(w + '.hf-risks').textContent, W);
+      if (!/No Deaths/.test(plates) || !/Death Possible/.test(plates)) fails.push('HU-3 the Depth Limit leaves out where heroes can die' + size + ': ' + plates.slice(0, 120));
       for (const { region } of HUNT_CHART) {
         await page.click(W + '.hmap-tab[data-region="' + region + '"]');
         await page.waitForTimeout(500);
@@ -1090,7 +1092,7 @@ async function checks(overrides, shots, opts) {
           const cells = [...document.querySelectorAll(q + '.hf-pen span')].map((e) => { const k = document.createRange(); k.selectNodeContents(e); return k.getBoundingClientRect(); }).filter((b) => b.width), pen = box(one('.hf-pen'));
           const laid = [...document.querySelectorAll(q + '.hw-hd-foot button, ' + q + '.hw-limit-set')].filter((e) => e.getClientRects().length && !one('.hf-pen').contains(e)).filter((e) => { const b = box(e); return b.left < pen.right - 1 && b.right > pen.left + 1 && b.top < pen.bottom - 1 && b.bottom > pen.top + 1; }).map((e) => e.textContent);
           return { page: ['.dp-bar', '.dp-ends', '.hd-read'].filter((s) => !inside(one(s), v)), foot: ['.hf-pen', '.hf-risks', '.hw-hunt-enter'].filter((s) => !inside(one(s), win)), laid,
-            cut: [...document.querySelectorAll(q + '.hf-risk-go span, ' + q + '.hd-now > b')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent), close: cells.filter((b, i) => i && b.left < cells[i - 1].right + 4).length };
+            cut: [...document.querySelectorAll(q + '.hf-risk-go span')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent), close: cells.filter((b, i) => i && b.left < cells[i - 1].right + 4).length };
         }, W.trim() + ' ');
         await shot(page, 'hunts-iron-bold-' + w + '-' + lang);
         if (r.page.length || r.foot.length || r.laid.length || r.cut.length || r.close) fails.push(at + ' reads ' + JSON.stringify(r));
@@ -1307,8 +1309,8 @@ async function checks(overrides, shots, opts) {
       const read = () => page.evaluate((w) => ({ note: document.querySelector(w + '.hd-note').textContent, at: document.querySelector(w + '.hd-read b').textContent }), W);
       if (!it.ok || !(await pick(page, 'mosslight_glade')) || !(await wait(page, (q) => !!document.querySelector(q) && !!document.querySelector(q).dpBar, bar, 8000))) fails.push('HU-36 CONTROL: the window did not open');
       else {
-        const was = await read(), n = (/^The next hunt starts at Depth (\d+)\.$/.exec(was.note) || [])[1];
-        if (!n || was.at !== 'Depth ' + n) fails.push('HU-36 the bar says ' + JSON.stringify(was));
+        const was = await read(), n = await page.evaluate((w) => (/^\d+/.exec(document.querySelector(w + '[data-read="start"] b').textContent) || [])[0], W);
+        if (!n || was.note || was.at !== 'Depth ' + n) fails.push('HU-36 the bar says ' + JSON.stringify(was));
         await page.click(bar + ' canvas', { position: { x: 6, y: 8 } });
         const over = await read();
         if (over.at !== 'Depth 1' || over.note === was.note) fails.push('HU-36 a hover reads ' + JSON.stringify(over));
@@ -1450,7 +1452,7 @@ const MUTANTS = [
   ['HU-34 the leader can remove itself', 'src/shell/windows/hunt-iron-acts.js', '&& at.me !== p.me &&', '&&'],
   ['HU-35 the press serves the first hero alone', 'src/shell/windows/hunt-ready.js', "if (!r || !r.ok) return r || { ok: false, error: 'network' };", "return r || { ok: false, error: 'network' };"],
   ['HU-36 the bar takes a press again', 'src/shell/windows/hunts-depth.js', 'tip: (d) => depthTip(f, d, tipLine(previewWords(f))) };', 'pick: () => {}, tip: (d) => depthTip(f, d, tipLine(previewWords(f))) };'],
-  ['HU-36 it says nothing of the next hunt', 'src/shell/windows/hunts-depth.js', "f.live && visited ? '' : t('depth.starts', { n: at0 })", "''"],
+  ['HU-36 the line under it says the Starting Depth again', 'src/shell/windows/hunts-depth.js', "at !== at0 ? aside : ''", 'aside'],
   ['HU-33 the food opens the tab last used', 'src/shell/windows/hunt-iron-prep.js', "openSlot(to, Number(at), k === 'shot' ? 'spells' : 'food');", "openSlot(to, 19, 'spells');"],
   ['HU-31 the party\'s two lines are not on the page', 'src/shell/windows/hunt-after-pane.js', 'const p = v.road ? partyMembershipOf(ctx.character) : null,', 'const p = null,'],
   ['HU-13 the arrow never shows', 'src/styles/hunts-iron.css', '.is-iron .is-more .hf-more { display: grid;', '.is-iron .is-more .hf-more { display: none;'],
@@ -1463,7 +1465,7 @@ const MUTANTS = [
   ['HU-26 the danger stands on Steady', 'src/shell/windows/hunts-depth.js', "risk === 'bold' || earlyOf(hunt) ? hunt : ''", 'hunt'],
   ['pure: HU-26 a ground with no danger has one', 'src/shell/windows/danger-words.js', "from + 1 }) : '';", "from + 1 }) : 'Danger';"],
   ['HU-26 the bar stops at Depth 20', 'src/shell/windows/depth-bits.js', '  return { of, limit, levels,', '  return { of: DEPTHS, limit, levels,'],
-  ['HU-3 the bar\'s words name the wrong Depth', 'src/shell/windows/hunts-depth.js', "t('depth.intro', { n: SAFE_DEPTH })", "t('depth.intro', { n: 20 })"],
+  ['HU-3 a party that hunts is told what Depth is again', 'src/shell/windows/hunts-depth.js', "'hidden', !fresh)", "'hidden', visited)"],
   ['HU-3 every Risk shows what a death takes', 'src/shell/windows/hunt-facts.js', "patchPenalty(det, pen, all.risk === 'bold');", 'patchPenalty(det, pen, true);'],
   ['HU-4 a ground with no record shows the record\'s place', 'src/shell/windows/hunts-depth.js', "prop(box.querySelector('.hd-perf-none'), 'hidden', any);", "prop(box.querySelector('.hd-perf-none'), 'hidden', true);"],
   ['HU-19 the Risk\'s answer runs down over the plates and the press', 'src/styles/hunts-iron.css', 'bottom: auto; border: 0; box-shadow: none; ', ''],
@@ -1505,7 +1507,7 @@ const MUTANTS = [
   ['HU-10 a Fine piece is not its base obtained', 'src/session/hunt-records.js', '.map(baseOfCut)', ''],
   ['HU-23 the world boss stands on one tab alone', 'src/shell/windows/hunts-iron.js', "</p>' + v.event", "</p>'"],
   ['HU-23 his two presses take a row each', 'src/styles/hunts-iron.css', '.hw-boss-go { order: 1; grid-column: 1 / -1; display: flex;', '.hw-boss-go { order: 1; grid-column: 1 / -1; display: grid;'],
-  ['HU-23 the weekend stands under the depths and the records', 'src/shell/windows/hunt-iron-page.js', "'<div class=\"hw-hd-events\"></div>' + nowBarHtml() + threatHtml() + '<p class=\"hw-hunt-warn\"></p>' + depthSectionHtml() + perfHtml()", "nowBarHtml() + threatHtml() + '<p class=\"hw-hunt-warn\"></p>' + depthSectionHtml() + perfHtml() + '<div class=\"hw-hd-events\"></div>'"],
+  ['HU-23 the weekend stands under the depths and the records', 'src/shell/windows/hunt-iron-page.js', "'<div class=\"hw-hd-events\"></div>' + threatHtml() + '<p class=\"hw-hunt-warn\"></p>' + depthSectionHtml() + perfHtml()", "threatHtml() + '<p class=\"hw-hunt-warn\"></p>' + depthSectionHtml() + perfHtml() + '<div class=\"hw-hd-events\"></div>'"],
   ['HU-23 the Loot tab prints any day\'s chances', 'src/shell/windows/hunt-loot.js', 'findsOn(ctx.character)[hunt] || 1', '1'],
   ['HU-10 no answer reads as nothing obtained', 'src/shell/windows/hunt-loot.js', ': v.log ? t(', ": true ? ((v.log = v.log || { items: new Set() }), 0) || t("],
   ['HU-10 the supply cost is the profit', 'src/session/hunt-sections.js', 'supplyH: int(b.supply_h)', 'supplyH: int(b.balance_h)'],

@@ -18,7 +18,6 @@ export const DEPTH_TEXT = Object.freeze({
   intro: 'Your party advances when fights go well and retreats when overwhelmed. Deeper hunts bring stronger enemies and greater rewards. Heroes can die only past Depth {n}.',
   returns: 'Your last hunt ended at Depth {last}. Your party will return at Depth {start} and advance automatically.',
   returns_whole: 'Your full party last hunted together at Depth {last}. It will return at Depth {start} and advance automatically.',
-  starts: 'The next hunt starts at Depth {n}.',
   add_all: 'Add to All Action Bars',
   stays_start: 'Preview only. Starting Depth stays {at}.',
   stays_now: 'Preview only. Current Depth stays {at}.',

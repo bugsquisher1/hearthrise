@@ -262,7 +262,6 @@ export const IRONHUD_TEXT = Object.freeze({
   wait: 'No statistics yet.',
   slot_empty: 'Empty Slot',
   base: 'Base XP/h',
-  income: 'Gold and Loot/h',
   by_skill: 'XP by Skill',
   taken_by: 'Damage Taken by Creature',
   taken_type: 'Damage Taken by Type',
@@ -279,7 +278,6 @@ export const IRONHUD_TEXT = Object.freeze({
   gold: 'Gold Collected',
   loot: 'Loot Value',
   cost: 'Supply Cost',
-  cost_h: 'Supply Cost/h',
   healed: 'Healing Done',
   dealt: 'Damage Dealt',
   /* a hero's hover in the top bar */

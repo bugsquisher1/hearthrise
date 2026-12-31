@@ -13,7 +13,6 @@ export const DEPTH = Object.freeze({
   start: 'Początkowa Głębia',
   intro: 'Drużyna schodzi głębiej, gdy walki idą dobrze, i wycofuje się, gdy wróg ma przewagę. Głębsze polowania to silniejsi wrogowie i większe nagrody. Bohaterowie mogą zginąć dopiero głębiej niż na Głębi {n}.',
   returns: 'Ostatnie polowanie skończyło się na Głębi {last}. Drużyna wróci na Głębię {start} i będzie sama schodzić głębiej.',
-  starts: 'Następne polowanie zaczyna się na Głębi {n}.',
   add_all: 'Dodaj do wszystkich pasków akcji',
   returns_whole: 'Cała drużyna ostatnio polowała razem na Głębi {last}. Wróci na Głębię {start} i będzie sama schodzić głębiej.',
   stays_start: 'Tylko podgląd. Początkowa Głębia to nadal {at}.',

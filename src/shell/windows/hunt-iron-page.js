@@ -32,7 +32,7 @@ import { stripHtml, patchStrip } from '../presence-strip.js';
 import { PORTRAIT_DIR } from '../../render/creature-sprite.js';
 import { wantArt, paintSprite } from './hunt-detail.js';
 import { factsHtml, threatHtml, barFirst, wholeRows } from './hunt-facts.js';
-import { depthSectionHtml, nowBarHtml, perfHtml } from './hunts-depth.js';
+import { depthSectionHtml, perfHtml } from './hunts-depth.js';
 import { hover, tipCard, tipLine, tipRow, depthFacts } from './depth-bits.js';
 import { patchCrown } from './hunt-crown.js';
 import { DEPTHS } from '../../data/danger.js';
@@ -57,7 +57,7 @@ export function ironPageHtml(v) {
     + '<nav class="hw-hd-tabs" role="tablist">' + PAGE_TABS.map((k) => '<button type="button" role="tab" class="hw-hd-tab" data-hs-act="hd-tab" data-tab="' + k + '" aria-selected="false">'
       + esc(t('hunts.tab_' + k)) + '</button>').join('') + '<button type="button" class="hw-hd-tab is-go" data-hs-act="to-ready">' + esc(t('hunts.tab_prepare')) + '</button></nav>'
     + '<div class="hw-hd-page" data-tab="overview">'
-    + pane('overview', '<div class="hw-hd-events"></div>' + nowBarHtml() + threatHtml() + '<p class="hw-hunt-warn"></p>' + depthSectionHtml() + perfHtml() + '<p class="hw-hd-theme"></p><p class="hw-hd-side" hidden><span class="hw-fx-mark" aria-hidden="true"></span><span class="hw-hd-side-name"></span></p>'
+    + pane('overview', '<div class="hw-hd-events"></div>' + threatHtml() + '<p class="hw-hunt-warn"></p>' + depthSectionHtml() + perfHtml() + '<p class="hw-hd-theme"></p><p class="hw-hd-side" hidden><span class="hw-fx-mark" aria-hidden="true"></span><span class="hw-hd-side-name"></span></p>'
       + stripHtml() + '<p class="hw-hunt-party" hidden></p>' + factsHtml())
     + pane('creatures', h4('depth.spawns') + '<div class="hi-trio" tabindex="0">' + SPAWNS.map(([k, words]) => '<div data-k="' + k + '"><b></b><span>' + esc(t(words)) + '</span></div>').join('') + '</div>'
       + '<div class="hl-sec">' + h4('hunts.tab_creatures') + '<small class="hi-met"></small></div><p class="hi-note hw-hd-foes" hidden></p><ul class="hi-mons"></ul><p class="hi-note hw-hd-bigpull" hidden></p>')
@@ -138,7 +138,7 @@ export function patchIronGround(det, ctx, r, o) {
   prop(sideEl, 'hidden', !pays);
   text(sideEl.querySelector('.hw-hd-side-name'), pays ? t('factions.ground_side', { side: sideName(pays) }) : '');
   if (mark.getAttribute('data-for') !== (pays || '-')) { mark.innerHTML = pays ? factionIconHtml(ctx.glyphs, pays) : ''; attr(mark, 'data-for', pays || '-'); }
-  rows(det.querySelector('.hw-hd-events'), groundLines(cs, r.hunt), {
+  rows(det.querySelector('.hw-hd-events'), groundLines(cs, r.hunt).filter((l) => l.own), {   // an event on every ground is the screen's own line, not this page's (2026-12-31)
     key: (l) => l.id,
     build: () => element(ctx.doc, '<p class="hw-hd-event"><b></b> <span></span></p>'),
     patch: (p, l) => { text(p.querySelector('b'), l.head); text(p.querySelector('span'), l.tail); cls(p, 'is-plain', l.plain); },

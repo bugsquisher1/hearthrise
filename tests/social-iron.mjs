@@ -85,7 +85,7 @@ function server(rpc, iron, lang) {
 
 /* one window standing open with its body, its sheet and its answer in */
 async function up(open, fails, rule, id, env, o = {}) {
-  const srv = server(o.rpc || {}, o.iron !== false, o.lang), r = await open({ viewport: o.viewport || SMALL, before: srv.before, mutateEnv: env, shippedFonts: !!o.fonts, oneHero: false }), page = r.page;
+  const srv = server(o.rpc || {}, o.iron !== false, o.lang), r = await open({ viewport: o.viewport || SMALL, before: srv.before, mutateEnv: env, each: o.each, shippedFonts: !!o.fonts, oneHero: false }), page = r.page;
   const opened = r.up && (KEY[id] ? await openWin(page, KEY[id], id) : (await pressBar(page, id), await waitWin(page, id, 9000)));
   const drawn = opened && (o.iron === false || await wait(page, (q) => { const e = document.querySelector(q + '.so'), f = e && e.querySelector('.so-foot'); return !!f && getComputedStyle(f).display === 'flex' && e.innerText.length > 60; }, w(id), 12000));
   if (!drawn) fails.push(rule + ' CONTROL: ' + id + ' did not open (' + (!r.up ? 'the game was not up' : !opened ? 'no window' : 'its foot or its sheet was missing') + ' at ' + JSON.stringify(o.viewport || SMALL) + ')');
@@ -539,9 +539,9 @@ async function kept(open, fails) {
   if (m.ok) {
     const waits = await m.words('.so-foot');
     if (!/Awaiting Rook/.test(waits)) fails.push('SO-7 a member in town reads ' + JSON.stringify(waits));
-    await m.click('[data-tab="more"]');
-    const rule = await m.words('.so-set');
-    if (!/When Stamina or Supplies Run Out Keep Hunting(?! Everyone)/.test(rule) || !/When a Hero Dies or a Bag Fills Keep Hunting(?! Everyone)/.test(rule) || await m.has('.so-seg')) fails.push('SO-7 a member reads the leader\'s choice as ' + JSON.stringify(rule));
+    /* once each (Tyler, 2026-12-31): the settings are the Party Settings key's, the bars and Stamina are the party's own panel's */
+    const twice = await m.page.evaluate((q) => [...document.querySelectorAll(q + '.so-set > *, ' + q + '.so-seg, ' + q + '.so-seat .ik-bar, ' + q + '.so-seat-r.is-st')].length, w('hunt-party'));
+    if (twice) fails.push('SO-7 the window says again what the party\'s panel holds: ' + twice);
   }
   await m.done();
   const i = await up(open, fails, 'SO-7', 'hunt-party', S.invited);
@@ -642,6 +642,13 @@ async function said(open, fails) {
   }
   await r.done();
   r = await up(open, fails, 'SO-12', 'hunt-party', S.inHunt(S.party({ size: 2, hunting: true })));
+  if (r.ok && await r.has('.so-foot [data-hs-act="so-home"]')) fails.push('SO-12 Leave Hunt stands in the window and in the hunt\'s own bar');
+  await r.done();
+  /* the hero on screen is home, the account's other hero is still out */
+  const kept = (h) => Object.fromEntries(['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events'].map((k) => [k, h[k]]));
+  let hunt = null;
+  r = await up(open, fails, 'SO-12', 'hunt-party', (e) => { hunt = structuredClone(kept(e)); S.party({ size: 2, hunting: true })(e); Object.assign(e, { hero_slots: [0, 1], account: { ...e.account, max_concurrent: 4 } }); e.party.members[0].hunting = false; },
+    { each: (e, slot) => { e.party.self_seat = slot; if (slot === 1) Object.assign(e, structuredClone(hunt), { name: 'Bram' }); } });
   if (r.ok) {
     await r.act('so-home');
     const yes = await r.words('.so-foot [data-hs-act="so-yes"]');

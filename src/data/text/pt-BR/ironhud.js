@@ -252,7 +252,6 @@ export const IRONHUD = {
   wait: 'Ainda sem estatísticas.',
   slot_empty: 'Espaço Vazio',
   base: 'XP/h Base',
-  income: 'Ouro e Espólios/h',
   by_skill: 'XP por Habilidade',
   taken_by: 'Dano Sofrido de Cada Criatura',
   taken_type: 'Dano Sofrido por Tipo',
@@ -267,7 +266,6 @@ export const IRONHUD = {
   gold: 'Ouro Coletado',
   loot: 'Valor dos Espólios',
   cost: 'Custo dos Suprimentos',
-  cost_h: 'Custo dos Suprimentos/h',
   healed: 'Cura Realizada',
   dealt: 'Dano Causado',
   /* a hero's hover in the top bar */

@@ -601,7 +601,8 @@
 :root[data-ui="iron"] .hi-analyzer .ha-stats :is(dt:has(+ [data-stat="balance"]), [data-stat="balance"]) { padding-top: 3px; border-top: 1px solid var(--an-line); }
 :root[data-ui="iron"] .hi-analyzer .ha-stats dt:has(+ [data-stat="balance"]) { margin-right: -10px; }
 /* the headline already says these two */
-:root[data-ui="iron"] .hi-analyzer :is(dt:has(+ [data-stat="perHour.levelXp"]), dt:has(+ [data-stat="perHour.balance"]), [data-stat="perHour.levelXp"], [data-stat="perHour.balance"]) { display: none; }
+/* the headline says the hour: XP, and gold after supplies; what is gained and spent are the Session rows */
+:root[data-ui="iron"] .hi-analyzer :is(dt:has(+ [data-stat="perHour.levelXp"], + [data-stat="perHour.balance"], + [data-stat="perHour.goldAndLoot"], + [data-stat="perHour.waste"]), [data-stat="perHour.levelXp"], [data-stat="perHour.balance"], [data-stat="perHour.goldAndLoot"], [data-stat="perHour.waste"]) { display: none; }
 :root[data-ui="iron"] .hi-analyzer .ha-later { display: none; }
 :root[data-ui="iron"] .hi-analyzer .ha-sec[data-tab="stock"] { display: block; }
 :root[data-ui="iron"] .hi-analyzer[data-tab="loot"] .ha-sec:not([data-tab="loot"], [data-tab="stock"]) { display: none; }

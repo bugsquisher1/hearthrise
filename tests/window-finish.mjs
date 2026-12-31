@@ -9,7 +9,7 @@
 //   WF-1  the Quest Log: the finished quests lead, the page beside them is the one pressed, with its Objective and its Reward in squares; a phone keeps the list
 //   WF-2  on a stack of gear the Item Level and the count share no row of the square ("20×4" read as one number), alone the Item Level keeps the bottom left
 //   WF-3  All Heroes: the worn sets stand level when one hero has upgrades and the others none, and 14 slots are two full rows at 1920
-//   WF-4  Party Settings with no guides beside them: a label and its presses on one line, the presses at the window's right edge
+//   WF-4  the Party window holds no settings, bars or Stamina: the party's panel does; with no guides it is as tall as its plates
 //   WF-6  a page with nothing on it says so in the middle, under the ring: Deaths, Invitations, Recent Fights
 //   WF-7  a window is set down where it stands and lifts off, a centered one too, and rests exactly where the manager put it; with reduced motion it only appears
 //   WF-8  Tamsin stands at her table beside her words on a screen with the height, and never takes it from the tasks on a laptop
@@ -86,11 +86,12 @@ async function checks(overrides, shots, opts) {
       }
     }
     if (runs('WF-4')) {
-      if (!(await openId(page, 'hunt-party')) || !(await wait(page, () => !!document.querySelector('.so-set .so-seg')))) fails.push('WF-4 CONTROL: no Party Settings')
+      if (!(await openId(page, 'hunt-party')) || !(await wait(page, () => document.querySelectorAll('.so-seat:not(.is-empty)').length > 1))) fails.push('WF-4 CONTROL: no party')
       else {
-        const r = await page.evaluate(() => { const g = document.querySelector('.so-guides'), box = document.querySelector('.so-low'), told = box.classList.contains('is-alone') === !g.textContent; g.textContent = ''; box.classList.add('is-alone'); const set = document.querySelector('.so-set').getBoundingClientRect(), low = document.querySelector('.so-low').getBoundingClientRect(); return { told, wide: low.width - set.width, rows: [...document.querySelectorAll('.so-row.is-head')].map((h) => { const a = h.firstElementChild.getBoundingClientRect(), b = h.nextElementSibling.querySelector('.so-seg').getBoundingClientRect(); return [Math.abs((a.top + a.bottom - b.top - b.bottom) / 2), Math.abs(set.right - b.right)]; }) }; });
+        const r = await page.evaluate(() => { const so = document.querySelector('.so-party'), seats = so.querySelector('.so-seats').getBoundingClientRect(), foot = so.querySelector('.so-foot').getBoundingClientRect(); return { again: so.querySelectorAll('.so-seg, .so-seat .ik-bar, .so-seat-r.is-st').length, guides: !!so.querySelector('.so-guides').textContent, gap: foot.top - seats.bottom }; });
         await shot(page, 'window-finish-party');
-        if (!r.told || r.wide > 1 || !r.rows.length || r.rows.some(([off, end]) => off > 4 || end > 1)) fails.push('WF-4 a setting is not one line across the window: ' + JSON.stringify(r));
+        if (r.again) fails.push('WF-4 the Party window says again what the party\'s panel holds: ' + r.again);
+        if (!r.guides && r.gap > 40) fails.push('WF-4 the Party window stands half empty: ' + r.gap);
       }
     }
     if (runs('WF-5')) {
@@ -205,7 +206,9 @@ const MUTANTS = [
   ['WF-2 the Item Level stays in the count\'s row', 'src/styles/iron.css', '.gm-il { bottom: auto; top: calc(2 * var(--m-ap)); }', '.gm-il { }'],
   ['WF-3 a hero with no upgrades keeps no room', 'src/styles/all-heroes.css', '.ah-upw[hidden] { display: block; }', '.ah-upw[hidden] { }'],
   ['WF-3 the squares stand 4 px apart again', 'src/styles/all-heroes.css', 'justify-content: center; column-gap: var(--m-ap); }', 'justify-content: center; }'],
-  ['WF-4 the settings keep half the window', 'src/styles/iron-social.css', '.so-low.is-alone { grid-template-columns: minmax(0, 1fr); }', '.so-low.is-alone { }'],
+  ['WF-4 the settings stand in the window too', 'src/shell/windows/party-iron.js', 'sets = many && phoneLook(ctx.doc)', 'sets = many'],
+  ['WF-4 the plates keep the panel\'s bars', 'src/shell/windows/party-iron.js', "c.p && !phoneLook(ctx.doc) ? '' : meter", "false ? '' : meter"],
+  ['WF-4 the window stands half empty', 'src/styles/iron-social.css', '.so-party[data-bare][data-tab="party"] { height: auto; }', '.so-party[data-bare][data-tab="party"] { }'],
   ['WF-6 Deaths is a line in its corner', 'src/styles/iron-character.css', '.ic-deaths > .ic-mut:only-child { display: grid;', '.ic-deaths > .ic-was-here { display: grid;'],
   ['WF-7 a centered window pops in', 'src/styles/iron.css', '.hs-win.is-entering { animation: ik-in', '.hs-win:not(.is-modal).is-entering { animation: ik-in'],
   ['WF-15 the browser draws the lists', 'src/styles/iron.css', '.hh-select { appearance: none; padding-right: 26px;', '.hh-select { padding-right: 26px;'],

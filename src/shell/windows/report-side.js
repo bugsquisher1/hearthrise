@@ -81,10 +81,10 @@ export function dressReport(root, ctx) {
   seals.append(make('<ul class="rp-shelf"></ul>'), make('<div class="rp-rows"></div>'), make('<p class="rp-seals-what" hidden></p>'));
   const deaths = sec('rp-deaths', t('sheet.deaths'));
   deaths.append(make('<ul class="rp-falls"></ul>'), make('<div class="rp-rows rp-after"></div>'), left.querySelector('.hsum-why'));
-  const loot = sec('rp-loot', t('summary.rp_loot'), '<b class="rp-tot"></b>');
+  const loot = sec('rp-loot', t('summary.rp_loot'));
   loot.append(make('<ul class="rp-shelf"></ul>'), make('<div class="rp-act"><span><b></b><small></small><small class="rp-held"></small></span><span class="rp-does">' + cacheOpenHtml() + '<button type="button" class="hh-tool" data-hs-act="rare-don" hidden>' + t('controls.equip') + '</button><button type="button" class="hh-tool" data-hs-act="rare-stow">' + t('controls.deposit') + '</button></span></div>'));
   loot.append(make('<div class="rp-rows rp-stored"></div>'), make('<div class="rp-more"><button type="button" class="hh-tool" data-hs-act="rare-don-all" hidden>' + t('details.equip_all') + '</button><button type="button" class="hh-tool rp-ups" hidden></button></div>'));
-  const net = sec('rp-net', t('summary.ir_fig_gold'), '<b class="rp-tot"></b>');
+  const net = sec('rp-net', t('summary.ir_fig_gold'));
   net.append(make('<div class="rp-rows"></div>'));
   const facts = sec('rp-facts', t('early.nx_stats'));
   facts.append(make('<div class="rp-rows"></div>'));
@@ -354,7 +354,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
       const has = here && holds(r)[0] || null, to = plans.get(r.it);
       if (!town || !town.waits) markSquare(b, ctx, has, { id: r.it, eq: !!gone }, to && !gone ? { use: to.hero === has ? 'up' : 'who', hero: to.hero } : null);   // a piece that went is no upgrade here, nor spare
     } });
-  text(sec2.querySelector('.rp-tot'), sums && sums.loot > 0 ? gold(sums.loot) : ''); cls(sec2, 'is-cached', kept.some((r) => !!cacheGroundOf(r.it))); cls(sec2, 'is-long', kept.some((r) => itemName(r.it).length > NAME_CHARS || (r.use[0] || '').length > USE_CHARS));
+  cls(sec2, 'is-cached', kept.some((r) => !!cacheGroundOf(r.it))); cls(sec2, 'is-long', kept.some((r) => itemName(r.it).length > NAME_CHARS || (r.use[0] || '').length > USE_CHARS));
   const pick = kept.find((r) => r.it === st.loot), act = sec2.querySelector('.rp-act'), stow = act.querySelector('[data-hs-act="rare-stow"]'), own = pick ? holds(pick) : [], mine = here ? own : [], many = pick ? (pick.sent ? pick.n : count(pick)) : 0, sent = kept.filter((r) => r.sent);
   /* a cache opens as it does in the Inventory, from an older hunt's report too (./report-cache.js) */
   const gone = pick ? wentTo(pick) : null;
@@ -383,7 +383,6 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   /* ── Net Profit and what else is worth a line ── */
   const net = left.querySelector('.rp-net'), high = left.querySelector('.rp-high');
   prop(net, 'hidden', !sums || sums.coins === null || (!!end && end.kind === 'train'));
-  text(net.querySelector('.rp-tot'), blank ? '\u2014' : sums && sums.net !== null ? gold(sums.net) : '');
   factRow(net.querySelector('.rp-rows'), doc, !blank && sums && sums.coins !== null ? [[t('ironhud.gold'), signed(sums.coins)], fin(sums.loot) ? [t('ironhud.loot'), signed(sums.loot)] : null, [t('ironhud.cost'), signed(-sums.spent)]] : []);
   /* (the boss the report is headed by is no second line) */
   const lines = [...(end ? [] : lastLines(ctx, cur && (cards.get(cs.slot) || cur), () => ctx.refresh('hunt-summary'))), ...highlightsOf(cur && (cards.get(cs.slot) || cur), cards, heroes)].filter(([, name]) => !beat || name !== MONSTERS[beat].name);

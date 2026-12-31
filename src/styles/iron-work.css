@@ -87,7 +87,7 @@
 :root[data-ui="iron"] .wk-prog-bar { position: relative; margin: calc(2.5 * var(--m-ap)) 0; }
 :root[data-ui="iron"] .wk-gain { position: absolute; top: 0; bottom: 0; box-sizing: border-box; border: 1px solid var(--k-bronze-d); background: repeating-linear-gradient(135deg, var(--k-bronze-d) 0 1px, transparent 1px 5px); opacity: .9; animation: wk-gain 1.6s ease-in-out infinite; }   /* to come, so hollow: full gold beside "0 / 314 XP" read as done */
 @keyframes wk-gain { 0%, 100% { opacity: .9; } 50% { opacity: .5; } }
-:root[data-ui="iron"] .wk-prog :is(.wk-prog-next, .wk-prog-gain) { font: 500 var(--t-small)/1.35 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
+:root[data-ui="iron"] .wk-prog > .wk-prog-next { font: 500 var(--t-small)/1.35 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
 :root[data-ui="iron"] .wk-prog b { color: var(--k-ink); }
 :root[data-ui="iron"] .wk-prog .is-up, :root[data-ui="iron"] .wk .is-up { color: var(--k-gain); }
 :root[data-ui="iron"] .wk-gate { display: block; color: var(--k-warn); }
@@ -249,8 +249,6 @@
 
 /* ── THE FOOT: the purse, the hero's work time, what more of it costs, when the day turns, where goods go ── */
 :root[data-ui="iron"] .wk-foot { display: flex; align-items: center; gap: calc(5 * var(--m-ap)); margin-top: calc(4 * var(--m-ap)); padding-top: calc(2 * var(--m-ap)); box-shadow: inset 0 1px 0 var(--k-rule-dark); font: 500 var(--t-body)/1.3 var(--f-ui); }
-:root[data-ui="iron"] .wk-coin { display: flex; align-items: center; gap: calc(3 * var(--m-ap)); color: var(--k-value); font-variant-numeric: lining-nums tabular-nums; }
-:root[data-ui="iron"] .wk-coin-i { width: 16px; height: 16px; background: url('../../assets/icons/gold.svg') center / contain no-repeat; }
 :root[data-ui="iron"] :is(.wk-dayw, .wk-resets, .wk-goes) { white-space: nowrap; font-size: var(--t-small); font-variant-numeric: lining-nums; color: var(--k-label); }
 /* on a laptop the long line takes a second one in place of running past the edge (Portuguese, 2026-12-30) */
 :root[data-ui="iron"] .wk-goes { min-width: 0; white-space: normal; text-align: right; text-wrap: balance; }
@@ -328,7 +326,7 @@
   :root[data-ui="iron"] .wk-job { padding-block: var(--m-ap); }
   :root[data-ui="iron"] .wk-left > :is(.wk-prog-h, .wk-bench-h) { margin-top: calc(3 * var(--m-ap)); }
   /* more room for the job list at 1366x768 (assembly review): the tier steps repeat "Tier 1 of 5" beside them, and the job's XP is on the board's Skill XP row */
-  :root[data-ui="iron"] .wk-steps, :root[data-ui="iron"] .wk-prog-gain { display: none; }
+  :root[data-ui="iron"] .wk-steps { display: none; }
   :root[data-ui="iron"] .wk-tn { letter-spacing: 0; }
   :root[data-ui="iron"] .wk-crew .ik-sock { width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-cw { grid-template-columns: calc(20 * var(--m-ap)) minmax(0, 1fr); }
@@ -504,7 +502,7 @@
    What the job adds to the Level is the order's Skill XP row */
 @container wk (min-width: 1380px) and (min-height: 390px) and (max-height: 560px) {
   :root[data-ui="iron"] .wk-crew .ik-sock { width: calc(18 * var(--m-ap)); height: calc(18 * var(--m-ap)); }
-  :root[data-ui="iron"] .wk-crew .ik-bar, :root[data-ui="iron"] .wk-prog-gain { display: none; }
+  :root[data-ui="iron"] .wk-crew .ik-bar { display: none; }
   :root[data-ui="iron"] .wk-rack { margin-top: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-main { margin-top: 0; }
   :root[data-ui="iron"] .wk-foot { margin-top: calc(2 * var(--m-ap)); }

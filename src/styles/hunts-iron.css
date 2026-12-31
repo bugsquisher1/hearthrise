@@ -215,10 +215,6 @@
 :root[data-ui="iron"] .is-iron .hf-row dd[data-tone="warn"] { color: var(--k-warn); }
 :root[data-ui="iron"] .is-iron .hf-row dd[data-tone="gold"] { color: var(--k-gold); }
 :root[data-ui="iron"] .is-iron .hf-row dd[data-tone="sub"] { font-weight: 500; color: var(--k-tab-n); }
-/* the hunt under way, over another ground's page */
-:root[data-ui="iron"] .is-iron .hd-now:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: calc(4 * var(--m-ap)); align-items: baseline; width: 100%; margin: 0 0 calc(4 * var(--m-ap)); padding: 0 var(--m-ap); border: 0; background: none; cursor: pointer; text-align: left; white-space: nowrap; font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-tab-n); font-variant-numeric: lining-nums tabular-nums; }
-:root[data-ui="iron"] .is-iron .hd-now > b { overflow: hidden; text-overflow: ellipsis; color: var(--k-ember-3); }
-:root[data-ui="iron"] .is-iron .hd-now:is(:hover, :focus-visible) > b { text-decoration: underline; text-underline-offset: 2px; }
 /* the warning on a ground above the party (hunt-facts.js patchThreat): a hide-dark plate with one lit edge, red from Dangerous on */
 :root[data-ui="iron"] .is-iron .hf-threat { margin: 0 0 calc(5 * var(--m-ap)); padding: calc(3 * var(--m-ap)) calc(6 * var(--m-ap)) calc(3.5 * var(--m-ap)); background: var(--k-mk-hide-0); box-shadow: inset calc(2 * var(--m-ap)) 0 0 var(--k-warn); }
 :root[data-ui="iron"] .is-iron .hf-threat:is([data-tier="dangerous"], [data-tier="extreme"]) { background: var(--k-mk-hide-1); box-shadow: inset calc(2 * var(--m-ap)) 0 0 var(--k-hp-0); }
@@ -251,8 +247,6 @@
 :root[data-ui="iron"] .hd-trip { display: flex; margin: calc(2.5 * var(--m-ap)) 0 calc(2 * var(--m-ap)); text-align: center; font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
 :root[data-ui="iron"] .hd-trip.is-one > div:not([hidden]) { display: flex; justify-content: center; align-items: center; gap: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron :is(.hd-intro, .hd-note) { margin: 0 0 calc(2 * var(--m-ap)); font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-label); }
-/* ...and where the last hunt ended and the next begins is said by the readings alone (the sentence is their tooltip: hunts-depth.js) */
-:root[data-ui="iron"] .is-iron .hd-depth.is-back > .hd-intro { display: none; }
 :root[data-ui="iron"] .is-iron .hd-note { margin: var(--m-ap) 0; }
 :root[data-ui="iron"] .is-iron .hd-danger:not([hidden]) { display: flex; justify-content: space-between; margin: var(--m-ap) 0; font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .is-iron .hd-danger > b { font-weight: 700; color: var(--k-xp-0); }
@@ -475,15 +469,14 @@
 :root[data-ui="iron"] .is-iron .hw-hunt-enter::after { content: none; }
 :root[data-ui="iron"] .is-iron .hw-hd-foot > .hw-plan-here { order: 2; flex: none; }
 :root[data-ui="iron"] .is-iron .hw-hd-foot > .hw-plan-here > small { display: none; }
-/* on a hunt it is off, and Return to Town and Switch Hunting Ground take the row */
-:root[data-ui="iron"] .is-iron .hw-hd-foot:has(> [data-hs-act="party-home"]:not([hidden])) > .hw-plan-here { display: none; }
+/* on a hunt it is off, and Switch Hunting Ground takes the row */
+:root[data-ui="iron"] .is-iron :is(.is-out > .hw-hd-foot, .hw-hd-foot:has(> [data-hs-act="party-home"]:not([hidden]))) > .hw-plan-here { display: none; }
 
 /* A BIG SCREEN (2560 x 1440): the columns widen, the window stands tall, and tokens.css sets the page's type larger */
 @media (min-width: 2300px) and (min-height: 1200px) {
   :root[data-ui="iron"] .is-iron > .hw-hunts-cols { grid-template-columns: 392px minmax(0, 1fr) 640px; column-gap: calc(14 * var(--m-ap)); }
   :root[data-ui="iron"] .hw-hunts.is-iron { flex-basis: 1100px;
     --t-micro: var(--big-micro); --t-small: var(--big-small); --t-body: var(--big-body); --t-lead: var(--big-lead); --t-h2: var(--big-h2); --t-num: var(--big-num); }
-  :root[data-ui="iron"] .is-iron .hd-depth.is-back > .hd-intro { display: block; }
   :root[data-ui="iron"] .is-iron .hd-perf-best:not([hidden]) { grid-template-columns: 1fr 1fr; justify-content: stretch; gap: 0 calc(8 * var(--m-ap)); }
   :root[data-ui="iron"] .is-iron .hd-perf-best > div { display: grid; }
   :root[data-ui="iron"] .is-iron .hd-perf-best small { display: inline; }
@@ -657,7 +650,6 @@
   :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hw-hd-page[data-tab="overview"] > [data-pane="overview"] { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: calc(6 * var(--m-ap)); }
   :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hf-risks { gap: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hf-pen:not([hidden]) { left: calc(100% + 2 * var(--m-ap)); column-gap: calc(2 * var(--m-ap)); padding-inline: calc(2 * var(--m-ap)) 0; letter-spacing: -.015em; }
-  :root[data-ui="iron"]:not(:lang(en)) .is-squat .is-iron.is-low:not(.is-versus, .is-guide) .hd-now:not([hidden]) { column-gap: calc(2 * var(--m-ap)); padding-inline: 0; letter-spacing: -.015em; }
 }
 
 /* ON A WIDE SCREEN (Tyler 2026-12-26: "take up more room so you don't have to scroll as much") the grounds stand two to a line, the map and the page as wide as

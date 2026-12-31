@@ -213,11 +213,11 @@ function patchTrain(order, cs, sc) {
   prop(box.querySelector('.wk-train-note'), 'hidden', !note);
 }
 
-/* the workstation's picture and name: a making trade's bench at the company's tier (Kitchen, Tier 1, Rustic), a gathering trade's place */
+/* the workstation's picture and name: a making trade's bench at the company's tier (Rustic Kitchen), a gathering trade's place */
 function stationOf(st, trade) {
   if (WORK_BENCHES.trades[trade]) {
     const b = st.list.work ? st.list.work.benches.find((x) => x.trade === trade) : null, tier = b ? b.tier : 1;
-    return { art: benchArt(trade, tier), name: t('bench.board_station', { bench: t('bench.bench_' + trade), tier: whole(tier), name: t('bench.tier_' + tier) }) };
+    return { art: benchArt(trade, tier), name: t('bench.board_station', { bench: t('bench.bench_' + trade), name: t('bench.tier_' + tier) }) };
   }
   return { art: GATHER.includes(trade) || trade === 'artificing' ? art('place-' + trade) : null, name: t('bench.place_' + trade) };
 }

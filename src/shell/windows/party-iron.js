@@ -14,6 +14,7 @@ import { attr, cls } from '../../render/paint.js';
 import { gold, whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
+import { phoneLook } from '../../render/phone-look.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { PAY } from '../../data/danger.js';
 import { TOWN_NAME } from '../../data/world/town/plan.js';
@@ -191,6 +192,7 @@ function seatPress(ctx, cs, c, s, sc) {
   return kick ? { quiet: true, html: IK.btn(t('crew.remove'), { act: 'so-kick', off, attrs: { 'data-seat': s.seat } }) } : null;
 }
 
+/* on a computer the party's bars and stamina stand beside this window the whole time, in its own panel (widgets/party-panel.js): the plate says who, not how (Tyler, 2026-12-31) */
 function patchSeat(el, ctx, cs, c, i, sc, card, open) {
   const s = c.seats[i], [head, bars, acts] = ['.so-seat-h', '.so-seat-b', '.so-seat-a'].map((q) => el.querySelector(q));
   cls(el, 'is-empty', !s);
@@ -210,7 +212,7 @@ function patchSeat(el, ctx, cs, c, i, sc, card, open) {
   const long = longName(s.name, 12), under = c.seats.some((x) => x.name.length > (c.p && x.seat === c.r.leaderSeat ? 6 : 9)), level = s.level === null ? '' : '<span class="so-seat-l"><i>' + esc(t(under ? 'crew.lv' : 'crew.level')) + '</i>' + s.level + '</span>';
   draw(head, '<b class="so-seat-n' + long + '"><span>' + esc(s.name) + '</span>' + (lead ? '<i class="so-crown"' + attrsHtml(card('lead', { name: t('social.party_leader'), lines: [t('crew.leader_tip')] })) + '></i>' : '')
     + (under ? '' : level) + '</b><span class="so-seat-r"><span class="so-seat-i">' + (under ? level + ' ' : '') + '<span>' + esc(roleName(s.role)) + '</span></span><b' + (s.state.tone ? ' class="is-' + s.state.tone + '"' : '') + '>' + esc(s.state.words) + '</b></span>');
-  draw(bars, meter('hp', s.hp, s.hpMax) + meter('mp', s.mp, s.mpMax) + (Number.isFinite(s.stamina) ? '<span class="so-seat-r is-st"><span>' + esc(t('crew.stamina')) + '</span><b' + (s.low ? ' class="is-warn"' : '') + '>' + esc(span(s.stamina)) + '</b></span>' : ''));
+  draw(bars, c.p && !phoneLook(ctx.doc) ? '' : meter('hp', s.hp, s.hpMax) + meter('mp', s.mp, s.mpMax) + (Number.isFinite(s.stamina) ? '<span class="so-seat-r is-st"><span>' + esc(t('crew.stamina')) + '</span><b' + (s.low ? ' class="is-warn"' : '') + '>' + esc(span(s.stamina)) + '</b></span>' : ''));
   const tag = open.leaves.get(s.name), press = tag ? null : seatPress(ctx, cs, c, s, sc);
   draw(acts, tag ? '<span class="so-goes">' + esc(tag) + '</span>' : press ? press.html : '');
   cls(acts, 'is-quiet', !!press && press.quiet);
@@ -311,7 +313,9 @@ const ownLead = (c) => c.r.isLeader || c.own.has(c.r.leaderSeat);
 export function pressesHtml(ctx, cs, c, sc) {
   const off = sc.pending, p = c.p, out = OUT(ctx, cs), h = huntOf(cs), back = rejoinOf(p, h && !h.ended ? h : null), press = (act, word, why, o = {}) => IK.btn(word, { act, off: off || !!why, attrs: { title: why || null, 'data-off-why': why || null }, ...o });
   /* a member of another player's party reads in town what it waits for: the ground is the leader's pick */
-  return (p && !ownLead(c) && !c.r.anyHunting ? '<span class="so-say">' + esc(nextStep(p, c.r)) + '</span>' : '') + (p && out.length ? press('so-home', t('crew.leave_hunt')) : '')
+  /* the hunt's own bar has Leave Hunt while the hero on screen hunts: here it is for the ones still out when that hero is not */
+  const left = !phoneLook(ctx.doc) && !!h && !h.ended;
+  return (p && !ownLead(c) && !c.r.anyHunting ? '<span class="so-say">' + esc(nextStep(p, c.r)) + '</span>' : '') + (p && out.length && !left ? press('so-home', t('crew.leave_hunt')) : '')
     + (p ? press('so-leave', t('crew.leave'), leaveOff(c.r)) : '') + (p && c.r.isLeader ? press('so-disband', t('crew.disband'), disbandOff(c.r)) : '')
     + (back ? press('party-hunts', t(rejoinWord(p) === 'hunts.join' ? 'crew.join_hunt' : 'crew.rejoin'), rejoinOff(back), { primary: true })
       : (p ? ownLead(c) && !c.r.anyHunting : !(h && !h.ended)) ? press('party-hunts', t('crew.choose_ground'), '', { primary: true }) : '');
@@ -322,7 +326,9 @@ export function patchIron(root, ctx, sc, tab) {
   if (!root.querySelector('.so-camp')) root.innerHTML = SKELETON;
   const $ = (q) => root.querySelector(q), cs = ctx.character, inv = invitesOf(cs) || [], c = campOf(ctx, cs), card = cardsOf(root);
   const short = isShort(root, ctx), at = tab === 'invites' ? 'invites' : short && tab === 'more' ? 'more' : 'party', asked = (c.p && c.p.invited) || [];
-  draw($('.so-tabs'), tabsHtml([['party', t('social.party')], ...(short ? [['more', t(c.seats.length > 1 ? 'crew.settings_tab' : 'crew.friends_online')]] : []), ['invites', t('crew.invitations'), inv.length]], at, 'party-tab'));
+  /* the settings are the Party Settings key's, over the party's cards on every screen of a computer; a phone has them here alone */
+  const many = c.seats.length > 1, sets = many && phoneLook(ctx.doc), g = guideOfParty(ctx, cs, c), more = !many ? 'crew.friends_online' : sets ? 'crew.settings_tab' : g ? 'crew.guides' : '';
+  draw($('.so-tabs'), tabsHtml([['party', t('social.party')], ...(short && more ? [['more', t(more)]] : []), ['invites', t('crew.invitations'), inv.length]], at, 'party-tab'));
   patchField(root, IK.btn(t('social.invite'), { act: 'so-name', off: sc.pending }), fullWords(ctx.account, cs, t('crew.room_made')));
   const foot = (own, idle) => draw($('.so-foot'), footHtml(sc, own, idle));
   if (at === 'invites') {
@@ -332,7 +338,7 @@ export function patchIron(root, ctx, sc, tab) {
     settle(root, ctx, at);
     return;
   }
-  const lead = c.p ? c.seats.findIndex((s) => s.seat === c.r.leaderSeat) : 0, open = openSeats(ctx, cs, c, sc), g = guideOfParty(ctx, cs, c);
+  const lead = c.p ? c.seats.findIndex((s) => s.seat === c.r.leaderSeat) : 0, open = openSeats(ctx, cs, c, sc);
   draw($('.so-bans'), campHtml(c, card, lead));
   root.querySelectorAll('.so-ban').forEach((el) => { const b = banners(c.seats).find((x) => String(x.i) === el.getAttribute('data-at')); markPlayer(el, b ? b.target : null); });
   draw($('.so-figs'), figuresHtml(c, open.rec ? ghostsOf(open.rec, c.seats.length) : []));
@@ -341,9 +347,11 @@ export function patchIron(root, ctx, sc, tab) {
   const pick = c.seats.find((s) => s.seat === sc.pick) || c.seats.find((s) => c.p && s.seat !== c.r.selfSeat) || null;
   root.querySelectorAll('.so-seat').forEach((el, i) => { patchSeat(el, ctx, cs, c, i, sc, card, open); cls(el, 'is-on', !!pick && c.seats[i] === pick && c.seats.length > 1); });
   root.querySelectorAll('.so-hot').forEach((el, i) => { markPlayer(el, c.seats[i] ? c.seats[i].target : null); cls(el, 'is-on', !!pick && c.seats[i] === pick && c.seats.length > 1); cls(el, 'is-off', !c.seats[i]); });
-  draw($('.so-set'), c.seats.length > 1 ? settingsHtml(c, sc, card, short) : friendsHtml(ctx, cs, sc));
+  draw($('.so-set'), sets ? settingsHtml(c, sc, card, short) : many ? '' : friendsHtml(ctx, cs, sc));
   draw($('.so-guides'), g ? guidesHtml(g, sc, card) : '');
-  cls($('.so-low'), 'is-alone', !g);   // no guides beside them: the settings take the window's width (iron-social.css)
+  cls($('.so-seats'), 'is-who', !!c.p && !phoneLook(ctx.doc));
+  attr($('.so'), 'data-bare', many && !sets && !g ? '' : null);   // the camp and its plates are the whole page: the window is as tall as they are
+  cls($('.so-low'), 'is-alone', !g || (many && !sets));   // one block alone takes the window's width (iron-social.css)
   foot(pressesHtml(ctx, cs, c, sc), bonusHtml(c, card, cs));
   settle(root, ctx, at);
 }

@@ -217,6 +217,7 @@ const WORN = process.env.HR_WORN ? await import('./_heroes-whole.mjs') : null;
 export async function pageRun(overrides, shots, { stopAtFirst = false, rules = null } = {}, pure, body) {
   const fails = overrides || !pure ? [] : await pure();
   if (stopAtFirst) fails.push = function (...a) { Array.prototype.push.apply(this, a); if (a.some((x) => ruleOf(x))) throw STOP; return this.length; };
+  if (!rules && process.env.HR_RULES) rules = process.env.HR_RULES.split(',');   // a lane's own look at some rules: HR_RULES=SO-2,SO-7 node tests/social-iron.mjs
   const runs = (...ids) => !rules || ids.some((r) => rules.includes(r));
   const { server, port } = await serve(Object.assign({}, HOOK, overrides || {}));
   const base = 'http://127.0.0.1:' + port;

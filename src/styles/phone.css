@@ -475,7 +475,7 @@
   :root[data-phone] #panel-world .wk-do-r > .wk-train { flex: 1 0 100%; }
   :root[data-phone] #panel-world .wk-do-r > .wk-why { flex: 1 1 0; max-width: none; margin: 0; text-align: left; }
   :root[data-phone] #panel-world .wk .wk-foot { flex-wrap: wrap; justify-content: space-between; gap: 6px 8px; margin-top: 6px; font-size: var(--t-small); }
-  :root[data-phone] #panel-world .wk-foot > :is(.ik-vdiv, .wk-gap, .wk-coin) { display: none; }
+  :root[data-phone] #panel-world .wk-foot > :is(.ik-vdiv, .wk-gap) { display: none; }
   :root[data-phone] #panel-world .wk .wk-foot > button { flex: 1 1 auto; }
 
 

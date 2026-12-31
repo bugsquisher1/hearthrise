@@ -112,6 +112,8 @@
 :root[data-ui="iron"] .so-seats { flex: none; display: grid; grid-template-columns: repeat(4, 200px); height: 142px; }
 :root[data-ui="iron"] .so-seat { position: relative; min-width: 0; padding: 8px 10px 0; border-left: 1px solid var(--k-rule-dark); cursor: pointer; }
 :root[data-ui="iron"] .so-seat:first-child { border-left: 0; }
+:root[data-ui="iron"] .so-party .so-seats.is-who { height: auto; min-height: 80px; }   /* the plates of a party say who: no bars */
+:root[data-ui="iron"] .so-party .is-who .so-seat-a { height: auto; min-height: 28px; margin-top: 4px; }
 :root[data-ui="iron"] .so-seat.is-empty { cursor: default; }
 :root[data-ui="iron"] .so-seat.is-on { background: linear-gradient(color-mix(in srgb, var(--k-ember-2) 10%, transparent), transparent 80%); }
 :root[data-ui="iron"] .so-seat[data-cloth] { box-shadow: inset 0 3px 0 var(--so-cloth, var(--k-hp-1)); }
@@ -154,6 +156,8 @@
 :root[data-ui="iron"] .so-row b { color: var(--k-value); }
 :root[data-ui="iron"] .so-row.is-pick > span:empty { display: none; }   /* the presses start where their label does */
 /* no Party Guides beside them: each setting is one line across the window, its presses at the right */
+:root[data-ui="iron"] .so-party[data-bare][data-tab="party"] { height: auto; }
+:root[data-ui="iron"] .so-party[data-bare] .so-low { display: none; }
 :root[data-ui="iron"] .so-low.is-alone { grid-template-columns: minmax(0, 1fr); }
 :root[data-ui="iron"] .so-low.is-alone > .so-set { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; }
 :root[data-ui="iron"] .so-low.is-alone > .so-set > :not(.is-head, .is-pick) { grid-column: 1 / -1; }

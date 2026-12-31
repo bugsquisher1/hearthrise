@@ -19,10 +19,7 @@ import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { LANG } from '../../data/lang.js';
 import { SAFE_DEPTH } from '../../data/danger.js';
-import { riskOn, dangerOf, depthNow } from '../../session/danger-sections.js';
-import { analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
-import { huntName } from '../../session/party-sections.js';
-import { staminaWords } from './hunt-strip.js';
+import { riskOn, dangerOf } from '../../session/danger-sections.js';
 import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
 import { readingAt } from '../depth-math.js';
@@ -51,23 +48,10 @@ export function depthSectionHtml() {
     + '<div class="hd-read"><span><i></i><b></b></span>' + ROWS.map(([word, k]) => '<span data-k="' + k + '"><i>' + esc(t(word)) + '</i><b></b></span>').join('') + '</div></section>';
 }
 
-export const nowBarHtml = () => '<button type="button" class="hd-now" data-hs-act="pick" hidden><span>' + esc(t('hunts.current')) + '</span><b></b><span></span></button>';
-
 const best = (k, small) => '<div data-k="' + k + '"><span>' + esc(t('depth.best_' + k)) + '</span><b></b><small>' + esc(t(small)) + '</small></div>';
 export const perfHtml = () => '<section class="hd-perf">' + IK.sec(t('depth.perf'), { attrs: { role: 'heading', 'aria-level': 4 } })
   + '<div class="hd-perf-best">' + best('xp', 'depth.recorded') + best('profit', 'depth.after_supplies') + '</div>'
   + '<p class="hd-perf-none"><b>' + esc(t('depth.no_record')) + '</b><small>' + esc(t('depth.no_record_why')) + '</small></p></section>';
-
-/* the hunt this hero is on, while the page shows another ground: where it stands now, by the server's own Depth and clock */
-function patchNowBar(det, cs, hunt) {
-  const bar = det.querySelector('.hd-now'), d = dangerOf(cs), on = d && d.playing && d.playing.hunt !== hunt ? d.playing : null, at = depthNow(on);
-  prop(bar, 'hidden', !at);
-  if (!at) return;
-  const ms = sessionClockMs(analyzerOf(cs), serverNowOf(cs));
-  attr(bar, 'data-hunt', on.hunt);
-  text(bar.children[1], huntName(on.hunt));
-  text(bar.children[2], [t('depth.at_of', { n: at.depth, of: at.of }), ms === null ? '' : staminaWords(ms)].filter(Boolean).join(' · '));
-}
 
 function patchPerf(det, row, party) {
   const { best: b } = modeBest(row, party), box = det.querySelector('.hd-perf'), any = !!b && (b.xpH > 0 || b.balanceH > 0);
@@ -78,6 +62,7 @@ function patchPerf(det, row, party) {
   text(box.querySelector('[data-k="profit"] b'), b.balanceH > 0 ? gold(b.balanceH) : '–');
 }
 
+const CELLAR = 'mill_cellar';   // the tutorial's ground
 const FRESH = new WeakSet();   // a window's root already met: a new opening starts on the map, at the party's own Depth
 const HELD = new WeakMap();    // the section -> { f, sc, ctx } its listeners read
 
@@ -87,7 +72,6 @@ export function patchDepth(root, ctx, sc, v) {
   const f = depthFacts(cs, hunt, v), risk = riskOn(cs, hunt);
   if (!FRESH.has(root)) { FRESH.add(root); sc.guide = false; sc.records = null; sc.seen = null; }
   if (sc.seen && sc.seen.hunt !== hunt) sc.seen = null;
-  patchNowBar(det, cs, hunt);
   patchPerf(det, v.bests && v.bests.grounds[hunt], !!v.party && v.party.seats.length > 1);
   prop(box, 'hidden', !f);
   wirePlates(det);
@@ -145,15 +129,15 @@ function patchSection(box, ctx, sc, hunt, f) {
   cell('deep', 'depth.deep', visited ? f.deep : null);
   cell('start', 'depth.start', f.live && visited ? null : f.start);
   cls(box.querySelector('.hd-trip'), 'is-one', !visited);
-  cls(box, 'is-back', visited);
-  /* a first visit reads what Depth is, a return where the last hunt ended and the next opens; in a hunt the readings say it all */
-  prop(box.querySelector('.hd-intro'), 'hidden', f.live && visited);
-  text(box.querySelector('.hd-intro'), visited ? returnWords(f) : t('depth.intro', { n: SAFE_DEPTH }));
+  /* what Depth is, for a hero that has hunted nothing past the Cellar: the readings, the plates and the Depth Guide hold the rest (Tyler, 2026-12-31) */
+  const danger = dangerOf(ctx.character), fresh = !!danger && !visited && !danger.playing && Object.keys(danger.held).every((h) => h === CELLAR);
+  prop(box.querySelector('.hd-intro'), 'hidden', !fresh);
+  text(box.querySelector('.hd-intro'), t('depth.intro', { n: SAFE_DEPTH }));
   /* another Depth is read, never set: the line says where the hunt really starts */
   const aside = f.live && visited ? t('depth.stays_now', { at: ofDepths(at0, f.limit) }) : t('depth.stays_start', { at: ofDepths(at0, f.limit) });
   const say = (d) => {
     const at = d || read, line = box.querySelector('.hd-read');
-    text(box.querySelector('.hd-note'), at !== at0 ? aside : f.live && visited ? '' : t('depth.starts', { n: at0 }));
+    text(box.querySelector('.hd-note'), at !== at0 ? aside : '');
     text(line.querySelector('i'), t(at === at0 ? 'depth.multipliers' : 'depth.previewing'));
     text(line.querySelector('b'), t('depth.at', { n: at }));
     for (const [, k] of ROWS) text(line.querySelector('[data-k="' + k + '"] b'), times(f.factors[k][at - 1]));

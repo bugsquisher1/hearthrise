@@ -31,7 +31,7 @@ const FOLDS = Object.freeze(['an.page', 'an.stock']);
 const TAB_OF = Object.freeze({ loot: 'loot', supplies: 'stock' });
 /* This HUD's own words over analyzer.js's rows and heads (owner's language brief 2026-12-22): section.stat, or the section's id. */
 const WORDS = Object.freeze({ 'totals.levelXp': t('ironhud.xp'), 'totals.gold': t('ironhud.gold'), 'totals.lootValue': t('ironhud.loot'), 'totals.waste': t('ironhud.cost'), 'totals.balance': t('ironhud.profit'), 'rates.rawLevelXp': t('ironhud.base'),
-  'rates.goldAndLoot': t('ironhud.income'), 'rates.waste': t('ironhud.cost_h'), bySkill: t('ironhud.by_skill'), byMonster: t('ironhud.taken_by'), takenEl: t('ironhud.taken_type'), byAbility: t('ironhud.dealt_by'), dealtEl: t('ironhud.dealt_type') });
+  bySkill: t('ironhud.by_skill'), byMonster: t('ironhud.taken_by'), takenEl: t('ironhud.taken_type'), byAbility: t('ironhud.dealt_by'), dealtEl: t('ironhud.dealt_type') });
 const TAB_TIP = Object.freeze({ taken: t('ironhud.taken'), dealt: t('ironhud.dealt') });
 const foldHtml = (key, label, cls2) => '<button type="button" class="hi-an-fold ' + cls2 + '" data-hs-act="an-fold" data-x="' + key + '" aria-expanded="true"' + (label ? '' : ' aria-label="' + t('hud.an_page') + '" title="' + t('hud.an_page') + '"') + '><i aria-hidden="true"></i>' + esc(label) + '</button>';
 

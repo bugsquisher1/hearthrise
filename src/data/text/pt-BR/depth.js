@@ -13,7 +13,6 @@ export const DEPTH = Object.freeze({
   start: 'Profundidade Inicial',
   intro: 'O grupo avança quando as lutas vão bem e recua quando fica em desvantagem. Caçadas mais profundas trazem inimigos mais fortes e recompensas maiores. Heróis só podem morrer além da Profundidade {n}.',
   returns: 'A última caçada terminou na Profundidade {last}. O grupo voltará na Profundidade {start} e avançará automaticamente.',
-  starts: 'A próxima caçada começa na Profundidade {n}.',
   add_all: 'Adicionar a Todas as Barras de Ação',
   returns_whole: 'O grupo completo caçou junto pela última vez na Profundidade {last}. Ele voltará na Profundidade {start} e avançará automaticamente.',
   stays_start: 'Só uma prévia. A Profundidade Inicial continua em {at}.',

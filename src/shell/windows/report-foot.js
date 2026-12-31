@@ -65,7 +65,7 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   const guide = q('.rp-guide');
   prop(guide, 'hidden', !lead || !lead.title); text(guide.firstElementChild, lead ? lead.title : ''); text(guide.lastElementChild, lead ? lead.text : '');
   const says = now && !first && least !== null && !lead;
-  prop(purse, 'hidden', !says && q('.rp-unfit').hidden); prop(q('.rp-stam'), 'hidden', !says);
+  prop(purse, 'hidden', !says && q('.rp-unfit').hidden); prop(q('.rp-stam'), 'hidden', !says || live);   // in a hunt the party's panel has each hero's
   text(q('.rp-stam b'), least === null ? '' : shortTime(least)); cls(q('.rp-stam'), 'is-out', least !== null && least < 60000);
   attr(q('.rp-stam'), 'title', left.length > 1 ? left.map((x) => x.name + '  ' + shortTime(x.st.shownMs)).join('\n') : null);
   const next = says && live && !run ? outgrownNow(ctx.character) : null;

@@ -252,7 +252,6 @@ export const IRONHUD = {
   wait: 'Brak statystyk.',
   slot_empty: 'Puste miejsce',
   base: 'Bazowe XP/h',
-  income: 'Złoto i łupy/h',
   by_skill: 'XP według umiejętności',
   taken_by: 'Otrzymane obrażenia według stworzeń',
   taken_type: 'Otrzymane obrażenia według typu',
@@ -267,7 +266,6 @@ export const IRONHUD = {
   gold: 'Zebrane złoto',
   loot: 'Wartość łupów',
   cost: 'Koszt zapasów',
-  cost_h: 'Koszt zapasów/h',
   healed: 'Wyleczone obrażenia',
   dealt: 'Zadane obrażenia',
   /* a hero's hover in the top bar */

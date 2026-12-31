@@ -764,7 +764,8 @@ async function scenario(o) {
     const recalcs = async () => { if (!cdp) return null; await cdp.send('Performance.enable'); return (await cdp.send('Performance.getMetrics')).metrics.find((x) => x.name === 'RecalcStyleCount').value; };
     const recalc0 = await recalcs();
     const paint0 = await page.evaluate(() => { const P = window.__perf;
-      const li = document.querySelector('.hb-slot[data-slot="19"]'); if (li) li.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      const li = document.querySelector('.hb-slot[data-slot="19"]') || [...document.querySelectorAll('.hb-slot')].find((e) => e.getClientRects().length);   // the new bar stands only the slots a hero has
+      if (li) li.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
       P.writes = 0; P.wrote = new MutationObserver((ms) => { for (const m of ms) P.writes += 1 + m.addedNodes.length; });
       P.wrote.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
       return P.c.paint || 0; });

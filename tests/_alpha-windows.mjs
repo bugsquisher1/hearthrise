@@ -271,6 +271,8 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
 // g = { guard: 'tests/alpha-windows-x.mjs', green: what its plain run proves, pure: () => fails | null (its pure rules),
 //       checks: (overrides, shots, opts) => fails | null (its page rules), mutants: its MUTANTS, companion: its COMPANION,
 //       judges: { name prefix: (over, file) => fails } (a mutant so named is judged by a pure rule on a planted src, never the page) }
+/* The judge a mutant's name begins with, by its whole rule: 'RB-1' took RB-12, and the pure rule let it by (2026-12-31). */
+const judgeIn = (g, name) => Object.keys(g.judges).find((p) => name.startsWith(p) && !(/\d$/.test(p) && /^\d/.test(name.slice(p.length))));
 const nameOf = (g) => g.guard.replace(/^tests\//, '').replace(/\.mjs$/, '');
 
 /** The plain run (and --pure, --shots <dir>, --only SI-2,SI-18: those page rules alone, and it says so). Exit code. */
@@ -316,7 +318,7 @@ export async function mutate(g, argv = process.argv) {
   const one = (argv.find((x) => x.startsWith(ONE)) || '').slice(ONE.length);
   if (one) {   // the child: judge exactly this pure mutant, say its verdict, exit with its copy of src
     const m = g.mutants.find(([n]) => n === one);
-    const by = m && Object.keys(g.judges).find((p) => one.startsWith(p));
+    const by = m && judgeIn(g, one);
     const p = m && plantOf(g, one, m[1], m[2], m[3], (f) => readFileSync(join(ROOT, f), 'utf8'));
     const v = !m || !by ? { kind: 'harness', why: 'no pure mutant named ' + one }
       : p.missing ? { kind: 'harness', why: 'anchor not found in ' + p.missing } : await judge(() => g.judges[by](p.over, m[1]));
@@ -334,7 +336,7 @@ export async function mutate(g, argv = process.argv) {
   const shard = (argv.find((x) => x.startsWith('--shard=')) || '').slice(8);
   const mine = scopedMutants(g.guard, picked, { companion: Object.fromEntries(Object.entries(g.companion).map(([k, v]) => [k, [v[0]]])), tag: shard ? ' (shard ' + shard + ')' : '' });
   if (!mine.length) return 0;
-  const judgeOf = (n) => Object.keys(g.judges).find((p) => n.startsWith(p));
+  const judgeOf = (n) => judgeIn(g, n);
   const pureOnly = mine.every(([n]) => judgeOf(n));
   const clean = await cleanControl(() => (pureOnly ? g.pure() : g.checks(null, null)), { samePlain: !pureOnly && !!g.checks });
   console.log(clean.line);
@@ -371,7 +373,7 @@ export const isLayout = ([, file], companion) => /\.css$/.test(file) || !!(compa
 async function stillShows(g) {
   const name = nameOf(g);
   const caught = caughtRules(g.guard);
-  const mine = g.mutants.filter((m) => isLayout(m, g.companion[m[0]]) && !Object.keys(g.judges).some((p) => m[0].startsWith(p)));
+  const mine = g.mutants.filter((m) => isLayout(m, g.companion[m[0]]) && !judgeIn(g, m[0]));
   if (!mine.length) { console.log(name + ' ' + STILL + ': no planted fault here is a stylesheet\'s'); return 0; }
   const read = (f) => readFileSync(join(ROOT, f), 'utf8');
   /* the rule on record alone when there is one: a name may tell of others in passing */

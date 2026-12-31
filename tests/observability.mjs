@@ -6,7 +6,7 @@
 //   node tests/observability.mjs --mutate  every planted defect must turn a NAMED check RED; a throw, a plant that does not parse or
 //                                          a line with no OB id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //
-// mutant-anchors: src/net/observability.js src/net/diagnostics.js src/net/observability-config.js src/net/boot-timing.js src/app/boot.js src/shell/windows/chat.js src/shell/widgets/hunt-topbar.js src/shell/launcher-coach.js src/session/replay-pref.js src/session/player-switch.js play.html
+// mutant-anchors: src/net/observability.js src/net/diagnostics.js src/net/observability-config.js src/net/boot-timing.js src/app/boot.js src/shell/windows/chat.js src/shell/windows/chat-iron.js src/shell/widgets/hunt-topbar.js src/shell/launcher-coach.js src/session/replay-pref.js src/session/player-switch.js play.html
 //
 // play.html in a real Chromium with the REAL vendored Sentry and PostHog SDKs,
 // supabase-js and the REST paths stubbed (tests/_client-harness.mjs). The page is
@@ -539,6 +539,8 @@ let RUNS = 0;
 /* OB-7: the real CharacterSession and the module under a fake page whose SDKs record their calls. */
 async function nodeChecks(root) {
   const fails = [];
+  /* a computer draws chat-iron.js, which the browser arm opens; the phone's and tablet's window is read as it is written */
+  if (!/class="hc-chat [^"]*\bph-mask\b/.test(await readFile(join(root, 'src/shell/windows/chat.js'), 'utf8'))) fails.push('OB-3 the chat window of a phone or a tablet is not masked (.ph-mask)');
   const u = (p) => pathToFileURL(join(root, p)).href + V;
   /* A fresh module per run: startObservability starts once per load, and a run must not reuse the last one's. */
   const OBS = await import(u('src/net/observability.js') + (V ? '&' : '?') + 'run=' + (++RUNS));
@@ -908,7 +910,8 @@ const MUTANTS = [
   ['localhost sends', 'src/net/observability.js', "toLowerCase()] || 'dev';", "toLowerCase()] || 'production';"],
   ['the user carries the email', 'src/app/boot.js', 'obs.identify(auth.userId());', 'obs.identify(auth.email());'],
   ['console.error is not captured', 'src/net/observability.js', "[S.captureConsoleIntegration({ levels: ['error'] })]", '[]'],
-  ['the chat is not masked', 'src/shell/windows/chat.js', 'class="hc-chat ph-mask"', 'class="hc-chat"'],
+  ['the chat is not masked', 'src/shell/windows/chat-iron.js', 'class="hc-chat hk-chat ph-mask"', 'class="hc-chat hk-chat"'],
+  ['the chat of a phone or a tablet is not masked', 'src/shell/windows/chat.js', 'class="hc-chat ph-mask"', 'class="hc-chat"'],
   ['the CSP drops the PostHog host', 'play.html', ' https://us.i.posthog.com ', ' '],
   ['a starved live view goes unreported', 'src/net/observability.js', 'else if (w.open && w.running && !running && w.starvedAt === null && cs.live.stalled())', 'else if (false)'],
   ['a hero switched away from reads as a starve', 'src/net/observability.js', 'w.starvedAt === null && cs.live.stalled())', 'w.starvedAt === null)'],

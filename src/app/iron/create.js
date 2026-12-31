@@ -35,6 +35,8 @@ const FIGHTERS = Object.freeze([
   { sets: ['tank', 'javelin'], at: [716, 646], role: 'tank' }, { sets: ['club', 'dual_axes', 'scythe', 'spirit_blades'], at: [740, 708], role: 'melee' }, { sets: ['ranger'], at: [800, 713], role: 'ranger' },
   { sets: ['mage', 'grimoire'], at: [860, 708], role: 'mage' }, { sets: ['healer'], at: [884, 646], role: 'healer' }]);
 const SETS = Object.freeze(['tank', 'javelin', 'club', 'dual_axes', 'scythe', 'spirit_blades', 'ranger', 'mage', 'grimoire', 'healer']);
+/* every weapon that figure can be: the Javelin and the Grimoire were in the list of ten and on nobody (played 2026-12-31) */
+const wayOf = (f) => (f.sets.length > 1 ? t('entry.way_' + f.role) : t('early.way_' + f.sets[0]));
 const BEST = 'club';
 /* what a set's weapon casts (src/data/abilities.js), and the line under its name: what it costs or spares a new hero */
 const CASTS = Object.freeze({ tank: 'shield', javelin: 'javelin', club: 'club', dual_axes: 'dual_axe', scythe: 'scythe', spirit_blades: 'spirit_blades', ranger: 'ranged', mage: 'destruction', grimoire: 'grimoire', healer: 'restoration' });
@@ -224,7 +226,7 @@ export function createScreen(win, stage, o) {
     place() {
       const first = !stage.hits.firstChild;   // a redraw of the same screen lets them walk to their mark
       if (first) {
-        stage.hits.innerHTML = FIGHTERS.map((f, i) => '<div class="id-spot"><button type="button" class="id-mark" data-i="' + i + '" aria-label="' + esc((f.role === 'melee' ? t('entry.way_melee') : t('early.way_' + f.sets[0])) + ', ' + t('early.rc_' + f.role)) + '"></button><p class="id-plaque">' + esc(f.role === 'melee' ? t('entry.way_melee') : t('early.way_' + f.sets[0]))
+        stage.hits.innerHTML = FIGHTERS.map((f, i) => '<div class="id-spot"><button type="button" class="id-mark" data-i="' + i + '" aria-label="' + esc(wayOf(f) + ', ' + t('early.rc_' + f.role)) + '"></button><p class="id-plaque">' + esc(wayOf(f))
           + '<small>' + esc(t('early.rc_' + f.role)) + '</small>' + (f.sets.includes(BEST) ? '<span class="id-best">' + esc(t('entry.recommended')) + '</span>' : '') + '</p></div>').join('') + '<p class="id-nametag is-on" hidden></p>';
         for (const b of stage.hits.querySelectorAll('button')) {
           const i = Number(b.getAttribute('data-i')), over = (v) => () => { figs[i].hov = v && fighterOf(set) !== i; };

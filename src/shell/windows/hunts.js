@@ -405,7 +405,7 @@ export function patchPage(det, ctx, sc, v) {
   /* ...with what a death takes past the last safe Depth, beside the pick (under the entry the warning above has said it) */
   patchStance(det, ctx, { hunt: r.hunt, follower, pending: sc.pending && !sc.saving, saving: sc.saving, out: theirs ? { playing: plays && { ...plays, hunt: r.hunt } } : out, back: theirs, die: boldDieWords(r, risk, level, blessed ? blessed.permille : 0, levelXpOf(cs), stakes) });
   const enter = det.querySelector('.hw-hunt-enter');
-  attr(enter, 'data-hunt', r.hunt);
+  attr(enter, 'data-hunt', r.hunt); attr(det, 'data-tutorial', r.tutorial ? '' : null);   // no Depth, no limit and no plan on the tutorial's ground (hunts-iron.css)
   const armed = !!ask && askStands(sc, ask.key);
   text(enter, page && back ? page.backWords(party, armed) : armed ? askedPressWords(ask) : move ? (page && !move.same ? t('hunts.move_party') : move.words) : back ? t(rejoinWord(party)) : page ? t('hunts.enter_party') : party && !follower ? t('controls.enter_with_party') : t('controls.enter'));
   prop(det.querySelector('[data-hs-act="ask-wait"]'), 'hidden', !(armed && ask.without));

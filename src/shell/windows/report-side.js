@@ -156,6 +156,8 @@ export function lootKept(cards, order = [], told = null) {
 const FATE = Object.freeze({ worn: 'uiCheck', sold: 'uiCoinStack', stored: 'uiChest', given: 'uiGift', listed: 'uiClock' });
 
 /* a find's name or use of more letters than these takes two lines beside its press ("Trade-off for Jory: +1 Medium armor") */
+/* a piece that goes on takes its press with it and View Upgrades slides into its place: it takes no press for this long, so a double click opens nothing (played with a Staff, 2026-12-31) */
+export const STEADY_MS = 1800;
 const NAME_CHARS = 26, USE_CHARS = 30, NAME_ON_PRESS = 10;
 
 /** LOOT KEPT'S PICK: the player's while the hunt kept it, else the first find a hero still has (`held`), else the first. Writes and returns st.loot;
@@ -380,6 +382,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   prop(all, 'hidden', !worn && plans.size + (plans.size ? st.rares.length : 0) < 2); prop(all, 'disabled', worn || st.pending || sc.pending); cls(all, 'is-worn', worn);
   text(all, t(worn ? 'summary.rr_worn' : 'details.equip_all'));
   patchView(sec2.querySelector('.rp-ups'), ctx, here && !!cur && !cur.live && !(town && town.waits));
+  prop(sec2.querySelector('.rp-ups'), 'disabled', st.pending || sc.pending || Date.now() - (st.wornAt || 0) < STEADY_MS);
   prop(stow, 'hidden', !here || !pick || !!on || !!gone); prop(stow, 'disabled', st.pending || sc.pending || !!(cur && cur.live));
   st.stow = mine;
   factRow(sec2.querySelector('.rp-stored'), doc, sent.length ? [[t('farm.harvested_stored'), whole(sent.reduce((n, r) => n + r.sent, 0)), '', sent.map((r) => itemName(r.it) + ' ×' + whole(r.sent)).join('\n')]] : []);

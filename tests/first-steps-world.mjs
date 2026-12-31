@@ -14,6 +14,7 @@
 //   FS-3  a second press on the same spot never hits something that costs the player (COSTS): what stands under the pointer is watched after every press
 //   FS-4  every step pays: its Claim leaves its row on the server and the next step comes; eight steps, in order, then First Steps Complete
 //   FS-5  the card is never quiet for long: outside a fight something to press comes within QUIET_S
+//   FS-8  Tasks, Sound and the gold stand in the corner or beside the Hunt Analyzer, never in mid air in the first fight (played 2026-12-31)
 //   FS-6  no console errors, nothing left the machine
 //   FS-7  every starting weapon the game has is played by one of the runs named here
 // ci-step: in-page-91 | The first day, played with a sword, axes, a club and a wand - all eight First Steps, pressing only what the game points at
@@ -96,7 +97,8 @@ const PLANTS = [
   ['the words stay on the pick while Save is ringed', 'src/shell/quest-card.js', swap('|| {}).n; if (ability)', '|| {}).name; if (ability)'), 'FS-1', 2],
   ['a Claim that is there and cannot be seen', 'src/styles/iron-hud.css', (text) => text + '\n:root .hs-coach-claim { opacity: .03 !important; }\n', 'FS-2', 1],
   ['Skip Tutorial where Claim was', 'src/shell/quest-card.js', (text) => text.replace(/(\n {4}\+ '<span class="hs-coach-foot">') \+ (\(first && !last \? '<button[^\n]*: ''\))(\n {4}\+ \(first \? '<small[^\n]*: ''\))/, '$1$3\n    + $2'), 'FS-3', 4],
-  ['View Upgrades slides under Equip All', 'src/shell/windows/report-side.js', swap("prop(all, 'hidden', !worn && ", "prop(all, 'hidden', "), 'FS-3', 1],
+  ['View Upgrades slides under Equip All', 'src/shell/windows/report-side.js', (text) => text.replace("prop(all, 'hidden', !worn && ", "prop(all, 'hidden', ").replace("'disabled', st.pending || sc.pending || Date.now() - (st.wornAt || 0) < STEADY_MS", "'disabled', false"), 'FS-3', 1],
+  ['the gold floats beside no Analyzer', 'src/styles/iron-top.css', (text) => text.replaceAll(', [data-first-fight]', ''), 'FS-8', 1],
   ['a Claim that never pays', null, null, 'FS-4', 1],
 ];
 
@@ -124,6 +126,11 @@ async function playWeapon(world, set, { shots = SHOTS, until = 8, plant = null, 
     const good = (r) => r.on && r.top && !r.off && r.seen >= SEEN;
     const press = s.rings.find(good) || s.own.find(good) || (!s.rings.length ? s.big.find(good) : null);
     if (!press) {
+      if (s.hunting && quiet > 2 && !did.includes('box')) {
+        did.push('box');
+        const gap = await page.evaluate(() => { const b = document.querySelector('.hs-launchers').getBoundingClientRect(), a = document.querySelector('.hi-analyzer'), r = a && a.getClientRects().length ? a.getBoundingClientRect().left : innerWidth; return Math.round(r - b.right); });
+        if (gap > 40) await red('FS-8 at ' + step + ' Tasks, Sound and the gold stand ' + gap + ' px from the corner and from the Analyzer');
+      }
       if (s.rings.length && quiet > 8) { const r = s.rings[0]; await red('FS-2 at ' + step + ' the card points at ' + (r.words || r.tag) + ' and it ' + (r.off ? 'is switched off' : !r.on ? 'is off the screen' : r.seen < SEEN ? 'cannot be seen (' + Math.round(r.seen * 100) + '% there)' : 'is covered')); }
       if (s.hunting && quiet > 2) { await world.wait(0.5); minutes += 0.5; await page.waitForTimeout(900); if (minutes > 40) await red('FS-5 40 minutes of hunting and ' + step + ' is not over'); since = Date.now() - 2000; continue; }
       if (quiet > QUIET_S) await red('FS-5 nothing to press for ' + QUIET_S + ' s at ' + last.slice(0, 200));

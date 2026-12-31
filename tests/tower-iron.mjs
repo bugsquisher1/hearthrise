@@ -116,7 +116,7 @@ const training = (e) => { const was = e.hunt_analyzer; world({ others: [] })(e);
   e.skills = Object.assign({}, e.skills, { melee: { xp: MELEE_14.xp, level: 14 } });
   e.training = Object.assign({ skills: ['melee', 'ranged', 'magic', 'defense'], quotes: [] }, e.training, { run: { skill: 'melee', where: 'yard', since: from, fee_h: 1700, paid: 1700 }, last_stop: null });
   e.hunt_analyzer = Object.assign({}, was, { hunt_ms: 2700000 }); };
-/* ...and a called boss fight lost at 48%, his adds alive (awkward moments A4: its cost and what it came to stood as loose lines; its Tip ran out of the column) */
+/* ...and a called boss fight lost at 48%, his minions alive (awkward moments A4: its cost and what it came to stood as loose lines; its Tip ran out of the column) */
 const lost = (e) => { world({ others: [] })(e); ended(e, 'millrace_sewer_called', 'died', 120000); const s = e.hunt.session;
   s.tally = { fight: { boss_pm: 480, fired: { eat: 3 } } }; s.call = e.hunt.call = { fights: 1, fight: 1, won: 0, paid_gold: 0, paid_stamina_ms: 120000 }; };
 /* ...and a hunt against the world boss the event's end sent home (played 2026-12-23: no Event Points, and "Left the hunt"), then one still on (1796) */
@@ -132,7 +132,7 @@ const ENDS = [
   ['training, Seals waiting', sealsWait, { title: 'Training Report', kick: 'Training Complete', head: 'Melee / Level 13 → 14', rows: ['Skill: Melee', 'Levels Gained: 1', 'Location: Training Yard'], keys: [], figs: ['Duration 45m', 'XP Gained 27,240', 'Total Cost 1,700 gp'],
     presses: ['Train Again*', 'Close'] }],
   ['training still on', training, { title: 'Training Report', kick: 'Training', rows: ['Skill: Melee', 'Levels Gained: 1', 'Location: Training Yard'], keys: [], figs: ['Duration 45m', 'XP Gained 27,240', 'Total Cost 1,700 gp'], presses: ['Close'] }, '.re-top', SIZES[1]],   // under today's hunt strip, which this fixture's town keeps, 1366 has 6 px too few
-  ['boss fight', lost, { title: 'Hunt Report', boss: ['Fight lost: ', 'Paid 2m of stamina: ', 'Lost with adds alive, boss at 48% HP: ', 'Area attacks cast: 0', 'Tip: Use area abilities or set Target to Lowest HP to clear adds'] }, '.rp-kick'],
+  ['boss fight', lost, { title: 'Hunt Report', boss: ['Fight lost: ', 'Paid 2m of stamina: ', 'Lost with minions alive, boss at 48% HP: ', 'Area attacks cast: 0', 'Tip: Use area abilities or set Target to Lowest HP to clear minions'] }, '.rp-kick'],
   ['world boss', bossOver, { title: 'Hunt Report', why: 'Event ended', bossHead: 'World Boss', boss: ['Event Points: +420', 'Rewards: Ready'], shut: ['Hunt Again', 'Event ended'] }, '.rp-kick'],
   ['world boss still on', bossOn, { title: 'Hunt Report', bossHead: 'World Boss', boss: ['Event Points: +420'] }, '.rp-kick'],
   ['climb still on', climbing, { title: 'Climb Report', kick: 'Climbing', keys: [], presses: ['Close'] }, '.rp-kick'],

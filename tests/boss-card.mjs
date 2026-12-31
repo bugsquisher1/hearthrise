@@ -99,12 +99,18 @@ async function checks(overrides, shots, opts) {
       await at.page.keyboard.press('Escape');
       await at.page.waitForTimeout(500);
       ok(!(await at.page.$(REPORT)), 'BC-7 Escape closes the card under the report, not the report');
-      ok(await at.page.evaluate(CARD_UP), 'BC-7 the card went with the report');
-      await at.page.keyboard.press('Escape');
       await at.page.waitForTimeout(1500);
-      ok(!(await at.page.evaluate(CARD_UP)) && !(await at.page.$('[data-hs-win="settings"]')), 'BC-7 Escape leaves the card, or opens Settings behind it');
+      ok(!(await at.page.evaluate(CARD_UP)), 'BC-7 the card stands on over the next step once its report was read');
       ok(!(await at.page.$(REPORT)), 'BC-7 the report that was read and closed opens again');
       await at.ctx.close();
+      const own = await open({ before: IRON, mutateEnv: hunting('mill_rat', 'mill_cellar') });
+      cellarDone(own.s.env); await pushEnvelope(own.page, own.s);
+      ok(await wait(own.page, CARD_UP), 'BC-7 no card stands, alone');
+      await own.page.keyboard.press('Escape');
+      await own.page.waitForTimeout(1500);
+      ok(!(await own.page.evaluate(CARD_UP)) && !(await own.page.$('[data-hs-win="settings"]')), 'BC-7 Escape leaves the card, or opens Settings behind it');
+      ok(await own.page.$(REPORT), 'BC-7 the card closed by itself brings no report');
+      await own.ctx.close();
     }
     if (runs('BC-8')) for (const [reason, viewport, lang] of [['boss_felled', { width: 1366, height: 768 }], ['boss_felled', { width: 1920, height: 1080 }, 'pl-PL'], ['boss_felled', { width: 1366, height: 768 }, 'pt-BR'], ['left', { width: 1366, height: 768 }]]) {
       const krell = (over) => ({ worn: null, rows: [Object.assign({ id: 'krellsbane', words: 'the Krellsbane', price: 0, kills: 1, have: 1, held: false, worn: false }, over)] }), tag = viewport.width + ' ' + (lang || 'en') + ' ' + reason;
@@ -204,8 +210,9 @@ const MUTANTS = [
   ['BC-4 the win is silent', REPORTS, "detail: { find: 'victory' }", 'detail: {}'],
   ['BC-7 Escape opens Settings behind the card', REPORTS, 'if (!esc || e.defaultPrevented', 'if (true || e.defaultPrevented'],
   ['BC-7 Escape takes the card from under the report', REPORTS, "|| [...ctx.doc.querySelectorAll('.hs-win:not(.is-home):not(.is-leaving)')].some((w) => w.getClientRects().length)", ''],
-  ['BC-6 the card covers the fight until it is closed', REPORTS, 'if (shown >= STAYS_MS) close(ctx);', ''],
+  ['BC-6 the card covers the fight until it is closed', REPORTS, 'shown >= STAYS_MS || ', ''],
   ['BC-6 it closes under the pointer', REPORTS, " && !el.matches(':hover')", ''],
+  ['BC-7 the card outstays its report', REPORTS, ' || (up.over && !up.called && !CARD.body.waitsFor(el) && summaryDone(cs, up.run.id))', ''],
   ['BC-7 a report read beside the card comes back', REPORTS, 'if (!seen || !summaryDone(ctx.character, seen.run.id)) open();', 'open();'],
   ['BC-5 a closed card comes back', REPORTS, "cs.setResidue('bossesTold'", "void ('bossesTold'"],
 ];

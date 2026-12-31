@@ -186,6 +186,8 @@ try {
       await page.waitForTimeout(500);
       const names = await page.evaluate(() => [...document.querySelectorAll('.id-plaque')].map((e) => { const b = e.getBoundingClientRect(); return { n: e.innerText.replace(/\s+/g, ' '), l: b.left, r: b.right, t: b.top, b: b.bottom }; }));
       if (names.length !== 5 || names.some((x) => !x.n)) lost12.push(at + 'CONTROL: ' + names.length + ' names');
+      /* each of the ten is on the figure that carries it: the Javelin and the Grimoire were on nobody (played 2026-12-31) */
+      if (lang === 'en') for (const w of ['Sword', 'Javelin', 'Club', 'Hatchets', 'Scythe', 'Spirit Blades', 'Bow', 'Wand', 'Grimoire', 'Staff']) if (names.filter((x) => x.n.includes(w)).length !== 1) lost12.push(at + 'no one figure carries the ' + w);
       for (const [i, x] of names.entries()) {
         if (x.l < 0 || x.r > width || x.b > height) lost12.push(at + 'off the page: ' + x.n);
         for (const y of names.slice(i + 1)) if (x.l < y.r && y.l < x.r && x.t < y.b && y.t < x.b) lost12.push(at + x.n + ' lies on ' + y.n);

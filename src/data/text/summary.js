@@ -218,7 +218,7 @@ export const SUMMARY_TEXT = Object.freeze({
   left_early: { one: '{count} hero left early: {why}', other: '{count} heroes left early: {why}' },
   /* the ground's hunt ends at a Level (src/data/hunt-grounds.js endsAtLevel: the Mill Cellar's 5); {level} that Level, the _plain form when the
      card cannot name the ground's row. The card's Next ground row names where to go. */
-  end_outgrown: 'Ready for the next hunting ground.',
+  end_outgrown: 'Cleared',
   end_boss_down: '{boss} was defeated.',
   end_outgrown_plain: 'Ground outgrown',
   end_heals_out: 'Ran out of food',

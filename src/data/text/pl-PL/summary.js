@@ -156,7 +156,7 @@ export const SUMMARY = {
   times_on: 'Poluje',
   times_row: '{time} · {why}',
   left_early: '{count} [bohater wrócił|bohaterowie wrócili|bohaterów wróciło] wcześniej: {why}',
-  end_outgrown: 'Czas na następne łowisko.',
+  end_outgrown: 'Ukończone',
   end_boss_down: '{boss}: pokonany.',
   end_outgrown_plain: 'Łowisko już za łatwe',
   again_outgrown: 'To łowisko jest już za łatwe.',

@@ -23,6 +23,7 @@ import { homedir } from 'node:os';
 import { join, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from './_is-main.mjs';
+import './_no-live.mjs';   // every browser launched from here stands off the live server
 
 export function chromePath(env = process.env, exists = existsSync) {
   const p = env.HR_CHROME;

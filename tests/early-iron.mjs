@@ -1968,6 +1968,7 @@ const MUTANTS = [
   ['EI-26 the heroes stand tall on a small laptop', 'src/shell/windows/report-stage.js', 'high < (OPEN_SHORT_PX[under] || SHORT_PX)', 'false'],
   ['EI-34 Compare runs into the next hero at 125 %', 'src/styles/report.css', '.rr-verdict { display: flex; flex-wrap: wrap;', '.rr-verdict { display: flex;'],
   ['EI-34 two Traits in a name run into Found By', 'src/styles/report.css', '.rr-name.is-pair.is-wide > b { display: none; }', '.rr-name.is-pair.is-wide > b { display: block; }'],
+  ['EI-34 the Traits are fitted to where the presses stood before', 'src/shell/windows/report-stage.js', '74 / SHEET[1]', '78 / SHEET[1]'],
   ['EI-34 a long Trait lies under Equip at 125 %', 'src/shell/windows/report-stage.js', "'is-wide', 'is-least'", "'is-wide'"],
   ['EI-31 the box keeps its full height on a small laptop', 'src/styles/iron.css', '.rp-text { min-height: 84px; height: 84px; }', '.rp-text { min-height: 0; }'],
   ['EI-33 a report closed while it loaded opens again', 'src/shell/return-report.js', 'shut: () => now() - shutAt < JUST_MS', 'shut: () => false'],

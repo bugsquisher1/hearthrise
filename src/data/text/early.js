@@ -325,7 +325,6 @@ export const EARLY_TEXT = Object.freeze({
   sp_health: 'Health Restored',
   sp_cost: 'Cost per Meal',
   sp_deep: 'Each Kill in {ground}',
-  sp_depth: 'Depth {n}',
   sp_xp: 'XP',
   sp_gold: 'Gold',
 });

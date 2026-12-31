@@ -362,6 +362,7 @@ export const AWAY_TEXT = Object.freeze({
   regear_going: 'Going back in…',
   regear_dress: 'Equipping and going back in. Keep this page open.',
   /* the recruit press (src/shell/needs-you/recruits.js, 1053-recruits.sql): {count} the recruits, {name} the first hero, {level} their Level */
+  needs_talents: { one: '{name} has {count} Talent Point to spend.', other: '{name} has {count} Talent Points to spend.' },
   needs_recruits: { one: '{count} recruit is ready to join {name} at Level {level}.', other: '{count} recruits are ready to join {name} at Level {level}.' },
   needs_recruits_go: 'Recruit',
   /* THE NEW INTERFACE (?ui=iron, UI overhaul lane 3: src/shell/windows/hunt-summary-iron.js, away-iron.js) */

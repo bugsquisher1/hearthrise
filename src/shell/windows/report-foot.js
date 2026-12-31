@@ -24,8 +24,7 @@ import { gold, shortTime, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { nameOf, bagRoomOf, lootRoomOf } from '../../session/item-sections.js';
 import { staminaOf } from '../../session/hunt-sections.js';
-import { huntName, partyMembershipOf } from '../../session/party-sections.js';
-import { FALLEN, SAFE_DEPTH } from '../../data/danger.js';
+import { huntName } from '../../session/party-sections.js';
 import { limitWord, recordsOf } from '../../session/danger-sections.js';
 import { summaryDone } from '../../hunt-view/summary-recorder.js';
 import { askStands, askUp } from '../armed-ask.js';
@@ -33,6 +32,8 @@ import { townAsk, spareWords, outgrownNow } from '../back-in-town.js';
 import { plannedHunt } from '../go-ask.js';
 import { targetOf, gotoKey } from '../goto.js';
 import { kindOf } from './report-kind.js';
+import { partsOf } from './report-cards.js';
+import { limitHolder, lowerAfter } from './report-last.js';
 import { gearFact, gearPress, patchGear } from './report-gear.js';
 
 /** The facts and the presses today's card has not, put in once among its own (hunt-summary.js). */
@@ -53,9 +54,9 @@ export function dressFoot(root, make) {
 
 /**
  * Paint it. `cur` the card told, `newest` the last hunt's, `first` the only one, `way` whether the way on stands on the stage, `ret` the return it tells (../return-report.js),
- * `lead` the first step the report leads to ({ title, text }), `town` the Town Tasks, `sc` the card's scratch (its line answers every press here), `risk` what Hunt Again plays ({ risk, limit }, null: none to say), `heroes` this hunt's.
+ * `lead` the first step the report leads to ({ title, text }), `town` the Town Tasks, `sc` the card's scratch (its line answers every press here), `risk` what Hunt Again plays ({ risk, limit }, null: none to say), `heroes` this hunt's, `cards` theirs by slot.
  */
-export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret, town, sc, risk, heroes, lead = null }) {
+export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret, town, sc, risk, heroes, cards, lead = null }) {
   const q = (s) => root.querySelector(s), now = newest && !!cur, live = !!cur && !!cur.live, home = q('.rp-home'), again = q('[data-hs-act="again"]');
   const purse = q('.rp-purse'), left = heroes.map((o) => ({ name: nameOf(o), st: staminaOf(o) })).filter((x) => x.st), least = left.length ? Math.min(...left.map((x) => x.st.shownMs)) : null;
   const run = live && kindOf(cur) !== '';   // a climb still on: its report closes, and keeps no "Continue Hunting"
@@ -78,8 +79,8 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   attr(q('.rp-bag'), 'title', most && bags.length > 1 ? bags.map((x) => x.name + '  ' + usedOf(x.r)).join('\n') : null);
   prop(q('.rp-risk'), 'hidden', live || !limitWord(risk) || !says); text(q('.rp-risk > b'), limitWord(risk));
   /* a hero died in this hunt under the limit Hunt Again goes back to: where, and one press for the lower limit that hunt went on under (reviewed 2026-12-30) */
-  const seat = partyMembershipOf(ctx.character), fell = cur && risk && Number.isInteger(risk.limit) && (!seat || seat.isLeader) ? recordsOf(heroes, cur.hunt).death : null;
-  const lower = fell && cur.at && fell.at >= cur.at - (cur.ms || 0) - 60000 ? Math.max(SAFE_DEPTH, fell.depth - FALLEN.limitDrop) : null, drops = lower !== null && lower < risk.limit;
+  const fell = cur && risk && Number.isInteger(risk.limit) && limitHolder(ctx) ? recordsOf(heroes, cur.hunt).death : null;
+  const lower = fell ? lowerAfter(fell, [...cards.values()].flatMap(partsOf), risk.limit) : null, drops = lower !== null;
   prop(q('.rp-fell'), 'hidden', !drops); text(q('.rp-fell > span'), drops ? t('depth.last_death') + ': ' + t('depth.at', { n: fell.depth }) : '');
   text(q('.rp-fell > button'), drops ? t('depth.limit_lower', { n: lower }) : ''); attr(q('.rp-fell > button'), 'data-to', drops ? String(lower) : null); prop(q('.rp-fell > button'), 'disabled', !!sc.pending);
   /* Sell Spare Gear says its price, asks first (hunt-summary.js doTown) and keeps its width while it asks */

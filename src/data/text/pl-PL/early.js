@@ -304,7 +304,6 @@ export const EARLY = {
   sp_health: 'Przywracane Zdrowie',
   sp_cost: 'Koszt posiłku',
   sp_deep: 'Każde zabójstwo: {ground}',
-  sp_depth: 'Głębia {n}',
   sp_xp: 'XP',
   sp_gold: 'Złoto',
 };

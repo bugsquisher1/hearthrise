@@ -1099,38 +1099,34 @@
   .hw-hunts:not(.is-paged):has(> .hw-boss-host:not([hidden])) .hw-hunt-list { overflow: visible; }
   /* A ground's page has the sheet to itself: the list's notes wait on the list. */
   .hw-hunts.is-paged .hw-hunt-list, .hw-hunts.is-paged .hw-hunts-now, .hw-hunts.is-paged .hw-boss-host { display: none; }
-  .hw-hunts.is-paged .hw-hunt-detail:not([hidden]) { display: flex; flex: 1 1 auto; }
+  .hw-hunts.is-paged .hw-hunt-detail:not([hidden]) { display: flex; flex: 1 1 auto; border: 0; }
   .hw-hd-page { padding: 8px 12px 10px; }
   /* THE PAGE GETS THE SHEET (phone panel v0.2.83: 104 px of a 1501 px page, about 14 swipes to the drops): no second frame
      or padding round it; only the sheet's head and the foot (the way back, Enter) stand outside its scroller. */
   [data-hs-win="hunts"]:has(.is-paged) .hs-win-body { padding: 0; }
-  .hw-hunts.is-paged .hw-hunt-detail:not([hidden]) { border: 0; }
   .hw-hunt-detail .hw-hd-h { margin: 12px 0 6px; }
   .hw-hd-name { font-size: var(--t-h2); }
   /* A refusal gets the foot's width, on its own line over the press (panel 2026-11-01: one word per line in 45 px): the rule
      outside this query does it at every size since the play pass of 11-28, so the sheet keeps only its own padding. */
-  .hw-hd-foot { flex-wrap: wrap; gap: 4px 8px; padding: 6px 12px 8px; }
+  .hw-hd-foot { flex-flow: row-reverse wrap; justify-content: flex-end; gap: 4px 8px; padding: 6px 12px 8px; max-height: 66%; overflow-y: auto; }
   /* THE CREATURES IN VIEW AS THE PAGE OPENS (QA pass 11, 844x390: an "Enemies" with none under it): the two presses share a line, the ground's
      players and who hunts it another, and a creature's words stand beside it */
-  .hw-hd-foot .hw-primary { padding: 0 10px; letter-spacing: .05em; }
+  .hw-hd-foot .hw-primary { order: -1; padding: 0 10px; letter-spacing: .05em; }
   /* the Risk row beside Enter keeps the pick, its line and what Bold costs on Enter's row: its head (the group still named for a reader, as the
      hall's row) and the depth give the ground's page its room (PH-25, PH-40) */
   .hw-hd-foot .hw-stance-depth, .hw-hd-foot .hw-stance > h4 { display: none; }
-  .hw-hd-foot .hw-tiers .hh-seg { min-height: 40px; padding: 0 2px; line-height: 1.05; }
-  /* the three Depths share what Enter leaves of the row: a long word goes on a second line, never the plates (PH-40) */
-  .hw-hd-foot .hw-stance > .hw-tiers { flex: 1 0 100%; order: 1; }   /* a row of their own: beside Set as Next Hunt "Higher Death Risk" stood three lines tall (734x343) */
-  .hw-hd-foot .hw-tiers .hh-segs { width: 100%; }
-  .hw-hd-foot .hw-tiers .hh-seg { flex: 1 1 auto; }
+  .hw-hd-foot .hw-tiers .hh-seg { flex: 1 1 auto; min-height: 40px; padding: 0 2px; line-height: 1.05; }
   .hw-hd-foot .hw-tiers .hh-seg small { white-space: normal; }
+  /* the three Depths share what Enter leaves of the row: a long word goes on a second line, never the plates (PH-40) */
+  .hw-hd-foot .hw-tiers .hh-segs { width: 100%; }
+  .hw-hd-foot .hw-stance > .hw-tiers { flex: 1 0 100%; order: 1; }   /* a row of their own: beside Set as Next Hunt "Higher Death Risk" stood three lines tall (734x343) */
   /* ...the pick and Enter share the first row, and Set as next hunt with them where it fits (audit 2026-12-18 at 844x390: one creature in view
      over a foot of two rows of presses); the row runs from Enter at its right end, so the press that has no room is the one that wraps */
-  .hw-hd-foot { flex-direction: row-reverse; justify-content: flex-end; max-height: 66%; overflow-y: auto; }
-  .hw-hd-foot .hw-primary { order: -1; }
-  .hw-hd-foot .hw-plan-here { order: 0; flex: 1 1 40px; max-width: max-content; padding: 0 6px; white-space: normal; line-height: 1.1; margin-left: 0; }
+  .hw-hd-foot .hw-plan-here { order: 0; flex: 1 1 40px; max-width: max-content; padding: 0 6px; line-height: 1.1; margin: 0; white-space: normal; }
   .hw-hd-foot :is(.hw-plan-here, .hw-tiers .hh-seg) { font-size-adjust: var(--f-ui-aspect); }
   /* THE DEPTH LIMIT FOLDS UP: its press says the number, and opens the row, the next hunt's press with it. Open, the foot scrolls and leaves the page a third */
-  .hw-limit-fold:not([hidden]) { display: block; order: 1; }
-  .is-limit-shut > .hw-stance, .is-limit-shut > .hw-plan-here, .hw-hd-foot .hw-plan-here small, .hw-recruits > .hw-ledger-head { display: none; }
+  .hw-limit-fold:not([hidden]) { display: block; }
+  .is-limit-shut > :is(.hw-stance, .hw-plan-here), .hw-hd-foot .hw-plan-here small, .hw-recruits > .hw-ledger-head { display: none; }
   /* ...and on Bold what a death takes stands for its line ("Can die"), one line, so a keyed hall's press stays in view (PH-32) */
   .hw-stance:has(.hw-stance-die:not([hidden])) .hw-stance-note { display: none; }
   /* WHAT THE PICK MEANS FOR THIS HERO stands under the ground's name (critic audit 2026-12-11, 750x342: after a press on Bold its line lay at
@@ -1143,7 +1139,7 @@
   .hw-hunt-detail .hw-hd-sprite { zoom: .5; }
   .hw-hunt-detail .hw-hd-head + .hw-hd-h { margin-top: 6px; }
   .hw-hunt-detail .hw-hd-stand { grid-row: 1 / span 2; align-self: end; min-height: 50px; }
-  .hw-hunt-detail .hw-hd-mon-name { align-self: end; min-height: 40px; margin: 0; white-space: normal; text-align: left; }
+  .hw-hunt-detail .hw-hd-mon-name { align-self: end; min-height: 40px; margin: 0; white-space: normal; }
   .hw-hunt-detail .hw-hd-mon-how { text-wrap: wrap; }
   .hw-pick.is-on { flex-wrap: wrap; }
   .hw-pick.is-on .hw-pick-name { flex: 1 1 80px; }
@@ -1182,7 +1178,6 @@
 /* the smallest phones: the three Risks and Enter still share a row, so the ground keeps its room to read (PH-25 at 667x375) */
 @media (max-width: 760px) and (max-height: 540px) {
   .hw-hd-foot { gap: 4px 6px; }
-  .hw-hd-foot .hw-tiers .hh-seg { padding: 0 2px; }
   .hw-hd-foot .hw-primary { padding: 0 6px; letter-spacing: 0; }
   .hw-hd-foot .hw-hunt-enter::after { content: none; }
 }
@@ -1339,7 +1334,7 @@
   /* ...what a weapon does under its row, the sheet's width: one line, not two (750x342: the second recruit lay under the press) */
   .hw-recruit { flex-wrap: wrap; row-gap: 0; }
   .hw-recruit-job { display: contents; }
-  .hw-recruit-way { flex: 1; width: auto; min-width: 0; }
+  .hw-recruit-way { flex: 1; min-width: 0; }
   .hw-recruit-job small { order: 1; flex: 1 0 100%; }
   .hw-alert-list { width: 300px; }
   /* ONE CARD, SOLID (phone playtest 2026-10-31: two see-through alerts over a tip, none of them readable): the newest

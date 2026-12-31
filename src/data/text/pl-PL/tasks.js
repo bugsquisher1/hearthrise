@@ -14,6 +14,7 @@ export const TASKS = {
   ready_pieces: 'Odbierz część stroju',
   ready_titles: 'Odbierz tytuł',
   ready_ultimate: 'Dodaj zdolność ostateczną',
+  ready_talents: 'Wydaj punkty talentów',
   completed: 'Ukończone',
   suggested: 'Sugerowane działania',
   hunting: 'Zlecenia łowieckie',

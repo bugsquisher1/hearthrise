@@ -305,7 +305,6 @@ export const EARLY = {
   sp_health: 'Vida Recuperada',
   sp_cost: 'Custo por Refeição',
   sp_deep: 'Cada Abate em {ground}',
-  sp_depth: 'Profundidade {n}',
   sp_xp: 'XP',
   sp_gold: 'Ouro',
 };

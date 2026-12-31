@@ -17,7 +17,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/ironhud.js';
 import '../../../data/text/late/bench.js';
-import { FIRST_MEAL, mealNow } from '../first-batch.js';
+import { FIRST_MEAL, cookOf, mealNow } from '../first-batch.js';
 import { text, cls, attr, prop, rows, element, style, markup } from '../../../render/paint.js';
 import { whole, gold } from '../../../render/format.js';
 import { toolTip, toolLeft } from '../work-bench.js';
@@ -61,7 +61,8 @@ export function pickedCtx(ctx, sc) {
 }
 
 export function heroOf(ctx, view) {
-  const all = heroesOf(ctx);
+  const all = heroesOf(ctx), cook = view && view.hero === null ? cookOf(ctx.character, all) : null;
+  if (cook) view.hero = cook.slot;   // picked once, so the window doesn't move on when the shrimp is in the pot
   return (view && view.hero !== null && all.find((h) => h.slot === view.hero)) || ctx.character;
 }
 

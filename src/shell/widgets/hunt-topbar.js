@@ -11,6 +11,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { roomOfHunt } from '../../data/boss-halls.js';
+import { reportWaits } from '../../session/boss-hold.js';
 import { huntOf, analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
 import { text, prop, attr, cls } from '../../render/paint.js';
 import { clock, whole, lengthWords, timeLeft } from '../../render/format.js';
@@ -168,6 +169,7 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   const now = serverNowOf(ctx.character);
   const train = trainingNowOf(ctx.character, now);
   cls(el.querySelector('.ht-bar'), 'is-last', lastHuntOnly(h, train));
+  cls(el.querySelector('.ht-bar'), 'is-boss-down', reportWaits(ctx.character, Date.now()));   // his loot and his card come before the report (session/boss-hold.js)
   text(el.querySelector('.ht-name'), train ? train.doing : h && h.ended && ground ? t('hud.last_hunt', { ground: gname }) : gname);
   /* ...in the body face beside the name, never in the name's Cinzel capitals (R7 art pass: "THE MUSTER BARROWS (STEADY, DEPTH 1 OF 20)"
      read as one shouted title; ART_DIRECTION section 10, Cinzel is for names, never numbers) */
@@ -322,7 +324,7 @@ function analyzerOpen(ctx) {
 renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   if (actCoach(ctx, el, action, ev)) return;
   if (ev.type !== 'click') return;
-  if (action === 'summary') { ctx.show('hunt-summary'); return; }
+  if (action === 'summary') { if (!reportWaits(ctx.character, Date.now())) ctx.show('hunt-summary'); return; }
   if (action === 'depth') { drawnHud().openDepthGuide(ctx); return; }
   /* Risk is changed on this ground's page (2026-12-24: beside Depth, a press, it answered none) */
   if (action === 'way-back') { drawnHud().actWayBack(ctx, el, () => renderHuntTopbar.patch(el, ctx)); return; }

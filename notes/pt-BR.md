@@ -81,7 +81,7 @@
 - Equipar Tudo também usa equipamentos das bolsas dos seus outros heróis e do Depósito.
 - Um item Exclusivo equipado que não tem efeito aparece marcado em Personagem e em Detalhes do Item.
 
-**Celulares e tablets.** Fila de Serviços, Usar em Todos os Heróis, a janela Primeiros Passos Concluídos e a janela do primeiro Raro estão só no computador por enquanto.
+**Celulares e tablets.** Fila de Serviços, Usar em Todos os Heróis e a janela do primeiro Raro estão só no computador por enquanto.
 
 **Correções.**
 - Os heróis não pulam mais quando o jogo salva uma caçada.

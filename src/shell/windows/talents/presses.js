@@ -23,7 +23,7 @@ import { waitOf } from './overview.js';
 import { waitingUltimate } from '../../ultimate-waiting.js';
 import { atRank, commits, FULL, VOW, ranksOn, roadOf, stepsOn, viewOf, withBoth, without } from './reading.js';
 import { onBoard, pickOf, pressOf, rankSel, roadSel, stepSel } from './panel.js';
-import { followed, quoteOf, savedRow } from './pops.js';
+import { followed, quoteOf, savedRow, shutRoad } from './pops.js';
 
 const SCRATCH = new WeakMap();
 const START = Object.freeze({ view: null, weapon: null, sel: null, pick: null, side: 'over', plan: null, pop: null, follow: null, commit: null, builds: null, buildsWhy: '', build: null, pulse: null, pickedAt: 0, msg: '' });
@@ -105,6 +105,9 @@ export function actTalents(ctx, sc, v, action, el, repaint, o) {
     case 'tl-side': sc.side = el.getAttribute('data-side'); repaint(); return true;
     case 'tl-pick': {
       const sel = el.getAttribute('data-sel'), again = !!o.board && sc.sel === sel && sc.side === 'talent' && !sc.pop, now = Date.now();
+      /* with the trees compared, a press on one's name picks it for Follow Talent Tree (reviewed 2026-12-31 on a phone: it left the comparison, and the button the step named was gone) */
+      const road = sc.pop === 'auto' && pickOf(sel).kind === 'r' ? pickOf(sel).id : null;
+      if (road) { if (!shutRoad(v, road)) Object.assign(pick(sc, sel), { follow: road }); repaint(); return true; }
       if (again && onBoard(v, pressOf(v, sc))) { if (now - sc.pickedAt > DOUBLE_MS) take(ctx, sc, v, repaint, o); return true; }
       shut(sc);
       if (!again) { pick(sc, sel); sc.pickedAt = now; }

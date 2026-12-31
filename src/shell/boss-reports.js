@@ -112,6 +112,7 @@ export function createBossMoment({ host, open }) {
       const now = firstFallOf(ctx);
       /* a claimed title is no longer one to claim: its card stands until it is closed, or another hero or hunt is on screen */
       if (now) { if (!up || up.boss !== now.boss || up.over !== now.over) up = now; } else if (up && !(up.over && endedSessionOf(cs)?.id === up.run.id)) { up = null; held = false; }
+      if (up && !CARD.body) CARD.load();   // fetched while his loot falls, so nothing can be pressed before it
       if (up && (!el || el.hidden) && (up.over ? bossHoldLeft(cs, Date.now()) > 0 : bossFought(cs) || justFell(ctx, up.boss))) return;   // the save can come before his fall, and his loot's, is on screen
       if (up && !CARD.body) { CARD.load(); if (CARD.failed() && held) close(ctx); return; }
       if (!up) { if (el) el.hidden = true; noteBossCard(cs, false); return; }

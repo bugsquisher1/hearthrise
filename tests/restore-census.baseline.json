@@ -33,7 +33,7 @@
   "Classifications are AUTHORED, never generated — deciding what a restore owes",
   "a table is a judgement, and --write preserves whatever is already here."
  ],
- "generated": "2026-12-30",
+ "generated": "2026-12-31",
  "production": {
   "measured": "2026-11-14",
   "project": "nezapsylztqbbwuwembx (hearthrise-testing, Postgres 17.6, us-west-2, Small compute)",
@@ -1535,6 +1535,11 @@
    "replay": 1,
    "wiped_at_cutover": false,
    "note": "The price of each Claude model a feature may ask, read from the price page by the file that names it (2180-claude-spend.sql). Empty, no model has a price and every call is refused. Rebuilt from the repo."
+  },
+  "hr_arena_titles": {
+   "class": "seeded",
+   "note": "3693-arena-titles.sql: the three ratings that give an arena title, and which title. Empty, a won ranked fight gives none; titles already given stay. Rebuilt from repo, never restored.",
+   "replay": 3
   },
   "hr_ban_marks": {
    "class": "restore_only",
@@ -3063,7 +3068,7 @@
   },
   "hr_titles": {
    "class": "seeded",
-   "replay": 131,
+   "replay": 134,
    "note": "Generated catalogue (2027-02-28-titles-catalogue.generated.sql from src/data/titles.js): one row per title: words, price, kills, monsters. Empty, no title can be claimed and a worn one reads as none; nothing is charged. Rebuilt from repo, never restored."
   },
   "hr_tower_first_gold": {

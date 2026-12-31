@@ -37,6 +37,13 @@
 :root[data-ui="iron"] .id-release { display: flex; justify-content: space-between; align-items: baseline; gap: calc(6 * var(--m-ap)); }
 :root[data-ui="iron"] .id-release > b { font: 700 var(--t-lead)/1.2 var(--f-display); color: var(--k-value); }
 :root[data-ui="iron"] .id-release > span { font-size: var(--t-micro); color: var(--k-tab-n); }
+/* a change's bold line is its heading, its details a list with the kit's own bronze stud */
+:root[data-ui="iron"] .id-reader h3 { margin: 22px 0 4px; font: 700 var(--t-body)/1.35 var(--f-ui); letter-spacing: 0; text-wrap: balance; color: var(--k-title); }
+:root[data-ui="iron"] .id-reader .id-release + h3 { margin-top: 14px; }
+:root[data-ui="iron"] .id-reader .is-alone { margin-top: 22px; }
+:root[data-ui="iron"] .id-reader ul { margin: 6px 0 0; padding: 0; list-style: none; }
+:root[data-ui="iron"] .id-reader li { position: relative; margin: 0 0 6px; padding-left: 18px; font: 500 var(--t-small)/1.5 var(--f-ui); color: var(--k-label); text-wrap: pretty; }
+:root[data-ui="iron"] .id-reader li::before { content: ''; position: absolute; left: 4px; top: .58em; width: 6px; height: 6px; background: var(--k-bronze); box-shadow: inset -2px -2px 0 var(--k-bronze-dd); }
 :root[data-ui="iron"] .idoor .auth-doc { position: absolute; z-index: 6; background: color-mix(in srgb, var(--k-void) 62%, transparent); }
 :root[data-ui="iron"] .idoor .auth-doc-card { position: relative; display: block; width: min(820px, 100%); height: min(760px, 100%); max-height: 100%; background: none; }
 :root[data-ui="iron"] .idoor .auth-doc-head { display: contents; }

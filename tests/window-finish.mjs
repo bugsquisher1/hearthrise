@@ -1,0 +1,111 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/window-finish.mjs — THE FINISH OF THE COMPUTER'S WINDOWS (?ui=iron): faults of layout found on the screen, each held in the real page on a stub server.
+//
+//   node tests/window-finish.mjs            every rule
+//   node tests/window-finish.mjs --mutate   every planted defect must turn its rule RED
+//   ... --shots DIR                         each window, for the visual gate
+//
+//   WF-1  the Quest Log: the finished quests lead, the page beside them is the one pressed, with its Objective and its Reward in squares; a phone keeps the list
+//   WF-2  on a stack of gear the Item Level and the count share no row of the square ("20×4" read as one number), alone the Item Level keeps the bottom left
+//   WF-3  All Heroes: the worn sets stand level when one hero has upgrades and the others none, and 14 slots are two full rows at 1920
+//   WF-4  Party Settings with no guides beside them: a label and its presses on one line, the presses at the window's right edge
+//   WF-5  Patch Notes: a change's bold line is a heading, its details a list, and no bullet is typed
+// Exit: 0 green · 1 a rule failed · 2 harness error.
+// ci-step: in-page-22 | The windows' finish - quest log, stacked gear, level columns, party settings, patch notes
+// ci-run: node tests/window-finish.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/window-finish.mjs --mutate
+// mutant-anchors: src/shell/windows/quests-iron.js src/shell/windows/quests.js src/shell/release-notes.js src/styles/iron.css src/styles/all-heroes.css src/styles/iron-social.css
+// ════════════════════════════════════════════════════════════════════════
+import { waitWin } from './_client-harness.mjs';
+import { party } from './_social-scenes.mjs';
+import { wait, pageRun, plain, mutate } from './_alpha-windows.mjs';
+
+const VIEW = { width: 1920, height: 1080 };
+const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
+const QUESTS = { claimed: ['cellar'], led: false, open: [
+  { id: 'loadout', done: false, gives: [{ slot: 0, item: 'bronze_belt', qty: 1 }] },
+  { id: 'sewer', done: true, gives: [{ slot: 0, item: 'cooked_shrimp', qty: 20 }, { slot: 0, item: 'bronze_gauntlets', qty: 1 }] }] };
+const env = (e) => { party()(e); e.quests = QUESTS; e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 }); e.inventory = { ...e.inventory, iron_helm: 4, steel_sword: 1 }; };
+const openId = async (page, id) => {
+  await page.evaluate((i) => { document.activeElement && document.activeElement.blur(); const b = document.createElement('button'); b.setAttribute('data-hs-open', i); document.querySelector('.hs-shell').append(b); b.click(); b.remove(); }, id);
+  return waitWin(page, id, 25000);
+};
+
+async function checks(overrides, shots, opts) {
+  return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
+    const { ctx, page, errors, up } = await open({ viewport: VIEW, before: iron, mutateEnv: env });
+    if (!up) { fails.push('WF-1 CONTROL: the game did not start'); return; }
+    if (runs('WF-1')) {
+      if (!(await openId(page, 'quests')) || !(await wait(page, () => { const e = document.querySelector('.ql-sheet h2'); return !!e && document.querySelector('link[href*="quest-log.css"]') && getComputedStyle(document.querySelector('.ql')).display === 'grid'; }))) fails.push('WF-1 no Quest Log opened');
+      else {
+        const read = () => page.evaluate(() => { const at = (s) => document.querySelector(s), r = [...document.querySelectorAll('.ql-row')]; return { rows: r.map((x) => [x.dataset.quest, x.className.replace(/^ql-row ?/, ''), x.getAttribute('aria-pressed')]), title: at('.ql-sheet h2').textContent,
+          squares: document.querySelectorAll('.ql-gives .ik-sock img').length, goal: !!at('.ql-goal'), done: !!at('.ql-goal.is-done'), go: at('.ql-go').hidden ? null : at('.ql-go').getAttribute('data-hs-act'), beside: at('.ql-page').getBoundingClientRect().left >= at('.ql-list').getBoundingClientRect().right }; });
+        await shot(page, 'window-finish-quests');
+        const a = await read();
+        if (a.rows[0][0] !== 'sewer' || a.rows[0][1] !== 'is-ready' || a.rows[0][2] !== 'true' || !a.done || a.go !== 'claim' || a.squares !== 2 || !a.beside) fails.push('WF-1 the log does not open on the finished quest with its reward and Claim: ' + JSON.stringify(a));
+        await page.click('.ql-row[data-quest="loadout"]');
+        const b = await read(), on = b.rows.filter((x) => x[2] === 'true').map((x) => x[0]);
+        if (on.join() !== 'loadout' || b.title === a.title || b.done || b.go === 'claim' || !b.goal) fails.push('WF-1 a quest pressed is not the page shown: ' + JSON.stringify(b));
+        if (!b.rows.some((x) => x[1] === 'is-later')) fails.push('WF-1 no quest waits under Later');
+      }
+    }
+    if (runs('WF-2')) {
+      if (!(await openId(page, 'inventory')) || !(await wait(page, () => [...document.querySelectorAll('.ik-sock.has-gm')].some((s) => /4/.test((s.querySelector('.ik-q, .hw-count') || {}).textContent || ''))))) fails.push('WF-2 CONTROL: no stack of gear in the bag')
+      else {
+        await shot(page, 'window-finish-inventory');
+        const r = await page.evaluate(() => [...document.querySelectorAll('[data-hs-win="inventory"] .ik-sock.has-gm')].filter((s) => s.getClientRects().length).map((s) => { const box = (e) => e && e.textContent && e.getBoundingClientRect(), il = box(s.querySelector('.gm-il')), q = box(s.querySelector('.ik-q, .hw-count')), o = s.getBoundingClientRect(); return { stack: !!q, clash: !!q && il.bottom > q.top + 2 && il.top < q.bottom - 2, low: il.top > o.top + o.height / 2 }; }));
+        if (!r.some((x) => x.stack) || r.some((x) => x.clash)) fails.push('WF-2 the Item Level stands in the count\'s row: ' + JSON.stringify(r));
+        if (r.some((x) => !x.stack && !x.low)) fails.push('WF-2 a single piece\'s Item Level left the bottom of its square');
+      }
+    }
+    if (runs('WF-4')) {
+      if (!(await openId(page, 'hunt-party')) || !(await wait(page, () => !!document.querySelector('.so-set .so-seg')))) fails.push('WF-4 CONTROL: no Party Settings')
+      else {
+        const r = await page.evaluate(() => { document.querySelector('.so-guides').textContent = ''; const set = document.querySelector('.so-set').getBoundingClientRect(), low = document.querySelector('.so-low').getBoundingClientRect(); return { wide: low.width - set.width, rows: [...document.querySelectorAll('.so-row.is-head')].map((h) => { const a = h.firstElementChild.getBoundingClientRect(), b = h.nextElementSibling.querySelector('.so-seg').getBoundingClientRect(); return [Math.abs((a.top + a.bottom - b.top - b.bottom) / 2), Math.abs(set.right - b.right)]; }) }; });
+        await shot(page, 'window-finish-party');
+        if (r.wide > 1 || !r.rows.length || r.rows.some(([off, end]) => off > 4 || end > 1)) fails.push('WF-4 a setting is not one line across the window: ' + JSON.stringify(r));
+      }
+    }
+    if (runs('WF-5')) {
+      if (!(await openId(page, 'patch-notes')) || !(await wait(page, () => !!document.querySelector('.hw-notes h3')))) fails.push('WF-5 a change has no heading');
+      else {
+        const r = await page.evaluate(() => { const n = document.querySelector('.hw-notes'); return { heads: n.querySelectorAll('h3').length, items: n.querySelectorAll('ul > li').length, typed: /[•·] /.test(n.textContent), loose: [...n.children].some((e) => !/^(P|H3|UL)$/.test(e.tagName)) }; });
+        await shot(page, 'window-finish-notes');
+        if (!r.items || r.typed || r.loose) fails.push('WF-5 the notes are not headings and lists: ' + JSON.stringify(r));
+      }
+    }
+    if (runs('WF-3')) {
+      if (!(await openId(page, 'all-heroes')) || !(await wait(page, () => document.querySelectorAll('.ah-hero .ah-worn > .ik-sock').length >= 28 && !!document.querySelector('link[href*="all-heroes.css"]')))) fails.push('WF-3 CONTROL: All Heroes did not open with four heroes')
+      else {
+        const r = await page.evaluate(() => { const at = [...document.querySelectorAll('.ah-hero .ah-upw')]; at.forEach((e, i) => { e.hidden = i > 0; if (!i) e.innerHTML = '<button type="button" class="hh-tool ah-up">Equip Upgrades (1)</button>'; });
+          const sets = [...document.querySelectorAll('.ah-hero .ah-worn')]; return { tops: sets.map((e) => e.getBoundingClientRect().top), rows: sets.map((e) => new Set([...e.children].map((c) => Math.round(c.getBoundingClientRect().top))).size), wide: sets.map((e) => e.clientWidth) }; });
+        await shot(page, 'window-finish-all-heroes');
+        if (Math.max(...r.tops) - Math.min(...r.tops) > 1) fails.push('WF-3 the worn sets do not stand level: ' + JSON.stringify(r));
+        if (r.rows.some((n) => n > 2)) fails.push('WF-3 14 slots take more than two rows at 1920: ' + JSON.stringify(r));
+      }
+    }
+    if (errors.length) fails.push('WF-1 console errors: ' + errors.slice(0, 2).join(' | '));
+    await ctx.close();
+    if (runs('WF-1')) {
+      const small = await open({ viewport: { width: 844, height: 390 }, touch: true, before: iron, mutateEnv: env });
+      if (!small.up || !(await openId(small.page, 'quests'))) fails.push('WF-1 CONTROL: Quests did not open on a phone');
+      else if (await small.page.evaluate(() => !!document.querySelector('.ql') || !document.querySelector('.hq-row'))) fails.push('WF-1 a phone lost its list of quests');
+      await small.ctx.close();
+    }
+  });
+}
+
+const MUTANTS = [
+  ['WF-1 every quest is read as unfinished', 'src/shell/windows/quests-iron.js', "ready.map((q) => rowHtml(q, { kind: 'ready' }))", "ready.map((q) => rowHtml(q, {}))"],
+  ['WF-1 a press on a quest leaves the page', 'src/shell/windows/quests-iron.js', "shown = el.getAttribute('data-quest'); repaint();", 'repaint();'],
+  ['WF-1 a phone is given the log', 'src/shell/windows/quests.js', 'uiIron(ctx.doc) && !phoneLook(ctx.doc) && asks(ctx.doc.defaultView, COMPUTER_QUERY)', 'true'],
+  ['WF-2 the Item Level stays in the count\'s row', 'src/styles/iron.css', '.gm-il { bottom: auto; top: calc(2 * var(--m-ap)); }', '.gm-il { }'],
+  ['WF-3 a hero with no upgrades keeps no room', 'src/styles/all-heroes.css', '.ah-upw[hidden] { display: block; }', '.ah-upw[hidden] { }'],
+  ['WF-3 the squares stand 4 px apart again', 'src/styles/all-heroes.css', 'justify-content: center; column-gap: var(--m-ap); }', 'justify-content: center; }'],
+  ['WF-4 the settings keep half the window', 'src/styles/iron-social.css', '.so-low:has(> .so-guides:empty) { grid-template-columns: minmax(0, 1fr); }', '.so-low:has(> .so-guides:empty) { }'],
+  ['WF-5 the bullets are typed', 'src/shell/release-notes.js', "!b && r.startsWith('• ')", 'false'],
+];
+
+const g = { guard: 'tests/window-finish.mjs', green: 'the Quest Log opens on what is finished; a stack\'s Item Level and count stand apart; the party\'s worn sets are level; a party setting is one line; Patch Notes are headings and lists', pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+(process.argv.includes('--mutate') ? mutate(g) : plain(g)).then((code) => process.exit(code));

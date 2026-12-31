@@ -152,6 +152,12 @@
 :root[data-ui="iron"] .so-party:not([data-short]) .so-row.is-head { align-items: flex-start; height: 18px; line-height: 16px; }
 :root[data-ui="iron"] .so-party:not([data-short]) .so-row.is-pick { height: 28px; }
 :root[data-ui="iron"] .so-row b { color: var(--k-value); }
+:root[data-ui="iron"] .so-row.is-pick > span:empty { display: none; }   /* the presses start where their label does */
+/* no Party Guides beside them: each setting is one line across the window, its presses at the right */
+:root[data-ui="iron"] .so-low:has(> .so-guides:empty) { grid-template-columns: minmax(0, 1fr); }
+:root[data-ui="iron"] .so-low:has(> .so-guides:empty) > .so-set { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; }
+:root[data-ui="iron"] .so-low:has(> .so-guides:empty) > .so-set > :not(.is-head, .is-pick) { grid-column: 1 / -1; }
+:root[data-ui="iron"] .so-party .so-low:has(> .so-guides:empty) .so-row:is(.is-head, .is-pick) { align-items: center; height: 36px; border-bottom: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .so-sent .so-row > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .so-sent .so-row:has(b.is-long) { gap: 4px; }
 :root[data-ui="iron"] .so-sent b.is-long { font-size: var(--t-micro); letter-spacing: -.01em; }

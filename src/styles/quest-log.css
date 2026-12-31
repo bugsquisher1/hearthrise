@@ -1,0 +1,58 @@
+/* ════════════════════════════════════════════════════════════════════════
+   src/styles/quest-log.css — THE QUEST LOG (src/shell/windows/quests-iron.js): the quests down the left, the one picked on a parchment sheet at the right,
+   its presses at the foot. Loaded the first time Quests opens; every rule is scoped to the new interface.
+   ════════════════════════════════════════════════════════════════════════ */
+:root[data-ui="iron"] .ql { display: grid; grid-template: minmax(0, 1fr) auto / 272px minmax(0, 1fr); gap: 12px 18px; height: clamp(340px, calc(100vh - 372px), 540px); font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .ql [hidden] { display: none; }
+:root[data-ui="iron"] .ql :is(h2, h3, p, ul) { margin: 0; }
+
+/* the list */
+:root[data-ui="iron"] .ql-list { grid-row: 1 / 3; min-height: 0; padding-right: 8px; overflow: hidden auto; scrollbar-gutter: stable; }
+:root[data-ui="iron"] .ql-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 28px; padding: 3px 10px; border: 0; background: none; text-align: left; font: inherit; color: var(--k-label); cursor: pointer; }
+:root[data-ui="iron"] .ql-row > b { min-width: 0; font-weight: 500; }
+:root[data-ui="iron"] .ql-row > span { flex: none; font-size: var(--t-micro); color: var(--k-count); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .ql-row.is-ready > b { font-weight: 700; color: var(--k-title); }
+:root[data-ui="iron"] .ql-row.is-ready::after { content: ''; flex: none; width: 6px; height: 6px; background: var(--k-ember-2); box-shadow: 0 0 0 2px var(--k-void), 0 0 0 3px var(--k-bronze-dd); }
+:root[data-ui="iron"] .ql-row:is(.is-later, .is-past) { color: var(--k-count); }
+:root[data-ui="iron"] .ql-row.is-past::after { content: ''; flex: none; width: 18px; height: 18px; background: url('../../assets/ui/iron/report/check-on.png') 0 0 / 100% 100%; image-rendering: pixelated; opacity: .75; }
+:root[data-ui="iron"] .ql-row:hover { background: color-mix(in srgb, var(--k-groove) 22%, transparent); color: var(--k-value); }
+:root[data-ui="iron"] .ql-row:active { transform: translateY(1px); }
+:root[data-ui="iron"] .ql-row:focus-visible { outline: 2px solid var(--k-btn-sel); outline-offset: -2px; }
+:root[data-ui="iron"] .ql-row[aria-pressed="true"] { background: linear-gradient(90deg, color-mix(in srgb, var(--k-ember-2) 18%, transparent), transparent); box-shadow: inset 2px 0 0 var(--k-ember-2); color: var(--k-btn-sel); }
+:root[data-ui="iron"] .ql-row[aria-pressed="true"] > b { font-weight: 700; }
+/* First Steps: one coal a step, lit as far as the account has come */
+:root[data-ui="iron"] .ql .ql-steps { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin: 0 0 14px; }
+:root[data-ui="iron"] .ql-steps > b { grid-column: 1 / -1; font: 700 var(--t-body)/1.3 var(--f-label); color: var(--k-title); }
+:root[data-ui="iron"] .ql-steps > i { height: 6px; background: var(--k-void); box-shadow: inset 0 0 0 1px var(--k-rule-dark); }
+:root[data-ui="iron"] .ql-steps > i.is-on { background: var(--k-ember-2); }
+
+/* the page */
+:root[data-ui="iron"] .ql-page { min-height: 0; overflow: hidden auto; border: calc(10 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/parchment.png') 10 / calc(10 * var(--m-ap)) repeat;
+  background: url('../../assets/ui/iron/parchment-tile.png') 0 0 / calc(128 * var(--m-ap)) calc(128 * var(--m-ap)) padding-box; image-rendering: pixelated; color: var(--m-ink); }
+:root[data-ui="iron"] .ql-sheet { padding: 6px 14px 10px; }
+:root[data-ui="iron"] .ql-sheet h2 { padding-bottom: 8px; border-bottom: 2px solid var(--m-ink-red); font: 700 var(--t-h2)/1.2 var(--f-display); letter-spacing: .02em; color: var(--m-ink); }
+:root[data-ui="iron"] .ql .ql-tale { max-width: 60ch; margin: 12px 0 0; font-size: var(--t-body); line-height: 1.5; text-wrap: pretty; }
+:root[data-ui="iron"] .ql-tale em { font-style: normal; font-weight: 700; color: var(--m-ink-red); }
+:root[data-ui="iron"] .ql-tale em.hs-gain { color: var(--m-leaf-3); }
+:root[data-ui="iron"] .ql .ql-sheet h3 { margin: 20px 0 8px; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .08em; color: var(--m-ink-red); }
+:root[data-ui="iron"] .ql-goal { display: flex; align-items: center; gap: 10px; font: 700 var(--t-body)/1.3 var(--f-ui); }
+:root[data-ui="iron"] .ql-goal > i { flex: none; width: 18px; height: 18px; background: url('../../assets/ui/iron/report/check.png') 0 0 / 100% 100%; image-rendering: pixelated; }
+:root[data-ui="iron"] .ql-goal.is-done > i { background-image: url('../../assets/ui/iron/report/check-on.png'); }
+:root[data-ui="iron"] .ql-goal > span { margin-left: auto; color: var(--m-ink-red); }
+:root[data-ui="iron"] :is(.ql-gives, .ql-picks) { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px 14px; padding: 0; list-style: none; }
+:root[data-ui="iron"] .ql-gives > li { display: flex; align-items: center; gap: 10px; min-width: 0; }
+:root[data-ui="iron"] :is(.ql-gives, .ql-picks) b { min-width: 0; font: 700 var(--t-small)/1.25 var(--f-ui); color: var(--m-ink); }
+:root[data-ui="iron"] .ql-pick { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; column-gap: 10px; width: 100%; padding: 4px; border: 0; background: none; text-align: left; cursor: pointer; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--m-ink) 22%, transparent); }
+:root[data-ui="iron"] .ql-pick > .ik-sock { grid-row: 1 / 3; }
+:root[data-ui="iron"] .ql-pick > b { align-self: end; }
+:root[data-ui="iron"] .ql-pick > small { font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--m-ink-2); }
+:root[data-ui="iron"] .ql-pick:hover { background: color-mix(in srgb, var(--m-bone-1) 40%, transparent); }
+:root[data-ui="iron"] .ql-pick[aria-pressed="true"] { background: color-mix(in srgb, var(--m-bone-1) 55%, transparent); box-shadow: inset 0 0 0 2px var(--m-ink-red); }
+:root[data-ui="iron"] .ql-pick:focus-visible { outline: 2px solid var(--m-ink); outline-offset: 2px; }
+
+/* the foot */
+:root[data-ui="iron"] .ql-foot { grid-column: 2; display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-height: 36px; }
+:root[data-ui="iron"] .ql-foot > .hh-intent-msg { margin: 0 auto 0 0; }
+:root[data-ui="iron"] .ql-foot > .hh-intent-msg:empty { display: none; }
+:root[data-ui="iron"] .ql-why { color: var(--k-head); }
+:root[data-ui="iron"] .ql-foot > .ql-go { min-width: 132px; }

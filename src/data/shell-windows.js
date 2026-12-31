@@ -234,7 +234,7 @@ export const SHELL_WINDOWS = Object.freeze([
   Object.freeze({ id: 'report', label: 'Report a Problem', key: 'f', group: 'menu', glyph: 'uiWarn', width: 420, object: 'plain' }),
   /* The newest release's notes (week audit 101: hero select alone had them). No key: every letter is taken; the Menu and the update's alert open it. */
   /* a new account's quests (src/data/quests.js): the Menu row shows while the server sends them */
-  Object.freeze({ id: 'quests', label: 'Quests', key: null, noShortcut: true, group: 'menu', section: 'quests', glyph: 'navBounty', width: 460, size: 's', ironWidth: 560, object: 'plain' }),
+  Object.freeze({ id: 'quests', label: 'Quests', key: null, noShortcut: true, group: 'menu', section: 'quests', glyph: 'navBounty', width: 460, size: 'm', ironWidth: 880, object: 'plain' }),
   /* THE PREMIUM DAILY REWARD (Tyler 2026-12-29): on the menu once the server sends the `daily` section, so switched off, or without Premium, nobody sees it */
   Object.freeze({ id: 'daily', label: 'Daily Reward', key: null, noShortcut: true, group: 'menu', section: 'daily', glyph: 'uiChest', width: 540, size: 'm', ironWidth: 760, object: 'plain' }),
   Object.freeze({ id: 'patch-notes', label: 'Patch Notes', key: null, noShortcut: true, group: 'menu', glyph: 'uiQuests', width: 460, size: 's', ironWidth: 640, object: 'plain' }),

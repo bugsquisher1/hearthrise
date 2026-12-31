@@ -510,6 +510,9 @@
 :root[data-ui="iron"] .ik-sock.has-gm .hw-need { display: none; }   /* the Item Level turned red says it */
 :root[data-ui="iron"] .gm-il { position: absolute; left: calc(2 * var(--m-ap)); bottom: var(--m-ap); font: 700 var(--t-micro)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-head);
   text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 0 2px 0 var(--k-void); }
+/* on a stack the count has the foot of the square alone, and the Item Level stands at its head: beside each other, 20 and ×4 read as one number. A cut stands under it */
+:root[data-ui="iron"] .ik-sock:has(> :is(.ik-q, .hw-count):not(:empty, [hidden])) .gm-il { bottom: auto; top: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .ik-sock:has(> :is(.ik-q, .hw-count):not(:empty, [hidden])) .gm-cut { top: calc(9 * var(--m-ap)); }
 :root[data-ui="iron"] .gm-il.is-fine { color: var(--k-lamp-1); }
 :root[data-ui="iron"] .gm-il.is-short { color: var(--k-loss); }
 :root[data-ui="iron"] :is(.gm-cut, .gm-up, .gm-who) { image-rendering: pixelated; }

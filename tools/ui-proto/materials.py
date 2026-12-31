@@ -362,13 +362,15 @@ save(im, 'm-parchment.png')
 # bone[1] (one pixel in eight, never two touching), so the sheet mottles without a single mark that could sit
 # beside a word and read as a hyphen. Fibres live only in the handled margin of m-parchment.png.
 N = 128
+# the body: loose fibres of the pulp, one to four pixels long, never two alike in a row (an ordered dither read as a printed dot pattern over a full page)
 im = Image.new('RGBA', (N, N), BO[0]); p = im.load()
-W = [(1, 1, 1.1, 1), (1, -1, 2.6, .7), (0, 2, .4, .35)]
-for x in range(N):
-    for y in range(N):
-        f = lowfreq(x, y, N, W); b = bayer(x, y)
-        if f > .70 and b < .125: p[x, y] = BO[1]
-        elif f > .58 and b < .0625: p[x, y] = BO[1]
+import random
+fib = random.Random(11); laid = []
+while len(laid) < 96:
+    x, y = fib.randrange(N), fib.randrange(N)
+    if any(min(abs(x - a), N - abs(x - a)) + min(abs(y - b), N - abs(y - b)) < 9 for a, b in laid): continue
+    laid.append((x, y)); dx, dy = fib.choice([(1, 0), (1, 0), (1, 1), (1, -1), (0, 1)])
+    for i in range(fib.choice([1, 1, 2, 3, 4])): p[(x + dx * i) % N, (y + dy * (i // 2 if dx and dy else i)) % N] = BO[1]
 save(im, 'm-parchment-tile.png')
 
 # ---------------------------------------------------------------- 7. engraved rule (a groove in charcoal), 4x2 tile

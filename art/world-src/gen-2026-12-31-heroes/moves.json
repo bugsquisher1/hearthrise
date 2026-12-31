@@ -1,0 +1,59 @@
+{
+ "keep": "It keeps facing exactly the same direction the whole time and never turns. The feet stay on the same ground line. Same size, same colors, same dark outline in every frame. No glow, no sparks, no white arc, no motion lines, no trail, no blur, nothing new appears in the picture. The clothes, the face and the weapon stay the same.",
+ "clips": {
+  "walk": {
+   "n": 8,
+   "action": "walks in place at a steady pace, the left and right legs stepping one after the other, each foot lifting in turn, the weapon held still in the same hand, a seamless loop."
+  },
+  "death": {
+   "n": 8,
+   "action": "is slain: drops to the knees, falls over and lies flat and low on the ground, limp, the weapon fallen flat beside the body, and lies completely still."
+  },
+  "attack_axes": {
+   "n": 8,
+   "action": "chops with both axes: raises one axe over the shoulder, brings it down and forward in one hard chop, the other axe following right after, both axe heads always solid gray iron and fully in view, then returns to the stance."
+  },
+  "attack_bow": {
+   "n": 8,
+   "action": "shoots the longbow: lifts the bow up in front, pulls the string back to the cheek with an arrow on it, lets go so the string snaps straight and the arrow is gone, then lowers the bow back to the stance."
+  },
+  "attack_staff": {
+   "n": 8,
+   "action": "strikes with a spell: draws the staff back, then thrusts its top forward at arm's length and holds it there for a moment, then returns to the stance. No light and no magic is drawn."
+  },
+  "skill_axes": {
+   "n": 8,
+   "action": "roars: spreads both arms wide with the axes out to the sides, chest forward and head thrown back, holds it, then returns to the stance."
+  },
+  "skill_staff": {
+   "n": 8,
+   "action": "calls a great spell: lifts the staff high overhead in one hand with the other arm raised, holds it, then lowers it back to the stance. No light and no magic is drawn."
+  }
+ },
+ "who": {
+  "berserker": {
+   "still": "berserker.png",
+   "seed": 4500,
+   "canvas": 80,
+   "words": "A battle scarred berserker, a big heavy man with bare muscled arms, a dented iron helm with a nose guard, a long braided brown beard, a thick ragged gray wolf fur mantle over both shoulders, a dark red tunic, a broad leather belt with an iron buckle, leather wraps on the forearms, brown boots. One short bearded axe with an iron head held low in each hand."
+  },
+  "ranger": {
+   "still": "ranger.png",
+   "seed": 4540,
+   "canvas": 80,
+   "words": "A weathered hunter with short straw blond hair and a stern face, a pale linen tunic under a worn light leather chest piece, a dark blue cloth panel hanging at the waist, a brown leather belt with pouches, tall brown boots, a leather quiver of arrows showing over one shoulder. A tall dark wood longbow held upright in one hand, the other hand low at the side."
+  },
+  "sorcerer": {
+   "still": "sorcerer.png",
+   "seed": 4580,
+   "canvas": 80,
+   "words": "An old stern sorcerer with a long gray beard, a tall crooked pointed hat with a wide brim in dull slate blue, a heavy layered slate blue robe with pale worn hems, a rope belt with a small book hanging from it, worn boots. One hand holds a tall gnarled dark wood staff upright, its top gripping one pale blue crystal."
+  },
+  "druid": {
+   "still": "druid.png",
+   "seed": 4620,
+   "canvas": 80,
+   "words": "A quiet forest healer in a deep green hooded cloak, the hood up and the face half in shadow, a layered moss green robe with a brown leather belt and small bundles of herbs, bark brown boots. One hand holds a tall living wood staff upright with a few green leaves growing from its top, the other hand holds a small round green light."
+  }
+ }
+}

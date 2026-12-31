@@ -1,0 +1,109 @@
+{
+ "tail": "Full body game hero sprite standing still, facing straight toward the viewer, feet at the bottom of the picture. A grim veteran for a dark fantasy medieval game, serious, weathered, never cute and never a toy. High three quarter view from above, light from the upper left, crisp hard pixels, one dark outline, clear flat shades with hard edges, high contrast, a strong clear shape at tiny size. Plain empty background, no glow, no ground, no ground shadow, no text.",
+ "jobs": {
+  "berserker_a": {
+   "description": "A battle scarred berserker, a big heavy man with bare muscled arms, a dented iron helm with a nose guard, a long braided brown beard, a thick ragged gray wolf fur mantle over both shoulders, a dark red tunic, a broad leather belt with an iron buckle, leather wraps on the forearms, brown boots. One short bearded axe with an iron head held low in each hand.",
+   "w": 46,
+   "h": 46,
+   "seed": 4400,
+   "est": 6,
+   "style": {
+    "file": "styles/knight_new.png",
+    "w": 46,
+    "h": 46,
+    "use": "The hero this one stands beside in the same party. Match only the pixel art style: the body height in pixels, the big head and sturdy build, the amount of detail, the dark single outline, hard flat shades and the camera angle. Do not copy the armor, the shield or the sword."
+   }
+  },
+  "berserker_b": {
+   "description": "A battle scarred berserker, a big heavy man with bare muscled arms, a dented iron helm with a nose guard, a long braided brown beard, a thick ragged gray wolf fur mantle over both shoulders, a dark red tunic, a broad leather belt with an iron buckle, leather wraps on the forearms, brown boots. One short bearded axe with an iron head held low in each hand.",
+   "w": 46,
+   "h": 46,
+   "seed": 4401,
+   "est": 6,
+   "style": {
+    "file": "styles/knight_new.png",
+    "w": 46,
+    "h": 46,
+    "use": "The hero this one stands beside in the same party. Match only the pixel art style: the body height in pixels, the big head and sturdy build, the amount of detail, the dark single outline, hard flat shades and the camera angle. Do not copy the armor, the shield or the sword."
+   }
+  },
+  "ranger_a": {
+   "description": "A weathered hunter with short straw blond hair and a stern face, a pale linen tunic under a worn light leather chest piece, a dark blue cloth panel hanging at the waist, a brown leather belt with pouches, tall brown boots, a leather quiver of arrows showing over one shoulder. A tall dark wood longbow held upright in one hand, the other hand low at the side.",
+   "w": 46,
+   "h": 46,
+   "seed": 4420,
+   "est": 6,
+   "style": {
+    "file": "styles/knight_new.png",
+    "w": 46,
+    "h": 46,
+    "use": "The hero this one stands beside in the same party. Match only the pixel art style: the body height in pixels, the big head and sturdy build, the amount of detail, the dark single outline, hard flat shades and the camera angle. Do not copy the armor, the shield or the sword."
+   }
+  },
+  "ranger_b": {
+   "description": "A weathered hunter with short straw blond hair and a stern face, a pale linen tunic under a worn light leather chest piece, a dark blue cloth panel hanging at the waist, a brown leather belt with pouches, tall brown boots, a leather quiver of arrows showing over one shoulder. A tall dark wood longbow held upright in one hand, the other hand low at the side.",
+   "w": 46,
+   "h": 46,
+   "seed": 4421,
+   "est": 6,
+   "style": {
+    "file": "styles/knight_new.png",
+    "w": 46,
+    "h": 46,
+    "use": "The hero this one stands beside in the same party. Match only the pixel art style: the body height in pixels, the big head and sturdy build, the amount of detail, the dark single outline, hard flat shades and the camera angle. Do not copy the armor, the shield or the sword."
+   }
+  },
+  "sorcerer_a": {
+   "description": "An old stern sorcerer with a long gray beard, a tall crooked pointed hat with a wide brim in dull slate blue, a heavy layered slate blue robe with pale worn hems, a rope belt with a small book hanging from it, worn boots. One hand holds a tall gnarled dark wood staff upright, its top gripping one pale blue crystal.",
+   "w": 46,
+   "h": 46,
+   "seed": 4440,
+   "est": 6,
+   "style": {
+    "file": "styles/knight_new.png",
+    "w": 46,
+    "h": 46,
+    "use": "The hero this one stands beside in the same party. Match only the pixel art style: the body height in pixels, the big head and sturdy build, the amount of detail, the dark single outline, hard flat shades and the camera angle. Do not copy the armor, the shield or the sword."
+   }
+  },
+  "sorcerer_b": {
+   "description": "An old stern sorcerer with a long gray beard, a tall crooked pointed hat with a wide brim in dull slate blue, a heavy layered slate blue robe with pale worn hems, a rope belt with a small book hanging from it, worn boots. One hand holds a tall gnarled dark wood staff upright, its top gripping one pale blue crystal.",
+   "w": 46,
+   "h": 46,
+   "seed": 4441,
+   "est": 6,
+   "style": {
+    "file": "styles/knight_new.png",
+    "w": 46,
+    "h": 46,
+    "use": "The hero this one stands beside in the same party. Match only the pixel art style: the body height in pixels, the big head and sturdy build, the amount of detail, the dark single outline, hard flat shades and the camera angle. Do not copy the armor, the shield or the sword."
+   }
+  },
+  "druid_a": {
+   "description": "A quiet forest healer in a deep green hooded cloak, the hood up and the face half in shadow, a layered moss green robe with a brown leather belt and small bundles of herbs, bark brown boots. One hand holds a tall living wood staff upright with a few green leaves growing from its top, the other hand holds a small round green light.",
+   "w": 46,
+   "h": 46,
+   "seed": 4460,
+   "est": 6,
+   "style": {
+    "file": "styles/knight_new.png",
+    "w": 46,
+    "h": 46,
+    "use": "The hero this one stands beside in the same party. Match only the pixel art style: the body height in pixels, the big head and sturdy build, the amount of detail, the dark single outline, hard flat shades and the camera angle. Do not copy the armor, the shield or the sword."
+   }
+  },
+  "druid_b": {
+   "description": "A quiet forest healer in a deep green hooded cloak, the hood up and the face half in shadow, a layered moss green robe with a brown leather belt and small bundles of herbs, bark brown boots. One hand holds a tall living wood staff upright with a few green leaves growing from its top, the other hand holds a small round green light.",
+   "w": 46,
+   "h": 46,
+   "seed": 4461,
+   "est": 6,
+   "style": {
+    "file": "styles/knight_new.png",
+    "w": 46,
+    "h": 46,
+    "use": "The hero this one stands beside in the same party. Match only the pixel art style: the body height in pixels, the big head and sturdy build, the amount of detail, the dark single outline, hard flat shades and the camera angle. Do not copy the armor, the shield or the sword."
+   }
+  }
+ }
+}

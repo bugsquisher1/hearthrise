@@ -1708,6 +1708,7 @@ async function runFuzz({ seed, ops, injection }) {
     for (const r of await q(`select equip_slot, item_id from player_equipment where user_id = '${HU}' and slot = 0`)) {
       h.equip.set(r.equip_slot, r.item_id); books.addItem(books.openItems, r.item_id, 1);
     }
+    books.openStorage(HU, await q(`select item_id, qty::text q from account_bank where user_id = '${HU}'`));   // its first seeds (3691-seeds-to-storage.sql)
     const SUP = (await q(`select s.item_id from hr_hunt_supplies s join hr_market_items m using (item_id)
                            where m.listable and s.kind = 'heal' order by s.item_id limit 1`))[0];
     if (!SUP) { process.stderr.write('HARNESS: PHASE 0b found no listable heal supply\n'); process.exit(2); }
@@ -2651,6 +2652,7 @@ async function budgetPhase(db, books, keys, rng, applyAs, rpc, asUser, q, ITEMS,
       c.equip.set(r.equip_slot, r.item_id);
       books.addItem(books.openItems, r.item_id, 1);
     }
+    books.openStorage(uid, await q(`select item_id, qty::text q from account_bank where user_id = '${uid}'`));   // its first seeds (3691-seeds-to-storage.sql)
   }
 
   const used = async (at = 'now()') => {

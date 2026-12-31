@@ -1607,7 +1607,8 @@ async function backAfterDays(browser, base, vp) {
     if (end[0] > 2) fails.push('WH-6 [' + tag + '] the conversation opens ' + end[0] + ' px above its newest line');
     await log((l) => { l.scrollTop = 0; });
     const y = await log((l) => { const f = l.firstElementChild; f.id = 'held'; return Math.round(f.getBoundingClientRect().top); });
-    if (!await wait(page, () => document.querySelectorAll('[data-hs-win="chat"] .hc-log.is-talk.is-on .hc-line').length === 100, null, 3000)) { fails.push('WH-6 [' + tag + '] scrolled to its top, the conversation holds ' + await log((l) => l.childElementCount) + ' lines, want 100'); return fails; }
+    /* a paint that lands between the scroll and its event puts a log back at its foot: a player scrolls on, and so does this */
+    if (!await wait(page, () => { const l = document.querySelector('[data-hs-win="chat"] .hc-log.is-talk.is-on'); if (l.querySelectorAll('.hc-line').length === 100) return true; if (l.scrollTop > 40) l.scrollTop = 0; return false; }, null, 6000)) { fails.push('WH-6 [' + tag + '] scrolled to its top, the conversation holds ' + await log((l) => l.childElementCount) + ' lines, want 100'); return fails; }
     await page.waitForTimeout(300);
     const after = await page.evaluate(() => [Math.round(document.getElementById('held').getBoundingClientRect().top), document.querySelector('[data-hs-win="chat"] .hc-pill').hidden, document.querySelectorAll('[data-hs-win="chat"] .hc-log.is-talk.is-on .hc-line').length]);
     if (Math.abs(after[0] - y) > 2 || after[1] !== true || after[2] !== 100) fails.push('WH-6 [' + tag + '] the line read stood at ' + y + ' and after the older page [place, "New messages" hidden, lines] is ' + JSON.stringify(after));

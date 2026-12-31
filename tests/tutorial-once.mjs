@@ -147,7 +147,7 @@ export async function rules(base) {
     supplies: [{ item: 'cooked_shrimp', source: 'own', count: eaten }], carried: { cooked_shrimp: left } });
   for (const [eaten, left, min, shows] of [[1, 149, 2, false], [6, 144, 30, false], [3, 2, 5, false], [30, 20, 60, true], [6, 4, 10, true]]) {
     const card = T.currentCard(ate(eaten, left, min), eatRow), said = card ? T.cardFor(card, ate(eaten, left, min)) : null;
-    if (!!card !== shows || (said && !/^Cooked Shrimp runs out within the hour\. .*cook more in Work/i.test(said.text))) fails.push('TO-7 ' + eaten + ' eaten in ' + min + ' min, ' + left + ' left: the food card ' + (card ? 'reads ' + JSON.stringify(said && said.text) : 'is not shown') + (shows ? ', want it' : ', want none'));
+    if (!!card !== shows || (said && !/^Cooked Shrimp runs out within the hour\. .*cook more in \*\*Work\*\*/i.test(said.text))) fails.push('TO-7 ' + eaten + ' eaten in ' + min + ' min, ' + left + ' left: the food card ' + (card ? 'reads ' + JSON.stringify(said && said.text) : 'is not shown') + (shows ? ', want it' : ', want none'));
   }
   /* TO-8 (QA pass 16 B, shot d1-11: Got it on What next pressed three times, the card came back open): the press hides the line for this
      visit, whatever goal it names as the Level moves; the next visit (home from a hunt) shows it again. Through the press itself (actCoach). */
@@ -569,8 +569,8 @@ export async function rules(base) {
     { const page = (o) => ({ querySelector: (q) => (q.includes('[data-first]') ? o.first && {} : q.includes(':is([data-hs-act="rare-don"]') ? o.busy && {} : q.includes('rare-don-all') ? o.all && {} : q.includes('rare-don') ? typeof o.one === 'string' && { textContent: o.one } : {}) || null });
       const said = (o) => { const c = I.prizeStep(page(o)); return [c.text.split('. ').pop(), c.rings.length]; };
       is('the finds, step by step', [{ first: 1 }, { first: 1, one: 'Equip on Ivo' }, { one: 'Equip', all: 1 }, { busy: 1 }, {}, { one: '' }, { one: 'Equip on Una' }].map(said),
-        [['Press an item to see what it improves on each hero.', 1], ['Press Equip on Ivo.', 1], ['Press Equip All.', 1], ['Press Equip All.', 0], ['Press an item to see what it improves on each hero.', 1], ['Press an item to see what it improves on each hero.', 1], ['Press Equip on Una.', 1]]); }
-    is('the report with no step held yet', I.reportStep(cx('hunt-summary'), null, true), { title: 'Next: Havora', text: 'Close this report to get ready for the next hunt.' });
+        [['Select a piece to see who it helps and by how much.', 1], ['Press **Equip on Ivo**.', 1], ['Press **Equip All**.', 1], ['Press **Equip All**.', 0], ['Select a piece to see who it helps and by how much.', 1], ['Select a piece to see who it helps and by how much.', 1], ['Press **Equip on Una**.', 1]]); }
+    is('the report with no step held yet', I.reportStep(cx('hunt-summary'), null, true), { title: 'Next: Havora', text: 'Close this report and prepare your party for something bigger.' });
     is('the report with the tips off', I.reportStep(cx('hunt-summary'), card('talent_point'), false), null);
     env.recruits = { ready: true, at: 5, level: 5, first: 0, slots: [1, 2, 3], sets: ['tank', 'healer', 'ranger'] };
     is('a report that still offers recruits', I.reportStep(cx('hunt-summary'), card('talent_point'), true), null);

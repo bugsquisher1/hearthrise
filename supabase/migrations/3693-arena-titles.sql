@@ -3,7 +3,7 @@
 --
 -- STATUS: supabase/migration-notes/3693-arena-titles.sql.json (STAGED until the Coordinator applies it). One transaction by the apply tool;
 -- never begin/commit here. Ends with its §4 self-check.
--- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-476. A ranked surface that now gives a title.
+-- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-480. A ranked surface that now gives a title.
 --
 -- ── WHY ─────────────────────────────────────────────────────────────────────
 -- A ranked fight changed a number and nothing else: once a player had seen the Arena there was nothing to come back for.

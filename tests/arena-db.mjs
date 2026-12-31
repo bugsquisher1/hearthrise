@@ -19,6 +19,7 @@
 //               with both ratings moved once, never the same one again, ten a day, and no reader is told an account; the log follows every rating
 //   AD-MET      the one a ranked fight met reads it too (3300): from its own side, with its own rating, no account of the challenger; it outlives ten more fights of
 //               the challenger's, is never copied, and goes unsaid once the challenger is hidden; the browser's film has that party for the viewer's
+//   AD-TITLE    a won ranked fight at a title's rating gives it once to the four that fought (3693), a loss gives none, and the page reads each with its rating
 //   AD-ONCE     one press is one fight: the same key again is answered with that fight, and a ranked one is rated once, also when both were matched at once
 //   AD-HIDDEN   a hidden hero and a blocked name are 'Name hidden', a hidden account's party is offered to nobody, and neither it nor a Game Master
 //               moves another account's rating
@@ -37,6 +38,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
+import { ARENA_HOUSE } from '../src/data/arena.js';
 import { bootReplay } from './schema-replay.mjs';
 
 const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
@@ -50,7 +52,7 @@ async function load(root) {
   return { E: await imp(root, 'supabase/functions/hr-accrue/arena.js'), RQ: await imp(root, 'supabase/functions/hr-accrue/request.js'), S: await imp(root, 'src/session/arena.js'), FILM: await imp(root, 'src/hunt-view/arena-film.js'), I: await imp(root, 'src/session/edge-intents.js'), HS: await imp(root, 'supabase/functions/hr-accrue/hunt-settle.js') };
 }
 
-const party = (weapons = ['shield', 'spirit_blades', 'ranged', 'restoration']) => ({ after: 'nearest', heroes: weapons.map((weapon, slot) => ({ slot, weapon, target: 'leader' })) });
+const party = (weapons = ['shield', 'spirit_blades', 'ranged', 'restoration']) => ({ after: 'nearest', heroes: weapons.map((weapon, slot) => ({ slot, weapon, target: 'leader', ...(weapon === 'shield' ? { road: 'vanguard' } : {}) })) });
 const openTo = (db, uids) => db.query("update public.hr_feature_switches set scope = 'accounts', accounts = $1::uuid[] where switch_id = 'arena'", [uids]);
 const fresh = (db) => db.query('delete from public.hr_rate_counters');
 
@@ -132,7 +134,7 @@ export async function arms({ db, L }) {
   if (r.status !== 200 || !r.match) return [...bad, 'AD-FIGHT a duel answered ' + r.status + ' ' + say(r)];
   const film = (m) => L.FILM.filmOf(m, { clock: () => 0 });
   if (!L.FILM.sameFight(r.match, film(r.match).fight)) bad.push('AD-FIGHT the browser’s duel ended otherwise than the server’s');
-  if (r.match.parties[0].people.map((p) => p.name).join() !== NAMES[A].join() || r.match.parties[1].house !== 'weighhouse') bad.push('AD-FIGHT the duel is between ' + JSON.stringify(r.match.parties.map((p) => p.people.map((x) => x.name))));
+  if (r.match.parties[0].people.map((p) => p.name).join() !== NAMES[A].join() || r.match.parties[1].house !== 'weighhouse' || r.match.parties[0].heroes[0].road !== 'vanguard') bad.push('AD-FIGHT the duel is between ' + JSON.stringify(r.match.parties.map((p) => p.people.map((x) => x.name))));
   const all = await press(db, L, A, { mode: 'last_party', party: party(['shield', 'javelin', 'destruction', 'restoration']), foe: null });
   if (!all.match || all.match.parties.length !== 4) bad.push('AD-FIGHT four parties answered ' + say(all));
   else if (!L.FILM.sameFight(all.match, film(all.match).fight)) bad.push('AD-FIGHT the browser’s four-party fight ended otherwise than the server’s');
@@ -181,10 +183,10 @@ export async function arms({ db, L }) {
   /* AD-RANK */
   const go = (u, o) => press(db, L, u, { mode: 'ranked', party: party(), foe: null, ...o }), rate = (u) => one(db, 'select rating from public.arena_ranks where user_id = $1', [u]);
   const first = await go(A, { foe: 'tollkeepers', ranked: { house: 'tollkeepers', rating: 1300 } });
-  if (!first.match || !first.match.ranked || first.match.ranked.was !== 1000 || first.match.parties[1].house === 'tollkeepers' || !['weighhouse', 'fletchers', 'ferrymen'].includes(first.match.parties[1].house)) bad.push('AD-RANK the first ranked fight answered ' + say(first));
+  if (!first.match || !first.match.ranked || first.match.ranked.was !== 1000 || first.match.parties[1].house === 'tollkeepers' || ![...ARENA_HOUSE].sort((x, y) => Math.abs(x.rating - 1000) - Math.abs(y.rating - 1000)).slice(0, 2).some((h) => h.id === first.match.parties[1].house)) bad.push('AD-RANK the first ranked fight answered ' + say(first));
   else if (first.match.ranked.now !== await rate(A) || !L.FILM.sameFight(first.match, film(first.match).fight)) bad.push('AD-RANK the fight says ' + JSON.stringify(first.match.ranked) + ', the server holds ' + await rate(A));
   const was = await rate(A), second = await go(B, { foe: 'tollkeepers' }), log = await q(db, 'select * from public.arena_rank_log order by id');
-  if (!second.match || second.match.parties[1].people[0].name !== 'Arn' || log.length !== 2 || log[1].foe_id !== A || log[1].foe_was !== was || log[1].foe_now !== await rate(A) || log[1].now_at !== await rate(B)) bad.push('AD-RANK the near account was not met: ' + say(second) + JSON.stringify(log[1] || null));
+  if (!second.match || second.match.parties[1].people[0].name !== 'Arn' || second.match.parties[1].heroes[0].road !== 'vanguard' || log.length !== 2 || log[1].foe_id !== A || log[1].foe_was !== was || log[1].foe_now !== await rate(A) || log[1].now_at !== await rate(B)) bad.push('AD-RANK the near account was not met: ' + say(second) + JSON.stringify(log[1] || null));
   else if (Math.sign(log[1].now_at - log[1].was) !== { won: 1, lost: -1, drawn: Math.sign(log[1].now_at - log[1].was) }[log[1].result] || Math.abs(log[1].foe_now - was) > 8) bad.push('AD-RANK the ratings moved the wrong way: ' + JSON.stringify(log[1]));
   const guard = await one(db, 'select guard from public.arena_ranks where user_id = $1', [A]);
   if (log[1] && (log[1].foe_guard !== was || Math.abs(guard - was) <= Math.abs(log[1].foe_now - was) || JSON.stringify(log[1].foe_heroes || '').indexOf('weapon') < 0)) bad.push('AD-RANK the party that was met is rated ' + guard + ' from ' + was + ', and the log holds ' + JSON.stringify(log[1]).slice(0, 200));
@@ -222,6 +224,20 @@ export async function arms({ db, L }) {
   } } });
   if (!ranks.ok || ranks.me.left !== 0 || ranks.me.rating !== await rate(B) || ranks.top.length !== 2 || ranks.top.filter((x) => x.mine).length !== 1 || !(ranks.top[0].rating >= ranks.top[1].rating) || !(ranks.endsAt > Date.now())) bad.push('AD-RANK the board reads ' + JSON.stringify(board).slice(0, 300));
   if (JSON.stringify([board, second.body]).includes(A) || JSON.stringify(second.body).includes('foe_id')) bad.push('AD-PRIVATE the ladder tells an account');
+  /* AD-TITLE: judged here with the winner said, since a real fight may be lost */
+  const won = (n, winner) => one(db, 'select public.hr_arena_put($1::uuid, $2::text::jsonb, $3::text::jsonb)', [B, JSON.stringify(party()), JSON.stringify({ mode: 'ranked', seed: 't' + n, winner, ranked: { house: 'weighhouse', rating: 1500 } })]);
+  const titles = () => one(db, "select count(*) || ' ' || count(distinct slot) from public.player_titles where user_id = $1 and title_id like 'arena%'", [B]), had = await rate(B);
+  await db.query('update public.arena_ranks set fights = 0, rating = 1090 where user_id = $1', [B]);
+  const lost = await won(0, 1), after0 = await titles();
+  await db.query('update public.arena_ranks set rating = 1090 where user_id = $1', [B]);
+  const got = await won(1, 0), after1 = await titles(), twice1 = await won(2, 0), after2 = await titles();
+  if (lost.ranked.title || after0 !== '0 0' || got.ranked.title !== 'the Sand-Scarred' || after1 !== '4 4' || twice1.ranked.title || after2 !== '4 4') bad.push('AD-TITLE a loss, a win at 1,100 and the next one gave ' + JSON.stringify([after0, got.ranked, after1, twice1.ranked, after2]));
+  await db.query('update public.arena_ranks set fights = 0, rating = 1290 where user_id = $1', [B]);
+  await fresh(db);
+  const shown = await L.S.readRanks({ server: { rpc: async () => { await db.query('begin'); await db.query("select set_config('request.jwt.claim.sub', $1, true)", [B]); const v = await one(db, 'select public.hr_arena_ranked()'); await db.query('commit'); return { ok: true, status: 200, body: v }; } } });
+  if (JSON.stringify(shown.titles) !== JSON.stringify([['the Sand-Scarred', 1100, true], ["the Crowd's Choice", 1250, false], ['the Last Standing', 1400, false]].map(([words, rating, held]) => ({ words, rating, held })))) bad.push('AD-TITLE the page reads ' + JSON.stringify(shown.titles));
+  if (L.S.matchOf({ ...got, ...second.body.fight, ranked: got.ranked }).ranked.title !== 'the Sand-Scarred') bad.push('AD-TITLE the results name no title');
+  await db.query('update public.arena_ranks set rating = $2 where user_id = $1', [B, had]);
   /* AD-ONCE */
   const rated = () => one(db, 'select sum(fights) || $$ $$ || count(*) || $$ $$ || (select count(*) from public.arena_rank_log) || $$ $$ || sum(rating) from public.arena_ranks'), KEY = crypto.randomUUID();
   await db.exec('update public.arena_ranks set fights = 0; delete from public.arena_rank_log');
@@ -309,6 +325,10 @@ export const MUTANTS = [
   { name: 'the board is open to everyone', sql: ['hr_arena_ranked()', "if not public.hr_feature_on('arena', v_uid) then", 'if false then'], want: 'AD-ONLY' },
   { name: 'the arena is read by everyone', sql: ['hr_arena()', "if not public.hr_feature_on('arena', v_uid) then", 'if false then'], want: 'AD-ONLY' },
   { name: 'the section goes to everyone', sql: ['hr_arena_view(uuid,integer)', "when public.hr_feature_on('arena', p_user) then", 'when true then'], want: 'AD-ONLY' },
+  { name: 'a title for a lost fight', sql: ['hr_arena_ranked_put(uuid,jsonb,jsonb,jsonb,uuid)', 'where v_score = 1 and t.rating', 'where t.rating'], want: 'AD-TITLE' },
+  { name: 'every title at once', sql: ['hr_arena_ranked_put(uuid,jsonb,jsonb,jsonb,uuid)', ' and t.rating <= v_now', ''], want: 'AD-TITLE' },
+  { name: 'the server drops the tree', file: EDGE, find: 'weapon: h.weapon, road: h.road,', put: 'weapon: h.weapon,', want: 'AD-FIGHT' },
+  { name: 'a saved party forgets its tree', file: EDGE, find: '...(treeOf(x) ? { road: x.road } : {})', put: '', want: 'AD-RANK' },
   { name: 'a fight pays gold', sql: ['hr_arena_put(uuid,jsonb,jsonb,uuid)', "  insert into public.arena_parties", "  update public.account_wallet set gold = gold + 1 where user_id = p_user;\n  insert into public.arena_parties"], want: 'AD-NOTHING' },
 ];
 

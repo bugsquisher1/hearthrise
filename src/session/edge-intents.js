@@ -69,7 +69,7 @@ export const EDGE_INTENTS = Object.freeze({
   gm_stop: Object.freeze(['gm']),
   /* "Wear upgrades" at the company's Start (hr-accrue company-wear.js): the heroes going out, by slot; the server picks every piece. */
   company_wear: Object.freeze(['slots']),
-  /* An arena practice fight (hr-accrue arena.js): a mode, four hero slots each with a weapon type and a target, and an opponent's id. A read here: nothing of a hero moves. */
+  /* An arena practice fight (hr-accrue arena.js): a mode, four hero slots each with a weapon type, a Talent Tree and a target, and an opponent's id. A read here: nothing of a hero moves. */
   arena_fight: Object.freeze(['arena']),
   /* Boss Trials (hr-accrue trial.js, 3281-boss-trials.sql): a try, and the account's best played again. The board and the hero; the fight and its score are the server's. */
   trial_fight: Object.freeze(['board']),
@@ -179,12 +179,12 @@ const FIELD = Object.freeze({
     if (!Array.isArray(v) || !v.length || v.length > 6 || !v.every((s) => Number.isInteger(s) && s >= 0 && s <= 5) || new Set(v).size !== v.length) return null;
     return v.slice().sort((a, b) => a - b);
   },
-  /* { mode, party: { heroes: [{ slot, weapon, target, job } x 4], after }, foe }: names and slots; the server knows which are real (src/core/arena/party.js) */
+  /* { mode, party: { heroes: [{ slot, weapon, target, job, road } x 4], after }, foe }: names and slots; the server knows which are real (src/core/arena/party.js) */
   arena(v) {
     const p = v && v.party, word = (x) => typeof x === 'string' && SLOT.test(x);
     if (!p || !word(v.mode) || !word(p.after) || !Array.isArray(p.heroes) || p.heroes.length !== 4 || !(v.foe === null || word(v.foe) || UUID.test(v.foe))) return null;
-    if (!p.heroes.every((h) => h && Number.isInteger(h.slot) && h.slot >= 0 && h.slot <= 5 && word(h.weapon) && word(h.target) && (h.job === undefined || word(h.job)))) return null;
-    return { mode: v.mode, party: { heroes: p.heroes.map((h) => ({ slot: h.slot, weapon: h.weapon, target: h.target, ...(h.job ? { job: h.job } : {}) })), after: p.after }, foe: v.foe };
+    if (!p.heroes.every((h) => h && Number.isInteger(h.slot) && h.slot >= 0 && h.slot <= 5 && word(h.weapon) && word(h.target) && (h.job === undefined || word(h.job)) && (h.road === undefined || word(h.road)))) return null;
+    return { mode: v.mode, party: { heroes: p.heroes.map((h) => ({ slot: h.slot, weapon: h.weapon, target: h.target, ...(h.job ? { job: h.job } : {}), ...(h.road ? { road: h.road } : {}) })), after: p.after }, foe: v.foe };
   },
   board: (v) => (typeof v === 'string' && /^[a-z]{1,16}$/.test(v) ? v : null),
   gm(v) {

@@ -178,7 +178,7 @@ const cases = {
     S.cutHolds([u]);
     if (u.statuses[0].left !== most || u.statuses[1].left !== 14000) return 'a toad for 14 s and a chill read ' + u.statuses.map((x) => x.left);
     const deal = (road) => D.arenaDealt('duel', [{ weapon: 'shield', road }], 0);
-    return deal('vanguard') === deal('shieldwall') || deal('nonsense') !== deal('gatehouse') ? 'a tree’s own share of the damage is not read' : null;
+    return deal('vanguard') <= deal('shieldwall') || deal('nonsense') !== deal('gatehouse') ? 'a tree’s own share of the damage is not read' : null;
   },
   'AF-PARTY'({ P }) {
     const h = (slot, o) => ({ slot, weapon: 'spirit_blades', target: 'leader', ...o }), ok = { after: 'nearest', heroes: [h(0), h(1), h(2, { road: 'true_flight' }), h(5, { job: 'guard' })] };

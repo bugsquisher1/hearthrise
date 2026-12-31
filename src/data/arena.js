@@ -118,23 +118,20 @@ export const ARENA_KITS = Object.freeze({
   ...(SPIRIT_BLADES.live ? { [SPIRIT_BLADES.key]: kit('melee_dps', LIGHT, { weapon: 'steel_spirit_blades' }) } : {}),
   restoration: kit('healer', LIGHT, { weapon: 'willow_staff' }),
 });
-/** ARENA DAMAGE, permille of what the same blow is worth on a hunt: hunts pay weapons for packs, four heroes are no pack, so each weapon type has its own, and
-    each mode its own row (where the fallen come back a Bow never stops shooting; where flags are carried a melee hero meets every carrier).
-    Set by tools/arena/table.mjs --best and --weapons with each mode: every damage weapon wins about half its fights. The page shows it beside the weapon. */
+/** ARENA DAMAGE, permille of what the same blow is worth on a hunt, by the hero's Talent Tree: hunts pay weapons and trees for packs, four heroes are no pack, so
+    each has its own, and each mode its own row (where the fallen come back a Bow never stops shooting; where flags are carried a melee hero meets every carrier).
+    Set by tools/arena/table.mjs --trees with each mode: every tree wins about half its fights. The page shows it beside the weapon. */
 const DEALT = Object.freeze({
-  duel: Object.freeze({ shield: 1000, sword: 1190, club: 1340, dual_axe: 1250, scythe: 1050, spirit_blades: 1235, javelin: 1065, ranged: 1015, crossbow: 835, destruction: 690, grimoire: 790, restoration: 500 }),
-  deathmatch: Object.freeze({ shield: 1000, sword: 1185, club: 1405, dual_axe: 1260, scythe: 1095, spirit_blades: 1400, javelin: 1070, ranged: 930, crossbow: 830, destruction: 615, grimoire: 785, restoration: 500 }),
-  flag: Object.freeze({ shield: 1000, sword: 1080, club: 1195, dual_axe: 1100, scythe: 970, spirit_blades: 1085, javelin: 1120, ranged: 1055, crossbow: 915, destruction: 790, grimoire: 860, restoration: 500 }),
+  duel: Object.freeze({ gatehouse: 895, vanguard: 2114, shieldwall: 529, pinwheel: 1289, true_flight: 1063, near_at_hand: 971, siege: 1111, landslide: 957, anvil: 1451, bloodletting: 1442, thresher: 1382, old_scars: 1329, long_shot: 776, arrow_storm: 946, pathfinder: 793, breach: 904, firing_line: 803, long_watch: 844, long_throw: 1030, pinned_down: 859, rear_guard: 1575, harvest: 1093, short_chain: 995, full_barn: 1258, hearthkeeper: 470, reckoning: 488, withering: 545, wildfire: 785, deep_frost: 707, still_water: 843, spreading_ink: 784, broken_seals: 952, red_ledger: 730 }),
+  deathmatch: Object.freeze({ gatehouse: 895, vanguard: 2114, shieldwall: 529, pinwheel: 1484, true_flight: 1224, near_at_hand: 1118, siege: 1225, landslide: 1056, anvil: 1600, bloodletting: 1413, thresher: 1355, old_scars: 1303, long_shot: 840, arrow_storm: 1024, pathfinder: 858, breach: 904, firing_line: 803, long_watch: 844, long_throw: 1014, pinned_down: 846, rear_guard: 1551, harvest: 999, short_chain: 909, full_barn: 1150, hearthkeeper: 470, reckoning: 488, withering: 545, wildfire: 717, deep_frost: 646, still_water: 771, spreading_ink: 769, broken_seals: 934, red_ledger: 717 }),
+  flag: Object.freeze({ gatehouse: 895, vanguard: 2114, shieldwall: 529, pinwheel: 1271, true_flight: 1049, near_at_hand: 958, siege: 1149, landslide: 990, anvil: 1501, bloodletting: 1146, thresher: 1099, old_scars: 1057, long_shot: 981, arrow_storm: 1195, pathfinder: 1002, breach: 974, firing_line: 865, long_watch: 909, long_throw: 1033, pinned_down: 861, rear_guard: 1579, harvest: 955, short_chain: 869, full_barn: 1099, hearthkeeper: 470, reckoning: 488, withering: 545, wildfire: 799, deep_frost: 719, still_water: 858, spreading_ink: 825, broken_seals: 1002, red_ledger: 769 }),
 });
 /** THREE OR FOUR OF ONE WEAPON deal less, permille by how many the party brings: four Bows won nine deathmatches in ten. */
 const ALIKE = Object.freeze([1000, 1000, 1000, 950, 850]);
-/** A TALENT TREE'S OWN SHARE of that, permille: a tree for packs meets four heroes, a tree for one enemy meets a healer. Set by tools/arena/table.mjs --trees. */
-export const ARENA_TREES = Object.freeze({
-});
 /** What the hero at `i` of the party `heroes` ({ weapon, road }) deals in `mode`, permille. */
 export function arenaDealt(mode, heroes, i) {
   const { weapon, road } = heroes[i], own = roadOf(road);
-  return Math.round((DEALT[mode] || DEALT.duel)[weapon] * (ARENA_TREES[own && own.weapon === weapon ? road : FIRST_ROAD[weapon]] || 1000) / 1000 * ALIKE[heroes.filter((h) => h.weapon === weapon).length] / 1000);
+  return Math.round((DEALT[mode] || DEALT.duel)[own && own.weapon === weapon ? own.id : FIRST_ROAD[weapon]] * ALIKE[heroes.filter((h) => h.weapon === weapon).length] / 1000);
 }
 export const ARENA_WEAPONS = Object.freeze(Object.keys(ARENA_KITS));
 

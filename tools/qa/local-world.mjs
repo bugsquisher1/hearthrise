@@ -173,8 +173,8 @@ export async function moveClocks(tx, ms, how = {}) {
      a setup, option or hold seat changed mid-hunt plays from the first window starting past it. Left on the wall while the hunt moved back,
      a reserve set before a 20 minute skip kept the old one for all 20 (QA pass 6: 100,000 gp to keep, the store still bought 190 gp of
      food). Every row moves, as every session does: order is all it keeps. */
-  if ((await tx.query(`select to_regclass('public.hunt_setup_holds') is not null as t`)).rows[0].t) {
-    await tx.query(`update public.hunt_setup_holds set until = until - make_interval(secs => $1::float8 / 1000)`, [ms]);
+  for (const t of ['hunt_setup_holds', 'hunt_rule_holds']) {   // the second: a lock or loot rule saved in a hunt (3761-account-item-rules.sql)
+    if ((await tx.query(`select to_regclass('public.${t}') is not null as t`)).rows[0].t) await tx.query(`update public.${t} set until = until - make_interval(secs => $1::float8 / 1000)`, [ms]);
   }
   if ((await columnsOf(tx, 'hunt_parties', ['timestamp with time zone'])).includes('hold_seat_from')) {
     await tx.query(`update public.hunt_parties set hold_seat_from = hold_seat_from - make_interval(secs => $1::float8 / 1000) where hold_seat_from is not null`, [ms]);
@@ -1282,15 +1282,17 @@ async function selftest() {
     /* A LEVER'S HOLD MOVES WITH THE HUNT (QA pass 6, a reserve set mid-hunt): a setup hold (1005) and a party's hold seat (1053), each one
        minute past the hunt's settled point, are still one minute past it after a skip in view and after one away (the browser closed) */
     await pg.exec(`create table public.hunt_setup_holds (session_id int, until timestamptz, setup jsonb, primary key (session_id, until));
+      create table public.hunt_rule_holds (session_id int, until timestamptz);
       create table public.hunt_parties (id int primary key, hold_seat int, hold_seat_was int, hold_seat_from timestamptz)`);
     const settledNow = async () => new Date((await pg.query(`select settled_to from public.hunt_sessions where id = 1`)).rows[0].settled_to).getTime();
     const s0 = await settledNow();
     await pg.query(`insert into public.hunt_setup_holds values (1, $1, '{"gold_floor": 300}'), (2, $1, '{}')`, [new Date(s0 + 60000).toISOString()]);
+    await pg.query(`insert into public.hunt_rule_holds values (3, $1)`, [new Date(s0 + 60000).toISOString()]);
     await pg.query(`insert into public.hunt_parties values (1, 2, 1, $1), (2, 0, null, null)`, [new Date(s0 + 60000).toISOString()]);
     for (const [path, how] of [['in view', {}], ['away', { away: true }]]) {
       await pg.transaction((tx) => moveClocks(tx, 20 * 60000, how));
       const s = await settledNow();
-      const held = (await pg.query(`select until from public.hunt_setup_holds order by session_id`)).rows.map((r) => new Date(r.until).getTime() - s);
+      const held = (await pg.query(`select until from (select session_id, until from public.hunt_setup_holds union all select session_id, until from public.hunt_rule_holds) h order by session_id`)).rows.map((r) => new Date(r.until).getTime() - s);
       const seat = (await pg.query(`select hold_seat_from from public.hunt_parties order by id`)).rows.map((r) => (r.hold_seat_from === null ? null : new Date(r.hold_seat_from).getTime() - s));
       if (s !== s0 - (path === 'in view' ? 1 : 2) * 20 * 60000 || held.some((d) => d !== 60000) || seat[0] !== 60000 || seat[1] !== null) {
         fails.push('a skip ' + path + ' left a lever\'s hold behind the hunt (want each 60000 ms past its settled point): ' + JSON.stringify({ held, seat, moved: s0 - s }));

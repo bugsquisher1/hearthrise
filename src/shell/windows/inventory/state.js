@@ -55,7 +55,7 @@ const SORT_IDS = new Set(BAG_SORTS.map(([id]) => id));
 export function scratchOf(cs) {
   let s = SCRATCH.get(cs);
   if (!s) {
-    s = holdAsks('inventory', { tab: 'bag', query: '', sel: new Set(), cursor: null, anchor: null, base: null, menu: null, menuOwner: null, confirm: null, planCopy: null, slot: null,
+    s = holdAsks('inventory', { tab: 'bag', query: '', sel: new Set(), cursor: null, anchor: null, base: null, menu: null, menuOwner: null, confirm: null, slot: null,
       /* the Item Details window (?ui=iron, item-acts.js): the Rare or the worn slot it is open on, its question, the whole table shown, what it opens on next */
       piece: null, worn: null, ask: null, wide: false, itNext: null, look: null, atStore: null,
       pending: false, wearing: null, msg: '', msgAt: null, shownNew: new Set(), press: null, pressed: false, touch: false,
@@ -65,7 +65,7 @@ export function scratchOf(cs) {
       /* Carry over's page (carry.js): the piece it is open on, the base picked, the piece once carried, where the hand goes after a repaint, and whether Item Details opened it */
       carry: null, carryTo: null, carryDone: null, carryHand: null, carryFrom: null, carryItem: false,
       /* Upgrade Bag's question (store-row.js) */
-      bagAsk: null }, { confirm: null, planCopy: null, sellPiece: null, givePiece: null, salvPiece: null, bundleArm: null, bagAsk: null, ask: null },
+      bagAsk: null }, { confirm: null, sellPiece: null, givePiece: null, salvPiece: null, bundleArm: null, bagAsk: null, ask: null },
       /* what Item Details is open on: no question, so it stands as long as the Inventory does (review H113: a Rare shut itself after 30 seconds). In the new
          interface a slot's list goes the same way: it lay over the bag of the next visit (review 2026-12-23 H175) */
       /* ...and so does Carry over's page: the slot went without it, so the next visit stood on a page whose Back did nothing (a player, 2026-12-25) */

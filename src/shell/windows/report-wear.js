@@ -15,7 +15,7 @@ import { gearRead } from '../gear-use.js';
 import { wearPlan } from '../widgets/upgrade-line.js';
 import { tidyBarAfterSwap } from '../bar-assign.js';
 import { bagOf, equipmentOf, nameOf, skillsOf } from '../../session/item-sections.js';
-import { giveItem } from '../../session/storage-intents.js';
+import { wearAcross } from '../wear-across.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { rowsFor, bestHero } from '../item-verdicts.js';
 import { suitedWeight } from '../../data/hunt-roles.js';
@@ -82,9 +82,9 @@ export const rarePlans = (ctx, ids) => [...gearRead(ctx).plans].flatMap(([hero, 
 
 export async function wearFind(ctx, p, given) {
   if (p.from) {
-    const g = await giveItem(ctx.account, p.from, p.item, 1, p.hero);
-    if (!g || !g.ok) return g;
-    given(p);
+    const g = await wearAcross(ctx.account, p.from, p.item, p.ops, p.hero);
+    if (g && (g.ok || g.gave)) given(p);
+    return g;
   }
   const r = await p.hero.edgeIntent('equip', { equip: p.ops });
   if (!r || !r.ok) return r;

@@ -50,7 +50,6 @@ import { ironOn, tw } from './iron-words.js';
 import { selectedIds, selectionWords, lockLabel } from './selection.js';
 import { allLocked, pickedRares, planStands, salvagePlan } from './rare-picks.js';
 import { forWords } from '../../salvage-words.js';
-import { planCopyHtml, patchPlanCopy } from './plan-copy.js';
 import { cacheLineHtml } from './slot-doors.js';
 import { moldSquaresHtml, moldPanelHtml, patchMolds } from './mold-door.js';
 import { scrollPressHtml, scrollPanelHtml, patchScrolls } from './scroll-door.js';
@@ -112,7 +111,6 @@ export function toolsHtml(g) {
     + bulkHtml()
     /* Dispatch loot and the bag's worth stand in the window's foot (index.js); these two are the bag's other bulk presses */
     + bagToolsHtml()
-    + planCopyHtml()   /* plan-copy.js keeps its own class names (why Dispatch is off: the window's foot, index.js) */
     + msgHtml();
 }
 
@@ -320,7 +318,6 @@ export function patchTools(root, st, ctx) {
   attr(db, 'title', dWhy || tw('satchel.deposits_every_stack_planned_deposit'));
   prop(db, 'disabled', sc.pending || !!dWhy);
   whyLine(root.querySelector('.hw-dispatch-why'), onBag && !gone ? (unplanned ? tw('shop.dispatch_none_set') : dWhy) : '', false);
-  patchPlanCopy(root, st, ctx, onBag);
   const cb = tools.querySelector('[data-hs-act="sell-cat"]');
   /* gone when all it shows is kept for Equip upgrades (sellCatIds): it would ask about nothing */
   cls(cb, 'is-on', prefs.cat !== 'all' && (!st.shown.length || sellCatIds(st).length > 0));

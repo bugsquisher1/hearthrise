@@ -173,6 +173,8 @@ const rankQuote = async (db) => one(db, "select public.hr_temper_rank_quote('wea
 const kits = async (db) => put(db, 0, await one(db, 'select public.hr_temper_kit_at($1::int)', [await wornLevel(db)]), (await rankQuote(db)).kits);
 const ranked = (db) => db.query("insert into public.hero_temper (user_id, slot, equip_slot, rank, seated_tier) values ($1, 0, 'weapon', 1, 0)", [UID]);
 /** [verb, how it is asked]: each is pressed in a savepoint of its own. `soft`: it answers no refusal of its own, so what it leaves behind is the check. */
+/* a lock or a loot rule answers out hunting too: saved at once, and held from the hunt to its seed horizon (3761-account-item-rules.sql) */
+const HELD = { hunt: (r) => r && r.ok === true, plans: true };
 const VERBS = [
   ['hr_bank_move_many', (db) => as(db, `select public.hr_bank_move_many(0, '[{"item": "cooked_shrimp", "dir": "deposit"}]', $1::uuid)`, [idem()])],
   ['hr_piece_store', (db, w) => as(db, 'select public.hr_piece_store(0, array[$1::uuid], true)', [w.piece])],
@@ -219,10 +221,10 @@ const VERBS = [
     [await G(db, 'select d.discipline from public.hr_talent_disciplines d where d.role_key = public.hr_hunt_weapon_of($1::uuid, 0)', [UID]), idem()])],
   ['hr_temper_rank', async (db) => as(db, "select public.hr_temper_rank(0, 'weapon', $1::bigint, $2::uuid)", [(await rankQuote(db)).fee, idem()]), { lands: true, plant: kits }],
   ['hr_temper_seat', async (db) => as(db, "select public.hr_temper_seat(0, 'weapon', $1::bigint, $2::uuid)", [await one(db, "select public.hr_temper_seat_price('weapon', 1, $1::int)", [await wornLevel(db)]), idem()]), { lands: true, plant: ranked }],
-  ['hr_item_lock', (db) => as(db, "select public.hr_item_lock(0, 'iron_sword', true, $1::uuid)", [idem()])],
-  ['hr_item_lock_many', (db) => as(db, `select public.hr_item_lock_many(0, '["iron_sword"]'::jsonb, true, $1::uuid)`, [idem()])],
-  ['hr_loot_plan_copy', (db) => as(db, 'select public.hr_loot_plan_copy(0, 1, $1::uuid)', [idem()])],
-  ['hr_loot_rule_set', (db) => as(db, "select public.hr_loot_rule_set(0, 'iron_sword', 'keep', $1::uuid)", [idem()])],
+  ['hr_item_lock', (db) => as(db, "select public.hr_item_lock(0, 'iron_sword', true, $1::uuid)", [idem()]), HELD],
+  ['hr_item_lock_many', (db) => as(db, `select public.hr_item_lock_many(0, '["iron_sword"]'::jsonb, true, $1::uuid)`, [idem()]), HELD],
+  ['hr_loot_plan_copy', (db) => as(db, 'select public.hr_loot_plan_copy(0, 1, $1::uuid)', [idem()]), HELD],
+  ['hr_loot_rule_set', (db) => as(db, "select public.hr_loot_rule_set(0, 'iron_sword', 'keep', $1::uuid)", [idem()]), HELD],
   ['hr_cache_enter', (db) => as(db, "select coalesce(public.hr_cache_enter('cache_open', $1::uuid, 0, $2::uuid, 'cache_open:probe'), '{\"ok\": true}'::jsonb)", [UID, idem()])],
   ['hr_hunt_preset_delete', async (db) => { await db.query('update public.hunt_sessions set preset = 1 where user_id = $1 and ended_at is null', [UID]); return as(db, 'select public.hr_hunt_preset_delete(0, 1, $1::uuid)', [idem()]); }],
 ];

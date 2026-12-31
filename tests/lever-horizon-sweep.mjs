@@ -12,7 +12,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/lever-horizon-sweep.mjs --selftest
 //
 // mutant-anchors: none — --selftest plants each defect as a body restated inside a rolled-back transaction on the replay (the bar's hold
-//   trigger loses its horizon; hr_imbue_apply and hr_item_lock lose their hunt_open refusal; hr_party_leave_together_set writes the
+//   trigger loses its horizon; hr_imbue_apply loses its hunt_open refusal; hr_item_rule_put loses its hold; hr_party_leave_together_set writes the
 //   column directly; a NEW client verb writes the leader's line unguarded; the commit side: hr_flame_stoke_set loses its hunt_open refusal,
 //   a NEW verb raises the company fire, a NEW verb writes the task board, a NEW verb raises a standing take (1203's hero_tally_asks row is
 //   scoped by verb)); the play's: a talent press in a hunt holds nothing, or a Reset is taken there (1366, 1810), or the town Health trigger heals a hero in a hunt (2260); no tracked file is patched
@@ -128,6 +128,8 @@ export const ACCEPTED = Object.freeze([
     why: 'the key of the row that says which saved build the hero wears (above): the verb writes no learned Talent, and a row it makes holds none' })),
   ...['player_state.*', 'player_equipment.*', 'player_skills.*'].map((col) => ({ col, verbs: ['hr_create_character', 'hr_create_hero', 'hr_recruit_company'],
     why: 'a hero these verbs create is new: it has no hunt open, so no settle reads it yet' })),
+  { col: 'player_item_rules.*', verbs: ['hr_create_character', 'hr_create_hero', 'hr_recruit_company'],
+    why: 'the account\'s locks and loot rules a new hero starts with (3761-account-item-rules.sql hr_item_rules_inherit, AFTER INSERT on player_state): only a hero whose row was just made, so no hunt is open for it, and ON CONFLICT DO NOTHING never moves a rule already there' },
   { col: 'hero_pity.*', verbs: ['hr_create_character', 'hr_create_hero', 'hr_recruit_company'],
     why: 'the first Rare\'s seed (1409-first-rare-hours.sql hr_first_rare_pity, AFTER INSERT on player_state): only a hero whose row was just made, so no hunt is open for it, and ON CONFLICT DO NOTHING never moves a pity row already there' },
   /* ── THE COMMIT'S READS (side 'apply', Security 2026-12-06 R-5): columns only hr_hunt_apply_instance's closure reads. None is played by the
@@ -155,6 +157,8 @@ export const ACCEPTED = Object.freeze([
     why: 'the key ring, read only by the Tower key mint\'s family cap (hr_tower_key_mint -> hr_chest_family_held): a key moved or opened mid-climb decides only whether a landing\'s key mints, never the climb' },
   ...['account_play_net', 'hero_play_net'].map((t) => ({ col: t + '.*', side: 'apply', verbs: ['hr_create_character', 'hr_create_hero', 'hr_load', 'hr_boot', 'hr_recruit_company'],
     why: 'the network play cap, read (hr_play_cap_guard) only when the commit moves a hero off idle (the after-hunt plan\'s yard); its writers stamp the network a start is counted against. Never a fight input' })),
+  { col: 'hunt_rule_holds.*', verbs: ['hr_item_lock', 'hr_item_lock_many', 'hr_loot_rule_set', 'hr_loot_plan_copy'],
+    why: 'hr_item_holds_prune (3761-account-item-rules.sql) only takes away a hold no window can start under any more (its hunt over, or settled past it), once a press; a hold is written by hr_item_rule_put alone, at the seed horizon (tests/account-item-rules.mjs R3)' },
   { col: 'player_hunt_active.*', side: 'apply', verbs: ['hr_hunt_preset_apply'],
     why: 'the active setup\'s gear set, read only when the commit ENDS a hunt (hr_setup_gear_follow, 1794-setup-keeps-gear.sql): it names which of the hero\'s own saved setups takes the worn set. Never a fight, an end or a pay; the setup a hunt plays is held at the horizon (hr_hunt_setup_hold)' },
   { col: 'trait_piece_seats.*', side: 'apply', verbs: ['hr_chest_open', 'hr_piece_give'],
@@ -211,6 +215,8 @@ const DOOR = ['hr_rate_gate'];
 /* hr_hunt_close_at is no horizon since 1191-leave-one-hero.sql (Tyler 2026-12-08): a Leave, a kick and a change land in a 4 to 6 s exit window,
    so what they write is judged on its own ACCEPTED rows (S-90), never as held */
 const HORIZON = /\bhr_hunt_(?:seed_horizon|lever_at)\s*\(/;
+/* a helper whose horizon is one table's own: a caller's other writes are not held by it (3761: a hunt preset writes its locks through it) */
+const HOLDS_ONLY = { hr_item_rule_put: ['player_item_rules', 'hunt_rule_holds'] };
 const REFUSAL = /'error'\s*,\s*'(?:hunt_open|party_hunting)'|\bhr_hunt_open_refusal\s*\(|\bhr_reject\s*\(\s*'hunt_open'/;
 const strip = (s) => String(s).replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
 const sqlFns = (s) => [...String(s).matchAll(/public\.(hr_[a-z0-9_]+)\s*\(/g)].map((m) => m[1]);
@@ -308,7 +314,7 @@ export async function sweep(db, root) {
   const near = (f, depth) => { const out = new Set([f]); let edge = [f]; for (let d = 0; d < depth; d++) { const nx = []; for (const x of edge) for (const c of M.calls.get(x) || []) if (!out.has(c)) { out.add(c); nx.push(c); } edge = nx; } return out; };
   const refuses = (verb) => [...near(verb, 2)].some((f) => REFUSAL.test(M.src.get(f) || ''));
   const heldTable = (t) => (M.trg.get(t) || []).some((g) => g.before && HORIZON.test(M.src.get(g.fn) || ''));
-  const heldWriter = (f) => [...near(f, 1)].some((x) => HORIZON.test(M.src.get(x) || ''));
+  const heldWriter = (f, t) => [...near(f, 1)].some((x) => HORIZON.test(M.src.get(x) || '') && (!HOLDS_ONLY[x] || HOLDS_ONLY[x].includes(t)));
   /* A HELPER HELD BY ITS CALLERS (1366-talents-in-hunt.sql: the walks, the hold's own row): every caller of `f` inside the verb's closure counts from
      the horizon, itself or through a call that does, BEFORE its first call of `f`. One caller that does not, or does it after, is no hold. */
   const heldBefore = (g, f) => {
@@ -328,7 +334,7 @@ export async function sweep(db, root) {
         if (!side) continue;
         let how = null;
         if (refuses(verb)) how = 'REFUSES';
-        else if (heldTable(w.t) || heldWriter(f) || heldByCallers(f, fns)) how = 'HOLDS';
+        else if (heldTable(w.t) || heldWriter(f, w.t) || heldByCallers(f, fns)) how = 'HOLDS';
         else { const a = acceptedFor(verb, w.t, c, side, f); if (a) { how = 'ACCEPTED'; used.add(a); } }
         rows.push({ verb, col: w.t + '.' + c, by: f, how, side });
         if (!how) red.push(`${verb} writes ${w.t}.${c} (in ${f}), which a settle reads (${side === 'read' ? 'the read' : 'the commit'}), with no hunt refusal, no horizon hold and no ACCEPTED reason`);
@@ -368,10 +374,6 @@ export async function play(db) {
       /* a Reset and another build are made in town (1946-talent-roads.sql, the approved table; 1491 held the Reset) */
       ['hr_talent_reset', 'select public.hr_talent_reset(0, 0, $1::uuid)', () => [key()]],
       ['hr_talent_build_use', 'select public.hr_talent_build_use(0, 1, 0, $1::uuid)', () => [key()]],
-      ['hr_item_lock', 'select public.hr_item_lock(0, $1, true, $2::uuid)', () => [item, key()]],
-      ['hr_item_lock_many', 'select public.hr_item_lock_many(0, $1::jsonb, true, $2::uuid)', () => [JSON.stringify([item]), key()]],
-      ['hr_loot_plan_copy', 'select public.hr_loot_plan_copy(0, 1, $1::uuid)', () => [key()]],
-      ['hr_loot_rule_set', `select public.hr_loot_rule_set(0, $1, 'keep', $2::uuid)`, () => [item, key()]],
       ['hr_companion_equip', 'select public.hr_companion_equip(0, null, true)', () => []],
       ['hr_flame_stoke_set', `select public.hr_flame_stoke_set('{"keep": "off"}'::jsonb, 0, $1::uuid)`, () => [key()]],
     ];
@@ -421,6 +423,22 @@ export async function play(db) {
       if (await one('select public.hr_talents_live_of($1::uuid, 0)::text', [U]) === shown) problems.push(`${verb}: CONTROL: the press changed nothing`);
       await db.query('rollback to savepoint held');
     }
+    /* the locks and loot rules (3761-account-item-rules.sql, 1130's E-2 before it): the press is saved and shown at once, and the hunt reads the old
+       one until the horizon. A copied plan writes through the same hand (hr_item_rule_put; tests/account-item-rules.mjs R3 plays all four). */
+    for (const [verb, sql, args] of [
+      ['hr_item_lock', 'select public.hr_item_lock(0, $1, true, $2::uuid)', () => [item, key()]],
+      ['hr_item_lock_many', 'select public.hr_item_lock_many(0, $1::jsonb, true, $2::uuid)', () => [JSON.stringify([item]), key()]],
+      ['hr_loot_rule_set', `select public.hr_loot_rule_set(0, $1, 'ignore', $2::uuid)`, () => [item, key()]]]) {
+      await db.query('savepoint held');
+      const hunt = () => one('select row_to_json(h)::text from public.hr_item_rule_hunt($1::uuid, 0, $2) h', [U, item]);
+      const town = () => one('select concat(locked, loot_rule) from public.player_item_rules where user_id = $1 and slot = 0 and item_id = $2', [U, item]);
+      const shown = await hunt(), was = await town();
+      const r = await ask(sql, args());
+      if (!r || r.ok !== true) problems.push(`${verb}: with the hero's hunt open it answered ${JSON.stringify(r).slice(0, 200)}, not ok`);
+      if (await hunt() !== shown) problems.push(`${verb}: pressed in a hunt it moved the rule the hunt plays before the horizon`);
+      if (await town() === was) problems.push(`${verb}: CONTROL: the press changed nothing`);
+      await db.query('rollback to savepoint held');
+    }
     const before = await image();
     for (const [verb, sql, args] of ASK) {
       const r = await ask(sql, args());
@@ -434,7 +452,7 @@ export async function play(db) {
   return problems;
 }
 
-const PLAY_VERBS = 10;
+const PLAY_VERBS = 6;
 /* the play's plants (each restated over the whole chain, put back after) */
 const PLAY_PLANTS = [
   { name: 'hr_talent_learn holds nothing (1366: a point learned in a hunt plays in the fight already shown)',
@@ -456,8 +474,8 @@ const PLANTS = [
     fn: 'public.hr_hunt_setup_hold()', find: 'hr_hunt_setup_hold_put(v_s, public.hr_hunt_seed_horizon(v_s.id))', replace: 'hr_hunt_setup_hold_put(v_s, now())' },
   { name: 'hr_imbue_apply loses its hunt_open refusal', fn: 'public.hr_imbue_apply(integer,text,text,bigint,uuid)',
     find: "'error', 'hunt_open'", replace: "'error', 'busy'" },
-  { name: 'hr_item_lock loses its hunt_open refusal (E-2)', fn: 'public.hr_item_lock(integer,text,boolean,uuid)',
-    find: "  v_r := public.hr_hunt_open_refusal('item_lock', v_uid, p_slot);\n  if v_r is not null then return v_r; end if;\n", replace: '' },
+  { name: 'the account\'s one hand on locks and loot rules holds nothing (3761: a press plays in the fight already shown, E-2)', fn: 'public.hr_item_rule_put(uuid,integer,text,boolean,text,integer)',
+    find: 'public.hr_hunt_seed_horizon(s.id)', replace: 'now()' },
   { name: 'hr_party_leave_together_set writes the leader\'s line directly again (C-2)', fn: 'public.hr_party_leave_together_set(integer,boolean,uuid)',
     find: '  perform public.hr_party_leave_together_put(v_uid, p_slot, p_on);', replace: '  update public.player_state set party_leave_together = p_on where user_id = v_uid and slot = p_slot;' },
   { name: 'hr_party_fall_together_set writes the second line directly (1913)', fn: 'public.hr_party_fall_together_set(integer,boolean,uuid)',

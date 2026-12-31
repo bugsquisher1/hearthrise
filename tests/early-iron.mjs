@@ -1398,6 +1398,16 @@ async function pileRule({ fails, open, shot }) {
           await o.page.waitForTimeout(LOOK);
           await o.page.click(W + '.cb-offer >> nth=1');
           if (!(await wait(o.page, (q) => /Opened 10 caches for 20,600 gp/.test((document.querySelector(q + '.cb-msg') || {}).textContent || ''), W, 8000)) || w.bag.join() !== '0,0,5,30') fails.push('EI-29 ten were confirmed and it left ' + w.bag + ', saying ' + (await msg()));
+          /* what a press did stands whole over the presses: "Equipped on Tobin" was squeezed to a word a row beside four of them (2026-12-28) */
+          const tall = await o.page.evaluate((q) => {
+            const e = document.querySelector(q + '.cb-msg'), on = ['cb-sell', 'cb-open', 'cb-quick', 'cb-all'].map((a) => document.querySelector(q + '[data-hs-act="' + a + '"]')), was = [e, ...on].map((x) => [x, x.hidden, x.textContent]);
+            e.textContent = 'Equipped on Brannoc';
+            ['Sell for 590 gp', 'Open for 1,464 gp', 'Quick Open (10)', 'Open All for 990 gp'].forEach((w, n) => { on[n].hidden = false; on[n].textContent = w; });
+            const rows = Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight));
+            for (const [x, h, w] of was) { x.hidden = h; x.textContent = w; }
+            return { rows };
+          }, W);
+          if (tall.rows !== 1) fails.push('EI-29 the line beside the presses reads ' + JSON.stringify(tall));
         }
       }
     }
@@ -1808,12 +1818,15 @@ async function upgradeRule({ fails, open, shot }) {
         const side = await read();
         if (!side.says.includes('Trade-off for ' + taker) || !side.says.endsWith('Held by ' + holder) || side.press !== 'Deposit') fails.push('EI-15 a trade-off for another hero reads ' + JSON.stringify(side));
       }
-      /* ONE PRESS (Tyler 2026-12-25: "is give even necessary anymore?"): it goes over to the hero it is for and is put on */
+      /* ONE PRESS (Tyler 2026-12-25: "is give even necessary anymore?"): one ask gives it and puts it on (hr_item_wear); a hero with a Work job is refused `busy`,
+         and it goes over and is put on in two */
       await p.page.click(at('bronze_helm')); await p.page.waitForTimeout(300);
-      p.s.answer = Object.assign({}, p.s.answer, { hr_item_give: () => { two[0].inventory = { rat_tail: 38 }; two[1].inventory = { bronze_helm: 1 }; return { ok: true, qty: 1 }; } });
+      p.s.answer = Object.assign({}, p.s.answer, { hr_item_wear: () => ({ ok: false, error: 'busy' }), hr_item_give: () => { two[0].inventory = { rat_tail: 38 }; two[1].inventory = { bronze_helm: 1 }; return { ok: true, qty: 1 }; } });
       if (await p.page.isVisible(act + ' [data-hs-act="rare-don"]')) await p.page.click(act + ' [data-hs-act="rare-don"]');
       const equips = () => two.asked.filter((c) => c.body.verb === 'equip');
       await until(() => equips().length > 0);
+      const one = sent(p.s, 'hr_item_wear').map((c) => [c.body.p_from_slot, c.body.p_slot, c.body.p_item, JSON.stringify(c.body.p_ops)].join());
+      if (one.length !== 1 || !/^0,1,bronze_helm,.*"helmet":"bronze_helm"/.test(one[0])) fails.push('EI-15 Equip on another hero asked ' + one.join(' | '));
       const gave = sent(p.s, 'hr_item_give').map((c) => [c.body.p_slot, c.body.p_to_slot, c.body.p_item, c.body.p_qty].join());
       if (gave.join(' ') !== '0,1,bronze_helm,1') fails.push('EI-15 Equip on another hero gave ' + gave.join(' '));
       const wore = equips().map((c) => (c.body.slot ?? c.body.p_slot) + ' ' + JSON.stringify(c.body.equip));
@@ -2029,6 +2042,7 @@ const MUTANTS = [
   ['EI-36 a wait ends Open All', 'src/shell/windows/cache.js', "if (r.ok || r.error !== 'rate_limited' || n >= AGAIN_MOST) return r;", 'return r;'],
   ['EI-36 a refused choice ends Open All', 'src/shell/windows/cache.js', '/* refused, the rewards are still up: the next choice carries the run on */', 'if (!a.ok) sc.run = false;'],
   ['EI-10 Open All stops after one', 'src/shell/windows/cache.js', "sc.run = action === 'cb-all' ? 'each' : false;", 'sc.run = false;'],
+  ['EI-29 what a press did is squeezed beside the presses', 'src/styles/early.css', '.cb-msg { flex: 1 0 auto; max-width: 100%;', '.cb-msg { flex: 1; min-width: 0;'],
   ['EI-29 the presses scroll out of a low window', 'src/styles/early.css', '.cb-foot { position: sticky;', '.cb-foot { position: static;'],
   ['EI-24 four long presses run out of the report', 'src/styles/report.css', '{ grid-area: 3 / 1 / auto / -1; gap: 6px;', '{ grid-area: 3 / 1 / auto / -1; flex-wrap: nowrap; gap: 160px;'],
   ['EI-24 two long presses under Loot Kept run out of their frames', 'src/styles/report.css', '.rp-more > button { flex: 1 0 auto;', '.rp-more > button { flex: 1 1 0; overflow: hidden;'],

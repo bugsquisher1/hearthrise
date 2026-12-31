@@ -342,7 +342,7 @@
 :root[data-ui="iron"] .iv-facts > .ik-row, :root[data-ui="iron"] .iv-weights > .ik-row { line-height: 1.5; }
 :root[data-ui="iron"] .iv .hh-select { font: 600 var(--t-small)/1.2 var(--f-ui); color: var(--k-value); background-color: var(--k-void); border: 0; box-shadow: inset 0 0 0 1px var(--k-rule-dark); }
 :root[data-ui="iron"] .hs-more-in > .hh-tool[hidden] { display: none; }
-:root[data-ui="iron"] .iv-more :is(.hw-tools, .iv-dispatch, .hw-plancopy-list) { display: flex; flex-direction: column; align-items: stretch; gap: calc(3 * var(--m-ap)); margin: 0; }   /* the presses, one width */
+:root[data-ui="iron"] .iv-more :is(.hw-tools, .iv-dispatch) { display: flex; flex-direction: column; align-items: stretch; gap: calc(3 * var(--m-ap)); margin: 0; }   /* the presses, one width */
 :root[data-ui="iron"] .iv-more .hw-tools:not(:has(> [data-hs-act="select-outgrown"]:not([hidden]), > [data-hs-act="sell-cat"].is-on)) { display: none; }
 :root[data-ui="iron"] .iv-more .iv-dispatch > [hidden] { display: none; }
 :root[data-ui="iron"] .iv-more .hw-why { margin: 0; }

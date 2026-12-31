@@ -31,7 +31,7 @@ import { levelOf } from '../../session/character-sections.js';
 import { wornPieceOf } from '../../session/piece-sections.js';
 import { huntName } from '../../session/party-sections.js';
 import { askCaches, cachesOf, openBest, openCache, pickOffer } from '../../session/ground-caches.js';
-import { giveItem } from '../../session/storage-intents.js';
+import { wearAcross } from '../wear-across.js';
 import { holdAsks, armAsk, askStands, dropAsk } from '../armed-ask.js';
 import { refusalWords, runIntent } from '../intent-words.js';
 import { compare, statLines, equipSlotFor, equipOps, handsDropped } from '../bag-model.js';
@@ -384,7 +384,7 @@ async function wearLast(ctx, sc, again) {
   const w = sc.wear, ops = wearOps(w);
   if (!ops) return;
   await runIntent(sc, again, async () => {
-    if (w.cs !== w.to) { const g = await giveItem(ctx.account, w.cs, w.item, 1, w.to); if (!g.ok) return g; w.cs = w.to; }
+    if (w.cs !== w.to) { const g = await wearAcross(ctx.account, w.cs, w.item, ops, w.to); if (g && g.ok) sc.wear = null; return g; }
     const r = await w.to.edgeIntent('equip', { equip: ops }), bar = r && r.ok ? await tidyBarAfterSwap(w.to, ops) : null;
     if (r && r.ok) sc.wear = null;
     return bar && !bar.ok ? bar : r;

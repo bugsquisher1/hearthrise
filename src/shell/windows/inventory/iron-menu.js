@@ -67,7 +67,7 @@ export function ironMenuHtml(ctx, st, id) {
   if (ctx.account && ctx.account.social) h += item('m-link', t('details.link'));
   const now = rules ? rules.loot[id] || 'keep' : null, bids = shop ? shop.bids : null, held = [];
   const choice = ([v, w]) => {
-    const no = away ? town : planBlock(id, v, bids);
+    const no = planBlock(id, v, bids);
     if (no && !held.includes(no) && !(v === 'sell' && no === t('shell.shop_wont_buy_this'))) held.push(no);   // the sale's own line said it
     return '<button type="button" role="menuitem" class="hw-mi" data-hs-act="m-rule" data-rule="' + v + '" aria-pressed="' + (now === v) + '"' + (no ? ' title="' + esc(no) + '"' : '') + (rules && !no && !sc.pending ? '' : ' disabled') + '>' + esc(w) + '</button>';
   };

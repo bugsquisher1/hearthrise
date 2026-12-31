@@ -12,7 +12,6 @@ import { wornShares, weightSentence, WEIGHT_ORDER } from '../../../data/armour-w
 import { equipmentOf } from '../../../session/item-sections.js';
 import { BAG_SORTS } from '../../bag-model.js';
 import { bagToolsHtml } from './grid.js';
-import { planCopyHtml } from './plan-copy.js';
 import { junkIds } from './iron-kinds.js';
 import { tw } from './iron-words.js';
 
@@ -24,7 +23,7 @@ export const moreHtml = () => '<details class="hs-more iv-more"><summary class="
   + '<div class="iv-facts"><div class="iv-weights" title="' + esc(WEIGHT_ORDER.map(weightSentence).join(' ')) + '"></div>'
   + '<div class="ik-row"><span>' + esc(t('bag.iv_worth')) + '</span><b class="hw-value is-gold"></b></div></div>'
   + '<div class="iv-lows"></div>' + press('sell-junk', t('bag.iv_sell_junk'), ' hidden') + press('tab', t('bag.iv_rules'), ' data-tab="hunt" hidden', ' iv-rules') + bagToolsHtml()
-  + '<div class="iv-dispatch">' + press('dispatch', tw('controls.dispatch_loot')) + '<p class="hw-why hw-dispatch-why" role="status" aria-live="polite"></p></div>' + planCopyHtml()
+  + '<div class="iv-dispatch">' + press('dispatch', tw('controls.dispatch_loot')) + '<p class="hw-why hw-dispatch-why" role="status" aria-live="polite"></p></div>'
   + '<label class="hw-adv-toggle"><input type="checkbox" data-hs-act="advanced"> ' + tw('satchel.advanced_view') + '</label></div></details>';
 
 /* "Heavy Armor  6/6, +28% Health": the pieces worn of the full set, and what they give (../../../data/armour-weights.js) */

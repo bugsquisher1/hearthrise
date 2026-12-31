@@ -39,20 +39,6 @@ export const BAG_TEXT = Object.freeze({
   stat_ranged_plus: 'Ranged Skill',
   stat_magic_plus: 'Magic Skill',
   stat_defense_plus: 'Defense Skill',
-  /* COPY LOOT PLAN FROM <HERO> (audit 2026-11-15 F11; src/shell/windows/inventory/plan-copy.js, 2027-04-24-loot-plan-copy.sql): one press per
-     other hero of the account, a confirm that says what the copy does, then the server's plan on screen. */
-  plan_copy_from: 'Copy Loot Rules from {hero}',
-  plan_copy_hero: 'Hero {slot}',
-  plan_copy_this: 'This hero',
-  plan_copy_confirm_label: 'Copy Loot Rules',
-  plan_copy_q: 'Copy {from}\'s loot rules to {to}? {count} items.',
-  plan_copy_q_one: 'Copy {from}\'s loot rules to {to}? 1 item.',
-  plan_copy_q_unread: 'Copy {from}\'s loot rules to {to}?',
-  plan_copy_note: 'Items {from} keeps are reset to Keep. Locks don\'t change.',
-  plan_copy_yes: 'Copy',
-  plan_copy_busy: 'Copying…',
-  plan_copy_done: 'Loot rules copied from {from}',
-  plan_copy_skipped: '{count} skipped (not usable by this hero)',
   /* The selection line over the bulk tools: how many stacks, and what the shop would pay for them (the server's bids). */
   selected: '{count} selected',
   selected_worth: '{count} selected, worth {worth}',
@@ -172,6 +158,13 @@ export const BAG_TEXT = Object.freeze({
   /* an upgrade put on in a hunt (src/session/hunt-equip-intents.js, 1175-hunt-equip.sql): it leaves the bag at once and goes on at the seed
      horizon, 32 s on, saved at the next settle (46 s on live 2026-12-19); the hunt's rules, said where the press is (src/shell/gear-gate.js huntSwapWords) */
   hunt_goes_on: 'Your hero puts it on within a minute.',
+  lock_saved: 'Item locked.',
+  unlock_saved: 'Item unlocked.',
+  rule_saved: 'Loot Rule saved.',
+  /* after those lines while a hero of the account is out hunting (rule-words.js) */
+  rule_for_all: 'Applies to all heroes.',
+  rule_in_hunt: 'It takes effect in the hunt within a minute.',
+  rule_in_town: 'It takes effect in town.',
   hunt_going_on: 'Equipping: {item}',
   /* the hunt ended before it went on: an alert line (src/shell/town-news.js notWornWatch) */
   not_worn: 'Not equipped on {who}: {items}. The hunt ended first. Press Equip Upgrades again in town.',
@@ -282,9 +275,6 @@ export const BAG_TEXT = Object.freeze({
   iv_rules_none: 'No loot rules set',
   iv_rule_saving: 'Saving the loot rule…',
   iv_rules_loading: 'Loading loot rules…',
-  iv_rules_copy: 'Copy Loot Rules from {hero}',
-  iv_rules_copy_ask: 'Copy Loot Rules',
-  iv_rules_copied: 'Loot rules copied from {from}',
   iv_sell: 'Sell',
   iv_sell_selected: 'Sell Selected',
   iv_market: 'List on Market',

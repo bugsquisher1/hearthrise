@@ -28,6 +28,8 @@ import { refusalOf } from './refusal.js';
 const ITEM = /^[a-z0-9_]{1,64}$/;
 /** The most one press names: the server's per-call cap (2027-04-13-bank-move-many.sql c_max_items). */
 export const MANY_MAX = 1000;
+/** ...and the most one lock press names (3761-account-item-rules.sql): a longer list goes in parts. */
+const LOCK_MAX = 200;
 const CHEST = /^[a-z0-9_]{1,40}$/;
 const newIdem = () => globalThis.crypto.randomUUID();
 
@@ -87,13 +89,20 @@ export function storeRingKey(account, cs, item, qty) {
  * @param {string[]} items the item ids
  * @returns {Promise<{ok:true, count:number}|{ok:false, error:string, verb:string, item?:string}>}
  */
-export function lockItems(account, cs, items, locked) {
+export async function lockItems(account, cs, items, locked) {
   const verb = 'item_lock_many';
-  if (!idList(items)) return Promise.resolve({ ok: false, error: 'bad_intent', verb });
-  return askStorage(account, cs, verb,
-    () => account.server.rpc('hr_item_lock_many', { p_slot: cs.slot, p_items: items, p_locked: locked === true, p_idem: newIdem() }),
-    null,
-    (body) => ({ ok: true, count: Number.isSafeInteger(body.count) ? body.count : items.length }));
+  if (!idList(items)) return { ok: false, error: 'bad_intent', verb };
+  let count = 0;
+  for (let i = 0; i < items.length; i += LOCK_MAX) {
+    const part = items.slice(i, i + LOCK_MAX);
+    const r = await askStorage(account, cs, verb,
+      () => account.server.rpc('hr_item_lock_many', { p_slot: cs.slot, p_items: part, p_locked: locked === true, p_idem: newIdem() }),
+      null,
+      (body) => ({ ok: true, count: Number.isSafeInteger(body.count) ? body.count : part.length }));
+    if (!r.ok) return r;
+    count += r.count;
+  }
+  return { ok: true, count };
 }
 
 /**

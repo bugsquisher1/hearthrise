@@ -113,7 +113,6 @@ export const ALLHEROES = {
   bought_stored: 'Odkupiono za {gold}: {item}. Wysłano do Magazynu.',
   locked: 'Zapisano blokadę.',
   unlocked: 'Usunięto blokadę.',
-  rule_saved: 'Zapisano regułę łupów.',
   upgraded: 'Założono ulepszenia. Bohater: {hero}.',
   imbued: 'Nałożono: {name}. Bohater: {hero}.',
   carry_none: 'Brak pasujących przedmiotów u bohaterów i w Magazynie.',

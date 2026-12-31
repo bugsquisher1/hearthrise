@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/3693-quests-lighter.sql — THE QUEST LIST, THE SAME ANSWERS FOR LESS WORK
+-- supabase/migrations/3990-quests-lighter.sql — THE QUEST LIST, THE SAME ANSWERS FOR LESS WORK
 --
--- STATUS: supabase/migration-notes/3693-quests-lighter.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/3990-quests-lighter.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 3692, the last file to write hr_quests_view, and 3642 (hr_quest_fact).
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
@@ -10,6 +10,7 @@
 --   hr_quests_view  asked hr_quest_gives once a quest. Now what every open quest gives is one read. hr_quest_gives stays, for the claim.
 -- MEASURED on a copy (four heroes, no quest claimed): a whole-hero read 46 ms to 38 ms.
 -- LOCKS: none beyond the two functions' own. No table, grant, price or reward moves.
+-- LATER: the list and hr_quest_gives hold the same rules, so a file that changes one changes both (tests/quests.mjs Q-43).
 -- WAY BACK: the two bodies again, from 3642-work-quests.sql and 3692-quests-for-all.sql.
 -- ════════════════════════════════════════════════════════════════════════
 
@@ -18,8 +19,8 @@ do $pin$
 declare f text; v_def text;
 begin
   if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_quest_fact(uuid,text,text,int,int)'::regprocedure) not in ('a3219bf6f54014660a732319c8e640f0', 'ff070be1a59f118d70555d6160c3290d')
-     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_quests_view(uuid,int)'::regprocedure) not in ('9901d4fc9c5692d134c4ebde72afd0dc', 'f53987f6a9dab481488fbe6c03e343d8') then
-    raise exception '3693: hr_quest_fact or hr_quests_view is not the body this file was written over';
+     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_quests_view(uuid,int)'::regprocedure) not in ('9901d4fc9c5692d134c4ebde72afd0dc', '1f53a5cb72da1f49a296181ca8cefa62') then
+    raise exception '3990: hr_quest_fact or hr_quests_view is not the body this file was written over';
   end if;
   foreach f in array array['public.hr_quest_fact(uuid,text,text,int,int)', 'public.hr_quests_view(uuid,int)'] loop
     v_def := replace(replace(pg_get_functiondef(f::regprocedure), 'public.hr_quest_fact(', 'pg_temp.was_quest_fact('), 'public.hr_quests_view(', 'pg_temp.was_quests_view(');
@@ -89,7 +90,7 @@ create or replace function public.hr_quests_view(p_user uuid, p_slot int)
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v_claimed text[]; v_lv int; v_open jsonb; v_first text; v_from int;
 begin
-  -- QUESTS (3592-account-quests.sql; whose, and `led`: 3692-quests-for-all.sql; the gives in one read: 3693-quests-lighter.sql)
+  -- QUESTS (3592-account-quests.sql; whose, and `led`: 3692-quests-for-all.sql; the gives in one read: 3990-quests-lighter.sql)
   v_from := public.hr_quests_start(p_user);
   select coalesce(array_agg(a.quest_id order by a.claimed_at, a.quest_id), '{}') into v_claimed from public.account_quests a where a.user_id = p_user;
   if not exists (select 1 from public.hr_quests q where q.ord >= v_from and not q.quest_id = any (v_claimed)) then return null; end if;
@@ -124,34 +125,34 @@ revoke all on function public.hr_quests_view(uuid, int) from public, anon, authe
 --       two kits; hunts before and after a claim. There the list also promises what hr_quest_gives, which the claim pays by, gives
 do $chk$
 declare
-  c_u constant uuid := '000000c0-0000-4000-a000-000003693001';
+  c_u constant uuid := '000000c0-0000-4000-a000-000003990001';
   r record; q record; v_n int := 0; v jsonb; v_old boolean; v_step int; v_first text; v_gives jsonb; v_yes int := 0; v_owed int := 0;
 begin
   if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_quest_fact(uuid,text,text,int,int)'::regprocedure) <> 'ff070be1a59f118d70555d6160c3290d'
-     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_quests_view(uuid,int)'::regprocedure) <> 'f53987f6a9dab481488fbe6c03e343d8' then
-    raise exception '3693 §4: a body is not the one written here'; end if;
+     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_quests_view(uuid,int)'::regprocedure) <> '1f53a5cb72da1f49a296181ca8cefa62' then
+    raise exception '3990 §4: a body is not the one written here'; end if;
   for r in select ps.user_id, array_agg(ps.slot order by ps.slot) as slots from public.player_state ps group by ps.user_id order by max(ps.updated_at) desc limit 300 loop
     if exists (select 1 from unnest(r.slots) s where public.hr_quests_view(r.user_id, s) is distinct from pg_temp.was_quests_view(r.user_id, s)) then
-      raise exception '3693 §4: an account''s quest list changed'; end if;
+      raise exception '3990 §4: an account''s quest list changed'; end if;
     for q in select distinct fact, arg, n from public.hr_quests loop
       if public.hr_quest_fact(r.user_id, q.fact, q.arg, q.n, 20) is distinct from pg_temp.was_quest_fact(r.user_id, q.fact, q.arg, q.n, 20) then
-        raise exception '3693 §4: the answer to % changed', q.fact; end if;
+        raise exception '3990 §4: the answer to % changed', q.fact; end if;
     end loop;
     v_n := v_n + 1;
   end loop;
-  if public.hr_quest_fact('00000000-0000-4000-8000-000000003693', 'no such fact', null, 1, 99) is distinct from false
-     or not public.hr_quest_fact('00000000-0000-4000-8000-000000003693', 'level', null, 5, 5) then raise exception '3693 §4: a fact is answered wrongly'; end if;
+  if public.hr_quest_fact('00000000-0000-4000-8000-000000003990', 'no such fact', null, 1, 99) is distinct from false
+     or not public.hr_quest_fact('00000000-0000-4000-8000-000000003990', 'level', null, 5, 5) then raise exception '3990 §4: a fact is answered wrongly'; end if;
   if exists (select 1 from unnest(array['anon', 'authenticated']) w, unnest(array['public.hr_quest_fact(uuid,text,text,int,int)', 'public.hr_quests_view(uuid,int)']) f where has_function_privilege(w, f, 'execute')) then
-    raise exception '3693 §4: a player may call the quest list''s own functions'; end if;
+    raise exception '3990 §4: a player may call the quest list''s own functions'; end if;
   -- (b)
   begin
     insert into auth.users (id) values (c_u);
-    insert into public.hr_access_allowlist (user_id, note) values (c_u, '3693 probe') on conflict (user_id) do nothing;
+    insert into public.hr_access_allowlist (user_id, note) values (c_u, '3990 probe') on conflict (user_id) do nothing;
     perform set_config('request.jwt.claim.sub', c_u::text, true);
     perform set_config('request.jwt.claims', jsonb_build_object('sub', c_u, 'role', 'authenticated')::text, true);
     for v_step in 0..1 loop
       v := public.hr_create_character(v_step);
-      if coalesce(v->>'ok', '') <> 'true' then raise exception '3693 §4(b): hr_create_character refused: %', v->>'error'; end if;
+      if coalesce(v->>'ok', '') <> 'true' then raise exception '3990 §4(b): hr_create_character refused: %', v->>'error'; end if;
       insert into public.account_kits (user_id, grant_key, slot, set_id) values (c_u, 'hero:' || v_step, v_step, (array['mage', 'ranger'])[v_step + 1])
         on conflict (user_id, grant_key) do update set set_id = excluded.set_id;
     end loop;
@@ -176,30 +177,30 @@ begin
         elsif v_step = 6 then insert into public.account_quests (user_id, quest_id, slot, paid) select c_u, x.quest_id, 0, '{0}' from public.hr_quests x where x.quest_id <> 'skill' on conflict do nothing;
         elsif v_step = 7 then insert into public.account_quests (user_id, quest_id, slot, paid) values (c_u, 'skill', 0, '{0,1}'); end if;
         for q in select x.fact, x.arg, x.n, l.lv from public.hr_quests x, (values (1), (20)) l (lv) loop
-          if public.hr_quest_fact(c_u, q.fact, q.arg, q.n, q.lv) is distinct from pg_temp.was_quest_fact(c_u, q.fact, q.arg, q.n, q.lv) then raise exception '3693 §4(b): step %, % at Level %', v_step, q.fact, q.lv; end if;
+          if public.hr_quest_fact(c_u, q.fact, q.arg, q.n, q.lv) is distinct from pg_temp.was_quest_fact(c_u, q.fact, q.arg, q.n, q.lv) then raise exception '3990 §4(b): step %, % at Level %', v_step, q.fact, q.lv; end if;
           if q.fact in ('again', 'cellar', 'hunted') and q.lv = 1 and public.hr_quest_fact(c_u, q.fact, q.arg, q.n, q.lv) then v_yes := v_yes + 1; end if;
         end loop;
         for r in select g from generate_series(0, 2) g loop
           v := public.hr_quests_view(c_u, r.g);
-          if v is distinct from pg_temp.was_quests_view(c_u, r.g) then raise exception '3693 §4(b): step %, slot %: the list is %', v_step, r.g, v; end if;
+          if v is distinct from pg_temp.was_quests_view(c_u, r.g) then raise exception '3990 §4(b): step %, slot %: the list is %', v_step, r.g, v; end if;
           v_first := v->'open'->0->>'id';
           for q in select o->>'id' as id, o->'gives' as gives from jsonb_array_elements(v->'open') o loop
             select coalesce(jsonb_agg(jsonb_build_object('slot', g.slot, 'item', g.item_id, 'qty', g.qty) order by g.slot, g.quest_id, g.item_id), '[]'::jsonb),
                    v_owed + count(*) filter (where g.quest_id <> q.id) into v_gives, v_owed
               from public.hr_quest_gives(c_u, case when exists (select 1 from public.hr_quest_pays p where p.quest_id = q.id and p.who = 'pick') then null else r.g end, q.id, q.id = v_first) g;
-            if v_gives is distinct from (select coalesce(jsonb_agg(e - 'pick' order by i), '[]'::jsonb) from jsonb_array_elements(q.gives) with ordinality t (e, i)) then raise exception '3693 §4(b): % promises % and pays %', q.id, q.gives, v_gives; end if;
+            if v_gives is distinct from (select coalesce(jsonb_agg(e - 'pick' order by i), '[]'::jsonb) from jsonb_array_elements(q.gives) with ordinality t (e, i)) then raise exception '3990 §4(b): % promises % and pays %', q.id, q.gives, v_gives; end if;
           end loop;
         end loop;
       end loop;
     end loop;
-    if v_yes = 0 or v_owed = 0 or public.hr_quests_view(c_u, 0) is not null then raise exception '3693 §4(b): the made-up account never stood where it should: % and %', v_yes, v_owed; end if;
-    raise exception using errcode = 'HR693', message = '3693 complete - rolling back';
-  exception when sqlstate 'HR693' then null;
+    if v_yes = 0 or v_owed = 0 or public.hr_quests_view(c_u, 0) is not null then raise exception '3990 §4(b): the made-up account never stood where it should: % and %', v_yes, v_owed; end if;
+    raise exception using errcode = 'HR990', message = '3990 complete - rolling back';
+  exception when sqlstate 'HR990' then null;
   end;
   perform set_config('request.jwt.claim.sub', '', true);
   perform set_config('request.jwt.claims', '', true);
-  if exists (select 1 from auth.users where id = c_u) or not exists (select 1 from public.hr_quests where quest_id = 'skill' and level = 10) then raise exception '3693 §4: LEAKED a probe row'; end if;
-  raise notice '3693: % account(s) here and one made up, the same lists', v_n;
+  if exists (select 1 from auth.users where id = c_u) or not exists (select 1 from public.hr_quests where quest_id = 'skill' and level = 10) then raise exception '3990 §4: LEAKED a probe row'; end if;
+  raise notice '3990: % account(s) here and one made up, the same lists', v_n;
 end $chk$;
 drop function pg_temp.was_quests_view(uuid, int);
 drop function pg_temp.was_quest_fact(uuid, text, text, int, int);

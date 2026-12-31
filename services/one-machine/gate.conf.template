@@ -36,7 +36,7 @@ server {
   # links in emails and the public signing keys carry no key
   location = /auth/v1/verify { limit_req zone=signin burst=10 nodelay; set $to auth:9999; rewrite ^/auth/v1(/.*)$ $1 break; proxy_pass http://$to; }
   location = /auth/v1/.well-known/jwks.json { set $to auth:9999; rewrite ^/auth/v1(/.*)$ $1 break; proxy_pass http://$to; }
-  location /auth/v1/admin { return 404; }
+  location ~ ^/auth/v1/(admin|invite|sso|oauth|metrics) { return 404; }   # the owner reaches these from the machine itself
   location /auth/v1/ {
     if ($request_method = OPTIONS) {
       add_header Access-Control-Allow-Origin $site always; add_header Vary Origin always; add_header Access-Control-Max-Age 7200 always;

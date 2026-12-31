@@ -311,6 +311,17 @@ async function rules(base) {
     const put = await link.rpc('hr_put_client_states', { p_puts: {}, p_idem: UID });
     if (put.ok || sent.filter((x) => x === 'put').length !== 1) fails.push('LA-13 a background put was asked again behind its writer');
   }
+  { // LA-13, refused twice, room for the next one: still in the order pressed; ten refused together share their waits
+    const sent = [], waits = []; let last = null, no = 2;
+    const link = M.S.createServerLink({ url: 'http://x', publishableKey: 'k', token: () => 'jwt', offline: () => false, press: M.P.createPressKeys, pause: (ms) => { waits.push(ms); return new Promise((r) => setTimeout(r, 5)); },
+      fetch: async (u, i) => { const b = JSON.parse(i.body).p_look, busy = no-- > 0; sent.push(b); if (!busy) last = b; return busy ? { ok: false, status: 429, json: async () => ({ code: 'hr_too_fast', message: 'x' }) } : { ok: true, status: 200, json: async () => ({ ok: true }) }; } });
+    const a = link.rpc('hr_look_set', { p_look: 'old' }); await new Promise((r) => setTimeout(r, 2));
+    await Promise.all([a, link.rpc('hr_look_set', { p_look: 'new' })]);
+    if (last !== 'new') fails.push(`LA-13 the last press didn't land last: ${sent.join(', ')}`);
+    no = 1e9; waits.length = sent.length = 0;
+    const all = await Promise.race([Promise.all(Array.from({ length: 10 }, (_, i) => link.rpc('hr_look_set', { p_look: 'x' + i }))), new Promise((r) => setTimeout(() => r([]), 3000))]);
+    if (all.length !== 10 || all.some((r) => r.ok) || waits.length > 6) fails.push(`LA-13 ten refused together: ${all.length} answered after ${waits.length} waits and ${sent.length} asks`);
+  }
   // LA-7
   for (const [what, no, code] of [['a refusal', { body: { ok: false, error: 'insufficient_gold' } }, 'insufficient_gold'], ['a rate limit', { status: 429, body: { ok: false, error: 'rate_limited' } }, 'rate_limited'],
     ['a rolled back 500', { status: 500, body: { code: 'XX000', message: 'x' } }, 'http_500'], ['the closed door', { status: 403, body: { code: 'hr_closed' } }, 'http_403']]) {
@@ -400,11 +411,13 @@ async function rules(base) {
 const PK = 'src/session/press-keys.js';
 const MUTANTS = [
   ['a request refused as busy is given up (LA-13)', 'src/session/server.js', 'if (!ms) break;', 'break;'],
-  ['a request refused as busy is asked for ever (LA-13)', 'src/session/server.js', '&& !once && BUSY_MS[n];', '&& n < 40 && 400;'],
-  ['a request refused as busy is asked again at once (LA-13)', 'src/session/server.js', 'ms * (0.75 + Math.random() / 2)', '0'],
-  ['a later press goes ahead of the one waiting (LA-13)', 'src/session/server.js', 'if (busy && !keep && rest) await busy;', ''],
-  ['the engine waits behind a busy request (LA-13)', 'src/session/server.js', 'if (busy && !keep && rest)', 'if (busy && !keep)'],
-  ['an old background put is asked again (LA-13)', 'src/session/server.js', '&& !once && BUSY_MS[n]', '&& BUSY_MS[n]'],
+  ['a request refused as busy is asked for ever (LA-13)', 'src/session/server.js', '&& !once && BUSY_MS[me.n];', '&& me.n < 40 && 400;'],
+  ['a request refused as busy is asked again at once (LA-13)', 'src/session/server.js', 'line[0].wait * (0.75 + Math.random() / 2)', '0'],
+  ['the ones behind a refused press leave with it (LA-13)', 'src/session/server.js', 'const was = me.done; me.done = null; me.go = go; line.push(me);', 'const was = me.done; me.done = null; me.go = go; me.at = ++asks; line.push(me);'],
+  ['each refused press waits its own waits (LA-13)', 'src/session/server.js', 'for (const x of line) { x.wait = 0; x.n++; }', 'line[0].wait = 0; line[0].n++;'],
+  ['a later press goes ahead of the one waiting (LA-13)', 'src/session/server.js', '(going && !keep && rest)', 'false'],
+  ['the engine waits behind a busy request (LA-13)', 'src/session/server.js', '(going && !keep && rest)', '(going && !keep)'],
+  ['an old background put is asked again (LA-13)', 'src/session/server.js', '&& !once && BUSY_MS[me.n]', '&& BUSY_MS[me.n]'],
   ['a fresh key on the retry (LA-1)', PK, '        ans = await send(body);\n      }', "        ans = await send({ ...body, [Object.keys(body).find((k) => k === 'p_idem' || k === 'intentId')]: globalThis.crypto.randomUUID() });\n      }"],
   ['a lost answer is an answer (LA-1)', PK, '    if (!p.kept && !lostAnswer(ans)) {', '    if (!p.kept) {'],
   ['the link keys nothing (LA-1)', 'src/session/server.js', "if (args && (typeof args.p_idem === 'string' || (opt && opt.again)) && !BACKGROUND.has(name)) return keys.press(path, args, 'p_idem', (a) => post(path, a));", ''],

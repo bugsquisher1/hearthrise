@@ -10,8 +10,9 @@ import { SESSION_CONFIG } from './config.js';
 import { bootOf } from './boot-read.js';
 import { holdFrames, releaseFrames } from './join-read.js';
 import { backRead } from './page-away.js';
+import { STUCK_MS } from './server.js';
 
-/** @param {any} account  the AccountSession @param {{ setTimer: Function, now: () => number }} o */
+/** @param {any} account  the AccountSession @param {{ setTimer: Function, clearTimer: Function, now: () => number }} o */
 export function createTogether(account, o) {
   let due = null, lastBack = -Infinity;   // slot -> the hero waiting for this gathering's read
   const live = (cs) => cs.status !== 'closed' && !cs._away && !account._ending;
@@ -24,15 +25,24 @@ export function createTogether(account, o) {
     if (heroes.length === 1 && !heroes[0][1]) { heroes[0][0].load(); return; }
     if (!heroes.length) return;
     for (const [cs] of heroes) holdFrames(cs);
-    let boot = null;
-    try { boot = bootOf(await account.server.rpc('hr_boot', { p_slots: heroes.map(([cs]) => cs.slot), p_view: null, p_roster: false }), account.config); } catch (e) { /* each catches up by itself */ }
-    for (const [cs, back] of heroes) {
-      if (cs._away) { releaseFrames(cs); continue; }   // hidden meanwhile: its return reads it (page-away.js back)
-      const ans = boot ? boot.answerOf(cs.slot) : null;
-      const seeded = !!boot && boot.seeded.has(cs.slot);
-      backRead(cs, ans ? ans.body : null, seeded);
-      if (back && !seeded && live(cs)) cs._rebase();   // the server pushes on from a frame this page never had: the next one comes whole
-    }
+    let had = heroes.map(([cs]) => cs.record);   // as this read leaves
+    let boot = null, came = false, late = false;
+    /* no hero stands still for a read that hangs: its frames go in, and it reads itself next: a change that had no copy to build on
+       is in no later frame */
+    const slow = o.setTimer(() => { if (came) return; late = true; for (const [cs] of heroes) if (!cs._away) { releaseFrames(cs); if (live(cs)) { cs._rebase(); cs.load(); } } }, STUCK_MS);
+    try { boot = bootOf(await account.server.rpc('hr_boot', { p_slots: heroes.map(([cs]) => cs.slot), p_view: null, p_roster: false },
+      { leaving: () => { had = heroes.map(([cs]) => cs.record); } }), account.config); } catch (e) { /* each catches up by itself */ }
+    came = true; o.clearTimer(slow);
+    heroes.forEach(([cs, back], i) => {
+      try {
+        if (cs._away) return;   // hidden meanwhile: its return reads it (page-away.js back)
+        const ans = boot ? boot.answerOf(cs.slot).body : null, seeded = !late && !!boot && boot.seeded.has(cs.slot);
+        /* another read landed on it meanwhile, at the version this one carries: which is newer nobody can say, so it is read again */
+        const crossed = !!ans && !!cs.record && cs.record !== had[i] && ans.version === cs.record.version;
+        if (crossed) { releaseFrames(cs); if (live(cs)) cs.load(); } else backRead(cs, ans, seeded);
+        if ((crossed || (back && !seeded)) && live(cs)) cs._rebase();   // the server pushes on from a frame this page never had: the next one comes whole
+      } catch (e) { /* its frames still go in, and the others' */ } finally { releaseFrames(cs); }
+    });
   }
 
   function gather(cs) {

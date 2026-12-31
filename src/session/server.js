@@ -17,17 +17,14 @@
 // account not on the allowlist gets HTTP 403 {"code":"hr_closed"} from every
 // Data-API request, marked `closed: true` here so the app shows the closed notice.
 //
-// The token is asked for on every call (auth.freshToken, refreshed when about to
-// expire); no token, no request: 'offline' or 'auth_unavailable' while the login is
-// held and cannot be renewed, 'no_token' once it is over. A 401 renews it once
-// (auth.renewToken) and retries that call once; a session that cannot be renewed sends nothing more.
+// The token is asked for on every call (auth.freshToken). No token, no request: 'offline' or
+// 'auth_unavailable' while the login is held, 'no_token' once it is over. A 401 renews it once
+// (auth.renewToken) and sends that call once more.
 //
-// A STALE CLIENT (Tyler, 2026-10-22): last release's tab can ask in a shape the
-// server no longer has: PGRST202 (no such function), `unknown_verb` from the
-// engine, `version_conflict` / `*_mismatch` on every ask. Such an answer calls
-// `o.stale()` (src/app/new-version.js check(true)), and only a different build on
-// the site raises the reload banner. The link's own stale() does the same for what
-// an answer held (src/session/live-link.js: a monster this build does not know).
+// A STALE CLIENT (Tyler, 2026-10-22): last release's tab can ask in a shape the server no longer has:
+// PGRST202, `unknown_verb`, `version_conflict` / `*_mismatch`. Such an answer calls `o.stale()`
+// (src/app/new-version.js check(true)); only a different build on the site raises the reload banner.
+// The link's own stale() does the same for what an answer held (src/session/live-link.js).
 // ════════════════════════════════════════════════════════════════════════
 
 import { SUPABASE_CONFIG } from '../net/supabase-bootstrap.js';
@@ -99,6 +96,8 @@ const KEEPALIVE_MAX_BYTES = 60000;
 /* A call out this long is cut off: its answer is lost, not late (a hung call held a press for ever). */
 const ANSWER_MS = 20000;
 const DOOR_SHUT_MS = 5 * 60000;
+/* the database gives a call up at eight seconds: one out longer holds nobody */
+export const STUCK_MS = 8000;
 const BUSY_MS = [400, 900, 1800, 3500];   // hr_too_fast ran nothing: ask again
 /* Keyed, but no press: each puts its state again on its own clock; nothing on screen waits on it. */
 const BACKGROUND = new Set(['hr_put_client_states', 'hr_account_coach']);
@@ -154,7 +153,24 @@ export function createServerLink(o) {
     door = 0;
     return ans.status === 404 ? askAt(0, body) : ans;   // no such copy: nothing ran
   };
-  let banned = false, busy = null;   // busy: later asks wait behind it
+  let banned = false;
+  /* REFUSED AS BUSY: those and later asks go one by one, in the order asked */
+  const line = []; let asks = 0, going = false;
+  async function goOn() {
+    if (going) return;
+    going = true;
+    while (line.length) {
+      line.sort((a, b) => a.at - b.at);
+      if (line[0].wait) {
+        await pause(line[0].wait * (0.75 + Math.random() / 2));
+        for (const x of line) { x.wait = 0; x.n++; }   // one wait serves them all
+        continue;
+      }
+      const me = line.shift();
+      await new Promise((done) => { const t = /** @type {any} */ (setTimeout(done, STUCK_MS)); if (t.unref) t.unref(); me.done = () => { clearTimeout(t); done(); }; me.go(); });
+    }
+    going = false;
+  }
   let leavingAt = null;
   const held = () => { try { return o.held() || null; } catch (e) { return null; } };
   const send = (path, payload, jwt, keep, signal) => {
@@ -169,11 +185,9 @@ export function createServerLink(o) {
     });
   };
   async function post(path, payload, keep, onAnswer, once) {
-    /* A GOODBYE LEAVES IN THE CALLER'S OWN TURN (AR-6): a closing page can be torn down as soon as its pagehide work returns, so a
-       keepalive call sends with the token in hand (o.held) and waits only with none. */
+    /* A GOODBYE LEAVES IN THE CALLER'S OWN TURN (AR-6): a closing page can be torn down at once, so it sends with the token in hand. */
     let jwt = keep && o.held ? held() : null;
-    /* The wait for a token is part of the ask. No token for a login still held is a failed ask, never signed out; for one that is over it is
-       the sign-in screen's. */
+    /* No token for a login still held is a failed ask, never signed out; for one that is over it is the sign-in screen's. */
     const ask = o.watch ? o.watch.asked() : 0;
     if (!jwt) { try { jwt = await o.token(); } catch (e) { jwt = null; } }
     if (!jwt) {
@@ -186,9 +200,10 @@ export function createServerLink(o) {
     const ender = new AbortController();
     const timer = /** @type {any} */ (setTimeout(() => ender.abort(), ANSWER_MS));
     if (timer.unref) timer.unref();   // node must not wait on it
+    const me = { at: ++asks, n: 0, wait: 0, go: null, done: null };
     try {
-      for (let n = 0; ; n++) {
-        if (busy && !keep && rest) await busy;
+      for (;;) {
+        if (me.wait || (going && !keep && rest)) await new Promise((go) => { const was = me.done; me.done = null; me.go = go; line.push(me); if (was) was(); goOn(); });
         res = await send(path, payload, jwt, keep, ender.signal);
         if (res.status === 401 && o.renew) {
           let next = null;
@@ -198,11 +213,12 @@ export function createServerLink(o) {
         if (onAnswer) onAnswer(res);
         body = null;
         try { body = await res.json(); } catch (e) { cut = res.ok && res.status !== 204; }   // a yes cut off is no answer
-        const ms = body && body.code === 'hr_too_fast' && !once && BUSY_MS[n];
+        const ms = body && body.code === 'hr_too_fast' && !once && BUSY_MS[me.n];
         if (!ms) break;
-        await (busy = busy || pause(ms * (0.75 + Math.random() / 2)).then(() => { busy = null; }));
+        me.wait = ms;
       }
     } catch (e) { cut = true; }
+    if (me.done) me.done();
     clearTimeout(timer);
     if (cut) {
       if (o.watch) o.watch.failed(ask);

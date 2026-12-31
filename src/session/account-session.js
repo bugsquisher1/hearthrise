@@ -140,7 +140,7 @@ export class AccountSession {
     this._channel = o.channel || null;
     this._timers = o.timers || {};
     this._nudges = new Set();   // the slots told to read, until this burst's one read
-    this._together = createTogether(this, { setTimer: (fn, ms) => (this._timers.setTimer || setTimeout)(fn, ms), now: () => this._nowMs() });
+    this._together = createTogether(this, { setTimer: (fn, ms) => (this._timers.setTimer || setTimeout)(fn, ms), clearTimer: (t) => (this._timers.clearTimer || clearTimeout)(t), now: () => this._nowMs() });
     this._chars = new Map();
     this._towns = new Map();
     this._listeners = new Set();

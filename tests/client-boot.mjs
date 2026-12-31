@@ -298,6 +298,16 @@ async function stubServer(page, o) {
   await pinFonts(page);
 }
 
+/* HOW SLOW THIS MACHINE IS NOW, 1 on a quiet one: every game file fetched once more, and a fixed piece of work, against their time on a quiet 4-core cloud machine
+   (1.0 to 1.3 s; 1.4 to 2.0 s with two other suites beside it). What a game file does when it runs can't slow this, only its weight can, and weight has its own
+   ceilings (module-preload MP-6, build-site SITE-10). Never under 1. */
+const QUIET_FETCH_MS = 1100, FRESH_TAB_MS = 4000;
+const slowness = async (page) => Math.max(1, await page.evaluate(async () => {
+  const t = performance.now(), { GAME_MODULES } = await import('/src/app/game-modules.js');
+  await Promise.all(GAME_MODULES.map((f) => fetch('/' + f + '?slow=' + t).then((r) => r.text())));
+  for (let i = 0, x = 1; i < 3e6; i++) x = (x * 1103515245 + 12345) % 2147483648;
+  return performance.now() - t;
+}) / QUIET_FETCH_MS);
 const wait = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
 /* a window by its hotkey, every open one closed first: true once it is built */
 async function openPane(page, key, id) {
@@ -1671,8 +1681,13 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
            Play presses): Tester and Fennick, Fennick shown, with no list and no press. A device with no record lists both heroes by name. */
         const tab = await ctx.newPage();
         await stubServer(tab, o);
+        const slowBefore = await slowness(page), from = Date.now();
         await tab.goto(base + '/play.html', { waitUntil: 'load' });
-        const reopened = await wait(tab, () => document.querySelector('#panel-world[data-slot="1"]') && Array.from(document.querySelectorAll('.char-tab[data-app="show"] .char-tab-name')).map((n) => n.textContent).join() === 'Tester,Fennick', null, 25000);   // a whole load and two heroes' reads: a busy machine took over 8 s (look 53032091572)
+        const reopened = await wait(tab, () => document.querySelector('#panel-world[data-slot="1"]') && Array.from(document.querySelectorAll('.char-tab[data-app="show"] .char-tab-name')).map((n) => n.textContent).join() === 'Tester,Fennick', null, 25000);
+        /* ...and soon: a player waits 2.3 s for the first hero and 3.4 s for four (a new tab on v0.3.60 and v0.3.61, six loads each). Here two heroes take 2.0 s,
+           and 3.5 s with two other suites running: twice the quiet time, times how slow this machine is at the moment (it once took over 8 s, look 53032091572) */
+        const tookMs = Date.now() - from, slow = Math.max(slowBefore, await slowness(tab));
+        if (reopened && tookMs > FRESH_TAB_MS * slow) fails.push('B-9 a fresh tab took ' + tookMs + ' ms to show both heroes, on a machine ' + slow.toFixed(1) + ' times slower than a quiet one (budget ' + FRESH_TAB_MS + ' ms at 1)');
         if (!reopened || await tab.$('.char-list')) fails.push('B-9 a fresh tab did not reopen the device\'s last heroes on Fennick: ' + JSON.stringify(await tab.evaluate(() => ({ shown: (document.querySelector('#panel-world') || { dataset: {} }).dataset.slot,
           tabs: Array.from(document.querySelectorAll('.char-tab[data-app="show"] .char-tab-name')).map((n) => n.textContent), list: Array.from(document.querySelectorAll('.char-row .char-name')).map((n) => n.textContent.trim()) }))));
         await tab.close();
@@ -1989,6 +2004,7 @@ const MUTANTS = [
   ['a reload lands on the characters screen again (B-9)', 'src/app/boot.js', '    else if (auth.userId()) startAccount(true);', '    else if (auth.userId()) startAccount(false);'],
   ['a reload over a read the server did not answer waits for ever (B-9)', 'src/app/boot.js', "      else if (why === 'roster' && waiting && waiting.seq === paneSeq) drawCharacters(account.lastRoster(), waiting);\n", ''],
   ['a reload whose shown hero does not load stays on the reading screen (B-9)', 'src/app/boot.js', 'if (was && (!unsure || rosterSlots.includes(was.viewed)) && !(was.device && roster.some((r) => r.unnamed)) && await play(was.viewed, was.slots)) return;', 'if (was) { await play(was.viewed, was.slots); return; }'],
+  ['the other heroes of a fresh tab open fifteen seconds late (B-9)', 'src/app/boot.js', '    if (account === a) await a.openOthers(others);\n', '    await new Promise((ok) => setTimeout(ok, 15000));\n    if (account === a) await a.openOthers(others);\n'],
   ['a fresh tab forgets what the device played last (B-9, critic 12-21 P2-11)', 'src/session/account-session.js', 'return openOf(this._tab, this.userId, this.config) || (d && { ...d, device: true });', 'return openOf(this._tab, this.userId, this.config);'],
   ['a device record skips a hero still to name (B-9, R-24)', 'src/app/boot.js', ' && !(was.device && roster.some((r) => r.unnamed))', ''],
   /* lane/a-strip-all-heroes (Andy 2026-11-09): the strip lists every hero on the account, one press opens one not open */

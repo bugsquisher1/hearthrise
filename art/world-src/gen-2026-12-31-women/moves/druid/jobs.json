@@ -1,0 +1,23 @@
+{
+ "rot.old1": {
+  "object": "77b7a981-6b77-455f-9f6b-2c5fab0f8735",
+  "job": "3fa39477-7faa-43b6-b244-131db99be9da",
+  "words": "A wary druid woman, a grown woman with a calm weathered face, long wild brown hair loose over both shoulders, a heavy moss green robe down to the brown boots with lighter green trim down the front, a green shoulder cape, brown leather straps crossed over the chest, a brown belt with small pouches. In one hand a tall brown gnarled wooden staff standing upright on the ground with a wooden ring and small bright green leaves at its top.",
+  "seed": 4930,
+  "usage": 1
+ },
+ "rot.old2": {
+  "object": "0ac08684-aa89-4804-aa93-041e844448dc",
+  "job": "5dec602e-704c-4203-97f6-119dd8b901ab",
+  "words": "A wary druid woman, a grown woman with a calm weathered face, long wild brown hair loose over both shoulders, a heavy moss green robe down to the brown boots with lighter green trim down the front, a green shoulder cape, brown leather straps crossed over the chest, a brown belt with small pouches. In one hand a tall brown gnarled wooden staff standing upright on the ground with a wooden ring and small bright green leaves at its top.",
+  "seed": 5030,
+  "usage": 1
+ },
+ "rot": {
+  "object": "1e4160a0-ded0-4bff-a9b3-9e9f5dca55ee",
+  "job": "ff0129a5-8cb8-436f-a7ad-8d3baabd0770",
+  "words": "A wary druid woman, a grown woman with a calm weathered face, long wild brown hair loose over both shoulders, a heavy moss green robe down to the brown boots with lighter green trim down the front, a green shoulder cape, brown leather straps crossed over the chest, a brown belt with small pouches. In one hand a tall brown gnarled wooden staff standing upright on the ground with a wooden ring and small bright green leaves at its top.",
+  "seed": 5130,
+  "usage": 1
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "rot.old1": {
+  "object": "1dc5f5f5-5d25-47f3-8b36-202a7aedf441",
+  "job": "5b55d3b3-b1ff-4822-af61-6fff981c15ba",
+  "words": "A fierce berserker woman, a grown woman with a hard face and no helmet, long pale ash blonde hair falling loose over the front of both shoulders and braided at the ends, a heavy gray wolf fur mantle over the shoulders with gray chain mail sleeves, a dark red war tunic down to the thighs, a brown belt with an iron buckle, brown leather bracers, dark trousers and heavy brown boots. In each hand one short axe with a brown wooden handle and a gray steel head, held low and out at the sides.",
+  "seed": 4900,
+  "usage": 1
+ },
+ "rot.old2": {
+  "object": "fdf668e2-c4af-4b98-997b-e3d64396c396",
+  "job": "c79dde18-e9d0-404d-b1ea-88feb0df8a52",
+  "words": "A fierce berserker woman, a grown woman with a hard face and no helmet, long pale ash blonde hair falling loose over the front of both shoulders and braided at the ends, a heavy gray wolf fur mantle over the shoulders with gray chain mail sleeves, a dark red war tunic down to the thighs, a brown belt with an iron buckle, brown leather bracers, dark trousers and heavy brown boots. In each hand one short axe with a brown wooden handle and a gray steel head, held low and out at the sides.",
+  "seed": 5000,
+  "usage": 1
+ },
+ "rot": {
+  "object": "c627c167-9037-4fd2-84b0-584f9fba1776",
+  "job": "4b27fea3-6ef3-44e1-b770-e93474355d3c",
+  "words": "A fierce berserker woman, a grown woman with a hard face and no helmet, long pale ash blonde hair falling loose over the front of both shoulders and braided at the ends, a heavy gray wolf fur mantle over the shoulders with gray chain mail sleeves, a dark red war tunic down to the thighs, a brown belt with an iron buckle, brown leather bracers, dark trousers and heavy brown boots. In each hand one short axe with a brown wooden handle and a gray steel head, held low and out at the sides.",
+  "seed": 5100,
+  "usage": 1
+ }
+}

@@ -154,6 +154,9 @@
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr.is-train { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr.is-train > * { width: 100%; box-sizing: border-box; margin: 0; }
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rr-left > .rp-seals.is-folded { display: none; }
+/* Equip All, once a lesson names it, stands over Close whatever the picked find says above it (a jar's three presses pushed it under) */
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rp-loot > .rp-more:has(> [data-coach-ring]) { position: sticky; bottom: 0; z-index: 2; padding-block: 6px; background: var(--k-body); }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .rp-loot:has(> .rp-more > [data-coach-ring]) > .rp-act { position: static; }
 
 /* ── a short phone: the ground's page keeps the room the fixed rows took ── */
 @media (orientation: portrait) and (max-height: 600px) {

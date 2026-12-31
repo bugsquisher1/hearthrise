@@ -19,8 +19,10 @@
 //   FS-11 a sealed Rare in the first Sewer hunt leads on to "Your First Rare" and out of it (SEALED: it is random by drops, so one weapon always gets one)
 //   FS-5  the card is never quiet for long: outside a fight something to press comes within QUIET_S
 //   FS-8  Tasks, Sound and the gold stand in the corner or beside the Hunt Analyzer, never in mid air in the first fight (played 2026-12-31)
-//   FS-6  no console errors, nothing left the machine, and the server refuses nothing (a plain read answered 409 is printed: it re-reads the hero by itself)
-//   FS-12 --phone: the new phone screens (?phone=new) under a finger, upright or sideways by --size: all of the above, no part of the card out of its frame or over another,
+//   FS-6  no console errors, nothing left the machine, and the server refuses nothing. Three answers are no refusal of a press: the town's own look round told "hunting" while a hunt is open,
+//         Stop Job told "no_job" with no job left on that hero, and up to three plain reads in a play told 409 (the page re-reads the hero by itself)
+//   FS-12 the first boss's card names an ability that interrupts (Tyler, 2026-12-25: "teach the interrupt mechanic on the boss"), and it was on the screen (BOSS: the first hunt is played at its own pace with those weapons)
+//   FS-13 --phone: the new phone screens (?phone=new) under a finger, upright or sideways by --size: all of the above, no part of the card out of its frame or over another,
 //         and a double tap on what opens a page never reaches what the page puts under the finger
 //   FS-7  every starting weapon the game has is played by one of the runs named here
 // ci-step: in-page-91 | The first day, played with a sword, axes, a club and a wand - all eight First Steps, pressing only what the game points at
@@ -48,6 +50,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
 import { openWorld } from '../tools/qa/local-world.mjs';
 import { STARTER_SETS } from '../src/data/start-kit.js';
+import { ABILITIES } from '../src/data/abilities.js';
 import { QUEST_BY_ID } from '../src/data/quests.js';
 import { KITS } from './_quest-kits.mjs';
 
@@ -59,6 +62,9 @@ if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
 /* the eight steps as Tyler approved them (2026-12-28), written here and not read from the game's own table: a step lost there is red here */
 const STEPS = ['mill_cellar', 'bar', 'sewer', 'talents', 'task', 'meal', 'gear', 'again'];
+/* the first hunt at its own pace, to the boss: one weapon in each of the runs above (what the card says with the others: tests/quests.mjs Q-47) */
+const BOSS = ['club', 'ranger', 'grimoire'], BOSS_BY_S = 240;
+const STOPS = Object.values(ABILITIES).filter((a) => a.interrupts === true).map((a) => a.n);
 const QUIET_S = 25, SEEN = 0.6, LONGEST_S = 480, WATCH_MS = 1600;
 /* what a second press must never reach: the end of the tutorial, the end of a hunt, a thing thrown away or sold, All Heroes over the whole screen */
 const COSTS = '[data-hs-act="quest-skip"], [data-hs-act="leave"], [data-hs-act="sell"], [data-hs-act="salvage"], [data-hs-act="sign-out"], [data-x="clear"], [data-hs-act="rr-all"], [data-hs-act="stop-jobs"], .rp-ups';
@@ -115,8 +121,8 @@ const LOOK = `(() => {
   const own = card ? [...card.querySelectorAll('.hs-coach-got')].filter(drawn).map((e) => ({ ...at(e), own: true, fits: [] })) : [];
   const big = [...document.querySelectorAll(BIG)].filter((e) => drawn(e) && !e.disabled).map((e) => ({ ...at(e), own: true, fits: [] })).filter((b) => b.on && b.top);
   const text = card && [card.querySelector('.hs-coach-title'), card.querySelector('.hs-coach-text')].filter((e) => e && e.innerText.trim() && drawn(e)), cr = card && box(card);
-  const read = !card ? '' : text.some((e) => seen(e) < 0.6) ? 'cannot be seen' : cr.x < -1 || cr.y < -1 || cr.x + cr.w > innerWidth + 1 || cr.y + cr.h > innerHeight + 1 ? 'are partly off the screen'
-    : text.some((e) => e.scrollHeight - e.clientHeight > 3 && getComputedStyle(e).overflowY !== 'visible') ? 'are cut' : '';
+  const read = !card ? '' : card.querySelector('.hs-quest-step') && text.length < 2 ? 'are missing' : text.some((e) => seen(e) < 0.6) ? 'cannot be seen' : cr.x < -1 || cr.y < -1 || cr.x + cr.w > innerWidth + 1 || cr.y + cr.h > innerHeight + 1 ? 'are partly off the screen'
+    : text.some((e) => e.scrollHeight - e.clientHeight > 3 && getComputedStyle(e).overflowY !== 'visible') ? 'are cut' : text.some((e) => { const r = box(e), over = [[.1, .3], [.5, .3], [.1, .7], [.5, .7], [.9, .3]].filter(([fx, fy]) => { const h = document.elementFromPoint(r.x + r.w * fx, r.y + r.h * fy); return h && !card.contains(h) && !h.contains(card); }); return getComputedStyle(e).pointerEvents !== 'none' && over.length > 1; }) ? 'are covered' : '';
   return { read, claim: rings.concat(own).some((r) => /quest-claim/.test(r.tag)), card: card ? { id: card.dataset.coach || '', title: (card.querySelector('b') || {}).innerText || '', words: (card.querySelector('.hs-coach-text') || {}).innerText || '', step: ((card.querySelector('.hs-quest-step') || {}).innerText || '').replace(/\\D+/g, ' ').trim() } : null,
     rings, own, big, hunting: ${PHONE ? `!!document.querySelector('#panel-world[data-scene="hunt"]')` : `[...document.querySelectorAll('[data-hs-act="leave"]')].some(drawn)`}, done: !!document.querySelector('.fsd') };
 })()`;
@@ -143,6 +149,9 @@ const css = (rule) => (text) => text + '\n' + rule + '\n';
 const sql = (sig, from, to) => async (db) => { const was = (await db.query('select pg_get_functiondef($1::regprocedure) as d', [sig])).rows[0].d; if (!was.includes(from)) { console.error('PLANT NOT THERE: ' + from); process.exit(2); }
   await db.exec(was.replace(from, () => to)); return () => db.exec(was); };
 const CLAIMS = 'public.hr_quest_claim(integer,text)', FACTS = 'public.hr_quest_fact(uuid,text,text,integer,integer)';
+const LOCK = "perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || v_uid::text, 0));";
+/* the first `n` of these requests are told no, as the server says it */
+const tells = (url, what, n, status, error) => async (page) => { let k = 0; await page.route(url, (r) => (what(r.request().postData() || '') && k++ < n ? r.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ ok: false, error }) }) : r.fallback())); };
 /* the server answers the first `n` of these presses with a refusal */
 const refuse = (url, what, status, n) => async (page) => { let k = 0; await page.route(url, (r) => (what.test(r.request().postData() || '') && k++ < n ? r.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'busy' }) }) : r.fallback())); };
 const PLANTS = [
@@ -150,9 +159,12 @@ const PLANTS = [
   ['the Action Bar step points at Talents', 'src/shell/quest-card.js', swap("if (win === CFG) return ['.hb-slot.is-empty.is-plus', '.hb-slot.is-empty'];", "if (win === CFG) return ['[data-hs-open=\"talents\"]', '[data-hs-open=\"hunts\"]'];"), 'FS-1', 2],
   ['the words stay on the pick while Save is ringed', 'src/shell/quest-card.js', swap('|| {}).n; if (ability)', '|| {}).name; if (ability)'), 'FS-1', 2],
   ['a Claim that is there and cannot be seen', 'src/styles/iron-hud.css', (text) => text + '\n:root .hs-coach-claim { opacity: .03 !important; }\n', 'FS-2', 1],
-  ['Skip Tutorial where Claim was', 'src/shell/quest-card.js', (text) => text.replace(/(\n {4}\+ '<span class="hs-coach-foot">') \+ (\(first && !last \? '<button[^\n]*: ''\))(\n {4}\+ \(first \? '<small[^\n]*: ''\))/, '$1$3\n    + $2'), 'FS-3', 4],
+  ['Skip Tutorial where Claim was', null, { page: async (page) => {
+    await planted(['the foot', 'src/shell/quest-card.js', (text) => text.replace('if (def.first && SC.shuts === top', 'if (false && SC.shuts === top').replace(/(\n {4}\+ '<span class="hs-coach-foot">') \+ (\(first && !last \? '<button[^\n]*: ''\))(\n {4}\+ \(first \? '<small[^\n]*: ''\))/, '$1$3\n    + $2')])(page);
+    /* with that day's words, and the next card up while the window shuts: either change moves the button off the spot */
+    await planted(['the words', 'src/data/text/quests.js', (text) => text.replace(/(\n {2}one_sewer_done: )'(?:[^'\\]|\\.)*'/, "$1'Your party held its own. Deeper in The Sewer, something wears a crown.'")])(page); } }, 'FS-3', 4],
   ['View Upgrades slides under Equip All', 'src/shell/windows/report-side.js', (text) => text.replace("prop(all, 'hidden', !worn && ", "prop(all, 'hidden', ").replace("'disabled', st.pending || sc.pending || Date.now() - (st.wornAt || 0) < STEADY_MS", "'disabled', false"), 'FS-3', 1],
-  ['the gold floats beside no Analyzer', 'src/styles/iron-top.css', (text) => text.replaceAll(', [data-first-fight]', ''), 'FS-8', 1],
+  ['the gold floats beside no Analyzer', 'src/styles/iron-top.css', (text) => text.replace(/, \[data-first-fight\]/g, ''), 'FS-8', 1],
   ['a Claim that never pays', null, { page: refuse('**/rest/v1/rpc/hr_quest_claim*', /./, 200, 1e9) }, 'FS-', 1],
   /* an outside checker's faults that played green (2026-12-31) */
   ['the first press on Claim is refused', null, { page: refuse('**/rest/v1/rpc/hr_quest_claim*', /./, 200, 1) }, 'FS-', 1],
@@ -169,6 +181,14 @@ const PLANTS = [
   ['only the middle of Claim can be pressed', 'src/styles/iron-hud.css', css(':root .hs-coach-claim { clip-path: circle(7px at 50% 50%); }'), 'FS-2', 1],
   ["Claim lies under its own card's lid", 'src/styles/iron-hud.css', css(".hs-pointer.hs-pointer.hs-pointer:has(.hs-coach-claim)::after { content: '' !important; display: block !important; position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important; z-index: 9999 !important; pointer-events: auto !important; opacity: 0 !important; }"), 'FS-2', 1],
   ['Save is off the screen on a small laptop', 'src/styles/iron-hud.css', css('@media (max-width: 1400px) { .hs-win[data-hs-win="configure-action"] [data-x="save"] { position: fixed !important; top: 3000px !important; left: 0 !important; } }'), 'FS-2', 2, '1366x768'],
+  /* the checker's second round (2026-12-31): each of these six played green */
+  ['the town view is refused "hunting" in town too', null, { page: tells('**/rest/v1/rpc/hr_town_view*', () => true, 1e9, 200, 'hunting') }, 'FS-6', 1],
+  ['the first fifteen plain reads are refused', null, { page: tells('**/functions/v1/hr-accrue*', (b) => { try { return !JSON.parse(b).verb; } catch { return false; } }, 15, 409, 'version_conflict') }, 'FS-6', 1],
+  ['every card says step 1 of 8', 'src/shell/quest-card.js', swap('n: FIRST_STEPS.findIndex((r) => r.id === q.id) + 1', 'n: 1'), 'FS-2', 2],
+  ['a Claim also brings 500 Big Bones', null, { db: sql(CLAIMS, LOCK, LOCK + " insert into public.player_inventory as pi (user_id, slot, item_id, qty) values (v_uid, p_slot, 'big_bones', 500) on conflict (user_id, slot, item_id) do update set qty = pi.qty + 500;") }, 'FS-4', 1],
+  ["a dark box lies over the card's words", 'src/shell/quest-card.js', (text) => text + "\nsetInterval(() => { let d = document.getElementById('zz'); const h = [...document.querySelectorAll('.hs-pointer .hs-coach-text')].filter((e) => e.getClientRects().length).at(-1); if (!d) { d = document.createElement('div'); d.id = 'zz'; document.body.append(d); } if (!h) { d.style.display = 'none'; return; } const r = h.getBoundingClientRect(); d.style.cssText = 'position:fixed;z-index:99999;background:#111;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px'; }, 50);\n", 'FS-2', 1],
+  ['a finished step shows its title and no words', 'src/data/text/quests.js', (text) => text.replace(/(\n {2}one_mill_cellar_done: )'(?:[^'\\]|\\.)*'/, "$1''"), 'FS-2', 1],
+  ['the first boss names no ability', 'src/shell/quest-card.js', swap("text: boss ? bossSays(ctx) : t('quests.watch')", "text: boss ? 'It winds up before a heavy attack.' : t('quests.watch')"), 'FS-12', 1],
 ];
 /* and on a phone (played 2026-12-31): each of these stopped a first day there */
 const LISTS = 'src/styles/phone-lists.css', LOW = '734x343';
@@ -176,7 +196,8 @@ const PHONE_PLANTS = [
   ['a double tap on Shop skips the tutorial', 'src/shell/widgets/phone-hud.js', swap('calm = e.timeStamp + 400;', 'calm = 0;'), 'FS-', 7],
   ['Leave Hunt asks again and the second press has no ring', 'src/shell/widgets/phone-hud.js', swap('.ph-strip :is([data-ph="leave"], [data-ph="go"]):not([hidden])', '.ph-strip [data-ph="leave"]:not([hidden])'), 'FS-', 3],
   ['sideways, Save leaves the page', LISTS, swap('.cfa-foot.cfa-foot { height: auto;', '.cfa-foot.cfa-foot { height: auto; margin-top: 200px;'), 'FS-2', 2, LOW],
-  ['sideways, Claim hangs out of the card', 'src/styles/phone.css', swap('.hs-coach-foot:has(> .hs-coach-claim) > .hs-quest-step { display: none; }', '.hs-coach-foot:has(> .hs-coach-claim) > .hs-quest-step { min-width: 260px; }'), 'FS-12|FS-2', 3, LOW],
+  ['sideways, Claim hangs out of the card', 'src/styles/phone.css', swap('.hs-coach-foot:has(> .hs-coach-claim) > .hs-quest-step { display: none; }', '.hs-coach-foot:has(> .hs-coach-claim) > .hs-quest-step { min-width: 260px; }'), 'FS-13|FS-2', 3, LOW],
+  ['a reward claimed in Talents lands on the next lesson', 'src/shell/quest-card.js', swap('strip && phoneLook(ctx.doc) && shutsAfter(id)', 'false'), 'FS-13', 5],
   ['sideways, the three trees run under the bottom', LISTS, swap('.itl .itl-pop > .itl-three { max-height: calc(100dvh - var(--ph-foot) - 128px);', '.itl .itl-pop > .itl-three { max-height: none;'), 'FS-2', 4, LOW],
   ['sideways, the row of trades covers the meal', LISTS, swap('.wk:has(.wk-left [data-coach-ring]) > .wk-rack { display: none; }', '.wk:has(.wk-left [data-coach-ring]) > .wk-rack { color: inherit; }'), 'FS-2', 6, LOW],
 ];
@@ -195,18 +216,21 @@ async function sealRare(world, email) {
 async function playWeapon(world, set, o = {}) {
   const own = {}; try { return await play(world, set, o, own); } finally { if (own.page) await own.page.context().close().catch(() => null); }
 }
-async function play(world, set, { shots = SHOTS, until = 8, plant = null, account = 'first-' + set.replace(/_/g, '-'), name = 'Ayla ' + set.replace(/_/g, ' ').slice(0, 8), size = [W, H], locale = LOCALE }, own) {
+async function play(world, set, { shots = SHOTS, until = 8, plant = null, account = 'first-' + set.replace(/_/g, '-'), name = 'Ayla ' + set.replace(/_/g, ' ').slice(0, 8), size = [W, H], locale = LOCALE, watch = true }, own) {
   const t0 = Date.now(), did = [], refused = [], pressed = new Set(), reloads = RELOADS.includes(set); let reread = 0;
   const p = await world.play({ account, viewport: PHONE ? { width: 844, height: 390 } : { width: size[0], height: size[1] }, shots, locale, touch: PHONE });
   /* every no the server gives, a 200 that says ok: false too. A plain read (it names no verb) may be told 409: the page re-reads the hero by itself (src/session/refusal.js) */
+  const open = async (table, still) => (await world.db.query('select 1 from public.' + table + ' x join auth.users u on u.id = x.user_id where u.email = $1 and x.' + still, [p.email])).rows.length > 0;
+  const asking = new Set(), ours = (r) => r.method() === 'POST' && (/quest_claim/.test(r.url()) || /"verb":/.test(r.postData() || ''));
+  p.page.on('request', (r) => { if (ours(r)) asking.add(r); }); for (const e of ['requestfinished', 'requestfailed']) p.page.on(e, (r) => asking.delete(r));
   p.page.on('response', async (r) => {
     const url = new URL(r.url()), rpc = /^\/(rest\/v1\/rpc|functions\/v1)\//.test(url.pathname); if (!rpc && r.status() < 400) return;
     const said = await r.text().catch(() => ''), sent = r.request().postData() || ''; if (r.status() < 400 && !/^\{"ok": ?false/.test(said)) return;
     let verb = 'x'; try { verb = JSON.parse(sent).verb; } catch { /* not a press of ours */ }
     const line = r.status() + ' ' + url.pathname + ' ' + said.slice(0, 240) + ' for ' + sent.slice(0, 200);
-    if (url.pathname === '/rest/v1/rpc/hr_town_view' || url.pathname === '/rest/v1/rpc/hr_town_move') { if (/"hunting"/.test(said)) return; }   // the town's own look round and the walk to its gate, sent as the hero left for a hunt: no press
-    if (url.pathname === '/rest/v1/rpc/hr_trade_job_end' && /"no_job"/.test(said)) return;   // Stop Job on the very second the job ended: the page takes it as stopped (src/session/trade-intents.js)
-    if (r.status() === 409 && url.pathname === '/functions/v1/hr-accrue' && !verb) { reread++; console.log('  a plain read was told ' + line); } else refused.push(line);
+    if (url.pathname === '/rest/v1/rpc/hr_town_view' || url.pathname === '/rest/v1/rpc/hr_town_move') { if (/"hunting"/.test(said) && await open('hunt_sessions', 'ended_at is null')) return; }   // the town's own look round and the walk to its gate, sent as the hero left for a hunt: no press
+    if (url.pathname === '/rest/v1/rpc/hr_trade_job_end' && /"no_job"/.test(said) && !await open('trade_jobs', 'settled_at is null and x.slot = ' + Number(JSON.parse(sent).p_slot))) return;   // Stop Job on the very second the job ended: the page takes it as stopped (src/session/trade-intents.js)
+    if (r.status() === 409 && url.pathname === '/functions/v1/hr-accrue' && !verb) { reread++; console.log('  a plain read was told ' + line); if (reread > 3) refused.push(reread + ' plain reads were told ' + line); } else refused.push(line);
   });
   const { page } = p; own.page = page;
   const sels = [...new Set(Object.values(WAYS).flat().map((r) => r.sel))];
@@ -216,7 +240,8 @@ async function play(world, set, { shots = SHOTS, until = 8, plant = null, accoun
   if (plant) await plant(page);
   await page.goto(world.url + (PHONE ? '?phone=new' : '?ui=iron'), { waitUntil: 'load' });
   await create(page, name, set);
-  let minutes = 0, last = '', since = Date.now(), asked = {}, finale = false, firstRare = false, checked = 0, reloaded = '', fresh = false, sealed = set !== SEALED, before = null;
+  const most = new Map(), watches = watch && BOSS.includes(set) && locale === 'en-US'; let hunt0 = 0;
+  let minutes = 0, last = '', since = Date.now(), asked = {}, finale = false, firstRare = false, boss = false, checked = 0, reloaded = '', fresh = false, sealed = set !== SEALED, before = null;
   /* what the account holds, by place: a hero's bag with what that hero wears (a reward can be put on at once), or Storage */
   const holds = async () => new Map((await world.db.query("with me as (select id from auth.users where email = $1), h as (select 'bag ' || slot as at, item_id, qty from public.player_inventory where user_id = (select id from me) union all select 'bag ' || slot, item_id, 1 from public.player_equipment where user_id = (select id from me) and equip_slot <> 'ammo' union all select 'storage', item_id, qty from public.account_bank where user_id = (select id from me)) select at, item_id, sum(qty)::int as qty from h where item_id is not null group by 1, 2", [p.email])).rows.map((r) => [r.at + ' ' + r.item_id, r.qty]));
   const payRight = async (q) => {
@@ -226,6 +251,8 @@ async function play(world, set, { shots = SHOTS, until = 8, plant = null, accoun
     if (want.join() !== is.join()) return 'pays [' + is + '] where the game says [' + want + ']';
     const now = await holds(), sum = new Map(); for (const r of got) { const at = (r.dest || 'bag ' + r.slot) + ' ' + r.item_id; sum.set(at, (sum.get(at) || 0) + r.qty); }
     for (const [at, qty] of sum) { const more = (now.get(at) || 0) - (before.get(at) || 0); if (more !== qty) return 'pays ' + qty + ' and ' + more + ' came (' + at + ')'; }
+    /* (never more than that hero had before: a hunt hands back the arrows it did not use a moment after it ends, 49 of 50 on a Grimoire's play) */
+    if (q !== 'gear') for (const [at, qty] of now) if (!sum.has(at) && qty > (before.get(at) || 0) && qty > (most.get(at) || 0)) return 'also brought ' + (qty - (before.get(at) || 0)) + ' that no reward names (' + at + ')';
     return '';
   };
   const paid = async () => (await world.db.query('select quest_id from public.account_quests q join auth.users u on u.id = q.user_id where u.email = $1', [p.email])).rows.map((r) => r.quest_id);
@@ -245,14 +272,19 @@ async function play(world, set, { shots = SHOTS, until = 8, plant = null, accoun
       last = ''; continue;
     }
     if (!sealed && step === 'sewer' && s.hunting) sealed = await sealRare(world, p.email);
+    if (s.hunting && !hunt0) hunt0 = Date.now();
+    if (step === 'mill_cellar' && watches) {   // the fight is short: every frame of it is read, not the moments this loop looks
+      const said = await page.evaluate(() => { if (!window.__boss) { window.__boss = []; const see = () => { const c = document.querySelector('.hs-pointer[data-coach="quest_watch_boss"] .hs-coach-text'), w = c && c.innerText.trim(); if (w && !window.__boss.includes(w)) window.__boss.push(w); requestAnimationFrame(see); }; see(); } return window.__boss; });
+      for (const words of said) { if (!boss) console.log('  the boss card after ' + Math.round((Date.now() - hunt0) / 1000) + ' s: ' + words); boss = true; if (!STOPS.some((n) => words.includes(n))) await red('FS-12 the first boss names no ability that interrupts: "' + words + '"'); }
+    }
     const key = step + '|' + (s.card ? s.card.id + ' ' + s.card.words : '') + '|' + s.rings.map((r) => r.tag.slice(0, 120)).join();
     if (key !== last) { last = key; since = Date.now(); asked = {}; await page.waitForTimeout(400); continue; }
     const quiet = (Date.now() - since) / 1000;
     if (s.hunting && DOES[step] === START) pressed.add(step);   // under way: only a player's press starts a hunt
     if (s.claim && !pressed.has(step)) await red('FS-9 ' + step + ' can be claimed and the player never did it: ' + did.filter((d) => d.startsWith(step)).join(', '));
-    const bad = PHONE && s.card ? await page.evaluate(CARD) : ''; if (bad) await red('FS-12 at ' + step + ' "' + s.card.title + '": ' + bad);
+    const bad = PHONE && s.card ? await page.evaluate(CARD) : ''; if (bad) await red('FS-13 at ' + step + ' "' + s.card.title + '": ' + bad);
     const good = (r) => r.on && r.top && !r.off && r.seen >= SEEN && (r.own || (r.lit && !s.read));
-    const press = s.rings.find(good) || s.own.find(good) || (!s.rings.length ? s.big.find(good) : null);
+    const press = s.rings.find(good) || (!s.read && s.own.find(good)) || (!s.rings.length ? s.big.find(good) : null);
     if (!press) {
       if (s.hunting && quiet > 2 && !did.includes('box')) {
         did.push('box');
@@ -261,11 +293,13 @@ async function play(world, set, { shots = SHOTS, until = 8, plant = null, accoun
       }
       if (s.read && quiet > 8) await red('FS-2 at ' + step + ' the card\'s words ' + s.read + ': "' + s.card.title + ' ' + s.card.words + '"');
       if (s.rings.length && quiet > 8) { const r = s.rings[0]; await red('FS-2 at ' + step + ' the card points at ' + (r.words || r.tag) + ' and it ' + (r.off ? 'is switched off' : !r.on ? 'is off the screen' : r.seen < SEEN ? 'cannot be seen (' + Math.round(r.seen * 100) + '% there)' : !r.top ? 'is covered' : 'has no gold ring drawn')); }
-      if (s.hunting && quiet > 2) { await world.wait(0.5); minutes += 0.5; await page.waitForTimeout(900); if (minutes > 40) await red('FS-5 40 minutes of hunting and ' + step + ' is not over'); since = Date.now() - 2000; continue; }
+      if (s.hunting && quiet > 2) { if (step === 'mill_cellar' && watches && !boss && Date.now() - hunt0 < BOSS_BY_S * 1000) { await page.waitForTimeout(1000); since = Date.now() - 2000; continue; } await world.wait(0.5); minutes += 0.5; await page.waitForTimeout(900); if (minutes > 40) await red('FS-5 40 minutes of hunting and ' + step + ' is not over'); since = Date.now() - 2000; continue; }
       if (fresh && !s.card && quiet > QUIET_S) await red('FS-10 at ' + step + ' the page was loaded again and the card never came back');
       if (quiet > QUIET_S) await red('FS-5 nothing to press for ' + QUIET_S + ' s at ' + last.slice(0, 200));
       await page.waitForTimeout(300); continue;
     }
+    const at = STEPS.indexOf(step) + 1 + ' ' + STEPS.length;
+    if (s.card && s.card.step && s.card.step !== at) { if (quiet > 8) await red('FS-2 at ' + step + ' the card counts "' + s.card.step + '" where it is "' + at + '"'); await page.waitForTimeout(300); continue; }
     const tries = asked[press.tag] = (asked[press.tag] || 0) + 1;
     if (tries > 3) await red('FS-4 at ' + step + ' three presses on ' + (press.words || press.tag) + ' did nothing');
     if (!press.own) {
@@ -277,17 +311,26 @@ async function play(world, set, { shots = SHOTS, until = 8, plant = null, accoun
     }
     if (press.tag.includes(DOES[step].replace(/^\[|\]$/g, ''))) pressed.add(step);
     firstRare ||= press.tag.includes('data-yr');
-    before = await holds(); fresh = false;
+    before = await holds(); fresh = false; for (const [at, qty] of before) most.set(at, Math.max(qty, most.get(at) || 0));
     did.push(step + ': ' + (press.words || press.tag.slice(0, 80)));
-    await page.evaluate(([x, y, costs, ms]) => { window.__under = []; const end = performance.now() + ms, tick = () => { const e = document.elementFromPoint(x, y), b = e && e.closest(costs); if (b && !b.disabled && !b.closest('[data-coach-ring]')) window.__under.push(b.innerText.trim() || b.className); if (performance.now() < end) requestAnimationFrame(tick); }; setTimeout(tick, 60); }, [press.x, press.y, COSTS, WATCH_MS]);
+    await page.evaluate(([x, y, costs]) => { window.__under = []; window.__watch = true; const tick = () => { const e = document.elementFromPoint(x, y), b = e && e.closest(costs); if (b && !b.disabled && !b.closest('[data-coach-ring]')) window.__under.push(b.innerText.trim() || b.className); if (window.__watch) requestAnimationFrame(tick); }; setTimeout(tick, 60); }, [press.x, press.y, COSTS]);
     if (!PHONE) await page.mouse.click(press.x, press.y); else await page.touchscreen.tap(press.x, press.y);
+    /* what a Claim paid rises clear of the next card's words and of the control it names (played 2026-12-31: claimed on a page that shuts, it lay on both) */
+    if (PHONE && /quest-claim/.test(press.tag) && await page.waitForSelector('.hs-quest-paid', { state: 'attached', timeout: 5000 }).catch(() => null)) {
+      await page.waitForTimeout(800);
+      const on = await page.evaluate(() => { const p = document.querySelector('.hs-quest-paid'), r = p && p.getBoundingClientRect(); return !r ? '' : [...document.querySelectorAll('.hs-pointer, [data-coach-ring]')].filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.left < r.right && b.right > r.left && b.top < r.bottom - 2 && b.bottom > r.top + 2; }).map((e) => e.innerText.trim().slice(0, 40)).join(' and '); });
+      if (on) await red('FS-13 at ' + step + ' the reward lies over ' + on);
+    }
     /* a finger that taps twice: on what opens a page the second one goes nowhere; the pay after it says the tutorial still runs */
     const twice = PHONE && /data-ph="open"|data-hs-open=/.test(press.tag); if (twice) { await page.waitForTimeout(120); await page.touchscreen.tap(press.x, press.y); }
     await page.waitForTimeout(WATCH_MS + 100);
-    const under = await page.evaluate(() => [...new Set(window.__under)]);
+    /* ...and on a slow machine until the server has answered this press and what comes next has been drawn: two planted faults came after the look had ended */
+    if (asking.size) { for (const t = Date.now(); asking.size && Date.now() - t < 8000;) await page.waitForTimeout(100); await page.waitForTimeout(WATCH_MS); }
+    const under = await page.evaluate(() => { window.__watch = false; return [...new Set(window.__under)]; });
     if (/quest-claim|data-fsd="claim"/.test(press.tag)) for (let i = 0; !(await paid()).includes(step); i++) { if (refused.length) break; if (i > 11) await red('FS-4 at ' + step + ' the first press on Claim did not pay'); await page.waitForTimeout(500); }
     if (under.length && !twice) await red('FS-3 after ' + (press.words || press.tag) + ' at ' + step + ', a second press on the same spot hits ' + under.join(' and '));
   }
+  if (!boss && watches) await red('FS-12 the first boss was fought and no card taught the interrupt');
   if (until === 8 && !finale) await red('FS-4 all eight are paid and First Steps Complete never opened');
   if (set === SEALED && until === 8 && !firstRare) await red('FS-11 a sealed Rare was found and Your First Rare never opened');
   if (reread) p.errors = p.errors.filter((e) => !e.includes('status of 409'));
@@ -319,14 +362,14 @@ try {
     const only = opt('--plant'), [part, parts] = opt('--part', '1/1').split('/').map(Number), list = (PHONE ? PHONE_PLANTS : PLANTS).filter((r, i) => (!only || r[0].includes(only)) && i % parts === part - 1);
     for (const [n, r] of list.entries()) {
       const undo = r[2] && r[2].db ? await r[2].db(world.db) : null;
-      const why = await playWeapon(world, 'club', { until: r[4], plant: planted(r), account: 'plant-' + n, name: 'Ayla ' + 'abcdefghijklmnopqrstuvwxyz'[n].repeat(3), shots: null, ...(r[5] ? { size: r[5].split('x').map(Number) } : {}) }).then(() => '', (e) => { if (!(e instanceof Red)) throw e; return e.message; });
+      const why = await playWeapon(world, 'club', { until: r[4], plant: planted(r), account: 'plant-' + n, name: 'Ayla ' + 'abcdefghijklmnopqrstuvwxyz'[n % 26].repeat(3 + Math.floor(n / 26)), shots: null, watch: r[3] === 'FS-12', ...(r[5] ? { size: r[5].split('x').map(Number) } : {}) }).then(() => '', (e) => { if (!(e instanceof Red)) throw e; return e.message; });
       if (undo) await undo();
       const right = r[3].split('|').some((id) => why.includes(': ' + id + (id.endsWith('-') ? '' : ' ')));
       if (!right) code = 1;
       console.log((right ? '✓ caught: ' : '✗ NOT CAUGHT by ' + r[3] + ': ') + r[0] + ' :: ' + (why || 'played green').slice(0, 420));
     }
   } else for (const w of weapons) {
-    try { const r = await playWeapon(world, w); console.log('✓ ' + w + ': eight steps, ' + r.did.length + ' presses, ' + r.minutes + ' minutes of hunting waited, ' + r.s + ' s'); }
+    try { const r = await playWeapon(world, w); console.log('✓ ' + w + ': eight steps, ' + r.did.length + ' presses, ' + Math.round(r.minutes * 10) / 10 + ' minutes of hunting waited, ' + r.s + ' s'); }
     catch (e) { if (!(e instanceof Red)) throw e; code = 1; console.log('✗ ' + e.message); }
   }
 } catch (e) { console.error(e); code = 2; } finally { await world.close(); }

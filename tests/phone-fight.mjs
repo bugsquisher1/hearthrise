@@ -747,6 +747,14 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
           if (row.tops !== 2 || row.cut.length) fails.push('PF-5 the report\'s three Portuguese presses at 375x553: ' + JSON.stringify(row));
           await page.setViewportSize(viewport); await page.waitForTimeout(300);
         }
+        /* the first report's lesson names Equip All: it stands over Close however much the picked find says above it (played 2026-12-31: a jar's presses pushed it under, one first hunt in nine) */
+        const all = await page.evaluate(() => {
+          const card = document.querySelector('.hsum-card.is-on'), loot = card.querySelector('.rp-loot'), b = loot.querySelector('[data-hs-act="rare-don-all"]'), long = document.createElement('p');
+          loot.hidden = b.hidden = b.parentElement.hidden = false; b.setAttribute('data-coach-ring', ''); long.style.height = '400px'; b.parentElement.before(long); card.querySelector('.rr-cols').scrollTop = 0;
+          const r = b.getBoundingClientRect(), at = [.2, .8].map((y) => document.elementFromPoint(r.left + r.width / 2, r.top + r.height * y)), bad = at.some((e) => e !== b);
+          long.remove(); b.removeAttribute('data-coach-ring'); return r.height && !bad ? '' : Math.round(r.top) + ' to ' + Math.round(r.bottom) + (bad ? ' under ' + at.map((e) => (e ? e.className : 'the page')).join(', ') : '');
+        });
+        if (all) fails.push('PF-5 ' + side + ': Equip All, named by the lesson, stands ' + all);
         if (cols.h < 150 || cols.w > 1) fails.push('PF-5 ' + side + ': the report\'s page is ' + cols.h + ' px tall and ' + cols.w + ' px too wide');
       }
     }
@@ -792,6 +800,7 @@ const MUTANTS = [
   ['PF-8 the abilities squeezed beside the facts', LISTS, '.cfa-mid { flex: 1 1 0; min-height: 0; display: flex;', '.cfa-mid { flex: 1 1 0; min-height: 0; display: grid;'],
   ['PF-7 Storage hides behind the Inventory', 'src/shell/windows/storage.js', '!phoneLook(ctx.doc) && ', ''],
   ['PF-5 the party is a strip off the page again', CSS, '.rr > .rr-row:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; width: 100%;', '.rr > .rr-row:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; width: 580px;'],
+  ['PF-5 Equip All goes under Close', PAGE, '.rp-more:has(> [data-coach-ring]) { position: sticky;', '.rp-more:has(> [data-coach-ring]) { position: relative;'],
   ['PF-5 the report never gets its room', PAGE, '.hsum > .hsum-card.is-on { height: 100%; overflow: hidden; }', '.hsum > .hsum-card.is-on { height: 300px; overflow: hidden; }'],
   ['PF-4 Hunts opens on the list, not on a ground', 'src/shell/windows/hunts.js', 'sc.paged || (sc.opened && phoneLook(ctx.doc))', 'sc.paged'],
   ['PF-4 the Hearth does not go home', HUD, "for (const id of ctx.wm.openIds()) ctx.wm.dismiss(id); }\n      else if (what === 'nav' && win", "}\n      else if (what === 'nav' && win"],
@@ -811,7 +820,7 @@ const MUTANTS = [
   ['PF-15 the lesson rings an X that is not drawn', 'src/shell/iron-steps.js', 'rings: phoneLook(ctx.doc) ? PHONE_HOME : [', 'rings: ['],
   ['PF-16 the Party\'s tabs push its field off the page', LISTS, '.so-top > .so-tabs { flex: 1 1 auto;', '.so-top > .so-tabs { flex: 1 0 100%;'],
   ['PF-16 a long word for Level cuts the names', LISTS, '.so-seat-n { gap: 3px; font: 700 var(--t-micro)/1.2 var(--f-ui); }', '.so-seat-n { font-size: var(--t-body); }'],
-  ['PF-17 the bottom\'s words run together', 'src/styles/phone-hud.css', 'letter-spacing: clamp(-.9px, calc((100vw - 433px) * .015), 0px);', 'letter-spacing: .02em;'],
+  ['PF-17 the bottom\'s words run together', 'src/styles/phone-hud.css', 'letter-spacing: clamp(-1.2px, calc((100vw - 433px) * .0165), 0px);', 'letter-spacing: .02em;'],
   ['PF-17 Storage\'s press runs off the page', LISTS, '.stg-foot > button { flex: 1 1 150px; min-width: 0; min-height: 44px; height: auto; white-space: normal;', '.stg-foot > button { min-height: 44px; white-space: nowrap;'],
   ['PF-17 Storage\'s tools run off the page', LISTS, '.stg-find > button { flex: 0 1 auto;', '.stg-find > button { flex: none;'],
   ['PF-17 Work keeps its jobs under the hunt\'s page', LISTS, '.wk.is-after > :is(.wk-rack, .wk-main) { display: none; }', '.wk.is-after > :is(.wk-rack, .wk-main) { }'],

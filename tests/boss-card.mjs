@@ -196,7 +196,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
-  ['BC-9 the timer takes a Rare still to equip', REPORTS, ' && !CARD.body.waitsFor(el)', ''],
+  ['BC-9 the timer takes a Rare still to equip', REPORTS, '!up.over && !CARD.body.waitsFor(el)', '!up.over'],
   ['BC-9 Don\'t Show Again only closes it', CARD, 'setSwitch(heroesOf(ctx), BOSS_KILL_REPORTS, false, serverNowOf(ctx.character)); return true;', 'return true;'],
   ['BC-3 no press to the report', CARD, "prop($('.bc-next'), 'hidden', !up.over || ", "prop($('.bc-next'), 'hidden', true || "],
   ['BC-5 his head stands on the health bar', CARD, 'if (low > 0)', 'if (false)'],

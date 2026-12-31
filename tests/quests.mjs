@@ -38,7 +38,8 @@
 //   Q-51 what a hunting hero is paid says it is in Storage, and rises clear of the next card
 //   Q-52 First Steps says what stamina and Work Time are, by the names on the screen, in every language (Tyler, 2026-12-25: "you didn't explain stamina, or work time")
 //   Q-48 the way home names Talent Points only while a hero has one to spend
-//   Q-47 the first boss says that a heavy attack can be interrupted
+//   Q-53 no window of the tutorial's own, open at another step, leaves it with no card; and nothing rings the X of a window the Claim is about to shut
+//   Q-47 the first boss says that a heavy attack can be interrupted, by which ability, and which one the player's own hero can add; the next step rings that one
 //   Q-46 a job whose materials another hero carries asks for Move to Storage by name
 //   Q-45 the First Talents are paid only once Talents was opened, however the points were spent
 //   Q-43 Skip Tutorial never stands where a Claim just stood: a second click ended the tutorial (played 2026-12-31)
@@ -71,7 +72,9 @@ import { canReplay } from '../src/shell/coach-replay.js';
 import { restsNow } from '../src/shell/coach-rest.js';
 import { firstPick, mealNow } from '../src/shell/windows/first-batch.js';
 import { besideSpot, fitsAcross } from '../src/shell/iron-tip.js';
-import { olderText, questCard, questFootHtml, shutsAfter } from '../src/shell/quest-card.js';
+import { actQuest, olderText, questCard, questFootHtml, shutsAfter } from '../src/shell/quest-card.js';
+import { ABILITIES } from '../src/data/abilities.js';
+import { WEAPON_LESSONS } from '../src/data/cellar-lessons.js';
 import { t } from '../src/render/player-text.js';
 import { freeInSteps } from '../src/shell/windows/away.js';
 import { inviteHtml, patchInvite } from '../src/shell/windows/invite-row.js';
@@ -249,8 +252,9 @@ function run(x) {
   for (const w of ['hunts', 'talents', 'tally', 'skills-trade', 'farm', 'tower', 'hearth', 'havora', 'training', 'house', 'storage', 'wiki', 'hunt-prep', 'shop', 'market', 'friends', 'clan', 'hunt-party', 'characters'])
     ok('Q-10', about.has(w), 'no quest is about ' + w);
 
-  const at = (quests, { hunt = null, party = null, top = [], tips = true, followed = null, seen: sees, many = false, gear = null, been = null, seal = false, drawn = null, work = null, queue = null, gates = null, talents = null, usual = { u: true }, stop = '' } = {}) => {
+  const at = (quests, { hunt = null, party = null, top = [], tips = true, followed = null, seen: sees, many = false, gear = null, been = null, seal = false, drawn = null, work = null, queue = null, gates = null, talents = null, paying = null, usual = { u: true }, stop = '' } = {}) => {
     const cs = hero({ level: 6, quests, hunt, party, gear, been, seal, work, queue, gates, talents }), ctx = { character: cs, peers: () => (many ? [cs, cs] : [cs]), doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: (s) => (s.includes('[data-tab="bestiary"][aria-selected="true"]') ? {} : s.includes('.wk-job-name') ? { textContent: 'Cooked Shrimp' } : stop && s.includes('stop-jobs') ? { textContent: stop } : null), querySelectorAll: (s) => ((drawn || []).some((d) => s.includes(d)) || (stop && s.includes('stop-jobs')) ? [{ getClientRects: () => [1] }] : []) }, wm: { rows: () => SHELL_WINDOWS, openIds: () => top, isOpen: (w) => top.includes(w) } };
+    if (paying) x.pay(ctx, paying);
     return x.card(ctx, questsOf(cs), { tips, followed, seen: sees, stand: (_, c) => c }, () => usual);
   };
   ok('Q-7', at(Q([], open('mill_cellar'))).u === true && !!at(Q([], open('mill_cellar'))).skips, 'the first hunt\'s own cards are gone');
@@ -341,7 +345,23 @@ function run(x) {
   const fight = hero({ level: 4, quests: Q([], open('mill_cellar')), hunt: { ...cellar.hunt, pose: { units: [{ u: 9, side: 'monster', kind: 'gnawler', hp: 5, hp_max: 90, boss: true, alive: true }] } } });
   const stands = (c) => !restsNow({ character: fight, now: () => 0, doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' } } }, c);
   ok('Q-47', stands(gnawer) && !stands({ ...gnawer, ofBoss: false }), 'the lesson folds to its title as its boss comes');
-  ok('Q-47', gnawer.id === 'quest_watch_boss' && gnawer.text === QUESTS_TEXT.watch_boss, 'the first boss never says that an attack can be interrupted: ' + JSON.stringify([gnawer.id, gnawer.text]));
+  /* ...by name, with every starting weapon: an ability on a bar in the party that does interrupt, whose hero it is, and the one this weapon can add (an outside checker, 2026-12-31:
+     "it never says which ability interrupts or what the player can do about it"). The next step rings that one first */
+  { const POSE = { hunt: { ...cellar.hunt, pose: { units: [{ u: 9, side: 'monster', kind: 'gnawler', hp: 5, hp_max: 90, boss: true, alive: true }] } } };
+    const armed = (slot, name, discipline, ids, more) => { const h = hero({ level: 1, quests: Q([], open('mill_cellar')), ...POSE, ...more }), read = h.read, set = { preset: 0, discipline, slots: ids.map((id, i) => ({ slot: i + 1, enabled: true, action: { type: 'ability', id }, conditions: [] })) }; return { ...h, slot, read: (k) => (k === 'hunt_settings' ? set : k === 'name' ? name : k === 'identity' ? { name } : read(k)) }; };
+    const cardOf = (all, top = []) => x.card({ character: all[0], peers: () => all, doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: () => null, querySelectorAll: () => [] }, wm: { rows: () => SHELL_WINDOWS, openIds: () => top, isOpen: (w) => top.includes(w) } }, questsOf(all[0]), { tips: true, followed: null, seen: new Set(), stand: (_, c) => c }, () => null) || {};
+    for (const [arm, { start, stop }] of Object.entries(WEAPON_LESSONS)) {
+      const mate = armed(1, 'Odo', 'ranged', ['hunters_mark', 'precision_shot']), c = cardOf([armed(0, 'Wren', arm, [start]), mate]), text = c.text || '', own = ABILITIES[stop].n;
+      ok('Q-47', c.id === 'quest_watch_boss' && text.includes(own) && text.includes('Wren') && (ABILITIES[start].interrupts || (text.includes('Precision Shot') && text.includes('Odo'))) && !/[{}]/.test(text), 'with ' + arm + ' the first boss never says which ability interrupts him: ' + text);
+      ok('Q-47', ABILITIES[stop].interrupts === true && (ABILITIES[stop].unlock || 0) <= 5, own + ' interrupts nothing, or is no ability of the first hour');
+      const next = cardOf([armed(0, 'Wren', arm, [start], { quests: Q(['mill_cellar'], open('bar')), hunt: null })], ['configure-action']).rings || [], at0 = next.findIndex((q) => q.includes('[data-x="pick"]') && q.includes('[aria-selected="false"]'));
+      ok('Q-47', start === stop || (at0 >= 0 && next[at0].includes('[data-id="' + stop + '"]')), 'with ' + arm + ' the next step rings another ability than the boss taught: ' + JSON.stringify(next.slice(at0, at0 + 1))); }
+    const none = cardOf([armed(0, 'Wren', 'club', ['crack_plate'])]).text || ''; ok('Q-47', none.includes(ABILITIES.stagger.n) && !none.includes("Wren's"), 'a lone hero is told of an interrupt nobody has: ' + none); }
+  ok('Q-47', gnawer.id === 'quest_watch_boss' && !!gnawer.text, 'the boss before the bars are read has no card: ' + JSON.stringify([gnawer.id, gnawer.text]));
+  /* Q-53: Hunts open at Tamsin's step had no card and no ring (an outside checker, 2026-12-31: a press on the X as Talents shut went through to the town's gate) */
+  for (const win of ['hunts', 'talents', 'shop', 'skills-trade']) { const c = at(Q(ids.slice(0, 4), open('task')), { top: [win] }); ok('Q-53', !!c && c.part === 'shut' && c.win === win && (c.rings || []).some((q) => q.includes('data-hs-close')), win + ' open at Work for Tamsin leads nowhere: ' + JSON.stringify(c && [c.id, c.part, c.win, c.rings])); }
+  /* ...and while a Claim is about to shut its own window, nothing rings the X */
+  { const paying = at(Q(ids.slice(0, 4), open('task')), { top: ['talents'], paying: 'talents' }); ok('Q-53', paying === null, 'the X is rung while the Claim shuts the window by itself: ' + JSON.stringify(paying && paying.rings)); }
   ok('Q-17', at(Q([], open('mill_cellar')), { ...cellar, usual: null }).id === 'quest_watch', 'the first hunt never says that heroes fight on their own');
   /* Q-19: quest 2 adds a second ability, so every starting weapon's first hero begins with one stored (played 2026-12-29: Spirit Blades showed all three) */
   const bar = SQL.slice(SQL.indexOf('function public.hr_first_hero_bar()'), SQL.indexOf('§5 SELF-CHECK')), bare = Object.values(STARTER_SETS).map((x) => x[0]).filter((id) => !bar.includes("when '" + id + "' then"));
@@ -510,7 +530,8 @@ const NAMES = Object.fromEntries(['en', 'pt-BR', 'pl-PL'].map((lang) => {
 const isName = (lang, name) => { const n = NAMES[lang], s = name.toLowerCase(); return /^(?:\d+|\{\w+\})$/.test(name) || n.said.has(s) || n.like.some((re) => re.test(name)) || n.ends.some((e) => e.endsWith(' ' + s)) || (lang === 'pl-PL' && n.stems.has(stem(name))); };
 const strangers = (rows) => rows.flatMap((r) => [...r.text.matchAll(GOLD)].filter((m) => !isName(r.lang, m[1])).map((m) => r.lang + ' ' + r.id + ' "' + m[1] + '"'));
 const say_ = (id) => t('quests.one_' + id + '_in');
-const real = { coach: questCoach, once: atOnce, words: WORDS, marked, moment: momentOf, finale: finaleOf, find: firstFind, wearers: wearersOf, food: mealFacts, beside: besideSpot, fits: fitsAcross, older: olderText, deep: depthFactsOf, sql: SQL, first: firstPickWaits, keeps: keepsLimit, shuts: shutsAfter, choices: choicesOf, shows: pathShows, card: questCard, pays: payRows, ringed: ringedOnHud, cur: currentQuest, put: lessonsPut, parts: laterParts, town: inTownOnly, foot: questFootHtml, free: freeInSteps, invite: patchInvite, recruit: () => renderRecruit(), replay: canReplay, meal: mealNow, of: questsOf, css: [['iron', CSS('iron-hud')], ['phone', CSS('shell')], ['notices', CSS('windows')]] };
+const press = (ctx, id) => actQuest(ctx, 'quest-claim', { type: 'click', target: { closest: () => ({ getAttribute: () => id, getBoundingClientRect: () => ({ left: 0, top: 0, width: 0 }), closest: () => null }) } });
+const real = { pay: press, coach: questCoach, once: atOnce, words: WORDS, marked, moment: momentOf, finale: finaleOf, find: firstFind, wearers: wearersOf, food: mealFacts, beside: besideSpot, fits: fitsAcross, older: olderText, deep: depthFactsOf, sql: SQL, first: firstPickWaits, keeps: keepsLimit, shuts: shutsAfter, choices: choicesOf, shows: pathShows, card: questCard, pays: payRows, ringed: ringedOnHud, cur: currentQuest, put: lessonsPut, parts: laterParts, town: inTownOnly, foot: questFootHtml, free: freeInSteps, invite: patchInvite, recruit: () => renderRecruit(), replay: canReplay, meal: mealNow, of: questsOf, css: [['iron', CSS('iron-hud')], ['phone', CSS('shell')], ['notices', CSS('windows')]] };
 if (process.argv.includes('--selftest')) {
   const plants = [
     ['a reward raised on the server alone', { ...real, sql: SQL.replace("'turnip_juice', 40)", "'turnip_juice', 400)") }, 'Q-1'],
@@ -552,6 +573,8 @@ if (process.argv.includes('--selftest')) {
   plants.push(['an older account led by First Steps', { ...real, parts: (hs) => laterParts(hs.map((h) => ({ ...h, read: (k) => { const v = h.read(k); return k === 'quests' && v ? { ...v, led: true } : v; } }))) }, 'Q-34'],
     ['a quest speaks to an older account unasked', { ...real, coach: (ctx) => questCard(ctx, questsOf(ctx.character), { tips: true, followed: 'rare', stand: (_, c) => c }, () => ({ own: true })) }, 'Q-34'],
     ['First Steps paid to an older account', { ...real, sql: SQL.replace('v_q.ord < v_from', 'false') }, 'Q-34'], ['Claim All picks the weapon where one hero is open', { ...real, once: () => true }, 'Q-24'], ['a place seen long ago is walked to again', { ...real, once: (q, hs) => atOnce({ ...q, past: false }, hs) }, 'Q-34']);
+  plants.push(['the boss card names no ability', { ...real, card: (...a) => { const c = questCard(...a); return c && c.id === 'quest_watch_boss' ? { ...c, text: 'Your heroes\' abilities can interrupt it before it lands.' } : c; } }, 'Q-47'],
+    ['Hunts at Tamsin\'s step has no card', { ...real, card: (...a) => { const c = questCard(...a); return c && c.part === 'shut' && c.win === 'hunts' ? null : c; } }, 'Q-53'], ['the X is rung as the Claim shuts the window', { ...real, pay: () => {} }, 'Q-53']);
   plants.push(['a finished step says its own name', { ...real, card: (...a) => { const c = questCard(...a); return c && c.claim ? { ...c, text: c.quest && QUESTS_TEXT['one_' + c.quest.id + '_t'] } : c; } }, 'Q-40'],
     ['a button renamed under its gold name', { ...real, words: WORDS.concat({ lang: 'en', id: 'x', text: 'Press **Begin Hunt**.' }) }, 'Q-35'], ['the marks drawn as they are written', { ...real, marked: (s) => s }, 'Q-35'],
     ['the choice of two stays over the player\'s own rules', { ...real, moment: (a) => momentOf(a, []) }, 'Q-36'], ['no better moment is offered', { ...real, moment: () => null }, 'Q-36'],
@@ -571,7 +594,7 @@ const bad = run(real);
   const said = (hunt) => paidHtml(q, [{ ...hero({ level: 6, hunt }), slot: 0 }]).includes('<small>In Storage</small>');
   if (!said({ session_id: 'a', hunt_id: 'millrace_sewer', ended: false }) || said({ session_id: 'a', hunt_id: 'millrace_sewer', ended: true })) bad.push('Q-51 food paid during a hunt does not say it is in Storage, or food paid in town does');
   /* ...and it rises clear of the card along a window's top, where the next card's words stand at once */
-  if (paidTop({ top: 100 }, { top: 80, bottom: 140 }) - 37 < 140 || paidTop({ top: 600 }, null) !== 600) bad.push('Q-51 the reward rises over the next card');
+  if (paidTop({ top: 100 }, { top: 80, bottom: 140 }) - 37 < 140 || paidTop({ top: 600 }, null) !== 600 || paidTop({ top: 600 }, null, { top: 520 }) + 40 > 520) bad.push('Q-51 the reward rises over the next card');
 }
 for (const lang of ['', 'pt-BR/', 'pl-PL/']) { /* Q-52: the two clocks a new player spends, each said on the card where it is first spent */
   const [words, hud] = await Promise.all(['quests', 'ironhud'].map(async (f) => Object.values(await import(`../src/data/text/${lang}${f}.js`)).find((m) => m && (m.one_again || m.work_time))));

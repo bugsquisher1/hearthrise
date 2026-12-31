@@ -216,8 +216,10 @@ export const LEFT_OUT = Object.freeze({
    Raised 2026-12-27 to 59 MB: 58.1 MB as copied, 55.8 MB as served, with the party's sounds and the boss moments (their sounds, Captain Hask's death,
    the first win's card: about 0.4 MB); the same 8 s step carries it.
    Raised 2026-12-27 to 60 MB: 59.07 MB as copied, with v0.3.57's Ultimate Abilities, four more in v0.3.58 (sounds, tiles, texts) and the moving grounds.
-   Raised 2026-12-28 to 61 MB: 60.13 MB as copied with Spirit Blades (its tiles, hero, sounds and texts, about 0.4 MB with the last Ultimate Abilities) */
-export const SITE_BUDGET_BYTES = 61 * 1024 * 1024;
+   Raised 2026-12-28 to 61 MB: 60.13 MB as copied with Spirit Blades (its tiles, hero, sounds and texts, about 0.4 MB with the last Ultimate Abilities).
+   Raised 2026-12-31 to 62 MB: 61.31 MB as copied with six more hero looks, the knight again and the five starting heroes as women (0.42 MB, a sheet
+   fetched only when a hero wearing it is on screen) */
+export const SITE_BUDGET_BYTES = 62 * 1024 * 1024;
 
 const MARKER = '.built-by-build-site';
 const VENDOR = 'src/vendor/';   // third-party bundles, pinned by hash: they load nothing by path, and are not ours to read

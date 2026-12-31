@@ -8899,6 +8899,50 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  in-page-93:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
+          GIT_HTTP_LOW_SPEED_TIME: '60'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/first-steps-world.mjs
+      - name: The first day, played with a grimoire and spirit blades, and on a small laptop in Portuguese and Polish
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/first-steps-world.mjs --shots tests/first-steps-shots --weapons grimoire,spirit_blades
+          node tests/first-steps-world.mjs --shots tests/first-steps-shots --size 1366x768 --locale pt-BR --weapons ranger
+          node tests/first-steps-world.mjs --shots tests/first-steps-shots --size 1366x768 --locale pl-PL --weapons mage
+      # ── END SELF-REGISTERED GUARDS ──
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-93
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
   # 2026-11-18 (lane/ci-speed): timeout 40 -> 48: the full sweep measured 23.8 min, x2.
   # 2026-12-05 (lane/full-sweep-budget): + db-replay-8's four self-registered guards, at their full sweep there (47475933443): Early
   # pace 0.75 + Party pay 3.35 + Start food 0.25 + Storage first 0.68 = 5.0 min, + the chain built cold ~3.0. The full sweep: 8.0
@@ -10201,49 +10245,6 @@ jobs:
       - name: Every guard above has ended
         wait-all:
 
-  in-page-93:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 45
-
-    steps:
-      - uses: actions/checkout@v4
-        env:
-          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
-          GIT_HTTP_LOW_SPEED_TIME: '60'
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '26'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/first-steps-world.mjs
-      - name: The first day, played with a grimoire and spirit blades, and the faults that once got through, planted
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/first-steps-world.mjs --weapons grimoire,spirit_blades
-          node tools/mutant-gate.mjs node tests/first-steps-world.mjs --selftest
-      # ── END SELF-REGISTERED GUARDS ──
-
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure-in-page-93
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
-
   economy-selftests-8:
     runs-on: ubuntu-latest
     needs: release-proven
@@ -10676,6 +10677,90 @@ jobs:
           node tests/settle-carry-defer.mjs
           node tools/mutant-gate.mjs node tests/settle-carry-defer.mjs --mutate
 
+  in-page-94:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-94|') }}
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
+          GIT_HTTP_LOW_SPEED_TIME: '60'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/first-steps-world.mjs
+      - name: The first day, with the faults that once got through planted (first half)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tests/first-steps-world.mjs --selftest --part 1/2
+      # ── END SELF-REGISTERED GUARDS ──
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-94
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  in-page-95:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-95|') }}
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_HTTP_LOW_SPEED_LIMIT: '1000000'
+          GIT_HTTP_LOW_SPEED_TIME: '60'
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/first-steps-world.mjs
+      - name: The first day, with the faults that once got through planted (second half)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tests/first-steps-world.mjs --selftest --part 2/2
+      # ── END SELF-REGISTERED GUARDS ──
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-95
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
   # in-page-91, 92, 93: THE FIRST STEPS, PLAYED WITH EVERY STARTING WEAPON (Tyler's tutorial faults, 2026-12-31). tests/first-steps-world.mjs, about 140 s a weapon
   # in a cloud container (4 cores), so three or four weapons a job, on Node 26 as in-page-63. Its proof (7.5 min) runs in 93. Re-budget from the first run.
   in-page-91:
@@ -10706,7 +10791,7 @@ jobs:
       - name: The first day, played with a sword, axes, a club and a wand - all eight First Steps, pressing only what the game points at
         if: ${{ !cancelled() }}
         run: |
-          node tests/first-steps-world.mjs --weapons tank,dual_axes,club,mage
+          node tests/first-steps-world.mjs --shots tests/first-steps-shots --weapons tank,dual_axes,club,mage
       # ── END SELF-REGISTERED GUARDS ──
 
       - name: Upload failure artifacts
@@ -10748,7 +10833,7 @@ jobs:
       - name: The first day, played with a bow, a staff, a javelin and a scythe
         if: ${{ !cancelled() }}
         run: |
-          node tests/first-steps-world.mjs --weapons ranger,healer,javelin,scythe
+          node tests/first-steps-world.mjs --shots tests/first-steps-shots --weapons ranger,healer,javelin,scythe
       # ── END SELF-REGISTERED GUARDS ──
 
       - name: Upload failure artifacts
@@ -10823,7 +10908,7 @@ jobs:
   # passed). tools/release-proven.mjs --gate judges each job by its if: a push job may be skipped only on a proven commit,
   # a sweep-only job runs on the sweep, and a job whose if: it does not know is red.
   gate:
-    needs: [release-proven, client-guards-8, client-guards-9, client-guards-10, in-page-24, in-page-19, in-page-2, db-replay-14, in-page-74, in-page-42, client-guards-7, in-page-70, economy-selftests, in-page-13, db-replay-8, in-page-43, in-page-10, in-page-41, in-page-57, in-page-63, in-page-11, in-page-3, in-page-55, in-page-45, in-page-77, artisan-selftest-2, db-replay-4, in-page-73, db-replay-16, in-page-51, db-replay-2, in-page-52, db-replay-10, in-page-71, in-page-40, client-guards-5, in-page-56, in-page-59, perf, client-guards-4, utc-midnight-replay-2, in-page-12, economy-selftests-4, in-page-21, client-guards, in-page-53, in-page-46, economy-selftests-2, utc-midnight-replay, in-page-54, db-replay-18, in-page-58, in-page-75, db-replay-7, in-page-15, in-page-69, perf-3, perf-5, in-page-60, artisan-selftest, client-guards-2, perf-2, in-page-44, in-page-22, in-page-68, pg17, in-page-76, in-page, client-guards-3, in-page-72, pg17-lt, perf-4, in-page-67, db-replay, db-replay-9, settle-properties, db-replay-12, in-page-20, economy-selftests-5, db-replay-11, in-page-61, in-page-25, economy-selftests-6, in-page-14, in-page-4, in-page-5, in-page-47, in-page-62, in-page-39, in-page-17, in-page-26, in-page-8, in-page-48, in-page-9, economy-selftests-3, pg17-load, db-replay-3, db-replay-17, in-page-7, in-page-23, in-page-6, db-replay-6, db-replay-15, in-page-93, economy-selftests-8, in-page-64, db-replay-5, economy-selftests-7, db-replay-13, edge, in-page-91, in-page-92, client-guards-6]
+    needs: [release-proven, client-guards-8, client-guards-9, client-guards-10, in-page-24, in-page-19, in-page-2, db-replay-14, in-page-74, in-page-42, client-guards-7, in-page-70, economy-selftests, in-page-13, db-replay-8, in-page-43, in-page-10, in-page-41, in-page-57, in-page-63, in-page-11, in-page-3, in-page-55, in-page-45, in-page-77, artisan-selftest-2, db-replay-4, in-page-73, db-replay-16, in-page-51, db-replay-2, in-page-52, db-replay-10, in-page-71, in-page-40, client-guards-5, in-page-56, in-page-59, perf, client-guards-4, utc-midnight-replay-2, in-page-12, economy-selftests-4, in-page-21, client-guards, in-page-53, in-page-46, economy-selftests-2, utc-midnight-replay, in-page-54, db-replay-18, in-page-58, in-page-75, db-replay-7, in-page-15, in-page-69, perf-3, perf-5, in-page-60, artisan-selftest, client-guards-2, perf-2, in-page-44, in-page-22, in-page-68, pg17, in-page-76, in-page, client-guards-3, in-page-72, pg17-lt, perf-4, in-page-67, db-replay, db-replay-9, settle-properties, db-replay-12, in-page-20, economy-selftests-5, db-replay-11, in-page-61, in-page-25, economy-selftests-6, in-page-14, in-page-4, in-page-5, in-page-47, in-page-62, in-page-39, in-page-17, in-page-26, in-page-8, in-page-48, in-page-93, in-page-9, economy-selftests-3, pg17-load, db-replay-3, db-replay-17, in-page-7, in-page-23, in-page-6, db-replay-6, db-replay-15, economy-selftests-8, in-page-64, db-replay-5, economy-selftests-7, db-replay-13, edge, in-page-94, in-page-95, in-page-91, in-page-92, client-guards-6]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

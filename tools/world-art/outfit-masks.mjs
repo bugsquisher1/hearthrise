@@ -91,11 +91,14 @@ const R = (name) => BASE_REGIONS.indexOf(name);
 /* ── THE OUTFITS ─────────────────────────────────────────────────────────────────────────────────────
    materials  [name, { h: [from, to] degrees (wraps past 360), s: [lo, hi], v: [lo, hi] }], first match wins
    bands      rows above the anchor where head, body and legs begin (below `legs` is feet); `byDir` per facing
+   held       true: the weapon key is no cloth (a staff of the hair's own brown)
+   shade      { of, to }: a dark color hair shares with the cloth's folds, cloth only beside cloth
    shield     { rim, min, grow, tall: { materials, above, minH } }   tool  { materials, min, pad, fill }
    parts      name -> { of (its materials; default [name]), n4 (4-connected pieces; default 8),
                         region (fixed) + where (centre bands it may sit in) | byBand (the centre's band, from
                         this list; clamp folds any other band onto the nearest listed, else the piece is skipped),
-                        min (pixels), above / below (its centre at least / under this many rows over the anchor),
+                        min (pixels), above / below (its centre at least / under this many rows over the anchor; a piece of `sure` pixels is it at any height),
+                        off ({ of, reach, small }: a piece under `small` pixels within `reach` of that material is not cloth),
                         split (a piece spanning two bands by more than this many rows is split at its links) } */
 const OUTLINE = (v) => ['outline', { v: [0, v] }];
 export const OUTFIT_MASKS = ({
@@ -121,6 +124,26 @@ export const OUTFIT_MASKS = ({
     bands: { head: 24, body: 12, legs: 3 },
     shield: { rim: 'gold', min: 14, grow: ['blue', 'gold'], tall: { materials: [], above: 99, minH: 99 } },
     parts: { hair: { region: 'head' }, blue: { region: 'body', min: 5, below: 18 } },
+  },
+  /* the Stargazer's Robe (2026-12-31): hat and robe are one cloth, told apart by height; the pale hem and cuffs are its trim, and
+     the white lock beside her face is not. Her black hair is the color of the robe's folds */
+  stargazer: {
+    materials: [OUTLINE(0.1), ['fold', { h: [195, 235], s: [0.1, 0.2], v: [0.15, 0.22] }], ['lock', { h: [215, 230], s: [0.1, 0.13], v: [0.31, 0.35] }], ['cloth', { h: [195, 235], s: [0.1, 0.45], v: [0.15, 0.7] }], ['pale', { s: [0, 0.12], v: [0.4, 1] }], ['crystal', { h: [195, 210], s: [0.6, 1], v: [0.8, 1] }]],
+    held: true, shade: { of: 'fold', to: 'cloth' }, bands: { head: 31, body: 15, legs: 4 }, byDir: Object.fromEntries(['e', 'n', 'ne', 'nw'].map((d) => [d, { head: 28 }])),
+    parts: { cloth: { byBand: ['head', 'body'], clamp: true, n4: true, min: 6, split: 4 }, pale: { region: 'feet', n4: true, min: 3, below: 21, off: { of: 'crystal', reach: 1, small: 14 } } },
+  },
+  /* the Wolfmane Furs (2026-12-31): her fair hair and the red tunic. Her hands and the axes' hafts have the hair's darkest color, so hair is what hangs over the belt */
+  wolfmane: {
+    materials: [OUTLINE(0.1), ['skin', { h: [18, 30], s: [0.3, 0.6], v: [0.6, 1] }], ['hair', { h: [31, 50], s: [0.15, 0.6], v: [0.64, 1] }], ['red', { h: [345, 12], s: [0.5, 1], v: [0.13, 1] }]],
+    held: true, bands: { head: 27, body: 15, legs: 4 },
+    parts: { hair: { region: 'head', min: 5, above: 20, sure: 12 }, red: { region: 'body', min: 3 } },
+  },
+  /* the Wildwood Robe (2026-12-31): her hair is the brown of her staff, belt and boots. The staff is its weapon key, and a small green piece by
+     its bright leaf is the staff's too; her hair is the brown over her straps, or a piece no belt is as big as (she lies down) */
+  wildwood: {
+    materials: [OUTLINE(0.1), ['leaf', { h: [92, 104], s: [0.6, 1], v: [0.7, 1] }], ['green', { h: [60, 165], s: [0.3, 1] }], ['brown', { h: [18, 34], s: [0.45, 1], v: [0.1, 0.56] }]],
+    held: true, bands: { head: 27, body: 15, legs: 4 },
+    parts: { green: { region: 'body', min: 4, off: { of: 'leaf', reach: 5, small: 26 } }, brown: { region: 'head', n4: true, min: 3, above: 26, sure: 45 } },
   },
   berserker: {
     materials: [OUTLINE(0.09), ['red', { h: [350, 12], s: [0.66, 1] }], ['skin', { h: [18, 28], s: [0.4, 0.58], v: [0.72, 1] }],
@@ -226,6 +249,8 @@ const WARDROBE_DYED = Object.freeze({
   mosslight_stalker: { colours: { skin: false, rules: [['legs', [60, 160, 0.22, 1, 0.15, 0.8]], ['body', [8, 45, 0.3, 1, 0.15, 0.8]]] } },
   frost_reaver: { colours: { skin: false, rules: [['legs', [0, 360, 0, 0.12, 0.72, 1]], ['body', [190, 240, 0.15, 0.7, 0.13, 0.62]]] } },
   /* the new weapon types' own looks (2026-12-24): one cloth each */
+  /* the woman ranger (2026-12-31): her hair and her one cloth, named by color */
+  wayfarer: { colours: { skin: true, rules: [['head', [34, 50, 0.5, 1, 0.7, 1]], ['body', [185, 225, 0.25, 1, 0.13, 1]]] } },
   javelin: { colours: { skin: true, rules: [['legs', [165, 215, 0.25, 1, 0.13, 0.62]]] } },
   grimoire: { colours: { skin: true, rules: [['body', [340, 15, 0.45, 1, 0.12, 1]]] } },
 });
@@ -331,12 +356,23 @@ export function maskFrame(img, spec, at) {
   for (let p = 0; p < P; p++) if (img.data[p * 4 + 3] >= ALPHA_CUT) mat[p] = materialOf(spec.materials, img.data[p * 4], img.data[p * 4 + 1], img.data[p * 4 + 2]);
   const ay = at.anchor[1];
   if (spec.hooded) return hoodedRegions(mat, W, H, spec.hooded, at.weapon);
+  /* a dark px is the cloth's fold where it lies against the cloth, and hair where it does not */
+  for (let pass = 0; spec.shade && pass < 2; pass++) {
+    const folds = [];
+    for (let p = W; p < P - W; p++) if (mat[p] === spec.shade.of && N4.filter(([dx, dy]) => mat[p + dy * W + dx] === spec.shade.to).length > pass) folds.push(p);
+    for (const p of folds) mat[p] = spec.shade.to;
+  }
   const cut = new Uint8Array(P);
   if (spec.shield) cutShield(mat, cut, W, H, spec.shield, ay);
   if (spec.tool) cutTool(mat, cut, W, H, spec.tool);
+  if (spec.held && at.weapon) for (let p = 0; p < P; p++) if (at.weapon[p]) cut[p] = 1;
   const b = Object.assign({}, spec.bands, (spec.byDir || {})[at.dir] || {});
   const bandOf = (y) => { const d = ay - y; return d >= b.head ? HEAD : d >= b.body ? BODY : d >= b.legs ? LEGS : FEET; };
   const region = new Int8Array(P).fill(-1);
+  const near = (c, { of, reach, small }) => c.px.length < small && c.px.some((q) => {
+    for (let dy = -reach; dy <= reach; dy++) for (let dx = -reach; dx <= reach; dx++) if (mat[q + dy * W + dx] === of) return true;
+    return false;
+  });
   for (const [name, part] of Object.entries(spec.parts)) {
     const of = part.of || [name];
     const list = (part.byBand || part.where || BASE_REGIONS).map(R);
@@ -345,7 +381,8 @@ export function maskFrame(img, spec, at) {
     for (const c of pieces(mat.map((m, p) => of.includes(m) && !cut[p]), W, H, part.n4 ? N4 : N8)) {
       const centre = bandOf(Math.round(c.cy));
       if (part.min && c.px.length < part.min) continue;
-      if (part.above !== undefined && ay - c.cy < part.above) continue;
+      if (part.off && near(c, part.off)) continue;
+      if (part.above !== undefined && ay - c.cy < part.above && !(c.px.length >= part.sure)) continue;
       if (part.below !== undefined && ay - c.cy >= part.below) continue;
       if (part.region) {
         if (part.where && !list.includes(centre)) continue;
@@ -535,8 +572,8 @@ function paintCells(sheet, sc, paint) {
 
 /** One outfit's mask sheet, the same size and layout as its source sheet. PURE over its inputs. */
 export const maskSheet = (sheet, sc, spec, outfit) => paintCells(sheet, sc, (frame, cell) => {
-  /* a colour-ruled look's dye never reaches its weapon: the weapon key is cut out of every region; a hooded look reads the key to tell the staff's foot from a boot */
-  const out = createImage(FRAME[0], FRAME[1]), weapon = (spec.colours || spec.hooded) && WEAPON_MASKS[outfit] ? weaponFrame(frame, outfit, { anim: cell.anim, dir: cell.dir, i: cell.i, anchor: sc.anchor_px }) : null;
+  /* a colour-ruled look's dye never reaches its weapon: the weapon key is cut out of every region; a `held` one cuts it out before the pieces are told apart; a hooded look reads the key to tell the staff's foot from a boot */
+  const out = createImage(FRAME[0], FRAME[1]), weapon = (spec.colours || spec.hooded || spec.held) && WEAPON_MASKS[outfit] ? weaponFrame(frame, outfit, { anim: cell.anim, dir: cell.dir, i: cell.i, anchor: sc.anchor_px }) : null;
   const region = maskFrame(frame, spec, { anchor: sc.anchor_px, dir: cell.dir, weapon });
   for (let p = 0; p < region.length; p++) {
     if (region[p] < 0 || (spec.colours && weapon && weapon[p])) continue;

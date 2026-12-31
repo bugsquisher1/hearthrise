@@ -50,7 +50,9 @@ const leaves = (im, read, dx, dy) => {
   const se = read('attack', 'south-east', '4.png'); each(se, (x, y, h) => { if (x >= 47 && y <= 42) put(im, x + dx, y + dy, h); });
 };
 const FLAME = { '#ffd36a': '#7ccf4a', '#e8c547': '#7ccf4a', '#f2a03a': '#4f8a3a', '#d9661f': '#8a6440', '#c23a2a': '#6e4c30' };
-const GLINT = ['#c8e6e0', '#c4ccd2', '#f4ecd8', '#969aa1', '#6e727a'], CRYSTAL = ['#4fa8e8', '#a8e4ff'];
+/** Fur on her far shoulder came back in her hair's color. */
+const lit = (im) => each(im, (x, y, h) => { if (x < 34 && y > 38 && y < 48 && CREAM[h]) put(im, x, y, CREAM[h]); });
+const CREAM = { '#e6dcbc': '#c4ccd2', '#c9bfa0': '#969aa1', '#a88457': '#6e727a' }, GLINT = ['#c8e6e0', '#c4ccd2', '#f4ecd8', '#969aa1', '#6e727a'], CRYSTAL = ['#4fa8e8', '#a8e4ff'];
 
 export const HEROES = {
   /* the knight again, in the newer drawing's detail: Veteran's Plate */
@@ -134,8 +136,10 @@ export const HEROES = {
       death: Object.fromEntries(CARDINAL.map((f) => [f, [1, 2, 3, 5, 6, 8]])),
     },
     fix: {
-      /* the puffs under her steps go with the sparks */
-      ...every('walk', (im) => { alone(im); each(im, (x, y, h) => { if (y > 63 && GLINT.includes(h)) put(im, x, y, null); }); }), ...every('death', alone, CARDINAL),
+      /* the puffs and the blue dashes under her steps go with the sparks */
+      ...every('walk', (im) => { alone(im); each(im, (x, y, h) => { if (y > 63 && GLINT.includes(h) || y > 68 && BLUE.includes(h)) put(im, x, y, null); }); }), ...every('death', alone, CARDINAL),
+      /* the shadow under her as she lies */
+      ...every('death', (im) => { alone(im); const low = []; each(im, (x, y, h) => { if (y > 68 && ['#4f4e52', '#3a4652', '#3a3a3e'].includes(h)) low.push([x, y]); }); for (const [x, y] of low) for (const [dx, dy] of [[0, 0], [-1, 0], [1, 0], [0, 1]]) put(im, x + dx, y + dy, null); }, ['n']),
       /* the arrow came back as a white streak: wood and steel while she holds it, gone when it is loosed */
       'attack/w/4': (im) => { each(im, (x, y, h) => { if (x < 43 && y > 30 && y < 42 && GLINT.includes(h)) put(im, x, y, x < 32 ? null : '#dcae86'); }); arrow(im, 20, 33, 41, 38, [25, 28]); },
       'attack/w/3': (im) => arrow(im, 15, 35, 41, 37, [24, 28]),
@@ -165,6 +169,8 @@ export const HEROES = {
       'attack/s/4': (im, read) => leaves(im, read, 0, 0), 'attack/s/6': (im, read) => leaves(im, read, 1, -4),
       /* seen past her hair the staff's head came back a lit torch: it is wood and leaves */
       'attack/nw': (im) => { alone(im); each(im, (x, y, h) => { if (FLAME[h] && y < 36) put(im, x, y, FLAME[h]); }); },
+      /* the leaves by her face keep a bright one as she lies */
+      ...Object.fromEntries([6, 8].map((n) => ['death/w/' + n, (im) => each(im, (x, y, h) => { if (h === '#73944c' && y < 63 && x > 49) put(im, x, y, '#7ccf4a'); })])),
     },
   },
   /* the woman berserker: long fair hair, wolf fur on her shoulders, an axe in each hand: Wolfmane Furs. To the east her axes came back as one, so those blows are the
@@ -182,9 +188,11 @@ export const HEROES = {
       skill: { s: [1, 2, 4, 5, 6, 8], e: [1, 3, 4, 6, 7, 8].map((n) => '~w/skill/' + n), n: [1, 2, 4, 6, 7, 8], w: [1, 3, 4, 6, 7, 8] },
     },
     fix: {
-      'attack/s/5': (im) => each(im, (x, y) => { if (y < 32 || y === 32 && x < 38) put(im, x, y, null); }),
+      /* the far axe came back cream */
+      'walk/ne': (im) => each(im, (x, y, h) => { if (x < 31 && y > 54 && y < 68 && CREAM[h]) put(im, x, y, CREAM[h]); }),
+      'attack/s/5': (im) => { each(im, (x, y) => { if (y < 32 || y === 32 && x < 38) put(im, x, y, null); }); lit(im); }, 'attack/s/6': (im) => lit(im),
       'skill/s/5': (im) => each(im, (x, y) => { if (y < 35 && x < 39) put(im, x, y, null); }),
-      'skill/w/1': (im) => { alone(im); each(im, (x, y) => { if (y > 58 && x > 45) put(im, x, y, null); }); },
+      'skill/w/1': (im) => { alone(im); each(im, (x, y) => { if (y > 58 && x > 45 || y > 62 && x > 43) put(im, x, y, null); }); },
     },
   },
 };

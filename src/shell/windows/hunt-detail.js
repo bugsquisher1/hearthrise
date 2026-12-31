@@ -23,6 +23,7 @@
 // nothing (hunts.js owns every press).
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, cls, prop, attr, style, element } from '../../render/paint.js';
+import { lateImport } from '../../utils/late-import.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemIconHtml, actionIconHtml, factionIconHtml, itemNameFor } from '../widgets/bits.js';
 import { rowNeed, withNeed } from '../gear-gate.js';
@@ -65,12 +66,24 @@ const VERSION = new URL(import.meta.url).searchParams.get('v') || '';
 let ART = null;
 const asked = new Set();
 
+/* THE GROUND'S OWN DANGER under who lives there (./danger-words.js; two of two phone players, 2026-12-31: nothing on a phone named it, before the hunt or in it). Its
+   words come by URL with the first ground opened: none of them is on the first load. */
+const DANGER_URL = new URL('./danger-words.js', import.meta.url).href + new URL(import.meta.url).search;
+let danger = null, dangerAsked = null;
+function patchOwn(el, hunt) {
+  const say = () => { const words = danger.dangerLine(el.getAttribute('data-of')); text(el, words); prop(el, 'hidden', !words); };
+  attr(el, 'data-of', hunt);
+  if (danger) { say(); return; }
+  dangerAsked = dangerAsked || lateImport(DANGER_URL).then((m) => { danger = m; }, () => { dangerAsked = null; });
+  dangerAsked.then(() => { if (danger && el.isConnected) say(); });
+}
+
 /* The page's parts, in reading order: the ground, who lives there, what drops, and the record. */
 const headHtml = () => '<header class="hw-hd-head">'
   + '<h3 class="hw-hd-name"></h3><p class="hw-hd-band"><span class="hw-hd-levels"></span>' + sepHtml('hw-hunt-sep', true) + '<span class="hw-hunt-fit"></span></p>'
   + '<p class="hw-hd-who"></p><p class="hw-hd-side" hidden><span class="hw-fx-mark" aria-hidden="true"></span><span class="hw-hd-side-name"></span></p>'
   + '<div class="hw-hd-events"></div>' + stripHtml() + '<p class="hw-hunt-warn"></p></header>';
-const livesHtml = () => '<h4 class="hw-hd-h">' + t('hunts.head_lives') + '</h4><ul class="hw-hd-lineup" aria-label="' + t('hunts.head_lives') + '"></ul><p class="hs-note hw-hd-casts" hidden></p><p class="hs-note hw-hd-bigpull" hidden></p>';
+const livesHtml = () => '<h4 class="hw-hd-h">' + t('hunts.head_lives') + '</h4><ul class="hw-hd-lineup" aria-label="' + t('hunts.head_lives') + '"></ul><p class="hs-note hw-hd-casts" hidden></p><p class="hs-note hw-hd-own" hidden></p><p class="hs-note hw-hd-bigpull" hidden></p>';
 /* the ground's words under who lives there: on a short screen the first row of creatures shows whole (Tyler 2026-11-11) */
 const themeHtml = () => '<p class="hw-hd-theme"></p>';
 /* HOW DEPTH WORKS (Tyler 2026-12-20: "i dont see it listed on how depth really works"): on the page where a ground is picked, a press away */
@@ -296,6 +309,7 @@ export function patchGround(det, ctx, r, o) {
   const casts = castsWords(residents);
   text(det.querySelector('.hw-hd-casts'), casts);
   prop(det.querySelector('.hw-hd-casts'), 'hidden', !casts);
+  patchOwn(det.querySelector('.hw-hd-own'), r.hunt);
   /* Who the line above leaves out: a creature only a harder hunt summons, its name a link to its facts (Tyler 2026-11-11: no drop list). */
   const bigPull = det.querySelector('.hw-hd-bigpull'), bigParts = bigPullParts(r.hunt, factsTarget);
   patchParts(bigPull, bigParts);

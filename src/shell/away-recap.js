@@ -202,11 +202,12 @@ function awayStampOf(cs, h) {
 
 /** The gold the purse kept over the absence: { gold, looted, paid, yard }, each two server answers, or null when the stamp kept no store spend
     (a stamp from before `sp`: the coins alone are never said as gold). `yard`: what the yard that took over billed (all of it inside the
-    absence: it opened after the stamp), the server's; null when it has not said, and then no gold is said (post-140 audit C3). */
-function goldOf(was, a, yard = 0) {
-  const coins = coinsOf(a), spent = spentOf(a);
-  if (!Number.isSafeInteger(was.gold) || !Number.isSafeInteger(was.sp) || coins === null || spent === null || !Number.isSafeInteger(yard)) return null;
-  const looted = Math.max(0, coins - was.gold), paid = Math.max(0, spent - was.sp);
+    absence: it opened after the stamp), the server's; null when it has not said, and then no gold is said (post-140 audit C3).
+    `again`: the hunt a hero came back to after a death, all of it inside the absence. */
+function goldOf(was, a, yard = 0, again = null) {
+  const coins = coinsOf(a), spent = spentOf(a), more = again ? coinsOf(again) : 0, cost = again ? spentOf(again) : 0;
+  if (!Number.isSafeInteger(was.gold) || !Number.isSafeInteger(was.sp) || coins === null || spent === null || more === null || cost === null || !Number.isSafeInteger(yard)) return null;
+  const looted = Math.max(0, coins - was.gold) + more, paid = Math.max(0, spent - was.sp) + cost;
   return looted || paid || yard ? { gold: looted - paid - yard, looted, paid, yard } : null;
 }
 
@@ -229,6 +230,17 @@ function yardTookOver(cs, was, h) {
   const a = huntAfterOf(cs);
   if (a && a.last && a.last.session === was.s) return true;
   return Number.isFinite(h.huntFromMs) && h.huntFromMs > was.at;
+}
+
+/**
+ * THE HERO DIED AND CAME BACK (review 2026-12-31, on a phone: a hero sent back to its party's hunt after a death holds a new session there, so the
+ * return left it out: no name, no death, and its gold missing from the total). `h` is the same ground's hunt, under way after the stamp's own ended in a
+ * death during the absence: that death's row, else null. Pure.
+ */
+function cameBackFrom(cs, was, h) {
+  if (trainedBy(h.huntId)) return null;
+  const row = (deathLogOf(cs) || []).find((r) => r.session === was.s);
+  return row && row.atMs > was.at && row.hunt === h.huntId ? row : null;
 }
 
 /* The death that ended the stamp's hunt, in the death popup's words (every number the server's row), or ''. `card`: the card's line, which
@@ -281,8 +293,8 @@ export function awayRecapFrom(cs, was, lastJob = null) {
   const now = serverNowOf(cs);
   if (!was || !h || !lv || !Number.isFinite(now)) return null;
   /* the session the stamp is of, or the yard that took over from it (the header); any other session is never compared with the stamp's */
-  const over = h.sessionId !== was.s;
-  if (over && !yardTookOver(cs, was, h)) return null;
+  const over = h.sessionId !== was.s, back = over ? cameBackFrom(cs, was, h) : null;
+  if (over && !back && !yardTookOver(cs, was, h)) return null;
   const gone = now - was.at;
   if (gone < awayMinMsOf(cs, was)) return null;
   /* A hunt that was over when the player left is no part of the absence (crafter's panel 2026-11-01): its figures are never said. One that
@@ -305,11 +317,14 @@ export function awayRecapFrom(cs, was, lastJob = null) {
      hunt's is the server's answer for that session (src/session/past-hunt.js, audit 2026-11-18-139 B4), and until it has come nothing is guessed */
   const a = over ? pastHuntOf(cs, was.s) : analyzerOf(cs);
   /* ...and the yard that took over bills the same purse: its fee is in the Gold, or the card says more than the purse moved (C3) */
-  const gold = goldOf(was, a, over ? yardPaidOf(cs, h) : 0);
+  /* a hero that came back hunted twice: the hunt it died in and the one it is in now, both (a second death between them leaves a hunt unread: no figure then) */
+  const again = back && !(deathLogOf(cs) || []).some((r) => r.atMs > back.atMs && r.session !== h.sessionId) ? analyzerOf(cs) : null;
+  const gold = back && !again ? null : goldOf(was, a, over && !back ? yardPaidOf(cs, h) : 0, again);
   if (gold) parts.push(signed(gold.gold, t('shell.gold_word')));
-  const kills = a && a.hero && Number.isFinite(a.hero.kills) && Number.isSafeInteger(was.kills) ? Math.floor(a.hero.kills) - was.kills : null;
+  const fell = a && a.hero && Number.isFinite(a.hero.kills) && Number.isSafeInteger(was.kills) ? Math.floor(a.hero.kills) - was.kills : null;
+  const kills = !back || fell === null ? fell : again && again.hero && Number.isFinite(again.hero.kills) ? fell + Math.floor(again.hero.kills) : null;
   if (kills !== null && kills > 0) parts.push(t('shell.kills', { kills: whole(kills) }));
-  const train = over || yard ? trainOf(cs, was) : null;
+  const train = (over && !back) || yard ? trainOf(cs, was) : null;
   if (train && yard) parts.push(...trainWords(train));
   /* one label a fact, never clauses on colons (QA audit 2026-11-18 N6; labels, Tyler 2026-11-14): "Away 7 days · Wren hunted Mill Cellar · Level 5 to 10, +1,200 Level XP" */
   const head = t('away.card_head', { time: awayWords(gone),
@@ -317,24 +332,25 @@ export function awayRecapFrom(cs, was, lastJob = null) {
       : hunt ? t('away.card_hunted', { name, ground: huntName(hunt) }) : t('away.card_hunted_off', { name }) });
   /* the absence's best find, gear or a Rare (designer re-read 2026-11-11: the card never named the Iron Platebody): the server's loot tally less what
      it held at the stamp (QA pass 11: one Iron Sword told at 1 h and again at 5 h). A stamp that kept none (the server's mark) names none. */
-  const best = a && a.hero && was.b ? bestFind(a.hero.loot, was.b) : null;
+  const later = again && again.hero && was.b ? again.hero.loot : null;
+  const best = (a && a.hero && was.b ? bestFind(a.hero.loot, was.b) : null) || (later ? bestFind(later, {}) : null);
   /* ...and every find of the absence, best first: the card's Best find is the first one a hero can use or one that sells high, never a copy
      of what the heroes wear (blind playthrough 2026-12-13, C1-F6, C2-F12: away-party.js bestOf) */
-  const finds = best ? findsOf(a.hero.loot, was.b) : [];
+  const finds = best ? [...(a && a.hero ? findsOf(a.hero.loot, was.b) : []), ...(later ? findsOf(later, {}) : [])] : [];
   /* the yard that took over: how the hunt ended when the server knows (a death), then the yard and what it trained */
-  const then = over ? t('away.done_started', { name, skill: skillWord(trainedBy(h.huntId).skill) }) : '';
+  const then = back ? t('away.done_returned', { name, ground: huntName(h.huntId) }) : over ? t('away.done_started', { name, skill: skillWord(trainedBy(h.huntId).skill) }) : '';
   const tail = over ? [died, then, train ? trainWords(train).join(', ') : ''].filter(Boolean).map(bare).join(SEP) : '';
   const said = head + (parts.length ? SEP + parts.join(', ') : '') + (tail ? SEP + tail : '');
   /* `minutes`, `levels`: the absence and the Levels gained, as the line says them (telemetry reads them, alerts.js: nothing else does).
      `facts`: the same differences for the away card (windows/away.js, UI audit 2026-11-18 #2), each two server answers or null. The id is the
      stamp's, so a line is told once whichever session it follows; `session` is the one the record says now (awayLineNow follows it). */
-  const place = yard ? yard.doing : over ? (trainingPhrase(h.huntId) || {}).doing || '' : hunt ? huntName(hunt) : '';
+  const place = yard ? yard.doing : over && !back ? (trainingPhrase(h.huntId) || {}).doing || '' : hunt ? huntName(hunt) : '';
   return { id: idOf(was), kind: 'away', session: h.sessionId, said, ended: h.ended, brief: briefOf({ name, place, there: (h.ended && Number.isFinite(h.endedAtMs) ? h.endedAtMs : now) - was.at, xp: lv.xp - was.xp, gold: gold && gold.gold }),
     at: was.at, cameAt: now, minutes: Math.floor(gone / 60000), levels: from !== null ? Math.max(0, lv.level - from) : 0,
     /* `place`: where the hero is NOW, as huntSaid prints it: the yard that took over, never the hunt that ended before it (v0.3.40 player check) */
     facts: { name, hunt, place, gone, lvFrom: from, lvTo: lv.level, xp: lv.xp - was.xp,
       ...(gold || { gold: null }), kills, best, finds,
-      train, died: over ? diedWords(cs, was.s, true) : '', after: then, tookOver: over,
+      train, died: over ? diedWords(cs, was.s, true) : '', after: then, tookOver: over && !back, cameBack: !!back,
       /* `ask`: the session whose tally the line still waits for; `deathSession`: a death during the absence (the card's Bless again) */
       ask: over && !a ? was.s : null, deathSession: over ? (deathRow ? was.s : null) : h.ended && h.endReason === 'died' ? h.sessionId : null },
     stamp: was,

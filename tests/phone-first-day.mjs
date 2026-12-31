@@ -25,6 +25,8 @@
 //   PD-5 THE TALENTS TIP LIES ON NOTHING IT IS ABOUT: a band over the trees, never on them, on Auto-Allocate Points or on Follow Talent Tree, in three languages (the 50-party
 //        audit, 2026-12-26; reviewed 2026-12-31: it covered the talents). While a tree is chosen the three stand side by side, each with its first lines in sight.
 //   PD-6 A BOSS'S RESULT STANDS BESIDE THE STEP CARD, never under it ("No Rare Drop" half under Return to Town, reviewed 2026-12-31).
+//   PD-7 WITH THE DEPTH LIMIT OPEN PAST DEPTH 25, what a death costs, Enter, the three plates and the number are in sight as they open (at 844x390 the red line lay under the
+//        screen, reviewed 2026-12-31).
 // Exit 0 green, 1 red, 2 harness.
 // ════════════════════════════════════════════════════════════════════════
 import { existsSync, readFileSync } from 'node:fs';
@@ -38,6 +40,8 @@ import { renderAway } from '../src/shell/windows/away.js';
 import { recruitsHtml } from '../src/shell/windows/recruits-pane.js';
 import { characterListHtml } from '../src/app/character-list.js';
 import { renderBossBar } from '../src/shell/widgets/boss-bar.js';
+import { footHtml } from '../src/shell/windows/hunt-detail.js';
+import { stanceHtml } from '../src/shell/windows/company-pane.js';
 import { renderTower } from '../src/shell/windows/tower.js';
 import { renderBody as renderTalents } from '../src/shell/windows/talents/index.js';
 import { COACH_TEXT as EN_COACH } from '../src/data/text/coach.js';
@@ -71,7 +75,8 @@ const PAGES = {
   talents: () => inGame(renderTalents({ character: {} }), 'talents', 'height:calc(100vh - 94px);overflow-y:auto').replace('<div class="hs-win-body"', '<div class="hs-win-coach"><p class="hs-pointer" role="note"><b>Talents</b><span class="hs-coach-text"></span></p></div><div class="hs-win-body"'),
   /* the two as the HUD places them, by an inline left and top */
   fell: () => inGame('', 'fell').replace('<div class="hs-layer"', '<div class="hs-hud" data-hs-hud><div class="hs-widget is-hunt-topbar" style="right:8px;top:4px;width:450px"><div class="ht-bar">The Sewer</div><p class="hs-pointer" role="note" data-tutorial="quest_home"><b class="hs-coach-title">Return to Town</b><span class="hs-coach-text">Your heroes have grown stronger and have Talent Points to spend. Press Leave Hunt twice to return to town.</span></p></div>'
-    + '<div class="hs-widget is-boss-bar" style="left:30%;top:52px">' + renderBossBar({}) + '</div></div><div class="hs-layer"'),
+    + '<div class="hs-widget is-boss-bar" style="left:4px;top:105px">' + renderBossBar({}) + '</div></div><div class="hs-layer"'),
+  limit: () => inGame('<div class="hw-hunts is-paged"><div class="hw-hunt-detail"><div class="hw-hd-page"><p style="height:900px">Goblins dig copper here.</p></div>' + footHtml(stanceHtml()) + '</div></div>', 'hunts', 'height:calc(100vh - 94px)'),
   tower: () => inGame(renderTower(null).replace('class="hw-pane tt-pane" data-pane="climb"', 'class="hw-pane tt-pane is-on" data-pane="climb"'), 'tower'),
 };
 const pageOf = (k) => '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
@@ -164,11 +169,20 @@ function measure({ kind, picks, tips }) {
     if (card.w < 200 || bar.w < 200 || bar.h < 20) bad.push('PD-6 CONTROL: the card or the bar is not drawn: ' + JSON.stringify([card, bar]));
     if (bar.r > card.l + 1 || bar.l < 0) bad.push('PD-6 the boss\'s result lies under the step card: ' + JSON.stringify([card, bar]));
     const tip = $('.is-hunt-topbar > .hs-pointer'), was = tip.innerHTML;
-    tip.classList.add('is-min'); tip.innerHTML = '<button type="button" class="hs-coach-tab">Return to Town</button>'; tip.style.cssText = 'left:auto;right:0'; const boss = $('.is-boss-bar'), held = boss.innerHTML; boss.innerHTML = '<div style="width:320px">Rat King</div>', at = boss.style.left; boss.style.left = (innerWidth - 420) + 'px';   // folded while the boss is up: the bar's percent lay under it
+    tip.classList.add('is-min'); tip.innerHTML = '<button type="button" class="hs-coach-tab">Return to Town</button>'; tip.style.cssText = 'left:auto;right:0'; const boss = $('.is-boss-bar'), held = boss.innerHTML; boss.innerHTML = '<div style="width:100%">Rat King</div>';   // folded while the boss is up: the bar's percent lay under it
     const fold = box($('.is-hunt-topbar > .hs-pointer')), up = box($('.is-boss-bar'));
     if (fold.w > 250 || fold.w < 60) bad.push('PD-6 CONTROL: the card is not folded: ' + JSON.stringify(fold));
     if (up.r > fold.l + 1 || up.l < 0 || up.w < 200) bad.push('PD-6 the boss\'s bar lies under the folded step card: ' + JSON.stringify([fold, up]));
-    tip.classList.remove('is-min'); tip.innerHTML = was; tip.style.cssText = ''; boss.innerHTML = held; boss.style.left = at;
+    tip.classList.remove('is-min'); tip.innerHTML = was; tip.style.cssText = ''; boss.innerHTML = held;
+  } else if (kind === 'limit') {
+    const foot = $('.hw-hd-foot'), fold = $('.hw-limit-fold');
+    for (const q of ['.hw-stance', '.hw-stance-die', '.hw-limit', '.hw-limit-fold', '.hw-plan-here', '[data-hs-act="party-home"]']) $(q).hidden = false;
+    $('.hw-hd-foot > .hh-intent-msg').textContent = 'Applies to your next hunt.';
+    foot.classList.replace('is-limit-shut', 'is-limit-open') || foot.classList.add('is-limit-open'); fold.setAttribute('aria-expanded', 'true'); fold.textContent = 'Depth Limit 50'; $('.hw-limit input').value = '50';
+    $('.hw-stance-die').textContent = 'Death: about \u2212264,067 Level XP + skill XP'; $('.hw-plan-here > span').textContent = 'Set as Next Hunt'; $('.hw-hunt-enter').textContent = 'Move Party Here';
+    foot.scrollTop = 0;
+    const v = box(foot), low = Math.min(v.b, innerHeight), parts = ['.hw-stance-die', '.hw-hunt-enter', '.hw-tiers .hh-segs', '.hw-limit-set'].map((q) => [q, box($(q))]);
+    for (const [q, r] of parts) if (r.h < 10 || r.t < v.t - 1 || r.b > low + 1) bad.push('PD-7 ' + q + ' is not whole as the Depth Limit opens: ' + JSON.stringify([low, r]));
   } else {
     const n = $('.tt-next-name'), next = $('.tt-next');
     n.textContent = 'Bronze Key'; $('.tt-next-floor').textContent = 'Floor 5';
@@ -219,8 +233,8 @@ const MUTANTS = [
   ['the Talents tip lies on the trees', R, '> .hs-pointer:not(.is-min) { position: relative; top: auto;', '> .hs-pointer:not(.is-min) { position: absolute; top: auto;'],
   ['a tree\'s name scrolls off', R, '> b:first-child { position: sticky; top: 0;', '> b:first-child { position: static;'],
   ['the three trees stand one under the other', R, '.rw.is-trees .rw-body { grid-template-columns: repeat(3, minmax(0, 1fr)); }', ''],
-  ['the boss\'s bar lies under the folded step card', 'src/styles/shell.css', '{ left: auto !important; right: max(190px, calc(50% - 160px)); }', '{ }'],
-  ['the boss\'s result lies under the step card', 'src/styles/shell.css', '{ left: 8px !important; right: 336px;', '{'],
+  ['the boss\'s bar is as wide as it was in the middle', 'src/styles/shell.css', '.is-boss-bar { width: 232px;', '.is-boss-bar { width: 700px;'],
+  ['what a death costs lies under the open Depth Limit', W, '  .hw-hd-foot .hw-stance > .hw-stance-die { order: -1; }\n', '  .hw-hd-foot .hw-stance > .hw-stance-die { order: 9; }\n'],
   ['the Tower\'s key is cut', T, 'grid-template-columns: minmax(0, 264px) minmax(92px, 1fr);', 'grid-template-columns: 264px minmax(0, 1fr);'],
 ];
 

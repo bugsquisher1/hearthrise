@@ -1129,6 +1129,11 @@
   .hw-hd-foot :is(.hw-plan-here, .hw-tiers .hh-seg) { font-size-adjust: var(--f-ui-aspect); }
   /* THE DEPTH LIMIT FOLDS UP: its press says the number, and opens the row, the next hunt's press with it. Open, the foot scrolls and leaves the page a third */
   .hw-limit-fold:not([hidden]) { display: block; }
+  /* ...right under it, what a death costs first, and the other presses after: at 844x390 that red line lay under the screen from Depth 35 on (review 2026-12-31) */
+  .hw-hd-foot.is-limit-open > .hw-stance { order: 1; }
+  .hw-hd-foot.is-limit-open > .hh-tool { order: 2; }
+  .hw-hd-foot.is-limit-open > .hw-limit-fold { order: 0; }
+  .hw-hd-foot .hw-stance > .hw-stance-die { order: -1; }
   .is-limit-shut > :is(.hw-stance, .hw-plan-here), .hw-hd-foot .hw-plan-here small, .hw-recruits > .hw-ledger-head { display: none; }
   /* ...and on Bold what a death takes stands for its line ("Can die"), one line, so a keyed hall's press stays in view (PH-32) */
   .hw-stance:has(.hw-stance-die:not([hidden])) .hw-stance-note { display: none; }

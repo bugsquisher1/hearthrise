@@ -87,9 +87,9 @@ export const dockBars = (doc, rel) => (uiIron(doc) ? Array.from(doc.querySelecto
 
 /** ?ui=iron: the boxes the hunt bar and the frame under it (the target's, or a boss's) take at the World's top, as homeKeep hands them to the camera; one a player
     moved down the screen is no top bar. */
-function barBoxes(hud, fold) {
+export function barBoxes(hud, fold = 0) {
   const box = hud.getBoundingClientRect(), out = {};
-  for (const [k, q] of [['plate', '.ht-bar.is-iron'], ['target', '.hi-target:not([hidden])']]) for (const el of hud.querySelectorAll(q)) {
+  for (const [k, q] of [['plate', '.ht-bar'], ['target', '.hi-target:not([hidden]), .hs-boss']]) for (const el of hud.querySelectorAll(q)) {
     const r = el.getBoundingClientRect(), top = Math.round(r.bottom - box.top + fold);
     if (r.height > 0 && r.top - box.top < box.height / 4) out[k] = { left: Math.round(r.left - box.left), right: Math.round(r.right - box.left), top, bottom: 0 };
   }

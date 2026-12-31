@@ -1033,7 +1033,7 @@ const MUTANTS = [
   ['a waiting coach card stands as a sliver beside a sized Chat (HR-17)', 'src/styles/shell.css', '.hs-widget.is-hunt-topbar.is-coach-tight.is-coach-out > .hs-pointer { display: none; }', '.hs-widget.is-hunt-topbar.is-coach-out > .hs-pointer { display: none; }'],
   ['Chat keeps its width on a narrow World (HR-19)', 'src/data/shell-windows.js', 'typing: true, share: 0.281, ironBox', 'typing: true, ironBox'],
   ['the camera hears no keep from Chat at its home (HR-19)', 'src/shell/shell.js', ': homeKeep(hudInsetOf(widgets, box), layer, !fightOn(opts), worldHud, fold);', ': hudInsetOf(widgets, box);'],
-  ['the camera hears no keep from a phone\'s sheet (HR-20)', 'src/shell/shell.js', '? sheetKeep(hudInsetOf(widgets, box), layer, b.width) :', '? hudInsetOf(widgets, box) :'],
+  ['the camera hears no keep from a phone\'s sheet (HR-20)', 'src/shell/shell.js', '? Object.assign(sheetKeep(hudInsetOf(widgets, box), layer, b.width), ', '? Object.assign(hudInsetOf(widgets, box), '],
   ['a sheet on the right keeps the hero clear of the left (HR-20)', 'src/shell/hud-room.js', 'if (w.offsetLeft + w.offsetWidth / 2 < width / 2)', 'if (w.offsetLeft + w.offsetWidth / 2 > width / 2)'],
   ['a sheet beside the Party panel drops its keep (HR-20)', 'src/world/core/camera.js', 'if (u - ea - eb <= 0) ea = eb = 0;', 'if (u - ea - eb < 2 * m) ea = eb = 0;'],
   ['Hunt prep\'s answer lies on Close and Save (HR-18)', 'src/styles/windows.css', '.hs-win .hpb-foot > .hpb-msg:not(:empty) { flex: 1 0 100%; position: static; margin: 0; }', '.hs-win .hpb-foot > .hpb-msg:not(:empty) { position: absolute; left: 0; right: 0; bottom: 8px; }'],

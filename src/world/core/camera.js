@@ -317,7 +317,8 @@ export function partyLift(cam, vh, inset, T, hero, party) {
   const crown = plate || target ? Math.max(...bosses.map((p) => high(p, head))) : -Infinity;
   const both = down > -up ? (down - up) / 2 : Math.min(-up, Math.max(down, 0)), want = crown > -both ? -crown : both;   // the boss's head first, then the party
   if (want >= 0) return Math.max(0, Math.min(want, name(hero) - inset.top, name(mid) - inset.top));
-  const ring = vh - inset.bottom - ((hero.y + 0.5 + HUNT_KEEP_TILES) * T - cam.y);
+  /* a phone's World (no medallion) is three tiles tall: for a boss's head the hero's feet come down to the action bar itself (reviews 2026-12-31) */
+  const ring = vh - inset.bottom - ((hero.y + 0.5 + (medal || !bosses.length ? HUNT_KEEP_TILES : 0.5)) * T - cam.y);
   return Math.min(0, Math.max(want, low(hero), -ring, ...foes.map(low).filter((v) => v < T).map((v) => Math.min(0, v)), -(bosses.length && target ? Math.max(inset.top, target.top) : inset.top) - cam.y));
 }
 

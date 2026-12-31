@@ -253,6 +253,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   text(q('.rp-early'), early); prop(q('.rp-early'), 'hidden', !early);
   rows(q('.rp-figs'), end && end.kind === 'train' ? trainFigures(cur) : sums ? sums.figs : [], { key: (f) => f[0], build: (f) => element(doc, '<div data-k="' + f[0] + '"><dt></dt><dd></dd><dd class="rp-sub"></dd></div>'),
     patch: (el, f) => { text(el.children[0], f[1]); text(el.children[1], f[2]); text(el.children[2], f[3]); } });
+  cls(q('.rp-figs'), 'is-five', q('.rp-figs').childElementCount > 4);
   patchBack(q('.rp-back'), ctx, { ret, cur, cards, heroes, first, way });
   cls(root, 'is-told', !!cur);
   /* ── the world boss's Event Points this hunt earned the account, so far or in all; else a boss's fight: what it came to, what it cost and what answers it, each a row (today's card says them as loose lines) ── */

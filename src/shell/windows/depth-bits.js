@@ -44,10 +44,11 @@ export function modeBest(row, party) {
   return row && row[first] ? { mode: first, best: row[first] } : row && row[other] ? { mode: other, best: row[other] } : { mode: first, best: null };
 }
 
-/** The Depths a page draws under `limit`, for a party that has been to Depth `been`: every one up to FULL; under a deeper limit, to the next ten well past the
+/** The Depths a page draws under `limit`, for a party that has been to Depth `been`: every one to a limit of up to WIDE (review 2026-12-31: under a limit of 60 the bar, the multipliers and
+    the guide all ended at 50); under a deeper limit, to the next ten well past the
     party, so a limit of 500 never squashes its own Depths into a corner of the bar. Pure. */
-const FULL = 50, AHEAD = 15;
-export const drawnTo = (limit, been) => Math.min(limit, Math.max(FULL, Math.ceil((been + AHEAD) / 10) * 10));
+const FULL = 50, AHEAD = 15, WIDE = 100;
+export const drawnTo = (limit, been) => (limit <= WIDE ? limit : Math.max(FULL, Math.ceil((been + AHEAD) / 10) * 10));
 
 /* the pay of the Depths the page draws */
 const within = (all, of) => (all ? Object.fromEntries(Object.entries(all).map(([k, v]) => [k, v.slice(0, of)])) : all);

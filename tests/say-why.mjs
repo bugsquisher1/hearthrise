@@ -501,7 +501,7 @@ export const REASONS = Object.freeze({
       { cond, words: "held ? held + ' · ' + t('controls.unlock')", where: 'a locked Rare\'s presses: its Unlock, in the same row, reads "Item locked · Unlock", and data-off-why says it on a press' })),
     { cond: 'sc.pending || !!held || !!why', words: 'text(sellB, why ? why', where: 'a Trait piece\'s Sell: the button reads why it is off (the store does not buy it, no more sales today)' },
     /* Equip on the hero a Rare suits (piece-suits.js): off while that hero is out hunting */
-    { cond: 'sc.pending || !!sw.off', words: 'text(onB, sw.off || sw.press)', where: 'a Trait piece\'s Equip on another hero: the press itself reads "Wenna is hunting" while she is out' },
+    { cond: 'sc.pending || !!sw.off', words: 'text(onB, sw.off || (sure', where: 'a Trait piece\'s Equip on another hero: the press itself reads "Wenna is hunting" while she is out' },
     /* a Rare's List on market (lane/market-pieces-client): off while the server's last market answer says trading is off */
     { cond: 'sc.pending || !!shut || !!held', words: "text(mkB, shut || tw('controls.list_on_market'))", where: 'a Rare\'s List on Market: the press itself reads "Trading opens with the Market" while trading is off, and data-off-why says it on a press' },
   ],

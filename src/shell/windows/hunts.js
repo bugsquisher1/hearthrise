@@ -423,7 +423,7 @@ export function patchPage(det, ctx, sc, v) {
   const hunts = !!now && !trains, first = move ? move.off : hunts ? (!page || now.huntId === r.hunt ? '' : follower ? enterOffWords(party) : typeof cs.leaveAt === 'function' && cs.leaveAt() !== null ? t('hunts.lead_leaving', { ground: huntName(now.huntId) }) : t('work.block_hunt')) : enterOffWords(party, seat, r.hunt);
   const again = !now && !sc.pending && canReplay(ctx, r, grown), only = first || ((hunts && !move) || again ? '' : outgrownWords(r, grown, party));
   if (only || trains || job) prop(enter, 'disabled', true); replayEnter(enter, again);
-  patchHolds(det, ctx, { only, yard: trains ? yard : '', job, party: !back, pending: sc.pending });
+  patchHolds(det, ctx, { only, yard: trains ? yard : '', job, party: !back, pending: sc.pending, boss: !!det.querySelector('.hw-hd-page[data-tab="boss"]') });
   prop(det.querySelector('[data-hs-act="leave-party"]'), 'hidden', now || !follower || back);
   text(det.querySelector('[data-hs-act="leave-party"]'), leaveWord(sc));
   prop(det.querySelector('[data-hs-act="party-home"]'), 'hidden', !out || !out.own.length);

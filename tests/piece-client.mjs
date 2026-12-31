@@ -65,6 +65,7 @@
 //   PC-14 A FIT ROW SAYS ITS CHANGE AGAINST THE WORN PIECE (doll.js fitDeltaHtml fitOffWhy, state.js sameAsWorn; C1-F18, C1-F19): a Rare's row
 //         its stats then its Traits, "Same stats" at the worn base; a copy of the worn piece "Same as worn" and Sell, never Equip, its slot line
 //         row's Equip off with those words; a second ring is Equip
+//   PC-17 A RARE OF ANOTHER WEAPON TYPE ASKS FIRST, saying the new role (arm-change.js wearAsk, which names the abilities it locks too); the second press puts it on, and one of the same type asks nothing (CONTROL)
 //   PC-15 A RARE IN STORAGE (1512-rare-storage.sql, 1627-rare-storage-town.sql): a stored one is out of the free pieces, so nothing sells, gives or
 //         breaks it; the slot line's Deposit and the Storage window's press each send ONE hr_piece_store for that piece and its direction in
 //         town, and nothing during a hunt, with Storage's own words; the kind and the search narrow the window's Rares; the refusal reads the same
@@ -580,6 +581,18 @@ async function pure(base) {
     if (String(ring && ring[0]) !== 'equip') out.push('PC-14 (CONTROL) a second ring beside the first offers ' + JSON.stringify(ring));
   }
 
+  /* PC-17 another weapon type asks first (review 2026-12-31: on a phone a Rare longbow went on a melee hero at one press, its abilities locked without a word) */
+  {
+    const PA = await u('src/shell/windows/inventory/piece-acts.js'), AC = await u('src/shell/arm-change.js');
+    const hero = (hunt) => csOf({ pieces: { ...SECTION, pieces: [row(B, { base: 'longbow', slot: 'weapon', traits: [{ id: 'soft_scale', rank: 1 }] }), row(E, { base: 'steel_sword', slot: 'weapon', traits: [] })] }, equipment: { weapon: 'bronze_sword' }, name: 'Bo', role: { id: 'melee_dps', weapon: 'bronze_sword' }, hunt,
+      level: { xp: 9e6, level: 60, into: 0, need: 1 }, skills: { melee: { xp: 9e6, level: 60 }, ranged: { xp: 9e6, level: 60 } } });
+    const press = (cs, id, sc) => { let sent = 0, drawn = 0; PA.actPiece({ account: {}, cs, sc }, 'wear-piece', { getAttribute: () => id }, () => { drawn += 1; }, () => { sent += 1; }, () => {}); return [sent, drawn].join(); };
+    const cs = hero(null), sc = { slot: 'weapon', pending: false }, words = AC.wearAsk(cs, PS.freePiecesOf(cs)[0], 'weapon'), first = press(cs, B, sc), said = sc.msg, second = press(cs, B, sc);
+    if (words !== 'Role Changes to Ranger.' || first !== '0,1' || said !== words || second !== '1,0') out.push('PC-17 a bow on a melee hero: ' + JSON.stringify([words, first, said, second]));
+    const same = press(cs, E, { slot: 'weapon', pending: false });
+    if (same !== '1,0') out.push('PC-17 (CONTROL) a better sword asks: ' + same);
+  }
+
   /* PC-15 */
   {
     const SR = await u('src/shell/windows/storage-rares.js'), PA = await u('src/shell/windows/inventory/piece-acts.js'), IW = await u('src/shell/intent-words.js'), DL = await u('src/shell/windows/inventory/doll.js');
@@ -623,7 +636,8 @@ const MUTANTS = [
   ['a drop is said every time', 'src/shell/piece-words.js', ".filter((p) => !told('piece:' + p.id))", '.filter(() => true)'],
   ['the sale sends its own price', 'src/session/piece-intents.js', 'p_gold: piece.sell,', 'p_gold: piece.sell + 1,'],
   ['an ok answer is read again', 'src/session/piece-intents.js', 'await cs.load(b);', 'await cs.load();'],
-  ['the return card drops the pieces', 'src/shell/windows/away.js', 'pieces: told && cs && a.session ? piecesFoundIn(cs, a.stamp ? a.stamp.s : a.session, a.at) : [],', 'pieces: [],'],
+  ['another weapon type asks nothing (PC-17)', 'src/shell/windows/inventory/piece-acts.js', '  if (asksOnce(st, st.cs, p, slot, repaint)) return;\n', ''],
+  ['the return card drops the pieces', 'src/shell/windows/away.js', 'piecesFoundIn(cs, a.stamp ? a.stamp.s : a.session, a.at).concat(', '[].concat('],
   ['the whole hunt\'s pieces are the absence\'s', 'src/session/piece-sections.js', ' && (since === undefined || p.atMs > since)', ''],
   ['the share card stands the base', 'src/shell/share-card.js', "standing: standingOf(a.piece && typeof a.piece === 'object' ? a.piece : a.item)", 'standing: standingOf(a.item)'],
   ['Equip upgrades weighs a worn piece as its base', 'src/core/upgrade-pick.js', 'if (its === null || ((traited || (!idle && carries(id, o.role))) && !enough(its))) continue;', 'if (its === null) continue;'],

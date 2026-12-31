@@ -226,6 +226,8 @@
 :root[data-ui="iron"] .cfa-facts > .cfa-says { margin-bottom: 3px; line-height: 1.15; }
 :root[data-ui="iron"] .cfa-facts > .ik-row { line-height: 1.2; }
 :root[data-ui="iron"] .cfa-foot { grid-area: 3 / 1 / 4 / 2; height: 36px; }
+:root[data-ui="iron"] .cfa-say.is-asked { font: 700 var(--t-small)/1 var(--f-ui); }
+:root[data-ui="iron"] .cfa-say.is-asked ~ [data-x="clear"] { display: none; }   /* the two answers alone, so the question fits in Portuguese and Polish too */
 :root[data-ui="iron"] .cfa-top { height: 36px; margin-bottom: 5px; }
 :root[data-ui="iron"] .cfa .cfa-big { left: 2px; top: 2px; width: 32px; height: 32px; background: none; }
 :root[data-ui="iron"] .cfa .cfa-big > .hh-icon { left: 0; top: 0; width: 32px; height: 32px; }

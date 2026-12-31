@@ -19,6 +19,9 @@ import { depositChest } from '../../open-chest.js';
 import { lateImport } from '../../../utils/late-import.js';
 import { withBagRoom } from '../../widgets/upgrade-line.js';
 import { pieceName } from '../../piece-words.js';
+import { asksFirst } from '../../armed-ask.js';
+import { wearAsk } from '../../arm-change.js';
+import { handsKey } from './state.js';
 import { storeOffWhy } from '../../storage-model.js';
 import { salvageRares, salvages, yieldOf } from '../../../session/salvage.js';
 import { busyWords, gotWords } from '../../salvage-words.js';
@@ -43,15 +46,25 @@ export function putOn(account, cs, p, slot) {
   return withBagRoom(account, cs, () => wearPiece(account, cs, p, slot));
 }
 
+/* A Rare of another weapon type locks abilities of the bar, and may change the hero's role: the first press says so, the second puts it on, as a plain
+   weapon's does (review 2026-12-31, on a phone: a tank's sword gave way to a bow at one press of Equip). True when it only asked. */
+function asksOnce(st, cs, p, slot, repaint) {
+  const words = wearAsk(cs, p, slot);
+  if (!asksFirst(st.sc, words ? { key: handsKey(slot, p.id), words } : null, 'slot')) return false;
+  repaint();
+  return true;
+}
+
 /** Wear a free piece in `slot`: ONE intent (putOn), unless the server's sections already say it would be refused (gear-gate.js). The slot
     carries the pending mark until the answer's envelope lands; the doll shows the piece only from it.
     @returns {undefined} */
-function wearPieceIn(st, slot, id, send, say) {
+function wearPieceIn(st, slot, id, send, say, repaint) {
   const sc = st.sc, p = heldPiece(st, id);
   if (sc.pending || !p) return;
   const why = wearBlock(st.cs, p.base, slot, p.id);
   if (why) { say(why, 'slot'); return; }
   sc.sellPiece = null; sc.givePiece = null; sc.salvPiece = null;
+  if (asksOnce(st, st.cs, p, slot, repaint)) return;
   const hunt = huntGear(st.cs);
   sc.wearing = { slots: [slot], items: [] };
   send(async () => { try { return await putOn(st.account, st.cs, p, slot); } finally { sc.wearing = null; } }, t('bag.equipping'), hunt ? () => t('bag.hunt_goes_on') : null, 'slot');
@@ -59,7 +72,7 @@ function wearPieceIn(st, slot, id, send, say) {
 
 /** EQUIP ON THE HERO IT SUITS (doll.js pieceSuitWords): the same ONE intent (putOn), sent for that hero of the account; the server's refusal is said as its own. The viewed hero's row answers.
     @returns {undefined} */
-function wearPieceOn(st, id, send, say) {
+function wearPieceOn(st, id, send, say, repaint) {
   const sc = st.sc, p = heldPiece(st, id);
   const suit = p ? suitOf(st, p) : null;
   if (sc.pending || !suit || suit.mine) return;
@@ -68,6 +81,7 @@ function wearPieceOn(st, id, send, say) {
   const hunt = huntGear(suit.cs);
   if (why) { say(why, 'slot'); return; }
   sc.sellPiece = null; sc.givePiece = null; sc.salvPiece = null;
+  if (asksOnce(st, suit.cs, p, slot, repaint)) return;
   send(() => putOn(st.account, suit.cs, p, slot), t('bag.equipping'), () => (hunt ? t('bag.hunt_goes_on') : t('bag.piece_worn_on', { name: suit.name })), 'slot');
 }
 
@@ -122,8 +136,8 @@ function lockPieceAt(st, id, send) {
     caller's `send`, handed up). */
 export function actPiece(st, action, el, repaint, send, say) {
   const id = el.getAttribute('data-piece');
-  if (action === 'wear-piece') return wearPieceIn(st, st.sc.slot, id, send, say) || true;
-  if (action === 'wear-piece-on') return wearPieceOn(st, id, send, say) || true;
+  if (action === 'wear-piece') return wearPieceIn(st, st.sc.slot, id, send, say, repaint) || true;
+  if (action === 'wear-piece-on') return wearPieceOn(st, id, send, say, repaint) || true;
   if (action === 'sell-piece') return sellPieceAt(st, repaint, id, send) || true;
   if (action === 'lock-piece') return lockPieceAt(st, id, send) || true;
   if (action === 'store-piece') return storePieceAt(st, id, send, say) || true;

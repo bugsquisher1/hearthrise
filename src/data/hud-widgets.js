@@ -75,7 +75,7 @@ export const HUD_WIDGETS = Object.freeze([
   Object.freeze({
     id: 'events', label: 'Live events', about: 'Events on now or starting soon', layer: 'world', anchor: 'tl', dx: 4, dy: 12,
     min: Object.freeze([120, 26]), opacity: 1, visible: true, removable: true, when: 'always',
-    below: Object.freeze(['party']), section: 'live_events',
+    below: Object.freeze(['party', 'boss-bar']), section: 'live_events',
     iron: Object.freeze({ anchor: 'br', dx: 6, dy: 190 }), slim: 272,
     phone: Object.freeze({ dx: 12, dy: 12 }),
   }),
@@ -110,11 +110,12 @@ export const HUD_WIDGETS = Object.freeze([
     below: Object.freeze(['analyzer', 'hunt-topbar']),
     phone: Object.freeze({ visible: false, dx: 4, dy: 4 }),
   }),
-  /* A boss's bar, under the hunt bar: a called boss's, or a ground's boss with lines while he is fought. Otherwise it is quiet and takes no room (widgets/boss-bar.js). */
+  /* A boss's bar, under the hunt bar: a called boss's, or a ground's boss with lines while he is fought. Otherwise it is quiet and takes no room (widgets/boss-bar.js).
+     On a phone it stands at the left edge, under the Party plate: under the hunt bar it lay over the boss himself (reviews, 2026-12-31). */
   Object.freeze({
     id: 'boss-bar', label: 'Boss bar', about: 'A boss\'s HP during the fight', layer: 'world', anchor: 'tc', dx: 0, dy: 56,
     min: Object.freeze([320, 40]), opacity: 1, visible: true, removable: true, when: 'hunt',
-    below: Object.freeze(['hunt-topbar']), phone: Object.freeze({ dy: 44 }),
+    below: Object.freeze(['party', 'hunt-topbar']), phone: Object.freeze({ anchor: 'tl', dx: 4, dy: 4 }),
   }),
   Object.freeze({
     /* Shown in town too, so the bar is set up before leaving (its vitals show only in a hunt). */

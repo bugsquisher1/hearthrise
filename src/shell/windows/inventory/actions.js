@@ -73,6 +73,7 @@ import { actPlanCopy } from './plan-copy.js';
 import { text, attr } from '../../../render/paint.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { armAsk, askStands, dropAsk, leaveAsks } from '../../armed-ask.js';
+import { wearAsk } from '../../arm-change.js';
 import { huntEquip } from '../../../session/hunt-equip-intents.js';
 import { actImbue, actCarry, keyCarry, actReroll, actGive, actCacheDoor, actBagDoor, partTypeOf } from './slot-doors.js';
 import { depositChest } from '../../open-chest.js';
@@ -150,7 +151,6 @@ function say(st, repaint, msg, at) {
   repaint();
 }
 
-
 /* The equip, then the bar it left moves behind on (bar-assign.js). The gear changed either way; a bar the server would not restate is the answer the window's line says. */
 async function equipAndTidy(account, cs, ops) {
   const ans = await withBagRoom(account, cs, () => cs.edgeIntent('equip', { equip: ops }));
@@ -177,10 +177,10 @@ function wear(st, repaint, slot, id, at) {
   }
   const ops = equipOps(slot, id, st.eq, { bag: bagOf(st.cs), skills: skillsOf(st.cs) });
   /* The other hand comes off (two-handed): the first press says which, the second wears it (QA pass 3). */
-  const dropped = handsDropped(slot, ops, st.eq);
-  if (dropped && !askStands(sc, handsKey(slot, id))) {
+  const dropped = handsDropped(slot, ops, st.eq), locks = wearAsk(st.cs, id, slot);   // ...and another weapon type says what it locks (review 2026-12-31)
+  if ((dropped || locks) && !askStands(sc, handsKey(slot, id))) {
     sc.menu = null;
-    armAsk(sc, handsKey(slot, id), t('bag.unequips_hands', { item: itemName(dropped) }), at || null);
+    armAsk(sc, handsKey(slot, id), [locks, dropped ? t('bag.unequips_hands', { item: itemName(dropped) }) : ''].filter(Boolean).join(' '), at || null);
     repaint();
     return Promise.resolve({ ok: false, error: 'armed' });
   }

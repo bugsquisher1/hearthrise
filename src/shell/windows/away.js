@@ -163,6 +163,8 @@ export function awayBlockOf(cs, a) {
       if (loops.length) rest = { head: now.freeSaid ? '' : t('away.rest_head'), loops: loops.map((l) => ({ go: l.go, label: l.label })) };
     }
   } else if (now) why = now.stamina ? t('away.card_still_stamina', { time: now.stamina }) : t('away.card_still');
+  /* it died and was sent back to the hunt (../away-recap.js cameBackFrom): the death and the return stand before what the hunt does now */
+  if (f.cameBack && now) { when = sentences([f.after, why, when]); why = f.died; }
   /* THE CAUSE LINE (lane R5, ../hunt-report.js causeLine): on a Danger scale ground, where the hunt held and why it fell back, the hunt's
      own card's facts or the open hunt's read now (summary-recorder.js depthFactsOf); '' off the scale. THE EARNED LINE follows it (lane/gold-per-hour,
      ../hunt-report.js earnedLine): the server's gold an hour and supplies an hour for that session, beside the Hunts window's estimate */
@@ -174,7 +176,7 @@ export function awayBlockOf(cs, a) {
   /* a job's place is the job (its row under Details names it as a hunter's names its ground; its words are the card's row) */
   return { name: f.name || '', place: a.work ? f.job || '' : f.place || '', result, best: told && f.best ? f.best : null, why, cause, ledger, when, stamina, go, label,
     /* the Trait pieces the absence found (the server's `pieces` section: the rows of the stamp's hunt since, found by this hero) */
-    pieces: told && cs && a.session ? piecesFoundIn(cs, a.stamp ? a.stamp.s : a.session, a.at) : [],   // an unopened one is the square's (away-iron.js)
+    pieces: told && cs && a.session ? piecesFoundIn(cs, a.stamp ? a.stamp.s : a.session, a.at).concat(f.cameBack ? piecesFoundIn(cs, a.session, a.at) : []) : [],   // an unopened one is the square's (away-iron.js)
     /* the Inner Flame: what this hunt burned and the Rare chance it rolled at (flameLine) */
     flame: told && cs && a.session ? flameLine(flameHuntOf(cs, a.session), a.stamp) : '',
     built: builtLine(builtWhileAway(cs, a)),

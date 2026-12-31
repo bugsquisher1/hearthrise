@@ -438,7 +438,7 @@ async function checks(overrides, shots, opts = {}) {
         if (!/^Equip \|/.test(await prim())) fails.push('CP-WORDS CONTROL: the bow reads ' + JSON.stringify(await prim()));
         await press(page, I + '.hw-pick [data-hs-act="primary"]', 'CP-TWICE', { dbl: true, ms: 500 });
         if (equips()) fails.push('CP-TWICE a double-click on Equip took the shield off');
-        if (!/^Confirm \| This unequips .*Press Confirm to equip\.$/.test(await prim())) fails.push('CP-WORDS a two-handed Equip that has asked reads ' + JSON.stringify(await prim()));
+        if (!/^Confirm \| Role Changes to Ranger\. This unequips .*Press Confirm to equip\.$/.test(await prim())) fails.push('CP-WORDS a two-handed Equip that has asked reads ' + JSON.stringify(await prim()));
         for (const ms of [30, 500]) {
           await reopen(page, 'inventory', 'b', ms);
           await page.waitForTimeout(150);

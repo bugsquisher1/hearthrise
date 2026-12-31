@@ -34,7 +34,8 @@ import { huntEquipOf } from '../../../session/hunt-equip-sections.js';
 import { storeOffWhy } from '../../storage-model.js';
 import { whyLine } from '../../widgets/why-line.js';
 import { levelOf } from '../../../session/character-sections.js';
-import { equipWord } from './state.js';
+import { equipWord, handsKey } from './state.js';
+import { askStands } from '../../armed-ask.js';
 import { showHtml, showTip } from '../item-tip.js';
 import { pieceDemandOf } from '../../market-demand.js';
 import { t } from '../../../render/player-text.js';
@@ -433,11 +434,13 @@ function patchPieceFits(line, st, ctx, o) {
       text(li.querySelector('.hw-fit-from'), [p.stored ? t('bag.store_in_storage') : '', sw.line, fit.from].filter(Boolean).join(' · '));
       const onB = li.querySelector('[data-hs-act="wear-piece-on"]');
       prop(onB, 'hidden', !sw.press);
-      text(onB, sw.off || sw.press);   // off, the press itself reads why ("Wenna is hunting")
+      const onSlot = suit ? suit.slot || pieceSlotOf(p) : null, sure = !!onSlot && !suit.mine && askStands(sc, handsKey(onSlot, p.id));
+      text(onB, sw.off || (sure ? t('controls.sure') : sw.press));   // off, the press itself reads why ("Wenna is hunting")
       cls(onB, 'is-primary', !!sw.press && !sw.off);
       prop(onB, 'disabled', sc.pending || !!sw.off);
       attr(onB, 'data-off-why', sw.off && onWhy);
       const wearB = li.querySelector('[data-hs-act="wear-piece"]');
+      text(wearB, sure ? t('controls.equip') : equipWord(sc, sc.slot, p.id));   // the answer to what it locks (piece-acts.js asksOnce)
       prop(wearB, 'disabled', sc.pending || off || short);
       attr(wearB, 'data-off-why', short ? need.text : rule || null);
       /* Deposit is in town, as a stack's is (1627-rare-storage-town.sql) */

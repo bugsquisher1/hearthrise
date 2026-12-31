@@ -6,7 +6,8 @@
 // the hunt's own leave, as the Training window's (training-intents.js stopTraining, kept off the first load). Neither asks first there, nor here. Start is then the player's to press.
 //   holdsHtml()                              the lines (built once, in the foot)
 //   yardHold(cs, hunt)                       "Fingerguns is training. Stop the training first.", or ''; with `hunt` set as its next hunt, that it starts after. Pure
-//   patchHolds(det, ctx, v)                  v: { only (a reason no press here ends: said alone), yard, job, party (a party's start), pending }
+//   patchHolds(det, ctx, v)                  v: { only (a reason no press here ends: said alone), yard, job, party (a party's start), pending, boss (its Boss tab is open:
+//                                            no Start Without, which starts the ground's own hunt: review 2026-12-31) }
 //   stopJobWords(cs, peers, party)          the Stop Job press's words for another door held by a job (Training, the Tower, the Catacombs), or '' with no own job to end. Pure
 //   doorHolds(cs, peers)                     the same for a door that takes every hero of the party or none (the Tower, the Catacombs): a line a reason, naming every own hero it holds. Pure
 //   actStopYard(ctx, sc, repaint)            its Stop Training: every one of them
@@ -67,7 +68,7 @@ export function patchHolds(det, ctx, v) {
   const done = allDone(heroes);
   line(first, v.only || yard, yard && !leaves(cs) ? t('training.press_stop') : '');
   line(second, v.only ? '' : v.job, pressWords(heroes));
-  const rest = v.party && !done ? startsWithout(cs, heroes) : [], without = second.lastElementChild, who = (h) => nameOf(h) || t('away.your_hero');
+  const rest = v.party && !v.boss && !done ? startsWithout(cs, heroes) : [], without = second.lastElementChild, who = (h) => nameOf(h) || t('away.your_hero');
   if (rest.length) text(second.firstElementChild, t('work.block_without_why', { count: rest.length, list: andWords(rest.map(who)) }));   // two ways on, so no "Stop their jobs first"
   cls(second, 'is-two', rest.length > 0);
   prop(without, 'hidden', !rest.length);

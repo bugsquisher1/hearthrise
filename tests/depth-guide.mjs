@@ -82,6 +82,11 @@ async function rules(base) {
   for (const n of [SAFE_DEPTH + 1, SAFE_DEPTH]) { G.patchDanger(b, some, n); shows.push(!!b.textContent, press.hasAttribute('title')); }
   if (shows.join() !== 'true,true,false,false') bad('DG-8', 'the plate shows', shows);
 
+  /* ...and a phone's ground page and the Book, which a press on the name opens, say what it does (review 2026-12-31) */
+  const { dangerLine } = await at('src/shell/windows/danger-words.js'), lines = Object.keys(GROUND_DANGER).map(dangerLine);
+  if (lines.some((l) => !/^[^.]+, Depth \d+\+\. .+\.$/.test(l) || /[{}]/.test(l)) || new Set(lines).size < 2 || dangerLine('mill_cellar_none')) bad('DG-8', 'a ground says of its danger', lines);
+  if (!/if \(dangerLine\(hunt\)\) R\.append\(/.test(await readFile(join(base, 'src/shell/windows/book-iron/page-depth.js'), 'utf8'))) bad('DG-8', 'the Book opens on a page that never names it', 0);
+
   /* DG-9 the death card's Details name the Depth of this death, never an older one's on the same ground */
   const { fellAt } = await at('src/shell/windows/death-iron.js'), T = 1_800_000_000_000, gone = { read: (k) => (k === 'danger' ? { deaths: { mosslight_glade: [30, T] } } : undefined) };
   const fell = [{ hunt: 'mosslight_glade', atMs: T + 5000 }, { hunt: 'mosslight_glade', atMs: T + 3600000 }, { hunt: 'the_slake', atMs: T }, { hunt: null, atMs: T }].map((r) => fellAt(gone, r)).join();
@@ -104,6 +109,8 @@ const MUTANTS = [
   ['DG-5', 'src/shell/widgets/depth-glow.js', 'if (!ok || held', 'if (held'],
   ['DG-8', 'src/shell/widgets/depth-glow.js', 'depth > SAFE_DEPTH ? groundDangerOf(hunt)', 'depth > 0 ? groundDangerOf(hunt)'],
   ['DG-8', 'src/shell/widgets/depth-glow.js', "attr(press, 'title', d ? d.tip : null)", "attr(press, 'title', 'x')"],
+  ['DG-8', 'src/shell/windows/book-iron/page-depth.js', 'if (dangerLine(hunt)) R.append(', 'if (false) R.append('],
+  ['DG-8', 'src/shell/windows/danger-words.js', "dangerSays(hunt) + '. ' + about(hunt)", 'dangerSays(hunt)'],
   ['DG-9', 'src/shell/windows/death-iron.js', '|| Math.abs(last.at - row.atMs) > 120000', ''],
   ['DG-6', 'src/shell/widgets/depth-glow.js', "goTo('wiki', { tab: 'grounds', find: 'depth' })", "goTo('hunts', { tab: 'mill_cellar', find: null })"],
 ];

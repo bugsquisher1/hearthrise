@@ -563,9 +563,11 @@ async function checks(overrides, shots, opts) {
         if (!(await max(25)) || (await read()).lit !== '25' || (await read()).own || (await seen(page, '.hf-pen'))) fails.push('HU-26 at Depth 25 nobody dies, and the page says else: ' + JSON.stringify(await read()));
         await by(-1, 7);   // no lower than 20
         if (!(await max(20))) fails.push('HU-26 the lowest Depth Limit ' + JSON.stringify(await read()));
-        /* (past Depth 50 the bar draws the party's own stretch, not every Depth to the limit: depth-bits.js drawnTo) */
+        /* (past Depth 100 the bar draws the party's own stretch, not every Depth to the limit: depth-bits.js drawnTo) */
         /* the number itself is typed: Enter saves it, one past the scale is its end, and none puts the one that stands back */
         const box = W + '.hw-limit .hh-step-val', type = async (v) => { await page.click(box, { clickCount: 3 }); await page.keyboard.type(v); await page.keyboard.press('Enter'); }, value = () => page.evaluate((q) => document.querySelector(q).value, box);
+        await type('60');   // drawn to its end: the bar, the multipliers and the guide stopped at 50 (review 2026-12-31)
+        if (!(await max(60))) fails.push('HU-26 a Depth Limit of 60 is drawn to ' + JSON.stringify(await read()));
         await type('180');
         if (!(await max(50)) || (await value()) !== '180' || !(await wait(page, (w) => /^\s*18$/.test(document.querySelector(w + '[data-read="deep"] b').textContent), W, 4000))) fails.push('HU-26 a Depth Limit typed ' + JSON.stringify([await value(), await read()]));
         const long = await read(), marks = await page.evaluate((w) => [...document.querySelectorAll(w + '.hd-depth .dp-ends > span')].map((e) => { const b = e.getBoundingClientRect(); return [e.textContent, b.left, b.right]; }), W);
@@ -765,6 +767,14 @@ async function checks(overrides, shots, opts) {
         return { says: row.querySelector('p').innerText, press: b.innerText.trim(), tip: b.title, cut: [...row.children].filter((e) => { const r = e.getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 || r.right > win.right + 1 || r.bottom > win.bottom; }).length }; }, go);
       await shot(page, 'hunts-iron-without-' + lang);
       if (!/Brannoc/.test(read.says) || !/Maela/.test(read.says) || !/2/.test(read.press) || (/^(en|today)$/.test(lang) && (read.press.toLowerCase() !== 'start without 2 heroes' || read.says !== 'Brannoc and Maela are working.')) || !read.tip || read.cut) fails.push(at + 'the way out reads ' + JSON.stringify(read));
+      /* on its Boss tab the press is gone: it starts the ground's own hunt, not the boss (review 2026-12-31) */
+      if (!old && lang === 'en') {
+        const tab = async (id) => { await page.click(W + '.hw-hd-tabs [data-tab="' + id + '"]', { timeout: 4000 }); await page.waitForTimeout(500); return page.$eval(go, (b) => b.getClientRects().length > 0); };
+        const there = await pick(page, 'coppercap_warrens') && await tab('overview'), boss = await tab('boss');
+        await tab('overview');
+        if (!there || boss || !(await pick(page, 'mosslight_glade'))) fails.push(at + 'the Boss tab offers a start of the normal hunt: ' + JSON.stringify([there, boss]));
+        await page.waitForTimeout(500);
+      }
       const from = s.calls.length;
       await page.click(go, { timeout: 4000 });
       for (let i = 0; i < 80 && !s.calls.slice(from).some((c) => c.name === 'hr_hunt_party_start'); i++) await page.waitForTimeout(100);
@@ -1373,6 +1383,7 @@ const MUTANTS = [
   ['HU-54 room in Storage is not counted', 'src/shell/windows/company-pane.js', "(lootRoomOf(h) || {}).near", "(lootRoomOf(h) || {}).used > 80"],
   ['HU-53 a party just formed starts on the advice', 'src/shell/windows/hunt-scratch.js', 'if (own && !PARTY_SCRATCH.has(party.id))', 'if (false)'],
   ['HU-16 the longest ground is cut beside a wide scrollbar', 'src/styles/hunts-iron.css', 'letter-spacing: .02em; color: var(--k-value); white-space: normal;', 'letter-spacing: .02em; color: var(--k-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;'],
+  ['HU-30 the Boss tab starts the normal hunt without them', 'src/shell/stop-jobs.js', 'v.party && !v.boss && !done', 'v.party && !done'],
   ['HU-30 the party waits for its heroes at jobs', 'src/shell/stop-jobs.js', "!heroes.includes(cs) ? heroes : [];", "false ? heroes : [];"],
   ['HU-30 the heroes leave and nobody starts', 'src/shell/stop-jobs.js', "if (r && r.ok) go(true);", ""],
   ['HU-30 the press looks for a Start the hero on screen does not have', 'src/shell/windows/hunts.js', "(left) => enterOn(on, left)", "() => enterOn(on)"],

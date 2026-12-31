@@ -7,6 +7,7 @@
 //   armAsk(row, item)    { move, locks } when putting it on changes the hero's role or locks an ability: such a press asks first; else null
 //   armRows(row, item)   the Hunt Report's rows of it, [label, value, tone]: another weapon type, unless the role's own row says so, and how many abilities it locks
 //   askWords(ask)        the line such a press asks with
+//   wearAsk(cs, item, slot)   that line for `item` put on hero `cs` in `slot`, '' when nothing asks or in a hunt, whose own rules hold the weapon type
 // Pure over the server's own sections: a slot switched Off never fires, so it is not counted.
 // ════════════════════════════════════════════════════════════════════════
 import '../data/text/late/details.js';
@@ -14,7 +15,8 @@ import { ITEMS } from '../data/items.js';
 import { disciplineOf, wornRoleKey } from '../data/hunt-roles.js';
 import { settingsOf } from '../session/hunt-sections.js';
 import { moveOffWeapon } from './bar-draft.js';
-import { roleMove, setAfter } from './item-verdicts.js';
+import { heroFacts, itemOf, roleMove, setAfter, verdictFor } from './item-verdicts.js';
+import { huntGear } from './gear-gate.js';
 import { abilityName } from './widgets/bits.js';
 import { roleName } from './role-name.js';
 import { listWords, whole } from '../render/format.js';
@@ -40,3 +42,8 @@ export function armRows(row, item) {
 }
 
 export const askWords = (ask) => [ask.move ? t('details.role_to', { role: roleName(ask.move.to) }) : '', ask.locks.length ? t('details.locks') + ': ' + listWords(ask.locks) : ''].filter(Boolean).join(' · ');
+
+export function wearAsk(cs, item, slot) {
+  const me = !item || huntGear(cs) ? null : heroFacts(cs), it = me && itemOf(item), ask = it && armAsk(verdictFor(it, me, slot), it);
+  return ask ? askWords(ask) + '.' : '';
+}

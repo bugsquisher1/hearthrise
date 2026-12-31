@@ -2234,6 +2234,24 @@ async function runTests(mods) {
       wc.destroy();
     });
 
+    ta('R3w a hero that died and was sent back to its party\'s hunt is on the return: the death, the return, and the gold of both hunts (review 2026-12-31)', async () => {
+      const server = { rpc: async () => ({ ok: true, body: { ok: true, hunt_ms: 6 * H, session: {}, hero: { kills: 400, coins: 2600, waste: 900, loot: { bones: 50 } } } }) };
+      const back = () => Object.assign(yard({ died: true }), { hunt_after: null, hunt: { session_id: S2, hunt_id: 'mosslight_glade', ended: false, session: {}, hero: {}, pose: { units: [] } },
+        hunt_analyzer: { session_id: S2, hunt_ms: 6 * H, session: {}, hero: { kills: 300, coins: 1200, waste: 200, loot: {} } } });
+      const cs = heroOf(back(), STAMP, T0 + 13 * H), centre = centreWith(cs, server);
+      await tick();
+      const line = awayLine(centre);
+      ok(line && line.facts.cameBack && line.facts.name === 'Ashwick' && line.facts.died && line.facts.after === 'Ashwick returned to Mosslight Glade.', 'the hero is not on the return: ' + JSON.stringify(line && line.facts));
+      eq([line.facts.looted, line.facts.paid, line.facts.gold, line.facts.kills], [2500 + 1200, 850 + 200, 2650, 690], 'the gold and kills of both its hunts');
+      const block = AW.awayBlockOf(cs, line);
+      ok(block.why === line.facts.died && /^Ashwick returned to Mosslight Glade\. /.test(block.when), 'its row reads ' + JSON.stringify([block.why, block.when]));
+      centre.destroy();
+      /* a second death between them: a hunt nobody read, so no figure, and the hero still stands there */
+      const twice = back(); twice.death_log.unshift({ ...twice.death_log[0], id: 10, at: iso(T0 + 8 * H), session: '33333333-3333-4333-8333-333333333333' });
+      const late = AR.awayRecapFrom(Object.assign(cs, { env: twice }), STAMP);
+      eq([late.facts.gold, late.facts.kills, late.facts.name], [null, null, 'Ashwick'], 'a hunt between them that nobody read');
+    });
+
     t('R3l a death during the absence offers the death popup\'s Bless Again on the away card while the hero lacks one (post-patch audit B5)', () => {
       /* THE BROWSER CLOSED, the yard took over from a hunt that died: three Blessings used up */
       const cs = heroOf(Object.assign(yard({ died: true }), { blessings: blessed(false) }), STAMP, T0 + 13 * H);
@@ -2738,7 +2756,11 @@ const MUTANTS = [
   /* R3k-R3m: the post-patch audit's return findings (2026-11-18 v0.2.139 B4 B5 B3) */
   { test: 'R3k', file: 'src/shell/away-recap.js', from: '  const a = over ? pastHuntOf(cs, was.s) : analyzerOf(cs);', to: '  const a = over ? null : analyzerOf(cs);' },
   /* R3k (post-140 audit C3): the yard that took over is out of the Gold; a fee the server has not said is no Gold, never a short figure */
-  { test: 'R3k', file: 'src/shell/away-recap.js', from: '  const gold = goldOf(was, a, over ? yardPaidOf(cs, h) : 0);', to: '  const gold = goldOf(was, a);' },
+  { test: 'R3k', file: 'src/shell/away-recap.js', from: 'goldOf(was, a, over && !back ? yardPaidOf(cs, h) : 0, again);', to: 'goldOf(was, a);' },
+  /* R3w (review 2026-12-31): a hero that died and was sent back is on the return */
+  { test: 'R3w', file: 'src/shell/away-recap.js', from: 'back = over ? cameBackFrom(cs, was, h) : null;', to: 'back = null;' },
+  { test: 'R3w', file: 'src/shell/away-recap.js', from: 'yardPaidOf(cs, h) : 0, again);', to: 'yardPaidOf(cs, h) : 0);' },
+  { test: 'R3w', file: 'src/shell/windows/away.js', from: '  if (f.cameBack && now) {', to: '  if (false) {' },
   { test: 'R3k', file: 'src/session/training-sections.js', from: "  return tr.lastStop && tr.lastStop.session === h.sessionId ? tr.lastStop.paid : null;", to: '  return tr.lastStop ? tr.lastStop.paid : 0;' },
   { test: 'R3k', file: 'src/shell/result-block.js', from: "    const sub = yard ? t(", to: "    const sub = false ? t(" },
   /* R3m (post-140 audit C9): the reserve line claims no cause */
@@ -2804,7 +2826,7 @@ const MUTANTS = [
   { test: 'R3', file: 'src/shell/away-recap.js', from: "cameHomeWords(h.endReason, h.endBy, h.endWhy, name) || STAMINA_WORDS", to: "STAMINA_WORDS" },
   { test: 'R3', file: 'src/shell/away-recap.js', from: "|| STAMINA_WORDS[h.endReason] || endLabel(h.endReason))", to: "|| endLabel(h.endReason))" },
   { test: 'R3', file: 'src/shell/away-recap.js', from: "return r.back === session ? false :", to: "return" },
-  { test: 'R3', file: 'src/shell/away-recap.js', from: '  if (over && !yardTookOver(cs, was, h)) return null;', to: '' },
+  { test: 'R3', file: 'src/shell/away-recap.js', from: '  if (over && !back && !yardTookOver(cs, was, h)) return null;', to: '' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: "'away:' + was.s.replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 64) + ':' + was.at", to: "'away:' + was.s.replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 64) + ':' + was.xp" },
   { test: 'R3', file: 'src/shell/away-recap.js', from: '} else if (!force && was && was.s === next.s && (was.lv === next.lv || !Number.isSafeInteger(was.lv)) && next.at - was.at < Math.min(awayMinMsOf(cs, null), (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS))) return false;', to: '}' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'Math.min(awayMinMsOf(cs, null), (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS))', to: 'Math.min(awayMinMsOf(cs, null), STAMP_EVERY_MS)' },

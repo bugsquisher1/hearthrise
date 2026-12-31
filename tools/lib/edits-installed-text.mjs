@@ -5,7 +5,7 @@
 //
 // THE RULE. What a migration RUNS is its own statements, its do-blocks and the helpers it makes. If any of that reads installed text and any
 // of that executes text it built, the file edits a function, however many blocks, helpers or tables the text went through on the way. A
-// function the file leaves in the database runs later, not now, so it counts only when it reads installed text itself.
+// function the file leaves in the database counts too: when it reads installed text, or when it executes what it is handed.
 // Writing to pg_proc is an edit by itself.
 //
 // WHAT STAYS LEGAL. A self-check that reads a body. `execute` of plain words. `execute` of one statement that begins with a verb that cannot
@@ -47,7 +47,7 @@ export function lex(sql) {
 }
 
 const READS = /\bpg_get_function(?:def|_sqlbody)\b|\bprosrc\b|\bprosqlbody\b|\broutine_definition\b/i;
-const SAFE = /^(?:grant|revoke|alter\s+(?:table|index|sequence|view|type|role|default|publication|policy)|comment|create\s+(?:unique\s+)?(?:index|table|temp|policy|trigger|type|sequence|role)|drop|truncate|analyze|vacuum|lock|insert|delete|select|with|set|refresh|cluster|reindex)\b/i;
+const SAFE = /^(?:grant|revoke|alter\s+(?:table|index|sequence|view|type|role|default|publication|policy)|comment|create\s+(?:unique\s+)?(?:index|table|temp|policy|trigger|type|sequence|role)|drop|truncate|analyze|vacuum|lock|insert|delete|select|with|set|update|refresh|cluster|reindex)\b/i;
 
 /** Pieces of a name put back together: 'pg_get_function'||'def(' is pg_get_functiondef( . */
 const joined = (s) => s.replace(/'\s*\|\|\s*'/g, '');
@@ -69,8 +69,8 @@ function builds({ text, code }) {
     /* the same in dollar quotes; what those words execute is looked at in its own turn */
     const d = /^\s*\(*\s*(\$\w*\$)/.exec(code.slice(from)), shut = d ? code.indexOf(d[1], from + d[0].length) : -1;
     if (shut > 0 && /^\s*\)*\s*(?:;|into\b|using\b)/i.test(code.slice(shut + d[1].length))) continue;
-    const first = /^(?:format\s*\(\s*)?e?'\s*([\s\S]*)/i.exec(said);
-    const second = (said.match(/'(?:[^']|'')*'/g) || []).some((l) => l.includes(';'));
+    const first = /^(?:format\s*\(\s*)?(?:e?'|\$\w*\$)\s*([\s\S]*)/i.exec(said);
+    const second = (said.match(/'(?:[^']|'')*'/g) || []).some((l) => l.includes(';')) || /\bchr\s*\(/i.test(words); // a second statement, or a sign spelled by number
     if (first && SAFE.test(first[1]) && !second) continue;
     return true;
   }
@@ -81,8 +81,10 @@ function builds({ text, code }) {
 export function parts(sqlText) {
   let { text } = lex(String(sqlText).replace(/\r/g, ''));
   /* a do-block or a body in single quotes is the same code: its quotes are opened first */
-  text = text.replace(/\b(do(?:\s+language\s+\w+)?|as)(\s*)'((?:[^']|'')*)'/gi, (all, word, gap, body) => (
-    /;|\bselect\b/i.test(body) ? `${word} $unquoted$${lex(body.replace(/''/g, "'")).text}$unquoted$` : all));
+  text = text.replace(/\b(do(?:\s+language\s+\w+)?|as)\s*(?:'((?:[^']|'')*)'|e'((?:[^'\\]|\\[\s\S]|'')*)')/gi, (all, word, plain, escaped) => {
+    const body = plain ?? escaped.replace(/\\n/g, '\n').replace(/\\([\s\S])/g, '$1');
+    return /;|\bselect\b/i.test(body) ? `${word} $unquoted$${lex(body.replace(/''/g, "'")).text}$unquoted$` : all;
+  });
   /* looked for in the code, so words inside a string that happen to make a function are not taken for one */
   const { code } = lex(text), kept = [];
   let now = '', at = 0;
@@ -107,8 +109,9 @@ export function parts(sqlText) {
 export function editsInstalledText(sqlText) {
   const { now, kept } = parts(sqlText), run = lex(joined(now));
   if (/\b(?:update|insert\s+into|delete\s+from|merge\s+into)\s+(?:only\s+)?(?:pg_catalog\.)?pg_proc\b/i.test(run.text)) return 'it writes to pg_proc';
-  const makes = builds(run), reader = kept.find((k) => READS.test(joined(k.body)));
+  const makes = builds(run), runner = kept.find((k) => builds(lex(joined(k.body)))), reader = kept.find((k) => READS.test(joined(k.body)));
   if (READS.test(run.text) && makes) return 'it reads installed text and executes text it built';
-  if (reader && (makes || builds(lex(joined(reader.body))))) return `${reader.name}, which it makes, reads installed text, and it executes text it built`;
+  if (READS.test(run.text) && runner) return `it reads installed text, and ${runner.name}, which it makes, executes what it is handed`;
+  if (reader && (makes || runner)) return `${reader.name}, which it makes, reads installed text, and it executes text it built`;
   return '';
 }

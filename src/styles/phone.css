@@ -116,6 +116,7 @@
 :root[data-phone] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer:not(.is-min) > .hs-coach-text { max-height: max(60px, 100dvh - 400px); overflow-y: auto; }
 :root[data-phone] #app :is(.is-coach-waiting, .is-coach-waiting > .hs-launchers) > .hs-pointer { visibility: visible; }   /* the page's foot is its place, whatever it speaks of */
 :root[data-phone] .hs-pointer::before { display: none; }
+:root[data-phone] .app :is(.hs-widget.is-hunt-topbar, .hs-launchers) > .hs-pointer.is-min:not(#hs-none) { right: auto; width: max-content; max-width: calc(100vw - 16px); }   /* folded, it is as wide as its words */
 :root[data-phone]:not([data-sheet="hunt"], [data-sheet="menu"]) .is-short-room > .hs-pointer:not(.is-min) { display: grid; }   /* a notice never takes its room here */
 :root[data-phone]:is([data-sheet="hunt"], [data-sheet="menu"]) #app :is(.hs-widget, .hs-launchers) > .hs-pointer { display: none; }   /* a page-wide lesson too (shell.css .is-middle): it lay over the Menu's last row */
 /* over the hero's sheet it stands at the page's head: it says what to press in the sheet */

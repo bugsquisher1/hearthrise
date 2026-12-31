@@ -12,6 +12,7 @@
 //   PN-6  the Depth Guide opens as a page: three leaves, each read to its end, and Close
 //   PN-7  Equipment Comparison is a sheet from the foot, its four columns inside it, and a press above puts it away
 //   PN-8  Recruit Heroes, a cache and Configure Action are pages, not framed windows; the first Talent Tree is chosen from three side by side, nothing cut
+//   PN-9  the Tower is one page with Enter Tower at its foot, nothing of it over another; the Hearth Chest shows its key and chances first, then what it holds, a page wide
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-77 | The coming update on the new phone screens - First Rare, First Steps, boss card, Work Queue, Depth Guide, Comparison
 // ci-run: node tests/phone-moments.mjs
@@ -20,6 +21,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { wait, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { tradeJobsFixture } from './_client-harness.mjs';
+import { chestSection } from './_chest-section.mjs';
 import { FIRST_STEPS } from '../src/data/quests.js';
 import { charXpForLevel } from '../src/core/xp.js';
 
@@ -39,6 +41,7 @@ const DRINK = (id, value, count) => ({ action: { type: 'consume', id }, conditio
 const WIDE = (q) => { const el = document.querySelector(q); if (!el || !el.getClientRects().length) return ['no ' + q];
   return [...el.querySelectorAll('h2, h3, h4, p, b, small, span, em, td, th, button, canvas')].filter((e) => e.getClientRects().length && !e.closest('h2')).filter((e) => { const r = e.getBoundingClientRect(), clip = e.closest('.fsd-stage');
     return (!(clip && clip !== e) && (r.left < -1 || r.right > innerWidth + 1)) || (e.textContent && e.scrollWidth > e.clientWidth + 1 && !/inline|contents/.test(getComputedStyle(e).display) && getComputedStyle(e).overflowX !== 'visible'); }).map((e) => (e.textContent || e.className).trim().slice(0, 40)); };
+const innerWide = (v) => v.width - 40;
 /* what is wrong with a press: off the page, small, or under something */
 const PRESS = ([q, tall]) => { const e = [...document.querySelectorAll(q)].find((x) => x.getClientRects().length); if (!e) return q + ' is not drawn';
   const r = e.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
@@ -172,6 +175,25 @@ const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, null,
     if (lay.row !== 1 || lay.right > 0 || lay.cut.length || lay.over) o.say('the three trees: ' + JSON.stringify(lay));
     await o.ctx.close();
   }
+
+  if (runs('PN-9')) for (const [viewport, lang] of [[UPRIGHT, ''], [SMALL, 'pl-PL'], [SMALL, 'pt-BR']]) {
+    const o = await enter('PN-9', lang, viewport, (e) => { rest(e); e.tower = chestSection({ now: e.now, held: { bronze: 3, silver: 1 }, dry: { tower: 1 }, opened: { tower: 2 }, stokes: { bronze: 1 }, cinders: { bag: 900, storage: 340 } }); }, quiet), W = '[data-hs-win="tower"] ';
+    if (await menu(o, 'tower')) {
+      if (!await wait(o.page, (w) => { const b = document.querySelector(w + '.bt-pane:not([hidden]) .bt-go'); return !!b && b.getClientRects().length > 0 && document.querySelectorAll(w + '.bt-side .ik-row').length > 5; }, W, 20000)) { o.say('CONTROL the Tower never drew its climb'); await o.ctx.close(); continue; }
+      await shot(o.page, 'tower-' + viewport.width + (lang || 'en')); await o.press(W + '.bt-go', 34);
+      const climb = await o.page.evaluate((w) => { const p = document.querySelector(w + '.bt-pane:not([hidden])'), box = (q) => p.querySelector(q).getBoundingClientRect(), over = Math.round(box('.bt-side').bottom - box('.hw-after').top); p.scrollTop = 1e5; return { over, end: Math.round(box('.hw-after').bottom - box('.bt-start').top), high: Math.round(p.querySelector('.bt-shaft').offsetHeight) }; }, W);
+      if (climb.over > 1 || climb.end > 1 || (viewport.height < 600 && climb.high > 110)) o.say('the climb\'s page: ' + JSON.stringify(climb));
+      await o.press(W + '.bt-go', 34);
+      await o.page.locator(W + '.ik-tab[data-tab="chest"]').tap();
+      if (!await wait(o.page, (w) => document.querySelectorAll(w + '.ic-key').length > 3, W)) o.say('CONTROL no keys on the Hearth Chest');
+      else {
+        await o.page.waitForTimeout(700); await shot(o.page, 'chest-' + viewport.width + (lang || 'en')); await o.wide(W + '.ic-cols'); await o.press(W + '.ic-key');
+        const c = await o.page.evaluate((w) => { const l = document.querySelector(w + '.ic-left').getBoundingClientRect(), r = document.querySelector(w + '.ic-right').getBoundingClientRect(); return { wide: Math.round(Math.min(l.width, r.width)), under: l.top >= r.bottom - 1 }; }, W);
+        if (c.wide < innerWide(viewport) || !c.under) o.say('the Hearth Chest\'s two halves: ' + JSON.stringify(c));
+      }
+    }
+    await o.ctx.close();
+  }
 });
 
 const M = 'src/styles/phone-moments.css', L = 'src/styles/phone-lists.css';
@@ -187,6 +209,8 @@ const MUTANTS = [
   ['PN-6 the guide\'s Close scrolls away', L, '.dg.is-page { position: absolute; inset: 0;', '.dg.is-page { position: absolute; inset: 0 0 -80px;'],
   ['PN-7 the comparison keeps its frame', M, '.pv-win { width: 100%;', '.pv-win { width: 300px;'],
   ['PN-8 the three trees stand under each other', L, '1fr / repeat(3, minmax(0, 1fr)); gap: 0 5px;', '1fr / minmax(0, 1fr); gap: 0 5px;'],
+  ['PN-9 the Tower\'s foot lies over its records', L, 'display: grid; grid-auto-rows: max-content;', 'display: grid;'],
+  ['PN-9 the Hearth Chest keeps its two columns', L, '.ic-cols { display: flex; flex-direction: column;', '.ic-cols { display: grid;'],
 ];
 const G = { guard: 'tests/phone-moments.mjs', green: 'the coming update\'s moments, its Work Queue, Depth Guide and Comparison stand whole on a phone held upright', pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;   // while a rule is written

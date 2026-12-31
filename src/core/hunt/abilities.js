@@ -276,8 +276,14 @@ const skillLevel = (h, row) => (h && h.skills ? levelOf(h.skills, abilitySkill(r
    carried or bought (`level`): a ticked rune the hero holds but cannot cast yet is not "run out", so a `leave` slot
    waits on it, and a locked store rune never falls back to a cheaper one: the game never chooses a player's tier.
    A hero whose entry carries no skills is not gated here. */
+const supplyOf = (action) => {   // (kept by the slot's action: a bar is replaced, never changed in place, conditions.js slotsFor)
+  let s = SUPPLY.get(action);
+  if (s === undefined) SUPPLY.set(action, (s = runeSupplyOf(action)));
+  return s;
+};
+const SUPPLY = new WeakMap();
 function runeFor(h, row, action) {
-  const sup = runeSupplyOf(action) || { family: null, own: [], store: null, onEmpty: 'store' };
+  const sup = supplyOf(action) || { family: null, own: [], store: null, onEmpty: 'store' };
   const fam = (itemRow(h, row.rune) || {}).family;
   const lv = h.skills ? skillLevel(h, row) : Infinity;
   let best = null; let locked = false;
@@ -501,11 +507,16 @@ export function firstUsable(inst, hero, sc, only) {
      nor a row party only for some roles (Brand and Reave: the tank) by a lone hero of those roles (partyOnly). */
   const solo = aloneIn(inst.world, hero);
   /* (an AURA move is never cast: it holds while slotted, src/core/hunt/auras.js) */
-  const rows = slotsFor(h, 'ability').filter((r) => (!only || only(ABILITIES[r.slot.action.id]))
-    && !(ABILITIES[r.slot.action.id] && ABILITIES[r.slot.action.id].target === 'aura')
-    && gateOf(hero, h, ABILITIES[r.slot.action.id], sc.atMs) !== 'lane'
-    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))
-  );
+  const rows = [];
+  for (const r of slotsFor(h, 'ability')) {
+    const row = ABILITIES[r.slot.action.id];
+    if (only && !only(row)) continue;
+    if (row && row.target === 'aura') continue;
+    /* (gateOf answers `lane` only on a shut lane, so an open one asks nothing more here: tryCast asks the whole gate) */
+    if (row && readyAt(hero.lanes, row.lane) > sc.atMs && gateOf(hero, h, row, sc.atMs) === 'lane') continue;
+    if (solo && partyOnly(row, hero.role)) continue;
+    rows.push(r);
+  }
   if (!rows.length) return null;
   const shot = shotOnce(inst, hero, h, sc.atMs);
   const got = pickSlot(inst, hero, h, rows, (slot, cx) => tryCast(inst, hero, h, ABILITIES[slot.action.id], slot, cx, sc, null, shot), sc, 'ability');

@@ -289,7 +289,7 @@ const MUTANTS = [
   { name: 'Shelter shells only the tank (the engine)', doors: ['viewed'], engine: [['src/core/hunt/abilities.js',
     '        if (!(a === u || dist2(a, u) <= row.radius * row.radius)) continue;\n', '        if (a !== u) continue;\n']],
   want: /TR-1 hunt viewed: \d+ Shelter cast\(s\), shells from the tank on 1 hero/ },
-  { name: 'a party-only spell casts alone (the engine)', engine: [['src/core/hunt/abilities.js', "    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))\n", '']], want: /TR-2 alone: the tank cast a party-only spell/ },
+  { name: 'a party-only spell casts alone (the engine)', engine: [['src/core/hunt/abilities.js', "    if (solo && partyOnly(row, hero.role)) continue;\n", '']], want: /TR-2 alone: the tank cast a party-only spell/ },
 ];
 
 async function main() {

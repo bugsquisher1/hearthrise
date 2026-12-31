@@ -265,7 +265,8 @@ const mutants = [
   { name: 'a heal tick hurts', case: 'heal-over-time', edits: [['src/core/hunt/status.js', '    unit.hp = Math.floor(Number(unit.hp) || 0) + got;', '    unit.hp = Math.floor(Number(unit.hp) || 0) - got;']] },
   { name: 'Armor Break never reads', case: 'armor-break', edits: [['src/core/hunt/damage.js', "  const pm = red > 0 ? effectPm(target, 'armorPm') : 0;", '  const pm = 0;']] },
   { name: 'a dealer\'s status deals nothing', case: 'dealt-and-taken', edits: [['src/core/hunt/damage.js', "  const dealtPm = source ? effectPm(source, 'dealtPm', null, undefined, mostOn(inst)) : 0;", '  const dealtPm = 0;']] },
-  { name: 'a negative takenPm is dropped', case: 'dealt-and-taken', edits: [['src/core/hunt/status-effects.js', '    if (!v) continue;', '    if (!(v > 0)) continue;']] },
+  { name: 'a negative takenPm is dropped', case: 'dealt-and-taken', edits: [['src/core/hunt/status-effects.js', '    if (!v) continue;', '    if (!(v > 0)) continue;'],
+    ['src/core/hunt/status-effects.js', '      if (v) { one = v;', '      if (v > 0) { one = v;']] },
   { name: 'Poison deals physical', case: 'poison-ticks', edits: [['src/data/statuses.js', "blowPm: 20, tierPermille: TIERS, damageType: 'poison' }", "blowPm: 20, tierPermille: TIERS, damageType: 'physical' }"]] },
   { name: 'a smaller shield replaces a bigger one', case: 'shield-rule', edits: [['src/core/hunt/shields.js', '  if (!t || t.alive !== true || !(n > int(t.shield))) return false;', '  if (!t || t.alive !== true) return false;']] },
   { name: 'a spent shield never says it broke', case: 'shield-rule', edits: [['src/core/hunt/damage.js', '  if (shieldBy !== undefined && r.absorbed > 0 && !(target.shield > 0)) {', '  if (shieldBy !== undefined && r.absorbed > 0 && target.shield > 0) {']] },
@@ -274,7 +275,7 @@ const mutants = [
   { name: 'a dead wearer keeps its aura', case: 'aura-party-rule', edits: [['src/core/hunt/auras.js', '    if (w.alive !== true || (w !== unit && !isAlly(w, unit))) continue;', '    if (w !== unit && !isAlly(w, unit)) continue;']] },
   { name: 'every aura row counts as worn', case: 'aura-party-rule', edits: [['src/core/hunt/auras.js', "scope: 'party', worn: w === unit });", "scope: 'party', worn: true });"]] },
   { name: 'the power step never reads an aura', case: 'aura-party-rule', edits: [['src/core/hunt/amount.js', "heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source))", "heroRows(source, 'offense', c, inst, target)"]] },
-  { name: 'an aura move is cast', case: 'aura-party-rule', edits: [['src/core/hunt/abilities.js', "    && !(ABILITIES[r.slot.action.id] && ABILITIES[r.slot.action.id].target === 'aura')\n", '']] },
+  { name: 'an aura move is cast', case: 'aura-party-rule', edits: [['src/core/hunt/abilities.js', "    if (row && row.target === 'aura') continue;\n", '']] },
 ];
 
 const R = makeReport('hunt-core/status-effects');

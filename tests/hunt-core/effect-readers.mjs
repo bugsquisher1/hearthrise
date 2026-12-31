@@ -225,7 +225,7 @@ const mutants = [
   { name: '[spell rule] versionOf stops reading the versions', case: 'every-row-field-has-a-reader',
     edits: [['src/data/abilities.js', '  const mana = row && Array.isArray(row.versions) ? row.versions[n - 1] : undefined;', '  const mana = undefined;']] },
   { name: '[party rule] the engine stops asking partyOnly (a row promises Party only and the engine casts it alone)', case: 'every-row-field-has-a-reader',
-    edits: [['src/core/hunt/abilities.js', '    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))\n', '']] },
+    edits: [['src/core/hunt/abilities.js', '    if (solo && partyOnly(row, hero.role)) continue;\n', '']] },
   { name: '[party rule] partyOnly stops reading the row', case: 'every-row-field-has-a-reader',
     edits: [['src/data/abilities.js', 'export const partyOnly = (row, role) => !!row && (row.party === true || (Array.isArray(row.party) && row.party.includes(role)));', 'export const partyOnly = (row, role) => !!row && role === \'tank\';']] },
   { name: '[e2] the bar\'s vocabulary stops reading hidden (a hidden status reaches the picker and the server)', case: 'every-row-field-has-a-reader',

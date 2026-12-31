@@ -501,7 +501,7 @@ const mutants = [
   { name: 'the free room asks what the purse can pay', case: 'free-room-takes-nothing',
     edits: [['src/core/action-rules.js', '  return hs.free === true || Math.max(0, int(hs.purse, 0))', '  return Math.max(0, int(hs.purse, 0))']] },
   { name: 'the last slot is tried first', case: 'slot-one-first',
-    edits: [['src/core/hunt/conditions.js', '  for (const row of rows) {\n    const t = testSlot(inst, u, h, row.slot, atMs);', '  for (const row of rows.slice().reverse()) {\n    const t = testSlot(inst, u, h, row.slot, atMs);']] },
+    edits: [['src/core/hunt/conditions.js', '  for (const row of rows) {\n    const t = testSlot(inst, u, h, row.slot, atMs, true);', '  for (const row of rows.slice().reverse()) {\n    const t = testSlot(inst, u, h, row.slot, atMs, true);']] },
   { name: 'a store use is free', case: 'configured-store-slot',
     edits: [['src/core/action-rules.js', '    hs.purse = Math.max(0, int(hs.purse, 0)) - b.price;', '    hs.purse = Math.max(0, int(hs.purse, 0));']] },
   { name: 'the starter bar drinks first (a drink starves food)', case: 'starter-bar',

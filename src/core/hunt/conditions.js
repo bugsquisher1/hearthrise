@@ -355,14 +355,20 @@ export const DEFAULT_ATTACK_ROW = Object.freeze({ rule: DEFAULT_ATTACK.id, slot:
  * tried: what the hero carries of it, then its store partner (shotPasses), so a pick the purse cannot buy falls to the next row.
  */
 export function attackOrder(rows) {
+  const kept = ORDERED.get(rows);
+  if (kept) return kept;
   const ruled = [], plain = [];
   let worn = null;
   for (const r of rows) {
     if (r.rule === DEFAULT_ATTACK.id && !worn) worn = r;
     else ((r.slot.conditions || []).length ? ruled : plain).push(r);
   }
-  return ruled.concat(plain, worn ? [worn] : []);
+  const order = ruled.concat(plain, worn ? [worn] : []);
+  /* (a lane's own frozen rows, slotsFor: the same order at every swing and shot of the bar, so it is worked out once) */
+  if (Object.isFrozen(rows)) ORDERED.set(rows, Object.freeze(order));
+  return order;
 }
+const ORDERED = new WeakMap();
 /* A shot's one pass: `act` answers a slot's pick on carried stock, then its store partner (abilities.js shotLine), row by row. */
 export function shotPasses(inst, u, h, rows, act, sc) {
   return pickSlot(inst, u, h, rows, act, sc, 'attack');
@@ -877,9 +883,10 @@ export function suggestedConditions(action) {
  * that aims at monsters (aimsAtMonsters) and IGNORES the monster its hero is
  * fighting does not pass (its other targets are filtered where it aims:
  * abilities.js targetFor, bestAim). A food, drink, heal or shield slot is never
- * held back by its ignore list.
+ * held back by its ignore list. `quick`: the walk's own question, whether it passes: a slot that needs every condition stops at the first
+ * that fails, and its mask, which nobody reads on a slot that does not pass, holds only what was asked.
  */
-export function testSlot(inst, u, h, slot, atMs) {
+export function testSlot(inst, u, h, slot, atMs, quick = false) {
   const cx = { inst, u, h, slot, aim: null, ally: null, atMs };
   if (Array.isArray(slot.ignore) && slot.ignore.length && Number.isInteger(u.target) && aimsAtMonsters(slot)) {
     const t = inst.world.units.find((x) => x.id === u.target);
@@ -887,7 +894,11 @@ export function testSlot(inst, u, h, slot, atMs) {
   }
   const conds = slot.conditions;
   let mask = 0;
-  for (let i = 0; i < conds.length; i++) if (conds[i] && holds(cx, conds[i])) mask |= (1 << i);
+  const stops = quick && slot.join !== 'or';
+  for (let i = 0; i < conds.length; i++) {
+    if (conds[i] && holds(cx, conds[i])) mask |= (1 << i);
+    else if (stops) return { pass: false, mask, cx };
+  }
   const all = (1 << conds.length) - 1;
   const pass = !conds.length || (slot.join === 'or' ? mask !== 0 : mask === all);
   return { pass, mask, cx };
@@ -901,7 +912,7 @@ export function testSlot(inst, u, h, slot, atMs) {
 export function pickSlot(inst, u, h, rows, act, sc, lane, atMs = sc ? sc.atMs : undefined) {
   let wait = null, passed = null;
   for (const row of rows) {
-    const t = testSlot(inst, u, h, row.slot, atMs);
+    const t = testSlot(inst, u, h, row.slot, atMs, true);
     if (!t.pass) continue;
     const pick = act(row.slot, t.cx, row);
     if (pick && !pick.why) {

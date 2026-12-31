@@ -414,7 +414,7 @@ const mutants = [
   { name: 'Brand is no longer party only for the tank', case: 'tank-party-only',
     edits: [['src/data/abilities.js', "ab({ id: 'brand', n: 'Brand', type: 'rune', disciplines: ['shield'], party: ['tank'],", "ab({ id: 'brand', n: 'Brand', type: 'rune', disciplines: ['shield'],"]] },
   { name: 'the engine reads no role, so a lone tank casts Brand', case: 'tank-party-only',
-    edits: [['src/core/hunt/abilities.js', '    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))\n', '    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], null))\n']] },
+    edits: [['src/core/hunt/abilities.js', '    if (solo && partyOnly(row, hero.role)) continue;\n', '    if (solo && partyOnly(row, null)) continue;\n']] },
   { name: 'a party list binds every caster, so a lone sword waits', case: 'tank-party-only',
     edits: [['src/data/abilities.js', '(row.party === true || (Array.isArray(row.party) && row.party.includes(role)))', '(row.party === true || Array.isArray(row.party))']] },
   { name: 'the bar reads no role, so a lone tank\'s Brand looks ready', case: 'tank-party-only',

@@ -1,4 +1,5 @@
 // src/data/text/pt-BR/data/item-descriptions.js — sentences the game's data holds (src/data/item-descriptions.js), English: Portuguese (src/data/lang.js; "#" is a number). Words: tools/lang/glossary.json.
+import { TUNING_SPORK } from '../../../tuning-spork.js';
 export const ITEM_DESCRIPTIONS = {
   'An emberforged plate helmet that takes a crushing hit and barely dents': 'Um elmo de placas de Brasa que aguenta um golpe esmagador e mal amassa',
   'A bright dawnsteel helmet that\'s almost impossible to break': 'Um elmo brilhante de aço-aurora, quase impossível de quebrar',
@@ -542,6 +543,7 @@ export const ITEM_DESCRIPTIONS = {
   'Carry it next to a wand. It has the first spells every mage learns': 'Leve junto com uma varinha. Tem os primeiros feitiços que todo mago aprende',
   'Use it to fight as a healer and keep your party alive. It\'s a straight hazel staff': 'Use para lutar como curandeiro e manter seu grupo vivo. É um cajado reto de aveleira',
   'It went into the Hearth twice. It came back out twice': 'Entrou na Fogueira duas vezes. Saiu duas vezes',
+  ...(TUNING_SPORK.live ? { 'Goblins panned it out of the brook and ate with it for a week. None of them will say what was for dinner': 'Uns goblins o acharam no riacho, peneirando cascalho, e comeram com ele por uma semana. Nenhum deles conta o que tinha para o jantar' } : {}),
   'An oak practice sword wrapped in hide. It\'s for learning to swing, not for killing': 'Uma espada de treino de carvalho enrolada em couro. Serve para aprender a golpear, não para matar',
   'A sturdy oak staff that makes a newer healer\'s heals a bit stronger': 'Um cajado firme de carvalho que deixa as curas de um curandeiro novo um pouco mais fortes',
   'Nasty fluid drained from a sick creature. It burns your skin if you touch it': 'Um fluido nojento tirado de uma criatura doente. Queima a pele de quem toca',

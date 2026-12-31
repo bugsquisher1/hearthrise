@@ -27,7 +27,7 @@ import { ironOn, tw } from './inventory/iron-words.js';
 import { ITEMS } from '../../data/items.js';
 import { JEWEL_PERKS } from '../../data/jewelry.js';
 import { perkRows } from '../perk-rows.js';
-import { perkFacts } from '../supply-says.js';
+import { fedFacts, perkFacts } from '../supply-says.js';
 import { imbueOfItem, imbueEffect } from '../imbue-words.js';
 import { demandWords } from '../market-demand.js';
 import { phoneLook } from '../../render/phone-look.js';
@@ -112,6 +112,8 @@ export function tipHtml(id, o) {
   const perks = ITEMS[id] && ITEMS[id].jewelPerks ? Object.entries(ITEMS[id].jewelPerks) : [];
   if (perks.length) h += '<dl class="hw-tip-stats hw-tip-perks">' + perks.map(([p, pm]) => '<dt class="is-name">' + esc(JEWEL_PERKS[p] ? JEWEL_PERKS[p].name : p) + '</dt>' + pairs(perkRows(p, pm))).join('') + '</dl>'
     + '<p class="hw-tip-line"><small>' + t('panes.perks') + '</small>' + t('panes.no_stacking_across_pieces') + '</p>';
+  const fed = fedFacts(id);   // a weapon that feeds on meals
+  if (fed.length) h += '<dl class="hw-tip-stats hw-tip-perks"><dt class="is-name">' + esc(t('perk.fed')) + '</dt>' + pairs(fed) + '</dl>';
   /* a plain crafted piece: the perks a gem set in it at its bench can add (item-lore.js possiblePerksOf) */
   const may = possiblePerksOf(id);
   if (may.length) h += '<p class="hw-tip-line"><small>' + esc(t('item.perks_possible')) + '</small>' + esc(may.join(', ')) + '</p>';

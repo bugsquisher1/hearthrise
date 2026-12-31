@@ -27,6 +27,7 @@ import { CHEST_ITEM_ROWS, towerWeaponItems } from './chests.js';
 import { CACHE_ITEMS } from './ground-caches.js';
 import { FIST_LINE, FIST_ITEMS } from './fists.js';
 import { SPIRIT_BLADES } from './spirit-blades.js';
+import { TUNING_SPORK, SPORK_ITEMS } from './tuning-spork.js';
 import { catacombArmorItems, CATACOMB_ARMOR_SHIPPED } from './catacomb-armor.js';
 import { worldBossItems } from './world-boss.js';
 import { scaleItemLevels, tierLevel, DANGER_GROUNDS, GEAR_STEPS } from './danger.js';
@@ -74,6 +75,7 @@ export const ITEMS={
   ...SHIELD_ITEMS,
   /* The fist line's wraps, tiers 1 and 2 (src/data/fists.js): HIDDEN, in the catalogue only while its sample is live. New ids only. */
   ...(FIST_LINE.live ? FIST_ITEMS : {}),
+  ...(TUNING_SPORK.live ? SPORK_ITEMS : {}),
   /* The training items (src/data/training.js, Tyler 2026-11-14): one a combat skill in 12 and 24 hours, the Arms Master's for gold and the Crowns store's bound copy. New ids only. */
   ...TRAINING_GEAR_ITEM_ROWS,
   /* The Burning Tower's chest (src/data/chests.js, Tyler 2026-11-14): the four keys a landing mints and the Hearth Cinders the chest pays. Bound to the account. New ids only. */

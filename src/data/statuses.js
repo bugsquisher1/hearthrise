@@ -78,6 +78,7 @@
 //   leechPm      its own hits give it back this share of the HP they took        mendsPm   the hit gives the most hurt hero this share of its max Health back
 //   onHit        a status id: each of its own hits leaves it on the monster (supply-perks.js strikes)
 // A MODIFIER (no effect of its own):
+//   tunes         a stronger stack of it (`pw`, supply-perks.js) passes the ceiling one source is held to by as much
 //   supply        'meal' or 'drink': the one of its kind its hero carries at a time (supply-perks.js grantMeal)
 //   counter       the one ability id whose cast takes it off (src/data/foe-attacks.js, src/core/hunt/foe-attacks.js counterLands)
 //   once          true: what the row does holds for its unit's NEXT BLOW only, and the stack is spent once that blow has landed (status.js
@@ -517,7 +518,7 @@ export const STATUSES = Object.freeze({
     tick: Object.freeze([1, 1]), everyMs: 2000, durationMs: 4000, maxStacks: 1, blowPm: 40, tierPermille: ONE_TIER, damageType: 'ember' }),
   wolf_bite: Object.freeze({ id: 'wolf_bite', name: 'Bitten', key: 'charge_wound', hidden: true,
     tick: Object.freeze([1, 1]), everyMs: 2000, durationMs: 4000, maxStacks: 1, blowPm: 30, tierPermille: ONE_TIER, damageType: 'physical' }),
-  frostfin_chill: Object.freeze({ id: 'frostfin_chill', name: 'Slowed', key: 'chill', hidden: true, durationMs: 3000, maxStacks: 1, slowPm: 100 }),
+  frostfin_chill: Object.freeze({ id: 'frostfin_chill', name: 'Slowed', key: 'chill', hidden: true, durationMs: 3000, maxStacks: 1, slowPm: 100, tunes: true }),
   /* CHARGES, by metal: each basic attack that lands leaves its own */
   iron_barbs: Object.freeze({ id: 'iron_barbs', name: 'Iron Barbs', key: 'charge_wound', hidden: true,
     tick: Object.freeze([1, 1]), everyMs: 2000, durationMs: 4000, maxStacks: 1, blowPm: 40, tierPermille: ONE_TIER, damageType: 'physical' }),
@@ -576,7 +577,7 @@ const ULTIMATE = Object.freeze(['sureFor', 'tornMs', 'shoves', 'sweeps', 'echoes
 const SUPPLIED = Object.freeze(['speedPm', 'healPm', 'gainPm', 'coolPm', 'costPm', 'wardPm', 'leechPm', 'mendsPm']);
 const TICK_FIELDS = Object.freeze(['tick', 'everyMs', 'blowPm', 'damageType', 'heals', 'lays']);
 const KNOWN = new Set(['id', 'name', 'key', 'durationMs', 'maxStacks', 'refresh', 'hidden', ...TICK_FIELDS, 'tierPermille', 'ground',
-  ...SIGNED, 'slowPm', 'silence', 'stuns', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces', 'each', 'deepens', 'gathers', 'quickPm', 'thorns', 'releases', 'coversPm', 'blinds', 'bares', 'burstPm', 'drinksPm', 'affliction', ...SCYTHE, ...ULTIMATE, 'shotPm', ...SUPPLIED, 'onHit', 'supply', 'pulled', 'mark', 'keepPm', 'mirrors', 'counter', 'edges', 'circles', 'fallsPm']);
+  ...SIGNED, 'slowPm', 'silence', 'stuns', 'parry', 'healCutPm', 'guard', 'tunes', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces', 'each', 'deepens', 'gathers', 'quickPm', 'thorns', 'releases', 'coversPm', 'blinds', 'bares', 'burstPm', 'drinksPm', 'affliction', ...SCYTHE, ...ULTIMATE, 'shotPm', ...SUPPLIED, 'onHit', 'supply', 'pulled', 'mark', 'keepPm', 'mirrors', 'counter', 'edges', 'circles', 'fallsPm']);
 /** The effects a row carries, by name: tick, ground, takenPm, dealtPm, armorPm, slowPm, quickPm, silence, stuns, parry, healCutPm, castPm, thorns, mark, keepPm. */
 export function effectsOf(row) {
   const out = [];

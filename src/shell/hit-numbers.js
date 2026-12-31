@@ -98,6 +98,7 @@ export function heroUnit(hero, bare = false) {
   const u = { ...heroSnapshot({ skills: hero.xp, levelXp: hero.levelXp }, c), id: 1, side: SIDE.company, alive: true, heroLv: hero.level, hp: maxHp, maxHp, mana: maxMana, maxMana, target: 2, statuses: [], shield: 0,
     role: (ROLE_KEYS[wornRoleKey(hero.equipment, ITEMS)] || ROLE_KEYS.neutral).roles[0],   // (what says a basic attack is a spell or a ranged one, for the Traits on those)
     accuracy: Number.isFinite(own.hit) ? own.hit / 100 : playerCombatRolls(foe, { ...c, skills: hero.xp }).accuracy, skill: profile.damageSkill };
+  if (hero.fed && u.fedGearPm) u.gearPm += u.fedGearPm;   // (hit-swap.js `fed`: core/hunt/amount.js gearOf, with the meal running)
   /* (the server's own chance: a companion's part of it is not told to the browser) */
   if (Number.isFinite(own.crit)) u.critPm = Math.round(own.crit * 10);
   const imbues = wornImbuesOf(hero.imbues), roads = partyRoads([roadGrants({ roads: hero.roads }, hero.level)]);

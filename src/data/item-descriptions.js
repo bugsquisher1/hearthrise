@@ -6,6 +6,7 @@
 // Original IP. Surfaced in the item detail/tooltip (the "what is it" line).
 // SAFE TO EXTEND: an item with no entry here just shows no flavour line — nothing breaks.
 
+import { TUNING_SPORK } from './tuning-spork.js';
 import { GROUND_PACKS } from './grounds/index.js';
 import { foldRows } from './grounds/shape.js';
 import { WAVE3_DESC } from './wave3-uniques.js';
@@ -424,6 +425,7 @@ export const ITEM_DESC = {
   'practice_spirit_blades': 'Fight up close with empty hands while three blades circle you. They\'re blunt tin blades on a borrowed charm',
   'practice_staff': 'Use it to fight as a healer and keep your party alive. It\'s a straight hazel staff',
   'klappas_club': 'It went into the Hearth twice. It came back out twice',
+  ...(TUNING_SPORK.live ? { tuning_spork: 'Goblins panned it out of the brook and ate with it for a week. None of them will say what was for dinner' } : {}),
   'oak_practice_blade': 'An oak practice sword wrapped in hide. It\'s for learning to swing, not for killing',
   'oak_staff': 'A sturdy oak staff that makes a newer healer\'s heals a bit stronger',
   'plague_ichor': 'Nasty fluid drained from a sick creature. It burns your skin if you touch it',

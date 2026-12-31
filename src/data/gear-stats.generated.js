@@ -390,6 +390,7 @@ export const GEAR_STATS = f({
   "studded_helmet": f({ iL: 20, defB: 4, rangeAtkB: 4, magicAtkB: -1, critB: 0.005 }),
   "studded_pants": f({ iL: 20, defB: 6, rangeAtkB: 5, magicAtkB: -2, critB: 0.005 }),
   "traveler_cape": f({ iL: 1 }),
+  "tuning_spork": f({ iL: 20, atkB: 8, strB: 16 }),
   "tusker_charm": f({ iL: 8, atkB: 2, strB: 2, rangeAtkB: 2, rangeStrB: 2, magicAtkB: 2, magicStrB: 2 }),
   "verdite_blade": f({ iL: 38, atkB: 17, strB: 14 }),
   "verdite_helm": f({ iL: 38, defB: 13, rangeAtkB: -3, magicAtkB: -7 }),

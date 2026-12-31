@@ -56,6 +56,12 @@ export function stackValue(u, row, st, field) {
   return v && POWERED.has(field) && Number.isInteger(st.pw) ? Math.trunc((v * st.pw) / 1000) : v;
 }
 
+/** A MEAL OF ITS OWN COOKING IS AT WORK on hero `u` (statuses.js `supply` 'meal', supply-perks.js grantMeal: the Shop's leaves none). */
+export const isFed = (u) => Array.isArray(u.statuses) && u.statuses.some((st) => st.left > 0 && isMeal(u, st));
+const isMeal = (u, st) => { const r = rowOfStack(st); return !!r && r.supply === 'meal' && st.src === u.id; };
+/** HOW MANY TIMES ITS OWN NUMBER stack `st` does on hero `u`: a meal's under a weapon that feeds on meals (`fedTimes`, data/tuning-spork.js), else 1. */
+export const mealTimes = (u, st) => (u.fedTimes > 1 && isMeal(u, st) ? u.fedTimes : 1);
+
 /** Unit `u`'s value of one effect `field` now, permille: its keys summed, each counted by its combine rule. 0 with none. `standing`
     (lane/signatures-batch-4): effects held beside its stacks, [{ key, id, v }] (a worn Signature's aura, signature-auras.js auraEffects),
     each counted as the strongest stack of a row `id` of stacking key `key`, so it adds to that key's rows under the key's cap. `only`: the
@@ -71,7 +77,7 @@ export function effectPm(u, field, standing, only, most = Infinity) {
   for (const st of list) {
     const row = rowOfStack(st);
     if (!row || row.ground || !(st.left > 0) || (only && row.key !== only)) continue;
-    const v = Math.min(most, stackValue(u, row, st, field));
+    const v = Math.min(row.tunes && st.pw > 1000 ? (most * st.pw) / 1000 : most, stackValue(u, row, st, field)) * mealTimes(u, st);
     if (!v) continue;
     if (!keys) keys = new Map();
     const add = STATUS_KEYS[row.key].combine === 'add';

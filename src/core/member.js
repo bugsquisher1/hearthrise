@@ -176,6 +176,8 @@ export function heroSnapshot(state, c) {
   /* a grimoire is a magic weapon with a smaller blow of its own (its curses are the rest of its damage); a scythe an axe with a heavier one */
   const held = c.equipment && c.equipment.weapon && c.items ? c.items[c.equipment.weapon] : null, blowKey = held && ['grimoire', 'scythe', SPIRIT_BLADES.key].includes(held.discipline) ? held.discipline : wt;
   const blowBp = Object.prototype.hasOwnProperty.call(AMOUNT.blowTopBp, blowKey) ? AMOUNT.blowTopBp[blowKey] : AMOUNT.blowTopBp.neutral;
+  /* A WEAPON THAT FEEDS ON MEALS (data/tuning-spork.js): what the gear part gains with it at its fed item Level, and what it makes of a meal */
+  const fed = held && held.fed ? { fedTimes: held.fed.times, fedGearPm: Math.max(0, gearPartPm(c.equipment, Object.create(c.items, { [c.equipment.weapon]: { value: { ...held, iL: held.fed.iL } } }), c.temperSteps, c.wornRarity) - itemsPm) } : null;
   const critPm = Math.round((Number(roll.critChance) || 0) * 1000);
   const buffDmgPm = Math.round((Number(typeof c.bonus === 'function' ? c.bonus('damage') : 0) || 0) * 1000);
   return { acc: Math.round(roll.accuracy * 1000), maxHit: Math.max(1, Math.floor(roll.maxHit)), def, armour: armourValues(c.equipment, c.items), level,
@@ -186,7 +188,7 @@ export function heroSnapshot(state, c) {
     ...(ammoSt ? { ammoSt } : {}), ...(temperPm.offense + temperPm.armor + temperPm.ward > 0 ? { temperPm } : {}), ...(armorPm ? { armorPm } : {}), ...(wornCutPm ? { wornCutPm } : {}), ...(followPm ? { followPm } : {}), ...(surgePm ? { surgePm } : {}), ...(focusPm ? { focusPm } : {}), ...(resistPm ? { resistPm } : {}),
     /* THE BANE (src/core/bane.js baneIndex), the same: what its moves read (damage.js moveBanePm; a swing's is in its rolls), only on a hero that wears one */
     ...(c.eq && c.eq.bane ? { bane: { ...c.eq.bane } } : {}),
-    ...(skillPlus ? { skillPlus } : {}), ...(selfHealPm ? { selfHealPm } : {}), ...(mightPm ? { mightPm } : {}), ...(emptyBp ? { emptyBp } : {}), ...(realArmOf(held) ? { realArm: 1 } : {}), ...(blowKey === SPIRIT_BLADES.key ? { blades: SPIRIT_BLADES.count } : {}) };
+    ...(skillPlus ? { skillPlus } : {}), ...(selfHealPm ? { selfHealPm } : {}), ...(mightPm ? { mightPm } : {}), ...(emptyBp ? { emptyBp } : {}), ...(realArmOf(held) ? { realArm: 1 } : {}), ...(fed || {}), ...(blowKey === SPIRIT_BLADES.key ? { blades: SPIRIT_BLADES.count } : {}) };
 }
 
 /* THE SET A FIGHT IS PRICED BY (Tyler 2026-10-23: runes fuel SPELLS only, caster basics cost mana): the
@@ -572,7 +574,7 @@ function shotItemsOf(hero) {
 /* A peer's jewelry perks, as numbers like its rungs (combat-sim.js syncUnit), so the browser lands its blows and casts as the server does;
    its own heal (selfHealPm), so its HP climbs in the browser as on the server, and what its gear adds to every blow and heal (mightPm). */
 const jewelSnap = (snap) => ({ ...(snap.bane ? { bane: snap.bane } : {}), ...(snap.selfHealPm ? { selfHealPm: snap.selfHealPm } : {}), ...(snap.blades ? { blades: snap.blades } : {}), ...(snap.mightPm ? { mightPm: snap.mightPm } : {}), ...(snap.emptyBp ? { emptyBp: snap.emptyBp } : {}), ...(snap.realArm ? { realArm: 1 } : {}),
-  ...(snap.followPm ? { followPm: snap.followPm } : {}), ...(snap.surgePm ? { surgePm: snap.surgePm } : {}), ...(snap.focusPm ? { focusPm: snap.focusPm } : {}),
+  ...(snap.followPm ? { followPm: snap.followPm } : {}), ...(snap.surgePm ? { surgePm: snap.surgePm } : {}), ...(snap.focusPm ? { focusPm: snap.focusPm } : {}), ...(snap.fedTimes ? { fedTimes: snap.fedTimes, fedGearPm: snap.fedGearPm } : {}),
   ...(snap.resistPm ? { resistPm: snap.resistPm } : {}), ...(snap.skillPlus ? { skillPlus: snap.skillPlus } : {}) });
 
 /** The frozen numbers of an assembled member side at server instant `atMs`, against the monster `kinds` as the instance plays them

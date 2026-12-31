@@ -12,6 +12,8 @@
 //   PR-4  THE CARD shows them: a ring with Surge draws its name and its two rows
 //   PR-6  A CRAFTED SUPPLY'S OWN EFFECT stands on its card, name and numbers (src/shell/supply-says.js); the Shop's, a rune's and the free rung's has none
 //   PR-7  NOTHING NAMES A MASTERWORK while its jobs are closed (src/session/open-jobs.js; owner 2026-12-27): no other item's card, no Market search, no trade's words, no open job
+//   PR-8  A WEAPON THAT FEEDS ON MEALS (src/data/tuning-spork.js) says the Level it hits at, how many times over the meal works and that the Shop's food does
+//         nothing, on both interfaces' cards, and names no food; the hero's effect icon says the meal's number that many times over
 //   PR-5  A SKILL'S Trained By and Improves, in the Help pages, are the Book's own words: one short fact, never "Melee blows land more often..."
 // The new interface's Item Details draws the same rows in the real page: tests/iron-item-look.mjs IL-20.
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -25,7 +27,8 @@ import { JEWEL_PERKS, PERKS_PLAYED, SURGE_MULT_PM } from '../src/data/jewelry.js
 import { SKILL_GUIDE } from '../src/data/skill-guide.js';
 import { BOOK_TEXT } from '../src/data/text/book.js';
 import { perkRows } from '../src/shell/perk-rows.js';
-import { perkFacts } from '../src/shell/supply-says.js';
+import { fedFacts, perkFacts, supplyTells } from '../src/shell/supply-says.js';
+import { SPORK_ITEMS } from '../src/data/tuning-spork.js';
 import { CHARGE_PERKS, MEAL_PERKS } from '../src/data/supply-perks.js';
 import { BASIC_SUPPLIES } from '../src/data/supply-basics.js';
 import { t } from '../src/render/player-text.js';
@@ -67,6 +70,19 @@ function check(rows = perkRows, card = (id) => tipHtml(id, { level: 20, skills: 
     else if (says.some((r) => !on.includes(r.join('|')))) fails.push('PR-6 ' + id + "'s card leaves out " + JSON.stringify(says.filter((r) => !on.includes(r.join('|')))));
   }
   for (const id of [...BASIC_SUPPLIES.map((b) => b.id), 'bronze_arrows', 'scored_fire_rune']) if (card(id).includes(t('perk.effect'))) fails.push('PR-6 ' + id + ' claims an effect of its own');
+  const sporkWas = ITEMS.tuning_spork; ITEMS.tuning_spork = SPORK_ITEMS.tuning_spork;   // (a hidden sample: no table holds it)
+  try {
+    const says = fedFacts('tuning_spork').map((r) => r.join('|')).join(), want = [t('perk.fed_level') + '|50', t('perk.fed_effect') + '|×3', t('perk.fed_shop') + '|' + t('perk.fed_none')], meal = Object.keys(MEAL_PERKS);
+    if (says !== want.join()) fails.push('PR-8 the Spork reads ' + says + ', want ' + want.join());
+    for (const [on, html] of [['old', card('tuning_spork')], ['new', iron('tuning_spork', {})]]) {
+      const drawn = rowsIn(html).map((r) => r.join('|')), food = meal.find((id) => html.includes(itemName(id)));
+      if (want.some((r) => !drawn.includes(r))) fails.push('PR-8 the ' + on + ' card leaves out ' + want.filter((r) => !drawn.includes(r)).join(', '));
+      if (food) fails.push('PR-8 the ' + on + ' card names ' + itemName(food));
+    }
+    const big = supplyTells('sword_arm', ITEMS.tuning_spork.fed.times)[0], one = supplyTells('sword_arm')[0], num = (r) => Number(r[1].replace(/[^0-9.]/g, ''));
+    if (num(big) !== 3 * num(one) || supplyTells('limber', 3).join() !== supplyTells('limber').join()) fails.push('PR-8 Sword Arm reads ' + big + ' for ' + one + ' three times over');
+    if (fedFacts('iron_warhammer').length) fails.push('PR-8 an Iron Warhammer feeds on meals');
+  } finally { if (sporkWas) ITEMS.tuning_spork = sporkWas; else delete ITEMS.tuning_spork; }
   /* the new interface's card: the page's root says iron (src/shell/windows/inventory/iron-words.js ironOn) */
   const doc = Object.getOwnPropertyDescriptor(globalThis, 'document');
   Object.defineProperty(globalThis, 'document', { configurable: true, value: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' } } });
@@ -94,6 +110,8 @@ try {
       ['PR-4', 'the card draws no perk', undefined, (id) => real(id).replace(/<dl class="hw-tip-stats hw-tip-perks">.*?<\/dl>/, '')],
       ['PR-6', 'a drink\'s card leaves its effect out', undefined, (id) => (id === 'tomato_juice' ? real(id).replace(t('perk.deals'), '') : real(id))],
       ['PR-6', 'a Shop drink claims one', undefined, (id) => real(id) + (id === 'thin_turnip_juice' ? t('perk.effect') : '')],
+      ['PR-8', 'the Spork\'s card says nothing of meals', undefined, (id) => (id === 'tuning_spork' ? '' : real(id))],
+      ['PR-8', 'the Spork\'s card gives the food away', undefined, (id) => real(id) + (id === 'tuning_spork' ? itemName('cooked_swordfish') : '')],
       ['PR-5', 'a skill\'s use as a sentence', undefined, undefined, { ...SKILL_GUIDE, melee: { ...SKILL_GUIDE.melee, use: 'Melee blows land more often and hit harder' } }],
       ['PR-7', 'a card names one', undefined, undefined, undefined, (id, o) => tipHtml(id, o) + (id === 'steel_sword' ? itemName(masterworkOf(id)) : '')],
       ['PR-7', 'the Market finds one', undefined, undefined, undefined, undefined, { ...LISTS, search: () => ['steel_sword', masterworkOf('steel_sword')] }],

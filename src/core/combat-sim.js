@@ -148,6 +148,7 @@ export function syncUnit(u, m, roles, atMs, roundPm) {
   if (snap.selfHealPm) u.selfHealPm = snap.selfHealPm; else if (u.selfHealPm) delete u.selfHealPm;
   if (snap.blades) u.blades = snap.blades; else if (u.blades) delete u.blades;   // Spirit Blades, how many circle it, the same (spirit-blades.js)
   if (snap.mightPm) u.mightPm = snap.mightPm; else if (u.mightPm) delete u.mightPm;   // damage and healing on worn gear, the same (amount.js mightSteps)
+  if (snap.fedTimes) { u.fedTimes = snap.fedTimes; u.fedGearPm = snap.fedGearPm; } else if (u.fedTimes) { delete u.fedTimes; delete u.fedGearPm; }   // a weapon that feeds on meals, the same (status-effects.js isFed)
   if (snap.emptyBp) u.emptyBp = snap.emptyBp; else if (u.emptyBp) delete u.emptyBp;   // its empty first slots, the same (amount.js firstBonus)
   if (snap.realArm) u.realArm = 1; else if (u.realArm) delete u.realArm;   // and its first real weapon (amount.js armBonus)
   syncTraits(u, m.hero);                // THE TRAITS it wears, the same (trait-rules.js syncTraits): none while Traits are dark

@@ -140,6 +140,34 @@ const cases = {
     }
     return null;
   },
+  /* A WEAPON THAT FEEDS ON MEALS (data/tuning-spork.js `fed.times`, on the unit as fedTimes): every meal does three times its own number, past the
+     ceiling one source of damage is held to; a drink and another hero's meal do theirs */
+  'three-times': async (M) => {
+    const SP = await load(M, 'src/core/hunt/supply-perks.js'), SE = await load(M, 'src/core/hunt/status-effects.js'), P = await load(M, 'src/data/supply-perks.js'), A = await load(M, 'src/core/hunt/amount.js');
+    const S = M.ST.STATUSES, FIELDS = ['gainPm', 'speedPm', 'quickPm', 'takenPm', 'costPm', 'dealtPm', 'wardPm', 'healPm', 'coolPm'], most = A.SOURCE_MOST_PM;
+    const fed = (id, f) => { const x = under(M, SP, null); if (f) x.h.fedTimes = 3; SP.grantMeal(x.inst, x.h, { id, source: 'own' }, x.sc); return x; };
+    for (const [id, p] of Object.entries(P.MEAL_PERKS)) {
+      const row = S[p.status], times = row.supply === 'meal' ? 3 : 1, a = fed(id), b = fed(id, true);
+      let told = 0;
+      for (const f of FIELDS) if (row[f]) {
+        told++;
+        const [one, three] = [a, b].map((x) => SE.effectPm(x.h, f, null, undefined, most));
+        if (three !== one * times) return id + ' ' + f + ' is ' + three + ', its own ' + one + ', want x' + times;
+      }
+      if (row.thorns) { told++; const [one, three] = [a, b].map((x) => M.status.thornsOf(x.h)[0].amount); if (Math.abs(three - 3 * one) > 1e-9) return id + ' answers a blow with ' + three + ', its own ' + one; }
+      if (row.leechPm) { told++; const [one, three] = [a, b].map((x) => { const was = x.h.hp; SP.strikes(x.inst, x.sc, x.h, x.m, 1000, 100); return x.h.hp - was; }); if (three !== 3 * one) return id + ' gives back ' + three + ', its own ' + one; }
+      if (row.onHit) {
+        told++;
+        const left = S[row.onHit], [one, three] = [a, b].map((x) => { SP.strikes(x.inst, x.sc, x.h, x.m, 1000, 1000); const s = x.m.statuses[0];
+          if (!left.slowPm) return s.scale; const pm = SE.effectPm(x.m, 'slowPm', null, undefined, most); return 1 - 1000 / (1000 + pm); });
+        if (Math.abs(three / one - times) > 0.02) return id + ' leaves ' + three + ' on what it hits, its own ' + one + ', want x' + times;
+      }
+      if (!told) return id + ' has an effect this test reads no number of';
+    }
+    const guest = under(M, SP, 'cooked_lobster'); guest.h.fedTimes = 3; guest.h.statuses[0].src = 99;
+    if (SE.effectPm(guest.h, 'takenPm') !== S.hard_shelled.takenPm) return 'another hero\'s meal was tripled';
+    return SE.isFed(fed('cooked_lobster').h) && !SE.isFed(fed('carrot_juice').h) && !SE.isFed(guest.h) ? null : 'a drink or another hero\'s meal counts as eaten, or a meal does not';
+  },
   /* a whetstone works while the hunt carries one: the worn one's name outlives the last (member.js unhone) */
   'whetstone-while-carried': async (M) => {
     const SP = await load(M, 'src/core/hunt/supply-perks.js');
@@ -170,6 +198,12 @@ const mutants = [
   { name: 'Clear Broth saves nothing', case: 'heals-and-mana', edits: [['src/core/hunt/amount.js', " * (1 + effectPm(u, 'costPm') / 1000);", ';']] },
   { name: 'a Shop shot leaves the metal\'s effect', case: 'charges', edits: [[E, "line && line.source === 'own' && own(CHARGE_PERKS", 'line && own(CHARGE_PERKS']] },
   { name: 'First Light heals nobody', case: 'charges', edits: [[E, '  if (t) heal(u, t,', '  if (false) heal(u, t,']] },
+  { name: 'the ceiling holds the three as one', case: 'three-times', edits: [['src/core/hunt/status-effects.js', 'stackValue(u, row, st, field)) * mealTimes(u, st);', 'stackValue(u, row, st, field) * mealTimes(u, st));']] },
+  { name: 'fish bones answer with their own number', case: 'three-times', edits: [['src/core/hunt/status.js', '(s.scale * mealTimes(unit, s)) / 1000', 's.scale / 1000']] },
+  { name: 'a bite is one bite', case: 'three-times', edits: [[E, 'from(u, top * x)', 'from(u, top)']] },
+  { name: 'cold hands are held to the ceiling', case: 'three-times', edits: [['src/core/hunt/status-effects.js', 'row.tunes && st.pw > 1000', 'false']] },
+  { name: 'a drink is a meal', case: 'three-times', edits: [['src/core/hunt/status-effects.js', "r.supply === 'meal' && st.src", '!!r.supply && st.src']] },
+  { name: 'anyone\'s meal feeds it', case: 'three-times', edits: [['src/core/hunt/status-effects.js', "r.supply === 'meal' && st.src === u.id", "r.supply === 'meal'"]] },
   { name: 'a used-up whetstone still works', case: 'whetstone-while-carried', edits: [[E, 'line && line.left > 0 ?', 'line ?']] },
 ];
 await suiteH4('hunt-core/supply-perks', cases, mutants);

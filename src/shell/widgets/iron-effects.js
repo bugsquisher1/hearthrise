@@ -29,6 +29,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { supplyTells } from '../supply-says.js';
 import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';
+import { ITEMS } from '../../data/items.js';
 import { SUPPER } from '../../data/roads.js';
 import { abilitySays } from '../ability-says.js';
 import '../../data/text/late/ironhud.js';
@@ -98,7 +99,7 @@ export function tellEffect(x, n, hero) {
   if (x.kind === 'shield') return t('ironhud.fx_shield', { n: whole(n) });
   if (x.kind === 'clock') return signatureRuleOf(x.id, null, hero) + '.';
   if (x.kind === 'free') return t('ironhud.fx_free');
-  const laid = supplyTells(x.id);   // a crafted meal's, drink's or charge's (../supply-says.js): its own row, never a sentence of its own
+  const laid = supplyTells(x.id, (ITEMS[(hero && hero.equipment || {}).weapon] || {}).fed?.times);   // a crafted meal's, drink's or charge's (../supply-says.js): its own row, never a sentence of its own
   if (laid.length) return laid.map(([k, v]) => k + ' ' + v).join(', ');
   const r = STATUSES[x.id], pm = Number.isInteger(x.pw) ? x.pw : 1000, pct = (v) => dec(Math.round(Math.abs(v) * pm / 1000) / 10);
   const row = (v) => dec(Math.round(Math.abs(v)) / 10);   // a field no branch strengthens (core/hunt/status-effects.js POWERED)

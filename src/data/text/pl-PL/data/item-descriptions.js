@@ -1,4 +1,5 @@
 // src/data/text/pl-PL/data/item-descriptions.js — sentences the game's data holds (src/data/item-descriptions.js), English: Polish (src/data/lang.js; "#" is a number). Words: tools/lang/glossary.pl.json.
+import { TUNING_SPORK } from '../../../tuning-spork.js';
 export const ITEM_DESCRIPTIONS = {
   'An emberforged plate helmet that takes a crushing hit and barely dents': 'Żarokuty hełm, który przyjmuje miażdżący cios i prawie się nie wgina',
   'A bright dawnsteel helmet that\'s almost impossible to break': 'Jasny świtostalowy hełm, którego prawie nie da się zniszczyć',
@@ -542,6 +543,7 @@ export const ITEM_DESCRIPTIONS = {
   'Carry it next to a wand. It has the first spells every mage learns': 'Noś ją razem z różdżką. Są w niej pierwsze zaklęcia, których uczy się każdy mag',
   'Use it to fight as a healer and keep your party alive. It\'s a straight hazel staff': 'Używaj go, aby walczyć jako uzdrowiciel i utrzymać drużynę przy życiu. To prosty leszczynowy kostur',
   'It went into the Hearth twice. It came back out twice': 'Dwa razy wpadła do Paleniska. Dwa razy z niego wyszła',
+  ...(TUNING_SPORK.live ? { 'Goblins panned it out of the brook and ate with it for a week. None of them will say what was for dinner': 'Gobliny wypłukały go z potoku i jadły nim przez tydzień. Żaden nie chce powiedzieć, co było na kolację' } : {}),
   'An oak practice sword wrapped in hide. It\'s for learning to swing, not for killing': 'Dębowy miecz ćwiczebny owinięty skórą. Jest do nauki zamachu, nie do zabijania',
   'A sturdy oak staff that makes a newer healer\'s heals a bit stronger': 'Mocny dębowy kostur, który trochę wzmacnia leczenie nowszego uzdrowiciela',
   'Nasty fluid drained from a sick creature. It burns your skin if you touch it': 'Paskudny płyn z chorego stworzenia. Parzy skórę przy dotknięciu',

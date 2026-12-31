@@ -16,10 +16,12 @@
 
 import { STATUSES } from '../../data/statuses.js';
 import { MEAL_PERKS, CHARGE_PERKS } from '../../data/supply-perks.js';
-import { applyStatus } from './status.js';
+import { applyStatus, tuneStacks } from './status.js';
 import { healTaken } from './heal-cut.js';
 import { makeEvent } from './events.js';
 import { isAlly } from './sides.js';
+import { SOURCE_MOST_PM } from './amount.js';
+import { mealTimes } from './status-effects.js';
 
 const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 const stacksOf = (u) => (Array.isArray(u.statuses) ? u.statuses : []);
@@ -69,7 +71,11 @@ export function strikes(inst, sc, u, m, dmg, top) {
   for (const s of stacksOf(u)) {
     const row = STATUSES[s.s];
     if (!(s.left > 0) || !row.supply) continue;
-    if (row.onHit && m.alive === true) applyStatus(inst, m, STATUSES[row.onHit], from(u, top), sc);
-    if (row.leechPm > 0 && u.alive === true) heal(u, u, Math.floor((dmg * row.leechPm) / 1000), row.id, sc);
+    const x = mealTimes(u, s);
+    if (row.onHit && m.alive === true) applyStatus(inst, m, STATUSES[row.onHit], from(u, top * x), sc);
+    /* (a slow divides: the strength that takes `x` times as much off the monster's hits as the plain one, both past the ceiling) */
+    const slow = x > 1 && Math.min(SOURCE_MOST_PM, STATUSES[row.onHit]?.slowPm || 0) / 1000;
+    if (slow) tuneStacks(m, row.onHit, u.id, Math.round((1000 * x) / (1 - (x - 1) * slow)));
+    if (row.leechPm > 0 && u.alive === true) heal(u, u, Math.floor((dmg * row.leechPm * x) / 1000), row.id, sc);
   }
 }

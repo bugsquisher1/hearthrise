@@ -33,6 +33,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
+import { mealTimes } from './status-effects.js';
 import { STATUSES, STATUS_KEYS, validateStatus, ticks, slowAt } from '../../data/statuses.js';
 import { heroElementPermille } from '../elements.js';
 import { makeEvent } from './events.js';
@@ -149,7 +150,7 @@ export function gather(unit, sc) {
 /** WHAT A BLOW ON `unit` LANDS BACK (statuses.js `thorns`, Bristle and Thorn Ward), one entry a status that stands: { by (the caster's unit id), amount
     (the mean of its hit, a share of the caster's blow), type, id }. damage.js landHit lands each. Draws nothing. */
 export function thornsOf(unit) {
-  return stacksOf(unit).filter((s) => s.left > 0 && rowOf(s).thorns === true).map((s) => ({ by: s.src, amount: s.scale / 1000, type: rowOf(s).damageType, id: s.s }));
+  return stacksOf(unit).filter((s) => s.left > 0 && rowOf(s).thorns === true).map((s) => ({ by: s.src, amount: (s.scale * mealTimes(unit, s)) / 1000, type: rowOf(s).damageType, id: s.s }));
 }
 
 /**

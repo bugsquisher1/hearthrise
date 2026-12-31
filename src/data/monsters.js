@@ -68,6 +68,7 @@ import { GROUND_PACKS } from './grounds/index.js';
 import { foldRows } from './grounds/shape.js';
 import { BOSS_CALLS } from './boss-calls.js';
 import { WORLD_BOSS_MONSTERS } from './world-boss.js';
+import { TUNING_SPORK } from './tuning-spork.js';
 
 /* HUNT SPEED (HUNT_SCREEN_SPEC §3.1 #4): a row's `speed` is MILLITILES per second
    (src/data/hunt-tuning.js units; the sewer roster's values are the sim's, ASSUMED).
@@ -922,6 +923,7 @@ export const MONSTERS = {
     drops: [{ id: 'copper_ore', everyHours: 0.2222, ch: 0.477, band: 'common' }, { id: 'bones', everyHours: 0.2667, ch: 0.397, band: 'common' }, { id: 'sluice_crust', everyHours: 1.667, ch: 0.0636, band: 'uncommon' },
       { id: 'iron_platebody', everyHours: 2.667, ch: 0.0397, band: 'scarce' }, { id: 'studded_body', everyHours: 2.667, ch: 0.0397, band: 'scarce' }, { id: 'adept_body', everyHours: 2.667, ch: 0.0397, band: 'scarce' },
       { id: 'iron_warhammer', everyHours: 2.76, ch: 0.0384, band: 'scarce' }, { id: 'ironbound_shield', everyHours: 21.8, ch: 0.00486, band: 'rare' },
+      ...(TUNING_SPORK.live ? [{ id: 'tuning_spork', everyHours: 10, ch: 0.0106, band: 'rare' }] : []),
       { id: 'iron_gauntlets', everyHours: 32.5, ch: 0.00326, band: 'rare' }, { id: 'studded_gloves', everyHours: 32.5, ch: 0.00326, band: 'rare' }, { id: 'adept_gloves', everyHours: 32.5, ch: 0.00326, band: 'rare' }] },
   rook_poacher: { name: 'Rook the Poacher', icon: '🏹', tier: 3, level: 29, cls: 'human', family: 'Human',
     /* the poachers' chief, camped in the ruined spring-house; the crows know his whistle. The rare carrier. */

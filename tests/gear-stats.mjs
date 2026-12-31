@@ -69,6 +69,7 @@ import { MONSTERS } from '../src/data/monsters.js';
 import { TRAITS } from '../src/data/gear-steps.js';
 import { ITEMS, ITEM_LEVELS } from '../src/data/items.js';
 import { FIST_ITEMS } from '../src/data/fists.js';
+import { SPORK_ITEMS } from '../src/data/tuning-spork.js';
 import { SPECIAL_SAMPLE } from '../src/data/special-attributes.js';
 import { spellRow } from '../src/data/monster-spells.js';
 import { deriveAll, readBack, render, OUT } from '../tools/gen-gear.mjs';
@@ -366,7 +367,7 @@ function stepLadder(o) {
 function live() {
   const sources = Object.fromEntries(MODULES.map((f) => [f, readFileSync(join(ROOT, f), 'utf8')]));
   const readers = Object.fromEntries([...new Set(READERS.map(([f]) => f))].map((f) => [f, readFileSync(join(ROOT, f), 'utf8')]));
-  return { GS, items: ITEMS, fists: FIST_ITEMS, sample: SPECIAL_SAMPLE, table: readFileSync(OUT, 'utf8').replace(/\r/g, ''), sources, readers, scaleItems: GS.scaleItems, fightItems, scalePm: GEAR_SCALE_STAT_PM, scale: ITEM_LEVELS,
+  return { GS, items: ITEMS, fists: { ...FIST_ITEMS, ...SPORK_ITEMS }, sample: SPECIAL_SAMPLE, table: readFileSync(OUT, 'utf8').replace(/\r/g, ''), sources, readers, scaleItems: GS.scaleItems, fightItems, scalePm: GEAR_SCALE_STAT_PM, scale: ITEM_LEVELS,
     traits: TRAITS, cuts: CUT_IDS, doc: readFileSync(join(ROOT, 'docs/design/redesign/28-named-pieces.md'), 'utf8').replace(/\r/g, ''),
     step: { materials: MATERIAL_TIERS, ladders: GEAR_LADDERS, shields: SHIELD_ITEMS, slotItems: SLOT_ITEMS, baseDrops: BASE_DROPS, holds: TRAIT_BASE_HOLDS,
       rulings: readFileSync(join(ROOT, 'docs/design/redesign/09-crafting.md'), 'utf8').replace(/\r/g, ''), doors: reachableSources(plannedDoors('traitBase')),

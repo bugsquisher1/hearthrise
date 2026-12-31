@@ -28,4 +28,9 @@ export const PERK = {
   tick_v: '{pct}% do Ataque Básico em {secs}s',
   chill: 'Enfraquecer ao Acertar',
   chill_v: '{pct} de Dano do Inimigo',
+  fed: 'Após uma Refeição Cozinhada',
+  fed_level: 'Nível da Arma',
+  fed_effect: 'Efeito da Refeição',
+  fed_shop: 'Comida da Loja',
+  fed_none: 'Sem Efeito',
 };

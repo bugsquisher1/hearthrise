@@ -8,7 +8,7 @@
 // weaponType, hands and discipline, its armourClass, or `gearProfile`) and rarity; a row with `statsAs: <id>` is that row's piece. No
 // row carries an offset (`statPlus` is refused: docs/design/redesign/28-named-pieces.md). Never a row's stat fields: a stale table can't feed itself.
 //
-// WHAT IS WRITTEN: every gear row of src/data/items.js ITEMS (ammo is a supply) and the hidden fist wraps (src/data/fists.js), keyed by
+// WHAT IS WRITTEN: every gear row of src/data/items.js ITEMS (ammo is a supply) and the hidden samples (src/data/fists.js, tuning-spork.js), keyed by
 // id, and the staged special-attribute sample (src/data/special-attributes.js) under 'special:<id>' (a hidden row's id can be a live
 // item's); a sample with a `base` is that standard piece, its attribute on top. NOT written: the copies items.js builds from other rows
 // at load (a Tower weapon `towerKey`, a Catacomb piece `catacombTier`, a crafted jewel's grade `jewelGrade`): they take their base's; and
@@ -106,7 +106,7 @@ export function render(all, items = {}, fields = []) {
 async function loaded() {
   const GS = await imp('src/core/gear-stats.js');
   const { ITEMS, ITEM_LEVELS: SCALE } = await imp('src/data/items.js');
-  const { FIST_ITEMS } = await imp('src/data/fists.js');
+  const FIST_ITEMS = { ...(await imp('src/data/fists.js')).FIST_ITEMS, ...(await imp('src/data/tuning-spork.js')).SPORK_ITEMS };   // (the hidden samples')
   const SA = await imp('src/data/special-attributes.js');
   const { GEAR_STAT_FIELDS } = await imp('src/data/gear-profiles.js');
   /* the sample's rows as authored: SPECIAL_SAMPLE's rows carry the read-back stats, so strip them to the inputs */

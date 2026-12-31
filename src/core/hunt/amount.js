@@ -50,7 +50,7 @@ import { imbueRows, bellyPm, stepsForPm } from '../imbue.js';
 import { COMBAT_BALANCE } from '../combat.js';
 import { dangerOn, stanceOf, itemLevelOf } from './danger.js';
 import { sideOf, isHero, isMonster, isFoe, isRival } from './sides.js';
-import { effectPm, sureCrit } from './status-effects.js';
+import { effectPm, isFed, sureCrit } from './status-effects.js';
 import { disciplineOf, wornRoleKey } from '../../data/hunt-roles.js';
 import { roadDealt, roadTaken, roadHeal, roadShare } from './road-rows.js';
 
@@ -79,7 +79,7 @@ export function underEntrySteps(inst, u) {
   if (!g || !Number.isInteger(g.entryLevel) || !isHero(u)) return 0;
   const under = g.entryLevel - lvOf(u), ready = under > 0 ? entryReadyPm(inst.ground.id) : null;
   if (ready === null) return 0;
-  const short = ready - (int(u.gearPm) + skillPmOf(u)) / 2 - 1000 * POWER.underKitFree;
+  const short = ready - (gearOf(u) + skillPmOf(u)) / 2 - 1000 * POWER.underKitFree;
   return Math.min(under * POWER.underEntrySteps, Math.max(0, Math.round((short * POWER.underKitSteps) / 1000)));
 }
 const underEntryTaken = (inst, u) => (stanceOf(inst) === 'bold' ? underEntrySteps(inst, u) : 0);
@@ -106,8 +106,10 @@ export function refRatingPm(ground) {
 
 /* the skill Level a hero under a ground's entry is measured by (underEntrySteps; member.js heroSnapshot skillGapPm over its Level), thousandths */
 const skillPmOf = (u) => 1000 * lvOf(u) + (Number.isInteger(u.skillGapPm) ? u.skillGapPm : 0);
+/* THE GEAR PART NOW: a weapon that feeds on meals (`fedGearPm`, data/tuning-spork.js) adds its own while one is at work */
+const gearOf = (u) => int(u.gearPm) + (u.fedGearPm > 0 && isFed(u) ? u.fedGearPm : 0);
 /** A hero's OFFENSE rating: its Level, its gear part and its weapon skill's part (src/core/bands.js ratingPm), thousandths of a Level. */
-export const offensePm = (u) => ratingPm({ levelPm: 1000 * lvOf(u), gearPm: int(u.gearPm), skillPm: int(u.skillOffPm) });
+export const offensePm = (u) => ratingPm({ levelPm: 1000 * lvOf(u), gearPm: gearOf(u), skillPm: int(u.skillOffPm) });
 /** A hero's DEFENSE rating against a plain blow (its armor) or an elemental one (`ward`), with its Defense skill's part, thousandths of a Level. */
 export const defensePm = (u, ward) => ratingPm({ levelPm: 1000 * lvOf(u), gearPm: int(ward ? u.wardPm : u.armorGearPm), skillPm: int(u.skillDefPm) });
 
@@ -349,7 +351,7 @@ export function blowAmount(inst, c) {
       /* THE TALENTS (road-rows.js): plain shares, the same way */
       if (source.roads) base *= roadDealt(inst, source, target, c, statusMult(Math.max(0, int(c.dealerPm))));
       gap = (offensePm(source) - R) / 1000 - underEntrySteps(inst, source);
-      gap += gearAgainSteps(inst.ground, source, source.gearPm);
+      gap += gearAgainSteps(inst.ground, source, gearOf(source));
       cond += ledgerSteps(source, 'offense', withTraits(heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source)), inst, source, 'offense', c)) + strikeSteps(c) + weaponSteps(c)
         + (Number.isFinite(c.ammoSt) ? c.ammoSt : source.ammoSt || 0) + mightSteps(source);
     }
@@ -395,7 +397,7 @@ export function healAmount(inst, u, mean, c) {
   const L = lvOf(u);
   /* (a shell in an arena wears out as a heal does there: heal-cut.js `fadePm`) */
   const base = (c.hp ? mean : (mean / 1000) * (topBpOf(u) / 10000) * refHealth(L) * armBonus(inst.ground, u)) * (u.roads ? roadHeal(u, c) : 1) * (c.shell && u.fadePm > 0 ? (1000 - u.fadePm) / 1000 : 1);
-  const gap = gearAgainSteps(inst.ground, u, u.gearPm) + (offensePm(u) - 1000 * L) / 1000 - underEntrySteps(inst, u);
+  const gap = gearAgainSteps(inst.ground, u, gearOf(u)) + (offensePm(u) - 1000 * L) / 1000 - underEntrySteps(inst, u);
   const cond = ledgerSteps(u, 'heal', withTraits(heroRows(u, 'heal', c, inst, null).concat(auraRowsOn(inst, u)), inst, u, 'heal', c)) + mightSteps(u);
   const steps = gap + cond;
   const sp = AMOUNT.rollSpreadPm;

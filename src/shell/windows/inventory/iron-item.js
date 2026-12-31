@@ -46,7 +46,7 @@ import { shownLevel, plusOf, levelStep } from '../../iron-stats.js';
 import { standingOf } from '../../item-standing.js';
 import { placeItem, seatItem, tellHud } from './item-place.js';
 import { bothWays, statTip } from '../../stat-names.js';
-import { perkFacts } from '../../supply-says.js';
+import { fedFacts, perkFacts } from '../../supply-says.js';
 import { subjectOf, settleNext, typeWords, skillWord, statsOf, statName, statText, effectsOf, isWorn, heroRows, roleWords, wornName } from './item-facts.js';
 import { actsHtml, bestOf } from './item-presses.js';
 import '../../../data/text/late/salvage.js';
@@ -119,6 +119,11 @@ function secondHtml(st, p) {
   const words = no || t('salvage.add_for', { gold: gold(p.forgeFee) });
   return '<div title="' + esc(t('salvage.count_tip', { need: rule.need })) + '">' + sec(t('salvage.trait'), no ? esc(words) : '<button type="button" class="hh-tool is-link it-more it-second" data-hs-act="it-ask" data-ask="raise" aria-label="' + esc(t('salvage.add')) + '"' + (st.sc.pending ? ' disabled' : '') + '>' + esc(words) + '</button>') + '</div>';
 }
+/* a weapon that feeds on meals (data/tuning-spork.js): what it becomes after one, the viewed hero's own hits with it first */
+function fedHtml(id, mine, item) {
+  const rows = fedFacts(id), hits = rows.length && mine ? hitsAfter(mine, item, true) : null;
+  return rows.length ? sec(t('perk.fed')) + (hits ? IK.row(t('details.hits_basic'), hitWords(hits), { html: true }) : '') + rows.map(([k, v]) => IK.row(k, v)).join('') : '';
+}
 export function traitsHtml(st, id, piece, mine, rows, lean = false) {
   const cs = lean && mine ? mine.hero.cs : st.cs, hero = { equipment: cs === st.cs ? st.eq : equipmentOf(cs) || {}, bar: barAbilities(cs) }, sig = signatureRuleOf(id, piece, hero), item = itemOf(piece || id), list = traitRules(piece || id), perks = Object.entries((ITEMS[id] || {}).jewelPerks || {}).filter(([p]) => JEWEL_PERKS[p]);
   /* a Trait's name on its own line in the piece's rarity, its effect under it (the owner's Rare rule); a perk's name, then a row a fact */
@@ -131,7 +136,7 @@ export function traitsHtml(st, id, piece, mine, rows, lean = false) {
     + (lean ? list.map((x, i) => sec(t('details.trait'), '<b class="it-by ' + pieceGem(piece) + '"' + (stackNames(item.traits[i].id) ? ' title="' + esc(t('details.no_stack') + ': ' + stackNames(item.traits[i].id)) + '"' : '') + '>' + esc(x.head) + '</b>') + line('', x.text, 'is-effect') + worksHtml(cs, item.traits[i].id) + stackHtml(item.traits[i], item, mine, rows, true)).join('')
       : list.length ? sec(t(list.length > 1 ? 'details.traits' : 'details.trait')) + list.map((x, i) => line(x.head, x.text) + worksHtml(cs, item.traits[i].id) + stackHtml(item.traits[i], item, mine, rows)).join('') : '')
     + (perks.length ? sec(t('panes.perks')) + perks.map(([p, pm]) => line(JEWEL_PERKS[p].name, '', 'is-named is-perk') + perkRows(p, pm).map(([k, v]) => IK.row(k, v)).join('')).join('') : '');
-  const all = html + (piece ? secondHtml(st, piece) : '');
+  const all = html + fedHtml(id, mine, item) + (piece ? secondHtml(st, piece) : '');
   return all && '<div class="it-traits">' + all + '</div>';   // before Attributes on a very short screen (iron-inventory.css; audit 89: the effect lay under the presses)
 }
 const tone = (v) => (v > 0 ? 'is-gain' : v < 0 ? 'is-loss' : 'is-even');

@@ -62,12 +62,13 @@
 //            an empty supabase/migrations.
 //
 //   PATCH-6  a migration numbered WHOLE_FROM or later edits installed text at
-//            all: a do-block that reads pg_get_functiondef or prosrc and executes
-//            something it built. No waiver. The body to restate is in
-//            supabase/current/<function>.sql, and
-//            `node tools/current-sql.mjs --migration <slug> <function>` starts
-//            the file. Judged on the block, not on the variables, because the
-//            reader behind PATCH-1 sees 195 of the 362 files this one finds.
+//            all: what it runs reads installed text and executes text it built,
+//            in one block or passed between blocks, helpers and tables. No
+//            waiver. The body to restate is in supabase/current/<function>.sql,
+//            and `node tools/current-sql.mjs --migration <slug> <function>`
+//            starts the file. The reader is tools/lib/edits-installed-text.mjs.
+//            Of the files numbered before the rule it finds 286; the first
+//            version named 362, 86 of them for the word "execute" in a message.
 //
 //   A chain that got SHALLOWER (slice 7 restating a body) is a NOTE telling you
 //   to re-run --write — never a failure.
@@ -130,6 +131,7 @@ import { join, normalize } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { isMain } from './_is-main.mjs';
+import { editsInstalledText } from '../tools/lib/edits-installed-text.mjs';
 import { loadApplyOrder, NOTES_DIR, CHAIN_FILE, sidecarText, noteFileOf, seqOfName } from '../tools/lib/apply-order.mjs';
 
 const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'));
@@ -310,13 +312,6 @@ export function eventsIn(sqlText) {
   return events;
 }
 
-/** Does any do-block read an installed body and execute text it built? A literal, or a built grant, is not an edit. */
-export function editsInstalledText(sqlText) {
-  const reads = /\bpg_get_functiondef\b|\bprosrc\b/i;
-  const builds = /\bexecute\s+(?!on\b|function\b|procedure\b|(?:format\s*\(\s*)?'\s*(?:grant|revoke)\b|'(?:[^']|'')*'\s*(?:;|into\b|using\b))/i;
-  return doBlocks(stripSqlComments(sqlText)).some((b) => reads.test(b.text) && builds.test(b.text));
-}
-
 /** The acknowledgement waiver, if the file's header carries a real one. */
 export function ackOf(sqlText) {
   const head = sqlText.split(/\r?\n/).slice(0, ACK_HEAD_LINES).join('\n');
@@ -359,7 +354,7 @@ export function census(root) {
     try { text = readFileSync(join(migDir, f), 'utf8'); } catch { continue; }
     const events = eventsIn(text);
     const rec = { file: f, patched: new Map(), restated: [], ack: ackOf(text),
-      edits: seqOfName(f) >= WHOLE_FROM && editsInstalledText(text) };
+      edits: seqOfName(f) >= WHOLE_FROM ? editsInstalledText(text) : '' };
     for (const e of events) {
       const c = get(e.fn);
       if (e.kind === 'restate') {
@@ -392,7 +387,7 @@ export function compare(now, base) {
   // PATCH-1 / PATCH-4 / PATCH-6 — the new migrations.
   for (const [file, rec] of now.perFile) {
     if (rec.edits) {
-      fail('PATCH-6', `${file} reads an installed function and executes an edited copy. From ${WHOLE_FROM} on `
+      fail('PATCH-6', `${file} edits a function the database already holds: ${rec.edits}. From ${WHOLE_FROM} on `
         + 'a function is written whole: start from supabase/current/<function>.sql with '
         + '`node tools/current-sql.mjs --migration <slug> <function>`. There is no waiver.');
     }
@@ -574,6 +569,34 @@ export function run(argv = []) {
    that sees a patch everywhere, or nowhere, is green forever either way. The
    COMPARATOR gets one planted defect per assertion, each required to be caught
    BY ITS NAMED CHECK. Then the movements that must be notes, and the controls. */
+/* PATCH-6: each way a file could edit installed text without the plain shape, then what stands beside a read and is no edit. */
+const FD = "pg_get_functiondef('public.hr_demo(int)'::regprocedure)";
+const RUN = (body, open = 'do $m$', shut = '$m$') => `${open} declare v text; begin ${body} end ${shut};`;
+const EDIT_SHAPES = [
+  ['cut and joined with left() and substr()', RUN(`v := ${FD}; execute left(v, 10) || 'x' || substr(v, 12);`)],
+  ['a helper that does it all', `create function pg_temp.patch(f regprocedure, a text, b text) returns void language plpgsql as $$ begin execute replace(pg_get_functiondef(f), a, b); end $$;\nselect pg_temp.patch('public.hr_demo(int)', 'a', 'b');`],
+  ['a helper left in the database that does it all', "create or replace function public.hr_patch(f regprocedure) returns void language plpgsql as $$ begin execute replace(pg_get_functiondef(f), 'a', 'b'); end $$;\nselect public.hr_patch('public.hr_demo(int)');"],
+  ['a helper reads, a do-block executes', `create function pg_temp.body(f regprocedure) returns text language sql as $$ select pg_get_functiondef(f) $$;\n${RUN("execute replace(pg_temp.body('public.hr_demo(int)'), 'a', 'b');")}`],
+  ['the text goes through a table, from one block to the next', `create temp table t as select ${FD} as d;\n${RUN("select replace(d, 'a', 'b') into v from t; execute v;")}`],
+  ['a do-block in single quotes', RUN(`v := replace(${FD}, 'a', 'b'); execute v;`).replace(/'/g, "''").replace('do $m$', "do '").replace('$m$;', "';")],
+  ['a do-block that names its language', RUN(`v := ${FD}; execute replace(v, 'a', 'b');`, 'do language plpgsql $$', '$$')],
+  ['a tag with a digit', RUN(`v := ${FD}; execute replace(v, 'a', 'b');`, 'do $p1$', '$p1$')],
+  ['read from information_schema', RUN("select routine_definition into v from information_schema.routines where routine_name = 'hr_demo'; execute 'create or replace function public.hr_demo(a int) returns int language sql as $q$' || replace(v, 'a', 'b') || '$q$';")],
+  ["the reader's name built from pieces", RUN("execute 'select pg_get_function' || 'def(''public.hr_demo(int)''::regprocedure)' into v; execute replace(v, 'a', 'b');")],
+  ["the column's name built from pieces", RUN("select to_jsonb(p) ->> ('pro' || 'src') into v from pg_proc p where proname = 'hr_demo'; execute v;")],
+  ['a grant with the edit behind it', RUN(`v := ${FD}; execute 'grant usage on schema public to anon; ' || replace(v, 'a', 'b');`)],
+  ['the catalogue written to', "update pg_proc set prosrc = replace(prosrc, 'a', 'b') where proname = 'hr_demo';"],
+  ['no space after execute', RUN(`v := ${FD}; execute(replace(v, 'a', 'b'));`)],
+  ['two dashes inside a string', RUN(`v := replace(${FD}, '-- a', 'b'); execute v;`)],
+  ['half a string in a dollar-quoted piece (1693)', RUN(`v := ${FD}; v := replace(v, $o$'made', x$o$, $n$'made', y, 'fit$n$); execute v;`)],
+];
+const LEGAL_SHAPES = [
+  ['the word execute in a message beside a read', RUN(`if ${FD} not like '%x%' then raise exception '% may not execute it', 'anon'; end if;`)],
+  ['a fixed statement in dollar quotes beside a read', RUN(`perform ${FD}; execute $q$ select count(*) from cron.job $q$ into v;`)],
+  ['a table altered by name beside a read', RUN(`perform ${FD}; execute format('alter table public.%I enable row level security', 't');`)],
+  ['a function written whole that builds its own query, and a self-check that reads it', `create or replace function public.hr_demo(a int) returns int language plpgsql as $f$ declare n int; begin execute format('select count(*) from %I', 't') || ' where true' into n; return n; end $f$;\n${RUN(`if ${FD} not like '%where%' then raise exception 'no'; end if;`)}`],
+];
+
 function selftest() {
   let bad = 0;
   const say = (ok, label, extra = '') => {
@@ -930,6 +953,8 @@ function selftest() {
       ['a built grant beside a read', '4000-x.sql',
         `do $c$ begin perform ${G}; execute format('revoke all on function %s from public', 'x'); end $c$;`, false],
       ['the function written whole', '4000-x.sql', files['1001-base.sql'], false],
+      ...EDIT_SHAPES.map(([label, text]) => [label, '4000-x.sql', text, true]),
+      ...LEGAL_SHAPES.map(([label, text]) => [label, '4000-x.sql', text, false]),
     ];
     for (const [label, name, text, want] of whole) {
       writeTree({ [name]: text });

@@ -26,7 +26,7 @@ declare v_sig constant regprocedure := 'public.hr_clan_boss_view(uuid,integer)';
   v_now constant text := $n$             where p.user_id = p_user and p.kind = 'stat' and p.period_key = '' and p.key = 'ev:kill_monster:' || r.of_monster and p.value >= a.ord) then a.counter end)$n$;
 begin
   select replace(pg_get_functiondef(p.oid), chr(13), ''), md5(replace(p.prosrc, chr(13), '')) into v_def, v_md5 from pg_proc p where p.oid = v_sig;
-  if v_md5 <> 'bf00aa56e3fd2d9bc97cfd2454224941' then   -- a second apply changes nothing
+  if v_md5 not in ('bf00aa56e3fd2d9bc97cfd2454224941', '99f43c4455c825ed82c12ec77a4892c0') then   -- a second apply changes nothing, before 3695 or after it
     if v_md5 <> 'eb89528ef699b62ba646060e0f7a80d0' then raise exception 'COUNTERS-BY-WINS: hr_clan_boss_view is not the body this file edits (md5 %); re-derive', v_md5; end if;
     if length(v_def) - length(replace(v_def, v_was, '')) <> length(v_was) or strpos(v_def, v_note) = 0 then raise exception 'COUNTERS-BY-WINS: hr_clan_boss_view does not hold its line exactly once'; end if;
     execute replace(replace(v_def, v_was, v_now), v_note, v_said);

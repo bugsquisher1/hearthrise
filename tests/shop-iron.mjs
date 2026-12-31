@@ -29,6 +29,7 @@
 //   SI-13 a party of four at 1920×1080 and 1911×936: every hero's comparison with a piece that moves four numbers stands in view, none under the scroll
 //   SI-15 at 1366x641 in a hunt, in three languages: the four services are one row of tabs with their words whole, and all four heroes under Blessings and the press
 //         for the rest stand in view; at 1366x768 with both rows of the action bar open the rooms keep their pictures
+//   SI-20 on First Steps' visit for better gear at 1366x768, in three languages: what a kill pays at Depths 1, 10 and 25 stands whole, each number on its name's line (new player review, 2026-12-30)
 //   SI-19 a Temper rank short of salts another hero in town has enough of: Held by that hero, and Move to Storage is that hero's one deposit, after which Temper opens
 //   SI-18 many Rares at once (a player's ask, 2026-12-27): identical ones share a square at what they all come to; Select Spare Rares picks only what no hero can
 //         use and sells nothing; a plain press then adds or takes out a square, Shift a range; a locked one is never picked; more than the day has left sells the
@@ -48,6 +49,7 @@ import { wait, openWin, sent, pageRun, plain, mutate, reloadAndPlay } from './_a
 import { charXpForLevel } from '../src/core/xp.js';
 import { blockPrice } from '../src/core/wage.js';
 import { ITEMS } from '../src/data/items.js';
+import { FIRST_STEPS } from '../src/data/quests.js';
 
 const W = '[data-hs-win="shop"] ';
 const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
@@ -390,6 +392,18 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('SI-20')) for (const lang of ['en', 'pt-BR', 'pl-PL']) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: async (p) => { await iron(p); if (lang !== 'en') await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, shippedFonts: true, mutateEnv: (e) => { account(e); e.hero_slots = [0]; e.gold = 900; const at = FIRST_STEPS.findIndex((q) => q.id === 'gear'); e.quests = { claimed: FIRST_STEPS.slice(0, at).map((q) => q.id), open: [{ id: 'gear', at: '2026-12-01T00:00:00Z', goals: [{ need: 1, have: 0 }], done: false, gives: [] }] }; } });
+      if (!up || !(await openShop(page))) fails.push('SI-20 the Shop did not open ' + lang);
+      else {
+        await page.waitForTimeout(400);
+        await shot(page, 'si20-depths-' + lang);
+        const d = await page.evaluate((w) => { const pan = document.querySelector(w + '.sp-pan'), box = pan.querySelector('.st-deep'); if (!box) return null; const p = pan.getBoundingClientRect(), cells = [...box.querySelectorAll('.ik-sec, th, td')].filter((c) => c.textContent);
+          const of = (c) => { const g = document.createRange(); g.selectNodeContents(c); return g.getBoundingClientRect(); }; return { cells: cells.length, cut: cells.filter((c) => { const r = of(c); return r.left < p.left - 1 || r.right > p.right + 1 || r.top < p.top - 1 || r.bottom > p.bottom + 1 || r.height > 24; }).map((c) => c.textContent), panel: [p.width, p.height].map(Math.round), table: Math.round(box.querySelector('table').getBoundingClientRect().width) }; }, W);
+        if (!d || d.cells !== 21 || d.cut.length) fails.push('SI-20 what a kill pays in ' + lang + ' reads ' + JSON.stringify(d));
+      }
+      await ctx.close();
+    }
     if (runs('SI-15')) for (const lang of ['en', 'pt-BR', 'pl-PL']) {
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: async (p) => { await iron(p); if (lang !== 'en') await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, shippedFonts: true, mutateEnv: inHunt(served) });
       if (!up || !(await openShop(page))) fails.push('SI-15 the Shop did not open ' + lang);
@@ -623,6 +637,7 @@ const MUTANTS = [
   ['SI-15 the rooms take a small laptop\'s Services', 'src/styles/iron-shop.css', '@container sp-services (max-height: 370px)', '@container sp-services (max-height: 1px)'],
   ['SI-15 every laptop loses the rooms\' pictures', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 800;'],
   ['SI-15 a hero a line', 'src/styles/iron-shop.css', '.sp-pan:has(> .sp-hero) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));', '.sp-pan:has(> .sp-hero) { display: grid; grid-template-columns: minmax(0, 1fr);'],
+  ['SI-20 a name and its number take two lines', 'src/styles/iron-shop.css', '.st-deep :is(th, td) { padding: 1px 8px; font-weight: 400; text-align: right; white-space: nowrap; }', '.st-deep :is(th, td) { display: block; }'],
   ['SI-14 the stall takes a small laptop\'s counter', 'src/shell/windows/shop-iron/parts.js', 'host.clientHeight > 0 && host.clientHeight < LOW_PX', 'false'],
   ['SI-1 the picked counter keeps the tall stall on a short screen', 'src/styles/iron-shop.css', '.sp-counter.is-picked:has(.sp-fit-row:nth-child(3)) .sp-stage { height: calc(52 * var(--m-ap));', '.sp-counter.is-picked:has(.sp-fit-row:nth-child(3)) .sp-stage { height: calc(170 * var(--m-ap));'],
   ['SI-2 a ware is bought as it is picked', 'src/shell/windows/shop-iron.js', "if (action === 'ware') return pick(el.getAttribute('data-offer'), el.getAttribute('data-slot'));", "if (action === 'ware') { pick(el.getAttribute('data-offer')); buyPicked(ctx, st, sc, view, repaint); return true; }"],

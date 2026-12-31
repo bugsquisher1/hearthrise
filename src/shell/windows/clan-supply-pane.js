@@ -14,7 +14,7 @@ import { attr } from '../../render/paint.js';
 import { gold, timeLeft, whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
-import { REQUEST_AMOUNTS } from '../../data/clan-requests.js';
+import { CLAN_REQUESTS, REQUEST_AMOUNTS } from '../../data/clan-requests.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
 import { askSupply, cancelSupply, giveSupply, mostFor, readGoods } from '../../session/clan-supply.js';
 import { kindWords } from '../item-lore.js';
@@ -23,7 +23,7 @@ import { itemIconHtml, itemName } from '../widgets/bits.js';
 import { attrsHtml, draw } from './social-iron/parts.js';
 
 let GOODS = null;   // hr_clan_goods, once a page: a catalogue, the same for everyone
-const goodsLeft = (s, worth) => Math.floor(s.dayValue / Math.max(1, worth));
+const goodsLeft = (s, worth) => Math.min(CLAN_REQUESTS.qtyMax, Math.floor(s.dayValue / Math.max(1, worth)));
 const nTimes = (id, n) => t('clanmap.chest_value', { item: itemName(id), n: whole(n) });
 
 export function sendsFor(s, q) {

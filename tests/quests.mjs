@@ -152,7 +152,10 @@ function run(x) {
     ok('Q-39', !x.food(at(ids6.indexOf('gear')), R) && !x.food(at(ids6.indexOf('meal')), { face: 'roast_rat', inputs: {} }), 'the comparison stands on another step or another job');
     const d = x.deep([at(6)]), on = (n) => { const cs = at(n); return depthsHtml([cs], questsOf(cs)); };
     ok('Q-39', d.length === 3 && d[0].xp === 1 && d[1].xp > 1 && d[2].xp > d[1].xp && d[2].gold > d[1].gold && d[2].health > d[1].health && d[2].damage > d[1].damage, 'deeper does not pay more: ' + JSON.stringify(d));
-    ok('Q-39', !!on(ids6.indexOf('gear')) && !on(ids6.indexOf('meal')), 'what a kill pays stands on another step'); }
+    ok('Q-39', !!on(ids6.indexOf('gear')) && !on(ids6.indexOf('meal')), 'what a kill pays stands on another step');
+    /* three cards wrapped every number under its name and lost the Gold row (new player review 2026-12-30): one row a fact, a column a Depth, and no cell breaks */
+    const rows6 = (on(ids6.indexOf('gear')).match(/<tr>.*?<\/tr>/g) || []).map((r) => (r.match(/<t[dh]/g) || []).length), css6 = readFileSync(new URL('../src/styles/iron-shop.css', import.meta.url), 'utf8');
+    ok('Q-39', rows6.join() === '4,4,4,4,4' && /\.st-deep :is\(th, td\) \{[^}]*white-space: nowrap/.test(css6), 'what a kill pays is no table of 4 facts by 3 Depths: ' + rows6.join()); }
   /* Q-42: Choose a Talent Tree fills Talents at 1366x768, and the card stood half off the screen (played in Polish, 2026-12-30); a narrow panel keeps it at its side */
   { const at = (panel) => x.beside({ left: 60, top: 120, width: 980, height: 200 }, panel, 240, 1084, 640, 8); ok('Q-42', !x.fits(at({ left: 30, top: 80, width: 1020, height: 320 }).x, 250, 1084, 8) && x.fits(at({ left: 30, top: 80, width: 640, height: 320 }).x, 250, 1084, 8), 'a card beside a full panel counts as whole'); }
   /* Q-41: played on a phone 2026-12-30: the cards named Start Hunt, Start Cooking and Buy and Equip All, and none of the three is on its screen */

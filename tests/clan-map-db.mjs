@@ -188,7 +188,7 @@ const MUTANTS = [
   { name: 'a join is not said', arm: 'door', fn: 'public.hr_clan_joined_trg()', find: 'perform public.hr_clan_notice(', repl: 'perform length(', cut: true, want: /CP-DOORS a join/ },
   { name: 'a held scrap is read by all', arm: 'hunt', fn: F('view', 'uuid,uuid'), find: 'when s.shared_at is not null or s.user_id', repl: 'when true or s.user_id', want: /CP-KEPT a member reads/ },
   { name: 'the open map names its creature', arm: 'hunt', fn: F('view', 'uuid,uuid'), find: 'case when m.closed_at is not null then m.monster_id end', repl: 'm.monster_id', want: /CP-KEPT the open map/ },
-  { name: 'defeats from before the press count', arm: 'hunt', fn: F('have', 'uuid,text,jsonb'), find: '- COALESCE(((p_base', alt: '- coalesce((p_base', repl: '- 0 * coalesce((p_base', want: /CP-DIG defeats from before/ },
+  { name: 'defeats from before the press count', arm: 'hunt', fn: F('have', 'uuid,text,jsonb'), find: '- coalesce((p_base', repl: '- 0 * coalesce((p_base', want: /CP-DIG defeats from before/ },
   { name: 'who did nothing is paid', arm: 'hunt', fn: F('close', 'uuid,uuid'), find: 'and s.by_holder and', repl: 'and', want: /CP-CHEST a member who shared nothing/ },
   { name: 'a second clan is a second chest', arm: 'hunt', fn: F('close', 'uuid,uuid'), find: 'and not exists (select 1 from public.hr_clan_map_chests h where', repl: 'and not exists (select 1 from public.hr_clan_map_chests h where false and', want: /CP-CHEST a second clan/ },
   { name: 'a chest is paid on every press', arm: 'hunt', fn: F('collect', 'integer,uuid'), find: 'set paid_at = now()', repl: 'set paid_at = null', want: /CP-CHEST/ },

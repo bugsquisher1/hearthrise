@@ -256,10 +256,15 @@ export const CATCHUP_BUDGET_MS = 6000;
    (12: ~0.6 s fixed + ~0.3 s an instance, measured 2026-10-21, is half pg_net's 9 s
    timeout), so a body normally ends far inside this. It is the FUSE for one that
    does not: no settle STARTS past it, and the selectors left are reported `deferred`
-   and stay leased to this body's holder until the lease (30 s) ends — owed, never
-   lost, and never handed to a second body while this one may still be settling
-   them. 20 s = the 30 s lease less a 10 s worst single settle. */
-export const HUNT_BODY_BUDGET_MS = 20000;
+   (reason time_budget) and their leases go back — owed, never lost, most behind first
+   in the next fire. 6 s, inside pg_net's 9 s: the caller is still listening. At 20 s a
+   database slowed to a crawl was sent new bodies while up to two given-up ones per shard
+   still started settles on it, and nobody heard what they did (Dec 31). */
+export const HUNT_BODY_BUDGET_MS = 6000;
+
+/* THE ROSTER'S TIME BUDGET, the same fuse for its first windows: no visit STARTS past it (skipped, `time_budget`).
+   Their leases last 30 s and the fence refuses a visit without one, so a later start is work thrown away. */
+export const ROSTER_BUDGET_MS = 20000;
 
 /* THE WINDOW GEOMETRY'S DEFAULTS (WORLD_TICK_DESIGN.md §9: cadence is config, not code). The driver couriers
    hr_tick_config's own values; these are what an absent or unreadable field reads as. 90 s is Reliability's
@@ -1120,7 +1125,9 @@ export async function runTick(opts) {
      passes it. */
   const deadline = t0 + (Number.isFinite(opts.catchupBudgetMs) ? opts.catchupBudgetMs : CATCHUP_BUDGET_MS);
 
+  const rosterDeadline = t0 + ROSTER_BUDGET_MS;
   for (const sel of body.roster) {
+    if (now() >= rosterDeadline) { counts.skipped += 1; reasons.time_budget = (reasons.time_budget || 0) + 1; continue; }
     let v;
     try {
       v = await tickOne(exec, holder, sel, body);
@@ -1199,7 +1206,12 @@ export async function runTick(opts) {
     const faulted = new Set();
     const deferredIds = [];   // 1004-tick-pack-heroes.sql: their leases go back after the loop
     for (const sel of body.hunts) {
-      if (now() >= huntDeadline) { hunts.deferred = (hunts.deferred || 0) + 1; deferredIds.push(sel.session); continue; }
+      if (now() >= huntDeadline) {
+        hunts.deferred = (hunts.deferred || 0) + 1;
+        hunts.reasons.time_budget = (hunts.reasons.time_budget || 0) + 1;
+        deferredIds.push(sel.session);
+        continue;
+      }
       if (covered.has(sel.userId + ':' + sel.slot)) {
         hunts.nothing += 1;
         hunts.reasons.instance_settled = (hunts.reasons.instance_settled || 0) + 1;

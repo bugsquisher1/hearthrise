@@ -649,6 +649,23 @@ const ARMS = {
     const r2 = (await M.TK.runTick({ exec, grounds: groundsOf(M),
       body: { op: 'tick', roster: [], cadence_ms: 10000, flush_ms: 90000, hunts: sel } })).body;
     if (!r2.hunts || r2.hunts.settled !== 3 || 'deferred' in r2.hunts) problems.push(`CONTROL: inside the budget the body did not settle all 3: ${JSON.stringify(r2.hunts)}`);
+    /* A SLOW DATABASE, every statement 2 s of the body's clock: pg_net stops listening at 9 s, so no hunt starts past it, and what is
+       left goes back. The roster's own first windows stop before their 30 s lease does. */
+    let ms = 0; const startedAt = [];
+    const slow = async (text, params) => { if (/hr_hunt_instance_read/.test(text)) startedAt.push(ms); ms += 2000; return exec(text, params); };
+    const t = "now() - interval '120 seconds'";
+    await db.query(`update public.hunt_sessions set entered_at = ${t} - interval '1 minute', hunt_from = ${t}, settled_to = ${t}, next_swing_at = ${t} where id = any ($1::uuid[])`, [sids]);
+    await db.query(`update public.hunt_instances i set settled_to = ${t}, next_swing_at = ${t} from public.hunt_sessions h where h.instance_id = i.id and h.id = any ($1::uuid[])`, [sids]);
+    const r3 = (await M.TK.runTick({ exec: slow, now: () => ms, grounds: groundsOf(M),
+      body: { op: 'tick', roster: [], cadence_ms: 10000, flush_ms: 90000, hunts: sel } })).body;
+    if (!startedAt.length || startedAt.some((t) => t >= 9000) || !(r3.hunts.deferred > 0) || r3.hunts.reasons.time_budget !== r3.hunts.deferred) {
+      problems.push(`on a slow database hunts started ${startedAt.join(', ')} ms in, past the 9 s its caller waits: ${JSON.stringify(r3.hunts)}`);
+    }
+    ms = 0; let lastAt = 0;
+    const nobody = Array.from({ length: 30 }, (_, i) => ({ user_id: '00000000-0000-4000-8000-0000000009' + String(10 + i), slot: 0 }));
+    const r4 = (await M.TK.runTick({ exec: async (text, params) => { lastAt = ms; ms += 2000; return exec(text, params); }, now: () => ms,
+      body: { op: 'tick', roster: nobody, cadence_ms: 10000, flush_ms: 90000, hunts: [] } })).body;
+    if (!(lastAt < 30000) || !(r4.reasons.time_budget > 0)) problems.push(`on a slow database a roster visit still asked at ${lastAt} ms, past its 30 s lease: ${JSON.stringify(r4.reasons)}`);
     return problems;
   }),
 
@@ -1280,7 +1297,11 @@ async function runArms(root, db, only) {
 
 const MUTANTS = [
   { arm: 'BUDGET', name: 'the hunt body ignores its time budget', file: join(FN, 'tick.js'),
-    from: "      if (now() >= huntDeadline) { hunts.deferred = (hunts.deferred || 0) + 1; deferredIds.push(sel.session); continue; }\n", to: '' },
+    from: '      if (now() >= huntDeadline) {\n', to: '      if (false) {\n' },
+  { arm: 'BUDGET', name: 'a hunt starts after its caller stopped listening (20 s, before Dec 31)', file: join(FN, 'tick.js'),
+    from: 'export const HUNT_BODY_BUDGET_MS = 6000;', to: 'export const HUNT_BODY_BUDGET_MS = 20000;' },
+  { arm: 'BUDGET', name: 'a roster visit starts past its lease', file: join(FN, 'tick.js'),
+    from: '    if (now() >= rosterDeadline) {', to: '    if (false) {' },
   /* 1004-tick-pack-heroes.sql: a deferred selector gives its lease back (RECLAIM: re-offered at the very next fire) */
   { arm: 'RECLAIM', name: '[tick-pack] a deferred selector keeps its lease (the next fire skips it for 30 s)', file: join(FN, 'tick.js'),
     from: '    if (deferredIds.length) hunts.freed = await freeDeferredLeases(exec, body.huntBody, deferredIds);', to: '    void freeDeferredLeases;' },

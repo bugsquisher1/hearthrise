@@ -481,3 +481,4 @@
 {"id":"092142a6","on":"2026-12-28","fn":"hr-accrue","bytes":941,"why":"Equip Upgrades takes a free Rare of more steps though one plain number falls, and counts one Trait of a key once (upgrade-pick.js keepsRest, counted): the server's Start shares that file"}
 {"id":"35cbac16","on":"2026-12-31","fn":"hr-accrue","bytes":3349,"why":"The fight keeps one shape per unit and remembers what its bar asked (about 20% less processor time a save); a Talent test counts on the worker's meter."}
 {"id":"bbd46510","on":"2026-12-31","fn":"hr-accrue","bytes":225,"why":"A scheduler call whose reads are slow still saves its first hunt."}
+{"id":"fb35ebb3","on":"2026-12-31","fn":"hr-accrue","bytes":460,"why":"a hero's worn gear sums are kept per worn set (member.js wornPartsOf), not worked out again every swing"}

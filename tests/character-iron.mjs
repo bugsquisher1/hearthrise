@@ -145,7 +145,7 @@ const STALLS = (w) => {
   return { says: box.innerText.replace(/\s+/g, ' ').trim(), on: [...box.querySelectorAll('.ic-stall.is-sel')].map((b) => b.dataset.mount).join(),
     cards: [...box.querySelectorAll('.ic-stall')].map((b) => { const c = b.querySelector('canvas'); return b.dataset.mount + (c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v) => v) ? '' : ' blank'); }).join() };
 };
-const TABS = { sheet: /Combat Skills/i, stats: /Hunting Records/i, hits: /Fighting Style|Critical Damage/i, outfit: /Dyes/i, titles: /Wolfslayer/i, faction: /Last Ember/i, deaths: /Rat King/i };
+const TABS = { sheet: /Combat Skills/i, hits: /Fighting Style|Critical Damage/i, outfit: /Dyes/i, titles: /Wolfslayer/i, faction: /Last Ember/i, deaths: /Rat King/i };
 const LONG_TITLE = 'the Resurrection Woman Slayer';   // the longest there is (src/data/slayer-titles.js)
 const SCREENS = [['1366-town', 1366, 768, true], ['1366-hunt', 1366, 768, false], ['1920-town', 1920, 1080, true], ['1920-hunt', 1920, 1080, false]].filter(([n]) => !process.env.CI_ONE || n === process.env.CI_ONE);
 
@@ -240,11 +240,12 @@ async function checks(overrides, shots, opts) {
         if (!/^\s*Melee 66 .*Healing \+13\.4%/i.test(says.melee) || !/Taken \+2\.1%/.test(says.defense) || !/Magic/i.test(says.magic) || /Healing/.test(says.magic)) fails.push('CI-2 the skill cards read ' + JSON.stringify(says));
         const traits = await page.$$eval(W + '.ic-trait', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
         if (traits.length !== 3 || !/5% more damage to Bleeding enemies/.test(traits.join()) || !/while the party's [\w ]*health is above 95%/.test(traits.join()) || /&|#\d/.test(traits.join())) fails.push('CI-2 the worn Traits read ' + JSON.stringify(traits));
-        await tab(page, 'stats');
-        const said = await page.$eval(W + '.ic-stats', (e) => e.innerText);
+        /* each fact once, on the one page (Tyler, 2026-12-31: "remove redundancy"): a Statistics tab said fourteen of these rows again */
+        const said = await page.$eval(W + '.ic-over', (e) => e.innerText), names = await page.$$eval(W + '.ic-over .ik-row > :first-child', (l) => l.map((e) => e.textContent.trim())), twice = names.filter((n, i) => names.indexOf(n) !== i);
+        if (twice.length || await page.$(W + '.ik-tab[data-tab="stats"]') || await page.$(W + '.ic-foot .ik-gold')) fails.push('CI-2 said twice: ' + JSON.stringify(twice) + ', or the Statistics tab or the purse is back');
         const life = await page.evaluate(FACTS, W), own = { Hunts: '412', 'Total Hunting Time': '1284h', 'Rare Drops': '9', Deaths: '7' };
         if (Object.keys(own).some((k) => life[k] !== own[k])) fails.push('CI-2 the lifetime rows read ' + JSON.stringify(Object.keys(own).map((k) => [k, life[k]])));
-        if (/Absorb|Dodge|Ward\b|Lifetime|undefined|NaN|null/i.test(said)) fails.push('CI-2 the Statistics tab says ' + said.replace(/\s+/g, ' '));
+        if (/Absorb|Dodge|Ward\b|Lifetime|undefined|NaN|null/i.test(said)) fails.push('CI-2 the Overview says ' + said.replace(/\s+/g, ' '));
       }
       await ctx.close();
       const k = await start({ mutateEnv: hero(true) });
@@ -260,8 +261,6 @@ async function checks(overrides, shots, opts) {
       if (!b.up || !(await openWin(b.page, 'c', 'character')) || !(await wait(b.page, (w) => !!document.querySelector(w + '.ic-over .ik-row'), W))) fails.push('CI-2 CONTROL: the window with no sheet did not open');
       else {
         const got = await b.page.evaluate(FACTS, W);
-        await tab(b.page, 'stats');
-        Object.assign(got, await b.page.evaluate(FACTS, W));
         const made = ['Hunts', 'Total Hunting Time', 'Rare Drops', 'Damage', 'Hit Chance', 'Critical Chance', 'Stamina', 'Skill XP Bonus', 'Highest XP/h', 'Bestiary'].filter((k) => k in got);
         if (made.length) fails.push('CI-2 rows the server never sent: ' + JSON.stringify(made.map((k) => [k, got[k]])));
       }
@@ -423,8 +422,8 @@ async function checks(overrides, shots, opts) {
       else {
         const r = await page.evaluate((w) => ({ faces: document.querySelectorAll(w + '.ic-face').length, tabs: [...document.querySelectorAll(w + '.ik-tab')].filter((b) => b.getClientRects().length).map((b) => b.dataset.tab).join() }), W);
         await shot(page, 'character-iron-new-hero');
-        if (r.faces || r.tabs !== 'sheet,stats,hits,outfit,titles,deaths') fails.push('CI-6 a new hero alone shows ' + JSON.stringify(r));
-        for (const id of ['stats', 'outfit', 'titles', 'deaths', 'sheet']) {
+        if (r.faces || r.tabs !== 'sheet,hits,outfit,titles,deaths') fails.push('CI-6 a new hero alone shows ' + JSON.stringify(r));
+        for (const id of ['outfit', 'titles', 'deaths', 'sheet']) {
           await tab(page, id);
           const l = await page.evaluate(LOOK, W);
           if (l.cut.length) fails.push('CI-6 the ' + id + ' tab cuts ' + JSON.stringify(l.cut));

@@ -1,27 +1,27 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/character/iron.js — THE NEW CHARACTER SCREEN (?ui=iron), the owner-approved composition (Character, 2026-12-22).
 //
-//   Overview  Statistics  Outfit  Titles  Faction  Deaths          [face][face][face][face]
+//   Overview  Damage  Outfit  Titles  Faction  Deaths          [face][face][face][face]
 //   ( the tab )
-//   gold                                                      3 Talent Points  [View Talents]
+//                                                             3 Talent Points  [View Talents]
 //
 // Loaded with its own sheet (styles/iron-character.css) the first time the window opens under the switch (index.js), so no player without it
 // carries a byte. Each tab is its own file; the presses that send an intent are the tabs both interfaces share (outfit.js, titles.js,
 // faction.js, deaths.js), so there is one path to the server.
 //   iron-facts.js   what the numbers are        iron-parts.js   the niche, a fact row, the cards a pointer opens
 //   iron-rename.js  Rename Hero, the quill beside the name
-//   iron-overview.js  iron-statistics.js  iron-outfit.js  iron-titles.js  iron-faction.js  iron-deaths.js
+//   iron-overview.js  iron-hits.js  iron-outfit.js  iron-titles.js  iron-faction.js  iron-deaths.js
 // THE FACES are the account's heroes: a press shows that hero here, on the tab that stands. Talents are their own window (the foot's press).
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/character.js';
 import { IK } from '../../../render/iron-kit.js';
 import { rows, text, cls, prop, attr, element } from '../../../render/paint.js';
-import { whole, gold } from '../../../render/format.js';
+import { whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { factionOf } from '../../../session/faction-sections.js';
-import { nameOf, goldOf, equipmentOf, imbuesOf, skillLevelsOf, temperStepsOf } from '../../../session/item-sections.js';
+import { nameOf, equipmentOf, imbuesOf, skillLevelsOf, temperStepsOf } from '../../../session/item-sections.js';
 import { wornPieceOf } from '../../../session/piece-sections.js';
 import { leftOf as pointsLeft, talentsOf } from '../../../session/talent-sections.js';
 import { roleIdOf } from '../../../session/party-sections.js';
@@ -38,7 +38,6 @@ import { actFaction } from './faction.js';
 import { actDeaths } from './deaths.js';
 import { bookOf, cardHtml } from './iron-parts.js';
 import { formOverview, overviewHtml, patchOverview } from './iron-overview.js';
-import { statisticsHtml, patchStatistics } from './iron-statistics.js';
 import { hitsTabHtml, patchHitsTab } from './iron-hits.js';
 import { outfitTabHtml, patchOutfitTab, actOutfitTab } from './iron-outfit.js';
 import { titlesTabHtml, patchTitlesTab } from './iron-titles.js';
@@ -52,7 +51,6 @@ const FACE = 16;
 /** The tabs: [id, label, html, patch, act]; the ids both interfaces share keep their names (an alert's "Open Titles" names one). */
 const TABS = Object.freeze([
   ['sheet', t('sheet.overview'), overviewHtml, patchOverview, null],
-  ['stats', t('character.tab_stats'), statisticsHtml, patchStatistics, null],
   ['hits', t('character.tab_hits'), hitsTabHtml, patchHitsTab, null],
   ['outfit', t('sheet.outfit'), outfitTabHtml, patchOutfitTab, actOutfitTab],
   ['titles', t('sheet.titles'), titlesTabHtml, patchTitlesTab, actTitles],
@@ -65,7 +63,7 @@ export const hasTab = (id) => TABS.some(([k]) => k === id);
 export function ironHtml() {
   return '<div class="ic-top">' + IK.tabs(TABS.map(([id, label], i) => IK.tab(label, { act: 'cs-tab', on: i === 0, attrs: { 'data-tab': id, 'aria-controls': 'ic-pane-' + id } })).join('')) + '<div class="ic-party" role="group" aria-label="' + esc(t('character.heroes')) + '"></div></div>'
     + '<div class="ic-panes">' + TABS.map(([id, label, html]) => '<div class="ic-pane" role="tabpanel" id="ic-pane-' + id + '" aria-label="' + esc(label) + '" data-pane="' + id + '" hidden>' + html() + '</div>').join('') + '</div>' + renamePanelHtml()
-    + '<div class="ic-foot"><i class="ic-coin" aria-hidden="true"></i><b class="ik-gold ic-gold"></b><p class="ic-says" role="status" aria-live="polite"></p><span class="ic-points" hidden><b></b> <span></span></span>'
+    + '<div class="ic-foot"><p class="ic-says" role="status" aria-live="polite"></p><span class="ic-points" hidden><b></b> <span></span></span>'
     + '<button type="button" class="hh-tool ic-talents" data-hs-open="talents" hidden>' + esc(t('sheet.view_talents')) + '</button></div>';
 }
 
@@ -91,7 +89,7 @@ function patchParty(root, ctx, book) {
 
 /** Paint everything from the server's sections. `art`: the window's hero painter (index.js artOf). */
 export function patchIron(root, ctx, sc, art, again) {
-  const cs = ctx.character, book = bookOf(root), side = factionOf(cs) !== null, left = leftOf(cs), purse = goldOf(cs);
+  const cs = ctx.character, book = bookOf(root), side = factionOf(cs) !== null, left = leftOf(cs);
   /* the Faction tab is the server's to offer, and an old Talents wish has no tab here */
   if (!hasTab(sc.tab) || (sc.tab === 'faction' && !side)) sc.tab = 'sheet';
   for (const b of root.querySelectorAll('.ik-tab')) {
@@ -102,8 +100,6 @@ export function patchIron(root, ctx, sc, art, again) {
   }
   for (const p of root.querySelectorAll('.ic-pane')) prop(p, 'hidden', p.getAttribute('data-pane') !== sc.tab);
   patchParty(root, ctx, book);
-  text(root.querySelector('.ic-gold'), purse === null ? '' : whole(purse));
-  attr(root.querySelector('.ic-gold'), 'aria-label', purse === null ? null : t('town.purse', { gold: gold(purse) }));
   text(root.querySelector('.ic-says'), sc.msg);
   const points = root.querySelector('.ic-points'), view = root.querySelector('.ic-talents');
   prop(points, 'hidden', left === null);

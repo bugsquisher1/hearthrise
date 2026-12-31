@@ -57,7 +57,7 @@ function patchDoll(root, cs, glyphs) {
 }
 
 /** Until when a bonus lasts, in words ('' when the server does not say). */
-export const lastsWords = (b) => (b.lasts === 'always' ? t('character.permanent') : b.lasts === 'left' ? t('character.time_left', { time: span(b.ms) }) : b.lasts === 'ends' ? t('character.ends_in', { time: span(b.ms) }) : '');
+const lastsWords = (b) => (b.lasts === 'always' ? t('character.permanent') : b.lasts === 'left' ? t('character.time_left', { time: span(b.ms) }) : b.lasts === 'ends' ? t('character.ends_in', { time: span(b.ms) }) : '');
 
 /* the pace of this hunt to the next Level, as the server prices it ('' out of one) */
 const nextOf = (cs) => { const a = analyzerOf(cs); return a && a.nextLevelMs > 0 ? span(a.nextLevelMs) : ''; };
@@ -71,11 +71,12 @@ function levelHtml(cs) {
 function xpHtml(cs, book) {
   const v = heroVitalsOf(cs);
   if (v.level === null) return '';
-  const list = xpBonuses(cs), skill = bonusOf(list, 'skill'), level = bonusOf(list, 'level');
+  const list = xpBonuses(cs), skill = bonusOf(list, 'skill'), level = bonusOf(list, 'level'), fight = bonusOf(list, 'combat');
   const lines = (kind) => list.filter((b) => b.kind === kind).map((b) => [b.name + ' ' + bonus(b.f), lastsWords(b)]);
   let h = '<div class="ic-under">' + IK.row(t('character.xp'), whole(v.into) + ' / ' + whole(v.need));
   if (level) h += fact(t('character.level_xp_bonus'), bonus(level), { rows: lines('level') }, book);
   if (skill) h += fact(t('character.skill_xp_bonus'), bonus(skill), { rows: lines('skill') }, book);
+  if (fight) h += fact(t('character.combat_skills'), bonus(fight), { lines: [t('character.tip_combat')], rows: lines('combat') }, book);
   h += '</div>';
   const m = milestones(cs);
   if (m && (m.talent || m.list.length)) {
@@ -88,7 +89,7 @@ function xpHtml(cs, book) {
 }
 
 /** What each number means, by its row (the approved cards). */
-export const CARDS = Object.freeze(Object.fromEntries(['health', 'mana', 'stamina', 'item_level', 'damage', 'hit', 'crit', 'defense', 'physical', 'elemental', 'bag', 'bestiary']
+const CARDS = Object.freeze(Object.fromEntries(['health', 'mana', 'stamina', 'item_level', 'damage', 'hit', 'crit', 'defense', 'physical', 'elemental', 'bestiary']
   .map((k) => [k, { lines: ['', '_2'].filter((n) => hasText('character.tip_' + k + n)).map((n) => t('character.tip_' + k + n)) }])));
 
 /* A row whose total stands beside what it is made of ("780 + 78", then 858): the hero's own part and what is worn. `p` null, or nothing worn adds to it: the total alone. */
@@ -97,7 +98,7 @@ const split = (label, total, say, p, card, book, o = {}) => fact(label, (p && p.
 const armorRows = (level, p, key) => (p ? { rows: [[at(level), whole(p.base)], [t(key, { n: p.count }), added(whole(p.items))]] } : {});
 
 /** Health, Mana, Stamina, Item Level and Role, each only when the server sent it. `only`: the rows asked for. */
-export function heroRows(cs, book, only) {
+function heroRows(cs, book, only) {
   const v = heroVitalsOf(cs), st = staminaOf(cs), c = combatFacts(cs), role = (c && c.role) || roleIdOf(cs);
   const p = /** @type {Parts} */ (partsOf(cs) || {}), il = wornItemLevel(equipmentOf(cs) || {}, wornPiecesOf(cs), temperStepsOf(cs) || {});
   const all = {
@@ -115,16 +116,16 @@ const critShown = (gear, talents) => Math.min(COMBAT_BALANCE.critCap * 100, Math
 const dealt = (r) => r.min + '–' + r.max;
 
 /** The engine's numbers; while its sheet is on the way, what the wait says (with Retry once an ask was lost). */
-export function combatRows(cs, book, sc, only) {
-  const sh = characterSheetOf(cs), c = combatFacts(cs), note = { lines: [t('character.same_level')] }, p = /** @type {Parts} */ (partsOf(cs) || {}), hero = c && hitHeroOf(cs);
+function combatRows(cs, book, sc, only) {
+  const sh = characterSheetOf(cs), c = combatFacts(cs), p = /** @type {Parts} */ (partsOf(cs) || {}), hero = c && hitHeroOf(cs);
   if (!c) return !sh ? '' : '<p class="ic-wait" role="status">' + esc(t(sc.sheetFailed ? 'heroes.sheet_failed' : 'heroes.sheet_loading')) + '</p>' + (sc.sheetFailed ? IK.btn(t('controls.retry'), { act: 'cs-sheet-retry' }) : '');
   const all = {
     /* the Damage tab's Basic Attack, Talents and Traits counted (hit-numbers.js): the server's own row leaves both out, and stands until they have come.
        A called boss's range is the server's, on the card */
     damage: () => (c.damage ? fact(t('sheet.damage'), dealt(hero ? basicHit(hero) : c.damage), { ...CARDS.damage,
       rows: (hero ? [[t('character.no_items_food'), dealt(basicHit(hero, true))]] : []).concat(c.damageHalls ? [[t('character.damage_halls'), dealt(c.damageHalls)]] : []) }, book) : ''),
-    hit: (mark) => (c.accuracyPct === null ? '' : split(t('sheet.hit_chance'), percent(c.accuracyPct), percent, p.hit, { lines: mark ? CARDS.hit.lines.concat(note.lines) : CARDS.hit.lines,
-      rows: p.hit ? [[t('character.no_items'), percent(p.hit.base)], [t('character.equipment'), added(percent(p.hit.items))]].concat(p.hit.max ? [[t('character.maximum'), percent(p.hit.max)]] : []) : [] }, book, { mark })),
+    hit: () => (c.accuracyPct === null ? '' : split(t('sheet.hit_chance'), percent(c.accuracyPct), percent, p.hit, { lines: CARDS.hit.lines.concat(t('character.same_level')),
+      rows: p.hit ? [[t('character.no_items'), percent(p.hit.base)], [t('character.equipment'), added(percent(p.hit.items))]].concat(p.hit.max ? [[t('character.maximum'), percent(p.hit.max)]] : []) : [] }, book)),
     crit: () => (c.critPct === null ? '' : fact(t('sheet.critical_chance'), percent(critShown(c.critPct, c.critTalents)), { ...CARDS.crit, rows: p.crit ? [[t('character.equipment'), added(percent(p.crit.gear))], [t('character.set_bonus'), added(percent(p.crit.set))]]
       .concat(p.crit.food ? [[t('sheet.food_and_drink'), added(percent(p.crit.food))]] : [], c.critTalents ? [[t('glossary.word_roads'), added(percent(c.critTalents))]] : [], [[t('character.maximum'), percent(p.crit.max)]]) : [] }, book)),
     defense: () => (c.defence === null ? '' : split(t('sheet.defense'), whole(c.defence), whole, p.defense, { ...CARDS.defense,
@@ -132,7 +133,7 @@ export function combatRows(cs, book, sc, only) {
     physical: () => (c.physicalPct === null ? '' : fact(t('character.physical'), percent(c.physicalPct), CARDS.physical, book)),
     elemental: () => (c.elementalPct === null ? '' : fact(t('character.elemental'), percent(c.elementalPct), CARDS.elemental, book)),
   };
-  return only.map((k) => (k === 'hit*' ? all.hit(true) : all[k]())).join('');
+  return only.map((k) => all[k]()).join('');
 }
 
 function skillsHtml(cs, book) {
@@ -172,17 +173,19 @@ function talentsHtml(cs, book) {
   const list = [...totalsOf(buildOf(tl, tl.hand)).values()].filter((x) => !forParty(x.key)).sort((a, b) => Math.abs(b.bp) - Math.abs(a.bp)).slice(0, TALENTS_SHOWN);
   return list.length ? IK.sec(t('roads.from_talents')) + list.map((x) => fact(fxName(x.key), signed(x.bp), sourcesCard(x), book, { key: 'talent:' + x.key, tone: goodOf(x.key, x.bp) > 0 ? 'gain' : 'loss' })).join('') : '';
 }
-/* the hero's own hunts so far, as Statistics tells them */
+/* the hero's own hunts so far */
 function careerRows(cs) {
   const life = lifetime(cs), of = (label, n) => (n === null ? '' : IK.row(t(label), whole(n)));
-  return (!life.huntMs ? '' : IK.row(t('character.hunting_time'), time(life.huntMs))) + of('character.rare_drops', life.rares) + of('sheet.deaths', life.deaths);
+  return (life.hunts ? of('character.hunts', life.hunts) : '') + (!life.huntMs ? '' : IK.row(t('character.hunting_time'), time(life.huntMs))) + of('character.rare_drops', life.rares) + of('sheet.deaths', life.deaths);
 }
 
+/* a best hour's card tells the grounds it was beaten on, best first */
+const RECORDS = 8;
 /** Bestiary (the Book's own count, blank until it is known) and this hero's best hour, as rows; '' with neither known. */
-export function huntingRows(ctx, book) {
-  const cs = ctx.character, b = bestiaryOf(ctx, () => ctx.refresh('character')), best = records(cs);
-  const money = best.length ? Math.max(...best.map((r) => r.balanceH)) : 0;
-  return (best.length ? IK.row(t('character.best_xp'), whole(best[0].xpH)) + (money > 0 ? IK.row(t('character.best_profit'), whole(money) + ' gp') : '') : '')
+function huntingRows(ctx, book) {
+  const cs = ctx.character, b = bestiaryOf(ctx, () => ctx.refresh('character')), best = records(cs), paid = best.filter((r) => r.balanceH > 0).sort((a, z) => z.balanceH - a.balanceH);
+  const card = (list, say) => ({ rows: list.slice(0, RECORDS).map((r) => [r.name, say(r)]) }), xp = (r) => whole(r.xpH), money = (r) => whole(r.balanceH) + ' gp';
+  return (best.length ? fact(t('character.best_xp'), xp(best[0]), { sub: '', ...card(best, xp) }, book) + (paid.length ? fact(t('character.best_profit'), money(paid[0]), { sub: '', ...card(paid, money) }, book) : '') : '')
     + (b ? fact(t('sheet.bestiary'), b.slain === null ? '' : whole(b.slain) + ' / ' + whole(b.total), CARDS.bestiary, book) : '');
 }
 
@@ -194,7 +197,7 @@ export function formOverview(pane, short) {
 }
 
 export function patchOverview(root, ctx, sc, book) {
-  const cs = ctx.character, gap = '<div class="ic-gap"></div>', room = wornTraitLines(cs).length <= FEW_TRAITS, talents = room ? talentsHtml(cs, book) : '', hunting = (room ? careerRows(cs) : '') + huntingRows(ctx, book);
+  const cs = ctx.character, gap = '<div class="ic-gap"></div>', room = wornTraitLines(cs).length <= FEW_TRAITS, talents = room ? talentsHtml(cs, book) : '', hunting = careerRows(cs) + huntingRows(ctx, book);
   patchDoll(root, cs, ctx.glyphs);
   draw(root.querySelector('.ic-level'), levelHtml(cs));
   draw(root.querySelector('.ic-xp'), xpHtml(cs, book));

@@ -420,7 +420,7 @@
   :root[data-phone] #panel-world .ic-top { flex-direction: column; align-items: stretch; gap: 10px; }
   :root[data-phone] #panel-world .ic-top > .ik-tabs { flex: none; }
   :root[data-phone] #panel-world :is(.ic-top > .ic-party, .itl-party) { order: -1; justify-content: center; gap: 16px; padding: 4px 0; }
-  :root[data-phone] #panel-world .ic :is(.ic-over, .ic-stats, .ic-outfit, .ic-faction, .ic-hits) { display: flex; flex-direction: column; gap: 14px; height: auto; }
+  :root[data-phone] #panel-world .ic :is(.ic-over, .ic-outfit, .ic-faction, .ic-hits) { display: flex; flex-direction: column; gap: 14px; height: auto; }
   :root[data-phone] #panel-world .ic-doll { margin: 0 auto; }
   :root[data-phone] #panel-world .ic-foot { gap: 5px; }
   :root[data-phone] #panel-world .ic-foot > button { padding-inline: 6px; letter-spacing: 0; }

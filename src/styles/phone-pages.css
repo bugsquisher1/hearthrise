@@ -59,7 +59,6 @@
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic .ic-top > .ic-party { display: none; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic > .ic-panes { flex: 1 1 0; min-height: 0; margin: 0; padding: 12px 14px 18px; box-sizing: border-box; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic > .ic-foot { flex: none; margin: 0; padding: 8px 10px; background: var(--k-void); border-top: 1px solid var(--k-groove); }
-:root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic > .ic-foot > :is(.ic-coin, .ic-gold) { display: none; }
 :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .ic > .ic-foot > button { flex: 1 1 0; min-height: 46px; }
 
 /* the worn set as large as a phone's pixels draw it whole: five screen pixels to one of its art's at 2x, eight at 3x */

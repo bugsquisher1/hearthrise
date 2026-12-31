@@ -52,10 +52,8 @@
 :root[data-ui="iron"] .ic-face > b { position: absolute; right: var(--m-ap); bottom: var(--m-ap); padding: 0 var(--m-ap); background: color-mix(in srgb, var(--k-void) 82%, transparent);
   font: 700 var(--t-micro)/.9 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-tab-on); }
 
-/* ── THE FOOT: the purse, what the last press said, the points to spend ── */
+/* ── THE FOOT: what the last press said, the points to spend ── */
 :root[data-ui="iron"] .ic-foot { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); min-height: calc(17 * var(--m-ap)); white-space: nowrap; }
-:root[data-ui="iron"] .ic-coin { flex: none; width: calc(8 * var(--m-ap)); height: calc(8 * var(--m-ap)); margin-right: calc(-2 * var(--m-ap)); background: url('../../assets/icons/gold.svg') center / contain no-repeat; }
-:root[data-ui="iron"] .ic-gold { font: 700 var(--t-body)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .ic-says { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; text-align: center; color: var(--k-label); }
 :root[data-ui="iron"] .ic-points { color: var(--k-gold); }
 :root[data-ui="iron"] .ic-points > b { font: 700 var(--t-h2)/1 var(--f-display); font-variant-numeric: lining-nums; color: var(--k-btn-sel); }
@@ -91,9 +89,8 @@
 :root[data-ui="iron"] .ic [data-slot="weapon"] { --ic-c: 1.5; --ic-r: 5; }
 :root[data-ui="iron"] .ic [data-slot="shield"] { --ic-c: 2.5; --ic-r: 5; }
 
-/* ── OVERVIEW and STATISTICS: columns of facts ── */
+/* ── OVERVIEW: columns of facts ── */
 :root[data-ui="iron"] .ic-over { display: grid; grid-template-columns: var(--ic-doll) calc(124 * var(--m-tp)) minmax(0, 1fr); column-gap: var(--ic-gap); }
-:root[data-ui="iron"] .ic-stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.25fr); column-gap: calc(14 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-lv { display: flex; justify-content: space-between; align-items: baseline; margin: calc(3 * var(--m-ap)) 0 var(--m-ap); font-size: var(--t-micro); color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .ic-lv b { margin-left: var(--m-ap); font: 700 var(--t-h2)/1 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .ic-under { margin-top: calc(2 * var(--m-ap)); }
@@ -122,14 +119,7 @@
 :root[data-ui="iron"] .ic-trait.is-off > .ik-sock { filter: brightness(.62) saturate(.4); }
 :root[data-ui="iron"] .ic-trait.is-off .ic-trait-does { color: var(--k-count); }
 :root[data-ui="iron"] .ic-trait-does b { color: var(--k-value); }
-:root[data-ui="iron"] .ic-bonus i { margin-right: calc(5 * var(--m-ap)); font: 500 var(--t-micro)/1 var(--f-ui); color: var(--k-meta); }
-:root[data-ui="iron"]:not(:lang(en)) .ic-bonus i { margin-right: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .ic small { font: 700 var(--t-micro)/1.4 var(--f-label); letter-spacing: .05em; color: var(--k-count); }
-:root[data-ui="iron"] .ic-table { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: calc(7 * var(--m-ap)); line-height: 1.5; white-space: nowrap; color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
-:root[data-ui="iron"]:not(:lang(en)) .ic-table { column-gap: calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] .ic-table > * { overflow: hidden; text-overflow: ellipsis; }
-:root[data-ui="iron"] .ic-table > :not(:nth-child(3n+1)) { text-align: right; }
-:root[data-ui="iron"] .ic-table b { color: var(--k-value); }
 
 /* The SHORT form (iron.js fitIron: 1366x768, most of all in a hunt): the worn set in the Inventory's own four rows, Level beside the name, and
    the combat skills with what the XP bar counts in a column of their own. */

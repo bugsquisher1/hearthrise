@@ -2639,6 +2639,10 @@ async function rules(M) {
     if (!(await first).ok) return 'the first hero did not open';
     most = 0;
     const others = acc.openOthers([0, 1, 2, 3]);
+    await tick();
+    /* the reads leave one at a time either way, so the opens are told apart by their seats: all taken before the first read answers */
+    const seated = acc.characters().map((c) => c.slot).sort().join();
+    if (seated !== '0,1,2,3') return 'before any read answered, only heroes ' + seated + ' were opening (all four at once)';
     const r2 = await rounds(others);
     const open = await others;
     if (open.join() !== '0,1,2,3') return 'the others opened as ' + JSON.stringify(open);

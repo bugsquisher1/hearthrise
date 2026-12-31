@@ -14,7 +14,7 @@ import { FIGURE_BODY } from '../../src/render/outfit-sprite.js';
 const F = 64, GROUND = 57, MID = 32, HELM = 9;
 const NAME = { s: 'south', e: 'east', n: 'north', w: 'west', se: 'south-east', sw: 'south-west', ne: 'north-east', nw: 'north-west' };
 const FACINGS = Object.keys(NAME), CARD = ['s', 'e', 'n', 'w'];
-const TIMING = { idle: [5, true], walk: [10, true], hit: [12, false], attack: [10, false, 3], death: [10, false], guard: [10, false], corpse: [0, false] };
+const TIMING = { idle: [5, true], walk: [10, true], hit: [12, false], attack: [10, false, 3], death: [10, false], guard: [10, false], skill: [10, false, 3], corpse: [0, false] };
 /* the order most facings play; an attack's damage shows on place 3, so the blade's landing stands there */
 const LAY = { walk: [1, 2, 4, 5, 7, 8] };
 const PAL = [...new Set(readFileSync(join(ROOT, 'art/world/palette.json'), 'utf8').match(/#[0-9a-f]{6}/gi))].map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
@@ -134,9 +134,9 @@ export function layHero({ id, src, who, canvas, picks, fix = {}, tint = null, sp
   }
 
   function laysOf() {
-    const out = { idle: {}, walk: {}, hit: {}, attack: {}, death: {}, guard: {}, corpse: {} }, own = (c, f) => (picks[c] || {})[f] || LAY[c];
+    const more = ['guard', 'skill'].filter((c) => picks[c]), out = { idle: {}, walk: {}, hit: {}, attack: {}, death: {}, ...Object.fromEntries(more.map((c) => [c, {}])), corpse: {} }, own = (c, f) => (picks[c] || {})[f] || LAY[c];
     for (const f of FACINGS) Object.assign(out, { idle: { ...out.idle, [f]: ['still', 'breath', 'breath', 'still'] }, hit: { ...out.hit, [f]: ['still', 'lean2', 'lean3', 'lean2', 'lean1'] }, walk: { ...out.walk, [f]: own('walk', f) }, attack: { ...out.attack, [f]: own('attack', f) } });
-    for (const f of CARD) { out.death[f] = own('death', f); out.guard[f] = own('guard', f); out.corpse[f] = [out.death[f].at(-1)]; }
+    for (const f of CARD) { out.death[f] = own('death', f); for (const c of more) out[c][f] = own(c, f); out.corpse[f] = [out.death[f].at(-1)]; }
     return out;
   }
 

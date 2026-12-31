@@ -465,31 +465,38 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         else if (docs.n !== 2) fails.push('B-19 [a preload] the page took ' + docs.n + ' document load(s), want 2');
         await s.ctx.close();
       }
-      /* A file this screen does not wait for, lost while the shell is up, and the form there before the reload's pause ends: nothing reloads under the
-         player, and the go is not spent (v0.3.60's full run, 2026-12-31: a busy machine cancelled such a file, and the form came and then the page reloaded).
-         The pause is drawn out, so a slow machine's form is still in time. */
-      {
+      /* A file lost while the shell is up, and the form there all the same: nothing reloads under the player, and no go is spent (v0.3.60's full run,
+         2026-12-31: a busy machine cancelled the game half's preloads, and the form came and then the page reloaded). One of the game half's (added after
+         the page's own) never plans a reload; one the page names itself plans it, and gives the go back. The pause is drawn out, so a slow machine's form is in time. */
+      for (const own of [false, true]) {
+        const tag = 'B-19 [a lost file ' + (own ? 'the page names' : 'of the game half') + ']';
         const s = await fresh();
         const docs = docsOf(s.page);
         let lost = null;
         const gone = new Promise((k) => { lost = k; });
-        await s.page.addInitScript(() => {
+        await s.page.addInitScript((own) => {
           const later = window.setTimeout;
           window.setTimeout = (f, ms, ...a) => later(f, ms === 800 ? 6000 : ms, ...a);
-          document.addEventListener('readystatechange', () => { if (document.readyState !== 'interactive') return; const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = '/src/lost-on-the-way.js'; l.addEventListener('error', () => { later(() => { document.title = 'lost'; }, 50); }); document.head.appendChild(l); });
-        });
-        await s.page.route(FAILS('src/lost-on-the-way.js'), answer503);
+          const add = () => { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = '/src/lost-on-the-way.js'; l.addEventListener('error', () => { later(() => { document.title = 'lost'; }, 50); }); document.head.appendChild(l); };
+          if (own) { const seen = new MutationObserver(() => { if (document.head) { seen.disconnect(); add(); } }); seen.observe(document, { childList: true, subtree: true }); }
+          else document.addEventListener('readystatechange', () => { if (document.readyState === 'interactive') add(); });
+        }, own);
+        let up = null;
+        const shellUp = new Promise((k) => { up = k; });   // the shell's script listens by then
+        await s.page.route(FAILS('src/lost-on-the-way.js'), async (r) => { await shellUp; return answer503(r).catch(() => {}); });
         await s.page.route(FAILS('src/app/boot.js'), async (r) => { await gone; return r.fallback(); });
         await s.page.goto(base + '/play.html', { waitUntil: 'commit', timeout: 60000 });
-        if (!(await until(s.page, () => document.title === 'lost' && !!document.querySelector('.boot-shell')))) fails.push('B-19 [a file nobody waits for] CONTROL: it was never lost with the shell up');
+        await until(s.page, () => document.querySelector('.boot-shell') && document.readyState !== 'loading');
+        up();
+        if (!(await until(s.page, () => document.title === 'lost' && !!document.querySelector('.boot-shell') && document.readyState !== 'loading'))) fails.push(tag + ' CONTROL: it was never lost with the shell up');
         const spent = () => s.page.evaluate(() => Object.keys(sessionStorage).filter((k) => /loadRetry/.test(k)).map((k) => sessionStorage.getItem(k)).join());
-        const during = await spent();
+        if (own && !(await until(s.page, () => Object.keys(sessionStorage).some((k) => /loadRetry/.test(k) && /:1\b/.test(sessionStorage.getItem(k)))))) fails.push(tag + ' CONTROL: no reload was on its way');
+        if (!own && await spent()) fails.push(tag + ' a reload was planned for a file no screen waits for: ' + await spent());
         lost();
-        if (!(await atSignIn(s.page))) fails.push('B-19 [a file nobody waits for] the form never came');
+        if (!(await atSignIn(s.page))) fails.push(tag + ' the form never came');
         await s.page.waitForTimeout(6500);
-        if (!/:1\b/.test(during)) fails.push('B-19 [a file nobody waits for] CONTROL: no reload was on its way (' + during + ')');
-        if (docs.n !== 1) fails.push('B-19 [a file nobody waits for] the page reloaded under the player (' + docs.n + ' document loads)');
-        else if (!/:0\b/.test(await spent())) fails.push('B-19 [a file nobody waits for] the reload that never ran still counts: ' + await spent());
+        if (docs.n !== 1) fails.push(tag + ' the page reloaded under the player (' + docs.n + ' document loads)');
+        else if (/:[1-9]/.test(await spent())) fails.push(tag + ' the reload that never ran still counts: ' + await spent());
         await s.ctx.close();
       }
       /* Always down: exactly two reloads, then the words and the press, and it stays there. */
@@ -542,9 +549,9 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       {
         const s = await fresh();
         const docs = docsOf(s.page);
-        let hits = 0, free = null;
+        let hits = 0, free = null, downAt = 1;
         const held = new Promise((k) => { free = k; });
-        await s.page.route(FAILS('src/shell/windows/float-menu.js'), async (r) => { if (docs.n > 1) return r.fallback(); hits++; await held; return answer503(r).catch(() => {}); });
+        await s.page.route(FAILS('src/shell/windows/float-menu.js'), async (r) => { if (docs.n !== downAt) return r.fallback(); hits++; await held; return answer503(r).catch(() => {}); });
         await s.page.goto(base + '/play.html', { waitUntil: 'commit', timeout: 60000 });
         if (!(await atSignIn(s.page))) fails.push('B-19 [the game half] the sign-in screen waited on a file of the game');
         else {
@@ -554,6 +561,15 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
           await s.page.click('.auth-submit');
           if (!(await until(s.page, () => document.querySelector('[data-app="play"], [data-app="create"]')))) fails.push('B-19 [the game half] a game file failing once left the page off the characters screen: ' + JSON.stringify((await s.page.evaluate(() => document.body.innerText)).slice(0, 160)));
           else if (docs.n !== 2) fails.push('B-19 [the game half] a game file failing once took ' + docs.n + ' document load(s), want 2');
+          else {
+            /* the same loss on a signed-in player's reload, where the shell does wait for the game: one second go, back to the characters */
+            downAt = 3; const before = hits;
+            await s.page.reload({ waitUntil: 'commit', timeout: 60000 });
+            for (let i = 0; i < 240 && docs.n < 4; i++) await s.page.waitForTimeout(250);
+            if (!(await until(s.page, () => document.querySelector('[data-app="play"], [data-app="create"]')))) fails.push('B-19 [the game half, signed in] a game file failing once left a reload off the characters screen: ' + JSON.stringify((await s.page.evaluate(() => document.body.innerText)).slice(0, 160)));
+            else if (docs.n !== 4) fails.push('B-19 [the game half, signed in] a game file failing once took ' + (docs.n - 2) + ' document load(s), want 2');
+            if (hits === before) fails.push('B-19 [the game half, signed in] CONTROL: the route never answered');
+          }
         }
         if (!hits) fails.push('B-19 [the game half] CONTROL: the route never answered');
         free();
@@ -1922,6 +1938,7 @@ const MUTANTS = [
   ['the press cannot be seen with no image (B-19)', 'src/styles/app.css', 'border: 0; background: var(--gold); color: var(--bg-0); font-family: var(--f-ui); font-size: var(--t-body); font-weight: 700; cursor: pointer; }', 'border: 0; background: none; color: var(--bg-0); cursor: pointer; }'],
   ['a third party\'s failure reloads the page (B-19)', 'src/platform/load-shell.js', "if (url.indexOf(win.location.origin) !== 0 || !/\\.js(\\?|$)/.test(url)) return;", 'if (!/\\.js(\\?|$)/.test(url)) return;'],
   ['a failure behind the first screen reloads under the player (B-19)', 'src/platform/load-shell.js', [['    if (!shell.parentNode) return;\n    var pause', '    var pause'], ['if (shell.parentNode) win.location.reload(); else giveBack();', 'win.location.reload();'], ['if (failed || !t || !shell.parentNode || (t.tagName', 'if (failed || !t || (t.tagName']]],
+  ['a lost preload of the game half plans a reload (B-19)', 'src/platform/load-shell.js', "    if (t.tagName === 'LINK' && !pageOwn[url]) return;", ''],
   ['the reload comes though the screen is up by now (B-19)', 'src/platform/load-shell.js', 'if (shell.parentNode) win.location.reload(); else giveBack();', 'win.location.reload();'],
   ['a game file that failed gets no second go (B-19)', 'src/app/boot.js', "    if (typeof win.HearthriseRetryLoad === 'function' && win.HearthriseRetryLoad()) return;\n", ''],
   /* this anchor and the prewarm one stop before the specifier's query, so they read the source stamped or bare (the page is served stamped) */

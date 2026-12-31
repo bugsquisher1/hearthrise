@@ -14,6 +14,7 @@
 //   FT-7  a number that is next to nothing of its monster's health is faint, whatever the monster, and goes first when there are too many
 //   FT-8  the camera stays on a boss that just fell, and not on one across the map
 //   FT-10 the hero on screen falls slowly after a held blow and the fight dims round the body; a party member falls at the art's own speed
+//   FT-11 a called boss's pack runs from his body once he has landed, and is gone; on an open ground nothing runs
 //   FT-9  every mark is whole art px in the palette's own tones, and is gone by its end
 //   node tests/fight-feel.mjs [--mutate]
 // mutant-anchors: src/hunt-view/fight-feel.js src/data/fight-feel.js src/render/boss-fall-marks.js src/hunt-view/combat-juice.js src/world/core/plates.js src/hunt-view/scene-pose.js
@@ -75,6 +76,11 @@ async function rules(base) {
     ok('FT-10', F.heroVeil(0) === 0 && F.heroVeil(1000) > 0.8 && F.heroVeil(9000) === 0, 'the fight round the body never dims, or stays dark');
   }
 
+  { // FT-11
+    const body = { spot: { x: 5, y: 5 }, start: at, after: 1000, room: true }, walk = { fps: 8 }, p = { x: 7, y: 5 }, run = (t, b = body) => F.scatterOf(rat, p, b, at + t, walk, S.facingOf), late = 1000 + D.SCATTER.waitMs + D.SCATTER.apartMs;
+    ok('FT-11', run(900) === null && run(late + 500).dx > 0.5 && run(late + 500).dy === 0 && run(late + 500).anim === 'walk' && run(late + 500).fade > 0 && run(late + D.SCATTER.runMs).fade === 0, 'the pack stands round its dead boss, runs at him, or never goes');
+    ok('FT-11', run(late + 500, { ...body, room: false }) === null && run(late + 500, null) === null, 'a pack runs on a ground the hunt goes on in');
+  }
   ok('FT-10', P.staysLit({ unit: me, kind: 'hurt' }, [me]) && !P.staysLit({ unit: me, kind: 'ability' }, [me]) && !P.staysLit({ unit: mate, kind: 'hurt' }, [me]) && P.staysLit({ big: true, kind: 'xp' }, []), 'the blow that felled him goes dim with the rest, or the rest stays bright');
 
   const css = readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8');
@@ -94,6 +100,8 @@ const FF = 'src/hunt-view/fight-feel.js', MUTANTS = [
   ['the hero on screen falls as fast as a rat (FT-10)', 'src/data/fight-feel.js', 'slow: 0.6', 'slow: 1'],
   ['a party member\'s death holds the fight (FT-10)', FF, '|| u === viewed)', '|| u !== viewed)'],
   ['the blow that felled the hero goes dim (FT-10)', 'src/world/core/plates.js', '&& fallen.includes(f.unit)', '&& false'],
+  ['the pack stands round its dead boss (FT-11)', FF, 'if (t < 0) return null;', 'if (t < 1e9) return null;'],
+  ['a pack runs in the middle of a hunt (FT-11)', FF, '!body.room || ', ''],
   ['a boss falls as fast as a rat (FT-3)', 'src/data/fight-feel.js', 'slow: 0.55', 'slow: 1'],
   ['the last blow does not hold (FT-3)', 'src/data/fight-feel.js', 'stopMs: 360', 'stopMs: 0'],
   ['Particles off still bites (FT-4)', FF, 'if (on && own', 'if (own'],

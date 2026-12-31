@@ -10,9 +10,11 @@
 //   FF-6 A BOSS'S FIGHT BEGINS: on the first blow he strikes or takes he roars and the rest goes dim a moment, its numbers as bright as ever. The fight waits for nothing.
 //   FF-7 THE HERO YOU WATCH FALLS as a boss does: the killing blow holds, the fall is slow, the fight round the body dims. The town and the death card wait for
 //        exactly that long (session/fall-hold.js). A party member falls at the art's own speed.
+//   FF-8 HIS PACK RUNS: in a room his death ends (a called boss, a hall), the monsters left standing run from the body and are gone. They stood round the party like
+//        statues until the town came. Only drawn: the hunt is over, and they paid and struck nothing more.
 //   FF-5 A SHOT KILLS AS IT ARRIVES: the kill comes with the blow, the arrow 220 ms behind it (hunt-vfx.js PROJECTILE.flightMs), and the body fell before it.
 // ════════════════════════════════════════════════════════════════════════
-import { BOSS_DOWN, BOSS_MEET, HERO_DOWN, HIT_STOP, THROWN } from '../data/fight-feel.js';
+import { BOSS_DOWN, BOSS_MEET, HERO_DOWN, HIT_STOP, SCATTER, THROWN } from '../data/fight-feel.js';
 import { STRONG_FROM } from '../data/fx-tier.js';
 import { PROJECTILE } from '../data/hunt-vfx.js';
 import { lastBlowPixels, motePixels, roarPixels } from '../render/boss-fall-marks.js';
@@ -90,6 +92,18 @@ export const bossFallFx = (spot, start, landMs, tier) => [
   { start: start + landMs, life: 700, lift: 0, ...spot, tier, paint: ([x, y], age, alpha) => slamPixels(x, y, age, alpha, 1.25) },
   { start: start + landMs + 150, life: BOSS_DOWN.motesMs, lift: 0, ...spot, tier, paint: ([x, y], age, alpha) => motePixels(x, y, age, alpha) },
 ];
+
+/**
+ * How monster `u`, standing at `p`, runs from the fallen boss `body` ({ spot, start, after, room }) at `now` (FF-8), or null while it stands: how far it has
+ * come (dx, dy, tiles), its heading, its walk frame and how much of it is left to see (fade). `walk`: its walk clip; `facing`: scene-pose.js facingOf.
+ */
+export function scatterOf(u, p, body, now, walk, facing) {
+  if (!body || !body.room || !walk) return null;
+  const t = now - body.start - body.after - SCATTER.waitMs - ((u * 137) % SCATTER.apartMs);
+  if (t < 0) return null;
+  const ax = p.x - body.spot.x, ay = p.y - body.spot.y, d = Math.hypot(ax, ay), hx = d ? ax / d : 0, hy = d ? ay / d : 1, gone = (SCATTER.pace * Math.min(t, SCATTER.runMs)) / 1000, { dir, diag } = facing(hx, hy);
+  return { dx: hx * gone, dy: hy * gone, hx, hy, dir: diag || dir, anim: 'walk', frame: Math.floor((t * walk.fps * 1.5) / 1000), fade: Math.max(0, Math.min(1, (SCATTER.runMs - t) / SCATTER.fadeMs)) };
+}
 
 /** A boss's roar, rolling out over the floor from his feet. */
 export const roarFx = (u, start, tier) => ({ start, life: BOSS_MEET.roarMs, lift: 0, follow: u, tier, ends: u, paint: ([x, y], age, alpha) => roarPixels(x, y, age, alpha) });

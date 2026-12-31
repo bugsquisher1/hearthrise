@@ -75,7 +75,7 @@ import { shellSeen, shellsAt, shieldsOn } from './shells.js'; import { bigFx, bi
 import { liveScenes } from './live-scene.js'; import { t } from '../render/player-text.js';
 import { packLife } from './pack-door.js'; import { groundMarks, seeFight } from './ground-marks.js';
 import { BODY_WIDE, createStandAside } from './stand-aside.js'; import { createMeleeHits } from './melee-hit.js'; import { createStrongHits } from './strong-hit.js'; import { createLevelMoment, levelLight } from './level-moment.js'; import { armedWith, bladesOf, createBladeDance } from './blade-dance.js';
-import { SCENE_TIMING } from './scene-timing.js'; import { veilAt } from '../data/boss-look.js'; import { createBossMoments, fallRow, fallPose, bossCues } from './boss-moments.js'; import { bossFallAge, bossFallFx, bossLandMs, createFightFeel, heroFallAge, heroFallMs, heroLandMs, heroVeil, roarFx } from './fight-feel.js'; import { BOSS_DOWN, BOSS_MEET, HERO_DOWN } from '../data/fight-feel.js';
+import { SCENE_TIMING } from './scene-timing.js'; import { veilAt } from '../data/boss-look.js'; import { createBossMoments, fallRow, fallPose, bossCues } from './boss-moments.js'; import { bossFallAge, bossFallFx, bossLandMs, createFightFeel, heroFallAge, heroFallMs, heroLandMs, heroVeil, roarFx, scatterOf } from './fight-feel.js'; import { BOSS_DOWN, BOSS_MEET, HERO_DOWN } from '../data/fight-feel.js'; import { roomOfHunt } from '../data/boss-halls.js';
 export { readHunt, SCENE_TIMING };   // the scene's reader and clocks, on its public surface (tests drive scenes with them)
 const LINGERS_MS = 1200, MAX_FLOATS = 64, MAX_KEYS = 4096, PRUNE_AT = 512;
 /* FX-01: every number starts over the middle of its body; a burst is spread where it is drawn, once its words are measured (world/core/plates.js
@@ -278,7 +278,7 @@ export function createHuntScene(o) {
             addFloat(ev.t, 'loot', loot.map(([id, q]) => itemName(id) + (q > 1 ? ' ×' + q : '')).join(', '), 'loot', land, false, false, read.viewed);
           }
           /* A BOSS FALLS: said big where he stood, as a Level is (playtest loop 2026-12-19: his death looked like any rat's) */
-          if (isBoss(ev.t)) { const p = fixed(ev.t, land, true); if (p && !own && feels()) { for (const e of bossFallFx(p, land, after, FX_TIER.boss)) push(e); for (const ms of [0, after]) kicks.push({ at: land + ms, amp: BOSS_DOWN.kick }); huntCue({ type: 'boss_fall', sound: 'slam', t: ev.t }, { start: land + after, now: start, drawnAt, read, isHero, isBoss, kindOf }); } if (p) bossBody = { kind: kindOf(ev.t), spot: p, start: land, after, owed: iron, hunt: read.huntFromMs }; if (p) floats.push({ text: t('battle.boss_falls', { name: monsterName(kindOf(ev.t)) }), kind: 'xp', x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start: land + after, life: SCENE_TIMING.levelMs, big: true }); }
+          if (isBoss(ev.t)) { const p = fixed(ev.t, land, true); if (p && !own && feels()) { for (const e of bossFallFx(p, land, after, FX_TIER.boss)) push(e); for (const ms of [0, after]) kicks.push({ at: land + ms, amp: BOSS_DOWN.kick }); huntCue({ type: 'boss_fall', sound: 'slam', t: ev.t }, { start: land + after, now: start, drawnAt, read, isHero, isBoss, kindOf }); } if (p) bossBody = { kind: kindOf(ev.t), spot: p, start: land, after, owed: iron, hunt: read.huntFromMs, room: !!roomOfHunt(read.huntId) }; if (p) floats.push({ text: t('battle.boss_falls', { name: monsterName(kindOf(ev.t)) }), kind: 'xp', x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start: land + after, life: SCENE_TIMING.levelMs, big: true }); }
         }
         break;
       }
@@ -349,9 +349,9 @@ export function createHuntScene(o) {
     const beat = feel.clock(u, now), swing = (slides && hook.throwAt(u, id, tl.clientAt(p.pull))) || hook.swingAt(u, id, beat);   // beat: fight-feel.js FF-1
     /* ...a blow landing before the step it walks is over; the wind-up of a blow at its walk's end waits for it to arrive */
     const act = swing && (!walks || !Number.isFinite(p.until) || swing.at <= tl.clientAt(p.until)) ? swing : null;
-    /* S12 BEFORE facing, so a monster drawn aside faces the hero from where it is drawn, never the floor beside him */
-    /* ...and before any of it, what a pack at rest is doing (pack-life.js) */
-    const rest = hero || dead.has(u) ? null : life.of(u, p, now, { huntId: read.huntId, heroes: upright, clips, frames: (a, d) => book.frames(id, a, d), fights: !!(act || hook.next(u)) });
+    /* what a pack at rest is doing (pack-life.js), or running from its fallen boss (fight-feel.js FF-8), then S12 BEFORE facing, so a monster drawn aside faces the hero from where it is drawn, never the floor beside him */
+    const flees = hero || dead.has(u) ? null : scatterOf(u, p, bossBody, now, clips.walk, facingOf); if (flees && !flees.fade) return null;
+    const rest = flees || (hero || dead.has(u)) ? flees : life.of(u, p, now, { huntId: read.huntId, heroes: upright, clips, frames: (a, d) => book.frames(id, a, d), fights: !!(act || hook.next(u)) });
     if (rest && (rest.dx || rest.dy)) p = Object.assign({}, p, { x: p.x + rest.dx, y: p.y + rest.dy });
     if (!hero && !dead.has(u)) {
       const foe = (act || hook.next(u) || hook.last(u) || {}).t;
@@ -389,7 +389,7 @@ export function createHuntScene(o) {
     const rose = risen.get(u);
     if (rose !== undefined) { if (now - rose >= SCENE_TIMING.riseMs) risen.delete(u); else alpha = Math.max(0, now - rose) / SCENE_TIMING.riseMs; }
     if (marks.hiding(u, now)) alpha *= SCENE_TIMING.hideAlpha;
-    if (Number.isFinite(p.fade)) alpha *= p.fade;   // timeline.js T8: a far correction fades out and in, never slides across the ground
+    if (flees) alpha *= flees.fade; if (Number.isFinite(p.fade)) alpha *= p.fade;   // timeline.js T8: a far correction fades out and in, never slides across the ground
     const died = dead.get(u);
     if (died !== undefined) {
       const hpNow = typeof tl.hpAt === 'function' ? tl.hpAt(u, now) : null;   // a unit the server walks again is not dead (HP above 0 now, read as its bar reads it)
@@ -453,7 +453,7 @@ export function createHuntScene(o) {
       const mpPct = Number.isFinite(mana) && manaMax > 0 ? Math.max(0, Math.min(1, mana / manaMax)) : null;
       const mad = hero ? null : bosses.rage(u, kindOf(u), hpPct, now); if (mad !== null) out.rage = mad;
       /* VW-07: shown only when not full. */
-      if (hpPct !== null && (hpPct < 1 || (mpPct !== null && mpPct < 1))) { out.bar = hpPct; out.barKind = 'pct'; if (mpPct !== null) out.mana = mpPct; }
+      if (hpPct !== null && !flees && (hpPct < 1 || (mpPct !== null && mpPct < 1))) { out.bar = hpPct; out.barKind = 'pct'; if (mpPct !== null) out.mana = mpPct; }
       if (hero) out.plate = { text: (m && m.name) || (u === read.viewed ? t('battle.hero') : null), title: u === read.viewed ? read.title : null, kind: read.foes ? (ours(u) ? 'peer' : 'rival' + read.foes.get(u)) : u === read.viewed ? 'self' : 'peer' };
       /* WHO THIS IS, for the player menu (a right-click on the sprite): the server's party_people by seat. */
       if (hero && m && u !== read.viewed) {

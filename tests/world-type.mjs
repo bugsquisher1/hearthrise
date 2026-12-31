@@ -294,13 +294,13 @@ async function pure(base) {
     const AIR = { gapX: 8, gapY: 4, reach: 60 };
     const same = (what, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) fails.push('WT-PLACE ' + what + ': ' + JSON.stringify(got) + ', want ' + JSON.stringify(want)); };
     same('one number stands over the middle of its body', placeFloats([num(1, 1, 0)], AIR), [{ dx: 0, up: 0 }]);
-    same('three at once: the first in the middle, one on each side half a line up', placeFloats([num(1, 1, 0), num(2, 1, 0), num(3, 1, 0)], AIR), [{ dx: 0, up: 0 }, { dx: 36, up: 12 }, { dx: -36, up: 12 }]);
-    same('a heavy blow takes the middle from a light one of its moment', placeFloats([num(1, 1, 0), num(2, 1, 0, { heavy: true })], AIR), [{ dx: 36, up: 12 }, { dx: 0, up: 0 }]);
+    same('three at once: the first in the middle, one on each side half a line up', placeFloats([num(1, 1, 0), num(2, 1, 0), num(3, 1, 0)], AIR), [{ dx: 0, up: 0 }, { dx: 44, up: 12 }, { dx: -44, up: 12 }]);
+    same('a heavy blow takes the middle from a light one of its moment', placeFloats([num(1, 1, 0), num(2, 1, 0, { heavy: true })], AIR), [{ dx: 44, up: 12 }, { dx: 0, up: 0 }]);
     same('a word too long to stand aside goes above', placeFloats([num(1, 1, 0, { l: 60, r: 168 }), num(2, 1, 0, { l: 60, r: 168 })], AIR), [{ dx: 0, up: 0 }, { dx: 0, up: 24 }]);
-    same('a place off another body\'s health bar is taken first', placeFloats([num(1, 1, 0)], { ...AIR, bars: [{ l: 90, r: 126, t: 96, b: 99, unit: 2 }] }), [{ dx: 36, up: 12 }]);
+    same('a place off another body\'s health bar is taken first', placeFloats([num(1, 1, 0)], { ...AIR, bars: [{ l: 90, r: 126, t: 96, b: 99, unit: 2 }] }), [{ dx: 44, up: 12 }]);
     same('its own bar moves nothing', placeFloats([num(1, 1, 0)], { ...AIR, bars: [{ l: 90, r: 126, t: 96, b: 99, unit: 1 }] }), [{ dx: 0, up: 0 }]);
     same('a number that would rise into a name starts over it', placeFloats([num(1, 1, 0, { rest: 28 })], { ...AIR, plates: [{ l: 60, r: 170, t: 60, b: 70 }, { l: 60, r: 170, t: 118, b: 130 }] }), [{ dx: 0, up: 48 }]);
-    same('past three the nearest clear place: a line up, then on its own body', placeFloats([1, 2, 3, 4, 5].map((id) => num(id, 1, 0)), AIR), [{ dx: 0, up: 0 }, { dx: 36, up: 12 }, { dx: -36, up: 12 }, { dx: 0, up: 24 }, { dx: 0, up: -24 }]);
+    same('past three the nearest clear place: a line up, then on its own body', placeFloats([1, 2, 3, 4, 5].map((id) => num(id, 1, 0)), AIR), [{ dx: 0, up: 0 }, { dx: 44, up: 12 }, { dx: -44, up: 12 }, { dx: 0, up: 24 }, { dx: 0, up: -24 }]);
     { const low = placeFloats([1, 2, 3, 4, 5, 6, 7].map((id) => num(id, 1, 0)), { ...AIR, unit: 2 }).filter((p) => p.up < 0 && Math.abs(p.dx) > 14); if (low.length) fails.push('WT-PLACE a number stands low on the next body: ' + JSON.stringify(low)); }
     same('a word stands a line up and leaves the foot to the number', placeFloats([num(1, 1, 0, { word: true }), num(2, 1, 0)], AIR), [{ dx: 0, up: 24 }, { dx: 0, up: 0 }]);
     { /* a party in a column: the word stands beside its own hero, never on the one behind or ahead; alone it stands where it always did */

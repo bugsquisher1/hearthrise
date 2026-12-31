@@ -149,7 +149,7 @@ export function placeFloats(boxes, o = {}) {
     const had = b.id === undefined ? undefined : mem.get(b.id);
     let at = had && clear(had.side * unit, had.up * unit, 0.5, 0) ? { dx: had.side * unit, up: had.up * unit } : null;
     if (!at) {
-      const kin = laid.filter((q) => b.unit !== undefined && q.unit === b.unit), side = Math.ceil(kin.reduce((m, q) => Math.max(m, (q.r - q.l + w) / 2), w) + gapX);
+      const kin = laid.filter((q) => b.unit !== undefined && q.unit === b.unit), side = Math.ceil(kin.reduce((m, q) => Math.max(m, (q.r - q.l + w) / 2), w) + 2 * gapX);   // twice the air: 43 11 56 side by side read as one number
       const line = h + gapY, foot = b.word ? line : 0, ok = (p) => Math.abs(p.dx) <= reach && clear(p.dx, p.up);
       const far = (p) => Math.hypot(p.dx, (p.up - foot) * (p.up < foot ? 1.5 : 1.3)) + (on(others, p.dx, p.up, 0, 0) ? line : 0);
       const fan = (b.word ? [] : FAN).map(([s, k]) => ({ dx: s * side, up: Math.ceil(k * line) }));

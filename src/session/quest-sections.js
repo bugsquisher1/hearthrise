@@ -93,8 +93,8 @@ export function currentQuest(quests, followed = null) {
 
 /** The finished quests whose reward waits to be claimed once First Steps are over, by id. A place to see counts only once it was opened, which its own list knows. */
 export function rewardsReady(cs) {
-  const quests = questsOf(cs);
-  return quests && !quests.step ? quests.open.filter((q) => q.done && (q.past || !QUEST_BY_ID[q.id].visit)).map((q) => q.id) : [];
+  const quests = questsOf(cs), been = (cs.record && cs.record.residue && cs.record.residue.placesSeen) || [];   // "1 Reward Ready" over two Claims (a fresh player, 2026-12-31)
+  return quests && !quests.step ? quests.open.filter((q) => q.done && (q.past || !QUEST_BY_ID[q.id].visit || been.includes(q.id))).map((q) => q.id) : [];
 }
 
 /** Is a press on the Depth Limit already chosen still sent? While Measured Depth is open: it counts a limit the player set, never the one a hero starts with

@@ -133,7 +133,7 @@
 :root[data-ui="iron"] .hmap-pin[data-ink="out"] .hmap-name { color: var(--k-mk-page-lo); }
 :root[data-ui="iron"] .hmap-pin:is(:hover, :focus-visible) .hmap-name { color: var(--k-mk-plate-ink); text-decoration: underline; text-underline-offset: 2px; }
 :root[data-ui="iron"] .hmap-pin.is-picked { z-index: 2; }
-:root[data-ui="iron"] .hmap-pin.is-picked .hmap-name { background: var(--k-map-wax); color: var(--k-map-slip); text-shadow: none; box-shadow: 0 0 0 2px var(--k-mk-hide-3); }
+:root[data-ui="iron"] .hmap-pin.is-picked .hmap-name { background: var(--k-map-ink); color: var(--k-map-slip); text-shadow: none; box-shadow: 0 0 0 2px var(--k-mk-hide-3); }
 :root[data-ui="iron"] .hmap-pin:focus-visible { outline: none; }
 :root[data-ui="iron"] .hmap-pin:focus-visible .hmap-name { outline: 2px solid var(--k-map-wax); outline-offset: 2px; }
 :root[data-ui="iron"] .hs-win .hmap-pin[data-coach-ring][data-coach-ring] { outline: none; animation: none; }

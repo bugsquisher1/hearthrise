@@ -202,7 +202,7 @@
 :root[data-ui="iron"] :is(.sp-lot, .sp-tslot, .sp-line) .hw-ico { display: block; position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); width: 32px; height: 32px; background: none; border: 0; box-shadow: none; }
 :root[data-ui="iron"] :is(.sp-lot, .sp-tslot, .sp-line) .hw-ico .hh-icon { display: block; width: 32px; height: 32px; }
 :root[data-ui="iron"] .sp-lot > .ik-sock.is-sel { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: calc(-1 * var(--m-ap)); }
-:root[data-ui="iron"] .sp-lot.is-off .sp-tag { color: var(--k-map-mark); }
+:root[data-ui="iron"] .sp-lot.is-off .sp-tag { padding: 0; letter-spacing: 0; color: var(--k-map-mark); }
 :root[data-ui="iron"] .sp-lot.is-off .hw-ico { filter: brightness(.75) saturate(.7); }
 :root[data-ui="iron"] .sp-lk { position: absolute; left: calc(2 * var(--m-ap)); bottom: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .sp-line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: calc(4 * var(--m-ap)); align-items: center; padding: 1px 0; font: 700 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-ink); }

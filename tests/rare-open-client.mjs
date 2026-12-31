@@ -261,7 +261,10 @@ async function pure(base) {
   /* owner 2026-12-25: the Seals row is what is still to decide. Worn or stored, a Rare is off it for good; on its way or held for a sale, only while it is; the count keeps all */
   { const done = new Set(), left = (l, way = []) => G.stillToDecide(l, new Set(way), done).map((x) => x.id), it = (n, o) => Object.assign({ id: ID(n) }, o), known = new Set(), told = (l) => G.foundIn([], new Set(), l.map((p) => ({ p })), known);
     is('RC-ROW the row holds what is still to decide', [left([it(1), it(2, { worn: { slot: 0 } }), it(3, { stored: true }), it(4, { escrow: 'market' }), it(5)], [ID(5)]), left([it(1), it(2), it(3), it(4), it(5)])], [[ID(1)], [ID(1), ID(4), ID(5)]]);
-    is('RC-ROW what was sold is still found', [told([it(1), it(2)]), told([it(1)])], [2, 2]); }
+    is('RC-ROW what was sold is still found', [told([it(1), it(2)]), told([it(1)])], [2, 2]);
+    /* boots Una had just put on, while the hero on screen still listed them free (a fresh player, 2026-12-31: "Equip Una" and "Sell 6,465 gp" over them) */
+    const { placedOf } = await load('src/shell/windows/report-wear.js'), una = hero({ pieces: [raw(2, 'bronze_helm', 'helmet', { worn: { slot: 0, equip_slot: 'helmet' } })] }, { equipment: { helmet: 'bronze_helm' } });
+    is('RC-ROW a Rare a hero of the account wears is off the row', [[...placedOf([hero({ pieces: [raw(2, 'bronze_helm', 'helmet')] }), una])], [...placedOf([hero({ pieces: [raw(2, 'bronze_helm', 'helmet')] })])]], [[ID(2)], []]); }
   /* playtest 2026-12-24: a Trade-off that costs a hero more than it gives (Item Level −10, Magic Attack −4 for one Trait) leads nobody to it */
   const loss = { key: 'side', row: { verdict: 'tradeoff', score: -6 } }, fair = { key: 'side', row: { verdict: 'tradeoff', score: 3 } };
   is('RC-FIN3-5 no hero is led to a losing Trade-off', [G.heroFor(four, new Map([[0, { key: 'down' }], [1, loss], [3, fair]]), four[0]), G.heroFor(four, new Map([[0, { key: 'down' }], [1, loss]]), four[0])], [3, 0]);
@@ -316,7 +319,7 @@ async function pure(base) {
   is('RC-14 opened finds too, with no card to share for several', AW.shownAlerts({ alerts: { list: () => seen14 }, peers: () => [] }).map((a) => a.text + '|' + a.share), ['Rare Drops ×2 · Ada, Bo|null', 'Bo|Share']);
   const news14 = (rarity) => W.pieceNewsOf(hero({ pieces: [shut(3, rarity)] }), () => false, 'Ada', NOW).map((a) => a.stays);
   is('RC-14 only a Signature waits for its press', [news14('rare'), news14('very_rare'), news14('signature')], [[false], [false], [true]]);
-  /* RC-9: the sheet's words against the buttons at 156 of its 196: `tall` is how high they stand at each step, the later steps smaller */
+  /* RC-9: the sheet's words against the buttons at 148 of its 196 (PRESS_TOP): `tall` is how high they stand at each step, the later steps smaller */
   const fitted = (tall, p, width = 660) => {
     const on = new Set(), at = {}, name = { offsetTop: 20, get offsetHeight() { return tall[on.has('is-wide') ? 3 : on.has('is-tight') ? 2 : on.has('is-long') ? 1 : 0]; },
       classList: { add: (c) => on.add(c), remove: (c) => on.delete(c), contains: (c) => on.has(c), toggle: (c, v) => (v ? on.add(c) : on.delete(c)) } };
@@ -324,12 +327,12 @@ async function pure(base) {
     G.fitWords(ink, p);
     return { on: [...on], again: (q) => { G.fitWords(ink, q); return [...on]; } };
   };
-  const one = raw(1, 'bronze_helm', 'helmet'), two = raw(2, 'bronze_helm', 'helmet'), heights = [190, 170, 150, 130];
-  is('RC-9 what fits stays as it is', fitted([136, 120, 100, 90], one).on, []);
-  is('RC-9 a tall name gets smaller, then its Traits run on, then they take the sheet', [fitted([150, 136, 100, 90], one).on, fitted([190, 160, 136, 90], one).on, fitted(heights, one).on],
+  const one = raw(1, 'bronze_helm', 'helmet'), two = raw(2, 'bronze_helm', 'helmet'), heights = [190, 170, 150, 128];
+  is('RC-9 what fits stays as it is', fitted([128, 112, 100, 90], one).on, []);
+  is('RC-9 a tall name gets smaller, then its Traits run on, then they take the sheet', [fitted([150, 128, 100, 90], one).on, fitted([190, 160, 128, 90], one).on, fitted(heights, one).on],
     [['is-long'], ['is-long', 'is-tight'], ['is-long', 'is-tight', 'is-wide']]);
   const sheet = fitted(heights, one);
-  heights[0] = 136;
+  heights[0] = 128;
   is('RC-9 a piece is measured once, and the next one afresh', [sheet.again(one).length, sheet.again(two).length], [3, 0]);
   return out;
 }

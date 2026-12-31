@@ -205,6 +205,9 @@ function openCard(ctx, q, top, stand) {
   if (here && (q.id === 'again' || q.id === 'eat') && !onScreen(ctx.doc, INSIDE.again[1]) && onScreen(ctx.doc, STOP)) words.text = t('quests.one_again_work', { stop: (ctx.doc.querySelector(STOP) || { textContent: '' }).textContent.trim() });
   /* the ring on Move to Storage under "Press Start Cooking", which was grey: another hero had been picked first (played 2026-12-31) */
   if (here && def.win === 'skills-trade' && (([].concat(way || [])).find((r) => onScreen(ctx.doc, r)) || '').includes('tjob-fetch')) words.text = t('quests.one_work_held');
+  /* "Press Start Cooking" over another job's order: the job is picked first (a fresh player, 2026-12-31: 9 Roast Rat under "your first 20 meals") */
+  const pick = here && def.win === 'skills-trade' ? ([].concat(way || [])).find((r) => onScreen(ctx.doc, r)) : null, job1 = pick && pick.includes('.wk-job[') && ctx.doc.querySelector(pick + ' .wk-job-name');
+  if (job1) words.text = t('quests.one_work_pick', { job: job1.textContent.trim() });
   if (!here && q.id === 'talents' && q.done) { PLACED.add(ctx.account || ctx.character); words.text = say(q, '_placed'); }
   const job = here ? workWay(ctx, q) : null;
   if (job) { way = job.rings; words.text = t(job.text); }

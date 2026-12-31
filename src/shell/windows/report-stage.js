@@ -49,7 +49,7 @@ import { IK } from '../../render/iron-kit.js';
 import { SHEET, LEDGE_H, PLACE, SHEET_INK, SHEET_DONE, SHEET_BREAK, isGrand, layOf, drawSheet, drawLedge } from './report-parchment.js';
 import { drawHero, drawRole, wantArt } from './report-heroes.js';
 import { actReportCache } from './report-cache.js';
-import { wearAll } from './report-wear.js';
+import { placedOf, wearAll } from './report-wear.js';
 import { actPair, pairAttrs, pairBtn } from '../pair-view.js';
 import { traitMark } from '../trait-tip.js';
 import { roomUnder } from './hunt-summary-iron.js';
@@ -323,7 +323,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   const wait = end && end.kind === 'train' && st.wished !== cur.id ? [] : unopenedOf(cs), byId = new Map((sec ? sec.pieces : []).map((p) => [p.id, p])), busy = st.broke !== null || (st.pending && st.hold.size > 0);
   if (!busy) newReport(st, cur ? cur.id : null);
   const shelf = [...new Set(st.opened.concat(rares.map((x) => x.p.id)))].filter((id) => !st.hold.has(id)).map((id) => byId.get(id)).filter(Boolean);
-  const finds = stillToDecide(shelf, new Set(account.flatMap((o) => huntEquipOf(o).map((x) => x.piece))), st.decided).slice(0, SHELF_MAX);
+  const finds = stillToDecide(shelf, placedOf(account), st.decided).slice(0, SHELF_MAX);
   const now = sessionsOf(ctx, cur, cards), stacks = stacksOf(wait, now);
   if (wish !== null && wait.length && !busy) { st.pick = SEAL; st.kind = wish || null; st.side = null; }
   st.fold = !!cur && !!cur.live && !!el.closest('.is-squat');

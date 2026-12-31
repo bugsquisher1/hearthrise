@@ -291,7 +291,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   /* what a Seal is, until the first few have been opened (blind newcomers, 2026-12-25: three of three pressed Open All without knowing) */
   const what = seals.querySelector('.rp-seals-what');
   prop(what, 'hidden', gmOf(cs) || (!sealsSaid(waits, sec) && what.hidden));   // once said it keeps its room while the report is open: Loot Kept never jumps as Open All opens them
-  text(what, t('summary.rp_seals_what'));
+  text(what, t(waits ? 'summary.rp_seals_what' : 'summary.rp_seals_none'));   // none left: nothing to open (a fresh player, 2026-12-31)
   /* ── Deaths ── */
   const falls = heroes.flatMap((o) => deathsOf(o, cards.get(o.slot)).map((x, i) => Object.assign({ k: o.slot + ':' + i, name: nameOf(o) }, x))), deaths = left.querySelector('.rp-deaths');
   prop(deaths, 'hidden', !falls.length);

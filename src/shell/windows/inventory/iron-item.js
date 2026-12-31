@@ -301,7 +301,7 @@ export function patchItem(root, st, ctx) {
   markup(pane.querySelector('.it-acts'), actsHtml(s, ctx, sub, { rows, mine, price, slim: at.slim, brief: wide && at.short, short: at.short, tiny: at.tiny }));
   const said = sc.msg && (sc.msgAt === 'item' || sc.msgAt === 'pick:' + sub.id);
   text(pane.querySelector('.hw-pick-why'), said ? sc.msg : '');
-  patchParts(pane.querySelector('.hw-pick-ways'), gear ? [] : usePlaces(sub.id).concat(wherePlaces(sub.id)).flatMap((p, i) => (i ? [', ', placeLink(p)] : [placeLink(p)])));
+  patchParts(pane.querySelector('.hw-pick-ways'), gear ? [] : usePlaces(sub.id).concat(wherePlaces(sub.id)).flatMap((p, i) => (i ? [i === usePlaces(sub.id).length ? '\n' : ', ', placeLink(p)] : [placeLink(p)])));   // what it is for, then where it drops, a line each
   versus(root, st, !sub.slot && mine && mine.worn ? { slot: mine.hero.slot, eq: mine.slot, x: sub.piece ? sub.piece.id : sub.id } : null);
   seatItem(root, pane, sub.key);
   tellHud(pane, ctx);

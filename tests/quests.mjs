@@ -58,6 +58,7 @@ import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
 import { RESIDUE_FIELDS } from '../src/session/residue.js';
 import { SHOW_EVERY_WINDOW } from '../src/data/the-path.js';
 import { QUESTS_TEXT } from '../src/data/text/quests.js';
+import { pickOf } from '../src/shell/windows/work-iron/body.js';
 import { firstPickWaits, owedOf, questsOf, currentQuest, listedQuests, paysOf, choicesOf, takenAs, stepShuts, laterParts, rewardsReady, keepsLimit } from '../src/session/quest-sections.js';
 import { noteBossCard } from '../src/session/boss-hold.js';
 import { pathShows } from '../src/session/path-sections.js';
@@ -245,7 +246,7 @@ function run(x) {
     ok('Q-10', about.has(w), 'no quest is about ' + w);
 
   const at = (quests, { hunt = null, party = null, top = [], tips = true, followed = null, seen: sees, many = false, gear = null, been = null, seal = false, drawn = null, work = null, queue = null, gates = null, talents = null, usual = { u: true } } = {}) => {
-    const cs = hero({ level: 6, quests, hunt, party, gear, been, seal, work, queue, gates, talents }), ctx = { character: cs, peers: () => (many ? [cs, cs] : [cs]), doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: (s) => (s.includes('[data-tab="bestiary"][aria-selected="true"]') ? {} : null), querySelectorAll: (s) => ((drawn || []).some((d) => s.includes(d)) ? [{ getClientRects: () => [1] }] : []) }, wm: { rows: () => SHELL_WINDOWS, openIds: () => top, isOpen: (w) => top.includes(w) } };
+    const cs = hero({ level: 6, quests, hunt, party, gear, been, seal, work, queue, gates, talents }), ctx = { character: cs, peers: () => (many ? [cs, cs] : [cs]), doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: (s) => (s.includes('[data-tab="bestiary"][aria-selected="true"]') ? {} : s.includes('.wk-job-name') ? { textContent: 'Cooked Shrimp' } : null), querySelectorAll: (s) => ((drawn || []).some((d) => s.includes(d)) ? [{ getClientRects: () => [1] }] : []) }, wm: { rows: () => SHELL_WINDOWS, openIds: () => top, isOpen: (w) => top.includes(w) } };
     return x.card(ctx, questsOf(cs), { tips, followed, seen: sees, stand: (_, c) => c }, () => usual);
   };
   ok('Q-7', at(Q([], open('mill_cellar'))).u === true && !!at(Q([], open('mill_cellar'))).skips, 'the first hunt\'s own cards are gone');
@@ -259,7 +260,12 @@ function run(x) {
     ok('Q-45', there.claim === true && after.claim === true, 'Talents seen, its Claim does not come'); }
   /* Q-46: the shrimp in another hero's bag: the ring on Move to Storage first, and the card names that press (played 2026-12-31) */
   { const M = Q(ids.slice(0, 5), open('meal')), held = at(M, { top: ['skills-trade'], drawn: ['tjob-fetch', '"wamt"'] }), free = at(M, { top: ['skills-trade'], drawn: ['wk-start'] });
-    ok('Q-46', held.text === QUESTS_TEXT.one_work_held && free.text === QUESTS_TEXT.one_meal_in, 'the materials stand in another hero\'s bag, and the card says: ' + JSON.stringify([held.text, free.text])); }
+    ok('Q-46', held.text === QUESTS_TEXT.one_work_held && free.text === QUESTS_TEXT.one_meal_in, 'the materials stand in another hero\'s bag, and the card says: ' + JSON.stringify([held.text, free.text]));
+    /* another job's order on the board: the card names the job to pick, never Start Cooking (a fresh player, 2026-12-31), and the board opens on the meal while a mate holds its shrimp */
+    const other = at(M, { top: ['skills-trade'], drawn: ['.wk-job[data-id="meal_b0"]', 'wk-start'] });
+    ok('Q-46', other.text === QUESTS_TEXT.one_work_pick.replace('{job}', 'Cooked Shrimp'), 'another job is on the board, and the card says: ' + other.text);
+    const st = { cs: hero({ level: 6, quests: M }) }, jobs = [{ id: 'roast', kind: 'x', quote: { ok: true } }, { id: 'meal_b0', kind: 'x', quote: { ok: false, error: 'short_inputs' } }];
+    ok('Q-46', pickOf(st, {}, jobs, () => true) === 'meal_b0' && pickOf(st, {}, jobs) === 'roast', 'A Hot Meal opens on another job: ' + pickOf(st, {}, jobs, () => true)); }
   /* Q-40: a Claim said "Quest Complete" and the quest's name, and nothing of what the step was for (Tyler 2026-12-30) */
   const paidOf = (id, o) => at(Q(ids.slice(0, ids.indexOf(id)), open(id, true)), o) || {}, kingDown = { gates: { calls: { rat_king: { boss: 'rat_king', need: 5, have: 1, ok: false, short: null } } } };
   for (const id of ['mill_cellar', 'bar', 'task', 'meal', 'gear']) ok('Q-40', paidOf(id).claim === true && paidOf(id).text === QUESTS_TEXT['one_' + id + '_done'], id + ' is claimed with no word of what it changed: ' + JSON.stringify(paidOf(id).text));
@@ -361,7 +367,11 @@ function run(x) {
     const q = { id: 'hearth', done: true }, fresh = !claimHere(q), wrote = [], me = { record: { residue: {} }, setResidue: (k, v) => wrote.push([k, v]) }, other = { record: { residue: { placesSeen: ['hearth', 'nonsense'] } } };
     keepSeen({ character: me, peers: () => [me, other] });
     ok('Q-49', fresh && claimHere(q) && JSON.stringify(wrote) === '[["placesSeen",["hearth"]]]', 'a place seen before a reload is asked for again: ' + JSON.stringify([fresh, claimHere(q), wrote]));
-    ok('Q-49', RESIDUE_FIELDS.includes('placesSeen'), 'the list is not kept in the residue'); }
+    ok('Q-49', RESIDUE_FIELDS.includes('placesSeen'), 'the list is not kept in the residue');
+    /* the report counts it with the rest ("1 Reward Ready" over two Claims: a fresh player, 2026-12-31) */
+    const back = hero({ level: 9, quests: Q(ids, open('hearth', true)) }), n = () => rewardsReady(back).length, cold = n();
+    back.record = { residue: { placesSeen: ['hearth'] } };
+    ok('Q-49', cold === 0 && n() === 1, 'a place seen has a Claim, and the report counts ' + JSON.stringify([cold, n()])); }
   const read = at(Q(ids, open('hearth', true)), { followed: 'hearth', seen: new Set(['hearth']) });
   ok('Q-16', read.claim === true, 'a place seen loses its Claim when its window is shut');
   const slow = hero({ level: 6, quests: Q(five, open('meal')) }), cook1 = hero({ level: 6, quests: Q(five, open('meal', true)) }), ahead = hero({ level: 6, quests: Q(ids.slice(0, 6), open('gear')) });

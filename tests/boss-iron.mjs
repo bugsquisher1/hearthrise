@@ -23,7 +23,7 @@
 //   BI-9  a fight is said to be likely lost by the whole party, its Risk and its past win, never by one hero's Level alone
 //   BI-8  over a hunt nothing can be sent from it, and it says where it can
 //   BI-9  no answer from the server: the press stays off, first loading, then not available
-//   BI-10 the switch off: today's two panels, and neither this module nor its sheet is asked for
+//   BI-10 a touch screen, which draws the old windows: today's two panels, and neither this module nor its sheet is asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-45 | Call Out and Boss Hall under the new interface - fit at three sizes, one press at a time, the server's own numbers, a question before a risky fight
 // ci-run: node tests/boss-iron.mjs
@@ -142,7 +142,7 @@ async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, () => pure(), async ({ fails, open, shot, runs }) => {
     /* the window on the boss's ground; `side` 'boss' opens his tab */
     const show = async (id, viewport, o, side = 'boss') => {
-      const at = await open({ viewport, shippedFonts: true, mutateEnv: account(o), answer: { hr_boss_call_view: () => (o.quote ? { ok: true, quote: o.quote } : { ok: false, error: 'not_available' }) }, before: async (p) => { if (!o.today) await p.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); } });
+      const at = await open({ viewport, tablet: !!o.today, shippedFonts: true, mutateEnv: account(o), answer: { hr_boss_call_view: () => (o.quote ? { ok: true, quote: o.quote } : { ok: false, error: 'not_available' }) }, before: async (p) => { if (!o.today) await p.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); } });
       const { page } = at, pick = W + '[data-hs-act="pick"][data-hunt="' + o.hunt + '"]';
       let ok = at.up && await openWin(page, 'h', 'hunts') && await wait(page, (w) => document.querySelectorAll(w + '[data-hs-act="pick"]').length > 2 && (document.querySelectorAll(w + '.hmap-pin').length > 2 || !document.querySelector(w + '.hmap-tab')), W, 15000);
       if (ok && !o.today && !(await page.$(pick))) { await press(page, '.hmap-tab[data-region="' + (HUNT_CHART.find((c) => c.pins.some((x) => x.hunt === o.hunt)) || HUNT_CHART[0]).region + '"]'); await wait(page, (s) => !!document.querySelector(s), pick, 8000); }

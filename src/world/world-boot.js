@@ -264,8 +264,7 @@ export async function bootWorld(panel, opts) {
     if (gone) return;   // a sheet landing after the pane closed ends here; sync() checks again
     await backend.prepare(mapOf(id), artOf(id) || undefined, slices);
   };
-  /* A GROUND LEFT BEHIND LETS ITS SHEETS GO (2026-12-31): the town, the map on screen and the one before it keep theirs. A worn set is in no map's
-     needs, so it stays; a map shown again is prepared again, out of what the page still holds or the browser's store. */
+  /* A ground left behind lets its sheets go: the town, the map on screen and the one before keep theirs. A worn set is in no map's needs, so it stays. */
   let mapWas = null, mapNow = null;
   function keepSheets(id) {
     [mapWas, mapNow] = [mapNow, id];

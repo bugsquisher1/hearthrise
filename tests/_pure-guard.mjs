@@ -10,7 +10,8 @@
 //   runPureGuard({ guard, green, pure, mutants, mutate })   plain: the rules from the repository (exit 0 / 1)
 //                                                  `mutate` (the guard's own --mutate branch) [--only <words>]: two clean controls (the repository; a temp
 //                                                  copy of src with nothing planted, so a copy that cannot load never reads
-//                                                  as a catch), then each mutant planted into its own temp copy and judged
+//                                                  as a catch), then each mutant planted into its own temp copy and judged,
+//                                                  a batch a process (tests/_mutant-batch.mjs: ninety copies in one met Node's limit)
 //   planted(over, run, copy)                       a temp copy of src (the vendored SDK left out) with `over` (file -> text)
 //                                                  written in, `run(base)` from it, the copy removed. `copy`: more directories
 //                                                  of the repository copied beside src (an edge file a rule imports, so its
@@ -24,6 +25,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
+import { inMutantBatch, judgeMutants } from './_mutant-batch.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -59,20 +61,22 @@ export async function runPureGuard({ guard, green, pure, mutants = [], mutate = 
   if (!picked.length) { console.log('  ✗ --only ' + words + ' selects no mutant'); return 2; }
   const mine = scopedMutants(guard, picked);
   if (!mine.length) return 0;
-  for (const [label, run] of [['', () => pure(ROOT)], [' (a temp copy of src, nothing planted)', () => planted({}, pure, copy)]]) {
+  for (const [label, run] of inMutantBatch(argv) ? [] : [['', () => pure(ROOT)], [' (a temp copy of src, nothing planted)', () => planted({}, pure, copy)]]) {
     const clean = await cleanControl(run);
     console.log(clean.line + label);
     if (clean.code) return clean.code;
   }
   const counts = { caught: 0, harness: 0, escaped: 0 };
-  for (const [n, file, from, to] of mine) {
+  const answers = await judgeMutants(mine, async ([, file, from, to]) => {
     let text = readFileSync(join(ROOT, file), 'utf8');
     const pairs = Array.isArray(from) ? from : [[from, to]];
-    const missing = pairs.find(([x]) => !text.includes(x));
-    if (missing) { console.log('  ✗ ' + n + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
+    if (pairs.some(([x]) => !text.includes(x))) return 'HARNESS: anchor not found in ' + file;
     for (const [x, y] of pairs) text = text.replace(x, y);
-    console.log(report(n, await judge(() => planted({ [file]: text }, pure, copy)), counts));
-  }
+    return judge(() => planted({ [file]: text }, pure, copy));
+  }, { argv });
+  mine.forEach(([n], i) => {
+    if (typeof answers[i] === 'string') { console.log('  ✗ ' + n + ' — ' + answers[i]); counts.harness++; } else console.log(report(n, answers[i], counts));
+  });
   console.log(exitOf(counts) ? name + ' --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)'
     : name + ' --mutate: ' + mine.length + '/' + mine.length + ' mutants caught, each by a named rule' + (mine.length === mutants.length ? '' : ' (of ' + mutants.length + ')'));
   return exitOf(counts);

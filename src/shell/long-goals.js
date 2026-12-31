@@ -107,7 +107,7 @@ export const goalIconHtml = (glyphs, i) => (i.item ? itemIconHtml(glyphs, i.item
 export const goalCount = (g) => (g.by ? t('quests.goal_' + g.by, { have: g.have, need: g.need }) : whole(g.have) + ' / ' + whole(g.need));
 
 const OF = Object.freeze({ ultimate, rank, title, tower, found, ground, gear });
-export function goalsOf(cs, { log = null, shelf = null, shown = () => true } = {}) {
+export function goalsOf(cs, { log = null, shelf = null, shown = /** @type {(win: string) => boolean} */ (() => true) } = {}) {
   if (!cs || !cs.record || !levelOf(cs)) return [];
   let chased = null;   // one creature stands for one goal
   return KINDS.flatMap((id) => {

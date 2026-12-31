@@ -49,6 +49,15 @@ import { isFirst } from './iron-steps.js';
 import { itemIconHtml, itemNameFor } from './widgets/bits.js';
 import { inTownOnly } from './quest-door.js';
 
+/* How long ago a hunt ended for this page: one it watched counts from the moment it saw the end, so a slow answer never lets the Claim in before the report (pressed, it
+   left the next step without a card while the boss's card stood behind the window: tests/first-steps-world.mjs, 2026-12-31). Any other counts from the server's end */
+const WATCHED = { id: '', at: 0 };
+function endedAgo(cs, h) {
+  if (!h.ended) { Object.assign(WATCHED, { id: h.sessionId, at: 0 }); return 0; }
+  if (WATCHED.id !== h.sessionId) return (serverNowOf(cs) ?? Date.now()) - (h.endedAtMs || 0);
+  WATCHED.at ||= Date.now();
+  return Date.now() - WATCHED.at;
+}
 const REPORT_DUE_MS = 8000, REPORT = 'hunt-summary', CLAIM = '.hs-coach-claim';
 const ROWS = Object.freeze(Object.fromEntries(HUNT_TUTORIAL.map((r) => [r.id, r])));
 /* the hero shown in Work is busy and another is free: that one (played 2026-12-30: Gone Fishing set one hero to work, and Down in the Dirt rang nothing) */
@@ -182,7 +191,7 @@ function openCard(ctx, q, top, stand) {
   const words = base(q, here);
   if (here && !uiIron(ctx.doc)) words.text = olderText(q, words.text);
   /* an ability picked and not saved: when it is used is the choice the step is about, where it has one (./windows/action-iron/when.js draws the two) */
-  if (here && q.id === 'bar') { const picked = ctx.doc.querySelector('.cfa-foot [data-x="save"]:not([disabled])') && ctx.doc.querySelector(inWin(CFG, '[data-x="pick"][data-type="ability"][aria-selected="true"]')), ability = picked && (ABILITIES[picked.getAttribute('data-id')] || {}).name; if (ability) words.text = say(q, ctx.doc.querySelector('.cfa-way') ? '_when' : '_save', { ability }); }
+  if (here && q.id === 'bar') { const picked = ctx.doc.querySelector('.cfa-foot [data-x="save"]:not([disabled])') && ctx.doc.querySelector(inWin(CFG, '[data-x="pick"][data-type="ability"][aria-selected="true"]')), ability = picked && (ABILITIES[picked.getAttribute('data-id')] || {}).n; if (ability) words.text = say(q, ctx.doc.querySelector('.cfa-way') ? '_when' : '_save', { ability }); }
   /* never the ability already on the bar (reviewed 2026-12-28: on a phone it is the only row in sight, and a second copy shares its cooldown) */
   if (here && q.id === 'bar') way = way.map((r) => (r.includes('[aria-selected="false"]:not(.is-held)') ? r + (barAbilities(ctx.character) || []).map((a) => ':not([data-id="' + a + '"])').join('') : r));
   /* a party back from a long hunt is past the Rat King: the board's own first task (reviewed 2026-12-28) */
@@ -263,7 +272,7 @@ export function questCard(ctx, quests, o, usual) {
 }
 
 function cardNow(ctx, quests, o, usual) {
-  const cs = ctx.character, h = huntOf(cs), out = !!h && !h.ended, lead = rareLeads(ctx, quests, o), q = currentQuest(quests, o.followed || null) || lead;
+  const cs = ctx.character, h = huntOf(cs), ago = h ? endedAgo(cs, h) : 0, out = !!h && !h.ended, lead = rareLeads(ctx, quests, o), q = currentQuest(quests, o.followed || null) || lead;
   const ends = bossEnding(cs, Date.now());
   if (ends) return null;   // a boss just beaten holds the screen: his card has its own View Report, and the report leads on
   if (quests.step === 1 && !(q && q.done)) {
@@ -319,7 +328,7 @@ function cardNow(ctx, quests, o, usual) {
   const tab = q.id === 'bestiary' && top === def.win && !uiIron(ctx.doc) ? tabOf('wiki', 'grounds') : null;
   if (tab && ctx.doc.querySelector(tab)) return { ...base(q, true), part: 'in', win: top, near: true, rings: [tab] };
   /* the hunt that did it just ended and its report is about to open: the Claim flashed up first, and pressed, it left the report with nothing lit (2026-12-30) */
-  if (q.done && !top && uiIron(ctx.doc) && h && h.ended && !summaryClosedFor(cs, h.sessionId) && (serverNowOf(cs) ?? Date.now()) - (h.endedAtMs || 0) < REPORT_DUE_MS) return null;
+  if (q.done && !top && uiIron(ctx.doc) && h && h.ended && !summaryClosedFor(cs, h.sessionId) && ago < REPORT_DUE_MS) return null;
   if (q.done && !(def.visit && top !== def.win && !(o.seen && o.seen.has(q.id)))) return claimCard(ctx, q, top);
   return openCard(ctx, q, top, o.stand);
 }

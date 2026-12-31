@@ -278,11 +278,14 @@ function run(x) {
   ok('Q-25', at(Q(S, open('sewer', true)), { top: ['hunt-summary'], been: 'millrace_sewer', seal: true }) === null, 'the way home is ringed past a Seal still shut');
   /* ...and beside a beaten boss's card, however long it stands, no Claim: its own View Report leads (Tyler 2026-12-30: "doesn't tell me what to do from here"). The Claim
      then waits for the report the hunt's end opens, a few seconds and no longer: it flashed up first, and pressed, it left the report with nothing lit */
-  const beaten = (ago) => hero({ level: 5, quests: Q([], open('mill_cellar', true)), hunt: { session_id: 'a', hunt_id: 'mill_cellar', ended: true, session: { ended_at: new Date(Date.now() - ago).toISOString() } } });
+  const beaten = (ago, id = 'beaten') => hero({ level: 5, quests: Q([], open('mill_cellar', true)), hunt: { session_id: id, hunt_id: 'mill_cellar', ended: true, session: { ended_at: new Date(Date.now() - ago).toISOString() } } });
   const beside = (cs) => x.card({ character: cs, peers: () => [cs], doc: DOC, wm: { rows: () => SHELL_WINDOWS, openIds: () => [], isOpen: () => false } }, questsOf(cs), { tips: true, followed: null, stand: (_, q) => q }, () => null);
   const old = beaten(60000);
   noteBossCard(old, true); ok('Q-25', beside(old) === null, 'the Claim stands beside the card of a beaten boss: ' + JSON.stringify(beside(old))); noteBossCard(old, false);
   ok('Q-25', beside(beaten(1500)) === null && (beside(old) || {}).claim === true, 'the Claim comes before the report, or never: ' + JSON.stringify([beside(beaten(1500)), beside(old)]));
+  /* ...and a page that watched the hunt counts from when it saw the end: a slow answer brought the Claim in first, and the next step had no card (tests/first-steps-world.mjs, 2026-12-31) */
+  const live = hero({ level: 4, quests: Q([], open('mill_cellar')), hunt: { session_id: 'slow', hunt_id: 'mill_cellar', ended: false, session: {} } });
+  beside(live); ok('Q-44', beside(beaten(60000, 'slow')) === null, 'a report that is late lets the Claim in before it');
   /* Q-26: the Shop holds back what a Claim gives this hero, never a weapon the player still picks one hero for; and its question keeps the ring */
   const owes = (pick) => owedOf(hero({ level: 16, quests: { claimed: [], open: [{ id: 'iron', done: true, gives: [{ slot: 0, item: 'iron_sword', qty: 1, ...pick }] }] } })).length;
   ok('Q-26', owes({}) === 1 && owes({ pick: true }) === 0, 'the Shop holds back four weapons for a quest that gives one');

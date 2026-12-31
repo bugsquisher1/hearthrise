@@ -11,6 +11,7 @@ import { attr } from '../render/paint.js';
 import { HUD_WIDGETS } from '../data/hud-widgets.js';
 import { createHud, residueStore } from './hud.js';
 import { huntOf } from '../session/hunt-sections.js';
+import { bossHoldLeft } from '../session/boss-hold.js';
 import { summaryDone } from '../hunt-view/summary-recorder.js';
 import { outOf } from './fallen.js';
 import { heroIsAlone } from './widgets/party-panel.js';
@@ -19,7 +20,7 @@ import { trainingOf } from '../data/training.js';
 /** A hunt is running on this shell's character (not over, its summary aside): its bar's controls are in play. Display only. */
 export function fightOn(opts) {
   const h = opts.inHunt && opts.inHunt() ? huntOf(opts.character) : null;
-  return !!h && !h.ended;
+  return !!h && (!h.ended || bossHoldLeft(opts.character, Date.now()) > 0);   // a boss that ended it is still falling on screen (session/boss-hold.js): the hunt's own screen stays, or the World slid from under him
 }
 /** ...and it is a training: nothing on the bar is pressed in it, so a window may lie over the bar as in town (window-fit.js). Display only. */
 export const calmOn = (opts) => !!trainingOf((huntOf(opts.character) || {}).huntId);
@@ -52,7 +53,7 @@ export function createShellHud({ host, opts, wm, phoneMq }) {
     const h = huntOf(opts.character);
     /* ?ui=iron: one of a party trains by itself (1687-job-then-train.sql): the others stand in the top row, with no fight for the panel to follow */
     if (id === 'party' && h && !h.ended && trainingOf(h.huntId) && uiIron(host.document) && !heroIsAlone(opts.character, opts.account)) return false;
-    if (!h || !h.ended) return true;
+    if (!h || !h.ended || bossHoldLeft(opts.character, Date.now()) > 0) return true;
     /* ...and none while that summary is open: the bar would hold only a Summary press for the window already on
        screen (first-hour playtest 10-29 #10: on a phone, its ground's name given way to the sheet, an empty box). */
     /* ?ui=iron: while its party hunts on without it the plate stays, summary closed or not: it holds Rejoin Party (hunting review H70) */

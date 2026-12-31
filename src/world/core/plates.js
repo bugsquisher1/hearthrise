@@ -65,13 +65,13 @@ export const FLOATS_ON_SCREEN = 8;
 /**
  * THE FLOAT BUDGET (ART_DIRECTION 11; qa-mid-1211 g: a four-hero fight stood five numbers on one monster and fifteen in one patch
  * of the fight, a monster's over a hero's name): the floats kept, in their order. A big one (a Level, the XP, a boss's call) is
- * kept before a heavy blow and a heavy blow before a light one, then the newest (the least age; of two the same age, the later
+ * kept before a heavy blow, a heavy blow before a light one and that before a faint one, then the newest (the least age; of two the same age, the later
  * one), so a burst keeps its latest numbers and blows never push a Level out. A float over no unit counts to the screen's alone.
- * @param {{unit?:any, age?:number, big?:boolean, heavy?:boolean}[]} floats
+ * @param {{unit?:any, age?:number, big?:boolean, heavy?:boolean, faint?:boolean}[]} floats
  * @returns {object[]} the floats kept, in the order given
  */
 export function budgetFloats(floats, perUnit = FLOATS_PER_UNIT, screen = FLOATS_ON_SCREEN) {
-  const ageOf = (f) => (Number.isFinite(f.age) ? f.age : 0), rank = (f) => (f.big ? 2 : f.heavy ? 1 : 0);
+  const ageOf = (f) => (Number.isFinite(f.age) ? f.age : 0), rank = (f) => (f.big ? 2 : f.heavy ? 1 : f.faint ? -1 : 0);
   const order = floats.map((_, i) => i).sort((i, j) => rank(floats[j]) - rank(floats[i]) || ageOf(floats[i]) - ageOf(floats[j]) || j - i);
   const kept = new Set(), per = new Map();
   for (const i of order) {
@@ -124,7 +124,7 @@ const COLUMNS = Object.freeze([0, 1 / 3, -1 / 3, 2 / 3, -2 / 3, 1, -1]);
  * of two the same age a big one goes first, then a heavy one, then the earlier. A new one takes the FAN's first place, then the nearest one, that is
  * clear of every name and every float, a place on another body's health bar counting as a line further; with none clear it rises over the middle until it is.
  * Every float rises at one speed, so two clear of each other stay clear while their bodies stand; one a walk brings within half the air is placed again.
- * @param {{id?:any, unit?:any, l:number, r:number, t:number, b:number, age?:number, rest?:number, big?:boolean, heavy?:boolean, word?:boolean}[]} boxes  each
+ * @param {{id?:any, unit?:any, l:number, r:number, t:number, b:number, age?:number, rest?:number, big?:boolean, heavy?:boolean, faint?:boolean, word?:boolean}[]} boxes  each
  *   float's box in screen px over the middle of its body, and how far it still rises (`rest`): it is placed clear of the names on its whole way up
  * @param {{plates?:{l:number, r:number, t:number, b:number}[], bars?:{l:number, r:number, t:number, b:number, unit?:any}[], gapX?:number,
  *   gapY?:number, reach?:number, unit?:number, mem?:Map<any, {side:number, up:number}>}} [o]  the laid names; the health bars; the air
@@ -134,7 +134,7 @@ const COLUMNS = Object.freeze([0, 1 / 3, -1 / 3, 2 / 3, -2 / 3, 1, -1]);
  */
 export function placeFloats(boxes, o = {}) {
   const { plates = [], bars = [], gapX = 0, gapY = 0, reach = Infinity, unit = 1, mem = new Map() } = o;
-  const ageOf = (b) => (Number.isFinite(b.age) ? b.age : 0), rank = (b) => (b.big ? 2 : b.heavy ? 1 : 0);
+  const ageOf = (b) => (Number.isFinite(b.age) ? b.age : 0), rank = (b) => (b.big ? 2 : b.heavy ? 1 : b.faint ? -1 : 0);
   const order = boxes.map((_, i) => i).sort((i, j) => ageOf(boxes[j]) - ageOf(boxes[i]) || rank(boxes[j]) - rank(boxes[i]) || i - j);
   const laid = [], out = boxes.map(() => ({ dx: 0, up: 0 })), next = new Map();
   for (const i of order) {

@@ -41,6 +41,9 @@ export function weightOf(ev, onHero, hpMax) {
   return !onHero ? ev.crit === true : Number.isFinite(amount) && Number.isFinite(hpMax) && hpMax > 0 && amount >= HIT_WEIGHT.heavyShare * hpMax;
 }
 
+/** Did a blow of `amount` take next to nothing off a monster of `hpMax` (HIT_WEIGHT.faintShare)? Its number is small and quiet, and gives way to the others. */
+export const faintOf = (amount, hpMax) => Number.isFinite(hpMax) && hpMax > 0 && amount < HIT_WEIGHT.faintShare * hpMax;
+
 /**
  * The chips of one landed blow, or null (a status tick throws none).
  * @param {{element?: string, dot?: boolean, key?: string, id?: string}} ev

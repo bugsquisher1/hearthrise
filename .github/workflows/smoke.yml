@@ -3527,6 +3527,13 @@ jobs:
           node tests/boss-look.mjs
           node tools/world-art/boss-eyes.mjs --check
           node tools/mutant-gate.mjs node tests/boss-look.mjs --mutate
+      # tests/fight-feel.mjs
+      - name: The weight of a fight - a heavy blow bites, a kill throws the body, a boss roars and falls slowly, a number is as loud as its blow
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/fight-feel.mjs
+          node tools/mutant-gate.mjs node tests/fight-feel.mjs --mutate
       # tests/fx-settings.mjs
       - name: Combat effect settings - small effects go first, danger marks and numbers never do
         if: ${{ !cancelled() }}

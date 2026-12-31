@@ -90,6 +90,8 @@ export function createCanvasBackend(o) {
   const tone = (name) => css('--world-' + name);
   let edge = null;
   const heroRim = () => edge || (extras() ? edge = extras().createHeroRim({ doc, tone }) : null);
+  let dark = null;   // the fallen, darker (corpse-shade.js)
+  const corpseShade = () => dark || (extras() ? dark = extras().createCorpseShade({ doc, tone }) : null);
   let hands = null;   // heroes at a job with their weapons put away (bare-hands.js)
   const bareHands = () => hands || (extras() ? hands = extras().createBareHands({ doc }) : null);
   let looks = null;
@@ -115,6 +117,7 @@ export function createCanvasBackend(o) {
     drawDrops = dropPaint();
     if (edge) edge.forget();
     if (hands) hands.forget();
+    if (dark) dark.forget();
     if (looks) looks.forget();
     if (glow) glow.forget();
   }
@@ -253,6 +256,14 @@ export function createCanvasBackend(o) {
     g.drawImage(alt, d.sx, d.sy, d.w, d.h, d.x - view.ox, d.y - view.oy, d.w, d.h);
   }
 
+  /* A body on the ground: its own shape, dark, over it by `shade` */
+  function shadeOver(g, d, view) {
+    const s = corpseShade() && source(d);
+    if (!s) return;
+    g.globalAlpha = (d.alpha == null ? 1 : d.alpha) * d.shade;
+    drawCut(g, corpseShade().of(s.img, s.sx, s.sy, d.w, d.h), 0, 0, d, view);
+  }
+
   /* EFFECTS, after the light (a spell is its own light): at the anchor, rotated for a projectile, additively when the manifest says so. Art resolution, no smoothing. */
   function effects(g, list, view) {
     for (const e of list.fx || []) {
@@ -366,6 +377,11 @@ export function createCanvasBackend(o) {
 
   /* A MONSTER'S AIM: a 5 x 3 pixel pointer in its target's colour (yours or another hero's) with a dark rim, at screen resolution over
      its name when it shows one (so a name never hides it), leaning a pixel toward the hero it attacks */
+  const lowered = new WeakMap();   // a float -> it began under the shell's top edge, and is drawn on its body instead
+  /* WHAT A NUMBER WOULD RISE BEHIND: the hunt's own plate at the top (inset.top). A boss as tall as his room stood right under it, so not one of his numbers was ever
+     seen (2026-12-31). Asked once a float, so none jumps as the camera moves. */
+  const underHud = (f, y, tall) => { const key = f.id; if (key === null || typeof key !== 'object') return y - f.rest * z - tall < inset.top * dpr; if (!lowered.has(key)) lowered.set(key, y - f.rest * z - tall < inset.top * dpr); return lowered.get(key); };
+  const ON_BODY = 40;      // art px: how much lower it starts there
   const UNDER_SIGN = 25;   // art px: a number's rise and its height, less the air under a sign
   const AIM_PX = [[-2, -1], [-1, -1], [0, -1], [1, -1], [2, -1], [-1, 0], [0, 0], [1, 0], [0, 1]];
   function aims(list, at, nameTop) {
@@ -612,9 +628,10 @@ export function createCanvasBackend(o) {
       const top = f.unit != null ? nameTop.get(f.unit) : undefined;
       /* over its unit's name; under the sign over its body: as much lower as it rises, so it is read on its own body and rises at the others' speed */
       const base = f.base != null ? at(f.x, f.base)[1] : null, under = top === undefined && base !== null && signs.some((q) => x > q.l && x < q.r && base > q.b && base - q.b < 14 * z);
-      const lift = under ? -UNDER_SIGN * z : top !== undefined && base !== null ? Math.max(0, base - (top - 2)) : 0, foot = y - lift;
+      const roofed = f.unit != null && underHud(f, top === undefined ? y : Math.min(y, top - 2), 12 * z);
+      const lift = roofed ? -ON_BODY * z : under ? -UNDER_SIGN * z : top !== undefined && base !== null ? Math.max(0, base - (top - 2)) : 0, foot = y - lift;
       if (face) {
-        const tf = wt.scale(face, zs) + step, most = f.heavy ? Math.max(1, Math.round(tf * (HIT_WEIGHT.pop - 1))) : 0, room = tf + most;
+        const tf = Math.max(1, wt.scale(face, zs) + step - (f.faint ? 1 : 0)), most = f.heavy ? Math.max(1, Math.round(tf * (HIT_WEIGHT.pop - 1))) : 0, room = tf + most;
         const w = wt.width(f.text, face) * room;
         return { f, face, x, k: tf + (pop >= 1 + (HIT_WEIGHT.pop - 1) / 2 ? most : 0), box: { l: x - w / 2, r: x + w / 2, t: foot - wt.height(face) * room, b: foot, age: f.age } };
       }
@@ -625,12 +642,12 @@ export function createCanvasBackend(o) {
       const w = ctx.measureText(f.text).width + Math.max(2, Math.round(reach / 5));
       return { f, x, px, box: { l: x - w / 2, r: x + w / 2, t: foot - Math.round(reach * 1.2), b: foot, age: f.age } };
     });
-    const dim = Math.max(0, ...list.sprites.map((d) => d.veil || 0));   // a boss dies: the blows round him step back too (veil)
-    const spots = placeFloats(floats.map(({ f, box }) => ({ ...box, id: f.id, unit: f.unit, rest: f.rest * z, big: f.big, heavy: f.heavy, word: f.kind === 'ability' || f.kind === 'ultimate' || f.kind === 'supply' })), {
+    const dim = Math.max(0, ...list.sprites.map((d) => (d.stands ? 0 : d.veil || 0)));   // a boss dies: the blows round him step back too (veil)
+    const spots = placeFloats(floats.map(({ f, box }) => ({ ...box, id: f.id, unit: f.unit, rest: f.rest * z, big: f.big, heavy: f.heavy, faint: f.faint, word: f.kind === 'ability' || f.kind === 'ultimate' || f.kind === 'supply' })), {
       plates: laid.map(({ box }) => box).concat(markHits, signs).map((q) => ({ l: q.l, r: q.r, t: q.t - 2, b: q.b })), bars: [...barBoxes, ...aimed], gapX: 4 * zs, gapY: 2 * zs, reach: 26 * zs, unit: zs, mem: floatSpots });
     floats.forEach(({ f, face, x: mid, k, px, box }, i) => {
       const x = mid + Math.round(spots[i].dx), y = box.b - Math.round(spots[i].up);
-      ctx.globalAlpha = f.alpha * (f.kind === 'kill' ? 1 : 1 - FLOATS_DIM * dim);
+      ctx.globalAlpha = f.alpha * (f.faint ? HIT_WEIGHT.faintAlpha : 1) * (f.kind === 'kill' || (f.unit === undefined && f.big) ? 1 : 1 - FLOATS_DIM * dim);   // the words over a fallen boss stay lit
       const fill = tone('float-' + (f.heavy && f.kind === 'hit' ? 'crit' : f.kind)), line = tone('plate-line');
       if (face) { wt.draw(ctx, f.text, x, y, { face, fill, line, z: k }); return; }
       ctx.font = '800 ' + px + 'px ' + (css('--f-ui') || 'sans-serif');
@@ -955,6 +972,7 @@ export function createCanvasBackend(o) {
     for (const d of list.sprites) {
       if (d.kind === 'unit' && d.grey) blitUnit(g, d, view);
       else { g.globalAlpha = d.alpha == null ? 1 : d.alpha; blit(g, d, view); }
+      if (d.shade) shadeOver(g, d, view);
       paint.panes(g, d, view, L.dusk);
     }
     g.globalAlpha = BEHIND;
@@ -1128,7 +1146,7 @@ export function createCanvasBackend(o) {
       ground.clear();
       /* every layer's pixels back at once, the atlas-sized variants above all: left to the collector they come due as one long pause */
       for (const c of [comp.c, floor.c, shade.c, casts.c, rim.c, ...variants.values(), ...stubs.values()]) if (c) { c.width = 0; c.height = 0; }
-      variants.clear(); stubs.clear(); if (edge) edge.forget(); paint.destroy();
+      variants.clear(); stubs.clear(); if (edge) edge.forget(); if (dark) dark.forget(); paint.destroy();
       frameSig.forget(); floorSig.forget();   // a page can hold a closed World a while (its canvases' listeners): not with every value of its last frame
     },
   };

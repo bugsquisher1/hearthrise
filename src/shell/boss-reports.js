@@ -83,7 +83,7 @@ export const fightOf = (cs, boss) => { const f = FIGHTS.get(cs); return f && f.b
 /** A sprite with a death of its own: ms from its last breath to its loot, as its row in src/data/boss-look.js has it (tests/boss-look.mjs BL-9), written here so the first load has no chunk more. */
 export const LOOT_LATE_MS = Object.freeze({ captain_hask: 3000 });
 /* his loot pops out, lies and lifts away first (hunt-vfx.js LOOT_FALL) */
-const LOOT_MS = 3600, lateOf = (boss) => LOOT_LATE_MS[HUNT_ART_ALIAS[boss] || boss] || 0;   // ...after a death of his own
+const LOOT_MS = 3600, FALLS_MS = 1200, lateOf = (boss) => LOOT_LATE_MS[HUNT_ART_ALIAS[boss] || boss] || FALLS_MS;   // ...after a death of his own, or the last blow's hold and his slow fall
 const justFell = (ctx, boss) => { const f = fightOf(ctx.character, boss); return !!f && ctx.character.now() - f.to < LOOT_MS + lateOf(boss); };
 
 /* a hunt that goes on is not covered for good: over one the card closes by itself after this long on screen, and waits while the pointer is on it (play reviews

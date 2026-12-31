@@ -233,8 +233,9 @@ export const DEATH_FX = row({
 export const HEAD_SIGNS = new Map([[EVENT_FX.mark.fx, 15]]);
 
 /* A BLOW'S WEIGHT (ART_DIRECTION §11): a hero's critical hit prints gold, `scale` times a hit's size, with a `popMs` pop to `pop` and back; so
-   does, in its own red, a blow that took a hero at least `heavyShare` of its max HP (combat-juice.js weightOf). */
-export const HIT_WEIGHT = row({ heavyShare: 0.25, scale: 1.35, pop: 1.2, popMs: 120 });
+   does, in its own red, a blow that took a hero at least `heavyShare` of its max HP (combat-juice.js weightOf). One that
+   took a monster under `faintShare` of its max HP prints a size smaller at `faintAlpha`, a critical one still gold, and goes first when there are too many numbers. */
+export const HIT_WEIGHT = row({ heavyShare: 0.25, scale: 1.35, pop: 1.2, popMs: 120, faintShare: 0.03, faintAlpha: 0.7 });
 
 /* THE SCREEN'S KICK (lane/visual-alive-1211, Tyler's visual program item 3, impact): a heavy blow (HIT_WEIGHT) on the viewed
    hero jolts the World `taken` art px, one the viewed hero deals `dealt`, along `steps` (one per `stepMs`), dying out over

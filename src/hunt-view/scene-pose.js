@@ -66,11 +66,12 @@ export function guardPose(guard, o) {
 
   /* THE FIGHT the camera frames (core/camera.js fightLook): every standing monster and party member near the viewed hero, drawn where it stands.
      With none of them a monster up and about, `ahead` (tiles) is what it looks to: the pack at rest it walks to (pack-life.js PL2) */
-export function fightOf(hero, units, isHero, ahead = null) {
+export function fightOf(hero, units, isHero, ahead = null, fallen = null) {
   const near = hero ? units.filter((d) => !d.under && Math.max(Math.abs(d.x - hero.x), Math.abs(d.y - hero.y)) <= FIGHT_RADIUS_TILES) : [];
   const fight = near.flatMap((d) => (isHero(d.unit) ? [d, d] : [d]).map((q) => ({ x: q.x, y: q.y })));   // a party member counts twice: the camera keeps its own party in view first
   /* ...and its monsters alone, whose middle the camera keeps in view however far the viewed hero stands back (core/camera.js fightFit) */
   const spots = (list) => list.map((d) => ({ x: d.x, y: d.y })), foes = near.filter((d) => !isHero(d.unit)).map((d) => ({ x: d.x, y: d.y, id: d.id })), mates = spots(near.filter((d) => isHero(d.unit)));   // the party beside it: camera.js partyLift
   const way = !!ahead && foes.every((f) => ahead.some((s) => Math.hypot(s.x - f.x, s.y - f.y) < 3));   // on the way to a pack at rest, none but its own near
+  if (fallen && hero && Math.max(Math.abs(fallen.x - hero.x), Math.abs(fallen.y - hero.y)) <= FIGHT_RADIUS_TILES) return { fight: [fallen], foes, mates, way: false };   // a boss just fell: the camera stays on him
   return { fight: way ? ahead : fight, foes, mates, way };
 }

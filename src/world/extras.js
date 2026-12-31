@@ -13,6 +13,7 @@ export { TOWN_MAPS };
 export const standFor = (activity) => STATION_BY_ID[stationFor(activity)].stands[0];
 export { createStreetPaint } from './render/street-paint.js';
 export { createHeroRim } from './render/hero-rim.js';
+export { createCorpseShade } from './render/corpse-shade.js';
 /** The wind over a hunting ground, and what else moves on it. */
 export const windDraws = (map, t, view, T, out, o) => stirDraws(map, t, view, T, blow(map, t, view, T, out, o), o);
 export { createTownTrips, createTripFeet } from './town-trips.js';

@@ -171,7 +171,7 @@ export async function openStress({ ground = 'wickstead', depth = 25, boss = fals
   return {
     world, sql, rpc, uid,
     /** The account signed in at one of SIZES (or a size of your own), the fight on its screen. The page before it closes: one session an account. A computer draws the new interface. */
-    async watch(size) {
+    async watch(size, { call: called = true } = {}) {   // call: false waits in town, for `callOut` once the film runs
       if (page) await page.context().close();
       const z = typeof size === 'string' ? SIZES[size] : size;
       const ctx = await browser.newContext({ viewport: z.viewport, deviceScaleFactor: z.scale || 1, hasTouch: !!z.touch, isMobile: !!z.touch, reducedMotion: 'no-preference' });
@@ -182,17 +182,18 @@ export async function openStress({ ground = 'wickstead', depth = 25, boss = fals
       page.on('pageerror', (e) => errors.push(e.message));
       await page.goto(world.url + (z.touch ? '' : '?ui=iron'));
       await signIn(page, email, password);
-      if (boss) await callOut();
+      if (boss && called) await callOut();
       const play = z.touch ? page.locator('.char-row').first() : page.locator('text=Play ' + PARTY[0].name).first();
       await play.waitFor();
       await play.click();
+      if (!called) { await page.waitForTimeout(3000); return { page, errors }; }
       await page.waitForSelector('[data-hs-act="leave"]', { state: 'attached' });
       await page.waitForTimeout(boss ? 1000 : 4000);
       /* the coach's cards and toasts off the fight, as a player who has read them has them */
       await page.evaluate(() => { for (const b of document.querySelectorAll('.hs-pointer button')) if (/Got It/i.test(b.textContent)) b.click(); });
       return { page, errors };
     },
-    film,
+    film, callOut,
     close: async () => { await browser.close(); await world.close(); },
   };
 }

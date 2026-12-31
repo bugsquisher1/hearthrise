@@ -115,6 +115,7 @@
 //   SC-45 A LEVEL STANDS IN LIGHT (level-moment.js): the viewed hero's and the same player's others', each once, never one gained off the screen, by no
 //         setting hidden; only the viewed one is `own` (the chime, the big words)
 //   SC-37 EVERY BOSS'S FALL IS SAID: "Rat King defeated!" big where he stood for 3 s, for all of the bestiary's bosses and no one else
+//   SC-47 A BOSS'S LAST BLOW HOLDS, he falls after it, and his body lies solid as long as the hunt is held for him (src/hunt-view/fight-feel.js); every boss without a death of his own
 //   SC-46 CAPTAIN HASK'S DEATH (Tyler 2026-12-27, src/data/boss-look.js): under his enrage line he burns; as he dies he kneels facing you, drawn among the living and
 //         never faded, breaks up, and is gone; no puff hides him, his name and his drops come when he has broken up, the drops of a rat at once
 //   SC-20 A MEMBER WHO LEFT (QA pass 10: "Hero" in a default red outfit stood on the other account's screen for 7 to 20 s): until the screen
@@ -344,7 +345,7 @@ async function rules(M) {
     // pose flags him a boss (one that came after the last save is not listed); a regular monster's fall is not said
     const { MONSTERS } = await import(pathToFileURL(join(ROOT, 'src/data/monsters.js')).href + V);
     const LOOK = await import(pathToFileURL(join(ROOT, 'src/data/boss-look.js')).href + V), { HUNT_ART_ALIAS: ALIAS } = await import(pathToFileURL(join(ROOT, 'src/data/monster-art.js')).href + V);
-    const bosses = Object.keys(MONSTERS).filter((k) => MONSTERS[k].boss), bad = [];
+    const bosses = Object.keys(MONSTERS).filter((k) => MONSTERS[k].boss), bad = [], slow = []; let seen = 0;
     ok('SC-37', bosses.length >= 20, 'CONTROL: the bestiary lists its bosses, got ' + bosses.length);
     for (const kind of [...bosses, 'rat']) {
       const clock = { t: C0 }, body = envelope(7, S0), u = body.hunt.pose.units.find((x) => x.u === 103);
@@ -355,10 +356,17 @@ async function rules(M) {
       const died = clock.t = C0 + DELAY + 60000; v.at(died);
       v.scene.onEvent({ key: 'i:sc37', id: 'sc37', type: 'kill', atMs: S0 + 60000, u: 1, t: 103 }, died);
       const said = (ms) => { clock.t = died + ms; return v.at(clock.t).floats.some((x) => x.big && x.text === MONSTERS[kind].name + ' defeated.'); };
-      const late = (LOOK.BOSS_FALL[ALIAS[kind] || kind] || {}).lootMs || 0;   // Captain Hask breaks up first (SC-46)
+      const own = (LOOK.BOSS_FALL[ALIAS[kind] || kind] || {}).lootMs, late = v.at(died).bossLate || 0;   // Captain Hask breaks up first (SC-46), and any other lands first
+      const drawn = !!unitOf(v.at(died), 103); if (drawn) seen++;
+      if (MONSTERS[kind].boss && !own && drawn) {   // SC-47
+        clock.t = died + 200; const stop = unitOf(v.at(clock.t), 103), fight = v.at(clock.t).fight;
+        if (!(late >= 600 && late <= 2000) || !stop || stop.frame !== 0 || stop.anim !== 'death' || !stop.veil || !fight.length) slow.push(kind + ' ' + JSON.stringify([late, stop && [stop.anim, stop.frame]]));
+      }
       const got = [said(late + 600), said(late + 2800), said(late + 3600)].join();
+      if (MONSTERS[kind].boss && !own && drawn) { clock.t = died + late + 5900; const q = unitOf(v.at(clock.t), 103); if (!q || q.alpha !== 1) slow.push(kind + ' gone'); }
       if (got !== (MONSTERS[kind].boss ? 'true,true,false' : 'false,false,false')) bad.push(kind + ' ' + got);
     }
+    ok('SC-47', seen >= 8 && !slow.length, 'a boss drops like a rat, or his body is gone while his loot lies there: ' + slow.join('; '));
     ok('SC-37', !bad.length, 'a boss falls unsaid, or a rat is announced (at 0.6, 2.8 and 3.6 s): ' + bad.join('; '));
   }
 
@@ -400,7 +408,7 @@ async function rules(M) {
     {
       const b2 = envelope(7, S0), pu = b2.hunt.pose.units, put = (u, side, x, y) => { const e = Object.assign({}, pu.find((z) => z.u === (side === 'hero' ? 1 : 103)), { u, side, x, y }); const i = pu.findIndex((z) => z.u === u); if (i < 0) pu.push(e); else pu[i] = e;
         b2.hunt_track = b2.hunt_track.filter((z) => z.u !== u).concat([{ u, x, y, atMs: S0 }]); };
-      put(2, 'hero', 14, 9); put(103, 'monster', 13, 8); put(104, 'monster', 14, 8); put(201, 'monster', 5, 5); put(202, 'monster', 5, 5);
+      put(2, 'hero', 14, 9); put(103, 'monster', 13, 8); put(104, 'monster', 14, 8); put(201, 'monster', 5, 5); put(202, 'monster', 5, 5); for (const z of pu) if (z.u > 200) { z.kind = 'rat'; delete z.boss; delete z.name; }   // (a boss's body lies longer: SC-47)
       const ck = { t: C0 }, s2 = session(M, ck, [b2]);
       await s2.load();
       const v2 = viewer(M, s2);
@@ -415,7 +423,8 @@ async function rules(M) {
       v2.scene.onEvent({ key: 'i:sc36', id: 'sc36', type: 'kill', atMs: S0 + 60500, u: 1, t: 201 }, died);
       const look = (ms) => { let f; for (let k = 100; k <= ms; k += 100) { ck.t = died + k; f = v2.at(ck.t); } return f; };
       const mid = look(2000), body2 = unitOf(mid, 201), late = look(3300);
-      ok('SC-36', body2 && body2.under && body2.alpha <= 0.7 && unitOf(mid, 202).alpha === 1, 'a fallen monster is as bright as a living one: ' + JSON.stringify(body2 && [body2.under, body2.alpha]));
+      ok('SC-36', body2 && body2.under && body2.shade >= 0.3 && !unitOf(mid, 202).shade, 'a fallen monster is as bright as a living one: ' + JSON.stringify(body2 && [body2.under, body2.shade]));
+      ok('SC-36', body2 && body2.alpha === 1 && M.K.composeFrame(M.map, M.book, { hero: null, units: [body2], t: 0 }, { ox: 0, oy: 0, w: 1200, h: 1200 }, M.tables, 32).sprites.some((q) => q.shade > 0), 'the floor shows through a body: ' + JSON.stringify(body2 && body2.alpha));
       ok('SC-36', !unitOf(late, 201) && unitOf(late, 202), 'a corpse still lies 3.3 s after its death');
     }
     /* SC-22: a blow on it sparks and floats where it is DRAWN, never at its server tile */
@@ -1713,6 +1722,9 @@ const MUTANTS = [
   ['a monster straight above the hero stacks on his head (SC-21)', 'src/hunt-view/stand-aside.js', 'const STAGGER = 0.4;', 'const STAGGER = 0;'],
   ['two monsters stand aside onto each other (SC-36)', 'src/hunt-view/stand-aside.js', '        if (d > best) { best = d; to = c; }', '        if (best < 0) { best = d; to = c; }'],
   ['two monsters on one tile are drawn as one (SC-36)', 'src/hunt-view/stand-aside.js', '[0, edge * MIN_GAP, -edge * MIN_GAP]', '[0]'],
+  ['the floor shows through a body (SC-36)', 'src/hunt-view/scene.js', 'alpha = (hero ? 1 - dim : 1) *', 'alpha = (1 - dim) *'],
+  ['a boss drops like a rat (SC-47)', 'src/hunt-view/scene.js', 't = boss ? bossFallAge(age) : age;', 't = age;'],
+  ['a boss\'s body goes with the rats\' (SC-47)', 'src/hunt-view/scene.js', '(isBoss(u) ? bossLandMs(fallMsOf(spriteOf(u))) + BOSS_DOWN.lieMs : SCENE_TIMING.corpseMs)', 'SCENE_TIMING.corpseMs'],
   ['a corpse is as bright as a living monster (SC-36)', 'src/hunt-view/scene-timing.js', 'corpseDim: 0.45,', 'corpseDim: 0,'],
   ['a corpse lies ten seconds (SC-36)', 'src/hunt-view/scene-timing.js', 'corpseMs: 3000,', 'corpseMs: 10000,'],
   ['a number is a new one every frame (SC-22)', 'src/hunt-view/scene.js', 'map((e) => ({ id: e, text: e.text', 'map((e) => ({ id: {}, text: e.text'],

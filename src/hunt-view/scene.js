@@ -52,8 +52,7 @@
 import { showsOnGround } from './ground-loot.js';
 import { createLootFall, dropsOf, sealId } from './loot-fall.js';
 import { isAttack } from '../data/foe-attacks.js';
-import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, LOOT_FALL, TARGET_FX, SCREEN_KICK, STATUS_FX, BROKEN_FX, healFxOf, SEAL_FALL } from '../data/hunt-vfx.js';
-import { STANCE, SKILL_MOTION, ABILITY_CLIP } from '../data/hunt-motion.js';
+import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, LOOT_FALL, TARGET_FX, SCREEN_KICK, STATUS_FX, BROKEN_FX, healFxOf, SEAL_FALL } from '../data/hunt-vfx.js'; import { STANCE, SKILL_MOTION, ABILITY_CLIP } from '../data/hunt-motion.js';
 import { outfitSprite, ROLE_OUTFIT } from '../data/hunt-outfits.js';
 import { abilityName, itemName, monsterName } from '../shell/widgets/bits.js';
 import { STUB_SPRITE } from '../world/core/book.js';
@@ -69,16 +68,16 @@ import { towerLookOf } from './tower-look.js';
 import { createRoster } from './hero-roster.js';
 import { createWardrobe } from './wardrobe.js';
 import { readHunt } from './scene-read.js';
-import { aimsOf, weightOf, chipsOf, deathFx, kickOf } from './combat-juice.js';
+import { aimsOf, weightOf, faintOf, chipsOf, deathFx, kickOf } from './combat-juice.js';
 import { effectsAt, fxLifeOf, reapFx } from './scene-fx.js';
 import { createFxQueue, FX_TIER, abilityTier, tierOf } from './fx-queue.js';
 import { shellSeen, shellsAt, shieldsOn } from './shells.js'; import { bigFx, bigName, heldAt, hopOf, hopsOf, isUltimate, layAt } from './big-moves.js'; import { STATUSES } from '../data/statuses.js'; import { windSeen, windAt } from './wind-clip.js'; import { createLooks } from './last-ultimates-fx.js';
 import { liveScenes } from './live-scene.js'; import { t } from '../render/player-text.js';
 import { packLife } from './pack-door.js'; import { groundMarks, seeFight } from './ground-marks.js';
 import { BODY_WIDE, createStandAside } from './stand-aside.js'; import { createMeleeHits } from './melee-hit.js'; import { createStrongHits } from './strong-hit.js'; import { createLevelMoment, levelLight } from './level-moment.js'; import { armedWith, bladesOf, createBladeDance } from './blade-dance.js';
-import { SCENE_TIMING } from './scene-timing.js'; import { veilAt } from '../data/boss-look.js'; import { createBossMoments, fallRow, fallPose, bossCues } from './boss-moments.js';
+import { SCENE_TIMING } from './scene-timing.js'; import { veilAt } from '../data/boss-look.js'; import { createBossMoments, fallRow, fallPose, bossCues } from './boss-moments.js'; import { bossFallAge, bossFallFx, bossLandMs, createFightFeel, roarFx } from './fight-feel.js'; import { BOSS_DOWN, BOSS_MEET } from '../data/fight-feel.js';
 export { readHunt, SCENE_TIMING };   // the scene's reader and clocks, on its public surface (tests drive scenes with them)
-const MAX_FLOATS = 64, MAX_KEYS = 4096, PRUNE_AT = 512;
+const LINGERS_MS = 1200, MAX_FLOATS = 64, MAX_KEYS = 4096, PRUNE_AT = 512;
 /* FX-01: every number starts over the middle of its body; a burst is spread where it is drawn, once its words are measured (world/core/plates.js
    placeFloats, owner 2026-12-26). The big numbers start higher (FX-02). */
 const NAME_DY = -12, BIG_DY = -14, LEVEL_DY = -26;   // above the head anchor (core/compose.js: a float over a drawn unit starts clear of its name)
@@ -99,8 +98,8 @@ export function createHuntScene(o) {
   const life = packLife(), aside = createStandAside();   // S12: the sideways shift each monster is drawn with (stand-aside.js)
   const glanced = new Map();   // unit -> the instant its last glance shows (GLANCE_FX.gapMs apart)
   const aimed = new Map();   // S13: unit -> the side ('e'|'w') an aim-only shooter last shot to (a foe straight above or below keeps it)
-  const dance = createBladeDance(), melee = createMeleeHits(), strong = createStrongHits();   // a hero's Spirit Blades (blade-dance.js); a hero's melee blow, felt (melee-hit.js), and its strong ability's landing (strong-hit.js)
-  const perUnit = [...melee.kept, ...strong.kept, dance.kept, dance.stands, life, dead, bleed, target, fighting, risen, lie, glanced, aside, aimed, ringed, shells, hops, winds, wardrobe.worn];
+  const dance = createBladeDance(), melee = createMeleeHits(), strong = createStrongHits(), feel = createFightFeel();   // the weight of a blow (fight-feel.js); a hero's Spirit Blades (blade-dance.js); a hero's melee blow, felt (melee-hit.js), and its strong ability's landing (strong-hit.js)
+  const perUnit = [...feel.kept, ...melee.kept, ...strong.kept, dance.kept, dance.stands, life, dead, bleed, target, fighting, risen, lie, glanced, aside, aimed, ringed, shells, hops, winds, wardrobe.worn];
   const bosses = createBossMoments(), lootFall = createLootFall(); let bossBody = null;   // { kind, spot, start, owed }: the last boss to fall here, `owed` until his loot has (loot-fall.js boss)
   const marks = createSpellMarks();   // a monster's spell, seen coming (spell-marks.js)
   /* THE ANIMATION HOOK (clip-hook.js): a blow swings, a landed blow flinches, a kill falls, each on its own event */
@@ -144,7 +143,7 @@ export function createHuntScene(o) {
     return who ? who.dye : null;
   };
   const glowOf = (u) => { const m = read.heroes.get(u), who = m ? read.people.get(m.seat) : null; return u === read.viewed ? read.glow : who ? who.glow : null; };   // a weapon glow, as the colors
-  const unnamed = new Set(), liesMs = (u) => (isHero(u) ? SCENE_TIMING.heroCorpseMs : (fallRow(spriteOf(u)) || {}).allMs || SCENE_TIMING.corpseMs);
+  const unnamed = new Set(), liesMs = (u) => (isHero(u) ? SCENE_TIMING.heroCorpseMs : (fallRow(spriteOf(u)) || {}).allMs || (isBoss(u) ? bossLandMs(fallMsOf(spriteOf(u))) + BOSS_DOWN.lieMs : SCENE_TIMING.corpseMs));
   /* A death clip's length (its south frames at its fps), 0 without one. */
   const fallMsOf = (id) => {
     const c = id && book.sprite(id) && book.sprite(id).anims && book.sprite(id).anims.death;
@@ -153,20 +152,21 @@ export function createHuntScene(o) {
   /* `on`: the unit whose art height the lift is a fraction of; `by`: whose effect it is, none for a reward; `tier`, `plain`: fx-queue.js */
   function addFx(id, start, place, lift, lifeMs, on, by, tier = /** @type {number} */ (FX_TIER.keep), plain = false) {
     if (!id) return;
-    const u = on !== undefined ? on : place.follow;
-    push({ id, start, life: fxLifeOf(book, id, lifeMs), lift: lift || 0, on: u !== undefined ? spriteOf(u) : null, by, tier, plain, ...place });
+    const u = on !== undefined ? on : place.follow, life = fxLifeOf(book, id, lifeMs); if (life > LINGERS_MS && place.follow !== undefined && !isHero(place.follow)) place = { ...place, ends: place.follow };   // a mark or a ring never hangs over the dead
+    push({ id, start, life, lift: lift || 0, on: u !== undefined ? spriteOf(u) : null, by, tier, plain, ...place });
   }
   const push = (e) => queue.push(e, ownerOf(e.by, read.viewed, isHero), read.show);
   const dropIt = (e) => { push(e); if (e.beam) huntCue({ type: 'pillar' }, { start: e.start + SEAL_FALL.lightMs, now: drawnAt ?? e.start, drawnAt, read, isHero, isBoss, kindOf }); };   // an item off a body, and the hum of a find's light
   const tierBy = (ev) => tierOf(ev, { hero: isHero(ev.u), boss: isBoss(ev.u), skill: isSkill(ev) });
-  function addFloat(u, type, text, kind, start, big, heavy, by) {
+  function addFloat(u, type, text, kind, start, big, heavy, by, faint) {
     if (!read.shown(type, isBoss(u), u, by)) return;
     const p = tl.positionAt(u, start);
     if (!p) return;
-    floats.push({ text, kind, unit: u, x: p.x + aside.last(u), y: p.y, dx: 0, dy: big && kind !== 'ultimate' ? BIG_DY : NAME_DY, start, life: SCENE_TIMING.floatMs * (kind === 'ultimate' ? 1.6 : 1), big: !!big, heavy: !!heavy });
+    floats.push({ text, kind, unit: u, x: p.x + aside.last(u), y: p.y, dx: 0, dy: big && kind !== 'ultimate' ? BIG_DY : NAME_DY, start, life: SCENE_TIMING.floatMs * (kind === 'ultimate' ? 1.6 : 1), big: !!big, heavy: !!heavy, faint: !!faint });
     if (floats.length > MAX_FLOATS) floats.splice(0, floats.length - MAX_FLOATS);
   }
-  const at = (u) => ({ follow: u }), say = (u, words, kind, start, life) => { const p = fixed(u, start); if (p) floats.push({ text: words, kind, unit: u, x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start, life, big: true }); };   // what a boss does, over it
+  function meet(u, start) { const h = tl.hpAt?.(u, start); if (!feel.meets(u, start, drawnAt !== null && start - drawnAt <= SCENE_TIMING.staleMs && standing.has(u), h ? h.hp / h.maxHp : undefined)) return; push(roarFx(u, start, FX_TIER.boss)); kicks.push({ at: start, amp: BOSS_MEET.kick }); cue({ type: 'boss_fall', sound: 'enrage', t: u }, start, start); }   // fight-feel.js FF-6
+  const cue = (ev, start, now) => huntCue(ev, { start, now, drawnAt, read, isHero, isBoss, kindOf }), feels = () => !(read.show && read.show.bits === 'off'), at = (u) => ({ follow: u }), say = (u, words, kind, start, life) => { const p = fixed(u, start); if (p) floats.push({ text: words, kind, unit: u, x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start, life, big: true }); };   // what a boss does, over it
   /* where a unit is DRAWN (S12: its tile, and the shift it stands aside with), so a spark or a bolt meets the body on screen; `lands`: where a chain sets it down (T17) */
   const fixed = (u, tt, lands) => { const p = tl.positionAt(u, tt), end = lands && p && p.pull !== undefined; return p ? { x: (end ? p.tx : p.x) + aside.last(u), y: end ? p.ty : p.y } : null; };
 
@@ -210,7 +210,7 @@ export function createHuntScene(o) {
     /* The struck unit flinches as the blow lands (its hit clip, else 1 art px away from the blow). It is never tinted:
        ART_DIRECTION §2, and a white body hid its armor and the miss spark. A status tick is no blow. */
     const d = a && b ? Math.hypot(b.x - a.x, b.y - a.y) || 1 : 1;
-    if (struckBy(ev) !== null) hook.hit(ev.t, land, a && b ? Math.round((b.x - a.x) / d) : 0, a && b ? Math.round((b.y - a.y) / d) : 0);
+    feel.blow(ev, land, { own: ev.u === read.viewed, tier, on: feels() && !(!isHero(ev.t) && faintOf(ev.amount, (read.units.get(ev.t) || {}).hpMax)) }); if (struckBy(ev) !== null) hook.hit(ev.t, land, a && b ? Math.round((b.x - a.x) / d) : 0, a && b ? Math.round((b.y - a.y) / d) : 0);
     return land;
   }
 
@@ -236,14 +236,14 @@ export function createHuntScene(o) {
     if (keys.size > MAX_KEYS) keys.delete(keys.values().next().value);
     const start = tl.clientAt(ev.atMs) ?? now;
     const num = (u, n, land) => {
-      const heavy = weightOf(ev, isHero(u), (read.units.get(u) || {}).hpMax);
-      addFloat(u, ours(u) ? 'taken' : 'dealt', String(n), ours(u) ? 'hurt' : 'hit', land, false, heavy, ev.u);
+      const hpMax = (read.units.get(u) || {}).hpMax ?? (tl.hpAt?.(u, land) || {}).maxHp, faint = !isHero(u) && faintOf(n, hpMax), heavy = !faint && weightOf(ev, isHero(u), hpMax);
+      addFloat(u, ours(u) ? 'taken' : 'dealt', String(n), ours(u) ? 'hurt' : faint && ev.crit ? 'crit' : 'hit', land, false, heavy, ev.u, faint);
       /* a heavy blow on or by the viewed hero kicks the World (SCREEN_KICK); a status tick never does */
       const kick = heavy && !ev.dot && read.viewed !== null ? (u === read.viewed ? SCREEN_KICK.taken : ev.u === read.viewed ? SCREEN_KICK.dealt : 0) : 0;
       if (kick) kicks.push({ at: land, amp: kick });
     };
     hook.played(ev, start); dance.see(ev, start); for (const e of reapFx(ev, start)) push({ ...e, tier: abilityTier(ev.ability) }); for (const e of bigFx(ev, start, fixed)) push({ ...e, tier: FX_TIER.long }); for (const e of looks.play(ev, start, fixed)) { strong.drawn(ev); push({ ...e, tier: e.follow !== undefined && e.life > 2000 ? FX_TIER.keep : FX_TIER.long }); } for (const [u, h] of hopsOf(ev, start, fixed)) { const was = hops.get(u); if (!was || !(was.at + was.ms > h.at)) hops.set(u, h); }   // ...and a Chain Scythe's chain or sweep
-    seeFight(fighting, ev, isHero);
+    seeFight(fighting, ev, isHero); for (const u of [ev.u, ev.t]) if (feels() && Number.isInteger(u) && !isHero(u) && isBoss(u)) meet(u, start);
     let land = start;   // a blow with an arrow or a bolt sounds as it lands
     switch (ev.type) {
       /* every landed blow on a monster deals at least 1, so a 0 is a hero whose barrier took all of it: no harm, no number */
@@ -263,22 +263,22 @@ export function createHuntScene(o) {
         if (!ev.echo) addFloat(ev.u, 'ability', bigName(ev) || abilityName(ev.ability), isUltimate(ev.ability) ? 'ultimate' : 'ability', start, isUltimate(ev.ability), false, isHero(ev.u) ? ev.u : read.viewed);
         break;
       }
-      case 'kill': {
+      case 'kill': { land = feel.landed(ev.t, ev.u, start);   // killed by a shot, it falls as the shot arrives (FF-5)
         /* S6: a unit dies once. A restart re-runs a death the screen already played under another id. A hero falls only
            in a fall its art has (clip-hook.js H2); with none it stands as it always has. */
         const falls = !isHero(ev.t) || !!hook.fallAt(spriteOf(ev.t), 0, { dir: 's', diag: null });
         if (falls && dead.has(ev.t)) return true;
-        if (falls) { dead.set(ev.t, start); queue.fell(ev.t, start); }
+        if (falls) { dead.set(ev.t, land); queue.fell(ev.t, land); if (Number.isInteger(ev.u) && ev.u !== ev.t) feel.fell(ev.t, ev.u, land, fixed(ev.u, start), fixed(ev.t, start), { viewed: read.viewed, big: !!BIG_BODIES[(book.sprite(spriteOf(ev.t)) || {}).class], boss: isBoss(ev.t), on: feels() }); }
         if (!isHero(ev.t)) {
           const iron = !!(falling && falling()), shows = (id) => showsOnGround(read.groundLoot, id, read.level);
-          const own = fallRow(spriteOf(ev.t)), after = own ? own.lootMs : 0, spot = iron ? fixed(ev.t, start, true) : null, loot = !iron && ev.loot && typeof ev.loot === 'object' ? Object.entries(ev.loot).filter(([id]) => shows(id)) : [];
-          if (spot) dropsOf([...lootFall.seal(start), ...lootFall.coins(kindOf(ev.t)), ...lootFall.take(kindOf(ev.t), start)].filter(shows), start + after, spot).forEach(dropIt);   // the items themselves, under ?ui=iron (loot-fall.js)
+          const own = fallRow(spriteOf(ev.t)), after = own ? own.lootMs : isBoss(ev.t) ? bossLandMs(fallMsOf(spriteOf(ev.t))) : 0, spot = iron ? fixed(ev.t, land, true) : null, loot = !iron && ev.loot && typeof ev.loot === 'object' ? Object.entries(ev.loot).filter(([id]) => shows(id)) : [];
+          if (spot) dropsOf([...lootFall.seal(start), ...lootFall.coins(kindOf(ev.t)), ...lootFall.take(kindOf(ev.t), start)].filter(shows), land + after, spot).forEach(dropIt);   // the items themselves, under ?ui=iron (loot-fall.js)
           else if (loot.length) {
-            addFx(LOOT_FX.fx, start, fixed(ev.t, start, true) || at(ev.t), LOOT_FX.lift, undefined, ev.t);
-            addFloat(ev.t, 'loot', loot.map(([id, q]) => itemName(id) + (q > 1 ? ' ×' + q : '')).join(', '), 'loot', start, false, false, read.viewed);
+            addFx(LOOT_FX.fx, land, fixed(ev.t, land, true) || at(ev.t), LOOT_FX.lift, undefined, ev.t);
+            addFloat(ev.t, 'loot', loot.map(([id, q]) => itemName(id) + (q > 1 ? ' ×' + q : '')).join(', '), 'loot', land, false, false, read.viewed);
           }
           /* A BOSS FALLS: said big where he stood, as a Level is (playtest loop 2026-12-19: his death looked like any rat's) */
-          if (isBoss(ev.t)) { const p = fixed(ev.t, start, true); if (p) bossBody = { kind: kindOf(ev.t), spot: p, start, after, owed: iron, hunt: read.huntFromMs }; if (p) floats.push({ text: t('battle.boss_falls', { name: monsterName(kindOf(ev.t)) }), kind: 'xp', x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start: start + after, life: SCENE_TIMING.levelMs, big: true }); }
+          if (isBoss(ev.t)) { const p = fixed(ev.t, land, true); if (p && !own && feels()) { for (const e of bossFallFx(p, land, after, FX_TIER.boss)) push(e); for (const ms of [0, after]) kicks.push({ at: land + ms, amp: BOSS_DOWN.kick }); } if (p) bossBody = { kind: kindOf(ev.t), spot: p, start: land, after, owed: iron, hunt: read.huntFromMs }; if (p) floats.push({ text: t('battle.boss_falls', { name: monsterName(kindOf(ev.t)) }), kind: 'xp', x: p.x, y: p.y, dx: 0, dy: LEVEL_DY, start: land + after, life: SCENE_TIMING.levelMs, big: true }); }
         }
         break;
       }
@@ -303,11 +303,11 @@ export function createHuntScene(o) {
       case 'counter': addFloat(ev.t, 'counter', t(ev.ok === true ? 'battle.countered' : 'battle.no_effect'), ev.ok === true ? 'xp' : 'ability', start, ev.ok === true); break;
       default: break;
     }
-    for (const [cue, ms] of bossCues(ev, fallRow(spriteOf(ev.t)))) huntCue(cue, { start: land + ms, now, drawnAt, read, isHero, isBoss, kindOf });   // its sound as it shows, only while on screen (sound-cues.js)
+    for (const [q, ms] of bossCues(ev, fallRow(spriteOf(ev.t)))) cue(q, land + ms, now);   // its sound as it shows, only while on screen (sound-cues.js)
     const r = EVENT_FX[ev.type];
     if (r && !(r.monsterOnly && isHero(ev.t)) && !(ev.type === 'kill' && fallRow(spriteOf(ev.t)))) {
       const who = r.at === 'viewed' ? read.viewed : ev[r.at];
-      if (Number.isInteger(who)) addFx(ev.type === 'kill' ? deathFx(MONSTERS[kindOf(who)], kindOf(who)) || r.fx : r.fx, start, ev.type === 'kill' ? fixed(who, start, true) || at(who) : at(who), r.lift, r.lifeMs, who, r.reward ? undefined : Number.isInteger(ev.u) ? ev.u : who, r.reward || ev.type !== 'kill' ? FX_TIER.keep : isBoss(who) ? FX_TIER.boss : FX_TIER.monster);
+      if (Number.isInteger(who)) addFx(ev.type === 'kill' ? deathFx(MONSTERS[kindOf(who)], kindOf(who)) || r.fx : r.fx, ev.type === 'kill' ? land : start, ev.type === 'kill' ? fixed(who, land, true) || at(who) : at(who), r.lift, r.lifeMs, who, r.reward ? undefined : Number.isInteger(ev.u) ? ev.u : who, r.reward || ev.type !== 'kill' ? FX_TIER.keep : isBoss(who) ? FX_TIER.boss : FX_TIER.monster);
     }
     return true;
   }
@@ -346,7 +346,7 @@ export function createHuntScene(o) {
        swings, never toward the body it walked away from: Tyler 11-14); else its last heading. */
     /* A blow lands mid-step too (the engine strikes while it walks): a walking unit's swing is asked as well (QA 12-06 #2) */
     const slides = p.pull !== undefined, walks = p.moving && !slides;   // on a chain (timeline.js T17) it takes no steps: posed as standing, on its own hook in that throw (H10)
-    const swing = (slides && hook.throwAt(u, id, tl.clientAt(p.pull))) || hook.swingAt(u, id, now);
+    const beat = feel.clock(u, now), swing = (slides && hook.throwAt(u, id, tl.clientAt(p.pull))) || hook.swingAt(u, id, beat);   // beat: fight-feel.js FF-1
     /* ...a blow landing before the step it walks is over; the wind-up of a blow at its walk's end waits for it to arrive */
     const act = swing && (!walks || !Number.isFinite(p.until) || swing.at <= tl.clientAt(p.until)) ? swing : null;
     /* S12 BEFORE facing, so a monster drawn aside faces the hero from where it is drawn, never the floor beside him */
@@ -385,7 +385,7 @@ export function createHuntScene(o) {
       aimed.set(u, side);
       if (stance.aim.includes(side)) { dir = side; diag = null; }
     }
-    let alpha = 1, grey = 0, under = false, /** @type {any} */ corpse = null, x = p.x, y = p.y;
+    let alpha = 1, grey = 0, shade = 0, under = false, /** @type {any} */ corpse = null, x = p.x, y = p.y;
     const rose = risen.get(u);
     if (rose !== undefined) { if (now - rose >= SCENE_TIMING.riseMs) risen.delete(u); else alpha = Math.max(0, now - rose) / SCENE_TIMING.riseMs; }
     if (marks.hiding(u, now)) alpha *= SCENE_TIMING.hideAlpha;
@@ -407,11 +407,11 @@ export function createHuntScene(o) {
           ({ x, y } = fell);
           if (fell.until !== null) { const on = tl.positionAt(u, Math.min(now, fell.until)) || fell; x = on.x + aside.last(u); y = on.y; }   // killed on the chain, it comes the whole way in
           /* VW-05: the sprite's own death clip in the nearest facing it has, then its corpse frame; only art without them greys. */
-          corpse = fallPose(id, age) || hook.fallAt(id, age, fell);
+          const boss = !hero && isBoss(u), t = boss ? bossFallAge(age) : age; corpse = fallPose(id, age) || hook.fallAt(id, t, fell);
           if (corpse) ({ dir, diag } = corpse); else ({ dir, diag } = fell);
           if (!corpse) grey = Math.min(1, age / SCENE_TIMING.deathFadeMs);
-          const dim = hero ? 0.45 * grey : SCENE_TIMING.corpseDim * (corpse ? Math.max(0, Math.min(1, (age - fallMsOf(id)) / SCENE_TIMING.deathFadeMs)) : grey);
-          alpha = (1 - dim) * Math.min(1, (liesMs(u) - age) / SCENE_TIMING.corpseFadeMs);
+          const dim = hero ? 0.45 * grey : (boss ? BOSS_DOWN.shade : SCENE_TIMING.corpseDim) * (corpse ? Math.max(0, Math.min(1, (t - fallMsOf(id)) / SCENE_TIMING.deathFadeMs)) : grey);
+          alpha = (hero ? 1 - dim : 1) * Math.min(1, (liesMs(u) - age) / SCENE_TIMING.corpseFadeMs); shade = hero ? 0 : dim;   // a body goes dark, never see-through
         }
       }
     }
@@ -421,7 +421,7 @@ export function createHuntScene(o) {
     let frame = corpse ? corpse.frame : moving ? Math.floor((p.d * walk.fps * tl.tileMs) / 1000) : idleFrame(book.sprite(id), now, u);
     let anim = corpse ? corpse.anim : moving ? 'walk' : clips.idle ? 'idle' : walk ? 'walk' : 'idle';
     /* A STANDING unit plays the one-shot its events give it (clip-hook.js): a wind-up, a swing, a flinch, or 1 art px of recoil. */
-    let shot = !under && !walks ? windAt(winds, book, u, id, now, { dir, diag, hx, hy }) || hook.clipAt(u, id, slides && act ? Math.min(now, act.w.end - 1) : now, act, { dir, diag, hx, hy }) : null;
+    let shot = !under && !walks ? windAt(winds, book, u, id, now, { dir, diag, hx, hy }) || hook.clipAt(u, id, slides && act ? Math.min(now, act.w.end - 1) : beat, act, { dir, diag, hx, hy }) : null;
     if (!under && walks && act) {
       const swing = hook.onTheMove(act, now) ? hook.clipAt(u, id, now, act, { dir, diag, hx, hy }) : null;   // H9
       shot = swing && swing.anim && swing.anim !== 'hit' ? swing : null;
@@ -435,11 +435,11 @@ export function createHuntScene(o) {
       if (pose) ({ anim, frame } = pose);
     }
     /** @type {Record<string, any>} */
-    const out = { id, unit: u, x, y, anim, dir, diag, frame, alpha, grey, under, dye: dyeOf(u) }; if (corpse && corpse.ash !== undefined) { out.ash = corpse.ash; out.alpha = 1; } if (under && !hero && isBoss(u)) out.veil = veilAt(fallRow(id), now - died);
+    const out = { id, unit: u, x, y, anim, dir, diag, frame, alpha, grey, under, dye: dyeOf(u) }; if (shade > 0) out.shade = shade; if (corpse && corpse.ash !== undefined) { delete out.shade; out.ash = corpse.ash; out.alpha = 1; } if (under && !hero && isBoss(u)) out.veil = veilAt(fallRow(id), now - died); else if (!hero && feel.meetVeil(u, now) > 0) out.veil = feel.meetVeil(u, now);
     if (up) out.hop = up; if (!under) out.glow = glowOf(u);   // its weapon glow (a hero's shown tier, the server's), never on a corpse
     /* in the Burning Tower a monster stands in the fire's pour, its landing's Keeper burning (towerLookOf) */
     if (read.tower && !hero) out.pour = kindOf(u) && kindOf(u) === read.tower.keeper ? 'keeper' : 'char';
-    const gives = under || hero ? null : melee.giveAt(u, now); if (gives || (shot && shot.recoil)) out.recoil = gives || shot.recoil;
+    const gives = under ? feel.thrownAt(u, now) : hero ? null : melee.giveAt(u, now); if (gives || (shot && shot.recoil)) out.recoil = gives || shot.recoil;
     looks.dress(out, u, now, (a, d) => book.frames(id, a, d)); if (!under) {
       /* Every bar is the HP AT THE INSTANT SHOWN (timeline.js T6: heroes too, so it moves live), the snapshot's only as a fallback. */
       const played = tl.hpAt?.(u, now);
@@ -551,12 +551,12 @@ export function createHuntScene(o) {
     /* the shield, then each blow's effect or chip spray, one that follows a unit where it is DRAWN this frame (scene-fx.js) */
     const drawn = new Map((hero ? [hero] : []).concat(units).map((d) => [d.unit, d]));
     const effects = effectsAt(queue.live(now), now, { first: shields.concat(shellsAt(shells, units, now, alphaOf)), drawn, tl, alphaOf, soft: read.soft }).concat(bladesOf(dance, now, drawn, read, isHero, alphaOf));
-    const shown = floats.filter((e) => now >= e.start).map((e) => ({ id: e, text: e.text, kind: e.kind, unit: e.unit, x: e.x, y: e.y, dx: e.dx, dy: e.dy, age: now - e.start, life: e.life, big: e.big, heavy: e.heavy }));
+    const shown = floats.filter((e) => now >= e.start).map((e) => ({ id: e, text: e.text, kind: e.kind, unit: e.unit, x: e.x, y: e.y, dx: e.dx, dy: e.dy, age: now - e.start, life: e.life, big: e.big, heavy: e.heavy, faint: e.faint }));
     const heroes = (hero ? [hero] : []).concat(units.filter((d) => !d.under && isHero(d.unit))).map((d) => ({ x: d.x, y: d.y }));   // a group spell marks each (spell-marks.js)
     /* fall-hold.js F2: how long the viewed hero's fall has left to play (its death clip's length from its drawn death), else null */
     const died = read.viewed !== null ? dead.get(read.viewed) : undefined;
     const fall = died !== undefined && hero && hero.under ? Math.max(0, died + fallMsOf(hero.id) - now) : null;
-    const { fight, foes, mates, way } = fightOf(hero, units, isHero, life.ahead(hero, now));
+    const { fight, foes, mates, way } = fightOf(hero, units, isHero, life.ahead(hero, now), bossBody && now >= bossBody.start && now - bossBody.start < bossBody.after + BOSS_DOWN.lieMs ? bossBody.spot : null);
     units.push(...looks.twins([...drawn.values()], now, isHero, (i, a, d) => book.frames(i, a, d))); return { hero, units, finds: falling && falling() ? { by: read.finders, ...lootFall.told(now), shows: (key) => showsOnGround(read.groundLoot, key.startsWith('item:') ? key.slice(5) : sealId('rare'), read.level) } : null, fight, foes, mates, way, floats: shown, fx: effects, fall, bossLate: bossBody ? bossBody.after : 0, bossFell: !!bossBody && now >= bossBody.start && now - bossBody.start < LOOT_FALL.bossMs, bits: read.show && read.show.bits, kick: kickOf(kicks, now), marks:marks.frame(now, { heroes, gone: (u) => dead.has(u) || serverDead(u), alpha: read.fx ? read.fx.marks : 1 }) };
   }
 

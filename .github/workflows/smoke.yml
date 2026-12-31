@@ -10762,7 +10762,7 @@ jobs:
           retention-days: 7
 
   # in-page-91, 92, 93: THE FIRST STEPS, PLAYED WITH EVERY STARTING WEAPON (Tyler's tutorial faults, 2026-12-31). tests/first-steps-world.mjs, about 140 s a weapon
-  # in a cloud container (4 cores), so three or four weapons a job, on Node 26 as in-page-63. Its proof, 28 planted faults, runs in 94 and 95. Re-budget from the first run.
+  # in a cloud container (4 cores), so three or four weapons a job, on Node 26 as in-page-63. Its proof, 29 planted faults, runs in 94 and 95. Re-budget from the first run.
   in-page-91:
     runs-on: ubuntu-latest
     needs: release-proven

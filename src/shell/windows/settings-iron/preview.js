@@ -135,7 +135,7 @@ export function mountPreview(box, ctx) {
           const age = T - from, ally = who === 'ally' || who === 'foe+';
           if (age < 0 || age > (long || 1000) || (mine && ally) || !floatShown(ctx.character, type, target)) continue;
           const up = long ? 0 : Math.floor(Math.min(1, age / 700) * 6);
-          const x = who === 'ally' ? ax + 6 : who === 'foe+' ? fx + 14 : who === 'side' ? fx + 16 : who === 'hero' ? hx : fx, y = (who === 'ally' || who === 'hero' ? foot - 42 : foot - tall) - up + low;
+          const x = who === 'ally' ? ax + (type === 'ability' ? 13 : 9) : who === 'foe+' ? fx + 14 : who === 'side' ? fx + 10 : who === 'hero' ? hx : fx, y = (who === 'ally' || who === 'hero' ? foot - 42 : foot - tall) - up + low;
           texts.push('<span class="is-' + color + (age > 800 && !long ? ' is-going' : '') + '" style="left:' + Math.round(x * 2) + 'px;' + 'top:' + y * 2 + 'px">' + esc(words) + '</span>');
         }
       });

@@ -540,15 +540,18 @@ async function checks(overrides, shots, opts) {
         await cat(page, 'access');
         await page.$eval(W + '[data-sid="text.size"]', (e, v) => { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }, large ? 'large' : 'normal');
         const r = await page.evaluate(async (q) => {
-          const over = new Set(), words = new Set(), box = document.querySelector(q + '.si-preview'), view = box.getBoundingClientRect();
+          const over = new Set(), words = new Set(), box = document.querySelector(q + '.si-preview'), view = box.getBoundingClientRect(); let side = {};
           for (const end = performance.now() + 5600; performance.now() < end;) {
             await new Promise((k) => requestAnimationFrame(k));
             const all = [...box.querySelectorAll('div > span')].map((e) => [e.textContent, e.getBoundingClientRect()]);
-            for (const [i, [a, p]] of all.entries()) { words.add(a); if (p.left < view.left - 1 || p.right > view.right + 1 || p.top < view.top - 3 || p.bottom > view.bottom) over.add(a + ' out of the picture'); for (const [b, o] of all.slice(i + 1)) if (Math.min(p.right, o.right) - Math.max(p.left, o.left) >= 3 && Math.min(p.bottom, o.bottom) - Math.max(p.top, o.top) >= p.height / 2) over.add(a + ' over ' + b); }
+            for (const [i, [a, p]] of all.entries()) { words.add(a); const room = Math.round(Math.min(p.left - view.left, view.right - p.right)); if (!(side.px <= room)) side = { px: room, a }; if (p.top < view.top - 3 || p.bottom > view.bottom) over.add(a + ' out of the picture'); for (const [b, o] of all.slice(i + 1)) if (Math.min(p.right, o.right) - Math.max(p.left, o.left) >= 3 && Math.min(p.bottom, o.bottom) - Math.max(p.top, o.top) >= p.height / 2) over.add(a + ' over ' + b); }
           }
-          return { over: [...over], words: words.size, large: box.classList.contains('is-large') };
+          return { over: [...over], side, words: words.size, large: box.classList.contains('is-large') };
         }, W);
         if (r.words < 10 || r.large !== large) fails.push('ST-17 CONTROL ' + lang + ': ' + JSON.stringify(r));
+        if (process.argv.includes('--say')) console.log('ST-17', lang, large, JSON.stringify(r.side));
+        /* one machine's letters are wider than another's: 6 px of room, never a line that just fits */
+        if (r.side.px < 6) fails.push('ST-17 ' + lang + (large ? ' large' : '') + ': ' + r.side.a + ' stands ' + r.side.px + ' px from the picture\'s edge, want 6');
         if (r.over.length) fails.push('ST-17 ' + lang + (large ? ' large' : '') + ': ' + r.over.join(', '));
       }
       await ctx.close();

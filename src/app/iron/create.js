@@ -35,6 +35,8 @@ const FIGHTERS = Object.freeze([
   { sets: ['tank', 'javelin'], at: [716, 646], role: 'tank' }, { sets: ['club', 'dual_axes', 'scythe', 'spirit_blades'], at: [740, 708], role: 'melee' }, { sets: ['ranger'], at: [800, 713], role: 'ranger' },
   { sets: ['mage', 'grimoire'], at: [860, 708], role: 'mage' }, { sets: ['healer'], at: [884, 646], role: 'healer' }]);
 const SETS = Object.freeze(['tank', 'javelin', 'club', 'dual_axes', 'scythe', 'spirit_blades', 'ranger', 'mage', 'grimoire', 'healer']);
+/* every weapon that figure can be: the Javelin and the Grimoire were in the list of ten and on nobody (played 2026-12-31) */
+const wayOf = (f) => (f.sets.length > 1 ? t('entry.way_' + f.role) : t('early.way_' + f.sets[0]));
 const BEST = 'club';
 /* what a set's weapon casts (src/data/abilities.js), and the line under its name: what it costs or spares a new hero */
 const CASTS = Object.freeze({ tank: 'shield', javelin: 'javelin', club: 'club', dual_axes: 'dual_axe', scythe: 'scythe', spirit_blades: 'spirit_blades', ranger: 'ranged', mage: 'destruction', grimoire: 'grimoire', healer: 'restoration' });
@@ -64,6 +66,8 @@ function abilityTip(a) {
 export function createScreen(win, stage, o) {
   const doc = win.document, scene = stage.scene, picks = {};   // picks: the colors pressed, a region each
   let set = BEST, name = '', busy = false, made = false, gone = false, tried = null, figs = [];
+  /* the set each one at the fire is drawn as: its own weapon's look once that is picked (a fresh player, 2026-12-31: a hooded brawler stood for the Scythe, and a reaper stood in town) */
+  const worn = FIGHTERS.map((f) => (f.sets.includes(set) ? set : f.sets[0]));
   const body = node(doc, '<div class="id-body id-create"><div class="id-fill">'
     + '<label class="id-field is-line"><span>' + esc(t('entry.name')) + '</span><span class="id-well"><input name="hero" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="' + esc(t('entry.name_hint')) + '"></span></label>'
     + messageHtml()
@@ -114,20 +118,22 @@ export function createScreen(win, stage, o) {
     }).join('');
   }
 
-  const dyesFor = (f) => { const id = outfitFor(f.sets[0]), c = lookColors(id, startColors(id, picks)); return c ? BASE_REGIONS.map((g) => colorOf(doc, c[g])) : null; };
-  const spriteOf = (f) => OUTFITS[outfitFor(f.sets[0])];
+  const dyesFor = (i) => { const id = outfitFor(worn[i]), c = lookColors(id, startColors(id, picks)); return c ? BASE_REGIONS.map((g) => colorOf(doc, c[g])) : null; };
+  const spriteOf = (i) => OUTFITS[outfitFor(worn[i])];
   function pose(snap) {
     const on = fighterOf(set);
     FIGHTERS.forEach((f, i) => {
       const p = figs[i], here = i === on, spot = /** @type {HTMLElement} */ (stage.hits.children[i]);
       p.x = f.at[0]; p.y = f.at[1] + (here ? 6 : 0);
       if (snap) { p.cx = p.x; p.cy = p.y; }
-      p.on = here; p.dim = !here; p.bright = here ? 0.92 : 0; p.dyes = dyesFor(f);
+      p.on = here; p.dim = !here; p.bright = here ? 0.92 : 0; p.dyes = dyesFor(i);
       if (here) p.hov = false;
       if (!spot) return;
       const z = stage.zoom(), [x, y] = scene.at(f.at[0] - REACH.w / 2, f.at[1] - 54), [px, py] = scene.at(p.x, p.y + 9);
       standAt(spot, { left: x, top: y, width: REACH.w * z, height: REACH.h * z, px: px - x, py: py - y });
-      spot.firstElementChild.setAttribute('aria-pressed', String(here));
+      spot.firstElementChild.setAttribute('aria-pressed', String(here)); spot.setAttribute('data-look', p.id);
+      const best = /** @type {HTMLElement|null} */ (spot.querySelector('.id-best'));
+      if (best) best.hidden = worn[i] !== BEST;   // Recommended is the Club's alone: it stood under the Scythe
     });
     const tag = /** @type {HTMLElement} */ (stage.hits.querySelector('.id-nametag'));
     if (!tag) return;
@@ -140,8 +146,12 @@ export function createScreen(win, stage, o) {
   }
   function choose(next) {
     if (busy || made || !STARTER_SETS[next]) return;
-    if (next !== set) scene.strike(figs[fighterOf(next)]);
-    set = next;
+    const at = fighterOf(next), p = figs[at];
+    if (next !== set) scene.strike(p);
+    set = worn[at] = next;
+    scene.cast([spriteOf(at)]);
+    if (p && p.id !== spriteOf(at)) Object.assign(p, { was: p.id, id: spriteOf(at) });
+    stage.untip();
     paintWay();
     paintColors();
     pose();
@@ -193,8 +203,8 @@ export function createScreen(win, stage, o) {
     if (b.hasAttribute('data-id-set')) choose(b.getAttribute('data-id-set'));
     else if (b.hasAttribute('data-id-dye')) {
       picks[b.getAttribute('data-id-region')] = Number(b.getAttribute('data-id-dye'));
-      const id = outfitFor(set), worn = swatchColors(id, startColors(id, picks));
-      for (const s of /** @type {NodeListOf<HTMLElement>} */ (body.querySelectorAll('[data-id-dye]'))) { const at = worn[s.getAttribute('data-id-region')] === Number(s.getAttribute('data-id-dye')); s.setAttribute('aria-checked', String(at)); s.tabIndex = at ? 0 : -1; }
+      const id = outfitFor(set), now = swatchColors(id, startColors(id, picks));
+      for (const s of /** @type {NodeListOf<HTMLElement>} */ (body.querySelectorAll('[data-id-dye]'))) { const at = now[s.getAttribute('data-id-region')] === Number(s.getAttribute('data-id-dye')); s.setAttribute('aria-checked', String(at)); s.tabIndex = at ? 0 : -1; }
       pose();
     } else if (b.hasAttribute('data-id-kit')) supplies();
     else if (b.hasAttribute('data-id-back')) { if (!busy) o.back(); }
@@ -214,22 +224,22 @@ export function createScreen(win, stage, o) {
   });
   input.addEventListener('input', () => { name = input.value; says(''); ready(); pose(); });
   /* a short window stands the ten weapons in one row without names (iron-door.css): the card says which is which */
-  for (const b of body.querySelectorAll('[data-id-set]')) { const s = b.getAttribute('data-id-set'); stage.tip(b, () => IK.tip({ icon: itemIcon(STARTER_SETS[s][0]), name: t('early.way_' + s), sub: t('early.rc_' + (ROLE[s] || FIGHTERS[fighterOf(s)].role)) }, '<p class="id-says">' + esc(DOES(s)) + '</p>'), q('.id-weapons')); }
+  for (const b of body.querySelectorAll('[data-id-set]')) { const s = b.getAttribute('data-id-set'); stage.tip(b, () => (s === set ? '' : IK.tip({ icon: itemIcon(STARTER_SETS[s][0]), name: t('early.way_' + s), sub: t('early.rc_' + (ROLE[s] || FIGHTERS[fighterOf(s)].role)) }, '<p class="id-says">' + esc(DOES(s)) + '</p>')), q('.id-weapons')); }   // the one picked is told in the window already, and its card hid the healer (played 2026-12-31)
   paintWay();
   paintColors();
   ready();
 
   return { key: 'create', lit: true, title: t('entry.create_hero'), width: 460, height: (H) => (H > 900 ? 804 : 736), cls: 'id-tall', body,
-    figures: () => { figs = scene.stand(FIGHTERS.map((f) => ({ id: spriteOf(f), x: f.at[0], y: f.at[1] }))); return figs; },
+    figures: () => { figs = scene.stand(FIGHTERS.map((f, i) => ({ id: spriteOf(i), x: f.at[0], y: f.at[1] }))); return figs; },
     place() {
       const first = !stage.hits.firstChild;   // a redraw of the same screen lets them walk to their mark
       if (first) {
-        stage.hits.innerHTML = FIGHTERS.map((f, i) => '<div class="id-spot"><button type="button" class="id-mark" data-i="' + i + '" aria-label="' + esc((f.role === 'melee' ? t('entry.way_melee') : t('early.way_' + f.sets[0])) + ', ' + t('early.rc_' + f.role)) + '"></button><p class="id-plaque">' + esc(f.role === 'melee' ? t('entry.way_melee') : t('early.way_' + f.sets[0]))
+        stage.hits.innerHTML = FIGHTERS.map((f, i) => '<div class="id-spot"><button type="button" class="id-mark" data-i="' + i + '" aria-label="' + esc(wayOf(f) + ', ' + t('early.rc_' + f.role)) + '"></button><p class="id-plaque">' + esc(wayOf(f))
           + '<small>' + esc(t('early.rc_' + f.role)) + '</small>' + (f.sets.includes(BEST) ? '<span class="id-best">' + esc(t('entry.recommended')) + '</span>' : '') + '</p></div>').join('') + '<p class="id-nametag is-on" hidden></p>';
         for (const b of stage.hits.querySelectorAll('button')) {
           const i = Number(b.getAttribute('data-i')), over = (v) => () => { figs[i].hov = v && fighterOf(set) !== i; };
           b.addEventListener('mouseenter', over(true)); b.addEventListener('focus', over(true)); b.addEventListener('mouseleave', over(false)); b.addEventListener('blur', over(false));
-          b.addEventListener('click', () => { if (fighterOf(set) !== i) choose(FIGHTERS[i].sets[0]); });
+          b.addEventListener('click', () => { if (fighterOf(set) !== i) choose(worn[i]); });
         }
       }
       pose(first);

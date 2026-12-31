@@ -218,7 +218,7 @@ export const SUMMARY_TEXT = Object.freeze({
   left_early: { one: '{count} hero left early: {why}', other: '{count} heroes left early: {why}' },
   /* the ground's hunt ends at a Level (src/data/hunt-grounds.js endsAtLevel: the Mill Cellar's 5); {level} that Level, the _plain form when the
      card cannot name the ground's row. The card's Next ground row names where to go. */
-  end_outgrown: 'Ready for the next hunting ground.',
+  end_outgrown: 'Cleared',
   end_boss_down: '{boss} was defeated.',
   end_outgrown_plain: 'Ground outgrown',
   end_heals_out: 'Ran out of food',
@@ -290,6 +290,7 @@ export const SUMMARY_TEXT = Object.freeze({
   /* the report's stage (src/shell/windows/report-stage.js, src/shell/rare-square.js): unopened Rares, the opened one, the heroes under it */
   rr_break: 'Break Seal',
   rr_rule: 'Cannot be equipped, sold or listed until opened. Takes no inventory space.',
+  rp_seals_none: 'Seals hold Rare or better equipment.',
   rp_seals_what: 'Seals hold Rare or better equipment. Open one, then equip it.',
   rr_auto: 'Auto-Open Seals',
   rr_auto_tip: 'Opens each Rare Seal as it drops, and any still sealed.',
@@ -298,6 +299,7 @@ export const SUMMARY_TEXT = Object.freeze({
   rr_empty: 'Empty',
   /* the approved report's own groups, presses and rows (src/shell/windows/report-side.js) */
   rp_done: 'Hunt Complete',
+  rp_deepest: 'Deepest Depth {depth}',
   rp_depth: 'Depth {depth}',
   rp_levels: { one: '1 Level Gained', other: '{count} Levels Gained' },
   rp_party_levels: { one: '1 Party Level Gained', other: '{count} Party Levels Gained' },

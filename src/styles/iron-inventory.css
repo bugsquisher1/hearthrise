@@ -202,7 +202,7 @@
 :root[data-ui="iron"] .iv .hw-pocket.is-choosing { box-shadow: inset 0 0 0 var(--m-ap) var(--k-ember-2); }
 :root[data-ui="iron"] .it-ask > :is(.it-first, .it-rest) { margin-top: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .iv-item .hw-pick-why { margin: calc(2 * var(--m-ap)) 0 0; font: 500 var(--t-micro)/1.35 var(--f-ui); color: var(--k-loss); }
-:root[data-ui="iron"] .iv-item .hw-pick-ways { margin: calc(3 * var(--m-ap)) 0 0; font: 500 var(--t-micro)/1.35 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .iv-item .hw-pick-ways { white-space: pre-line; margin: calc(3 * var(--m-ap)) 0 0; font: 500 var(--t-micro)/1.35 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .iv-item .hw-pick-ways { overflow: clip; }
 :root[data-ui="iron"] .iv-item :is(.hw-pick-why, .hw-pick-ways):empty { display: none; }
 /* its plate takes the rail beside the close cell, so the title is never cut */

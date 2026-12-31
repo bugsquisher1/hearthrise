@@ -66,6 +66,10 @@ const ROWS = Object.freeze({
   ranger: drawn(row('Hooded Leathers', false, { head: 'Hair', legs: 'Skirt Panel', feet: 'Boots' }), { feet: 4 }),
   sorcerer: row('Scholar’s Robe', false, { head: 'Hat', body: 'Robe', feet: 'Boots' }),
   druid: drawn(row('Grove Robe', false, { head: 'Hood', body: 'Robe', feet: 'Boots' }), { head: 9, body: 11, feet: 4 }),
+  /* the woman knight (owner 2026-12-30: "we need female versions") */
+  shieldmaiden: drawn(row('Shieldmaiden’s Plate', false, { head: 'Hair', body: 'Waist Cloth' }), { head: 6, body: 13 }),
+  /* a second plate look, every hero's, beside the Plate Harness (owner 2026-12-30: "don’t remove the original") */
+  veteran: drawn(row('Veteran’s Plate', false, { head: 'Plume', body: 'Waist Cloth' }), { head: 6, body: 13 }),
   brute: row('Quarry Brute', true, { head: 'Cap', body: 'Shirt' }),
   witch: row('Hedge Witch', true, { head: 'Hat', body: 'Robe', feet: 'Trim' }),
   dawnward: row('Dawnward', true, { body: 'Cape' }),
@@ -103,10 +107,6 @@ const ROWS = Object.freeze({
   javelin: drawn(row('Wolf Pelt', false, { legs: 'Skirt' }), { legs: 12 }),
   grimoire: drawn(row('Crimson Robe', false, { body: 'Robe' }), { body: 5 }),
   bladecaller: row('Bladecaller’s Coat', false, {}, 'Drawn colors'),
-  /* a second plate look, every hero's, beside the Plate Harness (owner 2026-12-30: "don’t remove the original") */
-  veteran: drawn(row('Veteran’s Plate', false, { head: 'Plume', body: 'Waist Cloth' }), { head: 6, body: 13 }),
-  /* the woman knight (owner 2026-12-30: "we need female versions") */
-  shieldmaiden: drawn(row('Shieldmaiden’s Plate', false, { head: 'Hair', body: 'Waist Cloth' }), { head: 6, body: 13 }),
   santa: gift('Santa'),
   krampus: gift('Krampus'),
   snowman: gift('Snowman'),

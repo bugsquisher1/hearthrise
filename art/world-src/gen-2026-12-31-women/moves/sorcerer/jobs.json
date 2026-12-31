@@ -19,5 +19,101 @@
   "words": "A stern sorceress, a grown woman with a sharp cold face, long straight black hair falling down both sides of the face to the chest with one white lock, a tall bent pointed slate blue wizard hat with a wide brim, a long heavy slate blue robe down to the dark boots with wide sleeves and pale gray trim down the front, a brown belt with one bright blue stone. In one hand a tall brown wooden staff standing upright on the ground with one bright blue crystal at its top.",
   "seed": 5120,
   "usage": 1
+ },
+ "walk south": {
+  "job": "042d4d6f-af08-4d71-9808-8d2ccd8523e3",
+  "usage": 2
+ },
+ "walk east": {
+  "job": "783abfee-e1ce-4852-9c3c-bd2ba625e0b1",
+  "usage": 2
+ },
+ "walk south-east": {
+  "job": "c9d4c517-16d5-4f36-bff0-0cca4ef12840",
+  "usage": 2
+ },
+ "walk north-west": {
+  "job": "de716c56-c1b4-48ae-a66b-bf7e27002549",
+  "usage": 2
+ },
+ "walk north-east": {
+  "job": "da7795c7-9c21-4702-8860-c05ae25f7a49",
+  "usage": 2
+ },
+ "walk north": {
+  "job": "c8c1cf5c-e4cc-4f79-b340-0af128736bc0",
+  "usage": 2
+ },
+ "walk west": {
+  "job": "33612bb0-01cb-41c0-a28d-367c32b74165",
+  "usage": 2
+ },
+ "attack south-east": {
+  "job": "5a8f9a69-4a24-409a-ad59-b47ffebd5ec2",
+  "usage": 2
+ },
+ "walk south-west": {
+  "job": "0ade8677-6d59-4a07-a83b-a9d78bd41bfd",
+  "usage": 2
+ },
+ "attack south": {
+  "job": "57c3ccd9-b082-4863-a82c-f162d3aec503",
+  "usage": 2
+ },
+ "attack east": {
+  "job": "699259e5-75cf-4eaa-b0e7-987cd2911ef8",
+  "usage": 2
+ },
+ "attack north-east": {
+  "job": "5b9c3bd2-00a8-4d21-8255-d84d0db3218d",
+  "usage": 2
+ },
+ "attack north": {
+  "job": "3c915edd-83d0-4554-b52d-6b4669d79377",
+  "usage": 2
+ },
+ "attack north-west": {
+  "job": "7e51293d-56a0-4eee-835c-a500669bd70c",
+  "usage": 2
+ },
+ "attack west": {
+  "job": "f0965202-c9de-4881-abba-d09ec88d48a1",
+  "usage": 2
+ },
+ "attack south-west": {
+  "job": "a3b9a17f-1328-450f-9d35-ac46526fc2ea",
+  "usage": 2
+ },
+ "death west": {
+  "job": "5da36431-beff-42c5-a82f-683bf31c510f",
+  "usage": 2
+ },
+ "death north": {
+  "job": "e55d61bf-4fd1-46c4-9c4f-cd3ebcb9243b",
+  "usage": 2
+ },
+ "skill south": {
+  "job": "7899173c-dac6-4272-a580-6a2cdb92b4cc",
+  "usage": 2
+ },
+ "skill east": {
+  "job": "e1885862-5ea1-46dd-bc7e-d93dbd866ad0",
+  "usage": 2
+ },
+ "death south": {
+  "job": "d46285a2-6b88-460c-b876-61e771f21a35",
+  "usage": 2
+ },
+ "death east": {
+  "job": "c62f6155-aed6-4c4e-8b6b-55f7bf377b93",
+  "usage": 2
+ },
+ "skill north": {
+  "job": "101ddef3-1d16-4822-af59-cdcfd74b1cde",
+  "usage": 2
+ },
+ "skill west": {
+  "job": "1b9bfc2b-46a7-4c71-9c38-6ca50ee7f5ba",
+  "usage": 2
  }
 }

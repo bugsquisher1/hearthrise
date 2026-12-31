@@ -34,7 +34,7 @@
 //   Q-39 A Hot Meal shows the food made beside the Shop's, on its own step and job alone; Something Better shows what a kill pays at Depth 10 and 25, more XP and gold for stronger enemies
 //   Q-41 inside a window on an older phone the card names that phone's own press: Start Hunt, Start, Buy
 //   Q-42 beside a panel as wide as its window the card has no room: it keeps its band under the title, never half off the screen
-//   Q-51 what a hunting hero is paid says it is in Storage
+//   Q-51 what a hunting hero is paid says it is in Storage, and rises clear of the next card
 //   Q-48 the way home names Talent Points only while a hero has one to spend
 //   Q-47 the first boss says that a heavy attack can be interrupted
 //   Q-46 a job whose materials another hero carries asks for Move to Storage by name
@@ -561,9 +561,11 @@ if (process.argv.includes('--selftest')) {
 }
 const bad = run(real);
 { /* Q-51: what a hunting hero is paid is said to be in Storage, where it waits; a hero in town has it in the bag */
-  const { paidHtml } = await import('../src/shell/quest-card.js'), q = { id: 'again', gives: [{ slot: 0, item: 'cooked_shrimp', qty: 100 }] };
+  const { paidHtml, paidTop } = await import('../src/shell/quest-card.js'), q = { id: 'again', gives: [{ slot: 0, item: 'cooked_shrimp', qty: 100 }] };
   const said = (hunt) => paidHtml(q, [{ ...hero({ level: 6, hunt }), slot: 0 }]).includes('<small>In Storage</small>');
   if (!said({ session_id: 'a', hunt_id: 'millrace_sewer', ended: false }) || said({ session_id: 'a', hunt_id: 'millrace_sewer', ended: true })) bad.push('Q-51 food paid during a hunt does not say it is in Storage, or food paid in town does');
+  /* ...and it rises clear of the card along a window's top, where the next card's words stand at once */
+  if (paidTop({ top: 100 }, { top: 80, bottom: 140 }) - 37 < 140 || paidTop({ top: 600 }, null) !== 600) bad.push('Q-51 the reward rises over the next card');
 }
 { /* Q-50: First Steps done, no quest leads: Training opened by the player, not through its quest's View, counts all the same (a fresh player, 2026-12-31, with the Bestiary) */
   const cs = hero({ level: 12, quests: Q(FIRST_STEPS.map((q) => q.id), open('training', true)) }), at50 = { character: cs, peers: () => [cs], wm: { openIds: () => ['training'], isOpen: (w) => w === 'training', rows: () => SHELL_WINDOWS },

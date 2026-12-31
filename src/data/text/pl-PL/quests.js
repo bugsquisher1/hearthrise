@@ -185,7 +185,7 @@ export const QUESTS = {
   one_bar_t: 'Druga zdolność',
   one_bar_g: 'Umieść dwie zdolności na jednym Pasku akcji',
   one_bar: 'Twoi bohaterowie walczą zdolnościami z Paska akcji. Kliknij puste miejsce, aby dać jednemu z nich drugą zdolność.',
-  one_bar_hero: 'Wybierz **{name}** u góry ekranu, a potem kliknij puste miejsce, aby dać temu bohaterowi drugą umiejętność.',
+  one_bar_hero: 'Wybierz **{name}** u góry ekranu, a potem kliknij puste miejsce na pasku akcji, aby dać temu bohaterowi drugą umiejętność.',
   one_bar_in: 'Wybierz zdolność. Bohater używa jej automatycznie, gdy spełnione są ustawione przez ciebie warunki.',
   one_bar_done: 'Bohater używa teraz obu zdolności. Kolejne Poziomy odblokują więcej miejsc.',
   one_bar_save: 'Bohater używa zdolności {ability} w każdej walce, także pod twoją nieobecność. Kliknij **Zapisz**.',

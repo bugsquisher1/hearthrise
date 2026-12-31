@@ -185,7 +185,7 @@ export const QUESTS = {
   one_bar_t: 'Uma Segunda Habilidade',
   one_bar_g: 'Coloque duas habilidades em uma Barra de Ação',
   one_bar: 'Seus heróis lutam com as habilidades da Barra de Ação. Pressione um espaço vazio para dar a um deles uma segunda habilidade.',
-  one_bar_hero: 'Selecione **{name}** no topo da tela e pressione um espaço vazio para dar uma segunda habilidade a esse herói.',
+  one_bar_hero: 'Selecione **{name}** no topo da tela e clique em um espaço vazio da Barra de Ação para dar uma segunda habilidade a esse herói.',
   one_bar_in: 'Selecione uma habilidade. Seu herói a usa automaticamente sempre que as condições que você definiu são atendidas.',
   one_bar_done: 'Seu herói agora usa as duas habilidades. Novos Níveis liberam mais espaços.',
   one_bar_save: 'Seu herói usa {ability} em todas as lutas, mesmo enquanto você está fora. Pressione **Salvar**.',

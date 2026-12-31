@@ -491,7 +491,7 @@ async function run(base) {
     /* ...and the Risk the press carries is the one the page read (1912 p_risk): none said where the page was told of none, nothing for a hunt that is no friend's */
     ok('W2', JSON.stringify(shown) === '["bold","bold","steady","steady","none",null,null,"none","none"]', 'the Risk each of those presses carries: ' + JSON.stringify(shown));
     const card = read('src/shell/windows/hunt-summary.js');
-    ok('W2', win.includes('const shown = friendRisk(ctx.account, cs, hunt);') && win.includes('packFor(bagOf(cs)), preset, shown)), !rejoining)') && card.includes('risk: friendRisk(ctx.account, cs, args.hunt) })'), 'Join Hunt and the end card\'s Rejoin do not both carry the Risk they showed');
+    ok('W2', win.includes('const shown = friendRisk(ctx.account, cs, hunt);') && win.includes('packFor(bagOf(cs)), preset, shown))), !rejoining)') && card.includes('risk: friendRisk(ctx.account, cs, args.hunt) })'), 'Join Hunt and the end card\'s Rejoin do not both carry the Risk they showed');
     /* THE WAIT (1912 party_told): a Start on Bold is asked again once the friends had their seconds, each second said; one that is told for ever gives up and says so */
     const PI = await import(pathToFileURL(join(base, 'src/session/party-intents.js')).href + '?t=' + Math.random());
     const wait = async (answers) => { const said = [], slept = [];

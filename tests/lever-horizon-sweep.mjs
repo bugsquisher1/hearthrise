@@ -120,6 +120,14 @@ export const ACCEPTED = Object.freeze([
   { col: 'hero_talents.*', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'the grant works on the caller\'s own test account alone, takes the hunt lock first (hr_gm_hero_idle) and answers hero_busy for a hero that plays; a recruited hero is new, with no hunt' },
   { col: 'player_state.level_xp', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'as hero_talents above' },
   { col: 'player_state.talent_auto', verbs: ['hr_gm_grant_level'], why: 'as hero_talents above, never under an open hunt: the grant can carry a first hero past Level 9, where 3603-first-return.sql readies it' },
+  /* 3603-first-return.sql: hr_first_hero_make_ready runs in the commit too (a first hero reaches Level 9, or a swap opens its second hunt). What it reads decides whether that
+     hero's own waiting points and empty bar slots are filled after the window, once an account */
+  { col: 'hero_talent_log.*', side: 'apply', verbs: ['hr_talent_build_save', 'hr_talent_build_delete', 'hr_gm_grant_level', 'hr_recruit_company'], by: ['hr_talent_build_save', 'hr_talent_build_delete', 'hr_talent_standing', 'hr_first_hero_make_ready'],
+    why: 'the Talent journal: the commit asks it one thing, is there an auto or a reset line of the first hero (hr_first_hero_make_ready), and these write build_save, build_delete and standing lines alone, so the answer never moves. Never a fight, an end or a pay' },
+  { col: 'account_kits.*', side: 'apply', verbs: ['hr_gm_grant_level'], by: ['hr_first_hero_make_ready'],
+    why: 'the ready: marks, written once an account: the grant is on the caller\'s own test account alone and never under an open hunt (hr_gm_hero_idle), as hero_talents above' },
+  { col: 'account_quests.*', side: 'apply', verbs: ['hr_quest_claim'],
+    why: 'which First Steps are claimed, read by the commit in hr_first_hero_make_ready alone: a claim of talents or bar lets the first hero\'s waiting points and empty slots be filled at its Level 9, once an account (account_kits ready:), as the hero could have done by hand in town. The window played was rolled before it; no end, roll or pay of it moves. The next one can play the new points a few seconds sooner than a hand press would (no hold), so it is no way round a death only because there is none to go round: down to Depth 25 a party retreats before a hero dies (3600-one-depth-rule.sql), and no hero of Level 8 hunts past it' },
   { col: 'player_state.hp', verbs: ['hr_gm_grant_level', 'hr_talent_auto_set', 'hr_talent_build_save'],
     why: 'the town Health a Talent change leaves (2260-town-health-talents.sql, trigger hr_town_hp_talents): hr_town_hp_whole writes nothing for a hero with an open hunt, and the verbs hold the hero\'s lock, so no hunt can open between its look and its write (2260 §4(e) plays it)' },
   { col: 'hero_talents.active', verbs: ['hr_talent_build_save', 'hr_talent_build_delete'],

@@ -1211,7 +1211,7 @@ async function checks(overrides, shots, opts) {
       if (up) {
         /* the first card is the first hunt, one press away, with nothing to read before it (Tyler 2026-12-26: the four fight the rats after one screen) */
         const ptr = await page.evaluate(() => { const p = document.querySelector('.hs-pointer'); return p ? p.textContent.replace(/\s+/g, ' ') : null; });
-        if (!ptr || !/^The First Hunt .*Mill Cellar.*Start Hunt$/.test(ptr)) fails.push('AW-17 a fresh character sees no way into its first hunt: ' + JSON.stringify(ptr));
+        if (!ptr || !/^The First Hunt .*Tamsin's mill.*Start Hunt$/.test(ptr)) fails.push('AW-17 a fresh character sees no way into its first hunt: ' + JSON.stringify(ptr));
         if (shots) await shot(page, 'alpha-922x423-first-minute');
         /* AW-17b ONE PRESS (Tyler 2026-12-25: a player with no idea what this game is): the card itself starts the first hunt, so nothing else is
            ringed (until then a gold ring stood on the Hunts icon, then on the Mill Cellar's line). A player who opens Hunts anyway has the card at

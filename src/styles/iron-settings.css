@@ -12,7 +12,7 @@
 :root[data-ui="iron"] .si [hidden] { display: none; }
 :root[data-ui="iron"] .si :is(p, h3) { margin: 0; }
 
-/* ── THE LEFT: search, the pages, whose each setting is ── */
+/* ── THE LEFT: search, the pages ── */
 :root[data-ui="iron"] .si-side { grid-row: 1; display: flex; flex-direction: column; min-height: 0; }
 :root[data-ui="iron"] .si-side > .ik-search { flex: none; margin-bottom: 7px; }
 :root[data-ui="iron"] .si-cats { display: flex; flex-direction: column; min-height: 0; overflow: hidden auto; }
@@ -152,7 +152,7 @@
 :root[data-ui="iron"] .si-foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-height: 46px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .si-foot > :is(.hh-tool, .hw-primary) { margin: 0; }
 
-/* A WINDOW OF MIDDLE HEIGHT (1911 by 936): the pages stand closer, so all eleven and whose each setting is stay in view, a long hero name on two lines too. */
+/* A WINDOW OF MIDDLE HEIGHT (1911 by 936): the pages stand closer, so all eleven stay in view. */
 @container si (max-height: 620px) {
   :root[data-ui="iron"] .si .si-cats > .si-cat { padding-top: 2px; padding-bottom: 2px; }
 }

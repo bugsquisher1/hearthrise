@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/settings-iron.js — SETTINGS (?ui=iron; the owner's approved Settings, 2026-12-22): the pages down the left with whose each
-// setting is under them, one page at a time on the right, and Restore Defaults at the foot.
+// src/shell/windows/settings-iron.js — SETTINGS (?ui=iron; the owner's approved Settings, 2026-12-22): the pages down the left, whose each
+// setting is on its section, one page at a time on the right, and Restore Defaults at the foot.
 //
 // ./settings.js fetches this body, its words and its sheet (src/styles/iron-settings.css) the first time it is drawn under the new interface.
 // What stands on which page is src/data/settings-iron.js; reading and writing a setting is ../settings-model.js, the live window's own. The

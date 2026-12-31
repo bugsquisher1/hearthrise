@@ -5,7 +5,7 @@
 //   the rack      the nine trades hang on a rail, each with the company's Level
 //   the left      the trade's jobs, the trade's Level and XP (what the order on the board adds), and its workstation with the next tier
 //   the board     the job as a conversion on its work surface, the order under it, or the job the picked hero works (./order.js)
-//   the foot      the purse, the picked hero's work time left with what 2 h more costs beside it, when the day turns
+//   the foot      the picked hero's work time left with what 2 h more costs beside it, when the day turns
 //   the supplies  what the party uses an hour of hunting and the job that makes it, over the main (./supplies.js)
 //   the ready     over a hunt on the smallest laptop screen, the jobs the hero can start after it (./after.js)
 //

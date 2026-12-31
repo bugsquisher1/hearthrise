@@ -18,12 +18,16 @@ import { ALERT_INDEX } from '../../data/alerts.js';
 import { HERO_SLOTS } from '../../data/shops.js';
 import { PARTY } from '../../data/party.js';
 import { levelOf } from '../../session/character-sections.js';
-import { goldOf, renameOf } from '../../session/item-sections.js';
+import { renameOf, skillLevelsOf, equipmentOf, temperStepsOf } from '../../session/item-sections.js';
 import { huntOf, analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
 import { talentsOf, leftOf } from '../../session/talent-sections.js';
 import { SHELL_WINDOWS } from '../../data/shell-windows.js';
 import { openJobOf } from '../../session/trade-sections.js';
+import { SKILLS_DEF } from '../../data/skills.js';
+import { wornPiecesOf } from '../../session/piece-sections.js';
+import { wornItemLevel } from './inventory/iron-sums.js';
 import '../../data/text/late/roster.js';
+import '../../data/text/late/character.js';
 import { lazySheet } from '../lazy-sheet.js';
 import { paintFace } from '../face-socket.js';
 import { roleName } from '../role-name.js';
@@ -37,6 +41,7 @@ export const HERO_TABS = Object.freeze(['hero', 'rename', 'alerts']);
 /* a face's crop of the idle frame, art px a side: the row's socket and the page's */
 const FACE_ROW = 20, FACE_PAGE = 28, LONG_NAME = 12;   // LONG_NAME: letters before a name takes the narrower type, whole beside its role (hunting review H104)
 
+const SKILLS = ['melee', 'ranged', 'magic', 'defense'];
 const row = (k, label, o) => IK.row(label, '', Object.assign({ attrs: { 'data-row': k } }, o));
 const face = (px) => '<span class="hz-face' + (px === FACE_PAGE ? ' is-page' : '') + '"><canvas width="' + px * 2 + '" height="' + px * 2 + '" aria-hidden="true"></canvas></span>';
 const fact = (k, label) => '<div data-foot="' + k + '"><dt>' + esc(label) + '</dt><dd></dd></div>';
@@ -58,14 +63,14 @@ export function heroesIronHtml(parts) {
   const tab = (id) => IK.tab(t('roster.tab_' + id), { act: 'hero-tab', n: id === 'alerts' ? '' : null, attrs: { 'data-tab': id } });
   return '<div class="hw-command hz">'
     + '<div class="hz-main"><div class="hz-scroll"><ul class="hz-list"></ul><ul class="hz-shut"></ul>' + parts.recruits + '</div>'
-    + '<dl class="hz-foot">' + ['heroes', 'party', 'hunting', 'training', 'working', 'gold'].map((k) => fact(k, t('roster.foot_' + k))).join(IK.vdiv()) + '</dl></div>'
-    + '<section class="hz-side"><header class="hz-head">' + face(FACE_PAGE) + '<div><h3 class="hz-head-name"></h3><p class="hz-head-sub"></p></div></header>'
+    + '<dl class="hz-foot">' + ['heroes', 'party', 'hunting', 'training', 'working'].map((k) => fact(k, t('roster.foot_' + k))).join(IK.vdiv()) + '</dl></div>'
+    + '<section class="hz-side"><header class="hz-head">' + face(FACE_PAGE) + '<div><h3 class="hz-head-name"></h3><p class="hz-head-sub"></p><p class="hz-head-sub is-gear"></p></div></header>'
     + IK.tabs(HERO_TABS.map(tab).join(''))
     + '<div class="hz-pane" data-pane="hero">'
     + IK.sec(t('roster.sec_status')) + row('doing', t('roster.row_activity')) + row('depth', t('hud.depth')) + row('hunted', t('roster.row_hunted')) + row('left', t('roster.row_left'))
-    + row('ready', t('roster.row_ready')) + row('party', t('roster.row_party')) + row('size', t('roster.row_party_size'))
-    + IK.sec(t('roster.sec_vitals')) + row('hp', t('heroes.gauge_health')) + row('mana', t('heroes.gauge_mana')) + row('stamina', t('heroes.gauge_stamina'))
-    + row('bag', t('roster.row_stash'), { tone: 'gold' })
+    + row('ready', t('roster.row_ready')) + row('party', t('roster.row_party')) + row('size', t('roster.row_party_size')) + row('bag', t('roster.row_stash'), { tone: 'gold' })
+    /* what the hero's own row does not say: its three bars stand beside this page */
+    + '<div class="hz-build">' + IK.sec(t('character.sec_skills')) + SKILLS.map((k) => row(k, SKILLS_DEF[k].name)).join('') + '</div>'
     + '<div class="hz-do">' + IK.btn('', { act: 'invite', cls: 'hz-invite' }) + IK.btn(t('roster.view_sheet'), { act: 'hero-sheet' }) + '</div>'
     + '<p class="hh-intent-msg hz-invite-msg" role="status" aria-live="polite"></p></div>'
     /* the one rename panel's hooks (characters.js patchRename and its presses), its facts as rows */
@@ -261,11 +266,10 @@ export function patchHeroesIron(root, ctx, sc, sums, inviteOf) {
   foot('hunting', whole(of((s) => s.doing.kind === 'hunting')));
   foot('training', whole(of((s) => s.doing.kind === 'training')));
   foot('working', whole(of((s) => s.doing.kind === 'busy')));
-  foot('gold', gold(goldOf(ctx.character)));
 
   const x = sums.find((o) => o.sum.slot === sc.pick);
   if (!x) return;
-  const { sum, cs } = x, lv = levelOf(cs), v = sum.vitals;
+  const { sum, cs } = x, lv = levelOf(cs);
   paintHead(ctx.doc, root.querySelector('.hz-head canvas'), cs, FACE_PAGE);
   text(root.querySelector('.hz-head-name'), sum.name);
   cls(root.querySelector('.hz-head-name'), 'is-long', sum.name.split(' ').some((w) => w.length > LONG_NAME));
@@ -286,9 +290,10 @@ export function patchHeroesIron(root, ctx, sc, sums, inviteOf) {
   setRow(root, 'ready', readyWords(sum), sum.ready ? 'gain' : sum.loaded ? 'loss' : '');
   setRow(root, 'party', partyWords(sum.party));
   setRow(root, 'size', sum.party ? sum.party.seats.length + '/' + PARTY.maxSize : '');
-  setRow(root, 'hp', vital(v.hp, v.hpMax));
-  setRow(root, 'mana', vital(v.mana, v.manaMax));
-  setRow(root, 'stamina', span(v.staminaMs));
+  const skills = skillLevelsOf(cs), il = wornItemLevel(equipmentOf(cs) || {}, wornPiecesOf(cs), temperStepsOf(cs) || {});
+  prop(root.querySelector('.hz-build'), 'hidden', !skills);
+  for (const k of SKILLS) setRow(root, k, skills && skills[k] ? whole(skills[k].level) : '');
+  text(root.querySelector('.hz-head-sub.is-gear'), il === null ? '' : t('character.item_level') + ' ' + whole(il));
   setRow(root, 'bag', sum.bagValue === null ? '' : gold(sum.bagValue));
   const inv = root.querySelector('.hz-invite'), can = inviteOf(sum);
   attr(inv, 'data-slot', String(sum.slot));

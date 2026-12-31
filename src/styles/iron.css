@@ -1135,3 +1135,12 @@
 
 /* THE RING OF A LESSON IN A WINDOW stands on its control's own edge: outside it, the row under it, the window's scroll box or its foot cut one side off (played 2026-12-30) */
 :root[data-ui="iron"] .hs-win [data-coach-ring][data-coach-ring] { outline-offset: -3px; }
+
+/* the new interface: a window is set down where it stands, a centered one too, and lifts off as it goes; added to the place it has (a modal's centering is a transform, a raised window's a translate) */
+@keyframes ik-in { from { opacity: 0; } }
+@keyframes ik-out { to { opacity: 0; } }
+@keyframes ik-down { from { transform: translateY(-10px); } }
+@keyframes ik-up { to { transform: translateY(-6px); } }
+:root[data-ui="iron"]:not([data-phone]) .hs-win.is-entering { animation: ik-in 120ms ease-out both, ik-down 120ms cubic-bezier(.2, .8, .3, 1) both; animation-composition: replace, add; }
+:root[data-ui="iron"]:not([data-phone]) .hs-win.is-leaving { animation: ik-out 90ms ease-in both, ik-up 90ms ease-in both; animation-composition: replace, add; }
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"]:not([data-phone]) .hs-win:is(.is-entering, .is-leaving) { animation: none; } }

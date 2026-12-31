@@ -13,12 +13,15 @@
 //   WF-6  a page with nothing on it says so in the middle, under the ring: Deaths, Invitations, Recent Fights
 //   WF-7  a window is set down where it stands and lifts off, a centered one too, and rests exactly where the manager put it; with reduced motion it only appears
 //   WF-8  Tamsin stands at her table beside her words on a screen with the height, and never takes it from the tasks on a laptop
+//   WF-9  the Heroes page says what the row beside it does not: Item Level and the four combat skills, never the three bars again
+//   WF-10 Expand Bag alone in a hunt stands on the line of the slots it adds to, never on a row of its own
+//   WF-11 where the server gives no Arena, Fight is not a live press beside its reason
 //   WF-5  Patch Notes: a change's bold line is a heading, its details a list, and no bullet is typed
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The windows' finish - quest log, stacked gear, level columns, party settings, patch notes
 // ci-run: node tests/window-finish.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/window-finish.mjs --mutate
-// mutant-anchors: src/shell/windows/quests-iron.js src/shell/windows/quests.js src/shell/release-notes.js src/styles/iron.css src/styles/all-heroes.css src/styles/iron-social.css src/styles/iron-character.css src/styles/shell.css
+// mutant-anchors: src/shell/windows/quests-iron.js src/shell/windows/quests.js src/shell/release-notes.js src/styles/iron.css src/styles/all-heroes.css src/styles/iron-social.css src/styles/iron-character.css  src/styles/iron-inventory.css src/shell/windows/characters-iron.js src/shell/windows/arena.js
 // ════════════════════════════════════════════════════════════════════════
 import { waitWin } from './_client-harness.mjs';
 import { party } from './_social-scenes.mjs';
@@ -65,9 +68,9 @@ async function checks(overrides, shots, opts) {
     if (runs('WF-4')) {
       if (!(await openId(page, 'hunt-party')) || !(await wait(page, () => !!document.querySelector('.so-set .so-seg')))) fails.push('WF-4 CONTROL: no Party Settings')
       else {
-        const r = await page.evaluate(() => { document.querySelector('.so-guides').textContent = ''; const set = document.querySelector('.so-set').getBoundingClientRect(), low = document.querySelector('.so-low').getBoundingClientRect(); return { wide: low.width - set.width, rows: [...document.querySelectorAll('.so-row.is-head')].map((h) => { const a = h.firstElementChild.getBoundingClientRect(), b = h.nextElementSibling.querySelector('.so-seg').getBoundingClientRect(); return [Math.abs((a.top + a.bottom - b.top - b.bottom) / 2), Math.abs(set.right - b.right)]; }) }; });
+        const r = await page.evaluate(() => { const g = document.querySelector('.so-guides'), box = document.querySelector('.so-low'), told = box.classList.contains('is-alone') === !g.textContent; g.textContent = ''; box.classList.add('is-alone'); const set = document.querySelector('.so-set').getBoundingClientRect(), low = document.querySelector('.so-low').getBoundingClientRect(); return { told, wide: low.width - set.width, rows: [...document.querySelectorAll('.so-row.is-head')].map((h) => { const a = h.firstElementChild.getBoundingClientRect(), b = h.nextElementSibling.querySelector('.so-seg').getBoundingClientRect(); return [Math.abs((a.top + a.bottom - b.top - b.bottom) / 2), Math.abs(set.right - b.right)]; }) }; });
         await shot(page, 'window-finish-party');
-        if (r.wide > 1 || !r.rows.length || r.rows.some(([off, end]) => off > 4 || end > 1)) fails.push('WF-4 a setting is not one line across the window: ' + JSON.stringify(r));
+        if (!r.told || r.wide > 1 || !r.rows.length || r.rows.some(([off, end]) => off > 4 || end > 1)) fails.push('WF-4 a setting is not one line across the window: ' + JSON.stringify(r));
       }
     }
     if (runs('WF-5')) {
@@ -112,8 +115,25 @@ async function checks(overrides, shots, opts) {
       if (!tall.drawn || !tall.beside || low.drawn) fails.push('WF-8 Tamsin\'s picture: ' + JSON.stringify({ tall, low }));
       await page.setViewportSize(VIEW);
     }
+    if (runs('WF-9')) {
+      await openId(page, 'characters');
+      const r = await page.evaluate(() => { const p = document.querySelector('.hz-side'), shown = (e) => !!e && e.getClientRects().length > 0; return { skills: [...p.querySelectorAll('.hz-build .ik-row')].filter(shown).length, gear: /\d/.test(p.querySelector('.is-gear').textContent), again: ['hp', 'mana', 'stamina'].some((k) => shown(p.querySelector('[data-row="' + k + '"]'))) }; });
+      if (r.skills !== 4 || !r.gear || r.again) fails.push('WF-9 the Heroes page repeats the row: ' + JSON.stringify(r));
+    }
     if (errors.length) fails.push('WF-1 console errors: ' + errors.slice(0, 2).join(' | '));
     await ctx.close();
+    if (runs('WF-11')) {
+      const shut = await open({ viewport: VIEW, before: iron, mutateEnv: env, answer: { hr_arena: () => ({ ok: false, error: 'not_open' }) } });
+      if (!shut.up || !(await openId(shut.page, 'arena')) || !(await wait(shut.page, () => !!document.querySelector('.ar-msg').textContent, null, 6000))) fails.push('WF-11 CONTROL: a shut Arena gives no reason');
+      else if (!(await shut.page.evaluate(() => document.querySelector('[data-hs-act="ar-fight"]').disabled))) fails.push('WF-11 Fight is a live press in a shut Arena');
+      await shut.ctx.close();
+    }
+    if (runs('WF-10')) {
+      const hunt = await open({ viewport: VIEW, before: iron, mutateEnv: (e) => { e.bag_expand = { cap: 100, rung: 0, max: 30, next: { offer: 'bank.0', gold: 3000, adds: 20 } }; } });
+      const r = hunt.up && (await openId(hunt.page, 'inventory')) ? await hunt.page.evaluate(() => { const s = document.querySelector('.iv > .iv-store'), c = document.querySelector('.iv-foot > .hw-captext'), b = s.querySelector('button'); if (!b || s.classList.contains('is-town')) return s.outerHTML.slice(0, 300); const m = (e) => { const q = e.getBoundingClientRect(); return (q.top + q.bottom) / 2; }; return Math.abs(m(b) - m(c)); }) : 'not open';
+      await hunt.ctx.close();
+      if (typeof r === 'string') fails.push('WF-10 CONTROL: no lone Expand Bag: ' + r); else if (r > 4) fails.push('WF-10 Expand Bag stands ' + Math.round(r) + ' px off the slots it adds to');
+    }
     if (runs('WF-1')) {
       const small = await open({ viewport: { width: 844, height: 390 }, touch: true, before: iron, mutateEnv: env });
       if (!small.up || !(await openId(small.page, 'quests'))) fails.push('WF-1 CONTROL: Quests did not open on a phone');
@@ -130,9 +150,12 @@ const MUTANTS = [
   ['WF-2 the Item Level stays in the count\'s row', 'src/styles/iron.css', '.gm-il { bottom: auto; top: calc(2 * var(--m-ap)); }', '.gm-il { }'],
   ['WF-3 a hero with no upgrades keeps no room', 'src/styles/all-heroes.css', '.ah-upw[hidden] { display: block; }', '.ah-upw[hidden] { }'],
   ['WF-3 the squares stand 4 px apart again', 'src/styles/all-heroes.css', 'justify-content: center; column-gap: var(--m-ap); }', 'justify-content: center; }'],
-  ['WF-4 the settings keep half the window', 'src/styles/iron-social.css', '.so-low:has(> .so-guides:empty) { grid-template-columns: minmax(0, 1fr); }', '.so-low:has(> .so-guides:empty) { }'],
+  ['WF-4 the settings keep half the window', 'src/styles/iron-social.css', '.so-low.is-alone { grid-template-columns: minmax(0, 1fr); }', '.so-low.is-alone { }'],
   ['WF-6 Deaths is a line in its corner', 'src/styles/iron-character.css', '.ic-deaths > .ic-mut:only-child { display: grid;', '.ic-deaths > .ic-was-here { display: grid;'],
-  ['WF-7 a centered window pops in', 'src/styles/shell.css', '.hs-win.is-entering { animation: ik-in', '.hs-win:not(.is-modal).is-entering { animation: ik-in'],
+  ['WF-7 a centered window pops in', 'src/styles/iron.css', '.hs-win.is-entering { animation: ik-in', '.hs-win:not(.is-modal).is-entering { animation: ik-in'],
+  ['WF-11 Fight is live in a shut Arena', 'src/shell/windows/arena.js', "p.pending || p.shut === true ||", "p.pending ||"],
+  ['WF-9 the page goes without the skills', 'src/shell/windows/characters-iron.js', "prop(root.querySelector('.hz-build'), 'hidden', !skills);", "prop(root.querySelector('.hz-build'), 'hidden', true);"],
+  ['WF-10 Expand Bag drops to its own row', 'src/styles/iron-inventory.css', 'position: absolute; right: 0; bottom: calc(25 * var(--m-ap));', 'right: 0;'],
   ['WF-8 the picture takes a laptop\'s height', 'src/styles/iron.css', '@media (min-width: 1600px) and (min-height: 960px) {\n  @container tally', '@media all {\n  @container tally'],
   ['WF-5 the bullets are typed', 'src/shell/release-notes.js', "!b && r.startsWith('• ')", 'false'],
 ];

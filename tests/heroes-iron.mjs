@@ -236,7 +236,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
-  ['HI-1 the gold takes the foot a second line in a hunt', 'src/styles/heroes.css', '.hz.is-hunting .hz-foot > [data-foot="gold"] { display: none; }', '.hz.is-hunting .hz-foot > [data-foot="gold"] { }'],
+  ['HI-1 the foot takes a second line in a hunt', 'src/styles/heroes.css', '.hz.is-hunting .hz-foot { column-gap: calc(2 * var(--m-ap)); }', '.hz.is-hunting .hz-foot { flex-direction: column; }'],
   ['HI-9 a hero that trains is counted at work', 'src/shell/windows/characters-iron.js', "foot('training', whole(of((s) => s.doing.kind === 'training')));", "foot('training', whole(0));"],
   ['HI-8 every hero\'s press opens the hero on screen', 'src/shell/windows/characters.js', "const slot = action === 'hero-open' ? Number(el.getAttribute('data-slot')) : sc.pick,", "const slot = action === 'hero-open' ? ctx.character.slot : sc.pick,"],
   ['HI-8 a hunt on a short screen folds the points away', 'src/styles/heroes.css', '{ position: absolute; right: 0; top: calc(2 * var(--m-ap)); }', '{ flex: none; }'],

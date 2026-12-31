@@ -107,6 +107,11 @@ async function looks(open, shot, fails) {
     await town(page, true);
     for (const [id, tabs] of [['farm', [null]], ['house', ['deed', 'garden', 'works']], ['havora', ['hearth', 'round', 'works']]]) {
       if (!up || !(await show(page, id))) { fails.push('TI-1 ' + id + ' did not open' + at); continue; }
+      /* what the sign on the picture says is not said again beside it, and a flag holds its words (2026-12-30) */
+      const twice = id !== 'house' ? 1 : await page.evaluate((q) => [...document.querySelectorAll(q + 'small')].filter((e) => e.getClientRects().length && e.textContent === 'Current Property').length, w('house'));
+      if (twice !== 1) fails.push('TI-1 the House says Current Property ' + twice + ' times' + at);
+      const over = id !== 'havora' ? [] : await page.evaluate(() => [...document.querySelectorAll('.ti-flag > b')].filter((b) => { const g = document.createRange(); g.selectNodeContents(b); const t = g.getBoundingClientRect(), f = b.parentElement.getBoundingClientRect(); return t.left < f.left + 8 || t.right > f.right - 8; }).map((b) => b.textContent));
+      if (over.length) fails.push('TI-1 a flag is too narrow for ' + over.join(', ') + at);
       for (const tab of tabs) {
         if (tab) await page.click(w(id) + (id === 'house' ? '.ti-door[data-id="' + tab + '"]' : '.ti-flag[data-tab="' + tab + '"]'));
         await page.mouse.move(5, 300);
@@ -535,6 +540,8 @@ async function trophyRules(open, shot, fails) {
   if (walls[1] !== walls[2]) fails.push('TI-7 CONTROL: two bare walls differ');
 }
 const MUTANTS = [
+  ['TI-1 the House names its property twice', 'src/shell/windows/house-iron.js', "k === 'deed' && seen !== st.home.tier ? t('estate.preview') : ''); prop(a, 'hidden', k !== 'deed' || seen === st.home.tier);", "k === 'deed' ? t('estate.property_now') : ''); prop(a, 'hidden', k !== 'deed');"],
+  ['TI-1 Town Projects runs over its flag', 'src/styles/iron-town.css', 'line-height: 1.05; white-space: normal; }', 'line-height: 1.05; }'],
   ['TI-13 a hero not opened yet is never read', 'src/shell/held-by.js', 'if (short.some((s) => s.lack > 0)) openRest(ctx, win);', ''],
   ['TI-13 a mate\'s planks are not offered', 'src/shell/windows/house-iron.js', "if (mate) return heldByHtml(mate, sc.pending, 'ti-acts');", ''],
   ['TI-13 the press does nothing', 'src/shell/windows/house-iron.js', "if (action === 'held-fetch') { fetchHeldBy(ctx, cs, sc, el, repaint); return true; }", ''],

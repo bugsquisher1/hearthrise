@@ -343,6 +343,7 @@ export function patchIron(root, ctx, sc, tab) {
   root.querySelectorAll('.so-hot').forEach((el, i) => { markPlayer(el, c.seats[i] ? c.seats[i].target : null); cls(el, 'is-on', !!pick && c.seats[i] === pick && c.seats.length > 1); cls(el, 'is-off', !c.seats[i]); });
   draw($('.so-set'), c.seats.length > 1 ? settingsHtml(c, sc, card, short) : friendsHtml(ctx, cs, sc));
   draw($('.so-guides'), g ? guidesHtml(g, sc, card) : '');
+  cls($('.so-low'), 'is-alone', !g);   // no guides beside them: the settings take the window's width (iron-social.css)
   foot(pressesHtml(ctx, cs, c, sc), bonusHtml(c, card, cs));
   settle(root, ctx, at);
 }

@@ -164,8 +164,9 @@
 :root[data-ui="iron"] .ti-flag > i { position: absolute; left: 0; top: 0; }
 :root[data-ui="iron"] .ti-flag[aria-selected="true"] > i:first-child, :root[data-ui="iron"] .ti-flag[aria-selected="false"] > i:nth-child(2) { display: none; }
 :root[data-ui="iron"] .ti-flag > b { position: absolute; left: 0; right: 0; top: 14px; text-align: center; white-space: nowrap; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .05em; color: var(--k-map-bone); text-shadow: 0 1px 0 var(--k-void); }
-:root[data-ui="iron"] .ti-flag:last-child > b { font-size: var(--t-micro); letter-spacing: 0; }
+:root[data-ui="iron"] .ti-flag:last-child > b { top: 8px; padding: 0 calc(8 * var(--m-ap)); line-height: 1.05; white-space: normal; }   /* two words, two lines: on one they ran over the flag's edges */
 :root[data-ui="iron"] .ti-flag[aria-selected="true"] > b { top: 19px; color: var(--k-btn-hover); }
+:root[data-ui="iron"] .ti-flag[aria-selected="true"]:last-child > b { top: 13px; }
 :root[data-ui="iron"] .ti-flag:hover > i { filter: brightness(1.18); }
 :root[data-ui="iron"] .ti-flag:hover > b { color: var(--k-btn-hover); }
 :root[data-ui="iron"] .ti-flag:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: 0; }

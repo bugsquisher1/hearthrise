@@ -584,6 +584,19 @@ async function checks(overrides, shots, opts) {
       const restyles = async () => (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'RecalcStyleCount').value, from = await restyles();
       await p.waitForTimeout(PACE.watchMs);
       const each = Math.round((await restyles() - from) / PACE.watchMs * 1000);
+      /* a window that closes cancels its fires at once and says so a moment later: a clock set between the two wakes the fire, and the page keeps the whole closed window (check E, 2026-12-31) */
+      if (where === 'town') {
+        const woken = await p.evaluate(async () => {
+          const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => /widgets\/iron-embers\.js/.test(n)), { paceFires } = await import(url);
+          let turn = null, now = 0, set = 0;
+          const fire = { animationName: 'x', effect: { getTiming: () => ({ duration: 600, iterations: Infinity }), getKeyframes: () => [0, 1].map((computedOffset) => ({ computedOffset, easing: 'steps(6)' })) }, pause() {}, addEventListener() {}, at: 0, get currentTime() { return this.at; }, set currentTime(v) { set++; } };
+          paceFires({ hidden: false, defaultView: { performance: { now: () => now }, setInterval: (f) => { turn = f; return 1; }, clearInterval() {} }, addEventListener() {}, getAnimations: () => [fire] });
+          now = 150; turn(); const lit = set;
+          fire.at = null; now = 350; turn();
+          return lit + ',' + (set - lit);
+        });
+        if (woken !== '1,0') fails.push('IY-12 a held fire is moved once, and a cancelled one never again: ' + woken);
+      }
       if (each > PACE.most) fails.push('IY-12 in ' + where + ' a page nobody touches restyles ' + each + ' times a second, want ' + PACE.most + ' at most');
       /* ...and the fires are held, read off the animations themselves: a runner that draws under PACE.most frames a second restyles too seldom to tell (runs 51910674927, 51915197559) */
       const free = await p.evaluate(() => document.getAnimations().filter((a) => a.animationName && a.playState === 'running' && a.effect && a.effect.getTiming().iterations === Infinity && a.effect.getKeyframes().some((k) => /^steps/.test(k.easing))).map((a) => a.animationName));
@@ -690,6 +703,7 @@ const HELD = `:root[data-ui="iron"] .hs-win[data-hs-win="configure-action"] { he
 :root[data-ui="iron"] .cfa-host { flex: 1; display: flex; flex-direction: column; min-height: 0; container: cfa / size; }`;
 const LOOSE = HELD.replace('height: 552px;', 'height: auto;').replace('height: 648px;', 'height: auto;').replace('container: cfa / size;', 'container: cfa / inline-size;');
 const MUTANTS = [
+  ['IY-12 the fire of a closed window is lit again', 'src/shell/widgets/iron-embers.js', "if (a.currentTime === null) { held.delete(a); continue; }", ''],
   ['IY-5 a change not saved is dropped by Escape', 'src/shell/bar-draft.js', '  return !s.ask;\n', '  return true;\n'],
   ['IY-5 the live UI asks', 'src/shell/start-open.js', "!uiIron(ctx.doc) || ", ''],
   ['IY-5 a second try is not answered', 'src/shell/windows/action-iron/page.js', "if (s.ask) { s.ask = false; answerShut(say, foot('save')); }", ''],

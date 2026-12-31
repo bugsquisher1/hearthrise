@@ -34,6 +34,7 @@ import { targetOf, gotoKey } from '../goto.js';
 import { kindOf } from './report-kind.js';
 
 const fin = Number.isFinite;
+const by = (name, note) => [name, note].filter(Boolean).join(', ');
 const signed = (v, say) => (v < 0 ? MINUS : v > 0 ? '+' : '') + say(Math.abs(v));
 
 export const backHtml = () => '<div class="rp-back" hidden>' + [['since', 'early.rb_since'], ['next', 'early.rb_next']]
@@ -41,17 +42,19 @@ export const backHtml = () => '<div class="rp-back" hidden>' + [['since', 'early
 
 /**
  * What the absence brought the party, or null where that is not known or is the whole hunt: { xp, levels, coins, paid, kills }, `coins` and
- * `paid` null where the server's gold is not known. `lines`: one away line for each hero of the hunt, `ms`: how long the hunt has run. Pure.
+ * `paid` null where the server's gold is not known. A hero that was not on screen left older numbers behind than the one that was (its record is read as it is
+ * opened), so its difference reaches into the visit before (review 2026-12-31: Kills told the whole hunt, 288 of them seen before leaving): the fewest kills are
+ * the true count, and where the others hold more, XP and gold are that one hero's, named in `of`. `lines`: one away line for each hero of the hunt, `ms`: how long the hunt has run. Pure.
  */
 export function sinceOf({ lines, ms }) {
   if (!lines.length || lines.some((a) => !a || a.work || !a.session || !a.facts || a.facts.tookOver || !fin(a.facts.xp))) return null;
   const gone = lines.map(goneOf), least = Math.min(...gone);
   if (!(least > 0) || Math.max(...gone) - least >= ONE_SPAN_MS || !fin(ms) || ms - Math.max(...gone) < AWAY_MIN_MS) return null;
-  const f = lines.map((a) => a.facts), sum = (read) => f.reduce((n, x) => n + read(x), 0), paidFor = f.every((x) => fin(x.looted) && fin(x.paid));
+  const seen = lines.filter((a) => fin(a.facts.kills)).sort((a, b) => a.facts.kills - b.facts.kills), low = seen[0] || null, late = !!low && seen[seen.length - 1].facts.kills > low.facts.kills * 1.01 + 1;
+  const f = (late ? [low] : lines).map((a) => a.facts), sum = (read) => f.reduce((n, x) => n + read(x), 0), paidFor = f.every((x) => fin(x.looted) && fin(x.paid));
   return { xp: sum((x) => x.xp), levels: sum((x) => (Number.isInteger(x.lvFrom) && Number.isInteger(x.lvTo) ? x.lvTo - x.lvFrom : 0)),
     coins: paidFor ? sum((x) => x.looted) : null, paid: paidFor ? sum((x) => x.paid) : null,
-    /* a party's kills are every hero's: the most one saw, never the sum (./report-side.js figures) */
-    kills: Math.max(0, ...f.map((x) => x.kills || 0)) };
+    kills: low ? low.facts.kills : 0, of: late ? low.facts.name || '' : '' };
 }
 
 /** The Level nearest to being reached: { name, level, ms, xp, alike }, by the time left where every hero has a rate, else by the XP left.
@@ -123,8 +126,8 @@ export function patchBack(el, ctx, { ret, cur, cards, heroes, first, way }) {
     const own = heroes.filter((o) => cards.has(o.slot)), lines = own.map((o) => ret.list.find((a) => a.slot === o.slot)), s = sinceOf({ lines, ms: cur.ms }), many = own.length > 1;
     if (s) {
       const rares = raresSince(el, heroes, lines);
-      since = [['xp', t(s.xp < 0 ? 'early.wb_net_xp' : 'summary.ir_fig_xp'), signed(s.xp, whole), s.levels > 0 ? t(many ? 'summary.rp_party_levels' : 'summary.rp_levels', { count: s.levels }) : ''],
-        s.coins !== null ? ['gold', t('ironhud.gold'), signed(s.coins, gold), s.paid > 0 ? t('early.rb_cost', { gold: gold(s.paid) }) : ''] : null,
+      since = [['xp', t(s.xp < 0 ? 'early.wb_net_xp' : 'summary.ir_fig_xp'), signed(s.xp, whole), by(s.of, s.levels > 0 ? t(many && !s.of ? 'summary.rp_party_levels' : 'summary.rp_levels', { count: s.levels }) : '')],
+        s.coins !== null ? ['gold', t('ironhud.gold'), signed(s.coins, gold), by(s.of, s.paid > 0 ? t('early.rb_cost', { gold: gold(s.paid) }) : '')] : null,
         s.kills > 0 ? ['kills', t('summary.fig_kills'), whole(s.kills), ''] : null,
         rares > 0 ? ['rares', t('early.rb_rares'), whole(rares), ''] : null];
     }

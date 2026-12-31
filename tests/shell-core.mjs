@@ -1413,7 +1413,7 @@ async function runTests(mods) {
     ok(/at work: Catch Shrimp/.test((AR.awayRecapOf(ended) || {}).text || '') && !/hunt/i.test(AR.awayRecapOf(ended).text), 'the job, never the hunt that ended before it: ' + JSON.stringify(AR.awayRecapOf(ended)));
     /* the stamp: the job going now, at the server's clock, renewed no oftener than a hunt's */
     const going = hero(T0 + 11 * MIN, true, stamp);
-    eq([AR.stampAway(going), going.writes[0] && going.writes[0][1]], [true, { s: stamp.s, at: T0 + 11 * MIN, h: 'fish_b0' }], 'a job is stamped at the server\'s clock');
+    eq([AR.stampAway(going), going.writes[0] && going.writes[0][1]], [true, { s: stamp.s, at: T0 + 11 * MIN, h: 'fish_b0', j: ['fish_b0|0|'], tl: [] }], 'a job is stamped at the server\'s clock');
     ok(AR.stampAway(hero(T0 + 9 * MIN, true, stamp)) === false, 'and renewed no oftener than a hunt');
     const stopped = hero(T0 + 3 * MIN, false, stamp);
     ok(AR.stampAway(stopped) === true && stopped.writes[0][1].s === 'idle', 'a job stopped in view leaves nothing for the next return: ' + JSON.stringify(stopped.writes));
@@ -2785,10 +2785,10 @@ const MUTANTS = [
   { test: 'R3', file: 'src/shell/away-recap.js', from: '  if (!over && h.ended && Number.isFinite(h.endedAtMs) && h.endedAtMs <= was.at) return idleLineOf(cs, was, h, now);\n', to: '' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'if (!h || h.sessionId !== a.session || (h.ended && !a.ended && !endedOnReturn(h, a))) return null;', to: 'if (!h || h.sessionId !== a.session) return null;' },
   { test: 'R3b', file: 'src/shell/away-work.js', from: '  return !job || job.id !== id || now < job.endsAt;', to: '  return true;' },
-  { test: 'R3b', file: 'src/shell/away-work.js', from: 'at: Math.floor(clock), h: job.recipe }', to: 'at: Math.floor(clock) + 1, h: job.recipe }' },
-  { test: 'R3b', file: 'src/shell/away-work.js', from: "action: 'work', button: still", to: "action: 'show', button: still" },
+  { test: 'R3b', file: 'src/shell/away-work.js', from: 'at: Math.floor(clock), h: job.recipe,', to: 'at: Math.floor(clock) + 1, h: job.recipe,' },
+  { test: 'R3b', file: 'src/shell/away-work.js', from: "action: 'work', button: rows", to: "action: 'show', button: rows" },
   { test: 'R3b', file: 'src/shell/away-recap.js', from: 'if (isWorkStamp(was) && (!h || h.ended)) {', to: 'if (false) {' },
-  { test: 'R3b', file: 'src/shell/away-recap.js', from: 'return (a.still && !(w && w.s === a.work)) || (h && !h.ended) ? null : a.text;', to: 'return a.text;' },
+  { test: 'R3b', file: 'src/shell/away-recap.js', from: 'return newWorkSince(cs, a.stamp) || (a.still && !(w && w.s === a.work)) || (h && !h.ended) ? null : a.text;', to: 'return a.text;' },
   { test: 'R3b', file: 'src/session/residue.js', from: "for (const k of ['xp', 'lv', 'gold', 'sp', 'kills', 'sx', 'sl', 'n', 'sg'])", to: "for (const k of ['xp', 'lv', 'gold', 'sp', 'kills'])" },
   /* lane/c-level-from-server: the away lines' Levels are two server answers, never this build's curve over a stamped XP */
   { test: 'R3', file: 'src/session/residue.js', from: "for (const k of ['xp', 'lv', 'gold', 'sp', 'kills', 'sx', 'sl', 'n', 'sg'])", to: "for (const k of ['xp', 'gold', 'sp', 'kills', 'sx', 'sl', 'n', 'sg'])" },

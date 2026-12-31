@@ -359,7 +359,8 @@ function showPaid(doc, from, q) {
 
 /* the claim, then what it paid goes on where it is better than what is worn (reviewed 2026-12-28: four heroes dressed by hand after each reward) */
 export async function sendClaim(ctx, sc, repaint, id, btn = null, slot = ctx.character.slot) {
-  const from = btn ? btn.getBoundingClientRect() : null;
+  /* in the Quests window over the list: at the press it lay on the next Claim (review 2026-12-31) */
+  const at = btn ? btn.getBoundingClientRect() : null, list = btn && btn.closest('.hq-list'), from = at && { left: at.left, width: at.width, top: list ? list.getBoundingClientRect().top - 48 : at.top };
   sc.id = id;
   const quests = questsOf(ctx.character, ctx.peers()), found = quests && quests.open.find((x) => x.id === id), q = found && takenAs(found, slot), gives = q ? q.gives : [];
   const r = await runIntent(sc, repaint, () => claimQuest(ctx.account, ctx.peers().find((p) => p.slot === slot) || ctx.character, id), t('quests.claiming'), () => '', ctx.character);

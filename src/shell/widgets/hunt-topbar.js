@@ -77,7 +77,7 @@ function ironTopbar(hud) {
     + '<b class="ht-ground"><span class="ht-name"></span><span class="ht-wide ht-at"></span></b><div class="hi-slat ik-panel">'
     + '<div class="ht-facts">'
     + '<span class="ht-tower" role="timer" hidden><b class="ht-floor"></b><span class="ht-floor-left"></span></span>'
-    + hud.depthHtml()
+    + hud.depthHtml() + hud.dangerHtml()
     + '<span class="ht-steps" role="img" hidden><span class="ht-pips"></span><b class="ht-end"></b></span>'
     + fact('is-fell', 'hud.ir_retreats', '<b class="ht-fell"></b>')
     + fact('is-clock', 'hud.ir_duration', '<b class="ht-clock"></b>')
@@ -118,6 +118,7 @@ function patchIron(el, cs, h, train) {
   const depth = el.querySelector('.ht-depth');
   text(depth, m.depth);
   drawnHud().glowDepth(depth.parentElement, cs, m.at ? h.sessionId : null, m.at);
+  drawnHud().patchDanger(el.querySelector('.ht-danger'), m.at ? h.huntId : null, m.at);
   /* a Danger-scale ground's ladder counts the Depth, so its end ("20") is the Depth fact's own; a Level-ended ground keeps "Ends at Level 5" */
   const s = !train && h && !h.ended ? groundSteps(cs, h.huntId) : null;
   cls(el.querySelector('.ht-steps'), 'is-depth', !!s && !(HUNT_GROUNDS[h.huntId] && Number.isInteger(HUNT_GROUNDS[h.huntId].endsAtLevel)));

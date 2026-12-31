@@ -12,7 +12,7 @@
 //
 // Run: node tests/depth-guide.mjs            green only when every rule holds
 //      node tests/depth-guide.mjs --mutate   each rule bites: every planted fault below must turn it red by name
-// mutant-anchors: src/shell/depth-math.js, src/session/hunt-records.js, src/shell/widgets/depth-glow.js
+// mutant-anchors: src/shell/depth-math.js, src/session/hunt-records.js, src/shell/widgets/depth-glow.js, src/shell/windows/death-iron.js
 //
 // ci-step: client-guards | Depth guide - the engine's own numbers, and a glow once an account
 // ci-run: node tests/depth-guide.mjs
@@ -71,6 +71,22 @@ async function rules(base) {
   const deaf = new AccountCoach({ rpc: async () => { throw new Error('offline'); } }), dark = await walk({ accountCoach: deaf }, plate(), [['a', 1], ['a', 2]]);
   if (dark !== ',' || deaf.read.size) bad('DG-5', 'it lights before the server has said what was seen', dark);
 
+  /* DG-8 the fight names its danger: none to Depth 25, the ground's own past it, with when it starts */
+  const { GROUND_DANGER } = await at('src/data/ground-danger.js'), { SAFE_DEPTH } = await at('src/data/danger.js');
+  for (const [hunt, row] of Object.entries(GROUND_DANGER)) {
+    const d = G.dangerAt(hunt, SAFE_DEPTH + 1);
+    if (G.dangerAt(hunt, SAFE_DEPTH) || G.dangerAt(hunt, 0) || !d || !d.name || !d.tip || /[{}]/.test(d.tip) || (row.kind === 'next_pack' && !d.tip.includes(String(row.afterS)))) bad('DG-8', hunt + ' names', d);
+  }
+  if (new Set(Object.keys(GROUND_DANGER).map((h) => G.dangerAt(h, 40).name)).size < 2) bad('DG-8', 'every ground names one danger', 0);
+  const press = plate(), b = { textContent: '', parentElement: press }, some = Object.keys(GROUND_DANGER)[0], shows = [];
+  for (const n of [SAFE_DEPTH + 1, SAFE_DEPTH]) { G.patchDanger(b, some, n); shows.push(!!b.textContent, press.hasAttribute('title')); }
+  if (shows.join() !== 'true,true,false,false') bad('DG-8', 'the plate shows', shows);
+
+  /* DG-9 the death card's Details name the Depth of this death, never an older one's on the same ground */
+  const { fellAt } = await at('src/shell/windows/death-iron.js'), T = 1_800_000_000_000, gone = { read: (k) => (k === 'danger' ? { deaths: { mosslight_glade: [30, T] } } : undefined) };
+  const fell = [{ hunt: 'mosslight_glade', atMs: T + 5000 }, { hunt: 'mosslight_glade', atMs: T + 3600000 }, { hunt: 'the_slake', atMs: T }, { hunt: null, atMs: T }].map((r) => fellAt(gone, r)).join();
+  if (!/^\d+,,,$/.test(fell)) bad('DG-9', 'the deaths read at', fell);
+
   const { LISTS } = await at('src/shell/windows/book-iron/model.js'), asked = [];
   G.openDepthGuide({ character: cs, wm: { openTab: (...a) => asked.push('tab ' + a.join()), goTo: (win, o) => asked.push([win, o.tab, o.find].join()) }, refresh: (id) => asked.push('refresh ' + id) });
   if (asked.join('; ') !== 'wiki,grounds,depth; refresh wiki' || LISTS.grounds()[0] !== 'depth') bad('DG-6', 'the press opens', [asked, LISTS.grounds()[0]]);
@@ -86,6 +102,9 @@ const MUTANTS = [
   ['DG-4', 'src/session/hunt-records.js', "&& nat(h.ms) !== null)", ')'],
   ['DG-5', 'src/shell/widgets/depth-glow.js', '|| was.key !== now.key ', ''],
   ['DG-5', 'src/shell/widgets/depth-glow.js', 'if (!ok || held', 'if (held'],
+  ['DG-8', 'src/shell/widgets/depth-glow.js', 'depth > SAFE_DEPTH ? groundDangerOf(hunt)', 'depth > 0 ? groundDangerOf(hunt)'],
+  ['DG-8', 'src/shell/widgets/depth-glow.js', "attr(press, 'title', d ? d.tip : null)", "attr(press, 'title', 'x')"],
+  ['DG-9', 'src/shell/windows/death-iron.js', '|| Math.abs(last.at - row.atMs) > 120000', ''],
   ['DG-6', 'src/shell/widgets/depth-glow.js', "goTo('wiki', { tab: 'grounds', find: 'depth' })", "goTo('hunts', { tab: 'mill_cellar', find: null })"],
 ];
 

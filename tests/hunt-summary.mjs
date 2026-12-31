@@ -731,6 +731,15 @@ async function runTests(M) {
     ok(M.REC.takeFresh(mate), 'CONTROL: the mate\'s own card opened');
     M.REC.passEnded(told, [mate]);
     ok(!M.REC.takeFresh(told), 'a press on a hero\'s tab opens no summary of a hunt a mate\'s card told');
+    /* read on the return while the party was still walking home, it opened once more as Hunt Complete (review 2026-12-31) */
+    const read = await reload(cs);
+    M.REC.summaryClosedBy(read);
+    ok(!M.REC.takeFresh(read), 'a report closed before it opened by itself does not open again');
+    /* ...and a day of Work later the return opened it a third time */
+    const away = await import('../src/shell/windows/away.js'), line = (o, slot, more) => ({ slot, session: 'sess-9', ended: true, facts: { hunt: 'mill_cellar' }, ...more }), ctx = (o) => ({ peers: () => [Object.assign(o, { slot: 0 })] });
+    ok(away.allRead(ctx(read), [line(read, 0), line(read, 1, { session: 'sess-8' })]), 'the return of a party whose report was closed is read');
+    ok(!away.allRead(ctx(cs), [line(cs, 0)]) && !away.allRead(ctx(read), [line(read, 0), { slot: 1, work: 'town:job:x', facts: {} }]) && !away.allRead(ctx(read), [line(read, 0, { ended: false })]) && !away.allRead(ctx(read), []),
+      'CONTROL: a report not read, a job beside it, and a hunt still on are told');
     M.REC.summaryClosedBy(cs2);
     ok(M.REC.summaryDone(cs2, 'sess-9'), 'closed, it is done');
     const cs3 = await reload(cs2);

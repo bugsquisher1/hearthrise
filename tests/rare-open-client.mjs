@@ -144,13 +144,13 @@ async function pure(base) {
   is('RC-6 a mate\'s card joins', [...C.cardsOf({ character: cs, peers: () => [cs] }, { hunt: 'x', since: 1 }, [{ hero: { slot: 2 }, card: { id: 'm' } }, { hero: { slot: 3 }, card: null }]).keys()], [0, 2]);
   /* the header tells the whole hunt, whoever is on screen and whoever fell and came back late (review 2026-12-23 H16) */
   const three = { ms: 5880000, xp: 37248, kills: 222, lvFrom: 5, lvTo: 7, balance: 1002 }, back = { ms: 5400000, xp: 30000, kills: 200, lvFrom: 5, lvTo: 7, balance: 900 }, heads = (l) => D.figures(l, 0).figs.map((f) => [f[0], f[2]]);
-  is('RC-6 the header is every hero\'s', [heads([three, back]), D.figures([three, back], 0).figs[0][3]], [[['ms', '1h 38m'], ['xp', '67,248'], ['net', '1,902 gp'], ['kills', '222']], '4 Party Levels Gained']);
+  is('RC-6 the header is every hero\'s', [heads([three, back]), D.figures([three, back], 0).figs[0][3]], [[['levels', '+4'], ['ms', '1h 38m'], ['xp', '67,248'], ['net', '1,902 gp'], ['kills', '222']], '']);
   /* one order whoever is on screen (town review 2026-12-23: First Kill and Loot Kept came in another order each time the report opened) */
   const LF = await load('src/shell/loot-for.js'), found = [[['rat_tail', 3]], [['bat_wing', 2]]], from = (at) => LF.topLoot([], found[at], [{ hero: { slot: 1 - at }, name: 'b', loot: found[1 - at] }], 'a', at).map((r) => r.it);
   /* H160: "Net XP Gained −730,069" stood over "406,673 XP/h", the rate before the death */
   const netOf = (xp, lost) => D.figures([{ ms: 3600000 * 3, xp, xpH: xp / 3, kills: 9, balance: 0, balanceH: 0 }], lost).figs.find((f) => f[0] === 'xp').slice(2);
   /* played 2026-12-24: half the hunt's XP and gold for 20 s, until the last hero was in town */
-  is('RC-6 the sums wait for the hero still on its way', (({ figs, net, loot }) => [figs.map((f) => [f[0], f[2], f[3]]), net, loot])(D.uncounted(D.figures([three], 0))), [[['ms', '1h 38m', ''], ['xp', '\u2014', ''], ['net', '\u2014', ''], ['kills', '\u2014', '']], null, null]);
+  is('RC-6 the sums wait for the hero still on its way', (({ figs, net, loot }) => [figs.map((f) => [f[0], f[2], f[3]]), net, loot])(D.uncounted(D.figures([three], 0))), [[['levels', '\u2014', ''], ['ms', '1h 38m', ''], ['xp', '\u2014', ''], ['net', '\u2014', ''], ['kills', '\u2014', '']], null, null]);
   /* play reviews 2026-12-29: Leave Hunt turned figures already on screen to dashes: they stand for that hunt until the party is home, and for no other */
   const card9 = {}, was = D.figures([three, back], 0), held = [D.heldSums(card9, { id: 'h1', live: true }, was, false), D.heldSums(card9, { id: 'h1' }, null, true), D.heldSums(card9, { id: 'h1' }, null, false), D.heldSums(card9, { id: 'h2' }, null, true), D.heldSums({}, { id: 'h1' }, null, true)];
   is('RC-6 the figures shown stand while the party comes home', held.map((x) => x === was), [false, true, false, false, false]);
@@ -182,7 +182,7 @@ async function pure(base) {
   is('RC-6 the first kills are in one order from any hero', [kills([1, 0]), kills([0, 1]).length], [kills([0, 1]), 2]);
   is('RC-6 the header is the same from any hero', heads([back, three]), heads([three, back]));
   is('RC-6 a running hunt says the Depth it stands at and its deepest, a finished one its deepest', [C.depthSaid({ deep: 5, held: 2 }, true), C.depthSaid({ deep: 5, held: 2 }, false), C.depthSaid({ deep: null, held: 2 }, false), C.depthSaid(null, true)].map((x) => [x.now, x.deep]), [[2, 5], [0, 5], [0, 2], [0, 0]]);
-  is('RC-6 no death is told without the report\'s', [C.deathsOf(cs, { id: SID }), C.deathsOf(cs, { id: SID, report: { deaths: [[310, 0, null]] } })], [[], [{ xp: 310, saved: 0, blessings: null, monster: null }]]);
+  is('RC-6 no death is told without the report\'s', [C.deathsOf(cs, { id: SID }), C.deathsOf(cs, { id: SID, report: { deaths: [[310, 0, null]] } })], [[], [{ xp: 310, saved: 0, blessings: null, monster: null, back: null }]]);
   /* RC-7: the report's own numbers, from the hunt's tally through the kept card to the hero's column */
   const { sanitizeSummary: keep } = await load('src/session/hunt-summaries.js'), { buildSummary } = await load('src/hunt-view/summary-model.js');
   const tally = { dealt: 72000, healed: 9000, taken: 3600, first_kills: ['rat', 'Bad Id'] };
@@ -265,6 +265,9 @@ async function pure(base) {
   /* playtest 2026-12-24: a Trade-off that costs a hero more than it gives (Item Level −10, Magic Attack −4 for one Trait) leads nobody to it */
   const loss = { key: 'side', row: { verdict: 'tradeoff', score: -6 } }, fair = { key: 'side', row: { verdict: 'tradeoff', score: 3 } };
   is('RC-FIN3-5 no hero is led to a losing Trade-off', [G.heroFor(four, new Map([[0, { key: 'down' }], [1, loss], [3, fair]]), four[0]), G.heroFor(four, new Map([[0, { key: 'down' }], [1, loss]]), four[0])], [3, 0]);
+  /* review 2026-12-31: a tank's Signature shield said Equip on the mage whose report it was */
+  const plays = { key: 'side', row: { verdict: 'tradeoff', score: 0, gain: [{ signature: true, used: true }] } }, idle = { key: 'side', row: { verdict: 'tradeoff', score: 2, gain: [{ signature: true, used: false }] } };
+  is('RC-FIN3-5 a Trade-off stands on the hero who plays its Signature, then on who gains most', [G.heroFor(four, new Map([[0, idle], [2, plays]]), four[0]), G.heroFor(four, new Map([[0, idle], [1, fair]]), four[0]), G.heroFor(four, new Map([[0, fair], [3, fair]]), four[0])], [2, 1, 0]);
   const listed = (o = {}) => S.piecesOf(hero(o));
   is('RC-FIN3-17 a Rare\'s line goes once it is opened or worn', [W.pieceNewsOver(listed(), { id: ID(3), unopened: true }), W.pieceNewsOver(listed({ pieces: [raw(3, 'bronze_helm', 'helmet')] }), { id: ID(3), unopened: true }),
     W.pieceNewsOver(listed(), { id: ID(2) }), W.pieceNewsOver(listed({ pieces: [raw(2, 'bronze_helm', 'helmet', { worn: { slot: 1, equip_slot: 'helmet' } })] }), { id: ID(2) }), W.pieceNewsOver(null, { id: ID(2) })],
@@ -345,6 +348,7 @@ const MUTANTS = [
   ['RC-14 a Signature leaves by itself', PW, "stays: p.rarity === 'signature'", 'stays: false'],
   ['RC-6 a find is offered to the first hero it helps, not the one it is recommended for', 'src/shell/windows/report-wear.js', 'top && top.cs, ', ''],
   ['RC-ROW a worn Rare comes back once it is off', RS, 'if (p.worn || p.stored) decided.add(p.id);', ''],
+  ['RC-FIN3-5 a Signature stands on a hero who can\'t play it', 'src/shell/windows/report-wear.js', 'plays(b) - plays(a) || ', ''],
   ['RC-FIN3-5 a losing Trade-off leads', 'src/shell/windows/report-stage.js', ' && ledTo(v.row || {})', ''],
   ['RC-10 Rares opened in a running hunt leave the count', 'src/shell/windows/report-cards.js', 'if (!joined && !all.some((c) => c.live)) return', 'if (!joined) return'],
   ['RC-10 the hero lit in an earlier report stays lit', RS, 'st.card = card; st.hero = null;', 'st.card = card;'],

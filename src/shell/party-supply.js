@@ -6,15 +6,23 @@
 //   unusedOf(heroes, bank)  the one worth saying in Storage: plenty of it, and better than what a hero without it uses
 //   barWith(cs, id)         that hero's bar with it on, before what the hero uses now and by the same rule
 //   useForAll(heroes, id)   sends one bar a hero, the ones that lack it; the server decides each
+//   sharedBy(cs, heroes)    the hero's own foods and drinks in use that another hero lacks, in their order: what the Supplies window's press gives them all
+//   shareAll(heroes, ids)   those, each before the next; the words said after it
 //
 // Pure readers over the sections but the last. Nothing here moves an item: a hunt takes a named supply from Storage by itself (1197, 1176).
 // ════════════════════════════════════════════════════════════════════════
+import '../data/text/late/chests.js';
 import { CONSUMABLES } from '../data/consumables.js';
 import { settingsOf } from '../session/hunt-sections.js';
-import { usableOf } from '../session/item-sections.js';
+import { nameOf, usableOf } from '../session/item-sections.js';
 import { answerWithin, serverBar } from './bar-draft.js';
 import { usedInHunts } from './widgets/iron-supplies.js';
 import { setOn, withSupply } from './widgets/iron-draft.js';
+import { itemName } from './widgets/bits.js';
+import { listWords } from '../render/format.js';
+import { outHunting } from './training-words.js';
+import { refusalWords } from './intent-words.js';
+import { t } from '../render/player-text.js';
 
 /** Fewer than this in Storage is a leftover, not a supply for the party. */
 export const PLENTY = 100;
@@ -64,4 +72,24 @@ export async function useForAll(heroes, id) {
     if (r.ok) out.set.push(h); else out.error = out.error || r.error || 'refused';
   }
   return out;
+}
+
+/** What came of `r` (useForAll's answer) for `item`, in the player's words. */
+export function usedWords(r, item) {
+  const out = [];
+  if (r.set.length) out.push(t('chests.use_done', { item: itemName(item), count: r.set.length }) + (r.set.some(outHunting) ? ' ' + t('chests.use_next') : ''));
+  if (r.full.length) out.push(t('chests.use_full', { names: listWords(r.full.map((h) => nameOf(h) || ''), 4) }));
+  if (r.error) out.push(refusalWords(r.error));
+  return out.join(' ');
+}
+
+export function sharedBy(cs, heroes) {
+  const set = settingsOf(cs);
+  return set ? [...new Set(set.slots.filter((s) => !s.empty && s.enabled !== false && s.action.type === 'consume' && isSupply(s.action.id)).map((s) => s.action.id))].filter((id) => missingOf(heroes, id).length) : [];
+}
+/* the last first, for each goes before what the hero uses by then (barWith) */
+export async function shareAll(heroes, ids) {
+  const said = [];
+  for (const id of ids.slice().reverse()) said.unshift(usedWords(await useForAll(heroes, id), id));
+  return [...new Set(said)].filter(Boolean).join(' ');
 }

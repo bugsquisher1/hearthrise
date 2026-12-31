@@ -10,6 +10,7 @@
 //
 // The window's presses edit a copy of the bar and Save sends it (iron-draft.js); this file only draws.
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/chests.js';
 import '../../data/text/late/ironhud.js';
 import { CONSUMABLES, CONSUMABLE_RULES, ownVersionOf } from '../../data/consumables.js';
 import { ATTACK_KINDS } from '../../data/condition-metrics.js';
@@ -252,7 +253,7 @@ export const WINDOW_KINDS = Object.freeze(['food', 'drink']);
 /* Add Supply is a page of the window itself (hunting review 2026-12-23 H24: the list lay over the title and Leave Hunt, six of nine in sight):
    it takes the rules' place, and the press that opened it leads back. */
 export const suppliesHtml = () => IK.win('<div class="hi-rules"></div><div class="hi-add" role="group" aria-label="' + t('ironhud.add_supply') + '"></div><p class="hi-sup-msg" role="status" aria-live="polite"></p><div class="hi-sup-foot">'
-  + IK.btn(t('ironhud.add_supply'), { act: 'hi-rule', attrs: { 'data-x': 'add', 'aria-expanded': 'false' } }) + '<span class="hi-ask" role="status"></span>' + IK.btn(t('ironhud.discard'), { act: 'hi-sup-discard' }) + IK.btn(t('ironhud.save'), { act: 'hi-sup-save', primary: true }) + '</div>',
+  + IK.btn(t('ironhud.add_supply'), { act: 'hi-rule', attrs: { 'data-x': 'add', 'aria-expanded': 'false' } }) + IK.btn(t('chests.use_all'), { act: 'hi-sup-share' }) + '<span class="hi-ask" role="status"></span>' + IK.btn(t('ironhud.discard'), { act: 'hi-sup-discard' }) + IK.btn(t('ironhud.save'), { act: 'hi-sup-save', primary: true }) + '</div>',
 { title: t('ironhud.supplies'), cls: 'hi-supwin', cells: [{ kind: 'close', act: 'hi-sup-close', label: t('controls.close') }], attrs: { role: 'dialog', 'aria-label': t('ironhud.supplies') } });
 
 /** A kind's head over its rules, naming what the switch at each row's end does (Fable review 2026-12-23 B5: it had no words in sight). */

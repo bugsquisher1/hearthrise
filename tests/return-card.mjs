@@ -47,6 +47,7 @@
 //   RC-22 PLAYED THROUGH THE SCREENS 2026-12-24: nobody first when all are even, Hunts when Work Time is gone, a window names its hero
 //   RC-21 THE NEW CARD'S TABLE HIDES NO REWARD: a climb, a training session and a job keep their sentence, a plain hunt is the table's alone
 //   RC-24 THE HUNT REPORT ON A RETURN names a hero that stood in town with nothing to do (2026-12-29)
+//   RC-25 THE WORK QUEUE ON THE RETURN: every job of the absence a row with its goods, and a job the player starts ends the card
 //
 //   node tests/return-card.mjs
 // mutant-anchors: none — plain test, no --mutate
@@ -529,6 +530,39 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
   const seen = heroesFor({ peers: () => [fell()], character: fell(), account: { characters: () => [fell()] } }, [night]).map((h) => h.hunt), ground = heroesFor({ peers: () => [hero(3, { reason: 'stamina' })], character: hero(3, {}), account: { characters: () => [] } }, [night]).map((h) => h.hunt);
   check('RC-22', seen[0] === null && ground[0] === 'meadowbrook_thicket', 'the next hunt names ' + JSON.stringify([seen, ground]));
   check('RC-22', targetOf({ kind: 'house', tab: 'works' }).tab === 'works' && targetOf({ kind: 'house' }).tab === null, 'the Hall Works offer opens the House on Hall Works');
+}
+
+/* RC-25 THE WORK QUEUE ON THE RETURN (review 2026-12-31: three jobs came back as "Cook Shrimp. Finished.", and the next day's return told the day before's, "Away 23h 4m"):
+   every job of the absence is a row, the newest with the server's own result, an earlier one with what was ordered; a job the player starts ends the card. */
+{
+  const { workStampOf, awayWorkLineOf, newWorkSince } = await import('../src/shell/away-work.js');
+  const { pinStands, awayLineNow } = await import('../src/shell/away-recap.js');
+  const { sanitizeResidueField } = await import('../src/session/residue.js');
+  const NOW = Date.parse('2026-12-30T12:00:00.000Z'), iso = (ms) => new Date(ms).toISOString(), uid = (n) => '00000000-0000-4000-8000-00000000000' + n;
+  const jobs = jobRecipes(), pick = (face) => jobs.find((j) => j.face === face), shrimp = pick('cooked_shrimp'), raw = pick('shrimp'), log = pick('normal_log');
+  const at = (now, o) => { const sec = { name: 'Lena', trade_jobs: { active: true, trades: o.trades || { cooking: { xp: 10, level: 1 }, fishing: { xp: 10, level: 1 }, woodcutting: { xp: 10, level: 1 } },
+    job: o.job ? { id: o.job[0], recipe: o.job[1].id, name: o.job[1].name, count: 1, amount: o.job[2], started_at: iso(o.job[3]), ends_at: iso(o.job[3] + 2 * H), face: o.job[1].face, trade: o.job[1].trade } : null },
+    job_queue: { max: 3, jobs: (o.queue || []).map(([id, r, n]) => ({ id, recipe: r.id, amount: n })), last: o.last || null } };
+    return { slot: 0, sections: sec, read: (k) => sec[k], serverNow: () => now }; };
+  const left = at(NOW, { job: [uid(1), shrimp, 100, NOW - 1000], queue: [[uid(2), log, 7], [uid(3), raw, 500]] }), kept = sanitizeResidueField('awaySeen', workStampOf(left));
+  const told = (cs, last) => { const a = awayWorkLineOf(cs, kept, () => '10h', last); return { a, rows: heroesOf([Object.assign({ slot: 0, key: 'k0' }, a)]).map((r) => [r.name, r.said].join('|')) }; };
+  const back = NOW + 10 * H, newest = { id: uid(9), recipe: raw.id, trade: 'fishing', name: raw.name, face: 'shrimp', settledAt: back - H, plain: 500, fine: 0, master: 0, xp: 900 };
+  const all = at(back, { trades: { cooking: { xp: 900, level: 3 }, fishing: { xp: 900, level: 2 }, woodcutting: { xp: 11, level: 1 } } });
+  const wait = told(all, null), done = told(all, newest);
+  check('RC-25', JSON.stringify(done.rows) === JSON.stringify(['Lena|Cook Shrimp. Finished. Ordered: Cooked Shrimp x100. Cooking reached Level 3.', '|' + log.name + '. Finished. Ordered: Normal Log x7.', '|' + raw.name + '. Finished with 500 Raw Shrimp and 900 Fishing XP. Fishing reached Level 2.']),
+    'every job of the queue is a row with its goods (' + JSON.stringify(done.rows) + ')');
+  /* H2: the last job had materials for part of its order, and the row says so */
+  const part = told(all, { ...newest, plain: 220, xp: 400 }).rows;
+  check('RC-25', /Finished with 220 of 500 Raw Shrimp/.test(part[2]), 'a job short of its order says what was asked (' + part[2] + ')');
+  check('RC-25', typeof wait.a.askJob === 'function' && wait.a.askJob(newest) && !wait.a.askJob({ ...newest, settledAt: NOW - H }) && done.a.askJob === null, 'the newest job\'s result is asked for, never one from before the player left');
+  const mid = told(at(back, { job: [uid(8), log, 7, back - H], queue: [[uid(3), raw, 500]] }), null).rows;
+  check('RC-25', mid.length === 2 && /Time Remaining: 1h/.test(mid[1]), 'the queued job running now says its time left, one still waiting says nothing (' + JSON.stringify(mid) + ')');
+  const skipped = told(at(back, { last: { state: 'waited', at: iso(back - H), skipped: [{ recipe: log.id, amount: 7, why: 'short_inputs' }, { recipe: raw.id, amount: 500, why: 'short_inputs' }] } }), null).rows;
+  check('RC-25', skipped.length === 1, 'a job the server left out was not worked (' + JSON.stringify(skipped) + ')');
+  /* the next day: a job the player started reads the card, one the server took off the queue does not */
+  const pin = { ...kept, o: 1 }, own = at(back + H, { job: [uid(7), shrimp, 100, back + H - 1000] }), queued = at(back, { job: [uid(8), log, 7, back - H], queue: [], last: { state: 'started', at: iso(back - H - 30000), recipe: log.id, amount: 7 } });
+  check('RC-25', newWorkSince(own, pin) && !pinStands(own, pin) && awayLineNow(own, done.a) === null, 'a job the player started after coming back ends the card and its stamp');
+  check('RC-25', !newWorkSince(queued, pin) && pinStands(queued, pin) && !newWorkSince(left, pin), 'CONTROL: a job off the queue, and the stamped one, keep it');
 }
 
 if (fails) { console.log('return-card: ' + fails + ' red'); process.exit(1); }

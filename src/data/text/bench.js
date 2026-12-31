@@ -128,6 +128,8 @@ export const BENCH_TEXT = Object.freeze({
   queue_tip: 'Starts by itself when the job before it ends. Materials are taken then, and a worn-out tool is replaced for gold.',
   queue_full: 'Work Queue Full ({n} Jobs)',
   queue_remove: 'Remove {job}',
+  queue_short: '{job}: materials for {n}',
+  queue_paused: 'Paused. Continues after the next job you start.',
   queue_missed: '{job} not started: {why}',
   queue_storage: 'Storage Full',
   queue_gold: 'Not Enough Gold',

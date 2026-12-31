@@ -52,6 +52,7 @@ import { medalHtml, patchMedal } from './iron-medal.js';
 import { rowsHtml, patchCell, slotState, coolOf, filledNow, slotTipHtml } from './iron-slots.js';
 import { emptyTipHtml, unmetOf } from './iron-waits.js';
 import { supplyPlan, supplyHtml, patchSupply, supplyTipHtml, suppliesHtml, patchSupplies, fillOffers, lastSlotOf, WINDOW_KINDS, foodTipHtml, stockWords } from './iron-supplies.js';
+import { shareAll, sharedBy } from '../party-supply.js';
 import { startDraft, dropDraft, draftSet, editDraft, saveDraft, mayClose, withPress, withSupply, setOn } from './iron-draft.js';
 import { equipHtml, patchEquip, equipTipHtml, emptySocketTip, wearAmmo } from './iron-equip.js';
 import { openLayer, closeLayer, layerOpen, standOver, standClear, standAlone, showIronTip, hideIronTip, patchIronTip, onHover } from './iron-layers.js';
@@ -226,7 +227,7 @@ export function patchIronBar(el, ctx, b) {
     const win = el.querySelector('.hi-supwin.is-open');
     if (!set || (win.classList.contains('is-equip') && !lastSlotOf(role))) closeLayer(el, 'supplies');
     else if (win.classList.contains('is-equip')) patchEquip(win, ctx, { plan: supplies.ammo, role, arm: set.arm, set, bag: b.facts.bag, all }, SAYS.get(el));
-    else patchSupplies(win, ctx, draftPlans(n), restores(n), SAYS.get(el));
+    else { patchSupplies(win, ctx, draftPlans(n), restores(n), SAYS.get(el)); prop(win.querySelector('[data-hs-act="hi-sup-share"]'), 'hidden', win.classList.contains('is-changed') || !!win.querySelector('.hi-add.is-open') || !sharedBy(ctx.character, party(ctx)).length); }
   }
   comeBack(ctx, el, b.repaint);
   patchEffects(el, ctx, hero);
@@ -518,6 +519,12 @@ export function actIronBar(ctx, el, action, ev, hit, { repaint, openOn, drop }) 
   if (action === 'hi-supply') openSupplies(ctx, el, hit, repaint);
   if (action === 'hi-sup-close') leave(ctx, el);
   if (action === 'hi-sup-discard') { dropDraft(cs); closeLayer(el, 'supplies'); }
+  /* what this hero eats and drinks, for them all (review 2026-12-31: only Storage's own menu had it) */
+  if (action === 'hi-sup-share' && SAYS.get(el) !== t('shell.saving')) {
+    SAYS.set(el, t('shell.saving'));
+    shareAll(party(ctx), sharedBy(cs, party(ctx))).then((said) => { SAYS.set(el, said); repaint(); });
+    repaint();
+  }
   if (action === 'hi-sup-save') {
     closePop(el);
     SAYS.set(el, t('shell.saving'));
@@ -534,5 +541,6 @@ export function actIronBar(ctx, el, action, ev, hit, { repaint, openOn, drop }) 
   }
   return true;
 }
+const party = (ctx) => [ctx.character].concat((ctx.peers && ctx.peers()) || []).filter((h, i, all) => h && all.indexOf(h) === i);
 /* a tooltip never covers an open menu */
 const closedOver = (el) => layerOpen(el, 'pop');

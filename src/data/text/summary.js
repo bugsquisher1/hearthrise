@@ -312,6 +312,8 @@ export const SUMMARY_TEXT = Object.freeze({
   rp_slain: '{name} was slain by {monster}.',
   rp_died: '{name} was slain.',
   rp_xp_lost: 'XP Lost',
+  rp_returned: 'Returned to Hunt',
+  rp_returned_after: 'After {time}',
   rp_blessing_used: 'Used, {xp} XP Saved',
   rp_loot: 'Loot Kept',
   rp_gone: 'No longer in the inventory',

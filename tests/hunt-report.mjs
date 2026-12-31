@@ -602,11 +602,15 @@ const ARMS = {
     let asks = 0, again = 0;
     const body = { ok: true, hunts: rows.map((r) => ({ at: r.at, mode: r.mode, risk: r.risk, ms: r.ms, end: null, deep: r.deep, xp_h: r.xpH, profit_h: r.profitH })) };
     const ctx = { character: { slot: 0, status: 'live' }, account: { server: { rpc: async () => { asks++; return { ok: true, body }; } } } };
-    const card = { id: 's9', hunt: 'mosslight_glade', at: START + 9 * 3600000, xpH: 1200 }, read = (c) => LAST.lastLines(ctx, c, () => { again++; }).map((l) => l[1] + ' ' + l[2]).join(' | ');
+    const card = { id: 's9', hunt: 'mosslight_glade', at: START + 9 * 3600000, xpH: 1200 }, read = (c, more = []) => LAST.lastLines(ctx, [{ cs: ctx.character, card: c }, ...more], () => { again++; }).map((l) => l[1] + ' ' + l[2]).join(' | ');
     if (read({ ...card, live: true }) || asks) red.push('a running hunt is compared');
     read(card); read(card); await new Promise((ok) => setTimeout(ok));
     if (asks !== 1 || again !== 1) red.push('one report asked ' + asks + ' times and painted again ' + again);
     if (read(card) !== '+20% gold | \u221210% loss') red.push('the rows read "' + read(card) + '"');
+    /* the party's sum, whichever hero is on screen (review 2026-12-31: +30% on one hero, +11% on the next); a hero without that hunt before it, no line */
+    const one = { rows, at: START + 9 * 3600000 }, two = { rows: [row(9, 1000, 300), row(6.05, 1000, 100)], at: one.at }, both = LAST.partyLast([one, two]), back = LAST.partyLast([two, one]);
+    if (!both || both.xp !== 10 || both.profit !== 95 || back.xp !== both.xp || back.profit !== both.profit) red.push('a party reads ' + JSON.stringify([both, back]));
+    if (LAST.partyLast([one, { rows: [row(9, 1000, 300)], at: one.at }]) || LAST.partyLast([one, { rows: [row(9, 1000, 300), row(2, 1000, 100)], at: one.at }]) || LAST.partyLast([])) red.push('heroes with different hunts behind them are compared');
     return red;
   },
 };
@@ -614,6 +618,7 @@ const ARMS = {
 const MUTANTS = [
   ['a hunt alone is the last one of a party', 'HR-LAST', 'src/shell/windows/report-last.js', 'r.mode === mine.mode && ', ''],
   ['a hunt too short for a rate hides the comparison', 'HR-LAST', 'src/shell/windows/report-last.js', ' && r.xpH).sort(', ').sort('],
+  ['one hero speaks for the party', 'HR-LAST', 'src/shell/windows/report-last.js', 'const each = list.map(', 'const each = list.slice(0, 1).map('],
   ['the server is asked at every paint', 'HR-LAST', 'src/shell/windows/report-last.js', '!had || had.id !== card.id', 'true'],
   ['a slot that never fired reads its first wait, not its most frequent', 'HR-FACTS', 'src/hunt-view/hunt-report.js', '(best === null || w[why] > w[best])', '(best === null)'],
   /* QA pass 6 */

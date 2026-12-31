@@ -60,7 +60,7 @@ export const EARLY_TEXT = Object.freeze({
   cb_left: 'Caches Left',
   cb_inside: 'Possible Rewards',
   cb_gear: 'Equipment',
-  cb_parts: 'Parts',
+  cb_parts: 'Trait Materials',
   cb_imbue: 'Imbuement',
   cb_imbues: 'Imbuements',
   cb_kits: 'Temper Kits',

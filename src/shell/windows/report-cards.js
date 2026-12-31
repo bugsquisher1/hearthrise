@@ -112,9 +112,11 @@ export function findsOf(ctx, cards, { loot, rares, newest }) {
 
 /** The deaths a hero's card keeps, each with who struck it down from the account's death log. */
 export function deathsOf(cs, card) {
-  return partsOf(card).flatMap((c) => {
+  return partsOf(card).flatMap((c, n, parts) => {
+    /* the wait before the hero hunted again, on the death that ended this part (review 2026-12-31: the report never said the hero came back) */
+    const next = parts[n + 1], from = next ? (next.live ? next.since : next.at - next.ms) : NaN, back = Number.isFinite(from) && Number.isFinite(c.at) && from > c.at ? from - c.at : null;
     const kept = c.report && Array.isArray(c.report.deaths) ? c.report.deaths : [], log = kept.length ? (deathLogOf(cs) || []).filter((d) => d.session === c.id) : [];
-    return kept.map(([xp, saved, blessings], i) => ({ xp, saved, blessings, monster: (log[i] || {}).monster || null }));
+    return kept.map(([xp, saved, blessings], i) => ({ xp, saved, blessings, monster: (log[i] || {}).monster || null, back: i === kept.length - 1 ? back : null }));
   });
 }
 

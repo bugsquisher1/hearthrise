@@ -45,7 +45,7 @@ export const BOSSFIGHT_TEXT = Object.freeze({
   max: 'Max',
   /* the wins it takes first */
   wins: 'Wins over {boss}',
-  wins_from: 'Earned in Hunts Here',
+  wins_from: 'Call Out unlocks after {n} wins in hunts here',
   of: '{n}/{of}',
 
   /* NEEDS ATTENTION: a fact the server or the bar holds, and what it means here */

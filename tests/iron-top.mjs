@@ -900,9 +900,11 @@ async function turnRule({ fails, open, shot }) {
     const turn = createSceneTurn({ panel, name: (sc) => names.push(sc.kind), onScene: () => names.push('panels'), now: () => at });
     turn.aim('town'); turn.route({ kind: 'town' });
     for (const t of [1, COMING_MAX_MS, COMING_MAX_MS + 1]) { at = t; turn.aim('hunt'); out.push(panel.hasAttribute('data-coming')); }
-    return out.concat(names).join();
+    /* the black between two scenes: none for the first one shown, then the kind turned to */
+    const said = names.slice(), first = panel.getAttribute('data-turn'); turn.drawing({ kind: 'hunt' });
+    return out.concat(said, first === null ? 'none' : first, panel.getAttribute('data-turn')).join();
   });
-  if (never !== 'true,true,false,town,panels') fails.push('IT-22 a ground that never loads keeps the hunt\'s panels away: ' + never);
+  if (never !== 'true,true,false,town,panels,none,hunt') fails.push('IT-22 a ground that never loads keeps the hunt\'s panels away: ' + never);
   o.s.onCall = (name) => { if (name === 'hr_hunt_enter') { Object.assign(o.s.env, clone(hunt)); held = true; } };
   await o.page.evaluate(async () => {
     const L = window.__turn = [], small = document.createElement('canvas'), g = small.getContext('2d', { willReadFrequently: true }), seen = (q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; };

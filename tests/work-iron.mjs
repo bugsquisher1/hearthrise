@@ -676,6 +676,18 @@ async function checks(overrides, shots, opts) {
       await click(page, '.wk-q-jobs > li:nth-child(2) .wk-q-x', 600);
       const off = asked(s, 'hr_job_queue_drop'), two = await read();
       if (off.length !== 1 || off[0].p_id !== 'q2' || two.jobs.split(', ').length !== 2 || two.add !== 'on') fails.push('WK-27 the second job\'s x' + at + ' sent ' + JSON.stringify(off) + ' and left ' + JSON.stringify(two));
+      /* H1, H2 (review 2026-12-31): the job at work names what follows it, a job the materials can't fill says so, and with no job running the line says when it goes on */
+      await click(page, '[data-hs-act="wtrade"][data-trade="mining"]', 500);
+      const then = await page.$$eval(W + '.wk-run [data-f="after"]', (l) => l.filter((e) => e.getClientRects().length).map((e) => e.textContent).join());
+      if (!then.includes(two.jobs.split(', ')[0].split(' ').slice(0, 1)[0]) || /Rests/.test(then)) fails.push('WK-27 the row after the running job' + at + ' reads ' + JSON.stringify(then));
+      s.env.job_queue.jobs = [{ id: 'q8', recipe: 'meal_b0', amount: 9000000 }]; await pushEnvelope(page, s); await page.waitForTimeout(500);
+      const thin = await read(), ran = s.env.trade_jobs.job;
+      s.env.job_queue.jobs = [{ id: 'q9', recipe: 'ore_b0', amount: 200 }]; s.env.trade_jobs.job = null; await pushEnvelope(page, s); await page.waitForTimeout(500);
+      const still = await read();
+      await shot(page, 'work-iron-queue-paused-' + viewport.width);
+      if (!thin.lost || thin.out.length || thin.hit.length || (!lang && !/^9,000,000 Cooked Shrimp: materials for [\d,]+$/.test(thin.lost))) fails.push('WK-27 a job short of materials' + at + ' reads ' + JSON.stringify(thin));
+      if (!still.lost || still.out.length || still.hit.length || (!lang && still.lost !== 'Paused. Continues after the next job you start.')) fails.push('WK-27 a queue with no job running' + at + ' reads ' + JSON.stringify(still));
+      s.env.trade_jobs.job = ran;
       s.env.job_queue = { max: 3, jobs: [], last: { state: 'waited', why: 'none', at: s.env.now, skipped: [{ recipe: 'meal_b0', amount: 300, why: 'short_inputs' }] } };
       await pushEnvelope(page, s); await page.waitForTimeout(500);
       const lost = await read();
@@ -1154,6 +1166,9 @@ const MUTANTS = [
   ['WK-27 on a short window the job just added stays under the fold', 'src/shell/windows/work-iron/queue.js', 'if (jobs.length > had) board', 'if (false) board'],
   ['WK-27 the x takes the first job off', 'src/shell/windows/work-iron/queue.js', "attr(x, 'data-id', j.id)", "attr(x, 'data-id', jobs[0].id)"],
   ['WK-27 a job that could not start says nothing', 'src/shell/windows/work-iron/queue.js', "!jobs.length && !lost.length", "!jobs.length"],
+  ['WK-27 a queue that waits still reads Rests in town', 'src/shell/windows/work-iron/order.js', "next || (jt.train", "(jt.train"],
+  ['WK-27 a queued job short of materials says nothing', 'src/shell/windows/work-iron/queue.js', "if (can < tries) out.push", "if (false) out.push"],
+  ['WK-27 a queue with no job running says nothing', 'src/shell/windows/work-iron/queue.js', "if (jobs.length && !job) said.push", "if (false) said.push"],
   ['WK-27 Add to Queue stays on a server without it', 'src/shell/windows/work-iron/queue.js', "prop(add, 'hidden', !q || ", "prop(add, 'hidden', "],
   ['WK-24 an answer that ran out stays', 'src/shell/windows/time-rule-pane.js', '  freshWorkBlock(cs);\n', ''],
   ['WK-24 Buy asks nothing', 'src/shell/windows/work-iron/body.js', "askWorkBlock(cs, sc); }", '}'],

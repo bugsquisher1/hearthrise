@@ -29,9 +29,11 @@ const line = (slot, facts = {}, over = {}) => ({ slot, kind: 'away', session: SI
 async function pure(base = ROOT) {
   const fails = [], { sinceOf, levelGoal, placeLine, rewardGoal, abilityGoal } = await import(pathToFileURL(join(base, 'src/shell/windows/report-back.js')).href);
   const is = (id, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) fails.push(id + ' reads ' + JSON.stringify(got) + ', not ' + JSON.stringify(want)); };
-  const two = [line(0), line(1, { xp: 1200, kills: 43, lvFrom: 18 })], of = (lines, ms = 11 * HOUR) => sinceOf({ lines, ms });
-  is('RB-1 two heroes', of(two), { xp: 2200, levels: 1, coins: 1000, paid: 240, kills: 43 });
-  is('RB-1 gold the server did not send', of([line(0), line(1, { looted: undefined, paid: undefined, gold: null })]), { xp: 2000, levels: 2, coins: null, paid: null, kills: 40 });
+  const two = [line(0), line(1, { xp: 1200, kills: 41, lvFrom: 18 })], of = (lines, ms = 11 * HOUR) => sinceOf({ lines, ms });
+  is('RB-1 two heroes', of(two), { xp: 2200, levels: 1, coins: 1000, paid: 240, kills: 40, of: '' });
+  is('RB-1 gold the server did not send', of([line(0), line(1, { looted: undefined, paid: undefined, gold: null })]), { xp: 2000, levels: 2, coins: null, paid: null, kills: 40, of: '' });
+  /* the hero that was on screen left the newest numbers, the others' reach into the visit before (review 2026-12-31: 4,008 kills, 288 of them seen before leaving) */
+  is('RB-1 the others left older numbers', of([line(1, { name: 'Bram', xp: 9000, kills: 400 }), line(0, { name: 'Edda', kills: 288 })]), { xp: 1000, levels: 1, coins: 500, paid: 120, kills: 288, of: 'Edda' });
   is('RB-2 the whole hunt ran while away', of(two, HOUR + 60000), null);
   is('RB-2 a hero without its line', of([line(0), undefined]), null);
   is('RB-2 two absences', of([line(0), line(1, { gone: 3 * HOUR })]), null);
@@ -123,7 +125,8 @@ async function drawnRule({ fails, open, shot }) {
 const checks = (overrides, shots, opts) => pageRun(overrides, shots, opts, () => pure(), async (k) => { await drawnRule(k); });
 const BACK = 'src/shell/windows/report-back.js';
 const MUTANTS = [
-  ['RB-1 a party\'s kills are added up', BACK, 'Math.max(0, ...f.map((x) => x.kills || 0))', 'sum((x) => x.kills || 0)'],
+  ['RB-1 the kills of the visit before are told again', 'src/shell/windows/report-back.js', '(late ? [low] : lines)', '(lines)'],
+  ['RB-1 a party\'s kills are added up', BACK, 'kills: low ? low.facts.kills : 0', 'kills: lines.reduce((n, a) => n + a.facts.kills, 0)'],
   ['RB-2 the whole hunt is said twice', BACK, ' || ms - Math.max(...gone) < AWAY_MIN_MS', ''],
   ['RB-2 one hero\'s part stands for the party\'s', BACK, 'if (!lines.length || lines.some((a) => !a ||', 'lines = lines.filter(Boolean); if (!lines.length || lines.some((a) => !a ||'],
   ['RB-3 a hero with no rate counts as due now', BACK, 'list.every((x) => x.ms !== null)', 'true'],

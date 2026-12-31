@@ -81,7 +81,7 @@
 - Załóż wszystko używa też ekwipunku z toreb innych bohaterów i z Magazynu.
 - Założony przedmiot Unikatowy, który nie działa, jest oznaczony w oknie Postać i w Opisie przedmiotu.
 
-**Telefony i tablety.** Kolejka prac, Dodaj wszystkim bohaterom, okno „Pierwsze kroki ukończone” i okno pierwszego Rzadkiego przedmiotu są na razie tylko na komputerze.
+**Telefony i tablety.** Kolejka prac, Dodaj wszystkim bohaterom, okno pierwszego Rzadkiego przedmiotu, Kolekcja w Księdze i liczba części w opisie przedmiotu są na razie tylko na komputerze.
 
 **Poprawki.**
 - Bohaterowie nie przeskakują już, gdy gra zapisuje polowanie.

@@ -17,6 +17,11 @@
 :root[data-ui="iron"] .rdy .rdy-all { width: auto; min-height: 0; height: calc(13 * var(--m-ap)); padding-block: 0; }
 :root[data-ui="iron"] .rdy :is(select, .hh-num) { min-width: 0; }
 :root[data-ui="iron"] .rdy-four select { width: 100%; }
+/* a list wears the game's own field and point, as the Loadouts window's does; with one choice it is its value alone (review 2026-12-31: the browser's own, gray, read as broken) */
+:root[data-ui="iron"] .rdy select.hh-select { -webkit-appearance: none; appearance: none; padding: 0 24px 0 9px; border: 0; cursor: pointer; font: 600 var(--t-small)/1 var(--f-ui); color: var(--k-value); text-overflow: ellipsis;
+  background: conic-gradient(from 315deg at 50% 100%, var(--k-bronze) 90deg, transparent 0) right 8px center / 12px 6px no-repeat var(--k-void); box-shadow: 0 0 0 2px var(--k-void), inset 0 0 0 1px var(--k-rule-dark); }
+:root[data-ui="iron"] .rdy select.hh-select:disabled { opacity: 1; cursor: default; background: none; box-shadow: none; padding-inline: 0; }
+:root[data-ui="iron"] .rdy select.hh-select > option { background: var(--k-tip-head); color: var(--k-ink); font: 500 var(--t-small) var(--f-ui); }
 :root[data-ui="iron"]:not(:lang(en)) .rdy-afters select { padding-inline: 4px; letter-spacing: -.035em; }   /* "Repeat last job" names the job */
 
 /* the heroes standing over their plates, on a tall screen in town */
@@ -97,6 +102,8 @@
 :root[data-ui="iron"] .is-iron.rdy .hw-hd-foot { margin: 0; padding: 0; }
 :root[data-ui="iron"] .is-iron.rdy .hw-hd-foot > .hf-risk:not([hidden]) { flex: 1 1 60%; }
 :root[data-ui="iron"] .is-iron.rdy .hw-hd-foot > .hw-hunt-enter { flex: 1 0 calc(80 * var(--m-ap)); align-self: end; }
+:root[data-ui="iron"] .is-iron.rdy .hw-hunt-enter.is-on:not(:disabled, .is-off) { min-height: calc(23 * var(--m-ap)); border-width: calc(4 * var(--m-ap)); border-image-source: url('../../assets/ui/iron/btn-primary.png'); border-image-slice: 4 fill; border-image-width: calc(4 * var(--m-ap)); color: var(--m-void); }
+:root[data-ui="iron"] .is-iron.rdy .hw-hunt-enter.is-on:not(:disabled, .is-off):is(:hover, :focus-visible) { border-image-source: url('../../assets/ui/iron/btn-primary-hover.png'); }
 :root[data-ui="iron"] .is-iron.rdy .hw-hd-foot > .hw-plan-here { display: none; }
 :root[data-ui="iron"] .rdy.is-out .hw-hd-foot > :not(.hh-intent-msg) { display: none; }
 :root[data-ui="iron"] .rdy.is-out .rdy-foot { grid-template-columns: auto minmax(0, 1fr); }

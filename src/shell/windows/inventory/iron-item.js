@@ -115,8 +115,9 @@ const worksHtml = (cs, id) => { const w = worksOn(cs, id); return w ? IK.row(t('
 /* A Rare's empty second Trait: how many parts there are for it, or the press that adds it at its price (3690-salvage.sql) */
 function secondHtml(st, p) {
   if (!raises(st.cs, p)) return '';
-  const rule = salvageOf(st.cs), short = raiseWhy(st.cs, p), no = rule[partKind(p)].have < rule.need ? short : p.locked ? t('details.why_locked') : st.away ? t('details.why_town') : short;
-  const words = no || t('salvage.add_for', { gold: gold(p.forgeFee) });
+  const rule = salvageOf(st.cs), short = raiseWhy(st.cs, p), few = rule[partKind(p)].have < rule.need, no = few ? short : p.locked ? t('details.why_locked') : st.away ? t('details.why_town') : short;
+  /* the fee stands with the parts from the first one on: it was named only once all ten were in (review 2026-12-31) */
+  const words = no ? no + (few ? ', ' + gold(p.forgeFee) : '') : t('salvage.add_for', { gold: gold(p.forgeFee) });
   return '<div title="' + esc(t('salvage.count_tip', { need: rule.need })) + '">' + sec(t('salvage.trait'), no ? esc(words) : '<button type="button" class="hh-tool is-link it-more it-second" data-hs-act="it-ask" data-ask="raise" aria-label="' + esc(t('salvage.add')) + '"' + (st.sc.pending ? ' disabled' : '') + '>' + esc(words) + '</button>') + '</div>';
 }
 export function traitsHtml(st, id, piece, mine, rows, lean = false) {

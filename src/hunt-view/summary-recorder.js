@@ -302,7 +302,9 @@ export function summaryClosedFor(cs, sessionId) { const a = ATTACHED.get(cs); re
 export function summaryClosedBy(cs) {
   const h = huntOf(cs);
   if (!h || !h.ended) return;
-  attach(cs).closed = h.sessionId;
+  const a = attach(cs);
+  a.closed = h.sessionId;
+  if (a.fresh === h.sessionId) a.fresh = null;   // read on the return, it doesn't open once more as the hunt's end (review 2026-12-31: the same report three times)
   const all = summariesOf(cs);
   if (all.some((x) => x.id === h.sessionId && x.closed !== true)) cs.setResidue('huntSummaries', all.map((x) => (x.id === h.sessionId ? Object.assign({}, x, { closed: true }) : x)));
   if (typeof cs.flushResidue === 'function') cs.flushResidue().catch(() => {});

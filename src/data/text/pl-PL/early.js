@@ -53,7 +53,7 @@ export const EARLY = {
   cb_left: 'Pozostałe skrzynki',
   cb_inside: 'Możliwe nagrody',
   cb_gear: 'Wyposażenie',
-  cb_parts: 'Części',
+  cb_parts: 'Materiały do cech',
   cb_imbue: 'Nasycenie',
   cb_imbues: 'Nasycenia',
   cb_kits: 'Zestawy do hartowania',

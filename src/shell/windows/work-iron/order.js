@@ -45,7 +45,7 @@ import { STAMINA_MAX_MS } from '../../../data/hunt-sessions.js';
 import { perTryOf, hourGoodsOf, startedSaid, lastLineOf, offWords, fetchHeld } from '../work-jobs.js';
 import { TOOL_ITEMS, benchArt } from './benches.js';
 import { toolTip, toolLeft } from '../work-bench.js';
-import { queueHtml, queuePress, patchQueue, actQueue } from './queue.js';
+import { queueHtml, queuePress, nextOf, patchQueue, actQueue } from './queue.js';
 import { partyUse, runesFirst, kitHead, yieldOf, matsFor } from './supplies.js';
 import { jobThenOf } from '../../../session/job-then-sections.js';
 import { trainingOf as trainingQuotesOf, quoteFor } from '../../../session/training-sections.js';
@@ -492,9 +492,9 @@ function patchRun(board, st, r, job, pending, view) {
   const cs = st.cs;
   const run = board.querySelector('.wk-run'), len = Math.max(1, job.endsAt - job.startedAt), left = msLeft(cs, job);
   const amount = job.amount ?? job.count * perTryOf(job.recipe), made = job.landed ? job.landed.made : 0;
-  const jt = jobThenOf(cs), after = run.querySelector('[data-f="after"]');
-  prop(after, 'hidden', !jt);
-  if (jt) text(after.lastElementChild, jt.train ? t('bench.then_train', { skill: skillWord(jt.train) }) : t('bench.then_rest'));
+  const jt = jobThenOf(cs), after = run.querySelector('[data-f="after"]'), next = nextOf(st);   // a queue that waits is what follows, not the town
+  prop(after, 'hidden', !jt && !next);
+  if (next || jt) text(after.lastElementChild, next || (jt.train ? t('bench.then_train', { skill: skillWord(jt.train) }) : t('bench.then_rest')));
   const leftRow = run.querySelector('[data-f="left"]');
   text(leftRow.lastElementChild, leftSpan(left));
   prop(leftRow, 'hidden', !!job.due);

@@ -204,7 +204,7 @@ function sanitizeAlerts(v) {
 /* The away recap's last-seen stamp (src/shell/away-recap.js): copies of server numbers this browser last
    showed during a hunt, kept only to say what changed by the next visit. Display state: nothing reads it to
    gate or spend; a forged stamp can only make that one line wrong for its own player. */
-const AWAY_FINDS = 48;
+const AWAY_FINDS = 48, AWAY_JOBS = 8, AWAY_JOB = /^[a-z][a-z0-9_]{1,63}\|\d{1,9}\|[a-f0-9-]{0,36}$/, AWAY_TRADE = /^[a-z_]{1,32}\|\d{1,4}$/;
 function sanitizeAwaySeen(v) {
   if (!isObj(v) || typeof v.s !== 'string' || !/^[A-Za-z0-9_:.-]{1,64}$/.test(v.s) || !Number.isSafeInteger(v.at) || v.at < 0) return {};
   const out = /** @type {Record<string, any>} */ ({ s: v.s, at: v.at });
@@ -214,6 +214,8 @@ function sanitizeAwaySeen(v) {
   for (const k of ['xp', 'lv', 'gold', 'sp', 'kills', 'sx', 'sl', 'n', 'sg']) if (Number.isSafeInteger(v[k]) && v[k] >= 0) out[k] = v[k];
   /* h: the stamped hunt's ground, k: the skill sx / sl are of (a training session's, or the yard its hunt goes on to) */
   for (const k of ['h', 'k']) if (typeof v[k] === 'string' && ITEM_ID.test(v[k])) out[k] = v[k];
+  /* j / tl: the running job and the ones lined up behind it, and their trades' Levels (away-work.js workStampOf) */
+  for (const [k, re] of [['j', AWAY_JOB], ['tl', AWAY_TRADE]]) if (Array.isArray(v[k]) && v[k].length <= AWAY_JOBS && v[k].length && v[k].every((x) => typeof x === 'string' && re.test(x))) out[k] = v[k];
   /* o: the card told from this stamp is still up (away-recap.js pinAway): the stamp stays until it is closed */
   if (v.o === 1) out.o = 1;
   /* b: the gear and Rares the hunt had found, in one key order (the server's jsonb keeps its own); more than AWAY_FINDS is no baseline at all */

@@ -38,7 +38,7 @@ import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mj
 import { charXpForLevel } from '../src/core/xp.js';
 import { chestStoreOf } from '../src/session/storage-chests.js';
 import { matchingIds } from '../src/shell/storage-model.js';
-import { barWith, unusedOf, useForAll } from '../src/shell/party-supply.js';
+import { barWith, unusedOf, useForAll, sharedBy, shareAll } from '../src/shell/party-supply.js';
 import { shownIn } from '../src/shell/windows/storage-iron/model.js';
 
 const W = '[data-hs-win="storage"] ', B = '[data-hs-win="inventory"] ';
@@ -109,7 +109,15 @@ async function everyHero() {
   const sent = [], on = (name, ids, ok = true) => ({ name, read: (k) => (k === 'hunt_settings' ? { preset: 0, role: 'tank', discipline: 'melee', store: [], slots: ids.map((id) => DRINK(id, 45, 1)) } : null), setHuntOptions: async (p, o) => { sent.push(name + ':' + o.slots.filter(Boolean).length); return ok ? { ok: true } : { ok: false, error: 'rate_limited' }; } });
   const r = await useForAll([on('a', ['turnip_juice']), on('b', ['tomato_juice']), on('c', Array(20).fill('turnip_juice')), on('d', ['turnip_juice']), on('e', ['turnip_juice'], false)], 'tomato_juice');
   const got = sent.join() + ' ' + r.set.map((h) => h.name) + ' ' + r.full.map((h) => h.name) + ' ' + r.error;
-  return got === 'a:2,d:2,e:2 a,d c rate_limited' ? [] : ['ST-10 one press for every hero did ' + got];
+  const out = got === 'a:2,d:2,e:2 a,d c rate_limited' ? [] : ['ST-10 one press for every hero did ' + got];
+  /* the Supplies window's own press: what this hero has in use and another lacks, a paused one left out, in the hero's order on the other bar */
+  const own = on('own', ['tomato_juice', 'cooked_shrimp']), bars = [], other = on('other', ['turnip_juice', 'cooked_shrimp']);
+  other.setHuntOptions = async (p, o) => { bars.push(o.slots.filter(Boolean).map((s) => s.action.id).join()); return { ok: true }; };
+  const paused = { read: (k) => (k === 'hunt_settings' ? { preset: 0, role: 'tank', discipline: 'melee', store: [], slots: [{ ...DRINK('tomato_juice', 45, 1), enabled: false }] } : null) };
+  const ids = sharedBy(own, [own, other]), none = [sharedBy(paused, [paused, other]).length, sharedBy(own, [own, on('same', ['tomato_juice', 'cooked_shrimp'])]).length].join();
+  const said = await shareAll([own, other], ids);
+  if (ids.join() !== 'tomato_juice' || none !== '0,0' || bars.join('|') !== 'tomato_juice,turnip_juice,cooked_shrimp' || !/Tomato Juice/.test(said)) out.push('ST-10 the Supplies window shares ' + JSON.stringify([ids, none, bars, said]));
+  return out;
 }
 
 const LOOK = ([w, b]) => {
@@ -370,6 +378,7 @@ const MUTANTS = [
   ['ST-7 Item Details comes back with Storage', 'src/shell/windows/inventory/store-side.js', 'if (st.door) { look(sc, null); return; }', 'if (st.door) return;'],
   ['ST-10 the press sends nothing', 'src/shell/party-supply.js', 'for (const h of missingOf(heroes, id)) {', 'for (const h of []) {'],
   ['ST-10 the new one takes a rule of its own', 'src/shell/party-supply.js', 'return next && first ?', 'return next && !first ?'],
+  ['ST-10 a paused supply is given to every hero', 'src/shell/party-supply.js', '!s.empty && s.enabled !== false', '!s.empty'],
   ['ST-10 a closed line comes back', 'src/shell/party-supply.js', '&& !hidden.includes(r.id)', ''],
   ['ST-6 the new Storage is drawn for everyone', 'src/shell/windows/storage.js', "if (uiIron(ctx.doc)) return '<div", "if (true) return '<div"],
 ];

@@ -21,7 +21,8 @@ import { deathSubject, deathWords, deathWayWords, deathLevels, blessingsMissing 
 import { nameOf, blessingsOf, goldOf } from '../../session/item-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { huntReportOf } from '../../session/report-sections.js';
-import { depthOf } from '../../session/danger-sections.js';
+import { dangerOf, depthOf } from '../../session/danger-sections.js';
+import { dangerAt } from '../widgets/depth-glow.js';
 import { heroBackOf } from '../../session/hunt-after-sections.js';
 import { stayInTown } from '../../session/danger-intents.js';
 import { deathLogOf, levelOf } from '../../session/character-sections.js';
@@ -102,6 +103,14 @@ function partyRows(ctx, d, way, back) {
   return out;
 }
 
+/** THE DEPTH THE HERO FELL AT: the server's last death on that ground (the danger section's `deaths`), when it is this one. */
+export function fellAt(cs, row) {
+  const d = dangerOf(cs), last = d && row.hunt ? d.deaths[row.hunt] : null;
+  if (!last || Math.abs(last.at - row.atMs) > 120000) return null;
+  const at = depthOf(row.hunt, last.step);
+  return at && at.depth;
+}
+
 /* the Blessings the hero lacks: their price, or null with none to buy */
 function blessCost(cs) {
   const b = blessingsOf(cs), left = b ? b.tiers.filter((x) => !x.held) : [];
@@ -148,7 +157,10 @@ export function patchDeathCard(body, ctx) {
   /* ── Details ── */
   const lv = deathLevels(cs, d), more = q('.dc-details');
   text(q('.dc-more'), t(sc.more ? 'early.dc_hide' : 'early.dc_details')); attr(q('.dc-more'), 'aria-expanded', String(sc.more)); cls(more, 'is-off', !sc.more); cls(q('.dc-sum'), 'is-off', sc.more);
-  paintRows(more.querySelector('.dc-rows'), ctx.doc, [[t('early.dc_now'), whereNow(cs)], lv ? [t('early.dc_died_at'), String(lv.at)] : null, lv ? [t(lv.boss ? 'early.dc_boss' : 'early.dc_rec'), String(lv.need) + (lv.boss ? '' : '+'), lv.need > lv.at ? 'loss' : ''] : null]);
+  /* a hero at or over the ground's Level is told the Depth and the danger it fell to, never a Level it had long passed (reviews, 2026-12-31) */
+  const deep = fellAt(cs, row), risk = deep && dangerAt(row.hunt, deep);
+  paintRows(more.querySelector('.dc-rows'), ctx.doc, [[t('early.dc_now'), whereNow(cs)], deep ? [t('early.dc_depth'), String(deep)] : null, risk ? [t('depth.danger'), risk.name, 'loss'] : null,
+    lv ? [t('early.dc_died_at'), String(lv.at)] : null, lv && lv.need > lv.at ? [t(lv.boss ? 'early.dc_boss' : 'early.dc_rec'), String(lv.need) + (lv.boss ? '' : '+'), lv.need > lv.at ? 'loss' : ''] : null]);
   text(q('.dc-what'), w.what); text(q('.dc-why'), lv && lv.need <= lv.at ? w.why : '');
 }
 

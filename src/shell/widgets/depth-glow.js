@@ -5,6 +5,9 @@ import { coachOf } from '../../session/account-coach.js';
 import { gmOf } from '../../session/character-sections.js';
 import { attr } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
+import { SAFE_DEPTH } from '../../data/danger.js';
+import { groundDangerOf } from '../../data/ground-danger.js';
+import '../../data/text/late/depth.js';
 
 export const GLOW_MS = 12800;
 export const GLOWS = Object.freeze({ advance: 'depth_advance', retreat: 'depth_retreat' });
@@ -38,6 +41,18 @@ export function glowDepth(el, cs, key, depth) {
 
 /** The fact on the plate, a press of its own. */
 export const depthHtml = () => '<button type="button" class="ht-fact is-depth" data-hs-act="depth" title="' + t('hud.depth_open') + '"><span class="ht-k">' + t('hud.depth') + '</span><b class="ht-depth"></b></button>';
+
+/** THE GROUND'S OWN DANGER beside the Depth, once the party stands past the last safe one (reviews, 2026-12-31: the fight never named it): { name, tip }, or null. Pure. */
+export function dangerAt(hunt, depth) {
+  const row = depth > SAFE_DEPTH ? groundDangerOf(hunt) : null;
+  return row && { name: t('depth.danger_' + row.kind), tip: t('depth.danger_' + row.kind + '_tip', { s: row.afterS }) + '\n' + t('depth.danger_grows') };
+}
+export const dangerHtml = () => '<button type="button" class="ht-fact is-danger" data-hs-act="depth"><b class="ht-danger"></b></button>';
+export function patchDanger(b, hunt, depth) {
+  const d = dangerAt(hunt, depth), press = b.parentElement;
+  if (b.textContent !== (d ? d.name : '')) b.textContent = d ? d.name : '';
+  attr(press, 'title', d ? d.tip : null);
+}
 
 /** The press: the Book's own page on it (windows/book-iron/page-depth.js), never the Hunts window (owner 2026-12-23). Closed, the hunt is there again. */
 export function openDepthGuide(ctx) {

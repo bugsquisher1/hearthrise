@@ -245,7 +245,7 @@ function callSide(det, ctx, F, read, v) {
   const known = seats.filter((s) => Number.isInteger(s.staminaMs)), low = known.reduce((a, s) => (!a || s.staminaMs < a.staminaMs ? s : a), null);
   prop(page.querySelector('.bf-figs'), 'hidden', owed); prop(page.querySelector('.bf-slide'), 'hidden', owed); prop(page.querySelector('.bf-owed'), 'hidden', !owed);
   if (owed) {
-    markup(page.querySelector('.bf-owed > .hl-sec'), '<div class="ik-sec" role="heading" aria-level="4">' + esc(t('bossfight.wins', { boss: F.name })) + '</div><small>' + esc(t('bossfight.wins_from')) + '</small>');
+    markup(page.querySelector('.bf-owed > .hl-sec'), '<div class="ik-sec" role="heading" aria-level="4">' + esc(t('bossfight.wins', { boss: F.name })) + '</div><small>' + esc(t('bossfight.wins_from', { n: wins.need })) + '</small>');
     rows(page.querySelector('.bf-wins'), seats, {
       key: (s) => s.key,
       build: () => element(ctx.doc, '<li>' + faceHtml() + '<div><b></b><span></span></div><i class="bf-won"></i></li>'),

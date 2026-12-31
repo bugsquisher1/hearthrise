@@ -418,6 +418,9 @@ function run(x) {
     const claims = () => { renderQuests.patch(body, ctx); return (list.innerHTML.match(/data-hs-act="claim"[^>]*>/) || [''])[0]; }, before = claims();
     renderQuests.act(ctx, body, 'pick', { type: 'click', target: { closest: () => ({ getAttribute: () => '1' }) } });
     ok('Q-24', before.includes('disabled') && !!claims() && !claims().includes('disabled') && list.innerHTML.includes('data-slot="1" aria-pressed="true"') && list.innerHTML.includes('data-slot="0" aria-pressed="false"'), 'the Claim before and after a pick: ' + before + ' / ' + claims());
+    const word = () => (list.innerHTML.match(/data-hs-act="claim"[^>]*>([^<]*)/) || [])[1], after = word();
+    renderQuests.act(ctx, body, 'pick', { type: 'click', target: { closest: () => ({ getAttribute: () => '7' }) } }); renderQuests.patch(body, ctx);
+    ok('Q-24', word() === QUESTS_TEXT.choose_one && after === QUESTS_TEXT.claim && /^<section><ul><li class="hq-row is-done"><(?!span)/.test(list.innerHTML), 'the gray press says ' + word() + ', then ' + after + ', or its row has no picture, or the list has a heading twice: ' + list.innerHTML.slice(0, 160));
   }
   /* Q-11: a card never stands over a window it is not about, a followed quest shows with the tips put away, and a hunt after the first reward plays without lessons */
   ok('Q-11', at(Q(S, open('sewer')), { top: ['inventory'] }) === null && at(Q(S, open('sewer', true)), { top: ['inventory'] }) === null, 'a quest stands over another window');

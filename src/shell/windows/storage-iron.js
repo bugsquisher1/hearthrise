@@ -12,17 +12,17 @@ import '../../data/text/late/chests.js';
 import '../../data/text/late/ironhud.js';
 import { IK } from '../../render/iron-kit.js';
 import { attr, cls, element, markup, prop, rows, text } from '../../render/paint.js';
-import { listWords, whole } from '../../render/format.js';
+import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { bagOf, bankOf, nameOf } from '../../session/item-sections.js';
+import { bagOf, bankOf } from '../../session/item-sections.js';
 import { storedPiecesOf } from '../../session/piece-sections.js';
 import { STORE_SEEN_MAX, UNUSED_MAX } from '../../session/residue.js';
 import { setSharedView } from '../../session/shared-view.js';
 import { STARTER, chestStoreOf } from '../../session/storage-chests.js';
 import { itemIconHtml, itemName } from '../widgets/bits.js';
 import { autoRow } from '../widgets/iron-supplies.js';
-import { isSupply, missingOf, unusedOf, useForAll, usersOf } from '../party-supply.js';
+import { isSupply, missingOf, unusedOf, useForAll, usedWords, usersOf } from '../party-supply.js';
 import { heroGroundOf } from '../widgets/first-target.js';
 import { askDemand, demandOf } from '../market-demand.js';
 import { nameWithTraits, titleOf } from '../piece-words.js';
@@ -40,7 +40,6 @@ import { KINDS, SORTS, fillOf, fullName, nameWhy, prefsOf, shortName, shownIn, s
 import { askHtml, equipHtml, growLabel, nextHtml, nextNeeds, renameHtml } from './storage-iron/over.js';
 import { bringIn, buyChest, dropOn, equipOn, moveRareOut, moveTo, saveName, startDrag } from './storage-iron/carry.js';
 import { outHunting } from '../training-words.js';
-import { refusalWords } from '../intent-words.js';
 
 /** The line a finished move answers with, for ./storage.js's queue. */
 export function movedWords(dir, id, n, cs) {
@@ -146,11 +145,8 @@ function patchUnused(root, ctx, sc, bank) {
 async function useAll(ctx, sc, id, repaint) {
   if (sc.pending) return;
   sc.pending = true; sc.msg = ''; repaint();
-  const r = await useForAll(heroesOf(ctx), id), out = [];
-  if (r.set.length) out.push(t('chests.use_done', { item: itemName(id), count: r.set.length }) + (r.set.some(outHunting) ? ' ' + t('chests.use_next') : ''));
-  if (r.full.length) out.push(t('chests.use_full', { names: listWords(r.full.map((h) => nameOf(h) || ''), 4) }));
-  if (r.error) out.push(refusalWords(r.error));
-  sc.pending = false; sc.msg = out.join(' '); repaint();
+  const said = usedWords(await useForAll(heroesOf(ctx), id), id);
+  sc.pending = false; sc.msg = said; repaint();
 }
 
 /* "Used in Hunts" of a food or drink in Storage: Automatically by them all, else by how many */

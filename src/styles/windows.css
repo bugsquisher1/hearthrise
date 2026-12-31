@@ -1076,6 +1076,9 @@
   .hw-tip { --tip-gap: 3px; width: 460px; columns: 2; column-gap: 16px; max-height: calc(100vh - 8px); overflow: hidden; }
   .hw-tip > :not(.hw-tip-stats) { break-inside: avoid; }
   /* On touch it stands in the World beside the sheet (item-tip.js). */
+  /* a long value left its label one word a line, and a heading ended a column over nothing (reviews 2026-12-31) */
+  :root.is-touch .hw-tip-stats { grid-template-columns: minmax(0, 1fr) fit-content(45%); }
+  .hw-tip-stats > .is-name { break-after: avoid; }
   :root.is-touch .hw-tip { box-sizing: border-box; width: min(460px, calc(52vw - 16px)); columns: 150px; }
   /* This hunt on the sheet: the plan's menu under the item's name (playtest 2026-10-29: beside it, the name read one
      word a line). */
@@ -1169,6 +1172,12 @@
   .hw-hd-foot .hw-limit .hh-seg { position: relative; min-width: 40px; }
   .hw-hd-foot .hw-limit .hh-seg::before { content: ''; position: absolute; inset: -3px 0 -13px; }
   .hw-hd-foot .hw-limit input { position: relative; height: 42px; margin: -3px 0 -13px; padding: 0 0 10px; font-size: var(--t-small); }   /* 16 px: an iPhone zooms the page in on a smaller field */
+  /* THE STEPPER SHARES ENTER'S ROW (reviews 2026-12-31: past Depth 25 the foot took half the sheet and left two lines of the ground): the Depths under it say what it is */
+  .hw-hd-foot .hw-limit:not([hidden]) { order: -1; flex: 0 0 auto; gap: 0; }
+  .hw-hd-foot .hw-limit .hw-limit-name { display: none; }
+  .hw-hd-foot .hw-limit .hh-seg { min-height: 44px; }
+  .hw-hd-foot .hw-limit input { height: 44px; margin: 0; padding: 0; text-align: center; }
+  .hw-hd-foot .hw-limit .hh-seg::before { content: none; }
   .hs-win .hw-tab { min-height: 40px; }
   /* a job's Amount stays narrow, so its row's words keep their lines and the first Start stays in the sheet (phone-touch PH-42) */
   .hs-win .hw-work-row > .hw-job-amt { margin-right: 4px; }

@@ -54,7 +54,7 @@ export const EARLY = {
   cb_left: 'Baús Restantes',
   cb_inside: 'Recompensas Possíveis',
   cb_gear: 'Equipamento',
-  cb_parts: 'Partes',
+  cb_parts: 'Materiais de Traço',
   cb_imbue: 'Imbuição',
   cb_imbues: 'Imbuições',
   cb_kits: 'Kits de Têmpera',

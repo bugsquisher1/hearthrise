@@ -96,6 +96,7 @@
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card .rp-place { padding: 0; text-align: center; }
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card .rp-figs { grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 2px 8px; }
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card .rp-figs dd:not(.rp-sub) { font-size: var(--t-lead); }
+:root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card .rp-figs:has(> :nth-child(5)) { grid-template-columns: repeat(5, auto); }
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card > .rr-cols { padding: 12px 14px 18px; box-sizing: border-box; }
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card > .hsum-foot { margin: 0; padding: 8px 10px calc(10px + var(--ph-safe)); background: var(--k-void); border-top: 1px solid var(--k-groove); }
 :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-foot button { min-height: 46px; }
@@ -160,7 +161,7 @@
 
 /* ── the phone on its side: thinner rows, and the presses beside the page, not under it ── */
 @media (max-height: 420px) {
-  :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card .rp-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* four ran together in the narrow column */
+  :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card .rp-figs, :root[data-phone] #panel-world .hs-win[data-hs-win="hunt-summary"] .hsum-card .rp-figs:has(> :nth-child(5)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* four ran together in the narrow column */
   :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win[data-hs-win] > .hs-win-head { min-height: 40px; height: 40px; padding-block: 0; }
   :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win-coach > .hs-pointer { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 12px; padding-block: 2px; }
   :root[data-ph-page]:not([data-ph-page="other"]) #panel-world .hs-win-coach > .hs-pointer > :is(.hs-coach-title, .hs-coach-text) { grid-column: 1; }

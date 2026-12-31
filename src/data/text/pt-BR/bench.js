@@ -108,6 +108,8 @@ export const BENCH = {
   queue_tip: 'Começa sozinho quando o serviço anterior termina. Nesse momento os materiais são usados, e uma ferramenta gasta é substituída por uma nova, paga em ouro.',
   queue_full: 'Fila de Serviços Cheia ({n} Serviços)',
   queue_remove: 'Remover {job}',
+  queue_short: '{job}: materiais para {n}',
+  queue_paused: 'Pausada. Continua após o próximo serviço que você iniciar.',
   queue_missed: '{job} não começou: {why}',
   queue_storage: 'Depósito Cheio',
   queue_gold: 'Ouro Insuficiente',

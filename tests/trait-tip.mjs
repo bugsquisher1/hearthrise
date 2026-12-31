@@ -50,6 +50,11 @@ async function pure(base) {
   ok('TT-3', named.map((f) => f.mark).join() === 'sig:slake_waders,carters_flight:2', 'the comparison marks ' + JSON.stringify(facts));
   ok('TT-3', facts.every((f) => !!f.mark === !!f.trait), 'a plain number has a card, or a Trait none: ' + JSON.stringify(facts));
 
+  /* another Signature is the hero's active one: this one's effect is said Inactive, not Gained (review 2026-12-31) */
+  const state = (active) => { const other = { ...sections, equipment: { ...sections.equipment, helmet: 'steel_helm' }, pieces: { ...sections.pieces, pieces: sections.pieces.pieces.concat(raw(3, 'steel_helm', { slot: 'helmet', rarity: 'signature', signature: 'ossuary_helm', worn: { slot: 0, equip_slot: 'helmet', active } })) } }, hero = { ...cs, read: (k) => other[k] };
+    return RS.swapFacts(hero, sig, RS.verdictsOf([hero], sig).get(0).row).find((f) => f.mark === 'sig:slake_waders'); };
+  ok('TT-3', [state(true), state(false)].map((f) => f && f.value).join() === 'Inactive,New', 'with another Signature worn it says ' + JSON.stringify([state(true), state(false)]));
+
   /* TT-4 */
   const html = SC.fitsHtml([{ cs, item: 'steel_boots', name: 'Sella', slot: 'boots', worn: '', verdict: 'side', why: '', say: '', diffs: SC.fitOf(cs, 'mithril_boots').diffs }], null);
   ok('TT-4', html.includes('data-traits="carters_flight:2"'), 'the Shop\'s lost Trait has no card: ' + html);

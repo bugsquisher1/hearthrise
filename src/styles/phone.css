@@ -100,7 +100,7 @@
 /* the first fight (the Mill Cellar) shows no fact, so no row for one stands empty over Leave Hunt (iron-hud.css THE FIRST FIGHT) */
 :root[data-phone][data-first-fight] .ht-facts { display: none; }
 :root[data-phone][data-first-fight] .ht-tools { border-top: 0; }
-:root[data-phone] .ht-facts > .is-depth, :root[data-phone] .ht-facts > .is-risk { min-height: 40px; }
+:root[data-phone] .ht-facts > :is(.is-depth, .is-danger) { min-height: 40px; }
 :root[data-phone] .ht-tools { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 44px; border-top: 1px solid var(--k-groove); }
 :root[data-phone] .ht-tools > :is([hidden], [data-hs-act="details"]) { display: none; }
 :root[data-phone] .ht-tools > .hh-tool { min-height: 44px; }

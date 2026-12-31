@@ -27,7 +27,6 @@ import { goldKeptOf } from '../../hunt-view/summary-model.js';
 import { ranDry } from '../supply-dry.js';
 import { itemName, itemIconHtml, monsterName, glyphSvg } from '../widgets/bits.js';
 import { markSquare, patchView } from '../widgets/gear-marks.js';
-import { countWords, isGear } from '../gear-use.js';
 import { dressFoot, patchFoot } from './report-foot.js';
 import { deathsOf, depthOf, depthSaid, idsOf } from './report-cards.js';
 import { cacheOpenHtml, cachesLeft, patchReportCache } from './report-cache.js';
@@ -169,7 +168,7 @@ const factRow = (host, doc, list) => rows(host, list.filter(Boolean).map(([label
   build: () => element(doc, IK.row('', '')),
   patch: (el, f) => { text(el.firstElementChild, f.label); const b = el.lastElementChild; text(b, f.value); cls(b, 'is-loss', f.tone === 'loss'); cls(b, 'is-gold', f.tone === 'gold'); attr(el, 'title', f.title || null); } });
 
-/* the four figures: [key, label, value, line under it, hover]. They always tell the whole hunt: every own hero's card in it, summed, whichever hero is
+/* the figures, the Levels gained first when there are any: [key, label, value, line under it, hover]. They always tell the whole hunt: every own hero's card in it, summed, whichever hero is
    on screen and whoever fell on the way (review 2026-12-23 H16: the same labels were the party's in one report and one hero's in the next); the hourly XP says so,
    for every other place gives one hero's (Fable review 2026-12-23 A3: 830,664 XP/h over a Personal Best of 207,666). `list`: a running hunt's own sums (./report-live.js),
    else the cards; the Levels gained are always the cards'. */
@@ -184,7 +183,9 @@ export function figures(cards, lost, list = cards) {
   const xp = sum((c) => c.xp), gained = hourly((c) => c.xpH, (c) => c.xp), xpH = gained && lost > 0 ? Math.round(gained * (xp - lost) / xp) : gained, net = sum(netOf), netH = hourly((c) => c.balanceH, netOf);
   const coins = sum((c) => (goldKeptOf(c) || { coins: null }).coins), spent = sum((c) => (goldKeptOf(c) || { spent: null }).spent), loot = sum((c) => c.lootValue);
   return { coins, spent, loot, net, figs: [
-    ms > 0 ? ['ms', t('panes.for_how_long'), lengthWords(ms), ups > 0 ? t(many ? 'summary.rp_party_levels' : 'summary.rp_levels', { count: ups }) : ''] : null,
+    /* what a night is remembered by leads, large and gold: it stood in small gray under the Duration (review 2026-12-31) */
+    ups > 0 ? ['levels', t('early.re_levels'), '+' + whole(ups), ''] : null,
+    ms > 0 ? ['ms', t('panes.for_how_long'), lengthWords(ms), ''] : null,
     xp !== null ? ['xp', t(lost > 0 ? 'early.wb_net_xp' : 'summary.ir_fig_xp'), whole(xp - lost), xpH ? t(many ? 'summary.rp_party_xp_h' : 'summary.ir_xp_h', { amount: whole(xpH) }) : ''] : null,
     net !== null ? ['net', t('summary.ir_fig_gold'), gold(net), fin(netH) ? t('summary.rp_gold_h', { gold: gold(netH) }) : ''] : null,
     /* a party's kills are every hero's: the count of the one there longest, never the sum */
@@ -243,7 +244,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   text(q('.rp-depth-words'), [ret && cur.live && !(deep.now + deep.deep && whose) ? t(ON[kindOf(cur)] || 'early.wb_still') : '', deep.now ? t('summary.rp_depth', { depth: deep.now }) : '', deep.deep ? t('early.rd_deepest') + ' ' + deep.deep : '', whose].filter(Boolean).join('  ·  '));
   const early = leftEarly(cur, list);
   text(q('.rp-gone'), early); prop(q('.rp-gone'), 'hidden', !early);
-  rows(q('.rp-figs'), end && end.kind === 'train' ? trainFigures(cur) : sums ? sums.figs : [], { key: (f) => f[0], build: () => element(doc, '<div><dt></dt><dd></dd><dd class="rp-sub"></dd></div>'),
+  rows(q('.rp-figs'), end && end.kind === 'train' ? trainFigures(cur) : sums ? sums.figs : [], { key: (f) => f[0], build: (f) => element(doc, '<div data-k="' + f[0] + '"><dt></dt><dd></dd><dd class="rp-sub"></dd></div>'),
     patch: (el, f) => { text(el.children[0], f[1]); text(el.children[1], f[2]); text(el.children[2], f[3]); } });
   patchBack(q('.rp-back'), ctx, { ret, cur, cards, heroes, first, way });
   cls(root, 'is-told', !!cur);
@@ -289,7 +290,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
     patch: (li, x) => {
       const by = x.monster && MONSTERS[x.monster] ? MONSTERS[x.monster].name : '';
       text(li.querySelector('p span'), by ? t('summary.rp_slain', { name: x.name, monster: by }) : t('summary.rp_died', { name: x.name }));
-      factRow(li.querySelector('.rp-rows'), doc, [[t('summary.rp_xp_lost'), (x.xp ? '−' : '') + whole(x.xp) + ' XP', x.xp ? 'loss' : ''], [t('hunts.f_blessing'), x.blessings ? t('summary.rp_blessing_used', { xp: whole(x.saved) }) : t('hunts.f_none')]]);
+      factRow(li.querySelector('.rp-rows'), doc, [[t('summary.rp_xp_lost'), (x.xp ? '−' : '') + whole(x.xp) + ' XP', x.xp ? 'loss' : ''], [t('hunts.f_blessing'), x.blessings ? t('summary.rp_blessing_used', { xp: whole(x.saved) }) : t('hunts.f_none')], x.back ? [t('summary.rp_returned'), t('summary.rp_returned_after', { time: lengthWords(x.back) })] : null]);
     } });
   /* the running hunt's Depth Limit after a death: the server's playing hunt */
   const plays = cur && cur.live && falls.length ? leadPlays(ctx.account, cs.slot, cur.hunt) : null;
@@ -347,7 +348,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
       cls(b, 'is-sel', on); cls(b, 'is-dep', !!gone); attr(b, 'data-up', plans.has(r.it) ? '1' : null); attr(b, 'aria-pressed', on ? 'true' : 'false'); attr(b, 'aria-label', itemName(r.it));
       attr(b, 'title', [itemName(r.it) + (n > 1 ? ' ×' + whole(n) : ''), ...(gone ? [gone.words] : plans.has(r.it) ? [t('summary.for_upgrade', { name: nameOf(plans.get(r.it).hero) || '' })] : [...r.use, holderOf(r)])].filter(Boolean).join('\n'));
       if (attr(b, 'data-went', (gone && gone.how) || null)) b.querySelector('.rp-went').innerHTML = gone && gone.how ? glyphSvg(ctx.glyphs, FATE[gone.how]) : '';
-      text(b.querySelector('.ik-q'), countWords(isGear(r.it), n > 1 ? whole(n) : ''));
+      text(b.querySelector('.ik-q'), n > 1 ? whole(n) : '');
       const has = here && holds(r)[0] || null, to = plans.get(r.it);
       if (!town || !town.waits) markSquare(b, ctx, has, { id: r.it, eq: !!gone }, to && !gone ? { use: to.hero === has ? 'up' : 'who', hero: to.hero } : null);   // a piece that went is no upgrade here, nor spare
     } });
@@ -383,7 +384,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   text(net.querySelector('.rp-tot'), blank ? '\u2014' : sums && sums.net !== null ? gold(sums.net) : '');
   factRow(net.querySelector('.rp-rows'), doc, !blank && sums && sums.coins !== null ? [[t('ironhud.gold'), signed(sums.coins)], fin(sums.loot) ? [t('ironhud.loot'), signed(sums.loot)] : null, [t('ironhud.cost'), signed(-sums.spent)]] : []);
   /* (the boss the report is headed by is no second line) */
-  const lines = [...(end ? [] : lastLines(ctx, cur && (cards.get(cs.slot) || cur), () => ctx.refresh('hunt-summary'))), ...highlightsOf(cur && (cards.get(cs.slot) || cur), cards, heroes)].filter(([, name]) => !beat || name !== MONSTERS[beat].name);
+  const lines = [...(end ? [] : lastLines(ctx, cur ? heroes.filter((o) => cards.has(o.slot)).map((o) => ({ cs: o, card: cards.get(o.slot) })) : [], () => ctx.refresh('hunt-summary'))), ...highlightsOf(cur && (cards.get(cs.slot) || cur), cards, heroes)].filter(([, name]) => !beat || name !== MONSTERS[beat].name);
   prop(high, 'hidden', !lines.length);
   factRow(high.querySelector('.rp-rows'), doc, lines);
   /* ── while the recruits stand where the hero's results were, the figures those said (H165: a healer's Healing Done too) ── */

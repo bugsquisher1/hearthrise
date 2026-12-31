@@ -276,11 +276,11 @@ export function keepPick(account, cs, recipe) {
   return (done) => (p ? pickCount(account, cs, recipe, p.count, done) : false);
 }
 
-/** The result of `job` (its id) once the server has settled it, or null until it is read: asked for at most once every ASK_EVERY_MS. */
+/** The result of `job` (its id, or a test of a result) once the server has settled it, or null until it is read: asked for at most once every ASK_EVERY_MS. */
 export function askLastJob(account, cs, job, done) {
   if (!usable(account, cs)) return null;
   const h = heldOf(cs), last = h.list ? h.list.last : null;
-  if (last && last.id === job) return last;
+  if (last && (typeof job === 'function' ? job(last) : last.id === job)) return last;
   lost(cs, h);
   if (!h.out && nowOf(cs) - h.askedAt >= (h.off ? waitOf(h) : ASK_EVERY_MS)) send(account, cs, h, done);
   return null;

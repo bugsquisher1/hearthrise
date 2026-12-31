@@ -94,7 +94,7 @@ import { deathWords } from './death-popup.js';
 import { huntName } from '../session/party-sections.js';
 import { cameHomeWords } from '../data/party-words.js';
 import { whole, gold as goldWords, shortTime } from '../render/format.js';
-import { isWorkStamp, workStampOf, awayWorkLineOf, awayWorkSettled } from './away-work.js';
+import { isWorkStamp, workStampOf, awayWorkLineOf, awayWorkSettled, newWorkSince, sameJobs } from './away-work.js';
 import { bestFind, findsOf, standoutsOf, endLabel, goldOutWords, runEndWords } from '../hunt-view/summary-model.js';
 import { t } from '../render/player-text.js';
 import { afterHuntOf, afterHuntWords, endedAlone, withFloor, picksPartyRule, spanWords, spareSupplyOf, staminaFreeOf, WAITED_FROM_MS } from './after-hunt.js';
@@ -413,7 +413,7 @@ export function awayNowOf(cs, a) {
  */
 export function awayLineNow(cs, a) {
   const h = huntOf(cs);
-  if (a.work) { const w = workStampOf(cs); return (a.still && !(w && w.s === a.work)) || (h && !h.ended) ? null : a.text; }
+  if (a.work) { const w = workStampOf(cs); return newWorkSince(cs, a.stamp) || (a.still && !(w && w.s === a.work)) || (h && !h.ended) ? null : a.text; }
   if (!h || h.sessionId !== a.session || (h.ended && !a.ended && !endedOnReturn(h, a))) return null;
   const now = serverNowOf(cs);
   /* the idle line keeps its own now: the hunt's end and the stamina, never "Still hunting" (another hunt open has taken the card above) */
@@ -448,7 +448,7 @@ export function backWithNoStamp(cs) {
 /** Is `was` the pinned stamp of a card still owed (THE CARD STAYS)? A job's until its card goes; a hunt's while its line can be told. Pure. */
 export function pinStands(cs, was) {
   if (!was || was.o !== 1) return false;
-  return isWorkStamp(was) || awayRecapFrom(cs, was) !== null;
+  return isWorkStamp(was) ? !newWorkSince(cs, was) : awayRecapFrom(cs, was) !== null;
 }
 
 /** The card came up (alerts.js): pin the stamp its line `a` was told from. */
@@ -486,7 +486,7 @@ export function stampAway(cs, leaving = false, told = null, force = false) {
   const work = workStampOf(cs);
   if (work) {
     const young = leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS;
-    return was && was.s === work.s && work.at - was.at < young ? false : cs.setResidue('awaySeen', work);
+    return was && was.s === work.s && sameJobs(was, work) && work.at - was.at < young ? false : cs.setResidue('awaySeen', work);
   }
   const h = huntOf(cs);
   /* A job that stopped in view, with no hunt running: the next return has nothing of it to tell. */

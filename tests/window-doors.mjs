@@ -50,6 +50,7 @@
 //   WD-PARTY   the Party window with party.js lost once, then the window; the town holds none of the windows and sheets that left it (2026-12-22)
 //   WD-WARM    the Inventory and Character come by themselves once the town stands (renderers.js warmWindows): no window opens, and the first open
 //              shows the bag with no loading line
+//   WD-EARLY   the Inventory's key pressed before its code is in: a loading line, then the bag by itself, no error, and the key shuts it
 //   WD-IRON    under ?ui=iron: a first open stands at its full size while its code is held (the Shop: 600 px or more, its one line), then is the stall at once, its
 //              own body with it and no second loading line; and every other window comes behind the town with none opened by itself, the Hunt
 //              Report's stage too (final review 2026-12-23 B6: the first Leave Hunt opened it black on "Loading…")
@@ -723,6 +724,21 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
+    if (runs('WD-EARLY')) { // WD-EARLY: the Inventory's key pressed before its code is in
+      let go = () => {}; const gate = new Promise((ok) => { go = () => ok(null); });
+      const { ctx, page, up, errors } = await open({ mutateEnv: inTown, before: (p) => p.route('**/src/shell/windows/inventory/index.js*', async (r) => { await gate; return r.continue(); }) });
+      if (!up) fails.push('HARNESS WD-EARLY the screen did not mount');
+      else {
+        await page.keyboard.press('b');
+        if (!(await says(page, 'inventory', LOADING, 3000))) fails.push('WD-EARLY the bag asked for early reads ' + await bodyText(page, 'inventory'));
+        go();
+        if (!(await wait(page, () => document.querySelector('[data-hs-win="inventory"] .hw-pocket') && !document.querySelector('[data-hs-win="inventory"] [data-hs-door]'), null, 9000))) fails.push('WD-EARLY the bag never came: ' + await bodyText(page, 'inventory'));
+        if (errors.length) fails.push('WD-EARLY console errors: ' + errors.slice(0, 2).join(' | '));
+        await page.keyboard.press('b');
+        if (!(await wait(page, () => !document.querySelector('[data-hs-win="inventory"]'), null, 2000))) fails.push('WD-EARLY the bag does not shut after it');
+      }
+      await ctx.close();
+    }
     if (runs('WD-IRON')) { // WD-IRON: the new interface's windows, one wait each and fetched behind the town
       const want = ['windows/shop-iron.js', 'windows/party-iron.js', 'windows/house-iron.js', 'windows/farm-body.js', 'windows/talents/iron.js', 'windows/tower.js', 'windows/tally.js', 'windows/report-stage.js'], came = new Set();
       let go = () => {}; const gate = new Promise((ok) => { go = ok; });
@@ -865,6 +881,7 @@ const MUTANTS = [
   ['WD-CONFIG a slot opened again keeps its last view', 'src/shell/windows/configure-action-door.js', 'if (body) body.resetConfigureView(cs);', 'void cs;'],
   ['WD-PARTY Party loads with the town', 'src/shell/renderers.js', "import { renderTraining } from './windows/training-door.js';", "import { renderTraining } from './windows/training-door.js';\nimport './windows/party.js';"],
   ['WD-WARM nothing comes behind the town', 'src/shell/renderers.js', 'for (const w of WARM) w.warm(refresh);', 'void refresh;'],
+  ['WD-EARLY a window pressed for early says nothing', 'src/shell/window-door.js', 'win()(ctx) : lineHtml(door.words());', "win()(ctx) : '';"],
   ['WD-NAME the report is named by its row while it loads', 'src/shell/window-door.js', ': named ? named(ctx) : null', ': null'],
   ['WD-IRON the rest wait for their press', 'src/shell/renderers.js', 'if (uiIron(host.document)) next();', 'void next;'],
   ['WD-IRON a first open waits twice', 'src/shell/body-loader.js', 'await Promise.all(bodies.slice(before).map((b) => b.load()));', 'bodies.slice(before);'],

@@ -19,7 +19,7 @@ export function createTogether(account, o) {
   const watched = (cs) => cs._viewed && cs._huntOpen();
 
   /* resolves when every one of them has read; a hero read by itself is waited for too */
-  async function read(all) {
+  async function read(all, pressed = false) {
     const more = [];
     const heroes = all.filter(([cs]) => live(cs) && !watched(cs));
     for (const [cs, back] of all) if (!live(cs) || watched(cs)) { releaseFrames(cs); if (live(cs)) { if (back) cs._rebase(); more.push(cs.load()); } }
@@ -35,7 +35,7 @@ export function createTogether(account, o) {
     came = true; o.clearTimer(slow);
     heroes.forEach(([cs, back], i) => {
       try {
-        if (cs._away) return;   // hidden meanwhile: its return reads it (page-away.js back)
+        if (cs._away) { if (pressed) more.push(cs.load()); return; }   // hidden meanwhile: its return reads it (page-away.js back), but a press waits for it now
         const ans = boot ? boot.answerOf(cs.slot).body : null, seeded = !!boot && boot.seeded.has(cs.slot), late = !!cs._kept;
         /* another read landed on it meanwhile, at the version this one carries: which is newer nobody can say, so it is read again */
         const crossed = !!ans && !!cs.record && cs.record !== had[i] && ans.version === cs.record.version;
@@ -71,7 +71,7 @@ export function createTogether(account, o) {
     /** The heroes whose join landed as the page came back (page-away.js back). @param {any[]} list */
     woken: (list) => read(list.map((cs) => [cs, true])),
     /** These heroes were told to read themselves, now. Resolves when they have. @param {any[]} list */
-    ask: (list) => read(list.map((cs) => [cs, false])).catch(() => {}),
+    ask: (list) => read(list.map((cs) => [cs, false]), true).catch(() => {}),
     /** The server can be reached again: one read for every hero not watched, whose settle is its own. A network that flickers: each hero's own
         bounded re-read (page-away.js backOnline). @param {any[]} list */
     online: (list) => {

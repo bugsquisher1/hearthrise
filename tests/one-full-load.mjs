@@ -211,9 +211,14 @@ async function pure(base) {
       asked.length = 0; v = 22;
       await rereadAll([account.character(0), account.character(1)]);
       if (asks() !== 'hr_load0,hr_load1' || !held().startsWith('22,22')) fails.push('OL-9 the watched hunter and one more asked ' + asks() + ' and ended at ' + held());
-      account._setAway(true); await tick(); asked.length = 0; v = 23;
+      /* hidden while that read is out: gear changed and back into the hunt named only the hero that had left (check E, 2026-12-31) */
+      asked.length = 0; v = 23; hold = new Promise((r) => { free = () => r(null); });
+      const press = rereadAll([1, 2, 3].map((x) => account.character(x))); await tick();
+      account._setAway(true); await tick(); hold = null; free(); await press;
+      if (!held().endsWith('23,23,23')) fails.push('OL-9 the page was hidden during the read: the press ended with its heroes at ' + held());
+      asked.length = 0; v = 24;
       await rereadAll(account.characters());
-      if (held() !== '23,23,23,23') fails.push('OL-9 on a hidden page the heroes a press waits for are at ' + held());
+      if (held() !== '24,24,24,24') fails.push('OL-9 on a hidden page the heroes a press waits for are at ' + held());
     }
   }
   { // OL-6
@@ -287,6 +292,7 @@ const MUTANTS = [
   ['a press does not wait for its read (OL-9)', 'src/session/together.js', 'ask: (list) => read(', 'ask: (list) => void read('],
   ['the watched hunter is not waited for (OL-9)', 'src/session/together.js', 'if (!heroes.length) { await Promise.all(more); return; }', 'if (!heroes.length) return;'],
   ['a hidden page reads nobody (OL-9)', 'src/session/quoted-ask.js', " && !o._away", ''],
+  ['a page hidden during the read ends the press early (OL-9)', 'src/session/together.js', 'if (pressed) more.push(cs.load());', ''],
   ['a purchase reads them its own way (OL-9)', 'src/session/party-intents.js', 'await rereadAll(peers);', 'await Promise.all(peers.map((o) => o.load()));'],
   ['a window asks a link of its own (OL-4)', 'src/shell/desk-news.js', 'server = ctx.account && ctx.account.server', 'server = globalThis.rawLink'],
 ];

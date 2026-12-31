@@ -117,6 +117,23 @@ function frame(f, clip, ref) {
   return place(im, (x, y) => (out.includes(y) ? null : [x + s.dx, y + s.dy + out.filter((o) => o > y).length]));
 }
 
+/* THE HEIGHT EVERY HERO HAS. He came back 50 px tall and no other hero's body passes 44, so whole rows come out where there is nothing to miss: the
+   shins, the belly, the chest plate, the crown of the helm, counted from the boots. A body already down on a knee gives up fewer, one lying down none. */
+const SPARE = [53, 49, 46, 30, 24, 14];
+function shorter(im) {
+  let top = 0; while (top < F && !Array.from({ length: F }, (_, x) => x > MID - 9 && x < MID + 9 && on(im, x, top)).some(Boolean)) top++;
+  const rows = SPARE.slice(0, Math.max(0, Math.round((GROUND - top - 14) / 5.5)));
+  return place(im, (x, y) => (rows.includes(y) ? null : [x, y + rows.filter((r) => r > y).length]));
+}
+
+/** The lowest pixel on the row every hero stands on. A blade that dips lower in a cut loses its tip; a body is moved. */
+function level(im) {
+  const GO = GROUND + 1, count = (y) => { let n = 0; for (let x = 0; x < F; x++) n += on(im, x, y) ? 1 : 0; return n; };
+  let low = F - 1; while (low > 0 && !count(low)) low--;
+  if (low === GO + 2 && count(GO) > 6) { for (let y = GO + 1; y < F; y++) for (let x = 0; x < F; x++) put(im, x, y, null); return im; }
+  return low === GO ? im : place(im, (x, y) => [x, y + GO - low]);
+}
+
 export function laysOf() {
   const out = { idle: {}, walk: {}, hit: {}, attack: {}, death: {}, guard: {}, corpse: {} }, own = (c, f) => (PICKS[c] || {})[f] || LAY[c];
   for (const f of FACINGS) Object.assign(out, { idle: { ...out.idle, [f]: ['still', 'breath', 'breath', 'still'] }, hit: { ...out.hit, [f]: ['still', 'lean2', 'lean3', 'lean2', 'lean1'] }, walk: { ...out.walk, [f]: own('walk', f) }, attack: { ...out.attack, [f]: own('attack', f) } });
@@ -130,7 +147,7 @@ export function laySheet() {
     const fs = FACINGS.filter((f) => dirs[f]), t = TIMING[name], from = name === 'corpse' ? 'death' : name;
     anims.push({ name, fps: t[0], loop: t[1], ...(t[2] === undefined ? {} : { hit: t[2] }), dirs: Object.fromEntries(fs.map((f) => [f, dirs[f].length])) });
     picked[name] = Object.fromEntries(fs.map((f) => [f, dirs[f].join(' ')]));
-    for (const f of fs) rows.push(dirs[f].map((ref) => { cut = 0; const im = ringed(frame(f, from, ref)); if (cut > 3) console.log(`  ${name} ${f} ${ref}: ${cut} px outside the frame`); return im; }));
+    for (const f of fs) rows.push(dirs[f].map((ref) => { cut = 0; const im = level(ringed(shorter(frame(f, from, ref)))); if (cut > 3) console.log(`  ${name} ${f} ${ref}: ${cut} px outside the frame`); return im; }));
   }
   const W = Math.max(...rows.map((r) => r.length)), sheet = createImage(W * F, rows.length * F);
   rows.forEach((r, j) => r.forEach((im, i) => { for (let y = 0; y < F; y++) sheet.data.set(im.data.subarray(y * F * 4, (y + 1) * F * 4), ((j * F + y) * W * F + i * F) * 4); }));

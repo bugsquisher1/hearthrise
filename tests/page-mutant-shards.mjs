@@ -55,6 +55,8 @@ const SUITES = [
   { guard: 'tests/hud-reachable.mjs', PLAIN_S: 404, START_S: 40, CONTROL_S: 401, MUTANT_S: 18 },
   /* tower-window: in-page-39 on the full sweep 47348407743 (plain 14:21:21-14:24:49, control to 14:28:17, 96 mutants to 14:43:25, each in
      its own arm), the scope read as the others' (lane/inpage-timeouts4, 2026-12-04). */
+  /* hunt-scene-live: no page and no control of its own; all 137 in 3,695 s alone on a machine, four processes at once (look 53024353017). */
+  { guard: 'tests/hunt-scene-live.mjs', PLAIN_S: 60, START_S: 50, CONTROL_S: 0, MUTANT_S: 27 },
   { guard: 'tests/tower-window.mjs', PLAIN_S: 208, START_S: 40, CONTROL_S: 208, MUTANT_S: 9.5 },
 ];
 

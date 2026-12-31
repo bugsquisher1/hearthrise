@@ -261,7 +261,8 @@ export const tookIn = (results) => Object.fromEntries(results.filter((r) => !r.n
 /* A proof this long fills a machine alone, and its own job runs it three at a time (client-guards-7). One at a time, hunt-scene-live --mutate was
    stopped at 80 minutes in four looks running, so nobody had judged it (52536719418). Three at a time it took 70 minutes once and passed 80 the next time (52760642758): four, and 90. Pure. */
 const BATCHED_S = 1800;
-export const batchesFor = (r) => (r.proof && r.s >= BATCHED_S ? { HR_MUTANT_BATCHES: '4' } : {});
+/* each half of hunt-scene-live too, whatever it was last timed at: it has the machine to itself (GREEDY) */
+export const batchesFor = (r) => (r.proof && (r.s >= BATCHED_S || /\btests\/hunt-scene-live\.mjs --mutate/.test(r.cmd || '')) ? { HR_MUTANT_BATCHES: '4' } : {});
 
 async function runOne(r, dir, timeoutMs) {
   const [file, ...args] = r.cmd.split(/\s+/);

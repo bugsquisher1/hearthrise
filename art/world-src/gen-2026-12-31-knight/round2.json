@@ -8,7 +8,7 @@
    "seed": 4101,
    "est": 6,
    "style": {
-    "file": "styles/santa_sword.png",
+    "file": "styles/santa_sword_48.png",
     "w": 48,
     "h": 48,
     "use": "Match only the pixel art style: the body size in pixels, the amount of detail, the clean dark single outline, hard flat shades and the camera angle. Do not copy the character, its clothes or its weapons."
@@ -21,9 +21,9 @@
    "seed": 4105,
    "est": 6,
    "style": {
-    "file": "round/knight_a.png",
-    "w": 64,
-    "h": 64,
+    "file": "styles/knight_a_52.png",
+    "w": 52,
+    "h": 52,
     "use": "The same knight in the same pixel art style: the same steel, crest, shield with its gold flame, blue cloth and sword, the same dark single outline and flat hard shades. Draw that knight again smaller, with a slightly bigger head and shorter legs, so the whole figure fits this picture."
    }
   }

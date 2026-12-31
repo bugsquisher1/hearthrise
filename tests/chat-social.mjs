@@ -399,7 +399,7 @@ async function rejoins(M, fail) {
 async function pureRules(M) {
   const fails = [];
   const fail = (m) => fails.push(m);
-  const { lineOf, partsOf, bodyOf } = M.lines;
+  const { lineOf, partsOf, bodyOf, drawnParts, findParts } = M.lines;
   // CW-PARTY (friends playthrough 2026-12-13 F13): inside a party Chat opens on Party, once a party; a tab picked after stands, and out of a party Global
   {
     const tabs = (party) => ['global', ...(party ? ['party'] : []), 'system'].map((id) => ({ id }));
@@ -531,6 +531,9 @@ async function pureRules(M) {
     const rp = rare && rare.parts.find((x) => x.piece);
     if (said2(rare) !== 'Mira found a Rare: <rare:mithril_sword> (File Breaker I).' || !rp || JSON.stringify(rp.piece) !== JSON.stringify({ rarity: 'rare', base: 'mithril_sword', traits: [{ id: 'file_breaker', rank: 1 }], signature: null }))
       fail('WN-2 a dropped Rare\'s notice reads ' + JSON.stringify(rare && rare.parts));
+    /* the link names the Traits, so the drawn line does not list them again (a fresh player, 2026-12-31) */
+    const once = said2({ parts: drawnParts(rare.parts) }), own = said2({ parts: drawnParts(findParts('Mira', { rarity: 'rare', base: 'mithril_sword', traits: [{ id: 'file_breaker', rank: 1 }] })) });
+    if (once !== 'Mira found a Rare: <rare:mithril_sword>.' || own !== once) fail('WN-2 the Trait is said twice: ' + JSON.stringify([once, own]));
     const two = lineOf(row({ channel: 'system', from_name: 'Mira', from_level: null, from_weapon: null, body: 'found a Very Rare: [[very_rare:mithril_sword]] ([[trait:file_breaker:2]] · [[trait:no_such_trait:2]]).' }));
     if (said2(two) !== 'Mira found a Very Rare: <very_rare:mithril_sword> (File Breaker II · no such trait II).' || two.parts.find((x) => x.piece).piece.traits.length !== 1)
       fail('WN-2 a Very Rare\'s notice (one Trait this build does not know) reads ' + JSON.stringify(two && two.parts));

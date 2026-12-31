@@ -96,7 +96,7 @@ const leechHeld = (cs) => (bagOf(cs) || []).concat(bankOf(cs) || []).some((r) =>
 const TREES = [...FOLLOW_TREE, inWin('talents', '.itl-auto[data-on="false"]:not([disabled])'), inWin('talents', '[data-pop="auto"][aria-expanded="false"]')];
 const STOP = inWin('hunts', '.hw-enter-holds > div:not([hidden]) [data-hs-act="stop-jobs"]:not([disabled])');
 /* the presses inside the quest's own window, deepest first; one not here goes its tutorial row's own way (./launcher-coach.js ringPlan) */
-const INSIDE = Object.freeze({ rare: [inWin(REPORT, 'button[data-step="equip"]:not([disabled])')], bar: [inWin(CFG, ':has([data-x="pick"][data-type="ability"][aria-selected="true"]) [data-x="save"]:not([disabled])'), inWin(CFG, '[data-x="pick"][data-type="ability"][aria-selected="false"]:not(.is-held):not([disabled])'), inWin(CFG, '[data-x="tab"][data-tab="spells"][aria-selected="false"]')],
+const INSIDE = Object.freeze({ rare: [inWin(REPORT, 'button[data-step="equip"]:not([disabled])')], bar: [inWin(CFG, ':has([data-x="pick"][data-type="ability"][aria-selected="true"]:not(.is-locked)) [data-x="save"]:not([disabled])'), inWin(CFG, '[data-x="pick"][data-type="ability"][aria-selected="false"]:not(.is-held):not(.is-locked):not([disabled])'), inWin(CFG, '[data-x="tab"][data-tab="spells"][aria-selected="false"]')],
   meal: ordered('cooking', FIRST_MEAL, FIRST_BATCH), fish: ordered('fishing', 'fish_b0', 100), cook: ordered('cooking', FIRST_MEAL, 100), farm: [inWin('farm', '[data-hs-act="tend"]:not([disabled])')], talents: TREES, mine: ordered('mining', 'rune_stone_b0', 100), craft: ordered('runecutting', BLANK, 100), loadout: [inWin('hunt-prep', '[data-hs-act="save"].is-primary:not([disabled])'), inWin('hunt-prep', '[data-coach-hook="setup-save"]:not([disabled])')], chest: [inWin('tower', ':is([data-hs-act="ic-open"], [data-hs-act="chest-use"]):not([disabled])'), tabOf('tower', 'chest')],
   risk: [inWin('hunts', '[data-hs-act="limit"][data-to="25"]:not([disabled])'), pick('meadowbrook_thicket')],
   ratking: [inWin('hunts', '[data-hs-act="call-now"]:not([disabled])'), inWin('hunts', ':has(.hw-hunt[data-hunt="' + SEWER + '"][aria-selected="true"]) .hw-hd-tab[data-tab="boss"][aria-selected="false"]'), pick(SEWER), STOP],
@@ -187,7 +187,7 @@ function openCard(ctx, q, top, stand) {
   if (row && led && !uiIron(ctx.doc) && !(here && (q.id === 'talents' || q.id === 'tower' || q.id === 'meal'))) return { ...led, ...base(q, here), text: here ? olderText(q, base(q, here).text) : base(q).text, id: row.id, part: here ? 'in' : top === coachWindow(led) ? 'way' : undefined };
   /* the hero on screen has two already (a healer starts with three): the way starts at one who has not */
   const short = q.id === 'bar' && !here && (barAbilities(ctx.character) || []).length > 1 ? ctx.peers().find((p) => (barAbilities(p) || []).length < 2) : null;
-  if (short) return { ...base(q), part: 'hero', rings: tabOfHero(short) };
+  if (short) return { ...base(q), part: 'hero', text: t('quests.one_bar_hero', { name: nameOf(short) || '' }), rings: tabOfHero(short) };
   /* the hero on screen has no Talent Point and another has: Auto-Allocate would do nothing (reviewed 2026-12-29: a notice had switched the hero, and the ring stood on a dead button) */
   const rich = q.id === 'talents' && !spare(ctx.character) ? ctx.peers().find((p) => p.slot !== ctx.character.slot && spare(p) > 0) : null;
   if (rich) return { ...base(q, here), part: 'hero', win: here ? top : undefined, near: here, text: t('quests.one_talents_hero', { name: nameOf(rich) || '' }), rings: tabOfHero(rich) };
@@ -195,7 +195,7 @@ function openCard(ctx, q, top, stand) {
   const words = base(q, here);
   if (here && !uiIron(ctx.doc)) words.text = olderText(q, words.text);
   /* an ability picked and not saved: when it is used is the choice the step is about, where it has one (./windows/action-iron/when.js draws the two) */
-  if (here && q.id === 'bar') { const picked = ctx.doc.querySelector('.cfa-foot [data-x="save"]:not([disabled])') && ctx.doc.querySelector(inWin(CFG, '[data-x="pick"][data-type="ability"][aria-selected="true"]')), ability = picked && (ABILITIES[picked.getAttribute('data-id')] || {}).n; if (ability) words.text = say(q, ctx.doc.querySelector('.cfa-way') ? '_when' : '_save', { ability }); }
+  if (here && q.id === 'bar') { const picked = ctx.doc.querySelector('.cfa-foot [data-x="save"]:not([disabled])') && ctx.doc.querySelector(inWin(CFG, '[data-x="pick"][data-type="ability"][aria-selected="true"]:not(.is-locked)')), ability = picked && (ABILITIES[picked.getAttribute('data-id')] || {}).n; if (ability) words.text = say(q, ctx.doc.querySelector('.cfa-way') ? '_when' : '_save', { ability }); }
   /* never the ability already on the bar (reviewed 2026-12-28: on a phone it is the only row in sight, and a second copy shares its cooldown) */
   if (here && q.id === 'bar') way = way.map((r) => (r.includes('[aria-selected="false"]:not(.is-held)') ? r + (barAbilities(ctx.character) || []).map((a) => ':not([data-id="' + a + '"])').join('') : r));
   /* a party back from a long hunt is past the Rat King: the board's own first task (reviewed 2026-12-28) */
@@ -276,11 +276,17 @@ function hear(ctx, quests) {
   Promise.resolve(cs.load()).catch(() => {});
 }
 
+/** The places to see whose window stands open now, onto `seen`: with First Steps done too, where no quest leads (a fresh player, 2026-12-31: the Bestiary opened from the Book, and its quest went on asking). */
+export function sawPlaces(ctx, quests, seen) {
+  const at = topOf(ctx.wm);
+  for (const { id, done } of quests.open) { const { win, tab } = QUEST_BY_ID[id]; if (seenFirst(id) && done && (at === win || (ALSO_IN[id] || []).includes(at)) && (!tab || ctx.doc.querySelector(inWin(win, '[data-tab="' + (tab === 'bestiary' && !uiIron(ctx.doc) ? 'grounds' : tab) + '"][aria-selected="true"]')))) seen.add(id); }
+}
+
 export function questCard(ctx, quests, o, usual) {
   hear(ctx, quests);
-  const card = cardNow(ctx, quests, o, usual), at = topOf(ctx.wm);
+  const card = cardNow(ctx, quests, o, usual);
   /* a place the player opened without the quest's View counts too (reviewed 2026-12-29: the Bestiary had been read, and the quest paid nothing) */
-  for (const { id, done } of o.seen ? quests.open : []) { const { win, tab } = QUEST_BY_ID[id]; if (seenFirst(id) && done && (at === win || (ALSO_IN[id] || []).includes(at)) && (!tab || ctx.doc.querySelector(inWin(win, '[data-tab="' + (tab === 'bestiary' && !uiIron(ctx.doc) ? 'grounds' : tab) + '"][aria-selected="true"]')))) o.seen.add(id); }
+  if (o.seen) sawPlaces(ctx, quests, o.seen);
   if (card && card.claim && o.seen && seenFirst(card.quest.id)) o.seen.add(card.quest.id);   // seen: the lists offer its Claim from now on
   return card && card.quest && !quests.step ? { ...card, step: false } : card;
 }
@@ -314,7 +320,7 @@ function cardNow(ctx, quests, o, usual) {
   if (out && lead && q === lead) return !top && callsHome(ctx, h) ? { ...base(q), id: 'quest_home', text: t('quests.rare_back'), rings: LEAVE } : usual();
   if (out && !q && !top && callsHome(ctx, h) && bareLeads(ctx, quests, o)) return { ...base(bareLeads(ctx, quests, o)), id: 'quest_home', title: t('quests.armor_t'), text: t('quests.armor_back'), rings: LEAVE };
   if (out) {
-    if (q && def.visit && q.id === o.followed) { if (q.done && top === def.win) return claimCard(ctx, q, top); if (!top) return openCard(ctx, q, top, o.stand); }   // a place to see is seen from a hunt too
+    if (q && def.visit && q.id === o.followed) { if (q.done && (top === def.win || (!top && o.seen && o.seen.has(q.id)))) return claimCard(ctx, q, top); if (!top) return openCard(ctx, q, top, o.stand); }   // a place to see is seen from a hunt too
     /* the lesson hunt may start a step early, with the second ability still to pick or its Claim waiting in town: the way home comes all the same
        (reviewed 2026-12-29: a player on a phone stood in The Sewer with no goal and no end, and would have quit) */
     const lesson = !!q && h.huntId === SEWER && (q.id === 'sewer' || q.id === 'bar');

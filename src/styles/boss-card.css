@@ -6,6 +6,7 @@
 :root[data-ui="iron"]:has(.bc:not([hidden])) .hi-medal > :is(.hi-name, .hi-xp), :root[data-ui="iron"]:has(.bc:not([hidden], .is-out)) .ht-bar { visibility: hidden; }
 :root[data-ui="iron"] .bc.is-out { top: 160px; }   /* the health bar of what is being fought stands at 90 to 152 */
 :root[data-ui="iron"]:has(.bc.is-out:not([hidden])) .hs-boss { visibility: hidden; }   /* the card says it */
+:root[data-ui="iron"]:has(.bc:not([hidden])) .hw-alert[data-kind="rare"] { visibility: hidden; }   /* his Rare is on his card: its own notice lay over the card's words (a fresh player, 2026-12-31) */
 :root[data-ui="iron"] .bc > header { position: relative; z-index: 1; display: grid; justify-items: center; width: 576px; }
 :root[data-ui="iron"] .bc-face { position: relative; z-index: 1; display: grid; place-items: center; width: 88px; height: 88px; margin-bottom: -14px; background: url('../../assets/ui/iron/kit/sock-eq-1.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .bc-face > img { width: 64px; height: 64px; object-fit: contain; image-rendering: pixelated; }

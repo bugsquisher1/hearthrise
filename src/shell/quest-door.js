@@ -80,7 +80,12 @@ function readAgain(ctx) {
 export function questCoach(ctx, o) {
   const usual = () => o.stand(ctx, o.usual(ctx));
   const own = questsOf(ctx.character);
-  if (!own || (!own.led && !own.open.some((q) => q.id === followed))) return usual();   // an older account
+  if (!own || (!own.led && !own.open.some((q) => q.id === followed))) {
+    /* no quest leads: a place the player opens by itself still counts */
+    if (own && own.open.some((q) => seenFirst(q.id) && q.done && !seen.has(q.id))) { if (body) body.sawPlaces(ctx, own, seen); else ask(); }
+    keepSeen(ctx);
+    return usual();
+  }
   readAgain(ctx);
   const quests = questsOf(ctx.character, ctx.peers());
   if (!body) { ask(); return quests.step === 1 ? usual() : null; }   // the first hunt's cards are the coach's own

@@ -372,6 +372,11 @@ function run(x) {
     const back = hero({ level: 9, quests: Q(ids, open('hearth', true)) }), n = () => rewardsReady(back).length, cold = n();
     back.record = { residue: { placesSeen: ['hearth'] } };
     ok('Q-49', cold === 0 && n() === 1, 'a place seen has a Claim, and the report counts ' + JSON.stringify([cold, n()])); }
+  { /* Q-50: a place followed, seen and shut again keeps its Claim over the next hunt, never its instructions again */
+    const out = at(Q(ids, open('training', true)), { hunt: { session_id: 'a', hunt_id: 'meadowbrook_thicket', ended: false }, followed: 'training', seen: new Set(['training']) });
+    ok('Q-50', out && out.claim === true, 'a place seen is explained again in a hunt: ' + JSON.stringify(out));
+    /* an ability the hero has not learned is never told as in use, nor its Save rung */
+    ok('Q-50', [].concat(at(Q(ids.slice(0, 1), open('bar')), { top: ['configure-action'], drawn: ['nothing'] }).rings).every((r) => !r.includes('data-type="ability"') || r.includes(':not(.is-locked)')), 'the ring stands on a locked ability'); }
   const read = at(Q(ids, open('hearth', true)), { followed: 'hearth', seen: new Set(['hearth']) });
   ok('Q-16', read.claim === true, 'a place seen loses its Claim when its window is shut');
   const slow = hero({ level: 6, quests: Q(five, open('meal')) }), cook1 = hero({ level: 6, quests: Q(five, open('meal', true)) }), ahead = hero({ level: 6, quests: Q(ids.slice(0, 6), open('gear')) });
@@ -553,6 +558,13 @@ if (process.argv.includes('--selftest')) {
   process.exit(missed ? 1 : 0);
 }
 const bad = run(real);
+{ /* Q-50: First Steps done, no quest leads: Training opened by the player, not through its quest's View, counts all the same (a fresh player, 2026-12-31, with the Bestiary) */
+  const cs = hero({ level: 12, quests: Q(FIRST_STEPS.map((q) => q.id), open('training', true)) }), at50 = { character: cs, peers: () => [cs], wm: { openIds: () => ['training'], isOpen: (w) => w === 'training', rows: () => SHELL_WINDOWS },
+    doc: { documentElement: { dataset: { ui: 'iron' }, getAttribute: () => 'iron' }, querySelector: () => null, querySelectorAll: () => [] } }, q50 = questsOf(cs).open.find((q) => q.id === 'training');
+  const before = claimHere(q50), go = () => questCoach(at50, { tips: true, stand: (_c, card) => card, usual: () => null });
+  for (let i = 0; i < 40 && !claimHere(q50); i++) { go(); await new Promise((r) => setTimeout(r, 25)); }
+  if (before || !claimHere(q50)) bad.push('Q-50 a place the player opened by itself is asked for again: ' + JSON.stringify([before, claimHere(q50)]));
+}
 for (const b of bad) console.error('✗ ' + b);
 if (!bad.length) console.log('✓ quests: ' + QUESTS.length + ' quests, the server\'s rows, First Steps, older accounts untouched, the card');
 process.exit(bad.length ? 1 : 0);

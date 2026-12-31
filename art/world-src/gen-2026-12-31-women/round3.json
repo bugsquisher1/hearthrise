@@ -1,0 +1,44 @@
+{
+ "tail": "Full body game hero sprite standing still, facing straight toward the viewer, feet at the bottom of the picture. Fully dressed for war in thick practical clothes, nothing bare but the face and hands. Grim and grounded for a dark fantasy medieval game, serious, weathered, never cute, never pretty and never a toy. High three quarter view from above, light from the upper left, crisp hard pixels, one dark outline, clear flat shades with hard edges, high contrast, a strong clear shape at tiny size. Plain empty background, no glow, no sparks, no ground, no ground shadow, no text.",
+ "jobs": {
+  "javelin_a": {
+   "description": "A seasoned spear hunter woman, a grown woman with a proud weathered dark brown face, black hair in many tight thin braids pulled straight back from the forehead and tied high behind the head, falling behind the shoulders, no helmet, a gray wolf pelt worn over both shoulders with its fur collar, a coat of dark steel scale armor over the chest with chain mail sleeves, a broad brown leather belt with a bronze buckle, a heavy pleated teal wool war skirt down to the knees over leather greaves, brown leather boots, two spare javelins showing over one shoulder. In one hand one long wooden javelin with a steel head held upright beside her with its foot on the ground, the whole javelin in view. On the other arm one round wooden shield with a teal painted rim and an iron boss in the middle, facing the viewer.",
+   "w": 48,
+   "h": 48,
+   "seed": 4840,
+   "est": 6,
+   "style": {
+    "file": "styles/knight_woman.png",
+    "w": 38,
+    "h": 41,
+    "use": "The knight she fights beside, for the drawing style only: the same pixel art, the same body height in pixels, the same narrow build, the same single dark outline, hard flat shades and camera angle. This is another woman in other clothes with other weapons: no sword, no kite shield, no steel plate, no red braid."
+   }
+  },
+  "javelin_b": {
+   "description": "A seasoned spear hunter woman, a grown woman with a proud weathered dark brown face, black hair cropped short at the sides with one thick braid along the top falling behind the shoulders, no helmet, a gray wolf pelt worn over both shoulders with its fur collar, a coat of dark steel scale armor over the chest with chain mail sleeves, a broad brown leather belt with a bronze buckle, a heavy pleated teal wool war skirt down to the knees over leather greaves, brown leather boots, two spare javelins showing over one shoulder. In one hand one long wooden javelin with a steel head held upright beside her with its foot on the ground, the whole javelin in view. On the other arm one round wooden shield with a teal painted rim and an iron boss in the middle, facing the viewer.",
+   "w": 48,
+   "h": 48,
+   "seed": 4841,
+   "est": 6,
+   "style": {
+    "file": "styles/knight_woman.png",
+    "w": 38,
+    "h": 41,
+    "use": "The knight she fights beside, for the drawing style only: the same pixel art, the same body height in pixels, the same narrow build, the same single dark outline, hard flat shades and camera angle. This is another woman in other clothes with other weapons: no sword, no kite shield, no steel plate, no red braid."
+   }
+  },
+  "javelin_c": {
+   "description": "A seasoned spear hunter woman, a grown woman with a proud weathered dark brown face, black hair in many tight thin braids pulled straight back from the forehead and tied high behind the head, falling behind the shoulders, no helmet, a gray wolf pelt worn over both shoulders with its fur collar, a coat of dark steel scale armor over the chest with chain mail sleeves, a broad brown leather belt with a bronze buckle, a heavy pleated teal wool war skirt down to the knees over leather greaves, brown leather boots, two spare javelins showing over one shoulder. In one hand one long wooden javelin with a steel head held upright beside her with its foot on the ground, the whole javelin in view. On the other arm one round wooden shield with a teal painted rim and an iron boss in the middle, facing the viewer.",
+   "w": 48,
+   "h": 48,
+   "seed": 4842,
+   "est": 6,
+   "style": {
+    "file": "styles/knight_woman.png",
+    "w": 38,
+    "h": 41,
+    "use": "The knight she fights beside, for the drawing style only: the same pixel art, the same body height in pixels, the same narrow build, the same single dark outline, hard flat shades and camera angle. This is another woman in other clothes with other weapons: no sword, no kite shield, no steel plate, no red braid."
+   }
+  }
+ }
+}

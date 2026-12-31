@@ -2,7 +2,7 @@
 // The cap counts every round's note (CAP). A still on disk is never drawn again, and a job already paid for is fetched, not posted twice.
 import { call, poll, balance, palette, save, bytes } from './plx.mjs';
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
-const CAP = 110, /* the five standing pictures, all rounds together */ [file, only] = process.argv.slice(2), R = JSON.parse(readFileSync(file, 'utf8')), dir = file.replace(/\.json$/, ''), NOTE = `${dir}/note.json`;
+const CAP = 110, /* the six standing pictures, all rounds together */ [file, only] = process.argv.slice(2), R = JSON.parse(readFileSync(file, 'utf8')), dir = file.replace(/\.json$/, ''), NOTE = `${dir}/note.json`;
 mkdirSync(dir, { recursive: true });
 const read = (f) => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : {}), note = read(NOTE), pal = palette(), keep = () => writeFileSync(NOTE, JSON.stringify(note, null, 1) + '\n');
 const others = readdirSync('.', { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== dir).flatMap((d) => { const n = read(`${d.name}/note.json`); return Object.values(n.calls || n); });

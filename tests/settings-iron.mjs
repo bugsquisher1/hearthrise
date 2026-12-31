@@ -26,6 +26,8 @@
 //         when the account is linked, when the page is left, and when the server says no
 //   ST-14 the team's switch and the player's own: turned on for everyone (status.json `ui`), a computer opens the new interface at once,
 //         whatever it picked before, and is offered no other; turned off for everyone, a page in play is today's within a check, and says nothing of a choice
+//   ST-17 the sample fight's words stand in its picture and never cross: a whole round of it, in three languages, at both text sizes (they were drawn under
+//         the picture and cut away, and Portuguese "Sangramento ×3" ran over the "38", 2026-12-31)
 //   ST-7  the switch off: the live window as it was, and the new sheet and body never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
@@ -531,6 +533,27 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
+    if (runs('ST-17')) for (const lang of ['en', 'pt-BR', 'pl-PL']) {
+      const { ctx, page, up } = await open({ viewport: SIZES[0], shippedFonts: true, mutateEnv: town, before: async (pg) => { await iron(pg); await pg.addInitScript((l) => { if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang); } });
+      if (!up || !(await openSettings(page))) fails.push('ST-17 Settings did not open in ' + lang);
+      else for (const large of [false, true]) {
+        await cat(page, 'access');
+        await page.$eval(W + '[data-sid="text.size"]', (e, v) => { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }, large ? 'large' : 'normal');
+        const r = await page.evaluate(async (q) => {
+          const over = new Set(), words = new Set(), box = document.querySelector(q + '.si-preview'), view = box.getBoundingClientRect();
+          for (const end = performance.now() + 5600; performance.now() < end;) {
+            await new Promise((k) => requestAnimationFrame(k));
+            const all = [...box.querySelectorAll('div > span')].map((e) => [e.textContent, e.getBoundingClientRect()]);
+            for (const [i, [a, p]] of all.entries()) { words.add(a); if (p.left < view.left - 1 || p.right > view.right + 1 || p.top < view.top - 3 || p.bottom > view.bottom) over.add(a + ' out of the picture'); for (const [b, o] of all.slice(i + 1)) if (Math.min(p.right, o.right) - Math.max(p.left, o.left) >= 3 && Math.min(p.bottom, o.bottom) - Math.max(p.top, o.top) >= p.height / 2) over.add(a + ' over ' + b); }
+          }
+          return { over: [...over], words: words.size, large: box.classList.contains('is-large') };
+        }, W);
+        if (r.words < 10 || r.large !== large) fails.push('ST-17 CONTROL ' + lang + ': ' + JSON.stringify(r));
+        if (r.over.length) fails.push('ST-17 ' + lang + (large ? ' large' : '') + ': ' + r.over.join(', '));
+      }
+      await ctx.close();
+    }
+
     if (runs('ST-7')) {
       const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: town });
       if (!up || !(await openWin(page, 'Escape', 'settings'))) fails.push('ST-7 CONTROL: the live Settings did not open');
@@ -565,6 +588,8 @@ const MUTANTS = [
   ['ST-14 a computer that went back to the old interface stays on it', 'src/render/ui-skin.js', "return pick === 'off' && asks(win, COMPUTER_QUERY) ? '' : pick;", 'return pick;'],
   ['ST-14 a computer is offered the old interface', 'src/render/ui-style.js', '!asks(win, COMPUTER_QUERY) && ', ''],
   ['ST-14 a pick is read and never kept', 'src/shell/settings-model.js', "  if (b.store === 'style') return setStyle(ctx.doc.defaultView, value);\n", ''],
+  ['ST-17 every word of the sample fight starts at one height', 'src/shell/windows/settings-iron/preview.js', 'foot - tall) - up + low;', 'foot - tall) - up;'],
+  ['ST-17 the words are drawn under the picture', 'src/styles/iron-settings.css', '.si-preview > div { position: absolute; inset: 0; }', '.si-preview > div { }'],
   ['ST-7 the new Settings is drawn for everyone', 'src/shell/windows/settings.js', 'if (ctx && uiIron(ctx.doc)) return', 'if (ctx) return'],
 ];
 

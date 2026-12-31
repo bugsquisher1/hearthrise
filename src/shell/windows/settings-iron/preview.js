@@ -19,10 +19,10 @@ import { breathAt } from '../../../render/motion.js';
 
 const ROUND = 5200, W = 300, GROUND_T = 20;
 const HIGH = Object.freeze({ combat: 85, access: 85, effects: 95 });
-/* [what it is, when, words, over whom, its color (--world-float-*), how long]; ally: the other hero of the party, foe+: the ally's blow on the monster */
-const WORDS = () => [['ability', 150, t('setwin.pv_strike'), 'hero', 'ability'], ['dealt', 420, '38', 'foe', 'hit'], ['bleed_badge', 420, t('setwin.pv_bleed', { n: 3 }), 'side', 'hurt', 3000], ['dealt', 900, '27', 'foe+', 'hit'],
-  ['taken', 1500, '12', 'hero', 'hurt'], ['heal', 1900, '+18', 'ally', 'heal'], ['heal', 2450, '+24', 'hero', 'heal'], ['ability', 2700, t('setwin.pv_mend'), 'ally', 'ability'], ['supply', 2850, t('setwin.pv_mp', { n: 30 }), 'hero', 'supply'],
-  ['dealt', 3300, '61', 'foe', 'crit'], ['xp', 3650, t('setwin.pv_xp', { n: 64 }), 'foe', 'xp'], ['xp', 3850, t('setwin.pv_xp', { n: 64 }), 'ally', 'xp'], ['loot', 4050, gold(14), 'foe', 'loot'], ['level', 4150, t('setwin.pv_level', { n: 24 }), 'hero', 'xp']];
+/* [what it is, when, words, over whom, its color (--world-float-*), how long, how much lower it starts: words that share a moment never cross]; ally: the other hero of the party, foe+: the ally's blow on the monster */
+const WORDS = () => [['ability', 150, t('setwin.pv_strike'), 'hero', 'ability'], ['dealt', 420, '38', 'foe', 'hit'], ['bleed_badge', 420, t('setwin.pv_bleed', { n: 3 }), 'side', 'hurt', 3000, 10], ['dealt', 900, '27', 'foe+', 'hit'],
+  ['taken', 1440, '12', 'hero', 'hurt', 0, 10], ['ability', 1160, t('setwin.pv_mend'), 'ally', 'ability'], ['heal', 1900, '+18', 'ally', 'heal', 0, 10], ['heal', 2450, '+24', 'hero', 'heal'], ['supply', 2950, t('setwin.pv_mp', { n: 30 }), 'hero', 'supply', 0, 10],
+  ['dealt', 3300, '61', 'foe', 'crit'], ['xp', 3650, t('setwin.pv_xp', { n: 64 }), 'foe', 'xp', 0, 10], ['xp', 3960, t('setwin.pv_xp', { n: 64 }), 'ally', 'xp'], ['loot', 4050, gold(14), 'foe', 'loot', 0, 20], ['level', 4150, t('setwin.pv_level', { n: 24 }), 'hero', 'xp', 0, 10]];
 
 /* the two foes, both the Cobalt Delvings': [sprite, how high the words over it stand] */
 /** @type {readonly [string, number][]} */
@@ -131,11 +131,11 @@ export function mountPreview(box, ctx) {
         fxAt('fx_level_up', 4150, hx, foot, 1, true);
         if (show === 'effects') return;
         const mine = val('text.from') === 'me';
-        for (const [type, from, words, who, color, long] of said) {
+        for (const [type, from, words, who, color, long, low = 0] of said) {
           const age = T - from, ally = who === 'ally' || who === 'foe+';
           if (age < 0 || age > (long || 1000) || (mine && ally) || !floatShown(ctx.character, type, target)) continue;
-          const up = long ? 0 : Math.floor(Math.min(1, age / 700) * 13);
-          const x = who === 'ally' ? ax : who === 'foe+' ? fx + 14 : who === 'side' ? fx + 24 : who === 'hero' ? hx : fx, y = (who === 'ally' ? foot - 50 : who === 'hero' ? foot - 42 : foot - tall) - up;
+          const up = long ? 0 : Math.floor(Math.min(1, age / 700) * 6);
+          const x = who === 'ally' ? ax + 6 : who === 'foe+' ? fx + 14 : who === 'side' ? fx + 16 : who === 'hero' ? hx : fx, y = (who === 'ally' || who === 'hero' ? foot - 42 : foot - tall) - up + low;
           texts.push('<span class="is-' + color + (age > 800 && !long ? ' is-going' : '') + '" style="left:' + Math.round(x * 2) + 'px;' + 'top:' + y * 2 + 'px">' + esc(words) + '</span>');
         }
       });

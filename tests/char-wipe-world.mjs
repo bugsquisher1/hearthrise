@@ -112,6 +112,8 @@ async function main() {
     if (await tab2.$('[data-app="play"]')) await tab2.click('[data-app="play"]');
     await tab2.waitForSelector('.hs-launchers');
 
+    const shown0 = await page.evaluate(() => Object.keys(sessionStorage).map((k) => [k, sessionStorage.getItem(k)]).filter((r) => /"viewed":0/.test(r[1])));
+
     /* WW-2: closed, as production is; the allowlist as the five accounts are */
     await db.query(`insert into public.hr_access_allowlist (user_id, note) values ($1, 'char-wipe-world: played')`, [me]);
     await db.query(`update public.hr_flags set enabled = true where key = 'closed_mode'`);
@@ -125,7 +127,8 @@ async function main() {
       JSON.stringify({ ...after, fresh }));
 
     /* WW-5, first: the reload with the tab's own record still saying "hero 0, shown". */
-    const record = await page.evaluate(() => Object.keys(sessionStorage).map((k) => k + '=' + sessionStorage.getItem(k)).filter((s) => /"viewed":0/.test(s)).length);
+    await page.evaluate((rows) => { for (const [k, v] of rows) sessionStorage.setItem(k, v); }, shown0);   // a slow machine's page has seen the wipe and dropped it by now
+    const record = shown0.length;
     await p.reload();
     await page.waitForSelector('.id-create');
     await shot(page, 'characters-after');
@@ -167,7 +170,7 @@ async function main() {
     await shot(page, 'new-hero');
     const screen = await page.evaluate(() => ({ summary: !!document.querySelector('[data-hs-win="hunt-summary"]'), death: !!document.querySelector('[data-hs-win="death"]'), text: document.body.innerText }));
     const moved = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="chat"]'); return w ? w.style.transform || '' : ''; });
-    step('WW-6 the old name is free and a new hero in slot 0 gets the first screen a brand-new account gets; no summary, no death, no away line, nothing said', control && mine && mine.press && mine.text === control.text && !screen.summary && !screen.death && !/Offline Progress/.test(screen.text) && !SAYS_WHAT_HAPPENED.test(screen.text),
+    step('WW-6 the old name is free and a new hero in slot 0 gets the first screen a brand-new account gets; no summary, no death, no away line, nothing said', control && mine && mine.press === 'Recruit 3 Heroes' && mine.text === control.text && !screen.summary && !screen.death && !/Offline Progress/.test(screen.text) && !SAYS_WHAT_HAPPENED.test(screen.text),
       JSON.stringify({ control, mine, screen: { ...screen, text: screen.text.slice(0, 300) }, moved }));
 
     /* WW-7 */

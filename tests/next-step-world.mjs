@@ -68,7 +68,7 @@ try {
   await report.or(summary).first().waitFor({ timeout: 60000 });
   if (await report.isVisible()) await report.click();
   await page.waitForSelector('[data-hs-win="hunt-summary"]', { timeout: 60000 });
-  await page.waitForTimeout(2000);
+  await page.waitForFunction(() => /Sewer/.test(document.querySelector('[data-hs-win="hunt-summary"]').innerText), null, { timeout: 30000 }).catch(() => {});   // its own file comes with the first report
   const sum = await page.evaluate(() => document.querySelector('[data-hs-win="hunt-summary"]').innerText.replace(/\s+/g, ' '));
   const low = (await sql(`select min(level_xp)::int as xp, count(*)::int as n from public.player_state`))[0];
   step('NS-3 the Cellar is over for all four and the end card names The Sewer', !(await open()).length && low.n === 4 && low.xp > 0 && /Sewer/.test(sum), JSON.stringify(low) + ' ' + sum.slice(0, 300));
@@ -87,7 +87,7 @@ try {
   await press('[data-hs-open="hunts"]');
   const rec = await page.evaluate(() => (document.querySelector('[data-hs-win="hunts"]')?.innerText || '').replace(/\s+/g, ' '));
   const picked = await page.evaluate(() => document.querySelector('.hw-hunt.is-picked')?.dataset.hunt || '');
-  step('NS-6 Hunts recommends the Sewer and opens on it', /The Sewer Levels? [\d–]+ (In Range )?Recommended/.test(rec) && picked === 'millrace_sewer', picked + ' ' + rec.slice(0, 600));
+  step('NS-6 Hunts recommends the Sewer and opens on it', /The Sewer Level 5–9 Recommended/.test(rec) && picked === 'millrace_sewer', picked + ' ' + rec.slice(0, 600));
 
   await p.shot('hunts');
   for (let i = 0; i < 2; i++) {

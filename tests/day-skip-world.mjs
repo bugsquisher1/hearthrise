@@ -143,7 +143,7 @@ try {
   const level = Number((await sql('select public.hr_level_of($1, 0) as l', [uid]))[0].l);
   const status = await p.page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
   step('DS-4 a reload after the day lands in town on the server\'s day, at the Level the hunt\'s end left',
-    inTown && Math.abs(reloaded - Date.now()) < 5000 && /Havora Town Home/i.test(status) && level > 5 && new RegExp('(Lv\\.|Dayla) ' + level + '\\b').test(status), JSON.stringify({ inTown, level, reloaded, server: Date.now(), status: status.slice(0, 300) }));
+    inTown && Math.abs(reloaded - Date.now()) < 5000 && /Havora Town Home/i.test(status) && level > 5 && new RegExp('Dayla ' + level + '\\b').test(status), JSON.stringify({ inTown, level, reloaded, server: Date.now(), status: status.slice(0, 300) }));
   step('DS-4 no call the page made was refused across the day', refused.length === 0, refused.slice(0, 8).join(' | '));
   step('DS-4 no console errors', p.errors.length === 0, p.errors.slice(0, 5).join(' | '));
   await p.shot('reloaded');

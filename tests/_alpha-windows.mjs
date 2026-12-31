@@ -273,7 +273,7 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
 //       judges: { name prefix: (over, file) => fails } (a mutant so named is judged by a pure rule on a planted src, never the page) }
 const nameOf = (g) => g.guard.replace(/^tests\//, '').replace(/\.mjs$/, '');
 
-/** The plain run (and --pure, --shots <dir>). Exit code. */
+/** The plain run (and --pure, --shots <dir>, --only SI-2,SI-18: those page rules alone, and it says so). Exit code. */
 export async function plain(g, argv = process.argv) {
   const name = nameOf(g);
   const at = argv.indexOf('--shots');
@@ -281,10 +281,11 @@ export async function plain(g, argv = process.argv) {
   if (shots) await mkdir(shots, { recursive: true });
   const pureOnly = argv.includes('--pure');
   if (pureOnly && !g.pure) { console.log(name + ' --pure: no pure rules here (its rules are in the page)'); return 0; }
-  const fails = pureOnly || !g.checks ? await g.pure() : await g.checks(null, shots);
+  const only = argv.includes('--only') ? String(argv[argv.indexOf('--only') + 1] || '').split(',').filter(Boolean) : null;
+  const fails = pureOnly || !g.checks ? await g.pure() : await g.checks(null, shots, only ? { rules: only } : undefined);
   for (const f of fails) console.log('  ✗ ' + f);
   const tag = pureOnly ? ' --pure' : '';
-  console.log(fails.length ? name + tag + ': ' + fails.length + ' rule(s) RED' : name + tag + ': ' + (pureOnly ? 'the pure rules hold' : g.green) + (shots ? ' (shots in ' + shots + ')' : ''));
+  console.log(fails.length ? name + tag + ': ' + fails.length + ' rule(s) RED' : name + tag + ': ' + (pureOnly ? 'the pure rules hold' : only ? 'only ' + only.join(', ') + ' was played' : g.green) + (shots ? ' (shots in ' + shots + ')' : ''));
   return fails.length ? 1 : 0;
 }
 

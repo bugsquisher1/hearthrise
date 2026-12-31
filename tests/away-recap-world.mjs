@@ -256,7 +256,7 @@ try {
     const q = await enter('gatherer');
     const line = await cardOf(q, 30000);
     await q.shot('ar1-working');
-    step('AR-1 eight hours into a job are told', !!line && /Away 8h\b/.test(line) && /Tessel Catch Shrimp\. Time Remaining: 1h \d+m\b/.test(line) && !/hunt/i.test(line), line);
+    step('AR-1 eight hours into a job are told', !!line && /Away 8h\b/.test(line) && /Tessel Catch Shrimp\. Time Remaining: 1h \d+m\b/.test(line) && /Tessel has no Blessing\. It's free until Level 30\./.test(line) && !/hunt/i.test(line), line);   // its Next Step: what needs the player comes before "All heroes are busy."
     await q.close();
   }
 

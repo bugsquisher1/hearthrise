@@ -279,6 +279,18 @@ const collector = (left, wide) => (e) => {
   e.inventory = {}; e.hunt_presets = [{ preset: 0, name: 'Mill', gear: {}, pieces: { boots: PID(10) } }];
   e.pieces = { pieces: RARES.concat(wide ? Array.from({ length: 30 }, (_, i) => rareRow(20 + i, 'bronze_platelegs', 310 + i)) : []), sell_left: left, give_left: 3 };
 };
+/* the page reads its heroes again, as it does when the server has news of them */
+const reread = async (page) => {
+  await page.evaluate(async () => {
+    const { CharacterSession: C } = await import('/src/session/character-session.js' + new URL(document.querySelector('script[src*="boot.js"]').src).search), had = C.prototype.read, seen = new Set();
+    C.prototype.read = function (k) { seen.add(this); return had.call(this, k); };
+    window.dispatchEvent(new Event('resize')); await new Promise((ok) => setTimeout(ok, 1500));
+    C.prototype.read = had;
+    if (!seen.size) throw new Error('no hero was read');
+    await Promise.all([...seen].map((cs) => cs.load()));
+  });
+  await page.waitForTimeout(400);
+};
 async function manyRares(open, shot, fails) {
   const sq = (n) => W + '[data-good="piece:' + PID(n) + '"]', act = (a) => W + '[data-hs-act="' + a + '"]';
   const look = (page) => page.evaluate((w) => { const q = (x) => document.querySelector(w + x), say = (e) => (e ? e.innerText.replace(/\s+/g, ' ').trim() : '');
@@ -315,6 +327,20 @@ async function manyRares(open, shot, fails) {
       const r4 = await look(page);
       if (!/^Sell 2 Rares for 600 gp\?/.test(r4.foot)) fails.push('SI-18 two of one square ask ' + JSON.stringify(r4.foot));
       await go(act('confirm-no'));
+      /* a price the server moves under the question: it is asked again, never sold at a price nobody read (one Rare, and several) */
+      const sent0 = asks() + sent(s, 'hr_piece_sell').length;
+      for (const [n, from, to] of [['2', 600, 200], ['1', 200, 150]]) {
+        await go(act('amt') + '[data-n="' + n + '"]'); await go(act('sell-piece'));
+        const was = (await look(page)).foot;
+        s.env.pieces = { ...s.env.pieces, pieces: s.env.pieces.pieces.map((p) => ([PID(4), PID(5)].includes(p.id) ? { ...p, sell: to } : p)) };
+        await reread(page);
+        const now = (await look(page)).foot, yes = await page.$(act('confirm-yes'));
+        if (yes) await yes.click();
+        await page.waitForTimeout(300);
+        const last = asks() + sent(s, 'hr_piece_sell').length;
+        if (!was.includes('for ' + from + ' gp?')) fails.push('SI-18 CONTROL: ' + n + ' of the square ask ' + JSON.stringify(was));
+        if (yes || last !== sent0) fails.push('SI-18 the price moved from ' + from + ' to ' + to + ' gp under the question and it stands: ' + JSON.stringify([now, last]));
+      }
       /* Ctrl starts it, Shift takes the range and never the locked one */
       await go(act('back')); await go(sq(4), { modifiers: ['Control'] }); await go(sq(10), { modifiers: ['Shift'] });
       const r5 = await look(page);
@@ -488,6 +514,12 @@ async function checks(overrides, shots, opts) {
           await page.waitForTimeout(250);
           const lit = (await page.evaluate(LOOK, W)).fits.find((f) => f.lit);
           if (buys(s).length) fails.push('SI-2 picking a ware sent ' + JSON.stringify(buys(s)));
+          /* two of it cost twice as much everywhere the counter says a price: the Total, what is left, and the press */
+          const priced = async (n) => { await page.click(W + '.sp-qty [data-n="' + n + '"]'); await page.waitForTimeout(200);
+            return page.evaluate((w) => { const t = document.querySelector(w + '.sp-foot').innerText.replace(/\s+/g, ' '), g = (r) => Number(((r.exec(t) || [])[1] || 'NaN').replace(/,/g, ''));
+              return [g(/Total ([\d,]+) gp/i), g(/Gold Left ([\d,]+) gp/i), Number((/([\d,]+) gp/.exec(document.querySelector(w + '[data-hs-act="buy"]').textContent) || [])[1].replace(/,/g, ''))]; }, W); };
+          const two = await priced(2), one = await priced(1);
+          if (one.join() !== [390, one[1], 390].join() || two.join() !== [780, one[1] - 390, 780].join()) fails.push('SI-2 the Total, what is left and the press read ' + JSON.stringify({ one, two }) + ' for one and two at 390 gp');
           await page.click(W + '[data-hs-act="buy"]');
           await wait(page, () => false, null, 500);
           const b = buys(s);
@@ -622,6 +654,9 @@ const MUTANTS = [
   ['SI-18 no copy is kept for the hero who could wear it', 'src/shell/windows/shop-iron/spare-rares.js', '.length * places', '.length * 0'],
   ['SI-18 the other heroes are never opened', 'src/shell/windows/shop-iron/sell.js', "if (sales.pieces.length) openRest(ctx, 'shop');", ''],
   ['SI-18 a sale of many never says ten can be bought back', 'src/shell/buyback-note.js', 'n > BUYBACK_LINES', 'false'],
+  ['SI-2 the Total is one ware\'s price whatever the amount', 'src/shell/windows/shop-iron/counter.js', "[[t('stall.total'), gold(b.total), { tone: 'gold' }], short", "[[t('stall.total'), gold(o.price), { tone: 'gold' }], short"],
+  ['SI-18 a Rare whose price moved is sold unasked', 'src/shell/windows/shop-iron/sell.js', 's && !s.why && s.price === c.total ?', 's && !s.why ?'],
+  ['SI-18 several whose price moved are sold unasked', 'src/shell/windows/shop-iron/sell-rares.js', ' || list.reduce((n, p) => n + p.sell, 0) !== c.total) return null;', ') return null;'],
   ['SI-18 a locked Rare is picked', 'src/shell/windows/shop-iron/sell-rares.js', 'const open = (stack) => !stack.locked && stack.price !== null;', 'const open = () => true;'],
   ['SI-18 more is sent than the day has left', 'src/shell/windows/shop-iron/sell-rares.js', 'all.slice(0, sales.left)', 'all.slice()'],
   ['SI-18 a plain press opens the square while picking', 'src/shell/windows/shop-iron/sell-rares.js', 'view.rares || ctrl || shift', 'ctrl || shift'],

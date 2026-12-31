@@ -216,7 +216,7 @@ try {
   await page.keyboard.press('Enter');
   await page.waitForSelector('[data-hs-win="chat"] .hc-field', { timeout: 15000 });
   await page.click('[data-hs-win="chat"] [data-tab="system"]');
-  const heard = await page.waitForFunction(() => Array.from(document.querySelectorAll('[data-hs-win="chat"] .hc-line.is-system')).filter((l) => /The Weighhouse(?: Hall)? has its footings\./.test(l.textContent)).length === 1, null, { timeout: 15000 }).then(() => true, () => false);
+  const heard = await page.waitForFunction(() => Array.from(document.querySelectorAll('[data-hs-win="chat"] .hc-line.is-system')).filter((l) => /The Weighhouse Hall has its footings\./.test(l.textContent)).length === 1, null, { timeout: 15000 }).then(() => true, () => false);
   step('WW-5 the System tab says the town\'s line, once, naming no hero', heard, await textOf('[data-hs-win="chat"]'));
   await page.waitForTimeout(300);
   await p.shot('system-line');

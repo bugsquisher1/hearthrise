@@ -201,7 +201,7 @@ async function main() {
     await saidIs(gm.page, /Level raised/);
     await shot(gm.page, 'gm-granted');
     const mine = await sql(`select public.hr_level_of($1, 0) lv, (select gold::bigint from public.account_wallet where user_id = $1) g`, [gmId]);
-    const shows = await gm.page.waitForFunction(() => (document.querySelector('.hi-medal')?.getAttribute('aria-label') || document.body.innerText).match(/(?:Lv\.?|Level)\s*30\b/), null, { timeout: 15000 }).then(() => true, () => false);
+    const shows = await gm.page.waitForFunction(() => /^Level 30$/.test(document.querySelector('.hi-medal').getAttribute('aria-label')), null, { timeout: 15000 }).then(() => true, () => false);
     const realGold = await sql(`select gold::bigint g from public.account_wallet where user_id = $1`, [pId]);
     step('GW-6 gold and a Level land on the GM\'s own hero and show on its page; the player\'s purse is untouched', ownOnly && mine.lv === 30 && Number(mine.g) >= 75000 && shows && Number(realGold.g) < 75000, JSON.stringify({ ownOnly, mine, shows, realGold }));
 

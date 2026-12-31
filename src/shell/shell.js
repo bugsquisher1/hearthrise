@@ -149,7 +149,7 @@ export function mountShell(root, o) {
     goTo: opts.goTo || null,
     isPhone: () => phoneMq.matches, iron: () => uiIron(doc), styleOffered: () => styleOffered(doc.defaultView), reducedMotion, place: () => placeWidgets(),   // place: a widget that grew without a resize (the fight panel's fold, hud-room.js BAR_FOLD) asks for a pass
     now: () => host.performance.now(), passNow() { const at = host.performance.now(); if (passAt === null || !(at - passAt <= PASS_STALE_MS)) passAt = at; return passAt; }, // TR-9 (DISPLAY_TICK_MS)
-    show(id) { if (hud.row(id)) hud.setVisible(id, true); else wm.open(id); },
+    late: /** @type {null | (() => void)[]} */ (null), show(id) { if (hud.row(id)) hud.setVisible(id, true); else wm.open(id); },
   };
   ctx.menu = mountContextMenu(ctx, [shell, screen], () => menuProvidersOf(ctx));
 
@@ -219,7 +219,7 @@ export function mountShell(root, o) {
   }
 
   /* ── Widgets: shown, faded and placed from the layout ── */
-  function paintWidgets() {
+  function paintWidgets() { const late = ctx.late = [];   // what a widget measures or draws from the laid-out page waits till all are written: one layout, not one each (a hero switch, 25 ms)
     /* The window opacity follows the character's residue on every repaint (a Settings drag included). */
     applyPlayPrefs(ctx);
     doc.documentElement.toggleAttribute('data-first-fight', inCellar(ctx.character)); if (firstScreen(ctx, fightOn(opts))) host.queueMicrotask(() => wm.openAtStart((row) => startShut(ctx, row)));   // First Steps is done: Chat
@@ -249,7 +249,7 @@ export function mountShell(root, o) {
       paintMove(el, L, hud.isMoved(row.id));
       if (sized && !sized.watched.has(el)) { sized.watched.add(el); sized.ro.observe(el, { box: 'border-box' }); for (const p of el.querySelectorAll(BAR_PANELS)) sized.ro.observe(p); }
     }
-    placeWidgets();
+    ctx.late = null; for (const read of late) read(); placeWidgets();
   }
 
   /* A widget sits where its anchor puts it AT ITS SIZE NOW: a bottom-docked stack (the phone alerts)
@@ -465,11 +465,11 @@ export function mountShell(root, o) {
      comes first, and its "Hunt summary" button opens it (Tyler 2026-10-19). Here, not in the hunt bar: the bar leaves
      town with the hunt (huntUp). */
   const moment = bossMoment({ host: worldHud, open: () => queueMicrotask(() => openEnd(ctx, wm, uiIron(doc))) });
-  function followSummary() {
+  let endOwed = 0; function followSummary() {
     const cs = ctx.character;
     /* ...and a new hunt that starts closes the last one's (playtest v0.2.127: it stayed open over the next hunt) */
     if (cs && takeStarted(cs) && wm.isOpen('hunt-summary')) wm.close('hunt-summary');
-    if (cs && moment.ready(ctx) && (takeFresh(cs, ctx.peers()) || standOver(ctx)) && !deathPopupOf(cs) && !(wm.isOpen('death') && (!uiIron(doc) || deathSubject(ctx))) && !moment.holds(ctx)) queueMicrotask(() => openEnd(ctx, wm, uiIron(doc)));
+    if (cs && moment.ready(ctx) && (takeFresh(cs, ctx.peers()) || standOver(ctx)) && !deathPopupOf(cs) && !(wm.isOpen('death') && (!uiIron(doc) || deathSubject(ctx))) && !moment.holds(ctx) && !endOwed) endOwed = host.setTimeout(() => { endOwed = 0; openEnd(ctx, wm, uiIron(doc)); });   // a task of its own: opened inside the answer's, the whole screen was drawn twice in one frame (170 ms)
   }
   /* The display tick: components patch their clocks and play the timeline's due events. A hidden page patches nothing (nobody reads it). */
   function patchComponents() { passAt = host.performance.now();   // TR-9: the shared second moves first
@@ -585,7 +585,7 @@ export function mountShell(root, o) {
     menu: ctx.menu,
     destroy() {
       /* a hero switch closes no summary, only Close does (summaryClosedBy, onWm): the hunt bar stays the way back (QA pass 9) */
-      offDeaths(); offPlayCap(); offFaction(); offAway(); offGift(); offLoops(); offWm(); offAsks(); offHud(); offMoves(); phoneHud.destroy(); moment.destroy();
+      offDeaths(); offPlayCap(); offFaction(); offAway(); offGift(); offLoops(); offWm(); offAsks(); offHud(); offMoves(); phoneHud.destroy(); host.clearTimeout(endOwed); moment.destroy();
       if (sized) sized.ro.disconnect();
       ctx.menu.destroy();
       host.clearInterval(ticker);

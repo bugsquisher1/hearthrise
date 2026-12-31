@@ -235,7 +235,9 @@ export async function mountWorldPane(host, character, o) {
      in an alert burst). Every change of one task is painted once, as that task ends. */
   let queued = false, gone = false;
   const repaint = () => { queued = false; if (gone) return; if (runtime) runtime.sync(); shell.paint(); };
-  const offChar = character.subscribe(() => { if (!queued) { queued = true; queueMicrotask(repaint); } });
+  /* ...and never in the task that mounted it: the screen just drawn was drawn again in the same frame (a hero switch held 115 ms) */
+  let mounting = true; doc.defaultView.setTimeout(() => { mounting = false; });
+  const offChar = character.subscribe(() => { if (!queued) { queued = true; if (mounting) doc.defaultView.setTimeout(repaint); else queueMicrotask(repaint); } });
 
   return {
     runtime,

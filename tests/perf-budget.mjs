@@ -174,7 +174,7 @@ const MUTANTS = [
   ['an unbounded log (the combat log keeps every line, rendered in the log)', 'src/hunt-view/combat-log.js',
     '    if (lines.length > LOG_MAX_LINES) lines.splice(0, lines.length - LOG_MAX_LINES);\n', '', /^(heap|dom)/, 'scenario', 4],
   ['every answer repaints the shell and draws the World again inside it (live v0.2.23)', 'src/app/world-pane.js',
-    'const offChar = character.subscribe(() => { if (!queued) { queued = true; queueMicrotask(repaint); } });',
+    'const offChar = character.subscribe(() => { if (!queued) { queued = true; if (mounting) doc.defaultView.setTimeout(repaint); else queueMicrotask(repaint); } });',
     'const offChar = character.subscribe(() => { if (runtime) runtime.sync(); shell.paint(); });', /^repaint/],
   ['the World draws a frame on every answer although its loop runs', 'src/world/world-boot.js',
     "if (panel.classList.contains('active') && !(running && live())) {", "if (panel.classList.contains('active')) {", /^repaint/, 'scenario', 4],

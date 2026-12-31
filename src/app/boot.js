@@ -429,10 +429,10 @@ function startApp(win, site) {
   /* Play one hero, then open `others` beside it (a press: every hero the roster holds; a reload: the ones the tab had
      open). False when it could not open. */
   async function play(slot, others = rosterSlots) {
-    const a = account;
+    const a = account; a.comes(others);
     const r = await a.open(slot);
     if (!r.ok) {
-      openWhy = r.reason;
+      a.comes([]); openWhy = r.reason;
       const m = root.querySelector('.auth-message');
       if (m) m.textContent = r.reason === 'limit' ? G.fullWords(r.limit)
         : r.reason === 'error' ? G.askWords('open') : say('Your hero didn\'t load. Try again soon.');

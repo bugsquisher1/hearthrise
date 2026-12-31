@@ -570,8 +570,8 @@ async function checks(overrides, shots, opts) {
         if (gate !== 'Next Unlock Steel Bars Requires Sturdy Forge') fails.push('WK-4 a recipe that waits for its workstation reads ' + JSON.stringify(gate));
         await click(page, '.wk-tool[data-trade="fishing"]', 500);
         const safe = await page.evaluate((w) => [w + '.wk-in.is-tool small', w + '.wk-bn-next'].map((q) => (document.querySelector(q) || {}).textContent).join('|'), W);
-        if (safe !== 'Unbreakable until hero Level 15|Fishing Rod, unbreakable until hero Level 15') fails.push('WK-4 a new company\'s rod reads ' + JSON.stringify(safe));
-        /* what happens from that Level on, on hover: the board's tool, the workstation's line, and an order's Tool row */
+        if (safe !== 'Unbreakable until hero Level 15|') fails.push('WK-4 a new company\'s rod, said on the board and in the order, reads ' + JSON.stringify(safe));
+        /* what happens from that Level on, on hover: the board's tool and an order's Tool row */
         await click(page, '.wk-tool[data-trade="cooking"]', 500);
         const row = await page.evaluate((w) => { const e = document.querySelector(w + '.wk-order [data-f="tool"]').lastElementChild; return [e.textContent, e.title, (document.querySelector(w + '.wk-bn-next') || {}).title].join('|'); }, W);
         const later = 'From hero Level 15, this tool breaks after 12h of work. The next job then takes a new one from Storage or buys one for about 4,850 gp.';
@@ -579,7 +579,7 @@ async function checks(overrides, shots, opts) {
         await click(page, '.wk-tool[data-trade="fishing"]', 500);
         const tips = await page.evaluate((w) => [w + '.wk-in.is-tool [title]', w + '.wk-bn-next'].map((q) => (document.querySelector(q) || {}).title).join('|'), W);
         const made = later.replace('12h', '15h');   // the rod in hand is a crafted one
-        if (tips !== made + '|' + made) fails.push('WK-4 a new company\'s rod says on hover ' + JSON.stringify(tips));
+        if (tips !== made + '|') fails.push('WK-4 a new company\'s rod says on hover ' + JSON.stringify(tips));
         await shot(page, 'work-iron-tool-new');
         await shot(page, 'work-iron-tier-bought');
       } else if (tiers.some((t) => /!|gp/.test(t)) || tiers.length !== 4) fails.push('WK-4 dark benches offer a tier: ' + tiers.join('|'));

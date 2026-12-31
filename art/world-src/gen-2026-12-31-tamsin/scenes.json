@@ -1,0 +1,61 @@
+{
+ "tail": "Dark fantasy medieval pixel art, hand placed pixels, hard edged flat shades, warm lamp light from above, dark corners, no text, no letters, no frame, no border, no other people.",
+ "jobs": {
+  "scene_a": {
+   "description": "A wide low interior scene. At the right, from the chest up, stands Tamsin Reeve, a sturdy weathered country woman of about fifty-five who ran a grain mill for thirty years: a square sun-browned face with a dry half smile and one raised eyebrow, a thick grey-streaked brown braid over one shoulder, a wide flat-brimmed straw hat pushed back so her whole face shows, an old brown wool coat with a patched collar over a cream shirt. She leans on the table with both forearms, facing the viewer. Behind her a dark plank wall. On the wall at the left and in the middle hangs one wide wooden notice board with eight small cream paper slips pinned to it, each slip blank with two or three plain dark lines for writing, one slip with a tiny drawing of a rat, and beside the board two bundles of notched wooden tally sticks hang from nails. A small amber lantern hangs from the ceiling. Along the bottom a rough wooden table with an open ledger, an inkwell and quill, and a small stack of gold coins.",
+   "w": 186,
+   "h": 80,
+   "seed": 3101,
+   "est": 6,
+   "ground": true,
+   "style": {
+    "file": "refs/bess.png",
+    "w": 186,
+    "h": 80,
+    "use": "Match this picture exactly in pixel size, line weight, shading, palette of dark warm browns, lamp light, and framing: the same low wide view with the counter along the bottom and the person at the right from the chest up. It is a different woman in a different room."
+   }
+  },
+  "scene_b": {
+   "description": "A wide low interior scene. At the right, from the chest up, stands Tamsin Reeve, a sturdy weathered country woman of about fifty-five who ran a grain mill for thirty years: a square sun-browned face with a dry half smile and one raised eyebrow, a thick grey-streaked brown braid over one shoulder, a wide flat-brimmed straw hat pushed back so her whole face shows, an old brown wool coat with a patched collar over a cream shirt. She holds up one short notched wooden tally stick in her right hand, facing the viewer. Behind her a dark plank wall. On the wall at the left and in the middle hangs one wide wooden notice board with eight small cream paper slips pinned to it, each slip blank with two or three plain dark lines for writing, one slip with a tiny drawing of a rat, and beside the board two bundles of notched wooden tally sticks hang from nails. A small amber lantern hangs from the ceiling. Along the bottom a rough wooden table with an open ledger, an inkwell and quill, and a small stack of gold coins.",
+   "w": 186,
+   "h": 80,
+   "seed": 3102,
+   "est": 6,
+   "ground": true,
+   "style": {
+    "file": "refs/bess.png",
+    "w": 186,
+    "h": 80,
+    "use": "Match this picture exactly in pixel size, line weight, shading, palette of dark warm browns, lamp light, and framing: the same low wide view with the counter along the bottom and the person at the right from the chest up. It is a different woman in a different room."
+   }
+  },
+  "scene_c": {
+   "description": "A wide low interior scene. At the right, from the chest up, stands Tamsin Reeve, a sturdy weathered country woman of about fifty-five who ran a grain mill for thirty years: a square sun-browned face with a dry half smile and one raised eyebrow, a thick grey-streaked brown braid over one shoulder, a wide flat-brimmed straw hat pushed back so her whole face shows, an old brown wool coat with a patched collar over a cream shirt. One hand rests on the open ledger, a quill in it, her eyes on the viewer. Behind her a dark plank wall. On the wall at the left and in the middle hangs one wide wooden notice board with eight small cream paper slips pinned to it, each slip blank with two or three plain dark lines for writing, one slip with a tiny drawing of a rat, and beside the board two bundles of notched wooden tally sticks hang from nails. A small amber lantern hangs from the ceiling. Along the bottom a rough wooden table with an open ledger, an inkwell and quill, and a small stack of gold coins.",
+   "w": 186,
+   "h": 80,
+   "seed": 3103,
+   "est": 6,
+   "ground": true,
+   "style": {
+    "file": "refs/bess.png",
+    "w": 186,
+    "h": 80,
+    "use": "Match this picture exactly in pixel size, line weight, shading, palette of dark warm browns, lamp light, and framing: the same low wide view with the counter along the bottom and the person at the right from the chest up. It is a different woman in a different room."
+   }
+  },
+  "scene_d": {
+   "description": "A wide low interior scene. At the right, from the chest up, stands Tamsin Reeve, a sturdy weathered country woman of about fifty-five who ran a grain mill for thirty years: a square sun-browned face with a dry half smile and one raised eyebrow, a thick grey-streaked brown braid over one shoulder, a wide flat-brimmed straw hat pushed back so her whole face shows, an old brown wool coat with a patched collar over a cream shirt. She leans on the table with both forearms, facing the viewer, the lantern close beside her lighting her face. Behind her a dark plank wall. On the wall at the left and in the middle hangs one wide wooden notice board with eight small cream paper slips pinned to it, each slip blank with two or three plain dark lines for writing, one slip with a tiny drawing of a rat, and beside the board two bundles of notched wooden tally sticks hang from nails. A small amber lantern hangs from the ceiling. Along the bottom a rough wooden table with an open ledger, an inkwell and quill, and a small stack of gold coins.",
+   "w": 186,
+   "h": 80,
+   "seed": 3104,
+   "est": 6,
+   "ground": true,
+   "style": {
+    "file": "refs/bess.png",
+    "w": 186,
+    "h": 80,
+    "use": "Match this picture exactly in pixel size, line weight, shading, palette of dark warm browns, lamp light, and framing: the same low wide view with the counter along the bottom and the person at the right from the chest up. It is a different woman in a different room."
+   }
+  }
+ }
+}

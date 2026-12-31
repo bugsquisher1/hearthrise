@@ -247,7 +247,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, account = heroes, kep
   cls(q('.rp-kick'), 'is-live', !!cur && (!!cur.live || !!ret));
   const deep = depthSaid(depthOf(cur, cards), !!cur && !!cur.live);
   const whose = cur && heroes.length > 1 && list.length === 1 ? nameOf(cs) : '';
-  text(q('.rp-depth-words'), [ret && cur.live && !(deep && whose) ? t(ON[kindOf(cur)] || 'early.wb_still') : '', deep ? t('summary.rp_depth', { depth: deep }) : '', whose].filter(Boolean).join('  ·  '));
+  text(q('.rp-depth-words'), [ret && cur.live && !(deep && whose) ? t(ON[kindOf(cur)] || 'early.wb_still') : '', deep ? t(cur.live ? 'summary.rp_depth' : 'summary.rp_deepest', { depth: deep }) : '', whose].filter(Boolean).join('  ·  '));
   /* why it fell back, in the header: the row in Hunt Highlights lay under the fold at 1440x900 (reviewed 2026-12-30) */
   const fellBack = q('.rp-fell-back'), dep = cur ? depthOf(cur, cards) : null, cause = dep && dep.n > 0 ? causeParts(dep, cards.size > 1).slice(-1).join('') : '';
   text(fellBack, cause); prop(fellBack, 'hidden', !cause);

@@ -298,6 +298,7 @@ export const SUMMARY_TEXT = Object.freeze({
   rr_empty: 'Empty',
   /* the approved report's own groups, presses and rows (src/shell/windows/report-side.js) */
   rp_done: 'Hunt Complete',
+  rp_deepest: 'Deepest Depth {depth}',
   rp_depth: 'Depth {depth}',
   rp_levels: { one: '1 Level Gained', other: '{count} Levels Gained' },
   rp_party_levels: { one: '1 Party Level Gained', other: '{count} Party Levels Gained' },

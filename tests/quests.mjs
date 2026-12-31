@@ -61,7 +61,7 @@ import { QUESTS_TEXT } from '../src/data/text/quests.js';
 import { firstPickWaits, owedOf, questsOf, currentQuest, listedQuests, paysOf, choicesOf, takenAs, stepShuts, laterParts, rewardsReady, keepsLimit } from '../src/session/quest-sections.js';
 import { noteBossCard } from '../src/session/boss-hold.js';
 import { pathShows } from '../src/session/path-sections.js';
-import { atOnce, claimHere, inTownOnly, lessonsPut, questCoach } from '../src/shell/quest-door.js';
+import { atOnce, claimHere, inTownOnly, keepSeen, lessonsPut, questCoach } from '../src/shell/quest-door.js';
 import { canReplay } from '../src/shell/coach-replay.js';
 import { restsNow } from '../src/shell/coach-rest.js';
 import { firstPick, mealNow } from '../src/shell/windows/first-batch.js';
@@ -357,6 +357,11 @@ function run(x) {
   const at1 = (hunt) => hero({ level: 2, quests: Q([], open('mill_cellar')), hunt: { session_id: 'a', hunt_id: hunt, ended: false } });
   const lost = x.parts([at1('millrace_sewer')]), kept = x.parts([at1('mill_cellar')]);
   ok('Q-16', !lost.includes('dock') && !lost.includes('slots') && stepShuts([at1('millrace_sewer')])('talents') === null && kept.includes('dock') && !!stepShuts([at1('mill_cellar')])('talents'), 'a hero past the first ground is told to open Talents with no button for it: ' + lost);
+  { /* Q-49: a place seen is kept with the hero: after a reload its Claim stands in the lists, for every hero of the account, and what is no quest is dropped */
+    const q = { id: 'hearth', done: true }, fresh = !claimHere(q), wrote = [], me = { record: { residue: {} }, setResidue: (k, v) => wrote.push([k, v]) }, other = { record: { residue: { placesSeen: ['hearth', 'nonsense'] } } };
+    keepSeen({ character: me, peers: () => [me, other] });
+    ok('Q-49', fresh && claimHere(q) && JSON.stringify(wrote) === '[["placesSeen",["hearth"]]]', 'a place seen before a reload is asked for again: ' + JSON.stringify([fresh, claimHere(q), wrote]));
+    ok('Q-49', RESIDUE_FIELDS.includes('placesSeen'), 'the list is not kept in the residue'); }
   const read = at(Q(ids, open('hearth', true)), { followed: 'hearth', seen: new Set(['hearth']) });
   ok('Q-16', read.claim === true, 'a place seen loses its Claim when its window is shut');
   const slow = hero({ level: 6, quests: Q(five, open('meal')) }), cook1 = hero({ level: 6, quests: Q(five, open('meal', true)) }), ahead = hero({ level: 6, quests: Q(ids.slice(0, 6), open('gear')) });

@@ -224,6 +224,7 @@ export const SUMMARY = {
   rr_xp: 'XP Ganho',
   rr_gold: 'Lucro Líquido',
   rp_done: 'Caçada Concluída',
+  rp_deepest: 'Maior Profundidade: {depth}',
   rp_depth: 'Profundidade {depth}',
   rp_gold_h: '{gold}/h',
   rp_kills_h: '{amount} abates/h',

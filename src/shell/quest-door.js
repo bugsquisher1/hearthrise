@@ -39,7 +39,7 @@ const seen = new Set();
 /** Is `id` paid only once its window was seen? A place to see is, and so are the First Talents: an hour in the first hunt spends the points by itself, and the step was
     over before a new player had met Talents (played 2026-12-31). */
 export const seenFirst = (id) => QUEST_BY_ID[id].visit || id === 'talents';
-/** Can this finished quest be claimed from a list: a place to see only once its window was opened, on this page. */
+/** Can this finished quest be claimed from a list: a place to see only once its window was opened (keepSeen). */
 export const claimHere = (q) => q.done && (!seenFirst(q.id) || q.past || seen.has(q.id));
 /** Gear for every hero is paid in town: a bag out on a hunt can't take it, and from Storage nobody put it on (reviewed 2026-12-28: four iron weapons unworn).
     Does `q` wait for the way home of one of `heroes`? The server pays either way (3592-account-quests.sql); this is the lists' and the card's. */
@@ -84,7 +84,17 @@ export function questCoach(ctx, o) {
   readAgain(ctx);
   const quests = questsOf(ctx.character, ctx.peers());
   if (!body) { ask(); return quests.step === 1 ? usual() : null; }   // the first hunt's cards are the coach's own
-  return body.withFirstRare(ctx, body.withFinale(ctx, quests, body.questCard(ctx, quests, { ...o, followed, seen }, usual)));
+  const card = body.questCard(ctx, quests, { ...o, followed, seen }, usual);
+  keepSeen(ctx);
+  return body.withFirstRare(ctx, body.withFinale(ctx, quests, card));
+}
+
+/* what was seen outlasts the page (a fresh player, 2026-12-31: the Bestiary read, and "Open the Bestiary" still asked three hours later). Every hero's list is read, the viewed one writes */
+const placesOf = (cs) => (cs.record && cs.record.residue && cs.record.residue.placesSeen) || [];
+export function keepSeen(ctx) {
+  for (const cs of ctx.peers()) for (const id of placesOf(cs)) if (Object.hasOwn(QUEST_BY_ID, id)) seen.add(id);
+  const cs = ctx.character, had = placesOf(cs), more = [...seen].filter((id) => !had.includes(id));
+  if (more.length && cs.record && typeof cs.setResidue === 'function') cs.setResidue('placesSeen', [...had, ...more]);
 }
 
 export const questTitle = (id) => (body ? body.questTitle(id) : '');

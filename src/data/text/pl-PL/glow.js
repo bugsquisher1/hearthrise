@@ -8,7 +8,7 @@ export const GLOW = {
   worn: 'Założone',
   next: 'Następny: {name} za {price}',
   all: 'Masz wszystkie blaski za złoto',
-  needs: 'Najpierw {name} ({price})',
+  needs: '{price}. Wymaga: {name}',
   needs_bare: 'Wymaga: {name}',
   short: 'Potrzebujesz {price}, a masz {purse}.',
   confirm: 'Kupić? {name}',
